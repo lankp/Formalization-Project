@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import FourierMukai.Duality.Defs
-import FourierMukai.IntegralTransform.Kernels.Defs
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.Duality.Defs
+public import FourierMukai.IntegralTransform.Kernels.Defs
 
 /-!
 # Integral transforms on `D_qc` and the kernels of their adjoints
@@ -27,7 +29,7 @@ The vocabulary on the adjoints of integral transforms of the results of [GL26] s
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -65,8 +67,8 @@ end Transform
 has `p₂^×`, the right adjoint of `R(p₂)_*`, in place of `p₂^!`; for proper `p₂` the two agree
 (Lemma 2.22, `lem:neeman187`).  `𝐑𝓗om` is computed with the coherator `adjZ` (Lemma 2.11). -/
 abbrev rightAdjointKernel
-    {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-    (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+    (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (Dqc (pullback f₁ f₂)).FullSubcategory :=
@@ -77,8 +79,8 @@ abbrev rightAdjointKernel
 (`eq:left_adj_kernel`), for `p₁ = pullback.fst f₁ f₂`.  The definition has `p₁^×` in place of
 `p₁^!`; for proper `p₁` the two agree (Lemma 2.22, `lem:neeman187`). -/
 abbrev leftAdjointKernel
-    {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-    (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom hZ (pullback.fst f₁ f₂))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+    (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom (pullback.fst f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (Dqc (pullback f₁ f₂)).FullSubcategory :=

@@ -3,15 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.CompleteIntersection.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
-import FourierMukai.IntegralTransform.SchemeFourierMukai
-import FourierMukai.Invariance.RelativelyPerfectFree
-import FourierMukai.Openness.Partners
-import StacksFrontier.AlgebraicGeometry.Spaces.ClopenLiftOverHenselianPair
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
-import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.CompleteIntersection.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
+public import FourierMukai.IntegralTransform.SchemeFourierMukai
+public import FourierMukai.Invariance.RelativelyPerfectFree
+public import FourierMukai.Openness.Partners
+public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClopenLiftOverHenselianPair
+public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
+public import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
 
 /-!
 # The fibres of Fourier–Mukai partners
@@ -37,7 +40,7 @@ residue fields of $S$ and the fibres.
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, §2.7
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
@@ -52,18 +55,11 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace FourierMukai.CompleteIntersection
 
-/-- A scheme proper over a Noetherian scheme is Noetherian. -/
-private theorem isNoetherian_of_isProper {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsProper f] :
-    AlgebraicGeometry.IsNoetherian X :=
-  { __ := LocallyOfFiniteType.isLocallyNoetherian f
-    __ := QuasiCompact.compactSpace_of_compactSpace f }
-
 /-- The base change of a scheme proper over `Y` to a Noetherian scheme over `Y` is Noetherian. -/
 private theorem isNoetherian_pullback {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y)
     [AlgebraicGeometry.IsNoetherian Z] [AlgebraicGeometry.IsProper f] :
     AlgebraicGeometry.IsNoetherian (pullback f g) :=
-  isNoetherian_of_isProper (pullback.snd f g)
+  isNoetherian_of_locallyOfFiniteType (pullback.snd f g)
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -83,7 +79,7 @@ variable {T₁ T₂ P Q : BigFppfOver B S hS} (f₁ : T₁ ⟶ P) (f₂ : T₂ �
 
 /-- Schemes over a Noetherian scheme `P`, proper over it, that are Fourier–Mukai `P`-partners are
 Fourier–Mukai `P`-partners as algebraic spaces. -/
-theorem areFourierMukaiPartners_schemeSpaceMap (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem areFourierMukaiPartners_schemeSpaceMap
     [AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj P)]
     [AlgebraicGeometry.IsProper ((toScheme B S hS).map f₁)]
     [AlgebraicGeometry.IsProper ((toScheme B S hS).map f₂)]
@@ -91,21 +87,21 @@ theorem areFourierMukaiPartners_schemeSpaceMap (hZ : B.Contains (⊤_ Scheme.{u}
     Openness.AreFourierMukaiPartners (schemeSpaceMap f₁) (schemeSpaceMap f₂) := by
   obtain ⟨E, hE, h, hΦ⟩ := h
   have hT₁ : IsNoetherian ((toScheme B S hS).obj T₁) :=
-    isNoetherian_of_isProper ((toScheme B S hS).map f₁)
+    isNoetherian_of_locallyOfFiniteType ((toScheme B S hS).map f₁)
   have hT₂ : IsNoetherian ((toScheme B S hS).obj T₂) :=
-    isNoetherian_of_isProper ((toScheme B S hS).map f₂)
+    isNoetherian_of_locallyOfFiniteType ((toScheme B S hS).map f₂)
   have : IsNoetherian (pullback ((toScheme B S hS).map f₁) ((toScheme B S hS).map f₂)) :=
     isNoetherian_pullback ((toScheme B S hS).map f₁) ((toScheme B S hS).map f₂)
   have hEq := boundedCoherentDerived_le_isQuasicoherent _ E hE
   have hK := (dbCoh_schemeKernel_iff f₁ f₂ E hEq).2 hE
-  have hY₁ := isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T₁
-  have hY₂ := isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T₂
+  have hY₁ := isNoetherian_yoneda_of_isNoetherian T₁
+  have hY₂ := isNoetherian_yoneda_of_isNoetherian T₂
   have hf₁ := isProperHom_schemeSpaceMap f₁
   have hf₂ := isProperHom_schemeSpaceMap f₂
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd (schemeSpaceMap f₁)
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd (schemeSpaceMap f₁)
     (schemeSpaceMap f₂)) hY₂ (isProperHom_snd hf₁)
-  exact ⟨schemeKernel f₁ f₂ E, hK, ((Invariance.isEquivalenceOn_transformOver_tfae hZ _ _ hY₁
-    hY₂ hf₁ hf₂ (dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2)).out 1 3).2
+  exact ⟨schemeKernel f₁ f₂ E, hK, ((Invariance.isEquivalenceOn_transformOver_tfae _ _ hY₁
+    hY₂ hf₁ hf₂ (dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2)).out 1 3).2
       ((isEquivalenceOn_transformOver_schemeKernel_iff f₁ f₂ E hEq).2
         ⟨fun M hM ↦ h ⟨M, hM⟩, hΦ⟩)⟩
 
@@ -113,7 +109,7 @@ theorem areFourierMukaiPartners_schemeSpaceMap (hZ : B.Contains (⊤_ Scheme.{u}
 and let `Q ⟶ P` be a morphism of Noetherian schemes with `Q` a scheme over `Spec k`.  Then there
 is an exact `k`-linear equivalence `D^b_coh(T₁ ×_P Q) ⥤ D^b_coh(T₂ ×_P Q)`, by
 [GL26, Corollary 12.5 (1)]. -/
-theorem exists_linear_equivalence_fibreProduct (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_linear_equivalence_fibreProduct
     (k : Type u) [CommRing k] (p : (toScheme B S hS).obj Q ⟶ Spec (.of k))
     [AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj P)]
     [AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj Q)]
@@ -133,20 +129,20 @@ theorem exists_linear_equivalence_fibreProduct (hZ : B.Contains (⊤_ Scheme.{u}
           AlgebraicGeometry.modulesLinear k (Over.mk π₂)
          Φ.Linear k) := by
   subst hπ₁ hπ₂
-  have hQ := isNoetherian_yoneda_of_isNoetherian (hZ := hZ) Q
+  have hQ := isNoetherian_yoneda_of_isNoetherian Q
   have hf₁ := isProperHom_schemeSpaceMap f₁
   have hf₂ := isProperHom_schemeSpaceMap f₂
-  obtain ⟨K, hK, hΦ⟩ := Openness.areFourierMukaiPartners_baseChange hZ
+  obtain ⟨K, hK, hΦ⟩ := Openness.areFourierMukaiPartners_baseChange
     (schemeSpaceMap f₁) (schemeSpaceMap f₂) (schemeSpaceMap t)
-    (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) P) hQ hf₁ (isFlatHom_schemeSpaceMap f₁) hf₂
-    (isFlatHom_schemeSpaceMap f₂) (areFourierMukaiPartners_schemeSpaceMap f₁ f₂ hZ h)
+    (isNoetherian_yoneda_of_isNoetherian P) hQ hf₁ (isFlatHom_schemeSpaceMap f₁) hf₂
+    (isFlatHom_schemeSpaceMap f₂) (areFourierMukaiPartners_schemeSpaceMap f₁ f₂ h)
   have hq₁ : IsProperHom (pullback.snd (schemeSpaceMap f₁) (schemeSpaceMap t)) :=
     isProperHom_snd hf₁
   have hq₂ : IsProperHom (pullback.snd (schemeSpaceMap f₂) (schemeSpaceMap t)) :=
     isProperHom_snd hf₂
-  have hY₁ := isNoetherianSpace_of_isProperHom hZ _ hQ hq₁
-  have hY₂ := isNoetherianSpace_of_isProperHom hZ _ hQ hq₂
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd (pullback.snd (schemeSpaceMap f₁)
+  have hY₁ := isNoetherianSpace_of_isProperHom _ hQ hq₁
+  have hY₂ := isNoetherianSpace_of_isProperHom _ hQ hq₂
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd (schemeSpaceMap f₁)
     (schemeSpaceMap t)) (pullback.snd (schemeSpaceMap f₂) (schemeSpaceMap t))) hY₂
     (isProperHom_snd hq₁)
   have : AlgebraicGeometry.IsNoetherian
@@ -159,8 +155,8 @@ theorem exists_linear_equivalence_fibreProduct (hZ : B.Contains (⊤_ Scheme.{u}
     (schemeSpaceFibreProductIso f₁ t) (schemeSpaceFibreProductIso f₂ t)
     ((congrArg _ (Category.comp_id _)).trans (IsPullback.isoPullback_hom_snd _))
     ((congrArg _ (Category.comp_id _)).trans (IsPullback.isoPullback_hom_snd _)) K
-    (((Invariance.isEquivalenceOn_transformOver_tfae hZ _ _ hY₁ hY₂ hq₁ hq₂
-      (dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2)).out 1 3).1 hΦ)
+    (((Invariance.isEquivalenceOn_transformOver_tfae _ _ hY₁ hY₂ hq₁ hq₂
+      (dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2)).out 1 3).1 hΦ)
 
 /-- **The fibres of Fourier–Mukai partners have equivalent derived categories**: let
 $f_i \colon Y_i \to S$, $i = 1, 2$, be proper flat morphisms to a Noetherian scheme that are
@@ -176,7 +172,7 @@ theorem exists_linear_equivalence_fiber_of_areFourierMukaiPartners {S Y₁ Y₂ 
         (letI := modulesLinearOverField (S.residueField s) (f₁.fiberToSpecResidueField s)
          letI := modulesLinearOverField (S.residueField s) (f₂.fiberToSpecResidueField s)
          Φ.Linear (S.residueField s)) := by
-  obtain ⟨B, hB⟩ := BigFppfSite.exists_containing {⊤_ Scheme.{u}, S, Y₁, Y₂}
+  obtain ⟨B, hB⟩ := BigFppfSite.exists_containing {S, Y₁, Y₂}
   have hS : B.Contains S := hB S (by simp)
   have hκ : B.Contains (Spec (S.residueField s)) := B.contains_spec_residueField hS s
   let P := siteObject B S hS hS (𝟙 S)
@@ -194,7 +190,7 @@ theorem exists_linear_equivalence_fiber_of_areFourierMukaiPartners {S Y₁ Y₂ 
   have : AlgebraicGeometry.IsProper ((toScheme B S hS).map F₂) := ‹AlgebraicGeometry.IsProper f₂›
   have : Flat ((toScheme B S hS).map F₁) := ‹Flat f₁›
   have : Flat ((toScheme B S hS).map F₂) := ‹Flat f₂›
-  exact exists_linear_equivalence_fibreProduct F₁ F₂ t (hB _ (by simp)) (S.residueField s) (𝟙 _)
+  exact exists_linear_equivalence_fibreProduct F₁ F₂ t (S.residueField s) (𝟙 _)
     (Category.comp_id _) (Category.comp_id _) h
 
 end FourierMukai.CompleteIntersection

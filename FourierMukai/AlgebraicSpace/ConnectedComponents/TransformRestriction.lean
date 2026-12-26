@@ -3,13 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
-import FourierMukai.BaseChange.MorphismOfAdjoints
-import FourierMukai.BaseChange.TransformRestriction
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.IntegralTransform.Transport
-import FourierMukai.Mates.BaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatOverFieldTarget
+module
+
+public import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
+public import FourierMukai.BaseChange.MorphismOfAdjoints
+public import FourierMukai.BaseChange.TransformRestriction
+public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackComp
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.IntegralTransform.Transport
+public import FourierMukai.Mates.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatOverFieldTarget
 
 /-!
 # Integral transforms and open and closed subspaces
@@ -40,7 +43,7 @@ In the namespace `FourierMukai.AlgebraicSpace`:
 integral transform, open and closed subspace, base change, projection formula
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   FourierMukai.BaseChange FourierMukai.IntegralTransform
@@ -58,9 +61,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y₁ Y₂ C D' Z : AlgebraicSpaces B S hS}
 
 /-- The morphism $j_1 \times_Z j_2 \colon C \times_Z D \to Y_1 \times_Z Y_2$ of fibre products. -/
-abbrev prodMap (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂) :
+def prodMap (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂) :
     pullback (j₁ ≫ f₁) (j₂ ≫ f₂) ⟶ pullback f₁ f₂ :=
   pullback.map _ _ _ _ j₁ j₂ (𝟙 Z) (Category.comp_id _) (Category.comp_id _)
+
+@[reassoc (attr := simp)]
+theorem prodMap_fst (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂) :
+    prodMap f₁ f₂ j₁ j₂ ≫ pullback.fst f₁ f₂ = pullback.fst _ _ ≫ j₁ :=
+  pullback.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+theorem prodMap_snd (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂) :
+    prodMap f₁ f₂ j₁ j₂ ≫ pullback.snd f₁ f₂ = pullback.snd _ _ ≫ j₂ :=
+  pullback.lift_snd _ _ _
 
 /-! ### The squares -/
 
@@ -68,24 +81,23 @@ section Squares
 
 variable (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂)
 
-/-- The morphism $\operatorname{id} \times_Z j_2 \colon Y_1 \times_Z D \to Y_1 \times_Z Y_2$. -/
-abbrev idProdMap : pullback f₁ (j₂ ≫ f₂) ⟶ pullback f₁ f₂ :=
-  pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ j₂) (by simp [pullback.condition])
-
 /-- The morphism $j_1 \times_Z \operatorname{id} \colon C \times_Z D \to Y_1 \times_Z D$. -/
-abbrev prodMapId : pullback (j₁ ≫ f₁) (j₂ ≫ f₂) ⟶ pullback f₁ (j₂ ≫ f₂) :=
+def prodMapId : pullback (j₁ ≫ f₁) (j₂ ≫ f₂) ⟶ pullback f₁ (j₂ ≫ f₂) :=
   pullback.lift (pullback.fst _ _ ≫ j₁) (pullback.snd _ _) (by simp [pullback.condition])
 
-theorem prodMapId_comp_idProdMap :
-    prodMapId f₁ f₂ j₁ j₂ ≫ idProdMap f₁ f₂ j₂ = prodMap f₁ f₂ j₁ j₂ := by
-  ext <;> simp
+@[reassoc (attr := simp)]
+theorem prodMapId_fst :
+    prodMapId f₁ f₂ j₁ j₂ ≫ pullback.fst f₁ (j₂ ≫ f₂) = pullback.fst (j₁ ≫ f₁) (j₂ ≫ f₂) ≫ j₁ :=
+  pullback.lift_fst _ _ _
 
-/-- The square of $\operatorname{id} \times_Z j_2$ and $j_2$ over the second projections is
-cartesian. -/
-theorem isPullback_idProdMap :
-    IsPullback (idProdMap f₁ f₂ j₂) (pullback.snd _ _) (pullback.snd _ _) j₂ :=
-  .of_right (h₁₂ := pullback.fst f₁ f₂) (h₂₂ := f₂) (v₁₃ := f₁)
-    (by simpa using IsPullback.of_hasPullback f₁ (j₂ ≫ f₂)) (by simp) (.of_hasPullback f₁ f₂)
+@[reassoc (attr := simp)]
+theorem prodMapId_snd :
+    prodMapId f₁ f₂ j₁ j₂ ≫ pullback.snd f₁ (j₂ ≫ f₂) = pullback.snd (j₁ ≫ f₁) (j₂ ≫ f₂) :=
+  pullback.lift_snd _ _ _
+
+theorem prodMapId_comp_mapOfComp :
+    prodMapId f₁ f₂ j₁ j₂ ≫ pullback.mapOfComp f₁ j₂ f₂ = prodMap f₁ f₂ j₁ j₂ := by
+  ext <;> simp
 
 /-- The square of $j_1 \times_Z \operatorname{id}$ and $j_1$ over the first projections is
 cartesian. -/
@@ -98,11 +110,11 @@ theorem isPullback_prodMapId :
 /-- The product of two flat morphisms is flat. -/
 theorem isFlatHom_prodMap {j₁ : C ⟶ Y₁} {j₂ : D' ⟶ Y₂} (hj₁ : IsFlatHom j₁) (hj₂ : IsFlatHom j₂) :
     IsFlatHom (prodMap f₁ f₂ j₁ j₂) := by
-  rw [← prodMapId_comp_idProdMap]
+  rw [← prodMapId_comp_mapOfComp]
   exact isFlat_comp B S hS (pullback (j₁ ≫ f₁) (j₂ ≫ f₂)).2 (pullback f₁ (j₂ ≫ f₂)).2
-    (pullback f₁ f₂).2 (prodMapId f₁ f₂ j₁ j₂).hom (idProdMap f₁ f₂ j₂).hom
+    (pullback f₁ f₂).2 (prodMapId f₁ f₂ j₁ j₂).hom (pullback.mapOfComp f₁ j₂ f₂).hom
     (IntegralTransform.isFlatHom_of_isPullback (isPullback_prodMapId f₁ f₂ j₁ j₂) hj₁)
-    (IntegralTransform.isFlatHom_of_isPullback (isPullback_idProdMap f₁ f₂ j₂).flip hj₂)
+    (IntegralTransform.isFlatHom_of_isPullback (pullback.isPullback_mapOfComp f₁ j₂ f₂).flip hj₂)
 
 end Squares
 
@@ -177,17 +189,14 @@ theorem isProperHom_and_nonempty_restrict_transformOver_iso (hf₁ : IsProperHom
   have hp : IsFlatHom (pullback.fst f₁ (j₂ ≫ f₂)) :=
     IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ (j₂ ≫ f₂)).flip
       (isFlat_to_field B S hS D'.2 (Iso.refl _) (j₂ ≫ f₂).hom)
-  have ha : idProdMap f₁ f₂ j₂ ≫ pullback.fst f₁ f₂ = pullback.fst f₁ (j₂ ≫ f₂) :=
-    pullback.lift_fst _ _ _
-  have hb : prodMapId f₁ f₂ j₁ j₂ ≫ pullback.snd f₁ (j₂ ≫ f₂) =
-      pullback.snd (j₁ ≫ f₁) (j₂ ≫ f₂) := pullback.lift_snd _ _ _
+  have ha := pullback.mapOfComp_fst f₁ j₂ f₂
   have := nonempty_restrict_spanTransform_iso (p := pullback.fst f₁ f₂)
-    (isPullback_idProdMap f₁ f₂ j₂) (ha.symm ▸ isPullback_prodMapId f₁ f₂ j₁ j₂)
+    (pullback.isPullback_mapOfComp f₁ j₂ f₂) (ha.symm ▸ isPullback_prodMapId f₁ f₂ j₁ j₂)
     (IntegralTransform.isQuasiCompact_hom_of_isPullback sq
       (IntegralTransform.isQuasiCompact_of_isProper hf₁))
     (IntegralTransform.isQuasiSeparated_hom_of_isPullback sq
       (IntegralTransform.isQuasiSeparated_of_isProper hf₁))
     (isFlatHom_of_isOpenImmersion j₂ hj₂) hq.1 hq.2 (ha.symm ▸ hp) hE
-  rwa [hb, prodMapId_comp_idProdMap] at this
+  rwa [prodMapId_snd, prodMapId_comp_mapOfComp] at this
 
 end FourierMukai.AlgebraicSpace

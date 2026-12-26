@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.Ring.Constructions
+module
+
+public import Mathlib.Algebra.Category.Ring.Constructions
 
 /-!
 # Pushout squares of tensor products of algebras
@@ -24,6 +26,8 @@ are pushouts in the category of commutative rings, by pasting Mathlib's
 
 * `CommRingCat.isPushout_includeLeft_map`, `CommRingCat.isPushout_includeRight_map`.
 -/
+
+public section
 
 open CategoryTheory
 

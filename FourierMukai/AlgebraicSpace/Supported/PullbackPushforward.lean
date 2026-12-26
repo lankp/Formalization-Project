@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.Openness.Locus.OpenSubspace
-import FourierMukai.Tags.Attribute
-import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-import FourierMukai.WeakApproximability.ZeroDetectingGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.Openness.Locus.OpenSubspace
+public import FourierMukai.Tags.Attribute
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+public import FourierMukai.WeakApproximability.ZeroDetectingGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 
 /-!
 # Supports along `Lf^*` and `Rf_*`; pulling back compact generators
@@ -63,7 +65,7 @@ Lemmas A.2, A.3 and A.7.
 supported derived category, compact generator, pullback, pushforward, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space FourierMukai.WeakApproximability
@@ -80,7 +82,6 @@ attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
-
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -202,19 +203,20 @@ quasi-affine), and `W ⊆ |X|` closed with quasi-compact complement.  If `G` is 
 of `D_{qc,W}(X)`, then `Lf^* G` is a compact generator of `D_{qc,f⁻¹(W)}(Y)`.  Lemma A.7 is the case
 of a quasi-affine `f` (`isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`). -/
 theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_conservative
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS}
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (f : Y ⟶ X) (hcons : ∀ E : D B S hS Y, Dqc Y E → IsZero ((push f).obj E) → IsZero E)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ)
     (G : DqcZ X W) (hGc : IsCompactObject.{u} G) (hGg : IsZeroDetecting G) :
     IsCompactObject.{u} ((pullZ f W).obj G) ∧
       IsZeroDetecting ((pullZ f W).obj G) := by
   have hfqc : IsQuasiCompact B S hS f.hom :=
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs hYqc f.hom
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+      hXqs hYqc f.hom
   have hfqs : IsQuasiSeparated B S hS f.hom :=
-    (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ Y.2
+    (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
+      B.contains_terminal Y.2
     hYqs f.hom
   have hWY : IsClosed (pointsMap B S hS Y.1 f.hom ⁻¹' W) :=
     hW.preimage (continuous_pointsMap B S hS f.hom)
@@ -226,7 +228,7 @@ theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_conservative
     _).2 (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f _ hGp), ?_⟩
   let adj := pullPushZAdj f W hfqc hfqs hW
   have : (pushZ f W hfqc hfqs hW).Additive := Functor.IsTriangulated.instAdditive _
-  have key : ∀ A, IsZero ((pushZ f W hfqc hfqs hW).obj A) → IsZero A := fun A hA =>
+  have key : ∀ A, IsZero ((pushZ f W hfqc hfqs hW).obj A) → IsZero A := fun A hA ↦
     IsZero.of_full_of_faithful_of_isZero (ιZ Y _) A
       (hcons _ A.obj.property ((ιZ X W).map_isZero hA))
   exact @WeakApproximability.isZeroDetecting_leftAdjoint_obj _ _ _ _ _ _ _ _ _ _ adj _ _ key G hGg
@@ -237,13 +239,11 @@ morphism of qcqs spaces has one, Stacks 081X and 086S; see the module docstring)
 quasi-compact quasi-separated and `W ⊆ |X|` closed with quasi-compact complement, `L(j ≫ p)^* G`
 compactly generates `D_{qc,(j ≫ p)⁻¹(W)}(Y)` whenever `G` compactly generates `D_{qc,W}(X)`.
 Conservativity: `AlgebraicSpace.isZero_of_isZero_push_of_factorization`.  A special case of
-`isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom` that needs no instance
-arguments beyond those of the statement. -/
+`isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`. -/
 theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_factorization
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y P X : AlgebraicSpaces B S hS}
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ)
@@ -251,9 +251,9 @@ theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_factorization
     IsCompactObject.{u} ((pullZ (j ≫ p) W).obj G) ∧
       IsZeroDetecting ((pullZ (j ≫ p) W).obj G) :=
   isCompactObject_and_isZeroDetecting_pullZ_obj_of_conservative
-      hZ hYqc hYqs
+      hYqc hYqs
     hXqc hXqs (j ≫ p)
-    (fun E hE h => isZero_of_isZero_push_of_factorization j p hj
+    (fun E hE h ↦ isZero_of_isZero_push_of_factorization j p hj
         hjqc hp E hE h)
     W hW hWc G hGc hGg
 
@@ -273,15 +273,15 @@ compactly generates `D_{qc,f^{-1}(W)}(Y)` whenever `G ∈ D_{qc,W}(X)` does such
 `D_{qc,W}(X)`." -/
 @[paper GL26 "lem:pullback_compact_generator"]
 theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom
-    (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS}
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {Y X : AlgebraicSpaces B S hS}
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (f : Y ⟶ X) (hf : IsQuasiAffineHom f)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ)
     (G : DqcZ X W) (hGc : IsCompactObject.{u} G) (hGg : IsZeroDetecting G) :
     IsCompactObject.{u} ((pullZ f W).obj G) ∧ IsZeroDetecting ((pullZ f W).obj G) :=
-  isCompactObject_and_isZeroDetecting_pullZ_obj_of_conservative hZ hYqc hYqs hXqc hXqs f
-    (fun E hE h => isZero_of_isZero_push_of_isQuasiAffineHom hZ f hf hYqc hYqs hXqs
+  isCompactObject_and_isZeroDetecting_pullZ_obj_of_conservative hYqc hYqs hXqc hXqs f
+    (fun E hE h ↦ isZero_of_isZero_push_of_isQuasiAffineHom f hf hYqc hYqs hXqs
       E hE h) W hW hWc G hGc hGg
 
 end LemmaA7

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
-import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
-import StacksFrontier.Homology.PseudoCoherent.Ext
-import StacksFrontier.RingTheory.Dualizing.LocalCohomology.RightAdjoint
+module
+
+public import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
+public import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
+public import StacksFrontier.Homology.PseudoCoherent.Ext
+public import StacksFrontier.RingTheory.Dualizing.LocalCohomology.RightAdjoint
 
 /-!
 # The derived category with supports of a ring: `t`-structure and coreflectivity

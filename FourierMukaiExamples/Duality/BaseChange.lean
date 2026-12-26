@@ -77,11 +77,14 @@ The hypotheses of `isIso_chi_of_perf_of_isNoethSepFpHom`, `isIso_chi_and_isIso_s
   proper, `X = h_S` Noetherian and affine, and `E = 0 ∈ D^+_qc`; the conclusion of
   `isIso_upperTimesBaseChange_app_of_isAffine` holds.
 
+## Main definitions
+
+* `baseObj`: The base object `S → S` of the big fppf site, whose represented space is the base
+  space.
+
 ## Main results
 
 * `isIso_chi_and_isIso_sigma_of_perf_nonVacuity`: Non-vacuity of Lemma 2.24 (`lem:neeman189`).
-* `baseObj`: The base object `S → S` of the big fppf site, whose represented space is the base
-  space.
 * `isIso_upperTimesBaseChange_app_nonVacuity`: Non-vacuity of Lemma 2.23, second part, affine case
   (`lem:neeman188`).
 * `upperTimesBaseChange_open_nonVacuity`: Non-vacuity of the `D^+` open-immersion case of Lemma 2.23
@@ -104,6 +107,10 @@ The hypotheses of `isIso_chi_of_perf_of_isNoethSepFpHom`, `isIso_chi_and_isIso_s
   (`lem:neeman186`).
 * `nagata_nonVacuity`: Non-vacuity of Nagata's theorem for spaces (`nonempty_compactification`,
   `nonempty_rhoData`).
+
+## References
+
+* [GL26] Lemmas 2.19, 2.21, 2.23 and 2.24.
 -/
 
 noncomputable section
@@ -126,14 +133,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Non-vacuity of Lemma 2.24** (`lem:neeman189`): over an affine, locally Noetherian base `S`,
 `f = 𝟙` on the base space is a 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a Nagata compactification,
 `E = 0` is perfect, and `χ(f,0,0)`, `σ(f,0,0)` are isomorphisms. -/
-theorem isIso_chi_and_isIso_sigma_of_perf_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem isIso_chi_and_isIso_sigma_of_perf_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
-    ∃ (hf : IsNoethSepFpHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+    ∃ (hf : IsNoethSepFpHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
       (c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))),
       AlgebraicSpace.Perf _ (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso (chi (𝟙 _) hf.isQcqsHom (zeroQc _) (zeroQc _)) ∧
         IsIso (sigma c hf.noetherian_target.1 hf.noetherian_target.2.1 (zeroQc _) (zeroQc _)) := by
-  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS hZ
+  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
   have h0 : AlgebraicSpace.Perf _ (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj := Perf_of_isZero
     (isZero_zero _)
   exact ⟨hf, c, h0, isIso_chi_and_isIso_sigma_of_perf hf c _ _ h0⟩
@@ -147,20 +154,20 @@ instance [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (baseObj B S
 /-- **Non-vacuity of Lemma 2.23, second part, affine case** (`lem:neeman188`): over an affine,
 locally Noetherian base `S`, the square of identities of `h_S` over `v = h(𝟙_S)` satisfies every
 hypothesis of `isIso_upperTimesBaseChange_app_of_isAffine` with `E = 0`. -/
-theorem isIso_upperTimesBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem isIso_upperTimesBaseChange_app_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
       (hYqc : IsQuasiCompactSpace B S hS (AlgebraicSpace.baseSpace B S hS).1)
-      (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hYqs : IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS))
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
-        IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 ∧
+        IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
         DerivedCategoryB.IsBoundedBelow (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app (zeroQc _)) := by
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
+  have hN := isNoetherianSpace_baseSpace B S hS
   have hid : representedSpaceMap B S hS (𝟙 (baseObj B S hS)) =
     𝟙 (AlgebraicSpace.baseSpace B S hS) :=
     representedSpaceMap_id B S hS _
@@ -168,7 +175,7 @@ theorem isIso_upperTimesBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.
     (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) := by
     rw [hid]; exact IsPullback.of_id_fst
-  have hf := isNoethSepFpHom_id hZ hN
+  have hf := isNoethSepFpHom_id hN
   have hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
     rw [hid]; exact isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2
   have hp : IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) :=
@@ -182,17 +189,17 @@ theorem isIso_upperTimesBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.
 /-- **Non-vacuity of the `D^+` open-immersion case of Lemma 2.23** (`lem:neeman188`, second part,
 case (2)): over an affine, locally Noetherian base `S`, the square of identities of `h_S` satisfies
 every hypothesis of `isIso_upperTimesBaseChange_app_of_isOpenImmersion` with `E = 0`. -/
-theorem upperTimesBaseChange_open_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem upperTimesBaseChange_open_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
       (hYqc : IsQuasiCompactSpace B S hS (AlgebraicSpace.baseSpace B S hS).1)
-      (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hYqs : IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS))
       (hv : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom),
-      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS hZ
+      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS B.contains_terminal
         (AlgebraicSpace.baseSpace B S hS).1 ∧
         IsOpenImmersion B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S
           hS ⟶ AlgebraicSpace.baseSpace B S hS).hom ∧
@@ -200,11 +207,11 @@ theorem upperTimesBaseChange_open_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
           ⟶ AlgebraicSpace.baseSpace B S hS).hom ∧
         DplusQc (AlgebraicSpace.baseSpace B S hS) (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app (zeroQc _)) := by
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
+  have hN := isNoetherianSpace_baseSpace B S hS
   have sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
     (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) := IsPullback.of_id_fst
-  have hf := isNoethSepFpHom_id hZ hN
+  have hf := isNoethSepFpHom_id hN
   have hv : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
     AlgebraicSpace.baseSpace B S hS).hom :=
     isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2
@@ -222,7 +229,7 @@ theorem upperTimesBaseChange_open_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
     (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj :=
     ⟨DerivedCategoryB.isBoundedBelow_of_isZero (isZero_zero _), (zeroQc _).property⟩
   exact ⟨sq, hf.isQcqsHom, hN.1, hN.2.1, hv, hp, hN, hoi, hqc, hE,
-    isIso_upperTimesBaseChange_app_of_isOpenImmersion hZ sq hf.isQcqsHom hp hN hN hoi hqc hN.1
+    isIso_upperTimesBaseChange_app_of_isOpenImmersion sq hf.isQcqsHom hp hN hN hoi hqc hN.1
       hN.2.1 hv _ hE⟩
 
 /-- **Non-vacuity of Lemma 2.23, case (1), for a quasi-compact open immersion and `f` perfect**
@@ -230,13 +237,13 @@ theorem upperTimesBaseChange_open_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
 (`g = 𝟙` proper, `v = 𝟙` a quasi-compact open immersion, `f = 𝟙` perfect) satisfies every hypothesis
 of `isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect`, whose conclusion holds at every
 `E ∈ D_qc(h_S)`. -/
-theorem upperTimesBaseChange_open_perfect_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem upperTimesBaseChange_open_perfect_nonVacuity
     [IsAffine S] [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
@@ -249,31 +256,31 @@ theorem upperTimesBaseChange_open_perfect_nonVacuity (hZ : B.Contains (⊤_ Sche
         ∀ E : (AlgebraicSpace.Dqc (AlgebraicSpace.baseSpace B S hS)).FullSubcategory,
           IsIso ((upperTimesBaseChange sq hg hN.1 hN.2.1 hv).app E) := by
   obtain ⟨sq, hg, -, -, hv, hp, hN, hoi, hqc, -, -⟩ :=
-    upperTimesBaseChange_open_nonVacuity B S hS hZ
+    upperTimesBaseChange_open_nonVacuity B S hS
   have hperf : Space.IsPerfect B S hS
     (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶ _).hom :=
     isPerfect_of_isFlat_of_isLocallyOfFinitePresentation _
       (isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2)
       (isLocallyOfFinitePresentation_id B S hS (AlgebraicSpace.baseSpace B S hS).2)
-  exact ⟨sq, hg, hN, hv, hp, hoi, hqc, hperf, fun E =>
-    isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect hZ sq hg hp hN hN hN hoi hqc hv
+  exact ⟨sq, hg, hN, hv, hp, hoi, hqc, hperf, fun E ↦
+    isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect sq hg hp hN hN hN hoi hqc hv
       hperf E⟩
 
 /-- **Non-vacuity of the unbounded open-immersion case of Lemma 2.23** (`lem:neeman188`, second
 part, case (1)): over an affine, locally Noetherian base `S`, the square of identities of `h_S`
 satisfies every hypothesis of `isIso_upperTimesBaseChange_app_of_isPerfect_pull` (its perfectness
 hypothesis included) and of `isIso_upperTimesBaseChange_app_of_isIso`. -/
-theorem upperTimesBaseChange_isIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem upperTimesBaseChange_isIso_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
       (hYqc : IsQuasiCompactSpace B S hS (AlgebraicSpace.baseSpace B S hS).1)
-      (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hYqs : IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS))
       (hv : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom),
-      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS hZ
+      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS B.contains_terminal
         (AlgebraicSpace.baseSpace B S hS).1 ∧
         IsOpenImmersion B S hS
           (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
@@ -288,20 +295,20 @@ theorem upperTimesBaseChange_isIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
             ((pushQc (𝟙 (AlgebraicSpace.baseSpace B S hS)) hg.qc hg.qs).obj c).obj)) ∧
         IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app (zeroQc _)) := by
   obtain ⟨sq, hg, hYqc, hYqs, hv, hp, hN, hoi, hqc, -, -⟩ :=
-    upperTimesBaseChange_open_nonVacuity B S hS hZ
-  have hperf := isPerfect_pull_push_of_isIso hZ sq hg hv (inferInstance : IsIso (𝟙 _))
+    upperTimesBaseChange_open_nonVacuity B S hS
+  have hperf := isPerfect_pull_push_of_isIso sq hg hv (inferInstance : IsIso (𝟙 _))
   exact ⟨sq, hg, hYqc, hYqs, hv, hp, hN, hoi, hqc, inferInstance, hperf,
-    isIso_upperTimesBaseChange_app_of_isIso hZ sq hg hp hN hN hoi hqc hYqc hYqs hv inferInstance _⟩
+    isIso_upperTimesBaseChange_app_of_isIso sq hg hp hN hN hoi hqc hYqc hYqs hv inferInstance _⟩
 
 /-- **Non-vacuity of `upperShriekIsoOfHom`**: over an affine, locally Noetherian base `S`, `𝟙_{h_S}`
 has a compactification `c` (Noetherian target, quasi-compact and quasi-separated source) with a
 morphism of compactifications `c ⟶ c` (the identity). -/
-theorem compactificationHom_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem compactificationHom_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
-    IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 ∧
+    IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
       ∃ c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS)), Nonempty
         (CompactificationHom c c) := by
-  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS hZ
+  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
   refine ⟨hf.noetherian_target, c, ⟨{
     q := 𝟙 _
     isProper_q := isProperHom_id _
@@ -312,33 +319,33 @@ theorem compactificationHom_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAf
 base `S`, `𝟙_{h_S}` is quasi-compact and has a compactification, and `h_S` is Noetherian (the
 hypotheses of `nonempty_upperShriek_iso` and `exists_dominating_compactification`, with `c₁ = c₂`).
 -/
-theorem upperShriek_independence_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem upperShriek_independence_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
-    IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 ∧
+    IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
       IsQuasiCompact B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom ∧
       Nonempty (Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))) := by
-  obtain ⟨hf, -, hc⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS hZ
+  obtain ⟨hf, -, hc⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
   exact ⟨hf.noetherian_target, hf.isQcqsHom.qc, hc⟩
 
 /-- **Non-vacuity of the étale case of Lemma 2.23** (`lem:neeman188`, second part, case (2)): over
 an affine, locally Noetherian base `S`, the square of identities of `h_S` over `v = h(𝟙_S)` (étale,
 and quasi-affine by Lemma 2.19) satisfies every hypothesis of
 `isIso_upperTimesBaseChange_app_of_isEtale` with `E = 0`. -/
-theorem upperTimesBaseChange_etale_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem upperTimesBaseChange_etale_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
         IsEtale B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom ∧
         AlgebraicSpace.IsQuasiAffineHom (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) ∧
         DplusQc (AlgebraicSpace.baseSpace B S hS) (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso ((upperTimesBaseChange sq hg hN.1 hN.2.1 hv).app (zeroQc _)) := by
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
+  have hN := isNoetherianSpace_baseSpace B S hS
   have hid : representedSpaceMap B S hS (𝟙 (baseObj B S hS)) =
     𝟙 (AlgebraicSpace.baseSpace B S hS) :=
     representedSpaceMap_id B S hS _
@@ -346,7 +353,7 @@ theorem upperTimesBaseChange_etale_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
     (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) := by
     rw [hid]; exact IsPullback.of_id_fst
-  have hf := isNoethSepFpHom_id hZ hN
+  have hf := isNoethSepFpHom_id hN
   have hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
     rw [hid]; exact isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2
   have hét : IsEtale B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
@@ -354,14 +361,14 @@ theorem upperTimesBaseChange_etale_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
     exact isEtale_of_isOpenImmersion B S hS (WeakApproximability.isOpenImmersion_id
       (AlgebraicSpace.baseSpace B S hS))
   have hqa : AlgebraicSpace.IsQuasiAffineHom (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) :=
-    AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hN.2.1 (baseObj B S hS) inferInstance _
+    AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hN.2.1 (baseObj B S hS) inferInstance _
   have hp : IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) :=
     isProperHom_id _
   have hE : DplusQc (AlgebraicSpace.baseSpace B S hS)
     (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj :=
     ⟨DerivedCategoryB.isBoundedBelow_of_isZero (isZero_zero _), (zeroQc _).property⟩
   exact ⟨sq, hf.isQcqsHom, hN, hv, hp, hét, hqa, hE,
-    isIso_upperTimesBaseChange_app_of_isEtale hZ sq hf.isQcqsHom hp hN hN hN hét hqa hv _ hE⟩
+    isIso_upperTimesBaseChange_app_of_isEtale sq hf.isQcqsHom hp hN hN hN hét hqa hv _ hE⟩
 
 /-- **Non-vacuity of Lemma 2.23, case (1), along an étale chart, for `g` perfect**
 (`lem:neeman188`): over an affine, locally Noetherian base `S`, the square of identities of `h_S`
@@ -369,13 +376,13 @@ over `v = h(𝟙_S)` has `g = 𝟙_{h_S}` proper and perfect (flat and locally o
 `v` étale and quasi-affine, so it satisfies every hypothesis of
 `isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect`, whose conclusion holds at every
 `E ∈ D_qc(h_S)`. -/
-theorem upperTimesBaseChange_etale_perfect_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem upperTimesBaseChange_etale_perfect_nonVacuity
     [IsAffine S] [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ Space.IsPerfect B S hS
         (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace
@@ -384,33 +391,30 @@ theorem upperTimesBaseChange_etale_perfect_nonVacuity (hZ : B.Contains (⊤_ Sch
         AlgebraicSpace.IsQuasiAffineHom (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) ∧
         ∀ E : (AlgebraicSpace.Dqc (AlgebraicSpace.baseSpace B S hS)).FullSubcategory,
           IsIso ((upperTimesBaseChange sq hg hN.1 hN.2.1 hv).app E) := by
-  obtain ⟨sq, hg, hN, hv, hp, hét, hqa, -, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS hZ
+  obtain ⟨sq, hg, hN, hv, hp, hét, hqa, -, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS
   have hperf : Space.IsPerfect B S hS
     (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶ _).hom :=
     isPerfect_of_isFlat_of_isLocallyOfFinitePresentation _
       (isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2)
       (isLocallyOfFinitePresentation_id B S hS (AlgebraicSpace.baseSpace B S hS).2)
-  exact ⟨sq, hg, hN, hv, hp, hperf, hét, hqa, fun E =>
-    isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect hZ sq hg hp hperf hN hN hN hét hqa hv E⟩
+  exact ⟨sq, hg, hN, hv, hp, hperf, hét, hqa, fun E ↦
+    isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect sq hg hp hperf hN hN hN hét hqa hv E⟩
 
 /-- **Non-vacuity of Lemma 2.21, case (4)** (`lem:neeman186`): over an affine, locally Noetherian
 base `S`, `f = g = 𝟙_{h_S}` with the trivial compactifications is a datum for `ρ`, `h_S` is
 Noetherian, and `ρ` is invertible at `0 ∈ D^+_qc`. -/
-theorem isIso_rho_app_of_dplusQc_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem isIso_rho_app_of_dplusQc_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
       DplusQc (AlgebraicSpace.baseSpace B S hS) (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso ((rho D hN hN).app (zeroQc _)) := by
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
+  have hN := isNoetherianSpace_baseSpace B S hS
   have hp : IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) :=
     isProperHom_id _
   let c := Compactification.ofProper (𝟙 (AlgebraicSpace.baseSpace B S hS)) hp
-  have hp' : IsProper B S hS (c.p ≫ c.j).hom := by
-    change IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) ≫
-      𝟙 (AlgebraicSpace.baseSpace B S hS)).hom
-    rw [Category.id_comp]
-    exact hp
+  have hc : 𝟙 (AlgebraicSpace.baseSpace B S hS) = c.p ≫ c.j := (Category.id_comp _).symm
+  have hp' : IsProper B S hS (c.p ≫ c.j).hom := hc ▸ hp
   let D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)) :=
     ⟨c, c, Compactification.ofProper _ hp'⟩
   have hE : DplusQc (AlgebraicSpace.baseSpace B S hS)
@@ -423,10 +427,10 @@ locally Noetherian base `S`, `f = 𝟙_{h_S}` with its trivial compactification 
 identities over `v = h(𝟙_S)` (étale, quasi-affine) and over `v = 𝟙` (a quasi-compact open immersion)
 satisfy every hypothesis of `isIso_shriekBaseChange_app_of_isEtale` and of
 `isIso_shriekBaseChange_app_of_isOpenImmersion` with `E = 0`. -/
-theorem isIso_shriekBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem isIso_shriekBaseChange_app_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
       (∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
           (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
@@ -445,9 +449,9 @@ theorem isIso_shriekBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
           IsQuasiCompact B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S
             hS ⟶ AlgebraicSpace.baseSpace B S hS).hom ∧
           IsIso ((shriekBaseChange sq c hN hN hv).app (zeroQc _))) := by
-  obtain ⟨sq, -, hN, hv, hp, hét, hqa, hE, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS hZ
+  obtain ⟨sq, -, hN, hv, hp, hét, hqa, hE, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS
   obtain ⟨sq', -, -, -, hv', -, -, hoi, hqc, hE', -⟩ :=
-    upperTimesBaseChange_open_nonVacuity B S hS hZ
+    upperTimesBaseChange_open_nonVacuity B S hS
   let c := Compactification.ofProper (𝟙 (AlgebraicSpace.baseSpace B S hS)) hp
   exact ⟨c, hN, ⟨sq, hv, hét, hqa, hE, isIso_shriekBaseChange_app_of_isEtale sq c hN hN hv hét hqa _
       hE⟩,
@@ -457,59 +461,56 @@ theorem isIso_shriekBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
 /-- **Non-vacuity of Lemma 2.21, case (2)** (`lem:neeman186`): over an affine, locally Noetherian
 base `S`, `f = g = 𝟙_{h_S}` with the trivial compactifications is a datum for `ρ` with `g` proper
 and `h_S` Noetherian, and `ρ` is invertible at every `E ∈ D_qc`. -/
-theorem isIso_rho_app_of_isProper_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem isIso_rho_app_of_isProper_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
       IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom ∧
         ∀ E : (AlgebraicSpace.Dqc (AlgebraicSpace.baseSpace B S hS)).FullSubcategory,
           IsIso ((rho D hN hN).app E) := by
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
+  have hN := isNoetherianSpace_baseSpace B S hS
   have hp : IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) :=
     isProperHom_id _
   let c := Compactification.ofProper (𝟙 (AlgebraicSpace.baseSpace B S hS)) hp
-  have hp' : IsProper B S hS (c.p ≫ c.j).hom := by
-    change IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) ≫
-      𝟙 (AlgebraicSpace.baseSpace B S hS)).hom
-    rw [Category.id_comp]
-    exact hp
+  have hc : 𝟙 (AlgebraicSpace.baseSpace B S hS) = c.p ≫ c.j := (Category.id_comp _).symm
+  have hp' : IsProper B S hS (c.p ≫ c.j).hom := hc ▸ hp
   let D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)) :=
     ⟨c, c, Compactification.ofProper _ hp'⟩
-  exact ⟨D, hN, hp, fun E => isIso_rho_app_of_isProper D hN hN hp E⟩
+  exact ⟨D, hN, hp, fun E ↦ isIso_rho_app_of_isProper D hN hN hp E⟩
 
 /-- **Non-vacuity of Lemma 2.21, case (3)** (`lem:neeman186`): over an affine, locally Noetherian
 base `S`, `f = g = 𝟙_{h_S}` with the trivial compactifications is a datum for `ρ` with `g ∘ f`
 proper and `h_S` Noetherian, and `ρ` is invertible at every `E ∈ D_qc`. -/
-theorem isIso_rho_app_of_isProper_comp_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem isIso_rho_app_of_isProper_comp_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
       IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) ≫ 𝟙 (AlgebraicSpace.baseSpace B S hS) :
         AlgebraicSpace.baseSpace B S hS ⟶ AlgebraicSpace.baseSpace B S hS).hom ∧
         ∀ E : (AlgebraicSpace.Dqc (AlgebraicSpace.baseSpace B S hS)).FullSubcategory,
           IsIso ((rho D hN hN).app E) := by
-  obtain ⟨D, hN, hp, -⟩ := isIso_rho_app_of_isProper_nonVacuity B S hS hZ
+  obtain ⟨D, hN, hp, -⟩ := isIso_rho_app_of_isProper_nonVacuity B S hS
   have hp' : IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) ≫
     𝟙 (AlgebraicSpace.baseSpace B S hS) :
       AlgebraicSpace.baseSpace B S hS ⟶ AlgebraicSpace.baseSpace B S hS).hom := by
     rw [Category.id_comp]; exact hp
-  exact ⟨D, hN, hp', fun E => isIso_rho_app_of_isProper_comp D hN hN hp' E⟩
+  exact ⟨D, hN, hp', fun E ↦ isIso_rho_app_of_isProper_comp D hN hN hp' E⟩
 
 /-- **Non-vacuity of Nagata's theorem for spaces** (`nonempty_compactification`,
 `nonempty_rhoData`): over an affine, locally Noetherian base `S`, `𝟙_{h_S}` is separated and of
 finite type and `h_S` is quasi-compact and quasi-separated. -/
-theorem nagata_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem nagata_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     IsQuasiCompactSpace B S hS (AlgebraicSpace.baseSpace B S hS).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 ∧
+      IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS) ∧
       IsSeparated B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom ∧
       IsFiniteType B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom ∧
       Nonempty (RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS))) := by
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
+  have hN := isNoetherianSpace_baseSpace B S hS
   have hsep : IsSeparated B S hS
       (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom :=
@@ -520,25 +521,25 @@ theorem nagata_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ (isEtale_of_isIso B S hS _),
       isQuasiCompact_of_isIso B S hS _⟩
   exact ⟨hN.1, hN.2.1, hsep, hft,
-    nonempty_rhoData hZ _ _ hN.1 hN.2.1 hN.1 hN.2.1 hsep hft hsep hft⟩
+    nonempty_rhoData _ _ hN.1 hN.2.1 hN.1 hN.2.1 hsep hft hsep hft⟩
 
 /-- **Non-vacuity of Lemma 2.23, case (2), for a flat base change** (`lem:neeman188`): over an
 affine, locally Noetherian base `S`, the square of identities of `h_S` over `v = h(𝟙_S)` (flat) has
 `g = 𝟙_{h_S}` proper and `h_S` Noetherian, the zero object lies in `D^+_qc(h_S)`, and
 `isIso_upperTimesBaseChange_app_of_isFlat` applies to it. -/
 theorem upperTimesBaseChange_flat_nonVacuity (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    (hS : B.Contains S) [IsAffine S] [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       AlgebraicSpace.IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
         DplusQc (AlgebraicSpace.baseSpace B S hS) (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso ((upperTimesBaseChange sq hg hN.1 hN.2.1 hv).app (zeroQc _)) := by
-  obtain ⟨sq, hg, hN, hv, hp, -, -, hE, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS hZ
+  obtain ⟨sq, hg, hN, hv, hp, -, -, hE, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS
   exact ⟨sq, hg, hN, hv, hp, hE,
-    isIso_upperTimesBaseChange_app_of_isFlat hZ sq hg hp hN hN hN hv _ hE⟩
+    isIso_upperTimesBaseChange_app_of_isFlat sq hg hp hN hN hN hv _ hE⟩
 
 end FourierMukai.Examples

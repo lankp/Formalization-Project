@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LeftResolution
-import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
-import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
-import FourierMukai.WeakApproximability.AisleClosure
-import FourierMukai.WeakApproximability.AisleVanishing
-import FourierMukai.WeakApproximability.CoprodOfComplexes
-import Mathlib.CategoryTheory.Abelian.Projective.Extend
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LeftResolution
+public import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
+public import FourierMukai.WeakApproximability.AisleClosure
+public import FourierMukai.WeakApproximability.AisleVanishing
+public import FourierMukai.WeakApproximability.CoprodOfComplexes
+public import Mathlib.CategoryTheory.Abelian.Projective.Extend
+public import StacksFrontier.Homology.TorAmplitude.FlatResolution
 
 /-!
 # Generation of the standard aisle of `D(A)` by the regular module
@@ -17,10 +19,16 @@ import Mathlib.CategoryTheory.Abelian.Projective.Extend
 For a commutative ring `A`, the aisle `D^{≤ 0}` of the standard `t`-structure of `D(A)` is the
 closure under coproducts and extensions of the shifts `A[n]`, `n ≥ 0`, of the regular module:
 every object of `D^{≤ 0}` is represented by a complex of projective modules strictly in degrees
-`≤ 0`, which is filtered by its brutal truncations, whose terms are retracts of free modules.
+`≤ 0` (AxiomMath's `StacksDraft.TorAmplitude.exists_projective_representative_of_isLE`,
+StacksFrontier, `Homology/TorAmplitude/FlatResolution.lean`), which is filtered by its brutal
+truncations, whose terms are resolved by free modules.
 
 ## Main results
 
+* `FourierMukai.WeakApproximability.Affine.coprod_Q_single_free`: free modules in degree `i` lie in
+  a closure under coproducts and extensions which contains the regular module in degree `i`.
+* `FourierMukai.WeakApproximability.Affine.coprod_shiftTail_Q_single_zero`: every module in degree
+  zero lies in the closure of the shifts `A[n]`, `n ≥ 0`.
 * `FourierMukai.WeakApproximability.Affine.le_zero_eq_coprod_shiftTail_regularModule`.
 
 ## Implementation notes
@@ -30,6 +38,8 @@ universe of the coproducts of the closure `Coprod` (see
 `FourierMukai/WeakApproximability/Affine/ModuleDerivedCategory.lean`).
 -/
 
+public section
+
 namespace FourierMukai.WeakApproximability.Affine
 
 open CategoryTheory Limits Pretriangulated
@@ -38,6 +48,54 @@ universe u
 
 variable (A : Type u) [CommRing A] [HasDerivedCategory.{u} (ModuleCat.{u} A)]
 
+/-- Let `S` be a class of objects of `D(A)` and `i` an integer.  If the regular module in degree `i`
+lies in the closure of `S` under coproducts and extensions, so does every free module in
+degree `i`. -/
+theorem coprod_Q_single_free {S : ObjectProperty (DerivedCategory (ModuleCat.{u} A))} {i : ℤ}
+    (h : Coprod.{u} S (DerivedCategory.Q.obj
+      ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj (ModuleCat.of A A))))
+    (I : Type u) :
+    Coprod.{u} S (DerivedCategory.Q.obj
+      ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
+        ((ModuleCat.free A).obj I))) := by
+  let F := HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i
+  let K : I → CochainComplex (ModuleCat.{u} A) ℤ := fun _ ↦ F.obj (ModuleCat.of A A)
+  have : CochainComplex.IsKProjective (F.obj (ModuleCat.of A A)) :=
+    CochainComplex.isKProjective_of_projective _ i
+  let pres : ColimitPresentation (Discrete I) (F.obj ((ModuleCat.free A).obj I)) :=
+    { diag := Discrete.functor (fun _ : I ↦ ModuleCat.of A A) ⋙ F
+      ι := (F.mapCocone (ModuleCat.finsuppCocone A A I)).ι
+      isColimit := isColimitOfPreserves F (ModuleCat.finsuppCoconeIsColimit A A I) }
+  let e : (CochainComplex.coproductCocone K).pt ≅ F.obj ((ModuleCat.free A).obj I) :=
+    IsColimit.coconePointUniqueUpToIso (CochainComplex.isColimitCoproductCocone K)
+      (pres.changeDiag (Discrete.natIsoFunctor (F := pres.diag)).symm).isColimit
+  exact (Coprod.{u} S).prop_of_iso (DerivedCategory.Q.mapIso e)
+    (coprod_Q_coproductComplex S (fun _ : I ↦ F.obj (ModuleCat.of A A)) fun _ ↦ h)
+
+/-- A module in degree zero lies in the closure under coproducts and extensions of the shifts
+`A[n]`, `n ≥ 0`, of the regular module, by a resolution by free modules. -/
+theorem coprod_shiftTail_Q_single_zero (M : ModuleCat.{u} A) :
+    Coprod.{u} (shiftTail
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) 0)
+      (DerivedCategory.Q.obj
+        ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj M)) := by
+  let G := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
+  let R := ModuleCat.freeResolution A M
+  have hterm (i : ℤ) (hi : i ≤ 0) : Coprod.{u} (shiftTail G 0) (DerivedCategory.Q.obj
+      ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
+        (R.cochainComplex.X i))) := by
+    obtain ⟨k, rfl⟩ := Int.exists_eq_neg_ofNat hi
+    obtain ⟨I, ⟨eI⟩⟩ := ModuleCat.exists_freeResolutionComplex_X_iso_free A M k
+    let e := (HomologicalComplex.single (ModuleCat.{u} A)
+      (ComplexShape.up ℤ) (-(k : ℤ))).mapIso (R.cochainComplexXIso (-(k : ℤ)) k ≪≫ eI)
+    refine (Coprod.{u} (shiftTail G 0)).prop_of_iso (DerivedCategory.Q.mapIso e).symm
+      (coprod_Q_single_free A (.of_mem _ ⟨k, by lia, ⟨?_⟩⟩) I)
+    exact (((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso
+      (k : ℤ) (-k) 0 (by lia)).app (ModuleCat.of A A)).symm
+  have hR := coprod_Q_obj_projective_of_isStrictlyLE_zero
+    R.cochainComplex (shiftTail G 0) hterm (fun {_} h ↦ coprod_shiftTail_shift (by lia) h)
+  exact (Coprod.{u} (shiftTail G 0)).prop_of_iso (asIso (DerivedCategory.Q.map R.π')) hR
+
 /-- **The standard aisle of `D(A)` is generated by the regular module**: `D^{≤ 0}` is the closure
 under coproducts and extensions of the shifts `A[n]`, `n ≥ 0`. -/
 theorem le_zero_eq_coprod_shiftTail_regularModule :
@@ -45,119 +103,19 @@ theorem le_zero_eq_coprod_shiftTail_regularModule :
       Coprod.{u} (shiftTail
         ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) 0) := by
   let G := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
-  /- The regular module in a nonpositive single degree lies in the generating
-  class itself, up to the standard single/shift isomorphism. -/
-  have single_regular_mem (i : ℤ) (hi : i ≤ 0) :
-      Coprod.{u} (shiftTail (G) 0) (DerivedCategory.Q.obj
-        ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
-          (ModuleCat.of A A))) := by
-    apply Coprod.of_mem
-    refine ⟨-i, by omega, ⟨?_⟩⟩
-    exact (((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso
-      (-i) i 0 (by omega)).app (ModuleCat.of A A)).symm
-  /- A free module in a nonpositive single degree is in the coproduct/extension
-  closure of the regular module's nonnegative shifts. -/
-  have single_free_mem (I : Type u) (i : ℤ) (hi : i ≤ 0) :
-      Coprod.{u} (shiftTail (G) 0) (DerivedCategory.Q.obj
-        ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
-          ((ModuleCat.free A).obj I))) := by
-    let R : I → ModuleCat.{u} A := fun _ => ModuleCat.of A A
-    let K : I → CochainComplex (ModuleCat.{u} A) ℤ := fun j =>
-      (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj (R j)
-    have hKproj : ∀ j, (K j).IsKProjective := fun j => by
-      dsimp [K, R]
-      exact CochainComplex.isKProjective_of_projective _ i
-    have hK (j : I) : Coprod.{u} (shiftTail (G) 0)
-        (DerivedCategory.Q.obj (K j)) := by
-      exact single_regular_mem i hi
-    have hcop := @FourierMukai.WeakApproximability.coprod_Q_coproductComplex
-      (ModuleCat.{u} A) _ _ _ I _ _ (shiftTail (G) 0) K hKproj hK
-    let cc := colimit.cocone (Discrete.functor R)
-    have hcc : IsColimit cc := colimit.isColimit _
-    let hcSingle : IsColimit
-        ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).mapCocone cc) :=
-      isColimitOfPreserves (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i) hcc
-    let eD : (Discrete.functor R ⋙
-        HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i) ≅
-        Discrete.functor K := Discrete.natIsoFunctor
-    let presSingle : ColimitPresentation (Discrete I)
-        ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj cc.pt) :=
-      { diag := Discrete.functor R ⋙
-          HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i
-        ι := ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).mapCocone cc).ι
-        isColimit := hcSingle }
-    let presK := presSingle.changeDiag eD.symm
-    let e₁ : (CochainComplex.coproductCocone K).pt ≅
-        ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
-          cc.pt) :=
-      IsColimit.coconePointUniqueUpToIso
-        (CochainComplex.isColimitCoproductCocone K) presK.isColimit
-    let e₂ : cc.pt ≅ (ModuleCat.free A).obj I :=
-      IsColimit.coconePointUniqueUpToIso hcc (ModuleCat.finsuppCoconeIsColimit A A I)
-    exact (Coprod.{u} (shiftTail (G) 0)).prop_of_iso
-      (DerivedCategory.Q.mapIso (e₁ ≪≫
-        (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).mapIso e₂)) hcop
-  /- The explicit free resolution puts every module in degree zero in the
-  coproduct/extension closure of the regular module. -/
-  have single_module_zero_mem (M : ModuleCat.{u} A) :
-      Coprod.{u} (shiftTail (G) 0) (DerivedCategory.Q.obj
-        ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj M)) := by
-    let R := ModuleCat.freeResolution A M
-    have hterm : ∀ i : ℤ, i ≤ 0 → Coprod.{u} (shiftTail (G) 0)
-        (DerivedCategory.Q.obj
-          ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
-            (R.cochainComplex.X i))) := by
-      intro i hi
-      obtain ⟨k, rfl⟩ := Int.exists_eq_neg_ofNat hi
-      obtain ⟨I, ⟨eI⟩⟩ := ModuleCat.exists_freeResolutionComplex_X_iso_free A M k
-      let e := (HomologicalComplex.single (ModuleCat.{u} A)
-        (ComplexShape.up ℤ) (-(k : ℤ))).mapIso (R.cochainComplexXIso (-(k : ℤ)) k ≪≫ eI)
-      exact (Coprod.{u} (shiftTail (G) 0)).prop_of_iso
-        (DerivedCategory.Q.mapIso e).symm (single_free_mem I (-(k : ℤ)) (by omega))
-    have hR := coprod_Q_obj_projective_of_isStrictlyLE_zero
-      R.cochainComplex (shiftTail (G) 0) hterm
-      (fun {_} h => coprod_shiftTail_shift (by lia) h)
-    let : IsIso (DerivedCategory.Q.map R.π') := by
-      rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
-      infer_instance
-    exact (Coprod.{u} (shiftTail (G) 0)).prop_of_iso
-      (asIso (DerivedCategory.Q.map R.π')) hR
-  /- Every module in every nonpositive single degree belongs to the
-  coproduct/extension closure of the regular module. -/
-  have single_module_mem (M : ModuleCat.{u} A)
-      (i : ℤ) (hi : i ≤ 0) : Coprod.{u} (shiftTail (G) 0)
-        (DerivedCategory.Q.obj
-          ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj M)) := by
-    have hs := coprod_shiftTail_shift (G := G) (n := -i) (by omega)
-      (single_module_zero_mem M)
-    exact (Coprod.{u} (shiftTail (G) 0)).prop_of_iso
-      (((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso
-        (-i) i 0 (by omega)).app M) hs
-  /- Every strictly bounded-above complex of modules belongs to the
-  coproduct/extension closure of the regular module's nonnegative shifts. -/
-  have coprod_Q_obj_of_strictlyLE_zero (K : CochainComplex (ModuleCat.{u} A) ℤ)
-      [K.IsStrictlyLE 0] :
-      Coprod.{u} (shiftTail (G) 0) (DerivedCategory.Q.obj K) := by
-    obtain ⟨P, π, hπ, hP, hproj⟩ :=
-      CochainComplex.exists_projective_resolution_of_isStrictlyLE K 0
-    let : QuasiIso π := hπ
-    let : P.IsStrictlyLE 0 := hP
-    let (i : ℤ) : Projective (P.X i) := hproj i
-    have hmem := coprod_Q_obj_projective_of_isStrictlyLE_zero
-      P (shiftTail (G) 0)
-      (fun i hi => single_module_mem (P.X i) i hi)
-      (fun {_} h => coprod_shiftTail_shift (by lia) h)
-    let : IsIso (DerivedCategory.Q.map π) := by
-      rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
-      infer_instance
-    exact (Coprod.{u} (shiftTail (G) 0)).prop_of_iso
-      (asIso (DerivedCategory.Q.map π)) hmem
   apply le_antisymm
   · intro X hX
-    let _ : X.IsLE 0 := (DerivedCategory.TStructure.t.le_iff_isLE X 0).mp hX
-    obtain ⟨K, hK, ⟨e⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE X 0
-    exact (Coprod.{u} (shiftTail (G) 0)).prop_of_iso e.symm
-      (coprod_Q_obj_of_strictlyLE_zero K)
+    have : X.IsLE 0 := (DerivedCategory.TStructure.t.le_iff_isLE X 0).mp hX
+    obtain ⟨P, _, _, ⟨e⟩⟩ := StacksDraft.TorAmplitude.exists_projective_representative_of_isLE X 0
+      ((DerivedCategory.isLE_iff X 0).1 this)
+    refine (Coprod.{u} (shiftTail G 0)).prop_of_iso e.symm
+      (coprod_Q_obj_projective_of_isStrictlyLE_zero P (shiftTail G 0) (fun i hi ↦ ?_)
+        (fun {_} h ↦ coprod_shiftTail_shift (by lia) h))
+    exact (Coprod.{u} (shiftTail G 0)).prop_of_iso
+      (((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso
+        (-i) i 0 (by lia)).app (P.X i))
+      (coprod_shiftTail_shift (G := G) (n := -i) (by lia)
+        (coprod_shiftTail_Q_single_zero A (P.X i)))
   · exact FourierMukai.WeakApproximability.coprod_shiftTail_le _ _ 0
       (singleFunctor_regularModule_mem_le_zero A)
 

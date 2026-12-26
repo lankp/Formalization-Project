@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
-import FourierMukai.Perfectness.Affine
-import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
+public import FourierMukai.Perfectness.Affine
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
 
 /-!
 # `D^b_qc` and `D^b_coh` are triangulated
@@ -30,9 +32,13 @@ and `RingedSite.isPseudoCoherentObject_shift`.
 
 The proofs use Stacks 06UQ (AxiomMath's
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 06UQ, 08FV.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -55,7 +61,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `1 + (b - 1) = b` (stated apart: arithmetic tactics are slow in the context below). -/
 theorem one_add_sub_one (b : ℤ) : 1 + (b - 1) = b := by
-  omega
+  lia
 
 /-- In a distinguished triangle `T`, `T.obj₃ ∈ D^{≥ m}` if `T.obj₂` and `T.obj₁[1]` are. -/
 theorem isGE_obj₃ {Z : AlgebraicSpaces B S hS} {T : Triangle (D B S hS Z)}
@@ -136,6 +142,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- `D^b_coh(X) ⊆ D_qc(X)`. -/
-theorem dbCoh_le_dqc : DbCoh X ≤ Dqc X := fun _ h => h.1.2
+theorem dbCoh_le_dqc : DbCoh X ≤ Dqc X := fun _ h ↦ h.1.2
 
 end FourierMukai.BaseChange

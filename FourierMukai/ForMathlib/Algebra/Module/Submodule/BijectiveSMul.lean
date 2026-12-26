@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.LinearAlgebra.Isomorphisms
+module
+
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.LinearAlgebra.Isomorphisms
 
 /-!
 # Scalars that act bijectively on a module and its subquotients
@@ -17,6 +19,8 @@ import Mathlib.LinearAlgebra.Isomorphisms
 
 submodule, quotient module, scalar multiplication
 -/
+
+public section
 
 namespace Submodule
 

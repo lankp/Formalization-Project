@@ -3,16 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Defs
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.BoundedFunctor
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelEquivalence
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelIsomorphism
-import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.HomBounded
-import FourierMukai.IntegralTransform.SchemeQuasiCoherent
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.TwistOfFixing
-import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
+module
+
+public import FourierMukai.CompleteIntersection.Defs
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.BoundedFunctor
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelEquivalence
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelIsomorphism
+public import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.HomBounded
+public import FourierMukai.IntegralTransform.SchemeQuasiCoherent
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.TwistOfFixing
+public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Basic
+public import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
 
 /-!
 # Equivalences of bounded coherent derived categories of projective schemes
@@ -36,7 +39,7 @@ equivalence `D^b_coh(Y₁) ⥤ D^b_coh(Y₂)`, then there is a kernel
 * [Bal09, Theorem 7.13]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open Stacks.Ample
@@ -67,9 +70,11 @@ instance : (perfectToBoundedCoherent X).IsTriangulated := ObjectProperty.isTrian
 def fullyFaithfulPerfectToBoundedCoherent : (perfectToBoundedCoherent X).FullyFaithful where
   preimage f := ObjectProperty.homMk f.hom
 
-instance : (perfectToBoundedCoherent X).Full := fullyFaithfulPerfectToBoundedCoherent.full
+instance : (perfectToBoundedCoherent X).Full :=
+  (fullyFaithfulPerfectToBoundedCoherent (X := X)).full
 
-instance : (perfectToBoundedCoherent X).Faithful := fullyFaithfulPerfectToBoundedCoherent.faithful
+instance : (perfectToBoundedCoherent X).Faithful :=
+  (fullyFaithfulPerfectToBoundedCoherent (X := X)).faithful
 
 variable (Φ : BoundedCoherentDerived X ⥤ BoundedCoherentDerived Y)
   (h : ∀ P : BoundedCoherentDerived X, IsPerfect (X := X.toRingedSpace) P.obj →
@@ -141,11 +146,9 @@ theorem exists_kernel_isEquivalenceOn_boundedCoherentDerived
       FourierMukai.CategoricalPreliminaries.IsEquivalenceOn (boundedCoherentDerived A.left)
         (boundedCoherentDerived B.left) (fourierMukai A.hom B.hom E) := by
   have : IsNoetherian A.left :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian A.hom
-      __ := QuasiCompact.compactSpace_of_compactSpace A.hom }
+    isNoetherian_of_locallyOfFiniteType A.hom
   have : IsNoetherian B.left :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian B.hom
-      __ := QuasiCompact.compactSpace_of_compactSpace B.hom }
+    isNoetherian_of_locallyOfFiniteType B.hom
   let e := Φ.asEquivalence
   have : e.functor.CommShift ℤ := ‹Φ.CommShift ℤ›
   have hperf := Scheme.Modules.isPerfect_obj_iff_of_isEquivalence A.hom B.hom e

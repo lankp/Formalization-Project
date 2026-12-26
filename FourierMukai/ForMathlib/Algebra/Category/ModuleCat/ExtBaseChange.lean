@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Descent
-import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
-import Mathlib.CategoryTheory.Adjunction.Additive
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Descent
+public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
 
 /-!
 # Flat base change of Ext for modules
@@ -33,6 +35,8 @@ extension and restriction of scalars, both exact when `f` is flat.
 Ext, flat base change
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory Abelian Limits
@@ -53,8 +57,6 @@ $\operatorname{Ext}^n_S(S \otimes_R M, N) \cong \operatorname{Ext}^n_R(M, N)$
 noncomputable def extendScalarsExtAddEquiv (hf : f.Flat) (M : ModuleCat.{u} R)
     (N : ModuleCat.{u} S) (n : ℕ) :
     Ext.{u} ((extendScalars f).obj M) N n ≃+ Ext.{u} M ((restrictScalars f).obj N) n :=
-  have : (extendScalars.{u, u, u} f).Additive :=
-    (extendRestrictScalarsAdj.{u, u, u} f).left_adjoint_additive
   have : PreservesFiniteLimits (extendScalars.{u, u, u} f) :=
     preservesFiniteLimits_extendScalars_of_flat hf
   (extendRestrictScalarsAdj.{u, u, u} f).extEquiv
@@ -63,8 +65,6 @@ noncomputable def extendScalarsExtAddEquiv (hf : f.Flat) (M : ModuleCat.{u} R)
 theorem extendScalarsExtAddEquiv_smul (hf : f.Flat) (M : ModuleCat.{u} R)
     (N : ModuleCat.{u} S) (n : ℕ) (r : R) (x : Ext.{u} ((extendScalars f).obj M) N n) :
     extendScalarsExtAddEquiv f hf M N n (f r • x) = r • extendScalarsExtAddEquiv f hf M N n x := by
-  have : (extendScalars.{u, u, u} f).Additive :=
-    (extendRestrictScalarsAdj.{u, u, u} f).left_adjoint_additive
   have : PreservesFiniteLimits (extendScalars.{u, u, u} f) :=
     preservesFiniteLimits_extendScalars_of_flat hf
   change (extendRestrictScalarsAdj.{u, u, u} f).extEquiv (f r • x) =

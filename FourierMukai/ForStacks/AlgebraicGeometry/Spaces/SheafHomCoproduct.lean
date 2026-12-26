@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomCoproducts
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomShiftedUnit
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomCoproducts
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomShiftedUnit
 
 /-!
 # The derived internal Hom of an algebraic space out of a sum of shifts of the structure sheaf
 
-For an algebraic space `X` and `G ∈ D(𝒪_X)`, the functor `R𝓗om(-, G)` turns countable direct sums
-into products, and `R𝓗om(𝒪_X[-n], G) ≅ G[n]`.  Both statements are AxiomMath's on the ringed site
-that models `X`, read through the derived equivalence with the model.
+For an algebraic space `X` and `G ∈ D(𝒪_X)`, the functor `R𝓗om(-, G)` turns countably infinite
+direct sums into products, and `R𝓗om(𝒪_X[-n], G) ≅ G[n]`.  Both statements are AxiomMath's on the
+ringed site that models `X`, read through the derived equivalence with the model.
 
 ## Main definitions
 
@@ -22,7 +24,7 @@ that models `X`, read through the derived equivalence with the model.
 ## Main results
 
 * `AlgebraicGeometry.Space.preservesLimitsOfShape_smallEtaleDerivedSheafHom_flip`: the functor
-  `R𝓗om(-, G) : D(𝒪_X)ᵒᵖ ⥤ D(𝒪_X)` preserves countable products.
+  `R𝓗om(-, G) : D(𝒪_X)ᵒᵖ ⥤ D(𝒪_X)` preserves countably infinite products.
 
 ## References
 
@@ -30,7 +32,7 @@ that models `X`, read through the derived equivalence with the model.
 * [Stacks Project, Tag 08DH](https://stacks.math.columbia.edu/tag/08DH)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -40,8 +42,9 @@ namespace AlgebraicGeometry
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **`R𝓗om(-, E)` turns countable direct sums into products** on a ringed site: AxiomMath's
-`RingedSite.preservesLimit_derivedSheafHom_flip`, for families indexed by any denumerable type. -/
+/-- **`R𝓗om(-, E)` turns countably infinite direct sums into products** on a ringed site:
+AxiomMath's `RingedSite.preservesLimit_derivedSheafHom_flip`, for families indexed by any
+denumerable type. -/
 theorem RingedSite.preservesLimitsOfShape_derivedSheafHom_flip (X : RingedSite.{u, u, u})
     (J : Type) [Denumerable J]
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
@@ -61,7 +64,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
 
-/-- **`R𝓗om(-, G)` turns countable direct sums into products** on an algebraic space. -/
+/-- **`R𝓗om(-, G)` turns countably infinite direct sums into products** on an algebraic space. -/
 theorem preservesLimitsOfShape_smallEtaleDerivedSheafHom_flip (J : Type) [Denumerable J]
     (G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     PreservesLimitsOfShape (Discrete J) ((smallEtaleDerivedSheafHom B S hS X).flip.obj G) := by

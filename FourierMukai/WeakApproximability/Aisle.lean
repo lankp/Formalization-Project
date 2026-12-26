@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Basic
-import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.Basic
+public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Aisles are closed under extensions (Lemma 3.3)
@@ -25,7 +27,7 @@ of `TStructure.isLE₂` to the inversely rotated triangle `D⟦-1⟧ ⟶ E ⟶ F
   closed under extensions.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability
 
@@ -50,7 +52,7 @@ theorem mem_le_zero_of_distinguished_triangle
     (t : TStructure T) {E F D : T} (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧)
     (hT : Triangle.mk f g h ∈ distTriang T) {m : ℤ} (hm : 1 ≤ m)
     (hF : t.le 0 F) (hD : t.le (-m) D) : t.le 0 E := by
-  have hD₁ : t.le (-1) D := t.le_monotone (by omega) D hD
+  have hD₁ : t.le (-1) D := t.le_monotone (by lia) D hD
   have hD₀ : t.le 0 (D⟦(-1 : ℤ)⟧) :=
     t.le_shift (-1) (-1) 0 (by simp) D hD₁
   exact (t.isLE₂ (Triangle.mk f g h).invRotate

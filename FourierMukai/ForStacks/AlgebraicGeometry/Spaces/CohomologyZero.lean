@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedScalars
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedGlobalSectionsUnitHom
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedScalars
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedGlobalSectionsUnitHom
 
 /-!
 # The zeroth cohomology of a complex on an algebraic space over a ring
@@ -23,7 +25,7 @@ abelian groups.  The functor is
 * `AlgebraicGeometry.Space.cohomologyZeroEquiv`: the `k`-linear isomorphism.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open scoped IsMulCommutative

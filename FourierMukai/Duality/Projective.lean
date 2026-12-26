@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.RepresentedCoherent
-import StacksFrontier.AlgebraicGeometry.SectionRatioNoAmple.Pullback
-import StacksFrontier.AlgebraicGeometry.ImmersionTwistGapUniform
-import StacksFrontier.AlgebraicGeometry.QuasiProjective.HProjective
-import StacksFrontier.AlgebraicGeometry.RelativeAmple.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.RelativeLocalCriteria
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
-import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
-import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
+module
+
+public import FourierMukai.Duality.RepresentedCoherent
+public import StacksFrontier.AlgebraicGeometry.SectionRatioNoAmple.Pullback
+public import StacksFrontier.AlgebraicGeometry.ImmersionTwistGapUniform
+public import StacksFrontier.AlgebraicGeometry.QuasiProjective.HProjective
+public import StacksFrontier.AlgebraicGeometry.RelativeAmple.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.RelativeLocalCriteria
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
+public import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 
 /-!
 # Projective compactification of a morphism between affine schemes
@@ -33,9 +35,14 @@ H-quasi-projective morphism is an open immersion into a projective one (the clos
   scheme.
 * `exists_compactification_dplusCoh_upperShriek`: `h^!` preserves `D^+_coh` for a morphism of finite
   type between affine Noetherian schemes of the site, for some compactification.
+
+## References
+
+* [GL26] Lemma 5.15.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01QE, 04T7, 07UB.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
@@ -87,7 +94,7 @@ theorem exists_siteCompactification_of_isAffine {TV TU : BigFppfOver B S hS} (g 
     refine ObjectProperty.hom_ext _ ?_
     change j ≫ p ≫ TU.hom.hom = TV.hom.hom
     rw [← Category.assoc, hfac]
-    exact congrArg (fun φ => φ.hom) (Over.w g))
+    exact congrArg (fun φ ↦ φ.hom) (Over.w g))
   refine ⟨T, gj, gp, hj, hp, ?_⟩
   ext
   exact hfac
@@ -99,14 +106,14 @@ compactification `h_g = h_{g_p} ∘ h_{g_j}` of `exists_siteCompactification_of_
 `h_g^!E = Lh_{g_j}^*h_{g_p}^×E ∈ D^+_coh` for `E ∈ D^+_coh(h_{T_U})`: `h_{g_p}^×` preserves
 `D^+_coh` (`dplusCoh_representedRightAdjoint`) and so does `Lh_{g_j}^*` (Stacks 07UB,
 `AlgebraicSpace.dplusCoh_pull_of_isFlat`). -/
-theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_compactification_dplusCoh_upperShriek
     {TV TU : BigFppfOver B S hS} (g : TV ⟶ TU)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj TV)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj TU)]
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj TU)]
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g)]
     (hUqc : IsQuasiCompactSpace B S hS (representedSpace TU).1)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (representedSpace TU).1)
+    (hUqs : AlgebraicSpace.IsQuasiSeparatedSpace (representedSpace TU))
     (E : (AlgebraicSpace.Dqc (representedSpace TU)).FullSubcategory)
     (hE : FourierMukai.AlgebraicSpace.DplusCoh (representedSpace TU) E.obj) :
     ∃ c : Compactification (representedSpaceMap B S hS g),
@@ -123,8 +130,9 @@ theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Sche
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map g)
   have hTqc : IsQuasiCompactSpace B S hS (yoneda.obj T) :=
     isQuasiCompactSpace_yoneda_obj B S hS inferInstance
-  have hTqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj T) :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ T).2 inferInstance
+  have hTqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj T) :=
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal T).2
+      inferInstance
   let c : Compactification (representedSpaceMap B S hS g) :=
     { space := representedSpace T
       j := representedSpaceMap B S hS gj
@@ -133,9 +141,9 @@ theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Sche
       isProper_p := isProper_yoneda_map B S hS gp hp
       fac := ObjectProperty.hom_ext _
         ((yoneda.map_comp gj gp).symm.trans (congrArg yoneda.map hfac)) }
-  have h1 := dplusCoh_representedRightAdjoint hZ gp hTqc hTqs hUqc hUqs E hE
+  have h1 := dplusCoh_representedRightAdjoint gp hTqc hTqs hUqc hUqs E hE
   have hVLN : HasEtaleLocalProperty B S hS (representedSpace TV).1
-      (fun W : Scheme.{u} => IsLocallyNoetherian W) :=
+      (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) :=
     hasEtaleLocalProperty_of_representable B S hS _ _ TV (Iso.refl _) inferInstance
   exact ⟨c, FourierMukai.AlgebraicSpace.dplusCoh_pull_of_isFlat
     c.j

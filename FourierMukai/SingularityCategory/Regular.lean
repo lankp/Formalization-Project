@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.RegularCriterion
-import FourierMukai.SingularityCategory.Basic
+module
+
+public import FourierMukai.Perfectness.RegularCriterion
+public import FourierMukai.SingularityCategory.Basic
 
 /-!
 # The singularity category of a regular algebraic space
@@ -29,7 +31,7 @@ objects are zero, if and only if `X` is regular.
 singularity category, regular algebraic space, perfect complex
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped ZeroObject
@@ -48,7 +50,8 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- An object of `D^b_coh(X)` is zero in `D_sg(X)` if and only if it is perfect (Stacks, Tag 05RK,
-AxiomMath's `kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel`). -/
+the case `P = Perf(X)` of `CategoryTheory.ObjectProperty.isZero_trW_Q_obj_iff`; AxiomMath's
+`kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel`). -/
 theorem isZero_toDsg_obj_iff (A : (DbCoh X).FullSubcategory) :
     IsZero ((toDsg X).obj A) ↔ Perf X A.obj := by
   refine ((ObjectProperty.kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel (perfDbCoh X)
@@ -59,8 +62,8 @@ theorem isZero_toDsg_obj_iff (A : (DbCoh X).FullSubcategory) :
 
 /-- **A Noetherian algebraic space is regular if and only if its singularity category is trivial**
 ([GL26b, Lemma 5.6]). -/
-theorem isRegularSpace_iff_forall_isZero_dsg {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsNoetherianSpace hZ X) : IsRegularSpace X ↔ ∀ A : Dsg X, IsZero A := by
+theorem isRegularSpace_iff_forall_isZero_dsg
+    (hX : IsNoetherianSpace X) : IsRegularSpace X ↔ ∀ A : Dsg X, IsZero A := by
   refine ⟨fun h A ↦ ?_, fun h ↦ Perfectness.isRegularSpace_of_dbCoh_le_perf hX fun A hA ↦
     (isZero_toDsg_obj_iff ⟨A, hA⟩).1 (h _)⟩
   have := Localization.essSurj (toDsg X) (perfDbCoh X).trW

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricAlgebraConstruction.Sectionwise
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricAlgebraConstruction.Sectionwise
 
 /-!
 # The action of a symmetric algebra given by commuting homogeneous operators
@@ -30,6 +32,8 @@ $W_{n+di}$.  The components of this action are described; they are compatible wi
 
 symmetric algebra, graded module
 -/
+
+@[expose] public section
 
 open DirectSum
 
@@ -108,8 +112,8 @@ theorem lof_actComponent {n i l : ℤ} (h : n + d * i = l) {a : SymmetricAlgebra
 theorem actComponent_mul {n i m l : ℤ} (h : n + d * i = m) {a : SymmetricAlgebra R E}
     (ha : a ∈ SymPow.symmetricPowerInt i R E) (c : SymmetricAlgebra R E) (x : W n) :
     actComponent b hb m l c (actComponent b hb n m a x) = actComponent b hb n l (a * c) x := by
-  rw [actComponent_apply, lof_actComponent b hb h ha, mul_comm, actComponent_apply, map_mul]
-  rfl
+  rw [actComponent_apply, lof_actComponent b hb h ha, mul_comm, actComponent_apply, map_mul,
+    Module.End.mul_apply]
 
 end Action
 

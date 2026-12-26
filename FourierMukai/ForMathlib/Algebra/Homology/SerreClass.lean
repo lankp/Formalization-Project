@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.Double
-import Mathlib.Algebra.Homology.Embedding.CochainComplex
-import Mathlib.Algebra.Homology.HomologySequence
-import Mathlib.CategoryTheory.Abelian.SerreClass.Basic
+module
+
+public import Mathlib.Algebra.Homology.Double
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Basic
 
 /-!
 # Bounded complexes with cohomology in a Serre class
@@ -32,6 +34,8 @@ complex with cohomology in `P` is quasi-isomorphic to a bounded complex with ter
 
 Serre class, cochain complex, Artin-Rees
 -/
+
+public section
 
 open CategoryTheory Limits
 
@@ -83,15 +87,16 @@ namespace CochainComplex
 
 open HomologicalComplex
 
-variable (P : ObjectProperty C) [P.IsSerreClass]
+variable (P : ObjectProperty C)
 
-/-- Let `K` be a cochain complex whose cohomology in degree `i` lies in a Serre class `P`, with
-`K.X (i - 1)` in `P`.  If a subobject `N` of `K.X i` meets the cycles in zero and `K.X i / N` is in
-`P`, then the quotient of `K` by the contractible subcomplex `N ⟶ d(N)` in degrees `i`, `i + 1` is
-quasi-isomorphic to `K`, has its term of degree `i` in `P`, and has the terms of `K` outside the
-degrees `i` and `i + 1`. -/
-theorem exists_quasiIso_of_inf_cycles_eq_bot (K : CochainComplex C ℤ) (i : ℤ)
-    {N : C} (n : N ⟶ K.X i) [Mono n] [Mono (n ≫ K.d i (i + 1))] (hN : P (cokernel n)) :
+/-- Let `P` be a property of objects that is closed under isomorphisms, and let `N` be a subobject
+of the term `K.X i` of a cochain complex `K` that meets the cycles in zero, with `K.X i / N` in `P`.
+Then `K` has an epimorphism that is a quasi-isomorphism onto a complex `L` with `L.X i` in `P`, and
+it is an isomorphism in the degrees other than `i` and `i + 1`: `L` is the quotient of `K` by the
+contractible subcomplex `N ⟶ d(N)` in degrees `i`, `i + 1`. -/
+theorem exists_quasiIso_of_inf_cycles_eq_bot [P.IsClosedUnderIsomorphisms]
+    (K : CochainComplex C ℤ) (i : ℤ) {N : C} (n : N ⟶ K.X i) [Mono n] [Mono (n ≫ K.d i (i + 1))]
+    (hN : P (cokernel n)) :
     ∃ (L : CochainComplex C ℤ) (π : K ⟶ L), QuasiIso π ∧ Epi π ∧ P (L.X i) ∧
       ∀ j, j ≠ i → j ≠ i + 1 → IsIso (π.f j) := by
   have hi : (ComplexShape.up ℤ).Rel i (i + 1) := rfl
@@ -121,6 +126,8 @@ theorem exists_quasiIso_of_inf_cycles_eq_bot (K : CochainComplex C ℤ) (i : ℤ
     exact P.prop_of_iso (e.symm ≪≫ (IsColimit.coconePointUniqueUpToIso (hSj i).gIsCokernel
       (cokernelIsCokernel (φ.f i))).symm) hN
   · exact (hSj j).isIso_g_iff.2 (isZero_double_X (𝟙 N) hi j h₀ h₁)
+
+variable [P.IsSerreClass]
 
 /-- If the cohomology of `K` in degree `i` and the term `K.X (i - 1)` lie in a Serre class `P`, so
 do the cycles of `K` in degree `i`. -/
@@ -159,7 +166,7 @@ private theorem exists_quasiIso_of_lt (hP : ∀ ⦃K M : C⦄ (k : K ⟶ M) [Mon
 variable {P} in
 /-- Let `P` be a Serre class in an abelian category such that every object `M` has, for each
 subobject `K` in `P`, a subobject `N` with `N ∩ K = 0` and `M / N` in `P`.  Then every bounded
-complex `K` with cohomology in `P` has a quasi-isomorphism onto a complex with terms in `P`,
+complex `K` with cohomology in `P` has a quasi-isomorphism to a complex with terms in `P`,
 bounded in the same degrees. -/
 theorem exists_quasiIso_forall_prop_X (hP : ∀ ⦃K M : C⦄ (k : K ⟶ M) [Mono k], P K →
       ∃ (N : C) (n : N ⟶ M), Mono n ∧ P (cokernel n) ∧

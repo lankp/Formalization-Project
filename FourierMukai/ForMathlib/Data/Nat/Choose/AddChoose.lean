@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Bounds for the binomial coefficients $\binom{n+c}{c}$
@@ -22,6 +24,8 @@ $(n+1)^c$.
 
 binomial coefficient
 -/
+
+public section
 
 namespace Nat
 

@@ -3,12 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Regular.Flat
-import StacksFrontier.RingTheory.CompleteIntersection.RingMap.Defs
-import StacksFrontier.RingTheory.Koszul.Regular
+module
+
+public import Mathlib.RingTheory.Regular.Flat
+public import StacksFrontier.RingTheory.CompleteIntersection.RingMap.Defs
+public import StacksFrontier.RingTheory.Koszul.Regular
 
 /-!
 # Hypersurfaces are local complete intersections
+
+A quotient of a polynomial ring by one nonzerodivisor is a local complete intersection over the base
+ring.
 
 ## Main results
 
@@ -20,6 +25,8 @@ import StacksFrontier.RingTheory.Koszul.Regular
 
 * [Stacks Project, Tag 07D0](https://stacks.math.columbia.edu/tag/07D0)
 -/
+
+public section
 
 universe u
 

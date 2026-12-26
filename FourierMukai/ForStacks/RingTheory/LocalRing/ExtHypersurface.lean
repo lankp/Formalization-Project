@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtOfExact
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.HypersurfaceResolution
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtOfExact
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.HypersurfaceResolution
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # Ext of the residue field over a hypersurface quotient
@@ -30,6 +32,8 @@ for lengths.
 
 Ext, hypersurface, change of rings
 -/
+
+public section
 
 universe u
 

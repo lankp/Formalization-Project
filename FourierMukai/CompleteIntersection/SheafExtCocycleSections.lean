@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExtCocycle
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomologyCocycle
+module
+
+public import FourierMukai.CompleteIntersection.SheafExtCocycle
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomologyCocycle
 
 /-!
 # Restriction of sections of sheaf Ext, through cocycles
@@ -35,6 +37,8 @@ and the morphism $E|_U \to F|_U[q]$ which the cocycle defines is described on lo
 * [Lan26l], §2.6
 * [Stacks, Tag 08DL]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 open CochainComplex.HomComplex
@@ -75,7 +79,8 @@ abbrev sectionsChart {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j
 variable (R : CommRingCat.{u}) (j : Spec R ⟶ X) [IsOpenImmersion j] (q : ℤ)
 
 /-- For a complex $M$ of modules on $X$, the complex of $R$-modules $\Gamma(U, M)$.  It is an
-abbreviation. -/
+abbreviation, so that the instances for complexes of modules (homology, quasi-isomorphisms)
+apply. -/
 abbrev sectionsComplex (M : CochainComplex X.Modules ℤ) : CochainComplex (ModuleCat.{u} R) ℤ :=
   ((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (restrictComplex j M)

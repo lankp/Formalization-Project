@@ -9,6 +9,11 @@ import FourierMukai.CategoricalPreliminaries.EssentiallyDense
 # Essentially dense functors: the identity
 
 The identity functor of a pretriangulated category is essentially dense.
+
+## Main results
+
+* `FourierMukai.Examples.isEssentiallyDense_id`: non-vacuity: the identity functor is essentially
+  dense.
 -/
 
 universe v u
@@ -22,7 +27,7 @@ variable {D : Type u} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ] [Pread
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
 /-- Non-vacuity: the identity functor is essentially dense. -/
-theorem isEssentiallyDense_id : IsEssentiallyDense (𝟭 D) := fun Y =>
+theorem isEssentiallyDense_id : IsEssentiallyDense (𝟭 D) := fun Y ↦
   ⟨Y, ObjectProperty.le_triangEnvelopeIter _ 0 _ ((ObjectProperty.singleton_iff _ _).2 rfl)⟩
 
 end FourierMukai.Examples

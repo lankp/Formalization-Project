@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.BaseChange.ProjectionFormula
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Mates.Monoidal
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.BaseChange.ProjectionFormula
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Mates.Monoidal
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # Morphisms that vanish on direct images
@@ -29,7 +31,7 @@ For the closed immersion `Spec R ⧸ I ⟶ Spec R` this is the step from the van
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -43,6 +45,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify
+  SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS} (f : X' ⟶ X)

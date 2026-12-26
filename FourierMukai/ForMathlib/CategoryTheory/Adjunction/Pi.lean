@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mathlib.CategoryTheory.Pi.Basic
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mathlib.CategoryTheory.Pi.Basic
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Right adjoints of the projections of a product decomposition
@@ -32,6 +34,8 @@ for `l ≠ i`.
 
 adjunction, product of categories, projection
 -/
+
+public section
 
 universe w
 

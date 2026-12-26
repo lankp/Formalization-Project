@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-import StacksFrontier.Homology.KFlat.BaseChange
-import StacksFrontier.Homology.KFlat.RestrictFlat
-import StacksFrontier.Homology.Tor.DerivedTensor
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import StacksFrontier.Homology.KFlat.BaseChange
+public import StacksFrontier.Homology.KFlat.RestrictFlat
+public import StacksFrontier.Homology.Tor.DerivedTensor
 
 /-!
 # K-flatness and quasi-isomorphisms for a tensor product with restricted scalars
@@ -21,6 +23,8 @@ quasi-isomorphisms in `Y`, and it is K-flat when `a` is flat and `Y` is K-flat.
 * `CochainComplex.ExtendScalars.quasiIso_restrictTensorMap`.
 * `CochainComplex.ExtendScalars.kFlat_restrictTensor`.
 -/
+
+public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 

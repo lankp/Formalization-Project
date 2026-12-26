@@ -47,13 +47,12 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective in
 /-- **Remark 2.6**, by `FourierMukai.Invariance.isEquivalenceOn_tfae`. -/
-theorem rmk_equivalences_induced {Y₁ Y₂ : AlgebraicSpaces B S hS} (hY₁ : IsNoetherianSpace hZ Y₁)
-    (hY₂ : IsNoetherianSpace hZ Y₂)
+theorem rmk_equivalences_induced {Y₁ Y₂ : AlgebraicSpaces B S hS} (hY₁ : IsNoetherianSpace Y₁)
+    (hY₂ : IsNoetherianSpace Y₂)
     (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ] [Φ.IsTriangulated]
     (hΦ : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) Φ) :
     List.TFAE
@@ -64,34 +63,34 @@ theorem rmk_equivalences_induced {Y₁ Y₂ : AlgebraicSpaces B S hS} (hY₁ : I
           (fun A : (Dqc Y₂).FullSubcategory ↦ DbCoh Y₂ A.obj) Φ,
         IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory ↦ Perf Y₁ A.obj)
           (fun A : (Dqc Y₂).FullSubcategory ↦ Perf Y₂ A.obj) Φ] :=
-  Invariance.isEquivalenceOn_tfae hZ hY₁ hY₂ Φ hΦ
+  Invariance.isEquivalenceOn_tfae hY₁ hY₂ Φ hΦ
 
 /-- **Remark 2.7**, by `FourierMukai.Invariance.isRelPerfOver_of_isEquivalenceOn`. -/
 theorem rem_rel_perfect_is_free {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DminusCoh _ K)
     (h : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) ∨
       IsEquivalenceOn (DminusCoh Y₁) (DminusCoh Y₂) (transformOver f₁ f₂ K) ∨
       IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) ∨
       IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)) :
     IsRelPerfOverFst f₁ f₂ K ∧ IsRelPerfOverSnd f₁ f₂ K ∧ DbCoh _ K := by
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hP := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂
+  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂
     (BaseChange.isProperHom_snd hf₁)
-  have h' := Invariance.isRelPerfOver_of_isEquivalenceOn hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK h
+  have h' := Invariance.isRelPerfOver_of_isEquivalenceOn f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK h
   exact ⟨h'.1, h'.2, RelativelyPerfect.dbqc_of_isRelativelyPerfect _ h'.1,
-    BaseChange.isPseudoCoherent_of_dminusCoh hZ hP hK⟩
+    BaseChange.isPseudoCoherent_of_dminusCoh hP hK⟩
 
 /-- **Lemma 2.9**, by `FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport`. -/
 theorem lem_support_is_cohomological_for_finite_type_cohomology {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) (E : D B S hS X) (hE : Dqc X E)
+    (hX : IsNoetherianSpace X) (E : D B S hS X) (hE : Dqc X E)
     (hcoh : ∀ j : ℤ,
       coh X ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E)) :
     supp X E = {p | ∃ i : Representative X, i.Represents p ∧ ¬ IsZero ((pull i.hom).obj E)} ∧
       ∀ i j : Representative X, i.point = j.point →
         (IsZero ((pull i.hom).obj E) ↔ IsZero ((pull j.hom).obj E)) :=
-  ⟨FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport hZ X hX E hE hcoh,
+  ⟨FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport X hX E hE hcoh,
     fun _ _ hij ↦ AlgebraicSpace.isZero_pull_iff_of_point_eq E hE hij⟩
 
 /-- **Lemma 2.10**, by `FourierMukai.AlgebraicSpace.tensorSheafHomIso`. -/
@@ -138,32 +137,35 @@ theorem lem_internal_hom (adj : (Dqc X).ι ⊣ Q) (E : (Dqc X).FullSubcategory)
 
 /-- **Lemma 2.11**, by `FourierMukai.AlgebraicSpace.coheratorAdj`. -/
 theorem lem_internal_hom_isLeftAdjoint (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : (Dqc X).ι.IsLeftAdjoint :=
-  (coheratorAdj hZ X hXqc hXqs).isLeftAdjoint
+    (hXqs : IsQuasiSeparatedSpace X) : (Dqc X).ι.IsLeftAdjoint :=
+  (coheratorAdj X hXqc hXqs).isLeftAdjoint
 
 end InternalHom
 
 /-- **Remark 2.12**, by `FourierMukai.AlgebraicSpace.isIso_pushforwardQcHomTrace`. -/
 theorem remark_2_12 {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (hYqs : IsQuasiSeparatedSpace Y)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (L : (Dqc X).FullSubcategory) (K : (Dqc Y).FullSubcategory) :
-    IsIso (pushforwardQcHomTrace hZ f hXqc hXqs hYqs adjX adjY L K) :=
-  isIso_pushforwardQcHomTrace hZ f hXqc hXqs hYqs adjX adjY L K
+    IsIso (pushforwardQcHomTrace f hXqc hXqs hYqs adjX adjY L K) :=
+  isIso_pushforwardQcHomTrace f hXqc hXqs hYqs adjX adjY L K
 
 /-- **Remark 2.12**, the first map, by
 `FourierMukai.AlgebraicSpace.not_isIso_smallEtalePushforwardTrace_affineLineMap`. -/
-theorem remark_2_12_first_map (hZ : B.Contains (⊤_ Scheme.{u})) :
-    ∃ (hXqc : IsQuasiCompactSpace B _ hZ (affineLineAlgebraicSpace B _ hZ).1)
-      (hXqs : IsAbsolutelyQuasiSeparated B _ hZ hZ (affineLineAlgebraicSpace B _ hZ).1)
-      (hYqs : IsAbsolutelyQuasiSeparated B _ hZ hZ (affineBaseSpace B _ hZ).1)
-      (hL : Dqc (affineLineAlgebraicSpace B _ hZ) (IntegralTransform.structureObj _))
-      (hK : Dqc (affineBaseSpace B _ hZ) (IntegralTransform.structureObj _)),
-      ¬ IsIso (smallEtalePushforwardTrace hZ (affineLineMap B _ hZ) hXqc hXqs hYqs
+theorem remark_2_12_first_map :
+    ∃ (hXqc : IsQuasiCompactSpace B _ B.contains_terminal
+      (affineLineAlgebraicSpace B _ B.contains_terminal).1)
+      (hXqs : IsQuasiSeparatedSpace (affineLineAlgebraicSpace B _ B.contains_terminal))
+      (hYqs : IsQuasiSeparatedSpace (affineBaseSpace B _ B.contains_terminal))
+      (hL : Dqc (affineLineAlgebraicSpace B _ B.contains_terminal)
+        (IntegralTransform.structureObj _))
+      (hK : Dqc (affineBaseSpace B _ B.contains_terminal) (IntegralTransform.structureObj _)),
+      ¬ IsIso (smallEtalePushforwardTrace B.contains_terminal
+        (affineLineMap B _ B.contains_terminal) hXqc hXqs hYqs
         ⟨_, hL⟩ ⟨_, hK⟩) :=
-  FourierMukai.AlgebraicSpace.not_isIso_smallEtalePushforwardTrace_affineLineMap hZ
+  FourierMukai.AlgebraicSpace.not_isIso_smallEtalePushforwardTrace_affineLineMap
 
 /-- **Lemma 2.14**, by
 `FourierMukai.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`. -/
@@ -200,8 +202,8 @@ theorem lem_zero_object_via_covers_homology {X Y : AlgebraicSpaces B S hS} (f : 
 section PullbackOfInternalHom
 
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hXqc : IsQuasiCompactSpace B S hS X.1)
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hXqs : IsQuasiSeparatedSpace X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+  (hYqs : IsQuasiSeparatedSpace Y)
   {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
   {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
   (E G : (Dqc X).FullSubcategory)
@@ -221,8 +223,8 @@ theorem lem_gortz_wedhorn_internal_hom1 (hE : Perf X E.obj) :
 theorem lem_gortz_wedhorn_internal_hom2 (hf : HasGlobalFiniteTorDimension f)
     (hE : FourierMukai.AlgebraicSpace.IsPseudoCoherent X E.obj) (hG : DplusQc X G.obj) :
     IsIso (qcHomPullbackMap f adjX adjY E G) :=
-  AlgebraicSpace.isIso_qcHomPullbackMap_of_isPseudoCoherent hZ f
-    (hf.hasFiniteTorDimension hZ hXqc hXqs hYqc hYqs) hXqc hXqs hYqc adjX adjY E G hE hG
+  AlgebraicSpace.isIso_qcHomPullbackMap_of_isPseudoCoherent f
+    (hf.hasFiniteTorDimension hXqc hXqs hYqc hYqs) hXqc hXqs hYqc adjX adjY E G hE hG
 
 end PullbackOfInternalHom
 
@@ -287,10 +289,10 @@ theorem lem_quasi_affine_via_diagonal {X Y Z : AlgebraicSpaces B S hS} (g : Z �
 
 /-- **Lemma 2.19**, by `FourierMukai.AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine`. -/
 theorem lem_quasi_affine_diagonal {X : AlgebraicSpaces B S hS}
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (U : BigFppfOver B S hS)
+    (hX : IsQuasiSeparatedSpace X) (U : BigFppfOver B S hS)
     (hU : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U))
     (f : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) : AlgebraicSpace.IsQuasiAffineHom f :=
-  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hX U hU f
+  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hX U hU f
 
 /-- **Lemma 2.25**, by `FourierMukai.IntegralTransform.nonempty_transformOver_diagKernel_iso`. -/
 theorem lem_funct_on_kernel {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S') (hf : IsProperHom f) :
@@ -309,7 +311,7 @@ theorem lem_convolution {S' Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS} (f₁ : Y�
 
 /-- **Remark 2.27**, by `FourierMukai.Openness.equivalence_areFourierMukaiPartners`. -/
 theorem rem_FMP_is_equivalence_relation {S' : AlgebraicSpaces B S hS}
-    (hS' : IsNoetherianSpace hZ S') :
+    (hS' : IsNoetherianSpace S') :
     Equivalence fun p q : {p : Σ Y : AlgebraicSpaces B S hS, Y ⟶ S' //
       IsProperHom p.2 ∧ IsFlatHom p.2} ↦ Openness.AreFourierMukaiPartners p.1.2 q.1.2 :=
   Openness.equivalence_areFourierMukaiPartners hS'

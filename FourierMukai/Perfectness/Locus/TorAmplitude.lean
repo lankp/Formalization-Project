@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.Embedding.TruncGECokernel
-import FourierMukai.ForStacks.Homology.Perfect.BottomCokernel
-import FourierMukai.Perfectness.Locus.Ring
-import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
-import StacksFrontier.Homology.Perfect.Local
-import StacksFrontier.Homology.TorAmplitude.FlatResolution
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.Embedding.TruncGECokernel
+public import FourierMukai.ForStacks.Homology.Perfect.BottomCokernel
+public import FourierMukai.Perfectness.Locus.Ring
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import StacksFrontier.Homology.Perfect.Local
+public import StacksFrontier.Homology.TorAmplitude.FlatResolution
 
 /-!
 # The locus of bounded Tor-amplitude of a pseudo-coherent complex over a ring
@@ -51,7 +53,7 @@ Mathlib's `Module.isOpen_freeLocus`.
 perfect complex, pseudo-coherent, Tor-amplitude, free locus
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars
 open StacksDraft StacksDraft.Perfect TensorProduct

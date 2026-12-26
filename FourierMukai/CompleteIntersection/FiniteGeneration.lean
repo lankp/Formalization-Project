@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.HypersurfaceExactSequence
-import FourierMukai.CompleteIntersection.OperatorRestriction
-import FourierMukai.ForMathlib.Algebra.DirectSum.FiniteOfCommute
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RestrictScalarsExt
-import FourierMukai.ForStacks.Homology.Perfect.FiniteTotalHom
-import FourierMukai.ForStacks.RingTheory.Extension.RegularSequenceConormal
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.KrullDimension.FiniteTypeNeTop
+module
+
+public import FourierMukai.CompleteIntersection.HypersurfaceExactSequence
+public import FourierMukai.CompleteIntersection.OperatorRestriction
+public import FourierMukai.ForMathlib.Algebra.DirectSum.FiniteOfCommute
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RestrictScalarsExt
+public import FourierMukai.ForStacks.Homology.Perfect.FiniteTotalHom
+public import FourierMukai.ForStacks.RingTheory.Extension.RegularSequenceConormal
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.KrullDimension.FiniteTypeNeTop
 
 /-!
 # Finite generation of Ext over a complete intersection
@@ -31,6 +33,8 @@ acts by $\chi_i$.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Theorem 4.7.
 -/
+
+@[expose] public section
 
 open CategoryTheory MvPolynomial RingTheory.Sequence
 
@@ -113,7 +117,7 @@ instance instIsScalarTowerDirectSumHom (S : Type u) {R : Type u} [CommRing S] [C
     IsScalarTower S R (DirectSum ℤ fun n ↦ (M ⟶ N⟦n⟧)) :=
   DFinsupp.isScalarTower
 
-/-! ### The induction step -/
+/-! ### Finite generation along a homomorphism `S → R` -/
 
 section Step
 
@@ -154,8 +158,26 @@ private lemma lmap_restrictExt_diagonalExtEnd {i : Fin n}
     rw [h₁, DirectSum.lmap_of, DirectSum.lmap_of, h₃]
     exact h₂.symm
 
-/-- The induction step of Theorem 4.7.  Let `S → R` be a homomorphism of `k`-algebras with `S`
-Noetherian and `ν' i`, `ν i` linear maps on conormal modules with `ν i ∘ ι = q ∘ ν' i` for `i < n`.
+omit [Algebra k S] [IsScalarTower k S R] [Module.Projective k S] [Module.Projective k R] in
+/-- If the kernel of $\operatorname{Ext}^{m + 2}_R(M, N) \to \operatorname{Ext}^{m + 2}_S(M, N)$ is
+contained, for every `m`, in the image of the operator of a class `ξ` of degree two, then every
+homogeneous element of the kernel of $\operatorname{Ext}_R(M, N) \to \operatorname{Ext}_S(M, N)$ is
+the image of a homogeneous element under the operator of `ξ`. -/
+private lemma exists_diagonalExtEnd_of_eq_of_restrictExt_eq_zero
+    (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
+    (hker : ∀ (m : ℤ) (x : M ⟶ N⟦m + 2⟧), restrictExt S M N (m + 2) x = 0 →
+      ∃ y : M ⟶ N⟦m⟧, diagonalExtSMul M N m ξ y = x)
+    (m : ℤ) (x : M ⟶ N⟦m⟧) (hx : restrictExt S M N m x = 0) :
+    ∃ y : M ⟶ N⟦m - 2⟧, diagonalExtEnd M N ξ (DirectSum.of (fun m ↦ (M ⟶ N⟦m⟧)) (m - 2) y) =
+      DirectSum.of (fun m ↦ (M ⟶ N⟦m⟧)) m x := by
+  obtain ⟨l, rfl⟩ : ∃ l, m = l + 2 := ⟨m - 2, by lia⟩
+  obtain ⟨y, hy⟩ := hker l x hx
+  have hl : l + 2 - 2 = l := by lia
+  rw [hl]
+  exact ⟨y, (diagonalExtEnd_of M N _ l y).trans (congrArg _ hy)⟩
+
+/-- Let `S → R` be a homomorphism of `k`-algebras with `S` Noetherian and `ν' i`, `ν i` linear maps
+on conormal modules with `ν i ∘ ι = q ∘ ν' i` for `i < n`.
 Suppose that $\operatorname{Ext}^m_R(M, N) = 0$ for all sufficiently small `m`.  If the kernel of
 $\operatorname{Ext}_R(M, N) \to \operatorname{Ext}_S(M, N)$ is contained in the image of the
 operator of `ν n`, and $\operatorname{Ext}_S(M, N)$ is finite over the polynomial ring on the
@@ -197,14 +219,7 @@ private theorem finite_ext_succ [IsNoetherianRing S]
   · exact ⟨_, diagonalExtEnd_of M N _ m x⟩
   · exact ⟨_, diagonalExtEnd_of (D.obj M) (D.obj N) _ m y⟩
   · exact lmap_restrictExt_diagonalExtEnd g M N (h i) v
-  · obtain ⟨l, rfl⟩ : ∃ l, m = l + 2 := ⟨m - 2, by lia⟩
-    obtain ⟨y, hy⟩ := hker l x hx
-    have h₁ : T none (DirectSum.of (fun m ↦ (M ⟶ N⟦m⟧)) l y) =
-        DirectSum.of (fun m ↦ (M ⟶ N⟦m⟧)) (l + 2) x :=
-      (diagonalExtEnd_of M N _ l y).trans (congrArg _ hy)
-    have hl : l + 2 - 2 = l := by lia
-    rw [hl]
-    exact ⟨y, h₁⟩
+  · exact exists_diagonalExtEnd_of_eq_of_restrictExt_eq_zero M N _ hker m x hx
 
 end Step
 
@@ -257,7 +272,7 @@ variable {k B : Type u} [Field k] [CommRing B] [Algebra k B]
 `k`-algebras.  For `M`, `N` with bounded and finite cohomology and any family of classes `χ i`,
 finitely many homogeneous elements generate $\bigoplus_n \operatorname{Ext}^n_R(M, N)$ over the
 polynomial ring `R[t_i]` on the operators of the `χ i`. -/
-lemma finite_ext_of_ker_eq_bot [IsRegularRing B] (hB : ringKrullDim B ≠ ⊤) {R : Type u}
+private lemma finite_ext_of_ker_eq_bot [IsRegularRing B] (hB : ringKrullDim B ≠ ⊤) {R : Type u}
     [CommRing R] [Algebra k R] (φ : B →ₐ[k] R) (hφ : Function.Surjective φ)
     (hker : RingHom.ker φ = ⊥) {ι : Type*}
     (χ : ι → Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
@@ -296,7 +311,7 @@ variable {n : ℕ} {f : Fin (n + 1) → B}
 include hψ hcomp hker in
 /-- The kernel of `S = B / (f₁, …, f_n) → R = B / (f₁, …, f_{n+1})` is generated by the class of
 `f_{n+1}`. -/
-lemma ker_eq_span_singleton (hzero : ∀ i : Fin n, ψ (f i.castSucc) = 0) :
+private lemma ker_eq_span_singleton (hzero : ∀ i : Fin n, ψ (f i.castSucc) = 0) :
     (Algebra.Extension.ofSurjective (IsScalarTower.toAlgHom k S R) hS).ker =
       Ideal.span {ψ (f (Fin.last n))} := by
   have hφ₀ : ∀ b, φ b = 0 ↔ b ∈ Ideal.span (Set.range f) := fun b ↦ by rw [← hker]; rfl
@@ -337,7 +352,7 @@ lemma dual_cotangentMap_ofSurjectiveHom
 conormal module of `B → R` are dual to the classes of the generators and `ν₁` on that of `S → R`
 sends the class of `f_{n+1}` to `1`, then `ν (n + 1)` is `ν₁` after the natural map of conormal
 modules. -/
-lemma dual_last_eq_comp_cotangentMap (hzero : ∀ i : Fin n, ψ (f i.castSucc) = 0)
+private lemma dual_last_eq_comp_cotangentMap (hzero : ∀ i : Fin n, ψ (f i.castSucc) = 0)
     {ν : Fin (n + 1) → (Algebra.Extension.ofSurjective φ hφ).Cotangent →ₗ[R] R}
     (hν : ∀ i j, ν i (conormalClass hker j) = if j = i then 1 else 0)
     {ν₁ : (Algebra.Extension.ofSurjective (IsScalarTower.toAlgHom k S R) hS).Cotangent →ₗ[R] R}
@@ -364,7 +379,7 @@ include hS hcomp in
 `S[t₁, …, t_n]` for the operators of every family dual to the classes of `f₁, …, f_n`, then finitely
 many homogeneous elements generate $\bigoplus_m \operatorname{Ext}^m_R(M, N)$ over
 `R[t₁, …, t_{n+1}]` for the operators of a family `ν` dual to the classes of `f₁, …, f_{n+1}`. -/
-lemma finite_ext_succ_of_quotient [IsNoetherianRing S]
+private lemma finite_ext_succ_of_quotient [IsNoetherianRing S]
     (hf₀ : IsWeaklyRegular B (List.ofFn fun i : Fin n ↦ f i.castSucc))
     (hs : ψ (f (Fin.last n)) ∈ S⁰)
     (ν : Fin (n + 1) → (Algebra.Extension.ofSurjective φ hφ).Cotangent →ₗ[R] R)
@@ -403,9 +418,9 @@ end Quotient
 /-- Let `B` be a regular `k`-algebra of finite Krull dimension, `f₁, …, f_c` a weakly regular
 sequence in `B` and `φ : B → R` a surjection with kernel `I = (f₁, …, f_c)`.  Let
 `ν i : I / I² → R` be linear maps sending the class of `f_j` to `1` if `j = i` and to `0`
-otherwise.  For `M`, `N` with bounded and finite
-cohomology, finitely many homogeneous elements generate $\bigoplus_n \operatorname{Ext}^n_R(M, N)$
-over `R[t₁, …, t_c]`, where `t_i` acts by the class $\nu_i[2] \circ \theta_{R/B}$. -/
+otherwise.  For `M`, `N` with bounded and finite cohomology, finitely many homogeneous elements
+generate $\bigoplus_n \operatorname{Ext}^n_R(M, N)$ over `R[t₁, …, t_c]`, where `t_i` acts by the
+class $\nu_i[2] \circ \theta_{R/B}$. -/
 theorem finite_ext_of_isWeaklyRegular [IsRegularRing B] (hB : ringKrullDim B ≠ ⊤) {c : ℕ} :
     ∀ (f : Fin c → B) (_ : IsWeaklyRegular B (List.ofFn f)) {R : Type u} [CommRing R]
       [Algebra k R] (φ : B →ₐ[k] R) (hφ : Function.Surjective φ)
@@ -437,7 +452,6 @@ theorem finite_ext_of_isWeaklyRegular [IsRegularRing B] (hB : ringKrullDim B ≠
     have hψ : Function.Surjective ψ := Ideal.Quotient.mk_surjective
     let q : B ⧸ J →ₐ[k] R := Ideal.Quotient.liftₐ J φ hJ
     let : Algebra (B ⧸ J) R := q.toRingHom.toAlgebra
-    have : IsScalarTower k (B ⧸ J) R := .of_algebraMap_eq fun x ↦ (q.commutes x).symm
     have hcomp : ∀ b, algebraMap (B ⧸ J) R (ψ b) = φ b := fun _ ↦ rfl
     have hS : Function.Surjective (IsScalarTower.toAlgHom k (B ⧸ J) R) := fun r ↦
       (hφ r).imp' ψ fun b hb ↦ (hcomp b).trans hb

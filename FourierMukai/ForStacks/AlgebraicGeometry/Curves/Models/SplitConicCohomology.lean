@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConic
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.HypersurfaceStructureSheaf
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.IdealSheafOfHypersurface
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConic
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.HypersurfaceStructureSheaf
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.IdealSheafOfHypersurface
 
 /-!
 # The cohomology of the structure sheaf of the conic `T₁T₂ = aT₀²`
@@ -27,7 +29,7 @@ Let `Y` be the conic `T₁T₂ = aT₀²` over a Noetherian domain `R`.  The seq
 * [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory MvPolynomial Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj

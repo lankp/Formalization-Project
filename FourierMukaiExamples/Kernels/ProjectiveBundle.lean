@@ -31,7 +31,7 @@ relatively perfect over both factors, `Φ_K^sg` is the identity functor of `D_sg
 * `FourierMukai.Examples.isQuasiExcellentSpace_and_not_isRegular_dualNumberObject` and
   `FourierMukai.Examples.exists_dsg_projectiveSpace_not_isZero`: the example over `k[ε]`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26g, Theorem 1.5, Propositions 1.6 and 1.8, Setup 4.2, Lemmas 4.3, 4.4, 4.10 and 5.6, Theorem
   6.1, Propositions 6.2 and 6.4]: a proper flat morphism to a quasi-excellent space that is not
@@ -67,8 +67,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `f : Y ⟶ S'` be a proper morphism to a Noetherian algebraic space.  The endofunctor of
 `D_sg(Y)` defined by the kernel `RΔ_*𝒪_Y` of the identity functor is the identity functor. -/
-theorem nonempty_transformSg_diagKernel_iso {hZ : B.Contains (⊤_ Scheme.{u})}
-    {S' Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'} (hS' : IsNoetherianSpace hZ S')
+theorem nonempty_transformSg_diagKernel_iso
+    {S' Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'} (hS' : IsNoetherianSpace S')
     (hf : IsProperHom f) (hK : DbCoh _ (IntegralTransform.diagKernel f))
     (h₁ : IsRelPerfOverFst f f (IntegralTransform.diagKernel f))
     (h₂ : IsRelPerfOverSnd f f (IntegralTransform.diagKernel f)) :
@@ -84,17 +84,17 @@ theorem nonempty_transformSg_diagKernel_iso {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- Let `f : Y ⟶ S'` be a proper flat morphism to a quasi-excellent Noetherian algebraic space, and
 `K` the kernel of the identity functor of `Y` over `S'`.  Then `FM_sg(K) = |S'|`. -/
-theorem equivalenceLocus_diagKernel {hZ : B.Contains (⊤_ Scheme.{u})}
-    {S' Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'} (hS' : IsNoetherianSpace hZ S')
+theorem equivalenceLocus_diagKernel
+    {S' Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'} (hS' : IsNoetherianSpace S')
     (hqe : IsQuasiExcellentSpace S') (hf : IsProperHom f) (hfl : IsFlatHom f)
     (hK : DbCoh _ (IntegralTransform.diagKernel f))
     (h₁ : IsRelPerfOverFst f f (IntegralTransform.diagKernel f))
     (h₂ : IsRelPerfOverSnd f f (IntegralTransform.diagKernel f)) :
     equivalenceLocus f f (IntegralTransform.diagKernel f) = Set.univ := by
-  have hP := BaseChange.isNoetherianSpace_of_isProperHom hZ _
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hS' hf)
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom _
+    (BaseChange.isNoetherianSpace_of_isProperHom _ hS' hf)
       (BaseChange.isProperHom_fst (f₁ := f) hf)
-  let adjZ := coheratorAdj hZ (pullback f f) hP.1 hP.2.1
+  let adjZ := coheratorAdj (pullback f f) hP.1 hP.2.1
   obtain ⟨_, -, hR⟩ := isRelPerfOver_diagKernel hS' hf adjZ
   obtain ⟨e⟩ := nonempty_transformSg_diagKernel_iso hS' hf hK h₁ h₂
   exact Set.eq_univ_of_forall (((tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace f f hS' hf
@@ -112,7 +112,7 @@ variable (T : BigFppfOver B S hS) (ℰ : ((BigFppfOver.toScheme B S hS).obj T).M
 theorem exists_dsg_projectiveBundle_not_isZero (hℰ : ∀ y, ℰ.fiberRank y ≠ 0)
     (hT : ¬ AlgebraicGeometry.IsRegular ((BigFppfOver.toScheme B S hS).obj T)) :
     ∃ A : Dsg (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)), ¬ IsZero A := by
-  have hN := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal _
+  have hN := BaseChange.isNoetherianSpace_of_isProperHom _
     (isNoetherian_yoneda_of_isNoetherian T) (isProperHom_projectiveBundleHom T ℰ)
   exact not_forall.1 ((isRegularSpace_iff_forall_isZero_dsg hN).not.1
     (not_isRegularSpace_projectiveBundleObject T ℰ hℰ hT))
@@ -129,8 +129,6 @@ abbrev dualNumberObject : BigFppfOver B S hS := overFieldObject hS hk σ (dualNu
 
 instance : _root_.AlgebraicGeometry.IsNoetherian
     ((BigFppfOver.toScheme B S hS).obj (dualNumberObject hS hk σ)) :=
-  have : Module.Finite k k[ε] := inferInstanceAs (Module.Finite k (k × k))
-  have : IsNoetherianRing k[ε] := IsNoetherianRing.of_finite k k[ε]
   inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of k[ε])))
 
 variable (hS) in

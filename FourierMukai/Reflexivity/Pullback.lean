@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Reflexivity.Basic
-import FourierMukai.AlgebraicSpace.InternalHom.Pullback
-import FourierMukai.Mates.MonoidalPull
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Pullback
+public import FourierMukai.Mates.MonoidalPull
+public import FourierMukai.Reflexivity.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
 
 /-!
 # The canonical morphism of GL26 Definition 8.1 commutes with derived pullback
@@ -28,7 +30,27 @@ commutes (`pull_map_reflexMap_comp`).  This is the compatibility used in the pro
 (`lem:derived_reflexive_by_covers`): it identifies the pullback of the cone of the canonical
 morphism with the cone of the canonical morphism of the pullbacks.
 
-## Proof
+## Main definitions
+
+* `FourierMukai.Reflexivity.pullTensor`: the comparison `μ : Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` of
+  Stacks 07A4 at `(K, L)`.
+
+## Main results
+
+* `FourierMukai.Reflexivity.pullTensor_hom`.
+* `FourierMukai.Reflexivity.pullTensor_inv`.
+* `FourierMukai.Reflexivity.transpose_eq_homEquiv_symm`.
+* `FourierMukai.Reflexivity.transpose_sheafHomPullbackMap`: the transpose of `ρ_f(K, L)` is `μ⁻¹`
+  followed by the pullback of the evaluation (AxiomMath's
+  `smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`).
+* `FourierMukai.Reflexivity.transpose_pull_map_comp`: the transpose of `Lf^*φ ≫ ρ_f(K, L)` is
+  `μ⁻¹` followed by `Lf^*` of the transpose of `φ`.
+* `FourierMukai.Reflexivity.isIso_pull_map_reflexMap_iff`: for `f` étale, `Lf^*δ_E` is an
+  isomorphism iff `δ_{Lf^*E}` is (Stacks 08JB via 04LX: `ρ_f` is invertible).
+
+## Implementation notes
+
+### Proof
 
 On transposes under `- ⊗^L Lf^*D ⊣ R𝓗om(Lf^*D, -)` (Stacks 08J8): the transpose of `ρ_f` is the
 comparison `μ` of Stacks 07A4 followed by the pullback of the evaluation (AxiomMath's
@@ -37,27 +59,29 @@ internal-Hom variable, the naturality of `μ` (`Mates.pullTensorIso_naturality_l
 symmetry reduce the claim to the compatibility of `μ` with the symmetries (AxiomMath's
 `smallEtaleDerivedPullbackTensorIso_braiding`).
 
-## Consequence
+### Consequence
 
 For `f` étale, `ρ_f` is invertible
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`, Stacks 08JB via
 04LX), so `Lf^*δ_E` is invertible iff `δ_{Lf^*E}` is (`isIso_pull_map_reflexMap_iff`).
 
-## Implementation notes
-
 The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`
 and, for the consequence,
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`.
+
+## References
+
+* [GL26] Definition 8.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 08I3, 08J8, 08JB.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
 namespace FourierMukai.Reflexivity
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -68,14 +92,26 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The comparison `μ : Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` of Stacks 07A4 at `(K, L)`. -/
-abbrev pullTensor (f : Y ⟶ X) (K L : D B S hS X) :
+def pullTensor (f : Y ⟶ X) (K L : D B S hS X) :
     (pull f).obj (tensorObj K L) ≅ tensorObj ((pull f).obj K) ((pull f).obj L) :=
   (smallEtaleDerivedPullbackTensorIso f).app (K, L)
 
+lemma pullTensor_hom (f : Y ⟶ X) (K L : D B S hS X) :
+    (pullTensor f K L).hom = (smallEtaleDerivedPullbackTensorIso f).hom.app (K, L) :=
+  rfl
+
+lemma pullTensor_inv (f : Y ⟶ X) (K L : D B S hS X) :
+    (pullTensor f K L).inv = (smallEtaleDerivedPullbackTensorIso f).inv.app (K, L) :=
+  rfl
+
 /-- The transpose of a map into `R𝓗om(P, C)` under Stacks 08J8. -/
-abbrev transpose {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
+def transpose {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
     (φ : A ⟶ sheafHomObj P C) : tensorObj A P ⟶ C :=
   ((tensorSheafHomAdj P).homEquiv A C).symm φ
+
+lemma transpose_eq_homEquiv_symm {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
+    (φ : A ⟶ sheafHomObj P C) : transpose φ = ((tensorSheafHomAdj P).homEquiv A C).symm φ :=
+  rfl
 
 /-- `smallEtaleTensorHomEquiv` (AxiomMath's bijection of Stacks 08J8) is `transpose`. -/
 theorem smallEtaleTensorHomEquiv_eq {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
@@ -84,30 +120,25 @@ theorem smallEtaleTensorHomEquiv_eq {Z : AlgebraicSpaces B S hS} {A P C : D B S 
 
 /-- The evaluation is the transpose of the identity. -/
 theorem transpose_id (K L : D B S hS X) : transpose (𝟙 (sheafHomObj K L)) = evalMap K L := by
-  rw [transpose, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp]
-  rfl
+  rw [transpose, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp,
+    evalMap]
 
--- The unifier needs a deeper recursion to match the instance arguments of AxiomMath's statement
--- (elaborated in its own instance environment) with those of `FourierMukaiSpaces`.
-set_option maxRecDepth 10000 in
 /-- The transpose of `ρ_f(K, L)` is `μ⁻¹` followed by the pullback of the evaluation (AxiomMath's
 `smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`). -/
 theorem transpose_sheafHomPullbackMap (f : Y ⟶ X) (K L : D B S hS X) :
     transpose (sheafHomPullbackMap f K L) =
       (pullTensor f (sheafHomObj K L) K).inv ≫ (pull f).map (evalMap K L) := by
-  rw [← transpose_id, ← smallEtaleTensorHomEquiv_eq, ← smallEtaleTensorHomEquiv_eq, Iso.app_inv]
-  exact smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap f K L
+  have h := smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap f K L
+  rw [smallEtaleTensorHomEquiv_eq, smallEtaleTensorHomEquiv_eq, transpose_id] at h
+  rw [h, pullTensor_inv]
 
-/-- The transpose of a composite `φ ≫ ρ_f(K, L)`: `Lf^*`-image of the transpose, conjugated by
-`μ`. -/
+/-- The transpose of `Lf^*φ ≫ ρ_f(K, L)` is `μ⁻¹` followed by `Lf^*` of the transpose of `φ`. -/
 theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
     (φ : M ⟶ sheafHomObj K L) :
     transpose ((pull f).map φ ≫ sheafHomPullbackMap f K L) =
       (pullTensor f M K).inv ≫ (pull f).map (transpose φ) := by
-  rw [transpose, Adjunction.homEquiv_naturality_left_symm]
-  change ((tensor Y).map ((pull f).map φ)).app ((pull f).obj K) ≫
-    transpose (sheafHomPullbackMap f K L) = _
-  rw [transpose_sheafHomPullbackMap]
+  rw [transpose, Adjunction.homEquiv_naturality_left_symm, Functor.flip_obj_map, ← transpose,
+    transpose_sheafHomPullbackMap]
   have h1 := Mates.pullTensorIso_naturality_left f φ K
   have h2 : ((tensor Y).map ((pull f).map φ)).app ((pull f).obj K) ≫
       (pullTensor f (sheafHomObj K L) K).inv =

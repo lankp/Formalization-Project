@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.TensorOver
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
-import StacksFrontier.Homology.Tor.BaseChangeTensorScalarLift
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.TensorOver
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
+public import StacksFrontier.Homology.Tor.BaseChangeTensorScalarLift
 
 /-!
 # The tensor product of complexes over one ring with the action of another
@@ -27,6 +29,8 @@ underlying the total tensor product `Y ⊗_C (C ⊗_R M)`, naturally in `Y` and 
 * `CochainComplex.ExtendScalars.ι_tensorOverTotalIso_hom`: the isomorphism on the summand
   `Yᵖ ⊗_R M^q`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 
@@ -85,6 +89,8 @@ def tensorOverTotalIso (Y : CochainComplex (ModuleCat.{u} C) ℤ)
   HomologicalComplex₂.total.mapIso (tensorOverBicomplexIso a j Y M) (ComplexShape.up ℤ) ≪≫
     totalIso (ModuleCat.restrictScalars.{u, u, u} a) _
 
+/-- On the summand `Yᵖ ⊗_R M^q`, the isomorphism `tensorOverTotalIso a j Y M` is the isomorphism
+`Yᵖ ⊗_R M^q ≅ Yᵖ ⊗_C (C ⊗_R M^q)` followed by the inclusion into the total tensor product. -/
 lemma ι_tensorOverTotalIso_hom (Y : CochainComplex (ModuleCat.{u} C) ℤ)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) (p q n : ℤ) (h : p + q = n) :
     HomologicalComplex.ιMapBifunctor Y M (tensorOver a j) (ComplexShape.up ℤ) p q n h ≫
@@ -108,6 +114,7 @@ lemma ι_restrictTensorMap_f {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ} (y : 
       (((totalBifunctor (curriedTensor (ModuleCat.{u} C))).map y).app L).f n =
         (y.f p ▷ L.X q) ≫ HomologicalComplex.ιTensorObj Y' L p q n h :=
     ιTensorObj_comp_map_left_f y L p q n h
+  rw [ModuleCat.tensorExtendOver_map_app]
   exact (Functor.map_comp _ _ _).symm.trans ((congrArg _ h₁).trans (Functor.map_comp _ _ _))
 
 /-- The inclusion of the summand `Yᵖ ⊗_C (C ⊗_R M^q)` is natural in `M`. -/
@@ -123,6 +130,7 @@ lemma ι_restrictTensorBifunctor_obj_map_f (Y : CochainComplex (ModuleCat.{u} C)
       (((totalBifunctor (curriedTensor (ModuleCat.{u} C))).obj Y).map l).f n =
         (Y.X p ◁ l.f q) ≫ HomologicalComplex.ιTensorObj Y ((mapCochainComplex j).obj M')
           p q n h := ιTensorObj_comp_map_right_f Y l p q n h
+  rw [ModuleCat.tensorExtendOver_obj_map]
   exact (Functor.map_comp _ _ _).symm.trans ((congrArg _ h₁).trans (Functor.map_comp _ _ _))
 
 /-- The morphism `Y ⊗_R M ⟶ Y ⊗_R M'` of a morphism `m : M ⟶ M'` sends `y ⊗ x` to `y ⊗ m x`. -/

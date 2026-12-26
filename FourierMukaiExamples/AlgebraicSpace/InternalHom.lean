@@ -3,8 +3,8 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.PullbackFiniteTorDimension
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
+import FourierMukai.AlgebraicSpace.InternalHom.PullbackFiniteTorDimension
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 import FourierMukai.AlgebraicSpace.NonVacuity
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
@@ -12,8 +12,8 @@ import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 /-!
 # Non-vacuity for GL26 Lemmas 2.10, 2.11 and 2.16 over algebraic spaces
 
-CLAUDE.md, verification step 5: every hypothesis-carrying notion of the statements of
-`FourierMukai/AlgebraicSpace/InternalHom/` is satisfiable.
+Every hypothesis-carrying notion of the statements of `FourierMukai/AlgebraicSpace/InternalHom/` is
+satisfiable.
 
 * **Coherators** (`adj : i ⊣ Q`, data of Lemmas 2.11 and 2.16): one exists on every quasi-compact
   quasi-separated space (`coheratorAdj`, Stacks 0CR4), for instance on the affine space
@@ -32,6 +32,38 @@ The theorems below exhibit every hypothesis of
 `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso` at once.  The affine witness uses Stacks 03JX
 (affine schemes are quasi-separated,
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`).
+
+## Main definitions
+
+* `FourierMukai.Examples.zeroQc`: the zero object of `D_qc(X)`.
+
+## Main results
+
+* `FourierMukai.Examples.DplusQc_of_isZero`: the zero object of `D(X)` lies in `D^+_qc(X)`.
+* `FourierMukai.Examples.exists_coherator_affine`: a coherator exists on the affine space `h_{T₀}`
+  (quasi-compact and quasi-separated), from Stacks 0CR4
+  (`AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`).
+* `FourierMukai.Examples.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity`:
+  non-vacuity of Lemma 2.11 (`lem:internal_hom`) with its last sentence: on every space `X` with a
+  coherator, `E = L = 0` meets every hypothesis of
+  `tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`, with `R = qcHom adj E`.
+* `FourierMukai.Examples.tensorSheafHomIso_nonVacuity`: non-vacuity of Lemma 2.10
+  (`lem:rhom_tensor_morphism`): the zero object is perfect, so `tensorSheafHomIso` applies on
+  every algebraic space.
+* `FourierMukai.Examples.isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity`: non-vacuity of
+  Lemma 2.16 (1) (`lem:gortz_wedhorn_internal_hom1`) in GL26's setting: on the affine
+  (quasi-compact, quasi-separated) space `X = h_{T₀}`, with `f = 𝟙`, `E = 0` perfect and `G = 0`,
+  every hypothesis of `isIso_qcHomPullbackMap_coheratorAdj_of_perf` holds and the canonical
+  morphism is an isomorphism.
+* `FourierMukai.Examples.isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso_nonVacuity`:
+  non-vacuity of the conditional case (2) (`isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`).
+* `FourierMukai.Examples.nonVacuity_isIso_qcHomPullbackMap_of_isPseudoCoherent`: non-vacuity of
+  Lemma 2.16 (2).
+
+## References
+
+* [GL26] Lemmas 2.10, 2.11 and 2.16.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03JX, 0CR4.
 -/
 
 noncomputable section
@@ -62,13 +94,12 @@ def zeroQc (X : AlgebraicSpaces B S hS) : (Dqc X).FullSubcategory :=
 /-- **A coherator exists on the affine space `h_{T₀}`** (quasi-compact and quasi-separated),
 from Stacks 0CR4 (`AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`). -/
 theorem exists_coherator_affine
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ Q : D B S hS (Space.representedSpace T₀) ⥤
         (Dqc (Space.representedSpace T₀)).FullSubcategory,
       Nonempty ((Dqc (Space.representedSpace T₀)).ι ⊣ Q) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ hZ T₀ hT₀
-  exact ⟨_, ⟨coheratorAdj hZ _ hqc hqs'⟩⟩
+  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ T₀ hT₀
+  exact ⟨_, ⟨coheratorAdj _ hqc hqs'⟩⟩
 
 /-- **Non-vacuity of Lemma 2.11** (`lem:internal_hom`) with its last sentence: on every space `X`
 with a coherator, `E = L = 0` meets every hypothesis of
@@ -98,16 +129,15 @@ affine (quasi-compact, quasi-separated) space `X = h_{T₀}`, with `f = 𝟙`, `
 `G = 0`, every hypothesis of `isIso_qcHomPullbackMap_coheratorAdj_of_perf` holds and the canonical
 morphism is an isomorphism. -/
 theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (hqc : IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1)
-      (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1),
+      (hqs' : IsQuasiSeparatedSpace (Space.representedSpace T₀)),
       Perf (Space.representedSpace T₀) (zeroQc _).obj ∧
-        IsIso (qcHomPullbackMap (𝟙 _) (coheratorAdj hZ _ hqc hqs')
-          (coheratorAdj hZ _ hqc hqs') (zeroQc _) (zeroQc _)) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ hZ T₀ hT₀
+        IsIso (qcHomPullbackMap (𝟙 _) (coheratorAdj _ hqc hqs')
+          (coheratorAdj _ hqc hqs') (zeroQc _) (zeroQc _)) := by
+  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ T₀ hT₀
   exact ⟨hqc, hqs', Perf_of_isZero (isZero_zero _),
-    isIso_qcHomPullbackMap_coheratorAdj_of_perf hZ _ hqc hqs' hqc hqs' _ _
+    isIso_qcHomPullbackMap_coheratorAdj_of_perf _ hqc hqs' hqc hqs' _ _
       (Perf_of_isZero (isZero_zero _))⟩
 
 /-- **Non-vacuity of the conditional case (2)**

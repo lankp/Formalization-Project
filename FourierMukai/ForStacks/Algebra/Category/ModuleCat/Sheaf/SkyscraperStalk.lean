@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackStalkColimit
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackStalkColimit
 
 /-!
 # The stalk of a skyscraper module
@@ -25,6 +27,8 @@ at `x` of the skyscraper `𝒪_X`-module at `x` with value `A` is `A`.  In parti
 
 * [Stacks Project, Tag 009B](https://stacks.math.columbia.edu/tag/009B)
 -/
+
+@[expose] public section
 
 open CategoryTheory TopologicalSpace AlgebraicGeometry
 

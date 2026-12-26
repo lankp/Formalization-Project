@@ -22,6 +22,10 @@ a smooth plane cubic. So the hypotheses of [Lan26k, Example 5.3] are satisfiable
   field is a curve.
 * `FourierMukai.Examples.exists_isAbelianVariety_topologicalKrullDim_eq_one`: the existence.
 
+## References
+
+* [Lan26k] Example 5.3.
+
 ## Tags
 
 elliptic curve, Jacobian, abelian variety

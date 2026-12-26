@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Biprod
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Biprod
 
 /-!
 # Direct sums given by binary bicones
@@ -25,7 +27,7 @@ particular with direct sums of functors.
   direct sums of functors commutes with the shifts.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory.Limits.BinaryBicone
 

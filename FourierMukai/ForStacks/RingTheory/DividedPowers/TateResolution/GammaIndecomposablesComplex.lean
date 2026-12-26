@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposables
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.DirectSum.GradedSubmodule
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposables
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.DirectSum.GradedSubmodule
 
 /-!
 # The complex of Γ-indecomposables
@@ -49,6 +51,8 @@ module docstring of `GammaDerivation`.
 
 divided powers, derivation, Tate resolution, indecomposables
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -95,10 +99,11 @@ theorem variableCoeffs_decompose (b : A) (k : ℤ) (j : G.Variable) :
 
 /-- The submodule $P+JX+PX^{(\geqslant 2)}$ is homogeneous. -/
 theorem decompose_mem_decomposables (k : ℤ) (b : A) (hb : b ∈ G.decomposables d) :
-    (DirectSum.decompose (cohomologicalGrade 𝒜) b k : A) ∈ G.decomposables d := fun j ↦ by
+    (DirectSum.decompose (cohomologicalGrade 𝒜) b k : A) ∈ G.decomposables d := by
+  refine G.mem_decomposables.2 fun j ↦ ?_
   rw [variableCoeffs_decompose]
   split_ifs
-  · exact hb j
+  · exact G.mem_decomposables.1 hb j
   · exact Ideal.zero_mem _
 
 /-- The submodule $P+JX+PX^{(\geqslant 2)}$ is stable under the right multiplication by the
@@ -109,7 +114,8 @@ theorem mul_coefficient_mem_decomposables {b : A} (hb : b ∈ G.decomposables d)
 
 /-- The multiples of an element by the coefficients in `J` are Γ-decomposable. -/
 theorem mul_coefficient_mem_decomposables_of_mem (b : A) {p : P} (hp : p ∈ G.boundaryIdeal d) :
-    b * ι p ∈ G.decomposables d := fun j ↦ by
+    b * ι p ∈ G.decomposables d := by
+  refine G.mem_decomposables.2 fun j ↦ ?_
   rw [variableCoeffs_mul_coefficient, Finsupp.smul_apply, smul_eq_mul]
   exact Ideal.mul_mem_right _ _ hp
 
@@ -306,7 +312,8 @@ canonical projection $A\langle X\rangle\to\mathrm{Ind}^\gamma_AA\langle X\rangle
 chain Γ-derivation"). -/
 theorem isGammaDerivation_gammaIndecomposablesMk :
     G.IsGammaDerivation (G.gammaIndecomposables d).grading 0 (G.gammaIndecomposablesMk d) where
-  map_coefficient p := (G.gammaIndecomposablesMk_eq_zero_iff d).2 fun j ↦ by
+  map_coefficient p := by
+    refine (G.gammaIndecomposablesMk_eq_zero_iff d).2 (G.mem_decomposables.2 fun j ↦ ?_)
     rw [variableCoeffs_coefficient]
     exact Ideal.zero_mem _
   map_mem {m x} hx := by

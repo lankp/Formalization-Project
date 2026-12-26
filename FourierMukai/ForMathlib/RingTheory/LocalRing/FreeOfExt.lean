@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.MinimalResolution
-import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
-import Mathlib.Algebra.Category.ModuleCat.Kernels
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
-import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.MinimalResolution
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Category.ModuleCat.Kernels
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
+public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 
 /-!
 # Freeness of a module and its first extension group with the residue field
@@ -27,6 +29,7 @@ prime $\mathfrak p$ if $\operatorname{Ext}^1_R(M, \kappa(\mathfrak p)) = 0$.
 * `Module.subsingleton_ext_localizedModule_residueField`: the vanishing of
   $\operatorname{Ext}^1(M, \kappa(\mathfrak p))$ passes to the localization at $\mathfrak p$.
 * `Module.mem_freeLocus_of_subsingleton_ext_residueField`: freeness at a prime.
+* `ModuleCat.exists_projective_localizationAway_of_subsingleton_ext`: projectivity near a prime.
 
 ## References
 
@@ -37,6 +40,8 @@ prime $\mathfrak p$ if $\operatorname{Ext}^1_R(M, \kappa(\mathfrak p)) = 0$.
 
 free module, extension group, residue field, local ring
 -/
+
+public section
 
 universe u
 
@@ -54,7 +59,6 @@ theorem subsingleton_ext_one_iff_of_surjective [Module.Projective R F] {q : F �
     Subsingleton (Abelian.Ext (of R M) (of R W) 1) ↔
       ∀ f : LinearMap.ker q →ₗ[R] W, ∃ g : F →ₗ[R] W, g ∘ₗ (LinearMap.ker q).subtype = f := by
   have hS := LinearMap.shortExact_shortComplexKer hq
-  have : Projective q.shortComplexKer.X₂ := (of R F).projective_of_categoryTheory_projective
   refine ⟨fun h f ↦ ?_, fun h ↦ subsingleton_of_forall_eq 0 fun x ↦ ?_⟩
   · obtain ⟨g, hg⟩ := Abelian.Ext.contravariant_sequence_exact₁ hS (of R W)
       (Abelian.Ext.mk₀ (ofHom f)) (add_zero 1) (Subsingleton.elim _ _)
@@ -105,6 +109,30 @@ theorem free_of_subsingleton_ext_residueField [IsLocalRing R] [Module.FinitePres
   have hbot : LinearMap.ker u = ⊥ := Submodule.subsingleton_iff_eq_bot.1 this
   exact Module.Free.of_equiv (LinearEquiv.ofBijective u ⟨LinearMap.ker_eq_bot.1 hbot, hu⟩)
 
+private theorem isUnit_algebraMap_end_residueField (p : Ideal R) [p.IsPrime] (s : p.primeCompl) :
+    IsUnit (algebraMap R (Module.End R p.ResidueField) s) := by
+  have hs : IsUnit (algebraMap R p.ResidueField s) :=
+    isUnit_iff_ne_zero.2 (Ideal.algebraMap_residueField_eq_zero.not.2 s.2)
+  refine (Module.End.isUnit_iff _).2 ?_
+  convert hs.unit.mulLeft_bijective using 1
+  ext y
+  exact Algebra.smul_def (s : R) y
+
+/-- An element of the kernel of the localized map is, up to an element of `S`, the image of an
+element of the kernel. -/
+private theorem exists_smul_mem_ker_of_map_mk_eq_zero {F M : Type*} [AddCommGroup F] [Module R F]
+    [AddCommGroup M] [Module R M] (S : Submonoid R) (q : F →ₗ[R] M) (y : F) (s : S)
+    (h : LocalizedModule.map S q (LocalizedModule.mk y s) = 0) :
+    ∃ c : S, c • y ∈ LinearMap.ker q ∧ ((c * s : S) : R) • LocalizedModule.mk y s =
+      LocalizedModule.mkLinearMap S F (c • y) := by
+  have hy : LocalizedModule.mk (q y) s = 0 := (LocalizedModule.map_mk S q y s).symm.trans h
+  obtain ⟨c, hc⟩ := LocalizedModule.mk_eq.1 (hy.trans (LocalizedModule.zero_mk (1 : S)).symm)
+  refine ⟨c, ?_, ?_⟩
+  · rw [LinearMap.mem_ker, Submonoid.smul_def, map_smul, ← Submonoid.smul_def]
+    simpa using hc
+  · rw [LocalizedModule.smul'_mk, ← Submonoid.smul_def, mul_comm, mul_smul,
+      LocalizedModule.mk_cancel, LocalizedModule.mkLinearMap_apply]
+
 /-- Let $M$ be a finite module over a ring $R$ and $\mathfrak p$ a prime.  If
 $\operatorname{Ext}^1_R(M, \kappa(\mathfrak p)) = 0$, then
 $\operatorname{Ext}^1_{R_{\mathfrak p}}(M_{\mathfrak p}, \kappa(\mathfrak p)) = 0$. -/
@@ -119,10 +147,6 @@ theorem subsingleton_ext_localizedModule_residueField [Module.Finite R M] (p : I
   let q' : LocalizedModule S (Fin m → R) →ₗ[Localization S] LocalizedModule S M :=
     LocalizedModule.map S q
   have hq' : Function.Surjective q' := LocalizedModule.map_surjective S q hq
-  have : Module.Free (Localization S) (LocalizedModule S (Fin m → R)) :=
-    Module.free_of_isLocalizedModule S mk
-  have hunit (s : S) : IsUnit (algebraMap R p.ResidueField s) :=
-    isUnit_iff_ne_zero.2 (Ideal.algebraMap_residueField_eq_zero.not.2 s.2)
   refine (ModuleCat.subsingleton_ext_one_iff_of_surjective _ hq').2 fun f ↦ ?_
   let ι : LinearMap.ker q →ₗ[R] LinearMap.ker q' :=
     LinearMap.codRestrict ((LinearMap.ker q').restrictScalars R) (mk ∘ₗ (LinearMap.ker q).subtype)
@@ -132,23 +156,12 @@ theorem subsingleton_ext_localizedModule_residueField [Module.Finite R M] (p : I
           LocalizedModule.zero_mk]
   obtain ⟨g, hg⟩ := (ModuleCat.subsingleton_ext_one_iff_of_surjective _ hq).1 h
     ((f.restrictScalars R) ∘ₗ ι)
-  have hu (s : S) : IsUnit (algebraMap R (Module.End R p.ResidueField) s) :=
-    (Module.End.isUnit_iff _).2 (by
-      convert (hunit s).unit.mulLeft_bijective using 1
-      ext y
-      exact Algebra.smul_def (s : R) y)
+  have hu := isUnit_algebraMap_end_residueField p
   let g' := (IsLocalizedModule.lift S mk g hu).extendScalarsOfIsLocalization S (Localization S)
   refine ⟨g', LinearMap.ext fun ⟨x, hx⟩ ↦ ?_⟩
   induction x using LocalizedModule.induction_on with | h y s =>
   -- a multiple of `y` lies in the kernel of `q`
-  have hy : LocalizedModule.mk (q y) s = 0 := (LocalizedModule.map_mk S q y s).symm.trans hx
-  obtain ⟨c, hc⟩ := LocalizedModule.mk_eq.1 (hy.trans (LocalizedModule.zero_mk (1 : S)).symm)
-  have hcy : c • y ∈ LinearMap.ker q := by
-    rw [LinearMap.mem_ker, Submonoid.smul_def, map_smul, ← Submonoid.smul_def]
-    simpa using hc
-  have hxy : ((c * s : S) : R) • LocalizedModule.mk y s = mk (c • y) := by
-    rw [LocalizedModule.smul'_mk, ← Submonoid.smul_def, mul_comm, mul_smul,
-      LocalizedModule.mk_cancel, LocalizedModule.mkLinearMap_apply]
+  obtain ⟨c, hcy, hxy⟩ := exists_smul_mem_ker_of_map_mk_eq_zero S q y s hx
   refine ((Module.End.isUnit_iff _).1 (hu (c * s))).1 ?_
   calc ((c * s : S) : R) • g' (LocalizedModule.mk y s)
     _ = g' (mk (c • y)) := ((g'.restrictScalars R).map_smul _ _).symm.trans (congrArg g' hxy)
@@ -167,3 +180,19 @@ theorem mem_freeLocus_of_subsingleton_ext_residueField [Module.FinitePresentatio
   free_of_subsingleton_ext_residueField _ this
 
 end Module
+
+/-- A finitely presented module $M$ over a ring $R$ with
+$\operatorname{Ext}^1_R(M, \kappa(\mathfrak p)) = 0$ is projective in a neighborhood of the prime
+$\mathfrak p$: there is an $f \notin \mathfrak p$ such that $M_f$ is projective over $R_f$. -/
+theorem ModuleCat.exists_projective_localizationAway_of_subsingleton_ext {R : Type u} [CommRing R]
+    {M : ModuleCat.{u} R} [Module.FinitePresentation R M] (p : PrimeSpectrum R)
+    (h : Subsingleton (Abelian.Ext M (ModuleCat.of R p.asIdeal.ResidueField) 1)) :
+    ∃ f ∉ p.asIdeal, Module.Projective (Localization.Away f) (Localization.Away f ⊗[R] M) := by
+  have hp := Module.mem_freeLocus_of_subsingleton_ext_residueField M p h
+  obtain ⟨_, ⟨f, rfl⟩, hpf, hf⟩ :=
+    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hp
+      Module.isOpen_freeLocus
+  have hproj := Module.basicOpen_subset_freeLocus_iff.1 hf
+  exact ⟨f, hpf, .of_equiv (LinearEquiv.extendScalarsOfIsLocalization (Submonoid.powers f)
+      (Localization.Away f) (IsLocalizedModule.iso (Submonoid.powers f)
+        ((TensorProduct.mk R (Localization.Away f) M) 1)))⟩

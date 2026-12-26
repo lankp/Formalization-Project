@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.GluedNormalization
+module
+
+public import FourierMukai.WeakApproximability.GluedNormalization
 
 /-!
 # Compactness of the normalized generator
@@ -21,7 +23,7 @@ the normalized generator `G'[m] ⊕ j_!G_U` of [LP26, Lemma 4.3] is compact.
 * [LP26] P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability
 
@@ -47,11 +49,9 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DU]
 
 /-- **Lemma 4.3(2), compactness part.** Compactness of `G'` and `G_U` implies
-compactness of the normalized generator `G'[m] ⊞ j_!G_U`.  The three
-categories have the common hom universe `v`, as required by `IsCompactAb`. -/
+compactness of the normalized generator `G'[m] ⊞ j_!G_U`. -/
 theorem isCompactAb_normalizedGenerator (R : Recollement DZ D DU)
     (G' : D) (GU : DU) (m : ℤ)
-    [HasBinaryBiproduct (G'⟦m⟧) (R.jShriek.obj GU)]
     (hG'compact : IsCompactAb.{v} G') (hGUcompact : IsCompactAb.{v} GU) :
     IsCompactAb.{v} (G'⟦m⟧ ⊞ R.jShriek.obj GU) :=
   isCompactAb_biprod (isCompactAb_shift G' m hG'compact)

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
 
 /-!
 # The pushforward pseudofunctor conjugate to a pullback pseudofunctor
@@ -37,7 +39,7 @@ The conjugacy of the two pseudofunctors ([GL26, Lemma 2.13], `lem:spacey_Lipman_
 * [Stacks Project, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace FourierMukai.CategoricalPreliminaries
 
@@ -73,9 +75,8 @@ lemma pushId_hom (X : S) :
 /-- An `eqToHom` between pullbacks along equal morphisms is conjugate to the `eqToHom` between
 the pushforwards. -/
 lemma conj_eqToHom {X Y : S} {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂) :
-    conjugateEquiv (P.adj k₁) (P.adj k₂) (eqToHom (by rw [e])) = eqToHom (by rw [e]) := by
-  subst e
-  simp [conjugateEquiv_id]
+    conjugateEquiv (P.adj k₁) (P.adj k₂) (eqToHom (by rw [e])) = eqToHom (by rw [e]) :=
+  Adjunction.conjugateEquiv_eqToHom P.adj e.symm
 
 /-- Associativity of the conjugate composition law of `push`. -/
 lemma push_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
@@ -155,7 +156,8 @@ set_option linter.checkUnivs false in
 /-- **The `PullPushData` of a pullback pseudofunctor with adjunctions**: `pull`, `push`, `adj`,
 `pullId`, `pullComp` are the given ones, `pushComp`, `pushId` the conjugate ones; the axioms of
 `pull` are the given ones, those of `push` are `push_assoc`, `push_id_comp`, `push_comp_id`, and
-the conjugacy axioms `conj_comp`, `conj_id` hold by definition. -/
+the conjugacy axioms `conj_comp`, `conj_id` hold by definition.  An abbreviation, so that its
+categories and functors reduce to those of `P` and the lemmas on `P` apply. -/
 abbrev toPullPushData : PullPushData.{v, u, v₁, u₁} S where
   obj := P.obj
   pull := P.pull

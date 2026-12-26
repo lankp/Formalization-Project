@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.TensorOver
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
-import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
-import StacksFrontier.Homology.KFlat.BaseChange
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.TensorOver
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
+public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
+public import StacksFrontier.Homology.KFlat.BaseChange
 
 /-!
 # The derived tensor product along a homomorphism, with restricted scalars
@@ -26,6 +28,8 @@ morphism is an isomorphism when `M` is K-flat.
 * `CochainComplex.ExtendScalars.isIso_derivedRestrictTensorComparison_app_app`: it is an isomorphism
   for `M` K-flat.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -128,7 +132,8 @@ lemma isIso_derivedRestrictTensorComparison_app_app (Y : CochainComplex (ModuleC
       (Iso.isIso_hom _)
   let T := (canonicalDerivedTensorProductFunctor C).obj (DerivedCategory.Q.obj Y)
   let e := (ModuleCat.restrictScalars.{u, u, u} a).mapDerivedCategory.mapIso
-    (T.mapIso (@asIso _ _ _ _ _ h₁) ≪≫ @asIso _ _ _ _ _ h₂) ≪≫
+    (T.mapIso (asIso ((extendScalarsComparison j).app M)) ≪≫
+      asIso (((derivedTensorToTotalBifunctor C).app Y).app ((mapCochainComplex j).obj M))) ≪≫
       (ModuleCat.restrictScalars.{u, u, u} a).mapDerivedCategoryFactors.app _
   exact e.isIso_hom
 

@@ -3,14 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.RelativelyPerfect.Bounded
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtalePerfectTensorPseudoCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+module
+
+public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.RelativelyPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtalePerfectTensorPseudoCoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # Permanence of bounded coherent complexes
+
+Flat pullback and the derived tensor product with a perfect complex preserve the bounded complexes
+with coherent cohomology of an algebraic space.
 
 ## Main results
 
@@ -25,7 +30,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 5.1, proof.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -56,8 +61,8 @@ theorem dbCoh_tensorObj_of_perf (hX : IsQuasiCompactSpace B S hS X.1) {P K : D B
 
 /-- On a Noetherian algebraic space a bounded pseudo-coherent complex is in
 $D^-_{\operatorname{coh}}$. -/
-theorem dminusCoh_of_dbCoh {hZ : B.Contains (⊤_ Scheme.{u})} (hX : IsNoetherianSpace hZ X)
+theorem dminusCoh_of_dbCoh (hX : IsNoetherianSpace X)
     {E : D B S hS X} (hE : DbCoh X E) : DminusCoh X E :=
-  BaseChange.dminusCoh_of_isPseudoCoherent hZ hX hE.1.2 hE.2
+  BaseChange.dminusCoh_of_isPseudoCoherent hX hE.1.2 hE.2
 
 end FourierMukai.AlgebraicSpace

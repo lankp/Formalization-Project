@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.PerfectAtPoint
-import FourierMukai.AlgebraicSpace.Points.PerfectTest
-import FourierMukai.Duality.DepthAtClosedPoint
-import FourierMukai.IntegralTransform.Linear
-import FourierMukai.IntegralTransform.Kernels.Induced
-import FourierMukai.Invariance.PointTensorComparison
-import FourierMukai.Invariance.RelativelyPerfectFree
+module
+
+public import FourierMukai.AlgebraicSpace.Points.PerfectAtPoint
+public import FourierMukai.AlgebraicSpace.Points.PerfectTest
+public import FourierMukai.Duality.DepthAtClosedPoint
+public import FourierMukai.IntegralTransform.Linear
+public import FourierMukai.IntegralTransform.Kernels.Induced
+public import FourierMukai.Invariance.PointTensorComparison
+public import FourierMukai.Invariance.RelativelyPerfectFree
 
 /-!
 # Depth at closed points is a Fourier–Mukai invariant
@@ -34,7 +36,7 @@ points of the same depth as `x`, and every closed point of `Y₂` is reached in 
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 07TZ, 0BA3, 0BA6, 0H1U.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -76,16 +78,47 @@ its transform preserves perfect complexes ([GL26, Corollary 1.4]). -/
 theorem isRelPerfOver_and_perf_transformOver :
     IsRelPerfOverFst f₁ f₂ E ∧ IsRelPerfOverSnd f₁ f₂ E ∧
       ∀ P : D B S hS Y₁, Perf Y₁ P → Perf Y₂ ((transformOver f₁ f₂ E).obj P) := by
-  have hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
-  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₂
-  have hW := isNoetherianSpace_of_isProperHom B.contains_terminal (pullback.snd f₁ f₂) hY₂
+  have hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂
     (isProperHom_snd hf₁)
   have hE' := dminusCoh_of_dbCoh hW hE
-  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn B.contains_terminal f₁ f₂ hk' hY₁ hY₂ hf₁ hf₂
+  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn f₁ f₂ hk' hY₁ hY₂ hf₁ hf₂
     E hE' (.inr (.inr (.inl hΦ)))
-  exact ⟨h₁, h₂, (isRelativelyPerfect_iff_transformOver_preserves B.contains_terminal f₁ f₂ hk'
+  exact ⟨h₁, h₂, (isRelativelyPerfect_iff_transformOver_preserves f₁ f₂ hk'
     hf₁ hf₂ E hE').2.1 h₂⟩
+
+include hE in
+/-- Let $f_i \colon Y_i \to \operatorname{Spec}(k)$ be proper morphisms of algebraic spaces with `k`
+a field, and let $E \in D^b_{\operatorname{coh}}(Y_1 \times_k Y_2)$ be such that $\Phi_E$ is an
+equivalence on $D^b_{\operatorname{coh}}$.  Then $\Phi_E$ commutes with the tensor product by the
+dualizing complexes: $\Phi_E(P \otimes^{\mathbf L} f_1^!\mathcal{O}) \cong
+\Phi_E(P) \otimes^{\mathbf L} f_2^!\mathcal{O}$ for `P` perfect on `Y₁`. -/
+theorem nonempty_transformOver_tensorObj_upperShriek_iso
+    (c₁ : FourierMukai.Duality.Compactification f₁)
+    (c₂ : FourierMukai.Duality.Compactification f₂) {P : D B S hS Y₁} (hP : Perf Y₁ P) :
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+    Nonempty ((transformOver f₁ f₂ E).obj (tensorObj P
+        ((FourierMukai.Duality.upperShriek c₁ hk'.1 hk'.2.1).obj
+          (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj) ≅
+      tensorObj ((transformOver f₁ f₂ E).obj P)
+        ((FourierMukai.Duality.upperShriek c₂ hk'.1 hk'.2.1).obj
+          (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj) := by
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
+  have hperf := (isRelPerfOver_and_perf_transformOver hf₁ hf₂ hE hΦ).2.2
+  obtain ⟨h, hF⟩ := hΦ
+  let F := (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) fun A ↦ h A.obj A.property
+  let _ := modulesLinearOver (X := Y₁) k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f₁
+  let _ := modulesLinearOver (X := Y₂) k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f₂
+  have : (transformOver f₁ f₂ E).Linear k :=
+    linear_spanTransform k (P := AlgebraicSpace.fieldObject hS hk σ)
+      (𝟙 _) _ _ f₁ f₂ pullback.condition E
+  have : F.IsEquivalence := hF
+  have hlin : F.Linear k :=
+    { map_smul a r := (DbCoh Y₂).hom_ext ((transformOver f₁ f₂ E).map_smul r a.hom) }
+  exact Duality.nonempty_obj_tensorObj_upperShriek_iso hf₁ hf₂ c₁ c₂ F hlin
+    (fun A hA ↦ hperf _ hA) ⟨P, Perfectness.perf_le_dbCoh hY₁.1 _ hP⟩ hP
 
 include hE in
 /-- **Theorem 5.2** (`thm:depth_correspondence`), the depth at a closed point of the support.  Let
@@ -110,31 +143,20 @@ theorem localRingDepth_eq_of_isEquivalenceOn {x : Pts Y₁} (hx : IsClosedPt x) 
     (hy : y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P)) (hyc : IsClosedPt y) :
     AlgebraicGeometry.Space.localRingDepth B S hS x = AlgebraicGeometry.Space.localRingDepth B S hS
       y := by
-  have hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
-  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₂
-  obtain ⟨hE₁, -, hperf⟩ := isRelPerfOver_and_perf_transformOver hf₁ hf₂ hE hΦ
-  obtain ⟨c₁⟩ := FourierMukai.Duality.nonempty_compactification B.contains_terminal
+  have hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
+  have hE₁ := (isRelPerfOver_and_perf_transformOver hf₁ hf₂ hE hΦ).1
+  obtain ⟨c₁⟩ := FourierMukai.Duality.nonempty_compactification
     f₁ hk'.1 hk'.2.1 hf₁.1 hf₁.2.1
-  obtain ⟨c₂⟩ := FourierMukai.Duality.nonempty_compactification B.contains_terminal
+  obtain ⟨c₂⟩ := FourierMukai.Duality.nonempty_compactification
     f₂ hk'.1 hk'.2.1 hf₂.1 hf₂.2.1
   have hPc := Perfectness.perf_le_dbCoh hY₁.1 _ hP
-  obtain ⟨h, hF⟩ := hΦ
-  let F := (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) fun A ↦ h A.obj A.property
-  let _ := modulesLinearOver (X := Y₁) k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f₁
-  let _ := modulesLinearOver (X := Y₂) k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f₂
-  have : (transformOver f₁ f₂ E).Linear k :=
-    linear_spanTransform k (P := AlgebraicSpace.fieldObject hS hk σ)
-      (𝟙 _) _ _ f₁ f₂ pullback.condition E
-  have : F.IsEquivalence := hF
-  have hlin : F.Linear k :=
-    { map_smul a r := (DbCoh Y₂).hom_ext ((transformOver f₁ f₂ E).map_smul r a.hom) }
-  obtain ⟨e⟩ := Duality.nonempty_obj_tensorObj_upperShriek_iso hf₁ hf₂ c₁ c₂ F hlin
-    (fun A hA ↦ hperf _ hA) ⟨P, hPc⟩ hP
+  obtain ⟨e⟩ := nonempty_transformOver_tensorObj_upperShriek_iso hf₁ hf₂ hE hΦ c₁ c₂ hP
   obtain ⟨δ₁, hδ₁, hω₁⟩ := Duality.exists_localRingDepth_eq_and_supAt_upperShriek_eq hf₁ c₁ hx
   obtain ⟨δ₂, hδ₂, hω₂⟩ := Duality.exists_localRingDepth_eq_and_supAt_upperShriek_eq hf₂ c₂ hyc
   have h₁ := (supAt_transformOver_tensor_upperShriek hf₁ hf₂ hE hE₁ c₁ hx hP hPx hy).2
-  have h₂ := (supp_tensorObj_and_supAt_tensorObj hY₂.2.2 (dminusCoh_of_dbCoh hY₂ (h P hPc))
+  have h₂ := (supp_tensorObj_and_supAt_tensorObj hY₂.2.2 (dminusCoh_of_dbCoh hY₂ (hΦ.1 P hPc))
     (dminusCoh_of_dbCoh hY₂ (Duality.dbCoh_upperShriek_fieldSpace hf₂ c₂).2)).2.2 y
     ⟨hy, (Duality.supp_upperShriek_fieldSpace hf₂.1 hf₂.2.1 c₂).symm ▸ Set.mem_univ y⟩
   have h₃ := congrArg sSup (cohomologyDegrees_eq_of_iso e y)
@@ -149,8 +171,8 @@ $\Phi_E(P)$ contains a closed point of `Y₂`. -/
 theorem exists_isClosedPt_mem_supp_transformOver {x : Pts Y₁} {P : D B S hS Y₁} (hP : Perf Y₁ P)
     (hPx : supp Y₁ P = {x}) :
     ∃ y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P), IsClosedPt y := by
-  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₂
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
   have hPc := Perfectness.perf_le_dbCoh hY₁.1 _ hP
   obtain ⟨h, hF⟩ := hΦ
   let F := (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) fun A ↦ h A.obj A.property
@@ -171,7 +193,7 @@ theorem exists_isClosedPt_mem_supp_transformOver {x : Pts Y₁} {P : D B S hS Y�
   obtain ⟨hd, -, hft⟩ := isDecentSpace_and_isQuasiCompactSpace_and_isLocallyOfFiniteType hf₂
   have := jacobsonSpace_pts hd hft
   exact nonempty_inter_closedPoints hne
-    (Openness.isClosed_supp_of_dbCoh B.contains_terminal hY₂ (h P hPc)).isLocallyClosed
+    (Openness.isClosed_supp_of_dbCoh hY₂ (h P hPc)).isLocallyClosed
 
 include hE in
 /-- **Theorem 5.2** (`thm:depth_correspondence`), every closed point is reached.  In the situation
@@ -183,8 +205,8 @@ theorem exists_isClosedPt_forall_mem_supp_transformOver (P : Pts Y₁ → D B S 
     (hP : ∀ x, IsClosedPt x → Perf Y₁ (P x)) (hPx : ∀ x, IsClosedPt x → supp Y₁ (P x) = {x})
     {y : Pts Y₂} (hy : IsClosedPt y) :
     ∃ x, IsClosedPt x ∧ y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj (P x)) := by
-  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₂
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
   obtain ⟨-, -, hperf⟩ := isRelPerfOver_and_perf_transformOver hf₁ hf₂ hE hΦ
   have hff := hΦ.fullyFaithfulOn
   obtain ⟨G, ⟨hG, hGy⟩, hG₀⟩ := exists_dbCohSupported_singleton_not_isZero hY₂ hy
@@ -222,7 +244,7 @@ its closed points and the depths of `Y₂` at its closed points form the same se
 theorem setOf_localRingDepth_eq_of_isEquivalenceOn :
     {d | ∃ x : Pts Y₁, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth B S hS x = d} =
       {d | ∃ y : Pts Y₂, IsClosedPt y ∧ AlgebraicGeometry.Space.localRingDepth B S hS y = d} := by
-  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₁
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
   have hex (x : Pts Y₁) : ∃ P : D B S hS Y₁, IsClosedPt x → Perf Y₁ P ∧ supp Y₁ P = {x} := by
     by_cases hx : IsClosedPt x
     · obtain ⟨P, hP⟩ := exists_perf_supp_eq_singleton hY₁ hx

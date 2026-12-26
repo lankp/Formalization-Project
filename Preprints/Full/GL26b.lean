@@ -9,7 +9,6 @@ import FourierMukai.Duality.SerreFunctor.Defs
 import FourierMukai.Examples.Defs
 import FourierMukai.Invariance.Defs
 import FourierMukai.Mates.Monoidal.Defs
-import Mathlib.CategoryTheory.Triangulated.Generators
 import StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleHigherDirectImageRestriction
 import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Defs
@@ -68,7 +67,6 @@ attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheaf
   DerivedCategory.instAdditiveShiftFunctorInt
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-! ### The introduction -/
 
@@ -84,7 +82,7 @@ Source statement: Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetheria
 Suppose $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners given by a kernel
 $E\in D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$.  Then the following are equivalent: (1) $f_1$ is
 smooth (2) $f_2$ is smooth (3) $E\in \operatorname{Perf}(Y_1\times_S Y_2)$. -/
-theorem thm_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -99,7 +97,7 @@ Source statement: Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetheria
 Suppose $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners given by a kernel
 $E\in D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$.  Then $f_1$ is Gorenstein if, and only if, $f_2$
 is Gorenstein. -/
-theorem thm_gorensteinness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_gorensteinness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -151,6 +149,8 @@ theorem ex_nonperfect_kernels_are_needed_not_perfect {k : Type u} [Field k]
 
 /-- **Example 1.2** (`ex:nonperfect_kernels_are_needed`), the curve: let $k = \mathbb{F}_3(t)$.  The
 plane cubic $y^2z + x^3 - tz^3 = 0$ over `k` is proper over `k`, regular and not smooth.
+The hypothesis `hk` holds for every site, since `k` is countable
+(`AlgebraicGeometry.Space.contains_spec_of_countable`).
 
 Source statement: Consider any regular scheme $Y$ proper over a field $k$ that is not smooth (i.e.
 not geometrically regular).  For instance, let $k:= \mathbb{F}_3 (t)$ be the rational function field
@@ -189,7 +189,7 @@ Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space.  L
 Then $E$ is invertible if, and only if, there exists an étale presentation $s\colon U \to X$ such
 that $\mathbf{L}s^\ast E$ is invertible. -/
 theorem lem_invertible_via_etale_presentation {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E : D B S hS X) :
     @IsInvertible _ _ (Mates.monoidalD X) E ↔
       ∃ (U : BigFppfOver B S hS) (s : yonedaSpace B S hS U ⟶ X),
@@ -205,7 +205,7 @@ Source statement: Let $f\colon Y \to X$ be a separated étale morphism of Noethe
 spaces.  Then $f^!$ is naturally isomorphic to $\mathbf{L}f^\ast$ on
 $D_{\operatorname{qc}}(X)$. -/
 theorem lem_upper_shriek_equals_pullback_for_etale {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X) (hsep : IsSeparated B S hS f.hom)
+    (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hsep : IsSeparated B S hS f.hom)
     (het : IsEtale B S hS f.hom) (c : FourierMukai.Duality.Compactification f)
     (hqc : IsQuasiCompact B S hS c.p.hom)
     (hqs : IsQuasiSeparated B S hS c.p.hom)
@@ -222,7 +222,7 @@ Source statement: Let $f\colon Y \to X$ be a separated morphism of finite type b
 algebraic spaces.  If $K$ is a dualizing complex on $X$, then $f^! K$ is a dualizing complex on
 $Y$. -/
 theorem lem_pullback_dualizing_complex {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X) (hsep : IsSeparated B S hS f.hom)
+    (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hsep : IsSeparated B S hS f.hom)
     (hft : IsFiniteTypeHom f) (c : FourierMukai.Duality.Compactification f)
     (hqc : IsQuasiCompact B S hS c.p.hom)
     (hqs : IsQuasiSeparated B S hS c.p.hom)
@@ -241,9 +241,9 @@ derived tensor product.  The space `Y` is Noetherian because it is proper over `
 Source statement: Let $f\colon Y \to X$ be a proper flat morphism of Noetherian algebraic spaces.
 Then $f$ is Gorenstein if, and only if, $f^!\mathcal{O}_X$ is invertible. -/
 theorem lem_Gorenstein_morphism_iff_invertible {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) (hfl : IsFlatHom f)
-    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
-    (R : (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory) (adj : pushQc f hqc hqs ⊣ R) :
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hfl : IsFlatHom f)
+    (R : (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory)
+    (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
     Space.IsGorenstein B S hS f.hom ↔
       @IsInvertible _ _ (Mates.monoidalD Y) (R.obj (structureQcObj X)).obj := by
   sorry
@@ -257,7 +257,7 @@ there, the first argument being perfect or pseudo-coherent and the second bounde
 Source statement: Let $f\colon Y \to X$ be a proper flat morphism of Noetherian algebraic spaces.
 Then $\operatorname{Perf}(Y)$ admits an $f$-Serre functor if, and only if, $f$ is Gorenstein. -/
 theorem lem_Gorenstein_iff_serre_functor_relative {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) (hfl : IsFlatHom f) :
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (SerreFunctor f) ↔ Space.IsGorenstein B S hS f.hom := by
   sorry
 
@@ -278,7 +278,7 @@ $B\in D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$.  There are natural isomorphism
 $P,Q\in \operatorname{Perf}(Y_1)$: (1) $\mathbf{R}(f_1)_\ast
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (P,Q) \cong \mathbf{R}(f_2)_\ast
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (\Phi_B (P), \Phi_B (Q))$. -/
-theorem lem_Gorenstein_alt_proof1_push (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_Gorenstein_alt_proof1_push (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
     Nonempty ((Perf Y₁).ι.op ⋙ pushSheafHom f₁ ⋙ (Functor.whiskeringLeft _ _ _).obj (Perf Y₁).ι ≅
@@ -300,7 +300,7 @@ D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$. [...] (2) $\operatorname{\mathbf{R}\
 \mathit{om}} ( \mathbf{R}(f_1)_\ast \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (P,Q)
 ,\mathcal{O}_S) \cong \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (\mathbf{R}(f_2)_\ast
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (\Phi_B (P), \Phi_B (Q)), \mathcal{O}_S)$. -/
-theorem lem_Gorenstein_alt_proof1_dual (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_Gorenstein_alt_proof1_dual (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
     Nonempty ((Perf Y₁).ι.op ⋙ dualPushSheafHom f₁ ⋙
@@ -339,7 +339,7 @@ for all $P,Q\in \operatorname{Perf}(Y_1)$: $\mathbf{R}(f_2)_\ast
 $\Phi_{\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(B,p_2^! \mathcal{O}_{Y_2})}$ denotes the
 integral transform from $D_{\operatorname{qc}}(Y_2)$ to $D_{\operatorname{qc}}(Y_1)$, i.e. the roles
 of $p_1$ and $p_2$ are interchanged. -/
-theorem lem_Gorenstein_alt_proof2 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_Gorenstein_alt_proof2 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K)
     (hqc : IsQuasiCompact B S hS (Limits.pullback.snd f₁ f₂).hom)
@@ -374,7 +374,7 @@ if and only if $\operatorname{Perf}(X) = D^b_{\mathrm{coh}}(X)$.
 Source statement: A Noetherian algebraic space $X$ is regular if, and only if,
 $\operatorname{Perf}(X) = D^b_{\operatorname{coh}}(X)$. -/
 theorem lem_regular_iff_perfect_is_dbcoh {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) : IsRegularSpace X ↔ Perf X = DbCoh X := by
+    (hX : IsNoetherianSpace X) : IsRegularSpace X ↔ Perf X = DbCoh X := by
   sorry
 
 /-- **Lemma 5.9** (`lem:perf_by_fibers_of_morphism`): let `f : Y ⟶ X` be a finitely presented
@@ -391,7 +391,7 @@ change along $t_p$.  If $E\in D^b_{\operatorname{coh}}(Y)$ satisfies
 $\mathbf{L}(t^\prime_p)^\ast E\in \operatorname{Perf}(Y\times_X \operatorname{Spec}(\kappa(p)))$ for
 all $p\in |X|$, then $E\in \operatorname{Perf}(Y)$. -/
 theorem lem_perf_by_fibers_of_morphism {X Y : AlgebraicSpaces B S hS}
-    (hY : IsNoetherianSpace hZ Y) (f : Y ⟶ X) (hf : IsFinitePresentation B S hS f.hom)
+    (hY : IsNoetherianSpace Y) (f : Y ⟶ X) (hf : IsFinitePresentation B S hS f.hom)
     {E : D B S hS Y} (hE : DbCoh Y E)
     (h : ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧
       Perf (Limits.pullback f x.hom) ((pull (Limits.pullback.fst f x.hom)).obj E)) :
@@ -410,7 +410,7 @@ Source statement: Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetheria
 Suppose $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners given by a kernel
 $E\in D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$.  Then $f_1$ is smooth if, and only if, $f_2$ is
 smooth. -/
-theorem prop_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -425,7 +425,7 @@ Source statement: Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be proper 
 regular Noetherian algebraic space.  Suppose $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners given
 by a kernel $B\in D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$.  If $Y_1$ is not regular, then
 $B\not\in\operatorname{Perf}(Y_1\times_S Y_2)$. -/
-theorem lem_obstruction_to_singular_equivalence (hS' : IsNoetherianSpace hZ S')
+theorem lem_obstruction_to_singular_equivalence (hS' : IsNoetherianSpace S')
     (hreg : IsRegularSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)
     {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K)
@@ -440,7 +440,7 @@ Source statement: Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetheria
 Suppose $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners given by a kernel
 $E\in D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$.  Then $f_1$ is smooth if, and only if,
 $E\in\operatorname{Perf}(Y_1\times_S Y_2)$. -/
-theorem prop_kernel_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_kernel_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :

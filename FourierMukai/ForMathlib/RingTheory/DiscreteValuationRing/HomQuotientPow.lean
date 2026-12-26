@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Length
+module
+
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.Length
 
 /-!
 # Linear maps between the cyclic modules of finite length over a discrete valuation ring
@@ -31,6 +33,8 @@ first statement of [CS12, Lemma 3.3].
 
 * [CS12] A. Canonaco, P. Stellari, *Non-uniqueness of Fourier–Mukai kernels*, Lemma 3.3.
 -/
+
+@[expose] public section
 
 open Ideal
 

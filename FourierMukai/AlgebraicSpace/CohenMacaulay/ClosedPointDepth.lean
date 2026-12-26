@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.Equidimensional
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.Equidimensional
 
 /-!
 # Equidimensional Cohen–Macaulay algebraic spaces and the depths at closed points
 
-A nonempty algebraic space $X$ locally of finite type over a field is Cohen–Macaulay and
+A nonempty decent algebraic space $X$ locally of finite type over a field is Cohen–Macaulay and
 equidimensional if and only if $\operatorname{depth}_z(X) = \dim X$ for every closed point $z$ of
 $|X|$.
 
@@ -22,6 +24,8 @@ $|X|$.
 
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Proposition 6.15, proof.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space TopologicalSpace
 

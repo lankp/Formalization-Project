@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-import Mathlib.AlgebraicGeometry.Noetherian
+module
+
+public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+public import Mathlib.AlgebraicGeometry.Noetherian
 
 /-!
 # Noetherian schemes: isomorphisms, affine charts, schemes of finite type over a field
@@ -21,6 +23,8 @@ import Mathlib.AlgebraicGeometry.Noetherian
 
 locally Noetherian scheme, affine open, finite type
 -/
+
+public section
 
 open CategoryTheory
 

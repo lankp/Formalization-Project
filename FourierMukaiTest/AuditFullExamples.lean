@@ -23,7 +23,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
     FourierMukai.Examples.Elliptic.isEquivalenceOn_transformOver_diagIdeal_of_isSphericalFibre
 #print axioms FourierMukai.Examples.Elliptic.isEquivalenceOn_transformOver_diagIdeal
 -- `FourierMukai/Examples/EllipticFibration/Central.lean`:
-#print axioms FourierMukai.Examples.Elliptic.endUnitSection_smulHom
+#print axioms FourierMukai.Examples.Elliptic.endUnitSection_globalSmul
 #print axioms FourierMukai.Examples.Elliptic.mapDerivedCategory_id_app_single
 #print axioms FourierMukai.Examples.Elliptic.centralNatTrans_app_structureObj
 #print axioms FourierMukai.Examples.Elliptic.comp_eq_comp_shift
@@ -64,7 +64,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.Examples.Elliptic.homStructureObjAddEquiv_naturality
 -- `FourierMukai/Examples/EllipticFibration/ExtUnitLinear.lean`:
 #print axioms FourierMukai.Examples.Elliptic.rightDerivedCompIso_inv_map_smul_id
-#print axioms FourierMukai.Examples.Elliptic.structureExtOneAddEquiv_smulHom_comp
+#print axioms FourierMukai.Examples.Elliptic.structureExtOneAddEquiv_globalSmul_comp
 -- `FourierMukai/Examples/EllipticFibration/FibrationBaseChange.lean`:
 #print axioms FourierMukai.Examples.Elliptic.IsEllipticFibration.pullback_snd_self
 #print axioms FourierMukai.Examples.Elliptic.isEllipticFibration_pullback

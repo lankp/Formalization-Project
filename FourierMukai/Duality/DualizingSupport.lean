@@ -3,24 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.PointwiseSup
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.AlgebraicSpace.Points.RepresentedStalk
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.AlgebraicSpace.QuasiAffineSeparated
-import FourierMukai.Duality.DualizingComplex
-import FourierMukai.Duality.DualizingComplexOverField
-import FourierMukai.Duality.EtaleShriekNatural
-import FourierMukai.Duality.Nagata
-import FourierMukai.Duality.ShriekCharts
-import FourierMukai.Reflexivity.DplusCoh
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypePermanence
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianOfFiniteTypeOverIntegers
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
+module
+
+public import FourierMukai.AlgebraicSpace.Points.PointwiseSup
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.AlgebraicSpace.Points.RepresentedStalk
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.AlgebraicSpace.QuasiAffineSeparated
+public import FourierMukai.Duality.DualizingComplex
+public import FourierMukai.Duality.DualizingComplexOverField
+public import FourierMukai.Duality.EtaleShriekNatural
+public import FourierMukai.Duality.Nagata
+public import FourierMukai.Duality.ShriekCharts
+public import FourierMukai.Reflexivity.DplusCoh
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypePermanence
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianOfFiniteTypeOverIntegers
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
 
 /-!
 # The support of the dualizing complex of an algebraic space over a field
@@ -44,7 +46,7 @@ support is $|X|$.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 0AA3, 0A7G.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -69,7 +71,7 @@ theorem isDualizingOnRepresented_structureQcObj_fieldSpace
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ))] :
     IsDualizingOnRepresented B S hS (AlgebraicSpace.fieldObject hS hk σ)
       (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ)).obj :=
-  have hN := (isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal).2.2
+  have hN := (isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)).2.2
   (isDualizingComplexOnSpace_representedSpace_iff hN _).1
     (isDualizingComplexOnSpace_structureQcObj_fieldSpace hN)
 
@@ -81,19 +83,20 @@ variable (hsep : IsSeparated B S hS f.hom) (hft : IsFiniteType B S hS f.hom)
 include hsep hft hU ha
 
 /-- Let `f : X ⟶ Spec k` be separated and of finite type, and `a : U ⟶ X` an étale morphism from an
-affine scheme.  Then `a` is separated, and `f_U = f ∘ a` is separated and of finite type. -/
+affine scheme.  Then `X` and `U` are Noetherian, `a` is separated, and `f_U = f ∘ a` is separated
+and of finite type. -/
 theorem isSeparated_and_isFiniteType_comp_of_isEtale :
-    IsNoetherianSpace B.contains_terminal X ∧
-      IsNoetherianSpace B.contains_terminal (Space.yonedaSpace B S hS U) ∧
+    IsNoetherianSpace X ∧
+      IsNoetherianSpace (Space.yonedaSpace B S hS U) ∧
       IsSeparated B S hS a.hom ∧ IsSeparated B S hS (a ≫ f).hom ∧
         IsFiniteType B S hS (a ≫ f).hom := by
-  have hX : IsNoetherianSpace B.contains_terminal X :=
+  have hX : IsNoetherianSpace X :=
     isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2
       (AlgebraicSpace.fieldSpace hS hk σ).2 f.hom hft (isQuasiSeparated_of_isSeparated B S hS hsep)
-      (isNoetherianSpace_fieldSpace B.contains_terminal)
+      isNoetherianSpace_fieldSpace
   have hU' : IsQuasiCompactSpace B S hS (Space.yonedaSpace B S hS U).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hU
-  have hasep := (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine _ hX.2.1 U inferInstance
+  have hasep := (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hX.2.1 U inferInstance
     a).isSeparated
   have hasft : IsFiniteType B S hS a.hom := ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ ha,
     isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU' a.hom⟩
@@ -112,15 +115,15 @@ $\mathbf{L}a^*f^!\mathcal{O}_{\operatorname{Spec}(k)} \cong
 f_U^!\mathcal{O}_{\operatorname{Spec}(k)}$ for all compactifications defining `f^!` and
 `f_U^!` ([GL26, Lemma 2.21], [GL26b, Lemma 3.2]). -/
 theorem nonempty_pull_upperShriek_fieldSpace_iso (c' : Compactification (a ≫ f)) :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     Nonempty ((pull a).obj ((upperShriek c hk'.1 hk'.2.1).obj
         (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj ≅
       ((upperShriek c' hk'.1 hk'.2.1).obj
         (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj) := by
   intro hk'
   obtain ⟨hX, hU', hasep, -, -⟩ := isSeparated_and_isFiniteType_comp_of_isEtale hsep hft hU ha
-  have hO := Reflexivity.structureQcObj_mem_dplusCoh B.contains_terminal hk'
-  obtain ⟨ca⟩ := nonempty_compactification B.contains_terminal a hX.1 hX.2.1 hasep
+  have hO := Reflexivity.structureQcObj_mem_dplusCoh hk'
+  obtain ⟨ca⟩ := nonempty_compactification a hX.1 hX.2.1 hasep
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ ha,
       isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU'.1 a.hom⟩
   obtain ⟨e₁⟩ := nonempty_upperShriek_comp_iso hU' hX hk' ca c c'
@@ -133,7 +136,7 @@ $\mathbf{L}a^*f^!\mathcal{O}_{\operatorname{Spec}(k)}$ is a dualizing complex on
 (Stacks 0AA3). -/
 theorem isDualizingOnRepresented_pull_upperShriek_fieldSpace
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)] :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     IsDualizingOnRepresented B S hS U ((pull a).obj ((upperShriek c hk'.1 hk'.2.1).obj
       (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj) := by
   intro hk'
@@ -142,7 +145,7 @@ theorem isDualizingOnRepresented_pull_upperShriek_fieldSpace
       (ObjectProperty.homMk (yoneda.map g) :
         Space.yonedaSpace B S hS U ⟶ AlgebraicSpace.fieldSpace hS hk σ) = a ≫ f :=
     ⟨yoneda.preimage (a ≫ f).hom, ObjectProperty.hom_ext _ (yoneda.map_preimage _)⟩
-  obtain ⟨c'⟩ := nonempty_compactification B.contains_terminal (a ≫ f) hk'.1 hk'.2.1 hUsep hUft
+  obtain ⟨c'⟩ := nonempty_compactification (a ≫ f) hk'.1 hk'.2.1 hUsep hUft
   obtain ⟨e⟩ := nonempty_pull_upperShriek_fieldSpace_iso hsep hft c hU ha c'
   refine isDualizingOnRepresented_of_iso e.symm ?_
   have : AlgebraicGeometry.IsNoetherian
@@ -170,7 +173,7 @@ Source statement: $\operatorname{Supp}(f^!\mathcal{O}_{\operatorname{Spec}(k)})=
 In the source `f` is proper. -/
 @[paper Lan26k "lem:dualizing_support"]
 theorem supp_upperShriek_fieldSpace :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     supp X ((upperShriek c hk'.1 hk'.2.1).obj
       (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj =
       Set.univ := by

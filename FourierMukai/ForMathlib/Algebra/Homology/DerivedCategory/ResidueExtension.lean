@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.DiscreteValuationRing.HomQuotientPow
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Module.PID
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Flat.TorsionFree
+module
+
+public import FourierMukai.ForMathlib.RingTheory.DiscreteValuationRing.HomQuotientPow
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Module.PID
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
 # The self-extension of the simple module over a discrete valuation ring
@@ -48,7 +50,7 @@ Proposition 2.3].
   Proposition 2.3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 universe w v u u'
 
@@ -64,7 +66,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 theorem Indecomposable.isIso_of_retraction {X Y : C} (hX : Indecomposable X) (hY : ¬ IsZero Y)
     {i : Y ⟶ X} {r : X ⟶ Y} (h : i ≫ r = 𝟙 Y) : IsIso i := by
   let S : ShortComplex C := ShortComplex.mk (kernel.ι r) r (by simp)
-  have : Mono S.f := inferInstanceAs (Mono (kernel.ι r))
   have hS : S.Exact := S.exact_of_f_is_kernel (kernelIsKernel r)
   let s : S.Splitting := ShortComplex.Splitting.ofExactOfSection S hS i h inferInstance
   have hk : IsZero (kernel r) := (hX.2 _ _ s.isoBinaryBiproduct).resolve_right hY
@@ -83,7 +84,8 @@ open scoped DirectSum
 
 namespace ModuleCat
 
-/-- The module `R ⧸ (t ^ n)`, as an object of the category of `R`-modules. -/
+/-- The module `R ⧸ (t ^ n)`, as an object of the category of `R`-modules.  An abbreviation, so that
+the simplicity of a quotient by a maximal ideal applies. -/
 abbrev quotientPow (R : Type u') [CommRing R] (t : R) (n : ℕ) : ModuleCat.{u'} R :=
   ModuleCat.of R (R ⧸ span {t ^ n})
 
@@ -148,8 +150,6 @@ theorem projective_or_exists_retraction (ht : Irreducible t) (M : ModuleCat.{u'}
     have (i : ι) : Subsingleton (R ⧸ Submodule.span R {p i ^ e i}) := by
       rw [Submodule.Quotient.subsingleton_iff, h i, pow_zero]
       exact Ideal.span_singleton_one
-    have : Subsingleton (⨁ i : ι, R ⧸ Submodule.span R {p i ^ e i}) :=
-      inferInstance
     have := Module.Projective.of_equiv E.symm
     exact .inl ((IsProjective.iff_projective (R := R) M).1 this)
 
@@ -170,7 +170,6 @@ omit [IsDiscreteValuationRing R] in
 /-- A linear map from `R ⧸ (t ^ n)` to a projective module is zero. -/
 theorem hom_eq_zero_of_projective (ht : t ≠ 0) {n : ℕ} {M : ModuleCat.{u'} R} [Projective M]
     (f : quotientPow R t n ⟶ M) : f = 0 := by
-  have : Module.Projective R M := (IsProjective.iff_projective (R := R) M).2 inferInstance
   have h : t ^ n • f.hom (Submodule.Quotient.mk 1) = 0 := by
     rw [← map_smul, ← Submodule.Quotient.mk_smul,
       (Submodule.Quotient.mk_eq_zero _).2 (mem_span_singleton.2 (by simp)), map_zero]
@@ -196,19 +195,16 @@ variable (ht : t ∈ nonZeroDivisors R) (Sk) [PreservesFiniteLimits Sk] [Preserv
 exact functor `Sk` from the category of `R`-modules, as a morphism in the derived category. -/
 def residueExtension : (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)) ⟶
     ((singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)))⟦(1 : ℤ)⟧ :=
-  have := Functor.additive_of_preserves_binary_products Sk
   ((shortExact_residueShortComplex ht).map_of_exact Sk).singleδ
 
 theorem map_comp_residueExtension :
     (singleFunctor A 0).map (Sk.map (residueShortComplex R t).g) ≫ residueExtension Sk ht = 0 :=
-  have := Functor.additive_of_preserves_binary_products Sk
   Pretriangulated.comp_distTriang_mor_zero₂₃ _
     ((shortExact_residueShortComplex ht).map_of_exact Sk).singleTriangle_distinguished
 
 theorem residueExtension_comp_map :
     residueExtension Sk ht ≫
       ((singleFunctor A 0).map (Sk.map (residueShortComplex R t).f))⟦(1 : ℤ)⟧' = 0 :=
-  have := Functor.additive_of_preserves_binary_products Sk
   Pretriangulated.comp_distTriang_mor_zero₃₁ _
     ((shortExact_residueShortComplex ht).map_of_exact Sk).singleTriangle_distinguished
 
@@ -219,7 +215,6 @@ theorem comp_residueExtension
     (f : (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)) ⟶
       (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1))) :
     f ≫ residueExtension Sk ht = residueExtension Sk ht ≫ f⟦(1 : ℤ)⟧' := by
-  have := Functor.additive_of_preserves_binary_products Sk
   obtain ⟨f, rfl⟩ := (singleFunctor A 0).map_surjective f
   obtain ⟨f, rfl⟩ := Sk.map_surjective f
   obtain ⟨r, hr⟩ := Submodule.Quotient.mk_surjective _ (f.hom (Submodule.Quotient.mk 1))
@@ -245,7 +240,6 @@ variable [IsDiscreteValuationRing R] (ht : Irreducible t) (Sk) [PreservesFiniteL
 /-- **The extension is not split.** -/
 theorem residueExtension_ne_zero [Sk.Faithful] :
     residueExtension Sk (mem_nonZeroDivisors_of_ne_zero ht.ne_zero) ≠ 0 := by
-  have := Functor.additive_of_preserves_binary_products Sk
   intro h
   obtain ⟨s, hs⟩ := Pretriangulated.Triangle.coyoneda_exact₃ _
     ((shortExact_residueShortComplex (mem_nonZeroDivisors_of_ne_zero ht.ne_zero)).map_of_exact
@@ -296,7 +290,9 @@ variable (adj : St ⊣ Sk) [IsIso adj.counit]
 
 omit [HasDerivedCategory.{w} A] in
 include adj in
-/-- **An indecomposable object whose stalk is not projective is `Sk (R ⧸ (t ^ (n + 1)))`.** -/
+/-- **Let `X` be an indecomposable object with finite stalk such that every linear map
+`R ⧸ (t ^ (n + 1)) ⟶ St X` comes from a morphism `Sk (R ⧸ (t ^ (n + 1))) ⟶ X`.  Then the stalk of
+`X` is projective, or `X ≅ Sk (R ⧸ (t ^ (n + 1)))` for some `n`.** -/
 theorem projective_or_nonempty_iso [IsDiscreteValuationRing R] (ht : Irreducible t) {X : A}
     (hX : Indecomposable X) [Module.Finite R (St.obj X)]
     (hlift : ∀ (n : ℕ) (s : quotientPow R t (n + 1) ⟶ St.obj X),
@@ -327,8 +323,9 @@ variable [PreservesFiniteLimits Sk] [PreservesFiniteColimits Sk]
   [IsDiscreteValuationRing R]
 
 include adj in
-/-- **The extension is annihilated by the morphisms from an indecomposable object `X`** not
-isomorphic to `Sk (R ⧸ (t))`. -/
+/-- **The extension is annihilated by the morphisms from an object `X`** whose stalk is projective
+or which is isomorphic to `Sk (R ⧸ (t ^ (n + 1)))` for some `n`, if `X` is not isomorphic to
+`Sk (R ⧸ (t))`. -/
 theorem map_comp_residueExtension_eq_zero (ht : Irreducible t) {X : A}
     (hX : Projective (St.obj X) ∨ ∃ n : ℕ, Nonempty (Sk.obj (quotientPow R t (n + 1)) ≅ X))
     (hne : IsEmpty (X ≅ Sk.obj (quotientPow R t 1))) (f : X ⟶ Sk.obj (quotientPow R t 1)) :
@@ -349,8 +346,9 @@ theorem map_comp_residueExtension_eq_zero (ht : Irreducible t) {X : A}
       exact map_quotientPow_comp_residueExtension Sk ht n _
 
 include adj in
-/-- **The extension is annihilated by the morphisms to an indecomposable object `X`** not
-isomorphic to `Sk (R ⧸ (t))`. -/
+/-- **The extension is annihilated by the morphisms to an object `X`** whose stalk is projective or
+which is isomorphic to `Sk (R ⧸ (t ^ (n + 1)))` for some `n`, if `X` is not isomorphic to
+`Sk (R ⧸ (t))` and a morphism `Sk (R ⧸ (t)) ⟶ X` that is zero on stalks is zero. -/
 theorem residueExtension_comp_map_eq_zero (ht : Irreducible t) {X : A}
     (hX : Projective (St.obj X) ∨ ∃ n : ℕ, Nonempty (Sk.obj (quotientPow R t (n + 1)) ≅ X))
     (hfaith : ∀ f : Sk.obj (quotientPow R t 1) ⟶ X, St.map f = 0 → f = 0)

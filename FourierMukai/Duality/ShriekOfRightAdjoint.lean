@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Basic
+module
+
+public import FourierMukai.Duality.Basic
 
 /-!
 # The functor `f^!` from an arbitrary right adjoint
@@ -23,7 +25,7 @@ any right adjoint of `Rp_*` gives it.
   Section 2.4.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace
@@ -36,11 +38,11 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+  {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 
 /-- For a Nagata compactification `f = p ∘ j` and a right adjoint `R` of `Rp_*` on `D_qc`, the
 functor `Lj^* ∘ R` is isomorphic to `f^!`. -/
-def rightAdjointCompPullQcIso (c : Compactification f) (hX : IsNoetherianSpace hZ X)
+def rightAdjointCompPullQcIso (c : Compactification f) (hX : IsNoetherianSpace X)
     {hqc : IsQuasiCompact B S hS c.p.hom} {hqs : IsQuasiSeparated B S hS c.p.hom}
     {R : (Dqc X).FullSubcategory ⥤ (Dqc c.space).FullSubcategory} (adj : pushQc c.p hqc hqs ⊣ R) :
     R ⋙ pullQc c.j ≅ upperShriek c hX.1 hX.2.1 :=

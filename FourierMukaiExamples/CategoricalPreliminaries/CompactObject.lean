@@ -9,6 +9,11 @@ import FourierMukai.CategoricalPreliminaries.CompactnessRefutation
 # Compact objects: the zero object
 
 A zero object of a preadditive category is compact.
+
+## Main results
+
+* `FourierMukai.Examples.isCompactAb_zero`: non-vacuity of `IsCompactAb`: a zero object is compact
+  (in any preadditive category).
 -/
 
 universe v u

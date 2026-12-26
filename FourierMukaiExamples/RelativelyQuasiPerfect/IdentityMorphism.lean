@@ -3,16 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.UpperTimesIdentity
 import FourierMukai.Duality.NonVacuity
 import FourierMukai.RelativelyQuasiPerfect.Bounded
+import FourierMukai.RelativelyQuasiPerfect.UpperTimesIdentity
 import FourierMukaiExamples.AlgebraicSpace.InternalHom
 
 /-!
 # Non-vacuity of the hypotheses of `FourierMukai/RelativelyQuasiPerfect/`
 
-CLAUDE.md, verification step 5: the hypothesis-carrying notions of GL26 Lemmas 5.3 and 5.9 as
-rendered in `FourierMukai/RelativelyQuasiPerfect/` are satisfiable.  On the affine (quasi-compact,
+The hypothesis-carrying notions of GL26 Lemmas 5.3 and 5.9 as rendered in
+`FourierMukai/RelativelyQuasiPerfect/` are satisfiable.  On the affine (quasi-compact,
 quasi-separated) space `X = h_{T₀}` of an affine object `T₀` of the site:
 
 * the identity `𝟙 X` satisfies the hypotheses of Stacks 0E55 (`IsQcqsHom`, `isQcqsHom_id`);
@@ -26,6 +26,30 @@ So **Lemma 5.9** (`pushQcQcHomUpperTimesIso`) and **Lemma 5.3** (`isQuasiPerfect
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine` (affine schemes are
 quasi-separated), `isQuasiCompact_of_isIso` (isomorphisms are quasi-compact) and
 `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`.
+
+## Main results
+
+* `FourierMukai.Examples.isQcqsHom_id`: the identity of a quasi-compact quasi-separated algebraic
+  space satisfies the hypotheses of Stacks 0E55.
+* `FourierMukai.Examples.pushQcQcHomUpperTimesIso_nonVacuity`: non-vacuity of Lemma 5.9
+  (`lem:neeman23lem5_3`): on the affine space `X = h_{T₀}`, with `f = 𝟙`, the coherator of `X` and
+  `E = 0`, every hypothesis of `pushQcQcHomUpperTimesIso` holds.
+* `FourierMukai.Examples.isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity`: non-vacuity of
+  Lemma 5.3 (`lem:quasi-perfect_bounded`): first two claims: on the affine space `X = h_{T₀}`,
+  with `f = 𝟙` and `E = Q = 0`, `E` is `𝟙`-quasi-perfect and pseudo-coherent, `Q` is perfect, and
+  the conclusions of `isQuasiPerfect_tensorObj_of_perf` and
+  `dbqc_sheafHomObj_upperTimes_structureSheafQc` hold.
+* `FourierMukai.Examples.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity`:
+  non-vacuity of Lemma 5.3, claim (3) (`lem:quasi-perfect_bounded`): on every Noetherian algebraic
+  space `X`, `f = 𝟙 X` and `E = 0` satisfy every hypothesis of
+  `isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`: `f` is a morphism of quasi-compact
+  quasi-separated spaces (`isQcqsHom_id`), `E` is `f`-quasi-perfect and pseudo-coherent, and `f^×
+  𝒪_X` has coherent cohomology.
+
+## References
+
+* [GL26] Lemmas 5.3 and 5.9.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0CR4, 0E55.
 -/
 
 noncomputable section
@@ -49,56 +73,53 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The identity of a quasi-compact quasi-separated algebraic space satisfies the hypotheses of
 Stacks 0E55. -/
-theorem isQcqsHom_id (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isQcqsHom_id
     {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : IsQcqsHom hZ (𝟙 X) := by
-  refine ⟨hqc, hqs, hqs, ?_, ?_⟩
-  · change IsQuasiCompact B S hS (𝟙 X.1)
-    exact isQuasiCompact_of_isIso B S hS _
-  · change IsQuasiSeparated B S hS (𝟙 X.1)
-    exact isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isIso B S hS _)
+    (hqs : IsQuasiSeparatedSpace X) : IsQcqsHom (𝟙 X) :=
+  ⟨hqc, hqs, hqs, isQuasiCompact_of_isIso B S hS (𝟙 X.1),
+    isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isIso B S hS (𝟙 X.1))⟩
 
 /-- **Non-vacuity of Lemma 5.9** (`lem:neeman23lem5_3`): on the affine space `X = h_{T₀}`, with
 `f = 𝟙`, the coherator of `X` and `E = 0`, every hypothesis of `pushQcQcHomUpperTimesIso` holds. -/
-theorem pushQcQcHomUpperTimesIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S
+theorem pushQcQcHomUpperTimesIso_nonVacuity (T₀ : BigFppfOver B S
     hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (hqc : IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1)
-      (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1),
-      Nonempty (upperTimes _ (isQcqsHom_id hZ hqc hqs) ⋙
-          qcHom (coheratorAdj hZ _ hqc hqs) (zeroQc _) ⋙
-            pushQc _ (isQcqsHom_id hZ hqc hqs).qc (isQcqsHom_id hZ hqc hqs).qs ≅
-        qcHom (coheratorAdj hZ _ hqc hqs)
-          ((pushQc _ (isQcqsHom_id hZ hqc hqs).qc
-            (isQcqsHom_id hZ hqc hqs).qs).obj (zeroQc _))) := by
-  obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ hZ T₀ hT₀
-  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso _ (isQcqsHom_id hZ
+      (hqs : IsQuasiSeparatedSpace (Space.representedSpace T₀)),
+      Nonempty (upperTimes _ (isQcqsHom_id hqc hqs) ⋙
+          qcHom (coheratorAdj _ hqc hqs) (zeroQc _) ⋙
+            pushQc _ (isQcqsHom_id hqc hqs).qc (isQcqsHom_id hqc hqs).qs ≅
+        qcHom (coheratorAdj _ hqc hqs)
+          ((pushQc _ (isQcqsHom_id hqc hqs).qc
+            (isQcqsHom_id hqc hqs).qs).obj (zeroQc _))) := by
+  obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
+  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso _ (isQcqsHom_id
       hqc hqs)
-    (coheratorAdj hZ _ hqc hqs) (coheratorAdj hZ _ hqc hqs) (zeroQc _)⟩⟩
+    (coheratorAdj _ hqc hqs) (coheratorAdj _ hqc hqs) (zeroQc _)⟩⟩
 
 /-- **Non-vacuity of Lemma 5.3** (`lem:quasi-perfect_bounded`), first two claims: on the affine
 space `X = h_{T₀}`, with `f = 𝟙` and `E = Q = 0`, `E` is `𝟙`-quasi-perfect and pseudo-coherent, `Q`
 is perfect, and the conclusions of `isQuasiPerfect_tensorObj_of_perf` and
 `dbqc_sheafHomObj_upperTimes_structureSheafQc` hold. -/
-theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity
     (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (hqc : IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1)
-      (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1),
+      (hqs : IsQuasiSeparatedSpace (Space.representedSpace T₀)),
       IsQuasiPerfect (𝟙 (Space.representedSpace T₀)) 0 ∧
         AlgebraicSpace.IsPseudoCoherent (Space.representedSpace T₀) 0 ∧
         Perf (Space.representedSpace T₀) 0 ∧
         IsQuasiPerfect (𝟙 (Space.representedSpace T₀)) (tensorObj 0 0) ∧
         Dbqc (Space.representedSpace T₀)
-          (sheafHomObj 0 ((upperTimes _ (isQcqsHom_id hZ hqc hqs)).obj
+          (sheafHomObj 0 ((upperTimes _ (isQcqsHom_id hqc hqs)).obj
             (structureSheafQc _)).obj) := by
-  obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ hZ T₀ hT₀
+  obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   have hE := isQuasiPerfect_of_isZero (𝟙 (Space.representedSpace T₀)) (isZero_zero _)
   have hpc := IsPseudoCoherent_of_isZero (X := Space.representedSpace T₀) (isZero_zero _)
   exact ⟨hqc, hqs, hE, hpc, Perf_of_isZero (isZero_zero _),
     isQuasiPerfect_tensorObj_of_perf _ hE (Perf_of_isZero (isZero_zero _)),
     dbqc_sheafHomObj_upperTimes_structureSheafQc _
-      (isQcqsHom_id hZ hqc hqs) hqc hE hpc⟩
+      (isQcqsHom_id hqc hqs) hqc hE hpc⟩
 
 /-- **Non-vacuity of Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`): on every Noetherian
 algebraic space `X`, `f = 𝟙 X` and `E = 0` satisfy every hypothesis of
@@ -107,16 +128,15 @@ quasi-separated
 spaces (`isQcqsHom_id`), `E` is `f`-quasi-perfect and pseudo-coherent, and
 `f^× 𝒪_X` has coherent cohomology.  A Noetherian algebraic space exists: the base space of an
 affine Noetherian `S` (`nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`). -/
-theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity (hZ : B.Contains (⊤_
-    Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : AlgebraicSpace.IsNoetherianSpace hZ X) :
-    IsQcqsHom hZ (𝟙 X) ∧ IsQuasiPerfect (𝟙 X) (0 : D B S hS X) ∧
+theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity
+    (X : AlgebraicSpaces B S hS) (hN : AlgebraicSpace.IsNoetherianSpace X) :
+    IsQcqsHom (𝟙 X) ∧ IsQuasiPerfect (𝟙 X) (0 : D B S hS X) ∧
       AlgebraicSpace.IsPseudoCoherent X (0 : D B S hS X) ∧
-      ∀ hf : IsQcqsHom hZ (𝟙 X), DerivedCategoryB.derivedCategoryB (coh X)
+      ∀ hf : IsQcqsHom (𝟙 X), DerivedCategoryB.derivedCategoryB (coh X)
         ((upperTimes (𝟙 X) hf).obj
           (structureSheafQc X)).obj :=
-  ⟨isQcqsHom_id hZ hN.1 hN.2.1,
+  ⟨isQcqsHom_id hN.1 hN.2.1,
     isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
-    fun hf => upperTimes_id_structureSheaf_coh X hf hN⟩
+    fun hf ↦ upperTimes_id_structureSheaf_coh X hf hN⟩
 
 end FourierMukai.Examples

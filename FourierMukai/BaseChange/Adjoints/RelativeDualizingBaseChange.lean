@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.RelativeDual
-import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange
-import FourierMukai.BaseChange.Adjoints.InternalHomBaseChange
-import FourierMukai.Reflexivity.QcBridge
-import FourierMukai.Reflexivity.Pullback
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
-import FourierMukai.BaseChange.Adjoints.PullbackGenerator
-import FourierMukai.RelativelyQuasiPerfect.Involution
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+module
+
+public import FourierMukai.BaseChange.Adjoints.RelativeDual
+public import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange
+public import FourierMukai.BaseChange.Adjoints.InternalHomBaseChange
+public import FourierMukai.Reflexivity.QcBridge
+public import FourierMukai.Reflexivity.Pullback
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
+public import FourierMukai.BaseChange.Adjoints.PullbackGenerator
+public import FourierMukai.RelativelyQuasiPerfect.Involution
+public import FourierMukai.BaseChange.Properness.PreservesPerfect
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 
 /-!
 # GL26 Lemma 9.2 (`lem:base_change_relative_dualizing_complex`)
@@ -44,7 +46,9 @@ in the form required by the categorical core `isIso_map_of_evaluation`
   (`BaseChange.isQuasiPerfect_of_isRelativelyPerfect`): twist by the pullback of a compact
   generator and apply Lemma 5.13 (`isIso_of_isIso_pushTensor`).
 
-## Proof
+## Implementation notes
+
+### Proof
 
 A compact generator `P₀` of `D_qc(Y)` (perfect, Stacks 09M8) is pulled back to the compact
 generator `L(g')^*P₀` of `D_qc(Y')` (Lemma A.7); by Lemma 5.13 (`lem:zero_iff_pushforward_zero`) it
@@ -56,8 +60,6 @@ monoidal structure of `Rf_*`, `θ_□` the mate of a monoidal isomorphism, and t
 `mateEquiv_inv_trace` from `β` being the mate of `θ_□⁻¹`).  `β_{f,g}(𝒪_S)` is not assumed
 invertible.
 
-## Implementation notes
-
 The proofs use Lemmas A.7 and 5.7, `RelativelyQuasiPerfect.exists_isCompactGeneratorQc`,
 `isCompactGeneratorQc_pullQc`, `RelativelyQuasiPerfect.isIso_of_isIso_pushTensor`, and AxiomMath's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
@@ -68,14 +70,20 @@ The proofs use Lemmas A.7 and 5.7, `RelativelyQuasiPerfect.exists_isCompactGener
 `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` and
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
 
-## Non-vacuity
+### Non-vacuity
 
 `FourierMukaiExamples/BaseChange/RelativeDual.lean`
 (`FourierMukai.Examples.isIso_relativeDualBaseChange_nonVacuity`): the identity square of a
 quasi-compact quasi-separated space with coherators satisfies the hypotheses.
+
+## References
+
+* [GL26] Lemmas 2.16 and 9.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 08I3, 08IN, 08IR, 08JF, 08JJ,
+  09M8, 0E5L, 0FPU.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space Functor.LaxMonoidal Functor.OplaxMonoidal
@@ -103,7 +111,7 @@ theorem pullMonoidal_μ {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (K L : D 
     μ (pull g) K L = (Reflexivity.pullTensor g K L).inv := by
   let := monoidalD X; let := monoidalD X'; let := pullMonoidal g
   have h := Monoidal.μ_δ (pull g) K L
-  rw [pullMonoidal_δ] at h
+  rw [pullMonoidal_δ, ← pullTensor_hom] at h
   exact (Iso.comp_hom_eq_id (Reflexivity.pullTensor g K L)).1 h
 
 /-- **The pullback–Hom morphism of GL26 Lemma 2.16 (Stacks 08JF) is adjoint to the pullback of the
@@ -137,7 +145,8 @@ theorem homEquiv_symm_qcHomPullbackMap {X X' : AlgebraicSpaces B S hS} (g : X' �
       ((pull g).obj E.obj) ≫ evalMap ((pull g).obj E.obj) ((pull g).obj G.obj) =
       (Reflexivity.pullTensor g ((qcHom adjX E).obj G).obj E.obj).inv ≫
         (pull g).map (((tensor X).map ε).app E.obj ≫ evalMap E.obj G.obj) := by
-    rw [← homEquiv_symm_eq, ← homEquiv_symm_eq, ← transpose, transpose_pull_map_comp]
+    rw [← homEquiv_symm_eq, ← homEquiv_symm_eq, ← transpose_eq_homEquiv_symm,
+      ← transpose_eq_homEquiv_symm, transpose_pull_map_comp]
   have h₃ : (μ (pullQc g) ((qcHom adjX E).obj G) E).hom =
       (Reflexivity.pullTensor g ((qcHom adjX E).obj G).obj E.obj).inv :=
     pullMonoidal_μ g _ _
@@ -146,11 +155,9 @@ theorem homEquiv_symm_qcHomPullbackMap {X X' : AlgebraicSpaces B S hS} (g : X' �
   exact (h₁.trans (congrArg₂ (· ≫ ·) h₃.symm
     (congrArg (pull g).map (ι_map_counit_tensorQcRightQcHomAdj adjX E G).symm)))
 
-variable
-  {hZ : B.Contains (⊤_ Scheme.{u})}
-  {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
+variable {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
   (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-  (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
+  (hθ : IsIso (dqcPullPushData.theta (commSq_of_isPullback sq)))
   {QY : D B S hS Y.obj ⥤ (Dqc Y.obj).FullSubcategory} (adjY : (Dqc Y.obj).ι ⊣ QY)
   {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
 
@@ -194,8 +201,8 @@ theorem relativeDualBaseChange_whiskerRight_comp_counit (E : (Dqc Y.obj).FullSub
 
 /-- The adjunction `Lf^* ⊣ Rf_*` of `dqcPullPushData` on `D_qc` is `pullQcPushQcAdj` (both have the
 counit of `D(𝒪)`). -/
-theorem adj_eq_pullQcPushQcAdj {Y X : Sp B S hS hZ} (f : Y ⟶ X) :
-    ((dqcPullPushData hZ).adj f : pullQc f.hom ⊣
+theorem adj_eq_pullQcPushQcAdj {Y X : Sp B S hS} (f : Y ⟶ X) :
+    (dqcPullPushData.adj f : pullQc f.hom ⊣
       pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs) =
       RelativelyQuasiPerfect.pullQcPushQcAdj f.hom (isQcqsHom f).qc (isQcqsHom f).qs := by
   apply Adjunction.ext_counit
@@ -205,13 +212,13 @@ theorem adj_eq_pullQcPushQcAdj {Y X : Sp B S hS hZ} (f : Y ⟶ X) :
 /-- **The projection maps of `Lk^* ⊣ Rk_*` on `D_qc`** (`dqcPullPushData`) are invertible (Stacks
 08IN, `RelativelyQuasiPerfect.isIso_projectionMapRight`; the adjunction is `pullQcPushQcAdj`,
 `adj_eq_pullQcPushQcAdj`). -/
-theorem isIso_projectionFormulaMap_dqcPullPushData {T U : Sp B S hS hZ} (k : T ⟶ U)
+theorem isIso_projectionFormulaMap_dqcPullPushData {T U : Sp B S hS} (k : T ⟶ U)
     (K : (Dqc T.obj).FullSubcategory) (Z : (Dqc U.obj).FullSubcategory) :
     letI := monoidalDqc T.obj; letI := monoidalDqc U.obj
     letI := pullQcMonoidal k.hom
     IsIso (MonoidalProjectionFormula.projectionFormulaMap (F := pullQc k.hom)
       (G := pushQc k.hom (isQcqsHom k).qc (isQcqsHom k).qs)
-      ((dqcPullPushData hZ).adj k) K Z) := by
+      (dqcPullPushData.adj k) K Z) := by
   let := monoidalDqc T.obj; let := monoidalDqc U.obj
   let := (symmetricDqc T.obj).toBraidedCategory
   let := (symmetricDqc U.obj).toBraidedCategory
@@ -263,11 +270,11 @@ theorem isIso_pushQc_map_relativeDualBaseChange (K : (Dqc Y.obj).FullSubcategory
   have := isMonoidal_lam_qc (commSq_of_isPullback sq)
   exact isIso_map_of_mates (F := pullQc f.hom)
     (G := pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs)
-    ((dqcPullPushData hZ).adj f) (upperTimesAdj f)
+    (dqcPullPushData.adj f) (upperTimesAdj f)
     (F' := pullQc f'.hom) (G' := pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs)
-    ((dqcPullPushData hZ).adj f') (upperTimesAdj f')
+    (dqcPullPushData.adj f') (upperTimesAdj f')
     (u := pullQc g.hom) (v := pullQc g'.hom)
-    ((dqcPullPushData hZ).lam (commSq_of_isPullback sq)).hom hθ
+    (dqcPullPushData.lam (commSq_of_isPullback sq)).hom hθ
     (pullStructureQcIso g.hom)
     (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY K)
       ((upperTimes f).obj (structureQcObj X.obj)))
@@ -351,17 +358,17 @@ invertible (`isIso_pushQc_map_whiskerRight_relativeDualBaseChange`).  `g'` is qu
 `D_qc(Y')` (Lemma A.7, `isCompactGeneratorQc_pullQc`), and `Rf'_*(- ⊗ L(g')^*P₀)` reflects
 isomorphisms (Lemma 5.13, `isIso_of_isIso_pushTensor`).  `β_□` is not assumed invertible. -/
 @[paper GL26 "lem:base_change_relative_dualizing_complex"]
-theorem isIso_relativeDualBaseChange (hX : AlgebraicSpace.IsNoetherianSpace hZ X.obj)
-    (hY : AlgebraicSpace.IsNoetherianSpace hZ Y.obj) (hfp : AlgebraicSpace.IsProperHom f.hom)
+theorem isIso_relativeDualBaseChange (hX : AlgebraicSpace.IsNoetherianSpace X.obj)
+    (hY : AlgebraicSpace.IsNoetherianSpace Y.obj) (hfp : AlgebraicSpace.IsProperHom f.hom)
     (hg : AlgebraicSpace.IsQuasiAffineHom g.hom) (E : (Dqc Y.obj).FullSubcategory)
     (hE : DbCoh Y.obj E.obj) (hrel : RelativelyPerfect.IsRelativelyPerfect f.hom E.obj) :
     IsIso (relativeDualBaseChange sq hθ adjY adjY' E) := by
   obtain ⟨P, hP⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc Y.obj
-    Y.property.1 hZ Y.property.2
+    Y.property.1 Y.property.2
   let P₀ : (Dqc Y.obj).FullSubcategory := P
   have hP₀ : Perf Y.obj P₀.obj := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y.obj
     Y.property.1 Y.property.2 P).1 hP.1
-  have hqp : IsQuasiPerfect f.hom E.obj := isQuasiPerfect_of_isRelativelyPerfect hZ
+  have hqp : IsQuasiPerfect f.hom E.obj := isQuasiPerfect_of_isRelativelyPerfect
       f.hom hX hY hfp hE.2 hrel
   have hK : Perf X.obj ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj
       ((tensorQc (dualQc P₀ hP₀)).obj E)).obj :=
@@ -371,9 +378,9 @@ theorem isIso_relativeDualBaseChange (hX : AlgebraicSpace.IsNoetherianSpace hZ X
     AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS sq.flip)
       hg
-  have hP' := isCompactGeneratorQc_pullQc hZ
+  have hP' := isCompactGeneratorQc_pullQc
     Y'.property.1 Y'.property.2 Y.property.1 Y.property.2 g'.hom hg' P hP
-  exact isIso_of_isIso_pushTensor hZ f'.hom
+  exact isIso_of_isIso_pushTensor f'.hom
     (isQcqsHom f') _ hP' _
     (isIso_pushQc_map_whiskerRight_relativeDualBaseChange sq hθ
       adjY adjY' E P₀ hP₀ hK)
@@ -384,13 +391,14 @@ quasi-affine, and `E ∈ D^b_coh(Y)` `f`-perfect, the morphism `θ_E` (`relative
 an isomorphism.  The base change map `θ_□` is invertible by flat base change (Stacks 08IR, through
 Tor independence, `Space.torIndependent_of_isFlat_left`), and `isIso_relativeDualBaseChange`
 applies. -/
-theorem isIso_relativeDualBaseChange_of_isFlat (hX : AlgebraicSpace.IsNoetherianSpace hZ X.obj)
-    (hY : AlgebraicSpace.IsNoetherianSpace hZ Y.obj) (hfp : AlgebraicSpace.IsProperHom f.hom)
+theorem isIso_relativeDualBaseChange_of_isFlat (hX : AlgebraicSpace.IsNoetherianSpace X.obj)
+    (hY : AlgebraicSpace.IsNoetherianSpace Y.obj) (hfp : AlgebraicSpace.IsProperHom f.hom)
     (hfl : AlgebraicSpace.IsFlatHom f.hom) (hg : AlgebraicSpace.IsQuasiAffineHom g.hom)
     (E : (Dqc Y.obj).FullSubcategory) (hE : DbCoh Y.obj E.obj)
     (hrel : RelativelyPerfect.IsRelativelyPerfect f.hom E.obj) :
     IsIso (relativeDualBaseChange sq
-      (isIso_theta_of_torIndep sq (Space.torIndependent_of_isFlat_left f.hom g.hom hfl))
+      (isIso_theta_of_torIndep sq
+        (torIndep_iff.2 (Space.torIndependent_of_isFlat_left f.hom g.hom hfl)))
       adjY adjY' E) :=
   isIso_relativeDualBaseChange sq _ adjY adjY' hX hY hfp hg E hE hrel
 

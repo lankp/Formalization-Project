@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Duality.KoszulOrthogonality.AffineDetection
-import StacksFrontier.RingTheory.Koszul.Functoriality
-import StacksFrontier.RingTheory.Koszul.Homotopy
-import StacksFrontier.RingTheory.Koszul.HomotopyCofiber
-import StacksFrontier.RingTheory.LocalCohomology.LocalizationTriangle.CechExact
+module
+
+public import StacksFrontier.AlgebraicGeometry.Duality.KoszulOrthogonality.AffineDetection
+public import StacksFrontier.RingTheory.Koszul.Functoriality
+public import StacksFrontier.RingTheory.Koszul.Homotopy
+public import StacksFrontier.RingTheory.Koszul.HomotopyCofiber
+public import StacksFrontier.RingTheory.LocalCohomology.LocalizationTriangle.CechExact
 
 /-!
 # Finite Koszul objects in the derived category of a ring
@@ -37,6 +39,8 @@ The statements hold at every model of `D(ModuleCat.{u} A)`, as in AxiomMath.
 * [Stacks Project, Tag 062C](https://stacks.math.columbia.edu/tag/062C)
 * [Stacks Project, Tag 0663](https://stacks.math.columbia.edu/tag/0663)
 -/
+
+public section
 
 namespace Stacks.Koszul.Truncation
 
@@ -117,9 +121,6 @@ lemma derivedKoszul_snoc_mul_mem (s : Fin r → A) {x y : A}
     (shiftNegShift (DerivedCategory.Q.obj K) 1).symm ≪≫
       (shiftFunctor _ (1 : ℤ)).mapIso ((DerivedCategory.Q.commShiftIso (-1 : ℤ)).app K).symm
   have hcone := P.ext_of_isTriangulatedClosed₂ _ hT hy (P.prop_of_iso e₃ hx)
-  have : IsIso (DerivedCategory.Q.map h.hom) := by
-    rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
-    infer_instance
   exact P.prop_of_iso (asIso (DerivedCategory.Q.map h.hom)).symm hcone
 
 /-- A class of objects of `D(A)` closed under extensions contains the Koszul object of a sequence

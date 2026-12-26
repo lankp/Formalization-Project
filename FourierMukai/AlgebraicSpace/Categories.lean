@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedCategory
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.LimitPerfectObjects
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedCategory
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.LimitPerfectObjects
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
 
 /-!
 # The categories of GL26 §2.2 over an algebraic space
@@ -24,15 +26,15 @@ its full subcategories `D_qc(X)`, `D^b_qc(X)`, `D^-_coh(X)`, `D^b_coh(X)`, `Perf
 
 The definitions are in `FourierMukai/AlgebraicSpace/DerivedCategory/Defs.lean`, which this file
 imports; they are built from AxiomMath's (the import list
-`scripts/axiommath/spaces-imports.txt`).  The fidelity verdicts
-are those of `results/AXIOMMATH_MAP.md`, A.0 and A.3.
+`scripts/axiommath/spaces-imports.txt`), and each is compared with its source in
+`results/AXIOMMATH_MAP.md`, A.0 and A.3.  This file proves their first properties.
 
 ## The model
 
 The base is fixed once and for all: `B : BigFppfSite.{u}` (Stacks 021R), a scheme `S`
 with `hS : B.Contains S`, and algebraic spaces are objects of `AlgebraicSpaces B S hS`
 (Stacks 025Y, 02X2).  `D X` is AxiomMath's canonical model of `D(𝒪_X)`
-(`AXIOMMATH_MAP.md`, A.0): the derived category, at `HasDerivedCategory.standard`, of the
+(`results/AXIOMMATH_MAP.md`, A.0): the derived category, at `HasDerivedCategory.standard`, of the
 sheaves of modules over the structure sheaf of the small étale ringed topos of `X`.  It is
 written in the spelling `SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)` in
 which AxiomMath states `Lf^*`, `Rf_*`, `⊗^L` and `Lf^* ⊣ Rf_*`; it is definitionally the
@@ -40,7 +42,7 @@ spelling `DerivedCategory (Modules.{u, u} B S hS X.1 X.2)` in which `D_QCoh`, `P
 support are stated (`D_eq_derivedModules` below), the categories of modules being identified by
 `AlgebraicGeometry.Space.sheafOfModules_ringedToposStructureRingSheaf`.
 
-## Main definitions
+## Notation
 
 * `D X`: `D(𝒪_X)`.
 * `Dqc X`: `D_qc(X)`, objects whose cohomology sheaves are all quasi-coherent (Stacks
@@ -54,19 +56,17 @@ support are stated (`D_eq_derivedModules` below), the categories of modules bein
 
 * GL26 takes `Perf(X)`, `D^b_coh(X)`, … as subcategories of `D_qc(X)`.  `Perf X` is
   AxiomMath's perfectness on all of `D(𝒪_X)`; perfect objects lie in `D_qc` (AxiomMath's
-  `qcohDerived_of_isPerfect_derivedCategoryB`, not needed here), so the two agree.
+  `qcohDerived_of_isPerfect_derivedCategoryB`), so the two agree.
   `DbCoh X` and `DminusCoh X` include `D_qc` membership explicitly.
 * `D^b_coh(X)`: the bounded pseudo-coherent objects of `D_qc(X)` (GL26 §2.2, for Noetherian `X`);
   `DbCoh X` is defined so for every `X`.  `D^-_coh(X)` is the bounded-above objects of `D_qc(X)`
   with coherent cohomology sheaves; on a Noetherian space the two readings of `D^b_coh` agree
-  (Stacks 08IK, not used here).
-* "Coherent" is `IsQuasicoherentOnSite ∧ IsCoherentOnSite` (Stacks 03DL(6), 03DL(8)),
-  which is the body of AxiomMath's class `AlgebraicGeometry.Space.IsCoherent` (Stacks
-  07UA); that class lives in a module outside the import list, so its two fields are
-  used directly.
+  (Stacks 08IK).
+* "Coherent" is `IsQuasicoherentOnSite ∧ IsCoherentOnSite` (Stacks 03DL(6), 03DL(8)), the two
+  fields of AxiomMath's class `AlgebraicGeometry.Space.IsCoherent` (Stacks 07UA).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -95,7 +95,7 @@ theorem Dqc_fullSubcategory_eq (X : AlgebraicSpaces B S hS) :
 theorem isPseudoCoherent_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E ≅ F)
     (h : IsPseudoCoherent X E) : IsPseudoCoherent X F := by
   obtain ⟨K, hK, ⟨eK⟩⟩ := h
-  exact ⟨K, hK, ⟨@Iso.trans (D B S hS X) _ _ _ _ eK e⟩⟩
+  exact ⟨K, hK, ⟨Iso.trans (C := D B S hS X) eK e⟩⟩
 
 /-- "`E` is supported on `T`" (AxiomMath's `CohomologySupportedOn`, Stacks 08GF) is
 `supp E ⊆ T`. -/
@@ -106,11 +106,22 @@ theorem cohomologySupportedOn_iff_supp_subset (X : AlgebraicSpaces B S hS)
 
 /-! ### An algebraic space exists -/
 
+/-- The base scheme `S` as an object of the big fppf site over itself: the terminal object
+`Over.mk (𝟙 _)`.  An abbreviation, so that the lemmas on that terminal object apply to it. -/
+abbrev baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    BigFppfOver B S hS :=
+  Over.mk (𝟙 (B.obj hS))
+
+/-- The scheme underlying `baseObject B S hS` is `S`, hence affine when `S` is. -/
+instance isAffine_baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (baseObject B S hS)) :=
+  inferInstanceAs (IsAffine S)
+
 /-- The base scheme `S` as an algebraic space over itself: the representable presheaf of the
 identity of `S` in `(Sch/S)_fppf` (AxiomMath's `yonedaSpace`, Stacks 025Z). -/
 abbrev baseSpace (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     AlgebraicSpaces B S hS :=
-  yonedaSpace B S hS (Over.mk (𝟙 (B.obj hS)))
+  yonedaSpace B S hS (baseObject B S hS)
 
 instance (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     Nonempty (AlgebraicSpaces B S hS) :=
@@ -130,7 +141,7 @@ theorem isZero_homology_of_isZero {E : D B S hS X} (hE : IsZero E) (n : ℤ) :
   (DerivedCategory.homologyFunctor _ n).map_isZero hE
 
 theorem Dqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dqc X E :=
-  fun n => SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n)
+  fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n)
 
 theorem Dbqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dbqc X E :=
   ⟨DerivedCategoryB.isBounded_of_isZero hE, Dqc_of_isZero hE⟩
@@ -167,10 +178,10 @@ theorem generate_top_mem (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
 
 /-- **A zero object of `D(X)` is pseudo-coherent** (Stacks 08FT). -/
 theorem IsPseudoCoherent_of_isZero {E : D B S hS X} (hE : IsZero E) : IsPseudoCoherent X E :=
-  ⟨0, fun _ U => ⟨⊤, generate_top_mem U, fun V _ _ =>
+  ⟨0, fun _ U ↦ ⟨⊤, generate_top_mem U, fun V _ _ ↦
     ⟨0, isStrictlyPerfect_of_isZero (isZero_zero _), 0,
       have := isIso_zero_restrictComplex_zero V
-      ⟨fun _ _ => inferInstance, inferInstance⟩⟩⟩,
+      ⟨fun _ _ ↦ inferInstance, inferInstance⟩⟩⟩,
     ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
 
 theorem DbCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DbCoh X E :=

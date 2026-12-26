@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Equivalence
-import Mathlib.CategoryTheory.Opposites
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mathlib.CategoryTheory.Equivalence
+public import Mathlib.CategoryTheory.Opposites
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Restriction of bifunctors along an equivalence
@@ -15,6 +17,8 @@ import Mathlib.CategoryTheory.Whiskering
 * `CategoryTheory.Functor.isoOfIsoCompEquivalence`: bifunctors `C₂ᵒᵖ ⥤ C₂ ⥤ E` whose restrictions
   along an equivalence `C₁ ⥤ C₂` in both variables are isomorphic are isomorphic.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.Functor
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.HomogeneousSpan
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GeneratesAffine
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfAffineOpens
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.SymmetricAlgebraSections
-import FourierMukai.ForStacks.LinearAlgebra.SymmetricAlgebra.Operators
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.HomogeneousSpan
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GeneratesAffine
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfAffineOpens
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.SymmetricAlgebraSections
+public import FourierMukai.ForStacks.LinearAlgebra.SymmetricAlgebra.Operators
 
 /-!
 # Graded modules over the symmetric algebra of a module on a scheme
@@ -27,7 +29,8 @@ $\operatorname{Sym}(V)$, with $V$ in degree two, with pieces $M_n$.
 * `AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators_smul_gen`: the action of the
   sections of $V$.
 * `AlgebraicGeometry.Scheme.Modules.exists_generates_gradedModuleOfSectionOperators`: finitely many
-  homogeneous generators over an affine open subset, from finiteness over a polynomial ring.
+  homogeneous generators over an affine open subset, for quasi-coherent $M_n$ with finite modules of
+  sections, from finiteness of their sum over a polynomial ring.
 
 ## Implementation notes
 
@@ -38,6 +41,8 @@ $\operatorname{Sym}(V)$ is commutative and $V$ is in even degree, no sign is inv
 
 symmetric algebra, graded module, gluing
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace DirectSum
 
@@ -177,8 +182,9 @@ theorem gradedModuleOfOperators_smulSection {n l : ℤ} (U : X.affineOpens)
     (fun i l x y ↦ symmetricAlgebraAct E b hb n i l U x y)
     (fun i x y ↦ SheafOfModules.GradedModule.ofAffineOpens_smul _ _ _ _ _ _ n i U x y) x y
 
-/-- If $\bigoplus_n \Gamma(U, M_n)$ is a finite module over $\operatorname{Sym}(\Gamma(U, E))$ for
-an affine open subset $U$, then finitely many homogeneous sections over $U$ generate
+/-- Let the $M_n$ be quasi-coherent and $U$ an affine open subset such that each $\Gamma(U, M_n)$ is
+a finite $\Gamma(U, \mathcal{O}_X)$-module.  If $\bigoplus_n \Gamma(U, M_n)$ is a finite module over
+$\operatorname{Sym}(\Gamma(U, E))$, then finitely many homogeneous sections over $U$ generate
 `gradedModuleOfOperators` over $U$. -/
 theorem exists_generates_gradedModuleOfOperators (hM : ∀ n, (M n).IsQuasicoherent)
     (U : X.affineOpens)
@@ -261,11 +267,12 @@ theorem gradedModuleOfSectionOperators_smul_gen (n : ℤ) {U : X.Opens} (hU : Is
   gradedModuleOfOperators_smul_gen V (sectionOperator V b) (fun U n v w x ↦ hb U.2 n v w x)
     (fun U s n v x ↦ hres U.2 s n v x) n ⟨U, hU⟩ v x
 
-/-- Let $U$ be an affine open subset and $v_i \in \Gamma(U, V)$.  If $\bigoplus_n \Gamma(U, M_n)$ is
-a finite module over the polynomial ring $\Gamma(U, \mathcal{O}_X)[t_i]$, whose variables act by the
-operators of the $v_i$, then finitely many homogeneous sections over $U$ generate
-`gradedModuleOfSectionOperators` over $U$: the action of the polynomial ring factors through
-$\operatorname{Sym}(\Gamma(U, V))$. -/
+/-- Let the $M_n$ be quasi-coherent, $U$ an affine open subset such that each $\Gamma(U, M_n)$ is a
+finite $\Gamma(U, \mathcal{O}_X)$-module, and $v_i \in \Gamma(U, V)$.  If
+$\bigoplus_n \Gamma(U, M_n)$ is a finite module over the polynomial ring
+$\Gamma(U, \mathcal{O}_X)[t_i]$, whose variables act by the operators of the $v_i$, then finitely
+many homogeneous sections over $U$ generate `gradedModuleOfSectionOperators` over $U$: the action of
+the polynomial ring factors through $\operatorname{Sym}(\Gamma(U, V))$. -/
 theorem exists_generates_gradedModuleOfSectionOperators (hM : ∀ n, (M n).IsQuasicoherent)
     {U : X.Opens} (hU : IsAffineOpen U) (hfin : ∀ n, Module.Finite Γ(X, U) Γ(M n, U))
     {ι : Type*} (v : ι → Γ(V, U))

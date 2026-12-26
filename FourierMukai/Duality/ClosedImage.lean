@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.ProperShriek
+module
+
+public import FourierMukai.Duality.ProperShriek
 
 /-!
 # The isomorphism `j^× ≅ Lj^*` of an open immersion with closed image, and the trace
@@ -25,7 +27,7 @@ a left adjoint.  This file compares the two adjunctions and characterizes the re
 * [GL26, Lemma 2.21]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -33,14 +35,13 @@ namespace FourierMukai.Duality
 
 open FourierMukai.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
+  {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
 
 /-- The counit `Rj_*Lj^*E ⟶ E` of `Rj_* ⊣ Lj^*` is a section of the unit `E ⟶ Rj_*Lj^*E` of
 `Lj^* ⊣ Rj_*`, for an open immersion `j` with closed image. -/
@@ -69,7 +70,7 @@ theorem pull_map_pushPullAdj_counit_app (hj : IsOpenImmersion B S hS j.hom)
 /-- **`j^× ≅ Lj^*` and the trace**: for an open immersion `j` with closed image, the isomorphism
 `e : j^× ≅ Lj^*` satisfies `e_G ∘ c = Lj^*(tr_G)`, for the counit `c : Lj^*Rj_*j^×G ⟶ j^×G` of
 `Lj^* ⊣ Rj_*` and the trace `tr_G : Rj_*j^×G ⟶ G`.  As `c` is invertible, this determines `e`. -/
-theorem counit_app_comp_upperTimesIsoPullQc_hom_app (hjq : IsQcqsHom hZ j)
+theorem counit_app_comp_upperTimesIsoPullQc_hom_app (hjq : IsQcqsHom j)
     (hj : IsOpenImmersion B S hS j.hom) (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom)))
     (G : (Dqc X).FullSubcategory) :
     (pullPushAdj j).counit.app ((upperTimes j hjq).obj G).obj ≫
@@ -82,9 +83,7 @@ theorem counit_app_comp_upperTimesIsoPullQc_hom_app (hjq : IsQcqsHom hZ j)
     ((pushPullAdj j hj hcl).map_restrictFullyFaithful_counit_app (Dqc U).fullyFaithfulι
       (Dqc X).fullyFaithfulι _ _ G).trans ((Category.id_comp _).trans
         ((congrArg (· ≫ _) ((push j).map_id _)).trans (Category.id_comp _)))
-  rw [← h]
-  change _ = (pull j).map ((push j).map ((upperTimesIsoPullQc j hjq hj hcl).hom.app G).hom ≫ _)
-  rw [h']
+  rw [← h, ObjectProperty.FullSubcategory.comp_hom, h']
   exact ((pullPushAdj j).counit.naturality ((upperTimesIsoPullQc j hjq hj hcl).hom.app G).hom).symm
     |>.trans ((congrArg (_ ≫ ·) (pull_map_pushPullAdj_counit_app j hj hcl G.obj)).symm.trans
       ((pull j).map_comp _ _).symm)
@@ -92,7 +91,7 @@ theorem counit_app_comp_upperTimesIsoPullQc_hom_app (hjq : IsQcqsHom hZ j)
 /-- The isomorphism `j^× ≅ Lj^*` of an open immersion `j` with closed image is the only one with
 `e_G ∘ c = Lj^*(tr_G)` (`counit_app_comp_upperTimesIsoPullQc_hom_app`): `c` is invertible, because
 `Rj_*` is fully faithful. -/
-theorem eq_upperTimesIsoPullQc (hjq : IsQcqsHom hZ j) (hj : IsOpenImmersion B S hS j.hom)
+theorem eq_upperTimesIsoPullQc (hjq : IsQcqsHom j) (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) (e : upperTimes j hjq ≅ pullQc j)
     (he : ∀ G, (pullPushAdj j).counit.app ((upperTimes j hjq).obj G).obj ≫ (e.hom.app G).hom =
       (pull j).map ((upperTimesAdj j hjq).counit.app G).hom) :

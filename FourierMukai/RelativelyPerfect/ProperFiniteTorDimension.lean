@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Properness.CoherentTestObjects
-import FourierMukai.RelativelyPerfect.EtaleLocality
-import FourierMukai.RelativelyPerfect.FiniteTorDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+module
+
+public import FourierMukai.BaseChange.Properness.CoherentTestObjects
+public import FourierMukai.RelativelyPerfect.EtaleLocality
+public import FourierMukai.RelativelyPerfect.FiniteTorDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 
 /-!
 # Proper morphisms of finite tor-dimension are quasi-perfect
@@ -27,6 +29,8 @@ algebraic spaces preserves perfect complexes.
 
 quasi-perfect morphism, finite tor-dimension, proper morphism, algebraic space
 -/
+
+public section
 
 open CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -50,14 +54,14 @@ perfect complexes.  The space `Y` is then Noetherian.
 Source statement: "A proper morphism $f\colon Y \to X$ of finite tor-dimension between Noetherian
 algebraic spaces is quasi-perfect." -/
 @[paper Lan26g "lem:quasi-perfect_morphism"]
-theorem isQuasiPerfectHom_of_isProperHom (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hX : IsNoetherianSpace hZ X)
+theorem isQuasiPerfectHom_of_isProperHom
+    {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hX : IsNoetherianSpace X)
     (hf : IsProperHom f) (h : HasGlobalFiniteTorDimension f) : IsQuasiPerfectHom f :=
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ f hX hf
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
   have hO := (isRelativelyPerfect_structureDerived_iff f).2 h
   have hpc : AlgebraicSpace.IsPseudoCoherent Y (structureDerived Y) :=
     RingedSite.isPseudoCoherent_of_isPerfect_general _ (isPerfect_unit Y)
-  have hO' := (BaseChange.isRelativelyPerfect_tfae hZ f hX hY hf _ hO.1 hpc).out 1 3
+  have hO' := (BaseChange.isRelativelyPerfect_tfae f hX hY hf _ hO.1 hpc).out 1 3
   (FourierMukai.RelativelyPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_structureDerived f).2
     (hO'.1 hO)
 

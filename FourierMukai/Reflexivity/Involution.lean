@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.ShriekCoherent
-import FourierMukai.Reflexivity.DplusCoh
-import FourierMukai.RelativelyQuasiPerfect.Bounded
+module
+
+public import FourierMukai.Duality.ShriekCoherent
+public import FourierMukai.Reflexivity.DplusCoh
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
 
 /-!
 # GL26 Lemma 8.5 (`lem:involution_for_f_perfect`), for the derived sheaf Hom
@@ -16,7 +18,7 @@ Noetherian algebraic spaces.  If `E` is an `f`-perfect pseudo-coherent complex o
 canonical isomorphism `E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)`; in fact `E` is derived
 `f^!𝒪_X`-reflexive.
 
-## What is proved
+## Main results
 
 `isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the lemma.  It uses **Lemma 5.7**
 (`lem:f_perf_implies_perf_preserved`, `BaseChange.isQuasiPerfect_of_isRelativelyPerfect`; the part
@@ -27,7 +29,9 @@ of Proposition 6.2, ⇒, that GL26's proof uses), **Lemma 5.15**
 5.16** (`prop:ballard_quasi_perfect_involution`,
 `RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`).
 
-## Proof
+## Implementation notes
+
+### Proof
 
 GL26's.  `E` is `f`-quasi-perfect (Lemma 5.7, the forward implication of Proposition 6.2) and
 bounded (Remark 4.2 (1)).  By Lemma 2.22 there is an isomorphism `f^×𝒪_X ≅ f^!𝒪_X`; by Lemma 5.15,
@@ -40,7 +44,7 @@ invertible; under Lemma 2.11 it corresponds to the canonical morphism of `D(Y)`
 `E` is derived `f^×𝒪_X`-reflexive, hence derived `f^!𝒪_X`-reflexive (Lemma 8.3, last claim,
 `isDerivedReflexive_iff_of_iso`).
 
-## Rendering
+### Formal statements
 
 * `f^!` is `Duality.upperShriek c` for a Nagata compactification `c` of `f`; the statement is made
   for every `c` (it does not depend on `c`: `nonempty_upperShriek_iso`).  `f^!` is defined on
@@ -51,14 +55,19 @@ invertible; under Lemma 2.11 it corresponds to the canonical morphism of `D(Y)`
 * `𝒪_X` is `QuasiPerfectRest.structureQcObj X` (`𝒪_X[0]` in `D_qc(X)`).
 * `D^+_coh` is `AlgebraicSpace.DplusCoh`.
 
-## Results used
+### Results used
 
 The proofs use the results named above and AxiomMath's theorems (those of Lemmas 2.11, 2.22, 5.3,
 5.16, of Stacks 0A8A and 0CR4, and `Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
 `Stacks.SheafOfModules.isCoherentOnSite_zero`).
+
+## References
+
+* [GL26] Lemma 8.5.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07UB, 0A8A, 0CR4.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -79,7 +88,43 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Lemma85
 
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- **Lemma 8.5 for `f^×𝒪_X`** (`lem:involution_for_f_perfect`): an `f`-perfect pseudo-coherent `E`
+is derived `f^×𝒪_X`-reflexive, when `f^×𝒪_X` lies in `D^+_coh(Y)` (Lemmas 5.3 and 5.7, Proposition
+5.16). -/
+theorem isDerivedReflexive_dualizingQc {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    (hf : IsNoethSepFpHom f) (hfp : IsProperHom f) {E : D B S hS Y}
+    (hrp : RelativelyPerfect.IsRelativelyPerfect f E) (hpc : AlgebraicSpace.IsPseudoCoherent Y E)
+    (hωt : DplusCoh Y (RelativelyQuasiPerfect.dualizingQc f hf.isQcqsHom).obj) :
+    IsDerivedReflexive E (RelativelyQuasiPerfect.dualizingQc f hf.isQcqsHom).obj := by
+  have hX := hf.noetherian_target
+  have hY := hf.noetherian_source
+  let ωt := RelativelyQuasiPerfect.dualizingQc f hf.isQcqsHom
+  -- `E` (Lemma 5.7, Remark 4.2 (1))
+  have hqp : IsQuasiPerfect f E := BaseChange.isQuasiPerfect_of_isRelativelyPerfect f hX hY hfp
+      hpc hrp
+  have hEb : IsBoundedPseudoCoherent E := ⟨(RelativelyPerfect.dbqc_of_isRelativelyPerfect f hrp).1,
+    hpc⟩
+  have hωqc : DplusQc Y ωt.obj := ⟨hωt.1, fun n ↦ (hωt.2 n).1⟩
+  -- `R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)` (Lemma 5.3)
+  have hDb : Dbqc Y (sheafHomObj E ωt.obj) :=
+    RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom hX.1 hqp hpc
+  have hDpc : AlgebraicSpace.IsPseudoCoherent Y (sheafHomObj E ωt.obj) :=
+    RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom
+      hX.1 hqp
+      hpc hY hωt.2
+  -- Proposition 5.16 and Lemma 2.11
+  let adj := coheratorAdj Y hY.1 hY.2.1
+  have hν := RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect f hf.isQcqsHom adj
+    ⟨E, hqp.1⟩ hqp
+  rw [bidualNu_eq_qcReflexMap] at hν
+  have := isIso_counit_app_of_mem adj hDb.2
+  have hDD : Dqc Y (sheafHomObj ((Dqc Y).ι.obj ((qcHom adj ⟨E, hqp.1⟩).obj ωt)) ωt.obj) :=
+    sheafHomObj_mem_Dqc_of_isPseudoCoherent
+      (isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E ωt.obj))).symm
+        hDpc) hωqc
+  have hδ : IsIso (reflexMap E ωt.obj) :=
+    (isIso_qcReflexMap_iff adj ⟨E, hqp.1⟩ ωt hDb.2 hDD).1 hν
+  exact ⟨hδ, hEb, ⟨hDb.1, hDpc⟩⟩
 
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`).  Let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces, taken separated of finite presentation (`IsNoethSepFpHom`, which
@@ -97,7 +142,7 @@ In fact, $E$ is derived $f^! \mathcal{O}_{X}$-reflexive." -/
 @[paper GL26
   "lem:involution_for_f_perfect" "for f separated of finite presentation, with the sheaf Hom"]
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
-    {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
+    {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom f)
     (hfp : IsProperHom f) (c : Duality.Compactification f) {E : D B S hS Y}
     (hrp : RelativelyPerfect.IsRelativelyPerfect f E) (hpc : AlgebraicSpace.IsPseudoCoherent Y E) :
     IsIso (reflexMap E ((upperShriek c hf.noetherian_target.1
@@ -105,7 +150,6 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
       IsDerivedReflexive E ((upperShriek c hf.noetherian_target.1
         hf.noetherian_target.2.1).obj (IntegralTransform.structureQcObj X)).obj := by
   have hX := hf.noetherian_target
-  have hY := hf.noetherian_source
   -- `f^× ≅ f^!` (Lemma 2.22)
   obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom
     hf hfp c
@@ -113,36 +157,11 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
   let α : ωt.obj ≅ ((upperShriek c hX.1 hX.2.1).obj
       (IntegralTransform.structureQcObj X)).obj :=
     (Dqc Y).ι.mapIso (e.app (IntegralTransform.structureQcObj X))
-  -- `E` (Lemma 5.7, Remark 4.2 (1))
-  have hqp : IsQuasiPerfect f E := BaseChange.isQuasiPerfect_of_isRelativelyPerfect hZ f hX hY hfp
-      hpc hrp
-  have hEb : IsBoundedPseudoCoherent E := ⟨(RelativelyPerfect.dbqc_of_isRelativelyPerfect f hrp).1,
-    hpc⟩
   -- `f^×𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15)
   have hωt : DplusCoh Y ωt.obj := dplusCoh_of_iso α.symm
-    (FourierMukai.Duality.dplusCoh_upperShriek_obj hZ hf c _ (structureQcObj_mem_dplusCoh hZ hX))
-  have hωqc : DplusQc Y ωt.obj := ⟨hωt.1, fun n => (hωt.2 n).1⟩
-  -- `R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)` (Lemma 5.3)
-  have hDb : Dbqc Y (sheafHomObj E ωt.obj) :=
-    RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom hX.1 hqp hpc
-  have hDpc : AlgebraicSpace.IsPseudoCoherent Y (sheafHomObj E ωt.obj) :=
-    RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom
-      hX.1 hqp
-      hpc hY hωt.2
-  -- Proposition 5.16 and Lemma 2.11
-  let adj := coheratorAdj hZ Y hY.1 hY.2.1
-  have hν := RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect f hf.isQcqsHom adj
-    ⟨E, hqp.1⟩ hqp
-  rw [bidualNu_eq_qcReflexMap] at hν
-  have := isIso_counit_app_of_mem adj hDb.2
-  have hDD : Dqc Y (sheafHomObj ((Dqc Y).ι.obj ((qcHom adj ⟨E, hqp.1⟩).obj ωt)) ωt.obj) :=
-    sheafHomObj_mem_Dqc_of_isPseudoCoherent
-      (isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E ωt.obj))).symm
-        hDpc) hωqc
-  have hδ : IsIso (reflexMap E ωt.obj) :=
-    (isIso_qcReflexMap_iff adj ⟨E, hqp.1⟩ ωt hDb.2 hDD).1 hν
+    (FourierMukai.Duality.dplusCoh_upperShriek_obj hf c _ (structureQcObj_mem_dplusCoh hX))
   -- from `f^×𝒪_X` to `f^!𝒪_X`
-  have h := IsDerivedReflexive.of_iso ⟨hδ, hEb, ⟨hDb.1, hDpc⟩⟩ α
+  have h := IsDerivedReflexive.of_iso (isDerivedReflexive_dualizingQc hf hfp hrp hpc hωt) α
   exact ⟨h.isIso_reflexMap, h⟩
 
 end Lemma85

@@ -3,8 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorExtendHomology
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomologyFactorsh
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex.Defs
 
 /-!
 # Exact functors and chain complexes in the derived category
@@ -15,17 +16,17 @@ Let `F : C₁ ⥤ C₂` be an exact functor between abelian categories, `K` a ch
 degrees `≤ 0`.  On cohomology in degree `-n` it is `Hₙ(φ)`, followed by the comparison of
 `Hₙ(F(L))` with `F(Hₙ(L))`.
 
-## Main definitions
-
-* `DerivedCategory.homologyExtendIso`: the isomorphism `H⁻ⁿ(K) ≅ Hₙ(K)`.
-* `CategoryTheory.Functor.extendToMapDerivedCategory`: the morphism of the derived category
-  induced by `φ : K ⟶ F(L)`.
+The induced morphism is `CategoryTheory.Functor.extendToMapDerivedCategory`, and the isomorphism
+`H⁻ⁿ(K) ≅ Hₙ(K)` is `DerivedCategory.homologyExtendIso`, both in
+`ExactFunctorChainComplex/Defs.lean`.
 
 ## Main results
 
 * `CategoryTheory.Functor.homologyFunctor_map_extendToMapDerivedCategory`: its effect on
   cohomology.
 -/
+
+public section
 
 open CategoryTheory Category Limits DerivedCategory Stacks.DerivedIndexing
 
@@ -36,14 +37,6 @@ noncomputable section
 namespace DerivedCategory
 
 variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w₁} C]
-
-/-- The cohomology in degree `-n` of a chain complex `K`, seen as an object of the derived
-category, is the homology of `K` in degree `n`. -/
-def homologyExtendIso (K : ChainComplex C ℕ) (n : ℕ) :
-    (homologyFunctor C (-(n : ℤ))).obj (Q.obj (K.extend ComplexShape.embeddingDownNat)) ≅
-      K.homology n :=
-  (homologyFunctorFactors C (-(n : ℤ))).app _ ≪≫
-    K.extendHomologyIso ComplexShape.embeddingDownNat rfl
 
 lemma homologyExtendIso_hom (K : ChainComplex C ℕ) (n : ℕ) :
     (homologyExtendIso K n).hom = (homologyFunctorFactors C (-(n : ℤ))).hom.app _ ≫
@@ -116,15 +109,6 @@ lemma map_mapDerivedCategoryFactors_inv_app_comp_mapDerivedCategoryHomologyIso_h
 
 variable {K : ChainComplex C₂ ℕ} {L : ChainComplex C₁ ℕ}
   (φ : K ⟶ (F.mapHomologicalComplex _).obj L)
-
-/-- The morphism `K ⟶ F(L)` of the derived category induced by a morphism of chain complexes
-`φ : K ⟶ F(L)`, for an exact functor `F`. -/
-def extendToMapDerivedCategory :
-    Q.obj (K.extend ComplexShape.embeddingDownNat) ⟶
-      F.mapDerivedCategory.obj (Q.obj (L.extend ComplexShape.embeddingDownNat)) :=
-  Q.map (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat ≫
-      (mapExtendIso F ComplexShape.embeddingDownNat L).hom) ≫
-    F.mapDerivedCategoryFactors.inv.app _
 
 /-- The diagram chase in the proof of `homologyFunctor_map_extendToMapDerivedCategory`. -/
 private lemma extendToMapDerivedCategory_diagram {𝒟 : Type*} [Category* 𝒟]

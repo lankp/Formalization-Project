@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
 
 /-!
 # A differential graded algebra as an algebra over its component of degree zero
@@ -22,6 +24,8 @@ through its quotient $H_0(A)$.
 
 differential graded algebra
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

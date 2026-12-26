@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.AffineCounit
-import FourierMukai.AlgebraicSpace.Localization.Defs
-import FourierMukai.AlgebraicSpace.Localization.ModuleCounit
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Properties
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+module
+
+public import FourierMukai.AlgebraicSpace.AffineCounit
+public import FourierMukai.AlgebraicSpace.Localization.Defs
+public import FourierMukai.AlgebraicSpace.Localization.ModuleCounit
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Properties
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 
 /-!
 # The counit along the base change of the spectrum of a local ring
@@ -34,7 +36,7 @@ and `Lg^*Rg_* ⟶ 1` is an isomorphism on `D_qc` ([Lan26g, Lemma 4.8]).
 * [Stacks Project, Tag 01SG](https://stacks.math.columbia.edu/tag/01SG)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

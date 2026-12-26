@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Morphisms.EtaleBasics.CompletionCriteria
-import StacksFrontier.RingTheory.AdicCompletion.PermanenceOfProperties
-import StacksFrontier.RingTheory.GRing.FormallySmoothCompletion
+module
+
+public import StacksFrontier.AlgebraicGeometry.Morphisms.EtaleBasics.CompletionCriteria
+public import StacksFrontier.RingTheory.AdicCompletion.PermanenceOfProperties
+public import StacksFrontier.RingTheory.GRing.FormallySmoothCompletion
 
 /-!
 # Descent of G-rings along faithfully flat regular homomorphisms
@@ -30,23 +32,32 @@ so `A_p ⟶ (A_p)^` is regular.
 G-ring, regular homomorphism, faithfully flat descent, completion
 -/
 
+public section
+
 universe u v
 
 open IsLocalRing
 
+/-- A ring with a faithfully flat Noetherian algebra is Noetherian. -/
+private theorem isNoetherianRing_of_faithfullyFlat (A : Type u) (B : Type v) [CommRing A]
+    [CommRing B] [Algebra A B] [Module.FaithfullyFlat A B] [IsNoetherianRing B] :
+    IsNoetherianRing A :=
+  Submodule.IsNoetherian.of_isNoetherian_tensorProduct_of_faithfullyFlat (A := B)
+    (isNoetherian_of_linearEquiv (Algebra.TensorProduct.rid A B B).symm.toLinearEquiv)
+
 /-- **Descent of G-rings.**  If `A ⟶ B` is a faithfully flat regular homomorphism and `B` is a
 G-ring, then `A` is a G-ring. -/
 theorem IsGRing.of_faithfullyFlat_of_isRegularRingHom {A : Type u} {B : Type v} [CommRing A]
-    [CommRing B] [Algebra A B] [IsNoetherianRing A] [Module.FaithfullyFlat A B]
+    [CommRing B] [Algebra A B] [Module.FaithfullyFlat A B]
     (hAB : IsRegularRingHom (algebraMap A B)) (hB : IsGRing B) : IsGRing A := by
   have := hB.1
+  have := isNoetherianRing_of_faithfullyFlat A B
   refine ⟨inferInstance, fun p _ ↦ ?_⟩
   obtain ⟨q, hq⟩ := PrimeSpectrum.comap_surjective_of_faithfullyFlat (A := A) (B := B) ⟨p, ‹_›⟩
   have hpq : p = q.asIdeal.comap (algebraMap A B) := (congrArg PrimeSpectrum.asIdeal hq).symm
   let Ap := Localization.AtPrime p
   let Bq := Localization.AtPrime q.asIdeal
   let f : Ap →+* Bq := Localization.localRingHom p q.asIdeal (algebraMap A B) hpq
-  have : IsLocalHom f := Localization.isLocalHom_localRingHom p q.asIdeal (algebraMap A B) hpq
   let fc := adicCompletionMap f (maximalIdeal Ap) (maximalIdeal Bq) (map_maximalIdeal_le f)
   have hloc := (isRegularRingHom_tfae_localizations (algebraMap A B)).out 1 2
   have hf : IsRegularRingHom f := hloc.1 hAB p q.asIdeal hpq
@@ -62,15 +73,14 @@ theorem IsGRing.of_faithfullyFlat_of_isRegularRingHom {A : Type u} {B : Type v} 
   · let := fc.toAlgebra
     have : Module.Flat (AdicCompletion (maximalIdeal Ap) Ap)
       (AdicCompletion (maximalIdeal Bq) Bq) := hfc
-    have : IsLocalHom (algebraMap (AdicCompletion (maximalIdeal Ap) Ap)
-      (AdicCompletion (maximalIdeal Bq) Bq)) := ‹IsLocalHom fc›
     have := Module.FaithfullyFlat.of_flat_of_isLocalHom
       (A := AdicCompletion (maximalIdeal Ap) Ap) (B := AdicCompletion (maximalIdeal Bq) Bq)
     exact PrimeSpectrum.comap_surjective_of_faithfullyFlat
 
 /-- **Descent of G-rings along faithfully flat étale homomorphisms.** -/
 theorem IsGRing.of_faithfullyFlat_of_etale {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
-    [IsNoetherianRing A] [Module.FaithfullyFlat A B] [Algebra.Etale A B] (hB : IsGRing B) :
+    [Module.FaithfullyFlat A B] [Algebra.Etale A B] (hB : IsGRing B) :
     IsGRing A :=
   have := hB.1
+  have := isNoetherianRing_of_faithfullyFlat A B
   .of_faithfullyFlat_of_isRegularRingHom (isRegularRingHom_of_formallySmooth_of_flat A B) hB

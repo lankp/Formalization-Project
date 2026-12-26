@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Transport
-import FourierMukai.Openness.IsoTransport
-import FourierMukai.Statements.Notions
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import FourierMukai.RelativelyPerfect.Locality
+module
+
+public import FourierMukai.BaseChange.Properness.PreservesPerfect
+public import FourierMukai.IntegralTransform.Transport
+public import FourierMukai.Openness.IsoTransport
+public import FourierMukai.RelativelyPerfect.Locality
+public import FourierMukai.Statements.Notions
 
 /-!
 # Iterated base change of an integral transform
@@ -22,9 +24,16 @@ and then along `s` gives the cube over `U` of `Y_i ×_{S'} T ⟶ T` and the kern
 `L(s')^*L(t')^*K`; base changing along `s ≫ t` gives the cube over `U` of `Y_i ⟶ S'` and the
 kernel `L((s ≫ t)')^*K`.
 
+## Main definitions
+
 * `cubeIso`, `cubeMap_comp`, `baseChangeKernelCompIso`: the two cubes are identified by
   `(Y_i ×_{S'} T) ×_T U ≅ Y_i ×_{S'} U` (Mathlib's `pullbackLeftPullbackSndIso`) and the induced
   isomorphism `ψ` of the top vertices, and `L(s')^*L(t')^*K ≅ Lψ^*L((s ≫ t)')^*K`.
+* `baseChangeKernelSymmIso`, `fibreTransformSymmIso`: base change commutes with the symmetry
+  `Y₂ ×_{S'} Y₁ ≅ Y₁ ×_{S'} Y₂`, on kernels and on integral transforms.
+
+## Main results
+
 * `fFOrEquivOn_fibreTransform_comp_iff`: `Φ_{L(s')^*L(t')^*K}` restricts to a fully faithful
   functor (resp. an equivalence) on a family of subcategories stable under isomorphisms and under
   pullback along isomorphisms iff `Φ_{L((s ≫ t)')^*K}` does;
@@ -35,11 +44,14 @@ kernel `L((s ≫ t)')^*K`.
   `isRelPerfOverSnd_baseChangeKernel_comp_iff`: `L(s')^*L(t')^*K` is relatively perfect over a
   factor of the iterated cube iff `L((s ≫ t)')^*K` is so over the corresponding factor of the cube
   of the composite.
-* `baseChangeKernelSymmIso`, `fibreTransformSymmIso`: base change commutes with the symmetry
-  `Y₂ ×_{S'} Y₁ ≅ Y₁ ×_{S'} Y₂`, on kernels and on integral transforms.
+
+## References
+
+* [GL26] Proposition 4.6.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08H4, 0D6D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -121,9 +133,9 @@ theorem fFOrEquivOn_dqc_fibreTransform_comp_iff (equiv : Bool)
         (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
-  fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => Dqc X)
-    (fun X => AlgebraicSpace.isClosedUnderIsomorphisms_dqc X)
-    (fun e E hE => AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
+  fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X ↦ Dqc X)
+    (fun X ↦ AlgebraicSpace.isClosedUnderIsomorphisms_dqc X)
+    (fun e E hE ↦ AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
       hS e.hom E hE) K
 
 /-- **Iterated base change, on `D^b_coh`** (`fFOrEquivOn_fibreTransform_comp_iff`; an
@@ -135,10 +147,10 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
         (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
-  fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => DbCoh X)
-    (fun _ => ⟨fun e h =>
+  fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X ↦ DbCoh X)
+    (fun _ ↦ ⟨fun e h ↦
       ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩)
-    (fun e _ hE => dbCoh_pull_iso e hE) K
+    (fun e _ hE ↦ dbCoh_pull_iso e hE) K
 
 /-- The fibre transform only depends on the morphism `t` through its value. -/
 theorem fFOrEquivOn_fibreTransform_congr {t t' : T ⟶ S'} (h : t = t') (equiv : Bool)

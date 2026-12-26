@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.IdealSheaf
-import FourierMukai.Examples.EllipticFibration.DescentPremises
-import FourierMukai.Examples.EllipticFibration.IdealSheafPullback
-import FourierMukai.Examples.EllipticFibration.Autoequivalence
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.Examples.EllipticFibration.IdealSheaf
+public import FourierMukai.Examples.EllipticFibration.DescentPremises
+public import FourierMukai.Examples.EllipticFibration.IdealSheafPullback
+public import FourierMukai.Examples.EllipticFibration.Autoequivalence
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 11.1, Proposition 11.4 and Theorem 1.7 for the ideal sheaf of the diagonal
@@ -19,18 +21,24 @@ proper), `ker(𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y)`, placed in degree zero: `idea
 `𝒪 ⟶ R(Δ_f)_*𝒪_Y`; `nonempty_diagIdeal_iso`
 (`FourierMukai/Examples/EllipticFibration/IdealSheaf.lean`) identifies the two for `f` proper.  This
 file transports the three results along that isomorphism (relative perfectness, derived pullback and
-`Φ` are invariant under isomorphisms of kernels):
+`Φ` are invariant under isomorphisms of kernels).
+
+## Main results
 
 * `isRelativelyPerfect_fst_snd_idealSheaf`: **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`)
-  for `𝓘_{Δ_f}`;
+  for `𝓘_{Δ_f}`.
 * `nonempty_baseChangeKernel_idealSheaf_iso`: **Proposition 11.4**
   (`prop:derived_pullback_ideal_sheaf`) for
-  `𝓘_{Δ_f}` (`f` proper and flat, any `t`);
+  `𝓘_{Δ_f}` (`f` proper and flat, any `t`).
 * `isEquivalenceOn_transformOver_idealSheaf`: **Theorem 1.7**
   (`thm:elliptic_fibration_autoequivalence`) for `𝓘_{Δ_f}`.
+
+## References
+
+* [GL26] Lemma 11.1, Proposition 11.4, Theorem 1.7.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -45,8 +53,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -112,10 +118,10 @@ induced functor is an equivalence.  From `isEquivalenceOn_transformOver_diagIdea
 `diagIdeal f = C_f[-1]`) and `nonempty_diagIdeal_iso`. -/
 @[paper GL26 "thm:elliptic_fibration_autoequivalence"]
 theorem isEquivalenceOn_transformOver_idealSheaf
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEllipticFibration hZ f) :
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsEllipticFibration f) :
     IsEquivalenceOn (DbCoh Y) (DbCoh Y) (transformOver f f (idealSheaf f)) :=
   isEquivalenceOn_transformOver_of_iso f f (nonempty_diagIdeal_iso f hf.isProper).some
-    (isEquivalenceOn_transformOver_diagIdeal hZ f hf)
+    (isEquivalenceOn_transformOver_diagIdeal f hf)
 
 end FourierMukai.Examples.Elliptic

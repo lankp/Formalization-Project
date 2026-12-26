@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransport
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.CompositionUnitCoherence
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransport
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.CompositionUnitCoherence
 
 /-!
 # Exact functors and derived bifunctors, in the second variable
@@ -24,6 +26,8 @@ the isomorphism `Ψ(T(X, Y)) ≅ T'(Ψ(X), Ψ(Y))` commutes, for each `X`, with 
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -138,7 +142,6 @@ theorem commShift_bifunctorTransportRight (X : DerivedCategory C) :
       have h : IsIso ((bifunctorTransportTarget c' e L.obj).app K) := inferInstance
       rwa [← bifunctorTransportTargetRight_app] at h
   rw [bifunctorTransportRight_of_iso c c' e t hres (Q.objObjPreimageIso X)]
-  have := h₀ (Q.objPreimage X)
   infer_instance
 
 end Shift

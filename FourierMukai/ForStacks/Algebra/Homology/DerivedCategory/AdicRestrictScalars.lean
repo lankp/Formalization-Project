@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.AdicQuotientComplex
-import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Mathlib.Algebra.Module.Torsion.Basic
-import StacksFrontier.Algebra.Homology.DerivedCategory.RightResolvingSubcategoryPlus
-import StacksFrontier.Algebra.Homology.PseudoCoherentNoetherianModels
-import StacksFrontier.CategoryTheory.Sites.DerivedTensorModuleSheaf.ChangeOfRings
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.AdicQuotientComplex
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import StacksFrontier.Algebra.Homology.DerivedCategory.RightResolvingSubcategoryPlus
+public import StacksFrontier.Algebra.Homology.PseudoCoherentNoetherianModels
+public import StacksFrontier.CategoryTheory.Sites.DerivedTensorModuleSheaf.ChangeOfRings
 
 /-!
 # Complexes with cohomology killed by an ideal come from a quotient ring
@@ -27,6 +29,8 @@ of `D(R ⧸ J ^ n)` for some `n`.
 
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
 -/
+
+public section
 
 universe w u
 

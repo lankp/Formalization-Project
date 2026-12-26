@@ -3,20 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyGrowth
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorPowerBridge
-import StacksFrontier.Algebra.Homology.DerivedCategory.CanonicalDeltaFunctor
-import StacksFrontier.AlgebraicGeometry.AmpleCohomologicalCriterion.Twist
-import StacksFrontier.AlgebraicGeometry.CoherentDevissage.Coherence
-import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohomologyComparison
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExactSingleRight
-import StacksFrontier.CategoryTheory.Sites.Cohomology.UnboundedDerivedFunctor.LeftTExactness
-import StacksFrontier.Topology.Dimension.Krull
-import StacksFrontier.Topology.Sheaves.Cohomology.KFlat.OnARingedSpace
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyGrowth
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeVeryAmple.TensorModules
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorPowerBridge
+public import StacksFrontier.Algebra.Homology.DerivedCategory.CanonicalDeltaFunctor
+public import StacksFrontier.AlgebraicGeometry.AmpleCohomologicalCriterion.Twist
+public import StacksFrontier.AlgebraicGeometry.CoherentDevissage.Coherence
+public import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohomologyComparison
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExactSingleRight
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.UnboundedDerivedFunctor.LeftTExactness
+public import StacksFrontier.Topology.Dimension.Krull
+public import StacksFrontier.Topology.Sheaves.Cohomology.KFlat.OnARingedSpace
 
 /-!
 # Growth of the hypercohomology of the twists of a bounded coherent complex
@@ -28,7 +31,6 @@ $i \in \mathbb{Z}$: [Lan26l, Lemma 5.4].
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.tensorRight`: the functor $- \otimes M$ on modules.
 * `AlgebraicGeometry.derivedTensorSingleIso`: $E \otimes^{\mathbf{L}} M[0] \cong E \otimes M$
   for an invertible module `M`.
 * `AlgebraicGeometry.twistHypercohomology`: the functor $E \mapsto H^i(X, E \otimes M)$.
@@ -57,6 +59,8 @@ to `E`, and $H^i(X, - \otimes L^{\otimes m})$ is a homological functor.
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.4.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Asymptotics Filter Opposite
 
 universe u
@@ -66,12 +70,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
-
-/-- The functor $- \otimes_{\mathcal{O}_X} M$ on $\mathcal{O}_X$-modules, for AxiomMath's tensor
-product of sheaves of modules.  An abbreviation, so that statements about it are statements
-about `Stacks.SheafOfModules.Tensor.sheafTensor`. -/
-noncomputable abbrev Scheme.Modules.tensorRight (M : X.Modules) : X.Modules ⥤ X.Modules :=
-  (Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).flip.obj M
 
 /-- The functor $- \otimes_{\mathcal{O}_X} M$ is additive: AxiomMath's
 `Stacks.AmpleCohomologicalCriterion.additive_tensorRight`, for the sheaf of rings `X.sheaf`. -/

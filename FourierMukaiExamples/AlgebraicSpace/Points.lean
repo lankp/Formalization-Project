@@ -12,21 +12,28 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
 /-!
 # Non-vacuity of GL26 Lemmas 2.8, 2.9 (independence) and 2.19 over algebraic spaces
 
-CLAUDE.md, verification step 5: the hypotheses of `ofHom_represents_of_mem_range`
+The hypotheses of `ofHom_represents_of_mem_range`
 (`FourierMukai/AlgebraicSpace/Points/Residual.lean`), `isQuasiAffineHom_of_isQuasiAffine`
 (`FourierMukai/AlgebraicSpace/Points/QuasiAffine.lean`) and `isZero_pull_iff_of_point_eq`
 (`FourierMukai/AlgebraicSpace/Points/Support.lean`) are satisfiable.  The witness is the spectrum of
-a field `k` (with `Spec k` in the site), over the base `Spec k`:
-
-* `ofHom_represents_of_mem_range_nonVacuity`: `t = 𝟙 : Spec k ⟶ Spec k` has the one point of
-  `Spec k` in its image;
-* `isQuasiAffineHom_of_isQuasiAffine_nonVacuity`: `Spec k` is quasi-separated, it is a quasi-affine
-  scheme (affine), and `𝟙 : Spec k ⟶ Spec k` is a morphism from it;
-* `isZero_pull_iff_of_point_eq_nonVacuity`: `0 ∈ D_qc(Spec k)`, and the tautological point
-  represents the one point.
+a field `k` (with `Spec k` in the site), over the base `Spec k`.
 
 An affine algebraic space is quasi-separated by AxiomMath's
 `isAbsolutelyQuasiSeparated_of_isAffineSpace` (Stacks 03JX, 03BS (3)).
+
+## Main results
+
+* `ofHom_represents_of_mem_range_nonVacuity`: `t = 𝟙 : Spec k ⟶ Spec k` has the one point of
+  `Spec k` in its image.
+* `isQuasiAffineHom_of_isQuasiAffine_nonVacuity`: `Spec k` is quasi-separated, it is a quasi-affine
+  scheme (affine), and `𝟙 : Spec k ⟶ Spec k` is a morphism from it.
+* `isZero_pull_iff_of_point_eq_nonVacuity`: `0 ∈ D_qc(Spec k)`, and the tautological point
+  represents the one point.
+
+## References
+
+* [GL26] Lemmas 2.8, 2.9 and 2.19.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BS, 03JX.
 -/
 
 noncomputable section
@@ -52,9 +59,9 @@ abbrev specSpace : AlgebraicSpaces B (Spec (.of k)) hk :=
 
 /-- `Spec k` over itself is quasi-separated (an affine scheme). -/
 theorem isAbsolutelyQuasiSeparated_specSpace
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsAbsolutelyQuasiSeparated B _ hk hZ (specSpace k B hk).1 :=
-  isAbsolutelyQuasiSeparated_of_isAffineSpace B _ hk hZ
+    :
+    IsQuasiSeparatedSpace (specSpace k B hk) :=
+  isAbsolutelyQuasiSeparated_of_isAffineSpace B _ hk B.contains_terminal
     ⟨fieldObject hk hk (𝟙 _), inferInstanceAs (IsAffine (Spec (.of k))), ⟨Iso.refl _⟩⟩
 
 /-- **Lemma 2.8, non-vacuity**: the point `[𝟙]` lies in the image of `𝟙 : Spec k ⟶ Spec k`, so the
@@ -69,11 +76,11 @@ theorem ofHom_represents_of_mem_range_nonVacuity :
 /-- **Lemma 2.19, non-vacuity**: `Spec k` is quasi-separated and a quasi-affine scheme, so
 `𝟙 : Spec k ⟶ Spec k` satisfies the hypotheses of `isQuasiAffineHom_of_isQuasiAffine`. -/
 theorem isQuasiAffineHom_of_isQuasiAffine_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsAbsolutelyQuasiSeparated B _ hk hZ (specSpace k B hk).1 ∧
+    :
+    IsQuasiSeparatedSpace (specSpace k B hk) ∧
       Scheme.IsQuasiAffine ((BigFppfOver.toScheme B _ hk).obj (fieldObject hk hk (𝟙 _))) ∧
       Nonempty (yonedaSpace B _ hk (fieldObject hk hk (𝟙 _)) ⟶ specSpace k B hk) :=
-  ⟨isAbsolutelyQuasiSeparated_specSpace k B hk hZ,
+  ⟨isAbsolutelyQuasiSeparated_specSpace k B hk,
     inferInstanceAs (Scheme.IsQuasiAffine (Spec (.of k))), ⟨𝟙 _⟩⟩
 
 /-- **Lemma 2.9 (independence), non-vacuity**: `0 ∈ D_qc(Spec k)`, and the tautological point `x` of

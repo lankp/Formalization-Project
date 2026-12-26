@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.UnitMorphismNilpotence
-import FourierMukai.Mates.Monoidal
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+module
+
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.UnitMorphismNilpotence
+public import FourierMukai.Mates.Monoidal
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
 
 /-!
 # The derived category of an affine space and the modules over its ring
@@ -31,7 +33,7 @@ triangulated and right t-exact, the nilpotence theorem for morphisms to the unit
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Theorem 1.1.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
   CategoryTheory.Pretriangulated AlgebraicGeometry AlgebraicGeometry.Space
@@ -85,24 +87,25 @@ variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U
 
 /-- The monoidal structure of `D(𝒪_X)` for the space `X` represented by `U`, where instance search
 does not find `X` in the type `D(𝒪_X)`. -/
-local instance monoidalDYonedaSpace : MonoidalCategory (D B S hS (yonedaSpace B S hS U)) :=
+local instance instMonoidalCategoryDYonedaSpace :
+    MonoidalCategory (D B S hS (yonedaSpace B S hS U)) :=
   Mates.monoidalD (yonedaSpace B S hS U)
 
+/-- The tensor product of `D(𝒪_X)`, for `X` represented by `U`, is additive in each variable. -/
 local instance monoidalPreadditiveDYonedaSpace :
     MonoidalPreadditive (D B S hS (yonedaSpace B S hS U)) :=
   monoidalPreadditive_monoidalD (yonedaSpace B S hS U)
 
-/-- The object of `D(𝒪_X)`, for `X = Spec R`, given by an `R`-module in degree zero. -/
+/-- The object of `D(𝒪_X)`, for `X = Spec R`, given by an `R`-module in degree zero.  An
+abbreviation, so that the additivity of the composite applies. -/
 abbrev moduleObj : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) ⥤
     D B S hS (yonedaSpace B S hS U) :=
   representedAffineAssociated B S hS U ⋙ DerivedCategory.singleFunctor _ 0
 
 /-- The functor `moduleObj` is additive. -/
-instance additive_moduleObj : (moduleObj U).Additive where
-  map_add {_ _ f g} :=
-    (congrArg (DerivedCategory.singleFunctor _ 0).map
-      ((representedAffineAssociated B S hS U).map_add (f := f) (g := g))).trans
-        (DerivedCategory.singleFunctor _ 0).map_add
+instance additive_moduleObj : (moduleObj U).Additive :=
+  inferInstanceAs
+    (representedAffineAssociated B S hS U ⋙ DerivedCategory.singleFunctor _ 0).Additive
 
 /-- The module `R` gives the structure sheaf. -/
 def moduleObjUnitIso :

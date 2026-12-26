@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
-import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.Perfectness.Affine
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.RelativelyPerfect.QuasiAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersions
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import FourierMukai.Perfectness.Affine
+public import FourierMukai.RelativelyPerfect.Bounded
+public import FourierMukai.RelativelyPerfect.QuasiAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersions
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # GL26 Lemma 11.1: `C_f` is relatively perfect over both factors
@@ -24,7 +26,26 @@ of algebraic spaces with `Y` quasi-compact and quasi-separated, `C_f` the cone o
 `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` and `p, q : Y ×_X Y ⟶ Y` the projections.  Then `C_f` is relatively
 perfect for `p` and for `q`.  This is `isRelativelyPerfect_fst_snd_diagCone`.
 
-## Proof
+## Main results
+
+* `FourierMukai.Examples.Elliptic.isAffineHom_diagonal`: the diagonal `Δ_f : Y ⟶ Y ×_X Y` of a
+  separated (e.g. proper) morphism is affine: up to the identification of `Y ×_X Y` with the
+  presheaf fibre product (`IntegralTransform.isPullback_diagonal_hom`) it is the presheaf
+  diagonal, a closed immersion, hence affine (Stacks 07U2, AxiomMath's
+  `isAffineHom_of_isClosedImmersion`; base change, Stacks 03WI).
+* `FourierMukai.Examples.Elliptic.dqc_diagCone`: `C_f ∈ D_qc(Y ×_X Y)` for `f` separated (e.g.
+  proper).
+* `FourierMukai.Examples.Elliptic.isRelativelyPerfect_diagCone`: `C_f` is relatively perfect over
+  `r` for a flat `r : Y ×_X Y ⟶ Y` with `Δ_f ≫ r = 𝟙` (either projection), `f` separated (e.g.
+  proper).
+* `FourierMukai.Examples.Elliptic.isRelativelyPerfect_fst_snd_diagCone`: Lemma 11.1
+  (`lem:ideal_sheaf_relatively_perfect`): let `f : Y ⟶ X` be a proper flat morphism of algebraic
+  spaces and `C_f` the cone of the unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`; then `C_f` is relatively
+  perfect for both projections `p, q : Y ×_X Y ⟶ Y`.
+
+## Implementation notes
+
+### Proof
 
 Let `r` be either projection; `r` is flat (base change of `f`) and `Δ_f ≫ r = 𝟙_Y`.
 * `C_f ∈ D_qc`: `𝒪 ∈ D_qc`, `R(Δ_f)_*𝒪_Y ∈ D_qc` (Stacks 08FA; `Δ_f` is quasi-compact and
@@ -37,15 +58,13 @@ Let `r` be either projection; `r` is flat (base change of `f`) and `Δ_f ≫ r =
   immersion, Stacks 07U2), so `R(Δ_f)_*` is `t`-exact on `D_qc` (Stacks 08F7, 073H).  The third
   term `C_f ⊗^L Lr^*A` is then in `D^b_qc` (two out of three), which is Definition 4.1.
 
-## Rendering
+### Formal statements
 
 * The proof checks Definition 4.1 (`def:relative_perf_stacks`) directly.
 * `Y` is not assumed quasi-compact and quasi-separated: relative perfectness
   (`IsRelativelyPerfect`) is defined for any morphism, and the proof uses only that `f` is
   separated and flat.
 * The projections are `p = pullback.fst f f` and `q = pullback.snd f f`.
-
-## Implementation notes
 
 The proofs use AxiomMath's theorems for Stacks 06UQ
 (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`), 08F4
@@ -54,9 +73,15 @@ The proofs use AxiomMath's theorems for Stacks 06UQ
 (`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`), the exactness of flat pullback on
 cohomology (`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`), 08F7/073H
 (`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`), 07U2 and 03WI.
+
+## References
+
+* [GL26] Lemma 11.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03WI, 06UQ, 073H, 07U2, 08F7, 08FA,
+  08IN.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -105,7 +130,7 @@ theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := b
 theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ Y)
     (hr : IsFlatHom r) (hΔr : pullback.diagonal f ≫ r = 𝟙 Y) :
     RelativelyPerfect.IsRelativelyPerfect r (diagCone f) := by
-  refine ⟨dqc_diagCone f hf, fun A hA => ?_⟩
+  refine ⟨dqc_diagCone f hf, fun A hA ↦ ?_⟩
   set Δ := pullback.diagonal f
   have hK : Dbqc _ ((pull r).obj A) := dbqc_pull_of_isFlat r hr hA
   have hT := ((smallEtaleDerivedTensorProduct B S hS (pullback f f)).exact_left

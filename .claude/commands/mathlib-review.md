@@ -1,7 +1,7 @@
-# Mathlib Review: Code Quality Audit
+# Review: Code Quality Audit
 
-Review the changed `.lean` files against `AGENTS.md` and Mathlib's conventions, and fix what is
-found.  Adapted from BridgelandStability (<https://github.com/mattrobball/BridgelandStability>,
+Review the changed `.lean` files against `AGENTS.md`, and Mathlib's conventions where it is silent; fix
+what is found.  Adapted from BridgelandStability (<https://github.com/mattrobball/BridgelandStability>,
 Apache-2.0), `.claude/commands/mathlib-review.md`.
 
 Never change a pinned statement or a tag while fixing: report the finding (hard rule 4).  Files of

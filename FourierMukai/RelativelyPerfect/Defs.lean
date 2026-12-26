@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
 
 /-!
 # The definitions of relatively perfect and quasi-perfect objects
@@ -32,7 +34,7 @@ relatively perfect over a factor.  It holds definitions only; their API is in
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -75,14 +77,6 @@ def IsQuasiPerfect (f : Y ⟶ X) (E : D B S hS Y) : Prop :=
 perfect complexes to perfect complexes. -/
 def IsQuasiPerfectHom (f : Y ⟶ X) : Prop :=
   ∀ P : D B S hS Y, Perf Y P → Perf X ((push f).obj P)
-
-/-- The `f`-perfect objects, as a property of objects of `D(Y)`. -/
-abbrev relativelyPerfect (f : Y ⟶ X) : ObjectProperty (D B S hS Y) :=
-  fun E => IsRelativelyPerfect f E
-
-/-- The `f`-quasi-perfect objects, as a property of objects of `D(Y)`. -/
-abbrev quasiPerfect (f : Y ⟶ X) : ObjectProperty (D B S hS Y) :=
-  fun E => IsQuasiPerfect f E
 
 section Statements
 

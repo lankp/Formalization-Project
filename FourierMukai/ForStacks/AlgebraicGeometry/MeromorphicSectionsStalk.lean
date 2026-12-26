@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.RegularSectionExistence
-import StacksFrontier.AlgebraicGeometry.Divisors.Reflexive.HullExtensionUniqueness
-import StacksFrontier.AlgebraicGeometry.MeromorphicGenericPointDecomposition.ModuleValued
+module
+
+public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.RegularSectionExistence
+public import StacksFrontier.AlgebraicGeometry.Divisors.Reflexive.HullExtensionUniqueness
+public import StacksFrontier.AlgebraicGeometry.MeromorphicGenericPointDecomposition.ModuleValued
 
 /-!
 # Embeddings into the sheaf of meromorphic sections
@@ -13,7 +15,8 @@ import StacksFrontier.AlgebraicGeometry.MeromorphicGenericPointDecomposition.Mod
 Let `X` be an integral scheme with generic point `ξ` and `E` a quasi-coherent module. The sheaf
 `𝒦_X(E) = E ⊗ 𝒦_X` of meromorphic sections of `E` is the constant sheaf `E_ξ`
 ([Stacks, Tag 01X5]). A linear map `F_ξ ⟶ E_ξ` of stalks at `ξ` therefore defines a morphism
-`F ⟶ 𝒦_X(E)`; it is a monomorphism when `F` is torsion free and the map of stalks is injective.
+`F ⟶ 𝒦_X(E)`; it is a monomorphism when `F` is quasi-coherent and torsion free and the map of
+stalks is injective.
 
 ## Main definitions
 
@@ -22,8 +25,8 @@ Let `X` be an integral scheme with generic point `ξ` and `E` a quasi-coherent m
 
 ## Main results
 
-* `AlgebraicGeometry.mono_homOfStalkMap`: it is a monomorphism for `F` torsion free and an
-  injective map of stalks.
+* `AlgebraicGeometry.mono_homOfStalkMap`: it is a monomorphism for `F` quasi-coherent and torsion
+  free and an injective map of stalks.
 * `AlgebraicGeometry.mono_toMeromorphicSections`: `E ⟶ 𝒦_X(E)` is a monomorphism for `E` torsion
   free.
 
@@ -31,6 +34,8 @@ Let `X` be an integral scheme with generic point `ξ` and `E` a quasi-coherent m
 
 * [Stacks Project, Tag 01X5](https://stacks.math.columbia.edu/tag/01X5)
 -/
+
+@[expose] public section
 
 open CategoryTheory TopologicalSpace Opposite
 open Stacks.AlgebraicGeometry.GenericPointDecomposition (meromorphicSections)
@@ -106,12 +111,12 @@ theorem genericStalkSection_smul (V : X.Opens) (hV : genericPoint X ∈ V) (r : 
     genericStalkSection E V (X.presheaf.germ V _ hV r • m) =
       (show X.ringCatSheaf.obj.obj (op V) from r) • genericStalkSection E V m := by
   refine isoConstant_app_injective E V ?_
-  rw [isoConstant_genericStalkSection]
-  refine (constantGenericStalkModuleSection_smul X E V _ _
-    ((totalQuotientSheafIsoConstant X).2 V r hV) m).trans ?_
-  rw [← isoConstant_genericStalkSection]
-  exact (((meromorphicSectionSheafIsoConstant X E).val.hom.val.app (op V)).hom.map_smul
-    ((X.toTotalQuotientSheaf.hom.app (op V)).hom r) _).symm
+  refine (isoConstant_genericStalkSection E V _).trans
+    ((constantGenericStalkModuleSection_smul X E V _ _
+      ((totalQuotientSheafIsoConstant X).2 V r hV) m).trans ?_)
+  exact (congrArg _ (isoConstant_genericStalkSection E V m).symm).trans
+    (((meromorphicSectionSheafIsoConstant X E).val.hom.val.app (op V)).hom.map_smul
+      ((X.toTotalQuotientSheaf.hom.app (op V)).hom r) _).symm
 
 /-- The canonical map `E ⟶ 𝒦_X(E)` sends a section to the section given by its germ at the generic
 point. -/
@@ -207,7 +212,8 @@ theorem mono_of_injective_app {M N : X.Modules} (g : M ⟶ N)
     · have : Subsingleton (M.val.obj V) := subsingleton_sections_of_not_generic_mem M V.unop hV
       exact Function.injective_of_subsingleton _
 
-/-- **An injective map `F_ξ ⟶ E_ξ` embeds a torsion-free module `F` in `𝒦_X(E)`.** -/
+/-- **An injective map `F_ξ ⟶ E_ξ` embeds a torsion-free quasi-coherent module `F` in `𝒦_X(E)`**,
+for `E` quasi-coherent. -/
 theorem mono_homOfStalkMap [F.IsQuasicoherent] [E.IsQuasicoherent] (hF : IsTorsionFree F)
     (φ : F.presheaf.stalk (genericPoint X) →ₗ[X.presheaf.stalk (genericPoint X)]
       E.presheaf.stalk (genericPoint X)) (hφ : Function.Injective φ) : Mono (homOfStalkMap F E φ) :=
@@ -216,7 +222,7 @@ theorem mono_homOfStalkMap [F.IsQuasicoherent] [E.IsQuasicoherent] (hF : IsTorsi
     exact injective_generic_germ_of_isTorsionFree F hF hV
       (hφ (genericStalkSection_injective E V hV hab))
 
-/-- **A torsion-free module `E` embeds in `𝒦_X(E)`.** -/
+/-- **A torsion-free quasi-coherent module `E` embeds in `𝒦_X(E)`.** -/
 theorem mono_toMeromorphicSections [E.IsQuasicoherent] (hE : IsTorsionFree E) :
     Mono (show E ⟶ meromorphicSections X E from toMeromorphicSectionSheafAsModule X E) :=
   mono_of_injective_app _ fun V hV a b hab ↦ by

@@ -40,11 +40,11 @@ proper and `f = 𝟙_{h_S}` is perfect, and the base change map `Lu^*g^×E ⟶ f
 for every `E ∈ D_qc(h_S)`.  It satisfies the hypotheses of
 `isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect`. -/
 theorem exists_isPullback_isPerfect_baseSpace (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    (hS : B.Contains S) [IsAffine S] [IsLocallyNoetherian S] :
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)) (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
-      (hg : IsQcqsHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
         Space.IsPerfect B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S
@@ -52,8 +52,8 @@ theorem exists_isPullback_isPerfect_baseSpace (B : BigFppfSite.{u}) (S : Scheme.
         ∀ E : (AlgebraicSpace.Dqc (AlgebraicSpace.baseSpace B S hS)).FullSubcategory,
           IsIso ((upperTimesBaseChange sq hg hN.1 hN.2.1 hv).app E) := by
   obtain ⟨sq, hg, hN, hv, hp, hperf, -, -, -⟩ :=
-    upperTimesBaseChange_etale_perfect_nonVacuity B S hS hZ
+    upperTimesBaseChange_etale_perfect_nonVacuity B S hS
   exact ⟨sq, hg, hN, hv, hp, hperf, fun E ↦
-    isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq hg hp hN hN hN hv hperf E⟩
+    isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hg hp hN hN hN hv hperf E⟩
 
 end FourierMukai.Examples

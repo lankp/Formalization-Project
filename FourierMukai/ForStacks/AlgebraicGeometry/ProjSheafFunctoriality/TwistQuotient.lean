@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.CoherenceClosure
-import StacksFrontier.AlgebraicGeometry.Cohomology.Coherent.NoetherianCoherent
-import StacksFrontier.AlgebraicGeometry.ProjGradedModuleQcoh.Quasicoherent
-import StacksFrontier.AlgebraicGeometry.ProjSheafFunctoriality.Exact
-import StacksFrontier.AlgebraicGeometry.ProjTwistCoherence.Basic
-import StacksFrontier.AlgebraicGeometry.ProjTwists.Basic
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.CoherenceClosure
+public import StacksFrontier.AlgebraicGeometry.Cohomology.Coherent.NoetherianCoherent
+public import StacksFrontier.AlgebraicGeometry.ProjGradedModuleQcoh.Quasicoherent
+public import StacksFrontier.AlgebraicGeometry.ProjSheafFunctoriality.Exact
+public import StacksFrontier.AlgebraicGeometry.ProjTwistCoherence.Basic
+public import StacksFrontier.AlgebraicGeometry.ProjTwists.Basic
 
 /-!
 # The sheaf of a finite graded module as a quotient of twists
@@ -38,6 +40,8 @@ In the namespace `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.GradedModuleCa
 
 Proj, graded module, twisting sheaf, coherent sheaf
 -/
+
+@[expose] public section
 
 open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj CategoryTheory Limits
 open scoped Stacks.GradedLocalization
@@ -130,6 +134,6 @@ theorem isFiniteType_associatedModuleSheafFunctor_obj [IsNoetherianRing S]
       have : _root_.SheafOfModules.IsFiniteType.{u, u, u} T :=
         (isCoherent_twistingSheaf 𝒮 hgen (-d j)).isFiniteType
       exact CoherentTFAE.stacksIsCoherent_of_isQuasicoherent_of_isFiniteType T
-  exact Stacks.SheafOfModules.isFiniteType_of_epi (e.inv ≫ F.map p) h.isFiniteType
+  exact Stacks.SheafOfModules.isFiniteType_of_epi.{u, u, u} (e.inv ≫ F.map p) h.isFiniteType
 
 end Stacks.AlgebraicGeometry.ProjSheafFunctoriality.GradedModuleCat

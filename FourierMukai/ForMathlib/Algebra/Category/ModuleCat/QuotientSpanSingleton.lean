@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Quotients by an element with principal annihilator
@@ -27,6 +29,8 @@ elements `x - y` and `x + y` generate each other's annihilators.
 * `Module.Basis.sub_mul_eq_zero_iff`, `Module.Basis.add_mul_eq_zero_iff`: the annihilators of `x -
   y` and of `x + y`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ULiftFiniteColimits
-import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartCohomologyVanishing
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDerivedInternalHomCoherentCohomology
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.CoherentCohomologyEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.CoherentCohomologyVanishing
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomSmallComparison
-import StacksFrontier.AlgebraicGeometry.Topologies.CoherentInternalHomOnSite
-import StacksFrontier.AlgebraicGeometry.Topologies.GlobalPresentationComparison
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ULiftFiniteColimits
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartCohomologyVanishing
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDerivedInternalHomCoherentCohomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.CoherentCohomologyEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.CoherentCohomologyVanishing
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomSmallComparison
+public import StacksFrontier.AlgebraicGeometry.Topologies.CoherentInternalHomOnSite
+public import StacksFrontier.AlgebraicGeometry.Topologies.GlobalPresentationComparison
 
 /-!
 # Stacks 0D0S for `R𝓗om` on an algebraic space
@@ -39,10 +41,12 @@ derived internal Hom `smallEtaleDerivedSheafHom` (the `R𝓗om` of this library)
   pseudo-coherent and `L` bounded below with coherent cohomology, `R𝓗om(K, L)` is pseudo-coherent
   as soon as it is bounded above (Stacks 08IK).
 
-Every step is an AxiomMath theorem.
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08IK, 0D0S.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -56,6 +60,46 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- If an object of `D(𝒪_X)` with coherent cohomology sheaves is represented by the complex `A`,
+then the cohomology sheaves of `A` are coherent. -/
+private lemma isCoherentOnSite_homology_of_iso_Q_obj {X : AlgebraicSpaces B S hS}
+    {K : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)}
+    {A : CochainComplex (Space.Modules.{u, u} B S hS X.1 X.2) ℤ}
+    (e : K ≅ DerivedCategory.Q.obj A)
+    (hK : ∀ i, SheafOfModules.IsCoherentOnSite
+      ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj K)) (i : ℤ) :
+    SheafOfModules.IsCoherentOnSite (A.homology i) :=
+  Stacks.SheafOfModules.isCoherentOnSite_of_iso
+    ((DerivedCategory.homologyFunctor _ i).mapIso e ≪≫
+      (DerivedCategory.homologyFunctorFactors _ i).app A) (hK i)
+
+/-- On a locally Noetherian algebraic space, let `A` be a complex in degrees `≤ d` and `J` a
+K-injective complex in degrees `≥ b`, both with coherent cohomology sheaves.  Then the cohomology
+sheaves of the complex `𝓗om(A, J)` are coherent (Stacks 0D0S). -/
+private lemma isCoherentOnSite_homology_sheafHomComplexSmall (X : AlgebraicSpaces B S hS)
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) (d b : ℤ)
+    (A J : CochainComplex (Space.Modules.{u, u} B S hS X.1 X.2) ℤ) [A.IsStrictlyLE d]
+    [J.IsKInjective] [J.IsStrictlyGE b]
+    (hA : ∀ i, SheafOfModules.IsCoherentOnSite (A.homology i))
+    (hJ : ∀ i, SheafOfModules.IsCoherentOnSite (J.homology i)) (n : ℤ) :
+    haveI := smallEtaleRingedSite_essentiallySmall B S hS X.1 X.2
+    SheafOfModules.IsCoherentOnSite
+      ((RingedSite.sheafHomComplexSmall (smallEtaleRingedSite B S hS X.1 X.2) A J).homology n) := by
+  -- Stacks 0D0S on the models, one module universe up.
+  have h1 := isCoherentOnSite_homology_sheafHomComplex B S hS X hN d b A J hA hJ n
+  -- Down to the module universe.
+  let Xs := smallEtaleRingedSite B S hS X.1 X.2
+  have : EssentiallySmall.{u} Xs.C := smallEtaleRingedSite_essentiallySmall B S hS X.1 X.2
+  let Hs := RingedSite.sheafHomComplexSmall Xs A J
+  let F := Stacks.SheafOfModules.moduleULift.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf Xs.O)
+  have : PreservesFiniteLimits F := Stacks.SheafOfModules.preservesFiniteLimits_moduleULift
+  have : PreservesFiniteColimits F := Stacks.SheafOfModules.preservesFiniteColimits_moduleULift _
+  refine Stacks.SheafOfModules.isCoherentOnSite_of_moduleULift ?_
+  exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
+    ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
+        (RingedSite.sheafHomComplexSmallIso Xs A J).symm ≪≫
+      (Stacks.Homology.exactHomologyIso F n).app Hs) h1
 
 /-- **Stacks 0D0S for `R𝓗om`, the coherence clause.**  On a locally Noetherian algebraic space
 `X`, for `K ∈ D^{≤ d}` and `L ∈ D^{≥ b}` with coherent cohomology sheaves, every cohomology sheaf
@@ -80,30 +124,13 @@ theorem isCoherentOnSite_homology_smallEtaleDerivedSheafHom (X : AlgebraicSpaces
     CochainComplex.isKInjective_of_injective R.cocomplex b
   let eJ : DerivedCategory.Q.obj R.cocomplex ≅ L :=
     (asIso (DerivedCategory.Q.map R.ι)).symm ≪≫ eC.symm
-  have hAc : ∀ i, SheafOfModules.IsCoherentOnSite (A.homology i) := fun i =>
-    Stacks.SheafOfModules.isCoherentOnSite_of_iso
-      ((DerivedCategory.homologyFunctor _ i).mapIso eA ≪≫
-        (DerivedCategory.homologyFunctorFactors _ i).app A) (hKc i)
-  have hJc : ∀ i, SheafOfModules.IsCoherentOnSite (R.cocomplex.homology i) := fun i =>
-    Stacks.SheafOfModules.isCoherentOnSite_of_iso
-      ((DerivedCategory.homologyFunctor _ i).mapIso eJ.symm ≪≫
-        (DerivedCategory.homologyFunctorFactors _ i).app R.cocomplex) (hLc i)
-  -- Stacks 0D0S on the models, one module universe up.
-  have h1 := isCoherentOnSite_homology_sheafHomComplex B S hS X hN d b A R.cocomplex hAc hJc n
-  -- Down to the module universe.
+  have hAc := isCoherentOnSite_homology_of_iso_Q_obj eA hKc
+  have hJc := isCoherentOnSite_homology_of_iso_Q_obj eJ.symm hLc
   let Xs := smallEtaleRingedSite B S hS X.1 X.2
   have : EssentiallySmall.{u} Xs.C := smallEtaleRingedSite_essentiallySmall B S hS X.1 X.2
   let Hs := RingedSite.sheafHomComplexSmall Xs A R.cocomplex
-  let F := Stacks.SheafOfModules.moduleULift.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf Xs.O)
-  have : PreservesFiniteLimits F := Stacks.SheafOfModules.preservesFiniteLimits_moduleULift
-  have : PreservesFiniteColimits F := Stacks.SheafOfModules.preservesFiniteColimits_moduleULift _
-  have h2 : SheafOfModules.IsCoherentOnSite (Hs.homology n) := by
-    refine Stacks.SheafOfModules.isCoherentOnSite_of_moduleULift ?_
-    exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
-      ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
-          (RingedSite.sheafHomComplexSmallIso Xs A R.cocomplex).symm ≪≫
-        (Stacks.Homology.exactHomologyIso F n).app Hs) h1
-  -- Back to `R𝓗om(K, L)`.
+  have h2 : SheafOfModules.IsCoherentOnSite (Hs.homology n) :=
+    isCoherentOnSite_homology_sheafHomComplexSmall X hN d b A R.cocomplex hAc hJc n
   let G := RingedSite.derivedSheafHomSmallBifunctor Xs
   let e : ((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L ≅ DerivedCategory.Q.obj Hs :=
     smallEtaleDerivedSheafHomIsoSmall B S hS X K L ≪≫ (G.mapIso eA.op).symm.app L ≪≫
@@ -119,8 +146,8 @@ bounded above: its cohomology sheaves are coherent (Stacks 0D0S,
 `isCoherentOnSite_homology_smallEtaleDerivedSheafHom`, with `K ∈ D^-_coh` by Stacks 08IK), and a
 bounded above object with coherent cohomology is pseudo-coherent on a Noetherian space
 (Stacks 08IK, `isPseudoCoherentFrom_of_isCoherentOnSite_homology_of_isBoundedAbove`). -/
-theorem isPseudoCoherent_smallEtaleDerivedSheafHom (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXN : IsNoetherian B S hS hZ X.1)
+theorem isPseudoCoherent_smallEtaleDerivedSheafHom
+    (X : AlgebraicSpaces B S hS) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
     (K L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K) (b : ℤ) (hL : L.IsGE b)
     (hLc : ∀ i, SheafOfModules.IsCoherentOnSite
@@ -131,15 +158,15 @@ theorem isPseudoCoherent_smallEtaleDerivedSheafHom (hZ : B.Contains (⊤_ Scheme
       (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L) := by
   obtain ⟨⟨d, hd⟩, hKc⟩ :=
     isCoherentOnSite_homology_and_isBoundedAbove_of_isPseudoCoherent_of_isNoetherian B S hS X.1 X.2
-      hZ hXN K hK
+      B.contains_terminal hXN K hK
   have hKd : K.IsLE d := (DerivedCategory.isLE_iff K d).2 hd
   have hcoh := isCoherentOnSite_homology_smallEtaleDerivedSheafHom X hXN.2.2 K L d b hKd hL hKc hLc
   have hfrom : ∀ m, (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom
-      (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L) m := fun m =>
+      (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L) m := fun m ↦
     isPseudoCoherentFrom_of_isCoherentOnSite_homology_of_isBoundedAbove B S hS X.1 X.2 hXN.2.2 _ m
-      (fun i _ => hcoh i) hb
+      (fun i _ ↦ hcoh i) hb
   obtain ⟨P, -, ⟨e⟩⟩ := hfrom 0
-  exact ⟨P, fun n => RingedSite.isPseudoCoherentComplexFrom_of_iso_general _ _ n (hfrom n) P e,
+  exact ⟨P, fun n ↦ RingedSite.isPseudoCoherentComplexFrom_of_iso_general _ _ n (hfrom n) P e,
     ⟨e⟩⟩
 
 end FourierMukai.AlgebraicSpace

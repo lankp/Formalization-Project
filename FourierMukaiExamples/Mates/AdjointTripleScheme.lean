@@ -11,6 +11,12 @@ import FourierMukai.Mates.AdjointTripleScheme
 `FourierMukai.Mates.schemeDqcAdjointTriple` for the full subcategory of the quasi-compact separated
 schemes: the case of [GL26, Remark 7.23 (3)] (`rem:abstract_nonsense_for_base_change3`).
 
+## Main definitions
+
+* `FourierMukai.Examples.isCompactSeparatedScheme`: the quasi-compact separated schemes.
+* `FourierMukai.Examples.compactSeparatedSchemeDqcAdjointTriple`: the adjoint triple of
+  pseudofunctors: `(Lf^*, Rf_*, f^×)` on `D_qc` of the quasi-compact separated schemes.
+
 ## References
 
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.RegularLocus
-import StacksFrontier.AlgebraicGeometry.Morphisms.SingularLocus.JTwoStandardClasses
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
+module
+
+public import FourierMukai.AlgebraicSpace.RegularLocus
+public import StacksFrontier.AlgebraicGeometry.Morphisms.SingularLocus.JTwoStandardClasses
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
 
 /-!
 # The conditions J-0, J-1 and J-2 for algebraic spaces
@@ -29,6 +31,8 @@ over `X` is open.  The definitions are in
 * [Stacks Project, Tag 07R3](https://stacks.math.columbia.edu/tag/07R3)
 * [Stacks Project, Tag 07R5](https://stacks.math.columbia.edu/tag/07R5)
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

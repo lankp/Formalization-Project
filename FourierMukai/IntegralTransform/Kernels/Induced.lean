@@ -3,52 +3,63 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Basic
-import FourierMukai.IntegralTransform.Kernels.Induced.Defs
-import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-import FourierMukai.Mates.Qcqs
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+module
+
+public import FourierMukai.IntegralTransform.Basic
+public import FourierMukai.IntegralTransform.Kernels.Induced.Defs
+public import FourierMukai.Mates.Qcqs
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 
 /-!
 # GL26 Definition C.3: 2-morphisms induced by morphisms of kernels
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), Appendix C,
 **Definition C.3** (`cmp:def:induced`).  Let `f_i : Y_i ⟶ S` be proper flat morphisms of Noetherian
-algebraic spaces and `f'₂ : Y₁ ×_S Y₂ ⟶ Y₁`, `f'₁ : Y₁ ×_S Y₂ ⟶ Y₂` the projections.  A morphism
+algebraic spaces and `p_i : Y₁ ×_S Y₂ ⟶ Y_i` the projections.  A morphism
 `w : M ⟶ N` in `D_qc(Y₁ ×_S Y₂)` induces `Φ_w : Φ_M ⇒ Φ_N` with components
-`(Φ_w)_A = R(f'₁)_*(L(f'₂)^*A ⊗^L w)`; a 2-morphism `Φ_M ⇒ Φ_N` is **induced by a morphism of
+`(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`; a 2-morphism `Φ_M ⇒ Φ_N` is **induced by a morphism of
 kernels** if it is of the form `Φ_w`.
 
-## What is defined
+## Main definitions
 
-* `spanTransformMap p q w : spanTransform p q M ⟶ spanTransform p q N` for a span
-  `Y₁ ←p− W −q→ Y₂`, and `transformOverMap g₁ g₂ w` for `W = Y₁ ×_Z Y₂`: GL26's `Φ_w`, with
-  components `Rq_*(Lp^*A ⊗^L w)` (`transformOverMap_app`).  It is functorial in `w`
-  (`transformOverMap_id`, `transformOverMap_comp`).
 * `IsInducedByKernelMorphism α`: `α = Φ_w` for some `w`.
-* `instCommShiftSpanTransform`, `instCommShiftTransformOver`: `Φ_K` commutes with the shifts (from
-  `Lp^*`, `- ⊗^L K`, `Rq_*`).
+
+## Main results
+
+The transformations `spanTransformMap p q w : spanTransform p q M ⟶ spanTransform p q N`, for a span
+`Y₁ ←p− W −q→ Y₂`, and `transformOverMap g₁ g₂ w`, for `W = Y₁ ×_Z Y₂` (GL26's `Φ_w`), and the
+compatibility of `Φ_K` with the shifts are defined in
+`FourierMukai/IntegralTransform/Kernels/Induced/Defs.lean`.
+
+* `transformOverMap_app`: the components of `Φ_w` are `Rq_*(Lp^*A ⊗^L w)`; `transformOverMap_id`,
+  `transformOverMap_comp`: `Φ_w` is functorial in `w`.
 * `isTriangulated_spanTransform`, `isTriangulated_transformOver`: `Φ_K` is triangulated.
 * `spanTransformMap_commShift`, `transformOverMap_commShift`: `Φ_w` commutes with the shifts, i.e.
   is a 2-morphism of `Triang` (Definition B.6, `def:trinat_trans`; Mathlib's `NatTrans.CommShift`),
   from the two-variable shift structure `commShift₂` of AxiomMath's derived tensor product.
 
-## Rendering
+## Implementation notes
+
+### Formal statements
 
 * `Φ_w` is defined on all of `D(𝒪_{Y₁})` and for any kernels (GL26: `A ∈ D_qc(Y₁)`, `M, N` in
   `D_qc`, `f_i` proper flat between Noetherian spaces); the hypotheses are not needed to define it.
 * `Triang` is rendered as triangulated categories with functors and natural transformations that
   commute with the shifts (Mathlib's `Functor.CommShift`, `NatTrans.CommShift`).
+
+## References
+
+* [GL26] Definitions B.6 and C.3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.IntegralTransform
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 

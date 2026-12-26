@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
-import FourierMukai.Mates.EssentiallyDense
-import FourierMukai.Perfectness.Affine
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
-import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSchemeCoverGraphSplitting
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
-import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremFiniteFactorization
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
+public import FourierMukai.Mates.EssentiallyDense
+public import FourierMukai.Perfectness.Affine
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSchemeCoverGraphSplitting
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremFiniteFactorization
 
 /-!
 # Bounded coherent complexes along a separated étale morphism
@@ -34,7 +36,7 @@ By Zariski's main theorem `s` is an open immersion `p : U ⟶ T` followed by a f
 * [Stacks Project, Tag 082K](https://stacks.math.columbia.edu/tag/082K)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -131,24 +133,25 @@ theorem nonempty_retract_pull_pull_push (p : U ⟶ T) (t : T ⟶ X)
 /-- **Proposition 1.4** ([Lan26c]).  Let `s : U ⟶ X` be a separated étale morphism of Noetherian
 algebraic spaces.  Then `Ls^*` is essentially dense on bounded coherent complexes: every `M` in
 $D^b_{coh}(U)$ is a direct summand of `Ls^*E` for some `E` in $D^b_{coh}(X)$. -/
-theorem exists_dbCoh_nonempty_retract_pull (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hU : IsNoetherianSpace hZ U) (hX : IsNoetherianSpace hZ X) (s : U ⟶ X)
+theorem exists_dbCoh_nonempty_retract_pull
+    (hU : IsNoetherianSpace U) (hX : IsNoetherianSpace X) (s : U ⟶ X)
     (hs : IsEtale B S hS s.hom) (hsep : IsSeparated B S hS s.hom) {M : D B S hS U}
     (hM : DbCoh U M) : ∃ E, DbCoh X E ∧ Nonempty (Retract M ((pull s).obj E)) := by
   obtain ⟨T, p, t, hT, hp, -, ht, hpt⟩ :=
     exists_isOpenImmersion_isFinite_comp_eq_of_isQuasiFinite s.hom U.2 X.2
       ⟨isLocallyQuasiFinite_of_isEtale' B S hS hs,
-        isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hX.2.1 hU.1 s.hom⟩ hsep hX.1 hX.2.1
+        isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU.1 s.hom⟩ hsep
+          hX.1 hX.2.1
   let T' : AlgebraicSpaces B S hS := ⟨T, hT⟩
   let p' : U ⟶ T' := ObjectProperty.homMk p
   let t' : T' ⟶ X := ObjectProperty.homMk t
   obtain rfl : p' ≫ t' = s := ObjectProperty.hom_ext _ hpt
   have htp : IsProperHom t' := ((isFinite_iff_isAffineHom_and_isProper B S hS hT X.2 t).1 ht).2
-  have hT' := isNoetherianSpace_of_isProperHom hZ t' hX htp
-  obtain ⟨E, -, hE, -, ⟨e⟩⟩ := exists_dbCoh_nonempty_pull_iso hZ hT' p' hp hM
+  have hT' := isNoetherianSpace_of_isProperHom t' hX htp
+  obtain ⟨E, -, hE, -, ⟨e⟩⟩ := exists_dbCoh_nonempty_pull_iso hT' p' hp hM
   obtain ⟨r⟩ := nonempty_retract_pull_pull_push p' t' hp htp.1
     (IntegralTransform.isQuasiCompact_of_isProper htp) hs hE.1.2
-  exact ⟨(push t').obj E, BaseChange.dbCoh_push_of_isProper hZ t' hX htp hE,
+  exact ⟨(push t').obj E, BaseChange.dbCoh_push_of_isProper t' hX htp hE,
     ⟨(Retract.ofIso e.symm).trans r⟩⟩
 
 end FourierMukai.AlgebraicSpace

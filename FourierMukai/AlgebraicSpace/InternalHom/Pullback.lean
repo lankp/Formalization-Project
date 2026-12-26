@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Basic
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Basic
 
 /-!
 # GL26 Lemma 2.16 (`lem:gortz_wedhorn_internal_hom`)
@@ -17,7 +19,22 @@ quasi-separated algebraic spaces, the canonical morphism
 (of internal Homs of `D_qc`) is an isomorphism if (1) `E ∈ Perf(X)` and `G ∈ D_qc(X)`, or (2) `E`
 is pseudo-coherent, `G ∈ D^+_qc(X)` and `f` has finite Tor dimension.
 
-## The canonical morphism
+## Main results
+
+* `isIso_qcHomPullbackMap_of_isIso`: the reduction of [GL26, Lemma 2.16] to `ρ_f`: if `R𝓗om(E, G)`
+  has quasi-coherent cohomology and `ρ_f` is invertible at `(E, G)`, the canonical morphism is an
+  isomorphism.
+* **`isIso_qcHomPullbackMap_of_perf`: case (1)**, from Stacks 0A8A
+  (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`) and Stacks 08I3 out of a perfect
+  object (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
+* `isIso_qcHomPullbackMap_coheratorAdj_of_perf`: case (1) with the coherators of Stacks 0CR4 for
+  qcqs `X, Y`.
+* `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`: case (2) given the invertibility of `ρ_f`
+  at `(E, G)`.
+
+## Implementation notes
+
+### The canonical morphism
 
 With coherators `adjX : i_X ⊣ Q_X`, `adjY : i_Y ⊣ Q_Y` and `𝐑𝓗om = Q ∘ R𝓗om ∘ (i × i)`
 (`qcHom`, GL26 Lemma 2.11), the morphism `qcHomPullbackMap` is the map of `D_qc(Y)` adjoint (under
@@ -32,20 +49,7 @@ every pair `E, G ∈ D_qc(X)`; under the hypotheses of the lemma
 it is the composite of GL26's square (`qcHomPullbackMap_comp_counit`), whose other three sides are
 the isomorphisms of Lemma 2.11 and `ρ_f`.
 
-## What is proved
-
-* `isIso_qcHomPullbackMap_of_isIso`: the reduction of [GL26, Lemma 2.16] to `ρ_f`: if `R𝓗om(E, G)`
-  has quasi-coherent cohomology and `ρ_f` is invertible at `(E, G)`, the canonical morphism is an
-  isomorphism.
-* **`isIso_qcHomPullbackMap_of_perf`: case (1)**, from Stacks 0A8A
-  (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`) and Stacks 08I3 out of a perfect
-  object (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
-* `isIso_qcHomPullbackMap_coheratorAdj_of_perf`: case (1) with the coherators of Stacks 0CR4 for
-  qcqs `X, Y`.
-* `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`: case (2) given the invertibility of `ρ_f`
-  at `(E, G)`.
-
-## Case (2)
+### Case (2)
 
 Case (2) needs `ρ_f` invertible for `E` pseudo-coherent, `G ∈ D^+_qc(X)` and `f` of finite Tor
 dimension.  AxiomMath proves this for ringed spaces
@@ -61,14 +65,18 @@ this map is invertible (`isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`), 
 general (`isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`); the statement as printed is
 `AlgebraicSpace.isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent`.
 
-## Implementation notes
-
 The coherators are data (`adjX`, `adjY`), so the lemma holds for every `f : Y ⟶ X` for which they
-exist.  The printed statement, for `X`, `Y` quasi-compact and quasi-separated, is the case
-`isIso_qcHomPullbackMap_coheratorAdj_of_perf`.
+exist.  The printed statement of part (1), for `X`, `Y` quasi-compact and quasi-separated, is the
+case `isIso_qcHomPullbackMap_coheratorAdj_of_perf`.
+
+## References
+
+* [GL26] Lemmas 2.11 and 2.16.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08I3, 08JF, 0A8A, 0CR4, 0DKI,
+  0GM7.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -148,12 +156,12 @@ spaces. The canonical morphism \begin{displaymath} \mathbf{L}f^\ast
 the following hold: (1) $E \in \operatorname{Perf}(X)$ and $G\in D_{\operatorname{qc}}(X)$ -/
 @[paper GL26 "lem:gortz_wedhorn_internal_hom" "(1)"]
 theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf
-    (hZ : B.Contains (⊤_ Scheme.{u})) (f : Y ⟶ X)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (f : Y ⟶ X)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (E G : (Dqc X).FullSubcategory) (hE : Perf X E.obj) :
-    IsIso (qcHomPullbackMap f (coheratorAdj hZ X hXqc hXqs)
-      (coheratorAdj hZ Y hYqc hYqs) E G) :=
+    IsIso (qcHomPullbackMap f (coheratorAdj X hXqc hXqs)
+      (coheratorAdj Y hYqc hYqs) E G) :=
   isIso_qcHomPullbackMap_of_perf f _ _ E G hE
 
 /-- **Lemma 2.16 (2)** (`lem:gortz_wedhorn_internal_hom2`), conditional on `ρ_f`: for `E`

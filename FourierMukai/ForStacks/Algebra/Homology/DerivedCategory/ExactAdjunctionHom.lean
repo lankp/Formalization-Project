@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Functor.MapBijective
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryIsIsoOnComplexes
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Functor.MapBijective
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryIsIsoOnComplexes
 
 /-!
 # Morphisms of derived categories under an exact left adjoint
@@ -23,6 +25,8 @@ N[n]$ of the derived category.
 
 derived category, exact functor, adjunction
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

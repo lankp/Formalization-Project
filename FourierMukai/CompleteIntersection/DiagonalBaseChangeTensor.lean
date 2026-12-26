@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BarComplexTensor
-import FourierMukai.CompleteIntersection.BimoduleTensorAssoc
-import FourierMukai.CompleteIntersection.BimoduleTensorShift
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedExtendRestrictTensor
-import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
+module
+
+public import FourierMukai.CompleteIntersection.BarComplexTensor
+public import FourierMukai.CompleteIntersection.BimoduleTensorAssoc
+public import FourierMukai.CompleteIntersection.BimoduleTensorShift
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedExtendRestrictTensor
+public import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
 
 /-!
 # The derived self-tensor product of a quotient tensored with a complex
@@ -44,6 +46,8 @@ $\mathcal T_{R/A} \to R$ ([Lan26l, proof of Lemma 4.5]).
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.5.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -92,11 +96,11 @@ def extensionBimoduleTensorIso :
     ((algebraTensor k P.Ring R).obj (extensionBimodule P)).obj (DerivedCategory.Q.obj M) ≅
       (restrictScalars.{u, u, u} (algebraMap P.Ring R)).mapDerivedCategory.obj
         (DerivedCategory.Q.obj M) :=
-  @asIso _ _ _ _ _ (isIso_derivedRestrictTensorToComplex_app
-      (a := inl P.Ring R) (j := inr P.Ring R) hM
-        ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj (extensionModule P))) ≪≫
-    DerivedCategory.Q.mapIso
-      (@asIso _ _ _ _ _ (instIsIsoExtensionModuleTensorHom P M)) ≪≫
+  haveI := isIso_derivedRestrictTensorToComplex_app (a := inl P.Ring R) (j := inr P.Ring R) hM
+    ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj (extensionModule P))
+  (asIso ((derivedRestrictTensorToComplex (inl P.Ring R) (inr P.Ring R) M).app
+      ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj (extensionModule P))) :) ≪≫
+    DerivedCategory.Q.mapIso (asIso (extensionModuleTensorHom P M) :) ≪≫
       (restrictScalars.{u, u, u} (algebraMap P.Ring R)).mapDerivedCategoryFactors.symm.app M
 
 variable [Module.Projective k R]
@@ -119,9 +123,7 @@ variable [Module.Projective k P.Ring]
 `D(A ⊗[k] R)`. -/
 def extensionBarComplexIso :
     DerivedCategory.Q.obj (extensionBarComplex P) ≅ extensionBimodule P :=
-  @asIso _ _ _ _ (DerivedCategory.Q.map (extensionBarComplexAugmentation P))
-    ((DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2
-      (instQuasiIsoExtensionBarComplexAugmentation P))
+  (asIso (DerivedCategory.Q.map (extensionBarComplexAugmentation P)) :)
 
 /-- The isomorphism $\mathcal T_{R/A} \cong R \otimes^{\mathbf L}_A R$ of `D(R ⊗[k] R)`: the bar
 resolution of `R` by projective `A ⊗[k] R`-modules, tensored over `A` with `R`, is the bar complex
@@ -172,6 +174,68 @@ private lemma diagonalBaseChangeTensorIso_hom_diagram {𝒜 ℬ 𝒞 𝒟 : Type
   simp only [Φ.map_comp, Category.assoc, reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃,
     ← L.map_comp, reassoc_of% w₂, Iso.inv_hom_id_assoc]
 
+/-- The isomorphism `diagonalBaseChangeTensorIso` in terms of the canonical morphisms from the
+derived functors to the functors on complexes, for the bar resolution of `R` over `A ⊗[k] R`: the
+morphism from $\mathcal T_{R/A} \otimes^{\mathbf L}_R M$ to the tensor product of the bar complex
+with `M`, the isomorphisms of the latter with `R ⊗_A W`, the inverse of the morphism from the
+derived extension of scalars of `W`, and the augmentation `W → M`. -/
+private lemma diagonalBaseChangeTensorIso_hom_eq_comparison :
+    haveI : IsIso ((extendScalarsComparison (algebraMap P.Ring R)).app (extensionBarTensor P M)) :=
+      isIso_extendScalarsComparison_app _ _ (kFlat_extensionBarTensor P hM)
+    (diagonalBaseChangeTensorIso P hM).hom =
+      ((bimoduleTensor k R).map (diagonalBaseChangeIsoBarComplex P).hom).app
+          (DerivedCategory.Q.obj M) ≫
+        (derivedRestrictTensorToComplex (inl R R) (inr R R) M).app
+            ((mapCochainComplex (extensionTensorMap P)).obj
+              (diagonalBarResolution k P.Ring).cochainComplex) ≫
+          (DerivedCategory.Q.map
+              (restrictTensorMap (inl R R) (inr R R) (extendExtensionBarComplexIso P).inv M) ≫
+            DerivedCategory.Q.map (extendRestrictTensorIso
+              (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+              (extensionTensorLeft_comp_includeRight P) (extensionBarComplex P) M).inv) ≫
+          (asIso ((extendScalarsComparison (algebraMap P.Ring R)).app
+            (extensionBarTensor P M))).inv ≫
+            (totalDerivedExtensionScalars.{u, u, u} (algebraMap P.Ring R)).functor.map
+              (DerivedCategory.Q.map (restrictTensorMap (inl P.Ring R) (inr P.Ring R)
+                  (extensionBarComplexAugmentation P) M) ≫
+                DerivedCategory.Q.map (extensionModuleTensorHom P M) ≫
+                  (restrictScalars.{u, u, u}
+                    (algebraMap P.Ring R)).mapDerivedCategoryFactors.inv.app M) := by
+  let hsq := CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R)
+  let h := extensionTensorLeft_comp_includeRight P
+  let Y := extensionBarComplex P
+  have ha : (inl P.Ring R).Flat := RingHom.flat_algebraMap_iff.2 inferInstance
+  have hY : Y.KFlat := kFlat_extensionBarComplex P
+  have : IsIso ((extendScalarsComparison (extensionTensorLeft P)).app Y) :=
+    isIso_extendScalarsComparison_app (extensionTensorLeft P) Y hY
+  have : IsIso ((extendScalarsComparison (algebraMap P.Ring R)).app (extensionBarTensor P M)) :=
+    isIso_extendScalarsComparison_app _ _ (kFlat_extensionBarTensor P hM)
+  have : IsIso ((derivedRestrictTensorToComplex (inl P.Ring R) (inr P.Ring R) M).app Y) :=
+    isIso_derivedRestrictTensorToComplex_app hM Y
+  let c := asIso ((extendScalarsComparison (extensionTensorLeft P)).app Y)
+  let cL := asIso ((extendScalarsComparison (algebraMap P.Ring R)).app (extensionBarTensor P M))
+  let py := asIso ((derivedRestrictTensorToComplex (inl P.Ring R) (inr P.Ring R) M).app Y)
+  have w₁ := (derivedRestrictTensorToComplex (inl R R) (inr R R) M).naturality
+    (extendExtensionBarComplexIso P).hom
+  have w₂ := (derivedRestrictTensorToComplex (inl P.Ring R) (inr P.Ring R) M).naturality
+    (extensionBarComplexAugmentation P)
+  have w₃ := derivedExtendRestrictTensorIso_comparison hsq h hM ha hY
+  rw [derivedExtendRestrictTensorToComplex_app, derivedBimoduleCompToComplex_app] at w₃
+  exact diagonalBaseChangeTensorIso_hom_diagram (derivedExtendRestrictTensorIso hsq h hM ha)
+    (diagonalBaseChangeIsoBarComplex P).hom
+    (DerivedCategory.Q.mapIso (extendExtensionBarComplexIso P)) c
+    (DerivedCategory.Q.map (extensionBarComplexAugmentation P))
+    ((derivedRestrictTensorToComplex (inl R R) (inr R R) M).app _)
+    ((derivedRestrictTensorToComplex (inl R R) (inr R R) M).app _)
+    (DerivedCategory.Q.mapIso ((restrictTensorFunctor (inl R R) (inr R R) M).mapIso
+      (extendExtensionBarComplexIso P))) py
+    ((derivedRestrictTensorToComplex (inl P.Ring R) (inr P.Ring R) M).app _)
+    (DerivedCategory.Q.map (restrictTensorMap (inl P.Ring R) (inr P.Ring R)
+      (extensionBarComplexAugmentation P) M))
+    (DerivedCategory.Q.map (extensionModuleTensorHom P M) ≫ (restrictScalars.{u, u, u}
+      (algebraMap P.Ring R)).mapDerivedCategoryFactors.inv.app M) cL
+    (DerivedCategory.Q.mapIso (extendRestrictTensorIso hsq h Y M)) w₁ w₂ w₃
+
 /-- On complexes, the isomorphism `diagonalBaseChangeTensorIso` is the isomorphism of
 `R ⊗_A W` with the tensor product of the bar complex with `M`, where `W → M` is the bar resolution
 of `R` over `A ⊗[k] R` tensored with `M`. -/
@@ -185,53 +249,25 @@ lemma diagonalBaseChangeTensorIso_hom :
             (extensionIsoOfKFlat (algebraMap P.Ring R) (kFlat_extensionBarTensor P hM)
               (extensionBarTensorAugmentation P M)).hom := by
   have := quasiIso_extensionBarTensorAugmentation P hM
-  let hsq := CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R)
-  let h := extensionTensorLeft_comp_includeRight P
+  have : IsIso ((extendScalarsComparison (algebraMap P.Ring R)).app (extensionBarTensor P M)) :=
+    isIso_extendScalarsComparison_app _ _ (kFlat_extensionBarTensor P hM)
   let L := totalDerivedExtensionScalars.{u, u, u} (algebraMap P.Ring R)
   let F := (restrictScalars.{u, u, u} (algebraMap P.Ring R)).mapDerivedCategoryFactors
-  let Y := extensionBarComplex P
-  let E := (HomologicalComplex.single (ModuleCat.{u} (P.Ring ⊗[k] R)) (ComplexShape.up ℤ) 0).obj
-    (extensionModule P)
-  let W := extensionBarTensor P M
-  have ha : (inl P.Ring R).Flat := RingHom.flat_algebraMap_iff.2 inferInstance
-  have hY : Y.KFlat := kFlat_extensionBarComplex P
-  let c := @asIso _ _ _ _ _ (isIso_extendScalarsComparison_app (extensionTensorLeft P) Y hY)
-  let cL := @asIso _ _ _ _ _ (isIso_extendScalarsComparison_app (algebraMap P.Ring R) W
-    (kFlat_extensionBarTensor P hM))
-  let py := @asIso _ _ _ _ _ (isIso_derivedRestrictTensorToComplex_app (a := inl P.Ring R)
-    (j := inr P.Ring R) hM Y)
-  have w₁ := (derivedRestrictTensorToComplex (inl R R) (inr R R) M).naturality
-    (extendExtensionBarComplexIso P).hom
-  have w₂ := (derivedRestrictTensorToComplex (inl P.Ring R) (inr P.Ring R) M).naturality
-    (extensionBarComplexAugmentation P)
-  have w₃ := derivedExtendRestrictTensorIso_comparison hsq h hM ha hY
-  rw [derivedExtendRestrictTensorToComplex_app, derivedBimoduleCompToComplex_app] at w₃
-  have key := diagonalBaseChangeTensorIso_hom_diagram (derivedExtendRestrictTensorIso hsq h hM ha)
-    (diagonalBaseChangeIsoBarComplex P).hom
-    (DerivedCategory.Q.mapIso (extendExtensionBarComplexIso P)) c
-    (DerivedCategory.Q.map (extensionBarComplexAugmentation P))
-    ((derivedRestrictTensorToComplex (inl R R) (inr R R) M).app _)
-    ((derivedRestrictTensorToComplex (inl R R) (inr R R) M).app _)
-    (DerivedCategory.Q.mapIso ((restrictTensorFunctor (inl R R) (inr R R) M).mapIso
-      (extendExtensionBarComplexIso P))) py
-    ((derivedRestrictTensorToComplex (inl P.Ring R) (inr P.Ring R) M).app E)
-    (DerivedCategory.Q.map (restrictTensorMap (inl P.Ring R) (inr P.Ring R)
-      (extensionBarComplexAugmentation P) M))
-    (DerivedCategory.Q.map (extensionModuleTensorHom P M) ≫ F.inv.app M) cL
-    (DerivedCategory.Q.mapIso (extendRestrictTensorIso hsq h Y M)) w₁ w₂ w₃
   have hB := bimoduleTensorToComplex_app (k := k) ((mapCochainComplex (extensionTensorMap P)).obj
     (diagonalBarResolution k P.Ring).cochainComplex) hM
   have hx := DerivedCategory.Q.map_comp
     (restrictTensorMap (inl R R) (inr R R) (extendExtensionBarComplexIso P).inv M)
-    (extendRestrictTensorIso hsq h Y M).inv
+    (extendRestrictTensorIso
+      (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+      (extensionTensorLeft_comp_includeRight P) (extensionBarComplex P) M).inv
   have hs := (congrArg DerivedCategory.Q.map (extensionBarTensorAugmentation_eq P M)).trans
     (DerivedCategory.Q.map_comp _ _)
   have hs' := (congrArg (· ≫ F.inv.app M) hs).trans (Category.assoc _ _ _)
-  refine Eq.trans ?_ (key.trans ?_)
-  · rfl
-  · refine congrArg (_ ≫ ·) (congrArg₂ (fun u v ↦ u ≫ v) hB
-      (congrArg₂ (fun u v ↦ u ≫ v) hx.symm ?_))
-    exact congrArg (fun v ↦ cL.inv ≫ L.functor.map v) hs'.symm
+  refine (diagonalBaseChangeTensorIso_hom_eq_comparison P hM).trans ?_
+  refine congrArg (_ ≫ ·) (congrArg₂ (fun u v ↦ u ≫ v) hB
+    (congrArg₂ (fun u v ↦ u ≫ v) hx.symm ?_))
+  exact congrArg (fun v ↦ (asIso ((extendScalarsComparison (algebraMap P.Ring R)).app
+    (extensionBarTensor P M))).inv ≫ L.functor.map v) hs'.symm
 
 /-- The diagram chase in the proof of `diagonalBaseChangeTensorIso_hom_comp_counit`. -/
 private lemma diagonalBaseChangeTensorIso_counit_diagram {𝒟 : Type*} [Category* 𝒟]

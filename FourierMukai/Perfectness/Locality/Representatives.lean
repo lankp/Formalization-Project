@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.BaseChange.PullPush
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.Points.Support
+public import FourierMukai.BaseChange.PullPush
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
 
 /-!
 # GL26 Lemma 3.8: the derived fibre is bounded at one representative iff at all
@@ -18,17 +21,33 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   for *some* `i : Spec(k) ⟶ X` representing `p` iff `Lt^*E ∈ D^b_coh(L)` for *every*
   `t : Spec(L) ⟶ X` representing `p` (`exists_dbCoh_pull_iff_forall_dbCoh_pull`).
 
-## Proof
+## Main results
+
+* `FourierMukai.Perfectness.isBounded_pull_iff_of_isFlat_of_isSurjective`: boundedness is
+  invariant under faithfully flat pullback of objects of `D_qc`: for `g` flat and surjective and
+  `M ∈ D_qc`, `Lg^*M` is bounded iff `M` is (GL26 Lemma 2.15 and `Hⁿ(Lg^*M) ≅ g^*Hⁿ(M)`).
+* `FourierMukai.Perfectness.isBounded_pull_iff_of_dominates`: Lemma 3.8, the step
+  (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`): if the representative `r`
+  dominates `x`, then for `E ∈ D_qc(X)`, `Lr^*E` is bounded iff `Lx^*E` is.
+* `FourierMukai.Perfectness.dbCoh_pull_iff_isBounded`: for `E` pseudo-coherent, `Lx^*E ∈ D^b_coh`
+  iff `Lx^*E` is bounded: pseudo-coherence and quasi-coherence of `Lx^*E` are automatic (Stacks
+  08H4, 08JL, 08F4).
+* `FourierMukai.Perfectness.exists_dbCoh_pull_iff_forall_dbCoh_pull`: Lemma 3.8
+  (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`): for `p ∈ |X|` and `E`
+  pseudo-coherent on `X`, `Li^*E ∈ D^b_coh(k)` for some representative `i` of `p` iff `Lt^*E ∈
+  D^b_coh(L)` for every representative `t`.
+
+## Implementation notes
+
+### Proof
 
 Two representatives of the same point have a common extension (Stacks 03BU, AxiomMath's
 `FieldValuedPoint.class_eq_class_iff`): a representative `r : Spec(ℓ) ⟶ X` with `r = i ∘ c` and
 `r = t ∘ c'` for morphisms `c : Spec(ℓ) ⟶ Spec(k)`, `c' : Spec(ℓ) ⟶ Spec(L)`
-(`hom_eq_of_dominates`).  So it suffices to compare a representative `x` with one `r = x ∘ c`
+(`hom_eq_fieldMap_comp`).  So it suffices to compare a representative `x` with one `r = x ∘ c`
 dominating it (`isBounded_pull_iff_of_dominates`).  A morphism of field spectra is flat and
-surjective (Stacks 06QV, AxiomMath's `isFlat_of_fieldCover`, `isSurjective_of_fieldCover`, applied
-with the identity of `Spec(k)` as the cover; the identity is smooth, hence flat,
-`AlgebraicGeometry.Space.isFlat_of_isSmooth`).  Then `Lr^*E ≅ Lc^*(Lx^*E)` (Stacks 0D6D,
-`BaseChange.pullComp`), `Hⁿ(Lc^*M) ≅ c^*Hⁿ(M)` for flat `c`
+surjective (`AlgebraicSpace.isFlatHom_fieldMap`, `AlgebraicSpace.isSurjective_fieldMap`).  Then
+`Lr^*E ≅ Lc^*(Lx^*E)` (Stacks 0D6D, `BaseChange.pullComp`), `Hⁿ(Lc^*M) ≅ c^*Hⁿ(M)` for flat `c`
 (`AlgebraicSpace.homologyPullIsoOfIsFlat`), and `c^*` detects zero on quasi-coherent modules because
 `c` is faithfully flat (GL26 Lemma 2.15,
 `AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`): `Lx^*E` is
@@ -36,7 +55,7 @@ bounded iff `Lr^*E` is.  Pseudo-coherence and quasi-coherence of `Lx^*E` hold fo
 representative (Stacks 08H4 for spaces, 08JL, 08F4), so `D^b_coh` membership is boundedness.
 Compare Lemmas 2.15 and 3.7.
 
-## Rendering
+### Formal statements
 
 * A representative of `p` is a `Representative X` (AxiomMath's field-valued point, a field `k`
   with `Spec(k)` in the site and a section of `X` over it; `FourierMukai/Statements/Notions.lean`),
@@ -44,24 +63,23 @@ Compare Lemmas 2.15 and 3.7.
   `D^b_coh(k)` is `DbCoh` of the space `Spec(k)` (bounded, pseudo-coherent, quasi-coherent
   cohomology; GL26 §2.2).
 
-## Lemma 3.9
+### Lemma 3.9
 
 **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`) is
 `Perfectness.exists_dbCoh_pull_iff_forall_generalization`.
 
-## Implementation notes
-
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`AlgebraicGeometry.Space.isFlat_of_isSmooth`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
+`AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional` and
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`.
+
+## References
+
+* [GL26] Lemmas 2.15 and 3.8.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BU, 08F4, 08H4, 08JL, 0D6D.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -79,55 +97,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Dominating representatives -/
-
-section Dominates
-
-variable {X : AlgebraicSpaces B S hS}
-
-/-- The morphism `Spec(ℓ) ⟶ Spec(k)` of representable spaces induced by a morphism
-`c : r.siteObject ⟶ x.siteObject` of the site. -/
-abbrev domHom {r x : Representative X}
-    (c : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) : r.space ⟶ x.space :=
-  ObjectProperty.homMk (yoneda.map c)
-
-/-- If `r` dominates `x` through `c` (AxiomMath's `Dominates`: `X(c)(x) = r`), then
-`r = x ∘ c` as morphisms `Spec(ℓ) ⟶ X`. -/
-theorem hom_eq_of_dominates {r x : Representative X}
-    (c : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1)
-    (hc : X.1.map c.op x.value = r.value) : r.hom = domHom c ≫ x.hom := by
-  apply ObjectProperty.hom_ext
-  change yonedaEquiv.symm r.value = yoneda.map c ≫ yonedaEquiv.symm x.value
-  rw [← hc, yonedaEquiv_symm_map]
-  rfl
-
-/-- The identity of `Spec(k)` is surjective on points. -/
-theorem isSurjective_id_space (x : Representative X) :
-    IsSurjective B S hS (𝟙 x.space : x.space ⟶ x.space).hom := by
-  change Function.Surjective (pointsMap B S hS x.space.1 (𝟙 x.space.1))
-  rw [pointsMap_id]
-  exact Function.surjective_id
-
-/-- **A morphism of field spectra is flat** (Stacks 06QV, AxiomMath's `isFlat_of_fieldCover`, with
-the identity of `Spec(k)`, smooth hence flat, as the surjective flat cover). -/
-theorem isFlat_domHom {r x : Representative X}
-    (c : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) : IsFlatHom (domHom c) :=
-  isFlat_of_fieldCover B S hS (yoneda.obj (x.siteObject B S hS X.1))
-    (isAlgebraicSpace_yoneda B S hS _) x.carrier x.contained x.toBase
-    (𝟙 _) (isSurjective_id_space x) (AlgebraicGeometry.Space.isFlat_of_isSmooth B S hS _
-      (isSmooth_id B S hS (isAlgebraicSpace_yoneda B S hS _)))
-    r.carrier r.contained r.toBase (yoneda.map c)
-
-/-- **A morphism of field spectra is surjective** (Stacks 06QV, AxiomMath's
-`isSurjective_of_fieldCover`). -/
-theorem isSurjective_domHom {r x : Representative X}
-    (c : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) :
-    IsSurjective B S hS (domHom c).hom :=
-  isSurjective_of_fieldCover B S hS (yoneda.obj (x.siteObject B S hS X.1)) x.carrier x.contained
-    x.toBase (𝟙 _) (isSurjective_id_space x) r.carrier r.contained r.toBase (yoneda.map c)
-
-end Dominates
-
 /-! ### Boundedness along a dominating representative -/
 
 section Bounded
@@ -139,10 +108,10 @@ theorem isBounded_pull_iff_of_isFlat_of_isSurjective {Y Z : AlgebraicSpaces B S 
     (hg : IsFlatHom g) (hs : IsSurjective B S hS g.hom) (M : D B S hS Z) (hM : Dqc Z M) :
     DerivedCategoryB.IsBounded ((pull g).obj M) ↔ DerivedCategoryB.IsBounded M := by
   have hzero : ∀ n, IsZero ((DerivedCategory.homologyFunctor _ n).obj ((pull g).obj M)) ↔
-      IsZero ((DerivedCategory.homologyFunctor _ n).obj M) := fun n =>
-    ⟨fun h => AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
+      IsZero ((DerivedCategory.homologyFunctor _ n).obj M) := fun n ↦
+    ⟨fun h ↦ AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
         g hg hs M n (hM n) h,
-      fun h => ((modulePullback B S hS g).map_isZero h).of_iso
+      fun h ↦ ((modulePullback B S hS g).map_isZero h).of_iso
         (AlgebraicSpace.homologyPullIsoOfIsFlat g hg n M)⟩
   simp only [DerivedCategoryB.IsBounded, DerivedCategoryB.IsBoundedBelow,
     DerivedCategoryB.IsBoundedAbove, hzero]
@@ -155,14 +124,14 @@ theorem isBounded_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} {r x : Repr
     (hc : X.1.map c.op x.value = r.value) (E : D B S hS X) (hE : Dqc X E) :
     DerivedCategoryB.IsBounded ((pull r.hom).obj E) ↔
       DerivedCategoryB.IsBounded ((pull x.hom).obj E) := by
-  have e : (pull r.hom).obj E ≅ (pull (domHom c)).obj ((pull x.hom).obj E) :=
-    eqToIso (by rw [hom_eq_of_dominates c hc]) ≪≫
-        (BaseChange.pullComp B S hS (domHom c) x.hom).app E
+  have e : (pull r.hom).obj E ≅ (pull (fieldMap c)).obj ((pull x.hom).obj E) :=
+    eqToIso (by rw [hom_eq_fieldMap_comp c hc]) ≪≫
+        (BaseChange.pullComp B S hS (fieldMap c) x.hom).app E
   rw [show DerivedCategoryB.IsBounded ((pull r.hom).obj E) ↔
-      DerivedCategoryB.IsBounded ((pull (domHom c)).obj ((pull x.hom).obj E)) from
+      DerivedCategoryB.IsBounded ((pull (fieldMap c)).obj ((pull x.hom).obj E)) from
     ⟨DerivedCategoryB.isBounded_of_iso e, DerivedCategoryB.isBounded_of_iso e.symm⟩]
-  exact isBounded_pull_iff_of_isFlat_of_isSurjective (domHom c)
-    (isFlat_domHom c) (isSurjective_domHom c) _
+  exact isBounded_pull_iff_of_isFlat_of_isSurjective (fieldMap c)
+    (isFlatHom_fieldMap c) (isSurjective_fieldMap c) _
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
       hE)
 
@@ -175,7 +144,7 @@ quasi-coherence of `Lx^*E` are automatic (Stacks 08H4, 08JL, 08F4). -/
 theorem dbCoh_pull_iff_isBounded {X : AlgebraicSpaces B S hS} (x : Representative X)
     (E : D B S hS X) (hE : AlgebraicSpace.IsPseudoCoherent X E) :
     DbCoh x.space ((pull x.hom).obj E) ↔ DerivedCategoryB.IsBounded ((pull x.hom).obj E) :=
-  ⟨fun h => h.1.1, fun h => ⟨⟨h,
+  ⟨fun h ↦ h.1.1, fun h ↦ ⟨⟨h,
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
     (AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E
       hE)⟩,

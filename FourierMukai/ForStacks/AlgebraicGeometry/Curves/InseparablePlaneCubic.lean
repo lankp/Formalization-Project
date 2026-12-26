@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic.Defs
-import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeCurveDimension
-import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeFunctionField
-import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeProjection
-import StacksFrontier.AlgebraicGeometry.ProjPolynomialSections.GradedIso
-import StacksFrontier.AlgebraicGeometry.RelativeProj.Comparison
-import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
-import StacksFrontier.RingTheory.IntegrallyClosed.Stability
-import StacksFrontier.RingTheory.Smooth.RegularRing
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic.Defs
+public import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeCurveDimension
+public import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeFunctionField
+public import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeProjection
+public import StacksFrontier.AlgebraicGeometry.ProjPolynomialSections.GradedIso
+public import StacksFrontier.AlgebraicGeometry.RelativeProj.Comparison
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
+public import StacksFrontier.RingTheory.IntegrallyClosed.Stability
+public import StacksFrontier.RingTheory.Smooth.RegularRing
 
 /-!
 # A regular plane cubic which is not smooth
@@ -24,7 +26,9 @@ which is isomorphic to it by `T₂ ↦ -T₂`.
 
 ## Main definitions
 
-* `Stacks.Curves.InseparableGenus.negPlaneCubicCurve`: the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0`.
+* `Stacks.Curves.InseparableGenus.negPlaneCubicCurve` (defined in
+  `FourierMukai/ForStacks/AlgebraicGeometry/Curves/InseparablePlaneCubic/Defs.lean`):
+  the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0`.
 * `Stacks.Curves.InseparableGenus.negPlaneCubicCurveIso`: its isomorphism with AxiomMath's.
 
 ## Main results
@@ -47,7 +51,7 @@ which is isomorphic to it by `T₂ ↦ -T₂`.
 * [Stacks Project, Tag 0CD1](https://stacks.math.columbia.edu/tag/0CD1)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
 open Stacks.ProjectiveChart Stacks.AlgebraicGeometry.ProjPolyChart Stacks.ProjQuotientChartIdeal
@@ -89,10 +93,10 @@ def planeCubicChartParam (hb : b ^ 3 = algebraMap k L a) :
     fun _ _ ↦ Commute.all _ _
 
 /-- The coordinate `x` of the curve over `L`. -/
-abbrev planeCubicX : L ⊗[k] planeCubicChart k a := 1 ⊗ₜ Ideal.Quotient.mk _ (MvPolynomial.X 0)
+def planeCubicX : L ⊗[k] planeCubicChart k a := 1 ⊗ₜ Ideal.Quotient.mk _ (MvPolynomial.X 0)
 
 /-- The coordinate `y` of the curve over `L`. -/
-abbrev planeCubicY : L ⊗[k] planeCubicChart k a := 1 ⊗ₜ Ideal.Quotient.mk _ (MvPolynomial.X 1)
+def planeCubicY : L ⊗[k] planeCubicChart k a := 1 ⊗ₜ Ideal.Quotient.mk _ (MvPolynomial.X 1)
 
 variable (hb : b ^ 3 = algebraMap k L a)
 
@@ -104,12 +108,12 @@ theorem planeCubicChartParam_tmul_mk (l : L) (p : MvPolynomial (Fin 2) k) :
 
 theorem planeCubicChartParam_X :
     planeCubicChartParam k a hb (planeCubicX k a) = Polynomial.X ^ 3 := by
-  rw [planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
+  rw [planeCubicX, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
   rfl
 
 theorem planeCubicChartParam_Y :
     planeCubicChartParam k a hb (planeCubicY k a) = Polynomial.X ^ 2 + Polynomial.C b := by
-  rw [planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
+  rw [planeCubicY, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
   rfl
 
 include hb in
@@ -123,8 +127,8 @@ theorem planeCubicX_sq : (planeCubicX k a : L ⊗[k] planeCubicChart k a) ^ 2 =
       Ideal.Quotient.mk _ (MvPolynomial.X 1) ^ 3 - algebraMap k _ a := by
     rw [← sub_eq_zero, sub_sub_eq_add_sub, add_sub_right_comm]
     exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self _)
-  rw [sub_pow_char, ← map_pow, hb, Algebra.TensorProduct.tmul_pow, Algebra.TensorProduct.tmul_pow,
-    one_pow, one_pow, h, tmul_sub, ← IsScalarTower.algebraMap_apply,
+  rw [planeCubicX, planeCubicY, sub_pow_char, ← map_pow, hb, Algebra.TensorProduct.tmul_pow,
+    Algebra.TensorProduct.tmul_pow, one_pow, one_pow, h, tmul_sub, ← IsScalarTower.algebraMap_apply,
     Algebra.TensorProduct.algebraMap_apply']
 
 /-- The functions on the curve have no linear term in the parameter `s`. -/

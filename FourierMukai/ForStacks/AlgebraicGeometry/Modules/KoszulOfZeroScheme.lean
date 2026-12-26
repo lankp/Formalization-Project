@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Chow.ZeroSectionKoszul.ZeroSection
+module
+
+public import StacksFrontier.AlgebraicGeometry.Chow.ZeroSectionKoszul.ZeroSection
 
 /-!
 # The Koszul resolution of the zero scheme of a map to an invertible module
@@ -24,6 +26,8 @@ and either one of them is a unit or they form a Koszul-regular sequence. Then th
 * [Stacks Project, Tag 0FEF](https://stacks.math.columbia.edu/tag/0FEF)
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.AlgebraicGeometry.ReflexiveModules
 
@@ -35,6 +39,43 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 namespace AlgebraicGeometry
 
 variable {Y Z : Scheme.{u}} {M L : Y.Modules} [Stacks.Ample.IsInvertibleModule Y L]
+
+omit [Stacks.Ample.IsInvertibleModule Y L] in
+/-- Let `m` and `σ` be sections of `M` and `L` over `W` with `τ(m) = f σ`, and suppose that the germ
+of `σ` at `y` is a basis. The functional on the stalk at `y` of `M ⊗ L^∨` induced by `τ` takes the
+value `f` at `m ⊗ σ^∨`, where `σ^∨` is the dual basis. -/
+theorem koszulStalkDual_pairing_germ_tmul_coord [L.IsFinitePresentation] (τ : M ⟶ L) {W : Y.Opens}
+    {y : Y} (hy : y ∈ W) (m : Γ(M, W)) (σ : Γ(L, W))
+    (hσ : Stacks.Divisors.IsStalkBasis L y (L.presheaf.germ W y hy σ)) (f : Γ(Y, W))
+    (hf : τ.app W m = f • σ) :
+    Scheme.Modules.koszulStalkDual (pairing τ) y (tensorStalkTmul M (dualSheaf L) y
+        (M.presheaf.germ W y hy m) ((dualStalkEquiv L y).symm hσ.coord.toLinearMap)) =
+      Y.presheaf.germ W y hy f := by
+  set ℓ := (dualStalkEquiv L y).symm hσ.coord.toLinearMap
+  obtain ⟨V', hyV', lam, hlam⟩ := (dualSheaf L).presheaf.exists_germ_eq ℓ
+  have hyU : y ∈ W ⊓ V' := ⟨hy, hyV'⟩
+  have hUW : W ⊓ V' ≤ W := inf_le_left
+  have hUV : W ⊓ V' ≤ V' := inf_le_right
+  have hℓ : ℓ = (dualSheaf L).presheaf.germ (W ⊓ V') y hyU
+      ((dualSheaf L).presheaf.map (homOfLE hUV).op lam) :=
+    hlam.symm.trans ((dualSheaf L).presheaf.germ_res_apply (homOfLE hUV) y hyU lam).symm
+  have key := congrArg₂ (tensorStalkTmul M (dualSheaf L) y)
+    (M.presheaf.germ_res_apply (homOfLE hUW) y hyU m).symm hℓ
+  refine (congrArg (Scheme.Modules.koszulStalkDual (pairing τ) y) key).trans ?_
+  refine (koszulStalkDual_pairing_tensorStalkTmul τ y (W ⊓ V') hyU _ _).trans ?_
+  have h₁ : τ.app (W ⊓ V') (M.presheaf.map (homOfLE hUW).op m) =
+      L.presheaf.map (homOfLE hUW).op (τ.app W m) :=
+    PresheafOfModules.naturality_apply τ.val (homOfLE hUW).op m
+  rw [h₁, hf, Scheme.Modules.map_smul L (homOfLE hUW) f σ, evalAt_smul_right, smul_eq_mul,
+    Stacks.ProjectiveCompletion.sheaf_obj_germ_eq, map_mul]
+  have h₃ := Stacks.ProjectiveCompletion.dualStalkEquiv_presheaf_germ_res L y hUW hyU
+    ((dualSheaf L).presheaf.map (homOfLE hUV).op lam) σ
+  have h₄ : dualStalkEquiv L y ℓ (L.presheaf.germ W y (hUW hyU) σ) = 1 := by
+    rw [LinearEquiv.apply_symm_apply]
+    exact hσ.coord_self
+  rw [← hℓ] at h₃
+  rw [← h₃, h₄, mul_one]
+  exact Y.presheaf.germ_res_apply (homOfLE hUW) y hyU f
 
 /-- Let `m_j` be sections of `M` over `W` whose germs at `y` form a basis and `σ` a section of `L`
 whose germ is a basis, with `τ(m_j) = f_j σ`. The stalk at `y` of `M ⊗ L^∨` has a basis on which the
@@ -50,44 +91,11 @@ theorem exists_basis_koszulStalkDual_pairing (τ : M ⟶ L) {W : Y.Opens} {y : Y
   have : L.IsFinitePresentation :=
     Stacks.SheafOfModules.isFinitePresentation_of_isInvertible Y.ringCatSheaf.property L
       (Stacks.RelativeVeryAmple.stacksIsInvertible Y L)
-  set ℓ := (dualStalkEquiv L y).symm hσ.coord.toLinearMap
-  have hℓ := Stacks.ProjectiveCompletion.isStalkBasis_dualStalkEquiv_symm_coord L hσ
-  obtain ⟨bE, hbE⟩ := Stacks.ProjectiveCompletion.exists_basis_tensorStalkTmul M
-    (dualSheaf L) y b hℓ
-  refine ⟨bE, fun j ↦ ?_⟩
-  obtain ⟨V', hyV', lam, hlam⟩ := (dualSheaf L).presheaf.exists_germ_eq ℓ
-  set U := W ⊓ V'
-  have hyU : y ∈ U := ⟨hy, hyV'⟩
-  have hUW : U ≤ W := inf_le_left
-  have hUV : U ≤ V' := inf_le_right
-  have hbj : b j = M.presheaf.germ U y hyU (M.presheaf.map (homOfLE hUW).op (m j)) :=
-    (hb j).trans (M.presheaf.germ_res_apply (homOfLE hUW) y hyU (m j)).symm
-  have hℓ' : ℓ = (dualSheaf L).presheaf.germ U y hyU
-      ((dualSheaf L).presheaf.map (homOfLE hUV).op lam) := by
-    rw [← hlam]
-    exact ((dualSheaf L).presheaf.germ_res_apply (homOfLE inf_le_right) y hyU lam).symm
-  have key : tensorStalkTmul M (dualSheaf L) y (b j) ℓ = tensorStalkTmul M (dualSheaf L) y
-      (M.presheaf.germ U y hyU (M.presheaf.map (homOfLE hUW).op (m j)))
-      ((dualSheaf L).presheaf.germ U y hyU
-        ((dualSheaf L).presheaf.map (homOfLE hUV).op lam)) := by
-    rw [hbj, hℓ']
-  refine (congrArg (Scheme.Modules.koszulStalkDual (pairing τ) y) ((hbE j).trans key)).trans ?_
-  refine (koszulStalkDual_pairing_tensorStalkTmul τ y U hyU _ _).trans ?_
-  have h₁ : τ.app U (M.presheaf.map (homOfLE hUW).op (m j)) =
-      L.presheaf.map (homOfLE hUW).op (τ.app W (m j)) :=
-    PresheafOfModules.naturality_apply τ.val (homOfLE hUW).op (m j)
-  have h₂ := Scheme.Modules.map_smul L (homOfLE hUW) (f j) σ
-  rw [h₁, hf, h₂, evalAt_smul_right, smul_eq_mul]
-  rw [Stacks.ProjectiveCompletion.sheaf_obj_germ_eq, map_mul]
-  have h₃ := Stacks.ProjectiveCompletion.dualStalkEquiv_presheaf_germ_res L y hUW hyU
-    ((dualSheaf L).presheaf.map (homOfLE hUV).op lam) σ
-  rw [← hℓ'] at h₃
-  have h₄ : dualStalkEquiv L y ℓ (L.presheaf.germ W y (hUW hyU) σ) = 1 := by
-    change dualStalkEquiv L y ((dualStalkEquiv L y).symm hσ.coord.toLinearMap) _ = 1
-    rw [LinearEquiv.apply_symm_apply]
-    exact hσ.coord_self
-  rw [← h₃, h₄, mul_one]
-  exact Y.presheaf.germ_res_apply (homOfLE hUW) y hyU (f j)
+  obtain ⟨bE, hbE⟩ := Stacks.ProjectiveCompletion.exists_basis_tensorStalkTmul M (dualSheaf L) y b
+    (Stacks.ProjectiveCompletion.isStalkBasis_dualStalkEquiv_symm_coord L hσ)
+  refine ⟨bE, fun j ↦ (congrArg _ ((hbE j).trans ?_)).trans
+    (koszulStalkDual_pairing_germ_tmul_coord τ hy (m j) σ hσ (f j) (hf j))⟩
+  rw [hb j]
 
 /-- **The Koszul resolution of the zero scheme of a map to an invertible module.** Let
 `τ : M ⟶ L` be a morphism with `L` invertible and `i : Z ⟶ Y` a closed immersion. Suppose that

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Group.Int.Defs
-import Mathlib.CategoryTheory.Shift.CommShift
+module
+
+public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.CategoryTheory.Shift.CommShift
 
 /-!
 # Commutations with shifts by the integers
@@ -38,6 +40,8 @@ in `X`.
 * `CategoryTheory.Functor.CommShift.ofOne_commShiftIso_one`: the isomorphism in degree `1` of
   `ofOne ξ` is `ξ`.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory
 

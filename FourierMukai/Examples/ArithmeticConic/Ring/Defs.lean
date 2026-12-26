@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.NumberTheory.Zsqrtd.Basic
-import Mathlib.RingTheory.Ideal.Maps
+module
+
+public import Mathlib.NumberTheory.Zsqrtd.Basic
+public import Mathlib.RingTheory.Ideal.Maps
 
 /-!
 # The ring `ℤ[√-3]` and its prime ideal over `2`
@@ -23,6 +25,8 @@ the prime ideals of the ring are studied in `FourierMukai/Examples/ArithmeticCon
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 -/
 
+@[expose] public section
+
 universe u
 
 namespace FourierMukai.Examples.ArithmeticConic
@@ -30,7 +34,8 @@ namespace FourierMukai.Examples.ArithmeticConic
 /-- The ideal `(2, 1 + √-3)` of `ℤ[√-3]`. -/
 def primeTwo : Ideal (ℤ√(-3)) := Ideal.span {2, ⟨1, 1⟩}
 
-/-- The ring `ℤ[√-3]` in the universe `u`. -/
+/-- The ring `ℤ[√-3]` in the universe `u`.  An abbreviation, so that the ring structure of `ℤ[√-3]`
+applies. -/
 abbrev BaseRing : Type u := ULift.{u} (ℤ√(-3))
 
 /-- The prime ideal `(2, 1 + √-3)` of `BaseRing`. -/

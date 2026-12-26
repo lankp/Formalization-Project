@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.Basis.Basic
-import StacksFrontier.Algebra.DifferentialGraded.Module.BalancedTensor
-import StacksFrontier.Algebra.DifferentialGraded.Module.BaseChangeTensorKFlat
+module
+
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import StacksFrontier.Algebra.DifferentialGraded.Module.BalancedTensor
+public import StacksFrontier.Algebra.DifferentialGraded.Module.BaseChangeTensorKFlat
 
 /-!
 # Semi-free left differential graded modules and their tensor products
 
 Let `A` be a differential graded algebra over a commutative ring `R`.  A left differential graded
-`A`-module `F` is semi-free if it is bounded and its underlying graded `A`-module has a basis
+`A`-module `F` is semi-free if it is bounded above and its underlying graded `A`-module has a basis
 $\{e_\lambda\}$ of homogeneous elements.  For a right differential graded `A`-module `V` the tensor
 product $V\otimes_AF$ then has the elements $\sum_\lambda v_\lambda\otimes e_\lambda$ with unique
 $v_\lambda\in V$.  This file develops these coordinates and the differential in them.
@@ -42,6 +44,8 @@ The gradings of AxiomMath are cohomological: the homological degree `m` of [Avr9
 differential graded module, semi-free, tensor product
 -/
 
+@[expose] public section
+
 universe u
 
 open DirectSum
@@ -50,8 +54,8 @@ namespace DifferentialGraded.LeftModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, u} R}
 
-/-- **Semi-free left differential graded modules** ([Avr98, §1.3]): the module is bounded and its
-underlying graded `A`-module has a basis of homogeneous elements.
+/-- **Semi-free left differential graded modules** ([Avr98, §1.3]): the module is bounded above and
+its underlying graded `A`-module has a basis of homogeneous elements.
 
 Source statement: "A bounded below DG module $F$ over $A$ is semi-free if its underlying
 $A^\natural$-module $F^\natural$ has a basis $\{e_\lambda\}_{\lambda\in\Lambda}$."
@@ -119,12 +123,12 @@ noncomputable def tensorCoords : V.M →ₗ[R] F.M →ₗ[R] (Λ →₀ V.M) :=
     (fun _ _ _ ↦ Finsupp.ext fun _ ↦ smul_add _ _ _)
     (fun _ _ _ ↦ Finsupp.ext fun _ ↦ smul_comm _ _ _)
     (fun v f f' ↦ Finsupp.ext fun l ↦ by
-      rw [Finsupp.mapRange_apply, map_add, Finsupp.add_apply, MulOpposite.op_add, add_smul]
-      rfl)
+      rw [Finsupp.mapRange_apply, map_add, Finsupp.add_apply, MulOpposite.op_add, add_smul,
+        Finsupp.add_apply, Finsupp.mapRange_apply, Finsupp.mapRange_apply])
     fun r v f ↦ Finsupp.ext fun l ↦ by
       have h : b.repr (r • f) = r • b.repr f := (b.repr.restrictScalars R).map_smul r f
-      rw [Finsupp.mapRange_apply, h, Finsupp.smul_apply, MulOpposite.op_smul, smul_assoc]
-      rfl
+      rw [Finsupp.mapRange_apply, h, Finsupp.smul_apply, MulOpposite.op_smul, smul_assoc,
+        Finsupp.smul_apply, Finsupp.mapRange_apply]
 
 @[simp]
 theorem tensorCoords_apply (v : V.M) (f : F.M) (l : Λ) :
@@ -213,6 +217,11 @@ def coordsGrading (deg : Λ → ℤ) (n : ℤ) : Submodule R (Λ →₀ V.M) whe
   smul_mem' r _ hc l := Submodule.smul_mem _ r (hc l)
 
 variable {V}
+
+/-- The coordinate at $e_\lambda$ of an element of degree `n` has degree $n-|e_\lambda|$. -/
+theorem mem_coordsGrading_iff {n : ℤ} {c : Λ →₀ V.M} :
+    c ∈ coordsGrading V deg n ↔ ∀ l, c l ∈ V.grading (n - deg l) :=
+  Iff.rfl
 
 theorem tensorCoords_mem (hb : ∀ l, b l ∈ F.grading (deg l)) {p q : ℤ} {v : V.M}
     (hv : v ∈ V.grading p) {f : F.M} (hf : f ∈ F.grading q) :

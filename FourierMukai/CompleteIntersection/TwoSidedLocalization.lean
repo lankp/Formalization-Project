@@ -3,22 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.TwoSidedTensor
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorChange
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsCompShift
-import FourierMukai.ForStacks.Homology.Tor.DerivedUnitRetract
+module
+
+public import FourierMukai.CompleteIntersection.TwoSidedTensor
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorChange
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsCompShift
+public import FourierMukai.ForStacks.Homology.Tor.DerivedUnitRetract
 
 /-!
 # The localization morphism for the tensor product over the right action
 
 Let `R → S` be a homomorphism of commutative `k`-algebras, with `R` flat over `k`.  For `P`
-in `D(R ⊗[k] R)` let $P_S = S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S$ be its extension of
-scalars to `D(S ⊗[k] S)`, and let `M` be a K-flat complex of `R`-modules.  This file constructs the
-associativity isomorphism
+in `D(R ⊗[k] R)` let $P_S$ be its derived extension of scalars to `D(S ⊗[k] S)`, which is
+$S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S$ if `S` is flat over `k`
+(`bimoduleExtendIsoTwoSidedTensor`), and let `M` be a K-flat complex of `R`-modules.  This file
+constructs the associativity isomorphism
 $$(S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S) \otimes^{\mathbf L}_S (S \otimes_R M) \cong
 S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S \otimes^{\mathbf L}_R M$$
 of `D(S)` and the localization morphism from
-$S \otimes^{\mathbf L}_R (P \otimes^{\mathbf L}_R M)$ to its right-hand side, both natural in `P`.
+$S \otimes^{\mathbf L}_R (P \otimes^{\mathbf L}_R M)$ to $P_S \otimes^{\mathbf L}_R M$, both natural
+in `P`.
 If `R → S` is a flat epimorphism, for example a localization, the localization morphism is an
 isomorphism for `P = R` and for `P = R[n]`, because $S \otimes_R S \cong S$
 ([Lan26l, proof of Lemma 5.2]).
@@ -38,6 +42,8 @@ isomorphism for `P = R` and for `P = R[n]`, because $S \otimes_R S \cong S$
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.2.
 -/
+
+@[expose] public section
 
 open CategoryTheory CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
   StacksDraft.DerivedExtensionScalarsComp
@@ -69,17 +75,17 @@ local notation "inr" X:arg Y:arg =>
 lemma extendLeft_comp_includeRight :
     (extendLeft k R S R).toRingHom.comp (inr R R) = inr S R := by
   ext
-  simp [extendLeft]
+  simp
 
 lemma extendRight_comp_includeLeft :
     (extendRight k R S S).toRingHom.comp (inl S R) = inl S S := by
   ext
-  simp [extendRight]
+  simp
 
 lemma extendRight_comp_includeRight :
     (extendRight k R S S).toRingHom.comp (inr S R) = (inr S S).comp (algebraMap R S) := by
   ext
-  simp [extendRight]
+  simp
 
 /-- The extension of scalars of bimodules along `R ⊗[k] R → S ⊗[k] R → S ⊗[k] S`. -/
 def bimoduleExtendCompIso :
@@ -98,7 +104,8 @@ section Localization
 variable {M : CochainComplex (ModuleCat.{u} R) ℤ} (hM : M.KFlat)
 
 /-- The functor $K \mapsto K \otimes^{\mathbf L}_R M$ from `D(S ⊗[k] S)` to `D(S)`: the right action
-of `S` on `K` is restricted to `R`. -/
+of `S` on `K` is restricted to `R`.  An abbreviation, so that the shift of a composite of functors
+of derived categories applies. -/
 abbrev restrictRightTensor (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     DerivedCategory (ModuleCat.{u} (S ⊗[k] S)) ⥤ DerivedCategory (ModuleCat.{u} S) :=
   (ModuleCat.restrictScalars.{u, u, u} (extendRight k R S S).toRingHom).mapDerivedCategory ⋙
@@ -146,7 +153,8 @@ instance instCommShiftExtendLeftTensorIsoHom :
 
 variable (R) in
 /-- The morphism $X \to X \otimes^{\mathbf L}_R S$ of `D(S ⊗[k] R)`, natural in `X`: the unit of the
-extension of scalars along `S ⊗[k] R → S ⊗[k] S`. -/
+extension of scalars along `S ⊗[k] R → S ⊗[k] S`.  An abbreviation, so that the compatibility of the
+unit with the shifts applies. -/
 abbrev extendRightUnit :
     𝟭 (DerivedCategory (ModuleCat.{u} (S ⊗[k] R))) ⟶
       (totalDerivedExtensionScalars.{u, u, u} (extendRight k R S S).toRingHom).functor ⋙
@@ -154,8 +162,10 @@ abbrev extendRightUnit :
   (restrictAdjunction (extendRight k R S S).toRingHom).unit
 
 /-- **The localization morphism**, natural in `P`, from
-$S \otimes^{\mathbf L}_R (P \otimes^{\mathbf L}_R M)$ to
-$S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S \otimes^{\mathbf L}_R M$ in `D(S)`. -/
+$S \otimes^{\mathbf L}_R (P \otimes^{\mathbf L}_R M)$ to $P_S \otimes^{\mathbf L}_R M$ in `D(S)`,
+where $P_S$ is the derived extension of scalars of `P` along `R ⊗[k] R → S ⊗[k] S`.  If `S` is flat
+over `k`, then $P_S \cong S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S$
+(`bimoduleExtendIsoTwoSidedTensor`). -/
 def twoSidedLocalization :
     (bimoduleTensor k R).flip.obj (DerivedCategory.Q.obj M) ⋙ derivedExtend R S ⟶
       bimoduleExtend k R S ⋙ restrictRightTensor k S M :=
@@ -187,7 +197,7 @@ lemma isPushout_leftAction :
       CommRingCat.ofHom (Algebra.TensorProduct.lmul' k (S := R)).toRingHom = 𝟙 _ :=
     CommRingCat.hom_ext (lmul'_comp_includeLeft k R)
   have h₂ : CommRingCat.ofHom (inl S R) ≫ CommRingCat.ofHom (leftAction k R S).toRingHom = 𝟙 _ :=
-    CommRingCat.hom_ext (RingHom.ext fun s ↦ by simp [leftAction])
+    CommRingCat.hom_ext (RingHom.ext fun s ↦ by simp)
   refine (IsPushout.of_top (h₁₁ := CommRingCat.ofHom (algebraMap R S))
     (v₁₁ := CommRingCat.ofHom (inl R R)) (v₁₂ := CommRingCat.ofHom (inl S R)) ?_ ?_
       (isPushout_extendLeft k R S R)).flip
@@ -196,7 +206,7 @@ lemma isPushout_leftAction :
   · refine CommRingCat.hom_ext (congrArg AlgHom.toRingHom (show (leftAction k R S).comp
       (extendLeft k R S R) = (IsScalarTower.toAlgHom k R S).comp
         (Algebra.TensorProduct.lmul' k (S := R)) from ?_))
-    ext <;> simp [leftAction, extendLeft]
+    ext <;> simp
 
 lemma flat_extendLeft [Module.Flat R S] : (extendLeft k R S R).toRingHom.Flat :=
   RingHom.Flat.tensorProductMap (f := IsScalarTower.toAlgHom k R S) (g := AlgHom.id k R)
@@ -227,7 +237,7 @@ lemma isPushout_leftAction_extendRight :
   · refine CommRingCat.hom_ext (congrArg AlgHom.toRingHom (show (AlgHom.id k S).comp
       (leftAction k R S) = (Algebra.TensorProduct.lmul' k (S := S)).comp
         (extendRight k R S S) from ?_))
-    ext <;> simp [leftAction, extendRight]
+    ext <;> simp
 
 variable [Module.Flat R S]
 
@@ -236,15 +246,17 @@ def extendLeftDiagonalIso :
     (totalDerivedExtensionScalars.{u, u, u} (extendLeft k R S R).toRingHom).functor.obj
         (diagonal k R) ≅
       DerivedCategory.Q.obj (retractComplex (leftAction k R S).toRingHom) :=
-  @asIso _ _ _ _ _ ((totalDerivedExtensionScalars.{u, u, u}
-      (extendLeft k R S R).toRingHom).isIso_comparison_app_of_flat (flat_extendLeft k S)
-        (diagonalComplex k R)) ≪≫
+  haveI := (totalDerivedExtensionScalars.{u, u, u}
+    (extendLeft k R S R).toRingHom).isIso_comparison_app_of_flat (flat_extendLeft k S)
+      (diagonalComplex k R)
+  (asIso ((totalDerivedExtensionScalars.{u, u, u}
+      (extendLeft k R S R).toRingHom).comparison.app (diagonalComplex k R)) :) ≪≫
     DerivedCategory.Q.mapIso (extendRetractComplexIso (isPushout_leftAction k S))
 
 /-- The morphism
 $S \otimes^{\mathbf L}_R R \to S \otimes^{\mathbf L}_R R \otimes^{\mathbf L}_R S$ is an
 isomorphism for a flat epimorphism `R → S`, because $S \otimes_R S \cong S$. -/
-lemma isIso_extendRightUnit_app_diagonal :
+private lemma isIso_extendRightUnit_app_diagonal :
     IsIso ((extendRightUnit k R S).app ((totalDerivedExtensionScalars.{u, u, u}
       (extendLeft k R S R).toRingHom).functor.obj (diagonal k R))) :=
   (NatTrans.isIso_app_iff_of_iso _ (extendLeftDiagonalIso k S)).2

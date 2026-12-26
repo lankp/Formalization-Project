@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExt
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomCocycle
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSectionsCocycle
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictHomComplex
+module
+
+public import FourierMukai.CompleteIntersection.SheafExt
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomCocycle
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSectionsCocycle
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictHomComplex
 
 /-!
 # Sections of sheaf Ext on an affine open subset, through cocycles
@@ -36,6 +38,8 @@ the first to the second.
 * [Lan26l], §2.6
 * [Stacks, Tags 01XB, 08DL, 0B6A]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 open Stacks.Cohomology.RightDerivedCoEdge (homologyToMapHomology)

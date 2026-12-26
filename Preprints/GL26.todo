@@ -17,6 +17,6 @@ rem_abstract_nonsense_for_base_change4_refinements	nothing to state	Remark 7.23 
 10.3	nothing to state	Remark 10.3: bibliographic
 remark_10_6_bergh_schnurer	nothing to state	Remark 10.6, the comparison with [Bergh–Schnürer 2020, Proposition 4.9]: commentary
 12.6	nothing to state	Remark 12.6: announces forthcoming work on singularity categories
-cmp_rem_enhanced_no_enhanced_lift	open	Remark C.5: that the adjunction of Example-Claim C.4 does not lift to the enhanced integral transforms, by [Ben-Zvi–Francis–Nadler 2010, Theorem 1.2(2)]; needs `k`-linear stable ∞-categories, which neither Mathlib nor AxiomMath has
-cmp_rem_enhanced_not_determined_by_enhancements	open	Remark C.5: that the compatibilities of Proposition 10.5 and Remark 10.7 cannot be determined strictly from enhancements; needs the enhanced lift of the line above.  That kernels alone do not determine units, counits or mates is stated
+cmp_rem_enhanced_no_enhanced_lift	open	Remark C.5: that the adjunction of Example-Claim C.4 does not lift to the enhanced integral transforms, by [Ben-Zvi–Francis–Nadler 2010, Theorem 1.2(2)]; outside the scope of the formalization; needs `k`-linear stable ∞-categories, which neither Mathlib nor AxiomMath has
+cmp_rem_enhanced_not_determined_by_enhancements	open	Remark C.5: that the compatibilities of Proposition 10.5 and Remark 10.7 cannot be determined strictly from enhancements; outside the scope of the formalization, with the line above.  That kernels alone do not determine units, counits or mates is stated
 cmp_rem_enhanced_anno_logvinenko	nothing to state	Remark C.5: the comparison with [Anno–Logvinenko 2012, Theorems 3.1 and 3.2]: commentary

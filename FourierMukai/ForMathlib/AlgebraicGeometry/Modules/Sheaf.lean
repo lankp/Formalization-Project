@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Modules.Sheaf
+module
+
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
 # Global sections of modules on a scheme
@@ -17,6 +19,8 @@ import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 scheme, sheaf of modules, global sections
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 

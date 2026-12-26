@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.Duality.Domination
-import FourierMukai.Duality.RepresentedCoherent
-import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingComplexOfCharts
-import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekEtale
-import StacksFrontier.AlgebraicGeometry.NagataCompactification.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.Duality.Domination
+public import FourierMukai.Duality.RepresentedCoherent
+public import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingComplexOfCharts
+public import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekEtale
+public import StacksFrontier.AlgebraicGeometry.NagataCompactification.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
 
 /-!
 # The upper shriek functor of a morphism of schemes and of the algebraic spaces it represents
@@ -27,6 +29,8 @@ of the derived direct image of a compactification.
 
 ## Main results
 
+* `FourierMukai.Duality.nonempty_representedShriek_iso_of_fac`: the comparison for a
+  compactification of `g` in the site and an arbitrary compactification of `h_g`.
 * `FourierMukai.Duality.nonempty_representedShriek_iso`: the comparison for arbitrary
   compactifications of `g₀` and of `h_g`.
 * `FourierMukai.Duality.nonempty_upperShriek_representedSpaceMap_iso_pullQc`: `h_g^! ≅ Lh_g^*`
@@ -41,7 +45,7 @@ of the derived direct image of a compactification.
 * [Stacks Project, Tag 0FWI](https://stacks.math.columbia.edu/tag/0FWI)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.Space
@@ -58,9 +62,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
-  SheafOfModules.instAbelian
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -78,7 +80,7 @@ def representedCompactification {T' Tb T : BigFppfOver B S hS} {g : T' ⟶ T} (g
   fac := ObjectProperty.hom_ext _
     ((yoneda.map_comp gj gp).symm.trans (congrArg yoneda.map h))
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {T' Tb T : BigFppfOver B S hS} {g : T' ⟶ T}
+variable {T' Tb T : BigFppfOver B S hS} {g : T' ⟶ T}
   (gj : T' ⟶ Tb) (gp : Tb ⟶ T)
   (hj : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map gj))
   [AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map gp)] (h : gj ≫ gp = g)
@@ -87,9 +89,9 @@ variable (hZ : B.Contains (⊤_ Scheme.{u})) {T' Tb T : BigFppfOver B S hS} {g :
   [CompactSpace ((BigFppfOver.toScheme B S hS).obj Tb)]
   [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj Tb)]
   (hTqc : IsQuasiCompactSpace B S hS (representedSpace T).1)
-  (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ (representedSpace T).1)
+  (hTqs : IsQuasiSeparatedSpace (representedSpace T))
   (hTbqc : IsQuasiCompactSpace B S hS (representedSpace Tb).1)
-  (hTbqs : IsAbsolutelyQuasiSeparated B S hS hZ (representedSpace Tb).1)
+  (hTbqs : IsQuasiSeparatedSpace (representedSpace Tb))
 
 /-- Under the equivalences of [Stacks, Tag 071Q], the functor `g_j₀^* ∘ g_p₀^×` of schemes
 corresponds to `h_g^! = Lh_{g_j}^* ∘ h_{g_p}^×`: the right adjoints correspond by
@@ -104,8 +106,41 @@ def representedShriekIso :
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (representedQuasicoherentDerivedPullbackIso gj) ≪≫
     (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (representedRightAdjointIso hZ gp hTbqc hTbqs hTqc hTqs) _ ≪≫
+    Functor.isoWhiskerRight (representedRightAdjointIso B.contains_terminal gp hTbqc hTbqs hTqc
+      hTqs) _ ≪≫
     Functor.associator _ _ _
+
+/-- **Upper shriek functors for a compactification in the site.**  Let `g = g_p ∘ g_j` in the site
+with `g_j` an open immersion and `g_p` proper on the underlying schemes, all of them quasi-compact
+and quasi-separated and `T₀` Noetherian.  For every compactification `c` of `h_g`, the functors
+`g_j₀^* ∘ g_p₀^×` and `h_g^!` correspond under the equivalences of [Stacks, Tag 071Q]. -/
+theorem nonempty_representedShriek_iso_of_fac {T' Tb T : BigFppfOver B S hS} {g : T' ⟶ T}
+    (gj : T' ⟶ Tb) (gp : Tb ⟶ T)
+    [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
+    [CompactSpace ((BigFppfOver.toScheme B S hS).obj Tb)]
+    [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj Tb)]
+    [CompactSpace ((BigFppfOver.toScheme B S hS).obj T')]
+    [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj T')]
+    (hj : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map gj))
+    [AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map gp)] (h : gj ≫ gp = g)
+    (c : Compactification (representedSpaceMap B S hS g)) :
+    Nonempty ((Stacks.Duality.twistedInverseImage ((BigFppfOver.toScheme B S hS).map gp)
+          (Stacks.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs _) ⋙
+        Stacks.Duality.quasiCoherentDerivedPullback' ((BigFppfOver.toScheme B S hS).map gj)) ⋙
+          (representedDualityQuasicoherentDerivedEquivalence B S hS T').functor ≅
+      (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor ⋙
+        upperShriek c (isNoetherian_yoneda_of_isNoetherian T).1
+          (isNoetherian_yoneda_of_isNoetherian T).2.1) := by
+  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
+    isNoetherian_yoneda_of_isNoetherian T
+  have hqs (U : BigFppfOver B S hS) [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U)] :
+      IsQuasiSeparatedSpace (representedSpace U) :=
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal U).2
+      inferInstance
+  obtain ⟨e⟩ := nonempty_upperShriek_iso (representedCompactification gj gp hj inferInstance h) c
+    hTN (isQuasiCompactSpace_yoneda_obj B S hS inferInstance) (hqs T')
+  exact ⟨representedShriekIso gj gp hj h hTN.1 hTN.2.1
+    (isQuasiCompactSpace_yoneda_obj B S hS inferInstance) (hqs Tb) ≪≫ Functor.isoWhiskerLeft _ e⟩
 
 /-- **Upper shriek functors of schemes and of algebraic spaces.**  Let `g : T' ⟶ T` be a morphism of
 the site whose underlying morphism of schemes `g₀` is separated and of finite type, with `T₀`
@@ -123,10 +158,8 @@ theorem nonempty_representedShriek_iso {T' T : BigFppfOver B S hS} (g : T' ⟶ T
           (Stacks.Duality.ftsHomToBase ((BigFppfOver.toScheme B S hS).map g)) j ⋙
         (representedDualityQuasicoherentDerivedEquivalence B S hS T').functor ≅
       (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor ⋙
-        upperShriek c (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T).1
-          (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T).2.1) := by
-  have hTN : Space.IsNoetherian B S hS hZ (representedSpace T).1 :=
-    isNoetherian_yoneda_of_isNoetherian T
+        upperShriek c (isNoetherian_yoneda_of_isNoetherian T).1
+          (isNoetherian_yoneda_of_isNoetherian T).2.1) := by
   have : CompactSpace j.space := QuasiCompact.compactSpace_of_compactSpace j.toBase
   have : IsLocallyNoetherian j.space := LocallyOfFiniteType.isLocallyNoetherian j.toBase
   have : AlgebraicGeometry.IsNoetherian j.space := {}
@@ -157,18 +190,7 @@ theorem nonempty_representedShriek_iso {T' T : BigFppfOver B S hS} (g : T' ⟶ T
     inferInstanceAs (CompactSpace j.space)
   have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj Tb) :=
     inferInstanceAs (QuasiSeparatedSpace j.space)
-  have hTb : IsQuasiCompactSpace B S hS (representedSpace Tb).1 :=
-    isQuasiCompactSpace_yoneda_obj B S hS inferInstance
-  have hTb' : IsAbsolutelyQuasiSeparated B S hS hZ (representedSpace Tb).1 :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ Tb).2 inferInstance
-  have hT' : IsQuasiCompactSpace B S hS (representedSpace T').1 :=
-    isQuasiCompactSpace_yoneda_obj B S hS inferInstance
-  have hT'' : IsAbsolutelyQuasiSeparated B S hS hZ (representedSpace T').1 :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ T').2 inferInstance
-  obtain ⟨e⟩ := nonempty_upperShriek_iso (representedCompactification gj gp hgj hgp hg) c hTN
-    hT' hT''
-  exact ⟨representedShriekIso hZ gj gp hgj hg hTN.1 hTN.2.1 hTb hTb' ≪≫
-    Functor.isoWhiskerLeft _ e⟩
+  exact nonempty_representedShriek_iso_of_fac gj gp hgj hg c
 
 /-- **The upper shriek functor of an étale morphism of schemes** ([Stacks, Tag 0FWI]).  Let
 `g : T' ⟶ T` be a morphism of the site whose underlying morphism of schemes `g₀` is étale, separated
@@ -181,7 +203,7 @@ theorem nonempty_upperShriek_representedSpaceMap_iso_pullQc {T' T : BigFppfOver 
     [AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g)]
     [Etale ((BigFppfOver.toScheme B S hS).map g)]
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map g)]
-    (hTN : Space.IsNoetherian B S hS hZ (representedSpace T).1)
+    (hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1)
     (c : Compactification (representedSpaceMap B S hS g))
     (E : (Dqc (representedSpace T)).FullSubcategory) (hE : DplusQc (representedSpace T) E.obj) :
     Nonempty ((upperShriek c hTN.1 hTN.2.1).obj E ≅
@@ -192,7 +214,7 @@ theorem nonempty_upperShriek_representedSpaceMap_iso_pullQc {T' T : BigFppfOver 
     quasiSeparatedSpace_of_quasiSeparated ((BigFppfOver.toScheme B S hS).map g)
   obtain ⟨j, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace
     ((BigFppfOver.toScheme B S hS).map g)
-  obtain ⟨e⟩ := nonempty_representedShriek_iso hZ g j c
+  obtain ⟨e⟩ := nonempty_representedShriek_iso g j c
   let Φ := representedDualityQuasicoherentDerivedEquivalence B S hS T
   let Φ' := representedDualityQuasicoherentDerivedEquivalence B S hS T'
   let f := Stacks.Duality.ftsHomToBase ((BigFppfOver.toScheme B S hS).map g)

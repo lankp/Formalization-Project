@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.RightDerivedSections
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.BaseRingLinear
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
-import StacksFrontier.CategoryTheory.Functor.Derived.RightDerivedLinear
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomAdditive
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.GlobalDerivedHomDegreeNaturality
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.HomFromStructureSheafLinear
+module
+
+public import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.RightDerivedSections
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.BaseRingLinear
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+public import StacksFrontier.CategoryTheory.Functor.Derived.RightDerivedLinear
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomAdditive
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.GlobalDerivedHomDegreeNaturality
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.HomFromStructureSheafLinear
 
 /-!
 # The cohomology of the derived sheaf hom computes morphisms, linearly over global functions
@@ -63,6 +65,8 @@ homology functors are linear.
 
 * [Stacks, Tags 0B6A, 0B6E]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.Cohomology.ModuleSections

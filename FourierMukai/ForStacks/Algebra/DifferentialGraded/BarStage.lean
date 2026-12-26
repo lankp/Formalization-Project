@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.DifferentialGraded.LeftModule
-import StacksFrontier.Algebra.DifferentialGraded.Module.AbsoluteTensorModule
-import StacksFrontier.Algebra.DifferentialGraded.Module.DegreeZeroAlgebra
+module
+
+public import StacksFrontier.Algebra.DifferentialGraded.LeftModule
+public import StacksFrontier.Algebra.DifferentialGraded.Module.AbsoluteTensorModule
+public import StacksFrontier.Algebra.DifferentialGraded.Module.DegreeZeroAlgebra
 
 /-!
 # The module $\Sigma\widetilde A\otimes Y$
@@ -37,6 +39,8 @@ construction of [Avr98, Construction 3.1.4].
 bar construction, differential graded module
 -/
 
+@[expose] public section
+
 universe u
 
 open DirectSum
@@ -47,7 +51,8 @@ namespace DifferentialGradedModule
 variable {R : Type u} [CommRing R]
 
 /-- A graded `R`-module with a differential of degree one and square zero, as a differential graded
-module over the ground ring `R` in degree zero. -/
+module over the ground ring `R` in degree zero.  An abbreviation, so that its elements are those of
+the given module, with the operations found for that. -/
 noncomputable abbrev ofComplex {M : Type u} [AddCommGroup M] [Module R M] (ℳ : ℤ → Submodule R M)
     [Decomposition ℳ] (d : M →ₗ[R] M) (hdd : d ∘ₗ d = 0) (hd : ∀ n, ∀ x ∈ ℳ n, d x ∈ ℳ (n + 1)) :
     DifferentialGradedModule.{u, u, u} (DifferentialGradedAlgebra.degreeZero R R) :=
@@ -159,7 +164,8 @@ theorem unitRange_le_ker_d : unitRange A ≤ LinearMap.ker A.d := fun a ha ↦ b
   rw [LinearMap.mem_ker, map_smul, d_one, smul_zero]
 
 variable (A) in
-/-- The complex $\widetilde A=\operatorname{Coker}(R\to A)$ of [Avr98, Construction 3.1.4]. -/
+/-- The complex $\widetilde A=\operatorname{Coker}(R\to A)$ of [Avr98, Construction 3.1.4].  An
+abbreviation, so that its elements are those of the quotient `A.A ⧸ unitRange A`. -/
 noncomputable abbrev unitCokernel :
     DifferentialGradedModule.{u, u, u} (DifferentialGradedAlgebra.degreeZero R R) :=
   letI : Decomposition (Submodule.quotientGrading A.grading (unitRange A)) :=
@@ -193,7 +199,8 @@ theorem d_smul_eq_signMap (a : A.A) (y : Y.M) :
     | add y y' hy hy' => simp only [smul_add, map_add, hy, hy']; abel
     | @homogeneous q y => rw [Y.leibniz p q a y a.2 y.2, signMap_of_mem a.2, smul_assoc]
 
-/-- The complex underlying a left differential graded module. -/
+/-- The complex underlying a left differential graded module.  An abbreviation, so that its elements
+are those of the module, with the operations found for that. -/
 noncomputable abbrev toBase : DifferentialGradedModule.{u, u, u} (degreeZero R R) :=
   ofComplex Y.grading Y.d Y.d_comp_d Y.d_mem
 
@@ -281,7 +288,8 @@ theorem barStageAct_mul (a b : A.A) :
     simp only [LinearMap.comp_apply, barStageAct_tmul, map_sub, signMap_mul, mul_assoc, mul_smul]
     abel
 
-/-- The left action of `A` on $\Sigma\widetilde A\otimes_RY$. -/
+/-- The left action of `A` on $\Sigma\widetilde A\otimes_RY$.  An abbreviation, so that it unfolds
+when it is declared as an instance. -/
 noncomputable abbrev barStageModule : Module A.A ((A.A ⧸ unitRange A) ⊗[R] Y.M) :=
   Module.compHom _ ({ toFun := barStageAct Y
                       map_one' := barStageAct_one Y
@@ -289,7 +297,8 @@ noncomputable abbrev barStageModule : Module A.A ((A.A ⧸ unitRange A) ⊗[R] Y
                       map_zero' := map_zero _
                       map_add' := map_add _ } : A.A →+* Module.End R _)
 
-/-- The complex $\Sigma\widetilde A\otimes_RY$. -/
+/-- The complex $\Sigma\widetilde A\otimes_RY$.  An abbreviation, so that its elements are those of
+the tensor product `(A.A ⧸ unitRange A) ⊗[R] Y.M`. -/
 noncomputable abbrev barStageBase : DifferentialGradedModule.{u, u, u} (degreeZero R R) :=
   absoluteTensorModule ((unitCokernel A).shift 1) Y.toBase
 

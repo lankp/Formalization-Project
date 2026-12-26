@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleCompositionUnitComplex
-import FourierMukai.CompleteIntersection.BimoduleTensorShift
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorUnit
-import StacksFrontier.Homology.Tor.FlatExtendRestrictCounitComplex
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleCompositionUnitComplex
+public import FourierMukai.CompleteIntersection.BimoduleTensorShift
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorUnit
+public import StacksFrontier.Homology.Tor.FlatExtendRestrictCounitComplex
 
 /-!
 # The diagonal bimodule is a unit for the composition of bimodules
@@ -31,6 +33,8 @@ unit isomorphism of `Q` is the unit isomorphism `R ⊗ᴸ_R N ≅ N` of [Lan26l,
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
 

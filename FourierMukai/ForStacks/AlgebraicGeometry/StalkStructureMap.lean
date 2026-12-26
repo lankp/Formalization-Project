@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
+module
+
+public import FourierMukai.CompleteIntersection.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
 
 /-!
 # The local rings and residue fields of a scheme over a field, as algebras over the field
@@ -25,6 +27,8 @@ $\kappa(x)$ a $k$-algebra,
 * `AlgebraicGeometry.Scheme.stalkStructureMap_eq_comp`: the map $k \to \mathcal{O}_{X,x}$ is
   $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at $x$.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 

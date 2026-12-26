@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedDuality.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Monoidal.InvertibleTransport
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.EssentiallySmallDerivedDualAdjunction
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.InvertibleObjectsTFAE
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedDuality.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.CategoryTheory.Monoidal.InvertibleTransport
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.EssentiallySmallDerivedDualAdjunction
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.InvertibleObjectsTFAE
 
 /-!
 # Invertible objects of `D(𝒪_X)` and the model of the small étale site
@@ -36,7 +38,7 @@ object of the model it corresponds to is.
 * [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory
 

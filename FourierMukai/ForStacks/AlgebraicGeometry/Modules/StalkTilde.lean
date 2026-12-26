@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.AlgebraicGeometry.ResidueField
-import StacksFrontier.AlgebraicGeometry.Divisors.ReflexiveEquivalence.StalkDescent
-import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionCriteria.ComplementTildeStalk
-import StacksFrontier.AlgebraicGeometry.Modules.RestrictStalkDepth
-import StacksFrontier.Homology.ExtendScalars.Localization
+module
+
+public import FourierMukai.ForMathlib.AlgebraicGeometry.ResidueField
+public import StacksFrontier.AlgebraicGeometry.Divisors.ReflexiveEquivalence.StalkDescent
+public import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionCriteria.ComplementTildeStalk
+public import StacksFrontier.AlgebraicGeometry.Modules.RestrictStalkDepth
+public import StacksFrontier.Homology.ExtendScalars.Localization
 
 /-!
 # Stalks of a module which is associated with a module on an affine open
@@ -40,6 +42,8 @@ along `(Spec.stalkIso R x).inv ≫ inv (j.stalkMap x)`.
 
 * [Stacks, Tag 01HV]
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 open Stacks.AlgebraicGeometry.ReflexiveEquivalence Stacks.Algebraization

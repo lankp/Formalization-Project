@@ -3,9 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.Locus.Space
-import FourierMukai.Perfectness.Locus.TorAmplitudeAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeDualizingComplexUniqueness
+module
+
+public import FourierMukai.Perfectness.Locus.Space
+public import FourierMukai.Perfectness.Locus.TorAmplitudeAffine
 
 /-!
 # The perfect locus and bounded Tor-amplitude on an algebraic space
@@ -41,7 +42,7 @@ locus of `C`.
 perfect locus, Tor-amplitude, perfect complex, pseudo-coherent, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -73,18 +74,6 @@ def torAmplitudeLocus (n : ℤ) : Set (points B S hS Z.1) :=
 theorem torAmplitudeLocus_antitone : Antitone (torAmplitudeLocus C) :=
   fun _ _ h _ ⟨T, e, hT, he, hz, ha⟩ ↦ ⟨T, e, hT, he, hz, ha.mono B S hS h⟩
 
-/-- The pullbacks of `C` along the two composites of a commutative square are isomorphic. -/
-def pullPullIso {W T U Z : AlgebraicSpaces B S hS} {a : W ⟶ T} {e : T ⟶ Z} {g : W ⟶ U} {s : U ⟶ Z}
-    (h : a ≫ e = g ≫ s)
-    (C : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS Z.1 Z.2)) :
-    (smallEtaleDerivedModulePullback B S hS a).obj
-        ((smallEtaleDerivedModulePullback B S hS e).obj C) ≅
-      (smallEtaleDerivedModulePullback B S hS g).obj
-        ((smallEtaleDerivedModulePullback B S hS s).obj C) :=
-  (smallEtaleDerivedModulePullbackCompIso B S hS a e).app C ≪≫
-    (smallEtaleDerivedModulePullbackCongr B S hS h).app C ≪≫
-    ((smallEtaleDerivedModulePullbackCompIso B S hS g s).app C).symm
-
 /-- **Affine étale charts of a flat morphism at a point**: for `e : h_T ⟶ Z` flat and `t ∈ |h_T|`,
 there are affine étale `s : h_U ⟶ Z` and `a : h_W ⟶ h_T` and a flat `g : W ⟶ U` over `e`, with a
 point of `h_W` over `t` ([Stacks, Tag 03FX], [Stacks, Tag 03H4]). -/
@@ -97,31 +86,18 @@ theorem exists_affine_etale_square_at_point {T : BigFppfOver B S hS} (e : yoneda
       IsEtale B S hS s ∧ Flat ((BigFppfOver.toScheme B S hS).map a) ∧
       Flat ((BigFppfOver.toScheme B S hS).map g) ∧ yoneda.map a ≫ e = yoneda.map g ≫ s ∧
       pointsMap B S hS _ (yoneda.map a) w = t := by
-  obtain ⟨U, s, hUa, hs, u, hu⟩ :=
-    exists_affine_etale_chart_at_point B S hS Z.1 Z.2 (pointsMap B S hS _ e t)
-  have hP := isAlgebraicSpace_pullback B S hS e s (isAlgebraicSpace_yoneda B S hS T)
-    (isAlgebraicSpace_yoneda B S hS U) Z.2
-  obtain ⟨p, hp, -⟩ := exists_point_of_isPullback_presheaf B S hS
-    (IsPullback.of_hasPullback e s) t u hu.symm
-  obtain ⟨W, a, hWa, ha, w, hw⟩ := exists_affine_etale_chart_at_point B S hS _ hP p
-  let a' : W ⟶ T := yoneda.preimage (a ≫ pullback.fst e s)
-  let g : W ⟶ U := yoneda.preimage (a ≫ pullback.snd e s)
-  have ha' : yoneda.map a' = a ≫ pullback.fst e s := yoneda.map_preimage _
-  have hg : yoneda.map g = a ≫ pullback.snd e s := yoneda.map_preimage _
-  have hsq : yoneda.map a' ≫ e = yoneda.map g ≫ s := by
-    rw [ha', hg, Category.assoc, Category.assoc, pullback.condition]
+  obtain ⟨U, W, s, a, g, w, hUa, hWa, hs, ha, hsq, hw⟩ := exists_affine_etale_charts_over
+    (ObjectProperty.homMk e : (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ :
+      AlgebraicSpaces B S hS) ⟶ Z) t
+  obtain ⟨a, rfl⟩ := yoneda.map_surjective a
   have := isMultiplicative_presheaf_etale B S hS
-  have haet : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map a') := ha' ▸
-    MorphismProperty.comp_mem _ _ _ ha
-      (MorphismProperty.of_isPullback (IsPullback.of_hasPullback e s).flip hs)
   have hid (V : BigFppfOver B S hS) : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (𝟙 (yoneda.obj V)) := MorphismProperty.id_mem _ _
-  refine ⟨U, W, s, a', g, w, hUa, hWa, isEtale_of_presheaf_etale B S hS hs, ?_,
-    he W U (yoneda.map a') s g haet hs hsq.symm, hsq, by rw [ha', pointsMap_comp_apply, hw, hp]⟩
-  exact isFlat_of_isEtale B S hS (isEtale_of_presheaf_etale B S hS haet) W T (𝟙 _) (𝟙 _) a'
-    (hid _) (hid _) (by simp)
+  exact ⟨U, W, s, a, g, w, hUa, hWa, hs,
+    isFlat_of_isEtale B S hS ha W T (𝟙 _) (𝟙 _) a (hid _) (hid _) (by simp),
+    he W U (yoneda.map a) s g ((isEtale_iff_presheaf_of_yoneda B S hS _).1 ha)
+      ((isEtale_iff_presheaf_of_yoneda B S hS s).1 hs) hsq.symm, hsq, hw⟩
 
 /-- **Étale neighborhoods in the locus `V_n`** ([Nee23, Lemma 5.14]): let `C ∈ D_qc(Z)` be
 pseudo-coherent with `Hⁱ(C) = 0` for `i < n`.  Every point of `V_n` lies in the image of an étale
@@ -152,32 +128,24 @@ theorem exists_etale_isPerfect_of_mem_torAmplitudeLocus (hCq : QcohDerived B S h
   have hW := HasTorAmplitudeGE.of_iso B S hS (hasTorAmplitudeGE_pull_of_flat B S hS _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ eS C hCq)
     (isPseudoCoherent_smallEtaleDerivedModulePullback eS C hCpc) a ha n hT)
-    (pullPullIso hcomm C)
-  let x := pointsToScheme B S hS W w
+    ((smallEtaleDerivedPullbackSquareIso B S hS sS eS _ _ hcomm.symm).app C)
   obtain ⟨f, hf, hperf, hamp⟩ := exists_basicOpen_isPerfect_of_hasTorAmplitudeGE B S hS _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ sS C hCq) g hg
     (isPseudoCoherent_smallEtaleDerivedModulePullback sS C hCpc) n
     (isGE_smallEtaleDerivedModulePullback_obj_of_isEtale sS hs C n hCn) hW
-    ((isAffineOpen_top _).primeIdealOf ⟨x, trivial⟩).asIdeal
-  set D := ((BigFppfOver.toScheme B S hS).obj U).basicOpen f
-  have : AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (openSubHom U D)) := by
-    rw [toScheme_map_openSubHom]; exact inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι _))
+    ((isAffineOpen_top _).primeIdealOf ⟨pointsToScheme B S hS W w, trivial⟩).asIdeal
+  let D := ((BigFppfOver.toScheme B S hS).obj U).basicOpen f
   let c := (smallEtaleDerivedModulePullbackCompIso B S hS
       (representedSpaceMap B S hS (openSubHom U D)) sS).app C ≪≫
     (smallEtaleDerivedModulePullbackCongr B S hS (ObjectProperty.hom_ext _ rfl)).app C
+  let V : SmallEtale B S hS Z.1 := ⟨.mk s, (isEtale_iff_presheaf_of_yoneda B S hS s).1 hs⟩
   refine ⟨openSub U D, yoneda.map (openSubHom U D) ≫ s, isAffine_openSub_basicOpen B S hS f,
-    isEtale_yoneda_map_comp_of_isOpenImmersion B S hS
-      ⟨CostructuredArrow.mk s, (isEtale_iff_presheaf_of_yoneda B S hS _).1 hs⟩ (openSubHom U D), ?_,
+    isEtale_of_presheaf_etale B S hS (openChart B S hS Z.1 V D).property, ?_,
     RingedSite.IsPerfect.of_iso _ hperf c, hamp.of_iso B S hS c⟩
-  have hgx : (BigFppfOver.toScheme B S hS).map g x ∈ D :=
-    mem_basicOpen_of_notMem_comap_primeIdealOf _ x f hf
-  obtain ⟨y, hy⟩ := mem_range_pointsMap_yoneda_map B S hS (openSubHom U D)
-    (pointsMap B S hS _ (yoneda.map g) w) (by
-      rw [pointsToScheme_pointsMap_yoneda, toScheme_map_openSubHom]
-      exact (Scheme.Opens.range_ι D).symm.subset hgx)
-  refine ⟨y, ?_⟩
-  rw [pointsMap_comp_apply, hy, ← pointsMap_comp_apply, ← hsq, pointsMap_comp_apply]
+  rw [← pointsMap_comp_apply, hsq, pointsMap_comp_apply]
+  refine (range_pointsMap_openChart V D).symm.subset ⟨_, ?_, rfl⟩
+  rw [Set.mem_preimage, pointsToScheme_pointsMap_yoneda]
+  exact mem_basicOpen_of_notMem_comap_primeIdealOf _ _ f hf
 
 /-- **The locus `V_n` is open** ([Nee23, Lemma 5.14]), for `C ∈ D_qc(Z)` pseudo-coherent with
 `Hⁱ(C) = 0` for `i < n`. -/
@@ -228,11 +196,11 @@ theorem range_pointsMap_subset_iUnion_torAmplitudeLocus (c : ℤ) {Y : Algebraic
 a flat `e : Spec R ⟶ Z` such that `Le^*C` has Tor-amplitude in `[n, ∞)` is the set of the points at
 which `C` is perfect.
 
-Source statement: "Let `X` be a quasi-compact, quasi-separated stack and `C ∈ D^b_qc(X)` a
+Source statement: Let `X` be a quasi-compact, quasi-separated stack and `C ∈ D^b_qc(X)` a
 pseudo-coherent object. Then the locus where `C` is perfect is open. More precisely: let `V_n` be
 the set of `x ∈ X` such that there exists a flat map `f : Spec(R) ⟶ X` with `x ∈ f(Spec(R))` and
 with `f^*C` having Tor-amplitude contained in `[-n, ∞)`. Then for `n ≫ 0` the sets `V_n` are open.
-Therefore so is `V = ⋃_{n ≫ 0} V_n`, which is the set of points at which `C` is perfect."
+Therefore so is `V = ⋃_{n ≫ 0} V_n`, which is the set of points at which `C` is perfect.
 
 Here `V_n` is `torAmplitudeLocus C (-n)`, it is open for `-n ≤ c`, and `Z` is any algebraic
 space. -/

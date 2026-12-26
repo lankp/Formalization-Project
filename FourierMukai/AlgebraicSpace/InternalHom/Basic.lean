@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsDerivedCoherator
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedSheafHomQuasicoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMapPerfect
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsDerivedCoherator
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedSheafHomQuasicoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMapPerfect
 
 /-!
 # The two internal Homs of GL26 §2.2, and Lemma 2.11 (`lem:internal_hom`)
@@ -32,7 +34,39 @@ subsection `sec:prelim_stacks_internal_homs`, over an algebraic space `X`:
   right adjoint of `- ⊗^L E` on `D_qc(X)` (`tensorQcRightQcHomAdj`).  `- ⊗^L E` preserves
   `D_qc(X)` by Stacks 08F5 (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).
 
-## Lemma 2.11 (`lem:internal_hom`)
+## Main definitions
+
+* `FourierMukai.AlgebraicSpace.coheratorAdj`: the adjunction `i ⊣ Q` of the coherator of a qcqs
+  algebraic space (`coherator`).
+* `FourierMukai.AlgebraicSpace.tensorQcRightQcHomAdj`: `(- ⊗^L E) ⊣ Q ∘ R𝓗om(i E, i -)` on
+  `D_qc(X)`: the composite adjunction `(i ⊣ Q) ∘ (- ⊗^L i E ⊣ R𝓗om(i E, -))`, restricted along the
+  fully faithful `i` ([GL26, Lemma 2.11]).
+* `FourierMukai.AlgebraicSpace.tensorQcRightAdjointIsoQcHom`: Lemma 2.11 (`lem:internal_hom`): any
+  right adjoint of `- ⊗^L E` on `D_qc(X)` is canonically isomorphic to `𝐑𝓗om(E, -) = Q ∘ R𝓗om(i E, i
+  -)`.
+* `FourierMukai.AlgebraicSpace.tensorQcRightAdjointObjIsoSheafHomObjOfDqc`: Lemma 2.11
+  (`lem:internal_hom`): "in particular": if `R𝓗om(i E, i L)` has quasi-coherent cohomology, then
+  `i 𝐑𝓗om(E, L) ≅ R𝓗om(i E, i L)`, the isomorphism of `tensorQcRightAdjointIsoQcHom` followed by
+  the counit of `i ⊣ Q`.
+* `FourierMukai.AlgebraicSpace.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`: Lemma
+  2.11 (`lem:internal_hom`) with its last sentence: for `E` pseudo-coherent and `L ∈ D^+_qc(X)`,
+  `i 𝐑𝓗om(E, L) ≅ R𝓗om(i E, i L)`.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.isIso_counit_app_of_mem`: the counit `i Q M ⟶ M` of any adjunction
+  `i ⊣ Q` is invertible at an object `M` of `D(X)` with quasi-coherent cohomology.
+* `FourierMukai.AlgebraicSpace.sheafHomObj_mem_Dqc_of_isPseudoCoherent`: Lemma 2.11
+  (`lem:internal_hom`): last sentence (Stacks 0A8A,
+  `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`): for `E` pseudo-coherent and `L
+  ∈ D^+_qc(X)`, `R𝓗om(E, L)` has quasi-coherent cohomology.
+* `FourierMukai.AlgebraicSpace.sheafHomObj_mem_Dqc_of_perfect`: the perfect case of Stacks 0A8A
+  (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`): for `E` perfect and `L ∈
+  D_qc(X)`, `R𝓗om(E, L)` has quasi-coherent cohomology.
+
+## Implementation notes
+
+### Lemma 2.11 (`lem:internal_hom`)
 
 GL26 defines `𝐑𝓗om(E, -)` as *the* right adjoint of `- ⊗^L E` on `D_qc(X)` and proves
 `𝐑𝓗om(E, L) ≅ Q(R𝓗om(i E, i L))` by uniqueness of adjoints.  Here: `tensorQcRightAdjointIsoQcHom`
@@ -43,15 +77,20 @@ is invertible there); `sheafHomObj_mem_Dqc_of_isPseudoCoherent` is the last sent
 (Stacks 0A8A, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`), and
 `sheafHomObj_mem_Dqc_of_perfect` its perfect variant.
 
-## Rendering
+### Formal statements
 
 The coherator `Q` (a right adjoint of the inclusion `i : D_qc(X) ⟶ D(𝒪_X)`) is data, so the
 statements cover every `X` for which it exists, in particular every qcqs `X` (`coheratorAdj`).
 This is GL26's hypothesis: Lemma 2.11 is stated for an algebraic space `X` such that `i` admits a
 right adjoint `Q`.
+
+## References
+
+* [GL26] Lemma 2.11.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F5, 08J8, 0A8A, 0CR4.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -69,19 +108,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The coherator of a qcqs algebraic space** (GL26 `sec:prelim_stacks_internal_homs`, Stacks
 0CR4): for `X` quasi-compact and quasi-separated, a right adjoint `Q` of the inclusion
 `i : D_qc(X) ⥤ D(X)`, from `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`. -/
-def coherator (hZ : B.Contains (⊤_ Scheme.{u}))
+def coherator
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : D B S hS X ⥤ (Dqc X).FullSubcategory :=
-  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived hZ X hqc
+    (hqs : IsQuasiSeparatedSpace X) : D B S hS X ⥤ (Dqc X).FullSubcategory :=
+  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived
+    B.contains_terminal X hqc
     hqs
   (Dqc X).ι.rightAdjoint
 
 /-- The adjunction `i ⊣ Q` of the coherator of a qcqs algebraic space (`coherator`). -/
-def coheratorAdj (hZ : B.Contains (⊤_ Scheme.{u}))
+def coheratorAdj
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    (Dqc X).ι ⊣ coherator hZ X hqc hqs :=
-  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived hZ X hqc
+    (hqs : IsQuasiSeparatedSpace X) :
+    (Dqc X).ι ⊣ coherator X hqc hqs :=
+  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived
+    B.contains_terminal X hqc
     hqs
   Adjunction.ofIsLeftAdjoint (Dqc X).ι
 

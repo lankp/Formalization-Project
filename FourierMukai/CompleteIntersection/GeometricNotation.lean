@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalExtAction
-import FourierMukai.ForMathlib.CategoryTheory.Shift.ShiftedHomMap
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullback
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPushforward
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalExtAction
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.ShiftedHomMap
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullback
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPushforward
 
 /-!
 # The tensor product over the right action as an integral transform
@@ -43,6 +45,8 @@ $\mathbf R\Delta_*\mathcal O_X \to \mathbf R\Delta_*\mathcal O_X[2]$ correspondi
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory
 
@@ -379,14 +383,9 @@ theorem affineIntegralTransform_map_geometricDiagonalMorphism {n : ℤ}
           ((affineIntegralTransform k R).obj ((associatedSheaf R).obj M)) ≫
         (affineIntegralTransformDiagonalIso M).hom⟦n⟧' =
       ShiftedHom.map (diagonalOperator x M) (associatedSheaf R) := by
-  have h : diagonalOperator x M = ((bimoduleTensorDiagonalIso k R).app M).inv ≫
-      ShiftedHom.map x ((bimoduleTensor k R).flip.obj M) ≫
-        ((bimoduleTensorDiagonalIso k R).app M).hom⟦n⟧' := by
-    simp only [ShiftedHom.map, Category.assoc]
-    rfl
   exact (ShiftedHom.map_conj_of_iso x (tildeBimoduleTensorIso k R M) (diagonalTildeIso k R)
     ((bimoduleTensorDiagonalIso k R).app M)).trans
-      (congrArg (ShiftedHom.map · (associatedSheaf R)) h.symm)
+      (congrArg (ShiftedHom.map · (associatedSheaf R)) (diagonalOperator_eq_shiftedHomMap x M).symm)
 
 /-- **Notation 4.1** (`not:local_action`), the geometric notation.  Let
 $\xi \in \operatorname{Ext}^2_{R \otimes_k R}(R, R)$ and `M` in `D(R)`.  Tensoring the morphism

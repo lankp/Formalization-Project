@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackUnitComp
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
-import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackUnitComp
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+public import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
 /-!
 # The cone of `𝒪 ⟶ Rg_*𝒪` and its base change along a Tor independent square
@@ -35,13 +37,15 @@ sheaf `𝓘_{Δ_f} = C_f[-1]` of the diagonal (proof of Theorem 1.7,
 * `structureCone g`: a cone of `structureUnit g`, with its distinguished triangle
   `𝒪_Y ⟶ Rg_*𝒪_X ⟶ structureCone g ⟶ 𝒪_Y[1]` (`structureConeTriangle_distinguished`).
 
-## Main result
+## Main results
 
 * `nonempty_pull_structureCone_iso`: for a cartesian square `g' ≫ f = f' ≫ g` of algebraic spaces
   with `f` quasi-compact and quasi-separated and `X`, `Y'` Tor independent over `Y`,
   `Lg^* C_f ≅ C_{f'}`.
 
-## Proof
+## Implementation notes
+
+### Proof
 
 `Lg^*` is exact, so it maps the triangle of `C_f` to a distinguished triangle
 `Lg^*𝒪_Y ⟶ Lg^*Rf_*𝒪_X ⟶ Lg^*C_f ⟶`.  Its first two terms are identified with those of the
@@ -56,20 +60,23 @@ morphism of distinguished triangles that
 is invertible on two terms is invertible on the third (Mathlib's
 `Pretriangulated.exists_iso_of_arrow_iso`).
 
-## Implementation notes
-
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR) and
 `smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (Stacks 0D6D at `𝒪`).
 
-## Remark on the cone
+### Remark on the cone
 
 A cone of a morphism in a triangulated category is unique up to a non-unique isomorphism;
 `structureCone g` is the one chosen by `Classical.choose`, and every statement about it here is
 invariant under isomorphism.
+
+## References
+
+* [GL26] Lemma 11.1, Theorem 1.7, Proposition 11.4.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08IP, 08IR, 0D6D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -197,6 +204,7 @@ theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
   have he : (eqToIso (congrArg (fun f ↦ pull f) w)).hom.app (structureObj Y) ≫
       (pullStructureIso (f' ≫ g)).hom = (pullStructureIso (g' ≫ f)).hom := by
     rw [eqToIso.hom, eqToHom_app_pullStructureIso w]
+  -- the composition isomorphisms as variables: with `let` the kernel unfolds them
   obtain ⟨c₁, hc₁⟩ : ∃ c : pull g ⋙ pull f' ≅ pull (f' ≫ g),
     c = smallEtaleDerivedModulePullbackCompIso B S hS f' g := ⟨_, rfl⟩
   obtain ⟨c₂, hc₂⟩ : ∃ c : pull f ⋙ pull g' ≅ pull (g' ≫ f),

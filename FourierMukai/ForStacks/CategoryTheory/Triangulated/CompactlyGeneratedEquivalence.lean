@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductsRetracts
-import StacksFrontier.Algebra.DifferentialGraded.Module.DerivedTensorFullyFaithful
-import StacksFrontier.CategoryTheory.Triangulated.LocallySmallTransport
-import StacksFrontier.Homology.Devissage.CompactGeneratedHomologicalNatTrans
-import StacksFrontier.Homology.Devissage.HomBijectionDevissage
+module
+
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductsRetracts
+public import StacksFrontier.Algebra.DifferentialGraded.Module.DerivedTensorFullyFaithful
+public import StacksFrontier.CategoryTheory.Triangulated.LocallySmallTransport
+public import StacksFrontier.Homology.Devissage.CompactGeneratedHomologicalNatTrans
+public import StacksFrontier.Homology.Devissage.HomBijectionDevissage
 
 /-!
 # Exact functors that are equivalences on generators
@@ -36,6 +38,8 @@ for a universe `w` which need not be that of the morphisms.
 * [Bal09, Lemma 7.12]
 * [Stacks Project, Tag 09SN](https://stacks.math.columbia.edu/tag/09SN)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 
@@ -161,9 +165,8 @@ omit [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additiv
   [HasZeroObject D] [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] in
 theorem isIso_coyonedaMap_app_iff [F.Additive] (A B : C) :
     IsIso ((F.coyonedaMap A).app B) ↔
-      Function.Bijective (F.map : (A ⟶ B) → (F.obj A ⟶ F.obj B)) := by
-  rw [ConcreteCategory.isIso_iff_bijective]
-  rfl
+      Function.Bijective (F.map : (A ⟶ B) → (F.obj A ⟶ F.obj B)) :=
+  ConcreteCategory.isIso_iff_bijective ((F.coyonedaMap A).app B)
 
 omit [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
   [Pretriangulated C] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]

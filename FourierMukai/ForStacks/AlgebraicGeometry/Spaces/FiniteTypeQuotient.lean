@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Subobject.Colimit
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeSubmoduleQcqs
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits.FiniteTypeFilteredColimitVanishing
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Subobject.Colimit
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeSubmoduleQcqs
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits.FiniteTypeFilteredColimitVanishing
 
 /-!
 # Finite type submodules surjecting onto a module of finite type
@@ -41,7 +43,7 @@ for schemes.
 * [Stacks Project, Tag 07V9](https://stacks.math.columbia.edu/tag/07V9)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -208,13 +210,15 @@ By AxiomMath's
 their images in `ℱ` form a directed family contained in no proper submodule of `ℱ`, so one of
 them is `ℱ`.  For Noetherian schemes this is AxiomMath's
 `AlgebraicGeometry.exists_finiteTypeQuasicoherentSubobject_epi_comp`. -/
-theorem exists_finiteTypeQuasicoherentSubobject_epi_comp (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_finiteTypeQuasicoherentSubobject_epi_comp
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {G M : Modules.{u, u} B S hS X.1 X.2}
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    {G M : Modules.{u, u} B S hS X.1 X.2}
     [G.IsQuasicoherentOnSite] (hM : M.IsFiniteType) (f : G ⟶ M) [Epi f] :
     ∃ T : FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 G, Epi (T.obj.arrow ≫ f) := by
   obtain ⟨hfil, ⟨hc⟩⟩ :=
-    isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs hZ X hqc hqs G
+    isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs
+      B.contains_terminal X hqc hqs G
   have hdir : Directed (· ≤ ·) fun T : FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 G ↦
       imageSubobject (T.obj.arrow ≫ f) := by
     have hmono {T U : FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 G} (h : T ⟶ U) :
@@ -230,7 +234,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp (hZ : B.Contains (⊤_ 
     Subobject.eq_top_of_forall_imageSubobject_comp_le hc f N hN
   refine ⟨T, ?_⟩
   have : Epi (imageSubobject (T.obj.arrow ≫ f)).arrow :=
-    (Subobject.epi_iff_mk_eq_top _).2 (by simpa using hT)
+    (Subobject.epi_iff_mk_eq_top _).2 (by rwa [Subobject.mk_arrow])
   have h := epi_comp (factorThruImageSubobject (T.obj.arrow ≫ f))
     (imageSubobject (T.obj.arrow ≫ f)).arrow
   rwa [imageSubobject_arrow_comp] at h

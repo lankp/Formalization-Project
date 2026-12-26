@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoproductQuasicoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
+module
+
+public import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoproductQuasicoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
 
 /-!
 # Direct images along flat morphisms and `(-)^×`
@@ -30,7 +32,7 @@ gives `Lv^* ∘ Rg_* ≅ Rf_* ∘ Lu^*` on `D_qc`, and the uniqueness of right a
 * [Stacks, Tag 08IR]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -44,10 +46,8 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section BaseChange
 
@@ -61,14 +61,14 @@ def pushQcPullQcIso (sq : IsPullback u f g v) (hgqc : IsQuasiCompact B S hS g.ho
     (hfqs : IsQuasiSeparated B S hS f.hom) (hvf : IsFlat B S hS v.hom) :
     pushQc g hgqc hgqs ⋙ pullQc v ≅ pullQc u ⋙ pushQc f hfqc hfqs :=
   @asIso _ _ _ _ (quasicoherentDerivedBaseChange g v f u sq.w hgqc hgqs hfqc hfqs)
-    (isIso_quasicoherentDerivedBaseChange _ _ _ _ _ _ _ _ _ fun K =>
+    (isIso_quasicoherentDerivedBaseChange _ _ _ _ _ _ _ _ _ fun K ↦
       isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS g v f u sq hgqc hgqs
         (torIndependent_of_isFlat g hvf) K.obj K.property)
 
 /-- **`(-)^×` commutes with flat direct images**: for a cartesian square `W = X ×_Z Y` with `v`
 flat, `g^× ∘ Rv_* ≅ Ru_* ∘ f^×`, the conjugate of `pushQcPullQcIso` (uniqueness of right
 adjoints). -/
-def pushQcUpperTimesIso (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g) (hf : IsQcqsHom hZ f)
+def pushQcUpperTimesIso (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hf : IsQcqsHom f)
     (hvqc : IsQuasiCompact B S hS v.hom) (hvqs : IsQuasiSeparated B S hS v.hom)
     (huqc : IsQuasiCompact B S hS u.hom) (huqs : IsQuasiSeparated B S hS u.hom)
     (hvf : IsFlat B S hS v.hom) :

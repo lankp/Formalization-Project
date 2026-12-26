@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Abelian.Projective.ExtCocycles
-import FourierMukai.ForMathlib.RingTheory.LengthLinearMap
-import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
-import StacksFrontier.RingTheory.OrderOfVanishing.ResidualCokernel
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Abelian.Projective.ExtCocycles
+public import FourierMukai.ForMathlib.RingTheory.LengthLinearMap
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
+public import StacksFrontier.RingTheory.OrderOfVanishing.ResidualCokernel
 
 /-!
 # Betti numbers and minimal free resolutions
@@ -33,6 +35,8 @@ that the residue field has length one is AxiomMath's
 
 Betti number, minimal free resolution
 -/
+
+public section
 
 universe u
 
@@ -84,10 +88,9 @@ include hmin in
 theorem bettiNumber_eq_finrank (n : ℕ) [Module.Free R (P.complex.X n)]
     [Module.Finite R (P.complex.X n)] :
     bettiNumber R M n = Module.finrank R (P.complex.X n) := by
-  rw [bettiNumber, length_ext_residueField_eq_length_hom P hmin,
-    ModuleCat.homLinearEquiv.length_eq,
-    Module.length_linearMap_of_free, Stacks.OrderOfVanishing.length_residueField, mul_one,
-    ENat.toNat_natCast]
+  refine bettiNumber_eq_of_length_eq ?_
+  rw [length_ext_residueField_eq_length_hom P hmin, ModuleCat.homLinearEquiv.length_eq,
+    Module.length_linearMap_of_free, Stacks.OrderOfVanishing.length_residueField, mul_one]
 
 /-- **The Betti numbers are the ranks of a minimal free resolution.**  Let `P` be a resolution of
 a module `M` over a local ring `R` by finite free modules whose differentials have image in

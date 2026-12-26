@@ -10,13 +10,20 @@ import FourierMukai.Mates.BetaPasting
 
 [GL26, Lemma 7.21 (2)] applied to the constant pullbacks and pushforwards, whose base change
 morphisms are all invertible.
+
+## Main results
+
+* `FourierMukai.Examples.beta_vert_comp_const`: non-vacuity of Lemma 7.21 (2).
+
+## References
+
+* [GL26] Lemma 7.21.
 -/
 
 universe v u v₁ u₁
 
 namespace FourierMukai.Examples
 
-open FourierMukai.Mates
 open FourierMukai.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor
 

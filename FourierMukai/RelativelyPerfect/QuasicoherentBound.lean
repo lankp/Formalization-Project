@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedOnWeakSerre
-import FourierMukai.Perfectness.Affine
-import FourierMukai.RelativelyPerfect.Basic
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedTensorClosed
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentSheavesProperties
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedOnWeakSerre
+public import FourierMukai.Perfectness.Affine
+public import FourierMukai.RelativelyPerfect.Basic
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedTensorClosed
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentSheavesProperties
 
 /-!
 # Relative perfectness tested on quasi-coherent modules
@@ -51,7 +53,7 @@ closed under direct sums (Stacks 03M1).
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space

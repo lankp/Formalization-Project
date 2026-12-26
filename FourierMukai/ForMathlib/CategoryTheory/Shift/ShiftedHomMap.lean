@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Shift.ShiftedHom
+module
+
+public import Mathlib.CategoryTheory.Shift.ShiftedHom
 
 /-!
 # The action of functors on shifted morphisms
@@ -20,6 +22,8 @@ both sides, and along a natural transformation, in terms of the composition of t
 * `CategoryTheory.ShiftedHom.map_conj_of_iso`: the conjugate of `f` by an isomorphism, mapped by a
   functor `Φ`, when `T' ⋙ Φ` is isomorphic to a composite `B ⋙ T`.
 -/
+
+public section
 
 namespace CategoryTheory.ShiftedHom
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.KFlat.NatTransCommShift
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
-import StacksFrontier.Homology.Tor.DerivedExtensionScalarsComp
+module
+
+public import FourierMukai.ForStacks.Homology.KFlat.NatTransCommShift
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalarsComp
 
 /-!
 # Composition of derived extensions of scalars, and shifts
@@ -19,6 +21,8 @@ For homomorphisms `f : R → S` and `g : S → T` of commutative rings, AxiomMat
 * `StacksDraft.DerivedExtensionScalarsComp.instCommShiftDerivedExtensionScalarsCompIsoHom`: the
   statement.
 -/
+
+@[expose] public section
 
 open CategoryTheory CochainComplex.DerivedExtensionScalars
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Dimension.Defs
-import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-import StacksFrontier.AlgebraicGeometry.Spaces.DimensionZeroOverField
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.RelativeDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeDimensionBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Dimension.Defs
+public import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
+public import StacksFrontier.AlgebraicGeometry.Spaces.DimensionZeroOverField
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.RelativeDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeDimensionBaseChange
 
 /-!
 # Relative dimension and the dimensions of the fibres
@@ -28,6 +30,8 @@ $\le d$ if and only if all its fibres over spectra of fields have dimension $\le
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Corollary 1.4 (3), proof.
 * [Stacks] The Stacks Project, Tags 03H4, 04N6, 04NH, 04NS and 06LR.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

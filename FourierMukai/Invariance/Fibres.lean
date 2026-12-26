@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Dimension.Relative
-import FourierMukai.Invariance.CohenMacaulay
-import FourierMukai.Invariance.FibrePartners
+module
+
+public import FourierMukai.AlgebraicSpace.Dimension.Relative
+public import FourierMukai.Invariance.CohenMacaulay
+public import FourierMukai.Invariance.FibrePartners
 
 /-!
 # The fibres of Fourier–Mukai partners
@@ -19,6 +21,7 @@ dimension, and one is Cohen–Macaulay (and equidimensional) if and only if the 
 
 * `FourierMukai.Invariance.dimension_fibre_eq` and
   `FourierMukai.Invariance.isCohenMacaulay_fibre_iff`: [Lan26k, Corollary 1.4 (1), (2)].
+* `FourierMukai.Invariance.hasRelativeDimensionLE_iff`: [Lan26k, Corollary 1.4 (3)].
 
 ## References
 
@@ -26,7 +29,7 @@ dimension, and one is Cohen–Macaulay (and equidimensional) if and only if the 
 * [Stacks] The Stacks Project, Tag 06LR.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
@@ -58,13 +61,13 @@ It holds for the fibres over every morphism from the spectrum of a field to $S$;
 the one of the residue field $\operatorname{Spec}(\kappa(s)) \to S$ of a point, which is
 `FourierMukai.Openness.residueRepresentative`. -/
 @[paper Lan26k "cor:intro_relative" "(1)"]
-theorem dimension_fibre_eq (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem dimension_fibre_eq
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (hΦ : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E)) (s : Representative S') :
     dimension B S hS (pullback f₁ s.hom).1 (pullback f₁ s.hom).2 =
       dimension B S hS (pullback f₂ s.hom).1 (pullback f₂ s.hom).2 :=
-  have h := dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver hZ hS' hf₁ hfl₁ hf₂ hfl₂ hE hΦ
+  have h := dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver hS' hf₁ hfl₁ hf₂ hfl₂ hE hΦ
     s
   dimension_eq_of_isEquivalenceOn (hk := s.contained) (σ := s.toBase)
     (BaseChange.isProperHom_snd hf₁) (BaseChange.isProperHom_snd hf₂) h.1 h.2
@@ -82,8 +85,8 @@ It holds for the fibres over every morphism from the spectrum of a field to $S$;
 the one of the residue field $\operatorname{Spec}(\kappa(s)) \to S$ of a point, which is
 `FourierMukai.Openness.residueRepresentative`. -/
 @[paper Lan26k "cor:intro_relative" "(2)"]
-theorem isCohenMacaulay_fibre_iff (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem isCohenMacaulay_fibre_iff
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (hΦ : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E)) (s : Representative S') :
     (AlgebraicSpace.IsCohenMacaulay (pullback f₁ s.hom) ↔ AlgebraicSpace.IsCohenMacaulay
@@ -92,7 +95,7 @@ theorem isCohenMacaulay_fibre_iff (hZ : B.Contains (⊤_ Scheme.{u}))
         ↔
         (AlgebraicSpace.IsCohenMacaulay (pullback f₂ s.hom) ∧ IsEquidimensional
           (pullback f₂ s.hom))) :=
-  have h := dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver hZ hS' hf₁ hfl₁ hf₂ hfl₂ hE hΦ
+  have h := dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver hS' hf₁ hfl₁ hf₂ hfl₂ hE hΦ
     s
   ⟨isCohenMacaulay_iff_of_isEquivalenceOn (hk := s.contained) (σ := s.toBase)
       (BaseChange.isProperHom_snd hf₁) (BaseChange.isProperHom_snd hf₂) h.1 h.2,
@@ -110,14 +113,14 @@ has relative dimension $\leq d$ (see [Stacks, Tag 04NH])."
 Relative dimension $\leq d$ is AxiomMath's `AlgebraicGeometry.Space.HasRelativeDimensionLE`
 (Stacks, Tag 06LR). -/
 @[paper Lan26k "cor:intro_relative" "(3)"]
-theorem hasRelativeDimensionLE_iff (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem hasRelativeDimensionLE_iff
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (hΦ : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E)) (d : ℕ) :
     HasRelativeDimensionLE d B S hS f₁.hom ↔ HasRelativeDimensionLE d B S hS f₂.hom := by
   rw [hasRelativeDimensionLE_iff_forall_dimension_fibre_le hf₁.2.1.1,
     hasRelativeDimensionLE_iff_forall_dimension_fibre_le hf₂.2.1.1]
   exact forall_congr' fun s ↦ by
-    rw [dimension_fibre_eq hZ hS' hf₁ hfl₁ hf₂ hfl₂ hE hΦ s]
+    rw [dimension_fibre_eq hS' hf₁ hfl₁ hf₂ hfl₂ hE hΦ s]
 
 end FourierMukai.Invariance

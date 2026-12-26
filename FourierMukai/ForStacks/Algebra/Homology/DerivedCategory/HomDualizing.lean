@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Linear.HomDualizing
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import StacksFrontier.Algebra.Homology.DerivedCategory.HomToSingleInjective
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.HomDualizing
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import StacksFrontier.Algebra.Homology.DerivedCategory.HomToSingleInjective
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
 /-!
 # The dualizing object of the derived category of a self-injective ring
@@ -19,6 +21,8 @@ morphism `A ⟶ R[0]` in the derived category of `R` is a linear form on $H^0(A)
 
 * `CategoryTheory.isHomDualizing_singleFunctor`
 -/
+
+public section
 
 namespace CategoryTheory
 

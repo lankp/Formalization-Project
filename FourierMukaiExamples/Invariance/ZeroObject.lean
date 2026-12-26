@@ -13,8 +13,7 @@ import FourierMukai.Statements.NonVacuity
 /-!
 # Non-vacuity of the statements of `FourierMukai/Invariance/` (GL26 Remarks 2.6, 2.7)
 
-CLAUDE.md, verification step 5: every hypothesis-carrying notion of `FourierMukai/Invariance/` is
-satisfiable.
+Every hypothesis-carrying notion of `FourierMukai/Invariance/` is satisfiable.
 
 * `homBoundedBelow P`, `homologicallyFinite P` (`Intrinsic.lean`): a zero object has both
   properties (`homBoundedBelow_of_isZero`, `homologicallyFinite_of_isZero`).
@@ -47,6 +46,23 @@ satisfiable.
 * GL26 Lemma 6.1 (`BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`) and the closed-point step
   of GL26 Theorem 1.3 (`BaseChange.exists_representative_isPseudoCoherent_push_structureDerived`)
   are theorems, used by name.
+
+## Main results
+
+* `FourierMukai.Examples.homBoundedBelow_of_isZero`: a zero object is bounded below relative to
+  every `P`.
+* `FourierMukai.Examples.homologicallyFinite_of_isZero`: a zero object is homologically finite
+  relative to every `P`.
+* `FourierMukai.Examples.genAisle_of_isZero`: a zero object lies in `genAisle G`.
+* `FourierMukai.Examples.approximable_of_mem`: an object of `P` is approximable by `P` modulo the
+  aisle of every `G` (the triangle `E → E → 0 → E[1]`).
+* `FourierMukai.Examples.nonVacuity_isEquivalenceOn_tfae`: non-vacuity of Remark 2.6: the identity
+  functor of `D_qc(Y)` is an equivalence and restricts to an equivalence on `D^-_coh`, `D^b_coh`
+  and `Perf`.
+
+## References
+
+* [GL26] Remark 2.6, Lemma 6.1, Theorem 1.3.
 -/
 
 noncomputable section
@@ -73,12 +89,12 @@ variable {C : Type*} [Category C] [Preadditive C] [HasShift C ℤ]
 /-- A zero object is bounded below relative to every `P`. -/
 theorem homBoundedBelow_of_isZero (P : ObjectProperty C) {X : C} (hX : IsZero X) :
     homBoundedBelow P X :=
-  fun _ _ => ⟨0, fun _ _ g => hX.eq_of_tgt g 0⟩
+  fun _ _ ↦ ⟨0, fun _ _ g ↦ hX.eq_of_tgt g 0⟩
 
 /-- A zero object is homologically finite relative to every `P`. -/
 theorem homologicallyFinite_of_isZero (P : ObjectProperty C) {E : C} (hE : IsZero E) :
     homologicallyFinite P E :=
-  fun _ _ => ⟨0, fun t _ g => ((shiftFunctor C t).map_isZero hE).eq_of_src g 0⟩
+  fun _ _ ↦ ⟨0, fun t _ g ↦ ((shiftFunctor C t).map_isZero hE).eq_of_src g 0⟩
 
 end Categorical
 
@@ -93,12 +109,12 @@ variable {C : Type*} [Category C] [Preadditive C] [HasZeroObject C] [HasShift C 
 omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
 /-- A zero object lies in `genAisle G`. -/
 theorem genAisle_of_isZero (G : C) {F : C} (hF : IsZero F) : genAisle G F :=
-  fun _ _ f => hF.eq_of_src f 0
+  fun _ _ f ↦ hF.eq_of_src f 0
 
 /-- An object of `P` is approximable by `P` modulo the aisle of every `G` (the triangle
 `E → E → 0 → E[1]`). -/
 theorem approximable_of_mem (G : C) {P : ObjectProperty C} {E : C} (hE : P E) :
-    approximable G P E := fun n =>
+    approximable G P E := fun n ↦
   ⟨E, 0, 𝟙 E, 0, 0, contractible_distinguished E, hE,
     genAisle_of_isZero G ((shiftFunctor C (-n)).map_isZero (isZero_zero C))⟩
 
@@ -110,12 +126,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 restricts to an equivalence on `D^-_coh`, `D^b_coh` and `Perf`. -/
 theorem nonVacuity_isEquivalenceOn_tfae (Y : AlgebraicSpaces B S hS) :
     (𝟭 (Dqc Y).FullSubcategory).IsEquivalence ∧
-      IsEquivalenceOn (fun A : (Dqc Y).FullSubcategory => DminusCoh Y A.obj)
-        (fun A : (Dqc Y).FullSubcategory => DminusCoh Y A.obj) (𝟭 _) ∧
-      IsEquivalenceOn (fun A : (Dqc Y).FullSubcategory => DbCoh Y A.obj)
-        (fun A : (Dqc Y).FullSubcategory => DbCoh Y A.obj) (𝟭 _) ∧
-      IsEquivalenceOn (fun A : (Dqc Y).FullSubcategory => Perf Y A.obj)
-        (fun A : (Dqc Y).FullSubcategory => Perf Y A.obj) (𝟭 _) :=
+      IsEquivalenceOn (fun A : (Dqc Y).FullSubcategory ↦ DminusCoh Y A.obj)
+        (fun A : (Dqc Y).FullSubcategory ↦ DminusCoh Y A.obj) (𝟭 _) ∧
+      IsEquivalenceOn (fun A : (Dqc Y).FullSubcategory ↦ DbCoh Y A.obj)
+        (fun A : (Dqc Y).FullSubcategory ↦ DbCoh Y A.obj) (𝟭 _) ∧
+      IsEquivalenceOn (fun A : (Dqc Y).FullSubcategory ↦ Perf Y A.obj)
+        (fun A : (Dqc Y).FullSubcategory ↦ Perf Y A.obj) (𝟭 _) :=
   ⟨inferInstance, isEquivalenceOn_id _, isEquivalenceOn_id _, isEquivalenceOn_id _⟩
 
 end FourierMukai.Examples

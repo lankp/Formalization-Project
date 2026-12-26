@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.BaseChange
-import StacksFrontier.AlgebraicGeometry.Perfect.TorIndependence
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceSchemeComparison
+module
+
+public import FourierMukai.Mates.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Perfect.TorIndependence
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceSchemeComparison
 
 /-!
 # Tor independence of algebraic spaces from one affine chart diagram
@@ -25,16 +27,36 @@ X  ⟶  Z  ⟵ Z'
 `torIndep_of_affine_chart_diagram`.  The ring condition is `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for
 `i > 0` (AxiomMath's `Algebra.TorIndependent`).
 
-## Proof
+## Main results
+
+* `FourierMukai.Mates.torIndependent_of_affine`: Stacks 0FXV for affine schemes: two morphisms of
+  affine schemes `U ⟶ W ⟵ V` are Tor independent (Stacks 08IA, on local rings) as soon as their
+  rings of global sections are (`Tor_i^{Γ(W)}(Γ(U), Γ(V)) = 0` for `i > 0`).
+* `FourierMukai.Mates.torIndep_of_affine_chart_diagram`: Tor independence of algebraic spaces from
+  one affine chart diagram (Stacks 0FXV and 08IQ (4) ⟹ (1)): given `p : X ⟶ Z`, `q : Z' ⟶ Z`, an
+  étale surjective `c : h_{W₀} ⟶ Z`, and étale charts `h_{U₀} ⟶ X`, `h_{V₀} ⟶ Z'` factoring étale
+  surjectively through `X ×_Z h_{W₀}` and `Z' ×_Z h_{W₀}` over morphisms `uw : U₀ ⟶ W₀`, `vw : V₀
+  ⟶ W₀` of affine schemes, if `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for `i > 0` then `X` and `Z'` are
+  Tor independent over `Z`.
+
+## Implementation notes
+
+### Proof
 
 Stacks 0FXV (AxiomMath's `AlgebraicGeometry.torIndependent_tfae`, (3) ⟹ (1), on the one-element
 affine covers) turns the ring condition into Tor independence of the morphisms of schemes
 `U₀ ⟶ W₀ ⟵ V₀` (Stacks 08IA), and Stacks 08IQ, (4) ⟹ (1) (AxiomMath's
 `AlgebraicGeometry.Space.torIndependent_of_torIndependent_scheme_diagram`) carries it to the
 algebraic spaces.
+
+## References
+
+* [GL26] Lemma 7.20.
+* [Lip09] Lemma 3.10.3.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08IA, 08IP, 08IQ, 0FXV.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -55,9 +77,9 @@ theorem torIndependent_of_affine {W U V : Scheme.{u}} [IsAffine W] [IsAffine U] 
       Algebra.TorIndependent Γ(W, ⊤) Γ(U, ⊤) Γ(V, ⊤)) :
     AlgebraicGeometry.TorIndependent f g := by
   refine ((AlgebraicGeometry.torIndependent_tfae f g).out 1 3).2 ?_
-  refine ⟨PUnit, fun _ => ⊤, iSup_const, fun _ => isAffineOpen_top W, fun _ => ?_⟩
-  refine ⟨PUnit, fun _ => ⊤, by simp, fun _ => isAffineOpen_top U, PUnit, fun _ => ⊤,
-    by simp, fun _ => isAffineOpen_top V, fun _ _ => h⟩
+  refine ⟨PUnit, fun _ ↦ ⊤, iSup_const, fun _ ↦ isAffineOpen_top W, fun _ ↦ ?_⟩
+  refine ⟨PUnit, fun _ ↦ ⊤, by simp, fun _ ↦ isAffineOpen_top U, PUnit, fun _ ↦ ⊤,
+    by simp, fun _ ↦ isAffineOpen_top V, fun _ _ ↦ h⟩
 
 /-- **Tor independence of algebraic spaces from one affine chart diagram** (Stacks 0FXV and
 08IQ (4) ⟹ (1)): given `p : X ⟶ Z`, `q : Z' ⟶ Z`, an étale surjective `c : h_{W₀} ⟶ Z`, and
@@ -91,8 +113,8 @@ theorem torIndep_of_affine_chart_diagram
       Algebra.TorIndependent Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
         Γ((BigFppfOver.toScheme B S hS).obj U₀, ⊤) Γ((BigFppfOver.toScheme B S hS).obj V₀, ⊤)) :
     TorIndep p q :=
-  torIndependent_of_torIndependent_scheme_diagram B S hS p q c a uw b vw pX pW qY qW u' v'
-    sqX sqY hu'X hu'W hv'Y hv'W hcEtale hcSurj haEtale hbEtale huEtale huSurj hvEtale hvSurj
-    (torIndependent_of_affine _ _ h)
+  torIndep_iff.2 <| torIndependent_of_torIndependent_scheme_diagram B S hS p q c a uw b vw pX pW
+    qY qW u' v' sqX sqY hu'X hu'W hv'Y hv'W hcEtale hcSurj haEtale hbEtale huEtale huSurj hvEtale
+    hvSurj (torIndependent_of_affine _ _ h)
 
 end FourierMukai.Mates

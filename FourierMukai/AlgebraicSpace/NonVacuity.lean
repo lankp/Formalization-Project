@@ -3,14 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyPerfect.Basic
-import FourierMukai.IntegralTransform.Basic
+module
+
+public import FourierMukai.RelativelyPerfect.Basic
+public import FourierMukai.IntegralTransform.Basic
 
 /-!
 # Non-vacuity of the algebraic-space vocabulary
 
-CLAUDE.md, verification step 5: every hypothesis-carrying notion of `Spaces/` is satisfiable.
-Proved here:
+The notions of this directory are satisfiable:
 
 * an algebraic space exists for every base `(B, S, hS)`: `baseSpace`
   (`FourierMukai/AlgebraicSpace/Categories.lean`);
@@ -21,10 +22,8 @@ Proved here:
   `f`-quasi-perfect (GL26 Def 5.1, `def:quasi_perf`) for every `f`;
 * `Φ_0` is a zero functor (`FourierMukai/IntegralTransform/Basic.lean`).
 
-For `D_{qc,T}(X)` with an arbitrary `T`, a zero object is supported on `T` because its cohomology
-sheaves have empty support; that needs the stalks of the zero sheaf to be subsingletons, i.e. that
-the étale neighbourhoods of a geometric point form a connected (indeed cofiltered) category.  The
-witness is therefore given for `T = |X|`, which already shows the notion is satisfiable.
+For an arbitrary `T`, a zero object lies in `D_{qc,T}(X)` since its support is empty
+(`FourierMukai.BaseChange.supp_eq_empty_of_isZero`).
 
 The proofs that a zero object is perfect and pseudo-coherent build the local models directly from
 Stacks 08G5 / 08FT (the zero complex is strictly perfect and the zero map to the restriction of a
@@ -33,7 +32,7 @@ zero complex is an isomorphism).  The proof that a zero module is coherent in th
 (`StacksFrontier/AlgebraicGeometry/Spaces/CoherentModules.lean`), reproduced here.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 open ZeroObject
@@ -52,9 +51,9 @@ variable {C : Type*} [Category* C] {J : GrothendieckTopology C} {R : Sheaf J Rin
 
 /-- Every object of a site covers the final object, as the family of all objects
 (AxiomMath's `GrothendieckTopology.coversTop_self`, reproduced). -/
-theorem coversTop_self (J : GrothendieckTopology C) : J.CoversTop (fun Y : C => Y) := fun Y =>
+theorem coversTop_self (J : GrothendieckTopology C) : J.CoversTop (fun Y : C ↦ Y) := fun Y ↦
   Sieve.id_mem_iff_eq_top.1
-    ((Sieve.mem_ofObjects_iff (fun Y : C => Y) (𝟙 Y)).2 ⟨Y, ⟨𝟙 Y⟩⟩) ▸ J.top_mem Y
+    ((Sieve.mem_ofObjects_iff (fun Y : C ↦ Y) (𝟙 Y)).2 ⟨Y, ⟨𝟙 Y⟩⟩) ▸ J.top_mem Y
 
 /-- Every section of a zero sheaf of modules vanishes (AxiomMath's
 `Stacks.SheafOfModules.eq_zero_of_isZero`, reproduced). -/
@@ -71,9 +70,9 @@ theorem eq_zero_of_isZero {Z : SheafOfModules.{u} R} (hZ : IsZero Z) (X : Cᵒ�
 `PresheafOfModules.isFiniteType_of_isZero`, reproduced). -/
 theorem isFiniteType_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
     PresheafOfModules.IsFiniteType J M.val := by
-  refine ⟨C, fun Y => Y, coversTop_self J, fun _ => ⟨0, fun j => j.elim0, ?_⟩⟩
+  refine ⟨C, fun Y ↦ Y, coversTop_self J, fun _ ↦ ⟨0, fun j ↦ j.elim0, ?_⟩⟩
   intro V f t
-  refine ⟨⊤, J.top_mem V, fun W g _ => ⟨fun j => j.elim0, ?_⟩⟩
+  refine ⟨⊤, J.top_mem V, fun W g _ ↦ ⟨fun j ↦ j.elim0, ?_⟩⟩
   rw [Fin.sum_univ_zero, eq_zero_of_isZero hM _ t, map_zero]
 
 /-- **Stacks 03DL(8) for a zero module**: a zero sheaf of modules is coherent (AxiomMath's
@@ -88,16 +87,16 @@ theorem isCoherentOnSite_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
     have hres : ∀ {V' W' : Over U} (h : W' ⟶ V')
         (y : (PresheafOfModules.relations M.val s).obj (op V')) (k : Fin n),
         (((PresheafOfModules.relations M.val s).restrictₛₗ h.op) y).val k
-          = R.obj.map h.left.op (y.val k) := fun _ _ _ => rfl
-    refine ⟨Over U, fun Z => Z, coversTop_self (J.over U), fun Z => ⟨n, fun j =>
+          = R.obj.map h.left.op (y.val k) := fun _ _ _ ↦ rfl
+    refine ⟨Over U, fun Z ↦ Z, coversTop_self (J.over U), fun Z ↦ ⟨n, fun j ↦
       ⟨Pi.single j 1, LinearMap.mem_ker.2 (eq_zero_of_isZero hM _ _)⟩, ?_⟩⟩
     intro V f t
-    refine ⟨⊤, (J.over U).top_mem V, fun W g _ =>
-      ⟨fun j => R.obj.map g.left.op (t.val j), ?_⟩⟩
-    refine Subtype.ext (funext fun j => ?_)
+    refine ⟨⊤, (J.over U).top_mem V, fun W g _ ↦
+      ⟨fun j ↦ R.obj.map g.left.op (t.val j), ?_⟩⟩
+    refine Subtype.ext (funext fun j ↦ ?_)
     refine (hsum (p := LinearMap.ker (Fintype.linearCombination
-      (R.obj.obj (op W.left)) (fun i => M.val.restrictₛₗ W.hom.op (s i))))
-      (fun i => R.obj.map g.left.op (t.val i)) _ j).trans ?_
+      (R.obj.obj (op W.left)) (fun i ↦ M.val.restrictₛₗ W.hom.op (s i))))
+      (fun i ↦ R.obj.map g.left.op (t.val i)) _ j).trans ?_
     rw [hres g t j]
     have hδ : ∀ i : Fin n,
         (((PresheafOfModules.relations M.val s).restrictₛₗ (g ≫ f).op)
@@ -125,7 +124,7 @@ theorem DminusQc_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusQc X E :=
   ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, Dqc_of_isZero hE⟩
 
 theorem DminusCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusCoh X E :=
-  ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, fun n =>
+  ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, fun n ↦
     ⟨SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n),
       isCoherentOnSite_of_isZero (isZero_homology_of_isZero hE n)⟩⟩
 
@@ -133,7 +132,7 @@ theorem DminusCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusCoh X E :=
 complex, which is locally (on the maximal covering of every object) isomorphic to the zero
 complex, a strictly perfect one. -/
 theorem Perf_of_isZero {E : D B S hS X} (hE : IsZero E) : Perf X E :=
-  ⟨0, fun U => ⟨⊤, generate_top_mem U, fun V _ _ =>
+  ⟨0, fun U ↦ ⟨⊤, generate_top_mem U, fun V _ _ ↦
     ⟨0, isStrictlyPerfect_of_isZero (isZero_zero _), 0,
       have := isIso_zero_restrictComplex_zero V; inferInstance⟩⟩,
     ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
@@ -142,7 +141,7 @@ theorem Perf_of_isZero {E : D B S hS X} (hE : IsZero E) : Perf X E :=
 `T`). -/
 theorem DqcSupported_univ_of_isZero {E : D B S hS X} (hE : IsZero E) :
     DqcSupported X Set.univ E :=
-  ⟨Dqc_of_isZero hE, fun _ => Set.subset_univ _⟩
+  ⟨Dqc_of_isZero hE, fun _ ↦ Set.subset_univ _⟩
 
 /-! ### Relative perfectness -/
 
@@ -150,13 +149,13 @@ theorem DqcSupported_univ_of_isZero {E : D B S hS X} (hE : IsZero E) :
 every morphism `f`. -/
 theorem isRelativelyPerfect_of_isZero (f : Y ⟶ X) {E : D B S hS Y} (hE : IsZero E) :
     RelativelyPerfect.IsRelativelyPerfect f E :=
-  ⟨Dqc_of_isZero hE, fun _ _ => Dbqc_of_isZero (isZero_tensorObj_left hE _)⟩
+  ⟨Dqc_of_isZero hE, fun _ _ ↦ Dbqc_of_isZero (isZero_tensorObj_left hE _)⟩
 
 /-- **A zero object is `f`-quasi-perfect** (GL26 Definition 5.1, `def:quasi_perf`), for every
 morphism `f`. -/
 theorem isQuasiPerfect_of_isZero (f : Y ⟶ X) {E : D B S hS Y} (hE : IsZero E) :
     IsQuasiPerfect f E :=
-  ⟨Dqc_of_isZero hE, fun P _ => Perf_of_isZero (isZero_push_obj f (isZero_tensorObj_left hE P))⟩
+  ⟨Dqc_of_isZero hE, fun P _ ↦ Perf_of_isZero (isZero_push_obj f (isZero_tensorObj_left hE P))⟩
 
 /-- The notions are inhabited on an actual algebraic space and an actual morphism: the
 identity of the base space, with the zero object. -/

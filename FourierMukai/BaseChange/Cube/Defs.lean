@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackCompAssoc
+module
+
+public import FourierMukai.IntegralTransform.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackCompAssoc
 
 /-!
 # The base change morphisms of integral transforms
@@ -26,7 +28,7 @@ results of [GL26] stated in `Preprints/`.  The comparison with the 2-cells `FMCu
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

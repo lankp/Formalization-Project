@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
-import FourierMukai.ForMathlib.CategoryTheory.FunctorSquares
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Mates.MonoidalPull
-import FourierMukai.RelativelyPerfect.Bounded
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaSnd
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
+public import FourierMukai.ForMathlib.CategoryTheory.FunctorSquares
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Mates.MonoidalPull
+public import FourierMukai.RelativelyPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaSnd
 
 /-!
 # Integral transforms are linear over the base
@@ -38,7 +40,7 @@ in `E ∈ D_qc(Z)` and `P ∈ D_qc(Y₁)`.
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped CategoryTheory.Prod

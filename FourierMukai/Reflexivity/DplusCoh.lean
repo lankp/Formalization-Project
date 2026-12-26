@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import FourierMukai.Duality.ProperShriek
-import FourierMukai.Reflexivity.QcBridge
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
+module
+
+public import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
+public import FourierMukai.BaseChange.Properness.PreservesPerfect
+public import FourierMukai.Duality.ProperShriek
+public import FourierMukai.Reflexivity.QcBridge
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
 
 /-!
 # Objects with bounded below coherent cohomology
@@ -27,14 +29,13 @@ Lemma 8.5 (`lem:involution_for_f_perfect`) and Proposition 9.3.
 * [GL26]; Stacks Project, Tag 07UB.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
 namespace FourierMukai.Reflexivity
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -47,22 +48,22 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem dplusCoh_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E ≅ F)
     (h : DplusCoh X E) : DplusCoh X F := by
   obtain ⟨⟨a, ha⟩, hc⟩ := h
-  refine ⟨⟨a, fun i hi => (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
-    fun n => ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso
+  refine ⟨⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
+    fun n ↦ ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e) (hc n).1,
       Stacks.SheafOfModules.isCoherentOnSite_of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e)
         (hc n).2⟩⟩
 
 /-- `𝒪_X[0]` lies in `D^+_coh(X)` on a Noetherian algebraic space (AxiomMath's
 `isCoherent_structureSheaf`, Stacks 07UB, for `H⁰`; the other cohomology sheaves vanish). -/
-theorem structureQcObj_mem_dplusCoh (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
+theorem structureQcObj_mem_dplusCoh
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) :
     DplusCoh X (IntegralTransform.structureQcObj X).obj := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hX.2.2⟩
-  refine ⟨⟨0, fun n hn => DerivedCategory.isZero_of_isGE _ 0 n hn
+  refine ⟨⟨0, fun n hn ↦ DerivedCategory.isZero_of_isGE _ 0 n hn
     (hX := DerivedCategory.instIsGEObjSingleFunctor _ _)⟩,
-    fun n => ⟨(IntegralTransform.structureQcObj X).property n, ?_⟩⟩
+    fun n ↦ ⟨(IntegralTransform.structureQcObj X).property n, ?_⟩⟩
   by_cases hn : n = 0
   · subst hn
     exact Stacks.SheafOfModules.isCoherentOnSite_of_iso

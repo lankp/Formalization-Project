@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeTensor
-import FourierMukai.CompleteIntersection.HypersurfaceTensorTriangle
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.CounitTriangle
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeTensor
+public import FourierMukai.CompleteIntersection.HypersurfaceTensorTriangle
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.CounitTriangle
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The exact sequence of a hypersurface
@@ -30,6 +32,8 @@ extension and restriction of scalars.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.5.
 -/
+
+public section
 
 open CategoryTheory Pretriangulated
 

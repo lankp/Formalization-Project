@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Thickness
-import FourierMukai.CategoricalPreliminaries.Defs
-import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
+module
+
+public import FourierMukai.CategoricalPreliminaries.Thickness
+public import FourierMukai.CategoricalPreliminaries.Defs
+public import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 
 /-!
 # Lemma 2.3(3): essentially dense functors detect isomorphisms
@@ -26,15 +28,15 @@ For `C` with binary biproducts (e.g. triangulated) the notion is equivalent to
 `EssentiallyDense₀ L`, "every object lies in `⟨L(C)⟩₁`"
 (`isEssentiallyDense_iff_essentiallyDense₀`), since `L(X₁)`, `L(X₂)` are retracts of
 `L(X₁ ⊞ X₂)`.  The lemma is also proved under `EssentiallyDense₀ L` and under the weaker
-condition "some finite stage `n` of the envelope of `L(C)` is everything" (`EssentiallyDense`,
-`isIso_app_of_precomp_triangEnvelopeIter`); these are variants.
+condition "some finite stage `n` of the envelope of `L(C)` is everything"
+(`isIso_app_of_precomp_triangEnvelopeIter`); these are variants.
 
 ## Main definitions
 
-* `FourierMukai.CategoricalPreliminaries.IsEssentiallyDense`: GL26's essentially dense functors.
-* `FourierMukai.CategoricalPreliminaries.EssentiallyDense`,
-  `FourierMukai.CategoricalPreliminaries.EssentiallyDense₀`: the conditions `⟨L(C)⟩₂ = D`,
-  `⟨L(C)⟩₁ = D` on the essential image.
+* `FourierMukai.CategoricalPreliminaries.IsEssentiallyDense`: GL26's essentially dense functors
+  (defined in `FourierMukai/CategoricalPreliminaries/Defs.lean`).
+* `FourierMukai.CategoricalPreliminaries.EssentiallyDense₀`: the condition `⟨L(C)⟩₁ = D` on the
+  essential image.
 
 ## Main results
 
@@ -87,12 +89,6 @@ theorem retractClosure_isClosedUnderBinaryProducts [HasBinaryProducts D']
 
 end Closure
 
-/-- Stage `1` of the triangulated envelope of the essential image of `L` is all of the target
-(`⟨L(C)⟩₂ = D`): a condition weaker than GL26's essential density (`IsEssentiallyDense`), under
-which Lemma 2.3(3) also holds. -/
-def EssentiallyDense (L : C ⥤ D) : Prop :=
-  L.essImage.triangEnvelopeIter 1 = ⊤
-
 /-- Every object of the target lies in `⟨L(C)⟩₁`: it is a retract of a finite product of shifts
 of objects in the essential image of `L` (stage `0` of Mathlib's envelope filtration).  For `C`
 with binary biproducts this is GL26's essential density
@@ -120,7 +116,7 @@ theorem singleton_triangEnvelopeIter_zero_le {P : ObjectProperty D} {Y : D}
 object lies in `⟨L(C)⟩₁`. -/
 theorem IsEssentiallyDense.essentiallyDense₀ {L : C ⥤ D} (hL : IsEssentiallyDense L) :
     EssentiallyDense₀ L := by
-  refine le_antisymm le_top fun Y _ => ?_
+  refine le_antisymm le_top fun Y _ ↦ ?_
   obtain ⟨X, hX⟩ := hL Y
   exact ObjectProperty.monotone_triangEnvelopeIter
     ((ObjectProperty.singleton_le_iff).2 (L.obj_mem_essImage X)) 0 Y hX
@@ -130,17 +126,17 @@ implies GL26's per-object essential density: `⟨L(X₁), L(X₂)⟩₁ ⊆ ⟨L
 `L(Xᵢ)` is a retract of `L(X₁ ⊞ X₂)`. -/
 theorem EssentiallyDense₀.isEssentiallyDense [Preadditive C] [HasBinaryBiproducts C]
     {L : C ⥤ D} (hL : EssentiallyDense₀ L) : IsEssentiallyDense L := by
-  let Q : ObjectProperty D := fun Y =>
+  let Q : ObjectProperty D := fun Y ↦
     ∃ X : C, (ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0 Y
   have hQr : Q.IsStableUnderRetracts :=
-    ⟨fun r ⟨X, hX⟩ => ⟨X, ObjectProperty.IsStableUnderRetracts.of_retract r hX⟩⟩
+    ⟨fun r ⟨X, hX⟩ ↦ ⟨X, ObjectProperty.IsStableUnderRetracts.of_retract r hX⟩⟩
   have hQp : Q.IsClosedUnderBinaryProducts := ⟨by
     rintro Y ⟨p⟩
     obtain ⟨X₁, h₁⟩ := p.prop_diag_obj ⟨.left⟩
     obtain ⟨X₂, h₂⟩ := p.prop_diag_obj ⟨.right⟩
     have hle : ∀ (X : C) (r : Retract X (X₁ ⊞ X₂)),
         (ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0 ≤
-          (ObjectProperty.singleton (L.obj (X₁ ⊞ X₂))).triangEnvelopeIter 0 := fun X r =>
+          (ObjectProperty.singleton (L.obj (X₁ ⊞ X₂))).triangEnvelopeIter 0 := fun X r ↦
       singleton_triangEnvelopeIter_zero_le
         (ObjectProperty.IsStableUnderRetracts.of_retract (r.map L)
           (ObjectProperty.le_triangEnvelopeIter _ 0 _ ((ObjectProperty.singleton_iff _ _).2 rfl)))
@@ -189,22 +185,6 @@ theorem isIso_app_of_precomp_triangEnvelopeIter (η : Trinatural F G) (L : C ⥤
     exact (L.essImage.triangEnvelopeIter_le_triangEnvelope n).trans henv
   exact htop Y trivial
 
-/-- **Lemma 2.3(3), component form.** -/
-theorem isIso_app_of_precomp_essentiallyDense (η : Trinatural F G) (L : C ⥤ D)
-    (hL : EssentiallyDense L) (hη : ∀ X : C, IsIso (η.toNatTrans.app (L.obj X)))
-    (Y : D) : IsIso (η.toNatTrans.app Y) :=
-  η.isIso_app_of_precomp_triangEnvelopeIter L 1 hL hη Y
-
-/-- **Lemma 2.3(3)**, reflection direction: a trinatural transformation which
-becomes an isomorphism after precomposition with an essentially dense functor is
-itself an isomorphism. -/
-theorem isIso_of_precomp_essentiallyDense (η : Trinatural F G) (L : C ⥤ D)
-    (hL : EssentiallyDense L) (hη : ∀ X : C, IsIso (η.toNatTrans.app (L.obj X))) :
-    IsIso (show F ⟶ G from η.toNatTrans) := by
-  have : ∀ Y : D, IsIso (η.toNatTrans.app Y) :=
-    η.isIso_app_of_precomp_essentiallyDense L hL hη
-  exact NatIso.isIso_of_isIso_app η.toNatTrans
-
 /-- **Lemma 2.3(3)**, reflection direction, under `EssentiallyDense₀ L` (every object lies in
 `⟨L(C)⟩₁`). -/
 theorem isIso_of_precomp_essentiallyDense₀ (η : Trinatural F G) (L : C ⥤ D)
@@ -222,8 +202,7 @@ theorem isIso_iff_of_precomp_essentiallyDense₀ (η : Trinatural F G) (L : C �
     (hL : EssentiallyDense₀ L) :
     IsIso (show F ⟶ G from η.toNatTrans) ↔
       ∀ X : C, IsIso (η.toNatTrans.app (L.obj X)) := by
-  refine ⟨fun h X => ?_, η.isIso_of_precomp_essentiallyDense₀ L hL⟩
-  have := h
+  refine ⟨fun h X ↦ ?_, η.isIso_of_precomp_essentiallyDense₀ L hL⟩
   infer_instance
 
 /-- **Lemma 2.3(3)** (`lem:prewhiskering_by_ess_dense_reflects_isos`).  Let `L : C ⥤ D` be an
@@ -250,8 +229,8 @@ isomorphisms of $G_1$ and $G_2$ with the translations are `CommShift` structures
 theorem isIso_iff_of_precomp_isEssentiallyDense (L : C ⥤ D) (hL : IsEssentiallyDense L)
     (η : Trinatural F G) :
     IsIso (show F ⟶ G from η.toNatTrans) ↔ ∀ X : C, IsIso (η.toNatTrans.app (L.obj X)) := by
-  refine ⟨fun h X => inferInstance, fun hη => ?_⟩
-  have h : ∀ Y : D, IsIso (η.toNatTrans.app Y) := fun Y => by
+  refine ⟨fun h X ↦ inferInstance, fun hη ↦ ?_⟩
+  have h : ∀ Y : D, IsIso (η.toNatTrans.app Y) := fun Y ↦ by
     obtain ⟨X, hX⟩ := hL Y
     have hle : (ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0 ≤ η.isoLocus :=
       ((ObjectProperty.singleton (L.obj X)).triangEnvelopeIter_le_triangEnvelope 0).trans

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Mates.BraidedPull
-import FourierMukai.Reflexivity.Basic
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Mates.BraidedPull
+public import FourierMukai.Reflexivity.Basic
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # The canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)`: naturality, and perfect complexes
@@ -34,7 +36,7 @@ isomorphism.
 biduality, reflexive, perfect complex, derived sheaf Hom
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -66,7 +68,7 @@ theorem braid_hom_braid_hom (E F : D B S hS X) :
 @[reassoc]
 theorem map_app_comp_braid_hom {E E' : D B S hS X} (g : E ⟶ E') (Q : D B S hS X) :
     ((tensor X).map g).app Q ≫ (braid E' Q).hom = (braid E Q).hom ≫ ((tensor X).obj Q).map g :=
-  congrArg (fun t => t.app Q) ((tensorBraiding X).hom.naturality g)
+  congrArg (fun t ↦ t.app Q) ((tensorBraiding X).hom.naturality g)
 
 /-- The transpose of `f : P ⟶ R𝓗om(E, C)` is `f ⊗ E` followed by the evaluation. -/
 theorem homEquiv_symm_eq {E P C : D B S hS X} (f : P ⟶ sheafHomObj E C) :
@@ -102,8 +104,7 @@ theorem comp_reflexMap {E E' : D B S hS X} (g : E ⟶ E') (A : D B S hS X) :
     rw [Category.id_comp, homEquiv_symm_eq, homEquiv_symm_eq, CategoryTheory.Functor.map_id,
       NatTrans.id_app, Category.id_comp] at h
     exact h.symm
-  change ((tensor X).map g).app (sheafHomObj E' A) ≫ _ = _
-  rw [map_app_comp_braid_hom_assoc, hD]
+  rw [Functor.flip_obj_map, map_app_comp_braid_hom_assoc, hD]
 
 end FourierMukai.Reflexivity
 
@@ -120,14 +121,11 @@ def perfDual (X : AlgebraicSpaces B S hS) :
   map_id E := by
     apply Quiver.Hom.unop_inj
     apply ObjectProperty.hom_ext
-    change ((AlgebraicSpace.sheafHom X).map (𝟙 E.obj).op).app _ = 𝟙 _
-    rw [op_id, CategoryTheory.Functor.map_id, NatTrans.id_app]
+    exact dualMap_id E.obj
   map_comp g h := by
     apply Quiver.Hom.unop_inj
     apply ObjectProperty.hom_ext
-    change ((AlgebraicSpace.sheafHom X).map (g.hom ≫ h.hom).op).app _ = _
-    rw [op_comp, Functor.map_comp, NatTrans.comp_app]
-    rfl
+    exact dualMap_comp g.hom h.hom
 
 @[simp] theorem perfDual_obj_unop_obj (E : ObjectProperty.FullSubcategory (Perf X)) :
     ((perfDual X).obj E).unop.obj = dual E.obj := rfl

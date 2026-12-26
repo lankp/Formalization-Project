@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.AlternatingResolution
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.QuotientSpanSingleton
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.AlternatingResolution
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.QuotientSpanSingleton
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
 
 /-!
 # Minimal free resolutions which do not terminate
@@ -21,10 +23,11 @@ other's annihilators.
 * `IsLocalRing.not_hasProjectiveDimensionLT_of_range_le_smul_top`: a module with a minimal free
   resolution without zero terms has infinite projective dimension.
 * `IsLocalRing.not_hasProjectiveDimensionLT_quotient_span_singleton`: the case of $S / (a)$.
-* `Module.Basis.not_hasProjectiveDimensionLT_quotient_span_singleton`: the case of the elements
-  `x - y` and `x + y` of a local algebra with basis `1, y` over a ring containing `x`, where
-  `x² = y² = 0`.
+* `Module.Basis.not_hasProjectiveDimensionLT_quotient_span_singleton`: the case of the element
+  `x - y` of a local algebra with basis `1, y` over a ring containing `x`, where `x² = y² = 0`.
 -/
+
+public section
 
 universe u
 
@@ -44,12 +47,8 @@ theorem not_hasProjectiveDimensionLT_of_range_le_smul_top {M : Type u} [AddCommG
     (hfree : ∀ n, Module.Free R (P.complex.X n)) (hfin : ∀ n, Module.Finite R (P.complex.X n))
     (hne : ∀ n, Nontrivial (P.complex.X n)) (n : ℕ) :
     ¬ HasProjectiveDimensionLT (ModuleCat.of R M) n := fun h ↦ by
-  have := hfree n
-  have := hfin n
-  have := hne n
   have h₁ := bettiNumber_eq_finrank_of_range_le_smul_top P hP n
   rw [bettiNumber_eq_zero_of_hasProjectiveDimensionLT le_rfl] at h₁
-  have := (Module.Free.chooseBasis R (P.complex.X n)).index_nonempty
   rw [Module.finrank_eq_card_chooseBasisIndex] at h₁
   exact Fintype.card_ne_zero h₁.symm
 

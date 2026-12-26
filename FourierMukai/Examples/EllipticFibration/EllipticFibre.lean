@@ -3,22 +3,33 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.SphericalFibre
-import FourierMukai.Examples.EllipticFibration.FibreExtOne
-import FourierMukai.Examples.EllipticFibration.SerreVanishing
-import FourierMukai.Examples.EllipticFibration.FibreEnd
-import FourierMukai.Examples.EllipticFibration.Central
-import FourierMukai.Examples.EllipticFibration.FibreField
-import FourierMukai.Examples.EllipticFibration.FibreGlobalFunctions
-import FourierMukai.Examples.EllipticFibration.FibreGorenstein
+module
+
+public import FourierMukai.Examples.EllipticFibration.SphericalFibre
+public import FourierMukai.Examples.EllipticFibration.FibreExtOne
+public import FourierMukai.Examples.EllipticFibration.SerreVanishing
+public import FourierMukai.Examples.EllipticFibration.FibreEnd
+public import FourierMukai.Examples.EllipticFibration.Central
+public import FourierMukai.Examples.EllipticFibration.FibreField
+public import FourierMukai.Examples.EllipticFibration.FibreGlobalFunctions
+public import FourierMukai.Examples.EllipticFibration.FibreGorenstein
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
 
 /-!
 # GL26 Theorem 1.7: the fibres of an elliptic fibration are spherical
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), first paragraph of the proof, and
+**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), third paragraph of the proof, and
 Reminder 11.2 (`rem:elliptic_fibration`): the fibres of an elliptic fibration are
 spherical, from facts about a proper curve of genus one over a field.
+
+No finiteness statement on the fibre is needed: finiteness of `Hom(𝒪[n], F)` follows from Stacks
+08GK and `exists_isColimit_cofan_of_dbCoh`.
+
+As in GL26, the representative of Reminder 11.2 is used as it is: a geometrically integral proper
+curve over `k` has `H⁰ = k` (Stacks 0BUG), and the facts above hold over `k` itself.
+
+## Main results
 
 * `isSphericalFibre_schemeSpaceMap`: `IsSphericalFibre` for a proper Gorenstein curve
   `π : W ⟶ Spec k` of genus one over a field-valued point, from
@@ -29,23 +40,22 @@ spherical, from facts about a proper curve of genus one over a field.
   `hom_shift_structureObj_eq_zero_of_isGenusOneCurve` (Serre vanishing),
   `exists_end_structureObj_eq_pull_of_isGenusOneCurve` (`H⁰(W, 𝒪_W) = k`, Stacks
   0BUG (7), read in `D(𝒪)` with the pullback functor), and `End(𝒪_W) = H⁰(W, 𝒪_W)` a field
-  (`isIso_of_ne_zero`, `globalFunctionsIsField_of_isIso`);
-* `nonempty_upperTimes_schemeSpaceMap_iso`: `π^×𝒪 ≅ 𝒪_W[1]` for the same `π`;
+  (`isIso_of_ne_zero`, `globalFunctionsIsField_of_isIso`).
+* `nonempty_upperTimes_schemeSpaceMap_iso`: `π^×𝒪 ≅ 𝒪_W[1]` for the same `π`.
 * `exists_isSphericalFibre_and_upperTimes_iso_of_isEllipticFibration`: the fibres of an elliptic
-  fibration are spherical, with `π^×𝒪 ≅ 𝒪[1]`;
+  fibration are spherical, with `π^×𝒪 ≅ 𝒪[1]`.
 * **`exists_isSphericalFibre_of_isEllipticFibration`**: the fibres of an elliptic
   fibration are spherical.  The fibre is the algebraic space of the scheme `W` of
   Reminder 11.2 (`IsEllipticFibration.exists_fibre`), which is Gorenstein
   (`isGorenstein_of_fibre`), with its isomorphism to `Y ×_X Spec k`.
 
-No finiteness statement on the fibre is needed: finiteness of `Hom(𝒪[n], F)` follows from Stacks
-08GK and `exists_isColimit_cofan_of_dbCoh`.
+## References
 
-As in GL26, the representative of Reminder 11.2 is used as it is: a geometrically integral proper
-curve over `k` has `H⁰ = k` (Stacks 0BUG), and the facts above hold over `k` itself.
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0B40, 0BUG, 0C19.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -83,18 +93,18 @@ theorem isSphericalFibre_schemeSpaceMap {X : AlgebraicSpaces B S hS}
 
 /-- **`π^×𝒪 ≅ 𝒪_W[1]`** for the morphism of algebraic spaces `π : W ⟶ Spec k` of a proper Gorenstein
 curve of genus one over a field-valued point (`rightAdjointStructureSheafIso`). -/
-theorem nonempty_upperTimes_schemeSpaceMap_iso (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem nonempty_upperTimes_schemeSpaceMap_iso
     {X : AlgebraicSpaces B S hS} (x : Representative X) {W : BigFppfOver B S hS}
     (π : W ⟶ x.siteObject B S hS X.1)
     (hπ : IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
     (hprop : IsProper ((BigFppfOver.toScheme B S hS).map π))
     (hG : IsGorenstein ((BigFppfOver.toScheme B S hS).obj W))
-    (hq : Duality.IsQcqsHom hZ (schemeSpaceMap π)) :
+    (hq : Duality.IsQcqsHom (schemeSpaceMap π)) :
     Nonempty (((Duality.upperTimes (schemeSpaceMap π) hq).obj
       (IntegralTransform.structureQcObj _)).obj ≅ (structureObj (schemeSpace W))⟦(1 : ℤ)⟧) :=
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
-    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
-  ⟨rightAdjointStructureSheafIso x π hZ hq.srcQc hq.srcQs
+    isAffine_toScheme_obj_siteObject B S hS x
+  ⟨rightAdjointStructureSheafIso x π hq.srcQc hq.srcQs
     (isQuasiCompactSpace_yoneda_of_isAffine B S hS (x.siteObject B S hS X.1) inferInstance)
     hq.tgtQs hπ⟩
 
@@ -103,11 +113,10 @@ proof of Theorem 1.7, `thm:elliptic_fibration_autoequivalence`): as
 `exists_isSphericalFibre_of_isEllipticFibration`, where moreover the morphism `π : C ⟶ Spec k` of
 the fibre satisfies `π^×𝒪_{Spec k} ≅ 𝒪_C[1]`. -/
 theorem exists_isSphericalFibre_and_upperTimes_iso_of_isEllipticFibration
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEllipticFibration hZ f) (p : Pts X) :
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEllipticFibration f) (p : Pts X) :
     ∃ (x : Representative X) (C : AlgebraicSpaces B S hS) (e : C ≅ pullback f x.hom),
       x.Represents p ∧ IsSphericalFibre (e.hom ≫ pullback.snd f x.hom) ∧
-      ∀ hq : Duality.IsQcqsHom hZ (e.hom ≫ pullback.snd f x.hom),
+      ∀ hq : Duality.IsQcqsHom (e.hom ≫ pullback.snd f x.hom),
         Nonempty (((Duality.upperTimes _ hq).obj (IntegralTransform.structureQcObj _)).obj ≅
           (structureObj C)⟦(1 : ℤ)⟧) := by
   obtain ⟨x, hx, W, π, e, he, hprop, hgen⟩ := hf.exists_fibre p
@@ -117,22 +126,22 @@ theorem exists_isSphericalFibre_and_upperTimes_iso_of_isEllipticFibration
   rw [he']
   have hG := isGorenstein_of_fibre hf.isNoetherian_base hf.isProper hf.isGorenstein x π e he
   exact ⟨isSphericalFibre_schemeSpaceMap x π hgen hprop hG,
-    nonempty_upperTimes_schemeSpaceMap_iso hZ x π hgen hprop hG⟩
+    nonempty_upperTimes_schemeSpaceMap_iso x π hgen hprop hG⟩
 
 /-- **The fibres of an elliptic fibration are spherical** (GL26, proof of Theorem 1.7,
-`thm:elliptic_fibration_autoequivalence`, first paragraph): for an elliptic `X`-fibration
+`thm:elliptic_fibration_autoequivalence`, third paragraph): for an elliptic `X`-fibration
 `f : Y ⟶ X`, every point of `|X|` has a representative `x : Spec k ⟶ X` such that the
 structure sheaf of the fibre `Y ×_X Spec k ⟶ Spec k` is spherical (`IsSphericalFibre`).  The fibre
 is given as an algebraic space `C` with an isomorphism `e : C ≅ Y ×_X Spec k`, the morphism being
 `C ⟶ Spec k`: at the representative of Reminder 11.2, `C` is the algebraic space of a proper
 Gorenstein `k`-curve `W` of genus one with `H⁰(𝒪) = k` (Stacks 0BUG) and trivial dualizing sheaf
 (Stacks 0C19, 0B40). -/
-theorem exists_isSphericalFibre_of_isEllipticFibration (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEllipticFibration hZ f) (p : Pts X) :
+theorem exists_isSphericalFibre_of_isEllipticFibration
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEllipticFibration f) (p : Pts X) :
     ∃ (x : Representative X) (C : AlgebraicSpaces B S hS) (e : C ≅ pullback f x.hom),
       x.Represents p ∧ IsSphericalFibre (e.hom ≫ pullback.snd f x.hom) := by
   obtain ⟨x, C, e, hx, hs, -⟩ :=
-    exists_isSphericalFibre_and_upperTimes_iso_of_isEllipticFibration hZ f hf p
+    exists_isSphericalFibre_and_upperTimes_iso_of_isEllipticFibration f hf p
   exact ⟨x, C, e, hx, hs⟩
 
 end FourierMukai.Examples.Elliptic

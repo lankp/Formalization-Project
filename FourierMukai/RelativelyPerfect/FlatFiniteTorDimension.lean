@@ -3,11 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.RelativelyPerfect.FiniteTorDimension
+module
+
+public import FourierMukai.RelativelyPerfect.Bounded
+public import FourierMukai.RelativelyPerfect.FiniteTorDimension
 
 /-!
 # Flat morphisms have finite tor-dimension
+
+For a flat morphism of algebraic spaces the pullback of modules is exact, so the morphism has finite
+tor-dimension.
 
 ## Main results
 
@@ -22,6 +27,8 @@ import FourierMukai.RelativelyPerfect.FiniteTorDimension
 
 flat morphism, finite tor-dimension, algebraic space
 -/
+
+public section
 
 open AlgebraicGeometry AlgebraicGeometry.Space
 

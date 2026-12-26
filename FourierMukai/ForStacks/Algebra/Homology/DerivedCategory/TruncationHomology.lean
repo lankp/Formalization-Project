@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.CanonicalDeltaFunctor
-import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.CanonicalDeltaFunctor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 /-!
 # Cohomology of the truncations of the canonical t-structure
@@ -24,6 +26,8 @@ isomorphisms, with their naturality.
 
 * `DerivedCategory.isIso_homologyFunctor_map_truncLEι_app`: the cohomology of `τ^{≤ n} X`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Pretriangulated
 

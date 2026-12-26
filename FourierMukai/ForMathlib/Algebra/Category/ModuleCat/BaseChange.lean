@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.Algebra.Category.Ring.Constructions
-import Mathlib.RingTheory.IsTensorProduct
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.Ring.Constructions
+public import Mathlib.RingTheory.IsTensorProduct
 
 /-!
 # Base change of modules along a pushout square of rings
@@ -34,6 +36,8 @@ and an `A`-module `M` there is a natural morphism of `B`-modules `B ⊗[R] M ⟶
 * `ModuleCat.extendScalarsBaseChangeApp_mk`: its value on pure tensors.
 * `ModuleCat.instIsIsoExtendScalarsBaseChange`: it is an isomorphism for a pushout square.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -64,6 +68,7 @@ def extendScalarsBaseChangeApp (M : ModuleCat.{u} A) :
       (restrictScalarsComp'App (algebraMap R B) (algebraMap B S) (algebraMap R S)
         (IsScalarTower.algebraMap_eq R B S) _).hom)
 
+/-- The comparison morphism on pure tensors. -/
 lemma extendScalarsBaseChangeApp_mk (M : ModuleCat.{u} A) (b : B)
     (m : (restrictScalars.{u, u, u} (algebraMap R A)).obj M) :
     extendScalarsBaseChangeApp R A B S M (ExtendScalars.mk (algebraMap R B) b m) =

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.AffineSpace
-import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-import Mathlib.AlgebraicGeometry.Noetherian
-import Mathlib.RingTheory.KrullDimension.PID
+module
+
+public import Mathlib.AlgebraicGeometry.AffineSpace
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.RingTheory.KrullDimension.PID
 
 /-!
 # The terminal scheme `Spec ℤ` and the spectra of its quotients
@@ -31,6 +33,8 @@ the spectrum of `ℤ ⧸ m` is given by a surjective ring map whose kernel is ge
 * `RingEquiv.apply_two_pow_ne`: in a ring isomorphic to `ℤ` the element `2` satisfies no equation
   `2 ^ j = 2 ^ (j + 1) * b`.
 -/
+
+@[expose] public section
 
 universe u
 
@@ -105,7 +109,6 @@ instance isIntegral_terminal : IsIntegral (⊤_ Scheme.{u}) :=
 instance isNoetherian_terminal : IsNoetherian (⊤_ Scheme.{u}) :=
   have : IsNoetherianRing (ULift.{u} ℤ) := isNoetherianRing_of_ringEquiv ℤ ULift.ringEquiv.symm
   have := isLocallyNoetherian_of_isOpenImmersion Scheme.specULiftIntIsoTerminal.inv
-  have := (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal).compactSpace
   { }
 
 /-- `Spec ℤ` has dimension one. -/

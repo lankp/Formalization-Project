@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Morphisms.Flat
-import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
+module
+
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
 
 /-!
 # Ring maps which are open immersions on spectra
@@ -23,6 +25,8 @@ A map $R \to R'$ of commutative rings for which $\operatorname{Spec}(R') \to
 
 open immersion, flat, epimorphism
 -/
+
+public section
 
 open AlgebraicGeometry CategoryTheory
 

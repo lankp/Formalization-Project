@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.Involution
+module
+
+public import FourierMukai.RelativelyQuasiPerfect.Involution
 
 /-!
 # Natural isomorphisms of `⊗^L` on `D_qc`, and `𝐑𝓗om(K, f^×𝒪) ⊗^L Lf^*(-) ≅ 𝐑𝓗om(K, f^×(-))`
@@ -15,14 +17,20 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `FourierMukai/RelativelyQuasiPerfect/Adjoint.lean`) and of GL26 §9
 (`FourierMukai/BaseChange/Adjoints/Transform.lean`).
 
-* `tensorQcStructureIso`: `𝒪_X ⊗^L - ≅ id` on `D_qc(X)` (the left unitor of `Mates.monoidalDqc`);
+## Main definitions
+
+* `tensorQcStructureIso`: `𝒪_X ⊗^L - ≅ id` on `D_qc(X)` (the left unitor of `Mates.monoidalDqc`).
 * `tensorQcMapIso`, `tensorQcRightMapIso`: `K ⊗^L - ≅ K' ⊗^L -` and `- ⊗^L K ≅ - ⊗^L K'` for an
-  isomorphism `K ≅ K'`;
+  isomorphism `K ≅ K'`.
 * `qcHomUpperTimesIso`: `𝐑𝓗om(K, f^×𝒪_X) ⊗^L Lf^*A ≅ 𝐑𝓗om(K, f^×A)`, naturally in `A`, when the
   canonical morphism of Proposition 5.12 for `(f, K)` at `G = 𝒪_X` is invertible at every `A`.
+
+## References
+
+* [GL26] Proposition 5.12, Theorem 5.18.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -41,7 +49,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `𝒪_X ⊗^L - ≅ id` on `D_qc(X)`: the left unitor of `Mates.monoidalDqc`. -/
 def tensorQcStructureIso (X : AlgebraicSpaces B S hS) :
@@ -61,7 +68,7 @@ def tensorQcRightMapIso {X : AlgebraicSpaces B S hS} {K K' : (Dqc X).FullSubcate
   letI := monoidalDqc X
   (curriedTensor (Dqc X).FullSubcategory).flip.mapIso e
 
-variable {Z Y₂ : AlgebraicSpaces B S hS} (p₂ : Z ⟶ Y₂) {hp₂ : IsQcqsHom hZ p₂}
+variable {Z Y₂ : AlgebraicSpaces B S hS} (p₂ : Z ⟶ Y₂) {hp₂ : IsQcqsHom p₂}
   {Q : D B S hS Z ⥤ (Dqc Z).FullSubcategory} (adjZ : (Dqc Z).ι ⊣ Q) (K : (Dqc Z).FullSubcategory)
 
 /-- **`𝐑𝓗om(K, p₂^×𝒪) ⊗^L L(p₂)^*A ≅ 𝐑𝓗om(K, p₂^×A)`, naturally in `A`**, when the canonical
@@ -76,7 +83,7 @@ def qcHomUpperTimesIso
       Duality.upperTimes p₂ hp₂ ⋙ qcHom adjZ K :=
   haveI : IsIso (tensorComparisonQcNatTrans p₂ hp₂
       adjZ K (structureQcObj Y₂)) :=
-    @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun A => h512 A
+    @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun A ↦ h512 A
   asIso (tensorComparisonQcNatTrans p₂ hp₂ adjZ K
       (structureQcObj Y₂)) ≪≫
     isoWhiskerRight (tensorQcStructureIso Y₂) (Duality.upperTimes p₂ hp₂ ⋙ qcHom adjZ K)

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.Deviation
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberHypersurface
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberRegular
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.Deviation
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberHypersurface
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberRegular
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The deviations of a regular local ring and of a quotient by a regular element
@@ -29,6 +31,8 @@ has the same deviations, except that $\varepsilon_2$ increases by one.
 
 deviations, regular local ring, regular element, Poincaré series
 -/
+
+public section
 
 universe u
 
@@ -72,20 +76,8 @@ theorem deviation_eq_add_of_ker_eq_span_singleton {R R' : Type u} [CommRing R] [
           productFactor_mul_one_sub_of_even even_two two_ne_zero
   refine deviation_eq_of_forall_X_pow_dvd (e := fun n ↦ deviation R n + if n = 2 then 1 else 0)
     (fun n ↦ ?_) hn
-  have hprod : partialProduct (fun n ↦ deviation R n + if n = 2 then 1 else 0) n =
-      partialProduct (deviation R) n * if 2 ≤ n then productFactor 2 else 1 := by
-    simp only [partialProduct, zpow_add, Finset.prod_mul_distrib]
-    congr 1
-    split_ifs with h
-    · rw [Finset.prod_eq_single_of_mem 2 (Finset.mem_Icc.2 ⟨one_le_two, h⟩) fun b _ hb ↦ by
-        rw [ite_eq_right hb, zpow_zero], ite_eq_left rfl, zpow_one]
-    · refine Finset.prod_eq_one fun b hb ↦ ?_
-      have h2 : b ≠ 2 := by
-        have := Finset.mem_Icc.1 hb
-        lia
-      rw [ite_eq_right h2, zpow_zero]
   have hR := X_pow_dvd_poincareSeries_sub_partialProduct R n
-  rw [hprod, hP, Units.val_mul]
+  rw [partialProduct_add_ite _ two_ne_zero, hP, Units.val_mul]
   split_ifs with h
   · rw [← sub_mul]
     exact hR.mul_right _

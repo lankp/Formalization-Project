@@ -3,11 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosurePrescribed
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.Deviation
-import Mathlib.RingTheory.KrullDimension.Regular
-import StacksFrontier.RingTheory.Koszul.Quasiregular
-import StacksFrontier.RingTheory.LocalRing.MinimalGenerators
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosurePrescribed
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.Deviation
+public import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalGenerators
+public import Mathlib.RingTheory.KrullDimension.Field
+public import Mathlib.RingTheory.KrullDimension.Regular
+public import StacksFrontier.RingTheory.Koszul.Quasiregular
+public import StacksFrontier.RingTheory.Sequence.Regular.Basic
 
 /-!
 # The Betti numbers of a non-regular local ring are non-decreasing
@@ -35,6 +39,8 @@ contains the factor $1/(1-t)$, and the Betti numbers of `k` form a non-decreasin
 Betti number, regular local ring, deviations, Koszul complex
 -/
 
+public section
+
 universe u
 
 open PowerSeries DividedPowers.TateResolution
@@ -55,7 +61,7 @@ theorem isRegularLocalRing_of_isH1Regular {m : ℕ} (t : Fin m → R)
     ((Koszul.regular_koszulRegular_h1Regular_quasiRegular_tfae (M := R) t fun i ↦
       ht ▸ Ideal.subset_span ⟨i, rfl⟩).2.out 1 3).2 h
   have hspan : Ideal.ofList (List.ofFn t) = maximalIdeal R :=
-    (congrArg Ideal.span (Set.ext fun _ ↦ List.mem_ofFn)).trans ht
+    (Ideal.ofList_ofFn t).trans ht
   have hdim := ringKrullDim_add_length_eq_ringKrullDim_of_isRegular _ hreg
   rw [hspan, List.length_ofFn, ringKrullDim_eq_zero_of_isField
     ((Ideal.Quotient.maximal_ideal_iff_isField_quotient _).1 inferInstance), zero_add] at hdim
@@ -66,15 +72,13 @@ theorem isRegularLocalRing_of_isH1Regular {m : ℕ} (t : Fin m → R)
   refine (isRegularLocalRing_iff R).2 (le_antisymm ?_ (ringKrullDim_le_spanFinrank_maximalIdeal R))
   exact hdim ▸ by exact_mod_cast hle
 
-/-- An acyclic closure of the residue field of a non-regular local ring has variables of degrees `1`
-and `2`: "$n_1=\dim_K\mathfrak m/\mathfrak m^2$ and $n_2=\dim_KH_1(X^{n_1})$" [Gul68]. -/
+/-- For a Noetherian local ring `R` which is not regular, $\varepsilon_1(R)>0$ and
+$\varepsilon_2(R)>0$; equivalently, an acyclic closure of the residue field has variables of degrees
+`1` and `2`, in the notation of [Gul68] "$n_1=\dim_K\mathfrak m/\mathfrak m^2$ and
+$n_2=\dim_KH_1(X^{n_1})$". -/
 theorem deviation_one_pos_and_deviation_two_pos (h : ¬ IsRegularLocalRing R) :
     0 < deviation R 1 ∧ 0 < deviation R 2 := by
-  obtain ⟨t, ht⟩ : ∃ t : Fin (maximalIdeal R).spanFinrank → R,
-      Ideal.span (Set.range t) = maximalIdeal R := by
-    obtain ⟨t, -, ht⟩ := exists_fn_mem_ofList_eq_maximalIdeal_of_span_eq
-      (Ideal.span_eq (maximalIdeal R))
-    exact ⟨t, (congrArg Ideal.span (Set.ext fun _ ↦ List.mem_ofFn.symm)).trans ht⟩
+  obtain ⟨t, ht⟩ := exists_span_range_eq_maximalIdeal R
   have hH : ¬ Koszul.IsH1Regular t := fun hH ↦ h (isRegularLocalRing_of_isH1Regular t ht hH)
   rw [Koszul.isH1Regular_iff_forall] at hH
   push Not at hH

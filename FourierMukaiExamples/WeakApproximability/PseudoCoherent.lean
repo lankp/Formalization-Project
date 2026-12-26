@@ -10,6 +10,18 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
 
 The hypotheses of [LP26, Lemma 5.9] hold with support the whole space, for the compact generator of
 the derived category of a quasi-compact quasi-separated algebraic space.
+
+## Main results
+
+* `FourierMukai.Examples.standardMinusC_iff_isPseudoCoherent_nonVacuity`: non-vacuity of Lemma 5.9
+  (first claim).
+* `FourierMukai.Examples.standardMinusC_iff_of_isNoetherian_nonVacuity`: non-vacuity of the
+  Noetherian clauses of Lemma 5.9.
+
+## References
+
+* [LP26] Lemma 5.9.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0AEC, 0AED.
 -/
 
 universe u
@@ -40,8 +52,7 @@ space `X` (for instance `X = h_{T₀}` with `T₀` affine, `AlgebraicSpace.nonVa
 `P` of `D_{qc,T}(X)` (Stacks 0AEC, 0AED), and `standardMinusC_iff_isPseudoCoherent` applies to it:
 `P` is pseudo-coherent. -/
 theorem standardMinusC_iff_isPseudoCoherent_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsQuasiSeparatedSpace X) :
     _root_.IsClosed (Set.univ : Set (points B S hS X.1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
       ∃ E : DqcZ X Set.univ, standardMinusC X Set.univ E ∧
@@ -49,11 +60,11 @@ theorem standardMinusC_iff_isPseudoCoherent_nonVacuity
   have hcl : _root_.IsClosed (Set.univ : Set (points B S hS X.1)) := isClosed_univ
   have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
-  obtain ⟨P, -, hPc, -⟩ := exists_perfect_compact_generator X hqc hZ
+  obtain ⟨P, -, hPc, -⟩ := exists_perfect_compact_generator X hqc
     hqs Set.univ hcl hco
   have hP := standardMinusC_of_isCompactObject X Set.univ P hPc
   exact ⟨hcl, hco, P, hP,
-    (standardMinusC_iff_isPseudoCoherent X hZ hqc hqs Set.univ hcl hco
+    (standardMinusC_iff_isPseudoCoherent X hqc hqs Set.univ hcl hco
       P).1 hP⟩
 
 /-- **Non-vacuity of the Noetherian clauses of Lemma 5.9**: over an affine, locally Noetherian base
@@ -62,8 +73,8 @@ scheme `S` (for instance `S = Spec ℤ`), the base `S` is a Noetherian algebraic
 generator `P` of `D_{qc,T}(S)`, which `standardMinusC_iff_of_isNoetherian` places in
 `D^-_{coh,T}(S)`. -/
 theorem standardMinusC_iff_of_isNoetherian_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 ∧
+    [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
       ∃ E : DqcZ (AlgebraicSpace.baseSpace B S hS) Set.univ, standardMinusC
         (AlgebraicSpace.baseSpace B S hS) Set.univ E ∧
         DerivedCategoryB.IsBoundedAbove E.obj.obj ∧
@@ -72,12 +83,12 @@ theorem standardMinusC_iff_of_isNoetherian_nonVacuity
             (Space.Modules.{u, u} B S hS (AlgebraicSpace.baseSpace B S hS).1
               (AlgebraicSpace.baseSpace B S hS).2) i).obj
               E.obj.obj) := by
-  have hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 :=
-    AlgebraicSpace.isNoetherianSpace_baseSpace B S hS hZ
+  have hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 :=
+    AlgebraicSpace.isNoetherianSpace_baseSpace B S hS
   obtain ⟨hcl, hco, P, hP, -⟩ := standardMinusC_iff_isPseudoCoherent_nonVacuity
     (AlgebraicSpace.baseSpace B S hS)
-    hZ hN.1 hN.2.1
+    hN.1 hN.2.1
   exact ⟨hN, P, hP, (standardMinusC_iff_of_isNoetherian (AlgebraicSpace.baseSpace B S hS)
-    hZ hN Set.univ hcl hco P).1 hP⟩
+    hN Set.univ hcl hco P).1 hP⟩
 
 end FourierMukai.Examples

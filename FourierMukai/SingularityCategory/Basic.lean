@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
-import FourierMukai.SingularityCategory.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
+public import FourierMukai.SingularityCategory.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
 
 /-!
 # The singularity category of an algebraic space
@@ -36,7 +38,7 @@ an exact functor `D_sg(Y₁) ⥤ D_sg(Y₂)`; for an integral transform `Φ_K` t
 singularity category, Verdier quotient, integral transform, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -55,7 +57,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 instance isTriangulated_perfDbCoh (X : AlgebraicSpaces B S hS) : (perfDbCoh X).IsTriangulated :=
   have : (Perf X).IsClosedUnderIsomorphisms := perfectProperty_isClosedUnderIsomorphisms X
-  have : (Perf X).IsTriangulated := perfectProperty_isTriangulated X
   inferInstance
 
 instance isStableUnderRetracts_perfDbCoh (X : AlgebraicSpaces B S hS) :
@@ -79,7 +80,7 @@ variable {Y₁ Y₂ : AlgebraicSpaces B S hS} (F : D B S hS Y₁ ⥤ D B S hS Y�
   [F.IsTriangulated] (hb : DbCoh Y₁ ≤ (DbCoh Y₂).inverseImage F)
   (hp : Perf Y₁ ≤ (Perf Y₂).inverseImage F)
 
-instance commShiftDbCohMap : (dbCohMap F hb).CommShift ℤ :=
+instance instCommShiftDbCohMap : (dbCohMap F hb).CommShift ℤ :=
   ObjectProperty.commShiftLift _ _ _
 
 instance isTriangulated_dbCohMap : (dbCohMap F hb).IsTriangulated :=
@@ -95,8 +96,8 @@ def dsgMap : Dsg Y₁ ⥤ Dsg Y₂ :=
 def toDsgCompDsgMapIso : toDsg Y₁ ⋙ dsgMap F hb hp ≅ dbCohMap F hb ⋙ toDsg Y₂ :=
   Functor.mapVerdierQuotientIso _ _ _ _
 
-instance commShiftDsgMap : (dsgMap F hb hp).CommShift ℤ :=
-  Functor.commShiftMapVerdierQuotient _ _ _ _
+instance instCommShiftDsgMap : (dsgMap F hb hp).CommShift ℤ :=
+  Functor.instCommShiftMapVerdierQuotient _ _ _ _
 
 instance isTriangulated_dsgMap : (dsgMap F hb hp).IsTriangulated :=
   Functor.isTriangulated_mapVerdierQuotient _ _ _ _

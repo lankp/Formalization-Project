@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryCompQh
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryCompQh
 
 /-!
 # Objects placed in one degree under exact functors
@@ -22,6 +24,8 @@ equivalence, the converse holds.
   an equivalence, `F(K)` is an object with a property `P` placed in one degree if and only if
   `G(K)` is one with the corresponding property.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

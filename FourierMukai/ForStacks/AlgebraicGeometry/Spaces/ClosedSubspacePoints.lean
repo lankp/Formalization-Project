@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionIdealCorrespondence
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionKerIdealFibre
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceChartEq
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealLattice
-import StacksFrontier.AlgebraicGeometry.Spaces.FittingClosedSubspaces
-import StacksFrontier.AlgebraicGeometry.Spaces.FittingGeneratorOpenSubspace
-import StacksFrontier.AlgebraicGeometry.Spaces.GlobalSectionsAlgebra
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionIdealCorrespondence
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionKerIdealFibre
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceChartEq
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealLattice
+public import StacksFrontier.AlgebraicGeometry.Spaces.FittingClosedSubspaces
+public import StacksFrontier.AlgebraicGeometry.Spaces.FittingGeneratorOpenSubspace
+public import StacksFrontier.AlgebraicGeometry.Spaces.GlobalSectionsAlgebra
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
 
 /-!
 # Points and ideals of closed subspaces
@@ -33,7 +35,7 @@ the union of their points.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 03MB, 0CYZ.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

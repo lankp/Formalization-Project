@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.Mates.Monoidal
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorCoherence
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
-import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Braiding
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.Mates.Monoidal
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorCoherence
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+public import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Braiding
 
 /-!
 # Lemma 2.13, monoidal: `Lf^*` is a monoidal functor
@@ -23,7 +25,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 structures of `FourierMukai/Mates/Monoidal.lean` (Stacks 0FPT), with the isomorphisms
 `Lg^*(K ⊗^L L) ≅ Lg^*K ⊗^L Lg^*L` of Stacks 07A4 as its tensor structure.
 
-## What is built
+## Main results
 
 `FourierMukai/Mates/Monoidal/Defs.lean` defines the monoidal functor `Lg^*` on `D(𝒪)`
 (`pullMonoidal`, AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedPullbackMonoidal`) and its
@@ -42,12 +44,11 @@ Stacks 07A4 is compatible with the associators of `⊗^L`) and, for `D_qc`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` and
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`.
 
-## Related files
+### Related files
 
 That `Lg^*` is *symmetric* monoidal is `FourierMukai/Mates/BraidedPull.lean`.  That `d_{f,g}` is a
-monoidal natural isomorphism (from
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`, AxiomMath's
-`smallEtaleDerivedPullbackTensorIso_comp`) is
+monoidal natural isomorphism (from AxiomMath's
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`) is
 `BaseChange.isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom`, with `isMonoidal_pullComp_hom`
 (on `D(𝒪)`) and `isMonoidal_pullComp_qc` (on `D_qc`) in
 `FourierMukai/BaseChange/Adjoints/MonoidalBaseChange.lean`; `L(𝟙)^* ≅ 𝟭`, `R(𝟙)_* ≅ 𝟭` and `c_{f,g}`
@@ -58,13 +59,17 @@ Mathlib's `Adjunction.rightAdjointLaxMonoidal`, whose tensorator is the relative
 (`BaseChange.isMonoidal_theta_qc`, doctrinal adjunction `isMonoidal_mateEquiv`).  The projection
 formula is `FourierMukai/RelativelyQuasiPerfect/`.
 
-## Non-vacuity
+### Non-vacuity
 
-The hypotheses are statements of AxiomMath theorems; the structures are data for every morphism
-of algebraic spaces.
+The structures are data for every morphism of algebraic spaces.
+
+## References
+
+* [GL26] Lemma 2.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 0FPT.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -111,8 +116,8 @@ theorem pullTensorIso_naturality_right (g : X' ⟶ X) (K : D B S hS X) {L L' : D
   simp only [Functor.comp_map, Functor.uncurry_obj_map, Functor.prod_map,
     CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
   refine Eq.trans (congrArg _ ?_) h.symm
-  refine (Category.id_comp _).symm.trans (congrArg (fun t => t ≫ _) ?_)
-  exact ((congrArg (fun t => NatTrans.app t _)
+  refine (Category.id_comp _).symm.trans (congrArg (fun t ↦ t ≫ _) ?_)
+  exact ((congrArg (fun t ↦ NatTrans.app t _)
     (CategoryTheory.Functor.map_id (AlgebraicSpace.tensor X') _)).trans rfl).symm
 
 /-- The tensor structure map of `pullMonoidal` is the isomorphism of Stacks 07A4. -/

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.CubeIsomorphisms
-import FourierMukai.IntegralTransform.Kernels.Convolution
-import FourierMukai.IntegralTransform.Kernels.Diagonal
+module
+
+public import FourierMukai.BaseChange.CubeIsomorphisms
+public import FourierMukai.IntegralTransform.Kernels.Convolution
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
 
 /-!
 # Kernels over algebraic spaces: GL26 Lemmas 2.25 and 2.26
@@ -22,9 +24,14 @@ Guisado Villalgordo–Lank (GL26), §2.5.  The proofs use Stacks 08F4, 08F5, 08I
 
 * `nonempty_transformOver_diagKernel_iso`: Lemma 2.25 (`lem:funct_on_kernel`).
 * `nonempty_transformOver_comp_iso_convolution`: Lemma 2.26 (`lem:convolution`).
+
+## References
+
+* [GL26] Lemmas 2.25 and 2.26.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08F5, 08IN, 0A1K, 0D6D.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

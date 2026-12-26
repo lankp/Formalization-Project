@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ExteriorHomology
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtensionTensor
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZeroCore
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ExteriorHomology
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtensionTensor
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZeroCore
 
 /-!
 # The homology of the Koszul extension of a resolution
@@ -38,6 +40,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 Koszul complex, differential graded algebra, exterior algebra, quasi-isomorphism
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

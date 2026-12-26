@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.ConnectedComponents.Correspondence
-import FourierMukai.AlgebraicSpace.ConnectedComponents.TransformRestriction
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.IntegralTransform.Kernels.Induced
+module
+
+public import FourierMukai.AlgebraicSpace.ConnectedComponents.Correspondence
+public import FourierMukai.AlgebraicSpace.ConnectedComponents.TransformRestriction
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.IntegralTransform.Kernels.Induced
 
 /-!
 # Fourier–Mukai partners and their connected components
@@ -29,7 +31,7 @@ restriction of the kernel.
 algebraic space, connected component, Fourier–Mukai partner
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence
@@ -92,8 +94,8 @@ theorem exists_equiv_connectedComponents_isEquivalenceOn (hf₁ : IsProperHom f�
           IsEquivalenceOn (DbCoh C) (DbCoh D')
             (transformOver (j₁ ≫ f₁) (j₂ ≫ f₂) ((pull (prodMap f₁ f₂ j₁ j₂)).obj E)) := by
   obtain ⟨hΦ, _⟩ := h
-  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₂
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
   let F := (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) fun A ↦ hΦ A.obj A.property
   have : F.IsTriangulated := ObjectProperty.isTriangulated_lift _ _ _
   obtain ⟨e, he, -⟩ := existsUnique_equiv_connectedComponents hY₁ hY₂ F

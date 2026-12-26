@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.Equidimensional
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.AlgebraicSpace.QuasiExcellent
-import FourierMukai.AlgebraicSpace.RegularFibreProduct
-import FourierMukai.AlgebraicSpace.RegularLocus
-import FourierMukai.Examples.NonSmoothCubic
-import FourierMukai.Perfectness.ClassicalGenerators
-import Mathlib.RingTheory.FiniteType
-import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
-import StacksFrontier.AlgebraicGeometry.LocalCohomology.CoherentPushforwardCriterion
-import StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.LocalRing
-import StacksFrontier.AlgebraicGeometry.Spaces.SiteObjectOfFinitePresentation
-import StacksFrontier.RingTheory.CohenMacaulay.OpenLocus
-import StacksFrontier.RingTheory.Depth.Dimension
-import StacksFrontier.RingTheory.NoetherNormalization.Basic
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.Equidimensional
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.QuasiExcellent
+public import FourierMukai.AlgebraicSpace.RegularFibreProduct
+public import FourierMukai.AlgebraicSpace.RegularLocus
+public import FourierMukai.Examples.NonSmoothCubic
+public import FourierMukai.Perfectness.ClassicalGenerators
+public import Mathlib.RingTheory.FiniteType
+public import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
+public import StacksFrontier.AlgebraicGeometry.LocalCohomology.CoherentPushforwardCriterion
+public import StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.LocalRing
+public import StacksFrontier.AlgebraicGeometry.Spaces.SiteObjectOfFinitePresentation
+public import StacksFrontier.RingTheory.CohenMacaulay.OpenLocus
+public import StacksFrontier.RingTheory.Depth.Dimension
+public import StacksFrontier.RingTheory.NoetherNormalization.Basic
 
 /-!
 # The cuspidal cubic
@@ -45,7 +47,7 @@ equidimensional of dimension one.
   `FourierMukai.Examples.dimension_cuspObject_and_isEquidimensional`: `X` is Cohen–Macaulay, and
   equidimensional of dimension one.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26g, Definition 3.12, Remark 3.13, Corollary 3.10, Lemma 3.6]: a quasi-excellent space, hence
   J-2, whose regular locus is neither empty nor everything.
@@ -60,7 +62,7 @@ equidimensional of dimension one.
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*, Remark 5.5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped Polynomial
@@ -179,7 +181,7 @@ theorem regularLocus_cuspObject_nonempty_and_ne_univ :
       (by rwa [Homeomorph.apply_symm_apply])⟩
   · intro h
     have hr : IsRegular (Spec (.of (cuspRing k))) := (isRegularSpace_yonedaSpace_iff _).1
-      (isRegularSpace_of_regularLocus_eq_univ (hZ := B.contains_terminal)
+      (isRegularSpace_of_regularLocus_eq_univ
         (isNoetherian_yoneda_of_isNoetherian (cuspObject hS hk σ)) h)
     exact not_isRegularRing_cuspRing k ((isRegular_spec_iff _).1 hr)
 
@@ -197,7 +199,7 @@ theorem exists_specializes_mem_regularLocus_and_notMem :
     have : η ⤳ e y := (PrimeSpectrum.le_iff_specializes _ _).1 bot_le
     simpa using this.map e.symm.continuous
   exact ⟨e.symm η, q, hη q, AlgebraicSpace.isRegularAt_of_specializes
-    (AlgebraicSpace.isDecentSpace_of_isNoetherianSpace (hZ := B.contains_terminal)
+    (AlgebraicSpace.isDecentSpace_of_isNoetherianSpace
       (isNoetherian_yoneda_of_isNoetherian _)) (hη x) hx, hq⟩
 
 /-- The local rings of `Spec k[t², t³]` have dimension at most one, and dimension one at the closed
@@ -247,7 +249,7 @@ theorem isCohenMacaulay_yonedaSpace (T : BigFppfOver B S hS)
   obtain ⟨y, rfl⟩ := Quot.exists_rep x
   have hN : HasEtaleLocalProperty B S hS (Space.yonedaSpace B S hS T).1
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
-    (isNoetherian_yoneda_of_isNoetherian (hZ := B.contains_terminal) T).2.2
+    (isNoetherian_yoneda_of_isNoetherian T).2.2
   have ha := (isEtale_iff_presheaf_of_yoneda B S hS _).1
     (isEtale_of_isIso B S hS (𝟙 (yoneda.obj T)))
   have hu : ChartPoint B S hS T (𝟙 _) _ (Quot.mk _ y) :=
@@ -279,7 +281,7 @@ theorem dimension_cuspObject_and_isEquidimensional :
       AlgebraicSpace.IsEquidimensional (Space.yonedaSpace B S hS (cuspObject hS hk σ)) := by
   let T := cuspObject hS hk σ
   have hX : IsDecentSpace B S hS (Space.yonedaSpace B S hS T).1 :=
-    AlgebraicSpace.isDecentSpace_of_isNoetherianSpace (hZ := B.contains_terminal)
+    AlgebraicSpace.isDecentSpace_of_isNoetherianSpace
       (isNoetherian_yoneda_of_isNoetherian _)
   have hf : IsLocallyOfFiniteType B S hS (cuspSpaceHom hS hk σ).hom :=
     holdsOnEveryEtaleChart_yoneda_map B S hS LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget _

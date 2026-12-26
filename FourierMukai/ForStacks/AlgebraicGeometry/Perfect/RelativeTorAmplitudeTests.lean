@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.SkyscraperStalk
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativeStalkTensorBoundProof
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativeTorAmplitudeAtPoint
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativelyPerfectJacobsonAffineStalk
-import StacksFrontier.Homology.DerivedComplete.AdicKoszulCompletion.LiftReflection
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.SkyscraperStalk
+public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeStalkTensorBoundProof
+public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeTorAmplitudeAtPoint
+public import StacksFrontier.AlgebraicGeometry.Perfect.RelativelyPerfectJacobsonAffineStalk
+public import StacksFrontier.Homology.DerivedComplete.AdicKoszulCompletion.LiftReflection
 
 /-!
 # Relative Tor amplitude tested on modules of the base
@@ -48,7 +50,7 @@ The stalk of `E ⊗^L Lf^*M` at `y`, read over `𝒪_{X, f(y)}`, is `E_y ⊗^L M
 * [Stacks Project, Tag 09U9](https://stacks.math.columbia.edu/tag/09U9)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits StacksDraft.TorAmplitude StrictlyPerfect
 

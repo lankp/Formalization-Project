@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Properties.ExcellentCriteria
-import StacksFrontier.AlgebraicGeometry.Spaces.Category
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
+module
+
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Properties.ExcellentCriteria
+public import StacksFrontier.AlgebraicGeometry.Spaces.Category
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
 
 /-!
 # The definition of quasi-excellent algebraic spaces
@@ -23,6 +25,8 @@ scheme.  The API is in `FourierMukai/AlgebraicSpace/QuasiExcellent.lean`.
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Definition 3.12.
 * [Stacks] The Stacks Project, Tags 03E6 and 0HA7.
 -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

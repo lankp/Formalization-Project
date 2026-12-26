@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Localization.EssSurj
-import FourierMukai.AlgebraicSpace.RegularLocusFlat
-import FourierMukai.Examples.EllipticFibration.StructureCone
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
-import FourierMukai.Perfectness.RegularCriterion
-import FourierMukai.RelativelyPerfect.FlatFiniteTorDimension
-import FourierMukai.RelativelyPerfect.ProperFiniteTorDimension
-import FourierMukai.SingularityCategory.DiagonalIdeal
-import FourierMukai.SingularityCategory.LocusOpen
-import FourierMukai.SingularityCategory.Transport
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
+module
+
+public import FourierMukai.AlgebraicSpace.Localization.EssSurj
+public import FourierMukai.AlgebraicSpace.RegularLocusFlat
+public import FourierMukai.Examples.EllipticFibration.StructureCone
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
+public import FourierMukai.Perfectness.RegularCriterion
+public import FourierMukai.RelativelyPerfect.FlatFiniteTorDimension
+public import FourierMukai.RelativelyPerfect.ProperFiniteTorDimension
+public import FourierMukai.SingularityCategory.DiagonalIdeal
+public import FourierMukai.SingularityCategory.LocusOpen
+public import FourierMukai.SingularityCategory.Transport
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
 
 /-!
 # The singular Fourier–Mukai loci of the ideal sheaf of the diagonal
@@ -44,17 +46,15 @@ loci `fm_sg(𝓘)` and `FM_sg(𝓘)` are the regular locus of `S'`.
 singularity category, diagonal, ideal sheaf, regular locus, étale germ
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 namespace FourierMukai.AlgebraicSpace.EtaleGerm
-
 
 variable {X : AlgebraicSpaces B S hS} {p : Pts X} (s : EtaleGerm X p)
 
@@ -66,14 +66,13 @@ theorem ptsMap_localHom_mem_regularLocus_iff (y : Pts s.localSpace) :
     flat_fromSpecStalk _ s.point
   have : IsPreimmersion ((BigFppfOver.toScheme B S hS).map (stalkObjectHom s.U s.point)) :=
     inferInstanceAs (IsPreimmersion (Scheme.fromSpecStalk _ s.point))
-  rw [show ptsMap s.localHom y = ptsMap s.hom (ptsMap (stalkHom s.U s.point) y) from
-    congrFun (pointsMap_comp B S hS _ _ _) y]
+  rw [s.ptsMap_localHom]
   exact (ptsMap_mem_regularLocus_iff _ s.isEtale_hom _).trans
     (ptsMap_representedSpaceMap_mem_regularLocus_iff _ y)
 
 /-- Let `(U, u)` be an étale germ of `(X, p)`, for a Noetherian algebraic space `X`.  Then
 `Spec 𝒪_{U,u}` is regular if and only if `X` is regular at `p` ([Stacks, Tag 0AH9]). -/
-theorem isRegularSpace_localSpace_iff (hX : IsNoetherianSpace hZ X) :
+theorem isRegularSpace_localSpace_iff (hX : IsNoetherianSpace X) :
     IsRegularSpace s.localSpace ↔ p ∈ regularLocus X := by
   have hT := s.isNoetherianSpace_localSpace hX
   refine ⟨fun h ↦ ?_, fun h ↦ (isRegularSpace_iff_forall_isClosedPt hT).2 fun q hq ↦ ?_⟩
@@ -101,7 +100,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- Isomorphic kernels induce isomorphic functors on singularity categories. -/
 def transformSgIso {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     {E E' : D B S hS (pullback f₁ f₂)} (e : E ≅ E') (hE : DbCoh _ E) (h₁ : IsRelPerfOverFst f₁ f₂ E)
     (h₂ : IsRelPerfOverSnd f₁ f₂ E) (hE' : DbCoh _ E') (h₁' : IsRelPerfOverFst f₁ f₂ E')
     (h₂' : IsRelPerfOverSnd f₁ f₂ E') :
@@ -123,7 +122,7 @@ theorem isIso_structureUnit_snd {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hf 
   have hu := structureUnit_baseChange sq.w
   exact IsIso.of_isIso_fac_left hu.symm
 
-variable (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom f) (hfl : IsFlatHom f)
+variable (hS' : IsNoetherianSpace S') (hf : IsProperHom f) (hfl : IsFlatHom f)
   (hI : DbCoh _ (idealSheaf f)) (h₁ : IsRelPerfOverFst f f (idealSheaf f))
   (h₂ : IsRelPerfOverSnd f f (idealSheaf f))
 
@@ -150,7 +149,7 @@ theorem isRegularSpace_of_faithful_transformSg_idealSheaf (h : IsIso (structureU
     (ObjectProperty.isZero_trW_Q_obj_iff (perfDbCoh Y) M).1 hM
   have := isIso_pullPushAdj_unit_app f hf.2.1.2 (isQuasiSeparated_of_isProper hf) h hAq
   exact (Perf S').prop_of_iso (asIso ((pullPushAdj f).unit.app A)).symm
-    (RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hZ hS' hf
+    (RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hS' hf
       (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom f hfl) _ hp)
 
 /-- For an étale germ of `(S', p)` with morphism `t : Spec 𝒪_{U,u} ⟶ S'`, the functor of the base

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjointTripleExtension
-import FourierMukai.Mates.Qcqs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjointTripleExtension
+public import FourierMukai.Mates.Qcqs
 
 /-!
 # The adjoint triple `(Lf^*, Rf_*, f^×)` on `D_qc`
@@ -29,7 +31,7 @@ for algebraic spaces.
   Lemma 2.13 and Remark 7.23.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -49,8 +51,8 @@ quasi-separated algebraic spaces: the adjoint pair of [GL26, Lemma 2.13] with th
 `f^×` of `Rf_*` (Stacks 0E55), whose unit and composition isomorphisms are the conjugates of those
 of `R(-)_*`. -/
 @[simps! toPullPushData cross adjCross]
-def dqcAdjointTriple (hZ : B.Contains (⊤_ Scheme.{u})) : AdjointTriple (Sp B S hS hZ) :=
-  .ofPullPushData (dqcPullPushData hZ) (fun f ↦ upperTimes f) (fun f ↦ upperTimesAdj f)
+def dqcAdjointTriple : AdjointTriple (Sp B S hS) :=
+  .ofPullPushData dqcPullPushData (fun f ↦ upperTimes f) (fun f ↦ upperTimesAdj f)
 
 /-- **Remark 7.23 (3)** (`rem:abstract_nonsense_for_base_change3`), the instance of algebraic
 spaces: for `D_qc` of quasi-compact quasi-separated algebraic spaces, the pseudofunctor `L(-)^*`
@@ -64,22 +66,22 @@ of these adjoint triples extend uniquely to an adjoint triple of pseudofunctors 
 _{\ast},\, ^{\times})$. [...] Two instances where this result applies to are [...] or for
 quasi-compact quasi-separated algebraic spaces, Lemma 2.13. -/
 @[paper GL26 "rem:abstract_nonsense_for_base_change3" "D_qc of algebraic spaces"]
-theorem existsUnique_isAdjointTriple_dqc {hZ : B.Contains (⊤_ Scheme.{u})} :
-    ∃! d : (∀ X : Sp B S hS hZ, pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory) ×
-        (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+theorem existsUnique_isAdjointTriple_dqc :
+    ∃! d : (∀ X : Sp B S hS, pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory) ×
+        (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
           pushSp (f ≫ g) ≅ pushSp f ⋙ pushSp g) ×
-        (∀ X : Sp B S hS hZ, upperTimes (𝟙 X) ≅
+        (∀ X : Sp B S hS, upperTimes (𝟙 X) ≅
           𝟭 (Dqc X.obj).FullSubcategory) ×
-        (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+        (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
           upperTimes (f ≫ g) ≅
             upperTimes g ⋙ upperTimes f),
-      IsAdjointTriple (fun X : Sp B S hS hZ ↦ (Dqc X.obj).FullSubcategory)
+      IsAdjointTriple (fun X : Sp B S hS ↦ (Dqc X.obj).FullSubcategory)
         (fun {X Y} (f : X ⟶ Y) ↦ pullQc f.hom) (fun {X Y} (f : X ⟶ Y) ↦ pushSp f)
         (fun {X Y} (f : X ⟶ Y) ↦ upperTimes f)
         (fun {X Y} (f : X ⟶ Y) ↦ adjQc f)
         (fun {X Y} (f : X ⟶ Y) ↦ upperTimesAdj f) (fun X ↦ pullIdQc X)
         (fun {X Y Z} (f : X ⟶ Y) (g : Y ⟶ Z) ↦ pullCompQc f g) d.1 d.2.1 d.2.2.1 d.2.2.2 :=
-  AdjointTriple.existsUnique_isAdjointTriple_of_pull (dqc hZ) (fun f ↦ upperTimes f)
+  AdjointTriple.existsUnique_isAdjointTriple_of_pull dqc (fun f ↦ upperTimes f)
     (fun f ↦ upperTimesAdj f)
 
 end FourierMukai.Mates

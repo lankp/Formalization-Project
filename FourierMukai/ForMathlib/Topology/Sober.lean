@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.Topology.Sober
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Topology.Sober
 
 /-!
 # Generic points of irreducible components
@@ -21,6 +23,8 @@ component.
 
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Remark 2.3.
 -/
+
+public section
 
 /-- **Remark 2.3** (`rmk:equidimensional_schemes`), generic points: the generic point of an
 irreducible component of a topological space lies in no other irreducible component.

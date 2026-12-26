@@ -3,15 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.PullbackFiniteTorDimension
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.BaseChange.PushComp
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-import FourierMukai.Perfectness.Regular
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.RelativelyPerfect.QuasicoherentBound
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.PullbackFiniteTorDimension
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.BaseChange.PushComp
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+public import FourierMukai.Perfectness.Regular
+public import FourierMukai.RelativelyPerfect.Bounded
+public import FourierMukai.RelativelyPerfect.QuasicoherentBound
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 
 /-!
 # Étale pullback of boundedness of `𝐑ℋom(E, Ri_*𝒪)` at the points
@@ -38,7 +41,7 @@ $i : \operatorname{Spec} k \to X$ of every point, then the same holds for `Ls^*E
 perfect complex, pseudo-coherent, internal Hom, étale morphism
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -58,19 +61,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Let `T` be an affine algebraic space, étale over the spectrum of a field `k` by `s'`, and `h` a
 section of `s'`.  Then `h` is proper (Stacks 04NX), so `Rh_*𝒪 ∈ D^b_{coh}(T)`, and since `T` is
 regular, `Rh_*𝒪` lies in the thick envelope of `𝒪_T` ([GL26, Example 2.1]). -/
-theorem triangEnvelope_push_of_section (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem triangEnvelope_push_of_section
     {X T : AlgebraicSpaces B S hS} (x : Representative X) (hT : IsAffineSpace B S hS T.1)
     (s' : T ⟶ x.space) (hs' : IsEtale B S hS s'.hom) (h : x.space ⟶ T) (hh : h ≫ s' = 𝟙 _) :
     (ObjectProperty.singleton (structureDerived T)).triangEnvelope
       ((push h).obj (structureDerived x.space)) := by
-  have hk := BaseChange.isNoetherianSpace_space hZ x
+  have hk := BaseChange.isNoetherianSpace_space x
   have hka : IsAffineSpace B S hS x.space.1 :=
-    isAffineSpace_yoneda B S hS _ (inferInstanceAs (IsAffine (Spec (.of x.carrier))))
+    isAffineSpace_yoneda B S hS _ (isAffine_toScheme_obj_siteObject B S hS x)
   have hreg : IsRegularSpace T :=
     AlgebraicSpace.isRegularSpace_of_isSmoothHom (hk := x.contained) (σ := x.toBase) s'
       (isSmooth_of_isEtale B S hS x.space.2 hs')
-  have hTn : IsNoetherianSpace hZ T :=
-    ⟨hT.isQuasiCompactSpace, IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hZ hT,
+  have hTn : IsNoetherianSpace T :=
+    ⟨hT.isQuasiCompactSpace, IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hT,
       hasEtaleLocalProperty_of_isEtale B S hS T.2 x.space.2 hs' hk.2.2⟩
   have hsep : IsSeparated B S hS s'.hom :=
     isSeparated_of_isAffineHom B S hS s'.hom T.2 x.space.2
@@ -81,7 +84,7 @@ theorem triangEnvelope_push_of_section (hZ : B.Contains (⊤_ Scheme.{u}))
     rwa [← ObjectProperty.FullSubcategory.id_hom, ← hh] at this
   rw [← IntegralTransform.structureObj_eq_structureDerived,
     triangEnvelope_structureObj_eq_dbCoh hT hreg]
-  exact BaseChange.dbCoh_push_of_isProper hZ h hTn hprop
+  exact BaseChange.dbCoh_push_of_isProper h hTn hprop
     (perf_le_dbCoh hk.1 _ (isPerfect_unit x.space))
 
 /-- Let `r : T ⟶ U` and `h : W ⟶ T` be morphisms with `r ∘ h = i`, and let `P ∈ D(𝒪_U)` satisfy
@@ -119,6 +122,33 @@ theorem dbqc_sheafHomObj_push_of_triangEnvelope {U T W : AlgebraicSpaces B S hS}
       (structureDerived W)).symm)
     (hle _ (ObjectProperty.triangEnvelope_le_inverseImage_triangEnvelope_map _ F _ henv))
 
+/-- **Étale pullback of `𝐑ℋom(E, Rt_*𝒪)`.**  Let `X` be quasi-compact and quasi-separated,
+`s : U ⟶ X` flat with `U` quasi-compact, `t : W ⟶ X` affine with `Rt_*𝒪_W ∈ D^b_{qc}(X)`, and `E` a
+pseudo-coherent object of `D(𝒪_X)`.  With `r : W ×_X U ⟶ U` the projection,
+`𝐑ℋom(Ls^*E, Rr_*𝒪) ≅ Ls^*𝐑ℋom(E, Rt_*𝒪)`, by flat base change and [GL26, Lemma 2.16]. -/
+private theorem nonempty_pull_sheafHomObj_push_iso
+    {U X W : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsQuasiSeparatedSpace X) (s : U ⟶ X) (hflat : IsFlatHom s)
+    (hU : IsQuasiCompactSpace B S hS U.1) {E : D B S hS X}
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E) (t : W ⟶ X)
+    (ht : Space.IsAffineHom B S hS t.hom) (hG : Dbqc X ((push t).obj (structureDerived W))) :
+    Nonempty ((pull s).obj (sheafHomObj E ((push t).obj (structureDerived W))) ≅
+      sheafHomObj ((pull s).obj E)
+        ((push (pullback.snd t s)).obj (structureDerived (pullback t s)))) := by
+  -- flat base change
+  have hbc := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _
+    (IsPullback.of_hasPullback t s)
+    (isQuasiCompact_of_isAffineHom t ht) (isQuasiSeparated_of_isAffineHom t ht)
+    (TorIndependent.symm B S hS (torIndependent_of_isFlat_left s t hflat)) (structureDerived W)
+    (dbqc_structureDerived W).2
+  let e₁ : (pull s).obj ((push t).obj (structureDerived W)) ≅
+      (push (pullback.snd t s)).obj (structureDerived (pullback t s)) :=
+    @asIso _ _ _ _ _ hbc ≪≫ (push _).mapIso (pullUnitIso _)
+  -- Lemma 2.16
+  have hρ := AlgebraicSpace.isIso_sheafHomPullbackMap_of_hasFiniteTorDimension s
+    (HasFiniteTorDimension.of_isFlat hflat) hXqc hXqs hU E hpc _ ⟨hG.1.1, hG.2⟩
+  exact ⟨@asIso _ _ _ _ _ hρ ≪≫ ((AlgebraicSpace.sheafHom U).obj (op ((pull s).obj E))).mapIso e₁⟩
+
 /-- **Étale pullback of the boundedness of `𝐑ℋom(E, Ri_*𝒪)`.**  Let `X` be a quasi-compact
 quasi-separated algebraic space, `s : U ⟶ X` an étale morphism from an affine scheme and `E` a
 pseudo-coherent object of `D(𝒪_X)`.  If `𝐑ℋom(E, Ri_*𝒪_{Spec k}) ∈ D^b_{qc}(X)` for every
@@ -128,9 +158,9 @@ for every representative `i : Spec k ⟶ U` of every point.
 For `T = Spec k ×_X U` with projection `r : T ⟶ U` and the section `h : Spec k ⟶ T` given by `i`,
 one has `r ∘ h = i` and `Rh_*𝒪 ∈ ⟨𝒪_T⟩`, while flat base change and [GL26, Lemma 2.16] give
 `𝐑ℋom(Ls^*E, Rr_*𝒪_T) ≅ Ls^*𝐑ℋom(E, R(s ∘ i)_*𝒪)`. -/
-theorem homPointBounded_pull_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem homPointBounded_pull_of_isEtale
     {U X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
     (s : U ⟶ X) (hs : IsEtale B S hS s.hom) (hU : IsAffineSpace B S hS U.1) {E : D B S hS X}
     (hpc : AlgebraicSpace.IsPseudoCoherent X E) (h : HomPointBounded X E) :
     HomPointBounded U ((pull s).obj E) := by
@@ -138,7 +168,7 @@ theorem homPointBounded_pull_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u}))
   let t : x.space ⟶ X := x.hom ≫ s
   let y : Representative X := ofHom (hk := x.contained) (σ := x.toBase) t
   have hy : y.hom = t := hom_ofHom t
-  have ht : Space.IsAffineHom B S hS t.hom := hy ▸ isAffineHom_representative hZ hXqs y
+  have ht : Space.IsAffineHom B S hS t.hom := hy ▸ isAffineHom_representative hXqs y
   have sq := IsPullback.of_hasPullback t s
   have hr : Space.IsAffineHom B S hS (pullback.snd t s).hom :=
     isAffineHom_of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq) ht
@@ -146,27 +176,12 @@ theorem homPointBounded_pull_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u}))
   have hs' : IsEtale B S hS (pullback.fst t s).hom :=
     isEtale_of_isPullback B S hS _ _ _ _ sq.flip hs
   let i' : x.space ⟶ pullback t s := pullback.lift (𝟙 _) x.hom (by simp [t])
-  have henv := triangEnvelope_push_of_section hZ x hT _ hs' i' (pullback.lift_fst _ _ _)
+  have henv := triangEnvelope_push_of_section x hT _ hs' i' (pullback.lift_fst _ _ _)
   have hflat : IsFlatHom s := isFlat_of_isEtale B S hS hs
   have hG : Dbqc X ((push t).obj (structureDerived x.space)) :=
-    hy ▸ dbqc_push_representative hZ hXqs y (dbqc_structureDerived y.space)
-  -- flat base change
-  have hbc := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq
-    (isQuasiCompact_of_isAffineHom t ht) (isQuasiSeparated_of_isAffineHom t ht)
-    (TorIndependent.symm B S hS (torIndependent_of_isFlat_left s t hflat))
-      (structureDerived x.space)
-    (dbqc_structureDerived x.space).2
-  let e₁ : (pull s).obj ((push t).obj (structureDerived x.space)) ≅
-      (push (pullback.snd t s)).obj (structureDerived (pullback t s)) :=
-    @asIso _ _ _ _ _ hbc ≪≫ (push _).mapIso (pullUnitIso _)
-  -- Lemma 2.16
-  have hρ := AlgebraicSpace.isIso_sheafHomPullbackMap_of_hasFiniteTorDimension hZ s
-    (HasFiniteTorDimension.of_isFlat hflat) hXqc hXqs hU.isQuasiCompactSpace E hpc _
-    ⟨hG.1.1, hG.2⟩
-  let e₂ : (pull s).obj (sheafHomObj E ((push t).obj (structureDerived x.space))) ≅
-      sheafHomObj ((pull s).obj E)
-        ((push (pullback.snd t s)).obj (structureDerived (pullback t s))) :=
-    @asIso _ _ _ _ _ hρ ≪≫ ((AlgebraicSpace.sheafHom U).obj (op ((pull s).obj E))).mapIso e₁
+    hy ▸ dbqc_push_representative hXqs y (dbqc_structureDerived y.space)
+  obtain ⟨e₂⟩ := nonempty_pull_sheafHomObj_push_iso hXqc hXqs s hflat hU.isQuasiCompactSpace hpc
+    t ht hG
   have hb : Dbqc U (sheafHomObj ((pull s).obj E)
       ((push (pullback.snd t s)).obj (structureDerived (pullback t s)))) :=
     dbqc_of_iso e₂ (RelativelyPerfect.dbqc_pull_of_isFlat s hflat (hy ▸ h y))

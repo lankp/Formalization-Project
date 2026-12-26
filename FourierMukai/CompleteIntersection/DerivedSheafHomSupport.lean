@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DerivedSheafHom
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPullbackFlat
-import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportFlatBaseChangeIso
-import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.PerfectDirectImage
-import StacksFrontier.Topology.Sheaves.Cohomology.ExtensionByZero.SupportFromRestriction
-import StacksFrontier.Topology.Sheaves.Cohomology.PerfectComplexes.PseudoCoherentAndFiniteTorDimension
+module
+
+public import FourierMukai.CompleteIntersection.DerivedSheafHom
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPullbackFlat
+public import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportFlatBaseChangeIso
+public import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.PerfectDirectImage
+public import StacksFrontier.Topology.Sheaves.Cohomology.ExtensionByZero.SupportFromRestriction
+public import StacksFrontier.Topology.Sheaves.Cohomology.PerfectComplexes.PseudoCoherentAndFiniteTorDimension
 
 /-!
 # The support of the derived sheaf Hom of bounded coherent complexes
@@ -36,9 +38,11 @@ The derived categories are the standard model.
 ## References
 
 * [Lan26l], §2.6
-* [Görtz–Wedhorn, *Algebraic Geometry II*, Proposition 22.70]
+* [GW23, Proposition 22.70]
 * [Stacks, Tags 0GM7, 056J]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
@@ -58,10 +62,9 @@ variable {X : Scheme.{u}} [IsNoetherian X] (E F : DerivedCategory X.Modules)
 
 /-- **[Lan26l, §2.6]**: for a Noetherian scheme $X$, $E, F \in D^b_{\mathrm{coh}}(X)$ and a point
 $p$ of $X$, with $t_p \colon \operatorname{Spec}(\mathcal{O}_{X,p}) \to X$ the canonical morphism,
-the isomorphism $Lt_p^*R\mathcal{H}om(E, F) \cong R\mathcal{H}om(Lt_p^*E, Lt_p^*F)$ ([Görtz–Wedhorn,
-*Algebraic Geometry II*, Proposition 22.70],
-`AlgebraicGeometry.Scheme.Modules.derivedPullbackDerivedSheafHomIso`): $E$ is pseudo-coherent, $F$
-is bounded below and $t_p$ is flat.
+the isomorphism $Lt_p^*R\mathcal{H}om(E, F) \cong R\mathcal{H}om(Lt_p^*E, Lt_p^*F)$ ([GW23,
+Proposition 22.70], `AlgebraicGeometry.Scheme.Modules.derivedPullbackDerivedSheafHomIso`): $E$ is
+pseudo-coherent, $F$ is bounded below and $t_p$ is flat.
 
 Source statement: $\mathbf{L}(t_p)^\ast \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(E,F)
 \cong \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(\mathbf{L}(t_p)^\ast E,\mathbf{L}(t_p)^\ast

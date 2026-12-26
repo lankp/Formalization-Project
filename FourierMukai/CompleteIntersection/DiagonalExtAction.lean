@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorUnit
-import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousPolynomial
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ModuleCatAlgebra
-import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShiftTwo
-import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
-import FourierMukai.Tags.Attribute
-import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorUnit
+public import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousPolynomial
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ModuleCatAlgebra
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShiftTwo
+public import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
 
 /-!
 # The action of the self-extensions of the diagonal bimodule on the derived category
@@ -53,6 +55,8 @@ $\operatorname{Ext}^n_{R \otimes_k R}(R, R)$ is Mathlib's
   Lemma 4.2.
 -/
 
+@[expose] public section
+
 open CategoryTheory
 
 open scoped TensorProduct
@@ -67,6 +71,26 @@ namespace FourierMukai.CompleteIntersection
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R]
+
+/-- The morphism `diagonalOperator x M` is the composite $M \cong R \otimes^{\mathbf L}_R M \to
+R[n] \otimes^{\mathbf L}_R M \cong (R \otimes^{\mathbf L}_R M)[n] \cong M[n]$. -/
+lemma diagonalOperator_eq {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
+    (M : DerivedCategory (ModuleCat.{u} R)) :
+    diagonalOperator x M = (bimoduleTensorDiagonalIso k R).inv.app M ≫
+      ((bimoduleTensor k R).flip.obj M).map x ≫
+        (((bimoduleTensor k R).flip.obj M).commShiftIso n).hom.app (diagonal k R) ≫
+          ((bimoduleTensorDiagonalIso k R).hom.app M)⟦n⟧' :=
+  rfl
+
+/-- The morphism `diagonalOperator x M` is the image of `x` under `- ⊗ᴸ_R M`, a morphism
+$R \otimes^{\mathbf L}_R M \to (R \otimes^{\mathbf L}_R M)[n]$, conjugated by
+$R \otimes^{\mathbf L}_R M \cong M$. -/
+lemma diagonalOperator_eq_shiftedHomMap {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
+    (M : DerivedCategory (ModuleCat.{u} R)) :
+    diagonalOperator x M = ((bimoduleTensorDiagonalIso k R).app M).inv ≫
+      ShiftedHom.map x ((bimoduleTensor k R).flip.obj M) ≫
+        ((bimoduleTensorDiagonalIso k R).app M).hom⟦n⟧' := by
+  simp only [diagonalOperator_eq, ShiftedHom.map, Category.assoc, Iso.app_inv, Iso.app_hom]
 
 @[reassoc]
 lemma diagonalOperator_naturality {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)

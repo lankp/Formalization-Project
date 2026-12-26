@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.EtaleGerm
-import FourierMukai.SingularityCategory.BaseChange
-import FourierMukai.SingularityCategory.Defs
+module
+
+public import FourierMukai.AlgebraicSpace.EtaleGerm
+public import FourierMukai.SingularityCategory.BaseChange
+public import FourierMukai.SingularityCategory.Defs
 
 /-!
 # The singular Fourier–Mukai loci
@@ -37,7 +39,7 @@ singularity categories.
 Fourier–Mukai locus, singularity category, étale germ
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -54,14 +56,16 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+  {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
   (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
 
 include hS' hf₁ hfl₁ hf₂ hfl₂ in
 /-- **Remark 5.3**, relative perfectness: let `(U, u)` be an étale germ of `(S', p)` with morphism
 `t : Spec 𝒪_{U,u} ⟶ S'`.  If `K` is relatively perfect over each `Y_i`, then the base change `K_t`
-is relatively perfect over each `Y_i ×_{S'} Spec 𝒪_{U,u}` ([GL26, Corollary 6.18]).
+is relatively perfect over each `Y_i ×_{S'} Spec 𝒪_{U,u}` ([GL26, Corollary 6.18]).  The statement
+assumes that `S'` is Noetherian, not that it is quasi-excellent, and `K` is any object of `D(𝒪)`
+that is relatively perfect over each `Y_i`.
 
 Source statement: "By \cite[Corollary 6.18]{GuisadoVillalgordo/Lank:2026}, $E_{s\circ t}$ is
 relatively perfect over each $Y_i \times_S \operatorname{Spec}(\mathcal{O}_{U,u})$ where $t\colon
@@ -77,14 +81,15 @@ theorem isRelPerfOver_baseChangeKernel_localHom {p : Pts S'} (s : EtaleGerm S' p
         (IntegralTransform.baseChangeKernel f₁ f₂ s.localHom K) :=
   have hT := s.isNoetherianSpace_localSpace hS'
   have ht := s.isQuasiAffineHom_localHom hS'.2.1
-  ⟨isRelPerfOverFst_baseChangeKernel (hZ := hZ) f₁ f₂ _ hS' hT hf₁ hf₂ hfl₂ ht h₁,
-    isRelPerfOverSnd_baseChangeKernel (hZ := hZ) f₁ f₂ _ hS' hT hf₁ hfl₁ hf₂ ht h₂⟩
+  ⟨isRelPerfOverFst_baseChangeKernel f₁ f₂ _ hS' hT hf₁ hf₂ hfl₂ ht h₁,
+    isRelPerfOverSnd_baseChangeKernel f₁ f₂ _ hS' hT hf₁ hfl₁ hf₂ ht h₂⟩
 
 include hfl₁ in
 /-- **Remark 5.3**, the kernel of the right adjoint: let `(U, u)` be an étale germ of `(S', p)` with
 morphism `t : Spec 𝒪_{U,u} ⟶ S'`, and let `E` be pseudo-coherent and relatively perfect over `Y₂`.
 Then the integral transforms with kernels `(E_R)_t` and `(E_t)_R` are isomorphic ([GL26, Proposition
-9.3]).
+9.3]).  The statement assumes that `S'` is Noetherian, not that it is quasi-excellent, and it does
+not assume that `f₂` is flat or that `E` is relatively perfect over `Y₁`.
 
 Source statement: "Moreover, \cite[Proposition 9.3]{GuisadoVillalgordo/Lank:2026} says that
 $\Phi_{(E_R)_{s \circ t}} \cong \Phi_{(E_{s\circ t})_R}$." -/
@@ -107,7 +112,7 @@ theorem nonempty_spanTransform_baseChangeKernel_rightAdjointKernel_iso {p : Pts 
           (s.isNoetherianSpace_localSpace hS') (isProperHom_snd hf₁) (isProperHom_snd hf₂) adjZT
           ((pullQc (cubeMap f₁ f₂ s.localHom)).obj E)).obj) := by
   obtain ⟨⟨e⟩, -⟩ :=
-    FourierMukai.BaseChange.rightAdjointKernel_baseChange hZ f₁ f₂ s.localHom
+    FourierMukai.BaseChange.rightAdjointKernel_baseChange f₁ f₂ s.localHom
       hS' (s.isNoetherianSpace_localSpace hS') (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ E
       hE h₂ _ adjZ _ adjZT
   exact ⟨Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight

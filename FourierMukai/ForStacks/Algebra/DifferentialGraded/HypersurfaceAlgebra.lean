@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.DualNumber
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarResolution
-import StacksFrontier.Algebra.DifferentialGraded.LeftModule
-import StacksFrontier.Algebra.DifferentialGraded.Module.DegreeZeroAlgebra
-import StacksFrontier.Algebra.DifferentialGraded.Module.Restriction
+module
+
+public import Mathlib.Algebra.DualNumber
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarResolution
+public import StacksFrontier.Algebra.DifferentialGraded.LeftModule
+public import StacksFrontier.Algebra.DifferentialGraded.Module.DegreeZeroAlgebra
+public import StacksFrontier.Algebra.DifferentialGraded.Module.Restriction
 
 /-!
 # The differential graded algebra $Q[y\mid\partial(y)=f]$ and its modules
@@ -37,6 +39,8 @@ $\bigoplus_jU_j$ with $U_j$ in the degree $-j$ of AxiomMath's differential grade
 
 differential graded algebra, hypersurface, homotopy
 -/
+
+@[expose] public section
 
 universe u
 
@@ -136,6 +140,24 @@ theorem hypersurfaceD_apply (x : DualNumber Q) :
     hypersurfaceD f x = TrivSqZeroExt.inl (f * x.snd) :=
   rfl
 
+/-- The Leibniz rule for $x\mapsto f\,x_1$ on the dual numbers $x=x_0+x_1y$, for a sign `s` which is
+that of the degree of `x`. -/
+private theorem inl_mul_snd_mul_eq (x y : DualNumber Q) {s : ℤ} (h1 : s * x.fst = x.fst)
+    (h2 : s * x.snd = -x.snd) :
+    (TrivSqZeroExt.inl (f * (x * y).snd) : DualNumber Q) =
+      TrivSqZeroExt.inl (f * x.snd) * y + s • (x * TrivSqZeroExt.inl (f * y.snd)) := by
+  refine TrivSqZeroExt.ext ?_ ?_
+  · simp only [TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_mul, TrivSqZeroExt.fst_add,
+      TrivSqZeroExt.fst_mul, TrivSqZeroExt.fst_smul, smul_eq_mul, MulOpposite.smul_eq_mul_unop,
+      MulOpposite.unop_op]
+    rw [zsmul_eq_mul]
+    linear_combination -(f * y.snd) * h1
+  · simp only [TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_mul, TrivSqZeroExt.snd_add,
+      TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_smul, smul_eq_mul,
+      MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op]
+    rw [zsmul_eq_mul]
+    linear_combination -(f * y.snd) * h2
+
 /-- **The differential graded algebra** $Q[y\mid\partial(y)=f]$ of an element `f` of `Q`, with `y`
 of homological degree one ([Avr98, Remark 2.2.1]). -/
 noncomputable def hypersurfaceAlgebra : DifferentialGradedAlgebra.{u, u} Q where
@@ -154,21 +176,7 @@ noncomputable def hypersurfaceAlgebra : DifferentialGradedAlgebra.{u, u} Q where
       exact zero_mem _
   leibniz n m x y hx hy := by
     rw [hypersurfaceD_apply, hypersurfaceD_apply, hypersurfaceD_apply]
-    have key (s : ℤ) (h1 : s * x.fst = x.fst) (h2 : s * x.snd = -x.snd) :
-        (TrivSqZeroExt.inl (f * (x * y).snd) : DualNumber Q) =
-          TrivSqZeroExt.inl (f * x.snd) * y + s • (x * TrivSqZeroExt.inl (f * y.snd)) := by
-      refine TrivSqZeroExt.ext ?_ ?_
-      · simp only [TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_mul, TrivSqZeroExt.fst_add,
-          TrivSqZeroExt.fst_mul, TrivSqZeroExt.fst_smul, smul_eq_mul, MulOpposite.smul_eq_mul_unop,
-          MulOpposite.unop_op]
-        rw [zsmul_eq_mul]
-        linear_combination -(f * y.snd) * h1
-      · simp only [TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_mul, TrivSqZeroExt.snd_add,
-          TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_smul, smul_eq_mul,
-          MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op]
-        rw [zsmul_eq_mul]
-        linear_combination -(f * y.snd) * h2
-    refine key _ ?_ ?_
+    refine inl_mul_snd_mul_eq f x y ?_ ?_
     · by_cases hn : n = 0
       · simp [hn]
       · rw [hx.1 hn, mul_zero]
@@ -358,6 +366,55 @@ theorem hypersurfaceAction_variable :
     hypersurfaceAction (f := f) sig hss (hypersurfaceVariable f) = totalSig sig :=
   DualNumber.lift_apply_eps _
 
+/-- The action is compatible with the degrees. -/
+private theorem hypersurfaceAction_mem_totalGrading {m n : ℤ} {a : (hypersurfaceAlgebra f).A}
+    {x : ⨁ j, U j} (ha : a ∈ (hypersurfaceAlgebra f).grading m)
+    (hx : x ∈ totalGrading (Q := Q) U n) :
+    hypersurfaceAction (f := f) sig hss a x ∈ totalGrading (Q := Q) U (m + n) := by
+  obtain rfl | ⟨rfl, a, rfl⟩ | ⟨rfl, a, rfl⟩ := hypersurfaceAlgebra_eq_of_mem f ha
+  · rw [map_zero]
+    exact zero_mem _
+  · rw [map_smul, map_one, zero_add]
+    exact Submodule.smul_mem _ a hx
+  · rw [map_smul, hypersurfaceAction_variable]
+    refine Submodule.smul_mem _ a ?_
+    obtain rfl | ⟨j, u, rfl, rfl⟩ := eq_zero_or_exists_eq_lof U hx
+    · rw [map_zero]
+      exact zero_mem _
+    · rw [totalSig_lof]
+      exact lof_mem_totalGrading (by push_cast; ring) _
+
+private theorem totalDel_mem_totalGrading {n : ℤ} {x : ⨁ j, U j}
+    (hx : x ∈ totalGrading (Q := Q) U n) : totalDel del x ∈ totalGrading (Q := Q) U (n + 1) := by
+  obtain rfl | ⟨_ | j, u, rfl, rfl⟩ := eq_zero_or_exists_eq_lof U hx
+  · rw [map_zero]
+    exact zero_mem _
+  · rw [totalDel_lof_zero]
+    exact zero_mem _
+  · rw [totalDel_lof_succ]
+    exact lof_mem_totalGrading (by push_cast; ring) _
+
+include hds0 hds in
+/-- The Leibniz rule for the action. -/
+private theorem totalDel_hypersurfaceAction {m : ℤ} {a : (hypersurfaceAlgebra f).A}
+    (ha : a ∈ (hypersurfaceAlgebra f).grading m) (x : ⨁ j, U j) :
+    totalDel del (hypersurfaceAction (f := f) sig hss a x) =
+      hypersurfaceAction (f := f) sig hss ((hypersurfaceAlgebra f).d a) x +
+        (m.negOnePow : ℤ) • hypersurfaceAction (f := f) sig hss a (totalDel del x) := by
+  obtain rfl | ⟨rfl, a, rfl⟩ | ⟨rfl, a, rfl⟩ := hypersurfaceAlgebra_eq_of_mem f ha
+  · simp only [map_zero, LinearMap.zero_apply, smul_zero, add_zero]
+  · have h1 : (hypersurfaceAlgebra f).d (a • 1) = 0 := by
+      rw [map_smul, DifferentialGradedAlgebra.d_one, smul_zero]
+    rw [h1, map_zero, map_smul, map_one, Int.negOnePow_zero, Units.val_one, one_smul,
+      LinearMap.zero_apply, zero_add]
+    exact (totalDel del).map_smul a x
+  · have h := totalDel_totalSig del sig hds0 hds x
+    rw [map_smul, map_smul, map_smul, hypersurfaceAction_variable,
+      hypersurfaceAlgebra_d_variable, map_smul, map_one, Int.negOnePow_neg,
+      Int.negOnePow_one, Units.val_neg, Units.val_one, neg_one_zsmul]
+    change totalDel del (a • totalSig sig x) = a • f • x + -(a • totalSig sig (totalDel del x))
+    rw [map_smul, ← h, smul_add, add_neg_cancel_right]
+
 /-- **The differential graded module of a square-zero homotopy** ([Avr98, Remark 2.2.1]): a complex
 `U` of `Q`-modules with maps `σ` such that $\partial\sigma+\sigma\partial=f$ and $\sigma^2=0$ is a
 differential graded module over $Q[y\mid\partial(y)=f]$ with $yu=\sigma(u)$. -/
@@ -368,47 +425,14 @@ noncomputable def hypersurfaceModule : LeftModule (hypersurfaceAlgebra f) :=
     isScalarTower := ⟨fun r a x ↦
       LinearMap.congr_fun (map_smul (hypersurfaceAction (f := f) sig hss) r a) x⟩
     grading := totalGrading U
-    smul_mem := fun m n a x ha hx ↦ by
-      change hypersurfaceAction (f := f) sig hss a x ∈ _
-      obtain rfl | ⟨rfl, a, rfl⟩ | ⟨rfl, a, rfl⟩ := hypersurfaceAlgebra_eq_of_mem f ha
-      · rw [map_zero]
-        exact zero_mem _
-      · rw [map_smul, map_one, zero_add]
-        exact Submodule.smul_mem _ a hx
-      · rw [map_smul, hypersurfaceAction_variable]
-        refine Submodule.smul_mem _ a ?_
-        obtain rfl | ⟨j, u, rfl, rfl⟩ := eq_zero_or_exists_eq_lof U hx
-        · rw [map_zero]
-          exact zero_mem _
-        · rw [totalSig_lof]
-          exact lof_mem_totalGrading (by push_cast; ring) _
+    smul_mem := fun _ _ _ _ ha hx ↦ by
+      exact hypersurfaceAction_mem_totalGrading sig hss ha hx
     d := totalDel del
     d_comp_d := totalDel_totalDel del hdd
-    d_mem := fun n x hx ↦ by
-      obtain rfl | ⟨_ | j, u, rfl, rfl⟩ := eq_zero_or_exists_eq_lof U hx
-      · rw [map_zero]
-        exact zero_mem _
-      · rw [totalDel_lof_zero]
-        exact zero_mem _
-      · rw [totalDel_lof_succ]
-        exact lof_mem_totalGrading (by push_cast; ring) _
-    leibniz := fun m n a x ha _ ↦ by
-      change totalDel del (hypersurfaceAction (f := f) sig hss a x) =
-        hypersurfaceAction (f := f) sig hss ((hypersurfaceAlgebra f).d a) x +
-          (m.negOnePow : ℤ) • hypersurfaceAction (f := f) sig hss a (totalDel del x)
-      obtain rfl | ⟨rfl, a, rfl⟩ | ⟨rfl, a, rfl⟩ := hypersurfaceAlgebra_eq_of_mem f ha
-      · simp only [map_zero, LinearMap.zero_apply, smul_zero, add_zero]
-      · have h1 : (hypersurfaceAlgebra f).d (a • 1) = 0 := by
-          rw [map_smul, DifferentialGradedAlgebra.d_one, smul_zero]
-        rw [h1, map_zero, map_smul, map_one, Int.negOnePow_zero, Units.val_one, one_smul,
-          LinearMap.zero_apply, zero_add]
-        exact (totalDel del).map_smul a x
-      · have h := totalDel_totalSig del sig hds0 hds x
-        rw [map_smul, map_smul, map_smul, hypersurfaceAction_variable,
-          hypersurfaceAlgebra_d_variable, map_smul, map_one, Int.negOnePow_neg,
-          Int.negOnePow_one, Units.val_neg, Units.val_one, neg_one_zsmul]
-        change totalDel del (a • totalSig sig x) = a • f • x + -(a • totalSig sig (totalDel del x))
-        rw [map_smul, ← h, smul_add, add_neg_cancel_right] }
+    d_mem := fun _ _ hx ↦ by
+      exact totalDel_mem_totalGrading del hx
+    leibniz := fun _ _ _ x ha _ ↦ by
+      exact totalDel_hypersurfaceAction del sig hss hds0 hds ha x }
 
 end Total
 

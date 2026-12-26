@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.OperatorRestriction
-import FourierMukai.ForStacks.Homology.ExtendScalars.RetractBaseChange
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsAdjunction
-import Mathlib.Algebra.Category.Ring.Epi
-import StacksFrontier.Homology.Tor.FlatExtendRestrictCounitComplex
+module
+
+public import FourierMukai.CompleteIntersection.OperatorRestriction
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RetractBaseChange
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsAdjunction
+public import Mathlib.Algebra.Category.Ring.Epi
+public import StacksFrontier.Homology.Tor.FlatExtendRestrictCounitComplex
 
 /-!
 # Extension of scalars of the diagonal bimodule
@@ -36,6 +38,8 @@ of the diagonal bimodule in [Lan26l, Lemma 5.2].
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.2.
 -/
 
+@[expose] public section
+
 open CategoryTheory
 
 open scoped TensorProduct
@@ -59,17 +63,19 @@ abbrev tensorSquareMap : R ⊗[k] R →+* S ⊗[k] S :=
   (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R S)
     (IsScalarTower.toAlgHom k R S)).toRingHom
 
-/-- The derived extension of scalars `P ↦ P_S` of bimodules along `R → S`. -/
+/-- The derived extension of scalars `P ↦ P_S` of bimodules along `R → S`.  An abbreviation, so that
+the shift of the derived extension of scalars applies. -/
 abbrev bimoduleExtend : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) ⥤
     DerivedCategory (ModuleCat.{u} (S ⊗[k] S)) :=
   (totalDerivedExtensionScalars.{u, u, u} (tensorSquareMap k R S)).functor
 
-/-- The derived extension of scalars $S \otimes^{\mathbf L}_R -$. -/
+/-- The derived extension of scalars $S \otimes^{\mathbf L}_R -$.  An abbreviation, so that the
+shift of the derived extension of scalars applies. -/
 abbrev derivedExtend : DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} S) :=
   (totalDerivedExtensionScalars.{u, u, u} (algebraMap R S)).functor
 
-/-- The morphism $S \to S$ from the extension of scalars of the diagonal bimodule `R` to the
-diagonal bimodule `S`, adjoint to `R → S`. -/
+/-- The morphism `R_S → S` of `D(S ⊗[k] S)` from the derived extension of scalars of the diagonal
+bimodule `R` to the diagonal bimodule `S`, adjoint to `R → S`. -/
 def diagonalExtendHom : (bimoduleExtend k R S).obj (diagonal k R) ⟶ diagonal k S :=
   (bimoduleExtend k R S).map (diagonalSquareMap k R S) ≫
     (restrictAdjunction (tensorSquareMap k R S)).counit.app (diagonal k S)
@@ -80,7 +86,7 @@ variable {R}
 
 section Epi
 
-lemma pushout_inr_tmul_one (s : Limits.PushoutCocone
+private lemma pushout_inr_tmul_one (s : Limits.PushoutCocone
     (CommRingCat.ofHom (Algebra.TensorProduct.lmul' k (S := R)).toRingHom)
       (CommRingCat.ofHom (tensorSquareMap k R S))) (r : R) :
     s.inr.hom (algebraMap R S r ⊗ₜ[k] 1) = s.inl.hom r := by
@@ -88,7 +94,7 @@ lemma pushout_inr_tmul_one (s : Limits.PushoutCocone
   refine Eq.trans ?_ (h.symm.trans (congrArg s.inl.hom (mul_one r)))
   exact congrArg (fun t ↦ s.inr.hom (algebraMap R S r ⊗ₜ[k] t)) (map_one (algebraMap R S)).symm
 
-lemma pushout_inr_tmul_one_eq [Epi (CommRingCat.ofHom (algebraMap R S))]
+private lemma pushout_inr_tmul_one_eq [Epi (CommRingCat.ofHom (algebraMap R S))]
     (s : Limits.PushoutCocone
       (CommRingCat.ofHom (Algebra.TensorProduct.lmul' k (S := R)).toRingHom)
         (CommRingCat.ofHom (tensorSquareMap k R S))) (t : S) :
@@ -196,7 +202,8 @@ instance instIsIsoDiagonalExtendHom : IsIso (diagonalExtendHom k R S) := by
     (tensorSquareMap k R S)).isIso_comparison_app_of_flat (flat_tensorSquareMap k S)
       (diagonalComplex k R)
   rw [diagonalExtendHom_eq]
-  exact (@asIso _ _ _ _ _ this ≪≫
+  exact (asIso ((totalDerivedExtensionScalars.{u, u, u} (tensorSquareMap k R S)).comparison.app
+    (diagonalComplex k R)) ≪≫
     DerivedCategory.Q.mapIso (diagonalComplexExtendIso k R S)).isIso_hom
 
 end Epi

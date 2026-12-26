@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.HomAcyclic
 
 /-!
 # Cohomology of the cone of a morphism between separated degrees
@@ -21,6 +23,8 @@ degrees `≤ n`.  Then `Hᵏ(Y) ≅ Hᵏ(Z)` for `k ≤ n` and `Hᵏ(Z) ≅ Hᵏ
   on the cohomology of `X` and `Y` is injective on that of `Z`.
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 namespace DerivedCategory
@@ -30,14 +34,15 @@ variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
 
 include hT
 
+/-- If the first object of a distinguished triangle is in degrees `≥ n + 2`, the second map is an
+isomorphism on `Hᵏ` for `k ≤ n`. -/
 theorem isIso_homologyFunctor_map_mor₂ [T.obj₁.IsGE (n + 2)] {k : ℤ} (hk : k ≤ n) :
-    IsIso ((homologyFunctor C k).map T.mor₂) := by
-  have := (HomologySequence.mono_homologyMap_mor₂_iff T hT k).2
-    ((isZero_of_isGE T.obj₁ (n + 2) k (by lia)).eq_of_src _ _)
-  have := (HomologySequence.epi_homologyMap_mor₂_iff T hT k (k + 1) rfl).2
-    ((isZero_of_isGE T.obj₁ (n + 2) (k + 1) (by lia)).eq_of_tgt _ _)
-  exact isIso_of_mono_of_epi _
+    IsIso ((homologyFunctor C k).map T.mor₂) :=
+  isIso_homologyMap_mor₂ hT k (T.obj₁.isZero_of_isGE (n + 2) _ (by lia))
+    (T.obj₁.isZero_of_isGE (n + 2) _ (by lia))
 
+/-- If the second object of a distinguished triangle is in degrees `≤ n`, the connecting map from
+`Hᵏ` of the third object to `Hᵏ⁺¹` of the first is an isomorphism for `k > n`. -/
 theorem isIso_homologySequenceδ [T.obj₂.IsLE n] {k : ℤ} (hk : n < k) :
     IsIso (HomologySequence.δ T k (k + 1)) := by
   have := (HomologySequence.exact₃ T hT k (k + 1) rfl).mono_g

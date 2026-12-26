@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.RegularLocusFlat
-import FourierMukai.SingularityCategory.LocusOpen
+module
+
+public import FourierMukai.AlgebraicSpace.RegularLocusFlat
+public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackComp
+public import FourierMukai.SingularityCategory.LocusOpen
 
 /-!
 # Regularity of a proper morphism over an étale germ
@@ -30,6 +33,8 @@ regular.
 regular locus, étale germ, proper morphism, algebraic space
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
@@ -39,7 +44,7 @@ namespace FourierMukai.AlgebraicSpace
 open FourierMukai.BaseChange
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'}
+  {S' Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'}
 
 namespace EtaleGerm
 
@@ -53,13 +58,12 @@ theorem ptsMap_pullback_fst_localHom_mem_regularLocus_iff (f : Y ⟶ S')
       y ∈ regularLocus (pullback f s.localHom) := by
   -- `h : Y ×_{S'} Spec 𝒪_{U,u} ⟶ Y ×_{S'} U`
   let h : pullback f s.localHom ⟶ pullback f s.hom :=
-    pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ stalkHom s.U s.point)
-      (pullback.condition.trans (Category.assoc _ _ _).symm)
-  have hfst : h ≫ pullback.fst f s.hom = pullback.fst f s.localHom := pullback.lift_fst _ _ _
+    pullback.mapOfComp f (stalkHom s.U s.point) s.hom
+  have hfst : h ≫ pullback.fst f s.hom = pullback.fst f s.localHom :=
+    pullback.mapOfComp_fst _ _ _
   have sq : IsPullback h (pullback.snd f s.localHom) (pullback.snd f s.hom)
       (representedSpaceMap B S hS (stalkObjectHom s.U s.point)) :=
-    (IsPullback.of_bot (v₁₁ := h) (hfst.symm ▸ (IsPullback.of_hasPullback f s.localHom).flip)
-      (pullback.lift_snd _ _ _).symm (IsPullback.of_hasPullback f s.hom).flip).flip
+    pullback.isPullback_mapOfComp f _ s.hom
   have : Flat ((BigFppfOver.toScheme B S hS).map (stalkObjectHom s.U s.point)) :=
     flat_fromSpecStalk _ s.point
   have : IsPreimmersion ((BigFppfOver.toScheme B S hS).map (stalkObjectHom s.U s.point)) :=
@@ -80,12 +84,12 @@ Fix $p\in|S|$. Choose an \'{e}tale germ $s\colon (U,u)\to(S,p)$.
 Then $Y\times_S\operatorname{Spec}(\mathcal{O}_{U,u})$ is regular if, and only if, $Y$ is regular at
 every point of $|f|^{-1}(p)$."  The algebraic space `Y` is Noetherian because `f` is proper. -/
 @[paper Lan26g "lem:germ_regular_locus"]
-theorem isRegularSpace_pullback_localHom_iff (hS' : IsNoetherianSpace hZ S')
+theorem isRegularSpace_pullback_localHom_iff (hS' : IsNoetherianSpace S')
     (hf : IsProperHom f) :
     IsRegularSpace (pullback f s.localHom) ↔
       ∀ y : Pts Y, ptsMap f y = p → y ∈ regularLocus Y := by
   have hsnd : IsProperHom (pullback.snd f s.localHom) := isProperHom_snd hf
-  have hY := isNoetherianSpace_of_isProperHom hZ _ (s.isNoetherianSpace_localSpace hS') hsnd
+  have hY := isNoetherianSpace_of_isProperHom _ (s.isNoetherianSpace_localSpace hS') hsnd
   refine ⟨fun h y hy ↦ ?_,
     fun h ↦ (isRegularSpace_iff_forall_isClosedPt hY).2 fun q hq ↦ ?_⟩
   · -- `y` and the closed point of `Spec 𝒪_{U,u}` lift to the fibre product
@@ -121,7 +125,7 @@ $|S|\setminus|f|(|Y|\setminus\operatorname{reg}(Y))$." That the subset is open i
 `FourierMukai.AlgebraicSpace.isOpen_compl_image_compl_regularLocus`; the equality holds for every
 regular locus. -/
 @[paper Lan26g "lem:germ_regular_locus" "(locus)"]
-theorem setOf_isRegularSpace_pullback_localHom_eq (hS' : IsNoetherianSpace hZ S')
+theorem setOf_isRegularSpace_pullback_localHom_eq (hS' : IsNoetherianSpace S')
     (hf : IsProperHom f) :
     {p | ∃ s : EtaleGerm S' p, IsRegularSpace (pullback f s.localHom)} =
         (ptsMap f '' (regularLocus Y)ᶜ)ᶜ ∧

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
-import Mathlib.CategoryTheory.Retract
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+public import Mathlib.CategoryTheory.Retract
 
 /-!
 # Internal Homs as retracts of tensor products
@@ -18,6 +20,8 @@ import Mathlib.CategoryTheory.Retract
 
 closed monoidal category, internal hom, retract
 -/
+
+@[expose] public section
 
 open CategoryTheory.MonoidalCategory
 

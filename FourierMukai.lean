@@ -40,6 +40,7 @@ import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
 import FourierMukai.CategoricalPreliminaries.TwoCategory.TriangulatedOfFunctor
 import FourierMukai.Examples.ArithmeticConic.Ring
 import FourierMukai.Examples.ArithmeticConic.Ring.Defs
+import FourierMukai.Examples.DualNumberSpectrum
 import FourierMukai.Examples.Identity
 import FourierMukai.Examples.SphericalTwist.EndLinear
 import FourierMukai.Examples.SphericalTwist.Family
@@ -72,9 +73,11 @@ import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.TensorOver
 import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorPower
 import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalars
 import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Sheaf.IsoOfEq
+import FourierMukai.ForMathlib.Algebra.CountableRing
 import FourierMukai.ForMathlib.Algebra.DirectSum.FiniteOfCommute
 import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousEnd
 import FourierMukai.ForMathlib.Algebra.Homology.CompatibleLifts
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Annihilator
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ConeHomology
 import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousPolynomial
 import FourierMukai.ForMathlib.Algebra.Homology.CyclesModuleCat
@@ -88,7 +91,6 @@ import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ResidueExtension
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleDegree
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.HomAcyclic
 import FourierMukai.ForMathlib.Algebra.Homology.Double
-import FourierMukai.ForMathlib.Algebra.Homology.Embedding.RestrictionHomology
 import FourierMukai.ForMathlib.Algebra.Homology.FromSingle
 import FourierMukai.ForMathlib.Algebra.Homology.Embedding.TruncGECokernel
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
@@ -128,6 +130,7 @@ import FourierMukai.ForMathlib.CategoryTheory.Adjunction.BarResolutionMap
 import FourierMukai.ForMathlib.CategoryTheory.Abelian.Projective.ExtCocycles
 import FourierMukai.ForMathlib.CategoryTheory.Abelian.ProjectiveResolutionShortExact
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.HomBijective
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.RestrictConjugate
@@ -148,11 +151,12 @@ import FourierMukai.ForMathlib.CategoryTheory.Functor.TensorComparison
 import FourierMukai.ForMathlib.CategoryTheory.Functor.IsZero
 import FourierMukai.ForMathlib.CategoryTheory.Functor.MapBijective
 import FourierMukai.ForMathlib.CategoryTheory.Functor.TrifunctorComparison
-import FourierMukai.ForMathlib.CategoryTheory.Limits.ZeroFunctor
 import FourierMukai.ForMathlib.CategoryTheory.Limits.Preserves.SigmaDesc
+import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackComp
 import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackCube
 import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth
 import FourierMukai.ForMathlib.CategoryTheory.Monoidal.TensorUnitRightAdjoint
+import FourierMukai.ForMathlib.CategoryTheory.Linear.EndFinrank
 import FourierMukai.ForMathlib.CategoryTheory.Linear.HomDualizing
 import FourierMukai.ForMathlib.CategoryTheory.Linear.SerreTrace
 import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth.Defs
@@ -170,12 +174,13 @@ import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.LiftShift
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.IdempotentComplete
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Kernel
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Yoneda
-import FourierMukai.ForMathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import FourierMukai.ForMathlib.CategoryTheory.Preadditive.BiproductImage
+import FourierMukai.ForMathlib.CategoryTheory.Preadditive.SequenceFactors
 import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
 import FourierMukai.ForMathlib.CategoryTheory.Subfunctor.Pullback
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Functor
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.IsIsoMap
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Pretriangulated
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.SplitTriangle
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.FinitelyBuilt
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Adjunction
@@ -185,7 +190,6 @@ import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecompositi
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Indecomposable
 import FourierMukai.ForMathlib.LinearAlgebra.ExteriorAlgebra.Grading
 import FourierMukai.ForMathlib.LinearAlgebra.Pi
-import FourierMukai.ForMathlib.LinearAlgebra.Prod
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
 import FourierMukai.ForMathlib.CategoryTheory.Preadditive.BinaryBicone
 import FourierMukai.ForMathlib.CategoryTheory.Preadditive.IdSumFactors
@@ -202,8 +206,8 @@ import FourierMukai.ForMathlib.CategoryTheory.Triangulated.FiniteTotalHom
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TriangleConj
 import FourierMukai.ForMathlib.LinearAlgebra.FiniteDimensional.Exact
 import FourierMukai.ForMathlib.CategoryTheory.Subobject.Colimit
-import FourierMukai.ForMathlib.CategoryTheory.Subobject.Limits
 import FourierMukai.ForMathlib.Data.Fin.Tuple.Basic
+import FourierMukai.ForMathlib.Data.Finsupp.FilterLT
 import FourierMukai.ForMathlib.Data.Nat.Choose.AddChoose
 import FourierMukai.ForMathlib.LinearAlgebra.Basis.Kernel
 import FourierMukai.ForMathlib.LinearAlgebra.DirectSum.GradedTensorRank
@@ -302,11 +306,14 @@ import FourierMukai.ForMathlib.Algebra.Module.EquivArrowCongr
 import FourierMukai.ForMathlib.Algebra.Module.EquivOfSMul
 import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.ExistsSMulMemRange
 import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.OfTensorProductEquiv
+import FourierMukai.ForMathlib.Algebra.TrivSqZeroExt.Finite
 import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
 import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionStalk
 import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
+import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra.Defs
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.MatesHomEquiv
 import FourierMukai.ForMathlib.CategoryTheory.Shift.AdjunctionHomEquiv
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
 import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.HomogeneousSpan
 import FourierMukai.ForMathlib.RingTheory.FiniteType
 import FourierMukai.ForMathlib.RingTheory.Localization.TensorProductAway

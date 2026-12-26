@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.IntegralTransform.Defs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Defs
+public import FourierMukai.IntegralTransform.Defs
 
 /-!
 # Fourier–Mukai kernels on bounded coherent objects
@@ -24,7 +26,7 @@ induces a Fourier–Mukai equivalence if its integral transform `Φ_E` restricts
 * [GL26b, Section 2]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.CategoricalPreliminaries

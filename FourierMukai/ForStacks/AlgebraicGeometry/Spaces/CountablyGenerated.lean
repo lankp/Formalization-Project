@@ -3,14 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.Module.CountablyGenerated
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartSurjectivityFromDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentChartSectionsFinite
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSubmoduleColimitNoetherian
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits.AffineSectionsOfColimit
-import StacksFrontier.AlgebraicGeometry.Spaces.ModuleSectionsInjective
-import StacksFrontier.AlgebraicGeometry.Spaces.ShortExactQuasicoherent
+module
+
+public import FourierMukai.ForStacks.RingTheory.Module.CountablyGenerated
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartSurjectivityFromDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentChartSectionsFinite
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSubmoduleColimitNoetherian
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits.AffineSectionsOfColimit
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleSectionsInjective
+public import StacksFrontier.AlgebraicGeometry.Spaces.ShortExactQuasicoherent
 
 /-!
 # Countably generated quasi-coherent modules on a Noetherian algebraic space
@@ -34,6 +37,8 @@ modules form a weak Serre class.
 * [Lan26c, Appendix A]
 * [Stacks Project, Tag 07UV](https://stacks.math.columbia.edu/tag/07UV)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -74,21 +79,25 @@ theorem range_arrow_val_app_mono {F : Modules.{u, u} B S hS X hX} {A C : Subobje
   exact ⟨(Subobject.ofLE A C h).val.app (op V) t,
     congrArg (fun φ ↦ φ.val.app (op V) t) (Subobject.ofLE_arrow h)⟩
 
+/-- If a subobject `T` of `F` contains all the sections over `V₀`, then for `b : W ⟶ V₀` it contains
+the submodule of the sections over `W` spanned by restrictions of sections over `V₀`. -/
+theorem chartSpan_le_range_arrow_val_app {F : Modules.{u, u} B S hS X hX} {T : Subobject F}
+    {V₀ W : SmallEtale B S hS X} (hT : LinearMap.range (T.arrow.val.app (op V₀)).hom = ⊤)
+    (b : W ⟶ V₀) (M : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀))) :
+    chartSpan F b M ≤ LinearMap.range (T.arrow.val.app (op W)).hom := by
+  refine Submodule.span_le.2 ?_
+  rintro _ ⟨m, -, rfl⟩
+  obtain ⟨t, rfl⟩ := hT ▸ Submodule.mem_top (x := m)
+  exact ⟨(T : Modules.{u, u} B S hS X hX).val.map b.op t,
+    PresheafOfModules.naturality_apply T.arrow.val b.op t⟩
+
 /-- A subobject of a quasi-coherent module on a Noetherian algebraic space which contains all the
 sections over an affine chart `V₀` covering the space is the whole module. -/
-theorem eq_top_of_range_arrow_val_app_eq_top (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXn : IsNoetherian B S hS hZ X) {F : Modules.{u, u} B S hS X hX}
+theorem eq_top_of_range_arrow_val_app_eq_top
+    (hXn : IsNoetherian B S hS B.contains_terminal X) {F : Modules.{u, u} B S hS X hX}
     (hF : F.IsQuasicoherentOnSite) {V₀ : SmallEtale B S hS X} (hV₀ : IsAffine (chartScheme V₀))
     (hcov : (SmallEtale.topology B S hS X).CoversTop fun _ : PUnit.{u + 2} ↦ V₀) (T : Subobject F)
     (hT : LinearMap.range (T.arrow.val.app (op V₀)).hom = ⊤) : T = ⊤ := by
-  have hspan {W : SmallEtale B S hS X} (b : W ⟶ V₀)
-      (M : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀))) :
-      chartSpan F b M ≤ LinearMap.range (T.arrow.val.app (op W)).hom := by
-    refine Submodule.span_le.2 ?_
-    rintro _ ⟨m, -, rfl⟩
-    obtain ⟨t, rfl⟩ := hT ▸ Submodule.mem_top (x := m)
-    exact ⟨(T : Modules.{u, u} B S hS X hX).val.map b.op t,
-      PresheafOfModules.naturality_apply T.arrow.val b.op t⟩
   have hepi : Epi T.arrow := by
     refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _
       ⟨fun {Z : SmallEtale B S hS X} x ↦ ?_⟩
@@ -100,14 +109,15 @@ theorem eq_top_of_range_arrow_val_app_eq_top (hZ : B.Contains (⊤_ Scheme.{u}))
     rw [Sieve.pullback_comp]
     refine (SmallEtale.topology B S hS X).pullback_stable l ?_
     -- over the affine chart `A`, the section lies locally in the span of sections over `V₀`
-    obtain ⟨ι, hι, P, q, hP, hq⟩ := exists_finite_affine_cover_prod hZ hXn.2.1 hA hV₀
+    obtain ⟨ι, hι, P, q, hP, hq⟩ := exists_finite_affine_cover_prod B.contains_terminal hXn.2.1 hA
+      hV₀
     obtain ⟨M, -, hmem⟩ := exists_fg_mem_chartSpanSections F
       (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX F hF) hV₀ P q hP hq
         (chartRes F m x)
     refine (SmallEtale.topology B S hS X).transitive (hcov A) _ fun W a ha ↦ ?_
     obtain ⟨-, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff _ a).1 ha
     refine (SmallEtale.topology B S hS X).superset_covering (fun W' c hc ↦ ?_) (hmem W a b)
-    obtain ⟨t, ht⟩ := hspan (c ≫ b) M hc
+    obtain ⟨t, ht⟩ := chartSpan_le_range_arrow_val_app hT (c ≫ b) M hc
     exact ⟨t, ht.trans ((modules_map_map F m (c ≫ a) x).trans
       (modules_map_congr F (Category.assoc c a m) x))⟩
   have : IsIso T.arrow := isIso_of_mono_of_epi _
@@ -117,18 +127,18 @@ theorem eq_top_of_range_arrow_val_app_eq_top (hZ : B.Contains (⊤_ Scheme.{u}))
 increasing sequence of coherent submodules.**  The module is the filtered colimit of its coherent
 submodules ([Stacks, Tag 07UV]), and countably many of them contain countably many generators of its
 sections over an affine étale presentation. -/
-theorem exists_monotone_isCoherent_forall_le_imp_eq_top (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXn : IsNoetherian B S hS hZ X) {F : Modules.{u, u} B S hS X hX}
+theorem exists_monotone_isCoherent_forall_le_imp_eq_top
+    (hXn : IsNoetherian B S hS B.contains_terminal X) {F : Modules.{u, u} B S hS X hX}
     (hF : IsCountablyGenerated F) :
     ∃ P : ℕ → Subobject F, Monotone P ∧
       (∀ n, coherentSubobjectProperty B S hS X hX F (P n)) ∧
         ∀ T : Subobject F, (∀ n, P n ≤ T) → T = ⊤ := by
   have := hF.isQuasicoherentOnSite
   obtain ⟨V₀, hV₀N, hsurj, -⟩ :=
-    exists_surjective_isNoetherianAffineChart B S hS hZ ⟨X, hX⟩ hXn
+    exists_surjective_isNoetherianAffineChart B S hS B.contains_terminal ⟨X, hX⟩ hXn
   have hV₀ : IsAffine (chartScheme V₀) := hV₀N.1
   obtain ⟨hfil, ⟨hcol⟩⟩ :=
-    isFiltered_and_nonempty_isColimit_coherentSubobjectCocone hZ hXn F
+    isFiltered_and_nonempty_isColimit_coherentSubobjectCocone B.contains_terminal hXn F
   -- each of the countably many generators lies in a coherent submodule `G n`
   obtain ⟨s, hs, hspan⟩ := hF.countablyGenerated V₀
   obtain ⟨f, hf⟩ := (hs.insert 0).exists_eq_range (Set.insert_nonempty 0 s)
@@ -145,7 +155,7 @@ theorem exists_monotone_isCoherent_forall_le_imp_eq_top (hZ : B.Contains (⊤_ S
     | succ n => exact (IsFiltered.rightToMax (Q n) (G (n + 1))).hom.le
   refine ⟨fun n ↦ (Q n).obj,
     monotone_nat_of_le_succ fun n ↦ (IsFiltered.leftToMax (Q n) (G (n + 1))).hom.le,
-    fun n ↦ (Q n).property, fun T hT ↦ eq_top_of_range_arrow_val_app_eq_top hZ hXn
+    fun n ↦ (Q n).property, fun T hT ↦ eq_top_of_range_arrow_val_app_eq_top hXn
       hF.isQuasicoherentOnSite hV₀ (SmallEtale.coversTop_of_isSurjective B S hS X hX V₀
         ((presheafSurjective_iff_isSurjective_yoneda B S hS X hX _ _).1 hsurj)) T ?_⟩
   rw [eq_top_iff, ← hspan, Submodule.span_le]

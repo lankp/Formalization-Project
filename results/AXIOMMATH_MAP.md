@@ -17,8 +17,8 @@ declarations is [`COVERAGE.md`](COVERAGE.md); the policy is
 
 ## Conventions
 
-* **AxiomMath commit** `f56a316ddf7a930906d88b78d6f9a2668cffd0cf`, the code at the repository
-  root (`upstream`), Lean/Mathlib `v4.35.0`.
+* **AxiomMath commit** `f56a316ddf7a930906d88b78d6f9a2668cffd0cf`, the code in
+  `StacksProject/` (`upstream`), Lean/Mathlib `v4.35.0`.
 * Every AxiomMath declaration named here is in **StacksFrontier**, written by AI and not
   reviewed by AxiomMath: the verdicts below are the reading on which the meaning of the
   statements over algebraic spaces rests ([`STACKS_POLICY.md`](STACKS_POLICY.md), "Review").  Paths are relative to

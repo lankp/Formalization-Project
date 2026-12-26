@@ -77,21 +77,21 @@ section Generators
 /-! ### Section 3 -/
 
 /-- **Lemma 3.2**, by the library's tagged theorem. -/
-theorem lem_reduced_subscheme_generation (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (i : Z ⟶ X)
+theorem lem_reduced_subscheme_generation
+    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     DbCohSupported X (Set.range (ptsMap i)) = ((DbCoh Z).map (push i)).triangEnvelope :=
-  FourierMukai.AlgebraicSpace.dbCohSupported_range_eq_triangEnvelope hZ hX i hi
+  FourierMukai.AlgebraicSpace.dbCohSupported_range_eq_triangEnvelope hX i hi
 
 /-- **Lemma 3.3**, by the library's tagged theorem. -/
-theorem lem_classical_generation_from_irreducible_components (hZ : B.Contains (⊤_ Scheme.{u}))
-    {n : ℕ} {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+theorem lem_classical_generation_from_irreducible_components
+    {n : ℕ} {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     {Z : Fin (n + 1) → AlgebraicSpaces B S hS} (i : ∀ r, Z r ⟶ X)
     (hi : ∀ r, IsClosedImmersion B S hS (i r).hom)
     (hcov : ⋃ r, Set.range (ptsMap (i r)) = Set.univ) (G : ∀ r, D B S hS (Z r))
     (hG : ∀ r, (ObjectProperty.singleton (G r)).triangEnvelope = DbCoh (Z r)) :
     (ObjectProperty.singleton (⨁ fun r ↦ (push (i r)).obj (G r))).triangEnvelope = DbCoh X :=
-  FourierMukai.AlgebraicSpace.triangEnvelope_biproduct_push_eq_dbCoh hZ hX i hi hcov G hG
+  FourierMukai.AlgebraicSpace.triangEnvelope_biproduct_push_eq_dbCoh hX i hi hcov G hG
 
 /-- **Remark 3.5**, by the library's tagged theorem. -/
 theorem rmk_regular_locus_by_presentation {U X : AlgebraicSpaces B S hS} (s : U ⟶ X)
@@ -105,14 +105,14 @@ theorem rmk_regular_locus_by_presentation {U X : AlgebraicSpaces B S hS} (s : U 
 
 /-- **Lemma 3.6**, by the library's tagged theorem. -/
 theorem lem_existence_classical_generator_implies_open_cohomological_regular_locus
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     (h : ∃ G : D B S hS X, (ObjectProperty.singleton G).triangEnvelope = DbCoh X) :
     IsOpen (FourierMukai.AlgebraicSpace.regularLocus X) :=
-  isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq hZ hX h
+  isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq hX h
 
 /-- **Remark 3.7**, by the library's tagged theorem. -/
-theorem remark_3_7 {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) :
+theorem remark_3_7 {X : AlgebraicSpaces B S hS}
+    (hX : IsNoetherianSpace X) :
     IsIntegralSpace B S hS X.1 ↔
       HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y) ∧
         IrreducibleSpace (Pts X) :=
@@ -132,8 +132,8 @@ theorem lem_generation_verdier_quotient {C D : Type*} [Category* C] [Category* D
   ObjectProperty.triangEnvelopeIter_of_triangEnvelopeIter_map q G hE
 
 /-- **Proposition 3.9**, by the library's tagged theorem. -/
-theorem prop_j_condition_stacks (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) :
+theorem prop_j_condition_stacks {X : AlgebraicSpaces B S hS}
+    (hX : IsNoetherianSpace X) :
     ((∀ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ X), IsClosedImmersion B S hS i.hom →
         IsIntegralSpace B S hS Z.1 → FourierMukai.AlgebraicSpace.IsJ0 Z) ↔
       ∀ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ X), IsClosedImmersion B S hS i.hom →
@@ -143,17 +143,17 @@ theorem prop_j_condition_stacks (hZ : B.Contains (⊤_ Scheme.{u})) {X : Algebra
           IsIntegralSpace B S hS Z.1 → FourierMukai.AlgebraicSpace.IsJ0 Z) →
         ∀ (Y : AlgebraicSpaces B S hS) (i : Y ⟶ X), IsClosedImmersion B S hS i.hom →
           ∃ G : D B S hS Y, (ObjectProperty.singleton G).triangEnvelope = DbCoh Y) :=
-  ⟨forall_isJ0_iff_forall_exists_triangEnvelope_singleton_eq hZ hX,
-    fun h _ i hi ↦ exists_triangEnvelope_singleton_eq_of_isJ0 hZ hX h i hi⟩
+  ⟨forall_isJ0_iff_forall_exists_triangEnvelope_singleton_eq hX,
+    fun h _ i hi ↦ exists_triangEnvelope_singleton_eq_of_isJ0 hX h i hi⟩
 
 /-- **Corollary 3.10**, by the library's tagged theorem. -/
-theorem cor_classical_generator_for_J2 (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem cor_classical_generator_for_J2
     {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hqs : IsQuasiSeparatedSpace X)
     (hN : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
     (h : FourierMukai.AlgebraicSpace.IsJ2 X) :
     ∃ G : D B S hS X, (ObjectProperty.singleton G).triangEnvelope = DbCoh X :=
-  exists_triangEnvelope_singleton_eq_of_isJ2 hZ hqc hqs hN h
+  exists_triangEnvelope_singleton_eq_of_isJ2 hqc hqs hN h
 
 /-- **Lemma 3.11**, by the library's tagged theorem. -/
 theorem lem_quasi_excellent_etale_local :
@@ -161,12 +161,12 @@ theorem lem_quasi_excellent_etale_local :
   isLocal_isQuasiExcellentScheme_etale
 
 /-- **Remark 3.13**, by the library's tagged theorem. -/
-theorem rmk_quasi_excellet_is_j_2 (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS) :
+theorem rmk_quasi_excellet_is_j_2 (X : AlgebraicSpaces B S hS) :
     (IsQuasiExcellentSpace X ↔ ∀ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ X.1),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) g →
       IsQuasiExcellentScheme ((BigFppfOver.toScheme B S hS).obj V)) ∧
-      (IsQuasiCompactSpace B S hS X.1 → IsAbsolutelyQuasiSeparated B S hS hZ X.1 →
+      (IsQuasiCompactSpace B S hS X.1 → IsQuasiSeparatedSpace X →
         IsQuasiExcellentSpace X → FourierMukai.AlgebraicSpace.IsJ2 X) :=
   ⟨isQuasiExcellentSpace_iff_forall_etale X, fun hqc hqs h ↦ h.isJ2 hqc hqs⟩
 
@@ -224,16 +224,16 @@ theorem rmk_serre_subcategory (X : AlgebraicSpaces B S hS)
     ⟨coherentDerivedComparisonCompιIso B S hS X.1 X.2⟩⟩
 
 /-- **Lemma 4.6**, by the library's tagged theorem. -/
-theorem lem_enhanced_bounded_above_equivalence {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
+theorem lem_enhanced_bounded_above_equivalence
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) :
     IsEquivalenceOn DerivedCategory.TStructure.t.minus
       (DerivedCategoryB.derivedCategoryBMinus (cohInQcoh X)) (cohToQcoh X).mapDerivedCategory :=
   ⟨fun K hK ↦ derivedCategoryBMinus_cohDerivedMinusInclusion_obj X ⟨K, hK⟩,
     isEquivalence_cohToQcohDerivedMinus hX⟩
 
 /-- **Lemma 4.7**, by the library's tagged theorem. -/
-theorem lem_enhanced_to_D_coh_equivalences {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
+theorem lem_enhanced_to_D_coh_equivalences
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) :
     IsEquivalenceOn DerivedCategory.TStructure.t.minus
         (DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.1 X.2))
         (isCoherent.{u, u} B S hS X.1 X.2).ι.mapDerivedCategory ∧
@@ -245,7 +245,7 @@ theorem lem_enhanced_to_D_coh_equivalences {hZ : B.Contains (⊤_ Scheme.{u})}
       isEquivalence_cohDerivedBoundedToDbCoh hX⟩⟩
 
 /-- **Lemma 4.8**, by the library's tagged theorem. -/
-theorem lem_counit_isomorphism_for_localization (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem lem_counit_isomorphism_for_localization
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (p : (BigFppfOver.toScheme B S hS).obj T) {Y Y' : AlgebraicSpaces B S hS}
@@ -258,7 +258,7 @@ theorem lem_counit_isomorphism_for_localization (hZ : B.Contains (⊤_ Scheme.{u
         ∃ A : D B S hS Y, DbCoh Y A ∧ Nonempty ((pull g).obj A ≅ E) :=
   have hg : IsFlat B S hS g.hom :=
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip (isFlat_stalkHom T p)
-  have := essSurj_pullDbCoh_of_isPullback_stalkHom hZ T p sq hf
+  have := essSurj_pullDbCoh_of_isPullback_stalkHom T p sq hf
   ⟨fun E hE ↦ isIso_pullPushAdj_counit_app_of_isPullback_stalkHom T p sq hf.2.1 E hE,
     fun _ hA ↦ dbCoh_pull_of_isFlat g hg hA, fun E hE ↦
       have ⟨A, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F := pullDbCoh g hg) ⟨E, hE⟩
@@ -266,7 +266,7 @@ theorem lem_counit_isomorphism_for_localization (hZ : B.Contains (⊤_ Scheme.{u
 
 /-- **Lemma 4.9**, by the library's tagged theorem. -/
 theorem lem_perfect_over_local_ring_iff_perfect_over_closed_fiber
-    (hZ : B.Contains (⊤_ Scheme.{u})) {R : Type u} [CommRing R] [IsLocalRing R]
+    {R : Type u} [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] {T T₀ : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R))
     (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
@@ -276,13 +276,13 @@ theorem lem_perfect_over_local_ring_iff_perfect_over_closed_fiber
     {f' : Y' ⟶ Space.yonedaSpace B S hS T₀} (sq : IsPullback i' f' f (representedSpaceMap B S hS i))
     (hf : IsProperHom f) {E : D B S hS Y} (hE : DbCoh Y E) :
     Perf Y E ↔ Perf Y' ((pull i').obj E) :=
-  FourierMukai.Perfectness.perf_iff_perf_pull_closedFibre hZ e e₀ i hi sq hf hE
+  FourierMukai.Perfectness.perf_iff_perf_pull_closedFibre e e₀ i hi sq hf hE
 
 /-- **Lemma 5.5**, by the library's tagged theorem. -/
-theorem lem_quasi_perfect_morphism (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS}
-    {f : Y ⟶ X} (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f)
+theorem lem_quasi_perfect_morphism {X Y : AlgebraicSpaces B S hS}
+    {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f)
     (h : HasGlobalFiniteTorDimension f) : IsQuasiPerfectHom f :=
-  FourierMukai.RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hZ hX hf h
+  FourierMukai.RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hX hf h
 
 end Section4
 
@@ -290,8 +290,8 @@ section Setup
 
 /-! ### Setup 4.2 -/
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1)
+variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+  (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsQuasiSeparatedSpace S')
   (hqe : IsQuasiExcellentSpace S') (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : D B S hS (pullback f₁ f₂)) (hE : DbCoh _ E) (hE₁ : IsRelPerfOverFst f₁ f₂ E)
@@ -316,9 +316,9 @@ theorem lem_fully_faithfull_left_adjoint_dsg
     IsFullyFaithfulOnDsg (transformOver f₁ f₂ E) ↔ ∀ (A : D B S hS Y₁) (hA : DbCoh Y₁ A),
       (Perf Y₁).trW (adj.unit.app ⟨A, hA.1.2⟩).hom := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
@@ -340,9 +340,9 @@ theorem lem_fully_faithfull_right_adjoint_dsg
         (H.obj (P.obj (structureObj Y₂)).obj).obj) ↔
       ∀ (A : D B S hS Y₂) (hA : DbCoh Y₂ A), (Perf Y₂).trW (adj.counit.app ⟨A, hA.1.2⟩).hom := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
@@ -374,9 +374,9 @@ theorem lem_fully_faithful_iff_cone_of_classical_generator_is_perfect
           (H.obj (P.obj (structureObj Y₂)).obj).obj) ↔
         (Perf Y₂).trW (adj.counit.app ⟨G₂, hG₂.1.2⟩).hom) := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
@@ -429,19 +429,19 @@ theorem remark_5_3 {p : Pts S'} (s : EtaleGerm S' p)
           (pullback.fst (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom))
           (HT.obj (PT.obj (structureObj (pullback f₂ s.localHom))).obj).obj) := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
   have hR₂' := isRelativelyPerfect_of_iso e hR₂
   have hT := s.isNoetherianSpace_localSpace hS'
-  have hWT := isNoetherianSpace_of_isProperHom hZ _
-    (isNoetherianSpace_of_isProperHom hZ _ hT (isProperHom_snd hf₁))
+  have hWT := isNoetherianSpace_of_isProperHom _
+    (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₁))
     (isProperHom_fst (f₁ := pullback.snd f₁ s.localHom) (f₂ := pullback.snd f₂ s.localHom)
       (isProperHom_snd hf₂))
-  let adjZT := coheratorAdj hZ _ hWT.1 hWT.2.1
+  let adjZT := coheratorAdj _ hWT.1 hWT.2.1
   let eT := (Dqc _).ι.mapIso (rightAdjointObjIso (pullback.snd f₁ s.localHom)
     (pullback.snd f₂ s.localHom) hT (isProperHom_snd hf₁) (isProperHom_snd hf₂) adjPT adjZT
     ((pullQc (cubeMap f₁ f₂ s.localHom)).obj E') adjHT)
@@ -468,9 +468,9 @@ theorem lem_singular_FM_locus_independence (p : Pts S') :
         ∃ s : EtaleGerm S' p, IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁
           f₂ s.localHom E)) := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
@@ -500,9 +500,9 @@ theorem lem_singular_FM_locus_independence (p : Pts S') :
 theorem thm_openness_singular_fm :
     IsOpen (fullyFaithfulLocus f₁ f₂ E) ∧ IsOpen (equivalenceLocus f₁ f₂ E) := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
@@ -528,9 +528,9 @@ theorem prop_germwise_criteria :
         ∀ p : Pts S', p ∈ equivalenceLocus f₁ f₂ E,
         ∀ p : Pts S', IsClosedPt p → p ∈ equivalenceLocus f₁ f₂ E].TFAE := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
@@ -556,15 +556,15 @@ theorem introprop_germwise_criteria :
 `FourierMukai.SingularityCategory.preimage_fullyFaithfulLocus_eq` and
 `…preimage_equivalenceLocus_eq`. -/
 theorem prop_base_change {T : AlgebraicSpaces B S hS}
-    (hT : IsNoetherianSpace hZ T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
+    (hT : IsNoetherianSpace T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
     ptsMap t ⁻¹' fullyFaithfulLocus f₁ f₂ E = fullyFaithfulLocus (pullback.snd f₁ t)
         (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
       ptsMap t ⁻¹' equivalenceLocus f₁ f₂ E = equivalenceLocus (pullback.snd f₁ t)
         (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
@@ -576,7 +576,7 @@ theorem prop_base_change {T : AlgebraicSpaces B S hS}
 
 /-- **Proposition 1.8**, by the statement `prop_base_change` of the body of the paper. -/
 theorem introprop_base_change {T : AlgebraicSpaces B S hS}
-    (hT : IsNoetherianSpace hZ T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
+    (hT : IsNoetherianSpace T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
     ptsMap t ⁻¹' fullyFaithfulLocus f₁ f₂ E = fullyFaithfulLocus (pullback.snd f₁ t)
         (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
       ptsMap t ⁻¹' equivalenceLocus f₁ f₂ E = equivalenceLocus (pullback.snd f₁ t)
@@ -589,7 +589,7 @@ section Field
 
 /-! ### Setup 4.2 over a field -/
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {k : Type u} [Field k]
+variable {k : Type u} [Field k]
   (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S) {Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)
   (f₂ : Y₂ ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)
@@ -603,7 +603,7 @@ variable (hZ : B.Contains (⊤_ Scheme.{u})) {k : Type u} [Field k]
   (hR₁ : IsRelPerfOverFst f₁ f₂ (H.obj (P.obj (structureObj Y₂)).obj).obj)
   (hR₂ : IsRelPerfOverSnd f₁ f₂ (H.obj (P.obj (structureObj Y₂)).obj).obj)
 
-include hZ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ adjP adjH hR₁ hR₂
+include hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ adjP adjH hR₁ hR₂
 
 /-- **Corollary 6.3**, by
 `FourierMukai.SingularityCategory.tfae_full_and_faithful_transformSg_extension` and
@@ -625,24 +625,24 @@ theorem cor_criteria :
           (_ : Algebra.IsSeparable k L),
           IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
             (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E)].TFAE := by
-  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) hZ
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
   have hR₂' := isRelativelyPerfect_of_iso e hR₂
   have hT (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] :
-      IsNoetherianSpace hZ (extensionSpace (hS := hS) hk σ L) := isNoetherianSpace_fieldSpace _
+      IsNoetherianSpace (extensionSpace (hS := hS) hk σ L) := isNoetherianSpace_fieldSpace
   have h₁ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] :=
     isFullyFaithfulOnDsg_fibreTransform_iff f₁ f₂ (FourierMukai.AlgebraicSpace.extensionHom hk σ L)
       hS' (hT L)
-      (isQuasiAffineHom_extensionHom hk σ hZ L) hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂
+      (isQuasiAffineHom_extensionHom hk σ L) hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂
   have h₂ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] :=
     isEquivalenceOnDsg_fibreTransform_iff f₁ f₂ (FourierMukai.AlgebraicSpace.extensionHom hk σ L)
       hS' (hT L)
-      (isQuasiAffineHom_extensionHom hk σ hZ L) hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂
+      (isQuasiAffineHom_extensionHom hk σ L) hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂
   simp only [h₁, h₂, isFullyFaithfulOnDsg_transformOver_iff f₁ f₂ hS' hf₁ hf₂ hE hE₁ hE₂,
     isEquivalenceOnDsg_transformOver_iff f₁ f₂ hS' hf₁ hf₂ hE hE₁ hE₂]
   exact ⟨tfae_full_and_faithful_transformSg_extension hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ E' hE hE₁ hE₂
@@ -668,7 +668,7 @@ theorem introcor_criteria :
           (_ : Algebra.IsSeparable k L),
           IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
             (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E)].TFAE :=
-  cor_criteria hZ hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjP adjH hR₁ hR₂
+  cor_criteria hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjP adjH hR₁ hR₂
 
 end Field
 
@@ -735,10 +735,10 @@ theorem rmk_kollar_curve :
   intro B S hS hk σ f g
   have h := forall_isZero_dsg_negPlaneCubic_and_not (hS := hS) hk σ ht hb
   refine ⟨h.1.2, h.2.2, fun E hE ↦ ?_⟩
-  have hT := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+  have hT := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
   have hf : IsProperHom f := isProperHom_overFieldHom hk σ _
   have hfl : IsFlatHom f := isFlatHom_overFieldHom hk σ _
-  have hL' := isNoetherianSpace_of_isProperHom B.contains_terminal g hT
+  have hL' := isNoetherianSpace_of_isProperHom g hT
     (isProperHom_overFieldHom hk σ (Spec.map (CommRingCat.ofHom (algebraMap RatFuncThree.{u} L))))
   have hg : FourierMukai.AlgebraicSpace.IsQuasiAffineHom g := isQuasiAffineHom_overFieldHom_specMap
     hk σ L
@@ -778,7 +778,7 @@ theorem example_1_2 (T : BigFppfOver B S hS)
           IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f f
             (FourierMukai.AlgebraicSpace.residueFieldHom T y) E) := by
   intro f
-  have hN : IsNoetherianSpace B.contains_terminal (Space.yonedaSpace B S hS T) :=
+  have hN : IsNoetherianSpace (Space.yonedaSpace B S hS T) :=
     isNoetherian_yoneda_of_isNoetherian T
   have hf : IsProperHom f := isProperHom_projectiveBundleHom T ℰ
   have hfl : IsFlatHom f := isFlatHom_projectiveBundleHom T ℰ hℰ
@@ -794,7 +794,7 @@ theorem example_1_2 (T : BigFppfOver B S hS)
   have hy := FourierMukai.Examples.isNoetherianSpace_residueFieldObject T y
   have ha := isQuasiAffineHom_residueFieldHom T hN y
   exact ⟨hreg, (isRegularSpace_iff_forall_isZero_dsg
-      (isNoetherianSpace_of_isProperHom _ _ hy (isProperHom_snd hf))).1 hreg,
+      (isNoetherianSpace_of_isProperHom _ hy (isProperHom_snd hf))).1 hreg,
     (isEquivalenceOnDsg_fibreTransform_iff f f (FourierMukai.AlgebraicSpace.residueFieldHom T y) hN
       hy ha hf hfl hf hfl hD h₁
       h₂).2 ((isEquivalence_fibreTransformSg_iff_of_isZero f f hN hf hf hD h₁ h₂ _ hy ha hfl hfl
@@ -806,10 +806,10 @@ section DiagonalIdeal
 
 /-! ### Section 7: examples -/
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y Y₁ Y₂ W : AlgebraicSpaces B S hS}
+variable {S' Y Y₁ Y₂ W : AlgebraicSpaces B S hS}
 
 /-- **Example 7.1**, by `FourierMukai.SingularityCategory.perf_of_isSmoothHom`. -/
-theorem ex_kernels_for_smooth (hS' : IsNoetherianSpace hZ S') (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+theorem ex_kernels_for_smooth (hS' : IsNoetherianSpace S') (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (hs₁ : IsSmoothHom f₁) (hs₂ : IsSmoothHom f₂)
     (E : D B S hS (pullback f₁ f₂)) (hE : DbCoh _ E) (hE₁ : IsRelPerfOverFst f₁ f₂ E)
     (hE₂ : IsRelPerfOverSnd f₁ f₂ E) : Perf _ E :=
@@ -818,7 +818,7 @@ theorem ex_kernels_for_smooth (hS' : IsNoetherianSpace hZ S') (f₁ : Y₁ ⟶ S
 /-- **Example 7.2**, by `FourierMukai.SingularityCategory.isRelPerfOver_of_perf` and
 `…perf_properRightAdjointKernel`. -/
 theorem ex_perfect_kernels (hqc : IsQuasiCompactSpace B S hS S'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1) (hqe : IsQuasiExcellentSpace S')
+    (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S')
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (hg₁ : IsGorensteinHom f₁) (hg₂ : IsGorensteinHom f₂) (Q : D B S hS (pullback f₁ f₂))
     (hQ : Perf _ Q) :
@@ -831,9 +831,9 @@ theorem ex_perfect_kernels (hqc : IsQuasiCompactSpace B S hS S'.1)
           IsRelPerfOverFst f₁ f₂ (H.obj (P.obj (structureObj Y₂)).obj).obj ∧
           IsRelPerfOverSnd f₁ f₂ (H.obj (P.obj (structureObj Y₂)).obj).obj := by
   have hS' := hqe.isNoetherianSpace hqc hqs
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   have hQ' := Perfectness.perf_le_dbCoh hW.1 _ hQ
   have h := isRelPerfOver_of_perf f₁ f₂ hS' hf₁ hf₂ hg₁ hg₂ hQ
   refine ⟨isFlatHom_of_isGorensteinHom f₁ hg₁, isFlatHom_of_isGorensteinHom f₂ hg₂, hQ', h.1, h.2,
@@ -848,7 +848,7 @@ theorem ex_perfect_kernels (hqc : IsQuasiCompactSpace B S hS S'.1)
 `…isRelPerfOver_properRightAdjointKernel_graphKernel`, `…nonempty_transformOver_graphKernel_iso`,
 `…isOpen_fullyFaithfulLocus_graphKernel` and `…isOpen_equivalenceLocus_graphKernel`. -/
 theorem prop_compare_dsg_for_smooth (hqc : IsQuasiCompactSpace B S hS S'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1) (hqe : IsQuasiExcellentSpace S')
+    (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S')
     (f : Y ⟶ S') (g : W ⟶ Y) (hf : IsProperHom f) (hfl : IsFlatHom f) (hg : IsProperHom g)
     (hgor : IsGorensteinHom g) (K : D B S hS (pullback (g ≫ f) f))
     (hK : K = (push (pullback.lift (𝟙 W) g (Category.id_comp _))).obj (structureObj W)) :
@@ -865,9 +865,9 @@ theorem prop_compare_dsg_for_smooth (hqc : IsQuasiCompactSpace B S hS S'.1)
   subst hK
   have hS' := hqe.isNoetherianSpace hqc hqs
   have hgf := isProperHom_comp f g hf hg
-  have hP := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ _ hS' hgf)
+  have hP := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom _ hS' hgf)
     (isProperHom_fst (f₁ := g ≫ f) hf)
-  let adjZ := coheratorAdj hZ _ hP.1 hP.2.1
+  let adjZ := coheratorAdj _ hP.1 hP.2.1
   have h := isRelPerfOver_graphKernel f g hS' hf hg hgor
   refine ⟨⟨hgf, isFlatHom_comp f g hfl (isFlatHom_of_isGorensteinHom g hgor), h.1, h.2.1, h.2.2,
     fun P adjP H adjH ↦ ?_⟩, nonempty_transformOver_graphKernel_iso f g hf,
@@ -881,7 +881,7 @@ theorem prop_compare_dsg_for_smooth (hqc : IsQuasiCompactSpace B S hS S'.1)
 /-- **Lemma 7.4**, by
 `FourierMukai.SingularityCategory.exists_distinguished_counit_idealSheaf` and
 `…isZero_transformOver_idealSheaf_pull`. -/
-theorem lem_diagonal_ideal_kills_pullbacks (hS' : IsNoetherianSpace hZ S') (f : Y ⟶ S')
+theorem lem_diagonal_ideal_kills_pullbacks (hS' : IsNoetherianSpace S') (f : Y ⟶ S')
     (hf : IsProperHom f) (hfl : IsFlatHom f) :
     (∀ A : D B S hS Y, Dqc Y A →
       ∃ (a : (transformOver f f (idealSheaf f)).obj A ⟶ (pull f).obj ((push f).obj A))
@@ -895,7 +895,7 @@ theorem lem_diagonal_ideal_kills_pullbacks (hS' : IsNoetherianSpace hZ S') (f : 
 
 /-- **Proposition 1.9**, by
 `FourierMukai.SingularityCategory.isEquivalence_transformSg_idealSheaf`. -/
-theorem prop_ideal_sheaf_diagonal (hS' : IsNoetherianSpace hZ S') (hreg : IsRegularSpace S')
+theorem prop_ideal_sheaf_diagonal (hS' : IsNoetherianSpace S') (hreg : IsRegularSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) (hfl : IsFlatHom f) :
     IsEquivalenceOnDsg (transformOver f f (idealSheaf f)) := by
   have hI := dbCoh_idealSheaf f hS' hf
@@ -907,7 +907,7 @@ theorem prop_ideal_sheaf_diagonal (hS' : IsNoetherianSpace hZ S') (hreg : IsRegu
 `FourierMukai.SingularityCategory.isRelPerfOver_properRightAdjointKernel_idealSheaf`,
 `…fullyFaithfulLocus_idealSheaf` and `…equivalenceLocus_idealSheaf`. -/
 theorem prop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1) (hqe : IsQuasiExcellentSpace S')
+    (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) (hg : IsGorensteinHom f) (hu : IsIso (structureUnit f)) :
     (IsFlatHom f ∧ DbCoh _ (idealSheaf f) ∧ IsRelPerfOverFst f f (idealSheaf f) ∧
       IsRelPerfOverSnd f f (idealSheaf f) ∧
@@ -921,9 +921,9 @@ theorem prop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
       equivalenceLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' := by
   have hS' := hqe.isNoetherianSpace hqc hqs
   have hfl := isFlatHom_of_isGorensteinHom f hg
-  have hP := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f hS' hf)
+  have hP := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f hS' hf)
     (isProperHom_fst (f₁ := f) hf)
-  let adjZ := coheratorAdj hZ _ hP.1 hP.2.1
+  let adjZ := coheratorAdj _ hP.1 hP.2.1
   have hI := dbCoh_idealSheaf f hS' hf
   have hrel := isRelativelyPerfect_fst_snd_idealSheaf f hf hfl
   refine ⟨⟨hfl, hI, hrel.1, hrel.2, fun P adjP H adjH ↦ ?_⟩,
@@ -936,7 +936,7 @@ theorem prop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
 
 /-- **Proposition 1.10**, by the statement `prop_explicit_loci_diagonal` of the body. -/
 theorem introprop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1) (hqe : IsQuasiExcellentSpace S')
+    (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) (hg : IsGorensteinHom f) (hu : IsIso (structureUnit f)) :
     fullyFaithfulLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' ∧
       equivalenceLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' :=
@@ -946,7 +946,7 @@ theorem introprop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
 `FourierMukai.SingularityCategory.isRegularSpace_iff_exists_isEquivalence_transformSg_idealSheaf`.
 -/
 theorem cor_autoequivalence_detects_regularity (hqc : IsQuasiCompactSpace B S hS S'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1) (hqe : IsQuasiExcellentSpace S') :
+    (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S') :
     IsRegularSpace S' ↔ ∃ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ S'),
       IsProperHom f ∧ IsGorensteinHom f ∧ IsIso (structureUnit f) ∧
         IsEquivalenceOnDsg (transformOver f f (idealSheaf f)) := by
@@ -963,13 +963,11 @@ section Families
 
 /-! ### Section 8: arithmetic families -/
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **Lemma 8.1**, by
 `FourierMukai.AlgebraicSpace.EtaleGerm.isRegularSpace_pullback_localHom_iff`,
 `FourierMukai.AlgebraicSpace.setOf_isRegularSpace_pullback_localHom_eq` and
 `FourierMukai.AlgebraicSpace.isOpen_compl_image_compl_regularLocus`. -/
-theorem lem_germ_regular_locus {S' Y : AlgebraicSpaces B S hS} (hS' : IsNoetherianSpace hZ S')
+theorem lem_germ_regular_locus {S' Y : AlgebraicSpaces B S hS} (hS' : IsNoetherianSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) :
     (∀ (p : Pts S') (s : EtaleGerm S' p), IsRegularSpace (pullback f s.localHom) ↔
         ∀ y : Pts Y, ptsMap f y = p → y ∈ FourierMukai.AlgebraicSpace.regularLocus Y) ∧
@@ -987,7 +985,7 @@ theorem lem_germ_regular_locus {S' Y : AlgebraicSpaces B S hS} (hS' : IsNoetheri
 section Setup
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1)
+  (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsQuasiSeparatedSpace S')
   (hqe : IsQuasiExcellentSpace S') (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : D B S hS (pullback f₁ f₂)) (hE : DbCoh _ E) (hE₁ : IsRelPerfOverFst f₁ f₂ E)
@@ -1022,7 +1020,7 @@ variable (X : BigFppfOver B S hS) [IsIntegral ((BigFppfOver.toScheme B S hS).obj
   [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj X)]
   (hdim : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj X) = 1)
   {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (Space.yonedaSpace B S hS X).1)
+  (hqs : IsQuasiSeparatedSpace (Space.yonedaSpace B S hS X))
   (hqe : IsQuasiExcellentSpace (Space.yonedaSpace B S hS X))
   (f₁ : Y₁ ⟶ Space.yonedaSpace B S hS X) (f₂ : Y₂ ⟶ Space.yonedaSpace B S hS X)
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -1058,30 +1056,30 @@ theorem cor_dimension_one_base
               Set.range (ptsMap v) = equivalenceLocus f₁ f₂ E →
                 IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ v E)) := by
   subst ht
-  have hS' : IsNoetherianSpace hZ (Space.yonedaSpace B S hS X) :=
+  have hS' : IsNoetherianSpace (Space.yonedaSpace B S hS X) :=
     FourierMukai.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian X
-  have hW := isNoetherianSpace_of_isProperHom hZ _ (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
+  have hW := isNoetherianSpace_of_isProperHom _ (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (isProperHom_fst (f₁ := f₁) hf₂)
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let E' : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨E, hE.1.2⟩
   let e := (Dqc _).ι.mapIso (rightAdjointObjIso f₁ f₂ hS' hf₁ hf₂ adjP adjZ E' adjH)
   have hR₁' := isRelativelyPerfect_of_iso e hR₁
   have hR₂' := isRelativelyPerfect_of_iso e hR₂
-  have hξ := isNoetherianSpace_residueFieldObject (hZ := hZ) (P := X)
+  have hξ := isNoetherianSpace_residueFieldObject (P := X)
     (genericPoint ((BigFppfOver.toScheme B S hS).obj X))
   have hq := isQuasiAffineHom_genericHom X hS'
   refine ⟨fun h ↦ ⟨?_, fun {V} v hv hV ↦ ?_⟩, fun h ↦ ⟨?_, fun {V} v hv hV ↦ ?_⟩⟩
   · exact (finite_compl_fullyFaithfulLocus X f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E' hE hE₁ hE₂ adjZ hR₁'
       hR₂' hqe hdim.le ((isFullyFaithfulOnDsg_fibreTransform_iff f₁ f₂ _ hS' hξ hq hf₁ hfl₁ hf₂
         hfl₂ hE hE₁ hE₂).1 h)).subset fun p hp ↦ hp.2
-  · have hVN := isNoetherianSpace_of_isOpenImmersion hZ hS' v hv
+  · have hVN := isNoetherianSpace_of_isOpenImmersion hS' v hv
     exact (isFullyFaithfulOnDsg_transformOver_iff _ _ hVN _ _ _ _ _).2
       (full_and_faithful_transformSg_of_range_subset f₁ f₂ v hS' hVN hf₁ hfl₁ hf₂ hfl₂ E' hE hE₁
         hE₂ adjZ hR₁' hR₂' hqe (isEtale_of_isOpenImmersion B S hS hv) hV.subset)
   · exact (finite_compl_equivalenceLocus X f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E' hE hE₁ hE₂ adjZ hR₁'
       hR₂' hqe hdim.le ((isEquivalenceOnDsg_fibreTransform_iff f₁ f₂ _ hS' hξ hq hf₁ hfl₁ hf₂
         hfl₂ hE hE₁ hE₂).1 h)).subset fun p hp ↦ hp.2
-  · have hVN := isNoetherianSpace_of_isOpenImmersion hZ hS' v hv
+  · have hVN := isNoetherianSpace_of_isOpenImmersion hS' v hv
     exact (isEquivalenceOnDsg_transformOver_iff _ _ hVN _ _ _ _ _).2
       (isEquivalence_transformSg_of_range_subset f₁ f₂ v hS' hVN hf₁ hfl₁ hf₂ hfl₂ E' hE hE₁
         hE₂ adjZ hR₁' hR₂' hqe (isEtale_of_isOpenImmersion B S hS hv) hV.subset)
@@ -1141,23 +1139,25 @@ theorem ex_arithmetic_conic_bundle (hR : B.Contains (Spec (.of BaseRing.{u}))) :
       IsRelPerfOverSnd (conic hR) (conic hR) (idealSheaf (conic hR)) ∧
       fmLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = ∅ ∧
       FMLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = ∅ := by
+  have h : hR = Space.contains_spec_of_countable B BaseRing := rfl
+  subst h
   obtain ⟨-, -, ⟨g, hg⟩, hreg⟩ := isPullback_conic_primeTwo.{u}
-  obtain ⟨v, hv, hv5⟩ := pointFive_mem_image_compl_regularLocus hR
-  have hloc := fullyFaithfulLocus_and_equivalenceLocus_conic hR
-  refine ⟨⟨pointTwo hR, (eq_pointTwo_iff hR).1 rfl, hloc.1, hloc.2, ⟨_, g, _, hg, hreg⟩,
-      notMem_regularLocus_of_ptsMap_conic_eq_pointTwo hR⟩,
-    ⟨pointFive hR, (eq_pointFive_iff hR).1 rfl, ⟨v, hv5, hv⟩,
-      fun s ↦ ⟨?_, exists_not_isZero_dsg_conic hR s⟩⟩,
-    fun x ↦ ⟨FourierMukai.Examples.Elliptic.nonempty_baseChangeKernel_idealSheaf_iso (conic hR)
-        x.hom (isProperHom_conic hR) (isFlatHom_conic hR),
+  obtain ⟨v, hv, hv5⟩ := pointFive_mem_image_compl_regularLocus B
+  have hloc := fullyFaithfulLocus_and_equivalenceLocus_conic B
+  refine ⟨⟨pointTwo B, (eq_pointTwo_iff B).1 rfl, hloc.1, hloc.2, ⟨_, g, _, hg, hreg⟩,
+      notMem_regularLocus_of_ptsMap_conic_eq_pointTwo B⟩,
+    ⟨pointFive B, (eq_pointFive_iff B).1 rfl, ⟨v, hv5, hv⟩,
+      fun s ↦ ⟨?_, exists_not_isZero_dsg_conic B s⟩⟩,
+    fun x ↦ ⟨FourierMukai.Examples.Elliptic.nonempty_baseChangeKernel_idealSheaf_iso (conic _)
+        x.hom (isProperHom_conic B) (isFlatHom_conic B),
       FourierMukai.Examples.Elliptic.dbCoh_structureObj _,
-      (isZero_fibreTransform_structureObj_conic hR x).2,
-      (isZero_fibreTransform_structureObj_conic hR x).1,
-      not_faithful_fibreTransform_conic hR x (FourierMukai.Examples.Elliptic.dbCoh_structureObj _)⟩,
-    (isRelPerfOver_idealSheaf_conic hR).1, (isRelPerfOver_idealSheaf_conic hR).2,
-    fmLocus_eq_empty_and_FMLocus_eq_empty_conic hR⟩
-  · obtain ⟨e⟩ := nonempty_germTransformSg_conic_iso_shiftFunctor hR s
-    exact ⟨_, (isInducedOnDsg_fibreTransformSg (conic hR) (conic hR) s.localHom _ _ _ _ _ _ _ _ _
+      (isZero_fibreTransform_structureObj_conic B x).2,
+      (isZero_fibreTransform_structureObj_conic B x).1,
+      not_faithful_fibreTransform_conic B x (FourierMukai.Examples.Elliptic.dbCoh_structureObj _)⟩,
+    (isRelPerfOver_idealSheaf_conic B).1, (isRelPerfOver_idealSheaf_conic B).2,
+    fmLocus_eq_empty_and_FMLocus_eq_empty_conic B⟩
+  · obtain ⟨e⟩ := nonempty_germTransformSg_conic_iso_shiftFunctor B s
+    exact ⟨_, (isInducedOnDsg_fibreTransformSg (conic _) (conic _) s.localHom _ _ _ _ _ _ _ _ _
       _).of_iso_right e, isInducedOnDsg_shiftFunctor _ _⟩
 
 /-- **Example 8.5**, the ring `ℤ[√-3]`. -/
@@ -1183,7 +1183,7 @@ theorem ex_arithmetic_conic_bundle_ring (hR : B.Contains (Spec (.of BaseRing.{u}
   have h5 := isRegularLocalRing_atPrime_span_five
   have := h5.1
   refine ⟨isExcellent_baseRing, mem_regularLocus_spec_iff,
-    ⟨pointTwo hR, (eq_pointTwo_iff hR).1 rfl, by rw [regularLocus_base, compl_compl]⟩,
+    ⟨pointTwo B, (eq_pointTwo_iff B).1 rfl, by rw [regularLocus_base, compl_compl]⟩,
     fun q hq ↦ ⟨fun h ↦ ?_, ?_⟩, isPullback_conic_primeTwo.1, isMaximal_span_five_baseRing,
     isPullback_conic_five.1, .of_ringEquiv hloc.symm,
     (ringKrullDim_eq_of_ringEquiv hloc).trans h5.2.2, ?_⟩
@@ -1205,8 +1205,8 @@ theorem ex_arithmetic_conic_bundle_family (hR : B.Contains (Spec (.of BaseRing.{
       ∀ x : Representative (FourierMukai.Examples.ArithmeticConic.base hR),
         IsIso (structureUnit (pullback.snd (conic hR) x.hom)) := by
   obtain ⟨h0, h1⟩ := isIso_constants_and_isZero_cohomology_conic.{u}
-  refine ⟨isProperHom_conic hR, isFlatHom_conic hR, isGorensteinHom_conic hR, h0, h1,
-    isIso_structureUnit_conic hR, fun x ↦ ?_⟩
+  refine ⟨isProperHom_conic B, isFlatHom_conic B, isGorensteinHom_conic B, h0, h1,
+    isIso_structureUnit_conic B, fun x ↦ ?_⟩
   have : IsAffine ((BigFppfOver.toScheme B _ hR).obj
     (x.siteObject B _ hR (FourierMukai.Examples.ArithmeticConic.base hR).1)) :=
     inferInstanceAs (IsAffine (Spec (.of x.carrier)))
@@ -1218,7 +1218,7 @@ theorem ex_arithmetic_conic_bundle_family (hR : B.Contains (Spec (.of BaseRing.{
       ((BigFppfOver.toScheme B _ hR).obj
         (x.siteObject B _ hR (FourierMukai.Examples.ArithmeticConic.base hR).1)) :=
     inferInstanceAs (IsLocallyNoetherian (Spec (.of x.carrier)))
-  exact isIso_structureUnit_of_isPullback_conic hR (IsPullback.of_hasPullback (conic hR) x.hom)
+  exact isIso_structureUnit_of_isPullback_conic B (IsPullback.of_hasPullback (conic hR) x.hom)
 
 /-- **Example 8.5**, the fibres over `(5)` and `𝔭₂`. -/
 theorem ex_arithmetic_conic_bundle_fibers :

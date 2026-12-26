@@ -3,9 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.RingTheory.QuotSMulTop
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalars
+public import Mathlib.RingTheory.QuotSMulTop
 
 /-!
 # A quotient ring by one element, as a module
@@ -17,6 +18,8 @@ If `φ : R →+* R'` is a surjective homomorphism of commutative rings whose ker
 
 * `ModuleCat.nonempty_restrictScalars_self_iso_quotSMulTop`: `R' ≅ R ⧸ m R` as `R`-modules.
 -/
+
+public section
 
 universe u
 
@@ -31,18 +34,8 @@ variable {R R' : Type u} [CommRing R] [CommRing R'] {φ : R →+* R'} {m : R}
 `R`-module. -/
 theorem nonempty_restrictScalars_self_iso_quotSMulTop (hφ : Function.Surjective φ)
     (hm : RingHom.ker φ = Ideal.span {m}) :
-    Nonempty ((restrictScalars φ).obj (of R' R') ≅ of R (QuotSMulTop m R)) := by
-  let f : R →ₗ[R] (restrictScalars φ).obj (of R' R') :=
-    { toFun := φ
-      map_add' := φ.map_add
-      map_smul' := φ.map_mul }
-  have hf : m • (⊤ : Submodule R R) = LinearMap.ker f := by
-    ext x
-    have hx : x ∈ LinearMap.ker f ↔ x ∈ Ideal.span {m} := hm ▸ Iff.rfl
-    rw [hx, Ideal.mem_span_singleton', Submodule.mem_smul_pointwise_iff_exists]
-    exact ⟨fun ⟨y, _, h⟩ ↦ ⟨y, (mul_comm y m).trans h⟩,
-      fun ⟨y, h⟩ ↦ ⟨y, trivial, (mul_comm m y).trans h⟩⟩
-  exact ⟨((Submodule.quotEquivOfEq _ _ hf).trans
-    (f.quotKerEquivOfSurjective hφ)).symm.toModuleIso⟩
+    Nonempty ((restrictScalars φ).obj (of R' R') ≅ of R (QuotSMulTop m R)) :=
+  ⟨restrictScalarsSelfIsoQuotientKer φ hφ ≪≫ (Submodule.quotEquivOfEq _ _
+    (by rw [hm, ← Submodule.ideal_span_singleton_smul]; simp)).toModuleIso⟩
 
 end ModuleCat

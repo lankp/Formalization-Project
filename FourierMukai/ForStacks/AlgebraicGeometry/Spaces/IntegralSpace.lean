@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.GenericTrivialization
-import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSpace
+module
+
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.GenericTrivialization
+public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSpace
 
 /-!
 # Integral Noetherian algebraic spaces
@@ -29,6 +31,8 @@ left out.
 integral, Noetherian, decent, algebraic space
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits
 
 universe u
@@ -46,11 +50,12 @@ being reduced and $|X|$ irreducible \cite[\href{https://stacks.math.columbia.edu
 0AD3}]{StacksProject}. -/
 @[paper Lan26g "3.7"]
 theorem isIntegralSpace_iff_of_isNoetherian {B : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : B.Contains S} {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ X.1) :
+    {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
+    (hX : IsNoetherian B S hS B.contains_terminal X.1) :
     IsIntegralSpace B S hS X.1 ↔
       HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y) ∧
         IrreducibleSpace (points B S hS X.1) :=
-  ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, isDecentSpace_of_isNoetherian B S hS hZ X.2 hX, h.2⟩⟩
+  ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, isDecentSpace_of_isNoetherian B S hS B.contains_terminal X.2
+    hX, h.2⟩⟩
 
 end AlgebraicGeometry.Space

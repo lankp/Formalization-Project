@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Module.LocalizedModule.Basic
+module
+
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
 
 /-!
 # The range of a linear map and the range of its localization
@@ -17,6 +19,8 @@ import Mathlib.Algebra.Module.LocalizedModule.Basic
 
 localized module, range
 -/
+
+public section
 
 /-- Let $\Phi \colon N \to P$ be a linear map, $f \colon N \to N'$ and $p \colon P \to P'$
 localizations at $S$, and $\Phi' \colon N' \to P'$ linear with $\Phi' \circ f = p \circ \Phi$.  If

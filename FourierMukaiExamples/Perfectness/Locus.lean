@@ -12,6 +12,19 @@ import FourierMukai.Perfectness.Locus.Space
 
 The zero object satisfies the hypotheses of the statements on the locus where a complex is perfect:
 over a ring, over an algebraic space, and for [GL26, Lemma 6.7].
+
+## Main results
+
+* `FourierMukai.Examples.exists_away_isPerfect_nonVacuity`: non-vacuity of
+  `exists_away_isPerfect_of_isPerfect_baseChange`.
+* `FourierMukai.Examples.range_pointsMap_subset_perfectLocus_nonVacuity`: non-vacuity of the
+  hypotheses of `range_pointsMap_subset_perfectLocus` and `exists_lift_perfectLocusι`.
+* `FourierMukai.Examples.isOpen_setOf_exists_represents_perf_pull_nonVacuity`: non-vacuity of
+  Lemma 6.7.
+
+## References
+
+* [GL26] Lemma 6.7.
 -/
 
 universe u
@@ -29,7 +42,7 @@ open StacksDraft.Perfect
 
 open ZeroObject in
 /-- **Non-vacuity of `exists_away_isPerfect_of_isPerfect_baseChange`**: for every commutative ring
-`R` and prime `q`, the zero object of `D(R)` is pseudo-coherent, bounded below, and has perfect
+`R`, the zero object of `D(R)` is pseudo-coherent, bounded below, and has perfect
 derived base change along `𝟙 R`. -/
 theorem exists_away_isPerfect_nonVacuity {R : Type u} [CommRing R] :
     ∃ K : DerivedCategory (ModuleCat.{u} R),
@@ -56,7 +69,6 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {Z : AlgebraicSpaces B S hS}
-  (C : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS Z.1 Z.2))
 
 open ZeroObject in
 /-- **Non-vacuity** of the hypotheses of `range_pointsMap_subset_perfectLocus` and
@@ -68,10 +80,10 @@ theorem range_pointsMap_subset_perfectLocus_nonVacuity {Y : AlgebraicSpaces B S 
       (0 : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS Z.1 Z.2)).IsGE 0 ∧
       (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
         ((smallEtaleDerivedModulePullback B S hS v).obj 0) :=
-  ⟨fun n => SheafOfModules.IsQuasicoherentOnSite.of_isZero
+  ⟨fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_isZero
       ((DerivedCategory.homologyFunctor _ n).map_isZero (isZero_zero _)),
     RingedSite.isPseudoCoherent_of_isZero_general _ _ (isZero_zero _),
-    (DerivedCategory.isGE_iff _ 0).2 fun i _ =>
+    (DerivedCategory.isGE_iff _ 0).2 fun i _ ↦
       (DerivedCategory.homologyFunctor _ i).map_isZero (isZero_zero _),
     isPerfect_of_isZero B S hS ((smallEtaleDerivedModulePullback B S hS v).map_isZero
       (isZero_zero _))⟩

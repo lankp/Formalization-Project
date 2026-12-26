@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
-import FourierMukai.IntegralTransform.Kernels.DiagonalSumCounit
-import FourierMukai.IntegralTransform.Kernels.NonInducedUnit
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
+public import FourierMukai.IntegralTransform.Kernels.DiagonalSumCounit
+public import FourierMukai.IntegralTransform.Kernels.NonInducedUnit
 
 /-!
 # Counits, automorphisms and mates that are not induced by morphisms of kernels
@@ -29,7 +31,7 @@ determine the unit, the counit or the mates of an adjunction.
 * [GL26] Example-Claim C.4 (`cmp:ex:unit`), Remark C.5 (`cmp:rem:enhanced`).
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace
@@ -43,10 +45,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D^b_coh`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on

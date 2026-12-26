@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Pullback
-import FourierMukai.AlgebraicSpace.Supported.Basic
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.Perfect.SquareZeroQuotient
-import FourierMukai.RelativelyPerfect.FiniteTorDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Pullback
+public import FourierMukai.AlgebraicSpace.Supported.Basic
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.Perfect.SquareZeroQuotient
+public import FourierMukai.RelativelyPerfect.FiniteTorDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
 
 /-!
 # The pullback of the internal Hom along a map of infinite tor-dimension
@@ -47,7 +49,7 @@ complex `0 ⟶ 𝒪 ⟶ 𝒪 ⟶ ⋯` with zero differentials; the two differ in
 * [Stacks Project, Tag 0A8A](https://stacks.math.columbia.edu/tag/0A8A)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 open AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample (space quotientDerived)
@@ -160,84 +162,85 @@ section DualNumber
 
 variable (k : Type u) [Field k]
 
-/-- The ring of dual numbers `A = k[ε]/(ε²)`. -/
+/-- The ring of dual numbers `A = k[ε]/(ε²)`.  An abbreviation, so that the elements of
+`DualNumber k` are elements of it. -/
 abbrev dualNumberRing : CommRingCat.{u} := CommRingCat.of (DualNumber k)
 
-/-- The field `k = A ⧸ ε`. -/
-abbrev residueFieldRing : CommRingCat.{u} := CommRingCat.of k
-
 /-- The reduction `A → k`, `a + bε ↦ a`. -/
-abbrev dualNumberReduction : dualNumberRing k ⟶ residueFieldRing k :=
+def dualNumberReduction : dualNumberRing k ⟶ CommRingCat.of k :=
   CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom
 
+theorem dualNumberReduction_apply (a : DualNumber k) :
+    ConcreteCategory.hom (dualNumberReduction k) a = a.fst :=
+  rfl
+
 /-- There is a site containing `Spec k[ε]/(ε²)` and `Spec k`, the site of the example below. -/
-theorem exists_contains_dualNumberRing_residueFieldRing : ∃ B : BigFppfSite.{u},
-    B.Contains (Spec (dualNumberRing k)) ∧ B.Contains (Spec (residueFieldRing k)) := by
+theorem exists_contains_spec_dualNumberRing_and_spec_field : ∃ B : BigFppfSite.{u},
+    B.Contains (Spec (dualNumberRing k)) ∧ B.Contains (Spec (.of k)) := by
   obtain ⟨B, hB⟩ := BigFppfSite.exists_containing
-    ({Spec (dualNumberRing k), Spec (residueFieldRing k)} : Set Scheme.{u})
+    ({Spec (dualNumberRing k), Spec (.of k)} : Set Scheme.{u})
   exact ⟨B, hB _ (by simp), hB _ (by simp)⟩
 
 variable (hA : B.Contains (Spec (dualNumberRing k)))
-  (hk : B.Contains (Spec (residueFieldRing k)))
+  (hk : B.Contains (Spec (.of k)))
 
-/-- `Spec A` over itself, as an object of the big fppf site. -/
-abbrev dualNumberObj : BigFppfOver B (Spec (dualNumberRing k)) hA :=
-  Over.mk (𝟙 (B.obj hA))
-
-/-- `Spec k` over `Spec A`, as an object of the big fppf site. -/
+/-- `Spec k` over `Spec A`, as an object of the big fppf site.  An abbreviation, so that results on
+`fieldObject` apply. -/
 abbrev residueFieldObj : BigFppfOver B (Spec (dualNumberRing k)) hA :=
   fieldObject hA hk (Spec.map (dualNumberReduction k))
 
-/-- The scheme underlying `dualNumberObj k hA` is affine. -/
-instance : IsAffine ((BigFppfOver.toScheme _ _ hA).obj (dualNumberObj k hA)) :=
-  inferInstanceAs (IsAffine (Spec (dualNumberRing k)))
-
 /-- The scheme underlying `residueFieldObj k hA hk` is affine. -/
 instance : IsAffine ((BigFppfOver.toScheme _ _ hA).obj (residueFieldObj k hA hk)) :=
-  inferInstanceAs (IsAffine (Spec (residueFieldRing k)))
+  inferInstanceAs (IsAffine (Spec (.of k)))
 
-/-- The closed immersion `Spec k ⟶ Spec A`, over `Spec A`. -/
-abbrev dualNumberClosedPointObj : residueFieldObj k hA hk ⟶ dualNumberObj k hA :=
+/-- The closed immersion `Spec k ⟶ Spec A`, over `Spec A`.  An abbreviation, so that its underlying
+morphism of schemes is seen to be the spectrum of the reduction. -/
+abbrev dualNumberClosedPointObj : residueFieldObj k hA hk ⟶ baseObject B _ hA :=
   Over.homMk ⟨Spec.map (dualNumberReduction k)⟩ (Category.comp_id _)
 
 /-- The closed point `i : Spec k ⟶ Spec A` of the dual numbers, as a morphism of algebraic
-spaces. -/
-abbrev dualNumberClosedPoint : space (residueFieldObj k hA hk) ⟶ space (dualNumberObj k hA) :=
+spaces.  An abbreviation, so that AxiomMath's results on `representedSpaceMap` apply. -/
+abbrev dualNumberClosedPoint : space (residueFieldObj k hA hk) ⟶ space (baseObject B _ hA) :=
   representedSpaceMap _ _ _ (dualNumberClosedPointObj k hA hk)
 
 /-- The ring of global functions of `Spec A` is `A`. -/
 def dualNumberRingEquiv : DualNumber k ≃+*
-    Γ((BigFppfOver.toScheme _ _ hA).obj (dualNumberObj k hA), ⊤) :=
+    Γ((BigFppfOver.toScheme _ _ hA).obj (baseObject B _ hA), ⊤) :=
   (Scheme.ΓSpecIso (dualNumberRing k)).symm.commRingCatIsoToRingEquiv
 
 /-- The ring of global functions of `Spec k` is `k`. -/
 def residueFieldRingEquiv : k ≃+*
     Γ((BigFppfOver.toScheme _ _ hA).obj (residueFieldObj k hA hk), ⊤) :=
-  (Scheme.ΓSpecIso (residueFieldRing k)).symm.commRingCatIsoToRingEquiv
+  (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv
 
 /-- The element `ε` of the ring of global functions of `Spec A`. -/
-abbrev dualNumberEps :
-    Γ((BigFppfOver.toScheme _ _ hA).obj (dualNumberObj k hA), ⊤) :=
+def dualNumberEps :
+    Γ((BigFppfOver.toScheme _ _ hA).obj (baseObject B _ hA), ⊤) :=
   dualNumberRingEquiv k hA DualNumber.eps
 
-/-- The object `E = k = (A ⧸ ε)^~` of `D(𝒪_{Spec A})`. -/
-abbrev dualNumberResidue : D _ _ _ (space (dualNumberObj k hA)) :=
-  quotientDerived (dualNumberObj k hA) (dualNumberEps k hA)
+theorem dualNumberEps_eq : dualNumberEps k hA = dualNumberRingEquiv k hA DualNumber.eps :=
+  rfl
+
+/-- The object `E = k = (A ⧸ ε)^~` of `D(𝒪_{Spec A})`.  An abbreviation, so that the results on
+`quotientDerived` apply. -/
+abbrev dualNumberResidue : D _ _ _ (space (baseObject B _ hA)) :=
+  quotientDerived (baseObject B _ hA) (dualNumberEps k hA)
 
 /-- `ε² = 0`. -/
 theorem dualNumberEps_mul_self : dualNumberEps k hA * dualNumberEps k hA = 0 := by
-  rw [dualNumberEps, ← map_mul, DualNumber.eps_mul_eps, map_zero]
+  rw [dualNumberEps_eq, ← map_mul, DualNumber.eps_mul_eps, map_zero]
 
 /-- The annihilator of `ε` in `A` is `ε A`. -/
 theorem exists_dualNumberEps_mul_eq
-    (r : Γ((BigFppfOver.toScheme _ _ hA).obj (dualNumberObj k hA), ⊤))
+    (r : Γ((BigFppfOver.toScheme _ _ hA).obj (baseObject B _ hA), ⊤))
     (hr : dualNumberEps k hA * r = 0) :
     ∃ s, dualNumberEps k hA * s = r := by
   obtain ⟨a, rfl⟩ := (dualNumberRingEquiv k hA).surjective r
-  have ha : DualNumber.eps * a = 0 := (dualNumberRingEquiv k hA).injective (by simpa using hr)
+  have ha : DualNumber.eps * a = 0 := (dualNumberRingEquiv k hA).injective (by
+    simpa [dualNumberEps_eq] using hr)
   have hfst : a.fst = 0 := by simpa using congrArg TrivSqZeroExt.snd ha
   refine ⟨dualNumberRingEquiv k hA (TrivSqZeroExt.inl a.snd), ?_⟩
-  rw [← map_mul]
+  rw [dualNumberEps_eq, ← map_mul]
   congr 1
   ext <;> simp [hfst]
 
@@ -248,7 +251,7 @@ theorem representedAffineCommRingCatHom_dualNumberClosedPointObj_eps :
   change (Spec.map (dualNumberReduction k)).appTop.hom
     ((Scheme.ΓSpecIso (dualNumberRing k)).inv.hom DualNumber.eps) = 0
   rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality, CommRingCat.comp_apply]
-  simp
+  exact (congrArg _ ((dualNumberReduction_apply k _).trans DualNumber.fst_eps)).trans (map_zero _)
 
 /-- The ring of global functions of `Spec k` is nontrivial. -/
 instance : Nontrivial Γ((BigFppfOver.toScheme _ _ hA).obj (residueFieldObj k hA hk), ⊤) :=
@@ -257,7 +260,7 @@ instance : Nontrivial Γ((BigFppfOver.toScheme _ _ hA).obj (residueFieldObj k hA
 /-- `E = k` is pseudo-coherent on `Spec A`: it has the periodic free resolution
 `⋯ ⟶ A ⟶ A ⟶ A` with differentials multiplication by `ε`. -/
 theorem isPseudoCoherent_dualNumberResidue :
-    IsPseudoCoherent (space (dualNumberObj k hA)) (dualNumberResidue k hA) :=
+    IsPseudoCoherent (space (baseObject B _ hA)) (dualNumberResidue k hA) :=
   SheafHomBaseChangeCounterexample.isPseudoCoherent_quotientDerived _
     (dualNumberEps_mul_self k hA) (exists_dualNumberEps_mul_eq k hA)
 
@@ -271,7 +274,7 @@ theorem isRelativelyPerfect_id_structureDerived (X : AlgebraicSpaces B S hS) :
 is `R𝓗om(E, 𝒪) ≅ E` for `E = k`. -/
 @[paper GL26 "2.17" "(𝐑Hom_A(k, A))"]
 theorem nonempty_sheafHom_dualNumberResidue_iso :
-    Nonempty (sheafHomObj (dualNumberResidue k hA) (structureDerived (space (dualNumberObj k hA))) ≅
+    Nonempty (sheafHomObj (dualNumberResidue k hA) (structureDerived (space (baseObject B _ hA))) ≅
       dualNumberResidue k hA) :=
   SheafHomBaseChangeCounterexample.nonempty_sheafHom_quotientDerived_iso
     (dualNumberEps_mul_self k hA) (exists_dualNumberEps_mul_eq k hA)
@@ -293,7 +296,7 @@ theorem nonempty_pull_dualNumberResidue_iso :
 @[paper GL26 "2.17" "(Li^*A)"]
 theorem nonempty_pull_structureDerived_dualNumber_iso :
     Nonempty ((pull (dualNumberClosedPoint k hA hk)).obj
-        (structureDerived (space (dualNumberObj k hA))) ≅
+        (structureDerived (space (baseObject B _ hA))) ≅
       structureDerived (space (residueFieldObj k hA hk))) :=
   ⟨smallEtaleDerivedPullbackUnitIso _ _ _ (dualNumberClosedPoint k hA hk)⟩
 
@@ -303,7 +306,7 @@ every `j ≥ 0`. -/
 theorem nonempty_homology_pull_sheafHom_dualNumberResidue_iso (j : ℕ) :
     Nonempty ((DerivedCategory.homologyFunctor _ (-(j : ℤ))).obj
         ((pull (dualNumberClosedPoint k hA hk)).obj (sheafHomObj (dualNumberResidue k hA)
-          (structureDerived (space (dualNumberObj k hA))))) ≅
+          (structureDerived (space (baseObject B _ hA))))) ≅
       SheafOfModules.unit
         (ringedToposStructureRingSheaf _ _ _ (space (residueFieldObj k hA hk)))) :=
   SheafHomBaseChangeCounterexample.nonempty_homology_pullback_sheafHomQuotientDerived_iso
@@ -316,7 +319,7 @@ theorem nonempty_homology_pull_sheafHom_dualNumberResidue_iso (j : ℕ) :
 theorem nonempty_sheafHom_pull_dualNumberResidue_iso :
     Nonempty (sheafHomObj ((pull (dualNumberClosedPoint k hA hk)).obj (dualNumberResidue k hA))
         ((pull (dualNumberClosedPoint k hA hk)).obj
-          (structureDerived (space (dualNumberObj k hA)))) ≅
+          (structureDerived (space (baseObject B _ hA)))) ≅
       DerivedCategory.Q.obj (CochainComplex.nonnegConst (SheafOfModules.unit
         (ringedToposStructureRingSheaf _ _ _ (space (residueFieldObj k hA hk)))))) := by
   obtain ⟨e⟩ := SheafHomBaseChangeCounterexample.nonempty_sheafHom_pullback_quotientDerived_iso
@@ -331,7 +334,7 @@ theorem isZero_homology_sheafHom_pull_dualNumberResidue {n : ℤ} (hn : n < 0) :
     IsZero ((DerivedCategory.homologyFunctor _ n).obj
       (sheafHomObj ((pull (dualNumberClosedPoint k hA hk)).obj (dualNumberResidue k hA))
         ((pull (dualNumberClosedPoint k hA hk)).obj
-          (structureDerived (space (dualNumberObj k hA)))))) := by
+          (structureDerived (space (baseObject B _ hA)))))) := by
   obtain ⟨e⟩ := nonempty_sheafHom_pull_dualNumberResidue_iso k hA hk
   exact (CochainComplex.isZero_homology_nonnegConst _ hn).of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso e)
@@ -367,14 +370,14 @@ complex `0 ⟶ k ⟶ k ⟶ ⋯` with zero differentials that represents `𝐑Hom
 comparison in degree `-1` is `not_isIso_sheafHomPullbackMap_of_sq_eq_zero`. -/
 @[paper GL26 "2.17"]
 theorem not_isIso_qcHomPullbackMap_dualNumber
-    {QX : D _ _ _ (space (dualNumberObj k hA)) ⥤ (Dqc (space (dualNumberObj k hA))).FullSubcategory}
-    (adjX : (Dqc (space (dualNumberObj k hA))).ι ⊣ QX)
+    {QX : D _ _ _ (space (baseObject B _ hA)) ⥤ (Dqc (space (baseObject B _ hA))).FullSubcategory}
+    (adjX : (Dqc (space (baseObject B _ hA))).ι ⊣ QX)
     {QY : D _ _ _ (space (residueFieldObj k hA hk)) ⥤
       (Dqc (space (residueFieldObj k hA hk))).FullSubcategory}
     (adjY : (Dqc (space (residueFieldObj k hA hk))).ι ⊣ QY) :
     ¬ IsIso (qcHomPullbackMap (dualNumberClosedPoint k hA hk) adjX adjY
       ⟨dualNumberResidue k hA, quotientDerived_mem_Dqc _⟩
-      ⟨structureDerived (space (dualNumberObj k hA)), qcohDerived_singleFunctor_structureModule⟩) :=
+      ⟨structureDerived (space (baseObject B _ hA)), qcohDerived_singleFunctor_structureModule⟩) :=
   not_isIso_qcHomPullbackMap_of_sq_eq_zero (dualNumberClosedPointObj k hA hk)
     (dualNumberEps_mul_self k hA) (exists_dualNumberEps_mul_eq k hA)
     (representedAffineCommRingCatHom_dualNumberClosedPointObj_eps k hA hk) adjX adjY

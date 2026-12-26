@@ -3,12 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.PlaneCurveCharts
-import FourierMukai.ForStacks.RingTheory.CompleteIntersection.Hypersurface
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.LocalCompleteIntersection
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.PlaneCurveCharts
+public import FourierMukai.ForStacks.RingTheory.CompleteIntersection.Hypersurface
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.LocalCompleteIntersection
 
 /-!
 # Plane curves over a field are Gorenstein
+
+A plane curve over a field is an effective Cartier divisor in the projective plane, hence
+Gorenstein.
 
 ## Main results
 
@@ -20,7 +25,7 @@ import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.LocalCompleteI
 * [Stacks Project, Tag 0BVA](https://stacks.math.columbia.edu/tag/0BVA)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory AlgebraicGeometry MvPolynomial
 

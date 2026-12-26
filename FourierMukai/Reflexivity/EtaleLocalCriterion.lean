@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Coherence
-import FourierMukai.Reflexivity.Basic
-import FourierMukai.Reflexivity.CanonicalMorphism
-import FourierMukai.Reflexivity.EtaleLocal
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDerivedSections
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
-import StacksFrontier.Homology.DerivedCategory.IsZero
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Coherence
+public import FourierMukai.Reflexivity.Basic
+public import FourierMukai.Reflexivity.CanonicalMorphism
+public import FourierMukai.Reflexivity.EtaleLocal
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDerivedSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
+public import StacksFrontier.Homology.DerivedCategory.IsZero
 
 /-!
 # GL26 Lemma 8.3: derived reflexivity and étale presentations
@@ -30,13 +32,18 @@ quasi-separated étale `s : Y ⟶ X` from a scheme; this holds for some étale p
 * `isDerivedReflexive_of_nonempty_iso_bidual`: **Lemma 8.3**, (2) ⇒ (1).
 * `tfae_isDerivedReflexive_nonempty_iso_pull`: **Lemma 8.3**, the four conditions are equivalent.
 * `isDerivedReflexive_iff_of_iso`: **Lemma 8.3**, the last claim.
-* `reflexMap_comp_map_reflexMap`: the triangle identity of biduality (Stacks 0A89).
-* `comp_reflexMap`: the naturality of the canonical morphism `δ`.
 * `isZero_of_iso_biprod`: cancellation for quasi-coherent modules of finite type.
 * `isIso_of_isSplitMono_of_iso`: a split monomorphism `i : P ⟶ Q` with `Q ≅ P` is invertible
   when `P` has coherent cohomology.
 
 ## Implementation notes
+
+### Rendering
+
+* "A scheme `Y` with an étale morphism to `X`" is an object `U` of the big fppf site with a
+  morphism `s : h_U ⟶ X` of algebraic spaces (`yonedaSpace`), `s` étale (AxiomMath's `IsEtale`);
+  an étale presentation is such an `s` that is moreover surjective (`IsSurjective`).
+* "Noetherian" is `AlgebraicSpace.IsNoetherianSpace`; `D^b_coh(X)` is `AlgebraicSpace.DbCoh`.
 
 ### The proposition of Avramov, Iyengar and Lipman
 
@@ -83,7 +90,7 @@ The finiteness used is that of `H^n(R𝓗om(E, A))` on `U`.
 derived reflexivity, biduality, split monomorphism, coherent cohomology, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
   ZeroObject
@@ -112,7 +119,7 @@ theorem isZero_of_forall_isAffineChart_subsingleton (N : Space.Modules.{u, u} B 
   let K :=
     (HomologicalComplex.single (Space.Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ) 0).obj N
   have hK : K.ExactAt 0 := by
-    refine exactAt_of_forall_isAffineChart B S hS X.1 X.2 K 0 fun A hA => ?_
+    refine exactAt_of_forall_isAffineChart B S hS X.1 X.2 K 0 fun A hA ↦ ?_
     let F := Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
       (smallEtaleRingedSite B S hS X.1 X.2) A
     have : Subsingleton (N.val.obj (op A)) := h A hA
@@ -134,19 +141,19 @@ rings), so `N(W) = 0`; the affine charts cover. -/
 theorem isZero_of_iso_biprod {M N : Space.Modules.{u, u} B S hS X.1 X.2}
     (hM : M.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite M) (e : M ≅ M ⊞ N) :
     IsZero N := by
-  refine isZero_of_forall_isAffineChart_subsingleton N fun W hW => ?_
+  refine isZero_of_forall_isAffineChart_subsingleton N fun W hW ↦ ?_
   have := module_finite_sections_of_isFiniteTypeOnSite M hM hft W hW
   have happ : ∀ {P Q R : Space.Modules.{u, u} B S hS X.1 X.2} (a : P ⟶ Q) (b : Q ⟶ R) y,
-      (a ≫ b).val.app (op W) y = b.val.app (op W) (a.val.app (op W) y) := fun _ _ _ => rfl
+      (a ≫ b).val.app (op W) y = b.val.app (op W) (a.val.app (op W) y) := fun _ _ _ ↦ rfl
   have hzero : ∀ {P Q : Space.Modules.{u, u} B S hS X.1 X.2} y,
-      (0 : P ⟶ Q).val.app (op W) y = 0 := fun _ => rfl
+      (0 : P ⟶ Q).val.app (op W) y = 0 := fun _ ↦ rfl
   let f := ((e.hom ≫ biprod.fst).val.app (op W)).hom
-  have hsurj : Function.Surjective f := fun y => ⟨(biprod.inl ≫ e.inv).val.app (op W) y, by
+  have hsurj : Function.Surjective f := fun y ↦ ⟨(biprod.inl ≫ e.inv).val.app (op W) y, by
     change (((biprod.inl ≫ e.inv) ≫ e.hom ≫ biprod.fst).val.app (op W)) y = y
     simp⟩
   have hinj := OrzechProperty.injective_of_surjective_endomorphism f hsurj
-  refine ⟨fun n n' => ?_⟩
-  have h0 : ∀ m : N.val.obj (op W), m = 0 := fun m => by
+  refine ⟨fun n n' ↦ ?_⟩
+  have h0 : ∀ m : N.val.obj (op W), m = 0 := fun m ↦ by
     have hx : (biprod.inr ≫ e.inv).val.app (op W) m = 0 := hinj (by
       change (((biprod.inr ≫ e.inv) ≫ e.hom ≫ biprod.fst).val.app (op W)) m = f 0
       simp [f, hzero])
@@ -174,7 +181,7 @@ theorem isIso_of_isSplitMono_of_iso {P Q : D B S hS X} (i : P ⟶ Q) [IsSplitMon
   have hC : IsZero C := by
     refine (@DerivedCategory.isZero_iff_forall_isZero_homology
       (Space.Modules.{u, u} B S hS X.1 X.2) _ (SheafOfModules.instAbelian _)
-      (HasDerivedCategory.standard _) C).2 fun n => ?_
+      (HasDerivedCategory.standard _) C).2 fun n ↦ ?_
     let H : D B S hS X ⥤ _ := DerivedCategory.homologyFunctor _ n
     have : H.Additive := inferInstanceAs (DerivedCategory.homologyFunctor _ n).Additive
     have : PreservesFiniteBiproducts H := Functor.preservesFiniteBiproductsOfAdditive H
@@ -189,8 +196,8 @@ theorem isIso_of_isSplitMono_of_iso {P Q : D B S hS X} (i : P ⟶ Q) [IsSplitMon
 `E, A ∈ D^b_coh(X)`, as soon as it is bounded above (Stacks 0D0S and 08IK,
 `isPseudoCoherent_smallEtaleDerivedSheafHom`); it is always bounded below (AxiomMath's
 `RingedSite.isGE_derivedSheafHomSmall`). -/
-theorem isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : AlgebraicSpace.IsNoetherianSpace hZ X) {E A : D B S hS X} (hE : DbCoh X E)
+theorem isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove
+    (hX : AlgebraicSpace.IsNoetherianSpace X) {E A : D B S hS X} (hE : DbCoh X E)
     (hA : DbCoh X A)
     (hb : DerivedCategoryB.IsBoundedAbove (sheafHomObj E A)) :
     IsBoundedPseudoCoherent (sheafHomObj E A) := by
@@ -198,16 +205,40 @@ theorem isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove (hZ : B.Contains (
   obtain ⟨b, hb'⟩ := hA.1.1.1
   have hEd : E.IsLE d := (DerivedCategory.isLE_iff E d).2 hd
   have hAb : A.IsGE b := (DerivedCategory.isGE_iff A b).2 hb'
-  have hAc := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS X.1 X.2 hZ hX
-    A fun n => hA.1.2 n).1 hA.2).2
+  have hAc := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS X.1 X.2
+    B.contains_terminal hX
+    A fun n ↦ hA.1.2 n).1 hA.2).2
   have := smallEtaleRingedSite_essentiallySmall B S hS X.1 X.2
   have hge : DerivedCategory.IsGE (sheafHomObj E A) (b - d) :=
     @DerivedCategory.TStructure.t.isGE_of_iso _ _ _ _ _ _ _ _ _
       (smallEtaleDerivedSheafHomIsoSmall B S hS X E A).symm (b - d)
       (@RingedSite.isGE_derivedSheafHomSmall (smallEtaleRingedSite B S hS X.1 X.2) _ _ _ _ _ _
         E A d b hEd hAb)
-  exact ⟨⟨⟨b - d, fun n hn => DerivedCategory.isZero_of_isGE _ (b - d) n hn⟩, hb⟩,
-    isPseudoCoherent_smallEtaleDerivedSheafHom hZ X hX E A hE.2 b hAb hAc hb⟩
+  exact ⟨⟨⟨b - d, fun n hn ↦ DerivedCategory.isZero_of_isGE _ (b - d) n hn⟩, hb⟩,
+    isPseudoCoherent_smallEtaleDerivedSheafHom X hX E A hE.2 b hAb hAc hb⟩
+
+/-- If the biduality morphism `δ_F` is invertible, so is `δ_{F^†}`, `F^† = R𝓗om(F, A)`: the triangle
+identity at `F`. -/
+theorem isIso_reflexMap_sheafHomObj (F A : D B S hS X) [IsIso (reflexMap F A)] :
+    IsIso (reflexMap (sheafHomObj F A) A) := by
+  have h := reflexMap_comp_map_reflexMap F A
+  have : IsIso (((AlgebraicSpace.sheafHom _).map (reflexMap F A).op).app A) := inferInstance
+  have : IsIso (reflexMap (sheafHomObj F A) A ≫
+      ((AlgebraicSpace.sheafHom _).map (reflexMap F A).op).app A) := by
+    rw [h]; infer_instance
+  exact IsIso.of_isIso_comp_right _ (((AlgebraicSpace.sheafHom _).map (reflexMap F A).op).app A)
+
+/-- Along an isomorphism `α : E ≅ F`, the biduality morphism of `E` is invertible when that of `F`
+is, by naturality. -/
+theorem isIso_reflexMap_of_iso {E F : D B S hS X} (α : E ≅ F) (A : D B S hS X)
+    [IsIso (reflexMap F A)] : IsIso (reflexMap E A) := by
+  have hn := comp_reflexMap α.hom A
+  have : IsIso (reflexMap E A ≫
+      ((AlgebraicSpace.sheafHom _).map (((AlgebraicSpace.sheafHom _).map α.hom.op).app A).op).app
+        A) := by
+    rw [← hn]; infer_instance
+  exact IsIso.of_isIso_comp_right _
+    (((AlgebraicSpace.sheafHom _).map (((AlgebraicSpace.sheafHom _).map α.hom.op).app A).op).app A)
 
 /-- **[AIL11, Proposition 1.3.3], (i) ⇔ (ii)**: for a Noetherian scheme `U` and
 `F, A ∈ D^b_coh(U)`, `F` is derived `A`-reflexive if and only if `R𝓗om(F, A)` is bounded above and
@@ -219,63 +250,48 @@ conditions are equivalent.  (i) $F$ is derived $A$-reflexive.  (ii) $\mathbf{R}\
 \in D^-(X)$ and there exists an isomorphism in $D(X)$, $F \to
 \mathbf{R}\mathcal{H}om_X(\mathbf{R}\mathcal{H}om_X(F, A), A)$." -/
 @[paper AIL11 "1.3.3" "(i) and (ii)"]
-theorem isDerivedReflexive_yonedaSpace_iff (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isDerivedReflexive_yonedaSpace_iff
     {U : BigFppfOver B S hS}
-    (hU : AlgebraicSpace.IsNoetherianSpace hZ (AlgebraicGeometry.yonedaSpace B S hS U))
+    (hU : AlgebraicSpace.IsNoetherianSpace (AlgebraicGeometry.yonedaSpace B S hS U))
     {E A : D B S hS (AlgebraicGeometry.yonedaSpace B S hS U)} (hE : DbCoh _ E) (hA : DbCoh _ A) :
     IsDerivedReflexive E A ↔ DerivedCategoryB.IsBoundedAbove (sheafHomObj E A) ∧
       Nonempty (E ≅ sheafHomObj (sheafHomObj E A) A) := by
-  refine ⟨fun h => ⟨h.boundedPseudoCoherent_sheafHom.1.2, h.nonempty_iso⟩, fun ⟨hb, hα⟩ => ?_⟩
+  refine ⟨fun h ↦ ⟨h.boundedPseudoCoherent_sheafHom.1.2, h.nonempty_iso⟩, fun ⟨hb, hα⟩ ↦ ?_⟩
   have hEb : IsBoundedPseudoCoherent E := ⟨hE.1.1, hE.2⟩
-  have hDb := isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove hZ hU hE hA hb
+  have hDb := isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove hU hE hA hb
   obtain ⟨α⟩ := hα
   -- `F = R𝓗om(E, A)` has quasi-coherent cohomology sheaves of finite type
   have hFqc : AlgebraicSpace.Dqc _ (sheafHomObj E A) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent hEb.2
-      ⟨hA.1.1.1, fun n => hA.1.2 n⟩
+      ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩
   have hcoh :=
     ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS _
-      (AlgebraicGeometry.yonedaSpace B S hS U).2 hZ hU (sheafHomObj E A) hFqc).1 hDb.2).2
+      (AlgebraicGeometry.yonedaSpace B S hS U).2 B.contains_terminal hU (sheafHomObj E A) hFqc).1
+        hDb.2).2
   have hP : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor _ n).obj (sheafHomObj E A)).IsQuasicoherentOnSite ∧
         SheafOfModules.IsFiniteTypeOnSite
-          ((DerivedCategory.homologyFunctor _ n).obj (sheafHomObj E A)) := fun n =>
+          ((DerivedCategory.homologyFunctor _ n).obj (sheafHomObj E A)) := fun n ↦
     ⟨hFqc n, @isFiniteTypeOnSite_of_isCoherentOnSite B S hS _ _ (hcoh n)⟩
   -- `δ_F` is a split monomorphism (triangle identity at `E`) onto `F^{††} ≅ F`
   have : IsSplitMono (reflexMap (sheafHomObj E A) A) :=
     IsSplitMono.mk' ⟨_, reflexMap_comp_map_reflexMap E A⟩
   have hδF : IsIso (reflexMap (sheafHomObj E A) A) :=
     isIso_of_isSplitMono_of_iso _ (((AlgebraicSpace.sheafHom _).mapIso α.op).app A) hP
-  -- `δ_{F^†}` is invertible (triangle identity at `F`)
-  have hδF' : IsIso (reflexMap (sheafHomObj (sheafHomObj E A) A) A) := by
-    have h := reflexMap_comp_map_reflexMap (sheafHomObj E A) A
-    have : IsIso (((AlgebraicSpace.sheafHom _).map (reflexMap (sheafHomObj E A) A).op).app A) :=
-      inferInstance
-    have : IsIso (reflexMap (sheafHomObj (sheafHomObj E A) A) A ≫
-        ((AlgebraicSpace.sheafHom _).map (reflexMap (sheafHomObj E A) A).op).app A) := by
-      rw [h]; infer_instance
-    exact IsIso.of_isIso_comp_right _
-      (((AlgebraicSpace.sheafHom _).map (reflexMap (sheafHomObj E A) A).op).app A)
-  -- `δ_E` is invertible (naturality along `α`)
-  have hn := comp_reflexMap α.hom A
-  have : IsIso (reflexMap E A ≫
-      ((AlgebraicSpace.sheafHom _).map (((AlgebraicSpace.sheafHom _).map α.hom.op).app A).op).app
-        A) := by
-    rw [← hn]; infer_instance
-  exact ⟨IsIso.of_isIso_comp_right _
-    (((AlgebraicSpace.sheafHom _).map (((AlgebraicSpace.sheafHom _).map α.hom.op).app A).op).app A),
-      hEb, hDb⟩
+  -- `δ_{F^†}` is invertible (triangle identity at `F`), hence `δ_E` (naturality along `α`)
+  have := isIso_reflexMap_sheafHomObj (sheafHomObj E A) A
+  exact ⟨isIso_reflexMap_of_iso α A, hEb, hDb⟩
 
 /-! ### Lemma 8.3 -/
 
 /-- A quasi-compact and quasi-separated étale morphism to a Noetherian algebraic space has
 Noetherian source: étale morphisms are locally of finite type (Stacks 04ZK). -/
-theorem isNoetherianSpace_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u})) {Y : AlgebraicSpaces B S hS}
-    (hX : AlgebraicSpace.IsNoetherianSpace hZ X) (s : Y ⟶ X) (hs : IsEtale B S hS s.hom)
+theorem isNoetherianSpace_of_isEtale {Y : AlgebraicSpaces B S hS}
+    (hX : AlgebraicSpace.IsNoetherianSpace X) (s : Y ⟶ X) (hs : IsEtale B S hS s.hom)
     (hqc : IsQuasiCompact B S hS s.hom) (hqs : IsQuasiSeparated B S hS s.hom) :
-    AlgebraicSpace.IsNoetherianSpace hZ Y :=
+    AlgebraicSpace.IsNoetherianSpace Y :=
   ⟨isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hX.1 s.hom hqc,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ Y.2 hX.2.1 hqs,
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y.2 hX.2.1 hqs,
     isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Y.2 X.2 s.hom
       (isLocallyOfFiniteType_of_isEtale' B S hS s.hom hs) hX.2.2⟩
 
@@ -283,8 +299,8 @@ theorem isNoetherianSpace_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u})) {Y : Al
 `s : U ⟶ X` étale, quasi-compact and quasi-separated from a scheme, an isomorphism
 `E ≅ R𝓗om(R𝓗om(E, A), A)` makes `Ls^*E` derived `Ls^*A`-reflexive.  The isomorphism is pulled back
 along `s` (Stacks 04LX and 08JB), and [AIL11, Proposition 1.3.3] applies on `U`. -/
-theorem isDerivedReflexive_pull_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : AlgebraicSpace.IsNoetherianSpace hZ X) {E A : D B S hS X} (hE : DbCoh X E)
+theorem isDerivedReflexive_pull_of_nonempty_iso_bidual
+    (hX : AlgebraicSpace.IsNoetherianSpace X) {E A : D B S hS X} (hE : DbCoh X E)
     (hA : DbCoh X A)
     (hDb : IsBoundedPseudoCoherent (sheafHomObj E A))
     (hα : Nonempty (E ≅ sheafHomObj (sheafHomObj E A) A)) {U : BigFppfOver B S hS}
@@ -295,11 +311,11 @@ theorem isDerivedReflexive_pull_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Sc
   have hfl : AlgebraicSpace.IsFlatHom s := isFlat_of_isEtale B S hS hs
   have hpull {F : D B S hS X} (hF : DbCoh X F) : DbCoh _ ((pull s).obj F) :=
     ⟨⟨isBounded_pull_of_isFlat s hfl hF.1.1,
-      derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s F fun n => hF.1.2 n⟩,
+      derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s F fun n ↦ hF.1.2 n⟩,
       AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback s F hF.2⟩
   have (F G : D B S hS X) : IsIso (sheafHomPullbackMap s F G) :=
     Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale s hs _ _
-  refine (isDerivedReflexive_yonedaSpace_iff hZ (isNoetherianSpace_of_isEtale hZ hX s hs hqc hqs)
+  refine (isDerivedReflexive_yonedaSpace_iff (isNoetherianSpace_of_isEtale hX s hs hqc hqs)
     (hpull hE) (hpull hA)).2
       ⟨((hDb.pull s hfl).of_iso (asIso (sheafHomPullbackMap s E A))).1.2, ⟨?_⟩⟩
   exact (pull s).mapIso α ≪≫ asIso (sheafHomPullbackMap s (sheafHomObj E A) A) ≪≫
@@ -308,18 +324,18 @@ theorem isDerivedReflexive_pull_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Sc
 
 /-- On a Noetherian algebraic space `X`, an étale morphism from an affine scheme is quasi-compact
 and quasi-separated; with Stacks 03H6 there is an étale presentation of this kind. -/
-theorem exists_qcqs_etale_chart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : AlgebraicSpace.IsNoetherianSpace hZ X) :
+theorem exists_qcqs_etale_chart
+    (hX : AlgebraicSpace.IsNoetherianSpace X) :
     ∃ (U : BigFppfOver B S hS) (s : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X),
       IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧ IsQuasiCompact B S hS s.hom ∧
         IsQuasiSeparated B S hS s.hom := by
   obtain ⟨U, s, hU, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X hX.1
   exact ⟨U, s, hs, hsurj,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hX.2.1
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS U hU) s.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
       (isAlgebraicSpace_yoneda B S hS U)
-      (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ U hU) s.hom⟩
+      (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal U hU) s.hom⟩
 
 variable (B S hS) in
 /-- **Lemma 8.3, (2) ⇒ (1)** (`lem:derived_reflexive_by_covers`): for `X` Noetherian,
@@ -328,8 +344,8 @@ variable (B S hS) in
 `s : U ⟶ X` the canonical morphism of `Ls^*E` is an isomorphism
 (`isDerivedReflexive_pull_of_nonempty_iso_bidual`), so the canonical morphism of `E` is one by
 Lemma 2.14. -/
-theorem isDerivedReflexive_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : AlgebraicSpace.IsNoetherianSpace hZ X) (E A : D B S hS X)
+theorem isDerivedReflexive_of_nonempty_iso_bidual
+    (X : AlgebraicSpaces B S hS) (hX : AlgebraicSpace.IsNoetherianSpace X) (E A : D B S hS X)
     (hA : DbCoh X A) (hEb : IsBoundedPseudoCoherent E)
     (hDb : IsBoundedPseudoCoherent (sheafHomObj E A))
     (hα : Nonempty (E ≅ sheafHomObj (sheafHomObj E A) A)) : IsDerivedReflexive E A := by
@@ -338,10 +354,10 @@ theorem isDerivedReflexive_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Scheme.
       AlgebraicSpace.isClosedUnderIsomorphisms_dqc X
     obtain ⟨α⟩ := hα
     exact (AlgebraicSpace.Dqc X).prop_of_iso α.symm
-      (sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.2 ⟨hA.1.1.1, fun n => hA.1.2 n⟩)
-  obtain ⟨U, s, hs, hsurj, hqc, hqs⟩ := exists_qcqs_etale_chart hZ hX
-  exact isDerivedReflexive_of_pull s hs hsurj hEqc ⟨hA.1.1.1, fun n => hA.1.2 n⟩ hEb hDb
-    (isDerivedReflexive_pull_of_nonempty_iso_bidual hZ hX ⟨⟨hEb.1, fun n => hEqc n⟩, hEb.2⟩ hA hDb
+      (sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.2 ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩)
+  obtain ⟨U, s, hs, hsurj, hqc, hqs⟩ := exists_qcqs_etale_chart hX
+  exact isDerivedReflexive_of_pull s hs hsurj hEqc ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩ hEb hDb
+    (isDerivedReflexive_pull_of_nonempty_iso_bidual hX ⟨⟨hEb.1, fun n ↦ hEqc n⟩, hEb.2⟩ hA hDb
       hα s hs hqc hqs)
 
 /-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), all four conditions: for `X` Noetherian and
@@ -359,8 +375,8 @@ E$ is derived $\mathbf{L}s^\ast A$-reflexive for every quasi-compact quasi-separ
 $s\colon Y \to X$ from a scheme (4) there exists an étale presentation $s\colon Y \to X$ such that
 $\mathbf{L}s^\ast E$ is derived $\mathbf{L}s^\ast A$-reflexive. [...] -/
 @[paper GL26 "lem:derived_reflexive_by_covers" "(equivalences)"]
-theorem tfae_isDerivedReflexive_nonempty_iso_pull (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : AlgebraicSpace.IsNoetherianSpace hZ X) {E A : D B S hS X}
+theorem tfae_isDerivedReflexive_nonempty_iso_pull
+    {X : AlgebraicSpaces B S hS} (hX : AlgebraicSpace.IsNoetherianSpace X) {E A : D B S hS X}
     (hE : DbCoh X E) (hA : DbCoh X A) (hEb : IsBoundedPseudoCoherent E)
     (hDb : IsBoundedPseudoCoherent (sheafHomObj E A)) :
     List.TFAE
@@ -373,15 +389,15 @@ theorem tfae_isDerivedReflexive_nonempty_iso_pull (hZ : B.Contains (⊤_ Scheme.
           IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
             IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] := by
   tfae_have 1 → 2 := IsDerivedReflexive.nonempty_iso
-  tfae_have 2 → 1 := isDerivedReflexive_of_nonempty_iso_bidual B S hS hZ X hX E A hA hEb hDb
-  tfae_have 2 → 3 := fun h _ s hs hqc hqs =>
-    isDerivedReflexive_pull_of_nonempty_iso_bidual hZ hX hE hA hDb h s hs hqc hqs
-  tfae_have 3 → 4 := fun h => by
-    obtain ⟨U, s, hs, hsurj, hqc, hqs⟩ := exists_qcqs_etale_chart hZ hX
+  tfae_have 2 → 1 := isDerivedReflexive_of_nonempty_iso_bidual B S hS X hX E A hA hEb hDb
+  tfae_have 2 → 3 := fun h _ s hs hqc hqs ↦
+    isDerivedReflexive_pull_of_nonempty_iso_bidual hX hE hA hDb h s hs hqc hqs
+  tfae_have 3 → 4 := fun h ↦ by
+    obtain ⟨U, s, hs, hsurj, hqc, hqs⟩ := exists_qcqs_etale_chart hX
     exact ⟨U, s, hs, hsurj, h U s hs hqc hqs⟩
-  tfae_have 4 → 1 := fun ⟨U, s, hs, hsurj, h⟩ =>
+  tfae_have 4 → 1 := fun ⟨U, s, hs, hsurj, h⟩ ↦
     isDerivedReflexive_of_pull s hs hsurj
-      (fun n => hE.1.2 n) ⟨hA.1.1.1, fun n => hA.1.2 n⟩ hEb hDb h
+      (fun n ↦ hE.1.2 n) ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩ hEb hDb h
   tfae_finish
 
 /-- **Lemma 8.3, last claim** (`lem:derived_reflexive_by_covers`): for `X` Noetherian,
@@ -395,14 +411,14 @@ D^b_{\operatorname{coh}}(X)$ such that $E$ and $\operatorname{\mathbb{R}\mathcal
 isomorphic objects of $D(X)$, then $E$ is derived $A$-reflexive if, and only if, it is derived
 $B$-reflexive." -/
 @[paper GL26 "lem:derived_reflexive_by_covers" "(last claim)"]
-theorem isDerivedReflexive_iff_of_iso (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : AlgebraicSpace.IsNoetherianSpace hZ X) {E A A' : D B S hS X} (hA : DbCoh X A)
+theorem isDerivedReflexive_iff_of_iso
+    (hX : AlgebraicSpace.IsNoetherianSpace X) {E A A' : D B S hS X} (hA : DbCoh X A)
     (α : A ≅ A') :
     IsDerivedReflexive E A ↔ IsDerivedReflexive E A' := by
   have key {A A' : D B S hS X} (hA' : DbCoh X A') (α : A ≅ A') (h : IsDerivedReflexive E A) :
       IsDerivedReflexive E A' := by
     obtain ⟨ε⟩ := h.nonempty_iso
-    exact isDerivedReflexive_of_nonempty_iso_bidual B S hS hZ X hX E A' hA' h.boundedPseudoCoherent
+    exact isDerivedReflexive_of_nonempty_iso_bidual B S hS X hX E A' hA' h.boundedPseudoCoherent
       (h.boundedPseudoCoherent_sheafHom.of_iso (((AlgebraicSpace.sheafHom X).obj (op E)).mapIso α))
       ⟨ε ≪≫ doubleDualIsoOfIso E α⟩
   exact ⟨key ⟨Perfectness.dbqc_of_iso α hA.1, isPseudoCoherent_of_iso α hA.2⟩ α, key hA α.symm⟩

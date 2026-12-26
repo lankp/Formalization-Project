@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
-import Mathlib.CategoryTheory.Abelian.Projective.Extend
-import StacksFrontier.Algebra.Homology.Embedding.ExtendMap
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
+public import Mathlib.CategoryTheory.Abelian.Projective.Extend
+public import StacksFrontier.Algebra.Homology.Embedding.ExtendMap
 
 /-!
 # The augmentation of a projective resolution under an additive functor
@@ -23,6 +25,8 @@ the cochain complex of `P` to `Y` in degree zero.  Its effect on `H⁰` is the c
 
 * `CategoryTheory.ProjectiveResolution.homologyMap_mapAugmentation`: its effect on `H⁰`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Limits
 

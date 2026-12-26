@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ShamashReduction
-import FourierMukai.ForMathlib.LinearAlgebra.HomSequence
-import FourierMukai.ForMathlib.RingTheory.LengthSubquotient
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ShamashReduction
+public import FourierMukai.ForMathlib.LinearAlgebra.HomSequence
+public import FourierMukai.ForMathlib.RingTheory.LengthSubquotient
 
 /-!
 # Linear maps out of the reduction of a complex modulo an element
@@ -22,6 +24,8 @@ composition with the projections $U_j \to U_j / f U_j$.
 
 change of rings, reduction
 -/
+
+@[expose] public section
 
 universe u v w
 

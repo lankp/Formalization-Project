@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ShamashComplex
-import FourierMukai.ForMathlib.LinearAlgebra.HomSequence
-import FourierMukai.ForMathlib.RingTheory.LengthSubquotient
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Algebra.Module.Submodule.LinearMap
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ShamashComplex
+public import FourierMukai.ForMathlib.LinearAlgebra.HomSequence
+public import FourierMukai.ForMathlib.RingTheory.LengthSubquotient
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Algebra.Module.Submodule.LinearMap
 
 /-!
 # Linear maps out of the complex of a square-zero homotopy
@@ -33,6 +35,8 @@ differential ([Avr98, proof of Proposition 3.3.5 (2)], for $\operatorname{Hom}(-
 
 change of rings, hypersurface, resolution
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -97,8 +101,7 @@ theorem sum_incl [DecidableEq ℕ] (n : ℕ) (h : grade R T n) :
     refine Finset.sum_eq_zero fun i _ ↦ ?_
     by_cases hi : j = i
     · subst hi
-      rw [incl_eq_zero hj]
-      rfl
+      rw [incl_eq_zero hj, LinearMap.zero_apply, ZeroMemClass.coe_zero, Pi.zero_apply]
     · exact incl_apply_of_ne hi _
 
 variable {K : Type w} [AddCommGroup K] [Module R K] {del sig}
@@ -158,10 +161,9 @@ variable (R T) in
 def ofComponents (n : ℕ) (α : ∀ j : Fin (n + 1), T j →ₗ[R] K) : grade R T n →ₗ[R] K :=
   ∑ j : Fin (n + 1), α j ∘ₗ LinearMap.proj (j : ℕ) ∘ₗ (grade R T n).subtype
 
-theorem ofComponents_apply (n : ℕ) (α : ∀ j : Fin (n + 1), T j →ₗ[R] K) (g : grade R T n) :
-    ofComponents R T n α g = ∑ j : Fin (n + 1), α j ((g : ∀ i, T i) j) := by
-  rw [ofComponents, LinearMap.sum_apply]
-  rfl
+private theorem ofComponents_apply (n : ℕ) (α : ∀ j : Fin (n + 1), T j →ₗ[R] K) (g : grade R T n) :
+    ofComponents R T n α g = ∑ j : Fin (n + 1), α j ((g : ∀ i, T i) j) :=
+  LinearMap.sum_apply _ _ _
 
 theorem ofComponents_incl [DecidableEq ℕ] (n : ℕ) (α : ∀ j : Fin (n + 1), T j →ₗ[R] K)
     (hα : ∀ j : Fin (n + 1), (n + j) % 2 ≠ 0 → α j = 0) (i : Fin (n + 1)) (x : T i) :
@@ -213,8 +215,7 @@ theorem map_components_ker_homD (n : ℕ) :
     have := hα ⟨i, mem_range.mp hi⟩
     split_ifs at this with h
     · exact LinearMap.congr_fun (LinearMap.mem_ker.mp this) _
-    · rw [(Submodule.mem_bot R).mp this]
-      rfl
+    · rw [(Submodule.mem_bot R).mp this, LinearMap.zero_apply]
 
 /-- In degree zero, the coboundaries of $\operatorname{Hom}(G, K)$ are the maps whose components
 are coboundaries of $\operatorname{Hom}(T, K)$: both are zero. -/
@@ -292,9 +293,9 @@ theorem exists_components_homSeqD_eq (m : ℕ) (α : ∀ j : Fin (m + 1 + 1), T 
   rcases j with _ | k
   · rw [apply_d_incl_zero hσ]
     have := hα ⟨0, hj⟩
-    split_ifs at this <;> rw [(Submodule.mem_bot R).mp this] <;> rfl
-  · rw [apply_d_incl_succ hσ, ofComponents_incl m β hβ0 ⟨k, by lia⟩, ← hβ ⟨k, by lia⟩]
-    rfl
+    split_ifs at this <;> exact (LinearMap.congr_fun ((Submodule.mem_bot R).mp this) x).symm
+  · rw [apply_d_incl_succ hσ, ofComponents_incl m β hβ0 ⟨k, by lia⟩, ← hβ ⟨k, by lia⟩,
+      Module.homSeqD_apply, LinearMap.comp_apply]
 
 include hσ in
 /-- The coboundaries of $\operatorname{Hom}(G, K)$ are the maps whose components are coboundaries

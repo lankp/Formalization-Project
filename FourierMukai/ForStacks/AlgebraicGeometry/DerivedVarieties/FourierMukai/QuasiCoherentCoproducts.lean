@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.QuasiCoherent
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasiCoherentDirectSums
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ProjectionFormulaCoproducts
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionUnconditional
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.QuasiCoherent
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasiCoherentDirectSums
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ProjectionFormulaCoproducts
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionUnconditional
 
 /-!
 # Fourier–Mukai functors commute with direct sums
@@ -29,6 +31,8 @@ direct sums, since each of the functors `Lpr₁^*`, `- ⊗ᴸ K` and `Rpr_{2,*}`
 * [Stacks Project, Tag 08DZ](https://stacks.math.columbia.edu/tag/08DZ)
 * [Stacks Project, Tag 0FYQ](https://stacks.math.columbia.edu/tag/0FYQ)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Duality.DerivedPushforward

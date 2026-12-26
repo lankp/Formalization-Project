@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Order.WellFounded
+module
+
+public import Mathlib.Order.WellFounded
 
 /-!
 # Choice of a family by well-founded recursion
@@ -19,6 +21,8 @@ smaller indices and can be met whenever it is met at all smaller indices, exists
 
 well-founded recursion, choice
 -/
+
+public section
 
 /-- **Choice by well-founded recursion.**  Let `Q g a x` be a condition on a value `x : X a`
 which depends only on the values of the family `g` at the `b` with `r b a`.  If the condition at

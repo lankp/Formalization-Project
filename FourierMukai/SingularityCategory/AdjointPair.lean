@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.AdjointKernel
-import FourierMukai.BaseChange.Adjoints.ProperProjections
-import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
-import FourierMukai.IntegralTransform.Kernels.Induced
-import FourierMukai.IntegralTransform.Transport
-import FourierMukai.Openness.CubeComposition
-import FourierMukai.SingularityCategory.Basic
+module
+
+public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.BaseChange.Adjoints.ProperProjections
+public import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
+public import FourierMukai.IntegralTransform.Kernels.Induced
+public import FourierMukai.IntegralTransform.Transport
+public import FourierMukai.Openness.CubeComposition
+public import FourierMukai.SingularityCategory.Basic
 
 /-!
 # Adjoint integral transforms on singularity categories
@@ -35,7 +37,8 @@ of `Φ_E ⊣ Φ_{E_R}` are perfect on `D^b_coh`.
 * `FourierMukai.SingularityCategory.full_and_faithful_transformSg_iff` (Lemma 4.3).
 * `FourierMukai.SingularityCategory.full_and_faithful_symmTransformSg_iff` (Lemma 4.4).
 * `FourierMukai.SingularityCategory.full_and_faithful_transformSg_iff_trW_unit_app`,
-  `…symmTransformSg_iff_trW_counit_app` (Lemma 4.10): it is enough to test the cones on a classical
+  `…full_and_faithful_symmTransformSg_iff_trW_counit_app` (Lemma 4.10): it is enough to test the
+  cones on a classical
   generator of `D^b_coh`.
 
 ## References
@@ -50,7 +53,7 @@ of `Φ_E ⊣ Φ_{E_R}` are perfect on `D^b_coh`.
 singularity category, integral transform, adjunction, fully faithful, relatively perfect
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -191,8 +194,8 @@ end Adjunction
 
 section Transform
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
 
 include hS' hf₁ hf₂ in
 /-- For `f_i : Y_i ⟶ S'` proper with `S'` Noetherian and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` relatively
@@ -201,10 +204,10 @@ theorem dbCoh_le_and_perf_le_inverseImage_transformOver {E : D B S hS (pullback 
     (hE : DbCoh _ E) (h₁ : IsRelPerfOverFst f₁ f₂ E) (h₂ : IsRelPerfOverSnd f₁ f₂ E) :
     DbCoh Y₁ ≤ (DbCoh Y₂).inverseImage (transformOver f₁ f₂ E) ∧
       Perf Y₁ ≤ (Perf Y₂).inverseImage (transformOver f₁ f₂ E) :=
-  have hW := isNoetherianSpace_of_isProperHom hZ _
-    (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁) (isProperHom_fst (f₁ := f₁) hf₂)
-  have h := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect hZ f₁ f₂ hS' hf₁ hf₂
-    (FourierMukai.BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hE.1.2 hE.2)
+  have hW := isNoetherianSpace_of_isProperHom _
+    (isNoetherianSpace_of_isProperHom f₁ hS' hf₁) (isProperHom_fst (f₁ := f₁) hf₂)
+  have h := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect f₁ f₂ hS' hf₁ hf₂
+    (FourierMukai.BaseChange.dminusCoh_of_isPseudoCoherent hW hE.1.2 hE.2)
   ⟨h.1 h₁, h.2 h₂⟩
 
 include hS' hf₁ hf₂ in
@@ -278,9 +281,8 @@ end Transform
 
 section AdjointPair
 
-
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
   (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (h₁ : IsRelPerfOverFst f₁ f₂ E.obj) (h₂ : IsRelPerfOverSnd f₁ f₂ E.obj)
   {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
@@ -290,7 +292,7 @@ include hS' hf₁ hf₂ hE h₂ in
 /-- The kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` lies in `D^b_coh` ([GL26, Proposition 9.3]). -/
 theorem dbCoh_rightAdjointKernel :
     DbCoh _ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj :=
-  (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel hZ f₁ f₂ hS'
+  (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS'
     hf₁ hf₂ E hE.2 h₂ _ adjZ).2
 
 variable (hR₁ : IsRelPerfOverFst f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj)
@@ -313,7 +315,7 @@ theorem nonempty_transformSg_adjunction :
       symmTransformSg f₁ f₂ hS' hf₁ hf₂
         (dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E hE h₂ adjZ) hR₁ hR₂) := by
   obtain ⟨adj⟩ := (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel
-    hZ f₁ f₂ hS' hf₁ hf₂ E hE.2 h₂ _ adjZ).1
+    f₁ f₂ hS' hf₁ hf₂ E hE.2 h₂ _ adjZ).1
     (qcTransform f₁ f₂ hS' hf₁ hf₂ E)
     (qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
     (Iso.refl _) (Iso.refl _)

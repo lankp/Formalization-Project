@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.ShriekBaseChange
-import FourierMukai.Duality.TorLocus.TorDimensionLocus
+module
+
+public import FourierMukai.Duality.ShriekBaseChange
+public import FourierMukai.Duality.TorLocus.TorDimensionLocus
 
 /-!
 # Base change of `f^!` where `f` has finite Tor-dimension
@@ -30,7 +32,7 @@ square of `p` and `v`.  As `Y'` is open in the base change of the compactificati
 * [Nee23, Theorem 6.10, Proposition 11.13]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -44,17 +46,14 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 variable {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {v : X' ⟶ X} {u : Y' ⟶ Y}
   {f' : Y' ⟶ X'}
 
 variable (sq : IsPullback u f' f v) (c : Compactification f)
 
-include hZ in
 /-- **[Nee23, Proposition 11.13 (i)]** for Noetherian algebraic spaces: in a cartesian square with
 `v` flat, let `ι : W₀ ⟶ Y'` be an open subspace on which `f'` has finite Tor-dimension.  Then `Lι^*`
 sends the base change morphism `Lu^*f^!E ⟶ f'^!Lv^*E` to an isomorphism, for every `E ∈ D_qc(X)`.
@@ -68,12 +67,13 @@ Tor-dimension; here it is the inclusion of an open subspace `W₀`.  The printed
 pulling back further along `U ⟶ W₀`, since that set is open by [Nee23, Corollary 5.15]. -/
 @[paper Nee23 "11.13" "(i), Noetherian algebraic spaces"]
 theorem isIso_pullQc_map_shriekBaseChange_app_of_hasFiniteTorDimension {W₀ : AlgebraicSpaces B S hS}
-    (hXN : IsNoetherian B S hS hZ X.1) (hX'N : IsNoetherian B S hS hZ X'.1)
+    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hX'N :
+      IsNoetherian B S hS B.contains_terminal X'.1)
     (hvf : IsFlat B S hS v.hom) (ι : W₀ ⟶ Y') (hι : IsOpenImmersion B S hS ι.hom)
     (hιf : HasFiniteTorDimension (ι ≫ f')) (E : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso ((pullQc ι).map ((shriekBaseChange sq c hXN hX'N hvf).app E)) := by
   have hγ := (baseChange_of_isOpenImmersion (IsPullback.of_hasPullback c.p v)
-    (pQcqs hZ c hXN.1 hXN.2.1) c.isProper_p hXN hX'N hvf (ι ≫ compactificationBaseChangeJ sq c)
+    (pQcqs c hXN.1 hXN.2.1) c.isProper_p hXN hX'N hvf (ι ≫ compactificationBaseChangeJ sq c)
     (isOpenImmersion_comp B S hS _ _ hι (compactificationBaseChange sq c).isOpenImmersion_j)
     (by rwa [Category.assoc, pullback.lift_snd])).1 E
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso ι
@@ -83,7 +83,6 @@ theorem isIso_pullQc_map_shriekBaseChange_app_of_hasFiniteTorDimension {W₀ : A
     (@Functor.map_isIso _ _ _ _ _ _ (pullQc ι) _
       (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)) hγ')
 
-include hZ in
 /-- **Lemma 2.23, first part, case (1)** (`lem:neeman188`; [Nee23, Proposition 11.13 (i)]): in a
 cartesian square of Noetherian algebraic spaces with `v` flat and the base change `f'` of `f` of
 finite tor-dimension, and for a compactification `c` of `f` defining `f^!`, the base change morphism
@@ -101,7 +100,8 @@ Remark 4.2 (4)], by
 `FourierMukai.RelativelyPerfect.hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`. -/
 @[paper GL26 "lem:neeman188" "(first part, (1))"]
 theorem isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension
-    (hXN : IsNoetherian B S hS hZ X.1) (hX'N : IsNoetherian B S hS hZ X'.1)
+    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hX'N :
+      IsNoetherian B S hS B.contains_terminal X'.1)
     (hvf : IsFlat B S hS v.hom) (hftd : HasFiniteTorDimension f')
     (E : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=

@@ -3,13 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.UnitFinitePresentationSite
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RestrictExtensionByZero
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmple
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleChartEquivalenceClosure
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleChartSheaves
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModelCoveringSet
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.UnitFinitePresentationSite
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.QuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RestrictExtensionByZero
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmple
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleChartEquivalenceClosure
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleChartSheaves
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModelCoveringSet
 
 /-!
 # Sections of a filtered colimit of modules over an affine chart
@@ -38,7 +41,7 @@ structure module of `U` is of finite presentation, so that AxiomMath's form of S
 * [Stacks, Tag 07U7]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
@@ -112,7 +115,7 @@ theorem exists_section_chartPostcompHom (X : AlgebraicSpaces B S hS) (U : SmallE
 
 /-- A morphism from the structure module of an affine chart `U` to the restriction of a filtered
 colimit of modules factors through the restriction of one of them (Stacks 07U7). -/
-theorem exists_unit_hom_comp_eq_of_isColimit (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_unit_hom_comp_eq_of_isColimit
     (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U))
     {I : Type u} [SmallCategory I] [IsFiltered I] {D : I ⥤ Modules.{u, u} B S hS X.1 X.2}
     {c : Cocone D} (hc : IsColimit c)
@@ -131,15 +134,15 @@ theorem exists_unit_hom_comp_eq_of_isColimit (hZ : B.Contains (⊤_ Scheme.{u}))
     hh).leftAdjoint_preservesColimits.preservesColimitsOfShape.preservesColimit
   have hqc : IsQuasiCompactSpace B S hS (chartSpace B S hS X U).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hU
-  have hqs : IsAbsolutelyQuasiSeparated B S hS hZ (chartSpace B S hS X U).1 :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ _).2
+  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (chartSpace B S hS X U).1 :=
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal _).2
       (have : IsAffine (chartScheme U) := hU
       (inferInstance : QuasiSeparatedSpace (chartScheme U)))
   let O : Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 :=
     SheafOfModules.unit _
   have hO : O.IsFinitePresentation := Stacks.SheafOfModules.Site.unit_isFinitePresentation
   have := preservesColimitsOfShape_coyoneda_of_isFinitePresentation B S hS _
-    (chartSpace B S hS X U).2 hZ hqc hqs O I
+    (chartSpace B S hS X U).2 B.contains_terminal hqc hqs O I
   exact Types.jointly_surjective_of_isColimit
     (isColimitOfPreserves (coyoneda.obj (op O)) (isColimitOfPreserves R hc)) f
 
@@ -158,13 +161,13 @@ theorem val_app_map_eq_of_comp_eq {X : AlgebraicSpaces B S hS} {U : SmallEtale B
 
 /-- **A section over an affine chart of a filtered colimit of modules comes from one of the
 modules.** -/
-theorem exists_val_app_eq_of_isColimit (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_val_app_eq_of_isColimit
     (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U))
     {I : Type u} [SmallCategory I] [IsFiltered I] {D : I ⥤ Modules.{u, u} B S hS X.1 X.2}
     {c : Cocone D} (hc : IsColimit c) (σ : c.pt.val.obj (op U)) :
     ∃ (i : I) (τ : (D.obj i).val.obj (op U)), (c.ι.app i).val.app (op U) τ = σ := by
   obtain ⟨f, hf⟩ := exists_unit_hom_val_app_one X U c.pt σ
-  obtain ⟨i, g, hg⟩ := exists_unit_hom_comp_eq_of_isColimit hZ X U hU hc f
+  obtain ⟨i, g, hg⟩ := exists_unit_hom_comp_eq_of_isColimit X U hU hc f
   obtain ⟨V, e, he⟩ := exists_section_chartPostcompHom X U
   exact ⟨i, _, val_app_map_eq_of_comp_eq (c.ι.app i) σ (chartPostcompHom X U V) e he
     (g.val.app (op V) (1 : (structureRingSheaf B S hS (chartSpace B S hS X U)).obj.obj (op V)))
@@ -173,13 +176,13 @@ theorem exists_val_app_eq_of_isColimit (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- Finitely many sections over an affine chart of a filtered colimit of modules come from one of
 the modules. -/
-theorem exists_subset_range_val_app_of_isColimit (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_subset_range_val_app_of_isColimit
     (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U))
     {I : Type u} [SmallCategory I] [IsFiltered I] {D : I ⥤ Modules.{u, u} B S hS X.1 X.2}
     {c : Cocone D} (hc : IsColimit c) {s : Set (c.pt.val.obj (op U))} (hs : s.Finite) :
     ∃ i : I, s ⊆ Set.range ((c.ι.app i).val.app (op U)) := by
   classical
-  choose i τ hτ using exists_val_app_eq_of_isColimit hZ X U hU hc
+  choose i τ hτ using exists_val_app_eq_of_isColimit X U hU hc
   obtain ⟨j, hj⟩ := IsFiltered.sup_objs_exists (hs.toFinset.image i)
   refine ⟨j, fun σ hσ ↦ ?_⟩
   obtain ⟨k⟩ := hj (Finset.mem_image_of_mem i (hs.mem_toFinset.2 hσ))

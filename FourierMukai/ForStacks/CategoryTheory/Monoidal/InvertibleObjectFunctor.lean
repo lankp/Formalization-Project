@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectFunctor
+module
+
+public import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectFunctor
 
 /-!
 # Fully faithful functors and invertible objects
@@ -20,6 +22,8 @@ the invertible objects of the target.
 
 * [Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
 -/
+
+public section
 
 namespace CategoryTheory.MonoidalCategory
 

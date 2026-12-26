@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolution
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsMap
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.BarResolutionMap
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolution
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsMap
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.BarResolutionMap
 
 /-!
 # Functoriality of the bar resolution of a module in the ring
@@ -36,6 +38,8 @@ relative to `f'`, restricted to `S`: on pure tensors it is
 
 bar resolution, change of rings
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

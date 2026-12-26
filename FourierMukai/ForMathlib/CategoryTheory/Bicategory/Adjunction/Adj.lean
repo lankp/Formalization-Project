@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Adj
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Adj
 
 /-!
 # The components of an `eqToHom` in the bicategory of adjunctions
@@ -17,6 +19,8 @@ the induced equalities of the left and of the right adjoints.
 
 * `CategoryTheory.Bicategory.Adj.eqToHom_τl`, `CategoryTheory.Bicategory.Adj.eqToHom_τr`.
 -/
+
+public section
 
 namespace CategoryTheory.Bicategory.Adj
 

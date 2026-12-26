@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycles
-import StacksFrontier.RingTheory.Koszul.ComparisonCellFiltration
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycles
+public import StacksFrontier.RingTheory.Koszul.ComparisonCellFiltration
 
 /-!
 # Isomorphisms of extensions by variables
@@ -38,6 +40,8 @@ In the namespace `DividedPowers.TateResolution`:
 Tate resolution, divided power variable, exterior variable
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 universe u v u' v'
@@ -50,16 +54,6 @@ section Signs
 
 variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
   {𝒜 : ℕ → Submodule R A} [GradedAlgebra 𝒜]
-
-/-- A homogeneous element of even degree commutes with every element. -/
-theorem IsStrictlyGradedComm.mul_comm_of_even [IsStrictlyGradedComm 𝒜] {z : A} {d : ℕ}
-    (hz : z ∈ 𝒜 d) (hd : Even d) (b : A) : b * z = z * b := by
-  induction b using DirectSum.Decomposition.inductionOn 𝒜 with
-  | zero => rw [zero_mul, mul_zero]
-  | add b b' hb hb' => rw [add_mul, mul_add, hb, hb']
-  | @homogeneous n b =>
-    rw [IsStrictlyGradedComm.graded_comm (𝒜 := 𝒜) b.2 hz, mul_comm n d,
-      (hd.mul_right n).neg_one_pow, one_smul]
 
 /-- An additive isomorphism which preserves the degrees commutes with the signs. -/
 theorem signRingHom_addEquiv {R' : Type u'} {A' : Type v'} [CommRing R'] [Ring A'] [Algebra R' A']
@@ -195,12 +189,14 @@ theorem coefficients_oddExtensionDifferential (h : Even z.degree)
           z.val * signRingHom A.grade (z.degree + 1)
             (OddVariableExtension.coefficients A.grade (z.degree + 1) w).2,
         A.differential (OddVariableExtension.coefficients A.grade (z.degree + 1) w).2) := by
-  rw [oddExtensionDifferential_coefficients,
-    IsStrictlyGradedComm.mul_comm_of_even z.mem_grade h]
+  obtain ⟨k, hk⟩ := h.two_dvd
+  have hz : z.val ∈ evenPart A.grade := Submodule.mem_iSup_of_mem k (hk ▸ z.mem_grade)
+  rw [oddExtensionDifferential_coefficients, evenPart_mul_comm A.grade hz]
 
 /-- The differential of $\sum a_ix^{(i)}$, for a divided power variable `x`. -/
-theorem coeff_evenPolynomialDifferential' (h : Odd z.degree) (w : EvenVariableAlgebra A.carrier)
-    (i : ℕ) : (evenPolynomialDifferential A.grade A.differential z.val w).coeff i =
+theorem coeff_evenPolynomialDifferential_of_odd (h : Odd z.degree)
+    (w : EvenVariableAlgebra A.carrier) (i : ℕ) :
+    (evenPolynomialDifferential A.grade A.differential z.val w).coeff i =
       A.differential (w.coeff i) + z.val * w.coeff (i + 1) :=
   EvenVariableAlgebra.coeff_evenPolynomialDifferential (z := z.val) A.grade A.differential
     z.mem_grade h w i
@@ -313,8 +309,9 @@ noncomputable def adjoinDividedPowerVariable (e : ChainEquiv φ C C') {d : ℕ} 
   map_differential x := by
     refine EvenVariableAlgebra.ext (Finsupp.ext fun i ↦ ?_)
     refine (coeff_mapAddEquiv e.toAddEquiv _ i).trans (Eq.trans ?_
-      (C'.algebra.coeff_evenPolynomialDifferential' (C'.mapCycle ⟨d, a', ha', hda'⟩) h _ i).symm)
-    refine (congrArg e.toAddEquiv (C.algebra.coeff_evenPolynomialDifferential'
+      (C'.algebra.coeff_evenPolynomialDifferential_of_odd (C'.mapCycle ⟨d, a', ha', hda'⟩) h _
+        i).symm)
+    refine (congrArg e.toAddEquiv (C.algebra.coeff_evenPolynomialDifferential_of_odd
       (C.mapCycle ⟨d, a, ha, hda⟩) h x i)).trans ?_
     subst hφ
     refine (map_add e.toAddEquiv _ _).trans (congrArg₂ _ ((e.map_differential _).trans

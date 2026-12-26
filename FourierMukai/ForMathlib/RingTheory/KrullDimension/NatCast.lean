@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.KrullDimension.Basic
+module
+
+public import Mathlib.RingTheory.KrullDimension.Basic
 
 /-!
 # The Krull dimension of a ring of finite Krull dimension is a natural number
@@ -17,6 +19,8 @@ import Mathlib.RingTheory.KrullDimension.Basic
 
 Krull dimension
 -/
+
+public section
 
 /-- The Krull dimension of a ring of finite Krull dimension is a natural number. -/
 theorem exists_natCast_eq_ringKrullDim (R : Type*) [CommSemiring R] [FiniteRingKrullDim R] :

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.RegularRing.Localization
-import StacksFrontier.AlgebraicGeometry.Scheme.Points.StalkSpecialization
+module
+
+public import FourierMukai.ForStacks.RingTheory.RegularRing.Localization
+public import StacksFrontier.AlgebraicGeometry.Scheme.Points.StalkSpecialization
 
 /-!
 # Regularity of local rings at generalizations
@@ -20,6 +22,8 @@ The local ring of a scheme at a generalization of a point with regular local rin
 
 * [Stacks Project, Tag 0AFS](https://stacks.math.columbia.edu/tag/0AFS)
 -/
+
+public section
 
 universe u
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.GeometricNotation
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransform
+module
+
+public import FourierMukai.CompleteIntersection.GeometricNotation
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransform
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
 
 /-!
 # The tensor product over the right action as an integral transform on `X ×_k X`
@@ -44,6 +47,8 @@ R\Delta_*\mathcal O_X[2]$ corresponding to $\xi$ ([Lan26l, Notation 4.1]).
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -183,10 +188,28 @@ def tildeBimoduleTensorProductIso (M : DerivedCategory (ModuleCat.{u} R)) :
       (affineIntegralTransformIso k R ((associatedSheaf R).obj M)) ≪≫
     (Functor.associator _ _ _).symm
 
+/-- The composite of an isomorphism, a whiskering and an associator, as a natural transformation. -/
+private lemma trans_isoWhiskerLeft_trans_associator_hom {C D D' E : Type*} [Category* C]
+    [Category* D] [Category* D'] [Category* E] {S : C ⥤ D} {L : D ⥤ D'} {A : C ⥤ E} {B : D ⥤ E}
+    {G : D' ⥤ E} (a : A ≅ S ⋙ B) (c : B ≅ L ⋙ G) :
+    (a ≪≫ Functor.isoWhiskerLeft S c ≪≫ (Functor.associator S L G).symm).hom =
+      a.hom ≫ Functor.whiskerLeft S c.hom ≫ (Functor.associator S L G).inv :=
+  rfl
+
+lemma tildeBimoduleTensorProductIso_hom (M : DerivedCategory (ModuleCat.{u} R)) :
+    (tildeBimoduleTensorProductIso k R M).hom = (tildeBimoduleTensorIso k R M).hom ≫
+      Functor.whiskerLeft (bimoduleSheaf k R)
+        (affineIntegralTransformIso k R ((associatedSheaf R).obj M)).hom ≫
+      (Functor.associator (bimoduleSheaf k R) (productPullback k R)
+        ((productIntegralTransform k R).obj ((associatedSheaf R).obj M))).inv :=
+  trans_isoWhiskerLeft_trans_associator_hom (tildeBimoduleTensorIso k R M)
+    (affineIntegralTransformIso k R ((associatedSheaf R).obj M))
+
 /-- The isomorphism `tildeBimoduleTensorProductIso` commutes with the shifts of `P`. -/
 instance instCommShiftTildeBimoduleTensorProductIsoHom (M : DerivedCategory (ModuleCat.{u} R)) :
-    NatTrans.CommShift (tildeBimoduleTensorProductIso k R M).hom ℤ :=
-  inferInstanceAs (NatTrans.CommShift ((tildeBimoduleTensorIso k R M).hom ≫
+    NatTrans.CommShift (tildeBimoduleTensorProductIso k R M).hom ℤ := by
+  rw [tildeBimoduleTensorProductIso_hom]
+  exact inferInstanceAs (NatTrans.CommShift ((tildeBimoduleTensorIso k R M).hom ≫
     Functor.whiskerLeft (bimoduleSheaf k R)
       (affineIntegralTransformIso k R ((associatedSheaf R).obj M)).hom ≫
     (Functor.associator (bimoduleSheaf k R) (productPullback k R)
@@ -204,14 +227,6 @@ private lemma whisker_naturality {C D D' E : Type*} [Category* C] [Category* D] 
   rw [reassoc_of% h₁, ← Functor.whiskerLeft_comp_assoc, h₂]
   ext X
   simp
-
-lemma tildeBimoduleTensorProductIso_hom (M : DerivedCategory (ModuleCat.{u} R)) :
-    (tildeBimoduleTensorProductIso k R M).hom = (tildeBimoduleTensorIso k R M).hom ≫
-      Functor.whiskerLeft (bimoduleSheaf k R)
-        (affineIntegralTransformIso k R ((associatedSheaf R).obj M)).hom ≫
-      (Functor.associator (bimoduleSheaf k R) (productPullback k R)
-        ((productIntegralTransform k R).obj ((associatedSheaf R).obj M))).inv :=
-  rfl
 
 /-- The isomorphism `tildeBimoduleTensorProductIso` is natural in `M`. -/
 lemma tildeBimoduleTensorProductIso_naturality {M M' : DerivedCategory (ModuleCat.{u} R)}
@@ -281,14 +296,9 @@ theorem productIntegralTransform_map_productDiagonalMorphism {n : ℤ}
           ((productIntegralTransform k R).obj ((associatedSheaf R).obj M)) ≫
         (productIntegralTransformDiagonalIso M).hom⟦n⟧' =
       ShiftedHom.map (diagonalOperator x M) (associatedSheaf R) := by
-  have h : diagonalOperator x M = ((bimoduleTensorDiagonalIso k R).app M).inv ≫
-      ShiftedHom.map x ((bimoduleTensor k R).flip.obj M) ≫
-        ((bimoduleTensorDiagonalIso k R).app M).hom⟦n⟧' := by
-    simp only [ShiftedHom.map, Category.assoc]
-    rfl
   exact (ShiftedHom.map_conj_of_iso x (tildeBimoduleTensorProductIso k R M)
     (diagonalProductIso k R) ((bimoduleTensorDiagonalIso k R).app M)).trans
-      (congrArg (ShiftedHom.map · (associatedSheaf R)) h.symm)
+      (congrArg (ShiftedHom.map · (associatedSheaf R)) (diagonalOperator_eq_shiftedHomMap x M).symm)
 
 /-- Let $\xi \in \operatorname{Ext}^2_{R \otimes_k R}(R, R)$ and `M` in `D(R)`.  Through the
 isomorphism `productIntegralTransformDiagonalIso`, the integral transform on `X ×_k X` carries the

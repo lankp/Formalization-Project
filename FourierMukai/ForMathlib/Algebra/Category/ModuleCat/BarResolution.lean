@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.BarResolution
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.BarResolution
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 
 /-!
 # The bar resolution of a module along a ring homomorphism
@@ -46,6 +48,8 @@ For `S₀ = k` and `M = S` this is the complex with terms `S ⊗[k] ⋯ ⊗[k] S
 
 bar resolution, change of rings
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -141,7 +145,9 @@ end Projective
 
 section Free
 
-/-- Extension of scalars of a free module is free. -/
+/-- Extension of scalars of a free module is free.  AxiomMath has this as `free_extendScalars`
+(`StacksFrontier.Homology.HomComplex.Evaluation.TensorHomRestrictKFlat`), which the modules on
+Mathlib alone cannot import. -/
 lemma free_extendScalars (X : ModuleCat.{u} S₀) [Module.Free S₀ X] :
     Module.Free S ((extendScalars.{u, u, u} f).obj X) :=
   letI := f.toAlgebra

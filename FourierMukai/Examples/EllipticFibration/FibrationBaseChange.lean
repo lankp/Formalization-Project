@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.Residual
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.Examples.EllipticFibration.FibreField
-import FourierMukai.Examples.EllipticFibration.FibreScheme
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FinitePresentation
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Invariance
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Locus
+module
+
+public import FourierMukai.AlgebraicSpace.Points.Residual
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.Examples.EllipticFibration.FibreField
+public import FourierMukai.Examples.EllipticFibration.FibreScheme
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FinitePresentation
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Invariance
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Locus
 
 /-!
 # Base change of elliptic fibrations
@@ -33,7 +35,7 @@ and so is `Y ×_S Y ⟶ Y`.
 * [Stacks Project, Tags 03BT, 04WP, 0E19, 0BY9]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -141,14 +143,14 @@ theorem exists_representative_factorization (g : T ⟶ X) (t : Representative T)
 
 section BaseChange
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {Y' : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {f' : Y' ⟶ T}
+variable {Y' : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {f' : Y' ⟶ T}
   {g : T ⟶ X}
 
 /-- **Base change of a Gorenstein morphism**: if `f : Y ⟶ X` is proper and Gorenstein with `X`
 Noetherian, then its base change along any morphism `g : T ⟶ X` is Gorenstein (the Gorenstein
 locus of a flat morphism locally of finite presentation commutes with base change,
 Stacks 0E19). -/
-theorem isGorensteinHom_of_isPullback (sq : IsPullback q f' f g) (hX : IsNoetherianSpace hZ X)
+theorem isGorensteinHom_of_isPullback (sq : IsPullback q f' f g) (hX : IsNoetherianSpace X)
     (hf : IsProperHom f) (hG : IsGorensteinHom f) : IsGorensteinHom f' := by
   have hflat : IsFlat B S hS f.hom := (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y ↦ (hG y).1
   have hlfp : IsLocallyOfFinitePresentation B S hS f.hom :=
@@ -169,11 +171,11 @@ theorem isGorensteinHom_of_isPullback (sq : IsPullback q f' f g) (hX : IsNoether
 `g` is an elliptic fibration.  A point of `T` has a representative `Spec ℓ ⟶ T` whose composite
 with `g` factors through a representative `Spec k ⟶ X` with a good fibre `C`; the fibre over
 `Spec ℓ` is then the base change of `C` along `ℓ / k`. -/
-theorem IsEllipticFibration.of_isPullback (hf : IsEllipticFibration hZ f)
-    (sq : IsPullback q f' f g) (hT : IsNoetherianSpace hZ T) : IsEllipticFibration hZ f' := by
+theorem IsEllipticFibration.of_isPullback (hf : IsEllipticFibration f)
+    (sq : IsPullback q f' f g) (hT : IsNoetherianSpace T) : IsEllipticFibration f' := by
   have hp : IsProperHom f' :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf.isProper
-  refine ⟨hT, BaseChange.isNoetherianSpace_of_isProperHom hZ _ hT hp, hp,
+  refine ⟨hT, BaseChange.isNoetherianSpace_of_isProperHom _ hT hp, hp,
     isGorensteinHom_of_isPullback sq hf.isNoetherian_base hf.isProper hf.isGorenstein, fun p ↦ ?_⟩
   obtain ⟨t, rfl⟩ : ∃ t : Representative T, t.point = p := Quot.exists_rep p
   obtain ⟨y, hy, hfy⟩ := hf.fibre (ptsMap g t.point)
@@ -187,14 +189,14 @@ theorem IsEllipticFibration.of_isPullback (hf : IsEllipticFibration hZ f)
 
 /-- The base change `Y ×_X T ⟶ T` of an elliptic fibration `Y ⟶ X` along a morphism `T ⟶ X` from
 a Noetherian algebraic space is an elliptic fibration. -/
-theorem IsEllipticFibration.pullback_snd (hf : IsEllipticFibration hZ f) (g : T ⟶ X)
-    (hT : IsNoetherianSpace hZ T) : IsEllipticFibration hZ (pullback.snd f g) :=
+theorem IsEllipticFibration.pullback_snd (hf : IsEllipticFibration f) (g : T ⟶ X)
+    (hT : IsNoetherianSpace T) : IsEllipticFibration (pullback.snd f g) :=
   hf.of_isPullback (.of_hasPullback f g) hT
 
 /-- The base change `T ×_X Y ⟶ T` of an elliptic fibration `Y ⟶ X` along a morphism `T ⟶ X` from
 a Noetherian algebraic space is an elliptic fibration. -/
-theorem IsEllipticFibration.pullback_fst (hf : IsEllipticFibration hZ f) (g : T ⟶ X)
-    (hT : IsNoetherianSpace hZ T) : IsEllipticFibration hZ (pullback.fst g f) :=
+theorem IsEllipticFibration.pullback_fst (hf : IsEllipticFibration f) (g : T ⟶ X)
+    (hT : IsNoetherianSpace T) : IsEllipticFibration (pullback.fst g f) :=
   hf.of_isPullback (IsPullback.of_hasPullback g f).flip hT
 
 /-- **Example 11.3** (`ex:elliptic_fibrations`), self-products: if `f : Y ⟶ X` is an elliptic
@@ -203,8 +205,8 @@ fibration, so is the projection `Y ×_X Y ⟶ Y`.
 Source statement: "More generally, if $Y\to S$ is an elliptic fibration, then
 $Y\times_S Y\to Y$ is an elliptic fibration." -/
 @[paper GL26 "ex:elliptic_fibrations" "self-product"]
-theorem IsEllipticFibration.pullback_snd_self (hf : IsEllipticFibration hZ f) :
-    IsEllipticFibration hZ (pullback.snd f f) :=
+theorem IsEllipticFibration.pullback_snd_self (hf : IsEllipticFibration f) :
+    IsEllipticFibration (pullback.snd f f) :=
   hf.pullback_snd f hf.isNoetherian_source
 
 /-- **Example 11.3** (`ex:elliptic_fibrations`), products: if `g : T ⟶ X` and `f : Y ⟶ X` are
@@ -213,9 +215,9 @@ elliptic fibrations, so are both projections of `T ×_X Y`.
 Source statement: "In fact, if $Y\to S$ and $X\to S$ are elliptic fibrations, then the natural
 projections of $X\times_S Y$ to $X$ and $Y$ are elliptic fibrations." -/
 @[paper GL26 "ex:elliptic_fibrations" "product"]
-theorem isEllipticFibration_pullback (hg : IsEllipticFibration hZ g)
-    (hf : IsEllipticFibration hZ f) :
-    IsEllipticFibration hZ (pullback.fst g f) ∧ IsEllipticFibration hZ (pullback.snd g f) :=
+theorem isEllipticFibration_pullback (hg : IsEllipticFibration g)
+    (hf : IsEllipticFibration f) :
+    IsEllipticFibration (pullback.fst g f) ∧ IsEllipticFibration (pullback.snd g f) :=
   ⟨hf.pullback_fst g hg.isNoetherian_source, hg.pullback_snd f hf.isNoetherian_source⟩
 
 end BaseChange

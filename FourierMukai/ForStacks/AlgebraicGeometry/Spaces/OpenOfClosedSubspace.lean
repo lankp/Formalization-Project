@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Subfunctor.Pullback
-import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremFinitePresentation
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Subfunctor.Pullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremFinitePresentation
 
 /-!
 # Open subspaces of a closed subspace
@@ -20,6 +22,8 @@ of `W` with a quasi-compact open subspace of `Q`.
 
 algebraic space, open subspace, closed immersion
 -/
+
+public section
 
 universe u
 

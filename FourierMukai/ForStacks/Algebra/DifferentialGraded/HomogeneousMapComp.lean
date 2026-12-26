@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.DifferentialGraded.Module.DGCategory
+module
+
+public import StacksFrontier.Algebra.DifferentialGraded.Module.DGCategory
 
 /-!
 # Composition of a homogeneous map with a homomorphism of differential graded modules
@@ -28,6 +30,8 @@ homogeneous maps of degree `n`.
 
 differential graded module, homogeneous map
 -/
+
+@[expose] public section
 
 universe u v w
 

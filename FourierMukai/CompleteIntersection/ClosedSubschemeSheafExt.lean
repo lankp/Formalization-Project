@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.StructureSheafChart
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSectionsFromSpec
-import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
-import StacksFrontier.AlgebraicGeometry.FormsTrace.Uniqueness
+module
+
+public import FourierMukai.CompleteIntersection.StructureSheafChart
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSectionsFromSpec
+public import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
+public import StacksFrontier.AlgebraicGeometry.FormsTrace.Uniqueness
 
 /-!
 # The sheaf Ext of the structure sheaf of a closed subscheme
@@ -31,6 +33,8 @@ The derived categories are the standard model.  Annihilation by the ideal sheaf 
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 * [Stacks, Tag 0A66]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
-import FourierMukai.BaseChange.BoundedCoherent.Preservation
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
-import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+module
+
+public import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
+public import FourierMukai.BaseChange.BoundedCoherent.Preservation
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+public import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 
 /-!
 # Lemma A.7 at `W = |X|`: pulled-back compact generators of `D_qc`
@@ -32,9 +34,14 @@ instances), `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`
 `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback` (Stacks 08H6).  Non-vacuity:
 `IsCompactGeneratorQc` is inhabited (`RelativelyQuasiPerfect.exists_isCompactGeneratorQc`);
 quasi-affine morphisms include the identity (`FourierMukaiExamples/BaseChange/RelativeDual.lean`).
+
+## References
+
+* [GL26] Lemmas 5.13, 9.2 and A.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08H6, 09M8.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space FourierMukai.WeakApproximability
@@ -58,37 +65,33 @@ algebraic spaces, `Lf^*P` is a compact generator of `D_qc(Y)` (`IsCompactGenerat
 is one of `D_qc(X)`.  Compactness: `Lf^*P` is perfect (Stacks 08H6) and Stacks 09M8; generation:
 Lemma A.7 (`AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`) at
 `W = |X|` (`D_{qc,|X|}(X) = D_qc(X)`). -/
-theorem isCompactGeneratorQc_pullQc (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS}
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem isCompactGeneratorQc_pullQc {Y X : AlgebraicSpaces B S hS}
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (f : Y ⟶ X) (hf : AlgebraicSpace.IsQuasiAffineHom f)
     (P : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hP : IsCompactGeneratorQc P) :
     IsCompactGeneratorQc ((pullQc f).obj P) := by
   have hTc : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
-  let G : DqcZ X Set.univ := ⟨P, fun _ => Set.subset_univ _⟩
+  let G : DqcZ X Set.univ := ⟨P, fun _ ↦ Set.subset_univ _⟩
   have hPp : Perf X (qcObj P) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs
     P).1 hP.1
   have hGc : IsCompactObject.{u} G :=
     (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported X hXqc hXqs Set.univ
       isClosed_univ hTc G).2 hPp
-  have hGg : IsZeroDetecting G := by
-    intro F hF
-    have h0 : IsZero ((ιZ X Set.univ).obj F) :=
-      hP.2 _ F.obj.property fun n g =>
-        (forall_shift_hom_eq_zero_iff X Set.univ G F n).1 (hF n) g
-    exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
+  have hGg : IsZeroDetecting G :=
+    isZeroDetecting_of_detects X Set.univ G fun E _ ↦ hP.2 E.obj E.property
   obtain ⟨-, hgen⟩ :=
     AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom
-    hZ hYqc hYqs hXqc hXqs f hf Set.univ isClosed_univ hTc G hGc hGg
+    hYqc hYqs hXqc hXqs f hf Set.univ isClosed_univ hTc G hGc hGg
   refine ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs _).2
-    (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f _ hPp), fun E hE horth =>
+    (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f _ hPp), fun E hE horth ↦
     ?_⟩
   let T := pointsMap B S hS Y.1 f.hom ⁻¹' (Set.univ : Set (points B S hS X.1))
   let E' : DqcZ Y T :=
     ⟨⟨E, hE⟩, (AlgebraicSpace.cohomologySupportedOn_iff_supp_subset Y T E).2 (by simp [T])⟩
   let F := ιZ Y T
-  have hz : IsZero E' := hgen fun n g => by
+  have hz : IsZero E' := hgen fun n g ↦ by
     apply F.map_injective
     rw [Functor.map_zero, ← cancel_epi ((F.commShiftIso n).inv.app _), comp_zero]
     exact horth n _

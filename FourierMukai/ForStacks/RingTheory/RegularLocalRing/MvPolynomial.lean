@@ -3,20 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Localization.Ideal
-import Mathlib.RingTheory.Localization.LocalizationLocalization
-import Mathlib.RingTheory.MvPolynomial.Localization
-import Mathlib.RingTheory.RegularLocalRing.Polynomial
-import StacksFrontier.RingTheory.RegularRing.GlobalDimension
+module
+
+public import Mathlib.RingTheory.Localization.Ideal
+public import Mathlib.RingTheory.Localization.LocalizationLocalization
+public import Mathlib.RingTheory.MvPolynomial.Localization
+public import Mathlib.RingTheory.RegularLocalRing.Polynomial
+public import StacksFrontier.RingTheory.RegularRing.GlobalDimension
 
 /-!
 # Regularity of the local rings of a polynomial ring
+
+The local rings of a polynomial ring in finitely many variables are regular where the base ring is.
 
 ## Main results
 
 * `MvPolynomial.isRegularLocalRing_localization_atPrime`: a polynomial ring in finitely many
   variables is regular at every prime over a prime at which the base ring is regular.
 -/
+
+public section
 
 open MvPolynomial
 

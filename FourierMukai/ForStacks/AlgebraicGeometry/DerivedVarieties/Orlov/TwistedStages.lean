@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.StageAugmentation
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.TwistDetection
-import FourierMukai.ForStacks.AlgebraicGeometry.ResolutionsAndBounds.TwistHomBounded
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.NoDeformations.CaseIKernelVanishing
-import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionFullyFaithful.AmpleEmbedding
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.StageAugmentation
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.TwistDetection
+public import FourierMukai.ForStacks.AlgebraicGeometry.ResolutionsAndBounds.TwistHomBounded
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.NoDeformations.CaseIKernelVanishing
+public import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionFullyFaithful.AmpleEmbedding
 
 /-!
 # The stages of the resolution of the diagonal at high twists
@@ -33,6 +35,8 @@ complexes in low degrees split.
 * [Bal09, Lemma 7.7]
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.Ample
 open Stacks.DerivedTensor.RingedSite
@@ -51,7 +55,9 @@ section Twist
 
 variable (L : A.left.Modules) [IsInvertibleModule A.left L]
 
-/-- The perfect complex `𝓛^l[0]`, for an invertible module `𝓛` and an integer `l`. -/
+/-- The perfect complex `𝓛^l[0]`, for an invertible module `𝓛` and an integer `l`.  An abbreviation,
+so that a morphism of these complexes is a morphism of the objects `tensorPowQCoh L l` of
+`D_QCoh(𝒪_X)`, which have the same underlying complex. -/
 noncomputable abbrev twistPerfect (l : ℤ) : PerfectDerivedCategory A.left :=
   ⟨(DerivedCategory.singleFunctor A.left.Modules 0).obj (tensorPowModule A.left L l),
     isPerfect_singleFunctor_of_isFiniteLocallyFree A.left _
@@ -59,8 +65,8 @@ noncomputable abbrev twistPerfect (l : ℤ) : PerfectDerivedCategory A.left :=
 
 variable [IsProper A.hom]
 
-/-- For a finite locally free module `ℰ`, the complex `Rf_*(𝓛^l ⊗ ℰ)` has cohomology only in degrees
-`≥ 0`. -/
+/-- For the left factors `ℰₙ` of a resolution of the diagonal, the complex `Rf_*(𝓛^l ⊗ ℰₙ)` has
+cohomology only in degrees `≥ 0`. -/
 theorem isGE_pushforwardTensor_twistPerfect (l : ℤ) (R : DiagonalResolution A.hom) (n : ℕ) :
     (pushforwardTensor (twistPerfect L l) (R.leftPerfect n)).obj.IsGE 0 :=
   Stacks.AlgebraicGeometry.ProperSupportCoherent.isGE_derivedPushforward A.hom _ 0
@@ -68,8 +74,8 @@ theorem isGE_pushforwardTensor_twistPerfect (l : ℤ) (R : DiagonalResolution A.
       (AlgebraicGeometry.SheafOfModules.isFlat_of_isFiniteLocallyFree _
         (R.left_finiteLocallyFree n)))
 
-/-- **Serre vanishing.** For a finite locally free module `ℰ` and large `l`, the complex
-`Rf_*(𝓛^l ⊗ ℰ)` has cohomology only in degrees `≤ 0`. -/
+/-- **Serre vanishing.** For a perfect complex `E` with cohomology only in degrees `≤ 0` and large
+`l`, the complex `Rf_*(𝓛^l ⊗ E)` has cohomology only in degrees `≤ 0`. -/
 theorem exists_forall_isLE_pushforwardTensor_twistPerfect (hL : IsAmple A.left L)
     (E : PerfectDerivedCategory A.left) (hE : E.obj.IsLE 0) :
     ∃ N : ℕ, ∀ l : ℕ, N ≤ l → (pushforwardTensor (twistPerfect L l) E).obj.IsLE 0 := by

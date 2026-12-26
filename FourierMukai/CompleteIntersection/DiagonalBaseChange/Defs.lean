@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalAction.Defs
-import FourierMukai.Tags.Attribute
-import Mathlib.RingTheory.Extension.Basic
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalAction.Defs
+public import FourierMukai.Tags.Attribute
+public import Mathlib.RingTheory.Extension.Basic
 
 /-!
 # The base change of the diagonal bimodule along a surjection: definitions
@@ -29,6 +31,8 @@ In the namespace `FourierMukai.CompleteIntersection`:
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

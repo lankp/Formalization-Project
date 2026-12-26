@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageUniformBound
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativelyPerfectClosedFibre
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.AffineChartModel
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageUniformBound
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativelyPerfectClosedFibre
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.AffineChartModel
 
 /-!
 # Pseudo-coherent objects are bounded above
@@ -32,6 +34,8 @@ functors `P ↦ P~`, `ε^*` and `φ^*` are exact, and `φ^*` reflects zero modul
 
 pseudo-coherent, bounded above, algebraic space
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

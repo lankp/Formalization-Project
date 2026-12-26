@@ -86,6 +86,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
   DerivedCategory.instAdditiveShiftFunctorInt
+  CategoryTheory.ObjectProperty.instAdditiveFullSubcategoryShiftFunctor
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -109,10 +110,10 @@ $\mathbf{R}f_*\colon D_{\operatorname{qc}}(X)\to D_{\operatorname{qc}}(\operator
 statement is for any right adjoint `R`. -/
 theorem lem_serre_duality {X : AlgebraicSpaces B S hS}
     {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
-    (hf : IsProperHom f) {hqc : IsQuasiCompact B S hS f.hom} {hqs : IsQuasiSeparated B S hS f.hom}
+    (hf : IsProperHom f)
     {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc X).FullSubcategory}
-    (adj : pushQc f hqc hqs ⊣ R) :
+    (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
     let ω := (R.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj
     let H := cohomologyZero k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f
     letI := modulesLinearOver (X := X) k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
@@ -133,10 +134,10 @@ $\mathbf{R}f_*\colon D_{\operatorname{qc}}(X)\to D_{\operatorname{qc}}(\operator
 statement is for any right adjoint `R`. -/
 theorem lem_dualizing_support {X : AlgebraicSpaces B S hS}
     {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
-    (hf : IsProperHom f) {hqc : IsQuasiCompact B S hS f.hom} {hqs : IsQuasiSeparated B S hS f.hom}
+    (hf : IsProperHom f)
     {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc X).FullSubcategory}
-    (adj : pushQc f hqc hqs ⊣ R) :
+    (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
     supp X (R.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj =
       Set.univ := by
   sorry
@@ -160,13 +161,12 @@ $\mathbf{R}f_*$ on $D_{\operatorname{qc}}$; the statement is for any right adjoi
 $-\otimes^{\mathbf{L}}f_i^!\mathcal{O}$ takes perfect complexes to $D^b_{\operatorname{coh}}(Y_i)$
 is part of the conclusion.  The exactness of `F` is not needed. -/
 theorem lem_transport_duality (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    {hqc₁ : IsQuasiCompact B S hS f₁.hom} {hqs₁ : IsQuasiSeparated B S hS f₁.hom}
-    {hqc₂ : IsQuasiCompact B S hS f₂.hom} {hqs₂ : IsQuasiSeparated B S hS f₂.hom}
     {R₁ : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₁).FullSubcategory}
     {R₂ : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₂).FullSubcategory}
-    (adj₁ : pushQc f₁ hqc₁ hqs₁ ⊣ R₁) (adj₂ : pushQc f₂ hqc₂ hqs₂ ⊣ R₂)
+    (adj₁ : pushQc f₁ hf₁.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₁.1) ⊣ R₁)
+    (adj₂ : pushQc f₂ hf₂.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₂.1) ⊣ R₂)
     (F : (DbCoh Y₁).FullSubcategory ⥤ (DbCoh Y₂).FullSubcategory) [F.IsEquivalence] [F.Additive]
     (hF :
       letI := modulesLinearOver (X := Y₁) k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
@@ -345,14 +345,12 @@ theorem lem_pointwise_tensor
 
 /-! ### Section 4: closed points and perfect complexes -/
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **Lemma 4.1** (`lem:point_perfect`), the existence.  For every closed point `x` of a Noetherian
 algebraic space `X` there is a perfect object `P` with `Supp(P) = {x}`.
 
 Source statement: Let $X$ be a Noetherian algebraic space.  For every closed point $x\in|X|$, there
 exists $P_x\in\operatorname{Perf}(X)$ such that $\operatorname{Supp}(P_x)=\{x\}$. -/
-theorem lem_point_perfect1 (hX : IsNoetherianSpace hZ X) {x : Pts X} (hx : IsClosedPt x) :
+theorem lem_point_perfect1 (hX : IsNoetherianSpace X) {x : Pts X} (hx : IsClosedPt x) :
     ∃ P : D B S hS X, Perf X P ∧ supp X P = {x} := by
   sorry
 
@@ -365,7 +363,7 @@ Source statement: Let $x\in|X|$ be a closed point.  Choose $P_x\in\operatorname{
 $\operatorname{Supp}(P_x)=\{x\}$.  Then, for every $Q\in D^b_{\operatorname{coh}}(X)$,
 $x\in\operatorname{Supp}(Q)\Longleftrightarrow\operatorname{Hom}_X(P_x,Q[i])\neq 0$ for some
 $i\in\mathbb{Z}$. -/
-theorem lem_point_perfect2 (hX : IsNoetherianSpace hZ X) {x : Pts X}
+theorem lem_point_perfect2 (hX : IsNoetherianSpace X) {x : Pts X}
     (hx : IsClosedPt x) {P : D B S hS X} (hP : Perf X P) (hPx : supp X P = {x})
     {Q : D B S hS X} (hQ : DbCoh X Q) :
     x ∈ supp X Q ↔ ∃ (i : ℤ) (f : P ⟶ Q⟦i⟧), f ≠ 0 := by
@@ -379,7 +377,7 @@ and a nonzero morphism `P x ⟶ Q[i]`.
 Source statement: Let $X$ be a Noetherian algebraic space. [...] Choose $P_x$ as in (2) for every
 closed point $x\in|X|$. If $Q\in D^b_{\operatorname{coh}}(X)$ is nonzero, then
 $\operatorname{Hom}_X(P_x,Q[i])\neq 0$ for some closed point $x\in|X|$ and some $i\in\mathbb{Z}$. -/
-theorem lem_point_perfect3 (hX : IsNoetherianSpace hZ X)
+theorem lem_point_perfect3 (hX : IsNoetherianSpace X)
     (P : Pts X → D B S hS X)
     (hP : ∀ x, IsClosedPt x → Perf X (P x)) (hPx : ∀ x, IsClosedPt x → supp X (P x) = {x})
     {Q : D B S hS X} (hQ : DbCoh X Q) (hQ0 : ¬ IsZero Q) :
@@ -400,7 +398,7 @@ $D^b_{\operatorname{coh}}(X)$.
 
 AxiomMath's `Space.nthOrderNeighbourhood` of order `n` is cut out by `Iⁿ⁺¹`, so `n ≥ 0` here is the
 printed `n ≥ 1`. -/
-theorem lem_rouquier_thickening_spaces (hX : IsNoetherianSpace hZ X)
+theorem lem_rouquier_thickening_spaces (hX : IsNoetherianSpace X)
     {Z : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
     {C : D B S hS X} (hC : DbCohSupported X (Set.range (ptsMap i)) C) :
     ∃ (n : ℕ) (Cn : D B S hS (closedSubspaceSpace B S hS X
@@ -425,7 +423,7 @@ $C\in D^b_{\operatorname{coh},|p|(|W|)}(V)$, $\operatorname{sup}(\mathbf{R}q_{\a
 
 Only `T` is assumed Noetherian; `V` is then Noetherian, `q` being proper. -/
 theorem lem_finite_support_exact_cohomology_sheaves
-    (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q)
+    (hT : IsNoetherianSpace T) (hq : IsProperHom q)
     (hp : IsClosedImmersion B S hS p.hom) (hqp : IsFinite B S hS (p ≫ q).hom)
     {C : D B S hS V}
     (hC : DbCohSupported V (Set.range (ptsMap p)) C) (j : ℤ) :
@@ -442,7 +440,7 @@ finite.  A coherent module `M` on `V` supported on `|W|` is zero if and only if 
 Source statement: Let $q\colon V\to T$ be a proper morphism of Noetherian algebraic spaces.  Suppose
 $p\colon W\to V$ is a closed immersion such that $q \circ p$ is finite.  Then [...] if $M$ is a
 coherent sheaf on $V$ supported on $|W|$, then $q_{\ast}M=0$ if, and only if, $M=0$. -/
-theorem lem_finite_support_exact_vanishing (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q)
+theorem lem_finite_support_exact_vanishing (hT : IsNoetherianSpace T) (hq : IsProperHom q)
     (hp : IsClosedImmersion B S hS p.hom) (hqp : IsFinite B S hS (p ≫ q).hom)
     {M : Space.Modules.{u, u} B S hS V.1 V.2}
     (hM : IsCoherent B S hS V.1 V.2 M)
@@ -460,7 +458,7 @@ nonzero $C\in D^b_{\operatorname{coh},|p|(|W|)}(V)$, $\operatorname{sup}(\mathbf
 \operatorname{sup}(C)$.
 
 For `C = 0` both sides are the value of `DerivedCategory.sup` at zero. -/
-theorem lem_finite_support_exact_supremum (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q)
+theorem lem_finite_support_exact_supremum (hT : IsNoetherianSpace T) (hq : IsProperHom q)
     (hp : IsClosedImmersion B S hS p.hom) (hqp : IsFinite B S hS (p ≫ q).hom)
     {C : D B S hS V}
     (hC : DbCohSupported V (Set.range (ptsMap p)) C) : ((push q).obj C).sup = C.sup := by
@@ -492,10 +490,10 @@ In the source, 2.4, $f^!$ for `f` proper is naturally isomorphic to the right ad
 $\mathbf{R}f_*\colon D_{\operatorname{qc}}(X)\to D_{\operatorname{qc}}(\operatorname{Spec}(k))$; the
 statement is for any right adjoint `R`. -/
 theorem lem_point_tensor_comparison (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    {hqc : IsQuasiCompact B S hS f₁.hom} {hqs : IsQuasiSeparated B S hS f₁.hom}
     {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₁).FullSubcategory}
-    (adj : pushQc f₁ hqc hqs ⊣ R) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
+    (adj : pushQc f₁ hf₁.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₁.1) ⊣ R)
+    {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (hE₁ : IsRelPerfOverFst f₁ f₂ E) {x : Pts Y₁} (hx : IsClosedPt x) {y : Pts Y₂}
     {P : D B S hS Y₁} (hP : Perf Y₁ P) (hPx : supp Y₁ P = {x})
     (hy : y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P)) :
@@ -745,7 +743,7 @@ algebraic space.
 
 Source statement: "Let $X$ be a Noetherian algebraic space. (1) $|X|$ has finitely many connected
 components, and each of them is open and closed in $|X|$." -/
-theorem lem_connected_components1 (hX : IsNoetherianSpace hZ X) :
+theorem lem_connected_components1 (hX : IsNoetherianSpace X) :
     Finite (ConnectedComponents (Pts X)) ∧ ∀ x : Pts X, IsClopen (connectedComponent x) := by
   sorry
 
@@ -756,9 +754,9 @@ a Noetherian algebraic space is Noetherian.
 
 Source statement: "Let $X$ be a Noetherian algebraic space. [...] (2) Let $j\colon X' \to X$ be an
 open immersion such that $|j|(|X'|)$ is closed in $|X|$. Then $X'$ is Noetherian [...]." -/
-theorem lem_connected_components2_noetherian (hX : IsNoetherianSpace hZ X)
+theorem lem_connected_components2_noetherian (hX : IsNoetherianSpace X)
     (hj : IsOpenImmersion B S hS j.hom) (hc : IsClosed (Set.range (ptsMap j))) :
-    IsNoetherianSpace hZ X' := by
+    IsNoetherianSpace X' := by
   sorry
 
 /-- **Lemma 6.9** (`lem:connected_components`), (2), second assertion: the counit.
@@ -801,7 +799,7 @@ $D^b_{\mathrm{coh}}(X)$."
 The open subspaces of the connected components are given by open immersions `j c` whose images they
 are, and the essential image of $\mathbf{R}(j_c)_*$ by its objects.  That there are finitely many
 components is part of the conclusion. -/
-theorem lem_connected_components3 (hX : IsNoetherianSpace hZ X)
+theorem lem_connected_components3 (hX : IsNoetherianSpace X)
     {C : ConnectedComponents (Pts X) → AlgebraicSpaces B S hS} (j : ∀ c, C c ⟶ X)
     (hj : ∀ c, IsOpenImmersion B S hS (j c).hom)
     (hr : ∀ c, Set.range (ptsMap (j c)) = ConnectedComponents.mk ⁻¹' {c}) :
@@ -814,7 +812,7 @@ theorem lem_connected_components3 (hX : IsNoetherianSpace hZ X)
 
 Source statement: "Let $X$ be a Noetherian algebraic space. [...] (4) If $|X|$ is nonempty and
 connected, then $D^b_{\mathrm{coh}}(X)$ is indecomposable." -/
-theorem lem_connected_components4 (hX : IsNoetherianSpace hZ X)
+theorem lem_connected_components4 (hX : IsNoetherianSpace X)
     (hc : ConnectedPoints B S hS X.1) : IsIndecomposable (DbCoh X).FullSubcategory := by
   sorry
 
@@ -856,7 +854,7 @@ D^b_{\operatorname{coh}}(X_2^\prime)$."
 The open subspaces of the connected components are given by open immersions `j c` whose images they
 are, and the essential image of $\mathbf{R}(j_c)_*$ by its objects. -/
 theorem cor_components_categorical {X₁ X₂ : AlgebraicSpaces B S hS}
-    (hX₁ : IsNoetherianSpace hZ X₁) (hX₂ : IsNoetherianSpace hZ X₂)
+    (hX₁ : IsNoetherianSpace X₁) (hX₂ : IsNoetherianSpace X₂)
     {C₁ : ConnectedComponents (Pts X₁) → AlgebraicSpaces B S hS} (j₁ : ∀ c, C₁ c ⟶ X₁)
     (hj₁ : ∀ c, IsOpenImmersion B S hS (j₁ c).hom)
     (hr₁ : ∀ c, Set.range (ptsMap (j₁ c)) = ConnectedComponents.mk ⁻¹' {c})
@@ -1027,7 +1025,7 @@ the one of the residue field $\operatorname{Spec}(\kappa(s)) \to S$ of a point, 
 `FourierMukai.Openness.residueRepresentative`.
 
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
-theorem cor_intro_relative1 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative1 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
@@ -1049,7 +1047,7 @@ the one of the residue field $\operatorname{Spec}(\kappa(s)) \to S$ of a point, 
 `FourierMukai.Openness.residueRepresentative`.
 
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
-theorem cor_intro_relative2 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative2 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
@@ -1073,7 +1071,7 @@ Relative dimension $\leq d$ is AxiomMath's `AlgebraicGeometry.Space.HasRelativeD
 Tag 06LR).
 
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
-theorem cor_intro_relative3 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative3 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (d : ℕ) :
@@ -1088,7 +1086,7 @@ S$ are proper flat morphisms of algebraic spaces. Assume that $Y_1$ and $Y_2$ ar
 $S$-partners. [...] (4) $\dim Y_1=\dim Y_2$".
 
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
-theorem cor_intro_relative4 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative4 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
     dimension B S hS Z₁.1 Z₁.2 = dimension B S hS Z₂.1 Z₂.2 := by
@@ -1102,7 +1100,7 @@ S$ are proper flat morphisms of algebraic spaces. Assume that $Y_1$ and $Y_2$ ar
 $S$-partners. [...] (5) $Y_1$ is Cohen–Macaulay if, and only if, $Y_2$ is Cohen–Macaulay."
 
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
-theorem cor_intro_relative5 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative5 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
     FourierMukai.AlgebraicSpace.IsCohenMacaulay Z₁ ↔ FourierMukai.AlgebraicSpace.IsCohenMacaulay

@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Invertible
-import FourierMukai.Duality.RepresentedShriek
-import FourierMukai.Duality.ShriekCharts
-import FourierMukai.ForStacks.AlgebraicGeometry.Duality.GorensteinInvertible
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.GorensteinCharts
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDualityInvertible
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.NagataCompactification.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
+module
+
+public import FourierMukai.AlgebraicSpace.Invertible
+public import FourierMukai.Duality.RepresentedShriek
+public import FourierMukai.Duality.ShriekCharts
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.GorensteinInvertible
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.GorensteinCharts
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDualityInvertible
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.NagataCompactification.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
 
 /-!
 # Gorenstein morphisms and invertibility of `f^!𝒪_X`
@@ -43,7 +45,7 @@ structure `FourierMukai.Mates.monoidalD` of `D(Y)`.
 * [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -59,12 +61,10 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- Let `g : V ⟶ U` be a flat morphism of finite type between affine schemes, `U` Noetherian.  For
 every compactification of the morphism `h_g` of algebraic spaces, `h_g^!𝒪_U` is invertible if and
@@ -75,7 +75,7 @@ theorem isInvertible_upperShriek_structureQcObj_iff_of_isAffine {U V : BigFppfOv
     [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g)]
     [Flat ((BigFppfOver.toScheme B S hS).map g)]
-    (hUN : IsNoetherian B S hS hZ (representedSpace U).1)
+    (hUN : IsNoetherian B S hS B.contains_terminal (representedSpace U).1)
     (hc : ∀ y, IsLocallyNoetherian (((BigFppfOver.toScheme B S hS).map g).fiber y))
     (c : Compactification (representedSpaceMap B S hS g)) :
     @IsInvertible _ _ (Mates.monoidalD (representedSpace V))
@@ -83,7 +83,7 @@ theorem isInvertible_upperShriek_structureQcObj_iff_of_isAffine {U V : BigFppfOv
       ∀ x, Scheme.Hom.IsGorensteinAt ((BigFppfOver.toScheme B S hS).map g) hc x := by
   obtain ⟨j, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace
     ((BigFppfOver.toScheme B S hS).map g)
-  obtain ⟨e⟩ := nonempty_representedShriek_iso hZ g j c
+  obtain ⟨e⟩ := nonempty_representedShriek_iso g j c
   let M := Stacks.Duality.DerivedPushforward.derivedStructureSheaf
     ((BigFppfOver.toScheme B S hS).obj U)
   let e' := (ObjectProperty.ι _).mapIso (e.app M ≪≫ (upperShriek c hUN.1 hUN.2.1).mapIso
@@ -110,7 +110,7 @@ Source statement: Let $f\colon Y \to X$ be a proper flat morphism of Noetherian 
 Then $f$ is Gorenstein if, and only if, $f^!\mathcal{O}_X$ is invertible. -/
 @[paper GL26b "lem:Gorenstein_morphism_iff_invertible"]
 theorem isGorenstein_iff_isInvertible_upperShriek_structureQcObj {Y X : AlgebraicSpaces B S hS}
-    {f : Y ⟶ X} (hXN : IsNoetherian B S hS hZ X.1) (hf : IsProper B S hS f.hom)
+    {f : Y ⟶ X} (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom) (c : Compactification f) :
     Space.IsGorenstein B S hS f.hom ↔ @IsInvertible _ _ (Mates.monoidalD Y)
       ((upperShriek c hXN.1 hXN.2.1).obj (structureQcObj X)).obj := by
@@ -123,7 +123,7 @@ theorem isGorenstein_iff_isInvertible_upperShriek_structureQcObj {Y X : Algebrai
   have hc (y) : IsLocallyNoetherian (((BigFppfOver.toScheme B S hS).map g).fiber y) :=
     LocallyOfFiniteType.isLocallyNoetherian
       (((BigFppfOver.toScheme B S hS).map g).fiberToSpecResidueField y)
-  obtain ⟨c'⟩ := nonempty_compactification hZ (representedSpaceMap B S hS g) hUN.1 hUN.2.1
+  obtain ⟨c'⟩ := nonempty_compactification (representedSpaceMap B S hS g) hUN.1 hUN.2.1
     ((isSeparated_yoneda_map_iff B S hS g).2 inferInstance)
     ⟨(isLocallyOfFiniteType_yoneda_map_iff B S hS g).2 hg,
       isQuasiCompact_yoneda_map_of_isAffineHom B S hS g inferInstance⟩

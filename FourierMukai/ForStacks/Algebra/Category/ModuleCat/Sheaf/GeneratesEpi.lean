@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GradedFiniteTypeScheme
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.ShiftedRegularSumHom
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FiniteTypeExtension
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedSliceRestriction
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GradedFiniteTypeScheme
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.ShiftedRegularSumHom
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FiniteTypeExtension
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedSliceRestriction
 
 /-!
 # Generation of a graded module by sections, and epimorphisms from shifted regular modules
@@ -34,6 +36,8 @@ finitely generated" of [Lan26l, Notation 5.1].
 
 graded module, finite type, epimorphism
 -/
+
+public section
 
 universe u
 
@@ -81,6 +85,8 @@ theorem epi_shiftedRegularSumHom_over_iff (x : ∀ j, ((M.over U).piece (e j)).s
     refine ⟨c, Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_) hc⟩
     rw [shiftedRegularHomApp_over M U (x j) k W (c j), Over.w g]
 
+/-- There are sections of `M` over `U` of the degrees `e_j` which generate `M` over `U` if and only
+if there is an epimorphism `⨁_j A(-e_j)|_U ⟶ M|_U`. -/
 theorem exists_generates_iff_exists_epi :
     (∃ s : ∀ j, (M.piece (e j)).val.obj (op U), M.Generates e s) ↔
       ∃ φ : (⨁ fun j ↦ (regularModule (A.over U)).shift (-e j)) ⟶ M.over U, Epi φ := by

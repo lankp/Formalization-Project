@@ -32,12 +32,12 @@ categories with morphisms in `Type u`.
 * `FourierMukai.Examples.exists_recollement_openSubspace`: the recollement.
 * `FourierMukai.Examples.hasGluingSetupModel_openSubspace`: its terms are not zero, and it satisfies
   the hypotheses of the gluing theorem.
-* `FourierMukai.Examples.exists_isOpen_nonempty_compl_nonempty_intObject`: the open subset `2 ≠ 0`
+* `FourierMukai.Examples.exists_isOpen_nonempty_compl_nonempty_specInt`: the open subset `2 ≠ 0`
   of `Spec ℤ`.
 * `FourierMukai.Examples.exists_not_isZero_and_isWeaklyApproximable_and_isCoherent_dqcZ`: the
   objects of `D_qc(Spec ℤ)` supported on the closed point `2`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [LP26, Theorem 1.1, Lemmas 4.2, 4.3 and 4.6, Proposition 4.8, Remarks 4.9 and 5.1]: a recollement
   with weakly approximable outer terms and a compact generator `G` of the middle term with
@@ -145,7 +145,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X U : AlgebraicSpaces B S hS}
+  {X U : AlgebraicSpaces B S hS}
 
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
@@ -158,7 +158,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- Let `X` be a Noetherian algebraic space and `T ⊆ |X|` a nonempty closed subset.  Then
 `D_{qc,T}(X)` is not zero: it contains a perfect object supported at a closed point of `T`. -/
-theorem exists_dqcZ_not_isZero (hX : IsNoetherianSpace hZ X) {T : Set (points B S hS X.1)}
+theorem exists_dqcZ_not_isZero (hX : IsNoetherianSpace X) {T : Set (points B S hS X.1)}
     (hT : IsClosed T) (hne : T.Nonempty) : ∃ E : DqcZ X T, ¬ IsZero E := by
   obtain ⟨x, hxT, hx⟩ := AlgebraicSpace.exists_isClosedPt_of_isClosed hX hT hne
   obtain ⟨P, hP, hPx⟩ := AlgebraicSpace.exists_perf_supp_eq_singleton hX hx
@@ -179,26 +179,31 @@ variable {V : Set (Pts X)}
 open, with open subspace `j : U ⟶ X`.  There is a recollement
 `D_qc(U) → D_qc(X) → D_{qc,X∖U}(X)` whose functor `D_qc(X) ⥤ D_qc(U)` is `Lj^*`
 ([GL26, Lemma A.4]). -/
-theorem exists_recollement_openSubspace (hX : IsNoetherianSpace hZ X) (hV : IsOpen V) :
+theorem exists_recollement_openSubspace (hX : IsNoetherianSpace X) (hV : IsOpen V) :
     ∃ R : Recollement (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ) (DqcZ X Vᶜ),
       Nonempty (R.iStar ⋙ ιZ _ Set.univ ≅ ιZ X Set.univ ⋙ pull (Openness.openSubspaceι V hV)) := by
-  have hU := Openness.isNoetherianSpace_openSubspace V hV hZ hX
+  have hU := Openness.isNoetherianSpace_openSubspace V hV hX
   have hjqc : IsQuasiCompact B S hS (Openness.openSubspaceι V hV).hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hX.2.1 hU.1 _
-  obtain ⟨R, -, hR, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hZ hX.1 hX.2.1
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU.1 _
+  obtain ⟨R, -, hR, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hX.1 hX.2.1
     (Openness.openSubspaceι V hV) (Openness.isOpenImmersion_openSubspaceι V hV) hjqc Set.univ
     isClosed_univ (by simp)
   have h₂ : Set.univ ∩ (Set.range (pointsMap B S hS _ (Openness.openSubspaceι V hV).hom))ᶜ = Vᶜ :=
     (Set.univ_inter _).trans (congrArg _ (Openness.range_ptsMap_openSubspaceι V hV))
-  rw [← h₂]
-  exact ⟨R, hR⟩
+  have key : ∀ T, Set.univ ∩ (Set.range (pointsMap B S hS _
+      (Openness.openSubspaceι V hV).hom))ᶜ = T → ∃ R : Recollement
+        (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ) (DqcZ X T), Nonempty
+          (R.iStar ⋙ ιZ _ Set.univ ≅ ιZ X Set.univ ⋙ pull (Openness.openSubspaceι V hV)) := by
+    rintro T rfl
+    exact ⟨R, hR⟩
+  exact key _ h₂
 
 /-- Let `X` be a Noetherian algebraic space and `V ⊆ |X|` open, neither empty nor everything, with
 open subspace `U`.  In every recollement `D_qc(U) → D_qc(X) → D_{qc,X∖U}(X)` the three terms are not
 zero, the outer ones are weakly approximable, and `D_qc(X)` has a compact generator `G` with
 `Hom(G, G[n]) = 0` for `n ≫ 0`.  So the hypotheses of [LP26, Theorem 1.1] and Setup 4.4 of [LP26]
 hold for categories equivalent to the three terms. -/
-theorem hasGluingSetupModel_openSubspace (hX : IsNoetherianSpace hZ X) (hV : IsOpen V)
+theorem hasGluingSetupModel_openSubspace (hX : IsNoetherianSpace X) (hV : IsOpen V)
     (hne : V.Nonempty) (hne' : Vᶜ.Nonempty)
     (R : Recollement (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ) (DqcZ X Vᶜ)) :
     (∃ E : DqcZ (Openness.openSubspace V hV) Set.univ, ¬ IsZero E) ∧
@@ -209,15 +214,15 @@ theorem hasGluingSetupModel_openSubspace (hX : IsNoetherianSpace hZ X) (hV : IsO
         ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G ⟶ G⟦n⟧, f = 0) ∧
       HasGluingSetupModel.{u} (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ)
         (DqcZ X Vᶜ) := by
-  have hU := Openness.isNoetherianSpace_openSubspace V hV hZ hX
+  have hU := Openness.isNoetherianSpace_openSubspace V hV hX
   have : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
     noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
-  have hWU := satisfiesWA_of_qcqs hZ _ hU.1 hU.2.1 Set.univ isClosed_univ (by simp)
-  have hWX := satisfiesWA_of_qcqs hZ _ hX.1 hX.2.1 Set.univ isClosed_univ (by simp)
-  have hWZ := satisfiesWA_of_qcqs hZ _ hX.1 hX.2.1 Vᶜ hV.isClosed_compl
+  have hWU := satisfiesWA_of_qcqs _ hU.1 hU.2.1 Set.univ isClosed_univ (by simp)
+  have hWX := satisfiesWA_of_qcqs _ hX.1 hX.2.1 Set.univ isClosed_univ (by simp)
+  have hWZ := satisfiesWA_of_qcqs _ hX.1 hX.2.1 Vᶜ hV.isClosed_compl
     (TopologicalSpace.NoetherianSpace.isCompact _)
   obtain ⟨hc, ⟨G, -, hGc, hGg, -⟩, -⟩ :=
-    dqcZ_compactlyGenerated X hX.1 hZ hX.2.1 Set.univ isClosed_univ (by simp)
+    dqcZ_compactlyGenerated X hX.1 hX.2.1 Set.univ isClosed_univ (by simp)
   have hG := (exists_hom_shift_eq_zero_of_recollement_dqcZ isClosed_univ isClosed_univ
     hV.isClosed_compl R hWU hWZ G hGc hGg).1 hWX
   have : HasCoproducts.{u} (DqcZ (Openness.openSubspace V hV) Set.univ) :=
@@ -235,11 +240,11 @@ theorem hasGluingSetupModel_openSubspace (hX : IsNoetherianSpace hZ X) (hV : IsO
 /-! ### The integers with two inverted -/
 
 /-- The algebraic space `Spec ℤ` is Noetherian. -/
-theorem isNoetherianSpace_intObject (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
-    IsNoetherianSpace B.contains_terminal
-      (AlgebraicGeometry.yonedaSpace B _ hS (Affine.intObject B hS)) :=
+theorem isNoetherianSpace_specInt (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
+    IsNoetherianSpace
+      (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) :=
   have : _root_.AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B _ hS).obj (Affine.intObject B hS)) :=
+      ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of ℤ)))
   isNoetherian_yoneda_of_isNoetherian _
 
@@ -247,12 +252,12 @@ theorem isNoetherianSpace_intObject (B : BigFppfSite.{0}) (hS : B.Contains (Spec
 is neither empty nor everything: the generic point lies in it, and the prime `(2)` does not.  So
 `exists_recollement_openSubspace` and `hasGluingSetupModel_openSubspace` apply to `Spec ℤ` and
 `Spec ℤ[1/2]`. -/
-theorem exists_isOpen_nonempty_compl_nonempty_intObject (B : BigFppfSite.{0})
+theorem exists_isOpen_nonempty_compl_nonempty_specInt (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
-    ∃ V : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (Affine.intObject B hS))),
+    ∃ V : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS))),
       IsOpen V ∧ V.Nonempty ∧ Vᶜ.Nonempty := by
-  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (Affine.intObject B hS)) ≃ₜ PrimeSpectrum ℤ :=
-    schemePointsHomeomorph B _ hS (Affine.intObject B hS)
+  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
+    schemePointsHomeomorph B _ hS (baseObject B _ hS)
   have h2 : (Ideal.span {(2 : ℤ)}).IsPrime :=
     (Ideal.span_singleton_prime two_ne_zero).2 Int.prime_two
   refine ⟨e ⁻¹' PrimeSpectrum.basicOpen (2 : ℤ),
@@ -261,22 +266,21 @@ theorem exists_isOpen_nonempty_compl_nonempty_intObject (B : BigFppfSite.{0})
   · simp
   · simp
 
-/-- The algebraic space `Spec ℤ`, for a site containing `Spec ℤ`, as a definition that instance
-search does not unfold. -/
+/-- The algebraic space `Spec ℤ`, as a definition that instance search does not unfold. -/
 def intSpace (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) : AlgebraicSpaces B _ hS :=
-  AlgebraicGeometry.yonedaSpace B _ hS (Affine.intObject B hS)
+  AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)
 
 /-- Let `T` be the closed subset of the algebraic space `X = Spec ℤ` where `2` vanishes; it is not
 everything.  The category `D_{qc,T}(X)` is not zero, weakly approximable and coherent. -/
 theorem exists_not_isZero_and_isWeaklyApproximable_and_isCoherent_dqcZ (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
     let X := intSpace B hS
-    let e : Pts X ≃ₜ PrimeSpectrum ℤ := schemePointsHomeomorph B _ hS (Affine.intObject B hS)
+    let e : Pts X ≃ₜ PrimeSpectrum ℤ := schemePointsHomeomorph B _ hS (baseObject B _ hS)
     let T := e ⁻¹' PrimeSpectrum.zeroLocus {2}
     T ≠ Set.univ ∧ (∃ E : DqcZ X T, ¬ IsZero E) ∧ IsWeaklyApproximable.{0} (DqcZ X T) ∧
       IsCoherent.{0} (DqcZ X T) := by
   intro X e T
-  have hX : IsNoetherianSpace B.contains_terminal X := isNoetherianSpace_intObject B hS
+  have hX : IsNoetherianSpace X := isNoetherianSpace_specInt B hS
   have : TopologicalSpace.NoetherianSpace (points B _ hS X.1) :=
     noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B _ hS X.1 X.2 hX.1 hX.2.2
   have h2 : (Ideal.span {(2 : ℤ)}).IsPrime :=
@@ -284,8 +288,8 @@ theorem exists_not_isZero_and_isWeaklyApproximable_and_isCoherent_dqcZ (B : BigF
   have hT : IsClosed T := (PrimeSpectrum.isClosed_zeroLocus {(2 : ℤ)}).preimage e.continuous
   have hc : _root_.IsCompact Tᶜ := TopologicalSpace.NoetherianSpace.isCompact _
   refine ⟨fun h ↦ ?_, exists_dqcZ_not_isZero hX hT ⟨e.symm ⟨_, h2⟩, by simp [T]⟩,
-    satisfiesWA_of_qcqs B.contains_terminal X hX.1 hX.2.1 T hT hc,
-    isCoherent_dqcZ_of_isNoetherianSpace B.contains_terminal X hX T hT hc⟩
+    satisfiesWA_of_qcqs X hX.1 hX.2.1 T hT hc,
+    isCoherent_dqcZ_of_isNoetherianSpace X hX T hT hc⟩
   have h0 : e.symm ⟨⊥, Ideal.isPrime_bot⟩ ∈ T := h ▸ Set.mem_univ _
   simp [T] at h0
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Products
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Products
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 3.1(1): `⟨H⟩^[a,b]` and its closure properties
@@ -21,12 +23,12 @@ Two pieces of Mathlib infrastructure are proved here on the way, and are reusabl
 [LP26]:
 
 * the retract closure of a class closed under `Discrete J`-colimits is closed under
-  them (`ObjectProperty.retractClosure.IsClosedUnderColimitsOfShape`);
+  them (an instance);
 * the retract closure of a class closed under extensions is closed under
-  extensions (`ObjectProperty.retractClosure_isTriangulatedClosed₂`).
+  extensions (`FourierMukai.WeakApproximability.retractClosure_isTriangulatedClosed₂`).
 
 The six items of the lemma are stated for the `envelope` of
-`FourierMukai/WeakApproximability/Basic.lean`.
+`FourierMukai/WeakApproximability/Defs.lean`.
 
 ## Main results
 
@@ -56,26 +58,26 @@ variable {C : Type u} [Category.{v} C]
 
 /-- The coproduct of a family of retracts of objects satisfying `P` is a
 retract of the coproduct of those objects. -/
-lemma prop_coproduct_retractClosure (P : ObjectProperty C) {J : Type w}
-    (F : J → C) [HasCoproduct F] [HasCoproducts.{w} C]
+private lemma prop_coproduct_retractClosure (P : ObjectProperty C) {J : Type w}
+    (F : J → C) [HasCoproducts.{w} C]
     [P.IsClosedUnderColimitsOfShape (Discrete J)]
     (hF : ∀ j, P.retractClosure (F j)) : P.retractClosure (∐ F) := by
   choose G hG hr using hF
   let r (j : J) : Retract (F j) (G j) := (hr j).some
-  let i : (∐ F) ⟶ (∐ G) := Sigma.desc fun j => (r j).i ≫ Sigma.ι G j
-  let s : (∐ G) ⟶ (∐ F) := Sigma.desc fun j => (r j).r ≫ Sigma.ι F j
-  refine ⟨∐ G, P.prop_colimit (Discrete.functor G) (fun j => hG j.as), ⟨i, s, ?_⟩⟩
+  let i : (∐ F) ⟶ (∐ G) := Sigma.desc fun j ↦ (r j).i ≫ Sigma.ι G j
+  let s : (∐ G) ⟶ (∐ F) := Sigma.desc fun j ↦ (r j).r ≫ Sigma.ι F j
+  refine ⟨∐ G, P.prop_colimit (Discrete.functor G) (fun j ↦ hG j.as), ⟨i, s, ?_⟩⟩
   apply Sigma.hom_ext
   intro j
   simp [i, s, Category.assoc]
 
 /-- Retract closure preserves closure under coproducts indexed by `Discrete J`. -/
-lemma prop_colimit_retractClosure (P : ObjectProperty C) {J : Type w}
-    [HasCoproducts.{w} C] (F : Discrete J ⥤ C) [HasColimit F]
+private lemma prop_colimit_retractClosure (P : ObjectProperty C) {J : Type w}
+    [HasCoproducts.{w} C] (F : Discrete J ⥤ C)
     [P.IsClosedUnderColimitsOfShape (Discrete J)]
     (hF : ∀ j, P.retractClosure (F.obj j)) : P.retractClosure (colimit F) := by
-  let f : J → C := fun j => F.obj ⟨j⟩
-  have hf : ∀ j, P.retractClosure (f j) := fun j => hF ⟨j⟩
+  let f : J → C := fun j ↦ F.obj ⟨j⟩
+  have hf : ∀ j, P.retractClosure (f j) := fun j ↦ hF ⟨j⟩
   exact P.retractClosure.prop_of_iso (HasColimit.isoOfNatIso Discrete.natIsoFunctor).symm
     (prop_coproduct_retractClosure P f hf)
 
@@ -84,7 +86,6 @@ instance (P : ObjectProperty C) (J : Type w) [HasCoproducts.{w} C]
     P.retractClosure.IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     rintro X ⟨hX⟩
-    let := hX.hasColimit
     exact P.retractClosure.prop_of_iso
       ((colimit.isColimit hX.diag).coconePointUniqueUpToIso hX.isColimit)
       (prop_colimit_retractClosure P hX.diag hX.prop_diag_obj)
@@ -138,6 +139,10 @@ variable [HasZeroObject C] [HasShift C ℤ]
 
 variable (H : C) (a b : ℤ)
 
+/-- `⟨H⟩^[a,b]` is the closure of `Coprod (H[a,b])` under direct summands. -/
+lemma envelope_eq_retractClosure :
+    envelope.{w} H a b = (Coprod.{w} (shiftInterval H a b)).retractClosure := rfl
+
 /-- **Lemma 3.1(1)** (`lem:closures1`), coproduct part.
 
 Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
@@ -148,7 +153,7 @@ $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(coproducts)"]
 theorem envelope_isClosedUnderColimitsOfShape_discrete [HasCoproducts.{v} C] (J : Type v) :
     (envelope.{v} H a b).IsClosedUnderColimitsOfShape (Discrete J) := by
-  unfold envelope
+  rw [envelope_eq_retractClosure]
   infer_instance
 
 /-- **Lemma 3.1(1)** (`lem:closures1`), extension part.
@@ -160,7 +165,7 @@ the smallest strictly full subcategory of $\mathcal{T}$ closed under these opera
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(extensions)"]
 theorem envelope_isTriangulatedClosed₂ : (envelope.{v} H a b).IsTriangulatedClosed₂ := by
-  unfold envelope
+  rw [envelope_eq_retractClosure]
   infer_instance
 
 /-- **Lemma 3.1(1)** (`lem:closures1`), direct-summand part.
@@ -172,7 +177,7 @@ the smallest strictly full subcategory of $\mathcal{T}$ closed under these opera
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(direct summands)"]
 theorem envelope_isStableUnderRetracts : (envelope.{v} H a b).IsStableUnderRetracts := by
-  unfold envelope
+  rw [envelope_eq_retractClosure]
   infer_instance
 
 /-- **Lemma 3.1(1)** (`lem:closures1`): the envelope is strictly full.
@@ -184,7 +189,7 @@ the smallest strictly full subcategory of $\mathcal{T}$ closed under these opera
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(strictly full)"]
 theorem envelope_isClosedUnderIsomorphisms : (envelope.{v} H a b).IsClosedUnderIsomorphisms := by
-  unfold envelope
+  rw [envelope_eq_retractClosure]
   infer_instance
 
 /-- **Lemma 3.1(1)** (`lem:closures1`): the envelope contains `H[a,b]`.
@@ -195,8 +200,12 @@ H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summ
 the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(contains H[a,b])"]
-theorem shiftInterval_le_envelope : shiftInterval H a b ≤ envelope.{v} H a b := fun X hX =>
+theorem shiftInterval_le_envelope : shiftInterval H a b ≤ envelope.{v} H a b := fun X hX ↦
   ObjectProperty.le_retractClosure _ X (Coprod.of_mem X hX)
+
+/-- The object `H` lies in `⟨H⟩^[0,0]`. -/
+lemma self_mem_envelope_zero : envelope.{v} H 0 0 H :=
+  shiftInterval_le_envelope H 0 0 H (shiftInterval_self H le_rfl le_rfl)
 
 /-- **Lemma 3.1(1)** (`lem:closures1`), minimality.
 

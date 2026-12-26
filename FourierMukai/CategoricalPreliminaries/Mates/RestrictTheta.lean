@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Restrict
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Restrict
 
 /-!
 # The base change map of a restricted pullback pseudofunctor, as a natural transformation
@@ -33,7 +35,7 @@ terms makes the kernel reduce the functors involved.  The file uses Mathlib alon
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction
 
@@ -62,7 +64,7 @@ transformations (GL26 Lemma-Definition 7.13, `def:upper_star_lower_star_bc`): `�
 restricted data is `thetaLift`.  Componentwise this is `Restriction.theta_app_hom`. -/
 theorem theta_eq_thetaLift (sq : CommSq p' q' q p) :
     R.restrict.toPullPushData.theta sq = R.thetaLift sq :=
-  NatTrans.ext (funext fun E => ObjectProperty.hom_ext _ (theta_app_hom R sq E))
+  NatTrans.ext (funext fun E ↦ ObjectProperty.hom_ext _ (theta_app_hom R sq E))
 
 /-- `θ_□` of the restriction equals a natural transformation `τ` between the restricted functors
 as soon as the components of `τ` are those of `θ_□` of `P`. -/
@@ -71,6 +73,6 @@ theorem theta_eq_of_app (sq : CommSq p' q' q p)
     (h : ∀ E : (R.prop X.obj).FullSubcategory,
       (P.toPullPushData.theta (commSq_hom sq)).app E.obj = (τ.app E).hom) :
     R.restrict.toPullPushData.theta sq = τ :=
-  NatTrans.ext (funext fun E => ObjectProperty.hom_ext _ ((theta_app_hom R sq E).trans (h E)))
+  NatTrans.ext (funext fun E ↦ ObjectProperty.hom_ext _ ((theta_app_hom R sq E).trans (h E)))
 
 end FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction

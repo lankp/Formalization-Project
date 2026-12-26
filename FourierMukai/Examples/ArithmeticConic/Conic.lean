@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.ArithmeticConic.Defs
-import FourierMukai.Examples.ArithmeticConic.RegularLocus
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConicCohomology
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConicLocal
-import StacksFrontier.RingTheory.RegularLocalRing.FlatLocalHom
+module
+
+public import FourierMukai.Examples.ArithmeticConic.Defs
+public import FourierMukai.Examples.ArithmeticConic.RegularLocus
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConicCohomology
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConicLocal
+public import StacksFrontier.RingTheory.RegularLocalRing.FlatLocalHom
 
 /-!
 # The conic `xy = 25z²` over `ℤ[√-3]`
@@ -39,7 +41,7 @@ In AxiomMath's notation `Y` is `Stacks.Models.GenusZero.conicScheme (25 : R)`, w
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory MvPolynomial Stacks.Models.GenusZero
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Group.Int.Defs
-import Mathlib.CategoryTheory.Shift.CommShift
+module
+
+public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.CategoryTheory.Shift.CommShift
 
 /-!
 # Functors that commute with shifts and morphisms `K⟦-1⟧ ⟶ K`
@@ -16,6 +18,8 @@ functor that commutes with the shifts respects this correspondence.
 
 * `CategoryTheory.Functor.map_shiftFunctorCompIsoId_inv_comp_shift`: the compatibility.
 -/
+
+public section
 
 namespace CategoryTheory.Functor
 

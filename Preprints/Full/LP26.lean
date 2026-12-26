@@ -58,7 +58,6 @@ attribute [local instance 10000]
   DerivedCategory.instAdditiveShiftFunctorInt DerivedCategory.instPretriangulated
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **Corollary 1.2** (`cor:weak_approx_spaces`): let `X` be a quasi-compact quasi-separated
 algebraic space.  Then $D_{\mathrm{qc},T}(X)$ is weakly approximable for every closed `T ⊆ |X|`
@@ -73,7 +72,7 @@ $S\subseteq |X|$ is a closed subset with quasi-compact complement.  Then
 $D_{\operatorname{qc},S}(X)$ is weakly approximable.  In particular, $D_{\operatorname{qc}}(X)$ is
 weakly approximable.  If $X$ is Noetherian, then $D_{\operatorname{qc},S}(X)$ is coherent. -/
 theorem cor_weak_approx_spaces (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqs : IsQuasiSeparatedSpace X) :
     (∀ T : Set (points B S hS X.1), IsClosed T → _root_.IsCompact Tᶜ →
         HasCoproducts.{u} (quasicoherentDerivedSupportedOn X T).FullSubcategory ∧
           IsWeaklyApproximable.{u}
@@ -81,7 +80,7 @@ theorem cor_weak_approx_spaces (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompa
       (HasCoproducts.{u} (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) ∧
         IsWeaklyApproximable.{u}
           (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)) ∧
-      (IsNoetherian B S hS hZ X.1 →
+      (IsNoetherian B S hS B.contains_terminal X.1 →
         ∀ T : Set (points B S hS X.1), IsClosed T → _root_.IsCompact Tᶜ →
           FourierMukai.WeakApproximability.IsCoherent.{u}
             (quasicoherentDerivedSupportedOn X T).FullSubcategory) := by
@@ -120,7 +119,7 @@ Source statement: Let $X$ be a quasi-compact and quasi-separated algebraic space
 compact object of $D_{\operatorname{qc}}(X)$, then there exists an integer $N$ such that
 $\operatorname{Hom}(G,G[n])=0$ for every $n>N$. -/
 theorem lem_compact_ext_vanishing (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G ⟶ G⟦n⟧, f = 0 := by
   sorry
@@ -133,7 +132,7 @@ Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space.  C
 $S\subseteq |X|$ closed with quasi-compact complement.  If $G^\prime$ is a compact object of
 $D_{\operatorname{qc},S}(X)$, then $\operatorname{Hom}(G^\prime,G^\prime[n])=0$ for $n\gg 0$. -/
 theorem lem_perf_vanishing (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (T : Set (points B S hS X.1))
+    (hXqs : IsQuasiSeparatedSpace X) (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : (quasicoherentDerivedSupportedOn X T).FullSubcategory) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
@@ -184,9 +183,9 @@ of quasi-compact quasi-separated algebraic spaces (here $j$ is an open immersion
 $Y$ satisfy (resp. standard) W.A., then so does $X$. -/
 theorem prop_A8 {X Y : AlgebraicSpaces B S hS} {U : Subfunctor X.1} (f : Y ⟶ X)
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 U f.hom)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y) :
     (SatisfiesWA (edsOpen B S hS hsq) → SatisfiesWA Y → SatisfiesWA X) ∧
       (SatisfiesStandardWA (edsOpen B S hS hsq) → SatisfiesStandardWA Y →
         SatisfiesStandardWA X) := by
@@ -208,13 +207,13 @@ $\mathcal{T}:=D_{\operatorname{qc},S}(X)$.  Then $\mathcal{T}^-_c$ consists of t
 $\mathcal{T}$ that are pseudocoherent in $D(X)$ and supported on $S$.  If $X$ is Noetherian,
 $\mathcal{T}^?_c = D^?_{\operatorname{coh},S}(X)$ for $?\in \{-,b\}$. -/
 theorem lem_characterize_T__c (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : SatisfiesStandardWA X)
+    (hXqs : IsQuasiSeparatedSpace X) (h : SatisfiesStandardWA X)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (t : Triangulated.TStructure (quasicoherentDerivedSupportedOn X T).FullSubcategory)
     (ht : InPreferredClass.{u} t) :
     (∀ E, minusC t (fun D ↦ IsCompactObject.{u} D) E ↔
         (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj) ∧
-      (IsNoetherian B S hS hZ X.1 → ∀ E,
+      (IsNoetherian B S hS B.contains_terminal X.1 → ∀ E,
         (minusC t (fun D ↦ IsCompactObject.{u} D) E ↔
           DerivedCategoryB.IsBoundedAbove E.obj.obj ∧ ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
             ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj

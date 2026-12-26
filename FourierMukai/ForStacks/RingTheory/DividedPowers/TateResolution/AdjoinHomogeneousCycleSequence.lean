@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycles
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycles
 
 /-!
 # Adjoining variables which kill an infinite sequence of cycles
@@ -41,6 +43,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 Tate resolution, divided power variable, exterior variable, direct limit
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 universe u v
@@ -61,12 +65,16 @@ theorem adjoinStage_eq (k : ℕ) : adjoinStage z k = A.adjoinCycles ((List.range
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [List.range_succ, List.map_append, List.map_singleton, adjoinCycles,
-      Under.adjoinList_concat, adjoinStage, ih]
+    rw [List.range_succ, List.map_append, List.map_singleton, adjoinCycles_concat,
+      adjoinStage, ih]
 
 /-- The inclusion of a stage in the next one, as an algebra over the stage. -/
-noncomputable abbrev adjoinStageStep (k : ℕ) : (adjoinStage z k).algebra.Under :=
+noncomputable def adjoinStageStep (k : ℕ) : (adjoinStage z k).algebra.Under :=
   (adjoinStage z k).algebra.adjoinCycle ((adjoinStage z k).mapCycle (z k))
+
+theorem adjoinStage_succ (k : ℕ) :
+    adjoinStage z (k + 1) = (adjoinStage z k).comp (adjoinStageStep z k) :=
+  rfl
 
 /-- The inclusion of a stage in the next one. -/
 noncomputable def adjoinStageMap (k : ℕ) :
@@ -83,13 +91,21 @@ theorem differential_adjoinStageMap (k : ℕ) (x : (adjoinStage z k).algebra.car
       adjoinStageMap z k ((adjoinStage z k).algebra.differential x) :=
   (adjoinStageStep z k).comm x
 
+theorem adjoinStageMap_hom (k : ℕ) (a : A.carrier) :
+    adjoinStageMap z k ((adjoinStage z k).hom a) = (adjoinStage z (k + 1)).hom a :=
+  rfl
+
 /-! ### The colimit -/
 
 /-- The map from a stage to the colimit. -/
-noncomputable abbrev adjoinStageInclusion (k : ℕ) :
+noncomputable def adjoinStageInclusion (k : ℕ) :
     (adjoinStage z k).algebra.carrier →ₐ[R]
       (colimit (adjoinStageMap_mem_grade z) (differential_adjoinStageMap z)).carrier :=
   colimitInclusion (fun k ↦ (adjoinStage z k).algebra) (adjoinStageMap z) k
+
+theorem adjoinStageInclusion_adjoinStageMap (k : ℕ) (x : (adjoinStage z k).algebra.carrier) :
+    adjoinStageInclusion z (k + 1) (adjoinStageMap z k x) = adjoinStageInclusion z k x :=
+  colimitInclusion_step _ (adjoinStageMap z) k x
 
 /-- The algebra $A\langle X \mid \partial(X) = z\rangle$ over `A`, for a sequence of cycles
 $z = z_0, z_1, \dots$: the colimit of the algebras $A\langle x_0, \dots, x_{k-1}\rangle$
@@ -104,7 +120,7 @@ theorem adjoinStageInclusion_hom (k : ℕ) (a : A.carrier) :
     adjoinStageInclusion z k ((adjoinStage z k).hom a) = (adjoinSequence z).hom a := by
   induction k with
   | zero => rfl
-  | succ k ih => exact (colimitInclusion_step _ (adjoinStageMap z) k _).trans ih
+  | succ k ih => exact (adjoinStageInclusion_adjoinStageMap z k _).trans ih
 
 /-- The map on homology from a stage to a later one. -/
 noncomputable def stageHomologyMap {k m : ℕ} (h : k ≤ m) (n : ℕ) :
@@ -135,10 +151,9 @@ theorem chainMap_adjoinStage_hom {k m : ℕ} (h : k ≤ m) (a : A.carrier) :
     chainMap (fun k ↦ (adjoinStage z k).algebra) (adjoinStageMap z) k m h
       ((adjoinStage z k).hom a) = (adjoinStage z m).hom a := by
   induction h with
-  | refl => rw [chainMap_self]; rfl
+  | refl => rw [chainMap_self, AlgHom.id_apply]
   | step h ih =>
-    rw [chainMap_succ _ _ h, AlgHom.comp_apply, ih]
-    rfl
+    rw [chainMap_succ _ _ h, AlgHom.comp_apply, ih, adjoinStageMap_hom]
 
 /-- If the class of a cycle `y` of a stage comes from $H(A)$ in the colimit, it comes from $H(A)$
 in a later stage. -/

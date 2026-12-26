@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.HochschildLocalization
-import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
-import FourierMukai.ForMathlib.Algebra.Module.EquivArrowCongr
-import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
+module
+
+public import FourierMukai.CompleteIntersection.HochschildLocalization
+public import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
+public import FourierMukai.ForMathlib.Algebra.Module.EquivArrowCongr
+public import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
 
 /-!
 # The action of the sections of $\mathcal{V}$ on the sheaves Ext over an affine open subset
@@ -15,8 +17,8 @@ Let $f \colon X \to \operatorname{Spec}(k)$ be separated and locally of finite t
 Noetherian ring, $\mathcal{V}$ the module of [Lan26l, Lemma 5.2] (`lem:global_hoch`) and $E, F \in
 D^b_{\mathrm{coh}}(X)$.  Over an affine open subset $U$, the sections of $\mathcal{V}$ act on those
 of $\mathcal{E}xt^q(E, F)$ with values in those of $\mathcal{E}xt^{q + 2}(E, F)$, through the
-isomorphisms (5.1), (2.3) and the action of [Lan26l, Lemma 4.2] (`lem:central`).  These actions are
-compatible with restriction.
+isomorphisms (5.1), (2.3) and the action of [Lan26l, Lemma 4.2] (`lem:central`).  If
+$\mathcal{O}(U)$ is flat over `k`, these actions are compatible with restriction.
 
 ## Main definitions
 
@@ -31,6 +33,8 @@ compatible with restriction.
 
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 -/
+
+@[expose] public section
 
 open CochainComplex.DerivedExtensionScalars
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry TensorProduct
@@ -132,10 +136,10 @@ variable {k R R' : Type u} [CommRing k] [CommRing R] [CommRing R'] [Algebra k R]
   (hE : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) E)
   (hF : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) F)
 
-/-- The action of the sections of $\mathcal{V}$ on those of the sheaves $\mathcal{E}xt^q(E, F)$ is
-compatible with the restriction from $U = \operatorname{Spec}(R)$ to a smaller affine open subset
-$U' = \operatorname{Spec}(R')$, for example $R' = R_s$: the localization of $\xi
-\otimes^{\mathbf{L}}_R E_U$ is the action of the localized class
+/-- Let $R$ be flat over $k$.  The action of the sections of $\mathcal{V}$ on those of the sheaves
+$\mathcal{E}xt^q(E, F)$ is compatible with the restriction from $U = \operatorname{Spec}(R)$ to a
+smaller affine open subset $U' = \operatorname{Spec}(R')$, for example $R' = R_s$: the localization
+of $\xi \otimes^{\mathbf{L}}_R E_U$ is the action of the localized class
 (`extendScalars_map_diagonalOperator_localizedMorphism`), and the restriction of sections of
 $\mathcal{E}xt^q(E, F)$ is base change (`globalSectionsDerivedSheafExtLinearEquiv_restrict`). -/
 theorem sectionsChartRestrict_sheafExtChartSMul (q : ℤ) (v σ) :

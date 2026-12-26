@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.LinearAlgebra.Basis.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.LinearAlgebra.Basis.Basic
 
 /-!
 # A basis of the kernel of a linear form
@@ -19,6 +21,8 @@ basis of the kernel of `φ`.
 * `Module.Basis.exists_basis_of_map_eq_sub`: the statement above, for a module mapping injectively
   into the kernel.
 -/
+
+public section
 
 namespace Module.Basis
 
@@ -39,7 +43,6 @@ theorem exists_basis_of_map_eq_sub (b : Basis (Fin (n + 1)) R F) (φ : F →ₗ[
     simp only [map_sum, map_smul, hm, smul_sub, Finset.sum_sub_distrib, Finset.sum_smul, smul_smul]
   have hrepr (c : Fin n → R) (r : R) (j : Fin n) :
       b.repr (∑ k, c k • b (i.succAbove k) - r • b i) (i.succAbove j) = c j := by
-    classical
     simp [Finsupp.single_apply, Fin.succAbove_ne]
   refine ⟨Basis.mk (v := m) (Fintype.linearIndependent_iff.2 fun c hc j ↦ ?_) fun x _ ↦ ?_,
     fun j ↦ by simp⟩

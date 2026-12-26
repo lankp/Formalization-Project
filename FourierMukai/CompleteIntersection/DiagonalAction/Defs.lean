@@ -3,20 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
-import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShiftTwo
-import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
-import FourierMukai.Tags.Attribute
-import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Mathlib.RingTheory.TensorProduct.Maps
-import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
-import StacksFrontier.Homology.KFlat.BaseChange
-import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
-import StacksFrontier.Homology.TensorComplex.SingleTensor
-import StacksFrontier.Homology.Tor.DerivedExtensionScalarsCongr
-import StacksFrontier.Homology.Tor.DerivedTensor
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShiftTwo
+public import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.RingTheory.TensorProduct.Maps
+public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
+public import StacksFrontier.Homology.KFlat.BaseChange
+public import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
+public import StacksFrontier.Homology.TensorComplex.SingleTensor
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalarsCongr
+public import StacksFrontier.Homology.Tor.DerivedTensor
 
 /-!
 # The action of the diagonal bimodule on the derived category: definitions
@@ -52,6 +54,8 @@ it is one when `M` is K-flat and every complex has a K-flat resolution (Stacks 0
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -203,15 +207,16 @@ def restrictTensorDiagonalExtendComplexIso :
     (congrArg AlgHom.toRingHom Algebra.TensorProduct.lmul'_comp_includeRight)
     (congrArg AlgHom.toRingHom Algebra.TensorProduct.lmul'_comp_includeLeft) (ComplexShape.up ℤ)
 
-/-- The functor `M ↦ R ⊗ᴸ_R M`, written as a composite of three functors. -/
+/-- The functor `M ↦ R ⊗ᴸ_R M`, written as a composite of three functors.  An abbreviation, so that
+the shift of the composite and its description on complexes apply. -/
 abbrev tensorDiagonal :
     DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R) :=
   (totalDerivedExtensionScalars.{u, u, u} ι₂).functor ⋙
     (canonicalDerivedTensorProductFunctor (R ⊗[k] R)).obj (diagonal k R) ⋙
     (ModuleCat.restrictScalars ι₁).mapDerivedCategory
 
-/-- The first step of `tensorDiagonalComparison`: derived extension of scalars is compared with
-the termwise one. -/
+/-- The canonical morphism from `R ⊗ᴸ_R M` to the derived tensor product of the diagonal bimodule
+with the termwise extension of scalars of `M` along `ι₂`, over `R ⊗[k] R`. -/
 def tensorDiagonalComparisonExtend :
     DerivedCategory.Q ⋙ tensorDiagonal k R ⟶
       (ModuleCat.extendScalars ι₂).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -221,8 +226,8 @@ def tensorDiagonalComparisonExtend :
   (Functor.associator _ _ _).inv ≫ Functor.whiskerRight (extendScalarsComparison ι₂) _ ≫
     (Functor.associator _ _ _).hom
 
-/-- The second step of `tensorDiagonalComparison`: the derived tensor product with the diagonal
-bimodule is compared with the termwise one, and restriction of scalars is computed termwise. -/
+/-- The canonical morphism from the derived tensor product with the diagonal bimodule to the
+termwise one, with scalars restricted along `ι₁`. -/
 def tensorDiagonalComparisonTensor :
     DerivedCategory.Q ⋙ (canonicalDerivedTensorProductFunctor (R ⊗[k] R)).obj (diagonal k R) ⋙
         (ModuleCat.restrictScalars ι₁).mapDerivedCategory ⟶

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
-import Mathlib.RingTheory.LocalRing.Module
-import StacksFrontier.Homology.KunnethTopDegree
-import StacksFrontier.Homology.Tor.DerivedTensorProductIsLE
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
+public import Mathlib.RingTheory.LocalRing.Module
+public import StacksFrontier.Homology.KunnethTopDegree
+public import StacksFrontier.Homology.Tor.DerivedTensorProductIsLE
 
 /-!
 # The top degree of a derived tensor product over a local ring
@@ -39,15 +41,15 @@ Stacks 068H, over an arbitrary commutative ring; the derived tensor product is A
 derived tensor product, local ring, Künneth formula
 -/
 
+public section
+
 open CategoryTheory Limits MonoidalCategory
 open scoped TensorProduct
 
 universe u v w
 
-/-- The tensor product of two nonzero finite modules `M`, `N` over a local ring with residue field
-$\kappa$ is nonzero: $(M \otimes N) \otimes \kappa$ is the tensor product of the nonzero
-$\kappa$-vector spaces $M \otimes \kappa$ and $N \otimes \kappa$ (Nakayama's lemma, Stacks 07RC,
-Mathlib's `IsLocalRing.subsingleton_tensorProduct`). -/
+/-- The tensor product of two nonzero finite modules `M`, `N` over a local ring is nonzero
+(Nakayama's lemma, Stacks 07RC, Mathlib's `IsLocalRing.subsingleton_tensorProduct`). -/
 theorem IsLocalRing.nontrivial_tensorProduct {R : Type u} [CommRing R] [IsLocalRing R]
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] [Nontrivial M]
     (N : Type w) [AddCommGroup N] [Module R N] [Module.Finite R N] [Nontrivial N] :

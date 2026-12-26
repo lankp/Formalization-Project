@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.DerivedComparison
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.DerivedComparison
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 
 /-!
 # The bounded derived category of coherent modules and `DbCoh`
@@ -27,7 +29,7 @@ For a Noetherian algebraic space `X`, the canonical functor from the bounded der
 * [Stacks Project, Tag 08IK](https://stacks.math.columbia.edu/tag/08IK)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -44,7 +46,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} {hZ : B.Contains (⊤_ Scheme.{u})} (hX : IsNoetherianSpace hZ X)
+  {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
 
 /-- The canonical functor `Dᵇ(coh(X)) ⥤ DbCoh X` for a Noetherian algebraic space `X`: the
 functor `cohDerivedBounded X`, with target read through Stacks 08IK
@@ -53,7 +55,7 @@ def cohDerivedBoundedToDbCoh :
     DerivedCategory.Bounded (CoherentModules.{u, u} B S hS X.1 X.2) ⥤
       (DbCoh X).FullSubcategory :=
   (DbCoh X).lift (cohDerivedBounded X ⋙ ObjectProperty.ι _) fun K ↦
-    (dbCoh_iff_of_isNoetherian hZ hX _).2 ((cohDerivedBounded X).obj K).property
+    (dbCoh_iff_of_isNoetherian hX _).2 ((cohDerivedBounded X).obj K).property
 
 /-- For a Noetherian algebraic space `X`, the canonical functor `Dᵇ(coh(X)) ⥤ DbCoh X` is an
 equivalence: [Lan26g, Lemma 4.7] (`isEquivalence_cohDerivedBounded`) and Stacks 08IK
@@ -68,7 +70,7 @@ theorem isEquivalence_cohDerivedBoundedToDbCoh :
       (cohDerivedBounded X ⋙ ObjectProperty.ι _).map_injective (congrArg (fun q ↦ q.hom) h)
     essSurj.mem_essImage K :=
       have ⟨Y, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F := cohDerivedBounded X)
-        ⟨K.obj, (dbCoh_iff_of_isNoetherian hZ hX _).1 K.property⟩
+        ⟨K.obj, (dbCoh_iff_of_isNoetherian hX _).1 K.property⟩
       ⟨Y, ⟨ObjectProperty.isoMk _ ((ObjectProperty.ι _).mapIso e)⟩⟩ }
 
 end FourierMukai.AlgebraicSpace

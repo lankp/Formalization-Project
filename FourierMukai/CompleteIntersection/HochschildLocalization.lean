@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.HochschildSheafSections
-import FourierMukai.CompleteIntersection.OperatorLocalization
-import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
-import FourierMukai.ForMathlib.RingTheory.Localization.TensorProductAway
-import FourierMukai.ForStacks.Homology.HomComplex.HomFlatBaseChange
+module
+
+public import FourierMukai.CompleteIntersection.HochschildSheafSections
+public import FourierMukai.CompleteIntersection.OperatorLocalization
+public import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
+public import FourierMukai.ForMathlib.RingTheory.Localization.TensorProductAway
+public import FourierMukai.ForStacks.Homology.HomComplex.HomFlatBaseChange
 
 /-!
 # Localization of the classes in $\operatorname{Ext}_{R \otimes_k R}(R, R)$
@@ -36,8 +38,10 @@ $D(s)$.
 * [Stacks, Tag 0A6A]
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
-open TensorProduct hiding diagonalModule
+open scoped TensorProduct
 open CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
 open ModuleCat.Algebra Stacks.DerivedHom.BaseChangeIso
 

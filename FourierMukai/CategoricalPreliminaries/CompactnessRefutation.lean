@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.CompactGeneration
-import FourierMukai.WeakApproximability.CompactThick
+module
+
+public import FourierMukai.CategoricalPreliminaries.CompactGeneration
+public import FourierMukai.WeakApproximability.CompactThick
 
 /-!
 # The `Type`-valued compactness `FourierMukai.CategoricalPreliminaries.IsCompact` is never
@@ -15,9 +17,8 @@ satisfied
 `Hom(X, -)` preserve coproducts indexed by `Type w`.  A coproduct in `Type` is a disjoint union, so
 in any category with zero morphisms and a zero object this fails for every `X`: the coproduct
 `0 ⨿ 0 ≅ 0` indexed by `ULift Bool` would have to be sent to a two-element set, but `Hom(X, 0)` is a
-singleton (`not_isCompact_of_hasZeroObject`). This `Type`-valued notion (`IsCoproductCompact` in
-`FourierMukai/WeakApproximability/Basic.lean`) is strictly stronger than GL26's additive compactness
-`IsCompactAb`.
+singleton (`not_isCompact_of_hasZeroObject`). The compactness of [GL26] is the additive one,
+`FourierMukai.WeakApproximability.IsCompactAb`.
 
 ## Compactness in Lemmas 2.4 and 2.5
 
@@ -39,7 +40,7 @@ of Lemmas 2.4 and 2.5 is GL26's additive one:
   `FourierMukai/WeakApproximability/Affine/ModuleWeakApproximability.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries
 
@@ -55,18 +56,18 @@ theorem not_isCompact_of_hasZeroObject {C : Type u} [Category.{v} C] [HasZeroMor
   open ZeroObject in
   intro h
   let J : Type w := ULift.{w} Bool
-  let K : Discrete J ⥤ C := Discrete.functor (fun _ => (0 : C))
+  let K : Discrete J ⥤ C := Discrete.functor (fun _ ↦ (0 : C))
   have hK := h J K
-  let c : Cocone K := ⟨0, Discrete.natTrans (fun _ => 0)⟩
+  let c : Cocone K := ⟨0, Discrete.natTrans (fun _ ↦ 0)⟩
   have hc : IsColimit c := by
-    refine ⟨fun s => 0, fun s j => ?_, fun s m _ => ?_⟩
+    refine ⟨fun s ↦ 0, fun s j ↦ ?_, fun s m _ ↦ ?_⟩
     · exact (isZero_zero C).eq_of_src _ _
     · exact (isZero_zero C).eq_of_src _ _
   have hc' := isColimitOfPreserves (coyoneda.obj (Opposite.op X)) hc
   -- map the image cocone to `ULift Bool`, sending the `j`-th summand to `j`
   let s : Cocone (K ⋙ coyoneda.obj (Opposite.op X)) :=
-    ⟨ULift.{v} Bool, Discrete.natTrans (fun j => TypeCat.ofHom (fun _ => ULift.up j.as.down))⟩
-  have hfac := fun j : Discrete J => ConcreteCategory.congr_hom (hc'.fac s j) (0 : X ⟶ K.obj j)
+    ⟨ULift.{v} Bool, Discrete.natTrans (fun j ↦ TypeCat.ofHom (fun _ ↦ ULift.up j.as.down))⟩
+  have hfac := fun j : Discrete J ↦ ConcreteCategory.congr_hom (hc'.fac s j) (0 : X ⟶ K.obj j)
   have h0 := hfac ⟨ULift.up false⟩
   have h1 := hfac ⟨ULift.up true⟩
   simp only [Functor.comp_obj, Functor.flip_obj_obj, yoneda_obj_obj, Functor.const_obj_obj,

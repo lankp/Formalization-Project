@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.AffineBaseChange.Basic
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.QcqsCompactGeneration
-import StacksFrontier.AlgebraicGeometry.HigherDirectImage.Basic
+module
+
+public import StacksFrontier.AlgebraicGeometry.AffineBaseChange.Basic
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.QcqsCompactGeneration
+public import StacksFrontier.AlgebraicGeometry.HigherDirectImage.Basic
 
 /-!
 # Isomorphisms of quasi-coherent modules on an affine open cover
@@ -25,6 +27,8 @@ over the members of an affine open cover.
 
 quasi-coherent module, affine open cover
 -/
+
+public section
 
 open CategoryTheory Opposite
 

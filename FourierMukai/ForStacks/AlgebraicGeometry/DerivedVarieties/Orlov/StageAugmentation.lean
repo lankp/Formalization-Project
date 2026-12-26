@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.PostnikovComparison
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
-import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CoherentTracePairing
-import StacksFrontier.AlgebraicGeometry.Perfect.PseudoCoherentComplex.PerfectBoundedCoherent
-import StacksFrontier.AlgebraicGeometry.ProperCoherentImage.Basic
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.PostnikovComparison
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
+public import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CoherentTracePairing
+public import StacksFrontier.AlgebraicGeometry.Perfect.PseudoCoherentComplex.PerfectBoundedCoherent
+public import StacksFrontier.AlgebraicGeometry.ProperCoherentImage.Basic
 
 /-!
 # The augmentation of the stages of the resolution of the diagonal
@@ -26,6 +28,8 @@ isomorphism `Ψ'_K(𝒪_Δ) ≅ K` give a morphism `Ψ'_K(Mₘ[m]) ⟶ K`, natur
 
 * [Bal09, Lemma 7.7]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.DerivedTensor.RingedSite

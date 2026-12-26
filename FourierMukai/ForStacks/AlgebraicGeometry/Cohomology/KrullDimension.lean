@@ -3,14 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
-import StacksFrontier.CategoryTheory.Sites.GlobalSections.CohomologyAtTheTerminalObject
-import StacksFrontier.Homology.DerivedIndexing.Basic
-import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.CohomologyPresheafComparison
-import StacksFrontier.Topology.Sheaves.Cohomology.Vanishing.SpectralSpaces
+module
+
+public import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
+public import StacksFrontier.CategoryTheory.Sites.GlobalSections.CohomologyAtTheTerminalObject
+public import StacksFrontier.Homology.DerivedIndexing.Basic
+public import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.CohomologyPresheafComparison
+public import StacksFrontier.Topology.Sheaves.Cohomology.Vanishing.SpectralSpaces
 
 /-!
 # Cohomology of modules above the Krull dimension
+
+The analogue of Grothendieck's vanishing theorem for quasi-compact and quasi-separated schemes,
+which need not be Noetherian.
 
 ## Main results
 
@@ -26,6 +32,8 @@ The derived categories are the standard model.
 
 * [Stacks, Tag 0A3G]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.Cohomology.FilteredComplex

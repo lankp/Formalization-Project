@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
-import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.Telescope
-import FourierMukai.ForStacks.Algebra.Homology.StupidTruncation
-import FourierMukai.WeakApproximability.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
+public import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.Telescope
+public import FourierMukai.ForStacks.Algebra.Homology.StupidTruncation
+public import FourierMukai.WeakApproximability.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 
 /-!
 # Complexes in a coproduct and extension closure
@@ -41,7 +43,7 @@ The brutal truncations are AxiomMath's (`StacksDraft.StupidTruncation`, StacksFr
   projectives in degrees `≤ 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability
 
@@ -65,8 +67,8 @@ theorem coprod_Q_coproductComplex {ι : Type w'} [Small.{w} ι] [HasCoproductsOf
     [∀ i, (K i).IsKProjective]
     (hK : ∀ i, Coprod.{w} S (DerivedCategory.Q.obj (K i))) :
     Coprod.{w} S (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) := by
-  let pres : ColimitPresentation (Discrete ι)
-      (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) :=
+  rw [← DerivedCategory.coproductCofan_pt]
+  let pres : ColimitPresentation (Discrete ι) (DerivedCategory.coproductCofan K).pt :=
     { diag := Discrete.functor (fun i ↦ DerivedCategory.Q.obj (K i))
       ι := (DerivedCategory.coproductCofan K).ι
       isColimit := DerivedCategory.isColimitCoproductCofan K }
@@ -78,7 +80,7 @@ theorem coprod_Q_coproductComplex {ι : Type w'} [Small.{w} ι] [HasCoproductsOf
 lies in `Coprod S` when the terms of the sequence do and `Coprod S` is stable under the shift by
 one. -/
 theorem coprod_Q_pt_of_telescope (S : ObjectProperty (DerivedCategory C))
-    [HasCoproductsOfShape ℕ C] [HasColimitsOfShape ℕ C]
+    [HasCoproductsOfShape ℕ C]
     (P : ℕ ⥤ CochainComplex C ℤ) (c : Cocone P) (hc : IsColimit c)
     [∀ n, (P.obj n).IsKProjective]
     (q : ∀ n i, (P.obj (n + 1)).X i ⟶ (P.obj n).X i)
@@ -124,7 +126,7 @@ end Derived
 /-- A complex of projectives in degrees `≤ 0` lies in `Coprod S` when its terms, placed in their
 degrees, do and `Coprod S` is stable under the shift by one. -/
 theorem coprod_Q_obj_projective_of_isStrictlyLE_zero [HasDerivedCategory.{w} C]
-    [HasCoproductsOfShape ℕ C] [HasColimitsOfShape ℕ C] (K : CochainComplex C ℤ)
+    [HasCoproductsOfShape ℕ C] (K : CochainComplex C ℤ)
     (S : ObjectProperty (DerivedCategory C)) [K.IsStrictlyLE 0] [∀ i, Projective (K.X i)]
     (hterm : ∀ i : ℤ, i ≤ 0 →
       Coprod.{w} S (DerivedCategory.Q.obj ((single C (.up ℤ) i).obj (K.X i))))

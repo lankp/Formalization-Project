@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.Examples.EllipticFibration.IdealSheafResults
-import FourierMukai.Examples.EllipticFibration.TrivialDualizingSheaf
-import FourierMukai.ForMathlib.AlgebraicGeometry.Fiber
-import FourierMukai.ForMathlib.AlgebraicGeometry.SpecInt
-import FourierMukai.ForMathlib.Topology.KrullDimension
-import FourierMukai.ForStacks.AlgebraicGeometry.ProperFlatModel
-import FourierMukai.Invariance.RelativelyPerfectFree
-import FourierMukai.Openness.FourierMukaiLocus
-import FourierMukai.Openness.Locus.UnboundedCounterexample
-import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.FiniteOverSmooth.EtaleLocalStructure
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.Examples.EllipticFibration.IdealSheafResults
+public import FourierMukai.Examples.EllipticFibration.TrivialDualizingSheaf
+public import FourierMukai.ForMathlib.AlgebraicGeometry.Fiber
+public import FourierMukai.ForMathlib.AlgebraicGeometry.SpecInt
+public import FourierMukai.ForMathlib.Topology.KrullDimension
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProperFlatModel
+public import FourierMukai.Invariance.RelativelyPerfectFree
+public import FourierMukai.Openness.FourierMukaiLocus
+public import FourierMukai.Openness.Locus.UnboundedCounterexample
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.FiniteOverSmooth.EtaleLocalStructure
 
 /-!
 # Families of curves whose generic fibre is an elliptic curve
@@ -44,7 +46,7 @@ of `Φ` modulo all but finitely many primes is an autoequivalence.
 * [Liu02, Section 10.1.1]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -60,8 +62,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -74,7 +74,6 @@ theorem isGenusOneCurve_of_smooth {k : Type u} [Field k] {C : Scheme.{u}} (c : C
   exact ⟨(geometricallyIntegral_and_isGorenstein_of_smooth c).1, hd, hg⟩
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- The morphism of algebraic spaces given by a field-valued point of a scheme is the one induced
 by the morphism of schemes. -/
@@ -109,7 +108,7 @@ theorem isEllipticFibration_pullback_snd_hom
       (((BigFppfOver.toScheme B S hS).obj X).fromSpecResidueField s))
     (hc : IsGenusOneCurve c) (x : Representative (schemeSpace X))
     (hx : schemePointsHomeomorph B S hS X x.point = s) :
-    IsEllipticFibration hZ (pullback.snd (schemeSpaceMap p) x.hom) := by
+    IsEllipticFibration (pullback.snd (schemeSpaceMap p) x.hom) := by
   let T := x.siteObject B S hS (yoneda.obj X)
   let ξ : T ⟶ X := x.value
   have sqW : IsPullback (pullback.fst p ξ) (pullback.snd p ξ) p ξ := .of_hasPullback p ξ
@@ -123,7 +122,7 @@ theorem isEllipticFibration_pullback_snd_hom
   have hπ : IsGenusOneCurve π := hc.of_isPullback c x.carrier _ _ sqb
   have : GeometricallyIntegral π := hπ.1
   have := (geometricallyIntegral_and_isGorenstein_of_smooth π).2
-  have h := isEllipticFibration_schemeSpaceMap (hS := hS) (hZ := hZ) (hk := x.contained)
+  have h := isEllipticFibration_schemeSpaceMap (hS := hS) (hk := x.contained)
     (σ := x.toBase) (pullback.snd p ξ) hπ
   have sqS := isPullback_schemeSpaceMap sqW
   rw [hom_eq_schemeSpaceMap]
@@ -134,7 +133,6 @@ theorem isEllipticFibration_pullback_snd_hom
 variable [IsProper ((BigFppfOver.toScheme B S hS).map p)]
   [Flat ((BigFppfOver.toScheme B S hS).map p)]
 
-include hZ in
 /-- For the kernel `𝓘_Δ` of a proper flat morphism of schemes, the fibre at
 a field-valued point is an equivalence on `D_qc` if and only if it is one on `D^b_coh`. -/
 theorem isEquivalenceOn_fibreTransform_idealSheaf_iff (x : Representative (schemeSpace X)) :
@@ -147,19 +145,18 @@ theorem isEquivalenceOn_fibreTransform_idealSheaf_iff (x : Representative (schem
   have hp : IsProperHom (schemeSpaceMap p) := (isProper_yoneda_map_iff p).2 ‹_›
   have hfl : IsFlatHom (schemeSpaceMap p) := isFlat_yoneda_map B S hS p ‹_›
   have hp' : IsProperHom (pullback.snd (schemeSpaceMap p) x.hom) := BaseChange.isProperHom_snd hp
-  have hx : IsNoetherianSpace hZ x.space := BaseChange.isNoetherianSpace_space hZ x
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hx hp'
+  have hx : IsNoetherianSpace x.space := BaseChange.isNoetherianSpace_space x
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom _ hx hp'
   obtain ⟨e⟩ := nonempty_baseChangeKernel_idealSheaf_iso (schemeSpaceMap p) x.hom hp hfl
   obtain ⟨i⟩ := nonempty_diagIdeal_iso _ hp'
   have hK : DbCoh _ (IntegralTransform.baseChangeKernel (schemeSpaceMap p) (schemeSpaceMap p) x.hom
       (idealSheaf (schemeSpaceMap p))) :=
-    (DbCoh _).prop_of_iso (i ≪≫ e.symm) (dbCoh_diagIdeal hZ _ hx hp')
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY
+    (DbCoh _).prop_of_iso (i ≪≫ e.symm) (dbCoh_diagIdeal _ hx hp')
+  have hW := BaseChange.isNoetherianSpace_of_isProperHom _ hY
     (BaseChange.isProperHom_fst (f₁ := pullback.snd (schemeSpaceMap p) x.hom) hp')
-  exact (Invariance.isEquivalenceOn_transformOver_tfae hZ _ _ hY hY hp' hp'
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2)).out 1 3
+  exact (Invariance.isEquivalenceOn_transformOver_tfae _ _ hY hY hp' hp'
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2)).out 1 3
 
-include hZ in
 /-- The fibre of `Φ_{𝓘_Δ}` at a point with a smooth genus one fibre is an autoequivalence of
 `D_qc` and of `D^b_coh`. -/
 theorem isEquivalenceOn_fibreTransform_idealSheaf
@@ -175,11 +172,11 @@ theorem isEquivalenceOn_fibreTransform_idealSheaf
         x.hom (idealSheaf (schemeSpaceMap p))) := by
   have hp : IsProperHom (schemeSpaceMap p) := (isProper_yoneda_map_iff p).2 ‹_›
   have hfl : IsFlatHom (schemeSpaceMap p) := isFlat_yoneda_map B S hS p ‹_›
-  have hf := isEllipticFibration_pullback_snd_hom (hZ := hZ) p sq hc x hx
+  have hf := isEllipticFibration_pullback_snd_hom p sq hc x hx
   obtain ⟨e⟩ := nonempty_baseChangeKernel_idealSheaf_iso (schemeSpaceMap p) x.hom hp hfl
   have h := isEquivalenceOn_transformOver_of_iso _ _ e.symm
-    (isEquivalenceOn_transformOver_idealSheaf hZ _ hf)
-  exact ⟨(isEquivalenceOn_fibreTransform_idealSheaf_iff (hZ := hZ) p x).2 h, h⟩
+    (isEquivalenceOn_transformOver_idealSheaf _ hf)
+  exact ⟨(isEquivalenceOn_fibreTransform_idealSheaf_iff p x).2 h, h⟩
 
 end Fibre
 
@@ -192,7 +189,6 @@ variable {X Y : BigFppfOver B S hS} (p : Y ⟶ X) [IsIntegral ((BigFppfOver.toSc
   {c : C ⟶ Spec (.of (((BigFppfOver.toScheme B S hS).obj X).residueField (genericPoint _)))}
   [Smooth c] [IsProper c] [GeometricallyConnected c]
 
-include hZ in
 /-- **Example 1.8** (`ex:generic_elliptic_fibration`), the locus: let `f : Y ⟶ X` be a proper flat
 morphism to an integral Noetherian scheme of dimension at most one, whose fibre over the generic
 point `η` is a smooth proper geometrically connected curve of genus one over `κ(η)`.  Then the
@@ -223,15 +219,15 @@ theorem isOpen_FMLocus_idealSheaf_of_genericFibre
   let h := schemePointsHomeomorph B S hS X
   have hF : IsProperHom F := (isProper_yoneda_map_iff p).2 ‹_›
   have hfl : IsFlatHom F := isFlat_yoneda_map B S hS p ‹_›
-  have hN : IsNoetherianSpace hZ (schemeSpace X) :=
-    AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (hZ := hZ) X
+  have hN : IsNoetherianSpace (schemeSpace X) :=
+    AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian X
   have hK : DbCoh _ (idealSheaf F) :=
-    (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal hZ F hN hF)
+    (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal F hN hF)
   have hfib (x : Representative (schemeSpace X)) (hx : x.Represents η) :=
-    isEquivalenceOn_fibreTransform_idealSheaf (hZ := hZ) p sq (isGenusOneCurve_of_smooth c hd hg)
+    isEquivalenceOn_fibreTransform_idealSheaf p sq (isGenusOneCurve_of_smooth c hd hg)
       x ((congrArg h hx).trans (h.apply_symm_apply _))
   have hopen : IsOpen (FMLocus F F (idealSheaf F)) :=
-    (Openness.isOpen_FMLocus_fmLocus_and_preimage_eq hZ F F hN hF hfl hF hfl _ hK).1.1
+    (Openness.isOpen_FMLocus_fmLocus_and_preimage_eq F F hN hF hfl hF hfl _ hK).1.1
   have hη : η ∈ FMLocus F F (idealSheaf F) := by
     obtain ⟨x, hx⟩ := Representative.exists_represents (X := schemeSpace X) η
     exact ⟨x, hx, (hfib x hx).1⟩
@@ -248,16 +244,16 @@ section Int
 open FourierMukai.BaseChange
 
 /-- The point `(ℓ)` of `|Spec ℤ|` determines the prime number `ℓ`. -/
-theorem primeFieldPoint_injective (hZ : B.Contains (⊤_ Scheme.{u})) :
+theorem primeFieldPoint_injective (B : BigFppfSite.{u}) :
     Function.Injective fun ℓ : Nat.Primes ↦
       have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
-      primeFieldPoint hZ (ℓ : ℕ) := by
+      primeFieldPoint B (ℓ : ℕ) := by
   intro ℓ m h
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
   have : Fact (m : ℕ).Prime := ⟨m.2⟩
-  obtain ⟨x, hx⟩ := Representative.exists_represents (primeFieldPoint hZ (ℓ : ℕ))
-  have h₁ : ((ℓ : ℕ) : x.carrier) = 0 := (represents_primeFieldPoint_iff hZ _ x).1 hx
-  have h₂ : ((m : ℕ) : x.carrier) = 0 := (represents_primeFieldPoint_iff hZ _ x).1 (hx.trans h)
+  obtain ⟨x, hx⟩ := Representative.exists_represents (primeFieldPoint B (ℓ : ℕ))
+  have h₁ : ((ℓ : ℕ) : x.carrier) = 0 := (represents_primeFieldPoint_iff B _ x).1 hx
+  have h₂ : ((m : ℕ) : x.carrier) = 0 := (represents_primeFieldPoint_iff B _ x).1 (hx.trans h)
   by_contra hne
   have hc := (Nat.coprime_primes ℓ.2 m.2).2 fun e ↦ hne (Subtype.ext e)
   exact one_ne_zero (α := x.carrier) (by
@@ -265,14 +261,15 @@ theorem primeFieldPoint_injective (hZ : B.Contains (⊤_ Scheme.{u})) :
       congrArg (Int.cast : ℤ → x.carrier) (Nat.gcd_eq_gcd_ab ℓ m))
 
 /-- The point `(ℓ)` of `|Spec ℤ|` is closed. -/
-theorem isClosedPt_primeFieldPoint (hZ : B.Contains (⊤_ Scheme.{u})) (ℓ : ℕ) [Fact ℓ.Prime] :
-    IsClosedPt (primeFieldPoint hZ ℓ) := by
-  let i := (BigFppfOver.toScheme B _ hZ).map (primeFieldObjectHom hZ ℓ)
+theorem isClosedPt_primeFieldPoint (B : BigFppfSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] :
+    IsClosedPt (primeFieldPoint B ℓ) := by
+  let i := (BigFppfOver.toScheme B _ B.contains_terminal).map (primeFieldObjectHom B ℓ)
   have : IsClosedImmersion i := by
     rw [show i = terminal.from (Spec (.of (PrimeField.{u} ℓ))) from terminal.hom_ext _ _]
     exact isClosedImmersion_terminal_from_spec_zmod ℓ
-  let h := schemePointsHomeomorph B _ hZ (specIntObject hZ)
-  have hr : h '' {primeFieldPoint hZ ℓ} = Set.range i := by
+  let h := schemePointsHomeomorph B _ B.contains_terminal
+    (AlgebraicSpace.baseObject B _ B.contains_terminal)
+  have hr : h '' {primeFieldPoint B ℓ} = Set.range i := by
     have : Subsingleton (Spec (.of (PrimeField.{u} ℓ))) :=
       inferInstanceAs (Subsingleton (PrimeSpectrum (PrimeField.{u} ℓ)))
     rw [Set.image_singleton]
@@ -283,26 +280,31 @@ theorem isClosedPt_primeFieldPoint (hZ : B.Contains (⊤_ Scheme.{u})) (ℓ : �
 /-- Let `f : Y ⟶ Spec ℤ` be a proper flat morphism whose generic fibre is a smooth proper
 geometrically connected curve of genus one.  The prime numbers `ℓ` for which `(ℓ)` is not in the
 Fourier–Mukai locus of the ideal sheaf of the diagonal are finite in number. -/
-theorem finite_setOf_primeFieldPoint_notMem_FMLocus (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y : BigFppfOver B (⊤_ Scheme.{u}) hZ} (p : Y ⟶ specIntObject hZ)
-    [IsProper ((BigFppfOver.toScheme B _ hZ).map p)] [Flat ((BigFppfOver.toScheme B _ hZ).map p)]
-    {C : Scheme.{u}} {q : C ⟶ (BigFppfOver.toScheme B _ hZ).obj Y}
+theorem finite_setOf_primeFieldPoint_notMem_FMLocus
+    {Y : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
+    (p : Y ⟶ AlgebraicSpace.baseObject B _ B.contains_terminal)
+    [IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
+    [Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
+    {C : Scheme.{u}} {q : C ⟶ (BigFppfOver.toScheme B _ B.contains_terminal).obj Y}
     {c : C ⟶ Spec (.of ((⊤_ Scheme.{u}).residueField (genericPoint _)))}
     [Smooth c] [IsProper c] [GeometricallyConnected c]
     (hd : topologicalKrullDim C = 1) (hg : genus c = 1)
-    (sq : IsPullback q c ((BigFppfOver.toScheme B _ hZ).map p)
+    (sq : IsPullback q c ((BigFppfOver.toScheme B _ B.contains_terminal).map p)
       ((⊤_ Scheme.{u}).fromSpecResidueField (genericPoint _))) :
     {ℓ : Nat.Primes | have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
-      primeFieldPoint hZ (ℓ : ℕ) ∉ FMLocus (schemeSpaceMap p) (schemeSpaceMap p)
+      primeFieldPoint B (ℓ : ℕ) ∉ FMLocus (schemeSpaceMap p) (schemeSpaceMap p)
         (idealSheaf (schemeSpaceMap p))}.Finite := by
-  have : IsIntegral ((BigFppfOver.toScheme B _ hZ).obj (specIntObject hZ)) := isIntegral_terminal
-  have : IsNoetherian ((BigFppfOver.toScheme B _ hZ).obj (specIntObject hZ)) :=
+  have : IsIntegral ((BigFppfOver.toScheme B _ B.contains_terminal).obj
+    (AlgebraicSpace.baseObject B _ B.contains_terminal)) :=
+    isIntegral_terminal
+  have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj
+    (AlgebraicSpace.baseObject B _ B.contains_terminal)) :=
     isNoetherian_terminal
-  have h := isOpen_FMLocus_idealSheaf_of_genericFibre (hZ := hZ) p topologicalKrullDim_terminal.le
+  have h := isOpen_FMLocus_idealSheaf_of_genericFibre p topologicalKrullDim_terminal.le
     hd hg sq
-  refine (h.2.2.2.preimage (primeFieldPoint_injective hZ).injOn).subset fun ℓ hℓ ↦ ?_
+  refine (h.2.2.2.preimage (primeFieldPoint_injective B).injOn).subset fun ℓ hℓ ↦ ?_
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
-  exact ⟨isClosedPt_primeFieldPoint hZ ℓ, hℓ⟩
+  exact ⟨isClosedPt_primeFieldPoint B ℓ, hℓ⟩
 
 /-- **Example 1.8** (`ex:generic_elliptic_fibration`), the integers: let `f : Y ⟶ Spec ℤ` be a
 proper flat morphism whose generic fibre is a smooth proper geometrically connected curve of genus
@@ -313,39 +315,43 @@ Source statement: "For instance, if $S=\operatorname{Spec}(\mathbb{Z})$, then th
 $\Phi_{\mathcal{I}_{\Delta_f}}$ is an autoequivalence for all but finitely many reductions modulo
 primes." -/
 @[paper GL26 "ex:generic_elliptic_fibration" "integers"]
-theorem finite_setOf_not_isEquivalenceOn_fibreTransform (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y : BigFppfOver B (⊤_ Scheme.{u}) hZ} (p : Y ⟶ specIntObject hZ)
-    [IsProper ((BigFppfOver.toScheme B _ hZ).map p)] [Flat ((BigFppfOver.toScheme B _ hZ).map p)]
-    {C : Scheme.{u}} {q : C ⟶ (BigFppfOver.toScheme B _ hZ).obj Y}
+theorem finite_setOf_not_isEquivalenceOn_fibreTransform
+    {Y : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
+    (p : Y ⟶ AlgebraicSpace.baseObject B _ B.contains_terminal)
+    [IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
+    [Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p)]
+    {C : Scheme.{u}} {q : C ⟶ (BigFppfOver.toScheme B _ B.contains_terminal).obj Y}
     {c : C ⟶ Spec (.of ((⊤_ Scheme.{u}).residueField (genericPoint _)))}
     [Smooth c] [IsProper c] [GeometricallyConnected c]
     (hd : topologicalKrullDim C = 1) (hg : genus c = 1)
-    (sq : IsPullback q c ((BigFppfOver.toScheme B _ hZ).map p)
+    (sq : IsPullback q c ((BigFppfOver.toScheme B _ B.contains_terminal).map p)
       ((⊤_ Scheme.{u}).fromSpecResidueField (genericPoint _))) :
     let F := schemeSpaceMap p
     {ℓ : Nat.Primes | have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
       ¬ (IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform F F
-        (BaseChange.primeFieldHom hZ ℓ) (idealSheaf F)) ∧
+        (BaseChange.primeFieldHom B ℓ) (idealSheaf F)) ∧
         IsEquivalenceOn (DbCoh _) (DbCoh _)
-          (IntegralTransform.fibreTransform F F (BaseChange.primeFieldHom hZ ℓ)
+          (IntegralTransform.fibreTransform F F (BaseChange.primeFieldHom B ℓ)
             (idealSheaf F)))}.Finite := by
   intro F
-  refine (finite_setOf_primeFieldPoint_notMem_FMLocus hZ p hd hg sq).subset fun ℓ hℓ hmem ↦ hℓ ?_
+  refine (finite_setOf_primeFieldPoint_notMem_FMLocus p hd hg sq).subset fun ℓ hℓ hmem ↦ hℓ ?_
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
-  have : IsNoetherian ((BigFppfOver.toScheme B _ hZ).obj (specIntObject hZ)) :=
+  have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj
+    (AlgebraicSpace.baseObject B _ B.contains_terminal)) :=
     isNoetherian_terminal
   have hF : IsProperHom F := (isProper_yoneda_map_iff p).2 ‹_›
-  have hfl : IsFlatHom F := isFlat_yoneda_map B _ hZ p ‹_›
-  have hN : IsNoetherianSpace hZ (BaseChange.specIntSpace hZ) :=
-    AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (hZ := hZ) (specIntObject hZ)
+  have hfl : IsFlatHom F := isFlat_yoneda_map B _ B.contains_terminal p ‹_›
+  have hN : IsNoetherianSpace (BaseChange.specIntSpace B) :=
+    AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (AlgebraicSpace.baseObject B _
+      B.contains_terminal)
   have hK : DbCoh _ (idealSheaf F) :=
-    (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal hZ F hN hF)
+    (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal F hN hF)
   obtain ⟨x, hx, h⟩ := hmem
-  have h' := (isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq hZ F F hN hF
-    hfl hF hfl hK).2.2 x (ofHom (BaseChange.primeFieldHom hZ ℓ)) hx h
-  have h'' := (isEquivalenceOn_fibreTransform_idealSheaf_iff (hZ := hZ) p
-    (ofHom (BaseChange.primeFieldHom hZ ℓ))).1 h'
-  exact (isEquivalenceOn_fibreTransform_congr F _ (hom_ofHom (BaseChange.primeFieldHom hZ ℓ))).1
+  have h' := (isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq F F hN hF
+    hfl hF hfl hK).2.2 x (ofHom (BaseChange.primeFieldHom B ℓ)) hx h
+  have h'' := (isEquivalenceOn_fibreTransform_idealSheaf_iff p
+    (ofHom (BaseChange.primeFieldHom B ℓ))).1 h'
+  exact (isEquivalenceOn_fibreTransform_congr F _ (hom_ofHom (BaseChange.primeFieldHom B ℓ))).1
     ⟨h', h''⟩
 
 end Int
@@ -366,12 +372,12 @@ abbrev structureSpaceMap (B : BigFppfSite.{u}) (hS : B.Contains S) {Y : Scheme.{
 
 omit [CompactSpace S] in
 /-- The locus of an `S`-scheme `f : Y ⟶ S` with generic fibre a smooth curve of genus one, on every
-site containing `S`, `Y` and `Spec ℤ`. -/
+site containing `S` and `Y`. -/
 theorem isOpen_FMLocus_idealSheaf_structureSpaceMap [IsNoetherian S]
     (hdS : topologicalKrullDim S ≤ 1) (hdC : topologicalKrullDim C = 1) (hg : genus c = 1)
     {Y : Scheme.{u}} (f : Y ⟶ S) [IsProper f] [Flat f] {q : C ⟶ Y}
     (sq : IsPullback q c f (S.fromSpecResidueField (genericPoint S)))
-    (B : BigFppfSite.{u}) (hBS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
+    (B : BigFppfSite.{u}) (hBS : B.Contains S)
     (hBY : B.Contains Y) :
     let F := structureSpaceMap B hBS hBY f
     let X : BigFppfOver B S hBS := Over.mk (𝟙 (B.obj hBS))
@@ -397,7 +403,7 @@ theorem isOpen_FMLocus_idealSheaf_structureSpaceMap [IsNoetherian S]
   have hg' : genus c' = 1 := hg
   have sq' : IsPullback q c' ((BigFppfOver.toScheme B S hBS).map p)
     (((BigFppfOver.toScheme B S hBS).obj X).fromSpecResidueField (genericPoint _)) := sq
-  have h := isOpen_FMLocus_idealSheaf_of_genericFibre (hZ := hZ) p hdS hdC hg' sq'
+  have h := isOpen_FMLocus_idealSheaf_of_genericFibre p hdS hdC hg' sq'
   have hη : (genericPoint ((BigFppfOver.toScheme B S hBS).obj X)) = genericPoint S := rfl
   rw [hη] at h
   exact h
@@ -411,8 +417,7 @@ Fourier–Mukai locus of this kernel is an open subset of `|S|` that contains `�
 finitely many closed points.
 
 The curve `C` is not required to have a rational point, so the statement covers elliptic curves
-with a chosen origin.  The assertions on the locus hold on every site that contains `S`, `Y` and
-`Spec ℤ`.
+with a chosen origin.  The assertions on the locus hold on every site that contains `S`.
 
 Source statement: "Let $S$ be a quasi-compact regular scheme of Krull dimension one with generic
 point $\eta$.  For any geometrically connected elliptic curve $C$ over $\kappa(\eta)$, there exists
@@ -424,10 +429,10 @@ contains all but finitely many closed points of $S$." -/
 @[paper GL26 "ex:generic_elliptic_fibration"]
 theorem exists_model_isOpen_FMLocus_idealSheaf (hS : IsRegular S)
     (hdS : topologicalKrullDim S = 1) (hdC : topologicalKrullDim C = 1) (hg : genus c = 1) :
-    ∃ (Y : Scheme.{u}) (f : Y ⟶ S) (q : C ⟶ Y), IsProper f ∧ Flat f ∧
+    ∃ (Y : Scheme.{u}) (f : Y ⟶ S) (q : C ⟶ Y) (_ : IsProper f), Flat f ∧
       topologicalKrullDim Y = 2 ∧ IsPullback q c f (S.fromSpecResidueField (genericPoint S)) ∧
-      ∀ (B : BigFppfSite.{u}) (hBS : B.Contains S) (_ : B.Contains (⊤_ Scheme.{u}))
-        (hBY : B.Contains Y),
+      ∀ (B : BigFppfSite.{u}) (hBS : B.Contains S),
+        haveI hBY : B.Contains Y := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f hBS
         let F := structureSpaceMap B hBS hBY f
         let X : BigFppfOver B S hBS := Over.mk (𝟙 (B.obj hBS))
         let η := (schemePointsHomeomorph B S hBS X).symm (genericPoint S)
@@ -445,10 +450,10 @@ theorem exists_model_isOpen_FMLocus_idealSheaf (hS : IsRegular S)
   have : IsIntegral C := (isGenusOneCurve_of_smooth c hdC hg).isIntegral
   obtain ⟨Y, f, q, _, _, _, hd, sq⟩ := exists_isProper_flat_isPullback_fromSpecResidueField
     (hS.isPrincipalIdealRing_stalk hdS.le) c hdC.le
-  refine ⟨Y, f, q, ‹_›, ‹_›, ?_, sq, fun B hBS hZ hBY ↦ ?_⟩
+  refine ⟨Y, f, q, ‹_›, ‹_›, ?_, sq, fun B hBS ↦ ?_⟩
   · rw [hd, hdS, hdC]
     norm_num
-  · exact isOpen_FMLocus_idealSheaf_structureSpaceMap c hdS.le hdC hg f sq B hBS hZ hBY
+  · exact isOpen_FMLocus_idealSheaf_structureSpaceMap c hdS.le hdC hg f sq B hBS _
 
 end Model
 

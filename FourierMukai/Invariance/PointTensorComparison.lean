@@ -3,25 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.FiniteSupport
-import FourierMukai.AlgebraicSpace.Coherent.Permanence
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.AlgebraicSpace.Points.LocalRingSpectrum
-import FourierMukai.AlgebraicSpace.Points.PointwiseSupTensor
-import FourierMukai.AlgebraicSpace.Points.ResidualSpaceFinite
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.BaseChange.BoundedCoherent.Preservation
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.Duality.DualizingSupport
-import FourierMukai.Duality.PerfectSerreDuality
-import FourierMukai.Duality.RightAdjoint
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Mates.BaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatOverFieldTarget
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.IntegralFinite
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.FiniteSupport
+public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.Points.LocalRingSpectrum
+public import FourierMukai.AlgebraicSpace.Points.PointwiseSupTensor
+public import FourierMukai.AlgebraicSpace.Points.ResidualSpaceFinite
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+public import FourierMukai.BaseChange.BoundedCoherent.Preservation
+public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+public import FourierMukai.Duality.DualizingSupport
+public import FourierMukai.Duality.PerfectSerreDuality
+public import FourierMukai.Duality.RightAdjoint
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.EtaleChartsAtPoints
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Mates.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatOverFieldTarget
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.IntegralFinite
 
 /-!
 # The pointwise supremum of the transform of a complex supported at a closed point
@@ -45,7 +47,7 @@ $\Phi_E(P)$ at `y` and of the supremum of `M` at `x`.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 03H4, 07A4, 08IR.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -66,10 +68,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The spectrum of the local ring of a point of a scheme étale over a Noetherian algebraic space is
 Noetherian. -/
-theorem isNoetherianSpace_specStalk {hZ : B.Contains (⊤_ Scheme.{u})} {Y : AlgebraicSpaces B S hS}
-    (hY : IsNoetherianSpace hZ Y) {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ Y}
+theorem isNoetherianSpace_specStalk {Y : AlgebraicSpaces B S hS}
+    (hY : IsNoetherianSpace Y) {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ Y}
     (ha : Space.IsEtale B S hS a.hom) (u : (BigFppfOver.toScheme B S hS).obj U) :
-    IsNoetherianSpace hZ (Space.yonedaSpace B S hS (BigFppfOver.specStalk B S hS U u)) := by
+    IsNoetherianSpace (Space.yonedaSpace B S hS (BigFppfOver.specStalk B S hS U u)) := by
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
     (exists_atlas_iff_forall_etale B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) Y.2).1
       hY.2.2 U a.hom ((isEtale_iff_presheaf_of_yoneda B S hS _).1 ha)
@@ -80,19 +82,19 @@ theorem isNoetherianSpace_specStalk {hZ : B.Contains (⊤_ Scheme.{u})} {Y : Alg
 
 /-- In the situation of [Lan26k, Lemma 4.3] the derived direct image is zero only for the zero
 object. -/
-theorem isZero_push_obj_iff_of_isFinite {hZ : B.Contains (⊤_ Scheme.{u})}
-    {V T W : AlgebraicSpaces B S hS} (q : V ⟶ T) (p : W ⟶ V) (hT : IsNoetherianSpace hZ T)
+theorem isZero_push_obj_iff_of_isFinite
+    {V T W : AlgebraicSpaces B S hS} (q : V ⟶ T) (p : W ⟶ V) (hT : IsNoetherianSpace T)
     (hq : IsProperHom q) (hp : IsClosedImmersion B S hS p.hom)
     (hqp : IsFinite B S hS (p ≫ q).hom) {C : D B S hS V}
     (hC : DbCohSupported V (Set.range (ptsMap p)) C) : IsZero ((push q).obj C) ↔ IsZero C := by
   refine ⟨fun h ↦ not_not.1 fun h₀ ↦ ?_, isZero_push_obj q⟩
   obtain ⟨j, hj⟩ := DerivedCategory.exists_not_isZero_homology h₀
   obtain ⟨e⟩ := nonempty_homology_push_iso_of_isFinite q p hT hq hp hqp hC j
-  have hV := isNoetherianSpace_of_isProperHom hZ q hT hq
+  have hV := isNoetherianSpace_of_isProperHom q hT hq
   have h' : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS T.1 T.2) j).obj
     ((push q).obj C)) := Functor.map_isZero _ h
   exact hj ((isZero_modulePushforward_obj_iff_of_isFinite q p hT hq hp hqp
-    (((dbCoh_iff_of_isNoetherian hZ hV C).1 hC.1).2 j) ((Set.subset_iUnion _ j).trans hC.2)).1
+    (((dbCoh_iff_of_isNoetherian hV C).1 hC.1).2 j) ((Set.subset_iUnion _ j).trans hC.2)).1
       (h'.of_iso e.symm))
 
 /-- Let `p : V ⟶ Y` be a flat morphism from a locally Noetherian algebraic space, `C` a nonzero
@@ -168,9 +170,9 @@ $D^b_{\operatorname{coh}}(Y)$ with `x` in its support, such that
 $C \otimes^{\mathbf L} \mathbf{L}p^*M$ is in $D^b_{\operatorname{coh}}(V)$.  Then
 $\mathbf{R}q_*(C \otimes^{\mathbf L} \mathbf{L}p^*M)$ is nonzero, with supremum
 $\operatorname{sup}(\mathbf{R}q_*C) + \operatorname{sup}_x(M)$. -/
-theorem not_isZero_and_sup_push_tensorObj_pull {hZ : B.Contains (⊤_ Scheme.{u})}
+theorem not_isZero_and_sup_push_tensorObj_pull
     {V T W Y : AlgebraicSpaces B S hS} {q : V ⟶ T} {j : W ⟶ V} {p : V ⟶ Y}
-    (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q) (hj : IsClosedImmersion B S hS j.hom)
+    (hT : IsNoetherianSpace T) (hq : IsProperHom q) (hj : IsClosedImmersion B S hS j.hom)
     (hjq : IsFinite B S hS (j ≫ q).hom) (hp : IsFlatHom p) {x : Pts Y}
     (hjx : ptsMap p ⁻¹' {x} ⊆ Set.range (ptsMap j)) {C : D B S hS V} (hC : DbCoh V C)
     (hC₀ : ¬ IsZero C) (hCx : supp V C ⊆ ptsMap p ⁻¹' {x}) {M : D B S hS Y} (hM : DbCoh Y M)
@@ -178,7 +180,7 @@ theorem not_isZero_and_sup_push_tensorObj_pull {hZ : B.Contains (⊤_ Scheme.{u}
     ¬ IsZero ((push q).obj (tensorObj C ((pull p).obj M))) ∧
       ((push q).obj (tensorObj C ((pull p).obj M))).sup =
         ((push q).obj C).sup + supAt M x := by
-  have hV := isNoetherianSpace_of_isProperHom hZ q hT hq
+  have hV := isNoetherianSpace_of_isProperHom q hT hq
   obtain ⟨hs, h₀, hsup⟩ := supp_and_sup_tensorObj_pull hp hV.2.2 (dminusCoh_of_dbCoh hV hC) hC₀
     hCx hM.1.2 (dminusCoh_of_dbCoh hV (dbCoh_pull hp hM)) hx
   have hCs' : DbCohSupported V (Set.range (ptsMap j)) (tensorObj C ((pull p).obj M)) :=
@@ -186,6 +188,36 @@ theorem not_isZero_and_sup_push_tensorObj_pull {hZ : B.Contains (⊤_ Scheme.{u}
   refine ⟨fun h ↦ h₀ ((isZero_push_obj_iff_of_isFinite q j hT hq hj hjq hCs').1 h), ?_⟩
   rw [sup_push_of_isFinite q j hT hq hj hjq hCs',
     sup_push_of_isFinite q j hT hq hj hjq ⟨hC, hCx.trans hjx⟩, hsup]
+
+/-- The case of a tensor product $\mathbf{L}p^*P \otimes^{\mathbf L} F$ of
+`not_isZero_and_sup_push_tensorObj_pull`: let `P` be an object of $D^b_{\operatorname{coh}}(Y)$ with
+support `{x}` and `F` an object of $D^b_{\operatorname{coh}}(V)$ such that
+$\mathbf{R}q_*(\mathbf{L}p^*P \otimes^{\mathbf L} F)$ is nonzero.  Then
+$\mathbf{R}q_*(\mathbf{L}p^*(P \otimes^{\mathbf L} M) \otimes^{\mathbf L} F)$ is nonzero, and its
+supremum is larger by $\operatorname{sup}_x(M)$. -/
+theorem not_isZero_and_sup_push_tensorObj_pull_tensorObj
+    {V T W Y : AlgebraicSpaces B S hS} {q : V ⟶ T} {j : W ⟶ V} {p : V ⟶ Y}
+    (hT : IsNoetherianSpace T) (hq : IsProperHom q) (hj : IsClosedImmersion B S hS j.hom)
+    (hjq : IsFinite B S hS (j ≫ q).hom) (hp : IsFlatHom p) {x : Pts Y}
+    (hjx : ptsMap p ⁻¹' {x} ⊆ Set.range (ptsMap j)) {P : D B S hS Y} (hP : DbCoh Y P)
+    (hPx : supp Y P = {x}) {F : D B S hS V} (hF : DbCoh V F)
+    (hC : DbCoh V (tensorObj ((pull p).obj P) F))
+    (hC₀ : ¬ IsZero ((push q).obj (tensorObj ((pull p).obj P) F))) {M : D B S hS Y}
+    (hM : DbCoh Y M) (hC' : DbCoh V (tensorObj ((pull p).obj (tensorObj P M)) F))
+    (hx : x ∈ supp Y M) :
+    ¬ IsZero ((push q).obj (tensorObj ((pull p).obj (tensorObj P M)) F)) ∧
+      ((push q).obj (tensorObj ((pull p).obj (tensorObj P M)) F)).sup =
+        ((push q).obj (tensorObj ((pull p).obj P) F)).sup + supAt M x := by
+  have hV := isNoetherianSpace_of_isProperHom q hT hq
+  have hCx : supp V (tensorObj ((pull p).obj P) F) ⊆ ptsMap p ⁻¹' {x} := fun v hv ↦ by
+    have hv' := (supp_tensorObj_and_supAt_tensorObj hV.2.2
+      (dminusCoh_of_dbCoh hV (dbCoh_pull hp hP)) (dminusCoh_of_dbCoh hV hF)).2.1 ▸ hv
+    exact hPx ▸ (supAt_pull_of_isFlat hp hP.1.2 rfl).1.1 hv'.1
+  let e := pullTensorSwapIso p P M F
+  obtain ⟨h₀, hsup⟩ := not_isZero_and_sup_push_tensorObj_pull hT hq hj hjq hp hjx hC
+    (fun h ↦ hC₀ (isZero_push_obj q h)) hCx hM ((DbCoh _).prop_of_iso e hC') hx
+  exact ⟨fun h ↦ h₀ (h.of_iso ((push q).mapIso e).symm),
+    (DerivedCategory.sup_eq_of_iso ((push q).mapIso e)).trans hsup⟩
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
   {Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ AlgebraicSpace.fieldSpace hS hk σ}
@@ -203,8 +235,8 @@ theorem exists_isClosedImmersion_isFinite_comp_of_isPullback (hf₁ : IsProperHo
       IsFinite B S hS (j ≫ q).hom ∧ ptsMap p ⁻¹' {x} ⊆ Set.range (ptsMap j) := by
   obtain ⟨hd, -, hft⟩ :=
     isDecentSpace_and_isQuasiCompactSpace_and_isLocallyOfFiniteType hf₁
-  have hN := (isNoetherianSpace_of_isProperHom B.contains_terminal f₁
-    (isNoetherianSpace_fieldSpace _) hf₁).2.2
+  have hN := (isNoetherianSpace_of_isProperHom f₁
+    isNoetherianSpace_fieldSpace hf₁).2.2
   obtain ⟨Z, i, hi, hix, hif⟩ := exists_isClosedImmersion_isFinite_comp hd hN hft hx
   have sqj : IsPullback (pullback.fst p i) (pullback.snd p i) p i := IsPullback.of_hasPullback _ _
   refine ⟨_, pullback.fst p i, (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback
@@ -260,8 +292,8 @@ theorem mem_supp_transformOver_iff_and_supAt_transformOver_eq {U : BigFppfOver B
     (IntegralTransform.isQuasiSeparated_of_isProper hp₂) (isFlatHom_fromSpecStalkHom ha) hE.1.2
       hA.1.2
   obtain ⟨h₁, h₂⟩ := mem_supp_iff_and_supAt_eq_sup_pull_fromSpecStalkHom ha hu
-    (transformOver_preserves_dbCoh_of_isRelativelyPerfect B.contains_terminal f₁ f₂
-      (isNoetherianSpace_fieldSpace _) hf₁ hf₂ hE.1.2 hE.2 hE₁ A
+    (transformOver_preserves_dbCoh_of_isRelativelyPerfect f₁ f₂
+      isNoetherianSpace_fieldSpace hf₁ hf₂ hE.1.2 hE.2 hE₁ A
         hA).1.2
   exact ⟨h₁.trans (not_congr e.isZero_iff), h₂.trans (DerivedCategory.sup_eq_of_iso e)⟩
 
@@ -274,17 +306,12 @@ theorem supAt_transformOver_tensorObj {x : Pts Y₁} (hx : IsClosedPt x) {y : Pt
     y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj (tensorObj P M)) ∧
       supAt ((transformOver f₁ f₂ E).obj (tensorObj P M)) y =
         supAt ((transformOver f₁ f₂ E).obj P) y + supAt M x := by
-  have hZ := B.contains_terminal
-  have hk' : IsNoetherianSpace hZ (AlgebraicSpace.fieldSpace hS hk σ) :=
-    isNoetherianSpace_fieldSpace hZ
-  have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hk' hf₁
-  obtain ⟨U, a, -, ha', w, hw⟩ := exists_affine_etale_chart_at_point B S hS Y₂.1 Y₂.2 y
-  let a : Space.yonedaSpace B S hS U ⟶ Y₂ := ObjectProperty.homMk a
-  let u := pointsToScheme B S hS U w
-  have ha : Space.IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 ha'
-  have hu : ChartPoint B S hS U a.hom u y := hw ▸ chartPoint_pointsToScheme B S hS U a.hom w
+  have hk' : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
+    isNoetherianSpace_fieldSpace
+  have hY₁ := isNoetherianSpace_of_isProperHom f₁ hk' hf₁
+  obtain ⟨U, a, u, -, ha, hu⟩ := exists_isAffine_isEtale_chartPoint y
   let h := fromSpecStalkHom a u
-  have hT := isNoetherianSpace_specStalk (isNoetherianSpace_of_isProperHom hZ f₂ hk' hf₂) ha u
+  have hT := isNoetherianSpace_specStalk (isNoetherianSpace_of_isProperHom f₂ hk' hf₂) ha u
   let g := pullback.fst (pullback.snd f₁ f₂) h
   let q := pullback.snd (pullback.snd f₁ f₂) h
   let p := g ≫ pullback.fst f₁ f₂
@@ -292,7 +319,6 @@ theorem supAt_transformOver_tensorObj {x : Pts Y₁} (hx : IsClosedPt x) {y : Pt
   have sq₁ : IsPullback p q f₁ (h ≫ f₂) :=
     (sq.flip.paste_vert (IsPullback.of_hasPullback f₁ f₂).flip).flip
   have hq : IsProperHom q := isProperHom_snd (isProperHom_snd hf₁)
-  have hV := isNoetherianSpace_of_isProperHom hZ q hT hq
   have hg : IsFlatHom g := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip
     (isFlatHom_fromSpecStalkHom ha)
   have hp : IsFlatHom p := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq₁.flip
@@ -302,20 +328,11 @@ theorem supAt_transformOver_tensorObj {x : Pts Y₁} (hx : IsClosedPt x) {y : Pt
   have hPM := dbCoh_tensorObj_of_perf hY₁.1 hP hM
   have key {A : D B S hS Y₁} (hA : DbCoh Y₁ A) :=
     mem_supp_transformOver_iff_and_supAt_transformOver_eq hf₁ hf₂ hE hE₁ ha hu sq hA
-  have hCx : supp _ (tensorObj ((pull p).obj P) ((pull g).obj E)) ⊆ ptsMap p ⁻¹' {x} :=
-    fun v hv ↦ by
-      have hv' := (supp_tensorObj_and_supAt_tensorObj hV.2.2
-        (dminusCoh_of_dbCoh hV (dbCoh_pull hp hPc))
-        (dminusCoh_of_dbCoh hV (dbCoh_pull hg hE))).2.1 ▸ hv
-      exact hPx ▸ (supAt_pull_of_isFlat hp hPc.1.2 rfl).1.1 hv'.1
-  let e := pullTensorSwapIso p P M ((pull g).obj E)
-  obtain ⟨h₀, hsup⟩ := not_isZero_and_sup_push_tensorObj_pull hT hq hj hjq hp hjx
-    (dbCoh_tensorObj_pull_comp_pull hE hE₁ hg hPc)
-    (fun h₀ ↦ (key hPc).1.1 hy (isZero_push_obj q h₀)) hCx hM
-    ((DbCoh _).prop_of_iso e (dbCoh_tensorObj_pull_comp_pull hE hE₁ hg hPM)) hxM
-  exact ⟨(key hPM).1.2 fun h' ↦ h₀ (h'.of_iso ((push q).mapIso e).symm),
-    (key hPM).2.trans ((DerivedCategory.sup_eq_of_iso ((push q).mapIso e)).trans
-      (hsup.trans (congrArg (· + supAt M x) (key hPc).2.symm)))⟩
+  obtain ⟨h₀, hsup⟩ := not_isZero_and_sup_push_tensorObj_pull_tensorObj hT hq hj hjq hp hjx hPc
+    hPx (dbCoh_pull hg hE) (dbCoh_tensorObj_pull_comp_pull hE hE₁ hg hPc) ((key hPc).1.1 hy) hM
+    (dbCoh_tensorObj_pull_comp_pull hE hE₁ hg hPM) hxM
+  exact ⟨(key hPM).1.2 h₀,
+    (key hPM).2.trans (hsup.trans (congrArg (· + supAt M x) (key hPc).2.symm))⟩
 
 /-- **Lemma 5.1** (`lem:point_tensor_comparison`).  Let $f_i \colon Y_i \to \operatorname{Spec}(k)$
 be proper morphisms of algebraic spaces with `k` a field,
@@ -342,7 +359,7 @@ $\operatorname{sup}_y(\Phi_E(P_x\otimes^{\mathbf{L}} f_1^!\mathcal{O}_{\operator
 theorem supAt_transformOver_tensor_upperShriek (c : Duality.Compactification f₁) {x : Pts Y₁}
     (hx : IsClosedPt x) {y : Pts Y₂} {P : D B S hS Y₁} (hP : Perf Y₁ P) (hPx : supp Y₁ P = {x})
     (hy : y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P)) :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     let ω := ((Duality.upperShriek c hk'.1 hk'.2.1).obj
       (IntegralTransform.structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj
     y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj (tensorObj P ω)) ∧

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.ThetaPasting
+module
+
+public import FourierMukai.Mates.ThetaPasting
 
 /-!
 # The `^*`-`^×` base change map at a direct image
@@ -38,7 +40,7 @@ gives the first hexagon.  The second is its mate, `β` being the mate of `θ⁻�
 base change, mates, adjunction, upper cross functor
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries.PullPushData
 
@@ -50,7 +52,7 @@ variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
 
 /-- The `^*`-`_*` base change maps of two squares whose vertical morphisms are equal agree, under
 the identifications of the direct images. -/
-theorem theta_app_of_eq {X' X Z' Z : S} {p₁ p₂ : X ⟶ Z} {q : Z' ⟶ Z} {p'₁ p'₂ : X' ⟶ Z'}
+private theorem theta_app_of_eq {X' X Z' Z : S} {p₁ p₂ : X ⟶ Z} {q : Z' ⟶ Z} {p'₁ p'₂ : X' ⟶ Z'}
     {q' : X' ⟶ X} (h : p₁ = p₂) (h' : p'₁ = p'₂) (s : CommSq p'₁ q' q p₁) (t : CommSq p'₂ q' q p₂)
     (N : P.obj X) :
     (P.theta s).app N ≫ (eqToHom (by rw [h']) : P.push p'₁ ⟶ P.push p'₂).app _ =
@@ -60,7 +62,9 @@ theorem theta_app_of_eq {X' X Z' Z : S} {p₁ p₂ : X ⟶ Z} {q : Z' ⟶ Z} {p'
   simp
 
 /-- **The map `ξ` and the counits**: `ξ` followed by the counit of `Rp_* ⊣ p^×` is `ρ` followed by
-the counit of `Rp'_* ⊣ (p')^×`, `ξ` being the mate of `ρ` ([GL26, Lemma-Definition 7.13 (1)]). -/
+the counit of `Rp'_* ⊣ (p')^×`.  Here `ξ`, the right conjugate of `θ` ([GL26, Definition 7.14]), is
+the mate of `ρ`, since `θ` is the other mate of `ρ` ([GL26, Lemma-Definition 7.13 (1)]; see
+`xi_eq_mateEquiv_rho`). -/
 theorem map_xi_app_comp_counit {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
     (sq : CommSq p' q' q p) {Cp : P.obj Z ⥤ P.obj X} {Cp' : P.obj Z' ⥤ P.obj X'}
     (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp') (M : P.obj Z') :

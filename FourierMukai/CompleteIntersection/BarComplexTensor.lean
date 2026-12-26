@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorComplex
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeAugmentation
-import FourierMukai.CompleteIntersection.ExtensionBarResolution
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorKFlat
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorTranspose
-import StacksFrontier.Homology.Tor.DerivedTensorBoundedAbove
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorComplex
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeAugmentation
+public import FourierMukai.CompleteIntersection.ExtensionBarResolution
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorKFlat
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorTranspose
+public import StacksFrontier.Homology.Tor.DerivedTensorBoundedAbove
 
 /-!
 # The bar complex tensored with a complex of modules
@@ -42,6 +44,8 @@ augmentation of the bar complex.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3, Lemma 4.5.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -108,6 +112,26 @@ private lemma extensionBarComplexAugmentation_diagram {𝒟 : Type*} [Category* 
     (x ≫ y) ≫ z ≫ e ≫ s = x ≫ (q ≫ e) ≫ s := by
   simp only [Category.assoc, reassoc_of% w]
 
+/-- The augmentation of the bar resolution of `R` over `A ⊗[k] R` is, in degree zero, the one of the
+bar resolution of `A` tensored with `A ⊗[k] R`, followed by the map to `R`. -/
+private lemma extensionBarResolution_π_f_zero :
+    (extensionBarResolution P).π.f 0 = (extendScalars.{u, u, u} (extensionTensorRight P)).map
+      ((diagonalBarResolution k P.Ring).π.f 0) ≫
+        extendScalarsDiagonalModuleToExtensionModule P := by
+  let K := diagonalBarResolution k P.Ring
+  let F := extendScalars.{u, u, u} (extensionTensorRight P)
+  let s : (ChainComplex.single₀ _).obj (F.obj (diagonalModule k P.Ring)) ⟶
+      (ChainComplex.single₀ _).obj (extensionModule P) :=
+    (ChainComplex.single₀ _).map (extendScalarsDiagonalModuleToExtensionModule P)
+  have hs : s.f 0 = extendScalarsDiagonalModuleToExtensionModule P :=
+    ChainComplex.single₀_map_f_zero _
+  have h₀ : ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.down ℕ) 0).hom.app
+      (diagonalModule k P.Ring)).f 0 = 𝟙 _ :=
+    (HomologicalComplex.singleMapHomologicalComplex_hom_app_self F _ 0 _).trans
+      ((congrArg (· ≫ 𝟙 _) (F.map_id _)).trans (Category.comp_id _))
+  exact congrArg₂ (fun u v ↦ F.map (K.π.f 0) ≫ u ≫ v) h₀ hs |>.trans
+    (congrArg (_ ≫ ·) (Category.id_comp _))
+
 /-- The augmentation of the bar resolution of `R` over `A ⊗[k] R` is a quasi-isomorphism. -/
 instance instQuasiIsoExtensionBarComplexAugmentation :
     QuasiIso (extensionBarComplexAugmentation P) := by
@@ -116,18 +140,6 @@ instance instQuasiIsoExtensionBarComplexAugmentation :
   let r := extensionBarResolution P
   let t : r.cochainComplex ≅ extensionBarComplex P :=
     HomologicalComplex.mapHomologicalComplexExtendIso F K.complex ComplexShape.embeddingDownNat
-  have hr : r.π.f 0 = F.map (K.π.f 0) ≫ extendScalarsDiagonalModuleToExtensionModule P := by
-    let s : (ChainComplex.single₀ _).obj (F.obj (diagonalModule k P.Ring)) ⟶
-        (ChainComplex.single₀ _).obj (extensionModule P) :=
-      (ChainComplex.single₀ _).map (extendScalarsDiagonalModuleToExtensionModule P)
-    have hs : s.f 0 = extendScalarsDiagonalModuleToExtensionModule P :=
-      ChainComplex.single₀_map_f_zero _
-    have h₀ : ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.down ℕ) 0).hom.app
-        (diagonalModule k P.Ring)).f 0 = 𝟙 _ :=
-      (HomologicalComplex.singleMapHomologicalComplex_hom_app_self F _ 0 _).trans
-        ((congrArg (· ≫ 𝟙 _) (F.map_id _)).trans (Category.comp_id _))
-    exact congrArg₂ (fun u v ↦ F.map (K.π.f 0) ≫ u ≫ v) h₀ hs |>.trans
-      (congrArg (_ ≫ ·) (Category.id_comp _))
   have h : t.hom ≫ extensionBarComplexAugmentation P = r.π' := by
     refine HomologicalComplex.to_single_hom_ext ?_
     have h₁ := HomologicalComplex.mapHomologicalComplexExtendIso_hom_f F K.complex
@@ -137,7 +149,7 @@ instance instQuasiIsoExtensionBarComplexAugmentation :
         F.map ((K.cochainComplexXIso 0 0).hom ≫ K.π.f 0) = F.map (K.π.f 0) := by
       rw [← F.map_comp, Iso.inv_hom_id_assoc]
     have h₄ := r.π'_f_zero
-    rw [hr] at h₄
+    rw [extensionBarResolution_π_f_zero] at h₄
     exact (congrArg₂ (fun u v ↦ u ≫ v) h₁ h₂).trans (
       (extensionBarComplexAugmentation_diagram _ _ _ _ _ _ h₃).trans h₄.symm)
   have : QuasiIso (t.hom ≫ extensionBarComplexAugmentation P) := by
@@ -393,7 +405,6 @@ include hM in
 lemma quasiIso_extensionBarTensorAugmentation : QuasiIso (extensionBarTensorAugmentation P M) := by
   have h := quasiIso_restrictTensorMap j₁ j₂ hM (extensionBarComplexAugmentation P)
   rw [extensionBarTensorAugmentation_eq]
-  have := instIsIsoExtensionModuleTensorHom P M
   have h' : QuasiIso (extensionModuleTensorHom P M) := quasiIso_of_isIso _
   exact quasiIso_comp (hφ := h) (hφ' := h') _ _
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.EtaleGeneration
-import FourierMukai.Duality.TensorCoproducts
-import FourierMukai.Duality.TorLocus.EtaleFactorization
-import FourierMukai.Duality.TorLocus.Localizing
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Kernel
-import FourierMukai.ForStacks.Homology.DerivedCategory.TensorVanishing
+module
+
+public import FourierMukai.AlgebraicSpace.EtaleGeneration
+public import FourierMukai.Duality.TensorCoproducts
+public import FourierMukai.Duality.TorLocus.EtaleFactorization
+public import FourierMukai.Duality.TorLocus.Localizing
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Kernel
+public import FourierMukai.ForStacks.Homology.DerivedCategory.TensorVanishing
 
 /-!
 # The kernels of `Lρ^*g^×` and `Lρ^*g^*` agree if they do on direct images from an étale cover
@@ -43,7 +45,7 @@ thick subcategory of `D(𝒪_Z)` which contains all `Rθ_*M` contains `𝒪_Z`.
 Grothendieck duality, tensor ideal, localizing subcategory, étale cover, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -57,13 +59,11 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **The projection formula on `D_qc`** ([Stacks, Tag 08IN]): `Rθ_*M ⊗^L F ≅ Rθ_*(M ⊗^L Lθ^*F)`. -/
-def tensorQcBiPushQcIso {T Z : AlgebraicSpaces B S hS} (θ : T ⟶ Z) (hθ : IsQcqsHom hZ θ)
+def tensorQcBiPushQcIso {T Z : AlgebraicSpaces B S hS} (θ : T ⟶ Z) (hθ : IsQcqsHom θ)
     (M : (AlgebraicSpace.Dqc T).FullSubcategory) (F : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     ((tensorQcBi B S hS Z).obj ((pushQc θ hθ.qc hθ.qs).obj M)).obj F ≅
       (pushQc θ hθ.qc hθ.qs).obj (((tensorQcBi B S hS T).obj M).obj ((pullQc θ).obj F)) :=
@@ -75,7 +75,7 @@ def tensorQcBiPushQcIso {T Z : AlgebraicSpaces B S hS} (θ : T ⟶ Z) (hθ : IsQ
 exact, such that the kernel of `H₁` is a tensor ideal.  If `H₂` kills every direct image `Rθ_*M`
 from an étale cover `θ : T ⟶ Z` which `H₁` kills, then `H₂` kills every object which `H₁` kills. -/
 theorem isZero_obj_of_isZero_obj_of_isEtale {T Z U : AlgebraicSpaces B S hS} {θ : T ⟶ Z}
-    (hθq : IsQcqsHom hZ θ) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+    (hθq : IsQcqsHom θ) (hZqc : IsQuasiCompactSpace B S hS Z.1)
     (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
     (H₁ H₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2 ⥤
       Space.QuasicoherentDerivedCategory.{u, u} B S hS U.1 U.2)
@@ -85,7 +85,8 @@ theorem isZero_obj_of_isZero_obj_of_isEtale {T Z U : AlgebraicSpaces B S hS} {θ
     (h : ∀ M, IsZero (H₁.obj ((pushQc θ hθq.qc hθq.qs).obj M)) →
       IsZero (H₂.obj ((pushQc θ hθq.qc hθq.qs).obj M)))
     {F : (AlgebraicSpace.Dqc Z).FullSubcategory} (hF : IsZero (H₁.obj F)) : IsZero (H₂.obj F) := by
-  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived hZ Z hZqc hθq.tgtQs
+  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived B.contains_terminal Z
+    hZqc hθq.tgtQs
   have : IsIso adj.unit := by
     have := (QcohDerived B S hS Z).full_ι
     have := (QcohDerived B S hS Z).faithful_ι
@@ -98,7 +99,7 @@ theorem isZero_obj_of_isZero_obj_of_isEtale {T Z U : AlgebraicSpaces B S hS} {θ
       G.obj E.obj ≅ H₂.obj (((tensorQcBi B S hS Z).obj E).obj F) :=
     ((quasicoherentDerivedTensor B S hS Z).flip.obj F ⋙ H₂).mapIso ((asIso adj.unit).app E).symm
   have hP : G.kernel (structureDerived Z) :=
-    prop_of_pushMem_of_isEtale hZ (P := G.kernel) (w := θ) (fun M hM ↦ by
+    prop_of_pushMem_of_isEtale (P := G.kernel) (w := θ) (fun M hM ↦ by
       let M' : (AlgebraicSpace.Dqc T).FullSubcategory := ⟨M, hM⟩
       let N := ((tensorQcBi B S hS T).obj M').obj ((pullQc θ).obj F)
       refine (e ((pushQc θ hθq.qc hθq.qs).obj M')).isZero_iff.2 ?_
@@ -124,13 +125,14 @@ theorem isZero_pullQc_tensorQcBi {V X : AlgebraicSpaces B S hS} (k : V ⟶ X)
 then `Lk^*` of `χ(g,E,F) : Lg^*E ⊗^L g^×F ⟶ g^×(E ⊗^L F)` is an isomorphism for all `E, F ∈
 D_qc(Z)`.  It is one for `E` perfect ([Stacks, Tag 0E5Q]), and both sides are exact and respect
 coproducts in `E`. -/
-theorem isIso_pullQc_map_chi {V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z) (hg : IsQcqsHom hZ g)
-    (k : V ⟶ X) (hk : IsQcqsHom hZ k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+theorem isIso_pullQc_map_chi {V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z) (hg : IsQcqsHom g)
+    (k : V ⟶ X) (hk : IsQcqsHom k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
     (hc : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (upperTimes g hg ⋙ pullQc k))
     (E F : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso ((pullQc k).map (chi g hg E F)) := by
-  let H := quasicoherentDerivedRightAdjoint hZ g hg.srcQc hg.srcQs hg.tgtQs
+  let H := quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
   have : H.IsTriangulated :=
-    (quasicoherentDualityAdjunction hZ g hg.srcQc hg.srcQs hg.tgtQs).isTriangulated_rightAdjoint
+    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+      hg.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS g hg.qc hg.qs).isTriangulated_leftAdjoint
   let F' := (𝟭 (Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2)).obj F
@@ -147,16 +149,7 @@ theorem isIso_pullQc_map_chi {V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z) (hg 
         simp only [Category.comp_id, Category.id_comp, CategoryTheory.Functor.map_id] at this
         exact (((pullQc k).map_comp _ _).symm.trans (congrArg (pullQc k).map this)).trans
           ((pullQc k).map_comp _ _) }
-  have h₁ : ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
-      ((quasicoherentDerivedModulePullback g ⋙
-        (quasicoherentDerivedTensor B S hS X).flip.obj (H.obj F')) ⋙
-          quasicoherentDerivedModulePullback k) := fun J ↦ by
-    have : PreservesColimitsOfShape (Discrete J) (quasicoherentDerivedModulePullback g) :=
-      preservesCoproducts_pullQc g hg.qc hg.qs J
-    have : PreservesColimitsOfShape (Discrete J) (quasicoherentDerivedModulePullback k) :=
-      preservesCoproducts_pullQc k hk.qc hk.qs J
-    have := preservesCoproducts_tensorQcBi_flip_obj X (H.obj F') J
-    infer_instance
+  have h₁ := preservesCoproducts_pullQc_tensorQcBi_pullQc g hg.qc hg.qs k hk.qc hk.qs (H.obj F')
   have h₂ : ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
       ((quasicoherentDerivedTensor B S hS Z).flip.obj F' ⋙
         H ⋙ quasicoherentDerivedModulePullback k) := fun J ↦ by
@@ -171,7 +164,7 @@ theorem isIso_pullQc_map_chi {V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z) (hg 
 
 /-- If `Lk^*g^×` respects coproducts, its kernel is a tensor ideal of `D_qc(Z)`. -/
 theorem isZero_pullQc_upperTimes_tensorQcBi {V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
-    (hg : IsQcqsHom hZ g) (k : V ⟶ X) (hk : IsQcqsHom hZ k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+    (hg : IsQcqsHom g) (k : V ⟶ X) (hk : IsQcqsHom k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
     (hc : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (upperTimes g hg ⋙ pullQc k))
     (E F : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hF : IsZero ((pullQc k).obj ((upperTimes g hg).obj F))) :
@@ -184,18 +177,19 @@ theorem isZero_pullQc_upperTimes_tensorQcBi {V X Z : AlgebraicSpaces B S hS} (g 
 `Lk^*Lg^*` kill the same direct images `Rθ_*M`, `M ∈ D_qc(T)`, they kill the same objects of
 `D_qc(Z)`. -/
 theorem isZero_pullQc_upperTimes_iff_of_isEtale {T V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
-    (hg : IsQcqsHom hZ g) (k : V ⟶ X) (hk : IsQcqsHom hZ k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+    (hg : IsQcqsHom g) (k : V ⟶ X) (hk : IsQcqsHom k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
     (hc : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (upperTimes g hg ⋙ pullQc k))
-    {θ : T ⟶ Z} (hθq : IsQcqsHom hZ θ) (hθ : Space.IsEtale B S hS θ.hom)
+    {θ : T ⟶ Z} (hθq : IsQcqsHom θ) (hθ : Space.IsEtale B S hS θ.hom)
     (hθs : IsSurjective B S hS θ.hom)
     (h : ∀ M, IsZero ((pullQc k).obj ((upperTimes g hg).obj ((pushQc θ hθq.qc hθq.qs).obj M))) ↔
       IsZero ((pullQc k).obj ((pullQc g).obj ((pushQc θ hθq.qc hθq.qs).obj M))))
     (z : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsZero ((pullQc k).obj ((upperTimes g hg).obj z)) ↔
       IsZero ((pullQc k).obj ((pullQc g).obj z)) := by
-  let H := quasicoherentDerivedRightAdjoint hZ g hg.srcQc hg.srcQs hg.tgtQs
+  let H := quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
   have : H.IsTriangulated :=
-    (quasicoherentDualityAdjunction hZ g hg.srcQc hg.srcQs hg.tgtQs).isTriangulated_rightAdjoint
+    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+      hg.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS g hg.qc hg.qs).isTriangulated_leftAdjoint
   constructor

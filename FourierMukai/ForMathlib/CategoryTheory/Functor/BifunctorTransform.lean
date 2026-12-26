@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Shift.CommShift
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mathlib.CategoryTheory.Shift.CommShift
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # The transform with a kernel of a bifunctor
@@ -24,6 +26,8 @@ identifies the transform with kernel `K` with the one with kernel `L K`.
 
 * `CategoryTheory.Functor.bifunctorTransformIso_naturality`: naturality in `N`.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.Functor
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
-import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-!
 # A right derived functor computed on the image of an exact functor
@@ -21,6 +23,8 @@ functor of `G` with its unit.  If `α` is invertible at the complexes `S₁(K)`,
   natural in the homotopy category.
 * `DerivedCategory.rightDerivedSquareIso`: the isomorphism `S₂(H(X)) ≅ RG(S₁(X))`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -92,7 +96,6 @@ include hα in
 lemma isIso_rightDerivedSquareQ : IsIso (rightDerivedSquareQ α i) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro K
-  have := hα K
   have := isIso_unitQ_app α ((S₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
   simp only [rightDerivedSquareQ, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app]
@@ -102,7 +105,8 @@ lemma isIso_rightDerivedSquareQ : IsIso (rightDerivedSquareQ α i) := by
 natural in `X` in `D(A₁)`. -/
 def rightDerivedSquareIso :
     H.mapDerivedCategory ⋙ S₂.mapDerivedCategory ≅ S₁.mapDerivedCategory ⋙ RG :=
-  liftNatIso (@asIso _ _ _ _ (rightDerivedSquareQ α i) (isIso_rightDerivedSquareQ α i hα))
+  haveI := isIso_rightDerivedSquareQ α i hα
+  liftNatIso (asIso (rightDerivedSquareQ α i))
 
 variable [RG.CommShift ℤ] [NatTrans.CommShift α ℤ]
 

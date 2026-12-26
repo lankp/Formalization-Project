@@ -23,7 +23,7 @@ equidimensional of dimension `r`, and not regular.
   `FourierMukai.Examples.topologicalKrullDim_projectiveSpaceObject_and_isEquidimensional`: the
   projective space `ℙ^r` over `k[ε]`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26k, Theorem 1.2, Proposition 6.15]: a proper algebraic space over a field that is
   Cohen–Macaulay and equidimensional, of positive dimension, and not regular.
@@ -95,7 +95,6 @@ theorem isCohenMacaulay_projectiveSpaceObject (r : ℕ) :
       (projectiveBundleObject (dualNumberObject hS hk σ) (freeBundle hS hk σ r))) :=
   isCohenMacaulay_projectiveBundleObject _ (freeBundle hS hk σ r)
     (fiberRank_freeBundle_ne_zero hk σ r) fun t ↦ by
-    have : Module.Finite k k[ε] := inferInstanceAs (Module.Finite k (k × k))
     have : IsArtinianRing k[ε] := IsArtinianRing.of_finite k k[ε]
     let x : PrimeSpectrum k[ε] := t
     let : Algebra k[ε] ((Spec (.of k[ε])).presheaf.stalk t) :=
@@ -109,6 +108,29 @@ theorem isCohenMacaulay_projectiveSpaceObject (r : ℕ) :
         (le_antisymm ((Order.krullDimLE_iff _ _).1 (isArtinianRing_iff_krullDimLE_zero.1 this))
           ringKrullDim_nonneg_of_nontrivial))
 
+/-- The projective space `ℙ^r` over `k[ε]` is homeomorphic to its fibre over the point of
+`Spec k[ε]`, the projective space over the residue field. -/
+theorem nonempty_homeomorph_projectiveSpaceObject (r : ℕ)
+    (t : (BigFppfOver.toScheme B S hS).obj (dualNumberObject hS hk σ)) :
+    Nonempty (AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin (r + 1))
+        (((BigFppfOver.toScheme B S hS).obj (dualNumberObject hS hk σ)).residueField t)) ≃ₜ
+      (BigFppfOver.toScheme B S hS).obj
+        (projectiveBundleObject (dualNumberObject hS hk σ) (freeBundle hS hk σ r))) := by
+  let T := dualNumberObject hS hk σ
+  have : Subsingleton ((BigFppfOver.toScheme B S hS).obj T) :=
+    have : IsArtinianRing k[ε] := IsArtinianRing.of_finite k k[ε]
+    have : Ring.KrullDimLE 0 k[ε] := isArtinianRing_iff_krullDimLE_zero.1 this
+    inferInstanceAs (Subsingleton (PrimeSpectrum k[ε]))
+  obtain ⟨φ, sq, -⟩ := Stacks.ProjectiveBundleFibre.exists_isPullback_projectiveBundle
+    (freeBundle hS hk σ r) r t
+  have h₁ : IsClosedImmersion (((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField t) :=
+    AlgebraicGeometry.Scheme.isClosedImmersion_fromSpecResidueField (isClosed_discrete _)
+  have h₂ : Surjective (((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField t) :=
+    ⟨fun y ↦ ⟨default, Subsingleton.elim _ _⟩⟩
+  have h₃ : IsClosedImmersion φ := MorphismProperty.of_isPullback sq.flip h₁
+  have h₄ : Surjective φ := MorphismProperty.of_isPullback sq.flip h₂
+  exact ⟨φ.isClosedEmbedding.isEmbedding.toHomeomorphOfSurjective φ.surjective⟩
+
 /-- The projective space `ℙ^r` over `k[ε]` has dimension `r` and is equidimensional. -/
 theorem topologicalKrullDim_projectiveSpaceObject_and_isEquidimensional (r : ℕ) :
     topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj
@@ -118,21 +140,10 @@ theorem topologicalKrullDim_projectiveSpaceObject_and_isEquidimensional (r : ℕ
   let T := dualNumberObject hS hk σ
   let ℰ := freeBundle hS hk σ r
   have hP := Stacks.ProjectiveBundleFibre.isProper_projectiveBundleToBase_of_rank ℰ r
-  have : Subsingleton ((BigFppfOver.toScheme B S hS).obj T) :=
-    have : Module.Finite k k[ε] := inferInstanceAs (Module.Finite k (k × k))
-    have : IsArtinianRing k[ε] := IsArtinianRing.of_finite k k[ε]
-    have : Ring.KrullDimLE 0 k[ε] := isArtinianRing_iff_krullDimLE_zero.1 this
-    inferInstanceAs (Subsingleton (PrimeSpectrum k[ε]))
   have : Nonempty ((BigFppfOver.toScheme B S hS).obj T) :=
     inferInstanceAs (Nonempty (PrimeSpectrum k[ε]))
   obtain ⟨t⟩ := this
-  obtain ⟨φ, sq, -⟩ := Stacks.ProjectiveBundleFibre.exists_isPullback_projectiveBundle ℰ r t
-  have h₁ : IsClosedImmersion (((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField t) :=
-    AlgebraicGeometry.Scheme.isClosedImmersion_fromSpecResidueField (isClosed_discrete _)
-  have h₂ : Surjective (((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField t) :=
-    ⟨fun y ↦ ⟨default, Subsingleton.elim _ _⟩⟩
-  have h₃ : IsClosedImmersion φ := MorphismProperty.of_isPullback sq.flip h₁
-  have h₄ : Surjective φ := MorphismProperty.of_isPullback sq.flip h₂
+  obtain ⟨e⟩ := nonempty_homeomorph_projectiveSpaceObject hk σ r t
   let P := projectiveBundleObject T ℰ
   have hk' : LocallyOfFiniteType (dualNumberHom k) :=
     (inferInstance : IsProper (dualNumberHom k)).toLocallyOfFiniteType
@@ -141,9 +152,6 @@ theorem topologicalKrullDim_projectiveSpaceObject_and_isEquidimensional (r : ℕ
   have : LocallyOfFiniteType g :=
     MorphismProperty.comp_mem _ (projectiveBundleToBase _ ℰ) (dualNumberHom k)
       hP.toLocallyOfFiniteType hk'
-  let e : Proj (MvPolynomial.homogeneousSubmodule (Fin (r + 1)) _) ≃ₜ
-      (BigFppfOver.toScheme B S hS).obj P :=
-    φ.isClosedEmbedding.isEmbedding.toHomeomorphOfSurjective φ.surjective
   have hd := Stacks.ProjectiveSpace.equidimensional_and_topologicalKrullDim_proj_fin
     (((BigFppfOver.toScheme B S hS).obj T).residueField t) r.succ_pos
   refine ⟨?_, (AlgebraicSpace.isEquidimensional_yonedaSpace_iff g).2

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.ClassicalGenerators
-import FourierMukai.PreferredEquivalence.PreferredClass
-import FourierMukai.WeakApproximability.Affine.StandardAisleGeneration
-import FourierMukai.WeakApproximability.Affine.StandardApproximation
-import FourierMukai.WeakApproximability.GeneratorChange
+module
+
+public import FourierMukai.CategoricalPreliminaries.ClassicalGenerators
+public import FourierMukai.PreferredEquivalence.PreferredClass
+public import FourierMukai.WeakApproximability.Affine.StandardAisleGeneration
+public import FourierMukai.WeakApproximability.Affine.StandardApproximation
+public import FourierMukai.WeakApproximability.GeneratorChange
 
 /-!
 # Weak approximability of the derived category of a ring
@@ -41,8 +43,10 @@ universe of the coproducts of compactness (see
 ## References
 
 * [LP26]
-* [Neeman, *Bounded `t`-structures on the category of perfect complexes*, Theorem 3.2]
+* [Nee24, Theorem 3.2]
 -/
+
+@[expose] public section
 
 namespace FourierMukai.WeakApproximability.Affine
 

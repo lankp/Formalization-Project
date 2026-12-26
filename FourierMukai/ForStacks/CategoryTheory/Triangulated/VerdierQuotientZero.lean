@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
+module
+
+public import StacksFrontier.CategoryTheory.Triangulated.Quotient
 
 /-!
 # The objects that become zero in a Verdier quotient
@@ -19,6 +21,8 @@ An object of `C` is zero in the Verdier quotient `C/P` if and only if it lies in
 
 * [Stacks Project, Tag 05RL](https://stacks.math.columbia.edu/tag/05RL)
 -/
+
+public section
 
 namespace CategoryTheory.ObjectProperty
 

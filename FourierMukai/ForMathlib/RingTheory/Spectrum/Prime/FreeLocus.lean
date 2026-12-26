@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Free
-import Mathlib.Algebra.Module.LocalizedModule.Exact
-import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Free
+public import Mathlib.Algebra.Module.LocalizedModule.Exact
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 
 /-!
 # Additivity of the rank at a prime
@@ -23,6 +25,8 @@ prime.
 
 rank, localization, short exact sequence
 -/
+
+public section
 
 open CategoryTheory
 

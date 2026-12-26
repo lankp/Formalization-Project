@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModelComp
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
-import StacksFrontier.CategoryTheory.Shift.Mates
-import StacksFrontier.Homology.PseudoCoherentRelative.TildeOpenImmersion
-import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShift
+module
+
+public import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModelComp
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
+public import StacksFrontier.CategoryTheory.Shift.Mates
+public import StacksFrontier.Homology.PseudoCoherentRelative.TildeOpenImmersion
+public import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShift
 
 /-!
 # Derived global sections and restriction to a smaller affine open subset
@@ -36,6 +38,8 @@ commutes with the shifts, and is an isomorphism if $E$ has quasi-coherent cohomo
 
 * [Stacks, Tags 06Z0, 01I8]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

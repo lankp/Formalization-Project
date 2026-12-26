@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Invariance.Defs
-import FourierMukai.ForMathlib.CategoryTheory.BifunctorEquivalence
-import FourierMukai.Invariance.PushforwardSheafHom
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.BifunctorEquivalence
+public import FourierMukai.Invariance.Defs
+public import FourierMukai.Invariance.PushforwardSheafHom
 
 /-!
 # Transfer of relative Serre functors along integral transforms
@@ -17,17 +19,20 @@ kernel whose integral transform `Φ_K` is fully faithful on `D_qc` and restricts
 
 ## Main definitions
 
-* `FourierMukai.Invariance.perfTransform`: `Φ_K : Perf(Y₁) ⥤ Perf(Y₂)`.
 * `FourierMukai.Invariance.pushSheafHomSerreIso`:
   `Rf₁_* R𝓗om(Q, 𝕊₁(P)) ≅ Rf₂_* R𝓗om(Φ_K(Q), 𝕊₂(Φ_K(P)))`.
 * `FourierMukai.Invariance.transferSerreFunctor`: the `f₂`-Serre functor `𝕊₂`.
+
+## Implementation notes
+
+`F` is `FourierMukai.Invariance.perfTransform` (`Invariance/Defs.lean`).
 
 ## References
 
 * [GL26b, Theorem 1.3 and Lemma 4.6]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 open FourierMukai.CategoricalPreliminaries

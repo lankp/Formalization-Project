@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologyMap
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularCycleSequenceDefs
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.Homology.GradedAlgebra
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologyMap
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularCycleSequenceDefs
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.Homology.GradedAlgebra
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
 
 /-!
 # Quasi-isomorphisms of differential graded algebras over two base rings
@@ -51,6 +53,8 @@ and no module structure of $B$ over $Q$ is used.
 
 quasi-isomorphism, differential graded algebra, regular sequence
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -203,9 +207,9 @@ theorem IsQuasiIso.exists_mul_eq_sum_mul_add_differential (h : IsQuasiIso 𝒜 d
 
 omit [GradedAlgebra 𝒜] [IsDifferentialGradedAlgebra 𝒜 dA] [GradedAlgebra ℬ]
   [IsDifferentialGradedAlgebra ℬ dB] in
-/-- A homomorphism commuting with the differentials carries a relation
+/-- A quasi-isomorphism carries a relation
 $z_j a = \sum_{i \in s} z_i b_i + \partial c$ of $A$ to the same relation between the images. -/
-theorem IsQuasiIso.map_mul_eq_sum_map_mul_add_differential (h : IsQuasiIso 𝒜 dA ℬ dB θ)
+private theorem IsQuasiIso.map_mul_eq_sum_map_mul_add_differential (h : IsQuasiIso 𝒜 dA ℬ dB θ)
     {ι : Type*} {z : ι → A} {j : ι} {s : Finset ι} {a c : A} {b : ι → A}
     (hac : z j * a = ∑ i ∈ s, z i * b i + dA c) :
     θ (z j) * θ a = ∑ i ∈ s, θ (z i) * θ (b i) + dB (θ c) := by

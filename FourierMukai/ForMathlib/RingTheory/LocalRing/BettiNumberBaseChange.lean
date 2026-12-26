@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtBaseChange
-import FourierMukai.ForMathlib.RingTheory.LengthSemilinear
-import FourierMukai.ForMathlib.RingTheory.LocalRing.Complexity
-import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldBaseChange
-import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-import Mathlib.RingTheory.AdicCompletion.LocalRing
-import Mathlib.RingTheory.LocalRing.LocalSubring
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtBaseChange
+public import FourierMukai.ForMathlib.RingTheory.LengthSemilinear
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.Complexity
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldBaseChange
+public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
+public import Mathlib.RingTheory.AdicCompletion.LocalRing
+public import Mathlib.RingTheory.LocalRing.LocalSubring
 
 /-!
 # Betti numbers of the residue field under flat base change and completion
@@ -33,6 +35,8 @@ and its completion have the same Betti numbers and Poincaré series of the resid
 
 Betti number, completion, flat base change
 -/
+
+@[expose] public section
 
 universe u
 

@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.InvertibleGenerators
-import StacksFrontier.AlgebraicGeometry.AmpleLocalGeneration.FromExtension
-import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.InvertibleTwistDerived
-import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.TwistOrthogonalVanishing
-import StacksFrontier.AlgebraicGeometry.Duality.AnyModelRightAdjoint.QcqsRightAdjointAnyModel
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.CompactPerfect
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.PerfectIsCompactCover
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.FlatPullbackTensorSingle
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullbackBraided
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedTensorExact
-import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionFullyFaithful.AmpleEmbedding
-import StacksFrontier.AlgebraicGeometry.Perfect.QuasiCoherentDerived.DirectSums
-import StacksFrontier.AlgebraicGeometry.Perfect.VectorBundleComparison
-import StacksFrontier.Homology.DerivedCategory.ModelComparisonGeneration
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.InvertibleGenerators
+public import StacksFrontier.AlgebraicGeometry.AmpleLocalGeneration.FromExtension
+public import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.InvertibleTwistDerived
+public import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.TwistOrthogonalVanishing
+public import StacksFrontier.AlgebraicGeometry.Duality.AnyModelRightAdjoint.QcqsRightAdjointAnyModel
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.CompactPerfect
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.PerfectIsCompactCover
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.FlatPullbackTensorSingle
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullbackBraided
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedTensorExact
+public import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionFullyFaithful.AmpleEmbedding
+public import StacksFrontier.AlgebraicGeometry.Perfect.QuasiCoherentDerived.DirectSums
+public import StacksFrontier.AlgebraicGeometry.Perfect.VectorBundleComparison
+public import StacksFrontier.Homology.DerivedCategory.ModelComparisonGeneration
 
 /-!
 # Generation by the high powers of an ample invertible module
@@ -42,6 +44,8 @@ well: an object receiving no morphism from the shifts of these is zero.
 
 * [Bal09, Lemmas 5.6 and 7.12]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated MonoidalCategory
 open Stacks.Ample Stacks.Duality
@@ -175,17 +179,6 @@ section Standard
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-- **Perfect complexes are compact** in `D_QCoh(𝒪_X)`, for `X` quasi-compact and quasi-separated.
-This is AxiomMath's theorem [Stacks, Tag 09M1], read for the derived category in which the
-Fourier–Mukai functors are defined. -/
-theorem isCompactObject_of_isPerfect_standard [CompactSpace X] [QuasiSeparatedSpace X]
-    (K : quasiCoherentDerivedCategory X)
-    (hK : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K.obj) :
-    IsCompactObject.{u} K :=
-  Stacks.Duality.CompactPerfect.isCompactObject_of_isPerfect_of_model
-    (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory X) _
-    (Stacks.Duality.PerfectCompact.isCompactObject_of_isPerfect X) K hK
-
 /-- The object `ℒ^a[0]` of `D_QCoh(𝒪_X)`. -/
 noncomputable def tensorPowQCoh (a : ℤ) : quasiCoherentDerivedCategory X :=
   ⟨(DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L a),
@@ -194,14 +187,14 @@ noncomputable def tensorPowQCoh (a : ℤ) : quasiCoherentDerivedCategory X :=
 /-- The objects `ℒ^a[0]` are compact. -/
 theorem isCompactObject_tensorPowQCoh [CompactSpace X] [QuasiSeparatedSpace X] (a : ℤ) :
     IsCompactObject.{u} (tensorPowQCoh L a) :=
-  isCompactObject_of_isPerfect_standard _
+  Stacks.Duality.isCompactObject_of_isPerfect _
     (isPerfect_singleFunctor_of_isFiniteLocallyFree X _
       (Stacks.Algebraization.isFiniteLocallyFree_tensorPowModule L a))
 
 /-- `D_QCoh(𝒪_X)` has small groups of morphisms. -/
 instance locallySmall_quasiCoherentDerivedCategory :
     LocallySmall.{u} (quasiCoherentDerivedCategory X) := by
-  have := SheafOfModules.isGrothendieckAbelianU X.ringCatSheaf
+  have := SheafOfModules.isGrothendieckAbelianU.{u, u, u} X.ringCatSheaf
   have : LocallySmall.{u} (DerivedCategory X.Modules) :=
     Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory X.Modules
   exact locallySmall_of_faithful (ObjectProperty.ι _)
@@ -225,9 +218,9 @@ theorem isWeakTriangulatedGenerator_tensorPowQCoh [CompactSpace X] [QuasiSeparat
     (StacksDraft.DerivedModel.forall_hom_shift_eq_zero_modelEquiv h₁ h₂ _ K.obj
       (fun m ↦ (@forall_hom_shift_single_eq_zero_iff X h₁ _ _ K m).1 (hK l m)) n)
 
-/-- **Generation by high powers of an ample module.** Let `ℒ` be ample on a quasi-compact scheme `X`
-and `N` a natural number. The objects `ℒ^l[0]` with `l ≥ N` generate `D_QCoh(𝒪_X)` as a localizing
-subcategory. -/
+/-- **Generation by high powers of an ample module.** Let `ℒ` be ample on a quasi-compact and
+quasi-separated scheme `X` and `N` a natural number. The objects `ℒ^l[0]` with `l ≥ N` generate
+`D_QCoh(𝒪_X)` as a localizing subcategory. -/
 theorem localizingClosure_tensorPowQCoh [CompactSpace X] [QuasiSeparatedSpace X]
     (hL : IsAmple X L) (N : ℕ) :
     (ObjectProperty.ofObj fun l : ULift.{u} ℕ ↦

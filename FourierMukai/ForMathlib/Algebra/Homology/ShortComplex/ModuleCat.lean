@@ -3,19 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.ConcreteCategory
-import Mathlib.Algebra.Homology.HomologySequence
-import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+module
+
+public import Mathlib.Algebra.Homology.ConcreteCategory
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Homology classes of cycles in complexes of modules
 
-For a short complex `S` of `R`-modules, and for a homological complex of `R`-modules, this file
-gives the homology class of an element of the
-kernel of `S.g` as a linear map to `S.homology`, with the facts needed to compute with it: it is
-surjective, it vanishes exactly on the boundaries, and it is compatible with the maps induced in
-homology.
+For a short complex `S` of `R`-modules, this file gives the homology class of an element of the
+kernel of `S.g`, as a linear map to `S.homology`, and the same for a cycle of a homological complex
+of `R`-modules, with the facts needed to compute with it: it is surjective, it vanishes exactly on
+the boundaries, and it is compatible with the maps induced in homology.
 
 ## Main definitions
 
@@ -31,6 +32,8 @@ homology.
 * `CategoryTheory.ShortComplex.ShortExact.δ_moduleCatHomologyClass`: the connecting homomorphism
   on classes of cycles.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

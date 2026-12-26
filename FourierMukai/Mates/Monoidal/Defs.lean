@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.IntegralTransform.Kernels.Defs
-import FourierMukai.Mates.CommShiftTwoRestriction
-import FourierMukai.Mates.MonoidalRestrict
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Monoidal.Subcategory
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackMonoidal
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.IntegralTransform.Kernels.Defs
+public import FourierMukai.Mates.CommShiftTwoRestriction
+public import FourierMukai.Mates.MonoidalRestrict
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Monoidal.Subcategory
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackMonoidal
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
 /-!
 # The definitions of the monoidal structures on the derived categories
@@ -38,7 +40,7 @@ in `FourierMukai/Mates/Monoidal.lean`, `FourierMukai/Mates/DeltaMonoidal.lean` a
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -164,7 +166,7 @@ def pullQcMonoidal (g : X' ⟶ X) :
   haveI := Dqc_isMonoidal X
   haveI := Dqc_isMonoidal X'
   letI := pullMonoidal g
-  liftMonoidal (Dqc X) (Dqc X') (pull g) fun E =>
+  liftMonoidal (Dqc X) (Dqc X') (pull g) fun E ↦
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS g E.obj
     E.property
 

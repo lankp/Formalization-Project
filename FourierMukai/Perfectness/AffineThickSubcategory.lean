@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.AdicRestrictScalars
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelEnvelope
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.ThickTensor
-import FourierMukai.Mates.Dualizable
-import FourierMukai.Openness.IsoTransport
-import FourierMukai.Perfectness.AffineSupport
-import FourierMukai.Perfectness.PushforwardVanishing
-import FourierMukai.Perfectness.ResidueFieldVanishing
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.AdicRestrictScalars
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelEnvelope
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.ThickTensor
+public import FourierMukai.Mates.Dualizable
+public import FourierMukai.Openness.IsoTransport
+public import FourierMukai.Perfectness.AffineSupport
+public import FourierMukai.Perfectness.PushforwardVanishing
+public import FourierMukai.Perfectness.ResidueFieldVanishing
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Thick subcategories of perfect objects on an affine Noetherian space
@@ -29,12 +31,12 @@ the perfect objects supported on `Supp(P)`.
 
 ## References
 
-* [GL26] F. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
   Example 2.1.
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
   CategoryTheory.Pretriangulated AlgebraicGeometry AlgebraicGeometry.Space
@@ -120,7 +122,7 @@ section Affine
 
 variable (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
 
-attribute [local instance] monoidalDYonedaSpace monoidalPreadditiveDYonedaSpace
+attribute [local instance] instMonoidalCategoryDYonedaSpace monoidalPreadditiveDYonedaSpace
 
 /-- The spectrum of a quotient of the ring of `T` lies in the site. -/
 theorem contains_spec_quotient (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
@@ -130,7 +132,7 @@ theorem contains_spec_quotient (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj T
       (BigFppfSite.mk_lt_cutoff_of_contains_spec B (contains_spec_top T)))
 
 /-- The closed immersion `Spec (R ⧸ I) ⟶ T` of an ideal `I` of `R`, for `T = Spec R` affine. -/
-abbrev quotientHom (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
+def quotientHom (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
     specOver T (contains_spec_quotient T I) (Ideal.Quotient.mk I) ⟶ T :=
   specOverHom T (contains_spec_quotient T I) (Ideal.Quotient.mk I)
 
@@ -254,16 +256,17 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- On a Noetherian space the support of an object of `D^b_coh` is the set of the points at which
 its derived fibre does not vanish (Lemma 2.9 of [GL26]). -/
-theorem supp_eq_derivedFibreSupport_of_dbCoh {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsNoetherianSpace hZ X) {E : D B S hS X} (hE : DbCoh X E) :
+theorem supp_eq_derivedFibreSupport_of_dbCoh
+    (hX : IsNoetherianSpace X) {E : D B S hS X} (hE : DbCoh X E) :
     supp X E = AlgebraicSpace.derivedFibreSupport X E :=
-  FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport hZ X hX E hE.1.2 fun j ↦
-    ⟨hE.1.2 j, ((isPseudoCoherent_iff_of_isNoetherian B S hS _ _ hZ hX E hE.1.2).1 hE.2).2 j⟩
+  FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport X hX E hE.1.2 fun j ↦
+    ⟨hE.1.2 j, ((isPseudoCoherent_iff_of_isNoetherian B S hS _ _ B.contains_terminal hX E hE.1.2).1
+      hE.2).2 j⟩
 
 /-- **Supports of objects finitely built from `P`**: on a Noetherian space the support of a perfect
 object that is finitely built from the perfect object `P` lies in the support of `P`. -/
-theorem supp_subset_of_triangEnvelope {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsNoetherianSpace hZ X) {P E : D B S hS X} (hP : Perf X P) (hE : Perf X E)
+theorem supp_subset_of_triangEnvelope
+    (hX : IsNoetherianSpace X) {P E : D B S hS X} (hP : Perf X P) (hE : Perf X E)
     (hPE : (ObjectProperty.singleton P).triangEnvelope E) : supp X E ⊆ supp X P := by
   have hP' := perf_le_dbCoh hX.1 P hP
   rw [supp_eq_derivedFibreSupport_of_dbCoh hX (perf_le_dbCoh hX.1 E hE),
@@ -291,8 +294,8 @@ theorem supp_pull_subset {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (E : D B S h
 
 /-- **[Nee92, Lemma 1.2]**: let `X` be an affine Noetherian space and let `P` and `K` be perfect
 with `Supp(K) ⊆ Supp(P)`.  Then `K` is finitely built from `P`. -/
-theorem triangEnvelope_of_supp_subset_of_isAffineSpace {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsAffineSpace B S hS X.1) (hXN : IsNoetherianSpace hZ X) {P K : D B S hS X}
+theorem triangEnvelope_of_supp_subset_of_isAffineSpace
+    (hX : IsAffineSpace B S hS X.1) (hXN : IsNoetherianSpace X) {P K : D B S hS X}
     (hP : Perf X P) (hK : Perf X K) (hKP : supp X K ⊆ supp X P) :
     (ObjectProperty.singleton P).triangEnvelope K := by
   obtain ⟨T, hT, ⟨e₀⟩⟩ := hX
@@ -338,8 +341,8 @@ $\langle P \rangle = \operatorname{Perf}(X)\cap D^b_{\operatorname{coh},Z}(X)$. 
 The statement is for any affine Noetherian algebraic space, with `Supp(P)` for `Z`; the printed form
 is `triangEnvelope_singleton_eq_perf_inf_dbCohSupported_yonedaSpace`. -/
 @[paper GL26 "ex:regular_ring" "(second claim)"]
-theorem triangEnvelope_singleton_eq_perf_inf_dbCohSupported {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsAffineSpace B S hS X.1) (hXN : IsNoetherianSpace hZ X) {P : D B S hS X}
+theorem triangEnvelope_singleton_eq_perf_inf_dbCohSupported
+    (hX : IsAffineSpace B S hS X.1) (hXN : IsNoetherianSpace X) {P : D B S hS X}
     (hP : Perf X P) :
     (ObjectProperty.singleton P).triangEnvelope =
       Perf X ⊓ AlgebraicSpace.DbCohSupported X (supp X P) := by

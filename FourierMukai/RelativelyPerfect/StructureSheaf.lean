@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.Monoidal
-import FourierMukai.RelativelyPerfect.Bounded
+module
+
+public import FourierMukai.Mates.Monoidal
+public import FourierMukai.RelativelyPerfect.Bounded
 
 /-!
 # The structure sheaf is relatively perfect over a flat morphism
@@ -15,7 +17,13 @@ For a flat morphism `f : Y ⟶ X` of algebraic spaces, `𝒪_Y` is `f`-perfect.
 
 * `FourierMukai.RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom`: `𝒪_Y` is
   `f`-perfect for `f` flat.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08F4.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space MonoidalCategory
 

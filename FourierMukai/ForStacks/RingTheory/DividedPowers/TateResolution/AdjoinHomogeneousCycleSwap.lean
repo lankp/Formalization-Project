@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycleEquiv
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycleEquiv
 
 /-!
 # The order of the variables
@@ -34,6 +36,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra.Under`:
 
 Tate resolution, divided power variable, exterior variable, permutation
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -140,11 +144,11 @@ def ChainEquiv.symm {C C' : A.Under} (e : ChainEquiv id C C') : ChainEquiv id C'
 variable (C : A.Under) (z z' : A.HomogeneousCycle)
 
 /-- The algebra $C\langle x \mid \partial x = z\rangle$ for `z` of even degree. -/
-noncomputable abbrev adjoinExt (h : Even z.degree) : A.Under :=
+noncomputable def adjoinExt (h : Even z.degree) : A.Under :=
   C.comp (C.algebra.adjoinExteriorVariable (C.mapCycle z) h)
 
 /-- The algebra $C\langle x \mid \partial x = z\rangle$ for `z` of odd degree. -/
-noncomputable abbrev adjoinDiv (h : Odd z.degree) : A.Under :=
+noncomputable def adjoinDiv (h : Odd z.degree) : A.Under :=
   C.comp (C.algebra.adjoinDividedPowerVariable (C.mapCycle z) h)
 
 theorem adjoin_of_even (h : Even z.degree) : C.adjoin z = C.adjoinExt z h :=
@@ -164,9 +168,9 @@ theorem coeff_coeff_differential (h : Odd z.degree) (h' : Odd z'.degree)
       C.algebra.differential ((w.coeff j).coeff i) + C.hom z.val * (w.coeff j).coeff (i + 1) +
         C.hom z'.val * (w.coeff (j + 1)).coeff i := by
   refine (congrArg (fun t : EvenVariableAlgebra C.algebra.carrier ↦ t.coeff i)
-    ((C.adjoinDiv z h).algebra.coeff_evenPolynomialDifferential'
+    ((C.adjoinDiv z h).algebra.coeff_evenPolynomialDifferential_of_odd
       ((C.adjoinDiv z h).mapCycle z') h' w j)).trans ?_
-  exact congrArg₂ (· + ·) (C.algebra.coeff_evenPolynomialDifferential' (C.mapCycle z) h
+  exact congrArg₂ (· + ·) (C.algebra.coeff_evenPolynomialDifferential_of_odd (C.mapCycle z) h
     (w.coeff j) i) (coeff_coeffEmbedding_mul (C.hom z'.val) (w.coeff (j + 1)) i)
 
 /-- $C\langle x\rangle\langle y\rangle \cong C\langle y\rangle\langle x\rangle$ for two divided
@@ -255,7 +259,7 @@ theorem divCoeff_differential (h : Odd z.degree) (h' : Even z'.degree)
           C.hom z.val * (C.divCoeff h h' w).2.coeff (i + 1)) := by
   have key := (C.adjoinDiv z h).algebra.coefficients_oddExtensionDifferential
     ((C.adjoinDiv z h).mapCycle z') h' w
-  have hd := C.algebra.coeff_evenPolynomialDifferential' (C.mapCycle z) h
+  have hd := C.algebra.coeff_evenPolynomialDifferential_of_odd (C.mapCycle z) h
   refine Prod.ext ((congrArg (fun t : EvenVariableAlgebra C.algebra.carrier × _ ↦
     t.1.coeff i) key).trans ?_) ((congrArg (fun t : _ × EvenVariableAlgebra C.algebra.carrier ↦
     t.2.coeff i) key).trans (hd _ i))
@@ -271,12 +275,43 @@ theorem extCoeff_differential (h : Odd z.degree) (h' : Even z'.degree)
         C.algebra.differential (C.extCoeff h h' w i).2 +
           C.hom z.val * (C.extCoeff h h' w (i + 1)).2) := by
   refine (congrArg (OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1))
-    ((C.adjoinExt z' h').algebra.coeff_evenPolynomialDifferential'
+    ((C.adjoinExt z' h').algebra.coeff_evenPolynomialDifferential_of_odd
       ((C.adjoinExt z' h').mapCycle z) h w i)).trans ?_
   refine (map_add (OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1)) _ _).trans ?_
   exact congrArg₂ (· + ·)
     (C.algebra.coefficients_oddExtensionDifferential (C.mapCycle z') h' _)
     (coefficients_inclusion_mul (𝒜 := C.algebra.grade) (C.hom z.val) _)
+
+private theorem swapDivExtAddEquiv_hom_mul (h : Odd z.degree) (h' : Even z'.degree) (a : A.carrier)
+    (w : ((C.adjoinDiv z h).adjoinExt z' h').algebra.carrier) :
+    C.swapDivExtAddEquiv h h' (((C.adjoinDiv z h).adjoinExt z' h').hom a * w) =
+      ((C.adjoinExt z' h').adjoinDiv z h).hom a * C.swapDivExtAddEquiv h h' w := by
+  refine C.ext_extCoeff fun i ↦ (C.extCoeff_swapDivExtAddEquiv h h' _ i).trans ?_
+  have h1 : C.divCoeff h h' (((C.adjoinDiv z h).adjoinExt z' h').hom a * w) =
+      (coeffEmbedding (C.hom a) * (C.divCoeff h h' w).1,
+        coeffEmbedding (C.hom a) * (C.divCoeff h h' w).2) :=
+    coefficients_inclusion_mul (𝒜 := (C.adjoinDiv z h).algebra.grade) _ w
+  have h2 (w : ((C.adjoinExt z' h').adjoinDiv z h).algebra.carrier) :
+      C.extCoeff h h' (((C.adjoinExt z' h').adjoinDiv z h).hom a * w) i =
+        (C.hom a * (C.extCoeff h h' w i).1, C.hom a * (C.extCoeff h h' w i).2) :=
+    (congrArg (OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1))
+      (coeff_coeffEmbedding_mul _ _ i)).trans
+      (coefficients_inclusion_mul (𝒜 := C.algebra.grade) (C.hom a) _)
+  rw [h1, coeff_coeffEmbedding_mul, coeff_coeffEmbedding_mul]
+  refine Eq.trans ?_ (h2 _).symm
+  rw [extCoeff_swapDivExtAddEquiv]
+
+private theorem swapDivExtAddEquiv_hom (h : Odd z.degree) (h' : Even z'.degree) (a : A.carrier) :
+    C.swapDivExtAddEquiv h h' (((C.adjoinDiv z h).adjoinExt z' h').hom a) =
+      ((C.adjoinExt z' h').adjoinDiv z h).hom a := by
+  refine C.ext_extCoeff fun i ↦ (C.extCoeff_swapDivExtAddEquiv h h' _ i).trans ?_
+  change (Finsupp.single 0 (C.hom a) i, (0 : C.algebra.carrier)) =
+    OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1)
+      (Finsupp.single 0 (OddVariableExtension.inclusion _ _ (C.hom a)) i)
+  rcases eq_or_ne i 0 with rfl | hi
+  · rw [Finsupp.single_eq_same, Finsupp.single_eq_same,
+      OddVariableExtension.coefficients_inclusion]
+  · rw [Finsupp.single_eq_of_ne hi, Finsupp.single_eq_of_ne hi, map_zero, Prod.mk_zero_zero]
 
 /-- $C\langle x\rangle\langle y\rangle \cong C\langle y\rangle\langle x\rangle$ for a divided
 power variable `x` and an exterior variable `y`. -/
@@ -303,30 +338,10 @@ noncomputable def swapDivExt (h : Odd z.degree) (h' : Even z'.degree) :
       ((C.divCoeff_differential h h' w i).trans
         (Eq.trans ?_ (C.extCoeff_differential h h' _ i).symm))
     rw [extCoeff_swapDivExtAddEquiv, extCoeff_swapDivExtAddEquiv, add_right_comm]
-  map_hom_mul a w := by
-    refine C.ext_extCoeff fun i ↦ (C.extCoeff_swapDivExtAddEquiv h h' _ i).trans ?_
-    have h1 : C.divCoeff h h' (((C.adjoinDiv z h).adjoinExt z' h').hom a * w) =
-        (coeffEmbedding (C.hom a) * (C.divCoeff h h' w).1,
-          coeffEmbedding (C.hom a) * (C.divCoeff h h' w).2) :=
-      coefficients_inclusion_mul (𝒜 := (C.adjoinDiv z h).algebra.grade) _ w
-    have h2 (w : ((C.adjoinExt z' h').adjoinDiv z h).algebra.carrier) :
-        C.extCoeff h h' (((C.adjoinExt z' h').adjoinDiv z h).hom a * w) i =
-          (C.hom a * (C.extCoeff h h' w i).1, C.hom a * (C.extCoeff h h' w i).2) :=
-      (congrArg (OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1))
-        (coeff_coeffEmbedding_mul _ _ i)).trans
-        (coefficients_inclusion_mul (𝒜 := C.algebra.grade) (C.hom a) _)
-    rw [h1, coeff_coeffEmbedding_mul, coeff_coeffEmbedding_mul]
-    refine Eq.trans ?_ (h2 _).symm
-    rw [extCoeff_swapDivExtAddEquiv]
-  map_hom a := by
-    refine C.ext_extCoeff fun i ↦ (C.extCoeff_swapDivExtAddEquiv h h' _ i).trans ?_
-    change (Finsupp.single 0 (C.hom a) i, (0 : C.algebra.carrier)) =
-      OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1)
-        (Finsupp.single 0 (OddVariableExtension.inclusion _ _ (C.hom a)) i)
-    rcases eq_or_ne i 0 with rfl | hi
-    · rw [Finsupp.single_eq_same, Finsupp.single_eq_same,
-        OddVariableExtension.coefficients_inclusion]
-    · rw [Finsupp.single_eq_of_ne hi, Finsupp.single_eq_of_ne hi, map_zero, Prod.mk_zero_zero]
+  map_hom_mul := by
+    exact C.swapDivExtAddEquiv_hom_mul h h'
+  map_hom := by
+    exact C.swapDivExtAddEquiv_hom h h'
 
 /-- The coefficients $((a,b),(c,e))$ of an element $a+bx+cy+exy$ of
 $C\langle x\rangle\langle y\rangle$, for exterior variables. -/
@@ -443,8 +458,8 @@ noncomputable def swapExtExt (h : Even z.degree) (h' : Even z'.degree) :
 /-! ### Permutations -/
 
 variable (z z') in
-/-- The algebra $C\langle x,y\rangle$ does not depend on the order in which the variables are
-adjoined. -/
+/-- The complexes underlying $C\langle x,y\rangle$ and $C\langle y,x\rangle$ are isomorphic over
+`A`. -/
 theorem nonempty_chainEquiv_adjoin_adjoin :
     Nonempty (ChainEquiv id ((C.adjoin z).adjoin z') ((C.adjoin z').adjoin z)) := by
   rcases Nat.even_or_odd z.degree with h | h <;> rcases Nat.even_or_odd z'.degree with h' | h'
@@ -457,8 +472,8 @@ theorem nonempty_chainEquiv_adjoin_adjoin :
   · rw [adjoin_of_odd _ _ h, adjoin_of_odd _ _ h', adjoin_of_odd _ _ h', adjoin_of_odd _ _ h]
     exact ⟨C.swapDivDiv h h'⟩
 
-/-- The algebra $C\langle X\rangle$, for a finite sequence of cycles, does not depend on the order
-in which the variables are adjoined. -/
+/-- If two finite sequences of cycles are permutations of each other, the complexes underlying the
+two algebras $C\langle X\rangle$ are isomorphic over `A`. -/
 theorem nonempty_chainEquiv_adjoinList_of_perm {l l' : List A.HomogeneousCycle} (hl : l.Perm l')
     (C : A.Under) : Nonempty (ChainEquiv id (C.adjoinList l) (C.adjoinList l')) := by
   induction hl generalizing C with

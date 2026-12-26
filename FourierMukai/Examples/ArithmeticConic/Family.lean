@@ -3,12 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.ArithmeticConic.Conic
-import FourierMukai.Examples.EllipticFibration.Defs
-import FourierMukai.Examples.EllipticFibration.FibreScheme
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
+module
+
+public import FourierMukai.Examples.ArithmeticConic.Conic
+public import FourierMukai.Examples.EllipticFibration.Defs
+public import FourierMukai.Examples.EllipticFibration.FibreScheme
+public import FourierMukai.ForMathlib.Algebra.CountableRing
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
+public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.LiftedEtalePresentationCharts
 
 /-!
 # The conic `xy = 25z²` over `ℤ[√-3]` as a family of algebraic spaces
@@ -27,7 +31,7 @@ of algebraic spaces over `Spec R`, `f` is proper, flat and Gorenstein.
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry AlgebraicGeometry.Space CategoryTheory FourierMukai.AlgebraicSpace
 
@@ -35,7 +39,10 @@ universe u
 
 namespace FourierMukai.Examples.ArithmeticConic
 
-variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
+variable (B : BigFppfSite.{u})
+
+/-- `Spec ℤ[√-3]` lies in every big fppf site. -/
+local notation "hR" => Space.contains_spec_of_countable B BaseRing
 
 /-- The morphism of schemes underlying `conicSiteHom` is the structure morphism of the conic. -/
 theorem toScheme_map_conicSiteHom :

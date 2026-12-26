@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.AlgebraicGeometry.Modules.Sheaf
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EvaluationConservative
-import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
-import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
-import StacksFrontier.AlgebraicGeometry.DerivedGlobalSections
+module
+
+public import FourierMukai.ForMathlib.AlgebraicGeometry.Modules.Sheaf
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EvaluationConservative
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
+public import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
+public import StacksFrontier.AlgebraicGeometry.DerivedGlobalSections
 
 /-!
 # Right derived functors of global sections on a scheme
@@ -37,6 +39,8 @@ definitionally but not for instance search, so the comparison is proved in the f
 and specialized to the second.  The right derived functors are compared by
 `CategoryTheory.Functor.rightDerivedNatIso` along the isomorphism of the underived functors.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

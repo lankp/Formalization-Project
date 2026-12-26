@@ -41,7 +41,7 @@ module `𝒪(1)`.
 * `FourierMukai.Examples.topologicalKrullDim_projectiveSpaceOver` and
   `FourierMukai.Examples.projectiveSpaceOver_properties`: the dimension of `ℙⁿ`, and `𝒪` and `𝒪(1)`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26k, Lemmas 4.2 and 4.3] and [Lan26g, Lemma 3.2]: a closed immersion `p : W ⟶ Y` whose image
   supports a nonzero object of `Dᵇ_coh(Y)`, and a proper morphism `q : Y ⟶ T` that is not finite
@@ -175,20 +175,20 @@ theorem dbCohSupported_push_closedSubschemeι [IsAffine W] [Nonempty W] :
     DbCohSupported _ (Set.range (ptsMap (closedSubschemeι hS hk σ f i)))
       ((push (closedSubschemeι hS hk σ f i)).obj (IntegralTransform.structureObj _)) ∧
     ¬ IsZero ((push (closedSubschemeι hS hk σ f i)).obj (IntegralTransform.structureObj _)) := by
-  have hYN := isNoetherianSpace_of_isProperHom B.contains_terminal (overFieldHom hS hk σ f)
-    (AlgebraicSpace.isNoetherianSpace_fieldSpace _)
+  have hYN := isNoetherianSpace_of_isProperHom (overFieldHom hS hk σ f)
+    AlgebraicSpace.isNoetherianSpace_fieldSpace
     (isProperHom_overFieldHom hk σ f)
   have hi := isClosedImmersion_closedSubschemeι (hS := hS) hk σ f i
-  have hW : IsNoetherianSpace B.contains_terminal
+  have hW : IsNoetherianSpace
       (Space.yonedaSpace B S hS (closedSubschemeObject hS hk σ f i)) :=
-    isNoetherianSpace_of_isProperHom _ (closedSubschemeι hS hk σ f i) hYN
+    isNoetherianSpace_of_isProperHom (closedSubschemeι hS hk σ f i) hYN
       (isProper_of_isClosedImmersion B S hS (Space.yonedaSpace B S hS _).2
         (Space.yonedaSpace B S hS _).2 _ hi)
   have hd := Elliptic.dbCoh_structureObj
     (Space.yonedaSpace B S hS (closedSubschemeObject hS hk σ f i))
-  refine ⟨triangEnvelope_map_push_dbCoh_le _ hYN _ hi _
+  refine ⟨triangEnvelope_map_push_dbCoh_le hYN _ hi _
     (ObjectProperty.le_triangEnvelope _ _ (ObjectProperty.prop_map_obj _ _ hd)), fun h ↦ ?_⟩
-  have h0 := AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom B.contains_terminal _
+  have h0 := AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom _
     (AlgebraicSpace.isQuasiAffineHom_of_isAffineHom _
       (isFinite_of_isClosedImmersion B S hS _ hi).isAffineHom)
     hW.1 hW.2.1 hYN.2.1 _ hd.1.2 h

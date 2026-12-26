@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver
-import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.DerivedTensor.Linear
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposModulesHomEq
-import StacksFrontier.CategoryTheory.Functor.Derived.Linear
-import StacksFrontier.RingTheory.LocalCohomology.ArtinianOverLocalRing
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver
+public import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.DerivedTensor.Linear
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposModulesHomEq
+public import StacksFrontier.CategoryTheory.Functor.Derived.Linear
+public import StacksFrontier.RingTheory.LocalCohomology.ArtinianOverLocalRing
 
 /-!
 # The derived functors of algebraic spaces over a ring are linear
@@ -26,7 +28,7 @@ object, are `k`-linear.
 * `FourierMukai.AlgebraicSpace.linear_tensor_flip_obj`: `- ⊗^𝐋 K` is `k`-linear.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

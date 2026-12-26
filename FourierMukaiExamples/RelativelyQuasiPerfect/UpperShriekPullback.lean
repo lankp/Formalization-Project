@@ -10,7 +10,7 @@ import FourierMukaiExamples.RelativelyQuasiPerfect.Preservation
 /-!
 # Non-vacuity of GL26 Proposition 5.12 for perfect `B`, and of the dualizability of perfect objects
 
-CLAUDE.md, verification step 5, for `isIso_tensorComparisonQc_of_perf`
+Non-vacuity for `isIso_tensorComparisonQc_of_perf`
 (`FourierMukai/RelativelyQuasiPerfect/UpperShriekPullbackPerfect.lean`; GL26 Proposition 5.12,
 `prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`) and for
 `Mates.exactPairingD`, `Mates.exactPairingDqc` (`FourierMukai/Mates/Dualizable.lean`).
@@ -20,6 +20,18 @@ quasi-separated), the identity satisfies the hypotheses of Stacks 0E55
 (`isQcqsHom_id`), a coherator of `X` exists (Stacks 0CR4, `coheratorAdj`),
 and the zero object of `D_qc(X)` is perfect; so all hypotheses of `isIso_tensorComparisonQc_of_perf`
 (with `E`, `G` arbitrary objects of `D_qc(X)`, e.g. zero) and of `exactPairingDqc` hold.
+
+## Main results
+
+* `FourierMukai.Examples.isIso_tensorComparisonQc_of_perf_nonVacuity`: non-vacuity of Proposition
+  5.12 for perfect `B`.
+* `FourierMukai.Examples.isIso_tensorComparisonQc_structureObj_nonVacuity`: non-vacuity of
+  Proposition 5.12 at the structure sheaf.
+
+## References
+
+* [GL26] Proposition 5.12.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0CR4, 0E55.
 -/
 
 noncomputable section
@@ -48,24 +60,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 perfect; so all hypotheses of `isIso_tensorComparisonQc_of_perf` (and of `Mates.exactPairingDqc`)
 hold. -/
 theorem isIso_tensorComparisonQc_of_perf_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    IsQcqsHom hZ (𝟙 (Space.representedSpace T₀)) ∧
+    IsQcqsHom (𝟙 (Space.representedSpace T₀)) ∧
       (∃ Q : D B S hS (Space.representedSpace T₀) ⥤
           (Dqc (Space.representedSpace T₀)).FullSubcategory,
         Nonempty ((Dqc (Space.representedSpace T₀)).ι ⊣ Q)) ∧
       Perf (Space.representedSpace T₀) (zeroQc (Space.representedSpace T₀)).obj := by
   obtain ⟨hqc, hqs, h1, h2, -⟩ :=
-      isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity hZ T₀
+      isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity T₀
       hT₀
   exact ⟨h1, h2, Perf_of_isZero (isZero_zero _)⟩
 
 /-- **Non-vacuity of Proposition 5.12 at the structure sheaf**: on an affine `X = h_{T₀}` with
 `f = 𝟙`, `IsQcqsHom` holds, a coherator exists, `E = 𝒪_X` is `𝟙`-quasi-perfect and `B = 𝒪_X` is
 perfect. -/
-theorem isIso_tensorComparisonQc_structureObj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isIso_tensorComparisonQc_structureObj_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    IsQcqsHom hZ (𝟙 (Space.representedSpace T₀)) ∧
+    IsQcqsHom (𝟙 (Space.representedSpace T₀)) ∧
       (∃ Q : D B S hS (Space.representedSpace T₀) ⥤
           (AlgebraicSpace.Dqc (Space.representedSpace T₀)).FullSubcategory,
         Nonempty ((AlgebraicSpace.Dqc (Space.representedSpace T₀)).ι ⊣ Q)) ∧
@@ -73,7 +84,7 @@ theorem isIso_tensorComparisonQc_structureObj_nonVacuity (hZ : B.Contains (⊤_ 
         (IntegralTransform.structureObj (Space.representedSpace T₀)) ∧
       AlgebraicSpace.Perf (Space.representedSpace T₀)
         (IntegralTransform.structureObj (Space.representedSpace T₀)) := by
-  obtain ⟨h₁, h₂, -⟩ := isIso_tensorComparisonQc_of_perf_nonVacuity hZ T₀ hT₀
+  obtain ⟨h₁, h₂, -⟩ := isIso_tensorComparisonQc_of_perf_nonVacuity T₀ hT₀
   refine ⟨h₁, h₂, ⟨IntegralTransform.Dqc_structureObj _, fun P hP ↦ ?_⟩, perf_structureObj _⟩
   exact RingedSite.IsPerfect.of_iso _ hP
     ((derivedModulePushforwardIdIso B S hS _).app _ ≪≫

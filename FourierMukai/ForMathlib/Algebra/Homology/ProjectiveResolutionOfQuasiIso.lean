@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.Embedding.CochainComplex
-import Mathlib.Algebra.Homology.SingleHomology
-import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
+module
+
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 
 /-!
 # Projective resolutions from cochain complexes in nonpositive degrees
@@ -36,6 +38,8 @@ is `K.X (-n)` and its differentials are those of `K`.
 
 projective resolution, quasi-isomorphism, cochain complex
 -/
+
+@[expose] public section
 
 universe v u
 

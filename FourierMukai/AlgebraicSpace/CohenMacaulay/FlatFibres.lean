@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
-import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.FlatFibres
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.RelationFibers
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedFibreScheme
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
+public import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.FlatFibres
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelationFibers
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedFibreScheme
 
 /-!
 # Dimension and Cohen–Macaulayness along a flat morphism of algebraic spaces
@@ -35,6 +37,8 @@ not empty.
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Corollary 1.4 (4), (5), proof.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
@@ -61,7 +65,7 @@ theorem isCohenMacaulay_iff_forall_stalk {X : AlgebraicSpaces B S hS} {U : BigFp
 
 /-- For a morphism `b : V ⟶ X` from a scheme and a point `v` of `V`, the morphism
 $\operatorname{Spec} \kappa(v) \to V \to X$. -/
-noncomputable abbrev chartPointRepresentative {X : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
+noncomputable def chartPointRepresentative {X : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
     (b : yoneda.obj V ⟶ X.1) (v : (BigFppfOver.toScheme B S hS).obj V) : Representative X :=
   (schemePointRepresentative B S hS V v).map B S hS _ b
 
@@ -78,6 +82,54 @@ section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} {V : BigFppfOver B S hS}
   {b : yoneda.obj V ⟶ X.1}
+
+/-- Let $V \to X$ be a morphism from a scheme, $p \colon U \to Y \times_X V$ a surjective étale
+morphism from a scheme and $h \colon U \to V$ its composite with the projection.  Then the fibre
+$U_v$ of `h` over a point `v` of `V` is an étale chart covering $Y \times_X \operatorname{Spec}
+\kappa(v)$. -/
+private lemma exists_fibre_chart (f : Y ⟶ X) {U : BigFppfOver B S hS}
+    (p : yoneda.obj U ⟶ (pullback f (ObjectProperty.homMk b : yonedaSpace B S hS V ⟶ X)).1)
+    (hp : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) p)
+    (hps' : Function.Surjective (pointsMap B S hS _ p)) (h : U ⟶ V)
+    (hh : yoneda.map h =
+      p ≫ (pullback.snd f (ObjectProperty.homMk b : yonedaSpace B S hS V ⟶ X)).hom)
+    (v : (BigFppfOver.toScheme B S hS).obj V) :
+    ∃ (W : BigFppfOver B S hS)
+      (c : yoneda.obj W ⟶ (pullback f (chartPointRepresentative b v).hom).1),
+      (MorphismProperty.presheaf (MorphismProperty.inverseImage
+          (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) c ∧
+      Function.Surjective (pointsMap B S hS _ c) ∧
+      Nonempty ((BigFppfOver.toScheme B S hS).obj W ≅
+        ((BigFppfOver.toScheme B S hS).map h).fiber v) := by
+  have hst := MorphismProperty.relative_isStableUnderBaseChange (MorphismProperty.inverseImage
+    (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)) (F := yoneda)
+  let b' : yonedaSpace B S hS V ⟶ X := ObjectProperty.homMk b
+  have sqP : IsPullback (pullback.fst f b').hom (pullback.snd f b').hom f.hom b :=
+    (IsPullback.of_hasPullback f b').map (ObjectProperty.ι _)
+  let r := chartPointRepresentative b v
+  let q := (schemePointRepresentative B S hS V v).siteHom
+  have sqF : IsPullback (pullback.fst f r.hom).hom (pullback.snd f r.hom).hom f.hom
+      (yoneda.map q ≫ b) :=
+    chartPointRepresentative_hom_hom b v ▸
+      (IsPullback.of_hasPullback f r.hom).map (ObjectProperty.ι _)
+  let l : (pullback f r.hom).1 ⟶ (pullback f b').1 := sqP.lift (pullback.fst f r.hom).hom
+    ((pullback.snd f r.hom).hom ≫ yoneda.map q) (by rw [Category.assoc, sqF.w])
+  have sqR : IsPullback l (pullback.snd f r.hom).hom (pullback.snd f b').hom (yoneda.map q) :=
+    .of_right (by rw [sqP.lift_fst]; exact sqF) (sqP.lift_snd _ _ _) sqP
+  have sqW := isPullback_yoneda_fibreAtFieldValuedPoint B S hS h
+    (schemePointRepresentative B S hS V v)
+  rw [fieldMorphism_yoneda] at sqW
+  let c := sqR.lift (yoneda.map (pullback.fst h q) ≫ p) (yoneda.map (pullback.snd h q))
+    (by rw [Category.assoc, ← hh]; exact sqW.w)
+  have sqL : IsPullback (yoneda.map (pullback.fst h q)) c p l :=
+    (IsPullback.of_right (by rw [sqR.lift_snd, ← hh]; exact sqW.flip) (sqR.lift_fst _ _ _)
+      sqR.flip).flip
+  refine ⟨pullback h q, c, hst.of_isPullback sqL hp, fun y ↦ ?_,
+    ⟨(isPullback_toScheme_fibre_schemePointRepresentative B S hS h v).isoPullback⟩⟩
+  obtain ⟨u, hu⟩ := hps' (pointsMap B S hS _ l y)
+  obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS sqL u y hu
+  exact ⟨w, hw⟩
 
 /-- **Charts of the fibres.**  For a morphism $f \colon Y \to X$ and a surjective étale morphism $b
 \colon V \to X$ from a scheme there are a surjective étale morphism $U \to Y$ from a scheme and $h
@@ -111,37 +163,14 @@ theorem exists_chart_and_forall_fibre_chart (f : Y ⟶ X)
   let h : U ⟶ V := yoneda.preimage (p ≫ (pullback.snd f b').hom)
   have hh : yoneda.map h = p ≫ (pullback.snd f b').hom := yoneda.map_preimage _
   refine ⟨U, p ≫ (pullback.fst f b').hom, h, ?_, ?_, ?_, fun v ↦ ?_⟩
-  · have := isMultiplicative_presheaf_etale B S hS
-    exact MorphismProperty.comp_mem _ _ _ hp (hst.of_isPullback sqP.flip hb)
+  · exact MorphismProperty.comp_mem _ _ _ hp (hst.of_isPullback sqP.flip hb)
   · intro y
     obtain ⟨z, hz⟩ := hbs (pointsMap B S hS _ f.hom y)
     obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS sqP y z hz.symm
     obtain ⟨u, rfl⟩ := hps' w
     exact ⟨u, by rw [pointsMap_comp_apply, hw]⟩
   · rw [hh, Category.assoc, Category.assoc, sqP.w]
-  · let r := chartPointRepresentative b v
-    let q := (schemePointRepresentative B S hS V v).siteHom
-    have sqF : IsPullback (pullback.fst f r.hom).hom (pullback.snd f r.hom).hom f.hom
-        (yoneda.map q ≫ b) :=
-      chartPointRepresentative_hom_hom b v ▸
-        (IsPullback.of_hasPullback f r.hom).map (ObjectProperty.ι _)
-    let l : (pullback f r.hom).1 ⟶ P.1 := sqP.lift (pullback.fst f r.hom).hom
-      ((pullback.snd f r.hom).hom ≫ yoneda.map q) (by rw [Category.assoc, sqF.w])
-    have sqR : IsPullback l (pullback.snd f r.hom).hom (pullback.snd f b').hom (yoneda.map q) :=
-      .of_right (by rw [sqP.lift_fst]; exact sqF) (sqP.lift_snd _ _ _) sqP
-    have sqW := isPullback_yoneda_fibreAtFieldValuedPoint B S hS h
-      (schemePointRepresentative B S hS V v)
-    rw [fieldMorphism_yoneda] at sqW
-    let c := sqR.lift (yoneda.map (pullback.fst h q) ≫ p) (yoneda.map (pullback.snd h q))
-      (by rw [Category.assoc, ← hh]; exact sqW.w)
-    have sqL : IsPullback (yoneda.map (pullback.fst h q)) c p l :=
-      (IsPullback.of_right (by rw [sqR.lift_snd, ← hh]; exact sqW.flip) (sqR.lift_fst _ _ _)
-        sqR.flip).flip
-    refine ⟨pullback h q, c, hst.of_isPullback sqL hp, fun y ↦ ?_,
-      ⟨(isPullback_toScheme_fibre_schemePointRepresentative B S hS h v).isoPullback⟩⟩
-    obtain ⟨u, hu⟩ := hps' (pointsMap B S hS _ l y)
-    obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS sqL u y hu
-    exact ⟨w, hw⟩
+  · exact exists_fibre_chart f p hp hps' h hh v
 
 /-- A chart of a flat morphism is flat. -/
 theorem flat_map_of_isFlatHom (hf : IsFlatHom f) {U : BigFppfOver B S hS}

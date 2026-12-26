@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.Basic
-import FourierMukai.AlgebraicSpace.Affine.SupportedComparison
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Basic
+public import FourierMukai.AlgebraicSpace.Affine.SupportedComparison
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Preparations for Corollary 1.2 of [LP26] over algebraic spaces
@@ -23,11 +25,11 @@ base case needs.
 
 * `WeakApproximability.isCompactAb_of_max`, `WeakApproximability.envelope_le`: in a locally
   `w`-small triangulated category with `Type w`-indexed direct sums, compactness for direct sums
-  indexed by a larger universe implies it for `Type w`-indexed ones, and the envelopes of the two
-  agree in one direction (only `w`-many summands of an existing direct sum are nonzero,
-  `WeakApproximability.small_nonzero`).  They take the affine base case, stated with
-  direct sums indexed by the Hom universe `Type (u + 1)` of `D(𝒪_X)`, to the coproduct universe `u`
-  of Definition 5.3 and Proposition 5.8.
+  indexed by a larger universe implies it for `Type w`-indexed ones, and the envelope for the
+  larger universe is contained in the one for `Type w` (only `w`-many summands of an existing direct
+  sum are nonzero, `WeakApproximability.small_nonzero`).  They take the affine base case, stated
+  with direct sums indexed by the Hom universe `Type (u + 1)` of `D(𝒪_X)`, to the coproduct universe
+  `u` of Definition 5.3 and Proposition 5.8.
 * `exists_fg_eq_zeroLocusPoints`: the closed subsets of `|Spec R|` with quasi-compact complement
   are the `V(I)` with `I` finitely generated.
 * `exists_site_intObject_isAffine_nonempty`: some big fppf site contains `Spec ℤ`
@@ -38,7 +40,7 @@ base case needs.
 * [LP26] P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -59,10 +61,10 @@ theorem small_nonzero [LocallySmall.{w} C] {J : Type v'} (f : J → C) [HasCopro
     Small.{w} {j : J // ¬ IsZero (f j)} := by
   classical
   refine small_of_injective
-    (f := fun j : {j : J // ¬ IsZero (f j)} => Sigma.π f j.1 ≫ Sigma.ι f j.1) ?_
+    (f := fun j : {j : J // ¬ IsZero (f j)} ↦ Sigma.π f j.1 ≫ Sigma.ι f j.1) ?_
   rintro ⟨j, hj⟩ ⟨k, hk⟩ h
   by_contra hne
-  have hjk : j ≠ k := fun e => hne (Subtype.ext e)
+  have hjk : j ≠ k := fun e ↦ hne (Subtype.ext e)
   have h2 := congrArg (Sigma.ι f j ≫ ·) h
   have hself : Sigma.ι f j ≫ Sigma.π f j = 𝟙 _ := by simp
   simp only [reassoc_of% hself, Sigma.ι_π_of_ne_assoc _ hjk, zero_comp] at h2
@@ -71,13 +73,13 @@ theorem small_nonzero [LocallySmall.{w} C] {J : Type v'} (f : J → C) [HasCopro
 
 /-- A direct sum indexed by any type is the direct sum of its nonzero members. -/
 noncomputable def sigmaNonzeroIso {J : Type v'} (f : J → C) [HasCoproduct f]
-    [HasCoproduct (fun j : {j : J // ¬ IsZero (f j)} => f j.1)] :
-    (∐ fun j : {j : J // ¬ IsZero (f j)} => f j.1) ≅ ∐ f := by
+    [HasCoproduct (fun j : {j : J // ¬ IsZero (f j)} ↦ f j.1)] :
+    (∐ fun j : {j : J // ¬ IsZero (f j)} ↦ f j.1) ≅ ∐ f := by
   classical
   exact
-  { hom := Sigma.desc fun j => Sigma.ι f j.1
-    inv := Sigma.desc fun j => if h : IsZero (f j) then 0 else
-      Sigma.ι (fun j : {j : J // ¬ IsZero (f j)} => f j.1) ⟨j, h⟩
+  { hom := Sigma.desc fun j ↦ Sigma.ι f j.1
+    inv := Sigma.desc fun j ↦ if h : IsZero (f j) then 0 else
+      Sigma.ι (fun j : {j : J // ¬ IsZero (f j)} ↦ f j.1) ⟨j, h⟩
     hom_inv_id := by
       ext ⟨j, hj⟩
       simp [hj]
@@ -98,7 +100,7 @@ theorem isClosedUnderColimitsOfShape_discrete [LocallySmall.{w} C] [HasCoproduct
     Q.IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     rintro X ⟨h⟩
-    let f : J → C := fun j => h.diag.obj ⟨j⟩
+    let f : J → C := fun j ↦ h.diag.obj ⟨j⟩
     have : HasColimit h.diag := ⟨⟨⟨_, h.isColimit⟩⟩⟩
     have : HasCoproduct f := hasColimit_of_iso (Discrete.natIsoFunctor (F := h.diag)).symm
     let e : X ≅ ∐ f := h.isColimit.coconePointUniqueUpToIso (colimit.isColimit h.diag) ≪≫
@@ -111,7 +113,7 @@ theorem isClosedUnderColimitsOfShape_discrete [LocallySmall.{w} C] [HasCoproduct
     have : Q.IsClosedUnderColimitsOfShape (Discrete J') :=
       ObjectProperty.IsClosedUnderColimitsOfShape.of_equivalence eq
     refine Q.prop_of_iso (sigmaNonzeroIso f) ?_
-    exact Q.prop_colimit _ fun j => h.prop_diag_obj _
+    exact Q.prop_colimit _ fun j ↦ h.prop_diag_obj _
 
 /-- **Compactness descends to a smaller coproduct universe**: an object compact against
 `Type (max w v')`-indexed direct sums is compact against `Type w`-indexed ones (reindex a
@@ -121,34 +123,25 @@ theorem isCompactAb_of_max {K : C} (hK : IsCompactAb.{max w v'} K) :
   classical
   constructor
   intro I _ E _
-  let E' : ULift.{v'} I → C := fun i => E i.down
-  let c' : Cofan E' := Cofan.mk (∐ E) fun i => Sigma.ι E i.down
-  have hc' : IsColimit c' := Cofan.IsColimit.mk c' (fun s => Sigma.desc fun i => s.inj ⟨i⟩)
-    (fun s ⟨i⟩ => Sigma.ι_comp_desc (fun i => s.inj ⟨i⟩) i)
-    (fun s m hm => Sigma.hom_ext (f := E) m _ fun i => by
+  let E' : ULift.{v'} I → C := fun i ↦ E i.down
+  let c' : Cofan E' := Cofan.mk (∐ E) fun i ↦ Sigma.ι E i.down
+  have hc' : IsColimit c' := Cofan.IsColimit.mk c' (fun s ↦ Sigma.desc fun i ↦ s.inj ⟨i⟩)
+    (fun s ⟨i⟩ ↦ Sigma.ι_comp_desc (fun i ↦ s.inj ⟨i⟩) i)
+    (fun s m hm ↦ Sigma.hom_ext (f := E) m _ fun i ↦ by
       rw [Sigma.ι_comp_desc]
       exact hm ⟨i⟩)
   have hb := bijective_sumMap_of_isColimit hK hc'
-  let φ : (DirectSum I fun i => (K ⟶ E i)) →+ (DirectSum (ULift.{v'} I) fun i => (K ⟶ E' i)) :=
-    DirectSum.toAddMonoid fun i => DirectSum.of (fun i : ULift.{v'} I => (K ⟶ E' i)) ⟨i⟩
-  let ψ : (DirectSum (ULift.{v'} I) fun i => (K ⟶ E' i)) →+ (DirectSum I fun i => (K ⟶ E i)) :=
-    DirectSum.toAddMonoid fun i => DirectSum.of (fun i : I => (K ⟶ E i)) i.down
-  have hψφ : ψ.comp φ = AddMonoidHom.id _ := by
-    apply DirectSum.addHom_ext
-    intro i y
-    simp [φ, ψ]
-  have hφψ : φ.comp ψ = AddMonoidHom.id _ := by
-    apply DirectSum.addHom_ext
-    intro i y
-    simp [φ, ψ]
-  let α : (DirectSum I fun i => (K ⟶ E i)) ≃+ (DirectSum (ULift.{v'} I) fun i => (K ⟶ E' i)) :=
-    AddMonoidHom.toAddEquiv φ ψ hψφ hφψ
+  let α : (DirectSum I fun i ↦ (K ⟶ E i)) ≃+ (DirectSum (ULift.{v'} I) fun i ↦ (K ⟶ E' i)) :=
+    DirectSum.equivCongrLeft Equiv.ulift.symm
   refine bijective_of_comm (sumMap K c') _ α (AddEquiv.refl _)
-    (fun x => ?_) hb
+    (fun x ↦ ?_) hb
   induction x using DirectSum.induction_on with
   | zero => simp only [map_zero]
   | of i g =>
-    simp [α, φ, c', sumMap]
+    have hα : α (DirectSum.of (fun i ↦ (K ⟶ E i)) i g) =
+        DirectSum.of (fun i ↦ (K ⟶ E' i)) ⟨i⟩ g :=
+      DirectSum.equivCongrLeft_of (β := fun i ↦ (K ⟶ E i)) Equiv.ulift.symm ⟨i⟩ g
+    simp [hα, c', sumMap]
   | add x y hx hy =>
     simp only [map_add] at hx hy ⊢
     rw [hx, hy]
@@ -165,7 +158,7 @@ direct sums, `Coprod.{v'} P ≤ Coprod.{w} P` for every index universe `v'`. -/
 theorem coprod_le [LocallySmall.{w} C] [HasCoproducts.{w} C] (P : ObjectProperty C) :
     Coprod.{v'} P ≤ Coprod.{w} P := by
   have : ∀ J : Type v', (Coprod.{w} P).IsClosedUnderColimitsOfShape (Discrete J) :=
-    fun J => isClosedUnderColimitsOfShape_discrete.{w} _ J
+    fun J ↦ isClosedUnderColimitsOfShape_discrete.{w} _ J
   exact Coprod.le Coprod.le_coprod
 
 /-- The envelopes descend likewise. -/
@@ -194,32 +187,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Affine
 
-/-- The inclusion `D_{qc,T}(X) ⥤ D(𝒪_X)`, with target spelled `D B S hS X` (the repository's
-spelling, `FourierMukai/AlgebraicSpace/Categories.lean`, of AxiomMath's `DerivedCategory (Modules
-…)`). -/
-abbrev ιZD (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
-    DqcZ X T ⥤ D B S hS X :=
-  ιZ X T
-
-/-- `D_{qc,T}(X)` is equivalent to the full subcategory of `D(𝒪_X)` on `Spaces.DqcSupported X T`
-(the same objects, `dqcSupported_iff_exists`), by a triangulated functor. -/
+/-- `D_{qc,T}(X)` is equivalent to the full subcategory of `D(𝒪_X)` on
+`AlgebraicSpace.DqcSupported X T` (the same objects, `dqcSupported_iff_exists`), by a triangulated
+functor. -/
 def toDqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     DqcZ X T ⥤ (DqcSupported X T).FullSubcategory :=
-  (DqcSupported X T).lift (ιZD X T) fun E => ⟨E.obj.property, E.property⟩
+  (DqcSupported X T).lift (ιZ X T) fun E ↦ ⟨E.obj.property, E.property⟩
 
 section
 
 variable (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1))
-
-/-- `ιZD` commutes with shifts (that of the composite of the two inclusions). -/
-instance : (ιZD X T).CommShift ℤ :=
-  (inferInstance : ((quasicoherentDerivedSupportedOn X T).ι ⋙ (QcohDerived B S hS X).ι).CommShift ℤ)
-
-/-- `ιZD` is triangulated (the composite of the two inclusions is). -/
-instance : (ιZD X T).IsTriangulated :=
-  (inferInstance : ((quasicoherentDerivedSupportedOn X T).ι ⋙
-    (QcohDerived B S hS X).ι).IsTriangulated)
 
 /-- `toDqcSupported` commutes with shifts (Mathlib's `ObjectProperty.commShiftLift`). -/
 instance : (toDqcSupported X T).CommShift ℤ := ObjectProperty.commShiftLift _ _ _
@@ -230,12 +208,10 @@ instance : (toDqcSupported X T).IsTriangulated := ObjectProperty.isTriangulated_
 /-- `toDqcSupported` is an equivalence: fully faithful (as `ιZ` is) and essentially surjective
 (same objects). -/
 instance : (toDqcSupported X T).IsEquivalence := by
-  have : (ιZD X T).Full := (inferInstance : (ιZ X T).Full)
-  have : (ιZD X T).Faithful := (inferInstance : (ιZ X T).Faithful)
   have : (toDqcSupported X T).Full := ObjectProperty.instFullFullSubcategoryLift _ _ _
   have : (toDqcSupported X T).Faithful := ObjectProperty.instFaithfulFullSubcategoryLift _ _ _
   have : (toDqcSupported X T).EssSurj :=
-    ⟨fun E => ⟨⟨⟨E.obj, E.property.1⟩, E.property.2⟩, ⟨Iso.refl _⟩⟩⟩
+    ⟨fun E ↦ ⟨⟨⟨E.obj, E.property.1⟩, E.property.2⟩, ⟨Iso.refl _⟩⟩⟩
   exact { }
 
 end
@@ -260,7 +236,7 @@ theorem exists_fg_eq_zeroLocusPoints (U : BigFppfOver B S hS)
   ext p
   have hp : p ∈ Tᶜ ↔ h p ∈ (PrimeSpectrum.zeroLocus (I : Set _))ᶜ := by
     rw [e]
-    exact ⟨fun hp => ⟨p, hp, rfl⟩, fun ⟨q, hq, hqp⟩ => h.injective hqp ▸ hq⟩
+    exact ⟨fun hp ↦ ⟨p, hp, rfl⟩, fun ⟨q, hq, hqp⟩ ↦ h.injective hqp ▸ hq⟩
   simp only [Set.mem_compl_iff] at hp
   exact not_iff_not.1 hp
 
@@ -272,11 +248,11 @@ section NonVacuity
 
 /-- **A site with a non-empty affine object**: some big fppf site contains `Spec ℤ`
 (`AlgebraicGeometry.BigFppfSite.exists_contains`), and over it the object `Spec ℤ`
-(`Affine.intObject`) has affine, non-empty underlying scheme. -/
+(`baseObject`) has affine, non-empty underlying scheme. -/
 theorem exists_site_intObject_isAffine_nonempty :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))),
-      IsAffine ((BigFppfOver.toScheme B _ hS).obj (Affine.intObject B hS)) ∧
-      Nonempty ((BigFppfOver.toScheme B _ hS).obj (Affine.intObject B hS)) := by
+      IsAffine ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) ∧
+      Nonempty ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) := by
   obtain ⟨B, hS⟩ := AlgebraicGeometry.BigFppfSite.exists_contains (Spec (.of ℤ))
   exact ⟨B, hS, inferInstance, inferInstanceAs (Nonempty (Spec (.of ℤ)))⟩
 

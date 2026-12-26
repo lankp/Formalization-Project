@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssoc
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorShift
-import StacksFrontier.Homology.KFlat.BifunctorComplexModelsShift
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssoc
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorShift
+public import StacksFrontier.Homology.KFlat.BifunctorComplexModelsShift
 
 /-!
 # Associativity of derived tensor products of bimodules, and shifts
@@ -24,6 +26,8 @@ of `P`.
 * `CochainComplex.ExtendScalars.instCommShiftDerivedRestrictTensorAssocIsoLeftHom`: it commutes with
   the shifts.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 
@@ -100,6 +104,17 @@ lemma extendScalarsShift_f_mk (i₁ : C₁ →+* D) (P : CochainComplex (ModuleC
       ExtendScalars.mk i₁ 1 x :=
   rfl
 
+/-- The shift isomorphism of a composite of three functors. -/
+private lemma commShiftIso_comp_comp_hom_app {A₁ A₂ A₃ A₄ : Type*} [Category* A₁] [Category* A₂]
+    [Category* A₃] [Category* A₄] [HasShift A₁ ℤ] [HasShift A₂ ℤ] [HasShift A₃ ℤ] [HasShift A₄ ℤ]
+    (F : A₁ ⥤ A₂) (G : A₂ ⥤ A₃) (H : A₃ ⥤ A₄) [F.CommShift ℤ] [G.CommShift ℤ] [H.CommShift ℤ]
+    (s : ℤ) (X : A₁) :
+    (((F ⋙ G) ⋙ H).commShiftIso s).hom.app X =
+      H.map (G.map ((F.commShiftIso s).hom.app X) ≫ (G.commShiftIso s).hom.app (F.obj X)) ≫
+        (H.commShiftIso s).hom.app (G.obj (F.obj X)) :=
+  (Functor.commShiftIso_comp_hom_app (F ⋙ G) H s X).trans
+    (congrArg (fun u ↦ H.map u ≫ _) (Functor.commShiftIso_comp_hom_app F G s X))
+
 variable (P : CochainComplex (ModuleCat.{u} C₁) ℤ) (Q : CochainComplex (ModuleCat.{u} C₂) ℤ)
   (M : CochainComplex (ModuleCat.{u} C) ℤ) (s : ℤ)
 
@@ -111,8 +126,8 @@ lemma restrictTensorFunctor_comp_commShiftIso_hom_app :
         (restrictTensorShiftIso e i₂ ((mapCochainComplex i₁).obj P) Q s).hom) M ≫
           (restrictTensorShiftIso a'' j'' (restrictTensor e i₂ ((mapCochainComplex i₁).obj P) Q)
             M s).hom :=
-  (Functor.commShiftIso_comp_hom_app _ _ _ _).trans (congrArg (fun u ↦
-    (restrictTensorFunctor a'' j'' M).map u ≫ _) (Functor.commShiftIso_comp_hom_app _ _ _ _))
+  commShiftIso_comp_comp_hom_app (mapCochainComplex i₁) (restrictTensorFunctor e i₂ Q)
+    (restrictTensorFunctor a'' j'' M) s P
 
 /-- The associativity isomorphism of complexes at `P⟦s⟧` and at `P`. -/
 lemma restrictTensorShiftIso_hom_comp_assocIso :
@@ -184,8 +199,9 @@ instance instCommShiftDerivedRestrictTensorComp₂₃ToComplex :
 
 lemma derivedRestrictTensorComp₂₃ToComplex_app :
     (derivedRestrictTensorComp₂₃ToComplex a j a' j' Q M).app P =
-      (((derivedRestrictTensorComp₂₃Comparison a j a' j').app P).app Q).app M :=
-  congrArg (_ ≫ ·) (derivedRestrictTensorToComplex_app a j P (restrictTensor a' j' Q M))
+      (((derivedRestrictTensorComp₂₃Comparison a j a' j').app P).app Q).app M := by
+  rw [derivedRestrictTensorComp₂₃Comparison_app_app_app]
+  exact congrArg (_ ≫ ·) (derivedRestrictTensorToComplex_app a j P (restrictTensor a' j' Q M))
 
 variable (e i₁ i₂ a'' j'') in
 /-- For complexes `Q` and `M`, the canonical morphism from `(P ⊗ᴸ_B Q) ⊗ᴸ_C M` to
@@ -216,8 +232,9 @@ private lemma derivedRestrictTensorComp₁₂ToComplex_app_diagram {𝒞 𝒟 : 
 
 lemma derivedRestrictTensorComp₁₂ToComplex_app :
     (derivedRestrictTensorComp₁₂ToComplex i₁ i₂ a'' j'' e Q M).app P =
-      (((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P).app Q).app M :=
-  derivedRestrictTensorComp₁₂ToComplex_app_diagram
+      (((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P).app Q).app M := by
+  rw [derivedRestrictTensorComp₁₂Comparison_app_app_app]
+  exact derivedRestrictTensorComp₁₂ToComplex_app_diagram
     ((derivedRestrictTensor a'' j'').flip.obj (DerivedCategory.Q.obj M)) _ _ _ _ _
     (derivedRestrictTensorToComplex_app e i₂ ((mapCochainComplex i₁).obj P) Q)
     (derivedRestrictTensorToComplex_app a'' j''

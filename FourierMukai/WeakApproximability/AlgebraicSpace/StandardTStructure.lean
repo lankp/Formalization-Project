@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
+module
+
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
 
 /-!
 # The standard `t`-structure on `D_{qc,S}(X)` (LP26, remark before Definition 5.3)
@@ -16,16 +18,21 @@ Definition 5.3 (`def:wa_spaces`): for `X` an algebraic space and `S ⊆ |X|`, th
 quasi-coherent cohomology supported on `S` (Stacks 0118).  This is the `t`-structure
 `(D^{≤ 0}_{qc,S}(X), D^{≥ 0}_{qc,S}(X))` of LP26's "standard W.A.".
 
-## Main definitions and results
+## Main definitions
+
+* `standardTStructureQc X`: the standard `t`-structure on `D_qc(X)`
+  (AxiomMath's `QuasicoherentDerivedCategory`), induced by Mathlib's
+  `DerivedCategory.TStructure.t`.
+* `standardTStructure X T`: the standard `t`-structure on `D_{qc,T}(X)` (`AlgebraicSpace.DqcZ X T`),
+  induced by `standardTStructureQc X`, for every `T ⊆ |X|`.
+
+## Main results
 
 * `hasInducedTStructure_inverseImage`: (general) if `P` has an induced `t`-structure and `Q` is
   stable under the truncations of objects of `P`, then `Q` (as a property of the full
   subcategory of `P`) has an induced `t`-structure for the induced one.
-* `standardTStructureQc X`: the standard `t`-structure on `D_qc(X)`
-  (AxiomMath's `QuasicoherentDerivedCategory`), induced by Mathlib's
-  `DerivedCategory.TStructure.t`.
-* `standardTStructure X T`: the standard `t`-structure on `D_{qc,T}(X)` (`Supported.DqcZ X T`),
-  induced by `standardTStructureQc X`, for every `T ⊆ |X|`.
+* `hasInducedTStructure_quasicoherentDerivedSupportedOn`: LP26 Remark 5.2, the standard
+  `t`-structure of `D_qc(X)` induces one on `D_{qc,T}(X)`.
 * `standardTStructure_le_iff`, `standardTStructure_ge_iff`: `E ∈ D^{≤ n}_{qc,T}(X)` iff
   `H^j(E) = 0` for `j > n` (Mathlib's `IsLE` of the underlying object of `D(𝒪_X)`), and dually.
 
@@ -34,9 +41,14 @@ quasi-coherent cohomology supported on `S` (Stacks 0118).  This is the `t`-struc
 `D_qc(X)` and `D_{qc,T}(X)` are triangulated by AxiomMath's instances.  The truncation statements
 are proved from Mathlib's `DerivedCategory.truncLTCompHomologyFunctorIso` and
 `truncGECompHomologyFunctorIso`, as AxiomMath's `DerivedCategoryB.derivedCategoryB_truncLT_obj`.
+
+## References
+
+* [LP26] Remark 5.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0118, 06UQ, 08GF.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -60,26 +72,22 @@ theorem hasInducedTStructure_inverseImage (t : TStructure C) (P : ObjectProperty
     [Q.IsClosedUnderIsomorphisms] [(Q.inverseImage P.ι).IsTriangulated]
     (hQ : ∀ X : C, P X → Q X → ∀ n : ℤ, Q ((t.truncLE n).obj X) ∧ Q ((t.truncGE n).obj X)) :
     (Q.inverseImage P.ι).HasInducedTStructure (P.tStructure t) := by
-  refine .mk' fun X hX n => ?_
+  refine .mk' fun X hX n ↦ ?_
   have key : ∀ a b : ℤ, a + 1 = b →
       Q (P.ι.obj (((P.tStructure t).truncLE a).obj X)) ∧
-        Q (P.ι.obj (((P.tStructure t).truncGE b).obj X)) := fun a b h => by
+        Q (P.ι.obj (((P.tStructure t).truncGE b).obj X)) := fun a b h ↦ by
     obtain ⟨e, -⟩ := t.triangle_iso_exists
       (P.ι.map_distinguished _ ((P.tStructure t).triangleLEGE_distinguished a b h X))
       (t.triangleLEGE_distinguished a b h X.obj) (Iso.refl _) a b
-      (by
-        change t.IsLE (((P.tStructure t).truncLE a).obj X).obj a
-        rw [← P.tStructure_isLE_iff]; infer_instance)
-      (by
-        change t.IsGE (((P.tStructure t).truncGE b).obj X).obj b
-        rw [← P.tStructure_isGE_iff]; infer_instance)
+      ((P.tStructure_isLE_iff t (((P.tStructure t).truncLE a).obj X) a).1 inferInstance)
+      ((P.tStructure_isGE_iff t (((P.tStructure t).truncGE b).obj X) b).1 inferInstance)
       (by change t.IsLE ((t.truncLE a).obj X.obj) a; infer_instance)
       (by change t.IsGE ((t.truncGE b).obj X.obj) b; infer_instance)
     obtain ⟨h₁, h₃⟩ := hQ X.obj X.property hX a
     have h₃' := (hQ X.obj X.property hX b).2
     exact ⟨Q.prop_of_iso (Triangle.π₁.mapIso e).symm h₁,
       Q.prop_of_iso (Triangle.π₃.mapIso e).symm h₃'⟩
-  exact ⟨(key n (n + 1) rfl).1, (key (n - 1) n (by omega)).2⟩
+  exact ⟨(key n (n + 1) rfl).1, (key (n - 1) n (by lia)).2⟩
 
 end General
 
@@ -112,15 +120,15 @@ theorem forall_homology_truncLE_truncGE (R : ObjectProperty A)
         ((DerivedCategory.TStructure.t.truncLE n).obj K))) ∧
       ∀ i, R ((DerivedCategory.homologyFunctor A i).obj
         ((DerivedCategory.TStructure.t.truncGE n).obj K)) := by
-  refine ⟨fun i => ?_, fun i => ?_⟩
+  refine ⟨fun i ↦ ?_, fun i ↦ ?_⟩
   · by_cases hi : i < n + 1
     · exact hiso ((DerivedCategory.truncLTCompHomologyFunctorIso (n + 1) i hi).app K).symm (hK i)
     · exact hzero _ (DerivedCategory.isZero_of_isLE
-        ((DerivedCategory.TStructure.t.truncLE n).obj K) n i (by omega))
+        ((DerivedCategory.TStructure.t.truncLE n).obj K) n i (by lia))
   · by_cases hi : n ≤ i
     · exact hiso ((DerivedCategory.truncGECompHomologyFunctorIso n i hi).app K) (hK i)
     · exact hzero _ (DerivedCategory.isZero_of_isGE
-        ((DerivedCategory.TStructure.t.truncGE n).obj K) n i (by omega))
+        ((DerivedCategory.TStructure.t.truncGE n).obj K) n i (by lia))
 
 end Truncation
 
@@ -159,9 +167,9 @@ theorem supportOfSheaf_subset_of_iso (T : Set (points B S hS X.1))
 instance hasInducedTStructure_qcohDerived :
     (QcohDerived B S hS X).HasInducedTStructure
       (DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)) :=
-  .mk' fun K hK n =>
-    forall_homology_truncLE_truncGE _ (fun e h => SheafOfModules.IsQuasicoherentOnSite.of_iso e h)
-      (fun _ h => isQuasicoherentOnSite_of_isZero X h) K hK n
+  .mk' fun K hK n ↦
+    forall_homology_truncLE_truncGE _ (fun e h ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso e h)
+      (fun _ h ↦ isQuasicoherentOnSite_of_isZero X h) K hK n
 
 /-- **The standard `t`-structure on `D_qc(X)`**, induced by the canonical `t`-structure of
 `D(𝒪_X)`. -/
@@ -188,16 +196,17 @@ instance hasInducedTStructure_quasicoherentDerivedSupportedOn
     (quasicoherentDerivedSupportedOn X T).HasInducedTStructure (standardTStructureQc X) :=
   hasInducedTStructure_inverseImage _ (QcohDerived B S hS X)
     (CohomologySupportedOn B S hS X.1 X.2 T)
-    fun K _ hK n =>
+    fun K _ hK n ↦
       forall_homology_truncLE_truncGE
-        (fun M : Space.Modules.{u, u} B S hS X.1 X.2 =>
+        (fun M : Space.Modules.{u, u} B S hS X.1 X.2 ↦
           supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆ T)
-        (fun e h => supportOfSheaf_subset_of_iso X T e h)
-        (fun _ h => supportOfSheaf_subset_of_isZero X T h) K hK n
+        (fun e h ↦ supportOfSheaf_subset_of_iso X T e h)
+        (fun _ h ↦ supportOfSheaf_subset_of_isZero X T h) K hK n
 
 /-- **The standard `t`-structure on `D_{qc,T}(X)`** (LP26, remark before Definition 5.3):
 `(D^{≤ 0}_{qc,T}(X), D^{≥ 0}_{qc,T}(X))`, induced by the canonical `t`-structure of `D(𝒪_X)`
-through `D_qc(X)`. -/
+through `D_qc(X)`.  An abbreviation, so that the description of the bounds of an induced
+`t`-structure applies. -/
 abbrev standardTStructure (T : Set (points B S hS X.1)) :
     TStructure (DqcZ X T) :=
   (quasicoherentDerivedSupportedOn X T).tStructure (standardTStructureQc X)

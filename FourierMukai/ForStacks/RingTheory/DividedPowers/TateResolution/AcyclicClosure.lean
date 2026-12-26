@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.FiniteTateResolution
+module
+
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.FiniteTateResolution
 
 /-!
 # Acyclic closures
@@ -40,6 +42,8 @@ of the others with coefficients in $A_0$.
 
 Tate resolution, divided power variable, acyclic closure
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution.Resolution
 

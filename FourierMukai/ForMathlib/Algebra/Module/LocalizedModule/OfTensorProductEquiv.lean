@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Localization.Away.Basic
-import Mathlib.RingTheory.Localization.BaseChange
+module
+
+public import Mathlib.RingTheory.Localization.Away.Basic
+public import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
 # Localized modules from an isomorphism with a base change
@@ -26,6 +28,8 @@ $s$.
 
 localized module, base change
 -/
+
+@[expose] public section
 
 open TensorProduct
 

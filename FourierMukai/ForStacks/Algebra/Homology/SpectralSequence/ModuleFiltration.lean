@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.SubmoduleComplex
-import Mathlib.Algebra.Category.ModuleCat.Subobject
-import StacksFrontier.Algebra.Homology.SpectralSequence.Convergence
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.SubmoduleComplex
+public import Mathlib.Algebra.Category.ModuleCat.Subobject
+public import StacksFrontier.Algebra.Homology.SpectralSequence.Convergence
 
 /-!
 # The spectral sequence of a filtered complex of submodules
@@ -51,6 +53,8 @@ Tag 012W).  The complex is `CochainComplex.ofEndomorphism`.
 spectral sequence, filtered complex
 -/
 
+@[expose] public section
+
 universe u w
 
 open CategoryTheory Limits Opposite
@@ -87,8 +91,8 @@ theorem mem_subobjectModule_pullback (f : M ⟶ N) (T : Subobject N) {x : M} :
       ofHom ((f.hom.comp P.subtype).codRestrict T' hP)
     have h : (u ≫ (Subobject.underlyingIso (ofHom T'.subtype)).inv) ≫
         (Subobject.mk (ofHom T'.subtype)).arrow = ofHom P.subtype ≫ f := by
-      rw [Category.assoc, Subobject.underlyingIso_arrow]
-      rfl
+      rw [Category.assoc]
+      exact congrArg (u ≫ ·) (Subobject.underlyingIso_arrow _)
     refine ⟨(Subobject.isPullback f (Subobject.mk (ofHom T'.subtype))).lift _ _ h ⟨x, hx⟩, ?_⟩
     exact ConcreteCategory.congr_hom
       ((Subobject.isPullback f (Subobject.mk (ofHom T'.subtype))).lift_snd _ _ h) ⟨x, hx⟩
@@ -110,7 +114,7 @@ theorem mem_subobjectModule_exists (f : M ⟶ N) (S : Subobject M) {y : N} :
     rw [← hT]
     exact (subobjectModule N).monotone ((hle T).2 hT.ge)
   rw [h]
-  rfl
+  exact Submodule.mem_map
 
 theorem mem_subobjectModule_inf (S T : Subobject M) {x : M} :
     x ∈ subobjectModule M (S ⊓ T) ↔ x ∈ subobjectModule M S ∧ x ∈ subobjectModule M T := by
@@ -154,8 +158,8 @@ theorem cokernelOfLEClass_eq_zero_iff {V W : Subobject M} (h : V ≤ W) (x : sub
   obtain ⟨y, rfl⟩ := e.surjective x
   have h1 : cokernelOfLEClass h (e y) = cokernel.π (Subobject.ofLE V W h) y :=
     congrArg (cokernel.π (Subobject.ofLE V W h)) (e.symm_apply_apply y)
-  rw [h1, cokernel_π_ofLE_eq_zero_iff]
-  rfl
+  rw [h1]
+  exact cokernel_π_ofLE_eq_zero_iff ..
 
 /-- The submodule of the image of a morphism is its range. -/
 theorem mem_subobjectModule_imageSubobject (f : M ⟶ N) {y : N} :
@@ -299,12 +303,15 @@ noncomputable def pageClass (r p q : ℤ) (hr : 0 ≤ r) :
       fun x ↦ x.2.1.2) fun x ↦
         (mem_cycles_filteredOfSubmodules E X hE hE' Φ hΦ hEΦ r p (p + q) ⟨x.1, x.2.1.2⟩).2 x.2
 
+/-- Every element of $E_r^{p,q}$ is the class of an element of $Z_r^{p,q}$. -/
 theorem pageClass_surjective (r p q : ℤ) (hr : 0 ≤ r) :
     Function.Surjective (pageClass E X hE hE' Φ hΦ hEΦ r p q hr) := fun y ↦ by
   obtain ⟨x, rfl⟩ := ModuleCat.cokernelOfLEClass_surjective _ y
   let x' : X (p + q) := x.1
   exact ⟨⟨x'.1, (mem_cycles_filteredOfSubmodules E X hE hE' Φ hΦ hEΦ r p (p + q) x').1 x.2⟩, rfl⟩
 
+/-- The class in $E_r^{p,q}$ of an element of $Z_r^{p,q}$ vanishes if and only if the element lies
+in $D_r^{p,q}$. -/
 theorem pageClass_eq_zero_iff {r p q : ℤ} (hr : 0 ≤ r) (x : pageCycles E X Φ r p (p + q)) :
     pageClass E X hE hE' Φ hΦ hEΦ r p q hr x = 0 ↔ x.1 ∈ pageBoundaries E X Φ r p (p + q) :=
   (ModuleCat.cokernelOfLEClass_eq_zero_iff _ _).trans
@@ -409,6 +416,19 @@ theorem exists_homologyMap_eq_homologyπ_iff {L K : CochainComplex (ModuleCat.{w
 
 omit E X hE hE' Φ hΦ hEΦ in
 open FilteredComplexSpectralSequence in
+private theorem arrow_mem_boundaries_iff_cokernel_π_den_eq_zero (K : Filtered (ModuleCat.{w} R))
+    {p q r : ℤ}
+    (x : ((cycles K.X (filtrationSubobject K) r p (p + q) : Subobject (K.X.X (p + q))) :
+      ModuleCat.{w} R)) :
+    (cycles K.X (filtrationSubobject K) r p (p + q)).arrow x ∈
+        ModuleCat.subobjectModule _ (boundaries K.X (filtrationSubobject K) r p (p + q)) ↔
+      cokernel.π (den K.X (filtrationSubobject K) r p (p + q)) x = 0 := by
+  refine Iff.trans ?_ (ModuleCat.cokernel_π_ofLE_eq_zero_iff _ x).symm
+  rw [ModuleCat.mem_subobjectModule_inf]
+  exact (and_iff_left ⟨x, rfl⟩).symm
+
+omit E X hE hE' Φ hΦ hEΦ in
+open FilteredComplexSpectralSequence in
 /-- The comparison $E_r^{p,q}\cong\operatorname{gr}^pH^{p+q}$ of AxiomMath's
 `CochainComplex.Filtered.canonicalPageIsoGr` (Stacks, Tag 012W) on elements. -/
 theorem arrow_mem_boundaries_iff_of_isStableFrom (K : Filtered (ModuleCat.{w} R))
@@ -433,10 +453,8 @@ theorem arrow_mem_boundaries_iff_of_isStableFrom (K : Filtered (ModuleCat.{w} R)
       (fun _ _ _ ↦ rfl) hr)
   have h₁ : Z.arrow x ∈ ModuleCat.subobjectModule _
       (boundaries K.X (filtrationSubobject K) r p (p + q)) ↔
-      cokernel.π (den K.X (filtrationSubobject K) r p (p + q)) x = 0 := by
-    refine Iff.trans ?_ (ModuleCat.cokernel_π_ofLE_eq_zero_iff _ x).symm
-    rw [ModuleCat.mem_subobjectModule_inf]
-    exact (and_iff_left ⟨x, rfl⟩).symm
+      cokernel.π (den K.X (filtrationSubobject K) r p (p + q)) x = 0 :=
+    arrow_mem_boundaries_iff_cokernel_π_den_eq_zero K x
   have h₂ : cokernel.π (den K.X (filtrationSubobject K) r p (p + q)) x = 0 ↔
       cokernel.π (Subobject.ofLE (K.inducedFiltrationStep (p + q) (p + 1))
         (K.inducedFiltrationStep (p + q) p) (K.inducedFiltrationStep_succ_le (p + q) p)) (β x) =
@@ -455,6 +473,11 @@ theorem arrow_mem_boundaries_iff_of_isStableFrom (K : Filtered (ModuleCat.{w} R)
   exact (exists_homologyMap_eq_homologyπ_iff
     (show K.filtration.obj (op (p + 1)) ⟶ K.X from K.filtration.ι.app (op (p + 1))) (t x)).trans
     (iff_of_eq (by rw [htx]))
+
+omit E X hE hE' Φ hΦ hEΦ in
+private theorem d_f_apply {K L : CochainComplex (ModuleCat.{w} R) ℤ} (φ : K ⟶ L) (m n : ℤ)
+    (y : K.X m) : L.d m n (φ.f m y) = φ.f n (K.d m n y) :=
+  ConcreteCategory.congr_hom (φ.comm m n) y
 
 /-- **Convergence** (AxiomMath's `CochainComplex.Filtered.canonicalPageIsoGr`; Stacks, Tag 012W):
 on a page $E_r$ from which on no differential reaches or leaves the position $(p,q)$, the term
@@ -476,10 +499,7 @@ theorem mem_pageBoundaries_iff_of_isStableFrom
     ⟨x, hx.1.2⟩).2 hx
   have hd (z : X (p + q - 1)) := coe_ofEndomorphism_d hE hE' (sub_add_cancel (p + q) 1) z
   have hd' (y : X (p + q)) := coe_ofEndomorphism_d hE hE' (rfl : p + q + 1 = p + q + 1) y
-  have hι (y : (K.filtration.obj (op (p + 1))).X (p + q)) :
-      K.X.d (p + q) (p + q + 1) (ι.f (p + q) y) =
-        ι.f (p + q + 1) ((K.filtration.obj (op (p + 1))).d (p + q) (p + q + 1) y) :=
-    ConcreteCategory.congr_hom (ι.comm (p + q) (p + q + 1)) y
+  have hι := d_f_apply ι (p + q) (p + q + 1)
   refine (mem_boundaries_filteredOfSubmodules E X hE hE' Φ hΦ hEΦ r p (p + q)
     ⟨x, hx.1.2⟩).symm.trans ((iff_of_eq (congrArg (· ∈ _) hx'.symm)).trans
       ((arrow_mem_boundaries_iff_of_isStableFrom K hfin hr x').trans ⟨?_, ?_⟩))

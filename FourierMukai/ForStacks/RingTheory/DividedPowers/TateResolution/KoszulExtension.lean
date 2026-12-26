@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinDegreeZeroCycle
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinDegreeZeroCycle
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
 
 /-!
 # The Koszul extension of a differential graded algebra by scalars
@@ -38,6 +40,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 Koszul complex, differential graded algebra, exterior variable
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

@@ -9,7 +9,19 @@ import FourierMukai.Duality.Gorenstein
 # Gorenstein morphisms: the identity
 
 The identity of the space of an affine, locally Noetherian scheme satisfies the hypotheses of
-[GL26, Lemma 4.3] and is Gorenstein.
+[GL26b, Lemma 4.3] and is Gorenstein.
+
+## Main results
+
+* `FourierMukai.Examples.isGorenstein_iff_isInvertible_upperShriek_structureQcObj_nonVacuity`:
+  non-vacuity of [GL26b, Lemma 4.3] (`lem:Gorenstein_morphism_iff_invertible`): over an affine
+  locally Noetherian base `S`, the identity of the space of `S` is a proper flat morphism of
+  Noetherian algebraic spaces with a Nagata compactification; `𝟙^!𝒪_S ≅ 𝒪_S` is invertible, and so
+  the identity is Gorenstein.
+
+## References
+
+* [GL26b] Lemma 4.3.
 -/
 
 universe u
@@ -25,18 +37,17 @@ open Stacks.Duality (ftsHomToBase)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-/-- **Non-vacuity of Lemma 4.3** (`lem:Gorenstein_morphism_iff_invertible`): over an affine locally
-Noetherian base `S`, the identity of the space of `S` is a proper flat morphism of Noetherian
-algebraic spaces with a Nagata compactification; `𝟙^!𝒪_S ≅ 𝒪_S` is invertible, and so the identity
-is Gorenstein. -/
+/-- **Non-vacuity of [GL26b, Lemma 4.3]** (`lem:Gorenstein_morphism_iff_invertible`): over an affine
+locally Noetherian base `S`, the identity of the space of `S` is a proper flat morphism of
+Noetherian algebraic spaces with a Nagata compactification; `𝟙^!𝒪_S ≅ 𝒪_S` is invertible, and so the
+identity is Gorenstein. -/
 theorem isGorenstein_iff_isInvertible_upperShriek_structureQcObj_nonVacuity (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+    (S : Scheme.{u}) (hS : B.Contains S) [IsAffine S]
     [IsLocallyNoetherian S] :
-    ∃ (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+    ∃ (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
       (c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))),
       IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         _).hom ∧
@@ -46,7 +57,7 @@ theorem isGorenstein_iff_isInvertible_upperShriek_structureQcObj_nonVacuity (B :
           ((upperShriek c hN.1 hN.2.1).obj (structureQcObj (AlgebraicSpace.baseSpace B S hS))).obj ∧
         Space.IsGorenstein B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B
           S hS ⟶ _).hom := by
-  have hN := AlgebraicSpace.isNoetherianSpace_baseSpace B S hS hZ
+  have hN := AlgebraicSpace.isNoetherianSpace_baseSpace B S hS
   let c := Compactification.ofProper (𝟙 (AlgebraicSpace.baseSpace B S hS))
     (AlgebraicSpace.isProperHom_id _)
   have hfl : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶

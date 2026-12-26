@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.NonSmoothCubic
-import Mathlib.RingTheory.DualNumber
-import StacksFrontier.RingTheory.RegularLocalRing.Basic
+module
+
+public import FourierMukai.Examples.DualNumberSpectrum
+public import FourierMukai.Examples.NonSmoothCubic
+public import StacksFrontier.RingTheory.RegularLocalRing.Basic
 
 /-!
 # Perfect kernels over a field and over the dual numbers
@@ -29,7 +31,7 @@ not regular, the kernel of the identity functor is not perfect, and `Perf(Y) ≠
 * [GL26b, Section 5]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace FourierMukai.Invariance
@@ -56,14 +58,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
 
-/-- The structure morphism `Spec k[ε] ⟶ Spec k`. -/
-abbrev dualNumberHom (k : Type u) [Field k] : Spec (.of k[ε]) ⟶ Spec (.of k) :=
-  Spec.map (CommRingCat.ofHom (algebraMap k k[ε]))
-
-instance (k : Type u) [Field k] : IsFinite (dualNumberHom k) := by
-  have : Module.Finite k k[ε] := inferInstanceAs (Module.Finite k (k × k))
-  exact (IsFinite.SpecMap_iff _).2 (RingHom.finite_algebraMap.2 this)
-
 /-- `Spec k[ε]` is not regular. -/
 theorem not_isRegularSpace_dualNumber :
     ¬ IsRegularSpace (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) := by
@@ -82,17 +76,17 @@ theorem not_isRegularSpace_dualNumber :
 theorem perf_ne_dbCoh_dualNumber :
     Perf (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))) ≠ DbCoh _ :=
   (Perfectness.isRegularSpace_iff_perf_eq_dbCoh
-    (BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal
+    (BaseChange.isNoetherianSpace_of_isProperHom
       (overFieldHom hS hk σ (dualNumberHom k))
-      (BaseChange.isNoetherianSpace_space B.contains_terminal (AlgebraicSpace.tautological hS hk σ))
+      (BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ))
       (isProperHom_overFieldHom hk σ _))).not.1 (not_isRegularSpace_dualNumber hk σ)
 
 /-- For `Y = Spec k[ε]`, the kernel of the identity functor of `Dᵇ_coh(Y)` is not perfect: it is a
 Fourier–Mukai kernel over the regular base `Spec k`, and `Y` is not regular. -/
 theorem not_perf_diagKernel_dualNumber :
     ¬ Perf _ (IntegralTransform.diagKernel (overFieldHom hS hk σ (dualNumberHom k))) := by
-  have hT : IsNoetherianSpace B.contains_terminal (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space B.contains_terminal (AlgebraicSpace.tautological hS hk σ)
+  have hT : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
+    BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ)
   have het : IsEtale B S hS (AlgebraicSpace.tautological hS hk σ).hom.hom :=
     isEtale_of_isIso B S hS (𝟙 (AlgebraicSpace.fieldSpace hS hk σ).1)
   have hreg : IsRegularSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
@@ -108,8 +102,8 @@ theorem isSmoothHom_and_perf_diagKernel_id :
     let f := overFieldHom hS hk σ (𝟙 (Spec (.of k)))
     Invariance.IsFourierMukaiKernel f f (IntegralTransform.diagKernel f) ∧ IsSmoothHom f ∧
       Perf _ (IntegralTransform.diagKernel f) := by
-  have hT : IsNoetherianSpace B.contains_terminal (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space B.contains_terminal (AlgebraicSpace.tautological hS hk σ)
+  have hT : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
+    BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ)
   have hf := isProperHom_overFieldHom (hS := hS) hk σ (𝟙 (Spec (.of k)))
   have hfl := isFlatHom_overFieldHom (hS := hS) hk σ (𝟙 (Spec (.of k)))
   have hK := IsFourierMukaiKernel.diagKernel hT hf

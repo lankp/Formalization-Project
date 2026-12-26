@@ -3,13 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Smooth
 import FourierMukai.BaseChange.CubeIsomorphisms
+import FourierMukai.Statements.NonVacuity
 
 /-!
 # The cube of a flat base change: the identity cube
 
 The cube of identities of an algebraic space, with the zero kernel, satisfies the hypotheses under
-which the base change morphism of the cube is an isomorphism.
+which the base change morphism of the cube is an isomorphism.  For a Noetherian space it is an
+example of the cube of [GL26, Setup 2.20].
+
+## Main results
+
+* `FourierMukai.Examples.isIso_beta_app_of_isFlat_nonVacuity`: non-vacuity of
+  `isIso_beta_app_of_isFlat`.
+* `FourierMukai.Examples.isFMCubeSetup_constFMCube`: the identity cube of a Noetherian space.
+
+## References
+
+* [GL26] Setup 2.20.
 -/
 
 universe u
@@ -28,8 +41,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Non-vacuity of `isIso_beta_app_of_isFlat`**: the identity cube on any algebraic
-space, with a
-zero kernel, satisfies all its hypotheses (identities are flat, quasi-compact and
+space, with a zero kernel, satisfies all its hypotheses (identities are flat, quasi-compact and
 quasi-separated: AxiomMath's `isFlat_id`, `isQuasiCompact_of_isIso`, `isQuasiSeparated_of_mono`). -/
 theorem isIso_beta_app_of_isFlat_nonVacuity (X : AlgebraicSpaces B S hS) :
     IsFlat B S hS (constFMCube (AlgebraicSpaces B S hS) X).f'₂.hom ∧
@@ -42,5 +54,17 @@ theorem isIso_beta_app_of_isFlat_nonVacuity (X : AlgebraicSpaces B S hS) :
     isQuasiSeparated_of_mono B S hS (𝟙 X.1) inferInstance, isQuasiCompact_of_isIso B S hS (𝟙 X.1),
     isQuasiSeparated_of_mono B S hS (𝟙 X.1) inferInstance, AlgebraicSpace.Dqc_of_isZero
       (isZero_zeroObj X)⟩
+
+/-- The cube of identities of a Noetherian algebraic space `X` satisfies the hypotheses of
+[GL26, Setup 2.20] (`setup:fm_cube_pullback`): the identity of `X` is proper and flat. -/
+theorem isFMCubeSetup_constFMCube {X : AlgebraicSpaces B S hS}
+    (hX : AlgebraicSpace.IsNoetherianSpace X) :
+    IsFMCubeSetup (constFMCube (AlgebraicSpaces B S hS) X) where
+  isNoetherianSpace_T := hX
+  isNoetherianSpace_S₀ := hX
+  isProperHom_f₁ := AlgebraicSpace.isProperHom_id X
+  isFlatHom_f₁ := AlgebraicSpace.isFlatHom_id X
+  isProperHom_f₂ := AlgebraicSpace.isProperHom_id X
+  isFlatHom_f₂ := AlgebraicSpace.isFlatHom_id X
 
 end FourierMukai.Examples

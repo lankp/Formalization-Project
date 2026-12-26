@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.CompactObjects
-import FourierMukai.WeakApproximability.GeneratorBridge
+module
+
+public import FourierMukai.CategoricalPreliminaries.CompactObjects
+public import FourierMukai.WeakApproximability.GeneratorBridge
 
 /-!
 # The localizing closure and zero detection
@@ -19,7 +21,8 @@ compactness nor coproducts.  The lemma itself is
 
 ## Main definitions
 
-* `FourierMukai.CategoricalPreliminaries.ObjectProperty.localizingClosure`: the localizing closure.
+* `FourierMukai.CategoricalPreliminaries.ObjectProperty.localizingClosure`: the localizing closure
+  (defined in `FourierMukai/CategoricalPreliminaries/Defs.lean`).
 
 ## Main results
 
@@ -50,13 +53,13 @@ namespace ObjectProperty
 variable (P : CategoryTheory.ObjectProperty C)
 
 lemma le_localizingClosure : P ≤ localizingClosure.{w} P :=
-  fun _ hX _ _ _ _ hPQ => hPQ _ hX
+  fun _ hX _ _ _ _ hPQ ↦ hPQ _ hX
 
 /-- `localizingClosure P` lies in every localizing property containing `P`. -/
 lemma localizingClosure_le (Q : CategoryTheory.ObjectProperty C) [Q.IsTriangulated]
     [Q.IsClosedUnderIsomorphisms] [∀ (J : Type w), Q.IsClosedUnderColimitsOfShape (Discrete J)]
     (hPQ : P ≤ Q) : localizingClosure.{w} P ≤ Q :=
-  fun _ hX => hX Q inferInstance inferInstance (fun _ => inferInstance) hPQ
+  fun _ hX ↦ hX Q inferInstance inferInstance (fun _ ↦ inferInstance) hPQ
 
 instance : (localizingClosure.{w} P).IsClosedUnderIsomorphisms where
   of_iso e hX Q hQ hQiso hQcolim hPQ := Q.prop_of_iso e (hX Q hQ hQiso hQcolim hPQ)
@@ -64,15 +67,15 @@ instance : (localizingClosure.{w} P).IsClosedUnderIsomorphisms where
 instance (J : Type w) : (localizingClosure.{w} P).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     rintro X ⟨h⟩ Q hQ hQiso hQcolim hPQ
-    exact Q.prop_of_isColimit h.isColimit (fun j => h.prop_diag_obj j Q hQ hQiso hQcolim hPQ)
+    exact Q.prop_of_isColimit h.isColimit (fun j ↦ h.prop_diag_obj j Q hQ hQiso hQcolim hPQ)
 
 instance : (localizingClosure.{w} P).IsTriangulated where
-  exists_zero := ⟨0, isZero_zero C, fun Q hQ hQiso _ _ => by
+  exists_zero := ⟨0, isZero_zero C, fun Q hQ hQiso _ _ ↦ by
     obtain ⟨Z, hZ, hQZ⟩ := hQ.exists_zero
     exact Q.prop_of_iso (hZ.iso (isZero_zero C)) hQZ⟩
-  isStableUnderShiftBy n := ⟨fun X hX Q hQ hQiso hQcolim hPQ =>
+  isStableUnderShiftBy n := ⟨fun X hX Q hQ hQiso hQcolim hPQ ↦
     Q.le_shift n X (hX Q hQ hQiso hQcolim hPQ)⟩
-  ext₂' T hT h₁ h₃ := ⟨T.obj₂, fun Q hQ hQiso hQcolim hPQ => by
+  ext₂' T hT h₁ h₃ := ⟨T.obj₂, fun Q hQ hQiso hQcolim hPQ ↦ by
     have h := Q.ext_of_isTriangulatedClosed₂' T hT (h₁ Q hQ hQiso hQcolim hPQ)
       (h₃ Q hQ hQiso hQcolim hPQ)
     rwa [Q.isoClosure_eq_self] at h, ⟨Iso.refl _⟩⟩
@@ -86,7 +89,7 @@ lemma isLocalizingGenerator_iff_localizingClosure_eq_top :
   · intro h
     ext X
     simp only [Pi.top_apply, Prop.top_eq_true, iff_true]
-    exact fun Q hQ hQiso hQcolim hPQ => h Q hQ hQiso hQcolim hPQ X
+    exact fun Q hQ hQiso hQcolim hPQ ↦ h Q hQ hQiso hQcolim hPQ X
   · intro h Q hQ hQiso hQcolim hPQ X
     have hX : localizingClosure.{w} P X := by rw [h]; trivial
     exact hX Q hQ hQiso hQcolim hPQ

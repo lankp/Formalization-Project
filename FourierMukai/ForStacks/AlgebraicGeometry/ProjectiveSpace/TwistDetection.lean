@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.GlobalSectionsOverField.HomUnit
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.TwistedPushforward
-import StacksFrontier.AlgebraicGeometry.Perfect.BeilinsonTwistProbes
-import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.AmpleTwistingSheaf
-import StacksFrontier.AlgebraicGeometry.RelativeAmpleAffineBase.Basic
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.GlobalSectionsOverField.HomUnit
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.TwistedPushforward
+public import StacksFrontier.AlgebraicGeometry.Perfect.BeilinsonTwistProbes
+public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.AmpleTwistingSheaf
+public import StacksFrontier.AlgebraicGeometry.RelativeAmpleAffineBase.Basic
 
 /-!
 # The negative twists detect the cohomology sheaves of a complex on projective space
@@ -23,6 +25,8 @@ Let `k` be a field and `N` in `D^b_coh(ℙⁿ_k)`. For all large `l` and all `i`
 
 * [Bal09, Lemma 6.5]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.AlgebraicGeometry.BeilinsonCoherentCharacterization
@@ -63,7 +67,8 @@ theorem exists_isZero_homology_of_subsingleton_hom_twist
       twistedPushforward p (projectiveSpaceTwistingSheaf n (Spec (.of k))) l N :=
     (dpush p).mapIso (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor
       P.toRingedSpace.sheaf).obj N).mapIso ((DerivedCategory.singleFunctor P.Modules 0).mapIso
-        (tensorPowModuleProjectiveTwistIso n (Spec (.of k)) l).symm))
+        (tensorPowModuleProjectiveTwistIso n (Spec (.of k)) l).symm)) ≪≫
+      (twistedPushforwardIso p _ l N).symm
   have e' := (DerivedCategory.homologyFunctor (Spec (.of k)).Modules i).mapIso e
   refine IsZero.of_iso ?_ e'.symm
   refine isZero_homology_derivedPushforward_of_subsingleton_hom p K i ?_ ?_

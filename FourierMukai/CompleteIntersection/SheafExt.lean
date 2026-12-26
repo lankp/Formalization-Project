@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DerivedSheafHom
-import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedBelow
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomOverRing
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.DerivedHom
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkTilde
-import FourierMukai.ForStacks.Homology.HomComplex.FlatBaseChange
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.DegreeZeroCohomology
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineCoherentDerivedHom
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineExtTildeIso
+module
+
+public import FourierMukai.CompleteIntersection.DerivedSheafHom
+public import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedBelow
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomOverRing
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.DerivedHom
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkTilde
+public import FourierMukai.ForStacks.Homology.HomComplex.FlatBaseChange
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.DegreeZeroCohomology
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineCoherentDerivedHom
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineExtTildeIso
 
 /-!
 # Derived sheaf Hom and sheaf Ext of bounded coherent complexes
@@ -69,6 +71,8 @@ $- \otimes_R^L R_{\mathfrak{p}}$ is any total left derived functor of extension 
 * [Lan26l], §2.5, §2.6
 * [Stacks, Tags 06Z0, 066E, 0A6H, 01XB, 08DL, 0B6A, 0D0C, 01HV, 0A6A]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

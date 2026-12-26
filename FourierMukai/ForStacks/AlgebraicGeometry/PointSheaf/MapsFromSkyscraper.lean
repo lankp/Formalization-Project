@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.PointSheaf.SupportedSections
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.SkyscraperUnit
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.SiblingFunctors.CoherentDecomposition
-import StacksFrontier.AlgebraicGeometry.PseudoCoherent.TorAmplitudeStalkwise
-import StacksFrontier.Topology.Sheaves.Modules.StalkAcyclic
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.PointSheaf.SupportedSections
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.SkyscraperUnit
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.SiblingFunctors.CoherentDecomposition
+public import StacksFrontier.AlgebraicGeometry.PseudoCoherent.TorAmplitudeStalkwise
+public import StacksFrontier.Topology.Sheaves.Modules.StalkAcyclic
 
 /-!
 # Morphisms from skyscraper sheaves
@@ -29,7 +31,7 @@ at `x`: the image of the morphism `𝒪_X ⟶ M` it defines is a skyscraper shea
   `AlgebraicGeometry.Scheme.Modules.exists_pointStalk_map_eq`: the two statements.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
@@ -95,7 +97,8 @@ theorem isZero_pointStalk_image {P M : X.Modules} (f : P ⟶ M) (y : X)
     ← cancel_mono ((pointStalk X y).map (Abelian.image.ι f))]
   simpa [← Functor.map_comp] using h
 
-/-- **A morphism from a skyscraper sheaf is zero if it is zero on the stalks at the point.** -/
+/-- **A morphism from a skyscraper sheaf at a closed point `x` is zero if it is zero on the stalks
+at `x`.** -/
 theorem eq_zero_of_pointStalk_map_eq_zero (hx : IsClosed ({x} : Set X))
     {N : ModuleCat.{u} (PointRing X x)} {M : X.Modules} (f : (pointSkyscraper X x).obj N ⟶ M)
     (h : (pointStalk X x).map f = 0) : f = 0 := by

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycle
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebraColimit
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycle
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebraColimit
 
 /-!
 # Adjoining variables which kill a finite sequence of cycles
@@ -44,6 +46,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 Tate resolution, divided power variable, exterior variable, regular sequence
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -127,8 +131,20 @@ end Under
 variable (A) in
 /-- The algebra $A\langle X \mid \partial(X) = z\rangle$ over `A`, for a finite sequence `z` of
 cycles ([Avr98, Construction 6.1.1]). -/
-noncomputable abbrev adjoinCycles (l : List A.HomogeneousCycle) : A.Under :=
+noncomputable def adjoinCycles (l : List A.HomogeneousCycle) : A.Under :=
   (Under.refl A).adjoinList l
+
+theorem adjoinCycles_eq_adjoinList (l : List A.HomogeneousCycle) :
+    A.adjoinCycles l = (Under.refl A).adjoinList l :=
+  rfl
+
+@[simp]
+theorem adjoinCycles_nil : A.adjoinCycles [] = Under.refl A :=
+  rfl
+
+theorem adjoinCycles_concat (l : List A.HomogeneousCycle) (z : A.HomogeneousCycle) :
+    A.adjoinCycles (l ++ [z]) = (A.adjoinCycles l).adjoin z :=
+  (Under.refl A).adjoinList_concat l z
 
 /-! ### Regular sequences of classes -/
 
@@ -141,8 +157,8 @@ theorem classIdeal_empty (n : ℕ) : classIdeal (∅ : Set A.HomogeneousCycle) n
   simp [classIdeal]
 
 theorem classIdeal_insert (z : A.HomogeneousCycle) (s : Set A.HomogeneousCycle) (n : ℕ) :
-    classIdeal (insert z s) n = A.classRange z n ⊔ classIdeal s n := by
-  exact iSup_insert
+    classIdeal (insert z s) n = A.classRange z n ⊔ classIdeal s n :=
+  iSup_insert
 
 theorem classIdeal_mono {s t : Set A.HomogeneousCycle} (h : s ⊆ t) (n : ℕ) :
     classIdeal s n ≤ classIdeal t n :=
@@ -243,7 +259,7 @@ theorem isRegularClass_mapCycle_iff (hC : ∀ n, Function.Surjective (C.homology
         gradeHomologyMulLeft A.grade A.differential z.val z.mem_grade z.differential_eq_zero n x ∈
           classIdeal s (z.degree + n) := by
     rw [← hker, LinearMap.mem_ker, C.homologyMap_mulLeft]
-    exact LinearMap.mem_ker
+    exact mem_classAnnihilator_iff
   have key' {n : ℕ} (x : A.homology n) :
       C.homologyMap n x ∈ (if Even z.degree then (⊥ : Submodule R (C.algebra.homology n)) else
         C.algebra.classRange (C.mapCycle z) n) ↔
@@ -274,7 +290,7 @@ end Under
 
 /-! ### The equivalence for finite sequences -/
 
-theorem setOf_mem_concat {α : Type*} (l : List α) (z : α) :
+private theorem setOf_mem_concat {α : Type*} (l : List α) (z : α) :
     {y | y ∈ l ++ [z]} = insert z {y | y ∈ l} := by
   ext
   simp [or_comm]
@@ -287,7 +303,7 @@ theorem classIdeal_le_ker (l : List A.HomogeneousCycle) (n : ℕ) :
     rw [show {y : A.HomogeneousCycle | y ∈ []} = ∅ by simp, classIdeal_empty]
     exact bot_le
   | append_singleton l z ih =>
-    rw [adjoinCycles, Under.adjoinList_concat, setOf_mem_concat]
+    rw [adjoinCycles_concat, setOf_mem_concat]
     exact Under.classIdeal_insert_le_ker ih n
 
 /-- For a regular sequence, $H(A) \to H(A\langle X\rangle)$ is surjective with kernel
@@ -302,7 +318,7 @@ theorem IsRegularSequence.homologyMap_surjective_and_ker {l : List A.Homogeneous
     exact ⟨Under.homologyMap_refl_surjective n, Under.ker_homologyMap_refl n⟩
   | append_singleton l z ih =>
     obtain ⟨h, hz⟩ := isRegularSequence_concat.1 h
-    rw [adjoinCycles, Under.adjoinList_concat, setOf_mem_concat]
+    rw [adjoinCycles_concat, setOf_mem_concat]
     exact Under.homologyMap_adjoin_surjective_and_ker (fun n ↦ (ih h n).1) (fun n ↦ (ih h n).2) hz n
 
 /-- If $H(A) \to H(A\langle x_1, \dots, x_j\rangle)$ is surjective for all $j\le i$, the sequence
@@ -319,7 +335,7 @@ theorem isRegularSequence_of_forall_surjective {l : List A.HomogeneousCycle}
     refine (Under.isRegularClass_mapCycle_iff (fun n ↦ (hl.homologyMap_surjective_and_ker n).1)
       fun n ↦ (hl.homologyMap_surjective_and_ker n).2).1 (isRegularClass_of_surjective fun n ↦ ?_)
     have := hlz n
-    rw [adjoinCycles, Under.adjoinList_concat] at this
+    rw [adjoinCycles_concat] at this
     exact Under.homologyMap_adjoinCycle_surjective_of_adjoin this
 
 namespace Under
@@ -374,7 +390,7 @@ theorem isRegularSequence_of_surjective {l : List A.HomogeneousCycle}
     exact h
   | cons z l'' ih =>
     have hz := ih (l' ++ [z]) (by simp [hl])
-    rw [adjoinCycles, Under.adjoinList_concat] at hz
+    rw [adjoinCycles_concat] at hz
     have htop := Under.range_homologyMap_sup_classRange_eq_top hz
     rcases Nat.eq_zero_or_pos z.degree with h0 | h0
     · exact fun n ↦ LinearMap.range_eq_top.1 (hN l' z l'' hl h0 n (htop n))
@@ -420,7 +436,7 @@ theorem isNoetherian_homology_adjoinCycles (hA : ∀ n, IsNoetherian R (A.homolo
   induction l using List.reverseRecOn generalizing n with
   | nil => exact hA n
   | append_singleton l z ih =>
-    rw [adjoinCycles, Under.adjoinList_concat]
+    rw [adjoinCycles_concat]
     exact isNoetherian_homology_adjoinCycle ih _ n
 
 /-! ### Nakayama's lemma -/

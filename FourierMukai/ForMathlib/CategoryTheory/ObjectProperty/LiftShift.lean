@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.ObjectProperty.Shift
-import Mathlib.CategoryTheory.Shift.ShiftedHom
+module
+
+public import Mathlib.CategoryTheory.ObjectProperty.Shift
+public import Mathlib.CategoryTheory.Shift.ShiftedHom
 
 /-!
 # Transformations of functors to a full subcategory and shifts
@@ -26,6 +28,8 @@ does.
   `CategoryTheory.ObjectProperty.commShift_homOfRestrict`: they commute with the shifts.
 * `CategoryTheory.ObjectProperty.isIso_homOfRestrict`: the invertibility.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.ObjectProperty
 

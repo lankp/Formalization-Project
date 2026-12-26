@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.Algebra.Category.ModuleCat.LeftResolution
-import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.LeftResolution
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 
 /-!
 # A projective resolution of a module by free modules
@@ -25,6 +27,8 @@ resolution of `M` whose terms are free modules.
 * `ModuleCat.exists_freeResolutionComplex_X_iso_free`: every term of the resolution is
   isomorphic to a free module.
 -/
+
+@[expose] public section
 
 namespace ModuleCat
 
@@ -64,31 +68,27 @@ lemma exact_projectiveResolution_π_kernel (A : Type u) [CommRing A] (M : Module
   rw [ShortComplex.exact_iff_of_epi_of_isIso_of_mono α]
   exact ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel _)
 
-/-- The explicit free resolution, with its quasi-isomorphism proved from the
-left-resolution exactness lemmas. -/
+/-- The functorial resolution of a module `M` by free modules, as a projective resolution of `M`. -/
 noncomputable def freeResolution (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
     ProjectiveResolution M := by
   let Λ := ModuleCat.projectiveResolution A
   exact
     { complex := freeResolutionComplex A M
-      projective := fun n => ((Λ.chainComplex M).X n).property
+      projective := fun n ↦ ((Λ.chainComplex M).X n).property
       π := freeResolutionπ A M
-      quasiIso := ⟨fun n => by
+      quasiIso := ⟨fun n ↦ by
         cases n with
         | zero =>
           rw [ChainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros']
-          · dsimp [freeResolutionπ]
-            refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2
+          · refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2
               ⟨exact_projectiveResolution_π_kernel A M, by dsimp; infer_instance⟩
             exact ShortComplex.isoMk
               ((ObjectProperty.ι _).mapIso (Λ.chainComplexXOneIso M))
               ((ObjectProperty.ι _).mapIso (Λ.chainComplexXZeroIso M))
               (Iso.refl _)
-              (by
-                change _ = (ObjectProperty.ι _).map ((Λ.chainComplex M).d 1 0) ≫ _
-                rw [Λ.map_chainComplex_d_1_0]
-                simp [Category.assoc]
-                rfl)
+              ((Iso.comp_inv_eq _).1 <| by
+                simp only [Category.assoc]
+                exact (Λ.map_chainComplex_d_1_0 M).symm)
               rfl
           all_goals dsimp [HomologicalComplex.shortComplexFunctor']
           apply HomologicalComplex.shape
@@ -98,8 +98,7 @@ noncomputable def freeResolution (A : Type u) [CommRing A] (M : ModuleCat.{u} A)
           · apply Λ.exactAt_map_chainComplex_succ
           · apply ChainComplex.exactAt_succ_single_obj⟩ }
 
-/-- Every term of the explicit free resolution is literally isomorphic to a
-free module. -/
+/-- Every term of the free resolution is isomorphic to a free module. -/
 lemma exists_freeResolutionComplex_X_iso_free (A : Type u) [CommRing A] (M : ModuleCat.{u} A)
     (n : ℕ) :
     ∃ I : ModuleCat.{u} A,

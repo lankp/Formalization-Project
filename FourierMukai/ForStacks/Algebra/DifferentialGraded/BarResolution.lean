@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarSemiFree
-import Mathlib.LinearAlgebra.Finsupp.Supported
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarSemiFree
+public import Mathlib.LinearAlgebra.Finsupp.Supported
 
 /-!
 # The resolution given by the bar construction
@@ -42,6 +44,8 @@ The degree `n` of [Avr98] is the degree `-n` of AxiomMath's differential graded 
 
 bar construction, change of rings, free resolution
 -/
+
+@[expose] public section
 
 universe u
 
@@ -159,7 +163,7 @@ theorem barContraction_mem {n : ℤ} {x : BarCarrier (regularModule A) U}
 
 theorem barUnit_mem {n : ℤ} {u : (barStages U 0).M} (hu : u ∈ (barStages U 0).grading n) :
     barUnit U u ∈ barGrading (regularModule A) U n := by
-  refine barMk_mem _ U ?_
+  refine barUnit_apply U u ▸ barMk_mem _ U ?_
   have h := absModTmul_mem (regularModule A) (barStages U 0).toBase 0 _ (1 : A.A) _
     SetLike.GradedOne.one_mem hu
   rwa [zero_add] at h
@@ -167,12 +171,10 @@ theorem barUnit_mem {n : ℤ} {u : (barStages U 0).M} (hu : u ∈ (barStages U 0
 /-- The unit `ι` commutes with the differentials. -/
 theorem barD_barUnit (u : (barStages U 0).M) :
     barD (regularModule A) U (barUnit U u) = barUnit U ((barStages U 0).d u) := by
-  change barD (regularModule A) U (barMk (regularModule A) U 0 ((1 : A.A) ⊗ₜ u)) = _
-  rw [barD_barMk, barD''_barMk_zero, add_zero]
+  rw [barUnit_apply, barUnit_apply, barD_barMk, barD''_barMk_zero, add_zero]
   refine congrArg (barMk (regularModule A) U 0)
     ((tensorD_regular_tmul (barStages U 0) 1 u).trans ?_)
   rw [d_one, TensorProduct.zero_tmul, zero_add, signMap_one]
-  rfl
 
 theorem barAugmentation_mem {n : ℤ} {x : BarCarrier (regularModule A) U}
     (hx : x ∈ barGrading (regularModule A) U n) :
@@ -217,10 +219,6 @@ instance : IsScalarTower Q R (augmentationModule ε).M :=
 /-- The unit of `R`, as an element of the module `R` in degree zero. -/
 def augmentationOne : (augmentationModule ε).M := (1 : R)
 
-theorem smul_augmentationOne (v : (augmentationModule ε).M) :
-    (show R from v) • augmentationOne ε = v :=
-  mul_one (show R from v)
-
 theorem augmentationModule_smul_mem (r : R) {n : ℤ} {v : (augmentationModule ε).M}
     (hv : v ∈ (augmentationModule ε).grading n) : r • v ∈ (augmentationModule ε).grading n := by
   by_cases hn : n = 0
@@ -237,8 +235,8 @@ noncomputable def resolutionTerm (n : ℕ) :
   carrier := barGrading (augmentationModule ε) U (-n)
   add_mem' := add_mem
   zero_mem' := zero_mem _
-  smul_mem' r x hx := fun p ↦ by
-    have hxp : x p ∈ absModGrading (augmentationModule ε) (barStages U p.down).toBase (-n) := hx p
+  smul_mem' r x hx := mem_barGrading_iff.2 fun p ↦ by
+    have hxp := mem_barGrading_iff.1 hx p
     change r • x p ∈ absModGrading (augmentationModule ε) (barStages U p.down).toBase (-n)
     generalize x p = z at hxp
     induction hxp using Submodule.span_induction with
@@ -427,6 +425,31 @@ theorem coordsEquivBar_augmentationModule_smul {Λ : ℕ → Type u}
     rw [Finsupp.smul_single, coordsEquivBar_single, coordsEquivBar_single,
       smul_barMk_augmentationModule, TensorProduct.smul_tmul']
 
+/-- An element lies in $F_n(A,U)$ if and only if its coordinates are supported on the basis elements
+of degree `-n`. -/
+private theorem coordsEquivBar_mem_resolutionTerm_iff {Λ : ℕ → Type u} {deg : ∀ p, Λ p → ℤ}
+    (c : ∀ p, Module.Basis (Λ p) Q (barStages U p).M)
+    (hc : ∀ p l, c p l ∈ (barStages U p).grading (deg p l)) (n : ℕ)
+    (z : (Σ p : ULift.{u} ℕ, Λ p.down) →₀ (augmentationModule ε).M) :
+    coordsEquivBar (augmentationModule ε) c z ∈ resolutionTerm ε U n ↔
+      (z.support : Set (Σ p : ULift.{u} ℕ, Λ p.down)) ⊆ {l | deg l.1.down l.2 = -(n : ℤ)} := by
+  refine ⟨fun hz l hl ↦ ?_, fun hz ↦ coordsEquivBar_mem c hc (mem_coordsGrading_iff.2 fun l ↦ ?_)⟩
+  · by_contra h
+    have hmem := mem_coordsGrading_iff.1 (coordsEquivBar_symm_mem c hc hz) l
+    rw [LinearEquiv.symm_apply_apply] at hmem
+    have hbot := (degreeZeroGrading_eq_bot Q R (fun h0 ↦ h (by
+      change deg l.1.down l.2 = -(n : ℤ)
+      lia) : (-(n : ℤ) - deg l.1.down l.2) ≠ 0)).le hmem
+    exact Finsupp.mem_support_iff.1 hl hbot
+  · by_cases hl : deg l.1.down l.2 = -(n : ℤ)
+    · have h0 : -(n : ℤ) - deg l.1.down l.2 = 0 := by lia
+      change z l ∈ (augmentationModule ε).grading (-(n : ℤ) - deg l.1.down l.2)
+      rw [h0]
+      exact (degreeZeroGrading_zero Q R).ge trivial
+    · have h0 : z l = 0 := Finsupp.notMem_support_iff.1 fun h ↦ hl (hz h)
+      rw [h0]
+      exact zero_mem _
+
 variable (ε) in
 /-- The terms $F_n(A,U)$ are free over `R` if the modules $\widetilde A_i$ and $U_i$ are free over
 `Q`. -/
@@ -441,24 +464,11 @@ theorem free_resolutionTerm [∀ n, Module.Free Q ((unitCokernel A).grading n)]
   let S : Set L := {l | deg l.1.down l.2 = -(n : ℤ)}
   have hS : (Finsupp.supported (augmentationModule ε).M R S).map e.toLinearMap =
       resolutionTerm ε U n := by
-    refine le_antisymm ?_ fun x hx ↦ ?_
-    · rintro _ ⟨z, hz, rfl⟩
-      refine coordsEquivBar_mem c hc fun l ↦ ?_
-      by_cases hl : deg l.1.down l.2 = -(n : ℤ)
-      · have h0 : -(n : ℤ) - deg l.1.down l.2 = 0 := by lia
-        change z l ∈ (augmentationModule ε).grading (-(n : ℤ) - deg l.1.down l.2)
-        rw [h0]
-        exact (degreeZeroGrading_zero Q R).ge trivial
-      · have h0 : z l = 0 := Finsupp.notMem_support_iff.1 fun h ↦ hl (hz h)
-        rw [h0]
-        exact zero_mem _
-    · refine ⟨e.symm x, fun l hl ↦ ?_, e.apply_symm_apply x⟩
-      by_contra h
-      have hmem := coordsEquivBar_symm_mem c hc hx l
-      have hbot := (degreeZeroGrading_eq_bot Q R (fun h0 ↦ h (by
-        change deg l.1.down l.2 = -(n : ℤ)
-        lia) : (-(n : ℤ) - deg l.1.down l.2) ≠ 0)).le hmem
-      exact Finsupp.mem_support_iff.1 hl hbot
+    refine Submodule.ext fun x ↦ ⟨?_, fun hx ↦ ⟨e.symm x, ?_, e.apply_symm_apply x⟩⟩
+    · rintro ⟨z, hz, rfl⟩
+      exact (coordsEquivBar_mem_resolutionTerm_iff c hc n z).2 hz
+    · refine (coordsEquivBar_mem_resolutionTerm_iff c hc n (e.symm x)).1 ?_
+      rwa [show coordsEquivBar (augmentationModule ε) c (e.symm x) = x from e.apply_symm_apply x]
   have hfree : Module.Free R (S →₀ (augmentationModule ε).M) :=
     inferInstanceAs (Module.Free R (S →₀ R))
   exact Module.Free.of_equiv ((Finsupp.supportedEquivFinsupp S).symm ≪≫ₗ
@@ -472,7 +482,8 @@ variable [∀ n, Module.Free Q ((unitCokernel A).grading n)] [∀ n, Module.Free
   (hη : DifferentialGradedModule.IsQuasiIsomorphism (toBaseHom η))
 
 include hA hU hε hη in
-/-- A cycle of $F(A,U)$ of degree `n` on which the augmentation vanishes is a boundary. -/
+/-- A cycle of $F(A,U)$ of degree `n + 1` on which the augmentation vanishes is the differential of
+an element of degree `n`. -/
 theorem exists_barD_eq_of_resolutionAugmentation_eq_zero {n : ℤ}
     {x : BarCarrier (augmentationModule ε) U}
     (hx : x ∈ barGrading (augmentationModule ε) U (n + 1))

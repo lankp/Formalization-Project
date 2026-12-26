@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFree
-import StacksFrontier.Algebra.DifferentialGraded.Module.Bijective
-import StacksFrontier.Algebra.DifferentialGraded.Module.DGCategory
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFree
+public import StacksFrontier.Algebra.DifferentialGraded.Module.Bijective
+public import StacksFrontier.Algebra.DifferentialGraded.Module.DGCategory
 
 /-!
 # Lifting homogeneous maps out of a semi-free module through a surjection
@@ -40,6 +42,8 @@ semi-free module is used, not its boundedness.
 
 differential graded module, semi-free, homogeneous map, lifting
 -/
+
+public section
 
 universe u v w w' w''
 

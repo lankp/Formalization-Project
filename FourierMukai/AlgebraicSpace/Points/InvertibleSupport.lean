@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.DualSupport
-import FourierMukai.AlgebraicSpace.Points.PointwiseSupTensor
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.Examples.EllipticFibration.IdealSheaf
-import FourierMukai.IntegralTransform.Kernels.Twist
-import FourierMukai.Openness.ConeSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
-import StacksFrontier.AlgebraicGeometry.Spaces.StructureSheafGeometricStalk
+module
+
+public import FourierMukai.AlgebraicSpace.Points.DualSupport
+public import FourierMukai.AlgebraicSpace.Points.PointwiseSupTensor
+public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+public import FourierMukai.Examples.EllipticFibration.IdealSheaf
+public import FourierMukai.IntegralTransform.Kernels.Twist
+public import FourierMukai.Openness.ConeSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
+public import StacksFrontier.AlgebraicGeometry.Spaces.StructureSheafGeometricStalk
 
 /-!
 # The support of an invertible complex and of a point
@@ -32,7 +34,7 @@ support `{x}`.
 support, invertible sheaf, skyscraper sheaf, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -50,7 +52,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-- The support of the structure sheaf is everything. -/
 theorem supp_structureObj (X : AlgebraicSpaces B S hS) : supp X (structureObj X) = Set.univ := by
@@ -60,10 +62,10 @@ theorem supp_structureObj (X : AlgebraicSpaces B S hS) : supp X (structureObj X)
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
 
 /-- A complex on a Noetherian algebraic space that has a tensor inverse is supported everywhere. -/
-theorem supp_eq_univ_of_tensorObj_iso (hX : IsNoetherianSpace hZ X) {M M' : D B S hS X}
+theorem supp_eq_univ_of_tensorObj_iso (hX : IsNoetherianSpace X) {M M' : D B S hS X}
     (e : tensorObj M M' ≅ structureObj X) : supp X M = Set.univ := by
   have hD {P : D B S hS X} (hP : Perf X P) : DminusCoh X P :=
-    BaseChange.dminusCoh_of_isPseudoCoherent hZ hX (Perfectness.perf_le_dqc P hP)
+    BaseChange.dminusCoh_of_isPseudoCoherent hX (Perfectness.perf_le_dqc P hP)
       (AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general
         (smallEtaleRingedSite B S hS X.1 X.2) hP)
   have h := (supp_tensorObj_and_supAt_tensorObj hX.2.2 (hD (perf_of_tensorObj_iso e))

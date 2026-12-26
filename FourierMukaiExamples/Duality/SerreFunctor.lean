@@ -37,14 +37,13 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Mates.monoidalD
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- The perfect complexes on a Noetherian algebraic space `X` have a relative Serre functor over
 `X`. -/
-theorem nonempty_serreFunctor_id (X : AlgebraicSpaces B S hS) (hX : IsNoetherianSpace hZ X) :
+theorem nonempty_serreFunctor_id (X : AlgebraicSpaces B S hS) (hX : IsNoetherianSpace X) :
     Nonempty (SerreFunctor (𝟙 X)) := by
-  have hf : IsQcqsHom hZ (𝟙 X) :=
-    isQcqsHom_id hZ hX.1 hX.2.1
+  have hf : IsQcqsHom (𝟙 X) :=
+    isQcqsHom_id hX.1 hX.2.1
   have hp : IsProperHom (𝟙 X) := isProperHom_id X
   refine (nonempty_serreFunctor_iff_isInvertible hf hX hX hp).2 ?_
   let i := (Dqc X).ι.mapIso

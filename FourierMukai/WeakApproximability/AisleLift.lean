@@ -3,24 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.IteratedApproximation
-import FourierMukai.WeakApproximability.Recollement
-import FourierMukai.WeakApproximability.PLift
-import FourierMukai.WeakApproximability.Aisle
-import FourierMukai.WeakApproximability.GluedTExact
-import FourierMukai.WeakApproximability.Closure
-import FourierMukai.WeakApproximability.Shift
-import FourierMukai.WeakApproximability.Functoriality
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-import Mathlib.Tactic
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.IteratedApproximation
+public import FourierMukai.WeakApproximability.Recollement
+public import FourierMukai.WeakApproximability.PLift
+public import FourierMukai.WeakApproximability.Aisle
+public import FourierMukai.WeakApproximability.GluedTExact
+public import FourierMukai.WeakApproximability.Closure
+public import FourierMukai.WeakApproximability.Shift
+public import FourierMukai.WeakApproximability.Functoriality
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+public import Mathlib.Tactic
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 4.6: lifts to aisles
 
 This file proves the core lift construction of Lemma 4.6 of Lank--Pauwels.  The only universe
-restriction is the one already present in `WeakApprox.Functoriality`: the three categories have a
-common hom universe.  The source of the morphism is transported along the canonical shift
+restriction is that of `FourierMukai/WeakApproximability/Functoriality.lean`: the three categories
+have a common hom universe.  The source of the morphism is transported along the canonical shift
 commutation isomorphism; this is the identification made in [LP26].
 
 The approximation triangle is unshifted explicitly.  The proof is LP26's: the homological
@@ -33,8 +35,6 @@ first morphism is `-j_!(w)[1]`, gives `ζ : G[n] ⟶ j_!W[1]` (`z` below) with
 
 The definitions of this subject that the statements of [LP26] use are in
 `FourierMukai/WeakApproximability/Defs.lean`.
-
-## Main definitions
 
 * `FourierMukai.WeakApproximability.envelopeAndLe`: the property `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}` of
   Setup 4.4.
@@ -68,11 +68,11 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
   [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
 
-/- We use `PLift` from `WeakApprox.PLift`, whose commuting condition is `iStar.map q = θ.hom ≫ f'`,
-i.e. LP26's `i^*q = f' ∘ θ`. -/
+/- The commuting condition of `PLift` (`FourierMukai/WeakApproximability/PLift.lean`) is
+`iStar.map q = θ.hom ≫ f'`, i.e. LP26's `i^*q = f' ∘ θ`. -/
 
 /-- The shifted approximation triangle (4.2), with the bounds obtained from
-Lemma 3.4.  Here `K = A+1` and `B = 3*A`. -/
+Lemma 3.4. -/
 theorem exists_distTriang_jStar_obj_envelope (R : Recollement DZ D DU)
     (WU : WeakApproximationData.{v} DU) (tD : TStructure D) (tZ : TStructure DZ)
     (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ WU.t 0)
@@ -82,55 +82,14 @@ theorem exists_distTriang_jStar_obj_envelope (R : Recollement DZ D DU)
       Triangle.mk w c d ∈ distTriang DU ∧
       envelope.{v} WU.G (1 - 3 * WU.A) (2 * WU.A + 1) W ∧
       WU.t.le (WU.A + 1) W ∧ WU.t.le (-2 * WU.A) V := by
-  let A : ℤ := WU.A
-  let K : ℤ := A + 1
-  let M : DU := R.jStar.obj Y
-  have hM : WU.t.le K M := by
-    exact le_jStar_obj_of_le R.iStar R.jStar tD tZ WU.t hglue K hY
-  have hMK : WU.t.le 0 (M⟦K⟧) :=
-    WU.t.le_shift K K 0 (by simp) M hM
-  obtain ⟨E, V', a, c', d', hT', hE, hE0, hV'⟩ :=
-    exists_distTriang_envelope_le_of_le_zero WU hMK (m := 3 * A + 1) (by
-      dsimp [A]
-      have := WU.A_pos
-      omega)
-  let W : DU := E⟦-K⟧
-  let V : DU := V'⟦-K⟧
-  let S : Triangle DU := (Triangle.shiftFunctor DU (-K)).obj (Triangle.mk a c' d')
-  let eM : S.obj₂ ≅ M := shiftShiftNeg M K
-  let w : W ⟶ M := S.mor₁ ≫ eM.hom
-  let c : M ⟶ V := eM.inv ≫ S.mor₂
-  let d : V ⟶ W⟦(1 : ℤ)⟧ := S.mor₃
-  have hS : S ∈ distTriang DU := Triangle.shift_distinguished _ hT' (-K)
-  have hT : Triangle.mk w c d ∈ distTriang DU := by
-    apply isomorphic_distinguished S hS
-    exact Triangle.isoMk _ _ (Iso.refl _) eM.symm (Iso.refl _)
-      (by
-        change (S.mor₁ ≫ eM.hom) ≫ eM.inv = 𝟙 _ ≫ S.mor₁
-        simp)
-      (by
-        change (eM.inv ≫ S.mor₂) ≫ 𝟙 _ = eM.inv ≫ S.mor₂
-        simp)
-      (by
-        change S.mor₃ ≫ (shiftFunctor DU 1).map (𝟙 _) = 𝟙 _ ≫ S.mor₃
-        simp)
-  have hW : envelope.{v} WU.G (1 - 3 * A) (2 * A + 1) W := by
-    have h := map_shift_envelope WU.G (1 - (3 * A + 1) - A) A (-K) hE
-    have hlo : 1 - (3 * A + 1) - A - -K = 1 - 3 * A := by
-      dsimp [K]
-      ring
-    have hhi : A - -K = 2 * A + 1 := by
-      dsimp [K]
-      ring
-    rw [hlo, hhi] at h
-    exact h
-  have hWa : WU.t.le K W := by
-    exact WU.t.le_shift 0 (-K) K (by simp) E hE0
-  have hVa : WU.t.le (-2 * A) V := by
-    apply WU.t.le_shift (-(3 * A + 1)) (-K) (-2 * A) (by
-      dsimp [K]
-      ring) V' hV'
-  exact ⟨W, V, w, c, d, hT, hW, hWa, hVa⟩
+  have hM : WU.t.le (WU.A + 1) (R.jStar.obj Y) :=
+    le_jStar_obj_of_le R.iStar R.jStar tD tZ WU.t hglue (WU.A + 1) hY
+  obtain ⟨W, V, w, c, d, hT, hW, hWa, hVa⟩ :=
+    exists_distTriang_envelope_le_of_le WU hM (m := 3 * WU.A + 1) (by have := WU.A_pos; lia)
+  refine ⟨W, V, w, c, d, hT, ?_, hWa, ?_⟩
+  · rwa [show 1 - (3 * WU.A + 1) - WU.A + (WU.A + 1) = 1 - 3 * WU.A by ring,
+      show WU.A + (WU.A + 1) = 2 * WU.A + 1 by ring] at hW
+  · rwa [show WU.A + 1 - (3 * WU.A + 1) = -2 * WU.A by ring] at hVa
 
 /-- The Hom-vanishing (4.3), expressed directly in the shift convention used
 below.  It follows from the glued-aisle bounds and the global vanishing of
@@ -148,17 +107,12 @@ theorem eq_zero_of_shift_to_jShriek_obj_shift (R : Recollement DZ D DU)
   have hs : tD.le (n - 1 - 2 * A) (R.jShriek.obj V⟦1 - n⟧) :=
     tD.le_shift (-2 * A) (1 - n) (n - 1 - 2 * A) (by ring) _ hjV
   have hs' : tD.le (-A) (R.jShriek.obj V⟦1 - n⟧) :=
-    tD.le_monotone (by omega) _ hs
+    tD.le_monotone (by lia) _ hs
   have htarget : tD.le (-A) ((R.jShriek.obj V⟦(1 : ℤ)⟧)⟦-n⟧) := by
     apply (tD.le (-A)).prop_of_iso
       ((shiftFunctorAdd' D (1 : ℤ) (-n) (1 - n) rfl).app (R.jShriek.obj V))
     exact hs'
-  let f₀ : G ⟶ ((R.jShriek.obj V⟦(1 : ℤ)⟧)⟦-n⟧) :=
-    (shiftShiftNeg G n).inv ≫ f⟦-n⟧'
-  have hf₀ : f₀ = 0 := hvan htarget f₀
-  apply (shiftFunctor D (-n)).map_injective
-  rw [Functor.map_zero, ← cancel_epi (shiftShiftNeg G n).inv, comp_zero]
-  exact hf₀
+  exact (homZeroLeft_shift_iff _ _ _).2 (hvan htarget) f
 
 /-- The envelope bound for `j_!W`: if `j_!G_U ∈ ⟨G⟩^[0,0]` and `W ∈ ⟨G_U⟩^[a,b]`, then
 `j_!W ∈ ⟨G⟩^[a,b]`.  Coproduct preservation is proved from the adjunction `j_! ⊣ j^*`; it is not
@@ -174,8 +128,65 @@ theorem envelope_jShriek_obj [HasCoproducts.{v} D]
   simpa only [add_zero] using envelope_add_map_obj R.jShriek GU G a b 0 0 hGU hW
 
 /-- The property `P` of Setup 4.4, with `K = A+1` and `B = 3*A`. -/
-def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E =>
+def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E ↦
   envelope.{v} G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
+
+/-- Let `W ⟶ j^*Y ⟶ V ⟶ W⟦1⟧` be a distinguished triangle of `D_U` and `g : X ⟶ i_*i^*Y` a morphism
+such that every morphism `X ⟶ j_!V⟦1⟧` is zero.  Then there are a distinguished triangle
+`j_!W ⟶ Q ⟶ X ⟶ j_!W⟦1⟧`, with second morphism `β`, and a morphism `q : Q ⟶ Y` with
+`β ≫ g = q ≫ η_Y`, where `η` is the unit of `i^* ⊣ i_*`. -/
+theorem exists_distTriang_jShriek_obj_comp_eq_comp_unit (R : Recollement DZ D DU) {X Y : D}
+    {W V : DU} {w : W ⟶ R.jStar.obj Y} {c : R.jStar.obj Y ⟶ V} {d : V ⟶ W⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk w c d ∈ distTriang DU) (g : X ⟶ R.iLower.obj (R.iStar.obj Y))
+    (hzero : ∀ f : X ⟶ R.jShriek.obj V⟦(1 : ℤ)⟧, f = 0) :
+    ∃ (Q : D) (α : R.jShriek.obj W ⟶ Q) (β : Q ⟶ X) (γ : X ⟶ R.jShriek.obj W⟦(1 : ℤ)⟧)
+      (q : Q ⟶ Y), Triangle.mk α β γ ∈ distTriang D ∧ β ≫ g = q ≫ R.iStarAdj.unit.app Y := by
+  let J : Triangle D := R.jShriek.mapTriangle.obj (Triangle.mk w c d)
+  have hJ : J ∈ distTriang D := R.jShriek.map_distinguished _ hT
+  let S : Triangle D := (Triangle.shiftFunctor D (1 : ℤ)).obj J
+  have hS : S ∈ distTriang D := Triangle.shift_distinguished J hJ (1 : ℤ)
+  -- `Hom(X, -)` on the shifted triangle: `g ≫ δ = -z ≫ j_!(w)[1]`.
+  let ξ : X ⟶ R.jShriek.obj (R.jStar.obj Y)⟦(1 : ℤ)⟧ := g ≫ R.firstConnecting.app Y
+  obtain ⟨(z : X ⟶ R.jShriek.obj W⟦(1 : ℤ)⟧),
+    (hz : ξ = z ≫ ((1 : ℤ).negOnePow • (R.jShriek.map w)⟦(1 : ℤ)⟧'))⟩ :=
+    Triangle.coyoneda_exact₂ S hS ξ (hzero _)
+  -- completing `-z` and rotating backwards twice: `j_!W → Q → X → j_!W[1]`.
+  obtain ⟨Q, α, β, hTop⟩ := distinguished_cocone_triangle₂ (-z)
+  simp only [Int.negOnePow_one, Units.neg_smul, one_smul] at hz
+  have hcomm : (-z) ≫ (R.jShriek.map w)⟦(1 : ℤ)⟧' = g ≫ R.firstConnecting.app Y := by
+    simpa only [ξ, Preadditive.neg_comp, Preadditive.comp_neg] using hz.symm
+  obtain ⟨q, -, hq⟩ := complete_distinguished_triangle_morphism₂
+    (Triangle.mk α β (-z)) (R.firstTriangle Y) hTop (R.first_distinguished Y)
+    (R.jShriek.map w) g hcomm
+  exact ⟨Q, α, β, -z, q, hTop, hq⟩
+
+/-- If the first object of a distinguished triangle is of the form `j_!W`, then `i^*` maps its
+second morphism to an isomorphism. -/
+theorem isIso_iStar_map_of_distTriang_jShriek_obj (R : Recollement DZ D DU) {W : DU} {Q X : D}
+    {α : R.jShriek.obj W ⟶ Q} {β : Q ⟶ X} {γ : X ⟶ R.jShriek.obj W⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk α β γ ∈ distTriang D) : IsIso (R.iStar.map β) := by
+  let T := R.iStar.mapTriangle.obj (Triangle.mk α β γ)
+  have hT' : T ∈ distTriang DZ := R.iStar.map_distinguished _ hT
+  exact (T.isZero₁_iff_isIso₂ hT').1 (R.iStar_jShriek_isZero W)
+
+omit [IsTriangulated D] in
+/-- An extension of `G⟦n⟧`, `-A-1 ≤ n ≤ A`, by an object of `⟨G⟩^[-3A,3A] ∩ D^{≤A+1}` is in
+`⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`, if `G ∈ D^{≤0}` and `A > 0`. -/
+theorem envelopeAndLe_of_distTriang_shift (G : D) (tD : TStructure D) {A : ℤ} (hA : 0 < A)
+    (hG : tD.le 0 G) {n : ℤ} (hn₁ : -A - 1 ≤ n) (hn₂ : n ≤ A) {T : Triangle D}
+    (hT : T ∈ distTriang D) (e : T.obj₃ ≅ G⟦n⟧) (h₁ : envelopeAndLe G tD A T.obj₁) :
+    envelopeAndLe G tD A T.obj₂ := by
+  have hGn : envelope.{v} G (-3 * A) (3 * A) (G⟦n⟧) := by
+    apply envelope_mono G (a := -A) (b := A + 1) (by lia) (by lia)
+    apply shiftInterval_le_envelope
+    refine ⟨-n, by lia, by lia, ⟨?_⟩⟩
+    rw [neg_neg]
+  have hGa : tD.le (A + 1) (G⟦n⟧) :=
+    tD.le_monotone (by lia) _ (tD.le_shift 0 n (-n) (by lia) G hG)
+  let _ := envelope_isTriangulatedClosed₂ G (-3 * A) (3 * A)
+  exact ⟨(envelope.{v} G (-3 * A) (3 * A)).ext_of_isTriangulatedClosed₂ T hT h₁.1
+      ((envelope.{v} G (-3 * A) (3 * A)).prop_of_iso e.symm hGn),
+    (tD.isLE₂ T hT (A + 1) ⟨h₁.2⟩ ⟨(tD.le (A + 1)).prop_of_iso e.symm hGa⟩).le⟩
 
 /-- The general form of **Lemma 4.6** (`GluingSetup.nonempty_pLift_shift_iStar_obj`), with the
 parts of Setup 4.4 that the proof uses as hypotheses. Every morphism from `(i^*G)[n]` to `i^*Y`,
@@ -202,88 +213,24 @@ theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} D]
     Nonempty (PLift R.iStar (envelopeAndLe G tD WU.A) f') := by
   obtain ⟨W, V, w, c, d, hT, hW, hWa, hV⟩ :=
     exists_distTriang_jStar_obj_envelope R WU tD tZ hglue hY
-  let J : Triangle D := R.jShriek.mapTriangle.obj (Triangle.mk w c d)
-  have hJ : J ∈ distTriang D := R.jShriek.map_distinguished _ hT
-  let S : Triangle D := (Triangle.shiftFunctor D (1 : ℤ)).obj J
-  have hS : S ∈ distTriang D := Triangle.shift_distinguished J hJ (1 : ℤ)
   let f₀ : R.iStar.obj (G⟦n⟧) ⟶ R.iStar.obj Y :=
     (R.iStar.commShiftIso n).hom.app G ≫ f'
-  let g : G⟦n⟧ ⟶ R.iLower.obj (R.iStar.obj Y) := R.iStarAdj.homEquiv _ _ f₀
-  have hf₀ : f₀ = R.iStar.map g ≫ R.iStarAdj.counit.app (R.iStar.obj Y) := by
-    calc
-      f₀ = (R.iStarAdj.homEquiv _ _).symm (R.iStarAdj.homEquiv _ _ f₀) :=
-        ((R.iStarAdj.homEquiv _ _).symm_apply_apply f₀).symm
-      _ = _ := R.iStarAdj.homEquiv_counit _ _ g
-  let ξ : G⟦n⟧ ⟶ R.jShriek.obj (R.jStar.obj Y)⟦(1 : ℤ)⟧ :=
-    g ≫ R.firstConnecting.app Y
-  -- `Hom(G[n], -)` on the shifted triangle: `ζ = z` with `ξ = -j_!(w)[1] ∘ ζ`.
-  obtain ⟨z, hz⟩ := Triangle.coyoneda_exact₂ S hS ξ
-    (eq_zero_of_shift_to_jShriek_obj_shift R tD tZ WU.t hglue G hvan hV hn₂ _)
-  change G⟦n⟧ ⟶ R.jShriek.obj W⟦(1 : ℤ)⟧ at z
-  -- `ξ' := -ζ`; completing it and rotating backwards twice: `j_!W → Q → G[n] → j_!W[1]`.
-  obtain ⟨Q, α, β, hTop⟩ := distinguished_cocone_triangle₂ (-z)
-  change ξ = z ≫ ((1 : ℤ).negOnePow • (R.jShriek.map w)⟦(1 : ℤ)⟧') at hz
-  simp only [Int.negOnePow_one, Units.neg_smul, one_smul] at hz
-  have hcomm : (-z) ≫ (R.jShriek.map w)⟦(1 : ℤ)⟧' =
-      g ≫ R.firstConnecting.app Y := by
-    simpa only [ξ, Preadditive.neg_comp, Preadditive.comp_neg] using hz.symm
-  obtain ⟨q, _hq₁, hq₂⟩ := complete_distinguished_triangle_morphism₂
-    (Triangle.mk α β (-z)) (R.firstTriangle Y) hTop (R.first_distinguished Y)
-    (R.jShriek.map w) g hcomm
-  change Q ⟶ Y at q
-  change β ≫ g = q ≫ R.iStarAdj.unit.app Y at hq₂
-  have hβ : IsIso (R.iStar.map β) := by
-    let T' := R.iStar.mapTriangle.obj (Triangle.mk α β (-z))
-    have hT' : T' ∈ distTriang DZ := R.iStar.map_distinguished _ hTop
-    have hzero : IsZero T'.obj₁ := R.iStar_jShriek_isZero W
-    have h := (T'.isZero₁_iff_isIso₂ hT').1 hzero
-    exact h
+  obtain ⟨Q, α, β, γ, q, hTop, hq⟩ := exists_distTriang_jShriek_obj_comp_eq_comp_unit R hT
+    (R.iStarAdj.homEquiv _ _ f₀)
+    (eq_zero_of_shift_to_jShriek_obj_shift R tD tZ WU.t hglue G hvan hV hn₂)
+  have hβ : IsIso (R.iStar.map β) := isIso_iStar_map_of_distTriang_jShriek_obj R hTop
   let θ : R.iStar.obj Q ≅ (R.iStar.obj G)⟦n⟧ :=
     asIso (R.iStar.map β) ≪≫ (R.iStar.commShiftIso n).app G
-  have hmapq : R.iStar.map β ≫ R.iStar.map g =
-      R.iStar.map q ≫ R.iStar.map (R.iStarAdj.unit.app Y) := by
-    calc
-      R.iStar.map β ≫ R.iStar.map g = R.iStar.map (β ≫ g) :=
-        (R.iStar.map_comp β g).symm
-      _ = R.iStar.map (q ≫ R.iStarAdj.unit.app Y) := congrArg (fun k => R.iStar.map k) hq₂
-      _ = R.iStar.map q ≫ R.iStar.map (R.iStarAdj.unit.app Y) :=
-        R.iStar.map_comp q (R.iStarAdj.unit.app Y)
-  have hq : R.iStar.map q = θ.hom ≫ f' := by
-    calc
-      R.iStar.map q = R.iStar.map q ≫
-          (R.iStar.map (R.iStarAdj.unit.app Y) ≫
-            R.iStarAdj.counit.app (R.iStar.obj Y)) := by
-        rw [R.iStarAdj.left_triangle_components, Category.comp_id]
-      _ = (R.iStar.map q ≫ R.iStar.map (R.iStarAdj.unit.app Y)) ≫
-          R.iStarAdj.counit.app (R.iStar.obj Y) := by rw [Category.assoc]
-      _ = (R.iStar.map β ≫ R.iStar.map g) ≫
-          R.iStarAdj.counit.app (R.iStar.obj Y) := by rw [← hmapq]
-      _ = R.iStar.map β ≫
-          (R.iStar.map g ≫ R.iStarAdj.counit.app (R.iStar.obj Y)) := by
-        rw [Category.assoc]
-      _ = R.iStar.map β ≫ f₀ := by rw [← hf₀]
-      _ = θ.hom ≫ f' := by simp [θ, f₀, Category.assoc]
-  have hJWenv : envelope.{v} G (-3 * WU.A) (3 * WU.A) (R.jShriek.obj W) :=
-    envelope_mono G (by have := WU.A_pos; omega) (by have := WU.A_pos; omega) _
-      (envelope_jShriek_obj R WU.G G hGU hW)
-  have hJWa : tD.le (WU.A + 1) (R.jShriek.obj W) :=
-    le_jShriek_obj_of_le R.iStar R.jShriek R.jStar tD tZ WU.t hglue
-      R.jShriekAdj R.jShriekCompIStarIso (WU.A + 1) hWa
-  have hGnenv : envelope.{v} G (-3 * WU.A) (3 * WU.A) (G⟦n⟧) := by
-    apply envelope_mono G (a := -WU.A) (b := WU.A + 1)
-      (by have := WU.A_pos; omega) (by have := WU.A_pos; omega)
-    apply shiftInterval_le_envelope
-    refine ⟨-n, by omega, by omega, ⟨?_⟩⟩
-    rw [neg_neg]
-  have hGna : tD.le (WU.A + 1) (G⟦n⟧) := by
-    have h := tD.le_shift 0 n (-n) (by omega) G hG_le
-    exact tD.le_monotone (by omega) _ h
-  have hQenv : envelope.{v} G (-3 * WU.A) (3 * WU.A) Q := by
-    let _ := envelope_isTriangulatedClosed₂ G (-3 * WU.A) (3 * WU.A)
-    exact (envelope.{v} G (-3 * WU.A) (3 * WU.A)).ext_of_isTriangulatedClosed₂
-      (Triangle.mk α β (-z)) hTop hJWenv hGnenv
-  have hQa : tD.le (WU.A + 1) Q :=
-    (tD.isLE₂ (Triangle.mk α β (-z)) hTop (WU.A + 1) ⟨hJWa⟩ ⟨hGna⟩).le
-  exact ⟨⟨Q, q, θ, ⟨hQenv, hQa⟩, hq⟩⟩
+  have hq' : R.iStar.map q = R.iStar.map β ≫ f₀ := by
+    apply (R.iStarAdj.homEquiv _ _).injective
+    rw [R.iStarAdj.homEquiv_naturality_left, hq, R.iStarAdj.homEquiv_unit,
+      R.iStarAdj.unit_naturality]
+  have hJW : envelopeAndLe G tD WU.A (R.jShriek.obj W) :=
+    ⟨envelope_mono G (by have := WU.A_pos; lia) (by have := WU.A_pos; lia) _
+        (envelope_jShriek_obj R WU.G G hGU hW),
+      le_jShriek_obj_of_le R.iStar R.jShriek R.jStar tD tZ WU.t hglue
+        R.jShriekAdj R.jShriekCompIStarIso (WU.A + 1) hWa⟩
+  exact ⟨⟨Q, q, θ, envelopeAndLe_of_distTriang_shift G tD WU.A_pos hG_le hn₁ hn₂ hTop
+    (Iso.refl _) hJW, by simp [hq', θ, f₀]⟩⟩
 
 end FourierMukai.WeakApproximability

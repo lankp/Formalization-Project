@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.ClopenSplit
-import FourierMukai.Mates.TorConverse
-import FourierMukai.Mates.DeltaQc
-import StacksFrontier.AlgebraicGeometry.Spaces.ClopenPointSetDecomposition
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.UnramifiedDiagonal
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
+module
+
+public import FourierMukai.Mates.ClopenSplit
+public import FourierMukai.Mates.TorConverse
+public import FourierMukai.Mates.DeltaQc
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClopenPointSetDecomposition
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.UnramifiedDiagonal
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
 
 /-!
 # `Ls^*` is essentially dense on `D_qc` for `s` separated étale
@@ -20,7 +22,7 @@ quasi-compact quasi-separated algebraic spaces, every `F ∈ D_qc(Y)` is a retra
 some `E ∈ D_qc(X)`.  It is used by `torIndep_of_isIso_theta_of_chartData`
 (`FourierMukai/Mates/EssentiallyDenseCharts.lean`).
 
-## Results
+## Main results
 
 * `SepEtale.exists_retract_pull_push`: for `s : Y ⟶ X` étale, separated, quasi-compact and
   quasi-separated and `F ∈ D_qc(Y)`, `F` is a retract of `Ls^* Rs_* F` (on `D(𝒪)`; the spaces
@@ -30,11 +32,12 @@ some `E ∈ D_qc(X)`.  It is used by `torIndep_of_isIso_theta_of_chartData`
 * `essentiallyDense₀_pull`: `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense in the sense of
   GL26 §2.1 (`FourierMukai.CategoricalPreliminaries.EssentiallyDense₀`), the hypothesis of GL26
   Lemma 2.3 (3).
-
 * `SepEtale.exists_iso_biprod_pull_push`: the direct summand form, `Ls^* Rs_* F ≅ F ⊕ G'` with
   `G' ∈ D_qc(Y)` (on `D(𝒪)`).  The two forms are equivalent, since `D_qc` is idempotent complete.
 
-## Proof
+## Implementation notes
+
+### Proof
 
 Let `W = Y ×_X Y` with projections `p₁, p₂` and diagonal `Δ`.
 
@@ -54,8 +57,6 @@ Let `W = Y ×_X Y` with projections `p₁, p₂` and diagonal `Δ`.
 
 The underived statement for modules is Stacks 0HAP, AxiomMath's `counitSplitEpiOfSeparatedEtale`.
 
-## Implementation notes
-
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
@@ -68,13 +69,19 @@ The proofs use AxiomMath's
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
 
-## Non-vacuity
+### Non-vacuity
 
 `FourierMukai.Examples.isEtale_isSeparated_id`: the identity of a space is étale and separated, so
 the hypotheses on `s` are satisfiable (and `Sp` is inhabited, `nonempty_sp`).
+
+## References
+
+* [Lan26c] Proposition 1.4.
+* [GL26] Lemmas 2.3 and 7.20.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 05W1, 08IR, 0HAP.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -97,17 +104,23 @@ namespace SepEtale
 
 variable {Y X : AlgebraicSpaces B S hS} (s : Y ⟶ X)
 
-/-- The fibre square `Y ×_X Y` (AxiomMath's `AlgebraicSpaces.fiberProduct`). -/
-abbrev sq : AlgebraicSpaces B S hS := AlgebraicSpaces.fiberProduct B S hS s s
-
 /-- The first projection. -/
-abbrev p₁ : sq s ⟶ Y := ObjectProperty.homMk (pullback.fst s.hom s.hom)
+def p₁ : AlgebraicSpaces.fiberProduct B S hS s s ⟶ Y :=
+    ObjectProperty.homMk (pullback.fst s.hom s.hom)
 
 /-- The second projection. -/
-abbrev p₂ : sq s ⟶ Y := ObjectProperty.homMk (pullback.snd s.hom s.hom)
+def p₂ : AlgebraicSpaces.fiberProduct B S hS s s ⟶ Y :=
+    ObjectProperty.homMk (pullback.snd s.hom s.hom)
 
 /-- The diagonal `Δ : Y ⟶ Y ×_X Y`. -/
-abbrev diag : Y ⟶ sq s := ObjectProperty.homMk (pullback.diagonal s.hom)
+def diag : Y ⟶ AlgebraicSpaces.fiberProduct B S hS s s :=
+    ObjectProperty.homMk (pullback.diagonal s.hom)
+
+@[simp] lemma p₁_hom : (p₁ s).hom = pullback.fst s.hom s.hom := rfl
+
+@[simp] lemma p₂_hom : (p₂ s).hom = pullback.snd s.hom s.hom := rfl
+
+@[simp] lemma diag_hom : (diag s).hom = pullback.diagonal s.hom := rfl
 
 lemma diag_p₁ : diag s ≫ p₁ s = 𝟙 Y :=
   ObjectProperty.hom_ext _ (pullback.diagonal_fst s.hom)
@@ -123,7 +136,8 @@ attribute [local instance] pointTopology
 a flat, quasi-compact, quasi-separated monomorphism `j : V ⟶ Y ×_X Y` whose image in
 `|Y ×_X Y|` is the complement of the image of the diagonal (the diagonal is open and closed). -/
 theorem exists_complement (het : IsEtale B S hS s.hom) (hsep : IsSeparated B S hS s.hom) :
-    ∃ (V : AlgebraicSpaces B S hS) (j : V ⟶ sq s), Mono j ∧ IsFlatHom j ∧
+    ∃ (V : AlgebraicSpaces B S hS) (j : V ⟶ AlgebraicSpaces.fiberProduct B S hS s s), Mono j ∧
+      IsFlatHom j ∧
       IsQuasiCompact B S hS j.hom ∧ IsQuasiSeparated B S hS j.hom ∧
       Set.range (pointsMap B S hS V.1 j.hom) =
         (Set.range (pointsMap B S hS Y.1 (diag s).hom))ᶜ := by
@@ -161,7 +175,7 @@ theorem isQuasiSeparated_diag : IsQuasiSeparated B S hS (diag s).hom :=
 /-- `Lp₁^* ⋙ LΔ^* ≅ 𝟭`. -/
 def diagPullIso : pull (p₁ s) ⋙ pull (diag s) ≅ 𝟭 (D B S hS Y) :=
   (pullComp B S hS (diag s) (p₁ s)).symm ≪≫ eqToIso (by rw [diag_p₁]) ≪≫
-    (canon B S hS).idIso Y
+    (DerivedPullbackComposition.canonical B S hS).idIso Y
 
 /-- `RΔ_* ⋙ Rp₂_* ≅ 𝟭`. -/
 def diagPushIso : push (diag s) ⋙ push (p₂ s) ≅ 𝟭 (D B S hS Y) :=
@@ -184,16 +198,16 @@ theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
   have hsq := AlgebraicSpaces.isPullback_fiberProduct B S hS s s
   have hθ := isIso_theta_app_of_isFlat hsq hqc hqs
     (isFlat_of_isEtale B S hS het) F hF
-  have hG : Dqc (sq s) ((pull (p₁ s)).obj F) :=
+  have hG : Dqc (AlgebraicSpaces.fiberProduct B S hS s s) ((pull (p₁ s)).obj F) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁ s) F hF
   obtain ⟨τ, hτ⟩ := exists_section_unit_of_clopen_pair (diag s) j
     (isFlat_diag s het) (isQuasiCompact_diag s hsep)
     (isQuasiSeparated_diag s) hjfl hjqc hjqs
-    (fun x => by
+    (fun x ↦ by
       by_cases hx : x ∈ Set.range (pointsMap B S hS Y.1 (diag s).hom)
       · exact Or.inl hx
       · exact Or.inr (hj ▸ hx))
-    (fun x y h => by
+    (fun x y h ↦ by
       have hy : pointsMap B S hS V.1 j.hom y ∈
           (Set.range (pointsMap B S hS Y.1 (diag s).hom))ᶜ := hj ▸ ⟨y, rfl⟩
       exact hy ⟨x, h⟩)
@@ -211,16 +225,16 @@ theorem exists_iso_biprod_pull_push (het : IsEtale B S hS s.hom)
   have hsq := AlgebraicSpaces.isPullback_fiberProduct B S hS s s
   have hθ := isIso_theta_app_of_isFlat hsq hqc hqs
     (isFlat_of_isEtale B S hS het) F hF
-  have hG : Dqc (sq s) ((pull (p₁ s)).obj F) :=
+  have hG : Dqc (AlgebraicSpaces.fiberProduct B S hS s s) ((pull (p₁ s)).obj F) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁ s) F hF
   have hiso := isIso_unitPair_of_clopen_pair (diag s) j
     (isFlat_diag s het) (isQuasiCompact_diag s hsep)
     (isQuasiSeparated_diag s) hjfl hjqc hjqs
-    (fun x => by
+    (fun x ↦ by
       by_cases hx : x ∈ Set.range (pointsMap B S hS Y.1 (diag s).hom)
       · exact Or.inl hx
       · exact Or.inr (hj ▸ hx))
-    (fun x y h => by
+    (fun x y h ↦ by
       have hy : pointsMap B S hS V.1 j.hom y ∈
           (Set.range (pointsMap B S hS Y.1 (diag s).hom))ᶜ := hj ▸ ⟨y, rfl⟩
       exact hy ⟨x, h⟩)
@@ -241,15 +255,13 @@ end SepEtale
 
 section Statement
 
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
 /-- The version of **[Lan26c, Proposition 1.4]** for `D_qc` (GL26 Lemma 7.20 (1) ⟹ (3)):
 for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
 every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)` (namely `E = Rs_*F`). -/
 theorem essentialDensity :
-    ∀ {Y X : Sp B S hS hZ} (s : Y ⟶ X), IsEtale B S hS s.hom.hom → IsSeparated B S hS s.hom.hom →
-      ∀ F : (dqcPullPushData hZ).obj Y, ∃ E : (dqcPullPushData hZ).obj X,
-        Nonempty (Retract F (((dqcPullPushData hZ).pull s).obj E)) := by
+    ∀ {Y X : Sp B S hS} (s : Y ⟶ X), IsEtale B S hS s.hom.hom → IsSeparated B S hS s.hom.hom →
+      ∀ F : dqcPullPushData.obj Y, ∃ E : dqcPullPushData.obj X,
+        Nonempty (Retract F ((dqcPullPushData.pull s).obj E)) := by
   intro Y X s het hsep F
   obtain ⟨i, r, hir⟩ := SepEtale.exists_retract_pull_push s.hom
     het hsep (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property
@@ -264,13 +276,13 @@ separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebra
 functor `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense (`EssentiallyDense₀`: every object of
 `D_qc(Y)` lies in `⟨Ls^*E⟩₁` for some `E`; here it is even a retract of `Ls^*E`), the hypothesis of
 GL26 Lemma 2.3 (3) (`lem:prewhiskering_by_ess_dense_reflects_isos`). -/
-theorem essentiallyDense₀_pull {Y X : Sp B S hS hZ} (s : Y ⟶ X)
+theorem essentiallyDense₀_pull {Y X : Sp B S hS} (s : Y ⟶ X)
     (het : IsEtale B S hS s.hom.hom) (hsep : IsSeparated B S hS s.hom.hom) :
-    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
-    EssentiallyDense₀ ((dqcRestriction hZ).pull s) :=
-  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
-  essentiallyDense₀_of_retract _ fun F =>
-    essentialDensity hZ s het hsep F
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS)
+    EssentiallyDense₀ (dqcRestriction.pull s) :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS)
+  essentiallyDense₀_of_retract _ fun F ↦
+    essentialDensity s het hsep F
 
 end Statement
 

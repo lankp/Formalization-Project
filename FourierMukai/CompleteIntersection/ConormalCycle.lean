@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
-import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
+public import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # The conormal cycles of the tensored bar complex
@@ -32,6 +34,8 @@ $1 \otimes a i \otimes 1$ and $1 \otimes i \otimes \bar a$ ([Lan26l, Remark 4.3]
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -235,7 +239,7 @@ def conormalHomologyClassLinearMap :
   map_add' := conormalHomologyClass_add P
   map_smul' := conormalHomologyClass_smul_left P
 
-lemma smul_top_le_ker_conormalHomologyClassLinear :
+lemma smul_top_le_ker_conormalHomologyClassLinearMap :
     (P.ker • ⊤ : Submodule P.Ring P.ker) ≤ LinearMap.ker (conormalHomologyClassLinearMap P) :=
   Submodule.smul_le.2 fun a ha i _ ↦ LinearMap.mem_ker.2 <|
     (conormalHomologyClass_smul_left P a i).trans
@@ -248,9 +252,9 @@ def kerCotangentToHomology :
     P.ker.Cotangent →ₗ[P.Ring] (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R))).obj
       ((diagonalBaseChangeBarComplex P).homology 1) :=
   (P.ker • ⊤ : Submodule P.Ring P.ker).liftQ (conormalHomologyClassLinearMap P)
-    (smul_top_le_ker_conormalHomologyClassLinear P)
+    (smul_top_le_ker_conormalHomologyClassLinearMap P)
 
-lemma cotangentToHomologyAux_toCotangent (i : P.ker) :
+lemma kerCotangentToHomology_toCotangent (i : P.ker) :
     kerCotangentToHomology P (Ideal.toCotangent _ i) = conormalHomologyClass P i :=
   rfl
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.ShiftedRegularHom
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EpiLocallySurjective
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedModuleAbelian
-import StacksFrontier.AlgebraicGeometry.Topologies.QuasicoherentFromCoherence
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.ShiftedRegularHom
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EpiLocallySurjective
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedModuleAbelian
+public import StacksFrontier.AlgebraicGeometry.Topologies.QuasicoherentFromCoherence
 
 /-!
 # Homomorphisms out of a finite sum of shifted regular graded modules
@@ -36,6 +38,8 @@ modules, and "epimorphism if and only if locally surjective" for sheaves of modu
 graded module, epimorphism, sheaf of modules
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -51,8 +55,8 @@ omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.
 epimorphism. -/
 theorem epi_of_epi_app {N N' : GradedModule.{u, u, u} A} (f : N ⟶ N')
     (h : ∀ n, Epi (f.app n)) : Epi f :=
-  ⟨fun _ _ hgg' => Hom.ext fun n =>
-    (cancel_epi (f.app n)).1 (congrArg (fun φ : N ⟶ _ => φ.app n) hgg')⟩
+  ⟨fun _ _ hgg' ↦ Hom.ext fun n ↦
+    (cancel_epi (f.app n)).1 (congrArg (fun φ : N ⟶ _ ↦ φ.app n) hgg')⟩
 
 /-- A homomorphism of graded modules is an epimorphism if and only if its homogeneous
 components are. -/
@@ -81,8 +85,8 @@ theorem shiftedRegularSumHom_app_apply (k : ℤ) (U : Cᵒᵖ)
         (shiftedRegularHom N (s j)).app k := by
     rw [shiftedRegularSumHom, biproduct.desc_eq]
     exact ((pieceFunctor A k).map_sum _ _).trans (Finset.sum_congr rfl fun j _ ↦ rfl)
-  rw [h, SheafOfModules.sum_val_app_apply]
-  rfl
+  rw [h]
+  exact SheafOfModules.sum_val_app_apply ..
 
 /-- On the `j`-th summand, `shiftedRegularSumHom` is `a ↦ s_j · a`. -/
 theorem shiftedRegularSumHom_app_ι_apply (k : ℤ) (U : Cᵒᵖ) (j : Fin n)
@@ -92,7 +96,8 @@ theorem shiftedRegularSumHom_app_ι_apply (k : ℤ) (U : Cᵒᵖ) (j : Fin n)
       shiftedRegularHomApp N (s j) k U c := by
   have h : biproduct.ι (fun j ↦ (regularModule A).shift (-e j)) j ≫ shiftedRegularSumHom N s =
       shiftedRegularHom N (s j) := biproduct.ι_desc _ _
-  exact congrArg (fun φ : (regularModule A).shift (-e j) ⟶ N ↦ (φ.app k).val.app U c) h
+  exact (congrArg (fun φ : (regularModule A).shift (-e j) ⟶ N ↦ (φ.app k).val.app U c) h).trans
+    (shiftedRegularHom_app_apply N (s j) k U c)
 
 /-- The sections in the image of `shiftedRegularSumHom` are the combinations `∑ s_j · c_j`. -/
 theorem exists_shiftedRegularSumHom_app_eq_iff (k : ℤ) (U : Cᵒᵖ) (z : (N.piece k).val.obj U) :

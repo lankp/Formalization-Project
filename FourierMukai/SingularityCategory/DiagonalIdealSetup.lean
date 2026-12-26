@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.EtaleShriekNatural
-import FourierMukai.SingularityCategory.DiagonalIdealLocus
-import FourierMukai.SingularityCategory.GermwiseCriterion
-import FourierMukai.SingularityCategory.KernelPreservation
-import FourierMukai.SingularityCategory.PerfectKernel
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomTriangulated
+module
+
+public import FourierMukai.Duality.EtaleShriekNatural
+public import FourierMukai.SingularityCategory.DiagonalIdealLocus
+public import FourierMukai.SingularityCategory.GermwiseCriterion
+public import FourierMukai.SingularityCategory.KernelPreservation
+public import FourierMukai.SingularityCategory.PerfectKernel
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomTriangulated
 
 /-!
 # The right adjoint of the transform of the ideal sheaf of the diagonal
@@ -17,8 +19,9 @@ Let `f : Y ⟶ S'` be proper and Gorenstein with `S'` Noetherian, and let `𝓘`
 its diagonal.  The kernel `𝓘_R = 𝐑𝓗om(𝓘, p₂^!𝒪_Y)` of the right adjoint of `Φ_𝓘` is relatively
 perfect over each factor.  This follows from the triangle
 `𝓘 ⟶ 𝒪_{Y ×_{S'} Y} ⟶ (Δ_f)_*𝒪_Y ⟶ 𝓘[1]`, since the corresponding statement holds for the other two
-kernels.  If moreover `S'` is quasi-excellent and `𝒪_{S'} ⟶ Rf_*𝒪_Y` is an isomorphism, then
-`Φ_𝓘^sg` is an autoequivalence of `D_sg(Y)` if and only if `S'` is regular.
+kernels.  A quasi-compact, quasi-separated and quasi-excellent `S'` is regular if and only if there
+is such an `f` with `𝒪_{S'} ⟶ Rf_*𝒪_Y` an isomorphism for which `Φ_𝓘^sg` is an autoequivalence of
+`D_sg(Y)`.
 
 ## Main results
 
@@ -40,7 +43,7 @@ kernels.  If moreover `S'` is quasi-excellent and `𝒪_{S'} ⟶ Rf_*𝒪_Y` is 
 diagonal, ideal sheaf, right adjoint, relatively perfect, regular
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
@@ -62,7 +65,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Distinguished
 
@@ -86,7 +88,7 @@ theorem prop_spanTransform_sheafHomObj_of_distinguished {T : Triangle (D B S hS 
       (((smallEtaleDerivedSheafHom B S hS (pullback f₁ f₂)).flip.obj M).map_distinguished _
         (op_distinguished T hT))) h₃ h₂
 
-variable (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+variable (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
   {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
   (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q)
 
@@ -99,11 +101,11 @@ theorem nonempty_properRightAdjointKernel_iso_sheafHomObj
       sheafHomObj E.obj ((Duality.upperTimes (pullback.snd f₁ f₂)
         (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂)).obj
           (IntegralTransform.structureQcObj Y₂)).obj) := by
-  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  have hqp := (BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _ hY₂ hW
+  have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hqp := (BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh _ hY₂ hW
     (isProperHom_snd hf₁) E.obj
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW E.property hE.2)).1.1 h
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW E.property hE.2)).1.1 h
   exact ⟨@asIso _ _ _ _ (adjZ.counit.app _) (isIso_counit_app_of_mem adjZ
     (RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc (pullback.snd f₁ f₂)
       (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) hY₂.1 hqp hE.2).2)⟩
@@ -134,8 +136,6 @@ theorem isRelPerfOver_properRightAdjointKernel_of_distinguished
   have hd₃ := dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E₃ hE₃ h₃ adjZ
   have hp₂ := dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hd₂ hR₂.1 hR₂.2
   have hp₃ := dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hd₃ hR₃.1 hR₃.2
-  have : (Perf Y₁).IsTriangulated := perfectProperty_isTriangulated Y₁
-  have : (Perf Y₁).IsClosedUnderIsomorphisms := perfectProperty_isClosedUnderIsomorphisms Y₁
   let k (A : D B S hS Y₂) := kernelFunctor (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) A
   refine isRelPerfOver_of_spanTransform_preserves f₁ f₂ hS' hf₁ hf₂ hd₁ (fun A hA ↦ ?_)
     fun A hA ↦ ?_
@@ -150,7 +150,7 @@ theorem isRelPerfOver_properRightAdjointKernel_of_distinguished
 
 end Distinguished
 
-variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S') (hS' : IsNoetherianSpace hZ S')
+variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S') (hS' : IsNoetherianSpace S')
   (hf : IsProperHom f)
 
 include hS' hf in
@@ -160,15 +160,15 @@ identity ([GL26, Corollary 1.4]). -/
 theorem isRelPerfOver_diagKernel :
     DbCoh _ (diagKernel f) ∧ IsRelPerfOverFst f f (diagKernel f) ∧
       IsRelPerfOverSnd f f (diagKernel f) := by
-  have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
-  have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd f f) hY (isProperHom_snd hf)
-  have hb := dbCoh_push_structureObj_of_isClosedImmersion hZ hP (pullback.diagonal f)
+  have hY := isNoetherianSpace_of_isProperHom f hS' hf
+  have hP := isNoetherianSpace_of_isProperHom (pullback.snd f f) hY (isProperHom_snd hf)
+  have hb := dbCoh_push_structureObj_of_isClosedImmersion hP (pullback.diagonal f)
     (isClosedImmersion_of_isSeparated_of_section B S hS (pullback.fst f f).hom
       (isProperHom_fst (f₁ := f) hf).1 (pullback.diagonal f).hom
       (congrArg (·.hom) (pullback.diagonal_fst f)))
   let e := diagKernelTransformIso f hf
-  have h := isRelativelyPerfect_iff_transformOver_preserves hZ f f hS' hf hf (diagKernel f)
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hP hb.1.2 hb.2)
+  have h := isRelativelyPerfect_iff_transformOver_preserves f f hS' hf hf (diagKernel f)
+    (BaseChange.dminusCoh_of_isPseudoCoherent hP hb.1.2 hb.2)
   exact ⟨hb, h.1.2 fun A hA ↦ (DbCoh Y).prop_of_iso (e.app ⟨A, dbCoh_le_dqc _ hA⟩).symm hA,
     h.2.2 fun A hA ↦ (Perf Y).prop_of_iso
       (e.app ⟨A, qcohDerived_of_isPerfect_derivedCategoryB Y A hA⟩).symm hA⟩
@@ -212,8 +212,8 @@ theorem isRelPerfOver_properRightAdjointKernel_idealSheaf (hg : IsGorensteinHom 
       IsRelPerfOverSnd f f
         (properRightAdjointKernel f f hS' hf hf adjZ ⟨idealSheaf f, hIq⟩).obj := by
   have hfl := isFlatHom_of_isGorensteinHom f hg
-  have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
-  have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd f f) hY (isProperHom_snd hf)
+  have hY := isNoetherianSpace_of_isProperHom f hS' hf
+  have hP := isNoetherianSpace_of_isProperHom (pullback.snd f f) hY (isProperHom_snd hf)
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
   -- the triangle `𝓘 ⟶ 𝒪 ⟶ R(Δ_f)_*𝒪_Y ⟶ 𝓘[1]`
   have hT : Triangle.mk (e.inv ≫ (diagIdealTriangle f).mor₁) (diagIdealTriangle f).mor₂
@@ -238,7 +238,7 @@ theorem isRelPerfOver_properRightAdjointKernel_idealSheaf (hg : IsGorensteinHom 
 
 /-- The identity of a Noetherian algebraic space is a Gorenstein morphism, since `𝟙^!𝒪 ≅ 𝒪` is
 invertible ([GL26b, Lemma 4.3]). -/
-theorem isGorensteinHom_id {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
+theorem isGorensteinHom_id {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) :
     IsGorensteinHom (𝟙 X) := by
   let c := Duality.Compactification.ofIsProper (𝟙 X) (isProperHom_id X)
   obtain ⟨e⟩ := FourierMukai.Duality.nonempty_upperShriek_iso_id rfl c hX
@@ -267,7 +267,7 @@ the following are equivalent: (1) $S$ is regular (2) there exists $f\colon Y \to
 $\Phi_{\mathcal{I}_{\Delta_f}}^{\operatorname{sg}}$ is an autoequivalence." -/
 @[paper Lan26g "cor:autoequivalence_detects_regularity"]
 theorem isRegularSpace_iff_exists_isEquivalence_transformSg_idealSheaf
-    (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1)
+    (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsQuasiSeparatedSpace S')
     (hqe : IsQuasiExcellentSpace S') :
     IsRegularSpace S' ↔
       ∃ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ S') (hf : IsProperHom f) (hg : IsGorensteinHom f),
@@ -288,9 +288,9 @@ theorem isRegularSpace_iff_exists_isEquivalence_transformSg_idealSheaf
     have hfl := isFlatHom_of_isGorensteinHom f hg
     have hI := dbCoh_idealSheaf f hS' hf
     have hrel := isRelativelyPerfect_fst_snd_idealSheaf f hf hfl
-    have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd f f)
-      (isNoetherianSpace_of_isProperHom hZ f hS' hf) (isProperHom_snd hf)
-    let adjZ := coheratorAdj hZ (pullback f f) hP.1 hP.2.1
+    have hP := isNoetherianSpace_of_isProperHom (pullback.snd f f)
+      (isNoetherianSpace_of_isProperHom f hS' hf) (isProperHom_snd hf)
+    let adjZ := coheratorAdj (pullback f f) hP.1 hP.2.1
     have hR := isRelPerfOver_properRightAdjointKernel_idealSheaf f hS' hf adjZ hg hI.1.2
     have hall := ((tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace f f hS' hf hfl hf hfl
       ⟨idealSheaf f, hI.1.2⟩ hI hrel.1 hrel.2 adjZ hR.1 hR.2 hqe).out 1 2).1 heq

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.SingleCounitCompatibleOfAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedBaseChangeUnderived
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.SingleCounitCompatibleOfAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedBaseChangeUnderived
 
 /-!
 # The derived counit of a flat affine morphism at one quasi-coherent module
@@ -28,7 +30,7 @@ Let `g : Y' ⟶ Y` be a flat affine morphism of algebraic spaces and `M` a quasi
 * [Stacks Project, Tag 0FPI](https://stacks.math.columbia.edu/tag/0FPI)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology.DerivedPullbackOfToposHom
   Stacks.Cohomology.DerivedPushforward Stacks.Sheaves.RingedToposModules
@@ -39,6 +41,53 @@ namespace Stacks.DerivedSingleCounit
 
 variable {A Bc : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
   [Category Bc] [Abelian Bc] [HasDerivedCategory Bc]
+
+/-- If the map `F(M)[0] ⟶ R(M[0])` given by `u : F ⟶ R` is an isomorphism, then `u` is an
+isomorphism at the complex `M[0]`. -/
+theorem isIso_app_single_of_isIso_singleUnit_app (F : A ⥤ Bc) [F.Additive]
+    (R : DerivedCategory A ⥤ DerivedCategory Bc)
+    (u : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
+    (M : A) (hu : IsIso ((Stacks.DerivedFunctor.singleUnit F R u).app M)) :
+    IsIso (u.app ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
+      ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M))) := by
+  have h : (Stacks.DerivedFunctor.singleUnit F R u).app M =
+      (Stacks.DerivedFunctor.mapSingleQhIso F 0).inv.app M ≫
+        u.app ((HomotopyCategory.singleFunctor A 0).obj M) ≫
+          R.map ((DerivedCategory.singleFunctorIsoCompQh A 0).inv.app M) := by
+    simp [Stacks.DerivedFunctor.singleUnit]
+  rw [h] at hu
+  have h₁ : IsIso ((Stacks.DerivedFunctor.mapSingleQhIso F 0).inv.app M) :=
+    ((Stacks.DerivedFunctor.mapSingleQhIso F 0).app M).isIso_inv
+  have h₂ : IsIso (R.map ((DerivedCategory.singleFunctorIsoCompQh A 0).inv.app M)) :=
+    (R.mapIso ((DerivedCategory.singleFunctorIsoCompQh A 0).app M)).isIso_inv
+  have h₃ := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ h₁ hu
+  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ h₂ h₃
+
+omit [HasDerivedCategory Bc] in
+/-- Let `P` and `mp` be left adjoint to `F`. If the counit `P(F(M[0])) ⟶ M[0]` on complexes is an
+isomorphism in the derived category, then the counit `mp(F(M)) ⟶ M` is an isomorphism. -/
+theorem isIso_counit_app_of_isIso_Q_map_counit_app (F : A ⥤ Bc) [F.Additive] (P mp : Bc ⥤ A)
+    [P.Additive] [mp.Additive] (adjT : P ⊣ F) (adjM : mp ⊣ F) (M : A)
+    (h : IsIso (DerivedCategory.Q.map
+      ((NatTrans.mapHomologicalComplex adjT.counit (ComplexShape.up ℤ)).app
+        ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M)))) :
+    IsIso (adjM.counit.app M) := by
+  have h₁ : IsIso (DerivedCategory.Q.map ((P.mapHomologicalComplex (ComplexShape.up ℤ)).map
+      ((HomologicalComplex.single Bc (ComplexShape.up ℤ) 0).map (𝟙 (F.obj M)) ≫
+        (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).inv.app M) ≫
+      (NatTrans.mapHomologicalComplex adjT.counit (ComplexShape.up ℤ)).app
+        ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M))) := by
+    rw [Functor.map_comp]
+    exact IsIso.comp_isIso' inferInstance h
+  rw [complex_counit_comp F P mp adjT adjM (𝟙 (F.obj M)), Adjunction.homEquiv_counit,
+    CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp, Functor.map_comp] at h₁
+  have h₂ : IsIso (DerivedCategory.Q.map ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).map
+      (adjM.counit.app M))) :=
+    @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance
+      (@IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance h₁)
+  have h₃ : IsIso ((DerivedCategory.singleFunctor A 0).map (adjM.counit.app M)) :=
+    (NatIso.isIso_map_iff (DerivedCategory.singleFunctorIsoCompQ A 0) _).2 h₂
+  exact isIso_of_reflects_iso _ (DerivedCategory.singleFunctor A 0)
 
 /-- Let `L ⊣ R` be a derived adjunction whose unit `u : F ⟶ R` and comparison `cmp : L ⟶ P` satisfy
 the counit identity of [Stacks, Tag 0FPI] for the degreewise adjunction `P ⊣ F`, and let `mp ⊣ w` be
@@ -60,20 +109,7 @@ theorem isIso_counit_app_of_isIso_derivedCounit_app (F w : A ⥤ Bc) [F.Additive
     (hc : IsIso (adjD.counit.app ((DerivedCategory.singleFunctor A 0).obj M))) :
     IsIso (adjM.counit.app M) := by
   subst hF hφ
-  have hu' : IsIso (u.app ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
-      ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M))) := by
-    have h : (Stacks.DerivedFunctor.singleUnit F R u).app M =
-        (Stacks.DerivedFunctor.mapSingleQhIso F 0).inv.app M ≫
-          u.app ((HomotopyCategory.singleFunctor A 0).obj M) ≫
-            R.map ((DerivedCategory.singleFunctorIsoCompQh A 0).inv.app M) := by
-      simp [Stacks.DerivedFunctor.singleUnit]
-    rw [h] at hu
-    have h₁ : IsIso ((Stacks.DerivedFunctor.mapSingleQhIso F 0).inv.app M) :=
-      ((Stacks.DerivedFunctor.mapSingleQhIso F 0).app M).isIso_inv
-    have h₂ : IsIso (R.map ((DerivedCategory.singleFunctorIsoCompQh A 0).inv.app M)) :=
-      (R.mapIso ((DerivedCategory.singleFunctorIsoCompQh A 0).app M)).isIso_inv
-    have h₃ := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ h₁ hu
-    exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ h₂ h₃
+  have hu' := isIso_app_single_of_isIso_singleUnit_app F R u M hu
   have hc' : IsIso (adjD.counit.app (DerivedCategory.Qh.obj
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
         ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M)))) :=
@@ -86,30 +122,14 @@ theorem isIso_counit_app_of_isIso_derivedCounit_app (F w : A ⥤ Bc) [F.Additive
       ((NatTrans.mapHomologicalComplex adjT.counit (ComplexShape.up ℤ)).app
         ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M)))) :=
     @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ (hcmp _) h₁
-  have h₃ : IsIso (DerivedCategory.Q.map
-      ((NatTrans.mapHomologicalComplex adjT.counit (ComplexShape.up ℤ)).app
-        ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M))) :=
-    (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso A) _).1 h₂
-  have h₄ : IsIso (DerivedCategory.Q.map ((P.mapHomologicalComplex (ComplexShape.up ℤ)).map
-      ((HomologicalComplex.single Bc (ComplexShape.up ℤ) 0).map (𝟙 (F.obj M)) ≫
-        (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).inv.app M) ≫
-      (NatTrans.mapHomologicalComplex adjT.counit (ComplexShape.up ℤ)).app
-        ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M))) := by
-    rw [Functor.map_comp]
-    exact IsIso.comp_isIso' inferInstance h₃
-  rw [complex_counit_comp F P mp adjT adjM (𝟙 (F.obj M)), Adjunction.homEquiv_counit,
-    CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp, Functor.map_comp] at h₄
-  have h₅ : IsIso (DerivedCategory.Q.map ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).map
-      (adjM.counit.app M))) :=
-    @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance
-      (@IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance h₄)
-  have h₆ : IsIso ((DerivedCategory.singleFunctor A 0).map (adjM.counit.app M)) :=
-    (NatIso.isIso_map_iff (DerivedCategory.singleFunctorIsoCompQ A 0) _).2 h₅
-  exact isIso_of_reflects_iso _ (DerivedCategory.singleFunctor A 0)
+  exact isIso_counit_app_of_isIso_Q_map_counit_app F P mp adjT adjM M
+    ((NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso A) _).1 h₂)
+
 end Stacks.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -179,21 +199,10 @@ theorem isIso_smallEtaleDerivedModuleAdjunction_counit_app_single
     (@Functor.map_isIso _ _ _ _ _ _ _ _ (IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _
       (IsIso.id _)) (Iso.isIso_inv _))) (NatIso.hom_app_isIso _ _))
 
-/-- Let `g : Y' ⟶ Y` be a flat affine morphism of algebraic spaces and `M` a quasi-coherent
-`𝒪_{Y'}`-module.  If the derived counit `Lg^*Rg_*(M[0]) ⟶ M[0]` is an isomorphism, so is
-`g^*g_*M ⟶ M`: `Lg^*` and `Rg_*` are computed degreewise on `g_*M` and `M`, and the two counits
-correspond ([Stacks, Tag 0FPI]; AxiomMath's `smallEtaleDerivedModuleAdjunction_counit_fac`).  That
-`(g_*M)[0]` is `Rg_*(M[0])` is AxiomMath's `derivedModulePushforwardSingleIsoOfIsAffineHom`
-([Stacks, Tag 073H]). -/
-theorem isIso_modulePullbackAdjunction_counit_app_of_isIso_derived
-    (hfl : IsFlat B S hS g.hom) (haff : IsAffineHom B S hS g.hom)
-    (M : Space.Modules.{u, u} B S hS Y'.1 Y'.2) (hM : M.IsQuasicoherentOnSite)
-    (h : IsIso ((smallEtaleDerivedModuleAdjunction B S hS g).counit.app
-      ((spaceToToposDerived Y').obj ((spaceDerivedSingle B S hS Y' 0).obj M)))) :
-    IsIso ((modulePullbackAdjunction B S hS g).counit.app M) := by
-  have e₀ : (derivedModulePushforwardSingleIsoOfIsAffineHom B S hS g haff M hM).inv =
-      (modulePushforwardSingleToDerived B S hS g).app M := rfl
-  have e₁ : modulePushforwardSingleToDerived B S hS g =
+/-- For a morphism `g` of algebraic spaces, the map `(g_*M)[0] ⟶ Rg_*(M[0])` is the one given by the
+unit of the right derived functor `Rg_*`. -/
+theorem modulePushforwardSingleToDerived_eq_singleUnit :
+    modulePushforwardSingleToDerived B S hS g =
       (Functor.isoWhiskerRight
         (@eqToIso (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y') ⥤
           SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) _ _ _
@@ -217,16 +226,31 @@ theorem isIso_modulePullbackAdjunction_counit_app_of_isIso_derived
             (smallEtaleRingedToposHom B S hS g)).totalRightDerivedUnit DerivedCategory.Qh
               (Stacks.Cohomology.DerivedPushforward.sourceQuasiIso
                 (smallEtaleRingedTopos B S hS Y'))) :=
-    (modulePushforwardSingleToRightDerived_eq_singleUnit B S hS g _ _).trans
-      (Stacks.DerivedFunctor.singleUnit_eqToHom_comp _ _
-        (hw₁ := modulePushforward_additive B S hS g)
-        (hw₂ := (RingedToposHom.pullbackAdjPushforwardModules
-          (smallEtaleRingedToposHom B S hS g)).right_adjoint_additive)
-        (pushforwardModules_eq_modulePushforward B S hS g) _ _ _)
-  have e₂ := (NatTrans.congr_app e₁ M).trans (NatTrans.comp_app _ _ M)
-  have hx : IsIso ((spaceToToposDerived Y).map
-      (derivedModulePushforwardSingleIsoOfIsAffineHom B S hS g haff M hM).inv) :=
-    Functor.map_isIso _ _
+  (modulePushforwardSingleToRightDerived_eq_singleUnit B S hS g _ _).trans
+    (Stacks.DerivedFunctor.singleUnit_eqToHom_comp _ _
+      (hw₁ := modulePushforward_additive B S hS g)
+      (hw₂ := (RingedToposHom.pullbackAdjPushforwardModules
+        (smallEtaleRingedToposHom B S hS g)).right_adjoint_additive)
+      (pushforwardModules_eq_modulePushforward B S hS g) _ _ _)
+
+/-- Let `g : Y' ⟶ Y` be a flat affine morphism of algebraic spaces and `M` a quasi-coherent
+`𝒪_{Y'}`-module.  If the derived counit `Lg^*Rg_*(M[0]) ⟶ M[0]` is an isomorphism, so is
+`g^*g_*M ⟶ M`: `Lg^*` and `Rg_*` are computed degreewise on `g_*M` and `M`, and the two counits
+correspond ([Stacks, Tag 0FPI]; AxiomMath's `smallEtaleDerivedModuleAdjunction_counit_fac`).  That
+`(g_*M)[0]` is `Rg_*(M[0])` is AxiomMath's `derivedModulePushforwardSingleIsoOfIsAffineHom`
+([Stacks, Tag 073H]). -/
+theorem isIso_modulePullbackAdjunction_counit_app_of_isIso_derived
+    (hfl : IsFlat B S hS g.hom) (haff : IsAffineHom B S hS g.hom)
+    (M : Space.Modules.{u, u} B S hS Y'.1 Y'.2) (hM : M.IsQuasicoherentOnSite)
+    (h : IsIso ((smallEtaleDerivedModuleAdjunction B S hS g).counit.app
+      ((spaceToToposDerived Y').obj ((spaceDerivedSingle B S hS Y' 0).obj M)))) :
+    IsIso ((modulePullbackAdjunction B S hS g).counit.app M) := by
+  have e₀ : (derivedModulePushforwardSingleIsoOfIsAffineHom B S hS g haff M hM).inv =
+      (modulePushforwardSingleToDerived B S hS g).app M := rfl
+  have e₂ := (NatTrans.congr_app
+    (modulePushforwardSingleToDerived_eq_singleUnit g) M).trans (NatTrans.comp_app _ _ M)
+  have hx := (spaceToToposDerived Y).map_isIso
+    (derivedModulePushforwardSingleIsoOfIsAffineHom B S hS g haff M hM).inv
   have e₃ := (congrArg (spaceToToposDerived Y).map (e₀.trans e₂)).trans
     ((spaceToToposDerived Y).map_comp _ _)
   have hφ := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _
@@ -249,8 +273,7 @@ theorem isIso_modulePullbackAdjunction_counit_app_of_isIso_derived
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS g))
     (smallEtaleDerivedModuleAdjunction B S hS g) _
     (smallEtaleDerivedModulePullbackComparison B S hS g)
-    (smallEtaleDerivedModuleAdjunction_counit_fac B S hS g)
-    M _ (spaceToToposDerived_map Y _) hφ
+    (smallEtaleDerivedModuleAdjunction_counit_fac B S hS g) M _ (spaceToToposDerived_map Y _) hφ
     (isIso_smallEtaleDerivedModulePullbackComparison_app_of_isFlat g hfl) h
 
 end AlgebraicGeometry.Space

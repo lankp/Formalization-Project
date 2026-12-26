@@ -44,7 +44,7 @@ a field `k` for `Y = T ⨿ T`, with `T` any nonempty proper scheme over `k`.
 * `FourierMukai.Examples.isLocalCompleteIntersection_coprod`: `T ⨿ T` is a local complete
   intersection if `T` is.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26l, Theorem 1.2]: an exact `k`-linear equivalence `Dᵇ_coh(Y₁) ⥤ Dᵇ_coh(Y₂)` for proper
   schemes over a field, which is not the identity functor.

@@ -3,9 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleDegree
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TriangleConj
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationHomology
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleDegree
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TriangleConj
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationHomology
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle.Defs
 
 /-!
 # Objects of the derived category with cohomology in degrees `-1` and `0`
@@ -14,12 +17,13 @@ Let `X` be an object of the derived category of an abelian category with cohomol
 degrees `-1` and `0`, together with isomorphisms `H⁰(X) ≅ A₀` and `H⁻¹(X) ≅ A₁`.  The truncation
 triangle of `X` for the canonical t-structure is a distinguished triangle
 `A₁[1] ⟶ X ⟶ A₀ ⟶ A₁[1][1]`, whose last morphism is the connecting morphism `A₀ ⟶ A₁[2]`.
+The isomorphism `H⁻¹(A[1]) ≅ A` is `DerivedCategory.homologyShiftSingleIso`, in
+`TwoStepTriangle/Defs.lean`.
 
 ## Main definitions
 
 * `DerivedCategory.twoStepTriangle`: the triangle `A₁[1] ⟶ X ⟶ A₀ ⟶ A₁[1][1]`.
 * `DerivedCategory.twoStepConnectingHom`: the connecting morphism `A₀ ⟶ A₁[2]`.
-* `DerivedCategory.homologyShiftSingleIso`: the isomorphism `H⁻¹(A[1]) ≅ A`.
 
 ## Main results
 
@@ -29,6 +33,8 @@ triangle of `X` for the canonical t-structure is a distinguished triangle
   triangle induce the given isomorphisms on `H⁻¹` and `H⁰`.
 * `DerivedCategory.twoStepConnectingHom_naturality`: the connecting morphism is natural.
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Pretriangulated
 
@@ -56,26 +62,15 @@ lemma homologyFunctor_map_isoSingleFunctorOfHomologyIso_hom (X : DerivedCategory
     (homologyFunctor C n).map (isoSingleFunctorOfHomologyIso X n φ).hom ≫
       (singleFunctorCompHomologyFunctorIso C n).hom.app M = φ.hom := by
   have nat := (singleFunctorCompHomologyFunctorIso C n).hom.naturality φ.hom
-  rw [isoSingleFunctorOfHomologyIso, Iso.trans_hom, Functor.mapIso_hom, Functor.map_comp, assoc]
+  rw [isoSingleFunctorOfHomologyIso_hom, Functor.map_comp, assoc]
   exact (congrArg (_ ≫ ·) nat).trans
     ((homologyFunctor_map_isoSingleFunctorHomology_hom_assoc X n _).trans rfl)
-
-/-- The isomorphism `A[1] ≅ A` onto the object `A` placed in degree `-1`. -/
-def shiftSingleIso (A : C) :
-    ((singleFunctor C 0).obj A)⟦(1 : ℤ)⟧ ≅ (singleFunctor C (-1)).obj A :=
-  ((singleFunctors C).shiftIso 1 (-1) 0 (by lia)).app A
 
 @[reassoc]
 lemma shiftSingleIso_inv_naturality {A B : C} (f : A ⟶ B) :
     (singleFunctor C (-1)).map f ≫ (shiftSingleIso B).inv =
       (shiftSingleIso A).inv ≫ ((singleFunctor C 0).map f)⟦(1 : ℤ)⟧' :=
   ((singleFunctors C).shiftIso 1 (-1) 0 (by lia)).inv.naturality f
-
-/-- The isomorphism `H⁻¹(A[1]) ≅ A`. -/
-def homologyShiftSingleIso (A : C) :
-    (homologyFunctor C (-1)).obj (((singleFunctor C 0).obj A)⟦(1 : ℤ)⟧) ≅ A :=
-  (homologyFunctor C (-1)).mapIso (shiftSingleIso A) ≪≫
-    (singleFunctorCompHomologyFunctorIso C (-1)).app A
 
 lemma homologyShiftSingleIso_hom (A : C) :
     (homologyShiftSingleIso A).hom = (homologyFunctor C (-1)).map (shiftSingleIso A).hom ≫

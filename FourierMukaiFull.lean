@@ -36,6 +36,7 @@ import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
 import FourierMukai.AlgebraicSpace.Dimension.Relative
 import FourierMukai.AlgebraicSpace.DirectImageDevissage
+import FourierMukai.AlgebraicSpace.DqcFunctors.Basic
 import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
 import FourierMukai.AlgebraicSpace.EtaleGeneration
 import FourierMukai.AlgebraicSpace.EtaleGerm
@@ -96,9 +97,11 @@ import FourierMukai.AlgebraicSpace.SchemeModule.Defs
 import FourierMukai.AlgebraicSpace.StructureSheafEndomorphisms
 import FourierMukai.AlgebraicSpace.Supported.Basic
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.AlgebraicSpace.Supported.DerivedQuasiCoherentCompactGeneration
 import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 import FourierMukai.AlgebraicSpace.Supported.SchemeCompactGeneration
 import FourierMukai.AlgebraicSpace.Supported.SchemeComparison
+import FourierMukai.AlgebraicSpace.Supported.SchemeComparisonTriangulated
 import FourierMukai.BaseChange.Adjoints.AdjointKernel
 import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
 import FourierMukai.BaseChange.Adjoints.Defs
@@ -341,6 +344,8 @@ import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldModule
 import FourierMukai.ForStacks.Algebra.Category.ModuleCat.ResidueField
 import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.BilinearMapOfBasis
 import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees
+import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees.Defs
+import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees.DoubledPiece
 import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.ExteriorPowerTwist
 import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GeneratesAffine
 import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GeneratesEpi
@@ -377,6 +382,7 @@ import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.CompatibleLifts
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.DerivedUnit
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.DirectedColimitClosure
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactAdjunctionHom
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FieldDual
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FieldSplitting
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomDualizing
@@ -529,6 +535,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedTensorSingle
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DisjointUnion
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DualityPullbackComparisonBaseChange
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DualizingComplexIso
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.EtaleChartsAtPoints
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.EtaleCoverFiniteLocallyFree
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FaithfullyFlatPushforwardRetract
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteModulePushforward
@@ -593,6 +600,7 @@ import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactlyGeneratedEqui
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductComparison
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductLocus
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductsRetracts
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.EquivalenceGenerators
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.HomotopyColimitCompact
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.InvertibleGenerators
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelEnvelope
@@ -621,6 +629,7 @@ import FourierMukai.ForStacks.Homology.HomComplex.HomFlatBaseChange
 import FourierMukai.ForStacks.Homology.HomComplex.Single
 import FourierMukai.ForStacks.Homology.Perfect.BottomCokernel
 import FourierMukai.ForStacks.Homology.Perfect.ResidueFieldHom
+import FourierMukai.ForStacks.Homology.Tor.DerivedFibreKernel
 import FourierMukai.ForStacks.Homology.Tor.DerivedTensorSup
 import FourierMukai.ForStacks.LinearAlgebra.ExteriorPower.TensorSymmetricPower
 import FourierMukai.ForStacks.LinearAlgebra.SymmetricAlgebra.Operators
@@ -725,6 +734,7 @@ import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberTor
 import FourierMukai.ForStacks.RingTheory.LocalRing.DeviationQuotient
 import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurface
 import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurfaceResidueField
+import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalGenerators
 import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalResolution
 import FourierMukai.ForStacks.RingTheory.Module.CountablyGenerated
 import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.Annihilator

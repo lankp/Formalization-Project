@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
-import FourierMukai.ForStacks.Homology.ExtendScalars.TensorOver
-import StacksFrontier.Homology.HomComplex.RHom.RestrictScalarsLaxTensorProjectionLeft
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
+public import FourierMukai.ForStacks.Homology.ExtendScalars.TensorOver
+public import StacksFrontier.Homology.HomComplex.RHom.RestrictScalarsLaxTensorProjectionLeft
 
 /-!
 # Associativity of tensor products of complexes of bimodules
@@ -29,6 +31,8 @@ For algebras `A`, `B`, `C` over a ring `k` and `C₁ = A ⊗_k B`, `C₂ = B ⊗
 * `CochainComplex.ExtendScalars.associator_hom_f_ιTensorObj`: the associator of the total tensor
   product on elements.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 
@@ -55,7 +59,7 @@ def leftProjectionIso (K : CochainComplex (ModuleCat.{u} C) ℤ)
         h).mapHomologicalComplex (ComplexShape.up ℤ)).obj L) ≅
       ((ModuleCat.restrictScalars.{u, u, u} h).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (totalComplex (curriedTensor (ModuleCat.{u} D)) ((mapCochainComplex h).obj K) L) :=
-  @asIso _ _ _ _ (leftProjectionMap h K L) (isIso_leftProjectionMap h K L)
+  (asIso (leftProjectionMap h K L) :)
 
 /-- The isomorphism `K ⊗_C L ≅ (D ⊗_C K) ⊗_D L` sends `x ⊗ y` to `(1 ⊗ x) ⊗ y`. -/
 lemma leftProjectionIso_hom_f_mk (K : CochainComplex (ModuleCat.{u} C) ℤ)
@@ -115,8 +119,9 @@ def restrictTensorAssocSourceIso :
       ((ModuleCat.restrictScalars.{u, u, u} i₁).mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
         (α_ _ _ _).symm)
 
-/-- The second half of `restrictTensorAssocIso`: the complex `(P ⊗_B Q) ⊗_C M` is the complex of
-`A`-modules underlying `((D ⊗ P) ⊗_D (D ⊗ Q)) ⊗_D (D ⊗_C M)`. -/
+/-- The second half of `restrictTensorAssocIso`: for a complex `W` of `D`-modules, the complex
+`W ⊗_C M` is the complex of `A`-modules underlying `W ⊗_D (D ⊗_C M)`.  It is applied to
+`W = (D ⊗ P) ⊗_D (D ⊗ Q)`. -/
 def restrictTensorAssocTargetIso (W : CochainComplex (ModuleCat.{u} D) ℤ) :
     restrictTensor a'' j'' (((ModuleCat.restrictScalars.{u, u, u} e).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj W) M ≅

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShift
-import Mathlib.CategoryTheory.Shift.CommShiftTwo
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShift
+public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 
 /-!
 # Functors commuting with shifts and the shift as a triangulated functor
@@ -25,7 +27,7 @@ shifts in `X`.
   `CategoryTheory.Functor.commShift_flipObjShiftIso`: the two compatibilities.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory.Functor
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Properness.Coaisle
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
+module
+
+public import FourierMukai.BaseChange.Properness.Coaisle
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
 /-!
 # Boundedness below through a compact generator of `D_qc(X)`
@@ -30,13 +32,12 @@ is `i ≥ 0` with `Hom(G[t], E) = 0` for `t ≥ i`.  "`E ∈ D^+`" is `∃ a, E.
 compact generator, bounded below, t-structure, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.BaseChange
-
 
 universe u
 
@@ -74,31 +75,28 @@ quasi-separated algebraic space `X`, a compact generator `G` of `D_qc(X)` and `E
 `BaseChange.exists_isGE_iff_hom_shift_eq_zero` (GL26 Lemma 6.1, proved for every closed `Z` with
 quasi-compact complement) at `Z = |X|`, read through the equivalence `D_{qc,|X|}(X) ≃ D_qc(X)`
 (`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`). -/
-theorem exists_isGE_iff_forall_shift_hom_eq_zero (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_isGE_iff_forall_shift_hom_eq_zero
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactGeneratorQc G)
     (E : D B S hS X) (hE : Dqc X E) :
     (∃ a : ℤ, E.IsGE a) ↔
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ g : (qcObj G)⟦t⟧ ⟶ E, g = 0 := by
-  let G' : DqcZ X Set.univ := ⟨G, fun _ => Set.subset_univ _⟩
-  let E' : DqcZ X Set.univ := ⟨⟨E, hE⟩, fun _ => Set.subset_univ _⟩
+  let G' : DqcZ X Set.univ := ⟨G, fun _ ↦ Set.subset_univ _⟩
+  let E' : DqcZ X Set.univ := ⟨⟨E, hE⟩, fun _ ↦ Set.subset_univ _⟩
   have hGc : IsCompactObject.{u} G' :=
     (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
       G').2 hG.1
-  have hGg : IsZeroDetecting G' := by
-    intro F hF
-    have h0 : IsZero ((ιZ X Set.univ).obj F) :=
-      hG.2 _ F.obj.property fun n g => (forall_shift_hom_eq_zero_iff X Set.univ G' F n).1 (hF n) g
-    exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
-  have key := exists_isGE_iff_hom_shift_eq_zero X Set.univ hXqc hZ
+  have hGg : IsZeroDetecting G' :=
+    isZeroDetecting_of_detects X Set.univ G' fun E _ ↦ hG.2 E.obj E.property
+  have key := exists_isGE_iff_hom_shift_eq_zero X Set.univ hXqc
       hXqs isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty) G' hGc hGg E'
   have hge : (∃ a : ℤ, E.IsGE a) ↔ ∃ a : ℤ, (WeakApproximability.standardTStructure X Set.univ).IsGE
     E' a :=
-    exists_congr fun a => (WeakApproximability.standardTStructure_isGE_iff X Set.univ E' a).symm
+    exists_congr fun a ↦ (WeakApproximability.standardTStructure_isGE_iff X Set.univ E' a).symm
   rw [hge, key]
-  exact exists_congr fun i => and_congr Iff.rfl (forall_congr' fun t =>
+  exact exists_congr fun i ↦ and_congr Iff.rfl (forall_congr' fun t ↦
     imp_congr Iff.rfl (forall_shift_hom_eq_zero_iff X Set.univ G' E' t))
 
 end FourierMukai.BaseChange

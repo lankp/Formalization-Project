@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.DGA.CohomologicalRegrading
-import StacksFrontier.Algebra.DifferentialGraded.Module.EvaluationAtOne
-import StacksFrontier.Algebra.DifferentialGraded.Module.PropertyPGeneral
+module
+
+public import StacksFrontier.Algebra.DGA.CohomologicalRegrading
+public import StacksFrontier.Algebra.DifferentialGraded.Module.EvaluationAtOne
+public import StacksFrontier.Algebra.DifferentialGraded.Module.PropertyPGeneral
 
 /-!
 # The zeroth homology of a differential graded algebra as a DG module
@@ -55,6 +57,8 @@ The grading is cohomological, as for every `DifferentialGradedModule`: the homol
 differential graded algebra, homology, augmentation, quasi-isomorphism
 -/
 
+@[expose] public section
+
 universe u w
 
 open CategoryTheory DirectSum
@@ -68,7 +72,7 @@ variable {R : Type u} {A : Type w} [CommRing R] [Ring A] [Algebra R A]
 
 /-- The product of a boundary of degree zero with an element of degree zero is a boundary:
 $\partial(b)\,a=\partial(ba)$. -/
-theorem d_mul_mem_map_d {b a : A} (hb : b ∈ 𝒜 1) (ha : a ∈ 𝒜 0) :
+private theorem d_mul_mem_map_d {b a : A} (hb : b ∈ 𝒜 1) (ha : a ∈ 𝒜 0) :
     d b * a ∈ (𝒜 1).map d := by
   refine ⟨b * a, SetLike.mul_mem_graded hb ha, ?_⟩
   rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) hb ha,
@@ -76,7 +80,7 @@ theorem d_mul_mem_map_d {b a : A} (hb : b ∈ 𝒜 1) (ha : a ∈ 𝒜 0) :
 
 /-- The product of an element of degree zero with a boundary of degree zero is a boundary:
 $a\,\partial(b)=\partial(ab)$. -/
-theorem mul_d_mem_map_d {a b : A} (ha : a ∈ 𝒜 0) (hb : b ∈ 𝒜 1) :
+private theorem mul_d_mem_map_d {a b : A} (ha : a ∈ 𝒜 0) (hb : b ∈ 𝒜 1) :
     a * d b ∈ (𝒜 1).map d := by
   refine ⟨a * b, by simpa using SetLike.mul_mem_graded ha hb, ?_⟩
   rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) ha hb,

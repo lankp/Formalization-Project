@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ExtensionBarResolution
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsPushout
-import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorPower
+module
+
+public import FourierMukai.CompleteIntersection.ExtensionBarResolution
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsPushout
+public import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorPower
 
 /-!
 # The terms of the two-sided bar resolution are tensor powers
@@ -37,6 +39,8 @@ $B \otimes_k A^{\otimes_k n} \otimes_k C$, on which `B ⊗[k] C` acts through th
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 * [Wei94] C. A. Weibel, *An introduction to homological algebra*, §8.6.12.
 -/
+
+@[expose] public section
 
 open CategoryTheory ModuleCat TensorPower
 
@@ -96,8 +100,9 @@ def diagonalModuleToTensorPowerBimodule : diagonalModule k A ⟶ tensorPowerBimo
 
 /-- The diagonal bimodule `A` is the first tensor power of `A`. -/
 def diagonalModuleIsoTensorPowerBimodule : diagonalModule k A ≅ tensorPowerBimodule k A 0 :=
-  @asIso _ _ _ _ (diagonalModuleToTensorPowerBimodule k A)
-    ((ConcreteCategory.isIso_iff_bijective _).2 (oneAlgEquiv k A).bijective)
+  haveI : IsIso (diagonalModuleToTensorPowerBimodule k A) :=
+    (ConcreteCategory.isIso_iff_bijective _).2 (oneAlgEquiv k A).bijective
+  asIso (diagonalModuleToTensorPowerBimodule k A)
 
 /-- The base change of $A^{\otimes_k (n + 1)}$ along the second inclusion adjoins a first factor. -/
 def extendTensorPowerBimoduleIso (n : ℕ) :

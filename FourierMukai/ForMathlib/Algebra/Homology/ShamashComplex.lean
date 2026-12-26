@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Group.Nat.Even
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.Algebra.Group.Nat.Even
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Tactic.Abel
 
 /-!
 # The complex of a square-zero homotopy
@@ -39,6 +41,8 @@ $j \equiv n \bmod 2$; the component $j = n - 2i$ is the summand $x^{(i)} T_{n-2i
 
 change of rings, hypersurface, resolution
 -/
+
+@[expose] public section
 
 universe u v
 
@@ -195,7 +199,7 @@ theorem d_comp_d (hdd : ∀ j, del j ∘ₗ del (j + 1) = 0) (hss : ∀ j, sig (
   refine LinearMap.ext fun g ↦ Subtype.ext (funext fun j ↦ ?_)
   rw [LinearMap.comp_apply, coe_d_apply, coe_d_apply]
   rcases Nat.lt_or_ge n j with h | h
-  · rw [truncate_apply_of_lt h]; rfl
+  · exact truncate_apply_of_lt h _
   · rw [truncate_apply_of_le h]
     have key := congrFun (totalD_totalD hdd hss h0 hds (g : ∀ i, T i)) j
     rcases j with _ | j

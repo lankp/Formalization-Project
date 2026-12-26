@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Homology.Tor.DerivedTensorInvertibleScalar
+module
+
+public import StacksFrontier.Homology.Tor.DerivedTensorInvertibleScalar
 
 /-!
 # The derived tensor product over a ring is linear in the first variable
@@ -17,6 +19,8 @@ For a commutative ring `A`, AxiomMath's canonical derived tensor product
 * `CochainComplex.DerivedTensor.instLinearFlipObjCanonicalDerivedTensorProductFunctor`: the
   functor `- ⊗ᴸ_A Y` is `A`-linear, by AxiomMath's `Stacks.DerivedTensor.map_smul_id_left`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

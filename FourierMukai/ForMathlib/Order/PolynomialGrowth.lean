@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Order.PolynomialGrowth.Defs
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Ring.Nat
+module
+
+public import FourierMukai.ForMathlib.Order.PolynomialGrowth.Defs
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.Nat
 
 /-!
 # Sequences of polynomial growth
@@ -26,6 +28,8 @@ for all $n$, for some constants $c$ and $d$: `HasPolynomialGrowth`.
 
 polynomial growth
 -/
+
+public section
 
 namespace HasPolynomialGrowth
 

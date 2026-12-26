@@ -3,26 +3,28 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangeMap
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonCanonical
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperPermanence
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedCriteria
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangeMap
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparison
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonCanonical
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperPermanence
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedCriteria
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
 
 /-!
 # The definitions of compactifications, of the functors `f^×` and `f^!`, and of their maps
@@ -56,7 +58,7 @@ Nagata compactifications of a morphism, the right adjoint `f^×` of `Rf_*` on `D
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -70,17 +72,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section
 
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
 /-- The hypotheses of Stacks 0E55 on a morphism `f : X ⟶ Y`: `X` quasi-compact and
 quasi-separated, `Y` quasi-separated, and `f` quasi-compact and quasi-separated (the last two
 follow from the first three, Stacks 073B; they are recorded so that `Rf_*` on `D_qc` can be
 written). -/
 structure IsQcqsHom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop where
+  /-- The source is quasi-compact. -/
   srcQc : IsQuasiCompactSpace B S hS X.1
-  srcQs : IsAbsolutelyQuasiSeparated B S hS hZ X.1
-  tgtQs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1
+  /-- The source is quasi-separated. -/
+  srcQs : IsQuasiSeparatedSpace X
+  /-- The target is quasi-separated. -/
+  tgtQs : IsQuasiSeparatedSpace Y
+  /-- The morphism is quasi-compact. -/
   qc : IsQuasiCompact B S hS f.hom
+  /-- The morphism is quasi-separated. -/
   qs : IsQuasiSeparated B S hS f.hom
 
 end
@@ -95,8 +100,11 @@ structure Compactification {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) where
   j : Y ⟶ space
   /-- The proper morphism `p : Y' ⟶ X`. -/
   p : space ⟶ X
+  /-- The morphism `j` is an open immersion. -/
   isOpenImmersion_j : IsOpenImmersion B S hS j.hom
+  /-- The morphism `p` is proper. -/
   isProper_p : IsProper B S hS p.hom
+  /-- The factorization `f = p ∘ j`. -/
   fac : j ≫ p = f
 
 section Functors
@@ -104,35 +112,34 @@ section Functors
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **`f^× : D_qc(Y) ⥤ D_qc(X)`** (GL26 `sec:duality_functors`): the right adjoint of
 `Rf_* : D_qc(X) ⥤ D_qc(Y)`, which exists by Stacks 0E55. -/
-def upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
+def upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
   haveI : (pushQc f hf.qc hf.qs).IsLeftAdjoint :=
-    isLeftAdjoint_quasicoherentDerivedPushforward hZ f hf.srcQc hf.srcQs hf.tgtQs
+    isLeftAdjoint_quasicoherentDerivedPushforward B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
   (pushQc f hf.qc hf.qs).rightAdjoint
 
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc`; its counit is the trace map (Stacks 0E5K). -/
-def upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
+def upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     pushQc f hf.qc hf.qs ⊣ upperTimes f hf :=
   haveI : (pushQc f hf.qc hf.qs).IsLeftAdjoint :=
-    isLeftAdjoint_quasicoherentDerivedPushforward hZ f hf.srcQc hf.srcQs hf.tgtQs
+    isLeftAdjoint_quasicoherentDerivedPushforward B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
   Adjunction.ofIsLeftAdjoint _
 
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, [Nee23, Construction 9.4]) for a
 Nagata compactification `c : f = p ∘ j` of `f : Y ⟶ X`, `X` quasi-compact and quasi-separated:
 the functor `D_qc(X) ⥤ D_qc(Y)`, `E ↦ Lj^*(p^× E)`. -/
 def upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
   have hqs : IsQuasiSeparated B S hS c.p.hom :=
     isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1
   upperTimes c.p
       ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXqc c.p.hom
           c.isProper_p.2.1.2,
-        isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ c.space.2 hXqs hqs, hXqs,
+        isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXqs
+          hqs, hXqs,
         c.isProper_p.2.1.2, hqs⟩ ⋙
     pullQc c.j
 
@@ -144,15 +151,15 @@ def pushQcCompIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
     (hfgqc : IsQuasiCompact B S hS (f ≫ g).hom) (hfgqs : IsQuasiSeparated B S hS (f ≫ g).hom) :
     pushQc f hfqc hfqs ⋙ pushQc g hgqc hgqs ≅ pushQc (f ≫ g) hfgqc hfgqs :=
   NatIso.ofComponents
-    (fun E => ObjectProperty.isoMk _ ((smallEtaleDerivedPushforwardCompIso B S hS f g).app E.obj))
-    (fun φ => ObjectProperty.hom_ext _
+    (fun E ↦ ObjectProperty.isoMk _ ((smallEtaleDerivedPushforwardCompIso B S hS f g).app E.obj))
+    (fun φ ↦ ObjectProperty.hom_ext _
       ((smallEtaleDerivedPushforwardCompIso B S hS f g).hom.naturality φ.hom))
 
 /-- **`δ(f,g) : (g ∘ f)^× ≅ f^× ∘ g^×`** (GL26 `sec:duality_functors`; in Lean `f ≫ g` is
 `g ∘ f`): the pseudofunctoriality of `(-)^×`, by uniqueness of right adjoints from
 `R(g ∘ f)_* ≅ Rg_* ∘ Rf_*` (Mathlib's `Adjunction.comp`, `Adjunction.rightAdjointUniq`). -/
 def upperTimesCompIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (hf : IsQcqsHom hZ f) (hg : IsQcqsHom hZ g) (hfg : IsQcqsHom hZ (f ≫ g)) :
+    (hf : IsQcqsHom f) (hg : IsQcqsHom g) (hfg : IsQcqsHom (f ≫ g)) :
     upperTimes
         (f ≫ g) hfg ≅ upperTimes g hg ⋙ upperTimes f hf :=
   (upperTimesAdj (f ≫ g) hfg).rightAdjointUniq
@@ -169,18 +176,16 @@ namespace FourierMukai.Duality
 
 open FourierMukai.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `f^×` depends only on `f`: equal morphisms have isomorphic twisted inverse images. -/
 def upperTimesCongr {X Y : AlgebraicSpaces B S hS} {f f' : X ⟶ Y} (h : f = f')
-    (hf : IsQcqsHom hZ f) (hf' : IsQcqsHom hZ f') : upperTimes f hf ≅ upperTimes f' hf' :=
+    (hf : IsQcqsHom f) (hf' : IsQcqsHom f') : upperTimes f hf ≅ upperTimes f' hf' :=
   eqToIso (by subst h; rfl)
 
 section Square
@@ -190,18 +195,20 @@ variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X �
 /-- **The base change map `Lu^* ∘ g^× ⟶ f^× ∘ Lv^*`** (GL26 `lem:neeman188`; Stacks 0E5D) of a
 cartesian square `W = X ×_Z Y` with `v` flat, `g` satisfying the hypotheses of Stacks 0E55 and
 `Y` quasi-compact and quasi-separated. -/
-def upperTimesBaseChange (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+def upperTimesBaseChange (sq : IsPullback u f g v) (hg : IsQcqsHom g)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hv : IsFlat B S hS v.hom) :
     upperTimes g hg ⋙ pullQc u ⟶
       pullQc v ⋙ upperTimes f
-        ⟨isQuasiCompactSpace_of_isPullback hZ sq hg.srcQc hg.tgtQs hYqc,
-          isAbsolutelyQuasiSeparated_of_isPullback hZ sq hg.srcQs hYqs, hYqs,
-          isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs
-            (isQuasiCompactSpace_of_isPullback hZ sq hg.srcQc hg.tgtQs hYqc) f.hom,
-          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ W.2
-            (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hg.srcQs hYqs) f.hom⟩ :=
-  quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs
+        ⟨isQuasiCompactSpace_of_isPullback B.contains_terminal sq hg.srcQc hg.tgtQs hYqc,
+          isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hg.srcQs hYqs, hYqs,
+          isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs
+            (isQuasiCompactSpace_of_isPullback B.contains_terminal sq hg.srcQc hg.tgtQs hYqc) f.hom,
+          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal W.2
+            (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hg.srcQs hYqs)
+            f.hom⟩ :=
+  quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs
+    hYqc hYqs
     (torIndependent_of_isFlat_left v g hv).symm
 
 end Square
@@ -212,7 +219,8 @@ variable {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {v : X' ⟶ X} {u : 
   {f' : Y' ⟶ X'} (sq : IsPullback u f' f v) (c : Compactification f)
 
 /-- The open immersion `j' : Y' ⟶ Ycpt ×_X X'` induced by `j ∘ u` and `f'`, for the
-compactifying space `Ycpt` of `c`. -/
+compactifying space `Ycpt` of `c`.  An abbreviation: Mathlib's `pullback.lift_fst` and
+`pullback.lift_snd` are applied to it. -/
 abbrev compactificationBaseChangeJ : Y' ⟶ pullback c.p v :=
   pullback.lift (u ≫ c.j) f' (by rw [Category.assoc, c.fac, sq.w])
 
@@ -233,16 +241,18 @@ def compactificationBaseChange : Compactification f' where
 
 /-- **The base change morphism `Lu^* f^! ⟶ f'^! Lv^*`** (GL26 `lem:neeman188`, first part) for
 the compactification `c` of `f` and its base change `compactificationBaseChange sq c` of `f'`. -/
-def shriekBaseChange (hXN : IsNoetherian B S hS hZ X.1) (hX'N : IsNoetherian B S hS hZ X'.1)
+def shriekBaseChange (hXN : IsNoetherian B S hS B.contains_terminal X.1)
+    (hX'N : IsNoetherian B S hS B.contains_terminal X'.1)
     (hvf : IsFlat B S hS v.hom) :
     upperShriek c hXN.1 hXN.2.1 ⋙ pullQc u ⟶
       pullQc v ⋙ upperShriek (compactificationBaseChange sq c) hX'N.1 hX'N.2.1 :=
   have hqs : IsQuasiSeparated B S hS c.p.hom :=
     isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1
-  have hp : IsQcqsHom hZ c.p :=
+  have hp : IsQcqsHom c.p :=
     ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXN.1 c.p.hom
         c.isProper_p.2.1.2,
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ c.space.2 hXN.2.1 hqs, hXN.2.1,
+      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXN.2.1
+        hqs, hXN.2.1,
       c.isProper_p.2.1.2, hqs⟩
   (Functor.isoWhiskerLeft (upperTimes c.p hp)
       ((quasicoherentDerivedModulePullbackCompIso u c.j) ≪≫
@@ -258,23 +268,25 @@ section Tensor
 
 variable (B S hS) in
 /-- `⊗^L : D_qc(X) × D_qc(X) ⥤ D_qc(X)` as a curried bifunctor: AxiomMath's
-`quasicoherentDerivedTensor`, the restriction of `- ⊗^L -` (Stacks 08F5). -/
+`quasicoherentDerivedTensor`, the restriction of `- ⊗^L -` (Stacks 08F5).  An abbreviation: it is
+the notation of the statements for AxiomMath's functor. -/
 abbrev tensorQcBi (X : AlgebraicSpaces B S hS) :
     (AlgebraicSpace.Dqc X).FullSubcategory ⥤ (AlgebraicSpace.Dqc X).FullSubcategory ⥤
       (AlgebraicSpace.Dqc X).FullSubcategory :=
   quasicoherentDerivedTensor B S hS X
 
 /-- The data of Stacks 0E5P for `f` on `D_qc`: the tensor products of `D_qc(X)` and `D_qc(Y)`,
-`Lf^* ⊣ Rf_*` on `D_qc`, and Stacks 07A4 (AxiomMath's `quasicoherentPullbackComparisonData`). -/
-abbrev chiData {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
+`Lf^* ⊣ Rf_*` on `D_qc`, and Stacks 07A4 (AxiomMath's `quasicoherentPullbackComparisonData`).  An
+abbreviation: it is the notation of the statements for AxiomMath's data. -/
+abbrev chiData {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     PullbackComparisonData B S hS f :=
   quasicoherentPullbackComparisonData f hf.qc hf.qs
 
-/-- **The map `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)`** (GL26 `lem:neeman189`, [Nee23, (1.8.9)];
-Stacks 0E5P, two-variable form), for `f : X ⟶ Y` satisfying the hypotheses of Stacks 0E55 and
-`E, G ∈ D_qc(Y)`: the map adjoint (for `Rf_* ⊣ f^×`) to the inverse of the projection formula
+/-- **The map `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)`** (GL26 `lem:neeman189`, [Nee23, Theorem
+1.8.10]; Stacks 0E5P, two-variable form), for `f : X ⟶ Y` satisfying the hypotheses of Stacks 0E55
+and `E, G ∈ D_qc(Y)`: the map adjoint (for `Rf_* ⊣ f^×`) to the inverse of the projection formula
 `Rf_*(Lf^*E ⊗^L f^×G) ≅ E ⊗^L Rf_*f^×G` followed by `E ⊗^L` the trace map. -/
-def chi {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f)
+def chi {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f)
     (E G : (AlgebraicSpace.Dqc Y).FullSubcategory) :
     ((tensorQcBi B S hS X).obj ((pullQc f).obj E)).obj ((upperTimes f hf).obj G) ⟶
       (upperTimes f hf).obj (((tensorQcBi B S hS Y).obj E).obj G) :=
@@ -285,7 +297,7 @@ def chi {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f)
 
 The source statement is quoted at `isIso_chi_of_perf`. -/
 @[paper GL26 "lem:neeman189" "(χ, bifunctorial)"]
-def chiNat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
+def chiNat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     (pullQc f).prod (upperTimes f hf) ⋙ Functor.uncurry.obj (tensorQcBi B S hS X) ⟶
       Functor.uncurry.obj (tensorQcBi B S hS Y) ⋙ upperTimes f hf where
   app K := chi f hf K.1 K.2
@@ -298,9 +310,9 @@ def pullTensorIso {X Y : AlgebraicSpaces B S hS} (j : Y ⟶ X) :
     Functor.uncurry.obj (tensorQcBi B S hS X) ⋙ pullQc j ≅
       (pullQc j).prod (pullQc j) ⋙ Functor.uncurry.obj (tensorQcBi B S hS Y) :=
   NatIso.ofComponents
-    (fun K => ObjectProperty.isoMk _
+    (fun K ↦ ObjectProperty.isoMk _
       ((smallEtaleDerivedPullbackTensorIso j).app (K.1.obj, K.2.obj)))
-    (fun {K K'} g => by
+    (fun {K K'} g ↦ by
       ext
       exact (smallEtaleDerivedPullbackTensorIso j).hom.naturality
         ((g.1.hom, g.2.hom) : ((K.1.obj, K.2.obj) : _ × _) ⟶ (K'.1.obj, K'.2.obj)))
@@ -315,15 +327,16 @@ compactification `c : f = p ∘ j`:
 `Lf^*E ⊗ Lj^*p^×G ≅ Lj^*Lp^*E ⊗ Lj^*p^×G ≅ Lj^*(Lp^*E ⊗ p^×G) ⟶ Lj^*p^×(E ⊗ G)`. -/
 @[paper GL26 "lem:neeman189" "σ, bifunctorial, for X qcqs and any compactification"]
 def sigmaNat {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     (pullQc f).prod (upperShriek c hXqc hXqs) ⋙ Functor.uncurry.obj (tensorQcBi B S hS Y) ⟶
       Functor.uncurry.obj (tensorQcBi B S hS X) ⋙ upperShriek c hXqc hXqs :=
   have hqs : IsQuasiSeparated B S hS c.p.hom :=
     isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1
-  have hp : IsQcqsHom hZ c.p :=
+  have hp : IsQcqsHom c.p :=
     ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXqc c.p.hom
         c.isProper_p.2.1.2,
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ c.space.2 hXqs hqs, hXqs,
+      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXqs hqs,
+        hXqs,
       c.isProper_p.2.1.2, hqs⟩
   (Functor.isoWhiskerRight (NatIso.prod (pullQcCompactificationIso c) (Iso.refl _)) _).hom ≫
     (Functor.isoWhiskerLeft ((pullQc c.p).prod (upperTimes c.p hp))
@@ -333,7 +346,7 @@ def sigmaNat {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification 
 /-- **The map `σ(f,E,G) : Lf^*E ⊗^L f^!G ⟶ f^!(E ⊗^L G)`** (GL26 `lem:neeman189`) for the
 compactification `c : f = p ∘ j` defining `f^!`. -/
 def sigma {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory) :
     ((tensorQcBi B S hS Y).obj ((pullQc f).obj E)).obj ((upperShriek c hXqc hXqs).obj G) ⟶
       (upperShriek c hXqc hXqs).obj (((tensorQcBi B S hS X).obj E).obj G) :=
@@ -367,15 +380,17 @@ def comp : Compactification (f ≫ g) where
     rw [Category.assoc, ← Category.assoc D.c₃.j, D.c₃.fac, Category.assoc, D.c₂.fac,
       ← Category.assoc, D.c₁.fac]
 
-/-- `U' = W ×_Ycpt Y`. -/
+/-- `U' = W ×_Ycpt Y`.  An abbreviation: its projections are Mathlib's `pullback.fst` and
+`pullback.snd`. -/
 abbrev U' : AlgebraicSpaces B S hS := pullback D.c₃.p D.c₂.j
 
-/-- The open and closed immersion `i : Zcpt ⟶ W ×_Ycpt Y` induced by `j₃` and `p₁`. -/
+/-- The open and closed immersion `i : Zcpt ⟶ W ×_Ycpt Y` induced by `j₃` and `p₁`.  An
+abbreviation: Mathlib's `pullback.lift_fst` and `pullback.lift_snd` are applied to it. -/
 abbrev i : D.c₁.space ⟶ D.U' := pullback.lift D.c₃.j D.c₁.p D.c₃.fac
 
 end RhoData
 
-/-- **The map `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!`** ([Nee23, Theorem 1.8 (iii)]) for the datum `D`,
+/-- **The map `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!`** ([Nee23, Theorem 1.8.6]) for the datum `D`,
 `X` and `Y` Noetherian, and an isomorphism `e : i^× ≅ Li^*` for the open and closed immersion
 `i : Zcpt ⟶ U' = W ×_Ycpt Y`.  With `u' : U' ⟶ W` and `p' : U' ⟶ Y` the projections, it is the
 composite
@@ -388,17 +403,19 @@ composite
 * `Lj₁^* i^× p'^× Lj₂^* p₂^× ≅ Lj₁^* p₁^× Lj₂^* p₂^×`, the isomorphism `δ(i,p')`, from
   `p₁ = p' ∘ i`. -/
 def rhoOfIso {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoData f g)
-    (hXN : IsNoetherian B S hS hZ X.1) (hYN : IsNoetherian B S hS hZ Y.1)
-    (hi : IsQcqsHom hZ D.i) (e : upperTimes D.i hi ≅ pullQc D.i) :
+    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hYN :
+      IsNoetherian B S hS B.contains_terminal Y.1)
+    (hi : IsQcqsHom D.i) (e : upperTimes D.i hi ≅ pullQc D.i) :
     upperShriek D.comp hXN.1 hXN.2.1 ⟶
       upperShriek D.c₂ hXN.1 hXN.2.1 ⋙ upperShriek D.c₁ hYN.1 hYN.2.1 :=
   -- a proper morphism to a quasi-compact quasi-separated space satisfies the hypotheses of 0E55
   have hq {V W : AlgebraicSpaces B S hS} (q : V ⟶ W) (hq : IsProper B S hS q.hom)
       (hWqc : IsQuasiCompactSpace B S hS W.1)
-      (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1) : IsQcqsHom hZ q :=
+      (hWqs : IsQuasiSeparatedSpace W) : IsQcqsHom q :=
     have hqs := isQuasiSeparated_of_isSeparated B S hS hq.1
     ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS W.2 hWqc q.hom hq.2.1.2,
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ V.2 hWqs hqs, hWqs, hq.2.1.2, hqs⟩
+      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal V.2 hWqs hqs, hWqs,
+        hq.2.1.2, hqs⟩
   have hp₂ := hq D.c₂.p D.c₂.isProper_p hXN.1 hXN.2.1
   have hp₁ := hq D.c₁.p D.c₁.isProper_p hYN.1 hYN.2.1
   have hp₃ := hq D.c₃.p D.c₃.isProper_p hp₂.srcQc hp₂.srcQs
@@ -406,7 +423,7 @@ def rhoOfIso {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : R
   have hp' := hq (pullback.snd D.c₃.p D.c₂.j)
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback
       (IsPullback.of_hasPullback D.c₃.p D.c₂.j) D.c₃.isProper_p) hYN.1 hYN.2.1
-  have hip : IsQcqsHom hZ (D.i ≫ pullback.snd D.c₃.p D.c₂.j) := by
+  have hip : IsQcqsHom (D.i ≫ pullback.snd D.c₃.p D.c₂.j) := by
     rw [pullback.lift_snd]; exact hp₁
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)

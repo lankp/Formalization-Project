@@ -3,14 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.Coherence
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
-import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
+module
+
+public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
+public import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
 
 /-!
 # An algebraic space is empty if and only if its bounded coherent derived category is zero
+
+The bounded coherent derived category of an algebraic space `X` has a nonzero object if and only if
+`X` has a point, and this property is invariant under equivalence.
 
 ## Main results
 
@@ -26,7 +31,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInducti
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Corollary 6.5, proof.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.CategoricalPreliminaries
@@ -50,9 +55,11 @@ theorem _root_.FourierMukai.CategoricalPreliminaries.IsEquivalenceOn.exists_not_
   obtain ⟨hF, hE⟩ := h
   let G := Q.lift (P.ι ⋙ F) fun X ↦ hF X.obj X.property
   have hP (X : P.FullSubcategory) : IsZero X ↔ IsZero X.obj := by
-    rw [IsZero.iff_id_eq_zero, IsZero.iff_id_eq_zero, ← P.ι.map_injective.eq_iff]; rfl
+    rw [IsZero.iff_id_eq_zero, IsZero.iff_id_eq_zero, ← P.ι.map_injective.eq_iff,
+      CategoryTheory.Functor.map_id, Functor.map_zero, ObjectProperty.ι_obj]
   have hQ (Y : Q.FullSubcategory) : IsZero Y ↔ IsZero Y.obj := by
-    rw [IsZero.iff_id_eq_zero, IsZero.iff_id_eq_zero, ← Q.ι.map_injective.eq_iff]; rfl
+    rw [IsZero.iff_id_eq_zero, IsZero.iff_id_eq_zero, ← Q.ι.map_injective.eq_iff,
+      CategoryTheory.Functor.map_id, Functor.map_zero, ObjectProperty.ι_obj]
   constructor
   · rintro ⟨X, hX, h0⟩
     exact ⟨F.obj X, hF X hX, fun h ↦ h0 ((hP ⟨X, hX⟩).1

@@ -24,7 +24,7 @@ The projective space `ℙ^r` over `k[ε]` is proper over `k`, and its singularit
 * `FourierMukai.Examples.not_isEquivalence_extensionTransformSg_of_isZero`
 * `FourierMukai.Examples.extensionTransformSg_projectiveSpaceObject`: both for `ℙ^r` over `k[ε]`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26g, Corollaries 1.7 and 6.3]: kernels over a field that satisfy all three conditions, and
   kernels that satisfy none, for a space whose singularity category is not zero.
@@ -64,9 +64,9 @@ theorem isZero_qcHom_obj {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X
   exact ((tensorQcRightQcHomAdj adj K).homEquiv _ _).symm.injective (h.eq_of_src _ _)
 
 /-- The kernel of the right adjoint of the zero functor is zero. -/
-theorem isZero_properRightAdjointKernel {hZ : B.Contains (⊤_ Scheme.{u})}
+theorem isZero_properRightAdjointKernel
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'}
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) {K : (Dqc (pullback f₁ f₂)).FullSubcategory}
     (hK : IsZero K.obj) :
@@ -77,7 +77,7 @@ variable {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of
 
 section General
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {Y : AlgebraicSpaces B S hS}
+variable {Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ fieldSpace hS hk σ} (hf : IsProperHom f) (hfl : IsFlatHom f)
 
 /-- Let `f : Y ⟶ Spec k` be proper and `K` the kernel of the identity functor.  For every finite
@@ -85,12 +85,12 @@ separable extension `L` of `k` the functor `Φ_{K_L}^sg` is an equivalence. -/
 theorem isEquivalence_extensionTransformSg_diagKernel (hK : DbCoh _ (diagKernel f))
     (h₁ : IsRelPerfOverFst f f (diagKernel f)) (h₂ : IsRelPerfOverSnd f f (diagKernel f))
     (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L] :
-    (extensionTransformSg hk σ f f hf hfl hf hfl hK h₁ h₂ hZ L).IsEquivalence := by
-  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) hZ
-  have hP := BaseChange.isNoetherianSpace_of_isProperHom hZ _
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hS' hf)
+    (extensionTransformSg hk σ f f hf hfl hf hfl hK h₁ h₂ L).IsEquivalence := by
+  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom _
+    (BaseChange.isNoetherianSpace_of_isProperHom _ hS' hf)
       (BaseChange.isProperHom_fst (f₁ := f) hf)
-  let adjZ := coheratorAdj hZ (pullback f f) hP.1 hP.2.1
+  let adjZ := coheratorAdj (pullback f f) hP.1 hP.2.1
   obtain ⟨_, -, hR⟩ := isRelPerfOver_diagKernel hS' hf adjZ
   obtain ⟨e⟩ := nonempty_transformSg_diagKernel_iso hS' hf hK h₁ h₂
   have h := ((tfae_isEquivalence_transformSg_extension hk σ f f hf hfl hf hfl ⟨_, hK.1.2⟩ hK h₁ h₂
@@ -104,13 +104,13 @@ theorem not_isEquivalence_extensionTransformSg_of_isZero (hY : ¬ IsRegularSpace
     [Module.Finite k L] [Algebra.IsSeparable k L] :
     ¬ (extensionTransformSg hk σ f f hf hfl hf hfl (DbCoh_of_isZero h₀)
       (isRelativelyPerfect_of_isZero _ h₀) (isRelativelyPerfect_of_isZero _ h₀)
-        hZ L).IsEquivalence := by
+        L).IsEquivalence := by
   intro h
-  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) hZ
-  have hP := BaseChange.isNoetherianSpace_of_isProperHom hZ _
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hS' hf)
+  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom _
+    (BaseChange.isNoetherianSpace_of_isProperHom _ hS' hf)
       (BaseChange.isProperHom_fst (f₁ := f) hf)
-  let adjZ := coheratorAdj hZ (pullback f f) hP.1 hP.2.1
+  let adjZ := coheratorAdj (pullback f f) hP.1 hP.2.1
   have hK := DbCoh_of_isZero h₀
   have hR := isZero_properRightAdjointKernel hS' hf hf adjZ (K := ⟨K, hK.1.2⟩) h₀
   have t := (tfae_isEquivalence_transformSg_extension hk σ f f hf hfl hf hfl ⟨K, hK.1.2⟩ hK
@@ -133,20 +133,20 @@ theorem extensionTransformSg_projectiveSpaceObject (r : ℕ) :
       (∃ A : Dsg (Space.yonedaSpace B S hS (projectiveBundleObject (dualNumberObject hS hk σ)
         (freeBundle hS hk σ r))), ¬ IsZero A) ∧
       ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
-        (extensionTransformSg hk σ f f hf hfl hf hfl hK h₁ h₂ B.contains_terminal
+        (extensionTransformSg hk σ f f hf hfl hf hfl hK h₁ h₂
             L).IsEquivalence ∧
           ¬ (extensionTransformSg hk σ f f hf hfl hf hfl (DbCoh_of_isZero h₀)
             (isRelativelyPerfect_of_isZero _ h₀) (isRelativelyPerfect_of_isZero _ h₀)
-              B.contains_terminal L).IsEquivalence := by
+              L).IsEquivalence := by
   intro f h₀
   obtain ⟨hf, hY⟩ := isProperHom_projectiveSpaceObject_and_not_isRegularSpace (hS := hS) hk σ r
   have hfl : IsFlatHom f :=
     isFlatHom_comp _ _ (isFlatHom_overFieldHom hk σ (dualNumberHom k))
       (isFlatHom_projectiveBundleHom _ _ (fiberRank_freeBundle_ne_zero hk σ r))
   have h := Invariance.IsFourierMukaiKernel.diagKernel
-    (isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal) hf
+    (isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)) hf
   have h' := isRelPerfOver_of_isFourierMukaiKernel
-    (isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal) hf hf h
+    (isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)) hf hf h
   exact ⟨hf, hfl, h.dbCoh, h'.1, h'.2, exists_dsg_projectiveSpace_not_isZero hk σ r, fun L ↦
     ⟨isEquivalence_extensionTransformSg_diagKernel hk σ hf hfl h.dbCoh h'.1 h'.2 L,
       not_isEquivalence_extensionTransformSg_of_isZero hk σ hf hfl hY h₀ L⟩⟩

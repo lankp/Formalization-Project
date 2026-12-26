@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
-import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.ShiftInvariant
-import Mathlib.Algebra.Category.Grp.Zero
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.Logic.Equiv.Bool
+module
+
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
+public import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.ShiftInvariant
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.Logic.Equiv.Bool
 
 /-!
 # The containments of `Triang` in `Trans` and of `Trans` in `Cat` are not full
@@ -37,6 +39,8 @@ one that is isomorphic to no 1-morphism of the smaller.  Both are constant funct
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
   Appendix B.
 -/
+
+public section
 
 universe v u
 

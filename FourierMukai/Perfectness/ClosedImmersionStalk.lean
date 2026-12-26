@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.Localization.EssSurj
-import FourierMukai.Perfectness.Locality.FlatDescent
-import FourierMukai.Perfectness.Regular
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.Localization.EssSurj
+public import FourierMukai.Perfectness.Locality.FlatDescent
+public import FourierMukai.Perfectness.Regular
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 
 /-!
 # Perfect direct images from a regular affine space, after localization
@@ -27,7 +29,7 @@ holds for the base change of `i` along `Spec 𝒪_{T,p} ⟶ T`.
 * [GL26b], proof of Lemma 5.6
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace
@@ -38,7 +40,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -68,7 +69,7 @@ morphism from a regular affine space with `Ri_*𝒪_Z` perfect.  Let `i' : Z' �
 base change of `i`.  Then `Ri'_*F` is perfect for every `F ∈ Dᵇ_coh(Z')`: `F` is the restriction of
 an object of `Dᵇ_coh(Z)` ([Lan26g, Lemma 4.8]), and direct image commutes with the flat base change
 `Spec 𝒪_{T,p} ⟶ T`. -/
-theorem perf_push_of_dbCoh_of_isPullback_stalkHom (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem perf_push_of_dbCoh_of_isPullback_stalkHom
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (p : (BigFppfOver.toScheme B S hS).obj T) {Z Z' : AlgebraicSpaces B S hS}
@@ -80,7 +81,7 @@ theorem perf_push_of_dbCoh_of_isPullback_stalkHom (hZ : B.Contains (⊤_ Scheme.
     (hF : DbCoh Z' F) :
     Perf _ ((push i').obj F) := by
   obtain ⟨A, ⟨e⟩⟩ :=
-    (essSurj_pullDbCoh_of_isPullback_stalkHom hZ T p sq hi).mem_essImage ⟨F, hF⟩
+    (essSurj_pullDbCoh_of_isPullback_stalkHom T p sq hi).mem_essImage ⟨F, hF⟩
   have hβ := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hi.2.1 hi.2.2
     (TorIndependent.symm B S hS (torIndependent_of_isFlat_left (stalkHom T p) i
       (isFlat_stalkHom T p))) A.obj A.property.1.2

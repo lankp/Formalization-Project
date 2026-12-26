@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.HomClosedPoints
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.CoherentCharacterizationFiniteExt
-import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.ProperPushforwardCoherent
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
-import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CoherentTracePairing
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.HomClosedPoints
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.CoherentCharacterizationFiniteExt
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.ProperPushforwardCoherent
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
+public import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CoherentTracePairing
 
 /-!
 # Perfect complexes among bounded coherent complexes, by vanishing of morphisms
@@ -31,6 +33,8 @@ equivalence preserves and reflects them.
   schemes*, Section 2 and Lemma 3.14.
 * [Stacks Project, Tag 0FYD](https://stacks.math.columbia.edu/tag/0FYD)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
 open Stacks.AlgebraicGeometry.DerivedVarieties.CoherentCharacterization
@@ -73,6 +77,7 @@ theorem isPerfect_iff_forall_hom_shift (f : X ⟶ Spec (.of k)) [IsProper f]
   refine isPerfect_of_forall_hom_pushforward_residueField_shift X E hE fun x hx ↦ h _ ?_
   have : IsClosedImmersion (X.fromSpecResidueField x) :=
     isClosed_singleton_iff_isClosedImmersion.1 hx
+  rw [structureObj_eq]
   exact mem_boundedCoherentDerived_derivedPushforward (X.fromSpecResidueField x) _
     (DerivedCategoryB.derivedCategoryBBounded_singleFunctor_obj _
       (Stacks.AlgebraicGeometry.ProperSupportCoherent.isCoherent_isWeakSerre _) _

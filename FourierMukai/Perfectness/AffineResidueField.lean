@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
+module
+
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
 
 /-!
 # Perfect direct images of structure sheaves and perfect modules
@@ -26,7 +28,7 @@ derived direct image of `𝒪_K` on `T` is perfect, then `R'` is a perfect `R`-m
 * [GL26b], proof of Lemma 5.6
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

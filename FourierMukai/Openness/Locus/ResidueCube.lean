@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
 
 /-!
 # GL26 Lemma 12.7: the faces of the cube over a point are tor-independent squares
@@ -19,11 +21,14 @@ morphism.  If `f₁` and `f₂` are flat, then each face of the cube of `t_p` is
 square.  The same holds for the cube obtained by base change along any representative
 `Spec(k) ⟶ S` of `p`.
 
-## Main results
+## Main definitions
 
 * `residueRepresentative`: the residue field morphism `t_p : Spec κ(p) ⟶ X` of a point of a
   quasi-separated algebraic space (Stacks 0EMV), a representative of `p` by a quasi-compact
   monomorphism (`residueRepresentative_represents`, `mono_fieldMorphism_residueRepresentative`).
+
+## Main results
+
 * `isTorIndependentSquare_residueCube`: Lemma 12.7 as printed, for `t_p` and for every
   representative of `p`.
 * `isTorIndependentSquare_representativeCube`: the same for any representative, without `S`
@@ -39,12 +44,17 @@ Stacks 03JX, condition (4) of 03JV).
 
 The proof uses `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`, as for Lemma 6.10.
 
+## References
+
+* [GL26] Lemma 12.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03JX, 0EMV.
+
 ## Tags
 
 tor independence, base change, fibre of a point
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -77,20 +87,20 @@ algebraic space (Stacks 0EMV): a representative of `p` whose morphism `Spec κ(p
 quasi-compact monomorphism.  It exists because quasi-separated algebraic spaces are decent
 (AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX, condition (4) of 03JV);
 it is unique up to unique isomorphism (Stacks 0EMV), which is not used here. -/
-def residueRepresentative (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (p : Pts X) : Representative X :=
+def residueRepresentative {X : AlgebraicSpaces B S hS}
+    (hX : IsQuasiSeparatedSpace X) (p : Pts X) : Representative X :=
   (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX p).choose
 
 /-- `t_p` represents `p`. -/
-theorem residueRepresentative_represents (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (p : Pts X) :
-    (residueRepresentative hZ hX p).Represents p :=
+theorem residueRepresentative_represents
+    {X : AlgebraicSpaces B S hS} (hX : IsQuasiSeparatedSpace X) (p : Pts X) :
+    (residueRepresentative hX p).Represents p :=
   (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX p).choose_spec.1
 
 /-- `t_p : Spec κ(p) ⟶ X` is a monomorphism. -/
-theorem mono_fieldMorphism_residueRepresentative (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (p : Pts X) :
-    Mono (fieldMorphism B S hS X.1 (residueRepresentative hZ hX p)) :=
+theorem mono_fieldMorphism_residueRepresentative
+    {X : AlgebraicSpaces B S hS} (hX : IsQuasiSeparatedSpace X) (p : Pts X) :
+    Mono (fieldMorphism B S hS X.1 (residueRepresentative hX p)) :=
   (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX p).choose_spec.2.1
 
 /-- **Lemma 12.7** (`lem:residue_cube_tor_independent`).  Let `S'` be a Noetherian algebraic
@@ -105,12 +115,12 @@ square. The same holds for the cube obtained by base change along any representa
 $\operatorname{Spec}(k)\to S$ of $p$. -/
 @[paper GL26 "lem:residue_cube_tor_independent"]
 theorem isTorIndependentSquare_residueCube
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hS' : IsNoetherianSpace hZ S')
+    (hS' : IsNoetherianSpace S')
     (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂) (hfl₁ : IsFlatHom f₁) (hfl₂ : IsFlatHom f₂)
     (p : Pts S') :
-    CubeFacesTorIndependent f₁ f₂ (residueRepresentative hZ hS'.2.1 p).hom ∧
+    CubeFacesTorIndependent f₁ f₂ (residueRepresentative hS'.2.1 p).hom ∧
       ∀ x : Representative S', x.Represents p → CubeFacesTorIndependent f₁ f₂ x.hom :=
   ⟨isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ _,
-    fun x _ => isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ x⟩
+    fun x _ ↦ isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ x⟩
 
 end FourierMukai.Openness

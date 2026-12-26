@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
 
 /-!
 # The bounded coherent and the perfect complexes form triangulated subcategories
@@ -27,7 +29,7 @@ meaning of the statements.
 * [Stacks] The Stacks Project, Tags 06UQ, 08FT, 08FV and 08G9.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

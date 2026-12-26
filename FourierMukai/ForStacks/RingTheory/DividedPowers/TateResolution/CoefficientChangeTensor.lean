@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChange
-import Mathlib.RingTheory.TensorProduct.Maps
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChange
+public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
 # The base change of a divided power polynomial algebra inside a larger one
@@ -29,6 +31,8 @@ extension of the base change of $P'\langle X'\rangle$ by further variables.
 
 divided powers, Tate resolution, base change
 -/
+
+@[expose] public section
 
 universe u₁ u₂ v₁ v₂ w₁ w₂
 

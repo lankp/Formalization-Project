@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Order.Ring.Nat
+module
+
+public import Mathlib.Algebra.Order.Ring.Nat
 
 /-!
 # Sequences of polynomial growth: the definition
@@ -21,6 +23,8 @@ import Mathlib.Algebra.Order.Ring.Nat
 
 polynomial growth
 -/
+
+@[expose] public section
 
 /-- A sequence `a : ℕ → ℕ` has polynomial growth if there are constants `c` and `d` with
 $a_n \leq c (n+1)^d$ for all $n$ ([Lan26l, §2.4]). -/

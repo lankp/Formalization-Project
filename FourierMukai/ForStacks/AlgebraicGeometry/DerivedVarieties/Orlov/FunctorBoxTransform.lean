@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.BoxTransform
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.PostnikovComparison
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.BoxTransform
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.PostnikovComparison
 
 /-!
 # Functors on perfect complexes and transforms of external products
@@ -33,6 +35,8 @@ This file constructs the isomorphism and proves that it is natural in `K`, `E` a
 * [Bal09, Lemmas 7.7 and 7.11]
 * [Stacks Project, Section 0G07](https://stacks.math.columbia.edu/tag/0G07)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.DerivedTensor.RingedSite

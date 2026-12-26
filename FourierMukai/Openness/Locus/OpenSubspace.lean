@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Statements.Notions
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceCorrespondence
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsMono
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
-import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
+module
+
+public import FourierMukai.Statements.Notions
+public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+public import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceCorrespondence
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsMono
 
 /-!
 # The open subspace of an algebraic space with a given open set of points
@@ -18,27 +20,37 @@ import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
 Used in the proof of GL26 Proposition 12.8 (`prop:relatively_perfect_locus`,
 `FourierMukai/Openness/Locus/RelativelyPerfect.lean`), over algebraic spaces.
 
-For an algebraic space `X` and an open subset `W ⊆ |X|` (Stacks 03BZ):
-
-* `openSubspace W hW`, `openSubspaceι W hW : openSubspace W hW ⟶ X`: the open subspace with
-  `|openSubspace W hW| = W` (`range_ptsMap_openSubspaceι`), an open immersion, hence flat;
-* `openSubspaceLift`: a morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` factors through it;
-* `isQuasiCompactSpace_openSubspace`: for `X` Noetherian it is quasi-compact (Stacks 04ZF: `|X|`
-  is a Noetherian topological space, so `W` is compact;
-  `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`);
-* `isAbsolutelyQuasiSeparated_openSubspace`: for `X` quasi-separated it is quasi-separated;
-* `isNoetherianSpace_openSubspace`: for `X` Noetherian it is Noetherian (Stacks 03E8, 0465);
-* `isOpenEmbedding_ptsMap_openSubspaceι`: `|openSubspace W hW| ⟶ |X|` is an open embedding
-  (Stacks 06RV).
-
 AxiomMath: `openSubspaceOfPoints`, `isOpenSubspace_openSubspaceOfPoints`,
 `range_pointsMap_ι_openSubspaceOfPoints`,
 `noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian`, `exists_atlas_iff_forall_etale`,
 `isLocallyNoetherian_isLocal_etale`, `isEtale_comp`, `pointsMap_injective_of_mono`,
 `isOpenMap_pointsMap_of_isOpenImmersion`.
+
+## Main definitions
+
+* `openSubspace W hW`, `openSubspaceι W hW : openSubspace W hW ⟶ X`: the open subspace with
+  `|openSubspace W hW| = W` (`range_ptsMap_openSubspaceι`), an open immersion, hence flat.
+* `openSubspaceLift`: a morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` factors through it.
+
+## Main results
+
+For an algebraic space `X` and an open subset `W ⊆ |X|` (Stacks 03BZ):
+
+* `isQuasiCompactSpace_openSubspace`: for `X` Noetherian it is quasi-compact (Stacks 04ZF: `|X|`
+  is a Noetherian topological space, so `W` is compact;
+  `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`).
+* `isAbsolutelyQuasiSeparated_openSubspace`: for `X` quasi-separated it is quasi-separated.
+* `isNoetherianSpace_openSubspace`: for `X` Noetherian it is Noetherian (Stacks 03E8, 0465).
+* `isOpenEmbedding_ptsMap_openSubspaceι`: `|openSubspace W hW| ⟶ |X|` is an open embedding
+  (Stacks 06RV).
+
+## References
+
+* [GL26] Proposition 12.8.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BZ, 03E8, 0465, 04ZF, 06RV.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -80,9 +92,8 @@ theorem range_le_openSubspaceOfPoints {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
     (h : Set.range (ptsMap t) ⊆ W) :
     Subfunctor.range t.hom ≤ openSubspaceOfPoints B S hS X.1 W := by
   rintro V _ ⟨a, rfl⟩
-  change Set.range (pointsMap B S hS (yoneda.obj V.unop)
-    (yonedaEquiv.symm (t.hom.app V a))) ⊆ W
-  rw [← yonedaEquiv_symm_naturality_right, pointsMap_comp, Set.range_comp]
+  rw [mem_openSubspaceOfPoints_iff, ← yonedaEquiv_symm_naturality_right, pointsMap_comp,
+    Set.range_comp]
   exact (Set.image_subset_range _ _).trans h
 
 /-- A morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` factors through the open subspace with point set
@@ -100,7 +111,7 @@ theorem openSubspaceLift_ι {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
 Noetherian topological space; Stacks 06RV,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`). -/
 theorem isQuasiCompactSpace_openSubspace
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X) :
+    (hX : IsNoetherianSpace X) :
     IsQuasiCompactSpace B S hS (openSubspace W hW).1 := by
   have : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
     noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
@@ -109,23 +120,23 @@ theorem isQuasiCompactSpace_openSubspace
   exact TopologicalSpace.NoetherianSpace.isCompact _
 
 /-- An open subspace of a quasi-separated algebraic space is quasi-separated. -/
-theorem isAbsolutelyQuasiSeparated_openSubspace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    IsAbsolutelyQuasiSeparated B S hS hZ (openSubspace W hW).1 :=
-  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (openSubspace W hW).2 hX
+theorem isAbsolutelyQuasiSeparated_openSubspace
+    (hX : IsQuasiSeparatedSpace X) :
+    IsQuasiSeparatedSpace (openSubspace W hW) :=
+  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal (openSubspace W hW).2 hX
     (WeakApproximability.isQuasiSeparated_of_mono' (openSubspaceOfPoints B S hS X.1 W).ι)
 
 /-- **An open subspace of a Noetherian algebraic space is Noetherian**: it is quasi-compact
 (`isQuasiCompactSpace_openSubspace`), quasi-separated, and locally Noetherian because every
 scheme étale over it is étale over `X` (Stacks 03E8, 0465; an open immersion is étale). -/
 theorem isNoetherianSpace_openSubspace
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X) :
-    IsNoetherianSpace hZ (openSubspace W hW) :=
-  ⟨isQuasiCompactSpace_openSubspace W hW hZ hX,
-    isAbsolutelyQuasiSeparated_openSubspace W hW hZ hX.2.1,
-    (exists_atlas_iff_forall_etale B S hS _ (fun V : Scheme.{u} => IsLocallyNoetherian V)
-      (openSubspace W hW).2).2 fun V g hg =>
-      (exists_atlas_iff_forall_etale B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)
+    (hX : IsNoetherianSpace X) :
+    IsNoetherianSpace (openSubspace W hW) :=
+  ⟨isQuasiCompactSpace_openSubspace W hW hX,
+    isAbsolutelyQuasiSeparated_openSubspace W hW hX.2.1,
+    (exists_atlas_iff_forall_etale B S hS _ (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)
+      (openSubspace W hW).2).2 fun V g hg ↦
+      (exists_atlas_iff_forall_etale B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)
         X.2).1 hX.2.2 V (g ≫ (openSubspaceι W hW).hom)
         ((isEtale_iff_presheaf_of_yoneda B S hS _).1
           (isEtale_comp B S hS ((isEtale_iff_presheaf_of_yoneda B S hS g).2 hg)

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.ProperProjections
-import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.SingularityCategory.AdjointPair
-import FourierMukai.SingularityCategory.UnitBaseChange
+module
+
+public import FourierMukai.BaseChange.Adjoints.ProperProjections
+public import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
+public import FourierMukai.RelativelyPerfect.Bounded
+public import FourierMukai.SingularityCategory.AdjointPair
+public import FourierMukai.SingularityCategory.UnitBaseChange
 
 /-!
 # Base change of the functors on singularity categories
@@ -40,7 +42,7 @@ of the unit `η_{G₁}` over `S'` is perfect.
 singularity category, integral transform, base change, fully faithful, equivalence
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -57,8 +59,8 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-  (f₂ : Y₂ ⟶ S') (t : T ⟶ S') (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+  {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  (f₂ : Y₂ ⟶ S') (t : T ⟶ S') (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
   (ht : AlgebraicSpace.IsQuasiAffineHom t) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
   (hf₂ : IsProperHom f₂)
   (hfl₂ : IsFlatHom f₂)
@@ -69,7 +71,7 @@ along a quasi-affine morphism `t : T ⟶ S'`, lies in `D^b_coh`. -/
 theorem dbCoh_baseChangeKernel {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
   ⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
-    (isRelPerfOverFst_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁),
+    (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁),
     isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hK.2⟩
 
 variable {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) (h₁ : IsRelPerfOverFst f₁ f₂ K)
@@ -85,8 +87,8 @@ theorem dbCoh_le_and_perf_le_inverseImage_fibreTransform :
   dbCoh_le_and_perf_le_inverseImage_transformOver (pullback.snd f₁ t) (pullback.snd f₂ t) hT
     (isProperHom_snd hf₁) (isProperHom_snd hf₂)
     (dbCoh_baseChangeKernel f₁ f₂ t hS' hT ht hf₁ hf₂ hfl₂ hK h₁)
-    (isRelPerfOverFst_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
-    (isRelPerfOverSnd_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
+    (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
+    (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
 
 include hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ in
 /-- The integral transform with kernel `K_T` in the other direction preserves `D^b_coh` and
@@ -103,24 +105,24 @@ theorem dbCoh_le_and_perf_le_inverseImage_symmFibreTransform :
   dbCoh_le_and_perf_le_inverseImage_spanTransform (pullback.snd f₁ t) (pullback.snd f₂ t) hT
     (isProperHom_snd hf₁) (isProperHom_snd hf₂)
     (dbCoh_baseChangeKernel f₁ f₂ t hS' hT ht hf₁ hf₂ hfl₂ hK h₁)
-    (isRelPerfOverFst_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
-    (isRelPerfOverSnd_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
+    (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
+    (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
 
 /-- The functor `Φ_{K_T}^sg : D_sg(Y₁ ×_{S'} T) ⥤ D_sg(Y₂ ×_{S'} T)` of the base change `K_T` of a
 kernel `K` relatively perfect over each `Y_i`, along a quasi-affine morphism `t : T ⟶ S'`. -/
 def fibreTransformSg : Dsg (pullback f₁ t) ⥤ Dsg (pullback f₂ t) :=
   transformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
     (isProperHom_snd hf₂) (dbCoh_baseChangeKernel f₁ f₂ t hS' hT ht hf₁ hf₂ hfl₂ hK h₁)
-    (isRelPerfOverFst_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
-    (isRelPerfOverSnd_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
+    (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
+    (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
 
 /-- The functor `D_sg(Y₂ ×_{S'} T) ⥤ D_sg(Y₁ ×_{S'} T)` in the other direction, induced by the
 integral transform with kernel `K_T`. -/
 def symmFibreTransformSg : Dsg (pullback f₂ t) ⥤ Dsg (pullback f₁ t) :=
   symmTransformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
     (isProperHom_snd hf₂) (dbCoh_baseChangeKernel f₁ f₂ t hS' hT ht hf₁ hf₂ hfl₂ hK h₁)
-    (isRelPerfOverFst_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
-    (isRelPerfOverSnd_baseChangeKernel (hZ := hZ) f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
+    (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
+    (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
 
 /-- The functor `Φ_{K_T}^sg` is induced by the transform `Φ_{K_T}`. -/
 theorem isInducedOnDsg_fibreTransformSg :

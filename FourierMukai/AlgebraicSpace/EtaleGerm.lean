@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Localization.Counit
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.AlgebraicSpace.QuasiExcellent
-import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatComposition
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactPointSpace
-import StacksFrontier.AlgebraicGeometry.Spaces.ReducedClosedSubspace
-import StacksFrontier.AlgebraicGeometry.Spaces.Representability
+module
+
+public import FourierMukai.AlgebraicSpace.Localization.Counit
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.AlgebraicSpace.QuasiExcellent
+public import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatComposition
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactPointSpace
+public import StacksFrontier.AlgebraicGeometry.Spaces.ReducedClosedSubspace
+public import StacksFrontier.AlgebraicGeometry.Spaces.Representability
 
 /-!
 # Étale germs of an algebraic space
@@ -37,14 +39,13 @@ which is flat, and quasi-affine for `X` quasi-separated.  The definitions are in
 étale germ, étale neighbourhood, local ring, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
 namespace FourierMukai.AlgebraicSpace
-
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -72,8 +73,13 @@ theorem ptsMap_representedSpaceMap_comp_hom {T : BigFppfOver B S hS} (r : T ⟶ 
     (pointsEquivScheme_symm_map B S hS r y).symm.trans (congrArg _ hy)
   exact (congrFun (pointsMap_comp B S hS _ _ _) _).trans ((congrArg _ h).trans s.ptsMap_point)
 
+/-- On points, the morphism `Spec 𝒪_{U,u} ⟶ X` of an étale germ is the composite through `U`. -/
+theorem ptsMap_localHom (y : Pts s.localSpace) :
+    ptsMap s.localHom y = ptsMap s.hom (ptsMap (stalkHom s.U s.point) y) :=
+  congrFun (pointsMap_comp B S hS _ _ _) y
+
 /-- The scheme of an étale germ of a Noetherian algebraic space is locally Noetherian. -/
-theorem isLocallyNoetherian {hZ : B.Contains (⊤_ Scheme.{u})} (hX : IsNoetherianSpace hZ X) :
+theorem isLocallyNoetherian (hX : IsNoetherianSpace X) :
     IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj s.U) :=
   (exists_atlas_iff_forall_etale B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) X.2).1
     hX.2.2 s.U s.hom.hom (presheaf_etale_of_isEtale B S hS s.isEtale_hom)
@@ -94,8 +100,8 @@ theorem isQuasiExcellentScheme_and_isQuasiExcellent_stalk (hX : IsQuasiExcellent
 
 /-- The spectrum of the local ring of an étale germ of a Noetherian algebraic space is
 Noetherian. -/
-theorem isNoetherianSpace_localSpace {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsNoetherianSpace hZ X) : IsNoetherianSpace hZ s.localSpace :=
+theorem isNoetherianSpace_localSpace
+    (hX : IsNoetherianSpace X) : IsNoetherianSpace s.localSpace :=
   have := s.isLocallyNoetherian hX
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (stalkObject s.U s.point)) :=
@@ -114,9 +120,9 @@ quasi-separated algebraic space is quasi-affine ([GL26, Lemma 2.19]).
 Source statement: "By \cite[Lemma 2.19]{GuisadoVillalgordo/Lank:2026}, $s \circ t$ is
 quasi-affine." -/
 @[paper Lan26g "5.3" "(quasi-affine)"]
-theorem isQuasiAffineHom_localHom {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : IsQuasiAffineHom s.localHom :=
-  isQuasiAffineHom_of_isQuasiAffine hZ hX _ (inferInstanceAs (Scheme.IsQuasiAffine
+theorem isQuasiAffineHom_localHom
+    (hX : IsQuasiSeparatedSpace X) : IsQuasiAffineHom s.localHom :=
+  isQuasiAffineHom_of_isQuasiAffine hX _ (inferInstanceAs (Scheme.IsQuasiAffine
     (Spec (((BigFppfOver.toScheme B S hS).obj s.U).presheaf.stalk s.point)))) _
 
 /-- The scheme of an étale germ can be shrunk to an affine one: the morphism `Spec 𝒪_{U,u} ⟶ X` of

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.UpperTimes
-import FourierMukai.Duality.PerfectBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.ChartCovers
-import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.SmoothTarget
+module
+
+public import FourierMukai.BaseChange.Adjoints.UpperTimes
+public import FourierMukai.Duality.PerfectBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.ChartCovers
+public import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.SmoothTarget
 
 /-!
 # Cancelling a smooth morphism from a perfect composite, for algebraic spaces
@@ -16,19 +18,23 @@ import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.SmoothTarg
 If `f : X ⟶ Y` and `g : Y ⟶ Z` are morphisms of algebraic spaces with `g` smooth and `g ∘ f`
 perfect, then `f` is perfect (`isPerfect_of_comp_of_isSmooth`).  This is AxiomMath's scheme
 statement `AlgebraicGeometry.perfect_of_comp_of_smooth` (Stacks 068D) transported to algebraic
-spaces along étale charts, exactly as AxiomMath does for local complete intersection morphisms
-(`isLocalCompleteIntersection_of_comp_of_isSmooth`, whose chart argument is repeated here because
-AxiomMath keeps it private).
+spaces along étale charts, as in AxiomMath's `isLocalCompleteIntersection_of_comp_of_isSmooth`.
 
-In [Nee23], proof of Lemma 6.5, this is the step "since `p` is smooth, the open subset on which
-`f = p ∘ i` is of finite Tor-dimension is the one on which `i` is" ([19, p. 246, 3.6] there).
+In [Nee23], proof of Lemma 6.5, this is the step that, since `p` is smooth, the open subset on which
+`f = p ∘ i` is of finite Tor-dimension is the one on which `i` is (for which [Nee23] cites its
+reference [19, p. 246, 3.6]).
 
 ## Main results
 
 * `isPerfect_of_comp_of_isSmooth`: Stacks 068D for algebraic spaces.
+
+## References
+
+* [Nee23] Lemma 6.5.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 068D.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -37,6 +43,31 @@ namespace FourierMukai.Duality
 universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces with `g` smooth and `g ∘ f`
+perfect.  On étale charts `U ⟶ V` of `f` and `V ⟶ W` of `g`, the morphism of schemes `U ⟶ V` is
+perfect (AxiomMath's `perfect_of_comp_of_smooth`). -/
+theorem perfect_toScheme_map_of_isPerfect_comp {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {f : X ⟶ Y} {g : Y ⟶ Z} (hg : IsSmooth B S hS g) (hfg : Space.IsPerfect B S hS (f ≫ g))
+    {U V W : BigFppfOver B S hS} {a : yoneda.obj U ⟶ X} {b : yoneda.obj V ⟶ Y}
+    {c : yoneda.obj W ⟶ Z} {p : U ⟶ V} {q : V ⟶ W}
+    (ha : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf a)
+    (hb : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf b)
+    (hc : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf c)
+    (hab : yoneda.map p ≫ b = a ≫ f) (hbc : yoneda.map q ≫ c = b ≫ g) :
+    Perfect ((BigFppfOver.toScheme B S hS).map p) := by
+  have : Smooth ((BigFppfOver.toScheme B S hS).map q) := hg V W b c q hb hc hbc
+  have hpq : Perfect ((BigFppfOver.toScheme B S hS).map (p ≫ q)) := by
+    refine hfg U W a c (p ≫ q) ha hc ?_
+    rw [Functor.map_comp, Category.assoc, hbc, ← Category.assoc, hab, Category.assoc]
+  rw [Functor.map_comp] at hpq
+  exact perfect_of_comp_of_smooth _ ((BigFppfOver.toScheme B S hS).map q)
 
 /-- **Stacks 068D for algebraic spaces**: if `g` is smooth and `g ∘ f` is
 perfect, then `f` is perfect (for algebraic spaces; the scheme case is AxiomMath's
@@ -78,17 +109,9 @@ theorem isPerfect_of_comp_of_isSmooth {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   have hAf : yoneda.map p ≫ d = A ≫ f := by
     rw [hpb]
     simp only [A, aY, ← hα, Category.assoc]
-  have hQβ : Smooth (T.map β) := hg V' W d c β hdEtale hcEtale hβ.symm
-  have hPcomp : Perfect (T.map (p ≫ β)) := by
-    refine hfg Zp W A c (p ≫ β) hAEtale hcEtale ?_
-    rw [Functor.map_comp, Category.assoc, ← hβ, ← Category.assoc, hAf, Category.assoc]
-  have hPp : Perfect (T.map p) := by
-    rw [Functor.map_comp] at hPcomp
-    have := hQβ
-    have := hPcomp
-    exact perfect_of_comp_of_smooth (T.map p) (T.map β)
   exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _ hP hX hY f).mpr
-    ⟨Zp, V', A, d, p, hAEtale, hdEtale, hASurj, hAf, hPp⟩
+    ⟨Zp, V', A, d, p, hAEtale, hdEtale, hASurj, hAf,
+      perfect_toScheme_map_of_isPerfect_comp hg hfg hAEtale hdEtale hcEtale hAf hβ.symm⟩
 
 end FourierMukai.Duality
 

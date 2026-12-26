@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Regular
-import FourierMukai.Perfectness.Regular
-import FourierMukai.Perfectness.RegularStalk
-import FourierMukai.Perfectness.ResidualFibre
+module
+
+public import FourierMukai.AlgebraicSpace.Regular
+public import FourierMukai.Perfectness.Regular
+public import FourierMukai.Perfectness.RegularStalk
+public import FourierMukai.Perfectness.ResidualFibre
 
 /-!
 # Regularity and perfect complexes
@@ -26,6 +28,8 @@ A Noetherian algebraic space `X` is regular if and only if `Perf(X) = Dᵇ_coh(X
 * [Stacks Project, Tag 0AH9](https://stacks.math.columbia.edu/tag/0AH9)
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace
 
@@ -39,8 +43,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 closed point `p`.  For an étale presentation `s : U ⟶ X` with `U` affine, the closed subscheme
 `U ×_X Spec κ(p)` of `U` is regular and nonempty and its structure sheaf has perfect direct image on
 `U`, so `U` is regular at the points of this subscheme, which lie over `p`. -/
-theorem isRegularSpace_of_dbCoh_le_perf {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsNoetherianSpace hZ X) (hperf : DbCoh X ≤ Perf X) : IsRegularSpace X := by
+theorem isRegularSpace_of_dbCoh_le_perf
+    (hX : IsNoetherianSpace X) (hperf : DbCoh X ≤ Perf X) : IsRegularSpace X := by
   rw [isRegularSpace_iff_forall_isClosedPt hX]
   intro p hp
   obtain ⟨x, hxp, hx⟩ := AlgebraicSpace.exists_representative_isClosedImmersion hX hp
@@ -56,20 +60,12 @@ theorem isRegularSpace_of_dbCoh_le_perf {hZ : B.Contains (⊤_ Scheme.{u})}
   obtain ⟨haff, hreg⟩ := isAffineSpace_and_isRegularSpace_of_isPullback hX.2.1 T sq het
   obtain ⟨z⟩ := nonempty_pts_of_isPullback sq
     ((surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj)
-  have hr := isRegularLocalRing_stalk_of_perf_push hZ T (isClosedImmersion_of_isPullback sq hx)
+  have hr := isRegularLocalRing_stalk_of_perf_push T (isClosedImmersion_of_isPullback sq hx)
     haff hreg (perf_push_structureObj_of_isPullback hX hperf sq hx het) z
   obtain ⟨q, hq⟩ := Quot.exists_rep (pointsMap B S hS _ (pullback.fst s x.hom).hom z)
   refine (isRegularAt_iff_exists_etale_chart B S hS X.1 X.2 p).2
     ⟨T, c, (isEtale_iff_presheaf_of_yoneda B S hS c).1 het, q, ?_, ?_⟩
-  · have h : pointsMap B S hS _ s.hom (pointsMap B S hS _ (pullback.fst s x.hom).hom z) =
-        pointsMap B S hS _ x.hom.hom (pointsMap B S hS _ (pullback.snd s x.hom).hom z) :=
-      (congrFun (pointsMap_comp B S hS _ _ _) z).symm.trans ((congrArg
-        (fun f : pullback s x.hom ⟶ X ↦ pointsMap B S hS _ f.hom z) sq.w).trans
-          (congrFun (pointsMap_comp B S hS _ _ _) z))
-    have hx' : pointsMap B S hS _ x.hom.hom (pointsMap B S hS _ (pullback.snd s x.hom).hom z) ∈
-        Set.range (ptsMap x.hom) := ⟨_, rfl⟩
-    rw [AlgebraicSpace.range_ptsMap, AlgebraicSpace.ofHom_hom] at hx'
-    exact (congrArg _ hq).trans (h.trans (hx'.trans hxp))
+  · exact (congrArg _ hq).trans ((AlgebraicSpace.ptsMap_ptsMap_fst s x z).trans hxp)
   · rw [← hq] at hr
     exact hr
 
@@ -79,8 +75,8 @@ if and only if `Perf(X) = Dᵇ_coh(X)`.
 Source statement: A Noetherian algebraic space $X$ is regular if, and only if,
 $\operatorname{Perf}(X) = D^b_{\operatorname{coh}}(X)$. -/
 @[paper GL26b "lem:regular_iff_perfect_is_dbcoh"]
-theorem isRegularSpace_iff_perf_eq_dbCoh {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsNoetherianSpace hZ X) : IsRegularSpace X ↔ Perf X = DbCoh X :=
+theorem isRegularSpace_iff_perf_eq_dbCoh
+    (hX : IsNoetherianSpace X) : IsRegularSpace X ↔ Perf X = DbCoh X :=
   ⟨fun h ↦ le_antisymm (perf_le_dbCoh hX.1) (dbCoh_le_perf_of_isRegularSpace hX.1 h),
     fun h ↦ isRegularSpace_of_dbCoh_le_perf hX h.ge⟩
 

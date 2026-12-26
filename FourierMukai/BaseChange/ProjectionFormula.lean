@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
 
 /-!
 # The projection map of a morphism of algebraic spaces
@@ -24,7 +26,7 @@ map `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of Stacks 08IN.  This file describes
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped CategoryTheory.Prod

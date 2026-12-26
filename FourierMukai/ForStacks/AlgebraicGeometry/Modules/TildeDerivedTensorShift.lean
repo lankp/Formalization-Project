@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransportRight
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensor
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransportRight
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensor
 
 /-!
 # The associated sheaf of a derived tensor product, in the second variable
@@ -25,6 +27,8 @@ For a commutative ring `A` and `X` in `D(A)`, the isomorphism `(X ⊗ᴸ_A Y)~ �
 
 * [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
 -/
+
+@[expose] public section
 
 open CategoryTheory CochainComplex.DerivedTensor
 

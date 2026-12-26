@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.CategoryTheory.Adjunction.Additive
-import Mathlib.CategoryTheory.Preadditive.Projective.Preserves
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Preadditive.Projective.Preserves
 
 /-!
 # Extension and restriction of scalars of modules
@@ -35,6 +37,8 @@ projective over `S₀`.
   scalars, and extension followed by restriction, preserve projective objects when `S` is
   projective over `S₀`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -155,7 +159,8 @@ lemma exists_eq_mk_one (hf : Function.Surjective f) (z : (extendScalars.{u, u, u
     exact ⟨m + m', (map_add _ _ _).symm⟩
 
 /-- For `f : S₀ →+* S` surjective and `p : M ⟶ N` a surjective `S₀`-linear map to an `S`-module
-whose kernel lies in `(ker f) • M`, the adjoint morphism `S ⊗[S₀] M ⟶ N` is an isomorphism. -/
+such that every element of its kernel is a product `r • m'` with `f r = 0`, the adjoint morphism
+`S ⊗[S₀] M ⟶ N` is an isomorphism. -/
 theorem isIso_homEquiv_symm_of_surjective (hf : Function.Surjective f) {N : ModuleCat.{u} S}
     (p : M ⟶ (restrictScalars.{u, u, u} f).obj N) (hp : Function.Surjective p)
     (hker : ∀ m, p m = 0 → ∃ r m', f r = 0 ∧ r • m' = m) :

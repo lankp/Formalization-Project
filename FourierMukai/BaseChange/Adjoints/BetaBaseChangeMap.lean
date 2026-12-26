@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.RelativeDual
-import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
-import FourierMukai.Mates.BaseChangeMorphisms
-import FourierMukai.Mates.ThetaBaseChange
+module
+
+public import FourierMukai.BaseChange.Adjoints.RelativeDual
+public import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
+public import FourierMukai.Mates.BaseChangeMorphisms
+public import FourierMukai.Mates.ThetaBaseChange
 
 /-!
 # The `^*`-`^×` base change map is the base change map of Stacks 0E5D
@@ -75,7 +77,7 @@ square of the base space satisfies every hypothesis of
 base change, mate, right adjoint, upper cross functor, Tor independence, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -90,24 +92,23 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
-variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
+variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 /-- **`θ_□` of Lemma 2.13 is AxiomMath's base change map on `D_qc`** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`; Stacks 07A7): for a fibered square of quasi-compact quasi-separated
 algebraic spaces, the `^*`-`_*` base change map of `dqcPullPushData` is AxiomMath's
 `squareBaseChange` (`quasicoherentDerivedBaseChange`). -/
 theorem theta_eq_squareBaseChange (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
-    (dqcPullPushData hZ).theta (commSq_of_isPullback sq) =
-      squareBaseChange hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1
+    dqcPullPushData.theta (commSq_of_isPullback sq) =
+      squareBaseChange B.contains_terminal sq X.property.1 X.property.2 Z.property.2 Z'.property.1
         Z'.property.2 :=
   (dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback
     sq).trans rfl
 
 /-- The adjunction `Lf^* ⊣ Rf_*` of `dqcPullPushData` is AxiomMath's adjunction on `D_qc`. -/
-theorem dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction {X Y : Sp B S hS hZ}
+theorem dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction {X Y : Sp B S hS}
     (f : X ⟶ Y) :
-    (dqcPullPushData hZ).adj f =
+    dqcPullPushData.adj f =
       quasicoherentDerivedModuleAdjunction B S hS f.hom (isQcqsHom f).qc (isQcqsHom f).qs := by
   ext E
   exact ((dqcPullPushData_adj_unit_app_hom f E).trans
@@ -176,15 +177,15 @@ with the description given in \cite[Exercise (3.10.4) (b)$^\prime$]{Lipman:2009}
 @[paper GL26 "7.16"]
 theorem upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
     (sq : IsPullback q'.hom p'.hom p.hom q.hom)
-    (hθ : IsIso ((dqcPullPushData hZ).theta
+    (hθ : IsIso (dqcPullPushData.theta
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
     upperTimesBeta sq hθ =
-      quasicoherentDerivedRightAdjointBaseChangeMap hZ sq X.property.1 X.property.2
+      quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq X.property.1 X.property.2
         Z.property.2 Z'.property.1 Z'.property.2 hTor :=
-  ((dqcPullPushData hZ).betaLeftMate_eq_beta (commSq_of_isPullback sq) (upperTimesAdj p)
+  (dqcPullPushData.betaLeftMate_eq_beta (commSq_of_isPullback sq) (upperTimesAdj p)
       (upperTimesAdj p')).symm.trans
-    (betaLeftMate_eq_rightAdjointBaseChange_map (dqcPullPushData hZ) (commSq_of_isPullback sq)
+    (betaLeftMate_eq_rightAdjointBaseChange_map dqcPullPushData (commSq_of_isPullback sq)
       (upperTimesAdj p) (upperTimesAdj p')
       (dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction q)
       (dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction q')
@@ -193,18 +194,19 @@ theorem upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
 /-- Componentwise form of `upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`:
 `β_□(E)` is invertible if and only if the base change map of Stacks 0E5D is invertible at `E`. -/
 theorem isIso_upperTimesBeta_app_iff (sq : IsPullback q'.hom p'.hom p.hom q.hom)
-    (hθ : IsIso ((dqcPullPushData hZ).theta
+    (hθ : IsIso (dqcPullPushData.theta
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom)
     (E : (AlgebraicSpace.Dqc Z.obj).FullSubcategory) :
     IsIso ((upperTimesBeta sq hθ).app E) ↔
-      IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq X.property.1 X.property.2
+      IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq X.property.1
+        X.property.2
         Z.property.2 Z'.property.1 Z'.property.2 hTor).app E) :=
   iff_of_eq (congrArg
     (fun t : upperTimes p ⋙
-        (dqcPullPushData hZ).pull q' ⟶
-      (dqcPullPushData hZ).pull q ⋙
-        upperTimes p' => IsIso (NatTrans.app t E))
+        dqcPullPushData.pull q' ⟶
+      dqcPullPushData.pull q ⋙
+        upperTimes p' ↦ IsIso (NatTrans.app t E))
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq hθ hTor))
 
 /-- **Lemma 9.1** (`lem:base_change_relative_formula`), for `upperTimesBeta`: in a fibered square of
@@ -216,18 +218,19 @@ description of the base change map in Lemma-Definition 7.15 (Remark 7.16).  The 
 holds for every such square (Stacks 08IR, `isIso_theta_of_torIndep`); it is the
 instance under which `upperTimesBeta` is defined. -/
 @[paper GL26 "lem:base_change_relative_formula" "for β of Lemma-Definition 7.15"]
-theorem isIso_upperTimesBeta_app_of_isProper {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g
+theorem isIso_upperTimesBeta_app_of_isProper {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g
     : X' ⟶ X}
     {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (hXN : IsNoetherian B S hS hZ X.obj.1) (hX'N : IsNoetherian B S hS hZ X'.obj.1)
+    (hXN : IsNoetherian B S hS B.contains_terminal X.obj.1)
+    (hX'N : IsNoetherian B S hS B.contains_terminal X'.obj.1)
     (hf : IsProper B S hS f.hom.hom) (hfl : IsFlat B S hS f.hom.hom)
     (hfp : IsFinitePresentation B S hS f.hom.hom)
-    (hθ : IsIso ((dqcPullPushData hZ).theta
+    (hθ : IsIso (dqcPullPushData.theta
       (commSq_of_isPullback sq)))
     (E : (AlgebraicSpace.Dqc X.obj).FullSubcategory) :
     IsIso ((upperTimesBeta sq hθ).app E) :=
   (isIso_upperTimesBeta_app_iff sq hθ (torIndependent_of_isFlat_left f.hom g.hom hfl) E).mpr
-    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper hZ sq hXN hX'N hf hfl hfp
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper sq hXN hX'N hf hfl hfp
       E)
 
 /-- **The base change morphism inside Lemma 9.2 is that of Stacks 0E5D** (GL26 Lemma 9.2,
@@ -237,21 +240,22 @@ the morphism `L(g')^* f^×𝒪_S ⟶ (f')^×𝒪_{S'}` from which `relativeDualB
 `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`, for every Tor independent fibered square of quasi-compact
 quasi-separated algebraic spaces. -/
 theorem betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
-    {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
+    {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
     (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (hθ : IsIso ((dqcPullPushData hZ).theta
+    (hθ : IsIso (dqcPullPushData.theta
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent Y.obj.2 X'.obj.2 X.obj.2 f.hom.hom g.hom.hom) :
     betaStructure sq hθ =
-      (quasicoherentDerivedRightAdjointBaseChangeMap hZ sq Y.property.1 Y.property.2
+      (quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq Y.property.1
+        Y.property.2
         X.property.2 X'.property.1 X'.property.2 hTor).app (structureQcObj X.obj) ≫
       (upperTimes f').map
         (pullStructureQcIso g.hom).hom :=
   congrArg
     (fun t : upperTimes f ⋙
-        (dqcPullPushData hZ).pull g' ⟶
-      (dqcPullPushData hZ).pull g ⋙
-        upperTimes f' =>
+        dqcPullPushData.pull g' ⟶
+      dqcPullPushData.pull g ⋙
+        upperTimes f' ↦
       NatTrans.app t (structureQcObj X.obj) ≫
         (upperTimes f').map
           (pullStructureQcIso g.hom).hom)

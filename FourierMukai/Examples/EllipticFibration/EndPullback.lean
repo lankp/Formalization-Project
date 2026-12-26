@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.IdealSheaf
-import FourierMukai.Examples.EllipticFibration.StructureCone
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackStructureSheaf
+module
+
+public import FourierMukai.Examples.EllipticFibration.IdealSheaf
+public import FourierMukai.Examples.EllipticFibration.StructureCone
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackStructureSheaf
 
 /-!
 # The derived pullback on endomorphisms of the structure sheaf
@@ -18,16 +20,49 @@ For a morphism `g : X ⟶ Y` of algebraic spaces, the derived pullback `Lg^*`, r
 `Lg^*𝒪_Y[0] ≅ 𝒪_X[0]` (`pullStructureIso`), is the pullback of modules `g^*`, read on `𝒪` through
 `g^*𝒪_Y ≅ 𝒪_X` (AxiomMath's `pullbackModulesObjUnitIso`): `conj_pull_single_map`.
 
-## Proof
+## Main results
+
+* `FourierMukai.Examples.Elliptic.conj_map_eq`: conjugating a functor by an identification natural
+  at one map: if `η : L(sY uY) ≅ sX(P uY)` commutes with `L(sY s₀)` and `sX(P s₀)`, and `ε` is `η`
+  followed by `sX ν`, then conjugating `L(sY s₀)` by `ε` is `sX(ν⁻¹ ≫ P s₀ ≫ ν)`.
+* `FourierMukai.Examples.Elliptic.map_comp_hom_eq`: naturality at one map of a composite
+  identification: `L(sY u) ≅ sX(P u)`, built from `sY ≅ cY ⋙ QY`, an identification `fl : L(QY(cY
+  u)) ≅ QX(PC(cY u))` natural at `s₀`, an isomorphism `cY ⋙ PC ≅ P ⋙ cX` and `sX ≅ cX ⋙ QX` (for
+  the derived pullback: the single functors through `Q`, `flatPullbackIso`, and the degreewise
+  pullback of single complexes).
+* `FourierMukai.Examples.Elliptic.conj_eq_of_comp_transpose`: conjugation through the transpose of
+  an isomorphism: for an adjunction `L ⊣ R`, an isomorphism `ν : uX ≅ L uY` whose inverse is `P`,
+  and endomorphisms `s₀` of `uY`, `m` of `uX`, if `s₀ ≫ v = v ≫ R m` for the transpose `v` of `P`,
+  then `ν ≫ L s₀ ≫ ν⁻¹ = m`.
+* `FourierMukai.Examples.Elliptic.conj_pull_single_map`: `Lg^*` on endomorphisms of `𝒪[0]` is
+  `g^*`: for an endomorphism `s₀` of the unit module `𝒪_Y`, `Lg^*(s₀[0])`, conjugated by
+  `Lg^*𝒪_Y[0] ≅ 𝒪_X[0]` (`pullStructureIso`), is `(ν ≫ g^*s₀ ≫ ν⁻¹)[0]` with `ν : 𝒪_X ≅ g^*𝒪_Y`
+  (AxiomMath's `pullbackModulesObjUnitIso`).
+* `FourierMukai.Examples.Elliptic.exists_eq_pull_map_of_forall_exists_comp_unitStructureMap`:
+  endomorphisms of `𝒪_X` are pullbacks when the structure map generates the global functions: let
+  `g : X ⟶ Y` be a morphism of algebraic spaces and `g^♯ : 𝒪_Y ⟶ g_*𝒪_X` its structure map
+  (AxiomMath's `RingedToposHom.unitStructureMap`); if every endomorphism `m` of the unit module
+  `𝒪_X` satisfies `s₀ ≫ g^♯ = g^♯ ≫ g_*(m)` for an endomorphism `s₀` of `𝒪_Y`, then every
+  endomorphism `t` of `𝒪_X` in `D(𝒪_X)` is `Lg^*s` for an endomorphism `s` of `𝒪_Y`, up to
+  `Lg^*𝒪_Y ≅ 𝒪_X`.
+
+## Implementation notes
+
+### Proof
 
 `pullStructureIso g` is AxiomMath's `derivedPullbackUnitIsoGeneral`: the identification of
 `Lg^*(𝒪[0])` with `(g^*𝒪)[0]` through the K-flat complex `𝒪[0]` (`flatPullbackIso`, Stacks 06YY),
 followed by `(g^*𝒪)[0] ≅ 𝒪[0]`.  The first part is natural in the K-flat complex
 (`flatPullbackIso_naturality`) and in the single functors, so `Lg^*(s₀[0])` is `(g^*s₀)[0]` across
 it (`conj_map_eq`).
+
+## References
+
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 06YY.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -125,7 +160,7 @@ theorem conj_pull_single_map {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Cont
     (SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O))
   have hK := Stacks.SheafOfModules.isKFlat_single_unit (smallEtaleRingedTopos B S hS Y).O
-  have hfl := fun j : ℤ => isFlat_single_unit_X (Y := smallEtaleRingedTopos B S hS Y) j
+  have hfl := fun j : ℤ ↦ isFlat_single_unit_X (Y := smallEtaleRingedTopos B S hS Y) j
   let η := (pull g).mapIso ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _) ≪≫
     flatPullbackIso φ K hK hfl ≪≫
     DerivedCategory.Q.mapIso ((HomologicalComplex.singleMapHomologicalComplex

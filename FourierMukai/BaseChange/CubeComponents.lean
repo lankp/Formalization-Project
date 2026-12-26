@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Cube.Defs
-import FourierMukai.BaseChange.CubeIsomorphisms
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Unique
-import
+module
+
+public import FourierMukai.BaseChange.Cube.Defs
+public import FourierMukai.BaseChange.CubeIsomorphisms
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Unique
+public import
     StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 
 /-!
 # The components of the base change morphisms of integral transforms
@@ -34,7 +36,7 @@ that of the 2-cells.
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry AlgebraicGeometry.Space
   FourierMukai.CategoricalPreliminaries
@@ -76,7 +78,7 @@ lemma canonicalPushComp_eq_pushforwardCompIso_symm {X Y Z : AlgebraicSpaces B S 
     canonicalPushComp a b = (smallEtaleDerivedPushforwardCompIsoToposHom B S hS a b).symm :=
   Iso.ext_inv <|
     (congrArg (conjugateEquiv ((pullPushAdj b).comp (pullPushAdj a)) (pullPushAdj (a ≫ b)))
-      (congrArg Iso.inv ((canon_iso_eq_compIso a b (a ≫ b) rfl).trans ((Iso.trans_refl _).trans
+      (congrArg Iso.inv ((canonical_iso_eq_compIso a b (a ≫ b) rfl).trans ((Iso.trans_refl _).trans
         (smallEtaleDerivedModulePullbackCompIso_eq B S hS a b).symm)))).trans
       (Adjunction.rightAdjointUniq_ofNatIsoLeft_hom ((pullPushAdj b).comp (pullPushAdj a))
         (pullPushAdj (a ≫ b)) (smallEtaleDerivedModulePullbackCompIso B S hS a b)).symm

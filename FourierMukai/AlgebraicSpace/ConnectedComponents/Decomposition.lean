@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.Permanence
-import FourierMukai.AlgebraicSpace.Points.OpenImmersion
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Pi
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Adjunction
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DisjointUnion
-import FourierMukai.Openness.Locus.OpenSubspace
-import StacksFrontier.AlgebraicGeometry.Spaces.ClopenPointSetDecomposition
-import StacksFrontier.AlgebraicGeometry.Spaces.DisjointUnion.Derived
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianPointSpaceSober
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PseudoCoherentEtaleLocal
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import StacksFrontier.Topology.Noetherian.LocallyConnected
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.AlgebraicSpace.Points.OpenImmersion
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Pi
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Adjunction
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DisjointUnion
+public import FourierMukai.Openness.Locus.OpenSubspace
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClopenPointSetDecomposition
+public import StacksFrontier.AlgebraicGeometry.Spaces.DisjointUnion.Derived
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianPointSpaceSober
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PseudoCoherentEtaleLocal
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+public import StacksFrontier.Topology.Noetherian.LocallyConnected
 
 /-!
 # The derived category of a Noetherian algebraic space and its connected components
@@ -56,13 +58,12 @@ In the namespace `FourierMukai.AlgebraicSpace`:
 algebraic space, connected component, derived category, orthogonal decomposition
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
 namespace FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -72,7 +73,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X X' : AlgebraicSpaces B S hS}
+  {X X' : AlgebraicSpaces B S hS}
 
 /-! ### The connected components -/
 
@@ -86,10 +87,10 @@ These are AxiomMath's `NoetherianSpace.finite_connectedComponents` and
 `isClopen_connectedComponent_of_finite_connectedComponents`; that $|X|$ is a Noetherian topological
 space is Stacks, Tag 04ZG. -/
 @[paper Lan26k "lem:connected_components" "(1)"]
-theorem finite_and_isClopen_connectedComponent (hX : IsNoetherianSpace hZ X) :
+theorem finite_and_isClopen_connectedComponent (hX : IsNoetherianSpace X) :
     Finite (ConnectedComponents (Pts X)) ∧ ∀ x : Pts X, IsClopen (connectedComponent x) := by
   have : TopologicalSpace.NoetherianSpace (Pts X) :=
-    noetherianSpace_points_of_isNoetherian B S hS hZ X.2 hX
+    noetherianSpace_points_of_isNoetherian B S hS B.contains_terminal X.2 hX
   have := TopologicalSpace.NoetherianSpace.finite_connectedComponents (Pts X)
   exact ⟨this, TopologicalSpace.isClopen_connectedComponent_of_finite_connectedComponents⟩
 
@@ -100,7 +101,8 @@ theorem isFlatHom_of_isOpenImmersion (j : X' ⟶ X) (hj : IsOpenImmersion B S hS
   isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hj)
 
 /-- The functor $\mathbf{L}j^* \colon D^b_{\mathrm{coh}}(X) \to D^b_{\mathrm{coh}}(X')$ of an open
-subspace. -/
+subspace.  An abbreviation, so that Mathlib's results on a functor lifted to a full subcategory
+apply. -/
 abbrev pullDbCohOfIsOpenImmersion (j : X' ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
     (DbCoh X).FullSubcategory ⥤ (DbCoh X').FullSubcategory :=
   (DbCoh X').lift ((DbCoh X).ι ⋙ pull j) fun E ↦
@@ -236,14 +238,15 @@ of a Noetherian algebraic space is Noetherian.
 Source statement: "Let $X$ be a Noetherian algebraic space. [...] (2) Let $j\colon X' \to X$ be an
 open immersion such that $|j|(|X'|)$ is closed in $|X|$. Then $X'$ is Noetherian [...]." -/
 @[paper Lan26k "lem:connected_components" "(2), Noetherian"]
-theorem isNoetherianSpace_of_isOpenImmersion_of_isClosed_range (hX : IsNoetherianSpace hZ X)
+theorem isNoetherianSpace_of_isOpenImmersion_of_isClosed_range (hX : IsNoetherianSpace X)
     (hj : IsOpenImmersion B S hS j.hom) (hc : IsClosed (Set.range (ptsMap j))) :
-    IsNoetherianSpace hZ X' := by
+    IsNoetherianSpace X' := by
   have : TopologicalSpace.NoetherianSpace (Pts X) :=
-    noetherianSpace_points_of_isNoetherian B S hS hZ X.2 hX
+    noetherianSpace_points_of_isNoetherian B S hS B.contains_terminal X.2 hX
   have he : Topology.IsClosedEmbedding (ptsMap j) :=
     ⟨(isOpenEmbedding_ptsMap_of_isOpenImmersion hj).isEmbedding, hc⟩
-  exact isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS hZ X'.2 X.2 j.hom hj
+  exact isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal X'.2 X.2
+    j.hom hj
     ((isQuasiCompactSpace_iff_compactSpace_points B S hS X'.1 X'.2).2 he.compactSpace) hX
 
 variable {j} in
@@ -317,7 +320,8 @@ theorem dbCoh_push (hj : IsOpenImmersion B S hS j.hom) (hc : IsClosed (Set.range
       (i := true) (pullPushAdj j) Bool.false_ne_true A)
 
 /-- The functor $\mathbf{R}j_* \colon D^b_{\mathrm{coh}}(X') \to D^b_{\mathrm{coh}}(X)$ of an open
-and closed subspace. -/
+and closed subspace.  An abbreviation, so that the shift of $\mathbf{R}j_*$ is that of the
+restricted functor. -/
 abbrev pushDbCoh (hj : IsOpenImmersion B S hS j.hom)
     (hc : IsClosed (Set.range (ptsMap j))) :
     (DbCoh X').FullSubcategory ⥤ (DbCoh X).FullSubcategory :=
@@ -436,33 +440,37 @@ theorem isOrthogonalDecomposition_of_partition {ι : Type*} [Finite ι]
     fun _ hE ↦ Functor.isZero_of_forall_isZero_pi' (D := fun i ↦ (DbCoh (U i)).FullSubcategory)
       (fun i ↦ pullDbCohOfIsOpenImmersion (j i) (hj i)) hE
 
-/-- The points of a connected component. -/
+/-- The points of a connected component.  An abbreviation, so that it agrees with the preimage
+`ConnectedComponents.mk ⁻¹' {c}`, for which Mathlib states its results. -/
 abbrev componentSet (c : ConnectedComponents (Pts X)) : Set (Pts X) :=
   ConnectedComponents.mk ⁻¹' {c}
 
-theorem isClopen_componentSet (hX : IsNoetherianSpace hZ X) (c : ConnectedComponents (Pts X)) :
+theorem isClopen_componentSet (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     IsClopen (componentSet c) := by
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
   rw [componentSet, connectedComponents_preimage_singleton]
   exact (finite_and_isClopen_connectedComponent hX).2 x
 
-/-- The open subspace of a connected component of a Noetherian algebraic space. -/
-abbrev componentSpace (hX : IsNoetherianSpace hZ X) (c : ConnectedComponents (Pts X)) :
+/-- The open subspace of a connected component of a Noetherian algebraic space.  An abbreviation, so
+that the results on `Openness.openSubspace` apply. -/
+abbrev componentSpace (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     AlgebraicSpaces B S hS :=
   Openness.openSubspace (componentSet c) (isClopen_componentSet hX c).2
 
-/-- The inclusion of the open subspace of a connected component. -/
-abbrev componentι (hX : IsNoetherianSpace hZ X) (c : ConnectedComponents (Pts X)) :
+/-- The inclusion of the open subspace of a connected component.  An abbreviation, so that the
+results on `Openness.openSubspaceι` apply. -/
+abbrev componentι (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     componentSpace hX c ⟶ X :=
   Openness.openSubspaceι (componentSet c) (isClopen_componentSet hX c).2
 
-theorem isClosed_range_componentι (hX : IsNoetherianSpace hZ X)
+theorem isClosed_range_componentι (hX : IsNoetherianSpace X)
     (c : ConnectedComponents (Pts X)) : IsClosed (Set.range (ptsMap (componentι hX c))) :=
   (Openness.range_ptsMap_openSubspaceι _ _).symm ▸ (isClopen_componentSet hX c).1
 
 /-- The full subcategory of $D^b_{\mathrm{coh}}(X)$ of a connected component: the essential image of
-$\mathbf{R}j_*$, for the inclusion $j$ of the component. -/
-abbrev componentSubcategory (hX : IsNoetherianSpace hZ X) (c : ConnectedComponents (Pts X)) :
+$\mathbf{R}j_*$, for the inclusion $j$ of the component.  An abbreviation, so that the closure
+properties of an essential image, among them stability under shifts and cones, apply. -/
+abbrev componentSubcategory (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     ObjectProperty (DbCoh X).FullSubcategory :=
   (pushDbCoh (componentι hX c) (Openness.isOpenImmersion_openSubspaceι _ _)
     (isClosed_range_componentι hX c)).essImage
@@ -477,7 +485,7 @@ $D^b_{\mathrm{coh}}(X)$."
 
 The connected components are finite in number by (1), which is used in the statement. -/
 @[paper Lan26k "lem:connected_components" "(3)"]
-theorem isOrthogonalDecomposition_componentSubcategory (hX : IsNoetherianSpace hZ X) :
+theorem isOrthogonalDecomposition_componentSubcategory (hX : IsNoetherianSpace X) :
     haveI := (finite_and_isClopen_connectedComponent hX).1
     ObjectProperty.IsOrthogonalDecomposition (componentSubcategory hX) := by
   have := (finite_and_isClopen_connectedComponent hX).1
@@ -493,7 +501,7 @@ theorem isOrthogonalDecomposition_componentSubcategory (hX : IsNoetherianSpace h
 
 /-- The subcategory of a connected component `c`, for any open immersion `j` with image `c`: its
 objects are those isomorphic to $\mathbf{R}j_*A$ with `A` bounded with coherent cohomology. -/
-theorem componentSubcategory_eq_of_isOpenImmersion (hX : IsNoetherianSpace hZ X)
+theorem componentSubcategory_eq_of_isOpenImmersion (hX : IsNoetherianSpace X)
     {c : ConnectedComponents (Pts X)} {j : X' ⟶ X} (hj : IsOpenImmersion B S hS j.hom)
     (hr : Set.range (ptsMap j) = ConnectedComponents.mk ⁻¹' {c}) :
     componentSubcategory hX c = fun E ↦ ∃ A, DbCoh X' A ∧ Nonempty (E.obj ≅ (push j).obj A) := by
@@ -509,7 +517,7 @@ theorem componentSubcategory_eq_of_isOpenImmersion (hX : IsNoetherianSpace hZ X)
 
 /-- **The orthogonal decomposition given by the connected components**, for any open immersions
 `j c` whose images are the connected components `c` of $|X|$. -/
-theorem isOrthogonalDecomposition_of_isOpenImmersion (hX : IsNoetherianSpace hZ X)
+theorem isOrthogonalDecomposition_of_isOpenImmersion (hX : IsNoetherianSpace X)
     {C : ConnectedComponents (Pts X) → AlgebraicSpaces B S hS} (j : ∀ c, C c ⟶ X)
     (hj : ∀ c, IsOpenImmersion B S hS (j c).hom)
     (hr : ∀ c, Set.range (ptsMap (j c)) = ConnectedComponents.mk ⁻¹' {c}) :

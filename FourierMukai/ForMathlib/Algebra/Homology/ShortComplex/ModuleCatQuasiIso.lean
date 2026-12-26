@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Homology.ShortComplex.QuasiIso
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Homology.ShortComplex.QuasiIso
 
 /-!
 # Quasi-isomorphisms of short complexes of modules, on elements
@@ -24,6 +26,8 @@ boundaries and is surjective on homology classes, stated on elements.
 
 short complex, quasi-isomorphism, module
 -/
+
+public section
 
 universe u w
 

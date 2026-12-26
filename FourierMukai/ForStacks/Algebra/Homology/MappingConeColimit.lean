@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
-import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
-import StacksFrontier.CategoryTheory.Limits.FunctorCategory.ShortExactColimit
+module
+
+public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
+public import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
+public import StacksFrontier.CategoryTheory.Limits.FunctorCategory.ShortExactColimit
 
 /-!
 # The colimit of a system of mapping cones
@@ -27,6 +29,8 @@ quasi-isomorphic to the mapping cone of `φ`.  It is the colimit of the short ex
   `0 ⟶ L ⟶ cone(φ) ⟶ K[1] ⟶ 0` is short exact.
 * `CochainComplex.quasiIso_of_isColimit_mappingConeFunctor`: the statement above.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
@@ -85,6 +89,29 @@ noncomputable def mappingConeFunctorδ :
   naturality _ _ f := ((mappingCone.triangleMap _ _ (K.map f) (L.map f)
     (β.naturality f).symm).comm₃).symm
 
+/-- The first square of the morphism of short exact sequences: compatibility with the inclusions. -/
+private theorem inr_comp_eq {cL : Cocone L} (hL : IsColimit cL) {Z X : CochainComplex A ℤ}
+    {ι : ∀ j, mappingCone (β.app j) ⟶ Z} (f : cL.pt ⟶ Z)
+    (hf : ∀ j, cL.ι.app j ≫ f = mappingCone.inr (β.app j) ≫ ι j) {u : cL.pt ⟶ L'}
+    {a : ∀ j, K.obj j ⟶ X} {φ : X ⟶ L'}
+    (k : ∀ j, Homotopy (β.app j ≫ cL.ι.app j ≫ u) (a j ≫ φ)) (v : Z ⟶ mappingCone φ)
+    (hv : ∀ j, ι j ≫ v = mappingCone.mapOfHomotopy (k j)) :
+    u ≫ mappingCone.inr φ = f ≫ v :=
+  hL.hom_ext fun j ↦ by
+    rw [reassoc_of% hf j, hv, mappingCone.triangleMapOfHomotopy_comm₂, Category.assoc]
+
+/-- The second square: compatibility with the projections to the shifts. -/
+private theorem comp_triangle_mor₃_eq {cC : Cocone (mappingConeFunctor β)} (hC : IsColimit cC)
+    {X : CochainComplex A ℤ} {a : ∀ j, K.obj j ⟶ X} (g : cC.pt ⟶ X⟦(1 : ℤ)⟧)
+    (hg : ∀ j, (show mappingCone (β.app j) ⟶ cC.pt from cC.ι.app j) ≫ g =
+      (mappingCone.triangle (β.app j)).mor₃ ≫ (a j)⟦(1 : ℤ)⟧')
+    {c : ∀ j, L.obj j ⟶ L'} {φ : X ⟶ L'} (k : ∀ j, Homotopy (β.app j ≫ c j) (a j ≫ φ))
+    (v : cC.pt ⟶ mappingCone φ) (hv : ∀ j, cC.ι.app j ≫ v = mappingCone.mapOfHomotopy (k j)) :
+    v ≫ (show mappingCone φ ⟶ X⟦(1 : ℤ)⟧ from (mappingCone.triangle φ).mor₃) = g :=
+  hC.hom_ext fun j ↦
+    (Category.assoc (cC.ι.app j) v _).symm.trans ((congrArg (· ≫ _) (hv j)).trans
+      ((mappingCone.triangleMapOfHomotopy_comm₃ (k j)).trans (hg j).symm))
+
 /-- **The colimit of the mapping cones is the mapping cone of the limit morphism, up to
 quasi-isomorphism.**  Let `K' = colim K` and let `colim L ⟶ L'` be a quasi-isomorphism.  If
 `φ : K' ⟶ L'` is compatible with `β : K ⟶ L` up to a compatible system of homotopies, then the
@@ -112,13 +139,8 @@ theorem quasiIso_of_isColimit_mappingConeFunctor [HasColimitsOfShape J A]
   have hS := colim.shortExact_mapShortComplex (S := S)
     (fun j ↦ shortExact_triangleRotateShortComplex (β.app j)) hL hC
     (isColimitOfPreserves (CategoryTheory.shiftFunctor (CochainComplex A ℤ) (1 : ℤ)) hK) f g hf hg
-  have h₁₂ : u ≫ mappingCone.inr φ = f ≫ v := hL.hom_ext fun j ↦ by
-    rw [reassoc_of% hf j, hv', mappingCone.triangleMapOfHomotopy_comm₂, Category.assoc]
-  let π : mappingCone φ ⟶ (CategoryTheory.shiftFunctor (CochainComplex A ℤ) (1 : ℤ)).obj cK.pt :=
-    (mappingCone.triangle φ).mor₃
-  have h₂₃ : v ≫ π = g := hC.hom_ext fun j ↦
-    (Category.assoc (ι j) v π).symm.trans ((congrArg (· ≫ π) (hv' j)).trans
-      ((mappingCone.triangleMapOfHomotopy_comm₃ (k j)).trans (hg j).symm))
+  have h₁₂ : u ≫ mappingCone.inr φ = f ≫ v := inr_comp_eq β hL f hf k v hv
+  have h₂₃ := comp_triangle_mor₃_eq β hC g hg k v hv
   let ψ : colim.mapShortComplex S hL cC
       ((CategoryTheory.shiftFunctor (CochainComplex A ℤ) (1 : ℤ)).mapCocone cK) f g hf hg ⟶
         mappingCone.triangleRotateShortComplex φ :=

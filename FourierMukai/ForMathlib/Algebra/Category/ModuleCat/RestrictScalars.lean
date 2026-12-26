@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Operations
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-!
 # Restriction of scalars
@@ -27,6 +29,8 @@ Finiteness of a module is preserved by restriction of scalars along an isomorphi
 
 restriction of scalars, quotient
 -/
+
+@[expose] public section
 
 universe v u
 
@@ -60,7 +64,6 @@ theorem finite_restrictScalars_of_ringEquiv (M : ModuleCat.{v} S) [Module.Finite
     { toFun := id
       map_add' _ _ := rfl
       map_smul' s m := congrArg (fun t : S ↦ (t • m : M)) (e.apply_symm_apply s).symm }
-  have : RingHomSurjective e.symm.toRingHom := ⟨e.symm.surjective⟩
   .of_surjective f Function.surjective_id
 
 end RingEquiv

@@ -14,8 +14,9 @@ import FourierMukaiExamples.WeakApproximability.SupportRecollement
 /-!
 # Non-vacuity for GL26 Appendix A (Lemmas A.1, A.3, A.7, A.8)
 
-CLAUDE.md verification step 5 for `FourierMukai/PreferredEquivalence/`: every hypothesis-carrying
-notion of the headline statements is satisfiable.
+Every hypothesis-carrying notion of the headline statements is satisfiable.
+
+## Main results
 
 * `glued_tStructure_of_recollement_nonVacuity_zero`: the trivial recollement
   `0 → ZeroSubcategory C → ZeroSubcategory C`
@@ -41,6 +42,11 @@ notion of the headline statements is satisfiable.
   `pec_of_isElementaryDistinguishedSquare` holds for it, including P.E.C. for `U` and `Y`, which are
   affine (`pec_of_isAffineSpace`).  The hypotheses of `pec_of_qcqs` (GL26 Lemma A.9) are those on
   `X` in this statement.
+
+## References
+
+* [GL26] Lemma A.9.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0AEC, 0AED.
 -/
 
 noncomputable section
@@ -72,7 +78,7 @@ lemma zeroSub_coprod_eq (G : ZeroSubcategory C) :
     (ZeroSubcategory.tStructure C).le 0 = Coprod.{w} (shiftTail G 0) := by
   funext X
   apply propext
-  refine ⟨fun _ => ?_, fun _ => trivial⟩
+  refine ⟨fun _ ↦ ?_, fun _ ↦ trivial⟩
   exact .of_mem _ ⟨0, le_rfl, ⟨(ZeroSubcategory.isZero X).iso (ZeroSubcategory.isZero _)⟩⟩
 
 /-- **Non-vacuity of `glued_tStructure_of_recollement`** (Lemma A.1), zero instance: for the
@@ -91,7 +97,7 @@ theorem glued_tStructure_of_recollement_nonVacuity_zero :
   intro R O
   have hc : IsCompactAb.{w} O := isCompactAb_of_isZero
     (ZeroSubcategory.isZero _)
-  have hg : IsZeroDetecting O := fun {E} _ => ZeroSubcategory.isZero E
+  have hg : IsZeroDetecting O := fun {E} _ ↦ ZeroSubcategory.isZero E
   have htU := zeroSub_coprod_eq.{w} C O
   have htZ := zeroSub_coprod_eq.{w} (ZeroSubcategory C) (R.iStar.obj (O⟦(1 : ℤ)⟧ ⊞ R.jShriek.obj O))
   refine ⟨hc, hg, htU, trivial, htZ, ?_⟩
@@ -101,7 +107,7 @@ theorem glued_tStructure_of_recollement_nonVacuity_zero :
   refine (h _ htZ).2 _ ?_
   funext X
   apply propext
-  exact ⟨fun _ => ⟨trivial, trivial⟩, fun _ => trivial⟩
+  exact ⟨fun _ ↦ ⟨trivial, trivial⟩, fun _ ↦ trivial⟩
 
 /-- **Non-vacuity of `glued_tStructure_of_recollement`** (Lemma A.1), nonzero instance: the
 trivial recollement `0 → D(A) → D(A)` of the derived category of a commutative ring `A`, with
@@ -124,11 +130,12 @@ theorem glued_tStructure_of_recollement_nonVacuity_affine (A : Type u) [CommRing
   have htU : tU.le 0 = Coprod.{u} (shiftTail W.G 0) := by
     rw [WeakApproximability.compactTStructure_le_zero]
   have hjG : tU.le 1 (R.jStar.obj W.G) :=
-    tU.le_monotone (show (0 : ℤ) ≤ 1 by omega) _
+    tU.le_monotone (show (0 : ℤ) ≤ 1 by lia) _
       (by rw [htU]; exact coprod_shiftTail_self W.G)
   refine ⟨tU, htU, hjG, ?_⟩
-  obtain ⟨-, -, -, -, h⟩ := glued_tStructure_of_recollement_core R W.G hc W.G hc W.G_isZeroDetecting
-      tU htU 1 hjG
+  obtain ⟨-, -, -, -, h⟩ :=
+    coprod_shiftTail_eq_gluedLe_of_recollement R W.G hc W.G hc W.G_isZeroDetecting
+        tU htU 1 hjG
   exact h _ (zeroSub_coprod_eq.{u} _ _)
 
 end LemmaA1
@@ -160,15 +167,15 @@ with empty complement, and `D_{qc,W}(X)` has a compact generator (Stacks 0AEC, 0
 theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_factorization_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (X : AlgebraicSpaces B S hS) (hX : X = Space.representedSpace T₀) :
-    IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 ∧
+    IsQuasiCompactSpace B S hS X.1 ∧ IsQuasiSeparatedSpace X ∧
       IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom ∧ IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom ∧
       IsAffineHom B S hS (𝟙 X : X ⟶ X).hom ∧ IsClosed (Set.univ : Set (points B S hS X.1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
       ∃ G : DqcZ X Set.univ, IsCompactObject.{u} G ∧ IsZeroDetecting G := by
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ T₀ hT₀
   rw [← hX] at hqc hqs' hcl hco
   obtain ⟨hj, hjqc, hp, -⟩ := nonVacuity_isZero_of_isZero_push_of_factorization X
-  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator X hqc B.contains_terminal hqs'
+  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator X hqc hqs'
     Set.univ hcl hco
   exact ⟨hqc, hqs', hj, hjqc, hp, hcl, hco, G, hGc, hGg⟩
 
@@ -193,19 +200,19 @@ theorem pec_of_isElementaryDistinguishedSquare_nonVacuity
         (⊤ : Subfunctor (Space.representedSpace T₀).1) (⊤ : Subfunctor
           (Space.representedSpace T₀).1).ι,
       IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
-        IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+        IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
         IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
         IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
           (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
         PEC (edsOpen B S hS hsq) ∧ PEC (edsEtale B S hS hsq) := by
   obtain ⟨hsq, -, -, -, -, hXqs, hUqc, hUqs, -, -⟩ :=
     isIso_edsAdj_unit_counit_and_tExact_nonVacuity T₀ hT₀
-  obtain ⟨hXqc, -, -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hXqc, -, -, -⟩ := nonVacuity_affine_univ T₀ hT₀
   have hTa : IsAffineSpace B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor :=
     ⟨T₀, hT₀, ⟨asIso (⊤ : Subfunctor (Space.representedSpace T₀).1).ι⟩⟩
   refine ⟨hsq, hXqc, hXqs, hUqc, hUqs, ?_, ?_⟩
-  · exact pec_of_isAffineSpace B.contains_terminal (edsOpen B S hS hsq) hTa
-  · exact pec_of_isAffineSpace B.contains_terminal (edsEtale B S hS hsq) hTa
+  · exact pec_of_isAffineSpace (edsOpen B S hS hsq) hTa
+  · exact pec_of_isAffineSpace (edsEtale B S hS hsq) hTa
 
 end Spaces
 

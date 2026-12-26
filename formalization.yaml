@@ -3,19 +3,15 @@
 version: "v0.4"
 
 project:
-  name: "FourierMukai"
+  name: "Derived Categories and Algebraic Geometry in Lean"
   authors: [Pat Lank, Elías Guisado Villalgordo, Bregje Pauwels]
   description: >-
-    An open-source repository of Lean 4 formalizations in Fourier–Mukai theory and
-    related subjects (derived categories of algebraic spaces, relative integral
-    transforms, base change and duality, triangulated categories).  It formalizes
-    *Relative Fourier–Mukai theory for algebraic spaces* (Guisado Villalgordo–Lank,
-    arXiv:2609.01298; the remarks and examples of results/TODO.md are in progress) and in full *Gluing weak approximability along recollements*
-    (Lank–Pauwels, arXiv:2610.22161), with what their proofs need from other works
-    (results/LITERATURE.md); FORMALIZATION.md lists the preprints and where each subject
-    is.  It depends on Mathlib and on AxiomMath/Stacks, whose code is
-    in StacksProject/ with the corrections listed in results/AXIOMMATH_EDITS.md, with
-    attribution.
+    A Lean 4 formalization of topics in commutative algebra, algebraic geometry,
+    singularity theory and derived categories, free for others to use.
+    It formalizes six preprints with what their proofs need from other works
+    (results/LITERATURE.md); FORMALIZATION.md lists them and where each subject is.  It
+    depends on Mathlib and on AxiomMath/Stacks, whose code is in StacksProject/ with the
+    corrections listed in results/AXIOMMATH_EDITS.md, with attribution.
   responsible_maintainers: [Pat Lank]
   license: "Apache-2.0"
 
@@ -26,24 +22,54 @@ sources:
     type: "article"
     relationship: "formalizes"
     note: >-
-      Every theorem, proposition, corollary and lemma, over algebraic spaces; the remarks
-      and examples of results/TODO.md are in progress.  The reference is the authors'
-      current version, newer than the arXiv posting (manuscripts/GL26/main.tex).  Per-result
-      map: results/COVERAGE.md.
+      Every numbered result, over algebraic spaces, except the statements of Remark C.5 on
+      enhancements, which are outside the scope.  The text formalized is the authors'
+      current version, manuscripts/GL26/main.tex.  Per-result map: results/COVERAGE.md.
   - title: "Gluing weak approximability along recollements"
     authors: [Pat Lank, Bregje Pauwels]
     id: "arXiv:2610.22161"
     type: "article"
     relationship: "formalizes"
     note: >-
-      Every numbered result, over algebraic spaces; the reference is the authors'
-      current version, newer than the arXiv posting (manuscripts/LP26/main.tex).  Per-result
-      map: results/COVERAGE.md.
+      Every numbered result.  The text formalized is the authors'
+      current version, manuscripts/LP26/main.tex.  Per-result map: results/COVERAGE.md.
+  - title: "Remarks on Fourier–Mukai invariances"
+    authors: [Elías Guisado Villalgordo, Pat Lank]
+    id: "arXiv:2611.21703"
+    type: "article"
+    relationship: "formalizes"
+    note: >-
+      Every numbered result.  The text formalized is the authors'
+      current version, manuscripts/GL26b/main.tex.  Per-result map: results/COVERAGE.md.
+  - title: "Germwise singular Fourier–Mukai partnerships"
+    authors: [Pat Lank]
+    id: "arXiv:2610.29944"
+    type: "article"
+    relationship: "formalizes"
+    note: >-
+      Every numbered result.  The text formalized is the author's
+      current version, manuscripts/Lan26g/main.tex.  Per-result map: results/COVERAGE.md.
+  - title: "Krull dimension is a Fourier–Mukai invariant"
+    authors: [Pat Lank]
+    id: "arXiv:2611.41136"
+    type: "article"
+    relationship: "formalizes"
+    note: >-
+      Every numbered result.  The text formalized is the author's
+      current version, manuscripts/Lan26k/main.tex.  Per-result map: results/COVERAGE.md.
+  - title: "Local complete intersections are derived invariant"
+    authors: [Pat Lank]
+    id: "arXiv:2612.01393"
+    type: "article"
+    relationship: "formalizes"
+    note: >-
+      Every numbered result.  The text formalized is the author's
+      current version, manuscripts/Lan26l/main.tex.  Per-result map: results/COVERAGE.md.
   - title: "The Stacks Project"
     authors: [The Stacks project authors]
     id: "https://stacks.math.columbia.edu"
     type: "book"
-    relationship: "uses"
+    relationship: "background"
     note: >-
       Foundational statements, through AxiomMath/Stacks; every result carries its tag.
 
@@ -53,18 +79,36 @@ classification:
 
 status:
   scope: >-
-    LP26 in full, GL26 except the remarks and examples of results/TODO.md, and the parts of other works listed in results/LITERATURE.md;
-    four further preprints of the maintainer are planned (FORMALIZATION.md).  The code is
-    being refactored to Mathlib's standard (AGENTS.md).
+    The six preprints, except the statements of Remark C.5 of arXiv:2609.01298 on enhancements,
+    and the parts of other works listed in results/LITERATURE.md.  Remarks with nothing to
+    state are marked in results/COVERAGE.md.
   sorry_count: 0
   sorry_in_definitions: 0
   sorry_location: >-
-    None; the open items are listed in results/TODO.md.
+    None in the library.  Preprints/ states the results without proofs, for the comparator, with
+    `sorry` by design; no library file imports it.
   axioms: [propext, Classical.choice, Quot.sound]
   build: >-
     `lake exe cache get && lake build` (Lean and Mathlib v4.35.0); the
     algebraic-space modules: `lake build FourierMukaiSpaces`; the whole library, with the
     AxiomMath theorems: `lake build FourierMukaiFull` (16 GB of memory and 16 GB of swap).
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Claude Code"
+  notes: >-
+    Statements and proofs are written by AI agents working in parallel under the direction of
+    the maintainer, who supplies the preprints and decides scope and rules (AGENTS.md).  Each
+    commit names the AI systems that contributed.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    The proofs are checked by Lean.  That the statements say what the preprints say has been
+    read by AI agents other than their authors, not by an independent person.
+    README.md, "How to check this formalization", says how a reader can judge it;
+    results/VERIFICATION.md lists the mechanical checks.
 
 assumptions:
   - name: "AxiomMath/Stacks"
@@ -77,6 +121,4 @@ assumptions:
       StacksProject/ (AxiomMath/Stacks at commit f56a316, merged from upstream);
       results/AXIOMMATH_TAGS.md
       (every Stacks tag used, with its AxiomMath declaration); results/AXIOMMATH_MAP.md
-      (fidelity audit of the definitions); results/STACKS_POLICY.md (policy);
-      the `…Inputs` and `…Discharge` modules of FourierMukai/ (tagged inputs and their
-      discharge); results/OPEN_INPUTS.md (the named hypotheses).
+      (fidelity audit of the definitions); results/STACKS_POLICY.md (policy).

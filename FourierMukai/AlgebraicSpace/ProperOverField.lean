@@ -3,13 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Dimension.Charts
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageUniformBound
+module
+
+public import FourierMukai.AlgebraicSpace.Dimension.Charts
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageUniformBound
 
 /-!
 # Proper algebraic spaces over a field
+
+A proper algebraic space over a field satisfies the finiteness conditions used in the study of its
+derived category.
 
 ## Main results
 
@@ -23,6 +28,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageUniformBound
 
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Corollary 6.5, proof.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -48,20 +55,20 @@ theorem isDecentSpace_and_isQuasiCompactSpace_and_isLocallyOfFiniteType
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hA) f.hom hf.2.1.2, hf.2.1.1⟩
 
 /-- The spectrum of a field is a Noetherian algebraic space. -/
-theorem isNoetherianSpace_fieldSpace (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsNoetherianSpace hZ (fieldSpace hS hk σ) :=
+theorem isNoetherianSpace_fieldSpace :
+    IsNoetherianSpace (fieldSpace hS hk σ) :=
   have hA : IsAffine ((BigFppfOver.toScheme B S hS).obj (fieldObject hS hk σ)) :=
     inferInstanceAs (IsAffine (Spec (.of k)))
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hA,
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ _ hA,
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ hA,
     hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) _ (Iso.refl _)
       (inferInstanceAs (IsLocallyNoetherian (Spec (.of k))))⟩
 
 /-- A proper algebraic space over a field is Noetherian. -/
-theorem isNoetherianSpace_of_isProperHom_fieldSpace (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isNoetherianSpace_of_isProperHom_fieldSpace
     {Y : AlgebraicSpaces B S hS} {f : Y ⟶ fieldSpace hS hk σ} (hf : IsProperHom f) :
-    IsNoetherianSpace hZ Y :=
-  FourierMukai.BaseChange.isNoetherianSpace_of_isProperHom hZ f (isNoetherianSpace_fieldSpace hZ) hf
+    IsNoetherianSpace Y :=
+  FourierMukai.BaseChange.isNoetherianSpace_of_isProperHom f isNoetherianSpace_fieldSpace hf
 
 end FourierMukai.AlgebraicSpace

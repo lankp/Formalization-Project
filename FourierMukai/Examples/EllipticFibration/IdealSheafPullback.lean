@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Smooth
-import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
-import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.Statements.NonVacuity
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceFlatBaseChange
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
+module
+
+public import FourierMukai.AlgebraicSpace.Smooth
+public import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import FourierMukai.Statements.NonVacuity
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceFlatBaseChange
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
 
 /-!
 # GL26 Proposition 11.4: the derived pullback of the ideal sheaf of the diagonal
@@ -21,18 +23,36 @@ spaces.  Then `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`, where
 `f' : Y ×_X T ⟶ T` is the base change, `Δ_{f'} : Y ×_X T ⟶ Y ×_X Y ×_X T` its diagonal and
 `t' : Y ×_X Y ×_X T ⟶ Y ×_X Y` the canonical morphism.
 
-## Rendering
+## Main results
+
+* `FourierMukai.Examples.Elliptic.isPullback_diagonal_cubeMap`: the diagonal of the base change is
+  the base change of the diagonal (GL26, proof of Proposition 11.4; Stacks 03KL): the square
+  `Δ_{f'} : Y ×_X T ⟶ Y ×_X Y ×_X T`, `t'`, `Δ_f`, `Y ×_X T ⟶ Y` is cartesian.
+* `FourierMukai.Examples.Elliptic.torIndependent_diagonal_cubeMap`: `Y` and `Y ×_X Y ×_X T` are
+  Tor independent over `Y ×_X Y` (along `Δ_f` and `t'`), for `f` flat: Stacks 0CTQ (AxiomMath's
+  `torIndependent_baseChange_product_of_isFlat`) for the square `(𝟙_Y, 𝟙_Y; f, f)` and the base
+  change `t`, and the symmetry of Tor independence.
+* `FourierMukai.Examples.Elliptic.nonempty_baseChangeKernel_diagCone_iso`: Proposition 11.4 for
+  the cone `C_f`, with only the hypotheses its proof uses (`f` proper and flat): `L(t')^*C_f ≅
+  C_{f'}`.
+* `FourierMukai.Examples.Elliptic.nonempty_baseChangeKernel_diagIdeal_iso`: Proposition 11.4
+  (`prop:derived_pullback_ideal_sheaf`) for `𝓘_{Δ_f} = C_f[-1]`: for `f : Y ⟶ X` proper and flat
+  and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`.
+
+## Implementation notes
+
+### Formal statements
 
 `Y ×_X Y ×_X T` is `(Y ×_X T) ×_T (Y ×_X T)` = `pullback (pullback.snd f t) (pullback.snd f t)`,
-`t'` is `Statements.cubeMap f f t` (Setup 2.20 with `Y₁ = Y₂ = Y`), and `L(t')^*K` is
-`Statements.baseChangeKernel f f t K`; `𝓘_{Δ_f}` is `diagIdeal f = C_f[-1]`
+`t'` is `IntegralTransform.cubeMap f f t` (Setup 2.20 with `Y₁ = Y₂ = Y`), and `L(t')^*K` is
+`IntegralTransform.baseChangeKernel f f t K`; `𝓘_{Δ_f}` is `diagIdeal f = C_f[-1]`
 (`FourierMukai/Examples/EllipticFibration/DiagonalIdeal.lean`), isomorphic for `f` proper to the
 ideal sheaf of `Δ_f` in degree zero (`nonempty_diagIdeal_iso`);
 `nonempty_baseChangeKernel_idealSheaf_iso` is the statement for the
 ideal sheaf itself.  The statement is an isomorphism `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`
 (`Nonempty`); `nonempty_baseChangeKernel_diagCone_iso` is the same for `C_f`.
 
-## Proof
+### Proof
 
 `Δ_f` is a closed immersion (`f` proper), and `Δ_{f'}` is the base change of `Δ_f` along `t'`
 (`isPullback_diagonal_cubeMap`, Stacks 03KL).  As `f` is flat, `Y` and `Y ×_X Y ×_X T` are Tor
@@ -45,18 +65,20 @@ separated); so the base change morphism `L(t')^*R(Δ_f)_*𝒪_Y ⟶ R(Δ_{f'})_*
 `L(t')^*𝓘_{Δ_f} ⟶ 𝓘_{Δ_{f'}}`.
 
 The statement as printed is `nonempty_baseChangeKernel_idealSheaf_iso` (for the ideal sheaf in
-degree zero);
-`nonempty_baseChangeKernel_diagIdeal_iso` is the same for `𝓘_{Δ_f} = C_f[-1]`.
-
-## Implementation notes
+degree zero); `nonempty_baseChangeKernel_diagIdeal_iso` is the same for `𝓘_{Δ_f} = C_f[-1]`.
 
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR),
 `AlgebraicGeometry.Space.TorIndependent.symm` (08IP is symmetric),
 `smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (0D6D at `𝒪`).
+
+## References
+
+* [GL26] Proposition 11.4.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03KL, 08IR, 0CTQ, 0D6D.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -81,7 +103,7 @@ Proposition 11.4; Stacks 03KL): the square
 theorem isPullback_diagonal_cubeMap :
     IsPullback (pullback.fst f t) (pullback.diagonal (pullback.snd f t)) (pullback.diagonal f)
       (cubeMap f f t) := by
-  refine ⟨⟨?_⟩, ⟨PullbackCone.IsLimit.mk _ (fun c => c.snd ≫ pullback.fst _ _) ?_ ?_ ?_⟩⟩
+  refine ⟨⟨?_⟩, ⟨PullbackCone.IsLimit.mk _ (fun c ↦ c.snd ≫ pullback.fst _ _) ?_ ?_ ?_⟩⟩
   · apply pullback.hom_ext <;> simp [cubeMap]
   · intro c
     have h := c.condition =≫ pullback.fst f f

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
-import Mathlib.AlgebraicGeometry.AffineScheme
-import StacksFrontier.AlgebraicGeometry.DerivedGlobalSections
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.EventualExtVanishing
-import StacksFrontier.AlgebraicGeometry.PseudoCoherent.RestrictExact
-import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
+module
+
+public import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
+public import Mathlib.AlgebraicGeometry.AffineScheme
+public import StacksFrontier.AlgebraicGeometry.DerivedGlobalSections
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.EventualExtVanishing
+public import StacksFrontier.AlgebraicGeometry.PseudoCoherent.RestrictExact
+public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
 
 /-!
 # The charts of the affine open subsets of a scheme: definitions
@@ -31,6 +33,8 @@ The definitions, besides those of the other `Defs` files, on which the statement
 
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry
 

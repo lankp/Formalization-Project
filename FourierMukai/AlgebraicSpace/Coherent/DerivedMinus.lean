@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.SerreClass
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
-import StacksFrontier.AlgebraicGeometry.DerivedCoherent.Basic
-import StacksFrontier.AlgebraicGeometry.DerivedCoherent.Modules
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDerivedComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedComparison
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.SerreClass
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
+public import StacksFrontier.AlgebraicGeometry.DerivedCoherent.Basic
+public import StacksFrontier.AlgebraicGeometry.DerivedCoherent.Modules
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDerivedComparison
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedComparison
 
 /-!
 # The bounded above derived category of coherent modules
@@ -34,7 +36,7 @@ cohomology.  If `X` is Noetherian, it is an equivalence ([Lan26g, Lemma 4.6]).
 * [Stacks Project, Tag 0FCL](https://stacks.math.columbia.edu/tag/0FCL)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -137,8 +139,8 @@ def cohDerivedMinusEquivCohInQcohCompIso :
       (F := (cohEquivCohInQcoh X).functor)
       (G := (cohInQcoh X).ι) (H := cohToQcoh X) (Iso.refl _))
 
-variable {X} {hZ : B.Contains (⊤_ Scheme.{u})} (hqc : IsQuasiCompactSpace B S hS X.1)
-  (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+variable {X} (hqc : IsQuasiCompactSpace B S hS X.1)
+  (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
 
 include hqc hqs
 
@@ -184,8 +186,9 @@ The coherent modules are a Serre subcategory of `Qcoh(X)` (`isSerreClass_cohInQc
 enough subobjects (`exists_cohInQcoh_epi_comp`), so the claim is AxiomMath's
 `ObjectProperty.full_faithful_essImage_minus_mapDerivedCategory` (Stacks 0FCL). -/
 @[paper Lan26g "lem:enhanced_bounded_above_equivalence"]
-theorem isEquivalence_cohToQcohDerivedMinus {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : Space.IsNoetherian B S hS hZ X.1) : (cohToQcohDerivedMinus X).IsEquivalence :=
+theorem isEquivalence_cohToQcohDerivedMinus
+    (hX : Space.IsNoetherian B S hS B.contains_terminal X.1) :
+    (cohToQcohDerivedMinus X).IsEquivalence :=
   have : Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     ⟨hX.2.2⟩
   have := full_cohDerivedMinusInclusion hX.1 hX.2.1

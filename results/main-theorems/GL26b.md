@@ -13,7 +13,7 @@ The two statements share these variables; `S'` is the $S$ of the preprint:
 
 ```lean
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
+
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'}
 ```
@@ -31,7 +31,7 @@ not a separate hypothesis.
 > (3) $E\in \operatorname{Perf}(Y_1\times_S Y_2)$.
 
 ```lean
-theorem thm_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -49,7 +49,7 @@ among them.
 > $f_2$ is Gorenstein.
 
 ```lean
-theorem thm_gorensteinness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_gorensteinness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :

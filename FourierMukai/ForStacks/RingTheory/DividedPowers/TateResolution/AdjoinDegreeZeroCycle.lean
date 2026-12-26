@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.HomologyIso
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.UniversalProperty
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.HomologyIso
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.UniversalProperty
 
 /-!
 # An exterior variable killing a cycle of degree zero
@@ -41,6 +43,8 @@ The algebra $A\langle y\rangle$ is AxiomMath's `OddVariableExtension`, with its
 exterior variable, differential graded algebra
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 open OddVariableExtension
@@ -61,12 +65,6 @@ theorem isDifferentialGradedAlgebra_adjoinOne [IsStrictlyGradedComm 𝒜] {z : A
     IsDifferentialGradedAlgebra (grade 𝒜 1) (oddExtensionDifferential 𝒜 dA 1 z) :=
   oddExtensionDifferential_isDGA 𝒜 dA 1 one_pos odd_one z hz
     (IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := dA) hz)
-
-/-- The piece of degree `n` of $A\langle y\rangle$: the elements $a + b y$ with `a` of degree `n`
-and `b` of degree `n - 1`, zero for `n = 0`. -/
-theorem mem_grade_one_iff {n : ℕ} {y : OddVariableExtension 𝒜 1} :
-    y ∈ grade 𝒜 1 n ↔ (coefficients 𝒜 1 y).1 ∈ 𝒜 n ∧ (coefficients 𝒜 1 y).2 ∈ shiftGrade 𝒜 1 n :=
-  mem_grade_coefficients_iff 𝒜 1 n y
 
 end Coefficients
 
@@ -127,17 +125,15 @@ theorem adjoinOneMap_generator (hθ : ∀ n, ∀ a ∈ 𝒜 n, θ a ∈ ℬ n) :
 theorem adjoinOneMap_mem_grade (hθ : ∀ n, ∀ a ∈ 𝒜 n, θ a ∈ ℬ n) {n : ℕ}
     {y : OddVariableExtension 𝒜 1} (hy : y ∈ grade 𝒜 1 n) :
     adjoinOneMap hθ y ∈ grade ℬ 1 n := by
-  rw [mem_grade_one_iff] at hy ⊢
+  rw [mem_grade_coefficients_iff] at hy ⊢
   rw [coefficients_adjoinOneMap]
   refine ⟨hθ n _ hy.1, ?_⟩
   cases n with
   | zero =>
     have := hy.2
-    rw [shiftGrade_of_lt 𝒜 1 one_pos, Submodule.mem_bot] at this
+    rw [ite_eq_right one_pos.not_ge, Submodule.mem_bot] at this
     rw [this, map_zero]
     exact zero_mem _
-  | succ n =>
-    exact (mem_shiftGrade_iff_of_eq_add rfl).mpr
-      (hθ n _ ((mem_shiftGrade_iff_of_eq_add rfl).mp hy.2))
+  | succ n => simpa using hθ n _ (by simpa using hy.2)
 
 end DividedPowers.TateResolution

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangePrincipal
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangePrincipal
 
 /-!
 # The periodic resolution of the dual numbers over their tensor square
@@ -27,6 +29,8 @@ annihilator of `x + y` is `(x - y)`, and `… → S → S → S → R → 0`, wi
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory Polynomial DerivedCategory
 
@@ -54,6 +58,38 @@ theorem exists_algEquiv_tensor_polynomial (k : Type u) [Field k] :
     ext i
     fin_cases i <;> simp [f, g]
   exact ⟨.ofAlgHom f g h₁ h₂, by simp [f], by simp [f]⟩
+
+/-- Let `a` and `b` be nonunits of the local ring `S = R ⊗[k] R` which generate each other's
+annihilators, and let `a` generate the kernel of the multiplication `S → R`.  The complex
+`… → S → S → S`, with the multiplications by `a` and `b` in turn, is a resolution of the diagonal
+bimodule `R`, augmented by the multiplication, and its differentials have image in
+$\mathfrak m S$. -/
+lemma exists_minimalResolution_diagonalModule {k R : Type u} [CommRing k] [CommRing R] [Algebra k R]
+    [IsLocalRing (R ⊗[k] R)] {a b : R ⊗[k] R} (hab : a * b = 0)
+    (ha : ∀ z, a * z = 0 → z ∈ Ideal.span {b}) (hb : ∀ z, b * z = 0 → z ∈ Ideal.span {a})
+    (ha' : ¬ IsUnit a) (hb' : ¬ IsUnit b)
+    (h : RingHom.ker (Algebra.TensorProduct.lmul' k (S := R)) = Ideal.span {a}) :
+    ∃ (F : ChainComplex (ModuleCat.{u} (R ⊗[k] R)) ℕ) (e : ∀ n, F.X n ≃ₗ[R ⊗[k] R] R ⊗[k] R)
+      (π : F ⟶ (ChainComplex.single₀ _).obj (diagonalModule k R)),
+      (∀ (n : ℕ) (z : F.X (n + 1)),
+        e n (F.d (n + 1) n z) = (if Even n then a else b) * e (n + 1) z) ∧
+      (∀ z : R ⊗[k] R, (show R from π.f 0 ((e 0).symm z)) = Algebra.TensorProduct.lmul' k z) ∧
+      QuasiIso π ∧
+      ∀ n, LinearMap.range (F.d (n + 1) n).hom ≤
+        IsLocalRing.maximalIdeal (R ⊗[k] R) • (⊤ : Submodule (R ⊗[k] R) (F.X n)) := by
+  let F := ModuleCat.alternatingResolution hab ha hb
+  let j := quotientIsoDiagonalModule h
+  refine ⟨F.complex, fun _ ↦ LinearEquiv.refl _ _, F.π ≫ (ChainComplex.single₀ _).map j.hom,
+    fun n z ↦ ?_, fun z ↦ ?_, (quasiIso_iff_comp_right _ _).2 F.quasiIso,
+    ModuleCat.range_alternatingResolution_d_le hab _ _ ha' hb'⟩
+  · split_ifs with hn
+    · exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+        (ModuleCat.alternatingComplex_d_even hab hn)) z
+    · exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+        (ModuleCat.alternatingComplex_d_odd hab (Nat.not_even_iff_odd.1 hn))) z
+  · refine (congrArg (fun f : ModuleCat.of (R ⊗[k] R) (R ⊗[k] R) ⟶ _ ↦ j.hom.hom (f.hom z))
+      (ModuleCat.alternatingComplexπ_f_zero hab)).trans ?_
+    exact (diagonalModuleEquiv_smul z _).trans (mul_one _)
 
 section Example
 
@@ -157,10 +193,6 @@ theorem exists_minimalResolution_of_ker_eq_span_X_sq :
   have hny : IsNilpotent ((1 : R) ⊗ₜ[k] φ X) := ⟨2, (pow_two _).trans hy⟩
   have hL := isLocalRing_tensor_of_ker_eq_span_X_sq hφ hker
   have hX : (X : k[X]) ^ 2 ∈ k[X]⁰ := mem_nonZeroDivisors_of_ne_zero (pow_ne_zero 2 X_ne_zero)
-  let F := ModuleCat.alternatingResolution hab (fun z ↦ (ha z).1) (fun z ↦ (hb z).1)
-  let j := quotientIsoDiagonalModule (k := k) (R := R)
-    (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top
-      (adjoin_map_X_eq_top hφ))
   refine ⟨exists_algEquiv_tensor_polynomial k, X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k,
     Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X,
     ⟨diagonalBaseChangeIsoDouble (.ofSurjective φ hφ)
@@ -168,22 +200,13 @@ theorem exists_minimalResolution_of_ker_eq_span_X_sq :
       (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X) ?_⟩,
     ⟨(Algebra.Extension.equivCotangent (P := .ofSurjective φ hφ) (f := (X : k[X]) ^ 2)
       hX hker).symm⟩,
-    ha, hb, hL, F.complex, fun _ ↦ LinearEquiv.refl _ _,
-    F.π ≫ (ChainComplex.single₀ _).map j.hom, fun n z ↦ ?_, fun z ↦ ?_,
-    (quasiIso_iff_comp_right _ _).2 F.quasiIso,
-    ModuleCat.range_alternatingResolution_d_le hab _ _
+    ha, hb, hL, exists_minimalResolution_diagonalModule hab (fun z ↦ (ha z).1) (fun z ↦ (hb z).1)
       ((Commute.all _ _).isNilpotent_sub hnx hny).not_isUnit
-      ((Commute.all _ _).isNilpotent_add hnx hny).not_isUnit⟩
-  · refine (map_sub _ _ _).trans (congrArg₂ (· - ·)
-      (congrArg (φ X ⊗ₜ[k] ·) (map_one φ)) (congrArg (· ⊗ₜ[k] φ X) (map_one φ)))
-  · split_ifs with hn
-    · exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (ModuleCat.alternatingComplex_d_even hab hn)) z
-    · exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (ModuleCat.alternatingComplex_d_odd hab (Nat.not_even_iff_odd.1 hn))) z
-  · refine (congrArg (fun f : ModuleCat.of (R ⊗[k] R) (R ⊗[k] R) ⟶ _ ↦ j.hom.hom (f.hom z))
-      (ModuleCat.alternatingComplexπ_f_zero hab)).trans ?_
-    exact (diagonalModuleEquiv_smul z _).trans (mul_one _)
+      ((Commute.all _ _).isNilpotent_add hnx hny).not_isUnit
+      (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top
+        (adjoin_map_X_eq_top hφ))⟩
+  exact (map_sub _ _ _).trans (congrArg₂ (· - ·)
+    (congrArg (φ X ⊗ₜ[k] ·) (map_one φ)) (congrArg (· ⊗ₜ[k] φ X) (map_one φ)))
 
 end Example
 

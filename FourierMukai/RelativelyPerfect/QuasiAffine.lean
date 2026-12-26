@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
-import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+public import FourierMukai.RelativelyPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
+public import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
 
 /-!
 # GL26 Lemma 4.4 (`lem:quasi_affine_reflects_boundedness`) over algebraic spaces
@@ -21,7 +23,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`,
 `Rf_*E ∈ D^b_qc(X)` implies `E ∈ D^b_qc(Y)`.
 
-## What is proved
+## Main results
 
 "`Rf_*` reflects boundedness on `D_qc(Y)`" is `PushReflectsBounded f`.
 
@@ -33,7 +35,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `pushReflectsBounded_of_isQuasiAffineHom`: **Lemma 4.4** as stated (see "Lemma 4.4 as
   stated").
 
-## Lemma 4.4 as stated
+## Implementation notes
+
+### Lemma 4.4 as stated
 
 The canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a quasi-affine morphism
 (Stacks 081X, 086S; AxiomMath's `directImageSpec`, `toDirectImageSpec`,
@@ -41,7 +45,7 @@ The canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a qua
 `j = (toDirectImageSpec f).left` and `p` the structure morphism of `directImageSpec f`, and apply
 `pushReflectsBounded_comp_of_factorization` (`pushReflectsBounded_of_isQuasiAffineHom`).
 
-## Proof
+### Proof
 
 *Affine `p`.*  On `D_qc(P)`, `Rp_*` preserves `D^{≤ n}` (Stacks 08F7/073H,
 `AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`, applied to `Rp_*` as a
@@ -60,12 +64,10 @@ with cohomology sheaves (`j` is étale), so `Rj_*E ∈ D^b_qc` gives `E ≅ Lj^*
 
 *Factorization.*  `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E) and `Rj_*E ∈ D_qc(P)` (Stacks 08FA).
 
-## Rendering
+### Formal statements
 
 `pushReflectsBounded_comp_of_factorization` needs no quasi-compactness or quasi-separatedness of
 `Y`, `X`.
-
-## Implementation notes
 
 The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
@@ -74,9 +76,15 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherent
 `AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`.
+
+## References
+
+* [GL26] Lemma 4.4.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 06UQ, 073H, 081X, 086S, 08F7, 08FA,
+  0D6E, 0E4R.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
   CategoryTheory.Triangulated AlgebraicGeometry AlgebraicGeometry.Space
@@ -84,7 +92,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 namespace FourierMukai.RelativelyPerfect
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -169,17 +176,17 @@ theorem pushReflectsBounded_of_isAffineHom
   have : (Dqc P).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc P
   have htr' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K →
       Dqc P ((DerivedCategory.TStructure.t.truncLE n).obj K) ∧
-        Dqc P ((DerivedCategory.TStructure.t.truncGT n).obj K) := fun K n hK =>
+        Dqc P ((DerivedCategory.TStructure.t.truncGT n).obj K) := fun K n hK ↦
     have h₁ := AlgebraicGeometry.Space.qcohDerived_truncLE (X := P.1) (hX := P.2) K n hK
     ⟨h₁, (Dqc P).ext_of_isTriangulatedClosed₃
       ((DerivedCategory.TStructure.t.triangleLEGT n).obj K)
       (DerivedCategory.TStructure.t.triangleLEGT_distinguished n K) h₁ hK⟩
   have hle' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K → K.IsLE n → ((push p).obj K).IsLE n :=
-    fun K n hK hn => isLE_push_of_isAffineHom p hp K hK n hn
+    fun K n hK hn ↦ isLE_push_of_isAffineHom p hp K hK n hn
   have hge' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K → K.IsGE n → ((push p).obj K).IsGE n :=
-    fun K n _ hn => isGE_push p K n hn
+    fun K n _ hn ↦ isGE_push p K n hn
   have hzero : ∀ K : D B S hS P, Dqc P K → IsZero ((push p).obj K) → IsZero K :=
-    fun K hK hz => AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom
+    fun K hK hz ↦ AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom
       B S hS p hp K hK hz
   exact (Perfectness.dbqc_iff _).2 ⟨⟨a, b,
     isGE_of_isGE_obj DerivedCategory.TStructure.t DerivedCategory.TStructure.t (push p) (Dqc P)
@@ -204,8 +211,8 @@ theorem pushReflectsBounded_of_isOpenImmersion {Y P : AlgebraicSpaces B S hS} (j
         E)
   refine Perfectness.dbqc_of_iso (asIso ((pullPushAdj j).counit.app E)) ?_
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := h
-  exact ⟨⟨⟨a, fun i hi => WeakApproximability.isZero_homology_pull_of_isEtale j hét _ i (ha i hi)⟩,
-    ⟨b, fun i hi => WeakApproximability.isZero_homology_pull_of_isEtale j hét _ i (hb i hi)⟩⟩,
+  exact ⟨⟨⟨a, fun i hi ↦ WeakApproximability.isZero_homology_pull_of_isEtale j hét _ i (ha i hi)⟩,
+    ⟨b, fun i hi ↦ WeakApproximability.isZero_homology_pull_of_isEtale j hét _ i (hb i hi)⟩⟩,
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j _ hq⟩
 
 /-! ### Lemma 4.4 -/
@@ -238,8 +245,8 @@ Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of quasi-comp
 algebraic spaces. If $E\in D_{\operatorname{qc}}(Y)$ satisfies $\mathbf{R}f_\ast E \in
 D^b_{\operatorname{qc}}(X)$, then $E\in D^b_{\operatorname{qc}}(Y)$. -/
 @[paper GL26 "lem:quasi_affine_reflects_boundedness"]
-theorem pushReflectsBounded_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : Duality.IsQcqsHom hZ f)
+theorem pushReflectsBounded_of_isQuasiAffineHom
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : Duality.IsQcqsHom f)
     (_hXqc : IsQuasiCompactSpace B S hS X.1) (hfqa : AlgebraicSpace.IsQuasiAffineHom f) :
     PushReflectsBounded f := by
   have hfqc : IsQuasiCompact B S hS f.hom := hf.qc
@@ -254,8 +261,7 @@ theorem pushReflectsBounded_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u
     isQuasiSeparated_of_isSeparated B S hS
       (isSeparated_of_isAffineHom B S hS P.obj.hom.hom P.obj.left.2 X.2 hp)
   have hcomp : IsQuasiCompact B S hS (j.hom ≫ P.obj.hom.hom) := by
-    change IsQuasiCompact B S hS (j ≫ P.obj.hom).hom
-    rw [hw]
+    rw [← ObjectProperty.FullSubcategory.comp_hom, hw]
     exact hfqc
   have hjqc : IsQuasiCompact B S hS j.hom :=
     isQuasiCompact_of_comp_of_isQuasiSeparated B S hS j.hom P.obj.hom.hom Y.2 X.2 hcomp hpqs

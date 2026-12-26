@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
 /-!
 # The truncation triangle of a complex in the image of a full exact functor
@@ -17,6 +19,8 @@ to the image under `F` of a complex, the truncation triangle of `X` splits.
 
 * `CategoryTheory.Functor.exists_section_twoStepTriangle_of_iso_mapDerivedCategory`
 -/
+
+public section
 
 open CategoryTheory Category DerivedCategory
 
@@ -53,30 +57,27 @@ theorem exists_section_twoStepTriangle_of_iso_mapDerivedCategory [F.Full] {P : C
   let j := (F.mapDerivedCategorySingleFunctor 0).app P
   let g : P ⟶ (homologyFunctor C₁ 0).obj K :=
     F.preimage (h₀.inv ≫ (homologyFunctor C₂ 0).map e.hom ≫ ρ.hom.app K)
-  have hg : F.map g = h₀.inv ≫ (homologyFunctor C₂ 0).map e.hom ≫ ρ.hom.app K := F.map_preimage _
   obtain ⟨f, hf⟩ := (bijective_homologyFromSingle_of_projective P K 0).2 g
   have hf' : (homologyFunctor C₁ 0).map f = σ.hom.app P ≫ g := by
     rw [← hf]
     exact (Iso.hom_inv_id_app_assoc σ P _).symm
   let m : X ⟶ (singleFunctor C₂ 0).obj (F.obj P) := (twoStepTriangle X h₀ h₁).mor₂
   let H := homologyFunctor C₂ 0
-  have n₁ : (homologyFunctor C₂ 0).map (D.map f) ≫ ρ.hom.app K =
-      ρ.hom.app _ ≫ F.map ((homologyFunctor C₁ 0).map f) := ρ.hom.naturality f
   have n₂ : (homologyFunctor C₂ 0).map j.hom ≫ σ'.hom.app (F.obj P) =
       ρ.hom.app _ ≫ F.map (σ.hom.app P) :=
     F.homologyFunctor_map_mapDerivedCategorySingleFunctor_hom_app 0 P
-  have n₃ : H.map m ≫ σ'.hom.app (F.obj P) = h₀.hom :=
-    homologyFunctor_map_twoStepTriangle_mor₂ X h₀ h₁
   have key : H.map ((j.inv ≫ D.map f ≫ e.inv) ≫ m) = H.map (𝟙 _) := by
     rw [← cancel_mono (σ'.hom.app (F.obj P)), H.map_comp, H.map_comp, H.map_comp, H.map_id, assoc,
       assoc, assoc, ← assoc (H.map e.inv), ← assoc (H.map (D.map f)), ← assoc (H.map j.inv)]
     refine exists_section_diagram (H.map j.inv) (H.map j.hom) (H.map (D.map f)) (H.map e.inv)
       (H.map e.hom) (H.map m) (σ'.hom.app (F.obj P)) (ρ.hom.app _) (ρ.hom.app K)
-      (F.map (σ.hom.app P)) (F.map g) h₀.hom h₀.inv ?_ ?_ h₀.inv_hom_id hg ?_ n₂ n₃
+      (F.map (σ.hom.app P)) (F.map g) h₀.hom h₀.inv ?_ ?_ h₀.inv_hom_id
+      (F.map_preimage _) ?_ n₂
+      (homologyFunctor_map_twoStepTriangle_mor₂ X h₀ h₁)
     · rw [← H.map_comp, j.inv_hom_id, H.map_id]
     · rw [← H.map_comp, e.hom_inv_id, H.map_id]
     · rw [← F.map_comp, ← hf']
-      exact n₁
+      exact ρ.hom.naturality f
   exact ⟨j.inv ≫ D.map f ≫ e.inv, hom_ext_of_homologyFunctor_map
     (X := (singleFunctor C₂ 0).obj (F.obj P)) (Y := (singleFunctor C₂ 0).obj (F.obj P)) 0 key⟩
 

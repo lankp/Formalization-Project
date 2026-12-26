@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Topology.KrullDimension
-import Mathlib.Topology.NoetherianSpace
+module
+
+public import Mathlib.Topology.KrullDimension
+public import Mathlib.Topology.NoetherianSpace
 
 /-!
 # Closed points of a Noetherian space of dimension one
@@ -17,6 +19,8 @@ but finitely many closed points.
 * `TopologicalSpace.NoetherianSpace.finite_setOf_isClosed_singleton_notMem`: the set of the closed
   points outside a nonempty open subset is finite.
 -/
+
+public section
 
 open TopologicalSpace
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.Mates.Monoidal
-import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
-import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
-import StacksFrontier.CategoryTheory.Monoidal.ExactPairingOfTensorHomDiagonal
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.Mates.Monoidal
+public import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+public import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+public import StacksFrontier.CategoryTheory.Monoidal.ExactPairingOfTensorHomDiagonal
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
 /-!
 # Perfect objects are dualizable (Stacks 0FPU), over an algebraic space
@@ -26,7 +28,7 @@ Stacks 08JJ *together with their compatibility with the tensor–Hom adjunctions
 that `B^∨ = R𝓗om(B, 𝒪_X)` is a dual of `B` in the symmetric monoidal category `D_qc(X)`
 (Stacks 0FPU).
 
-## What is proved
+## Main definitions
 
 For an algebraic space `X` and a perfect object `E` of `D(𝒪_X)`, with `E^∨ = R𝓗om(E, 𝒪_X)`
 (`AlgebraicSpace.dual`, AxiomMath's `smallEtaleDerivedDual`):
@@ -41,7 +43,9 @@ For an algebraic space `X` and a perfect object `E` of `D(𝒪_X)`, with `E^∨ 
 The pairing `(E^∨, E)` follows by the symmetry of `⊗^L` (Mathlib's
 `BraidedCategory.exactPairing_swap` for `symmetricD`, `symmetricDqc`).
 
-## Proof
+## Implementation notes
+
+### Proof
 
 The pairing in `D(𝒪_X)` is AxiomMath's `smallEtaleDerivedDualExactPairing` (Stacks 0FPU): the
 tensor–Hom diagonal `E ⊗^L R𝓗om(E, 𝒪) ⟶ R𝓗om(E, E ⊗^L 𝒪)` is invertible for `E` perfect (Stacks
@@ -49,20 +53,23 @@ tensor–Hom diagonal `E ⊗^L R𝓗om(E, 𝒪) ⟶ R𝓗om(E, E ⊗^L 𝒪)` is
 `ExactPairing.ofFullyFaithful`), which gives the pairing in `D_qc(X) ⊆ D(𝒪_X)`, for the monoidal
 structure `monoidalDqc`.
 
-## Implementation notes
-
 The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedDualExactPairing` (Stacks
 0FPU) and, for `D_qc`, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5)
 and `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A).
 
-## Non-vacuity
+### Non-vacuity
 
 The zero object is perfect (`AlgebraicSpace.Perf_of_isZero`) and lies in `D_qc(X)`
 (`AlgebraicSpace.Dqc_of_isZero`);
 `FourierMukaiExamples/RelativelyQuasiPerfect/UpperShriekPullback.lean`.
+
+## References
+
+* [GL26] Proposition 5.12.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F5, 08J8, 08JJ, 0A8A, 0E4Q, 0FPU.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite

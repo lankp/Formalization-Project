@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Analysis.Asymptotics.Arith
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.Asymptotics.Arith
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Sequences whose first differences grow polynomially
@@ -26,6 +28,8 @@ A real sequence whose first differences are $O(m^d)$ is $O(m^{d+1})$.
 
 asymptotics, forward difference, polynomial growth
 -/
+
+public section
 
 namespace Asymptotics
 

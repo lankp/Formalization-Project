@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedDerivedPullbackQuasicoherent
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedDerivedPullbackQuasicoherent
 
 /-!
 # The complex of a module on a scheme, on the algebraic space it represents
@@ -21,7 +23,7 @@ of a module `L` on `T`; it holds definitions only.
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory
 

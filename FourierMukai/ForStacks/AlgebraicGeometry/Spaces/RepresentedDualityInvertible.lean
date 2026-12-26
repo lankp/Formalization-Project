@@ -3,13 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedInvertible
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
-import StacksFrontier.AlgebraicGeometry.Modules.DerivedMonoidalInstanceIndependence
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedInvertible
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
+public import StacksFrontier.AlgebraicGeometry.Modules.DerivedMonoidalInstanceIndependence
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
 
 /-!
 # Invertible objects and the equivalence of Stacks 071Q
+
+For an affine scheme `T` with associated algebraic space `h_T`, an object of `D_QCoh(𝒪_T)` is
+invertible if and only if the corresponding object of `D_QCoh(𝒪_{h_T})` is.
 
 ## Main results
 
@@ -21,7 +26,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSq
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 

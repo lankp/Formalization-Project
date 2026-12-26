@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
-import Mathlib.Algebra.Category.ModuleCat.Biproducts
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
-import Mathlib.Algebra.Module.SpanRankOperations
-import Mathlib.RingTheory.Ideal.Cotangent
-import Mathlib.RingTheory.RegularLocalRing.Defs
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
+public import Mathlib.Algebra.Module.SpanRankOperations
+public import Mathlib.RingTheory.Ideal.Cotangent
+public import Mathlib.RingTheory.RegularLocalRing.Defs
 
 /-!
 # Betti numbers over a local ring whose maximal ideal has square zero
@@ -27,6 +29,8 @@ $\mathfrak m\cong k^e$, so the Betti numbers of `k` are $\beta_n=e^n$.
 
 Betti number, local ring, square zero
 -/
+
+public section
 
 universe u
 
@@ -51,6 +55,36 @@ theorem length_ext_zero_residueField :
     isSimpleModule_iff_quot_maximal.2 ⟨maximalIdeal R, inferInstance, ⟨LinearEquiv.refl R _⟩⟩
   rw [(Ext.linearEquiv₀ (R := R)).length_eq, ModuleCat.homLinearEquiv.length_eq,
     (LinearEquiv.ofBijective f hf).length_eq, Module.length_eq_one]
+
+/-- For an exact sequence $0\to X\to R\to k\to0$, the connecting maps
+$\operatorname{Ext}^n(X,k)\to\operatorname{Ext}^{n+1}(k,k)$ are bijective. -/
+private theorem bijective_precompOfLinear_extClass {X : ModuleCat.{u} R}
+    {i : X ⟶ ModuleCat.of R R} {p : ModuleCat.of R R ⟶ ModuleCat.of R (ResidueField R)}
+    {hip : i ≫ p = 0} (hS : (ShortComplex.mk i p hip).ShortExact) (n : ℕ) :
+    Function.Bijective (hS.extClass.precompOfLinear R (ModuleCat.of R (ResidueField R))
+      (add_comm 1 n)) := by
+  let k := ModuleCat.of R (ResidueField R)
+  have hi (y : X) : i y ∈ maximalIdeal R := by
+    let q : R →ₗ[R] ResidueField R := p.hom
+    have hq (r : R) : q r = residue R r * q 1 := by
+      calc q r = q (r • 1) := by rw [smul_eq_mul, mul_one]
+        _ = residue R r * q 1 := (q.map_smul r 1).trans (Algebra.smul_def _ _)
+    obtain ⟨r, hr⟩ : ∃ r, q r = 1 := (ModuleCat.epi_iff_surjective p).1 hS.epi_g 1
+    have h1 : q 1 ≠ 0 := fun h ↦ one_ne_zero (α := ResidueField R) (by rw [← hr, hq, h, mul_zero])
+    refine (residue_eq_zero_iff _).1 ((mul_eq_zero.1 ?_).resolve_right h1)
+    rw [← hq]
+    exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hip) y
+  refine ⟨(injective_iff_map_eq_zero _).2 fun x hx ↦ ?_, fun x ↦
+    Ext.contravariant_sequence_exact₃ hS k x (Ext.eq_zero_of_projective _) (add_comm 1 n)⟩
+  obtain ⟨y, rfl⟩ := Ext.contravariant_sequence_exact₁ hS k x (add_comm 1 n) hx
+  rcases n with _ | n
+  · obtain ⟨g, rfl⟩ := (Ext.mk₀_bijective _ _).surjective y
+    rw [Ext.mk₀_comp_mk₀, show i ≫ g = 0 from ?_, Ext.mk₀_zero]
+    ext z
+    change g (i z) = 0
+    rw [← mul_one (i z), ← smul_eq_mul, map_smul, Algebra.smul_def]
+    exact mul_eq_zero_of_left ((residue_eq_zero_iff _).2 (hi z)) _
+  · rw [Ext.eq_zero_of_projective y, Ext.comp_zero]
 
 /-- If $\mathfrak m\cong k^e$, then $\operatorname{Ext}^{n+1}(k,k)$ has `e` times the length of
 $\operatorname{Ext}^n(k,k)$. -/
@@ -79,21 +113,8 @@ theorem length_ext_succ_residueField {e : ℕ}
           (ModuleCat.mono_iff_injective _).2 (Subtype.val_injective.comp φ.injective)
         exact mono_comp _ _
       epi_g := (ModuleCat.epi_iff_surjective _).2 residue_surjective }
-  have : Projective (ModuleCat.of R R) :=
-    ModuleCat.projective_of_free (Module.Basis.singleton Unit R)
   let δ := hS.extClass.precompOfLinear R k (add_comm 1 n)
-  have hδ : Function.Bijective δ := by
-    refine ⟨(injective_iff_map_eq_zero δ).2 fun x hx ↦ ?_, fun x ↦
-      Ext.contravariant_sequence_exact₃ hS k x (Ext.eq_zero_of_projective _) (add_comm 1 n)⟩
-    obtain ⟨y, rfl⟩ := Ext.contravariant_sequence_exact₁ hS k x (add_comm 1 n) hx
-    rcases n with _ | n
-    · obtain ⟨g, rfl⟩ := (Ext.mk₀_bijective _ _).surjective y
-      rw [Ext.mk₀_comp_mk₀, show i ≫ g = 0 from ?_, Ext.mk₀_zero]
-      ext z
-      change g (i z) = 0
-      rw [← mul_one (i z), ← smul_eq_mul, map_smul, Algebra.smul_def]
-      exact mul_eq_zero_of_left ((residue_eq_zero_iff _).2 (hi' z)) _
-    · rw [Ext.eq_zero_of_projective y, Ext.comp_zero]
+  have hδ : Function.Bijective δ := bijective_precompOfLinear_extClass hS n
   let β : Ext.{u} (⨁ X) k n ≃ₗ[R] (Fin e → Ext.{u} k k n) :=
     { Ext.biproductAddEquiv (biproduct.isBilimit X) k n with
       map_smul' := fun r x ↦ funext fun j ↦ Ext.comp_smul _ _ (zero_add n) _ }
@@ -118,6 +139,6 @@ theorem bettiNumber_residueField_of_sq_eq_bot [IsNoetherianRing R] (h : maximalI
     induction n with
     | zero => rw [length_ext_zero_residueField, pow_zero, Nat.cast_one]
     | succ n ih => rw [length_ext_succ_residueField φ, ih, pow_succ', Nat.cast_mul]
-  rw [bettiNumber, hlen, ENat.toNat_natCast]
+  exact bettiNumber_eq_of_length_eq hlen
 
 end IsLocalRing

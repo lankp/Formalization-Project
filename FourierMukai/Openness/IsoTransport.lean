@@ -3,14 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Basic
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.Mates.MonoidalPull
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.AlgebraicSpace.Supported.Basic
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.Openness.Restriction
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.Supported.Basic
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.IntegralTransform.Basic
+public import FourierMukai.Mates.MonoidalPull
+public import FourierMukai.Openness.Restriction
+public import FourierMukai.RelativelyPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.IsomorphismLocusOnBase
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # Derived pullback along an isomorphism; integral transforms of isomorphic spans
@@ -18,18 +21,28 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 Used in GL26 §12 (`sec:loci`), over algebraic spaces ("pseudofunctoriality identifies the fibre
 kernels").
 
+## Main definitions
+
 * `pullEquivalence e`: for an isomorphism `e : X ≅ Y` of algebraic spaces, `Le^* : D(Y) ⥤ D(X)`
   is an equivalence with inverse `L(e⁻¹)^*` (Stacks 0D6D: the composition and unit isomorphisms
   of `L(-)^*`).  `pushIsoPull e : Re_* ≅ L(e⁻¹)^*` (uniqueness of right adjoints).
-* `dqc_pull_iso_iff`, `dbCoh_pull_iso_iff`: `Le^*` preserves and reflects `D_qc` and `D^b_coh`.
-* `fFOrEquivOn_spanTransform_iff`: consequently "fully faithful (an equivalence) on `D_qc`, on
-  `D^b_coh`" is invariant under isomorphisms of spans.
 * `spanTransformIso`: for spans `A₁ ⟵ W ⟶ A₂`, `A₁' ⟵ W' ⟶ A₂'`, isomorphisms `φ_i : A_i' ≅ A_i`,
   `ψ : W' ≅ W` commuting with the legs, and kernels `K' ≅ Lψ^*K`, the integral transforms satisfy
   `Φ'_{K'} ≅ L(φ₁⁻¹)^* ⋙ Φ_K ⋙ Lφ₂^*`.
+
+## Main results
+
+* `dqc_pull_iso_iff`: `Le^*` preserves and reflects `D_qc`; `dbCoh_pull_iso`: it preserves
+  `D^b_coh`.
+* `fFOrEquivOn_spanTransform_iff`: consequently "fully faithful (an equivalence) on `D_qc`, on
+  `D^b_coh`" is invariant under isomorphisms of spans.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 08F4, 08H4, 0D6D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -60,10 +73,10 @@ variable {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
 def pullEquivalence : D B S hS Y ≌ D B S hS X :=
   CategoryTheory.Equivalence.mk (pull e.hom) (pull e.inv)
     (((BaseChange.pullPseudofunctor B S hS).pullId Y).symm ≪≫
-      eqToIso (congrArg (fun f => pull f) e.inv_hom_id.symm) ≪≫
+      eqToIso (congrArg (fun f ↦ pull f) e.inv_hom_id.symm) ≪≫
         BaseChange.pullComp B S hS e.inv e.hom)
     ((BaseChange.pullComp B S hS e.hom e.inv).symm ≪≫
-      eqToIso (congrArg (fun f => pull f) e.hom_inv_id) ≪≫
+      eqToIso (congrArg (fun f ↦ pull f) e.hom_inv_id) ≪≫
         (BaseChange.pullPseudofunctor B S hS).pullId X)
 
 instance : (pull e.hom).IsEquivalence := (pullEquivalence e).isEquivalence_functor
@@ -87,21 +100,17 @@ theorem isFlatHom_of_iso : IsFlatHom e.hom :=
   have : IsIso e.hom.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map e.hom))
   isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS e.hom.hom)
 
-/-- An isomorphism of algebraic spaces is surjective on points. -/
+/-- An isomorphism of algebraic spaces is surjective on points (AxiomMath's
+`AlgebraicGeometry.Space.isSurjective_of_isIso`). -/
 theorem isSurjective_of_iso : IsSurjective B S hS e.hom.hom := by
-  change Function.Surjective (pointsMap B S hS X.1 e.hom.hom)
-  intro a
-  refine ⟨pointsMap B S hS Y.1 e.inv.hom a, ?_⟩
-  have h := congrArg (fun m : Y.1 ⟶ Y.1 => pointsMap B S hS Y.1 m a)
-    (congrArg (fun m : Y ⟶ Y => m.hom) e.inv_hom_id)
-  simpa only [ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp, Function.comp_apply,
-    ObjectProperty.FullSubcategory.id_hom, pointsMap_id, id] using h
+  have : IsIso e.hom.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map e.hom))
+  exact isSurjective_of_isIso B S hS e.hom.hom
 
 /-- `Le^*` preserves and reflects `D_qc` (Stacks 08F4). -/
 theorem dqc_pull_iso_iff (E : D B S hS Y) :
     Dqc X ((pull e.hom).obj E) ↔ Dqc Y E :=
   have : (Dqc Y).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc Y
-  ⟨fun h => (Dqc Y).prop_of_iso (pullInvPullIso e E)
+  ⟨fun h ↦ (Dqc Y).prop_of_iso (pullInvPullIso e E)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.inv _ h),
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.hom E⟩
 
@@ -125,9 +134,9 @@ def pullTensorFlipIso (ψ : W' ⟶ W) (K : D B S hS W) (K' : D B S hS W')
     (κ : K' ≅ (pull ψ).obj K) :
     pull ψ ⋙ (tensor W').flip.obj K' ≅ (tensor W).flip.obj K ⋙ pull ψ :=
   NatIso.ofComponents
-    (fun M => ((tensor W').obj ((pull ψ).obj M)).mapIso κ ≪≫
+    (fun M ↦ ((tensor W').obj ((pull ψ).obj M)).mapIso κ ≪≫
       (RelativelyPerfect.pullTensorIso ψ M K).symm)
-    (fun {M M'} f => by
+    (fun {M M'} f ↦ by
       simp only [Functor.comp_map, Functor.flip_obj_map, Iso.trans_hom, Functor.mapIso_hom,
         Iso.symm_hom, Category.assoc]
       rw [← Category.assoc, ← NatTrans.naturality, Category.assoc]
@@ -150,12 +159,12 @@ def spanTransformIso (p : W ⟶ A₁) (q : W ⟶ A₂) (K : D B S hS W) (p' : W'
     rw [← hq, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   -- `Lp'^* ≅ L(φ₁⁻¹)^* ⋙ Lp^* ⋙ Lψ^*`
   let s₁ : pull p' ≅ pull φ₁.inv ⋙ pull p ⋙ pull ψ.hom :=
-    eqToIso (congrArg (fun f => pull f) hp') ≪≫
+    eqToIso (congrArg (fun f ↦ pull f) hp') ≪≫
       BaseChange.pullComp B S hS (ψ.hom ≫ p) φ₁.inv ≪≫
         isoWhiskerLeft (pull φ₁.inv) (BaseChange.pullComp B S hS ψ.hom p)
   -- `Rq'_* ≅ Rψ_* ⋙ Rq_* ⋙ R(φ₂⁻¹)_*`
   let s₂ : push q' ≅ (push ψ.hom ⋙ push q) ⋙ push φ₂.inv :=
-    eqToIso (congrArg (fun f => push f) hq') ≪≫
+    eqToIso (congrArg (fun f ↦ push f) hq') ≪≫
       (BaseChange.pullPushData B S hS).pushComp (ψ.hom ≫ q) φ₂.inv ≪≫
         isoWhiskerRight ((BaseChange.pullPushData B S hS).pushComp ψ.hom q) (push φ₂.inv)
   -- `Lψ^* ⋙ Rψ_* ≅ 𝟭`
@@ -198,9 +207,9 @@ theorem fFOrEquivOn_spanTransform_of_iso (equiv : Bool)
     FFOrEquivOn equiv (P A₁') (P A₂') (spanTransform p' q' K') := by
   have := hPiso A₂'
   exact fFOrEquivOn_conj equiv (pull φ₁.inv) (pull φ₂.hom)
-    (spanTransformIso p q K p' q' K' φ₁ φ₂ ψ hp hq κ) (fun X hX => hP φ₁.symm X hX)
-    (fun X hX => ⟨_, hP φ₁ X hX, ⟨(pullInvPullIso φ₁ X).symm⟩⟩) (fun Y hY => hP φ₂ Y hY)
-    (fun Y' hY' => ⟨_, hP φ₂.symm Y' hY', ⟨(pullPullInvIso φ₂ Y').symm⟩⟩) h
+    (spanTransformIso p q K p' q' K' φ₁ φ₂ ψ hp hq κ) (fun X hX ↦ hP φ₁.symm X hX)
+    (fun X hX ↦ ⟨_, hP φ₁ X hX, ⟨(pullInvPullIso φ₁ X).symm⟩⟩) (fun Y hY ↦ hP φ₂ Y hY)
+    (fun Y' hY' ↦ ⟨_, hP φ₂.symm Y' hY', ⟨(pullPullInvIso φ₂ Y').symm⟩⟩) h
 
 /-- **Invariance under isomorphisms of spans**, both directions
 (`fFOrEquivOn_spanTransform_of_iso` for the span isomorphism and its inverse). -/

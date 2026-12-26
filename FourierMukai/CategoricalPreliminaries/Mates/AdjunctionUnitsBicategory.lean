@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
-import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
-import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
-import FourierMukai.CategoricalPreliminaries.Defs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
+public import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+public import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # Lemma C.1 in an arbitrary 2-category, and in `Triang`
@@ -170,7 +172,7 @@ theorem unitsComparisonIso_spec (adj adj' : CategoryTheory.Bicategory.Adjunction
       (adj'.unit = adj.unit ≫ f ◁ γ.hom ↔ γ.hom = unitsComparison adj adj') ∧
       (adj'.counit = γ.inv ▷ f ≫ adj.counit ↔ γ.hom = unitsComparison adj adj') :=
   ⟨inferInstance, (unit_eq_iff adj adj' _).2 rfl, (counit_eq_iff adj adj' _).2 rfl,
-    fun γ => ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
+    fun γ ↦ ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
 
 /-- **Lemma C.1** (`cmp:lem:units`), part (2), in an arbitrary bicategory `𝒯`.  Let
 `adj = (η, ε)` and `adj' = (η', ε')` be two adjunction structures on `f ⊣ g`, and
@@ -193,7 +195,7 @@ theorem exists_iso_hom_eq_unitsComparison (adj adj' : CategoryTheory.Bicategory.
       (adj'.counit = γ.inv ▷ f ≫ adj.counit ↔ γ.hom = unitsComparison adj adj') :=
   ⟨⟨unitsComparisonIso adj adj', rfl, (unit_eq_iff adj adj' _).2 rfl,
       (counit_eq_iff adj adj' _).2 rfl⟩,
-    fun γ => ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
+    fun γ ↦ ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
 
 /-! ### Remark C.2: the adjunction structures on `f ⊣ g` are a torsor -/
 
@@ -281,7 +283,7 @@ theorem unit_comp_whiskerLeft_conjugateEquiv {c d : B} {l₁ l₂ : c ⟶ d} {r�
         rw [adj₁.left_triangle]; bicategory
 
 /-- Twisting on the left by `α` is twisting by the conjugate of `α⁻¹`. -/
-theorem twistLeft_eq_twist (adj : CategoryTheory.Bicategory.Adjunction f g) (α : f ≅ f) :
+private theorem twistLeft_eq_twist (adj : CategoryTheory.Bicategory.Adjunction f g) (α : f ≅ f) :
     twistLeft adj α = twist adj (conjugateIsoEquiv adj adj α.symm) := by
   set β := conjugateIsoEquiv adj adj α.symm
   have hunit : (twistLeft adj α).unit = adj.unit ≫ f ◁ β.hom := by
@@ -401,7 +403,7 @@ theorem twist_and_unitsComparisonIso_spec (adj adj' : Bicategory.Adjunction f g)
       (adj'.unit = adj.unit ≫ f ◁ γ.hom ↔ γ.hom = Bicategorical.unitsComparison adj adj') ∧
       (adj'.counit = γ.inv ▷ f ≫ adj.counit ↔
         γ.hom = Bicategorical.unitsComparison adj adj') :=
-  ⟨fun _ => ⟨rfl, rfl⟩, Bicategorical.unitsComparisonIso_spec adj adj'⟩
+  ⟨fun _ ↦ ⟨rfl, rfl⟩, Bicategorical.unitsComparisonIso_spec adj adj'⟩
 
 /-- The comparison `β` of two triadjunctions is, under the forgetful 2-functor to `Cat`, the
 comparison `FourierMukai.CategoricalPreliminaries.Adjunction.unitsComparison` of the underlying
@@ -469,7 +471,7 @@ variable [Limits.HasZeroObject C] [HasShift C ℤ] [Preadditive C]
 /-- For two adjunction structures on `F ⊣ G` with `C` pretriangulated, distinguished triangles on
 the units `η_X` and `η'_X` are isomorphic: the two units differ by the automorphism
 `β = (Gε) ∘ (η'G)` of `G` (Lemma C.1 (2)). -/
-theorem nonempty_iso_triangle_unit (adj adj' : F ⊣ G) (X : C) {Z Z' : C}
+private theorem nonempty_iso_triangle_unit (adj adj' : F ⊣ G) (X : C) {Z Z' : C}
     {v : G.obj (F.obj X) ⟶ Z} {w : Z ⟶ X⟦(1 : ℤ)⟧} {v' : G.obj (F.obj X) ⟶ Z'}
     {w' : Z' ⟶ X⟦(1 : ℤ)⟧} (hT : Triangle.mk (adj.unit.app X) v w ∈ distTriang C)
     (hT' : Triangle.mk (adj'.unit.app X) v' w' ∈ distTriang C) :
@@ -490,7 +492,7 @@ variable [Limits.HasZeroObject D] [HasShift D ℤ] [Preadditive D]
 /-- For two adjunction structures on `F ⊣ G` with `D` pretriangulated, distinguished triangles on
 the counits `ε_Y` and `ε'_Y` are isomorphic: `ε' = ε ∘ (Fβ⁻¹)` for the automorphism `β` of `G` of
 Lemma C.1 (2). -/
-theorem nonempty_iso_triangle_counit (adj adj' : F ⊣ G) (Y : D) {Z Z' : D}
+private theorem nonempty_iso_triangle_counit (adj adj' : F ⊣ G) (Y : D) {Z Z' : D}
     {v : Y ⟶ Z} {w : Z ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧} {v' : Y ⟶ Z'}
     {w' : Z' ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧}
     (hT : Triangle.mk (adj.counit.app Y) v w ∈ distTriang D)

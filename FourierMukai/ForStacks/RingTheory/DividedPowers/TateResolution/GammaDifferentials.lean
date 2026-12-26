@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFree
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationCommutator
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationExistence
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.DifferentialGraded.Module.DGCategory
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFree
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationCommutator
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationExistence
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.DifferentialGraded.Module.DGCategory
 
 /-!
 # The DG module of Γ-differentials
@@ -59,6 +61,8 @@ action.
 
 divided powers, derivation, Γ-differentials, Tate resolution, semi-free
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -265,7 +269,8 @@ theorem universalGammaDerivation_mem (G : GradedDividedPowerPolynomial 𝒜 γ �
   have h := G.isGammaDerivation_universalGammaDerivation.map_mem_cohomologicalGrade ha
   rwa [sub_zero] at h
 
-/-- The element $dx\cdot b$ is the function with the value `b` at `x`. -/
+/-- The element $dx\cdot b$ is the function with the value `b` at `x` and `0` at the other
+variables. -/
 theorem universalGammaDerivation_generator_smul (G : GradedDividedPowerPolynomial 𝒜 γ ι)
     (j : G.Variable) (b : A) :
     G.universalGammaDerivation (G.generator j) ⋆ b = Finsupp.single j b := by

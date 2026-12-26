@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorProjective
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorProjective
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The truncation triangle splits after forgetting one action
@@ -29,6 +31,8 @@ after forgetting either of the two actions of `R`, because $\operatorname{Ext}^2
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory Pretriangulated DerivedCategory
 

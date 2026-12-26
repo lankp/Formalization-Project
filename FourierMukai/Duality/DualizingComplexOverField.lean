@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.DualizingComplex
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.FiniteTypeOverFieldDualizing
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.Regular
-import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
+module
+
+public import FourierMukai.Duality.DualizingComplex
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.FiniteTypeOverFieldDualizing
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.Regular
+public import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
 
 /-!
 # Dualizing complexes on algebraic spaces over a field
@@ -31,7 +33,7 @@ spectrum of a field `k`, is a dualizing complex on the algebraic space of the sc
 * [Stacks Project, Tag 0DW9](https://stacks.math.columbia.edu/tag/0DW9)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace fieldSpace
@@ -43,7 +45,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -86,10 +87,10 @@ theorem isDualizingComplexOnSpace_structureQcObj_fieldSpace
 
 /-- For `f : Y ⟶ Spec k` separated of finite type, `f^!𝒪_{Spec k}` is a dualizing complex on `Y`
 ([GL26b, Lemma 3.3]). -/
-theorem isDualizingComplexOnSpace_upperShriek_fieldSpace {hZ : B.Contains (⊤_ Scheme.{u})}
+theorem isDualizingComplexOnSpace_upperShriek_fieldSpace
     {Y : AlgebraicSpaces B S hS} {f : Y ⟶ AlgebraicSpace.fieldSpace hS hk σ}
-    (hYN : Space.IsNoetherian B S hS hZ Y.1)
-    (hN : Space.IsNoetherian B S hS hZ (AlgebraicSpace.fieldSpace hS hk σ).1)
+    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+    (hN : Space.IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.fieldSpace hS hk σ).1)
     (hsep : Space.IsSeparated B S hS f.hom) (hft : Space.IsFiniteType B S hS f.hom)
     (c : Compactification f) :
     IsDualizingComplexOnSpace B S hS Y.1 Y.2 hYN.2.2

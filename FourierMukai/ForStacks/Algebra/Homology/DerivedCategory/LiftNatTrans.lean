@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.Basic
-import StacksFrontier.Homology.KFlat.BifunctorCommShiftTwoInstances
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import StacksFrontier.Homology.KFlat.BifunctorCommShiftTwoInstances
 
 /-!
 # Natural transformations of functors on a derived category
@@ -18,6 +20,8 @@ shifts when the given one does.
 * `DerivedCategory.liftNatTrans`: the transformation induced by one natural in complexes.
 * `DerivedCategory.liftNatIso`: the same for isomorphisms.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

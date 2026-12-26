@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Mates
-import Mathlib.CategoryTheory.Adjunction.Unique
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Transposes of morphisms along mates
@@ -23,6 +25,8 @@ its mate intertwines their transposes.
 
 adjunction, mate
 -/
+
+public section
 
 open CategoryTheory
 

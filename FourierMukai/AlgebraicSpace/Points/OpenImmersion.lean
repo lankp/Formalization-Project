@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.GlobalSectionsAlgebra
-import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceCorrespondence
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsMono
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.GlobalSectionsAlgebra
+public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceCorrespondence
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsMono
 
 /-!
 # Open immersions of algebraic spaces on points
@@ -22,6 +24,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PointsMono
 
 * [Stacks] The Stacks Project, Tag 03BZ.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Abelian.LeftDerived
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Abelian.LeftDerived
 
 /-!
 # The degree zero homology of a functor applied to a projective resolution
@@ -31,6 +33,8 @@ from the homology and proves that it is natural in the functor `F`.
   `CategoryTheory.ProjectiveResolution.map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_of_lift`:
   compatibility with endomorphisms of `T` and of `X`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Limits
 

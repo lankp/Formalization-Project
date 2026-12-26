@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
-import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-import Mathlib.RingTheory.Nakayama
-import Mathlib.RingTheory.Regular.RegularSequence
+module
+
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
+public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+public import Mathlib.RingTheory.Nakayama
+public import Mathlib.RingTheory.Regular.RegularSequence
 
 /-!
 # Maximal regular sequences which are part of a minimal set of generators
@@ -28,11 +30,23 @@ generators of `I`.
 regular sequence, prime avoidance, minimal generators
 -/
 
+public section
+
 open IsLocalRing
 
 namespace RingTheory.Sequence
 
 variable {Q : Type*} [CommRing Q] [IsLocalRing Q]
+
+/-- By Nakayama's lemma, an ideal with a nonzerodivisor modulo `J` is not contained in
+$J+\mathfrak mI$. -/
+private theorem not_le_sup_maximalIdeal_mul [IsNoetherianRing Q] {I J : Ideal Q}
+    [Nontrivial (Q ⧸ J)] {x : Q} (hx : x ∈ I)
+    (hxJ : Ideal.Quotient.mk J x ∈ nonZeroDivisors (Q ⧸ J)) : ¬ I ≤ J ⊔ maximalIdeal Q * I :=
+  fun h ↦ by
+    have h' : I ≤ J := Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian I)
+      (maximalIdeal_le_jacobson _) h
+    exact nonZeroDivisors.ne_zero hxJ (Ideal.Quotient.eq_zero_iff_mem.2 (h' hx))
 
 /-- Let $J\subseteq I\subseteq\mathfrak m$ be ideals of a Noetherian local ring.  If `I` contains a
 nonzerodivisor modulo `J`, it contains one outside $J+\mathfrak mI$. -/
@@ -43,10 +57,6 @@ theorem exists_mem_nonZeroDivisors_notMem_sup_mul [IsNoetherianRing Q] {I J : Id
   classical
   have : Nontrivial (Q ⧸ J) := Ideal.Quotient.nontrivial_iff.2
     (ne_top_of_le_ne_top (maximalIdeal.isMaximal Q).ne_top (hJ.trans hI))
-  have hle : ¬ I ≤ J ⊔ maximalIdeal Q * I := fun h ↦ by
-    have h' : I ≤ J := Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian I)
-      (maximalIdeal_le_jacobson _) h
-    exact nonZeroDivisors.ne_zero hxJ (Ideal.Quotient.eq_zero_iff_mem.2 (h' hx))
   let s := (associatedPrimes.finite (Q ⧸ J) (Q ⧸ J)).toFinset
   let g : Option (Ideal (Q ⧸ J)) → Ideal Q
     | none => J ⊔ maximalIdeal Q * I
@@ -55,7 +65,7 @@ theorem exists_mem_nonZeroDivisors_notMem_sup_mul [IsNoetherianRing Q] {I J : Id
     rw [Ideal.subset_union_prime none none]
     · rintro ⟨i, hi, hIi⟩
       rcases i with _ | p
-      · exact hle hIi
+      · exact not_le_sup_maximalIdeal_mul hx hxJ hIi
       · have hp : p ∈ associatedPrimes (Q ⧸ J) (Q ⧸ J) := by simpa [s] using hi
         have := Set.mem_biUnion (t := fun p : Ideal (Q ⧸ J) ↦ (p : Set (Q ⧸ J))) hp (hIi hx)
         rw [biUnion_associatedPrimes_eq_compl_nonZeroDivisors] at this
@@ -93,6 +103,15 @@ theorem IsRegular.append_singleton {rs : List Q} (hrs : IsRegular Q rs) {y : Q}
   rw [smul_eq_mul, ← Ideal.Quotient.eq_zero_iff_mem, map_mul] at hz
   exact Ideal.Quotient.eq_zero_iff_mem.1 ((mem_nonZeroDivisors_iff.1 hyn).1 _ hz)
 
+private theorem mem_maximalIdeal_of_add_mul_mem {J K : Ideal Q} {s a y : Q} (hs : s ∈ J)
+    (h : s + a * y ∈ K) (hy : y ∉ J ⊔ K) : a ∈ maximalIdeal Q := by
+  by_contra hu
+  obtain ⟨u, rfl⟩ := not_not.1 hu
+  have h' : u * y ∈ J ⊔ K := by
+    rw [← add_sub_cancel_left s (u * y)]
+    exact Ideal.sub_mem _ (Ideal.mem_sup_right h) (Ideal.mem_sup_left hs)
+  exact hy (by simpa using Ideal.mul_mem_left _ (↑u⁻¹ : Q) h')
+
 /-- Let $I\subseteq\mathfrak m$ be an ideal of a Noetherian local ring $(Q,\mathfrak m,k)$.  There
 is a regular sequence $f_1,\dots,f_c$ in `I`, part of a minimal set of generators of `I` (its
 classes in $I/\mathfrak mI$ are linearly independent over `k`), such that every element of `I` is a
@@ -128,15 +147,9 @@ theorem exists_isRegular_forall_notMem_nonZeroDivisors [IsNoetherianRing Q] (I :
   · exact hrange ▸ sup_le hfI ((Ideal.span_singleton_le_iff_mem I).2 hyI)
   · rw [Fin.sum_univ_castSucc] at hr
     simp only [Fin.snoc_castSucc, Fin.snoc_last] at hr
-    have hlast : r (Fin.last c) ∈ maximalIdeal Q := by
-      by_contra hu
-      obtain ⟨u, hu⟩ := not_not.1 hu
-      refine hy ?_
-      have h : r (Fin.last c) * y ∈ Ideal.span (Set.range f) ⊔ maximalIdeal Q * I := by
-        rw [← add_sub_cancel_left (∑ j, r j.castSucc * f j) (r (Fin.last c) * y)]
-        exact Ideal.sub_mem _ (Ideal.mem_sup_right hr) (Ideal.mem_sup_left
-          (Submodule.sum_mem _ fun j _ ↦ Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)))
-      simpa [← hu] using Ideal.mul_mem_left _ (↑u⁻¹ : Q) h
+    have hlast : r (Fin.last c) ∈ maximalIdeal Q := mem_maximalIdeal_of_add_mul_mem
+      (J := Ideal.span (Set.range f)) (Submodule.sum_mem _ fun j _ ↦
+        Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)) hr hy
     refine Fin.lastCases hlast fun j ↦ hind (fun j ↦ r j.castSucc) ?_ j
     rw [← add_sub_cancel_right (∑ j, r j.castSucc * f j) (r (Fin.last c) * y)]
     exact Ideal.sub_mem _ hr (Ideal.mul_mem_mul hlast hyI)

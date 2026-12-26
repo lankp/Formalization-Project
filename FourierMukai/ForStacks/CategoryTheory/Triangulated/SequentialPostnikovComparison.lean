@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Triangulated.SequentialPostnikovComparison
+module
+
+public import StacksFrontier.CategoryTheory.Triangulated.SequentialPostnikovComparison
 
 /-!
 # Uniqueness of the first stages of a sequential Postnikov system
@@ -32,6 +34,8 @@ degrees.
 * [Bal09, Lemma 4.4 and Corollary 4.5]
 * [Stacks Project, Tag 0D83](https://stacks.math.columbia.edu/tag/0D83)
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Pretriangulated
 
@@ -162,7 +166,7 @@ variable {C₁ C₂ D : Type*} [Category C₁] [HasZeroObject C₁] [Preadditive
 /-- The image under a triangulated functor `Φ` of the map `X₀ ⟶ Yₙ[n]` of a system is the
 corresponding map of the image system. -/
 theorem map_fromZero {X : ℕ → C₁} {d : ∀ n, X (n + 1) ⟶ X n} (P : SequentialPostnikovSystem X d)
-    (Φ : C₁ ⥤ D) [Φ.Additive] [Φ.CommShift ℤ] [Φ.IsTriangulated] (n : ℕ) :
+    (Φ : C₁ ⥤ D) [Φ.CommShift ℤ] [Φ.IsTriangulated] (n : ℕ) :
     Φ.map (P.fromZero n) ≫ (Φ.commShiftIso (n : ℤ)).hom.app (P.obj n) = (P.map Φ).fromZero n := by
   induction n with
   | zero =>
@@ -186,7 +190,7 @@ theorem map_fromZero {X : ℕ → C₁} {d : ∀ n, X (n + 1) ⟶ X n} (P : Sequ
 /-- If `Hom(Φ(Xₙ)[n], Z) = 0` for `1 ≤ n ≤ m`, morphisms `Φ(Yₘ[m]) ⟶ Z` are determined by their
 restriction to `Φ(X₀)`. -/
 theorem hom_ext_map_fromZero {X : ℕ → C₁} {d : ∀ n, X (n + 1) ⟶ X n}
-    (P : SequentialPostnikovSystem X d) (Φ : C₁ ⥤ D) [Φ.Additive] [Φ.CommShift ℤ]
+    (P : SequentialPostnikovSystem X d) (Φ : C₁ ⥤ D) [Φ.CommShift ℤ]
     [Φ.IsTriangulated] (Z : D) (m : ℕ)
     (h : ∀ n : ℕ, 1 ≤ n → n ≤ m → ∀ f : (Φ.obj (X n))⟦(n : ℤ)⟧ ⟶ Z, f = 0)
     {f g : Φ.obj ((P.obj m)⟦(m : ℤ)⟧) ⟶ Z}
@@ -210,8 +214,8 @@ differentials, extend to an isomorphism `Φ(Yₘ[m]) ≅ Ψ(Y'ₘ[m])` compatibl
 `Φ(X₀) ≅ Ψ(X'₀)`, as soon as `Hom(Φ(Xᵢ)[t], Ψ(X'ⱼ)) = 0` for `t > 0` and `i, j ≤ m`. -/
 theorem exists_iso_map_fromZero {X : ℕ → C₁} {d : ∀ n, X (n + 1) ⟶ X n} {X' : ℕ → C₂}
     {d' : ∀ n, X' (n + 1) ⟶ X' n} (P : SequentialPostnikovSystem X d)
-    (Q : SequentialPostnikovSystem X' d') (Φ : C₁ ⥤ D) [Φ.Additive] [Φ.CommShift ℤ]
-    [Φ.IsTriangulated] (Ψ : C₂ ⥤ D) [Ψ.Additive] [Ψ.CommShift ℤ] [Ψ.IsTriangulated] (m : ℕ)
+    (Q : SequentialPostnikovSystem X' d') (Φ : C₁ ⥤ D) [Φ.CommShift ℤ]
+    [Φ.IsTriangulated] (Ψ : C₂ ⥤ D) [Ψ.CommShift ℤ] [Ψ.IsTriangulated] (m : ℕ)
     (e : ∀ n, n ≤ m → (Φ.obj (X n) ≅ Ψ.obj (X' n)))
     (he : ∀ n (hn : n + 1 ≤ m),
       Φ.map (d n) ≫ (e n (Nat.le_of_succ_le hn)).hom = (e (n + 1) hn).hom ≫ Ψ.map (d' n))

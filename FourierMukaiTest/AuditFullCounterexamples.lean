@@ -96,7 +96,7 @@ needs the full AxiomMath build.
 #print axioms FourierMukai.AlgebraicSpace.quotientDerived_mem_Dqc
 #print axioms FourierMukai.AlgebraicSpace.not_isIso_sheafHomPullbackMap_of_sq_eq_zero
 #print axioms FourierMukai.AlgebraicSpace.not_isIso_qcHomPullbackMap_of_sq_eq_zero
-#print axioms FourierMukai.AlgebraicSpace.exists_contains_dualNumberRing_residueFieldRing
+#print axioms FourierMukai.AlgebraicSpace.exists_contains_spec_dualNumberRing_and_spec_field
 #print axioms FourierMukai.AlgebraicSpace.exists_dualNumberEps_mul_eq
 #print axioms
     FourierMukai.AlgebraicSpace.representedAffineCommRingCatHom_dualNumberClosedPointObj_eps

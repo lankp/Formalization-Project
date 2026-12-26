@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.IntegralTransform.Defs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Defs
+public import FourierMukai.IntegralTransform.Defs
 
 /-!
 # The Fourier–Mukai loci of an integral transform, and Fourier–Mukai partners
@@ -25,7 +27,7 @@ Fourier–Mukai partners.  It holds definitions only; their API is in `FourierMu
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

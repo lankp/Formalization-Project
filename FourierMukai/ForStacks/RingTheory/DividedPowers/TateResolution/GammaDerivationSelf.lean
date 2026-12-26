@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationLiftIndecomposables
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationLiftIndecomposables
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Chain Γ-derivations of a graded divided power polynomial algebra with prescribed values
@@ -15,6 +17,10 @@ kernel of `P → S = H₀(P⟨X⟩)`.  This file constructs chain Γ-derivations
 $\vartheta\colon P\langle X\rangle\to P\langle X\rangle$ of degree $-n$ with prescribed values
 in `P` on the variables of degree `n`, and shows that such a derivation is determined, up to the
 differential of a Γ-derivation, by the classes modulo `J` of its values on these variables.
+
+## Main definitions
+
+* `…GradedDividedPowerPolynomial.variableForm`: the map $b\mapsto\sum_{x\in X_n}r_x\,c_x(b)$.
 
 ## Main results
 
@@ -51,6 +57,8 @@ are those of the module docstring of `GammaDerivation`.
 divided powers, derivation, Tate resolution, indecomposables
 -/
 
+@[expose] public section
+
 universe u v w
 
 open CategoryTheory DifferentialGradedModule
@@ -75,6 +83,99 @@ theorem varDegree_add_one_eq_of_variableCoeffs_d_generator_ne_zero {j j' : G.Var
 
 variable [IsCompatibleWithDifferential γ d]
 
+/-! ### The form with prescribed values on the variables of one degree -/
+
+/-- The map $P\langle X\rangle\to P$, $b\mapsto\sum_{x\in X_n}r_x\,c_x(b)$, for a family $r_x\in P$
+indexed by the variables; $c_x(b)$ is the coefficient of `x` in `b`. -/
+noncomputable def variableForm (n : ℕ) (r : G.Variable → P) : A →ₗ[R] P :=
+  Finsupp.lsum R (fun j ↦ LinearMap.mulLeft R (if G.varDegree j = n then r j else 0)) ∘ₗ
+    G.variableCoeffs
+
+variable {n : ℕ} {r : G.Variable → P}
+
+theorem variableForm_apply (b : A) : G.variableForm n r b =
+    (G.variableCoeffs b).sum fun j p ↦ (if G.varDegree j = n then r j else 0) * p :=
+  rfl
+
+/-- The value on a variable `x` is $r_x$ if `x` has degree `n`, and zero otherwise. -/
+theorem variableForm_generator (j : G.Variable) :
+    G.variableForm n r (G.generator j) = if G.varDegree j = n then r j else 0 := by
+  rw [variableForm_apply, variableCoeffs_generator, Finsupp.sum_single_index (mul_zero _), mul_one]
+
+omit [IsCompatibleWithDifferential γ d] in
+/-- The form maps the decomposable elements to the ideal `J`, which is `boundaryIdeal`. -/
+theorem variableForm_mem_boundaryIdeal {b : A} (hb : b ∈ G.decomposables d) :
+    G.variableForm n r b ∈ G.boundaryIdeal d := by
+  rw [variableForm_apply]
+  exact Ideal.sum_mem _ fun j _ ↦ Ideal.mul_mem_left _ _ (G.mem_decomposables.1 hb j)
+
+/-- The form is `P`-linear. -/
+theorem variableForm_mul_coefficient (b : A) (p : P) :
+    G.variableForm n r (b * ι p) = p * G.variableForm n r b := by
+  rw [variableForm_apply, variableForm_apply, variableCoeffs_mul_coefficient,
+    Finsupp.sum_smul_index fun _ ↦ mul_zero _, Finsupp.mul_sum]
+  exact Finsupp.sum_congr fun _ _ ↦ mul_left_comm _ _ _
+
+/-- The form vanishes on the elements of degree different from `n`. -/
+theorem variableForm_eq_zero_of_mem {i : ℤ} {b : A} (hb : b ∈ cohomologicalGrade 𝒜 i)
+    (hi : i + n ≠ 0) : G.variableForm n r b = 0 := by
+  classical
+  rw [variableForm_apply]
+  refine Finset.sum_eq_zero fun j _ ↦ ?_
+  have hc := G.variableCoeffs_decompose b i j
+  rw [DirectSum.decompose_of_mem_same _ hb] at hc
+  change (if G.varDegree j = n then r j else 0) * G.variableCoeffs b j = 0
+  split_ifs with hj
+  · rw [hc, ite_eq_right (by lia), mul_zero]
+  · exact zero_mul _
+
+omit [IsCompatibleWithDifferential γ d] in
+/-- The class in `S` of the value of the form on an element of cohomological degree `i` has degree
+`i + n`. -/
+theorem zerothHomologyMk_variableForm_mem_grading {i : ℤ} {b : A}
+    (hb : b ∈ cohomologicalGrade 𝒜 i) :
+    zerothHomologyMk 𝒜 d (ι (G.variableForm n r b)) ∈
+      (zerothHomologyModule 𝒜 d).grading (i + n) := by
+  rw [zerothHomologyModule_grading]
+  by_cases hi : i + n = 0
+  · rw [hi]
+    exact mem_zerothHomologyGrade_zero _
+  · rw [G.variableForm_eq_zero_of_mem hb hi, map_zero, map_zero]
+    exact Submodule.zero_mem _
+
+/-- If $\sum_xr_x\,c_x(\partial x')$ lies in the ideal `J`, which is `boundaryIdeal`, for every
+variable `x'` of degree `n + 1`, then the form maps every boundary to `J`. -/
+theorem variableForm_d_mem_boundaryIdeal
+    (hr : ∀ j', G.varDegree j' = n + 1 →
+      ((G.variableCoeffs (d (G.generator j'))).sum fun j p ↦ r j * p) ∈ G.boundaryIdeal d)
+    (b : A) : G.variableForm n r (d b) ∈ G.boundaryIdeal d := by
+  classical
+  refine G.map_mem_of_forall_generator_mem (I := G.boundaryIdeal d) (F := G.variableForm n r ∘ₗ d)
+    (fun m k x y hx hy ↦ ?_) (fun p ↦ ?_) (fun j' ↦ ?_) (fun j hj k hk ↦ ?_) b
+  · have h := G.variableForm_mem_boundaryIdeal (n := n) (r := r) d
+        (b := d (x * y) - (d x * ι (G.coefficientProj y) + d y * ι (G.coefficientProj x)))
+        (G.mem_decomposables.2 fun j ↦ by
+          have := G.variableCoeffs_d_mul_sub_mem d hx hy j
+          simpa only [map_sub, map_add, variableCoeffs_mul_coefficient, Finsupp.sub_apply,
+            Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] using this)
+    rwa [map_sub, map_add, variableForm_mul_coefficient, variableForm_mul_coefficient] at h
+  · rw [LinearMap.comp_apply,
+      IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) (G.coefficient_mem p), map_zero]
+    exact Ideal.zero_mem _
+  · rw [LinearMap.comp_apply, variableForm_apply]
+    have hdeg (j : G.Variable) (hj : j ∈ (G.variableCoeffs (d (G.generator j'))).support) :=
+      G.varDegree_add_one_eq_of_variableCoeffs_d_generator_ne_zero d
+        (Finsupp.mem_support_iff.1 hj)
+    by_cases h : G.varDegree j' = n + 1
+    · convert hr j' h using 1
+      exact Finsupp.sum_congr fun j hj ↦ by rw [ite_eq_left (by have := hdeg j hj; lia)]
+    · refine Ideal.sum_mem _ fun j hj ↦ ?_
+      have hjn : G.varDegree j ≠ n := by have := hdeg j hj; lia
+      simp only [ite_eq_right hjn, zero_mul, Ideal.zero_mem]
+  · rw [LinearMap.comp_apply, variableForm_apply, G.variableCoeffs_d_dpow_generator d j hj hk,
+      Finsupp.sum_zero_index]
+    exact Ideal.zero_mem _
+
 /-- **Chain maps on the complex of Γ-indecomposables with values in `S`** ([Avr98, proof of
 Proposition 6.2.7]: "the homomorphism of $S$–modules $\xi_n\colon SX_n\to S$ […] extends to a
 morphisms of complexes $\mathrm{Ind}^\gamma_AA\langle X\rangle\to S$").  Let $r_x\in P$, $x\in X_n$,
@@ -92,78 +193,30 @@ theorem exists_homogeneousMap_gammaIndecomposables_zerothHomologyModule (n : ℕ
         (∀ j, G.varDegree j = n →
           ξ.1 (G.gammaIndecomposablesMk d (G.generator j)) = zerothHomologyMk 𝒜 d (ι (r j))) ∧
         ∀ j, G.varDegree j ≠ n → ξ.1 (G.gammaIndecomposablesMk d (G.generator j)) = 0 := by
-  classical
-  let F : A →ₗ[R] P := Finsupp.lsum R (fun j ↦
-    LinearMap.mulLeft R (if G.varDegree j = n then r j else 0)) ∘ₗ G.variableCoeffs
-  have hF (b : A) : F b = (G.variableCoeffs b).sum fun j p ↦
-      (if G.varDegree j = n then r j else 0) * p := rfl
-  have hFJ {b : A} (hb : b ∈ G.decomposables d) : F b ∈ G.boundaryIdeal d :=
-    Ideal.sum_mem _ fun j _ ↦ Ideal.mul_mem_left _ _ (hb j)
-  have hFp (b : A) (p : P) : F (b * ι p) = p * F b := by
-    rw [hF, hF, variableCoeffs_mul_coefficient, Finsupp.sum_smul_index fun _ ↦ mul_zero _,
-      Finsupp.mul_sum]
-    exact Finsupp.sum_congr fun _ _ ↦ mul_left_comm _ _ _
-  have hFd (b : A) : F (d b) ∈ G.boundaryIdeal d := by
-    refine G.map_mem_of_forall_generator_mem (I := G.boundaryIdeal d) (F := F ∘ₗ d)
-      (fun m k x y hx hy ↦ ?_) (fun p ↦ ?_) (fun j' ↦ ?_) (fun j hj k hk ↦ ?_) b
-    · have h := hFJ (b := d (x * y) - (d x * ι (G.coefficientProj y) +
-          d y * ι (G.coefficientProj x))) fun j ↦ by
-        have := G.variableCoeffs_d_mul_sub_mem d hx hy j
-        simpa only [map_sub, map_add, variableCoeffs_mul_coefficient, Finsupp.sub_apply,
-          Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] using this
-      rwa [map_sub, map_add, hFp, hFp] at h
-    · rw [LinearMap.comp_apply,
-        IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) (G.coefficient_mem p), map_zero]
-      exact Ideal.zero_mem _
-    · rw [LinearMap.comp_apply, hF]
-      have hdeg (j : G.Variable) (hj : j ∈ (G.variableCoeffs (d (G.generator j'))).support) :=
-        G.varDegree_add_one_eq_of_variableCoeffs_d_generator_ne_zero d
-          (Finsupp.mem_support_iff.1 hj)
-      by_cases h : G.varDegree j' = n + 1
-      · convert hr j' h using 1
-        exact Finsupp.sum_congr fun j hj ↦ by rw [ite_eq_left (by have := hdeg j hj; lia)]
-      · refine Ideal.sum_mem _ fun j hj ↦ ?_
-        have hjn : G.varDegree j ≠ n := by have := hdeg j hj; lia
-        simp only [ite_eq_right hjn, zero_mul, Ideal.zero_mem]
-    · rw [LinearMap.comp_apply, hF, G.variableCoeffs_d_dpow_generator d j hj hk,
-        Finsupp.sum_zero_index]
-      exact Ideal.zero_mem _
+  let F := G.variableForm n r
   let ξ : (G.gammaIndecomposables d).M →ₗ[R] (zerothHomologyModule 𝒜 d).M :=
     (G.decomposables d).liftQ (zerothHomologyMk 𝒜 d ∘ₗ ι.toLinearMap ∘ₗ F) fun b hb ↦
-      (G.zerothHomologyMk_coefficient_eq_zero_iff d).2 (hFJ hb)
+      (G.zerothHomologyMk_coefficient_eq_zero_iff d).2 (G.variableForm_mem_boundaryIdeal d hb)
   have hξ (b : A) : ξ (G.gammaIndecomposablesMk d b) = zerothHomologyMk 𝒜 d (ι (F b)) := rfl
   have hξg (j : G.Variable) : ξ (G.gammaIndecomposablesMk d (G.generator j)) =
-      zerothHomologyMk 𝒜 d (ι (if G.varDegree j = n then r j else 0)) := by
-    rw [hξ, hF, variableCoeffs_generator, Finsupp.sum_single_index (mul_zero _), mul_one]
+      zerothHomologyMk 𝒜 d (ι (if G.varDegree j = n then r j else 0)) :=
+    congrArg (fun p ↦ zerothHomologyMk 𝒜 d (ι p)) (G.variableForm_generator j)
   refine ⟨⟨ξ, ?_, fun a v ↦ ?_⟩, Subtype.ext (LinearMap.ext fun v ↦ ?_),
     fun j hj ↦ (hξg j).trans (by rw [ite_eq_left hj]),
     fun j hj ↦ (hξg j).trans (by rw [ite_eq_right hj, map_zero, map_zero]; rfl)⟩
   · rintro i _ ⟨b, hb, rfl⟩
-    rw [zerothHomologyModule_grading]
-    by_cases hi : i + n = 0
-    · rw [hi]
-      exact mem_zerothHomologyGrade_zero _
-    · have hb0 : F b = 0 := Finset.sum_eq_zero fun j _ ↦ by
-        have hc := G.variableCoeffs_decompose b i j
-        rw [DirectSum.decompose_of_mem_same _ hb] at hc
-        change (if G.varDegree j = n then r j else 0) * G.variableCoeffs b j = 0
-        split_ifs with hj
-        · rw [hc, ite_eq_right (by lia), mul_zero]
-        · exact zero_mul _
-      have h0 : ξ (G.gammaIndecomposablesMk d b) = 0 := by
-        rw [hξ, hb0, map_zero, map_zero]
-        rfl
-      exact h0 ▸ Submodule.zero_mem _
+    exact G.zerothHomologyMk_variableForm_mem_grading d hb
   · obtain ⟨b, rfl⟩ := G.gammaIndecomposablesMk_surjective d v
     have h1 : ξ (MulOpposite.op (α := A) a • G.gammaIndecomposablesMk d b) =
         zerothHomologyMk 𝒜 d (ι (F b) * ι (G.coefficientProj a)) := by
       refine (congrArg ξ (G.op_smul_gammaIndecomposablesMk d a b)).trans ?_
-      rw [hξ, hFp, mul_comm, map_mul]
+      rw [hξ, variableForm_mul_coefficient, mul_comm, map_mul]
     exact h1.trans (G.op_smul_eq_op_coefficient_coefficientProj_smul d (fun m a hm ha v ↦
       zerothHomologyModule_op_smul_eq_zero_of_mem hm ha v) a (zerothHomologyMk 𝒜 d (ι (F b)))).symm
   · obtain ⟨b, rfl⟩ := G.gammaIndecomposablesMk_surjective d v
     have h0 : ξ (G.gammaIndecomposablesMk d (d b)) = 0 :=
-      (hξ _).trans ((G.zerothHomologyMk_coefficient_eq_zero_iff d).2 (hFd b))
+      (hξ _).trans ((G.zerothHomologyMk_coefficient_eq_zero_iff d).2
+        (G.variableForm_d_mem_boundaryIdeal d hr b))
     change 0 - DifferentialGraded.gradedSign R (n : ℤ) • ξ (G.gammaIndecomposablesMk d (d b)) = 0
     rw [h0, smul_zero, sub_zero]
 

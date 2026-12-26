@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackCompAssoc
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullbackTransportAgreement
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackCompAssoc
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullbackTransportAgreement
 
 /-!
 # The composition isomorphisms of derived pullbacks and pushforwards agree
@@ -37,7 +39,7 @@ This file proves that they are equal.  The underived comparisons agree by AxiomM
 * Stacks Project, Tags 03LU, 0D6D and 0D6E.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory
 
@@ -75,6 +77,20 @@ theorem trans_compIso_symm_eq_of_transport (P : PullbackData A M)
   rw [h]
   simp
 
+/-- `trans_compIso_symm_eq_of_transport`, when the comparison for `f ≫ g` is an equality `p` of
+functors, whose inverse is written as the equality `p.symm`. -/
+theorem trans_compIso_symm_eq_of_transport_of_eqToIso (P : PullbackData A M)
+    (pull' : ∀ {a b : A}, (a ⟶ b) → (M b ⥤ M a))
+    (ε : ∀ {a b : A} (f : a ⟶ b), pull' f ≅ P.pull f) {a b d : A} (f : a ⟶ b) (g : b ⟶ d)
+    {L : M d ⥤ M a} (γ : L ≅ pull' g ⋙ pull' f) (t : L ≅ pull' (f ≫ g))
+    (h : γ.inv ≫ t.hom = ((P.transport pull' ε).compIso f g).inv)
+    (p : pull' (f ≫ g) = P.pull (f ≫ g)) (hp : ε (f ≫ g) = eqToIso p) :
+    γ ≪≫ Functor.isoWhiskerRight (ε g) (pull' f) ≪≫ Functor.isoWhiskerLeft (P.pull g) (ε f) ≪≫
+      (P.compIso f g).symm ≪≫ eqToIso p.symm = t := by
+  rw [← P.trans_compIso_symm_eq_of_transport pull' ε f g γ t h, hp]
+  ext
+  simp
+
 end PullbackData
 
 end CategoryTheory
@@ -91,16 +107,9 @@ the pullbacks of modules along the composite of the morphisms of ringed topoi of
 along the morphism of ringed topoi of `f ≫ g`. -/
 theorem smallEtaleModulePullbackToposCompIso_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleModulePullbackToposCompIso B S hS f g = pullbackModulesCompTransport B S hS f g := by
-  have h : smallEtaleModulePullbackToposCompIso B S hS f g =
-      RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS f)
-          (smallEtaleRingedToposHom B S hS g) ≪≫
-        Functor.isoWhiskerRight (toposPullbackModulesIso g) _ ≪≫
-        Functor.isoWhiskerLeft _ (toposPullbackModulesIso f) ≪≫
-        modulePullbackCompIso B S hS f g ≪≫ (toposPullbackModulesIso (f ≫ g)).symm := rfl
-  rw [h]
-  exact PullbackData.trans_compIso_symm_eq_of_transport (toposModulePullbackData B S hS) _
-    (fun f ↦ toposPullbackModulesIso f) f g _ _
-    (pullbackModulesCompIso_inv_comp_pullbackModulesCompTransport_hom B S hS f g)
+  exact PullbackData.trans_compIso_symm_eq_of_transport_of_eqToIso (toposModulePullbackData B S hS)
+    _ (fun f ↦ toposPullbackModulesIso f) f g _ _
+    (pullbackModulesCompIso_inv_comp_pullbackModulesCompTransport_hom B S hS f g) _ rfl
 
 /-- **The two composition isomorphisms of derived pullbacks agree**
 (Stacks 0D6D): $\mathbf{L}f^* \circ \mathbf{L}g^* \cong \mathbf{L}(g \circ f)^*$. -/

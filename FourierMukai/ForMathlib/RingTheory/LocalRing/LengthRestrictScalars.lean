@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.FiniteLength
-import Mathlib.RingTheory.Length
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+module
+
+public import Mathlib.RingTheory.FiniteLength
+public import Mathlib.RingTheory.Length
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # Length over a base ring of a module over a local algebra
@@ -36,6 +38,8 @@ AxiomMath has a statement like `Module.finrank_eq_finrank_residueField_mul` as
 (`StacksFrontier.AlgebraicGeometry.Curves.RiemannHurwitzFormula`), which is not available to the
 modules on Mathlib alone.
 -/
+
+public section
 
 namespace Module
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver
-import StacksFrontier.AlgebraicGeometry.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.SheafOfDifferentialsSchemeComparisonMapTranspose
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver
+public import StacksFrontier.AlgebraicGeometry.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.SheafOfDifferentialsSchemeComparisonMapTranspose
 
 /-!
 # The associated-module functor of a scheme over a ring is linear
@@ -22,7 +24,7 @@ Let `T` be a scheme of the big fppf site over a scheme `P` over `Spec k`, for a 
 * `AlgebraicGeometry.Space.linear_representedAssociatedModule`: `ε^*` is `k`-linear.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory Opposite
 

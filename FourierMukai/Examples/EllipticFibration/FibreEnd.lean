@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.EndGlobalFunctions
-import StacksFrontier.AlgebraicGeometry.Quot.CurvesH01Inputs
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperNormalIntegralChart
+module
+
+public import FourierMukai.Examples.EllipticFibration.EndGlobalFunctions
+public import StacksFrontier.AlgebraicGeometry.Quot.CurvesH01Inputs
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperNormalIntegralChart
 
 /-!
 # The structure map generates the global functions of a curve of genus one
@@ -26,14 +28,21 @@ for an endomorphism `s₀` of `𝒪_{Spec k}`
 * `exists_end_structureObj_eq_pull_of_isGenusOneCurve`: endomorphisms of `𝒪_W` come from the base
   field.
 
-## Proof
+## Implementation notes
+
+### Proof
 
 The structure map `g^♯` generates the global functions of `W` when `π^♯ : k ⟶ Γ(W, 𝒪_W)` is
 surjective (`exists_comp_unitStructureMap_eq_of_surjective`), and `π^♯` is an isomorphism by
 Stacks 0BUG (7) (`Elliptic.IsGenusOneCurve.isIso_globalSections`).
+
+## References
+
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0BUG.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Space
 

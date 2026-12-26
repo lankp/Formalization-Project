@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
 
 /-!
 # The Hom-bijections of an adjunction in a bicategory
@@ -22,6 +24,8 @@ An adjunction `l ⊣ r` in a bicategory gives bijections `(g ⟶ l ≫ h) ≃ (r
   `CategoryTheory.Bicategory.Adjunction.comp_homEquiv₂`: the bijections of a composite adjunction
   are the composites of the bijections of its factors.
 -/
+
+public section
 
 namespace CategoryTheory.Bicategory.Adjunction
 

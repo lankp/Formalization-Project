@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardGlobalSections
-import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparisonDef
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.GlobalSectionsCorepresentable
+module
+
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardGlobalSections
+public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparisonDef
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.GlobalSectionsCorepresentable
 
 /-!
 # Maps out of the structure sheaf compute cohomology
@@ -22,16 +24,39 @@ right derived functor of global sections on the small étale site, read in abeli
 (AxiomMath's `Space.globalSectionsAb`; injective resolutions:
 `Space.hasInjectiveResolutions_modules`).
 
-## Proof
+## Main definitions
+
+* `FourierMukai.Examples.Elliptic.homStructureObjAddEquiv`: `Hom(𝒪_X, F[n]) = Hⁿ(X, F)`: maps in
+  `D(𝒪_X)` from the structure sheaf to the `n`-th shift of an `𝒪_X`-module `F` (in degree zero)
+  are the `n`-th cohomology of `F` on the small étale site, as abelian groups.
+* `FourierMukai.Examples.Elliptic.homExtIsoClass`: the class in `R(F)` of a map `U[0] ⟶ F[0][n]`,
+  for a natural isomorphism `Ext^n(U, -) ≅ R`.
+
+## Main results
+
+* `FourierMukai.Examples.Elliptic.homExtIsoClass_naturality`: `homExtIsoClass` is natural in `F`.
+* `FourierMukai.Examples.Elliptic.homStructureObjAddEquiv_eq`: `homStructureObjAddEquiv` is
+  `homExtIsoClass` for the identification of `Ext^n(𝒪_X, -)` with `Hⁿ(X, -)`.
+* `FourierMukai.Examples.Elliptic.homStructureObjAddEquiv_naturality`: `homStructureObjAddEquiv`
+  is natural in the module: for `f : F ⟶ F'` and `g : 𝒪_X ⟶ F[n]`, the class of `g ≫ f[n]` in
+  `Hⁿ(X, F')` is the image under `Hⁿ(X, f)` of the class of `g`.
+
+## Implementation notes
+
+### Proof
 
 `Hom_{D(𝒪_X)}(𝒪_X, F[n]) ≃ Ext^n(𝒪_X, F)` (Mathlib's `Abelian.Ext.homAddEquiv`), and
 `Ext^n(𝒪_X, -) ≅ Rⁿ Γ` because `𝒪_X` corepresents `Γ` (AxiomMath's
 `ModuleSheafCohomology.extFunctorObjIsoRightDerived` with
 `SiteModules.coyonedaUnitGlobalSectionsIso`; global sections are left exact,
 `SiteModules.preservesFiniteLimits_globalSectionsFunctor_ringUniverse`).
+
+## References
+
+* [GL26] Theorem 1.7.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -99,7 +124,7 @@ theorem homExtIsoClass_naturality {U : A} {n : ℕ} {R : A ⥤ AddCommGrpCat}
   change (E.app F').hom ((Abelian.Ext.homAddEquiv (X := U) (Y := F') (n := n)).symm _) =
     R.map f ((E.app F).hom ((Abelian.Ext.homAddEquiv (X := U) (Y := F) (n := n)).symm _))
   rw [AddEquiv.symm_apply_apply, key]
-  have h := congrArg (fun φ => φ.hom α) (E.hom.naturality f)
+  have h := congrArg (fun φ ↦ φ.hom α) (E.hom.naturality f)
   simp only [AddCommGrpCat.hom_comp, Abelian.extFunctorObj_map] at h
   exact h
 

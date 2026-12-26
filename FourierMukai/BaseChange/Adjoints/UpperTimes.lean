@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.BetaPasting
-import FourierMukai.Mates.BaseChange
-import FourierMukai.RelativelyPerfect.Locality
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+module
+
+public import FourierMukai.Mates.BetaPasting
+public import FourierMukai.Mates.BaseChange
+public import FourierMukai.RelativelyPerfect.Locality
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
 /-!
 # The `^*`-`^×` base change map over algebraic spaces
@@ -36,7 +38,7 @@ proper, flat and of finite presentation between Noetherian spaces (GL26 Lemma 9.
 * Stacks Project, tag 0E5D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -53,18 +55,17 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **The `^*`-`^×` base change map** `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` (Stacks 0E5D; GL26
 Lemma-Definition 7.15, `def:upper_star_upper_cross_bc`) of a fibered square of quasi-compact
 quasi-separated algebraic spaces with invertible `^*`-`_*` base change map `θ_□`: `Mates.betaQc` of
 the square, with the invertibility as an explicit argument.  An abbreviation, so that the API of
 `Mates.betaQc` applies to it. -/
-abbrev upperTimesBeta {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
+abbrev upperTimesBeta {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
     {q' : X' ⟶ X} (sq : IsPullback q'.hom p'.hom p.hom q.hom)
-    (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))) :
-    upperTimes p ⋙ (dqcPullPushData hZ).pull q' ⟶
-      (dqcPullPushData hZ).pull q ⋙ upperTimes p' :=
+    (hθ : IsIso (dqcPullPushData.theta (commSq_of_isPullback sq))) :
+    upperTimes p ⋙ dqcPullPushData.pull q' ⟶
+      dqcPullPushData.pull q ⋙ upperTimes p' :=
   haveI : IsIso (thetaQc (commSq_of_isPullback sq)) := hθ
   betaQc (commSq_of_isPullback sq)
 

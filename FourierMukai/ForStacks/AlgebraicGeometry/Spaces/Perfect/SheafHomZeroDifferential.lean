@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.AffineDerivedAssociated
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SheafHomCoproduct
-import FourierMukai.ForStacks.Homology.DerivedCategory.ZeroDifferentialProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoproductQuasicoherent
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.AffineDerivedAssociated
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SheafHomCoproduct
+public import FourierMukai.ForStacks.Homology.DerivedCategory.ZeroDifferentialProduct
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoproductQuasicoherent
 
 /-!
 # The dual of a complex with zero differentials on an affine algebraic space
@@ -38,7 +40,7 @@ with a copy of `𝒪` in every degree `≥ 0` and zero differentials: `K` is the
 * [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CochainComplex
 
@@ -47,6 +49,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -68,7 +71,8 @@ def affineDerivedSectionsSingleUnitIso (n : ℤ) :
     (asIso ((affineDerivedAdjunction U).unit.app _)).symm
 
 /-- The functor `RΓ(R𝓗om(-, 𝒪)) : D(𝒪_U)ᵒᵖ ⥤ D(R)`, for `R` the ring of global functions of the
-affine `U`. -/
+affine `U`.  An abbreviation, so that the preservation of zero morphisms and of limits by the
+composite applies. -/
 abbrev affineDerivedDualSections :
     (DerivedCategory (SheafOfModules.{u}
         (ringedToposStructureRingSheaf B S hS (representedSpace U))))ᵒᵖ ⥤
@@ -95,7 +99,7 @@ def representedAffineAssociatedNonnegConstIso :
     (fun _ hn ↦ (representedAffineAssociated B S hS U).map_isZero (isZero_nonnegConst_X _ hn))
 
 variable {U} in
-/-- The factors of the product below: let `Z n ≅ 𝒪` for `n ≤ 0` and `Z n = 0` for `n > 0`.  Then
+/-- Let `Z n ≅ 𝒪` for `n ≤ 0` and `Z n = 0` for `n > 0`.  Then
 `RΓ(R𝓗om(-, 𝒪))` sends `Z n`, placed in degree `n`, to the term of degree `-n` of the complex
 `0 ⟶ R ⟶ R ⟶ ⋯`, placed in degree `-n`. -/
 theorem nonempty_single_nonnegConst_X_iso
@@ -136,11 +140,12 @@ theorem nonempty_affineDerivedDualSections_zeroDifferentialComplex_iso
     Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
   have := preservesLimitsOfShape_smallEtaleDerivedSheafHom_flip (representedSpace U) ℤ O
   have := (affineDerivedAdjunction U).rightAdjoint_preservesLimits
-  have := preservesColimitsOfShape_discrete_derivedCategoryQ_modules B S hS (representedSpace U)
-    (ULift.{u} ℤ)
+  have : PreservesColimitsOfShape (Discrete (ULift.{u} ℤ)) (DerivedCategory.Q
+      (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (representedSpace U)))) :=
+    preservesColimitsOfShape_discrete_derivedCategoryQ_modules B S hS (representedSpace U) _
   have : PreservesColimitsOfShape (Discrete ℤ) (DerivedCategory.Q
       (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (representedSpace U)))) :=
-    preservesColimitsOfShape_discrete_shrink _ ℤ
+    preservesColimitsOfShape_discrete_shrink.{u} _ ℤ
   have := ModuleCat.preservesLimitsOfShape_int_Q Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
   have h₁ := isLimitFanMkObjOfIsLimit (affineDerivedDualSections U) _ _
     (Cofan.IsColimit.op (derivedIsColimitCofan Z))

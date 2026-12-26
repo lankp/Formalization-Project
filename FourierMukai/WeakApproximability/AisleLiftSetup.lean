@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AisleClosure
-import FourierMukai.WeakApproximability.ZeroDetectingGenerator
-import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
-import FourierMukai.WeakApproximability.Recollement
-import FourierMukai.WeakApproximability.Closure
-import FourierMukai.WeakApproximability.AisleVanishing
-import FourierMukai.WeakApproximability.GluedTExact
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
-import Mathlib.CategoryTheory.ObjectProperty.CompleteLattice
-import Mathlib.Tactic
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.AisleClosure
+public import FourierMukai.WeakApproximability.ZeroDetectingGenerator
+public import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
+public import FourierMukai.WeakApproximability.Recollement
+public import FourierMukai.WeakApproximability.Closure
+public import FourierMukai.WeakApproximability.AisleVanishing
+public import FourierMukai.WeakApproximability.GluedTExact
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
+public import Mathlib.CategoryTheory.ObjectProperty.CompleteLattice
+public import Mathlib.Tactic
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Setup 4.4 for lifts to aisles
@@ -142,7 +144,7 @@ theorem tZ_le_zero_eq_coprod :
 
 /-- The normalized generator belongs to `⟨G⟩^[0,0]`. -/
 theorem G_mem_envelope_zero : envelope.{vD} S.G 0 0 S.G :=
-  shiftInterval_le_envelope S.G 0 0 S.G (shiftInterval_self S.G le_rfl le_rfl)
+  self_mem_envelope_zero S.G
 
 /-- The summand `j_!GU` belongs to `⟨G⟩^[0,0]`, as asserted at the end of
 Setup 4.4. -/
@@ -176,8 +178,6 @@ variable (S : GluingSetup DZ D DU)
 
 /-- `P` is strictly full. -/
 theorem P_isClosedUnderIsomorphisms : S.P.IsClosedUnderIsomorphisms := by
-  let : (envelope.{vD} S.G (-S.B) S.B).IsClosedUnderIsomorphisms :=
-    envelope_isClosedUnderIsomorphisms S.G (-S.B) S.B
   dsimp only [P]
   infer_instance
 
@@ -193,9 +193,9 @@ theorem P_coproducts [HasCoproducts.{vD} D] (J : Type vD) :
   refine ⟨?_⟩
   rintro X ⟨p⟩
   exact ⟨(envelope.{vD} S.G (-S.B) S.B).prop_of_isColimit p.isColimit
-      (fun j => (p.prop_diag_obj j).1),
+      (fun j ↦ (p.prop_diag_obj j).1),
     (S.tD.le S.K).prop_of_isColimit p.isColimit
-      (fun j => (p.prop_diag_obj j).2)⟩
+      (fun j ↦ (p.prop_diag_obj j).2)⟩
 
 /-- `P` is closed under extensions along distinguished triangles. -/
 theorem P_extensions : S.P.IsTriangulatedClosed₂ := by
@@ -210,9 +210,7 @@ theorem P_extensions : S.P.IsTriangulatedClosed₂ := by
 end GluingSetup
 namespace GluingSetup
 
-/-! ### The conclusions of Lemma 4.3(2)–(3) in Setup 4.4
-
-They need the three categories to have a common Hom universe, as `IsCompactAb` does. -/
+/-! ### The conclusions of Lemma 4.3(2)–(3) in Setup 4.4 -/
 
 variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [Category.{v} DZ] [Category.{v} D] [Category.{v} DU]

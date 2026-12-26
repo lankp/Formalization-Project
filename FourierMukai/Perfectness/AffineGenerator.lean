@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import FourierMukai.Perfectness.WeakGenerator
-import FourierMukai.RelativelyQuasiPerfect.Adjoint
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactQuasiSeparatedOverAffine
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Perfectness.WeakGenerator
+public import FourierMukai.RelativelyQuasiPerfect.Adjoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactQuasiSeparatedOverAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 
 /-!
 # The structure sheaf classically generates the perfect objects of an affine algebraic space
@@ -43,6 +45,8 @@ Stacks 09SR and 09M8), and carries the envelope to `D(𝒪_X)` along the inclusi
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 09M8, 09SR, 0GFC.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalConnectingHomNonzero
-import FourierMukai.CompleteIntersection.FiniteGeneration
+module
+
+public import FourierMukai.CompleteIntersection.ConormalConnectingHomNonzero
+public import FourierMukai.CompleteIntersection.FiniteGeneration
 
 /-!
 # The example of the dual numbers
@@ -28,6 +30,8 @@ not regular.
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.5 and
   Theorem 4.7.
 -/
+
+@[expose] public section
 
 open CategoryTheory MvPolynomial Polynomial
 

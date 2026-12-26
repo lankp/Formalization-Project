@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalHomologySequence
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.TorShortExact
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.ConormalHomologySequence
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.TorShortExact
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The Tor sequence of an extension
@@ -28,6 +30,8 @@ yields the exact sequence $0 \to \operatorname{Tor}^A_1(R, R) \to I \otimes_A R 
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 

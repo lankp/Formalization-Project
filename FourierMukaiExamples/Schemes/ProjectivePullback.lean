@@ -29,7 +29,7 @@ and neither is regular.
 * `FourierMukai.Examples.boundedCoherentPullback_projectiveSpace_dualNumber`: the example over
   `k[ε]`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26l, Corollary 1.4]: an exact fully faithful `k`-linear functor `Dᵇ_coh(Y₁) ⥤ Dᵇ_coh(Y₂)`
   for proper schemes over a field, with `Y₂` a local complete intersection of larger dimension than
@@ -183,7 +183,8 @@ theorem nonempty_derivedPushforwardModules_unit_iso :
       (exists_quasiIso_isKInjective _) _
       fun q hq ↦ isZero_rightDerived_pushforward_unit R n q hq
   have h' := isIso_adjunction_unit_unit R n
-  exact ⟨(@asIso _ _ _ _ _ h).symm ≪≫
+  exact ⟨(asIso ((Stacks.DerivedFunctor.singleUnit (modulePushforward (unitStructPR R n)) F α).app
+      (SheafOfModules.unit (structureSheafRing (P R n).toRingedSpace)))).symm ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso
       ((modulePushforward (unitStructPR R n)).mapIso
         (modulePullbackObjUnitIso (unitStructPR R n)).symm ≪≫

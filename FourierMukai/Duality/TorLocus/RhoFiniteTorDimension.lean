@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Nagata
-import FourierMukai.Duality.TorLocus.TorDimensionLocus
+module
+
+public import FourierMukai.Duality.Nagata
+public import FourierMukai.Duality.TorLocus.TorDimensionLocus
 
 /-!
 # The map `ρ(f,g)` for `f` of finite Tor-dimension
@@ -14,9 +16,9 @@ Tor-dimension, `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!` is an isomorphism ([GL26,
 [Nee23, Proposition 9.12 (i)]).
 
 The constituents of `ρ` (`rho`, `FourierMukai/Duality/Rho.lean`) are isomorphisms, except for the
-restriction to `Z` of the base change map of the cartesian square `(u', p', p₃, j₂)`.  As `Z` is
-open in `U'` and `f` is the restriction of `p'` to it, that one is an isomorphism by [Nee23, Theorem
-6.10].
+restriction to `Z` of the base change map of the cartesian square `(u', p', p₃, j₂)`, in the
+notation of that file.  As `Z` is open in `U'` and `f` is the restriction of `p'` to it, that one is
+an isomorphism by [Nee23, Theorem 6.10].
 
 ## Main results
 
@@ -28,12 +30,11 @@ open in `U'` and `f` is the restriction of `p'` to it, that one is an isomorphis
 * [Nee23, Theorem 6.10, Proposition 9.12]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.Duality
-
 
 universe u
 
@@ -41,10 +42,8 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X}
 
@@ -66,12 +65,13 @@ For quasi-compact quasi-separated spaces finite tor-dimension is the notion of [
 Remark 4.2 (4)], by
 `FourierMukai.RelativelyPerfect.hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`. -/
 @[paper GL26 "lem:neeman186" "(1)", paper Nee23 "9.12" "(i), Noetherian algebraic spaces"]
-theorem isIso_rho_app_of_hasFiniteTorDimension (D : RhoData f g) (hXN : IsNoetherian B S hS hZ X.1)
-    (hYN : IsNoetherian B S hS hZ Y.1) (hftd : HasFiniteTorDimension f)
+theorem isIso_rho_app_of_hasFiniteTorDimension (D : RhoData f g)
+    (hXN : IsNoetherian B S hS B.contains_terminal X.1)
+    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hftd : HasFiniteTorDimension f)
     (E : (AlgebraicSpace.Dqc X).FullSubcategory) : IsIso ((rho D hXN hYN).app E) := by
   have hF := D.facts hXN hYN
-  have hp₂ := pQcqs hZ D.c₂ hXN.1 hXN.2.1
-  have hp₃ : IsQcqsHom hZ D.c₃.p := isQcqsHom_of_qcqs hZ _ hF.2.2.1.1 hF.2.2.1.2.1 hF.2.1.2.1
+  have hp₂ := pQcqs D.c₂ hXN.1 hXN.2.1
+  have hp₃ : IsQcqsHom D.c₃.p := isQcqsHom_of_qcqs _ hF.2.2.1.1 hF.2.2.1.2.1 hF.2.1.2.1
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   have hw : IsOpenImmersion B S hS (D.c₁.j ≫ D.i).hom :=

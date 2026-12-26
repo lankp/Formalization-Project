@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.Induced
-import FourierMukai.IntegralTransform.Linear
+module
+
+public import FourierMukai.IntegralTransform.Kernels.Induced
+public import FourierMukai.IntegralTransform.Linear
 
 /-!
 # Linearity of integral transforms in the kernel
@@ -22,7 +24,7 @@ Let `k` be a commutative ring and `Y₁ ← W ⟶ Y₂` a span of algebraic spac
   and `k`-linear in `w`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

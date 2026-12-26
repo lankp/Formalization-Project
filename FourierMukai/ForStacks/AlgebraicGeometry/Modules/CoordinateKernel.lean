@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.Basis.Kernel
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheaf
-import StacksFrontier.AlgebraicGeometry.Cohomology.GlobalGeneration.Stalks
-import StacksFrontier.AlgebraicGeometry.Cohomology.InjectiveQcoh.IdealPowerQuasicoherent
-import StacksFrontier.AlgebraicGeometry.EnriquesSeveriZariski.Multiplication
-import StacksFrontier.AlgebraicGeometry.Modules.SubmoduleOpen
-import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.FreeModuleOfSectionsBasis
-import StacksFrontier.AlgebraicGeometry.ProjectiveFromSections.Ratio
-import StacksFrontier.AlgebraicGeometry.StalkFiniteType.RingCatStalk
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.Basis.Kernel
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheaf
+public import StacksFrontier.AlgebraicGeometry.Cohomology.GlobalGeneration.Stalks
+public import StacksFrontier.AlgebraicGeometry.Cohomology.InjectiveQcoh.IdealPowerQuasicoherent
+public import StacksFrontier.AlgebraicGeometry.EnriquesSeveriZariski.Multiplication
+public import StacksFrontier.AlgebraicGeometry.Modules.SubmoduleOpen
+public import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.FreeModuleOfSectionsBasis
+public import StacksFrontier.AlgebraicGeometry.ProjectiveFromSections.Ratio
+public import StacksFrontier.AlgebraicGeometry.StalkFiniteType.RingCatStalk
 
 /-!
 # The kernel of the map defined by sections of an invertible module
@@ -32,6 +34,8 @@ of the kernel are a basis of it.
 * `AlgebraicGeometry.exists_basis_stalk_coordinateKernel`: their germs form a basis of the stalk.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Algebraization Stacks.ProjectiveFromSections Stacks.RelativeProj
 
@@ -45,7 +49,8 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}} {L : X.Modules} {n : ℕ} (s : Fin (n + 1) → Γ(L, ⊤))
 
-/-- The morphism `𝒪_X^{n+1} ⟶ L` sending the basis to the sections `s₀, …, sₙ`. -/
+/-- The morphism `𝒪_X^{n+1} ⟶ L` sending the basis to the sections `s₀, …, sₙ`.  An abbreviation, so
+that the kernel of a morphism of modules exists for it. -/
 abbrev coordinateHom : freeModule (T := X) (ULift.{u} (Fin (n + 1))) ⟶ L :=
   freeHomOfBasis L fun l ↦ s l.down
 

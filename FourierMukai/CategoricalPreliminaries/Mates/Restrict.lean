@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
 
 /-!
 # Restricting a pullback pseudofunctor to full subcategories
@@ -38,7 +40,7 @@ are those of `P`.
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace FourierMukai.CategoricalPreliminaries.PullPseudofunctor
 
@@ -65,15 +67,17 @@ namespace Restriction
 
 variable {P} {W : ObjectProperty S} (R : P.Restriction W)
 
-/-- The restriction of `Lf^*` to the full subcategories. -/
+/-- The restriction of `Lf^*` to the full subcategories.  An abbreviation, so that the shift of the
+restricted functor applies. -/
 abbrev pull {X Y : W.FullSubcategory} (f : X ⟶ Y) :
     (R.prop Y.obj).FullSubcategory ⥤ (R.prop X.obj).FullSubcategory :=
-  (R.prop X.obj).lift ((R.prop Y.obj).ι ⋙ P.pull f.hom) fun E => R.pull_mem f E.obj E.property
+  (R.prop X.obj).lift ((R.prop Y.obj).ι ⋙ P.pull f.hom) fun E ↦ R.pull_mem f E.obj E.property
 
-/-- The restriction of `Rf_*` to the full subcategories. -/
+/-- The restriction of `Rf_*` to the full subcategories.  An abbreviation, so that the shift of the
+restricted functor applies. -/
 abbrev push {X Y : W.FullSubcategory} (f : X ⟶ Y) :
     (R.prop X.obj).FullSubcategory ⥤ (R.prop Y.obj).FullSubcategory :=
-  (R.prop Y.obj).lift ((R.prop X.obj).ι ⋙ P.push f.hom) fun E => R.push_mem f E.obj E.property
+  (R.prop Y.obj).lift ((R.prop X.obj).ι ⋙ P.push f.hom) fun E ↦ R.push_mem f E.obj E.property
 
 @[simp] lemma pull_map_hom {X Y : W.FullSubcategory} (f : X ⟶ Y)
     {E E' : (R.prop Y.obj).FullSubcategory} (φ : E ⟶ E') :
@@ -87,12 +91,12 @@ abbrev push {X Y : W.FullSubcategory} (f : X ⟶ Y) :
 def adj {X Y : W.FullSubcategory} (f : X ⟶ Y) : R.pull f ⊣ R.push f :=
   Adjunction.mkOfUnitCounit
     { unit :=
-        { app := fun E => ObjectProperty.homMk ((P.adj f.hom).unit.app E.obj)
-          naturality := fun _ _ φ =>
+        { app := fun E ↦ ObjectProperty.homMk ((P.adj f.hom).unit.app E.obj)
+          naturality := fun _ _ φ ↦
             ObjectProperty.hom_ext _ ((P.adj f.hom).unit.naturality φ.hom) }
       counit :=
-        { app := fun E => ObjectProperty.homMk ((P.adj f.hom).counit.app E.obj)
-          naturality := fun _ _ φ =>
+        { app := fun E ↦ ObjectProperty.homMk ((P.adj f.hom).counit.app E.obj)
+          naturality := fun _ _ φ ↦
             ObjectProperty.hom_ext _ ((P.adj f.hom).counit.naturality φ.hom) }
       left_triangle := by
         ext E
@@ -111,14 +115,14 @@ def adj {X Y : W.FullSubcategory} (f : X ⟶ Y) : R.pull f ⊣ R.push f :=
 
 /-- The restriction of `L(𝟙)^* ≅ 𝟭`. -/
 def pullId (X : W.FullSubcategory) : R.pull (𝟙 X) ≅ 𝟭 (R.prop X.obj).FullSubcategory :=
-  NatIso.ofComponents (fun E => ObjectProperty.isoMk _ ((P.pullId X.obj).app E.obj))
-    (fun φ => ObjectProperty.hom_ext _ ((P.pullId X.obj).hom.naturality φ.hom))
+  NatIso.ofComponents (fun E ↦ ObjectProperty.isoMk _ ((P.pullId X.obj).app E.obj))
+    (fun φ ↦ ObjectProperty.hom_ext _ ((P.pullId X.obj).hom.naturality φ.hom))
 
 /-- The restriction of `L(f ≫ g)^* ≅ Lf^* Lg^*`. -/
 def pullComp {X Y Z : W.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z) :
     R.pull (f ≫ g) ≅ R.pull g ⋙ R.pull f :=
-  NatIso.ofComponents (fun E => ObjectProperty.isoMk _ ((P.pullComp f.hom g.hom).app E.obj))
-    (fun φ => ObjectProperty.hom_ext _ ((P.pullComp f.hom g.hom).hom.naturality φ.hom))
+  NatIso.ofComponents (fun E ↦ ObjectProperty.isoMk _ ((P.pullComp f.hom g.hom).app E.obj))
+    (fun φ ↦ ObjectProperty.hom_ext _ ((P.pullComp f.hom g.hom).hom.naturality φ.hom))
 
 @[simp] lemma pullId_hom_app_hom (X : W.FullSubcategory) (E : (R.prop X.obj).FullSubcategory) :
     ((R.pullId X).hom.app E).hom = (P.pullId X.obj).hom.app E.obj := rfl
@@ -133,7 +137,8 @@ def pullComp {X Y Z : W.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 set_option linter.checkUnivs false in
 /-- **The restricted pullback pseudofunctor with adjunctions** on `W.FullSubcategory`, with values
-the full subcategories `prop X` of `P.obj X`. -/
+the full subcategories `prop X` of `P.obj X`.  An abbreviation, so that its functors and adjunctions
+are those of the restriction `R` as they stand. -/
 abbrev restrict : PullPseudofunctor.{v, u, v₁, u₁} W.FullSubcategory where
   obj X := (R.prop X.obj).FullSubcategory
   pull f := R.pull f
@@ -200,7 +205,7 @@ variable {X' X Z' Z : W.FullSubcategory} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' �
 
 /-- The commutative square of `S` under a commutative square of `W.FullSubcategory`. -/
 lemma commSq_hom (sq : CommSq p' q' q p) : CommSq p'.hom q'.hom q.hom p.hom :=
-  ⟨congrArg (fun k => k.hom) sq.w⟩
+  ⟨congrArg (fun k ↦ k.hom) sq.w⟩
 
 /-- `λ_□` of the restriction is, componentwise, `λ_□` of `P`. -/
 lemma lam_hom_app_hom (sq : CommSq p' q' q p) (E : (R.prop Z.obj).FullSubcategory) :
@@ -217,9 +222,8 @@ Lemma-Definition 7.13, `PullPushData.theta`) of the restricted data is the compo
 theorem theta_app_hom (sq : CommSq p' q' q p) (E : (R.prop X.obj).FullSubcategory) :
     ((R.restrict.toPullPushData.theta sq).app E).hom =
       (P.toPullPushData.theta (commSq_hom sq)).app E.obj := by
-  change ((mate (R.adj p) (R.adj p') (R.restrict.toPullPushData.lam sq).hom).app E).hom =
-    (mate (P.adj p.hom) (P.adj p'.hom) (P.toPullPushData.lam (commSq_hom sq)).hom).app E.obj
-  rw [mate_app, mate_app]
+  rw [PullPushData.theta_eq_mateEquiv, PullPushData.theta_eq_mateEquiv, ← mate_eq_mateEquiv,
+    ← mate_eq_mateEquiv, mate_app, mate_app]
   simp only [ObjectProperty.FullSubcategory.comp_hom, adj_unit_app_hom, push_map_hom,
     pull_map_hom, adj_counit_app_hom, lam_hom_app_hom]
   rfl

@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Defs
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import FourierMukai.Statements.Notions
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
+module
+
+public import FourierMukai.Duality.Defs
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import FourierMukai.Statements.Notions
+public import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 
 /-!
 # The functors of GL26 §2.4 over algebraic spaces: `(Sp/S)_{Noeth,sep,fp}`, `f^×`, `f^!`
@@ -23,16 +25,33 @@ Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`), subsections `sec:duali
 * a **Nagata compactification** `f = p ∘ j` of a morphism `f`: `j` an open immersion, `p`
   proper (`Compactification`);
 * **`f^×`**, the right adjoint of `Rf_* : D_qc(Y) ⥤ D_qc(X)` (`upperTimes`, with the
-  adjunction `upperTimesAdj`), for `f` a quasi-compact quasi-separated morphism between
-  quasi-compact quasi-separated spaces (Stacks 0E55,
+  adjunction `upperTimesAdj`), for `f` a quasi-compact quasi-separated morphism from a
+  quasi-compact quasi-separated space to a quasi-separated one (Stacks 0E55,
   `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`);
 * the pseudofunctoriality isomorphism **`δ(f,g) : (g ∘ f)^× ≅ f^× ∘ g^×`** (`upperTimesCompIso`);
 * **`f^! := Lj^* ∘ p^×`** for a compactification `f = p ∘ j` (`upperShriek`).
 
-The definitions other than `IsNoethSepFpHom` and `upperTimesCompIso` are in
-`FourierMukai/Duality/Defs.lean`.
+The definitions other than `IsNoethSepFpHom` are in `FourierMukai/Duality/Defs.lean`.
 
-## Rendering
+## Main definitions
+
+* `FourierMukai.Duality.IsNoethSepFpHom`: a 1-morphism of `(Sp/S)_{Noeth,sep,fp}` (GL26
+  `sec:duality_2cats`): source and target are Noetherian algebraic spaces (Stacks 03EA) and `f` is
+  separated (Stacks 03HL) and of finite presentation (Stacks 03XF, 06G4).
+
+## Main results
+
+* `FourierMukai.Duality.IsNoethSepFpHom.isQcqsHom`: a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`
+  satisfies the hypotheses of Stacks 0E55.
+* `FourierMukai.Duality.Compactification.isQcqsHom_p`: the proper part `p : Y' ⟶ X` of a
+  compactification satisfies the hypotheses of Stacks 0E55 when `X` is quasi-compact and
+  quasi-separated: `p` is quasi-compact (it is of finite type) and quasi-separated (it is
+  separated, Stacks 03KK), so `Y'` is quasi-compact
+  (`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`) and quasi-separated.
+
+## Implementation notes
+
+### Formal statements
 
 * **The 2-category.**  GL26's `Sp/S` is a `(2,1)`-category whose 2-morphisms are invertible
   (Stacks 003S); for algebraic spaces, i.e. sheaves of sets, the 2-morphisms between two
@@ -58,8 +77,6 @@ The definitions other than `IsNoethSepFpHom` and `upperTimesCompIso` are in
   (`quasicoherentDerivedRightAdjoint`, `twistedInverseImage`). Any right adjoint is uniquely
   isomorphic to it (`Adjunction.rightAdjointUniq`).
 
-## Implementation notes
-
 The definitions use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward` and
@@ -67,9 +84,16 @@ The definitions use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModu
 morphism to a quasi-compact space is quasi-compact).  Separated morphisms are quasi-separated
 (`isQuasiSeparated_of_isSeparated`, Stacks 03KK), and a quasi-separated morphism into a
 quasi-separated space has quasi-separated source (`isAbsolutelyQuasiSeparated_of_isQuasiSeparated`).
+
+## References
+
+* [GL26] Section 2.4.
+* [Nee23] Construction 9.4.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 003S, 025Y, 03EA, 03HL, 03KK, 03XF,
+  06G4, 08FA, 0E55, 0F4D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -83,9 +107,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
-/-! ### Quasi-compact quasi-separated morphisms between qcqs spaces -/
 
 /-! ### The category `(Sp/S)_{Noeth,sep,fp}` -/
 
@@ -93,34 +114,37 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
 are Noetherian algebraic spaces (Stacks 03EA) and `f` is separated (Stacks 03HL) and of finite
 presentation (Stacks 03XF, 06G4). -/
 structure IsNoethSepFpHom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop where
-  noetherian_source : IsNoetherianSpace hZ X
-  noetherian_target : IsNoetherianSpace hZ Y
+  /-- The source is Noetherian. -/
+  noetherian_source : IsNoetherianSpace X
+  /-- The target is Noetherian. -/
+  noetherian_target : IsNoetherianSpace Y
+  /-- The morphism is separated. -/
   separated : IsSeparated B S hS f.hom
+  /-- The morphism is of finite presentation. -/
   finitePresentation : IsFinitePresentation B S hS f.hom
 
-variable {hZ} in
 /-- A 1-morphism of `(Sp/S)_{Noeth,sep,fp}` satisfies the hypotheses of Stacks 0E55. -/
 theorem IsNoethSepFpHom.isQcqsHom {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (hf : IsNoethSepFpHom hZ f) : IsQcqsHom hZ f :=
+    (hf : IsNoethSepFpHom f) : IsQcqsHom f :=
   ⟨hf.noetherian_source.1, hf.noetherian_source.2.1, hf.noetherian_target.2.1,
     hf.finitePresentation.2.1, hf.finitePresentation.2.2⟩
 
 /-! ### Nagata compactifications -/
 
-variable {hZ} in
 /-- The proper part `p : Y' ⟶ X` of a compactification satisfies the hypotheses of Stacks 0E55
 when `X` is quasi-compact and quasi-separated: `p` is quasi-compact (it is of finite type) and
 quasi-separated (it is separated, Stacks 03KK), so `Y'` is quasi-compact
 (`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`) and quasi-separated. -/
 theorem Compactification.isQcqsHom_p
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    IsQcqsHom hZ c.p :=
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
+    IsQcqsHom c.p :=
   have hpqs : IsQuasiSeparated B S hS c.p.hom :=
     isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1
   ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X.2 hXqc c.p.hom
     c.isProper_p.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ c.space.2 hXqs hpqs, hXqs,
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXqs hpqs,
+      hXqs,
     c.isProper_p.2.1.2, hpqs⟩
 
 end FourierMukai.Duality

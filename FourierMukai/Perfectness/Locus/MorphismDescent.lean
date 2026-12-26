@@ -3,13 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.UpperTimes
-import FourierMukai.Duality.TorLocus.PerfectCancellation
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.FppfDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatOpenOnPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceImage
+module
+
+public import FourierMukai.BaseChange.Adjoints.UpperTimes
+public import FourierMukai.Duality.TorLocus.PerfectCancellation
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.FppfDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatOpenOnPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsOfPullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 
 /-!
 # Perfectness descends to the open image of a flat morphism of finite presentation
@@ -50,7 +53,7 @@ which `g` is perfect ([Nee23] uses the open set `U` of Theorem 6.10 in the same 
 perfect morphism, flat, finite presentation, fppf local, open image, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -71,6 +74,57 @@ theorem perfect_of_comp_of_surjective_of_flat {X' X Y : Scheme.{u}} (g : X' ⟶ 
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Let `e : h_U ⟶ X` map `|h_U|` into the image of `u : X' ⟶ X`, and let `b : h_V ⟶ X'` be
+surjective on points.  Then the projection to `U` of the fibre product `Z'` of `h_U` and `h_V` over
+`X` is surjective. -/
+private theorem surjective_toScheme_map_of_isPullback {X' X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {u : X' ⟶ X} {Z' U V : BigFppfOver B S hS} {e : yoneda.obj U ⟶ X} {b : yoneda.obj V ⟶ X'}
+    {p : Z' ⟶ U} {q : Z' ⟶ V} (sq : IsPullback (yoneda.map p) (yoneda.map q) e (b ≫ u))
+    (he : Set.range (pointsMap B S hS _ e) ⊆ Set.range (pointsMap B S hS _ u))
+    (hb : Function.Surjective (pointsMap B S hS _ b)) :
+    Surjective ((BigFppfOver.toScheme B S hS).map p) := by
+  have hpts : Function.Surjective (pointsMap B S hS _ (yoneda.map p)) := by
+    intro x
+    obtain ⟨x', hx'⟩ := he ⟨x, rfl⟩
+    obtain ⟨v, rfl⟩ := hb x'
+    obtain ⟨w, hw, -⟩ := exists_point_of_isPullback_presheaf B S hS sq x v
+      (hx'.symm.trans (pointsMap_comp_apply B S hS b u v).symm)
+    exact ⟨w, hw⟩
+  exact (MorphismProperty.relative_map_iff (F := yoneda)
+    (P := MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))).mp
+    ((surjective_yonedaMap_iff_surjective_pointsMap B S hS p).mpr hpts)
+
+/-- **A chart of a flat morphism of finite presentation over its image**: let `u : X' ⟶ X` be flat
+and locally of finite presentation and `e : h_U ⟶ X` étale with `|e|(|h_U|) ⊆ |u|(|X'|)`.  There are
+a surjective flat morphism of schemes `p : Z' ⟶ U`, locally of finite presentation, and an étale
+`a : h_{Z'} ⟶ X'` with `u ∘ a = e ∘ p`. -/
+private theorem exists_surjective_flat_chart {X' X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX' : IsAlgebraicSpace B S hS X') (u : X' ⟶ X) (hflat : IsFlat B S hS u)
+    (hlfp : IsLocallyOfFinitePresentation B S hS u) {U : BigFppfOver B S hS}
+    (e : yoneda.obj U ⟶ X)
+    (heEt : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf e)
+    (he : Set.range (pointsMap B S hS _ e) ⊆ Set.range (pointsMap B S hS _ u)) :
+    ∃ (Z' : BigFppfOver B S hS) (p : Z' ⟶ U) (a : yoneda.obj Z' ⟶ X'),
+      (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+        (BigFppfOver.toScheme B S hS)).presheaf a ∧ a ≫ u = yoneda.map p ≫ e ∧
+      Flat ((BigFppfOver.toScheme B S hS).map p) ∧
+      LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map p) ∧
+      Surjective ((BigFppfOver.toScheme B S hS).map p) := by
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := hX'.exists_atlas
+  let p : heEt.rep.pullback (b ≫ u) ⟶ U := heEt.rep.fst' (b ≫ u)
+  let q : heEt.rep.pullback (b ≫ u) ⟶ V := heEt.rep.snd (b ≫ u)
+  have hsq := heEt.rep.isPullback' (b ≫ u)
+  have haEt := etale_comp_of_scheme B S hS q b
+    (heEt.property (b ≫ u) (yoneda.map p) q hsq) hbEtale
+  have hau : (yoneda.map q ≫ b) ≫ u = yoneda.map p ≫ e := by
+    rw [Category.assoc]
+    exact hsq.w.symm
+  exact ⟨_, p, _, haEt, hau, hflat _ U _ e p haEt heEt hau.symm, hlfp _ U _ e p haEt heEt hau.symm,
+    surjective_toScheme_map_of_isPullback hsq he
+      (isSurjective_of_presheafSurjective B S hS b hbSurj)⟩
+
 /-- **The image of a flat morphism of finite presentation is an open subspace on which a perfect
 composite is perfect**: for `u : X' ⟶ X` flat and locally of finite presentation and
 `g : X ⟶ Z` with `g ∘ u` perfect, `g` is perfect on the open subspace `X₀ ⊆ X` whose points are
@@ -81,8 +135,6 @@ theorem isPerfect_openSubspaceOfPoints_ι_comp {X' X Z : (BigFppfOver B S hS)ᵒ
     (hlfp : IsLocallyOfFinitePresentation B S hS u) (hperf : Space.IsPerfect B S hS (u ≫ g)) :
     Space.IsPerfect B S hS
       ((openSubspaceOfPoints B S hS X (Set.range (pointsMap B S hS X' u))).ι ≫ g) := by
-  have hP : IsEtaleLocalOnSourceAndTarget (@AlgebraicGeometry.Perfect.{u}) :=
-    perfect_isEtaleLocalOnSourceAndTarget inferInstance
   let T := BigFppfOver.toScheme B S hS
   set Wp := Set.range (pointsMap B S hS X' u)
   have hWo : IsOpen Wp :=
@@ -91,72 +143,27 @@ theorem isPerfect_openSubspaceOfPoints_ι_comp {X' X Z : (BigFppfOver B S hS)ᵒ
   have hsub := isOpenSubspace_openSubspaceOfPoints B S hS hX Wp hWo
   set X₀ := openSubspaceOfPoints B S hS X Wp
   have hX₀ : IsAlgebraicSpace B S hS X₀.toFunctor := hsub.1
-  let QEt := MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) T
-  have : QEt.IsStableUnderComposition :=
-    inverseImage_isStableUnderComposition B S hS inferInstance
-  have : QEt.presheaf.IsStableUnderComposition :=
-    MorphismProperty.relative_isStableUnderComposition QEt
-  have hιét : QEt.presheaf X₀.ι := presheaf_etale_of_isOpenImmersion B S hS hsub.2
+  have := isMultiplicative_presheaf_etale B S hS
   obtain ⟨Wz, c, hcSurj, hcEtale⟩ := hZ.exists_atlas
   obtain ⟨U, a, α, hα, haSurj, haEtale⟩ :=
     exists_surjective_etale_presentation_lift B S hS hX₀ hZ (X₀.ι ≫ g) Wz c hcSurj hcEtale
-  obtain ⟨V₀, b, hbSurj, hbEtale⟩ := hX'.exists_atlas
-  let e := a ≫ X₀.ι
-  have heEt : QEt.presheaf e := MorphismProperty.comp_mem _ _ _ haEtale hιét
-  let Zp := heEt.rep.pullback (b ≫ u)
-  let p : Zp ⟶ U := heEt.rep.fst' (b ≫ u)
-  let q : Zp ⟶ V₀ := heEt.rep.snd (b ≫ u)
-  have hsq := heEt.rep.isPullback' (b ≫ u)
-  have hqEt : Etale (T.map q) := heEt.property (b ≫ u) (yoneda.map p) q hsq
-  let A : yoneda.obj Zp ⟶ X' := yoneda.map q ≫ b
-  have hAEt := etale_comp_of_scheme B S hS q b hqEt hbEtale
-  have hAu : A ≫ u = yoneda.map p ≫ e := by
-    simp only [A, Category.assoc]
-    exact hsq.w.symm
-  -- the chart `p` of `u` is flat, locally of finite presentation and surjective
-  have hpflat : Flat (T.map p) := hflat Zp U A e p hAEt heEt hAu.symm
-  have hplfp : LocallyOfFinitePresentation (T.map p) := hlfp Zp U A e p hAEt heEt hAu.symm
-  have hpsurj : Surjective (T.map p) := by
-    have hpts : Function.Surjective (pointsMap B S hS (yoneda.obj Zp) (yoneda.map p)) := by
-      intro x
-      have hx : pointsMap B S hS _ e x ∈ Wp := by
-        rw [← range_pointsMap_ι_openSubspaceOfPoints B S hS Wp]
-        exact ⟨pointsMap B S hS _ a x, by rw [← pointsMap_comp_apply]⟩
-      obtain ⟨x', hx'⟩ := hx
-      obtain ⟨v, rfl⟩ := isSurjective_of_presheafSurjective B S hS b hbSurj x'
-      have hsqA : IsPullback
-          (ObjectProperty.homMk (yoneda.map p) :
-            (⟨yoneda.obj Zp, isAlgebraicSpace_yoneda B S hS Zp⟩ : AlgebraicSpaces B S hS) ⟶
-              ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
-          (ObjectProperty.homMk (yoneda.map q) :
-            (⟨yoneda.obj Zp, isAlgebraicSpace_yoneda B S hS Zp⟩ : AlgebraicSpaces B S hS) ⟶
-              ⟨yoneda.obj V₀, isAlgebraicSpace_yoneda B S hS V₀⟩)
-          (ObjectProperty.homMk e : (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ :
-            AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩)
-          (ObjectProperty.homMk (b ≫ u) : (⟨yoneda.obj V₀, isAlgebraicSpace_yoneda B S hS V₀⟩ :
-            AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩) :=
-        IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ hsq.w) hsq
-      obtain ⟨w, hw, -⟩ := exists_point_of_isPullback B S hS hsqA x v
-        (by
-          change pointsMap B S hS _ e x = pointsMap B S hS _ (b ≫ u) v
-          simp only [e, pointsMap_comp_apply] at hx' ⊢
-          exact hx'.symm)
-      exact ⟨w, hw⟩
-    exact (MorphismProperty.relative_map_iff (F := yoneda)
-      (P := MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u}) T)).mp
-      ((surjective_yonedaMap_iff_surjective_pointsMap B S hS p).mpr hpts)
+  have he : Set.range (pointsMap B S hS _ (a ≫ X₀.ι)) ⊆ Wp := by
+    rintro _ ⟨x, rfl⟩
+    rw [← range_pointsMap_ι_openSubspaceOfPoints B S hS Wp]
+    exact ⟨pointsMap B S hS _ a x, (pointsMap_comp_apply B S hS _ _ _).symm⟩
+  -- a chart `p` of `u` over `U` that is flat, locally of finite presentation and surjective
+  obtain ⟨Z', p, A, hAEt, hAu, hpflat, hplfp, hpsurj⟩ := exists_surjective_flat_chart hX' u hflat
+    hlfp (a ≫ X₀.ι) (MorphismProperty.comp_mem _ _ _ haEtale
+      (presheaf_etale_of_isOpenImmersion B S hS hsub.2)) he
   -- the chart `p ≫ α` of `g ∘ u` is perfect, so `α` is perfect
   have hpα : Perfect (T.map (p ≫ α)) := by
-    refine hperf Zp Wz A c (p ≫ α) hAEt hcEtale ?_
+    refine hperf Z' Wz A c (p ≫ α) hAEt hcEtale ?_
     rw [Functor.map_comp, Category.assoc, ← hα, ← Category.assoc A, hAu]
-    simp only [e, Category.assoc]
-  have hα' : Perfect (T.map α) := by
-    rw [Functor.map_comp] at hpα
-    exact perfect_of_comp_of_surjective_of_flat (T.map p) (T.map α) hpα
-  exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _ hP hX₀ hZ _).mpr
+    simp only [Category.assoc]
+  have hα' : Perfect (T.map α) :=
+    perfect_of_comp_of_surjective_of_flat (T.map p) (T.map α) (T.map_comp p α ▸ hpα)
+  exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _
+    (perfect_isEtaleLocalOnSourceAndTarget inferInstance) hX₀ hZ _).mpr
     ⟨U, Wz, a, c, α, haEtale, hcEtale, haSurj, hα.symm, hα'⟩
 
 end FourierMukai.Perfectness
-
-#print axioms FourierMukai.Perfectness.perfect_of_comp_of_surjective_of_flat
-#print axioms FourierMukai.Perfectness.isPerfect_openSubspaceOfPoints_ι_comp

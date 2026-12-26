@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalCycle
-import FourierMukai.CompleteIntersection.DiagonalBarResolutionMap
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsMap
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex
+module
+
+public import FourierMukai.CompleteIntersection.ConormalCycle
+public import FourierMukai.CompleteIntersection.DiagonalBarResolutionMap
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsMap
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex
 
 /-!
 # The morphism $\mathcal T_{R/A} \to \mathcal T_{R/A'}$ of a morphism of extensions
@@ -38,6 +40,8 @@ $\mathcal T_{R/A} \to \mathcal T_{R/A'}$ in `D(R ⊗[k] R)` ([Lan26l, proof of L
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.4.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

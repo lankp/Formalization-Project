@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Localization.BaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentGenericFreeChart
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatModuleChartDiagramSections
-import StacksFrontier.AlgebraicGeometry.Spaces.ModuleAffineBaseChangeIso
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleAffineBijective
+module
+
+public import Mathlib.RingTheory.Localization.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentGenericFreeChart
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatModuleChartDiagramSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleAffineBaseChangeIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleAffineBijective
 
 /-!
 # The counit of modules along a localization of affine schemes
@@ -28,7 +30,7 @@ which is an isomorphism because `M` is a module over the localization `N⁻¹A`.
   is an isomorphism at a quasi-coherent module.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

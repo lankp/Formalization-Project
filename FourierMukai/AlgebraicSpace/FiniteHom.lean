@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
-import FourierMukai.AlgebraicSpace.Linear
-import FourierMukai.ForStacks.AlgebraicGeometry.ProperFiniteHom
-import FourierMukai.Openness.IsoTransport
-import StacksFrontier.AlgebraicGeometry.Quot.PicardDescent.BaseChange
-import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
+module
+
+public import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
+public import FourierMukai.AlgebraicSpace.Linear
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProperFiniteHom
+public import FourierMukai.Openness.IsoTransport
+public import StacksFrontier.AlgebraicGeometry.Quot.PicardDescent.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
 
 /-!
 # Finite-dimensional spaces of morphisms on a smooth proper space
@@ -29,7 +31,7 @@ represented by the product of schemes.
   `FourierMukai.AlgebraicSpace.finiteDimensional_hom_dbCoh_pullback`: the two finiteness statements.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -39,10 +41,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D^b_coh`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -91,16 +89,15 @@ theorem finiteDimensional_hom_dbCoh_schemeSpace {W : BigFppfOver B S hS} (r : W 
   exact h₂.equiv (Linear.homCongr k ((DbCoh _).ι.mapIso (E.objObjPreimageIso ⟨K, hK⟩))
     ((DbCoh _).ι.mapIso (E.objObjPreimageIso ⟨L, hL⟩)))
 
-/-- **`Hom(K, L)` is finite-dimensional** for `K` and `L` in `D^b_coh(X ×_k X)`, for the space `X`
-represented by a scheme that is smooth and proper over a field `k`. -/
-theorem finiteDimensional_hom_dbCoh_pullback [IsIso p] {T : BigFppfOver B S hS} (q : T ⟶ P)
+/-- If `p` is an isomorphism and `q ≫ p` is smooth and proper, then `T ×_P T ⟶ T ⟶ P` followed by
+`p` is smooth and proper. -/
+private lemma smooth_and_isProper_map_pullback_snd_comp [IsIso p]
+    {T : BigFppfOver B S hS} (q : T ⟶ P)
     [Smooth ((BigFppfOver.toScheme B S hS).map q ≫ p)]
-    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map q ≫ p)]
-    {K L : D B S hS (pullback (schemeSpaceMap (hS := hS) q) (schemeSpaceMap q))}
-    (hK : DbCoh _ K) (hL : DbCoh _ L) :
-    letI := modulesLinearOver k p
-      (pullback.snd (schemeSpaceMap (hS := hS) q) (schemeSpaceMap q) ≫ schemeSpaceMap q)
-    FiniteDimensional k (K ⟶ L) := by
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map q ≫ p)] :
+    Smooth ((BigFppfOver.toScheme B S hS).map (pullback.snd q q ≫ q) ≫ p) ∧
+      _root_.AlgebraicGeometry.IsProper
+        ((BigFppfOver.toScheme B S hS).map (pullback.snd q q ≫ q) ≫ p) := by
   let F := BigFppfOver.toScheme B S hS
   have := preservesLimitsOfShape_walkingCospan_toScheme B S hS
   have hqp : (F.map q ≫ p) ≫ inv p = F.map q := by
@@ -112,11 +109,21 @@ theorem finiteDimensional_hom_dbCoh_pullback [IsIso p] {T : BigFppfOver B S hS} 
   have hs : Smooth (F.map (pullback.snd q q)) := MorphismProperty.of_isPullback sq hq
   have hs' : _root_.AlgebraicGeometry.IsProper (F.map (pullback.snd q q)) :=
     MorphismProperty.of_isPullback sq hq'
+  rw [Functor.map_comp, Category.assoc]
+  exact ⟨inferInstance, inferInstance⟩
+
+/-- **`Hom(K, L)` is finite-dimensional** for `K` and `L` in `D^b_coh(X ×_k X)`, for the space `X`
+represented by a scheme that is smooth and proper over a field `k`. -/
+theorem finiteDimensional_hom_dbCoh_pullback [IsIso p] {T : BigFppfOver B S hS} (q : T ⟶ P)
+    [Smooth ((BigFppfOver.toScheme B S hS).map q ≫ p)]
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map q ≫ p)]
+    {K L : D B S hS (pullback (schemeSpaceMap (hS := hS) q) (schemeSpaceMap q))}
+    (hK : DbCoh _ K) (hL : DbCoh _ L) :
+    letI := modulesLinearOver k p
+      (pullback.snd (schemeSpaceMap (hS := hS) q) (schemeSpaceMap q) ≫ schemeSpaceMap q)
+    FiniteDimensional k (K ⟶ L) := by
   let r : pullback q q ⟶ P := pullback.snd q q ≫ q
-  have hr : F.map r ≫ p = F.map (pullback.snd q q) ≫ F.map q ≫ p := by
-    rw [F.map_comp, Category.assoc]
-  have : Smooth (F.map r ≫ p) := by rw [hr]; infer_instance
-  have : _root_.AlgebraicGeometry.IsProper (F.map r ≫ p) := by rw [hr]; infer_instance
+  obtain ⟨_, _⟩ := smooth_and_isProper_map_pullback_snd_comp k p q
   let e := schemeSpacePullbackIso (hS := hS) q q
   let h := pullback.snd (schemeSpaceMap (hS := hS) q) (schemeSpaceMap q) ≫ schemeSpaceMap q
   have he : e.hom ≫ h = schemeSpaceMap (hS := hS) r := by

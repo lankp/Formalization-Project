@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeConormal
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsMap
-import FourierMukai.ForStacks.Algebra.Homology.RestrictScalarsHomologyClass
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeConormal
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ExtendScalarsMap
+public import FourierMukai.ForStacks.Algebra.Homology.RestrictScalarsHomologyClass
 
 /-!
 # The morphism $\mathcal T_{S/A} \to \mathcal T_{R/A'}$ of a morphism of extensions over `S → R`
@@ -37,6 +39,8 @@ $H^0$ and the natural map $I' / (I')^2 \to I / I^2$ on $H^{-1}$ ([Lan26l, proof 
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.4.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -326,7 +330,6 @@ lemma homologyFunctor_map_diagonalBaseChangeSquareMap_negOne :
   have k₁ := diagonalBaseChangeHomologyNegOneIso_hom_comp_cotangentToHomology P
   have k₂ := (F.map_comp _ _).symm.trans (congrArg F.map
     (diagonalBaseChangeHomologyNegOneIso_hom_comp_cotangentToHomology P'))
-  have : IsIso (F.map (cotangentToHomology P')) := inferInstance
   exact (cancel_mono (F.map (cotangentToHomology P'))).1
     (homology_squareMap_negOne_diagram _ _ _ _ _ _ _ _ _ _ _ h k₂ k₁ h')
 

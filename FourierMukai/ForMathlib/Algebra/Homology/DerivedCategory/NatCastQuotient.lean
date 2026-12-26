@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Linear.NatCastSMul
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.SplitTriangle
-import Mathlib.Algebra.Homology.DerivedCategory.Linear
-import Mathlib.RingTheory.QuotSMulTop
-import Mathlib.RingTheory.Regular.Category
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.NatCastSMul
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.SplitTriangle
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Mathlib.RingTheory.QuotSMulTop
+public import Mathlib.RingTheory.Regular.Category
 
 /-!
 # Triangulated functors on the quotient of a module by an integer
@@ -25,6 +27,8 @@ non-zero-divisor on `M`.  A triangulated functor `F` on the derived category of 
 * `ModuleCat.nonempty_map_single_quotSMulTop_iso_of_nsmul_eq_zero`:
   `F(M ⧸ m M) ≅ F(M) ⊞ F(M)⟦1⟧` if `m` vanishes on `F(M)`.
 -/
+
+public section
 
 universe w v u
 

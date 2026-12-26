@@ -3,23 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Dimension.Defs
-import FourierMukai.ForMathlib.Topology.Sober
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Properties.Dimension
-import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Dimension
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.PointsOfFibresCardinality
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Specializations
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.Jacobson
-import StacksFrontier.AlgebraicGeometry.Spaces.JacobsonPointSpace
-import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SeparationAxioms
-import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.ClosedPoint
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Components
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Dimension.Defs
+public import FourierMukai.ForMathlib.Topology.Sober
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Properties.Dimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Dimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.PointsOfFibresCardinality
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Specializations
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
+public import StacksFrontier.AlgebraicGeometry.Spaces.Jacobson
+public import StacksFrontier.AlgebraicGeometry.Spaces.JacobsonPointSpace
+public import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SeparationAxioms
+public import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
+public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.ClosedPoint
+public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Components
 
 /-!
 # Krull dimension on étale charts of an algebraic space
@@ -61,7 +63,7 @@ the algebraic space `FourierMukai.AlgebraicSpace.fieldSpace` over the base.
 algebraic space, Krull dimension, étale chart, closed point, equidimensional
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space TopologicalSpace
 
@@ -88,8 +90,7 @@ theorem chartPoint_iff {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts X} :
       (p.class B S hS (yoneda.obj U)))
   · rintro rfl
     have h := chartPoint_pointsToScheme B S hS U a ((schemePointsHomeomorph B S hS U).symm u)
-    rwa [show pointsToScheme B S hS U ((schemePointsHomeomorph B S hS U).symm u) = u from
-      (schemePointsHomeomorph B S hS U).apply_symm_apply u] at h
+    rwa [← schemePointsHomeomorph_apply, Homeomorph.apply_symm_apply] at h
 
 /-- **Lemma 2.1** (`lem:closed_points_charts`): closed points on étale charts.
 

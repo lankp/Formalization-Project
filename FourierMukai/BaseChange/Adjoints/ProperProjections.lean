@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.AdjointKernel
+module
+
+public import FourierMukai.BaseChange.Adjoints.AdjointKernel
 
 /-!
 # Integral transforms over a fibre product of proper morphisms
@@ -31,7 +33,7 @@ kernel `E_R` of the right adjoint of `Φ_E`.
 fibre product, proper morphism, integral transform, right adjoint
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -47,10 +49,9 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+  {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
 
-omit hZ in
 /-- The second projection of `Y₁ ×_{S'} Y₂` is flat for `f₁ : Y₁ ⟶ S'` flat. -/
 theorem isFlatHom_snd (hf₁ : IsFlatHom f₁) : IsFlatHom (pullback.snd f₁ f₂) :=
   (isFlat_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback f₁ f₂) hf₁
@@ -60,18 +61,18 @@ include hS' hf₁ hf₂
 /-- For `f₁`, `f₂` proper and `S'` Noetherian, the first projection of `Y₁ ×_{S'} Y₂` is a
 quasi-compact quasi-separated morphism of quasi-compact quasi-separated algebraic spaces. -/
 theorem isQcqsHom_fst_of_isProperHom :
-    FourierMukai.Duality.IsQcqsHom hZ (pullback.fst f₁ f₂) :=
-  have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  isQcqsHom_fst hZ f₁ f₂ hY₁
-    (isNoetherianSpace_of_isProperHom hZ _ hY₁ (isProperHom_fst (f₁ := f₁) hf₂)) hf₂
+    FourierMukai.Duality.IsQcqsHom (pullback.fst f₁ f₂) :=
+  have hY₁ := isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  isQcqsHom_fst f₁ f₂ hY₁
+    (isNoetherianSpace_of_isProperHom _ hY₁ (isProperHom_fst (f₁ := f₁) hf₂)) hf₂
 
 /-- For `f₁`, `f₂` proper and `S'` Noetherian, the second projection of `Y₁ ×_{S'} Y₂` is a
 quasi-compact quasi-separated morphism of quasi-compact quasi-separated algebraic spaces. -/
 theorem isQcqsHom_snd_of_isProperHom :
-    FourierMukai.Duality.IsQcqsHom hZ (pullback.snd f₁ f₂) :=
-  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  isQcqsHom_snd hZ f₁ f₂ hY₂
-    (isNoetherianSpace_of_isProperHom hZ _ hY₂ (isProperHom_snd (f₂ := f₂) hf₁)) hf₁
+    FourierMukai.Duality.IsQcqsHom (pullback.snd f₁ f₂) :=
+  have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  isQcqsHom_snd f₁ f₂ hY₂
+    (isNoetherianSpace_of_isProperHom _ hY₂ (isProperHom_snd (f₂ := f₂) hf₁)) hf₁
 
 omit hS' hf₁ hf₂
 

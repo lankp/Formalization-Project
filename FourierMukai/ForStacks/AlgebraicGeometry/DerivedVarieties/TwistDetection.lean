@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.TwistedPushforward
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.SingleKernel
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.NoDeformations.CaseIKernelVanishing
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.RelativeAmpleAffineBase.Basic
-import StacksFrontier.AlgebraicGeometry.RelativeAmpleBaseChange.Basic
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.TwistedPushforward
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.SingleKernel
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.NoDeformations.CaseIKernelVanishing
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import StacksFrontier.AlgebraicGeometry.RelativeAmpleAffineBase.Basic
+public import StacksFrontier.AlgebraicGeometry.RelativeAmpleBaseChange.Basic
 
 /-!
 # Fourier–Mukai transforms of high twists
@@ -28,6 +30,8 @@ cohomology in exactly the degrees in which `D` has.
 
 * [Bal09, Lemma 6.5]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 open RingedSpaceModuleAdjunction
@@ -60,7 +64,8 @@ theorem nonempty_fourierMukai_tensorPowModule_iso (D : DerivedCategory (pullback
       (DerivedCategory.singleFunctor (pullback f g).Modules 0).mapIso
         (Stacks.RelativeVeryAmple.pullbackTensorPowModuleIso (pullback.fst f g) L l)
   exact ⟨(fourierMukaiPushforward f g).mapIso ((fourierMukaiTensor f g D).mapIso e₁ ≪≫
-    derivedTensorSymmIso (pullback f g).toRingedSpace.sheaf _ D)⟩
+    derivedTensorSymmIso (pullback f g).toRingedSpace.sheaf _ D) ≪≫
+      (twistedPushforwardIso (pullback.snd f g) _ l D).symm⟩
 
 /-- **[Bal09, Lemma 6.5] for the second projection of a product.** Let `X` be proper and `Y` of
 finite type over a field `k`, `ℒ` an ample invertible `𝒪_X`-module and `D` in `D^b_coh(X ×_k Y)`.

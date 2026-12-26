@@ -3,25 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SectionsRestriction.Defs
-import FourierMukai.CompleteIntersection.SheafExtBaseChange
-import FourierMukai.ForMathlib.CategoryTheory.Shift.AdjunctionHomEquiv
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChangeSections
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsAdjunction
+module
+
+public import FourierMukai.CompleteIntersection.SectionsRestriction.Defs
+public import FourierMukai.CompleteIntersection.SheafExtBaseChange
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.AdjunctionHomEquiv
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChangeSections
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsAdjunction
 
 /-!
 # Restriction of derived sections to a smaller affine open subset
 
 For affine open subsets $U' = \operatorname{Spec}(R') \subseteq U = \operatorname{Spec}(R)$ of a
-scheme $X$ and $E \in D(X)$, write $E_U = R\Gamma(U, E|_U)$ in $D(R)$.  The restriction $E_U \to
-E_{U'}$ is constructed.  On a complex of modules it is the restriction of sections, and it commutes
-with the morphisms $E_U \to F_U[q]$ given by sections of $\mathcal{E}xt^q(E, F)$ ([Lan26l, §2.6]).
+scheme $X$ and $E \in D(X)$, write $E_U = R\Gamma(U, E|_U)$ in $D(R)$.  This file studies the
+restriction $E_U \to E_{U'}$ (`derivedSectionsChartRestrict`).  On a complex of modules it is the
+restriction of sections, and it commutes with the morphisms $E_U \to F_U[q]$ given by sections of
+$\mathcal{E}xt^q(E, F)$ ([Lan26l, §2.6]).
 
 ## Main definitions
 
-* `FourierMukai.CompleteIntersection.derivedSectionsChartRestrict`: the restriction
-  $E_U \to E_{U'}$.
 * `FourierMukai.CompleteIntersection.derivedSectionsChartSingleHom`: the morphism from
   $\Gamma(U, N)$ in degree zero to $N_U$, for a module $N$.
 
@@ -39,6 +40,8 @@ with the morphisms $E_U \to F_U[q]$ given by sections of $\mathcal{E}xt^q(E, F)$
 * [Lan26l], §2.6
 * [Stacks, Tags 01XB, 06Z0]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars AlgebraicGeometry
 

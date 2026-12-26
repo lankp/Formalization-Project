@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
-import Mathlib.CategoryTheory.Subobject.Lattice
-import Mathlib.CategoryTheory.Filtered.Connected
-import Mathlib.CategoryTheory.Limits.Connected
-import Mathlib.CategoryTheory.ObjectProperty.ContainsZero
+module
+
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
+public import Mathlib.CategoryTheory.Subobject.Lattice
+public import Mathlib.CategoryTheory.Filtered.Connected
+public import Mathlib.CategoryTheory.Limits.Connected
+public import Mathlib.CategoryTheory.ObjectProperty.ContainsZero
 
 /-!
 # Unions of sequences of subobjects
@@ -19,6 +21,8 @@ sequence of subobjects satisfying `P`.
 
 * `CategoryTheory.ObjectProperty.sequentialUnions`: the property of being such a union.
 -/
+
+@[expose] public section
 
 open CategoryTheory.Limits
 

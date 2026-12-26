@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariablePages
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariablePages
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
 
 /-!
 # Adjoining a variable which kills a cycle
@@ -49,6 +51,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 Tate resolution, divided power variable, exterior variable, regular sequence
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 universe u v
@@ -59,7 +63,7 @@ namespace StrictCommDGAlgebra
 
 variable {R : Type u} [CommRing R]
 
-/-- The homology $H_n(A)$. -/
+/-- The homology $H_n(A)$.  An abbreviation, so that the module structure of a quotient applies. -/
 abbrev homology (A : StrictCommDGAlgebra.{u, v} R) (n : ℕ) : Type v :=
   gradeHomology A.grade A.differential n
 
@@ -151,7 +155,8 @@ variable (A : StrictCommDGAlgebra.{u, v} R) (z : A.HomogeneousCycle)
 
 /-! ### Adjoining one variable -/
 
-/-- The differential of $A\langle x \mid \partial x = z\rangle$, for a cycle `z` of even degree. -/
+/-- For a cycle `z` of even degree, $A\langle x \mid \partial x = z\rangle$ is a differential graded
+algebra. -/
 theorem isDifferentialGradedAlgebra_adjoinExteriorVariable (h : Even z.degree) :
     IsDifferentialGradedAlgebra (OddVariableExtension.grade A.grade (z.degree + 1))
       (oddExtensionDifferential A.grade A.differential (z.degree + 1) z.val) :=
@@ -176,7 +181,8 @@ noncomputable def adjoinExteriorVariable (h : Even z.degree) : A.Under where
 /-- The algebra $A\langle x \mid \partial x = z\rangle$, for a cycle `z` of odd degree $d$: the
 variable `x` is a divided power variable, of degree $d+1$ ([Avr98, Construction 6.1.1]). -/
 noncomputable def adjoinDividedPowerVariable (h : Odd z.degree) : A.Under where
-  algebra := A.adjoinEvenVariable z.degree h ⟨z.val, z.mem_grade, z.differential_eq_zero⟩
+  algebra := A.adjoinEvenVariable z.degree h
+    ⟨z.val, mem_cycles_iff.2 ⟨z.mem_grade, z.differential_eq_zero⟩⟩
   hom := A.adjoinEvenVariableHom z.degree h _
   map_grade ha := A.adjoinEvenVariableHom_mem_grade z.degree h _ ha
   comm a := A.differential_adjoinEvenVariableHom z.degree h _ a
@@ -204,8 +210,14 @@ abbrev classRange (n : ℕ) : Submodule R (A.homology n) :=
   mulClassRange A.grade A.differential z.val n
 
 /-- The annihilator of the class `w` of `z` in $H_n(A)$. -/
-abbrev classAnnihilator (n : ℕ) : Submodule R (A.homology n) :=
+def classAnnihilator (n : ℕ) : Submodule R (A.homology n) :=
   mulClassAnnihilator A.grade A.differential z.val z.mem_grade z.differential_eq_zero n
+
+variable {A z} in
+theorem mem_classAnnihilator_iff {n : ℕ} {x : A.homology n} :
+    x ∈ A.classAnnihilator z n ↔ gradeHomologyMulLeft A.grade A.differential z.val z.mem_grade
+      z.differential_eq_zero n x = 0 :=
+  LinearMap.mem_ker
 
 /-- The class `w` of `z` is regular on $H(A)$ ([Avr98, Example 6.1.2]): the annihilator of `w` is
 zero if `w` has even degree, and $wH(A)$ if `w` has odd degree. That $wH(A)\ne H(A)$ is not part of

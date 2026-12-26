@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.MorphismProperty.Retract
-import Mathlib.CategoryTheory.ObjectProperty.Retract
-import StacksFrontier.CategoryTheory.Triangulated.CoproductComparison
+module
+
+public import Mathlib.CategoryTheory.MorphismProperty.Retract
+public import Mathlib.CategoryTheory.ObjectProperty.Retract
+public import StacksFrontier.CategoryTheory.Triangulated.CoproductComparison
 
 /-!
 # The objects at which an exact functor respects a family of coproducts
@@ -21,10 +23,11 @@ families `j ↦ Φ j (E⟦n⟧)`, for all `n`, form a thick subcategory of `A`.
 ## Main results
 
 * it is triangulated and stable under retracts (instances);
-* `CategoryTheory.Pretriangulated.coproductLocus.preservesColimit`: its characterization at `n = 0`.
+* `CategoryTheory.Pretriangulated.coproductLocus.preservesColimit`: for `E` in the locus, `G`
+  respects the coproduct of the family `j ↦ Φ j E`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

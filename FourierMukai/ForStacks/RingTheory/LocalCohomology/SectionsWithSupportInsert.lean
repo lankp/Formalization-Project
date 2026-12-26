@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.Noetherian.InjectiveModule
-import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
-import StacksFrontier.Algebra.Module.Matlis
-import StacksFrontier.RingTheory.LocalCohomology.SupportedSectionsProZero
+module
+
+public import FourierMukai.ForMathlib.RingTheory.Noetherian.InjectiveModule
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
+public import StacksFrontier.Algebra.Module.Matlis
+public import StacksFrontier.RingTheory.LocalCohomology.SupportedSectionsProZero
 
 /-!
 # Sections with support when one prime is added to the support
@@ -40,6 +42,8 @@ of `M` made of the injective hulls of `R/p`.
 
 local cohomology, injective module, specialization stable
 -/
+
+public section
 
 universe u v
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ModuleCatAlgebra
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import Mathlib.CategoryTheory.Shift.ShiftedHom
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ModuleCatAlgebra
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import Mathlib.CategoryTheory.Shift.ShiftedHom
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
 
 /-!
 # Restriction of scalars on Ext modules
@@ -28,6 +30,8 @@ $\operatorname{Ext}^n_R(M, N) \to \operatorname{Ext}^n_S(M, N)$ for `M`, `N` in 
 * `DerivedCategory.exists_forall_lt_subsingleton_ext`: Ext modules of bounded
   complexes vanish in low degrees.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -79,10 +83,6 @@ lemma derivedCategoryBBounded_restrictScalars [Module.Finite S R]
     ⟨b, fun n hn ↦ (F.map_isZero (hb n hn)).of_iso (e n)⟩⟩, fun n ↦ ?_⟩
   let X := (homologyFunctor (ModuleCat.{u} R) n).obj M
   have : Module.Finite R X := hfin n
-  let : Module S X := Module.compHom X (algebraMap S R)
-  have : IsScalarTower S R X := ⟨fun s r x ↦ by
-    rw [Algebra.smul_def, mul_smul]
-    rfl⟩
   have h : Module.Finite S X := Module.Finite.trans R X
   have h' : Module.Finite S (F.obj X) := h
   exact Module.Finite.equiv (e n).symm.toLinearEquiv

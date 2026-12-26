@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeTorAmplitudeAffine
-import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.SpecGlobalSections
-import FourierMukai.RelativelyPerfect.EtaleLocality
-import FourierMukai.RelativelyPerfect.FiniteTorDimension
-import FourierMukai.RelativelyPerfect.StacksComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeTorAmplitudeAffine
+public import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.SpecGlobalSections
+public import FourierMukai.RelativelyPerfect.EtaleLocality
+public import FourierMukai.RelativelyPerfect.FiniteTorDimension
+public import FourierMukai.RelativelyPerfect.StacksComparison
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
 
 /-!
 # Morphisms of finite tor-dimension, uniformly and on étale charts
@@ -36,6 +38,8 @@ the finite Tor dimension of the ring maps of all squares of affine étale charts
 * [Stacks] Tags 0652, 0DHY.
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.BigFppfOver (specGlobalSections specGlobalSectionsIso)
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -60,33 +64,22 @@ is `f`-perfect.  Then `𝒪_{V'}` is `g`-perfect for every square `g ≫ b = c �
 `b : V ⟶ X` and `c : V' ⟶ Y` from schemes with `V` affine.  The morphism `b` is quasi-affine by
 [GL26, Lemma 2.19], so [GL26, Proposition 4.5] applies to the fibre product `Y ×_X V`, over which
 `V'` is étale. -/
-theorem isRelativelyPerfect_structureDerived_of_etale_square (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isRelativelyPerfect_structureDerived_of_etale_square
     {f : Y ⟶ X}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (h : IsRelativelyPerfect f (structureDerived Y)) {V V' : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {b : yonedaSpace B S hS V ⟶ X}
     {c : yonedaSpace B S hS V' ⟶ Y} {g : yonedaSpace B S hS V' ⟶ yonedaSpace B S hS V}
     (hb : IsEtale B S hS b.hom) (hc : IsEtale B S hS c.hom) (w : g ≫ b = c ≫ f) :
     IsRelativelyPerfect g (structureDerived _) := by
-  have sq := IsPullback.of_hasPullback f b
-  let k : yonedaSpace B S hS V' ⟶ pullback f b := pullback.lift c g w.symm
-  have hW := isRelativelyPerfect_pull_of_isQuasiAffineHom hZ f b sq hYqc hYqs hXqc hXqs
-    (isQuasiCompactSpace_yoneda_of_isAffine B S hS V inferInstance)
-    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ V inferInstance)
+  have hW := isRelativelyPerfect_pull_of_isQuasiAffineHom f b (IsPullback.of_hasPullback f b)
+    hYqc hYqs hXqc hXqs (isQuasiCompactSpace_yoneda_of_isAffine B S hS V inferInstance)
+    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal V inferInstance)
     (isFlat_of_isEtale B S hS hb)
-    (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hXqs V inferInstance b) h
-  have hfst : IsEtale B S hS (pullback.fst f b).hom :=
-    isEtale_of_isPullback B S hS _ _ _ _ sq.flip hb
-  have hk : IsEtale B S hS k.hom := isEtale_of_isEtale_over B S hS (yonedaSpace B S hS V').2
-    (pullback f b).2 Y.2 k.hom c.hom (pullback.fst f b).hom hc hfst
-    (congrArg (fun m ↦ m.hom) (pullback.lift_fst c g w.symm))
-  have hV' := isRelativelyPerfect_pull_comp k (pullback.snd f b)
-    (isFlat_of_isEtale B S hS hk) hW
-  rw [pullback.lift_snd] at hV'
-  exact isRelativelyPerfect_of_iso
-    ((pull k).mapIso (RelativelyQuasiPerfect.pullUnitIso _) ≪≫ RelativelyQuasiPerfect.pullUnitIso k)
-      hV'
+    (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hXqs V inferInstance b) h
+  exact isRelativelyPerfect_of_iso (RelativelyQuasiPerfect.pullUnitIso c)
+    (isRelativelyPerfect_pull_of_isEtale_of_pullback w.symm hb hc hW)
 
 /-- For a morphism `g : V' ⟶ V` of schemes with `V` quasi-separated, `𝒪_{V'}` on the small étale
 site is `g`-perfect if and only if `𝒪_{V'}` on the Zariski site has finite Tor dimension over
@@ -122,16 +115,15 @@ theorem isRelativelyPerfect_structureDerived_conj {V V' W W' : BigFppfOver B S h
   have w : representedSpaceMap B S hS (e'.hom ≫ g ≫ e.inv) ≫ representedSpaceMap B S hS e.hom =
       representedSpaceMap B S hS e'.hom ≫ representedSpaceMap B S hS g := by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map (e'.hom ≫ g ≫ e.inv) ≫ yoneda.map e.hom = yoneda.map e'.hom ≫ yoneda.map g
-    rw [← Functor.map_comp, ← Functor.map_comp, Category.assoc, Category.assoc, Iso.inv_hom_id,
-      Category.comp_id]
+    simp only [ObjectProperty.FullSubcategory.comp_hom, schemeSpaceMap_hom, ← Functor.map_comp,
+      Category.assoc, Iso.inv_hom_id, Category.comp_id]
   have hqc (U : BigFppfOver B S hS) [hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)] :
       IsQuasiCompactSpace B S hS (yonedaSpace B S hS U).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS U hU
   have hqs (U : BigFppfOver B S hS) [hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)] :
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yonedaSpace B S hS U).1 :=
+      IsQuasiSeparatedSpace (yonedaSpace B S hS U) :=
     isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal U hU
-  exact isRelativelyPerfect_structureDerived_of_etale_square B.contains_terminal (hqc V) (hqs V)
+  exact isRelativelyPerfect_structureDerived_of_etale_square (hqc V) (hqs V)
     (hqc V')
     (hqs V') h (isEtale_of_isIso B S hS (yoneda.map e.hom))
       (isEtale_of_isIso B S hS (yoneda.map e'.hom)) w
@@ -160,28 +152,28 @@ theorem isRelativelyPerfect_structureDerived_iff_hasFiniteTorDimensionRingHom
 finite tor-dimension in the sense of [GL26, Remark 4.2 (4)], with one interval for all
 quasi-coherent modules, then it has finite Tor dimension on every square of affine étale charts,
 AxiomMath's `AlgebraicGeometry.Space.HasFiniteTorDimension`. -/
-theorem HasGlobalFiniteTorDimension.hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem HasGlobalFiniteTorDimension.hasFiniteTorDimension
     {f : Y ⟶ X} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (h : HasGlobalFiniteTorDimension f) :
+    (hXqs : IsQuasiSeparatedSpace X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y) (h : HasGlobalFiniteTorDimension f) :
     AlgebraicGeometry.Space.HasFiniteTorDimension f where
   hasFiniteTorDimensionRingHom _ _ _ _ _ _ g₀ hb hc w :=
     (isRelativelyPerfect_structureDerived_iff_hasFiniteTorDimensionRingHom g₀).1
-      (isRelativelyPerfect_structureDerived_of_etale_square hZ hXqc hXqs hYqc hYqs
+      (isRelativelyPerfect_structureDerived_of_etale_square hXqc hXqs hYqc hYqs
         ((isRelativelyPerfect_structureDerived_iff f).2 h) hb hc w)
 
 /-- For a morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, finite
 tor-dimension in the sense of [GL26, Remark 4.2 (4)], with one interval for all quasi-coherent
 modules, is the same as finite Tor dimension on every square of affine étale charts, AxiomMath's
 `AlgebraicGeometry.Space.HasFiniteTorDimension`. -/
-theorem hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension
     {f : Y ⟶ X} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
+    (hXqs : IsQuasiSeparatedSpace X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y) :
     HasGlobalFiniteTorDimension f ↔ AlgebraicGeometry.Space.HasFiniteTorDimension f := by
-  refine ⟨fun h ↦ h.hasFiniteTorDimension hZ hXqc hXqs hYqc hYqs, fun h ↦ ?_⟩
+  refine ⟨fun h ↦ h.hasFiniteTorDimension hXqc hXqs hYqc hYqs, fun h ↦ ?_⟩
   obtain ⟨V, V', b, c, g, hV, hV', hb, -, hc, hcs, w⟩ :=
-    exists_affine_etale_surjective_square hZ f hXqc hXqs hYqc
+    exists_affine_etale_surjective_square f hXqc hXqs hYqc
   obtain ⟨g₀, rfl⟩ : ∃ g₀, representedSpaceMap B S hS g₀ = g :=
     ⟨yoneda.preimage g.hom, ObjectProperty.hom_ext _ (yoneda.map_preimage g.hom)⟩
   refine (isRelativelyPerfect_structureDerived_iff f).1 (isRelativelyPerfect_of_pull f b c _ w

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelCohomology
-import FourierMukai.ForStacks.AlgebraicGeometry.ResolutionsAndBounds.DiagonalResolution
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelCohomology
+public import FourierMukai.ForStacks.AlgebraicGeometry.ResolutionsAndBounds.DiagonalResolution
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
 
 /-!
 # The kernel of a fully faithful functor on high twists
@@ -15,8 +17,8 @@ Let `X` be a proper scheme over a field `k` with an ample invertible module `�
 the diagonal, `Y` a `k`-scheme of finite type, and `F : D_perf(𝒪_X) ⥤ D_perf(𝒪_Y)` a `k`-linear
 exact fully faithful functor which sends perfect complexes concentrated in degree `0` to complexes
 in degrees `a, …, b`. There is an object `E` of `D^b_coh(X ×_k Y)` with isomorphisms
-`F(𝓛^l) ≅ Φ_E(𝓛^l)` for all large `l`, natural for the morphisms between the `𝓛^l`. The kernel `E`
-is the truncation in degrees `≥ a` of a stage of the image system.
+`F(𝓛^l) ≅ Φ_E(𝓛^l)` for all large `l`, natural for the morphisms between the `𝓛^l`. The proof takes
+for `E` the truncation in degrees `≥ a` of a stage of the image system.
 
 ## Main results
 
@@ -26,6 +28,8 @@ is the truncation in degrees `≥ a` of a stage of the image system.
 
 * [Bal09, Lemmas 7.9 and 7.11 and Corollary 7.10]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.Ample
@@ -74,6 +78,33 @@ theorem isLE_truncLT_obj_of_isZero_homology {W : Scheme.{u}} (Q : DerivedCategor
       inferInstanceAs (((t.triangleLTGE a).obj Q).obj₁.IsLE (a - 1))
     exact ((t.truncLT a).obj Q).isZero_of_isLE (a - 1) i (by lia)
 
+/-- Let `Q` be in `D^b_coh(X ×_k Y)` with `τ_{<a} Q` in degrees `≤ c`. Then `τ_{≥a} Q` is in
+`D^b_coh(X ×_k Y)`, and for large `l` the transforms of `𝓛^l` by `τ_{<a} Q` and `τ_{≥a} Q` are in
+degrees `≤ c` and `≥ a`. -/
+theorem exists_forall_isLE_isGE_kernelIntegralTransform_trunc (L : A.left.Modules)
+    [IsInvertibleModule A.left L] (hL : IsAmple A.left L) [LocallyOfFiniteType B.hom]
+    [QuasiCompact B.hom] {Q : DerivedCategory (pullback A.hom B.hom).Modules}
+    (hQ : boundedCoherentDerived _ Q) (a c : ℤ)
+    (hc : ((DerivedCategory.TStructure.t.truncLT a).obj Q).IsLE c) :
+    boundedCoherentDerived _ ((DerivedCategory.TStructure.t.truncGE a).obj Q) ∧
+      ∃ N : ℕ, ∀ l : ℕ, N ≤ l →
+        ((kernelIntegralTransform A.hom B.hom (twistPerfect L l).obj).obj
+          ((DerivedCategory.TStructure.t.truncLT a).obj Q)).IsLE c ∧
+        ((kernelIntegralTransform A.hom B.hom (twistPerfect L l).obj).obj
+          ((DerivedCategory.TStructure.t.truncGE a).obj Q)).IsGE a := by
+  let t := DerivedCategory.TStructure.t (C := (pullback A.hom B.hom).Modules)
+  have hWS := Stacks.AlgebraicGeometry.ProperSupportCoherent.isCoherent_isWeakSerre
+    (pullback A.hom B.hom)
+  have hGE : ((t.truncGE a).obj Q).IsGE a :=
+    inferInstanceAs (((t.triangleLTGE a).obj Q).obj₃.IsGE a)
+  have hE : boundedCoherentDerived _ ((t.truncGE a).obj Q) :=
+    DerivedCategoryB.derivedCategoryBBounded_truncGE_obj _ hWS a Q hQ
+  obtain ⟨N₁, h₁⟩ := exists_forall_isLE_isGE_kernelIntegralTransform B L hL _
+    (DerivedCategoryB.derivedCategoryBBounded_truncLT_obj _ hWS a Q hQ)
+  obtain ⟨N₂, h₂⟩ := exists_forall_isLE_isGE_kernelIntegralTransform B L hL _ hE
+  exact ⟨hE, max N₁ N₂, fun l hl ↦ ⟨(h₁ l ((le_max_left _ _).trans hl) _).1 hc,
+    (h₂ l ((le_max_right _ _).trans hl) _).2 hGE⟩⟩
+
 /-- Let `S ⟶ M ⟶ N ⟶ S[1]` and `S' ⟶ M' ⟶ N' ⟶ S'[1]` be distinguished triangles with `S`, `S'` in
 degrees `≤ c` and `N`, `N'` in degrees `≥ a`, where `c < a`. An isomorphism `M ≅ M'` induces an
 isomorphism `N ≅ N'`. -/
@@ -110,7 +141,7 @@ theorem exists_iso_map_obj_of_distTriang {S M N : PerfectDerivedCategory A.left}
     ((F ⋙ ObjectProperty.ι _).map_distinguished _ hS)
     ((kernelIntegralTransform A.hom B.hom K).map_distinguished _ hT) γ c a hca h₁ h₃ h₁' h₃'
 
-/-- Pasting of the five squares behind `map_comp_eq_of_fromZero`. -/
+/-- Pasting of the five squares behind `map_comp_hom_comp_map_eq`. -/
 private theorem paste {C : Type*} [Category C] {X X' Y' U V V' Z Z' W : C} (α : X ⟶ X')
     (β : X' ⟶ Y') (γ' : Y' ⟶ Z') (q : Z' ⟶ W) (α' : X ⟶ U) (r' : U ⟶ Y') (c' : U ⟶ V')
     (s' : V' ⟶ Z') (c : X ⟶ V) (s : V ⟶ Z) (γ : X' ⟶ Z) (τ : V ⟶ V') (τ' : Z ⟶ Z')
@@ -130,7 +161,9 @@ private theorem paste' {C : Type*} [Category C] {M M' N N' Z Z' V V' : C} (s : N
 
 variable {L} in
 omit [F.CommShift ℤ] [F.IsTriangulated] in
-/-- Two morphisms from `F(Ψ'(Mₘ[m]))` to `F(𝓛^l')` which agree on `F(Ψ'(ℰ₀ ⊠ 𝒢₀))` are equal. -/
+/-- Let `F` be fully faithful and `K` a perfect complex such that `Rf_*(K ⊗ ℰₙ)` is in degrees `≤ 0`
+for `n ≤ m`. Two morphisms from `F(Ψ'_K(Mₘ[m]))` to `F(𝓛^l)` which agree on `F(Ψ'_K(ℰ₀ ⊠ 𝒢₀))` are
+equal. -/
 theorem hom_ext_map_perfectBoxPostnikov (hFF : F.FullyFaithful) (m : ℕ)
     (K : PerfectDerivedCategory A.left)
     (hK : ∀ n, n ≤ m → (pushforwardTensor K (R.leftPerfect n)).obj.IsLE 0) (l : ℤ)
@@ -161,8 +194,9 @@ variable {R L B F} {hFF : F.FullyFaithful} {m : ℕ}
 include hF in
 /-- **Naturality of the comparison of the stages.** Let `γ` and `γ'` be isomorphisms from
 `F(Ψ'(Mₘ[m]))` to the transform by `Kₘ[m]`, for perfect complexes `K` and `𝓛^l`, compatible with the
-maps from `F(Ψ'(ℰ₀ ⊠ 𝒢₀))`. For a morphism `K ⟶ 𝓛^l` they are compatible after composition with a
-morphism `Kₘ[m] ⟶ E` whose transform by `𝓛^l` is isomorphic to `F(𝓛^l)`. -/
+maps from `F(Ψ'(ℰ₀ ⊠ 𝒢₀))`, and let `Rf_*(K ⊗ ℰₙ)` be in degrees `≤ 0` for `n ≤ m`. For a morphism
+`K ⟶ 𝓛^l` they are compatible after composition with a morphism `Kₘ[m] ⟶ E` whose transform by
+`𝓛^l` is isomorphic to `F(𝓛^l)`. -/
 theorem map_comp_hom_comp_map_eq {K : PerfectDerivedCategory A.left} {l : ℤ}
     (α : K ⟶ twistPerfect L l)
     (hK : ∀ n, n ≤ m → (pushforwardTensor K (R.leftPerfect n)).obj.IsLE 0) {r r' : ℕ}
@@ -213,9 +247,10 @@ theorem map_comp_hom_comp_map_eq {K : PerfectDerivedCategory A.left} {l : ℤ}
 end Naturality
 
 /-- **The truncation of a stage** [Bal09, Lemma 7.9]. Let `F` send perfect
-complexes in degree `0` to complexes in degrees `a, …, b`. For some `m`, the truncation
-`E = τ_{≥a}(Kₘ[m])` is in `D^b_coh(X ×_k Y)`, and for large `l` the projection
-`F(Ψ'(Mₘ[m])) ⟶ F(𝓛^l)` corresponds to the projection of the transforms by `Kₘ[m]` and by `E`.
+complexes in degree `0` to complexes in degrees `a, …, b`. There are `m`, an object `E` of
+`D^b_coh(X ×_k Y)` and a morphism `π : Kₘ[m] ⟶ E`, in the proof the projection to the truncation
+`τ_{≥a}(Kₘ[m])`, such that for large `l` the projection `F(Ψ'(Mₘ[m])) ⟶ F(𝓛^l)` corresponds to the
+morphism of the transforms by `Kₘ[m]` and by `E` which `π` induces.
 
 Source statement: "There is an $N$ so that, for $l>N$, there are isomorphisms
 $\tau_{\geq k_0-1}(\Phi_{E'_m}(\mathcal{O}_X(l)))\cong\Phi_E(\mathcal{O}_X(l))$."  Here the
@@ -259,22 +294,15 @@ theorem exists_forall_iso_truncGE (hL : IsAmple A.left L) [LocallyOfFiniteType B
   let t := DerivedCategory.TStructure.t (C := (pullback A.hom B.hom).Modules)
   let Q := ((R.transformedPostnikov B F hF hFF).obj m)⟦(m : ℤ)⟧
   have hQ := R.boundedCoherentDerived_transformedPostnikov B F hF hFF m
-  have hWS := Stacks.AlgebraicGeometry.ProperSupportCoherent.isCoherent_isWeakSerre
-    (pullback A.hom B.hom)
   have hT := t.triangleLTGE_distinguished a Q
   have hLT : ((t.truncLT a).obj Q).IsLE (b - m) := isLE_truncLT_obj_of_isZero_homology Q a _
     fun i hi hi' ↦ h₂ m (by lia) i (fun h ↦ (hi.trans_le h.2).false)
       fun h ↦ (hi'.trans_le h.1).false
-  have hGE : ((t.truncGE a).obj Q).IsGE a :=
-    inferInstanceAs (((t.triangleLTGE a).obj Q).obj₃.IsGE a)
-  have hE : boundedCoherentDerived _ ((t.truncGE a).obj Q) :=
-    DerivedCategoryB.derivedCategoryBBounded_truncGE_obj _ hWS a Q hQ
-  obtain ⟨N₂, h₂⟩ := exists_forall_isLE_isGE_kernelIntegralTransform B L hL _
-    (DerivedCategoryB.derivedCategoryBBounded_truncLT_obj _ hWS a Q hQ)
-  obtain ⟨N₃, h₃⟩ := exists_forall_isLE_isGE_kernelIntegralTransform B L hL _ hE
-  obtain ⟨N₄, h₄⟩ := exists_forall_iso_pushforwardTensor_twistPerfect R L hL m
-  refine ⟨m, p, _, (t.truncGEπ a).app Q, max (max N₁ N₂) (max N₃ N₄), hE, hp, fun l hl ↦ ?_⟩
-  obtain ⟨⟨hl₁, hl₂⟩, hl₃, hl₄⟩ : (N₁ ≤ l ∧ N₂ ≤ l) ∧ N₃ ≤ l ∧ N₄ ≤ l := by
+  obtain ⟨hE, N₂, h₂⟩ :=
+    exists_forall_isLE_isGE_kernelIntegralTransform_trunc B L hL hQ a (b - m) hLT
+  obtain ⟨N₃, h₃⟩ := exists_forall_iso_pushforwardTensor_twistPerfect R L hL m
+  refine ⟨m, p, _, (t.truncGEπ a).app Q, max (max N₁ N₂) N₃, hE, hp, fun l hl ↦ ?_⟩
+  obtain ⟨⟨hl₁, hl₂⟩, hl₃⟩ : (N₁ ≤ l ∧ N₂ ≤ l) ∧ N₃ ≤ l := by
     simpa only [max_le_iff] using hl
   obtain ⟨⟨S, j, hS₁, hS₂, hTS⟩, r, e, γ, hγ⟩ := h₁ l hl₁
   obtain ⟨s, hs⟩ : ∃ s, 𝟙 (twistPerfect L l) = s ≫ p (twistPerfect L l) :=
@@ -285,8 +313,8 @@ theorem exists_forall_iso_truncGE (hL : IsAmple A.left L) [LocallyOfFiniteType B
     (((DerivedCategory.singleFunctor A.left.Modules 0).obj (tensorPowModule A.left L l)).IsLE 0)
   obtain ⟨f, hf⟩ := exists_iso_map_obj_of_distTriang B hTS hT (twistPerfect L l).obj γ (b - m) a hma
     (isGE_and_isLE_obj_of_isLE_of_isGE B hb S m hS₁ hS₂).2 (hb _ hL₁ hL₂).1
-    ((h₂ l hl₂ _).1 hLT) ((h₃ l hl₃ _).2 hGE)
-  exact ⟨fun n hn ↦ (h₄ l hl₄ n hn).1, ⟨s, hs.symm⟩, r, e, γ, f, hγ, hf⟩
+    (h₂ l hl₂).1 (h₂ l hl₂).2
+  exact ⟨fun n hn ↦ (h₃ l hl₃ n hn).1, ⟨s, hs.symm⟩, r, e, γ, f, hγ, hf⟩
 
 include hF in
 /-- **A kernel for `F` on high twists** [Bal09, Lemma 7.11]. Let `F` be a
@@ -322,8 +350,9 @@ theorem exists_kernel_forall_iso_twistPerfect (hL : IsAmple A.left L) [LocallyOf
   exact paste' _ _ _ _ _ _ _ _ _ _ _ _ hs' h₂ (hf l' hl') (hf l hl) h₁ h₃
 
 include hF in
-/-- **[Bal09, Corollary 7.10].** In the situation of `exists_kernel_forall_iso_twistPerfect` there
-are an object `E` of `D^b_coh(X ×_k Y)` and an integer `N` such that, for `l ≥ N`, the transform of
+/-- **[Bal09, Corollary 7.10].** Let `F` be a `k`-linear exact fully faithful functor on perfect
+complexes which sends perfect complexes in degree `0` to complexes in degrees `a, …, b`. There are
+an object `E` of `D^b_coh(X ×_k Y)` and an integer `N` such that, for `l ≥ N`, the transform of
 `𝓛^l` by `E` is isomorphic to `F(𝓛^l)`; so it is a perfect complex.
 
 Source statement: "There exists an $N$ so that, for $l>N$, $F(\mathcal{O}_X(l))$ is quasi-isomorphic

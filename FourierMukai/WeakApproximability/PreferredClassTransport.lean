@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.PreferredEquivalence.PreferredClass
-import FourierMukai.WeakApproximability.Transport
+module
+
+public import FourierMukai.PreferredEquivalence.PreferredClass
+public import FourierMukai.WeakApproximability.Transport
 
 /-!
 # The preferred equivalence class along triangulated equivalences
 
-Membership in the preferred equivalence class of `t`-structures (Neeman, *Strong generators in
-`D^perf(X)` and `D^b_coh(X)`*, Definition 2.9 and Remark 2.11; [LP26, §2.1.3]) is invariant under
+Membership in the preferred equivalence class of `t`-structures ([Nee24,
+Definition 2.9 and Reminder 2.11], [LP26, §2.1.3]) is invariant under
 triangulated equivalences, across Hom universes, for direct sums indexed by a fixed universe `w`.
 
 ## Main results
@@ -21,7 +23,7 @@ triangulated equivalences, across Hom universes, for direct sums indexed by a fi
   equivalence.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability
 
@@ -45,19 +47,15 @@ first. -/
 theorem coprod_shiftTail_transport (G : C) (n₀ : ℤ) (Y : D) :
     Coprod.{w} (shiftTail (e.functor.obj G) n₀) Y ↔
       Coprod.{w} (shiftTail G n₀) (e.inverse.obj Y) := by
-  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) e.functor := fun _ =>
-    e.toAdjunction.leftAdjoint_preservesColimits.preservesColimitsOfShape
-  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) e.inverse := fun _ =>
-    e.symm.toAdjunction.leftAdjoint_preservesColimits.preservesColimitsOfShape
   constructor
   · intro h
-    refine Coprod.map_obj e.inverse (fun Z hZ => ?_) h
+    refine Coprod.map_obj e.inverse (fun Z hZ ↦ ?_) h
     obtain ⟨n, hn, ⟨i⟩⟩ := hZ
     exact .of_mem _ ⟨n, hn, ⟨e.inverse.mapIso i ≪≫ (e.inverse.commShiftIso n).app _ ≪≫
       ((shiftFunctor C n).mapIso (e.unitIso.app G)).symm⟩⟩
   · intro h
     refine (Coprod.{w} _).prop_of_iso (e.counitIso.app Y) (Coprod.map_obj e.functor
-      (fun Z hZ => ?_) h)
+      (fun Z hZ ↦ ?_) h)
     obtain ⟨n, hn, ⟨i⟩⟩ := hZ
     exact .of_mem _ ⟨n, hn, ⟨e.functor.mapIso i ≪≫ (e.functor.commShiftIso n).app G⟩⟩
 
@@ -66,7 +64,7 @@ omit [e.inverse.IsTriangulated] in
 theorem tStructureEquivalent_transport {t₁ t₂ : TStructure C} (h : TStructureEquivalent t₁ t₂) :
     TStructureEquivalent (transportTStructure e t₁) (transportTStructure e t₂) := by
   obtain ⟨n, hn, h₁, h₂⟩ := h
-  exact ⟨n, hn, fun Y hY => h₁ _ hY, fun Y hY => h₂ _ hY⟩
+  exact ⟨n, hn, fun Y hY ↦ h₁ _ hY, fun Y hY ↦ h₂ _ hY⟩
 
 /-- **The preferred class is invariant under triangulated equivalences**, across Hom
 universes, for a fixed coproduct universe `w`. -/
@@ -83,14 +81,7 @@ theorem inPreferredClass_transport {t : TStructure C} (h : InPreferredClass.{w} 
 /-- The preferred class passes back along a triangulated equivalence `e : C ≌ D`. -/
 theorem inPreferredClass_transport_symm {t : TStructure D} (h : InPreferredClass.{w} t) :
     InPreferredClass.{w} (transportTStructure e.symm t) := by
-  let : e.symm.functor.CommShift ℤ := inferInstanceAs (e.inverse.CommShift ℤ)
-  let : e.symm.inverse.CommShift ℤ := inferInstanceAs (e.functor.CommShift ℤ)
-  have : e.inverse.Additive := e.toAdjunction.right_adjoint_additive
   have : e.symm.functor.Additive := inferInstanceAs e.inverse.Additive
-  have : e.symm.functor.IsTriangulated := inferInstanceAs e.inverse.IsTriangulated
-  have : e.symm.inverse.IsTriangulated := inferInstanceAs e.functor.IsTriangulated
   exact inPreferredClass_transport e.symm h
 
 end FourierMukai.WeakApproximability
-
-#print axioms FourierMukai.WeakApproximability.inPreferredClass_transport

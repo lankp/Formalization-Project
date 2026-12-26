@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Homology.HomComplex.RHom.HomModuleBaseChange
+module
+
+public import StacksFrontier.Homology.HomComplex.RHom.HomModuleBaseChange
 
 /-!
 # The counit of derived extension of scalars on complexes
@@ -25,6 +27,8 @@ to `w`.
 
 * `CochainComplex.DerivedExtensionScalars.extensionIsoOfKFlat_hom_comp_counit`: the counit.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

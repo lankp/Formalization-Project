@@ -3,14 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.SphericalTwist.EndLinear
-import FourierMukai.Examples.SphericalTwist.Spanning
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.Examples.SphericalTwist.EndLinear
+public import FourierMukai.Examples.SphericalTwist.Spanning
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Pretriangulated
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The twist along a spherical family is an equivalence
 
-Seidel–Thomas, **Proposition 2.10**, for a family of objects `X n`, `n : ℤ`, in place of the
+[ST01, **Proposition 2.10**], for a family of objects `X n`, `n : ℤ`, in place of the
 shifts `E[n]` of a spherical object `E` (`FourierMukai/Examples/SphericalTwist/Twist.lean`
 specialises to `X n = E[n]`).
 
@@ -52,7 +55,7 @@ additive, exact, or compatible with the shift.
 
 ## References
 
-* P. Seidel, R. Thomas, *Braid group actions on derived categories of coherent sheaves*,
+* [ST01] P. Seidel, R. Thomas, *Braid group actions on derived categories of coherent sheaves*,
   Duke Math. J. 108 (2001)
 * T. Bridgeland, *Equivalences of triangulated categories and Fourier–Mukai transforms*
 * D. Huybrechts, *Fourier–Mukai transforms in algebraic geometry*
@@ -61,6 +64,8 @@ additive, exact, or compatible with the shift.
 
 spherical object, spherical twist, autoequivalence, triangulated category
 -/
+
+@[expose] public section
 
 universe v u
 
@@ -84,11 +89,16 @@ structure EvaluationData (X : ℤ → C) where
   ev : G ⟶ 𝟭 C
   /-- The tautological map `a ↦ a ⊗ id` from `Hom(X n, F)` to `Hom(X n, G F)`. -/
   coev : ∀ (F : C) (n : ℤ), (X n ⟶ F) →+ (X n ⟶ G.obj F)
+  /-- The map `coev F n` is linear over `End(X n)`. -/
   coev_comp : ∀ (F : C) (n : ℤ) (t : X n ⟶ X n) (a : X n ⟶ F),
     coev F n (t ≫ a) = t ≫ coev F n a
+  /-- The map `coev F n` is a section of the evaluation map. -/
   coev_ev : ∀ (F : C) (n : ℤ) (a : X n ⟶ F), coev F n a ≫ ev.app F = a
+  /-- The maps `coev F n` are natural in `F`. -/
   coev_natural : ∀ {F F' : C} (φ : F ⟶ F') (n : ℤ) (a : X n ⟶ F),
     coev F n a ≫ G.map φ = coev F' n (a ≫ φ)
+  /-- A family of `End(X n)`-linear maps `Hom(X n, F) ⟶ Hom(X n, Z)` is induced by a unique
+  morphism `G F ⟶ Z`. -/
   existsUnique_desc : ∀ (F Z : C) (f : ∀ n : ℤ, (X n ⟶ F) →+ (X n ⟶ Z)),
     (∀ (n : ℤ) (t : X n ⟶ X n) (a : X n ⟶ F), f n (t ≫ a) = t ≫ f n a) →
       ∃! ψ : G.obj F ⟶ Z, ∀ (n : ℤ) (a : X n ⟶ F), coev F n a ≫ ψ = f n a
@@ -102,10 +112,10 @@ variable {X : ℤ → C} (D : EvaluationData X)
 /-- Two morphisms out of `G A` that agree on all `coev A n a` are equal. -/
 theorem hom_ext {A Z : C} {ψ ψ' : D.G.obj A ⟶ Z}
     (h : ∀ (n : ℤ) (a : X n ⟶ A), D.coev A n a ≫ ψ = D.coev A n a ≫ ψ') : ψ = ψ' :=
-  (D.existsUnique_desc A Z (fun n => (Preadditive.rightComp (X n) ψ).comp (D.coev A n))
-    (fun n t a => by
+  (D.existsUnique_desc A Z (fun n ↦ (Preadditive.rightComp (X n) ψ).comp (D.coev A n))
+    (fun n t a ↦ by
       simp only [AddMonoidHom.comp_apply, D.coev_comp]
-      exact Category.assoc _ _ _)).unique (fun _ _ => rfl) (fun n a => (h n a).symm)
+      exact Category.assoc _ _ _)).unique (fun _ _ ↦ rfl) (fun n a ↦ (h n a).symm)
 
 /-- An `End(X n)`-linear map `l : Hom(X n, A) ⟶ Hom(X n, Z)` gives a morphism `G A ⟶ Z` restricting
 to `l` in degree `n` and to zero in the other degrees. -/
@@ -113,8 +123,7 @@ theorem exists_desc_single {A Z : C} (n : ℤ) (l : (X n ⟶ A) →+ (X n ⟶ Z)
     (hl : ∀ (t : X n ⟶ X n) (a : X n ⟶ A), l (t ≫ a) = t ≫ l a) :
     ∃ ψ : D.G.obj A ⟶ Z, (∀ a : X n ⟶ A, D.coev A n a ≫ ψ = l a) ∧
       ∀ k : ℤ, k ≠ n → ∀ a : X k ⟶ A, D.coev A k a ≫ ψ = 0 := by
-  classical
-  let f : ∀ k : ℤ, (X k ⟶ A) →+ (X k ⟶ Z) := fun k =>
+  let f : ∀ k : ℤ, (X k ⟶ A) →+ (X k ⟶ Z) := fun k ↦
     if h : k = n then (by subst h; exact l) else 0
   have hf : ∀ (k : ℤ) (t : X k ⟶ X k) (a : X k ⟶ A), f k (t ≫ a) = t ≫ f k a := by
     intro k t a
@@ -123,7 +132,7 @@ theorem exists_desc_single {A Z : C} (n : ℤ) (l : (X n ⟶ A) →+ (X n ⟶ Z)
       simpa [f] using hl t a
     · simp [f, h]
   obtain ⟨ψ, hψ, -⟩ := D.existsUnique_desc A Z f hf
-  refine ⟨ψ, fun a => ?_, fun k hk a => ?_⟩
+  refine ⟨ψ, fun a ↦ ?_, fun k hk a ↦ ?_⟩
   · rw [hψ]
     simp [f]
   · rw [hψ]
@@ -139,25 +148,80 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasShift C ℤ]
 
 /-- **Spherical family.**  A family of objects `X n`, `n : ℤ`, with morphisms
 `θ j : X j ⟶ X (j + d)`, having the properties of the shifts `X n = E[n]` of a `d`-spherical object
-`E` (Seidel–Thomas, Definition 2.9: conditions (K2) for `Hom^*(E, -)`, (K3), and the consequence
+`E` ([ST01, Definition 2.9]: conditions (K2) for `Hom^*(E, -)`, (K3), and the consequence
 `orth` of (K4)) that are used in the proof of the twist theorem. -/
 @[paper ST01 "2.9" "spherical family"]
 structure IsSphericalFamily (X : ℤ → C) (d : ℤ) (θ : ∀ j : ℤ, X j ⟶ X (j + d)) : Prop where
+  /-- The degree `d` is not zero. -/
   d_ne_zero : d ≠ 0
+  /-- Every nonzero endomorphism of `X n` is invertible. -/
   isIso_of_ne_zero : ∀ (n : ℤ) (t : X n ⟶ X n), t ≠ 0 → IsIso t
+  /-- The morphisms `θ j` are not zero. -/
   θ_ne_zero : ∀ j : ℤ, θ j ≠ 0
+  /-- `Hom(X j, X (j + d))` is generated by `θ j` over `End(X j)`. -/
   exists_comp_θ : ∀ (j : ℤ) (g : X j ⟶ X (j + d)), ∃ t : X j ⟶ X j, g = t ≫ θ j
+  /-- `Hom(X j, X (j + d))` is generated by `θ j` over `End(X (j + d))`. -/
   exists_θ_comp : ∀ (j : ℤ) (g : X j ⟶ X (j + d)), ∃ t : X (j + d) ⟶ X (j + d), g = θ j ≫ t
+  /-- `Hom(X j, X n)` is zero unless `n = j` or `n = j + d`. -/
   eq_zero : ∀ j n : ℤ, n ≠ j → n ≠ j + d → ∀ g : X j ⟶ X n, g = 0
+  /-- `Hom(X n, F)` is finitely generated over `End(X n)`. -/
   finite : ∀ (F : C) (n : ℤ), ∃ s : Finset (X n ⟶ F), ∀ b : X n ⟶ F,
     ∃ c : (X n ⟶ F) → (X n ⟶ X n), b = ∑ a ∈ s, c a ≫ a
+  /-- `Hom(X n, F)` is zero for all but finitely many `n`. -/
   bounded : ∀ F : C, {n : ℤ | ∃ b : X n ⟶ F, b ≠ 0}.Finite
+  /-- An object right orthogonal to all `X n` is left orthogonal to them. -/
   orth : ∀ F : C, (∀ (n : ℤ) (a : X n ⟶ F), a = 0) → ∀ (n : ℤ) (b : F ⟶ X n), b = 0
+  /-- The object `X (n + 1)` is isomorphic to `(X n)[1]`. -/
   shift : ∀ n m : ℤ, n + 1 = m → Nonempty ((X n)⟦(1 : ℤ)⟧ ≅ X m)
+
+/-- For a spherical family there is an `End(X j)`-linear map `Hom(X j, X (j + d)) ⟶ End(X j)` with
+value `𝟙` at `θ j`. -/
+private theorem IsSphericalFamily.exists_linear_apply_θ {X : ℤ → C} {d : ℤ}
+    {θ : ∀ j : ℤ, X j ⟶ X (j + d)} (hX : IsSphericalFamily X d θ) (j : ℤ) :
+    ∃ l : (X j ⟶ X (j + d)) →+ (X j ⟶ X j),
+      (∀ (t : X j ⟶ X j) (g : X j ⟶ X (j + d)), l (t ≫ g) = t ≫ l g) ∧ l (θ j) = 𝟙 _ := by
+  have huniq : ∀ t t' : X j ⟶ X j, t ≫ θ j = t' ≫ θ j → t = t' := by
+    intro t t' h
+    by_contra hne
+    have := hX.isIso_of_ne_zero j (t - t') (sub_ne_zero.2 hne)
+    exact hX.θ_ne_zero j
+      (by rw [← cancel_epi (t - t'), Preadditive.sub_comp, h, sub_self, comp_zero])
+  choose c hc using hX.exists_comp_θ j
+  refine ⟨AddMonoidHom.mk' c fun g g' ↦ huniq _ _ ?_, fun t g ↦ huniq _ _ ?_, huniq _ _ ?_⟩
+  · rw [← hc, Preadditive.add_comp, ← hc, ← hc]
+  · simp only [AddMonoidHom.mk'_apply, Category.assoc, ← hc]
+  · simp only [AddMonoidHom.mk'_apply, Category.id_comp, ← hc]
 
 namespace EvaluationData
 
 variable {X : ℤ → C} {d : ℤ} {θ : ∀ j : ℤ, X j ⟶ X (j + d)} (D : EvaluationData X)
+
+/-- The splitting `G (X (j + d)) ≅ X (j + d) ⊕ X j`: the morphism
+`κ = coev θ - θ ≫ coev 𝟙 : X j ⟶ G (X (j + d))` has a retraction `r`, and `r ≫ κ` is the
+idempotent complementary to `ev ≫ coev 𝟙`. -/
+private theorem exists_retraction_coev_sub (hX : IsSphericalFamily X d θ) (j : ℤ) :
+    ∃ r : D.G.obj (X (j + d)) ⟶ X j,
+      (D.coev _ j (θ j) - θ j ≫ D.coev _ (j + d) (𝟙 _)) ≫ r = 𝟙 _ ∧
+      r ≫ (D.coev _ j (θ j) - θ j ≫ D.coev _ (j + d) (𝟙 _)) =
+        𝟙 _ - D.ev.app _ ≫ D.coev _ (j + d) (𝟙 _) := by
+  have hj : j ≠ j + d := fun h ↦ hX.d_ne_zero (by lia)
+  obtain ⟨l, hl, hlθ⟩ := hX.exists_linear_apply_θ j
+  obtain ⟨r, hr₁, hr₂⟩ := D.exists_desc_single (A := X (j + d)) j l hl
+  refine ⟨r, ?_, eq_sub_of_add_eq (D.hom_ext fun k a ↦ ?_)⟩
+  · rw [Preadditive.sub_comp, hr₁, hlθ, Category.assoc, hr₂ (j + d) hj.symm, comp_zero, sub_zero]
+  rw [Category.comp_id, Preadditive.comp_add]
+  by_cases h₁ : k = j
+  · subst h₁
+    obtain ⟨t, rfl⟩ := hX.exists_comp_θ k a
+    rw [← Category.assoc, hr₁, hl, hlθ, Category.comp_id, ← Category.assoc, D.coev_ev,
+      Preadditive.comp_sub, ← D.coev_comp, Category.assoc, sub_add_cancel]
+  by_cases h₂ : k = j + d
+  · subst h₂
+    rw [← Category.assoc, hr₂ _ hj.symm, zero_comp, zero_add, ← Category.assoc, D.coev_ev,
+      ← D.coev_comp, Category.comp_id]
+  · have ha : a = 0 := hX.eq_zero k (j + d) (Ne.symm h₂) (fun h ↦ h₁ (by lia)) a
+    subst ha
+    simp
 
 /-- The identity of `G A` is a finite sum of morphisms factoring through objects `X n`: this
 expresses that `G A` is a finite direct sum of copies of the `X n`. -/
@@ -165,21 +229,20 @@ theorem exists_id_eq_sum_comp_coev (hX : IsSphericalFamily X d θ) (A : C) :
     ∃ (N : Finset ℤ) (s : ∀ n : ℤ, Finset (X n ⟶ A))
       (ψ : ∀ n : ℤ, (X n ⟶ A) → (D.G.obj A ⟶ X n)),
       𝟙 (D.G.obj A) = ∑ n ∈ N, ∑ a ∈ s n, ψ n a ≫ D.coev A n a := by
-  classical
-  choose s l hl hs using fun n : ℤ =>
+  choose s l hl hs using fun n : ℤ ↦
     exists_dual_family (hX.isIso_of_ne_zero n) (hX.finite A n)
-  choose ψ hψ₁ hψ₂ using fun (n : ℤ) (a : X n ⟶ A) =>
+  choose ψ hψ₁ hψ₂ using fun (n : ℤ) (a : X n ⟶ A) ↦
     D.exists_desc_single (A := A) n (l n a) (hl n a)
-  refine ⟨(hX.bounded A).toFinset, s, ψ, D.hom_ext fun k b => ?_⟩
+  refine ⟨(hX.bounded A).toFinset, s, ψ, D.hom_ext fun k b ↦ ?_⟩
   rw [Category.comp_id]
   simp only [Preadditive.comp_sum, ← Category.assoc]
   by_cases hk : k ∈ (hX.bounded A).toFinset
   · rw [Finset.sum_eq_single k
-      (fun n _ hn => Finset.sum_eq_zero fun a _ => by rw [hψ₂ n a k hn.symm, zero_comp])
-      (fun h => (h hk).elim)]
+      (fun n _ hn ↦ Finset.sum_eq_zero fun a _ ↦ by rw [hψ₂ n a k hn.symm, zero_comp])
+      (fun h ↦ (h hk).elim)]
     simp only [hψ₁]
     conv_lhs => rw [hs k b, map_sum]
-    exact Finset.sum_congr rfl fun a _ => D.coev_comp _ _ _ _
+    exact Finset.sum_congr rfl fun a _ ↦ D.coev_comp _ _ _ _
   · have hb : b = 0 := by
       by_contra h
       exact hk ((Set.Finite.mem_toFinset _).2 ⟨b, h⟩)
@@ -205,15 +268,15 @@ theorem exists_eq_coev_add (hX : IsSphericalFamily X d θ) (j : ℤ) {A : C} (h 
   have hh : h = ∑ n ∈ N, ∑ a ∈ s n, (h ≫ ψ n a) ≫ D.coev A n a := by
     conv_lhs => rw [← Category.comp_id h, hid]
     simp only [Preadditive.comp_sum, Category.assoc]
-  let p : (X j ⟶ D.G.obj A) → Prop := fun h =>
+  let p : (X j ⟶ D.G.obj A) → Prop := fun h ↦
     ∃ (x : X j ⟶ A) (y : X (j + d) ⟶ A), h = D.coev A j x + θ j ≫ D.coev A (j + d) y
   have hadd : ∀ h h' : X j ⟶ D.G.obj A, p h → p h' → p (h + h') := by
     rintro _ _ ⟨x, y, rfl⟩ ⟨x', y', rfl⟩
     exact ⟨x + x', y + y', by simp only [map_add, Preadditive.comp_add]; abel⟩
   have hzero : p 0 := ⟨0, 0, by simp⟩
   rw [hh]
-  exact Finset.sum_induction _ p hadd hzero fun n _ =>
-    Finset.sum_induction _ p hadd hzero fun a _ => key n _ a
+  exact Finset.sum_induction _ p hadd hzero fun n _ ↦
+    Finset.sum_induction _ p hadd hzero fun a _ ↦ key n _ a
 
 /-- In a decomposition `coev A j x + θ j ≫ coev A (j + d) y` the component `y` is unique. -/
 theorem eq_zero_of_coev_add_eq_zero (hX : IsSphericalFamily X d θ) (j : ℤ) {A : C} (x : X j ⟶ A)
@@ -224,10 +287,10 @@ theorem eq_zero_of_coev_add_eq_zero (hX : IsSphericalFamily X d θ) (j : ℤ) {A
   have hex : ∃ a, l a y ≠ 0 := by
     by_contra hne
     push Not at hne
-    exact hy (by rw [hs y]; exact Finset.sum_eq_zero fun a _ => by rw [hne a, zero_comp])
+    exact hy (by rw [hs y]; exact Finset.sum_eq_zero fun a _ ↦ by rw [hne a, zero_comp])
   obtain ⟨a, ha⟩ := hex
   obtain ⟨ψ, hψ₁, hψ₂⟩ := D.exists_desc_single (A := A) (j + d) (l a) (hl a)
-  have hj : j ≠ j + d := fun h => hX.d_ne_zero (by omega)
+  have hj : j ≠ j + d := fun h ↦ hX.d_ne_zero (by lia)
   have h0 : θ j ≫ l a y = 0 := by
     have := congrArg (· ≫ ψ) h
     simpa only [Preadditive.add_comp, Category.assoc, hψ₁, hψ₂ j hj, zero_add, zero_comp]
@@ -236,22 +299,22 @@ theorem eq_zero_of_coev_add_eq_zero (hX : IsSphericalFamily X d θ) (j : ℤ) {A
   exact hX.θ_ne_zero j (by rw [← cancel_mono (l a y), h0, zero_comp])
 
 /-- An object with no nonzero morphism to any `X n` has no nonzero morphism to `G A`. -/
-theorem hom_G_obj_eq_zero (hX : IsSphericalFamily X d θ) {F A : C}
+private theorem hom_G_obj_eq_zero (hX : IsSphericalFamily X d θ) {F A : C}
     (hF : ∀ (n : ℤ) (b : F ⟶ X n), b = 0) (b : F ⟶ D.G.obj A) : b = 0 := by
   obtain ⟨N, s, ψ, hid⟩ := D.exists_id_eq_sum_comp_coev hX A
   rw [← Category.comp_id b, hid]
   simp only [Preadditive.comp_sum, ← Category.assoc]
-  exact Finset.sum_eq_zero fun n _ => Finset.sum_eq_zero fun a _ => by
+  exact Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun a _ ↦ by
     rw [hF n (b ≫ ψ n a), zero_comp]
 
 /-- An object with no nonzero morphism to any `(X n)[1]` has no nonzero morphism to `(G A)[1]`. -/
-theorem hom_shift_G_obj_eq_zero [∀ n : ℤ, (shiftFunctor C n).Additive]
+private theorem hom_shift_G_obj_eq_zero [∀ n : ℤ, (shiftFunctor C n).Additive]
     (hX : IsSphericalFamily X d θ) {F A : C}
     (hF : ∀ (n : ℤ) (b : F ⟶ (X n)⟦(1 : ℤ)⟧), b = 0) (b : F ⟶ (D.G.obj A)⟦(1 : ℤ)⟧) : b = 0 := by
   obtain ⟨N, s, ψ, hid⟩ := D.exists_id_eq_sum_comp_coev hX A
   rw [← Category.comp_id b, ← (shiftFunctor C (1 : ℤ)).map_id, hid]
   simp only [Functor.map_sum, Functor.map_comp, Preadditive.comp_sum, ← Category.assoc]
-  exact Finset.sum_eq_zero fun n _ => Finset.sum_eq_zero fun a _ => by
+  exact Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun a _ ↦ by
     rw [hF n (b ≫ (ψ n a)⟦(1 : ℤ)⟧'), zero_comp]
 
 end EvaluationData
@@ -271,7 +334,7 @@ variable {X : ℤ → C} {d : ℤ} {θ : ∀ j : ℤ, X j ⟶ X (j + d)} (D : Ev
 
 include hT in
 /-- Morphisms out of the objects `X n` are killed by `F ⟶ T F`. -/
-theorem comp_ι_eq_zero (n : ℤ) {A : C} (g : X n ⟶ A) : g ≫ ι.app A = 0 := by
+private theorem comp_ι_eq_zero (n : ℤ) {A : C} (g : X n ⟶ A) : g ≫ ι.app A = 0 := by
   have h12 : D.ev.app A ≫ ι.app A = 0 := comp_distTriang_mor_zero₁₂ _ (hT A)
   rw [← D.coev_ev A n g, Category.assoc, h12, comp_zero]
 
@@ -284,82 +347,34 @@ theorem exists_iso_twist (hX : IsSphericalFamily X d θ) (j : ℤ) :
       w.hom ≫ δ.app (X (j + d)) = κ⟦(1 : ℤ)⟧' ∧
         ∀ (A : C) (a : X (j + d) ⟶ A),
           κ ≫ D.G.map a = D.coev A j (θ j ≫ a) - θ j ≫ D.coev A (j + d) a := by
-  have hj : j ≠ j + d := fun h => hX.d_ne_zero (by omega)
-  -- the `End(X j)`-linear map `l : Hom(X j, X (j + d)) ⟶ End(X j)` with `l (t ≫ θ j) = t`
-  have huniq : ∀ t t' : X j ⟶ X j, t ≫ θ j = t' ≫ θ j → t = t' := by
-    intro t t' h
-    by_contra hne
-    have := hX.isIso_of_ne_zero j (t - t') (sub_ne_zero.2 hne)
-    exact hX.θ_ne_zero j
-      (by rw [← cancel_epi (t - t'), Preadditive.sub_comp, h, sub_self, comp_zero])
-  choose c hc using hX.exists_comp_θ j
-  let l : (X j ⟶ X (j + d)) →+ (X j ⟶ X j) := AddMonoidHom.mk' c fun g g' =>
-    huniq _ _ (by rw [← hc, Preadditive.add_comp, ← hc, ← hc])
-  have hl : ∀ (t : X j ⟶ X j) (g : X j ⟶ X (j + d)), l (t ≫ g) = t ≫ l g := fun t g =>
-    huniq _ _ (by simp only [l, AddMonoidHom.mk'_apply, Category.assoc, ← hc])
-  have hlθ : l (θ j) = 𝟙 _ :=
-    huniq _ _ (by simp only [l, AddMonoidHom.mk'_apply, Category.id_comp, ← hc])
-  obtain ⟨r, hr₁, hr₂⟩ := D.exists_desc_single (A := X (j + d)) j l hl
-  -- the section `s` of `ev` and the morphism `κ`
-  obtain ⟨s, hs⟩ : ∃ s, s = D.coev (X (j + d)) (j + d) (𝟙 _) := ⟨_, rfl⟩
-  obtain ⟨κ, hκ⟩ : ∃ κ, κ = D.coev (X (j + d)) j (θ j) - θ j ≫ s := ⟨_, rfl⟩
-  have hsev : s ≫ D.ev.app _ = 𝟙 _ := by rw [hs, D.coev_ev]
-  have hκev : κ ≫ D.ev.app _ = 0 := by
-    rw [hκ, Preadditive.sub_comp, D.coev_ev, Category.assoc, hsev, Category.comp_id, sub_self]
-  have hκr : κ ≫ r = 𝟙 _ := by
-    rw [hκ, Preadditive.sub_comp, hr₁, hlθ, Category.assoc, hs, hr₂ (j + d) hj.symm, comp_zero,
-      sub_zero]
-  have hrκ : r ≫ κ = 𝟙 _ - D.ev.app _ ≫ s := by
-    refine eq_sub_of_add_eq (D.hom_ext fun k a => ?_)
-    rw [Category.comp_id, Preadditive.comp_add]
-    by_cases h₁ : k = j
-    · subst h₁
-      obtain ⟨t, rfl⟩ := hX.exists_comp_θ k a
-      rw [← Category.assoc, hr₁, hl, hlθ, Category.comp_id, ← Category.assoc, D.coev_ev, hκ,
-        Preadditive.comp_sub, ← D.coev_comp, Category.assoc, sub_add_cancel]
-    by_cases h₂ : k = j + d
-    · subst h₂
-      rw [← Category.assoc, hr₂ _ hj.symm, zero_comp, zero_add, ← Category.assoc, D.coev_ev, hs,
-        ← D.coev_comp, Category.comp_id]
-    · have ha : a = 0 := hX.eq_zero k (j + d) (Ne.symm h₂) (fun h => h₁ (by omega)) a
-      subst ha
-      simp
-  -- `X (j + d) ⟶ T (X (j + d))` is zero, so `T (X (j + d)) ⟶ (G (X (j + d)))[1]` is a monomorphism
-  have hι : ι.app (X (j + d)) = 0 := by
-    have h12 : D.ev.app (X (j + d)) ≫ ι.app (X (j + d)) = 0 :=
-      comp_distTriang_mor_zero₁₂ _ (hT _)
-    have h : ι.app (X (j + d)) = (s ≫ D.ev.app (X (j + d))) ≫ ι.app (X (j + d)) := by
-      rw [hsev]
-      exact (Category.id_comp _).symm
-    rw [h, Category.assoc, h12, comp_zero]
-  have hδ : ∀ {Z : C} (x : Z ⟶ T.obj (X (j + d))), x ≫ δ.app _ = 0 → x = 0 := by
-    intro Z x hx
-    obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₃ _ (hT (X (j + d))) x hx
-    rw [hg]
-    exact (g ≫= hι).trans comp_zero
-  have h31 : δ.app (X (j + d)) ≫ (D.ev.app (X (j + d)))⟦(1 : ℤ)⟧' = 0 :=
-    comp_distTriang_mor_zero₃₁ _ (hT _)
-  obtain ⟨w, hw⟩ : ∃ w : (X j)⟦(1 : ℤ)⟧ ⟶ T.obj (X (j + d)),
-      κ⟦(1 : ℤ)⟧' = w ≫ δ.app (X (j + d)) :=
-    Triangle.coyoneda_exact₁ _ (hT (X (j + d))) (κ⟦(1 : ℤ)⟧') (by
-      change κ⟦(1 : ℤ)⟧' ≫ (D.ev.app _)⟦(1 : ℤ)⟧' = 0
-      rw [← Functor.map_comp, hκev, Functor.map_zero])
-  have hwr : w ≫ δ.app (X (j + d)) ≫ r⟦(1 : ℤ)⟧' = 𝟙 _ := by
-    rw [← Category.assoc, ← hw, ← Functor.map_comp, hκr, CategoryTheory.Functor.map_id]
-  refine ⟨κ, ⟨w, δ.app (X (j + d)) ≫ r⟦(1 : ℤ)⟧', hwr, ?_⟩, hw.symm, fun A a => ?_⟩
-  · rw [← sub_eq_zero]
-    refine hδ _ ?_
-    rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, Category.assoc, ← hw,
-      ← Functor.map_comp, hrκ, Functor.map_sub, CategoryTheory.Functor.map_id, Functor.map_comp,
-      Preadditive.comp_sub, reassoc_of% h31]
-    simp
-  · rw [hκ, Preadditive.sub_comp, D.coev_natural, Category.assoc, hs, D.coev_natural,
-      Category.id_comp]
+  obtain ⟨r, hκr, hrκ⟩ := D.exists_retraction_coev_sub hX j
+  have hs : D.coev (X (j + d)) (j + d) (𝟙 _) ≫ D.ev.app _ = 𝟙 _ := D.coev_ev _ _ _
+  obtain ⟨w, hw⟩ := exists_iso_obj₃_of_section (hT (X (j + d))) hs hκr hrκ
+  refine ⟨_, w, hw, fun A a ↦ ?_⟩
+  rw [Preadditive.sub_comp, D.coev_natural, Category.assoc, D.coev_natural, Category.id_comp]
+
+include hT in
+/-- A morphism `ψ : (X j)⟦1⟧ ⟶ T A` whose composite with `T A ⟶ (G A)⟦1⟧` is the shift of a
+morphism `coev A j z` is zero. -/
+private theorem eq_zero_of_comp_δ_eq_coev (hX : IsSphericalFamily X d θ) {j : ℤ} {A : C}
+    (ψ : (X j)⟦(1 : ℤ)⟧ ⟶ T.obj A) (z : X j ⟶ A) (h : ψ ≫ δ.app A = (D.coev A j z)⟦(1 : ℤ)⟧') :
+    ψ = 0 := by
+  have h31 : δ.app A ≫ (D.ev.app A)⟦(1 : ℤ)⟧' = 0 := comp_distTriang_mor_zero₃₁ _ (hT A)
+  have hz : z = 0 := by
+    have h5 := h =≫ (D.ev.app A)⟦(1 : ℤ)⟧'
+    rw [Category.assoc, h31, comp_zero, ← Functor.map_comp, D.coev_ev] at h5
+    exact (shiftFunctor C (1 : ℤ)).map_injective (h5.symm.trans (Functor.map_zero _ _ _).symm)
+  rw [hz, map_zero, Functor.map_zero] at h
+  obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₃ _ (hT A) _ h
+  obtain ⟨e⟩ := hX.shift j (j + 1) rfl
+  rw [hg]
+  rw [← cancel_epi e.inv, ← Category.assoc]
+  exact (D.comp_ι_eq_zero T ι δ hT (j + 1) (e.inv ≫ g)).trans comp_zero.symm
 
 include hT in
 /-- `Hom(X (j + d), A) ⟶ Hom(T (X (j + d)), T A)` is bijective, for every object `A`. -/
 theorem bijective_map_family (hX : IsSphericalFamily X d θ) (j : ℤ) (A : C) :
-    Function.Bijective fun a : X (j + d) ⟶ A => T.map a := by
+    Function.Bijective fun a : X (j + d) ⟶ A ↦ T.map a := by
   obtain ⟨κ, w, hw, hκ⟩ := D.exists_iso_twist T ι δ hT hX j
   have hwa : ∀ a : X (j + d) ⟶ A, w.hom ≫ T.map a ≫ δ.app A =
       (D.coev A j (θ j ≫ a) - θ j ≫ D.coev A (j + d) a)⟦(1 : ℤ)⟧' := by
@@ -367,8 +382,7 @@ theorem bijective_map_family (hX : IsSphericalFamily X d θ) (j : ℤ) (A : C) :
     have hnat : T.map a ≫ δ.app A = δ.app (X (j + d)) ≫ (D.G.map a)⟦(1 : ℤ)⟧' :=
       δ.naturality a
     rw [hnat, ← Category.assoc, hw, ← Functor.map_comp, hκ]
-  have h31 : δ.app A ≫ (D.ev.app A)⟦(1 : ℤ)⟧' = 0 := comp_distTriang_mor_zero₃₁ _ (hT A)
-  refine ⟨fun a a' haa' => ?_, fun φ => ?_⟩
+  refine ⟨fun a a' haa' ↦ ?_, fun φ ↦ ?_⟩
   · have h1 := hwa a
     rw [show T.map a = T.map a' from haa', hwa a'] at h1
     have h2 := (shiftFunctor C (1 : ℤ)).map_injective h1
@@ -381,33 +395,17 @@ theorem bijective_map_family (hX : IsSphericalFamily X d θ) (j : ℤ) (A : C) :
   · obtain ⟨h, hh⟩ := (shiftFunctor C (1 : ℤ)).map_surjective (w.hom ≫ φ ≫ δ.app A)
     obtain ⟨x, y, rfl⟩ := D.exists_eq_coev_add hX j h
     refine ⟨-y, ?_⟩
-    change T.map (-y) = φ
     rw [← cancel_epi w.hom, ← sub_eq_zero]
-    -- `ψ = w ≫ T (-y) - w ≫ φ` composed with `T A ⟶ (G A)[1]` is `(coev A j z)[1]`, and `z = 0`
-    have h4 : (w.hom ≫ T.map (-y) - w.hom ≫ φ) ≫ δ.app A =
-        (D.coev A j (-(x + θ j ≫ y)))⟦(1 : ℤ)⟧' := by
-      rw [Preadditive.sub_comp, Category.assoc, Category.assoc, hwa, ← hh, ← Functor.map_sub]
-      congr 1
-      simp only [map_neg, map_add, Preadditive.comp_neg]
-      abel
-    have hz : x + θ j ≫ y = 0 := by
-      have h5 := h4 =≫ (D.ev.app A)⟦(1 : ℤ)⟧'
-      rw [Category.assoc, h31, comp_zero, ← Functor.map_comp, D.coev_ev] at h5
-      have h6 := (shiftFunctor C (1 : ℤ)).map_injective
-        (h5.symm.trans (Functor.map_zero _ _ _).symm)
-      exact neg_eq_zero.1 h6
-    rw [hz, neg_zero, map_zero, Functor.map_zero] at h4
-    obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₃ _ (hT A) _ h4
-    obtain ⟨e⟩ := hX.shift j (j + 1) rfl
-    rw [hg]
-    change g ≫ ι.app A = 0
-    rw [← cancel_epi e.inv, ← Category.assoc]
-    exact (D.comp_ι_eq_zero T ι δ hT (j + 1) (e.inv ≫ g)).trans comp_zero.symm
+    refine D.eq_zero_of_comp_δ_eq_coev T ι δ hT hX _ (-(x + θ j ≫ y)) ?_
+    rw [Preadditive.sub_comp, Category.assoc, Category.assoc, hwa, ← hh, ← Functor.map_sub]
+    congr 1
+    simp only [map_neg, map_add, Preadditive.comp_neg]
+    abel
 
 include hT in
 /-- For `F` right orthogonal to all `X n`, the morphism `F ⟶ T F` is an isomorphism. -/
 theorem isIso_app_of_orth {F : C} (hF : ∀ (n : ℤ) (a : X n ⟶ F), a = 0) : IsIso (ι.app F) := by
-  have hG : IsZero (D.G.obj F) := (IsZero.iff_id_eq_zero _).2 (D.hom_ext fun n a => by
+  have hG : IsZero (D.G.obj F) := (IsZero.iff_id_eq_zero _).2 (D.hom_ext fun n a ↦ by
     rw [hF n a, map_zero, zero_comp, zero_comp])
   exact (Triangle.isZero₁_iff_isIso₂ _ (hT F)).1 hG
 
@@ -416,23 +414,22 @@ include hT in
 every object `A`. -/
 theorem bijective_map_of_orth (hX : IsSphericalFamily X d θ) {F : C}
     (hF : ∀ (n : ℤ) (a : X n ⟶ F), a = 0) (A : C) :
-    Function.Bijective fun a : F ⟶ A => T.map a := by
+    Function.Bijective fun a : F ⟶ A ↦ T.map a := by
   have := D.isIso_app_of_orth T ι δ hT hF
-  have hnat : ∀ a : F ⟶ A, a ≫ ι.app A = ι.app F ≫ T.map a := fun a => ι.naturality a
+  have hnat : ∀ a : F ⟶ A, a ≫ ι.app A = ι.app F ≫ T.map a := fun a ↦ ι.naturality a
   have hF' : ∀ (n : ℤ) (b : F ⟶ X n), b = 0 := hX.orth F hF
-  refine ⟨fun a a' haa' => ?_, fun φ => ?_⟩
+  refine ⟨fun a a' haa' ↦ ?_, fun φ ↦ ?_⟩
   · have h1 : (a - a') ≫ ι.app A = 0 := by
       rw [Preadditive.sub_comp, hnat, hnat, show T.map a = T.map a' from haa', sub_self]
     obtain ⟨b, hb⟩ := Triangle.coyoneda_exact₂ _ (hT A) _ h1
     rw [D.hom_G_obj_eq_zero hX hF' b, zero_comp] at hb
     exact sub_eq_zero.1 hb
   · have h1 : (ι.app F ≫ φ) ≫ δ.app A = 0 :=
-      D.hom_shift_G_obj_eq_zero hX (fun n b => by
+      D.hom_shift_G_obj_eq_zero hX (fun n b ↦ by
         obtain ⟨e⟩ := hX.shift n (n + 1) rfl
         rw [← cancel_mono e.hom, hF' (n + 1) (b ≫ e.hom), zero_comp]) _
     obtain ⟨a, ha⟩ := Triangle.coyoneda_exact₃ _ (hT A) _ h1
     refine ⟨a, ?_⟩
-    change T.map a = φ
     rw [← cancel_epi (ι.app F), ← hnat]
     exact ha.symm
 
@@ -444,16 +441,16 @@ triangles `G F ⟶ F ⟶ T F ⟶ (G F)[1]`, natural in `F`.  Then `T` is an equi
 @[paper ST01 "2.10" "for a spherical family"]
 theorem isEquivalence_of_isSphericalFamily (hX : IsSphericalFamily X d θ) [T.IsLeftAdjoint] :
     T.IsEquivalence := by
-  refine isEquivalence_of_spanning X (fun n => ⟨n + 1, hX.shift n (n + 1) rfl⟩)
-    (fun n => ⟨n - 1, ?_⟩) T (fun i A => ?_)
-    (fun F hF A => D.bijective_map_of_orth T ι δ hT hX hF A) (fun i => ?_) (fun F hF => ?_)
-  · obtain ⟨e⟩ := hX.shift (n - 1) n (by omega)
+  refine isEquivalence_of_spanning X (fun n ↦ ⟨n + 1, hX.shift n (n + 1) rfl⟩)
+    (fun n ↦ ⟨n - 1, ?_⟩) T (fun i A ↦ ?_)
+    (fun F hF A ↦ D.bijective_map_of_orth T ι δ hT hX hF A) (fun i ↦ ?_) (fun F hF ↦ ?_)
+  · obtain ⟨e⟩ := hX.shift (n - 1) n (by lia)
     exact ⟨((shiftFunctor C (-1 : ℤ)).mapIso e).symm ≪≫
       (shiftFunctorCompIsoId C (1 : ℤ) (-1) (by norm_num)).app (X (n - 1))⟩
-  · obtain ⟨j, rfl⟩ : ∃ j : ℤ, i = j + d := ⟨i - d, by omega⟩
+  · obtain ⟨j, rfl⟩ : ∃ j : ℤ, i = j + d := ⟨i - d, by lia⟩
     exact D.bijective_map_family T ι δ hT hX j A
   · obtain ⟨-, w, -, -⟩ := D.exists_iso_twist T ι δ hT hX (i - 1)
-    obtain ⟨e⟩ := hX.shift (i - 1) i (by omega)
+    obtain ⟨e⟩ := hX.shift (i - 1) i (by lia)
     exact ⟨i - 1 + d, ⟨e.symm ≪≫ w⟩⟩
   · have := D.isIso_app_of_orth T ι δ hT hF
     exact ⟨asIso (ι.app F)⟩

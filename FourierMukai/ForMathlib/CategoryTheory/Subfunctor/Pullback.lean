@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adhesive.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import Mathlib.CategoryTheory.Subfunctor.Image
+module
+
+public import Mathlib.CategoryTheory.Adhesive.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Subfunctor.Image
 
 /-!
 # Subfunctors and cartesian squares
@@ -20,6 +22,8 @@ import Mathlib.CategoryTheory.Subfunctor.Image
 subfunctor, pullback
 -/
 
+public section
+
 universe u
 
 open CategoryTheory.Limits
@@ -32,8 +36,6 @@ theorem isPullback_of_range_eq_preimage {C : Type*} [Category* C] {U W Q : C ⥤
     [Mono r] {i : W ⟶ Q} {G : Subfunctor Q} (h : range r = G.preimage i) :
     ∃ i' : U ⟶ G.toFunctor, IsPullback r i' i G.ι := by
   have hle : range (r ≫ i) ≤ G := by rw [range_comp, h, image_le_iff]
-  have : Mono (toRange r) := mono_of_mono_fac (toRange_ι r)
-  have : IsIso (toRange r) := isIso_of_mono_of_epi _
   have hr : inv (toRange r) ≫ r = (range r).ι := by rw [IsIso.inv_comp_eq, toRange_ι]
   refine ⟨lift (r ≫ i) hle, ⟨rfl⟩, ⟨PullbackCone.IsLimit.mk _
     (fun s ↦ lift s.fst (by

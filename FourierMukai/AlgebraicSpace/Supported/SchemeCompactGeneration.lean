@@ -3,15 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.StacksBridges
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactGenerationAdjunction
-import FourierMukai.Tags.Attribute
-import FourierMukai.WeakApproximability.Defs
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.QcqsPerfectGenerator
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedCompactPerfect
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.DirectSums
-import StacksFrontier.AlgebraicGeometry.Perfect.QuasiCoherentDerived.QcqsCompactIsPerfect
-import StacksFrontier.AlgebraicGeometry.Perfect.SupportedClassicalGenerator
+module
+
+public import FourierMukai.CategoricalPreliminaries.StacksBridges
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactGenerationAdjunction
+public import FourierMukai.Tags.Attribute
+public import FourierMukai.WeakApproximability.Defs
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedCompactPerfect
+public import StacksFrontier.AlgebraicGeometry.Perfect.SupportedClassicalGenerator
 
 /-!
 # Compact generation of `D_{qc,Z}(X)` for a scheme
@@ -22,16 +21,16 @@ generator whose thick envelope is the subcategory of compact objects, and its co
 the perfect ones.  With `Z = X` this is `D_qc(X)^c = Perf(X)`, with a classical generator.
 
 Everything is AxiomMath's, used by name: [Stacks, Tag 0A9A] (the perfect generator), [Stacks,
-Tag 0A9B] (compact = perfect, supported), [Stacks, Remark 0GEG] (the generator classically
-generates the perfect objects, supported), [Stacks, Tag 09M1] (compact = perfect), [Stacks,
-Remark 0GEF] (classical generation).
+Tag 0A9B] (compact = perfect, supported) and [Stacks, Remark 0GEG] (the generator classically
+generates the perfect objects, supported).
 
 ## Main results
 
 * `FourierMukai.AlgebraicSpace.quasiCoherentSupported_compactlyGenerated`: **[GL26, Example 2.2]**
   for schemes, at an arbitrary model of the derived category.
-* `FourierMukai.AlgebraicSpace.quasiCoherent_compactlyGenerated`: the case `Z = X`, for
-  `D_QCoh(𝒪_X)` at the locally small model.
+
+The case `Z = X`, for `D_QCoh(𝒪_X)`, is
+`FourierMukai.AlgebraicSpace.derivedQuasiCoherent_compactlyGenerated`.
 
 ## Implementation notes
 
@@ -39,8 +38,7 @@ AxiomMath proves [Stacks, Tag 0A9B] at the locally small model
 `SheafOfModules.hasDerivedCategory`, where the morphisms of `D(𝒪_X)` lie in the universe of the
 `𝒪_X`-modules; the comparison `supportedModelEquiv` of two models of `D_{QCoh,Z}(𝒪_X)` carries
 compactness and perfectness to an arbitrary model.  Perfectness at an arbitrary model is
-AxiomMath's `perfectSupported`, whose model is its instance argument.  The case `Z = X` is stated
-for `D_QCoh(𝒪_X)` at the locally small model, the model of [Stacks, Tags 09M1, 0GEF] in AxiomMath.
+AxiomMath's `perfectSupported`, whose model is its instance argument.
 
 ## References
 
@@ -48,9 +46,9 @@ for `D_QCoh(𝒪_X)` at the locally small model, the model of [Stacks, Tags 09M1
 * [Stacks Project, Tag 0A9A](https://stacks.math.columbia.edu/tag/0A9A)
 * [Stacks Project, Tag 0A9B](https://stacks.math.columbia.edu/tag/0A9B)
 * [Stacks Project, Tag 0GEG](https://stacks.math.columbia.edu/tag/0GEG)
-* [Stacks Project, Tag 09M1](https://stacks.math.columbia.edu/tag/09M1)
-* [Stacks Project, Tag 0GEF](https://stacks.math.columbia.edu/tag/0GEF)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 open AlgebraicGeometry FourierMukai.WeakApproximability
@@ -88,8 +86,8 @@ quasi-separated scheme and `Z ⊆ X` closed with quasi-compact complement.  Then
 `D_{qc,Z}(X) = D_{QCoh,Z}(𝒪_X)` has small direct sums, a single compact generator `P` which is
 perfect and whose thick envelope is the subcategory of compact objects, and its compact objects
 are exactly the perfect ones.  In particular `Perf(X) ∩ D_{qc,Z}(X)` has a classical generator;
-the case `Z = X` is `quasiCoherent_compactlyGenerated`.  Stated at an arbitrary model of the
-derived category.
+the case `Z = X` is `derivedQuasiCoherent_compactlyGenerated`.  Stated at an arbitrary model of
+the derived category.
 
 Source statement: "Let $X$ be a quasi-compact quasi-separated scheme.  Then
 $D_{\operatorname{qc}}(X)^c=\operatorname{Perf}(X)$, and moreover, $\operatorname{Perf}(X)$
@@ -130,61 +128,5 @@ theorem quasiCoherentSupported_compactlyGenerated :
   exact (hc E).symm
 
 end AnyModel
-
-section LocallySmall
-
-attribute [local instance] SheafOfModules.hasDerivedCategory
-  AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-variable (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
-
-/-- **[GL26, Example 2.2]** for `Z = X`: for a quasi-compact quasi-separated scheme `X`,
-`D_qc(X) = D_QCoh(𝒪_X)` has small direct sums, a single compact generator which is perfect and
-whose thick envelope is the subcategory of compact objects, and its compact objects are exactly
-the perfect ones: `D_qc(X)^c = Perf(X)`, and `Perf(X)` has a classical generator.  Stated at the
-locally small model of the derived category (`SheafOfModules.hasDerivedCategory`,
-`Scheme.Modules.hasDerivedCategory`), the model at which AxiomMath states [Stacks, Tags 09M1,
-0GEF] for `D_QCoh(𝒪_X)`.  AxiomMath's [Stacks, Tag 09M1]
-(`QcqsPerfect.isCompactObject_iff_isPerfect`), [Stacks, Remark 0GEF]
-(`PerfectClassicalGenerator.triangEnvelope_eq_perfectObjects_of_isWeakTriangulatedGenerator`)
-and the perfect generator of [Stacks, Tag 0A9A] for `T = X`
-(`SupportedGeneration.exists_isPerfect_quasiCoherentSupported_isWeakGenerator_of_qcqs`), all
-in the namespace `Stacks.Duality`. -/
-theorem quasiCoherent_compactlyGenerated :
-    HasCoproducts.{u} (quasiCoherentDerivedCategory X) ∧
-      (∃ P : quasiCoherentDerivedCategory X,
-        RingedSpace.IsPerfect (X := X.toRingedSpace) P.obj ∧
-          IsCompactObject.{u} P ∧ IsZeroDetecting P ∧
-          (ObjectProperty.singleton P).triangEnvelope =
-            IsCompactObject.{u} (C := quasiCoherentDerivedCategory X)) ∧
-      ∀ E : quasiCoherentDerivedCategory X, IsCompactObject.{u} E ↔
-        RingedSpace.IsPerfect (X := X.toRingedSpace) E.obj := by
-  have hc := QcqsPerfect.isCompactObject_iff_isPerfect X
-  obtain ⟨P, hP, hPq, hPg⟩ :=
-    SupportedGeneration.exists_isPerfect_quasiCoherentSupported_isWeakGenerator_of_qcqs
-      X Set.univ isClosed_univ (by simp)
-  let G : quasiCoherentDerivedCategory X := ⟨P, hPq.1⟩
-  have hG : (ObjectProperty.singleton G).IsWeakTriangulatedGenerator := by
-    rw [ObjectProperty.isWeakTriangulatedGenerator_iff]
-    intro K hK
-    by_contra hne
-    push Not at hne
-    have hGK : ∀ (n : ℤ) (g : G⟦n⟧ ⟶ K), g = 0 := fun n g ↦ by
-      have hf := hne G (by simp) (-n)
-        ((shiftFunctorCompIsoId _ n (-n) (add_neg_cancel n)).inv.app G ≫ g⟦-n⟧')
-      rw [Preadditive.IsIso.comp_left_eq_zero] at hf
-      exact (shiftFunctor _ (-n)).map_injective (by rw [hf, Functor.map_zero])
-    exact hK (ObjectProperty.isZero_fullSubcategory_of_isZero_obj
-      (hPg K.obj ⟨K.2, fun _ _ hx ↦ absurd trivial hx⟩
-        ((QcqsGeneration.forall_hom_shift_eq_zero_iff _ G K).1 hGK)))
-  refine ⟨DerivedPushforward.hasCoproducts_quasiCoherentDerivedCategory X,
-    ⟨G, hP, (hc G).2 hP, (CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff G).1
-      hG, ?_⟩, hc⟩
-  rw [PerfectClassicalGenerator.triangEnvelope_eq_perfectObjects_of_isWeakTriangulatedGenerator
-    X G hP hG]
-  ext E
-  exact (hc E).symm
-
-end LocallySmall
 
 end FourierMukai.AlgebraicSpace

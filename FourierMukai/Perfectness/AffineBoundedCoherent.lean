@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Affine.Support
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import FourierMukai.Perfectness.RegularLocusRing
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedSectionsHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
+module
+
+public import FourierMukai.AlgebraicSpace.Affine.Support
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.BaseChange.Properness.PreservesPerfect
+public import FourierMukai.Perfectness.RegularLocusRing
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedSectionsHomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
 
 /-!
 # Bounded coherent complexes on the spectrum of a Noetherian ring
@@ -31,7 +33,7 @@ bounded and finite cohomology, and every such complex is of this form.
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -47,8 +49,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppfOver B S hS)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
@@ -62,8 +62,8 @@ theorem isNoetherianRing_globalSections :
 attribute [local instance] isNoetherianRing_globalSections
 
 /-- A Noetherian affine scheme is a Noetherian algebraic space. -/
-theorem isNoetherianSpace_space (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsNoetherianSpace hZ (space U) :=
+theorem isNoetherianSpace_space :
+    IsNoetherianSpace (space U) :=
   have : _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U) := {}
   AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian U
 
@@ -102,12 +102,12 @@ theorem isCoherent_representedAffineAssociated_obj
 
 /-- The derived global sections of a bounded coherent complex on a Noetherian affine scheme are
 bounded with finite cohomology. -/
-theorem boundedFinite_representedAffineDerivedSections_obj (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem boundedFinite_representedAffineDerivedSections_obj
     {E : D B S hS (space U)} (hE : DbCoh (space U) E) :
     boundedFinite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
       ((representedAffineDerivedSections B S hS U).obj E) := by
   obtain ⟨⟨⟨a, ha⟩, b, hb⟩, hc⟩ :=
-    (BaseChange.derivedCategoryBBounded_isCoherent_iff hZ (isNoetherianSpace_space U hZ) E).2 hE
+    (BaseChange.dbCoh_iff_of_isNoetherian (isNoetherianSpace_space U) E).1 hE
   let e := representedAffineDerivedSectionsHomologyIso B S hS U E hE.1.2
   have := (representedAffineSections B S hS U).preservesZeroMorphisms_of_additive
   refine ⟨⟨⟨a, fun n hn ↦ ?_⟩, b, fun n hn ↦ ?_⟩, fun n ↦ ?_⟩
@@ -121,13 +121,13 @@ theorem boundedFinite_representedAffineDerivedSections_obj (hZ : B.Contains (⊤
 
 /-- The complex associated with a complex of modules over a Noetherian ring with bounded and finite
 cohomology is bounded coherent. -/
-theorem dbCoh_representedAffineDerivedAssociated_obj (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem dbCoh_representedAffineDerivedAssociated_obj
     {M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))}
     (hM : boundedFinite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) M) :
     DbCoh (space U) ((representedAffineDerivedAssociated B S hS U).obj M) := by
   obtain ⟨⟨⟨a, ha⟩, b, hb⟩, hc⟩ := hM
   let e (n : ℤ) := ((representedAffineAssociated B S hS U).mapDerivedCategoryHomologyIso n).app M
-  refine (BaseChange.derivedCategoryBBounded_isCoherent_iff hZ (isNoetherianSpace_space U hZ) _).1
+  refine (BaseChange.dbCoh_iff_of_isNoetherian (isNoetherianSpace_space U) _).2
     ⟨⟨⟨a, fun n hn ↦ ?_⟩, b, fun n hn ↦ ?_⟩, fun n ↦ ?_⟩
   · exact ((representedAffineAssociated B S hS U).map_isZero (ha n hn)).of_iso (e n)
   · exact ((representedAffineAssociated B S hS U).map_isZero (hb n hn)).of_iso (e n)
@@ -137,11 +137,10 @@ theorem dbCoh_representedAffineDerivedAssociated_obj (hZ : B.Contains (⊤_ Sche
 /-- Every complex of `R`-modules with bounded and finite cohomology is `RΓ(U, E)` for a bounded
 coherent complex `E`. -/
 theorem exists_dbCoh_nonempty_iso_representedAffineDerivedSections_obj
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     {M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))}
     (hM : boundedFinite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) M) :
     ∃ E, DbCoh (space U) E ∧ Nonempty (M ≅ (representedAffineDerivedSections B S hS U).obj E) :=
-  ⟨_, dbCoh_representedAffineDerivedAssociated_obj U hZ hM,
+  ⟨_, dbCoh_representedAffineDerivedAssociated_obj U hM,
     ⟨(asIso (representedAffineDerivedAdjunction B S hS U).unit).app M⟩⟩
 
 end FourierMukai.Perfectness.Affine

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
-import FourierMukai.CompleteIntersection.SheafExtRestriction
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChange
+module
+
+public import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
+public import FourierMukai.CompleteIntersection.SheafExtRestriction
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChange
 
 /-!
 # Restriction of sections of sheaf Ext is base change
@@ -18,7 +20,6 @@ $R' \otimes^{\mathbf{L}}_R -$.
 
 ## Main definitions
 
-* `FourierMukai.CompleteIntersection.derivedSectionsChart`: the functor $E \mapsto E_U$.
 * `FourierMukai.CompleteIntersection.derivedSectionsChartBaseChange`: the base change map
   $R' \otimes^{\mathbf{L}}_R E_U \to E_{U'}$.
 
@@ -34,6 +35,8 @@ $R' \otimes^{\mathbf{L}}_R -$.
 * [Lan26l], §2.6
 * [Stacks, Tag 06Z0]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open CochainComplex.DerivedExtensionScalars

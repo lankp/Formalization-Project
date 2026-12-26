@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedDegreeColimits
-import StacksFrontier.Topology.Sheaves.Basis.ModuleHomOnBasis
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedDegreeColimits
+public import StacksFrontier.Topology.Sheaves.Basis.ModuleHomOnBasis
 
 /-!
 # Bilinear maps of sheaves of modules from their values on a basis of opens
@@ -31,6 +33,8 @@ statement is AxiomMath's `Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBa
 
 sheaf of modules, bilinear map, basis of opens, gluing
 -/
+
+@[expose] public section
 
 open CategoryTheory TopologicalSpace Opposite
 

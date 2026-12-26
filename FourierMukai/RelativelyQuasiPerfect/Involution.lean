@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.RelativelyQuasiPerfect.Zero
-import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
-import FourierMukai.BaseChange.CubeIsomorphisms
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
+module
+
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.RelativelyQuasiPerfect.Zero
+public import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
+public import FourierMukai.BaseChange.CubeIsomorphisms
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
 
 /-!
 # GL26 Proposition 5.16
@@ -21,7 +23,37 @@ for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces a
 
 is an isomorphism.  **Proved** (`isIso_bidualNu_of_isQuasiPerfect`).
 
-## The canonical morphism
+## Main definitions
+
+* `FourierMukai.RelativelyQuasiPerfect.dualizingQc`: `ω = f^×𝒪_X ∈ D_qc(Y)`.
+* `FourierMukai.RelativelyQuasiPerfect.bidualNu`: the canonical morphism of Proposition 5.16
+  (`prop:ballard_quasi_perfect_involution`): `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)`, `ω = f^×𝒪_X`: the
+  adjunct, for `- ⊗^L M ⊣ 𝐑𝓗om(M, -)` with `M = 𝐑𝓗om(E, ω)`, of `E ⊗^L M ≅ M ⊗^L E ⟶ ω` (the
+  symmetry of `⊗^L` followed by the evaluation, the counit of `- ⊗^L E ⊣ 𝐑𝓗om(E, -)`); i.e. the
+  morphism corresponding to the identity of `M` under GL26's chain of adjunctions.
+
+## Main results
+
+* `FourierMukai.RelativelyQuasiPerfect.isIso_of_isIso_pushTensor`: `Rf_*(- ⊗^L P)` reflects
+  isomorphisms (from [GL26, Lemma 5.13], `lem:zero_iff_pushforward_zero`): for `f : Y ⟶ X` a
+  morphism of quasi-compact quasi-separated algebraic spaces and `P` a compact generator of
+  `D_qc(Y)`, a morphism `g` of `D_qc(Y)` is invertible if `Rf_*(g ⊗^L P)` is.
+* `FourierMukai.RelativelyQuasiPerfect.nonempty_tensorQcRight_iso_of_distinguished`: `cone(ν_E)
+  ⊗^L P ≅ cone(ν_{E ⊗^L P})` ([GL26, proof of Proposition 5.16]) for `P ∈ D_qc(Y)` perfect: if `Z`
+  completes the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` to a distinguished triangle and `Z'`
+  that of `E ⊗^L P`, then `Z ⊗^L P ≅ Z'`.
+* `FourierMukai.RelativelyQuasiPerfect.isIso_pushQc_map_bidualNu_of_perf`: `Rf_*(ν_M)` is an
+  isomorphism when `Rf_*M` is perfect ([GL26, proof of Proposition 5.16]).
+* `FourierMukai.RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`: Proposition 5.16
+  (`prop:ballard_quasi_perfect_involution`): let `f : Y ⟶ X` be a morphism satisfying the
+  hypotheses of Stacks 0E55 (`IsQcqsHom`: `Y` quasi-compact quasi-separated, `X` quasi-separated)
+  and `E ∈ D_qc(Y)` `f`-quasi-perfect; then the canonical morphism `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X),
+  f^×𝒪_X)` (`bidualNu`, with the internal Hom of `D_qc(Y)` for any coherator `adjY`) is an
+  isomorphism.
+
+## Implementation notes
+
+### The canonical morphism
 
 `bidualNu`: with `ω = f^×𝒪_X` and `M = 𝐑𝓗om(E, ω)`, the morphism corresponding to the identity of
 `M` under `Hom(E, 𝐑𝓗om(M, ω)) ≅ Hom(E ⊗ M, ω) ≅ Hom(M ⊗ E, ω) ≅ Hom(M, 𝐑𝓗om(E, ω))` (GL26's
@@ -30,7 +62,7 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
 `- ⊗^L K ⊣ 𝐑𝓗om(K, -)` (`tensorQcRightQcHomAdj`); the switch is the symmetry of Stacks 0FPT
 (`braidQc_hom_app`).
 
-## Proof
+### Proof
 
 * For `P` perfect, `ν_E ⊗^L P` is `ν_{E ⊗^L P}` up to an isomorphism of the targets
   (`exists_iso_tensorQcRight_map_qcReflexMap`), `P` being dualizable (Stacks 08JJ, 0A8A).  So
@@ -43,8 +75,6 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
   (`isIso_pushQc_map_bidualNu_of_perf`).
 * Hence `Rf_*(cone(ν_E) ⊗^L P) ≅ 0`.  For `P` a compact generator, which is perfect, Lemma 5.13
   (`isZero_iff_isZero_push_tensorObj`) gives `cone(ν_E) ≅ 0`.
-
-## Implementation notes
 
 The morphism `f` satisfies `IsQcqsHom` (`Y` quasi-compact quasi-separated, `X` quasi-separated, `f`
 quasi-compact quasi-separated), so `X` need not be quasi-compact, nor have a coherator.  The proof
@@ -71,15 +101,20 @@ those of the duality of perfect objects and of Lemma 5.9
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`.
 
-## Non-vacuity
+### Non-vacuity
 
 `FourierMukai.Examples.isIso_bidualNu_zero` (the zero object is `f`-quasi-perfect); `IsQcqsHom` and
 coherators exist for `f = 𝟙` on an affine space
 (`FourierMukai.Examples.isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`,
 `FourierMukai.Examples.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity`).
+
+## References
+
+* [GL26] Lemmas 5.9 and 5.13, Proposition 5.16.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08JJ, 09IY, 0A8A, 0E55, 0FPT.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -101,8 +136,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Nu
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-  (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
+variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+  (hf : IsQcqsHom f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
 
 /-- `ω = f^×𝒪_X ∈ D_qc(Y)`. -/
 def dualizingQc : (Dqc Y).FullSubcategory :=
@@ -129,8 +164,8 @@ section Conservative
 algebraic spaces and `P` a compact generator of `D_qc(Y)`, a morphism `g` of `D_qc(Y)` is invertible
 if `Rf_*(g ⊗^L P)` is.  The cone of `g` is sent to the cone of `Rf_*(g ⊗^L P)`, which is zero, so it
 is zero by Lemma 5.13. -/
-theorem isIso_of_isIso_pushTensor (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+theorem isIso_of_isIso_pushTensor {Y X : AlgebraicSpaces B S hS}
+    (f : Y ⟶ X) (hf : IsQcqsHom f)
     (P : (Dqc Y).FullSubcategory) (hP : IsCompactGeneratorQc (Y := Y) P)
     {A A' : (Dqc Y).FullSubcategory} (g : A ⟶ A')
     (h : IsIso ((tensorQcRight P ⋙ pushQc f hf.qc hf.qs).map g)) : IsIso g := by
@@ -140,7 +175,7 @@ theorem isIso_of_isIso_pushTensor (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : Alg
     (Triangle.isZero₃_iff_isIso₁ _ hΦ).2 h
   have hD : IsZero ((push f).obj (tensorObj Z.obj (qcObj P))) := (Dqc X).ι.map_isZero h₀
   have hZ₀ : IsZero Z := IsZero.of_full_of_faithful_of_isZero (Dqc Y).ι Z
-    ((isZero_iff_isZero_push_tensorObj hZ f hf P hP Z.obj
+    ((isZero_iff_isZero_push_tensorObj f hf P hP Z.obj
         Z.property).2 hD)
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 hZ₀
 
@@ -180,8 +215,8 @@ of [GL26, Lemma 5.9] it is the canonical morphism of `Rf_*M` (`pushQc_map_qcRefl
 is an isomorphism because `Rf_*M` is perfect (`isIso_qcReflexMapOfAdj_of_perf`).  The first
 arguments of the internal Homs of `D_qc(X)` are perfect, so these are `𝐑𝓗om(K, -) = - ⊗^L K^∨`
 (`tensorQcRightAdjOfPerf`). -/
-theorem isIso_pushQc_map_bidualNu_of_perf {hZ : B.Contains (⊤_ Scheme.{u})}
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+theorem isIso_pushQc_map_bidualNu_of_perf
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (M : (Dqc Y).FullSubcategory) (hM : Perf X ((pushQc f hf.qc hf.qs).obj M).obj) :
     IsIso ((pushQc f hf.qc hf.qs).map (bidualNu f hf adjY M)) := by
@@ -209,8 +244,6 @@ end Push
 
 section Final
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`).  Let `f : Y ⟶ X` be a morphism
 satisfying the hypotheses of Stacks 0E55 (`IsQcqsHom`: `Y` quasi-compact quasi-separated, `X`
 quasi-separated) and `E ∈ D_qc(Y)` `f`-quasi-perfect.  Then the canonical morphism
@@ -226,10 +259,10 @@ The printed statement is the case of a morphism of quasi-compact quasi-separated
 `hf` is `Duality.isQcqsHom_of_qcqs`; `X` need not be quasi-compact (module docstring). -/
 @[paper GL26 "prop:ballard_quasi_perfect_involution"]
 theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
+    (hf : IsQcqsHom f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
     IsIso (bidualNu f hf adjY E) := by
-  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ hf.srcQs
+  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc Y hf.srcQc hf.srcQs
   have hperf : Perf Y (P : (Dqc Y).FullSubcategory).obj :=
     (isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
       ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb (P : (Dqc Y).FullSubcategory)).1
@@ -245,7 +278,7 @@ theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y �
   have hZP : IsZero ((push f).obj (tensorObj Z.obj (qcObj P))) :=
     (Dqc X).ι.map_isZero (hZ'.of_iso ((pushQc f hf.qc hf.qs).mapIso e))
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 (IsZero.of_full_of_faithful_of_isZero (Dqc Y).ι Z
-    ((isZero_iff_isZero_push_tensorObj hZ f hf P hP Z.obj Z.property).2 hZP))
+    ((isZero_iff_isZero_push_tensorObj f hf P hP Z.obj Z.property).2 hZP))
 
 end Final
 

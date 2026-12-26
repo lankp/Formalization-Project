@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.AbutsToFiltration
-import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToVanishing
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.AbutsToFiltration
+public import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToVanishing
 
 /-!
 # Degeneration of a spectral sequence with one non-zero column or row
@@ -28,6 +30,8 @@ degree $n$, then $H^n \cong E_r^{p,q}$.
 
 spectral sequence, degeneration, edge morphism
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -56,8 +60,7 @@ theorem degeneratesAt_of_isZero_page (S : Set (ℤ × ℤ)) {r : ℤ} (hr : r₀
 
 /-- Let $E$ be a spectral sequence which degenerates at $E_r$ and abuts to $H$, and let $p + q = n$.
 If $E_r^{p,q}$ is the only non-zero term of total degree $n$ on the page $E_r$, then
-$H^n \cong E_r^{p,q}$: the filtration of $H^n$ has only the step $p$, whose graded piece is
-$E_\infty^{p,q} \cong E_r^{p,q}$. -/
+$H^n \cong E_r^{p,q}$. -/
 theorem AbutsTo.nonempty_iso_page {H : ℤ → C} (hE : AbutsTo E H) {r : ℤ} (hr : r₀ ≤ r)
     (h : E.DegeneratesAt r hr) (n p q : ℤ) (hpq : p + q = n)
     (hz : ∀ p' q' : ℤ, p' + q' = n → p' ≠ p → IsZero ((E.page r hr).X (p', q'))) :
@@ -73,4 +76,5 @@ theorem AbutsTo.nonempty_iso_page {H : ℤ → C} (hE : AbutsTo E H) {r : ℤ} (
   exact ⟨(asIso (⊤ : Subobject (H n)).arrow).symm ≪≫ Subobject.isoOfEq _ _ htop.symm ≪≫
     (cokernelIsoOfEq h0 ≪≫ cokernelZeroIsoTarget).symm ≪≫ e.symm ≪≫
     h.pageInfinityIso (p, q) r le_rfl⟩
+
 end CategoryTheory.SpectralSequence

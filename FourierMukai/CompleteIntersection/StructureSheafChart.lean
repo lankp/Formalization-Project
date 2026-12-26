@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DerivedPushforwardStructureSheaf
-import FourierMukai.CompleteIntersection.SectionsRestriction
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalarsSquare
+module
+
+public import FourierMukai.CompleteIntersection.DerivedPushforwardStructureSheaf
+public import FourierMukai.CompleteIntersection.SectionsRestriction
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalarsSquare
 
 /-!
 # The direct image of the structure sheaf on an affine chart
@@ -37,6 +39,8 @@ Lemma 5.2] (`lem:global_hoch`).
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 * [Stacks, Tags 01XB, 0G9R]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars AlgebraicGeometry
 

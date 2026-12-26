@@ -371,9 +371,9 @@ end VariableHomologySequence
 #print axioms DifferentialGraded.IsGradeQuasiIso.isQuasiIso
 -- The induced quasi-isomorphisms and the homology of the resolution ([Avr98, Theorem 6.1.8])
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.koszulExtensionOfTensor_bijective
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.koszulExtensionOfTensor'_bijective
+#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.koszulExtensionOfExteriorTensor_bijective
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.koszulExtensionOfTensor_differential
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.koszulExtensionOfTensor'_differential
+#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.koszulExtensionOfExteriorTensor_differential
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_ringHom_koszulExtension
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.adjoinCycles_ofFn
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularSequence_ofFn

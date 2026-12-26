@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Triangulated.Orthogonal
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 
 /-!
 # Orthogonal decompositions of triangulated categories: definitions
@@ -28,6 +30,8 @@ zero.
 
 triangulated category, orthogonal decomposition, indecomposable
 -/
+
+@[expose] public section
 
 universe w v u
 

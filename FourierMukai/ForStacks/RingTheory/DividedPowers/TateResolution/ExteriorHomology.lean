@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.HomologyIso
-import FourierMukai.ForStacks.RingTheory.Koszul.Contraction
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.HomologyIso
+public import FourierMukai.ForStacks.RingTheory.Koszul.Contraction
 
 /-!
 # Regular sequences in an exterior algebra
@@ -30,6 +32,8 @@ generate $N$.
 
 exterior algebra, regular sequence, homology
 -/
+
+public section
 
 namespace DividedPowers.TateResolution
 

@@ -3,11 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.ArithmeticConic.RegularLocus
-import StacksFrontier.RingTheory.Excellent.Basic
+module
+
+public import FourierMukai.Examples.ArithmeticConic.RegularLocus
+public import StacksFrontier.RingTheory.Excellent.Basic
 
 /-!
 # The ring `ℤ[√-3]` is excellent
+
+The order `ℤ[√-3]`, the base ring of the arithmetic conic, is of finite type over `ℤ` and hence
+excellent.
 
 ## Main results
 
@@ -18,6 +23,8 @@ import StacksFrontier.RingTheory.Excellent.Basic
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 * [Stacks Project, Tag 07QW](https://stacks.math.columbia.edu/tag/07QW)
 -/
+
+public section
 
 universe u
 

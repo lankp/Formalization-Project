@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.CoheratorIndependence
-import FourierMukai.RelativelyPerfect.Locality
-import FourierMukai.Statements.NonVacuity
-import
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.CoheratorIndependence
+public import FourierMukai.RelativelyPerfect.Locality
+public import FourierMukai.Statements.NonVacuity
+public import
     StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 
 /-!
@@ -55,7 +57,7 @@ for every square of affine étale charts over `f`, the ring map has finite Tor d
 derived pullback, internal hom, pseudo-coherent, finite Tor dimension, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -73,13 +75,13 @@ attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Let `f : Y ⟶ X` be a morphism of finite Tor dimension of quasi-compact quasi-separated
-algebraic spaces.  There are étale surjective morphisms `p : U ⟶ X` and `q : V ⟶ Y` from affine
-schemes and `g : V ⟶ U` with `p ∘ g = f ∘ q`, such that `g` is affine, its ring map has finite Tor
-dimension, and `Lg^*` preserves `D^+_{qc}`. -/
-theorem exists_affine_etale_square_of_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- Let `f : Y ⟶ X` be a morphism of finite Tor dimension from a quasi-compact algebraic space to a
+quasi-compact quasi-separated one.  There are affine schemes `U` and `V`, an étale morphism
+`p : U ⟶ X`, an étale surjective morphism `q : V ⟶ Y` and `g : V ⟶ U` with `p ∘ g = f ∘ q` whose
+ring map has finite Tor dimension. -/
+theorem exists_affine_etale_square_of_hasFiniteTorDimension
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : HasFiniteTorDimension f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) :
     ∃ (U V : BigFppfOver B S hS) (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
       (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) (p : yonedaSpace B S hS U ⟶ X)
@@ -87,12 +89,42 @@ theorem exists_affine_etale_square_of_hasFiniteTorDimension (hZ : B.Contains (�
         IsSurjective B S hS q.hom ∧ representedSpaceMap B S hS g ≫ p = q ≫ f ∧
           HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g).hom := by
   obtain ⟨U, V, p, q, g, hU, hV, hp, -, hq, hqs, hcomm⟩ :=
-    FourierMukai.RelativelyPerfect.exists_affine_etale_surjective_square hZ f hXqc hXqs hYqc
+    FourierMukai.RelativelyPerfect.exists_affine_etale_surjective_square f hXqc hXqs hYqc
   have hg : representedSpaceMap B S hS (Yoneda.fullyFaithful.preimage g.hom) = g :=
     ObjectProperty.hom_ext _ (Yoneda.fullyFaithful.map_preimage g.hom)
   exact ⟨U, V, hU, hV, p, q, Yoneda.fullyFaithful.preimage g.hom, hp, hq, hqs,
     (congrArg (· ≫ p) hg).trans hcomm.symm, hf.hasFiniteTorDimensionRingHom U V p q _ hp hq
       ((congrArg (· ≫ p) hg).trans hcomm.symm)⟩
+
+/-- Let `q` be étale.  If the map `ρ` of the composite `q ≫ f` is an isomorphism at `(E, G)`, then
+`Lq^*` inverts the map `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)`. -/
+private lemma isIso_pull_map_sheafHomPullbackMap_of_comp {X Y V : AlgebraicSpaces B S hS}
+    (f : Y ⟶ X) (q : V ⟶ Y) (hq : IsEtale B S hS q.hom)
+    (E G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
+    (hqf : IsIso (smallEtaleDerivedPullbackSheafHomMap (q ≫ f) E G)) :
+    IsIso ((smallEtaleDerivedModulePullback B S hS q).map
+      (smallEtaleDerivedPullbackSheafHomMap f E G)) := by
+  rw [isIso_smallEtaleDerivedPullbackSheafHomMap_comp_iff] at hqf
+  have := isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale _ hq
+    ((smallEtaleDerivedModulePullback B S hS f).obj E)
+    ((smallEtaleDerivedModulePullback B S hS f).obj G)
+  exact IsIso.of_isIso_comp_right
+    ((smallEtaleDerivedModulePullback B S hS q).map (smallEtaleDerivedPullbackSheafHomMap f E G))
+    (smallEtaleDerivedPullbackSheafHomMap q ((smallEtaleDerivedModulePullback B S hS f).obj E)
+      ((smallEtaleDerivedModulePullback B S hS f).obj G))
+
+/-- For `q` flat and surjective, an object with quasi-coherent cohomology is bounded below if its
+pullback along `q` is. -/
+private lemma isBoundedBelow_of_isBoundedBelow_pull {V Y : AlgebraicSpaces B S hS} (q : V ⟶ Y)
+    (hq : IsFlat B S hS q.hom) (hqs : IsSurjective B S hS q.hom)
+    {K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
+    (hK : QcohDerived B S hS Y K)
+    (hqK : DerivedCategoryB.IsBoundedBelow ((smallEtaleDerivedModulePullback B S hS q).obj K)) :
+    DerivedCategoryB.IsBoundedBelow K := by
+  obtain ⟨a, ha⟩ := hqK
+  exact ⟨a, fun i hi ↦
+    FourierMukai.AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
+      q hq hqs _ i (hK i) (ha i hi)⟩
 
 /-- Let `g : V ⟶ U` be a morphism of affine schemes of finite Tor dimension over `f : Y ⟶ X`, along
 étale morphisms `p : U ⟶ X` and `q : V ⟶ Y`.  Then `Lq^*` inverts the map
@@ -136,23 +168,16 @@ theorem isIso_pull_map_sheafHomPullbackMap_of_affine_square {X Y : AlgebraicSpac
     have := isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent
       g' hg _ _ hpE ⟨hpGb, hpGqc⟩ hgG hfin
     infer_instance
-  rw [isIso_smallEtaleDerivedPullbackSheafHomMap_comp_iff] at hqf
-  have := isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale _ hq
-    ((smallEtaleDerivedModulePullback B S hS f).obj E)
-    ((smallEtaleDerivedModulePullback B S hS f).obj G)
-  exact IsIso.of_isIso_comp_right
-    ((smallEtaleDerivedModulePullback B S hS q).map (smallEtaleDerivedPullbackSheafHomMap f E G))
-    (smallEtaleDerivedPullbackSheafHomMap q ((smallEtaleDerivedModulePullback B S hS f).obj E)
-      ((smallEtaleDerivedModulePullback B S hS f).obj G))
+  exact isIso_pull_map_sheafHomPullbackMap_of_comp f q hq E G hqf
 
 /-- **The map `ρ_f` of Stacks 08JF is invertible out of a pseudo-coherent object, for `f` of
 finite Tor dimension** (Lemma 2.16 (2), `lem:gortz_wedhorn_internal_hom2`, for the internal Hom of
 `D(𝒪_X)`): for `f : Y ⟶ X` a morphism of finite Tor dimension of quasi-compact quasi-separated
 algebraic spaces, `E ∈ D(𝒪_X)` pseudo-coherent and `G ∈ D^+_{qc}(X)`,
 `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` is an isomorphism. -/
-theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : HasFiniteTorDimension f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E)
@@ -163,7 +188,7 @@ theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension (hZ : B.Contains (⊤
             ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) G) :
     IsIso (smallEtaleDerivedPullbackSheafHomMap f E G) := by
   obtain ⟨U, V, hU, hV, p, q, g, hp, hq, hqs, hcomm, hR⟩ :=
-    exists_affine_etale_square_of_hasFiniteTorDimension hZ f hf hXqc hXqs hYqc
+    exists_affine_etale_square_of_hasFiniteTorDimension f hf hXqc hXqs hYqc
   let g' : yonedaSpace B S hS V ⟶ yonedaSpace B S hS U := representedSpaceMap B S hS g
   have hpGqc := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
     hS p G hG.2
@@ -172,24 +197,12 @@ theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension (hZ : B.Contains (⊤
     _ hpGqc hpGb
   have hqρ := isIso_pull_map_sheafHomPullbackMap_of_affine_square f hU hV p q g hp hq hcomm hR
     E hE G hG
-  -- `Lf^*G` is bounded below
-  have hqG : DerivedCategoryB.IsBoundedBelow ((smallEtaleDerivedModulePullback B S hS q).obj
-      ((smallEtaleDerivedModulePullback B S hS f).obj G)) := by
-    obtain ⟨a, ha⟩ := hgG
-    let e := (smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS g' p).app G ≪≫
-      eqToIso (congrArg (fun k ↦ (smallEtaleDerivedModulePullback B S hS k).obj G) hcomm) ≪≫
-        ((smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS q f).app G).symm
-    exact ⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩
   have hqfl : IsFlat B S hS q.hom := isFlat_of_isEtale B S hS hq
   have hfGqc := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
     hS f G hG.2
-  have hfG : DerivedCategoryB.IsBoundedBelow
-      ((smallEtaleDerivedModulePullback B S hS f).obj G) := by
-    obtain ⟨a, ha⟩ := hqG
-    exact ⟨a, fun i hi ↦
-      FourierMukai.AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
-        q hqfl
-        hqs _ i (hfGqc i) (ha i hi)⟩
+  have hfG := isBoundedBelow_of_isBoundedBelow_pull q hqfl hqs hfGqc
+    (DerivedCategoryB.isBoundedBelow_of_iso
+      ((smallEtaleDerivedPullbackSquareIso B S hS f p g' q hcomm.symm).app G) hgG)
   -- both sides of `ρ_f` lie in `D_qc(Y)`, where `Lq^*` is conservative
   exact FourierMukai.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective q hqfl hqs _
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f _
@@ -199,8 +212,7 @@ theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension (hZ : B.Contains (⊤
 
 end Rho
 
-section Lemma216
-
+section QcHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
@@ -217,9 +229,9 @@ morphism of finite Tor dimension of quasi-compact quasi-separated algebraic spac
 The source statement is quoted at
 `isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent`. -/
 @[paper GL26 "lem:gortz_wedhorn_internal_hom" "(2), for any coherators"]
-theorem isIso_qcHomPullbackMap_of_isPseudoCoherent (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isIso_qcHomPullbackMap_of_isPseudoCoherent
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : HasFiniteTorDimension f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hYqc : IsQuasiCompactSpace B S hS Y.1)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
@@ -227,7 +239,7 @@ theorem isIso_qcHomPullbackMap_of_isPseudoCoherent (hZ : B.Contains (⊤_ Scheme
     (hG : DplusQc X G.obj) :
     IsIso (qcHomPullbackMap f adjX adjY E G) :=
   isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso f adjX adjY E G hE hG
-    (isIso_sheafHomPullbackMap_of_hasFiniteTorDimension hZ f hf hXqc hXqs hYqc E.obj hE G.obj hG)
+    (isIso_sheafHomPullbackMap_of_hasFiniteTorDimension f hf hXqc hXqs hYqc E.obj hE G.obj hG)
 
 /-- **Lemma 2.16 (2)** (`lem:gortz_wedhorn_internal_hom2`): for `f : Y ⟶ X` a morphism of
 quasi-compact quasi-separated algebraic spaces of finite Tor dimension, `E` pseudo-coherent on `X`
@@ -243,17 +255,16 @@ spaces. The canonical morphism \begin{displaymath} \mathbf{L}f^\ast
 the following hold: […] (2) $E$ is pseudocoherent on $X$, $G \in D_{\operatorname{qc}}^+ (X)$, and
 $f$ is of finite tor-dimension. -/
 @[paper GL26 "lem:gortz_wedhorn_internal_hom" "(2)"]
-theorem isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent (hZ : B.Contains (⊤_
-    Scheme.{u}))
+theorem isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : HasFiniteTorDimension f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (E G : (Dqc X).FullSubcategory) (hE : IsPseudoCoherent X E.obj)
     (hG : DplusQc X G.obj) :
-    IsIso (qcHomPullbackMap f (coheratorAdj hZ X hXqc hXqs)
-      (coheratorAdj hZ Y hYqc hYqs) E G) :=
-  isIso_qcHomPullbackMap_of_isPseudoCoherent hZ f hf hXqc hXqs hYqc _ _ E G hE hG
+    IsIso (qcHomPullbackMap f (coheratorAdj X hXqc hXqs)
+      (coheratorAdj Y hYqc hYqs) E G) :=
+  isIso_qcHomPullbackMap_of_isPseudoCoherent f hf hXqc hXqs hYqc _ _ E G hE hG
 
-end Lemma216
+end QcHom
 
 end FourierMukai.AlgebraicSpace

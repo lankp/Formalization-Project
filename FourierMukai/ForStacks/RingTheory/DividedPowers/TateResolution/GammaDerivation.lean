@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.DGA.CohomologicalRegrading
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedBasis
+module
+
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.DGA.CohomologicalRegrading
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedBasis
 
 /-!
 # Γ-derivations of a graded divided power polynomial algebra with values in a graded module
@@ -71,6 +73,8 @@ The print and the Lean statements use different conventions, related as follows.
 
 divided powers, derivation, Tate resolution, graded module
 -/
+
+@[expose] public section
 
 universe u v w t
 

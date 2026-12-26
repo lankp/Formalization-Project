@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
 
 /-!
 # The derived internal Hom out of a tensor product and out of a perfect internal Hom
@@ -30,7 +32,7 @@ naturally in all variables.  For `P` perfect this gives
 * [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 

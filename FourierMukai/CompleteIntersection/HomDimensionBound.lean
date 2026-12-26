@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.LocalToGlobal
-import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.RightDerivedGlobalSections
-import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToMap
-import StacksFrontier.Algebra.Homology.SpectralSequence.LengthDegeneration
-import StacksFrontier.AlgebraicGeometry.ProperCohomologyFinite.OverFieldProper
-import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.ExtFinitenessUnconditional
+module
+
+public import FourierMukai.CompleteIntersection.LocalToGlobal
+public import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.RightDerivedGlobalSections
+public import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToMap
+public import StacksFrontier.Algebra.Homology.SpectralSequence.LengthDegeneration
+public import StacksFrontier.AlgebraicGeometry.ProperCohomologyFinite.OverFieldProper
+public import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.ExtFinitenessUnconditional
 
 /-!
 # A bound for the dimension of Hom from the local-to-global spectral sequence
@@ -31,6 +33,8 @@ dimensions of $H^p(X, \mathcal{E}xt^{n - p}(E, F))$ for $0 \le p \le d$.
 * [Lan26l], §2.6 and the proof of Theorem 5.5 (`thm:global_growth`)
 * [Stacks, Tags 0BKM, 0D0D, 02O6]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open Stacks.Cohomology.FilteredComplex

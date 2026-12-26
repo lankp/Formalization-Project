@@ -3,14 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Indecomposable
-import Mathlib.Algebra.Category.ModuleCat.Injective
-import Mathlib.Algebra.Category.ModuleCat.Simple
-import Mathlib.CategoryTheory.ObjectProperty.Equivalence
-import Mathlib.CategoryTheory.Preadditive.Schur
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.RingTheory.SimpleModule.InjectiveProjective
-import StacksFrontier.Algebra.Homology.DerivedCategory.InjectiveRepresents
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Indecomposable
+public import Mathlib.Algebra.Category.ModuleCat.Injective
+public import Mathlib.Algebra.Category.ModuleCat.Simple
+public import Mathlib.CategoryTheory.ObjectProperty.Equivalence
+public import Mathlib.CategoryTheory.Preadditive.Schur
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
+public import StacksFrontier.Algebra.Homology.DerivedCategory.InjectiveRepresents
 
 /-!
 # Example: the derived category of vector spaces is indecomposable
@@ -31,6 +34,8 @@ member is $D(k)$, this gives an orthogonal decomposition with indecomposable mem
 
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Definition 6.6.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open CategoryTheory.Pretriangulated
@@ -66,11 +71,7 @@ theorem isIndecomposable_moduleCat_field :
   have hk := indecomposable_singleFunctor_field k
   refine isIndecomposable_of_exists_hom_ne_zero hk (κ := Unit) (fun _ ↦ hk)
     (fun _ ↦ ⟨𝟙 _, fun h ↦ hk.1 ((IsZero.iff_id_eq_zero _).2 h)⟩) fun F hF ↦ ?_
-  obtain ⟨i, hi⟩ : ∃ i, ¬ IsZero ((homologyFunctor (ModuleCat.{u} k) i).obj F) := by
-    by_contra! h
-    have : F.IsLE 0 := (isLE_iff F 0).2 fun i _ ↦ h i
-    have : F.IsGE 1 := (isGE_iff F 1).2 fun i _ ↦ h i
-    exact hF (TStructure.t.isZero F 0 1 zero_lt_one)
+  obtain ⟨i, hi⟩ := exists_not_isZero_homology hF
   have : Nontrivial ((homologyFunctor (ModuleCat.{u} k) i).obj F) :=
     not_subsingleton_iff_nontrivial.1 fun h ↦ hi (ModuleCat.isZero_iff_subsingleton.2 h)
   obtain ⟨v, hv⟩ := exists_ne (0 : (homologyFunctor (ModuleCat.{u} k) i).obj F)

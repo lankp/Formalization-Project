@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Categories
-import FourierMukai.Examples.EllipticFibration.Defs
-import FourierMukai.Examples.EllipticFibration.ExtUnit
-import FourierMukai.Examples.EllipticFibration.RepresentedCohomology
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedModuleOfUnit
-import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
+module
+
+public import FourierMukai.AlgebraicSpace.Categories
+public import FourierMukai.Examples.EllipticFibration.Defs
+public import FourierMukai.Examples.EllipticFibration.ExtUnit
+public import FourierMukai.Examples.EllipticFibration.RepresentedCohomology
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedModuleOfUnit
+public import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
 
 /-!
 # Vanishing of `Hⁿ(C, 𝒪_C)` for `n ≠ 0, 1` on a curve of genus one
@@ -28,9 +30,14 @@ degrees `≤ 0` and the target in degrees `≥ -n > 0` (`structureObj_hom_shift_
 
 * `structureObj_hom_shift_eq_zero_of_neg`: `Hom(𝒪_X, 𝒪_X[n]) = 0` for `n < 0`.
 * `hom_structureObj_shift_eq_zero_of_isGenusOneCurve`: `Hom(𝒪_C, 𝒪_C[n]) = 0` for `n ≠ 0, 1`.
+
+## References
+
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02UZ, 03DW, 03DX.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -59,13 +66,13 @@ theorem structureObj_hom_shift_eq_zero_of_neg (X : AlgebraicSpaces B S hS) {n : 
       (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) (-n)).obj
         (SheafOfModules.unit _) :=
     ((DerivedCategory.singleFunctors (Space.Modules.{u, u} B S hS X.1 X.2)).shiftIso n (-n) 0
-      (by omega)).app _
+      (by lia)).app _
   have hGE : DerivedCategory.TStructure.t.IsGE ((structureObj X)⟦n⟧) (-n) :=
     DerivedCategory.TStructure.t.isGE_of_iso e.symm (-n)
   have hLE : DerivedCategory.TStructure.t.IsLE (structureObj X) 0 :=
     (inferInstance : ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj
       (SheafOfModules.unit _)).IsLE 0)
-  exact DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g 0 (-n) (by omega) hLE hGE
+  exact DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g 0 (-n) (by lia) hLE hGE
 
 /-- **`H^n(C, 𝒪_C) = 0` for `n ≠ 0, 1`** on a proper `K`-curve of genus one `π : C ⟶ Spec K` (the
 scheme underlying `U`), seen as an algebraic space: every morphism `𝒪_C ⟶ 𝒪_C[n]` in `D(𝒪_C)` is
@@ -79,7 +86,7 @@ theorem hom_structureObj_shift_eq_zero_of_isGenusOneCurve (U : BigFppfOver B S h
   rcases lt_or_ge n 0 with hneg | hpos
   · exact structureObj_hom_shift_eq_zero_of_neg _ hneg g
   obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hpos
-  have hm : 1 < m := by omega
+  have hm : 1 < m := by lia
   have hdim : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj U) ≤
       ((1 : ℕ) : WithBot ℕ∞) := le_of_eq (by rw [hπ.2.1]; rfl)
   have hZ : IsZero (((globalSectionsAb B S hS (schemeSpace U)).rightDerived m).obj

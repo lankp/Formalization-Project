@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.Data.Finsupp.Encodable
-import Mathlib.RingTheory.FiniteType
-import Mathlib.RingTheory.Noetherian.Basic
-import StacksFrontier.RingTheory.Flat.FaithfullyFlat.Descent
+module
+
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Data.Finsupp.Encodable
+public import Mathlib.RingTheory.FiniteType
+public import Mathlib.RingTheory.Noetherian.Basic
+public import StacksFrontier.RingTheory.Flat.FaithfullyFlat.Descent
 
 /-!
 # Countably generated modules over a Noetherian ring
@@ -27,6 +29,8 @@ extensions.  Quotients are AxiomMath's `Module.CountablyGenerated.of_surjective`
 
 * [Lan26c, Remark A.2]
 -/
+
+public section
 
 open scoped Pointwise
 

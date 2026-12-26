@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
 
 /-!
 # The modules of the small étale ringed topos of an algebraic space
@@ -28,6 +30,8 @@ not up to reducible unfolding: instance search does not identify the category, a
 derived-category structures of the two sides, and instances found for one spelling are not used
 for the other.
 -/
+
+public section
 
 namespace AlgebraicGeometry.Space
 

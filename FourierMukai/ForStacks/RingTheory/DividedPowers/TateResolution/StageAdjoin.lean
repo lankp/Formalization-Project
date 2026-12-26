@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedBasis
+module
+
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedBasis
 
 /-!
 # The subalgebra on a set of variables and the finite stages
@@ -20,6 +22,8 @@ divided powers is the union of AxiomMath's stages `G.stage V` for the finite sub
 
 divided powers, Tate resolution, subalgebra
 -/
+
+public section
 
 universe u v w
 

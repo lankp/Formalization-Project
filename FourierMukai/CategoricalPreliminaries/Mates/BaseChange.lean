@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Calculus
-import Mathlib.CategoryTheory.CommSq
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.CommSq
 
 /-!
 # Base-change morphisms as mates (GL26 §7.2)
@@ -86,7 +89,7 @@ lemma mateEquiv_whisker {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Typ
     (a : G' ⟶ G) (α : G ⋙ L₂ ⟶ L₁ ⋙ H) (b : H ⟶ H') :
     (mateEquiv adj₁ adj₂ (whiskerRight a L₂ ≫ α ≫ whiskerLeft L₁ b) : R₁ ⋙ G' ⟶ H' ⋙ R₂) =
       whiskerLeft R₁ a ≫ (mateEquiv adj₁ adj₂ α : R₁ ⋙ G ⟶ H ⋙ R₂) ≫ whiskerRight b R₂ := by
-  change mate adj₁ adj₂ _ = whiskerLeft R₁ a ≫ mate adj₁ adj₂ α ≫ whiskerRight b R₂
+  rw [← mate_eq_mateEquiv, ← mate_eq_mateEquiv]
   ext d
   simp only [mate_app, NatTrans.comp_app, whiskerRight_app, whiskerLeft_app,
     Functor.map_comp, Category.assoc, Functor.comp_obj]
@@ -98,7 +101,7 @@ lemma mateEquiv_whisker {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Typ
 
 /-- The conjugate of the inverse associator is the inverse associator; the companion of
 Mathlib's `conjugateEquiv_associator_hom`, from which it is deduced. -/
-lemma conjugateEquiv_associator_inv {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Type u₄}
+private lemma conjugateEquiv_associator_inv {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Type u₄}
     [Category.{v₁} A] [Category.{v₂} B] [Category.{v₃} C] [Category.{v₄} D]
     {L₀₁ : A ⥤ B} {R₁₀ : B ⥤ A} {L₁₂ : B ⥤ C} {R₂₁ : C ⥤ B}
     {L₂₃ : C ⥤ D} {R₃₂ : D ⥤ C} (adj₀₁ : L₀₁ ⊣ R₁₀) (adj₁₂ : L₁₂ ⊣ R₂₁)
@@ -122,19 +125,19 @@ variable {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Type u₄}
 
 /-- The right mate of the identity of `L₁ ⋙ K`, with respect to `L₁ ⊣ R₁` and
 `L₁ ⋙ K ⊣ K' ⋙ R₁`, is `R₁ η` for the unit `η` of `K ⊣ K'`. -/
-lemma mateEquiv_comp_unit_app (x : B) :
+private lemma mateEquiv_comp_unit_app (x : B) :
     (mateEquiv a₁ (a₁.comp k) (TwoSquare.mk (𝟭 A) L₁ (L₁ ⋙ K) K (𝟙 _))).app x =
       R₁.map (k.unit.app x) := by
   have h : a₁.unit.app (R₁.obj x) ≫ R₁.map (k.unit.app (L₁.obj (R₁.obj x)) ≫
       K'.map (K.map (a₁.counit.app x))) = R₁.map (k.unit.app x) := by
-    rw [k.unit_naturality, Functor.map_comp, a₁.right_triangle_components_assoc]
-    rfl
+    rw [k.unit_naturality, Functor.map_comp]
+    exact a₁.right_triangle_components_assoc _ _
   rw [Functor.map_comp] at h
   simpa using h
 
 /-- The right mate of `α : M ⟶ L₁ ⋙ K` with respect to `L₁ ⊣ R₁` and `M ⊣ M'` is `R₁ η`, for the
 unit `η` of `K ⊣ K'`, followed by the conjugate of `α`. -/
-lemma mateEquiv_app_eq_unit_comp (α : M ⟶ L₁ ⋙ K) (x : B) :
+private lemma mateEquiv_app_eq_unit_comp (α : M ⟶ L₁ ⋙ K) (x : B) :
     (mateEquiv a₁ m (TwoSquare.mk (𝟭 A) L₁ M K α)).app x =
       R₁.map (k.unit.app x) ≫ (conjugateEquiv (a₁.comp k) m α).app (K.obj x) := by
   have h := congr_app (mateEquiv_conjugateEquiv_vcomp a₁ (a₁.comp k) m
@@ -143,13 +146,11 @@ lemma mateEquiv_app_eq_unit_comp (α : M ⟶ L₁ ⋙ K) (x : B) :
       TwoSquare.mk (𝟭 A) L₁ M K α := by
     ext; simp [TwoSquare.whiskerRight]
   rw [e] at h
-  refine h.trans ?_
-  rw [← mateEquiv_comp_unit_app a₁ k x]
-  rfl
+  exact h.trans (congrArg (· ≫ _) (mateEquiv_comp_unit_app a₁ k x))
 
 /-- The right mate of `β : K ⋙ L₂ ⟶ N` with respect to `N ⊣ N'` and `L₂ ⊣ R₂` is the conjugate of
 `β` followed by `ε R₂`, for the counit `ε` of `K ⊣ K'`. -/
-lemma mateEquiv_app_eq_comp_counit (β : K ⋙ L₂ ⟶ N) (y : D) :
+private lemma mateEquiv_app_eq_comp_counit (β : K ⋙ L₂ ⟶ N) (y : D) :
     (mateEquiv n a₂ (TwoSquare.mk K N L₂ (𝟭 D) β)).app y =
       K.map ((conjugateEquiv n (k.comp a₂) β).app y) ≫ k.counit.app (R₂.obj y) := by
   simp
@@ -157,7 +158,7 @@ lemma mateEquiv_app_eq_comp_counit (β : K ⋙ L₂ ⟶ N) (y : D) :
 /-- For `ξl : N' ⟶ R₂ ⋙ K'` and `ξr : K' ⋙ R₁ ⟶ M'`, the pasting of `R₁ η`, `ξr`, `ξl` and `ε R₂`,
 for the unit `η` and the counit `ε` of `K ⊣ K'`, is the pasting of `ξl` and `ξr`: the central
 2-cell made of `η` and `ε` is the identity by the triangle identity. -/
-lemma map_unit_comp_app_comp_map_counit (ξl : N' ⟶ R₂ ⋙ K') (ξr : K' ⋙ R₁ ⟶ M') (y : D) :
+private lemma map_unit_comp_app_comp_map_counit (ξl : N' ⟶ R₂ ⋙ K') (ξr : K' ⋙ R₁ ⟶ M') (y : D) :
     R₁.map (k.unit.app (N'.obj y)) ≫ ξr.app (K.obj (N'.obj y)) ≫
         M'.map (K.map (ξl.app y) ≫ k.counit.app (R₂.obj y)) =
       R₁.map (ξl.app y) ≫ ξr.app (R₂.obj y) := by
@@ -168,8 +169,8 @@ lemma map_unit_comp_app_comp_map_counit (ξl : N' ⟶ R₂ ⋙ K') (ξr : K' ⋙
   have hξ : ξr.app (K.obj (N'.obj y)) ≫ M'.map (K.map (ξl.app y) ≫ k.counit.app (R₂.obj y)) =
       R₁.map (K'.map (K.map (ξl.app y))) ≫ R₁.map (K'.map (k.counit.app (R₂.obj y))) ≫
         ξr.app (R₂.obj y) := by
-    rw [← ξr.naturality, Functor.comp_map, Functor.map_comp, Functor.map_comp, Category.assoc]
-    rfl
+    rw [← ξr.naturality]
+    simp only [Functor.comp_map, Functor.map_comp, Category.assoc, Functor.id_obj]
   have hη : R₁.map (k.unit.app (N'.obj y)) ≫ R₁.map (K'.map (K.map (ξl.app y))) =
       R₁.map (ξl.app y) ≫ R₁.map (k.unit.app (K'.obj (R₂.obj y))) := by
     rw [← Functor.map_comp, ← Functor.map_comp]
@@ -213,17 +214,15 @@ variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
 /-- An `eqToHom` between pullbacks along equal morphisms is conjugate to the `eqToHom` between
 the pushforwards. -/
 lemma conj_eqToHom {X Y : S} {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂) :
-    conjugateEquiv (P.adj k₂) (P.adj k₁) (eqToHom (by rw [e])) = eqToHom (by rw [e]) := by
-  subst e
-  simp [conjugateEquiv_id]
+    conjugateEquiv (P.adj k₂) (P.adj k₁) (eqToHom (by rw [e])) = eqToHom (by rw [e]) :=
+  Adjunction.conjugateEquiv_eqToHom P.adj e
 
 /-- The conjugacy of the composition isomorphisms in inverse form (Lemma 7.11(1) applied to
 `conj_comp`): `(pullComp f g)⁻¹` is conjugate to `pushComp f g`. -/
 lemma conj_comp_inv {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     conjugateEquiv (P.adj (f ≫ g)) ((P.adj g).comp (P.adj f)) (P.pullComp f g).inv =
-      (P.pushComp f g).hom := by
-  rw [← cancel_epi (P.pushComp f g).inv, Iso.inv_hom_id, ← P.conj_comp, conjugateEquiv_comp,
-    Iso.inv_hom_id, conjugateEquiv_id]
+      (P.pushComp f g).hom :=
+  Adjunction.conjugateEquiv_inv_eq_hom _ _ (P.conj_comp f g)
 
 section Conjugacy
 
@@ -318,6 +317,10 @@ theorem conjugateEquiv_lam (sq : CommSq p' q' q p) :
   rw [← P.conj_comp q' p, ← P.conj_comp_inv p' q, ← P.conj_eqToHom sq.w]
   simp only [conjugateEquiv_comp, Category.assoc]
 
+/-- `θ_□` is the right mate of `λ_□`. -/
+theorem theta_eq_mateEquiv (sq : CommSq p' q' q p) :
+    P.theta sq = mateEquiv (P.adj p) (P.adj p') (P.lam sq).hom := rfl
+
 /-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`), description (1): the left mate of
 `ρ_□` with respect to `L(q')^* ⊣ Rq'_*` and `Lq^* ⊣ Rq_*`. -/
 def thetaLeftMate (sq : CommSq p' q' q p) : P.push p ⋙ P.pull q ⟶ P.pull q' ⋙ P.push p' :=
@@ -330,9 +333,18 @@ theorem thetaLeftMate_eq_theta (sq : CommSq p' q' q p) : P.thetaLeftMate sq = P.
   have h := iterated_mateEquiv_conjugateEquiv (P.adj p) (P.adj p') (P.adj q) (P.adj q')
     (P.lam sq).hom
   rw [P.conjugateEquiv_lam sq] at h
-  unfold thetaLeftMate theta
-  rw [← h]
+  rw [thetaLeftMate, theta_eq_mateEquiv, ← h]
   exact (mateEquiv (P.adj q') (P.adj q)).symm_apply_apply _
+
+/-- `θ_□` is the left mate of `ρ_□` (Lemma-Definition 7.13, description (1)). -/
+theorem theta_eq_mateEquiv_symm (sq : CommSq p' q' q p) :
+    P.theta sq = (mateEquiv (P.adj q') (P.adj q)).symm (P.rho sq).hom :=
+  (P.thetaLeftMate_eq_theta sq).symm
+
+/-- The right mate of `θ_□` is `ρ_□` (Lemma-Definition 7.13, description (1)). -/
+theorem mateEquiv_theta (sq : CommSq p' q' q p) :
+    mateEquiv (P.adj q') (P.adj q) (P.theta sq) = (P.rho sq).hom := by
+  rw [theta_eq_mateEquiv_symm, Equiv.apply_symm_apply]
 
 end Square
 
@@ -341,25 +353,34 @@ section Cross
 variable {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
   {Cp : P.obj Z ⥤ P.obj X} {Cp' : P.obj Z' ⥤ P.obj X'}
 
+/-- `ξ_□` is the conjugate of `θ_□`. -/
+theorem xi_eq_conjugateEquiv (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
+    (cp' : P.push p' ⊣ Cp') :
+    P.xi sq cp cp' = conjugateEquiv ((P.adj q').comp cp') (cp.comp (P.adj q)) (P.theta sq) := rfl
+
+/-- `β_□` is the right mate of `θ_□⁻¹`. -/
+theorem beta_eq_mateEquiv (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
+    [IsIso (P.theta sq)] : P.beta sq cp cp' = mateEquiv cp cp' (inv (P.theta sq)) := rfl
+
 /-- `ξ_□` is invertible when `θ_□` is (Lemma 7.11(1)). -/
 instance isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] : IsIso (P.xi sq cp cp') := by
-  unfold xi; infer_instance
+  rw [xi_eq_conjugateEquiv]; infer_instance
 
 /-- `θ_□` is invertible when `ξ_□` is (Lemma 7.11(1)); with `isIso_xi`, the "equivalently" of
 Lemma-Definition 7.15. -/
 lemma isIso_theta_of_isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
     (cp' : P.push p' ⊣ Cp') [IsIso (P.xi sq cp cp')] : IsIso (P.theta sq) := by
-  have : IsIso (conjugateEquiv ((P.adj q').comp cp') (cp.comp (P.adj q)) (P.theta sq)) :=
-    inferInstanceAs (IsIso (P.xi sq cp cp'))
+  have : IsIso (conjugateEquiv ((P.adj q').comp cp') (cp.comp (P.adj q)) (P.theta sq)) := by
+    rwa [← xi_eq_conjugateEquiv]
   exact conjugateEquiv_of_iso ((P.adj q').comp cp') (cp.comp (P.adj q)) _
 
 /-- `ξ_□` is the mate of `ρ_□` with respect to the right adjoints `Cp`, `Cp'` of the
 pushforwards (Lemma-Definition 7.13 (1) and Mathlib's `iterated_mateEquiv_conjugateEquiv`). -/
 theorem xi_eq_mateEquiv_rho (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
     (cp' : P.push p' ⊣ Cp') : P.xi sq cp cp' = mateEquiv cp' cp (P.rho sq).hom := by
-  rw [xi, ← P.thetaLeftMate_eq_theta, thetaLeftMate,
-    ← iterated_mateEquiv_conjugateEquiv (P.adj q') (P.adj q) cp cp', Equiv.apply_symm_apply]
+  rw [xi_eq_conjugateEquiv, ← iterated_mateEquiv_conjugateEquiv (P.adj q') (P.adj q) cp cp',
+    P.mateEquiv_theta]
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`), description (2): the left mate of
 `ξ_□⁻¹` with respect to `Lq^* ⊣ Rq_*` and `L(q')^* ⊣ Rq'_*`. -/
@@ -376,9 +397,15 @@ theorem betaLeftMate_eq_beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp'
     [IsIso (P.theta sq)] : P.betaLeftMate sq cp cp' = P.beta sq cp cp' := by
   have h := iterated_mateEquiv_conjugateEquiv cp cp' (P.adj q') (P.adj q) (inv (P.theta sq))
   rw [conjugateEquiv_inv_eq_inv] at h
-  unfold betaLeftMate beta xi
+  simp only [betaLeftMate, beta_eq_mateEquiv, xi_eq_conjugateEquiv]
   rw [← h]
   exact (mateEquiv (P.adj q) (P.adj q')).symm_apply_apply _
+
+/-- The right mate of `β_□` is `ξ_□⁻¹` (Lemma-Definition 7.15, description (2)). -/
+theorem mateEquiv_beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
+    [IsIso (P.theta sq)] :
+    mateEquiv (P.adj q) (P.adj q') (P.beta sq cp cp') = inv (P.xi sq cp cp') := by
+  rw [← P.betaLeftMate_eq_beta, betaLeftMate, Equiv.apply_symm_apply]
 
 end Cross
 
@@ -479,12 +506,8 @@ theorem theta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
           whiskerLeft (P.pull g) (P.theta sl) ≫ (Functor.associator _ _ _).inv ≫
             whiskerRight (P.pullComp g' g).inv (P.push f'') := by
   -- description (1): `θ` is the left mate of `ρ`
-  have hr : mateEquiv (P.adj g) (P.adj h) (P.theta sr) = (P.rho sr).hom := by
-    rw [← P.thetaLeftMate_eq_theta sr]
-    exact (mateEquiv (P.adj g) (P.adj h)).apply_symm_apply _
-  have hl : mateEquiv (P.adj g') (P.adj h') (P.theta sl) = (P.rho sl).hom := by
-    rw [← P.thetaLeftMate_eq_theta sl]
-    exact (mateEquiv (P.adj g') (P.adj h')).apply_symm_apply _
+  have hr := P.mateEquiv_theta sr
+  have hl := P.mateEquiv_theta sl
   -- the pasted left mates, as a 2-square whiskered by the pseudofunctoriality isomorphisms
   have hΘ : whiskerLeft (P.push f) (P.pullComp h' h).hom ≫ (Functor.associator _ _ _).inv ≫
       whiskerRight (P.theta sr) (P.pull h') ≫ (Functor.associator _ _ _).hom ≫
@@ -494,7 +517,7 @@ theorem theta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
         (P.pullComp h' h).hom).whiskerLeft (P.pullComp g' g).inv := by
     ext x
     simp [TwoSquare.whiskerRight, TwoSquare.whiskerLeft, TwoSquare.vComp]
-  rw [hΘ, ← P.thetaLeftMate_eq_theta (sl.vert_comp sr), thetaLeftMate, Equiv.symm_apply_eq]
+  rw [hΘ, P.theta_eq_mateEquiv_symm (sl.vert_comp sr), Equiv.symm_apply_eq]
   -- Lemma 7.8: the right mate of the pasting is the pasting of the right mates
   rw [conjugateEquiv_mateEquiv_vcomp _ ((P.adj g).comp (P.adj g')) _,
     mateEquiv_conjugateEquiv_vcomp _ ((P.adj h).comp (P.adj h')) _,
@@ -530,7 +553,7 @@ theorem xi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
           whiskerLeft (P.pull g) (P.theta sl)) ≫ (Functor.associator _ _ _).inv ≫
             whiskerRight (P.pullComp g' g).inv (P.push f'') := by
     simpa only [Category.assoc] using P.theta_vert_comp sl sr
-  rw [xi, hθ, ← conjugateEquiv_comp _ (cf.comp ((P.adj h).comp (P.adj h'))) _,
+  rw [xi_eq_conjugateEquiv, hθ, ← conjugateEquiv_comp _ (cf.comp ((P.adj h).comp (P.adj h'))) _,
     ← conjugateEquiv_comp _ ((cf.comp (P.adj h)).comp (P.adj h')) _,
     ← conjugateEquiv_comp _ ((P.adj g).comp ((P.adj g').comp cf'')) _,
     ← conjugateEquiv_comp _ (((P.adj g).comp (P.adj g')).comp cf'') _,

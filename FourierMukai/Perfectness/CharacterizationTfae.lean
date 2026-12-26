@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.PointHomVanishing
-import FourierMukai.Perfectness.ClosedPoints
+module
+
+public import FourierMukai.Perfectness.ClosedPoints
+public import FourierMukai.Perfectness.PointHomVanishing
 
 /-!
 # GL26 Proposition 3.12, the nine conditions
@@ -41,6 +43,8 @@ Lemma 3.6 (`perf_of_homPointBounded`); (4) ⇒ (5), (6) ⇒ (7) are immediate, a
 
 perfect complex, derived fibre, algebraic spaces
 -/
+
+public section
 
 namespace FourierMukai.Perfectness
 
@@ -87,24 +91,24 @@ pseudocoherent $E\in D^b_{\operatorname{qc}}(X)$. Lastly, let $f\colon Y \to X$ 
 morphism of Noetherian algebraic spaces and $E\in D_{\operatorname{qc}}(X)$. If $\mathbf{L}f^\ast
 E\in \operatorname{Perf}(Y)$, then $E\in \operatorname{Perf}(X)$. -/
 @[paper GL26 "prop:perfectness"]
-theorem perf_tfae (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem perf_tfae
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E : D B S hS X} (hE : Dbqc X E)
+    (hXqs : IsQuasiSeparatedSpace X) {E : D B S hS X} (hE : Dbqc X E)
     (hpc : AlgebraicSpace.IsPseudoCoherent X E) :
     [AlgebraicSpace.Perf X E, HasFiniteFlatDimension X E, TensorPointBounded X E, FibreBounded X E,
       FibreBoundedSome X E, FibreBoundedClosed X E, FibreBoundedSomeClosed X E, HomBounded X E,
       HomPointBounded X E].TFAE := by
   tfae_have 1 → 2 := FourierMukai.Perfectness.hasFiniteFlatDimension_of_perf hXqc
-  tfae_have 2 → 3 := FourierMukai.Perfectness.tensorPointBounded_of_hasFiniteFlatDimension hZ hXqs
-  tfae_have 3 → 4 := fibreBounded_of_tensorPointBounded hZ hXqs ((dbqc_iff E).1 hE).2
+  tfae_have 2 → 3 := FourierMukai.Perfectness.tensorPointBounded_of_hasFiniteFlatDimension hXqs
+  tfae_have 3 → 4 := fibreBounded_of_tensorPointBounded hXqs ((dbqc_iff E).1 hE).2
   tfae_have 4 → 8 := homBounded_of_fibreBounded hXqc hE hpc
-  tfae_have 8 → 9 := FourierMukai.Perfectness.homPointBounded_of_homBounded hZ hXqs
-  tfae_have 9 → 1 := perf_of_homPointBounded hZ hXqc hXqs hE hpc
+  tfae_have 8 → 9 := FourierMukai.Perfectness.homPointBounded_of_homBounded hXqs
+  tfae_have 9 → 1 := perf_of_homPointBounded hXqc hXqs hE hpc
   tfae_have 4 → 5 := fibreBoundedSome_of_fibreBounded
   tfae_have 5 → 1 := perf_of_fibreBoundedSome hXqc hE hpc
   tfae_have 4 → 6 := fibreBoundedClosed_of_fibreBounded
   tfae_have 6 → 7 := fibreBoundedSomeClosed_of_fibreBoundedClosed
-  tfae_have 7 → 1 := perf_of_fibreBoundedSomeClosed hZ hXqc hXqs hE hpc
+  tfae_have 7 → 1 := perf_of_fibreBoundedSomeClosed hXqc hXqs hE hpc
   tfae_finish
 
 end FourierMukai.Perfectness

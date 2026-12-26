@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Objects of finite flat dimension
@@ -22,7 +24,7 @@ file.
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

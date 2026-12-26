@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
-import Mathlib.CategoryTheory.Shift.Adjunction
-import Mathlib.CategoryTheory.Adjunction.Mates
-import Mathlib.Algebra.Homology.HomotopyCategory.Shift
+module
+
+public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
+public import Mathlib.CategoryTheory.Shift.Adjunction
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
 
 /-!
 # Natural transformations that commute with shifts: three criteria
@@ -38,7 +40,7 @@ The hypotheses are type classes of Mathlib, used at instances in `FourierMukai/M
 (the derived pullbacks of algebraic spaces).
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Category
 
@@ -136,7 +138,7 @@ variable {K₁ K₂ K₃ D₁ D₂ D₃ : Type*} [Category K₁] [Category K₂]
 /-- The counit of a composite of derived functors (the shape of AxiomMath's
 `derivedPullbackCompCounit`): `Q₃ ⋙ LG ⋙ LF ⟶ Pg ⋙ Q₂ ⋙ LF ⟶ Pg ⋙ Pf ⋙ Q₁ ⟶ Pgf ⋙ Q₁` commutes
 with the shifts if its three factors do. -/
-theorem commShift_compCounit_aux :
+theorem commShift_whiskerRight_comp_whiskerLeft_comp_whiskerRight :
     NatTrans.CommShift (whiskerRight αg LF ≫ whiskerLeft Pg αf ≫ whiskerRight c Q₁ :
       Q₃ ⋙ LG ⋙ LF ⟶ Pgf ⋙ Q₁) A := by
   have e : (whiskerRight αg LF ≫ whiskerLeft Pg αf ≫ whiskerRight c Q₁ :
@@ -148,7 +150,7 @@ theorem commShift_compCounit_aux :
   have h : NatTrans.CommShift ((associator Q₃ LG LF).inv ≫ whiskerRight αg LF ≫
       (associator Pg Q₂ LF).hom ≫ whiskerLeft Pg αf ≫ (associator Pg Pf Q₁).inv ≫
       whiskerRight c Q₁) A := inferInstance
-  exact ⟨fun a => by rw [e]; exact NatTrans.shift_comm _ a⟩
+  exact ⟨fun a ↦ by rw [e]; exact NatTrans.shift_comm _ a⟩
 
 end CompCounit
 
@@ -170,8 +172,6 @@ theorem commShift_conjugateEquiv (α : L₂ ⟶ L₁) [NatTrans.CommShift α A] 
         whiskerRight adj₁.counit R₂ ≫ R₂.leftUnitor.hom := by
     ext X
     simp [conjugateEquiv_apply_app]
-  have : NatTrans.CommShift adj₂.unit A := Adjunction.CommShift.commShift_unit
-  have : NatTrans.CommShift adj₁.counit A := Adjunction.CommShift.commShift_counit
   rw [e]
   infer_instance
 
@@ -255,7 +255,7 @@ theorem whiskerLeft_quotient_mapHomotopyCategoryCompIso_hom {F : V ⥤ W} {G : W
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) = 𝟙 _ := rfl
   have h₃ : (H.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv.app K = 𝟙 _ := rfl
   rw [h₁, h₂, h₃]
-  refine Eq.trans ?_ (congrArg (fun t => t ≫ _)
+  refine Eq.trans ?_ (congrArg (fun t ↦ t ≫ _)
     ((G.mapHomotopyCategory (ComplexShape.up ℤ)).map_id _)).symm
   refine Eq.trans ?_ (id_comp _).symm
   refine Eq.trans ?_ (id_comp _).symm

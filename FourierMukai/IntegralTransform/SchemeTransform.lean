@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
-import FourierMukai.IntegralTransform.Kernels.Induced
-import FourierMukai.IntegralTransform.Linear
-import FourierMukai.Openness.IsoTransport
+module
+
+public import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
+public import FourierMukai.IntegralTransform.Kernels.Induced
+public import FourierMukai.IntegralTransform.Linear
+public import FourierMukai.Openness.IsoTransport
 
 /-!
 # Integral transforms between spaces represented by schemes
@@ -23,7 +25,7 @@ Zariski site.
   of `D^b_coh` of the two schemes.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.CategoricalPreliminaries FourierMukai.Openness
@@ -98,11 +100,9 @@ theorem exists_linear_equivalence_boundedCoherentDerived (k : Type u) [CommRing 
   let _ := modulesLinearOver k p (schemeSpaceMap q₂)
   have := linear_boundedCoherentAssociated T₁ k p q₁
   have : E.functor.Linear k := linear_boundedCoherentAssociated T₂ k p q₂
-  have hq : pullback.fst (e₁.hom ≫ g₁) (e₂.hom ≫ g₂) ≫ schemeSpaceMap q₁ =
-      pullback.snd (e₁.hom ≫ g₁) (e₂.hom ≫ g₂) ≫ schemeSpaceMap q₂ := by
+  have : F.Linear k := linear_spanTransform k p _ _ _ _ (by
     simpa only [Category.assoc, he₁, he₂] using
-      pullback.condition_assoc (f := e₁.hom ≫ g₁) (g := e₂.hom ≫ g₂) h
-  have : F.Linear k := linear_spanTransform k p _ _ _ _ hq _
+      pullback.condition_assoc (f := e₁.hom ≫ g₁) (g := e₂.hom ≫ g₂) h) _
   have : Ψ.Linear k := ObjectProperty.linear_lift _ _ _ k
   infer_instance
 

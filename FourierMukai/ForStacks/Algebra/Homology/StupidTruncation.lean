@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.HomologicalComplexLimits
-import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
-import StacksFrontier.Algebra.Homology.StupidTruncation
+module
+
+public import Mathlib.Algebra.Homology.HomologicalComplexLimits
+public import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
+public import StacksFrontier.Algebra.Homology.StupidTruncation
 
 /-!
 # A complex is the colimit of its brutal truncations
@@ -19,6 +21,8 @@ truncations with `n` a natural number.
 * `CochainComplex.stupidTruncCocone`: the cocone with point `K` on the truncations `σ^{≥-n} K`.
 * `CochainComplex.isColimitStupidTruncCocone`: it is a colimit cocone.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ComplexShape (embeddingUpIntGE)

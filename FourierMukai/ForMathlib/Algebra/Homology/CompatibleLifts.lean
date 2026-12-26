@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.HomotopyCategory
-import Mathlib.CategoryTheory.Preadditive.Injective.Basic
+module
+
+public import Mathlib.Algebra.Homology.HomotopyCategory
+public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
 
 /-!
 # Compatible lifts of a cocycle along a sequence of complexes
@@ -25,6 +27,8 @@ system of homotopies to `θ`.
 
 * `CochainComplex.exists_compatible_lifts`: the statement above.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -48,8 +52,79 @@ def DetectsCoboundaries (M : C) (m n p : ℤ) : Prop :=
 
 variable {G c}
 
-/-- The inductive step of `CochainComplex.exists_compatible_lifts`. -/
-theorem exists_lift_succ (hc : ∀ {r r' : ℕ} (h : r ≤ r'), G.map (homOfLE h) ≫ c r' = c r)
+private theorem map_f_comp_f (hc : ∀ {r r' : ℕ} (h : r ≤ r'), G.map (homOfLE h) ≫ c r' = c r)
+    {r r' : ℕ} (h : r ≤ r') (n : ℤ) : (G.map (homOfLE h)).f n ≫ (c r').f n = (c r).f n := by
+  rw [← HomologicalComplex.comp_f, hc]
+
+variable (G) in
+private theorem map_f_comp_map_f {r r' r'' : ℕ} (h : r ≤ r') (h' : r' ≤ r'') (n : ℤ) :
+    (G.map (homOfLE h)).f n ≫ (G.map (homOfLE h')).f n = (G.map (homOfLE (h.trans h'))).f n := by
+  rw [← HomologicalComplex.comp_f, ← G.map_comp, homOfLE_comp]
+
+/-- A lift of the cocycle `θ` on `N`, up to a coboundary, which extends the given lift `b` on `M`.
+-/
+private theorem exists_lift_comp_eq
+    (hc : ∀ {r r' : ℕ} (h : r ≤ r'), G.map (homOfLE h) ≫ c r' = c r)
+    [∀ r n, Injective ((G.obj r).X n)] {M N : C} (i : M ⟶ N) [Mono i]
+    (h₀ : LiftsCocycles G c N (-1) 0 1) (h₂ : DetectsCoboundaries G c M (-1) 0 1)
+    (θ : N ⟶ I.X 0) (hθ : θ ≫ I.d 0 1 = 0) {r : ℕ} (b : M ⟶ (G.obj r).X 0)
+    (hb : b ≫ (G.obj r).d 0 1 = 0) (k : M ⟶ I.X (-1))
+    (hk : b ≫ (c r).f 0 = i ≫ θ + k ≫ I.d (-1) 0) :
+    ∃ (r' : ℕ) (h : r < r') (b' : N ⟶ (G.obj r').X 0) (l : N ⟶ I.X (-1)),
+      b' ≫ (G.obj r').d 0 1 = 0 ∧ b' ≫ (c r').f 0 = θ + l ≫ I.d (-1) 0 ∧
+        i ≫ b' = b ≫ (G.map (homOfLE h.le)).f 0 := by
+  obtain ⟨r₁, hr₁, w, y, hw, hθw⟩ := h₀ (r + 1) θ hθ
+  have hr : r ≤ r₁ := (Nat.le_succ r).trans hr₁
+  obtain ⟨r₂, hr₂, e, he⟩ := h₂ r₁ (i ≫ w - b ≫ (G.map (homOfLE hr)).f 0) (-(i ≫ y) - k)
+    (by simp [hw, reassoc_of% hb]) (by
+      simp only [Preadditive.sub_comp, Category.assoc, map_f_comp_f hc, hk, Preadditive.neg_comp]
+      rw [hθw]
+      simp only [Preadditive.comp_add]
+      abel)
+  let e' := Injective.factorThru e i
+  have he' : i ≫ e' = e := Injective.comp_factorThru e i
+  refine ⟨r₂, (Nat.lt_of_succ_le hr₁).trans_le hr₂,
+    w ≫ (G.map (homOfLE hr₂)).f 0 - e' ≫ (G.obj r₂).d (-1) 0, -y - e' ≫ (c r₂).f (-1),
+    by simp [reassoc_of% hw], ?_, ?_⟩
+  · rw [hθw]
+    simp only [Preadditive.sub_comp, Category.assoc, map_f_comp_f hc, Preadditive.neg_comp,
+      HomologicalComplex.Hom.comm]
+    abel
+  · simp only [Preadditive.sub_comp, Category.assoc, map_f_comp_map_f] at he
+    simp only [Preadditive.comp_sub, reassoc_of% he', ← he]
+    abel
+
+/-- A lift `b` of the cocycle `θ` on `N`, with a homotopy `l`, is corrected at a later stage so that
+the homotopy extends a given homotopy `k` on `M`. -/
+private theorem exists_homotopy_comp_eq
+    (hc : ∀ {r r' : ℕ} (h : r ≤ r'), G.map (homOfLE h) ≫ c r' = c r)
+    [∀ r n, Injective ((G.obj r).X n)] [∀ n, Injective (I.X n)] {M N : C} (i : M ⟶ N) [Mono i]
+    (h₁ : LiftsCocycles G c M (-2) (-1) 0) (θ : N ⟶ I.X 0) {r : ℕ} (b : N ⟶ (G.obj r).X 0)
+    (hb : b ≫ (G.obj r).d 0 1 = 0) (l : N ⟶ I.X (-1)) (hl : b ≫ (c r).f 0 = θ + l ≫ I.d (-1) 0)
+    (k : M ⟶ I.X (-1)) (hk : i ≫ b ≫ (c r).f 0 = i ≫ θ + k ≫ I.d (-1) 0) :
+    ∃ (r' : ℕ) (h : r ≤ r') (b' : N ⟶ (G.obj r').X 0) (k' : N ⟶ I.X (-1)),
+      b' ≫ (G.obj r').d 0 1 = 0 ∧ b' ≫ (c r').f 0 = θ + k' ≫ I.d (-1) 0 ∧
+        i ≫ b' = i ≫ b ≫ (G.map (homOfLE h)).f 0 ∧ i ≫ k' = k := by
+  obtain ⟨r₃, hr₃, z, x, hz, hzx⟩ := h₁ r (i ≫ l - k) (by
+    rw [hl, Preadditive.comp_add] at hk
+    rw [Preadditive.sub_comp, Category.assoc, add_left_cancel hk, sub_self])
+  let z' := Injective.factorThru z i
+  let x' := Injective.factorThru x i
+  have hz' : i ≫ z' = z := Injective.comp_factorThru z i
+  have hx' : i ≫ x' = x := Injective.comp_factorThru x i
+  refine ⟨r₃, hr₃, b ≫ (G.map (homOfLE hr₃)).f 0 - z' ≫ (G.obj r₃).d (-1) 0,
+    l - z' ≫ (c r₃).f (-1) - x' ≫ I.d (-2) (-1), ?_, ?_, ?_, ?_⟩
+  · simp [reassoc_of% hb]
+  · simp only [Preadditive.sub_comp, Category.assoc, map_f_comp_f hc, hl,
+      HomologicalComplex.Hom.comm, HomologicalComplex.d_comp_d, comp_zero, sub_zero]
+    abel
+  · rw [Preadditive.comp_sub, reassoc_of% hz', hz, sub_zero]
+  · rw [Preadditive.comp_sub, Preadditive.comp_sub, reassoc_of% hz', reassoc_of% hx', sub_sub,
+      ← hzx, sub_sub_cancel]
+
+/-- A lift `b` of `i ≫ θ` on `M` with a homotopy `k` extends, at a later stage, along the
+monomorphism `i : M ⟶ N` to a lift of `θ` on `N` with a homotopy that extends `k`. -/
+private theorem exists_lift_succ (hc : ∀ {r r' : ℕ} (h : r ≤ r'), G.map (homOfLE h) ≫ c r' = c r)
     [∀ r n, Injective ((G.obj r).X n)] [∀ n, Injective (I.X n)] {M N : C} (i : M ⟶ N) [Mono i]
     (h₀ : LiftsCocycles G c N (-1) 0 1) (h₁ : LiftsCocycles G c M (-2) (-1) 0)
     (h₂ : DetectsCoboundaries G c M (-1) 0 1) (θ : N ⟶ I.X 0) (hθ : θ ≫ I.d 0 1 = 0) {r : ℕ}
@@ -58,54 +133,11 @@ theorem exists_lift_succ (hc : ∀ {r r' : ℕ} (h : r ≤ r'), G.map (homOfLE h
     ∃ (r' : ℕ) (h : r < r') (b' : N ⟶ (G.obj r').X 0) (k' : N ⟶ I.X (-1)),
       b' ≫ (G.obj r').d 0 1 = 0 ∧ b' ≫ (c r').f 0 = θ + k' ≫ I.d (-1) 0 ∧
         i ≫ b' = b ≫ (G.map (homOfLE h.le)).f 0 ∧ i ≫ k' = k := by
-  have hc' {r r' : ℕ} (h : r ≤ r') (n : ℤ) : (G.map (homOfLE h)).f n ≫ (c r').f n = (c r).f n := by
-    rw [← HomologicalComplex.comp_f, hc]
-  have hG {r r' r'' : ℕ} (h : r ≤ r') (h' : r' ≤ r'') (n : ℤ) :
-      (G.map (homOfLE h)).f n ≫ (G.map (homOfLE h')).f n = (G.map (homOfLE (h.trans h'))).f n := by
-    rw [← HomologicalComplex.comp_f, ← G.map_comp, homOfLE_comp]
-  -- a lift of `θ`, corrected so that it extends `b`
-  obtain ⟨r₁, hr₁, w, y, hw, hθw⟩ := h₀ (r + 1) θ hθ
-  have hr : r ≤ r₁ := (Nat.le_succ r).trans hr₁
-  obtain ⟨r₂, hr₂, e, he⟩ := h₂ r₁ (i ≫ w - b ≫ (G.map (homOfLE hr)).f 0) (-(i ≫ y) - k)
-    (by simp [hw, reassoc_of% hb]) (by
-      simp only [Preadditive.sub_comp, Category.assoc, hc', hk, Preadditive.neg_comp]
-      rw [hθw]
-      simp only [Preadditive.comp_add]
-      abel)
-  let e' := Injective.factorThru e i
-  have he' : i ≫ e' = e := Injective.comp_factorThru e i
-  let b₂ := w ≫ (G.map (homOfLE hr₂)).f 0 - e' ≫ (G.obj r₂).d (-1) 0
-  let l₂ := -y - e' ≫ (c r₂).f (-1)
-  have hb₂ : b₂ ≫ (G.obj r₂).d 0 1 = 0 := by simp [b₂, reassoc_of% hw]
-  have hb₂c : b₂ ≫ (c r₂).f 0 = θ + l₂ ≫ I.d (-1) 0 := by
-    rw [hθw]
-    simp only [b₂, l₂, Preadditive.sub_comp, Category.assoc, hc', Preadditive.neg_comp,
-      HomologicalComplex.Hom.comm]
-    abel
-  have hib₂ : i ≫ b₂ = b ≫ (G.map (homOfLE (hr.trans hr₂))).f 0 := by
-    have := he
-    simp only [Preadditive.sub_comp, Category.assoc, hG] at this
-    simp only [b₂, Preadditive.comp_sub, reassoc_of% he', ← this]
-    abel
-  -- the correction which makes the homotopy extend `k`
-  obtain ⟨r₃, hr₃, z, x, hz, hzx⟩ := h₁ r₂ (i ≫ l₂ - k) (by
-    have h : i ≫ b₂ ≫ (c r₂).f 0 = b ≫ (c r).f 0 := by rw [reassoc_of% hib₂, hc']
-    rw [hb₂c, hk, Preadditive.comp_add] at h
-    rw [Preadditive.sub_comp, Category.assoc, add_left_cancel h, sub_self])
-  let z' := Injective.factorThru z i
-  let x' := Injective.factorThru x i
-  have hz' : i ≫ z' = z := Injective.comp_factorThru z i
-  have hx' : i ≫ x' = x := Injective.comp_factorThru x i
-  refine ⟨r₃, (Nat.lt_of_succ_le hr₁).trans_le (hr₂.trans hr₃),
-    b₂ ≫ (G.map (homOfLE hr₃)).f 0 - z' ≫ (G.obj r₃).d (-1) 0,
-    l₂ - z' ≫ (c r₃).f (-1) - x' ≫ I.d (-2) (-1), ?_, ?_, ?_, ?_⟩
-  · simp [reassoc_of% hb₂]
-  · simp only [Preadditive.sub_comp, Category.assoc, hc', hb₂c, HomologicalComplex.Hom.comm,
-      HomologicalComplex.d_comp_d, comp_zero, sub_zero]
-    abel
-  · rw [Preadditive.comp_sub, reassoc_of% hib₂, reassoc_of% hz', hz, sub_zero, hG]
-  · rw [Preadditive.comp_sub, Preadditive.comp_sub, reassoc_of% hz', reassoc_of% hx', sub_sub,
-      ← hzx, sub_sub_cancel]
+  obtain ⟨r₂, hr₂, b₂, l₂, hb₂, hb₂c, hib₂⟩ := exists_lift_comp_eq hc i h₀ h₂ θ hθ b hb k hk
+  obtain ⟨r₃, hr₃, b₃, k₃, hb₃, hb₃c, hib₃, hik₃⟩ := exists_homotopy_comp_eq hc i h₁ θ b₂ hb₂ l₂
+    hb₂c k (by rw [reassoc_of% hib₂, map_f_comp_f hc, hk])
+  exact ⟨r₃, hr₂.trans_le hr₃, b₃, k₃, hb₃, hb₃c,
+    by rw [hib₃, reassoc_of% hib₂, map_f_comp_map_f], hik₃⟩
 
 /-- **Compatible lifts.**  Let `M₀ ⟶ M₁ ⟶ ⋯` be a sequence of monomorphisms with a cocone
 `Mₛ ⟶ M'`, let `G₀ ⟶ G₁ ⟶ ⋯` be a sequence of complexes with a cocone `c` to `I`, all with injective

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.BilinearMap
-import Mathlib.LinearAlgebra.Quotient.Defs
+module
+
+public import Mathlib.LinearAlgebra.BilinearMap
+public import Mathlib.LinearAlgebra.Quotient.Defs
 
 /-!
 # The complex of linear maps out of a sequence of modules
@@ -23,6 +25,8 @@ and the coboundaries of the complex $\operatorname{Hom}(X, K)$.
 
 linear map, cochain complex
 -/
+
+@[expose] public section
 
 namespace Module
 

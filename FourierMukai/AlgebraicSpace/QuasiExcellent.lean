@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Properties.QuasiExcellentEtale
-import FourierMukai.Statements.Notions
+module
+
+public import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Properties.QuasiExcellentEtale
+public import FourierMukai.Statements.Notions
 
 /-!
 # Quasi-excellent algebraic spaces
@@ -33,6 +35,8 @@ quasi-excellent algebraic space is then quasi-excellent.
 
 quasi-excellent, algebraic space, étale local
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -69,10 +73,10 @@ theorem IsQuasiExcellentSpace.hasEtaleLocalProperty_isLocallyNoetherian
   h.imp fun _ h ↦ h.imp fun _ h ↦ ⟨h.1, h.2.1, h.2.2.isLocallyNoetherian⟩
 
 /-- A quasi-compact quasi-separated quasi-excellent algebraic space is Noetherian. -/
-theorem IsQuasiExcellentSpace.isNoetherianSpace {hZ : B.Contains (⊤_ Scheme.{u})}
+theorem IsQuasiExcellentSpace.isNoetherianSpace
     {X : AlgebraicSpaces B S hS} (h : IsQuasiExcellentSpace X)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    FourierMukai.AlgebraicSpace.IsNoetherianSpace hZ X :=
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsQuasiSeparatedSpace X) :
+    FourierMukai.AlgebraicSpace.IsNoetherianSpace X :=
   ⟨hqc, hqs, h.hasEtaleLocalProperty_isLocallyNoetherian⟩
 
 /-- An algebraic space étale over a quasi-excellent algebraic space is quasi-excellent. -/

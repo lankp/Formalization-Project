@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Regular
-import FourierMukai.AlgebraicSpace.RegularLocus.Defs
-import FourierMukai.Tags.Attribute
-import Mathlib.AlgebraicGeometry.FunctionField
-import StacksFrontier.AlgebraicGeometry.SchemeJTwoLocal.JTwoTFAE
-import StacksFrontier.AlgebraicGeometry.Spaces.EtalePermanence
+module
+
+public import FourierMukai.AlgebraicSpace.Regular
+public import FourierMukai.AlgebraicSpace.RegularLocus.Defs
+public import FourierMukai.Tags.Attribute
+public import Mathlib.AlgebraicGeometry.FunctionField
+public import StacksFrontier.AlgebraicGeometry.SchemeJTwoLocal.JTwoTFAE
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtalePermanence
 
 /-!
 # The regular locus along an étale morphism
@@ -32,6 +34,8 @@ regular locus of `U`.
 * [Lan26g, Remark 3.5]
 * [Stacks Project, Tag 0AH9](https://stacks.math.columbia.edu/tag/0AH9)
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -92,8 +96,8 @@ theorem image_ptsMap_regularLocus (s : U ⟶ X) (hs : IsEtale B S hS s.hom)
   Set.ext fun p ↦ (exists_congr fun _ ↦ and_comm).trans
     ((tfae_mem_regularLocus s hs hsurj p).out 2 1)
 
-/-- The local ring of a reduced scheme at the generic point of an irreducible component is regular:
-it is a field. -/
+/-- A nonempty reduced scheme is regular at some point: its local ring at the generic point of an
+irreducible component is a field. -/
 theorem _root_.AlgebraicGeometry.exists_mem_regularLocus (T : Scheme.{u}) [IsReduced T] (t : T) :
     ∃ x, x ∈ AlgebraicGeometry.regularLocus T := by
   let h := isIrreducible_irreducibleComponent (x := t)

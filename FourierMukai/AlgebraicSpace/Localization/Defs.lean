@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
-import StacksFrontier.AlgebraicGeometry.Topologies.FppfCompletedLocalRing
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
+public import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
+public import StacksFrontier.AlgebraicGeometry.Topologies.FppfCompletedLocalRing
 
 /-!
 # The spectrum of a local ring over an algebraic space, and étale germs
@@ -30,7 +33,7 @@ scheme with a point `u` of `U` over `p`; it defines the morphism `Spec 𝒪_{U,u
 * [Lan26g, Lemma 4.8, Definition 5.1]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
 
@@ -92,10 +95,12 @@ namespace EtaleGerm
 
 variable {X : AlgebraicSpaces B S hS} {p : Pts X} (s : EtaleGerm X p)
 
-/-- The spectrum of the local ring `𝒪_{U,u}` of an étale germ `(U, u)`, as an algebraic space. -/
+/-- The spectrum of the local ring `𝒪_{U,u}` of an étale germ `(U, u)`, as an algebraic space.  An
+abbreviation, so that the fibre products of representable spaces exist for it. -/
 abbrev localSpace : AlgebraicSpaces B S hS := Space.yonedaSpace B S hS (stalkObject s.U s.point)
 
-/-- The morphism `Spec 𝒪_{U,u} ⟶ U ⟶ X` of an étale germ `(U, u)` of `X`. -/
+/-- The morphism `Spec 𝒪_{U,u} ⟶ U ⟶ X` of an étale germ `(U, u)` of `X`.  An abbreviation, so that
+the fibre products along `stalkHom` exist for it. -/
 abbrev localHom : s.localSpace ⟶ X := stalkHom s.U s.point ≫ s.hom
 
 end EtaleGerm

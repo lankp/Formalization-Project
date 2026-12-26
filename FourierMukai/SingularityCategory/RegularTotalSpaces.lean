@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.RegularGerm
-import FourierMukai.ForMathlib.CategoryTheory.Functor.IsZero
-import FourierMukai.Perfectness.RegularLocus
-import FourierMukai.SingularityCategory.Generators
-import FourierMukai.SingularityCategory.Regular
+module
+
+public import FourierMukai.AlgebraicSpace.RegularGerm
+public import FourierMukai.ForMathlib.CategoryTheory.Functor.IsZero
+public import FourierMukai.Perfectness.RegularLocus
+public import FourierMukai.SingularityCategory.Generators
+public import FourierMukai.SingularityCategory.Regular
 
 /-!
 # The singular Fourier–Mukai locus and the regular loci of the total spaces
@@ -34,6 +36,8 @@ of `|S'|` over which `Y₁` and `Y₂` are regular.
 singularity category, Fourier–Mukai locus, regular locus
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.SingularityCategory
@@ -48,10 +52,9 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-  (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+  (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
   (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
   (h₁ : IsRelPerfOverFst f₁ f₂ E) (h₂ : IsRelPerfOverSnd f₁ f₂ E)
 
@@ -77,7 +80,7 @@ theorem compl_image_compl_regularLocus_subset_equivalenceLocus :
   have hzero {Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'} (hf : IsProperHom f)
       (h : p ∉ ptsMap f '' (AlgebraicSpace.regularLocus Y)ᶜ)
       (A : Dsg (pullback f s.localHom)) : IsZero A :=
-    (isRegularSpace_iff_forall_isZero_dsg (isNoetherianSpace_of_isProperHom hZ _
+    (isRegularSpace_iff_forall_isZero_dsg (isNoetherianSpace_of_isProperHom _
       (s.isNoetherianSpace_localSpace hS') (isProperHom_snd hf))).1
         ((s.isRegularSpace_pullback_localHom_iff hS' hf).2
           fun y hy ↦ by_contra fun hn ↦ h ⟨y, hn, hy⟩) A
@@ -95,11 +98,11 @@ theorem isOpen_compl_image_compl_regularLocus_union {G₁ : D B S hS Y₁} {G₂
       (AlgebraicSpace.regularLocus Y₂)ᶜ)ᶜ := by
   rw [Set.compl_union]
   exact (isOpen_compl_image_compl_regularLocus hf₁
-    (isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq hZ
-      (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁) ⟨G₁, hgen₁⟩)).inter
+    (isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq
+      (isNoetherianSpace_of_isProperHom f₁ hS' hf₁) ⟨G₁, hgen₁⟩)).inter
     (isOpen_compl_image_compl_regularLocus hf₂
-      (isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq hZ
-        (isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂) ⟨G₂, hgen₂⟩))
+      (isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq
+        (isNoetherianSpace_of_isProperHom f₂ hS' hf₂) ⟨G₂, hgen₂⟩))
 
 include hS' hf₁ hf₂ in
 /-- **Corollary 8.2** (`cor:regular_total_spaces`), openness: for `S'` quasi-excellent, the subset

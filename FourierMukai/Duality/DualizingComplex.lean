@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.RepresentedShriek
-import FourierMukai.Duality.ShriekCharts
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDualizing
-import StacksFrontier.AlgebraicGeometry.NagataCompactification.Basic
+module
+
+public import FourierMukai.Duality.RepresentedShriek
+public import FourierMukai.Duality.ShriekCharts
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDualizing
+public import StacksFrontier.AlgebraicGeometry.NagataCompactification.Basic
 
 /-!
 # The upper shriek functor preserves dualizing complexes
@@ -43,7 +45,7 @@ compactification.  Dualizing complexes on algebraic spaces are AxiomMath's
 * [Stacks Project, Tag 0F41](https://stacks.math.columbia.edu/tag/0F41)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -56,7 +58,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -95,14 +96,14 @@ theorem exists_isDualizingComplex_of_isDualizingOnRepresented {U : BigFppfOver B
 /-- Let `g : W ⟶ U` be a morphism of the big fppf site whose underlying morphism of schemes is
 separated and of finite type, with `U` Noetherian.  If `K` is a dualizing complex on `h_U`, then
 `h_g^!K` is a dualizing complex on `h_W` ([Stacks, Tag 0AA3]). -/
-theorem isDualizingOnRepresented_upperShriek_obj {hZ : B.Contains (⊤_ Scheme.{u})}
+theorem isDualizingOnRepresented_upperShriek_obj
     {W U : BigFppfOver B S hS} (g : W ⟶ U)
     [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
     [AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g)]
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g)]
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map g)]
-    (hUN : Space.IsNoetherian B S hS hZ (representedSpace U).1)
+    (hUN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace U).1)
     (c : Compactification (representedSpaceMap B S hS g))
     (K : (AlgebraicSpace.Dqc (representedSpace U)).FullSubcategory)
     (hK : IsDualizingOnRepresented B S hS U K.obj) :
@@ -110,7 +111,7 @@ theorem isDualizingOnRepresented_upperShriek_obj {hZ : B.Contains (⊤_ Scheme.{
   obtain ⟨M, hM, ⟨i⟩⟩ := exists_isDualizingComplex_of_isDualizingOnRepresented K hK
   obtain ⟨j, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace
     ((BigFppfOver.toScheme B S hS).map g)
-  obtain ⟨e⟩ := nonempty_representedShriek_iso hZ g j c
+  obtain ⟨e⟩ := nonempty_representedShriek_iso g j c
   have h := (isDualizingOnRepresented_equivalence_functor_iff W _).2
     (Stacks.Duality.isDualizingComplex_upperShriek_obj
       (Stacks.Duality.ftsHomToBase ((BigFppfOver.toScheme B S hS).map g)) j M hM)
@@ -171,11 +172,11 @@ theorem isDualizingComplexOnSpace_representedSpace_iff {U : BigFppfOver B S hS}
 
 /-- A dualizing complex `K` on a Noetherian algebraic space `X` lies in `D^+_qc(X)`: its restriction
 to an étale presentation by an affine scheme is a dualizing complex, hence bounded below. -/
-theorem dplusQc_of_isDualizingComplexOnSpace {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hXN : Space.IsNoetherian B S hS hZ X.1)
+theorem dplusQc_of_isDualizingComplexOnSpace
+    {X : AlgebraicSpaces B S hS} (hXN : Space.IsNoetherian B S hS B.contains_terminal X.1)
     (K : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hK : IsDualizingComplexOnSpace B S hS X.1 X.2 hXN.2.2 K) : DplusQc X K.obj := by
-  obtain ⟨U, hU, -, hU₀, -, -⟩ := exists_noetherian_chart hZ X hXN
+  obtain ⟨U, hU, -, hU₀, -, -⟩ := exists_noetherian_chart X hXN
   have : AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU₀
   have h := (isDualizingRestriction_iff_pull hXN.2.2 K.obj U.1.left (chartToSpace B S hS X U)
     U.2).1 (hK U.1.left U.1.hom U.2)
@@ -188,7 +189,7 @@ theorem dplusQc_of_isDualizingComplexOnSpace {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Lemma33
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+variable {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 
 /-- For étale charts `t : V ⟶ Y` of a space over `X` and `s : U ⟶ X`, the fibre product `V ×_X U` is
 represented by an object `W` of the site. -/
@@ -212,8 +213,8 @@ morphism `s : U ⟶ X`, with `V`, `U` quasi-compact schemes, `V` and `X` Noether
 theorem isNoetherian_and_isSeparated_of_isPullback {W V U : BigFppfOver B S hS} {q : W ⟶ V}
     {p : W ⟶ U} {g : representedSpace V ⟶ X} {s : representedSpace U ⟶ X}
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
-    (hXN : Space.IsNoetherian B S hS hZ X.1)
-    (hVN : Space.IsNoetherian B S hS hZ (representedSpace V).1)
+    (hXN : Space.IsNoetherian B S hS B.contains_terminal X.1)
+    (hVN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace V).1)
     (hgsep : Space.IsSeparated B S hS g.hom) (hgft : Space.IsFiniteType B S hS g.hom)
     (hU : IsQuasiCompactSpace B S hS (representedSpace U).1)
     (hssep : Space.IsSeparated B S hS s.hom) (hsét : IsEtale B S hS s.hom)
@@ -225,9 +226,9 @@ theorem isNoetherian_and_isSeparated_of_isPullback {W V U : BigFppfOver B S hS} 
   have hqét : IsEtale B S hS (representedSpaceMap B S hS q).hom :=
     isEtale_of_isPullback B S hS _ _ _ _ sq.flip hsét
   have hsqc : IsQuasiCompact B S hS s.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXN.2.1 hU s.hom
-  have hWN : Space.IsNoetherian B S hS hZ (representedSpace W).1 :=
-    isNoetherian_of_isFiniteType_of_isQuasiSeparated hZ (representedSpace W).2
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXN.2.1 hU s.hom
+  have hWN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace W).1 :=
+    isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal (representedSpace W).2
       (representedSpace V).2 (representedSpaceMap B S hS q).hom
       ⟨isLocallyOfFiniteType_of_isEtale B S hS (representedSpace V).2 hqét,
         isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom _ _ _ sq).flip hsqc⟩
@@ -243,6 +244,33 @@ theorem isNoetherian_and_isSeparated_of_isPullback {W V U : BigFppfOver B S hS} 
   exact ⟨LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map p),
     (isSeparated_yoneda_map_iff B S hS p).1 hpsep, h₂, quasiCompact_of_compactSpace _⟩
 
+/-- Let `f : Y ⟶ X` be separated of finite type, `t : V ⟶ Y` étale and separated and `s : U ⟶ X`
+étale, all spaces being Noetherian, and let `W = V ×_X U`, with projections `q` to `V` and `p` to
+`U`.  Then `L(t ∘ q)^*f^!K ≅ p^!Ls^*K` for `K ∈ D^+_qc(X)`: the isomorphism is the composite
+`Lq^*Lt^*f^!K ≅ Lq^*t^!f^!K ≅ Lq^*(f ∘ t)^!K ≅ p^!Ls^*K`. -/
+theorem nonempty_pullQc_upperShriek_iso {V U W : AlgebraicSpaces B S hS} {t : V ⟶ Y} {s : U ⟶ X}
+    {q : W ⟶ V} {p : W ⟶ U} (sq : IsPullback q p (t ≫ f) s)
+    (hVN : Space.IsNoetherian B S hS B.contains_terminal V.1)
+    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+    (hUN : Space.IsNoetherian B S hS B.contains_terminal U.1)
+    (hXN : Space.IsNoetherian B S hS B.contains_terminal X.1)
+    (htsep : Space.IsSeparated B S hS t.hom) (htét : IsEtale B S hS t.hom)
+    (hsét : IsEtale B S hS s.hom) (c : Compactification f) (c' : Compactification (t ≫ f))
+    (K : (AlgebraicSpace.Dqc X).FullSubcategory) (hK : DplusQc X K.obj) :
+    Nonempty ((upperShriek (compactificationBaseChange sq c') hUN.1 hUN.2.1).obj
+        ((pullQc s).obj K) ≅
+      (pullQc (q ≫ t)).obj ((upperShriek c hXN.1 hXN.2.1).obj K)) := by
+  obtain ⟨ct⟩ := nonempty_compactification t hYN.1 hYN.2.1 htsep
+    (isFiniteType_of_isNoethSepFpHom (isNoethSepFpHom_of_isEtale hVN hYN htsep htét))
+  obtain ⟨e₂⟩ := nonempty_upperShriek_iso_pullQc_of_isEtale hVN hYN htsep htét ct
+  obtain ⟨e₀⟩ := nonempty_upperShriek_comp_iso hVN hYN hXN ct c c' K hK
+  have hbc := isIso_shriekBaseChange_app_of_isFlat sq c' hXN hUN
+    (isFlat_of_isEtale B S hS hsét) K hK
+  exact ⟨(asIso ((shriekBaseChange sq c' hXN hUN
+      (isFlat_of_isEtale B S hS hsét)).app K)).symm ≪≫
+    (pullQc q).mapIso (e₀ ≪≫ e₂.app _) ≪≫
+    (quasicoherentDerivedModulePullbackCompIso q t).app _⟩
+
 /-- **Lemma 3.3** (`lem:pullback_dualizing_complex`).  Let `f : Y ⟶ X` be a separated morphism of
 finite type between Noetherian algebraic spaces.  If `K` is a dualizing complex on `X`, then `f^!K`
 is a dualizing complex on `Y`, for every Nagata compactification of `f` defining `f^!`.
@@ -256,16 +284,18 @@ The proof uses Lemma 3.2 (`nonempty_upperShriek_iso_pullQc_of_isEtale`), [GL26, 
 `Stacks.Duality.isDualizingComplex_upperShriek_obj` ([Stacks, Tag 0AA3]) and
 `Space.forall_isDualizingOnChart_iff_exists_surjective` ([Stacks, Tag 0E4Y]). -/
 @[paper GL26b "lem:pullback_dualizing_complex"]
-theorem isDualizingComplexOnSpace_upperShriek_obj (hYN : Space.IsNoetherian B S hS hZ Y.1)
-    (hXN : Space.IsNoetherian B S hS hZ X.1) (hsep : Space.IsSeparated B S hS f.hom)
+theorem isDualizingComplexOnSpace_upperShriek_obj (hYN :
+    Space.IsNoetherian B S hS B.contains_terminal Y.1)
+    (hXN : Space.IsNoetherian B S hS B.contains_terminal X.1)
+    (hsep : Space.IsSeparated B S hS f.hom)
     (hft : Space.IsFiniteType B S hS f.hom) (c : Compactification f)
     (K : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hK : IsDualizingComplexOnSpace B S hS X.1 X.2 hXN.2.2 K) :
     IsDualizingComplexOnSpace B S hS Y.1 Y.2 hYN.2.2
       ((upperShriek c hXN.1 hXN.2.1).obj K) := by
   -- étale presentations `t : V ⟶ Y` and `s : U ⟶ X` by affine schemes
-  obtain ⟨V, hV, -, -, hVN, hVqa⟩ := exists_noetherian_chart hZ Y hYN
-  obtain ⟨U, hU, -, hU₀, hUN, hUqa⟩ := exists_noetherian_chart hZ X hXN
+  obtain ⟨V, hV, -, -, hVN, hVqa⟩ := exists_noetherian_chart Y hYN
+  obtain ⟨U, hU, -, hU₀, hUN, hUqa⟩ := exists_noetherian_chart X hXN
   let t := chartToSpace B S hS Y V
   let s := chartToSpace B S hS X U
   have htét : IsEtale B S hS t.hom := isEtale_chartToSpace B S hS Y V
@@ -284,16 +314,9 @@ theorem isDualizingComplexOnSpace_upperShriek_obj (hYN : Space.IsNoetherian B S 
     isEtale_of_isPullback B S hS _ _ _ _ sq.flip hsét
   obtain ⟨hWN, hp₁, hp₂, hp₃⟩ := isNoetherian_and_isSeparated_of_isPullback hXN hVN hgsep hgft
     hUN.1 hUqa.isSeparated hsét sq
-  -- `Lq^*Lt^*f^!K ≅ Lq^*t^!f^!K ≅ Lq^*(f ∘ t)^!K ≅ p^!Ls^*K`
-  obtain ⟨c'⟩ := nonempty_compactification hZ (t ≫ f) hXN.1 hXN.2.1 hgsep hgft
+  obtain ⟨c'⟩ := nonempty_compactification (t ≫ f) hXN.1 hXN.2.1 hgsep hgft
   have hK' := dplusQc_of_isDualizingComplexOnSpace hXN K hK
-  obtain ⟨ct⟩ := nonempty_compactification hZ t hYN.1 hYN.2.1 ht.separated
-    (isFiniteType_of_isNoethSepFpHom ht)
-  obtain ⟨e₂⟩ := nonempty_upperShriek_iso_pullQc_of_isEtale hVN hYN ht.separated htét ct
-  obtain ⟨e₀⟩ := nonempty_upperShriek_comp_iso hVN hYN hXN ct c c' K hK'
-  let e₁ := e₀ ≪≫ e₂.app _
-  have hbc := isIso_shriekBaseChange_app_of_isFlat hZ sq c' hXN hUN
-    (isFlat_of_isEtale B S hS hsét) K hK'
+  obtain ⟨e⟩ := nonempty_pullQc_upperShriek_iso sq hVN hYN hUN hXN ht.separated htét hsét c c' K hK'
   -- `Ls^*K` is a dualizing complex on `U`, hence `p^!Ls^*K` is one on `W`
   have hsK := (isDualizingRestriction_iff_pull hXN.2.2 K.obj U.1.left s U.2).1
     (hK U.1.left U.1.hom U.2)
@@ -308,10 +331,7 @@ theorem isDualizingComplexOnSpace_upperShriek_obj (hYN : Space.IsNoetherian B S 
     ⟨W, (representedSpaceMap B S hS q ≫ t).hom, presheaf_etale_of_isEtale B S hS hwét,
       (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 W _).2 hwsurj,
       (isDualizingRestriction_iff_pull hYN.2.2 _ W _ _).2 (isDualizingOnRepresented_of_iso ?_ hpK)⟩
-  exact (Dqc _).ι.mapIso ((asIso ((shriekBaseChange sq c' hXN hUN
-      (isFlat_of_isEtale B S hS hsét)).app K)).symm ≪≫
-    (pullQc (representedSpaceMap B S hS q)).mapIso e₁ ≪≫
-    (quasicoherentDerivedModulePullbackCompIso (representedSpaceMap B S hS q) t).app _)
+  exact (Dqc _).ι.mapIso e
 
 end Lemma33
 

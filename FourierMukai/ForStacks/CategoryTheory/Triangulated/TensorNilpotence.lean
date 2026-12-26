@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import StacksFrontier.CategoryTheory.Monoidal.TensorPow
+module
+
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import StacksFrontier.CategoryTheory.Monoidal.TensorPow
 
 /-!
 # Tensor powers of a morphism and thick subcategories
@@ -32,6 +34,8 @@ summand of `cone(f^{⊗ n}) ⊗ Z`, so it lies in `P`.
 
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory
 

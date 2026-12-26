@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Shift.MapShiftInverse
-import FourierMukai.IntegralTransform.Kernels.DiagonalSum
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.MapShiftInverse
+public import FourierMukai.IntegralTransform.Kernels.DiagonalSum
 
 /-!
 # The counit of the adjunction between sums of shifts of the diagonal kernel
@@ -34,7 +36,7 @@ would induce the transformation `[-1] ⟶ 𝟭` given by `ζ`, and its shift wou
 * [GL26] Remark C.5 (`cmp:rem:enhanced`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -46,10 +48,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D^b_coh`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on

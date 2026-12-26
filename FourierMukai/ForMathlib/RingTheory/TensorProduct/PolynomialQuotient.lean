@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.TensorProduct.Maps
+module
+
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
 # The tensor product of two quotients of a polynomial ring in one variable
@@ -18,6 +20,8 @@ $k[t]/(p) \otimes_k k[t]/(q)$ is $k[x, y]/(p(x), q(y))$, where `x` is `t ⊗ 1` 
 
 * `Polynomial.quotientTensorQuotientEquiv`: the isomorphism.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 

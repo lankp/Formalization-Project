@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
-import FourierMukai.BaseChange.BoundedCoherent.Preservation
-import FourierMukai.Perfectness.Affine
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
-import FourierMukai.RelativelyQuasiPerfect.DualGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
+public import FourierMukai.BaseChange.BoundedCoherent.Preservation
+public import FourierMukai.Perfectness.Affine
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+public import FourierMukai.RelativelyQuasiPerfect.DualGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 
 /-!
 # Zero objects are detected by `Rf_*(- ⊗^𝐋 P)`
@@ -29,9 +31,9 @@ generator of `D_{qc}(Y)`.  An object `E` of `D_{qc}(Y)` is zero if and only if
 
 ## Implementation notes
 
-`P` is an object of AxiomMath's `D_QCoh(𝒪_Y)` with `BoxGeneration.IsCompactGeneratorQc P`, `Rf_*`
-is `Spaces.push f` on `D(𝒪_Y)`, and `f` satisfies the hypotheses of Stacks 0E55
-(`Duality.IsQcqsHom`).
+`P` is an object of AxiomMath's `D_QCoh(𝒪_Y)` with
+`AlgebraicSpace.IsCompactGeneratorQc P`, `Rf_*` is `AlgebraicSpace.push f` on `D(𝒪_Y)`, and `f`
+satisfies the hypotheses of Stacks 0E55 (`Duality.IsQcqsHom`).
 
 ## References
 
@@ -43,7 +45,7 @@ is `Spaces.push f` on `D(𝒪_Y)`, and `f` satisfies the hypotheses of Stacks 0E
 compact generator, derived pushforward, derived dual
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -78,15 +80,14 @@ spaces. Let $P\in D_{\operatorname{qc}}(Y)$ be a compact generator. Then
 $E\in D_{\operatorname{qc}}(Y)$ is the zero object if, and only if,
 $\mathbf{R}f_\ast (E\otimes^{\mathbf{L}} P)\cong 0$." -/
 @[paper GL26 "lem:zero_iff_pushforward_zero"]
-theorem isZero_iff_isZero_push_tensorObj (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B
+theorem isZero_iff_isZero_push_tensorObj {Y X : AlgebraicSpaces B
     S hS}
-    (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+    (f : Y ⟶ X) (hf : IsQcqsHom f)
     (P : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hP : IsCompactGeneratorQc P)
     (E : D B S hS Y) (hE : Dqc Y E) :
     IsZero E ↔ IsZero ((push f).obj (tensorObj E (qcObj P))) := by
   refine ⟨fun h ↦ isZero_push_obj f (isZero_tensorObj_left h _), fun h ↦ ?_⟩
-  have hP' : Perf Y (qcObj P) :=
-    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc hf.srcQs P).1 hP.1
+  have hP' : Perf Y (qcObj P) := hP.perf hf.srcQc hf.srcQs
   have hPd := isCompactGeneratorQc_dual hf.srcQc hf.srcQs hP
     (qcohDerived_of_isPerfect_derivedCategoryB Y _ (perf_dual hP'))
   exact hPd.2 E hE fun n g ↦

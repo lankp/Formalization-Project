@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExtAction
-import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators
+module
+
+public import FourierMukai.CompleteIntersection.SheafExtAction
+public import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators
 
 /-!
 # The sheaves Ext as a graded module over $\operatorname{Sym}(\mathcal{V})$
@@ -39,6 +41,8 @@ This is the last claim of [Lan26l, Lemma 5.2] (`lem:global_hoch`).
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry TensorProduct
 
 universe u
@@ -51,6 +55,10 @@ namespace FourierMukai.CompleteIntersection
 
 variable {k : Type u} [CommRing k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
+/-- The chart `affineChart` is Mathlib's morphism `IsAffineOpen.fromSpec`. -/
+theorem affineChart_eq_fromSpec {U : X.Opens} (hU : IsAffineOpen U) :
+    affineChart hU = hU.fromSpec := rfl
+
 /-- The charts of affine open subsets $U' \subseteq U$ are compatible. -/
 theorem specMap_restrictionHom_comp {U U' : X.Opens} (hU : IsAffineOpen U) (hU' : IsAffineOpen U')
     (h : U' ≤ U) : Spec.map (restrictionHom h) ≫ affineChart hU = affineChart hU' :=
@@ -61,8 +69,8 @@ theorem affineChart_comp {U : X.Opens} (hU : IsAffineOpen U) :
     letI := Scheme.sectionsAlgebra k f U
     affineChart hU ≫ f = Spec.map (CommRingCat.ofHom (algebraMap k Γ(X, U))) := by
   let := Scheme.sectionsAlgebra k f U
-  change hU.fromSpec ≫ f = _
-  rw [← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) hU le_top,
+  rw [affineChart_eq_fromSpec,
+    ← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) hU le_top,
     IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
   rfl
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChangeComp
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChangeComp
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The derived tensor product of a quotient with itself and the bar complex
@@ -27,6 +29,8 @@ which computes $\mathcal T_{R/A}$.  Hence the object of `D(R)` underlying $\math
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

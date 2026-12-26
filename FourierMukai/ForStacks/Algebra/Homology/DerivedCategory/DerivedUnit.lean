@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
 
 /-!
 # The comparison of a functor with its derived functor, at the class of a complex
@@ -21,6 +23,8 @@ file shows that it is compatible with an exact functor $E$ and an isomorphism $E
 
 * `Stacks.DerivedCategoryComparisons.map_derivedUnitQ_comp`: the compatibility.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -93,7 +97,8 @@ theorem map_derivedUnitQ_comp (M : CochainComplex A ℤ)
       (CategoryTheory.Functor.map_id _ _))
     (CategoryTheory.Functor.map_id DerivedCategory.Qh _)
     (τ.naturality ((DerivedCategory.quotientCompQhIso A).hom.app M)) hτ h₃
-    ((E.mapDerivedCategory.map_comp _ _).symm.trans ((congrArg _ (Iso.inv_hom_id_app _ _)).trans
+    ((E.mapDerivedCategory.map_comp _ _).symm.trans ((congrArg _
+      (Iso.inv_hom_id_app (DerivedCategory.quotientCompQhIso B) _)).trans
       (CategoryTheory.Functor.map_id _ _)))
     (h₅'.trans (Category.assoc _ _ _)))
   simp only [derivedUnitQ, Functor.map_comp]

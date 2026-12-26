@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.RingTheory.RegularRing.GlobalDimension
+module
+
+public import StacksFrontier.RingTheory.RegularRing.GlobalDimension
 
 /-!
 # Localizations of regular local rings
@@ -19,6 +21,8 @@ A localization of a regular local ring at a prime is a regular local ring (Stack
 
 * [Stacks Project, Tag 0AFS](https://stacks.math.columbia.edu/tag/0AFS)
 -/
+
+public section
 
 universe u
 

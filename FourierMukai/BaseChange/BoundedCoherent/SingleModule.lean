@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoherentProperSupport
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoherentProperSupport
 
 /-!
 # Coherent modules as bounded coherent objects
@@ -20,7 +22,7 @@ and represents $\mathbf{R}i_*\mathcal{O}_Z$, which is therefore in $D^b_{coh}(X)
 
 ## Main results
 
-* `FourierMukai.BaseChange.dbCohAx_singleFunctor_obj`: a coherent module in degree zero.
+* `FourierMukai.BaseChange.dbCohC_singleFunctor_obj`: a coherent module in degree zero.
 * `FourierMukai.BaseChange.dbCoh_push_structureObj_of_isClosedImmersion`: the direct image of the
   structure sheaf along a closed immersion.
 
@@ -29,7 +31,7 @@ and represents $\mathbf{R}i_*\mathcal{O}_Z$, which is therefore in $D^b_{coh}(X)
 * [Stacks Project, Tag 04CJ](https://stacks.math.columbia.edu/tag/04CJ)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -47,9 +49,9 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A coherent module placed in degree zero is a bounded object with coherent cohomology. -/
-theorem dbCohAx_singleFunctor_obj {X : AlgebraicSpaces B S hS}
+theorem dbCohC_singleFunctor_obj {X : AlgebraicSpaces B S hS}
     {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsCoherent B S hS X.1 X.2 M) :
-    DbCohAx X ((DerivedCategory.singleFunctor _ 0).obj M) :=
+    DbCohC X ((DerivedCategory.singleFunctor _ 0).obj M) :=
   ⟨DerivedCategoryB.isBounded_singleFunctor_obj 0 M,
     DerivedCategoryB.derivedCategoryB_singleFunctor_obj _ (isWeakSerre_isCoherent B S hS X.1 X.2)
       0 hM⟩
@@ -57,16 +59,16 @@ theorem dbCohAx_singleFunctor_obj {X : AlgebraicSpaces B S hS}
 /-- For a closed immersion $i : Z \to X$ into a Noetherian algebraic space,
 $\mathbf{R}i_*\mathcal{O}_Z = i_*\mathcal{O}_Z$ is a coherent module, so it lies in
 $D^b_{coh}(X)$. -/
-theorem dbCoh_push_structureObj_of_isClosedImmersion (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (i : Z ⟶ X)
+theorem dbCoh_push_structureObj_of_isClosedImmersion
+    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) : DbCoh X
       ((push i).obj (IntegralTransform.structureObj Z)) := by
-  have : ObjectProperty.IsClosedUnderIsomorphisms (DbCohAx X) :=
+  have : ObjectProperty.IsClosedUnderIsomorphisms (DbCohC X) :=
     DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms _
       (isWeakSerre_isCoherent B S hS X.1 X.2)
-  refine (dbCoh_iff_of_isNoetherian hZ hX _).2 (ObjectProperty.prop_of_iso (DbCohAx X)
+  refine (dbCoh_iff_of_isNoetherian hX _).2 (ObjectProperty.prop_of_iso (DbCohC X)
     (derivedModulePushforwardStructureModuleIso B S hS i
       (isAffineHom_of_isClosedImmersion B S hS i.hom hi)).symm ?_)
-  exact dbCohAx_singleFunctor_obj (isCoherent_structureSheafPushforward B S hS hX.2.2 i hi)
+  exact dbCohC_singleFunctor_obj (isCoherent_structureSheafPushforward B S hS hX.2.2 i hi)
 
 end FourierMukai.BaseChange

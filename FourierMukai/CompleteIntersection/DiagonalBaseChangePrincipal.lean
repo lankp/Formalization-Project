@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalConnectingHomNonzero
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.AlternatingResolution
-import FourierMukai.ForMathlib.Algebra.Homology.Double
-import FourierMukai.ForMathlib.RingTheory.TensorProduct.PolynomialQuotient
-import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
+module
+
+public import FourierMukai.CompleteIntersection.ConormalConnectingHomNonzero
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.AlternatingResolution
+public import FourierMukai.ForMathlib.Algebra.Homology.Double
+public import FourierMukai.ForMathlib.RingTheory.TensorProduct.PolynomialQuotient
+public import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
 
 /-!
 # The base change of the diagonal bimodule when the diagonal ideal is principal
@@ -33,6 +35,8 @@ image of `d`.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory Polynomial DerivedCategory CochainComplex.DerivedExtensionScalars
   HomologicalComplex
@@ -80,7 +84,8 @@ section Derived
 
 variable {B S : Type u} [CommRing B] [CommRing S] (f : B →+* S)
 
-/-- The complex `B ⟶ B` in degrees `-1` and `0` whose differential is the multiplication by `d`. -/
+/-- The complex `B ⟶ B` in degrees `-1` and `0` whose differential is the multiplication by `d`.  An
+abbreviation, so that the vanishing of a two-term complex in positive degrees applies. -/
 abbrev mulDouble (d : B) : CochainComplex (ModuleCat.{u} B) ℤ :=
   double (mulEnd d) CochainComplex.rel_neg_one_zero
 
@@ -89,10 +94,10 @@ isomorphic to `B / (d)` in `D(B)`. -/
 def mulDoubleIsoQuotient {d : B} (hd : d ∈ B⁰) :
     Q.obj (mulDouble d) ≅
       (singleFunctor (ModuleCat.{u} B) 0).obj (ModuleCat.of B (B ⧸ Ideal.span {d})) :=
-  haveI := CochainComplex.quasiIso_doubleToSingle (shortExact_mulEnd_mkQ hd)
-  @asIso _ _ _ _ (Q.map (CochainComplex.doubleToSingle (ShortComplex.mk (mulEnd d)
-    (ModuleCat.ofHom (Ideal.span {d}).mkQ) (mulEnd_comp_mkQ d))))
-      ((isIso_Q_map_iff_quasiIso _ _).2 this) ≪≫
+  haveI := (isIso_Q_map_iff_quasiIso _ _).2
+    (CochainComplex.quasiIso_doubleToSingle (shortExact_mulEnd_mkQ hd))
+  asIso (Q.map (CochainComplex.doubleToSingle (ShortComplex.mk (mulEnd d)
+    (ModuleCat.ofHom (Ideal.span {d}).mkQ) (mulEnd_comp_mkQ d)))) ≪≫
     ((singleFunctorIsoCompQ (ModuleCat.{u} B) 0).app _).symm
 
 /-- The derived extension of scalars along `f : B → S` of the complex `B ⟶ B` given by the

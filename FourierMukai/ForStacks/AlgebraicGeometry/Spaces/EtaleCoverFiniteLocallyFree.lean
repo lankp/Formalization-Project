@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.OpenSubobjects
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.SchemePointsAffineHom
-import StacksFrontier.AlgebraicGeometry.Topologies.Etale.FiniteFreeDominationAffine
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.OpenSubobjects
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.SchemePointsAffineHom
+public import StacksFrontier.AlgebraicGeometry.Topologies.Etale.FiniteFreeDominationAffine
 
 /-!
 # Étale coverings and finite locally free coverings, on the big fppf site
@@ -28,7 +30,7 @@ site.
 étale covering, finite locally free, Zariski covering
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -38,8 +40,8 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- A finite locally free surjective morphism `p : T ⟶ U` onto an affine scheme makes `Γ(T)` a
-faithfully flat and finitely presented module over `Γ(U)`. -/
+/-- Let `p : T ⟶ U` be a finite locally free surjective morphism onto an affine scheme.  Then `T` is
+affine, and `Γ(T)` is a faithfully flat and finitely presented module over `Γ(U)`. -/
 theorem faithfullyFlat_and_finitePresentation_of_isFiniteLocallyFree {T U : Scheme.{u}} [IsAffine U]
     (p : T ⟶ U) (hp : Stacks.Morphisms.IsFiniteLocallyFree p) [Surjective p] :
     IsAffine T ∧
@@ -60,6 +62,26 @@ theorem toScheme_map_siteOpenObjectInclusion (T : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     (BigFppfOver.toScheme B S hS).map (siteOpenObjectInclusion B S hS T W) = W.ι :=
   B.inclusion.map_preimage _
+
+/-- Let `p : T ⟶ U` and `f : V ⟶ U` be morphisms of the big fppf site and `O` an open subset of `T`.
+A morphism of schemes `h : O ⟶ V` over `U` is the image of a morphism of the site. -/
+theorem exists_siteOpenObject_hom_comp_eq {T U V : BigFppfOver B S hS} (p : T ⟶ U) (f : V ⟶ U)
+    (O : ((BigFppfOver.toScheme B S hS).obj T).Opens)
+    (h : O.toScheme ⟶ (BigFppfOver.toScheme B S hS).obj V)
+    (hh : h ≫ (BigFppfOver.toScheme B S hS).map f = O.ι ≫ (BigFppfOver.toScheme B S hS).map p) :
+    ∃ g : siteOpenObject B S hS T O ⟶ V, g ≫ f = siteOpenObjectInclusion B S hS T O ≫ p := by
+  let j := siteOpenObjectInclusion B S hS T O
+  have hj : (BigFppfOver.toScheme B S hS).map j = O.ι := toScheme_map_siteOpenObjectInclusion T O
+  have hw : h ≫ B.inclusion.map V.hom = B.inclusion.map (siteOpenObject B S hS T O).hom := by
+    have h₁ : B.inclusion.map V.hom =
+        (BigFppfOver.toScheme B S hS).map f ≫ B.inclusion.map U.hom :=
+      (congrArg B.inclusion.map (Over.w f).symm).trans (Functor.map_comp _ _ _)
+    have h₂ : B.inclusion.map (siteOpenObject B S hS T O).hom =
+        (BigFppfOver.toScheme B S hS).map (j ≫ p) ≫ B.inclusion.map U.hom :=
+      (congrArg B.inclusion.map (Over.w (j ≫ p)).symm).trans (Functor.map_comp _ _ _)
+    rw [h₁, h₂, Functor.map_comp, hj, ← Category.assoc, hh]
+  refine ⟨BigFppfOver.homOfCompEq B S hS h hw, (BigFppfOver.toScheme B S hS).map_injective ?_⟩
+  rw [Functor.map_comp, Functor.map_comp, BigFppfOver.toScheme_map_homOfCompEq, hh, hj]
 
 /-- Let `T` have an open covering over which `p : T ⟶ X` lifts along `f : V ⟶ X`.  If `T` is
 quasi-compact, it has a finite covering, indexed by a nonempty set, by quasi-compact opens over
@@ -132,18 +154,6 @@ theorem exists_finiteLocallyFree_openCover_lift {V U : BigFppfOver B S hS}
     ((BigFppfOver.toScheme B S hS).map p) (by rwa [hp])
   refine ⟨T, hT, p, I, hI, hI', O, hflat, hfp, hO, hOc, fun i ↦ ?_⟩
   obtain ⟨h, hh⟩ := hOl i
-  let j := siteOpenObjectInclusion B S hS T (O i)
-  have hj : (BigFppfOver.toScheme B S hS).map j = (O i).ι :=
-    toScheme_map_siteOpenObjectInclusion T (O i)
-  have hw : h ≫ B.inclusion.map V.hom = B.inclusion.map (siteOpenObject B S hS T (O i)).hom := by
-    have h₁ : B.inclusion.map V.hom =
-        (BigFppfOver.toScheme B S hS).map f ≫ B.inclusion.map U.hom :=
-      (congrArg B.inclusion.map (Over.w f).symm).trans (Functor.map_comp _ _ _)
-    have h₂ : B.inclusion.map (siteOpenObject B S hS T (O i)).hom =
-        (BigFppfOver.toScheme B S hS).map (j ≫ p) ≫ B.inclusion.map U.hom :=
-      (congrArg B.inclusion.map (Over.w (j ≫ p)).symm).trans (Functor.map_comp _ _ _)
-    rw [h₁, h₂, Functor.map_comp, hj, hp, ← hh, Category.assoc]
-  refine ⟨BigFppfOver.homOfCompEq B S hS h hw, (BigFppfOver.toScheme B S hS).map_injective ?_⟩
-  rw [Functor.map_comp, Functor.map_comp, BigFppfOver.toScheme_map_homOfCompEq, hh, hp, hj]
+  exact exists_siteOpenObject_hom_comp_eq p f (O i) h (by rw [hp, hh])
 
 end AlgebraicGeometry.Space

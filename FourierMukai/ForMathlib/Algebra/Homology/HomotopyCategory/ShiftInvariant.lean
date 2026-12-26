@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.HomotopyCategory.Shift
+module
+
+public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
 
 /-!
 # Complexes isomorphic to their shifts
@@ -17,6 +19,8 @@ differentials.
 * `HomotopyCategory.exists_iso_shift_and_not_isZero`: if `C` has a nonzero object, its homotopy
   category of cochain complexes has a nonzero object isomorphic to each of its shifts.
 -/
+
+public section
 
 universe v u
 

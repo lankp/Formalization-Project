@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.GluedTExact
-import FourierMukai.WeakApproximability.Recollement
+module
+
+public import FourierMukai.WeakApproximability.GluedTExact
+public import FourierMukai.WeakApproximability.Recollement
 
 /-!
 # The glued `t`-structure
@@ -12,7 +14,7 @@ import FourierMukai.WeakApproximability.Recollement
 For a recollement `D_Z → D → D_U` and `t`-structures on `D_Z` and `D_U`, the subcategories
 `D^{≤n} = {E : i^*E ∈ D_Z^{≤n}, j^*E ∈ D_U^{≤n}}` and
 `D^{≥n} = {E : i^!E ∈ D_Z^{≥n}, j^*E ∈ D_U^{≥n}}` form a `t`-structure on `D`, the glued one
-[Beilinson/Bernstein/Deligne/Gabber:2018, Théorème 1.4.10], [LP26, Setup 4.1].
+[Beilinson/Bernstein/Deligne/Gabber:2018, Théorème 1.4.10], [LP26, §2.1.4].
 
 ## Main definitions
 
@@ -28,6 +30,8 @@ For a recollement `D_Z → D → D_U` and `t`-structures on `D_Z` and `D_U`, the
   *Faisceaux pervers*, Théorème 1.4.10.
 * [LP26] P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
 -/
+
+@[expose] public section
 
 namespace FourierMukai.WeakApproximability.Recollement
 
@@ -88,8 +92,6 @@ lemma nonempty_obj_iso_of_adjunct {C E : Type*} [Category* C] [Category* E] [Pre
       comm₁ := ha₁
       comm₂ := by simpa using comm
       comm₃ := ha₂ }
-  have : IsIso φ.hom₂ := inferInstanceAs (IsIso (𝟙 (F.obj A)))
-  have : IsIso φ.hom₃ := inferInstanceAs (IsIso (adj.counit.app Q))
   have : IsIso φ.hom₁ := isIso₁_of_isIso₂₃ φ h hT inferInstance inferInstance
   exact ⟨asIso φ.hom₁⟩
 
@@ -111,15 +113,17 @@ lemma exists_glued_triangle (A : D) :
     (Triangle.isZero₃_iff_isIso₁ _ (R.jStar.map_distinguished _ hX)).1 (R.jStar_iLower_isZero Z₁)
   -- `X → A → B`, and the octahedron `i_* τ^{≥1} i^*Y → B → j_* τ^{≥1} j^*A`
   obtain ⟨B, _, _, hB⟩ := distinguished_cocone_triangle (x ≫ y)
-  have hO := (someOctahedron rfl hX hY hB).mem
-  have hjB := (Triangle.isZero₁_iff_isIso₂ _ (R.jStar.map_distinguished _ hO)).1
-    (R.jStar_iLower_isZero Z₁)
-  have hiB := (Triangle.isZero₃_iff_isIso₁ _ (R.iShriek.map_distinguished _ hO)).1
-    (R.iShriek_jUpper_isZero U₁)
+  let O := someOctahedron rfl hX hY hB
+  have hjB : IsIso (R.jStar.map O.m₃) :=
+    (Triangle.isZero₁_iff_isIso₂ _ (R.jStar.map_distinguished _ O.mem)).1 (R.jStar_iLower_isZero Z₁)
+  have hiB : IsIso (R.iShriek.map O.m₁) :=
+    (Triangle.isZero₃_iff_isIso₁ _ (R.iShriek.map_distinguished _ O.mem)).1
+      (R.iShriek_jUpper_isZero U₁)
   exact ⟨X, B, ⟨(tZ.le 0).prop_of_iso eX.symm hZ₀,
       (tU.le 0).prop_of_iso (eY.symm ≪≫ (asIso (R.jStar.map x)).symm) hU₀⟩,
-    ⟨(tZ.ge 1).prop_of_iso (asIso (R.iLowerAdj.unit.app Z₁) ≪≫ @asIso _ _ _ _ _ hiB) hZ₁,
-      (tU.ge 1).prop_of_iso ((@asIso _ _ _ _ _ hjB ≪≫ asIso (R.jStarAdj.counit.app U₁)).symm) hU₁⟩,
+    ⟨(tZ.ge 1).prop_of_iso (asIso (R.iLowerAdj.unit.app Z₁) ≪≫ asIso (R.iShriek.map O.m₁)) hZ₁,
+      (tU.ge 1).prop_of_iso
+        (asIso (R.jStar.map O.m₃) ≪≫ asIso (R.jStarAdj.counit.app U₁)).symm hU₁⟩,
     _, _, _, hB⟩
 
 /-- **The glued `t`-structure** [Beilinson/Bernstein/Deligne/Gabber:2018, Théorème 1.4.10]: for a

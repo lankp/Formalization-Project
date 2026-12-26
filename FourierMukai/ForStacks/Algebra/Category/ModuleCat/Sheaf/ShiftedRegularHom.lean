@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FreeGradedModule
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedForgetRightAdjoint
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedRelativeTensorUnitor
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FreeGradedModule
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedForgetRightAdjoint
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedRelativeTensorUnitor
 
 /-!
 # Homomorphisms out of a shifted regular graded module
@@ -37,6 +39,8 @@ Graded algebras, graded modules, the regular module and the shift are AxiomMath'
 graded module, shift, sheaf of modules
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory Opposite
@@ -49,7 +53,7 @@ variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J
 /-- The component of `shiftedRegularHom` on sections: `a ↦ x · a`. -/
 def shiftedRegularHomApp (p : ℤ) (U : Cᵒᵖ) :
     (A.piece (p + -d)).val.obj U →ₗ[R.obj.obj U] (N.piece p).val.obj U where
-  toFun y := castHom N.piece (by omega : d + (p + -d) = p) U (N.smul d (p + -d) U (x.eval U) y)
+  toFun y := castHom N.piece (by lia : d + (p + -d) = p) U (N.smul d (p + -d) U (x.eval U) y)
   map_add' y y' := by simp only [map_add]
   map_smul' r y := by rw [N.smul_smul_right, castHom_smul, RingHom.id_apply]
 
@@ -57,7 +61,7 @@ def shiftedRegularHomApp (p : ℤ) (U : Cᵒᵖ) :
 `d + (p - d)` to degree `p`. -/
 theorem shiftedRegularHomApp_apply (p : ℤ) (U : Cᵒᵖ) (y : (A.piece (p + -d)).val.obj U) :
     shiftedRegularHomApp N x p U y =
-      castHom N.piece (by omega : d + (p + -d) = p) U (N.smul d (p + -d) U (x.eval U) y) :=
+      castHom N.piece (by lia : d + (p + -d) = p) U (N.smul d (p + -d) U (x.eval U) y) :=
   rfl
 
 /-- The components of `shiftedRegularHom` commute with restriction. -/
@@ -79,7 +83,7 @@ theorem shiftedRegularHomApp_smul (p i : ℤ) (U : Cᵒᵖ) (y : (A.piece (p + -
   apply eq_of_heq
   refine (heq_castHom _ _ _ _).trans (HEq.trans ?_ (heq_castHom _ _ _ _).symm)
   refine HEq.trans ?_ (N.smul_mul d (p + -d) i U _ y b).symm
-  have hdeg : p + -d + i = p + i + -d := by omega
+  have hdeg : p + -d + i = p + i + -d := by lia
   rw [show z = castHom A.piece hdeg U ((A.mul (p + -d) i).app U y b) from
     eq_of_heq (hz.trans (heq_castHom _ _ _ _).symm), Cofree.smul_castHom_right]
   exact heq_castHom _ _ _ _
@@ -88,10 +92,15 @@ theorem shiftedRegularHomApp_smul (p i : ℤ) (U : Cᵒᵖ) (y : (A.piece (p + -
 degree `d`: `a ↦ x · a`. -/
 def shiftedRegularHom : (regularModule A).shift (-d) ⟶ N where
   app p := ⟨{ app U := ModuleCat.ofHom (shiftedRegularHomApp N x p U)
-              naturality := fun f => by
+              naturality := fun f ↦ by
                 ext y
                 exact shiftedRegularHomApp_naturality N x p f y _ rfl }⟩
   map_smul p i U y b := shiftedRegularHomApp_smul N x p i U y b _ (heq_castHom _ _ _ _)
+
+/-- On sections, `shiftedRegularHom` is `shiftedRegularHomApp`. -/
+theorem shiftedRegularHom_app_apply (p : ℤ) (U : Cᵒᵖ) (y : (A.piece (p + -d)).val.obj U) :
+    ((shiftedRegularHom N x).app p).val.app U y = shiftedRegularHomApp N x p U y :=
+  rfl
 
 variable (A) in
 /-- The unit of `A`, as a global section of degree `d` of `A(-d)`.  Its value on an object `U` is
@@ -99,7 +108,7 @@ AxiomMath's `Stacks.Coherent.shiftedOne A d U`, which is defined for a graded al
 as a section over one open. -/
 def shiftedOne (d : ℤ) : (((regularModule A).shift (-d)).piece d).sections :=
   PresheafOfModules.sectionsMk
-    (fun U ↦ castHom A.piece (by omega : (0 : ℤ) = d + -d) U (A.one.eval U))
+    (fun U ↦ castHom A.piece (by lia : (0 : ℤ) = d + -d) U (A.one.eval U))
     fun {U V} f ↦ (castHom_naturality A.piece _ f _).trans (congrArg _ (A.one.property f))
 
 /-- The global section of `N` of degree `d` attached to a homomorphism `A(-d) ⟶ N`: the image
@@ -115,17 +124,17 @@ theorem shiftedRegularHom_sectionOfShiftedRegularHom
   refine Hom.ext fun k ↦ ?_
   ext U y
   have h := φ.map_smul d (k + -d) U ((shiftedOne A d).eval U) y
-  have hdeg : d + (k + -d) = k := by omega
+  have hdeg : d + (k + -d) = k := by lia
   have hy : castHom ((regularModule A).shift (-d)).piece hdeg U
       (((regularModule A).shift (-d)).smul d (k + -d) U ((shiftedOne A d).eval U) y) = y := by
     apply eq_of_heq
     refine (heq_castHom _ _ _ _).trans ?_
-    refine HEq.trans (heq_castHom A.piece (by omega : d + -d + (k + -d) = d + (k + -d) + -d) U
+    refine HEq.trans (heq_castHom A.piece (by lia : d + -d + (k + -d) = d + (k + -d) + -d) U
       ((A.mul (d + -d) (k + -d)).app U
-        (castHom A.piece (by omega : (0 : ℤ) = d + -d) U (A.one.eval U)) y)) ?_
+        (castHom A.piece (by lia : (0 : ℤ) = d + -d) U (A.one.eval U)) y)) ?_
     refine HEq.trans ?_ (A.one_mul (k + -d) U y)
     exact heq_of_eq_of_heq (Cofree.smul_castHom_left (regularModule A)
-      (by omega : (0 : ℤ) = d + -d) U (A.one.eval U) y) (heq_castHom _ _ _ _)
+      (by lia : (0 : ℤ) = d + -d) U (A.one.eval U) y) (heq_castHom _ _ _ _)
   change castHom N.piece hdeg U (N.smul d (k + -d) U
     ((φ.app d).val.app U ((shiftedOne A d).eval U)) y) = (φ.app k).val.app U y
   rw [← h, ← app_castHom φ hdeg, hy]

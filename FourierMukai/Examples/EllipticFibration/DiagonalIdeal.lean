@@ -3,23 +3,29 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.StructureCone
+module
+
+public import FourierMukai.Examples.EllipticFibration.StructureCone
 
 /-!
 # The cone `C_f` and the ideal sheaf `𝓘_{Δ_f}` of the diagonal (GL26 §11)
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11
 (`sec:autoequivalence`).  For a morphism `f : Y ⟶ X` of algebraic spaces with diagonal
-`Δ_f : Y ⟶ Y ×_X Y`:
+`Δ_f : Y ⟶ Y ×_X Y`.
+
+## Main definitions
 
 * `diagCone f`: **`C_f`**, the cone of the unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` (GL26 Lemma 11.1,
   `lem:ideal_sheaf_relatively_perfect`), i.e. `structureCone (pullback.diagonal f)`; the target
-  `R(Δ_f)_*𝒪_Y` of the unit is the kernel `Kernels.diagKernel f` of GL26 Lemma 2.25;
+  `R(Δ_f)_*𝒪_Y` of the unit is the kernel `Kernels.diagKernel f` of GL26 Lemma 2.25.
 * `diagIdeal f`: **`𝓘_{Δ_f} = C_f[-1]`**, the ideal sheaf of the diagonal, the kernel of GL26
   Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`) and Proposition 11.4
   (`prop:derived_pullback_ideal_sheaf`).
 
-## The ideal sheaf as an object of `D(Y ×_X Y)`
+## Implementation notes
+
+### The ideal sheaf as an object of `D(Y ×_X Y)`
 
 GL26 defines `𝓘_{Δ_f}` as the ideal sheaf of the closed immersion `Δ_f` (for `f` proper, hence
 separated), i.e. the kernel of the surjection `𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y`, an object of
@@ -35,9 +41,13 @@ immersion), so `C_f[-1]` is the ideal sheaf placed in degree zero: for `f` prope
 `FourierMukai/Examples/EllipticFibration/IdealSheafResults.lean`. Every statement about `diagIdeal
 f` is invariant under isomorphism, and for every `f` the triangle `𝓘_{Δ_f} ⟶ 𝒪 ⟶ R(Δ_f)_*𝒪_Y ⟶
 𝓘_{Δ_f}[1]` is distinguished.
+
+## References
+
+* [GL26] Lemmas 2.25 and 11.1, Theorem 1.7.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -58,7 +68,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
 /-- **`C_f`** (GL26 Lemma 11.1, `lem:ideal_sheaf_relatively_perfect`): the cone of the unit
-`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`, `Δ_f = pullback.diagonal f`. -/
+`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`, `Δ_f = pullback.diagonal f`.  An abbreviation, so that the lemmas on
+`structureCone` apply. -/
 abbrev diagCone : D B S hS (pullback f f) :=
   structureCone (pullback.diagonal f)
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.AcyclicPushforward
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.TwistDetection
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.DerivedTwistHypercohomology
-import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.TwistHomology
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.AcyclicPushforward
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeAmple.TwistDetection
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.DerivedTwistHypercohomology
+public import StacksFrontier.AlgebraicGeometry.AmpleNonvanishing.TwistHomology
 
 /-!
 # Derived direct images of high twists
@@ -31,6 +33,8 @@ and all `i ≥ m` there is an isomorphism `H^i(Rq_*(D ⊗^L ℒ^l)) ≅ q_*(H^i(
 * [Bal09, Lemma 6.5]
 * [Stacks Project, Tag 02O1](https://stacks.math.columbia.edu/tag/02O1)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open RingedSpaceModuleAdjunction
@@ -75,11 +79,18 @@ theorem nonempty_homology_derivedTensor_singleFunctor_iso {X : Scheme.{u}}
 variable {X Y : Scheme.{u}} (q : X ⟶ Y) (L : X.Modules) [IsInvertibleModule X L]
 
 /-- The object `Rq_*(D ⊗^L ℒ^l)` of `D(𝒪_Y)`. -/
-noncomputable abbrev twistedPushforward (l : ℤ) (D : DerivedCategory X.Modules) :
+noncomputable def twistedPushforward (l : ℤ) (D : DerivedCategory X.Modules) :
     DerivedCategory Y.Modules :=
   (derivedPushforwardModules q).obj
     (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj D).obj
       ((DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L l)))
+
+/-- The value of `twistedPushforward`, as an isomorphism. -/
+noncomputable def twistedPushforwardIso (l : ℤ) (D : DerivedCategory X.Modules) :
+    twistedPushforward q L l D ≅ (derivedPushforwardModules q).obj
+      (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj D).obj
+        ((DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L l))) :=
+  Iso.refl _
 
 /-- If the cohomology of `D` vanishes below `a`, so does that of `Rq_*(D ⊗^L ℒ^l)`. -/
 theorem isGE_twistedPushforward (l : ℤ) (D : DerivedCategory X.Modules) (a : ℤ) (hD : D.IsGE a) :

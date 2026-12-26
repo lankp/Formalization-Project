@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Triangulated.CompactGenerationAdjunction
+module
+
+public import StacksFrontier.CategoryTheory.Triangulated.CompactGenerationAdjunction
 
 /-!
 # Compact objects under an equivalence
@@ -20,6 +22,8 @@ AxiomMath's sense (`CategoryTheory.IsCompactObject`, [Stacks, Tag 07LS]).
 
 * [Stacks Project, Tag 07LS](https://stacks.math.columbia.edu/tag/07LS)
 -/
+
+public section
 
 namespace CategoryTheory.Equivalence
 

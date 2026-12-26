@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.TateDatum
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.FiniteTateTower
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.TateDatum
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.FiniteTateTower
 
 /-!
 # Towers of divided power variables killing prescribed cycles
@@ -65,6 +67,8 @@ through `tateStepDatum`, `tateStepHom` and `tateStepGenerator`, and the colimit 
 
 Tate resolution, divided power variable, acyclic closure
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -146,7 +150,8 @@ theorem TateStageData.isHomologyGenerated_of_cycles_le {n : ℕ} (B : TateStageD
     (hB : B.datum.cycles n ≤ B.datum.boundaries n ⊔ Submodule.span R (Set.range B.value)) :
     B.IsHomologyGenerated := by
   intro x hx
-  obtain ⟨_, ⟨b, hb, rfl⟩, z, hz, rfl⟩ := Submodule.mem_sup.1 (hB hx)
+  obtain ⟨_, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 (hB hx)
+  obtain ⟨b, hb, rfl⟩ := TateDatum.mem_boundaries_iff.1 hy
   obtain ⟨c, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1 hz
   refine ⟨c.support, fun j ↦ algebraMap R B.datum.algebra.carrier (c j), b,
     fun j ↦ SetLike.algebraMap_mem_graded B.datum.algebra.grade (c j), hb, ?_⟩
@@ -321,7 +326,7 @@ private theorem exists_cycleTowerDifferential :
 
 /-- The differential of the colimit of the tower: the map which restricts to the differential of
 every stage. -/
-noncomputable def cycleTowerDifferential :
+@[no_expose] noncomputable def cycleTowerDifferential :
     (cycleTowerColimit A₀ x₀ next).carrier →ₗ[R] (cycleTowerColimit A₀ x₀ next).carrier :=
   (exists_cycleTowerDifferential A₀ x₀ next).choose
 
@@ -441,7 +446,7 @@ theorem exists_cycleTowerDifferential_eq_of_isHomologyGenerated
   have hdy : (cycleTowerStageOfState A₀ x₀ next (n + 1)).datum.differential y = 0 := by
     refine cycleTowerInclusion_injective A₀ x₀ next (n + 1) ?_
     rw [← cycleTowerDifferential_cycleTowerInclusion, hda, map_zero]
-  obtain ⟨s, c, b, hc, hb, rfl⟩ := hnext n y ⟨hy, hdy⟩
+  obtain ⟨s, c, b, hc, hb, rfl⟩ := hnext n y (TateDatum.mem_cycles_iff.2 ⟨hy, hdy⟩)
   obtain ⟨b', hb', hdb'⟩ :=
     exists_cycleTowerDifferential_eq_cycleTowerInclusion_sum A₀ x₀ next (n + 1) s c hc
   refine ⟨b' + (cycleTowerInclusion A₀ x₀ next (n + 1)).hom b,
@@ -490,7 +495,8 @@ theorem map_cycleTowerDifferential_range_inf_grade_le (n : ℕ) :
       Submodule.map (cycleTowerInclusion A₀ x₀ next n).hom.toLinearMap
         ((cycleTowerStageOfState A₀ x₀ next n).datum.boundaries n) := by
   rintro _ ⟨_, ⟨⟨y, rfl⟩, hy⟩, rfl⟩
-  exact ⟨_, ⟨y, (cycleTowerInclusion_mem_grade_iff A₀ x₀ next n (n + 1) y).1 hy, rfl⟩,
+  exact ⟨_, TateDatum.mem_boundaries_iff.2
+      ⟨y, (cycleTowerInclusion_mem_grade_iff A₀ x₀ next n (n + 1) y).1 hy, rfl⟩,
     (cycleTowerDifferential_cycleTowerInclusion A₀ x₀ next n y).symm⟩
 
 /-- A homogeneous element of degree `m` of the colimit of the tower comes from a homogeneous

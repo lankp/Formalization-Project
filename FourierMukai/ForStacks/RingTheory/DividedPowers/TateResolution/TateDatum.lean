@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologyMap
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.TateTower
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologyMap
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.TateTower
 
 /-!
 # Cycles and boundaries of a divided power differential graded algebra
@@ -29,6 +31,8 @@ and describes them for the zero differential.
 
 divided power algebra, differential graded algebra, cycle, boundary
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

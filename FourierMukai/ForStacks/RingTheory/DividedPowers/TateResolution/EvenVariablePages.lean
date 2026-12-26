@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.ModuleFiltration
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariableSequence
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.DGA.CohomologicalRegrading
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.FreeGrade
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.ModuleFiltration
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariableSequence
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.DGA.CohomologicalRegrading
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.FreeGrade
 
 /-!
 # The spectral sequence of a divided power variable
@@ -58,6 +60,8 @@ are computed on elements with `CochainComplex.pageCycles` and `CochainComplex.pa
 Tate resolution, divided power variable, spectral sequence
 -/
 
+@[expose] public section
+
 universe u v
 
 open CategoryTheory CochainComplex Limits
@@ -81,10 +85,9 @@ def mulClassAnnihilator (z : A) {d : ℕ} (hz : z ∈ 𝒜 d) (hdz : dA z = 0) (
   LinearMap.ker (gradeHomologyMulLeft 𝒜 dA z hz hdz k)
 
 variable {𝒜 dA} in
-omit [GradedAlgebra 𝒜] in
 /-- The class of a cycle `x` lies in $wH(A)$ if and only if `x` is `zb` plus a boundary, for a cycle
 `b`. -/
-theorem mk_mem_mulClassRange_iff [GradedAlgebra 𝒜] {z : A} {k : ℕ}
+theorem mk_mem_mulClassRange_iff {z : A} {k : ℕ}
     [IsDifferentialGradedAlgebra 𝒜 dA] (x : gradeCycles 𝒜 dA k) :
     (Submodule.Quotient.mk x : gradeHomology 𝒜 dA k) ∈ mulClassRange 𝒜 dA z k ↔
       ∃ b, dA b = 0 ∧ z * b ∈ 𝒜 k ∧ ∃ c ∈ 𝒜 (k + 1), z * b + dA c = ((x : 𝒜 k) : A) := by
@@ -243,7 +246,7 @@ section
 omit [IsDifferentialGradedAlgebra 𝒜 dA]
 
 include hz hd in
-/-- The product `zb` is the coefficient of $\partial(bx^{(1)})$. -/
+/-- For `z` of odd degree, $(-1)^{|b|}bz=zb$. -/
 theorem signRingHom_mul_eq (b : A) : signRingHom 𝒜 1 b * z = z * b := by
   induction b using DirectSum.Decomposition.inductionOn 𝒜 with
   | zero => simp
@@ -286,75 +289,106 @@ theorem mem_pageCycles_two_iff {m : ℕ} {y : EvenVariableAlgebra A} :
 
 end
 
+include hz hd in
+private theorem exists_of_mem_pageBoundaries_two {y : EvenVariableAlgebra A}
+    (hy : y ∈ pageCycles ∂ 𝒳 Φ 2 (-(P : ℤ)) (-((P * (d + 1) + k : ℕ) : ℤ)))
+    (h : y ∈ pageBoundaries ∂ 𝒳 Φ 2 (-(P : ℤ)) (-((P * (d + 1) + k : ℕ) : ℤ))) :
+    ∃ b, dA b = 0 ∧ z * b ∈ 𝒜 k ∧ ∃ c ∈ 𝒜 (k + 1), z * b + dA c = y.coeff P := by
+  have hn : -((P * (d + 1) + k : ℕ) : ℤ) - 1 = -((P * (d + 1) + (k + 1) : ℕ) : ℤ) := by
+    push_cast; ring
+  have hyk : y.coeff P ∈ 𝒜 k := coeff_mem_of_mem_grade_add (by
+    simpa only [cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hy).1.2)
+  rw [mem_pageBoundaries, hn] at h
+  obtain ⟨u, hu, v, hv, rfl⟩ := h
+  have hvP : v.coeff (P + 1 + 1) = 0 := (mem_pageCycles.1 hv).1.1 _ (by push_cast; lia)
+  have hdv : dA (v.coeff (P + 1)) = 0 := by
+    have := (mem_pageCycles.1 hv).2 (P + 1) (by push_cast; lia)
+    rwa [coeff_evenPolynomialDifferential 𝒜 dA hz hd, hvP, mul_zero, add_zero] at this
+  have huP : u.coeff P = 0 := (mem_pageCycles.1 hu).1.1 _ (by lia)
+  have hvk : v.coeff P ∈ 𝒜 (k + 1) := coeff_mem_of_mem_grade_add (by
+    simpa only [cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hv).1.2)
+  have he : (u + ∂ v).coeff P = z * v.coeff (P + 1) + dA (v.coeff P) := by
+    rw [coeff_add, Finsupp.add_apply, huP, zero_add,
+      coeff_evenPolynomialDifferential 𝒜 dA hz hd, add_comm]
+  refine ⟨v.coeff (P + 1), hdv, ?_, v.coeff P, hvk, he.symm⟩
+  rw [he] at hyk
+  simpa using sub_mem hyk (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := dA) hvk)
+
+omit [IsStrictlyGradedComm 𝒜] in
+include hz in
+/-- A cycle `b` with `zb` homogeneous may be replaced by one for which $bx^{(P+1)}$ is
+homogeneous. -/
+private theorem exists_monomial_succ_mem_grade {b : A} (hb : dA b = 0) (hzb : z * b ∈ 𝒜 k) :
+    ∃ b', dA b' = 0 ∧ z * b' = z * b ∧
+      monomial (P + 1) b' ∈ grade 𝒜 (d + 1) (P * (d + 1) + (k + 1)) := by
+  obtain ⟨b', hb', hzb', hj⟩ := exists_homogeneous_mul_eq 𝒜 dA hz hb hzb
+  refine ⟨b', hb', hzb', ?_⟩
+  rcases hj with ⟨j, rfl, hj⟩ | ⟨-, rfl⟩
+  · have := monomial_mem_grade 𝒜 (d + 1) (P + 1) j hj
+    rwa [show j + (P + 1) * (d + 1) = P * (d + 1) + (d + j + 1) by ring] at this
+  · rw [monomial_zero]
+    exact zero_mem _
+
+omit [IsDifferentialGradedAlgebra 𝒜 dA] in
+include hz hd in
+/-- The coefficients of $\partial(bx^{(P+1)}+cx^{(P)})$ in degrees `≥ P`, for a cycle `b`. -/
+private theorem coeff_evenPolynomialDifferential_monomial_succ_add {b c : A} (hb : dA b = 0)
+    {i : ℕ} (hi : P ≤ i) :
+    (∂ (monomial (P + 1) b + monomial P c)).coeff i = if i = P then z * b + dA c else 0 := by
+  rw [coeff_evenPolynomialDifferential 𝒜 dA hz hd, coeff_add, coeff_monomial,
+    coeff_monomial, Finsupp.add_apply, Finsupp.add_apply]
+  obtain rfl | rfl | hi : i = P ∨ i = P + 1 ∨ P + 1 < i := by lia
+  · rw [Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_same, Finsupp.single_eq_same,
+      Finsupp.single_eq_of_ne (by lia), zero_add, add_zero, ite_eq_left rfl, add_comm]
+  · rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by lia),
+      Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_of_ne (by lia), add_zero, hb,
+      add_zero, mul_zero, add_zero, ite_eq_right (by lia)]
+  · rw [Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_of_ne (by lia),
+      Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_of_ne (by lia), add_zero, map_zero,
+      mul_zero, add_zero, ite_eq_right (by lia)]
+
+include hz hdz hd in
+private theorem mem_pageBoundaries_two_of_eq {y : EvenVariableAlgebra A}
+    (hy : y ∈ pageCycles ∂ 𝒳 Φ 2 (-(P : ℤ)) (-((P * (d + 1) + k : ℕ) : ℤ)))
+    {b c : A} (hb : dA b = 0) (hzb : z * b ∈ 𝒜 k) (hc : c ∈ 𝒜 (k + 1))
+    (h : z * b + dA c = y.coeff P) :
+    y ∈ pageBoundaries ∂ 𝒳 Φ 2 (-(P : ℤ)) (-((P * (d + 1) + k : ℕ) : ℤ)) := by
+  have hn : -((P * (d + 1) + k : ℕ) : ℤ) - 1 = -((P * (d + 1) + (k + 1) : ℕ) : ℤ) := by
+    push_cast; ring
+  rw [mem_pageBoundaries, hn]
+  obtain ⟨b', hb', hzb', hbg⟩ := exists_monomial_succ_mem_grade 𝒜 dA hz P k hb hzb
+  let v := monomial (P + 1) b' + monomial P c
+  have hdv (i : ℕ) (hi : P ≤ i) : (∂ v).coeff i = if i = P then y.coeff P else 0 := by
+    rw [coeff_evenPolynomialDifferential_monomial_succ_add 𝒜 dA hz hd P hb' hi, hzb', h]
+  have hvX : v ∈ 𝒳 (-((P * (d + 1) + (k + 1) : ℕ) : ℤ)) := by
+    rw [cohomologicalGrade_neg_natCast]
+    exact add_mem hbg (monomial_mem_grade_add hc)
+  obtain ⟨⟨hyΦ, hyX⟩, hdy⟩ := mem_pageCycles.1 hy
+  refine ⟨y - ∂ v, mem_pageCycles.2 ⟨⟨?_, sub_mem hyX ?_⟩, ?_⟩, v,
+    mem_pageCycles.2 ⟨⟨?_, hvX⟩, ?_⟩, sub_add_cancel _ _⟩
+  · intro i hi
+    rw [coeff_sub, Finsupp.sub_apply, hdv i (by lia)]
+    split_ifs with h
+    · rw [h, sub_self]
+    · rw [hyΦ i (by lia), sub_zero]
+  · have := evenPolynomialDifferential_mem_cohomologicalGrade 𝒜 dA hz hdz hd _ v hvX
+    rwa [← hn, sub_add_cancel] at this
+  · rw [map_sub, evenPolynomialDifferential_evenPolynomialDifferential 𝒜 dA hz hdz hd, sub_zero]
+    rwa [show -(P : ℤ) + 2 = -(P : ℤ) + 1 + (2 - 1) by ring] at hdy
+  · exact add_mem (monomial_mem_coeffFiltration _ (by push_cast; lia) _)
+      (monomial_mem_coeffFiltration _ (by lia) _)
+  · intro i hi
+    rw [hdv i (by lia), ite_eq_right (by lia)]
+
 include hz hdz hd in
 /-- An element of $Z^2_{p,q}$ lies in $D^2_{p,q}$ if and only if its leading coefficient is `zb`
 plus a boundary, for a cycle `b`. -/
 theorem mem_pageBoundaries_two_iff {y : EvenVariableAlgebra A}
     (hy : y ∈ pageCycles ∂ 𝒳 Φ 2 (-(P : ℤ)) (-((P * (d + 1) + k : ℕ) : ℤ))) :
     y ∈ pageBoundaries ∂ 𝒳 Φ 2 (-(P : ℤ)) (-((P * (d + 1) + k : ℕ) : ℤ)) ↔
-      ∃ b, dA b = 0 ∧ z * b ∈ 𝒜 k ∧ ∃ c ∈ 𝒜 (k + 1), z * b + dA c = y.coeff P := by
-  have hn : -((P * (d + 1) + k : ℕ) : ℤ) - 1 = -((P * (d + 1) + (k + 1) : ℕ) : ℤ) := by
-    push_cast; ring
-  have hyk : y.coeff P ∈ 𝒜 k := coeff_mem_of_mem_grade_add (by
-    simpa only [cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hy).1.2)
-  rw [mem_pageBoundaries, hn]
-  constructor
-  · rintro ⟨u, hu, v, hv, rfl⟩
-    have hvP : v.coeff (P + 1 + 1) = 0 := hv.1.1 _ (by push_cast; lia)
-    have hdv : dA (v.coeff (P + 1)) = 0 := by
-      have := hv.2 (P + 1) (by push_cast; lia)
-      rwa [coeff_evenPolynomialDifferential 𝒜 dA hz hd, hvP, mul_zero, add_zero] at this
-    have huP : u.coeff P = 0 := hu.1.1 _ (by lia)
-    have hvk : v.coeff P ∈ 𝒜 (k + 1) := coeff_mem_of_mem_grade_add (by
-      simpa only [cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hv).1.2)
-    have he : (u + ∂ v).coeff P = z * v.coeff (P + 1) + dA (v.coeff P) := by
-      rw [coeff_add, Finsupp.add_apply, huP, zero_add,
-        coeff_evenPolynomialDifferential 𝒜 dA hz hd, add_comm]
-    refine ⟨v.coeff (P + 1), hdv, ?_, v.coeff P, hvk, he.symm⟩
-    rw [he] at hyk
-    simpa using sub_mem hyk (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := dA) hvk)
-  · rintro ⟨b, hb, hzb, c, hc, hy'⟩
-    obtain ⟨b', hb', hzb', hj⟩ := exists_homogeneous_mul_eq 𝒜 dA hz hb hzb
-    have hbg : monomial (P + 1) b' ∈ grade 𝒜 (d + 1) (P * (d + 1) + (k + 1)) := by
-      rcases hj with ⟨j, rfl, hj⟩ | ⟨-, rfl⟩
-      · have := monomial_mem_grade 𝒜 (d + 1) (P + 1) j hj
-        rwa [show j + (P + 1) * (d + 1) = P * (d + 1) + (d + j + 1) by ring] at this
-      · rw [monomial_zero]
-        exact zero_mem _
-    set v := monomial (P + 1) b' + monomial P c with hv
-    have hvg : v ∈ grade 𝒜 (d + 1) (P * (d + 1) + (k + 1)) :=
-      add_mem hbg (monomial_mem_grade_add hc)
-    have hdv (i : ℕ) (hi : P ≤ i) : (∂ v).coeff i = if i = P then y.coeff P else 0 := by
-      rw [coeff_evenPolynomialDifferential 𝒜 dA hz hd, hv, coeff_add, coeff_monomial,
-        coeff_monomial, Finsupp.add_apply, Finsupp.add_apply]
-      obtain rfl | rfl | hi : i = P ∨ i = P + 1 ∨ P + 1 < i := by lia
-      · rw [Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_same, Finsupp.single_eq_same,
-          Finsupp.single_eq_of_ne (by lia), zero_add, add_zero, ite_eq_left rfl, hzb',
-          ← hy', add_comm]
-      · rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by lia),
-          Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_of_ne (by lia), add_zero, hb',
-          add_zero, mul_zero, add_zero, ite_eq_right (by lia)]
-      · rw [Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_of_ne (by lia),
-          Finsupp.single_eq_of_ne (by lia), Finsupp.single_eq_of_ne (by lia), add_zero, map_zero,
-          mul_zero, add_zero, ite_eq_right (by lia)]
-    have hvX : v ∈ 𝒳 (-((P * (d + 1) + (k + 1) : ℕ) : ℤ)) := by
-      rwa [cohomologicalGrade_neg_natCast]
-    refine ⟨y - ∂ v, ⟨⟨?_, sub_mem hy.1.2 ?_⟩, ?_⟩, v, ⟨⟨?_, hvX⟩, ?_⟩, sub_add_cancel _ _⟩
-    · intro i hi
-      rw [coeff_sub, Finsupp.sub_apply, hdv i (by lia)]
-      split_ifs with h
-      · rw [h, sub_self]
-      · rw [hy.1.1 i (by lia), sub_zero]
-    · have := evenPolynomialDifferential_mem_cohomologicalGrade 𝒜 dA hz hdz hd _ v hvX
-      rwa [← hn, sub_add_cancel] at this
-    · rw [SetLike.mem_coe, Submodule.mem_comap, map_sub,
-        evenPolynomialDifferential_evenPolynomialDifferential 𝒜 dA hz hdz hd, sub_zero]
-      have := (mem_pageCycles.1 hy).2
-      rwa [show -(P : ℤ) + 2 = -(P : ℤ) + 1 + (2 - 1) by ring] at this
-    · exact add_mem (monomial_mem_coeffFiltration _ (by push_cast; lia) _)
-        (monomial_mem_coeffFiltration _ (by lia) _)
-    · intro i hi
-      rw [hdv i (by lia), ite_eq_right (by lia)]
+      ∃ b, dA b = 0 ∧ z * b ∈ 𝒜 k ∧ ∃ c ∈ 𝒜 (k + 1), z * b + dA c = y.coeff P :=
+  ⟨exists_of_mem_pageBoundaries_two 𝒜 dA hz hd P k hy, fun ⟨_, hb, hzb, _, hc, h⟩ ↦
+    mem_pageBoundaries_two_of_eq 𝒜 dA hz hdz hd P k hy hb hzb hc h⟩
 
 omit [IsDifferentialGradedAlgebra 𝒜 dA] in
 include hz hd in
@@ -455,7 +489,7 @@ theorem pageCycles_two_le_pageBoundaries {s P m : ℕ}
     intro i hi
     obtain rfl | hi : i = P ∨ P < i := by lia
     · exact hyP
-    · exact hy.1.1 i (by lia)
+    · exact (mem_pageCycles.1 hy).1.1 i (by lia)
 
 /-! ### Convergence -/
 
@@ -575,8 +609,8 @@ theorem ker_homologyMap_eq_mulClassRange {n : ℕ} (hn : n ≤ 2 * d + s) :
   have hn0 : -(n : ℤ) = -((0 * (d + 1) + n : ℕ) : ℤ) := by simp
   have hxZ : coeffEmbedding ((x : 𝒜 n) : A) ∈
       pageCycles ∂ 𝒳 Φ 2 (-((0 : ℕ) : ℤ)) (-(n : ℤ)) := by
-    refine ⟨⟨by simpa using hxΦ, by rwa [cohomologicalGrade_neg_natCast]⟩, ?_⟩
-    rw [SetLike.mem_coe, Submodule.mem_comap, evenPolynomialDifferential_inclusion,
+    refine mem_pageCycles.2 ⟨⟨by simpa using hxΦ, by rwa [cohomologicalGrade_neg_natCast]⟩, ?_⟩
+    rw [evenPolynomialDifferential_inclusion,
       gradeCycles.differential_coe, map_zero]
     exact zero_mem _
   have hcl : leadingClass 𝒜 dA hz hd 0 n hn0 ⟨_, hxZ⟩ = Submodule.Quotient.mk x :=
@@ -648,7 +682,7 @@ theorem secondPageClass_eq_zero_iff
     Φ antitone_coeffFiltration_neg
     (fun _ _ hx ↦ evenPolynomialDifferential_mem_coeffFiltration 𝒜 dA z R hx) zero_le_two y
 
-theorem neg_add_neg_eq (P k d : ℕ) :
+private theorem neg_add_neg_eq (P k d : ℕ) :
     -(P : ℤ) + -((P * d + k : ℕ) : ℤ) = -((P * (d + 1) + k : ℕ) : ℤ) := by
   push_cast; ring
 
@@ -670,7 +704,7 @@ noncomputable def secondPageZeroEquiv :
   ((secondPageClass 𝒜 dA hz hdz hd 0 k).quotKerEquivOfSurjective
     (secondPageClass_surjective 𝒜 dA hz hdz hd _ _)).symm ≪≫ₗ
     Submodule.quotEquivOfEq _ (LinearMap.ker (Submodule.mkQ (mulClassRange 𝒜 dA z k) ∘ₗ
-      leadingClass 𝒜 dA hz hd 0 k (neg_add_neg_eq 0 k d))) (by
+      leadingClass 𝒜 dA hz hd 0 k (by exact neg_add_neg_eq 0 k d))) (by
         ext y
         rw [LinearMap.mem_ker, LinearMap.mem_ker, secondPageClass_eq_zero_iff, LinearMap.comp_apply,
           Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
@@ -698,7 +732,7 @@ noncomputable def secondPageEquiv (hP : P ≠ 0) :
   ((secondPageClass 𝒜 dA hz hdz hd P k).quotKerEquivOfSurjective
     (secondPageClass_surjective 𝒜 dA hz hdz hd _ _)).symm ≪≫ₗ
     Submodule.quotEquivOfEq _ (LinearMap.ker
-      (leadingClassQuotient 𝒜 dA hz hdz hd P k (neg_add_neg_eq P k d) hP)) (by
+      (leadingClassQuotient 𝒜 dA hz hdz hd P k (by exact neg_add_neg_eq P k d) hP)) (by
         ext y
         rw [LinearMap.mem_ker, LinearMap.mem_ker, secondPageClass_eq_zero_iff,
           leadingClassQuotient_eq_zero_iff]) ≪≫ₗ
@@ -728,9 +762,8 @@ noncomputable def pageEquivSecondPage (hP : P ≤ 1) {q : ℕ} (hq : q ≤ (P + 
   have hZ (r : ℤ) (hr : 2 ≤ r) (y : EvenVariableAlgebra A) :
       y ∈ pageCycles ∂ 𝒳 Φ r (-(P : ℤ)) (-(P : ℤ) + -(q : ℤ)) ↔
         (y ∈ (Φ) (-(P : ℤ)) ∧ y ∈ 𝒳 (-(P : ℤ) + -(q : ℤ))) ∧ ∂ y = 0 := by
-    refine and_congr_right fun _ ↦ ?_
-    rw [SetLike.mem_coe, Submodule.mem_comap,
-      show (Φ) (-(P : ℤ) + r) = ⊥ from coeffFiltration_eq_bot R (by lia), Submodule.mem_bot]
+    have hbot : coeffFiltration R A (-(-(P : ℤ) + r)) = ⊥ := coeffFiltration_eq_bot R (by lia)
+    rw [mem_pageCycles, hbot, Submodule.mem_bot]
   pageEquiv (evenPolynomialDifferential_mem_cohomologicalGrade 𝒜 dA hz hdz hd)
     (fun _ x _ ↦ evenPolynomialDifferential_evenPolynomialDifferential 𝒜 dA hz hdz hd x)
     antitone_coeffFiltration_neg
@@ -838,6 +871,55 @@ theorem homologyLeadingClass_surjective {n : ℕ} (hn : n ≤ 2 * d + s) (hk : n
     (n := -(n : ℤ)) (by rw [hk, one_mul]) one_ne_zero a
   exact ⟨_, homologyLeadingClass_pageCyclesOneClass 𝒜 dA hz hdz hd k hs hn hk y⟩
 
+include hz hdz hd in
+private theorem pageCyclesOneClass_mem_range_homologyMap {n : ℕ}
+    {y : pageCycles ∂ 𝒳 Φ 2 (-((1 : ℕ) : ℤ)) (-(n : ℤ))}
+    (h : y.1 ∈ pageBoundaries ∂ 𝒳 Φ 2 (-((1 : ℕ) : ℤ)) (-(n : ℤ))) :
+    pageCyclesOneClass 𝒜 dA n y ∈ LinearMap.range (homologyMap 𝒜 dA d z n) := by
+  obtain ⟨u, hu, v, hv, huv⟩ := mem_pageBoundaries.1 h
+  have hun : u ∈ grade 𝒜 (d + 1) n := by
+    simpa only [cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hu).1.2
+  have hvn : v ∈ grade 𝒜 (d + 1) (n + 1) := by
+    simpa only [show -(n : ℤ) - 1 = -((n + 1 : ℕ) : ℤ) by push_cast; ring,
+      cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hv).1.2
+  have hdu : ∂ u = 0 := by
+    have h2 := ((mem_pageCycles_two_one_iff 𝒜 dA).1 y.2).2.2
+    rwa [← huv, map_add, evenPolynomialDifferential_evenPolynomialDifferential 𝒜 dA hz hdz hd,
+      add_zero] at h2
+  have he : pageCyclesOneClass 𝒜 dA n y =
+      Submodule.Quotient.mk (gradeCycles.ofMem (grade 𝒜 (d + 1)) ∂ u hun hdu) :=
+    (gradeHomology_mk_eq_mk_iff _ _ _ _).2 ⟨v, hvn, by
+      simp only [gradeCycles.coe_ofMem]
+      rw [← huv, add_sub_cancel_left]⟩
+  exact he ▸ mk_mem_range_homologyMap 𝒜 dA _ (by simpa using hu.1.1)
+
+include hz hdz hd hs in
+private theorem mem_pageBoundaries_two_of_pageCyclesOneClass_mem_range {n : ℕ}
+    (hn : n ≤ 2 * d + s) {y : pageCycles ∂ 𝒳 Φ 2 (-((1 : ℕ) : ℤ)) (-(n : ℤ))}
+    (h : pageCyclesOneClass 𝒜 dA n y ∈ LinearMap.range (homologyMap 𝒜 dA d z n)) :
+    y.1 ∈ pageBoundaries ∂ 𝒳 Φ 2 (-((1 : ℕ) : ℤ)) (-(n : ℤ)) := by
+  obtain ⟨x, hx⟩ := h
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  obtain ⟨w, hw, hwx⟩ := (homologyMap_mk_eq_mk_iff 𝒜 dA d z n x _).1 hx
+  rw [gradeCycles.coe_ofMem] at hwx
+  have hy : y.1 = coeffEmbedding ((x : 𝒜 n) : A) + ∂ (-w) := by
+    rw [map_neg, hwx]
+    abel
+  have hx0 : coeffEmbedding ((x : 𝒜 n) : A) ∈ coeffFiltration R A 0 :=
+    monomial_mem_coeffFiltration R le_rfl _
+  have hy1 := ((mem_pageCycles_two_one_iff 𝒜 dA).1 y.2).1
+  have hxZ : coeffEmbedding ((x : 𝒜 n) : A) ∈
+      pageCycles ∂ 𝒳 Φ 2 (-((1 : ℕ) : ℤ)) (-(n : ℤ)) :=
+    (mem_pageCycles_two_one_iff 𝒜 dA).2 ⟨coeffFiltration_mono R zero_le_one hx0,
+      (coeffEmbedding_mem_grade_iff 𝒜 (d + 1) n _).2 (gradeCycles.coe_mem x), by
+        rw [evenPolynomialDifferential_inclusion, gradeCycles.differential_coe, map_zero]⟩
+  rw [hy]
+  refine add_mem (mem_pageBoundaries_of_mem_succ antitone_coeffFiltration_neg hxZ
+      (by simpa using hx0))
+    (mem_pageBoundaries_two_of_eq_differential 𝒜 dA hz hdz hd 1 hs (by lia) (neg_mem hw) ?_)
+  rw [← sub_eq_iff_eq_add'.2 hy]
+  simpa using sub_mem hy1 (coeffFiltration_mono R zero_le_one hx0)
+
 /-- **The short exact sequences of [Avr98, Remark 6.1.6]**, the exactness at
 $H_n(A\langle x\rangle)$ for $d+1\le n\le2d+s$. -/
 theorem ker_homologyLeadingClass {n : ℕ} (hn : n ≤ 2 * d + s) (hk : n = d + 1 + k) :
@@ -847,48 +929,12 @@ theorem ker_homologyLeadingClass {n : ℕ} (hn : n ≤ 2 * d + s) (hk : n = d + 
   obtain ⟨y, rfl⟩ := pageCyclesOneClass_surjective 𝒜 dA hz hdz hd hs hn q
   have := isDifferentialGradedAlgebra_evenPolynomialDifferential 𝒜 dA hz hdz hd
   rw [LinearMap.mem_ker, homologyLeadingClass_pageCyclesOneClass, leadingClassQuotient_eq_zero_iff]
-  constructor
-  · intro h
-    obtain ⟨u, hu, v, hv, huv⟩ := mem_pageBoundaries.1 h
-    have hun : u ∈ grade 𝒜 (d + 1) n := by
-      simpa only [cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hu).1.2
-    have hvn : v ∈ grade 𝒜 (d + 1) (n + 1) := by
-      simpa only [show -(n : ℤ) - 1 = -((n + 1 : ℕ) : ℤ) by push_cast; ring,
-        cohomologicalGrade_neg_natCast] using (mem_pageCycles.1 hv).1.2
-    have hdu : ∂ u = 0 := by
-      have h2 := ((mem_pageCycles_two_one_iff 𝒜 dA).1 y.2).2.2
-      rwa [← huv, map_add, evenPolynomialDifferential_evenPolynomialDifferential 𝒜 dA hz hdz hd,
-        add_zero] at h2
-    have he : pageCyclesOneClass 𝒜 dA n y =
-        Submodule.Quotient.mk (gradeCycles.ofMem (grade 𝒜 (d + 1)) ∂ u hun hdu) :=
-      (gradeHomology_mk_eq_mk_iff _ _ _ _).2 ⟨v, hvn, by
-        simp only [gradeCycles.coe_ofMem]
-        rw [← huv, add_sub_cancel_left]⟩
-    exact he ▸ mk_mem_range_homologyMap 𝒜 dA _ (by simpa using hu.1.1)
-  · rintro ⟨x, hx⟩
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    obtain ⟨w, hw, hwx⟩ := (homologyMap_mk_eq_mk_iff 𝒜 dA d z n x _).1 hx
-    rw [gradeCycles.coe_ofMem] at hwx
-    have hy : y.1 = coeffEmbedding ((x : 𝒜 n) : A) + ∂ (-w) := by
-      rw [map_neg, hwx]
-      abel
-    have hx0 : coeffEmbedding ((x : 𝒜 n) : A) ∈ coeffFiltration R A 0 :=
-      monomial_mem_coeffFiltration R le_rfl _
-    have hy1 := ((mem_pageCycles_two_one_iff 𝒜 dA).1 y.2).1
-    have hxZ : coeffEmbedding ((x : 𝒜 n) : A) ∈
-        pageCycles ∂ 𝒳 Φ 2 (-((1 : ℕ) : ℤ)) (-(n : ℤ)) :=
-      (mem_pageCycles_two_one_iff 𝒜 dA).2 ⟨coeffFiltration_mono R zero_le_one hx0,
-        (coeffEmbedding_mem_grade_iff 𝒜 (d + 1) n _).2 (gradeCycles.coe_mem x), by
-          rw [evenPolynomialDifferential_inclusion, gradeCycles.differential_coe, map_zero]⟩
-    rw [hy]
-    refine add_mem (mem_pageBoundaries_of_mem_succ antitone_coeffFiltration_neg hxZ
-        (by simpa using hx0))
-      (mem_pageBoundaries_two_of_eq_differential 𝒜 dA hz hdz hd 1 hs (by lia) (neg_mem hw) ?_)
-    rw [← sub_eq_iff_eq_add'.2 hy]
-    simpa using sub_mem hy1 (coeffFiltration_mono R zero_le_one hx0)
+  exact ⟨pageCyclesOneClass_mem_range_homologyMap 𝒜 dA hz hdz hd,
+    mem_pageBoundaries_two_of_pageCyclesOneClass_mem_range 𝒜 dA hz hdz hd hs hn⟩
 
 include hz hdz hd in
-/-- The class of `z` is zero in $H(A\langle x\rangle)$. -/
+/-- The submodule $wH(A)$, for the class `w` of `z`, lies in the kernel of
+$H(A)\to H(A\langle x\rangle)$. -/
 theorem mulClassRange_le_ker_homologyMap (n : ℕ) :
     mulClassRange 𝒜 dA z n ≤ LinearMap.ker (homologyMap 𝒜 dA d z n) := by
   rcases lt_or_ge n d with hn | hn

@@ -14,8 +14,8 @@ hold for identity morphisms and for the zero kernel.
 
 * **Lemma 6.10** (`isTorIndependentSquare_cube_faces_of_isFlatHom`): its hypotheses are "`f₁`, `f₂`
   flat"; identities are flat (`AlgebraicSpace.isFlatHom_id`).
-  `nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom` exhibits the six faces of the identity
-  cube as tor-independent squares, so `IsTorIndependentSquare` is inhabited.
+  `nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom` exhibits two of the six faces of the
+  identity cube as tor-independent squares, so `IsTorIndependentSquare` is inhabited.
 * **Proposition 6.8** (`transformOver_preserves_dbCoh_of_isRelativelyPerfect`,
   `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`): over an affine, locally Noetherian base
   scheme `S`, the base space is Noetherian, its identity is proper, and the zero kernel on `S ×_S S`
@@ -70,6 +70,29 @@ hold for identity morphisms and for the zero kernel.
   `isFlatHom_and_isSurjective_id`).  A Noetherian algebraic space has an étale surjective chart from
   an affine scheme (`RelativelyPerfect.exists_affine_etale_chart`), so the hypotheses of
   `isNoetherianSpace_yonedaSpace_of_isEtale` and of the two `…_of_cover` lemmas are satisfiable.
+
+## Main results
+
+* `FourierMukai.Examples.nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom`: non-vacuity
+  of Lemma 6.10.
+* `FourierMukai.Examples.nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh`:
+  non-vacuity of Proposition 6.8.
+* `FourierMukai.Examples.nonVacuity_dbCohSupported_push_of_isProper`: non-vacuity of Lemma 6.12.
+* `FourierMukai.Examples.nonVacuity_transformOver_preserves_dbCoh_of_isZero`: non-vacuity of
+  condition (2) of Proposition 6.8 (the hypothesis of
+  `isRelativelyPerfect_of_transformOver_preserves_dbCoh`).
+* `FourierMukai.Examples.nonVacuity_isRelPerfOver_and_isZero_fibreTransform_of_notMem`:
+  non-vacuity of Lemma 6.13.
+* `FourierMukai.Examples.isFlatHom_and_isSurjective_id`: a faithfully flat morphism exists: the
+  identity of an algebraic space is flat and surjective on points.
+* `FourierMukai.Examples.nonVacuity_isRelPerfOver_of_baseChangeKernel`: non-vacuity of Proposition
+  6.15.
+* `FourierMukai.Examples.nonVacuity_fibreTransform_preserves_dbCoh_and_perf`: non-vacuity of Lemma
+  6.14 and of Theorem 6.16.
+
+## References
+
+* [GL26] Proposition 6.2, Lemmas 6.10, 6.12, 6.13, 6.14, Propositions 6.8, 6.15 and Theorem 6.16.
 -/
 
 universe u
@@ -83,11 +106,12 @@ open FourierMukai.IntegralTransform FourierMukai.Openness
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Non-vacuity of Lemma 6.10**: the six faces of the cube of identities of any algebraic
-space are tor-independent squares (identities are flat). -/
+/-- **Non-vacuity of Lemma 6.10**: for the cube of identities of any algebraic space, the face
+`X ×_X X` and one of the faces through `t'` are tor-independent squares (identities are flat). -/
 theorem nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom
     (X : AlgebraicSpaces B S hS) :
     IsTorIndependentSquare (pullback.fst (𝟙 X) (𝟙 X)) (pullback.snd (𝟙 X) (𝟙 X)) (𝟙 X) (𝟙 X) ∧
@@ -101,14 +125,13 @@ theorem nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom
 section
 
 variable (B S hS)
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- **Non-vacuity of Proposition 6.8**: over an affine, locally Noetherian base scheme, the base
 space `S'` is Noetherian, `𝟙 S'` is proper, every zero kernel on `S' ×_{S'} S'` is in `D_qc`,
 pseudo-coherent and `p₁`-perfect, and zero objects lie in `D^b_coh(S')`. -/
 theorem nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh [IsAffine S]
     [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       (∀ K : D B S hS (pullback (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS))), IsZero K →
@@ -116,20 +139,21 @@ theorem nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh [IsAffi
           RelativelyPerfect.IsRelativelyPerfect (pullback.fst (𝟙 (AlgebraicSpace.baseSpace B S hS))
             (𝟙 (AlgebraicSpace.baseSpace B S hS))) K) ∧
       ∀ A : D B S hS (AlgebraicSpace.baseSpace B S hS), IsZero A → DbCoh _ A :=
-  have h := setup_hypotheses_satisfiable B S hS hZ
-  ⟨h.1, h.2.1, fun K hK => ⟨(h.2.2.2.2.2 K hK).1, (h.2.2.2.2.2 K hK).2.1,
-    (h.2.2.2.2.2 K hK).2.2.2.1⟩, fun _ hA => DbCoh_of_isZero hA⟩
+  have h := setup_hypotheses_satisfiable B S hS
+  ⟨h.1, h.2.1, fun K hK ↦ ⟨(h.2.2.2.2.2 K hK).1, (h.2.2.2.2.2 K hK).2.1,
+    (h.2.2.2.2.2 K hK).2.2.2.1⟩, fun _ hA ↦ DbCoh_of_isZero hA⟩
 
 /-- **Non-vacuity of Lemma 6.12**: over an affine, locally Noetherian base scheme, `𝟙 S'` is a
 proper morphism to a Noetherian space, `Z = |S'|` is closed and zero objects lie in
 `D^b_{coh,Z}(S')`. -/
 theorem nonVacuity_dbCohSupported_push_of_isProper [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
-      @IsClosed (Pts (AlgebraicSpace.baseSpace B S hS)) (ptsTopology _) Set.univ ∧
+      IsClosed (Set.univ : Set (Pts (AlgebraicSpace.baseSpace B S hS))) ∧
       ∀ E : D B S hS (AlgebraicSpace.baseSpace B S hS), IsZero E → DbCohSupported _ Set.univ E :=
-  have h := setup_hypotheses_satisfiable B S hS hZ
-  ⟨h.1, h.2.1, @isClosed_univ _ (ptsTopology _), fun _ hE => dbCohSupported_of_isZero hE⟩
+  have h := setup_hypotheses_satisfiable B S hS
+  ⟨h.1, h.2.1, isClosed_univ,
+    fun _ hE ↦ dbCohSupported_of_isZero hE⟩
 
 end
 
@@ -155,11 +179,8 @@ theorem nonVacuity_isRelPerfOver_and_isZero_fibreTransform_of_notMem
 /-- **A faithfully flat morphism exists**: the identity of an algebraic space is flat
 and surjective on points. -/
 theorem isFlatHom_and_isSurjective_id (X : AlgebraicSpaces B S hS) :
-    IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom := by
-  refine ⟨AlgebraicSpace.isFlatHom_id X, ?_⟩
-  change Function.Surjective (pointsMap B S hS X.1 (𝟙 X.1))
-  rw [pointsMap_id]
-  exact Function.surjective_id
+    IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom :=
+  ⟨AlgebraicSpace.isFlatHom_id X, AlgebraicSpace.isSurjective_id X⟩
 
 /-- **Non-vacuity of Proposition 6.15**: for a zero kernel `K` and every `t : T ⟶ S'`,
 `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)` and `L(t')^*K` is zero, hence relatively perfect over

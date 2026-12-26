@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic
-import FourierMukai.ForStacks.AlgebraicGeometry.Properties.RegularBaseChange
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic
+public import FourierMukai.ForStacks.AlgebraicGeometry.Properties.RegularBaseChange
 
 /-!
 # The regular plane cubic after an inseparable field extension
@@ -26,7 +28,7 @@ cube.  The base change to `L` of the plane cubic `T₁²T₀ - T₂³ + aT₀³ 
 * [Stacks Project, Tag 0CD1](https://stacks.math.columbia.edu/tag/0CD1)
 -/
 
-noncomputable section
+public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
 open Stacks.ProjectiveChart Stacks.AlgebraicGeometry.ProjPolyChart

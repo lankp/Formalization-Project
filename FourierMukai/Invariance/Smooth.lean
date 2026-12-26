@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Smooth
-import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
-import FourierMukai.Equivalence.DescentAscent
-import FourierMukai.Equivalence.Induced
-import FourierMukai.Invariance.FourierMukaiKernel
-import FourierMukai.Invariance.RelativelyPerfectFree
-import FourierMukai.Openness.PartnersEquivalence
-import FourierMukai.Perfectness.RegularCriterion
+module
+
+public import FourierMukai.AlgebraicSpace.Smooth
+public import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
+public import FourierMukai.Equivalence.DescentAscent
+public import FourierMukai.Equivalence.Induced
+public import FourierMukai.Invariance.FourierMukaiKernel
+public import FourierMukai.Invariance.RelativelyPerfectFree
+public import FourierMukai.Openness.PartnersEquivalence
+public import FourierMukai.Perfectness.RegularCriterion
 
 /-!
 # Smoothness of Fourier–Mukai partners
@@ -33,6 +35,8 @@ Let `f₁ : Y₁ ⟶ S'` and `f₂ : Y₂ ⟶ S'` be proper flat morphisms of No
 * [GL26b, Proposition 5.7]
 * [GL26, Remark 2.7, Corollary 6.18, Lemma 10.9, Remark 10.10 and Theorem 10.13]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
@@ -68,25 +72,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 define an equivalence `Φ_E`.  For every `t : T ⟶ S'` from a Noetherian algebraic space, the derived
 pullback of `E` to `Y₁ ×_{S'} Y₂ ×_{S'} T` is relatively perfect over each `Y_i ×_{S'} T`
 ([GL26, Remark 2.7 and Corollary 6.18]); in particular it lies in `Dᵇ_coh`. -/
-theorem isRelPerfOver_and_dbCoh_baseChangeKernel {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem isRelPerfOver_and_dbCoh_baseChangeKernel
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (h : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E))
-    (hT : IsNoetherianSpace hZ T) (t : T ⟶ S') :
+    (hT : IsNoetherianSpace T) (t : T ⟶ S') :
     (IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
       (IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
       IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
         (IntegralTransform.baseChangeKernel f₁ f₂ t E)) ∧
       DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ t E) := by
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂
-    (BaseChange.isProperHom_snd hf₁)
-  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn hZ
-    f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ E
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hE.1.2 hE.2) (.inr (.inr (.inl h)))
+  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hE h
   obtain ⟨hc₁, hc₂⟩ :=
-    BaseChange.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace hZ
+    BaseChange.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace
       f₁ f₂ t hS' hT hf₁ hf₂
   have hT₁ := hc₁ hfl₂ E hE.1.2 h₁
   exact ⟨⟨hT₁, hc₂ hfl₁ E hE.1.2 h₂⟩, RelativelyPerfect.dbqc_of_isRelativelyPerfect _ hT₁,
@@ -95,56 +93,50 @@ theorem isRelPerfOver_and_dbCoh_baseChangeKernel {hZ : B.Contains (⊤_ Scheme.{
 /-- In the situation of `isRelPerfOver_and_dbCoh_baseChangeKernel`, if `t : T ⟶ S'` is quasi-affine,
 then the transform of the derived pullback of `E` restricts to equivalences on `D_qc`, on `Dᵇ_coh`
 and on `Perf` ([GL26, Lemma 10.9 and Theorem 10.13]). -/
-theorem isEquivalenceOn_fibreTransform {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem isEquivalenceOn_fibreTransform
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (h : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E))
-    (hT : IsNoetherianSpace hZ T) (t : T ⟶ S') (ht : AlgebraicSpace.IsQuasiAffineHom t) :
+    (hT : IsNoetherianSpace T) (t : T ⟶ S') (ht : AlgebraicSpace.IsQuasiAffineHom t) :
     IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ t E) ∧
       IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t E) ∧
         IsEquivalenceOn (Perf _) (Perf _) (IntegralTransform.fibreTransform f₁ f₂ t E) := by
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂
-    (BaseChange.isProperHom_snd hf₁)
-  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn hZ
-    f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ E
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hE.1.2 hE.2) (.inr (.inr (.inl h)))
-  have hbT := ((Equivalence.tfae_descentAscent hZ f₁ f₂ hS' hf₁ hfl₁ hf₂
+  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hE h
+  have hbT := ((Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁ hf₂
     hfl₂ E hE.1.2 hE.2 h₁ h₂ true).out 1 2).1 h
   replace hbT := hbT T t hT ht
   obtain ⟨⟨hT₁, hT₂⟩, hET⟩ :=
     isRelPerfOver_and_dbCoh_baseChangeKernel hS' hf₁ hfl₁ hf₂ hfl₂ hE h hT t
   have hp₁ : IsProperHom (pullback.snd f₁ t) := BaseChange.isProperHom_snd hf₁
   have hp₂ : IsProperHom (pullback.snd f₂ t) := BaseChange.isProperHom_snd hf₂
-  have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf hZ _ _ hT
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hT hp₁)
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hT hp₂) hp₁ hp₂ _ hET hT₁ hT₂ true
+  have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf _ _ hT
+    (BaseChange.isNoetherianSpace_of_isProperHom _ hT hp₁)
+    (BaseChange.isNoetherianSpace_of_isProperHom _ hT hp₂) hp₁ hp₂ _ hET hT₁ hT₂ true
   exact ⟨(htfae.out 1 2).2 hbT, hbT, (htfae.out 2 3).1 hbT⟩
 
 /-- In the situation of `isEquivalenceOn_fibreTransform`, if `Y₁ ×_{S'} T` is regular, then so is
 `Y₂ ×_{S'} T`: the equality `Perf = Dᵇ_coh` ([GL26b, Lemma 5.6]) passes from the first to the second
 along the equivalences. -/
-theorem isRegularSpace_pullback_of_isRegularSpace_pullback {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem isRegularSpace_pullback_of_isRegularSpace_pullback
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (h : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E))
-    (hT : IsNoetherianSpace hZ T) (t : T ⟶ S') (ht : AlgebraicSpace.IsQuasiAffineHom t)
+    (hT : IsNoetherianSpace T) (t : T ⟶ S') (ht : AlgebraicSpace.IsQuasiAffineHom t)
     (hreg : IsRegularSpace (pullback f₁ t)) :
     IsRegularSpace (pullback f₂ t) := by
   obtain ⟨-, hb, hperf⟩ := isEquivalenceOn_fibreTransform hS' hf₁ hfl₁ hf₂ hfl₂ hE h hT t ht
   have h₁ := (Perfectness.isRegularSpace_iff_perf_eq_dbCoh
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ t) hT
+    (BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₁ t) hT
       (BaseChange.isProperHom_snd hf₁))).1 hreg
   exact Perfectness.isRegularSpace_of_dbCoh_le_perf
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₂ t) hT
+    (BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₂ t) hT
       (BaseChange.isProperHom_snd hf₂))
     (le_of_isEquivalenceOn hb hperf.1 h₁.ge)
 
 /-- One direction of `isSmoothHom_iff_of_isFourierMukaiKernel`: if `f₁` is smooth, then `f₂` is
 smooth. -/
-theorem isSmoothHom_of_isFourierMukaiKernel {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem isSmoothHom_of_isFourierMukaiKernel
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)}
     (hE : IsFourierMukaiKernel f₁ f₂ E) (hsm : IsSmoothHom f₁) : IsSmoothHom f₂ := by
   have hfp : IsLocallyOfFinitePresentationHom f₂ :=
@@ -160,7 +152,7 @@ theorem isSmoothHom_of_isFourierMukaiKernel {hZ : B.Contains (⊤_ Scheme.{u})}
     rwa [AlgebraicSpace.hom_ofHom] at h
   have hreg := isRegularSpace_pullback_of_isRegularSpace_pullback hS' hf₁ hfl₁ hf₂ hfl₂ hE.dbCoh
     hE.isEquivalenceOn
-    (BaseChange.isNoetherianSpace_space hZ (AlgebraicSpace.ofHom (t ≫ x.hom))) (t ≫ x.hom) ht
+    (BaseChange.isNoetherianSpace_space (AlgebraicSpace.ofHom (t ≫ x.hom))) (t ≫ x.hom) ht
     (AlgebraicSpace.isRegularSpace_of_isSmoothHom _ (AlgebraicSpace.isSmoothHom_pullback_snd f₁
       (t ≫ x.hom) hsm))
   exact hasEtaleLocalProperty_of_iso B S hS _
@@ -177,8 +169,8 @@ smooth.
 
 The spaces `Y_i` are Noetherian because they are proper over `S'`. -/
 @[paper GL26b "prop:smoothness"]
-theorem isSmoothHom_iff_of_isFourierMukaiKernel {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem isSmoothHom_iff_of_isFourierMukaiKernel
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)}
     (hE : IsFourierMukaiKernel f₁ f₂ E) : IsSmoothHom f₁ ↔ IsSmoothHom f₂ := by
   obtain ⟨E', hE'⟩ := (exists_isFourierMukaiKernel_iff_areFourierMukaiPartners hS' hf₂ hf₁).2

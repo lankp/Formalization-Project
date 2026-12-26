@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleCompositionUnit
-import FourierMukai.CompleteIntersection.DiagonalExtension
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorExtend
-import StacksFrontier.Homology.Tor.DerivedExtensionScalarsComp
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleCompositionUnit
+public import FourierMukai.CompleteIntersection.DiagonalExtension
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorExtend
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalarsComp
 
 /-!
 # Extension of scalars of bimodules as a two-sided tensor product
@@ -30,6 +32,8 @@ Lemma 5.2]).  Here `S` is an `(S, R)`-bimodule on the left and an `(R, S)`-bimod
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.2.
 -/
+
+@[expose] public section
 
 open CategoryTheory CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
 
@@ -71,6 +75,20 @@ def extendLeft : R ⊗[k] C →ₐ[k] S ⊗[k] C :=
 def leftActionTriple : S ⊗[k] (R ⊗[k] C) →ₐ[k] S ⊗[k] C :=
   Algebra.TensorProduct.productMap Algebra.TensorProduct.includeLeft (extendLeft k R S C)
 
+@[simp]
+lemma leftAction_tmul (s : S) (r : R) : leftAction k R S (s ⊗ₜ[k] r) = s * algebraMap R S r :=
+  rfl
+
+@[simp]
+lemma extendLeft_tmul (r : R) (c : C) :
+    extendLeft k R S C (r ⊗ₜ[k] c) = algebraMap R S r ⊗ₜ[k] c :=
+  rfl
+
+@[simp]
+lemma leftActionTriple_tmul (s : S) (r : R) (c : C) :
+    leftActionTriple k R S C (s ⊗ₜ[k] (r ⊗ₜ[k] c)) = (s * algebraMap R S r) ⊗ₜ[k] c := by
+  simp [leftActionTriple]
+
 lemma leftActionTriple_comp_tripleRight :
     (leftActionTriple k R S C).toRingHom.comp (tripleRight k S R C).toRingHom =
       (extendLeft k R S C).toRingHom :=
@@ -80,7 +98,7 @@ lemma leftActionTriple_comp_tripleRight :
 lemma leftActionTriple_comp_tripleOuter :
     (leftActionTriple k R S C).toRingHom.comp (tripleOuter k S R C).toRingHom = RingHom.id _ :=
   congrArg AlgHom.toRingHom (show (leftActionTriple k R S C).comp (tripleOuter k S R C) =
-    AlgHom.id k _ from by ext <;> simp [leftActionTriple, tripleOuter, extendLeft])
+    AlgHom.id k _ from by ext <;> simp)
 
 lemma isPushout_extendLeft :
     IsPushout (CommRingCat.ofHom (algebraMap R S)) (CommRingCat.ofHom (inl R C))
@@ -92,13 +110,13 @@ lemma isPushout_extendLeft :
       CommRingCat.ofHom (inr S C) :=
     CommRingCat.hom_ext (congrArg AlgHom.toRingHom (show (extendLeft k R S C).comp
       (Algebra.TensorProduct.includeRight) = Algebra.TensorProduct.includeRight from by
-        ext; simp [extendLeft]))
+        ext; simp))
   refine IsPushout.of_left (h₁₁ := CommRingCat.ofHom (algebraMap k R))
     (v₁₁ := CommRingCat.ofHom (algebraMap k C)) (h₂₁ := CommRingCat.ofHom (inr R C)) ?_ ?_
       (CommRingCat.isPushout_tensorProduct k R C)
   · rw [h₁, h₂]
     exact CommRingCat.isPushout_tensorProduct k S C
-  · exact CommRingCat.hom_ext (RingHom.ext fun r ↦ by simp [extendLeft])
+  · exact CommRingCat.hom_ext (RingHom.ext fun r ↦ by simp)
 
 /-- The ring `S ⊗[k] C` is the pushout of `S ⊗[k] R → S` and `S ⊗[k] R → S ⊗[k] R ⊗[k] C`. -/
 lemma isPushout_leftActionTriple :
@@ -107,7 +125,7 @@ lemma isPushout_leftActionTriple :
       (CommRingCat.ofHom (leftActionTriple k R S C).toRingHom) := by
   have h₁ : CommRingCat.ofHom (inr S R) ≫ CommRingCat.ofHom (leftAction k R S).toRingHom =
       CommRingCat.ofHom (algebraMap R S) :=
-    CommRingCat.hom_ext (RingHom.ext fun r ↦ by simp [leftAction])
+    CommRingCat.hom_ext (RingHom.ext fun r ↦ by simp)
   have h₂ : CommRingCat.ofHom (tripleRight k S R C).toRingHom ≫
       CommRingCat.ofHom (leftActionTriple k R S C).toRingHom =
         CommRingCat.ofHom (extendLeft k R S C).toRingHom :=
@@ -120,7 +138,7 @@ lemma isPushout_leftActionTriple :
   · refine CommRingCat.hom_ext (congrArg AlgHom.toRingHom (show
       (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := S) (B := C)).comp
         (leftAction k R S) = (leftActionTriple k R S C).comp (tripleLeft k S R C) from ?_))
-    ext <;> simp [leftAction, leftActionTriple, tripleLeft, extendLeft]
+    ext <;> simp
 
 /-- The `(S, R)`-bimodule `S`, in degree `0` of `D(S ⊗[k] R)`. -/
 def leftBimodule : DerivedCategory (ModuleCat.{u} (S ⊗[k] R)) :=
@@ -156,17 +174,31 @@ def extendRight : C ⊗[k] R →ₐ[k] C ⊗[k] S :=
 def rightActionTriple : C ⊗[k] (R ⊗[k] S) →ₐ[k] C ⊗[k] S :=
   Algebra.TensorProduct.map (AlgHom.id k C) (rightAction k R S)
 
+@[simp]
+lemma rightAction_tmul (r : R) (s : S) : rightAction k R S (r ⊗ₜ[k] s) = algebraMap R S r * s :=
+  rfl
+
+@[simp]
+lemma extendRight_tmul (c : C) (r : R) :
+    extendRight k R S C (c ⊗ₜ[k] r) = c ⊗ₜ[k] algebraMap R S r :=
+  rfl
+
+@[simp]
+lemma rightActionTriple_tmul (c : C) (x : R ⊗[k] S) :
+    rightActionTriple k R S C (c ⊗ₜ[k] x) = c ⊗ₜ[k] rightAction k R S x :=
+  rfl
+
 lemma rightActionTriple_comp_tripleLeft :
     (rightActionTriple k R S C).toRingHom.comp (tripleLeft k C R S).toRingHom =
       (extendRight k R S C).toRingHom :=
   congrArg AlgHom.toRingHom (show (rightActionTriple k R S C).comp (tripleLeft k C R S) =
     extendRight k R S C from by
-      ext <;> simp [rightActionTriple, tripleLeft, extendRight, rightAction])
+      ext <;> simp)
 
 lemma rightActionTriple_comp_tripleOuter :
     (rightActionTriple k R S C).toRingHom.comp (tripleOuter k C R S).toRingHom = RingHom.id _ :=
   congrArg AlgHom.toRingHom (show (rightActionTriple k R S C).comp (tripleOuter k C R S) =
-    AlgHom.id k _ from by ext <;> simp [rightActionTriple, tripleOuter, rightAction])
+    AlgHom.id k _ from by ext <;> simp)
 
 /-- The ring `C ⊗[k] S` is the pushout of `R ⊗[k] S → S` and `R ⊗[k] S → C ⊗[k] R ⊗[k] S`. -/
 lemma isPushout_rightActionTriple :
@@ -179,14 +211,14 @@ lemma isPushout_rightActionTriple :
   have h₂ : CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom (R := k)) ≫
       CommRingCat.ofHom (rightActionTriple k R S C).toRingHom =
         CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom (R := k)) :=
-    CommRingCat.hom_ext (RingHom.ext fun c ↦ by simp [rightActionTriple])
+    CommRingCat.hom_ext (RingHom.ext fun c ↦ by simp)
   refine IsPushout.of_left (h₁₁ := CommRingCat.ofHom (algebraMap k (R ⊗[k] S)))
     (v₁₁ := CommRingCat.ofHom (algebraMap k C))
     (h₂₁ := CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom (R := k) (A := C)
       (B := R ⊗[k] S))) ?_ ?_ (CommRingCat.isPushout_tensorProduct k C (R ⊗[k] S)).flip
   · rw [h₁, h₂]
     exact (CommRingCat.isPushout_tensorProduct k C S).flip
-  · exact CommRingCat.hom_ext (RingHom.ext fun z ↦ by simp [rightActionTriple, tripleRight])
+  · exact CommRingCat.hom_ext (RingHom.ext fun z ↦ by simp)
 
 /-- The `(R, S)`-bimodule `S`, in degree `0` of `D(R ⊗[k] S)`. -/
 def rightBimodule : DerivedCategory (ModuleCat.{u} (R ⊗[k] S)) :=
@@ -223,7 +255,7 @@ lemma extendRight_comp_extendLeft :
     (extendRight k R S S).toRingHom.comp (extendLeft k R S R).toRingHom = tensorSquareMap k R S :=
   congrArg AlgHom.toRingHom (show (extendRight k R S S).comp (extendLeft k R S R) =
     Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R S) (IsScalarTower.toAlgHom k R S) from by
-      ext <;> simp [extendRight, extendLeft])
+      ext <;> simp)
 
 /-- **The extension of scalars of bimodules as a two-sided tensor product.**  For `R` and `S` flat
 over `k` and `P` in `D(R ⊗[k] R)`, the derived extension of scalars of `P` along

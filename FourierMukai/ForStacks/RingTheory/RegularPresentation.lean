@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Localization.Algebra
-import Mathlib.RingTheory.RegularLocalRing.Polynomial
-import StacksFrontier.RingTheory.CompleteIntersection.LocalRing
-import StacksFrontier.RingTheory.RegularRing.Defs
-import StacksFrontier.RingTheory.Sequence.Regular.Basic
+module
+
+public import Mathlib.RingTheory.Localization.Algebra
+public import Mathlib.RingTheory.RegularLocalRing.Polynomial
+public import StacksFrontier.RingTheory.CompleteIntersection.LocalRing
+public import StacksFrontier.RingTheory.RegularRing.Defs
+public import StacksFrontier.RingTheory.Sequence.Regular.Basic
 
 /-!
 # Regular presentations of global complete intersections over a field
@@ -31,6 +33,8 @@ polynomial ring, but it is regular in a principal localization `k[x₁, …, x�
 * [Stacks Project, Tags 00S9, 00SC, 061L](https://stacks.math.columbia.edu)
 -/
 
+public section
+
 universe u
 
 open RingTheory.Sequence
@@ -46,6 +50,28 @@ theorem RingTheory.Sequence.isRegular_localizedModule_iff {R : Type*} [CommRing 
 namespace IsGlobalCompleteIntersection
 
 variable {k : Type*} [Field k] {S : Type*} [CommRing S] [Algebra k S]
+
+private theorem localKrullDim_eq_natCast_sub [Algebra.FiniteType k S] {n c : ℕ}
+    (f : Fin c → MvPolynomial (Fin n) k)
+    (e : S ≃ₐ[k] MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range f))
+    (hdim : ringKrullDim S = ((n - c : ℕ) : WithBot ℕ∞)) (x : PrimeSpectrum S) :
+    TopologicalSpace.localKrullDim (PrimeSpectrum S) x = ((n - c : ℕ) : WithBot ℕ∞) := by
+  have hne (g : S) (hg : g ∉ x.asIdeal) : ¬ Subsingleton (Localization.Away g) := fun h ↦ by
+    obtain ⟨m, hm⟩ : (0 : S) ∈ Submonoid.powers g :=
+      (IsLocalization.subsingleton_iff (S := Localization.Away g)).1 h
+    have hm' : g ^ m ∈ x.asIdeal := by
+      rw [show g ^ m = 0 from hm]
+      exact x.asIdeal.zero_mem
+    exact hg (x.isPrime.mem_of_pow_mem m hm')
+  refine le_antisymm ?_ (le_iInf fun U ↦ le_iInf fun hU ↦ le_iInf fun hx ↦ ?_)
+  · exact (PrimeSpectrum.localKrullDim_le_ringKrullDim_of_notMem x (g := 1)
+      x.isPrime.one_notMem (Localization.Away (1 : S))).trans
+        (gci_localization_dim k S 1 n c f e hdim (hne 1 x.isPrime.one_notMem)).le
+  · obtain ⟨_, ⟨g, rfl⟩, hxg, hgU⟩ :=
+      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx hU
+    exact (gci_localization_dim_ge k S g n c f e (hne g hxg)).trans
+      ((PrimeSpectrum.ringKrullDim_le_topologicalKrullDim_basicOpen g
+        (Localization.Away g)).trans (topologicalKrullDim_le_of_subset hgU))
 
 /-- Let `S ≅ k[x₁, …, xₙ]/(f₁, …, f_c)` be a presentation of an algebra over a field with
 `dim S = n - c`.  For a prime `q` of `S` with inverse image `q'` in the polynomial ring,
@@ -64,24 +90,7 @@ theorem height_comap_eq_height_add {n c : ℕ} (f : Fin c → MvPolynomial (Fin 
   have : Algebra.FiniteType k S := Algebra.FiniteType.of_surjective π hπ
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
   let x : PrimeSpectrum S := ⟨q, inferInstance⟩
-  have hne (g : S) (hg : g ∉ q) : ¬ Subsingleton (Localization.Away g) := fun h ↦ by
-    obtain ⟨m, hm⟩ : (0 : S) ∈ Submonoid.powers g :=
-      (IsLocalization.subsingleton_iff (S := Localization.Away g)).1 h
-    have hm' : g ^ m ∈ q := by
-      rw [show g ^ m = 0 from hm]
-      exact q.zero_mem
-    exact hg (‹q.IsPrime›.mem_of_pow_mem m hm')
-  have hloc : TopologicalSpace.localKrullDim (PrimeSpectrum S) x =
-      ((n - c : ℕ) : WithBot ℕ∞) := by
-    refine le_antisymm ?_ (le_iInf fun U ↦ le_iInf fun hU ↦ le_iInf fun hx ↦ ?_)
-    · exact (PrimeSpectrum.localKrullDim_le_ringKrullDim_of_notMem x (g := 1)
-        ‹q.IsPrime›.one_notMem (Localization.Away (1 : S))).trans
-          (gci_localization_dim k S 1 n c f e hdim (hne 1 ‹q.IsPrime›.one_notMem)).le
-    · obtain ⟨_, ⟨g, rfl⟩, hxg, hgU⟩ :=
-        PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx hU
-      exact (gci_localization_dim_ge k S g n c f e (hne g hxg)).trans
-        ((PrimeSpectrum.ringKrullDim_le_topologicalKrullDim_basicOpen g
-          (Localization.Away g)).trans (topologicalKrullDim_le_of_subset hgU))
+  have hloc := localKrullDim_eq_natCast_sub f e hdim x
   have key := PrimeSpectrum.localKrullDim_add_height_comap_eq_natCard_add_height k π hπ x
   obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.1
     (Ideal.height_ne_top_of_isPrime (I := (PrimeSpectrum.comap π.toRingHom x).asIdeal))
@@ -92,6 +101,45 @@ theorem height_comap_eq_height_add {n c : ℕ} (f : Fin c → MvPolynomial (Fin 
   change (PrimeSpectrum.comap π.toRingHom x).asIdeal.height = _
   rw [← ha, ← hb]
   exact_mod_cast (by lia : a = b + c)
+
+private theorem exists_generators_ker_eq_ofList {n c : ℕ} (f : Fin c → MvPolynomial (Fin n) k)
+    (e : S ≃ₐ[k] MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range f)) (hc : c ≤ n)
+    (hdim : ringKrullDim S = ((n - c : ℕ) : WithBot ℕ∞)) (q : Ideal S) [q.IsPrime] :
+    ∃ P : Algebra.Generators k S (Fin n), Ideal.ofList (List.ofFn f) = P.ker ∧
+      (q.comap (algebraMap P.Ring S)).height = q.height + c := by
+  let π : MvPolynomial (Fin n) k →ₐ[k] S := e.symm.toAlgHom.comp
+    (Ideal.Quotient.mkₐ k (Ideal.span (Set.range f)))
+  have hπ : Function.Surjective π := e.symm.surjective.comp (Ideal.Quotient.mkₐ_surjective k _)
+  let P : Algebra.Generators k S (Fin n) := Algebra.Generators.ofAlgHom π hπ
+  have hP : algebraMap P.Ring S = π.toRingHom := by
+    have hP' : IsScalarTower.toAlgHom k P.Ring S = π := MvPolynomial.algHom_ext fun i ↦
+      (P.algebraMap_apply (MvPolynomial.X i)).trans (MvPolynomial.aeval_X _ i)
+    exact congrArg AlgHom.toRingHom hP'
+  refine ⟨P, ?_, by
+    rw [hP]
+    exact height_comap_eq_height_add f e hc hdim q⟩
+  have h1 : P.ker = RingHom.ker π.toRingHom :=
+    congrArg RingHom.ker hP
+  rw [h1, Ideal.ofList_ofFn]
+  ext p
+  simp [π, Ideal.Quotient.eq_zero_iff_mem]
+
+/-- A surjection `A → S` of `k`-algebras induces a surjection of the localizations away from `g`,
+whose kernel is generated by the kernel of `A → S`. -/
+private theorem exists_algHom_away (k : Type*) [CommRing k] {A S : Type*} [CommRing A]
+    [Algebra k A] [CommRing S] [Algebra k S] [Algebra A S] [IsScalarTower k A S]
+    (h : Function.Surjective (algebraMap A S)) (g : A) :
+    ∃ φ : Localization.Away g →ₐ[k] Localization.Away (algebraMap A S g),
+      Function.Surjective φ ∧ RingHom.ker φ =
+        (RingHom.ker (algebraMap A S)).map (algebraMap A (Localization.Away g)) := by
+  have : IsLocalization (Submonoid.map (algebraMap A S) (Submonoid.powers g))
+      (Localization.Away (algebraMap A S g)) := by
+    rw [Submonoid.map_powers]
+    infer_instance
+  exact ⟨Localization.awayMapₐ (IsScalarTower.toAlgHom k A S) g,
+    IsLocalization.map_surjective_of_surjective (Submonoid.powers g) (Localization.Away g)
+      (Localization.Away (algebraMap A S g)) h,
+    IsLocalization.ker_map (Localization.Away (algebraMap A S g)) (algebraMap A S) rfl⟩
 
 /-- **[Lan26l, §2.4]**.  Let `S` be a global complete intersection over a field `k` and `q` a
 prime of `S`.  Then there are `g ∉ q`, a regular `k`-algebra `B` of finite type, a surjection of
@@ -111,27 +159,8 @@ theorem exists_away_regularPresentation {k : Type u} [Field k] {S : Type u} [Com
       Function.Surjective φ ∧ IsRegular B fs ∧ Ideal.ofList fs = RingHom.ker φ := by
   rcases hS with hsub | ⟨n, c, f, e, hc, hdim⟩
   · exact (‹q.IsPrime›.one_notMem (by rw [Subsingleton.elim (1 : S) 0]; exact q.zero_mem)).elim
-  let π : MvPolynomial (Fin n) k →ₐ[k] S := e.symm.toAlgHom.comp
-    (Ideal.Quotient.mkₐ k (Ideal.span (Set.range f)))
-  have hπ : Function.Surjective π := e.symm.surjective.comp (Ideal.Quotient.mkₐ_surjective k _)
-  let P : Algebra.Generators k S (Fin n) := Algebra.Generators.ofAlgHom π hπ
-  have hP : algebraMap P.Ring S = π.toRingHom := by
-    have hP' : IsScalarTower.toAlgHom k P.Ring S = π := MvPolynomial.algHom_ext fun i ↦
-      (P.algebraMap_apply (MvPolynomial.X i)).trans (MvPolynomial.aeval_X _ i)
-    exact congrArg AlgHom.toRingHom hP'
+  obtain ⟨P, hxs, hQ⟩ := exists_generators_ker_eq_ofList f e hc hdim q
   let Q : Ideal P.Ring := q.comap (algebraMap P.Ring S)
-  have hQ : Q.height = q.height + c := by
-    simp only [Q, hP]
-    exact height_comap_eq_height_add f e hc hdim q
-  have hxs : Ideal.ofList (List.ofFn f) = P.ker := by
-    have h1 : P.ker = RingHom.ker π.toRingHom := by
-      rw [← hP]
-      rfl
-    have h2 : Ideal.ofList (List.ofFn f) = Ideal.span (Set.range f) := by
-      simp [Ideal.ofList, Set.range]
-    rw [h1, h2]
-    ext p
-    simp [π, Ideal.Quotient.eq_zero_iff_mem]
   have hregQ : IsRegular (Localization.AtPrime Q)
       ((List.ofFn f).map (algebraMap P.Ring (Localization.AtPrime Q))) :=
     (Algebra.Generators.spanFinrank_ker_map_le_iff_exists_isRegular k S P q c hQ
@@ -146,27 +175,9 @@ theorem exists_away_regularPresentation {k : Type u} [Field k] {S : Type u} [Com
   have : Algebra.FiniteType k B := Algebra.FiniteType.trans (S := P.Ring) inferInstance
     inferInstance
   have : IsRegularRing B := isRegularRing_of_isLocalization (Submonoid.powers g)
-  let g' : S := algebraMap P.Ring S g
-  have : IsLocalization (Submonoid.map (algebraMap P.Ring S) (Submonoid.powers g))
-      (Localization.Away g') := by
-    rw [Submonoid.map_powers]
-    infer_instance
-  let φ₀ : B →+* Localization.Away g' :=
-    IsLocalization.map (Localization.Away g') (algebraMap P.Ring S)
-      (Submonoid.powers g).le_comap_map
-  have hφ₀ : Function.Surjective φ₀ :=
-    IsLocalization.map_surjective_of_surjective (Submonoid.powers g) B
-      (Localization.Away g') P.algebraMap_surjective
-  have hker : RingHom.ker φ₀ = P.ker.map (algebraMap P.Ring B) :=
-    IsLocalization.ker_map (Localization.Away g') (algebraMap P.Ring S) rfl
-  let φ : B →ₐ[k] Localization.Away g' :=
-    { φ₀ with
-      commutes' := fun a ↦ by
-        rw [IsScalarTower.algebraMap_apply k P.Ring B]
-        exact (IsLocalization.map_eq _ _).trans (by
-          rw [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]) }
-  exact ⟨g', hg, B, inferInstance, inferInstance, inferInstance, inferInstance, φ,
-    (List.ofFn f).map (algebraMap P.Ring B), hφ₀, hreg,
+  obtain ⟨φ, hφ, hker⟩ := exists_algHom_away k P.algebraMap_surjective g
+  exact ⟨_, hg, B, inferInstance, inferInstance, inferInstance, inferInstance, φ,
+    (List.ofFn f).map (algebraMap P.Ring B), hφ, hreg,
     ((Ideal.map_ofList _ _).symm.trans (congrArg _ hxs)).trans hker.symm⟩
 
 end IsGlobalCompleteIntersection

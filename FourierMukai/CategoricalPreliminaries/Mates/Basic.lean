@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Adjunction.Mates
-import FourierMukai.CategoricalPreliminaries.Defs
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # The right mate of a natural transformation
@@ -23,7 +25,7 @@ For adjunctions `adj : F ⊣ G` and `adj' : F' ⊣ G'`, a natural transformation
 ## Main definitions
 
 * `FourierMukai.CategoricalPreliminaries.mate`: the right mate, by the unit-counit formula of Lemma
-  7.2(2).
+  7.2(2) (defined in `FourierMukai/CategoricalPreliminaries/Defs.lean`).
 
 ## Main results
 
@@ -48,7 +50,7 @@ and their uses for algebraic spaces are written with it.
 mate, adjunction, base change
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries
 
@@ -82,8 +84,10 @@ isomorphism is an isomorphism.  (Only these two of the four units and counits oc
 formula for the right mate.) -/
 theorem isIso_mate (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) [IsIso α]
     [IsIso adj'.unit] [IsIso adj.counit] : IsIso (mate adj adj' α) := by
-  unfold mate
-  infer_instance
+  have (d : D) : IsIso ((mate adj adj' α).app d) := by
+    rw [mate_app]
+    infer_instance
+  exact NatIso.isIso_of_isIso_app _
 
 /-- **Lemma 7.11(2)** (`lem:when_mate_correspondence_preserves_isos`) for functors, from the mate
 to `α`: if the unit of `adj` and the counit of `adj'` are isomorphisms, then `α` is an isomorphism
@@ -100,6 +104,6 @@ isomorphisms. -/
 theorem isIso_mate_iff (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K)
     [IsIso adj.unit] [IsIso adj.counit] [IsIso adj'.unit] [IsIso adj'.counit] :
     IsIso (mate adj adj' α) ↔ IsIso α :=
-  ⟨fun _ => isIso_of_isIso_mate adj adj' α, fun _ => isIso_mate adj adj' α⟩
+  ⟨fun _ ↦ isIso_of_isIso_mate adj adj' α, fun _ ↦ isIso_mate adj adj' α⟩
 
 end FourierMukai.CategoricalPreliminaries

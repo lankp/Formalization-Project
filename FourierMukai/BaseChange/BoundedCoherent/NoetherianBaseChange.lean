@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.Statements.Notions
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.Statements.Notions
 
 /-!
 # GL26 Corollary 6.18: Noetherian base change for relative perfectness
@@ -19,7 +21,7 @@ a morphism of Noetherian algebraic spaces and `f₁ : Y₁ ⟶ S`, `f₂ : Y₂ 
 along `t`.  Let `K ∈ D_qc(Y₁ ×_S Y₂)` be relatively perfect over `Y₁` (resp. over `Y₂`).  Then
 `L(t')^*K` is relatively perfect over `Y₁ ×_S T` (resp. over `Y₂ ×_S T`).
 
-## What is proved
+## Main results
 
 * `isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace`,
   `isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`: **Corollary 6.18**, as stated in GL26,
@@ -32,7 +34,9 @@ along `t`.  Let `K ∈ D_qc(Y₁ ×_S Y₂)` be relatively perfect over `Y₁` (
 * `isNoetherianSpace_yonedaSpace_of_isEtale`: an affine scheme étale over a Noetherian algebraic
   space is a Noetherian algebraic space (Stacks 03E8).
 
-## Proof
+## Implementation notes
+
+### Proof
 
 As in GL26, choose an étale surjective `s : U ⟶ T` from an affine scheme
 (`RelativelyPerfect.exists_affine_etale_chart`, Stacks 03H6); `s ≫ t` is quasi-affine by Lemma 2.19
@@ -53,20 +57,23 @@ arrow is the base change of `s`, hence flat and surjective; so Proposition 4.6
 (`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`,
 `prop:relative_perfect_smooth_locality_descent`) applies.
 
-## Implementation notes
-
 The proof uses Lemma 4.4 for quasi-affine morphisms
 (`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`),
 `RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`, the results of
 `FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.lean` and AxiomMath's
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`.
 
-## Non-vacuity
+### Non-vacuity
 
 `FourierMukaiExamples/BaseChange/BoundedCoherent.lean`.
+
+## References
+
+* [GL26] Corollary 6.18.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03E8, 03H6.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -86,23 +93,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 (Stacks 03E8: local Noetherianity holds on every étale chart; affine schemes are quasi-compact
 and quasi-separated, `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`). -/
 theorem isNoetherianSpace_yonedaSpace_of_isEtale
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    {T : AlgebraicSpaces B S hS} (hT : IsNoetherianSpace hZ T) (U : BigFppfOver B S hS)
+    {T : AlgebraicSpaces B S hS} (hT : IsNoetherianSpace T) (U : BigFppfOver B S hS)
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) (s : yonedaSpace B S hS U ⟶ T)
-    (hs : IsEtale B S hS s.hom) : IsNoetherianSpace hZ (yonedaSpace B S hS U) :=
+    (hs : IsEtale B S hS s.hom) : IsNoetherianSpace (yonedaSpace B S hS U) :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hU,
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ _ hU,
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS)
+      B.contains_terminal _ hU,
     hasEtaleLocalProperty_of_representable B S hS _
-      (fun W : Scheme.{u} => IsLocallyNoetherian W) _ (Iso.refl _)
-      ((exists_atlas_iff_forall_etale B S hS T.1 (fun W : Scheme.{u} => IsLocallyNoetherian W)
+      (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) _ (Iso.refl _)
+      ((exists_atlas_iff_forall_etale B S hS T.1 (fun W : Scheme.{u} ↦ IsLocallyNoetherian W)
         T.2).1 hT.2.2 U s.hom ((isEtale_iff_presheaf_of_yoneda B S hS s.hom).1 hs))⟩
 
 /-! ### The étale-local step -/
 
 section Cover
 
-variable
-  {S' Y₁ Y₂ T U : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S') (s : U ⟶ T)
+variable {S' Y₁ Y₂ T U : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
+    (s : U ⟶ T)
 
 /-- The morphism `Y ×_{S'} U ⟶ Y ×_{S'} T` induced by `s : U ⟶ T`. -/
 def pullbackMapOfComp {Y : AlgebraicSpaces B S hS} (f : Y ⟶ S') :
@@ -190,17 +197,14 @@ end Cover
 
 section Corollary
 
-variable
-  (hZ : B.Contains (⊤_ Scheme.{u}))
-  {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
+variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include hZ in
 /-- **Corollary 6.18, over `Y₁`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and
 `f₂ : Y₂ ⟶ S'` proper and flat.  If `K` is relatively perfect over `Y₁`, then `L(t')^*K` is
 relatively perfect over `Y₁ ×_{S'} T`.  As stated in GL26. -/
-theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace hZ S') (hT :
-    IsNoetherianSpace hZ T)
+theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace S') (hT :
+    IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hK : IsRelPerfOverFst f₁ f₂ K) :
     IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
@@ -211,18 +215,17 @@ theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     infer_instance
   exact isRelPerfOverFst_baseChangeKernel_of_cover f₁ f₂ t s
     (isFlat_of_isEtale B S hS hsét) hssurj hK.1
-    (isRelPerfOverFst_baseChangeKernel hZ
+    (isRelPerfOverFst_baseChangeKernel
       f₁ f₂ (s ≫ t) hS'
-      (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hf₂ hfl₂
-      (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
+      (isNoetherianSpace_yonedaSpace_of_isEtale hT U hU s hsét) hf₁ hf₂ hfl₂
+      (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hS'.2.1 U hqa (s ≫ t)) hK)
 
-include hZ in
 /-- **Corollary 6.18, over `Y₂`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and flat and
 `f₂ : Y₂ ⟶ S'` proper.  If `K` is relatively perfect over `Y₂`, then `L(t')^*K` is relatively
 perfect over `Y₂ ×_{S'} T`.  As stated in GL26. -/
-theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace hZ S') (hT :
-    IsNoetherianSpace hZ T)
+theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace S') (hT :
+    IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hK : IsRelPerfOverSnd f₁ f₂ K) :
     IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
@@ -233,10 +236,10 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     infer_instance
   exact isRelPerfOverSnd_baseChangeKernel_of_cover f₁ f₂ t s
     (isFlat_of_isEtale B S hS hsét) hssurj hK.1
-    (isRelPerfOverSnd_baseChangeKernel hZ
+    (isRelPerfOverSnd_baseChangeKernel
       f₁ f₂ (s ≫ t) hS'
-      (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hfl₁ hf₂
-      (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
+      (isNoetherianSpace_yonedaSpace_of_isEtale hT U hU s hsét) hf₁ hfl₁ hf₂
+      (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hS'.2.1 U hqa (s ≫ t)) hK)
 
 /-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`): for `t : T ⟶ S'` a
 morphism of Noetherian algebraic spaces and `f₁`, `f₂` proper with `f₂` (resp. `f₁`) flat, if
@@ -252,17 +255,17 @@ change along $t$.  Let $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be relatively perfect o
 over $Y_2$).  Then $\mathbf{L}(t^\prime)^\ast K$ is relatively perfect over $Y_1\times_ST$ (resp.
 over $Y_2\times_ST$)." -/
 @[paper GL26 "cor:noetherian_base_change_for_relative_perfectness"]
-theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace hZ S')
-    (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
+theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace S')
+    (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
     (IsFlatHom f₂ → ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsRelPerfOverFst f₁ f₂ K →
         IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ∧
       (IsFlatHom f₁ → ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsRelPerfOverSnd f₁ f₂ K →
         IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) :=
-  ⟨fun hfl₂ _ _ hK => isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT
+  ⟨fun hfl₂ _ _ hK ↦ isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT
       hf₁ hf₂ hfl₂ hK,
-    fun hfl₁ _ _ hK => isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT
+    fun hfl₁ _ _ hK ↦ isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT
       hf₁ hfl₁ hf₂ hK⟩
 
 end Corollary

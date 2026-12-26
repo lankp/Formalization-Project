@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Mates
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # The unit and counit squares of a pair of mates
@@ -37,6 +39,8 @@ concrete adjunctions takes every category structure from the types of the adjunc
   Lemma 7.4 (`lem:morph_adj`) and Remark 10.7 (`rem:ff_descent`).
 -/
 
+@[expose] public section
+
 namespace CategoryTheory.Adjunction
 
 variable {C D E F : Type*} [Category C] [Category D] [Category E] [Category F]
@@ -57,7 +61,7 @@ structure MateUnitCounitSquares (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂
 `mateEquiv_counit_symm`). -/
 theorem mateUnitCounitSquares (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : TwoSquare R₁ H G R₂) :
     MateUnitCounitSquares adj₁ adj₂ α :=
-  ⟨fun c => unit_mateEquiv_symm adj₁ adj₂ α c, fun d => mateEquiv_counit_symm adj₁ adj₂ α d⟩
+  ⟨fun c ↦ unit_mateEquiv_symm adj₁ adj₂ α c, fun d ↦ mateEquiv_counit_symm adj₁ adj₂ α d⟩
 
 namespace MateUnitCounitSquares
 
@@ -115,7 +119,24 @@ theorem map_unit_comp_hom_app_of_conjugateEquiv {C D : Type*} [Category* C] [Cat
   rw [← key, Category.assoc, Iso.inv_hom_id_app]
   exact Category.comp_id x
 
-/-- The units of two adjunctions `L ⊣ R` with the same conjugate of `𝟙 L` are equal. -/
+/-- If an isomorphism `α` of left adjoints is conjugate to `β⁻¹`, then `α⁻¹` is conjugate to
+`β`.  AxiomMath has this as `Stacks.CategoryTheory.conjugateEquiv_inv_of_hom`, which the modules on
+Mathlib alone cannot import. -/
+theorem conjugateEquiv_inv_eq_hom {C D : Type*} [Category* C] [Category* D] {L L' : C ⥤ D}
+    {R R' : D ⥤ C} (adj : L ⊣ R) (adj' : L' ⊣ R') {α : L' ≅ L} {β : R' ≅ R}
+    (h : conjugateEquiv adj adj' α.hom = β.inv) : conjugateEquiv adj' adj α.inv = β.hom :=
+  congrArg Iso.hom (congrArg Iso.symm (Iso.ext h : conjugateIsoEquiv adj adj' α = β.symm))
+
+/-- For a family of adjunctions `L i ⊣ R i` and `i = j`, the isomorphisms `L i ≅ L j` and
+`R j ≅ R i` given by the equality are conjugate. -/
+theorem conjugateEquiv_eqToHom {C D ι : Type*} [Category* C] [Category* D] {L : ι → C ⥤ D}
+    {R : ι → D ⥤ C} (adj : ∀ i, L i ⊣ R i) {i j : ι} (e : i = j) :
+    conjugateEquiv (adj j) (adj i) (eqToHom (congrArg L e)) = eqToHom (congrArg R e.symm) := by
+  subst e
+  exact conjugateEquiv_id _
+
+/-- Let `a` and `b` be adjunctions `L ⊣ R`.  If the conjugate of `𝟙 L` for the pair `(a, b)` is the
+one for `(a, a)`, that is `𝟙 R`, then `a` and `b` have the same unit. -/
 theorem unit_eq_of_conjugateEquiv_eq {C D : Type*} [Category* C] [Category* D] {L : C ⥤ D}
     {R : D ⥤ C} (a b : L ⊣ R) (h : conjugateEquiv a b (𝟙 L) = conjugateEquiv a a (𝟙 L)) :
     a.unit = b.unit := by

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.AffineScheme
-import Mathlib.AlgebraicGeometry.Modules.Presheaf
-import Mathlib.CategoryTheory.Sites.Spaces
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
+module
+
+public import Mathlib.AlgebraicGeometry.AffineScheme
+public import Mathlib.AlgebraicGeometry.Modules.Presheaf
+public import Mathlib.CategoryTheory.Sites.Spaces
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
 
 /-!
 # Graded modules of finite type on a scheme
@@ -29,6 +31,8 @@ open neighborhood on which finitely many homogeneous sections generate it.  This
 
 graded module, finite type, scheme
 -/
+
+public section
 
 universe u
 

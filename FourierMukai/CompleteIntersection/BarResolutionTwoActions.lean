@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalTriangleCharacterization
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeSwap
-import FourierMukai.CompleteIntersection.ExtensionBarHomotopy
+module
+
+public import FourierMukai.CompleteIntersection.ConormalTriangleCharacterization
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeSwap
+public import FourierMukai.CompleteIntersection.ExtensionBarHomotopy
 
 /-!
 # The two-sided bar resolution and the derived tensor product with its two actions
@@ -32,6 +34,8 @@ of `R` ([Lan26l, Remark 4.3]).
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 * [Wei94] C. A. Weibel, *An introduction to homological algebra*, §8.6.12.
 -/
+
+@[expose] public section
 
 open CategoryTheory TensorPower
 
@@ -121,16 +125,6 @@ lemma extensionBarAugmentation_f_zero_apply [Module.Projective k R]
     ((extendScalars.{u, u, u} (extensionTensorRight P)).map ψ x)))
       (barResolutionAugmentation_f_zero ι₂ (diagonalModule k P.Ring))
 
-omit [Module.Projective k P.Ring] in
-lemma extendScalarsDiagonalModuleToExtensionModule_mk (x : P.Ring ⊗[k] R)
-    (a : diagonalModule k P.Ring) :
-    extensionModuleEquiv P (extendScalarsDiagonalModuleToExtensionModule P
-        (ExtendScalars.mk (extensionTensorRight P) x a)) =
-      Algebra.TensorProduct.lmul' k (S := R) (extensionTensorLeft P x) *
-        algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a) := by
-  rw [extendScalarsDiagonalModuleToExtensionModule, ExtendScalars.homEquiv_symm_mk]
-  exact extensionModuleEquiv_smul P x _
-
 /-- The augmentation sends the image of an element `z` of the bar resolution of `A` to the image of
 its augmentation. -/
 lemma extensionBarAugmentation_f_zero_mk [Module.Projective k R]
@@ -156,7 +150,8 @@ lemma extensionBarAugmentation_f_zero_smul [Module.Projective k R] (r : R)
   rfl
 
 omit [Module.Projective k P.Ring] in
-/-- The section `r ↦ 1 ⊗ r` of the augmentation, before the first step of the homotopy. -/
+/-- The inverse of the isomorphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R` sends `r` to
+`(1 ⊗ r) ⊗ 1`. -/
 lemma inv_extendScalarsDiagonalModuleToExtensionModule_apply (r : R) :
     inv (extendScalarsDiagonalModuleToExtensionModule P) ((extensionModuleEquiv P).symm r) =
       ExtendScalars.mk (extensionTensorRight P) ((1 : P.Ring) ⊗ₜ[k] r)
@@ -193,7 +188,8 @@ lemma extensionBarSection_apply (r : R) :
   rw [h]
   exact (barTermEquiv_symm_tprod_pair (1 : P.Ring) 1).symm
 
-/-- The section composed with the augmentation is the homotopy after the first differential. -/
+/-- The augmentation followed by the section `r ↦ 1 ⊗ r` is the augmentation of the bar resolution
+of `A`, extended to `A ⊗[k] R`, followed by the homotopy `extensionBarHomotopy P 0`. -/
 lemma extensionBarSection_augmentation [Module.Projective k R]
     (x : (extensionBarResolution P).complex.X 0) :
     extensionBarSection P ((extensionBarAugmentation P).f 0 x : R) =

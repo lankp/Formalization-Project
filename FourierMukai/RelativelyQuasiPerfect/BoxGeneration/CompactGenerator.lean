@@ -3,25 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.Affine
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineOverAffineFpqcDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
-import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteMorphismSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiFinite
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ResolutionPropertyQuasiAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
-import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremQuasiFinite
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import StacksFrontier.AlgebraicGeometry.Spaces.Affine
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineOverAffineFpqcDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
+public import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteMorphismSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiFinite
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ResolutionPropertyQuasiAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
+public import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
+public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremQuasiFinite
 
 /-!
 # Box products of compact generators
@@ -33,6 +35,10 @@ As GL26 Remark 5.5 says, it is a version of [Nee23, Corollary 5.10] for the smal
 
 ## Main results
 
+* `exists_isEtale_isSurjective_isQuasiAffineHom_comp`: for `f : Y ⟶ T` there is an étale surjection
+  `s : U ⟶ Y` from an affine scheme such that `f ∘ s` is quasi-affine (steps 1 to 3 below).
+* `isZero_of_isZero_push_pullback_snd`: the direct image along a base change of a quasi-affine
+  morphism reflects zero objects of `D_qc` (step 4).
 * `isCompactGeneratorQc_boxObj`: **Lemma 5.4**, as stated.
 
 ## Implementation notes
@@ -63,7 +69,7 @@ Non-vacuity: every quasi-compact quasi-separated space has a compact generator o
 * Stacks Project, Tags 03WN, 03WO, 073B, 082J.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -80,6 +86,88 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- A quasi-compact and quasi-separated algebraic space `T` has an étale surjection `v : V ⟶ T` from
+an affine scheme, and `v` is quasi-affine: it is separated, quasi-compact and locally quasi-finite,
+so that Zariski's main theorem applies ([Stacks, Tag 082J]). -/
+theorem exists_isEtale_isSurjective_isQuasiAffineHom
+    (T : AlgebraicSpaces B S hS) (hTqc : IsQuasiCompactSpace B S hS T.1)
+    (hTqs : IsQuasiSeparatedSpace T) :
+    ∃ (V : BigFppfOver B S hS) (v : Space.representedSpace V ⟶ T),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧ IsEtale B S hS v.hom ∧
+        IsSurjective B S hS v.hom ∧ IsQuasiCompact B S hS v.hom ∧
+        Space.IsQuasiAffineHom B S hS v.hom := by
+  obtain ⟨V, v₀, hVaff, hvs, hvet⟩ :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS T.1 T.2).1 hTqc
+  let v : Space.representedSpace V ⟶ T := ObjectProperty.homMk v₀
+  have hvqc : IsQuasiCompact B S hS v.hom :=
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal T.2
+      hTqs
+      (AlgebraicSpace.nonVacuity_affine_univ V hVaff).1 v.hom
+  exact ⟨V, v, hVaff, hvet, (surjective_iff_surjective_pointsMap B S hS T.1 T.2 V v₀).1 hvs, hvqc,
+    isQuasiAffineHom_of_isQuasiFinite_isSeparated (Space.representedSpace V).2 T.2
+      ⟨isLocallyQuasiFinite_of_isEtale B S hS T.2 hvet, hvqc⟩
+      (isSeparated_of_isEtale_of_isAffine B S hS T.2 V hVaff v₀ hvet)⟩
+
+/-- Let `f : Y ⟶ T` be a morphism of quasi-compact algebraic spaces with `T` quasi-separated.  There
+is an étale surjection `s : U ⟶ Y` from an affine scheme such that `f ∘ s` is quasi-affine: with
+`v : V ⟶ T` an étale surjection from an affine scheme, `U` is an affine étale cover of `Y ×_T V`,
+and `f ∘ s` is the composite of a morphism `U ⟶ V` of affine schemes and of `v`
+([Stacks, Tag 03WN]). -/
+theorem exists_isEtale_isSurjective_isQuasiAffineHom_comp
+    {Y T : AlgebraicSpaces B S hS} (f : Y ⟶ T) (hTqc : IsQuasiCompactSpace B S hS T.1)
+    (hTqs : IsQuasiSeparatedSpace T) (hYqc : IsQuasiCompactSpace B S hS Y.1) :
+    ∃ (U : BigFppfOver B S hS) (s : Space.representedSpace U ⟶ Y),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧ IsEtale B S hS s.hom ∧
+        IsSurjective B S hS s.hom ∧ Space.IsQuasiAffineHom B S hS (s ≫ f).hom := by
+  obtain ⟨V, v, hVaff, hvet, hvsurj, hvqc, hvqa⟩ :=
+    exists_isEtale_isSurjective_isQuasiAffineHom T hTqc hTqs
+  have sqW : IsPullback (pullback.snd f v) (pullback.fst f v) v f :=
+    (IsPullback.of_hasPullback f v).flip
+  have hWqc : IsQuasiCompactSpace B S hS (pullback f v).1 :=
+    AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc
+      (pullback.fst f v).hom
+      (isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sqW) hvqc)
+  obtain ⟨U, u₀, hUaff, hus, huet⟩ :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS (pullback f v).1
+      (pullback f v).2).1 hWqc
+  let u : Space.representedSpace U ⟶ pullback f v := ObjectProperty.homMk u₀
+  have hUV : IsAffineHom B S hS (u ≫ pullback.snd f v).hom :=
+    isAffineHom_of_isAffineSpace_source_of_isAffineSpace_target B S hS B.contains_terminal _
+      (isAffineSpace_yoneda B S hS U hUaff) (isAffineSpace_yoneda B S hS V hVaff)
+  refine ⟨U, u ≫ pullback.fst f v, hUaff, isEtale_comp B S hS huet
+      (isEtale_of_isPullback B S hS (pullback.snd f v) (pullback.fst f v) v f sqW hvet),
+    isSurjective_comp B S hS
+      ((surjective_iff_surjective_pointsMap B S hS (pullback f v).1 (pullback f v).2 U u₀).1 hus)
+      (isSurjective_of_isPullback B S hS sqW hvsurj), ?_⟩
+  rw [Category.assoc, pullback.condition, ← Category.assoc]
+  exact AlgebraicGeometry.Space.IsQuasiAffineHom.comp (Space.representedSpace U).2
+    (Space.representedSpace V).2 T.2 (isQuasiAffineHom_of_isAffineHom hUV) hvqa
+
+/-- Let `g : U ⟶ T` be quasi-affine, with `U` and `Y` quasi-compact and quasi-separated and `T`
+quasi-separated.  The base change `h : U ×_T Y ⟶ Y` of `g` is quasi-affine ([Stacks, Tag 03WO]), so
+`Rh_*` reflects zero objects of `D_qc` ([GL26, Lemma 3.2]). -/
+theorem isZero_of_isZero_push_pullback_snd
+    {U Y T : AlgebraicSpaces B S hS} (g : U ⟶ T) (f : Y ⟶ T)
+    (hTqs : IsQuasiSeparatedSpace T)
+    (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsQuasiSeparatedSpace U)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hg : Space.IsQuasiAffineHom B S hS g.hom) (N : D B S hS (pullback g f)) (hN : Dqc _ N)
+    (h : IsZero ((push (pullback.snd g f)).obj N)) : IsZero N := by
+  have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback g f)
+  have hgqc : IsQuasiCompact B S hS g.hom :=
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal T.2
+      hTqs hUqc _
+  have hgqs : IsQuasiSeparated B S hS g.hom :=
+    AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
+      B.contains_terminal
+      U.2 hUqs _
+  exact AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom (pullback.snd g f)
+    (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback sq hg)
+    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc _
+      (isQuasiCompact_of_isPullback B S hS sq hgqc))
+    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal (pullback g f).2 hYqs
+      (isQuasiSeparated_of_isPullback B S hS sq hgqs)) hYqs N hN h
+
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`): for morphisms `f_i : Y_i ⟶ T` of quasi-compact
 quasi-separated algebraic spaces and compact generators `P_i` of `D_qc(Y_i)`,
 `Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact generator of it.  As stated in
@@ -91,11 +179,11 @@ $D_{\operatorname{qc}}(Y_1\times_{S} Y_2)$ is compactly generated by $\mathbf{L}
 \otimes^{\mathbf{L}} \mathbf{L}g_2^\ast P_2$ where $g_i\colon Y_1\times_{S} Y_2 \to Y_i$ are the
 natural projections. -/
 @[paper GL26 "lem:neeman2023cor5_10"]
-theorem isCompactGeneratorQc_boxObj (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isCompactGeneratorQc_boxObj
     {T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T)
-    (hTqc : IsQuasiCompactSpace B S hS T.1) (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1)
-    (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₁.1)
-    (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₂.1)
+    (hTqc : IsQuasiCompactSpace B S hS T.1) (hTqs : IsQuasiSeparatedSpace T)
+    (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsQuasiSeparatedSpace Y₁)
+    (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsQuasiSeparatedSpace Y₂)
     (P₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₁.1 Y₁.2)
     (P₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₂.1 Y₂.2)
     (hP₁ : IsCompactGeneratorQc P₁) (hP₂ : IsCompactGeneratorQc P₂) :
@@ -103,74 +191,12 @@ theorem isCompactGeneratorQc_boxObj (hZ : B.Contains (⊤_ Scheme.{u}))
       IsCompactGeneratorQc
         (⟨_, hG⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS (pullback f₁ f₂).1
           (pullback f₁ f₂).2) := by
-  -- Step 1: an affine étale surjection `v : V ⟶ T`; it is quasi-affine (082J).
-  obtain ⟨V, v₀, hVaff, hvs, hvet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS T.1 T.2).1 hTqc
-  let v : Space.representedSpace V ⟶ T := ObjectProperty.homMk v₀
-  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace V).1 :=
-    (AlgebraicSpace.nonVacuity_affine_univ hZ V hVaff).2.1
-  have hVqc : IsQuasiCompactSpace B S hS (Space.representedSpace V).1 :=
-    (AlgebraicSpace.nonVacuity_affine_univ hZ V hVaff).1
-  have hvsurj : IsSurjective B S hS v.hom :=
-    (surjective_iff_surjective_pointsMap B S hS T.1 T.2 V v₀).1 hvs
-  have hvqc : IsQuasiCompact B S hS v.hom :=
-    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ T.2 hTqs hVqc v.hom
-  have hvqa : Space.IsQuasiAffineHom B S hS v.hom :=
-    isQuasiAffineHom_of_isQuasiFinite_isSeparated (Space.representedSpace V).2 T.2
-      ⟨isLocallyQuasiFinite_of_isEtale B S hS T.2 hvet, hvqc⟩
-      (isSeparated_of_isEtale_of_isAffine B S hS T.2 V hVaff v₀ hvet)
-  -- Step 2: `W = Y₁ ×_T V` is quasi-compact; an affine étale surjection `u : U ⟶ W`.
-  have sqW : IsPullback (pullback.snd f₁ v) (pullback.fst f₁ v) v f₁ :=
-    (IsPullback.of_hasPullback f₁ v).flip
-  have hWqc : IsQuasiCompactSpace B S hS (pullback f₁ v).1 :=
-    AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y₁.2 hY₁qc (pullback.fst f₁
-      v).hom
-      (isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sqW) hvqc)
-  obtain ⟨U, u₀, hUaff, hus, huet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS (pullback f₁ v).1
-      (pullback f₁ v).2).1 hWqc
-  let u : Space.representedSpace U ⟶ pullback f₁ v := ObjectProperty.homMk u₀
-  obtain ⟨hUqc, hUqs, -, -⟩ :=
-    AlgebraicSpace.nonVacuity_affine_univ hZ U hUaff
-  let s : Space.representedSpace U ⟶ Y₁ := u ≫ pullback.fst f₁ v
-  have hs : IsEtale B S hS s.hom :=
-    isEtale_comp B S hS huet
-      (isEtale_of_isPullback B S hS (pullback.snd f₁ v) (pullback.fst f₁ v) v f₁ sqW hvet)
-  have hssurj : IsSurjective B S hS s.hom :=
-    isSurjective_comp B S hS
-      ((surjective_iff_surjective_pointsMap B S hS (pullback f₁ v).1 (pullback f₁ v).2 U u₀).1 hus)
-      (isSurjective_of_isPullback B S hS sqW hvsurj)
-  -- Step 3: `s ≫ f₁ = (u ≫ pr₂) ≫ v` is quasi-affine.
-  have hw : s ≫ f₁ = (u ≫ pullback.snd f₁ v) ≫ v := by
-    simp only [s, Category.assoc, pullback.condition]
-  have hUV : IsAffineHom B S hS (u ≫ pullback.snd f₁ v).hom :=
-    isAffineHom_of_isAffineSpace_source_of_isAffineSpace_target B S hS hZ _
-      (isAffineSpace_yoneda B S hS U hUaff) (isAffineSpace_yoneda B S hS V hVaff)
-  have hqa : Space.IsQuasiAffineHom B S hS (s ≫ f₁).hom := by
-    rw [hw]
-    exact AlgebraicGeometry.Space.IsQuasiAffineHom.comp (Space.representedSpace U).2
-        (Space.representedSpace V).2
-      T.2 (isQuasiAffineHom_of_isAffineHom hUV) hvqa
-  -- Step 4: the base change `h₂ : U ×_T Y₂ ⟶ Y₂` of `s ≫ f₁` is quasi-affine (Stacks 03WO), so
-  -- `Rh₂_*` is conservative on `D_qc` (Lemma 3.2).
-  have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback (s ≫ f₁) f₂)
-  have hgqc : IsQuasiCompact B S hS (s ≫ f₁).hom :=
-    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ T.2 hTqs hUqc _
-  have hgqs : IsQuasiSeparated B S hS (s ≫ f₁).hom :=
-    AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
-      (Space.representedSpace U).2 hUqs _
-  have hh₂ : Space.IsQuasiAffineHom B S hS (pullback.snd (s ≫ f₁) f₂).hom :=
-    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback sq hqa
-  have hWqc : IsQuasiCompactSpace B S hS (pullback (s ≫ f₁) f₂).1 :=
-    AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y₂.2 hY₂qc _
-      (isQuasiCompact_of_isPullback B S hS sq hgqc)
-  have hWqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).2 hY₂qs
-      (isQuasiSeparated_of_isPullback B S hS sq hgqs)
-  exact isCompactGeneratorQc_boxObj_of_conservative hZ
+  obtain ⟨U, s, hUaff, hs, hssurj, hqa⟩ :=
+    exists_isEtale_isSurjective_isQuasiAffineHom_comp f₁ hTqc hTqs hY₁qc
+  obtain ⟨hUqc, hUqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ U hUaff
+  exact isCompactGeneratorQc_boxObj_of_conservative
     f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ s hs
-    hssurj hUqc hUqs fun N hN h =>
-      AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom hZ (pullback.snd (s ≫ f₁) f₂) hh₂
-        hWqc hWqs hY₂qs N hN h
+    hssurj hUqc hUqs fun N hN h ↦
+      isZero_of_isZero_push_pullback_snd (s ≫ f₁) f₂ hTqs hUqc hUqs hY₂qc hY₂qs hqa N hN h
 
 end FourierMukai.RelativelyQuasiPerfect

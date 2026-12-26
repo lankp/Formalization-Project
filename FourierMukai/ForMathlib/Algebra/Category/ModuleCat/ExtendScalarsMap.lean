@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.Algebra.Homology.Additive
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Homology.Additive
 
 /-!
 # Maps between extensions of scalars along a factorization
@@ -21,6 +23,8 @@ so it extends to complexes.
 * `ModuleCat.extendScalarsSquareMap`, `ModuleCat.extendScalarsSquareMapComplex`: the maps
   `T ⊗[S] X ⟶ T' ⊗[S'] X'` over a commutative square of rings.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

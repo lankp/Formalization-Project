@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.FiniteType
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.QuasicoherentIso
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.SectionModuleFinite
-import StacksFrontier.AlgebraicGeometry.BlowUpSeparatedInput.Basic
-import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.RelativeProjQuasiCompact
-import StacksFrontier.AlgebraicGeometry.ProjLargeDegreeSections.Noetherian
-import StacksFrontier.AlgebraicGeometry.RelativeProj.FiniteTypeConditions
-import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.DegreeOneGeneration
-import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjModuleSheafShiftedSum
+module
+
+public import FourierMukai.ForMathlib.RingTheory.FiniteType
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.QuasicoherentIso
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.SectionModuleFinite
+public import StacksFrontier.AlgebraicGeometry.BlowUpSeparatedInput.Basic
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.RelativeProjQuasiCompact
+public import StacksFrontier.AlgebraicGeometry.ProjLargeDegreeSections.Noetherian
+public import StacksFrontier.AlgebraicGeometry.RelativeProj.FiniteTypeConditions
+public import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.DegreeOneGeneration
+public import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjModuleSheafShiftedSum
 
 /-!
 # The pieces of large degree of a graded module are direct images from the relative Proj
@@ -45,6 +47,8 @@ proof of [Lan26l, Theorem 5.5] (`thm:global_growth`).
 
 relative Proj, graded module, direct image
 -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj

@@ -3,13 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DerivedSheafHom
-import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.AbutsToFiltration
-import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.EdgeMorphism
-import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.KrullDimension
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedGlobalSectionsToSpecGamma
-import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
-import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToVanishing
+module
+
+public import FourierMukai.CompleteIntersection.DerivedSheafHom
+public import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.AbutsToFiltration
+public import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.EdgeMorphism
+public import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.KrullDimension
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedGlobalSectionsToSpecGamma
+public import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
+public import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToVanishing
+public import StacksFrontier.AlgebraicGeometry.ModuleGlobalSections
 
 /-!
 # The local-to-global Ext spectral sequence
@@ -54,6 +57,8 @@ successive quotients are the terms of the infinity page.
 * [Lan26l], §2.6
 * [Stacks, Tags 0B6A, 0BKM, 0BKZ, 0G9Q, 0A3G]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry TopologicalSpace
 open Stacks.Cohomology.FilteredComplex

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth.Defs
-import FourierMukai.ForMathlib.Order.PolynomialGrowth
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
-import Mathlib.CategoryTheory.Linear.LinearFunctor
-import Mathlib.CategoryTheory.Shift.CommShift
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Free
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth.Defs
+public import FourierMukai.ForMathlib.Order.PolynomialGrowth
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.CategoryTheory.Shift.CommShift
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Free
 
 /-!
 # Polynomial growth of the groups $\operatorname{Hom}(E, F[n])$
@@ -45,6 +47,8 @@ functors commuting with the shifts.
 
 polynomial growth, Ext, linear category, shift
 -/
+
+@[expose] public section
 
 universe w v v' u u'
 
@@ -120,7 +124,6 @@ theorem hasPolynomialExtGrowth_iff_hasPolynomialGrowth_finrank (E F : C) :
       c, d, fun n ↦ Module.finrank_le_of_rank_le (h n)⟩
   · rintro ⟨hfin, c, d, h⟩
     refine ⟨c, d, fun n ↦ ?_⟩
-    have := hfin n
     rw [← Module.finrank_eq_rank]
     exact_mod_cast h n
 

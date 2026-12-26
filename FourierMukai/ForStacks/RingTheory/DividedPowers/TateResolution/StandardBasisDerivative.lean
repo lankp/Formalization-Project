@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.DividedPowerPred
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasis
-import StacksFrontier.Algebra.DGA.CohomologicalRegrading
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.DividedPowerPred
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasis
+public import StacksFrontier.Algebra.DGA.CohomologicalRegrading
 
 /-!
 # The partial derivatives of a graded divided power polynomial algebra
@@ -37,6 +39,8 @@ This file defines the maps $\partial_j$ on the standard basis by this formula, e
 
 divided powers, normal monomial, derivation, Leibniz rule
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -106,14 +110,15 @@ theorem partialDerivative_mul_variablePower_mul {S T : Finset G.Variable} {n m k
     · have : β i = 0 := Finsupp.notMem_support_iff.1 fun h' ↦ (hβ' i h').not_gt h
       simpa [this, Finsupp.single_eq_of_ne h.ne'] using (hg δ hδ).1 i hi
   rw [hcomm, hcomm, monomial_mul_variablePower_mul_monomial hβ' hδ',
-    partialDerivative_monomial_mul hadm, monomialDerivative, filter_lt_add hβ' hδ',
-    filter_gt_add hβ' hδ', (hf β hβ).2.1, smul_mul_assoc]
+    partialDerivative_monomial_mul hadm, monomialDerivative,
+    Finsupp.filter_lt_add_single_add hβ' hδ', Finsupp.filter_gt_add_single_add hβ' hδ',
+    (hf β hβ).2.1, smul_mul_assoc]
   simp [hβj, hδj]
 
 omit [GradedAlgebra 𝒜] in
 /-- The product of $b\,z\,c$ and $b'z'c'$, for `c` and `b'` homogeneous and with the signs
 $(-1)^{e_1}$, $(-1)^{e_2}$ of the commutation of `z` with `b'` and of `c` with `z'`. -/
-theorem mul_mul_mul_mul_mul_mul {b c b' c' z z' : A} {κ β' e₁ e₂ : ℕ} (hc : c ∈ 𝒜 κ)
+private theorem mul_mul_mul_eq_neg_one_pow_smul {b c b' c' z z' : A} {κ β' e₁ e₂ : ℕ} (hc : c ∈ 𝒜 κ)
     (hb' : b' ∈ 𝒜 β') (h₁ : z * b' = (-1 : R) ^ e₁ • (b' * z))
     (h₂ : c * z' = (-1 : R) ^ e₂ • (z' * c)) :
     b * z * c * (b' * z' * c') =
@@ -131,6 +136,28 @@ theorem mul_mul_mul_mul_mul_mul {b c b' c' z z' : A} {κ β' e₁ e₂ : ℕ} (h
       rw [h, mul_smul_comm, smul_mul_assoc]
       simp only [mul_assoc]
 
+omit [LinearOrder G.Variable] in
+private theorem mul_mem_stageGrade_union [DecidableEq G.Variable] {S T : Finset G.Variable}
+    {m n : ℕ} {a b : A} (ha : a ∈ G.stageGrade S m) (hb : b ∈ G.stageGrade T n) :
+    a * b ∈ G.stageGrade (S ∪ T) (m + n) :=
+  ⟨SetLike.mul_mem_graded ha.1 hb.1, mul_mem (G.stage_mono Finset.subset_union_left ha.2)
+    (G.stage_mono Finset.subset_union_right hb.2)⟩
+
+omit [LinearOrder G.Variable] in
+private theorem mul_variablePowerPred_comm {κ l : ℕ} {c : A} (hl : Odd (G.varDegree j) → l ≤ 1)
+    (hc : c ∈ 𝒜 κ) : c * G.variablePowerPred j l =
+      (-1 : R) ^ ((l + 1) * G.varDegree j * κ) • (G.variablePowerPred j l * c) := by
+  rw [variablePowerPred_mul_comm hl hc, smul_smul, ← pow_add, (Even.add_self _).neg_one_pow,
+    one_smul]
+
+/-- The sign of the second term of the Leibniz rule, up to an even exponent. -/
+private theorem neg_one_pow_leibniz_exponent {R : Type*} [CommRing R] (β κ β' k l d : ℕ) :
+    (-1 : R) ^ ((β + k * d + κ) * d + d * β' + (κ * β' + k * d * β' + (l + 1) * d * κ)) =
+      (-1) ^ (κ * β' + k * d * β' + κ * (l * d) + d * (β + β') + k * d * d) := by
+  have h : (β + k * d + κ) * d + d * β' + (κ * β' + k * d * β' + (l + 1) * d * κ) =
+      κ * β' + k * d * β' + κ * (l * d) + d * (β + β') + k * d * d + 2 * (κ * d) := by ring
+  rw [h, pow_add _ _ (2 * _), (even_two_mul _).neg_one_pow, mul_one]
+
 /-- The Leibniz rule of $\partial_j$ for the product of $b\,x_j^{(k)}c$ and $b'x_j^{(l)}c'$, for
 `b`, `b'` in variables below and `c`, `c'` in variables above $x_j$. -/
 theorem partialDerivative_mul_of_stageGrade {S T S' T' : Finset G.Variable}
@@ -147,30 +174,22 @@ theorem partialDerivative_mul_of_stageGrade {S T S' T' : Finset G.Variable}
   obtain ⟨N, m, hm, hmul, hpred⟩ := exists_variablePower_mul_variablePower j hk hl
   have hkl := G.variablePower_mem_grade j k hk
   have hll := G.variablePower_mem_grade j l hl
-  have hbb : b * b' ∈ G.stageGrade (S ∪ S') (β + β') :=
-    ⟨SetLike.mul_mem_graded hb.1 hb'.1, mul_mem (G.stage_mono Finset.subset_union_left hb.2)
-      (G.stage_mono Finset.subset_union_right hb'.2)⟩
-  have hcc : c * c' ∈ G.stageGrade (T ∪ T') (κ + κ') :=
-    ⟨SetLike.mul_mem_graded hc.1 hc'.1, mul_mem (G.stage_mono Finset.subset_union_left hc.2)
-      (G.stage_mono Finset.subset_union_right hc'.2)⟩
-  have hc2 : c * G.variablePowerPred j l =
-      (-1 : R) ^ ((l + 1) * G.varDegree j * κ) • (G.variablePowerPred j l * c) := by
-    rw [variablePowerPred_mul_comm hl hc.1, smul_smul, ← pow_add, (Even.add_self _).neg_one_pow,
-      one_smul]
+  have hbb := mul_mem_stageGrade_union hb hb'
+  have hcc := mul_mem_stageGrade_union hc hc'
   have hL : G.partialDerivative
       (b * G.variablePower j k * c * (b' * G.variablePower j l * c')) j =
         (-1 : R) ^ (κ * β' + k * G.varDegree j * β' + κ * (l * G.varDegree j) +
           G.varDegree j * (β + β')) • (b * b' * (N • G.variablePowerPred j m) * (c * c')) := by
-    rw [mul_mul_mul_mul_mul_mul hc.1 hb'.1 (IsStrictlyGradedComm.graded_comm hkl hb'.1)
+    rw [mul_mul_mul_eq_neg_one_pow_smul hc.1 hb'.1 (IsStrictlyGradedComm.graded_comm hkl hb'.1)
         (IsStrictlyGradedComm.graded_comm hc.1 hll), hmul, mul_smul_comm, smul_mul_assoc, map_smul,
       map_nsmul, Finsupp.smul_apply, Finsupp.smul_apply, partialDerivative_mul_variablePower_mul
         (fun i hi ↦ (Finset.mem_union.1 hi).elim (hS i) (hS' i))
         (fun i hi ↦ (Finset.mem_union.1 hi).elim (hT i) (hT' i)) hbb hcc hm, smul_comm N, smul_smul,
       ← pow_add, mul_smul_comm, smul_mul_assoc]
-  have hR₁ := mul_mul_mul_mul_mul_mul (b := b) (c' := c') hc.1 hb'.1
+  have hR₁ := mul_mul_mul_eq_neg_one_pow_smul (b := b) (c' := c') hc.1 hb'.1
     (variablePowerPred_mul_comm hk hb'.1) (IsStrictlyGradedComm.graded_comm hc.1 hll)
-  have hR₂ := mul_mul_mul_mul_mul_mul (b := b) (c' := c') hc.1 hb'.1
-    (IsStrictlyGradedComm.graded_comm hkl hb'.1) hc2
+  have hR₂ := mul_mul_mul_eq_neg_one_pow_smul (b := b) (c' := c') hc.1 hb'.1
+    (IsStrictlyGradedComm.graded_comm hkl hb'.1) (mul_variablePowerPred_comm hl hc.1)
   rw [hL, hpred, partialDerivative_mul_variablePower_mul hS hT hb hc hk,
     partialDerivative_mul_variablePower_mul hS' hT' hb' hc' hl, smul_mul_assoc,
     mul_smul_comm (_ ^ (G.varDegree j * β')), hR₁, hR₂, mul_add (b * b'), add_mul _ _ (c * c'),
@@ -179,11 +198,7 @@ theorem partialDerivative_mul_of_stageGrade {S T S' T' : Finset G.Variable}
   have h₁ : κ * β' + k * G.varDegree j * β' + κ * (l * G.varDegree j) +
       G.varDegree j * (β + β') = G.varDegree j * β +
         (κ * β' + (k + 1) * G.varDegree j * β' + κ * (l * G.varDegree j)) := by ring
-  have h₂ : (β + k * G.varDegree j + κ) * G.varDegree j + G.varDegree j * β' +
-      (κ * β' + k * G.varDegree j * β' + (l + 1) * G.varDegree j * κ) =
-        κ * β' + k * G.varDegree j * β' + κ * (l * G.varDegree j) + G.varDegree j * (β + β') +
-          k * G.varDegree j * G.varDegree j + 2 * (κ * G.varDegree j) := by ring
-  rw [h₂, pow_add _ _ (2 * _), (even_two_mul _).neg_one_pow, mul_one, h₁]
+  rw [neg_one_pow_leibniz_exponent, h₁]
 
 /-- **The Leibniz rule on products of normal monomials**: the Leibniz rule of $\partial_j$ for
 $x^{(\nu)}\cdot p$ and $x^{(\mu)}\cdot q$. -/
@@ -215,18 +230,26 @@ theorem partialDerivative_monomial_mul_monomial {ν μ : G.Variable →₀ ℕ} 
 
 /-- **The Leibniz rule** $\partial_j(ab)=\partial_j(a)\,b+(-1)^{|a||x_j|}a\,\partial_j(b)$, for `a`
 homogeneous. -/
-theorem partialDerivative_mul {m n : ℕ} {a b : A} (ha : a ∈ 𝒜 m) (hb : b ∈ 𝒜 n)
-    (j : G.Variable) : G.partialDerivative (a * b) j = G.partialDerivative a j * b +
+theorem partialDerivative_mul {m : ℕ} {a : A} (ha : a ∈ 𝒜 m) (b : A) (j : G.Variable) :
+    G.partialDerivative (a * b) j = G.partialDerivative a j * b +
       (-1 : R) ^ (m * G.varDegree j) • (a * G.partialDerivative b j) := by
-  obtain ⟨f, hf, rfl⟩ := G.exists_monomialSumMap_eq m ha
-  obtain ⟨g, hg, rfl⟩ := G.exists_monomialSumMap_eq n hb
-  simp only [monomialSumMap_apply, Finsupp.sum, Finset.sum_mul, Finset.mul_sum, map_sum,
-    Finsupp.finsetSum_apply, Finset.smul_sum]
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun μ hμ ↦ ?_
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ν hν ↦ ?_
-  rw [partialDerivative_monomial_mul_monomial (hf ν hν).1 (hg μ hμ).1, (hf ν hν).2]
+  induction b using DirectSum.Decomposition.inductionOn 𝒜 with
+  | zero => simp
+  | add b c hb hc =>
+    rw [mul_add, map_add, Finsupp.add_apply, hb, hc, map_add, Finsupp.add_apply, mul_add, mul_add,
+      smul_add]
+    abel
+  | @homogeneous n b =>
+    obtain ⟨b, hb⟩ := b
+    obtain ⟨f, hf, rfl⟩ := G.exists_monomialSumMap_eq m ha
+    obtain ⟨g, hg, rfl⟩ := G.exists_monomialSumMap_eq n hb
+    simp only [monomialSumMap_apply, Finsupp.sum, Finset.sum_mul, Finset.mul_sum, map_sum,
+      Finsupp.finsetSum_apply, Finset.smul_sum]
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun μ hμ ↦ ?_
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun ν hν ↦ ?_
+    rw [partialDerivative_monomial_mul_monomial (hf ν hν).1 (hg μ hμ).1, (hf ν hν).2]
 
 /-- The map $\partial_j$ lowers homological degrees by $|x_j|$. -/
 theorem partialDerivative_mem {m : ℕ} {a : A} (ha : a ∈ 𝒜 m) (j : G.Variable) :

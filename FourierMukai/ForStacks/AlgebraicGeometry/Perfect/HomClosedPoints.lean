@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPullbackFlat
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedFunctors
-import StacksFrontier.Algebra.Homology.DerivedCategory.HomToSingleInjective
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.Perfect.PerfectOfDerivedFibreWindow
-import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.PerfectDirectImage
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPullbackFlat
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedFunctors
+public import StacksFrontier.Algebra.Homology.DerivedCategory.HomToSingleInjective
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalence
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import StacksFrontier.AlgebraicGeometry.Perfect.PerfectOfDerivedFibreWindow
+public import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.PerfectDirectImage
 
 /-!
 # Perfect complexes and morphisms into the residue fields of closed points
@@ -32,6 +34,8 @@ fibres at the closed points ([Stacks, Tag 068W]).
   schemes*, Lemma 3.14.
 * [Stacks Project, Tag 068W](https://stacks.math.columbia.edu/tag/068W)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
 open Stacks.AlgebraicGeometry.ProperSupportCoherent
@@ -72,8 +76,12 @@ theorem DerivedCategory.isZero_homology_of_subsingleton_hom_shift {L : Type u} [
 namespace AlgebraicGeometry.Scheme.Modules
 
 /-- The structure sheaf of a scheme, as an object of the derived category of modules. -/
-abbrev structureObj (X : Scheme.{u}) : DerivedCategory X.Modules :=
+def structureObj (X : Scheme.{u}) : DerivedCategory X.Modules :=
   (singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf)
+
+theorem structureObj_eq (X : Scheme.{u}) :
+    structureObj X = (singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf) :=
+  rfl
 
 /-- `M ↦ M~` is faithful on derived categories: the unit `M ⟶ RΓ(Spec L, M~)` is an isomorphism
 ([Stacks, Tag 06Z0]). -/
@@ -103,7 +111,8 @@ theorem isZero_homology_of_subsingleton_hom_structureObj_shift (X : Scheme.{u}) 
   exact (T.map_isZero hz).of_iso ((homologyFunctor _ (-n)).mapIso e.symm ≪≫
     (StacksDraft.PseudoCoherence.mapDerivedCategoryHomologyIso T (-n)).app M)
 
-/-- At a point `x`, if `Hom(E, i_*𝒪[n]) = 0` for `i : Spec κ(x) ⟶ X`, then `H^{-n}(Li^*E) = 0`. -/
+/-- Let `E` be pseudo-coherent and `i : Spec κ(x) ⟶ X` the inclusion of a point.  If
+`Hom(E, i_*𝒪[n]) = 0`, then `H^{-n}(Li^*E) = 0`. -/
 theorem isZero_homology_derivedPullback_fromSpecResidueField (X : Scheme.{u}) (x : X)
     (E : DerivedCategory X.Modules) (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E)
     (n : ℤ) (h : Subsingleton (E ⟶ ((derivedPushforward (X.fromSpecResidueField x)).obj
@@ -152,7 +161,8 @@ theorem isClosed_singleton_fromSpec {X : Scheme.{u}} [JacobsonSpace X] {W : X.Op
   rw [Set.image_singleton] at h
   exact isClosed_singleton_of_isLocallyClosed_singleton h
 
-/-- The derived fibre of `M` at `p` vanishes in degree `j` if that of `E` does at the image. -/
+/-- Let `M ∈ D(Γ(X, W))` be pseudo-coherent with `M~ ≅ E|_W`, for an affine open `W`.  The derived
+fibre of `M` at a point `p` of `W` vanishes in degree `j` if that of `E` does. -/
 theorem isZero_derivedFibreHomology_of_iso {X : Scheme.{u}} {W : X.Opens} (hW : IsAffineOpen W)
     (E : DerivedCategory X.Modules) (M : DerivedCategory (ModuleCat.{u} Γ(X, W)))
     (hM : StacksDraft.PseudoCoherence.IsPseudoCoherent M)
@@ -175,8 +185,9 @@ theorem isZero_derivedFibreHomology_of_iso {X : Scheme.{u}} {W : X.Opens} (hW : 
     ((moduleSpecΓFunctor (R := X.residueField (hW.fromSpec p))).map_isZero hz)
   exact h₁.trans (h₃.trans (h₂.trans (@Module.finrank_zero_of_subsingleton _ _ _ _ _ _ this)))
 
-/-- The restriction of `E` to an affine open is perfect if its derived fibres at the closed points
-are bounded below. -/
+/-- Let `E ∈ D(𝒪_X)` be bounded below and `M ∈ D(Γ(X, W))` pseudo-coherent with `M~ ≅ E|_W`, for an
+affine open `W`.  If for every closed point of `W` the derived fibre of `E` is zero in all
+sufficiently low degrees, then `M` is perfect. -/
 theorem isPerfect_of_forall_isZero_derivedFibre {X : Scheme.{u}} {W : X.Opens}
     (hW : IsAffineOpen W) (E : DerivedCategory X.Modules)
     (M : DerivedCategory (ModuleCat.{u} Γ(X, W)))

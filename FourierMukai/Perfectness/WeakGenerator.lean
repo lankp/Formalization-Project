@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectClassicalGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectClassicalGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 
 /-!
 # A perfect generator finitely builds the perfect objects
@@ -31,6 +33,8 @@ Let `X` be a quasi-compact quasi-separated algebraic space and `G` a perfect obj
 perfect complex, compact generator, thick subcategory
 -/
 
+public section
+
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
@@ -51,7 +55,7 @@ perfect object lies in the thick envelope of `G` in `D(𝒪_X)`: it does in `D_q
 and the inclusion `D_qc(X) ⥤ D(𝒪_X)` is triangulated. -/
 theorem perf_le_triangEnvelope_of_isWeakTriangulatedGenerator {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
     (G : (Dqc X).FullSubcategory) (hG : Perf X G.obj)
     (hgen : (singleton G).IsWeakTriangulatedGenerator) :
     Perf X ≤ (singleton G.obj).triangEnvelope := by

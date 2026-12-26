@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.CategoryTheory.Monoidal.Tor
-import Mathlib.RingTheory.TensorProduct.Pi
+module
+
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.TensorProduct.Pi
 
 /-!
 # Betti numbers as lengths of Tor
@@ -30,6 +32,8 @@ they are also the lengths of $\operatorname{Tor}^R_n(k,M)$.
 
 Betti number, Tor, minimal free resolution
 -/
+
+@[expose] public section
 
 universe u
 

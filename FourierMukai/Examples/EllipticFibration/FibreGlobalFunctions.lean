@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.EndUnit
-import StacksFrontier.AlgebraicGeometry.Spaces.SpacesEtaleChartGlobalFunctions
+module
+
+public import FourierMukai.Examples.EllipticFibration.EndUnit
+public import StacksFrontier.AlgebraicGeometry.Spaces.SpacesEtaleChartGlobalFunctions
 
 /-!
 # Global functions of a represented space
@@ -26,9 +28,13 @@ This file transfers that equality to the space.
 
 AxiomMath's `globalFunctionsYonedaRingEquiv` (`Spaces/SpacesEtaleChartGlobalFunctions`) identifies
 `globalFunctions'` of `yoneda.obj U` with `Γ(W, 𝒪_W)`.
+
+## References
+
+* [GL26] Theorem 1.7.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -59,7 +65,7 @@ theorem globalFunctionsIsField_of_isIso (U : BigFppfOver B S hS) {K : Type u} [F
     GlobalFunctionsIsField (schemeSpace U) := by
   let e : K ≃+* Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
     (asIso ((Scheme.ΓSpecIso (.of K)).inv ≫ π.appTop)).commRingCatIsoToRingEquiv
-  exact MulEquiv.isField (Field.toIsField K)
+  exact (globalFunctionsIsField_iff _).2 <| MulEquiv.isField (Field.toIsField K)
     (((globalSectionRingEquiv U).trans (globalFunctionsYonedaRingEquiv B S hS U)).trans
       e.symm).toMulEquiv
 

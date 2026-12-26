@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
-import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
+public import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
 
 /-!
 # Base change of a ring in degree zero
@@ -23,6 +25,8 @@ Let `E` be the pushout of the homomorphisms `ρ : A → B` and `i : A → D` of 
 
 * `CochainComplex.ExtendScalars.extendRetractComplexIso_hom_f_mk`: the value on `1 ⊗ b`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ModuleCat HomologicalComplex
 

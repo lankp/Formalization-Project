@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Monoidal.LinearVanishing
-import StacksFrontier.Homology.DerivedCategory.LocallySmall
-import StacksFrontier.Homology.DerivedCategory.Monoidal.CurriedTensorCoproducts
-import StacksFrontier.Homology.DerivedCategory.Monoidal.CurriedTensorTriangulated
-import StacksFrontier.Homology.DerivedCategory.Monoidal.KFlatLinear
-import StacksFrontier.Homology.HomComplex.KoszulBraiding
-import StacksFrontier.Homology.KFlat.BifunctorOneSided
-import StacksFrontier.Homology.KFlat.ScalarBaseChange
-import StacksFrontier.Homology.Tor.ModuleKFlatResolutions
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Monoidal.LinearVanishing
+public import StacksFrontier.Homology.DerivedCategory.LocallySmall
+public import StacksFrontier.Homology.DerivedCategory.Monoidal.CurriedTensorCoproducts
+public import StacksFrontier.Homology.DerivedCategory.Monoidal.CurriedTensorTriangulated
+public import StacksFrontier.Homology.DerivedCategory.Monoidal.KFlatLinear
+public import StacksFrontier.Homology.HomComplex.KoszulBraiding
+public import StacksFrontier.Homology.KFlat.BifunctorOneSided
+public import StacksFrontier.Homology.KFlat.ScalarBaseChange
+public import StacksFrontier.Homology.Tor.ModuleKFlatResolutions
 
 /-!
 # The derived tensor product over a commutative ring
@@ -41,6 +43,8 @@ of scalars of an object of `D(A)`.
 
 derived category, derived tensor product
 -/
+
+@[expose] public section
 
 universe w u
 

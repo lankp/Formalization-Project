@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Sigma
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoproductQuasicoherent
+module
+
+public import FourierMukai.Duality.Sigma
+public import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoproductQuasicoherent
 
 /-!
 # The derived tensor product with a fixed object
@@ -16,13 +19,14 @@ coproducts.
 
 * `FourierMukai.Duality.isTriangulated_tensorQcBi_flip_obj`
 * `FourierMukai.Duality.preservesCoproducts_tensorQcBi_flip_obj`
+* `FourierMukai.Duality.preservesCoproducts_pullQc_tensorQcBi_pullQc`
 
 ## References
 
 * [Stacks, Tag 08F3]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -34,7 +38,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -45,7 +48,7 @@ theorem isTriangulated_tensorQcBi_flip_obj (X : AlgebraicSpaces B S hS)
     ((quasicoherentDerivedTensor B S hS X).flip.obj G).IsTriangulated :=
   CategoryTheory.Pretriangulated.K0.liftBifunctor_isTriangulatedLeft (QcohDerived B S hS X)
     (smallEtaleDerivedTensor B S hS X)
-    (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
+    (fun K L hK hL ↦ qcohDerived_smallEtaleDerivedTensor X K L hK hL)
     (smallEtaleDerivedTensorProduct B S hS X).commShift_left
     (smallEtaleDerivedTensorProduct B S hS X).exact_left G
 
@@ -66,7 +69,23 @@ theorem preservesCoproducts_tensorQcBi_flip_obj (X : AlgebraicSpaces B S hS)
     preservesColimitsOfShape_of_natIso
       (CategoryTheory.Pretriangulated.K0.liftBifunctorFlipObjCompιIso (QcohDerived B S hS X)
         (smallEtaleDerivedTensor B S hS X)
-        (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL) G).symm
+        (fun K L hK hL ↦ qcohDerived_smallEtaleDerivedTensor X K L hK hL) G).symm
   exact preservesColimitsOfShape_of_reflects_of_preserves _ (QcohDerived B S hS X).ι
+
+/-- `Lk^*(Lg^*(-) ⊗^L G) : D_qc(Z) ⥤ D_qc(V)` respects coproducts, for quasi-compact quasi-separated
+morphisms `k : V ⟶ X` and `g : X ⟶ Z`. -/
+theorem preservesCoproducts_pullQc_tensorQcBi_pullQc {V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
+    (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom) (k : V ⟶ X)
+    (hkqc : IsQuasiCompact B S hS k.hom) (hkqs : IsQuasiSeparated B S hS k.hom)
+    (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (J : Type u) :
+    PreservesColimitsOfShape (Discrete J)
+      ((quasicoherentDerivedModulePullback g ⋙ (quasicoherentDerivedTensor B S hS X).flip.obj G) ⋙
+        quasicoherentDerivedModulePullback k) := by
+  have : PreservesColimitsOfShape (Discrete J) (quasicoherentDerivedModulePullback g) :=
+    preservesCoproducts_pullQc g hgqc hgqs J
+  have : PreservesColimitsOfShape (Discrete J) (quasicoherentDerivedModulePullback k) :=
+    preservesCoproducts_pullQc k hkqc hkqs J
+  have := preservesCoproducts_tensorQcBi_flip_obj X G J
+  infer_instance
 
 end FourierMukai.Duality

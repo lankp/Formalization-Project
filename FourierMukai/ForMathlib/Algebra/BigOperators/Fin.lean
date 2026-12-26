@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Products over initial segments of `Fin (n + 1)`
@@ -21,6 +23,8 @@ times the product over the indices below, or up to, `j` of the shifted factors.
 
 finite product, finite sum, initial segment
 -/
+
+public section
 
 namespace Fin
 

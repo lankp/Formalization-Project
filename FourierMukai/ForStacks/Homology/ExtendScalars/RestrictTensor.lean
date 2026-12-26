@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
-import FourierMukai.ForStacks.Homology.ExtendScalars.Monoidal
-import StacksFrontier.Homology.KFlat.BifunctorComparisonOneVariable
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
+public import FourierMukai.ForStacks.Homology.ExtendScalars.Monoidal
+public import StacksFrontier.Homology.KFlat.BifunctorComparisonOneVariable
 
 /-!
 # Associativity of tensor products of complexes along a pushout of rings
@@ -27,6 +29,8 @@ realized as the total tensor product over `C` of `Y` and `C ⊗_R M`.  For a pus
 * `CochainComplex.ExtendScalars.extendRestrictTensorIso_hom_naturality`: naturality in `Y`.
 * `CochainComplex.ExtendScalars.extendRestrictTensorIso_hom_f_mk`: the value on pure tensors.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 
@@ -226,7 +230,7 @@ lemma extendTotalComplexIso_hom_naturality (h : g.comp j = i)
   have hl : ((mapCochainComplex g).map y ⊗ₘ (mapCochainComplex g).map (𝟙 L)) =
       (T'.map ((mapCochainComplex g).map y)).app ((mapCochainComplex g).obj L) := by
     rw [CategoryTheory.Functor.map_id]
-    rfl
+    exact MonoidalCategory.tensorHom_id ..
   have hr : (y ⊗ₘ 𝟙 L) = ((totalBifunctor (curriedTensor (ModuleCat.{u} C))).map y).app L := rfl
   rw [hl, hr] at h₁
   have h₂ := (T'.map ((mapCochainComplex g).map y)).naturality

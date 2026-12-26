@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.IrredundantFamily
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureExistence
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularSequenceQuotient
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.Koszul.Relations
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.IrredundantFamily
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureExistence
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularSequenceQuotient
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.Koszul.Relations
 
 /-!
 # Acyclic closures with prescribed variables of degree two
@@ -50,6 +52,8 @@ variables of degree $2$ of an acyclic closure.
 
 Tate resolution, divided power variable, acyclic closure, Koszul complex, residue field
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

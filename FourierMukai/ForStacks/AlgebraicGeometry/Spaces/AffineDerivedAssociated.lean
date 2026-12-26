@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCategoryOverField
-import StacksFrontier.Algebra.Homology.DerivedCategory.LeftDerivedOfExactFunctor
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.SimplicialSpaces.EtaleSubsites
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCategoryOverField
+public import StacksFrontier.Algebra.Homology.DerivedCategory.LeftDerivedOfExactFunctor
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.SimplicialSpaces.EtaleSubsites
 
 /-!
 # The derived associated-module functor of an affine algebraic space
@@ -35,9 +37,13 @@ with those functors.
   `AlgebraicGeometry.Space.isGE_affineDerivedSections_obj`,
   `AlgebraicGeometry.Space.isLE_affineDerivedSections_obj`: the two functors and the standard
   t-structures.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 09T5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

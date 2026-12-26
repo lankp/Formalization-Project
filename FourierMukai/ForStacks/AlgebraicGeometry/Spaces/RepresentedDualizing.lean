@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DualizingComplexModelIndependence
-import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
-import StacksFrontier.Homology.DerivedCategory.Bridge.Basic
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DualizingComplexModelIndependence
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
+public import StacksFrontier.Homology.DerivedCategory.Bridge.Basic
 
 /-!
 # Dualizing complexes on a scheme and on its small étale site
@@ -28,13 +30,15 @@ scheme `T₀` ([Stacks, Tag 0A87]) correspond to those of the algebraic space `h
 * [Stacks Project, Tag 0E4X](https://stacks.math.columbia.edu/tag/0E4X)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance]

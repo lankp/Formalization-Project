@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Properness.PreservesPerfect
+module
+
+public import FourierMukai.BaseChange.Properness.PreservesPerfect
 
 /-!
-# GL26 Proposition 6.2 (`prop:stacky_all_coincide`) over algebraic spaces: what is proved
+# GL26 Proposition 6.2: relatively perfect implies relatively quasi-perfect and bounded
 
 Guisado Villalgordo–Lank (GL26), §6 (`sec:properness`), **Proposition 6.2**
 (`prop:stacky_all_coincide`): let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces
@@ -16,7 +18,7 @@ algebraic spaces and `E ∈ D_qc(Y)` is pseudo-coherent, bounded above and `f`-q
 is `f`-perfect.  Both parts are proved in `FourierMukai/BaseChange/Properness/Converse.lean`
 (`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`, `isRelativelyPerfect_of_isQuasiPerfect`).
 
-## What is proved
+## Main results
 
 * `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect`: **`f`-perfect ⇒
   `f`-quasi-perfect, and then `E` is bounded** (`E ∈ D^b_coh(Y)`), from Proposition 3.12, (3) ⇒ (1)
@@ -27,7 +29,9 @@ is `f`-perfect.  Both parts are proved in `FourierMukai/BaseChange/Properness/Co
   every object of `D^-_coh` is pseudo-coherent (Stacks 08IK); `dminusCoh_of_isPseudoCoherent`:
   the converse.
 
-## The converse
+## Implementation notes
+
+### The converse
 
 **`f`-quasi-perfect ⇒ `f`-perfect** is proved in `FourierMukai/BaseChange/Properness/Converse.lean`:
 the last claim (`isRelativelyPerfect_of_isQuasiPerfect`), from Theorem 5.18
@@ -35,14 +39,17 @@ the last claim (`isRelativelyPerfect_of_isQuasiPerfect`), from Theorem 5.18
 `isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`; the first part is
 `isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`.
 
-## Implementation notes
-
 `E ∈ D^-_coh(Y)` is `DminusCoh Y E` (bounded above, all cohomology sheaves quasi-coherent and
 coherent); "bounded cohomology" is `DbCoh Y E` (`D^b_qc` and pseudo-coherent), which on a Noetherian
-space is `D^b_coh` (Stacks 08IK, `derivedCategoryBBounded_isCoherent_iff`).
+space is `D^b_coh` (Stacks 08IK, `dbCoh_iff_of_isNoetherian`).
+
+## References
+
+* [GL26] Proposition 6.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08IK.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DerivedCategoryB
@@ -50,7 +57,6 @@ open DerivedCategoryB
 namespace FourierMukai.BaseChange
 
 open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
-
 
 universe u
 
@@ -63,24 +69,26 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `D^-_coh(Y) ⊆ D_qc(Y)`: coherent modules are quasi-coherent. -/
 theorem dqc_of_dminusCoh {Y : AlgebraicSpaces B S hS} {E : D B S hS Y} (hE : DminusCoh Y E) :
-    Dqc Y E := fun i => (hE.2 i).1
+    Dqc Y E := fun i ↦ (hE.2 i).1
 
 /-- **Stacks 08IK**: on a Noetherian algebraic space every object of `D^-_coh` is
 pseudo-coherent. -/
 theorem isPseudoCoherent_of_dminusCoh
-    (hZ : B.Contains (⊤_ Scheme.{u})) {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace hZ Y)
+    {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace Y)
     {E : D B S hS Y} (hE : DminusCoh Y E) : AlgebraicSpace.IsPseudoCoherent Y E :=
-  (Space.isPseudoCoherent_iff_isCoherent_homology hZ Y hY ⟨E, dqc_of_dminusCoh hE⟩).2
-    ⟨hE.1, fun i =>
+  (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY
+    ⟨E, dqc_of_dminusCoh hE⟩).2
+    ⟨hE.1, fun i ↦
       { toIsQuasicoherentOnSite := (hE.2 i).1, toIsCoherentOnSite := (hE.2 i).2 }⟩
 
 /-- **Stacks 08IK**, the converse: on a Noetherian algebraic space a pseudo-coherent object of
 `D_qc` lies in `D^-_coh`. -/
 theorem dminusCoh_of_isPseudoCoherent
-    (hZ : B.Contains (⊤_ Scheme.{u})) {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace hZ Y)
+    {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace Y)
     {E : D B S hS Y} (hEq : Dqc Y E) (hE : AlgebraicSpace.IsPseudoCoherent Y E) : DminusCoh Y E :=
-  have h := (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology hZ Y hY ⟨E, hEq⟩).1 hE
-  ⟨h.1, fun i => ⟨(h.2 i).toIsQuasicoherentOnSite, (h.2 i).toIsCoherentOnSite⟩⟩
+  have h := (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y
+    hY ⟨E, hEq⟩).1 hE
+  ⟨h.1, fun i ↦ ⟨(h.2 i).toIsQuasicoherentOnSite, (h.2 i).toIsCoherentOnSite⟩⟩
 
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), **forward implication and boundedness**, from
 Proposition 3.12, (3) ⇒ (1): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and an
@@ -89,14 +97,13 @@ Proposition 3.12, (3) ⇒ (1): for a proper morphism `f : Y ⟶ X` of Noetherian
 `f`-perfect object is bounded (Remark 4.2 (1)).  The converse is
 `isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`
 (`FourierMukai/BaseChange/Properness/Converse.lean`). -/
-theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect (hZ : B.Contains
-    (⊤_ Scheme.{u}))
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X)
-    (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f) {E : D B S hS Y} (hE : DminusCoh Y E)
+theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace X)
+    (hY : IsNoetherianSpace Y) (hf : IsProperHom f) {E : D B S hS Y} (hE : DminusCoh Y E)
     (hrp : RelativelyPerfect.IsRelativelyPerfect f E) : IsQuasiPerfect f E ∧ DbCoh Y E := by
-  have hpc := isPseudoCoherent_of_dminusCoh hZ hY hE
+  have hpc := isPseudoCoherent_of_dminusCoh hY hE
   exact ⟨isQuasiPerfect_of_isRelativelyPerfect
-      hZ f hX hY hf hpc hrp,
+      f hX hY hf hpc hrp,
     dbqc_of_isRelativelyPerfect f hrp, hpc⟩
 
 end FourierMukai.BaseChange

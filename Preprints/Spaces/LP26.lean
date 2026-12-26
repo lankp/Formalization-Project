@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Defs
-import Mathlib.CategoryTheory.Triangulated.Triangulated
-import Mathlib.Combinatorics.Quiver.ReflQuiver
+import StacksFrontier.CategoryTheory.Bicategory.Grpd
 
 /-!
 # The numbered results of [LP26] proved in the second tier
@@ -20,10 +19,11 @@ there.  The results not stated are listed, with the reason, in `Preprints/LP26.t
 
 ## Implementation notes
 
-`Mathlib.Combinatorics.Quiver.ReflQuiver` is imported for its instance `catToReflQuiver`, which
-the solution's imports contain: with it, a morphism type `X ⟶ Y` elaborates to the same term in
-the challenge and in the solution, as the comparator requires.  For the same reason the binary
-biproducts are those of `Pretriangulated.instHasBinaryBiproducts` in both.
+`StacksFrontier.CategoryTheory.Bicategory.Grpd` is imported since it brings Mathlib's instance
+`catToReflQuiver` (`Mathlib.Combinatorics.Quiver.ReflQuiver`), which the solution's imports contain:
+with it, a morphism type `X ⟶ Y` elaborates to the same term in the challenge and in the solution,
+as the comparator requires.  For the same reason the binary biproducts are those of
+`Pretriangulated.instHasBinaryBiproducts` in both.
 
 ## References
 
@@ -146,7 +146,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
   [HasCoproducts.{v} C]
 
 /-- **Remark 5.1** (unlabelled), the "only if" direction of Theorem 1.1
-(`thm:glueing_weak_approx`), [Burke/Neeman/Pauwels:2023, Remark 3].  If a triangulated category
+(`thm:glueing_weak_approx`), [BNP23, Remark 3].  If a triangulated category
 `C` with small coproducts is weakly approximable, every compact object `G'` of `C`, in particular
 every compact generator, satisfies `Hom(G', G'[n]) = 0` for all `n ≫ 0`.
 

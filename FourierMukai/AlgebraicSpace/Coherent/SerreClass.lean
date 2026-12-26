@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteTypeQuotient
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAbelian
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSubquotientNoetherian
-import StacksFrontier.AlgebraicGeometry.Spaces.CoheratorFlatPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteDirectImageCoherence
-import StacksFrontier.AlgebraicGeometry.Topologies.FiniteTypeFromGlobalGenerators
-import StacksFrontier.AlgebraicGeometry.Topologies.FiniteTypeOnSiteKernel
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteTypeQuotient
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAbelian
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSubquotientNoetherian
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoheratorFlatPushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteDirectImageCoherence
+public import StacksFrontier.AlgebraicGeometry.Topologies.FiniteTypeFromGlobalGenerators
+public import StacksFrontier.AlgebraicGeometry.Topologies.FiniteTypeOnSiteKernel
 
 /-!
 # Coherent modules as a Serre subcategory of the quasi-coherent modules
@@ -35,7 +37,7 @@ epimorphism on a coherent submodule of its source.
 * [Stacks Project, Tag 07UD](https://stacks.math.columbia.edu/tag/07UD)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -46,8 +48,6 @@ namespace FourierMukai.AlgebraicSpace
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -104,8 +104,9 @@ coherent module stays an epimorphism after restriction to a coherent submodule o
 By `Space.exists_finiteTypeQuasicoherentSubobject_epi_comp`, `f` restricts to an epimorphism on
 a quasi-coherent submodule of finite type of `M`, which is coherent by AxiomMath's
 `Space.isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType` (Stacks 07UB). -/
-theorem exists_cohInQcoh_epi_comp {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem exists_cohInQcoh_epi_comp
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS
+      B.contains_terminal X.1)
     ⦃M N : QuasicoherentSheaves.{u, u} B S hS X.1 X.2⦄ (f : M ⟶ N) (hf : Epi f)
     (hN : cohInQcoh X N) :
     ∃ (M' : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (g : M' ⟶ M),
@@ -116,7 +117,7 @@ theorem exists_cohInQcoh_epi_comp {hZ : B.Contains (⊤_ Scheme.{u})}
     Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite _
       ((SheafOfModules.isFiniteTypeOnSite_iff_isFiniteType_val _).2
         ((isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 N.obj).1 hN).2)
-  obtain ⟨T, hT⟩ := AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_epi_comp hZ X
+  obtain ⟨T, hT⟩ := AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_epi_comp X
     hqc hqs hNft
     ((quasicoherentSheavesι B S hS X).map f)
   refine ⟨⟨_, T.property.1⟩, ObjectProperty.homMk T.obj.arrow, ?_, ?_⟩

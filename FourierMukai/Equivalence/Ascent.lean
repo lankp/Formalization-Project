@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Calculus
-import FourierMukai.Equivalence.Generation
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+public import FourierMukai.Equivalence.Generation
 
 /-!
 # Base change of full faithfulness along adjoint squares (GL26 §10, categorical part)
@@ -49,7 +51,7 @@ equivalences the counit `ε'_Y` is tested on the essential image of `t₂`, whic
 essential image of `Φ'` when `Φ` is essentially surjective (`α` is invertible).
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -87,16 +89,16 @@ theorem bijective_map_of_mates {B₀ : A} {X : A'} (hα : IsIso (α.app B₀))
     (hΦ : Function.Bijective (Φ.map : (B₀ ⟶ u₁.obj X) → _)) :
     Function.Bijective (Φ'.map : (t₁.obj B₀ ⟶ X) → _) := by
   have key : (Φ'.map : (t₁.obj B₀ ⟶ X) → _) =
-      (fun k => inv (α.app B₀) ≫ k) ∘ (pp₂.homEquiv _ _).symm ∘
-        (fun k => k ≫ (mateEquiv pp₁ pp₂ α).app X) ∘ Φ.map ∘ (pp₁.homEquiv _ _) := by
+      (fun k ↦ inv (α.app B₀) ≫ k) ∘ (pp₂.homEquiv _ _).symm ∘
+        (fun k ↦ k ≫ (mateEquiv pp₁ pp₂ α).app X) ∘ Φ.map ∘ (pp₁.homEquiv _ _) := by
     funext g
     simp only [Function.comp_apply, ← app_comp_map_eq, IsIso.inv_hom_id_assoc]
   rw [key]
   refine Function.Bijective.comp ?_ ((pp₂.homEquiv _ _).symm.bijective.comp
     (Function.Bijective.comp ?_ (hΦ.comp (pp₁.homEquiv _ _).bijective)))
-  · exact ⟨fun a b h => (cancel_epi (inv (α.app B₀))).1 h, fun k => ⟨α.app B₀ ≫ k, by simp⟩⟩
-  · exact ⟨fun a b h => (cancel_mono ((mateEquiv pp₁ pp₂ α).app X)).1 h,
-      fun k => ⟨k ≫ inv ((mateEquiv pp₁ pp₂ α).app X), by simp⟩⟩
+  · exact ⟨fun a b h ↦ (cancel_epi (inv (α.app B₀))).1 h, fun k ↦ ⟨α.app B₀ ≫ k, by simp⟩⟩
+  · exact ⟨fun a b h ↦ (cancel_mono ((mateEquiv pp₁ pp₂ α).app X)).1 h,
+      fun k ↦ ⟨k ≫ inv ((mateEquiv pp₁ pp₂ α).app X), by simp⟩⟩
 
 end Mates
 
@@ -187,7 +189,7 @@ omit [Preadditive A'] [HasZeroObject A'] [∀ n : ℤ, (shiftFunctor A' n).Addit
 /-- The essential image of a functor commuting with the shift is stable under the shift. -/
 theorem essImage_isStableUnderShift (F : A ⥤ A') [F.CommShift ℤ] :
     F.essImage.IsStableUnderShift ℤ where
-  isStableUnderShiftBy n := ⟨fun _ ⟨Y, ⟨e⟩⟩ =>
+  isStableUnderShiftBy n := ⟨fun _ ⟨Y, ⟨e⟩⟩ ↦
     ⟨Y⟦n⟧, ⟨(F.commShiftIso n).app Y ≪≫ (shiftFunctor A' n).mapIso e⟩⟩⟩
 
 omit [HasZeroObject A'] [HasShift A' ℤ] [∀ n : ℤ, (shiftFunctor A' n).Additive]
@@ -209,8 +211,8 @@ theorem isZero_of_forall_essImage [Preadditive A] [t₁.Additive]
 omit [HasZeroObject A'] [∀ n : ℤ, (shiftFunctor A' n).Additive] [Pretriangulated A'] in
 /-- Precomposition with an isomorphism is bijective. -/
 theorem bijective_precomp_iso {C : Type*} [Category C] {X Y : C} (e : X ≅ Y) (Z : C) :
-    Function.Bijective (fun a : Y ⟶ Z => e.hom ≫ a) :=
-  ⟨fun a b h => (cancel_epi e.hom).1 h, fun k => ⟨e.inv ≫ k, by simp⟩⟩
+    Function.Bijective (fun a : Y ⟶ Z ↦ e.hom ≫ a) :=
+  ⟨fun a b h ↦ (cancel_epi e.hom).1 h, fun k ↦ ⟨e.inv ≫ k, by simp⟩⟩
 
 omit [Preadditive B'] [HasZeroObject B'] [HasShift B' ℤ] [∀ n : ℤ, (shiftFunctor B' n).Additive]
   [Pretriangulated B'] [HasShift B ℤ] [t₂.CommShift ℤ] in
@@ -225,15 +227,15 @@ theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
     (hcons : ∀ Y : A', IsZero (u₁.obj Y) → IsZero Y) {R' : B' ⥤ A'} (adj' : Φ' ⊣ R')
     [Φ.Full] [Φ.Faithful] : Φ'.Full ∧ Φ'.Faithful := by
   have := essImage_isStableUnderShift t₁
-  have hη : ∀ X, IsIso (adj'.unit.app X) := fun X => by
+  have hη : ∀ X, IsIso (adj'.unit.app X) := fun X ↦ by
     refine CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
       (P := t₁.essImage)
-      (fun _ hY => isZero_of_forall_essImage pp₁ hcons fun _ hX a => hY a hX)
-      (adj'.unit.app X : X ⟶ R'.obj (Φ'.obj X)) fun A ⟨B₀, ⟨e⟩⟩ => ?_
+      (fun _ hY ↦ isZero_of_forall_essImage pp₁ hcons fun _ hX a ↦ hY a hX)
+      (adj'.unit.app X : X ⟶ R'.obj (Φ'.obj X)) fun A ⟨B₀, ⟨e⟩⟩ ↦ ?_
     have hb := bijective_map_of_mates pp₁ pp₂ α (hα B₀) (hβ X)
       ((Functor.FullyFaithful.ofFullyFaithful Φ).map_bijective _ _)
-    have key : (fun a : A ⟶ X => a ≫ (adj'.unit.app X : X ⟶ R'.obj (Φ'.obj X))) =
-        adj'.homEquiv _ _ ∘ (fun k => Φ'.map e.inv ≫ k) ∘ Φ'.map ∘ (fun a => e.hom ≫ a) := by
+    have key : (fun a : A ⟶ X ↦ a ≫ (adj'.unit.app X : X ⟶ R'.obj (Φ'.obj X))) =
+        adj'.homEquiv _ _ ∘ (fun k ↦ Φ'.map e.inv ≫ k) ∘ Φ'.map ∘ (fun a ↦ e.hom ≫ a) := by
       funext a
       simp [Adjunction.homEquiv_unit, ← Φ'.map_comp_assoc]
     exact (congrArg Function.Bijective key).mpr ((adj'.homEquiv _ _).bijective.comp
@@ -257,24 +259,23 @@ theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [
   obtain ⟨_, _⟩ := fullyFaithful_of_mates pp₁ pp₂ α hα hβ hcons₁ adj'
   have hη : IsIso adj'.unit := adj'.unit_isIso_of_L_fully_faithful
   have := essImage_isStableUnderShift t₂
-  have hε : ∀ Y, IsIso (adj'.counit.app Y) := fun Y => by
+  have hε : ∀ Y, IsIso (adj'.counit.app Y) := fun Y ↦ by
     refine CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
       (P := t₂.essImage)
-      (fun _ hY => isZero_of_forall_essImage pp₂ hcons₂ fun _ hX a => hY a hX) (adj'.counit.app Y)
-      fun A ⟨B₁, ⟨e⟩⟩ => ?_
+      (fun _ hY ↦ isZero_of_forall_essImage pp₂ hcons₂ fun _ hX a ↦ hY a hX) (adj'.counit.app Y)
+      fun A ⟨B₁, ⟨e⟩⟩ ↦ ?_
     let A₀ := Φ.objPreimage B₁
     let e' : Φ'.obj (t₁.obj A₀) ≅ A :=
       (asIso (α.app A₀)).symm ≪≫ t₂.mapIso (Φ.objObjPreimageIso B₁) ≪≫ e
-    have key : (fun a : A ⟶ Φ'.obj (R'.obj Y) => a ≫ adj'.counit.app Y) =
-        (fun k => e'.inv ≫ k) ∘ (adj'.homEquiv _ _).symm ∘
-          (Functor.FullyFaithful.ofFullyFaithful Φ').preimage ∘ (fun a => e'.hom ≫ a) := by
+    have key : (fun a : A ⟶ Φ'.obj (R'.obj Y) ↦ a ≫ adj'.counit.app Y) =
+        (fun k ↦ e'.inv ≫ k) ∘ (adj'.homEquiv _ _).symm ∘
+          (Functor.FullyFaithful.ofFullyFaithful Φ').preimage ∘ (fun a ↦ e'.hom ≫ a) := by
       funext a
       simp [Adjunction.homEquiv_counit]
     exact (congrArg Function.Bijective key).mpr
       ((bijective_precomp_iso e'.symm _).comp ((adj'.homEquiv _ _).symm.bijective.comp
         ((Functor.FullyFaithful.ofFullyFaithful Φ').homEquiv.symm.bijective.comp
           (bijective_precomp_iso e' _))))
-  have : IsIso adj'.counit := NatIso.isIso_of_isIso_app _
   exact adj'.toEquivalence.isEquivalence_functor
 
 end Ascent

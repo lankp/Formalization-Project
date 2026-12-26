@@ -3,18 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Adjunction.Mates
-import Mathlib.CategoryTheory.Adjunction.Whiskering
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
-import Mathlib.CategoryTheory.Bicategory.InducedBicategory
-import Mathlib.CategoryTheory.CommSq
-import Mathlib.CategoryTheory.Shift.Adjunction
-import Mathlib.CategoryTheory.Triangulated.Adjunction
-import Mathlib.CategoryTheory.Triangulated.Functor
-import Mathlib.CategoryTheory.Triangulated.Generators
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import Mathlib.Tactic.TFAE
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Whiskering
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Adj
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+public import Mathlib.CategoryTheory.Bicategory.LocallyDiscrete
+public import Mathlib.CategoryTheory.CommSq
+public import Mathlib.CategoryTheory.Shift.Adjunction
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
+public import Mathlib.CategoryTheory.Triangulated.Functor
+public import Mathlib.CategoryTheory.Triangulated.Generators
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.Tactic.TFAE
 
 /-!
 # The definitions of the categorical preliminaries that the statements of [GL26] use
@@ -95,6 +100,11 @@ their subjects, which import this one.
 * `FourierMukai.CategoricalPreliminaries.ObjectProperty.localizingClosure`: the smallest localizing
   subcategory containing a class of objects (§2.1).
 
+## Implementation notes
+
+The bicategory `Adj Cat` and the locally discrete bicategory are imported for the statement of
+Remark 7.23 (1) in `Preprints/GL26.lean`.
+
 ## References
 
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
@@ -112,14 +122,14 @@ variable {C : Type*} [Category* C] {D : Type*} [Category* D]
 of `P.ι ⋙ F`) is fully faithful: "`F` restricts to a fully faithful functor `P → Q`". -/
 def FullyFaithfulOn (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) : Prop :=
   ∃ h : ∀ X, P X → Q (F.obj X),
-    (Q.lift (P.ι ⋙ F) fun X => h X.obj X.property).Full ∧
-      (Q.lift (P.ι ⋙ F) fun X => h X.obj X.property).Faithful
+    (Q.lift (P.ι ⋙ F) fun X ↦ h X.obj X.property).Full ∧
+      (Q.lift (P.ι ⋙ F) fun X ↦ h X.obj X.property).Faithful
 
 /-- `F` maps `P` into `Q`, and the induced functor `P ⥤ Q` is an equivalence: "`F` restricts
 to an equivalence `P → Q`". -/
 def IsEquivalenceOn (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) : Prop :=
   ∃ h : ∀ X, P X → Q (F.obj X),
-    (Q.lift (P.ι ⋙ F) fun X => h X.obj X.property).IsEquivalence
+    (Q.lift (P.ι ⋙ F) fun X ↦ h X.obj X.property).IsEquivalence
 
 /-- GL26's "fully faithful (resp. an equivalence)": `FullyFaithfulOn` for `equiv = false`,
 `IsEquivalenceOn` for `equiv = true`.  Used to state the two readings of a "resp." statement
@@ -289,8 +299,8 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated C] [Pretriangulated D]
 
-/-- A *trinatural transformation* between triangulated functors, i.e. a
-2-morphism of the 2-category `Triang` of triangulated categories (Definition B.9).
+/-- A *trinatural transformation* between triangulated functors (Definition B.6), i.e. a
+2-morphism of the 2-category `Triang` of triangulated categories (Definition B.8).
 
 Compared with a natural transformation `F ⟶ G`, we ask that the components be compatible with the
 translation isomorphisms (`comm_shift`, equation (B.1) of [GL26]) and that on every distinguished
@@ -326,7 +336,7 @@ variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
   [F.IsTriangulated] [G.IsTriangulated]
 
 /-- The object property "`η` is an isomorphism at `X`". -/
-def isoLocus (η : Trinatural F G) : ObjectProperty C := fun X => IsIso (η.toNatTrans.app X)
+def isoLocus (η : Trinatural F G) : ObjectProperty C := fun X ↦ IsIso (η.toNatTrans.app X)
 
 end FourierMukai.CategoricalPreliminaries.Trinatural
 
@@ -346,7 +356,7 @@ $1_{(\mathcal{C},T)}=(1_\mathcal{C},1_T)$.
 The translations are arbitrary endofunctors here; the source's are autoequivalences. -/
 @[paper GL26 "def:cat_with_trans" "(3)"]
 def idIso (T : C ⥤ C) : T ⋙ 𝟭 C ≅ 𝟭 C ⋙ T :=
-  NatIso.ofComponents (fun c => Iso.refl (T.obj c)) (by intros; simp)
+  NatIso.ofComponents (fun c ↦ Iso.refl (T.obj c)) (by intros; simp)
 
 /-- **Definition B.1(4)** (`def:cat_with_trans`): the compatibility isomorphism of the composite
 `(G, ζ)(F, ξ) = (GF, ζ_F · Gξ)` of two 1-morphisms of categories with translation.
@@ -360,7 +370,7 @@ The translations are arbitrary endofunctors here; the source's are autoequivalen
 @[paper GL26 "def:cat_with_trans" "(4)"]
 def compIso {T : C ⥤ C} {T' : C' ⥤ C'} {T'' : C'' ⥤ C''} {F : C ⥤ C'} {G : C' ⥤ C''}
     (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T'') : T ⋙ (F ⋙ G) ≅ (F ⋙ G) ⋙ T'' :=
-  NatIso.ofComponents (fun c => G.mapIso (ξ.app c) ≪≫ ζ.app (F.obj c)) (by
+  NatIso.ofComponents (fun c ↦ G.mapIso (ξ.app c) ≪≫ ζ.app (F.obj c)) (by
     intro X Y f
     have h₁ := ξ.hom.naturality f
     have h₂ := ζ.hom.naturality (F.map f)
@@ -464,10 +474,10 @@ instance instCategoryStruct : CategoryStruct.{max u v} TransCat.{v, u} where
 
 /-- 2-morphisms compose vertically as in `Cat`. -/
 @[simps id_τ comp_τ]
-instance homCategory (X Y : TransCat.{v, u}) : Category.{max u v} (X ⟶ Y) where
+instance instCategoryHom (X Y : TransCat.{v, u}) : Category.{max u v} (X ⟶ Y) where
   Hom f g := Hom₂ f g
-  id f := ⟨𝟙 f.F, fun c => by simp⟩
-  comp α β := ⟨α.τ ≫ β.τ, fun c => by
+  id f := ⟨𝟙 f.F, fun c ↦ by simp⟩
+  comp α β := ⟨α.τ ≫ β.τ, fun c ↦ by
     simp only [NatTrans.comp_app, assoc, Functor.map_comp]
     rw [β.transnat c, reassoc_of% (α.transnat c)]⟩
 
@@ -476,7 +486,7 @@ transnatural `hom`. -/
 def isoMk {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     (he : IsTransnatural f.ξ g.ξ e.hom) : f ≅ g where
   hom := ⟨e.hom, he⟩
-  inv := ⟨e.inv, fun c => by
+  inv := ⟨e.inv, fun c ↦ by
     have hc := he c
     rw [← cancel_epi (e.hom.app (X.T.obj c)), e.hom_inv_id_app_assoc, reassoc_of% hc,
       ← Y.T.map_comp, e.hom_inv_id_app, Y.T.map_id, comp_id]⟩
@@ -493,8 +503,8 @@ This is the form for arbitrary endofunctors `T`; the
 sub-bicategory `CatWithTranslation.instBicategory`. -/
 @[paper GL26 "lem:trans_is_2-cat" "arbitrary endofunctors"]
 instance instBicategory : Bicategory.{max u v, max u v} TransCat.{v, u} where
-  homCategory := homCategory
-  whiskerLeft f _ _ η := ⟨Functor.whiskerLeft f.F η.τ, fun c => by
+  homCategory := instCategoryHom
+  whiskerLeft f _ _ η := ⟨Functor.whiskerLeft f.F η.τ, fun c ↦ by
     change _ ≫ (compIso f.ξ _).hom.app c = (compIso f.ξ _).hom.app c ≫ _
     simp only [compIso, Functor.whiskerLeft_app, NatIso.ofComponents_hom_app, Iso.trans_hom,
       Functor.mapIso_hom, Iso.app_hom]
@@ -502,7 +512,7 @@ instance instBicategory : Bicategory.{max u v, max u v} TransCat.{v, u} where
     dsimp only [Functor.comp_obj]
     rw [η.transnat (f.F.obj c)]
     exact (assoc _ _ _).symm⟩
-  whiskerRight η h := ⟨Functor.whiskerRight η.τ h.F, fun c => by
+  whiskerRight η h := ⟨Functor.whiskerRight η.τ h.F, fun c ↦ by
     have hn := h.ξ.hom.naturality (η.τ.app c)
     dsimp at hn
     change _ ≫ (compIso _ h.ξ).hom.app c = (compIso _ h.ξ).hom.app c ≫ _
@@ -510,16 +520,16 @@ instance instBicategory : Bicategory.{max u v, max u v} TransCat.{v, u} where
       Functor.mapIso_hom, Iso.app_hom]
     rw [← h.F.map_comp_assoc, η.transnat c, h.F.map_comp, assoc, hn]
     exact (assoc _ _ _).symm⟩
-  associator {_ _ _ Z} f g h := isoMk (Functor.associator f.F g.F h.F) (fun c => by
+  associator {_ _ _ Z} f g h := isoMk (Functor.associator f.F g.F h.F) (fun c ↦ by
     change (Functor.associator f.F g.F h.F).hom.app _ ≫ (compIso f.ξ (compIso g.ξ h.ξ)).hom.app c =
       (compIso (compIso f.ξ g.ξ) h.ξ).hom.app c ≫
         Z.T.map ((Functor.associator f.F g.F h.F).hom.app c)
     simp [compIso])
-  leftUnitor {_ Y} f := isoMk (Functor.leftUnitor f.F) (fun c => by
+  leftUnitor {_ Y} f := isoMk (Functor.leftUnitor f.F) (fun c ↦ by
     change (Functor.leftUnitor f.F).hom.app _ ≫ f.ξ.hom.app c =
       (compIso (idIso _) f.ξ).hom.app c ≫ Y.T.map ((Functor.leftUnitor f.F).hom.app c)
     simp [compIso, idIso])
-  rightUnitor {_ Y} f := isoMk (Functor.rightUnitor f.F) (fun c => by
+  rightUnitor {_ Y} f := isoMk (Functor.rightUnitor f.F) (fun c ↦ by
     change (Functor.rightUnitor f.F).hom.app _ ≫ f.ξ.hom.app c =
       (compIso f.ξ (idIso _)).hom.app c ≫ Y.T.map ((Functor.rightUnitor f.F).hom.app c)
     simp [compIso, idIso])
@@ -743,7 +753,8 @@ variable {X Y : CatWithTranslation.{v, u}}
 
 /-- **Definition B.3(1)** (`def:transadjunction`): a **transadjunction** `f ⊣ g` is an
 adjunction in the 2-category `Trans` (Mathlib's `Bicategory.Adjunction` in
-`CatWithTranslation.instBicategory`).
+`CatWithTranslation.instBicategory`).  An abbreviation: the definition of the source is Mathlib's
+notion in this 2-category.
 
 Source statement: A transadjunction is an adjunction in the $2$-category $\mathbf{Trans}$. -/
 @[paper GL26 "def:transadjunction" "(1)"]
@@ -814,7 +825,8 @@ def IsTrinatural (F G : C ⥤ D) [F.CommShift ℤ] [G.CommShift ℤ]
 triangulated functors between triangulated categories.  A **trinatural transformation**
 `(F, ξ) ⇒ (G, ζ)` is, for each object `A`, a morphism `η A : F A ⟶ G A` such that for every
 distinguished triangle `A → B → C → T A` the diagram `diag:trinat` commutes (`IsTrinatural`,
-where `ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1`).
+where `ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1`).  An abbreviation: the definition of the
+source is `IsTrinatural` for functors between triangulated categories.
 
 Source statement: Let $(F,\xi),(G,\zeta)\colon (\mathcal{D},T)\to(\mathcal{D}^\prime,T^\prime)$ be
 triangulated functors between triangulated categories. A trinatural transformation
@@ -894,7 +906,7 @@ instance instCategoryStruct : CategoryStruct.{max u v} TriangCat.{v, u} where
 
 /-- 2-morphisms compose vertically as in `Cat`. -/
 @[simps id_τ comp_τ]
-instance homCategory (X Y : TriangCat.{v, u}) : Category.{max u v} (X ⟶ Y) where
+instance instCategoryHom (X Y : TriangCat.{v, u}) : Category.{max u v} (X ⟶ Y) where
   Hom f g := Hom₂ f g
   id f := ⟨𝟙 f.F⟩
   comp α β := ⟨α.τ ≫ β.τ⟩
@@ -925,7 +937,7 @@ A trinatural transformation is given as a natural transformation compatible with
 is the same by Lemma B.7 (`isTrinatural_tfae`). -/
 @[paper GL26 "def:triang"]
 instance instBicategory : Bicategory.{max u v, max u v} TriangCat.{v, u} where
-  homCategory := homCategory
+  homCategory := instCategoryHom
   whiskerLeft f _ _ η := ⟨Functor.whiskerLeft f.F η.τ⟩
   whiskerRight η h := ⟨Functor.whiskerRight η.τ h.F⟩
   associator f g h := isoMk (Functor.associator f.F g.F h.F)
@@ -948,7 +960,8 @@ variable {X Y : TriangCat.{v, u}}
 
 /-- **Definition B.9(1)** (`def:triadjunction`): a **triadjunction** `f ⊣ g` is an adjunction in
 the 2-category `Triang` (Mathlib's `Bicategory.Adjunction` in `Triang.instBicategory`); `f` is
-left triadjoint to `g` and `g` right triadjoint to `f`.
+left triadjoint to `g` and `g` right triadjoint to `f`.  An abbreviation: the definition of the
+source is Mathlib's notion in this 2-category.
 
 Source statement: A triadjunction is an adjunction $F\dashv G$ in the $2$-category
 $\mathbf{Triang}$. We say $F$ is left triadjoint to $G$ and that $G$ is right triadjoint to $F$.
@@ -960,7 +973,8 @@ abbrev Triadjunction (f : X ⟶ Y) (g : Y ⟶ X) :=
 
 /-- **Definition B.9(2)** (`def:triadjunction`): a **triequivalence** (triangulated equivalence)
 between `X` and `Y` is an equivalence in the 2-category `Triang` (Mathlib's
-`Bicategory.Equivalence` in `Triang.instBicategory`).
+`Bicategory.Equivalence` in `Triang.instBicategory`).  An abbreviation: the definition of the source
+is Mathlib's notion in this 2-category.
 
 Source statement: A triequivalence (or triangulated equivalence) is an equivalence in the
 $2$-category $\mathbf{Triang}$. -/
@@ -974,7 +988,8 @@ unit and counit those of `adj`. -/
 def IsAdjunctionInTriang (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) : Prop :=
   ∃ A : Bicategory.Adjunction f g, A.unit.τ = adj.unit ∧ A.counit.τ = adj.counit
 
-/-- The triangulated category `C` as an object of `Triang`. -/
+/-- The triangulated category `C` as an object of `Triang`.  An abbreviation, so that the coherence
+isomorphisms of the 2-category apply to it. -/
 abbrev TriangCat.of (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     [IsTriangulated C] : TriangCat.{v, u} :=
@@ -1230,10 +1245,12 @@ variable {C : Type u₁} [Category.{v₁} C]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 /-- GL26's `⟨S⟩‾` (Section 2.1): the intersection of all triangulated, isomorphism-closed properties
-closed under `w`-small coproducts that contain `P`.  By `le_localizingClosure` and the instances
-below it is the smallest localizing subcategory containing `P`. -/
+closed under `w`-small coproducts that contain `P`.  By `le_localizingClosure`,
+`localizingClosure_le` and the instances of
+`FourierMukai/CategoricalPreliminaries/CompactGeneration.lean` it is the smallest localizing
+subcategory containing `P`. -/
 def localizingClosure (P : CategoryTheory.ObjectProperty C) :
-    CategoryTheory.ObjectProperty C := fun X =>
+    CategoryTheory.ObjectProperty C := fun X ↦
   ∀ (Q : CategoryTheory.ObjectProperty C), Q.IsTriangulated → Q.IsClosedUnderIsomorphisms →
     (∀ (J : Type w), Q.IsClosedUnderColimitsOfShape (Discrete J)) → P ≤ Q → Q X
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Order.PolynomialGrowth
-import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.RingTheory.PowerSeries.Basic
+module
+
+public import FourierMukai.ForMathlib.Order.PolynomialGrowth
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
 # Poincaré series and complexity of a module over a local ring
@@ -34,6 +36,8 @@ $\beta$ and all large $n$.
 
 Betti number, Poincaré series, complexity
 -/
+
+@[expose] public section
 
 universe u
 

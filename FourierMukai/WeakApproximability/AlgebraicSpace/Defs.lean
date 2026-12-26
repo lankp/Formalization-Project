@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedQuasicoherentDerived
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforward
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
+module
+
+public import FourierMukai.WeakApproximability.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedQuasicoherentDerived
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforward
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
 
 /-!
 # The definitions of weak approximability for algebraic spaces
@@ -53,11 +55,11 @@ distinguished triangle `X → Y → Z → X[1]` with `X ∈ 𝒯^-_c ∩ 𝒯^{�
 def IsCoherent : Prop :=
   IsWeaklyApproximable.{w} C ∧
     ∀ t : TStructure C, InPreferredClass.{w} t →
-      ∃ N : ℤ, 0 < N ∧ ∀ Y : C, minusC t (fun D => IsCompactObject.{w} D) Y →
+      ∃ N : ℤ, 0 < N ∧ ∀ Y : C, minusC t (fun D ↦ IsCompactObject.{w} D) Y →
         ∃ (X Z : C) (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ X⟦(1 : ℤ)⟧),
           Triangle.mk f g h ∈ distTriang C ∧
-            minusC t (fun D => IsCompactObject.{w} D) X ∧ t.le N X ∧
-            boundedC t (fun D => IsCompactObject.{w} D) Z ∧ t.ge 0 Z
+            minusC t (fun D ↦ IsCompactObject.{w} D) X ∧ t.le N X ∧
+            boundedC t (fun D ↦ IsCompactObject.{w} D) Z ∧ t.ge 0 Z
 
 end Coherence
 

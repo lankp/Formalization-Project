@@ -3,12 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Preadditive.IdSumFactors
-import Mathlib.CategoryTheory.Linear.Basic
-import Mathlib.CategoryTheory.ObjectProperty.Retract
-import Mathlib.CategoryTheory.Simple
-import Mathlib.CategoryTheory.Triangulated.Pretriangulated
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Preadditive.IdSumFactors
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.CategoryTheory.ObjectProperty.Retract
+public import Mathlib.CategoryTheory.Simple
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Finite direct sums of objects of a given class
@@ -16,8 +17,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 The finite direct sums of objects of a class `P` form the smallest class that contains `P` and the
 zero objects and is closed under isomorphisms and binary direct sums. In a category in which the
 endomorphism rings are finite-dimensional over a field, every object is a finite direct sum of
-indecomposable objects; in a triangulated category, the middle term of a triangle whose last
-morphism is zero is the direct sum of the other two.
+indecomposable objects.
 
 ## Main definitions
 
@@ -30,6 +30,8 @@ morphism is zero is the direct sum of the other two.
 * `CategoryTheory.ObjectProperty.idSumFactors_of_finiteSums`: the identity of a finite direct sum is
   the sum of the morphisms that factor through the summands.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.ObjectProperty
 
@@ -76,8 +78,9 @@ theorem finiteSums_map {D : Type*} [Category* D] [Preadditive D] [HasBinaryBipro
   | biprod X Y _ _ hX hY => exact .iso _ _ (F.mapBiprod X Y).symm (.biprod _ _ hX hY)
   | iso X Y e _ hX => exact .iso _ _ (F.mapIso e) hX
 
-/-- If a full subcategory contains the objects of `P` and is closed under isomorphisms and direct
-sums, a finite direct sum of objects of `P` is one in the subcategory. -/
+/-- If a full subcategory contains the objects of `P` and the zero objects and is closed under
+isomorphisms and binary direct sums, a finite direct sum of objects of `P` is one in the
+subcategory. -/
 theorem finiteSums_fullSubcategory [Q.IsClosedUnderIsomorphisms]
     [HasBinaryBiproducts Q.FullSubcategory] (hPQ : P ≤ Q) (h0 : ∀ X, IsZero X → Q X)
     (hQ : ∀ X Y, Q X → Q Y → Q (X ⊞ Y)) {X : C} (hX : P.finiteSums X) :
@@ -104,6 +107,33 @@ theorem idSumFactors_of_fintype {ι : Type*} [Fintype ι] {X : C} (Y : ι → C)
   ⟨_, Y ∘ e.symm, fun i ↦ p (e.symm i), fun i ↦ j (e.symm i), fun _ ↦ hY _,
     (e.symm.sum_comp fun i ↦ p i ≫ j i).trans h⟩
 
+/-- If the identities of `X` and `Y` are finite sums of morphisms that factor through objects of
+`P`, then so is the identity of `X ⊞ Y`. -/
+theorem IdSumFactors.biprod {X Y : C} (hX : P.IdSumFactors X) (hY : P.IdSumFactors Y) :
+    P.IdSumFactors (X ⊞ Y) := by
+  obtain ⟨m, U, p, i, hU, h₁⟩ := hX
+  obtain ⟨n, V, q, j, hV, h₂⟩ := hY
+  refine idSumFactors_of_fintype (ι := Fin m ⊕ Fin n) (Sum.elim U V)
+    (fun a ↦ match a with
+      | .inl a => biprod.fst ≫ p a
+      | .inr b => biprod.snd ≫ q b)
+    (fun a ↦ match a with
+      | .inl a => i a ≫ biprod.inl
+      | .inr b => j b ≫ biprod.inr)
+    (fun a ↦ match a with
+      | .inl a => hU a
+      | .inr b => hV b) ?_
+  have h₁' := congr_arg
+    (fun f ↦ (biprod.fst : X ⊞ Y ⟶ X) ≫ f ≫ (biprod.inl : X ⟶ X ⊞ Y)) h₁
+  have h₂' := congr_arg
+    (fun f ↦ (biprod.snd : X ⊞ Y ⟶ Y) ≫ f ≫ (biprod.inr : Y ⟶ X ⊞ Y)) h₂
+  simp only [Preadditive.sum_comp, Preadditive.comp_sum, Category.id_comp, Category.assoc]
+    at h₁' h₂'
+  rw [Fintype.sum_sum_type, ← biprod.total]
+  exact congr_arg₂ (· + ·)
+    ((Finset.sum_congr rfl fun a _ ↦ Category.assoc biprod.fst (p a) _).trans h₁')
+    ((Finset.sum_congr rfl fun b _ ↦ Category.assoc biprod.snd (q b) _).trans h₂')
+
 /-- **The identity of a finite direct sum of objects of `P` is a finite sum of morphisms that factor
 through objects of `P`**. -/
 theorem idSumFactors_of_finiteSums {X : C} (hX : P.finiteSums X) : P.IdSumFactors X := by
@@ -111,29 +141,7 @@ theorem idSumFactors_of_finiteSums {X : C} (hX : P.finiteSums X) : P.IdSumFactor
   | of X hX => exact ⟨1, fun _ ↦ X, fun _ ↦ 𝟙 X, fun _ ↦ 𝟙 X, fun _ ↦ hX, by simp⟩
   | zero X hX => exact ⟨0, fun i ↦ i.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0,
       hX.eq_of_src _ _⟩
-  | biprod X Y _ _ hX hY =>
-    obtain ⟨m, U, p, i, hU, h₁⟩ := hX
-    obtain ⟨n, V, q, j, hV, h₂⟩ := hY
-    refine idSumFactors_of_fintype (ι := Fin m ⊕ Fin n) (Sum.elim U V)
-      (fun a ↦ match a with
-        | .inl a => biprod.fst ≫ p a
-        | .inr b => biprod.snd ≫ q b)
-      (fun a ↦ match a with
-        | .inl a => i a ≫ biprod.inl
-        | .inr b => j b ≫ biprod.inr)
-      (fun a ↦ match a with
-        | .inl a => hU a
-        | .inr b => hV b) ?_
-    have h₁' := congr_arg
-      (fun f ↦ (biprod.fst : X ⊞ Y ⟶ X) ≫ f ≫ (biprod.inl : X ⟶ X ⊞ Y)) h₁
-    have h₂' := congr_arg
-      (fun f ↦ (biprod.snd : X ⊞ Y ⟶ Y) ≫ f ≫ (biprod.inr : Y ⟶ X ⊞ Y)) h₂
-    simp only [Preadditive.sum_comp, Preadditive.comp_sum, Category.id_comp, Category.assoc]
-      at h₁' h₂'
-    rw [Fintype.sum_sum_type, ← biprod.total]
-    exact congr_arg₂ (· + ·)
-      ((Finset.sum_congr rfl fun a _ ↦ Category.assoc biprod.fst (p a) _).trans h₁')
-      ((Finset.sum_congr rfl fun b _ ↦ Category.assoc biprod.snd (q b) _).trans h₂')
+  | biprod X Y _ _ hX hY => exact hX.biprod hY
   | iso X Y e _ hX =>
     obtain ⟨n, U, p, i, hU, h⟩ := hX
     exact ⟨n, U, fun a ↦ e.inv ≫ p a, fun a ↦ i a ≫ e.hom, hU, by

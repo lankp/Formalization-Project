@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedCohomologyGrowth
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedCohomologyGrowth
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
 
 /-!
 # Tensoring with an invertible module, on the small étale site of a scheme
@@ -25,6 +27,8 @@ in some degree, is zero.
 invertible module, derived tensor product, small étale site
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
@@ -33,6 +37,8 @@ noncomputable section
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify
+  SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 

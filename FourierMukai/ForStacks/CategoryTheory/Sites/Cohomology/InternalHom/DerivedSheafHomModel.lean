@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModel
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomRestriction
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomSliceTransport
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSectionsOnDerivedObjects
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.SheafHomSiteEquivalenceModels
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.SheafHomSiteEquivalenceNaturality
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModel
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomRestriction
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomSliceTransport
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSectionsOnDerivedObjects
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.SheafHomSiteEquivalenceModels
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.SheafHomSiteEquivalenceNaturality
 
 /-!
 # Restriction of the derived sheaf hom, on representatives
@@ -48,6 +50,8 @@ variables.
 
 * [Stacks, Tags 08DL, 08JB, 0A97]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.DerivedCategoryComparisons
@@ -231,6 +235,65 @@ private lemma comp_eq_of_transports {D : Type*} [Category D] {a a₁ a₂ a₃ a
   rw [k₃, k₂, reassoc_of% k₁, reassoc_of% n₁, reassoc_of% n₂, ← k₄, k₅]
   simp only [Category.assoc]
 
+section Composite
+
+variable {C₁ C₂ : Type*} [Category* C₁] [Abelian C₁] [HasDerivedCategory C₁] [Category* C₂]
+  [Abelian C₂] [HasDerivedCategory C₂]
+  (P : C₁ ⥤ C₂) [P.Additive] [PreservesFiniteLimits P] [PreservesFiniteColimits P]
+
+/-- The model isomorphism of `RℋHom` at the representatives given by a composite `P ⋙ G`, and at
+those given by `P` and `G` one after the other. -/
+private theorem derivedSheafHomModelIso_comp {Y : RingedSite.{u, u, u}}
+    (G : C₂ ⥤ SheafOfModules.{u} (ringSheaf Y.O)) [G.Additive] [PreservesFiniteLimits G]
+    [PreservesFiniteColimits G] {K L : DerivedCategory C₁} {A I : CochainComplex C₁ ℤ}
+    [hPG : CochainComplex.IsKInjective (((P ⋙ G).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)]
+    (eA : DerivedCategory.Q.obj A ≅ K) (eI : DerivedCategory.Q.obj I ≅ L) :
+    haveI : CochainComplex.IsKInjective ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+      ((P.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) := hPG
+    ((derivedSheafHomBifunctor Y).map ((mapDerivedCategoryCompIso P G).app K).hom.op).app _ ≫
+        ((derivedSheafHomBifunctor Y).obj (op _)).map
+          ((mapDerivedCategoryCompIso P G).app L).inv ≫
+        (derivedSheafHomModelIso Y ((P ⋙ G).mapDerivedCategoryModelIso eA)
+          ((P ⋙ G).mapDerivedCategoryModelIso eI)).hom =
+      (derivedSheafHomModelIso Y (G.mapDerivedCategoryModelIso (P.mapDerivedCategoryModelIso eA))
+        (G.mapDerivedCategoryModelIso (P.mapDerivedCategoryModelIso eI))).hom := by
+  have h := derivedSheafHomModelIso_trans Y ((P ⋙ G).mapDerivedCategoryModelIso eA)
+    ((P ⋙ G).mapDerivedCategoryModelIso eI) ((mapDerivedCategoryCompIso P G).app K)
+    ((mapDerivedCategoryCompIso P G).app L)
+  have hA := Functor.mapDerivedCategoryModelIso_comp P G eA
+  have hI := Functor.mapDerivedCategoryModelIso_comp P G eI
+  rw [hA, hI] at h
+  exact h
+
+/-- The pasting of the squares for two exact functors: if `e` and `s` are, on models, the maps of
+complexes `f` and `g`, then their composite for `P ⋙ G` is the composite of `f` and `g`. -/
+private theorem transports_comp_modelIso {C₃ : Type*} [Category* C₃] [Abelian C₃]
+    [HasDerivedCategory C₃] (G : C₂ ⥤ C₃) [G.Additive] [PreservesFiniteLimits G]
+    [PreservesFiniteColimits G] {H : DerivedCategory C₁} {H₁ : DerivedCategory C₂}
+    {H₂ H₃ H₄ : DerivedCategory C₃} {M : CochainComplex C₁ ℤ} {M₁ : CochainComplex C₂ ℤ}
+    {M₂ : CochainComplex C₃ ℤ} {m : H ⟶ DerivedCategory.Q.obj M}
+    {m₁ : H₁ ⟶ DerivedCategory.Q.obj M₁} {m₂ : H₂ ⟶ DerivedCategory.Q.obj M₂}
+    {m₄ : H₄ ⟶ DerivedCategory.Q.obj M₂} {e : P.mapDerivedCategory.obj H ⟶ H₁}
+    {s : G.mapDerivedCategory.obj H₁ ⟶ H₂} {b₁ : H₂ ⟶ H₃} {b₂ : H₃ ⟶ H₄}
+    {f : (P.mapHomologicalComplex (ComplexShape.up ℤ)).obj M ⟶ M₁}
+    {g : (G.mapHomologicalComplex (ComplexShape.up ℤ)).obj M₁ ⟶ M₂}
+    (h₁ : e ≫ m₁ = P.mapDerivedCategory.map m ≫ P.mapDerivedCategoryFactors.hom.app M ≫
+      DerivedCategory.Q.map f)
+    (h₂ : s ≫ m₂ = G.mapDerivedCategory.map m₁ ≫ G.mapDerivedCategoryFactors.hom.app M₁ ≫
+      DerivedCategory.Q.map g) (h₃ : b₁ ≫ b₂ ≫ m₄ = m₂) :
+    ((mapDerivedCategoryCompIso P G).hom.app H ≫ G.mapDerivedCategory.map e ≫ s ≫ b₁ ≫ b₂) ≫
+        m₄ = (P ⋙ G).mapDerivedCategory.map m ≫ (P ⋙ G).mapDerivedCategoryFactors.hom.app M ≫
+      DerivedCategory.Q.map ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map f ≫ g) :=
+  comp_eq_of_transports h₃ h₂
+    ((G.mapDerivedCategory.map_comp _ _).symm.trans ((congrArg _ h₁).trans
+      ((G.mapDerivedCategory.map_comp _ _).trans
+        (whisker_eq _ (G.mapDerivedCategory.map_comp _ _)))))
+    ((mapDerivedCategoryCompIso P G).hom.naturality _).symm
+    (G.mapDerivedCategoryFactors.hom.naturality _)
+    (mapDerivedCategoryCompIso_hom_comp_factors P G M) (DerivedCategory.Q.map_comp _ _)
+
+end Composite
+
 section SliceEquivalence
 
 variable {X Y : RingedSite.{u, u, u}} (U : X.C) (eqv : Y.C ≌ (X.over U).C)
@@ -311,7 +374,8 @@ theorem sliceEquivTransportDerivedSheafHomIso_hom_comp_modelIso
   have : CochainComplex.IsKInjective (show CochainComplex (SheafOfModules.{u}
       (ringSheaf (X.over U).O)) ℤ from restrictComplex X I U) :=
     Stacks.Cohomology.Localization.isKInjective_over X.J (ringSheaf X.O) U I
-  have : ((pushComplex (X := X.over U) (Y := Y) eqv φ).obj (restrictComplex X I U)).IsKInjective :=
+  have hI : ((pushComplex (X := X.over U) (Y := Y) eqv φ).obj
+      (restrictComplex X I U)).IsKInjective :=
     ‹CochainComplex.IsKInjective
       (((sliceEquivTransport U eqv φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)›
   have h1 := derivedHomRestriction_hom_comp_modelIso X U eA eI
@@ -325,32 +389,8 @@ theorem sliceEquivTransportDerivedSheafHomIso_hom_comp_modelIso
   have : P.Additive := SheafOfModules.overFunctor_additive _ _
   have : PreservesFiniteLimits P := hl
   have : PreservesFiniteColimits P := hc
-  have : (P ⋙ sliceEquivPushforward U eqv φ).Additive := sliceEquivTransport_additive U eqv φ
-  have : PreservesFiniteLimits (P ⋙ sliceEquivPushforward U eqv φ) :=
-    sliceEquivTransport_preservesFiniteLimits U eqv φ
-  have : PreservesFiniteColimits (P ⋙ sliceEquivPushforward U eqv φ) :=
-    sliceEquivTransport_preservesFiniteColimits U eqv φ
-  have : CochainComplex.IsKInjective (((P ⋙ sliceEquivPushforward U eqv φ).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj I) :=
-    ‹CochainComplex.IsKInjective
-      (((sliceEquivTransport U eqv φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)›
-  let c := mapDerivedCategoryCompIso P (sliceEquivPushforward U eqv φ)
-  have h3 := derivedSheafHomModelIso_trans Y
-    ((P ⋙ sliceEquivPushforward U eqv φ).mapDerivedCategoryModelIso eA)
-    ((P ⋙ sliceEquivPushforward U eqv φ).mapDerivedCategoryModelIso eI) (c.app K) (c.app L)
-  have hA := Functor.mapDerivedCategoryModelIso_comp P (sliceEquivPushforward U eqv φ) eA
-  have hI := Functor.mapDerivedCategoryModelIso_comp P (sliceEquivPushforward U eqv φ) eI
-  rw [hA, hI] at h3
-  have k4 := mapDerivedCategoryCompIso_hom_comp_factors P (sliceEquivPushforward U eqv φ)
-    (sheafHomComplex X A I).obj
-  refine comp_eq_of_transports h3 h2
-    (((sliceEquivPushforward U eqv φ).mapDerivedCategory.map_comp _ _).symm.trans
-      ((congrArg _ h1).trans (((sliceEquivPushforward U eqv φ).mapDerivedCategory.map_comp _
-        _).trans (whisker_eq _ ((sliceEquivPushforward U eqv φ).mapDerivedCategory.map_comp _
-          _)))))
-    (c.hom.naturality _).symm
-    ((sliceEquivPushforward U eqv φ).mapDerivedCategoryFactors.hom.naturality _) k4
-    (DerivedCategory.Q.map_comp _ _)
+  exact transports_comp_modelIso P (sliceEquivPushforward U eqv φ) h1 h2
+    (derivedSheafHomModelIso_comp P (sliceEquivPushforward U eqv φ) (hPG := hI) eA eI)
 
 /-! ### A functor equal to the transport
 

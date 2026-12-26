@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Closure
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.Closure
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 3.1(2): shifting and enlarging `⟨H⟩^[a,b]`
@@ -53,30 +55,21 @@ lemma shiftImage_shiftInterval (H : C) (a b s : ℤ) :
   ext X
   constructor
   · rintro ⟨Y, ⟨k, hak, hkb, ⟨eY⟩⟩, ⟨eX⟩⟩
-    refine ⟨k - s, by omega, by omega, ⟨?_⟩⟩
+    refine ⟨k - s, by lia, by lia, ⟨?_⟩⟩
     let e₁ : (H⟦-k⟧)⟦s⟧ ≅ H⟦-(k - s)⟧ :=
-      (shiftFunctorAdd' C (-k) s (-(k - s)) (by omega)).symm.app H
+      (shiftFunctorAdd' C (-k) s (-(k - s)) (by lia)).symm.app H
     exact eX.trans (((shiftFunctor C s).mapIso eY).trans e₁)
   · rintro ⟨k, hak, hkb, ⟨eX⟩⟩
-    refine ⟨H⟦-(k + s)⟧, ⟨k + s, by omega, by omega, ⟨Iso.refl _⟩⟩, ⟨?_⟩⟩
-    exact eX.trans ((shiftFunctorAdd' C (-(k + s)) s (-k) (by omega)).app H)
+    refine ⟨H⟦-(k + s)⟧, ⟨k + s, by lia, by lia, ⟨Iso.refl _⟩⟩, ⟨?_⟩⟩
+    exact eX.trans ((shiftFunctorAdd' C (-(k + s)) s (-k) (by lia)).app H)
 
-omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-  [Preadditive C] in
-lemma shiftImage_shiftImage_neg_le (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
-    (s : ℤ) : shiftImage (shiftImage P s) (-s) ≤ P := by
-  rintro X ⟨Y, ⟨Z, hZ, ⟨eY⟩⟩, ⟨eX⟩⟩
-  let e : X ≅ Z := eX.trans (((shiftFunctor C (-s)).mapIso eY).trans (shiftShiftNeg Z s))
-  exact P.prop_of_iso e.symm hZ
-
-instance (H : C) (a b : ℤ) : (envelope.{v} H a b).IsClosedUnderIsomorphisms := by
-  unfold envelope
-  infer_instance
+instance (H : C) (a b : ℤ) : (envelope.{v} H a b).IsClosedUnderIsomorphisms :=
+  envelope_isClosedUnderIsomorphisms H a b
 
 /-- Shifting a member of `Coprod P` gives a member of `Coprod (P⟦s⟧)`: the objects `X` with `X⟦s⟧`
 in `Coprod (P⟦s⟧)` contain `P` and are closed under small coproducts and extensions, since `⟦s⟧` is
 an autoequivalence preserving both, and `Coprod P` is the smallest such subcategory. -/
-lemma map_shift_Coprod (P : ObjectProperty C) (s : ℤ) {X : C}
+lemma map_shift_coprod (P : ObjectProperty C) (s : ℤ) {X : C}
     (hX : Coprod.{w} P X) : Coprod.{w} (shiftImage P s) (X⟦s⟧) := by
   have : ((Coprod.{w} (shiftImage P s)).inverseImage (shiftFunctor C s)).IsTriangulatedClosed₂ :=
     .mk' fun T hT h₁ h₃ ↦
@@ -85,12 +78,12 @@ lemma map_shift_Coprod (P : ObjectProperty C) (s : ℤ) {X : C}
   exact Coprod.le (Q := (Coprod.{w} (shiftImage P s)).inverseImage (shiftFunctor C s))
     (fun Y hY ↦ .of_mem _ ⟨Y, hY, ⟨Iso.refl _⟩⟩) X hX
 
-/-- Shifting preserves the retract closure as well. -/
+/-- If `X` is in `⟨H⟩^[a,b]`, then `X[s]` is in `⟨H⟩^[a-s,b-s]`. -/
 lemma map_shift_envelope (H : C) (a b s : ℤ) {X : C}
     (hX : envelope.{w} H a b X) : envelope.{w} H (a - s) (b - s) (X⟦s⟧) := by
   obtain ⟨Y, hY, ⟨r⟩⟩ := hX
   exact ⟨Y⟦s⟧, by
-    have h := map_shift_Coprod (shiftInterval H a b) s hY
+    have h := map_shift_coprod (shiftInterval H a b) s hY
     rwa [shiftImage_shiftInterval] at h, ⟨r.map (shiftFunctor C s)⟩⟩
 
 /-- **Lemma 3.1(2)** (`lem:closures2`), shift formula.  LP26's `⟨H⟩^{[a,b]}[s] = ⟨H⟩^{[a-s,b-s]}`,
@@ -113,7 +106,7 @@ theorem shiftImage_envelope (H : C) (a b s : ℤ) :
     exact (envelope.{v} H (a - s) (b - s)).prop_of_iso e.symm (map_shift_envelope H a b s hY)
   · intro hX
     have h := map_shift_envelope H (a - s) (b - s) (-s) hX
-    rw [show a - s - -s = a by omega, show b - s - -s = b by omega] at h
+    rw [show a - s - -s = a by lia, show b - s - -s = b by lia] at h
     exact ⟨X⟦-s⟧, h, ⟨(shiftNegShift X s).symm⟩⟩
 
 /-- **Lemma 3.1(2)** (`lem:closures2`), enlargement of the interval.
@@ -126,7 +119,7 @@ H\rangle}^{[a,b]} \subseteq \overline{\langle H\rangle}^{[a^\prime,b^\prime]}$ f
 @[paper LP26 "lem:closures2" "(enlargement)"]
 theorem envelope_mono (H : C) {a b a' b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b') :
     envelope.{v} H a b ≤ envelope.{v} H a' b' := by
-  unfold envelope
+  simp only [envelope_eq_retractClosure]
   exact ObjectProperty.monotone_retractClosure
     (Coprod.monotone (shiftInterval_mono H ha hb))
 

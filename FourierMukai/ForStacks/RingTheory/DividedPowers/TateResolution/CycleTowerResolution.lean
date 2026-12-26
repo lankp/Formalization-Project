@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosure
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.BoundaryKernel
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CycleTower
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.QuotientPresentation
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.TowerPresentation
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosure
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.BoundaryKernel
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CycleTower
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.QuotientPresentation
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.TowerPresentation
 
 /-!
 # The resolution given by a tower killing prescribed cycles
@@ -54,6 +56,8 @@ case of one fixed choice of finite families over a Noetherian ring is AxiomMath'
 
 Tate resolution, divided power variable, acyclic closure
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -301,7 +305,7 @@ private theorem exists_cycleTowerAugmentation :
 
 /-- The augmentation of the colimit of the tower: the map of graded divided power algebras to
 `S`, placed in degree `0`, which is `φ` on the polynomial ring and kills the variables. -/
-noncomputable def cycleTowerAugmentation :
+@[no_expose] noncomputable def cycleTowerAugmentation :
     GradedDPHom (cycleTowerColimit (cycleTowerBase t) x₀ next) (degreeZeroDPAlgebra R S) :=
   (exists_cycleTowerAugmentation φ t x₀ next).choose
 

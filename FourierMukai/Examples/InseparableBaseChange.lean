@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.AlgebraicSpace.RegularFibreProduct
-import FourierMukai.Examples.NonSmoothCubic
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubicBaseChange
-import FourierMukai.SingularityCategory.ZeroKernel
-import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.Projective
-import StacksFrontier.AlgebraicGeometry.ProjBaseChange.IsIso
+module
+
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.AlgebraicSpace.RegularFibreProduct
+public import FourierMukai.Examples.NonSmoothCubic
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubicBaseChange
+public import FourierMukai.SingularityCategory.ZeroKernel
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.Projective
+public import StacksFrontier.AlgebraicGeometry.ProjBaseChange.IsIso
 
 /-!
 # Singularity categories and inseparable field extensions
@@ -39,7 +41,7 @@ to `L` is not.
 singularity category, inseparable extension, plane cubic, base change
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.SingularityCategory
@@ -87,14 +89,13 @@ theorem isQuasiAffineHom_overFieldHom_specMap (L : Type u) [Field L] [Algebra k 
     [Module.Finite k L] :
     AlgebraicSpace.IsQuasiAffineHom
       (overFieldHom hS hk σ (Spec.map (CommRingCat.ofHom (algebraMap k L)))) :=
-  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine B.contains_terminal
-    (FourierMukai.AlgebraicSpace.isNoetherianSpace_fieldSpace B.contains_terminal).2.1
+  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine
+    FourierMukai.AlgebraicSpace.isNoetherianSpace_fieldSpace.2.1
     (overFieldObject hS hk σ (Spec.map (CommRingCat.ofHom (algebraMap k L))))
     (inferInstanceAs (Scheme.IsQuasiAffine (Spec (.of L)))) _
 
 /-- Let `Y` be a proper scheme over `k` and `L` a finite extension of `k`.  The fibre product of `Y`
-and `Spec L` as algebraic spaces is regular if and only if a model of the scheme `Y ×_k Spec L`
-is. -/
+and `Spec L` as algebraic spaces is regular if and only if the scheme `Y ×_k Spec L` is. -/
 theorem isRegularSpace_pullback_overFieldHom_iff {Y : Scheme.{u}} (f : Y ⟶ Spec (.of k))
     [IsProper f] (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] :
     IsRegularSpace (pullback (overFieldHom hS hk σ f)
@@ -121,9 +122,9 @@ theorem forall_isZero_dsg_negPlaneCubic_and_not (ht : ∀ b : k, b ^ 3 ≠ t) {b
   intro f g
   have : ExpChar k 3 := .prime Nat.prime_three
   have hT := FourierMukai.AlgebraicSpace.isNoetherianSpace_fieldSpace (hS := hS) (hk := hk)
-      (σ := σ) B.contains_terminal
+      (σ := σ)
   have hf : IsProperHom f := isProperHom_overFieldHom hk σ _
-  have hL := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal g hT
+  have hL := BaseChange.isNoetherianSpace_of_isProperHom g hT
     (isProperHom_overFieldHom hk σ _)
   have hreg := isRegularSpace_overFieldObject (hS := hS) hk σ (negPlaneCubicHom t)
     (isRegular_negPlaneCubicCurve _ _ ht)
@@ -131,9 +132,9 @@ theorem forall_isZero_dsg_negPlaneCubic_and_not (ht : ∀ b : k, b ^ 3 ≠ t) {b
     not_isRegular_of_isPullback_negPlaneCubicCurve k t hb (IsPullback.of_hasPullback _ _)
       ((isRegularSpace_pullback_overFieldHom_iff hk σ _ L).1 h)
   exact ⟨⟨hreg, (isRegularSpace_iff_forall_isZero_dsg
-      (BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal f hT hf)).1 hreg⟩, hnot,
+      (BaseChange.isNoetherianSpace_of_isProperHom f hT hf)).1 hreg⟩, hnot,
     fun h ↦ hnot ((isRegularSpace_iff_forall_isZero_dsg (BaseChange.isNoetherianSpace_of_isProperHom
-      B.contains_terminal _ hL (BaseChange.isProperHom_snd hf))).2 h)⟩
+      _ hL (BaseChange.isProperHom_snd hf))).2 h)⟩
 
 end PlaneCubic
 
@@ -169,7 +170,8 @@ which is regular. However, the curve is singular after a purely inseparable fiel
 change is not." -/
 @[paper Lan26g "ex:kollar"]
 theorem exists_not_isRegularSpace_pullback_negPlaneCubic
-    (hk : B.Contains (Spec (.of RatFuncThree.{u}))) (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
+    (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
+    haveI hk := Space.contains_spec_of_countable B RatFuncThree.{u}
     let C := Space.yonedaSpace B S hS
       (overFieldObject hS hk σ (negPlaneCubicHom RatFuncThree.t))
     let f := overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)
@@ -182,6 +184,7 @@ theorem exists_not_isRegularSpace_pullback_negPlaneCubic
         (∃ b : L, b ^ 3 = algebraMap _ L RatFuncThree.t) ∧
         let g := overFieldHom hS hk σ (Spec.map (CommRingCat.ofHom (algebraMap RatFuncThree.{u} L)))
         ¬ IsRegularSpace (pullback f g) ∧ ¬ ∀ A : Dsg (pullback f g), IsZero A := by
+  have hk := Space.contains_spec_of_countable B RatFuncThree.{u}
   obtain ⟨L, _, _, _, hL, b, hb⟩ :=
     exists_isPurelyInseparable_pow_three_eq RatFuncThree.{u} RatFuncThree.t
   have h := forall_isZero_dsg_negPlaneCubic_and_not (hS := hS) hk σ RatFuncThree.pow_three_ne_t hb
@@ -203,10 +206,11 @@ $D_{\operatorname{sg}}(X_L)$ is nontrivial."  The last sentence is
 `exists_not_isRegularSpace_pullback_negPlaneCubic`. -/
 @[paper Lan26g "rmk:kollar_curve"]
 theorem exists_isEquivalence_and_not_isEquivalence_fibreTransformSg
-    (hk : B.Contains (Spec (.of RatFuncThree.{u}))) (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
+    (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
+    haveI hk := Space.contains_spec_of_countable B RatFuncThree.{u}
     let f := overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)
     let hT := FourierMukai.AlgebraicSpace.isNoetherianSpace_fieldSpace (hS := hS) (hk := hk)
-      (σ := σ) B.contains_terminal
+      (σ := σ)
     let hf : IsProperHom f := isProperHom_overFieldHom hk σ _
     let hfl : IsFlatHom f := isFlatHom_overFieldHom hk σ _
     let h₀ := isZero_zero (D B S hS (pullback f f))
@@ -216,14 +220,15 @@ theorem exists_isEquivalence_and_not_isEquivalence_fibreTransformSg
         (_ : Module.Finite RatFuncThree.{u} L), IsPurelyInseparable RatFuncThree.{u} L ∧
           ¬ (fibreTransformSg f f
               (overFieldHom hS hk σ (Spec.map (CommRingCat.ofHom (algebraMap RatFuncThree.{u} L))))
-              hT (BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal _ hT
+              hT (BaseChange.isNoetherianSpace_of_isProperHom _ hT
                 (isProperHom_overFieldHom hk σ _))
               (isQuasiAffineHom_overFieldHom_specMap hk σ L) hf hfl hf hfl (DbCoh_of_isZero h₀)
               (isRelativelyPerfect_of_isZero _ h₀)
               (isRelativelyPerfect_of_isZero _ h₀)).IsEquivalence := by
+  have hk := Space.contains_spec_of_countable B RatFuncThree.{u}
   intro f hT hf hfl h₀
   obtain ⟨-, ⟨hreg, -⟩, L, _, _, _, hL, -, hnot, -⟩ :=
-    exists_not_isRegularSpace_pullback_negPlaneCubic (hS := hS) hk σ
+    exists_not_isRegularSpace_pullback_negPlaneCubic (hS := hS) σ
   exact ⟨(isEquivalence_transformSg_iff_of_isZero _ _ _ _ _ _ _ _ h₀).2 ⟨hreg, hreg⟩,
     L, inferInstance, inferInstance, inferInstance, hL, fun h ↦ hnot
       ((isEquivalence_fibreTransformSg_iff_of_isZero _ _ _ _ _ _ _ _ _ _ _ _ _ h₀).1 h).1⟩

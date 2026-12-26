@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.Induced
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaSnd
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorFlipCommShift
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.CanonicalRightUnitorCommShift
+module
+
+public import FourierMukai.IntegralTransform.Kernels.Induced
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaSnd
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorFlipCommShift
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.CanonicalRightUnitorCommShift
 
 /-!
 # The projection formula and the shift
@@ -31,7 +33,7 @@ shifts. It is shown here that the map itself commutes with the shifts.
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped CategoryTheory.Prod
@@ -39,7 +41,6 @@ open scoped CategoryTheory.Prod
 namespace FourierMukai.IntegralTransform
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -69,7 +70,10 @@ instance commShift_tensor_flip_map {E E' : D B S hS X} (e : E ⟶ E') :
   (smallEtaleDerivedTensorProduct B S hS X).commShift₂.commShift_flip_map e
 
 /-- **The projection map `A ⊗^𝐋 Rf_*E ⟶ Rf_*(Lf^*A ⊗^𝐋 E)`**, natural in `A` ([Stacks, Tag 08IN]):
-the unit of `Lf^* ⊣ Rf_*`, followed by `Lf^*(A ⊗^𝐋 Rf_*E) ≅ Lf^*A ⊗^𝐋 Lf^*Rf_*E` and the counit. -/
+the unit of `Lf^* ⊣ Rf_*`, followed by `Lf^*(A ⊗^𝐋 Rf_*E) ≅ Lf^*A ⊗^𝐋 Lf^*Rf_*E` and the counit.
+It has the components of AxiomMath's
+`AlgebraicGeometry.Space.smallEtaleProjectionFormulaSndNatTrans` (`projNatLeft_app`), written as a
+composite of transformations that commute with the shifts. -/
 def projNatLeft (E : D B S hS X) :
     (tensor Y).flip.obj ((push f).obj E) ⟶ pull f ⋙ (tensor X).flip.obj E ⋙ push f :=
   ((tensor Y).flip.obj ((push f).obj E)).rightUnitor.inv ≫

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPushforwardAffine
-import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
-import StacksFrontier.AlgebraicGeometry.Cohomology.LocallyNoetherian.StructureSheafCoherent
-import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.SchemeCoherentDerivedHom
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativelyPerfectNotFibrewise
+module
+
+public import FourierMukai.CompleteIntersection.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPushforwardAffine
+public import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
+public import StacksFrontier.AlgebraicGeometry.Cohomology.LocallyNoetherian.StructureSheafCoherent
+public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.SchemeCoherentDerivedHom
+public import StacksFrontier.AlgebraicGeometry.Perfect.RelativelyPerfectNotFibrewise
 
 /-!
 # The derived direct image of the structure sheaf of a closed subscheme
@@ -38,6 +40,8 @@ The derived categories are the standard model.
 * [Lan26l], Lemmas 3.1 and 5.2
 * [Stacks, Tags 0G9R, 087T]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

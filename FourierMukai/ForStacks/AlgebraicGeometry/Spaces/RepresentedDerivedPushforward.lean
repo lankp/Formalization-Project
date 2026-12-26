@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
-import StacksFrontier.AlgebraicGeometry.Stacks.RepresentableDecent
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
+public import StacksFrontier.AlgebraicGeometry.Stacks.RepresentableDecent
 
 /-!
 # The derived direct image of a scheme and of the algebraic space it represents
@@ -28,7 +30,7 @@ the small étale site of `h_T`. On the complexes with quasi-coherent cohomology,
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory
 

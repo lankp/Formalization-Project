@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjointTripleExtension
-import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImage.DerivedPullbackUnitLaws
-import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImageFTS.PseudoFunctor
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjointTripleExtension
+public import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImage.DerivedPullbackUnitLaws
+public import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImageFTS.PseudoFunctor
 
 /-!
 # The adjoint triple `(Lf^*, Rf_*, f^×)` on `D_qc` of schemes
@@ -40,7 +42,7 @@ in which AxiomMath states the right adjoint of `Rf_*`.
 * [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry Stacks.Duality
 

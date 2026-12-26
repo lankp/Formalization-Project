@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorProduct
-import FourierMukai.ForMathlib.LinearAlgebra.TensorPower.Cons
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorProduct
+public import FourierMukai.ForMathlib.LinearAlgebra.TensorPower.Cons
 
 /-!
 # Pushout squares of tensor powers of an algebra
@@ -31,6 +33,8 @@ for homomorphisms `φ : A → B` and `ψ : A → C` the base change of $A^{\otim
 
 tensor power, pushout, bar resolution
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -59,7 +63,7 @@ lemma outerFactors_tmul_one_mul_tail (a : A) (w : ⨂[k]^n A) :
   rw [tail_apply, outerFactors_tmul_one_mul_consAlgEquiv, Algebra.TensorProduct.tmul_mul_tmul,
     _root_.mul_one, _root_.one_mul]
 
-lemma outerFactors_succ_tmul (a b : A) :
+private lemma outerFactors_succ_tmul (a b : A) :
     outerFactors k A (n + 1) (a ⊗ₜ[k] b) =
       consAlgEquiv k A (n + 1) (a ⊗ₜ[k] outerFactors k A n (1 ⊗ₜ[k] b)) := by
   have h := outerFactors_one_tmul_mul_consAlgEquiv k A n b (a ⊗ₜ[k] 1)
@@ -82,7 +86,7 @@ theorem isPushout_outerFactors_tail :
   (CommRingCat.isPushout_includeRight_map k A
     ((outerFactors k A n).comp Algebra.TensorProduct.includeRight)).flip.of_iso
       (Iso.refl _) (Iso.refl _) (Iso.refl _) (consAlgEquiv k A (n + 1)).toRingEquiv.toCommRingCatIso
-      (by simp; rfl) (by simp) (by ext; simp [tail_apply])
+      (by ext; simp) (by simp) (by ext; simp [tail_apply])
       (by
         refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
         induction x using TensorProduct.inductionOn with
@@ -134,7 +138,7 @@ lemma rightCommAlgEquiv_tmul_one (x : B ⊗[k] C) :
   | tmul b c => rw [rightCommAlgEquiv_tmul, outerInclusion_tmul]
   | add x y hx hy => rw [TensorProduct.add_tmul, map_add, map_add, hx, hy]
 
-lemma outerAlgEquiv_outerInclusion (x : A ⊗[k] A) :
+private lemma outerAlgEquiv_outerInclusion (x : A ⊗[k] A) :
     outerAlgEquiv k A n (outerInclusion k A A (⨂[k]^n A) x) = outerFactors k A (n + 1) x := by
   induction x using TensorProduct.inductionOn with
   | tmul a b =>
@@ -152,7 +156,7 @@ lemma outerAlgEquiv_outerInclusion (x : A ⊗[k] A) :
 variable {k A B C}
 variable (φ : A →ₐ[k] B) (ψ : A →ₐ[k] C)
 
-lemma rightCommAlgEquiv_map (x : (A ⊗[k] A) ⊗[k] W) :
+private lemma rightCommAlgEquiv_map (x : (A ⊗[k] A) ⊗[k] W) :
     rightCommAlgEquiv k B C W (Algebra.TensorProduct.map (Algebra.TensorProduct.map φ ψ)
         (AlgHom.id k W) x) =
       Algebra.TensorProduct.map (Algebra.TensorProduct.map φ (AlgHom.id k W)) ψ

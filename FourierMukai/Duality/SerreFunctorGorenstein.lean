@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.Duality.Gorenstein
-import FourierMukai.Duality.SerreFunctorInvertible
+module
+
+public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+public import FourierMukai.Duality.Gorenstein
+public import FourierMukai.Duality.SerreFunctorInvertible
 
 /-!
 # Gorenstein morphisms and relative Serre functors
@@ -24,7 +26,7 @@ Let `f : Y ⟶ X` be a proper flat morphism of Noetherian algebraic spaces.  The
 * [GL26, Lemma 2.22]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open CategoryTheory.MonoidalCategory FourierMukai.AlgebraicSpace
@@ -37,7 +39,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 namespace FourierMukai.Duality
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {f : Y ⟶ X}
+  {f : Y ⟶ X}
 
 /-- **Lemma 4.4** (`lem:Gorenstein_iff_serre_functor_relative`).  Let `f : Y ⟶ X` be a proper flat
 morphism of Noetherian algebraic spaces.  Then `Perf(Y)` has an `f`-Serre functor if and only if
@@ -51,12 +53,12 @@ and only if `f^! 𝒪_X` is invertible (`isGorenstein_iff_isInvertible_upperShri
 the isomorphism `f^× ≅ f^!` of [GL26, Lemma 2.22] and `nonempty_serreFunctor_iff_isInvertible`.  The
 space `Y` is Noetherian because it is proper over `X`. -/
 @[paper GL26b "lem:Gorenstein_iff_serre_functor_relative"]
-theorem nonempty_serreFunctor_iff_isGorenstein (hX : IsNoetherianSpace hZ X)
+theorem nonempty_serreFunctor_iff_isGorenstein (hX : IsNoetherianSpace X)
     (hfp : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (SerreFunctor f) ↔ Space.IsGorenstein B S hS f.hom := by
   let := Mates.monoidalD Y
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ f hX hfp
-  have hf := BaseChange.isNoethSepFpHom_of_isProperHom hZ hY hX hfp
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hfp
+  have hf := BaseChange.isNoethSepFpHom_of_isProperHom hY hX hfp
   let c := Compactification.ofIsProper f hfp
   obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom hf hfp c
   let i := (Dqc Y).ι.mapIso (e.app (IntegralTransform.structureQcObj X))

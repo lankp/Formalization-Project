@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ConeHomology
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.SequentialUnions
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SequentialCone
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedColimits
-import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ConeHomology
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.SequentialUnions
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SequentialCone
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedColimits
+public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 /-!
 # Bounded objects as sequential colimits
@@ -37,6 +39,8 @@ The colimit of a sequence of complexes is the homotopy colimit of the sequence i
 
 * [Stacks Project, Tag 0949](https://stacks.math.columbia.edu/tag/0949)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped ZeroObject
@@ -182,8 +186,28 @@ theorem isGE_Q_obj_colimit [HasExactColimitsOfShape ℕ A] (K : ℕ ⥤ CochainC
 
 variable [IsGrothendieckAbelian.{w} A] [HasExactColimitsOfShape ℕ A]
 
-/-- The inductive step of `DerivedCategory.isSequentialColimit_of_sequentialUnions`: the cone of a
-morphism from a sequential union in degree `0` to a sequential colimit in degrees `≤ -2`. -/
+omit [HasColimitsOfShape ℕ A] [IsGrothendieckAbelian.{w} A] [HasExactColimitsOfShape ℕ A] in
+/-- Let `T ⟶ T'` be a morphism of distinguished triangles whose first objects are in degrees `≥ 0`
+and whose second objects are in degrees `≤ -2`, injective on the cohomology of the first two
+objects.  If the first two objects of `T` have cohomology in `P` and in degrees `0` and `[a, -2]`,
+then the third has cohomology in `P` and in degrees `[a, -1]`, and it injects into that of `T'`. -/
+private theorem homology_obj₃_of_hom {P : ObjectProperty A} [P.IsClosedUnderIsomorphisms] {a : ℤ}
+    (ha : a ≤ -1) {T T' : Triangle (DerivedCategory A)} (hT : T ∈ distTriang _)
+    (hT' : T' ∈ distTriang _) (φ : T ⟶ T') (_ : T.obj₁.IsGE (-2 + 2))
+    (_ : T.obj₁.IsLE (-2 + 2)) (_ : T.obj₂.IsGE a) (_ : T.obj₂.IsLE (-2))
+    (_ : T'.obj₁.IsGE (-2 + 2)) (_ : T'.obj₂.IsLE (-2))
+    (h₁ : ∀ k, P ((homologyFunctor A k).obj T.obj₁))
+    (h₂ : ∀ k, P ((homologyFunctor A k).obj T.obj₂))
+    (hφ₁ : ∀ k, Mono ((homologyFunctor A k).map φ.hom₁))
+    (hφ₂ : ∀ k, Mono ((homologyFunctor A k).map φ.hom₂)) :
+    T.obj₃.IsGE a ∧ T.obj₃.IsLE (-1) ∧
+      ∀ k, P ((homologyFunctor A k).obj T.obj₃) ∧ Mono ((homologyFunctor A k).map φ.hom₃) :=
+  ⟨isGE_obj₃ hT (n := -2) (by lia), isLE_obj₃ hT (n := -2), fun k ↦
+    ⟨prop_homologyFunctor_obj₃ hT (n := -2) P h₁ h₂ k,
+      mono_homologyFunctor_map_hom₃ hT hT' (n := -2) φ hφ₁ hφ₂ k⟩⟩
+
+/-- The cone of a morphism from a sequential union of objects in `P`, in degree `0`, to a sequential
+colimit in degrees `[a, -2]` is a sequential colimit in degrees `[a, -1]`. -/
 theorem IsSequentialColimit.of_distTriang {P : ObjectProperty A} [P.IsClosedUnderIsomorphisms]
     [P.ContainsZero] (hP : HomCommutesWithSequentialColimits P) {M : A} (hM : P.sequentialUnions M)
     {F E : DerivedCategory A} [F.IsLE (-2)]
@@ -214,22 +238,56 @@ theorem IsSequentialColimit.of_distTriang {P : ObjectProperty A} [P.IsClosedUnde
     TStructure.t.isGE_of_iso ((singleFunctorIsoCompQ A 0).app X) 0
   have hle (X : A) : (Q.obj ((CochainComplex.singleFunctor A 0).obj X)).IsLE (-2 + 2) :=
     TStructure.t.isLE_of_iso ((singleFunctorIsoCompQ A 0).app X) 0
-  have hKle : (Q.obj (colimit K)).IsLE (-2) := TStructure.t.isLE_of_iso eF.symm _
   refine ⟨N, colimit.cocone N, colimit.isColimit N, ⟨Triangle.π₃.mapIso e₃⟩, fun s ↦ ?_⟩
-  have := (hK (r s)).1
-  have := (hK (r s)).2.1
-  have : (Triangle.mk (β s) (i s) (δ s)).obj₁.IsGE (-2 + 2) := hge _
-  have : (Triangle.mk (β s) (i s) (δ s)).obj₁.IsLE (-2 + 2) := hle _
-  have : (Triangle.mk (β s) (i s) (δ s)).obj₂.IsGE a := (hK (r s)).1
-  have : (Triangle.mk (β s) (i s) (δ s)).obj₂.IsLE (-2) := (hK (r s)).2.1
-  have : (Triangle.mk (e₁.hom ≫ θ ≫ eF.inv) i' δ').obj₁.IsGE (-2 + 2) := hge _
-  have : (Triangle.mk (e₁.hom ≫ θ ≫ eF.inv) i' δ').obj₂.IsLE (-2) := hKle
-  exact ⟨isGE_obj₃ (h₁ s) (n := -2) (by lia), isLE_obj₃ (h₁ s) (n := -2), fun k ↦
-    ⟨prop_homologyFunctor_obj₃ (h₁ s) (n := -2) P (prop_homologyFunctor_single P (hS s).1 0)
-      (hK' (r s)).2.2 k,
-    mono_homologyFunctor_map_hom₃ (h₁ s) h₂ (n := -2) (φ s)
-      (have := (hS s).2.1; mono_homologyFunctor_map_single (colimit.ι S s))
-      (fun k ↦ ((hK (r s)).2.2 k).2) k⟩⟩
+  have := (hS s).2.1
+  exact homology_obj₃_of_hom ha (h₁ s) h₂ (φ s) (hge _) (hle _) (hK (r s)).1 (hK (r s)).2.1
+    (hge _) (TStructure.t.isLE_of_iso eF.symm _) (prop_homologyFunctor_single P (hS s).1 0)
+    (hK' (r s)).2.2 (mono_homologyFunctor_map_single (colimit.ι S s)) fun k ↦ ((hK (r s)).2.2 k).2
+
+omit [HasColimitsOfShape ℕ A] [IsGrothendieckAbelian.{w} A] [HasExactColimitsOfShape ℕ A] in
+private theorem sequentialUnions_homology_truncLT_obj {P : ObjectProperty A}
+    [P.IsClosedUnderIsomorphisms] [P.ContainsZero] (E : DerivedCategory A)
+    (hE : ∀ k, P.sequentialUnions ((homologyFunctor A k).obj E)) (k : ℤ) :
+    P.sequentialUnions ((homologyFunctor A k).obj ((TStructure.t.truncLT 0).obj E)) := by
+  have : ((TStructure.t.truncLT 0).obj E).IsLE (-1) := TStructure.t.isLE_truncLT_obj ..
+  rcases lt_or_ge k 0 with hk | hk
+  · have := isIso_homologyMap_truncLTι_app 0 k hk E
+    exact P.sequentialUnions.prop_of_iso
+      (asIso ((homologyFunctor A k).map ((TStructure.t.truncLTι 0).app E))).symm (hE k)
+  · exact ObjectProperty.sequentialUnions_of_isZero (isZero_of_isLE _ (-1) k (by lia))
+
+/-- Let `E` be in degrees `≤ 0` with `H⁰(E)` a sequential union of objects in `P`.  If
+`(τ^{<0} E)[1]` is a sequential colimit in degrees `[a, -2]`, then `E[1]` is one in degrees
+`[a, -1]`. -/
+private theorem IsSequentialColimit.of_truncLT {P : ObjectProperty A} [P.IsClosedUnderIsomorphisms]
+    [P.ContainsZero] (hP : HomCommutesWithSequentialColimits P) {E : DerivedCategory A} [E.IsLE 0]
+    {a : ℤ} (ha : a ≤ -1) (hE : P.sequentialUnions ((homologyFunctor A 0).obj E))
+    (hF : IsSequentialColimit P a (-2) (((TStructure.t.truncLT 0).obj E)⟦(1 : ℤ)⟧)) :
+    IsSequentialColimit P a (-1) (E⟦(1 : ℤ)⟧) := by
+  let X := (TStructure.t.truncGE 0).obj E
+  have : X.IsLE 0 := inferInstanceAs (((TStructure.t.truncGE 0).obj E).IsLE 0)
+  have : X.IsGE 0 := inferInstance
+  have : ((TStructure.t.truncLT 0).obj E).IsLE (-1) := TStructure.t.isLE_truncLT_obj ..
+  obtain ⟨M, ⟨e⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE X 0
+  have hM : P.sequentialUnions M := by
+    have := isIso_homologyMap_truncGEπ_app 0 0 le_rfl E
+    exact P.sequentialUnions.prop_of_iso
+      (asIso ((homologyFunctor A 0).map ((TStructure.t.truncGEπ 0).app E)) ≪≫
+        (homologyFunctor A 0).mapIso e ≪≫ (singleFunctorCompHomologyFunctorIso A 0).app M) hE
+  have := TStructure.t.isLE_shift ((TStructure.t.truncLT 0).obj E) (-1) 1 (-2)
+  let e₁ : X⟦(1 : ℤ)⟧ ≅ ((singleFunctor A 0).obj M)⟦(1 : ℤ)⟧ := (shiftFunctor _ (1 : ℤ)).mapIso e
+  let π : E⟦(1 : ℤ)⟧ ⟶ X⟦(1 : ℤ)⟧ := -(((TStructure.t.truncGEπ 0).app E)⟦(1 : ℤ)⟧')
+  have hT := rot_of_distTriang _ (rot_of_distTriang _
+    (TStructure.t.triangleLTGE_distinguished 0 E))
+  exact IsSequentialColimit.of_distTriang hP hM (E := E⟦(1 : ℤ)⟧) ha hF
+    (θ := e.inv ≫ (TStructure.t.truncGEδLT 0).app E)
+    (i := -(((TStructure.t.truncLTι 0).app E)⟦(1 : ℤ)⟧'))
+    (δ := π ≫ e₁.hom)
+    (isomorphic_distinguished _ hT _
+      (Triangle.isoMk _ _ e.symm (Iso.refl _) (Iso.refl _) (Category.comp_id _)
+        ((Category.comp_id _).trans (Category.id_comp _).symm)
+        ((Category.assoc _ _ _).trans ((congrArg (π ≫ ·) e₁.hom_inv_id).trans
+          ((Category.comp_id _).trans (Category.id_comp _).symm)))))
 
 /-- **Bounded objects as sequential colimits.**  Let `P` be a property of objects of a Grothendieck
 abelian category such that the morphisms from the shifts of its objects commute with sequential
@@ -254,45 +312,12 @@ theorem isSequentialColimit_of_sequentialUnions {P : ObjectProperty A} [P.IsClos
       P.sequentialUnions.prop_of_iso
         (((homologyFunctor A 0).shiftIso b k (b + k) rfl).app E).symm (hE (b + k))
     let F := (TStructure.t.truncLT 0).obj E'
-    let X := (TStructure.t.truncGE 0).obj E'
     have : F.IsLE (-1) := TStructure.t.isLE_truncLT_obj ..
-    have : F.IsGE (a - b) := (isGE_iff _ _).2 fun k hk ↦
-      have := isIso_homologyMap_truncLTι_app 0 k (by lia) E'
-      (isZero_of_isGE E' (a - b) k hk).of_iso
-        (asIso ((homologyFunctor A k).map ((TStructure.t.truncLTι 0).app E')))
-    have : X.IsLE 0 := (isLE_iff _ _).2 fun k hk ↦
-      have := isIso_homologyMap_truncGEπ_app 0 k hk.le E'
-      (isZero_of_isLE E' 0 k hk).of_iso
-        (asIso ((homologyFunctor A k).map ((TStructure.t.truncGEπ 0).app E'))).symm
-    have : X.IsGE 0 := inferInstance
-    have hF (k : ℤ) : P.sequentialUnions ((homologyFunctor A k).obj F) := by
-      rcases lt_or_ge k 0 with hk | hk
-      · have := isIso_homologyMap_truncLTι_app 0 k hk E'
-        exact P.sequentialUnions.prop_of_iso
-          (asIso ((homologyFunctor A k).map ((TStructure.t.truncLTι 0).app E'))).symm (hE' k)
-      · exact ObjectProperty.sequentialUnions_of_isZero (isZero_of_isLE F (-1) k (by lia))
-    obtain ⟨M, ⟨e⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE X 0
-    have hM : P.sequentialUnions M := by
-      have := isIso_homologyMap_truncGEπ_app 0 0 le_rfl E'
-      exact P.sequentialUnions.prop_of_iso
-        (asIso ((homologyFunctor A 0).map ((TStructure.t.truncGEπ 0).app E')) ≪≫
-          (homologyFunctor A 0).mapIso e ≪≫ (singleFunctorCompHomologyFunctorIso A 0).app M) (hE' 0)
-    have hF' : IsSequentialColimit P (a - b - 1) (-2) (F⟦(1 : ℤ)⟧) :=
-      (ih F (a - b) (-1) hF (by lia)).shift 1 _ _ (by lia) (by lia)
-    have : (F⟦(1 : ℤ)⟧).IsLE (-2) := TStructure.t.isLE_shift F (-1) 1 (-2)
-    let e₁ : X⟦(1 : ℤ)⟧ ≅ ((singleFunctor A 0).obj M)⟦(1 : ℤ)⟧ := (shiftFunctor _ (1 : ℤ)).mapIso e
-    let π : E'⟦(1 : ℤ)⟧ ⟶ X⟦(1 : ℤ)⟧ := -(((TStructure.t.truncGEπ 0).app E')⟦(1 : ℤ)⟧')
-    have hT := rot_of_distTriang _ (rot_of_distTriang _
-      (TStructure.t.triangleLTGE_distinguished 0 E'))
-    have h := IsSequentialColimit.of_distTriang hP hM (E := E'⟦(1 : ℤ)⟧) (by lia) hF'
-      (θ := e.inv ≫ (TStructure.t.truncGEδLT 0).app E')
-      (i := -(((TStructure.t.truncLTι 0).app E')⟦(1 : ℤ)⟧'))
-      (δ := π ≫ e₁.hom)
-      (isomorphic_distinguished _ hT _
-        (Triangle.isoMk _ _ e.symm (Iso.refl _) (Iso.refl _) (Category.comp_id _)
-          ((Category.comp_id _).trans (Category.id_comp _).symm)
-          ((Category.assoc _ _ _).trans ((congrArg (π ≫ ·) e₁.hom_inv_id).trans
-            ((Category.comp_id _).trans (Category.id_comp _).symm)))))
+    have : F.IsGE (a - b) := inferInstanceAs (((TStructure.t.truncLT 0).obj E').IsGE (a - b))
+    have hF : IsSequentialColimit P (a - b - 1) (-2) (F⟦(1 : ℤ)⟧) :=
+      (ih F (a - b) (-1) (sequentialUnions_homology_truncLT_obj E' hE') (by lia)).shift 1 _ _
+        (by lia) (by lia)
+    have h := IsSequentialColimit.of_truncLT hP (by lia) (hE' 0) hF
     refine (h.shift (-1 - b) a b (by lia) (by lia)).of_iso ?_
     exact (shiftFunctor _ (-1 - b)).mapIso
       ((shiftFunctorAdd' (DerivedCategory A) b 1 (b + 1) rfl).symm.app E) ≪≫

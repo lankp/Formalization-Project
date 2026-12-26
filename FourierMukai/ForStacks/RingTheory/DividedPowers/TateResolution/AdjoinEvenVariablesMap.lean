@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinDegreeZeroCycle
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinDegreeZeroCycle
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
 
 /-!
 # Divided power variables and isomorphisms of differential graded algebras
@@ -31,6 +33,8 @@ $A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle \cong
 
 divided power variable, differential graded algebra
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

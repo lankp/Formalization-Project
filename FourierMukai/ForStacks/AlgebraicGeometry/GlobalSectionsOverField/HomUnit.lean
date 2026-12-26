@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
-import StacksFrontier.AlgebraicGeometry.Duality.IdentityKernelBoxVanishing
-import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.ExternalTensorResolution
-import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.VanishingLocal
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+public import StacksFrontier.AlgebraicGeometry.Duality.IdentityKernelBoxVanishing
+public import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.ExternalTensorResolution
+public import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.VanishingLocal
 
 /-!
 # Morphisms from the structure sheaf over a field
@@ -22,6 +24,8 @@ implies `H^i(Rf_* K) = 0`.
   one point is projective.
 * `AlgebraicGeometry.isZero_homology_derivedPushforward_of_subsingleton_hom`: the vanishing.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 

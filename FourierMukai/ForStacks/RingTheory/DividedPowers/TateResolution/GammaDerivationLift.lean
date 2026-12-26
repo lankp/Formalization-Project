@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeLift
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationQuasiIso
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeLift
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationQuasiIso
 
 /-!
 # Lifting chain Γ-derivations through a surjective quasi-isomorphism
@@ -46,6 +48,8 @@ of `DifferentialGradedModule.exists_homogeneousMap_closed_comp_eq_zero_of_biject
 divided powers, derivation, quasi-isomorphism, lifting
 -/
 
+public section
+
 universe u v w
 
 open CategoryTheory
@@ -65,8 +69,7 @@ variable [IsStrictlyGradedComm 𝒜] {γ : DividedPowerStructure 𝒜} {ι : P �
   {U V : DifferentialGradedModule.{u, w, w} (regradedDifferentialGradedAlgebra 𝒜 d)}
 
 /-- A chain Γ-derivation `κ` into `V` is `β ∘ ϑ` for a chain Γ-derivation `ϑ` into `U`, for a
-surjective quasi-isomorphism `β : U ⟶ V`: the surjective quasi-isomorphism of
-[Avr98, Corollary 6.2.4] is surjective on cycles. -/
+surjective quasi-isomorphism `β : U ⟶ V` (from [Avr98, Corollary 6.2.4]). -/
 theorem exists_isGammaDerivation_chain_comp_eq (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((DifferentialGradedModule.forgetToCochainComplex _).map β)) {n : ℤ}
     {κ : A →ₗ[R] V.M} (hκ : G.IsGammaDerivation V.grading (-n) κ)
@@ -118,7 +121,7 @@ theorem exists_isGammaDerivation_sub_eq_differential_of_surjective (β : U ⟶ V
 
 /-- If `U` vanishes in negative homological degrees and `β : U ⟶ V` is a surjective
 quasi-isomorphism, then for every family of elements $w_x\in U_0$ with $\beta(w_x)=0$, $x\in X_n$,
-there is a chain Γ-derivation $\tau\colon A\langle X\rangle\to U$ of degree $-n$ with $\beta\tau=0$
+there is a chain Γ-derivation $\tau\colon P\langle X\rangle\to U$ of degree $-n$ with $\beta\tau=0$
 and $\tau(x)=w_x$ for all $x\in X_n$. -/
 theorem exists_isGammaDerivation_chain_comp_eq_zero_of_generator
     (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
@@ -138,7 +141,8 @@ theorem exists_isGammaDerivation_chain_comp_eq_zero_of_generator
     (G.bijective_basisSum_gammaDifferentials d) (fun k hk ↦ cohomologicalGrade_of_pos 𝒜 hk)
     (G.gammaDifferentials_grading_eq_bot d) hU β hβ hβq (n : ℤ) w
     (fun j hj ↦ hw j (hdeg j hj)) fun j hj ↦ hβw j (hdeg j hj)
-  refine ⟨_, (G.compUniversalGammaDerivation d U n T).2, ?_, ?_, fun j hj ↦ ?_⟩
+  refine ⟨_, mem_gammaDerivations.1 (G.compUniversalGammaDerivation d U n T).2, ?_, ?_,
+    fun j hj ↦ ?_⟩
   · rw [G.gammaDerivationDifferential_compUniversalGammaDerivation d U T, hTc]
     exact LinearMap.zero_comp _
   · rw [← G.compUniversalGammaDerivation_compHomogeneousMap d β T]

@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.DbCoh
-import FourierMukai.ForMathlib.Algebra.Homology.SerreClass
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentArtinRees
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentCompletionFunctor
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.FittingGeneratorOpenSubspace
-import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerModuleCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.InfinitesimalNeighbourhoodImmersion
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.DbCoh
+public import FourierMukai.ForMathlib.Algebra.Homology.SerreClass
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentArtinRees
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentCompletionFunctor
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
+public import StacksFrontier.AlgebraicGeometry.Spaces.FittingGeneratorOpenSubspace
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerModuleCoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.InfinitesimalNeighbourhoodImmersion
 
 /-!
 # Coherent modules supported on a closed subspace
@@ -39,12 +41,11 @@ submodule `Iⁿ M` with `Iⁿ M ∩ K = 0` and `M / Iⁿ M` supported on `T`.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 07UK, 07UL.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
 namespace FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -53,7 +54,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-- The coherent `𝒪_X`-modules supported on `T ⊆ |X|`, as a property of the objects of `Coh(X)`. -/
 def cohSupported (X : AlgebraicSpaces B S hS) (T : Set (Pts X)) :
@@ -74,12 +75,13 @@ theorem mem_bot_obj_iff {M : Space.Modules.{u, u} B S hS X.1 X.2} {U : (SmallEta
 
 /-- On a Noetherian algebraic space, a coherent module is supported on a closed subspace `Z`
 exactly when a power of the ideal sheaf of `Z` annihilates it.  This is AxiomMath's Stacks 07UK. -/
-theorem cohSupported_iff_exists_idealPowSubmodule_eq_bot (hX : IsNoetherianSpace hZ X)
+theorem cohSupported_iff_exists_idealPowSubmodule_eq_bot (hX : IsNoetherianSpace X)
     (Z : ClosedSubspaces B S hS X.1) (M : CoherentModules.{u, u} B S hS X.1 X.2) :
     cohSupported X (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) M ↔
       ∃ n, idealPowSubmodule (definingIdeals B S hS X Z) n M.obj = ⊥ := by
   rw [range_pointsMap_ι_eq_idealZeroLocus]
-  exact (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS hZ X hX M.obj
+  exact (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS
+    B.contains_terminal X hX M.obj
     M.property _ (isQuasicoherentOnSite_definingIdeals B S hS X Z)).symm
 
 open Stacks.SheafOfModules.ImageSubsheaf in
@@ -87,14 +89,15 @@ open Stacks.SheafOfModules.ImageSubsheaf in
 be a coherent submodule supported on `Z` of a coherent module `M`.  Then `Iⁿ M ∩ K = 0` for some
 `n`: by the Artin-Rees lemma (AxiomMath's Stacks 07UL), `I^{d + c} M ∩ K ⊆ I^d K` for some `c` and
 all `d`, and `I^d K = 0` for some `d` (Stacks 07UK). -/
-theorem exists_idealPowSubmodule_inf_eq_bot (hX : IsNoetherianSpace hZ X)
+theorem exists_idealPowSubmodule_inf_eq_bot (hX : IsNoetherianSpace X)
     (Z : ClosedSubspaces B S hS X.1) {K M : CoherentModules.{u, u} B S hS X.1 X.2} (k : K ⟶ M)
     [Mono k.hom] (hK : cohSupported X (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) K) :
     ∃ n, idealPowerMultiple B S hS X.1 X.2 (definingIdeals B S hS X Z) n M.obj ⊓
       monoRangeSubmodule k.hom = ⊥ := by
   set I := definingIdeals B S hS X Z
   obtain ⟨d, hd⟩ := (cohSupported_iff_exists_idealPowSubmodule_eq_bot hX Z K).1 hK
-  obtain ⟨c, hc⟩ := exists_idealPowSmul_inf_eq B S hS X.1 X.2 hZ hX M.obj M.property
+  obtain ⟨c, hc⟩ := exists_idealPowSmul_inf_eq B S hS X.1 X.2 B.contains_terminal hX M.obj
+    M.property
     (monoRangeSubmodule k.hom)
     (SheafOfModules.IsQuasicoherentOnSite.of_iso (monoRangeSubmoduleIso k.hom)
       K.property.toIsQuasicoherentOnSite) I (isQuasicoherentOnSite_definingIdeals B S hS X Z)
@@ -115,7 +118,7 @@ open Stacks.SheafOfModules.ImageSubsheaf in
 supported on `Z` of a coherent module `M`.  Then `M` has a coherent submodule `N` that meets `K` in
 zero, with `M / N` supported on `Z`.  This is the hypothesis of
 `CochainComplex.exists_quasiIso_forall_prop_X` for the coherent modules supported on `Z`. -/
-theorem exists_mono_cokernel_cohSupported (hX : IsNoetherianSpace hZ X)
+theorem exists_mono_cokernel_cohSupported (hX : IsNoetherianSpace X)
     [Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V)]
     (Z : ClosedSubspaces B S hS X.1) ⦃K M : CoherentModules.{u, u} B S hS X.1 X.2⦄ (k : K ⟶ M)
     [Mono k] (hK : cohSupported X (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) K) :

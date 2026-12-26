@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModel
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryIsIsoOnComplexes
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModel
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryIsIsoOnComplexes
 
 /-!
 # Composites of exact functors on derived categories, on representatives
@@ -26,6 +28,8 @@ complexes, and so is its effect on a morphism $K \to L[n]$ defined by a morphism
 * `CategoryTheory.Functor.mapDerivedCategoryCompHom_app_Q_comp_factors`: its value on complexes for
   a transformation between two composites.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

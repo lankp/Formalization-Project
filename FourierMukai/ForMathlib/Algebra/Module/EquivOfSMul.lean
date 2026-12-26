@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Module.Equiv.Basic
+module
+
+public import Mathlib.Algebra.Module.Equiv.Basic
 
 /-!
 # Linear equivalences over a second ring
@@ -14,6 +16,8 @@ import Mathlib.Algebra.Module.Equiv.Basic
   `A ≃+ B`, an `R`-linear equivalence `B ≃ₗ[R] C`, if the elements of `R` act on `B` and `C` as
   elements of `T` do.
 -/
+
+@[expose] public section
 
 namespace LinearEquiv
 

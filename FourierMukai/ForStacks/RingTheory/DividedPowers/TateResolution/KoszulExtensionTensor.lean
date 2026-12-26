@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.Pi
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.GradedComplexTensor
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulAlgebra
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtension
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.PolynomialDifferential
-import StacksFrontier.RingTheory.Koszul.Regular
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.Pi
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.GradedComplexTensor
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulAlgebra
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtension
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.PolynomialDifferential
+public import StacksFrontier.RingTheory.Koszul.Regular
 
 /-!
 # The Koszul extension as a tensor product
@@ -36,7 +38,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
-* `koszulExtensionOfTensor_bijective`, `koszulExtensionOfTensor'_bijective`: they are bijective.
+* `koszulExtensionOfTensor_bijective`, `koszulExtensionOfExteriorTensor_bijective`: they are
+  bijective.
 * `exists_isQuasiIso_koszulExtension_baseChange`: the quasi-isomorphism $B \otimes_Q \alpha$.
 * `exists_isQuasiIso_koszulExtension_exteriorAlgebra`: the quasi-isomorphism $\beta \otimes_Q A$.
 
@@ -53,6 +56,8 @@ complex of projective modules, which is $B$ for $\alpha$ and $A$ for $\beta$.
 
 Koszul complex, differential graded algebra, tensor product, quasi-isomorphism, exterior algebra
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -249,7 +254,7 @@ theorem koszulExtensionOfTensor_tmul (b : B.carrier) (a : ExteriorAlgebra Q (Fin
       B.koszulExtensionInclusion r f b * B.koszulAlgebraHom r f a :=
   rfl
 
-theorem koszulExtensionOfTensor'_tmul (a : ExteriorAlgebra Q (Fin r → Q)) (b : B.carrier) :
+theorem koszulExtensionOfExteriorTensor_tmul (a : ExteriorAlgebra Q (Fin r → Q)) (b : B.carrier) :
     B.koszulExtensionOfExteriorTensor r f (a ⊗ₜ b) =
       B.koszulAlgebraHom r f a * B.koszulExtensionInclusion r f b :=
   rfl
@@ -344,13 +349,13 @@ theorem koszulExtensionOfTensor_bijective :
 
 /-- The map $Q\langle y_1, \dots, y_r\rangle \otimes_Q B \to B\langle y_1, \dots, y_r\rangle$ is
 bijective. -/
-theorem koszulExtensionOfTensor'_bijective :
+theorem koszulExtensionOfExteriorTensor_bijective :
     Function.Bijective (B.koszulExtensionOfExteriorTensor r f) := by
   induction r with
   | zero =>
     have h (b : B.carrier) (q : Q) :
         B.koszulExtensionOfExteriorTensor 0 f (algebraMap Q _ q ⊗ₜ b) = q • b := by
-      rw [koszulExtensionOfTensor'_tmul, AlgHom.commutes, ← Algebra.smul_def]
+      rw [koszulExtensionOfExteriorTensor_tmul, AlgHom.commutes, ← Algebra.smul_def]
       rfl
     refine Function.bijective_iff_has_inverse.2 ⟨fun b ↦ 1 ⊗ₜ b, fun t ↦ ?_, fun b ↦ ?_⟩
     · induction t using TensorProduct.inductionOn with
@@ -365,15 +370,9 @@ theorem koszulExtensionOfTensor'_bijective :
       (map_one _).symm).trans
         ((h b 1).trans (one_smul Q (show B.carrier from b)))
   | succ r ih =>
-    have hγ : Function.Involutive (gradeSign B.grade) := fun b ↦ by
-      induction b using DirectSum.Decomposition.inductionOn B.grade with
-      | zero => simp only [map_zero]
-      | add b b' hb hb' => simp only [map_add, hb, hb']
-      | @homogeneous i b =>
-        rw [gradeSign_of_mem B.grade b.2, map_smul, gradeSign_of_mem B.grade b.2, smul_smul,
-          ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
     have h := ((ih (Fin.init f)).prodMap ((ih (Fin.init f)).comp
-      ((LinearEquiv.ofInvolutive _ hγ).lTensor (ExteriorAlgebra Q (Fin r → Q))).bijective)).comp
+      ((LinearEquiv.ofInvolutive _ (gradeSign_involutive B.grade)).lTensor
+        (ExteriorAlgebra Q (Fin r → Q))).bijective)).comp
       (TensorProduct.prodLeft Q Q _ _ B.carrier).bijective
     refine (Function.Bijective.of_comp_iff _
       ((exteriorSnocEquiv Q r).rTensor B.carrier).bijective).1
@@ -394,13 +393,13 @@ theorem koszulExtensionOfTensor_mem_grade_iff (n : ℕ)
 
 /-- The map $Q\langle y_1, \dots, y_r\rangle \otimes_Q B \to B\langle y_1, \dots, y_r\rangle$
 preserves and reflects the degrees. -/
-theorem koszulExtensionOfTensor'_mem_grade_iff (n : ℕ)
+theorem koszulExtensionOfExteriorTensor_mem_grade_iff (n : ℕ)
     (t : ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier) :
     B.koszulExtensionOfExteriorTensor r f t ∈ (B.koszulExtension r f).grade n ↔
       t ∈ tensorGrade (exteriorGrade Q (Fin r → Q)) B.grade n :=
   mem_tensorGrade_iff (B.koszulExtension r f).grade
     (e := (B.koszulExtensionOfExteriorTensor r f).toAddMonoidHom)
-    (B.koszulExtensionOfTensor'_bijective f).1
+    (B.koszulExtensionOfExteriorTensor_bijective f).1
     (fun _ _ ha _ _ hb ↦ SetLike.mul_mem_graded (B.koszulAlgebraHom_mem_grade f ha)
       (B.koszulExtensionInclusion_mem_grade f hb)) n t
 
@@ -423,7 +422,8 @@ theorem koszulExtensionOfTensor_differential (t : B.carrier ⊗[Q] ExteriorAlgeb
 
 /-- The map $Q\langle y_1, \dots, y_r\rangle \otimes_Q B \to B\langle y_1, \dots, y_r\rangle$
 commutes with the differentials. -/
-theorem koszulExtensionOfTensor'_differential (t : ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier) :
+theorem koszulExtensionOfExteriorTensor_differential
+    (t : ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier) :
     B.koszulExtensionOfExteriorTensor r f (tensorDifferential (exteriorGrade Q (Fin r → Q))
         (Koszul.contraction (Koszul.seqDual f)) B.differential t) =
       (B.koszulExtension r f).differential (B.koszulExtensionOfExteriorTensor r f t) := by
@@ -434,8 +434,8 @@ theorem koszulExtensionOfTensor'_differential (t : ExteriorAlgebra Q (Fin r → 
         (B.koszulExtension r f).differential (B.koszulExtensionOfExteriorTensor r f t))
       (fun t t' ht ht' ↦ ?_) (fun i a ha b ↦ ?_) t
   · simp only [map_add, ht, ht']
-  · rw [tensorDifferential_tmul, map_add, koszulExtensionOfTensor'_tmul,
-      koszulExtensionOfTensor'_tmul, koszulExtensionOfTensor'_tmul,
+  · rw [tensorDifferential_tmul, map_add, koszulExtensionOfExteriorTensor_tmul,
+      koszulExtensionOfExteriorTensor_tmul, koszulExtensionOfExteriorTensor_tmul,
       differential_mul_of_mem_grade _ (B.koszulAlgebraHom_mem_grade f ha),
       differential_koszulExtensionInclusion, differential_koszulAlgebraHom,
       gradeSign_of_mem (exteriorGrade Q (Fin r → Q)) ha, map_smul, smul_mul_assoc]
@@ -566,6 +566,26 @@ theorem _root_.DividedPowers.TateResolution.IsQuasiIso.isGradeQuasiIso {A : Type
 
 variable (B : StrictCommDGAlgebra.{u, v} Q) {r : ℕ} (f : Fin r → Q)
 
+private theorem map_koszulAlgebraHom_eq_tmul_one {R : Type w} [CommRing R] [Algebra Q R]
+    {θ : (B.koszulExtension r f).carrier →+* R ⊗[Q] B.carrier}
+    (hθb : ∀ b, θ (B.koszulExtensionInclusion r f b) = 1 ⊗ₜ b)
+    (hθy : ∀ j, θ (B.koszulExtensionGenerator r f j) = 0) (a : ExteriorAlgebra Q (Fin r → Q)) :
+    θ (B.koszulAlgebraHom r f a) = koszulAugmentation f R a ⊗ₜ 1 := by
+  let g : B.carrier →ₐ[Q] R ⊗[Q] B.carrier := Algebra.TensorProduct.includeRight
+  refine RingHom.congr_fun (f := θ.comp (B.koszulAlgebraHom r f).toRingHom)
+    (g := (Algebra.TensorProduct.includeLeft : R →ₐ[Q] R ⊗[Q] B.carrier).toRingHom.comp
+      (koszulAugmentation f R).toRingHom) (ExteriorAlgebra.ringHom_ext (fun q ↦ ?_) fun m ↦ ?_) a
+  · refine (congrArg θ ((B.koszulAlgebraHom r f).commutes q)).trans ?_
+    refine (congrArg θ ((B.koszulExtensionInclusion r f).commutes q).symm).trans
+      ((hθb _).trans ((g.commutes q).trans ?_))
+    exact ((congrArg (· ⊗ₜ[Q] (1 : B.carrier)) ((koszulAugmentation f R).commutes q)).trans
+      ((Algebra.TensorProduct.includeLeft : R →ₐ[Q] R ⊗[Q] B.carrier).commutes q)).symm
+  · refine (congrArg θ (B.koszulAlgebraHom_ι f m)).trans ?_
+    refine Eq.trans ?_ ((congrArg (· ⊗ₜ[Q] (1 : B.carrier)) (koszulAugmentation_ι f R m)).trans
+      (TensorProduct.zero_tmul _ _)).symm
+    rw [map_sum]
+    exact Finset.sum_eq_zero fun i _ ↦ by rw [Algebra.smul_def, map_mul, hθy, mul_zero]
+
 /-- **The quasi-isomorphism $B \otimes_Q \alpha$** ([Avr98, Theorem 6.1.8, proof]).  Let the $B_n$
 be projective over $Q$, let $f_1, \dots, f_r$ be a weakly regular sequence of $Q$ with $R = Q/(f)$,
 and let $\alpha$ be the resolution $Q\langle y_1, \dots, y_r \mid \partial y_j = f_j\rangle \to R$.
@@ -589,22 +609,6 @@ theorem exists_isQuasiIso_koszulExtension_baseChange
   have hreg : Koszul.IsKoszulRegular f := (Koszul.isKoszulRegularOn_self_iff f).1
     ((Koszul.isKoszulRegularOn_and_isKoszulRegular_of_regular (M := Q)).1 hf)
   have hα := (isQuasiIso_koszulAugmentation f R hreg hR hker).isGradeQuasiIso
-  have hκ (a : ExteriorAlgebra Q (Fin r → Q)) :
-      θ (B.koszulAlgebraHom r f a) = koszulAugmentation f R a ⊗ₜ 1 := by
-    refine RingHom.congr_fun (f := θ.comp (B.koszulAlgebraHom r f).toRingHom)
-      (g := (Algebra.TensorProduct.includeLeft : R →ₐ[Q] R ⊗[Q] B.carrier).toRingHom.comp
-        (koszulAugmentation f R).toRingHom) (ExteriorAlgebra.ringHom_ext (fun q ↦ ?_) fun m ↦ ?_) a
-    · refine (congrArg θ ((B.koszulAlgebraHom r f).commutes q)).trans ?_
-      refine (congrArg θ ((B.koszulExtensionInclusion r f).commutes q).symm).trans
-        ((hθb _).trans ((g.commutes q).trans ?_))
-      exact ((congrArg (· ⊗ₜ[Q] (1 : B.carrier)) ((koszulAugmentation f R).commutes q)).trans
-        ((Algebra.TensorProduct.includeLeft : R →ₐ[Q] R ⊗[Q] B.carrier).commutes q)).symm
-    · refine (congrArg θ (B.koszulAlgebraHom_ι f m)).trans ?_
-      refine Eq.trans ?_ ((congrArg (· ⊗ₜ[Q] (1 : B.carrier)) (koszulAugmentation_ι f R m)).trans
-        (TensorProduct.zero_tmul _ _)).symm
-      rw [map_sum]
-      exact Finset.sum_eq_zero fun i _ ↦ by rw [Algebra.smul_def, map_mul, hθy, Pi.zero_apply,
-        mul_zero]
   have h := hα.rTensor (koszulAlgebra f).isGradedComplex (isGradedComplex_degreeZeroGrade Q R)
     B.isGradedComplex hB
   have hθ (t : ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier) :
@@ -615,15 +619,63 @@ theorem exists_isQuasiIso_koszulExtension_baseChange
       rw [map_add, map_add]
       exact (congrArg₂ (· + ·) ht ht').trans (map_add _ _ _).symm
     | tmul a b =>
-      refine (map_mul θ _ _).trans ((congrArg₂ (· * ·) (hκ a) (hθb b)).trans ?_)
+      refine (map_mul θ _ _).trans ((congrArg₂ (fun x y : R ⊗[Q] B.carrier ↦ x * y)
+        (B.map_koszulAlgebraHom_eq_tmul_one f hθb hθy a) (hθb b)).trans ?_)
       refine (Algebra.TensorProduct.tmul_mul_tmul _ _ _ _).trans ?_
       rw [mul_one, one_mul]
       rfl
   exact h.isQuasiIso (e := (B.koszulExtensionOfExteriorTensor r f).toAddMonoidHom)
-    (e' := AddMonoidHom.id (R ⊗[Q] B.carrier)) (B.koszulExtensionOfTensor'_bijective f)
-    Function.bijective_id (B.koszulExtensionOfTensor'_mem_grade_iff f)
-    (mem_tensorGrade_degreeZeroGrade_iff B.grade) (B.koszulExtensionOfTensor'_differential f)
+    (e' := AddMonoidHom.id (R ⊗[Q] B.carrier)) (B.koszulExtensionOfExteriorTensor_bijective f)
+    Function.bijective_id (B.koszulExtensionOfExteriorTensor_mem_grade_iff f)
+    (mem_tensorGrade_degreeZeroGrade_iff B.grade) (B.koszulExtensionOfExteriorTensor_differential f)
     (tensorDifferential_degreeZeroGrade B.differential) hθ
+
+private theorem algebraMap_mem_exteriorGrade {S : Type w} [CommRing S] [Algebra Q S]
+    {β : B.carrier →ₐ[Q] S}
+    (hβ : IsQuasiIso B.grade B.differential (degreeZeroGrade S S) 0 β.toRingHom)
+    (n : ℕ) (b : B.carrier) (hb : b ∈ B.grade n) :
+    algebraMap S (ExteriorAlgebra S (Fin r → S)) (β b) ∈ exteriorGrade S (Fin r → S) n := by
+  have h := hβ.map_mem_grade n b hb
+  cases n with
+  | zero => exact SetLike.algebraMap_mem_graded (exteriorGrade S (Fin r → S)) (β b)
+  | succ n =>
+    rw [show β b = 0 from eq_zero_of_mem_degreeZeroGrade S S n.succ_ne_zero h, map_zero]
+    exact zero_mem _
+
+private theorem map_koszulAlgebraHom_eq_koszulBaseChange {S : Type w} [CommRing S] [Algebra Q S]
+    {β : B.carrier →ₐ[Q] S} {θ : (B.koszulExtension r f).carrier →+* ExteriorAlgebra S (Fin r → S)}
+    (hθb : ∀ b, θ (B.koszulExtensionInclusion r f b) = algebraMap S _ (β b))
+    (hθy : ∀ j, θ (B.koszulExtensionGenerator r f j) = ExteriorAlgebra.ι S (Pi.single j 1))
+    (a : ExteriorAlgebra Q (Fin r → Q)) :
+    θ (B.koszulAlgebraHom r f a) = koszulBaseChange Q r S (1 ⊗ₜ a) := by
+  have hθq (q : Q) : θ (algebraMap Q _ q) = algebraMap S _ (algebraMap Q S q) :=
+    (congrArg θ ((B.koszulExtensionInclusion r f).commutes q).symm).trans
+      ((hθb _).trans (congrArg (algebraMap S (ExteriorAlgebra S (Fin r → S))) (β.commutes q)))
+  refine (RingHom.congr_fun (f := θ.comp (B.koszulAlgebraHom r f).toRingHom)
+    (g := ExteriorAlgebra.mapₛₗ (algebraMap Q S) ((algebraMap Q S).compLeftₛₗ (Fin r)))
+    (ExteriorAlgebra.ringHom_ext (fun q ↦ ?_) fun m ↦ ?_) a).trans
+    (koszulBaseChange_one_tmul S a).symm
+  · rw [ExteriorAlgebra.mapₛₗ_algebraMap]
+    exact (congrArg θ ((B.koszulAlgebraHom r f).commutes q)).trans (hθq q)
+  · rw [ExteriorAlgebra.mapₛₗ_ι]
+    refine (congrArg θ (B.koszulAlgebraHom_ι f m)).trans ?_
+    rw [map_sum]
+    refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans (map_sum (ExteriorAlgebra.ι S)
+      (fun i ↦ algebraMap Q S (m i) • Pi.single i (1 : S)) Finset.univ).symm |>.trans
+      (congrArg _ ?_)
+    · rw [Algebra.smul_def, map_mul, hθq, hθy, map_smul, Algebra.smul_def]
+    · exact (pi_eq_sum_univ' _).symm
+
+/-- If the $f_j$ have the image $0$ in `S`, then the differential of $S\otimes_QA$ is zero. -/
+private theorem koszulBaseChange_tensorDifferential_eq_zero {S : Type w} [CommRing S] [Algebra Q S]
+    (hf : ∀ j, algebraMap Q S (f j) = 0) (t : S ⊗[Q] ExteriorAlgebra Q (Fin r → Q)) :
+    koszulBaseChange Q r S (tensorDifferential (degreeZeroGrade Q S) 0
+      (Koszul.contraction (Koszul.seqDual f)) t) = 0 := by
+  rw [tensorDifferential_degreeZeroGrade, koszulBaseChange_contraction,
+    show (fun i ↦ algebraMap Q S (f i)) = 0 from funext hf]
+  have : Koszul.seqDual (0 : Fin r → S) = 0 := LinearMap.ext fun m ↦ by
+    simp [Koszul.seqDual_apply]
+  rw [this, Koszul.contraction_zero, LinearMap.zero_apply]
 
 /-- **The quasi-isomorphism $\beta \otimes_Q A$** ([Avr98, Theorem 6.1.8, proof]).  Let
 $\beta : B \to S$ be a quasi-isomorphism, for a $Q$-algebra $S$ in degree $0$, and let
@@ -644,37 +696,10 @@ theorem exists_isQuasiIso_koszulExtension_exteriorAlgebra {S : Type w} [CommRing
   let ω := koszulBaseChange Q r S
   let _ : IsStrictlyGradedComm (exteriorGrade S (Fin r → S)) :=
     (koszulAlgebra (0 : Fin r → S)).strict
-  have hg (n : ℕ) (b : B.carrier) (hb : b ∈ B.grade n) :
-      algebraMap S (ExteriorAlgebra S (Fin r → S)) (β b) ∈ exteriorGrade S (Fin r → S) n := by
-    have h := hβ.map_mem_grade n b hb
-    cases n with
-    | zero => exact SetLike.algebraMap_mem_graded (exteriorGrade S (Fin r → S)) (β b)
-    | succ n =>
-      rw [show β b = 0 from eq_zero_of_mem_degreeZeroGrade S S n.succ_ne_zero h, map_zero]
-      exact zero_mem _
   obtain ⟨θ, -, hθb, hθy⟩ := B.exists_ringHom_koszulExtension (exteriorGrade S (Fin r → S))
-    (g := (algebraMap S _).comp β.toRingHom) hg f
+    (g := (algebraMap S _).comp β.toRingHom) (algebraMap_mem_exteriorGrade B hβ) f
     (fun j ↦ ExteriorAlgebra.ι S (Pi.single j 1)) fun _ ↦ ExteriorAlgebra.ι_mem_exteriorPower_one _
   refine ⟨θ, ?_, hθb, hθy⟩
-  have hθq (q : Q) : θ (algebraMap Q _ q) = algebraMap S _ (algebraMap Q S q) :=
-    (congrArg θ ((B.koszulExtensionInclusion r f).commutes q).symm).trans
-      ((hθb _).trans (congrArg (algebraMap S (ExteriorAlgebra S (Fin r → S))) (β.commutes q)))
-  have hκ (a : ExteriorAlgebra Q (Fin r → Q)) :
-      θ (B.koszulAlgebraHom r f a) = ω (1 ⊗ₜ a) := by
-    refine (RingHom.congr_fun (f := θ.comp (B.koszulAlgebraHom r f).toRingHom)
-      (g := ExteriorAlgebra.mapₛₗ (algebraMap Q S) ((algebraMap Q S).compLeftₛₗ (Fin r)))
-      (ExteriorAlgebra.ringHom_ext (fun q ↦ ?_) fun m ↦ ?_) a).trans
-      (koszulBaseChange_one_tmul S a).symm
-    · rw [ExteriorAlgebra.mapₛₗ_algebraMap]
-      exact (congrArg θ ((B.koszulAlgebraHom r f).commutes q)).trans (hθq q)
-    · rw [ExteriorAlgebra.mapₛₗ_ι]
-      refine (congrArg θ (B.koszulAlgebraHom_ι f m)).trans ?_
-      rw [map_sum]
-      refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans (map_sum (ExteriorAlgebra.ι S)
-        (fun i ↦ algebraMap Q S (m i) • Pi.single i (1 : S)) Finset.univ).symm |>.trans
-        (congrArg _ ?_)
-      · rw [Algebra.smul_def, map_mul, hθq, hθy, map_smul, Algebra.smul_def]
-      · exact (pi_eq_sum_univ' _).symm
   have h := hβ.isGradeQuasiIso.rTensor B.isGradedComplex (isGradedComplex_degreeZeroGrade Q S)
     (koszulAlgebra f).isGradedComplex fun n ↦
       inferInstanceAs (Module.Projective Q (⋀[Q]^n (Fin r → Q)))
@@ -683,23 +708,18 @@ theorem exists_isQuasiIso_koszulExtension_exteriorAlgebra {S : Type w} [CommRing
     induction t using TensorProduct.inductionOn with
     | add t t' ht ht' => rw [map_add, map_add, map_add, map_add, ht, ht']
     | tmul b a =>
-      refine (map_mul θ _ _).trans ((congrArg₂ (· * ·) (hθb b) (hκ a)).trans ?_)
+      refine (map_mul θ _ _).trans ((congrArg₂ (· * ·) (hθb b)
+        (B.map_koszulAlgebraHom_eq_koszulBaseChange f hθb hθy a)).trans ?_)
       refine (Algebra.smul_def _ _).symm.trans ((map_smul ω (β b) _).symm.trans (congrArg ω ?_))
       rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
       rfl
-  have hd (t : S ⊗[Q] ExteriorAlgebra Q (Fin r → Q)) : ω (tensorDifferential (degreeZeroGrade Q S)
-      0 (Koszul.contraction (Koszul.seqDual f)) t) = 0 := by
-    rw [tensorDifferential_degreeZeroGrade, koszulBaseChange_contraction,
-      show (fun i ↦ algebraMap Q S (f i)) = 0 from funext hf]
-    have : Koszul.seqDual (0 : Fin r → S) = 0 := LinearMap.ext fun m ↦ by
-      simp [Koszul.seqDual_apply]
-    rw [this, Koszul.contraction_zero, LinearMap.zero_apply]
   exact h.isQuasiIso (e := (B.koszulExtensionOfTensor r f).toAddMonoidHom)
     (e' := ω.toRingHom.toAddMonoidHom) (B.koszulExtensionOfTensor_bijective f)
     (koszulBaseChange_bijective S) (B.koszulExtensionOfTensor_mem_grade_iff f)
     (fun n y ↦ (koszulBaseChange_mem_grade_iff f S n y).trans
       (mem_tensorGrade_degreeZeroGrade_iff _ n y))
-    (B.koszulExtensionOfTensor_differential f) hd hθ
+    (B.koszulExtensionOfTensor_differential f)
+    (koszulBaseChange_tensorDifferential_eq_zero f hf) hθ
 
 end QuasiIso
 

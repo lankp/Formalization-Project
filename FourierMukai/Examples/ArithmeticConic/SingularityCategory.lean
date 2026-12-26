@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.Examples.ArithmeticConic.Points
-import FourierMukai.SingularityCategory.RegularTotalSpaces
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.Examples.ArithmeticConic.Points
+public import FourierMukai.SingularityCategory.RegularTotalSpaces
 
 /-!
 # The singularity category of the conic `xy = 25z²` over `ℤ[√-3]`
@@ -24,7 +26,7 @@ of `Spec R` at the point `(5)`, where `Spec R` is regular, the singularity categ
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry AlgebraicGeometry.Space CategoryTheory CategoryTheory.Limits
 open FourierMukai.AlgebraicSpace FourierMukai.SingularityCategory FourierMukai.BaseChange
@@ -38,10 +40,13 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
+variable (B : BigFppfSite.{u})
+
+/-- `Spec ℤ[√-3]` lies in every big fppf site. -/
+local notation "hR" => Space.contains_spec_of_countable B BaseRing
 
 /-- The base `Spec R` is a Noetherian algebraic space. -/
-theorem isNoetherianSpace_base : IsNoetherianSpace B.contains_terminal (base hR) :=
+theorem isNoetherianSpace_base : IsNoetherianSpace (base hR) :=
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B _ hR).obj (baseObject hR)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of BaseRing.{u})))
@@ -54,15 +59,15 @@ nonzero object.
 Source statement: "As $Y\times_S T$ contains $v$, it is not regular, and so
 $D_{\operatorname{sg}}(Y\times_S T)$ is nontrivial." -/
 @[paper Lan26g "ex:arithmetic_conic_bundle" "(nontrivial over 5)"]
-theorem exists_not_isZero_dsg_conic (s : EtaleGerm (base hR) (pointFive hR)) :
+theorem exists_not_isZero_dsg_conic (s : EtaleGerm (base hR) (pointFive B)) :
     ∃ A : Dsg (pullback (conic hR) s.localHom), ¬ IsZero A := by
   by_contra h
   push Not at h
   have hreg := (isRegularSpace_iff_forall_isZero_dsg (isNoetherianSpace_of_isProperHom
-    B.contains_terminal _ (s.isNoetherianSpace_localSpace (isNoetherianSpace_base hR))
-    (isProperHom_snd (isProperHom_conic hR)))).2 h
-  obtain ⟨y, hy, hy5⟩ := pointFive_mem_image_compl_regularLocus hR
-  exact hy ((s.isRegularSpace_pullback_localHom_iff (isNoetherianSpace_base hR)
-    (isProperHom_conic hR)).1 hreg y hy5)
+    _ (s.isNoetherianSpace_localSpace (isNoetherianSpace_base B))
+    (isProperHom_snd (isProperHom_conic B)))).2 h
+  obtain ⟨y, hy, hy5⟩ := pointFive_mem_image_compl_regularLocus B
+  exact hy ((s.isRegularSpace_pullback_localHom_iff (isNoetherianSpace_base B)
+    (isProperHom_conic B)).1 hreg y hy5)
 
 end FourierMukai.Examples.ArithmeticConic

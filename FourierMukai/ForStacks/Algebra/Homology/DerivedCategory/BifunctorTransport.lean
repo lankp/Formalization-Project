@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
-import Mathlib.Algebra.Homology.DerivedCategory.Fractions
-import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
+public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
+public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
 
 /-!
 # Exact functors and derived bifunctors
@@ -35,6 +37,8 @@ naturally in `X` and `Y`; for each `Y` the isomorphism commutes with the shifts 
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -186,7 +190,6 @@ lemma bifunctorTransportTarget_app_naturality {L L' : CochainComplex C ℤ} (g :
       (bifunctorTransportTarget c' e L).app K ≫ Q'.map ((P'.obj (Φ.obj K)).map (Φ.map g)) := by
   have h := e.hom.naturality g
   have h' := congrArg (T'.obj (Q'.obj (Φ.obj K))).map h
-  dsimp at h'
   simp only [Functor.map_comp] at h'
   rw [bifunctorTransportTarget_app, bifunctorTransportTarget_app, NatTrans.naturality_assoc]
   dsimp only [Functor.comp_obj]
@@ -224,7 +227,6 @@ lemma bifunctorTransportQIso_naturality {L L' : CochainComplex C ℤ} (φ : Q.ob
       (bifunctorTransportQIso c c' e t L).hom ≫ Functor.whiskerLeft Ψ (T'.flip.map (Ψ.map φ)) := by
   obtain ⟨K, s, _, g, rfl⟩ := right_fac φ
   obtain ⟨W, r, hr, _, _⟩ := hres K
-  have : IsIso (Q.map r) := (isIso_Q_map_iff_quasiIso _ r).2 hr
   have : IsIso (Q.map (r ≫ s)) := by rw [Functor.map_comp]; infer_instance
   have hg : inv (Q.map s) ≫ Q.map g = inv (Q.map (r ≫ s)) ≫ Q.map (r ≫ g) := by simp
   have h₁ := bifunctorTransportQIso_naturality_of_map c c' e t (r ≫ s)
@@ -245,9 +247,10 @@ def bifunctorTransportRep : CochainComplex C ℤ :=
 
 /-- The isomorphism from `bifunctorTransportRep` to `Y` in the derived category. -/
 def bifunctorTransportRepIso : Q.obj (bifunctorTransportRep c c' hres Y) ≅ Y :=
-  @asIso _ _ _ _ (Q.map (hres (Q.objPreimage Y)).choose_spec.choose)
-      ((isIso_Q_map_iff_quasiIso _ _).2 (hres (Q.objPreimage Y)).choose_spec.choose_spec.1) ≪≫
-    Q.objObjPreimageIso Y
+  haveI : IsIso (Q.map (X := bifunctorTransportRep c c' hres Y)
+      (hres (Q.objPreimage Y)).choose_spec.choose) :=
+    (isIso_Q_map_iff_quasiIso _ _).2 (hres (Q.objPreimage Y)).choose_spec.choose_spec.1
+  asIso (Q.map (hres (Q.objPreimage Y)).choose_spec.choose) ≪≫ Q.objObjPreimageIso Y
 
 instance : IsIso (NatTrans.flipAt c (bifunctorTransportRep c c' hres Y)) :=
   (hres (Q.objPreimage Y)).choose_spec.choose_spec.2.1
@@ -301,7 +304,6 @@ lemma bifunctorTransportIso_hom_app_comp (K L : CochainComplex C ℤ) :
         (bifunctorTransportTarget c' e L).app K =
       (bifunctorTransportSource c e L).app K ≫ Q'.map ((t.hom.app K).app L) := by
   obtain ⟨W, s, hs, _, _⟩ := hres L
-  have : IsIso (Q.map s) := (isIso_Q_map_iff_quasiIso _ s).2 hs
   have h₀ := NatTrans.congr_app (bifunctorTransportIso_naturality c c' e t hres (Q.map s))
     (Q.obj K)
   have h₁ := bifunctorTransportQIso_hom_app_comp c c' e t W K

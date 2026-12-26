@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactlyGeneratedEquivalence
+module
+
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactlyGeneratedEquivalence
 
 /-!
 # Generation by invertible objects and by their inverses
@@ -23,6 +25,8 @@ is a consequence of the theorem of Serre, to that by the positive ones.
 
 * [Bal09, Lemmas 5.6 and 7.12]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated MonoidalCategory
 

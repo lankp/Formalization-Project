@@ -131,7 +131,7 @@ variable {S' Z₁ Z₂ : AlgebraicSpaces B S hS} {g₁ : Z₁ ⟶ S'} {g₂ : Z�
 ```
 
 ```lean
-theorem cor_intro_relative1 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative1 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
@@ -140,7 +140,7 @@ theorem cor_intro_relative1 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom
 ```
 
 ```lean
-theorem cor_intro_relative2 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative2 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
@@ -153,7 +153,7 @@ theorem cor_intro_relative2 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom
 ```
 
 ```lean
-theorem cor_intro_relative3 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative3 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (d : ℕ) :
@@ -161,14 +161,14 @@ theorem cor_intro_relative3 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom
 ```
 
 ```lean
-theorem cor_intro_relative4 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative4 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
     dimension B S hS Z₁.1 Z₁.2 = dimension B S hS Z₂.1 Z₂.2
 ```
 
 ```lean
-theorem cor_intro_relative5 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative5 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
     FourierMukai.AlgebraicSpace.IsCohenMacaulay Z₁ ↔ FourierMukai.AlgebraicSpace.IsCohenMacaulay

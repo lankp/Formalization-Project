@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.Category
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Defs
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.Category
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Defs
 
 /-!
 # Gorenstein morphisms of algebraic spaces
@@ -22,6 +24,8 @@ The Gorenstein morphisms of the results of [GL26] stated in `Preprints/`: AxiomM
   Reminder 11.2.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.AlgebraicSpace.Elliptic
@@ -32,7 +36,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Gorenstein morphism** of algebraic spaces (Stacks 0E14): AxiomMath's `Space.IsGorenstein`,
 flat at every point of the source with Gorenstein fibre local rings in every pointed étale
-chart. -/
+chart.  An abbreviation: it writes AxiomMath's property for the morphism `f` of spaces instead of
+that of sheaves. -/
 abbrev IsGorensteinHom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop :=
   Space.IsGorenstein B S hS f.hom
 

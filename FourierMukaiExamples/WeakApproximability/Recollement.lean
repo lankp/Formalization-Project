@@ -15,11 +15,11 @@ Sources: Lank--Pauwels (LP26), Theorem 1.1 (`thm:glueing_weak_approx`), §2.1.2;
 (`lem:preferred_eq_class`).
 
 AxiomMath's derived category `D(𝒪_X)` of an algebraic space (`AlgebraicSpace.D`, at
-`HasDerivedCategory.standard`) has morphisms in `Type (u + 1)` and direct sums indexed by
-`Type u`.  The notions of `FourierMukai/WeakApproximability/Defs.lean` at `w = u` are the
-ones that fit it. This file checks CLAUDE.md verification step 5 for them at `w = u`, `v = u + 1`.
+`HasDerivedCategory.standard`) has morphisms in `Type (u + 1)` and direct sums indexed by `Type u`.
+The notions of `FourierMukai/WeakApproximability/Defs.lean` at `w = u` are the ones that fit it.
+This file shows that they are satisfiable at `w = u`, `v = u + 1`.
 
-## What is proved
+## Main results
 
 * `isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ_zero_D`: every hypothesis of
   `isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ` at `w = u` holds for the trivial
@@ -47,6 +47,12 @@ ones that fit it. This file checks CLAUDE.md verification step 5 for them at `w 
 `exists_isCompactAb_and_isZeroDetecting_dqcZ` and `exists_isCompactAb_dqcZ_representedSpace` use the
 theorems of `AlgebraicSpace.dqcZ_compactlyGenerated` (Stacks 08F3, 0AEC, 0AED, 0GFD, the two remarks
 preceding 0AED, 03JX, `BigFppfSite.contains_terminal`).
+
+## References
+
+* [GL26] Lemma A.9.
+* [LP26] Theorem 1.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F3, 0AEC, 0AED, 0GFD.
 -/
 
 noncomputable section
@@ -80,7 +86,7 @@ theorem isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_zero (C : Type
     (WeakApproximability.NonVacuity.trivialRecollement (ZeroSubcategory C))
     (ZeroSubcategory.isWeaklyApproximable _) (ZeroSubcategory.isWeaklyApproximable C) _
     (isCompactAb_of_isZero (ZeroSubcategory.isZero _))
-    (fun {E} _ => ZeroSubcategory.isZero E)
+    (fun {E} _ ↦ ZeroSubcategory.isZero E)
 
 /-- **LP26 Theorem 1.1** for a coproduct universe `w`
 (`isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ`), non-vacuity: for every
@@ -105,7 +111,7 @@ theorem isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ_zero (C :
     (ZeroSubcategory.isWeaklyApproximable _)
     (ZeroSubcategory.isWeaklyApproximable C) _
     (isCompactAb_of_isZero (ZeroSubcategory.isZero _))
-    (fun {E} _ => ZeroSubcategory.isZero E)
+    (fun {E} _ ↦ ZeroSubcategory.isZero E)
 
 /-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`), non-vacuity with a nonzero middle term: for
 every commutative ring `A`, the trivial recollement `0 → D(A) → D(A)`, with `G'` the regular
@@ -198,15 +204,14 @@ Lemma A.9 is not included (`FourierMukai/AlgebraicSpace/Supported/CompactGenerat
 theorem exists_isCompactAb_and_isZeroDetecting_dqcZ
     (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
     (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     HasCoproducts.{u} (DqcZ X T) ∧
       ∃ P : DqcZ X T, IsCompactAb.{u} P ∧ IsZeroDetecting P ∧
         IsClassicalGeneratorOnCompacts.{u} P := by
   obtain ⟨hcop, ⟨P, -, hPc, hPg, htri⟩, -⟩ :=
-    dqcZ_compactlyGenerated X hXqc hZ hXqs T hT hTc
+    dqcZ_compactlyGenerated X hXqc hXqs T hT hTc
   have := hcop
   have hPc' := (isCompactObject_iff_isCompactAb P).1 hPc
   exact ⟨hcop, P, hPc', hPg,
@@ -219,9 +224,9 @@ theorem exists_isCompactAb_dqcZ_representedSpace
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     HasCoproducts.{u} (DqcZ (Space.representedSpace T₀) Set.univ) ∧
       ∃ P : DqcZ (Space.representedSpace T₀) Set.univ, IsCompactAb.{u} P := by
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ T₀ hT₀
   obtain ⟨hcop, P, hP, -⟩ := exists_isCompactAb_and_isZeroDetecting_dqcZ
-    (Space.representedSpace T₀) hqc B.contains_terminal hqs' Set.univ hcl hco
+    (Space.representedSpace T₀) hqc hqs' Set.univ hcl hco
   exact ⟨hcop, P, hP⟩
 
 end Supported

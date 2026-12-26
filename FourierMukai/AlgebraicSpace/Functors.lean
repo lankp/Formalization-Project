@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Categories
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGeneral
+module
+
+public import FourierMukai.AlgebraicSpace.Categories
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGeneral
 
 /-!
 # The functors of GL26 §2.2 over algebraic spaces
@@ -14,7 +16,8 @@ import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactn
 GL26 §2.2, `sec:prelim_stacks_functors`: for a morphism `f : X ⟶ Y` of algebraic spaces,
 the derived pullback `Lf^* : D(Y) ⥤ D(X)`, the derived direct image `Rf_* : D(X) ⥤ D(Y)`,
 the adjunction `Lf^* ⊣ Rf_*`, and the derived tensor product `⊗^L` on `D(X)`.  All four are
-AxiomMath's, renamed (`AXIOMMATH_MAP.md`, A.4):
+AxiomMath's, renamed in `FourierMukai/AlgebraicSpace/DerivedCategory/Defs.lean`
+(`results/AXIOMMATH_MAP.md`, A.4):
 
 | here | AxiomMath | Stacks |
 |---|---|---|
@@ -38,7 +41,7 @@ What is proved here: the four functors send zero objects to zero objects (`pull`
 and `⊗^L` is right `t`-exact in both variables (`isLE_tensorObj`, AxiomMath's Stacks 06YU).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -73,8 +76,6 @@ theorem isZero_tensorObj_left {X : AlgebraicSpaces B S hS} {E : D B S hS X} (hE 
   let T := smallEtaleDerivedTensorProduct B S hS X
   let _ := T.commShift_left F
   have := T.exact_left F
-  have : (T.tensor.flip.obj F).PreservesZeroMorphisms :=
-    Functor.IsTriangulated.instPreservesZeroMorphisms (F := T.tensor.flip.obj F)
   exact (T.tensor.flip.obj F).map_isZero hE
 
 /-- `E ⊗^L 0` is zero: tensoring in the right variable is exact. -/
@@ -83,8 +84,6 @@ theorem isZero_tensorObj_right {X : AlgebraicSpaces B S hS} (E : D B S hS X) {F 
   let T := smallEtaleDerivedTensorProduct B S hS X
   let _ := T.commShift_right E
   have := T.exact_right E
-  have : (T.tensor.obj E).PreservesZeroMorphisms :=
-    Functor.IsTriangulated.instPreservesZeroMorphisms (F := T.tensor.obj E)
   exact (T.tensor.obj E).map_isZero hF
 
 /-- **`⊗^L` is right `t`-exact in both variables** (Stacks 06YU): for `E ∈ D^{≤ a}(X)` and
@@ -96,8 +95,7 @@ The two instance arguments are passed explicitly.  AxiomMath states the theorem 
 category of `(smallEtaleRingedSite B S hS X).Modules`, while `D B S hS X` is the derived category
 of `SheafOfModules (ringedToposStructureRingSheaf B S hS X)`: these two spellings of the modules on
 the small étale site agree only after unfolding `smallEtaleRingedSite`, so instance search does not
-find `DerivedCategory.IsLE E a` at the former type.  The lemma goes once the two spellings are
-one. -/
+find `DerivedCategory.IsLE E a` at the former type. -/
 theorem isLE_tensorObj {X : AlgebraicSpaces B S hS} (E F : D B S hS X) (a b : ℤ) [E.IsLE a]
     [F.IsLE b] : (tensorObj E F).IsLE (a + b) :=
   @Stacks.SheafOfModules.DerivedTensorProduct.isLE_tensor_general _ _ _ _ _ _ _

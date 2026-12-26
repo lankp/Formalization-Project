@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDerivation
+module
+
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDerivation
 
 /-!
 # Subrings given by conditions on the homogeneous components
@@ -21,6 +23,8 @@ of all elements of an algebra is thereby reduced to its homogeneous generators.
 
 graded algebra, homogeneous component, subring
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

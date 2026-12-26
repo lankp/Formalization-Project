@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ModuleCatSurjectiveQuasiIso
-import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCatQuasiIso
-import StacksFrontier.Algebra.DifferentialGraded.Module.Bijective
-import StacksFrontier.Algebra.DifferentialGraded.Module.PropertyPGeneral
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ModuleCatSurjectiveQuasiIso
+public import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCatQuasiIso
+public import StacksFrontier.Algebra.DifferentialGraded.Module.Bijective
+public import StacksFrontier.Algebra.DifferentialGraded.Module.PropertyPGeneral
 
 /-!
 # Surjective quasi-isomorphisms of differential graded modules
@@ -46,6 +48,8 @@ is read on elements by `CategoryTheory.ShortComplex.exists_f_eq_of_quasiIso` and
 
 differential graded module, quasi-isomorphism, acyclic kernel
 -/
+
+public section
 
 universe u v w
 

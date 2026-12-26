@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.TensorProduct.Quotient
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.RingTheory.Localization.AtPrime.Basic
-import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsUlift
+module
+
+public import Mathlib.LinearAlgebra.TensorProduct.Quotient
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.RingTheory.Localization.AtPrime.Basic
+public import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsUlift
 
 /-!
 # The residue field of a local ring as a module, under change of rings
@@ -22,6 +24,8 @@ isomorphism of local rings identifies the residue fields as modules.
 * `ModuleCat.residueFieldIsoRestrictScalars`: $\kappa(A) \cong \kappa(B)$ as modules over $A$, for
   an isomorphism of local rings $A \cong B$.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

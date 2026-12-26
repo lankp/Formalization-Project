@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationCommutator
-import StacksFrontier.Algebra.DifferentialGraded.Module.CochainComplex
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationCommutator
+public import StacksFrontier.Algebra.DifferentialGraded.Module.CochainComplex
 
 /-!
 # The module of Γ-derivations
@@ -40,6 +42,8 @@ degree `i` and `ϑ` of homological degree `e`, the Γ-derivation $b\vartheta$ ha
 
 divided powers, derivation, graded module
 -/
+
+@[expose] public section
 
 universe u v w t
 

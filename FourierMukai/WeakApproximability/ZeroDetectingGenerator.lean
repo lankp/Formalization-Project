@@ -3,23 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AisleClosure
-import FourierMukai.WeakApproximability.AisleLiftVanishing
-import FourierMukai.WeakApproximability.GluedAisle
-import FourierMukai.WeakApproximability.LiftableClosure
-import FourierMukai.WeakApproximability.PLift
-import FourierMukai.WeakApproximability.Functoriality
-import FourierMukai.WeakApproximability.Shift
-import FourierMukai.WeakApproximability.GeneratorBridge
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.AisleClosure
+public import FourierMukai.WeakApproximability.AisleLiftVanishing
+public import FourierMukai.WeakApproximability.GluedAisle
+public import FourierMukai.WeakApproximability.LiftableClosure
+public import FourierMukai.WeakApproximability.PLift
+public import FourierMukai.WeakApproximability.Functoriality
+public import FourierMukai.WeakApproximability.Shift
+public import FourierMukai.WeakApproximability.GeneratorBridge
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Weak approximation with LP26's zero-detection generation
 
-This module isolates the change from morphism separation (`IsGenerator`) to
-zero detection (`IsZeroDetecting`). No other field of Definition 2.1 is
-changed. The transport lemmas are the zero-detection counterparts of the
-generation arguments in Lemma 4.3(2).
+Zero detection (`IsZeroDetecting`), the generation of [LP26], passes to retracts, to shifts and
+along left adjoints.  Lemma 4.3(2) follows.
 
 ## Main definitions
 
@@ -63,7 +63,7 @@ theorem IsWeakApproximationData.mono {G : C} {t : TStructure C} {A A' : ℤ}
   G_compact := h.G_compact
   G_isZeroDetecting := h.G_isZeroDetecting
   G_mem_le := t.le_monotone hA G h.G_mem_le
-  hom_vanishing := fun {Y} hY f => h.hom_vanishing (t.le_monotone (by lia) Y hY) f
+  hom_vanishing := fun {Y} hY f ↦ h.hom_vanishing (t.le_monotone (by lia) Y hY) f
   exists_triangle := by
     intro F hF
     obtain ⟨E, D, f, g, k, hT, hE, hD⟩ := h.exists_triangle F hF
@@ -134,7 +134,7 @@ lemma isZeroDetecting_leftAdjoint_obj {C' : Type*} [Category* C'] [Preadditive C
     [G.PreservesZeroMorphisms] (hG : ∀ A : C', IsZero (G.obj A) → IsZero A) {P : C}
     (hP : IsZeroDetecting P) : IsZeroDetecting (F.obj P) := by
   intro A hA
-  refine hG A (hP fun n f => ?_)
+  refine hG A (hP fun n f ↦ ?_)
   have h0 := hA n (((F.commShiftIso n).app P).inv ≫ (adj.homEquiv _ _).symm f)
   have h1 : (adj.homEquiv _ _).symm f = 0 := by
     rwa [← cancel_epi ((F.commShiftIso n).app P).inv, comp_zero]

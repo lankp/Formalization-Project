@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.Linear
-import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedLinear
-import StacksFrontier.Algebra.Homology.DerivedHomologyLinear
-import StacksFrontier.CategoryTheory.Sites.Modules.ComplexesDGCategoryBaseRing
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedLinear
+public import StacksFrontier.Algebra.Homology.DerivedHomologyLinear
+public import StacksFrontier.CategoryTheory.Sites.Modules.ComplexesDGCategoryBaseRing
 
 /-!
 # Scalars on the cohomology of a right derived functor to modules
@@ -19,6 +21,8 @@ Let `A` be a commutative algebra over a commutative ring `k` and `T` a `k`-linea
 
 * `CategoryTheory.Functor.homology_rightDerived_map_smul_id`
 -/
+
+public section
 
 open CategoryTheory
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-import Mathlib.Order.Int.ConditionallyCompleteOrder
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 
 /-!
 # The top degree of a bounded above object of a derived category: definition
@@ -26,6 +28,8 @@ of $D^-(\mathcal{A})$, `DerivedCategory.TStructure.t.minus` in Mathlib.
 
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Definition 3.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 

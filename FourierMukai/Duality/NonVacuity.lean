@@ -3,11 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.ProperShriek
-import FourierMukai.Statements.NonVacuity
+module
+
+public import FourierMukai.Duality.ProperShriek
+public import FourierMukai.Statements.NonVacuity
 
 /-!
 # The identity of a Noetherian algebraic space and its compactification
+
+A proper morphism is its own Nagata compactification.  In particular the identity of a Noetherian
+algebraic space satisfies the hypotheses under which the upper shriek functor is defined.
 
 ## Main definitions
 
@@ -25,9 +30,14 @@ identity is separated, étale and quasi-compact, that étale morphisms are local
 presentation (Stacks 0468) and that separated morphisms are quasi-separated (Stacks 03KK) are
 AxiomMath
 theorems.
+
+## References
+
+* [GL26] Lemma 2.22.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03KK, 0468, 0E55.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -50,13 +60,13 @@ def Compactification.ofIsProper {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   fac := Category.id_comp f
 
 /-- The identity of a Noetherian algebraic space is a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`. -/
-theorem isNoethSepFpHom_id (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isNoethSepFpHom_id
     {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) : IsNoethSepFpHom hZ (𝟙 X) := by
+    (hX : IsNoetherianSpace X) : IsNoethSepFpHom (𝟙 X) := by
   refine ⟨hX, hX, ?_, ?_⟩
-  · change IsSeparated B S hS (𝟙 X.1)
+  · rw [ObjectProperty.FullSubcategory.id_hom]
     exact isSeparated_of_isIso B S hS _
-  · change IsFinitePresentation B S hS (𝟙 X.1)
+  · rw [ObjectProperty.FullSubcategory.id_hom]
     exact ⟨isLocallyOfFinitePresentation_of_isEtale B S hS (isEtale_of_isIso B S hS _),
       isQuasiCompact_of_isIso B S hS _,
       isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isIso B S hS _)⟩

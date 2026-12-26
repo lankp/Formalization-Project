@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.ModuleHomGlue.TensorSheaf
-import StacksFrontier.AlgebraicGeometry.RelativeProjLeftGradedTensorGlueHom
-import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjModuleBaseChangeIso
+module
+
+public import StacksFrontier.AlgebraicGeometry.ModuleHomGlue.TensorSheaf
+public import StacksFrontier.AlgebraicGeometry.RelativeProjLeftGradedTensorGlueHom
+public import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjModuleBaseChangeIso
 
 /-!
 # The morphism of modules glued over an open cover
@@ -29,6 +31,8 @@ Let `f i : Y i ⟶ X` be a cover of a scheme by open immersions and let `M` and 
 
 * [Stacks Project, Tag 00AN](https://stacks.math.columbia.edu/tag/00AN)
 -/
+
+@[expose] public section
 
 universe u
 

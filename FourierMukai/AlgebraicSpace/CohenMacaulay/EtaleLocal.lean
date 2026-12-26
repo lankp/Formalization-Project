@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.DimensionEtaleInvariance
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SchemeTheoreticImage
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.DimensionEtaleInvariance
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SchemeTheoreticImage
 
 /-!
 # The Cohen–Macaulay property is étale local
@@ -26,6 +28,8 @@ $x$ if and only if $Y$ is Cohen–Macaulay at $f(x)$.
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Definition 6.1, Remark 6.2.
 * [Stacks] The Stacks Project, Tag 0A4H.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Mates
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # Recognizing the unit of an adjunction as an isomorphism
@@ -21,6 +23,8 @@ isomorphism differs from the transpose of any other isomorphism `L X ≅ Y` by a
 * `CategoryTheory.Adjunction.isIso_map_unit_counit_iff_of_mates_ofNatIso`: the same for adjunctions
   transported along isomorphisms of their functors.
 -/
+
+public section
 
 namespace CategoryTheory
 
@@ -61,29 +65,18 @@ carries the unit of `L₁ ⊣ R₁` at `c` to an isomorphism iff the unit of `L�
 (`unit_mateEquiv_symm`). -/
 theorem isIso_map_unit_iff_of_mates (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : TwoSquare R₁ H G R₂)
     (hα : IsIso α) (hlam : IsIso ((mateEquiv adj₁ adj₂).symm α)) (c : C₁) :
-    IsIso (G.map (adj₁.unit.app c)) ↔ IsIso (adj₂.unit.app (G.obj c)) := by
-  have h := unit_mateEquiv_symm adj₁ adj₂ α c
-  constructor
-  · intro hu
-    exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ inferInstance
-      ((congrArg IsIso h).mp (@IsIso.comp_isIso _ _ _ _ _ _ _ hu inferInstance))
-  · intro hu
-    exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ inferInstance
-      ((congrArg IsIso h).mpr (@IsIso.comp_isIso _ _ _ _ _ _ _ hu inferInstance))
+    IsIso (G.map (adj₁.unit.app c)) ↔ IsIso (adj₂.unit.app (G.obj c)) :=
+  (mateUnitCounitSquares adj₁ adj₂ α).prop_map_unit_app_iff (.isomorphisms _) c
+    inferInstance inferInstance
 
-/-- The same for the counits: `H` carries the counit of `L₁ ⊣ R₁` at `d` to an isomorphism iff
-the counit of `L₂ ⊣ R₂` at `H d` is one (`mateEquiv_counit_symm`). -/
+/-- If `α : R₁ ⋙ G ⟶ H ⋙ R₂` and its left mate `G ⋙ L₂ ⟶ L₁ ⋙ H` are isomorphisms, then `H`
+carries the counit of `L₁ ⊣ R₁` at `d` to an isomorphism iff the counit of `L₂ ⊣ R₂` at `H d` is one
+(`mateEquiv_counit_symm`). -/
 theorem isIso_map_counit_iff_of_mates (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : TwoSquare R₁ H G R₂)
     (hα : IsIso α) (hlam : IsIso ((mateEquiv adj₁ adj₂).symm α)) (d : D₁) :
-    IsIso (H.map (adj₁.counit.app d)) ↔ IsIso (adj₂.counit.app (H.obj d)) := by
-  have h := mateEquiv_counit_symm adj₁ adj₂ α d
-  constructor
-  · intro hu
-    exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance
-      ((congrArg IsIso h).mpr (@IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance hu))
-  · intro hu
-    exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance
-      ((congrArg IsIso h).mp (@IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance hu))
+    IsIso (H.map (adj₁.counit.app d)) ↔ IsIso (adj₂.counit.app (H.obj d)) :=
+  (mateUnitCounitSquares adj₁ adj₂ α).prop_map_counit_app_iff (.isomorphisms _) d
+    inferInstance inferInstance
 
 end Mates
 
@@ -95,42 +88,33 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {E : Type u₃} [Category.{v₃} E]
   {F F' : C ⥤ D} {R R' : D ⥤ C}
 
-/-- Transporting an adjunction along isomorphisms of its functors does not change whether (the image
-under `G` of) a component of its unit is invertible. -/
+/-- Transporting an adjunction along isomorphisms of its functors does not change whether the image
+under `G` of a component of its unit is invertible. -/
 theorem isIso_map_unit_ofNatIso_iff (adj : F ⊣ R) (e₁ : F ≅ F') (e₂ : R ≅ R') (G : C ⥤ E)
     (c : C) :
     IsIso (G.map (((adj.ofNatIsoLeft e₁).ofNatIsoRight e₂).unit.app c)) ↔
       IsIso (G.map (adj.unit.app c)) := by
-  simp only [Adjunction.ofNatIsoRight, Adjunction.ofNatIsoLeft, NatTrans.comp_app,
-    Functor.whiskerRight_app, Functor.whiskerLeft_app, G.map_comp]
-  constructor
-  · intro h
-    exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ inferInstance
-      (@IsIso.of_isIso_comp_right _ _ _ _ _ _ _ inferInstance h)
-  · intro _; infer_instance
+  simp [ofNatIsoRight, ofNatIsoLeft, isIso_comp_right_iff]
 
-/-- `isIso_map_unit_ofNatIso_iff` for `G = 𝟭`. -/
+/-- Transporting an adjunction along isomorphisms of its functors does not change whether a
+component of its unit is invertible. -/
 theorem isIso_unit_ofNatIso_iff (adj : F ⊣ R) (e₁ : F ≅ F') (e₂ : R ≅ R') (c : C) :
-    IsIso (((adj.ofNatIsoLeft e₁).ofNatIsoRight e₂).unit.app c) ↔ IsIso (adj.unit.app c) := by
-  exact isIso_map_unit_ofNatIso_iff adj e₁ e₂ (𝟭 C) c
+    IsIso (((adj.ofNatIsoLeft e₁).ofNatIsoRight e₂).unit.app c) ↔ IsIso (adj.unit.app c) :=
+  isIso_map_unit_ofNatIso_iff adj e₁ e₂ (𝟭 C) c
 
-/-- `isIso_map_unit_ofNatIso_iff` for the counit. -/
+/-- Transporting an adjunction along isomorphisms of its functors does not change whether the image
+under `G` of a component of its counit is invertible. -/
 theorem isIso_map_counit_ofNatIso_iff (adj : F ⊣ R) (e₁ : F ≅ F') (e₂ : R ≅ R') (G : D ⥤ E)
     (d : D) :
     IsIso (G.map (((adj.ofNatIsoLeft e₁).ofNatIsoRight e₂).counit.app d)) ↔
       IsIso (G.map (adj.counit.app d)) := by
-  simp only [Adjunction.ofNatIsoRight, Adjunction.ofNatIsoLeft, NatTrans.comp_app,
-    Functor.whiskerRight_app, Functor.whiskerLeft_app, G.map_comp]
-  constructor
-  · intro h
-    exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance
-      (@IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance h)
-  · intro _; infer_instance
+  simp [ofNatIsoRight, ofNatIsoLeft, isIso_comp_left_iff]
 
-/-- `isIso_map_counit_ofNatIso_iff` for `G = 𝟭`. -/
+/-- Transporting an adjunction along isomorphisms of its functors does not change whether a
+component of its counit is invertible. -/
 theorem isIso_counit_ofNatIso_iff (adj : F ⊣ R) (e₁ : F ≅ F') (e₂ : R ≅ R') (d : D) :
-    IsIso (((adj.ofNatIsoLeft e₁).ofNatIsoRight e₂).counit.app d) ↔ IsIso (adj.counit.app d) := by
-  exact isIso_map_counit_ofNatIso_iff adj e₁ e₂ (𝟭 D) d
+    IsIso (((adj.ofNatIsoLeft e₁).ofNatIsoRight e₂).counit.app d) ↔ IsIso (adj.counit.app d) :=
+  isIso_map_counit_ofNatIso_iff adj e₁ e₂ (𝟭 D) d
 
 /-- The images under `G` and `H` of the unit and the counit of an adjunction, compared through a
 mate `α` of the adjunctions transported along isomorphisms of their functors: `G` carries the unit

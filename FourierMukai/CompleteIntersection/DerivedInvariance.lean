@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Criterion
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.Linear
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
+module
+
+public import FourierMukai.CompleteIntersection.Criterion
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.Linear
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
 
 /-!
 # Local complete intersections are derived invariant
@@ -38,6 +40,8 @@ subcategory of the derived category of `Y.Modules`; its $k$-linear structure is 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Theorem 1.2,
   Corollary 1.4 and Remark 6.1.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry
 
@@ -73,10 +77,9 @@ theorem hasPolynomialExtGrowth_boundedCoherentDerived_map_iff
 
 variable [IsProper f₁] [IsProper f₂]
 
-/-- One direction of [Lan26l, Theorem 1.2]: if $\Phi \colon D^b_{\mathrm{coh}}(Y_1) \to
-D^b_{\mathrm{coh}}(Y_2)$ is a $k$-linear equivalence commuting with the shifts and $Y_1$ is a local
-complete intersection, then so is $Y_2$.  Every $A \in D^b_{\mathrm{coh}}(Y_2)$ is isomorphic to
-$\Phi(A')$ for some $A'$, and $\operatorname{Hom}(A', A'[n]) \cong \operatorname{Hom}(A, A[n])$. -/
+/-- One direction of [Lan26l, Theorem 1.2]: for proper schemes $Y_1$ and $Y_2$ over a field $k$, if
+$\Phi \colon D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}}(Y_2)$ is a $k$-linear equivalence
+commuting with the shifts and $Y_1$ is a local complete intersection, then so is $Y_2$. -/
 theorem isLocalCompleteIntersection_of_isEquivalence
     (Φ : BoundedCoherentDerived Y₁ ⥤ BoundedCoherentDerived Y₂) [Φ.Additive] [Φ.CommShift ℤ]
     [Φ.IsEquivalence]

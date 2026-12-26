@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorChangeUnit
-import FourierMukai.CompleteIntersection.DiagonalExtAction
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorChangeUnit
+public import FourierMukai.CompleteIntersection.DiagonalExtAction
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Restriction of scalars of the operators of a complete intersection
@@ -27,6 +29,8 @@ $\nu[2] \circ \theta_{R/A}$ of surjections `A → A' → R` this is [Lan26l, Lem
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.6.
 -/
 
+@[expose] public section
+
 open CategoryTheory
 
 open scoped TensorProduct
@@ -45,14 +49,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {k S R : Type u} [CommRing k] [CommRing S] [CommRing R] [Algebra k S] [Algebra k R]
   [Algebra S R] [IsScalarTower k S R]
 
-lemma diagonalOperator_eq {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
-    (M : DerivedCategory (ModuleCat.{u} R)) :
-    diagonalOperator x M = (bimoduleTensorDiagonalIso k R).inv.app M ≫
-      ((bimoduleTensor k R).flip.obj M).map x ≫
-        (((bimoduleTensor k R).flip.obj M).commShiftIso n).hom.app (diagonal k R) ≫
-          ((bimoduleTensorDiagonalIso k R).hom.app M)⟦n⟧' :=
-  rfl
-
 variable {M : CochainComplex (ModuleCat.{u} S) ℤ} (hM : M.KFlat)
 
 variable (k R) in
@@ -69,8 +65,9 @@ def bimoduleTensorUnit : DerivedCategory.Q.obj M ⟶
             (DerivedCategory.Q.obj ((mapCochainComplex (algebraMap S R)).obj M)))
 
 /-- The image under a functor `F` of the morphism `N ⟶ N⟦n⟧` induced by `y : R ⟶ R⟦n⟧`. -/
-lemma map_diagonalOperator {𝒟 : Type*} [Category* 𝒟] (F : DerivedCategory (ModuleCat.{u} R) ⥤ 𝒟)
-    {n : ℤ} (y : diagonal k R ⟶ (diagonal k R)⟦n⟧) (N : DerivedCategory (ModuleCat.{u} R)) :
+private lemma map_diagonalOperator {𝒟 : Type*} [Category* 𝒟]
+    (F : DerivedCategory (ModuleCat.{u} R) ⥤ 𝒟) {n : ℤ} (y : diagonal k R ⟶ (diagonal k R)⟦n⟧)
+    (N : DerivedCategory (ModuleCat.{u} R)) :
     F.map (diagonalOperator y N) = F.map ((bimoduleTensorDiagonalIso k R).inv.app N) ≫
       F.map (((bimoduleTensor k R).flip.obj N).map y) ≫
         F.map ((((bimoduleTensor k R).flip.obj N).commShiftIso n).hom.app (diagonal k R)) ≫
@@ -137,11 +134,6 @@ lemma bimoduleTensorUnit_comp_map_diagonalOperator {n : ℤ}
   have f₁ : D.map (diagonalOperator y N) = D.map uR.inv ≫ D.map (V.map y) ≫
       D.map ((V.commShiftIso n).hom.app (diagonal k R)) ≫ D.map (uR.hom⟦n⟧') :=
     map_diagonalOperator D y N
-  have f₂ : D.map (uR.hom⟦n⟧') ≫ (D.commShiftIso n).hom.app N =
-      (D.commShiftIso n).hom.app _ ≫ (D.map uR.hom)⟦n⟧' :=
-    (D.commShiftIso n).hom.naturality uR.hom
-  have f₃ : U.map (H.map y) ≫ a.app _ = a.app (diagonal k R) ≫ D.map (V.map y) :=
-    a.naturality y
   have f₄ : a.app _ ≫ D.map ((V.commShiftIso n).hom.app (diagonal k R)) ≫
       (D.commShiftIso n).hom.app _ = U.map ((H.commShiftIso n).hom.app (diagonal k R)) ≫
         (U.commShiftIso n).hom.app _ ≫ (a.app (diagonal k R))⟦n⟧' :=
@@ -150,15 +142,14 @@ lemma bimoduleTensorUnit_comp_map_diagonalOperator {n : ℤ}
       U.map x ≫ U.map (q⟦n⟧') := by
     rw [← U.map_comp, ← U.map_comp, ← U.map_comp]
     exact congrArg U.map h.symm
-  have f₆ : U.map (q⟦n⟧') ≫ (U.commShiftIso n).hom.app _ =
-      (U.commShiftIso n).hom.app _ ≫ (U.map q)⟦n⟧' :=
-    (U.commShiftIso n).hom.naturality q
   let T := shiftFunctor (DerivedCategory (ModuleCat.{u} S)) n
   have g₁ : uS.hom ≫ uS.inv = 𝟙 _ := uS.hom_inv_id
   have g₂ : D.map uR.hom ≫ D.map uR.inv = 𝟙 _ :=
     (D.map_comp _ _).symm.trans ((congrArg D.map uR.hom_inv_id).trans (D.map_id _))
   exact (congrArg (fun w ↦ bimoduleTensorUnit k R hM ≫ w ≫ _) f₁).trans
-    (bimoduleTensorUnit_diagram _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ g₁ g₂ f₂ f₃ f₄ f₅ f₆)
+    (bimoduleTensorUnit_diagram _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ g₁ g₂
+      ((D.commShiftIso n).hom.naturality uR.hom) (a.naturality y) f₄ f₅
+        ((U.commShiftIso n).hom.naturality q))
 
 /-- The morphism $M \to R \otimes_S M$ is the unit of the adjunction between derived extension and
 restriction of scalars along `S → R`. -/
@@ -252,7 +243,7 @@ omit [Module.Projective k P.Ring] [Module.Projective k P'.Ring] [Module.Projecti
 include h in
 /-- The hypothesis `ν ∘ ι = q ∘ ν'` as an equation of morphisms between diagonal bimodules in
 `D(S ⊗[k] S)`. -/
-lemma diagonalRestrict_map_comp_diagonalSquareMap :
+private lemma diagonalRestrict_map_comp_diagonalSquareMap :
     (diagonalRestrict k S).map (ModuleCat.ofHom ν') ≫ diagonalSquareMap k S R =
       conormalBimoduleSquareMap g ≫ (tensorRestrict k S R).mapDerivedCategory.map
         ((diagonalRestrict k R).map (ModuleCat.ofHom ν)) := by

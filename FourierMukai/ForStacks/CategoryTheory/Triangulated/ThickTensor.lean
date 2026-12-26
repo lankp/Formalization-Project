@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.UnitMorphismNilpotence
-import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-import Mathlib.CategoryTheory.Triangulated.Generators
+module
+
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.UnitMorphismNilpotence
+public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+public import Mathlib.CategoryTheory.Triangulated.Generators
 
 /-!
 # Objects finitely built from an object and tensor nilpotence
@@ -26,6 +28,8 @@ morphism `𝟙 ⟶ G ⊗ G'` is finitely built from `G`.
 
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
 -/
+
+public section
 
 namespace CategoryTheory.ObjectProperty
 

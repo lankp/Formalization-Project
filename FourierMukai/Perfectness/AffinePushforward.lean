@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.Affine
-import FourierMukai.Perfectness.AffineModules
-import StacksFrontier.AlgebraicGeometry.Spaces.ChartDerivedSectionsPushforward
+module
+
+public import FourierMukai.Perfectness.Affine
+public import FourierMukai.Perfectness.AffineModules
+public import StacksFrontier.AlgebraicGeometry.Spaces.ChartDerivedSectionsPushforward
 
 /-!
 # Direct images along morphisms of affine spaces
@@ -22,7 +24,7 @@ of `A`-modules is associated with the same complex, read over `R`.
 * [Stacks Project, Tag 08FA](https://stacks.math.columbia.edu/tag/08FA)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

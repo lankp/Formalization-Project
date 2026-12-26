@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Equivalence.Generation
+module
+
+public import FourierMukai.Equivalence.Generation
 
 /-!
 # Transport of "fully faithful (an equivalence) on a subcategory"
@@ -18,6 +20,8 @@ isomorphism: if `F` restricts to a fully faithful functor (resp. an equivalence)
 `F'` restricts to one `P' → Q'` (`fFOrEquivOn_conj`).  The notions are
 `CategoricalPreliminaries.FullyFaithfulOn`, `IsEquivalenceOn`, `FFOrEquivOn`.
 -/
+
+public section
 
 open CategoryTheory
 
@@ -38,8 +42,8 @@ theorem fullyFaithfulOn_conj {P' : ObjectProperty C'} {P : ObjectProperty C}
     (hQ : ∀ Y, Q Y → Q' (G₂.obj Y)) (h : FullyFaithfulOn P Q F) : FullyFaithfulOn P' Q' F' := by
   rw [fullyFaithfulOn_iff] at h ⊢
   obtain ⟨hm, hb⟩ := h
-  refine ⟨fun X hX => Q'.prop_of_iso (e.app X).symm (hQ _ (hm _ (hP X hX))),
-    fun X Y hX hY => ?_⟩
+  refine ⟨fun X hX ↦ Q'.prop_of_iso (e.app X).symm (hQ _ (hm _ (hP X hX))),
+    fun X Y hX hY ↦ ?_⟩
   have hc : (F'.map : (X ⟶ Y) → _) =
       (Iso.homCongr (e.app X).symm (e.app Y).symm) ∘ G₂.map ∘ F.map ∘ G₁.map := by
     funext g
@@ -63,7 +67,7 @@ theorem isEquivalenceOn_conj {P' : ObjectProperty C'} {P : ObjectProperty C}
     (hQes : ∀ Y', Q' Y' → ∃ Y, Q Y ∧ Nonempty (Y' ≅ G₂.obj Y))
     (h : IsEquivalenceOn P Q F) : IsEquivalenceOn P' Q' F' := by
   rw [isEquivalenceOn_iff] at h ⊢
-  refine ⟨fullyFaithfulOn_conj G₁ G₂ e hP hQ h.1, fun Y' hY' => ?_⟩
+  refine ⟨fullyFaithfulOn_conj G₁ G₂ e hP hQ h.1, fun Y' hY' ↦ ?_⟩
   obtain ⟨Y, hY, ⟨i⟩⟩ := hQes Y' hY'
   obtain ⟨X, hX, ⟨j⟩⟩ := h.2 Y hY
   obtain ⟨X', hX', ⟨k⟩⟩ := hPes X hX

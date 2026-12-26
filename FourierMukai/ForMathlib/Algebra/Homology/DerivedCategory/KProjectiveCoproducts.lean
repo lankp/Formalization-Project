@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-import Mathlib.Algebra.Homology.HomologicalComplexLimits
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
 # Coproducts of K-projective complexes
@@ -35,6 +37,8 @@ of the derived category that have K-projective resolutions has a coproduct.
   resolutions has a coproduct in the derived category.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 
 variable {C : Type*} [Category C] [Abelian C]
@@ -45,8 +49,21 @@ namespace CochainComplex
 
 /-- The explicit degreewise coproduct complex. Its terms are literally the
 chosen coproducts of the terms of the `K i`. -/
-noncomputable abbrev coproductCocone : Cocone (Discrete.functor K) :=
+noncomputable def coproductCocone : Cocone (Discrete.functor K) :=
   HomologicalComplex.coconeOfHasColimitEval (Discrete.functor K)
+
+lemma coproductCocone_ι_app_f (i : Discrete ι) (n : ℤ) :
+    ((coproductCocone K).ι.app i).f n =
+      colimit.ι (Discrete.functor K ⋙ HomologicalComplex.eval C (.up ℤ) n) i :=
+  rfl
+
+variable {K} in
+/-- Two maps out of a term of the degreewise coproduct are equal if they agree on the terms of the
+summands. -/
+lemma coproductCocone_X_hom_ext {n : ℤ} {Z : C} {f g : (coproductCocone K).pt.X n ⟶ Z}
+    (h : ∀ i, ((coproductCocone K).ι.app i).f n ≫ f = ((coproductCocone K).ι.app i).f n ≫ g) :
+    f = g :=
+  colimit.hom_ext h
 
 /-- It is a coproduct cocone in the category of complexes. -/
 noncomputable def isColimitCoproductCocone : IsColimit (coproductCocone K) :=
@@ -57,7 +74,7 @@ end CochainComplex
 namespace Homotopy
 
 /-- Assemble the components of homotopies on summands. -/
-noncomputable abbrev coproductHom {L : CochainComplex C ℤ}
+noncomputable def coproductHom {L : CochainComplex C ℤ}
     (f : (CochainComplex.coproductCocone K).pt ⟶ L)
     (h : ∀ i : ι, Homotopy ((CochainComplex.coproductCocone K).ι.app ⟨i⟩ ≫ f) 0)
     (n m : ℤ) : (CochainComplex.coproductCocone K).pt.X n ⟶ L.X m :=
@@ -68,28 +85,25 @@ noncomputable abbrev coproductHom {L : CochainComplex C ℤ}
 variable {L : CochainComplex C ℤ} {f : (CochainComplex.coproductCocone K).pt ⟶ L}
   {h : ∀ i : ι, Homotopy ((CochainComplex.coproductCocone K).ι.app ⟨i⟩ ≫ f) 0}
 
-lemma ι_coproductHom (i : Discrete ι) :
+lemma ι_f_comp_coproductHom (i : Discrete ι) (n m : ℤ) :
+    ((CochainComplex.coproductCocone K).ι.app i).f n ≫ coproductHom K f h n m =
+      (h i.as).hom n m :=
+  colimit.ι_desc _ i
+
+private lemma ι_coproductHom (i : Discrete ι) :
     (fun n m ↦ ((CochainComplex.coproductCocone K).ι.app i).f n ≫ coproductHom K f h n m) =
       (h i.as).hom := by
   funext n m
-  exact colimit.ι_desc _ i
+  exact ι_f_comp_coproductHom K i n m
 
 lemma coproductHom_eq_zero (n m : ℤ) (hnm : ¬ (ComplexShape.up ℤ).Rel m n) :
     coproductHom K f h n m = 0 := by
-  apply colimit.hom_ext
-  intro i
-  rw [show colimit.ι (Discrete.functor K ⋙ HomologicalComplex.eval C (.up ℤ) n) i ≫
-      coproductHom K f h n m = (h i.as).hom n m from colimit.ι_desc _ i,
-    (h i.as).zero n m hnm]
-  exact comp_zero.symm
+  refine CochainComplex.coproductCocone_X_hom_ext fun i ↦ ?_
+  rw [ι_f_comp_coproductHom, (h i.as).zero n m hnm, comp_zero]
 
 lemma coproductHom_comm (n : ℤ) :
     f.f n = dNext n (coproductHom K f h) + prevD n (coproductHom K f h) := by
-  apply colimit.hom_ext
-  intro i
-  change ((CochainComplex.coproductCocone K).ι.app i).f n ≫ f.f n =
-    ((CochainComplex.coproductCocone K).ι.app i).f n ≫
-      (dNext n (coproductHom K f h) + prevD n (coproductHom K f h))
+  refine CochainComplex.coproductCocone_X_hom_ext fun i ↦ ?_
   rw [Preadditive.comp_add, ← dNext_comp_left, ← prevD_comp_left,
     ι_coproductHom]
   simpa using (h i.as).comm n
@@ -124,11 +138,21 @@ end CochainComplex
 namespace HomotopyCategory
 
 /-- The same degreewise coproduct, viewed in the homotopy category. -/
-noncomputable abbrev coproductCofan :
+noncomputable def coproductCofan :
     Cofan (fun i ↦ (HomotopyCategory.quotient C (.up ℤ)).obj (K i)) :=
   Cofan.mk ((HomotopyCategory.quotient C (.up ℤ)).obj (CochainComplex.coproductCocone K).pt)
     (fun i ↦ (HomotopyCategory.quotient C (.up ℤ)).map
       ((CochainComplex.coproductCocone K).ι.app ⟨i⟩))
+
+lemma coproductCofan_pt :
+    (coproductCofan K).pt =
+      (HomotopyCategory.quotient C (.up ℤ)).obj (CochainComplex.coproductCocone K).pt :=
+  rfl
+
+lemma coproductCofan_inj (i : ι) :
+    (coproductCofan K).inj i =
+      (HomotopyCategory.quotient C (.up ℤ)).map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) :=
+  rfl
 
 /-- A representative of the canonical map from the degreewise coproduct to an
 arbitrary cocone in the homotopy category. -/
@@ -173,17 +197,13 @@ noncomputable def isColimitCoproductCofan :
   have hlocal (i : ι) : Homotopy ((CochainComplex.coproductCocone K).ι.app ⟨i⟩ ≫ (m₀ - d)) 0 := by
     have heq : q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩ ≫ m₀) =
         q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩ ≫ d) := by
-      dsimp [q, d]
       rw [Functor.map_comp, Functor.map_comp]
-      change (coproductCofan K).inj i ≫ q.map m₀ =
-        (coproductCofan K).inj i ≫ coproductDesc K t
       rw [hm₀]
       exact (hm i).trans (coproductDesc_fac K t i).symm
     simpa only [Preadditive.comp_sub] using
       (Homotopy.equivSubZero (HomotopyCategory.homotopyOfEq _ _ heq))
   have hz : Homotopy (m₀ - d) 0 := Homotopy.ofCoproduct K (m₀ - d) hlocal
   rw [← hm₀]
-  change q.map m₀ = q.map d
   exact HomotopyCategory.eq_of_homotopy _ _ (Homotopy.equivSubZero.symm hz)
 
 end HomotopyCategory
@@ -240,10 +260,21 @@ lemma homEquivOfIsKProjective_apply (K L : CochainComplex C ℤ) [K.IsKProjectiv
 variable [∀ i, (K i).IsKProjective]
 
 /-- The candidate coproduct cocone of `Q`-images of K-projective complexes. -/
-noncomputable abbrev coproductCofan :
+noncomputable def coproductCofan :
     Cofan (fun i ↦ DerivedCategory.Q.obj (K i)) :=
   Cofan.mk (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt)
     (fun i ↦ DerivedCategory.Q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩))
+
+omit [∀ i, (K i).IsKProjective] in
+lemma coproductCofan_pt :
+    (coproductCofan K).pt = DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt :=
+  rfl
+
+omit [∀ i, (K i).IsKProjective] in
+lemma coproductCofan_inj (i : ι) :
+    (coproductCofan K).inj i =
+      DerivedCategory.Q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) :=
+  rfl
 
 /-- Lift the legs of an arbitrary derived cocone to the homotopy category. -/
 noncomputable def homotopyCofan (t : Cofan (fun i ↦ DerivedCategory.Q.obj (K i))) :
@@ -284,52 +315,47 @@ lemma coproductDesc_fac
   rw [← homEquivOfIsKProjective_apply, Equiv.apply_symm_apply]
   simp [L, e, Category.assoc]
 
+/-- The lift to the homotopy category of a morphism out of the coproduct restricts to the legs of
+the lifted cocone. -/
+private lemma quotient_map_ι_comp_symm (t : Cofan (fun i ↦ DerivedCategory.Q.obj (K i)))
+    (m : (coproductCofan K).pt ⟶ t.pt) {i : ι} (hm : (coproductCofan K).inj i ≫ m = t.inj i) :
+    (HomotopyCategory.quotient C (.up ℤ)).map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) ≫
+        (homEquivOfIsKProjective (CochainComplex.coproductCocone K).pt
+          (DerivedCategory.Q.objPreimage t.pt)).symm
+            (m ≫ (DerivedCategory.Q.objObjPreimageIso t.pt).inv) =
+      (homotopyCofan K t).inj i := by
+  let L := DerivedCategory.Q.objPreimage t.pt
+  let e := DerivedCategory.Q.objObjPreimageIso t.pt
+  apply (homEquivOfIsKProjective (K i) L).injective
+  rw [show (homotopyCofan K t).inj i =
+    (homEquivOfIsKProjective (K i) L).symm (t.inj i ≫ e.inv) from rfl,
+    Equiv.apply_symm_apply, homEquivOfIsKProjective_apply, homOfHomotopyHom_comp,
+    homOfHomotopyHom_quotient_map]
+  have hEM : homOfHomotopyHom (CochainComplex.coproductCocone K).pt L
+      ((homEquivOfIsKProjective (CochainComplex.coproductCocone K).pt L).symm (m ≫ e.inv)) =
+        m ≫ e.inv :=
+    (homEquivOfIsKProjective (CochainComplex.coproductCocone K).pt L).apply_symm_apply _
+  exact (congrArg (_ ≫ ·) hEM).trans
+    ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ e.inv) hm))
+
 /-- A family of `Q`-images of K-projective complexes has the degreewise
 coproduct of its representatives as a derived coproduct. The target in the
 universal property is completely arbitrary. -/
-noncomputable def isColimitCoproductCofan : IsColimit (coproductCofan K) := by
-  refine Cofan.IsColimit.mk _ (coproductDesc K) (coproductDesc_fac K) ?_
-  intro t m hm
-  let L := DerivedCategory.Q.objPreimage t.pt
-  let e := DerivedCategory.Q.objObjPreimageIso t.pt
-  let E := homEquivOfIsKProjective (CochainComplex.coproductCocone K).pt L
-  let M : (HomotopyCategory.quotient C (.up ℤ)).obj (CochainComplex.coproductCocone K).pt ⟶
-      (HomotopyCategory.quotient C (.up ℤ)).obj L := E.symm (m ≫ e.inv)
-  let d : (HomotopyCategory.quotient C (.up ℤ)).obj (CochainComplex.coproductCocone K).pt ⟶
-      (HomotopyCategory.quotient C (.up ℤ)).obj L :=
-    (HomotopyCategory.isColimitCoproductCofan K).desc (homotopyCofan K t)
-  have hM (i : ι) :
-      (HomotopyCategory.quotient C (.up ℤ)).map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) ≫ M =
-        (homotopyCofan K t).inj i := by
-    apply (homEquivOfIsKProjective (K i) L).injective
-    rw [show (homotopyCofan K t).inj i =
-      (homEquivOfIsKProjective (K i) L).symm (t.inj i ≫ e.inv) from rfl,
-      Equiv.apply_symm_apply, homEquivOfIsKProjective_apply]
-    change homOfHomotopyHom (K i) L
-      ((HomotopyCategory.quotient C (.up ℤ)).map
-        ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) ≫ M) = t.inj i ≫ e.inv
-    rw [homOfHomotopyHom_comp, homOfHomotopyHom_quotient_map]
-    have hEM : homOfHomotopyHom (CochainComplex.coproductCocone K).pt L M = m ≫ e.inv := by
-      change homEquivOfIsKProjective (CochainComplex.coproductCocone K).pt L M = m ≫ e.inv
-      exact E.apply_symm_apply _
-    change DerivedCategory.Q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) ≫
-      homOfHomotopyHom (CochainComplex.coproductCocone K).pt L M = t.inj i ≫ e.inv
-    rw [hEM]
-    have hmi := hm i
-    change DerivedCategory.Q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) ≫ m = t.inj i at hmi
-    dsimp [L, e]
-    rw [← Category.assoc, hmi]
-  have hMd : M = d := by
-    apply (HomotopyCategory.isColimitCoproductCofan K).uniq (homotopyCofan K t) M
-    intro j
-    exact hM j.as
-  have heq : m ≫ e.inv = E d := by
-    calc
-      m ≫ e.inv = E (E.symm (m ≫ e.inv)) := (E.apply_symm_apply _).symm
-      _ = E M := rfl
-      _ = E d := congrArg E hMd
-  rw [← cancel_mono e.inv, heq]
-  simp [coproductDesc, E, d, L, e, Category.assoc]
+noncomputable def isColimitCoproductCofan : IsColimit (coproductCofan K) :=
+  Cofan.IsColimit.mk _ (coproductDesc K) (coproductDesc_fac K) (by
+    intro t m hm
+    let L := DerivedCategory.Q.objPreimage t.pt
+    let e := DerivedCategory.Q.objObjPreimageIso t.pt
+    let E := homEquivOfIsKProjective (CochainComplex.coproductCocone K).pt L
+    let M : (HomotopyCategory.quotient C (.up ℤ)).obj (CochainComplex.coproductCocone K).pt ⟶
+        (HomotopyCategory.quotient C (.up ℤ)).obj L := E.symm (m ≫ e.inv)
+    let d : (HomotopyCategory.quotient C (.up ℤ)).obj (CochainComplex.coproductCocone K).pt ⟶
+        (HomotopyCategory.quotient C (.up ℤ)).obj L :=
+      (HomotopyCategory.isColimitCoproductCofan K).desc (homotopyCofan K t)
+    have hMd : M = d := by
+      apply (HomotopyCategory.isColimitCoproductCofan K).uniq (homotopyCofan K t) M
+      exact fun j ↦ quotient_map_ι_comp_symm K t m (hm j.as)
+    exact (Iso.comp_inv_eq e).1 ((E.apply_symm_apply _).symm.trans (congrArg E hMd)))
 
 /-- In particular, the full subcategory spanned by `Q`-images of K-projective
 complexes has coproducts on every fixed index type, computed degreewise. -/

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.Locality.FlatDescent
-import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
+module
+
+public import FourierMukai.Perfectness.Locality.FlatDescent
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 
 /-!
 # The right adjoint `𝟙^×` for the identity of an algebraic space
@@ -44,7 +46,7 @@ for `f = 𝟙` on a Noetherian algebraic space; with `E = 0` all hypotheses hold
 quasi-perfect, pseudo-coherent, upper cross functor, Noetherian algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -64,24 +66,24 @@ def pushQcIdIso (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompact B S hS (𝟙 
     (hqs : IsQuasiSeparated B S hS (𝟙 X : X ⟶ X).hom) :
     AlgebraicSpace.pushQc (𝟙 X) hqc hqs ≅ 𝟭 _ :=
   NatIso.ofComponents
-    (fun E => ObjectProperty.isoMk _ (((BaseChange.pullPushData B S hS).pushId X).app E.obj))
-    (fun φ => ObjectProperty.hom_ext _
+    (fun E ↦ ObjectProperty.isoMk _ (((BaseChange.pullPushData B S hS).pushId X).app E.obj))
+    (fun φ ↦ ObjectProperty.hom_ext _
       (((BaseChange.pullPushData B S hS).pushId X).hom.naturality φ.hom))
 
 /-- **`𝟙^× ≅ 𝟭`** on `D_qc(X)`: uniqueness of right adjoints of `R𝟙_* ≅ 𝟭`. -/
-def upperTimesIdIso {hZ : B.Contains (⊤_ Scheme.{u})} (X : AlgebraicSpaces B S hS)
-    (hf : IsQcqsHom hZ (𝟙 X)) : upperTimes (𝟙 X) hf ≅ 𝟭 _ :=
+def upperTimesIdIso (X : AlgebraicSpaces B S hS)
+    (hf : IsQcqsHom (𝟙 X)) : upperTimes (𝟙 X) hf ≅ 𝟭 _ :=
   (upperTimesAdj (𝟙 X) hf).rightAdjointUniq
     (Adjunction.id.ofNatIsoLeft (pushQcIdIso X hf.qc hf.qs).symm)
 
 /-- **`𝟙^× 𝒪_X` has coherent cohomology** on a Noetherian algebraic space `X`. -/
-theorem upperTimes_id_structureSheaf_coh {hZ : B.Contains (⊤_ Scheme.{u})}
-    (X : AlgebraicSpaces B S hS) (hf : IsQcqsHom hZ (𝟙 X))
-    (hN : AlgebraicSpace.IsNoetherianSpace hZ X) :
+theorem upperTimes_id_structureSheaf_coh
+    (X : AlgebraicSpaces B S hS) (hf : IsQcqsHom (𝟙 X))
+    (hN : AlgebraicSpace.IsNoetherianSpace X) :
     DerivedCategoryB.derivedCategoryB (coh X)
       ((upperTimes (𝟙 X) hf).obj
         (structureSheafQc X)).obj := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
   let O := structureSheafQc X
   let e : ((upperTimes (𝟙 X) hf).obj O).obj ≅ O.obj :=

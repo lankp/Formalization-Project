@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.InfinitesimalNeighbourhood
-import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteThickening
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardReflectsIsomorphisms
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.InfinitesimalNeighbourhood
+public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteThickening
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardReflectsIsomorphisms
 
 /-!
 # Direct images of complexes with support finite over the base
@@ -36,7 +38,7 @@ the top degree of nonzero cohomology.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 08II, 09ZX, 0A4X.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -52,7 +54,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- For an affine morphism `f` and an object `E` with quasi-coherent cohomology,
 `Hʲ(Rf_* E) ≅ f_* Hʲ(E)`: AxiomMath's `Space.homologyDerivedModulePushforwardIsoOfIsAffineHom`
@@ -78,6 +79,21 @@ theorem isZero_homology_singleFunctor_obj {X : AlgebraicSpaces B S hS}
   · exact DerivedCategory.isZero_of_isGE _ 0 j h
   · exact DerivedCategory.isZero_of_isLE _ 0 j h
 
+/-- Let `g` be affine and `N` a quasi-coherent module with `g_* N = 0`.  Then `Rg_*(N[0]) = 0`. -/
+private lemma isZero_push_singleFunctor_obj {Y X : AlgebraicSpaces B S hS} (g : Y ⟶ X)
+    (hg : IsAffineHom B S hS g.hom) {N : Space.Modules.{u, u} B S hS Y.1 Y.2}
+    (hE : Dqc Y ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS _ _) 0).obj N))
+    (h0 : IsZero ((modulePushforward B S hS g).obj N)) :
+    IsZero ((push g).obj ((DerivedCategory.singleFunctor _ 0).obj N)) := by
+  by_contra hne
+  obtain ⟨j, hj⟩ := DerivedCategory.exists_not_isZero_homology hne
+  refine hj ((homologyPushIso g hg hE j).isZero_iff.2 ?_)
+  have := modulePushforward_additive B S hS g
+  obtain rfl | h := eq_or_ne j 0
+  · exact h0.of_iso ((modulePushforward B S hS g).mapIso
+      ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app N))
+  · exact Functor.map_isZero _ (isZero_homology_singleFunctor_obj N h)
+
 variable {V T W : AlgebraicSpaces B S hS} (q : V ⟶ T) (p : W ⟶ V)
 
 /-- Let `q : V ⟶ T` be proper and `p : W ⟶ V` a closed immersion with `p ≫ q` finite.  Then the
@@ -93,16 +109,8 @@ theorem isFinite_nthOrderNeighbourhoodInclusion_comp (hq : IsProperHom q)
   let G := Z.1.preimage Zn.1.ι
   let a : G.toFunctor ⟶ Z.1.toFunctor := Z.1.fromPreimage Zn.1.ι
   have ha : a ≫ Z.1.ι = G.ι ≫ Zn.1.ι := Subfunctor.fromPreimage_ι Z.1 Zn.1.ι
-  have : Mono a := by
-    have : Mono (a ≫ Z.1.ι) := by
-      rw [ha]
-      exact mono_comp G.ι Zn.1.ι
-    exact mono_of_mono a Z.1.ι
-  have hs : (Subfunctor.isPullback_preimage Zn.1.ι Z.1).lift (𝟙 _)
-      (Subfunctor.homOfLe (le_nthOrderNeighbourhood B S hS V Z n)) rfl ≫ a = 𝟙 _ :=
-    (Subfunctor.isPullback_preimage Zn.1.ι Z.1).lift_fst _ _ _
-  have : IsSplitEpi a := ⟨⟨_, hs⟩⟩
-  have : IsIso a := isIso_of_mono_of_isSplitEpi a
+  have : IsIso a := Subfunctor.isIso_fromPreimage_of_le_range Z.1 Zn.1.ι fun _ x hx ↦
+    ⟨⟨x, le_nthOrderNeighbourhood B S hS V Z n _ hx⟩, rfl⟩
   let β : G.toFunctor ≅ W.1 := asIso a ≪≫ (asIso (Subfunctor.toRange p.hom)).symm
   let b := β.hom
   have hb : b ≫ p.hom = G.ι ≫ Zn.1.ι := by
@@ -113,12 +121,11 @@ theorem isFinite_nthOrderNeighbourhoodInclusion_comp (hq : IsProperHom q)
   · exact isProper_comp' B S hS _ _ V.2 T.2
       (isProper_of_isClosedImmersion B S hS (closedSubspaceSpace B S hS V Zn).2 V.2 _ Zn.2.2) hq
   · have h : b ≫ (p ≫ q).hom = G.ι ≫ Zn.1.ι ≫ q.hom := by
-      rw [← Category.assoc, ← hb]
-      rfl
+      rw [ObjectProperty.FullSubcategory.comp_hom, ← Category.assoc, hb, Category.assoc]
     exact isFinite_of_isPullback B S hS (IsPullback.of_horiz_isIso (snd := G.ι ≫ Zn.1.ι ≫ q.hom)
       (fst := b) (f := (p ≫ q).hom) (g := 𝟙 _) ⟨by rw [h, Category.comp_id]⟩) hqp
 
-variable (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q)
+variable (hT : IsNoetherianSpace T) (hq : IsProperHom q)
   (hp : IsClosedImmersion B S hS p.hom) (hqp : IsFinite B S hS (p ≫ q).hom)
 
 include hT hq hp hqp
@@ -146,7 +153,7 @@ theorem nonempty_homology_push_iso_of_isFinite {C : D B S hS V}
         ((push q).obj C) ≅
       (modulePushforward B S hS q).obj
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS V.1 V.2) j).obj C)) := by
-  have hV := isNoetherianSpace_of_isProperHom hZ q hT hq
+  have hV := isNoetherianSpace_of_isProperHom q hT hq
   obtain ⟨n, Cn, hCn, ⟨e⟩⟩ := exists_iso_push_nthOrderNeighbourhood hV p hp hC
   let i := nthOrderNeighbourhoodInclusion B S hS V
     (closedSubspaceOfIsClosedImmersion B S hS p hp) n
@@ -175,19 +182,16 @@ theorem isZero_modulePushforward_obj_iff_of_isFinite {M : Space.Modules.{u, u} B
     IsZero ((modulePushforward B S hS q).obj M) ↔ IsZero M := by
   have := modulePushforward_additive B S hS q
   refine ⟨fun h ↦ ?_, fun h ↦ (modulePushforward B S hS q).map_isZero h⟩
-  have hV := isNoetherianSpace_of_isProperHom hZ q hT hq
+  have hV := isNoetherianSpace_of_isProperHom q hT hq
   let Z := closedSubspaceOfIsClosedImmersion B S hS p hp
   rw [range_ptsMap_eq_range_closedSubspaceOfIsClosedImmersion p hp] at hMp
   obtain ⟨n, hn⟩ := (cohSupported_iff_exists_idealPowSubmodule_eq_bot hV Z ⟨M, hM⟩).1 hMp
   let i := nthOrderNeighbourhoodInclusion B S hS V Z n
-  have hi : IsClosedImmersion B S hS i.hom := (nthOrderNeighbourhood B S hS V Z n).2.2
-  have hW : IsNoetherianSpace hZ
-      (closedSubspaceSpace B S hS V (nthOrderNeighbourhood B S hS V Z n)) :=
-    isNoetherianSpace_of_isProperHom hZ i hV
-      (isProper_of_isClosedImmersion B S hS (closedSubspaceSpace B S hS V _).2 V.2 i.hom hi)
-  obtain ⟨N, hN, ⟨e⟩⟩ := exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal B S hS
-    hW.2.2 i hi M hM (annihilatedByKerIdeal_nthOrderNeighbourhoodInclusion Z n _
-      (le_bot_iff.1 ((idealPowSubmodule_antitone _ _ n.le_succ).trans hn.le)))
+  have hW := isNoetherian_closedSubfunctor B S hS B.contains_terminal V hV
+    (nthOrderNeighbourhood B S hS V Z n).2
+  obtain ⟨N, hN, ⟨e⟩⟩ :=
+    exists_isCoherent_modulePushforward_nthOrderNeighbourhoodInclusion_iso hV Z n hM
+      (le_bot_iff.1 ((idealPowSubmodule_antitone _ _ n.le_succ).trans hn.le))
   have hg := isFinite_nthOrderNeighbourhoodInclusion_comp q p hq hp hqp n
   have h0 : IsZero ((modulePushforward B S hS (i ≫ q)).obj N) :=
     h.of_iso ((modulePushforwardCompIso B S hS i q).symm.app N ≪≫
@@ -195,16 +199,9 @@ theorem isZero_modulePushforward_obj_iff_of_isFinite {M : Space.Modules.{u, u} B
   let E : D B S hS _ := (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS _ _) 0).obj N
   have hE : Dqc _ E := DerivedCategoryB.derivedCategoryB_singleFunctor_obj _
     (isWeakSerre_isQuasicoherentOnSite _) 0 hN.toIsQuasicoherentOnSite
-  have hpush : IsZero ((push (i ≫ q)).obj E) := by
-    by_contra hne
-    obtain ⟨j, hj⟩ := DerivedCategory.exists_not_isZero_homology hne
-    refine hj ((homologyPushIso (i ≫ q) hg.isAffineHom hE j).isZero_iff.2 ?_)
-    have := modulePushforward_additive B S hS (i ≫ q)
-    obtain rfl | h := eq_or_ne j 0
-    · exact h0.of_iso ((modulePushforward B S hS (i ≫ q)).mapIso
-        ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app N))
-    · exact Functor.map_isZero _ (isZero_homology_singleFunctor_obj N h)
-  have hE0 : IsZero E := isZero_of_isZero_push_of_isQuasiAffineHom hZ (i ≫ q)
+  have hpush : IsZero ((push (i ≫ q)).obj E) :=
+    isZero_push_singleFunctor_obj (i ≫ q) hg.isAffineHom hE h0
+  have hE0 : IsZero E := isZero_of_isZero_push_of_isQuasiAffineHom (i ≫ q)
     (isQuasiAffineHom_of_isAffineHom _ hg.isAffineHom) hW.1 hW.2.1 hT.2.1 E hE hpush
   have hN0 : IsZero N := ((DerivedCategory.homologyFunctor _ 0).map_isZero hE0).of_iso
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app N).symm
@@ -220,10 +217,10 @@ For `C = 0` both sides are the value of `DerivedCategory.sup` at zero. -/
 @[paper Lan26k "lem:finite_support_exact" "(supremum)"]
 theorem sup_push_of_isFinite {C : D B S hS V}
     (hC : DbCohSupported V (Set.range (ptsMap p)) C) : ((push q).obj C).sup = C.sup := by
-  have hV := isNoetherianSpace_of_isProperHom hZ q hT hq
+  have hV := isNoetherianSpace_of_isProperHom q hT hq
   refine congrArg sSup (Set.ext fun j ↦ not_congr ?_)
   obtain ⟨e⟩ := nonempty_homology_push_iso_of_isFinite q p hT hq hp hqp hC j
   exact e.isZero_iff.trans <| isZero_modulePushforward_obj_iff_of_isFinite q p hT hq hp hqp
-    (((dbCoh_iff_of_isNoetherian hZ hV C).1 hC.1).2 j) ((Set.subset_iUnion _ j).trans hC.2)
+    (((dbCoh_iff_of_isNoetherian hV C).1 hC.1).2 j) ((Set.subset_iUnion _ j).trans hC.2)
 
 end FourierMukai.AlgebraicSpace

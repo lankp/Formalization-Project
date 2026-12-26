@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import FourierMukai.WeakApproximability.Closure
-import FourierMukai.WeakApproximability.Shift
+module
+
+public import FourierMukai.Tags.Attribute
+public import FourierMukai.WeakApproximability.Closure
+public import FourierMukai.WeakApproximability.Shift
 
 /-!
 # Lemma 3.1(3): functoriality of `⟨H⟩^[a,b]`
@@ -26,7 +28,7 @@ contain `⟨H⟩^[a,b]` by minimality, Lemma 3.1(1).
 * `FourierMukai.WeakApproximability.envelope_add_map_obj`: Lemma 3.1(3).
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Size.OpenCover
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf
+module
+
+public import StacksFrontier.AlgebraicGeometry.Size.OpenCover
+public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf
 
 /-!
 # The affine objects of the big fppf site as spectra
@@ -22,6 +24,8 @@ site, to the spectrum of `Γ(V, 𝒪_V)`.
 * `AlgebraicGeometry.BigFppfOver.toScheme_map_specGlobalSectionsIso_conj`: a morphism `g : V' ⟶ V`
   corresponds to the spectrum of `Γ(V, 𝒪_V) ⟶ Γ(V', 𝒪_{V'})`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

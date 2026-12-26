@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.RingTheory.PowerSeries.WellKnown
+module
+
+public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+public import Mathlib.RingTheory.PowerSeries.WellKnown
 
 /-!
 # The coefficients of $(1 + t)^m / (1 - t)^{c+1}$
@@ -22,6 +24,8 @@ $\sum_i \binom{m}{i}\binom{n-i+c}{c}$.
 
 power series, binomial coefficient
 -/
+
+public section
 
 namespace PowerSeries
 

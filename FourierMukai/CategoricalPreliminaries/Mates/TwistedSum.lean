@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
-import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Biprod
-import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShift
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Biprod
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShift
 
 /-!
 # Direct sums of adjunctions, twisted by a unipotent automorphism
@@ -39,6 +41,8 @@ construction of the adjunction of [GL26, Example-Claim C.4].
 * [GL26] Lemma C.1 (`cmp:lem:units`), Example-Claim C.4 (`cmp:ex:unit`).
 -/
 
+@[expose] public section
+
 namespace FourierMukai.CategoricalPreliminaries.Adjunction
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Adjunction
@@ -59,7 +63,6 @@ omit [Preadditive C] [Preadditive D] in
 theorem unit_comp_mateOfUnit (adj₂ : F₂ ⊣ G₂) (θ : 𝟭 C ⟶ F₂ ⋙ G₁) (X : C) :
     adj₂.unit.app X ≫ (mateOfUnit adj₂ θ).app (F₂.obj X) = θ.app X := by
   have h := θ.naturality (adj₂.unit.app X)
-  dsimp at h
   simp only [mateOfUnit, NatTrans.comp_app, Functor.rightUnitor_inv_app, Functor.whiskerLeft_app,
     Functor.associator_inv_app, Functor.whiskerRight_app, Functor.leftUnitor_hom_app,
     Category.id_comp, reassoc_of% h]
@@ -232,7 +235,8 @@ variable {bF : BinaryBicone (𝟭 C) (shiftFunctor C (1 : ℤ))}
   {bG : BinaryBicone (𝟭 C) (shiftFunctor C (-1 : ℤ))}
 
 /-- The direct sum of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`, twisted by the automorphism of
-`𝟭 ⊕ [-1]` with matrix `(1, ζ; 0, 1)`. -/
+`𝟭 ⊕ [-1]` with matrix `(1, ν; 0, 1)`, where `ν = shiftMate ζ : [-1] ⟶ 𝟭` is the mate of
+`ζ : 𝟭 ⟶ [1]`. -/
 def twistedShiftSum (hF : bF.IsBilimit) (hG : bG.IsBilimit) (ζ : 𝟭 C ⟶ shiftFunctor C (1 : ℤ)) :
     bF.pt ⊣ bG.pt :=
   twistedSum CategoryTheory.Adjunction.id (shiftAdjunction C 1 (-1) (by simp)) hF hG
@@ -264,7 +268,7 @@ theorem inr_comp_twistedShiftSum_counit (hF : bF.IsBilimit) (hG : bG.IsBilimit)
   exact congr_arg (bG.inr.app X ≫ ·) (Category.id_comp _)
 
 omit [∀ n : ℤ, (shiftFunctor C n).Additive] in
-/-- The entry `[-1] ⟶ 𝟭` of the automorphism of `𝟭 ⊕ [-1]` is the mate of `ζ`. -/
+/-- The entry `[-1] ⟶ 𝟭` of the automorphism `(1, ν; 0, 1)` of `𝟭 ⊕ [-1]` is `ν`. -/
 theorem inr_comp_unipotent_hom_comp_fst (ν : shiftFunctor C (-1 : ℤ) ⟶ 𝟭 C) :
     bG.inr ≫ (unipotent bG ν).hom ≫ bG.fst = ν := by
   simp [upperEntry, Preadditive.add_comp, Preadditive.comp_add]

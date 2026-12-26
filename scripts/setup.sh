@@ -3,13 +3,14 @@
 # root of a fresh container, and again after every container restart.
 #
 #   scripts/setup.sh           the toolchain of `lean-toolchain`, swap, vm.max_map_count,
-#                              Mathlib's cache
+#                              bubblewrap, Mathlib's cache
 #   scripts/setup.sh status    one line each: toolchain, memory, disk, the recorded build
 #
 # The toolchain is unpacked by hand because the session proxy refuses `elan toolchain install`.
-# Swap and `vm.max_map_count` are set by scripts/axiommath/swap.sh, which goes on with a warning
-# where it may not set them.  `lake` is found by a new terminal; in the present one, set the path
-# that the last line prints.
+# Swap, `vm.max_map_count` and the read-ahead are set by scripts/axiommath/swap.sh, which goes on
+# with a warning where it may not set them.  bubblewrap, which only Lake's comparator needs, is
+# installed by root where `apt-get` exists; else, or if that fails, a warning gives the command.
+# `lake` is found by a new terminal; in the present one, set the path that the last line prints.
 set -u
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.elan/bin:$PATH"
@@ -43,10 +44,13 @@ if [ ! -x "$TC/bin/lean" ]; then
   mv "$HOME/.elan/toolchains/lean-$V-linux" "$TC"
 fi
 scripts/axiommath/swap.sh
-# A compile of the full library maps about 15 GB of `.olean` files; with the default read-ahead
-# their pages push each other out of a 16 GB memory.
-READ_AHEAD="/sys/block/$(basename "$(df --output=source . | tail -1)")/queue/read_ahead_kb"
-[ ! -w "$READ_AHEAD" ] || echo 16 > "$READ_AHEAD"
+if ! command -v bwrap > /dev/null; then
+  if [ "$(id -u)" -eq 0 ] && command -v apt-get > /dev/null; then
+    { apt-get update && apt-get install -y bubblewrap; } > /dev/null 2>&1 || true
+  fi
+  command -v bwrap > /dev/null || echo "warning: bubblewrap is missing; only Lake's comparator needs it:" \
+    "sudo apt-get update && sudo apt-get install -y bubblewrap" >&2
+fi
 lean --version
 lake exe cache get
 "$0" status

@@ -3,8 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Abelian.Exact
-import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.Products
 
 /-!
 # Resolving a directed colimit by coproducts
@@ -27,6 +28,8 @@ is a split epimorphism at each `β`, and the colimit of `G` is the coproduct of 
 
 directed colimit, coproduct, resolution
 -/
+
+@[expose] public section
 
 universe w v u
 

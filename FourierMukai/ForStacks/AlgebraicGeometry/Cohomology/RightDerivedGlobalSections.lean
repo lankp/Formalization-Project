@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedGlobalSectionsToSpecGamma
-import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorSingleRightDerived
-import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.Cohomology
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedGlobalSectionsToSpecGamma
+public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorSingleRightDerived
+public import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.Cohomology
 
 /-!
 # Derived global sections and the cohomology of a module
@@ -21,6 +23,8 @@ after restriction of scalars.
 * `AlgebraicGeometry.restrictScalarsIsoCohomologyOverField`: the comparison with the cohomology over
   a field.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

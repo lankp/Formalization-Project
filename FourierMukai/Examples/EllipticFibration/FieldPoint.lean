@@ -3,16 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.Examples.EllipticFibration.DerivedSplitting
-import FourierMukai.Examples.EllipticFibration.ExtUnit
-import FourierMukai.Examples.EllipticFibration.FieldPointCoherent
-import FourierMukai.Examples.EllipticFibration.SphericalFibre
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
-import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.Examples.EllipticFibration.DerivedSplitting
+public import FourierMukai.Examples.EllipticFibration.ExtUnit
+public import FourierMukai.Examples.EllipticFibration.FieldPointCoherent
+public import FourierMukai.Examples.EllipticFibration.SphericalFibre
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
 
 /-!
 # `D^b_coh` of the spectrum of a field
@@ -20,16 +23,20 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyF
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), proof of
 **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`): the twist argument on the fibre
 `π : C ⟶ Spec k` uses two facts about `D(𝒪_{Spec k})`, for a field-valued point
-`x : Spec k ⟶ X` of an algebraic space (`Representative X`):
-
-* `homStructureObj_shift_eq_zero`: `Hom(𝒪, 𝒪[n]) = 0` for `n ≠ 0`;
-* `exists_isColimit_cofan_of_dbCoh`: every object of `D^b_coh(Spec k)` is a finite coproduct of
-  shifts `𝒪[n]`.
+`x : Spec k ⟶ X` of an algebraic space (`Representative X`).
 
 Both are used in the proof of Theorem 1.7
 (`FourierMukai/Examples/EllipticFibration/Autoequivalence.lean`).
 
-## Proof
+## Main results
+
+* `homStructureObj_shift_eq_zero`: `Hom(𝒪, 𝒪[n]) = 0` for `n ≠ 0`.
+* `exists_isColimit_cofan_of_dbCoh`: every object of `D^b_coh(Spec k)` is a finite coproduct of
+  shifts `𝒪[n]`.
+
+## Implementation notes
+
+### Proof
 
 * `Hom(𝒪, 𝒪[n]) = Hⁿ(Spec k, 𝒪)` on the small étale site for `n ≥ 0` (`homStructureObjAddEquiv`),
   which vanishes for `n > 0` because `Spec k` is affine (Stacks 03DW,
@@ -42,20 +49,23 @@ Both are used in the proof of Theorem 1.7
   cohomology objects are finite sums of `𝒪` splits as a finite sum of shifts of `𝒪`, because
   `Hom(𝒪, 𝒪[k]) = 0` for `k ≥ 2` (`DerivedSplitting.exists_isColimit_cofan_shift`).
 
-## Implementation notes
-
 The proofs use AxiomMath's `isZero_rightDerived_globalSectionsFunctor_of_isAffine` (Stacks 03DW)
 and, for the splitting, `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`
 (`Spec k` is quasi-separated) and `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian`
 (Stacks 08IK).
 
-## Non-vacuity
+### Non-vacuity
 
 The hypotheses are about a representative `x` of a point, which exists for every point of every
 algebraic space (Stacks 03BT).
+
+## References
+
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BT, 03DW, 08IK.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -83,7 +93,7 @@ theorem isZero_rightDerived_globalSectionsAb_structure {X : AlgebraicSpaces B S 
     (x : Representative X) (n : ℕ) (hn : 0 < n) :
     IsZero (((globalSectionsAb B S hS x.space).rightDerived n).obj (SheafOfModules.unit _)) := by
   have h := isZero_rightDerived_globalSectionsFunctor_of_isAffine B S hS (x.siteObject B S hS X.1)
-    (inferInstanceAs (IsAffine (Spec (.of x.carrier))))
+    (isAffine_toScheme_obj_siteObject B S hS x)
     (SheafOfModules.unit _) (SheafOfModules.isQuasicoherentOnSite_unit _) n hn
   let O := Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedSite B S hS x.space.1 x.space.2).O
@@ -112,9 +122,9 @@ theorem homStructureObj_shift_eq_zero {X : AlgebraicSpaces B S hS} (x : Represen
       exact Subsingleton.elim _ _
     exact e.injective (h0.trans (map_zero e).symm)
   · have h₀ : (structureObj x.space).IsGE 0 := (DerivedCategory.isGE_iff _ 0).2
-      fun i hi => DerivedCategory.isZero_homology_singleFunctor_obj _ (by lia)
+      fun i hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj _ (by lia)
     have h₁ : (structureObj x.space).IsLE 0 := (DerivedCategory.isLE_iff _ 0).2
-      fun i hi => DerivedCategory.isZero_homology_singleFunctor_obj _ (by lia)
+      fun i hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj _ (by lia)
     have : ((structureObj x.space)⟦n⟧).IsGE (-n) :=
       (DerivedCategory.TStructure.t).isGE_shift _ 0 n (-n) (by lia)
     exact (DerivedCategory.TStructure.t).zero g 0 (-n) (by lia)
@@ -132,17 +142,17 @@ Proof: the cohomology sheaves of `V` are coherent (Stacks 08IK on the Noetherian
 finite sums of `𝒪` (`isFiniteSumOf_unit_of_coh`), and `Hom(𝒪, 𝒪[k]) = 0` for `k ≥ 2`
 (`homStructureObj_shift_eq_zero`), so `V` splits (`DerivedSplitting.exists_isColimit_cofan_shift`).
 -/
-theorem exists_isColimit_cofan_of_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_isColimit_cofan_of_dbCoh
     {X : AlgebraicSpaces B S hS} (x : Representative X) (V : D B S hS x.space)
     (hVb : DbCoh x.space V) :
     ∃ (ι : Type) (_ : Finite ι) (n : ι → ℤ) (a : ∀ i, (structureObj x.space)⟦n i⟧ ⟶ V),
       Nonempty (IsColimit (Cofan.mk V a)) := by
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hc⟩ := (BaseChange.dbCoh_iff_of_isNoetherian hZ
-    (BaseChange.isNoetherianSpace_space hZ x) V).1 hVb
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hc⟩ := (BaseChange.dbCoh_iff_of_isNoetherian
+    (BaseChange.isNoetherianSpace_space x) V).1 hVb
   exact exists_isColimit_cofan_shift (O := SheafOfModules.unit _)
-    (fun k hk g => homStructureObj_shift_eq_zero x k (by lia) g) V a b
+    (fun k hk g ↦ homStructureObj_shift_eq_zero x k (by lia) g) V a b
     ((DerivedCategory.isGE_iff V a).2 ha) ((DerivedCategory.isLE_iff V b).2 hb)
-    (fun n => isFiniteSumOf_unit_of_coh x _
+    (fun n ↦ isFiniteSumOf_unit_of_coh x _
       ⟨(hc n).toIsQuasicoherentOnSite, (hc n).toIsCoherentOnSite⟩)
 
 end Split

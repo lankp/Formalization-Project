@@ -3,25 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Analysis.Asymptotics.ForwardDifference
-import FourierMukai.ForStacks.AlgebraicGeometry.CartierDivisorTensor
-import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyShortExact
-import FourierMukai.ForStacks.AlgebraicGeometry.TorsionFreeCoherent
-import StacksFrontier.AlgebraicGeometry.AmpleWire.Basic
-import StacksFrontier.AlgebraicGeometry.CoherentDevissage.IdealFiltration.NoetherianInduction
-import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.PlaneConic
-import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperCohomologicalDimension.Dimension
-import StacksFrontier.AlgebraicGeometry.FlatBaseChangeCohomology.FieldExtension
-import StacksFrontier.AlgebraicGeometry.FullSupport.Basic
-import StacksFrontier.AlgebraicGeometry.Morphisms.Integral.PreimageDimension
-import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Functoriality
-import StacksFrontier.AlgebraicGeometry.Morphisms.Support.PullbackSkyscraper
-import StacksFrontier.AlgebraicGeometry.PowerFamilyBridge.Basic
-import StacksFrontier.AlgebraicGeometry.PullbackTensorIso.Invertible
-import StacksFrontier.AlgebraicGeometry.TopDegreeCoherentFiniteness.General
-import StacksFrontier.AlgebraicGeometry.TwistedSheaf.PushforwardTwist
-import StacksFrontier.AlgebraicGeometry.TwistedSheaf.StepAssembly
-import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersections.PositivityZeroDim
+module
+
+public import FourierMukai.ForMathlib.Analysis.Asymptotics.ForwardDifference
+public import FourierMukai.ForStacks.AlgebraicGeometry.CartierDivisorTensor
+public import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyShortExact
+public import FourierMukai.ForStacks.AlgebraicGeometry.TorsionFreeCoherent
+public import StacksFrontier.AlgebraicGeometry.AmpleWire.Basic
+public import StacksFrontier.AlgebraicGeometry.CoherentDevissage.IdealFiltration.NoetherianInduction
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.PlaneConic
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperCohomologicalDimension.Dimension
+public import StacksFrontier.AlgebraicGeometry.FlatBaseChangeCohomology.FieldExtension
+public import StacksFrontier.AlgebraicGeometry.FullSupport.Basic
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Integral.PreimageDimension
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Functoriality
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.PullbackSkyscraper
+public import StacksFrontier.AlgebraicGeometry.PowerFamilyBridge.Basic
+public import StacksFrontier.AlgebraicGeometry.PullbackTensorIso.Invertible
+public import StacksFrontier.AlgebraicGeometry.TopDegreeCoherentFiniteness.General
+public import StacksFrontier.AlgebraicGeometry.TwistedSheaf.PushforwardTwist
+public import StacksFrontier.AlgebraicGeometry.TwistedSheaf.StepAssembly
+public import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersections.PositivityZeroDim
 
 /-!
 # Growth of the cohomology of the twists of a coherent module
@@ -79,6 +81,8 @@ unchanged, and the dimension of the support does not increase.
   and 1.2.38.
 * [Stacks Project, Tags 01YF, 02KH, 02OZ, 02P2, 0AYT](https://stacks.math.columbia.edu)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Asymptotics Filter
 open Stacks.AlgebraicGeometry.IrreducibleDevissage Stacks.AlgebraicGeometry.ReflexiveModules
@@ -301,10 +305,11 @@ private theorem isBigO_finrankCohomologyTwist_of_differenceSequences
       exact (ih f L T.X₃ hT₃ (q + 1)).add (ih f L S.X₃ hS₃ q)
   · exact_mod_cast finrankCohomologyTwist_succ_le_of_differenceSequences k f L G hS hT eS eT e p m
 
-/-- **[Deb01, Proposition 1.31 (a)], the structure sheaf of an integral scheme.**  On an integral
-proper `k`-scheme `X` of dimension `d + 1`, $h^p(X, L^{\otimes m}) = O(m^{d+1})$: a regular
-meromorphic section of `L` (Stacks, Tag 02OZ) gives the two exact sequences of Tag 02P2, with
-third terms of support of dimension at most `d`. -/
+/-- **[Deb01, Proposition 1.31 (a)], the structure sheaf of an integral scheme.**  Assume the bound
+in dimension at most `d` (`TwistGrowthBound k d`).  On an integral proper `k`-scheme `X` of nonzero
+dimension at most `d + 1`, $h^p(X, L^{\otimes m}) = O(m^{d+1})$: a regular meromorphic section of
+`L` (Stacks, Tag 02OZ) gives the two exact sequences of Tag 02P2, with third terms of support of
+dimension at most `d`. -/
 private theorem isBigO_finrankCohomologyTwist_unit_of_isIntegral (ih : TwistGrowthBound k d)
     [IsIntegral X] (h₀ : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≠ 0)
     (hd : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≤ d + 1) (p : ℕ) :
@@ -324,9 +329,10 @@ private theorem isBigO_finrankCohomologyTwist_unit_of_isIntegral (ih : TwistGrow
   exact isBigO_finrankCohomologyTwist_of_differenceSequences k f L ih _ hS hT eS eT e
     (by lia) (by lia) p
 
-/-- **[Deb01, proof of Theorem 1.5, reduction to the structure sheaf]**: on an integral proper
-`k`-scheme of dimension at most `d + 1`, $h^p(X, L^{\otimes m}) = O(m^{d+1})$ implies the same bound
-for the finite free modules. -/
+/-- **[Deb01, proof of Theorem 1.5, reduction to the structure sheaf]**: assume the bound in
+dimension at most `d` (`TwistGrowthBound k d`).  On an integral proper `k`-scheme of nonzero
+dimension at most `d + 1`, the cohomology of the twists of a finite free module grows like
+$O(m^{d+1})$. -/
 private theorem isBigO_finrankCohomologyTwist_free (ih : TwistGrowthBound k d) [IsIntegral X]
     (h₀ : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≠ 0)
     (hd : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≤ d + 1) (r p : ℕ) :
@@ -352,12 +358,33 @@ private theorem isBigO_finrankCohomologyTwist_free (ih : TwistGrowthBound k d) [
         (isBigO_finrankCohomologyTwist_unit_of_isIntegral k f L ih h₀ hd p) hr).congr_left fun m ↦
           congrArg Nat.cast (finrankCohomologyTwist_eq_of_iso k f L (freeSuccIso X r) p m).symm
 
-/-- **[Deb01, Proposition 1.31 (a)], a torsion-free sheaf on an integral scheme.**  On an integral
-proper `k`-scheme `X` of dimension `d + 1`, the cohomology of the twists of a torsion-free coherent
-module `F` grows like $O(m^{d+1})$: in the exact sequences $0 \to G \to F \to G_1 \to 0$ and
-$0 \to G \to \mathcal{O}_X^r \to G_2 \to 0$ of [Deb01, (1.1)]
-(`exists_mono_mono_free_of_isTorsionFree`) the supports of $G_1$ and $G_2$ have dimension at most
-`d`, and the bound holds for $\mathcal{O}_X^r$. -/
+include k f in
+/-- Let $g \colon M \to N$ be a morphism of coherent modules on an integral proper `k`-scheme of
+nonzero dimension at most `d + 1`.  If the support of its cokernel does not meet a dense open
+subset, the cokernel is coherent (AxiomMath's `SheafOfModules.cokernel_isCoherent`, Stacks, Tag
+01BY) with support of dimension at most `d`. -/
+private theorem isCoherent_cokernel_and_natDimSupp_le_of_disjoint [IsIntegral X]
+    {M N : X.Modules} [M.IsCoherent] [N.IsCoherent] (g : M ⟶ N) {U : X.Opens}
+    (hU : genericPoint X ∈ U) (hg : Disjoint (SheafOfModules.supp (cokernel g)) U)
+    (h₀ : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≠ 0)
+    (hd : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≤ d + 1) :
+    (cokernel g).IsCoherent ∧ natDimSupp (cokernel g) ≤ d := by
+  have hC : (cokernel g).IsCoherent := SheafOfModules.cokernel_isCoherent g
+  have := hC.isFiniteType
+  exact ⟨hC, Nat.lt_succ_iff.1 <|
+    (natDimSupp_lt_natDimSupp_of_isNowhereDense_of_supp_eq_univ k f
+      (SheafOfModules.unit X.ringCatSheaf) (cokernel g) hC (supp_unit_eq_univ X)
+      (Stacks.EtaleCohomology.isNowhereDense_of_isClosed_of_ne_univ
+        (SheafOfModules.isClosed_supp _) fun h ↦
+          Set.disjoint_left.1 hg (h ▸ Set.mem_univ (genericPoint X)) hU) h₀).trans_le hd⟩
+
+/-- **[Deb01, Proposition 1.31 (a)], a torsion-free sheaf on an integral scheme.**  Assume the bound
+in dimension at most `d` (`TwistGrowthBound k d`).  On an integral proper `k`-scheme `X` of nonzero
+dimension at most `d + 1`, the cohomology of the twists of a torsion-free coherent module `F` grows
+like $O(m^{d+1})$: in the exact sequences $0 \to G \to F \to G_1 \to 0$ and $0 \to G \to
+\mathcal{O}_X^r \to G_2 \to 0$ of [Deb01, (1.1)] (`exists_mono_mono_free_of_isTorsionFree`) the
+supports of $G_1$ and $G_2$ have dimension at most `d`, and the bound holds for $\mathcal{O}_X^r$.
+-/
 private theorem isBigO_finrankCohomologyTwist_of_isTorsionFree (ih : TwistGrowthBound k d)
     [IsIntegral X] (F : X.Modules) [F.IsCoherent] (hF : IsTorsionFree F)
     (h₀ : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≠ 0)
@@ -368,24 +395,8 @@ private theorem isBigO_finrankCohomologyTwist_of_isTorsionFree (ih : TwistGrowth
   obtain ⟨r, G, hG, i, j, U, hU, hi, hj, h₁, h₂⟩ := exists_mono_mono_free_of_isTorsionFree F hF
   let E : X.Modules := SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin r))
   have hE : E.IsCoherent := isCoherent_free_ulift r
-  have hcoker {M N : X.Modules} [M.IsCoherent] [hN : N.IsCoherent] (g : M ⟶ N)
-      (hg : Disjoint (SheafOfModules.supp (cokernel g)) U) :
-      (cokernel g).IsCoherent ∧ natDimSupp (cokernel g) ≤ d := by
-    have hMq : M.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent M
-    have hNq : N.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent N
-    have : (cokernel g).IsQuasicoherent :=
-      Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel g
-    have hC : (cokernel g).IsCoherent :=
-      Stacks.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_epi (cokernel.π g)
-    have := hC.isFiniteType
-    exact ⟨hC, Nat.lt_succ_iff.1 <|
-      (natDimSupp_lt_natDimSupp_of_isNowhereDense_of_supp_eq_univ k f
-        (SheafOfModules.unit X.ringCatSheaf) (cokernel g) hC (supp_unit_eq_univ X)
-        (Stacks.EtaleCohomology.isNowhereDense_of_isClosed_of_ne_univ
-          (SheafOfModules.isClosed_supp _) fun h ↦
-            Set.disjoint_left.1 hg (h ▸ Set.mem_univ (genericPoint X)) hU) h₀).trans_le hd⟩
-  obtain ⟨_, hd₁⟩ := hcoker i h₁
-  obtain ⟨_, hd₂⟩ := hcoker j h₂
+  obtain ⟨_, hd₁⟩ := isCoherent_cokernel_and_natDimSupp_le_of_disjoint k f i hU h₁ h₀ hd
+  obtain ⟨_, hd₂⟩ := isCoherent_cokernel_and_natDimSupp_le_of_disjoint k f j hU h₂ h₀ hd
   have hS₁ := ShortComplex.shortExact_mk_cokernel_π i
   have hS₂ := ShortComplex.shortExact_mk_cokernel_π j
   have hO := isBigO_finrankCohomologyTwist_free k f L ih h₀ hd r
@@ -402,8 +413,9 @@ private theorem isBigO_finrankCohomologyTwist_of_isTorsionFree (ih : TwistGrowth
   exact IsBigO.natCast_of_le_add (fun m ↦ finrankCohomologyTwist_le_add_of_shortExact k f L hS₁ p m)
     hGrowth ((ih f L (cokernel i) hd₁ p).trans (isBigO_natCast_pow_pow_succ d))
 
-/-- The bound for a nonzero coherent ideal sheaf `I` on an integral proper `k`-scheme, with
-support of dimension `d + 1`: an ideal sheaf on an integral scheme is torsion free, and
+/-- The bound in dimension at most `d` (`TwistGrowthBound k d`) implies the bound
+$O(m^{d+1})$ for a nonzero coherent ideal sheaf `I` on an integral proper `k`-scheme, with support
+of nonzero dimension at most `d + 1`: an ideal sheaf on an integral scheme is torsion free, and
 `isBigO_finrankCohomologyTwist_of_isTorsionFree` applies. -/
 private theorem isBigO_finrankCohomologyTwist_ideal_of_isIntegral (ih : TwistGrowthBound k d)
     [IsIntegral X] (I : (SheafOfModules.unit X.ringCatSheaf).Submodule)
@@ -436,8 +448,9 @@ private theorem nonempty_twistedSheaf_iso_divisor [IsIntegral X] {D : X.CartierD
     Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
       X.ringCatSheaf.2⟩).obj G).mapIso e⟩
 
-/-- **[Laz04, Example 1.2.33, Remarks 1.2.37 and 1.2.38].**  Let `I` be a nonzero coherent ideal
-sheaf on an integral proper `k`-scheme `X` of dimension at most `d + 1` and `D` a Cartier divisor.
+/-- **[Laz04, Example 1.2.33, Remarks 1.2.37 and 1.2.38].**  Assume the bound in dimension at
+most `d` (`TwistGrowthBound k d`).  Let `I` be a nonzero coherent ideal sheaf on an integral proper
+`k`-scheme `X`, with support of dimension at most `d + 1`, and `D` a Cartier divisor.
 Then $\dim_k H^p(X, I \otimes \mathcal{O}_X(mD)) = O(m^{d+1})$ for every `p`. -/
 private theorem isBigO_finrank_cohomologyOverField_divisor (ih : TwistGrowthBound k d)
     [IsIntegral X] (D : X.CartierDivisor) (I : (SheafOfModules.unit X.ringCatSheaf).Submodule)
@@ -459,10 +472,11 @@ private theorem isBigO_finrank_cohomologyOverField_divisor (ih : TwistGrowthBoun
     (I.toSheafOfModules : X.Modules) m
   exact finrank_cohomologyOverField_eq_of_iso k f e p
 
-/-- The bound for the pushforward of a nonzero coherent ideal sheaf on an integral closed
-subscheme $i \colon Z \to X$: there is a Cartier divisor $D$ on $Z$ with
-$i^*L \cong \mathcal{O}_Z(D)$ ([GW20, Proposition 11.27]), and by the projection formula
-$H^p(X, i_*I \otimes L^{\otimes m}) \cong H^p(Z, I \otimes \mathcal{O}_Z(mD))$. -/
+/-- The bound in dimension at most `d` (`TwistGrowthBound k d`) implies the bound $O(m^{d+1})$ for
+the pushforward of a nonzero coherent ideal sheaf on an integral closed subscheme $i \colon Z \to
+X$, if its support has dimension at most `d + 1`: there is a Cartier divisor $D$ on $Z$ with $i^*L
+\cong \mathcal{O}_Z(D)$ ([GW20, Proposition 11.27]), and by the projection formula $H^p(X, i_*I
+\otimes L^{\otimes m}) \cong H^p(Z, I \otimes \mathcal{O}_Z(mD))$. -/
 private theorem isBigO_finrankCohomologyTwist_pushforward_ideal (ih : TwistGrowthBound k d)
     {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] [IsIntegral Z]
     (I : (SheafOfModules.unit Z.ringCatSheaf).Submodule)
@@ -485,7 +499,37 @@ private theorem isBigO_finrankCohomologyTwist_pushforward_ideal (ih : TwistGrowt
     (finrankCohomologyTwist_pushforward k f L i I.toSheafOfModules p m).symm
 
 open Stacks.AlgebraicGeometry.CoherentDevissage Stacks.AlgebraicGeometry.CoherentSubquotients in
-/-- The step of the induction: a coherent module has a finite filtration whose quotients are
+/-- The step along a filtration: if the cokernel of a monomorphism $g \colon M \to N$ of modules,
+with $M$ coherent, is the pushforward of a nonzero ideal sheaf on an integral closed subscheme, and
+the support of $N$ has dimension at most `d + 1`, the bound for $M$, with the bound in dimension
+at most `d` (`TwistGrowthBound k d`), implies that for $N$. -/
+private theorem isBigO_finrankCohomologyTwist_of_cokernel_iso (ih : TwistGrowthBound k d)
+    {M N : X.Modules} [M.IsCoherent] (g : M ⟶ N) [Mono g] (hN : natDimSupp N ≤ d + 1)
+    {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] [IsIntegral Z]
+    (I : (SheafOfModules.unit Z.ringCatSheaf).Submodule)
+    [(I.toSheafOfModules : Z.Modules).IsCoherent]
+    (hne : ¬ IsZero (I.toSheafOfModules : Z.Modules))
+    (e : cokernel g ≅ (Scheme.Modules.pushforward i).obj I.toSheafOfModules) (p : ℕ)
+    (hM : (fun m : ℕ ↦ (finrankCohomologyTwist k f L M p m : ℝ)) =O[atTop]
+      fun m : ℕ ↦ (m : ℝ) ^ (d + 1)) :
+    (fun m : ℕ ↦ (finrankCohomologyTwist k f L N p m : ℝ)) =O[atTop]
+      fun m : ℕ ↦ (m : ℝ) ^ (d + 1) := by
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  have hC : (cokernel g).IsCoherent :=
+    have := isCoherent_pushforward_of_isClosedImmersion i (I.toSheafOfModules : Z.Modules)
+    isCoherent_of_iso e
+  have hd : natDimSupp ((Scheme.Modules.pushforward i).obj I.toSheafOfModules) ≤ d + 1 := by
+    rw [← natDimSupp_eq_of_supp_eq (SheafOfModules.supp_eq_of_iso e)]
+    exact (natDimSupp_le_of_supp_subset k f
+      (Scheme.Modules.supp_cokernel_subset_supp _)).trans hN
+  exact IsBigO.natCast_of_le_add (fun m ↦ finrankCohomologyTwist_le_add_of_shortExact k f L
+    (ShortComplex.shortExact_mk_cokernel_π g) p m) hM
+    ((isBigO_finrankCohomologyTwist_pushforward_ideal k f L ih i I hne hd p).congr_left
+      fun m ↦ congrArg Nat.cast (finrankCohomologyTwist_eq_of_iso k f L e p m).symm)
+
+open Stacks.AlgebraicGeometry.CoherentDevissage in
+/-- The step of the induction, from the bound in dimension at most `d` (`TwistGrowthBound k d`) to
+supports of dimension at most `d + 1`: a coherent module has a finite filtration whose quotients are
 pushforwards of nonzero ideal sheaves on integral closed subschemes (Stacks, Tag 01YF), and the
 bound passes along the filtration by the long exact sequences of cohomology. -/
 private theorem isBigO_finrankCohomologyTwist_of_twistGrowthBound (ih : TwistGrowthBound k d)
@@ -510,19 +554,10 @@ private theorem isBigO_finrankCohomologyTwist_of_twistGrowthBound (ih : TwistGro
       have := hcoh j.castSucc
       have := hcoh j.succ
       obtain ⟨Z, i, _, _, I, hI, hne, ⟨e⟩⟩ := hquot j
-      have hC : (cokernel (Subobject.ofLE (F j.castSucc) (F j.succ)
-          (hF j.castSucc_le_succ))).IsCoherent :=
-        have := isCoherent_pushforward_of_isClosedImmersion i (I.toSheafOfModules : Z.Modules)
-        isCoherent_of_iso e
-      have hd : natDimSupp ((Scheme.Modules.pushforward i).obj I.toSheafOfModules) ≤ d + 1 := by
-        rw [← natDimSupp_eq_of_supp_eq (SheafOfModules.supp_eq_of_iso e)]
-        exact (natDimSupp_le_of_supp_subset k f ((Scheme.Modules.supp_cokernel_subset_supp _).trans
-          (supp_subset_of_mono (F j.succ).arrow))).trans hGd
-      exact IsBigO.natCast_of_le_add (fun m ↦ finrankCohomologyTwist_le_add_of_shortExact k f L
-        (ShortComplex.shortExact_mk_cokernel_π (Subobject.ofLE (F j.castSucc) (F j.succ)
-          (hF j.castSucc_le_succ))) p m) hj
-        ((isBigO_finrankCohomologyTwist_pushforward_ideal k f L ih i I hne hd p).congr_left
-          fun m ↦ congrArg Nat.cast (finrankCohomologyTwist_eq_of_iso k f L e p m).symm)
+      exact isBigO_finrankCohomologyTwist_of_cokernel_iso k f L ih
+        (Subobject.ofLE (F j.castSucc) (F j.succ) (hF j.castSucc_le_succ))
+        ((natDimSupp_le_of_supp_subset k f (supp_subset_of_mono (F j.succ).arrow)).trans hGd)
+        i I hne e p hj
   have : IsIso (F (Fin.last n)).arrow := by
     rw [hn]
     infer_instance

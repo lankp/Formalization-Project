@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPointDepth
-import FourierMukai.AlgebraicSpace.CohenMacaulay.EtaleLocal
-import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
-import FourierMukai.AlgebraicSpace.Points.OpenImmersion
-import FourierMukai.Invariance.ComponentInvariants
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPointDepth
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.EtaleLocal
+public import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
+public import FourierMukai.AlgebraicSpace.Points.OpenImmersion
+public import FourierMukai.Invariance.ComponentInvariants
 
 /-!
 # The Cohen–Macaulay property is a Fourier–Mukai invariant
@@ -28,7 +30,7 @@ $Y_1$ is Cohen–Macaulay, respectively Cohen–Macaulay and equidimensional, if
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Proposition 6.15.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
@@ -55,7 +57,7 @@ theorem isCohenMacaulay_iff_forall_connectedComponent {Y : AlgebraicSpaces B S h
       (j : C ⟶ Y), IsOpenImmersion B S hS j.hom →
         Set.range (ptsMap j) = ConnectedComponents.mk ⁻¹'
           {c} → AlgebraicSpace.IsCohenMacaulay C := by
-  have hY := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf
+  have hY := isNoetherianSpace_of_isProperHom_fieldSpace hf
   have hN := hY.2.2
   refine ⟨fun h c C j hj _ ↦ h.of_isEtale hN (isEtale_of_isOpenImmersion B S hS hj), fun h y ↦ ?_⟩
   have hj := Openness.isOpenImmersion_openSubspaceι _ (isClopen_componentSet hY y).2
@@ -112,8 +114,8 @@ theorem isCohenMacaulay_iff_of_isEquivalenceOn (hf₁ : IsProperHom f₁) (hf₂
     (hΦ : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E)) :
     AlgebraicSpace.IsCohenMacaulay Y₁ ↔ AlgebraicSpace.IsCohenMacaulay Y₂ := by
   obtain ⟨e, he⟩ := exists_equiv_connectedComponents_of_isEquivalenceOn hf₁ hf₂ hE hΦ
-  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace B.contains_terminal hf₂
+  have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
   have key (c) {C D' : AlgebraicSpaces B S hS} (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂)
       (hj₁ : IsOpenImmersion B S hS j₁.hom) (hj₂ : IsOpenImmersion B S hS j₂.hom)
       (h₁ : Set.range (ptsMap j₁) = ConnectedComponents.mk ⁻¹' {c})

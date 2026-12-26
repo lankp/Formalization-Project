@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.UnitEndGlobalSmul
-import StacksFrontier.CategoryTheory.Sites.Modules.GlobalSmulFunctoriality
+module
+
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.UnitEndGlobalSmul
+public import StacksFrontier.CategoryTheory.Sites.Modules.GlobalSmulFunctoriality
 
 /-!
 # The endomorphisms of the unit module of a sheaf of rings
@@ -17,6 +19,8 @@ bijectively to the global sections of `O`, the endomorphisms are the scalars of 
 
 * `Stacks.SheafOfModules.bijective_toSpanSingleton_id_unit`
 -/
+
+public section
 
 open CategoryTheory
 

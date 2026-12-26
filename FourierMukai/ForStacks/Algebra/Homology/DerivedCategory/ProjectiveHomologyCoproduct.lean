@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
-import FourierMukai.ForMathlib.CategoryTheory.Limits.Preserves.SigmaDesc
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.HomologyDirectSums
-import StacksFrontier.Homology.DerivedCategory.LocallySmall
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
+public import FourierMukai.ForMathlib.CategoryTheory.Limits.Preserves.SigmaDesc
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.HomologyDirectSums
+public import StacksFrontier.Homology.DerivedCategory.LocallySmall
 
 /-!
 # Complexes with projective cohomology
@@ -30,6 +32,8 @@ object of the derived category of a field `k` is a direct sum of shifts of `k`.
 
 derived category, projective, field, direct sum
 -/
+
+public section
 
 universe w v u
 

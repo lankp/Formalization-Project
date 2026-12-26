@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
+module
+
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
 
 /-!
 # Functors that send all but one summand of a coproduct to zero
@@ -17,6 +19,8 @@ import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
 
 coproduct, preservation of colimits
 -/
+
+public section
 
 namespace CategoryTheory.Limits
 

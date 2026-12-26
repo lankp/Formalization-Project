@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 
 /-!
 # Objects of the derived category with cohomology in a single degree
@@ -25,6 +27,8 @@ isomorphism that induces the canonical identification on `Hⁿ`, and proves that
 * `DerivedCategory.homologyFunctor_map_isoSingleFunctorHomology_hom`
 * `DerivedCategory.isoSingleFunctorHomology_hom_naturality`
 -/
+
+@[expose] public section
 
 open CategoryTheory Category
 
@@ -127,6 +131,12 @@ noncomputable def isoSingleFunctorOfHomologyIso (X : DerivedCategory C) (n : ℤ
     X ≅ (singleFunctor C n).obj M :=
   isoSingleFunctorHomology X n ≪≫ (singleFunctor C n).mapIso φ
 
+lemma isoSingleFunctorOfHomologyIso_hom (X : DerivedCategory C) (n : ℤ) [X.IsGE n]
+    [X.IsLE n] {M : C} (φ : (homologyFunctor C n).obj X ≅ M) :
+    (isoSingleFunctorOfHomologyIso X n φ).hom =
+      (isoSingleFunctorHomology X n).hom ≫ (singleFunctor C n).map φ.hom :=
+  rfl
+
 /-- The isomorphisms `X ≅ M[-n]` are natural in `X` and in the isomorphism `Hⁿ(X) ≅ M`. -/
 @[reassoc]
 lemma isoSingleFunctorOfHomologyIso_hom_naturality {X Y : DerivedCategory C} (n : ℤ) [X.IsGE n]
@@ -135,7 +145,7 @@ lemma isoSingleFunctorOfHomologyIso_hom_naturality {X Y : DerivedCategory C} (n 
     (h : (homologyFunctor C n).map f ≫ ψ.hom = φ.hom ≫ m) :
     f ≫ (isoSingleFunctorOfHomologyIso Y n ψ).hom =
       (isoSingleFunctorOfHomologyIso X n φ).hom ≫ (singleFunctor C n).map m := by
-  simp only [isoSingleFunctorOfHomologyIso, Iso.trans_hom, Functor.mapIso_hom, assoc]
+  simp only [isoSingleFunctorOfHomologyIso_hom, assoc]
   rw [reassoc_of% isoSingleFunctorHomology_hom_naturality n f, ← Functor.map_comp,
     ← Functor.map_comp, h]
 

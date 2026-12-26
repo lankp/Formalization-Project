@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
-import FourierMukai.AlgebraicSpace.Dimension.Charts
-import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.CohenMacaulay
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.GermPropertyAtPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
+public import FourierMukai.AlgebraicSpace.Dimension.Charts
+public import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.CohenMacaulay
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.GermPropertyAtPoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
 
 /-!
 # Cohen–Macaulay algebraic spaces and depths at closed points
@@ -43,7 +45,7 @@ the ring as a module over itself: its depth is its Krull dimension.
 algebraic space, Cohen–Macaulay, depth, Krull dimension, closed point
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing
   TopologicalSpace

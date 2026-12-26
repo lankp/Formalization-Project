@@ -3,9 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.Resolution.ProjectiveDimensionTruncation
-import StacksFrontier.Homology.Perfect.Module
-import StacksFrontier.RingTheory.RegularLocalRing.GlobalDimension
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import StacksFrontier.Algebra.Homology.Resolution.ProjectiveDimensionTruncation
+public import StacksFrontier.Homology.Perfect.Module
+public import StacksFrontier.RingTheory.RegularLocalRing.GlobalDimension
 
 /-!
 # A Noetherian local ring with perfect residue field is regular
@@ -23,6 +26,8 @@ an object of `D(R)`.  Then `R` is a regular local ring.
 * [Stacks Project, Tag 066Q](https://stacks.math.columbia.edu/tag/066Q)
 * [Stacks Project, Tag 00OC](https://stacks.math.columbia.edu/tag/00OC)
 -/
+
+public section
 
 open CategoryTheory IsLocalRing
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Gorenstein.Defs
-import Mathlib.AlgebraicGeometry.Geometrically.Integral
-import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Gorenstein.Defs
+public import Mathlib.AlgebraicGeometry.Geometrically.Integral
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
 
 /-!
 # Elliptic fibrations of algebraic spaces (GL26 Reminder 11.2)
@@ -30,7 +32,7 @@ Everything here is a *definition* built from AxiomMath's and Mathlib's definitio
   `AlgebraicGeometry.GeometricallyIntegral`;
 * `dim Z = 1` (Stacks 0055): `topologicalKrullDim Z = 1`, Mathlib's `topologicalKrullDim`;
 * the genus of `Z` over `k` (Stacks 0BY7): `genus π`, AxiomMath's `AlgebraicGeometry.genus`;
-* elliptic `X`-fibration: `IsEllipticFibration hZ f`.
+* elliptic `X`-fibration: `IsEllipticFibration f`.
 
 ## Conventions
 
@@ -50,10 +52,9 @@ Everything here is a *definition* built from AxiomMath's and Mathlib's definitio
   `genus π = 1` is GL26's "genus one".
 * **Representatives.**  As in `FourierMukai/Statements/Notions.lean`, the fields `k` are those whose
   spectrum lies in the site (AxiomMath's model of `|X|`).
-* **Noetherian** carries the argument `hZ : B.Contains (⊤_ Scheme)` (see `Notions.lean`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -91,12 +92,18 @@ def IsGenusOneCurve {k : Type u} [Field k] {Z : Scheme.{u}} (π : Z ⟶ Spec (.o
 Gorenstein morphism `f : Y ⟶ X` of Noetherian algebraic spaces such that every point `p ∈ |X|`
 has a representative `Spec k ⟶ X` whose fibre `Y ×_X Spec k` is a geometrically integral
 `1`-dimensional `k`-scheme of genus one. -/
-structure IsEllipticFibration (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS}
+structure IsEllipticFibration {X Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) : Prop where
-  isNoetherian_base : IsNoetherianSpace hZ X
-  isNoetherian_source : IsNoetherianSpace hZ Y
+  /-- The base `X` is Noetherian. -/
+  isNoetherian_base : IsNoetherianSpace X
+  /-- The source `Y` is Noetherian. -/
+  isNoetherian_source : IsNoetherianSpace Y
+  /-- The morphism `f` is proper. -/
   isProper : IsProperHom f
+  /-- The morphism `f` is Gorenstein. -/
   isGorenstein : IsGorensteinHom f
+  /-- Every point of `|X|` has a representative over which the fibre is a geometrically integral
+  `1`-dimensional scheme of genus one. -/
   fibre : ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧ FibreIsScheme IsGenusOneCurve f x
 
 end FourierMukai.Examples.Elliptic

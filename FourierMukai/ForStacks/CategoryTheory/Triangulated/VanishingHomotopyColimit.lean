@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductsRetracts
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import StacksFrontier.CategoryTheory.Triangulated.CoproductComparison
-import StacksFrontier.CategoryTheory.Triangulated.HomotopyColimit
+module
+
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductsRetracts
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import StacksFrontier.CategoryTheory.Triangulated.CoproductComparison
+public import StacksFrontier.CategoryTheory.Triangulated.HomotopyColimit
 
 /-!
 # Sequences with zero homotopy colimit
@@ -27,6 +29,8 @@ the sequence.  Then `P` contains `X₀`.
 
 triangulated category, homotopy colimit, localizing subcategory
 -/
+
+public section
 
 namespace CategoryTheory.Pretriangulated
 

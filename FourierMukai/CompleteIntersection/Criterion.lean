@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.HomGrowth
-import FourierMukai.CompleteIntersection.SkyscraperHom
-import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.FiniteAcyclicClosure
+module
+
+public import FourierMukai.CompleteIntersection.HomGrowth
+public import FourierMukai.CompleteIntersection.SkyscraperHom
+public import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.FiniteAcyclicClosure
 
 /-!
 # A criterion for local complete intersections by the growth of extensions
@@ -25,6 +27,8 @@ of the closed points.
 * [Lan26l], Proposition 1.3 (`prop:criterion`)
 -/
 
+public section
+
 open CategoryTheory AlgebraicGeometry
 
 universe u
@@ -37,10 +41,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
 /-- Let $X$ be a scheme of finite type over a field $k$ and $x$ a closed point.  If the dimensions
 of $\operatorname{Hom}(S, S[n])$, $n \ge 0$, for $S = R(i_x)_* \mathcal{O}_{\operatorname{Spec}(
-\kappa(x))}$ have polynomial growth, then $\mathcal{O}_{X,x}$ is a complete intersection: by
-[Lan26l, Lemma 3.1] (`lem:skyscraper`) these dimensions are $[\kappa(x) : k]$ times the Betti
-numbers of $\kappa(x)$ over $\mathcal{O}_{X,x}$, and [Lan26l, Lemma 2.1] (`lem:gulliksen`) applies.
--/
+\kappa(x))}$ have polynomial growth, then $\mathcal{O}_{X,x}$ is a complete intersection. -/
 theorem isCompleteIntersectionRing_stalk_of_hasPolynomialExtGrowth [LocallyOfFiniteType f]
     [QuasiCompact f] {x : X} (hx : IsClosed {x})
     (h : letI := modulesLinearOverField k f

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.FibreDimensionBaseChange.LocalRing
-import StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.FibreStalk
-import StacksFrontier.AlgebraicGeometry.Properties.Dimension
-import StacksFrontier.RingTheory.CohenMacaulay.FlatLocalHom
-import StacksFrontier.RingTheory.CohenMacaulay.OpenLocus
-import StacksFrontier.RingTheory.Depth.AlgebraMap
+module
+
+public import StacksFrontier.AlgebraicGeometry.FibreDimensionBaseChange.LocalRing
+public import StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.FibreStalk
+public import StacksFrontier.AlgebraicGeometry.Properties.Dimension
+public import StacksFrontier.RingTheory.CohenMacaulay.FlatLocalHom
+public import StacksFrontier.RingTheory.CohenMacaulay.OpenLocus
+public import StacksFrontier.RingTheory.Depth.AlgebraMap
 
 /-!
 # Dimension and Cohen–Macaulayness along a flat morphism of schemes
@@ -31,15 +33,18 @@ $b$ with $A_b \neq \emptyset$.
 * [Stacks] The Stacks Project, Tags 00ON, 045J and 04MU.
 -/
 
+public section
+
 open CategoryTheory
 
 universe u
 
 namespace AlgebraicGeometry
 
-/-- Adding a constant to all members of a nonempty family of extended natural numbers adds it to the
-supremum. -/
-theorem _root_.WithBot.add_iSup_coe_le {ι : Type*} [Nonempty ι] {x c : WithBot ℕ∞} {f : ι → ℕ∞}
+/-- If `x + f i ≤ c` for every member of a nonempty family `f` of extended natural numbers, then
+`x + ⨆ i, f i ≤ c`. -/
+private theorem _root_.WithBot.add_iSup_coe_le {ι : Type*} [Nonempty ι] {x c : WithBot ℕ∞}
+    {f : ι → ℕ∞}
     (h : ∀ i, x + f i ≤ c) : x + ⨆ i, (f i : WithBot ℕ∞) ≤ c := by
   induction x with
   | bot => simp
@@ -78,7 +83,6 @@ theorem topologicalKrullDim_eq_iSup_add_topologicalKrullDim_fiber_of_flat [IsLoc
           (not_subsingleton _))).symm⟩
       choose d hd using hd
       rw [topologicalKrullDim_eq_iSup_krullDimOfRing_stalk (φ.fiber b)]
-      change _ + ⨆ z, ringKrullDim ((φ.fiber b).presheaf.stalk z) ≤ _
       simp_rw [hd]
       refine WithBot.add_iSup_coe_le fun z ↦ ?_
       rw [← hd]

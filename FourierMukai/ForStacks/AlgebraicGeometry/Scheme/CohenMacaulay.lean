@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
-import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteType.DimensionFormula
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.ClosedPoint
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Components
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.NonemptyOpen
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Trdeg
-import StacksFrontier.RingTheory.CohenMacaulay.Dimension
-import StacksFrontier.RingTheory.CohenMacaulay.OpenLocus
+module
+
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
+public import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteType.DimensionFormula
+public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.ClosedPoint
+public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Components
+public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.NonemptyOpen
+public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Trdeg
+public import StacksFrontier.RingTheory.CohenMacaulay.Dimension
+public import StacksFrontier.RingTheory.CohenMacaulay.OpenLocus
 
 /-!
 # Irreducible components and Cohen–Macaulay points of schemes over a field
@@ -48,6 +50,8 @@ the ring as a module over itself: its depth is its Krull dimension.
 
 scheme, Cohen–Macaulay, irreducible component, Krull dimension
 -/
+
+public section
 
 open CategoryTheory TopologicalSpace AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -98,13 +102,9 @@ theorem isOpen_isMaximalCohenMacaulay_stalk {k : Type u} [Field k] {T : Scheme.{
 zero. -/
 theorem ringKrullDim_stalk_eq_zero_of_isGenericPoint {T : Scheme.{u}} {Z : Set T}
     (hZ : Z ∈ irreducibleComponents T) {η : T} (hη : IsGenericPoint η Z) :
-    ringKrullDim (T.presheaf.stalk η) = 0 := by
-  rw [ringKrullDim_stalk_eq_coheight]
-  refine congrArg _ (Order.coheight_eq_zero.2 fun y hy ↦ ?_)
-  rw [Scheme.le_iff_specializes] at hy ⊢
-  have h : Z = closure {y} := hZ.eq_of_subset isIrreducible_singleton.closure
-    (hη.def ▸ hy.closure_subset)
-  exact specializes_iff_mem_closure.2 (hη.def.trans h ▸ subset_closure rfl)
+    ringKrullDim (T.presheaf.stalk η) = 0 :=
+  ringKrullDim_stalk_eq_zero_of_mem_genericPoints T η
+    (hη.def.symm ▸ hZ : closure {η} ∈ irreducibleComponents T)
 
 /-- Let $Z$ be an irreducible component of a scheme $T$ with its reduced structure, and $z \in Z$.
 The kernel of $\mathcal{O}_{T,z} \to \mathcal{O}_{Z,z}$ is a minimal prime ideal. -/

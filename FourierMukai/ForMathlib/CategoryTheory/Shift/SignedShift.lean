@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Shift.Adjunction
-import Mathlib.CategoryTheory.Triangulated.Functor
-import Mathlib.CategoryTheory.Triangulated.TriangleShift
+module
+
+public import Mathlib.CategoryTheory.Shift.Adjunction
+public import Mathlib.CategoryTheory.Triangulated.Functor
+public import Mathlib.CategoryTheory.Triangulated.TriangleShift
 
 /-!
 # The shift as a triangulated functor
@@ -26,7 +28,7 @@ structure is a triangulated functor.
 * `CategoryTheory.commShift_shiftAdjunction`: the adjunction commutes with the shifts.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory
 

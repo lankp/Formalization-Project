@@ -96,8 +96,8 @@ theorem ex_kollar :
 ## The hypotheses of Theorem 1.5 and Propositions 1.6 and 1.8
 
 ```lean
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1)
+variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+  (hqc : IsQuasiCompactSpace B S hS S'.1) (hqs : IsQuasiSeparatedSpace S')
   (hqe : IsQuasiExcellentSpace S') (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : D B S hS (pullback f₁ f₂)) (hE : DbCoh _ E) (hE₁ : IsRelPerfOverFst f₁ f₂ E)
@@ -210,7 +210,7 @@ theorem introcor_criteria :
 
 ```lean
 theorem introprop_base_change {T : AlgebraicSpaces B S hS}
-    (hT : IsNoetherianSpace hZ T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
+    (hT : IsNoetherianSpace T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
     ptsMap t ⁻¹' fullyFaithfulLocus f₁ f₂ E = fullyFaithfulLocus (pullback.snd f₁ t)
         (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
       ptsMap t ⁻¹' equivalenceLocus f₁ f₂ E = equivalenceLocus (pullback.snd f₁ t)
@@ -229,7 +229,7 @@ theorem introprop_base_change {T : AlgebraicSpaces B S hS}
 > induces an autoequivalence on $D_{\operatorname{sg}}(Y)$.
 
 ```lean
-theorem prop_ideal_sheaf_diagonal (hS' : IsNoetherianSpace hZ S') (hreg : IsRegularSpace S')
+theorem prop_ideal_sheaf_diagonal (hS' : IsNoetherianSpace S') (hreg : IsRegularSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) (hfl : IsFlatHom f) :
     IsEquivalenceOnDsg (transformOver f f (idealSheaf f))
 ```
@@ -248,7 +248,7 @@ theorem prop_ideal_sheaf_diagonal (hS' : IsNoetherianSpace hZ S') (hreg : IsRegu
 
 ```lean
 theorem introprop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1) (hqe : IsQuasiExcellentSpace S')
+    (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) (hg : IsGorensteinHom f) (hu : IsIso (structureUnit f)) :
     fullyFaithfulLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' ∧
       equivalenceLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S'
@@ -269,7 +269,7 @@ theorem introprop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
 
 ```lean
 theorem cor_autoequivalence_detects_regularity (hqc : IsQuasiCompactSpace B S hS S'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1) (hqe : IsQuasiExcellentSpace S') :
+    (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S') :
     IsRegularSpace S' ↔ ∃ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ S'),
       IsProperHom f ∧ IsGorensteinHom f ∧ IsIso (structureUnit f) ∧
         IsEquivalenceOnDsg (transformOver f f (idealSheaf f))

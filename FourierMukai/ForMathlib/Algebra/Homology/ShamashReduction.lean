@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ShamashComplex
-import Mathlib.Algebra.Algebra.Tower
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Operations
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ShamashComplex
+public import Mathlib.Algebra.Algebra.Tower
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-!
 # Reduction of the terms and maps of a complex modulo an element
@@ -30,6 +32,8 @@ complex `U` with a square-zero homotopy between `f` and `0`, they are the input 
 change of rings, hypersurface, reduction
 -/
 
+@[expose] public section
+
 universe u v
 
 namespace ChainComplex.Shamash
@@ -37,7 +41,8 @@ namespace ChainComplex.Shamash
 variable {Q : Type u} [CommRing Q] (f : Q) (U : ℕ → Type v) [∀ j, AddCommGroup (U j)]
   [∀ j, Module Q (U j)]
 
-/-- The reduction $U_j / f U_j$ of the module $U_j$ modulo `f`, a module over $Q/(f)$. -/
+/-- The reduction $U_j / f U_j$ of the module $U_j$ modulo `f`, a module over $Q/(f)$.  An
+abbreviation, so that the module structure of a quotient applies. -/
 abbrev Reduction (j : ℕ) : Type v := U j ⧸ (Ideal.span {f} • (⊤ : Submodule Q (U j)))
 
 variable {f U}

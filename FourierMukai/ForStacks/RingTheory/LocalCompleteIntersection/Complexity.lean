@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.KrullDimension.NatCast
-import FourierMukai.ForMathlib.RingTheory.LocalRing.ComplexityPoincareSeries
-import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.PoincareSeries
+module
+
+public import FourierMukai.ForMathlib.RingTheory.KrullDimension.NatCast
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.ComplexityPoincareSeries
+public import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.PoincareSeries
 
 /-!
 # Betti numbers and complexity of the residue field of a complete intersection
@@ -38,6 +40,8 @@ The embedding dimension is `(maximalIdeal R).spanFinrank`, and the codimension i
 
 complete intersection, Betti number, complexity, polynomial growth
 -/
+
+public section
 
 universe u
 

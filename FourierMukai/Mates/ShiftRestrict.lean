@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import Mathlib.CategoryTheory.Shift.Adjunction
+module
+
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.CategoryTheory.Shift.Adjunction
 
 /-!
 # Restriction to full subcategories stable under the shift, and commutation with shifts
@@ -31,7 +33,7 @@ The hypotheses are type classes of Mathlib and equations between components; the
 instances in `FourierMukai/Mates/DeltaQc.lean` (`D_qc ⊆ D(𝒪)` for algebraic spaces).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Category
 

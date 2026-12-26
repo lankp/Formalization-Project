@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.LocalToGlobal
-import FourierMukai.CompleteIntersection.SheafExtRestriction
+module
+
+public import FourierMukai.CompleteIntersection.LocalToGlobal
+public import FourierMukai.CompleteIntersection.SheafExtRestriction
 
 /-!
 # The edge morphism of the local-to-global spectral sequence and restriction to an open subset
@@ -39,6 +41,8 @@ Consequently, when the first two maps are bijective, so is $\operatorname{Hom}(E
 * [Lan26l], §2.6 and Lemma 3.1
 * [Stacks, Tags 08DL, 0B6A, 0BKZ]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 open CochainComplex.HomComplex

@@ -17,7 +17,6 @@ morphisms of integral transforms; each must report only `propext`, `Classical.ch
 
 -- The upper shriek functor of a separated étale morphism, [GL26b] Lemma 3.2
 -- (`FourierMukai/Duality/EtaleShriekNatural.lean`)
-#print axioms FourierMukai.Duality.isOpenImmersion_selfFibreDiag
 #print axioms FourierMukai.Duality.isClosedImmersion_selfFibreDiag
 #print axioms FourierMukai.Duality.pullQcSelfFibreSndCompDiagIso
 #print axioms FourierMukai.Duality.diagCompactification

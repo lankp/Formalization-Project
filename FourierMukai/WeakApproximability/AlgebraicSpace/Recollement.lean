@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.PushforwardShift
-import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import FourierMukai.CategoricalPreliminaries.StacksBridges
-import FourierMukai.WeakApproximability.Recollement
-import Mathlib.CategoryTheory.Triangulated.Adjunction
-import Mathlib.CategoryTheory.Adjunction.Triple
-import Mathlib.CategoryTheory.Triangulated.TStructure.TExact
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
-import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
+module
+
+public import FourierMukai.AlgebraicSpace.PushforwardShift
+public import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
+public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+public import FourierMukai.CategoricalPreliminaries.StacksBridges
+public import FourierMukai.WeakApproximability.Recollement
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
+public import Mathlib.CategoryTheory.Adjunction.Triple
+public import Mathlib.CategoryTheory.Triangulated.TStructure.TExact
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
+public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
 
 /-!
 # The open–closed recollement of `D_{qc,W}(X)` over an algebraic space (GL26 Lemmas A.4, A.6)
@@ -29,6 +31,10 @@ GL26 **Lemma A.6** (`lem:etale_nbhd_preferred_class_equivalences`): for an eleme
 distinguished square `(U ⊆ X, f : V ⟶ X)` and `Z = |X| ∖ |U|`, the restrictions of `Lf^*` and
 `Rf_*` are inverse `t`-exact equivalences `D_{qc,Z}(X) ≃ D_{qc,f⁻¹ Z}(V)`, also on bounded objects.
 
+## Main definitions
+
+* `pushFullyFaithful`: `Rj_*` is fully faithful on `D(𝒪_U)` for an open immersion `j`.
+
 ## Main results
 
 * `RecollementOfAdjoints.Data.toRecollement` (no geometry): six exact functors in two adjoint
@@ -39,7 +45,6 @@ distinguished square `(U ⊆ X, f : V ⟶ X)` and `Z = |X| ∖ |U|`, the restric
 * `exists_recollement_dqcZ_of_isOpenImmersion`: **GL26 Lemma A.4**, the recollement with supports
   (the first claim of the lemma is
   the case `W = |X|`).
-* `pushFullyFaithful`: `Rj_*` is fully faithful on `D(𝒪_U)` for an open immersion `j`.
 * `isIso_edsAdj_unit_counit_and_tExact`: **GL26 Lemma A.6**, clause (1), for every closed `W ⊆ Z`
   (for LP26 Proposition 5.8, `W = T ∩ S`): the unit and counit of the restricted adjunction
   `Lf^* ⊣ Rf_*` (`edsAdj`) are invertible and both functors are `t`-exact (Mathlib's
@@ -49,19 +54,24 @@ distinguished square `(U ⊆ X, f : V ⟶ X)` and `Z = |X| ∖ |U|`, the restric
 * `isLE_isGE_rightAdjoint_of_equivalence` (no geometry): the inverse of a `t`-exact equivalence is
   `t`-exact.
 
-## Rendering
+## Implementation notes
 
-* `D_{qc,T}(X)` is `Supported.DqcZ X T` (AxiomMath's `D_{QCoh,T}(𝒪_X)`); `|U| ∩ W` is
-  `|j|⁻¹ W ⊆ |U|`, `Z` is `(Set.range |j|)ᶜ`; `Rj_*`, `Lj^*` are `Spaces.push j`, `Spaces.pull j`
-  restricted (`pushZ`, `pullZ`), and `i_*` is the inclusion `inclZ`.
+### Formal statements
+
+* `D_{qc,T}(X)` is `AlgebraicSpace.DqcZ X T` (AxiomMath's `D_{QCoh,T}(𝒪_X)`); `|U| ∩ W` is
+  `|j|⁻¹ W ⊆ |U|`, `Z` is `(Set.range |j|)ᶜ`; `Rj_*`, `Lj^*` are `AlgebraicSpace.push j`,
+  `AlgebraicSpace.pull j` restricted (`pushZ`, `pullZ`), and `i_*` is the inclusion `inclZ`.
 * A recollement is `FourierMukai.WeakApproximability.Recollement` (LP26 Setup 4.1).  Its `D_Z` is
   the `D_{qc,|j|⁻¹ W}(U)` of GL26's diagram and its `D_U` is `D_{qc,W ∩ Z}(X)`: the assignment is
   that of LP26 Proposition 5.8 (`i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`; `j_! = i_*`, `j^*
   = i^!`, `j_* = i^*`).
 * "Compactly generated" and "preserves small coproducts" are for `Type u`-indexed direct sums,
   the sums of AxiomMath's model of `D(𝒪_X)` (morphisms in `Type (u + 1)`).
+* Lemma A.4 records the identification of `i^*`, `i_*`, `j_!` of the recollement with `Lj^*`,
+  `Rj_*` and the inclusion (isomorphisms after the inclusions into `D(𝒪)`); the right adjoints are
+  existential (unique up to isomorphism).
 
-## Proof
+### Proof
 
 `Lj^* ⊣ Rj_*` restricts to `D_{qc,W}(X)` and `D_{qc,|j|⁻¹ W}(U)` (Stacks 08F4, 08FA (1), 08GF,
 0AFJ).  `Rj_*` is fully faithful: the counit of `(-)|_U ⊣ Rj_*` is invertible
@@ -87,22 +97,21 @@ Lemma A.6: the unit and the counit are those of `(f^*)_D ⊣ Rf_*` up to the ide
 `t`-exact since `f` is étale (cohomology commutes with the exact `f^*`), and `Rf_*` is then
 `t`-exact by orthogonality (`isLE_isGE_rightAdjoint_of_equivalence`), as in GL26.
 
-## Rendering
-
-Lemma A.4 records the identification of `i^*`, `i_*`, `j_!` of the recollement with `Lj^*`,
-`Rj_*` and the inclusion (isomorphisms after the inclusions into `D(𝒪)`); the right adjoints are
-existential (unique up to isomorphism).
-
-## Implementation notes
-
 The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` and the results of
 `FourierMukai/AlgebraicSpace/Supported/Basic.lean`.  The categories are triangulated by AxiomMath's
 instances (Stacks 06UQ and
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`).
+
+## References
+
+* [GL26] Lemmas A.2, A.3, A.4 and A.6.
+* [LP26] Proposition 5.8, Setup 4.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 04K5, 06UQ, 073B, 079Q, 08DZ, 08F4,
+  08FA, 08GF, 08GG, 08GM, 08H6, 0A8G, 0AEC, 0AED, 0AFJ, 0CQS.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -141,7 +150,7 @@ variable [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
   [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D]
 
 include adj₁ adj₂ in
-/-- **The gluing triangle with the counit and the unit.**  If `F₁` is fully faithful, maps
+/-- **The gluing triangle with the counit and the unit.**  If `F₁` is full, maps
 from the image of `F₁` to the shifts of the image of `F₂` vanish, and the unit
 `X ⟶ F₂ G₂ X` sits in a distinguished triangle `K ⟶ X ⟶ F₂ G₂ X ⟶ K[1]` with `K` in the
 essential image of `F₁`, then `F₁ G₁ X ⟶ X ⟶ F₂ G₂ X ⟶ (F₁ G₁ X)[1]`, with the counit and the
@@ -152,7 +161,7 @@ lemma exists_distinguished [F₁.Full] (horth : ∀ (N : C₁) (Z : C₂) (n : �
     (hT : Triangle.mk u (adj₂.unit.app X) w ∈ distTriang D) (N : C₁) (e : K ≅ F₁.obj N) :
     ∃ δ : F₂.obj (G₂.obj X) ⟶ (F₁.obj (G₁.obj X))⟦(1 : ℤ)⟧,
       Triangle.mk (adj₁.counit.app X) (adj₂.unit.app X) δ ∈ distTriang D := by
-  have horthK : ∀ (Z : C₂) (n : ℤ) (f : K ⟶ (F₂.obj Z)⟦n⟧), f = 0 := fun Z n f => by
+  have horthK : ∀ (Z : C₂) (n : ℤ) (f : K ⟶ (F₂.obj Z)⟦n⟧), f = 0 := fun Z n f ↦ by
     rw [← cancel_epi e.inv, horth N Z n (e.inv ≫ f), comp_zero]
   have hεη : adj₁.counit.app X ≫ adj₂.unit.app X = 0 := by
     have h := horth (G₁.obj X) (G₂.obj X) 0
@@ -186,14 +195,14 @@ lemma exists_distinguished [F₁.Full] (horth : ∀ (N : C₁) (Z : C₂) (n : �
 include adj₁ adj₂ in
 /-- **Natural connecting maps.**  If, for every `X`, the triangle with the counit
 `F₁ G₁ X ⟶ X` and the unit `X ⟶ F₂ G₂ X` can be completed to a distinguished triangle, and
-both `F₁` and `F₂` are fully faithful, then the third maps can be chosen naturally in `X`. -/
+`F₂` is full, then the third maps can be chosen naturally in `X`. -/
 lemma exists_natural_connecting [F₂.Full]
     (h : ∀ X : D, ∃ δ : F₂.obj (G₂.obj X) ⟶ (F₁.obj (G₁.obj X))⟦(1 : ℤ)⟧,
       Triangle.mk (adj₁.counit.app X) (adj₂.unit.app X) δ ∈ distTriang D) :
     ∃ δ : G₂ ⋙ F₂ ⟶ G₁ ⋙ F₁ ⋙ shiftFunctor D (1 : ℤ), ∀ X : D,
       Triangle.mk (adj₁.counit.app X) (adj₂.unit.app X) (δ.app X) ∈ distTriang D := by
   choose δ hδ using h
-  refine ⟨{ app := δ, naturality := fun X Y f => ?_ }, hδ⟩
+  refine ⟨{ app := δ, naturality := fun X Y f ↦ ?_ }, hδ⟩
   obtain ⟨c, hc₁, hc₂⟩ := complete_distinguished_triangle_morphism _ _ (hδ X) (hδ Y)
     (F₁.map (G₁.map f)) f (adj₁.counit.naturality f).symm
   have hc : c = F₂.map (G₂.map f) := unit_cancel adj₂ (by
@@ -413,9 +422,9 @@ def toRecollement [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangula
       exact ⟨_, ⟨asIso (R.iStarAdj.unit.app X)⟩⟩
     · rintro ⟨Y, ⟨e⟩⟩
       exact ⟨((R.isZero_jStar_iLower Y).of_iso (R.jStar.mapIso e)).isoZero⟩
-  iLowerCompJStarIso := (Functor.isZero _ fun Z => R.isZero_jStar_iLower Z).isoZero
-  jUpperCompIShriekIso := (Functor.isZero _ fun M => R.isZero_iShriek_jUpper M).isoZero
-  jShriekCompIStarIso := (Functor.isZero _ fun Y => R.isZero_iStar_jShriek Y).isoZero
+  iLowerCompJStarIso := (Functor.isZero _ fun Z ↦ R.isZero_jStar_iLower Z).isoZero
+  jUpperCompIShriekIso := (Functor.isZero _ fun M ↦ R.isZero_iShriek_jUpper M).isoZero
+  jShriekCompIStarIso := (Functor.isZero _ fun Y ↦ R.isZero_iStar_jShriek Y).isoZero
   firstConnecting := R.firstConnecting
   secondConnecting := R.secondConnecting
   first_distinguished := R.first_distinguished
@@ -455,8 +464,7 @@ variable {Y X : AlgebraicSpaces B S hS}
 
 /-- The restriction `D_{qc,T₁}(Y) ⥤ D_{qc,T₂}(X)` of a functor `F : D(𝒪_Y) ⥤ D(𝒪_X)` which sends
 `D_{qc,T₁}(Y)` into `D_{qc,T₂}(X)`. -/
-def liftZ (F : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
+def liftZ (F : D B S hS Y ⥤ D B S hS X)
     (h₁ : ∀ E : DqcZ Y T₁, QcohDerived B S hS X (F.obj ((ιZ Y T₁).obj E)))
     (h₂ : ∀ E : DqcZ Y T₁, CohomologySupportedOn B S hS X.1 X.2 T₂ (F.obj ((ιZ Y T₁).obj E))) :
     DqcZ Y T₁ ⥤ DqcZ X T₂ :=
@@ -464,10 +472,26 @@ def liftZ (F : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2) ⥤
 
 section
 
-variable (F : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
+variable (F : D B S hS Y ⥤ D B S hS X)
     (h₁ : ∀ E : DqcZ Y T₁, QcohDerived B S hS X (F.obj ((ιZ Y T₁).obj E)))
     (h₂ : ∀ E : DqcZ Y T₁, CohomologySupportedOn B S hS X.1 X.2 T₂ (F.obj ((ιZ Y T₁).obj E)))
+
+/-- The restriction to `D_{qc,T₁}(Y)` with values in `D_qc(X)` commutes with shifts (Mathlib's
+`ObjectProperty.commShiftLift`). -/
+instance instCommShiftLiftQc [F.CommShift ℤ] :
+    ((QcohDerived B S hS X).lift (ιZ Y T₁ ⋙ F) h₁).CommShift ℤ :=
+  let G : DqcZ Y T₁ ⥤ DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) := ιZ Y T₁ ⋙ F
+  letI : G.CommShift ℤ := (inferInstance : (ιZ Y T₁ ⋙ F).CommShift ℤ)
+  ObjectProperty.commShiftLift (QcohDerived B S hS X) (F := G) h₁
+
+/-- The restriction of an exact functor to `D_{qc,T₁}(Y)` with values in `D_qc(X)` is exact
+(Mathlib's `ObjectProperty.isTriangulated_lift`). -/
+instance liftQc_isTriangulated [F.CommShift ℤ] [F.IsTriangulated] :
+    ((QcohDerived B S hS X).lift (ιZ Y T₁ ⋙ F) h₁).IsTriangulated :=
+  let G : DqcZ Y T₁ ⥤ DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) := ιZ Y T₁ ⋙ F
+  letI : G.CommShift ℤ := (inferInstance : (ιZ Y T₁ ⋙ F).CommShift ℤ)
+  haveI : G.IsTriangulated := (inferInstance : (ιZ Y T₁ ⋙ F).IsTriangulated)
+  ObjectProperty.isTriangulated_lift (QcohDerived B S hS X) (F := G) h₁
 
 /-- The restriction commutes with shifts (Mathlib's `ObjectProperty.commShiftLift`, twice). -/
 instance instCommShiftLiftZ [hF : F.CommShift ℤ] : (liftZ F h₁ h₂).CommShift ℤ :=
@@ -477,19 +501,37 @@ instance instCommShiftLiftZ [hF : F.CommShift ℤ] : (liftZ F h₁ h₂).CommShi
 twice). -/
 instance liftZ_isTriangulated [hF : F.CommShift ℤ] [hF' : F.IsTriangulated] :
     (liftZ F h₁ h₂).IsTriangulated :=
-  letI : ((QcohDerived B S hS X).lift (ιZ Y T₁ ⋙ F) h₁).IsTriangulated :=
-    ObjectProperty.isTriangulated_lift _ _ _
   ObjectProperty.isTriangulated_lift _ _ _
 
 end
 
+/-- On objects, the restriction followed by the inclusion is `F`. -/
+theorem ιZ_obj_liftZ_obj (F : D B S hS Y ⥤ D B S hS X)
+    (h₁ : ∀ E : DqcZ Y T₁, QcohDerived B S hS X (F.obj ((ιZ Y T₁).obj E)))
+    (h₂ : ∀ E : DqcZ Y T₁, CohomologySupportedOn B S hS X.1 X.2 T₂ (F.obj ((ιZ Y T₁).obj E)))
+    (E : DqcZ Y T₁) : (ιZ X T₂).obj ((liftZ F h₁ h₂).obj E) = F.obj ((ιZ Y T₁).obj E) :=
+  rfl
+
 /-- The restriction followed by the inclusion is `F` on `D_{qc,T₁}(Y)`. -/
-def liftZCompιZ (F : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
+def liftZCompιZ (F : D B S hS Y ⥤ D B S hS X)
     (h₁ : ∀ E : DqcZ Y T₁, QcohDerived B S hS X (F.obj ((ιZ Y T₁).obj E)))
     (h₂ : ∀ E : DqcZ Y T₁, CohomologySupportedOn B S hS X.1 X.2 T₂ (F.obj ((ιZ Y T₁).obj E))) :
     liftZ F h₁ h₂ ⋙ ιZ X T₂ ≅ ιZ Y T₁ ⋙ F :=
   Iso.refl _
+
+/-- The components of `liftZCompιZ` are identities. -/
+theorem liftZCompιZ_hom_app (F : D B S hS Y ⥤ D B S hS X)
+    (h₁ : ∀ E : DqcZ Y T₁, QcohDerived B S hS X (F.obj ((ιZ Y T₁).obj E)))
+    (h₂ : ∀ E : DqcZ Y T₁, CohomologySupportedOn B S hS X.1 X.2 T₂ (F.obj ((ιZ Y T₁).obj E)))
+    (E : DqcZ Y T₁) : (liftZCompιZ F h₁ h₂).hom.app E = 𝟙 (F.obj ((ιZ Y T₁).obj E)) :=
+  rfl
+
+/-- The components of the inverse of `liftZCompιZ` are identities. -/
+theorem liftZCompιZ_inv_app (F : D B S hS Y ⥤ D B S hS X)
+    (h₁ : ∀ E : DqcZ Y T₁, QcohDerived B S hS X (F.obj ((ιZ Y T₁).obj E)))
+    (h₂ : ∀ E : DqcZ Y T₁, CohomologySupportedOn B S hS X.1 X.2 T₂ (F.obj ((ιZ Y T₁).obj E)))
+    (E : DqcZ Y T₁) : (liftZCompιZ F h₁ h₂).inv.app E = 𝟙 (F.obj ((ιZ Y T₁).obj E)) :=
+  rfl
 
 end Lift
 
@@ -532,23 +574,45 @@ theorem push_supported {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hW : IsClosed
   exact (AlgebraicGeometry.Space.isClosedUnderIsomorphisms_cohomologySupportedOn X _).of_iso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm h
 
+/-- `Rj_*` sends `D_{qc,|j|⁻¹ W}(U)` into `D_qc(X)` (Stacks 08FA (1)). -/
+theorem qcohDerived_push_ιZ_obj (hjqc : IsQuasiCompact B S hS j.hom)
+    (hjqs : IsQuasiSeparated B S hS j.hom) (E : DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W)) :
+    QcohDerived B S hS X ((push j).obj ((ιZ U _).obj E)) :=
+  AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc hjqs _
+    E.obj.property
+
+/-- `Rj_*` sends `D_{qc,|j|⁻¹ W}(U)` to complexes with cohomology supported on `W`
+(`push_supported`). -/
+theorem cohomologySupportedOn_push_ιZ_obj (hW : IsClosed W)
+    (E : DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W)) :
+    CohomologySupportedOn B S hS X.1 X.2 W ((push j).obj ((ιZ U _).obj E)) :=
+  push_supported W j hW E.property
+
+/-- `Lj^*` sends `D_{qc,W}(X)` into `D_qc(U)` (Stacks 08F4). -/
+theorem qcohDerived_pull_ιZ_obj (E : DqcZ X W) :
+    QcohDerived B S hS U ((pull j).obj ((ιZ X W).obj E)) :=
+  AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j E.obj.obj
+    E.obj.property
+
+/-- `Lj^*` sends `D_{qc,W}(X)` to complexes with cohomology supported on `|j|⁻¹ W`
+(Stacks 08GF). -/
+theorem cohomologySupportedOn_pull_ιZ_obj (E : DqcZ X W) :
+    CohomologySupportedOn B S hS U.1 U.2 (pointsMap B S hS U.1 j.hom ⁻¹' W)
+      ((pull j).obj ((ιZ X W).obj E)) :=
+  AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback j E.obj.obj
+    E.property
+
 /-- `Rj_* : D_{qc,|j|⁻¹ W}(U) ⥤ D_{qc,W}(X)` for `j` quasi-compact and quasi-separated and `W`
 closed (Stacks 08FA (1), 0AFJ). -/
 def pushZ (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B S hS j.hom)
     (hW : IsClosed W) :
     DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W) ⥤ DqcZ X W :=
-  liftZ (push j) (fun E => AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j
-    hjqc hjqs _ E.obj.property)
-    (fun E => push_supported W j hW E.property)
+  liftZ (push j) (qcohDerived_push_ιZ_obj j W hjqc hjqs) (cohomologySupportedOn_push_ιZ_obj j W hW)
 
 /-- `Lj^* : D_{qc,W}(X) ⥤ D_{qc,|j|⁻¹ W}(U)` (Stacks 08F4 and 08GF; GL26 Lemma A.2,
 `lem:support_for_pullback`). -/
 def pullZ : DqcZ X W ⥤ DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W) :=
-  liftZ (pull j) (fun E =>
-    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j E.obj.obj
-    E.obj.property)
-    (fun E => AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback j
-      E.obj.obj E.property)
+  liftZ (pull j) (qcohDerived_pull_ιZ_obj j W) (cohomologySupportedOn_pull_ιZ_obj j W)
 
 instance instCommShiftPushZ (hjqc : IsQuasiCompact B S hS j.hom)
     (hjqs : IsQuasiSeparated B S hS j.hom) (hW : IsClosed W) :
@@ -576,7 +640,7 @@ def pullPushZAdj (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B
 /-- The inclusion `D_{qc,W ∩ T}(X) ⥤ D_{qc,W}(X)`. -/
 def inclZ (T : Set (points B S hS X.1)) : DqcZ X (W ∩ T) ⥤ DqcZ X W :=
   (quasicoherentDerivedSupportedOn X W).lift (quasicoherentDerivedSupportedOn X (W ∩ T)).ι
-    (fun E i => (E.property i).trans Set.inter_subset_left)
+    (fun E i ↦ (E.property i).trans Set.inter_subset_left)
 
 /-- The inclusion commutes with shifts. -/
 instance instCommShiftInclZ (T : Set (points B S hS X.1)) : (inclZ W T).CommShift ℤ :=
@@ -641,7 +705,7 @@ theorem isZero_pullZ_inclZ
   refine IsZero.of_full_of_faithful_of_isZero (ιZ U _) _ ?_
   exact AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint j _ E.obj.obj
     E.property
-    (Set.disjoint_left.2 fun x hx hx' => hx'.2 hx)
+    (Set.disjoint_left.2 fun x hx hx' ↦ hx'.2 hx)
 
 /-- **The kernel of `Lj^*` on `D_{qc,W}(X)` is `D_{qc,W ∖ |U|}(X)`**: an object of `D_{qc,W}(X)`
 whose restriction to `U` vanishes is supported on `W ∖ |U|` (Stacks 08GF, 04K5, through the
@@ -651,14 +715,9 @@ theorem exists_inclZ_of_isZero_pullZ
     (hE : IsZero ((pullZ j W).obj E)) :
     ∃ Y : DqcZ X (W ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ),
       Nonempty (E ≅ (inclZ W _).obj Y) := by
-  have hét := isEtale_of_isOpenImmersion B S hS hj
-  have h0 : IsZero ((pull j).obj E.obj.obj) := (ιZ U _).map_isZero hE
-  have h1 : IsZero ((etaleModulePullback.{u, u} B S hS j hét).mapDerivedCategory.obj E.obj.obj) :=
-    h0.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS j hét).app _).symm
-  have h2 :=
-    (AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS)
-    j hét _ h1
-  exact ⟨⟨E.obj, fun i => Set.subset_inter (E.property i) (h2 i)⟩, ⟨Iso.refl _⟩⟩
+  have h := cohomologySupportedOn_compl_range_of_isZero_pull j
+    (isEtale_of_isOpenImmersion B S hS hj) E.obj.obj ((ιZ U _).map_isZero hE)
+  exact ⟨⟨E.obj, fun i ↦ Set.subset_inter (E.property i) (h i)⟩, ⟨Iso.refl _⟩⟩
 
 end Properties
 
@@ -693,6 +752,47 @@ theorem isTriangulated_rightAdjoint_of_isLeftAdjoint (F : C ⥤ D) [F.CommShift 
   have := (Adjunction.ofIsLeftAdjoint F).commShift_of_leftAdjoint ℤ
   (Adjunction.ofIsLeftAdjoint F).isTriangulated_rightAdjoint
 
+/-- **A recollement from a Bousfield localization** (Krause, *Localization theory for triangulated
+categories*, §4; Gao–Psaroudakis, Lemma 2.2; GL26, proof of Lemma A.4).  Let `i^* ⊣ i_*` be exact
+functors with `i_*` fully faithful and a left adjoint, and `j_!` an exact fully faithful functor
+whose essential image is the kernel of `i^*`.  Then `i^*`, `i_*` and `j_!` are the functors of
+these names in a recollement. -/
+theorem exists_recollement_of_essImage_eq_kernel {K : Type (u + 1)} [Category.{u + 1} K]
+    [HasZeroObject K] [Preadditive K] [HasShift K ℤ] [∀ n : ℤ, (shiftFunctor K n).Additive]
+    [Pretriangulated K] [IsTriangulated C] [IsTriangulated D] [IsTriangulated K]
+    {iS : C ⥤ D} {iL : D ⥤ C} {jSh : K ⥤ C} [iS.CommShift ℤ] [iL.CommShift ℤ]
+    [jSh.CommShift ℤ] [iS.IsTriangulated] [iL.IsTriangulated] [jSh.IsTriangulated]
+    [iL.Full] [iL.Faithful] [jSh.Full] [jSh.Faithful] [iL.IsLeftAdjoint]
+    (a : iS ⊣ iL) (hker : jSh.essImage = iS.kernel) :
+    ∃ R : Recollement D C K, R.iStar = iS ∧ R.iLower = iL ∧ R.jShriek = jSh := by
+  let := (Adjunction.ofIsLeftAdjoint iL).rightAdjointCommShift ℤ
+  have := isTriangulated_rightAdjoint_of_isLeftAdjoint iL
+  have : jSh.IsLeftAdjoint := a.isLeftAdjoint_of_essImage_eq_kernel hker
+  let := (Adjunction.ofIsLeftAdjoint jSh).rightAdjointCommShift ℤ
+  have := isTriangulated_rightAdjoint_of_isLeftAdjoint jSh
+  have : jSh.rightAdjoint.IsLeftAdjoint :=
+    a.isLeftAdjoint_of_essImage_eq_kernel_of_adjunction hker (Adjunction.ofIsLeftAdjoint jSh)
+  let := (Adjunction.ofIsLeftAdjoint jSh.rightAdjoint).rightAdjointCommShift ℤ
+  have := isTriangulated_rightAdjoint_of_isLeftAdjoint jSh.rightAdjoint
+  let R : Data D C K :=
+    { iStar := iS
+      iLower := iL
+      iShriek := iL.rightAdjoint
+      jShriek := jSh
+      jStar := jSh.rightAdjoint
+      jUpper := jSh.rightAdjoint.rightAdjoint
+      iStarAdj := a
+      iLowerAdj := Adjunction.ofIsLeftAdjoint iL
+      jShriekAdj := Adjunction.ofIsLeftAdjoint jSh
+      jStarAdj := Adjunction.ofIsLeftAdjoint jSh.rightAdjoint
+      mem_essImage_of_isZero := fun X hX ↦ by
+        obtain ⟨Y, ⟨e⟩⟩ : jSh.essImage X := hker ▸ hX
+        exact ⟨Y, ⟨e.symm⟩⟩
+      isZero_iStar_jShriek := fun Y ↦ by
+        have h : iS.kernel (jSh.obj Y) := hker ▸ jSh.obj_mem_essImage Y
+        exact h }
+  exact ⟨R.toRecollement, rfl, rfl, rfl⟩
+
 end Brown
 
 /-! ### Local smallness -/
@@ -711,6 +811,41 @@ section LemmaA4
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
+
+/-- **`Rj_* : D_{qc,|j|⁻¹ W}(U) ⥤ D_{qc,W}(X)` has a right adjoint**, for a quasi-compact and
+quasi-separated morphism `j` into a quasi-compact quasi-separated `X` and `W` closed with
+quasi-compact complement, by Brown representability (Stacks 0A8G): `D_{qc,|j|⁻¹ W}(U)` is
+compactly generated by a perfect object (Stacks 0AEC, 0AED), and `Rj_*` preserves coproducts because
+`Lj^*` preserves the compactness of a generator (Stacks 08H6, 0AED). -/
+theorem isLeftAdjoint_pushZ {U X : AlgebraicSpaces B S hS}
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
+    (j : U ⟶ X) (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B S hS j.hom)
+    (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ) :
+    (pushZ j W hjqc hjqs hW).IsLeftAdjoint := by
+  have hUqc : IsQuasiCompactSpace B S hS U.1 :=
+    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X.2 hXqc j.hom hjqc
+  have hUqs : IsQuasiSeparatedSpace U :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal U.2 hXqs hjqs
+  let WU := pointsMap B S hS U.1 j.hom ⁻¹' W
+  have hWU : IsClosed WU := hW.preimage (continuous_pointsMap B S hS j.hom)
+  have hWUc : _root_.IsCompact WUᶜ :=
+    AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j hUqc hXqs W hW hWc
+  obtain ⟨PU, -, hPUc, hPUg⟩ := exists_perfect_compact_generator U hUqc hUqs WU hWU hWUc
+  obtain ⟨PX, hPXp, hPXc, hPXg⟩ := exists_perfect_compact_generator X hXqc hXqs W hW hWc
+  have : LocallySmall.{u} (DqcZ U WU) := locallySmall_dqcZ U WU
+  have : LocallySmall.{u} (DqcZ X W) := locallySmall_dqcZ X W
+  have : HasCoproducts.{u} (DqcZ U WU) := hasCoproducts U WU hWU
+  have : HasCoproducts.{u} (DqcZ X W) := hasCoproducts X W hW
+  have : (pullZ j W).Additive := Functor.IsTriangulated.instAdditive _
+  have : (pushZ j W hjqc hjqs hW).Additive := Functor.IsTriangulated.instAdditive _
+  exact isLeftAdjoint_of_brown _
+    (CategoryTheory.Pretriangulated.preservesCoproducts_of_isCompactObject_map
+      (pullPushZAdj j W hjqc hjqs hW) PX
+      ((CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff PX).2 hPXg) hPXc
+      ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported U hUqc hUqs WU hWU hWUc
+        _).2 (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback j _ hPXp)))
+    PU hPUc hPUg
 
 /-- **Lemma A.4** (`lem:spacey_recollement`), the recollement with supports, over algebraic spaces.
 Let `X` be a quasi-compact quasi-separated algebraic space, `j : U ⟶ X` a quasi-compact open
@@ -760,8 +895,8 @@ right=30, from=1-5, to=1-3] \arrow["{i^\ast}", shift left=3, bend left=30, from=
 @[paper GL26 "lem:spacey_recollement"]
 theorem exists_recollement_dqcZ_of_isOpenImmersion
     {U X : AlgebraicSpaces B S hS}
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ) :
     ∃ R : Recollement (DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W)) (DqcZ X W)
@@ -770,80 +905,27 @@ theorem exists_recollement_dqcZ_of_isOpenImmersion
       Nonempty (R.iStar ⋙ ιZ U _ ≅ ιZ X W ⋙ pull j) ∧
       Nonempty (R.jShriek ⋙ ιZ X W ≅ ιZ X _) := by
   have hjqs := isQuasiSeparated_of_isOpenImmersion j hj
-  have hUqc : IsQuasiCompactSpace B S hS U.1 :=
-    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X.2 hXqc j.hom hjqc
-  have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ U.2 hXqs hjqs
-  let WU := pointsMap B S hS U.1 j.hom ⁻¹' W
   let T := (Set.range (pointsMap B S hS U.1 j.hom))ᶜ
-  have hWU : IsClosed WU := hW.preimage (continuous_pointsMap B S hS j.hom)
-  have hWUc : _root_.IsCompact WUᶜ :=
-    AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j hUqc hXqs W hW hWc
-  have gU := exists_perfect_compact_generator U hUqc hZ hUqs WU hWU hWUc
-  have gX := exists_perfect_compact_generator X hXqc hZ hXqs W hW hWc
-  let PU := gU.choose
-  have hPU := gU.choose_spec
-  let PX := gX.choose
-  have hPX := gX.choose_spec
-  have hPUc : IsCompactObject.{u} PU := hPU.2.1
-  have hPUg : IsZeroDetecting PU := hPU.2.2
-  have hPXp := hPX.1
-  have hPXc : IsCompactObject.{u} PX := hPX.2.1
-  have hPXg : IsZeroDetecting PX := hPX.2.2
-  have : LocallySmall.{u} (DqcZ U WU) := locallySmall_dqcZ U WU
-  have : LocallySmall.{u} (DqcZ X W) := locallySmall_dqcZ X W
-  have : HasCoproducts.{u} (DqcZ U WU) := hasCoproducts U WU hWU
-  have : HasCoproducts.{u} (DqcZ X W) := hasCoproducts X W hW
-  -- `i^* ⊣ i_*` is `Lj^* ⊣ Rj_*`
-  let iL := pushZ j W hjqc hjqs hW
-  let iS := pullZ j W
-  let a₁ : iS ⊣ iL := pullPushZAdj j W hjqc hjqs hW
-  have hff : iL.FullyFaithful := pushZFullyFaithful j W hj hjqc hW
-  have := hff.full
-  have := hff.faithful
-  have : iS.Additive := Functor.IsTriangulated.instAdditive iS
-  have : iL.Additive := Functor.IsTriangulated.instAdditive iL
-  -- `i^! = j^!_W`, by Brown representability
-  have hiL : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) iL :=
-    CategoryTheory.Pretriangulated.preservesCoproducts_of_isCompactObject_map a₁ PX
-      ((CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff PX).2 hPXg) hPXc
-      ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported U hUqc hUqs WU hWU hWUc
-        _).2 (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback j _ hPXp))
-  have : iL.IsLeftAdjoint := isLeftAdjoint_of_brown iL hiL PU hPUc hPUg
-  let := (Adjunction.ofIsLeftAdjoint iL).rightAdjointCommShift ℤ
-  have := isTriangulated_rightAdjoint_of_isLeftAdjoint iL
+  -- `i^* ⊣ i_*` is `Lj^* ⊣ Rj_*`, and `i^! = j^!_W` exists by Brown representability
+  have := (pushZFullyFaithful j W hj hjqc hW).full
+  have := (pushZFullyFaithful j W hj hjqc hW).faithful
+  have := isLeftAdjoint_pushZ hXqc hXqs j hjqc hjqs W hW hWc
   -- `j_!` is the inclusion of the kernel of `Lj^*`; `j^* = i^!` and `j_* = i^*` are its adjoints
-  let jSh := inclZ W T
   have := (inclZFullyFaithful W T).full
   have := (inclZFullyFaithful W T).faithful
-  have : jSh.Additive := Functor.IsTriangulated.instAdditive jSh
-  have hker : jSh.essImage = iS.kernel := le_antisymm
-    (fun E ⟨N, ⟨e⟩⟩ ↦ (isZero_pullZ_inclZ j W N).of_iso (iS.mapIso e.symm))
+  have hker : (inclZ W T).essImage = (pullZ j W).kernel := le_antisymm
+    (fun E ⟨N, ⟨e⟩⟩ ↦ (isZero_pullZ_inclZ j W N).of_iso ((pullZ j W).mapIso e.symm))
     fun E hE ↦ let ⟨N, ⟨e⟩⟩ := exists_inclZ_of_isZero_pullZ j W hj E hE
       ⟨N, ⟨e.symm⟩⟩
-  have : jSh.IsLeftAdjoint := a₁.isLeftAdjoint_of_essImage_eq_kernel hker
-  let := (Adjunction.ofIsLeftAdjoint jSh).rightAdjointCommShift ℤ
-  have := isTriangulated_rightAdjoint_of_isLeftAdjoint jSh
-  let jSt := jSh.rightAdjoint
-  let b₁ : jSh ⊣ jSt := Adjunction.ofIsLeftAdjoint jSh
-  have : jSt.Additive := Functor.IsTriangulated.instAdditive jSt
-  have : jSt.IsLeftAdjoint := a₁.isLeftAdjoint_of_essImage_eq_kernel_of_adjunction hker b₁
-  let := (Adjunction.ofIsLeftAdjoint jSt).rightAdjointCommShift ℤ
-  have := isTriangulated_rightAdjoint_of_isLeftAdjoint jSt
-  let R : Data (DqcZ U WU) (DqcZ X W) (DqcZ X (W ∩ T)) :=
-    { iStar := iS
-      iLower := iL
-      iShriek := iL.rightAdjoint
-      jShriek := jSh
-      jStar := jSt
-      jUpper := jSt.rightAdjoint
-      iStarAdj := a₁
-      iLowerAdj := Adjunction.ofIsLeftAdjoint iL
-      jShriekAdj := b₁
-      jStarAdj := Adjunction.ofIsLeftAdjoint jSt
-      mem_essImage_of_isZero := exists_inclZ_of_isZero_pullZ j W hj
-      isZero_iStar_jShriek := isZero_pullZ_inclZ j W }
-  exact ⟨R.toRecollement, ⟨liftZCompιZ _ _ _⟩, ⟨liftZCompιZ _ _ _⟩, ⟨Iso.refl _⟩⟩
+  obtain ⟨R, h₁, h₂, h₃⟩ :=
+    exists_recollement_of_essImage_eq_kernel (pullPushZAdj j W hjqc hjqs hW) hker
+  refine ⟨R, ?_, ?_, ?_⟩
+  · rw [h₂]
+    exact ⟨liftZCompιZ _ _ _⟩
+  · rw [h₁]
+    exact ⟨liftZCompιZ _ _ _⟩
+  · rw [h₃]
+    exact ⟨Iso.refl _⟩
 
 end LemmaA4
 
@@ -868,7 +950,7 @@ theorem isLE_isGE_rightAdjoint_of_equivalence {F : C ⥤ D} {G : D ⥤ C} (adj :
     (hge : ∀ (X : C) (n : ℤ), t₁.IsGE X n → t₂.IsGE (F.obj X) n) (Y : D) (n : ℤ) :
     (t₂.IsLE Y n → t₁.IsLE (G.obj Y) n) ∧ (t₂.IsGE Y n → t₁.IsGE (G.obj Y) n) := by
   have hGff : G.FullyFaithful := adj.fullyFaithfulROfIsIsoCounit
-  refine ⟨fun hY => ?_, fun hY => ?_⟩
+  refine ⟨fun hY ↦ ?_, fun hY ↦ ?_⟩
   · rw [t₁.isLE_iff_orthogonal n (n + 1) rfl]
     intro Z f hZ
     have hFZ := hge Z (n + 1) hZ
@@ -902,8 +984,7 @@ theorem isIso_pullPushAdj_unit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   rw [e] at h
   have : IsIso ((push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E)) :=
     ((push f).mapIso ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).app E)).isIso_hom
-  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _
-    ((push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E)) this h
+  exact (isIso_comp_right_iff _ _).1 h
 
 /-- The counit of `Lf^* ⊣ Rf_*` is an isomorphism followed by the counit of `(f^*)_D ⊣ Rf_*`. -/
 theorem isIso_pullPushAdj_counit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -916,8 +997,7 @@ theorem isIso_pullPushAdj_counit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X
   rw [e] at h
   have : IsIso ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).inv.app ((push f).obj F)) :=
     ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).app ((push f).obj F)).isIso_inv
-  exact @IsIso.of_isIso_comp_left _ _ _ _ _
-    ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).inv.app ((push f).obj F)) _ this h
+  exact (isIso_comp_left_iff _ _).1 h
 
 end LemmaA6
 
@@ -936,17 +1016,13 @@ theorem pullPushZAdj_unit_app {U X : AlgebraicSpaces B S hS}
       (pullPushAdj j).unit.app ((ιZ X W).obj E) := by
   have h := Adjunction.map_restrictFullyFaithful_unit_app (pullPushAdj j) (fullyFaithfulιZ X W)
     (fullyFaithfulιZ U _)
-    (liftZCompιZ (pull j) (fun E =>
-      AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j
-      E.obj.obj E.obj.property)
-      (fun E => AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback j
-        E.obj.obj E.property)).symm
-    (liftZCompιZ (push j) (fun E => AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj
-      B S hS j hjqc hjqs _ E.obj.property)
-      (fun E => push_supported W j hW E.property)).symm E
+    (liftZCompιZ (pull j) (qcohDerived_pull_ιZ_obj j W)
+      (cohomologySupportedOn_pull_ιZ_obj j W)).symm
+    (liftZCompιZ (push j) (qcohDerived_push_ιZ_obj j W hjqc hjqs)
+      (cohomologySupportedOn_push_ιZ_obj j W hW)).symm E
   refine h.trans ?_
-  erw [CategoryTheory.Functor.map_id, Category.id_comp]
-  exact Category.comp_id _
+  dsimp only [Iso.symm_hom, liftZCompιZ_inv_app, Functor.comp_obj, ιZ_obj_liftZ_obj]
+  simp only [CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-- The counit of the restricted adjunction `Lj^* ⊣ Rj_*` is the counit of `Lj^* ⊣ Rj_*`. -/
 theorem pullPushZAdj_counit_app {U X : AlgebraicSpaces B S hS}
@@ -957,17 +1033,13 @@ theorem pullPushZAdj_counit_app {U X : AlgebraicSpaces B S hS}
       (pullPushAdj j).counit.app ((ιZ U _).obj F) := by
   have h := Adjunction.map_restrictFullyFaithful_counit_app (pullPushAdj j) (fullyFaithfulιZ X W)
     (fullyFaithfulιZ U _)
-    (liftZCompιZ (pull j) (fun E =>
-      AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j
-      E.obj.obj E.obj.property)
-      (fun E => AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback j
-        E.obj.obj E.property)).symm
-    (liftZCompιZ (push j) (fun E => AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj
-      B S hS j hjqc hjqs _ E.obj.property)
-      (fun E => push_supported W j hW E.property)).symm F
+    (liftZCompιZ (pull j) (qcohDerived_pull_ιZ_obj j W)
+      (cohomologySupportedOn_pull_ιZ_obj j W)).symm
+    (liftZCompιZ (push j) (qcohDerived_push_ιZ_obj j W hjqc hjqs)
+      (cohomologySupportedOn_push_ιZ_obj j W hW)).symm F
   refine h.trans ?_
-  erw [CategoryTheory.Functor.map_id, Category.id_comp]
-  exact Category.id_comp _
+  dsimp only [Iso.symm_inv, liftZCompιZ_hom_app, Functor.comp_obj, ιZ_obj_liftZ_obj]
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp]
 
 end LemmaA6Main
 
@@ -984,24 +1056,27 @@ variable {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 /-- The étale morphism of an elementary distinguished square of quasi-compact quasi-separated
 spaces is quasi-compact (Stacks 073B (1)). -/
 theorem isQuasiCompact_edsEtaleMap
-    (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hVqc : IsQuasiCompactSpace B S hS V) :
+    (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
+    (hXqs : IsQuasiSeparatedSpace X) (hVqc : IsQuasiCompactSpace B S hS V) :
     IsQuasiCompact B S hS (edsEtaleHom B S hS hsq).hom :=
-  (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs hVqc
+  (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    hXqs hVqc
     (edsEtaleHom B S hS hsq).hom
 
 /-- The étale morphism of an elementary distinguished square with quasi-separated source is
 quasi-separated (Stacks 073B (2)). -/
 theorem isQuasiSeparated_edsEtaleMap
-    (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V) :
+    (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
+    (hVqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal V) :
     IsQuasiSeparated B S hS (edsEtaleHom B S hS hsq).hom :=
-  (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+  (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
+    B.contains_terminal
     hsq.isAlgebraicSpace hVqs (edsEtaleHom B S hS hsq).hom
 
 variable (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
-  (hZ : B.Contains (⊤_ Scheme.{u})) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
+  (hXqs : IsQuasiSeparatedSpace X)
+  (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
+    B.contains_terminal V)
   (W : Set (points B S hS X.1)) (hW : IsClosed W)
 
 /-- The preimage `|f|⁻¹ W ⊆ |V|` of `W ⊆ |X|` under the étale morphism of the square. -/
@@ -1012,16 +1087,51 @@ abbrev edsW (W : Set (points B S hS X.1)) : Set (points B S hS (edsEtale B S hS 
 étale morphism `f : V ⟶ X` of an elementary distinguished square. -/
 abbrev edsAdj :=
   pullPushZAdj (edsEtaleHom B S hS hsq) W
-    (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-    (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW
+    (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+    (isQuasiSeparated_edsEtaleMap hsq hVqs) hW
+
+/-- The unit of the restricted adjunction `Lf^* ⊣ Rf_*` of an elementary distinguished square is
+invertible for `W ⊆ |X| ∖ |U|` (Stacks 08GG (1)(a)). -/
+theorem isIso_edsAdj_unit_app
+    (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ) (E : DqcZ X W) :
+    IsIso ((edsAdj hsq hXqs hVqc hVqs W hW).unit.app E) := by
+  let f := edsEtaleHom B S hS hsq
+  have hét := isEtale_edsEtaleHom B S hS hsq
+  have h₁ : IsIso ((etaleDerivedModuleAdjunction B S hS f hét).unit.app E.obj.obj) :=
+    (AlgebraicGeometry.Space.isIso_unit_derivedRestrict_of_cohomologySupportedOn B S hS) hsq
+      (etaleDerivedModuleAdjunction B S hS f hét) E.obj.obj
+      (fun i ↦ (E.property i).trans hWZ)
+  have : IsIso ((ιZ X W).map ((edsAdj hsq hXqs hVqc hVqs W hW).unit.app E)) := by
+    rw [pullPushZAdj_unit_app f W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+      (isQuasiSeparated_edsEtaleMap hsq hVqs) hW E]
+    exact isIso_pullPushAdj_unit_app f hét E.obj.obj h₁
+  exact isIso_of_fully_faithful (ιZ X W) _
+
+/-- The counit of the restricted adjunction `Lf^* ⊣ Rf_*` of an elementary distinguished square is
+invertible for `W ⊆ |X| ∖ |U|` (Stacks 08GG (2)(b)). -/
+theorem isIso_edsAdj_counit_app
+    (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ)
+    (F : DqcZ (edsEtale B S hS hsq) (edsW hsq W)) :
+    IsIso ((edsAdj hsq hXqs hVqc hVqs W hW).counit.app F) := by
+  let f := edsEtaleHom B S hS hsq
+  have hét := isEtale_edsEtaleHom B S hS hsq
+  have h₁ : IsIso ((etaleDerivedModuleAdjunction B S hS f hét).counit.app F.obj.obj) :=
+    (AlgebraicGeometry.Space.isIso_counit_derivedPushforward_of_cohomologySupportedOn B S hS) hsq
+      (etaleDerivedModuleAdjunction B S hS f hét) F.obj.obj
+      (fun i ↦ (F.property i).trans (Set.preimage_mono hWZ))
+  have : IsIso ((ιZ _ _).map ((edsAdj hsq hXqs hVqc hVqs W hW).counit.app F)) := by
+    rw [pullPushZAdj_counit_app f W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+      (isQuasiSeparated_edsEtaleMap hsq hVqs) hW F]
+    exact isIso_pullPushAdj_counit_app f hét F.obj.obj h₁
+  exact isIso_of_fully_faithful (ιZ _ _) _
 
 /-- Lemma A.6 in elementary form: the unit and counit of the restricted adjunction
 `Lf^* ⊣ Rf_*` are invertible, and both functors preserve `D^{≤ n}` and `D^{≥ n}` of the standard
 `t`-structures.  `isIso_edsAdj_unit_counit_and_tExact` packages it. -/
 theorem isIso_edsAdj_unit_counit_and_preserves_isLE_isGE (hWZ : W ⊆ (Set.range (pointsMap B S hS
     Uo.toFunctor Uo.ι))ᶜ) :
-    IsIso (edsAdj hsq hZ hXqs hVqc hVqs W hW).unit ∧
-      IsIso (edsAdj hsq hZ hXqs hVqc hVqs W hW).counit ∧
+    IsIso (edsAdj hsq hXqs hVqc hVqs W hW).unit ∧
+      IsIso (edsAdj hsq hXqs hVqc hVqs W hW).counit ∧
       (∀ (E : DqcZ X W) (n : ℤ), ((standardTStructure X W).IsLE E n →
         (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsLE
           ((pullZ (edsEtaleHom B S hS hsq) W).obj E) n) ∧
@@ -1031,56 +1141,65 @@ theorem isIso_edsAdj_unit_counit_and_preserves_isLE_isGE (hWZ : W ⊆ (Set.range
       ∀ (F : DqcZ (edsEtale B S hS hsq) (edsW hsq W)) (n : ℤ),
         ((standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsLE F n →
           (standardTStructure X W).IsLE ((pushZ (edsEtaleHom B S hS hsq) W
-            (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-            (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) n) ∧
+            (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+            (isQuasiSeparated_edsEtaleMap hsq hVqs) hW).obj F) n) ∧
         ((standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsGE F n →
           (standardTStructure X W).IsGE ((pushZ (edsEtaleHom B S hS hsq) W
-            (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-            (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) n) := by
+            (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+            (isQuasiSeparated_edsEtaleMap hsq hVqs) hW).obj F) n) := by
   let f := edsEtaleHom B S hS hsq
-  have hfqc := isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc
-  have hfqs := isQuasiSeparated_edsEtaleMap hsq hZ hVqs
-  let adj := edsAdj hsq hZ hXqs hVqc hVqs W hW
+  have hfqc := isQuasiCompact_edsEtaleMap hsq hXqs hVqc
+  have hfqs := isQuasiSeparated_edsEtaleMap hsq hVqs
+  let adj := edsAdj hsq hXqs hVqc hVqs W hW
   have hét := isEtale_edsEtaleHom B S hS hsq
   -- the unit and the counit are invertible (Stacks 08GG (1)(a), (2)(b))
-  have hunit : ∀ E, IsIso (adj.unit.app E) := fun E => by
-    have h₁ : IsIso ((etaleDerivedModuleAdjunction B S hS f hét).unit.app E.obj.obj) :=
-      (AlgebraicGeometry.Space.isIso_unit_derivedRestrict_of_cohomologySupportedOn B S hS) hsq
-        (etaleDerivedModuleAdjunction B S hS f hét) E.obj.obj
-        (fun i => (E.property i).trans hWZ)
-    have h₂ := isIso_pullPushAdj_unit_app f hét E.obj.obj h₁
-    have h₃ := pullPushZAdj_unit_app f W hfqc hfqs hW E
-    have : IsIso ((ιZ X W).map (adj.unit.app E)) := by
-      rw [h₃]; exact h₂
-    exact isIso_of_fully_faithful (ιZ X W) _
-  have hcounit : ∀ F, IsIso (adj.counit.app F) := fun F => by
-    have h₁ : IsIso ((etaleDerivedModuleAdjunction B S hS f hét).counit.app F.obj.obj) :=
-      (AlgebraicGeometry.Space.isIso_counit_derivedPushforward_of_cohomologySupportedOn B S hS) hsq
-        (etaleDerivedModuleAdjunction B S hS f hét) F.obj.obj
-        (fun i => (F.property i).trans (Set.preimage_mono hWZ))
-    have h₂ := isIso_pullPushAdj_counit_app f hét F.obj.obj h₁
-    have h₃ := pullPushZAdj_counit_app f W hfqc hfqs hW F
-    have : IsIso ((ιZ _ _).map (adj.counit.app F)) := by
-      rw [h₃]; exact h₂
-    exact isIso_of_fully_faithful (ιZ _ _) _
+  have := isIso_edsAdj_unit_app hsq hXqs hVqc hVqs W hW hWZ
+  have := isIso_edsAdj_counit_app hsq hXqs hVqc hVqs W hW hWZ
   have : IsIso adj.unit := NatIso.isIso_of_isIso_app _
   have : IsIso adj.counit := NatIso.isIso_of_isIso_app _
   -- `Lf^*` is `t`-exact: `f` is étale
   have hle : ∀ (E : DqcZ X W) (n : ℤ), (standardTStructure X W).IsLE E n →
       (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsLE ((pullZ f W).obj E) n :=
-    fun E n hE => by
+    fun E n hE ↦ by
       rw [standardTStructure_isLE_iff, DerivedCategory.isLE_iff] at hE ⊢
-      exact fun i hi => isZero_homology_pull_of_isEtale f hét _ i (hE i hi)
+      exact fun i hi ↦ isZero_homology_pull_of_isEtale f hét _ i (hE i hi)
   have hge : ∀ (E : DqcZ X W) (n : ℤ), (standardTStructure X W).IsGE E n →
       (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsGE ((pullZ f W).obj E) n :=
-    fun E n hE => by
+    fun E n hE ↦ by
       rw [standardTStructure_isGE_iff, DerivedCategory.isGE_iff] at hE ⊢
-      exact fun i hi => isZero_homology_pull_of_isEtale f hét _ i (hE i hi)
+      exact fun i hi ↦ isZero_homology_pull_of_isEtale f hét _ i (hE i hi)
   -- `Rf_*` is `t`-exact: it is an inverse of `Lf^*`
   have : (pullZ f W).Additive := Functor.IsTriangulated.instAdditive _
   have : (pushZ f W hfqc hfqs hW).Additive := Functor.IsTriangulated.instAdditive _
   have hG := isLE_isGE_rightAdjoint_of_equivalence _ _ adj hle hge
-  exact ⟨inferInstance, inferInstance, fun E n => ⟨hle E n, hge E n⟩, hG⟩
+  exact ⟨inferInstance, inferInstance, fun E n ↦ ⟨hle E n, hge E n⟩, hG⟩
+
+include hXqs hVqc hVqs hW in
+/-- The equivalence of GL26 Lemma A.6 (`lem:etale_nbhd_preferred_class_equivalences`) as an
+equivalence of triangulated categories: for `W ⊆ |X| ∖ |U|` closed there is a triangulated
+equivalence `e` between `D_{qc,W}(X)` and `D_{qc,|f|⁻¹ W}(V)` such that `e(E)` lies in `D^{≤ n}` iff
+`E` does. -/
+theorem exists_triangulatedEquivalence_edsW
+    (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ) :
+    ∃ (e : DqcZ X W ≌ DqcZ (edsEtale B S hS hsq) (edsW hsq W)) (_ : e.functor.CommShift ℤ)
+      (_ : e.inverse.CommShift ℤ), e.functor.Additive ∧ e.functor.IsTriangulated ∧
+      e.inverse.IsTriangulated ∧ ∀ (E : DqcZ X W) (n : ℤ),
+        (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).le n (e.functor.obj E) ↔
+          (standardTStructure X W).le n E := by
+  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE hsq hXqs hVqc hVqs W hW hWZ
+  let adj := edsAdj hsq hXqs hVqc hVqs W hW
+  have := hA6.1
+  have := hA6.2.1
+  refine ⟨adj.toEquivalence, instCommShiftPullZ (edsEtaleHom B S hS hsq) W,
+    instCommShiftPushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+      (isQuasiSeparated_edsEtaleMap hsq hVqs) hW,
+    Functor.IsTriangulated.instAdditive (pullZ (edsEtaleHom B S hS hsq) W),
+    pullZ_isTriangulated (edsEtaleHom B S hS hsq) W,
+    pushZ_isTriangulated (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+      (isQuasiSeparated_edsEtaleMap hsq hVqs) hW, fun E n ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩
+  · exact ((standardTStructure X W).le n).prop_of_iso (asIso (adj.unit.app E)).symm
+      ((hA6.2.2.2 _ n).1 ⟨h⟩).le
+  · exact ((hA6.2.2.1 E n).1 ⟨h⟩).le
 
 /-- **Lemma A.6** (`lem:etale_nbhd_preferred_class_equivalences`), clause (1), over algebraic
 spaces.  Let `(U ⊆ X, f : V ⟶ X)` be an elementary distinguished square (Stacks 08GM) with `X`
@@ -1100,23 +1219,23 @@ $D_{\operatorname{qc},W}(X)$ -/
 @[paper GL26 "lem:etale_nbhd_preferred_class_equivalences" "(1)"]
 theorem isIso_edsAdj_unit_counit_and_tExact (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor
     Uo.ι))ᶜ) :
-    IsIso (edsAdj hsq hZ hXqs hVqc hVqs W hW).unit ∧
-      IsIso (edsAdj hsq hZ hXqs hVqc hVqs W hW).counit ∧
+    IsIso (edsAdj hsq hXqs hVqc hVqs W hW).unit ∧
+      IsIso (edsAdj hsq hXqs hVqc hVqs W hW).counit ∧
       (pullZ (edsEtaleHom B S hS hsq) W).TExact (standardTStructure X W)
         (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)) ∧
-      (pushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-        (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).TExact
+      (pushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+        (isQuasiSeparated_edsEtaleMap hsq hVqs) hW).TExact
         (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)) (standardTStructure X W) := by
   have h := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE
-      hsq hZ hXqs hVqc hVqs
+      hsq hXqs hVqc hVqs
     W hW hWZ
   have hL := h.2.2.1
   have hR := h.2.2.2
   refine ⟨h.1, h.2.1, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-  · exact Functor.RightTExact.mk _ _ _ fun E _ => (hL E 0).1 inferInstance
-  · exact Functor.LeftTExact.mk _ _ _ fun E _ => (hL E 0).2 inferInstance
-  · exact Functor.RightTExact.mk _ _ _ fun F _ => (hR F 0).1 inferInstance
-  · exact Functor.LeftTExact.mk _ _ _ fun F _ => (hR F 0).2 inferInstance
+  · exact Functor.RightTExact.mk _ _ _ fun E _ ↦ (hL E 0).1 inferInstance
+  · exact Functor.LeftTExact.mk _ _ _ fun E _ ↦ (hL E 0).2 inferInstance
+  · exact Functor.RightTExact.mk _ _ _ fun F _ ↦ (hR F 0).1 inferInstance
+  · exact Functor.LeftTExact.mk _ _ _ fun F _ ↦ (hR F 0).2 inferInstance
 
 /-- **Lemma A.6** (`lem:etale_nbhd_preferred_class_equivalences`), clause (2): the equivalence of
 `isIso_edsAdj_unit_counit_and_tExact` restricts to the bounded objects `D^b_{qc,W}(X)` and
@@ -1142,13 +1261,13 @@ theorem isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap (hWZ : W ⊆ (Set.ra
         (∃ a b : ℤ, (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsGE F a ∧
           (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsLE F b) →
         ∃ a b : ℤ, (standardTStructure X W).IsGE ((pushZ (edsEtaleHom B S hS hsq) W
-            (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-            (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) a ∧
+            (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+            (isQuasiSeparated_edsEtaleMap hsq hVqs) hW).obj F) a ∧
           (standardTStructure X W).IsLE ((pushZ (edsEtaleHom B S hS hsq) W
-            (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-            (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) b := by
+            (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+            (isQuasiSeparated_edsEtaleMap hsq hVqs) hW).obj F) b := by
   have h := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE
-      hsq hZ hXqs hVqc hVqs
+      hsq hXqs hVqc hVqs
     W hW hWZ
   have hu := h.1
   have hL := h.2.2.1
@@ -1157,24 +1276,22 @@ theorem isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap (hWZ : W ⊆ (Set.ra
       (∃ a b : ℤ, (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsGE F a ∧
         (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsLE F b) →
       ∃ a b : ℤ, (standardTStructure X W).IsGE ((pushZ (edsEtaleHom B S hS hsq) W
-          (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-          (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) a ∧
+          (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+          (isQuasiSeparated_edsEtaleMap hsq hVqs) hW).obj F) a ∧
         (standardTStructure X W).IsLE ((pushZ (edsEtaleHom B S hS hsq) W
-          (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-          (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) b :=
+          (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+          (isQuasiSeparated_edsEtaleMap hsq hVqs) hW).obj F) b :=
     fun F ↦ Exists.imp fun a ↦ Exists.imp fun b h ↦ ⟨(hR F a).2 h.1, (hR F b).1 h.2⟩
   refine ⟨fun E ↦ ⟨Exists.imp fun a ↦ Exists.imp fun b h ↦ ⟨(hL E a).2 h.1, (hL E b).1 h.2⟩,
     fun h ↦ ?_⟩, hpushBd⟩
   obtain ⟨a, b, ha, hb⟩ := hpushBd _ h
-  have e := @asIso _ _ _ _
-    ((edsAdj hsq hZ hXqs hVqc hVqs W hW).unit.app E)
-    (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ hu E)
+  have e := asIso ((edsAdj hsq hXqs hVqc hVqs W hW).unit.app E)
   have ha' : (standardTStructure X W).IsGE (((pullZ (edsEtaleHom B S hS hsq) W ⋙
-      pushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-        (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW)).obj E) a := ha
+      pushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+        (isQuasiSeparated_edsEtaleMap hsq hVqs) hW)).obj E) a := ha
   have hb' : (standardTStructure X W).IsLE (((pullZ (edsEtaleHom B S hS hsq) W ⋙
-      pushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-        (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW)).obj E) b := hb
+      pushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+        (isQuasiSeparated_edsEtaleMap hsq hVqs) hW)).obj E) b := hb
   exact ⟨a, b, (standardTStructure X W).isGE_of_iso e.symm a,
     (standardTStructure X W).isLE_of_iso e.symm b⟩
 

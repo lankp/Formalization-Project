@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
-import Mathlib.RingTheory.Length
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
+public import Mathlib.RingTheory.Length
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # Betti numbers of a module over a local ring: the definition
@@ -30,6 +32,8 @@ $\kappa$-module structure on Mathlib's `Ext`.
 
 Betti number, local ring, Ext
 -/
+
+@[expose] public section
 
 universe u
 

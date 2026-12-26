@@ -3,16 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.DirectedColimitClosure
-import StacksFrontier.Homology.DerivedCategory.SubcomplexEnlargement.UnionOfSubcomplexes
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.DirectedColimitClosure
+public import StacksFrontier.Homology.DerivedCategory.SubcomplexEnlargement.UnionOfSubcomplexes
 
 /-!
 # Subcomplexes and localizing subcategories of `D(R)`
 
 Let `M` be a complex of modules over a ring `R` and `P` a triangulated subcategory of `D(R)` closed
-under coproducts.  If the subcomplexes of a directed family lie in `P`, so does their union; if two
-of the three complexes `N`, `N'`, `N' / N` lie in `P`, for subcomplexes `N ≤ N'` of `M`, so does the
-third.
+under coproducts.  If the subcomplexes of a directed family lie in `P`, so does their union; if `N`
+and `N' / N` lie in `P`, for subcomplexes `N ≤ N'` of `M`, so does `N'`.
 
 ## Main definitions
 
@@ -27,6 +28,8 @@ third.
 
 derived category, localizing subcategory, subcomplex
 -/
+
+@[expose] public section
 
 universe u w
 

@@ -1,0 +1,37 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.BaseChange.IntegralTransformCube
+
+/-!
+# Example: constant pullbacks, pushforwards and tensor products
+
+A monoidal category attached to every space is an example of the data of pullbacks, pushforwards and
+tensor products used for the cube of [GL26, Setup 2.20].
+
+## Main definitions
+
+* `FourierMukai.Examples.constTensorPullPushData`: a monoidal category as constant data.
+
+## References
+
+* [GL26] Setup 2.20.
+-/
+
+universe v u v₁ u₁
+
+namespace FourierMukai.Examples
+
+open CategoryTheory FourierMukai.BaseChange.FMCube FourierMukai.CategoricalPreliminaries
+
+/-- A monoidal category `C` attached to every object of a category `S`, with the identity functors
+as pullbacks and pushforwards and with the tensor product of `C`. -/
+def constTensorPullPushData (S : Type u) [Category.{v} S] (C : Type u₁) [Category.{v₁} C]
+    [MonoidalCategory C] : TensorPullPushData.{v, u, v₁, u₁} S where
+  toPullPushData := constPullPushData S C
+  tensor _ := MonoidalCategory.curriedTensor C
+  pullTensor _ := Iso.refl _
+
+end FourierMukai.Examples

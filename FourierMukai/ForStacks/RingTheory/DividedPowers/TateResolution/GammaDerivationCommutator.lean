@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.DividedPowerPred
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivation
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradingSign
-import Mathlib.Tactic.Module
-import StacksFrontier.Algebra.DifferentialGraded.Sign
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.DividedPowerPred
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivation
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradingSign
+public import Mathlib.Tactic.Module
+public import StacksFrontier.Algebra.DifferentialGraded.Sign
 
 /-!
 # The commutator of a Γ-derivation with the differentials
@@ -37,6 +39,8 @@ homological degree `-n` has cohomological degree `n`.
 
 divided powers, derivation, differential, Leibniz rule
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -120,16 +124,57 @@ theorem map_mem_cohomologicalGrade (h : G.IsGammaDerivation ℳ e ϑ) {q : ℤ} 
     exact zero_mem _
   · exact h.map_mem hm
 
-/-- The Leibniz rule of a Γ-derivation for an arbitrary first factor and a second factor of
-cohomological degree `q`. -/
-theorem map_mul_of_mem_cohomologicalGrade [IsScalarTower R Aᵐᵒᵖ M]
-    (h : G.IsGammaDerivation ℳ e ϑ) (a : A) {q : ℤ} {b : A}
-    (hb : b ∈ cohomologicalGrade 𝒜 q) :
-    ϑ (a * b) = ϑ a ⋆ b + ϑ b ⋆ signRingHom 𝒜 q.natAbs a := by
-  rcases eq_zero_or_exists_of_mem_cohomologicalGrade 𝒜 hb with rfl | ⟨m, rfl, hm⟩
-  · simp
-  · rw [Int.natAbs_neg, Int.natAbs_natCast]
-    exact h.map_mul_of_mem_right a hm
+private theorem gradedSign_neg_sub_neg (n : ℤ) (m : ℕ) :
+    DifferentialGraded.gradedSign R (-(m : ℤ) - -n) =
+      DifferentialGraded.gradedSign R n * (-1) ^ m := by
+  rw [sub_neg_eq_add, DifferentialGraded.gradedSign_add, DifferentialGraded.gradedSign,
+    Int.natAbs_neg, Int.natAbs_natCast, mul_comm]
+
+/-- The Leibniz rule of a Γ-derivation at `d(x)y`. -/
+private theorem map_differential_mul {d : A →ₗ[R] A} [IsDifferentialGradedAlgebra 𝒜 d]
+    (h : G.IsGammaDerivation ℳ e ϑ) {i j : ℕ} {x y : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) :
+    ϑ (d x * y) = ϑ (d x) ⋆ y + (-1 : R) ^ (i * j + j) • (ϑ y ⋆ d x) := by
+  cases i with
+  | zero => simp [IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) hx]
+  | succ i =>
+    rw [h.map_mul (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) hx) hy]
+    congr 2
+    exact neg_one_pow_congr (by simp only [Nat.even_add, Nat.even_mul, Nat.not_even_one]; tauto)
+
+/-- The Leibniz rule of a Γ-derivation at `x d(y)`. -/
+private theorem map_mul_differential {d : A →ₗ[R] A} [IsDifferentialGradedAlgebra 𝒜 d]
+    (h : G.IsGammaDerivation ℳ e ϑ) {i j : ℕ} {x y : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) :
+    ϑ (x * d y) = ϑ x ⋆ d y + (-1 : R) ^ (i * j + i) • (ϑ (d y) ⋆ x) := by
+  cases j with
+  | zero => simp [IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) hy]
+  | succ j =>
+    rw [h.map_mul hx (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) hy)]
+    congr 2
+    exact neg_one_pow_congr (by simp only [Nat.even_add, Nat.even_mul, Nat.not_even_one]; tauto)
+
+/-- The Leibniz rule for the commutator of a Γ-derivation with the differentials. -/
+private theorem comp_sub_smul_comp_apply_mul [IsScalarTower R Aᵐᵒᵖ M] {d : A →ₗ[R] A}
+    [IsDifferentialGradedAlgebra 𝒜 d] {δ : M →ₗ[R] M}
+    (hδd : ∀ {p : ℤ} {v : M} {i : ℕ} {a : A}, v ∈ ℳ p → a ∈ 𝒜 i →
+      δ (v ⋆ a) = δ v ⋆ a + DifferentialGraded.gradedSign R p • (v ⋆ d a))
+    {n : ℤ} (h : G.IsGammaDerivation ℳ (-n) ϑ) {i j : ℕ} {x y : A} (hx : x ∈ 𝒜 i)
+    (hy : y ∈ 𝒜 j) :
+    (δ ∘ₗ ϑ - DifferentialGraded.gradedSign R n • (ϑ ∘ₗ d)) (x * y) =
+      (δ ∘ₗ ϑ - DifferentialGraded.gradedSign R n • (ϑ ∘ₗ d)) x ⋆ y + (-1 : R) ^ (i * j) •
+        ((δ ∘ₗ ϑ - DifferentialGraded.gradedSign R n • (ϑ ∘ₗ d)) y ⋆ x) := by
+  have h3 : (-1 : R) ^ i * (-1) ^ i = 1 := by
+    rw [← pow_add, ← two_mul, (even_two_mul i).neg_one_pow]
+  simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.smul_apply]
+  rw [h.map_mul hx hy, map_add, δ.map_smul, hδd (h.map_mem hx) hy, hδd (h.map_mem hy) hx,
+    gradedSign_neg_sub_neg, gradedSign_neg_sub_neg,
+    IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) hx hy, map_add, ϑ.map_smul,
+    h.map_differential_mul hx hy, h.map_mul_differential hx hy,
+    pow_add, pow_add, smul_sub, smul_sub, smul_comm (MulOpposite.op y) (_ : R) (ϑ (d x)),
+    smul_comm (MulOpposite.op x) (_ : R) (ϑ (d y))]
+  generalize δ (ϑ x) ⋆ y = v₁, δ (ϑ y) ⋆ x = v₂, ϑ (d x) ⋆ y = v₃, ϑ (d y) ⋆ x = v₄,
+    ϑ x ⋆ d y = v₅, ϑ y ⋆ d x = v₆
+  linear_combination (norm := module)
+    (-(DifferentialGraded.gradedSign R n * (-1) ^ (i * j)) * h3) • v₄
 
 /-- **The commutator of a Γ-derivation with the differentials is a Γ-derivation**
 ([Avr98, Remark 6.2.2]).  Let `δ` be a map of cohomological degree one on the graded right module
@@ -154,42 +199,12 @@ theorem comp_sub_smul_comp [IsScalarTower R Aᵐᵒᵖ M] {d : A →ₗ[R] A}
     rw [show -(m : ℤ) - -n + 1 = -m - -(n + 1) by ring] at h1
     rw [show -(m : ℤ) + 1 - -n = -m - -(n + 1) by ring] at h2
     exact sub_mem h1 (Submodule.smul_mem _ _ h2)
-  map_mul {i j x y} hx hy := by
-    have hs (m : ℕ) : DifferentialGraded.gradedSign R (-(m : ℤ) - -n) =
-        DifferentialGraded.gradedSign R n * (-1) ^ m := by
-      rw [sub_neg_eq_add, DifferentialGraded.gradedSign_add, DifferentialGraded.gradedSign,
-        Int.natAbs_neg, Int.natAbs_natCast, mul_comm]
-    have h1 : ϑ (d x * y) = ϑ (d x) ⋆ y + (-1 : R) ^ (i * j + j) • (ϑ y ⋆ d x) := by
-      cases i with
-      | zero => simp [IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) hx]
-      | succ i =>
-        rw [h.map_mul (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) hx) hy]
-        congr 2
-        exact neg_one_pow_congr (by simp only [Nat.even_add, Nat.even_mul, Nat.not_even_one]; tauto)
-    have h2 : ϑ (x * d y) = ϑ x ⋆ d y + (-1 : R) ^ (i * j + i) • (ϑ (d y) ⋆ x) := by
-      cases j with
-      | zero => simp [IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) hy]
-      | succ j =>
-        rw [h.map_mul hx (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) hy)]
-        congr 2
-        exact neg_one_pow_congr (by simp only [Nat.even_add, Nat.even_mul, Nat.not_even_one]; tauto)
-    have h3 : (-1 : R) ^ i * (-1) ^ i = 1 := by
-      rw [← pow_add, ← two_mul, (even_two_mul i).neg_one_pow]
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.smul_apply]
-    rw [h.map_mul hx hy, map_add, δ.map_smul, hδd (h.map_mem hx) hy, hδd (h.map_mem hy) hx, hs, hs,
-      IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) hx hy, map_add, ϑ.map_smul, h1, h2,
-      pow_add, pow_add, smul_sub, smul_sub, smul_comm (MulOpposite.op y) (_ : R) (ϑ (d x)),
-      smul_comm (MulOpposite.op x) (_ : R) (ϑ (d y))]
-    generalize δ (ϑ x) ⋆ y = v₁, δ (ϑ y) ⋆ x = v₂, ϑ (d x) ⋆ y = v₃, ϑ (d y) ⋆ x = v₄,
-      ϑ x ⋆ d y = v₅, ϑ y ⋆ d x = v₆
-    linear_combination (norm := module)
-      (-(DifferentialGraded.gradedSign R n * (-1) ^ (i * j)) * h3) • v₄
+  map_mul hx hy := h.comp_sub_smul_comp_apply_mul hδd hx hy
   map_dpow_generator j hj k hk := by
     have hx := G.generator_mem_positiveEvenPart hj
     have hs : DifferentialGraded.gradedSign R (-(G.varDegree j : ℤ) - -n) =
         DifferentialGraded.gradedSign R n := by
-      rw [sub_neg_eq_add, DifferentialGraded.gradedSign_add, DifferentialGraded.gradedSign,
-        Int.natAbs_neg, Int.natAbs_natCast, hj.neg_one_pow, one_mul]
+      rw [gradedSign_neg_sub_neg, hj.neg_one_pow, mul_one]
     have h1 := h.map_mul_of_mem_right (d (G.generator j)) (G.dpow_generator_mem_grade hj (k - 1))
     rw [signRingHom_eq_self_of_even (hj.mul_left _), h.map_dpow_generator_dpowPred j hj,
       ← mul_smul, ← MulOpposite.op_mul,

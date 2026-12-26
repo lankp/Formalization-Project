@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposUnitStructureMap
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SubmoduleKer
-import StacksFrontier.AlgebraicGeometry.Spaces.KernelIdealSheafIsoInvariance
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiDefiningIdeal
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposUnitStructureMap
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SubmoduleKer
+public import StacksFrontier.AlgebraicGeometry.Spaces.KernelIdealSheafIsoInvariance
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiDefiningIdeal
 
 /-!
 # The ideal sheaf of a closed immersion of schemes on the represented algebraic spaces
@@ -33,7 +35,7 @@ kernel is the module associated with the ideal sheaf of `j`.
 ideal sheaf, closed immersion, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

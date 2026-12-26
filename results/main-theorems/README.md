@@ -1,11 +1,9 @@
 # How a statement of `Preprints/` is read
 
-For an author who does not know Lean.  Each page `<KEY>.md` of this folder gives the main theorems
-of one preprint, as printed and in Lean, and the notions special to it; this page explains what all
-of them share.  The Lean statements are in [`Preprints/`](../../Preprints), one theorem for each
-result, named after its label; `Spaces/` and `Full/` hold those that need more of AxiomMath.  A
-number such as 021R is a tag of the Stacks Project: the notion is, or unfolds to, the definition of
-AxiomMath or Mathlib with this tag.  "File" is relative to [`FourierMukai/`](../../FourierMukai).
+No knowledge of Lean is needed.  Each page of this folder sets the main theorems of one preprint, as printed,
+beside the Lean statement; this page explains the common notation.  The statements are in
+[`Preprints/`](../../Preprints), each named after its label.  A number such as 021R is a tag of the Stacks
+Project.  "File" is relative to [`FourierMukai/`](../../FourierMukai).
 
 | Page | Its statements |
 |---|---|
@@ -19,7 +17,7 @@ AxiomMath or Mathlib with this tag.  "File" is relative to [`FourierMukai/`](../
 ## The shape of a statement
 
 ```lean
-theorem thm_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -32,9 +30,8 @@ once, in a line `variable` above them; here these are the spaces `S'`, `Y₁`, `
 `f₁ : Y₁ ⟶ S'`, `f₂ : Y₂ ⟶ S'`.  A `_` stands for something Lean finds by itself: `Perf _ E` is
 "`E` is perfect on the space on which it lives".
 
-Before the claim, round brackets, braces and square brackets all introduce what is given or assumed.  What stands in
-braces Lean reads off from the rest, and what stands in square brackets, mostly a property or a
-structure, it finds by itself; for the meaning of the statement the three are the same.
+Round brackets, braces and square brackets before the claim all introduce what is given or assumed.  They
+differ only in what Lean fills in by itself.
 
 | Lean | reads |
 |---|---|
@@ -56,16 +53,15 @@ structure, it finds by itself; for the meaning of the statement the three are th
 `let x := a` abbreviates.  `letI := a` and `haveI := a` tell Lean which structure to use, or a fact
 that a definition needs; they assume nothing and claim nothing.
 
-## The site and the base: `B`, `S`, `hS`, `hZ`, `u`
+## The site and the base: `B`, `S`, `hS`, `u`
 
 The Stacks Project defines algebraic spaces as sheaves on a chosen big fppf site.  Lean names the
 choice.
 
 | Lean | meaning |
 |---|---|
-| `B : BigFppfSite` | a big fppf site: all schemes below a size bound, closed under the usual constructions, with their fppf coverings (021R) |
+| `B : BigFppfSite` | a big fppf site: all schemes below a size bound, closed under the usual constructions and with $\operatorname{Spec}(\mathbb{Z})$ among them, with their fppf coverings (021R) |
 | `S : Scheme`, `hS : B.Contains S` | a base scheme that belongs to the site.  Every algebraic space and every morphism is over `S` |
-| `hZ : B.Contains (⊤_ Scheme)` | in the theorems on algebraic spaces: `Spec ℤ` belongs to the site, which is true of every site; "quasi-separated" and "Noetherian" refer to it |
 | `u` | the universe: a set, a ring or a scheme "of `u`" is what the papers call a set, a ring or a scheme, and direct sums are indexed by sets of `u` |
 
 `B` and `S` are arbitrary: a theorem holds for every choice, and every set of schemes lies in some
@@ -84,7 +80,8 @@ One may think of `S` as `Spec ℤ`.  `Spec k` enters with `hk`, "it belongs to t
 | `yonedaSpace B S hS U`, `schemeSpace U` | the scheme `U`, regarded as an algebraic space (025Z) | AxiomMath |
 | `fieldSpace hS hk σ` | `Spec k`, with structure morphism `σ`, regarded as an algebraic space | `AlgebraicSpace/Defs.lean` |
 | `pullback f₁ f₂` | the fibre product $Y_1 \times_{S'} Y_2$, with projections `pullback.fst f₁ f₂` and `pullback.snd f₁ f₂` | Mathlib |
-| `IsNoetherianSpace hZ X` | quasi-compact, quasi-separated, and étale locally a locally Noetherian scheme (03EA) | `AlgebraicSpace/Defs.lean` |
+| `IsNoetherianSpace X` | quasi-compact, quasi-separated, and étale locally a locally Noetherian scheme (03EA) | `AlgebraicSpace/Defs.lean` |
+| `IsQuasiSeparatedSpace X` | quasi-separated over `Spec ℤ` (03BS) | same |
 | `IsProperHom f` | separated, of finite type and universally closed (03ZM) | same |
 | `IsFlatHom f`, `IsSmoothHom f` | flat, smooth: the morphisms of schemes that `f` induces on étale charts of source and target are (03MK, 03ZC) | same |
 | `IsGorensteinHom f`, `Space.IsGorenstein B S hS f.hom` | `f` is Gorenstein (0E14); the first abbreviates the second | `AlgebraicSpace/Gorenstein/Defs.lean` |

@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
 
 /-!
 # Derived pullback of algebraic spaces as a pseudofunctor
@@ -20,6 +23,12 @@ right adjoints `Rf_*`.
 * `FourierMukai.BaseChange.pullPseudofunctor`: `X ↦ D(𝒪_X)`, `f ↦ Lf^* ⊣ Rf_*`, as a
   `PullPseudofunctor`.
 
+## Main results
+
+* `FourierMukai.BaseChange.canonical_iso_eq_compIso`: AxiomMath's canonical isomorphism of a
+  factorisation `a ≫ b = k`, as its composition isomorphism followed by transport along the
+  equality.
+
 ## Implementation notes
 
 The associativity and the left unit law of `AlgebraicGeometry.Space.DerivedPullbackComposition` are
@@ -33,7 +42,7 @@ derived here from the other two (`canonical_iso_comp_id`).
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry AlgebraicGeometry.Space
   FourierMukai.CategoricalPreliminaries
@@ -49,47 +58,53 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- AxiomMath's canonical pseudofunctoriality datum of `L(-)^*` on algebraic spaces
-(`AlgebraicGeometry.Space.DerivedPullbackComposition.canonical`, Stacks 0D6D). -/
-abbrev canon : DerivedPullbackComposition B S hS := DerivedPullbackComposition.canonical B S hS
-
 variable {B S hS}
+
+/-- AxiomMath's canonical identification of a factorisation, unfolded. -/
+lemma canonical_iso_eq_compIso {X Y Z : AlgebraicSpaces B S hS} (a : X ⟶ Y) (b : Y ⟶ Z) (k : X ⟶ Z)
+    (h : a ≫ b = k) :
+    (DerivedPullbackComposition.canonical B S hS).iso a b k h =
+      smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS a b ≪≫
+      eqToIso (congrArg (fun m ↦ smallEtaleDerivedModulePullback B S hS m) h) := rfl
 
 /-- The identification attached to a factorisation `f ≫ g = k` is the one attached to `f ≫ g`
 followed by transport along `f ≫ g = k`.  (True for every family of isomorphisms indexed by
 factorisations.) -/
-lemma canon_iso_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
+lemma canonical_iso_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
     (h : f ≫ g = k) :
-    (canon B S hS).iso f g k h =
-      (canon B S hS).iso f g (f ≫ g) rfl ≪≫ eqToIso (congrArg (fun m => pull m) h) := by
+    (DerivedPullbackComposition.canonical B S hS).iso f g k h =
+      (DerivedPullbackComposition.canonical B S hS).iso f g (f ≫ g) rfl ≪≫
+        eqToIso (congrArg (fun m ↦ pull m) h) := by
   subst h
   ext
   simp
 
 /-- `(pull 𝟙).map` of a component of `ι : L(𝟙)^* ≅ 𝟭` is the component at the image. -/
 lemma pull_id_map_idIso (Y : AlgebraicSpaces B S hS) (N : D B S hS Y) :
-    (pull (𝟙 Y)).map (((canon B S hS).idIso Y).hom.app N) =
-      ((canon B S hS).idIso Y).hom.app ((pull (𝟙 Y)).obj N) := by
-  have h := ((canon B S hS).idIso Y).hom.naturality (((canon B S hS).idIso Y).hom.app N)
+    (pull (𝟙 Y)).map (((DerivedPullbackComposition.canonical B S hS).idIso Y).hom.app N) =
+      ((DerivedPullbackComposition.canonical B S hS).idIso Y).hom.app ((pull (𝟙 Y)).obj N) := by
+  have h := ((DerivedPullbackComposition.canonical B S hS).idIso Y).hom.naturality
+    (((DerivedPullbackComposition.canonical B S hS).idIso Y).hom.app N)
   simp only [Functor.id_map] at h
-  exact (cancel_mono (((canon B S hS).idIso Y).hom.app N)).1 h
+  exact (cancel_mono (((DerivedPullbackComposition.canonical B S hS).idIso Y).hom.app N)).1 h
 
 /-- **The right unit law** of AxiomMath's canonical datum, derived from its associativity and
 left unit law: the identification `L(𝟙)^* ⋙ Lf^* ≅ Lf^*` of the factorisation `f ≫ 𝟙 = f` is
 `Lf^*` applied to `L(𝟙)^* ≅ 𝟭`. -/
 lemma canonical_iso_comp_id {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (N : D B S hS Y) :
-    ((canon B S hS).iso f (𝟙 Y) f (Category.comp_id f)).hom.app N =
-      (pull f).map (((canon B S hS).idIso Y).hom.app N) := by
-  set φ := (canon B S hS).iso f (𝟙 Y) f (Category.comp_id f)
-  set ι := (canon B S hS).idIso Y
+    ((DerivedPullbackComposition.canonical B S hS).iso f (𝟙 Y) f (Category.comp_id f)).hom.app N =
+      (pull f).map (((DerivedPullbackComposition.canonical B S hS).idIso Y).hom.app N) := by
+  set φ := (DerivedPullbackComposition.canonical B S hS).iso f (𝟙 Y) f (Category.comp_id f)
+  set ι := (DerivedPullbackComposition.canonical B S hS).idIso Y
   -- at objects of the form `L(𝟙)^* M`
   have h₁ : ∀ M : D B S hS Y, φ.hom.app ((pull (𝟙 Y)).obj M) =
       (pull f).map (ι.hom.app ((pull (𝟙 Y)).obj M)) := by
     intro M
-    have hA := congrArg Iso.hom ((canon B S hS).iso_assoc f (𝟙 Y) (𝟙 Y) (𝟙 Y) f f
+    have hA := congrArg Iso.hom ((DerivedPullbackComposition.canonical B S hS).iso_assoc f (𝟙 Y)
+      (𝟙 Y) (𝟙 Y) f f
       (Category.id_comp _) (Category.comp_id f) (Category.comp_id f) (Category.comp_id f) M)
-    have hI := (canon B S hS).iso_id (𝟙 Y) (Category.id_comp _)
+    have hI := (DerivedPullbackComposition.canonical B S hS).iso_id (𝟙 Y) (Category.id_comp _)
     simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom] at hA
     rw [hI] at hA
     simp only [Iso.trans_hom, isoWhiskerLeft_hom, NatTrans.comp_app, whiskerLeft_app,
@@ -107,7 +122,14 @@ variable (B S hS)
 canonical identification `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` (Stacks 0D6D). -/
 def pullComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
     pull (f ≫ g) ≅ pull g ⋙ pull f :=
-  ((canon B S hS).iso f g (f ≫ g) rfl).symm
+  ((DerivedPullbackComposition.canonical B S hS).iso f g (f ≫ g) rfl).symm
+
+/-- `L(f ≫ g)^* ≅ Lf^* Lg^*` is the inverse of AxiomMath's composition isomorphism
+`smallEtaleDerivedModulePullbackCompIso`. -/
+theorem pullComp_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (pullComp B S hS f g).hom = (smallEtaleDerivedModulePullbackCompIso B S hS f g).inv := by
+  rw [smallEtaleDerivedModulePullbackCompIso_eq_canonical_iso]
+  rfl
 
 /-- **The pullback pseudofunctor of algebraic spaces**: `D(𝒪_X)`, `Lf^*`, `Rf_*`,
 `Lf^* ⊣ Rf_*` (Stacks 07A6), and AxiomMath's canonical composition and unit isomorphisms of
@@ -123,13 +145,14 @@ def pullPseudofunctor : PullPseudofunctor (AlgebraicSpaces B S hS) where
   pull f := pull f
   push f := push f
   adj f := pullPushAdj f
-  pullId X := (canon B S hS).idIso X
+  pullId X := (DerivedPullbackComposition.canonical B S hS).idIso X
   pullComp f g := pullComp B S hS f g
   pull_assoc a b c := by
     ext x
-    have h := congrArg Iso.inv ((canon B S hS).iso_assoc a b c (b ≫ c) (a ≫ b) (a ≫ b ≫ c)
+    have h := congrArg Iso.inv ((DerivedPullbackComposition.canonical B S hS).iso_assoc a b c
+      (b ≫ c) (a ≫ b) (a ≫ b ≫ c)
       rfl rfl (Category.assoc a b c) rfl x)
-    rw [canon_iso_eq (a ≫ b) c (a ≫ b ≫ c) (Category.assoc a b c)] at h
+    rw [canonical_iso_eq (a ≫ b) c (a ≫ b ≫ c) (Category.assoc a b c)] at h
     simp only [Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, eqToIso.inv, eqToHom_app,
       NatTrans.comp_app, Category.assoc] at h
     simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
@@ -138,20 +161,21 @@ def pullPseudofunctor : PullPseudofunctor (AlgebraicSpaces B S hS) where
     simp
   pull_id_comp f := by
     ext x
-    have h := (canon B S hS).iso_id f (Category.id_comp f)
-    rw [canon_iso_eq (𝟙 _) f f (Category.id_comp f)] at h
+    have h := (DerivedPullbackComposition.canonical B S hS).iso_id f (Category.id_comp f)
+    rw [canonical_iso_eq (𝟙 _) f f (Category.id_comp f)] at h
     have hx := congr_app (congrArg Iso.hom h) x
     simp only [Iso.trans_hom, eqToIso.hom, NatTrans.comp_app, eqToHom_app, isoWhiskerLeft_hom,
       whiskerLeft_app, rightUnitor_hom_app] at hx
     simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerLeft_app, rightUnitor_inv_app,
       eqToHom_app, Category.comp_id]
-    rw [← cancel_epi (((canon B S hS).iso (𝟙 _) f (𝟙 _ ≫ f) rfl).hom.app x),
+    rw [← cancel_epi (((DerivedPullbackComposition.canonical B S hS).iso (𝟙 _) f (𝟙 _ ≫ f)
+      rfl).hom.app x),
       Iso.hom_inv_id_app_assoc]
     simpa using hx.symm
   pull_comp_id f := by
     ext x
     have h := canonical_iso_comp_id f x
-    rw [canon_iso_eq f (𝟙 _) f (Category.comp_id f)] at h
+    rw [canonical_iso_eq f (𝟙 _) f (Category.comp_id f)] at h
     simp only [Iso.trans_hom, eqToIso.hom, NatTrans.comp_app, eqToHom_app] at h
     simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerRight_app, leftUnitor_inv_app,
       eqToHom_app, Category.comp_id]
@@ -188,7 +212,8 @@ lemma pullPseudofunctor_obj (X : AlgebraicSpaces B S hS) :
     (pullPseudofunctor B S hS).adj f = pullPushAdj f := rfl
 
 @[simp] lemma pullPseudofunctor_pullId (X : AlgebraicSpaces B S hS) :
-    (pullPseudofunctor B S hS).pullId X = (canon B S hS).idIso X := rfl
+    (pullPseudofunctor B S hS).pullId X = (DerivedPullbackComposition.canonical B S hS).idIso X :=
+      rfl
 
 @[simp] lemma pullPseudofunctor_pullComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (g : Y ⟶ Z) : (pullPseudofunctor B S hS).pullComp f g = pullComp B S hS f g := rfl

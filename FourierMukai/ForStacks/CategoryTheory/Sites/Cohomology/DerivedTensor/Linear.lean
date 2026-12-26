@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafTensorUnitSmul
-import StacksFrontier.Algebra.Homology.BifunctorLinear
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackProjectionFormula
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Interface
-import StacksFrontier.CategoryTheory.Sites.Cohomology.KFlat.Resolution
-import StacksFrontier.CategoryTheory.Sites.Modules.GlobalSmulFunctoriality
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafTensorUnitSmul
+public import StacksFrontier.Algebra.Homology.BifunctorLinear
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackProjectionFormula
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Interface
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.KFlat.Resolution
+public import StacksFrontier.CategoryTheory.Sites.Modules.GlobalSmulFunctoriality
 
 /-!
 # The derived tensor product on a ringed site is linear over the global sections
@@ -33,7 +35,7 @@ The objects of the site may live in a larger universe than its morphisms, as the
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry.RingedSite
 

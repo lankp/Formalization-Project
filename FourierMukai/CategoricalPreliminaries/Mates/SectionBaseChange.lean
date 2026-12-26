@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
-import FourierMukai.CategoricalPreliminaries.Mates.Section
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+public import FourierMukai.CategoricalPreliminaries.Mates.Section
 
 /-!
 # The base change morphism of a square with a section
@@ -35,6 +37,8 @@ by the unit of `LΔ^* ⊣ RΔ_*`.
 * [GL26, Lemma 7.2, Remark 7.5, Lemma-Definition 7.13 and Lemma 7.17]
 * [Lan26g, Lemma 7.4]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -88,7 +92,7 @@ theorem theta_section_app {Δ : Y ⟶ W} {q : W ⟶ Y} (h : Δ ≫ q = 𝟙 Y)
     simp
   have hN := (P.pullId Y).hom.naturality
     ((P.push q).map ((P.adj Δ).unit.app x) ≫ (P.rho sl).hom.app ((P.pull Δ).obj x))
-  rw [← P.thetaLeftMate_eq_theta sl, thetaLeftMate, ← hρ]
+  rw [P.theta_eq_mateEquiv_symm sl, ← hρ]
   simp only [mateEquiv_symm_apply, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
     associator_hom_app, associator_inv_app, leftUnitor_inv_app, rightUnitor_hom_app,
     Functor.id_map, Functor.map_comp, CategoryTheory.Functor.map_id, Category.assoc,
@@ -110,7 +114,7 @@ theorem theta_id_app {π m : Y ⟶ Z} {k : Y ⟶ Y} (hk : k = 𝟙 Y) (hm : m = 
   have hu := unit_comp_hom_app_comp_hom_app (P.adj (𝟙 Y)) (P.pullId Y) (P.pushId Y)
     (P.conj_id Y) x
   have hc := (P.adj m).counit.naturality ((P.adj (𝟙 Y)).unit.app x)
-  rw [← P.thetaLeftMate_eq_theta sq, thetaLeftMate, hρ]
+  rw [P.theta_eq_mateEquiv_symm sq, hρ]
   simp only [mateEquiv_symm_apply, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
     associator_hom_app, associator_inv_app, leftUnitor_inv_app, rightUnitor_hom_app,
     NatTrans.id_app, CategoryTheory.Functor.map_id, Category.assoc, Category.id_comp,

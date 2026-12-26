@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.CoherentCharacterizationFiniteExt
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.Perfect.RegularBoundedCoherentPerfect
+module
+
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.CoherentCharacterizationFiniteExt
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import StacksFrontier.AlgebraicGeometry.Perfect.RegularBoundedCoherentPerfect
 
 /-!
 # Finite-dimensional spaces of morphisms on a regular proper scheme
@@ -16,8 +18,15 @@ AxiomMath has the statement for a perfect complex and a bounded coherent one ([S
 
 ## Main results
 
-* `AlgebraicGeometry.finiteDimensional_hom_shift_of_isRegular`.
+* `AlgebraicGeometry.finiteDimensional_hom_shift_of_isRegular`: `Hom(A, B[n])` is
+  finite-dimensional for `A` and `B` in `D^b_coh(X)`.
+
+## References
+
+* [Stacks, Tags 0FDC, 0FYD]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.AlgebraicGeometry.DerivedVarieties Stacks.AlgebraicGeometry.PerfectCohomology

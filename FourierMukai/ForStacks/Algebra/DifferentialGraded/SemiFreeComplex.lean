@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.LeftSemiFreeTensor
-import StacksFrontier.Algebra.DGA.CohomologicalRegrading
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZero
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.LeftSemiFreeTensor
+public import StacksFrontier.Algebra.DGA.CohomologicalRegrading
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZero
 
 /-!
 # Tensor products with bounded below complexes of free modules
@@ -47,6 +49,8 @@ tensor product; the complexes are therefore moved to a common universe with `ULi
 complex, differential graded module, semi-free, tensor product, quasi-isomorphism
 -/
 
+@[expose] public section
+
 universe u v v' w x t
 
 open DirectSum
@@ -87,6 +91,38 @@ structure IsGradeQuasiIso (ℳ : ℕ → Submodule Q M) (dM : M →ₗ[Q] M) (�
   exists_map_add_differential (n : ℕ) (y : N) (hy : y ∈ 𝒩 n) (hdy : dN y = 0) :
     ∃ m ∈ ℳ n, dM m = 0 ∧ ∃ y' ∈ 𝒩 (n + 1), dN y' = y - θ m
 
+/-- A map of complexes of submodules in degrees `≥ 0` is a quasi-isomorphism if it is identified, by
+additive bijections, with a map satisfying the conditions of
+`CochainComplex.quasiIso_ofEndomorphismMap_iff` in the opposite degrees. -/
+private theorem isGradeQuasiIso_of_addEquiv {ℳ : ℕ → Submodule Q M} {dM : M →ₗ[Q] M}
+    {𝒩 : ℕ → Submodule Q N} {dN : N →ₗ[Q] N} {θ : M →ₗ[Q] N} {W W' : Type*} [AddCommGroup W]
+    [AddCommGroup W'] (L : M ≃+ W) (L' : N ≃+ W') {S T : Type*} [SetLike S W] [SetLike T W']
+    {X : ℤ → S} {Y : ℤ → T} {D : W → W} {D' : W' → W'} {f : W → W'}
+    (hL : ∀ (n : ℕ) c, L c ∈ X (-(n : ℤ)) ↔ c ∈ ℳ n)
+    (hL' : ∀ (n : ℕ) c, L' c ∈ Y (-(n : ℤ)) ↔ c ∈ 𝒩 n) (hd : ∀ c, L (dM c) = D (L c))
+    (hd' : ∀ c, L' (dN c) = D' (L' c)) (hθ : ∀ c, L' (θ c) = f (L c))
+    (hf : ∀ n, ∀ c ∈ X n, f c ∈ Y n) (hfD : ∀ c, f (D c) = D' (f c))
+    (h₁ : ∀ n, ∀ x ∈ X (n + 1), D x = 0 → ∀ y ∈ Y n, D' y = f x → ∃ z ∈ X n, D z = x)
+    (h₂ : ∀ n, ∀ y ∈ Y (n + 1), D' y = 0 →
+      ∃ x ∈ X (n + 1), D x = 0 ∧ ∃ z ∈ Y n, D' z = y - f x) :
+    IsGradeQuasiIso ℳ dM 𝒩 dN θ := by
+  have hn (n : ℕ) : -((n + 1 : ℕ) : ℤ) + 1 = -(n : ℤ) := by push_cast; ring
+  refine ⟨fun n c hc ↦ ?_, fun c ↦ L'.injective ?_, fun n c hc hdc y hy hdy ↦ ?_,
+    fun n y hy hdy ↦ ?_⟩
+  · exact (hL' n _).1 (hθ c ▸ hf _ _ ((hL n c).2 hc))
+  · rw [hθ, hd, hd', hθ, hfD]
+  · obtain ⟨z, hz, hzc⟩ := h₁ (-((n + 1 : ℕ) : ℤ)) (L c) (hn n ▸ (hL n c).2 hc)
+      (by rw [← hd, hdc, map_zero]) (L' y) ((hL' (n + 1) y).2 hy) (by rw [← hd', hdy, hθ])
+    obtain ⟨z, rfl⟩ := L.surjective z
+    exact ⟨z, (hL (n + 1) z).1 hz, L.injective ((hd z).trans hzc)⟩
+  · obtain ⟨c, hc, hdc, z, hz, hzy⟩ := h₂ (-((n + 1 : ℕ) : ℤ)) (L' y) (hn n ▸ (hL' n y).2 hy)
+      (by rw [← hd', hdy, map_zero])
+    obtain ⟨c, rfl⟩ := L.surjective c
+    obtain ⟨z, rfl⟩ := L'.surjective z
+    refine ⟨c, (hL n c).1 (hn n ▸ hc), L.injective (by rw [hd, hdc, map_zero]), z,
+      (hL' (n + 1) z).1 hz, L'.injective ?_⟩
+    rw [hd', hzy, map_sub, hθ]
+
 variable (ℳ : ℕ → Submodule Q M) [Decomposition ℳ]
 
 /-- The sign $m\mapsto(-1)^{|m|}m$. -/
@@ -98,6 +134,15 @@ theorem gradeSign_of_mem {i : ℕ} {m : M} (hm : m ∈ ℳ i) : gradeSign ℳ m 
   rw [gradeSign, LinearMap.comp_apply, LinearEquiv.coe_coe, decomposeLinearEquiv_apply,
     decompose_of_mem _ hm]
   exact toModule_lof Q i _
+
+/-- The sign $m\mapsto(-1)^{|m|}m$ is an involution. -/
+theorem gradeSign_involutive : Function.Involutive (gradeSign ℳ) := fun m ↦ by
+  induction m using DirectSum.Decomposition.inductionOn ℳ with
+  | zero => simp only [map_zero]
+  | add m m' hm hm' => simp only [map_add, hm, hm']
+  | @homogeneous i m =>
+    rw [gradeSign_of_mem ℳ m.2, map_smul, gradeSign_of_mem ℳ m.2, smul_smul, ← mul_pow,
+      neg_one_mul, neg_neg, one_pow, one_smul]
 
 end Complexes
 
@@ -143,10 +188,11 @@ theorem liftDecompose_of_mem {k : ℕ} {x : ULift.{t} M} (hx : x.down ∈ ℳ k)
     liftDecompose ℳ x = DirectSum.of (fun n ↦ liftGrade.{u, v, t} ℳ n) (-(k : ℤ))
       ⟨x, mem_liftGrade_neg.2 hx⟩ := by
   change DirectSum.toAddMonoid _ (decompose ℳ x.down) = _
-  rw [decompose_of_mem _ hx, DirectSum.toAddMonoid_of]
-  rfl
+  rw [decompose_of_mem _ hx]
+  exact DirectSum.toAddMonoid_of ..
 
-noncomputable instance liftGradeDecomposition : Decomposition (liftGrade.{u, v, t} ℳ) :=
+/-- The lifted module is the direct sum of the submodules `liftGrade ℳ n`. -/
+noncomputable instance instDecompositionLiftGrade : Decomposition (liftGrade.{u, v, t} ℳ) :=
   Decomposition.ofAddHom _ (liftDecompose ℳ)
     (AddMonoidHom.ext fun x ↦ by
       obtain ⟨x⟩ := x
@@ -177,15 +223,19 @@ open DividedPowers.TateResolution
 variable (Q : Type u) [CommRing Q]
 
 /-- A commutative ring in degree zero, as a differential graded algebra. -/
-noncomputable abbrev degreeZeroAlgebra : DifferentialGradedAlgebra.{u, u} Q :=
+noncomputable def degreeZeroAlgebra : DifferentialGradedAlgebra.{u, u} Q :=
   regradedDifferentialGradedAlgebra (degreeZeroGrade Q Q) 0
+
+theorem degreeZeroAlgebra_grading (n : ℤ) :
+    (degreeZeroAlgebra Q).grading n = cohomologicalGrade (degreeZeroGrade Q Q) n :=
+  rfl
 
 theorem degreeZeroAlgebra_grading_eq_bot {n : ℤ} (hn : n ≠ 0) :
     (degreeZeroAlgebra Q).grading n = ⊥ := by
-  change cohomologicalGrade (degreeZeroGrade Q Q) n = ⊥
+  refine (degreeZeroAlgebra_grading Q n).trans ?_
   rcases lt_or_ge 0 n with h | h
   · exact cohomologicalGrade_of_pos _ h
-  · rw [cohomologicalGrade_of_nonpos _ h, degreeZeroGrade_eq_bot _ _ (by lia)]
+  · exact (cohomologicalGrade_of_nonpos _ h).trans (degreeZeroGrade_eq_bot _ _ (by lia))
 
 theorem eq_zero_or_eq_zero_of_mem_degreeZeroAlgebra {m : ℤ} {a : Q}
     (ha : a ∈ (degreeZeroAlgebra Q).grading m) : m = 0 ∨ a = 0 := by
@@ -313,8 +363,8 @@ theorem complexCoordsD_single {M : Type v} [AddCommGroup M] [Module Q M]
     (ℳ : ℕ → Submodule Q M) [Decomposition ℳ] (dM : M →ₗ[Q] M) (l : Λ) (m : M) :
     complexCoordsD b dP ℳ dM (Finsupp.single l m) =
       Finsupp.single l (dM m) + complexCoords b M (dP (b l)) (gradeSign ℳ m) := by
-  rw [complexCoordsD, Finsupp.lsum_single]
-  rfl
+  rw [complexCoordsD]
+  exact Finsupp.lsum_single ..
 
 /-- The coordinates in a larger universe. -/
 noncomputable def liftCoords (Λ : Type x) (M : Type v) [AddCommGroup M] :
@@ -370,7 +420,8 @@ def liftLinearMap (θ : M →ₗ[Q] N) : ULift.{t} M →ₗ[ULift.{t} Q] ULift.{
   map_add' _ _ := congrArg ULift.up (map_add θ _ _)
   map_smul' _ _ := congrArg ULift.up (map_smul θ _ _)
 
-/-- A chain map, as a homomorphism of right differential graded modules over the ground ring. -/
+/-- A quasi-isomorphism of complexes, as a homomorphism of right differential graded modules over
+the ground ring. -/
 noncomputable def rightComplexHom {θ : M →ₗ[Q] N} (hθ : IsGradeQuasiIso ℳ dM 𝒩 dN θ) :
     (rightComplexModule.{u, v, max u v v' t} hℳ).Hom
       (rightComplexModule.{u, v', max u v v' t} h𝒩) where
@@ -438,7 +489,8 @@ theorem liftCoords_mem_iff (n : ℕ) (c : Λ →₀ M) :
       refine ⟨fun hc ↦ congrArg ULift.down (eq_zero_of_mem_liftGrade (by lia) hc), fun hc ↦ ?_⟩
       rw [(Submodule.mem_bot Q).1 hc]
       exact zero_mem _
-  exact ⟨fun h l ↦ (key l).1 (h ⟨l⟩), fun h l ↦ (key l.down).2 (h l.down)⟩
+  exact LeftModule.mem_coordsGrading_iff.trans
+    ⟨fun h l ↦ (key l).1 (h ⟨l⟩), fun h l ↦ (key l.down).2 (h l.down)⟩
 
 theorem liftCoords_complexCoordsD (c : Λ →₀ M) :
     liftCoords.{v, x, max u v w x t} Λ M (complexCoordsD b dP ℳ dM c) =
@@ -446,7 +498,9 @@ theorem liftCoords_complexCoordsD (c : Λ →₀ M) :
         (rightComplexModule.{u, v, max u v w x t} hℳ)
         (liftCoords.{v, x, max u v w x t} Λ M c) := by
   induction c using Finsupp.induction_linear with
-  | zero => exact (congrArg _ (map_zero _)).trans ((map_zero _).trans (map_zero _).symm)
+  | zero =>
+    exact (congrArg _ (map_zero _)).trans ((map_zero _).trans
+      ((congrArg _ (map_zero _)).trans (map_zero _)).symm)
   | add c c' hc hc' =>
     rw [map_add, map_add, hc, hc', map_add]
     exact (map_add _ _ _).symm
@@ -454,7 +508,8 @@ theorem liftCoords_complexCoordsD (c : Λ →₀ M) :
     induction m using Decomposition.inductionOn ℳ with
     | zero =>
       rw [Finsupp.single_zero]
-      exact (congrArg _ (map_zero _)).trans ((map_zero _).trans (map_zero _).symm)
+      exact (congrArg _ (map_zero _)).trans ((map_zero _).trans
+        ((congrArg _ (map_zero _)).trans (map_zero _)).symm)
     | add m m' hm hm' =>
       rw [Finsupp.single_add, map_add, map_add, hm, hm', map_add]
       exact (map_add _ _ _).symm
@@ -501,24 +556,10 @@ theorem IsGradeQuasiIso.mapRange_complexCoords (hb : ∀ l, b l ∈ 𝒢 (deg l)
       (fun k hk ↦ degreeZeroAlgebra_grading_eq_bot _ hk.ne') hB (N := 0)
       (fun k hk ↦ (Submodule.eq_bot_iff _).2 fun y hy ↦ eq_zero_of_mem_liftGrade hk hy)
       (isQuasiIsomorphism_rightComplexHom.{u, v, v', max w x} hℳ h𝒩 hθ))
-  have hn (n : ℕ) : -((n + 1 : ℕ) : ℤ) + 1 = -(n : ℤ) := by push_cast; ring
-  refine ⟨fun n c hc ↦ ?_, fun c ↦ L'.injective ?_, fun n c hc hdc y hy hdy ↦ ?_,
-    fun n y hy hdy ↦ ?_⟩
-  · refine (hL' n _).1 (hθL c ▸ LeftModule.coordsMap_mem_grading β ((hL n c).2 hc))
-  · rw [hθL, hd, hd', hθL]
-    exact LeftModule.coordsMap_coordsD B hB β _
-  · obtain ⟨z, hz, hzc⟩ := h₁ (-((n + 1 : ℕ) : ℤ)) (L c) (hn n ▸ (hL n c).2 hc)
-      ((hd c).symm.trans ((congrArg L hdc).trans (map_zero L))) (L' y) ((hL' (n + 1) y).2 hy)
-      ((hd' y).symm.trans ((congrArg L' hdy).trans (hθL c)))
-    obtain ⟨z, rfl⟩ := L.surjective z
-    exact ⟨z, (hL (n + 1) z).1 hz, L.injective ((hd z).trans hzc)⟩
-  · obtain ⟨c, hc, hdc, z, hz, hzy⟩ := h₂ (-((n + 1 : ℕ) : ℤ)) (L' y) (hn n ▸ (hL' n y).2 hy)
-      ((hd' y).symm.trans ((congrArg L' hdy).trans (map_zero L')))
-    obtain ⟨c, rfl⟩ := L.surjective c
-    obtain ⟨z, rfl⟩ := L'.surjective z
-    refine ⟨c, (hL n c).1 (hn n ▸ hc), L.injective ((hd c).trans (hdc.trans (map_zero L).symm)), z,
-      (hL' (n + 1) z).1 hz, L'.injective ((hd' z).trans (hzy.trans ?_))⟩
-    exact (congrArg (L' y - ·) (hθL c).symm).trans (map_sub L' _ _).symm
+  exact isGradeQuasiIso_of_addEquiv L L' (X := LeftModule.coordsGrading V _)
+    (Y := LeftModule.coordsGrading V' _) (D := LeftModule.coordsD B V)
+    (D' := LeftModule.coordsD B V') (f := LeftModule.coordsMap _ β) hL hL' hd hd' hθL
+    (fun _ _ ↦ LeftModule.coordsMap_mem_grading β) (LeftModule.coordsMap_coordsD B hB β) h₁ h₂
 
 end QuasiIso
 

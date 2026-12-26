@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.SingularityCategory.Basic
+module
+
+public import FourierMukai.SingularityCategory.Basic
 
 /-!
 # Natural transformations and singularity categories
@@ -25,7 +27,7 @@ transformation `h : 1 ⟶ F[1]` on `D^b_coh(Y)` whose cones are perfect induces 
 singularity category, Verdier quotient, natural transformation, shift
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

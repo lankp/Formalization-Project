@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.BidualityPush
-import StacksFrontier.CategoryTheory.Monoidal.Rigid
-import FourierMukai.BaseChange.Adjoints.MonoidalMate
+module
+
+public import FourierMukai.RelativelyQuasiPerfect.BidualityPush
+public import StacksFrontier.CategoryTheory.Monoidal.Rigid
+public import FourierMukai.BaseChange.Adjoints.MonoidalMate
 
 /-!
 # Internal Homs, monoidal functors and the trace: categorical steps of GL26 Lemma 9.2
@@ -41,11 +43,9 @@ bijective on `Hom(T, I)` for every `T`.
 * `isIso_map_of_mates`: the pushed-forward step for `θ = mate(α)` with `α` monoidal and
   `β = mate(θ⁻¹)`: the cup-product and trace compatibilities are then automatic
   (`isMonoidal_mateEquiv`, `mateEquiv_inv_trace`).
-
-Mathlib and AxiomMath's monoidal-category statements only.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Functor
 
@@ -61,8 +61,8 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
 `e₁ : I₁ ⊗ K ⟶ L` and `e₂ : I₂ ⊗ K ⟶ L` exhibit `I₁`, `I₂` as internal Homs from `K` to `L` and
 `φ ▷ K ≫ e₂ = e₁`, then `φ : I₁ ⟶ I₂` is an isomorphism. -/
 theorem isIso_of_whiskerRight_comp_eq {K L I₁ I₂ : C} {e₁ : I₁ ⊗ K ⟶ L} {e₂ : I₂ ⊗ K ⟶ L}
-    (h₁ : ∀ T : C, Function.Bijective fun g : T ⟶ I₁ => g ▷ K ≫ e₁)
-    (h₂ : ∀ T : C, Function.Bijective fun g : T ⟶ I₂ => g ▷ K ≫ e₂)
+    (h₁ : ∀ T : C, Function.Bijective fun g : T ⟶ I₁ ↦ g ▷ K ≫ e₁)
+    (h₂ : ∀ T : C, Function.Bijective fun g : T ⟶ I₂ ↦ g ▷ K ≫ e₂)
     (φ : I₁ ⟶ I₂) (hφ : φ ▷ K ≫ e₂ = e₁) : IsIso φ := by
   obtain ⟨e, he⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective e₁ e₂ h₁ h₂
   have : φ = e.hom := (h₂ I₁).injective (hφ.trans he.symm)
@@ -72,53 +72,53 @@ theorem isIso_of_whiskerRight_comp_eq {K L I₁ I₂ : C} {e₁ : I₁ ⊗ K ⟶
 variable {D : Type u₂} [Category.{v₂} D] [MonoidalCategory D]
 
 /-- **A monoidal functor carries an internal Hom into `𝟙` out of a dualizable object to an internal
-Hom into `𝟙`.**  If `K` has a left dual `K'` and `e : I ⊗ K ⟶ 𝟙` exhibits `I` as an internal Hom
+Hom into `𝟙`.**  If `K` has a right dual `K'` and `e : I ⊗ K ⟶ 𝟙` exhibits `I` as an internal Hom
 from `K` to `𝟙`, then `F I` is an internal Hom from `F K` to `𝟙`, with evaluation
 `F I ⊗ F K ⟶ F(I ⊗ K) ⟶ F 𝟙 ⟶ 𝟙`.  (`I ≅ K'` compatibly with the evaluations, and `F K'` is a
-left dual of `F K`, AxiomMath's `ExactPairing.map`.) -/
+right dual of `F K`, AxiomMath's `ExactPairing.map`.) -/
 theorem bijective_map_evaluation (F : C ⥤ D) [F.Monoidal] {K I : C} (K' : C) [ExactPairing K K']
-    {e : I ⊗ K ⟶ 𝟙_ C} (h : ∀ T : C, Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e) (T : D) :
-    Function.Bijective fun g : T ⟶ F.obj I =>
+    {e : I ⊗ K ⟶ 𝟙_ C} (h : ∀ T : C, Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e) (T : D) :
+    Function.Bijective fun g : T ⟶ F.obj I ↦
       g ▷ F.obj K ≫ LaxMonoidal.μ F I K ≫ F.map e ≫ OplaxMonoidal.η F := by
   obtain ⟨i, hi⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective e (ε_ K K') h
     (RelativelyQuasiPerfect.bijective_whiskerRight_comp_evaluation K K')
   let := ExactPairing.map F K K'
-  have hf : (fun g : T ⟶ F.obj I =>
+  have hf : (fun g : T ⟶ F.obj I ↦
       g ▷ F.obj K ≫ LaxMonoidal.μ F I K ≫ F.map e ≫ OplaxMonoidal.η F) =
-      (fun g' : T ⟶ F.obj K' => g' ▷ F.obj K ≫ ε_ (F.obj K) (F.obj K')) ∘
-        fun g => g ≫ F.map i.hom := by
+      (fun g' : T ⟶ F.obj K' ↦ g' ▷ F.obj K ≫ ε_ (F.obj K) (F.obj K')) ∘
+        fun g ↦ g ≫ F.map i.hom := by
     funext g
     simp only [Function.comp_apply, ExactPairing.map_evaluation, comp_whiskerRight,
       Category.assoc, ← hi, Functor.map_comp, LaxMonoidal.μ_natural_left_assoc]
   rw [hf]
   exact (RelativelyQuasiPerfect.bijective_whiskerRight_comp_evaluation (F.obj K) (F.obj K') T).comp
-    ⟨fun a b hab => by simpa using congrArg (· ≫ F.map i.inv) hab,
-      fun y => ⟨y ≫ F.map i.inv, by simp [← Functor.map_comp]⟩⟩
+    ⟨fun a b hab ↦ by simpa using congrArg (· ≫ F.map i.inv) hab,
+      fun y ↦ ⟨y ≫ F.map i.inv, by simp [← Functor.map_comp]⟩⟩
 
 /-- Composing the evaluation of an internal Hom with an isomorphism `L ≅ L'` gives an internal Hom
 into `L'`. -/
 theorem bijective_whiskerRight_comp_iso {K I L L' : C} {e : I ⊗ K ⟶ L}
-    (h : ∀ T : C, Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e) (s : L ⟶ L') [IsIso s]
-    (T : C) : Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e ≫ s := by
-  have hf : (fun g : T ⟶ I => g ▷ K ≫ e ≫ s) = (fun w => w ≫ s) ∘ fun g => g ▷ K ≫ e := by
+    (h : ∀ T : C, Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e) (s : L ⟶ L') [IsIso s]
+    (T : C) : Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e ≫ s := by
+  have hf : (fun g : T ⟶ I ↦ g ▷ K ≫ e ≫ s) = (fun w ↦ w ≫ s) ∘ fun g ↦ g ▷ K ≫ e := by
     funext g
     simp
   rw [hf]
-  exact Function.Bijective.comp ⟨fun a b hab => by simpa using congrArg (· ≫ inv s) hab,
-    fun y => ⟨y ≫ inv s, by simp⟩⟩ (h T)
+  exact Function.Bijective.comp ⟨fun a b hab ↦ by simpa using congrArg (· ≫ inv s) hab,
+    fun y ↦ ⟨y ≫ inv s, by simp⟩⟩ (h T)
 
 /-- Precomposing the evaluation of an internal Hom from `K` with `I ◁ t` for an isomorphism
 `t : K' ≅ K` gives an internal Hom from `K'`. -/
 theorem bijective_whiskerRight_whiskerLeft_comp {K K' I L : C} {e : I ⊗ K ⟶ L}
-    (h : ∀ T : C, Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e) (t : K' ⟶ K) [IsIso t]
-    (T : C) : Function.Bijective fun g : T ⟶ I => g ▷ K' ≫ I ◁ t ≫ e := by
-  have hf : (fun g : T ⟶ I => g ▷ K' ≫ I ◁ t ≫ e) =
-      (fun w => T ◁ t ≫ w) ∘ fun g => g ▷ K ≫ e := by
+    (h : ∀ T : C, Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e) (t : K' ⟶ K) [IsIso t]
+    (T : C) : Function.Bijective fun g : T ⟶ I ↦ g ▷ K' ≫ I ◁ t ≫ e := by
+  have hf : (fun g : T ⟶ I ↦ g ▷ K' ≫ I ◁ t ≫ e) =
+      (fun w ↦ T ◁ t ≫ w) ∘ fun g ↦ g ▷ K ≫ e := by
     funext g
     simp [whisker_exchange_assoc]
   rw [hf]
-  exact Function.Bijective.comp ⟨fun a b hab => by simpa using congrArg (T ◁ inv t ≫ ·) hab,
-    fun y => ⟨T ◁ inv t ≫ y, by simp [← MonoidalCategory.whiskerLeft_comp_assoc]⟩⟩ (h T)
+  exact Function.Bijective.comp ⟨fun a b hab ↦ by simpa using congrArg (T ◁ inv t ≫ ·) hab,
+    fun y ↦ ⟨T ◁ inv t ≫ y, by simp [← MonoidalCategory.whiskerLeft_comp_assoc]⟩⟩ (h T)
 
 section Twist
 
@@ -134,7 +134,6 @@ theorem map_contraction_comp {I : C} {I' : D} (φ : v.obj I ⟶ I') (P P' : C) [
     μ v (I ⊗ P') P ≫ v.map ((tensorRightHomEquiv (I ⊗ P') P P' I).symm (𝟙 _)) ≫ φ =
       (δ v I P' ≫ φ ▷ v.obj P') ▷ v.obj P ≫
         (tensorRightHomEquiv (I' ⊗ v.obj P') (v.obj P) (v.obj P') I').symm (𝟙 _) := by
-  let := ExactPairing.map v P P'
   simp only [tensorRightHomEquiv, Equiv.coe_fn_symm_mk, id_whiskerRight, Category.id_comp,
     Functor.map_comp, Monoidal.map_associator, Monoidal.map_whiskerLeft,
     Monoidal.map_rightUnitor, ExactPairing.map_evaluation, Category.assoc, Monoidal.μ_δ_assoc]
@@ -154,7 +153,6 @@ theorem twistEvaluation_map {K I L : C} (e : I ⊗ K ⟶ L) {I' L' : D} (e' : I'
     (δ v I P' ≫ φ ▷ v.obj P') ▷ v.obj (P ⊗ K) ≫ (I' ⊗ v.obj P') ◁ δ v P K ≫
         twistEvaluation e' (v.obj P) (v.obj P') =
       μ v (I ⊗ P') (P ⊗ K) ≫ v.map (twistEvaluation e P P') ≫ w := by
-  let := ExactPairing.map v P P'
   have hk := map_contraction_comp v φ P P'
   simp only [twistEvaluation, Functor.map_comp, Monoidal.map_associator_inv, Category.assoc,
     Monoidal.μ_δ_assoc]
@@ -172,14 +170,14 @@ internal Homs from `P ⊗ K` and `v(P ⊗ K)` (`bijective_twistEvaluation`), the
 (`twistEvaluation_map`).  Hence, for every functor `H`, if `H φ_J` is an isomorphism then so is
 `H(φ ▷ v P')`. -/
 theorem isIso_map_whiskerRight_of_isIso_map {K I L : C} {e : I ⊗ K ⟶ L}
-    (hI : ∀ T : C, Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e)
+    (hI : ∀ T : C, Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e)
     {I' L' : D} {e' : I' ⊗ v.obj K ⟶ L'}
-    (hI' : ∀ T : D, Function.Bijective fun g : T ⟶ I' => g ▷ v.obj K ≫ e')
+    (hI' : ∀ T : D, Function.Bijective fun g : T ⟶ I' ↦ g ▷ v.obj K ≫ e')
     (φ : v.obj I ⟶ I') (w : v.obj L ⟶ L') (hφ : φ ▷ v.obj K ≫ e' = μ v I K ≫ v.map e ≫ w)
     (P P' : C) [ExactPairing P P'] {J : C} {eJ : J ⊗ (P ⊗ K) ⟶ L}
-    (hJ : ∀ T : C, Function.Bijective fun g : T ⟶ J => g ▷ (P ⊗ K) ≫ eJ)
+    (hJ : ∀ T : C, Function.Bijective fun g : T ⟶ J ↦ g ▷ (P ⊗ K) ≫ eJ)
     {J' : D} {eJ' : J' ⊗ v.obj (P ⊗ K) ⟶ L'}
-    (hJ' : ∀ T : D, Function.Bijective fun g : T ⟶ J' => g ▷ v.obj (P ⊗ K) ≫ eJ')
+    (hJ' : ∀ T : D, Function.Bijective fun g : T ⟶ J' ↦ g ▷ v.obj (P ⊗ K) ≫ eJ')
     (φJ : v.obj J ⟶ J') (hφJ : φJ ▷ v.obj (P ⊗ K) ≫ eJ' = μ v J (P ⊗ K) ≫ v.map eJ ≫ w)
     {E : Type*} [Category E] (H : D ⥤ E) (hH : IsIso (H.map φJ)) :
     IsIso (H.map (φ ▷ v.obj P')) := by
@@ -223,7 +221,6 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C] [BraidedCatego
 theorem pushPairing_eq_μ (I K : D) :
     letI := adj.rightAdjointLaxMonoidal
     RelativelyQuasiPerfect.pushPairing adj I K = LaxMonoidal.μ G I K := by
-  let := adj.rightAdjointLaxMonoidal
   apply MonoidalProjectionFormula.ext_of_counit adj
   rw [map_rightAdjointLaxMonoidal_μ_comp_counit, RelativelyQuasiPerfect.pushPairing,
     Functor.map_comp,
@@ -296,19 +293,15 @@ theorem isIso_map_of_evaluation
     (htrace : θ.app (a.obj (𝟙_ CX)) ≫ G'.map (β.app (𝟙_ CX)) ≫
       adj₂'.counit.app (u.obj (𝟙_ CX)) = u.map (adj'.counit.app (𝟙_ CX)))
     {K I : CY} {e : I ⊗ K ⟶ a.obj (𝟙_ CX)}
-    (hI : ∀ T : CY, Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e)
+    (hI : ∀ T : CY, Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e)
     {I' : CY'} {e' : I' ⊗ v.obj K ⟶ a'.obj (𝟙_ CX')}
-    (hI' : ∀ T : CY', Function.Bijective fun g : T ⟶ I' => g ▷ v.obj K ≫ e')
+    (hI' : ∀ T : CY', Function.Bijective fun g : T ⟶ I' ↦ g ▷ v.obj K ≫ e')
     (φ : v.obj I ⟶ I')
     (hφ : φ ▷ v.obj K ≫ e' = μ v I K ≫ v.map e ≫ β.app (𝟙_ CX) ≫ a'.map c.hom)
     (K' : CX) [ExactPairing (G.obj K) K']
     [∀ Z : CX, IsIso (MonoidalProjectionFormula.projectionFormulaMap adj K Z)]
     [∀ Z : CX', IsIso (MonoidalProjectionFormula.projectionFormulaMap adj₂ (v.obj K) Z)]
     (hθI : IsIso (θ.app I)) (hθK : IsIso (θ.app K)) : IsIso (G'.map φ) := by
-  have := hθI
-  have := hθK
-  let := adj.rightAdjointLaxMonoidal
-  let := adj₂.rightAdjointLaxMonoidal
   -- `u (G I)` is an internal Hom from `u (G K)` to `𝟙`
   have h₁ := bijective_whiskerRight_comp_iso
     (bijective_map_evaluation u K' (RelativelyQuasiPerfect.bijective_pushEvaluation adj adj' hI))
@@ -335,9 +328,9 @@ on `D_qc`): as `isIso_map_of_evaluation`, with `θ = mate(α)` the mate of a mon
 theorem isIso_map_of_mates (α : u ⋙ F' ⟶ F ⋙ v) [NatTrans.IsMonoidal α]
     (hθ : IsIso (mateEquiv adj adj₂ α)) (c : u.obj (𝟙_ CX) ≅ 𝟙_ CX')
     {K I : CY} {e : I ⊗ K ⟶ a.obj (𝟙_ CX)}
-    (hI : ∀ T : CY, Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e)
+    (hI : ∀ T : CY, Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e)
     {I' : CY'} {e' : I' ⊗ v.obj K ⟶ a'.obj (𝟙_ CX')}
-    (hI' : ∀ T : CY', Function.Bijective fun g : T ⟶ I' => g ▷ v.obj K ≫ e')
+    (hI' : ∀ T : CY', Function.Bijective fun g : T ⟶ I' ↦ g ▷ v.obj K ≫ e')
     (φ : v.obj I ⟶ I')
     (hφ : φ ▷ v.obj K ≫ e' = μ v I K ≫ v.map e ≫
       (mateEquiv adj' adj₂' (inv (mateEquiv adj adj₂ α))).app (𝟙_ CX) ≫ a'.map c.hom)
@@ -346,11 +339,10 @@ theorem isIso_map_of_mates (α : u ⋙ F' ⟶ F ⋙ v) [NatTrans.IsMonoidal α]
     [∀ Z : CX', IsIso (MonoidalProjectionFormula.projectionFormulaMap adj₂ (v.obj K) Z)] :
     IsIso (G'.map φ) := by
   let := adj.rightAdjointLaxMonoidal
-  let := adj₂.rightAdjointLaxMonoidal
   have hmon := isMonoidal_mateEquiv adj adj₂ α
   exact isIso_map_of_evaluation adj adj' adj₂ adj₂' (mateEquiv adj adj₂ α)
     (mateEquiv adj' adj₂' (inv (mateEquiv adj adj₂ α))) c
-    (fun A A' => by simpa only [LaxMonoidal.comp_μ, Category.assoc] using hmon.tensor A A')
+    (fun A A' ↦ by simpa only [LaxMonoidal.comp_μ, Category.assoc] using hmon.tensor A A')
     (mateEquiv_inv_trace adj' adj₂' (mateEquiv adj adj₂ α) (𝟙_ CX)) hI hI' φ hφ K'
     (NatIso.isIso_app_of_isIso _ _) (NatIso.isIso_app_of_isIso _ _)
 

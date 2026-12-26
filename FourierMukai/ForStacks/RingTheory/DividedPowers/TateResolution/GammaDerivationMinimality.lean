@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationIterate
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
-import FourierMukai.Tags.Attribute
-import Mathlib.Order.Sigma
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationIterate
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Order.Sigma
 
 /-!
 # Minimality of a divided power polynomial algebra with minimal Γ-indecomposables
@@ -40,6 +42,8 @@ Minimality of the Γ-indecomposables is `hmin`, in the coordinates `variableCoef
 
 divided powers, derivation, minimal resolution, acyclic closure
 -/
+
+public section
 
 universe u v w
 
@@ -102,6 +106,19 @@ theorem exists_forall_isGammaDerivation_dual_generator
   · exact eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia)
       ((h1 i).map_mem (G.generator_mem_grade h))
 
+omit [IsLocalRing P] in
+/-- The composite $\vartheta^I$ on a sum in the standard basis, followed by the projection to the
+coefficients. -/
+private theorem coefficientProj_iterateDual_monomialSumMap [LinearOrder G.Variable]
+    {ϑ : G.Variable → Module.End R A}
+    (hϑ : ∀ i, G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(G.varDegree i : ℤ)) (ϑ i))
+    (I : G.Variable →₀ ℕ) (c : (G.Variable →₀ ℕ) →₀ P) :
+    G.coefficientProj (iterateDual ϑ I (G.monomialSumMap c)) =
+      ∑ H ∈ c.support, G.coefficientProj (iterateDual ϑ I (G.monomial H)) * c H := by
+  rw [monomialSumMap_apply, Finsupp.sum, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun H _ ↦ ?_
+  rw [iterateDual_mul_coefficient hϑ, map_mul, coefficientProj_coefficient]
+
 /-- The coefficients of a boundary in the standard basis lie in the maximal ideal, when `P⟨X⟩` is a
 resolution of the residue field with minimal complex of Γ-indecomposables. -/
 theorem coeff_mem_maximalIdeal_of_monomialSumMap_eq_d [LinearOrder G.Variable]
@@ -122,17 +139,12 @@ theorem coeff_mem_maximalIdeal_of_monomialSumMap_eq_d [LinearOrder G.Variable]
       ⟨Finsupp.mem_support_iff.2 fun h ↦ hν (h ▸ Ideal.zero_mem _), hν⟩⟩
   obtain ⟨hIs, hIc⟩ := Finset.mem_filter.1 hI
   refine hIc ?_
-  have hsum : G.coefficientProj (iterateDual ϑ I (d b)) =
-      ∑ H ∈ c.support, G.coefficientProj (iterateDual ϑ I (G.monomial H)) * c H := by
-    rw [← hb, monomialSumMap_apply, Finsupp.sum, map_sum, map_sum]
-    refine Finset.sum_congr rfl fun H _ ↦ ?_
-    rw [iterateDual_mul_coefficient hΓ, map_mul, coefficientProj_coefficient]
   have hleft : G.coefficientProj (iterateDual ϑ I (d b)) ∈ maximalIdeal P := by
     obtain ⟨s, hs⟩ := exists_iterateDual_d_eq_smul d (fun i ↦ (hϑ i).2.1) I b
     rw [hs, map_smul, Algebra.smul_def, ← hJ]
     exact Ideal.mul_mem_left _ _ (G.coefficientProj_d_mem_boundaryIdeal d _)
-  rw [hsum, ← Finset.add_sum_erase _ _ hIs, iterateDual_monomial_self hord hΓ h1 h0 (hc I hIs),
-    map_one, one_mul] at hleft
+  rw [← hb, coefficientProj_iterateDual_monomialSumMap G hΓ, ← Finset.add_sum_erase _ _ hIs,
+    iterateDual_monomial_self hord hΓ h1 h0 (hc I hIs), map_one, one_mul] at hleft
   refine (Ideal.add_mem_iff_left _ (Ideal.sum_mem _ fun H hH ↦ ?_)).1 hleft
   obtain ⟨hne, hHs⟩ := Finset.mem_erase.1 hH
   by_cases hHc : c H ∈ maximalIdeal P

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Functor.Currying
+module
+
+public import Mathlib.CategoryTheory.Functor.Currying
 
 /-!
 # The composite of base change, projection formula and associativity
@@ -29,6 +31,8 @@ isomorphism when the four transformations are isomorphisms at the objects involv
 * `CategoryTheory.Functor.isIso_tensorComparison`: it is an isomorphism when its factors are.
 * `CategoryTheory.Functor.tensorComparison_naturality_left`, `…_middle`, `…_right`: naturality.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

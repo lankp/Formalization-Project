@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationIterate
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.BaseRestriction
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedPolynomialMap
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationIterate
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.BaseRestriction
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedPolynomialMap
 
 /-!
 # Maps of divided power polynomial algebras over a change of coefficients
@@ -28,29 +30,20 @@ $P'\langle X'\rangle\otimes_{P'}P$ with $P\langle e(X')\rangle$.
 * `…IsCoefficientChange.exists_mem_of_mem_stageGrade`: the image of `θ`.
 * `…IsCoefficientChange.mem_span_ker_of_map_eq_zero`: the kernel of `θ`.
 
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 09PN.
+
 ## Tags
 
 divided powers, Tate resolution, base change
 -/
 
+@[expose] public section
+
 universe u₁ u₂ v₁ v₂ w₁ w₂
 
 namespace DividedPowers.TateResolution
-
-/-- The Leibniz rule for a differential, with the grading sign. -/
-theorem d_mul_eq_add_signRingHom {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
-    {𝒜 : ℕ → Submodule R A} [GradedAlgebra 𝒜] (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d]
-    (x y : A) : d (x * y) = d x * y + signRingHom 𝒜 1 x * d y := by
-  induction x using DirectSum.Decomposition.inductionOn 𝒜 with
-  | zero => simp
-  | @homogeneous i x =>
-    induction y using DirectSum.Decomposition.inductionOn 𝒜 with
-    | zero => simp
-    | homogeneous y =>
-      rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) x.2 y.2, signRingHom_of_mem 𝒜 1 i x.2,
-        one_mul, smul_mul_assoc]
-    | add y y' hy hy' => rw [mul_add, map_add, hy, hy', map_add, mul_add, mul_add]; abel
-  | add x x' hx hx' => rw [add_mul, map_add, hx, hx', map_add, map_add, add_mul, add_mul]; abel
 
 namespace GradedDividedPowerPolynomial
 
@@ -103,7 +96,7 @@ theorem exists_isCoefficientChange (q : R' →+* R) (ρ : P' →+* P)
 
 /-- For an injection of the variables of one graded divided power polynomial algebra into those of
 another there are linear orders which it preserves. -/
-theorem exists_linearOrder_strictMono (e : G'.Variable ↪ G.Variable) :
+private theorem exists_linearOrder_strictMono (e : G'.Variable ↪ G.Variable) :
     ∃ (_ : LinearOrder G'.Variable) (_ : LinearOrder G.Variable), StrictMono e :=
   let o : LinearOrder G.Variable := IsWellOrder.linearOrder WellOrderingRel
   ⟨LinearOrder.lift' e e.injective, o, fun _ _ ↦ id⟩
@@ -164,8 +157,8 @@ theorem map_d (d' : A' →ₗ[R'] A') [IsDifferentialGradedAlgebra 𝒜' d']
   | add x y _ _ hx hy => simp only [map_add, hx, hy]
   | neg x _ hx => simp only [map_neg, hx]
   | mul x y _ _ hx hy =>
-    rw [d_mul_eq_add_signRingHom (𝒜 := 𝒜'), map_add, map_mul, map_mul, map_mul, hx, hy,
-      h.map_signRingHom, d_mul_eq_add_signRingHom (𝒜 := 𝒜)]
+    rw [differential_mul_signRingHom (𝒜 := 𝒜'), map_add, map_mul, map_mul, map_mul, hx, hy,
+      h.map_signRingHom, differential_mul_signRingHom (𝒜 := 𝒜)]
 
 /-- The homomorphism `θ` on the powers of the variables. -/
 theorem map_variablePower (j : G'.Variable) (k : ℕ) :

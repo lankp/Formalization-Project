@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorExteriorSymmetricConstruction
-import StacksFrontier.AlgebraicGeometry.Constructions.SymmetricAlgebraAffinePieces
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorExteriorSymmetricConstruction
+public import StacksFrontier.AlgebraicGeometry.Constructions.SymmetricAlgebraAffinePieces
 
 /-!
 # Sections of the symmetric algebra of a quasi-coherent module over an affine open subset
@@ -27,6 +29,8 @@ same is recorded for $\operatorname{Sym}(E)$ with $E$ in degree two.
 
 * [Stacks, Tag 01CG]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace PresheafOfModules
 

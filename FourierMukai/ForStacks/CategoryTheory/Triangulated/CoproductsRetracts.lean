@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.IdempotentComplete
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import StacksFrontier.CategoryTheory.Triangulated.Elementary
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.IdempotentComplete
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import StacksFrontier.CategoryTheory.Triangulated.Elementary
 
 /-!
 # Localizing subcategories are closed under direct summands
@@ -26,6 +28,8 @@ summands: a triangulated category with countable coproducts is idempotent comple
 
 triangulated category, localizing subcategory, idempotent complete
 -/
+
+public section
 
 universe w
 

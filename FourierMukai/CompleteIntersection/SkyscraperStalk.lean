@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExtGlobalCocycle
-import FourierMukai.CompleteIntersection.SkyscraperCohomology
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedStalkHom
+module
+
+public import FourierMukai.CompleteIntersection.SheafExtGlobalCocycle
+public import FourierMukai.CompleteIntersection.SkyscraperCohomology
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedStalkHom
 
 /-!
 # Passing to the stalk on morphisms between shifts of the skyscraper sheaf at a closed point
@@ -31,6 +33,8 @@ S[n])$.  It is composed of the restriction of morphisms to an affine open neighb
 
 * [Lan26l], Lemma 3.1
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 open Stacks.ModuleSkyscraper (modulesStalkFunctor)

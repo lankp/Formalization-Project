@@ -20,6 +20,8 @@ Examples for `AlgebraicGeometry.Scheme.IsLocalCompleteIntersection`,
 `AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver` and the statement of
 [Lan26l, Lemma 5.4].
 
+## Main results
+
 * The spectrum of a field and every affine hypersurface $f = 0$, $f \neq 0$, are local complete
   intersections, also over the field.
 * The spectrum of $k[x, y]/(x, y)^2$ is not a local complete intersection, over $k$ or absolutely:

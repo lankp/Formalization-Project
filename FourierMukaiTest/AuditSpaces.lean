@@ -61,7 +61,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms FourierMukai.AlgebraicSpace.IsFiniteTypeHom
 #print axioms FourierMukai.AlgebraicSpace.IsQuasiAffineHom
 #print axioms FourierMukai.AlgebraicSpace.Pts
-#print axioms FourierMukai.AlgebraicSpace.ptsTopology
+#print axioms FourierMukai.AlgebraicSpace.instTopologicalSpacePts
 #print axioms FourierMukai.AlgebraicSpace.ptsMap
 #print axioms FourierMukai.AlgebraicSpace.Representative
 #print axioms FourierMukai.AlgebraicSpace.Representative.hom
@@ -89,7 +89,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- LP26 Lemma 5.9 over algebraic spaces
 -- (`FourierMukai/WeakApproximability/AlgebraicSpace/PseudoCoherent.lean`)
 -- Compact generators, GL26 Lemmas 2.4 and 2.5
--- (`FourierMukai/CategoricalPreliminaries/{ClassicalGenerators,Discharge}.lean`)
+-- (`FourierMukai/CategoricalPreliminaries/ClassicalGenerators.lean`)
 #print axioms
     FourierMukai.CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting
 #print axioms FourierMukai.CategoricalPreliminaries.isLocalizingGenerator_of_isZeroDetecting
@@ -128,11 +128,9 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- GL26 Lemmas 2.8, 2.9 (independence of the representative), 2.19
 -- (`FourierMukai/AlgebraicSpace/Points/`)
 #print axioms FourierMukai.AlgebraicSpace.DerivedNakayama.isZero_homology_extendScalars_iff
-#print axioms FourierMukai.AlgebraicSpace.DerivedNakayama.isZero_iff_forall_isZero_homology
 #print axioms FourierMukai.AlgebraicSpace.DerivedNakayama.fgHomology_obj₃
 #print axioms FourierMukai.AlgebraicSpace.DerivedNakayama.isZero_of_isZero_tensor_iteratedSmulCone
 #print axioms FourierMukai.AlgebraicSpace.DerivedNakayama.devissage_pow
-#print axioms FourierMukai.AlgebraicSpace.DerivedNakayama.devissage_bounded
 #print axioms FourierMukai.AlgebraicSpace.DerivedNakayama.iteratedSmulCone_bounds
 #print axioms
     FourierMukai.AlgebraicSpace.DerivedNakayama.isZero_of_isZero_extendScalars_residueField
@@ -148,7 +146,8 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- (`prop:perfectness`), the implications proved (`FourierMukai/Perfectness/`)
 -- GL26 Lemmas 3.5, 3.7, 3.8 (`FourierMukai/Perfectness/Locality/`)
 -- GL26 §6, second half: Lemmas 6.10, 6.12, 6.13, Proposition 6.8
--- GL26 Corollary 6.18, Theorem 1.5 (`Dbcoh/Corollary618.lean`, `Dbcoh/Theorem15.lean`)
+-- GL26 Corollary 6.18, Theorem 1.5
+-- (`FourierMukai/BaseChange/BoundedCoherent/{NoetherianBaseChange,BaseChangeCoherent}.lean`)
 -- GL26 Proposition 12.8 (`FourierMukai/Openness/Locus/`), with its helpers in §5 and §6
 -- GL26 §12 (`FourierMukai/Openness/`): transport along isomorphisms, iterated base change, Lemma
 -- 12.2,
@@ -158,7 +157,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- Theorem 12.3: the loci as complements of images of supports
 -- Corollary 12.5 (1), Fourier–Mukai partners
 -- GL26 Appendix A (Lemmas A.1, A.2, A.3, A.7, A.8)
-#print axioms FourierMukai.PreferredEquivalence.glued_tStructure_of_recollement_core
+#print axioms FourierMukai.PreferredEquivalence.coprod_shiftTail_eq_gluedLe_of_recollement
 #print axioms FourierMukai.PreferredEquivalence.glued_tStructure_of_recollement
 -- GL26 Lemma A.8, the categorical steps
 -- (`FourierMukai/PreferredEquivalence/GluingStandard.lean`):
@@ -234,12 +233,12 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- GL26 Lemma 9.1 (`FourierMukai/BaseChange/Adjoints/`)
 -- GL26 Lemma 9.2, the morphism `θ_E` (`FourierMukai/BaseChange/Adjoints/RelativeDual.lean`)
 -- GL26 Proposition 9.3, Lemma 9.5, Proposition 9.6, factorized
--- (`BaseChangeAdjoints/Transform.lean`)
--- GL26 Corollary 9.4 (statement, `BaseChangeAdjoints/Corollary94.lean`)
+-- (`FourierMukai/BaseChange/Adjoints/Transform.lean`)
+-- GL26 Corollary 9.4 (`FourierMukai/BaseChange/Adjoints/AdjointKernel.lean`)
 
--- GL26 Lemma 10.9 (`DescentAscent/Generation.lean`, `DescentAscent/Lemma109.lean`)
--- GL26 Propositions 10.5 and 10.12 (`DescentAscent/Ascent.lean`,
--- `DescentAscent/Proposition1012.lean`)
+-- GL26 Lemma 10.9 (`FourierMukai/Equivalence/{Generation,Induced}.lean`)
+-- GL26 Propositions 10.5 and 10.12
+-- (`FourierMukai/Equivalence/{Ascent,AdjointBaseChange}.lean`)
 
 -- Closed points and field-valued points (`FourierMukai/AlgebraicSpace/Points/ClosedPoints.lean`)
 #print axioms FourierMukai.AlgebraicSpace.exists_isClosedPt_of_isClosed
@@ -247,7 +246,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms FourierMukai.AlgebraicSpace.Representative.isQuasiAffineHom_hom
 #print axioms FourierMukai.AlgebraicSpace.exists_common_representative
 
--- Stacks 07UB for `D^+_coh`, `D^b_coh` (piece P1 of GL26 Lemma 5.15;
+-- Stacks 07UB for `D^+_coh`, `D^b_coh` (used for GL26 Lemma 5.15;
 -- `FourierMukai/AlgebraicSpace/Coherence/`)
 
 -- GL26 §9: Lemma 9.2 statement, Propositions 9.3, 9.6 from it
@@ -320,7 +319,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms FourierMukai.Mates.mateEquiv_resTwoCell
 #print axioms FourierMukai.Mates.commShift_of_whiskerLeft_essSurj
 #print axioms FourierMukai.Mates.commShift_of_isLeftDerivedFunctor
-#print axioms FourierMukai.Mates.commShift_compCounit_aux
+#print axioms FourierMukai.Mates.commShift_whiskerRight_comp_whiskerLeft_comp_whiskerRight
 #print axioms FourierMukai.Mates.commShift_conjugateEquiv
 #print axioms FourierMukai.Mates.commShift_mapHomotopyCategory
 #print axioms FourierMukai.Mates.commShift_mapHomotopyCategoryId
@@ -406,6 +405,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- Thick envelopes along triangulated functors (`FourierMukai/ForStacks/CategoryTheory/`)
 #print axioms CategoryTheory.ObjectProperty.triangEnvelope_le_inverseImage_triangEnvelope_map
 #print axioms CategoryTheory.ObjectProperty.triangEnvelope_map_le
+#print axioms CategoryTheory.ObjectProperty.triangEnvelope_singleton_biprod
 
 -- Lan26l, Notation 4.1 and Lemma 4.2: the tensor product over the right action, its unit, the
 -- operators of the self-extensions of the diagonal bimodule and the graded module they give.

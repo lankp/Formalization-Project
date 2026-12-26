@@ -3,14 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.UnboundedCounterexample
-import FourierMukai.Equivalence.Generation
-import FourierMukai.Examples.EllipticFibration.RepresentedGlobalSections
-import FourierMukai.ForMathlib.RingTheory.Spectrum.Prime.Topology
-import FourierMukai.ForStacks.CategoryTheory.Linear.BiprodEndomorphism
-import FourierMukai.IntegralTransform.MonoKernel
-import FourierMukai.Openness.Restriction
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.GlobalSectionLinear
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.UnboundedCounterexample
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.Examples.EllipticFibration.RepresentedGlobalSections
+public import FourierMukai.ForMathlib.RingTheory.Spectrum.Prime.Topology
+public import FourierMukai.ForStacks.CategoryTheory.Linear.BiprodEndomorphism
+public import FourierMukai.IntegralTransform.MonoKernel
+public import FourierMukai.Openness.Restriction
+public import StacksFrontier.AlgebraicGeometry.Groupoids.FiniteFlatQuotient.FieldObjectDivision
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.GlobalSectionLinear
 
 /-!
 # A Fourier--Mukai locus that is not open
@@ -37,7 +41,7 @@ cannot be dropped in Theorem 12.9.
 * [GL26] Example 12.10.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -52,8 +56,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 /-! ### The endomorphisms of the structure sheaf -/
 
@@ -132,77 +134,77 @@ theorem not_bijective_map_id_biprod_shift (hX : ¬ IsZero (IntegralTransform.str
 
 end Endomorphisms
 
-variable {B : BigFppfSite.{u}} (hZ : B.Contains (⊤_ Scheme.{u})) (p : ℕ+ → ℕ)
+variable (B : BigFppfSite.{u}) (p : ℕ+ → ℕ)
   [∀ n, Fact (p n).Prime]
 
 /-! ### The transform and its fibres -/
 
 /-- `Φ_K ≅ - ⊗^L K`, for the kernel `K` of [GL26, Example 12.10]. -/
 def transformPrimeSkyscraperKernelIso :
-    transformOver (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p) ≅
-      (tensor _).flip.obj (primeSkyscraperSum hZ p) :=
-  transformOverPullFstIso (𝟙 (BaseChange.specIntSpace hZ)) (primeSkyscraperSum hZ p)
+    transformOver (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p) ≅
+      (tensor _).flip.obj (primeSkyscraperSum B p) :=
+  transformOverPullFstIso (𝟙 (BaseChange.specIntSpace B)) (primeSkyscraperSum B p)
 
 /-- `Φ_K(𝒪_S) ≅ K`. -/
 def transformPrimeSkyscraperKernelStructureIso :
-    (transformOver (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p)).obj
-      (structureDerived (BaseChange.specIntSpace hZ)) ≅ primeSkyscraperSum hZ p :=
-  (transformPrimeSkyscraperKernelIso hZ p).app _ ≪≫
-    (IntegralTransform.tensorLeftUnitor (BaseChange.specIntSpace hZ)).app (primeSkyscraperSum hZ p)
+    (transformOver (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p)).obj
+      (structureDerived (BaseChange.specIntSpace B)) ≅ primeSkyscraperSum B p :=
+  (transformPrimeSkyscraperKernelIso B p).app _ ≪≫
+    (IntegralTransform.tensorLeftUnitor (BaseChange.specIntSpace B)).app (primeSkyscraperSum B p)
 
 /-- **`Φ_K` does not preserve `D^b_coh`**, as `Φ_K(𝒪_S) ≅ K` is not bounded below. -/
 theorem not_dbCoh_transform_primeSkyscraperKernel :
-    ¬ ∀ E, DbCoh (specIntSpace hZ) E → DbCoh (specIntSpace hZ)
-      ((transformOver (𝟙 (specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p)).obj E) :=
-  fun h ↦ not_dbqc_primeSkyscraperSum hZ p (Perfectness.dbqc_of_iso
-    (transformPrimeSkyscraperKernelStructureIso hZ p) (h _ (Elliptic.dbCoh_structureObj _)).1)
+    ¬ ∀ E, DbCoh (specIntSpace B) E → DbCoh (specIntSpace B)
+      ((transformOver (𝟙 (specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p)).obj E) :=
+  fun h ↦ not_dbqc_primeSkyscraperSum B p (Perfectness.dbqc_of_iso
+    (transformPrimeSkyscraperKernelStructureIso B p) (h _ (Elliptic.dbCoh_structureObj _)).1)
 
 section Fibre
 
-variable (x : Representative (BaseChange.specIntSpace hZ))
+variable (x : Representative (BaseChange.specIntSpace B))
 
 /-- The fibre of `Φ_K` at `t : Spec k ⟶ S` is `- ⊗^L Lt^*K`, on `S ×_S Spec k ≅ Spec k`. -/
 def fibreTransformPrimeSkyscraperKernelIso :
-    IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) x.hom
-      (primeSkyscraperKernel hZ p) ≅
-      (tensor (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom)).flip.obj
-        ((pull (pullback.snd (𝟙 _) x.hom)).obj ((pull x.hom).obj (primeSkyscraperSum hZ p))) :=
-  transformOverMapIso _ _ (baseChangeKernelPrimeSkyscraperKernelIso hZ p x ≪≫
-      (BaseChange.pullComp B _ hZ _ _).app _) ≪≫
-    transformOverPullFstIso (pullback.snd (𝟙 (BaseChange.specIntSpace hZ)) x.hom) _
+    IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) x.hom
+      (primeSkyscraperKernel B p) ≅
+      (tensor (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).flip.obj
+        ((pull (pullback.snd (𝟙 _) x.hom)).obj ((pull x.hom).obj (primeSkyscraperSum B p))) :=
+  transformOverMapIso _ _ (baseChangeKernelPrimeSkyscraperKernelIso B p x ≪≫
+      (BaseChange.pullComp B _ B.contains_terminal _ _).app _) ≪≫
+    transformOverPullFstIso (pullback.snd (𝟙 (BaseChange.specIntSpace B)) x.hom) _
 
 /-- **The fibre of `Φ_K` at the points other than the `p_n` is the identity.** -/
 theorem nonempty_fibreTransform_iso_of_forall_ne
-    (h : ∀ n, ¬ x.Represents (primeFieldPoint hZ (p n))) :
-    Nonempty (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) x.hom
-      (primeSkyscraperKernel hZ p) ≅
-      𝟭 (D B _ hZ (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom))) := by
-  obtain ⟨i⟩ := nonempty_pull_primeSkyscraperSum_iso_of_forall_ne hZ p x h
-  exact ⟨fibreTransformPrimeSkyscraperKernelIso hZ p x ≪≫
+    (h : ∀ n, ¬ x.Represents (primeFieldPoint B (p n))) :
+    Nonempty (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) x.hom
+      (primeSkyscraperKernel B p) ≅
+      𝟭 (D B _ B.contains_terminal (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom))) := by
+  obtain ⟨i⟩ := nonempty_pull_primeSkyscraperSum_iso_of_forall_ne B p x h
+  exact ⟨fibreTransformPrimeSkyscraperKernelIso B p x ≪≫
     (tensor _).flip.mapIso ((pull (pullback.snd (𝟙 _) x.hom)).mapIso i ≪≫
       smallEtaleDerivedModulePullbackUnitIso (pullback.snd (𝟙 _) x.hom)) ≪≫
     tensorRightUnitorOfBraiding _⟩
 
 /-- **The fibre of `Φ_K` at `p_n` is `E ↦ E ⊕ E[n] ⊕ E[n+1]`.** -/
 theorem nonempty_fibreTransform_iso (hp : Function.Injective p) (n : ℕ+)
-    (h : x.Represents (primeFieldPoint hZ (p n))) :
-    Nonempty (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) x.hom
-      (primeSkyscraperKernel hZ p) ≅
-      𝟭 (D B _ hZ (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom)) ⊞
+    (h : x.Represents (primeFieldPoint B (p n))) :
+    Nonempty (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) x.hom
+      (primeSkyscraperKernel B p) ≅
+      𝟭 (D B _ B.contains_terminal (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)) ⊞
         (shiftFunctor _ (n : ℤ) ⊞ shiftFunctor _ (n + 1 : ℤ))) := by
-  obtain ⟨i⟩ := nonempty_pull_primeSkyscraperSum_iso hZ p x hp n h
-  let q := pullback.snd (𝟙 (BaseChange.specIntSpace hZ)) x.hom
-  let O := structureDerived (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom)
+  obtain ⟨i⟩ := nonempty_pull_primeSkyscraperSum_iso B p x hp n h
+  let q := pullback.snd (𝟙 (BaseChange.specIntSpace B)) x.hom
+  let O := structureDerived (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)
   let u : (pull q).obj (structureDerived x.space) ≅ O := smallEtaleDerivedModulePullbackUnitIso q
-  let := commShift_smallEtaleDerivedModulePullback B _ hZ q
-  have := additive_smallEtaleDerivedModulePullback B _ hZ q
+  let := commShift_smallEtaleDerivedModulePullback B _ B.contains_terminal q
+  have := additive_smallEtaleDerivedModulePullback B _ B.contains_terminal q
   have hb := fun M N ↦ preservesBinaryBiproduct_of_preservesBiproduct (pull q) M N
   let s (m : ℤ) : (pull q).obj ((structureDerived x.space)⟦m⟧) ≅ O⟦m⟧ :=
     ((pull q).commShiftIso m).app _ ≪≫ (shiftFunctor _ m).mapIso u
   let c (m : ℤ) : (tensor _).flip.obj (O⟦m⟧) ≅ shiftFunctor _ m :=
     tensorShiftIso O m ≪≫ Functor.isoWhiskerRight (tensorRightUnitorOfBraiding _) _ ≪≫
       Functor.leftUnitor _
-  exact ⟨fibreTransformPrimeSkyscraperKernelIso hZ p x ≪≫
+  exact ⟨fibreTransformPrimeSkyscraperKernelIso B p x ≪≫
     (tensor _).flip.mapIso ((pull q).mapIso i ≪≫ (pull q).mapBiprod _ _ ≪≫
       biprod.mapIso u ((pull q).mapBiprod _ _ ≪≫ biprod.mapIso (s n) (s (n + 1)))) ≪≫
     tensorBiprodIso _ _ ≪≫ biprod.mapIso (tensorRightUnitorOfBraiding _)
@@ -210,52 +212,53 @@ theorem nonempty_fibreTransform_iso (hp : Function.Injective p) (n : ℕ+)
 
 /-- The structure sheaf of `S ×_S Spec k ≅ Spec k` is nonzero. -/
 theorem not_isZero_structureDerived_pullback :
-    ¬ IsZero (structureDerived (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom)) := by
-  have : IsAffine ((BigFppfOver.toScheme B _ hZ).obj (x.siteObject B _ hZ _)) :=
-    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
-  have hk : IsField Γ((BigFppfOver.toScheme B _ hZ).obj (x.siteObject B _ hZ _), ⊤) :=
-    MulEquiv.isField (Field.toIsField x.carrier)
-      (show Γ(Spec (.of x.carrier), ⊤) ≃* x.carrier from
-        (Scheme.ΓSpecIso (.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv)
+    ¬ IsZero (structureDerived (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)) := by
+  have : IsAffine ((BigFppfOver.toScheme B _ B.contains_terminal).obj
+    (x.siteObject B _ B.contains_terminal _)) :=
+    isAffine_toScheme_obj_siteObject B _ B.contains_terminal x
+  have hk : IsField Γ((BigFppfOver.toScheme B _ B.contains_terminal).obj
+    (x.siteObject B _ B.contains_terminal _), ⊤) :=
+    AlgebraicGeometry.isField_sections_of_isoSpecField x.carrier (Iso.refl _)
   have h₀ : ¬ IsZero (structureDerived x.space) :=
     Elliptic.not_isZero_structureObj (Examples.globalFunctionsIsField_of_isField _ hk)
-  let q := inv (pullback.snd (𝟙 (BaseChange.specIntSpace hZ)) x.hom)
-  have := additive_smallEtaleDerivedModulePullback B _ hZ q
+  let q := inv (pullback.snd (𝟙 (BaseChange.specIntSpace B)) x.hom)
+  have := additive_smallEtaleDerivedModulePullback B _ B.contains_terminal q
   exact fun h ↦ h₀ (((pull q).map_isZero h).of_iso (smallEtaleDerivedModulePullbackUnitIso q).symm)
 
 /-- **The fibre of `Φ_K` at `p_n` is not fully faithful** on any full subcategory that contains the
 structure sheaf, such as `D_qc` and `D^b_coh`. -/
 theorem not_fullyFaithfulOn_fibreTransform (hp : Function.Injective p) (n : ℕ+)
-    (h : x.Represents (primeFieldPoint hZ (p n)))
-    {P : ObjectProperty (D B _ hZ (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom))}
+    (h : x.Represents (primeFieldPoint B (p n)))
+    {P : ObjectProperty (D B _ B.contains_terminal (pullback (𝟙 (BaseChange.specIntSpace B))
+      x.hom))}
     [P.IsClosedUnderIsomorphisms] (hP : P (structureDerived _)) :
     ¬ FullyFaithfulOn P P
-      (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) x.hom
-        (primeSkyscraperKernel hZ p)) := by
-  obtain ⟨i⟩ := nonempty_fibreTransform_iso hZ p x hp n h
+      (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) x.hom
+        (primeSkyscraperKernel B p)) := by
+  obtain ⟨i⟩ := nonempty_fibreTransform_iso B p x hp n h
   intro hF
   have h₁ := fFOrEquivOn_of_iso false i.symm hF
-  exact not_bijective_map_id_biprod_shift (not_isZero_structureDerived_pullback hZ x) n (n + 1)
+  exact not_bijective_map_id_biprod_shift (not_isZero_structureDerived_pullback B x) n (n + 1)
     ((Equivalence.fullyFaithfulOn_iff.1 h₁).2 _ _ hP hP)
 
 /-- The fibre of `Φ_K` at `p_n` is not fully faithful on `D_qc`. -/
 theorem not_fullyFaithfulOn_dqc_fibreTransform (hp : Function.Injective p) (n : ℕ+)
-    (h : x.Represents (primeFieldPoint hZ (p n))) :
+    (h : x.Represents (primeFieldPoint B (p n))) :
     ¬ FullyFaithfulOn (Dqc _) (Dqc _)
-      (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) x.hom
-        (primeSkyscraperKernel hZ p)) :=
-  have : (Dqc (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom)).IsClosedUnderIsomorphisms :=
+      (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) x.hom
+        (primeSkyscraperKernel B p)) :=
+  have : (Dqc (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).IsClosedUnderIsomorphisms :=
     AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
-  not_fullyFaithfulOn_fibreTransform hZ p x hp n h (IntegralTransform.Dqc_structureObj _)
+  not_fullyFaithfulOn_fibreTransform B p x hp n h (IntegralTransform.Dqc_structureObj _)
 
 /-- **The fibre of `Φ_K` at the points other than the `p_n` is an equivalence.** -/
 theorem isEquivalenceOn_fibreTransform_of_forall_ne
-    (h : ∀ n, ¬ x.Represents (primeFieldPoint hZ (p n))) :
+    (h : ∀ n, ¬ x.Represents (primeFieldPoint B (p n))) :
     IsEquivalenceOn (Dqc _) (Dqc _)
-      (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) x.hom
-        (primeSkyscraperKernel hZ p)) := by
-  obtain ⟨i⟩ := nonempty_fibreTransform_iso_of_forall_ne hZ p x h
-  have : (Dqc (pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom)).IsClosedUnderIsomorphisms :=
+      (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) x.hom
+        (primeSkyscraperKernel B p)) := by
+  obtain ⟨i⟩ := nonempty_fibreTransform_iso_of_forall_ne B p x h
+  have : (Dqc (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).IsClosedUnderIsomorphisms :=
     AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
   exact fFOrEquivOn_of_iso true i (isEquivalenceOn_id _)
 
@@ -265,44 +268,45 @@ end Fibre
 
 /-- **`FM(K) = |S| ∖ {p₁, p₂, …}`.** -/
 theorem FMLocus_primeSkyscraperKernel (hp : Function.Injective p) :
-    FMLocus (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p) =
-      (Set.range fun n ↦ primeFieldPoint hZ (p n))ᶜ := by
+    FMLocus (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p) =
+      (Set.range fun n ↦ primeFieldPoint B (p n))ᶜ := by
   refine Set.Subset.antisymm ?_ fun s hs ↦ ?_
   · rintro s ⟨x, hx, h⟩ ⟨n, rfl⟩
-    exact not_fullyFaithfulOn_dqc_fibreTransform hZ p x hp n hx h.fullyFaithfulOn
+    exact not_fullyFaithfulOn_dqc_fibreTransform B p x hp n hx h.fullyFaithfulOn
   · obtain ⟨x, hx⟩ := Representative.exists_represents s
-    exact ⟨x, hx, isEquivalenceOn_fibreTransform_of_forall_ne hZ p x
+    exact ⟨x, hx, isEquivalenceOn_fibreTransform_of_forall_ne B p x
       fun n hn ↦ hs ⟨n, hn.symm.trans hx⟩⟩
 
 /-- **`fm(K) = |S| ∖ {p₁, p₂, …}`.** -/
 theorem fmLocus_primeSkyscraperKernel (hp : Function.Injective p) :
-    fmLocus (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p) =
-      (Set.range fun n ↦ primeFieldPoint hZ (p n))ᶜ := by
+    fmLocus (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p) =
+      (Set.range fun n ↦ primeFieldPoint B (p n))ᶜ := by
   refine Set.Subset.antisymm ?_
-    ((FMLocus_primeSkyscraperKernel hZ p hp).symm.subset.trans (FMLocus_subset_fmLocus _ _ _))
+    ((FMLocus_primeSkyscraperKernel B p hp).symm.subset.trans (FMLocus_subset_fmLocus _ _ _))
   rintro s ⟨x, hx, h⟩ ⟨n, rfl⟩
-  exact not_fullyFaithfulOn_dqc_fibreTransform hZ p x hp n hx h
+  exact not_fullyFaithfulOn_dqc_fibreTransform B p x hp n hx h
 
 /-- The homeomorphism between `|Spec ℤ|` and the prime spectrum of `ℤ`. -/
-def ptsSpecIntHomeomorph : Pts (BaseChange.specIntSpace hZ) ≃ₜ PrimeSpectrum (ULift.{u} ℤ) :=
-  (schemePointsHomeomorph B _ hZ (specIntObject hZ)).trans
+def ptsSpecIntHomeomorph : Pts (BaseChange.specIntSpace B) ≃ₜ PrimeSpectrum (ULift.{u} ℤ) :=
+  (schemePointsHomeomorph B _ B.contains_terminal (AlgebraicSpace.baseObject B _
+    B.contains_terminal)).trans
     (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal.symm)
 
 /-- The prime of `ℤ` at the point `(q) ∈ |Spec ℤ|` is the image of the point of `Spec 𝔽_q`. -/
 theorem ptsSpecIntHomeomorph_primeFieldPoint (q : ℕ) [Fact q.Prime] :
-    ptsSpecIntHomeomorph hZ (primeFieldPoint hZ q) =
-      ((BigFppfOver.toScheme B _ hZ).map (primeFieldObjectHom hZ q) ≫
+    ptsSpecIntHomeomorph B (primeFieldPoint B q) =
+      ((BigFppfOver.toScheme B _ B.contains_terminal).map (primeFieldObjectHom B q) ≫
         Scheme.specULiftIntIsoTerminal.inv) (IsLocalRing.closedPoint (PrimeField.{u} q)) :=
   rfl
 
 /-- The prime ideal of the point `(q) ∈ |Spec ℤ|` contains `q`. -/
 theorem natCast_mem_asIdeal_ptsSpecIntHomeomorph (q : ℕ) [Fact q.Prime] :
-    (q : ULift.{u} ℤ) ∈ (ptsSpecIntHomeomorph hZ (primeFieldPoint hZ q)).asIdeal := by
+    (q : ULift.{u} ℤ) ∈ (ptsSpecIntHomeomorph B (primeFieldPoint B q)).asIdeal := by
   let g : Spec (.of (PrimeField.{u} q)) ⟶ Spec (.of (ULift.{u} ℤ)) :=
-    (BigFppfOver.toScheme B _ hZ).map (primeFieldObjectHom hZ q) ≫
+    (BigFppfOver.toScheme B _ B.contains_terminal).map (primeFieldObjectHom B q) ≫
       Scheme.specULiftIntIsoTerminal.inv
   let φ := Spec.preimage g
-  have h₁ : ptsSpecIntHomeomorph hZ (primeFieldPoint hZ q) =
+  have h₁ : ptsSpecIntHomeomorph B (primeFieldPoint B q) =
       Spec.map φ (IsLocalRing.closedPoint (PrimeField.{u} q)) := by
     rw [Spec.map_preimage, ptsSpecIntHomeomorph_primeFieldPoint]
   have h₂ : φ.hom (q : ULift.{u} ℤ) = 0 :=
@@ -317,24 +321,24 @@ variable {p}
 /-- **The set of the points `p₁, p₂, …` of `|Spec ℤ|` is not closed**: an integer divisible by
 infinitely many primes is zero, so its closure contains the generic point. -/
 theorem not_isClosed_range_primeFieldPoint (hp : StrictMono p) :
-    ¬ IsClosed (Set.range fun n ↦ primeFieldPoint hZ (p n)) := by
-  let e := ptsSpecIntHomeomorph hZ
+    ¬ IsClosed (Set.range fun n ↦ primeFieldPoint B (p n)) := by
+  let e := ptsSpecIntHomeomorph B
   rw [← e.isClosed_image, ← Set.range_comp]
   refine PrimeSpectrum.not_isClosed_of_forall_eq_zero ?_ fun a ha ↦ ?_
   · rintro ⟨n, hn⟩
-    have h := natCast_mem_asIdeal_ptsSpecIntHomeomorph hZ (p n)
-    rw [show ptsSpecIntHomeomorph hZ (primeFieldPoint hZ (p n)) = ⊥ from hn] at h
+    have h := natCast_mem_asIdeal_ptsSpecIntHomeomorph B (p n)
+    rw [show ptsSpecIntHomeomorph B (primeFieldPoint B (p n)) = ⊥ from hn] at h
     have h₁ : ((p n : ULift.{u} ℤ)) = 0 := h
     exact (Fact.out : (p n).Prime).ne_zero
       (Nat.cast_eq_zero (R := ℤ).1 (by simpa using congrArg ULift.down h₁))
   · have hdvd (n : ℕ+) : (p n : ℤ) ∣ a.down := by
       by_contra h
       obtain ⟨u, v, huv⟩ := (Nat.prime_iff_prime_int.1 Fact.out).coprime_iff_not_dvd.2 h
-      refine (e (primeFieldPoint hZ (p n))).isPrime.ne_top ((Ideal.eq_top_iff_one _).2 ?_)
+      refine (e (primeFieldPoint B (p n))).isPrime.ne_top ((Ideal.eq_top_iff_one _).2 ?_)
       have h₁ : (1 : ULift.{u} ℤ) = ⟨u⟩ * (p n : ULift.{u} ℤ) + ⟨v⟩ * a :=
         ULift.down_injective (by simpa using huv.symm)
       rw [h₁]
-      exact add_mem (Ideal.mul_mem_left _ _ (natCast_mem_asIdeal_ptsSpecIntHomeomorph hZ (p n)))
+      exact add_mem (Ideal.mul_mem_left _ _ (natCast_mem_asIdeal_ptsSpecIntHomeomorph B (p n)))
         (Ideal.mul_mem_left _ _ (ha _ ⟨n, rfl⟩))
     have h : a.down.natAbs + 1 ≤ p (Nat.succPNat (a.down.natAbs + 1)) :=
       (hp.comp Nat.succPNat_strictMono).le_apply
@@ -378,44 +382,44 @@ $\mathcal{O}_{\operatorname{Spec}(k)}$ and of its image). Thus,
 $\operatorname{FM}(K)=\operatorname{fm}(K)=|S|\setminus \{p_1,p_2,\dots\}$, which is not open." -/
 @[paper GL26 "ex:fm_locus_counterexample"]
 theorem not_isOpen_FMLocus_primeSkyscraperKernel (hp : StrictMono p) :
-    DminusCoh (specIntSpace hZ) (primeSkyscraperSum hZ p) ∧
-      (Nonempty ((transformOver (𝟙 (specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p)).obj
-          (structureDerived (specIntSpace hZ)) ≅ primeSkyscraperSum hZ p) ∧
+    DminusCoh (specIntSpace B) (primeSkyscraperSum B p) ∧
+      (Nonempty ((transformOver (𝟙 (specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p)).obj
+          (structureDerived (specIntSpace B)) ≅ primeSkyscraperSum B p) ∧
         (∀ n : ℕ+, ¬ IsZero ((DerivedCategory.homologyFunctor _ (-n : ℤ)).obj
-          (primeSkyscraperSum hZ p))) ∧
-        ¬ ∀ E, DbCoh (specIntSpace hZ) E → DbCoh (specIntSpace hZ)
-          ((transformOver (𝟙 (specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p)).obj E)) ∧
-      (∀ x : Representative (specIntSpace hZ),
-        ((∀ n, ¬ x.Represents (primeFieldPoint hZ (p n))) →
-          Nonempty ((pull x.hom).obj (primeSkyscraperSum hZ p) ≅ structureDerived x.space) ∧
-          Nonempty (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)
+          (primeSkyscraperSum B p))) ∧
+        ¬ ∀ E, DbCoh (specIntSpace B) E → DbCoh (specIntSpace B)
+          ((transformOver (𝟙 (specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p)).obj E)) ∧
+      (∀ x : Representative (specIntSpace B),
+        ((∀ n, ¬ x.Represents (primeFieldPoint B (p n))) →
+          Nonempty ((pull x.hom).obj (primeSkyscraperSum B p) ≅ structureDerived x.space) ∧
+          Nonempty (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel B p)
             ≅ 𝟭 _)) ∧
-        ∀ n, x.Represents (primeFieldPoint hZ (p n)) →
-          Nonempty ((pull x.hom).obj (primeSkyscraperSum hZ p) ≅ structureDerived x.space ⊞
+        ∀ n, x.Represents (primeFieldPoint B (p n)) →
+          Nonempty ((pull x.hom).obj (primeSkyscraperSum B p) ≅ structureDerived x.space ⊞
             ((structureDerived x.space)⟦(n : ℤ)⟧ ⊞ (structureDerived x.space)⟦(n + 1 : ℤ)⟧)) ∧
-          Nonempty (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)
+          Nonempty (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel B p)
             ≅
             𝟭 _ ⊞ (shiftFunctor _ (n : ℤ) ⊞ shiftFunctor _ (n + 1 : ℤ))) ∧
           ¬ FullyFaithfulOn (Dqc _) (Dqc _)
-            (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
+            (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel B p)) ∧
           ¬ FullyFaithfulOn (DbCoh _) (DbCoh _)
-            (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
-      FMLocus (𝟙 (specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p) =
-        (Set.range fun n ↦ primeFieldPoint hZ (p n))ᶜ ∧
-      fmLocus (𝟙 (specIntSpace hZ)) (𝟙 _) (primeSkyscraperKernel hZ p) =
-        (Set.range fun n ↦ primeFieldPoint hZ (p n))ᶜ ∧
-      ¬ IsOpen (Set.range fun n ↦ primeFieldPoint hZ (p n))ᶜ :=
-  ⟨dminusCoh_primeSkyscraperSum hZ p, ⟨⟨transformPrimeSkyscraperKernelStructureIso hZ p⟩,
-      not_isZero_homology_primeSkyscraperSum hZ p, not_dbCoh_transform_primeSkyscraperKernel hZ p⟩,
-    fun x ↦ ⟨fun h ↦ ⟨nonempty_pull_primeSkyscraperSum_iso_of_forall_ne hZ p x h,
-        nonempty_fibreTransform_iso_of_forall_ne hZ p x h⟩,
-      fun n h ↦ ⟨nonempty_pull_primeSkyscraperSum_iso hZ p x hp.injective n h,
-        nonempty_fibreTransform_iso hZ p x hp.injective n h,
-        not_fullyFaithfulOn_dqc_fibreTransform hZ p x hp.injective n h,
-        not_fullyFaithfulOn_fibreTransform hZ p x hp.injective n h
+            (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel B p))) ∧
+      FMLocus (𝟙 (specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p) =
+        (Set.range fun n ↦ primeFieldPoint B (p n))ᶜ ∧
+      fmLocus (𝟙 (specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p) =
+        (Set.range fun n ↦ primeFieldPoint B (p n))ᶜ ∧
+      ¬ IsOpen (Set.range fun n ↦ primeFieldPoint B (p n))ᶜ :=
+  ⟨dminusCoh_primeSkyscraperSum B p, ⟨⟨transformPrimeSkyscraperKernelStructureIso B p⟩,
+      not_isZero_homology_primeSkyscraperSum B p, not_dbCoh_transform_primeSkyscraperKernel B p⟩,
+    fun x ↦ ⟨fun h ↦ ⟨nonempty_pull_primeSkyscraperSum_iso_of_forall_ne B p x h,
+        nonempty_fibreTransform_iso_of_forall_ne B p x h⟩,
+      fun n h ↦ ⟨nonempty_pull_primeSkyscraperSum_iso B p x hp.injective n h,
+        nonempty_fibreTransform_iso B p x hp.injective n h,
+        not_fullyFaithfulOn_dqc_fibreTransform B p x hp.injective n h,
+        not_fullyFaithfulOn_fibreTransform B p x hp.injective n h
           (Elliptic.dbCoh_structureObj _)⟩⟩,
-    FMLocus_primeSkyscraperKernel hZ p hp.injective,
-    fmLocus_primeSkyscraperKernel hZ p hp.injective,
-    isOpen_compl_iff.not.2 (not_isClosed_range_primeFieldPoint hZ hp)⟩
+    FMLocus_primeSkyscraperKernel B p hp.injective,
+    fmLocus_primeSkyscraperKernel B p hp.injective,
+    isOpen_compl_iff.not.2 (not_isClosed_range_primeFieldPoint B hp)⟩
 
 end FourierMukai.Openness

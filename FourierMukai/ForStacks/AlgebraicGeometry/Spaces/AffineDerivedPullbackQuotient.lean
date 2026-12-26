@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.QuotSMulTop
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.NatCastQuotient
-import FourierMukai.ForMathlib.CategoryTheory.Linear.NatCastSMul
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
-import StacksFrontier.AlgebraicGeometry.Spaces.WeaklyAssociatedPushforward
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.QuotSMulTop
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.NatCastQuotient
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.NatCastSMul
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import StacksFrontier.AlgebraicGeometry.Spaces.WeaklyAssociatedPushforward
 
 /-!
 # Derived pullback of the quotient of the structure sheaf by an integer
@@ -36,7 +38,7 @@ pullback of `(R ⧸ m R)^~` along `g` is zero if `m` is invertible in `R'`, and 
 * `AlgebraicGeometry.Space.nonempty_pushforward_structureDerived_iso`: `Rg_*𝒪 ≅ (R ⧸ r R)^~`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

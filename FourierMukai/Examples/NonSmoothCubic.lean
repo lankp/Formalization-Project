@@ -3,12 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.Defs
-import FourierMukai.Examples.EllipticFibration.FibreScheme
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic
-import FourierMukai.IntegralTransform.Kernels.Composition
-import FourierMukai.Invariance.KernelSmooth
-import StacksFrontier.AlgebraicGeometry.ProjCoherentCohomologyFinite.Basic
+module
+
+public import FourierMukai.Examples.Defs
+public import FourierMukai.Examples.EllipticFibration.FibreScheme
+public import FourierMukai.ForMathlib.Algebra.CountableRing
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic
+public import FourierMukai.IntegralTransform.Kernels.Composition
+public import FourierMukai.Invariance.KernelSmooth
+public import StacksFrontier.AlgebraicGeometry.ProjCoherentCohomologyFinite.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.LiftedEtalePresentationCharts
 
 /-!
 # A regular proper curve whose autoequivalences have no perfect kernels
@@ -20,8 +24,8 @@ diagonal is not perfect.  The scheme `Y` can be regular: the plane cubic `y²z +
 
 ## Main definitions
 
-* `FourierMukai.Examples.overFieldHom`: the structure morphism of a proper scheme over a field,
-  as a morphism of algebraic spaces.
+* `FourierMukai.Examples.planeCubicHom`: the structure morphism of the plane cubic
+  `y²z - x³ + az³ = 0`.
 
 ## Main results
 
@@ -42,7 +46,7 @@ diagonal is not perfect.  The scheme `Y` can be regular: the plane cubic `y²z +
 * [Stacks Project, Tag 0CD1](https://stacks.math.columbia.edu/tag/0CD1)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace
@@ -121,8 +125,8 @@ The statement does not need `Y` regular. -/
 theorem not_perf_of_not_smooth (hf : ¬ Smooth f) :
     (∀ E, Invariance.IsFourierMukaiKernel (overFieldHom hS hk σ f) (overFieldHom hS hk σ f) E →
       ¬ Perf _ E) ∧ ¬ Perf _ (IntegralTransform.diagKernel (overFieldHom hS hk σ f)) := by
-  have hT : IsNoetherianSpace B.contains_terminal (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space B.contains_terminal (AlgebraicSpace.tautological hS hk σ)
+  have hT : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
+    BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ)
   have hsm := (isSmoothHom_overFieldHom_iff (hS := hS) hk σ f).not.2 hf
   have key E (hE : Invariance.IsFourierMukaiKernel _ _ E) :=
     Invariance.not_perf_of_not_isSmoothHom hT (isProperHom_overFieldHom hk σ f)
@@ -137,7 +141,8 @@ section PlaneCubic
 
 variable {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
 
-/-- The structure morphism of the plane cubic `T₁²T₀ - T₂³ + aT₀³ = 0` over `k`. -/
+/-- The structure morphism of the plane cubic `T₁²T₀ - T₂³ + aT₀³ = 0` over `k`.  An
+abbreviation, so that the properties of the composite apply. -/
 abbrev planeCubicHom (a : k) : planeCubicCurve k a ⟶ Spec (.of k) :=
   planeCubicEmbedding k a ≫ projToSpecCoeff k 2
 
@@ -193,7 +198,8 @@ isomorphic to the one of [Stacks, Tag 0CD1] with `a = -t` by `x ↦ -x`
 (`Stacks.Curves.InseparableGenus.negPlaneCubicCurveIso`). -/
 @[paper GL26b "ex:nonperfect_kernels_are_needed"]
 theorem isRegularSpace_and_not_isSmoothHom_and_not_perf
-    (hk : B.Contains (Spec (.of RatFuncThree.{u}))) (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
+    (σ : Spec (.of RatFuncThree.{u}) ⟶ S) :
+    haveI hk := Space.contains_spec_of_countable B RatFuncThree.{u}
     let f := overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)
     IsProperHom f ∧
       IsRegularSpace (Space.yonedaSpace B S hS
@@ -201,6 +207,7 @@ theorem isRegularSpace_and_not_isSmoothHom_and_not_perf
       ¬ IsSmoothHom f ∧
       (∀ E, Invariance.IsFourierMukaiKernel f f E → ¬ Perf _ E) ∧
       ¬ Perf _ (IntegralTransform.diagKernel f) :=
+  have hk := Space.contains_spec_of_countable B RatFuncThree.{u}
   have : ExpChar RatFuncThree.{u} 3 := .prime Nat.prime_three
   ⟨isProperHom_overFieldHom hk σ _,
     isRegularSpace_overFieldObject hk σ _

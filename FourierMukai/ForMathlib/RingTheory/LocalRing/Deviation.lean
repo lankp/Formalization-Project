@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumberBaseChange
-import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumberSquareZero
-import FourierMukai.ForMathlib.RingTheory.PowerSeries.ProductExponents
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumberBaseChange
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumberSquareZero
+public import FourierMukai.ForMathlib.RingTheory.PowerSeries.ProductExponents
 
 /-!
 # The deviations of a local ring
@@ -41,6 +43,8 @@ $\varepsilon_n(R)$, and [Gul80] also $e_n$.
 deviations, Betti number, Poincaré series
 -/
 
+@[expose] public section
+
 universe u
 
 open PowerSeries
@@ -58,9 +62,9 @@ noncomputable def deviation (n : ℕ) : ℤ :=
 @[simp]
 theorem constantCoeff_poincareSeries_residueField :
     constantCoeff (poincareSeries R (ResidueField R)) = 1 := by
-  rw [← coeff_zero_eq_constantCoeff_apply, coeff_poincareSeries, bettiNumber,
-    length_ext_zero_residueField]
-  rfl
+  rw [← coeff_zero_eq_constantCoeff_apply, coeff_poincareSeries,
+    bettiNumber_eq_of_length_eq (m := 1) (length_ext_zero_residueField.trans Nat.cast_one.symm),
+    Nat.cast_one]
 
 @[simp]
 theorem deviation_zero : deviation R 0 = 0 := productExponent_zero _

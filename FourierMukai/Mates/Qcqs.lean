@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.PushforwardShift
-import FourierMukai.BaseChange.PullPush
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
-import FourierMukai.Duality.Basic
-import FourierMukai.Mates.Defs
-import FourierMukai.Mates.PullPush.Defs
-import FourierMukai.CategoricalPreliminaries.Mates.Restrict
+module
+
+public import FourierMukai.AlgebraicSpace.PushforwardShift
+public import FourierMukai.BaseChange.PullPush
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+public import FourierMukai.Duality.Basic
+public import FourierMukai.Mates.Defs
+public import FourierMukai.Mates.PullPush.Defs
+public import FourierMukai.CategoricalPreliminaries.Mates.Restrict
 
 /-!
 # GL26 Lemma 2.13: `Lf^* ⊣ Rf_*` on `D_qc` of quasi-compact quasi-separated algebraic spaces
@@ -18,28 +20,33 @@ import FourierMukai.CategoricalPreliminaries.Mates.Restrict
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.2
 (`sec:preliminaries_stacks_lipman_hashimoto`), **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`):
 
-> Let `Sp` be the category of quasi-compact quasi-separated algebraic spaces over a base scheme.
-> For `X ∈ Sp` set `X^* = X_* = D_qc(X)`, a closed `Δ`-category with product `⊗` and internal Hom.
-> For `g : W → Y`, `f : Y → X` in `Sp` write `f^* := Lf^*`, `f_* := Rf_*`, and let `d_{f,g}`,
-> `c_{f,g}` be as in Stacks 0D6D and 0D6E.  In the sense of Lipman (3.6.10), this defines an
-> adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunctors on `Sp`.
+let `Sp` be the category of quasi-compact quasi-separated algebraic spaces over a base scheme.
+For `X ∈ Sp` set `X^* = X_* = D_qc(X)`, a closed `Δ`-category with product `⊗` and internal Hom.
+For `g : W → Y`, `f : Y → X` in `Sp` write `f^* := Lf^*`, `f_* := Rf_*`, and let `d_{f,g}`,
+`c_{f,g}` be as in Stacks 0D6D and 0D6E.  In the sense of Lipman (3.6.10), this defines an
+adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunctors on `Sp`.
 
-## What is built
+## Main definitions
 
-* `Sp hZ`: the category of quasi-compact quasi-separated algebraic spaces, the full subcategory of
+* `dqc : PullPseudofunctor (Sp)` and
+  **`dqcPullPushData : PullPushData (Sp)`**: the adjoint pair of pseudofunctors.
+
+## Main results
+
+* `Sp`: the category of quasi-compact quasi-separated algebraic spaces, the full subcategory of
   AxiomMath's `AlgebraicSpaces B S hS` on the spaces `X` that are quasi-compact
   (`IsQuasiCompactSpace`, Stacks 03E2) and quasi-separated over `ℤ`
-  (`IsAbsolutelyQuasiSeparated … hZ`, Stacks 03BS).  Every morphism of `Sp` is quasi-compact and
+  (`IsQuasiSeparatedSpace`, Stacks 03BS).  Every morphism of `Sp` is quasi-compact and
   quasi-separated (`isQcqsHom`; AxiomMath's `isQuasiCompact_of_isQuasiCompactSpace`, Stacks 073B
   (1), and `isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`, Stacks 03KR).
-* `dqc hZ : PullPseudofunctor (Sp hZ)` and
-  **`dqcPullPushData hZ : PullPushData (Sp hZ)`**: the adjoint pair of pseudofunctors.
 
-## How `dqcPullPushData` renders Lipman (3.6.10)
+## Implementation notes
+
+### How `dqcPullPushData` renders Lipman (3.6.10)
 
 `PullPushData` (`FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean`) is the structure. The
 item labels of Lipman's notes below are those cited in the proof of [GL26, Lemma 2.13].  For
-`P := dqcPullPushData hZ`:
+`P := dqcPullPushData`:
 
 * `X_* = X^* = D_qc(X)` — here: `P.obj X = (Dqc X.obj).FullSubcategory` (`dqcPullPushData_obj`)
 * `(-)^*` is contravariant in the sense of Lipman (3.6.5), `f^* = Lf^*` — here:
@@ -70,7 +77,7 @@ item labels of Lipman's notes below are those cited in the proof of [GL26, Lemma
 (3.6.5.1) is that of the direct images of modules, and its conjugacy with `d_{f,g}` is AxiomMath's
 derived form of (3.6.2).
 
-## Related files
+### Related files
 
 * **`Δ`** is proved in `FourierMukai/Mates/Delta.lean` (on `D(𝒪)`: `d_{f,g}`, `c_{f,g}` and the unit
   isomorphisms commute with the shifts; with `delta_pull`, `delta_push`, `delta_adj` below) and
@@ -94,19 +101,23 @@ So this file proves the part of Lemma 2.13 that GL26 §7 uses (footnote `fn:lipm
 Lemmas 7.12, 7.13, 7.17, 7.21 are formal consequences of it): an adjoint pair of pseudofunctors
 with conjugate structure isomorphisms.
 
-## Implementation notes
-
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4) and
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (Stacks 08FA (1)).
 
-## Non-vacuity
+### Non-vacuity
 
-`FourierMukai/Mates/NonVacuity.lean`: over an affine, locally Noetherian base scheme, `Sp hZ`
+`FourierMukai/Mates/NonVacuity.lean`: over an affine, locally Noetherian base scheme, `Sp`
 contains the base space (`baseSp`); `dqcPullPushData` carries no hypothesis.
+
+## References
+
+* [GL26] Lemma 2.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BS, 03E2, 03KR, 06UQ, 06YY, 073B,
+  07A4, 07A6, 08F4, 08F5, 08FA, 08IN, 0B6C, 0CR4, 0D6D, 0D6E, 0E55, 0FPT.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space FourierMukai.CategoricalPreliminaries
@@ -123,28 +134,25 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-! ### The category `Sp` of quasi-compact quasi-separated algebraic spaces -/
-
-variable {hZ}
 
 /-- Every morphism of `Sp` satisfies the hypotheses of Stacks 0E55 and 08FA: it is quasi-compact
 (Stacks 073B (1), AxiomMath's `isQuasiCompact_of_isQuasiCompactSpace`) and quasi-separated
 (Stacks 03KR, AxiomMath's `isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`). -/
-theorem isQcqsHom {X Y : Sp B S hS hZ} (f : X ⟶ Y) : Duality.IsQcqsHom hZ f.hom :=
+theorem isQcqsHom {X Y : Sp B S hS} (f : X ⟶ Y) : Duality.IsQcqsHom f.hom :=
   ⟨X.property.1, X.property.2, Y.property.2,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.obj.2 Y.property.2 X.property.1 f.hom.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.obj.2 X.property.2
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2 Y.property.2
+      X.property.1 f.hom.hom,
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.obj.2
+      X.property.2
       f.hom.hom⟩
 
 /-! ### The adjoint pair of pseudofunctors on `D_qc` -/
 
-variable (hZ)
-
 /-- `D_qc(X) ⊆ D(𝒪_X)` is preserved by `Lf^*` (Stacks 08F4) and, for morphisms of `Sp`, by `Rf_*`
 (Stacks 08FA (1)): restriction data for the pullback pseudofunctor of algebraic spaces. -/
-def dqcRestriction : (pullPseudofunctor B S hS).Restriction (IsQcqs hZ) where
+def dqcRestriction : (pullPseudofunctor B S hS).Restriction IsQcqs where
   prop X := Dqc X
   pull_mem f E hE := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B
     S hS f.hom E hE
@@ -154,24 +162,24 @@ def dqcRestriction : (pullPseudofunctor B S hS).Restriction (IsQcqs hZ) where
 /-- The pullback pseudofunctor with adjunctions `X ↦ D_qc(X)`, `f ↦ Lf^* ⊣ Rf_*` on `Sp`, with the
 adjunctions `adjQc` and the isomorphisms `pullIdQc` and `pullCompQc`.  Its axioms are those of the
 restriction of `pullPseudofunctor B S hS` (`FourierMukai/BaseChange/PullPush.lean`) along
-`dqcRestriction`. -/
-abbrev dqc : PullPseudofunctor (Sp B S hS hZ) where
+`dqcRestriction`.  An abbreviation, so that the categories and functors of `dqcPullPushData` are
+those of `D_qc` for instance search and `ext`. -/
+abbrev dqc : PullPseudofunctor (Sp B S hS) where
   obj X := (Dqc X.obj).FullSubcategory
   pull f := pullQc f.hom
   push f := pushSp f
   adj f := adjQc f
   pullId X := pullIdQc X
   pullComp f g := pullCompQc f g
-  pull_assoc := (dqcRestriction hZ).restrict.pull_assoc
-  pull_id_comp := (dqcRestriction hZ).restrict.pull_id_comp
-  pull_comp_id := (dqcRestriction hZ).restrict.pull_comp_id
+  pull_assoc := dqcRestriction.restrict.pull_assoc
+  pull_id_comp := dqcRestriction.restrict.pull_id_comp
+  pull_comp_id := dqcRestriction.restrict.pull_comp_id
 
-variable {hZ} in
 /-- Lemma 2.13: `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*` on `D_qc`, the conjugate of the inverse of
 `d_{f,g}`, is the restriction of the canonical isomorphism of Stacks 0D6E (`canonicalPushComp`). -/
-theorem pushCompQc_eq_pushIso {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    pushCompQc f g = (dqcRestriction hZ).pushIso (canonicalPushComp f.hom g.hom) :=
-  Iso.ext_inv ((dqcRestriction hZ).conjugateEquiv_restrict_pullComp_hom f g _
+theorem pushCompQc_eq_pushIso {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    pushCompQc f g = dqcRestriction.pushIso (canonicalPushComp f.hom g.hom) :=
+  Iso.ext_inv (dqcRestriction.conjugateEquiv_restrict_pullComp_hom f g _
     (conjugateEquiv_pullComp_hom f.hom g.hom))
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the adjoint pair of pseudofunctors: on the
@@ -187,11 +195,11 @@ docstring gives the correspondence field by field.  The `Δ` part is in
 `MonoidalClosed.lean`, `MonoidalPull.lean`, `BraidedPull.lean` and
 `FourierMukai/BaseChange/Adjoints/MonoidalBaseChange.lean`; see the module docstring.  The proof
 uses Stacks 08F4, 08FA (1). -/
-abbrev dqcPullPushData : PullPushData (Sp B S hS hZ) where
-  __ := (dqc hZ).toPullPushDataOfPushComp (fun f g ↦ pushCompQc f g)
+abbrev dqcPullPushData : PullPushData (Sp B S hS) where
+  __ := dqc.toPullPushDataOfPushComp (fun f g ↦ pushCompQc f g)
     (fun a b d ↦ by
       simp only [pushCompQc_eq_pushIso]
-      exact (dqcRestriction hZ).pushIso_assoc a b d (fun f g ↦ canonicalPushComp f g)
+      exact dqcRestriction.pushIso_assoc a b d (fun f g ↦ canonicalPushComp f g)
         (canonicalPushComp_assoc a.hom b.hom d.hom))
     (fun _ _ ↦ rfl)
   pushId X := pushIdQc X
@@ -199,48 +207,46 @@ abbrev dqcPullPushData : PullPushData (Sp B S hS hZ) where
 
 section Fields
 
-variable {hZ}
-
 /-- Lemma 2.13: the value at `X` is `D_qc(X)`. -/
-theorem dqcPullPushData_obj (X : Sp B S hS hZ) :
-    (dqcPullPushData hZ).obj X = (Dqc X.obj).FullSubcategory := rfl
+theorem dqcPullPushData_obj (X : Sp B S hS) :
+    dqcPullPushData.obj X = (Dqc X.obj).FullSubcategory := rfl
 
 /-- Lemma 2.13: `f^*` is `Lf^* : D_qc(Y) ⥤ D_qc(X)` (`AlgebraicSpace.pullQc`). -/
-theorem dqcPullPushData_pull {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
-    (dqcPullPushData hZ).pull f = pullQc f.hom := rfl
+theorem dqcPullPushData_pull {X Y : Sp B S hS} (f : X ⟶ Y) :
+    dqcPullPushData.pull f = pullQc f.hom := rfl
 
 /-- Lemma 2.13: `f_*` is `Rf_* : D_qc(X) ⥤ D_qc(Y)` (`AlgebraicSpace.pushQc`). -/
-theorem dqcPullPushData_push {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
-    (dqcPullPushData hZ).push f =
+theorem dqcPullPushData_push {X Y : Sp B S hS} (f : X ⟶ Y) :
+    dqcPullPushData.push f =
       pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs := rfl
 
 /-- Lemma 2.13: the unit of `f^* ⊣ f_*` is the unit of AxiomMath's `Lf^* ⊣ Rf_*`
 (Stacks 07A6). -/
-theorem dqcPullPushData_adj_unit_app_hom {X Y : Sp B S hS hZ} (f : X ⟶ Y)
+theorem dqcPullPushData_adj_unit_app_hom {X Y : Sp B S hS} (f : X ⟶ Y)
     (E : (Dqc Y.obj).FullSubcategory) :
-    (((dqcPullPushData hZ).adj f).unit.app E).hom =
+    ((dqcPullPushData.adj f).unit.app E).hom =
       (pullPushAdj f.hom).unit.app E.obj := rfl
 
 /-- Lemma 2.13: the counit of `f^* ⊣ f_*` is the counit of AxiomMath's `Lf^* ⊣ Rf_*`
 (Stacks 07A6). -/
-theorem dqcPullPushData_adj_counit_app_hom {X Y : Sp B S hS hZ} (f : X ⟶ Y)
+theorem dqcPullPushData_adj_counit_app_hom {X Y : Sp B S hS} (f : X ⟶ Y)
     (E : (Dqc X.obj).FullSubcategory) :
-    (((dqcPullPushData hZ).adj f).counit.app E).hom =
+    ((dqcPullPushData.adj f).counit.app E).hom =
       (pullPushAdj f.hom).counit.app E.obj := rfl
 
 /-- Lemma 2.13: `d_{f,g}` is AxiomMath's canonical isomorphism `Lf^* Lg^* ≅ L(g ∘ f)^*` of
 Stacks 0D6D (`DerivedPullbackComposition.canonical`); `pullComp f g` is its inverse. -/
-theorem dqcPullPushData_pullComp_inv_app_hom {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z)
+theorem dqcPullPushData_pullComp_inv_app_hom {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
     (E : (Dqc Z.obj).FullSubcategory) :
-    (((dqcPullPushData hZ).pullComp f g).inv.app E).hom =
+    ((dqcPullPushData.pullComp f g).inv.app E).hom =
       ((DerivedPullbackComposition.canonical B S hS).iso f.hom g.hom (f.hom ≫ g.hom) rfl).hom.app
         E.obj := rfl
 
 /-- Lemma 2.13: the components of `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*` are those of the canonical
 isomorphism of Stacks 0D6E (`canonicalPushComp`). -/
-theorem dqcPullPushData_pushComp_hom_app_hom {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z)
+theorem dqcPullPushData_pushComp_hom_app_hom {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
     (E : (Dqc X.obj).FullSubcategory) :
-    (((dqcPullPushData hZ).pushComp f g).hom.app E).hom =
+    ((dqcPullPushData.pushComp f g).hom.app E).hom =
       (canonicalPushComp f.hom g.hom).hom.app E.obj :=
   congrArg (fun c : pushSp (f ≫ g) ≅ pushSp f ⋙ pushSp g ↦ (c.hom.app E).hom)
     (pushCompQc_eq_pushIso f g)
@@ -248,12 +254,12 @@ theorem dqcPullPushData_pushComp_hom_app_hom {X Y Z : Sp B S hS hZ} (f : X ⟶ Y
 /-- Lemma 2.13, Lipman (3.6.2): the composition isomorphisms `d_{f,g}` of `(-)^*` and `c_{f,g}`
 of `(-)_*` are conjugate with respect to `L(f ≫ g)^* ⊣ R(f ≫ g)_*` and the composite
 adjunction. -/
-theorem dqcPullPushData_conj_comp {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    conjugateEquiv (((dqcPullPushData hZ).adj g).comp ((dqcPullPushData hZ).adj f))
-        ((dqcPullPushData hZ).adj (f ≫ g))
-        ((dqcPullPushData hZ).pullComp f g).hom =
-      ((dqcPullPushData hZ).pushComp f g).inv :=
-  (dqcPullPushData hZ).conj_comp f g
+theorem dqcPullPushData_conj_comp {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    conjugateEquiv ((dqcPullPushData.adj g).comp (dqcPullPushData.adj f))
+        (dqcPullPushData.adj (f ≫ g))
+        (dqcPullPushData.pullComp f g).hom =
+      (dqcPullPushData.pushComp f g).inv :=
+  dqcPullPushData.conj_comp f g
 
 end Fields
 

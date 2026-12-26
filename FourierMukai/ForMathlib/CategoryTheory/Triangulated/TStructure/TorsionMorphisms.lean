@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Triangulated.Generators
-import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Triangulated.Generators
+public import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
 
 /-!
 # Morphisms from a finitely built object to a torsion module
@@ -31,6 +33,8 @@ killed by an element of `P`.
 * `CategoryTheory.Triangulated.exists_comp_map_smul_eq_zero`: morphisms that vanish in a
   localization are killed by a denominator.
 -/
+
+@[expose] public section
 
 universe u
 
@@ -119,6 +123,44 @@ theorem triangEnvelope_le_killedBy [Q.Full] [Q.Additive] (C : ModuleCat.{u} R)
     rw [h₂, ← Category.assoc, ← hf, ← Q.map_comp, h₁, Q.map_zero]
   · exact ⟨1, P.one_mem, by rw [hproj C i hi x, zero_comp]⟩
 
+omit [Preadditive T] [HasZeroObject T] [HasShift T ℤ] [∀ n : ℤ, (shiftFunctor T n).Additive]
+  [Pretriangulated T] in
+variable (Q) in
+private theorem map_comp_map_smul (s : R) {N N' : ModuleCat.{u} R} (g : N ⟶ N') :
+    Q.map g ≫ Q.map (s • 𝟙 N') = Q.map (s • 𝟙 N) ≫ Q.map g := by
+  rw [← Q.map_comp, ← Q.map_comp, Linear.comp_smul, Linear.smul_comp, Category.comp_id,
+    Category.id_comp]
+
+include t hQle hQge in
+/-- For a distinguished triangle `Q(X₁) ⟶ Q(X₂) ⟶ Q(X₃) ⟶ Q(X₁)[1]`, the morphism
+`Q(X₃)[-1] ⟶ Q(X₁)` commutes with the multiplication by an element of `R`. -/
+private theorem invRotate_mor₁_comp_map_smul (E : ShortComplex (ModuleCat.{u} R))
+    {δ : Q.obj E.X₃ ⟶ (Q.obj E.X₁)⟦(1 : ℤ)⟧}
+    (hδ : Triangle.mk (Q.map E.f) (Q.map E.g) δ ∈ distTriang T) (s : R) :
+    (Triangle.mk (Q.map E.f) (Q.map E.g) δ).invRotate.mor₁ ≫ Q.map (s • 𝟙 E.X₁) =
+      (Q.map (s • 𝟙 E.X₃))⟦(-1 : ℤ)⟧' ≫
+        (Triangle.mk (Q.map E.f) (Q.map E.g) δ).invRotate.mor₁ := by
+  obtain ⟨c, hc₁, hc₂⟩ := complete_distinguished_triangle_morphism _ _ hδ hδ (Q.map (s • 𝟙 E.X₁))
+    (Q.map (s • 𝟙 E.X₂)) (map_comp_map_smul Q s E.f)
+  have hc : (show Q.obj E.X₃ ⟶ Q.obj E.X₃ from c) = Q.map (s • 𝟙 E.X₃) := by
+    rw [← sub_eq_zero]
+    obtain ⟨k, hk⟩ := Triangle.yoneda_exact₃ _ hδ
+      ((show Q.obj E.X₃ ⟶ Q.obj E.X₃ from c) - Q.map (s • 𝟙 E.X₃)) (by
+        rw [Preadditive.comp_sub, sub_eq_zero]
+        exact hc₁.trans (map_comp_map_smul Q s E.g).symm)
+    have : t.le (-1) ((Q.obj E.X₁)⟦(1 : ℤ)⟧) := t.le_shift 0 1 (-1) (by lia) _ (hQle _)
+    have hk0 : k = 0 := t.zero_of_isLE_of_isGE k (-1) 0 (by lia) ⟨this⟩ ⟨hQge _⟩
+    rw [hk, hk0, comp_zero]
+  let φ : Triangle.mk (Q.map E.f) (Q.map E.g) δ ⟶ Triangle.mk (Q.map E.f) (Q.map E.g) δ :=
+    { hom₁ := Q.map (s • 𝟙 E.X₁)
+      hom₂ := Q.map (s • 𝟙 E.X₂)
+      hom₃ := c
+      comm₁ := map_comp_map_smul Q s E.f
+      comm₂ := hc₁
+      comm₃ := hc₂ }
+  rw [← hc]
+  exact ((invRotate T).map φ).comm₁
+
 include t hQle hQge hproj in
 /-- **Morphisms that vanish in a localization are killed by a denominator**: let
 `0 → N → N' → C → 0` be an exact sequence of modules such that every element of `C` is killed by an
@@ -136,42 +178,12 @@ theorem exists_comp_map_smul_eq_zero [Q.Full] [Q.Additive]
   have hinv := inv_rot_of_distTriang _ hδ
   obtain ⟨y, hy⟩ := Triangle.coyoneda_exact₂ _ hinv x hx
   obtain ⟨s, hs, hs0⟩ := triangEnvelope_le_killedBy t hQle hQge hproj E.X₃ hC M hM (-1) y
-  have hcomm (N N' : ModuleCat.{u} R) (g : N ⟶ N') :
-      Q.map g ≫ Q.map (s • 𝟙 N') = Q.map (s • 𝟙 N) ≫ Q.map g := by
-    rw [← Q.map_comp, ← Q.map_comp, Linear.comp_smul, Linear.smul_comp, Category.comp_id,
-      Category.id_comp]
-  obtain ⟨c, hc₁, hc₂⟩ := complete_distinguished_triangle_morphism _ _ hδ hδ (Q.map (s • 𝟙 E.X₁))
-    (Q.map (s • 𝟙 E.X₂)) (hcomm _ _ E.f)
-  have hc : (show Q.obj E.X₃ ⟶ Q.obj E.X₃ from c) = Q.map (s • 𝟙 E.X₃) := by
-    rw [← sub_eq_zero]
-    obtain ⟨k, hk⟩ := Triangle.yoneda_exact₃ _ hδ
-      ((show Q.obj E.X₃ ⟶ Q.obj E.X₃ from c) - Q.map (s • 𝟙 E.X₃)) (by
-        change Q.map E.g ≫ _ = 0
-        rw [Preadditive.comp_sub, sub_eq_zero]
-        exact hc₁.trans (hcomm _ _ E.g).symm)
-    have : t.le (-1) ((Q.obj E.X₁)⟦(1 : ℤ)⟧) := t.le_shift 0 1 (-1) (by lia) _ (hQle _)
-    have hk0 : k = 0 := t.zero_of_isLE_of_isGE k (-1) 0 (by lia) ⟨this⟩ ⟨hQge _⟩
-    rw [hk, hk0, comp_zero]
-  let φ : Triangle.mk (Q.map E.f) (Q.map E.g) δ ⟶ Triangle.mk (Q.map E.f) (Q.map E.g) δ :=
-    { hom₁ := Q.map (s • 𝟙 E.X₁)
-      hom₂ := Q.map (s • 𝟙 E.X₂)
-      hom₃ := c
-      comm₁ := hcomm _ _ E.f
-      comm₂ := hc₁
-      comm₃ := hc₂ }
-  have hφ := ((invRotate T).map φ).comm₁
-  refine ⟨s, hs, ?_⟩
-  have h₁ : (Triangle.mk (Q.map E.f) (Q.map E.g) δ).invRotate.mor₁ ≫ Q.map (s • 𝟙 E.X₁) =
-      (Q.map (s • 𝟙 E.X₃))⟦(-1 : ℤ)⟧' ≫
-        (Triangle.mk (Q.map E.f) (Q.map E.g) δ).invRotate.mor₁ := by
-    rw [← hc]
-    exact hφ
+  have h₁ := invRotate_mor₁_comp_map_smul t hQle hQge E hδ s
   have h₂ : (y ≫ (Triangle.mk (Q.map E.f) (Q.map E.g) δ).invRotate.mor₁) ≫
       (show (Triangle.mk (Q.map E.f) (Q.map E.g) δ).invRotate.obj₂ ⟶ Q.obj E.X₁ from
         Q.map (s • 𝟙 E.X₁)) = 0 :=
     (Category.assoc _ _ _).trans ((congrArg (y ≫ ·) h₁).trans
       ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hs0).trans zero_comp)))
-  rw [hy]
-  exact h₂
+  exact ⟨s, hs, by rw [hy]; exact h₂⟩
 
 end CategoryTheory.Triangulated

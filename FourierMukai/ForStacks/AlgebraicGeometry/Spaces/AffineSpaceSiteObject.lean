@@ -3,10 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceSiteObject
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceSiteObject
 
 /-!
 # Affine space over an object of the big fppf site
+
+Affine space `𝔸ⁿ_T` over an object `T` of the big fppf site, with its projection to `T`.
 
 ## Main results
 
@@ -14,6 +18,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceSiteObject
   `AlgebraicGeometry.BigFppfOver.locallyOfFinitePresentation_toScheme_map_affineSpaceProj`: the
   projection `𝔸ⁿ_T ⟶ T` is flat and locally of finite presentation.
 -/
+
+public section
 
 universe u
 

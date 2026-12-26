@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.CompactObjects
-import FourierMukai.WeakApproximability.CompactThick
+module
+
+public import FourierMukai.CategoricalPreliminaries.CompactObjects
+public import FourierMukai.WeakApproximability.CompactThick
 
 /-!
 # Neeman 1996, Theorem 5.1: compact objects and coproducts along an adjunction
@@ -54,7 +56,7 @@ assumed to exist in `D`.
   representability*, Theorem 5.1; the text quoted is that of arXiv:alg-geom/9412022.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries
 
@@ -74,16 +76,15 @@ include adj in
 /-- For an adjunction `F ⊣ G` with `F A` compact against `Type w`-indexed direct sums, the maps
 `A ⟶ G Yⱼ ⟶ G(∐ Yⱼ)` induce a bijection `⊕ Hom(A, G Yⱼ) → Hom(A, G(∐ Yⱼ))`: it is the
 bijection `⊕ Hom(F A, Yⱼ) → Hom(F A, ∐ Yⱼ)` under the adjunction. -/
-theorem bijective_sumMap_map_sigmaι [F.Additive] {A : C} (hFA : IsCompactAb.{w} (F.obj A))
+private theorem bijective_sumMap_map_sigmaι [F.Additive] {A : C} (hFA : IsCompactAb.{w} (F.obj A))
     {J : Type w} [DecidableEq J] (Y : J → D) [HasCoproduct Y] :
     Function.Bijective
-      (sumMap A (Cofan.mk (G.obj (∐ Y)) fun j => G.map (Sigma.ι Y j))) := by
-  have : G.Additive := adj.right_adjoint_additive
+      (sumMap A (Cofan.mk (G.obj (∐ Y)) fun j ↦ G.map (Sigma.ι Y j))) := by
   refine bijective_of_comm
-    (DirectSum.toAddMonoid fun j => Preadditive.rightComp (F.obj A) (Sigma.ι Y j))
-    (sumMap A (Cofan.mk (G.obj (∐ Y)) fun j => G.map (Sigma.ι Y j)))
-    (DFinsupp.mapRange.addEquiv fun j => (adj.homAddEquiv A (Y j)).symm)
-    (adj.homAddEquiv A (∐ Y)).symm (fun x => ?_) (hFA.bijective Y)
+    (DirectSum.toAddMonoid fun j ↦ Preadditive.rightComp (F.obj A) (Sigma.ι Y j))
+    (sumMap A (Cofan.mk (G.obj (∐ Y)) fun j ↦ G.map (Sigma.ι Y j)))
+    (DFinsupp.mapRange.addEquiv fun j ↦ (adj.homAddEquiv A (Y j)).symm)
+    (adj.homAddEquiv A (∐ Y)).symm (fun x ↦ ?_) (hFA.bijective Y)
   induction x using DirectSum.induction_on with
   | zero => simp only [map_zero]
   | of j g =>
@@ -100,20 +101,20 @@ is compact, the target because `Hom(A, G(∐ Yⱼ)) ≅ Hom(F A, ∐ Yⱼ) ≅ �
 compact) `≅ ⊕ Hom(A, G Yⱼ)`. -/
 theorem bijective_postcomp_sigmaComparison [F.Additive] {A : C}
     (hA : IsCompactAb.{w} A) (hFA : IsCompactAb.{w} (F.obj A))
-    {J : Type w} (Y : J → D) [HasCoproduct Y] [HasCoproduct fun j => G.obj (Y j)] :
-    Function.Bijective (fun a : A ⟶ ∐ (fun j => G.obj (Y j)) => a ≫ sigmaComparison G Y) := by
+    {J : Type w} (Y : J → D) [HasCoproduct Y] [HasCoproduct fun j ↦ G.obj (Y j)] :
+    Function.Bijective (fun a : A ⟶ ∐ (fun j ↦ G.obj (Y j)) ↦ a ≫ sigmaComparison G Y) := by
   classical
   have : G.Additive := adj.right_adjoint_additive
-  have h₁ := hA.bijective (fun j => G.obj (Y j))
-  have hcomp : (fun a : A ⟶ ∐ (fun j => G.obj (Y j)) => a ≫ sigmaComparison G Y) ∘
-      (DirectSum.toAddMonoid fun j => Preadditive.rightComp A (Sigma.ι (fun j => G.obj (Y j)) j)) =
-      sumMap A (Cofan.mk (G.obj (∐ Y)) fun j => G.map (Sigma.ι Y j)) := by
+  have h₁ := hA.bijective (fun j ↦ G.obj (Y j))
+  have hcomp : (fun a : A ⟶ ∐ (fun j ↦ G.obj (Y j)) ↦ a ≫ sigmaComparison G Y) ∘
+      (DirectSum.toAddMonoid fun j ↦ Preadditive.rightComp A (Sigma.ι (fun j ↦ G.obj (Y j)) j)) =
+      sumMap A (Cofan.mk (G.obj (∐ Y)) fun j ↦ G.map (Sigma.ι Y j)) := by
     funext x
     induction x using DirectSum.induction_on with
     | zero => simp only [Function.comp_apply, map_zero, zero_comp]
     | of j g =>
       simp only [Function.comp_apply, DirectSum.toAddMonoid_of]
-      change (g ≫ Sigma.ι (fun j => G.obj (Y j)) j) ≫ sigmaComparison G Y = g ≫ G.map (Sigma.ι Y j)
+      change (g ≫ Sigma.ι (fun j ↦ G.obj (Y j)) j) ≫ sigmaComparison G Y = g ≫ G.map (Sigma.ι Y j)
       rw [Category.assoc, ι_comp_sigmaComparison]
     | add x y hx hy =>
       simp only [Function.comp_apply, map_add, Preadditive.add_comp] at hx hy ⊢
@@ -130,7 +131,7 @@ every object of `P`.  If every `A ∈ P` and every `F A` (`A ∈ P`) is compact 
 `D`. -/
 theorem preservesColimitsOfShape_of_detects [F.Additive] (P : ObjectProperty C)
     (hdet : ∀ ⦃M N : C⦄ (φ : M ⟶ N),
-      (∀ A : C, P A → Function.Bijective (fun a : A ⟶ M => a ≫ φ)) → IsIso φ)
+      (∀ A : C, P A → Function.Bijective (fun a : A ⟶ M ↦ a ≫ φ)) → IsIso φ)
     (hP : ∀ A : C, P A → IsCompactAb.{w} A)
     (hF : ∀ A : C, P A → IsCompactAb.{w} (F.obj A)) (J : Type w)
     [HasColimitsOfShape (Discrete J) C] : PreservesColimitsOfShape (Discrete J) G := by
@@ -153,9 +154,6 @@ include adj in
 which are biproducts. -/
 theorem left_adjoint_additive_of_pretriangulated : F.Additive := by
   have : F.IsLeftAdjoint := adj.isLeftAdjoint
-  have : F.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint F
-  have : PreservesColimitsOfShape (Discrete WalkingPair) F :=
-    adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
   have : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBinaryCoproducts F
   exact Functor.additive_of_preservesBinaryBiproducts F
 
@@ -171,7 +169,7 @@ theorem preservesColimitsOfShape_of_isCompactAb {P : ObjectProperty C} [P.IsStab
     [HasColimitsOfShape (Discrete J) C] : PreservesColimitsOfShape (Discrete J) G :=
   have : F.Additive := left_adjoint_additive_of_pretriangulated adj
   preservesColimitsOfShape_of_detects adj P
-    (fun _ _ φ hφ => ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero hz φ hφ) hP hF J
+    (fun _ _ φ hφ ↦ ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero hz φ hφ) hP hF J
 
 include adj in
 /-- **Theorem 5.1** ([Nee96]): the right adjoint preserves coproducts if and only if the left
@@ -225,10 +223,8 @@ namespace Adjunction
 (`lem:equivalence_or_fully_faithful_via_compacts`): for `C` compactly generated by one object
 `G₀` (`SinglyCompactlyGenerated`, `FourierMukai/CategoricalPreliminaries/CompactObjects.lean`) with
 `Type v`-indexed coproducts, `G` preserves `Type v`-indexed coproducts iff `F` sends
-compact objects (`IsCompactAb`) to compact objects.  Reduces to
-`preservesColimitsOfShape_of_detects` through
-`ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective`
-(`FourierMukai/CategoricalPreliminaries/CompactObjects.lean`). -/
+compact objects (`IsCompactAb`) to compact objects.  It is
+`preservesColimitsOfShape_iff` for the compact objects, which detect zero objects. -/
 @[paper Nee96 "5.1" "for a singly compactly generated source"]
 theorem preservesColimitsOfShape_iff_of_singlyCompactlyGenerated {C D : Type u₁}
     [Category.{v} C] [Category.{v} D] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
@@ -236,17 +232,9 @@ theorem preservesColimitsOfShape_iff_of_singlyCompactlyGenerated {C D : Type u�
     [HasCoproducts.{v} C] {F : C ⥤ D} {G : D ⥤ C}
     (adj : F ⊣ G) {G₀ : C} (hG₀ : SinglyCompactlyGenerated C G₀) :
     (∀ J : Type v, PreservesColimitsOfShape (Discrete J) G) ↔
-      ∀ A : C, IsCompactAb.{v} A → IsCompactAb.{v} (F.obj A) := by
-  have : F.Additive := left_adjoint_additive_of_pretriangulated adj
-  constructor
-  · intro hG A hA
-    have : G.Additive := adj.right_adjoint_additive
-    exact isCompactAb_leftAdjoint_obj adj hA
-  · intro hF J
-    have hgen := compactObjects_isLocalizingGenerator hG₀
-    exact preservesColimitsOfShape_of_detects adj (compactObjects (C := C))
-      (fun _ _ φ hφ => ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective hgen φ hφ)
-      (fun _ hA => hA) hF J
+      ∀ A : C, IsCompactAb.{v} A → IsCompactAb.{v} (F.obj A) :=
+  preservesColimitsOfShape_iff adj fun _ h ↦
+    (compactObjects_isLocalizingGenerator hG₀).isZero_of_rightOrthogonal fun A g hA ↦ h A hA g
 
 end Adjunction
 

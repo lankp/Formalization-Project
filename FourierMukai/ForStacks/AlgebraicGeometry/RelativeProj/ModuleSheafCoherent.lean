@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjSheafFunctoriality.TwistQuotient
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.SectionModuleFinite
-import StacksFrontier.AlgebraicGeometry.CoherenceCriteria.Basic
-import StacksFrontier.AlgebraicGeometry.FlatBaseChange.Descent
-import StacksFrontier.AlgebraicGeometry.RelativeProj.FiniteTypeConditions
-import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.DegreeOneGeneration
-import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjQuasicoherent
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjSheafFunctoriality.TwistQuotient
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.SectionModuleFinite
+public import StacksFrontier.AlgebraicGeometry.CoherenceCriteria.Basic
+public import StacksFrontier.AlgebraicGeometry.FlatBaseChange.Descent
+public import StacksFrontier.AlgebraicGeometry.RelativeProj.FiniteTypeConditions
+public import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.DegreeOneGeneration
+public import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjQuasicoherent
 
 /-!
 # Coherence of the sheaf of a graded module of finite type on the relative `Proj`
@@ -32,6 +34,8 @@ In the namespace `Stacks.RelativeProj.Situation`:
 * [Stacks Project, Tag 01O5](https://stacks.math.columbia.edu/tag/01O5)
 * [Stacks Project, Tag 01XZ](https://stacks.math.columbia.edu/tag/01XZ)
 -/
+
+public section
 
 universe u
 

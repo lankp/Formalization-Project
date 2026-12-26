@@ -31,8 +31,6 @@ It needs the full AxiomMath build.
 #print axioms
     Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyComparison_of_isStrictlyGE_self
 #print axioms
-    Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyMap_mor₂_of_isZero
-#print axioms
     Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_derivedHomologyComparison_app_of_isGE_self
 #print axioms
     Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_derivedHomologyComparison_app_of_distinguished

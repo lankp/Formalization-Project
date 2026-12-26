@@ -3,17 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.AlgebraicSpace.Points.ResidualSpace
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Etale.OverField
-import FourierMukai.Perfectness.ClosedImmersionStalk
-import FourierMukai.RelativelyQuasiPerfect.Adjoint
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersions
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperClosedImmersion
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.AlgebraicSpace.Points.ResidualSpace
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Etale.OverField
+public import FourierMukai.Perfectness.ClosedImmersionStalk
+public import FourierMukai.RelativelyQuasiPerfect.Adjoint
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersions
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperClosedImmersion
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 
 /-!
 # The fibre of an étale chart over a closed field spectrum
@@ -36,7 +39,7 @@ direct image on `U` of its structure sheaf is perfect.
 * [Stacks Project, Tag 02GL](https://stacks.math.columbia.edu/tag/02GL)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace
@@ -47,7 +50,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -67,14 +69,14 @@ and `Spec κ ⟶ X` a morphism from the spectrum of a field.  Then `U ×_X Spec 
 regular.  The morphism `s` is quasi-affine ([GL26, Lemma 2.19]), so the fibre is a quasi-compact
 scheme; it is étale over `Spec κ`, hence a finite disjoint union of spectra of finite separable
 extensions of `κ` ([Stacks, Tag 02GL]). -/
-theorem isAffineSpace_and_isRegularSpace_of_isPullback {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (T : BigFppfOver B S hS)
+theorem isAffineSpace_and_isRegularSpace_of_isPullback
+    (hX : IsQuasiSeparatedSpace X) (T : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {s : Space.yonedaSpace B S hS T ⟶ X}
     {i : Z ⟶ Space.yonedaSpace B S hS T} (sq : IsPullback i b s x.hom)
     (hs : IsEtale B S hS s.hom) : IsAffineSpace B S hS Z.1 ∧ IsRegularSpace Z := by
   obtain ⟨W, hW, ⟨e⟩⟩ := AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine
-    (hZ := hZ) hX T inferInstance s
-    ⟨x.siteObject B S hS X.1, inferInstanceAs (IsAffine (Spec (.of x.carrier)))⟩ x.hom.hom
+    hX T inferInstance s
+    ⟨x.siteObject B S hS X.1, isAffine_toScheme_obj_siteObject B S hS x⟩ x.hom.hom
   let e' : yoneda.obj W ≅ Z.1 :=
     e ≪≫ (AlgebraicSpaces.isPullback_hom _ _ _ sq.flip).isoPullback.symm
   let φ : W ⟶ x.siteObject B S hS X.1 := yoneda.preimage (e'.hom ≫ b.hom)
@@ -101,15 +103,15 @@ theorem nonempty_pts_of_isPullback (sq : IsPullback i b s x.hom)
 `s : U ⟶ X` étale.  Then the direct image on `U` of the structure sheaf of `U ×_X Spec κ` is
 perfect: it is the restriction of the coherent, hence perfect, direct image of `𝒪_{Spec κ}` on
 `X`. -/
-theorem perf_push_structureObj_of_isPullback {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hX : IsNoetherianSpace hZ X) (hperf : DbCoh X ≤ Perf X) (sq : IsPullback i b s x.hom)
+theorem perf_push_structureObj_of_isPullback
+    (hX : IsNoetherianSpace X) (hperf : DbCoh X ≤ Perf X) (sq : IsPullback i b s x.hom)
     (hx : IsClosedImmersion B S hS x.hom.hom) (hs : IsEtale B S hS s.hom) :
     Perf U ((push i).obj (IntegralTransform.structureObj Z)) := by
   have hp : IsProperHom x.hom := isProper_of_isClosedImmersion B S hS x.space.2 X.2 x.hom.hom hx
   have hO : DbCoh x.space (IntegralTransform.structureObj x.space) :=
-    perf_le_dbCoh (BaseChange.isNoetherianSpace_of_isProperHom hZ x.hom hX hp).1 _
+    perf_le_dbCoh (BaseChange.isNoetherianSpace_of_isProperHom x.hom hX hp).1 _
       (RelativelyQuasiPerfect.perf_structureObj x.space)
-  have h := hperf _ (BaseChange.dbCoh_push_of_isProper hZ x.hom hX hp hO)
+  have h := hperf _ (BaseChange.dbCoh_push_of_isProper x.hom hX hp hO)
   have haff := isAffineHom_of_isClosedImmersion B S hS x.hom.hom hx
   have hβ := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq.flip
     (isQuasiCompact_of_isAffineHom x.hom haff) (isQuasiSeparated_of_isAffineHom x.hom haff)

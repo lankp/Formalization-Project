@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.FiniteTorDimension
-import FourierMukai.Duality.FlatBaseChangeOfPerfPull
-import FourierMukai.Perfectness.Locus.TorAmplitudeAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardTotalRightDerived
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.FlatBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeChartReduction
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectProperPushforward
+module
+
+public import FourierMukai.Duality.FiniteTorDimension
+public import FourierMukai.Duality.FlatBaseChangeOfPerfPull
+public import FourierMukai.Perfectness.Locus.TorAmplitudeAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardTotalRightDerived
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.FlatBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeChartReduction
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectProperPushforward
 
 /-!
 # Direct images of perfect complexes and flat base change for the right adjoint
@@ -34,14 +36,13 @@ base change `f` of `g` has finite Tor-dimension.
 perfect complex, pseudo-coherent, finite Tor-dimension, Grothendieck duality, base change
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.Duality
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -50,7 +51,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- An object of `D(R)` of finite Tor-dimension is represented by a bounded complex of flat
 modules. -/
@@ -58,7 +58,9 @@ theorem exists_flatRepresentative_of_hasFiniteTorDimensionCanonical {R : Type u}
     (K : DerivedCategory (ModuleCat.{u} R))
     (h : StacksDraft.TorAmplitude.HasFiniteTorDimensionCanonical R K) :
     ∃ a b, StacksDraft.TorAmplitude.HasFlatRepresentative K a b := by
-  obtain ⟨a, b, hab⟩ := h
+  obtain ⟨a, b, hab⟩ :=
+    (StacksDraft.TorAmplitude.hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical
+      R K).1 h
   exact ⟨a, b, (StacksDraft.TorAmplitude.hasTorAmplitudeCanonical_iff_hasFlatRepresentative
     _ K a b).1 hab⟩
 
@@ -69,16 +71,16 @@ theorem isPerfect_push_of_isPseudoCoherent_of_isAffine (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] {X : AlgebraicSpaces B S hS}
     (g : X ⟶ (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS))
     (hg : Space.IsPerfect B S hS g.hom) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (C : D B S hS X)
+    (hXqs : IsQuasiSeparatedSpace X) (C : D B S hS X)
     (hC : AlgebraicSpace.Perf X C)
     (hgC : AlgebraicSpace.IsPseudoCoherent _ ((push g).obj C)) :
     AlgebraicSpace.Perf _ ((push g).obj C) := by
-  have hg' := isQcqsHom_of_qcqs hZ g hXqc hXqs
-    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ U inferInstance)
+  have hg' := isQcqsHom_of_qcqs g hXqc hXqs
+    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal U inferInstance)
   have hgq : AlgebraicSpace.Dqc _ ((push g).obj C) :=
     ((pushQc g hg'.qc hg'.qs).obj ⟨C, qcohDerived_of_isPerfect B S hS X C hC⟩).property
   have hTor := hasFiniteTorDimensionCanonical_representedAffineDerivedSections_of_isPerfect B S hS
-    hZ U g hg hXqc hXqs C hC
+    B.contains_terminal U g hg hXqc hXqs C hC
   rw [totalRightDerived_modulePushforward_eq] at hTor
   have hpc := Perfectness.isPseudoCoherent_sections B S hS (U := U) (E := (push g).obj C) hgq hgC
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U _ hgq
@@ -90,7 +92,7 @@ theorem isPerfect_push_of_isPseudoCoherent_of_isAffine (U : BigFppfOver B S hS)
 /-- Let `g : X ⟶ Z` be a perfect morphism of algebraic spaces, `X` and `Z` quasi-compact and
 quasi-separated, and `C ∈ D(𝒪_X)` perfect.  If `Rg_*C` is pseudo-coherent, then it is perfect. -/
 theorem isPerfect_push_of_isPseudoCoherent_of_isPerfect {X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
-    (hg : IsQcqsHom hZ g) (hgp : Space.IsPerfect B S hS g.hom) (C : D B S hS X)
+    (hg : IsQcqsHom g) (hgp : Space.IsPerfect B S hS g.hom) (C : D B S hS X)
     (hC : AlgebraicSpace.Perf X C) (hgC : AlgebraicSpace.IsPseudoCoherent Z ((push g).obj C)) :
     AlgebraicSpace.Perf Z ((push g).obj C) := by
   have hCq := qcohDerived_of_isPerfect B S hS X C hC
@@ -101,14 +103,14 @@ theorem isPerfect_push_of_isPseudoCoherent_of_isPerfect {X Z : AlgebraicSpaces B
   have sq := IsPullback.of_hasPullback g t
   have hVqc : IsQuasiCompactSpace B S hS (chartSpace B S hS Z V).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hV
-  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ (chartSpace B S hS Z V).1 :=
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ _ hV
+  have hVqs : IsQuasiSeparatedSpace (chartSpace B S hS Z V) :=
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ hV
   have hg' := isQcqsHom_of_isPullback sq hg hVqc hVqs
   have := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS g t _ _ sq hg.qc hg.qs
     (torIndependent_of_isFlat g htf) C hCq
   let e := asIso (smallEtaleDerivedModuleBaseChangeMap B S hS g t _ _ sq.w C)
   have hC' := isPerfect_smallEtaleDerivedModulePullback (pullback.fst g t) C hC
-  refine RingedSite.IsPerfect.of_iso _ (isPerfect_push_of_isPseudoCoherent_of_isAffine hZ
+  refine RingedSite.IsPerfect.of_iso _ (isPerfect_push_of_isPseudoCoherent_of_isAffine
     ((SmallEtale.toOver B S hS Z.1).obj V) (pullback.snd g t)
     (isPerfect_of_isPullback_of_isFlat B S hS inferInstance sq htf hgp) hg'.srcQc hg'.srcQs _ hC'
       ?_) e.symm
@@ -132,11 +134,11 @@ affine étale chart.  For a pseudo-coherent morphism, as here, the two agree by
 [Nee23, Corollary 5.15]. -/
 @[paper Nee23 "5.18" "(i), algebraic spaces"]
 theorem isPerfect_push_of_isPseudoCoherent {X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
-    (hg : IsQcqsHom hZ g) (hgpc : Space.IsPseudoCoherent B S hS g.hom)
+    (hg : IsQcqsHom g) (hgpc : Space.IsPseudoCoherent B S hS g.hom)
     (hgtor : HasFiniteTorDimension g) (C : D B S hS X)
     (hC : AlgebraicSpace.Perf X C) (hgC : AlgebraicSpace.IsPseudoCoherent Z ((push g).obj C)) :
     AlgebraicSpace.Perf Z ((push g).obj C) :=
-  isPerfect_push_of_isPseudoCoherent_of_isPerfect hZ g hg
+  isPerfect_push_of_isPseudoCoherent_of_isPerfect g hg
     (isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension g hgpc hgtor) C hC hgC
 
 /-- **Lemma 5.20** (i): let `W = X ×_Z Y` be a cartesian square of quasi-compact quasi-separated
@@ -162,8 +164,8 @@ affine étale chart.  For a pseudo-coherent morphism, as here, the two agree by
 @[paper Nee23 "5.20" "(i), algebraic spaces"]
 theorem isIso_upperTimesBaseChange_app_of_isPseudoCoherent {W X Y Z : AlgebraicSpaces B S hS}
     {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : IsPullback u f g v)
-    (hg : IsQcqsHom hZ g) (hZqc : IsQuasiCompactSpace B S hS Z.1)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hg : IsQcqsHom g) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hvf : IsFlat B S hS v.hom) (hgpc : Space.IsPseudoCoherent B S hS g.hom)
     (hgq : ∀ C : D B S hS X, AlgebraicSpace.Perf X C → AlgebraicSpace.IsPseudoCoherent Z
       ((push g).obj C))
@@ -172,12 +174,12 @@ theorem isIso_upperTimesBaseChange_app_of_isPseudoCoherent {W X Y Z : AlgebraicS
   have hC (C : (AlgebraicSpace.Dqc X).FullSubcategory)
     (h : IsCompactObject.{u} C) : AlgebraicSpace.Perf X C.obj :=
     (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hg.srcQc hg.srcQs C).1 h
-  refine isIso_upperTimesBaseChange_app_of_perf_pull_push hZ sq hg hZqc hYqc hYqs hvf
+  refine isIso_upperTimesBaseChange_app_of_perf_pull_push sq hg hZqc hYqc hYqs hvf
     (fun C h ↦ hgq _ (hC C h)) (fun C h ↦ ?_) E
   have := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS g v _ _ sq hg.qc hg.qs
     (torIndependent_of_isFlat g hvf) C.obj C.property
   let e := asIso (smallEtaleDerivedModuleBaseChangeMap B S hS g v _ _ sq.w C.obj)
-  refine RingedSite.IsPerfect.of_iso _ (isPerfect_push_of_isPseudoCoherent hZ f
+  refine RingedSite.IsPerfect.of_iso _ (isPerfect_push_of_isPseudoCoherent f
     (isQcqsHom_of_isPullback sq hg hYqc hYqs) (isPseudoCoherent_baseChange_of_isFlat B S hS sq hvf
       hgpc) hf _ (isPerfect_smallEtaleDerivedModulePullback u C.obj (hC C h)) ?_) e.symm
   exact (RingedSite.isPseudoCoherentObject _).prop_of_iso e

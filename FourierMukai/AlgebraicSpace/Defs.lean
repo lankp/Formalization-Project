@@ -3,22 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Regular
-import StacksFrontier.AlgebraicGeometry.Spaces.Category
-import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
-import StacksFrontier.AlgebraicGeometry.Spaces.Flat
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.Points
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
-import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
-import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
+module
+
+public import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Regular
+public import StacksFrontier.AlgebraicGeometry.Spaces.Category
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
+public import StacksFrontier.AlgebraicGeometry.Spaces.Flat
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
+public import StacksFrontier.AlgebraicGeometry.Spaces.Points
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
+public import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
+public import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
 
 /-!
 # The definitions on algebraic spaces that the statements of [GL26] and [GL26b] use
 
-The vocabulary of the results of [GL26] and [GL26b] stated in `Preprints/Spaces/` from this subject:
+The vocabulary of the results of [GL26] and [GL26b] stated in `Preprints/` from this subject:
 the space `|X|` of points of an algebraic space with its topology and the maps `|f|`,
 representatives of points by morphisms from spectra of fields, closed points, the spectrum of a
 field as an algebraic space, flat, smooth, locally finitely presented, proper, finite type and
@@ -30,7 +33,7 @@ one.  Everything is built from AxiomMath's definitions (Stacks 02IS, 03BT, 03BU,
 
 ## Main definitions
 
-* `FourierMukai.AlgebraicSpace.Pts`, `FourierMukai.AlgebraicSpace.ptsTopology`,
+* `FourierMukai.AlgebraicSpace.Pts`, `FourierMukai.AlgebraicSpace.instTopologicalSpacePts`,
   `FourierMukai.AlgebraicSpace.ptsMap`: `|X|`, its topology, and `|f| : |X| → |Y|` (§2.2).
 * `FourierMukai.AlgebraicSpace.Representative` with `space`, `hom`, `point`, `Represents`: a
   representative `t : Spec k ⟶ X` of a point of `|X|`.
@@ -40,8 +43,9 @@ one.  Everything is built from AxiomMath's definitions (Stacks 02IS, 03BT, 03BU,
   finitely presented morphisms of algebraic spaces.
 * `FourierMukai.AlgebraicSpace.IsProperHom`, `FourierMukai.AlgebraicSpace.IsFiniteTypeHom`,
   `FourierMukai.AlgebraicSpace.IsQuasiAffineHom`: proper, finite type and quasi-affine morphisms.
-* `FourierMukai.AlgebraicSpace.IsRegularSpace`, `FourierMukai.AlgebraicSpace.IsNoetherianSpace`:
-  regular and Noetherian algebraic spaces.
+* `FourierMukai.AlgebraicSpace.IsRegularSpace`, `FourierMukai.AlgebraicSpace.IsNoetherianSpace`,
+  `FourierMukai.AlgebraicSpace.IsQuasiSeparatedSpace`: regular, Noetherian and quasi-separated
+  algebraic spaces.
 * `FourierMukai.AlgebraicSpace.fieldSpace`: `Spec k`, with a structure morphism to the base, as an
   algebraic space; `FourierMukai.AlgebraicSpace.ofHom`: the representative given by a morphism
   `Spec k ⟶ X` (Lemma 2.8).
@@ -52,7 +56,7 @@ one.  Everything is built from AxiomMath's definitions (Stacks 02IS, 03BT, 03BU,
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -68,7 +72,7 @@ abbrev Pts (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
   points B S hS X.1
 
 /-- The topology on `|X|` (Stacks 03BY): AxiomMath's `pointTopology`. -/
-instance ptsTopology (X : AlgebraicSpaces B S hS) : TopologicalSpace (Pts X) :=
+instance instTopologicalSpacePts (X : AlgebraicSpaces B S hS) : TopologicalSpace (Pts X) :=
   pointTopology B S hS X.1
 
 /-- `|f| : |X| → |Y|`: AxiomMath's `pointsMap`.  An abbreviation, so that AxiomMath's API on
@@ -119,17 +123,26 @@ section Properties
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- **Noetherian algebraic space** (Stacks 03EA; GL26 §2.2): AxiomMath's `IsNoetherian`
-(quasi-compact, absolutely quasi-separated, étale-locally Noetherian). -/
-abbrev IsNoetherianSpace (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS) : Prop :=
-  Space.IsNoetherian B S hS hZ X.1
+(quasi-compact, absolutely quasi-separated, étale-locally Noetherian).  An abbreviation: it writes
+AxiomMath's property for the space `X` instead of its sheaf. -/
+abbrev IsNoetherianSpace (X : AlgebraicSpaces B S hS) : Prop :=
+  Space.IsNoetherian B S hS B.contains_terminal X.1
+
+/-- **Quasi-separated algebraic space** (Stacks 03BS (3)): AxiomMath's `IsAbsolutelyQuasiSeparated`,
+quasi-separated over `Spec ℤ`, the terminal scheme, which every big fppf site contains
+(`AlgebraicGeometry.BigFppfSite.contains_terminal`). -/
+abbrev IsQuasiSeparatedSpace (X : AlgebraicSpaces B S hS) : Prop :=
+  Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1
 
 /-- **Proper morphism** of algebraic spaces (Stacks 03ZM): separated, of finite type and
-universally closed; AxiomMath's `IsProper`. -/
+universally closed; AxiomMath's `IsProper`.  An abbreviation: it writes AxiomMath's property for the
+morphism `f` of spaces instead of that of sheaves. -/
 abbrev IsProperHom (f : X ⟶ Y) : Prop :=
   Space.IsProper B S hS f.hom
 
 /-- **Morphism of finite type** of algebraic spaces (Stacks 03XF(3)): AxiomMath's
-`IsFiniteType`. -/
+`IsFiniteType`.  An abbreviation: it writes AxiomMath's property for the morphism `f` of spaces
+instead of that of sheaves. -/
 abbrev IsFiniteTypeHom (f : X ⟶ Y) : Prop :=
   Space.IsFiniteType B S hS f.hom
 
@@ -176,7 +189,6 @@ end Properties
 end FourierMukai.AlgebraicSpace
 
 namespace FourierMukai.AlgebraicSpace
-
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

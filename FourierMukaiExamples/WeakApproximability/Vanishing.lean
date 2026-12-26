@@ -12,6 +12,19 @@ import FourierMukaiExamples.AlgebraicSpace.Supported
 
 The hypotheses of [LP26, Lemmas 5.5, 5.6 and 5.7] hold for the space of an affine scheme, with
 support the whole space.
+
+## Main results
+
+* `FourierMukai.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity`: non-vacuity
+  of Lemma 5.5.
+* `FourierMukai.Examples.push_of_isOpenImmersion_nonVacuity`: non-vacuity of Lemma 5.7.
+* `FourierMukai.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity`:
+  non-vacuity of Lemma 5.6.
+
+## References
+
+* [LP26] Lemmas 5.5, 5.6 and 5.7.
+* [GL26] Lemma A.9.
 -/
 
 universe u
@@ -41,17 +54,17 @@ quasi-separated), `D_qc(X)` has a compact object `G`, and
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
       ∃ G : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Space.representedSpace T₀).1
           (Space.representedSpace T₀).2,
         IsCompactObject.{u} G ∧
           ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G.obj ⟶ G.obj⟦n⟧, f = 0 := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ T₀ hT₀
   obtain ⟨-, P, hP, -⟩ :=
     dqcZ_compactlyGenerated_nonVacuity T₀ hT₀
   have hG := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect _ hqc hqs' P.obj).2 hP
   exact ⟨hqc, hqs', P.obj, hG, exists_hom_obj_shift_eq_zero_of_isCompactObject
-    B.contains_terminal _ hqc hqs' P.obj hG⟩
+    _ hqc hqs' P.obj hG⟩
 
 /-- **Non-vacuity of Lemma 5.7**: the identity of the affine space `X = h_{T₀}` is a quasi-compact
 open immersion into a quasi-compact space, so `push_of_isOpenImmersion` applies to it. -/
@@ -98,8 +111,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 (a compact generator, GL26 Lemma A.9, `AlgebraicSpace.dqcZ_compactlyGenerated`), and
 `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ` gives `Hom(G', G'[n]) = 0` for `n ≫ 0`. -/
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (X : AlgebraicSpaces B S hS)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     _root_.IsClosed (Set.univ : Set (points B S hS X.1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
       ∃ G' : DqcZ X Set.univ, IsCompactObject.{u} G' ∧
@@ -109,10 +122,10 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
   have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
   obtain ⟨-, ⟨P, -, hPc, hPg, -⟩, -⟩ :=
-    dqcZ_compactlyGenerated X hXqc hZ hXqs Set.univ hcl hco
+    dqcZ_compactlyGenerated X hXqc hXqs Set.univ hcl hco
   exact ⟨hcl, hco, P, hPc, hPg,
     exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
-      hZ X hXqc hXqs Set.univ hcl hco P hPc⟩
+      X hXqc hXqs Set.univ hcl hco P hPc⟩
 
 end PerfVanishing
 

@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.SchemeModule
-import FourierMukai.Duality.BaseChange
-import FourierMukai.Examples.EllipticFibration.IdealSheaf
-import FourierMukai.Examples.EllipticFibration.IdealSheafResults
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedIdealSheaf
-import FourierMukai.Openness.IsoTransport
-import StacksFrontier.AlgebraicGeometry.ConormalSourceTransport.Basic
-import StacksFrontier.AlgebraicGeometry.Divisors.DivisorInvertibleSheaf
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersionFinitePresentation
+module
+
+public import FourierMukai.AlgebraicSpace.SchemeModule
+public import FourierMukai.Duality.BaseChange
+public import FourierMukai.Examples.EllipticFibration.IdealSheaf
+public import FourierMukai.Examples.EllipticFibration.IdealSheafResults
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedIdealSheaf
+public import FourierMukai.Openness.IsoTransport
+public import StacksFrontier.AlgebraicGeometry.ConormalSourceTransport.Basic
+public import StacksFrontier.AlgebraicGeometry.Divisors.DivisorInvertibleSheaf
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersionFinitePresentation
 
 /-!
 # The ideal sheaf of the diagonal of a morphism of schemes
@@ -38,7 +40,7 @@ image of the ideal sheaf of the diagonal of schemes.
 ideal sheaf, diagonal, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   RingedSpaceModuleAdjunction

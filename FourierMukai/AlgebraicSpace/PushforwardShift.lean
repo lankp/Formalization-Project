@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 
 /-!
 # The derived pushforward and the shifts
@@ -21,7 +23,7 @@ commutes with the shifts and is a triangulated functor.
 * `FourierMukai.AlgebraicSpace.push_isTriangulated`: `Rf_*` is triangulated.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

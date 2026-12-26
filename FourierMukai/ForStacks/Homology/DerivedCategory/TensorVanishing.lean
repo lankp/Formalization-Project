@@ -3,20 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Monoidal.LinearVanishing
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Kernel
-import FourierMukai.ForStacks.Homology.DerivedCategory.SubcomplexLocalizing
-import Mathlib.Algebra.Homology.DerivedCategory.Linear
-import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Monoidal.LinearVanishing
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Kernel
+public import FourierMukai.ForStacks.Homology.DerivedCategory.SubcomplexLocalizing
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+public import StacksFrontier.CategoryTheory.Triangulated.Quotient
 
 /-!
 # Vanishing of tensor products in the derived category of a ring
 
-Let `D(R)` have a monoidal structure `⊗` that is linear over `R`, triangulated and compatible with
-coproducts in each variable, such as the derived tensor product.  Then `K ⊗ W` is zero if some
-`s ∈ R` is zero on `K` and invertible on `W`, and also if every element of the complex `W` is
-annihilated by some `s` of a multiplicative set whose elements are invertible on `K`.
+Let `D(R)` have a monoidal structure `⊗` that is linear over `R` and, in the second variable,
+triangulated and compatible with coproducts, such as the derived tensor product.  Then `K ⊗ W` is
+zero if some `s ∈ R` is zero on `K` and invertible on `W`, and also if every element of the complex
+`W` is annihilated by some `s` of a multiplicative set whose elements are invertible on `K`.
 
 The objects that an exact functor sends to zero form a triangulated subcategory (Stacks 05RC); it is
 closed under retracts and under the colimits that the functor preserves
@@ -27,10 +29,16 @@ closed under retracts and under the colimits that the functor preserves
 * `CategoryTheory.Functor.instIsTriangulatedKernel`: the kernel of an exact functor.
 * `DerivedCategory.isZero_tensorObj_of_forall_exists_smul_eq_zero`
 
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 05RC.
+
 ## Tags
 
 derived category, tensor product, localizing subcategory
 -/
+
+@[expose] public section
 
 universe u w
 

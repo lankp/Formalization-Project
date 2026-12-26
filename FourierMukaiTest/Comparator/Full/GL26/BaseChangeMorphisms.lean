@@ -33,7 +33,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-! ### Section 7.2: the base change morphisms on `D_qc` -/
 
@@ -44,19 +43,19 @@ open FourierMukai
 
 section Square
 
-variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
+variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 /-- **Lemma 7.12** on `D_qc`, by `PullPushData.conjugateEquiv_lam`. -/
 theorem lem_pseudofunctoriality_isos_are_conjugate_dqc (sq : CommSq p' q' q p) :
     conjugateEquiv ((adjQc p).comp (adjQc q')) ((adjQc q).comp (adjQc p')) (lamQc sq).hom =
       (rhoQc sq).hom :=
-  (dqcPullPushData hZ).conjugateEquiv_lam sq
+  dqcPullPushData.conjugateEquiv_lam sq
 
 /-- **Lemma-Definition 7.13**, by `PullPushData.thetaLeftMate_eq_theta`. -/
 theorem def_upper_star_lower_star_bc (sq : CommSq p' q' q p) :
     (mateEquiv (adjQc q') (adjQc q)).symm (rhoQc sq).hom =
       mateEquiv (adjQc p) (adjQc p') (lamQc sq).hom :=
-  (dqcPullPushData hZ).thetaLeftMate_eq_theta sq
+  dqcPullPushData.thetaLeftMate_eq_theta sq
 
 /-- **Lemma-Definition 7.13**, the comparison with Stacks 07A7, by
 `dqcPullPushData_theta_eq_dqcBaseChange`. -/
@@ -76,8 +75,8 @@ theorem def_upper_star_upper_cross_bc_iff (sq : CommSq p' q' q p) :
 /-- **Lemma-Definition 7.15**, by `PullPushData.betaLeftMate_eq_beta`. -/
 theorem def_upper_star_upper_cross_bc (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :
     ∃ _ : IsIso (xiQc sq), (mateEquiv (adjQc q) (adjQc q')).symm (inv (xiQc sq)) = betaQc sq := by
-  have h : IsIso ((dqcPullPushData hZ).theta sq) := ‹_›
-  exact ⟨(dqcPullPushData hZ).isIso_xi sq _ _, (dqcPullPushData hZ).betaLeftMate_eq_beta sq _ _⟩
+  have h : IsIso (dqcPullPushData.theta sq) := ‹_›
+  exact ⟨dqcPullPushData.isIso_xi sq _ _, dqcPullPushData.betaLeftMate_eq_beta sq _ _⟩
 
 /-- **Remark 7.16**, the composite, by Lemma-Definition 7.15 and the formula for the left mate. -/
 theorem remark_7_16_composite (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :
@@ -96,7 +95,8 @@ theorem remark_7_16_stacks (sq : CommSq p' q' q p)
     (hsq : IsPullback q'.hom p'.hom p.hom q.hom)
     (h : Space.TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
     ∃ _ : IsIso (thetaQc sq), betaQc sq =
-      quasicoherentDerivedRightAdjointBaseChangeMap hZ hsq X.property.1 X.property.2 Z.property.2
+      quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal hsq X.property.1
+        X.property.2 Z.property.2
         Z'.property.1 Z'.property.2 h :=
   ⟨isIso_theta_of_torIndep hsq h,
     BaseChange.upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
@@ -112,13 +112,13 @@ theorem lem_characterize_tor_independence (sq : CommSq p' q' q p)
     (hsq : IsPullback q'.hom p'.hom p.hom q.hom) :
     List.TFAE [IsIso (thetaQc sq), IsIso (xiQc sq),
       Space.TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom] :=
-  Mates.tfae_isIso_theta_isIso_upperTimesXi_torIndep hZ hsq
+  Mates.tfae_isIso_theta_isIso_upperTimesXi_torIndep hsq
 
 end Square
 
 section Pasting
 
-variable {X'' X' X Y'' Y' Y : Sp B S hS hZ} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
+variable {X'' X' X Y'' Y' Y : Sp B S hS} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
   {h : Y' ⟶ Y} {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
 
 /-- **Lemma 7.17 (1)** on `D_qc`, by `PullPushData.theta_vert_comp`. -/
@@ -129,7 +129,7 @@ theorem lem_upper_star_lower_star_pastes_horizontally_dqc (sl : CommSq f'' g' h'
         whiskerRight (thetaQc sr) (pullQc h'.hom) ≫ (Functor.associator _ _ _).hom ≫
           whiskerLeft (pullQc g.hom) (thetaQc sl) ≫ (Functor.associator _ _ _).inv ≫
             whiskerRight (pullCompQc g' g).inv (pushSp f'') :=
-  (dqcPullPushData hZ).theta_vert_comp sl sr
+  dqcPullPushData.theta_vert_comp sl sr
 
 /-- **Lemma 7.17 (2)** on `D_qc`, by `PullPushData.xi_vert_comp`. -/
 theorem lem_lower_star_upper_cross_pastes_horizontally_dqc (sl : CommSq f'' g' h' f')
@@ -139,7 +139,7 @@ theorem lem_lower_star_upper_cross_pastes_horizontally_dqc (sl : CommSq f'' g' h
         whiskerRight (xiQc sl) (pushSp g) ≫ (Functor.associator _ _ _).hom ≫
           whiskerLeft (pushSp h') (xiQc sr) ≫ (Functor.associator _ _ _).inv ≫
             whiskerRight (pushCompQc h' h).inv (upperTimes f) :=
-  (dqcPullPushData hZ).xi_vert_comp sl sr _ _ _
+  dqcPullPushData.xi_vert_comp sl sr _ _ _
 
 /-- **Lemma 7.21 (1)**, by `isPullback_and_torIndep_vert_comp`. -/
 theorem lem_tor_independence_pastes (sl : IsPullback g'.hom f''.hom f'.hom h'.hom)
@@ -168,7 +168,7 @@ end Pasting
 
 section VerticalPasting
 
-variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : Sp B S hS hZ} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁}
+variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : Sp B S hS} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁}
   {q₁ : Z₁' ⟶ Z₁} {p₁ : X₁ ⟶ Z₁} {p'₂ : Z₁' ⟶ Z₂'} {q₂ : Z₂' ⟶ Z₂} {p₂ : Z₁ ⟶ Z₂}
 
 /-- **Remark 7.18 (2)** on `D_qc`, by `PullPushData.theta_horiz_comp`. -/
@@ -177,7 +177,7 @@ theorem rem_hor_pasting_bc2_dqc (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p
       whiskerRight (pushCompQc p₁ p₂).hom (pullQc q₂.hom) ≫
         TwoSquare.hComp (thetaQc s) (thetaQc t) ≫
           whiskerLeft (pullQc q'₁.hom) (pushCompQc p'₁ p'₂).inv :=
-  (dqcPullPushData hZ).theta_horiz_comp s t
+  dqcPullPushData.theta_horiz_comp s t
 
 /-- **Remark 7.22 (2)** on `D_qc`, by Lemma 7.20, `PullPushData.isIso_theta_horiz_comp` and
 `beta_horiz_comp_qc`. -/
@@ -195,11 +195,11 @@ theorem rem_hor_pasting_beta2_dqc (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq
             whiskerLeft (pullQc q₂.hom)
               (conjugateIsoEquiv ((upperTimesAdj p'₁).comp (upperTimesAdj p'₂))
                 (upperTimesAdj (p'₁ ≫ p'₂)) (pushCompQc p'₁ p'₂)).hom := by
-  have h₁ : IsIso ((dqcPullPushData hZ).theta s) :=
+  have h₁ : IsIso (dqcPullPushData.theta s) :=
     (lem_characterize_tor_independence s hs |>.out 3 1).1 hs'
-  have h₂ : IsIso ((dqcPullPushData hZ).theta t) :=
+  have h₂ : IsIso (dqcPullPushData.theta t) :=
     (lem_characterize_tor_independence t ht |>.out 3 1).1 ht'
-  have h₃ := (dqcPullPushData hZ).isIso_theta_horiz_comp s t
+  have h₃ := dqcPullPushData.isIso_theta_horiz_comp s t
   have hp : IsPullback q'₁.hom (p'₁ ≫ p'₂).hom (p₁ ≫ p₂).hom q₂.hom := hs.paste_vert ht
   exact ⟨⟨hp, (lem_characterize_tor_independence (s.horiz_comp t) hp |>.out 1 3).1 h₃⟩, h₁, h₂, h₃,
     beta_horiz_comp_qc s t⟩
@@ -213,15 +213,15 @@ attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheaf
 /-- **Remark 7.23 (3)** for `D_qc` of algebraic spaces, by
 `FourierMukai.Mates.existsUnique_isAdjointTriple_dqc`. -/
 theorem rem_abstract_nonsense_for_base_change3_dqc :
-    ∃! d : (∀ X : Sp B S hS hZ, pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory) ×
-        (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+    ∃! d : (∀ X : Sp B S hS, pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory) ×
+        (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
           pushSp (f ≫ g) ≅ pushSp f ⋙ pushSp g) ×
-        (∀ X : Sp B S hS hZ, FourierMukai.Mates.upperTimes (𝟙 X) ≅
+        (∀ X : Sp B S hS, FourierMukai.Mates.upperTimes (𝟙 X) ≅
           𝟭 (Dqc X.obj).FullSubcategory) ×
-        (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+        (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
           FourierMukai.Mates.upperTimes (f ≫ g) ≅
             FourierMukai.Mates.upperTimes g ⋙ FourierMukai.Mates.upperTimes f),
-      IsAdjointTriple (fun X : Sp B S hS hZ ↦ (Dqc X.obj).FullSubcategory)
+      IsAdjointTriple (fun X : Sp B S hS ↦ (Dqc X.obj).FullSubcategory)
         (fun {X Y} (f : X ⟶ Y) ↦ pullQc f.hom) (fun {X Y} (f : X ⟶ Y) ↦ pushSp f)
         (fun {X Y} (f : X ⟶ Y) ↦ FourierMukai.Mates.upperTimes f)
         (fun {X Y} (f : X ⟶ Y) ↦ adjQc f)

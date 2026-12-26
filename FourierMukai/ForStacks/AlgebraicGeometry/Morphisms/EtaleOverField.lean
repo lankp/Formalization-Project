@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Limits
-import Mathlib.AlgebraicGeometry.Stalk
-import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.OverField
+module
+
+public import Mathlib.AlgebraicGeometry.Limits
+public import Mathlib.AlgebraicGeometry.Stalk
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.OverField
 
 /-!
 # Local rings of schemes étale over a field
@@ -17,10 +19,16 @@ finite separable field extension of `k`.
 
 * `AlgebraicGeometry.exists_specStalk_iso_of_etale_over_field` (Stacks, Tag 02GL).
 
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 02GL.
+
 ## Tags
 
 étale morphism, field, finite separable extension, local ring
 -/
+
+public section
 
 universe u
 

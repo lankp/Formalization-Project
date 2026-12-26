@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarStage
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.DifferentialGraded.Module.DerivedCategoryCoproducts
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarStage
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.DifferentialGraded.Module.DerivedCategoryCoproducts
 
 /-!
 # The bar construction
@@ -50,6 +52,8 @@ $y\in Y_p$, where $ay$ contains the remaining terms of the printed sum.
 
 bar construction, differential graded module, standard resolution
 -/
+
+@[expose] public section
 
 universe u
 
@@ -267,12 +271,21 @@ theorem stagesBoundary_stagesBoundary (p : ℕ) (x : V.M ⊗[R] (barStages U (p 
   boundary_boundary (barStages U p) V x
 
 /-- The complex $V\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ with the tensor differential. -/
-noncomputable abbrev barSummand (p : ULift.{u} ℕ) :
+noncomputable def barSummand (p : ULift.{u} ℕ) :
     DifferentialGradedModule.{u, u, u} (degreeZero R R) :=
   absoluteTensorModule V (barStages U p.down).toBase
 
+theorem barSummand_grading (p : ULift.{u} ℕ) (n : ℤ) :
+    (barSummand V U p).grading n = absModGrading V (barStages U p.down).toBase n :=
+  rfl
+
+theorem barSummand_d (p : ULift.{u} ℕ) :
+    (barSummand V U p).d = absModDifferential V (barStages U p.down).toBase :=
+  rfl
+
 /-- The underlying module of the bar construction,
-$\bigoplus_pV\otimes\Sigma\widetilde A\otimes\dots\otimes\Sigma\widetilde A\otimes U$. -/
+$\bigoplus_pV\otimes\Sigma\widetilde A\otimes\dots\otimes\Sigma\widetilde A\otimes U$.  An
+abbreviation, so that the module structure of a direct sum applies. -/
 abbrev BarCarrier : Type u :=
   ⨁ p : ULift.{u} ℕ, V.M ⊗[R] (barStages U p.down).M
 
@@ -338,6 +351,12 @@ theorem barD_barD (x : BarCarrier V U) : barD V U (barD V U x) = 0 := by
 noncomputable def barGrading (n : ℤ) : Submodule R (BarCarrier V U) :=
   directSumGrading (barSummand V U) n
 
+variable {V U} in
+/-- An element of the bar construction has degree `n` if and only if its components do. -/
+theorem mem_barGrading_iff {n : ℤ} {x : BarCarrier V U} :
+    x ∈ barGrading V U n ↔ ∀ p, x p ∈ absModGrading V (barStages U p.down).toBase n :=
+  mem_directSumGrading _
+
 theorem barMk_mem {p : ℕ} {n : ℤ} {x : V.M ⊗[R] (barStages U p).M}
     (hx : x ∈ absModGrading V (barStages U p).toBase n) : barMk V U p x ∈ barGrading V U n :=
   lof_mem_directSumGrading (barSummand V U) ⟨p⟩ hx
@@ -359,6 +378,20 @@ theorem barGrading_le_comap {N : Type*} [AddCommGroup N] [Module R N] {n : ℤ}
   rintro _ ⟨i, j, v, y, hv, hy, hij, rfl⟩
   exact h p.down i j v y hv hy hij
 
+variable {V} in
+private theorem boundary_tmul_stageMk_mem {p i j : ℤ} {v : V.M} (hv : v ∈ V.grading p) {a : A.A}
+    (ha : a ∈ A.grading (i + 1)) {y : Y.M} (hy : y ∈ Y.grading j) :
+    boundary Y V (v ⊗ₜ stageMk Y a y) ∈ absModGrading V Y.toBase (p + (i + j) + 1) := by
+  have hsv : absKoszulSign V v ∈ V.grading p := by
+    rw [absKoszulSign_of_mem hv]
+    exact zsmul_mem hv _
+  have key {p' q' : ℤ} (h : p' + q' = p + (i + j) + 1) {v : V.M} (hv : v ∈ V.grading p')
+      {z : Y.M} (hz : z ∈ Y.grading q') :
+      v ⊗ₜ[R] z ∈ absModGrading V Y.toBase (p + (i + j) + 1) :=
+    h ▸ absModTmul_mem V Y.toBase p' q' v z hv hz
+  refine (boundary_tmul Y V v a y).symm ▸ sub_mem (key ?_ (V.smul_mem _ _ _ a hsv ha) hy)
+    (key ?_ hsv (Y.smul_mem _ _ a y ha hy)) <;> lia
+
 theorem boundary_mem {n : ℤ} {x : V.M ⊗[R] (barStage Y).M}
     (hx : x ∈ absModGrading V (barStage Y).toBase n) :
     boundary Y V x ∈ absModGrading V Y.toBase (n + 1) := by
@@ -368,9 +401,6 @@ theorem boundary_mem {n : ℤ} {x : V.M ⊗[R] (barStage Y).M}
   | smul r x _ hx => rw [map_smul]; exact Submodule.smul_mem _ r hx
   | mem x hx =>
     obtain ⟨p, q, v, w, hv, hw, rfl, rfl⟩ := hx
-    have hsv : absKoszulSign V v ∈ V.grading p := by
-      rw [absKoszulSign_of_mem hv]
-      exact zsmul_mem hv _
     replace hw : w ∈ absModGrading ((unitCokernel A).shift 1) Y.toBase q := hw
     induction hw using Submodule.span_induction with
     | zero =>
@@ -390,13 +420,7 @@ theorem boundary_mem {n : ℤ} {x : V.M ⊗[R] (barStage Y).M}
       exact h.symm ▸ Submodule.smul_mem _ r hw
     | mem w hw =>
       obtain ⟨i, j, b, y, ⟨a, ha, rfl⟩, hy, rfl, rfl⟩ := hw
-      replace ha : a ∈ A.grading (i + 1) := ha
-      have key {p' q' : ℤ} (h : p' + q' = p + (i + j) + 1) {v : V.M} (hv : v ∈ V.grading p')
-          {z : Y.M} (hz : z ∈ Y.grading q') :
-          v ⊗ₜ[R] z ∈ absModGrading V Y.toBase (p + (i + j) + 1) :=
-        h ▸ absModTmul_mem V Y.toBase p' q' v z hv hz
-      refine (boundary_tmul Y V v a y).symm ▸ sub_mem (key ?_ (V.smul_mem _ _ _ a hsv ha) hy)
-        (key ?_ hsv (Y.smul_mem _ _ a y ha hy)) <;> lia
+      exact boundary_tmul_stageMk_mem Y hv ha hy
 
 theorem barD_mem {n : ℤ} {x : BarCarrier V U} (hx : x ∈ barGrading V U n) :
     barD V U x ∈ barGrading V U (n + 1) := by
@@ -439,6 +463,11 @@ noncomputable def barAugmentation : BarCarrier (regularModule A) U →ₗ[R] (ba
 ([Avr98, Construction 3.1.4]). -/
 noncomputable def barUnit : (barStages U 0).M →ₗ[R] BarCarrier (regularModule A) U :=
   barMk (regularModule A) U 0 ∘ₗ TensorProduct.mk R A.A (barStages U 0).M 1
+
+/-- The unit `ι` maps `u` to $1\otimes u$. -/
+theorem barUnit_apply (u : (barStages U 0).M) :
+    barUnit U u = barMk (regularModule A) U 0 ((1 : A.A) ⊗ₜ u) :=
+  rfl
 
 theorem barContraction_barMk (p : ℕ) (a : A.A) (y : (barStages U p).M) :
     barContraction U (barMk (regularModule A) U p (a ⊗ₜ y)) =
@@ -485,6 +514,19 @@ theorem stagesContraction_stagesBoundary (p : ℕ) (a : A.A) (w : (barStages U (
   rw [map_sub]
   exact (TensorProduct.tmul_sub _ _ _).symm.trans (congrArg ((1 : A.A) ⊗ₜ[R] ·) h.symm)
 
+/-- The contraction of the second part of the differential of `a ⊗ y`. -/
+private theorem barContraction_barD''_barMk (p : ℕ) (a : A.A) (y : (barStages U p).M) :
+    barContraction U (barD'' (regularModule A) U (barMk (regularModule A) U p (a ⊗ₜ y))) =
+      barMk (regularModule A) U p ((1 : A.A) ⊗ₜ (a • y)) -
+        barUnit U (barAugmentation U (barMk (regularModule A) U p (a ⊗ₜ y))) := by
+  rcases p with _ | p
+  · rw [barD''_barMk_zero, map_zero, barAugmentation_barMk_zero]
+    exact (sub_self _).symm
+  · rw [barD''_barMk_succ, barAugmentation_barMk_succ, map_zero, sub_zero]
+    refine Eq.trans ?_ (congrArg (barMk (regularModule A) U (p + 1))
+      (stagesContraction_stagesBoundary U p a y))
+    exact DirectSum.toModule_lof R (⟨p⟩ : ULift.{u} ℕ) _
+
 /-- "$\partial\sigma+\sigma\partial=\operatorname{id}-\iota\pi$" ([Avr98, Construction 3.1.4]). -/
 theorem barD_barContraction (x : BarCarrier (regularModule A) U) :
     barD (regularModule A) U (barContraction U x) + barContraction U (barD (regularModule A) U x) =
@@ -513,20 +555,10 @@ theorem barD_barContraction (x : BarCarrier (regularModule A) U) :
     refine (congrArg (fun z ↦ barContraction U (barMk (regularModule A) U p z))
       (tensorD_regular_tmul (barStages U p) a y)).trans ?_
     rw [map_add, map_add, barContraction_barMk, barContraction_barMk]
-  have h4 : barContraction U (barD'' (regularModule A) U (barMk (regularModule A) U p (a ⊗ₜ y))) =
-      barMk (regularModule A) U p ((1 : A.A) ⊗ₜ (a • y)) -
-        barUnit U (barAugmentation U (barMk (regularModule A) U p (a ⊗ₜ y))) := by
-    rcases p with _ | p
-    · rw [barD''_barMk_zero, map_zero, barAugmentation_barMk_zero]
-      exact (sub_self _).symm
-    · rw [barD''_barMk_succ, barAugmentation_barMk_succ, map_zero, sub_zero]
-      refine Eq.trans ?_ (congrArg (barMk (regularModule A) U (p + 1))
-        (stagesContraction_stagesBoundary U p a y))
-      exact DirectSum.toModule_lof R (⟨p⟩ : ULift.{u} ℕ) _
   simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply,
     barD, map_add]
-  rw [barContraction_barMk, barD'_barMk, barD''_barMk_succ, h1, h2, h3, h4, map_sub, map_sub,
-    map_neg]
+  rw [barContraction_barMk, barD'_barMk, barD''_barMk_succ, h1, h2, h3,
+    barContraction_barD''_barMk, map_sub, map_sub, map_neg]
   abel
 
 /-- "$\pi\iota=1_U$" ([Avr98, Construction 3.1.4]). -/
@@ -569,6 +601,23 @@ theorem smul_barMk (p : ℕ) (a : A.A) (x : A.A ⊗[R] (barStages U p).M) :
   ((DirectSum.lof A.A (ULift.{u} ℕ) (fun p ↦ A.A ⊗[R] (barStages U p.down).M) ⟨p⟩).map_smul
     a x).symm
 
+private theorem barD''_barMk_mul_tmul (p : ℕ) (a b : A.A) (y : (barStages U p).M) :
+    barD'' (regularModule A) U (barMk (regularModule A) U p ((a * b) ⊗ₜ y)) =
+      signMap A a • barD'' (regularModule A) U (barMk (regularModule A) U p (b ⊗ₜ y)) := by
+  rcases p with _ | p
+  · rw [barD''_barMk_zero, barD''_barMk_zero, smul_zero]
+  · rw [barD''_barMk_succ, barD''_barMk_succ, smul_barMk]
+    congr 1
+    refine LinearMap.congr_fun (f := stagesBoundary (regularModule A) U p ∘ₗ
+      TensorProduct.mk R A.A (barStages U (p + 1)).M (a * b))
+      (g := Algebra.lsmul R R (A.A ⊗[R] (barStages U p).M) (signMap A a) ∘ₗ
+        stagesBoundary (regularModule A) U p ∘ₗ TensorProduct.mk R A.A (barStages U (p + 1)).M b)
+      (stages_ext fun c z ↦ ?_) y
+    refine (stagesBoundary_regular_tmul U p (a * b) c z).trans ?_
+    refine Eq.trans ?_ (congrArg (signMap A a • ·) (stagesBoundary_regular_tmul U p b c z)).symm
+    rw [smul_sub, TensorProduct.smul_tmul', TensorProduct.smul_tmul', signMap_mul, smul_eq_mul,
+      smul_eq_mul, mul_assoc]
+
 /-- The Leibniz rule for the bar construction. -/
 theorem barD_smul (a : A.A) (x : BarCarrier (regularModule A) U) :
     barD (regularModule A) U (a • x) =
@@ -584,25 +633,10 @@ theorem barD_smul (a : A.A) (x : BarCarrier (regularModule A) U) :
     rw [tensorD_regular_tmul, tensorD_regular_tmul, d_mul_eq_signMap, signMap_mul, smul_add,
       TensorProduct.smul_tmul', TensorProduct.smul_tmul', TensorProduct.smul_tmul', smul_eq_mul,
       smul_eq_mul, smul_eq_mul, TensorProduct.add_tmul, add_assoc]
-  have h2 : barD'' (regularModule A) U (barMk (regularModule A) U p ((a * b) ⊗ₜ y)) =
-      signMap A a • barD'' (regularModule A) U (barMk (regularModule A) U p (b ⊗ₜ y)) := by
-    rcases p with _ | p
-    · rw [barD''_barMk_zero, barD''_barMk_zero, smul_zero]
-    · rw [barD''_barMk_succ, barD''_barMk_succ, smul_barMk]
-      congr 1
-      refine LinearMap.congr_fun (f := stagesBoundary (regularModule A) U p ∘ₗ
-        TensorProduct.mk R A.A (barStages U (p + 1)).M (a * b))
-        (g := Algebra.lsmul R R (A.A ⊗[R] (barStages U p).M) (signMap A a) ∘ₗ
-          stagesBoundary (regularModule A) U p ∘ₗ TensorProduct.mk R A.A (barStages U (p + 1)).M b)
-        (stages_ext fun c z ↦ ?_) y
-      refine (stagesBoundary_regular_tmul U p (a * b) c z).trans ?_
-      refine Eq.trans ?_ (congrArg (signMap A a • ·) (stagesBoundary_regular_tmul U p b c z)).symm
-      rw [smul_sub, TensorProduct.smul_tmul', TensorProduct.smul_tmul', signMap_mul, smul_eq_mul,
-        smul_eq_mul, mul_assoc]
   have h3 : a • barMk (regularModule A) U p (b ⊗ₜ y) = barMk (regularModule A) U p ((a * b) ⊗ₜ y) :=
     (smul_barMk U p a _).trans (congrArg _ (TensorProduct.smul_tmul' a b y))
   refine (congrArg (barD (regularModule A) U) h3).trans ?_
-  rw [barD_barMk, h1, h2, map_add]
+  rw [barD_barMk, h1, barD''_barMk_mul_tmul, map_add]
   have h4 := congrArg (signMap A a • ·) (barD_barMk (regularModule A) U p (b ⊗ₜ y))
   refine (add_assoc _ _ _).trans (congrArg₂ (· + ·) (smul_barMk U p _ _).symm ?_)
   exact (congrArg (· + _) (smul_barMk U p _ _).symm).trans ((smul_add _ _ _).symm.trans h4.symm)

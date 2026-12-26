@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-import FourierMukai.Perfectness.Locality.FlatDescent
-import FourierMukai.Perfectness.Locus.IsOpen
-import FourierMukai.SingularityCategory.GermIndependence
+module
+
+public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
+public import FourierMukai.Perfectness.Locality.FlatDescent
+public import FourierMukai.Perfectness.Locus.IsOpen
+public import FourierMukai.SingularityCategory.GermIndependence
 
 /-!
 # Openness of the singular Fourier–Mukai loci
@@ -45,7 +48,7 @@ counit `ε_{G₂}` in addition, the same holds for `FM_sg(E)`.
 Fourier–Mukai locus, étale germ, singularity category, perfect complex
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -62,7 +65,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Fibres
 
@@ -108,22 +110,22 @@ theorem mem_boundedFibreLocus_iff_forall {C : D B S hS Y} (hC : AlgebraicSpace.I
 
 /-- The bounded fibre locus of an object of `D^b_coh(Y)` is open, for `Y` Noetherian
 ([GL26, Lemma 6.7]). -/
-theorem isOpen_boundedFibreLocus (hY : IsNoetherianSpace hZ Y) {C : D B S hS Y} (hC : DbCoh Y C) :
+theorem isOpen_boundedFibreLocus (hY : IsNoetherianSpace Y) {C : D B S hS Y} (hC : DbCoh Y C) :
     IsOpen (boundedFibreLocus C) := by
-  convert FourierMukai.Perfectness.isOpen_setOf_exists_represents_perf_pull hZ hY hC
+  convert FourierMukai.Perfectness.isOpen_setOf_exists_represents_perf_pull hY hC
     using 1
   refine Set.ext fun y ↦ exists_congr fun t ↦ and_congr_right fun _ ↦ ?_
   have ht := isPseudoCoherent_smallEtaleDerivedModulePullback t.hom C hC.2
   exact ⟨fun h ↦
-      (FourierMukai.Perfectness.perf_iff_dbqc_of_representative hZ t ht).2 h.1,
+      (FourierMukai.Perfectness.perf_iff_dbqc_of_representative t ht).2 h.1,
     fun h ↦
-      ⟨(FourierMukai.Perfectness.perf_iff_dbqc_of_representative hZ t ht).1 h, ht⟩⟩
+      ⟨(FourierMukai.Perfectness.perf_iff_dbqc_of_representative t ht).1 h, ht⟩⟩
 
 /-- **Perfectness over an étale germ is a condition on the points over `p`.**  Let `f : Y ⟶ S'` be
 proper with `S'` Noetherian, `C ∈ D^b_coh(Y)`, and `(U, u)` an étale germ of `(S', p)`. The pullback
 of `C` to `Y ×_{S'} Spec 𝒪_{U,u}` is perfect if and only if every point of `Y` over `p` lies in the
 bounded fibre locus of `C`. -/
-theorem perf_pull_fst_localHom_iff (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom f) {p : Pts S'}
+theorem perf_pull_fst_localHom_iff (hS' : IsNoetherianSpace S') (hf : IsProperHom f) {p : Pts S'}
     (s : EtaleGerm S' p) {C : D B S hS Y} (hC : DbCoh Y C) :
     Perf _ ((pull (pullback.fst f s.localHom)).obj C) ↔
       ∀ y : Pts Y, ptsMap f y = p → y ∈ boundedFibreLocus C := by
@@ -138,12 +140,12 @@ theorem perf_pull_fst_localHom_iff (hS' : IsNoetherianSpace hZ S') (hf : IsPrope
     have hz := FourierMukai.Perfectness.perf_pull (Representative.hom z) h
     exact ⟨z.map B S hS _ (pullback.fst f s.localHom).hom, hw',
       dbCoh_of_iso (pullHomMapIso _ z C).symm
-        ⟨Perfectness.dbqc_of_perf (isNoetherianSpace_space hZ z).1 hz,
+        ⟨Perfectness.dbqc_of_perf (isNoetherianSpace_space z).1 hz,
           isPseudoCoherent_smallEtaleDerivedModulePullback _ _ (dbCoh_pull_fst_localHom f s hC).2⟩⟩
   · have hsnd : IsProperHom (pullback.snd f s.localHom) := isProperHom_snd hf
-    have hY := isNoetherianSpace_of_isProperHom hZ _ (s.isNoetherianSpace_localSpace hS') hsnd
+    have hY := isNoetherianSpace_of_isProperHom _ (s.isNoetherianSpace_localSpace hS') hsnd
     have hCs := dbCoh_pull_fst_localHom f s hC
-    refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hZ hY.1 hY.2.1 hCs.1
+    refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hY.1 hY.2.1 hCs.1
       hCs.2 fun q hq ↦ ?_
     -- a closed point `q` lies over the closed point of `Spec 𝒪_{U,u}`, hence over `p`
     have hq' : IsClosedPt (ptsMap (pullback.snd f s.localHom) q) := by
@@ -161,7 +163,7 @@ theorem perf_pull_fst_localHom_iff (hS' : IsNoetherianSpace hZ S') (hf : IsPrope
 with `A` and `A'` in `D^b_coh(Y)`, and `(U, u)` an étale germ of `(S', p)`. The pullback of the cone
 of `A ⟶ A'` to `Y ×_{S'} Spec 𝒪_{U,u}` is perfect if and only if every point of `Y` over `p` lies in
 the bounded fibre locus of `C`. -/
-theorem trW_pull_fst_localHom_iff (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom f) {p : Pts S'}
+theorem trW_pull_fst_localHom_iff (hS' : IsNoetherianSpace S') (hf : IsProperHom f) {p : Pts S'}
     (s : EtaleGerm S' p) {T : Triangle (D B S hS Y)} (hT : T ∈ distTriang (D B S hS Y))
     (h₁ : DbCoh Y T.obj₁) (h₂ : DbCoh Y T.obj₂) :
     (Perf _).trW ((pull (pullback.fst f s.localHom)).map T.mor₁) ↔
@@ -176,7 +178,7 @@ end Fibres
 section Openness
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-  (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+  (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
   (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (hE₁ : IsRelPerfOverFst f₁ f₂ E.obj) (hE₂ : IsRelPerfOverSnd f₁ f₂ E.obj)
@@ -187,8 +189,7 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y�
 
 section Complement
 
-variable
-  (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
+variable (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
     qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
   {G₁ : D B S hS Y₁} (hG₁ : DbCoh Y₁ G₁)
   (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
@@ -300,7 +301,7 @@ Setup 4.2 the locus `fm_sg(E)` is open in `|S'|`. -/
 theorem isOpen_fullyFaithfulLocus {G₁ : D B S hS Y₁}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁) :
     IsOpen (fullyFaithfulLocus f₁ f₂ E.obj) := by
-  have hG₁ : DbCoh Y₁ G₁ := hgen₁.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
+  have hG₁ : DbCoh Y₁ G₁ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₁
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   obtain ⟨C₁, g₁, k₁, hT₁⟩ := Pretriangulated.distinguished_cocone_triangle
     (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
@@ -309,7 +310,7 @@ theorem isOpen_fullyFaithfulLocus {G₁ : D B S hS Y₁}
   rw [← isClosed_compl_iff, compl_fullyFaithfulLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂
     adjZ hR₁ hR₂ adj hG₁ hgen₁ hT₁]
   exact isClosedMap_ptsMap_of_isProperHom f₁ hf₁ _
-    (isOpen_boundedFibreLocus (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁) hC₁).isClosed_compl
+    (isOpen_boundedFibreLocus (isNoetherianSpace_of_isProperHom f₁ hS' hf₁) hC₁).isClosed_compl
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ in
 /-- **Theorem 6.1** for given classical generators `G_i` of `D^b_coh(Y_i)`, equivalences: in Setup
@@ -318,8 +319,8 @@ theorem isOpen_equivalenceLocus {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
     (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂) :
     IsOpen (equivalenceLocus f₁ f₂ E.obj) := by
-  have hG₁ : DbCoh Y₁ G₁ := hgen₁.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
-  have hG₂ : DbCoh Y₂ G₂ := hgen₂.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
+  have hG₁ : DbCoh Y₁ G₁ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₁
+  have hG₂ : DbCoh Y₂ G₂ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₂
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   obtain ⟨C₁, g₁, k₁, hT₁⟩ := Pretriangulated.distinguished_cocone_triangle
     (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
@@ -331,9 +332,9 @@ theorem isOpen_equivalenceLocus {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
   rw [← isClosed_compl_iff, compl_equivalenceLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ
     hR₁ hR₂ adj hG₁ hgen₁ hT₁ hG₂ hgen₂ hT₂]
   exact (isClosedMap_ptsMap_of_isProperHom f₁ hf₁ _ (isOpen_boundedFibreLocus
-      (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁) hC₁).isClosed_compl).union
+      (isNoetherianSpace_of_isProperHom f₁ hS' hf₁) hC₁).isClosed_compl).union
     (isClosedMap_ptsMap_of_isProperHom f₂ hf₂ _ (isOpen_boundedFibreLocus
-      (isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂) hC₂).isClosed_compl)
+      (isNoetherianSpace_of_isProperHom f₂ hS' hf₂) hC₂).isClosed_compl)
 
 variable (hqe : IsQuasiExcellentSpace S')
 

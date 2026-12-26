@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteProperQuasiFiniteTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.BaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.OpenSubspaces
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteProperQuasiFiniteTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.OpenSubspaces
 
 /-!
 # Finite morphisms and thickenings
@@ -22,6 +24,8 @@ the same points is finite.
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 4.3.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 09ZX, 0A4X.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -41,6 +45,9 @@ the same point space, which is discrete; a proper morphism with discrete fibres 
 theorem isFinite_of_isThickening_of_isFinite_ι_comp (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     {G : Subfunctor X.1} (hG : IsThickening B S hS X G) (hfin : IsFinite B S hS (G.ι ≫ f.hom)) :
     IsFinite B S hS f.hom := by
+  have (F₁ F₂ F₃ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (a : F₁ ⟶ F₃) (b : F₂ ⟶ F₃) : HasPullback a b :=
+    have : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+    HasLimitsOfShape.has_limit _
   have h := (isFinite_tfae B S hS X.2 Y.2 f.hom).out 1 3
   refine h.2 ⟨hf, fun p ↦ ?_⟩
   have h' := (isFinite_tfae B S hS hG.1.1 Y.2 (G.ι ≫ f.hom)).out 1 3

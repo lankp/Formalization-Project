@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.Residual
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.Statements.NonVacuity
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
+module
+
+public import FourierMukai.AlgebraicSpace.Points.Residual
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.Statements.NonVacuity
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
 
 /-!
 # GL26 Lemma 2.9: derived fibres and support (independence of the representative)
@@ -34,7 +36,32 @@ cohomology iff the derived fibre there is nonzero), which is formalized in
 AxiomMath has the derived Nakayama lemma for pseudo-coherent complexes (Stacks 068U, 068V); here `E`
 need not be bounded above.
 
-## Proof of the independence
+## Main definitions
+
+* `FourierMukai.AlgebraicSpace.derivedFibreSupport`: the points `p ∈ |X|` with `Li^*E ≇ 0` for
+  some representative `i` of `p`.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.hom_eq_fieldMap_comp`: if `r` dominates `x` along `a`, then `r = a
+  ≫ x` as morphisms of algebraic spaces.
+* `FourierMukai.AlgebraicSpace.isFlatHom_fieldMap`: a morphism between spectra of fields is flat.
+* `FourierMukai.AlgebraicSpace.isSurjective_fieldMap`: a morphism between spectra of fields is
+  surjective.
+* `FourierMukai.AlgebraicSpace.isZero_pull_iff_of_point_eq`: Lemma 2.9, independence of the
+  representative (`lem:support_is_cohomological_for_finite_type_cohomology`, last clause): if `x`
+  and `y` represent the same point of `|X|`, then `Lx^*E ≅ 0` iff `Ly^*E ≅ 0`, for every `E ∈
+  D_qc(X)`.
+* `FourierMukai.AlgebraicSpace.derivedFibreSupport_eq_of_iso`: isomorphic objects of `D(X)` have
+  the same derived-fibre support.
+* `FourierMukai.AlgebraicSpace.supp_eq_of_iso`: isomorphic objects have the same support.
+* `FourierMukai.AlgebraicSpace.derivedFibreSupport_eq`: for `E ∈ D_qc(X)`, "`Li^*E ≇ 0` for some
+  representative" and "for every representative" of `p` agree (from
+  `isZero_pull_iff_of_point_eq`).
+
+## Implementation notes
+
+### Proof of the independence
 
 If `x : Spec k ⟶ X` and `y : Spec l ⟶ X` represent the same point, they have a common extension
 `r : Spec K ⟶ X`, `r = a ≫ x = b ≫ y` (Stacks 03BU, AxiomMath's `class_eq_class_iff`).  Then
@@ -44,23 +71,26 @@ on `D_qc(Spec k)` (**GL26 Lemma 2.14**,
 `AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective`), and `Lx^*E ∈ D_qc` (Stacks 08F4).
 So `Lx^*E ≅ 0` iff `Lr^*E ≅ 0` iff `Ly^*E ≅ 0`.  Compare Lemma 2.15 (`lem:zero_object_via_covers`).
 
-## Rendering
+### Formal statements
 
-* `Supp(E)` is `Spaces.supp X E` (`FourierMukai/AlgebraicSpace/Categories.lean`); representatives,
-  `|X|` and "Noetherian" are those of `FourierMukai/Statements/Notions.lean`; `Li^*` is
-  `AlgebraicSpace.pull`.
+* `Supp(E)` is `supp X E` (`FourierMukai/AlgebraicSpace/DerivedCategory/Defs.lean`);
+  representatives, `|X|` and "Noetherian" are those of `FourierMukai/Statements/Notions.lean`;
+  `Li^*` is `AlgebraicSpace.pull`.
 * "Coherent cohomology" is: every `Hʲ(E)` is coherent (`AlgebraicSpace.coh`).
-
-## Implementation notes
 
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (through Lemma 2.14) and
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`.
+
+## References
+
+* [GL26] Lemmas 2.9 and 2.14.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BU, 068U, 068V, 08F4, 0D6D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -80,32 +110,25 @@ section FieldMaps
 
 variable {X : AlgebraicSpaces B S hS}
 
-/-- A morphism `a : r ⟶ x` of the site between the field spectra of two representatives, as a
-morphism of algebraic spaces `Spec K ⟶ Spec k`. -/
-abbrev siteMap {x r : Representative X} (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) :
-    r.space ⟶ x.space :=
-  ObjectProperty.homMk (yoneda.map a)
-
 /-- If `r` dominates `x` along `a`, then `r = a ≫ x` as morphisms of algebraic spaces. -/
-theorem hom_eq_siteMap_comp {x r : Representative X}
+theorem hom_eq_fieldMap_comp {x r : Representative X}
     (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1)
-    (ha : X.1.map a.op x.value = r.value) : r.hom = siteMap a ≫ x.hom := by
+    (ha : X.1.map a.op x.value = r.value) : r.hom = fieldMap a ≫ x.hom := by
   apply ObjectProperty.hom_ext
-  change yonedaEquiv.symm r.value = yoneda.map a ≫ yonedaEquiv.symm x.value
-  rw [← ha]
+  rw [ObjectProperty.FullSubcategory.comp_hom, Representative.hom_hom, Representative.hom_hom, ← ha]
   exact (yonedaEquiv_symm_map a.op x.value)
 
 /-- A morphism between spectra of fields is flat. -/
-theorem isFlatHom_siteMap {x r : Representative X}
-    (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) : IsFlatHom (siteMap a) :=
+theorem isFlatHom_fieldMap {x r : Representative X}
+    (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) : IsFlatHom (fieldMap a) :=
   holdsOnEveryEtaleChart_yoneda_map B S hS AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget a
     (inferInstanceAs (Flat (_ : Spec (.of r.carrier) ⟶ Spec (.of x.carrier))))
 
 /-- A morphism between spectra of fields is surjective. -/
-theorem isSurjective_siteMap {x r : Representative X}
+theorem isSurjective_fieldMap {x r : Representative X}
     (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) :
-    IsSurjective B S hS (siteMap a).hom :=
-  ptsMap_fieldSpace_surjective (hk := x.contained) (σ := x.toBase) (siteMap a)
+    IsSurjective B S hS (fieldMap a).hom :=
+  ptsMap_fieldSpace_surjective (hk := x.contained) (σ := x.toBase) (fieldMap a)
 
 end FieldMaps
 
@@ -119,16 +142,16 @@ theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS 
     (h : FieldValuedPoint.Dominates B S hS X.1 r x) :
     IsZero ((pull x.hom).obj E) ↔ IsZero ((pull r.hom).obj E) := by
   obtain ⟨a, ha⟩ := h
-  have e : (pull r.hom).obj E ≅ (pull (siteMap a)).obj ((pull x.hom).obj E) := by
-    rw [hom_eq_siteMap_comp a ha]
-    exact ((smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS (siteMap a) x.hom).app E).symm
+  have e : (pull r.hom).obj E ≅ (pull (fieldMap a)).obj ((pull x.hom).obj E) := by
+    rw [hom_eq_fieldMap_comp a ha]
+    exact ((smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS (fieldMap a) x.hom).app E).symm
   constructor
   · intro hx
-    exact (isZero_pull_obj (siteMap a) hx).of_iso e
+    exact (isZero_pull_obj (fieldMap a) hx).of_iso e
   · intro hr
-    exact AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective (siteMap a)
-        (isFlatHom_siteMap a)
-      (isSurjective_siteMap a) _
+    exact AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective (fieldMap a)
+        (isFlatHom_fieldMap a)
+      (isSurjective_fieldMap a) _
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
         hE) (hr.of_iso e.symm)
 
@@ -159,7 +182,7 @@ def derivedFibreSupport (X : AlgebraicSpaces B S hS) (E : D B S hS X) : Set (Pts
 theorem derivedFibreSupport_eq_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X}
     (e : E ≅ E') : derivedFibreSupport X E = derivedFibreSupport X E' := by
   ext p
-  exact exists_congr fun x => and_congr_right fun _ =>
+  exact exists_congr fun x ↦ and_congr_right fun _ ↦
     not_congr ((pull x.hom).mapIso e).isZero_iff
 
 /-- Isomorphic objects have the same support. -/

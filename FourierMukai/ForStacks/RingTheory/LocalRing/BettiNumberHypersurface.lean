@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumberBaseChange
-import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldSurjective
-import FourierMukai.ForMathlib.RingTheory.PowerSeries.OneSubPow
-import FourierMukai.ForMathlib.RingTheory.Regular.QuotientSequence
-import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurfaceResidueField
-import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
-import StacksFrontier.RingTheory.OrderOfVanishing.ResidualCokernel
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumberBaseChange
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldSurjective
+public import FourierMukai.ForMathlib.RingTheory.PowerSeries.OneSubPow
+public import FourierMukai.ForMathlib.RingTheory.Regular.QuotientSequence
+public import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurfaceResidueField
+public import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
+public import StacksFrontier.RingTheory.OrderOfVanishing.ResidualCokernel
 
 /-!
 # Betti numbers of the residue field over a hypersurface quotient
@@ -33,6 +35,8 @@ $P^R_k(t)\,(1 - t^2) = P^Q_k(t)$.
 
 Betti number, Poincaré series, hypersurface
 -/
+
+public section
 
 universe u
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
-import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
-import Mathlib.CategoryTheory.Bicategory.InducedBicategory
-import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+module
+
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
+public import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 
 /-!
 # The 2-category `Trans` of categories with translation
@@ -246,7 +248,7 @@ def forget : StrictPseudofunctor TransCat.{v, u} Cat.{v, u} :=
 2-morphisms (a transnatural transformation is a natural transformation with a property). -/
 @[paper GL26 "lem:trans_is_2-cat" "arbitrary endofunctors, faithful"]
 theorem forget_map₂_injective {X Y : TransCat.{v, u}} (f g : X ⟶ Y) :
-    Function.Injective (fun η : f ⟶ g => forget.map₂ η) := by
+    Function.Injective (fun η : f ⟶ g ↦ forget.map₂ η) := by
   intro η θ h
   ext1
   exact congrArg Cat.Hom₂.toNatTrans h
@@ -358,9 +360,10 @@ def IsAdjunctionInTrans (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) : Prop :
 /-- **Definition B.3(1)** (`def:transadjunction`): a
 **transadjunction** `f ⊣ g` is an adjunction in the 2-category `Trans` (Mathlib's
 `Bicategory.Adjunction` in `Trans.instBicategory`).  `IsAdjunctionInTrans` asks moreover that its
-unit and counit be those of a given adjunction in `Cat`.
+unit and counit be those of a given adjunction in `Cat`.  An abbreviation: the definition of the
+source is Mathlib's notion in this 2-category.
 
-The source statement is quoted at `Transadjunction`. -/
+The source statement is quoted at `CatWithTranslation.Transadjunction`. -/
 @[paper GL26 "def:transadjunction" "(1), arbitrary endofunctors"]
 abbrev Transadjunction (f : X ⟶ Y) (g : Y ⟶ X) :=
   Bicategory.Adjunction f g
@@ -368,9 +371,10 @@ abbrev Transadjunction (f : X ⟶ Y) (g : Y ⟶ X) :=
 /-- **Definition B.3(2)** (`def:transadjunction`): a
 **transequivalence** between `X` and `Y` is an equivalence in the 2-category `Trans` (Mathlib's
 `Bicategory.Equivalence` in `Trans.instBicategory`: 1-morphisms both ways with invertible unit and
-counit satisfying a triangle identity).
+counit satisfying a triangle identity).  An abbreviation: the definition of the source is Mathlib's
+notion in this 2-category.
 
-The source statement is quoted at `Transequivalence`. -/
+The source statement is quoted at `CatWithTranslation.Transequivalence`. -/
 @[paper GL26 "def:transadjunction" "(2), arbitrary endofunctors"]
 abbrev Transequivalence (X Y : TransCat.{v, u}) :=
   Bicategory.Equivalence X Y
@@ -467,7 +471,7 @@ Faithfulness on $2$-morphisms is implicit in the statement: a $2$-morphism of $\
 natural transformation with a property. -/
 @[paper GL26 "lem:trans_is_2-cat" "(faithful)"]
 theorem forget_map₂_injective {X Y : CatWithTranslation.{v, u}} (f g : X ⟶ Y) :
-    Function.Injective (fun η : f ⟶ g => forget.map₂ η) := by
+    Function.Injective (fun η : f ⟶ g ↦ forget.map₂ η) := by
   intro η θ h
   apply InducedBicategory.hom₂_ext
   exact CategoricalPreliminaries.Trans.forget_map₂_injective _ _ h
@@ -493,7 +497,8 @@ variable {X Y : CatWithTranslation.{v, u}}
 
 /-- **Definition B.3(2)** (`def:transadjunction`): a **transequivalence** between `X` and `Y` is
 an equivalence in the 2-category `Trans` (Mathlib's `Bicategory.Equivalence` in
-`CatWithTranslation.instBicategory`).
+`CatWithTranslation.instBicategory`).  An abbreviation: the definition of the source is Mathlib's
+notion in this 2-category.
 
 Source statement: A transequivalence is an equivalence in the $2$-category $\mathbf{Trans}$. -/
 @[paper GL26 "def:transadjunction" "(2)"]
@@ -523,7 +528,7 @@ as being one in `Trans.instBicategory`, of which it is a full sub-2-category. -/
 theorem isAdjunctionInTrans_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.hom.F ⊣ g.hom.F) :
     IsAdjunctionInTrans f g adj ↔ CategoricalPreliminaries.Trans.IsAdjunctionInTrans f.hom g.hom
       adj :=
-  ⟨fun ⟨A, hu, hc⟩ => ⟨adjunctionHom A, hu, hc⟩, fun ⟨A, hu, hc⟩ => ⟨adjunctionMk A, hu, hc⟩⟩
+  ⟨fun ⟨A, hu, hc⟩ ↦ ⟨adjunctionHom A, hu, hc⟩, fun ⟨A, hu, hc⟩ ↦ ⟨adjunctionMk A, hu, hc⟩⟩
 
 section B4
 
@@ -573,10 +578,10 @@ theorem existsUnique_isAdjunctionInTrans :
     ∃! ζ : T' ⋙ G ≅ G ⋙ T, IsAdjunctionInTrans (homOf F ξ) (homOf G ζ) adj := by
   obtain ⟨ζ, hζ, huniq⟩ := existsUnique_isTransAdjunction adj ξ
   have key : ∀ ζ' : T' ⋙ G ≅ G ⋙ T, IsTransAdjunction adj ξ ζ' ↔
-      IsAdjunctionInTrans (homOf F ξ) (homOf G ζ') adj := fun ζ' =>
+      IsAdjunctionInTrans (homOf F ξ) (homOf G ζ') adj := fun ζ' ↦
     (isTransAdjunction_iff (Trans.Hom.of F ξ) (Trans.Hom.of G ζ') adj).trans
       (isAdjunctionInTrans_iff (homOf F ξ) (homOf G ζ') adj).symm
-  exact ⟨ζ, (key ζ).1 hζ, fun ζ' h => huniq ζ' ((key ζ').2 h)⟩
+  exact ⟨ζ, (key ζ).1 hζ, fun ζ' h ↦ huniq ζ' ((key ζ').2 h)⟩
 
 end B4
 
@@ -641,15 +646,11 @@ theorem isEquivalence_iff_exists_transequivalence (f : X ⟶ Y) :
     obtain ⟨ζ, ⟨A, hu, hc⟩, -⟩ := existsUnique_isAdjunctionInTrans (T := X.toTransCat.T)
       (T' := Y.toTransCat.T) E.toAdjunction f.hom.ξ
     have hu' : IsTransnatural (𝟙 X : X ⟶ X).hom.ξ (f ≫ homOf E.inverse ζ).hom.ξ
-        E.unitIso.hom := by
-      have h := A.unit.hom.transnat
-      rw [hu] at h
-      exact h
+        E.unitIso.hom :=
+      (congrArg (IsTransnatural _ _) hu).mp A.unit.hom.transnat
     have hc' : IsTransnatural (homOf E.inverse ζ ≫ f).hom.ξ (𝟙 Y : Y ⟶ Y).hom.ξ
-        E.counitIso.hom := by
-      have h := A.counit.hom.transnat
-      rw [hc] at h
-      exact h
+        E.counitIso.hom :=
+      (congrArg (IsTransnatural _ _) hc).mp A.counit.hom.transnat
     have e₁ : (InducedBicategory.isoMk (isoMk E.unitIso hu')).hom = A.unit :=
       InducedBicategory.hom₂_ext (Hom₂.ext hu.symm)
     have e₂ : (InducedBicategory.isoMk (isoMk E.counitIso hc')).hom = A.counit :=
@@ -669,17 +670,7 @@ theorem isEquivalence_iff_exists_transequivalence (f : X ⟶ Y) :
         congrArg (fun k ↦ k.hom.τ) e.counit.hom_inv_id,
         congrArg (fun k ↦ k.hom.τ) e.counit.inv_hom_id⟩).isEquivalence_functor
 
-/-- Non-vacuity: every category, with the identity as translation, is a category with
-translation. -/
-abbrev ofId (C : Cat.{v, u}) : CatWithTranslation.{v, u} where
-  toTransCat := ⟨C, 𝟭 C⟩
-
 end CatWithTranslation
-
-/-! ### Non-vacuity -/
-
-/-- Every category, with the identity as translation, is an object of `Trans`. -/
-abbrev TransCat.ofId (C : Cat.{v, u}) : TransCat.{v, u} := ⟨C, 𝟭 C⟩
 
 end Trans
 

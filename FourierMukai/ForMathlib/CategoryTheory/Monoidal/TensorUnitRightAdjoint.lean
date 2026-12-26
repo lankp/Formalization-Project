@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Unique
-import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
 
 /-!
 # Right adjoints of tensoring with the unit
@@ -27,6 +29,8 @@ to `f` itself.
 * `CategoryTheory.MonoidalCategory.map_op_app_comp_tensorUnitRightAdjointIso_hom_app`: for an
   internal Hom `H`, the isomorphism `H(𝟙_ C, 𝟙_ C) ≅ 𝟙_ C` carries `H(f, 𝟙_ C)` to `f`.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.MonoidalCategory
 

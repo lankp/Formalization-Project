@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
 
 /-!
 # Indecomposable objects and orthogonal decompositions
@@ -31,6 +33,8 @@ indecomposable.
 
 triangulated category, orthogonal decomposition, indecomposable, idempotent
 -/
+
+public section
 
 universe w v u
 

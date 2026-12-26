@@ -3,22 +3,24 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.FGModuleCat.SerreClass
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientGeneration
-import FourierMukai.ForStacks.RingTheory.RegularLocalRing.PerfectResidueField
-import FourierMukai.Perfectness.ClosedPoints
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
-import StacksFrontier.CategoryTheory.Triangulated.LocallySmallCompactEnvelope
-import StacksFrontier.Homology.DerivedCategory.StrongGenerator
-import StacksFrontier.Homology.Perfect.Regular
-import StacksFrontier.Homology.PseudoCoherent.Coherent
-import StacksFrontier.RingTheory.Flat.FaithfullyFlat.Descent
-import StacksFrontier.RingTheory.Regular.SingularLocus
-import StacksFrontier.RingTheory.RegularRing.GlobalDimension
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.FGModuleCat.SerreClass
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientGeneration
+public import FourierMukai.ForStacks.RingTheory.RegularLocalRing.PerfectResidueField
+public import FourierMukai.Perfectness.ClosedPoints
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+public import StacksFrontier.CategoryTheory.Triangulated.LocallySmallCompactEnvelope
+public import StacksFrontier.Homology.DerivedCategory.StrongGenerator
+public import StacksFrontier.Homology.Perfect.Regular
+public import StacksFrontier.Homology.PseudoCoherent.Coherent
+public import StacksFrontier.RingTheory.Flat.FaithfullyFlat.Descent
+public import StacksFrontier.RingTheory.Regular.SingularLocus
+public import StacksFrontier.RingTheory.RegularRing.GlobalDimension
 
 /-!
 # The regular locus of a ring and generators of the singularity category
@@ -34,8 +36,8 @@ then the regular locus of `R` is the set of primes at which `G` is perfect.  Thi
 
 ## Main results
 
-* `FourierMukai.Perfectness.isOpen_spectrumPerfectLocus`: `perfectLocus K` is open for `K` in
-  `Dᵇ(mod R)`.
+* `FourierMukai.Perfectness.isOpen_spectrumPerfectLocus`: `spectrumPerfectLocus K` is open for `K`
+  in `Dᵇ(mod R)`.
 * `FourierMukai.Perfectness.triangEnvelope_singleton_boundedLocalization_eq_top`: if `G` generates
   `D_sg(R)`, then `G_p` generates `D_sg(R_p)`.
 * `FourierMukai.Perfectness.isRegularLocalRing_iff_mem_perfectLocus`: if `G` generates `D_sg(R)`,
@@ -51,10 +53,11 @@ then the regular locus of `R` is the set of primes at which `G` is perfect.  Thi
 * [Stacks Project, Tag 066Z](https://stacks.math.columbia.edu/tag/066Z)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory Limits CochainComplex.DerivedExtensionScalars StacksDraft.Perfect
 open CategoryTheory.ObjectProperty
+open FourierMukai.AlgebraicSpace.DerivedNakayama (derivedLocalization homologyLocalizationIso)
 
 universe u
 
@@ -64,11 +67,13 @@ namespace FourierMukai.Perfectness
 
 variable (R : Type u) [CommRing R]
 
-/-- `Dᵇ(mod R)`: the objects of `D(R)` with bounded and finite cohomology. -/
+/-- `Dᵇ(mod R)`: the objects of `D(R)` with bounded and finite cohomology.  An abbreviation, so that
+the closure under shifts of the bounded complexes with cohomology in a Serre class applies. -/
 abbrev boundedFinite : ObjectProperty (DerivedCategory (ModuleCat.{u} R)) :=
   DerivedCategoryB.derivedCategoryBBounded (ModuleCat.isFG R)
 
-/-- `Perf(R)`: the perfect complexes, as a property of objects of `D(R)`. -/
+/-- `Perf(R)`: the perfect complexes, as a property of objects of `D(R)`.  An abbreviation, so that
+the closure of the perfect complexes under shifts and isomorphisms applies. -/
 abbrev perfectComplexes : ObjectProperty (DerivedCategory (ModuleCat.{u} R)) :=
   IsPerfect
 
@@ -83,11 +88,6 @@ instance isStableUnderRetracts_perfectComplexes : (perfectComplexes R).IsStableU
   infer_instance
 
 variable {R}
-
-/-- The localization `D(R) ⥤ D(R_p)` at a prime `p`. -/
-abbrev derivedLocalization (p : Ideal R) [p.IsPrime] :
-    DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} (Localization.AtPrime p)) :=
-  (totalDerivedExtensionScalars.{u, u, u} (algebraMap R (Localization.AtPrime p))).functor
 
 /-- The set of primes `p` at which `K` is perfect: those with `K_p` perfect over `R_p`. -/
 def spectrumPerfectLocus (K : DerivedCategory (ModuleCat.{u} R)) : Set (PrimeSpectrum R) :=
@@ -146,8 +146,7 @@ theorem boundedFinite_derivedLocalization_obj (p : Ideal R) [p.IsPrime]
   refine ⟨⟨⟨a, fun n hn ↦ isZero_homology_of_flat _ hf K n (ha n hn)⟩,
     ⟨b, fun n hn ↦ isZero_homology_of_flat _ hf K n (hb n hn)⟩⟩, fun n ↦ ?_⟩
   have : Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).obj K) := hfin n
-  exact (ModuleCat.isFG _).prop_of_iso
-    (FourierMukai.AlgebraicSpace.DerivedNakayama.homologyLocalizationIso p K n).symm
+  exact (ModuleCat.isFG _).prop_of_iso (homologyLocalizationIso p K n).symm
     (inferInstanceAs (Module.Finite (Localization.AtPrime p) (TensorProduct R _ _)))
 
 omit [IsNoetherianRing R] in
@@ -173,7 +172,7 @@ theorem nonempty_derivedLocalization_obj_single_iso (p : Ideal R) [p.IsPrime]
   exact ⟨e ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso
     (((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app Y).symm ≪≫
       (DerivedCategory.homologyFunctor _ 0).mapIso e.symm ≪≫
-        FourierMukai.AlgebraicSpace.DerivedNakayama.homologyLocalizationIso p E 0 ≪≫
+        homologyLocalizationIso p E 0 ≪≫
           (TensorProduct.AlgebraTensorModule.congr (.refl Rp Rp) i).toModuleIso)⟩
 
 /-- If `(R/p)_p` is a perfect `R_p`-module, then `R_p` is regular: `(R/p)_p` is the residue field of

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.FreeOfExt
-import StacksFrontier.Homology.Perfect.Local
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.FreeOfExt
+public import StacksFrontier.Homology.Perfect.Local
 
 /-!
 # Perfectness of a complex and its morphisms to the residue fields
@@ -40,6 +42,8 @@ $\mathfrak p$, and $E$ is perfect there.
 perfect complex, pseudo-coherent complex, residue field, extension group
 -/
 
+public section
+
 universe u
 
 open CategoryTheory Limits TensorProduct
@@ -49,6 +53,37 @@ attribute [local instance] HasDerivedCategory.standard
 namespace CochainComplex
 
 variable {R : Type u} [CommRing R]
+
+/-- Let $L$ be a K-projective complex such that every morphism in the derived category from $L$ to
+$W$, placed in degree $a - 1$, is zero.  Then a cocycle $L^{a-1} \to W$ is a coboundary. -/
+private theorem exists_d_comp_eq_of_subsingleton_hom (L : CochainComplex (ModuleCat.{u} R) ℤ)
+    (a : ℤ) [L.IsKProjective] (W : ModuleCat.{u} R)
+    (h : Subsingleton (DerivedCategory.Q.obj L ⟶
+      DerivedCategory.Q.obj ((singleFunctor (ModuleCat.{u} R) (a - 1)).obj W)))
+    (φ₀ : L.X (a - 1) ⟶ W)
+    (hφ₀ : ∀ i, (ComplexShape.up ℤ).Rel i (a - 1) → L.d i (a - 1) ≫ φ₀ = 0) :
+    ∃ t : L.X a ⟶ W, L.d (a - 1) a ≫ t = φ₀ := by
+  let S := (singleFunctor (ModuleCat.{u} R) (a - 1)).obj W
+  let φ : L ⟶ S := HomologicalComplex.mkHomToSingle φ₀ hφ₀
+  have hφ : (HomotopyCategory.quotient _ _).map φ = 0 := by
+    apply (IsKProjective.Qh_map_bijective L ((HomotopyCategory.quotient _ _).obj S)).injective
+    apply (cancel_mono ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).hom.app S)).1
+    simpa only [Functor.comp_map, Functor.map_zero, zero_comp, comp_zero, h.elim (_ : _ ⟶ _) 0]
+      using (DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).hom.naturality φ
+  obtain ⟨τ⟩ := (HomotopyCategory.quotient_map_eq_zero_iff φ).1 hφ
+  let t : L.X a ⟶ W := τ.hom a (a - 1) ≫
+    (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (a - 1) W).hom
+  refine ⟨t, ?_⟩
+  have hprev : prevD (a - 1) τ.hom = 0 := by
+    rw [prevD_eq τ.hom (show (ComplexShape.up ℤ).Rel (a - 2) (a - 1) by simp; lia)]
+    simp [S]
+  have hc := τ.comm (a - 1)
+  rw [hprev, HomologicalComplex.zero_f, add_zero, add_zero,
+    dNext_eq τ.hom (show (ComplexShape.up ℤ).Rel (a - 1) a by simp)] at hc
+  calc L.d (a - 1) a ≫ t
+    _ = φ.f (a - 1) ≫ (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (a - 1) W).hom := by
+      rw [hc, Category.assoc]
+    _ = φ₀ := by simp [φ, HomologicalComplex.mkHomToSingle_f]
 
 /-- Let $L$ be a bounded above complex of projective modules, $K$ the cokernel of
 $L^{a-1} \to L^a$ and $W$ a module.  If every morphism in the derived category from $L$ to $W$,
@@ -76,28 +111,7 @@ theorem subsingleton_ext_opcycles (L : CochainComplex (ModuleCat.{u} R) ℤ) (a 
       rw [L.d_comp_d]
       rfl)
     exact (congrArg f hx).trans (map_zero f)
-  let S := (singleFunctor (ModuleCat.{u} R) (a - 1)).obj W
-  let φ : L ⟶ S := HomologicalComplex.mkHomToSingle φ₀ hφ₀
-  -- it is a coboundary
-  have hφ : (HomotopyCategory.quotient _ _).map φ = 0 := by
-    apply (IsKProjective.Qh_map_bijective L ((HomotopyCategory.quotient _ _).obj S)).injective
-    apply (cancel_mono ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).hom.app S)).1
-    simpa only [Functor.comp_map, Functor.map_zero, zero_comp, comp_zero, h.elim (_ : _ ⟶ _) 0]
-      using (DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).hom.naturality φ
-  obtain ⟨τ⟩ := (HomotopyCategory.quotient_map_eq_zero_iff φ).1 hφ
-  let t : L.X a ⟶ W := τ.hom a (a - 1) ≫
-    (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (a - 1) W).hom
-  have ht : L.d (a - 1) a ≫ t = φ₀ := by
-    have hprev : prevD (a - 1) τ.hom = 0 := by
-      rw [prevD_eq τ.hom (show (ComplexShape.up ℤ).Rel (a - 2) (a - 1) by simp; lia)]
-      simp [S]
-    have hc := τ.comm (a - 1)
-    rw [hprev, HomologicalComplex.zero_f, add_zero, add_zero,
-      dNext_eq τ.hom (show (ComplexShape.up ℤ).Rel (a - 1) a by simp)] at hc
-    calc L.d (a - 1) a ≫ t
-      _ = φ.f (a - 1) ≫ (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (a - 1) W).hom := by
-        rw [hc, Category.assoc]
-      _ = φ₀ := by simp [φ, HomologicalComplex.mkHomToSingle_f]
+  obtain ⟨t, ht⟩ := exists_d_comp_eq_of_subsingleton_hom L a W h φ₀ hφ₀
   refine ⟨t.hom, LinearMap.ext fun ⟨y, hy⟩ ↦ ?_⟩
   obtain ⟨x, rfl⟩ := (hex y).1 hy
   exact ConcreteCategory.congr_hom ht x
@@ -107,6 +121,15 @@ end CochainComplex
 namespace StacksDraft.Perfect
 
 variable {R : Type u} [CommRing R]
+
+private theorem finitePresentation_opcycles (L : CochainComplex (ModuleCat.{u} R) ℤ) (a : ℤ)
+    [∀ j, Module.Finite R (L.X j)] [∀ j, Module.Free R (L.X j)] :
+    Module.FinitePresentation R (L.opcycles a) := by
+  have hq : Function.Surjective (L.pOpcycles a).hom :=
+    (ModuleCat.epi_iff_surjective (L.pOpcycles a)).1 inferInstance
+  exact Module.finitePresentation_of_free_of_surjective _ hq (by
+    rw [(exact_d_pOpcycles L (a - 1) a (by simp)).linearMap_ker_eq, LinearMap.range_eq_map]
+    exact Module.Finite.fg_top.map _)
 
 /-- Let $E$ be a pseudo-coherent, bounded below object of $D(R)$ and $\mathfrak p$ a prime such that
 $\operatorname{Hom}(E, \kappa(\mathfrak p)[m]) = 0$ for $m \gg 0$.  Then $E$ is perfect in a
@@ -136,24 +159,11 @@ theorem exists_isPerfect_localizationAway_of_subsingleton_hom_residueField
   have := hc (1 - a) hac
   have hext := L.subsingleton_ext_opcycles a b κ (e.symm.homCongr eκ).symm.subsingleton
   -- the cokernel is free in a neighborhood of `p`
-  have hq : Function.Surjective (L.pOpcycles a).hom :=
-    (ModuleCat.epi_iff_surjective (L.pOpcycles a)).1 inferInstance
-  have : Module.FinitePresentation R (L.opcycles a) :=
-    Module.finitePresentation_of_free_of_surjective _ hq (by
-      rw [(exact_d_pOpcycles L (a - 1) a (by simp)).linearMap_ker_eq, LinearMap.range_eq_map]
-      exact Module.Finite.fg_top.map _)
-  have hp := Module.mem_freeLocus_of_subsingleton_ext_residueField (L.opcycles a) p hext
-  obtain ⟨_, ⟨f, rfl⟩, hpf, hf⟩ :=
-    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hp
-      Module.isOpen_freeLocus
-  have hproj := Module.basicOpen_subset_freeLocus_iff.1 hf
-  have hproj' : Module.Projective (Localization.Away f)
-      (Localization.Away f ⊗[R] L.opcycles a) :=
-    .of_equiv (LinearEquiv.extendScalarsOfIsLocalization (Submonoid.powers f)
-      (Localization.Away f) (IsLocalizedModule.iso (Submonoid.powers f)
-        ((TensorProduct.mk R (Localization.Away f) (L.opcycles a)) 1)))
+  have := finitePresentation_opcycles L a
+  obtain ⟨f, hpf, hproj⟩ :=
+    ModuleCat.exists_projective_localizationAway_of_subsingleton_ext p hext
   obtain ⟨Q, hge, hle, hQfin, hQproj, ⟨eQ⟩⟩ :=
-    localized_upper_representative.{u, u} f L a b hb hfin hfree hproj'
+    localized_upper_representative.{u, u} f L a b hb hfin hfree hproj
   -- the localization of `E` is its own truncation
   let F := PseudoCoherence.localizationAwayFunctorAux.{u, u} f
   have hFge : (F.obj E).IsGE a := (DerivedCategory.isGE_iff _ _).2 fun j hj ↦

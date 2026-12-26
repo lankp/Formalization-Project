@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 
 /-!
 # Extensionality for strict pseudofunctors
@@ -16,6 +18,8 @@ strict pseudofunctor is determined by its values on objects, 1-morphisms and 2-m
 * `CategoryTheory.StrictPseudofunctor.ext_of_toPrelaxFunctor`: two strict pseudofunctors with
   the same underlying prelax functor are equal.
 -/
+
+public section
 
 namespace CategoryTheory.StrictPseudofunctor
 

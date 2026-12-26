@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousEnd
-import FourierMukai.ForMathlib.Algebra.MvPolynomial.Commute
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.GradedMulAction
-import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
+module
+
+public import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousEnd
+public import FourierMukai.ForMathlib.Algebra.MvPolynomial.Commute
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Algebra.GradedMulAction
+public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
 
 /-!
 # Modules over a symmetric algebra from commuting operators
@@ -42,6 +44,8 @@ raise degrees by `d` (`DirectSum.homogeneousEnd`), the generators act homogeneou
 
 symmetric algebra, commuting endomorphisms, graded module
 -/
+
+@[expose] public section
 
 open scoped IsMulCommutative
 
@@ -216,7 +220,6 @@ theorem gradedSMul_moduleOfCommute {W : ℤ → Type*} [∀ n, AddCommMonoid (W 
   subst hm
   intro a ha
   change a • v ∈ LinearMap.range (lof R ℤ W (m * d + n))
-  clear N
   induction ha using Submodule.pow_induction_on_left' with
   | algebraMap r =>
     rw [moduleOfCommute_algebraMap_smul, Nat.cast_zero, zero_mul, zero_add]

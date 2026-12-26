@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Cube
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+module
+
+public import FourierMukai.BaseChange.Cube
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 
 /-!
 # `θ_□` on `D(𝒪)` is AxiomMath's base change map of Stacks 07A7
@@ -16,18 +18,22 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 (`FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean`) of the pullback pseudofunctor of
 algebraic spaces (`pullPseudofunctor B S hS`, `FourierMukai/BaseChange/PullComp.lean`).
 
+`FourierMukai/BaseChange/Cube.lean` (`theta_app_eq_baseChangeMap`) states the same for
+`tensorPullPushData`.
+
+## Main results
+
 This file identifies it with AxiomMath's base change map (Stacks 07A7), **named by AxiomMath's own
 declarations**, on all of `D(𝒪_X)`:
 
 * `theta_eq_smallEtaleDerivedBaseChangeSquare`: as natural transformations,
-  `θ_□ = smallEtaleDerivedBaseChangeSquare B S hS f g f' g' w`;
+  `θ_□ = smallEtaleDerivedBaseChangeSquare B S hS f g f' g' w`.
 * `theta_app_eq_smallEtaleDerivedModuleBaseChangeMap`: componentwise,
   `θ_□(E) = smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E`.
 
-`FourierMukai/BaseChange/Cube.lean` (`theta_app_eq_baseChangeMap`) states the same for
-`tensorPullPushData`.
+## Implementation notes
 
-## Why the statements are spelled this way
+### Why the statements are spelled this way
 
 The kernel compares two applications of a structure projection (`NatTrans.app`, `Functor.obj`,
 `≫`, `⟶`) whose arguments are not syntactically equal by reducing the structures to weak head
@@ -39,13 +45,16 @@ statement is its image under `fun t ↦ t.app E`.  The left-hand sides are spell
 a lemma about an abstract `PullPseudofunctor` (e.g. `PullPseudofunctor.Restriction.theta_app_hom`)
 produces.
 
-## Implementation notes
-
 The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`: the
 two spellings of the composition isomorphism of Stacks 0D6D agree.
+
+## References
+
+* [GL26] Lemma-Definition 7.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A7, 0D6D.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry AlgebraicGeometry.Space
 

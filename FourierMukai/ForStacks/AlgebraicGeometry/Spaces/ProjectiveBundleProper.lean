@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.SchemePoints
-import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundleProper
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjClosedSubspaceFibre
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.SchemePoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundleProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjClosedSubspaceFibre
 
 /-!
 # The projective bundle of a module of finite type is proper
@@ -28,7 +30,7 @@ degree one over every affine open.
 * [Stacks, Tags 084B and 084I]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 

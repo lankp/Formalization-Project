@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CycleTower
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenUniversalProperty
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CycleTower
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenUniversalProperty
 
 /-!
 # Adjoining finitely many divided power variables of one even degree
@@ -51,6 +53,8 @@ $A\langle x_1, \dots, x_r\rangle$ is proved by induction on $r$ for all $A$ at o
 
 Tate resolution, divided power variable, differential graded algebra
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -185,9 +189,10 @@ noncomputable def TateDatum.adjoinEvenVariable (B : TateDatum.{u, v} R) (d : ℕ
     differential :=
       evenPolynomialDifferential B.algebra.grade B.differential (z : B.algebra.carrier)
     dga := evenPolynomialDifferential_isDGA B.algebra.grade B.differential (d + 1) d.succ_pos _
-      (by simpa using z.2.1) z.2.2
+      (by simpa using (mem_cycles_iff.1 z.2).1) (mem_cycles_iff.1 z.2).2
     compatible := isCompatibleWithDifferential_evenPolynomialDifferential B.algebra.grade
-      B.algebra.gamma B.differential (d + 1) d.succ_pos _ (by simpa using z.2.1) z.2.2 }
+      B.algebra.gamma B.differential (d + 1) d.succ_pos _
+      (by simpa using (mem_cycles_iff.1 z.2).1) (mem_cycles_iff.1 z.2).2 }
 
 variable (B : TateDatum.{u, v} R) (d : ℕ) (hd : Odd d) (z : B.cycles d)
 
@@ -241,9 +246,9 @@ theorem TateDatum.differential_adjoinEvenVariableHom (a : B.algebra.carrier) :
 /-- The image in $A\langle x\rangle$ of a cycle of degree `m` of $A$, as a cycle of degree `m`. -/
 noncomputable def TateDatum.adjoinEvenVariableCycle (m : ℕ) (x : B.cycles m) :
     (B.adjoinEvenVariable d hd z).cycles m :=
-  ⟨(B.adjoinEvenVariableHom d hd z).hom x, (B.adjoinEvenVariableHom d hd z).map_grade m _ x.2.1,
-    LinearMap.mem_ker.2 <| by
-      rw [differential_adjoinEvenVariableHom, (mem_cycles_iff.1 x.2).2, map_zero]⟩
+  ⟨(B.adjoinEvenVariableHom d hd z).hom x, mem_cycles_iff.2
+    ⟨(B.adjoinEvenVariableHom d hd z).map_grade m _ (mem_cycles_iff.1 x.2).1, by
+      rw [differential_adjoinEvenVariableHom, (mem_cycles_iff.1 x.2).2, map_zero]⟩⟩
 
 /-- The underlying element of the image in $A\langle x\rangle$ of a cycle of $A$. -/
 @[simp]

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Linear
-import FourierMukai.ForMathlib.CategoryTheory.Linear.HomDualizing
-import FourierMukai.ForStacks.CategoryTheory.Sites.Modules.UnitEndomorphisms
-import FourierMukai.IntegralTransform.Kernels.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceGammaFullyFaithful
+module
+
+public import FourierMukai.AlgebraicSpace.Linear
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.HomDualizing
+public import FourierMukai.ForStacks.CategoryTheory.Sites.Modules.UnitEndomorphisms
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceGammaFullyFaithful
 
 /-!
 # The endomorphisms of the structure sheaf of the spectrum of a ring
@@ -23,7 +25,7 @@ The endomorphisms of $\mathcal{O}_X$ in $D(X)$ are the scalars.
   $k \to \operatorname{End}_{D(X)}(\mathcal{O}_X)$.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 

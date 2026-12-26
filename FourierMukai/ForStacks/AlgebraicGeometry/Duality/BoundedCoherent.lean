@@ -3,11 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.CoherentTFAE.Basic
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+module
+
+public import StacksFrontier.AlgebraicGeometry.CoherentTFAE.Basic
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
 
 /-!
 # Bounded complexes with coherent cohomology on a scheme
+
+A bounded complex with coherent cohomology on a scheme has quasi-coherent cohomology.
 
 ## Main results
 
@@ -18,6 +22,8 @@ import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSys
 
 * [Stacks Project, Tag 01BW](https://stacks.math.columbia.edu/tag/01BW)
 -/
+
+public section
 
 open CategoryTheory
 

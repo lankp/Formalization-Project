@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.StructureModuleMap
-import StacksFrontier.AlgebraicGeometry.Spaces.AdicFiniteAlgebraization.SymmetricAlgebraEmbedding
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeSpecUniversalProperty
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.StructureModuleMap
+public import StacksFrontier.AlgebraicGeometry.Spaces.AdicFiniteAlgebraization.SymmetricAlgebraEmbedding
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeSpecUniversalProperty
 
 /-!
 # Morphisms to the spectrum of a symmetric algebra
@@ -38,7 +40,7 @@ presentation.
 * [Stacks, Tags 01LQ and 081V]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
@@ -89,7 +91,8 @@ theorem underlyingModule_pushforwardAlgebra_eq (x : Y ⟶ X) :
       (modulePushforward B S hS x).obj (structureModule Y) :=
   underlyingModule_pushforwardAlgebra B S hS x
 
-/-- The module underlying the direct-image algebra of the structure sheaf. -/
+/-- The isomorphism from the module underlying the direct-image algebra of `x : Y ⟶ X` to `x_*𝒪_Y`;
+it is the identity on sections. -/
 def underlyingModulePushforwardAlgebraIso (x : Y ⟶ X) :
     AlgebraSheaf.underlyingModule (pushforwardAlgebra B S hS (Over.mk x)) ≅
       (modulePushforward B S hS x).obj (structureModule Y) :=

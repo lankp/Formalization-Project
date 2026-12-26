@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.CompactThick
-import FourierMukai.WeakApproximability.Recollement
-import Mathlib.CategoryTheory.Triangulated.Adjunction
-import Mathlib.CategoryTheory.Shift.Adjunction
+module
+
+public import FourierMukai.WeakApproximability.CompactThick
+public import FourierMukai.WeakApproximability.Recollement
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
+public import Mathlib.CategoryTheory.Shift.Adjunction
 
 /-!
 # Transport of weak approximability along triangulated equivalences
@@ -46,7 +48,7 @@ omit [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunc
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] in
 /-- Coproducts indexed by `Type w` transport along an equivalence. -/
 theorem hasCoproducts_of_equivalence (e : C ≌ D) [HasCoproducts.{w} C] :
-    HasCoproducts.{w} D := fun _ =>
+    HasCoproducts.{w} D := fun _ ↦
   Adjunction.hasColimitsOfShape_of_equivalence e.inverse
 
 /-! ### `Coprod` and envelopes along a triangulated functor -/
@@ -79,7 +81,7 @@ theorem envelope_map_obj (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
     [∀ J : Type w, PreservesColimitsOfShape (Discrete J) F] {H X : C} {a b : ℤ}
     (hX : envelope.{w} H a b X) : envelope.{w} (F.obj H) a b (F.obj X) := by
   obtain ⟨Y, hY, ⟨r⟩⟩ := hX
-  exact ⟨F.obj Y, Coprod.map_obj F (fun Z hZ => .of_mem _ (shiftInterval_map_obj F hZ)) hY,
+  exact ⟨F.obj Y, Coprod.map_obj F (fun Z hZ ↦ .of_mem _ (shiftInterval_map_obj F hZ)) hY,
     ⟨r.map F⟩⟩
 
 /-! ### Zero detection -/
@@ -89,7 +91,7 @@ omit [Pretriangulated C] in
 theorem isZeroDetecting_of_iso {G G' : C} (e : G ≅ G') (hG : IsZeroDetecting G) :
     IsZeroDetecting G' := by
   intro E hE
-  refine hG fun n f => ?_
+  refine hG fun n f ↦ ?_
   have h := hE n ((shiftFunctor C n).map e.inv ≫ f)
   rw [← cancel_epi ((shiftFunctor C n).map e.inv)]
   simpa using h
@@ -105,7 +107,7 @@ theorem isZeroDetecting_functor_obj {G : C} (hG : IsZeroDetecting G) :
     IsZeroDetecting (e.functor.obj G) := by
   intro E hE
   have hz : IsZero (e.inverse.obj E) := by
-    refine hG fun n f => ?_
+    refine hG fun n f ↦ ?_
     apply e.functor.map_injective
     rw [Functor.map_zero]
     have h := hE n ((e.functor.commShiftIso n).inv.app G ≫ e.functor.map f ≫
@@ -121,10 +123,7 @@ omit [Pretriangulated C] [HasZeroObject D] [∀ n : ℤ, (shiftFunctor D n).Addi
 universes. -/
 theorem isZeroDetecting_functor_obj_iff (G : C) :
     IsZeroDetecting (e.functor.obj G) ↔ IsZeroDetecting G := by
-  have : e.inverse.Additive := e.toAdjunction.right_adjoint_additive
-  refine ⟨fun h => ?_, isZeroDetecting_functor_obj e⟩
-  let : e.symm.functor.CommShift ℤ := inferInstanceAs (e.inverse.CommShift ℤ)
-  let : e.symm.inverse.CommShift ℤ := inferInstanceAs (e.functor.CommShift ℤ)
+  refine ⟨fun h ↦ ?_, isZeroDetecting_functor_obj e⟩
   have : e.symm.functor.Additive := inferInstanceAs e.inverse.Additive
   have h' : IsZeroDetecting (e.symm.functor.obj (e.functor.obj G)) :=
     isZeroDetecting_functor_obj e.symm h
@@ -138,27 +137,26 @@ variable [e.functor.IsTriangulated]
 /-- **Transport of a `t`-structure along a triangulated equivalence** `e : C ≌ D`, across Hom
 universes: `Y ∈ D^{≤ n}` iff `e⁻¹ Y ∈ C^{≤ n}`, and likewise for `D^{≥ n}`. -/
 noncomputable def transportTStructure (t : TStructure C) : TStructure D :=
-  { le := fun n Y => t.le n (e.inverse.obj Y)
-    ge := fun n Y => t.ge n (e.inverse.obj Y)
-    le_isClosedUnderIsomorphisms := fun n =>
-      ⟨fun e' h => (t.le n).prop_of_iso (e.inverse.mapIso e') h⟩
-    ge_isClosedUnderIsomorphisms := fun n =>
-      ⟨fun e' h => (t.ge n).prop_of_iso (e.inverse.mapIso e') h⟩
-    le_shift := fun n a n' h X hX =>
+  { le := fun n Y ↦ t.le n (e.inverse.obj Y)
+    ge := fun n Y ↦ t.ge n (e.inverse.obj Y)
+    le_isClosedUnderIsomorphisms := fun n ↦
+      ⟨fun e' h ↦ (t.le n).prop_of_iso (e.inverse.mapIso e') h⟩
+    ge_isClosedUnderIsomorphisms := fun n ↦
+      ⟨fun e' h ↦ (t.ge n).prop_of_iso (e.inverse.mapIso e') h⟩
+    le_shift := fun n a n' h X hX ↦
       (t.le n').prop_of_iso ((e.inverse.commShiftIso a).app X).symm
         (t.le_shift n a n' h _ hX)
-    ge_shift := fun n a n' h X hX =>
+    ge_shift := fun n a n' h X hX ↦
       (t.ge n').prop_of_iso ((e.inverse.commShiftIso a).app X).symm
         (t.ge_shift n a n' h _ hX)
     zero' := by
       intro X Y f hX hY
-      have : e.inverse.Additive := e.toAdjunction.right_adjoint_additive
       apply e.inverse.map_injective
       rw [e.inverse.map_zero]
       exact t.zero' (e.inverse.map f) hX hY
-    le_zero_le := fun _ hX => t.le_zero_le _ hX
-    ge_one_le := fun _ hX => t.ge_one_le _ hX
-    exists_triangle_zero_one := fun A => by
+    le_zero_le := fun _ hX ↦ t.le_zero_le _ hX
+    ge_one_le := fun _ hX ↦ t.ge_one_le _ hX
+    exists_triangle_zero_one := fun A ↦ by
       obtain ⟨X, Y, hX, hY, f, g, h, hT⟩ := t.exists_triangle_zero_one (e.inverse.obj A)
       refine ⟨e.functor.obj X, e.functor.obj Y,
         (t.le 0).prop_of_iso (e.unitIso.app X) hX,
@@ -192,14 +190,11 @@ noncomputable def WeakApproximationData.transport
   isWeakApproximationData.G_mem_le := (W.t.le W.A).prop_of_iso (e.unitIso.app W.G) W.G_mem_le
   isWeakApproximationData.hom_vanishing := by
     intro Y hY f
-    have : e.inverse.Additive := e.toAdjunction.right_adjoint_additive
     have h := W.hom_vanishing hY (e.unitIso.hom.app W.G ≫ e.inverse.map f)
     apply e.inverse.map_injective
     rw [e.inverse.map_zero, ← cancel_epi (e.unitIso.hom.app W.G), h, Limits.comp_zero]
   isWeakApproximationData.exists_triangle := by
     intro F hF
-    have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) e.functor := fun _ =>
-      e.toAdjunction.leftAdjoint_preservesColimits.preservesColimitsOfShape
     obtain ⟨E, D', f, g, h, hT, hE, hD'⟩ := W.exists_triangle (e.inverse.obj F) hF
     refine ⟨e.functor.obj E, e.functor.obj D', e.functor.map f ≫ e.counitIso.hom.app F,
       e.counitIso.inv.app F ≫ e.functor.map g,
@@ -213,17 +208,12 @@ noncomputable def WeakApproximationData.transport
 universes, for a fixed coproduct universe `w`. -/
 theorem isWeaklyApproximable_iff_of_equivalence [e.inverse.IsTriangulated] :
     IsWeaklyApproximable.{w} C ↔ IsWeaklyApproximable.{w} D := by
-  have : e.inverse.Additive := e.toAdjunction.right_adjoint_additive
-  let : e.symm.functor.CommShift ℤ := inferInstanceAs (e.inverse.CommShift ℤ)
-  let : e.symm.inverse.CommShift ℤ := inferInstanceAs (e.functor.CommShift ℤ)
-  have : e.symm.functor.Additive := inferInstanceAs e.inverse.Additive
-  have : e.symm.functor.IsTriangulated := inferInstanceAs e.inverse.IsTriangulated
-  exact ⟨fun ⟨W⟩ => ⟨W.transport e⟩, fun ⟨W⟩ => ⟨W.transport e.symm⟩⟩
+  exact ⟨fun ⟨W⟩ ↦ ⟨W.transport e⟩, fun ⟨W⟩ ↦ ⟨W.transport e.symm⟩⟩
 
 omit [e.functor.Additive] [e.inverse.CommShift ℤ] in
 variable {e} in
-/-- Eventual vanishing of `Hom(G, G[n])` is invariant under equivalences commuting with the
-shift. -/
+/-- For an equivalence `e` commuting with the shift and an integer `n`,
+`Hom(e(G), e(G)[n]) = 0` if and only if `Hom(G, G[n]) = 0`. -/
 theorem homShift_vanishing_iff (G : C) (n : ℤ) :
     (∀ f : e.functor.obj G ⟶ (e.functor.obj G)⟦n⟧, f = 0) ↔ ∀ f : G ⟶ G⟦n⟧, f = 0 := by
   constructor
@@ -251,7 +241,7 @@ noncomputable def transportIsoZero {X : Type uA} {Y : Type uB} [Category.{vA} X]
     [Category.{vD'} M'] (eM : M ≌ M') [eB.functor.PreservesZeroMorphisms]
     (F : X ⥤ M) (G : M ⥤ Y) (hFG : F ⋙ G ≅ 0) :
     (eA.inverse ⋙ F ⋙ eM.functor) ⋙ (eM.inverse ⋙ G ⋙ eB.functor) ≅ 0 :=
-  (Functor.isZero _ fun Z => by
+  (Functor.isZero _ fun Z ↦ by
     have h0 : IsZero (G.obj (F.obj (eA.inverse.obj Z))) :=
       IsZero.of_iso ((Functor.isZero_iff _).1 (isZero_zero _) _) (hFG.app _)
     exact Functor.map_isZero eB.functor
@@ -292,13 +282,13 @@ noncomputable def transportConnecting (K : D ⥤ A) (M : A ⥤ D) (Q : D ⥤ B) 
     simp only [Category.assoc, ← Functor.map_comp_assoc]
     rw [← Functor.commShiftIso_hom_naturality]
     rw [h₁, ← Functor.map_comp_assoc]
-    refine congrArg (fun φ => eD.functor.map φ ≫ (eD.functor.commShiftIso (1 : ℤ)).hom.app
+    refine congrArg (fun φ ↦ eD.functor.map φ ≫ (eD.functor.commShiftIso (1 : ℤ)).hom.app
       (P.obj (eB.inverse.obj (eB.functor.obj (Q.obj (eD.inverse.obj Y)))))) ?_
     simp only [Functor.map_comp, Category.assoc]
     rw [reassoc_of% hγ]
     refine congrArg (M.map _ ≫ ·) (congrArg (γ.app _ ≫ ·) ?_)
     simpa only [Functor.map_comp] using
-      congrArg (fun φ => (shiftFunctor D (1 : ℤ)).map (P.map φ)) h₂
+      congrArg (fun φ ↦ (shiftFunctor D (1 : ℤ)).map (P.map φ)) h₂
 
 variable [eD.functor.IsTriangulated]
 
@@ -327,6 +317,32 @@ theorem transport_distinguished {K : D ⥤ A} {M : A ⥤ D} {Q : D ⥤ B} {P : B
     simp [Y]
 
 end RecollementTransport
+
+/-- If the kernel of `G : D ⥤ B` is the essential image of `F : A ⥤ D`, then the kernel of the
+conjugate of `G` by equivalences is the essential image of the conjugate of `F`. -/
+theorem nonempty_transport_iso_zero_iff {A : Type uZ} {D : Type uD} {B : Type uU}
+    [Category.{vZ} A] [Category.{vD} D] [Category.{vU} B] [HasZeroMorphisms B] [HasZeroObject B]
+    {A' : Type uZ'} {D' : Type uD'} {B' : Type uU'} [Category.{vZ'} A'] [Category.{vD'} D']
+    [Category.{vU'} B'] [HasZeroMorphisms B'] [HasZeroObject B'] (eA : A ≌ A') (eD : D ≌ D')
+    (eB : B ≌ B') {F : A ⥤ D} {G : D ⥤ B}
+    (h : ∀ X, Nonempty (G.obj X ≅ 0) ↔ ∃ Y, Nonempty (X ≅ F.obj Y)) (X : D') :
+    Nonempty ((eD.inverse ⋙ G ⋙ eB.functor).obj X ≅ 0) ↔
+      ∃ Y : A', Nonempty (X ≅ (eA.inverse ⋙ F ⋙ eD.functor).obj Y) := by
+  constructor
+  · rintro ⟨e⟩
+    have h0 : IsZero (G.obj (eD.inverse.obj X)) :=
+      IsZero.of_iso (Functor.map_isZero eB.inverse (IsZero.of_iso (isZero_zero _) e))
+        (eB.unitIso.app _)
+    obtain ⟨Y, ⟨eY⟩⟩ := (h (eD.inverse.obj X)).1 ⟨h0.isoZero⟩
+    exact ⟨eA.functor.obj Y, ⟨(eD.counitIso.app X).symm ≪≫ eD.functor.mapIso
+      (eY ≪≫ F.mapIso (eA.unitIso.app Y))⟩⟩
+  · rintro ⟨Y, ⟨eY⟩⟩
+    have h0 : IsZero (G.obj (eD.inverse.obj X)) := by
+      have := (h (F.obj (eA.inverse.obj Y))).2 ⟨_, ⟨Iso.refl _⟩⟩
+      obtain ⟨e₀⟩ := this
+      exact IsZero.of_iso (IsZero.of_iso (isZero_zero _) e₀)
+        (G.mapIso (eD.inverse.mapIso eY ≪≫ (eD.unitIso.app _).symm))
+    exact ⟨(Functor.map_isZero eB.functor h0).isoZero⟩
 
 section Recollement
 
@@ -372,22 +388,7 @@ noncomputable def Recollement.transport (R : Recollement DZ D DU) : Recollement 
   iLowerAdj := (eZ.symm.toAdjunction.comp R.iLowerAdj).comp eD.toAdjunction
   jShriekAdj := (eU.symm.toAdjunction.comp R.jShriekAdj).comp eD.toAdjunction
   jStarAdj := (eD.symm.toAdjunction.comp R.jStarAdj).comp eU.toAdjunction
-  kernel X := by
-    constructor
-    · rintro ⟨e⟩
-      have h0 : IsZero (R.jStar.obj (eD.inverse.obj X)) :=
-        IsZero.of_iso (Functor.map_isZero eU.inverse (IsZero.of_iso (isZero_zero _) e))
-          (eU.unitIso.app _)
-      obtain ⟨Y, ⟨eY⟩⟩ := (R.kernel (eD.inverse.obj X)).1 ⟨h0.isoZero⟩
-      exact ⟨eZ.functor.obj Y, ⟨(eD.counitIso.app X).symm ≪≫ eD.functor.mapIso
-        (eY ≪≫ R.iLower.mapIso (eZ.unitIso.app Y))⟩⟩
-    · rintro ⟨Y, ⟨eY⟩⟩
-      have h0 : IsZero (R.jStar.obj (eD.inverse.obj X)) := by
-        have := (R.kernel (R.iLower.obj (eZ.inverse.obj Y))).2 ⟨_, ⟨Iso.refl _⟩⟩
-        obtain ⟨e₀⟩ := this
-        exact IsZero.of_iso (IsZero.of_iso (isZero_zero _) e₀)
-          (R.jStar.mapIso (eD.inverse.mapIso eY ≪≫ (eD.unitIso.app _).symm))
-      exact ⟨(Functor.map_isZero eU.functor h0).isoZero⟩
+  kernel X := nonempty_transport_iso_zero_iff eZ eD eU R.kernel X
   iLowerCompJStarIso := transportIsoZero eZ eU eD R.iLower R.jStar R.iLowerCompJStarIso
   jUpperCompIShriekIso := transportIsoZero eU eZ eD R.jUpper R.iShriek R.jUpperCompIShriekIso
   jShriekCompIStarIso := transportIsoZero eU eZ eD R.jShriek R.iStar R.jShriekCompIStarIso
@@ -405,7 +406,3 @@ noncomputable def Recollement.transport (R : Recollement DZ D DU) : Recollement 
 end Recollement
 
 end FourierMukai.WeakApproximability
-
-#print axioms FourierMukai.WeakApproximability.isWeaklyApproximable_iff_of_equivalence
-#print axioms FourierMukai.WeakApproximability.isZeroDetecting_functor_obj_iff
-#print axioms FourierMukai.WeakApproximability.Recollement.transport

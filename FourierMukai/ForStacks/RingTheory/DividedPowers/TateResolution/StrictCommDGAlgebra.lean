@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.TensorProduct.BaseChange
-import Mathlib.Algebra.Module.Projective
-import Mathlib.RingTheory.GradedAlgebra.TensorProduct
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.Homology.GradedAlgebra
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.TensorProduct.BaseChange
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.RingTheory.GradedAlgebra.TensorProduct
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.Homology.GradedAlgebra
 
 /-!
 # Strictly graded-commutative differential graded algebras and their base change
@@ -35,6 +37,8 @@ of the base change is Mathlib's `GradedAlgebra.baseChange`.
 
 differential graded algebra, base change
 -/
+
+@[expose] public section
 
 open TensorProduct
 

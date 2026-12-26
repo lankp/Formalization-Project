@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-import Mathlib.LinearAlgebra.TensorProduct.Tower
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # The tensor product over one ring with the action of another
@@ -28,6 +30,8 @@ and `Y ⊗_R M` is the tensor product over the right action with its left action
 * `ModuleCat.tensorOverIso_hom_app_app_tmul`: the isomorphism sends `y ⊗ m` to `y ⊗ (1 ⊗ m)`.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory
 
 open scoped TensorProduct
@@ -41,7 +45,7 @@ namespace ModuleCat
 variable {A C R : Type u} [CommRing A] [CommRing C] [CommRing R] (a : A →+* C) (j : R →+* C)
 
 /-- The `A`-module structure through `a : A → C` on a `C`-module, regarded as an `R`-module through
-`j : R → C`. -/
+`j : R → C`.  An abbreviation, so that it unfolds when it is declared as an instance. -/
 abbrev moduleRestrictScalarsObj (Y : ModuleCat.{u} C) :
     Module A ((restrictScalars.{u, u, u} j).obj Y) :=
   inferInstanceAs (Module A ((restrictScalars.{u, u, u} a).obj Y))
@@ -131,9 +135,19 @@ def tensorOver : ModuleCat.{u} C ⥤ ModuleCat.{u} R ⥤ ModuleCat.{u} A where
   map_comp _ _ := NatTrans.ext (funext fun _ ↦ tensorOver_hom_ext fun _ _ ↦ rfl)
 
 /-- The bifunctor `(Y, M) ↦ Y ⊗_C (C ⊗_R M)` from `C`-modules and `R`-modules to `A`-modules. -/
-abbrev tensorExtendOver : ModuleCat.{u} C ⥤ ModuleCat.{u} R ⥤ ModuleCat.{u} A :=
+def tensorExtendOver : ModuleCat.{u} C ⥤ ModuleCat.{u} R ⥤ ModuleCat.{u} A :=
   curriedTensor (ModuleCat.{u} C) ⋙ (Functor.whiskeringLeft _ _ _).obj (extendScalars.{u, u, u} j) ⋙
     (Functor.whiskeringRight _ _ _).obj (restrictScalars.{u, u, u} a)
+
+lemma tensorExtendOver_obj_map (Y : ModuleCat.{u} C) {M M' : ModuleCat.{u} R} (g : M ⟶ M') :
+    ((tensorExtendOver a j).obj Y).map g =
+      (restrictScalars.{u, u, u} a).map (Y ◁ (extendScalars.{u, u, u} j).map g) :=
+  rfl
+
+lemma tensorExtendOver_map_app {Y Y' : ModuleCat.{u} C} (f : Y ⟶ Y') (M : ModuleCat.{u} R) :
+    ((tensorExtendOver a j).map f).app M =
+      (restrictScalars.{u, u, u} a).map (f ▷ (extendScalars.{u, u, u} j).obj M) :=
+  rfl
 
 /-- The isomorphism `Y ⊗_R M ≅ Y ⊗_C (C ⊗_R M)` of `A`-modules, `y ⊗ m ↦ y ⊗ (1 ⊗ m)`: Mathlib's
 `TensorProduct.AlgebraTensorModule.cancelBaseChange`. -/

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.FiniteDimensional.Exact
-import StacksFrontier.AlgebraicGeometry.EulerCharAdditivity.Basic
-import StacksFrontier.AlgebraicGeometry.ProperCohomologyFinite.OverFieldProper
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.FiniteDimensional.Exact
+public import StacksFrontier.AlgebraicGeometry.EulerCharAdditivity.Basic
+public import StacksFrontier.AlgebraicGeometry.ProperCohomologyFinite.OverFieldProper
 
 /-!
 # Dimensions of cohomology along a short exact sequence
@@ -28,7 +30,13 @@ The long exact sequence is AxiomMath's
 `AlgebraicGeometry.exists_cohomologyOverField_longExactSequence` (Stacks, Tag 010Q), finite
 dimensionality is `AlgebraicGeometry.finiteDimensional_cohomologyOverField_of_isProper`
 (Stacks, Tag 02O6).
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 010Q, 02O6.
 -/
+
+public section
 
 open CategoryTheory
 

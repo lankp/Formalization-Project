@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedHomology
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDerivation
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.VariableDifferential
+module
+
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedHomology
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDerivation
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.VariableDifferential
 
 /-!
 # Maps on the homology of differential graded algebras
@@ -42,14 +44,16 @@ In the namespace `DividedPowers.TateResolution.IsDifferentialGradedAlgebra`:
   cycles is a cycle, and the product of a cycle and a boundary is a boundary.
 * `differential_sum_mul_eq_zero`, `exists_differential_eq_sum_mul_differential`: the same for
   combinations with cycles as coefficients.
-* `mul_mem_ker`, `mul_mem_range`: the product of two cycles is a cycle, and the product of a
-  homogeneous cycle and a boundary is a boundary, where the second factor, and for cycles also
-  the first, need not be homogeneous.
+* `mul_mem_ker`, `mul_mem_range`, `mul_mem_range_of_mem_range`: the product of two cycles is a
+  cycle, and the product of a cycle and a boundary, in either order, is a boundary; the factors need
+  not be homogeneous.
 
 ## Tags
 
 differential graded algebra, homology
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

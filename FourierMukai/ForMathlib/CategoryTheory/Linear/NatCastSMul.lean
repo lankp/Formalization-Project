@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Linear.Basic
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+module
+
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Multiplication by a natural number on an object
@@ -23,6 +25,8 @@ additive functor it vanishes if `m = 0` in `R` and is invertible if `m` is a uni
 * `CategoryTheory.Functor.isIso_nsmul_id_obj_of_isUnit_natCast`: `m • 𝟙 (F.obj X)` is invertible
   if `m` is a unit of `R`.
 -/
+
+public section
 
 namespace CategoryTheory
 

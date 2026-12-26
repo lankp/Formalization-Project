@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.Autoequivalence
-import FourierMukai.Examples.EllipticFibration.Coherence
-import FourierMukai.Examples.EllipticFibration.FibreScheme
-import FourierMukai.Examples.EllipticFibration.IdealSheafResults
-import FourierMukai.Examples.EllipticFibration.RepresentedDiagonal
-import FourierMukai.Examples.EllipticFibration.TrivialDualizingSheaf
-import FourierMukai.Examples.PoincareBundle.Defs
-import FourierMukai.Examples.PoincareBundle.Product
-import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf
-import FourierMukai.IntegralTransform.Kernels.Twist
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.Regular
-import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
+module
+
+public import FourierMukai.Examples.EllipticFibration.Autoequivalence
+public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.Examples.EllipticFibration.FibreScheme
+public import FourierMukai.Examples.EllipticFibration.IdealSheafResults
+public import FourierMukai.Examples.EllipticFibration.RepresentedDiagonal
+public import FourierMukai.Examples.EllipticFibration.TrivialDualizingSheaf
+public import FourierMukai.Examples.PoincareBundle.Defs
+public import FourierMukai.Examples.PoincareBundle.Product
+public import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf
+public import FourierMukai.IntegralTransform.Kernels.Twist
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.Regular
+public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
 
 /-!
 # The transform of the Poincaré bundle of an elliptic curve is an equivalence
@@ -42,7 +44,7 @@ equivalence of `D^b_coh(A)` by [GL26, Theorem 1.7].
 elliptic curve, Poincaré bundle, Fourier–Mukai transform
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory CartesianMonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -93,8 +95,8 @@ theorem nonempty_originTwist_tensor_iso :
 include hA in
 /-- **An abelian variety of dimension one over a field is an elliptic fibration** over the spectrum
 of the field ([GL26, Reminder 11.2]). -/
-theorem isEllipticFibration_of_isAbelianVariety (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsEllipticFibration hZ (schemeSpaceMap (overHom hS hk σ A)) :=
+theorem isEllipticFibration_of_isAbelianVariety :
+    IsEllipticFibration (schemeSpaceMap (overHom hS hk σ A)) :=
   have := smooth_of_isAbelianVariety k A
   have : AlgebraicGeometry.IsGorenstein
       ((BigFppfOver.toScheme B S hS).obj (overObject hS hk σ A)) :=
@@ -150,9 +152,9 @@ include hA in
 /-- The ideal sheaf of the diagonal of `A` over `Spec k` has quasi-coherent cohomology. -/
 theorem dqc_idealSheaf_overHom :
     Dqc _ (idealSheaf (schemeSpaceMap (overHom hS hk σ A))) :=
-  have hf := isEllipticFibration_of_isAbelianVariety hS hk σ A hA B.contains_terminal
+  have hf := isEllipticFibration_of_isAbelianVariety hS hk σ A hA
   Dqc_of_iso (nonempty_diagIdeal_iso _ hf.isProper).some
-    (dbCoh_diagIdeal B.contains_terminal _ hf.isNoetherian_base hf.isProper).1.2
+    (dbCoh_diagIdeal _ hf.isNoetherian_base hf.isProper).1.2
 
 include hA in
 /-- The Poincaré kernel has quasi-coherent cohomology. -/
@@ -185,13 +187,13 @@ theorem isEquivalenceOn_transformOver_poincareKernel [IsAlgClosed k] :
       (DbCoh (schemeSpace (overObject hS hk σ A)))
       (transformOver (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A))
         (poincareKernel hS hk σ A)) := by
-  have hf := isEllipticFibration_of_isAbelianVariety hS hk σ A hA B.contains_terminal
+  have hf := isEllipticFibration_of_isAbelianVariety hS hk σ A hA
   obtain ⟨e⟩ := nonempty_poincareKernel_iso hS hk σ A hA
   obtain ⟨t⟩ := nonempty_originTwist_tensor_iso hS hk σ A hA
   have hY := hf.isNoetherian_source.1
   exact isEquivalenceOn_transformOver_of_iso _ _ e.symm
     (isEquivalenceOn_transformOver_twistedKernel _ _ hY hY hf.isProper
       (dqc_idealSheaf_overHom hS hk σ A hA) t t
-      (isEquivalenceOn_transformOver_idealSheaf B.contains_terminal _ hf))
+      (isEquivalenceOn_transformOver_idealSheaf _ hf))
 
 end FourierMukai.Examples

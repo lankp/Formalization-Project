@@ -3,7 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalarsSquare
 
 /-!
 # Extension of scalars of a ring in a pushout square
@@ -20,6 +23,8 @@ For a pushout square of commutative rings with sides `f : R → A`, `g : R → B
 extension of scalars, pushout
 -/
 
+@[expose] public section
+
 open CategoryTheory
 
 open scoped TensorProduct
@@ -34,18 +39,6 @@ variable {R A B S : Type u} [CommRing R] [CommRing A] [CommRing B] [CommRing S]
   (f : R →+* A) (g : R →+* B) (h : A →+* S) (i : B →+* S)
   (hsq : IsPushout (CommRingCat.ofHom f) (CommRingCat.ofHom g) (CommRingCat.ofHom h)
     (CommRingCat.ofHom i))
-
-/-- For a commutative square of commutative rings, the homomorphism `h : A → S` as a morphism of
-`R`-modules. -/
-def ofSquare (hw : h.comp f = i.comp g) :
-    (restrictScalars.{u, u, u} f).obj (ModuleCat.of A A) ⟶
-      (restrictScalars.{u, u, u} g).obj ((restrictScalars.{u, u, u} i).obj (ModuleCat.of S S)) :=
-  ModuleCat.ofHom (X := (restrictScalars.{u, u, u} f).obj (ModuleCat.of A A))
-    (Y := (restrictScalars.{u, u, u} g).obj ((restrictScalars.{u, u, u} i).obj
-      (ModuleCat.of S S)))
-    { toFun a := h a
-      map_add' := map_add h
-      map_smul' r a := (map_mul h (f r) a).trans (congrArg (· * h a) (RingHom.congr_fun hw r)) }
 
 /-- For a commutative square of commutative rings, the morphism `B ⊗[R] A ⟶ S` of `B`-modules,
 `b ⊗ a ↦ i b * h a`. -/
@@ -97,9 +90,9 @@ def extendScalarsPushoutIso :
     (extendScalars.{u, u, u} g).obj ((restrictScalars.{u, u, u} f).obj (ModuleCat.of A A)) ≅
       (restrictScalars.{u, u, u} i).obj (ModuleCat.of S S) :=
   have hw : h.comp f = i.comp g := congrArg CommRingCat.Hom.hom hsq.w
-  @asIso _ _ _ _ (extendScalarsSquareHom f g h i hw)
-    ((ConcreteCategory.isIso_iff_bijective _).2
-      (extendScalarsSquareHom_bijective f g h i hsq hw))
+  have : IsIso (extendScalarsSquareHom f g h i hw) :=
+    (ConcreteCategory.isIso_iff_bijective _).2 (extendScalarsSquareHom_bijective f g h i hsq hw)
+  asIso (extendScalarsSquareHom f g h i hw)
 
 lemma extendScalarsPushoutIso_hom_mk (b : B) (a : A) :
     (extendScalarsPushoutIso f g h i hsq).hom

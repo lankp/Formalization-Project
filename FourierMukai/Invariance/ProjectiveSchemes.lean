@@ -3,9 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.ProjectiveEquivalence
-import FourierMukai.Invariance.ProperSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Fibres.DimensionSemicontinuity
+module
+
+public import FourierMukai.IntegralTransform.ProjectiveEquivalence
+public import FourierMukai.Invariance.ProperSpaces
+public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Fibres.DimensionSemicontinuity
 
 /-!
 # Derived equivalent projective schemes
@@ -28,7 +31,7 @@ schemes `Y₁` and `Y₂` over a field `k`, then `Y₁` and `Y₂` are Fourier�
 * [Bal09, Theorem 7.13]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
@@ -108,22 +111,18 @@ theorem dimension_eq_and_connectedComponents_and_isCohenMacaulay_iff_of_isProjec
       (schemeSpace Y₂)) ∧
     ((AlgebraicSpace.IsCohenMacaulay (schemeSpace Y₁) ∧ IsEquidimensional (schemeSpace Y₁)) ↔
       (AlgebraicSpace.IsCohenMacaulay (schemeSpace Y₂) ∧ IsEquidimensional (schemeSpace Y₂))) := by
-  have h₁ : AlgebraicGeometry.IsProper ((toScheme B S hS).map f₁) := hf₁.isProper
-  have h₂ : AlgebraicGeometry.IsProper ((toScheme B S hS).map f₂) := hf₂.isProper
+  have h₁ := hf₁.isProper
+  have h₂ := hf₂.isProper
   have hP : AlgebraicGeometry.IsNoetherian
     ((toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
     inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec (.of k)))
   have : AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj Y₁) :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian ((toScheme B S hS).map f₁)
-      __ := QuasiCompact.compactSpace_of_compactSpace ((toScheme B S hS).map f₁) }
+    isNoetherian_of_locallyOfFiniteType ((toScheme B S hS).map f₁)
   have : AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj Y₂) :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian ((toScheme B S hS).map f₂)
-      __ := QuasiCompact.compactSpace_of_compactSpace ((toScheme B S hS).map f₂) }
+    isNoetherian_of_locallyOfFiniteType ((toScheme B S hS).map f₂)
   have : AlgebraicGeometry.IsNoetherian
       (pullback ((toScheme B S hS).map f₁) ((toScheme B S hS).map f₂)) :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian (pullback.snd _ ((toScheme B S hS).map f₂))
-      __ := QuasiCompact.compactSpace_of_compactSpace
-        (pullback.snd _ ((toScheme B S hS).map f₂)) }
+    isNoetherian_of_locallyOfFiniteType (pullback.snd _ ((toScheme B S hS).map f₂))
   obtain ⟨E, hE, h⟩ := exists_isEquivalenceOn_transformOver_of_areFourierMukaiPartners f₁ f₂
     (areFourierMukaiPartners_of_isEquivalence k _ _ hf₁ hf₂ Φ hΦ)
   exact dimension_eq_and_connectedComponents_and_isCohenMacaulay_iff

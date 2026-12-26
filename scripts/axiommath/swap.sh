@@ -30,4 +30,9 @@ fi
 maps() { [ "$(sysctl -n vm.max_map_count)" -ge 262144 ]; }
 maps || sysctl -qw vm.max_map_count=262144 2>/dev/null; maps \
   || warn "vm.max_map_count is below 262144 (sudo sysctl -w vm.max_map_count=262144)"
+# A compile of the full library maps about 15 GB of `.olean` files; with the default read-ahead
+# their pages push each other out of a 16 GB memory, and a build is about ten times as slow.  A
+# restart of the container sets the default again.
+read_ahead="/sys/block/$(basename "$(df --output=source "$(dirname "$0")" | tail -1)")/queue/read_ahead_kb"
+[ ! -w "$read_ahead" ] || echo 16 > "$read_ahead"
 exit 0

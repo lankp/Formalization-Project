@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.ArithmeticConic.Family
-import FourierMukai.Examples.EllipticFibration.StructureUnitAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpaceYoneda
+module
+
+public import FourierMukai.Examples.ArithmeticConic.Family
+public import FourierMukai.Examples.EllipticFibration.StructureUnitAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpaceYoneda
 
 /-!
 # The derived direct image of the structure sheaf of the conic `xy = 25z²` over `ℤ[√-3]`
@@ -25,7 +27,7 @@ affine scheme `T` over `Spec R`, in particular for the spectrum `T` of a field.
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry AlgebraicGeometry.Space CategoryTheory Stacks.Models.GenusZero
 open FourierMukai.Examples.Elliptic FourierMukai.IntegralTransform
@@ -40,7 +42,10 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
+variable (B : BigFppfSite.{u})
+
+/-- `Spec ℤ[√-3]` lies in every big fppf site. -/
+local notation "hR" => Space.contains_spec_of_countable B BaseRing
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the derived direct image of `𝒪_Y`:
 `𝒪_{Spec R} ⟶ Rf_*𝒪_Y` is an isomorphism.
@@ -53,12 +58,41 @@ theorem isIso_structureUnit_conic : IsIso (structureUnit (conic hR)) := by
   have := h.1
   exact FourierMukai.Examples.isIso_structureUnit_schemeSpaceMap (conicSiteHom hR)
     (inferInstanceAs (IsAffine (Spec (.of BaseRing.{u}))))
-    (isQuasiCompact_of_isProper (isProperHom_conic hR))
-    (isQuasiSeparated_of_isProper (isProperHom_conic hR))
+    (isQuasiCompact_of_isProper (isProperHom_conic B))
+    (isQuasiSeparated_of_isProper (isProperHom_conic B))
     (IsIso.of_isIso_comp_left (Scheme.ΓSpecIso (.of BaseRing.{u})).inv conicMap.appTop) h.2
 
+/-- The base change of the conic to an affine scheme `T` over `Spec R` is a conic `xy = az²` over
+`Γ(T, 𝒪)`, with structure morphism `conicToSpec a` followed by `Spec Γ(T, 𝒪) ≅ T`. -/
+private theorem exists_isPullback_conicToSpec_isoSpec_inv {T : Scheme.{u}} [IsAffine T]
+    (t : T ⟶ Spec (.of BaseRing.{u})) :
+    ∃ (a : Γ(T, ⊤)) (g : conicScheme a ⟶ conicOverBase),
+      IsPullback g (conicToSpec a ≫ T.isoSpec.inv) conicMap t := by
+  let φ : CommRingCat.of BaseRing.{u} ⟶ Γ(T, ⊤) := Spec.preimage (T.isoSpec.inv ≫ t)
+  have hφ : Spec.map φ = T.isoSpec.inv ≫ t := Spec.map_preimage _
+  obtain ⟨g, hg⟩ := exists_isPullback_conicMap φ.hom rfl
+  refine ⟨φ.hom 25, g, hg.of_iso (Iso.refl _) (Iso.refl _) T.isoSpec.symm (Iso.refl _) ?_ ?_ ?_ ?_⟩
+  · simp
+  · simp
+  · simp
+  · simpa using hφ
+
+/-- For an integral Noetherian affine scheme `T` and `a ∈ Γ(T, 𝒪)`, the structure morphism of the
+conic `xy = az²` over `T` induces an isomorphism on global functions. -/
+private theorem isIso_appTop_conicToSpec_isoSpec_inv {T : Scheme.{u}} [IsAffine T] [IsIntegral T]
+    [IsLocallyNoetherian T] (a : Γ(T, ⊤)) :
+    IsIso (conicToSpec a ≫ T.isoSpec.inv).appTop := by
+  have : IsNoetherianRing Γ(T, ⊤) :=
+    IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top T⟩
+  have h1 := isIso_constants_conicToSpec a
+  have h2 : IsIso (conicToSpec a).appTop :=
+    IsIso.of_isIso_comp_left (Scheme.ΓSpecIso Γ(T, ⊤)).inv _
+  rw [Scheme.Hom.comp_appTop]
+  have h3 : IsIso T.isoSpec.inv.appTop := inferInstanceAs (IsIso (Scheme.Γ.map T.isoSpec.inv.op))
+  exact IsIso.comp_isIso' h3 h2
+
 /-- The base change of the conic to an integral Noetherian affine scheme `T` over `Spec R`: there
-are a scheme `W` and a morphism `W ⟶ T` in the site, cartesian over the conic, such that
+are a scheme `W` and a proper morphism `W ⟶ T` in the site, cartesian over the conic, such that
 `Γ(T, 𝒪) ⟶ Γ(W, 𝒪)` is an isomorphism and `H^q(W, 𝒪_W) = 0` for `q > 0`. -/
 theorem exists_isPullback_conicSiteHom (T : BigFppfOver B _ hR)
     [IsAffine ((BigFppfOver.toScheme B _ hR).obj T)]
@@ -75,18 +109,9 @@ theorem exists_isPullback_conicSiteHom (T : BigFppfOver B _ hR)
   let t' : T' ⟶ Spec (.of BaseRing.{u}) := (BigFppfOver.toScheme B _ hR).map t
   have : IsNoetherianRing Γ(T', ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top T'⟩
-  let φ : CommRingCat.of BaseRing.{u} ⟶ Γ(T', ⊤) :=
-    Spec.preimage (T'.isoSpec.inv ≫ t')
-  have hφ : Spec.map φ = T'.isoSpec.inv ≫ t' := Spec.map_preimage _
-  obtain ⟨g, hg⟩ := exists_isPullback_conicMap φ.hom rfl
-  let p : conicScheme (φ.hom 25) ⟶ T' := conicToSpec (φ.hom 25) ≫ T'.isoSpec.inv
-  have hp : IsPullback g p conicMap t' := by
-    refine hg.of_iso (Iso.refl _) (Iso.refl _) T'.isoSpec.symm (Iso.refl _) ?_ ?_ ?_ ?_
-    · simp
-    · simp [p]
-    · simp
-    · simpa using hφ
-  have hW : B.Contains (conicScheme (φ.hom 25)) :=
+  obtain ⟨a, g, hp⟩ := exists_isPullback_conicToSpec_isoSpec_inv t'
+  let p : conicScheme a ⟶ T' := conicToSpec a ≫ T'.isoSpec.inv
+  have hW : B.Contains (conicScheme a) :=
     Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact p T.left.property
   have hT : t.left.hom ≫ 𝟙 (Spec (.of BaseRing.{u})) = T.hom.hom :=
     congrArg (fun a ↦ a.hom) (Over.w t)
@@ -99,14 +124,7 @@ theorem exists_isPullback_conicSiteHom (T : BigFppfOver B _ hR)
     isZero_rightDerived_sections_conicScheme _ hq⟩
   · exact Over.OverMorphism.ext (ObjectProperty.hom_ext _ hp.w)
   · exact inferInstanceAs (IsProper p)
-  · have h1 := isIso_constants_conicToSpec (φ.hom 25)
-    have h2 : IsIso (conicToSpec (φ.hom 25)).appTop :=
-      IsIso.of_isIso_comp_left (Scheme.ΓSpecIso Γ(T', ⊤)).inv _
-    change IsIso p.appTop
-    rw [Scheme.Hom.comp_appTop]
-    have h3 : IsIso T'.isoSpec.inv.appTop :=
-      inferInstanceAs (IsIso (Scheme.Γ.map T'.isoSpec.inv.op))
-    exact IsIso.comp_isIso' h3 h2
+  · exact isIso_appTop_conicToSpec_isoSpec_inv a
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the base changes. The derived direct image of
 the structure sheaf of a base change of the conic: let `T` be an integral Noetherian affine scheme
@@ -124,7 +142,7 @@ theorem isIso_structureUnit_of_isPullback_conic {T : BigFppfOver B _ hR}
     {g : W ⟶ total hR} {f' : W ⟶ schemeSpace T} {t : schemeSpace T ⟶ base hR}
     (sq : IsPullback g f' (conic hR) t) : IsIso (structureUnit f') := by
   obtain ⟨t, rfl⟩ := (schemeSpaceFunctor B _ hR).map_surjective t
-  obtain ⟨W', γ, π, hπ, hprop, h0, hq⟩ := exists_isPullback_conicSiteHom hR T t
+  obtain ⟨W', γ, π, hπ, hprop, h0, hq⟩ := exists_isPullback_conicSiteHom B T t
   have hπ' : IsPullback (schemeSpaceMap γ) (schemeSpaceMap π) (conic hR) (schemeSpaceMap t) :=
     IsPullback.of_map (ObjectProperty.ι _)
       (((schemeSpaceFunctor B _ hR).map_comp _ _).symm.trans

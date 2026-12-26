@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.TorsionMorphisms
-import FourierMukai.Perfectness.AffineGenerator
-import FourierMukai.Perfectness.AffinePushforward
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
-import StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
+module
+
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.TorsionMorphisms
+public import FourierMukai.Perfectness.AffineGenerator
+public import FourierMukai.Perfectness.AffinePushforward
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+public import StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
 
 /-!
 # Spectra of algebras over the ring of an affine space
@@ -32,6 +34,10 @@ field to `R ⧸ p` costs a denominator.
 * `FourierMukai.Perfectness.nonempty_push_moduleObj_iso`: the direct image of a module.
 * `FourierMukai.Perfectness.comp_eq_zero_of_pull_map_eq_zero`: a morphism to `𝒪_X` whose
   inverse image vanishes is zero after every morphism from `𝒪_X` to a direct image.
+* `FourierMukai.Perfectness.exists_shortExact_quotient_residueHom`: the short exact sequence
+  `0 ⟶ R ⧸ p ⟶ κ(p) ⟶ C ⟶ 0`, every element of `C` being killed by some `s ∉ p`.
+* `FourierMukai.Perfectness.triangEnvelope_moduleObj_of_perf`: on `T = Spec R`, every perfect
+  object lies in the triangulated envelope of `R`.
 * `FourierMukai.Perfectness.exists_comp_moduleObj_smul_mkQ_eq_zero`: a morphism from a perfect
   object to `𝒪_T` that vanishes at the residue field of `p` is killed in `R ⧸ p` by some `s ∉ p`.
 
@@ -40,7 +46,7 @@ field to `R ⧸ p` costs a denominator.
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Theorem 1.1.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -48,7 +54,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Algebr
 namespace FourierMukai.Perfectness
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -88,6 +93,7 @@ def specOverMap : Spec (.of A) ⟶ (BigFppfOver.toScheme B S hS).obj T :=
 def specOver : BigFppfOver B S hS :=
   Over.mk ((ObjectProperty.homMk (specOverMap T a) : B.obj hA ⟶ T.left) ≫ T.hom)
 
+/-- The spectrum of `A`, as an object of the site, is affine. -/
 instance isAffine_specOver : IsAffine ((BigFppfOver.toScheme B S hS).obj (specOver T hA a)) :=
   inferInstanceAs (IsAffine (Spec (.of A)))
 
@@ -207,14 +213,15 @@ theorem moduleObj_hom_shift_eq_zero (N : ModuleCat.{u} Γ((BigFppfOver.toScheme 
   rw [hy0, Functor.map_zero] at hy
   exact eq_zero_of_iso (ι.app _) e x hy.symm
 
-attribute [local instance] monoidalDYonedaSpace
+attribute [local instance] instMonoidalCategoryDYonedaSpace
 
 /-- The spectrum of the residue field of a prime of the ring of `T` lies in the site. -/
 theorem contains_spec_residueField (p : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
     [p.IsPrime] : B.Contains (Spec (.of p.ResidueField)) :=
   BigFppfSite.contains_spec_residueField_atPrime B (contains_spec_top T) p
 
-/-- The morphism of the residue field of a prime `p` of `R`, for `T = Spec R` affine. -/
+/-- The morphism of the residue field of a prime `p` of `R`, for `T = Spec R` affine.
+An abbreviation, so that the lemmas on `specOverHom` apply. -/
 abbrev residueHom (p : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) [p.IsPrime] :
     specOver T (contains_spec_residueField T p) (algebraMap _ p.ResidueField) ⟶ T :=
   specOverHom T (contains_spec_residueField T p) (algebraMap _ p.ResidueField)
@@ -261,18 +268,19 @@ theorem exists_mul_eq_residueHom (p : Ideal Γ((BigFppfOver.toScheme B S hS).obj
   exists_mul_eq_residueField p _ (representedAffineCommRingCatHom_specOverHom T
     (contains_spec_residueField T p) (algebraMap _ p.ResidueField)) c
 
-/-- **From the residue field to the quotient ring** ([Nee92], the proof of Theorem 1.1): let
-`T = Spec R` be affine, let `p` be a prime of `R`, and let `g` be the morphism to `T` from the
-spectrum of the residue field of `p`.  If `M` is perfect and `h : M ⟶ 𝒪_T` satisfies `Lg^* h = 0`,
-then some `s ∉ p` kills the morphism `M ⟶ R ⧸ p` given by `h`. -/
-theorem exists_comp_moduleObj_smul_mkQ_eq_zero
-    {M : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T)} (hM : Perf _ M) (h : M ⟶ 𝟙_ _)
-    (p : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) [p.IsPrime]
-    (h0 : (pull (representedSpaceMap B S hS (residueHom T p))).map h = 0) :
-    ∃ s ∉ p, h ≫ (moduleObjUnitIso T).inv ≫
-      (moduleObj T).map (s • ModuleCat.ofHom p.mkQ) = 0 := by
-  let g := residueHom T p
-  let φ := (representedAffineCommRingCatHom B S hS g).hom
+/-- **The quotient ring in the residue field**: for a prime `p` of `R`, `T = Spec R`, there is a
+short exact sequence `0 ⟶ R ⧸ p ⟶ κ(p) ⟶ C ⟶ 0` of `R`-modules, and every element of `C` is killed
+by some `s ∉ p`. -/
+theorem exists_shortExact_quotient_residueHom (p : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
+    [p.IsPrime] :
+    ∃ (C : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
+      (f : ModuleCat.of _ (_ ⧸ p) ⟶ (ModuleCat.restrictScalars
+        (representedAffineCommRingCatHom B S hS (residueHom T p)).hom).obj
+          (ModuleCat.of _ Γ((BigFppfOver.toScheme B S hS).obj (specOver T
+            (contains_spec_residueField T p) (algebraMap _ p.ResidueField)), ⊤)))
+      (q : _ ⟶ C) (w : f ≫ q = 0),
+      (ShortComplex.mk f q w).ShortExact ∧ ∀ c : C, ∃ s ∈ p.primeCompl, s • c = 0 := by
+  let φ := (representedAffineCommRingCatHom B S hS (residueHom T p)).hom
   let N := (ModuleCat.restrictScalars φ).obj
     (ModuleCat.of _ Γ((BigFppfOver.toScheme B S hS).obj (specOver T
       (contains_spec_residueField T p) (algebraMap _ p.ResidueField)), ⊤))
@@ -286,25 +294,41 @@ theorem exists_comp_moduleObj_smul_mkQ_eq_zero
   have hψ : Function.Injective ψ :=
     LinearMap.ker_eq_bot.1 (Submodule.ker_liftQ_eq_bot' _ _ hker.symm)
   let E : ShortComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :=
-    ShortComplex.mk (ModuleCat.ofHom ψ) (ModuleCat.ofHom (LinearMap.range ψ).mkQ) (by
-      refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-      exact (Submodule.Quotient.mk_eq_zero _).2 ⟨_, rfl⟩)
-  have hE : E.ShortExact := ModuleCat.shortComplex_shortExact E
-    (fun x ↦ (Submodule.Quotient.mk_eq_zero _)) hψ (Submodule.mkQ_surjective _)
-  have hC (c : E.X₃) : ∃ s ∈ p.primeCompl, s • c = 0 := by
-    obtain ⟨c, rfl⟩ := Submodule.mkQ_surjective _ c
-    obtain ⟨s, hs, r, hr⟩ := exists_mul_eq_residueHom T p c
-    exact ⟨s, hs, (Submodule.Quotient.mk_eq_zero _).2 ⟨p.mkQ r, hr.symm⟩⟩
-  have hM' : (ObjectProperty.singleton ((moduleObj T).obj (ModuleCat.of _
+    ShortComplex.mk (ModuleCat.ofHom ψ) (ModuleCat.ofHom (LinearMap.range ψ).mkQ)
+      (ModuleCat.hom_ext (LinearMap.ext fun x ↦ (Submodule.Quotient.mk_eq_zero _).2 ⟨_, rfl⟩))
+  refine ⟨E.X₃, E.f, E.g, E.zero, ModuleCat.shortComplex_shortExact E
+    (fun x ↦ (Submodule.Quotient.mk_eq_zero _)) hψ (Submodule.mkQ_surjective _), fun c ↦ ?_⟩
+  obtain ⟨c, rfl⟩ := Submodule.mkQ_surjective _ c
+  obtain ⟨s, hs, r, hr⟩ := exists_mul_eq_residueHom T p c
+  exact ⟨s, hs, (Submodule.Quotient.mk_eq_zero _).2 ⟨p.mkQ r, hr.symm⟩⟩
+
+/-- On the affine space `T = Spec R`, every perfect object lies in the triangulated envelope of the
+object `R` of `D(𝒪_T)`. -/
+theorem triangEnvelope_moduleObj_of_perf {M : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T)}
+    (hM : Perf _ M) :
+    (ObjectProperty.singleton ((moduleObj T).obj (ModuleCat.of _
       Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)))).triangEnvelope M := by
-    have : (Dqc (AlgebraicGeometry.yonedaSpace B S hS T)).IsTriangulated :=
-      FourierMukai.AlgebraicSpace.isTriangulated_qcohDerived _
-    refine (ObjectProperty.triangEnvelope_le_iff _).2 ?_ _ (perf_le_triangEnvelope_structureObj
-      (isAffineSpace_yoneda B S hS T inferInstance) M hM)
-    rintro _ ⟨⟩
-    exact ObjectProperty.prop_of_iso _ (moduleObjUnitIso T)
-      (ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).2 rfl))
-  obtain ⟨e⟩ := nonempty_push_moduleObj_iso g
+  have : (Dqc (AlgebraicGeometry.yonedaSpace B S hS T)).IsTriangulated :=
+    FourierMukai.AlgebraicSpace.isTriangulated_qcohDerived _
+  refine (ObjectProperty.triangEnvelope_le_iff _).2 ?_ _ (perf_le_triangEnvelope_structureObj
+    (isAffineSpace_yoneda B S hS T inferInstance) M hM)
+  rintro _ ⟨⟩
+  exact ObjectProperty.prop_of_iso _ (moduleObjUnitIso T)
+    (ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).2 rfl))
+
+/-- **From the residue field to the quotient ring** ([Nee92], the proof of Theorem 1.1): let
+`T = Spec R` be affine, let `p` be a prime of `R`, and let `g` be the morphism to `T` from the
+spectrum of the residue field of `p`.  If `M` is perfect and `h : M ⟶ 𝒪_T` satisfies `Lg^* h = 0`,
+then some `s ∉ p` kills the morphism `M ⟶ R ⧸ p` given by `h`. -/
+theorem exists_comp_moduleObj_smul_mkQ_eq_zero
+    {M : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T)} (hM : Perf _ M) (h : M ⟶ 𝟙_ _)
+    (p : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) [p.IsPrime]
+    (h0 : (pull (representedSpaceMap B S hS (residueHom T p))).map h = 0) :
+    ∃ s ∉ p, h ≫ (moduleObjUnitIso T).inv ≫
+      (moduleObj T).map (s • ModuleCat.ofHom p.mkQ) = 0 := by
+  obtain ⟨C, f, q, w, hE, hC⟩ := exists_shortExact_quotient_residueHom T p
+  let E := ShortComplex.mk f q w
+  obtain ⟨e⟩ := nonempty_push_moduleObj_iso (residueHom T p)
     (ModuleCat.of _ Γ((BigFppfOver.toScheme B S hS).obj (specOver T
       (contains_spec_residueField T p) (algebraMap _ p.ResidueField)), ⊤))
   let u := (moduleObjUnitIso T).inv ≫ (moduleObj T).map (ModuleCat.ofHom p.mkQ)
@@ -316,7 +340,8 @@ theorem exists_comp_moduleObj_smul_mkQ_eq_zero
       ((representedAffineAssociated B S hS T).obj N)).IsLE 0).le)
     (fun N ↦ (inferInstance : ((DerivedCategory.singleFunctor _ 0).obj
       ((representedAffineAssociated B S hS T).obj N)).IsGE 0).ge)
-    (moduleObj_hom_shift_eq_zero T) E (exists_distinguished_moduleObj T E hE) hC hM' (h ≫ u) hx
+    (moduleObj_hom_shift_eq_zero T) E (exists_distinguished_moduleObj T E hE) hC
+    (triangEnvelope_moduleObj_of_perf T hM) (h ≫ u) hx
   refine ⟨s, hs, ?_⟩
   have hsQ : s • ModuleCat.ofHom p.mkQ = ModuleCat.ofHom p.mkQ ≫ (s • 𝟙 E.X₁) := by
     rw [Linear.comp_smul]

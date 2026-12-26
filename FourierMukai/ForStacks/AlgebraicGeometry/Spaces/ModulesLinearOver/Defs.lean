@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedGlobalSectionsAtModel
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperExtFiniteOverAffineObject
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedGlobalSectionsAtModel
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperExtFiniteOverAffineObject
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
 
 /-!
 # The linear structure on the modules of an algebraic space over a ring: definitions
@@ -24,7 +26,7 @@ from `Spec k`, and on the cohomology of the complexes on `X`.  The API is in
 * `AlgebraicGeometry.Space.cohomologyZero`: $H^0(X_{\textrm{et}}, -)$ with values in `k`-modules.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory
 

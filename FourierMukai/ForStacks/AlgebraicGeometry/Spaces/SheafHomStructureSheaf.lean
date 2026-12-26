@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Monoidal.TensorUnitRightAdjoint
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedMonoidal
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomDinaturality
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Monoidal.TensorUnitRightAdjoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedMonoidal
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomDinaturality
 
 /-!
 # The derived internal Hom out of the structure sheaf of an algebraic space
@@ -33,7 +35,7 @@ passed explicitly.  The statement is deduced from
 * [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory Opposite MonoidalCategory
 

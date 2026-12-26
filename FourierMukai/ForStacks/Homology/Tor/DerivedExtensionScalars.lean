@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Homology.Tor.DerivedExtensionScalarsCongr
+module
+
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalarsCongr
 
 /-!
 # The comparison of derived with termwise extension of scalars
@@ -18,6 +20,8 @@ derived extension of scalars `B ⊗ᴸ_A M` to the termwise extension of scalars
 * `CochainComplex.DerivedExtensionScalars.isIso_extendScalarsComparison_app`: the comparison is an
   isomorphism on K-flat complexes.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

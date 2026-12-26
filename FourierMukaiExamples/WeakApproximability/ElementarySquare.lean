@@ -12,6 +12,24 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 The gluing statements along an elementary distinguished square apply to the empty open subspace of a
 quasi-separated algebraic space; [LP26, Corollary 1.2] applies to the non-empty space of an affine
 scheme.
+
+## Main results
+
+* `FourierMukai.Examples.satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity`: non-vacuity
+  of `satisfiesWA_of_isElementaryDistinguishedSquare`.
+* `FourierMukai.Examples.satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity`:
+  non-vacuity of `satisfiesStandardWA_of_isElementaryDistinguishedSquare`.
+* `FourierMukai.Examples.satisfiesWA_of_qcqs_nonVacuity`: Corollary 1.2
+  (`cor:weak_approx_spaces`): non-vacuity of `satisfiesWA_of_qcqs`: for an object `T₀` of the site
+  with affine, non-empty underlying scheme, the affine algebraic space `X = h_{T₀}` is non-empty
+  (it has a point), quasi-compact and quasi-separated, and `X` satisfies W.A. by
+  `satisfiesWA_of_qcqs`.
+* `FourierMukai.Examples.satisfiesStandardWA_of_qcqs_nonVacuity`: non-vacuity of
+  `satisfiesStandardWA_of_qcqs`.
+
+## References
+
+* [LP26] Corollary 1.2.
 -/
 
 universe u
@@ -43,13 +61,13 @@ holds: the empty open subspace `X` of any quasi-separated `X₀` (for instance a
 `AlgebraicSpace.nonVacuity_affine_univ`), with the square `(⊤ ⊆ X, ⊤.ι)`.  (A non-empty example is
 the affine case of LP26 Corollary 1.2.) -/
 theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X₀ : AlgebraicSpaces B S hS)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1) :
+    (X₀ : AlgebraicSpaces B S hS)
+    (hX₀qs : IsQuasiSeparatedSpace X₀) :
     ∃ (X : AlgebraicSpaces B S hS) (hsq : IsElementaryDistinguishedSquare B S hS X.2
         (⊤ : Subfunctor X.1) (⊤ : Subfunctor X.1).ι),
-      IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1 ∧
+      IsQuasiCompactSpace B S hS X.1 ∧ IsQuasiSeparatedSpace X ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (⊤ : Subfunctor X.1).toFunctor ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (⊤ : Subfunctor X.1).toFunctor ∧
       SatisfiesWA (edsOpen B S hS hsq) ∧ SatisfiesWA (edsEtale B S hS hsq) := by
   let X := emptySpace X₀
   have hXe := isEmpty_points_emptySpace X₀
@@ -58,11 +76,11 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
       X₀).2 (by
       have hr : Set.range (pointsMap B S hS (emptySubspace X₀).1.toFunctor
           (emptySubspace X₀).1.ι) = ∅ :=
-        Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hXe.elim p
+        Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ ↦ hXe.elim p
       rw [hr]
       exact isCompact_empty)
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2 hX₀qs
+  have hXqs : IsQuasiSeparatedSpace X :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2 hX₀qs
       (isQuasiSeparated_of_mono' (emptySubspace X₀).1.ι)
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
     (isOpenSubspace_top X.2)
@@ -70,7 +88,8 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
   have hTe : IsEmpty (points B S hS (⊤ : Subfunctor X.1).toFunctor) :=
     (pointsMap B S hS _ (⊤ : Subfunctor X.1).ι).isEmpty
   refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hXqs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hsq.isAlgebraicSpace
+      hXqs
       (isQuasiSeparated_of_mono' (⊤ : Subfunctor X.1).ι),
     satisfiesWA_of_isEmpty _ hTe, satisfiesWA_of_isEmpty _ hTe⟩
 
@@ -99,13 +118,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 open subspace `X` of a quasi-separated `X₀` meets every hypothesis, its open and étale parts
 satisfying standard W.A. (`satisfiesStandardWA_of_isEmpty`). -/
 theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X₀ : AlgebraicSpaces B S hS)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1) :
+    (X₀ : AlgebraicSpaces B S hS)
+    (hX₀qs : IsQuasiSeparatedSpace X₀) :
     ∃ (X : AlgebraicSpaces B S hS) (hsq : IsElementaryDistinguishedSquare B S hS X.2
         (⊤ : Subfunctor X.1) (⊤ : Subfunctor X.1).ι),
-      IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1 ∧
+      IsQuasiCompactSpace B S hS X.1 ∧ IsQuasiSeparatedSpace X ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (⊤ : Subfunctor X.1).toFunctor ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (⊤ : Subfunctor X.1).toFunctor ∧
       SatisfiesStandardWA (edsOpen B S hS hsq) ∧ SatisfiesStandardWA (edsEtale B S hS hsq) := by
   let X := emptySpace X₀
   have hXe := isEmpty_points_emptySpace X₀
@@ -114,11 +133,11 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
       X₀).2 (by
       have hr : Set.range (pointsMap B S hS (emptySubspace X₀).1.toFunctor
           (emptySubspace X₀).1.ι) = ∅ :=
-        Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hXe.elim p
+        Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ ↦ hXe.elim p
       rw [hr]
       exact isCompact_empty)
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2 hX₀qs
+  have hXqs : IsQuasiSeparatedSpace X :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2 hX₀qs
       (isQuasiSeparated_of_mono' (emptySubspace X₀).1.ι)
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
     (isOpenSubspace_top X.2)
@@ -126,26 +145,26 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
   have hTe : IsEmpty (points B S hS (⊤ : Subfunctor X.1).toFunctor) :=
     (pointsMap B S hS _ (⊤ : Subfunctor X.1).ι).isEmpty
   refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hXqs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hsq.isAlgebraicSpace
+      hXqs
       (isQuasiSeparated_of_mono' (⊤ : Subfunctor X.1).ι),
     satisfiesStandardWA_of_isEmpty _ hTe, satisfiesStandardWA_of_isEmpty _ hTe⟩
 
-/-- **Corollary 1.2** (`cor:weak_approx_spaces`), non-vacuity of `satisfiesWA_of_qcqs` (CLAUDE.md,
-verification step 5): for an object `T₀` of the site with affine, non-empty underlying scheme,
-the affine algebraic space `X = h_{T₀}` is non-empty (it has a point), quasi-compact and
-quasi-separated, and `X` satisfies W.A. by
+/-- **Corollary 1.2** (`cor:weak_approx_spaces`), non-vacuity of `satisfiesWA_of_qcqs`: for an
+object `T₀` of the site with affine, non-empty underlying scheme, the affine algebraic space `X =
+h_{T₀}` is non-empty (it has a point), quasi-compact and quasi-separated, and `X` satisfies W.A. by
 `satisfiesWA_of_qcqs`.  Such a `T₀` exists: `exists_site_intObject_isAffine_nonempty`. -/
 theorem satisfiesWA_of_qcqs_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
     Nonempty (points B S hS (Affine.space T₀).1) ∧
       IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space T₀).1 ∧
+      IsQuasiSeparatedSpace (Affine.space T₀) ∧
       SatisfiesWA (Affine.space T₀) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ T₀ hT₀
   refine ⟨⟨(schemePointsHomeomorph B S hS T₀).symm hne.some⟩, hqc, hqs', ?_⟩
   exact satisfiesWA_of_qcqs
-    B.contains_terminal (Affine.space T₀) hqc hqs'
+    (Affine.space T₀) hqc hqs'
 
 /-- **Non-vacuity of `satisfiesStandardWA_of_qcqs`**: for an object `T₀` of the site with affine,
 non-empty underlying scheme, `X = h_{T₀}` has a point, is quasi-compact and quasi-separated,
@@ -156,12 +175,12 @@ theorem satisfiesStandardWA_of_qcqs_nonVacuity
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
     Nonempty (points B S hS (Affine.space T₀).1) ∧
       IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space T₀).1 ∧
+      IsQuasiSeparatedSpace (Affine.space T₀) ∧
       SatisfiesStandardWA (Affine.space T₀) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ T₀ hT₀
   refine ⟨⟨(schemePointsHomeomorph B S hS T₀).symm hne.some⟩, hqc, hqs', ?_⟩
   exact satisfiesStandardWA_of_qcqs
-    B.contains_terminal (Affine.space T₀) hqc hqs'
+    (Affine.space T₀) hqc hqs'
 
 end StandardWA
 

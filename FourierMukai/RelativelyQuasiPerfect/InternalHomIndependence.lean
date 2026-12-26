@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
-import FourierMukai.RelativelyQuasiPerfect.TensorUnit
-import FourierMukai.RelativelyQuasiPerfect.TensorComparisonIso
+module
+
+public import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
+public import FourierMukai.RelativelyQuasiPerfect.TensorUnit
+public import FourierMukai.RelativelyQuasiPerfect.TensorComparisonIso
 
 /-!
 # The canonical morphisms into internal Homs and the choice of the internal Hom
@@ -34,7 +36,7 @@ morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)`, and characterizes the first on
 internal Hom, projection formula, quasi-perfect complex, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Functor.LaxMonoidal
   CategoryTheory.Functor.OplaxMonoidal AlgebraicGeometry AlgebraicGeometry.Space
@@ -80,6 +82,17 @@ theorem tensorComparison_comp_rightAdjointUniq {H H' : D ⥤ D} (adjE : tensorRi
   simp only [Adjunction.comp_counit_app]
   rw [← G.map_comp_assoc]
   exact congrArg (fun φ ↦ G.map φ ≫ _) (adjE.rightAdjointUniq_hom_app_counit adjE' _).symm
+
+/-- If the canonical morphism `H' (a G) ⊗ F B ⟶ H' (a (G ⊗ B))` is an isomorphism for one right
+adjoint `H'` of `- ⊗ E`, it is one for every right adjoint `H`. -/
+theorem isIso_tensorComparison_of_rightAdjoint {H H' : D ⥤ D} (adjE : tensorRight E ⊣ H)
+    (adjE' : tensorRight E ⊣ H') (G₀ B : C) (h : IsIso (tensorComparison adj adj' adjE' G₀ B)) :
+    IsIso (tensorComparison adj adj' adjE G₀ B) := by
+  have h' : IsIso (tensorComparison adj adj' adjE G₀ B ≫
+      (adjE.rightAdjointUniq adjE').hom.app (a.obj (G₀ ⊗ B))) := by
+    rw [tensorComparison_comp_rightAdjointUniq adj adj' adjE adjE' G₀ B]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _ ((adjE.rightAdjointUniq adjE').hom.app _)
 
 /-- **The canonical morphism is determined by its adjoint**: for a right adjoint `H` of `E ⊗ -`, a
 morphism `c : H (a G) ⊗ F B ⟶ H (a (G ⊗ B))` is the canonical one if and only if the projection map
@@ -129,7 +142,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (Limits.terminal Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-- **The canonical morphism of [GL26, Proposition 5.12]**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`) for any right adjoint
@@ -138,7 +151,7 @@ morphisms `c G A : H (f^×G) ⊗^L Lf^*A ⟶ H (f^×(G ⊗^L A))` adjoint to the
 `Rf_*(E ⊗^L -) ⊣ H (f^×(-))` tensored with `A`, by the projection formula (Stacks 08IN).  It is
 natural in `G` and `A`, and it consists of isomorphisms. -/
 theorem exists_tensorComparisonQc_of_isQuasiPerfect {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
+    (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
     (hE : IsQuasiPerfect f E.obj)
     {H : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQc E ⊣ H) :
     ∃ c : ∀ G A : (Dqc X).FullSubcategory,
@@ -185,20 +198,12 @@ theorem exists_tensorComparisonQc_of_isQuasiPerfect {X Y : AlgebraicSpaces B S h
             ((Duality.upperTimesAdj f hf).counit.app _).hom)
       (projectionMapRight_hom f hf.qc hf.qs
         ((tensorQc E).obj (H.obj ((Duality.upperTimes f hf).obj G))) A)
-  · let aY := coheratorAdj hZ Y hf.srcQc hf.srcQs
-    have h := (isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect hZ f hf.srcQc
-      hf.srcQs hXqc hf.tgtQs aY (coheratorAdj hZ X hXqc hf.tgtQs) E hE).1 G
-    have h' : IsIso (tensorComparison (pullQcPushQcAdj f hf.qc hf.qs) (Duality.upperTimesAdj f hf)
-      (tensorQcRightQcHomAdj aY E) G A) :=
-      inferInstanceAs (IsIso ((tensorComparisonQcNatTrans f hf aY E G).app A))
-    have := tensorComparison_comp_rightAdjointUniq (pullQcPushQcAdj f hf.qc hf.qs)
+  · let aY := coheratorAdj Y hf.srcQc hf.srcQs
+    have h := (isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect f hf.srcQc
+      hf.srcQs hXqc hf.tgtQs aY (coheratorAdj X hXqc hf.tgtQs) E hE).1 G
+    exact isIso_tensorComparison_of_rightAdjoint (pullQcPushQcAdj f hf.qc hf.qs)
       (Duality.upperTimesAdj f hf) adjR (tensorQcRightQcHomAdj aY E) G A
-    have h₁ : IsIso ((adjR.rightAdjointUniq (tensorQcRightQcHomAdj aY E)).hom.app
-        ((Duality.upperTimes f hf).obj G) ▷ (pullQc f).obj A) := inferInstance
-    have h₂ : IsIso (c G A ≫ (adjR.rightAdjointUniq (tensorQcRightQcHomAdj aY E)).hom.app _) :=
-      this ▸ IsIso.comp_isIso' h₁ h'
-    exact @IsIso.of_isIso_comp_right _ _ _ _ _ (c G A)
-      ((adjR.rightAdjointUniq (tensorQcRightQcHomAdj aY E)).hom.app _) inferInstance h₂
+      (inferInstanceAs (IsIso ((tensorComparisonQcNatTrans f hf aY E G).app A)))
 
 /-- **The canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)`** of [GL26, Proposition 5.16] does not
 depend, up to an isomorphism of its target, on the right adjoints that represent the internal

@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Defs
-import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
-import FourierMukai.ForStacks.RingTheory.RegularPresentation
-import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-import Mathlib.AlgebraicGeometry.OpenImmersion
-import StacksFrontier.AlgebraicGeometry.Curves.NodeStalkCompleteIntersection
-import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.LocalCompleteIntersection
-import StacksFrontier.AlgebraicGeometry.Properties.NoetherianClosedPoints
-import StacksFrontier.RingTheory.LocalCompleteIntersection.FlatAscent
+module
+
+public import FourierMukai.CompleteIntersection.Defs
+public import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
+public import FourierMukai.ForStacks.RingTheory.RegularPresentation
+public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+public import Mathlib.AlgebraicGeometry.OpenImmersion
+public import StacksFrontier.AlgebraicGeometry.Curves.NodeStalkCompleteIntersection
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.LocalCompleteIntersection
+public import StacksFrontier.AlgebraicGeometry.Properties.NoetherianClosedPoints
+public import StacksFrontier.RingTheory.LocalCompleteIntersection.FlatAscent
 
 /-!
 # Schemes that are local complete intersections
@@ -54,6 +56,8 @@ For a morphism `f : X ⟶ Spec (.of k)`, the rings `Γ(X, U)` and the local ring
 * [Stacks Project, Tags 00SC, 00SD, 00SG, 00SH, 01UG, 02IL, 061L, 09Q3,
   09Q6](https://stacks.math.columbia.edu)
 -/
+
+@[expose] public section
 
 open CategoryTheory LocalCompleteIntersection Opposite TopologicalSpace
 
@@ -115,7 +119,10 @@ section OverField
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- The structure of `k`-algebra on the local ring at `x` of a scheme `X` over a field `k`. -/
+/-- The structure of `k`-algebra on the local ring at `x` of a scheme `X` over a field `k`, by the
+map `stalkStructureMap` of AxiomMath's `IsLocalCompleteIntersectionOver`.  For a scheme over the
+spectrum of any commutative ring AxiomMath has it as `Stacks.BaseAdicFiltration.stalkAlgebra`.  An
+abbreviation, so that it unfolds when it is declared as an instance. -/
 noncomputable abbrev stalkAlgebra (x : X) : Algebra k (X.presheaf.stalk x) :=
   (stalkStructureMap k f x).toAlgebra
 
@@ -127,7 +134,9 @@ theorem isLocalCompleteIntersectionOver_iff :
   Iff.rfl
 
 /-- For a scheme `X` locally of finite type over a field `k` and an affine open `U`, the
-`k`-algebra `Γ(X, U)` is of finite type. -/
+`k`-algebra `Γ(X, U)` is of finite type.  This is AxiomMath's
+`Deformation.Examples.finiteType_sectionsAlgebra`, for its own structure of algebra; its module is
+not imported because it brings many modules that nothing else here uses. -/
 theorem finiteType_sections [LocallyOfFiniteType f] {U : X.Opens} (hU : IsAffineOpen U) :
     letI := sectionsAlgebra k f U
     Algebra.FiniteType k Γ(X, U) := by

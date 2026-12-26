@@ -34,7 +34,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Cube
 
@@ -70,7 +69,7 @@ theorem lem_fm_cube_pullback_natural_isomorphism (hfl : IsFlatHom (pullback.fst 
 /-- **Lemma 10.2**, by
 `FourierMukai.BaseChange.mateEquiv_eq_of_app_eq`. -/
 theorem lem_integral_transform_is_morphism_of_adjoints
-    (_hS' : IsNoetherianSpace hZ S') (_hT : IsNoetherianSpace hZ T)
+    (_hS' : IsNoetherianSpace S') (_hT : IsNoetherianSpace T)
     (_hf₁ : IsProperHom f₁) (_hfl₁ : IsFlatHom f₁) (_hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     (hp₂ : IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom)
     (hp₂' : IsQuasiSeparated B S hS (pullback.snd f₁ f₂).hom)
@@ -111,7 +110,7 @@ theorem lem_integral_transform_is_morphism_of_adjoints
 
 /-- **Remark 10.4**, by Lemma 10.2 and the
 unit square of a pair of mates. -/
-theorem remark_10_4 (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+theorem remark_10_4 (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (hp₂ : IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom)
     (hp₂' : IsQuasiSeparated B S hS (pullback.snd f₁ f₂).hom)
@@ -160,12 +159,12 @@ theorem remark_10_4 (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T
 `FourierMukai.BaseChange.isIso_mateEquiv_symm_of_app_eq` for the cube with `Y₁` and `Y₂`
 exchanged. -/
 theorem prop_pullbacks_is_a_morphism_of_adjoint_integral_transforms
-    (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+    (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     (_ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (_hK : DbCoh _ K.obj) (_hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q)
     (hp₁ : IsQuasiCompact B S hS (pullback.fst f₁ f₂).hom)
@@ -197,21 +196,21 @@ theorem prop_pullbacks_is_a_morphism_of_adjoint_integral_transforms
           (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t)) hq₁ hq₁'
           ((pullQc (cubeMap f₁ f₂ t)).obj (BaseChange.rightAdjointKernel f₁ f₂ hp adj K))) :
     IsIso ((mateEquiv adjK adjT).symm α.hom) :=
-  have hC := Equivalence.pushQcqs_setupCube hZ f₁ f₂ t hS' hT hf₁ hf₂
+  have hC := Equivalence.pushQcqs_setupCube f₁ f₂ t hS' hT hf₁ hf₂
   BaseChange.isIso_mateEquiv_symm_of_app_eq
     (Equivalence.swapCube (Equivalence.setupCube f₁ f₂ t)) _
     (Equivalence.isFlat_setupCube_f'₁ f₁ f₂ t hfl₁) hC.qc_t₂ hC.qs_t₂ hC.qc_t₁ hC.qs_t₁
-    (Equivalence.isQuasiCompact_setupCube_t' hZ f₁ f₂ t hS' hT hf₁ hf₂)
-    (Equivalence.isQuasiSeparated_setupCube_t' hZ f₁ f₂ t hT hf₁ hf₂) hα adjK adjT
+    (Equivalence.isQuasiCompact_setupCube_t' f₁ f₂ t hS' hT hf₁ hf₂)
+    (Equivalence.isQuasiSeparated_setupCube_t' f₁ f₂ t hT hf₁ hf₂) hα adjK adjT
 
 /-- **Remark 10.7**, by
 `CategoryTheory.Adjunction.mateUnitCounitSquares`. -/
-theorem rem_ff_descent (_hS' : IsNoetherianSpace hZ S') (_hT : IsNoetherianSpace hZ T)
+theorem rem_ff_descent (_hS' : IsNoetherianSpace S') (_hT : IsNoetherianSpace T)
     (_hf₁ : IsProperHom f₁) (_hfl₁ : IsFlatHom f₁) (_hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     (_ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (_hK : DbCoh _ K.obj) (_hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q)
     (hp₁ : IsQuasiCompact B S hS (pullback.fst f₁ f₂).hom)

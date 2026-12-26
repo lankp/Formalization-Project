@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissage
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLeftTExact
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissage
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLeftTExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
 
 /-!
 # Proper pushforward preserves pseudo-coherence
@@ -30,7 +32,7 @@ Remark 2.7 (`rem:rel_perfect_is_free`).
 * [Stacks Project, Tags 08GK, 0GG5, 08IK](https://stacks.math.columbia.edu)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DerivedCategoryB
@@ -58,34 +60,36 @@ Noetherian algebraic space (Stacks 08GK with the way-out argument, cf. 0GG5): Ax
 transported to `totalRightDerived (modulePushforward f)` along AxiomMath's
 `derivedModulePushforwardIsoTotalRightDerived`. -/
 theorem derivedCategoryBMinus_totalRightDerived_modulePushforward {X Y : AlgebraicSpaces B S hS}
-    (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : IsNoetherian B S hS hZ Y.1)
+    (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
+    (hY : IsNoetherian B S hS B.contains_terminal Y.1)
     (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (hE : derivedCategoryBMinus (isCoherent.{u, u} B S hS X.1 X.2) E) :
     derivedCategoryBMinus (isCoherent.{u, u} B S hS Y.1 Y.2)
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) := by
-  obtain ⟨⟨a, ha⟩, hc⟩ := derivedCategoryBMinus_derivedModulePushforward hZ f hf hY E hE
+  obtain ⟨⟨a, ha⟩, hc⟩ := derivedCategoryBMinus_derivedModulePushforward B.contains_terminal f hf hY
+    E hE
   let e := (derivedModulePushforwardIsoTotalRightDerived B S hS f).app E
-  exact ⟨⟨a, fun i hi => (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
-    fun i => isCoherent_of_iso B S hS Y.2 ((DerivedCategory.homologyFunctor _ i).mapIso e) (hc i)⟩
+  exact ⟨⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
+    fun i ↦ isCoherent_of_iso B S hS Y.2 ((DerivedCategory.homologyFunctor _ i).mapIso e) (hc i)⟩
 
 /-- **Proper pushforward preserves pseudo-coherence** (`D^-_coh`): for `f : Y ⟶ X` proper with
 `X` Noetherian and `E ∈ D_qc(Y)` pseudo-coherent, `Rf_*E` is pseudo-coherent.  From
 `derivedCategoryBMinus_totalRightDerived_modulePushforward` and Stacks 08IK on `Y` and on `X`. -/
-theorem isPseudoCoherent_push_of_isProper (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isPseudoCoherent_push_of_isProper
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)
     (hE : AlgebraicSpace.IsPseudoCoherent Y E) : AlgebraicSpace.IsPseudoCoherent X
       ((push f).obj E) := by
-  have hY : IsNoetherianSpace hZ Y := isNoetherianSpace_of_isProperHom hZ f hX hf
-  have hc := (Space.isPseudoCoherent_iff_isCoherent_homology hZ Y hY ⟨E, hEq⟩).1 hE
+  have hY : IsNoetherianSpace Y := isNoetherianSpace_of_isProperHom f hX hf
+  have hc := (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY ⟨E, hEq⟩).1 hE
   have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have hR := derivedCategoryBMinus_totalRightDerived_modulePushforward hZ f hf hX E ⟨hc.1, hc.2⟩
+  have hR := derivedCategoryBMinus_totalRightDerived_modulePushforward f hf hX E ⟨hc.1, hc.2⟩
   have hRq : Dqc X ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
-    fun i => (hR.2 i).toIsQuasicoherentOnSite
+    fun i ↦ (hR.2 i).toIsQuasicoherentOnSite
   have hRpc : AlgebraicSpace.IsPseudoCoherent X
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
-    (Space.isPseudoCoherent_iff_isCoherent_homology hZ X hX ⟨_, hRq⟩).2 ⟨hR.1, hR.2⟩
+    (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX ⟨_, hRq⟩).2
+      ⟨hR.1, hR.2⟩
   exact isPseudoCoherent_of_iso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm hRpc
 

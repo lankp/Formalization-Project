@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.DerivedCategory.SupportHomVanishing
-import StacksFrontier.Homology.DerivedCategory.MapDerivedCategoryIsZero
-import StacksFrontier.Homology.Tor.DerivedChangeOfRingsAdjunction
+module
+
+public import FourierMukai.ForStacks.Homology.DerivedCategory.SupportHomVanishing
+public import StacksFrontier.Homology.DerivedCategory.MapDerivedCategoryIsZero
+public import StacksFrontier.Homology.Tor.DerivedChangeOfRingsAdjunction
 
 /-!
 # Vanishing of the two adjoints of restriction of scalars along a surjection
@@ -30,6 +32,8 @@ support of `A` in `Spec R` is closed.
 derived category, restriction of scalars, support, derived Hom
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory Limits Pretriangulated MonoidalCategory StacksDraft.DerivedCategoryHomology
@@ -41,15 +45,20 @@ variable {R A : Type u} [CommRing R] [CommRing A] (φ : R →+* A)
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Restriction of scalars along `φ`, on derived categories. -/
+/-- Restriction of scalars along `φ`, on derived categories.  An abbreviation, so that the shift and
+the exactness of the functor induced on derived categories apply. -/
 noncomputable abbrev restrictScalarsFunctor :
     DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (ModuleCat.{u} R) :=
   (ModuleCat.restrictScalars.{u} φ).mapDerivedCategory
 
 /-- The ring `A`, in degree zero, as an object of `D(R)`. -/
-noncomputable abbrev algebraObj : DerivedCategory (ModuleCat.{u} R) :=
+noncomputable def algebraObj : DerivedCategory (ModuleCat.{u} R) :=
   (singleFunctor (ModuleCat.{u} R) 0).obj
     ((ModuleCat.restrictScalars φ).obj (ModuleCat.of A A))
+
+theorem algebraObj_eq : algebraObj φ = (singleFunctor (ModuleCat.{u} R) 0).obj
+    ((ModuleCat.restrictScalars φ).obj (ModuleCat.of A A)) :=
+  rfl
 
 variable {φ}
 
@@ -99,15 +108,6 @@ theorem isZero_restrictScalars_obj_tensorObj (W : CochainComplex (ModuleCat.{u} 
       (CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{u, u, u} φ P hP)).symm
   exact ((restrictScalarsFunctor φ).map_isZero h₂).of_iso ((j W ⊗ᵢ e.symm) ≪≫ (i W).symm)
 
-/-- `κ(p) ⊗ κ(p)` is not zero. -/
-theorem not_isZero_residueFieldObj_tensorObj_self [IsNoetherianRing R] (p : PrimeSpectrum R) :
-    ¬ IsZero (residueFieldObj p ⊗ residueFieldObj p) := fun h ↦
-  not_isZero_residueFieldObj p
-    (isZero_of_forall_isZero_residueFieldObj_tensorObj (residueFieldObj p) fun q ↦ by
-      by_cases hq : q = p
-      · exact hq ▸ h
-      · exact isZero_residueFieldObj_tensorObj_of_ne hq)
-
 /-- The support of the ring `A`: for a surjection `φ : R → A`, `κ(p) ⊗ A = 0` if and only if `p`
 does not contain the kernel of `φ`. -/
 theorem isZero_residueFieldObj_tensorObj_algebraObj_iff [IsNoetherianRing R]
@@ -134,7 +134,8 @@ theorem isZero_residueFieldObj_tensorObj_algebraObj_iff [IsNoetherianRing R]
     have h₀ : s • 𝟙 ((ModuleCat.restrictScalars φ).obj (ModuleCat.of A A)) = 0 := by
       ext x
       exact (congrArg (· * (show A from x)) hs).trans (zero_mul _)
-    rw [← (singleFunctor (ModuleCat.{u} R) 0).map_id, ← Functor.map_smul, h₀, Functor.map_zero]
+    rw [algebraObj_eq, ← (singleFunctor (ModuleCat.{u} R) 0).map_id, ← Functor.map_smul, h₀,
+      Functor.map_zero]
 
 /-- **The two adjoints of restriction of scalars along a surjection** `φ : R → A`, with `R`
 Noetherian, vanish at the same objects of `D(R)`: `A ⊗ F = 0` if and only if `RHom_R(A, F) = 0`. -/

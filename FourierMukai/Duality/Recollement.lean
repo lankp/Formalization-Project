@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Defs
-import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
-import FourierMukai.WeakApproximability.Transport
+module
+
+public import FourierMukai.Duality.Defs
+public import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
+public import FourierMukai.WeakApproximability.Transport
 
 /-!
 # The recollement of `D_qc(X)` along a quasi-compact open immersion
@@ -26,7 +28,7 @@ recollement of `D_qc(X)`.
 * [GL26, Lemma A.4]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -90,7 +92,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- The inclusion of `D_{qc,|X|}(X)` in `D_qc(X)` is an equivalence. -/
 theorem isEquivalence_ι_supportedOn_univ (X : AlgebraicSpaces B S hS) :
@@ -102,9 +103,9 @@ immersion `j : U ⟶ X` into a quasi-compact quasi-separated algebraic space and
 there is a recollement of `D_qc(X)` with `Rj_*`, its left adjoint `Lj^*`, its right adjoint `j^×`,
 and the inclusion of `D_{qc,Z}(X)`. -/
 theorem exists_recollement_dqc_of_isOpenImmersion {U X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
-    (hjq : IsQcqsHom hZ j) :
+    (hjq : IsQcqsHom j) :
     ∃ R : Recollement (Space.QuasicoherentDerivedCategory.{u, u} B S hS U.1 U.2)
         (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
         (quasicoherentDerivedSupportedOn X (Set.range (ptsMap j))ᶜ).FullSubcategory,
@@ -113,7 +114,7 @@ theorem exists_recollement_dqc_of_isOpenImmersion {U X : AlgebraicSpaces B S hS}
         Nonempty (R.iShriek ≅ upperTimes j hjq) ∧
         Nonempty (R.jShriek ⋙ (Dqc X).ι ≅
           (quasicoherentDerivedSupportedOn X _).ι ⋙ (Dqc X).ι) := by
-  have h := WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion hZ hXqc hXqs j hj hjqc
+  have h := WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion hXqc hXqs j hj hjqc
     Set.univ
     isClosed_univ (by rw [Set.compl_univ]; exact isCompact_empty)
   rw [Set.univ_inter] at h

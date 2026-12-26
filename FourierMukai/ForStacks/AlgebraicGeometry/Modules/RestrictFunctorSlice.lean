@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomModel
-import StacksFrontier.AlgebraicGeometry.Duality.OpenImmersion.SheafHomSchemeIsoModel
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomSliceTransport
+module
+
+public import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomModel
+public import StacksFrontier.AlgebraicGeometry.Duality.OpenImmersion.SheafHomSchemeIsoModel
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomSliceTransport
 
 /-!
 # Restriction along an open immersion as restriction to a slice
@@ -32,6 +34,8 @@ of ringed sites between this slice and $U$.
 
 * [Stacks, Tag 08DL]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.SheafOfModules (ringedSite)

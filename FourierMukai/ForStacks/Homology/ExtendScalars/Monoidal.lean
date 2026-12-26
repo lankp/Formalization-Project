@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import StacksFrontier.Homology.ExtendScalars.Monoidal
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import StacksFrontier.Homology.ExtendScalars.Monoidal
 
 /-!
 # Extension of scalars and tensor products of complexes on elements
@@ -17,6 +19,8 @@ product is described on the pure tensors `1 ⊗ (y ⊗ l)`.
 
 * `CochainComplex.ExtendScalars.extendScalarsMonoidalIso_inv_f_mk`: the inverse on pure tensors.
 -/
+
+public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 

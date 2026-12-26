@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.CompactThick
+module
+
+public import FourierMukai.WeakApproximability.CompactThick
 
 /-!
 # The zero subcategory
@@ -18,14 +20,12 @@ in the sense of Definition 2.1 of [LP26] and for every coproduct universe `w`.
 * `FourierMukai.WeakApproximability.zeroObjects`: the zero objects.
 * `FourierMukai.WeakApproximability.ZeroSubcategory`: the full subcategory of zero objects.
 * `FourierMukai.WeakApproximability.ZeroSubcategory.tStructure`: its trivial `t`-structure.
-* `FourierMukai.WeakApproximability.ZeroSubcategory.weakApproximationData`,
-  `FourierMukai.WeakApproximability.ZeroSubcategory.weakApproximationData`: weak approximation
+* `FourierMukai.WeakApproximability.ZeroSubcategory.weakApproximationData`: weak approximation
   data on it (generator `0`, `A = 1`).
 
 ## Main results
 
-* `FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable`,
-  `FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable`: `ZeroSubcategory C` is
+* `FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable`: `ZeroSubcategory C` is
   weakly approximable.
 
 ## References
@@ -51,7 +51,7 @@ variable (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
   [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
 /-- Zero objects. -/
-def zeroObjects : ObjectProperty C := fun X => IsZero X
+def zeroObjects : ObjectProperty C := fun X ↦ IsZero X
 
 instance : (zeroObjects C).IsClosedUnderIsomorphisms where
   of_iso e h := IsZero.of_iso h e.symm
@@ -65,11 +65,12 @@ instance : (zeroObjects C).IsStableUnderShift ℤ where
     exact Functor.map_isZero (shiftFunctor C a) hX
 
 instance : (zeroObjects C).IsTriangulatedClosed₂ :=
-  .mk' fun T hT h₁ h₃ => Triangle.isZero₂_of_isZero₁₃ T hT h₁ h₃
+  .mk' fun T hT h₁ h₃ ↦ Triangle.isZero₂_of_isZero₁₃ T hT h₁ h₃
 
 instance : (zeroObjects C).IsTriangulated where
 
-/-- The full triangulated subcategory of zero objects. -/
+/-- The full triangulated subcategory of zero objects.  An abbreviation, so that the triangulated
+structure of a full subcategory applies. -/
 abbrev ZeroSubcategory : Type u := (zeroObjects C).FullSubcategory
 
 variable {C}
@@ -90,15 +91,15 @@ lemma ZeroSubcategory.mem_distTriang (T : Triangle (ZeroSubcategory C)) :
 
 variable (C)
 
-instance : HasCoproducts.{w} (ZeroSubcategory C) := fun _ =>
-  { has_colimit := fun F => HasColimit.mk
+instance : HasCoproducts.{w} (ZeroSubcategory C) := fun _ ↦
+  { has_colimit := fun F ↦ HasColimit.mk
       { cocone :=
           { pt := ⟨0, isZero_zero C⟩
-            ι := { app := fun _ => 0, naturality := fun _ _ _ => by simp } }
+            ι := { app := fun _ ↦ 0, naturality := fun _ _ _ ↦ by simp } }
         isColimit :=
-          { desc := fun _ => 0
-            fac := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _
-            uniq := fun _ _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _ } } }
+          { desc := fun _ ↦ 0
+            fac := fun _ _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _
+            uniq := fun _ _ _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _ } } }
 
 /-- The trivial `t`-structure on `ZeroSubcategory C`. -/
 def ZeroSubcategory.tStructure : TStructure (ZeroSubcategory C) where
@@ -118,13 +119,13 @@ theorem ZeroSubcategory.isWeakApproximationData (G : ZeroSubcategory C) :
     IsWeakApproximationData.{w} G (ZeroSubcategory.tStructure C) 1 where
   A_pos := one_pos
   G_compact := isCompactAb_of_isZero (ZeroSubcategory.isZero _)
-  G_isZeroDetecting := fun {E} _ => ZeroSubcategory.isZero E
+  G_isZeroDetecting := fun {E} _ ↦ ZeroSubcategory.isZero E
   G_mem_le := trivial
-  hom_vanishing := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _
+  hom_vanishing := fun _ _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _
   exists_triangle F _ :=
     ⟨G, F, 0, 𝟙 F, 0, ZeroSubcategory.mem_distTriang _,
       ObjectProperty.le_retractClosure _ _
-        (Coprod.of_mem _ (shiftInterval_self _ (by omega) (by omega))), trivial⟩
+        (Coprod.of_mem _ (shiftInterval_self _ (by lia) (by lia))), trivial⟩
 
 /-- Weak approximation data on `ZeroSubcategory C` (generator `0`, `A = 1`), for every coproduct
 universe `w`. -/
@@ -142,7 +143,7 @@ theorem ZeroSubcategory.isWeaklyApproximable : IsWeaklyApproximable.{w} (ZeroSub
 /-- The morphism types of `ZeroSubcategory C` are subsingletons, hence `w`-small for every `w`. -/
 instance : LocallySmall.{w} (ZeroSubcategory C) where
   hom_small X Y := by
-    have : Subsingleton (X ⟶ Y) := ⟨fun a b => (ZeroSubcategory.isZero X).eq_of_src a b⟩
+    have : Subsingleton (X ⟶ Y) := ⟨fun a b ↦ (ZeroSubcategory.isZero X).eq_of_src a b⟩
     infer_instance
 
 end ZeroSubcategory

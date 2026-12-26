@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.AdjointKernel
-import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.Examples.EllipticFibration.TwistRestriction
+module
+
+public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.Examples.EllipticFibration.TwistRestriction
 
 /-!
 # The left adjoint of an integral transform over a base with `π^×𝒪 ≅ 𝒪[1]`
@@ -26,6 +28,8 @@ of [GL26, Theorem 1.7] (`thm:elliptic_fibration_autoequivalence`).
 * `nonempty_leftAdjointKernel_iso_rightAdjointKernel`: `K^ℓ ≅ K^r`.
 * `isRightAdjoint_resFunctor_transformOver`: `Φ_K` has a left adjoint on `D^b_coh(C)`
   ([GL26, Lemma 9.5 and Corollary 9.4]).
+* `hom_push_structureObj_shift_eq_zero`: if `Hom(F, 𝒪_C[n]) = 0` for all `n`, then
+  `Hom(Rπ_*F, 𝒪_P[m]) = 0` for all `m`.
 * `hom_structureObj_shift_eq_zero_of_forall_hom`: for `F ∈ D^b_coh(C)` with
   `Hom(F, 𝒪_C[n]) = 0` for all `n`, also `Hom(𝒪_C[n], F) = 0` for all `n`.
 
@@ -38,7 +42,7 @@ of [GL26, Theorem 1.7] (`thm:elliptic_fibration_autoequivalence`).
 integral transform, left adjoint, dualizing complex, bounded coherent complex
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -53,8 +57,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -62,21 +64,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section BaseChange
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **`π^×𝒪 ≅ 𝒪[1]` is stable under flat base change**: for a fibered square `g' ≫ π = f' ≫ g`
 of Noetherian algebraic spaces with `π` proper and flat, an isomorphism `π^×𝒪_P ≅ 𝒪_C[1]` gives
 `f'^×𝒪_{P'} ≅ L(g')^*π^×𝒪_P ≅ 𝒪_W[1]` ([GL26, Lemma 9.1],
 `BaseChange.isIso_upperTimesBeta_app_of_isProper`). -/
 theorem nonempty_upperTimes_structureQcObj_iso {W C P P' : AlgebraicSpaces B S hS} {g' : W ⟶ C}
     {f' : W ⟶ P'} {π : C ⟶ P} {g : P' ⟶ P} (sq : IsPullback g' f' π g)
-    (hP : IsNoetherianSpace hZ P) (hP' : IsNoetherianSpace hZ P') (hπ : IsProperHom π)
-    (hfl : IsFlatHom π) (hq : IsQcqsHom hZ π) (hq' : IsQcqsHom hZ f')
+    (hP : IsNoetherianSpace P) (hP' : IsNoetherianSpace P') (hπ : IsProperHom π)
+    (hfl : IsFlatHom π) (hq : IsQcqsHom π) (hq' : IsQcqsHom f')
     (e : ((upperTimes π hq).obj (structureQcObj P)).obj ≅ (structureObj C)⟦(1 : ℤ)⟧) :
     Nonempty (((upperTimes f' hq').obj (structureQcObj P')).obj ≅ (structureObj W)⟦(1 : ℤ)⟧) := by
-  have hC := isNoetherianSpace_of_isProperHom hZ π hP hπ
+  have hC := isNoetherianSpace_of_isProperHom π hP hπ
   have hf' : IsProperHom f' := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hπ
-  have hW := isNoetherianSpace_of_isProperHom hZ f' hP' hf'
+  have hW := isNoetherianSpace_of_isProperHom f' hP' hf'
   let f₀ : spOfNoetherian hC ⟶ spOfNoetherian hP := ObjectProperty.homMk π
   let g₀ : spOfNoetherian hP' ⟶ spOfNoetherian hP := ObjectProperty.homMk g
   let f₁ : spOfNoetherian hW ⟶ spOfNoetherian hP' := ObjectProperty.homMk f'
@@ -85,7 +85,7 @@ theorem nonempty_upperTimes_structureQcObj_iso {W C P P' : AlgebraicSpaces B S h
   have hθ := Mates.isIso_theta_of_torIndep sq'
     (Space.torIndependent_of_isFlat_left f₀.hom g₀.hom hfl)
   have := FourierMukai.BaseChange.isIso_upperTimesBeta_app_of_isProper sq' hP hP' hπ hfl
-    (isNoethSepFpHom_of_isProperHom hZ hC hP hπ).finitePresentation hθ (structureQcObj P)
+    (isNoethSepFpHom_of_isProperHom hC hP hπ).finitePresentation hθ (structureQcObj P)
   have : IsIso (betaStructure sq' hθ) :=
     IsIso.comp_isIso' this
       (((upperTimes f' hq').mapIso (pullStructureQcIso g)).isIso_hom)
@@ -97,19 +97,19 @@ end BaseChange
 
 section Adjoint
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {C P : AlgebraicSpaces B S hS} (π : C ⟶ P)
-  (hP : IsNoetherianSpace hZ P) (hπ : IsProperHom π) (hfl : IsFlatHom π) (hq : IsQcqsHom hZ π)
+variable {C P : AlgebraicSpaces B S hS} (π : C ⟶ P)
+  (hP : IsNoetherianSpace P) (hπ : IsProperHom π) (hfl : IsFlatHom π) (hq : IsQcqsHom π)
   (e : ((upperTimes π hq).obj (structureQcObj P)).obj ≅ (structureObj C)⟦(1 : ℤ)⟧)
 
 include hP hπ hfl hq e in
 /-- **`K^ℓ ≅ K^r`** for kernels on `C ×_P C`, if `π^×𝒪_P ≅ 𝒪_C[1]`: both `p₁^×𝒪_C` and `p₂^×𝒪_C`
 are isomorphic to `𝒪[1]`. -/
-theorem nonempty_leftAdjointKernel_iso_rightAdjointKernel (hp₁ : IsQcqsHom hZ (pullback.fst π π))
-    (hp₂ : IsQcqsHom hZ (pullback.snd π π))
+theorem nonempty_leftAdjointKernel_iso_rightAdjointKernel (hp₁ : IsQcqsHom (pullback.fst π π))
+    (hp₂ : IsQcqsHom (pullback.snd π π))
     {Q : D B S hS (pullback π π) ⥤ (Dqc (pullback π π)).FullSubcategory}
     (adjZ : (Dqc (pullback π π)).ι ⊣ Q) (K : (Dqc (pullback π π)).FullSubcategory) :
     Nonempty (leftAdjointKernel π π hp₁ adjZ K ≅ rightAdjointKernel π π hp₂ adjZ K) := by
-  have hC := isNoetherianSpace_of_isProperHom hZ π hP hπ
+  have hC := isNoetherianSpace_of_isProperHom π hP hπ
   obtain ⟨e₁⟩ := nonempty_upperTimes_structureQcObj_iso (IsPullback.of_hasPullback π π).flip hP hC
     hπ hfl hq hp₁ e
   obtain ⟨e₂⟩ := nonempty_upperTimes_structureQcObj_iso (IsPullback.of_hasPullback π π) hP hC
@@ -126,20 +126,20 @@ theorem isRightAdjoint_resFunctor_transformOver (K : (Dqc (pullback π π)).Full
     (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj) (h₁ : IsRelPerfOverFst π π K.obj)
     (h₂ : IsRelPerfOverSnd π π K.obj)
     (hT : ∀ F, DbCoh C F → DbCoh C ((transformOver π π K.obj).obj F)) :
-    (resFunctor (DbCoh C) (transformOver π π K.obj) hT).IsRightAdjoint := by
-  have hC := isNoetherianSpace_of_isProperHom hZ π hP hπ
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd π π) hC (isProperHom_snd hπ)
-  have hp₁ := isQcqsHom_fst hZ π π hC hW hπ
-  have hp₂ := isQcqsHom_snd hZ π π hC hW hπ
-  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+    (Mates.resFunctor (transformOver π π K.obj) hT).IsRightAdjoint := by
+  have hC := isNoetherianSpace_of_isProperHom π hP hπ
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd π π) hC (isProperHom_snd hπ)
+  have hp₁ := isQcqsHom_fst π π hC hW hπ
+  have hp₂ := isQcqsHom_snd π π hC hW hπ
+  let adjZ := coheratorAdj _ hW.1 hW.2.1
   let Kl := leftAdjointKernel π π hp₁ adjZ K
   let L := BaseChange.transform (pullback.snd π π) (pullback.fst π π) hp₁.qc hp₁.qs Kl
   let F := BaseChange.transform (pullback.fst π π) (pullback.snd π π) hp₂.qc hp₂.qs K
-  obtain ⟨adj⟩ := (exists_adjunction_leftAdjointKernel hZ π π hP hπ hπ K hKpc h₁ hp₁ adjZ).1 L F
+  obtain ⟨adj⟩ := (exists_adjunction_leftAdjointKernel π π hP hπ hπ K hKpc h₁ hp₁ adjZ).1 L F
     (Iso.refl _) (Iso.refl _)
-  obtain ⟨κ⟩ := nonempty_leftAdjointKernel_iso_rightAdjointKernel hZ π hP hπ hfl hq e hp₁ hp₂ adjZ K
+  obtain ⟨κ⟩ := nonempty_leftAdjointKernel_iso_rightAdjointKernel π hP hπ hfl hq e hp₁ hp₂ adjZ K
   have hL (A : (Dqc C).FullSubcategory) (hA : DbCoh C A.obj) : DbCoh C (L.obj A).obj :=
-    dbCoh_obj_of_rightAdjointKernel hZ π π hP hπ hπ K hKpc h₂ hp₂ adjZ L
+    dbCoh_obj_of_rightAdjointKernel π π hP hπ hπ K hKpc h₂ hp₂ adjZ L
       (Functor.isoWhiskerLeft ((Dqc C).ι ⋙ pull (pullback.snd π π)) (Functor.isoWhiskerRight
         ((tensor (pullback π π)).flip.mapIso ((Dqc _).ι.mapIso κ)) (push (pullback.fst π π)))) A hA
   let i : (DbCoh C).FullSubcategory ⥤ (Dqc C).FullSubcategory :=
@@ -164,6 +164,28 @@ theorem hom_push_structureObj_eq_zero {F : D B S hS C} (hF : Dqc C F)
   exact congrArg InducedCategory.Hom.hom (((upperTimesAdj π hq).homEquiv F' _).injective hz)
 
 include e in
+/-- If `π^×𝒪_P ≅ 𝒪_C[1]` and `F ∈ D^b_coh(C)` has `Hom(F, 𝒪_C[n]) = 0` for all `n`, then
+`Hom(Rπ_*F, 𝒪_P[m]) = 0` for all `m`: `hom_push_structureObj_eq_zero` for the shifts of `F`. -/
+theorem hom_push_structureObj_shift_eq_zero {F : D B S hS C} (hF : DbCoh C F)
+    (h : ∀ (n : ℤ) (b : F ⟶ (structureObj C)⟦n⟧), b = 0) (m : ℤ)
+    (c : (push π).obj F ⟶ (structureObj P)⟦m⟧) : c = 0 := by
+  have hb (b : F⟦-m⟧ ⟶ (structureObj C)⟦(1 : ℤ)⟧) : b = 0 := by
+    apply (shiftFunctor (D B S hS C) m).map_injective
+    let i₁ := (shiftFunctorCompIsoId (D B S hS C) (-m) m (by lia)).app F
+    let i₂ := (shiftFunctorAdd (D B S hS C) (1 : ℤ) m).app (structureObj C)
+    rw [← cancel_epi i₁.inv, ← Iso.cancel_iso_inv_right _ _ i₂, Functor.map_zero, comp_zero,
+      zero_comp]
+    exact h _ _
+  have hc := hom_push_structureObj_eq_zero π hq e
+    (dbCoh_le_dqc _ (dbCoh_shift hF (-m))) hb
+    (((push π).commShiftIso (-m)).hom.app F ≫ c⟦-m⟧' ≫
+      ((shiftFunctorCompIsoId (D B S hS P) m (-m) (by lia)).app (structureObj P)).hom)
+  apply (shiftFunctor (D B S hS P) (-m)).map_injective
+  rw [← cancel_epi (((push π).commShiftIso (-m)).hom.app F), ← Iso.cancel_iso_hom_right _ _
+    ((shiftFunctorCompIsoId (D B S hS P) m (-m) (by lia)).app (structureObj P)),
+    Category.assoc, hc, Functor.map_zero, comp_zero, zero_comp]
+
+include e in
 /-- **The converse of Serre vanishing**: if `π^×𝒪_P ≅ 𝒪_C[1]` and every object of `D^b_coh(P)` is a
 finite coproduct of objects `𝒪_P[n]`, then for `F ∈ D^b_coh(C)` with `Hom(F, 𝒪_C[n]) = 0` for all
 `n`, also `Hom(𝒪_C[n], F) = 0` for all `n`.  Indeed
@@ -175,24 +197,7 @@ theorem hom_structureObj_shift_eq_zero_of_forall_hom
         Nonempty (IsColimit (Cofan.mk V a)))
     (F : D B S hS C) (hF : DbCoh C F) (h : ∀ (n : ℤ) (b : F ⟶ (structureObj C)⟦n⟧), b = 0)
     (n : ℤ) (a : (structureObj C)⟦n⟧ ⟶ F) : a = 0 := by
-  -- `Hom(Rπ_*F, 𝒪_P[m]) = 0`
-  have hq0 (m : ℤ) (c : (push π).obj F ⟶ (structureObj P)⟦m⟧) : c = 0 := by
-    have hb (b : F⟦-m⟧ ⟶ (structureObj C)⟦(1 : ℤ)⟧) : b = 0 := by
-      apply (shiftFunctor (D B S hS C) m).map_injective
-      let i₁ := (shiftFunctorCompIsoId (D B S hS C) (-m) m (by lia)).app F
-      let i₂ := (shiftFunctorAdd (D B S hS C) (1 : ℤ) m).app (structureObj C)
-      rw [← cancel_epi i₁.inv, ← Iso.cancel_iso_inv_right _ _ i₂, Functor.map_zero, comp_zero,
-        zero_comp]
-      exact h _ _
-    have hc := hom_push_structureObj_eq_zero hZ π hq e
-      (dbCoh_le_dqc _ (dbCoh_shift hF (-m))) hb
-      (((push π).commShiftIso (-m)).hom.app F ≫ c⟦-m⟧' ≫
-        ((shiftFunctorCompIsoId (D B S hS P) m (-m) (by lia)).app (structureObj P)).hom)
-    apply (shiftFunctor (D B S hS P) (-m)).map_injective
-    rw [← cancel_epi (((push π).commShiftIso (-m)).hom.app F), ← Iso.cancel_iso_hom_right _ _
-      ((shiftFunctorCompIsoId (D B S hS P) m (-m) (by lia)).app (structureObj P)),
-      Category.assoc, hc, Functor.map_zero, comp_zero, zero_comp]
-  -- so `Rπ_*F ≅ 0`
+  -- `Rπ_*F ≅ 0`, since `Hom(Rπ_*F, 𝒪_P[m]) = 0` for all `m`
   have hz : IsZero ((push π).obj F) := by
     classical
     obtain ⟨ι, _, k, s, ⟨hc⟩⟩ := hsplit _ (hpush F hF)
@@ -201,9 +206,9 @@ theorem hom_structureObj_shift_eq_zero_of_forall_hom
       let p : (push π).obj F ⟶ (structureObj P)⟦k i⟧ := Cofan.IsColimit.desc hc fun j ↦
         if hj : j = i then eqToHom (by rw [hj]) else 0
       have hp : s i ≫ p = 𝟙 _ := (Cofan.IsColimit.fac hc _ i).trans (by simp)
-      rw [← Category.id_comp (s i), ← hp, hq0 _ p, comp_zero, zero_comp]
-    change s i ≫ _ = s i ≫ _
-    rw [hs, zero_comp, zero_comp]
+      rw [← Category.id_comp (s i), ← hp,
+        hom_push_structureObj_shift_eq_zero π hq e hF h _ p, comp_zero, zero_comp]
+    rw [cofan_mk_inj, hs, zero_comp, zero_comp]
   let i := ((pull π).commShiftIso n).app (structureObj P) ≪≫
     (shiftFunctor (D B S hS C) n).mapIso (pullStructureIso π)
   rw [← cancel_epi i.hom, comp_zero]

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.Perfectness.Locality.Descent
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.Perfectness.Locality.Descent
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Proposition 6.8: integral transforms preserving `D^b_coh`
@@ -19,7 +21,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 projections.  For a pseudo-coherent `E ∈ D_qc(Y₁ ×_S Y₂)` the following are equivalent:
 (1) `E` is `p₁`-perfect; (2) `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.
 
-## What is proved
+## Main results
 
 * `transformOver_preserves_dbCoh_of_isRelativelyPerfect`: **(1) ⇒ (2)**, from theorems of AxiomMath.
   Proof: `E ⊗^L Lp₁^*A ∈ D^b_coh(Y₁ ×_S Y₂)` for `A ∈ D^b_coh(Y₁)` (bounded because `E` is
@@ -45,9 +47,14 @@ The proof of `transformOver_preserves_dbCoh_of_isRelativelyPerfect` uses
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` and
 `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` (Stacks 08H4).
+
+## References
+
+* [GL26] Proposition 6.8.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08GK, 08H4, 09J9.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -55,7 +62,6 @@ open AlgebraicGeometry AlgebraicGeometry.Space
 namespace FourierMukai.BaseChange
 
 open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
-
 
 universe u
 
@@ -80,15 +86,15 @@ algebraic space, `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)` p
 `p₁`-perfect, then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.  From theorems of AxiomMath (module docstring).
 -/
 theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect
-    (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
-    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)} (_hEq : Dqc _ E)
     (hEpc : AlgebraicSpace.IsPseudoCoherent _ E)
     (hrel : RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E)
     (A : D B S hS Y₁) (hA : DbCoh Y₁ A) : DbCoh Y₂ ((transformOver f₁ f₂ E).obj A) := by
-  have hY₁ : IsNoetherianSpace hZ Y₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ : IsNoetherianSpace hZ Y₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  exact dbCoh_push_of_isProper hZ (pullback.snd f₁ f₂) hY₂
+  have hY₁ : IsNoetherianSpace Y₁ := isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  have hY₂ : IsNoetherianSpace Y₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  exact dbCoh_push_of_isProper (pullback.snd f₁ f₂) hY₂
     (isProperHom_snd hf₁)
     (dbCoh_tensorObj_pull f₁ f₂ hEpc hrel hA)
 

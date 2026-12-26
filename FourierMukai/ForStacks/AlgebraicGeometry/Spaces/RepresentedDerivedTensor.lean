@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleEtalePullback
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Functor.FlipObjOfUncurryIso
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ModelComparison
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleEtalePullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiDerivedEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.CategoryTheory.Functor.FlipObjOfUncurryIso
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ModelComparison
 
 /-!
 # The derived tensor product of a scheme and of the algebraic space it represents
@@ -34,7 +36,7 @@ the small étale site of `h_T`. It commutes with the derived tensor products of 
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory Stacks.DerivedTensor.RingedSite
 
@@ -44,6 +46,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify
+  SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.AdjunctionUnitTruncations
-import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.AdjunctionUnitTruncations
+public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 /-!
 # Exact functors on complexes with acyclic cohomology
@@ -17,8 +19,10 @@ cohomological dimension, acyclicity is needed only for the `H^j(K)` with `j` not
 
 ## Main results
 
-* `CategoryTheory.Functor.isLE_obj_of_acyclic_homology`: if the cohomology of `K` is acyclic for
-  `G` and vanishes above `n`, then the cohomology of `G(K)` vanishes above `n`.
+* `CategoryTheory.Functor.isLE_obj_of_acyclic_homology`: if the cohomology of `K` vanishes
+  above `n` and is acyclic for `G` in the degrees `≥ n₀`, and `G` maps the objects in degrees `< n₀`
+  with cohomology of the same kind into degrees `≤ m`, then the cohomology of `G(K)` vanishes above
+  `max m n`.
 * `CategoryTheory.Functor.nonempty_homology_obj_iso_of_acyclic_homology`:
   `H^i(G(K)) ≅ H^i(G(H^i(K)[-i]))`.
 
@@ -26,6 +30,8 @@ cohomological dimension, acyclicity is needed only for the `H^j(K)` with `j` not
 
 * [Stacks Project, Tag 015J](https://stacks.math.columbia.edu/tag/015J)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.DerivedCategory.AdjunctionUnitTruncations
@@ -106,10 +112,25 @@ theorem isLE_obj_of_acyclic_homology (k : ℕ) (K : DerivedCategory A)
     have h₃' := TStructure.t.isLE_of_le (G.obj T.obj₃) n (max m n) (le_max_right _ _)
     exact TStructure.t.isLE₂ _ (G.map_distinguished T hT) _ h₁' h₃'
 
-/-- Let `P` be a property of the objects of `𝒜` such that `G` maps the objects with cohomology in
-`P` and in degrees `< n₀` into degrees `≤ m`, and assume that `G` is left exact. If the cohomology
-of `K` is in `P` and is acyclic for `G` in the degrees `n₀ ≤ j < i`, and `m < i`, then
-`H^i(G(K)) ≅ H^i(G(H^i(K)[-i]))`. -/
+/-- If the cohomology of `K` in the degrees $n_0\le j<n_0+k$ is acyclic for `G`, then `G` maps
+$\tau_{<n_0+k}K$ into degrees $\le n_0+k-1$. -/
+private theorem isLE_obj_truncLT (K : DerivedCategory A)
+    (hK : ∀ j, P ((homologyFunctor A j).obj K)) (k : ℕ) (hmk : m < n₀ + k)
+    (hac : ∀ j, n₀ ≤ j → j < n₀ + k →
+      (G.obj ((singleFunctor A j).obj ((homologyFunctor A j).obj K))).IsLE j) :
+    (G.obj ((TStructure.t.truncLT (n₀ + k)).obj K)).IsLE (n₀ + k - 1) := by
+  have h := G.isLE_obj_of_acyclic_homology hP hlow k ((TStructure.t.truncLT (n₀ + k)).obj K)
+    (prop_homology_truncLT_obj hP K (n₀ + k) fun j _ ↦ hK j)
+    (inferInstanceAs (((TStructure.t.truncLT (n₀ + k)).obj K).IsLE (n₀ + k - 1))) fun j hj hj' ↦ by
+      have := hac j hj hj'
+      exact TStructure.t.isLE_of_iso (G.mapIso ((singleFunctor A j).mapIso
+        ((truncLTCompHomologyFunctorIso (n₀ + k) j hj').app K))).symm j
+  rwa [max_eq_right (by lia)] at h
+
+/-- Let `P` be a property of the objects of `𝒜` that holds for zero objects, such that `G` maps the
+objects with cohomology in `P` and in degrees `< n₀` into degrees `≤ m`, and assume that `G` is left
+exact. If the cohomology of `K` is in `P` and is acyclic for `G` in the degrees `n₀ ≤ j < i`, and
+`n₀ ≤ i` and `m < i`, then `H^i(G(K)) ≅ H^i(G(H^i(K)[-i]))`. -/
 theorem nonempty_homology_obj_iso_of_acyclic_homology
     (hG : ∀ (L : DerivedCategory A) (n : ℤ), L.IsGE n → (G.obj L).IsGE n) (K : DerivedCategory A)
     (hK : ∀ j, P ((homologyFunctor A j).obj K)) {i : ℤ} (hi : n₀ ≤ i) (hmi : m < i)
@@ -122,14 +143,7 @@ theorem nonempty_homology_obj_iso_of_acyclic_homology
   set i : ℤ := n₀ + k
   let T := (TStructure.t.triangleLTGE i).obj K
   have hT : T ∈ distTriang _ := TStructure.t.triangleLTGE_distinguished i K
-  have h₁ : (G.obj T.obj₁).IsLE (i - 1) := by
-    have h := G.isLE_obj_of_acyclic_homology hP hlow k T.obj₁
-      (prop_homology_truncLT_obj hP K i fun j _ ↦ hK j)
-      (inferInstanceAs (((TStructure.t.truncLT i).obj K).IsLE (i - 1))) fun j hj hj' ↦ by
-        have := hac j hj hj'
-        exact TStructure.t.isLE_of_iso (G.mapIso ((singleFunctor A j).mapIso
-          ((truncLTCompHomologyFunctorIso i j hj').app K))).symm j
-    rwa [max_eq_right (by lia)] at h
+  have h₁ : (G.obj T.obj₁).IsLE (i - 1) := G.isLE_obj_truncLT hP hlow K hK k hmi hac
   have e₁ : IsIso ((homologyFunctor B i).map (G.map T.mor₂)) :=
     isIso_homologyMap_mor₂_of_isZero _ (G.map_distinguished T hT) i
       (isZero_of_isLE (G.obj T.obj₁) (i - 1) i (by lia))

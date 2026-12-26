@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.RepresentedGlobalSections
-import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.RiemannRoch
-import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingExtension
+module
+
+public import FourierMukai.Examples.EllipticFibration.RepresentedGlobalSections
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.RiemannRoch
+public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingExtension
 
 /-!
 # The fibre of an elliptic fibration: cohomology of the structure sheaf
@@ -29,20 +31,28 @@ computes the étale cohomology of `h_T` from the Zariski cohomology of `T`, over
   `T` proper over `k` (Stacks 02UZ, AxiomMath's
   `isZero_cohomologyOverField_of_topologicalKrullDim_le`).
 
-## Main results
+## Main definitions
 
 * `representedZariskiBaseRingHom`: The structure map `k ⟶ Γ(T, 𝒪_T)` of `π : T ⟶ Spec k`, as in
   AxiomMath's `cohomologyOverField`.
 * `representedBaseRingHom`: The `k`-structure of the global functions of `h_T`.
 * `representedCohomologyIsoCohomologyOverField`: `Hⁿ(h_T, 𝓕ᵃ) ≅ Hⁿ(T, 𝓕)` as `k`-modules (Stacks
   03DW, 03DX).
+
+## Main results
+
 * `finrank_representedCohomology_eq`: `dim_k Hⁿ(h_T, 𝓕ᵃ) = dim_k Hⁿ(T, 𝓕)`.
 * `finrank_representedCohomology_one_unit_eq_genus`: `dim_k H¹(h_T, 𝒪ᵃ) = genus(T/k)` (Stacks 0BY7;
   AxiomMath's `finrank_cohomologyOverField_one_unit_eq_genus`).
 * `isZero_representedCohomology_of_topologicalKrullDim_le`: `Hⁱ(h_T, 𝓕ᵃ) = 0` for `i > dim T`.
+
+## References
+
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02UZ, 03DW, 03DX, 0BY7.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -58,7 +68,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppf
 
 /-- The structure map `k ⟶ Γ(T, 𝒪_T)` of `π : T ⟶ Spec k`, as in AxiomMath's
 `cohomologyOverField`. -/
-abbrev representedZariskiBaseRingHom : k →+* Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
+def representedZariskiBaseRingHom : k →+* Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
   ((Scheme.ΓSpecIso (.of k)).inv ≫ π.appLE ⊤ ⊤ (by simp)).hom
 
 /-- **The `k`-structure of the global functions of `h_T`**: `k ⟶ Γ(T, 𝒪_T) ≅ Γ(h_T, 𝒪)`. -/
@@ -82,7 +92,7 @@ def representedCohomologyIsoCohomologyOverField
       (ModuleCat.uliftFunctor.{u + 1} k).obj (cohomologyOverField k π F n) :=
   representedCohomologyAssociatedModuleIsoAlong B S hS U k (representedBaseRingHom U π)
     (representedZariskiBaseRingHom U π)
-    (fun a => representedGlobalSectionsRingEquiv_compat U (representedZariskiBaseRingHom U π a))
+    (fun a ↦ representedGlobalSectionsRingEquiv_compat U (representedZariskiBaseRingHom U π a))
     F hF n
 
 /-- **`dim_k Hⁿ(h_T, 𝓕ᵃ) = dim_k Hⁿ(T, 𝓕)`** for `𝓕` quasi-coherent. -/

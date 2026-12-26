@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 
 /-!
 # GL26 Lemma 6.13: fibres away from the image of the support of the kernel
@@ -18,7 +20,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `Y₁ ×_S Spec(k)` (resp. `Y₂ ×_S Spec(k)`).  Moreover `L(t')^*K ≅ 0`; in particular
 `Φ_{L(t')^*K}(E) ≅ 0` for all `E ∈ D_qc(Y₁ ×_S Spec(k))`.  Here `p₁ = pullback.fst f₁ f₂`.
 
-## What is proved
+## Main results
 
 * `ptsMap_hom_eq`: a representative `x : Spec(k) ⟶ X` of a point sends every point of `Spec(k)` to
   `[x] ∈ |X|` (a field-valued point of `Spec(k)` composed with `x` dominates `x`; Stacks 03BT).
@@ -33,9 +35,14 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `K` is any object of `D(𝒪)`, and `Φ_{L(t')^*K}(E) ≅ 0` is proved for every `E ∈ D(𝒪)`.  The
 statement as printed is its corollary
 `BaseChange.baseChangeKernel_trivial_of_not_mem_image_supp`.
+
+## References
+
+* [GL26] Lemma 6.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BT, 04K5, 08GF.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -115,7 +122,7 @@ theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem
         IsZero ((IntegralTransform.fibreTransform f₁ f₂ x.hom K).obj E) := by
   have hz := isZero_baseChangeKernel f₁ f₂ K x (hx ▸ hp)
   exact ⟨isRelativelyPerfect_of_isZero _ hz, isRelativelyPerfect_of_isZero _ hz,
-    fun E => isZero_spanTransform_obj _ _ hz E⟩
+    fun E ↦ isZero_spanTransform_obj _ _ hz E⟩
 
 end Cube
 
@@ -165,6 +172,6 @@ theorem baseChangeKernel_trivial_of_not_mem_image_supp {S' Y₁ Y₂ : Algebraic
     f₁ f₂ K p
       hp x hx
   exact ⟨h₁, h₂, isZero_baseChangeKernel f₁ f₂ K x (hx ▸ hp),
-    fun E _ => h₃ E⟩
+    fun E _ ↦ h₃ E⟩
 
 end FourierMukai.BaseChange

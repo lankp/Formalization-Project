@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+module
+
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
 
 /-!
 # Conjugation by `eqToHom` in an induced bicategory
@@ -16,6 +18,8 @@ whiskering axioms of a strict pseudofunctor into an induced bicategory.
 
 * `CategoryTheory.Bicategory.InducedBicategory.eqToHom_comp_comp_eqToHom_hom`.
 -/
+
+public section
 
 namespace CategoryTheory.Bicategory.InducedBicategory
 

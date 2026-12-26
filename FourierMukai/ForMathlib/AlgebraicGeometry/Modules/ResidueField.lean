@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.ResidueField
+module
+
+public import Mathlib.AlgebraicGeometry.ResidueField
 
 /-!
 # The spectrum of the residue field of a point
@@ -21,6 +23,8 @@ the global sections of a direct image $(i_x)_*N$ are its stalk at $x$.
 
 residue field, open neighborhood
 -/
+
+public section
 
 open TopologicalSpace
 

@@ -3,13 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import FourierMukai.Mates.TorIndependentOfFlat
-import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
+module
+
+public import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
+public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+public import FourierMukai.Mates.TorIndependentOfFlat
+public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 
 /-!
 # Triangulated subcategories of the derived category of a represented space
+
+The full subcategories to which the results on weak approximability apply are triangulated
+subcategories.
 
 ## Main results
 
@@ -19,9 +24,13 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 
 The hypotheses of [LP26, Lemmas 5.5, 5.6 and 5.7] are satisfied by the statements of
 `FourierMukaiExamples/WeakApproximability/Vanishing.lean`.
+
+## References
+
+* [LP26] Lemmas 5.5, 5.6 and 5.7.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open AlgebraicGeometry AlgebraicGeometry.Space

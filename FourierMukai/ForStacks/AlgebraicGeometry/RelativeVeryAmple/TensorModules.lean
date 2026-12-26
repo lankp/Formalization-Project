@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorSheafCoherence
-import StacksFrontier.AlgebraicGeometry.Duality.ProjectionFormulaRestrictionSections
-import StacksFrontier.AlgebraicGeometry.ModuleHomGlue.TensorSheaf
-import StacksFrontier.AlgebraicGeometry.ProjTwistPowers.Basic
-import StacksFrontier.AlgebraicGeometry.ProjectionFormulaAffine.IsIso0FZE
-import StacksFrontier.AlgebraicGeometry.RelativeProjLeftGradedTensorGlueChart
-import StacksFrontier.AlgebraicGeometry.RelativeVeryAmple.TensorPower
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorSheafCoherence
+public import StacksFrontier.AlgebraicGeometry.Duality.ProjectionFormulaRestrictionSections
+public import StacksFrontier.AlgebraicGeometry.ModuleHomGlue.TensorSheaf
+public import StacksFrontier.AlgebraicGeometry.ProjTwistPowers.Basic
+public import StacksFrontier.AlgebraicGeometry.ProjectionFormulaAffine.IsIso0FZE
+public import StacksFrontier.AlgebraicGeometry.RelativeProjLeftGradedTensorGlueChart
+public import StacksFrontier.AlgebraicGeometry.RelativeVeryAmple.TensorPower
 
 /-!
 # Tensor products of modules on a scheme: sections, open subschemes and powers
@@ -48,6 +50,8 @@ made once, for a scheme that is a variable.
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 * [Stacks Project, Tag 01CR](https://stacks.math.columbia.edu/tag/01CR)
 -/
+
+@[expose] public section
 
 universe u
 
@@ -152,11 +156,11 @@ section Powers
 
 variable (L : X.Modules)
 
-/-- The functor `- ⊗ L` on the modules on `X`. -/
-abbrev tensorRightFunctor : X.Modules ⥤ X.Modules :=
-  (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-      ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-        (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X)⟩).flip.obj L
+/-- The functor `- ⊗ L` on the modules on `X`, for AxiomMath's tensor product of sheaves of modules.
+An abbreviation, so that statements about it are statements about
+`Stacks.SheafOfModules.Tensor.sheafTensor`. -/
+abbrev _root_.AlgebraicGeometry.Scheme.Modules.tensorRight : X.Modules ⥤ X.Modules :=
+  (Stacks.SheafOfModules.Tensor.sheafTensor X.sheaf).flip.obj L
 
 variable [Stacks.Ample.IsInvertibleModule X L]
 
@@ -178,9 +182,9 @@ for the equivalence `- ⊗ L`. -/
 theorem nonempty_iso_tensorModules_tensorPowModule (A : X.Modules) (B : ℤ → X.Modules)
     (e : tensorModules X A L ≅ B 1) (b : ∀ n, tensorModules X (B n) L ≅ B (n + 1)) (m : ℤ) :
     Nonempty (B m ≅ tensorModules X A (Stacks.Ample.tensorPowModule X L m)) :=
-  have : (tensorRightFunctor L).IsEquivalence :=
+  have : (Scheme.Modules.tensorRight L).IsEquivalence :=
     isEquivalence_tensorRightFunctor_of_isInvertibleModule X L
-  (Stacks.AlgebraicGeometry.ProjTwistPowers.nonempty_iso_of_shift (tensorRightFunctor L)
+  (Stacks.AlgebraicGeometry.ProjTwistPowers.nonempty_iso_of_shift (Scheme.Modules.tensorRight L)
     (fun n ↦ tensorModules X A (Stacks.Ample.tensorPowModule X L n)) B
     (tensorModulesTensorPowModuleSuccIso L A) b (k := 1)
     (tensorModulesMapIso X (Iso.refl A) (Stacks.Ample.tensorPowModuleOneIso X L) ≪≫ e) m).map

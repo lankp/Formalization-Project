@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.OverField
-import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedResolution.CartierInverseImageCounterexamples
-import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
-import StacksFrontier.RingTheory.NodalChart.Regularity
+module
+
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.OverField
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedResolution.CartierInverseImageCounterexamples
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
+public import StacksFrontier.RingTheory.NodalChart.Regularity
 
 /-!
 # Quasi-compact étale schemes over a field
@@ -24,6 +26,8 @@ separable field extensions of `k`.  In particular it is affine and regular.
 
 * [Stacks Project, Tag 02GL](https://stacks.math.columbia.edu/tag/02GL)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

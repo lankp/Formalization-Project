@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
 
 /-!
 # Base change of an extension of scalars along a pushout square
@@ -29,6 +31,8 @@ The two lemmas are stated for an isomorphism equal to `extendScalarsCompBaseChan
 instance of the construction with a name of its own need not be unfolded in the statements:
 unfolding is costly for the kernel when the rings are tensor products.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -54,16 +54,16 @@ theorem lem_factor_residual_gerbes {k : Type u} [Field k] {hk : B.Contains (Spec
 
 /-- **Remark 3.11** (`rmk:topological_fact_for_stacks`): on a quasi-compact quasi-separated
 algebraic space `X`, every point is a generalization of a closed point.  Quasi-separated is
-absolute quasi-separatedness (Stacks 03BS (3)), which needs the terminal scheme in the site.
+absolute quasi-separatedness (Stacks 03BS (3)).
 
 Source statement: By [Stacks, Tag 03I7], a quasi-separated algebraic space is decent.
 Moreover, [Stacks, Tag 03K3] shows that a decent algebraic space has a Kolmogorov underlying
 topological space.  Also, from [Stacks, Tag 005E], any nonempty quasi-compact Kolmogorov
 topological space contains a closed point.  Hence, any $p\in |X|$ is the generalization of a
 closed point $p^\prime \in |X|$. -/
-theorem rmk_topological_fact_for_stacks (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem rmk_topological_fact_for_stacks
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (q : Pts X) :
+    (hXqs : IsQuasiSeparatedSpace X) (q : Pts X) :
     ∃ p : Pts X, IsClosedPt p ∧ p ∈ closure ({q} : Set (Pts X)) := by
   sorry
 
@@ -119,8 +119,6 @@ section EllipticFibration
 
 open FourierMukai.Examples.Elliptic
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **Reminder 11.2** (`rem:elliptic_fibration`), the definition: a morphism `f : Y ⟶ X` of
 algebraic spaces is an elliptic `X`-fibration (`IsEllipticFibration`) if and only if `X` and `Y` are
 Noetherian, `f` is proper and Gorenstein, and every `p ∈ |X|` has a representative `Spec k ⟶ X`
@@ -132,8 +130,9 @@ between Noetherian algebraic spaces such that for each $p\in |X|$ there is a rep
 $\operatorname{Spec}(k)\to X$ of $p$ such that $Y \times_X \operatorname{Spec}(k)$ is a
 geometrically integral $1$-dimensional $k$-scheme of genus one. -/
 theorem rem_elliptic_fibration {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
-    IsEllipticFibration hZ f ↔
-      Space.IsNoetherian B S hS hZ X.1 ∧ Space.IsNoetherian B S hS hZ Y.1 ∧
+    IsEllipticFibration f ↔
+      Space.IsNoetherian B S hS B.contains_terminal X.1 ∧ Space.IsNoetherian B S hS
+        B.contains_terminal Y.1 ∧
         Space.IsProper B S hS f.hom ∧ Space.IsGorenstein B S hS f.hom ∧
         ∀ p : points B S hS X.1, ∃ x : FieldValuedPoint B S hS X.1, x.class B S hS X.1 = p ∧
           ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)

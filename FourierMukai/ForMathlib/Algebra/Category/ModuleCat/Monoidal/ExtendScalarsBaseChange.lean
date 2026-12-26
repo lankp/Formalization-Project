@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.ExtendScalars
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.ExtendScalars
 
 /-!
 # Tensoring an extension of scalars along a pushout square
@@ -28,6 +30,8 @@ with the multiplications by the elements of `R` and of `A'`.
   `ModuleCat.tensoringLeft_obj_map_smul_comp_of_eq_extendScalarsTensorLeftIso`: the compatibility
   with multiplications.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -125,7 +129,6 @@ lemma tensor_restrict_extendScalars_hom_ext {X : ModuleCat.{u} B} {Z : ModuleCat
   refine ModuleCat.hom_ext (TensorProduct.ext' fun r y ↦ ?_)
   let φ := f.hom.comp (TensorProduct.mk A R _ r)
   let ψ := g.hom.comp (TensorProduct.mk A R _ r)
-  change φ y = ψ y
   exact ExtendScalars.induction_on (motive := fun y ↦ φ y = ψ y) _ y (h r) fun y y' hy hy' ↦
     (map_add φ y y').trans ((congrArg₂ (· + ·) hy hy').trans (map_add ψ y y').symm)
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
 
 /-!
 # Cohomologically bounded below objects and the canonical t-structure
@@ -17,6 +19,8 @@ import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
 
 derived category, t-structure, bounded below
 -/
+
+public section
 
 open CategoryTheory
 

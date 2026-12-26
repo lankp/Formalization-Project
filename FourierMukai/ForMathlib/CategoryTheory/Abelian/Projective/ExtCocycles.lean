@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
-import Mathlib.CategoryTheory.Abelian.Projective.Ext
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.RingTheory.Length
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
+public import Mathlib.CategoryTheory.Abelian.Projective.Ext
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.RingTheory.Length
 
 /-!
 # Ext as cocycles modulo coboundaries of Hom from a projective resolution
@@ -29,6 +31,8 @@ file states it for lengths, with the cocycles and coboundaries as submodules.
 
 Ext, projective resolution
 -/
+
+@[expose] public section
 
 universe w
 

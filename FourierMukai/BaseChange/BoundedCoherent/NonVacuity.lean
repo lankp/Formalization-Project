@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Preservation
-import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
-import FourierMukai.Statements.NonVacuity
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Preservation
+public import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
+public import FourierMukai.Statements.NonVacuity
 
 /-!
 # The support of a zero object
@@ -23,9 +25,13 @@ A zero object of the derived category of an algebraic space `X` has empty suppor
 
 The hypotheses of the results of `FourierMukai/BaseChange/BoundedCoherent/` are satisfied by the
 statements of `FourierMukaiExamples/BaseChange/BoundedCoherent.lean`.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 04K5.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -46,7 +52,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`). -/
 theorem supp_eq_empty_of_isZero
     {X : AlgebraicSpaces B S hS} {E : D B S hS X} (hE : IsZero E) : supp X E = ∅ :=
-  Set.iUnion_eq_empty.2 fun j => ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S
+  Set.iUnion_eq_empty.2 fun j ↦ ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S
     hS) X _).2 (isZero_homology_of_isZero hE j)
 
 /-- A zero object lies in `D^b_{coh,Z}(X)` for `Z = |X|`. -/

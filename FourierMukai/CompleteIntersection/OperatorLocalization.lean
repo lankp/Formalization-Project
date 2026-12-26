@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.TwoSidedLocalization
+module
+
+public import FourierMukai.CompleteIntersection.TwoSidedLocalization
 
 /-!
 # Localization of the operators of a complete intersection
@@ -30,6 +32,8 @@ isomorphism for `P = R` and `P = R[n]` ([Lan26l, proof of Lemma 5.2]).
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.2.
 -/
+
+@[expose] public section
 
 open CategoryTheory CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
 
@@ -110,7 +114,7 @@ def localizationDiagonalIso :
     (derivedExtend R S).obj (DerivedCategory.Q.obj M) ≅
       DerivedCategory.Q.obj ((mapCochainComplex (algebraMap R S)).obj M) :=
   (derivedExtend R S).mapIso ((bimoduleTensorDiagonalIso k R).app _).symm ≪≫
-    @asIso _ _ _ _ _ (instIsIsoTwoSidedLocalizationDiagonal k S hM) ≪≫
+    (asIso ((twoSidedLocalization k S hM).app (diagonal k R)) :) ≪≫
     (restrictRightTensorIso k S hM).app _ ≪≫
     ((bimoduleTensor k S).flip.obj _).mapIso (asIso (diagonalExtendHom k R S)) ≪≫
     (bimoduleTensorDiagonalIso k S).app _

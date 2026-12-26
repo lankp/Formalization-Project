@@ -3,19 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldSurjective
-import FourierMukai.ForMathlib.RingTheory.Regular.MaximalSequence
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureOrder
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosurePrescribed
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChangeTensor
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChangeTor
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularSequenceQuotient
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.Deviation
-import FourierMukai.ForStacks.RingTheory.Koszul.QuotientRelations
-import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.Complexity
-import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.Annihilator
-import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.TorResidueField
-import StacksFrontier.RingTheory.LocalRing.MinimalGenerators
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldSurjective
+public import FourierMukai.ForMathlib.RingTheory.Regular.MaximalSequence
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureOrder
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosurePrescribed
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChangeTensor
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChangeTor
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularSequenceQuotient
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.Deviation
+public import FourierMukai.ForStacks.RingTheory.Koszul.QuotientRelations
+public import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.Complexity
+public import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalGenerators
+public import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.Annihilator
+public import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.TorResidueField
+public import StacksFrontier.RingTheory.Sequence.Regular.Basic
 
 /-!
 # Local rings with finitely many deviations are complete intersections
@@ -45,6 +48,8 @@ intersection if and only if the Betti numbers of `k` have polynomial growth.
 complete intersection, acyclic closure, deviations, polynomial growth
 -/
 
+public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits IsLocalRing DividedPowers.TateResolution
@@ -61,7 +66,7 @@ theorem isRegular_ofFn_of_span_eq_maximalIdeal {Q : Type u} [CommRing Q] [IsRegu
     {m : ℕ} (s : Fin m → Q) (hs : Ideal.span (Set.range s) = maximalIdeal Q)
     (hm : m = (maximalIdeal Q).spanFinrank) : RingTheory.Sequence.IsRegular Q (List.ofFn s) :=
   ((IsRegularLocalRing.isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay
-    Q).1 (List.ofFn s) (hs ▸ congrArg Ideal.span (Set.ext fun _ ↦ List.mem_ofFn)) (by simp [hm])).1
+    Q).1 (List.ofFn s) ((Ideal.ofList_ofFn s).trans hs) (by simp [hm])).1
 
 /-- The first Koszul homology of a minimal set of generators of the maximal ideal of a regular local
 ring vanishes. -/
@@ -78,10 +83,7 @@ theorem exists_generators_and_coefficients {Q : Type u} [CommRing Q] [IsNoetheri
     ∃ (s : Fin (maximalIdeal Q).spanFinrank → Q)
       (a : Fin (maximalIdeal Q).spanFinrank → Fin c → Q),
       Ideal.span (Set.range s) = maximalIdeal Q ∧ ∀ j, f j = ∑ i, a i j * s i := by
-  obtain ⟨s, -, hs⟩ := exists_fn_mem_ofList_eq_maximalIdeal_of_span_eq
-    (Ideal.span_eq (maximalIdeal Q))
-  replace hs : Ideal.span (Set.range s) = maximalIdeal Q :=
-    (congrArg Ideal.span (Set.ext fun _ ↦ List.mem_ofFn)).symm.trans hs
+  obtain ⟨s, hs⟩ := exists_span_range_eq_maximalIdeal Q
   choose a ha using fun j ↦ (Submodule.mem_span_range_iff_exists_fun Q).1 (hs.ge (hf j))
   exact ⟨s, fun i j ↦ a j i, hs, fun j ↦ (ha j).symm⟩
 
@@ -107,7 +109,6 @@ theorem ker_algebraMap_eq_bot_of_finite {R' R : Type u} [CommRing R'] [IsLocalRi
     {e : T'.polynomial.Variable ↪ T.polynomial.Variable} {θ : T'.A →+* T.A}
     (hθ : T'.polynomial.IsCoefficientChange T.polynomial
       (MvPolynomial.map (algebraMap R' R)) e θ)
-    (hinj : Function.Injective (hθ.baseChangeHom fun r ↦ MvPolynomial.map_C _ r))
     (hd : ∀ j, θ (T'.differential (T'.polynomial.generator j)) =
       T.differential (T.polynomial.generator (e j)))
     (h1 : ∀ i, T.polynomial.varDegree i = 1 → i ∈ Set.range e) :
@@ -117,7 +118,7 @@ theorem ker_algebraMap_eq_bot_of_finite {R' R : Type u} [CommRing R'] [IsLocalRi
   have hφ' : Function.Surjective φ' := fun x ↦ by
     obtain ⟨r, rfl⟩ := (residue_surjective.comp hR) x
     exact ⟨algebraMap R' _ r, φ'.commutes r⟩
-  obtain ⟨N, hN⟩ := Resolution.exists_forall_isZero_tor_of_finite (T := T) hmin hφ' hR hθ hinj hd h1
+  obtain ⟨N, hN⟩ := Resolution.exists_forall_isZero_tor_of_finite (T := T) hmin hφ' hR hθ hd h1
   have : Module.Finite R' R := .of_surjective (Algebra.linearMap R' R) hR
   have hpd := Module.projectiveDimension_ne_top_of_isZero_tor_residueField R N fun p hp ↦
       (hN p hp).of_iso (((Tor (ModuleCat.{u} R') p).obj _).mapIso
@@ -202,11 +203,98 @@ theorem exists_isAcyclicClosure_extending {R' R : Type u} [CommRing R'] [CommRin
   obtain ⟨e, θ, hθ, hd, h1⟩ := Resolution.exists_isCoefficientChange_of_indices T' T hT' e₀' e₁'
     e₀ e₁ s a h₀' h₁' h₀ h₁
   refine ⟨φ, T, e, θ, hθ, hT, hfin, hT.differential_mem_idealSubmodule, hd, h1,
-    hθ.baseChangeHom_injective _ hR fun p hp ↦ ?_,
+    Resolution.injective_baseChangeHom_map hR hθ,
     hθ.baseChangeHom_baseChange_d _ _ _ (hθ.map_d T'.differential T.differential hd)⟩
-  obtain ⟨r, rfl⟩ := MvPolynomial.C_surjective PEmpty.{u + 1} p
-  rw [MvPolynomial.map_C] at hp
-  exact ⟨r, MvPolynomial.C_injective _ _ (by rw [hp, map_zero]), rfl⟩
+
+/-- Let $f_j=\sum_ia_{ij}s_i$ be elements of the kernel $\mathfrak A$ of $Q\to R$ that are
+independent modulo $\mathfrak m\mathfrak A$.  Then the images in `R` of the relations
+$(a_{1j},\dots,a_{mj})$ are independent modulo the trivial relations of the images of the $s_i$. -/
+private theorem mem_maximalIdeal_of_sum_coefficients_mem_relSpan {Q R : Type u} [CommRing Q]
+    [IsRegularLocalRing Q] [CommRing R] [IsLocalRing R] [Algebra Q R]
+    (hR : Function.Surjective (algebraMap Q R))
+    (hI : RingHom.ker (algebraMap Q R) ≤ maximalIdeal Q) {c : ℕ} {f : Fin c → Q}
+    (hfI : Ideal.span (Set.range f) ≤ RingHom.ker (algebraMap Q R))
+    (hind : ∀ r : Fin c → Q, ∑ j, r j * f j ∈ maximalIdeal Q * RingHom.ker (algebraMap Q R) →
+      ∀ j, r j ∈ maximalIdeal Q)
+    [Algebra (Q ⧸ Ideal.span (Set.range f)) R] [IsScalarTower Q (Q ⧸ Ideal.span (Set.range f)) R]
+    {s : Fin (maximalIdeal Q).spanFinrank → Q} {a : Fin (maximalIdeal Q).spanFinrank → Fin c → Q}
+    (hs : Ideal.span (Set.range s) = maximalIdeal Q) (hfa : ∀ j, f j = ∑ i, a i j * s i)
+    (r : Fin c → R) (hr : (fun i ↦ ∑ j, r j * algebraMap Q R (a i j)) ∈
+      Koszul.relSpan (algebraMap Q R ∘ s)) : ∀ j, r j ∈ maximalIdeal R := by
+  let R' := Q ⧸ Ideal.span (Set.range f)
+  have hker' : RingHom.ker (algebraMap Q R') = Ideal.span (Set.range f) := Ideal.mk_ker
+  have hw (j : Fin c) : Koszul.seqDual s (fun i ↦ a i j) = f j := by
+    rw [Koszul.seqDual_apply, hfa]
+  let w (j : Fin c) : Koszul.liftedRelations R' s := ⟨fun i ↦ a i j, by
+    change Koszul.seqDual s (fun i ↦ a i j) ∈ RingHom.ker (algebraMap Q R')
+    rw [hw, hker']
+    exact Ideal.subset_span ⟨j, rfl⟩⟩
+  have hle : RingHom.ker (algebraMap Q R') ≤ RingHom.ker (algebraMap Q R) := hker'.trans_le hfI
+  have hbasis := span_toH1_eq_top_and_independent Ideal.Quotient.mk_surjective s hs rfl w
+    (by simpa only [w, hw] using hker') (hle.trans hI) fun r hr ↦
+      hind r (Ideal.mul_mono_right hle (by simpa only [w, hw] using hr))
+  have hinj : Function.Injective (Koszul.h1Map R' R s) :=
+    Koszul.h1Map_injective s Ideal.Quotient.mk_surjective hR
+      (isH1Regular_of_span_eq_maximalIdeal s hs rfl) (hI.trans hs.ge) fun x hx hx' ↦ by
+        rw [hs] at hx' ⊢
+        rw [hker'] at hx ⊢
+        obtain ⟨r, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Q).1 hx
+        exact sum_mem fun j _ ↦ Ideal.mul_mem_mul (hind r hx' j) (Ideal.subset_span ⟨j, rfl⟩)
+  exact Koszul.mem_maximalIdeal_of_sum_mem_relSpan s hR w hbasis.2 hinj r hr
+
+/-- Let $Q\to R$ be a surjection from a regular local ring whose kernel $\mathfrak A$ lies in the
+square of the maximal ideal, with $\varepsilon_n(R)=0$ for all large `n`.  Let $a_1,\dots,a_c$ be a
+regular sequence in $\mathfrak A$, independent modulo $\mathfrak m\mathfrak A$, such that every
+element of $\mathfrak A$ is a zero-divisor in $Q/(a_1,\dots,a_c)$.  Then $Q/(a_1,\dots,a_c)\to R$ is
+injective. -/
+private theorem ker_algebraMap_quotient_eq_bot {Q R : Type u} [CommRing Q]
+    [IsRegularLocalRing Q] [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
+    [Algebra Q R]
+    (hR : Function.Surjective (algebraMap Q R))
+    (hker : RingHom.ker (algebraMap Q R) ≤ maximalIdeal Q ^ 2)
+    (hε : ∃ N, ∀ n ≥ N, deviation R n = 0) {c : ℕ} {f : Fin c → Q}
+    (hf : RingTheory.Sequence.IsRegular Q (List.ofFn f))
+    (hfI : Ideal.span (Set.range f) ≤ RingHom.ker (algebraMap Q R))
+    (hind : ∀ r : Fin c → Q, ∑ j, r j * f j ∈ maximalIdeal Q * RingHom.ker (algebraMap Q R) →
+      ∀ j, r j ∈ maximalIdeal Q)
+    (hmax : ∀ x ∈ RingHom.ker (algebraMap Q R), Ideal.Quotient.mk (Ideal.span (Set.range f)) x ∉
+      nonZeroDivisors (Q ⧸ Ideal.span (Set.range f)))
+    [Algebra (Q ⧸ Ideal.span (Set.range f)) R] [IsScalarTower Q (Q ⧸ Ideal.span (Set.range f)) R] :
+    RingHom.ker (algebraMap (Q ⧸ Ideal.span (Set.range f)) R) = ⊥ := by
+  have hI : RingHom.ker (algebraMap Q R) ≤ maximalIdeal Q := le_maximalIdeal (RingHom.ker_ne_top _)
+  let R' := Q ⧸ Ideal.span (Set.range f)
+  have hQ (x : Q) : algebraMap R' R (algebraMap Q R' x) = algebraMap Q R x :=
+    (IsScalarTower.algebraMap_apply Q R' R x).symm
+  have hR' : Function.Surjective (algebraMap R' R) := Function.Surjective.of_comp
+    (g := algebraMap Q R') (by rwa [← RingHom.coe_comp, ← IsScalarTower.algebraMap_eq])
+  have : Nontrivial R' := hR'.nontrivial
+  have : IsLocalRing R' := .of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective
+  obtain ⟨s, a, hs, hfa⟩ := exists_generators_and_coefficients f fun j ↦
+    hI (hfI (Ideal.subset_span ⟨j, rfl⟩))
+  have hS : Function.Surjective (algebraMap Q (ResidueField R)) := residue_surjective.comp hR
+  obtain ⟨φ', T', e₀', e₁', hempty, h₀', h₁'⟩ := exists_resolution_of_isRegular
+    (R := R') (S := ResidueField R) s f a (isRegular_ofFn_of_span_eq_maximalIdeal s hs rfl) hf hfa
+    Ideal.Quotient.mk_surjective Ideal.mk_ker hS (by
+      rw [hs]; exact eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective _ hS))
+  have hmR := map_maximalIdeal_of_surjective _ hR
+  obtain ⟨φ, T, e, θ, hθ, hT, hfin, hmin, hd, h1, -, -⟩ :=
+    exists_isAcyclicClosure_extending hR' T' hempty e₀' e₁' (fun i ↦ algebraMap Q R' (s i))
+      (fun i j ↦ algebraMap Q R' (a i j)) h₀' h₁'
+    (by
+      simp only [Function.comp_def, hQ]
+      exact (Set.range_comp (algebraMap Q R) s ▸ Ideal.map_span (algebraMap Q R) _).symm.trans
+        (by rw [hs, hmR]))
+    (le_antisymm (Stacks.spanFinrank_maximalIdeal_le_of_ker_le_sq _ hR hker)
+      (hmR ▸ Ideal.spanFinrank_map_le_of_fg _ (IsNoetherian.noetherian _)))
+    (fun j ↦ by
+      simp only [hQ, ← map_mul, ← map_sum, ← hfa]
+      exact hfI (Ideal.subset_span ⟨j, rfl⟩))
+    (by simpa only [Function.comp_def, hQ] using
+      mem_maximalIdeal_of_sum_coefficients_mem_relSpan hR hI hfI hind hs hfa)
+  refine ker_algebraMap_eq_bot_of_finite hR' (fun x hx ↦ ?_) hmin
+    (hT.finite_iff_eventually_deviation_eq_zero.2 hε) hθ hd h1
+  obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+  exact hmax x ((hQ x).symm.trans hx)
 
 /-- Let $Q\to R$ be a surjection from a regular local ring onto a local ring, whose kernel lies in
 the square of the maximal ideal.  If $\varepsilon_n(R)=0$ for all large `n`, the kernel is generated
@@ -227,60 +315,14 @@ theorem exists_isRegular_ofList_eq_ker_of_deviation_eq_zero {Q R : Type u} [Comm
   have hI : RingHom.ker (algebraMap Q R) ≤ maximalIdeal Q := le_maximalIdeal (RingHom.ker_ne_top _)
   obtain ⟨c, f, hf, hfI, hind, hmax⟩ :=
     RingTheory.Sequence.exists_isRegular_forall_notMem_nonZeroDivisors _ hI
-  refine ⟨List.ofFn f, hf, Eq.trans (congrArg Ideal.span (Set.ext fun _ ↦ List.mem_ofFn)) ?_⟩
-  let R' := Q ⧸ Ideal.span (Set.range f)
-  let _ : Algebra R' R := (Ideal.Quotient.lift _ (algebraMap Q R) hfI).toAlgebra
-  have : IsScalarTower Q R' R := .of_algebraMap_eq fun _ ↦ rfl
-  have hR' : Function.Surjective (algebraMap R' R) := Function.Surjective.of_comp
-    (g := algebraMap Q R') (by rwa [← RingHom.coe_comp, ← IsScalarTower.algebraMap_eq])
-  have : Nontrivial R' := hR'.nontrivial
-  have : IsLocalRing R' := .of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective
-  suffices h : RingHom.ker (algebraMap R' R) = ⊥ by
-    refine le_antisymm hfI fun x hx ↦ Ideal.Quotient.eq_zero_iff_mem.1 ?_
-    have hx : Ideal.Quotient.mk (Ideal.span (Set.range f)) x ∈ RingHom.ker (algebraMap R' R) := hx
-    rwa [h, Ideal.mem_bot] at hx
-  obtain ⟨s, a, hs, hfa⟩ := exists_generators_and_coefficients f fun j ↦
-    hI (hfI (Ideal.subset_span ⟨j, rfl⟩))
-  have hker' : RingHom.ker (algebraMap Q R') = Ideal.span (Set.range f) := Ideal.mk_ker
-  have hw (j : Fin c) : Koszul.seqDual s (fun i ↦ a i j) = f j := by
-    rw [Koszul.seqDual_apply, hfa]
-  let w (j : Fin c) : Koszul.liftedRelations R' s := ⟨fun i ↦ a i j, by
-    change Koszul.seqDual s (fun i ↦ a i j) ∈ RingHom.ker (algebraMap Q R')
-    rw [hw, hker']
-    exact Ideal.subset_span ⟨j, rfl⟩⟩
-  have hle : RingHom.ker (algebraMap Q R') ≤ RingHom.ker (algebraMap Q R) := hker'.trans_le hfI
-  have hbasis := span_toH1_eq_top_and_independent Ideal.Quotient.mk_surjective s hs rfl w
-    (by simpa only [w, hw] using hker') (hle.trans hI) fun r hr ↦
-      hind r (Ideal.mul_mono_right hle (by simpa only [w, hw] using hr))
-  have hinj : Function.Injective (Koszul.h1Map R' R s) :=
-    Koszul.h1Map_injective s Ideal.Quotient.mk_surjective hR
-      (isH1Regular_of_span_eq_maximalIdeal s hs rfl) (hI.trans hs.ge) fun x hx hx' ↦ by
-        rw [hs] at hx' ⊢
-        rw [hker'] at hx ⊢
-        obtain ⟨r, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Q).1 hx
-        exact sum_mem fun j _ ↦ Ideal.mul_mem_mul (hind r hx' j) (Ideal.subset_span ⟨j, rfl⟩)
-  have hS : Function.Surjective (algebraMap Q (ResidueField R)) := residue_surjective.comp hR
-  obtain ⟨φ', T', e₀', e₁', hempty, h₀', h₁'⟩ := exists_resolution_of_isRegular
-    (R := R') (S := ResidueField R) s f a (isRegular_ofFn_of_span_eq_maximalIdeal s hs rfl) hf hfa
-    Ideal.Quotient.mk_surjective Ideal.mk_ker hS (by
-      rw [hs]; exact eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective _ hS))
-  have hmR := map_maximalIdeal_of_surjective _ hR
-  obtain ⟨φ, T, e, θ, hθ, hT, hfin, hmin, hd, h1, hinjF, -⟩ :=
-    exists_isAcyclicClosure_extending hR' T' hempty e₀' e₁' (fun i ↦ algebraMap Q R' (s i))
-      (fun i j ↦ algebraMap Q R' (a i j)) h₀' h₁'
-    ((Set.range_comp (algebraMap Q R) s ▸ Ideal.map_span (algebraMap Q R) _).symm.trans
-      (by rw [hs, hmR]))
-    (le_antisymm (Stacks.spanFinrank_maximalIdeal_le_of_ker_le_sq _ hR hker)
-      (hmR ▸ Ideal.spanFinrank_map_le_of_fg _ (IsNoetherian.noetherian _)))
-    (fun j ↦ by
-      change ∑ i, algebraMap Q R (a i j) * algebraMap Q R (s i) = 0
-      simp only [← map_mul, ← map_sum, ← hfa]
-      exact hfI (Ideal.subset_span ⟨j, rfl⟩))
-    fun r hr ↦ Koszul.mem_maximalIdeal_of_sum_mem_relSpan s hR w hbasis.2 hinj r hr
-  refine ker_algebraMap_eq_bot_of_finite hR' (fun x hx ↦ ?_) hmin
-    (hT.finite_iff_eventually_deviation_eq_zero.2 hε) hθ hinjF hd h1
-  obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-  exact hmax x hx
+  refine ⟨List.ofFn f, hf, (Ideal.ofList_ofFn f).trans ?_⟩
+  let _ : Algebra (Q ⧸ Ideal.span (Set.range f)) R :=
+    (Ideal.Quotient.lift _ (algebraMap Q R) hfI).toAlgebra
+  have : IsScalarTower Q (Q ⧸ Ideal.span (Set.range f)) R := .of_algebraMap_eq fun _ ↦ rfl
+  refine le_antisymm hfI fun x hx ↦ Ideal.Quotient.eq_zero_iff_mem.1 ?_
+  have hx : Ideal.Quotient.mk (Ideal.span (Set.range f)) x ∈
+    RingHom.ker (algebraMap (Q ⧸ Ideal.span (Set.range f)) R) := hx
+  rwa [ker_algebraMap_quotient_eq_bot hR hker hε hf hfI hind hmax, Ideal.mem_bot] at hx
 
 /-- **Theorem** ([Gul71]).  Let `R` be a Noetherian local ring.  If $\varepsilon_n(R)=0$ for all
 large `n`, then `R` is a complete intersection.

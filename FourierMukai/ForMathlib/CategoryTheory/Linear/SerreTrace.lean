@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Linear.LinearFunctor
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.LinearAlgebra.Dual.Defs
+module
+
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.LinearAlgebra.Dual.Defs
 
 /-!
 # Serre duality and equivalences of linear categories
@@ -23,7 +25,7 @@ dualities are given by linear forms on $\operatorname{Hom}(P, G(P))$, the traces
 * `CategoryTheory.IsSerreTrace.compareIso`: the isomorphism `F(G(P)) ≅ H(F(P))`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory
 
@@ -116,7 +118,8 @@ maps `U` into `V`, and let `G : U ⥤ C` and `H : V ⥤ D` have Serre traces.  T
 `F(G(P)) ≅ H(F(P))`, naturally in `P`. -/
 def compareIso [F.EssSurj] :
     G ⋙ F ≅ V.lift (U.ι ⋙ F) (fun P ↦ hF _ P.property) ⋙ H :=
-  NatIso.ofComponents (fun P ↦ @asIso _ _ _ _ _ (a.isIso_compare b hF P)) fun {P P'} p ↦ by
+  have := a.isIso_compare (τ := τ) b hF
+  NatIso.ofComponents (fun P ↦ asIso (compare (τ := τ) b hF P)) fun {P P'} p ↦ by
     change F.map (G.map p) ≫ compare b hF P' = compare b hF P ≫ H.map _
     refine b.hom_ext fun s ↦ ?_
     obtain ⟨s, rfl⟩ := F.map_surjective s

@@ -6,18 +6,8 @@ Authors: Pat Lank
 import FourierMukai.CompleteIntersection.ConormalConnectingHom.Defs
 import FourierMukai.CompleteIntersection.DiagonalAction.Defs
 import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.CategoryTheory.Abelian.Projective.Dimension
-import Mathlib.CategoryTheory.Monoidal.Tor
-import Mathlib.LinearAlgebra.TensorPower.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
-import Mathlib.RingTheory.PiTensorProduct
-import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.RingTheory.RegularLocalRing.Defs
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex.Defs
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle.Defs
 import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
 import StacksFrontier.Homology.Perfect.Defs
 
@@ -180,7 +170,7 @@ theorem rmk_bar_notation_truncation_triangle {k R : Type u} [Field k] [CommRing 
         (p : (conormalBimodule P)⟦(1 : ℤ)⟧ ⟶ diagonalBaseChangeTruncGE P)
         (q : diagonalBaseChangeTruncGE P ⟶ FourierMukai.CompleteIntersection.diagonal k R),
         Triangle.mk p q (conormalConnectingHom P ≫ (shiftFunctorAdd'
-          (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 (by lia)).hom.app _) ∈
+          (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 one_add_one_eq_two).hom.app _) ∈
             distTriang _ ∧
         (∀ c : L.cycles 0,
           L.iCycles 0 c = (extendRestrictScalarsAdj.{u, u, u} (extensionTensorMap P)).unit.app

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Linear.LinearFunctor
-import Mathlib.CategoryTheory.Shift.CommShiftTwo
+module
+
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 
 /-!
 # Shifted endomorphisms of a unit act on the identity functor
@@ -32,6 +34,8 @@ shifts and the sign of the bifunctor.
 * `CategoryTheory.Functor.unitShiftedHomAction_shift_of_even`: for shifts by `ℤ` and `m` even,
   the morphism at `Y⟦n⟧` is the shift of the morphism at `Y` followed by `Y⟦m⟧⟦n⟧ ≅ Y⟦n⟧⟦m⟧`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Category
 

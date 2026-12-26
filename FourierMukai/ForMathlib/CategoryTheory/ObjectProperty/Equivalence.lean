@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Equivalence
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+module
+
+public import Mathlib.CategoryTheory.Equivalence
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # Full subcategories of full subcategories
@@ -18,6 +20,8 @@ the objects satisfying `P ⊓ Q`.
 * `CategoryTheory.ObjectProperty.inverseImageιEquivalence`:
   `(Q.inverseImage P.ι).FullSubcategory ≌ (P ⊓ Q).FullSubcategory`.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.ObjectProperty
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.SerreFunctor.Defs
-import FourierMukai.AlgebraicSpace.InternalHom.Basic
-import FourierMukai.IntegralTransform.Kernels.Basic
+module
+
+public import FourierMukai.Duality.SerreFunctor.Defs
+public import FourierMukai.AlgebraicSpace.InternalHom.Basic
+public import FourierMukai.IntegralTransform.Kernels.Basic
 
 /-!
 # Relative Serre functors
@@ -16,13 +18,12 @@ Let `f : Y ⟶ X` be a morphism of algebraic spaces.  An `f`-Serre functor is an
 
 ## Main definitions
 
-* `FourierMukai.Duality.pushSheafHom`: the bifunctor `(P, Q) ↦ Rf_* R𝓗om(P, Q)`.
-* `FourierMukai.Duality.dualPushSheafHom`: the bifunctor
-  `(Q, P) ↦ R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X)`.
-* `FourierMukai.Duality.SerreFunctor`: relative Serre functors
-  (`def:relative_serre_functor`).
+* `FourierMukai.Duality.SerreFunctor.isoApp`: the isomorphism of an `f`-Serre functor at `P`, `Q`.
 
 ## Implementation notes
+
+Relative Serre functors (`SerreFunctor`, `def:relative_serre_functor`) and the two bifunctors
+(`pushSheafHom`, `dualPushSheafHom`) are defined in `FourierMukai/Duality/SerreFunctor/Defs.lean`.
 
 `R𝓗om` is the internal Hom of `D(𝒪)`.  For `f` proper and flat and `X`, `Y` Noetherian it agrees
 with the internal Hom of `D_qc` on the objects that occur, naturally (`pushQcHomIso` and
@@ -34,7 +35,7 @@ with the internal Hom of `D_qc` on the objects that occur, naturally (`pushQcHom
 * [Stacks Project, Tag 08J7](https://stacks.math.columbia.edu/tag/08J7)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 

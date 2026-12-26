@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange
-import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.LocallyProjective
-import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.TautologicalDatumExists
-import StacksFrontier.AlgebraicGeometry.RelativeVeryAmpleTwist.CanonicalSymSurjective
-import StacksFrontier.AlgebraicGeometry.SymmetricSituation.DegreeOneGeneration
+module
+
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.LocallyProjective
+public import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.TautologicalDatumExists
+public import StacksFrontier.AlgebraicGeometry.RelativeVeryAmpleTwist.CanonicalSymSurjective
+public import StacksFrontier.AlgebraicGeometry.SymmetricSituation.DegreeOneGeneration
 
 /-!
 # The projective bundle of a module of finite type is projective
@@ -28,6 +30,8 @@ $\operatorname{Proj}_X(\operatorname{Sym}(V)) \to X$ is projective, hence proper
 
 projective bundle, projective morphism
 -/
+
+public section
 
 open AlgebraicGeometry CategoryTheory
 

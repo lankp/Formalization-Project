@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
 
 /-!
 # The axioms of a pseudofunctor on a strict bicategory
@@ -21,6 +23,8 @@ them.
 * `CategoryTheory.Pseudofunctor.mapComp_assoc_eq_eqToHom`, `mapComp_id_left_eq_eqToHom`,
   `mapComp_id_right_eq_eqToHom`: the pseudofunctor axioms on a strict bicategory.
 -/
+
+public section
 
 namespace CategoryTheory
 

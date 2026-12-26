@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorAssoc
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorTranspose
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorAssoc
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorTranspose
 
 /-!
 # The unit for tensor products of complexes along a retraction
@@ -26,6 +28,8 @@ restricted along `i`, is `M`, by `1 ⊗ m ↦ m`.
   associativity isomorphism.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory ModuleCat
 
 universe u
@@ -40,7 +44,8 @@ variable {D S : Type u} [CommRing D] [CommRing S] {μ : D →+* S} {i j : S →+
   (hj : μ.comp j = RingHom.id S) (hi : μ.comp i = RingHom.id S)
 
 variable (μ) in
-/-- The `D`-module `S`, through `μ : D → S`, as a complex in degree `0`. -/
+/-- The `D`-module `S`, through `μ : D → S`, as a complex in degree `0`.  An abbreviation, so that
+the statements on complexes concentrated in degree `0` apply to it as they stand. -/
 abbrev retractComplex : CochainComplex (ModuleCat.{u} D) ℤ :=
   (HomologicalComplex.single (ModuleCat.{u} D) (ComplexShape.up ℤ) 0).obj
     ((ModuleCat.restrictScalars.{u, u, u} μ).obj (ModuleCat.of S S))

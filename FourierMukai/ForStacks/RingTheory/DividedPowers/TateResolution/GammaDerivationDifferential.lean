@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDifferentialsUniversal
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDifferentialsUniversal
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The differential of the Γ-derivations
@@ -46,6 +48,8 @@ bundled; a chain Γ-derivation is a Γ-derivation `ϑ` with `gammaDerivationDiff
 
 divided powers, derivation, Γ-differentials, differential
 -/
+
+@[expose] public section
 
 universe u v w t
 

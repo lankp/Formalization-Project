@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Subobject.Limits
+module
+
+public import Mathlib.CategoryTheory.Subobject.Limits
 
 /-!
 # Subobjects of the target of an epimorphism out of a colimit
@@ -15,6 +17,8 @@ contains the images of all the composites `c.ι.app j ≫ f` is `F` itself.
 
 * `CategoryTheory.Subobject.eq_top_of_forall_imageSubobject_comp_le`: the statement above.
 -/
+
+public section
 
 open CategoryTheory.Limits
 

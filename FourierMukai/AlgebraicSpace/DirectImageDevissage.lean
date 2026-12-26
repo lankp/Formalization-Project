@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import FourierMukai.BaseChange.PullPush
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.SquareQcqs
-import StacksFrontier.AlgebraicGeometry.Spaces.FieldFibreEquivalences
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedCoherator
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardInduction
-import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import FourierMukai.BaseChange.PullPush
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.SquareQcqs
+public import StacksFrontier.AlgebraicGeometry.Spaces.FieldFibreEquivalences
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedCoherator
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardInduction
+public import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
 
 /-!
 # Dévissage of direct images
@@ -44,7 +46,7 @@ covering to the whole space.
 derived direct image, quasi-coherent, elementary distinguished square, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -53,8 +55,7 @@ namespace FourierMukai.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian SmallEtale.instHasSheafify
-  SmallEtale.instWEqualsLocallyBijective
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -102,20 +103,21 @@ theorem pushMem_of_isElementaryDistinguishedSquare [P.IsTriangulated] [P.IsClose
     (hV _ (derivedQuasicoherent_etaleModulePullback B S hS _ _ M hM))
     (hUV _ (derivedQuasicoherent_etaleModulePullback B S hS _ _ M hM))
 
-/-- The condition across an elementary distinguished square `(U ⊆ W, V ⟶ W)` with `W` and `V`
-quasi-separated and `U` quasi-compact: it suffices to have it on `U` and on `V`. -/
+/-- Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square with `W` quasi-separated and `U`
+quasi-compact, and let `m : W ⟶ Z`.  If the direct images along the restrictions of `m` to `U` and
+to `V` send `D_qc` into `P`, then so does the direct image along `m`. -/
 theorem pushMem_of_isElementaryDistinguishedSquare_of_isQuasiCompactSpace [P.IsTriangulated]
-    [P.IsClosedUnderIsomorphisms] (hZ : B.Contains (⊤_ Scheme.{u})) {W : AlgebraicSpaces B S hS}
+    [P.IsClosedUnderIsomorphisms] {W : AlgebraicSpaces B S hS}
     {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
     (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
+    (hWqs : IsQuasiSeparatedSpace W)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (m : W ⟶ Z)
     (hU : PushMem P (edsOpenHom B S hS hsq ≫ m)) (hV : PushMem P (edsEtaleHom B S hS hsq ≫ m)) :
     PushMem P m := by
   refine pushMem_of_isElementaryDistinguishedSquare hsq m hU hV ?_
   have hqc : IsQuasiCompact B S hS (edsSnd B S hS hsq).hom := isQuasiCompact_of_isPullback B S hS
     ((isPullback_edsInter B S hS hsq).map (ObjectProperty.ι _))
-    (isQuasiCompact_edsOpenHom (hsq := hsq) B S hS hZ hWqs hUqc)
+    (isQuasiCompact_edsOpenHom (hsq := hsq) B S hS B.contains_terminal hWqs hUqc)
   have h := hV.comp (edsSnd B S hS hsq) hqc (isQuasiSeparated_edsSnd B S hS hsq)
   rwa [← Category.assoc, ← (isPullback_edsInter B S hS hsq).w] at h
 
@@ -123,8 +125,8 @@ theorem pushMem_of_isElementaryDistinguishedSquare_of_isQuasiCompactSpace [P.IsT
 quasi-separated `T`, it holds on a quasi-compact open subspace whose set of points is their
 union. -/
 theorem exists_isOpenSubspace_pushMem_union [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
-    (hZ : B.Contains (⊤_ Scheme.{u})) {T : AlgebraicSpaces B S hS}
-    (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1) (m : T ⟶ Z) {U V : Subfunctor T.1}
+    {T : AlgebraicSpaces B S hS}
+    (hTqs : IsQuasiSeparatedSpace T) (m : T ⟶ Z) {U V : Subfunctor T.1}
     (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor) (hVqc : IsQuasiCompactSpace B S hS V.toFunctor)
     (hUP : PushMem P ((ObjectProperty.homMk U.ι : (⟨_, hU.1⟩ : AlgebraicSpaces B S hS) ⟶ T) ≫ m))
@@ -152,7 +154,8 @@ theorem exists_isOpenSubspace_pushMem_union [P.IsTriangulated] [P.IsClosedUnderI
       rw [← Category.assoc]
       exact (congrArg (· ≫ W.ι) (Subfunctor.toRange_ι _)).trans (Subfunctor.homOfLe_ι hUW) |>.symm)
   refine ⟨W, hW, hWqc, hr, pushMem_of_isElementaryDistinguishedSquare_of_isQuasiCompactSpace
-    (W := W') hZ hsq (isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS hZ hTqs W hW)
+    (W := W') hsq (isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS B.contains_terminal hTqs W
+      hW)
     (hUqc.of_iso B S hS r) (j ≫ m) ?_ ?_⟩
   · let k : edsOpen B S hS (W := W') hsq ⟶ (⟨_, hU.1⟩ : AlgebraicSpaces B S hS) :=
       ObjectProperty.homMk i
@@ -167,8 +170,8 @@ theorem exists_isOpenSubspace_pushMem_union [P.IsTriangulated] [P.IsClosedUnderI
 /-- **A finite open covering**: if the condition holds on the members of a finite covering of a
 quasi-separated `T` by quasi-compact open subspaces, it holds on `T`. -/
 theorem pushMem_of_forall_openSubspace [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
-    (hZ : B.Contains (⊤_ Scheme.{u})) {T : AlgebraicSpaces B S hS}
-    (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1) (m : T ⟶ Z) {I : Type*} [Finite I]
+    {T : AlgebraicSpaces B S hS}
+    (hTqs : IsQuasiSeparatedSpace T) (m : T ⟶ Z) {I : Type*} [Finite I]
     [Nonempty I] (U : I → Subfunctor T.1) (hU : ∀ i, IsOpenSubspace B S hS (U i))
     (hUqc : ∀ i, IsQuasiCompactSpace B S hS (U i).toFunctor)
     (hcov : ⋃ i, Set.range (pointsMap B S hS _ (U i).ι) = Set.univ)
@@ -184,7 +187,7 @@ theorem pushMem_of_forall_openSubspace [P.IsTriangulated] [P.IsClosedUnderIsomor
     | singleton i => exact ⟨U i, hU i, hUqc i, by simp, hP i⟩
     | cons i s hi _ ih =>
       obtain ⟨W, hW, hWqc, hr, hWP⟩ := ih
-      obtain ⟨W', hW', hWqc', hr', hWP'⟩ := exists_isOpenSubspace_pushMem_union hZ hTqs m (hU i) hW
+      obtain ⟨W', hW', hWqc', hr', hWP'⟩ := exists_isOpenSubspace_pushMem_union hTqs m (hU i) hW
         (hUqc i) hWqc (hP i) hWP
       exact ⟨W', hW', hWqc', by rw [hr', hr]; simp, hWP'⟩
   have := Fintype.ofFinite I
@@ -204,11 +207,12 @@ theorem pushMem_of_forall_openSubspace [P.IsTriangulated] [P.IsClosedUnderIsomor
 quasi-separated.  If `R(y ≫ m)_*` sends `D_qc(Y)` into the triangulated subcategory `P` for every
 affine `Y` étale over `X` along `y`, then `Rm_*` sends `D_qc(X)` into `P`. -/
 theorem pushMem_of_forall_isAffineSpace [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {X : AlgebraicSpaces B S hS}
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (m : X ⟶ Z) (h : ∀ (Y : AlgebraicSpaces B S hS) (y : Y ⟶ X), IsEtale B S hS y.hom →
       IsAffineSpace B S hS Y.1 → PushMem P (y ≫ m)) : PushMem P m := fun M hM ↦
-  prop_derivedPushforward_of_affine B S hS hZ hXqc hXqs m P (fun Y ↦ QcohDerived B S hS Y)
+  prop_derivedPushforward_of_affine B S hS B.contains_terminal hXqc hXqs m P
+    (fun Y ↦ QcohDerived B S hS Y)
     (fun e he E hE ↦ derivedQuasicoherent_etaleModulePullback B S hS e he E hE)
     (fun Y y hy hYa E hE R α _ ↦ P.prop_of_iso
       ((Functor.rightDerivedUnique (derivedModulePushforward B S hS (y ≫ m)) R

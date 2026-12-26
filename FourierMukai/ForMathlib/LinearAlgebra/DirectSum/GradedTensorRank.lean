@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.DirectSum.Basis
-import Mathlib.LinearAlgebra.DirectSum.Finite
-import Mathlib.LinearAlgebra.DirectSum.TensorProduct
-import Mathlib.RingTheory.FiniteType
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.TensorProduct.Finite
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.DirectSum.Basis
+public import Mathlib.LinearAlgebra.DirectSum.Finite
+public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
+public import Mathlib.RingTheory.FiniteType
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # The rank series of a graded tensor product
@@ -34,6 +36,8 @@ modules are finite and free, the series $\sum_n\operatorname{rank}_k(M_n)t^n$ is
 graded module, tensor product, Hilbert series
 -/
 
+@[expose] public section
+
 universe u v w
 
 open DirectSum TensorProduct Finset
@@ -45,7 +49,8 @@ section
 variable (k : Type u) [CommRing k] (M N : ℕ → Type v) [∀ n, AddCommGroup (M n)]
   [∀ n, Module k (M n)] [∀ n, AddCommGroup (N n)] [∀ n, Module k (N n)]
 
-/-- The piece of degree `n` of the graded tensor product: $\bigoplus_{i+j=n}M_i\otimes_kN_j$. -/
+/-- The piece of degree `n` of the graded tensor product: $\bigoplus_{i+j=n}M_i\otimes_kN_j$.  An
+abbreviation, so that the module structure of a direct sum applies. -/
 abbrev tensorPiece (n : ℕ) : Type v :=
   ⨁ p : antidiagonal n, M p.1.1 ⊗[k] N p.1.2
 

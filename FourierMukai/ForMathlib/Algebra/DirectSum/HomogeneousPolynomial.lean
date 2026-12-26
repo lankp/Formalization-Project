@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.MvPolynomial.Commute
-import Mathlib.Algebra.DirectSum.Module
-import Mathlib.Algebra.GradedMulAction
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
+module
+
+public import FourierMukai.ForMathlib.Algebra.MvPolynomial.Commute
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Algebra.GradedMulAction
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 
 /-!
 # Graded modules over a polynomial ring with variables of a given degree
@@ -30,6 +32,8 @@ which raise degrees by `d`.  Then `V` is a graded module over the polynomial rin
 graded module, polynomial ring, homogeneous element
 -/
 
+public section
+
 open MvPolynomial
 
 namespace DirectSum
@@ -41,7 +45,7 @@ lemma of_apply_self_of_mem_range {n : ℤ} {v : ⨁ n, V n} (hv : v ∈ LinearMa
   obtain ⟨x, rfl⟩ := hv
   rw [lof_eq_of, of_eq_same]
 
-lemma apply_eq_zero_of_mem_range {m n : ℤ} (h : n ≠ m) {v : ⨁ n, V n}
+private lemma apply_eq_zero_of_mem_range {m n : ℤ} (h : n ≠ m) {v : ⨁ n, V n}
     (hv : v ∈ LinearMap.range (lof A ℤ V m)) : v n = 0 := by
   obtain ⟨x, rfl⟩ := hv
   rw [lof_eq_of, of_eq_of_ne _ _ _ h]

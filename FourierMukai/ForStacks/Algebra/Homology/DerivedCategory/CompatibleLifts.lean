@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.CompatibleLifts
-import FourierMukai.ForMathlib.Algebra.Homology.FromSingle
-import StacksFrontier.Algebra.Homology.DerivedCategory.HomToInjectiveSingle
-import StacksFrontier.Algebra.Homology.DerivedCategory.KInjectiveHomotopy
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.CompatibleLifts
+public import FourierMukai.ForMathlib.Algebra.Homology.FromSingle
+public import StacksFrontier.Algebra.Homology.DerivedCategory.HomToInjectiveSingle
+public import StacksFrontier.Algebra.Homology.DerivedCategory.KInjectiveHomotopy
 
 /-!
 # Lifting cocycles through a sequence of K-injective complexes
@@ -21,6 +23,8 @@ Cocycles of `I` on an object `M` lift to some `Gᵣ` up to coboundaries as soon 
 * `CochainComplex.liftsCocycles_of_exists_fac`
 * `CochainComplex.detectsCoboundaries_of_exists_eq_zero`
 -/
+
+public section
 
 open CategoryTheory
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ProjectiveBundleProper
-import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.AffineBase
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ProjectiveBundleProper
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.AffineBase
 
 /-!
 # Morphisms of algebraic spaces that are projective over affine schemes
@@ -30,7 +32,7 @@ projective bundle of a quasi-coherent module of finite type is such a morphism (
 * [Stacks, Tags 01W8, 01WB, 01WE, 01WF and 084B]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open Stacks.AlgebraicGeometry.RelativeProjQcohSheaf

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+module
+
+public import FourierMukai.IntegralTransform.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
 
 /-!
 # Tor-independent squares and the faces of the base-change cube
@@ -26,6 +28,8 @@ change.  It holds definitions only; their API is in
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 * [Stacks, Tag 08IP]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

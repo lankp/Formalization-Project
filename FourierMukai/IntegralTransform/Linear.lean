@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Linear
-import FourierMukai.IntegralTransform.Basic
+module
+
+public import FourierMukai.AlgebraicSpace.Linear
+public import FourierMukai.IntegralTransform.Basic
 
 /-!
 # Integral transforms of algebraic spaces over a ring are linear
@@ -20,7 +22,7 @@ the linear structures `AlgebraicGeometry.Space.modulesLinearOver`.
   `Y₁ ×_Z Y₂`.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

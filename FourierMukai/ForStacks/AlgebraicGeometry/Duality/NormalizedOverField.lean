@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.FunctionField
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.ClosedImmersionNormalizedStalk
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.NormalizedDualizingComplexNagataCharts
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.RegularShiftedInvertible
-import StacksFrontier.AlgebraicGeometry.Duality.NormalizedOnOpensOfShriek
-import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImageFTS.DualizingModuleOverFieldNagata
-import StacksFrontier.RingTheory.Dualizing.NormalizedSingleSelfField
+module
+
+public import Mathlib.AlgebraicGeometry.FunctionField
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.ClosedImmersionNormalizedStalk
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.NormalizedDualizingComplexNagataCharts
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.RegularShiftedInvertible
+public import StacksFrontier.AlgebraicGeometry.Duality.NormalizedOnOpensOfShriek
+public import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImageFTS.DualizingModuleOverFieldNagata
+public import StacksFrontier.RingTheory.Dualizing.NormalizedSingleSelfField
 
 /-!
 # The dualizing complex of a scheme over a field is normalized at the closed points
@@ -28,7 +30,7 @@ normalized dualizing complex of $\mathcal{O}_{X,x}$.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 0AWJ, 0AWL.
 -/
 
-noncomputable section
+public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
 

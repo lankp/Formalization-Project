@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.ObjectProperty.Basic
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+module
+
+public import Mathlib.CategoryTheory.ObjectProperty.Basic
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Natural transformations given on the summands of all objects
@@ -28,7 +30,7 @@ extends to one and only one natural transformation `F ⟶ G`.
   components at the objects of `P`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory
 

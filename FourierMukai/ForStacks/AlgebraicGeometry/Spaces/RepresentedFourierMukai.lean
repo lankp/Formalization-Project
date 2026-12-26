@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDerivedPushforward
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.Composition
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedQuasiCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RepresentedDerivedPullbackComparisonConstruction
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedBaseChange
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDerivedPushforward
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.Composition
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedQuasiCoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RepresentedDerivedPullbackComparisonConstruction
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedBaseChange
 
 /-!
 # Fourier–Mukai functors of schemes and of the algebraic spaces they represent
@@ -33,7 +35,7 @@ functor `R(h_q)_*(L(h_p)^*(-) ⊗^L ε^*K)`.
 * [Stacks Project, Tag 08GH](https://stacks.math.columbia.edu/tag/08GH)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.DerivedTensor.RingedSite
 open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces
@@ -47,8 +49,8 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-/-- `Lp^*(-) ⊗^L K : D_qc(T₁) ⥤ D_qc(W)`, for a morphism of schemes `p : W ⟶ T₁` and
-`K ∈ D_qc(W)` ([Stacks, Tag 08DW], [Stacks, Tag 08DX]). -/
+/-- `Lp^*(-) ⊗^L K : D_qc(X) ⥤ D_qc(Y)`, for a morphism of schemes `p : Y ⟶ X` and
+`K ∈ D_qc(Y)` ([Stacks, Tag 08DW], [Stacks, Tag 08DX]). -/
 def quasicoherentDerivedPullbackTensor {X Y : Scheme.{u}} (p : Y ⟶ X)
     (K : DerivedCategory Y.Modules) (hK : Stacks.Duality.derivedQuasiCoherent Y K) :
     Stacks.Duality.quasiCoherentDerivedCategory X ⥤

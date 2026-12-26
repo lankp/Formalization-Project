@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedFunctors
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullback
-import FourierMukai.ForStacks.Homology.KFlat.NatTransCommShift
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedFunctors
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullback
+public import FourierMukai.ForStacks.Homology.KFlat.NatTransCommShift
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
 
 /-!
 # The derived pullback between affine schemes, and shifts
@@ -25,6 +27,8 @@ morphisms to the pullback and to the extension of scalars of complexes (AxiomMat
 
 * [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -76,10 +80,12 @@ def specDerivedTildeFactors (A : CommRingCat.{u}) :
     DerivedCategory.Q ⋙ specDerivedTilde A ⟶ specTildeComplex A ⋙ DerivedCategory.Q :=
   (specTilde A).mapDerivedCategoryFactors.hom
 
+/-- The comparison of `M ↦ M~` on complexes with its derived functor commutes with the shifts. -/
 instance instCommShiftSpecDerivedTildeFactors (A : CommRingCat.{u}) :
     NatTrans.CommShift (specDerivedTildeFactors A) ℤ :=
   inferInstanceAs (NatTrans.CommShift (specTilde A).mapDerivedCategoryFactors.hom ℤ)
 
+/-- The comparison of `M ↦ M~` on complexes with its derived functor is an isomorphism. -/
 instance instIsIsoSpecDerivedTildeFactors (A : CommRingCat.{u}) :
     IsIso (specDerivedTildeFactors A) :=
   (specTilde A).mapDerivedCategoryFactors.isIso_hom
@@ -107,6 +113,7 @@ def specPullbackComplex :
     CochainComplex (SpecModules A) ℤ ⥤ CochainComplex (SpecModules B) ℤ :=
   (Scheme.Modules.pullback (Spec.map φ)).mapHomologicalComplex (ComplexShape.up ℤ)
 
+/-- The termwise pullback of complexes along `Spec φ` commutes with the shifts. -/
 instance instCommShiftSpecPullbackComplex : (specPullbackComplex φ).CommShift ℤ :=
   inferInstanceAs (((Scheme.Modules.pullback (Spec.map φ)).mapHomologicalComplex
     (ComplexShape.up ℤ)).CommShift ℤ)
@@ -117,6 +124,7 @@ def specDerivedPullbackToComplex :
     DerivedCategory.Q ⋙ specDerivedPullback φ ⟶ specPullbackComplex φ ⋙ DerivedCategory.Q :=
   derivedPullbackComplexComparison (Spec.map φ).toLRSHom.toShHom
 
+/-- The morphism from the derived pullback to the termwise pullback commutes with the shifts. -/
 instance instCommShiftSpecDerivedPullbackToComplex :
     NatTrans.CommShift (specDerivedPullbackToComplex φ) ℤ :=
   instCommShiftDerivedPullbackComplexComparison (Spec.map φ).toLRSHom.toShHom
@@ -128,6 +136,8 @@ def specTildePullbackComplexIso : specTildeComplex A ⋙ specPullbackComplex φ 
       specTildeComplex B :=
   tildePullbackComplexIso A B φ
 
+/-- The isomorphism from the termwise pullback of `K~` to $(B \otimes_A K)^\sim$ commutes with the
+shifts. -/
 instance instCommShiftSpecTildePullbackComplexIsoHom :
     NatTrans.CommShift (specTildePullbackComplexIso φ).hom ℤ :=
   instCommShiftTildePullbackComplexIsoHom φ

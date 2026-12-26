@@ -15,8 +15,8 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 -- The recollement of an open subspace (`FourierMukaiExamples/Recollement/OpenImmersion.lean`)
 #print axioms FourierMukai.Examples.exists_recollement_openSubspace
 #print axioms FourierMukai.Examples.hasGluingSetupModel_openSubspace
-#print axioms FourierMukai.Examples.exists_isOpen_nonempty_compl_nonempty_intObject
-#print axioms FourierMukai.Examples.isNoetherianSpace_intObject
+#print axioms FourierMukai.Examples.exists_isOpen_nonempty_compl_nonempty_specInt
+#print axioms FourierMukai.Examples.isNoetherianSpace_specInt
 -- Kernels of equivalences (`FourierMukaiExamples/Kernels/Equivalence.lean`)
 #print axioms FourierMukai.Examples.isRelPerfOver_of_isFourierMukaiKernel
 #print axioms FourierMukai.Examples.isRelPerfOver_rightAdjointKernel_of_isFourierMukaiKernel
@@ -60,7 +60,7 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.isEmpty_dbCohMap_pull_exchange_iso
 -- The square of two open subspaces (`FourierMukaiExamples/Recollement/DistinguishedSquare.lean`)
 #print axioms FourierMukai.Examples.isElementaryDistinguishedSquare_of_union_eq_univ
-#print axioms FourierMukai.Examples.exists_isOpen_union_eq_univ_intObject
+#print axioms FourierMukai.Examples.exists_isOpen_union_eq_univ_specInt
 -- Hypersurfaces (`FourierMukaiExamples/Schemes/Hypersurfaces.lean`)
 #print axioms FourierMukai.Examples.torIndependent_of_ker_eq_span_singleton
 #print axioms FourierMukai.Examples.torIndependent_specMap_of_ker_eq_span_singleton
@@ -133,7 +133,7 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.fibreTransform_structureObj
 #print axioms FourierMukai.Examples.exists_not_isZero_and_isWeaklyApproximable_and_isCoherent_dqcZ
 -- `FourierMukaiExamples/AlgebraicSpace/Coherence.lean`
-#print axioms FourierMukai.Examples.dbCohH_of_isZero
+#print axioms FourierMukai.Examples.derivedCategoryBBounded_coh_of_isZero
 #print axioms FourierMukai.Examples.dplusCoh_of_isZero
 #print axioms FourierMukai.Examples.hasEtaleLocalProperty_baseSpace
 #print axioms FourierMukai.Examples.coherence_etaleLocal_nonVacuity
@@ -247,7 +247,6 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
   FourierMukai.Examples.dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable
 #print axioms FourierMukai.Examples.tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity
 -- `FourierMukaiExamples/RelativelyPerfect/IdentityMorphism.lean`
-#print axioms FourierMukai.Examples.isRelativelyPerfect_id_structureDerived
 #print axioms FourierMukai.Examples.id_properties
 #print axioms FourierMukai.Examples.nonVacuity_isRelativelyPerfect
 -- `FourierMukaiExamples/RelativelyQuasiPerfect/Adjoint.lean`
@@ -312,6 +311,9 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.nonVacuity_detectsBelowUniformly
 #print axioms FourierMukai.Examples.nonVacuity_tStructureEquivalent_of_detectsBelowUniformly
 #print axioms FourierMukai.Examples.quasiCoherentSupported_compactlyGenerated_nonVacuity
+-- `FourierMukaiExamples/AlgebraicSpace/SupportedScheme.lean`
+#print axioms FourierMukai.Examples.derivedQuasiCoherent_compactlyGenerated_nonVacuity
+#print axioms FourierMukai.Examples.quasiCoherentSupportedEquivalence_generator_nonVacuity
 -- `FourierMukaiExamples/BaseChange/BoundedCoherent.lean`
 #print axioms FourierMukai.Examples.nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom
 #print axioms FourierMukai.Examples.nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh
@@ -323,6 +325,7 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.nonVacuity_fibreTransform_preserves_dbCoh_and_perf
 -- `FourierMukaiExamples/BaseChange/Cube.lean`
 #print axioms FourierMukai.Examples.isIso_beta_app_of_isFlat_nonVacuity
+#print axioms FourierMukai.Examples.isFMCubeSetup_constFMCube
 -- `FourierMukaiExamples/BaseChange/ResidueFields.lean`
 #print axioms FourierMukai.Examples.perf_iff_forall_dbCoh_tensorObj_push_residueRep_nonVacuity
 -- `FourierMukaiExamples/BaseChange/UpperShriek.lean`
@@ -333,6 +336,8 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.isCompactAb_zero
 -- `FourierMukaiExamples/CategoricalPreliminaries/EssentiallyDense.lean`
 #print axioms FourierMukai.Examples.isEssentiallyDense_id
+-- `FourierMukaiExamples/CategoricalPreliminaries/KProjectiveResolution.lean`
+#print axioms FourierMukai.Examples.nonempty_kProjectiveResolution_singleFunctor
 -- `FourierMukaiExamples/CategoricalPreliminaries/TwoCategory.lean`
 #print axioms FourierMukai.Examples.nonempty_transadjunction_transequivalence_id_catWithTranslation
 #print axioms FourierMukai.Examples.isAdjunctionInTrans_id
@@ -405,3 +410,32 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity
 #print axioms FourierMukai.Examples.push_of_isOpenImmersion_nonVacuity
 #print axioms FourierMukai.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
+-- Examples of the structures whose constructions are in the library
+-- `FourierMukaiExamples/AlgebraicSpace/CountablyGenerated.lean`
+#print axioms FourierMukai.Examples.isCountablyGenerated_structureSheaf
+-- `FourierMukaiExamples/BaseChange/PullPushData.lean`
+#print axioms FourierMukai.Examples.constTensorPullPushData
+-- `FourierMukaiExamples/CategoricalPreliminaries/SerreTrace.lean`
+#print axioms FourierMukai.Examples.bijective_trace_comp
+#print axioms FourierMukai.Examples.isSerreTrace_homTrace
+-- `FourierMukaiExamples/Mates/DoubleCategory.lean`
+#print axioms FourierMukai.Examples.nonempty_doubleIso_lAdj_rAdj_cat
+#print axioms FourierMukai.Examples.isAdjointTriple_const
+#print axioms FourierMukai.Examples.constPullPseudofunctor
+#print axioms FourierMukai.Examples.mateUnitCounitSquares_id
+#print axioms FourierMukai.Examples.exists_twoCellData_isBicategory
+-- `FourierMukaiExamples/Schemes/TrivialDivisor.lean`
+#print axioms FourierMukai.Examples.isDivisorEmbedding_ι_zero
+-- `FourierMukaiExamples/TateResolution/GradedComplexes.lean`
+#print axioms FourierMukai.Examples.isGradeDifferential_zero
+#print axioms FourierMukai.Examples.isGradeChainMap_id
+#print axioms FourierMukai.Examples.isShortExactPair_id_zero
+#print axioms FourierMukai.Examples.isGradedComplex_zero
+#print axioms FourierMukai.Examples.isGradeQuasiIso_id
+#print axioms FourierMukai.Examples.isCoefficientChange_id
+#print axioms FourierMukai.Examples.isStageDerivation_zero
+#print axioms FourierMukai.Examples.isDualDerivation_zero
+#print axioms FourierMukai.Examples.nonempty_chainEquiv_refl
+-- `FourierMukaiExamples/WeakApproximability/KillingStep.lean`
+#print axioms FourierMukai.Examples.nonempty_killStep_regularModule
+#print axioms FourierMukai.Examples.finiteSums_biprod_regularModule

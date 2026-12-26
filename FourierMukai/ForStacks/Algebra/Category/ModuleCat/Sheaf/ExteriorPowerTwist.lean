@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.LinearAlgebra.ExteriorPower.TensorSymmetricPower
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.AlgebraBundleStalk
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorPowerPresheafModel
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafificationTensor
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricPowerPresheafModel
+module
+
+public import FourierMukai.ForStacks.LinearAlgebra.ExteriorPower.TensorSymmetricPower
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.AlgebraBundleStalk
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorPowerPresheafModel
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafificationTensor
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricPowerPresheafModel
 
 /-!
 # Exterior powers of the twist by an invertible sheaf
@@ -29,6 +31,8 @@ Let `O` be a sheaf of commutative rings on a site, `F` a sheaf of `O`-modules an
 * `SheafOfModules.nonempty_exteriorPower_sheafTensor_iso`: the isomorphism
   `⋀ⁿ(F ⊗ L) ≅ ⋀ⁿ F ⊗ Symⁿ L`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite CategoryTheory.Sheaf
 
@@ -124,7 +128,7 @@ theorem bijective_extPowTensorHom_app (X : Cᵒᵖ)
   have h : Function.Bijective (extPowTensorApp F G n X) :=
     (extPowTensorSymPowSections F G n X).bijective.comp
       ((exteriorPower.bijective_tensorToTensorSymmetricPower e n).comp
-        ((exteriorPower.bijective_map n (tensorObjSections F G X)).comp
+        ((exteriorPower.mapEquiv (tensorObjSections F G X) n).bijective.comp
           (extPowSections n (tensorObj F G) X).bijective))
   exact h
 

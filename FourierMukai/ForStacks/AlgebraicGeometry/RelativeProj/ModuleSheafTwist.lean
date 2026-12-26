@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.ModuleHomGlue
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjTwistDegreeOneCover.ModuleTwist
-import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.DegreeOneGeneration
-import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.Invertible
-import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjModuleSheafShiftedSum
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.ModuleHomGlue
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjTwistDegreeOneCover.ModuleTwist
+public import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.DegreeOneGeneration
+public import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.Invertible
+public import StacksFrontier.Topology.Sheaves.Modules.ModuleGlueing.RelativeProjModuleSheafShiftedSum
 
 /-!
 # Twists of the sheaf of a graded module on the relative `Proj`
@@ -43,6 +45,8 @@ AxiomMath's `sectionModuleShiftLinearMap`.
 * [Stacks Project, Tag 01MT](https://stacks.math.columbia.edu/tag/01MT)
 * [Stacks Project, Tag 01O7](https://stacks.math.columbia.edu/tag/01O7)
 -/
+
+@[expose] public section
 
 universe u
 

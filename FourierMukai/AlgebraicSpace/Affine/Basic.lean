@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Categories
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedModuleComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SiteEquivalenceTransport
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
+module
+
+public import FourierMukai.AlgebraicSpace.Categories
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedModuleComparison
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SiteEquivalenceTransport
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
 
 /-!
 # The affine algebraic space `Spec R` and the functor `Φ : D(R) ⥤ D(𝒪_{Spec R})`
@@ -49,7 +51,7 @@ additive and preserving finite colimits; both are proved here.  That it preserve
 `AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated` (Stacks 06Z0).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

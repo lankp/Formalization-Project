@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ExtensionBarResolution
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.ExtendScalarsBaseChange
-import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Monoidal.Tor
+module
+
+public import FourierMukai.CompleteIntersection.ExtensionBarResolution
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.ExtendScalarsBaseChange
+public import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Monoidal.Tor
 
 /-!
 # The cohomology of the base change of the diagonal bimodule and Tor
@@ -37,6 +39,8 @@ computing $\mathcal T_{R/A}$.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -235,11 +239,6 @@ augmentation of the tensored bar complex and the isomorphism
 @[paper Lan26l "rmk:bar_notation" "(degree zero)"]
 def diagonalBaseChangeHomologyZeroIso :
     (DerivedCategory.homologyFunctor _ 0).obj (diagonalBaseChange P) ≅ diagonalModule k R :=
-  haveI : Limits.PreservesFiniteColimits (extendScalars.{u, u, u} (extensionTensorMap P)) :=
-    haveI : Limits.PreservesColimitsOfSize.{0, 0}
-        (extendScalars.{u, u, u} (extensionTensorMap P)) :=
-      (extendRestrictScalarsAdj.{u, u, u} (extensionTensorMap P)).leftAdjoint_preservesColimits
-    Limits.PreservesColimitsOfSize.preservesFiniteColimits _
   diagonalBaseChangeHomologyIsoBarComplex P 0 ≪≫
     asIso ((diagonalBarResolution k P.Ring).homologyZeroToObj
       (extendScalars.{u, u, u} (extensionTensorMap P))) ≪≫
@@ -256,9 +255,7 @@ lemma diagonalBaseChangeHomologyZeroIso_hom :
 
 /-- For an extension `A → R` of `k`-algebras with `A` and `R` projective over `k`, the
 cohomology of $\mathcal T_{R/A}$ in degree `-n`, as an `A`-module through the first factor, is
-$\operatorname{Tor}^A_n(R, R)$: the two-sided bar resolution of `A` tensored over its right
-action with `R` is a resolution of `R` by projective `A`-modules, and tensoring it over `A`
-with `R` gives the complex that computes $\mathcal T_{R/A}$. -/
+$\operatorname{Tor}^A_n(R, R)$. -/
 def diagonalBaseChangeHomologyIsoTor (n : ℕ) :
     (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R))).obj
         ((DerivedCategory.homologyFunctor _ (-(n : ℤ))).obj (diagonalBaseChange P)) ≅

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+module
+
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # The lift of a functor to a full subcategory
@@ -21,6 +23,8 @@ the isomorphism `P.liftCompιIso F hF` that says so are identities.
 
 full subcategory, object property
 -/
+
+public section
 
 namespace CategoryTheory.ObjectProperty
 

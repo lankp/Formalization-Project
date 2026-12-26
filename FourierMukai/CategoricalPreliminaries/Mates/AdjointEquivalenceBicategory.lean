@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
-import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
-import FourierMukai.CategoricalPreliminaries.Defs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
+public import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
+public import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # Adjoint equivalences in an arbitrary 2-category, and in `Triang`
@@ -131,7 +133,7 @@ theorem representablyFullyFaithful_left_iff_isIso_unit
     have : IsIso (adj.unit ≫ (λ_ (f ≫ g)).inv) := IsIso.of_isIso_comp_left (λ_ (𝟙 a)).hom _
     exact IsIso.of_isIso_comp_right adj.unit (λ_ (f ≫ g)).inv
   · intro _ d
-    have : ∀ x, IsIso ((postcompAdjunction adj d).unit.app x) := fun x =>
+    have : ∀ x, IsIso ((postcompAdjunction adj d).unit.app x) := fun x ↦
       inferInstanceAs (IsIso ((ρ_ x).inv ≫ x ◁ adj.unit ≫ (α_ x f g).inv))
     have : IsIso (postcompAdjunction adj d).unit := NatIso.isIso_of_isIso_app _
     exact ⟨(postcompAdjunction adj d).fullyFaithfulLOfIsIsoUnit.full,
@@ -154,7 +156,7 @@ theorem representablyFullyFaithful_right_iff_isIso_counit
     have : IsIso (adj.counit ≫ (λ_ (𝟙 b)).inv) := IsIso.of_isIso_comp_left (λ_ (g ≫ f)).hom _
     exact IsIso.of_isIso_comp_right adj.counit (λ_ (𝟙 b)).inv
   · intro _ d
-    have : ∀ y, IsIso ((postcompAdjunction adj d).counit.app y) := fun y =>
+    have : ∀ y, IsIso ((postcompAdjunction adj d).counit.app y) := fun y ↦
       inferInstanceAs (IsIso ((α_ y g f).hom ≫ y ◁ adj.counit ≫ (ρ_ y).hom))
     have : IsIso (postcompAdjunction adj d).counit := NatIso.isIso_of_isIso_app _
     exact ⟨(postcompAdjunction adj d).fullyFaithfulROfIsIsoCounit.full,
@@ -183,16 +185,10 @@ instance {f' : a ⟶ b} (adj : CategoryTheory.Bicategory.Adjunction f g)
 theorem unit_comp_leftComparison_whiskerRight {f' : a ⟶ b}
     (adj : CategoryTheory.Bicategory.Adjunction f g)
     (adj' : CategoryTheory.Bicategory.Adjunction f' g) :
-    adj'.unit ≫ leftComparison adj adj' ▷ g = adj.unit :=
-  calc adj'.unit ≫ leftComparison adj adj' ▷ g
-      = 𝟙 _ ⊗≫ (𝟙 a ◁ adj'.unit ≫ adj.unit ▷ (f' ≫ g)) ⊗≫ f ◁ adj'.counit ▷ g ⊗≫ 𝟙 _ := by
-        rw [leftComparison]; bicategory
-    _ = 𝟙 _ ⊗≫ (adj.unit ▷ 𝟙 a ≫ (f ≫ g) ◁ adj'.unit) ⊗≫ f ◁ adj'.counit ▷ g ⊗≫ 𝟙 _ := by
-        rw [whisker_exchange]
-    _ = adj.unit ⊗≫ f ◁ rightZigzag adj'.unit adj'.counit ⊗≫ 𝟙 _ := by
-        bicategory
-    _ = adj.unit := by
-        rw [adj'.right_triangle]; bicategory
+    adj'.unit ≫ leftComparison adj adj' ▷ g = adj.unit := by
+  rw [← unit_comp_whiskerLeft_conjugateEquiv adj adj', leftComparison_eq_conjugateEquiv_symm,
+    Equiv.apply_symm_apply]
+  simp
 
 /-- The counit formula for `leftComparison`: `ε' = ε ∘ (gδ)`. -/
 theorem whiskerLeft_leftComparison_comp_counit {f' : a ⟶ b}
@@ -228,22 +224,27 @@ theorem isIso_unit_counit_of_isEquivalence_left
     exact IsIso.of_isIso_comp_right adj.unit (f ◁ unitsComparison adj adj')
   · rw [← h₂]; infer_instance
 
+/-- An equivalence has a left adjoint quasi-inverse: an adjunction `f' ⊣ f` whose unit and counit
+are isomorphisms (Riehl, Corollary 4.3.6 and Remark 4.3.9; Mathlib's
+`Bicategory.Equivalence.mkOfAdjointifyCounit`). -/
+theorem IsEquivalence.exists_leftAdjoint {a b : B} {f : a ⟶ b} (hf : IsEquivalence f) :
+    ∃ (f' : b ⟶ a) (adj : f' ⊣ f), IsIso adj.unit ∧ IsIso adj.counit := by
+  obtain ⟨f', ⟨η⟩, ⟨ε⟩⟩ := hf
+  exact ⟨f', (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).adj,
+    inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).unit.hom),
+    inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).counit.hom)⟩
+
 /-- (2) ⇒ (4) of Lemma-Definition 7.10: if `g` is an equivalence, the unit and counit of any
 adjunction `f ⊣ g` are isomorphisms. -/
 theorem isIso_unit_counit_of_isEquivalence_right
     (adj : CategoryTheory.Bicategory.Adjunction f g) (hg : IsEquivalence g) :
     IsIso adj.unit ∧ IsIso adj.counit := by
-  obtain ⟨f', ⟨η⟩, ⟨ε⟩⟩ := hg
-  let e := Equivalence.mkOfAdjointifyCounit ε.symm η.symm
-  let adj' : CategoryTheory.Bicategory.Adjunction f' g := e.adj
-  have hu : IsIso adj'.unit := inferInstanceAs (IsIso e.unit.hom)
-  have hc : IsIso adj'.counit := inferInstanceAs (IsIso e.counit.hom)
+  obtain ⟨f', adj', _, _⟩ := hg.exists_leftAdjoint
   have h₁ := unit_comp_leftComparison_whiskerRight adj adj'
   have h₂ := whiskerLeft_leftComparison_comp_counit adj adj'
-  refine ⟨?_, ?_⟩
-  · rw [← h₁]; infer_instance
-  · have : IsIso (g ◁ leftComparison adj adj' ≫ adj.counit) := by rw [h₂]; exact hc
-    exact IsIso.of_isIso_comp_left (g ◁ leftComparison adj adj') adj.counit
+  refine ⟨by rw [← h₁]; infer_instance, ?_⟩
+  have : IsIso (g ◁ leftComparison adj adj' ≫ adj.counit) := by rw [h₂]; infer_instance
+  exact IsIso.of_isIso_comp_left (g ◁ leftComparison adj adj') adj.counit
 
 /-- **Lemma-Definition 7.10** (`def:adj_equiv`) in an arbitrary bicategory `𝒯`.  For an
 adjunction `f ⊣ g` with unit `η` and counit `ε`, the following are equivalent:
@@ -264,8 +265,8 @@ theorem adjunction_isEquivalence_tfae (adj : CategoryTheory.Bicategory.Adjunctio
       IsIso adj.unit ∧ IsIso adj.counit] := by
   tfae_have 1 → 4 := isIso_unit_counit_of_isEquivalence_left adj
   tfae_have 2 → 4 := isIso_unit_counit_of_isEquivalence_right adj
-  tfae_have 4 → 1 := fun ⟨_, _⟩ => ⟨g, ⟨asIso adj.unit⟩, ⟨asIso adj.counit⟩⟩
-  tfae_have 4 → 2 := fun ⟨_, _⟩ => ⟨f, ⟨(asIso adj.counit).symm⟩, ⟨(asIso adj.unit).symm⟩⟩
+  tfae_have 4 → 1 := fun ⟨_, _⟩ ↦ ⟨g, ⟨asIso adj.unit⟩, ⟨asIso adj.counit⟩⟩
+  tfae_have 4 → 2 := fun ⟨_, _⟩ ↦ ⟨f, ⟨(asIso adj.counit).symm⟩, ⟨(asIso adj.unit).symm⟩⟩
   tfae_have 3 ↔ 4 := by
     rw [representablyFullyFaithful_left_iff_isIso_unit adj,
       representablyFullyFaithful_right_iff_isIso_counit adj]
@@ -295,7 +296,7 @@ The statement holds in any bicategory, in particular in a $2$-category. -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos1"]
 theorem isIso_conjugateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : l₂ ⟶ l₁) :
     IsIso (conjugateEquiv adj₁ adj₂ α) ↔ IsIso α :=
-  ⟨fun _ => conjugateEquiv_of_iso adj₁ adj₂ α, fun _ => inferInstance⟩
+  ⟨fun _ ↦ conjugateEquiv_of_iso adj₁ adj₂ α, fun _ ↦ inferInstance⟩
 
 /-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos1`) in a bicategory, the
 formula `\overline{α⁻¹} = \overline{α}⁻¹`: the conjugate of the inverse of an isomorphism is the
@@ -392,19 +393,9 @@ The statement holds in any bicategory, in particular in a $2$-category. -/
 theorem isIso_mateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
     [IsIso adj₁.unit] [IsIso adj₁.counit] [IsIso adj₂.unit] [IsIso adj₂.counit] :
     IsIso (mateEquiv adj₁ adj₂ α) ↔ IsIso α :=
-  ⟨fun _ => by
+  ⟨fun _ ↦ by
     rw [← (mateEquiv adj₁ adj₂).symm_apply_apply α]
-    exact isIso_mateEquiv_symm adj₁ adj₂ _, fun _ => isIso_mateEquiv adj₁ adj₂ α⟩
-
-/-- An equivalence has a left adjoint quasi-inverse: an adjunction `f' ⊣ f` whose unit and counit
-are isomorphisms (Riehl, Corollary 4.3.6 and Remark 4.3.9; Mathlib's
-`Bicategory.Equivalence.mkOfAdjointifyCounit`). -/
-theorem IsEquivalence.exists_leftAdjoint {a b : B} {f : a ⟶ b} (hf : IsEquivalence f) :
-    ∃ (f' : b ⟶ a) (adj : f' ⊣ f), IsIso adj.unit ∧ IsIso adj.counit := by
-  obtain ⟨f', ⟨η⟩, ⟨ε⟩⟩ := hf
-  exact ⟨f', (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).adj,
-    inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).unit.hom),
-    inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).counit.hom)⟩
+    exact isIso_mateEquiv_symm adj₁ adj₂ _, fun _ ↦ isIso_mateEquiv adj₁ adj₂ α⟩
 
 /-- **Lemma 7.11(3)** (`lem:when_mate_correspondence_preserves_isos3`) in a bicategory: if `g` and
 `h` (GL26's `H` and `K`) are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and only if its

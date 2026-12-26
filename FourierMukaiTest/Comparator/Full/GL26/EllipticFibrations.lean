@@ -35,7 +35,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- The isomorphism between two cones of a morphism of a pretriangulated category. -/
 private noncomputable def coneIso {C : Type*} [Category* C] [HasZeroObject C]
@@ -66,7 +65,7 @@ theorem ex_elliptic_fibrations {k : Type u} [Field k] (hk : B.Contains (Spec (.o
     (hf : IsGenusOneCurve f)
     (hω : SheafOfModules.IsTrivial Y.presheaf Y.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f)) :
-    IsEllipticFibration hZ (pullback.snd (Examples.overFieldHom hS hk σ f)
+    IsEllipticFibration (pullback.snd (Examples.overFieldHom hS hk σ f)
       (Examples.overFieldHom hS hk σ f)) :=
   have : IsProper (Y := Spec (.of k))
       ((BigFppfOver.toScheme B S hS).map (Examples.overFieldSiteHom hS hk σ f)) := ‹IsProper f›
@@ -89,14 +88,14 @@ theorem ex_elliptic_fibrations_fibres {k : Type u} [Field k] {Y : Scheme.{u}}
 /-- **Example 11.3** for self-products, by
 `FourierMukai.Examples.Elliptic.IsEllipticFibration.pullback_snd_self`. -/
 theorem ex_elliptic_fibrations_self_product {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hf : IsEllipticFibration hZ f) : IsEllipticFibration hZ (pullback.snd f f) :=
+    (hf : IsEllipticFibration f) : IsEllipticFibration (pullback.snd f f) :=
   hf.pullback_snd_self
 
 /-- **Example 11.3** for products, by `FourierMukai.Examples.Elliptic.isEllipticFibration_pullback`.
 -/
 theorem ex_elliptic_fibrations_product {S' X Y : AlgebraicSpaces B S hS} {g : X ⟶ S'} {f : Y ⟶ S'}
-    (hg : IsEllipticFibration hZ g) (hf : IsEllipticFibration hZ f) :
-    IsEllipticFibration hZ (pullback.fst g f) ∧ IsEllipticFibration hZ (pullback.snd g f) :=
+    (hg : IsEllipticFibration g) (hf : IsEllipticFibration f) :
+    IsEllipticFibration (pullback.fst g f) ∧ IsEllipticFibration (pullback.snd g f) :=
   isEllipticFibration_pullback hg hf
 
 /-- **Proposition 11.4**, by

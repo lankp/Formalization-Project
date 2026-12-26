@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Skyscraper
-import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk
+module
+
+public import FourierMukai.CompleteIntersection.Skyscraper
+public import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk
 
 /-!
 # The stalk of the skyscraper sheaf at a closed point
@@ -32,6 +34,8 @@ corresponding to $1$.
 
 * [Lan26l], Lemma 3.1
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 open Stacks.ModuleSkyscraper (modulesStalkFunctor)

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBimodule
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssocShift
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorLeftAction
-import Mathlib.Algebra.Category.Ring.Constructions
-import Mathlib.RingTheory.RingHom.Flat
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBimodule
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssocShift
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorLeftAction
+public import Mathlib.Algebra.Category.Ring.Constructions
+public import Mathlib.RingTheory.RingHom.Flat
 
 /-!
 # Composition of bimodules and associativity of the tensor product over the right action
@@ -37,6 +39,8 @@ product with `M` is the functor `bimoduleTensor` of [Lan26l, Notation 4.1].
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory CochainComplex.ExtendScalars
 
@@ -78,23 +82,35 @@ def tripleRight : B ⊗[k] C →ₐ[k] A ⊗[k] (B ⊗[k] C) :=
 def tripleOuter : A ⊗[k] C →ₐ[k] A ⊗[k] (B ⊗[k] C) :=
   Algebra.TensorProduct.map (AlgHom.id k A) Algebra.TensorProduct.includeRight
 
+@[simp]
+lemma tripleLeft_tmul (a : A) (b : B) : tripleLeft k A B C (a ⊗ₜ[k] b) = a ⊗ₜ[k] (b ⊗ₜ[k] 1) :=
+  rfl
+
+@[simp]
+lemma tripleRight_apply (x : B ⊗[k] C) : tripleRight k A B C x = 1 ⊗ₜ[k] x :=
+  rfl
+
+@[simp]
+lemma tripleOuter_tmul (a : A) (c : C) : tripleOuter k A B C (a ⊗ₜ[k] c) = a ⊗ₜ[k] (1 ⊗ₜ[k] c) :=
+  rfl
+
 lemma tripleLeft_comp_includeLeft :
     (tripleLeft k A B C).toRingHom.comp (inl A B) =
       (tripleOuter k A B C).toRingHom.comp (inl A C) := by
   ext a
-  simp [tripleLeft, tripleOuter]
+  simp
 
 lemma tripleOuter_comp_includeRight :
     (tripleOuter k A B C).toRingHom.comp (inr A C) =
       (tripleRight k A B C).toRingHom.comp (inr B C) := by
   ext c
-  simp [tripleRight, tripleOuter]
+  simp
 
 lemma tripleRight_comp_includeLeft :
     (tripleRight k A B C).toRingHom.comp (inl B C) =
       (tripleLeft k A B C).toRingHom.comp (inr A B) := by
   ext b
-  simp [tripleRight, tripleLeft]
+  simp
 
 /-- The ring `A ⊗[k] B ⊗[k] C` is the pushout of `A ⊗[k] B` and `B ⊗[k] C` over `B`. -/
 lemma isPushout_tripleTensor :
@@ -133,29 +149,29 @@ lemma flat_tripleRight [Module.Flat k A] : (tripleRight k A B C).toRingHom.Flat 
 
 /-! ### Derived tensor products -/
 
-/-- The derived tensor product `(P, M) ↦ P ⊗ᴸ_B M` from `D(A ⊗[k] B) × D(B)` to `D(A)`. -/
+/-- The derived tensor product `(P, M) ↦ P ⊗ᴸ_B M` from `D(A ⊗[k] B) × D(B)` to `D(A)`.  An
+abbreviation, so that the compatibility of `derivedRestrictTensor` with the shifts in both variables
+applies. -/
 abbrev algebraTensor :
     DerivedCategory (ModuleCat.{u} (A ⊗[k] B)) ⥤ DerivedCategory (ModuleCat.{u} B) ⥤
       DerivedCategory (ModuleCat.{u} A) :=
   derivedRestrictTensor (inl A B) (inr A B)
 
-lemma algebraTensor_self (R : Type u) [CommRing R] [Algebra k R] :
-    algebraTensor k R R = bimoduleTensor k R :=
-  rfl
-
 /-- The derived tensor product `P ⊗ᴸ_B Q` of bimodules, from `D(A ⊗[k] B) × D(B ⊗[k] C)` to
 `D(A ⊗[k] C)`: the derived tensor product over `A ⊗[k] B ⊗[k] C` of the derived extensions of
 scalars of `P` along `a ⊗ b ↦ a ⊗ b ⊗ 1` and of `Q` along `b ⊗ c ↦ 1 ⊗ b ⊗ c`, with scalars
-restricted along `a ⊗ c ↦ a ⊗ 1 ⊗ c`. -/
+restricted along `a ⊗ c ↦ a ⊗ 1 ⊗ c`.  An abbreviation, so that the compatibility of
+`derivedBimoduleComp` with the shifts in both variables applies. -/
 abbrev bimoduleComposition :
     DerivedCategory (ModuleCat.{u} (A ⊗[k] B)) ⥤ DerivedCategory (ModuleCat.{u} (B ⊗[k] C)) ⥤
       DerivedCategory (ModuleCat.{u} (A ⊗[k] C)) :=
   derivedBimoduleComp (tripleOuter k A B C).toRingHom (tripleLeft k A B C).toRingHom
     (tripleRight k A B C).toRingHom
 
-/-- For complexes `P` of `A ⊗[k] B`-modules and `Q` of `B ⊗[k] C`-modules, the complex of
-`A`-modules `P ⊗_B Q`, formed with the left action of `B` on `Q`, is the complex which computes
-`bimoduleComposition`.  The isomorphism sends `x ⊗ y` to `(1 ⊗ x) ⊗ (1 ⊗ y)`. -/
+/-- For complexes `P` of `A ⊗[k] B`-modules and `Q` of `B ⊗[k] C`-modules, the isomorphism of
+complexes of `A`-modules from `P ⊗_B Q`, formed with the left action of `B` on `Q`, to the underived
+composition `bimoduleComp` of `P` and `Q`, restricted to `A`.  It sends `x ⊗ y` to
+`(1 ⊗ x) ⊗ (1 ⊗ y)`. -/
 def bimoduleCompositionComplexIso (P : CochainComplex (ModuleCat.{u} (A ⊗[k] B)) ℤ)
     (Q : CochainComplex (ModuleCat.{u} (B ⊗[k] C)) ℤ) :
     restrictTensor (inl A B) (inr A B) P (((ModuleCat.restrictScalars.{u, u, u}

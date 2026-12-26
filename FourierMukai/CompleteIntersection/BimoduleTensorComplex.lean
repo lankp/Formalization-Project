@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorUnit
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
-import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorUnit
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
+public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
 
 /-!
 # The tensor product over the right action on complexes
@@ -29,6 +31,8 @@ diagonal bimodule it is the isomorphism `R ⊗ᴸ_R M ≅ M`.
 * `FourierMukai.CompleteIntersection.bimoduleTensorComplexIso_hom_comp_diagonal`: the value at
   the diagonal bimodule.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
 
 /-!
 # The definitions of the regular locus and of the conditions J-0, J-1 and J-2
@@ -27,6 +29,8 @@ in `FourierMukai/AlgebraicSpace/RegularLocus.lean` and
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Definition 3.4.
 * [Stacks] The Stacks Project, Tags 0AH9 and 07R3.
 -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

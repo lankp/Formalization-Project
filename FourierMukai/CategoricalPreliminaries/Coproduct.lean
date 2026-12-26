@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
-import Mathlib.CategoryTheory.Monad.Limits
-import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
-import FourierMukai.CategoricalPreliminaries.Triangulated
+module
+
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
+public import Mathlib.CategoryTheory.Monad.Limits
+public import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
+public import FourierMukai.CategoricalPreliminaries.Triangulated
 
 /-!
 # Lemma 2.3(1): closure of the iso-locus under coproducts and cofactors
@@ -31,7 +33,6 @@ assumption on the index type is needed.
 ## Main results
 
 * `FourierMukai.CategoricalPreliminaries.sigmaComparison_naturality`
-* `FourierMukai.CategoricalPreliminaries.isIso_sigmaMap`
 * `FourierMukai.CategoricalPreliminaries.NatTrans.isClosedUnderIsomorphisms_isIso_app`
 * `FourierMukai.CategoricalPreliminaries.isIso_app_coproduct`
 * `FourierMukai.CategoricalPreliminaries.isIso_of_isIso_sigmaMap`
@@ -40,7 +41,7 @@ assumption on the index type is needed.
   full subcategory is closed under the colimits of the ambient category.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries
 
@@ -56,27 +57,13 @@ coproduct.  Here `sigmaComparison F A` goes from the coproduct of the images to
 the image of the coproduct. -/
 lemma sigmaComparison_naturality {F G : C ⥤ D} (η : F ⟶ G)
     {I : Type w} (A : I → C)
-    [HasCoproduct A] [HasCoproduct fun i => F.obj (A i)]
-    [HasCoproduct fun i => G.obj (A i)] :
+    [HasCoproduct A] [HasCoproduct fun i ↦ F.obj (A i)]
+    [HasCoproduct fun i ↦ G.obj (A i)] :
     sigmaComparison F A ≫ η.app (∐ A) =
-      Limits.Sigma.map (fun i => η.app (A i)) ≫ sigmaComparison G A := by
+      Limits.Sigma.map (fun i ↦ η.app (A i)) ≫ sigmaComparison G A := by
   ext i
   simp only [ι_comp_sigmaComparison_assoc, Sigma.ι_map_assoc,
     ι_comp_sigmaComparison, η.naturality]
-
-/-- A coproduct of isomorphisms is an isomorphism.  Unlike Mathlib's
-`Sigma.map_isIso`, this formulation assumes coproducts only of the two
-families involved, not of every family indexed by the same type. -/
-lemma isIso_sigmaMap {I : Type w} {A B : I → D}
-    [HasCoproduct A] [HasCoproduct B] (f : ∀ i, A i ⟶ B i)
-    [∀ i, IsIso (f i)] : IsIso (Limits.Sigma.map f) := by
-  refine ⟨⟨Limits.Sigma.map (fun i => inv (f i)), ?_, ?_⟩⟩
-  · rw [Limits.Sigma.map_comp_map]
-    simp only [IsIso.hom_inv_id]
-    exact Limits.Sigma.map_id
-  · rw [Limits.Sigma.map_comp_map]
-    simp only [IsIso.inv_hom_id]
-    exact Limits.Sigma.map_id
 
 /-- **Lemma 2.3(1)** (`lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts`), coproduct
 part.  Let `η : F ⟶ G` be a natural transformation and let `A` be an `I`-indexed family.  Assume
@@ -93,7 +80,8 @@ $\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$
 and is closed under $I$-coproducts and $I$-cofactors. (This last thing means if $\coprod_{i\in
 I}A_i$ lies in $\mathcal{A}_\eta$, then so does each $A_i$.)
 
-Only the coproduct in question has to exist and to be preserved, and `D` needs no zero morphisms. -/
+Only the coproduct in question has to exist and to be preserved, and `D` needs no zero morphisms.
+The proof uses Mathlib's `isIso_app_coconePt_of_preservesColimit`. -/
 @[paper GL26 "lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts" "(coproducts)"]
 theorem isIso_app_coproduct {F G : C ⥤ D} (η : F ⟶ G)
     {I : Type w} (A : I → C)
@@ -101,16 +89,9 @@ theorem isIso_app_coproduct {F G : C ⥤ D} (η : F ⟶ G)
     [PreservesColimit (Discrete.functor A) F]
     [PreservesColimit (Discrete.functor A) G]
     [∀ i, IsIso (η.app (A i))] : IsIso (η.app (∐ A)) := by
-  let _ : HasCoproduct (fun i => F.obj (A i)) :=
-    hasColimit_of_iso (Discrete.compNatIsoDiscrete A F).symm
-  let _ : HasCoproduct (fun i => G.obj (A i)) :=
-    hasColimit_of_iso (Discrete.compNatIsoDiscrete A G).symm
-  let _ := isIso_sigmaMap (fun i => η.app (A i))
-  rw [show η.app (∐ A) =
-      inv (sigmaComparison F A) ≫
-        Limits.Sigma.map (fun i => η.app (A i)) ≫ sigmaComparison G A by
-    rw [IsIso.eq_inv_comp, sigmaComparison_naturality]]
-  infer_instance
+  have : IsIso (Functor.whiskerLeft (Discrete.functor A) η) :=
+    (NatTrans.isIso_iff_isIso_app _).2 fun i ↦ inferInstanceAs (IsIso (η.app (A i.as)))
+  exact isIso_app_coconePt_of_preservesColimit _ η _ (colimit.isColimit _)
 
 /-- **Lemma 2.3(1)** (`lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts`), strict
 fullness.  For a natural transformation `η : F ⟶ G`, the full subcategory
@@ -141,8 +122,8 @@ theorem isIso_of_isIso_sigmaMap [HasZeroMorphisms C]
     {I : Type w} {X Y : I → C} [HasCoproduct X] [HasCoproduct Y]
     (p : ∀ i, X i ⟶ Y i) [IsIso (Limits.Sigma.map p)] (i : I) : IsIso (p i) := by
   classical
-  let πX : ∐ X ⟶ X i := Sigma.desc (Function.update (fun _ => 0) i (𝟙 (X i)))
-  let πY : ∐ Y ⟶ Y i := Sigma.desc (Function.update (fun _ => 0) i (𝟙 (Y i)))
+  let πX : ∐ X ⟶ X i := Sigma.desc (Function.update (fun _ ↦ 0) i (𝟙 (X i)))
+  let πY : ∐ Y ⟶ Y i := Sigma.desc (Function.update (fun _ ↦ 0) i (𝟙 (Y i)))
   let g : Y i ⟶ X i := Sigma.ι Y i ≫ inv (Limits.Sigma.map p) ≫ πX
   have key : πX ≫ p i = Limits.Sigma.map p ≫ πY := by
     ext j
@@ -182,23 +163,23 @@ theorem NatTrans.isIso_app_of_isIso_coproduct [HasZeroMorphisms D]
     [HasCoproduct A] [PreservesColimit (Discrete.functor A) F]
     [PreservesColimit (Discrete.functor A) G]
     [IsIso (η.app (∐ A))] (i : I) : IsIso (η.app (A i)) := by
-  let _ : HasCoproduct (fun j => F.obj (A j)) := HasColimit.mk
-    ⟨Cofan.mk (F.obj (∐ A)) (fun j => F.map (Sigma.ι A j)),
+  let _ : HasCoproduct (fun j ↦ F.obj (A j)) := HasColimit.mk
+    ⟨Cofan.mk (F.obj (∐ A)) (fun j ↦ F.map (Sigma.ι A j)),
       isColimitCofanMkObjOfIsColimit F A (Sigma.ι A) (coproductIsCoproduct A)⟩
-  let _ : HasCoproduct (fun j => G.obj (A j)) := HasColimit.mk
-    ⟨Cofan.mk (G.obj (∐ A)) (fun j => G.map (Sigma.ι A j)),
+  let _ : HasCoproduct (fun j ↦ G.obj (A j)) := HasColimit.mk
+    ⟨Cofan.mk (G.obj (∐ A)) (fun j ↦ G.map (Sigma.ι A j)),
       isColimitCofanMkObjOfIsColimit G A (Sigma.ι A) (coproductIsCoproduct A)⟩
   have hcomp : sigmaComparison F A ≫ η.app (∐ A) =
-      Limits.Sigma.map (fun j => η.app (A j)) ≫ sigmaComparison G A := by
+      Limits.Sigma.map (fun j ↦ η.app (A j)) ≫ sigmaComparison G A := by
     ext j
     simp
-  have hmap : Limits.Sigma.map (fun j => η.app (A j)) =
+  have hmap : Limits.Sigma.map (fun j ↦ η.app (A j)) =
       (sigmaComparison F A ≫ η.app (∐ A)) ≫ inv (sigmaComparison G A) :=
     (Iso.eq_comp_inv (asIso (sigmaComparison G A))).2 hcomp.symm
-  have _ : IsIso (Limits.Sigma.map (fun j => η.app (A j))) := by
+  have _ : IsIso (Limits.Sigma.map (fun j ↦ η.app (A j))) := by
     rw [hmap]
     infer_instance
-  exact isIso_of_isIso_sigmaMap (fun j => η.app (A j)) i
+  exact isIso_of_isIso_sigmaMap (fun j ↦ η.app (A j)) i
 
 /-! ### The localizing part of Lemma 2.3(2) -/
 
@@ -231,7 +212,6 @@ lemma isIso_app_coprod (η : Trinatural F G) {I : Type w} (A : I → C)
     [PreservesColimit (Discrete.functor A) G]
     (h : ∀ i, IsIso (η.toNatTrans.app (A i))) :
     IsIso (η.toNatTrans.app (∐ A)) := by
-  have : ∀ i, IsIso (η.toNatTrans.app (A i)) := h
   exact isIso_app_coproduct η.toNatTrans A
 
 end Trinatural

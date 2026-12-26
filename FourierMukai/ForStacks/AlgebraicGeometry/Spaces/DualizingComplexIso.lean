@@ -3,10 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
 
 /-!
 # Dualizing complexes on algebraic spaces are invariant under isomorphism
+
+The property of being a dualizing complex on a locally Noetherian algebraic space depends only on
+the isomorphism class of the complex.
 
 ## Main results
 
@@ -17,6 +22,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
 
 * [Stacks Project, Tag 0E4Z](https://stacks.math.columbia.edu/tag/0E4Z)
 -/
+
+public section
 
 open CategoryTheory
 

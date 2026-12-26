@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup.Defs
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup.Defs
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 
 /-!
 # The top degree of a bounded above object of a derived category
@@ -34,6 +36,8 @@ of $D^-(\mathcal{A})$, `DerivedCategory.TStructure.t.minus` in Mathlib.
 derived category, cohomology, bounded above
 -/
 
+public section
+
 open CategoryTheory Limits
 
 universe w v u
@@ -50,7 +54,8 @@ theorem sup_eq_of_isGreatest {E : DerivedCategory C} {n : ℤ}
 /-- A nonzero object of a derived category has nonzero cohomology in some degree. -/
 theorem exists_not_isZero_homology {E : DerivedCategory C} (hE : ¬ IsZero E) :
     ∃ i, ¬ IsZero ((homologyFunctor C i).obj E) := by
-  by_contra! h
+  by_contra h
+  push Not at h
   have : E.IsLE 0 := (isLE_iff E 0).2 fun i _ ↦ h i
   have : E.IsGE 1 := (isGE_iff E 1).2 fun i _ ↦ h i
   exact hE (TStructure.t.isZero E 0 1 zero_lt_one)

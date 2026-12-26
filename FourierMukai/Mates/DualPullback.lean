@@ -3,10 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Pullback
-import FourierMukai.Mates.BraidedPull
-import FourierMukai.Mates.Dualizable
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Basic
+public import FourierMukai.AlgebraicSpace.InternalHom.Pullback
+public import FourierMukai.Mates.BraidedPull
+public import FourierMukai.Mates.Dualizable
+public import FourierMukai.Reflexivity.CanonicalMorphism
+public import FourierMukai.Reflexivity.Pullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 
 /-!
 # Pullback of the dual of a perfect complex
@@ -42,7 +47,7 @@ Stacks 08I3).
 * [Stacks Project, Tag 0FPU](https://stacks.math.columbia.edu/tag/0FPU)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite CategoryTheory.Functor.LaxMonoidal
@@ -58,6 +63,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify
+  SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -75,10 +82,6 @@ def pullDualHom (f : Y ⟶ X) (E : D B S hS X) :
   sheafHomPullbackMap f E (structureObj X) ≫
     ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj E))).map (η (pull f))
 
--- The unifier needs a deeper recursion: AxiomMath's formula for the transpose of the canonical
--- morphism is stated with its own adjunction, and `dual E`, `sheafHomObj E (structureObj X)` and
--- `sheafHomObj E (𝟙_ _)` agree only after unfolding, in each object of the composites compared.
-set_option maxRecDepth 4000 in
 /-- The canonical morphism `Lf^*(E^∨) ⟶ (Lf^*E)^∨` is compatible with the evaluations: tensored
 with `Lf^*E` and followed by the evaluation of `Lf^*E`, it is
 `Lf^*(E^∨) ⊗^L Lf^*E ≅ Lf^*(E^∨ ⊗^L E) ⟶ Lf^*𝒪_X ≅ 𝒪_Y`, the pullback of the evaluation of `E`. -/
@@ -98,11 +101,23 @@ theorem pullDualHom_evaluation (f : Y ⟶ X) (E : D B S hS X) :
     rw [pullMonoidal_δ] at hδ
     exact ((Iso.eq_inv_comp ((smallEtaleDerivedPullbackTensorIso f).app (dual E, E))).2 hδ).trans
       (Category.comp_id _)
-  rw [hμ]
-  have h := homEquiv_symm_smallEtaleDerivedPullbackSheafHomMap f E (structureObj X)
-  let adj := tensorSheafHomAdj ((pull f).obj E)
-  exact (adj.homEquiv_counit _ _ _).symm.trans ((adj.homEquiv_naturality_right_symm _ _).trans
-    ((congrArg (· ≫ η (pull f)) h).trans (Category.assoc _ _ _)))
+  rw [hμ, ← Reflexivity.pullTensor_inv]
+  let e : (pull f).obj (structureObj X) ⟶ 𝟙_ (D B S hS Y) := η (pull f)
+  have h₀ : ((tensor Y).map (sheafHomPullbackMap f E (structureObj X))).app ((pull f).obj E) ≫
+      Reflexivity.evalMap ((pull f).obj E) ((pull f).obj (structureObj X)) =
+      (Reflexivity.pullTensor f (sheafHomObj E (structureObj X)) E).inv ≫
+        (pull f).map (Reflexivity.evalMap E (structureObj X)) :=
+    (Reflexivity.homEquiv_symm_eq _).symm.trans
+      (Reflexivity.transpose_sheafHomPullbackMap f E (structureObj X))
+  have h₁ : ((tensor Y).map (sheafHomPullbackMap f E (structureObj X) ≫
+      ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj E))).map e)).app ((pull f).obj E) ≫
+        Reflexivity.evalMap ((pull f).obj E) (𝟙_ (D B S hS Y)) =
+      (Reflexivity.pullTensor f (sheafHomObj E (structureObj X)) E).inv ≫
+        (pull f).map (Reflexivity.evalMap E (structureObj X)) ≫ e := by
+    rw [Functor.map_comp, NatTrans.comp_app, Category.assoc,
+      Reflexivity.map_sheafHom_map_comp_evalMap, reassoc_of% h₀]
+  rw [whiskerRight_monoidalD, ← Reflexivity.evalMap, ← Reflexivity.evalMap]
+  exact h₁
 
 /-- The evaluation of the exact pairing `exactPairingDqc` is, in `D(𝒪_X)`, the counit
 `R𝓗om(E, 𝒪_X) ⊗^L E ⟶ 𝒪_X` of the adjunction `- ⊗^L E ⊣ R𝓗om(E, -)`. -/
@@ -133,8 +148,6 @@ def pullDualQcIso (f : Y ⟶ X) (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj
   (ObjectProperty.fullyFaithfulι _).preimageIso (@asIso _ _ _ _ (pullDualHom f E.obj)
     (@IsIso.comp_isIso _ _ _ _ _ _ _ h (Functor.map_isIso _ (η (pull f)))))
 
--- As for `pullDualHom_evaluation`.
-set_option maxRecDepth 4000 in
 /-- The isomorphism `Lf^*(E^∨) ≅ (Lf^*E)^∨` of `D_qc(Y)` is compatible with the evaluations of the
 exact pairings `(E, E^∨)` and `(Lf^*E, (Lf^*E)^∨)`. -/
 theorem pullDualQcIso_evaluation (f : Y ⟶ X) (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj)
@@ -158,7 +171,9 @@ theorem pullDualQcIso_evaluation (f : Y ⟶ X) (E : (Dqc X).FullSubcategory) (hE
   change pullDualHom f E.obj ▷ (pull f).obj E.obj ≫ _ =
     μ (pull f) (dual E.obj) E.obj ≫ (pull f).map (ε_ E (dualQc E hE)).hom ≫ η (pull f)
   rw [exactPairingDqc_evaluation_hom E hE]
-  exact (congrArg (fun k ↦ pullDualHom f E.obj ▷ (pull f).obj E.obj ≫ k)
-    (exactPairingDqc_evaluation_hom ((pullQc f).obj E) hfE)).trans (pullDualHom_evaluation f E.obj)
+  refine Eq.trans ?_ (pullDualHom_evaluation f E.obj)
+  have h := exactPairingDqc_evaluation_hom ((pullQc f).obj E) hfE
+  dsimp only [pullQc_obj_obj] at h
+  exact congrArg (fun k ↦ pullDualHom f E.obj ▷ (pull f).obj E.obj ≫ k) h
 
 end FourierMukai.Mates

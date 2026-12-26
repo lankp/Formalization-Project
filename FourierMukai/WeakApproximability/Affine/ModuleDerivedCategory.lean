@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.CompactObjects
-import FourierMukai.CategoricalPreliminaries.StacksBridges
-import FourierMukai.WeakApproximability.CompactVanishing
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
-import StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution.KProjective
-import StacksFrontier.Homology.DerivedCategory.GrothendieckModel
-import StacksFrontier.Homology.DerivedCategory.LocallySmall
-import StacksFrontier.Homology.Perfect.Characterizing
-import StacksFrontier.Homology.Perfect.CompactObjectAnyModel
+module
+
+public import FourierMukai.CategoricalPreliminaries.CompactObjects
+public import FourierMukai.CategoricalPreliminaries.StacksBridges
+public import FourierMukai.WeakApproximability.CompactVanishing
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+public import StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution.KProjective
+public import StacksFrontier.Homology.DerivedCategory.GrothendieckModel
+public import StacksFrontier.Homology.DerivedCategory.LocallySmall
+public import StacksFrontier.Homology.Perfect.Characterizing
+public import StacksFrontier.Homology.Perfect.CompactObjectAnyModel
 
 /-!
 # The regular module in the derived category of a ring
@@ -56,6 +58,8 @@ On the standard model, compactness asks `Hom(X, -)` to preserve every coproduct 
 * [GL26]
 * [Stacks Project, Tags 064D, 079Q, 07LT](https://stacks.math.columbia.edu/tag/079Q)
 -/
+
+@[expose] public section
 
 namespace FourierMukai.WeakApproximability.Affine
 
@@ -103,7 +107,7 @@ theorem eventuallyHomZero_singleFunctor_regularModule :
     EventuallyHomZero
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) := by
-  refine ⟨1, fun n hn f => singleFunctor_regularModule_hom_eq_zero A ?_ f⟩
+  refine ⟨1, fun n hn f ↦ singleFunctor_regularModule_hom_eq_zero A ?_ f⟩
   exact DerivedCategory.TStructure.t.le_monotone (by lia) _
     (DerivedCategory.TStructure.t.le_shift 0 n (-n) (by lia) _
       (singleFunctor_regularModule_mem_le_zero A))
@@ -118,7 +122,6 @@ theorem exists_isLE_and_hom_eq_zero_of_isPerfect {K : DerivedCategory (ModuleCat
     ∃ n : ℤ, 0 < n ∧ K.IsLE n ∧
       ∀ Y : DerivedCategory (ModuleCat.{u} A), Y.IsLE (-n) → ∀ g : K ⟶ Y, g = 0 := by
   obtain ⟨P, a, b, hPa, hPb, -, hP, ⟨e⟩⟩ := hK
-  have (i : ℤ) : Projective (P.X i) := (IsProjective.iff_projective _).1 (hP i)
   have : P.IsKProjective := CochainComplex.isKProjective_of_projective P b
   refine ⟨max 1 (max b (1 - a)), by lia, ?_, fun Y hY g ↦ ?_⟩
   · have : P.IsStrictlyLE (max 1 (max b (1 - a))) := P.isStrictlyLE_of_le b _ (by lia)

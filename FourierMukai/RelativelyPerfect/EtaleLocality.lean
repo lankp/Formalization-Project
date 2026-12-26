@@ -3,36 +3,28 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.RelativelyPerfect.Locality
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
+module
+
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.RelativelyPerfect.Locality
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
 /-!
-# Relative perfectness over algebraic spaces: GL26 §4
+# Relative perfectness is étale local: GL26 Theorem 4.8
 
-Guisado Villalgordo–Lank (GL26), §4: Remark 4.2 (1), **Lemma 4.3**
-(`lem:finite_coh_dim_implies_restriction_to_bounded`), **Lemma 4.4**
-(`lem:quasi_affine_reflects_boundedness`) **as stated**, **Proposition 4.5**
-(`prop:relative_perfect_smooth_locality_ascent`) **as stated**, **Proposition 4.6**
-(`prop:relative_perfect_smooth_locality_descent`), **Corollary 4.7**
-(`cor:smooth_locally_f_perfect_implies_f_perfect`), and **Theorem 4.8**
-(`thm:relative_perf_iff_smooth_locally`) **as stated**, with its "Moreover" clause and the case of
-`X` separated.
+Guisado Villalgordo–Lank (GL26), §4, **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`): for a
+quasi-compact quasi-separated morphism `f : Y ⟶ X` to a quasi-compact quasi-separated algebraic
+space, `E ∈ D_qc(Y)` is `f`-perfect if and only if it is so étale locally on `Y` and `X`.  Lemma 4.3
+is in `FourierMukai/RelativelyPerfect/Bounded.lean`, Lemma 4.4 in
+`FourierMukai/RelativelyPerfect/QuasiAffine.lean`, and Propositions 4.5 and 4.6, Corollary 4.7 and
+the case of Theorem 4.8 in which `X` is separated in `FourierMukai/RelativelyPerfect/Locality.lean`.
 
 ## Main results
 
-* `RelativelyPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`: **Lemma 4.3**.
-* `isRelativelyPerfect_pull_of_isQuasiAffineHom`: **Proposition 4.5** as stated,
-  from `RelativelyPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom`;
-* `RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`: **Proposition 4.6**;
-* `RelativelyPerfect.isRelativelyPerfect_of_flatLocally`: **Corollary 4.7**;
-* `isRelativelyPerfect_iff_etaleLocally`: **Theorem 4.8** as stated, from
+* `isRelativelyPerfect_iff_etaleLocally`: **Theorem 4.8**, from
   `RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts`;
-* `isRelativelyPerfect_of_etaleLocallyRelativelyPerfect`: **Theorem 4.8**
-  (`thm:relative_perf_iff_smooth_locally`), "Moreover" clause;
-* `isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated`: Theorem 4.8 for
-  `X` separated.
+* `isRelativelyPerfect_of_etaleLocallyRelativelyPerfect`: its "Moreover" clause.
 
 ## Implementation notes
 
@@ -52,7 +44,7 @@ Non-vacuity: `FourierMukai.Examples.nonVacuity_isRelativelyPerfect`.
 relatively perfect object, quasi-affine morphism, étale locality, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -67,10 +59,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] modulePushforward_additive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### Proposition 4.5, 4.6, Corollary 4.7 -/
-
-/-! ### Theorem 4.8 -/
 
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), as stated in GL26: let `X` be a
 quasi-compact quasi-separated algebraic space and `f : Y ⟶ X` a quasi-compact quasi-separated
@@ -89,15 +77,15 @@ from=1-1, to=1-2] \arrow["q"', from=1-1, to=2-1] \arrow["p", from=1-2, to=2-2] \
 from=2-1, to=2-2] \end{tikzcd} \end{displaymath} where $p$ and $q$ are \'{e}tale surjective
 morphisms from quasi-compact quasi-separated schemes. -/
 @[paper GL26 "thm:relative_perf_iff_smooth_locally" "(main claim)"]
-theorem isRelativelyPerfect_iff_etaleLocally (hZ : B.Contains (⊤_ Scheme.{u})) {Y X :
+theorem isRelativelyPerfect_iff_etaleLocally {Y X :
     AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hfqc : IsQuasiCompact B S hS f.hom)
+    (hXqs : IsQuasiSeparatedSpace X) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) {E : D B S hS Y} (hE : AlgebraicSpace.Dqc Y E) :
     IsRelativelyPerfect f E ↔ EtaleLocallyRelativelyPerfect f E :=
-  isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts hZ
+  isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts
     f hXqc hXqs hfqc hfqs
-    (fun U' u _ _ ↦ AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hXqs U' inferInstance u) hE
+    (fun U' u _ _ ↦ AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hXqs U' inferInstance u) hE
 
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), "Moreover" clause: let `f : Y ⟶ X` be
 a morphism of algebraic spaces with `X` quasi-compact quasi-separated and `Y` quasi-compact, and
@@ -109,12 +97,12 @@ Source statement: Moreover, for $X$ as above, the `if' direction holds for any m
 
 The space `X` is quasi-compact and quasi-separated. -/
 @[paper GL26 "thm:relative_perf_iff_smooth_locally" "(moreover)"]
-theorem isRelativelyPerfect_of_etaleLocallyRelativelyPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isRelativelyPerfect_of_etaleLocallyRelativelyPerfect
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hXqs : IsQuasiSeparatedSpace X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     {E : D B S hS Y} (hE : AlgebraicSpace.Dqc Y E) (h : EtaleLocallyRelativelyPerfect f E) :
     IsRelativelyPerfect f E :=
-  isRelativelyPerfect_of_etaleLocally hZ
+  isRelativelyPerfect_of_etaleLocally
     f hXqc hXqs hYqc hE h
 
 end FourierMukai.RelativelyPerfect

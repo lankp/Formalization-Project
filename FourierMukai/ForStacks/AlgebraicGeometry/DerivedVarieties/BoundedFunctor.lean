@@ -3,17 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.TwistDetection
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.TwistTower
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.PushforwardTExactness
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.ProjectionDisplay
-import StacksFrontier.AlgebraicGeometry.Duality.DetectingBoundednessOfAPerfectComplex
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
-import StacksFrontier.AlgebraicGeometry.Perfect.PseudoCoherentComplex.PerfectBoundedCoherent
-import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.DerivedDirectImageUnconditional
-import StacksFrontier.AlgebraicGeometry.RelativeSerreVanishing.Basic
-import StacksFrontier.AlgebraicGeometry.StrongGenerator.CoherentFunctorBounds
+module
+
+public import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.TwistDetection
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.TwistTower
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.PushforwardTExactness
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.ProjectionDisplay
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.ProperPushforwardCoherent
+public import StacksFrontier.AlgebraicGeometry.Duality.DetectingBoundednessOfAPerfectComplex
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
+public import StacksFrontier.AlgebraicGeometry.Perfect.PseudoCoherentComplex.PerfectBoundedCoherent
+public import StacksFrontier.AlgebraicGeometry.RelativeSerreVanishing.Basic
+public import StacksFrontier.AlgebraicGeometry.StrongGenerator.CoherentFunctorBounds
 
 /-!
 # Functors with a left adjoint have bounded amplitude
@@ -43,6 +46,8 @@ range which does not depend on `l`; and for large `l` these groups detect the co
 
 * [Bal09, Lemma 7.2]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty Opposite
 open Stacks.AlgebraicGeometry Stacks.Ample
@@ -98,6 +103,41 @@ theorem subsingleton_shift_hom_dpush (q : X ⟶ Y) (T : DerivedCategory Y.Module
   exact (((shiftEquiv' (DerivedCategory Y.Modules) i (-i) (by lia)).toAdjunction.homEquiv T
     ((dpush q).obj M)).trans (e₁.trans e₂.homToEquiv).symm).subsingleton_congr.2 h
 
+variable (k) in
+/-- There is a `t` such that the cohomology of a bounded complex `N` with coherent cohomology on
+`ℙⁿ_k` vanishes outside `[-(d + t), n - c]` if `Hom(𝒪(-a)[j], N) = 0` for `a ≤ n` and `j` outside
+`[c, d]`: every `𝒪(-l)` is a direct summand of an extension of the `𝒪(-a)[i]` with `a ≤ n` and
+`-t ≤ i ≤ n`. -/
+theorem exists_forall_isZero_homology_of_subsingleton_twistSingle_hom (n : ℕ) :
+    ∃ t : ℕ, ∀ N : DerivedCategory (projectiveSpaceOverRing n (CommRingCat.of k)).Modules,
+      DerivedCategoryB.derivedCategoryBBounded
+        (fun G : (projectiveSpaceOverRing n (CommRingCat.of k)).Modules ↦ G.IsCoherent) N →
+      ∀ c d : ℤ, (∀ a ≤ n, ∀ j : ℤ, j ∉ Set.Icc c d →
+        Subsingleton ((twistSingle k n (-(a : ℤ)))⟦j⟧ ⟶ N)) →
+      ∀ i : ℤ, i ∉ Set.Icc (-(d + t)) (n - c) →
+        IsZero ((DerivedCategory.homologyFunctor _ i).obj N) := by
+  let P := projectiveSpaceOverRing n (CommRingCat.of k)
+  obtain ⟨t, ht⟩ := exists_forall_coherent_mem_twistTower k n
+  refine ⟨t, fun N hN c d hcd i hi ↦ ?_⟩
+  have hcoh (l : ℕ) : (twistOver n (Spec (.of k)) (-(l : ℤ))).IsCoherent :=
+    have := isFiniteLocallyFree_twistOver k n (-(l : ℤ))
+    Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isFiniteLocallyFree _ _
+  have hE ⦃Z : DerivedCategory P.Modules⦄ (hZ : twistFamily k n Z) (j : ℤ)
+      (hj : j ∉ Set.Icc c d) : IsZero ((preadditiveYoneda.obj N).obj (op (Z⟦j⟧))) := by
+    obtain ⟨a, ha, ⟨e⟩⟩ := hZ
+    rw [AddCommGrpCat.isZero_iff_subsingleton]
+    exact (((shiftFunctor _ j).mapIso e).homFromEquiv).subsingleton_congr.2 (hcd a ha j hj)
+  obtain ⟨l₀, hl₀⟩ := exists_isZero_homology_of_subsingleton_hom_twist k n N hN
+  refine hl₀ l₀ le_rfl i ?_
+  have h :=
+    Stacks.TriangulatedGenerators.isZero_obj_op_shift_of_retractClosure_extensionProductIter
+    (preadditiveYoneda.obj N) (twistFamily k n) (fun _ hZ ↦ hE hZ) (-(n : ℤ)) t n
+    (ht _ (hcoh l₀)) (i := -i) (Y := twistSingle k n (-(l₀ : ℤ)))
+    (by simp only [Set.mem_Icc] at hi ⊢; lia)
+  rw [AddCommGrpCat.isZero_iff_subsingleton] at h
+  exact ((shiftEquiv' (DerivedCategory P.Modules) (-i) i (by lia)).toAdjunction.homEquiv
+    (twistSingle k n (-(l₀ : ℤ))) N).subsingleton_congr.1 h
+
 section Functor
 
 variable {𝒜 : ObjectProperty (DerivedCategory X.Modules)} [𝒜.IsStableUnderShift ℤ]
@@ -129,25 +169,21 @@ variable [CompactSpace X] [QuasiSeparatedSpace X] (g : Y ⟶ Spec (.of k)) [IsPr
 
 include hℬ hℬ' hF g
 
-/-- Let `Y` be proper over `k` and `q : Y ⟶ ℙⁿ_k` a closed immersion. Let `F` be a functor from a
-full subcategory of `D(𝒪_X)` to one of `D^b_coh(Y)` that contains the perfect complexes, with a left
-adjoint which preserves perfect complexes. There are `a ≤ b` such that `F(C)` has cohomology only in
-degrees `a, …, b` for every `C` which is a quasi-coherent sheaf in degree zero. -/
+/-- Let `X` be quasi-compact and quasi-separated, `Y` proper over `k` and `q : Y ⟶ ℙⁿ_k` a closed
+immersion. Let `F` be a functor from a full subcategory of `D(𝒪_X)` to one of `D^b_coh(Y)` that
+contains the perfect complexes, compatible with the shifts, with a left adjoint which preserves
+perfect complexes. There are `a ≤ b` such that `F(C)` has cohomology only in degrees `a, …, b` for
+every `C` which is a quasi-coherent sheaf in degree zero. -/
 theorem exists_isZero_homology_functor_obj_of_isClosedImmersion {n : ℕ}
     (q : Y ⟶ projectiveSpaceOverRing n (CommRingCat.of k)) [IsClosedImmersion q] :
     ∃ a b : ℤ, a ≤ b ∧ ∀ C : 𝒜.FullSubcategory,
       (∀ j, ((DerivedCategory.homologyFunctor X.Modules j).obj C.obj).IsQuasicoherent) →
       C.obj.IsGE 0 → C.obj.IsLE 0 → ∀ i : ℤ, i ∉ Set.Icc a b →
         IsZero ((DerivedCategory.homologyFunctor Y.Modules i).obj (F.obj C).obj) := by
-  have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian g
-  have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace g
-  have : IsNoetherian Y := ⟨⟩
+  have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k g
   let P := projectiveSpaceOverRing n (CommRingCat.of k)
   let p : P ⟶ Spec (.of k) := projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)
-  have : IsProper p := inferInstance
-  have : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian p
-  have : CompactSpace P := QuasiCompact.compactSpace_of_compactSpace p
-  have : IsNoetherian P := ⟨⟩
+  have : IsNoetherian P := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k p
   -- The pullbacks of the twists are perfect, and so are their images under the left adjoint.
   have hA (a : ℕ) : IsPerfect (X := Y.toRingedSpace)
       ((dpull q).obj (twistSingle k n (-(a : ℤ)))) :=
@@ -156,44 +192,21 @@ theorem exists_isZero_homology_functor_obj_of_isClosedImmersion {n : ℕ}
   let A (a : ℕ) : ℬ.FullSubcategory := ⟨_, hℬ _ (hA a)⟩
   obtain ⟨c, d, hcd⟩ := exists_forall_subsingleton_hom_shift
     (fun a ↦ (F'.obj (A a)).obj) (fun a ↦ hF _ (hA a)) n
-  obtain ⟨t, ht⟩ := exists_forall_coherent_mem_twistTower k n
-  refine ⟨-(d + t), max (-(d + t)) (-(c - n)), le_max_left _ _, fun C hCqc h₀ h₁ i hi ↦ ?_⟩
-  let M := (F.obj C).obj
-  obtain ⟨⟨⟨m, hm⟩, ⟨m', hm'⟩⟩, hMc⟩ := hℬ' _ (F.obj C).property
-  have hMqc (j : ℤ) : ((DerivedCategory.homologyFunctor Y.Modules j).obj M).IsQuasicoherent :=
-    have : ((DerivedCategory.homologyFunctor Y.Modules j).obj M).IsCoherent := hMc j
+  obtain ⟨t, ht⟩ := exists_forall_isZero_homology_of_subsingleton_twistSingle_hom k n
+  refine ⟨-(d + t), max (-(d + t)) (n - c), le_max_left _ _, fun C hCqc h₀ h₁ i hi ↦ ?_⟩
+  have hM := hℬ' _ (F.obj C).property
+  have hMqc (j : ℤ) :
+      ((DerivedCategory.homologyFunctor Y.Modules j).obj (F.obj C).obj).IsQuasicoherent :=
+    have : ((DerivedCategory.homologyFunctor Y.Modules j).obj (F.obj C).obj).IsCoherent := hM.2 j
     isQuasicoherent_of_isCoherent _
-  let N := (dpush q).obj M
-  have hN : DerivedCategoryB.derivedCategoryBBounded
-      (fun G : P.Modules ↦ G.IsCoherent) N :=
-    ProperSupportCoherent.derivedCategoryBBounded_derivedPushforward_of_properSupp
-      q M hMc (fun j ↦ isProperOver_of_isProper q _) m m' ((DerivedCategory.isGE_iff _ _).2 hm)
-      ((DerivedCategory.isLE_iff _ _).2 hm')
-  have hcoh (l : ℕ) : (twistOver n (Spec (.of k)) (-(l : ℤ))).IsCoherent :=
-    have := isFiniteLocallyFree_twistOver k n (-(l : ℤ))
-    Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isFiniteLocallyFree _ _
   -- `Hom(𝒪(-a)[j], Rq_* F(C)) = 0` for `a ≤ n` and `j` outside `[c, d]`.
-  have hE ⦃Z : DerivedCategory P.Modules⦄ (hZ : twistFamily k n Z) (j : ℤ)
-      (hj : j ∉ Set.Icc c d) : IsZero ((preadditiveYoneda.obj N).obj (op (Z⟦j⟧))) := by
-    obtain ⟨a, ha, ⟨e⟩⟩ := hZ
-    have h := subsingleton_shift_hom_dpush q (twistSingle k n (-(a : ℤ))) M j
-      (subsingleton_hom_functor_obj_shift adj (A a) C (-j) (hcd a ha C.obj hCqc h₀ h₁ j hj))
-    rw [AddCommGrpCat.isZero_iff_subsingleton]
-    exact (((shiftFunctor _ j).mapIso e).homFromEquiv).subsingleton_congr.2 h
-  -- The same for every coherent sheaf on projective space, in particular for `𝒪(-l)`.
-  obtain ⟨l₀, hl₀⟩ := exists_isZero_homology_of_subsingleton_hom_twist k n N hN
-  have hNi : IsZero ((DerivedCategory.homologyFunctor P.Modules i).obj N) := by
-    refine hl₀ l₀ le_rfl i ?_
-    have h :=
-      Stacks.TriangulatedGenerators.isZero_obj_op_shift_of_retractClosure_extensionProductIter
-      (preadditiveYoneda.obj N) (twistFamily k n) (fun _ hZ ↦ hE hZ) (-(n : ℤ)) t n
-      (ht _ (hcoh l₀)) (i := -i) (Y := twistSingle k n (-(l₀ : ℤ)))
-      (by simp only [Set.mem_Icc, le_max_iff] at hi ⊢; lia)
-    rw [AddCommGrpCat.isZero_iff_subsingleton] at h
-    exact ((shiftEquiv' (DerivedCategory P.Modules) (-i) i (by lia)).toAdjunction.homEquiv
-      (twistSingle k n (-(l₀ : ℤ))) N).subsingleton_congr.1 h
-  exact AffinePushforwardTExactness.isZero_homology_of_isZero_homology_derivedPushforward
-    q M hMqc hNi
+  refine AffinePushforwardTExactness.isZero_homology_of_isZero_homology_derivedPushforward
+    q _ hMqc (ht _ (mem_boundedCoherentDerived_derivedPushforward q _ hM) c d
+      (fun a ha j hj ↦ subsingleton_shift_hom_dpush q (twistSingle k n (-(a : ℤ))) _ j
+        (subsingleton_hom_functor_obj_shift adj (A a) C (-j)
+          (hcd a ha C.obj hCqc h₀ h₁ j hj))) i ?_)
+  simp only [Set.mem_Icc, le_max_iff] at hi ⊢
+  lia
 
 /-- **Functors with a left adjoint have bounded amplitude** [Bal09, Lemma 7.2]. Let `X` be a
 quasi-compact and quasi-separated scheme and `Y` a proper scheme over a field `k` with an ample
@@ -235,9 +248,7 @@ theorem exists_isZero_homology_functor_obj_of_isAmple_of_boundedCoherent [IsNoet
     ∃ a b : ℤ, a ≤ b ∧ ∀ C : BoundedCoherentDerived X, C.obj.IsGE 0 → C.obj.IsLE 0 →
       ∀ i : ℤ, i ∉ Set.Icc a b →
         IsZero ((DerivedCategory.homologyFunctor Y.Modules i).obj (F.obj C).obj) := by
-  have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian g
-  have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace g
-  have : IsNoetherian Y := ⟨⟩
+  have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k g
   obtain ⟨a, b, hab, h⟩ := exists_isZero_homology_functor_obj_of_isAmple adj g
     (fun P hP ↦ Stacks.AlgebraicGeometry.PerfectCohomology.isBoundedCoherent_of_isPerfect Y P hP)
     le_rfl hF L hL

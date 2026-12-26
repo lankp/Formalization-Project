@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosure
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ComponentSubring
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenUniversalProperty
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosure
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ComponentSubring
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenUniversalProperty
 
 /-!
 # The boundaries of the variables of a resolution generate the homology of its stages
@@ -35,6 +37,8 @@ the kernel of $A_0 \to S$.
 
 Tate resolution, divided power variable, acyclic closure
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution.Resolution
 

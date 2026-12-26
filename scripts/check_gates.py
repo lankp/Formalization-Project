@@ -12,9 +12,9 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 * `module-docstring`: no module docstring (`/-! … -/`) right after the imports;
 * `file-length`: more than 1 500 lines (not for `Preprints/`: the comparator takes one
   challenge module for a source and a tier);
-* `backward-option`, `allowUnsafeReducibility`, `maxHeartbeats`: occurrences of
-  `set_option backward.…`, of `allowUnsafeReducibility` and of `set_option maxHeartbeats` or
-  `synthInstance.maxHeartbeats`;
+* `backward-option`, `allowUnsafeReducibility`, `maxHeartbeats`, `maxRecDepth`: occurrences of
+  `set_option backward.…`, of `allowUnsafeReducibility`, of `set_option maxHeartbeats` or
+  `synthInstance.maxHeartbeats`, and of `set_option maxRecDepth`;
 * `warning:<kind>`: build warnings, read from the Lake logs given with `--log` (Lake replays the
   warnings of modules already built; a warning in several logs counts once); `<kind>` is the
   linter's name, or a short name of the message.  Without `--log` these are not compared.  A file that no log mentions keeps its
@@ -24,12 +24,15 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
   a test module; a module importing one of a higher tier; a module of the first tier importing
   AxiomMath; a module of the second tier importing an AxiomMath module that
   `scripts/axiommath/spaces-imports.txt` does not list), or a top-level entry of the repository
-  that the table `TOP` below does not know.
+  that the table `TOP` below does not know;
+* `test-not-run`: a file of `FourierMukaiTest/` that nothing compiles: no library of `lakefile.toml`
+  has it in its `globs`, `scripts/verify_all.sh` and `scripts/check_statements.sh` do not name it,
+  and it is not one of the files `Tags<tier>.lean` that `scripts/tags.py` runs.
 
 Lean files are the tracked `*.lean` outside `StacksProject/` (AxiomMath's, AGENTS.md, hard rule 8).
 Exit 1 if there is a new finding, if git lists no Lean file, or if a log is not that of a build.
 """
-import argparse, collections, os, re, subprocess, sys, tempfile
+import argparse, collections, os, re, subprocess, sys, tempfile, tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE = os.path.join(ROOT, 'scripts', 'gates-baseline.txt')
@@ -86,6 +89,20 @@ def after_imports(text):
     return text[import_block(text)[1]:].lstrip()
 
 
+def compiled_tests(tests, root):
+    """Those of the files `tests` of `FourierMukaiTest/` that a library or a script compiles."""
+    read = lambda f: open(os.path.join(root, f), encoding='utf8').read()
+    globs = [g for lib in tomllib.loads(read('lakefile.toml')).get('lean_lib', []) for g in lib.get('globs', [])]
+    code = '\n'.join(l for s in ('verify_all.sh', 'check_statements.sh') for l in read('scripts/' + s).split('\n')
+                     if not l.lstrip().startswith('#'))
+    named = set(re.findall(r'FourierMukaiTest/\w+\.lean', code))
+    named |= {f"FourierMukaiTest/Tags{r[len('FourierMukai'):]}.lean" for r in ROOTS}
+
+    def in_library(module):
+        return any(module == g or g.endswith(('.+', '.*')) and module.startswith(g[:-1]) for g in globs)
+    return {f for f in tests if f in named or in_library(f[:-len('.lean')].replace('/', '.'))}
+
+
 def source_findings(files, root=ROOT):
     found = collections.Counter()
     lean = [f for f in files if f.endswith('.lean') and not f.startswith('StacksProject/')]
@@ -99,7 +116,8 @@ def source_findings(files, root=ROOT):
             found['file-length', f] += 1
         for kind, pat in [('backward-option', r'set_option\s+backward\.'),
                           ('allowUnsafeReducibility', r'allowUnsafeReducibility'),
-                          ('maxHeartbeats', r'set_option\s+(?:synthInstance\.)?maxHeartbeats')]:
+                          ('maxHeartbeats', r'set_option\s+(?:synthInstance\.)?maxHeartbeats'),
+                          ('maxRecDepth', r'set_option\s+maxRecDepth')]:
             n = len(re.findall(pat, t))
             if n:
                 found[kind, f] += n
@@ -145,6 +163,9 @@ def source_findings(files, root=ROOT):
                     continue
                 if i.split('.')[0] not in MATHLIB | AXIOMMATH and i not in library and i not in ROOTS:
                     found['layer', f] += 1
+    tests = {f for f in lean if f.startswith('FourierMukaiTest/')}
+    for f in tests - compiled_tests(tests, root):
+        found['test-not-run', f] += 1
     for top in sorted({f.split('/')[0] for f in files} - TOP):
         found['layer', top] += 1
     return found
@@ -210,6 +231,13 @@ SELF_FILES = {
     'FourierMukai/B.lean': HEAD + 'import FourierMukai.A\nimport StacksFrontier.A\n' + DOC,
     'FourierMukai/C.lean': HEAD + 'module\n\npublic import FourierMukai.B\nimport all StacksFrontier.B\n' + DOC,
     'FourierMukaiTest/T.lean': HEAD + 'import FourierMukai\n' + DOC,
+    'FourierMukaiTest/A.lean': HEAD + 'import FourierMukai\n' + DOC,
+    'FourierMukaiTest/TagsFull.lean': HEAD + 'import FourierMukaiFull\n' + DOC,
+    'FourierMukaiTest/Comparator/Full/P.lean': HEAD + 'import FourierMukai.C\n' + DOC,
+    'lakefile.toml': '[[lean_lib]]\nname = "FourierMukaiTest"\nglobs = ["FourierMukaiTest.T"]\n'
+                     '[[lean_lib]]\nname = "Solutions"\nglobs = ["FourierMukaiTest.Comparator.Full.+"]\n',
+    'scripts/verify_all.sh': '# FourierMukaiTest/B.lean\nlean FourierMukaiTest/A.lean\n',
+    'scripts/check_statements.sh': '',
 }
 
 
@@ -226,10 +254,14 @@ def self_test():
          {'allowUnsafeReducibility': 1}),
         ('heartbeats', {'FourierMukai/A.lean': a + 'set_option maxHeartbeats 1 in\n'
                         'set_option synthInstance.maxHeartbeats 1 in\n'}, {'maxHeartbeats': 2}),
+        ('recursion depth', {'FourierMukai/A.lean': a + 'set_option maxRecDepth 8000 in\n'}, {'maxRecDepth': 1}),
         ('module in no root', {'FourierMukai/D.lean': HEAD + DOC}, {'root-import': 1}),
         ('module in two roots', {'FourierMukaiFull.lean': SELF_FILES['FourierMukaiFull.lean'].replace(
             'import FourierMukai.C', 'import FourierMukai.B\nimport FourierMukai.C')}, {'root-import': 1}),
         ('unknown entry', {'Extra/x.txt': ''}, {'layer': 1}),
+        ('test that a comment names', {'FourierMukaiTest/B.lean': HEAD + DOC}, {'test-not-run': 1}),
+        ('test that no script names', {'scripts/verify_all.sh': ''}, {'test-not-run': 1}),
+        ('test in no library', {'lakefile.toml': '[[lean_lib]]\nname = "FourierMukaiTest"\n'}, {'test-not-run': 2}),
     ]
     for word in ('import', 'public import', 'import all', 'public meta import'):
         for what, module in (('a test', 'FourierMukaiTest.T'), ('a root', 'FourierMukai'),

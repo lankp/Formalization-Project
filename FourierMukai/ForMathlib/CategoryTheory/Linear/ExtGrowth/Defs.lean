@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Linear.Basic
-import Mathlib.CategoryTheory.Shift.Basic
-import Mathlib.LinearAlgebra.Dimension.Basic
+module
+
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.CategoryTheory.Shift.Basic
+public import Mathlib.LinearAlgebra.Dimension.Basic
 
 /-!
 # Polynomial growth of the groups $\operatorname{Hom}(E, F[n])$: the definition
@@ -25,6 +27,8 @@ import Mathlib.LinearAlgebra.Dimension.Basic
 
 polynomial growth, Ext, linear category, shift
 -/
+
+@[expose] public section
 
 universe w v u
 

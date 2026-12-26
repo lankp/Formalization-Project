@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.ExistsSMulMemRange
-import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
-import StacksFrontier.AlgebraicGeometry.Modules.GradedFiniteTypeAffine
-import StacksFrontier.AlgebraicGeometry.Modules.QuasicoherentBaseChange
+module
+
+public import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.ExistsSMulMemRange
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
+public import StacksFrontier.AlgebraicGeometry.Modules.GradedFiniteTypeAffine
+public import StacksFrontier.AlgebraicGeometry.Modules.QuasicoherentBaseChange
 
 /-!
 # Generators of a graded module over an affine open
@@ -32,6 +34,8 @@ combination of the $s_i$ with coefficients homogeneous sections of $A$ over $U$.
 
 graded module, finite type, quasi-coherent
 -/
+
+@[expose] public section
 
 universe u
 

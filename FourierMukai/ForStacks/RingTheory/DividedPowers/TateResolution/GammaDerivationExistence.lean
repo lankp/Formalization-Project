@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationCommutator
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasisDerivative
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationCommutator
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasisDerivative
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Existence of Γ-derivations with values in a graded module
@@ -45,6 +47,8 @@ the right action the printed formula is $\sum_ju_j\cdot\partial_j$, with the map
 
 divided powers, derivation, Tate resolution, graded module
 -/
+
+@[expose] public section
 
 universe u v w t
 
@@ -95,6 +99,20 @@ theorem standardGammaDerivation_generator (u : G.Variable → M) (j : G.Variable
   rw [← variablePower_one, G.standardGammaDerivation_variablePower u j fun _ ↦ le_rfl,
     variablePowerPred_succ, variablePower_zero, MulOpposite.op_one, one_smul]
 
+/-- The Leibniz rule for the derivative in one variable, acting on an element of `M`. -/
+private theorem op_partialDerivative_mul_smul {m n : ℕ} {x y : A} (hx : x ∈ 𝒜 m) (hy : y ∈ 𝒜 n)
+    (j : G.Variable) (v : M) :
+    v ⋆ G.partialDerivative (x * y) j = (v ⋆ G.partialDerivative x j) ⋆ y +
+      (-1 : R) ^ (m * n) • ((v ⋆ G.partialDerivative y j) ⋆ x) := by
+  rw [partialDerivative_mul hx y, MulOpposite.op_add, add_smul, MulOpposite.op_mul, mul_smul]
+  congr 1
+  rcases eq_zero_or_exists_of_mem_cohomologicalGrade 𝒜 (partialDerivative_mem hy j) with
+    h | ⟨i, hi, h⟩
+  · simp [h]
+  · obtain rfl : n = i + G.varDegree j := by lia
+    rw [IsStrictlyGradedComm.graded_comm hx h, smul_smul, ← pow_add, ← Nat.mul_add,
+      Nat.add_comm, MulOpposite.op_smul, smul_assoc, MulOpposite.op_mul, mul_smul]
+
 variable {G} {ℳ : ℤ → Submodule R M} {e : ℤ} {u : G.Variable → M}
 
 /-- The map defined on the standard basis by the formula is a Γ-derivation. -/
@@ -124,14 +142,7 @@ theorem isGammaDerivation_standardGammaDerivation
         (Finset.subset_union_right.trans Finset.subset_union_right),
       Finset.smul_sum, Finset.smul_sum, Finset.smul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [partialDerivative_mul hx hy, MulOpposite.op_add, add_smul, MulOpposite.op_mul, mul_smul]
-    congr 1
-    rcases eq_zero_or_exists_of_mem_cohomologicalGrade 𝒜 (partialDerivative_mem hy j) with
-      h | ⟨i, hi, h⟩
-    · simp [h]
-    · obtain rfl : n = i + G.varDegree j := by lia
-      rw [IsStrictlyGradedComm.graded_comm hx h, smul_smul, ← pow_add, ← Nat.mul_add,
-        Nat.add_comm, MulOpposite.op_smul, smul_assoc, MulOpposite.op_mul, mul_smul]
+    exact G.op_partialDerivative_mul_smul hx hy j (u j)
   map_dpow_generator j hj k hk := by
     rw [← G.variablePower_of_even hj, G.standardGammaDerivation_variablePower u j
       fun h ↦ absurd hj (Nat.not_even_iff_odd.2 h), G.variablePowerPred_of_even hj,

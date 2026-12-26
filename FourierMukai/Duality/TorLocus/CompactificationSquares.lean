@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.EtaleShriek
-import FourierMukai.Duality.TorLocus.CoproductDescent
-import FourierMukai.Duality.TorLocus.FlatDirectImage
-import FourierMukai.Duality.TorLocus.Localizing
-import FourierMukai.Duality.TorLocus.ProjectiveFactorization
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.IsIsoMap
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductComparison
+module
+
+public import FourierMukai.Duality.EtaleShriek
+public import FourierMukai.Duality.TorLocus.CoproductDescent
+public import FourierMukai.Duality.TorLocus.FlatDirectImage
+public import FourierMukai.Duality.TorLocus.Localizing
+public import FourierMukai.Duality.TorLocus.ProjectiveFactorization
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.IsIsoMap
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductComparison
 
 /-!
 # Base change for `(-)^×` through the compactifications of a chart
@@ -56,7 +58,7 @@ by [Nee23, Lemma 5.20].
 Grothendieck duality, base change, coproducts, compactification, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -71,7 +73,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Paste
 
@@ -92,28 +93,30 @@ if it inverts the composite of the base change map of the upper square at `q^×E
 that of the lower square at `E`. -/
 theorem isIso_map_upperTimesBaseChange_app_paste_vert_iff {C : Type*} [Category* C]
     (F : (AlgebraicSpace.Dqc W).FullSubcategory ⥤ C) (sqt : IsPullback u i j w)
-    (sqb : IsPullback w p q v) (hj : IsQcqsHom hZ j) (hq : IsQcqsHom hZ q)
-    (hjq : IsQcqsHom hZ (j ≫ q)) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hvf : Space.IsFlat B S hS v.hom)
+    (sqb : IsPullback w p q v) (hj : IsQcqsHom j) (hq : IsQcqsHom q)
+    (hjq : IsQcqsHom (j ≫ q)) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y) (hvf : Space.IsFlat B S hS v.hom)
     (hwf : Space.IsFlat B S hS w.hom) (hQqc : IsQuasiCompactSpace B S hS Q.1)
-    (hQqs : IsAbsolutelyQuasiSeparated B S hS hZ Q.1) (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
+    (hQqs : IsQuasiSeparatedSpace Q) (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso (F.map ((upperTimesBaseChange (sqt.paste_vert sqb) hjq hYqc hYqs hvf).app E)) ↔
       IsIso (F.map ((upperTimesBaseChange sqt hj hQqc hQqs hwf).app ((upperTimes q hq).obj E)) ≫
         F.map ((upperTimes i (isQcqsHom_of_isPullback sqt hj hQqc hQqs)).map
           ((upperTimesBaseChange sqb hq hYqc hYqs hvf).app E))) := by
-  have h := quasicoherentDerivedRightAdjointBaseChangeMap_vertical hZ sqt sqb hj.srcQc hj.srcQs
+  have h := quasicoherentDerivedRightAdjointBaseChangeMap_vertical B.contains_terminal sqt sqb
+    hj.srcQc hj.srcQs
     hq.srcQc hq.srcQs hq.tgtQs hQqc hQqs hYqc hYqs (torIndependent_of_isFlat j hwf)
     (torIndependent_of_isFlat q hvf) E
   exact (iff_of_eq (congrArg (fun φ ↦ IsIso (F.map φ)) h)).trans (isIso_map_comp₄_iff F _ _
     (@Functor.map_isIso _ _ _ _ _ _ (pullQc u) _ (NatIso.inv_app_isIso _ E))
     (NatIso.hom_app_isIso _ _))
 
-/-- The base change map of a square depends on its vertical morphisms only through their values. -/
+/-- For equal vertical morphisms `f = f'` and `g = g'`, a functor inverts the base change map of the
+one square at `E` if and only if it inverts that of the other. -/
 theorem isIso_map_upperTimesBaseChange_app_congr {C : Type*} [Category* C]
     (F : (AlgebraicSpace.Dqc W).FullSubcategory ⥤ C) {f f' : W ⟶ Y} {g g' : X ⟶ Z} (hf : f = f')
-    (hg : g = g') (sq : IsPullback u f g v) (sq' : IsPullback u f' g' v) (hgq : IsQcqsHom hZ g)
-    (hgq' : IsQcqsHom hZ g') (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hvf : Space.IsFlat B S hS v.hom)
+    (hg : g = g') (sq : IsPullback u f g v) (sq' : IsPullback u f' g' v) (hgq : IsQcqsHom g)
+    (hgq' : IsQcqsHom g') (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y) (hvf : Space.IsFlat B S hS v.hom)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso (F.map ((upperTimesBaseChange sq hgq hYqc hYqs hvf).app E)) ↔
       IsIso (F.map ((upperTimesBaseChange sq' hgq' hYqc hYqs hvf).app E)) := by
@@ -128,11 +131,12 @@ section Open
 such that `W ×_Q U = U`, the functor `f^×` restricted to `U` is `Lε^*`: the base change map of the
 square, whose left side is the identity ([Nee23, Lemma 5.20]). -/
 def upperTimesCompPullQcIsoOfIsPullback {U W Q : AlgebraicSpaces B S hS} {r : U ⟶ W} {f : W ⟶ Q}
-    {ε : U ⟶ Q} (sq : IsPullback r (𝟙 U) f ε) (hf : IsQcqsHom hZ f)
-    (hfp : Space.IsProper B S hS f.hom) (hWN : Space.IsNoetherian B S hS hZ W.1)
-    (hQN : Space.IsNoetherian B S hS hZ Q.1) (hUN : Space.IsNoetherian B S hS hZ U.1)
+    {ε : U ⟶ Q} (sq : IsPullback r (𝟙 U) f ε) (hf : IsQcqsHom f)
+    (hfp : Space.IsProper B S hS f.hom) (hWN : Space.IsNoetherian B S hS B.contains_terminal W.1)
+    (hQN : Space.IsNoetherian B S hS B.contains_terminal Q.1)
+    (hUN : Space.IsNoetherian B S hS B.contains_terminal U.1)
     (hε : Space.IsFlat B S hS ε.hom) : upperTimes f hf ⋙ pullQc r ≅ pullQc ε :=
-  have := fun E ↦ isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq hf hfp hWN hQN hUN hε
+  have := fun E ↦ isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hf hfp hWN hQN hUN hε
     (isPerfect_of_isIso (𝟙 U)) E
   have : IsIso (upperTimesBaseChange sq hf hUN.1 hUN.2.1 hε) := NatIso.isIso_of_isIso_app _
   asIso (upperTimesBaseChange sq hf hUN.1 hUN.2.1 hε) ≪≫
@@ -153,13 +157,16 @@ variable {U W X Y Z X₂ X₁ W₂ W₁ : AlgebraicSpaces B S hS} {u : W ⟶ X} 
   (hc : g' ≫ q = q' ≫ g) (hc' : f' ≫ p = p' ≫ f)
   (hgp : Space.IsProper B S hS g.hom) (hg'p : Space.IsProper B S hS g'.hom)
   (hqp : Space.IsProper B S hS q.hom) (hq'p : Space.IsProper B S hS q'.hom)
-  (hXN : Space.IsNoetherian B S hS hZ X.1) (hZN : Space.IsNoetherian B S hS hZ Z.1)
-  (hYN : Space.IsNoetherian B S hS hZ Y.1) (hUN : Space.IsNoetherian B S hS hZ U.1)
+  (hXN : Space.IsNoetherian B S hS B.contains_terminal X.1)
+  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+  (hUN : Space.IsNoetherian B S hS B.contains_terminal U.1)
   (hvf : Space.IsFlat B S hS v.hom) (hrf : Space.IsFlat B S hS (r ≫ f').hom)
-  (hg : IsQcqsHom hZ g) (hg' : IsQcqsHom hZ g') (hq : IsQcqsHom hZ q) (hq' : IsQcqsHom hZ q')
-  (hf : IsQcqsHom hZ f) (hf' : IsQcqsHom hZ f') (hp : IsQcqsHom hZ p) (hp' : IsQcqsHom hZ p')
+  (hg : IsQcqsHom g) (hg' : IsQcqsHom g') (hq : IsQcqsHom q) (hq' : IsQcqsHom q')
+  (hf : IsQcqsHom f) (hf' : IsQcqsHom f') (hp : IsQcqsHom p) (hp' : IsQcqsHom p')
   (huf : Space.IsFlat B S hS u.hom) (hu₁f : Space.IsFlat B S hS u₁.hom)
-  (hWN : Space.IsNoetherian B S hS hZ W.1) (hW₁N : Space.IsNoetherian B S hS hZ W₁.1)
+  (hWN : Space.IsNoetherian B S hS B.contains_terminal W.1)
+  (hW₁N : Space.IsNoetherian B S hS B.contains_terminal W₁.1)
 
 include sq₃ hc hc' in
 /-- The two factorizations of the outer rectangle: `Lr^*p'^×` inverts the base change map of the
@@ -175,8 +182,8 @@ theorem isIso_pullQc_map_upperTimes_map_upperTimesBaseChange_app
       ((upperTimesBaseChange sq₄ hq hYN.1 hYN.2.1 hvf).app E)))) :
     IsIso ((pullQc r).map ((upperTimes p' hp').map
       ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E))) := by
-  have hg'q : IsQcqsHom hZ (g' ≫ q) := isQcqsHom_of_qcqs hZ _ hg'.srcQc hg'.srcQs hq.tgtQs
-  have hq'g : IsQcqsHom hZ (q' ≫ g) := hc ▸ hg'q
+  have hg'q : IsQcqsHom (g' ≫ q) := isQcqsHom_of_qcqs _ hg'.srcQc hg'.srcQs hq.tgtQs
+  have hq'g : IsQcqsHom (q' ≫ g) := hc ▸ hg'q
   have h := (isIso_map_upperTimesBaseChange_app_paste_vert_iff (pullQc r) sq₃ sq₄ hg' hq hg'q hYN.1
     hYN.2.1 hvf hu₁f hW₁N.1 hW₁N.2.1 E).2 (IsIso.comp_isIso' h₃ h₄)
   have h' := (isIso_map_upperTimesBaseChange_app_congr (pullQc r) hc' hc (sq₃.paste_vert sq₄)
@@ -187,16 +194,18 @@ theorem isIso_pullQc_map_upperTimes_map_upperTimesBaseChange_app
 
 /-- `Lr^*p'^×` and `L(p' ∘ r)^*` invert the same morphisms if they kill the same objects. -/
 theorem isIso_pullQc_map_upperTimes_map_iff
-    (hrq : IsQcqsHom hZ r) (hK : ∀ K, IsZero ((pullQc r).obj ((upperTimes p' hp').obj K)) ↔
+    (hrq : IsQcqsHom r) (hK : ∀ K, IsZero ((pullQc r).obj ((upperTimes p' hp').obj K)) ↔
       IsZero ((pullQc r).obj ((pullQc p').obj K)))
     {K L : (AlgebraicSpace.Dqc W).FullSubcategory} (φ : K ⟶ L) :
     IsIso ((pullQc r).map ((upperTimes p' hp').map φ)) ↔ IsIso ((pullQc (r ≫ p')).map φ) := by
-  have : (quasicoherentDerivedRightAdjoint hZ p' hp'.srcQc hp'.srcQs hp'.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction hZ p' hp'.srcQc hp'.srcQs hp'.tgtQs).isTriangulated_rightAdjoint
+  have : (quasicoherentDerivedRightAdjoint B.contains_terminal p' hp'.srcQc hp'.srcQs
+    hp'.tgtQs).IsTriangulated :=
+    (quasicoherentDualityAdjunction B.contains_terminal p' hp'.srcQc hp'.srcQs
+      hp'.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS p' hp'.qc hp'.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS r hrq.qc hrq.qs).isTriangulated_leftAdjoint
   exact (Functor.isIso_map_iff_of_isZero_iff
-    (quasicoherentDerivedRightAdjoint hZ p' hp'.srcQc hp'.srcQs hp'.tgtQs ⋙
+    (quasicoherentDerivedRightAdjoint B.contains_terminal p' hp'.srcQc hp'.srcQs hp'.tgtQs ⋙
       quasicoherentDerivedModulePullback r)
     (quasicoherentDerivedModulePullback p' ⋙ quasicoherentDerivedModulePullback r) hK φ).trans
       (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso r p') φ)
@@ -212,9 +221,9 @@ square (2)). -/
 theorem isIso_pullQc_map_upperTimesBaseChange_app_of_isPullback_id
     (K : (AlgebraicSpace.Dqc X₁).FullSubcategory) :
     IsIso ((pullQc r).map ((upperTimesBaseChange sq₃ hg' hW₁N.1 hW₁N.2.1 hu₁f).app K)) :=
-  have hX₁N := isNoetherian_of_isProper' hZ q hZN hqp
-  isIso_pullQc_map_upperTimesBaseChange_app hZ sq₃ sq₂ hg' hg'p
-    (isNoetherian_of_isProper' hZ g' hX₁N hg'p) hX₁N hW₁N hUN hu₁f hrf (isPerfect_of_isIso (𝟙 U)) K
+  have hX₁N := isNoetherian_of_isProper' q hZN hqp
+  isIso_pullQc_map_upperTimesBaseChange_app sq₃ sq₂ hg' hg'p
+    (isNoetherian_of_isProper' g' hX₁N hg'p) hX₁N hW₁N hUN hu₁f hrf (isPerfect_of_isIso (𝟙 U)) K
 
 include sq₁ sq₃ sq₄ sq₂ hc hc' hg'p hqp hZN hUN hrf hg' h₁ h₄ hK hf' hu₁f hW₁N in
 /-- **The base change map through compactifications** (the diagram argument of [Nee23,
@@ -224,10 +233,10 @@ r)^*` inverts the base change map `Lu^*g^×E ⟶ f^×Lv^*E` of the square (0). -
 theorem isIso_pullQc_comp_map_upperTimesBaseChange_app
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((pullQc (r ≫ p')).map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E)) := by
-  have hW₂N := isNoetherian_of_isProper' hZ f' hW₁N
+  have hW₂N := isNoetherian_of_isProper' f' hW₁N
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq₃ hg'p)
   refine (isIso_pullQc_map_upperTimes_map_iff hp'
-    (isQcqsHom_of_qcqs hZ r hUN.1 hUN.2.1 hf'.srcQs) hK _).1 ?_
+    (isQcqsHom_of_qcqs r hUN.1 hUN.2.1 hf'.srcQs) hK _).1 ?_
   refine isIso_pullQc_map_upperTimes_map_upperTimesBaseChange_app sq sq₁ sq₃ sq₄ hc hc' hYN hvf hg
     hg' hq hq' hf' hp' huf hu₁f hWN hW₁N E (h₁ _)
     (isIso_pullQc_map_upperTimesBaseChange_app_of_isPullback_id sq₃ sq₂ hg'p hqp hZN hUN hrf hg'
@@ -245,8 +254,8 @@ def upperTimesCompPullQcCompIso
     (e : upperTimes f' hf' ⋙ pullQc r ≅ pullQc (r ≫ f')) :
     (upperTimes g hg ⋙ pullQc u) ⋙ upperTimes p' hp' ⋙ pullQc r ≅
       (upperTimes q hq ⋙ pullQc u₁) ⋙ pullQc (r ≫ f') :=
-  have hg'q : IsQcqsHom hZ (g' ≫ q) := isQcqsHom_of_qcqs hZ _ hg'.srcQc hg'.srcQs hq.tgtQs
-  have hq'g : IsQcqsHom hZ (q' ≫ g) := isQcqsHom_of_qcqs hZ _ hq'.srcQc hq'.srcQs hg.tgtQs
+  have hg'q : IsQcqsHom (g' ≫ q) := isQcqsHom_of_qcqs _ hg'.srcQc hg'.srcQs hq.tgtQs
+  have hq'g : IsQcqsHom (q' ≫ g) := isQcqsHom_of_qcqs _ hq'.srcQc hq'.srcQs hg.tgtQs
   calc (upperTimes g hg ⋙ pullQc u) ⋙ upperTimes p' hp' ⋙ pullQc r
     _ ≅ upperTimes g hg ⋙ (pullQc u ⋙ upperTimes p' hp') ⋙ pullQc r := Iso.refl _
     _ ≅ upperTimes g hg ⋙ (upperTimes q' hq' ⋙ pullQc u₂) ⋙ pullQc r :=
@@ -274,16 +283,16 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_comp (J : Type u)
     PreservesColimitsOfShape (Discrete J)
       ((upperTimes g hg ⋙ pullQc u) ⋙ pullQc (r ≫ p')) := by
   have hf'p := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq₃ hg'p
-  have hW₂N := isNoetherian_of_isProper' hZ f' hW₁N hf'p
+  have hW₂N := isNoetherian_of_isProper' f' hW₁N hf'p
   have h₁' : IsIso (Functor.whiskerRight (upperTimesBaseChange sq₁ hq' hWN.1 hWN.2.1 huf)
       (pullQc r)) := @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ h₁
   have h₃' : IsIso (Functor.whiskerRight (upperTimesBaseChange sq₃ hg' hW₁N.1 hW₁N.2.1 hu₁f)
       (pullQc r)) := @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _
         (isIso_pullQc_map_upperTimesBaseChange_app_of_isPullback_id sq₃ sq₂ hg'p hqp hZN hUN hrf hg'
           hu₁f hW₁N)
-  have hrq := isQcqsHom_of_qcqs hZ r hUN.1 hUN.2.1 hf'.srcQs
-  have hrp := isQcqsHom_of_qcqs hZ (r ≫ p') hUN.1 hUN.2.1 hp'.tgtQs
-  have huq := isQcqsHom_of_qcqs hZ u hWN.1 hWN.2.1 hg.srcQs
+  have hrq := isQcqsHom_of_qcqs r hUN.1 hUN.2.1 hf'.srcQs
+  have hrp := isQcqsHom_of_qcqs (r ≫ p') hUN.1 hUN.2.1 hp'.tgtQs
+  have huq := isQcqsHom_of_qcqs u hWN.1 hWN.2.1 hg.srcQs
   have h₅ := preservesCoproducts_pullQc u huq.qc huq.qs J
   have h₆ := preservesCoproducts_pullQc (r ≫ p') hrp.qc hrp.qs J
   have h₇ : PreservesColimitsOfShape (Discrete J) (pullQc u ⋙ upperTimes p' hp' ⋙ pullQc r) :=
@@ -306,7 +315,7 @@ end Squares
 section Descent
 
 variable {U V W₀ W : AlgebraicSpaces B S hS} (s : U ⟶ W₀) (ι : W₀ ⟶ W)
-  (hsf : Space.IsFlat B S hS s.hom) (hss : IsSurjective B S hS s.hom) (hsq : IsQcqsHom hZ s)
+  (hsf : Space.IsFlat B S hS s.hom) (hss : IsSurjective B S hS s.hom) (hsq : IsQcqsHom s)
 
 include hsf hss in
 /-- A morphism of `D_qc(W)` inverted by `L(ι ∘ s)^*`, for `s : U ⟶ W₀` flat and surjective, is
@@ -325,7 +334,7 @@ include hsf hss hsq in
 /-- If `F ⋙ L(ι ∘ s)^*` respects coproducts, for `s : U ⟶ W₀` flat and surjective, so does
 `F ⋙ Lρ^*` for every `ρ : V ⟶ W` which factors through `ι : W₀ ⟶ W`. -/
 theorem preservesCoproducts_comp_pullQc_comp_of_isFlat_of_isSurjective (ρ : V ⟶ W₀)
-    (hρ : IsQcqsHom hZ ρ) {𝒯 : Type*} [Category* 𝒯] (F : 𝒯 ⥤ (AlgebraicSpace.Dqc W).FullSubcategory)
+    (hρ : IsQcqsHom ρ) {𝒯 : Type*} [Category* 𝒯] (F : 𝒯 ⥤ (AlgebraicSpace.Dqc W).FullSubcategory)
     (J : Type u) (h : PreservesColimitsOfShape (Discrete J) (F ⋙ pullQc (s ≫ ι))) :
     PreservesColimitsOfShape (Discrete J) (F ⋙ pullQc (ρ ≫ ι)) := by
   have h₁ : PreservesColimitsOfShape (Discrete J) ((F ⋙ pullQc ι) ⋙ pullQc s) :=

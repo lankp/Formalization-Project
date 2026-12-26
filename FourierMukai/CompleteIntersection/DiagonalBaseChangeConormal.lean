@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalHomologySequence
+module
+
+public import FourierMukai.CompleteIntersection.ConormalHomologySequence
 
 /-!
 # The conormal module as the cohomology in degree minus one
@@ -29,6 +31,8 @@ the class of the cycle $1 \otimes i \otimes 1$ to the class of `i`.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

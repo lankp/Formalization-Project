@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ProjectiveResolutionOfQuasiIso
-import FourierMukai.ForStacks.Homology.HomComplex.Single
-import StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution.KProjective
-import StacksFrontier.Homology.Perfect.BettiConstructible
-import StacksFrontier.Homology.Perfect.FreeComplexLength
-import StacksFrontier.Homology.Perfect.MinimalChainModel
-import StacksFrontier.Homology.Perfect.MinimalRepresentative.LocalRing
-import StacksFrontier.Homology.PseudoCoherent.Coherent
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ProjectiveResolutionOfQuasiIso
+public import FourierMukai.ForStacks.Homology.HomComplex.Single
+public import StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution.KProjective
+public import StacksFrontier.Homology.Perfect.BettiConstructible
+public import StacksFrontier.Homology.Perfect.FreeComplexLength
+public import StacksFrontier.Homology.Perfect.MinimalChainModel
+public import StacksFrontier.Homology.Perfect.MinimalRepresentative.LocalRing
+public import StacksFrontier.Homology.PseudoCoherent.Coherent
 
 /-!
 # Minimal free resolutions over a Noetherian local ring
@@ -49,6 +51,8 @@ The complex is read as a projective resolution with
 
 minimal free resolution, local ring, Betti number
 -/
+
+public section
 
 universe u
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.IntegralTransform.Basic
+module
+
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.IntegralTransform.Basic
 
 /-!
 # Transport of span transforms along an isomorphism
@@ -19,11 +21,11 @@ to `Y₁`.
 
 * `pullPushIsoOfIsIso`: `Re_* ∘ Le^* ≅ id` for an isomorphism `e`.
 * `spanTransformPullIso`: the span transform of `(e ≫ p, e ≫ q, Le^*K)` is that of `(p, q, K)`.
-* `spanTransformIsoTransformOverSymm`: `Rp₁_*(Lp₂^*(-) ⊗^L K) ≅ Φ_{σ^*K}` for
+* `spanTransformIsoTransformOverSymm`: `Φ_{σ^*K} ≅ Rp₁_*(Lp₂^*(-) ⊗^L K)` for
   `σ : Y₂ ×_S Y₁ ≅ Y₁ ×_S Y₂`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -45,10 +47,11 @@ variable {W' W : AlgebraicSpaces B S hS} (e : W' ⟶ W) [IsIso e]
 /-- For an isomorphism `e`, `Le^*` is an equivalence with inverse `L(e⁻¹)^*` (Stacks 0D6D). -/
 def pullEquivOfIsIso : D B S hS W ≌ D B S hS W' :=
   CategoryTheory.Equivalence.mk (pull e) (pull (inv e))
-    (((BaseChange.canon B S hS).idIso W).symm ≪≫ eqToIso (by rw [IsIso.inv_hom_id]) ≪≫
+    (((DerivedPullbackComposition.canonical B S hS).idIso W).symm ≪≫
+      eqToIso (by rw [IsIso.inv_hom_id]) ≪≫
       BaseChange.pullComp B S hS (inv e) e)
     ((BaseChange.pullComp B S hS e (inv e)).symm ≪≫ eqToIso (by rw [IsIso.hom_inv_id]) ≪≫
-      (BaseChange.canon B S hS).idIso W')
+      (DerivedPullbackComposition.canonical B S hS).idIso W')
 
 /-- For an isomorphism `e`, the unit of `Le^* ⊣ Re_*` is invertible: `Le^*` is fully faithful. -/
 instance instIsIsoUnitPullPushAdj : IsIso (pullPushAdj e).unit := by

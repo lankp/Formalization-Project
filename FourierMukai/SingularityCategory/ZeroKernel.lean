@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Limits.ZeroFunctor
-import FourierMukai.SingularityCategory.BaseChange
-import FourierMukai.SingularityCategory.Regular
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Functor.IsZero
+public import FourierMukai.SingularityCategory.BaseChange
+public import FourierMukai.SingularityCategory.Regular
 
 /-!
 # The integral transform with zero kernel on singularity categories
@@ -29,7 +31,7 @@ quasi-affine base change `T ⟶ S'`, with the fibre products `Y_i ×_{S'} T`.
 singularity category, integral transform, zero kernel, regular algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -61,8 +63,8 @@ theorem isZero_dsgMap_obj {Y₁ Y₂ : AlgebraicSpaces B S hS} (F : D B S hS Y�
     ((dsgMap F hb hp).mapIso ((toDsg Y₁).objObjPreimageIso A).symm ≪≫
       (toDsgCompDsgMapIso F hb hp).app A')
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
   {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) (h₁ : IsRelPerfOverFst f₁ f₂ K)
   (h₂ : IsRelPerfOverSnd f₁ f₂ K)
 
@@ -72,8 +74,8 @@ and `Y₂` are regular. -/
 theorem isEquivalence_transformSg_iff_of_isZero (h : IsZero K) :
     (transformSg f₁ f₂ hS' hf₁ hf₂ hK h₁ h₂).IsEquivalence ↔
       IsRegularSpace Y₁ ∧ IsRegularSpace Y₂ := by
-  have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hY₁ := isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   rw [isRegularSpace_iff_forall_isZero_dsg hY₁, isRegularSpace_iff_forall_isZero_dsg hY₂]
   exact Functor.isEquivalence_iff_of_forall_isZero_obj _
     (isZero_dsgMap_obj _ _ _ fun A _ ↦ isZero_spanTransform_obj _ _ h A)
@@ -83,7 +85,7 @@ theorem isEquivalence_transformSg_iff_of_isZero (h : IsZero K) :
 morphism of Noetherian algebraic spaces.  Then `Φ_{K_T}^sg` is an equivalence if and only if
 `Y₁ ×_{S'} T` and `Y₂ ×_{S'} T` are regular. -/
 theorem isEquivalence_fibreTransformSg_iff_of_isZero {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
-    (hT : IsNoetherianSpace hZ T) (ht : AlgebraicSpace.IsQuasiAffineHom t) (hfl₁ : IsFlatHom f₁)
+    (hT : IsNoetherianSpace T) (ht : AlgebraicSpace.IsQuasiAffineHom t) (hfl₁ : IsFlatHom f₁)
     (hfl₂ : IsFlatHom f₂) (h : IsZero K) :
     (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).IsEquivalence ↔
       IsRegularSpace (pullback f₁ t) ∧ IsRegularSpace (pullback f₂ t) :=

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
-import StacksFrontier.Algebra.Homology.DerivedCategory.KInjective.AdjointAndProducts
-import StacksFrontier.Homology.TensorComplex.SingleTensor
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.KInjective.AdjointAndProducts
+public import StacksFrontier.Homology.TensorComplex.SingleTensor
 
 /-!
 # Morphisms out of a tensor product along a pushout of rings
@@ -24,6 +26,8 @@ be an isomorphism when `Y` is a module in degree zero.
 
 * `CochainComplex.ExtendScalars.isIso_restrictTensorTranspose_single`: the criterion.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 
@@ -93,6 +97,32 @@ def singleMk (e : ρ) : ((HomologicalComplex.single (ModuleCat.{u} C) (ComplexSh
     ρ).X 0 :=
   (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 ρ).inv e
 
+private lemma exists_tmul_mk_one_eq {N : ModuleCat.{u} R} (e : ρ)
+    (he : ∀ x : ρ, ∃ r : R, x = j r • e) (z : (ρ ⊗ (extendScalars j).obj N : ModuleCat.{u} C)) :
+    ∃ m : N, e ⊗ₜ[C] ExtendScalars.mk j 1 m = z := by
+  induction z using TensorProduct.inductionOn with
+  | add x y hx hy =>
+    obtain ⟨m, rfl⟩ := hx
+    obtain ⟨m', rfl⟩ := hy
+    exact ⟨m + m', by rw [map_add, TensorProduct.tmul_add]⟩
+  | tmul x l =>
+    induction l using ExtendScalars.induction_on with
+    | add l l' hl hl' =>
+      obtain ⟨m, hm⟩ := hl
+      obtain ⟨m', hm'⟩ := hl'
+      exact ⟨m + m', by rw [map_add, TensorProduct.tmul_add, hm, hm', TensorProduct.tmul_add]⟩
+    | mk c m =>
+      obtain ⟨r, hr⟩ := he (c • x)
+      refine ⟨r • m, ?_⟩
+      have h₁ : ExtendScalars.mk j c m = c • ExtendScalars.mk j 1 m := by
+        rw [ExtendScalars.smul_mk, mul_one]
+      have h₂ : ExtendScalars.mk j 1 (r • m) = j r • ExtendScalars.mk j 1 m := by
+        rw [ExtendScalars.smul_mk, mul_one, ← ExtendScalars.mk_mul_map, one_mul]
+      rw [h₁, h₂]
+      exact (TensorProduct.smul_tmul _ _ _).symm.trans
+        ((congrArg (· ⊗ₜ[C] ExtendScalars.mk j 1 m) hr.symm).trans
+          (TensorProduct.smul_tmul _ _ _))
+
 variable (a j) in
 /-- If the `C`-module `ρ` is `R • e`, every element of `ρ ⊗_R M` is of the form `e ⊗ m`. -/
 lemma restrictTensorMk_single_surjective (e : ρ) (he : ∀ x : ρ, ∃ r : R, x = j r • e) (n : ℤ) :
@@ -102,32 +132,7 @@ lemma restrictTensorMk_single_surjective (e : ρ) (he : ∀ x : ρ, ∃ r : R, x
   intro t
   let L := (mapCochainComplex j).obj M
   let E := TotalTensorComplex.SingleTensor.singleTensorTermIso ρ L n
-  have key : ∀ z : (ρ ⊗ L.X n : ModuleCat.{u} C), ∃ m : M.X n,
-      e ⊗ₜ[C] ExtendScalars.mk j 1 m = z := by
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | add x y hx hy =>
-      obtain ⟨m, rfl⟩ := hx
-      obtain ⟨m', rfl⟩ := hy
-      exact ⟨m + m', by rw [map_add, TensorProduct.tmul_add]⟩
-    | tmul x l =>
-      induction l using ExtendScalars.induction_on with
-      | add l l' hl hl' =>
-        obtain ⟨m, hm⟩ := hl
-        obtain ⟨m', hm'⟩ := hl'
-        exact ⟨m + m', by rw [map_add, TensorProduct.tmul_add, hm, hm', TensorProduct.tmul_add]⟩
-      | mk c m =>
-        obtain ⟨r, hr⟩ := he (c • x)
-        refine ⟨r • m, ?_⟩
-        have h₁ : ExtendScalars.mk j c m = c • ExtendScalars.mk j 1 m := by
-          rw [ExtendScalars.smul_mk, mul_one]
-        have h₂ : ExtendScalars.mk j 1 (r • m) = j r • ExtendScalars.mk j 1 m := by
-          rw [ExtendScalars.smul_mk, mul_one, ← ExtendScalars.mk_mul_map, one_mul]
-        rw [h₁, h₂]
-        exact (TensorProduct.smul_tmul _ _ _).symm.trans
-          ((congrArg (· ⊗ₜ[C] ExtendScalars.mk j 1 m) hr.symm).trans
-            (TensorProduct.smul_tmul _ _ _))
-  obtain ⟨m, hm⟩ := key (E.hom t)
+  obtain ⟨m, hm⟩ := exists_tmul_mk_one_eq (N := M.X n) e he (E.hom t)
   refine ⟨m, ?_⟩
   have h₁ := congrArg (fun q ↦ q (e ⊗ₜ[C] ExtendScalars.mk j 1 m))
     (TotalTensorComplex.SingleTensor.singleTensorTermIso_inv ρ L n)

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.PicardTransport
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SingleFunctorExactFunctor
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerived
-import StacksFrontier.AlgebraicGeometry.Quot.PicardFunctor
-import StacksFrontier.AlgebraicGeometry.Spaces.DualizingUniqueness.ChartShift
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackInvertible
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.PicardTransport
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SingleFunctorExactFunctor
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerived
+public import StacksFrontier.AlgebraicGeometry.Quot.PicardFunctor
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualizingUniqueness.ChartShift
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackInvertible
 
 /-!
 # Invertible objects of `D(𝒪_X)` are étale locally shifts of invertible modules
@@ -44,7 +46,7 @@ modules, and these equivalences preserve and reflect invertible modules.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 

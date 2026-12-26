@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Domination
-import FourierMukai.Duality.TorLocus.ProjectiveBundleEmbedding
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ProjectiveBundleProper
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ProjectiveOverAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionDenseOpenInSchemeTheoreticImage
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Immersions
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperPermanence
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactOpenSubspace
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
-import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
+module
+
+public import FourierMukai.Duality.Domination
+public import FourierMukai.Duality.TorLocus.ProjectiveBundleEmbedding
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ProjectiveBundleProper
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ProjectiveOverAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionDenseOpenInSchemeTheoreticImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Immersions
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperPermanence
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactOpenSubspace
+public import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
 
 /-!
 # Two compactifications of a chart of a proper space
@@ -28,6 +30,8 @@ is closed in a projective bundle over `Z`.
   over the other.
 * `FourierMukai.Duality.exists_isProper_fibreProduct`: the fibre product
   `P₁ ×_X (X ×_Z P₂)`.
+* `FourierMukai.Duality.exists_isImmersion_fibreProduct`: the immersion of a chart into such a
+  product.
 * `FourierMukai.Duality.exists_compactifications`: the two compactifications.
 
 ## References
@@ -35,7 +39,7 @@ is closed in a projective bundle over `Z`.
 * [Nee23, proof of Theorem 6.10]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -106,6 +110,42 @@ theorem exists_isProper_fibreProduct {X Z P₁ P₂ : AlgebraicSpaces B S hS} (g
   · exact ⟨pullback.lift β (pullback.lift (β ≫ π₁) β' (by rw [Category.assoc, h])) (by simp),
       by simp, by simp⟩
 
+/-- **An immersion of a chart into projective bundles** ([Nee23, proof of Theorem 6.10]): let
+`g : X ⟶ Z` be a proper morphism of quasi-compact quasi-separated algebraic spaces and `α : V ⟶ X` a
+morphism of finite type from a quasi-affine scheme of the site.  There are a projective bundle `P`
+over `Z`, a space `R` with proper morphisms `ρ : R ⟶ X` and `r : R ⟶ P` over `g`, the first
+projective over affine schemes, and a lift `δ : V ⟶ R` of `α` such that `δ` and `r ∘ δ` are
+immersions. -/
+theorem exists_isImmersion_fibreProduct
+    {X Z : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : AlgebraicSpace.IsQuasiSeparatedSpace X) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+    (hZqs : AlgebraicSpace.IsQuasiSeparatedSpace Z) (g : X ⟶ Z) (hg : IsProper B S hS g.hom)
+    (T : BigFppfOver B S hS) [Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T)]
+    (α : representedSpace T ⟶ X) (hα : IsFiniteType B S hS α.hom) :
+    ∃ (E : SheafOfModules.{u} (structureRingSheaf B S hS Z)) (hE : E.IsQuasicoherentOnSite)
+      (_ : SheafOfModules.IsFinitePresentationOnSite E) (hb : SymmetricAlgebraBounded Z E)
+      (R : AlgebraicSpaces B S hS) (ρ : R ⟶ X) (r : R ⟶ relativeProjSymmetricAlgebra Z E hE hb)
+      (δ : representedSpace T ⟶ R),
+      IsProper B S hS ρ.hom ∧ IsProper B S hS r.hom ∧ r ≫ projectiveBundleπ Z E hE hb = ρ ≫ g ∧
+      IsProjectiveOverAffine ρ.hom ∧ IsImmersion B S hS δ.hom ∧ δ ≫ ρ = α ∧
+      IsImmersion B S hS (δ ≫ r).hom := by
+  obtain ⟨E₁, hE₁, hf₁, hb₁, β, hβ, hβα⟩ :=
+    exists_isImmersion_projectiveBundle hXqc hXqs T α hα
+  obtain ⟨E₂, hE₂, hf₂, hb₂, β', hβ', hβα'⟩ := exists_isImmersion_projectiveBundle hZqc hZqs T
+    (α ≫ g) (isFiniteType_comp' B S hS α.hom g.hom X.2 Z.2 hα hg.2.1)
+  let P₁ := relativeProjSymmetricAlgebra X E₁ hE₁ hb₁
+  let π₁ : P₁ ⟶ X := projectiveBundleπ X E₁ hE₁ hb₁
+  have hπ₁ : IsProper B S hS π₁.hom := isProper_projectiveBundleπ X E₁ hE₁ hb₁ inferInstance
+  obtain ⟨R, p, r, hp, hr, hrπ, hA, hR⟩ := exists_isProper_fibreProduct g hg hπ₁
+    (isProjectiveOverAffine_projectiveBundleπ X E₁ hE₁ hb₁ inferInstance)
+    (isProper_projectiveBundleπ Z E₂ hE₂ hb₂ inferInstance)
+    (isProjectiveOverAffine_projectiveBundleπ Z E₂ hE₂ hb₂ inferInstance)
+  obtain ⟨δ, hδp, hδr⟩ := hR β β' (by rw [hβα', reassoc_of% hβα])
+  have hδ : IsImmersion B S hS δ.hom := isImmersion_of_comp_of_isLocallySeparated B S hS δ.hom p.hom
+    (by rw [← hδp] at hβ; exact hβ) (isLocallySeparated_of_isSeparated B S hS hp.1)
+  exact ⟨E₂, hE₂, hf₂, hb₂, R, p ≫ π₁, r, δ, isProper_comp' B S hS _ _ P₁.2 X.2 hp hπ₁, hr,
+    by rw [hrπ, Category.assoc], hA, hδ, by rw [reassoc_of% hδp, hβα], by rw [hδr]; exact hβ'⟩
+
 /-- **The two compactifications of a chart** ([Nee23, proof of Theorem 6.10]): let `g : X ⟶ Z` be a
 proper morphism of Noetherian algebraic spaces and `α : V ⟶ X` a morphism of finite type from a
 quasi-affine scheme of the site.  There are algebraic spaces `X''`, proper over `X` by `q'`, and
@@ -113,8 +153,9 @@ quasi-affine scheme of the site.  There are algebraic spaces `X''`, proper over 
 is open in `X''`, over `X`, and in `X'`, where its inverse image in `X''` is `V`.  Moreover `X'` is
 closed in the projective bundle of a module of finite presentation over `Z`, and `q` and `q'` are
 projective over affine schemes. -/
-theorem exists_compactifications {hZ : B.Contains (⊤_ Scheme.{u})} {X Z : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ X.1) (hN : IsNoetherian B S hS hZ Z.1) (g : X ⟶ Z)
+theorem exists_compactifications {X Z : AlgebraicSpaces B S hS}
+    (hX : IsNoetherian B S hS B.contains_terminal X.1) (hN :
+      IsNoetherian B S hS B.contains_terminal Z.1) (g : X ⟶ Z)
     (hg : IsProper B S hS g.hom) (T : BigFppfOver B S hS)
     [Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T)] (α : representedSpace T ⟶ X)
     (hα : IsFiniteType B S hS α.hom) :
@@ -128,48 +169,37 @@ theorem exists_compactifications {hZ : B.Contains (⊤_ Scheme.{u})} {X Z : Alge
         (_ : SheafOfModules.IsFinitePresentationOnSite E) (hb : SymmetricAlgebraBounded Z E)
         (j : X' ⟶ relativeProjSymmetricAlgebra Z E hE hb),
         IsClosedImmersion B S hS j.hom ∧ j ≫ projectiveBundleπ Z E hE hb = q := by
-  obtain ⟨E₁, hE₁, hf₁, hb₁, β, hβ, hβα⟩ :=
-    exists_isImmersion_projectiveBundle hZ hX.1 hX.2.1 T α hα
-  obtain ⟨E₂, hE₂, hf₂, hb₂, β', hβ', hβα'⟩ := exists_isImmersion_projectiveBundle hZ hN.1 hN.2.1 T
-    (α ≫ g) (isFiniteType_comp' B S hS α.hom g.hom X.2 Z.2 hα hg.2.1)
-  let P₁ := relativeProjSymmetricAlgebra X E₁ hE₁ hb₁
+  obtain ⟨E₂, hE₂, hf₂, hb₂, R, ρ, r, δ, hρ, hr, hrπ, hA, hδ, hδρ, hδr⟩ :=
+    exists_isImmersion_fibreProduct hX.1 hX.2.1 hN.1 hN.2.1 g hg T α hα
   let P₂ := relativeProjSymmetricAlgebra Z E₂ hE₂ hb₂
-  let π₁ : P₁ ⟶ X := projectiveBundleπ X E₁ hE₁ hb₁
   let π₂ : P₂ ⟶ Z := projectiveBundleπ Z E₂ hE₂ hb₂
-  have hπ₁ : IsProper B S hS π₁.hom := isProper_projectiveBundleπ X E₁ hE₁ hb₁ inferInstance
   have hπ₂ : IsProper B S hS π₂.hom := isProper_projectiveBundleπ Z E₂ hE₂ hb₂ inferInstance
-  have hA₂ : IsProjectiveOverAffine π₂.hom :=
-    isProjectiveOverAffine_projectiveBundleπ Z E₂ hE₂ hb₂ inferInstance
-  obtain ⟨R, p, r, hp, hr, hrπ, hA, hR⟩ := exists_isProper_fibreProduct g hg hπ₁
-    (isProjectiveOverAffine_projectiveBundleπ X E₁ hE₁ hb₁ inferInstance) hπ₂ hA₂
-  obtain ⟨δ, hδp, hδr⟩ := hR β β' (by rw [hβα', reassoc_of% hβα])
-  have hP₁ := isNoetherian_of_isProper hZ P₁.2 X.2 hX π₁.hom hπ₁
-  have hP₂ := isNoetherian_of_isProper hZ P₂.2 Z.2 hN π₂.hom hπ₂
-  have hδ : IsImmersion B S hS δ.hom := isImmersion_of_comp_of_isLocallySeparated B S hS δ.hom p.hom
-    (by rw [← hδp] at hβ; exact hβ) (isLocallySeparated_of_isSeparated B S hS hp.1)
   obtain ⟨X'', X', i, c, c', g', hi, hd, hc, hc', hig, hic, hgc⟩ :=
-    exists_closures δ β' r hδr hδ hβ' (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS hZ R.2
-        (representedSpace T).2 (isNoetherian_of_isProper hZ R.2 P₁.2 hP₁ _ hp) _ hδ)
-      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS hZ P₂.2 (representedSpace T).2 hP₂ _
-        hβ')
-  have hq' : IsProper B S hS (c ≫ p ≫ π₁).hom := isProper_comp' B S hS _ _ R.2 X.2
-    (isProper_of_isClosedImmersion B S hS X''.2 R.2 _ hc)
-    (isProper_comp' B S hS _ _ P₁.2 X.2 hp hπ₁)
+    exists_closures δ (δ ≫ r) r rfl hδ hδr (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS
+      B.contains_terminal
+        R.2 (representedSpace T).2 (isNoetherian_of_isProper B.contains_terminal R.2 X.2 hX _ hρ) _
+          hδ)
+      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS B.contains_terminal P₂.2
+        (representedSpace T).2
+        (isNoetherian_of_isProper B.contains_terminal P₂.2 Z.2 hN π₂.hom hπ₂) _ hδr)
+  have hq' : IsProper B S hS (c ≫ ρ).hom := isProper_comp' B S hS _ _ R.2 X.2
+    (isProper_of_isClosedImmersion B S hS X''.2 R.2 _ hc) hρ
   have hq : IsProper B S hS (c' ≫ π₂).hom := isProper_comp' B S hS _ _ P₂.2 Z.2
     (isProper_of_isClosedImmersion B S hS X'.2 P₂.2 _ hc') hπ₂
-  have hcomm : g' ≫ c' ≫ π₂ = (c ≫ p ≫ π₁) ≫ g := by
-    simp only [Category.assoc, reassoc_of% hgc, hrπ]
+  have hcomm : g' ≫ c' ≫ π₂ = (c ≫ ρ) ≫ g := by
+    simp only [Category.assoc, reassoc_of% hgc, π₂, hrπ]
   have hg' : IsProper B S hS g'.hom := isProper_of_comp_of_isSeparated B S hS X''.2 X'.2 Z.2 _
     (c' ≫ π₂).hom (by
       have h := isProper_comp' B S hS _ g.hom X.2 Z.2 hq' hg
-      rwa [show (c ≫ p ≫ π₁).hom ≫ g.hom = g'.hom ≫ (c' ≫ π₂).hom from
-        (congrArg InducedCategory.Hom.hom hcomm).symm] at h) hq.1
-  exact ⟨X'', X', c ≫ p ≫ π₁, g', c' ≫ π₂, i, hq', hg', hq, hcomm, hi,
-    by rw [reassoc_of% hic, reassoc_of% hδp, hβα], hig,
+      rwa [← ObjectProperty.FullSubcategory.comp_hom, ← hcomm,
+        ObjectProperty.FullSubcategory.comp_hom] at h) hq.1
+  exact ⟨X'', X', c ≫ ρ, g', c' ≫ π₂, i, hq', hg', hq, hcomm, hi,
+    by rw [reassoc_of% hic, hδρ], hig,
     IsPullback.of_map_of_faithful (F := ObjectProperty.ι _)
       (isPullback_of_isOpenImmersion_of_denseRange (representedSpace T).2 X''.2 X'.2 i.hom g'.hom _
         rfl hi hd hg'.1 hig),
-    hA.comp_of_isClosedImmersion hc, hA₂.comp_of_isClosedImmersion hc',
-    E₂, hE₂, hf₂, hb₂, c', hc', rfl⟩
+    hA.comp_of_isClosedImmersion hc,
+    (isProjectiveOverAffine_projectiveBundleπ Z E₂ hE₂ hb₂ inferInstance).comp_of_isClosedImmersion
+      hc', E₂, hE₂, hf₂, hb₂, c', hc', rfl⟩
 
 end FourierMukai.Duality

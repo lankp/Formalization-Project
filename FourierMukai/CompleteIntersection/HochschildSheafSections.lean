@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalConnectingHomMap
-import FourierMukai.CompleteIntersection.DiagonalExtAction
-import FourierMukai.CompleteIntersection.HochschildSheaf
-import FourierMukai.CompleteIntersection.StructureSheafChart
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ExtOfIso
-import FourierMukai.ForMathlib.Algebra.Module.EquivOfSMul
+module
+
+public import FourierMukai.CompleteIntersection.ConormalConnectingHomMap
+public import FourierMukai.CompleteIntersection.DiagonalExtAction
+public import FourierMukai.CompleteIntersection.HochschildSheaf
+public import FourierMukai.CompleteIntersection.StructureSheafChart
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ExtOfIso
+public import FourierMukai.ForMathlib.Algebra.Module.EquivOfSMul
 
 /-!
 # Sections of the second Hochschild cohomology sheaf
@@ -37,6 +39,8 @@ subsets.  This is the second claim of [Lan26l, Lemma 5.2] (`lem:global_hoch`), w
 
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry TensorProduct
 

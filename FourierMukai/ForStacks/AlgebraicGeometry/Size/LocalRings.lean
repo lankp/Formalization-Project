@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Topologies.FppfCompletedLocalRing
+module
+
+public import StacksFrontier.AlgebraicGeometry.Topologies.FppfCompletedLocalRing
 
 /-!
 # Residue fields of schemes in a big fppf site
@@ -20,6 +22,8 @@ $\mathcal{O}_{T,x}$, whose spectrum lies in the site (AxiomMath's
 * `AlgebraicGeometry.BigFppfSite.contains_spec_residueField`: the spectrum of a residue field of a
   scheme in the site lies in the site.
 -/
+
+public section
 
 open CategoryTheory Cardinal
 

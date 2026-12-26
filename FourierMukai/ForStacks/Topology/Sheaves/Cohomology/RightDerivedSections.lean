@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.KInjectiveLocalization
-import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedSections.DerivedGlobalSectionsAtATerminalObject
-import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.EdgeMorphismOnARingedSite
-import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedInternalHom
-import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.GlobalDerivedHomOnASpaceDegrees
-import StacksFrontier.Topology.Sheaves.Functors.Module.RingedSpace
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.KInjectiveLocalization
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedSections.DerivedGlobalSectionsAtATerminalObject
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedInternalHom
+public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.GlobalDerivedHomOnASpaceDegrees
+public import StacksFrontier.Topology.Sheaves.Functors.Module.RingedSpace
 
 /-!
 # Right derived functors of sections over a terminal object
@@ -63,6 +65,8 @@ scalars being `AlgebraicGeometry.RingedSite.isRightDerivedFunctor_globalSections
 
 * [Stacks, Tags 0B6A, 0B6E, 07A5]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.Cohomology.ModuleSections (moduleGlobalSections

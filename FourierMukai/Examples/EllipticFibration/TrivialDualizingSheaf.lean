@@ -3,23 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.Examples.EllipticFibration.FibrationBaseChange
-import StacksFrontier.AlgebraicGeometry.Curves.GeometricallyReducedCohenMacaulay
-import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.AutomaticProperties
-import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingComplexBaseChange
-import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingComplexOverFieldClauses
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.Locality
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.OverAField
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.DualizingInvertible
-import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohenMacaulay
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DualizingComplexModelIndependence
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.RegularShiftedInvertible
-import StacksFrontier.AlgebraicGeometry.HQuasiProjectiveDimensionOne.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
-import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.ProperGlobalSections
-import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
-import StacksFrontier.CategoryTheory.Monoidal.InvertibleTransport
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.Examples.EllipticFibration.FibrationBaseChange
+public import StacksFrontier.AlgebraicGeometry.Curves.GeometricallyReducedCohenMacaulay
+public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.AutomaticProperties
+public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingComplexBaseChange
+public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingComplexOverFieldClauses
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.Locality
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.OverAField
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.DualizingInvertible
+public import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohenMacaulay
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DualizingComplexModelIndependence
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.RegularShiftedInvertible
+public import StacksFrontier.AlgebraicGeometry.HQuasiProjectiveDimensionOne.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
+public import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.ProperGlobalSections
+public import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
+public import StacksFrontier.CategoryTheory.Monoidal.InvertibleTransport
 
 /-!
 # The elliptic fibration `Y ×_k Y ⟶ Y` of a genus one curve with trivial dualizing sheaf
@@ -46,7 +48,7 @@ geometrically integral curve of genus one over `L` with trivial dualizing sheaf.
 * [Stacks Project, Tags 0A26, 0BFQ, 0BY9, 0C03, 0FD2, 0FVZ, 0FW1]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open Stacks.HQuasiProjectiveDimensionOne
@@ -184,7 +186,7 @@ theorem IsGenusOneCurve.fibre_pullback_snd (hπ : IsGenusOneCurve π) [IsProper 
 open AlgebraicGeometry.Space FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
+  {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
   {Y : BigFppfOver B S hS}
 
 /-- **A Gorenstein genus one curve is an elliptic fibration over a point**: a proper Gorenstein
@@ -194,13 +196,13 @@ theorem isEllipticFibration_schemeSpaceMap (p : Y ⟶ AlgebraicSpace.fieldObject
     [IsProper ((BigFppfOver.toScheme B S hS).map p)]
     [AlgebraicGeometry.IsGorenstein ((BigFppfOver.toScheme B S hS).obj Y)]
     (hp : IsGenusOneCurve (k := k) ((BigFppfOver.toScheme B S hS).map p)) :
-    IsEllipticFibration hZ (schemeSpaceMap p) := by
+    IsEllipticFibration (schemeSpaceMap p) := by
   have hprop : IsProperHom (schemeSpaceMap p) := (isProper_yoneda_map_iff p).2 ‹_›
-  have hN : IsNoetherianSpace hZ (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space hZ (tautological hS hk σ)
+  have hN : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
+    BaseChange.isNoetherianSpace_space (tautological hS hk σ)
   have hfib := isLocallyNoetherian_fiber_of_locallyOfFiniteType
     ((BigFppfOver.toScheme B S hS).map p)
-  refine ⟨hN, BaseChange.isNoetherianSpace_of_isProperHom hZ _ hN hprop, hprop,
+  refine ⟨hN, BaseChange.isNoetherianSpace_of_isProperHom _ hN hprop, hprop,
     (isGorenstein_yoneda_map_iff B S hS _ _ p hfib).2 ⟨inferInstanceAs (Flat (Y := Spec (.of k)) _),
       (isGorenstein_iff_forall_fiber_of_field k _).2 ‹_›⟩, fun t ↦ ?_⟩
   refine ⟨tautological hS hk σ, (pts_fieldSpace_eq hS hk σ t).symm,
@@ -223,7 +225,7 @@ theorem isEllipticFibration_pullback_snd_schemeSpaceMap (p : Y ⟶ AlgebraicSpac
     (hω : SheafOfModules.IsTrivial ((BigFppfOver.toScheme B S hS).obj Y).presheaf
       ((BigFppfOver.toScheme B S hS).obj Y).ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField (k := k) ((BigFppfOver.toScheme B S hS).map p))) :
-    IsEllipticFibration hZ (pullback.snd (schemeSpaceMap p) (schemeSpaceMap p)) :=
+    IsEllipticFibration (pullback.snd (schemeSpaceMap p) (schemeSpaceMap p)) :=
   have := hp.isGorenstein_of_isTrivial hω
   (isEllipticFibration_schemeSpaceMap p hp).pullback_snd_self
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
+module
+
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
 
 /-!
 # Closed points and field-valued points of algebraic spaces
@@ -32,12 +34,11 @@ spaces*:
   Proposition 10.11 (2) ("suppose `s : Spec k ⟶ Y₁` represents `p` and is of finite type").
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -47,8 +48,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A nonempty closed subset of `|X|`, `X` a Noetherian algebraic space, contains a closed point:
 `|X|` is spectral (Stacks 0A4G), hence quasi-compact and T₀. -/
-theorem exists_isClosedPt_of_isClosed {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) {Z : Set (Pts X)}
+theorem exists_isClosedPt_of_isClosed
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) {Z : Set (Pts X)}
     (hZc : IsClosed Z) (hne : Z.Nonempty) : ∃ p ∈ Z, IsClosedPt p := by
   have : SpectralSpace (Pts X) :=
     spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX.1
@@ -71,9 +72,9 @@ algebraic space has a Kolmogorov underlying topological space. Also, from
 quasi-compact Kolmogorov topological space contains a closed point. Hence, any $p\in |X|$ is the
 generalization of a closed point $p^\prime \in |X|$. -/
 @[paper GL26 "rmk:topological_fact_for_stacks"]
-theorem exists_isClosedPt_mem_closure (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_isClosedPt_mem_closure
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (q : Pts X) :
+    (hXqs : IsQuasiSeparatedSpace X) (q : Pts X) :
     ∃ p : Pts X, IsClosedPt p ∧ p ∈ closure ({q} : Set (Pts X)) := by
   have : T0Space (Pts X) := t0Space_points_of_isDecentSpace B S hS X.2
     (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hXqs)
@@ -99,11 +100,12 @@ theorem isQuasiAffineHom_of_isAffineHom {X Y : AlgebraicSpaces B S hS} (f : X �
 /-- **Stacks 09TF**: a representative `Spec k ⟶ X` of a point of a quasi-separated algebraic
 space `X` is affine (AxiomMath's `isAffineHom_of_isArtinianRing`, a field being Artinian), hence
 quasi-affine. -/
-theorem Representative.isQuasiAffineHom_hom {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem Representative.isQuasiAffineHom_hom
+    {X : AlgebraicSpaces B S hS} (hX : IsQuasiSeparatedSpace X)
     (x : Representative X) : IsQuasiAffineHom x.hom :=
   isQuasiAffineHom_of_isAffineHom _
-    (isAffineHom_of_isArtinianRing B S hS hZ X.1 X.2 hX (CommRingCat.of x.carrier) x.contained
+    (isAffineHom_of_isArtinianRing B S hS B.contains_terminal X.1 X.2 hX (CommRingCat.of x.carrier)
+      x.contained
       ⟨x.toBase⟩ x.hom.hom)
 
 end FourierMukai.AlgebraicSpace

@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Supported.DerivedQuasiCoherentCompactGeneration
 import FourierMukai.AlgebraicSpace.Supported.SchemeCompactGeneration
 import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.QcqsCoherator
 
@@ -35,7 +36,7 @@ attribute [local instance] SheafOfModules.hasDerivedCategory
   AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 attribute [local instance 10000] Stacks.Duality.Coherator.isTriangulated_quasiCoherentProp in
-/-- **Example 2.2**, by `FourierMukai.AlgebraicSpace.quasiCoherent_compactlyGenerated`. -/
+/-- **Example 2.2**, by `FourierMukai.AlgebraicSpace.derivedQuasiCoherent_compactlyGenerated`. -/
 theorem example_2_2 :
     HasCoproducts.{u} (quasiCoherentDerivedCategory X) ∧
       (∃ P : quasiCoherentDerivedCategory X,
@@ -45,7 +46,7 @@ theorem example_2_2 :
             IsCompactObject.{u} (C := quasiCoherentDerivedCategory X)) ∧
       ∀ E : quasiCoherentDerivedCategory X, IsCompactObject.{u} E ↔
         RingedSpace.IsPerfect (X := X.toRingedSpace) E.obj :=
-  FourierMukai.AlgebraicSpace.quasiCoherent_compactlyGenerated X
+  FourierMukai.AlgebraicSpace.derivedQuasiCoherent_compactlyGenerated X
 
 end LocallySmall
 

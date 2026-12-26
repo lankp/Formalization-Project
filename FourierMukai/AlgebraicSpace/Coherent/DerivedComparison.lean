@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.DerivedMinus
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedCoheratorEquivalence
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.DerivedMinus
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedCoheratorEquivalence
 
 /-!
 # Derived categories of coherent modules and complexes with coherent cohomology
@@ -33,7 +35,7 @@ equivalences ([Lan26g, Lemma 4.7]).
 * [Stacks Project, Tag 09TN](https://stacks.math.columbia.edu/tag/09TN)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -116,18 +118,20 @@ instance : (cohDerivedBoundedToMinus X).Faithful :=
 
 section Noetherian
 
-variable {X} {hZ : B.Contains (⊤_ Scheme.{u})} (hX : Space.IsNoetherian B S hS hZ X.1)
+variable {X} (hX : Space.IsNoetherian B S hS B.contains_terminal X.1)
 
 include hX
 
 theorem full_mapDerivedCategory_quasicoherentSheavesι :
     (quasicoherentSheavesι B S hS X).mapDerivedCategory.Full :=
-  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS hZ X hX
+  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
+    hX
   Functor.Full.of_iso (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2)
 
 theorem faithful_mapDerivedCategory_quasicoherentSheavesι :
     (quasicoherentSheavesι B S hS X).mapDerivedCategory.Faithful :=
-  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS hZ X hX
+  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
+    hX
   Functor.Faithful.of_iso (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2)
 
 theorem full_cohDerivedMinusι : (cohDerivedMinusι X).Full :=
@@ -152,7 +156,8 @@ theorem essImage_cohDerivedMinusι_of_derivedCategoryBMinus
     (cohDerivedMinusι X).essImage E := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     ⟨hX.2.2⟩
-  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS hZ X hX
+  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
+    hX
   obtain ⟨E', ⟨e'⟩⟩ := Functor.EssSurj.mem_essImage
     (F := quasicoherentDerivedComparison B S hS X.1 X.2)
     ⟨E, fun n ↦ (hE.2 n).toIsQuasicoherentOnSite⟩

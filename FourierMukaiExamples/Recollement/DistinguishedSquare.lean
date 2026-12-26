@@ -18,9 +18,9 @@ subsets where `2`, respectively `3`, is invertible, neither open subspace is `X`
 ## Main results
 
 * `FourierMukai.Examples.isElementaryDistinguishedSquare_of_union_eq_univ`: the square.
-* `FourierMukai.Examples.exists_isOpen_union_eq_univ_intObject`: the example in `Spec ℤ`.
+* `FourierMukai.Examples.exists_isOpen_union_eq_univ_specInt`: the example in `Spec ℤ`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [LP26, Proposition 5.8] and [GL26, Lemmas A.6 and A.8]: an elementary distinguished square of
   quasi-compact and quasi-separated spaces in which neither morphism to `X` is an isomorphism.
@@ -72,13 +72,13 @@ theorem isElementaryDistinguishedSquare_of_union_eq_univ {B : BigFppfSite.{u}} {
 
 /-- In `Spec ℤ` the points at which `2`, respectively `3`, is invertible form open subsets `V` and
 `W` with `V ∪ W` everything, `V ∩ W` not empty, and neither `V` nor `W` everything. -/
-theorem exists_isOpen_union_eq_univ_intObject (B : BigFppfSite.{0})
+theorem exists_isOpen_union_eq_univ_specInt (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
-    ∃ V W : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (Affine.intObject B hS))),
+    ∃ V W : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS))),
       IsOpen V ∧ IsOpen W ∧ V ∪ W = Set.univ ∧ (V ∩ W).Nonempty ∧ V ≠ Set.univ ∧
         W ≠ Set.univ := by
-  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (Affine.intObject B hS)) ≃ₜ PrimeSpectrum ℤ :=
-    schemePointsHomeomorph B _ hS (Affine.intObject B hS)
+  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
+    schemePointsHomeomorph B _ hS (baseObject B _ hS)
   have key (p : ℤ) (hp : Prime p) :
       e ⁻¹' (PrimeSpectrum.basicOpen p : Set (PrimeSpectrum ℤ)) ≠ Set.univ := fun h ↦ by
     have : e.symm ⟨_, (Ideal.span_singleton_prime hp.ne_zero).2 hp⟩ ∈

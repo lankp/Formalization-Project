@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Homology.Tor.DerivedExtensionScalars
-import StacksFrontier.Homology.Tor.DerivedTensorComparisonLeft
+module
+
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalars
+public import StacksFrontier.Homology.Tor.DerivedTensorComparisonLeft
 
 /-!
 # Derived base change of any complex is its derived tensor product with the algebra
@@ -19,11 +21,9 @@ the argument is the same with a K-flat representative of `K` (Stacks 06Y4) in pl
 bounded-above finite free one: both functors are computed on a K-flat complex termwise (Stacks 064K,
 06Y5), and the two termwise complexes agree after restriction of scalars.  This is one ingredient of
 GL26 **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`).
-
-AxiomMath's private lemmas for that proof are reproduced here.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
@@ -39,19 +39,19 @@ def algebraRestrictScalarsIso (A B : Type u) [CommRing A] [CommRing B] [Algebra 
       (ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B) :=
   LinearEquiv.toModuleIso
     (m₂ := ((ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B)).isModule)
-    { toFun := fun x => x
-      map_add' := fun _ _ => rfl
-      map_smul' := fun r x => Algebra.smul_def r x
-      invFun := fun x => x
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
+    { toFun := fun x ↦ x
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun r x ↦ Algebra.smul_def r x
+      invFun := fun x ↦ x
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
 
 /-- Restricting the base change `S ⊗_R -` back to `R` is tensoring with `S`. -/
 def extendRestrictScalarsTensorIso {R : Type u} [CommRing R] (S : Type u) [CommRing S]
     [Algebra R S] :
     ModuleCat.extendScalars (algebraMap R S) ⋙ ModuleCat.restrictScalars (algebraMap R S) ≅
       (curriedTensor (ModuleCat.{u} R)).obj (ModuleCat.of R S) :=
-  (NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl) :
+  (NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl) :
       ModuleCat.extendScalars (algebraMap R S) ⋙
           ModuleCat.restrictScalars (algebraMap R S) ≅
         (curriedTensor (ModuleCat.{u} R)).obj
@@ -77,9 +77,8 @@ theorem isZero_homology_mapRestrictScalars_iff {R A : Type u} [CommRing R] [Comm
       IsZero (X.homology i) := by
   rw [← HomologicalComplex.exactAt_iff_isZero_homology,
     ← HomologicalComplex.exactAt_iff_isZero_homology,
-    HomologicalComplex.exactAt_iff, HomologicalComplex.exactAt_iff,
-    ShortComplex.moduleCat_exact_iff, ShortComplex.moduleCat_exact_iff]
-  rfl
+    HomologicalComplex.exactAt_iff, HomologicalComplex.exactAt_iff]
+  exact ShortComplex.exact_map_iff_of_faithful (X.sc i) (ModuleCat.restrictScalars f)
 
 /-- The derived tensor product of a K-flat complex with a module in degree zero is the module
 tensored termwise into the complex. -/
@@ -93,7 +92,7 @@ theorem nonempty_derivedTensor_single_iso_tensorComplex {R : Type u} [CommRing R
           ((((curriedTensor (ModuleCat.{u} R)).obj N).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj P)) := by
   refine (CochainComplex.DerivedTensor.OneSided.nonempty_comparisonLeft_of_kFlat T P
-    ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N) hP).map fun e => ?_
+    ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N) hP).map fun e ↦ ?_
   exact (T.tensor.obj (DerivedCategory.Q.obj P)).mapIso
       ((DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{u} R) 0).app N) ≪≫ e ≪≫
     DerivedCategory.Q.mapIso
@@ -115,7 +114,6 @@ theorem isZero_homology_extendScalars_iff {R : Type u} [CommRing R] (S : Type u)
           ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R S)))) := by
   obtain ⟨P, q, hP, -, hq, -⟩ :=
     CochainComplex.KFlat.exists_kFlat_resolution.{u, u} ((DerivedCategory.Q).objPreimage K)
-  have : IsIso (DerivedCategory.Q.map q) := (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq
   let e : DerivedCategory.Q.obj P ≅ K :=
     asIso (DerivedCategory.Q.map q) ≪≫ (DerivedCategory.Q).objObjPreimageIso K
   let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
@@ -127,7 +125,7 @@ theorem isZero_homology_extendScalars_iff {R : Type u} [CommRing R] (S : Type u)
       (DerivedCategory.homologyFunctor (ModuleCat.{u} S) i).obj (D.functor.obj K) :=
     ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S) i).app PS).symm ≪≫
       (DerivedCategory.homologyFunctor (ModuleCat.{u} S) i).mapIso
-        ((@asIso _ _ _ _ (D.comparison.app P) hc).symm ≪≫ D.functor.mapIso e)
+        ((asIso (D.comparison.app P)).symm ≪≫ D.functor.mapIso e)
   have e₂ := (nonempty_derivedTensor_single_iso_tensorComplex
     (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R) P hP (ModuleCat.of R S)).some
   let eB : (((ModuleCat.restrictScalars (algebraMap R S)).mapHomologicalComplex

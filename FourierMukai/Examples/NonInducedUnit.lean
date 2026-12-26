@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.NonInducedUnit
-import StacksFrontier.AlgebraicGeometry.Curves.GenusOne.WeierstrassCurveExists
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSplitQuasiFiniteReduction
+module
+
+public import FourierMukai.IntegralTransform.Kernels.NonInducedUnit
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusOne.WeierstrassCurveExists
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSplitQuasiFiniteReduction
 
 /-!
 # Example: a smooth proper curve in the big fppf site
@@ -14,7 +16,20 @@ Over every field `k` whose spectrum lies in the big fppf site there is an object
 a smooth proper curve over `k`: a plane cubic. So the hypotheses of
 `FourierMukai.IntegralTransform.exists_adjunction_unit_ne` ([GL26, Example-Claim C.4]) are
 satisfiable.
+
+## Main results
+
+* `FourierMukai.Examples.exists_isCurve_smooth_isProper_over_fieldObject`: a smooth proper curve
+  over `Spec k` in the big fppf site: a smooth plane cubic (AxiomMath's
+  `AlgebraicGeometry.GenusOne.exists_smooth_projective_curve_genus_one`), which lies in the site
+  as it is of finite type over `Spec k`.
+
+## References
+
+* [GL26] Example-Claim C.4.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace

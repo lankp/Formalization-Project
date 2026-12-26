@@ -35,11 +35,11 @@ theorem lem_factor_residual_gerbes {k : Type u} [Field k] {hk : B.Contains (Spec
   ofHom_represents_of_mem_range t hp
 
 /-- **Remark 3.11**, by `FourierMukai.AlgebraicSpace.exists_isClosedPt_mem_closure`. -/
-theorem rmk_topological_fact_for_stacks (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem rmk_topological_fact_for_stacks
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (q : Pts X) :
+    (hXqs : IsQuasiSeparatedSpace X) (q : Pts X) :
     ∃ p : Pts X, IsClosedPt p ∧ p ∈ closure ({q} : Set (Pts X)) :=
-  exists_isClosedPt_mem_closure hZ hXqc hXqs q
+  exists_isClosedPt_mem_closure hXqc hXqs q
 
 section CompactGeneration
 
@@ -81,12 +81,11 @@ section EllipticFibration
 
 open FourierMukai.Examples.Elliptic
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **Reminder 11.2**, by `FourierMukai.Examples.Elliptic.isEllipticFibration_iff`. -/
 theorem rem_elliptic_fibration {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
-    IsEllipticFibration hZ f ↔
-      Space.IsNoetherian B S hS hZ X.1 ∧ Space.IsNoetherian B S hS hZ Y.1 ∧
+    IsEllipticFibration f ↔
+      Space.IsNoetherian B S hS B.contains_terminal X.1 ∧ Space.IsNoetherian B S hS
+        B.contains_terminal Y.1 ∧
         Space.IsProper B S hS f.hom ∧ Space.IsGorenstein B S hS f.hom ∧
         ∀ p : points B S hS X.1, ∃ x : FieldValuedPoint B S hS X.1, x.class B S hS X.1 = p ∧
           ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)

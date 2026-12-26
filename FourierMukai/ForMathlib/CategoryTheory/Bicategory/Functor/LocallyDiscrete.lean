@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 
 /-!
 # Pseudofunctors out of a locally discrete bicategory are determined by their 1-dimensional data
@@ -22,6 +24,8 @@ is an equality of 1-morphisms, is an `eqToHom`.
 * `CategoryTheory.Pseudofunctor.pseudofunctorOfIsLocallyDiscrete_eq`,
   `CategoryTheory.Pseudofunctor.mkPseudofunctor_eq`: the reconstruction.
 -/
+
+public section
 
 namespace CategoryTheory
 
@@ -48,7 +52,7 @@ theorem pseudofunctorOfIsLocallyDiscrete_eq {B : Type u₁} {C : Type u₂} [Bic
     pseudofunctorOfIsLocallyDiscrete F.obj F.map F.mapId F.mapComp
       F.mapComp_assoc_eq_eqToHom F.mapComp_id_left_eq_eqToHom F.mapComp_id_right_eq_eqToHom =
       F := by
-  have h := @PrelaxFunctor.map₂_eq_eqToHom _ _ _ _ _ F.toPrelaxFunctor
+  have h {a b : B} {f g : a ⟶ b} (φ : f ⟶ g) := F.toPrelaxFunctor.map₂_eq_eqToHom φ
   obtain ⟨⟨⟨⟨obj, map⟩, map₂⟩, map₂_id, map₂_comp⟩, mapId, mapComp⟩ := F
   obtain rfl : @map₂ = fun a b f g φ ↦ eqToHom (congrArg map (obj_ext_of_isDiscrete φ)) := by
     funext a b f g φ

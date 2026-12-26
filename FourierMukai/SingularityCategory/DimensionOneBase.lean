@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.RegularStalk
-import FourierMukai.SingularityCategory.EtaleBaseChange
-import FourierMukai.SingularityCategory.GermwiseCriterion
-import FourierMukai.SingularityCategory.Transport
-import StacksFrontier.Topology.Dimension.DimensionLEOne
+module
+
+public import FourierMukai.Perfectness.RegularStalk
+public import FourierMukai.SingularityCategory.EtaleBaseChange
+public import FourierMukai.SingularityCategory.GermwiseCriterion
+public import FourierMukai.SingularityCategory.Transport
+public import StacksFrontier.Topology.Dimension.DimensionLEOne
 
 /-!
 # The germwise loci over a base of dimension one
@@ -34,7 +36,7 @@ subscheme.
 Fourier–Mukai locus, singularity category, generic point, dimension one
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -53,14 +55,13 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-! ### The restriction to an étale neighbourhood in the locus -/
 
 section Setup
 
 variable {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
-  (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+  (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (hE₁ : IsRelPerfOverFst f₁ f₂ E.obj) (hE₂ : IsRelPerfOverSnd f₁ f₂ E.obj)
@@ -88,20 +89,20 @@ theorem full_and_faithful_transformSg_of_range_subset (ht : IsEtale B S hS t.hom
     (transformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
         (isProperHom_snd hf₂)
         (dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE hE₁)
-        (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁)
-        (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
+        (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁)
+        (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
           hE₂)).Full ∧
       (transformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
         (isProperHom_snd hf₂)
         (dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE hE₁)
-        (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁)
-        (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
+        (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁)
+        (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
           hE₂)).Faithful := by
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd (pullback.snd f₁ t)
-    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom hZ _ hT (isProperHom_snd hf₂))
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd f₁ t)
+    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂))
     (isProperHom_snd (isProperHom_snd hf₁))
   obtain ⟨hqT, hKT, ⟨h₁T, h₂T⟩, hR₁T, hR₂T⟩ := isRelPerfOver_baseChange_of_isEtale f₁ f₂ t hS' hT
-    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj hZ _ hW.1 hW.2.1)
+    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj _ hW.1 hW.2.1)
   have key := preimage_fullyFaithfulLocus_eq f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ
     hR₁ hR₂ ht hqe
   refine ((tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace (pullback.snd f₁ t)
@@ -124,14 +125,14 @@ theorem isEquivalence_transformSg_of_range_subset (ht : IsEtale B S hS t.hom)
     (transformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
       (isProperHom_snd hf₂)
       (dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE hE₁)
-      (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁)
-      (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
+      (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁)
+      (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
         hE₂)).IsEquivalence := by
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd (pullback.snd f₁ t)
-    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom hZ _ hT (isProperHom_snd hf₂))
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd f₁ t)
+    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂))
     (isProperHom_snd (isProperHom_snd hf₁))
   obtain ⟨hqT, hKT, ⟨h₁T, h₂T⟩, hR₁T, hR₂T⟩ := isRelPerfOver_baseChange_of_isEtale f₁ f₂ t hS' hT
-    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj hZ _ hW.1 hW.2.1)
+    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj _ hW.1 hW.2.1)
   have key := preimage_equivalenceLocus_eq f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ
     hR₁ hR₂ ht hqe
   refine ((tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace (pullback.snd f₁ t)
@@ -150,7 +151,7 @@ end Setup
 /-- The spectrum of the residue field of a point of a scheme is a Noetherian algebraic space. -/
 theorem isNoetherianSpace_residueFieldObject {P : BigFppfOver B S hS}
     (x : (BigFppfOver.toScheme B S hS).obj P) :
-    IsNoetherianSpace hZ (Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P x)) :=
+    IsNoetherianSpace (Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P x)) :=
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.residueFieldObject P x)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian
@@ -165,7 +166,8 @@ variable (P : BigFppfOver B S hS) [IsIntegral ((BigFppfOver.toScheme B S hS).obj
 def genericPt : Pts (Space.yonedaSpace B S hS P) :=
   (pointsEquivScheme B S hS P).symm (genericPoint ((BigFppfOver.toScheme B S hS).obj P))
 
-/-- The morphism `Spec κ(ξ) ⟶ X` for the generic point `ξ` of an integral scheme `X`. -/
+/-- The morphism `Spec κ(ξ) ⟶ X` for the generic point `ξ` of an integral scheme `X`.  An
+abbreviation, so that the fibre products along morphisms of representable spaces exist for it. -/
 abbrev genericHom : Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P
     (genericPoint ((BigFppfOver.toScheme B S hS).obj P))) ⟶ Space.yonedaSpace B S hS P :=
   representedSpaceMap B S hS (residueFieldObjectHom P _) ≫ stalkHom P _
@@ -197,9 +199,9 @@ instance isIso_residueFieldObjectHom_genericPoint : IsIso (representedSpaceMap B
   exact e.isIso_hom
 
 /-- The morphism `Spec κ(ξ) ⟶ X` is quasi-affine. -/
-theorem isQuasiAffineHom_genericHom (hP : IsNoetherianSpace hZ (Space.yonedaSpace B S hS P)) :
+theorem isQuasiAffineHom_genericHom (hP : IsNoetherianSpace (Space.yonedaSpace B S hS P)) :
     AlgebraicSpace.IsQuasiAffineHom (genericHom P) :=
-  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hP.2.1 _
+  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hP.2.1 _
     (inferInstanceAs (Scheme.IsQuasiAffine
     (Spec (((BigFppfOver.toScheme B S hS).obj P).residueField _)))) _
 
@@ -223,7 +225,7 @@ theorem finite_of_isClosed_of_genericPt_notMem
   exact h.of_finite_image e.injective.injOn
 
 variable {Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Space.yonedaSpace B S hS P)
-  (f₂ : Y₂ ⟶ Space.yonedaSpace B S hS P) (hS' : IsNoetherianSpace hZ (Space.yonedaSpace B S hS P))
+  (f₂ : Y₂ ⟶ Space.yonedaSpace B S hS P) (hS' : IsNoetherianSpace (Space.yonedaSpace B S hS P))
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
 
 section Kernel
@@ -253,7 +255,7 @@ theorem genericPt_mem_locus :
   have h : genericHom P = r ≫ s.localHom :=
     congrArg (representedSpaceMap B S hS (residueFieldObjectHom P _) ≫ ·)
       (Category.comp_id (stalkHom P (genericPoint _))).symm
-  have hU := isNoetherianSpace_residueFieldObject (hZ := hZ) (P := P)
+  have hU := isNoetherianSpace_residueFieldObject (P := P)
     (genericPoint ((BigFppfOver.toScheme B S hS).obj P))
   have hq := isQuasiAffineHom_genericHom P hS'
   have a := fibreTransformSg_congr f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ h hU hq (h ▸ hq)
@@ -279,7 +281,8 @@ include adjZ hR₁ hR₂ hqe in
 /-- **Corollary 8.3** (`cor:dimension_one_base`), the first claim for full faithfulness.  In Setup
 4.2 let the base be an integral Noetherian scheme of dimension at most one with generic point `ξ`.
 If `Φ_{E_ξ}^sg` is fully faithful, then `fm_sg(E)` contains all but finitely many points of the
-base.
+base.  The statement allows dimension zero, and it counts all points of the base outside `fm_sg(E)`,
+not only the closed ones.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair} with $S$ an integral
 Noetherian scheme of Krull dimension one. Denote by $\xi$ the generic point of $S$. Set $E_\xi$ to
@@ -304,6 +307,8 @@ include adjZ hR₁ hR₂ hqe in
 /-- **Corollary 8.3** (`cor:dimension_one_base`), the first claim for equivalences.  In Setup 4.2
 let the base be an integral Noetherian scheme of dimension at most one with generic point `ξ`.  If
 `Φ_{E_ξ}^sg` is an equivalence, then `FM_sg(E)` contains all but finitely many points of the base.
+The statement allows dimension zero, and it counts all points of the base outside `FM_sg(E)`, not
+only the closed ones.
 The source statement is quoted at `finite_compl_fullyFaithfulLocus`. -/
 @[paper Lan26g "cor:dimension_one_base" "(finite complement, equivalence)"]
 theorem finite_compl_equivalenceLocus

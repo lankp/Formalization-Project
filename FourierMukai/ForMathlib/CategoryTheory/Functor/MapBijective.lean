@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.HomCongr
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.HomCongr
 
 /-!
 # Functors bijective on the morphisms between two given objects
@@ -23,6 +25,8 @@ $\operatorname{Hom}(X, Y) \to \operatorname{Hom}(F(X), F(Y))$.
 
 functor, fully faithful, adjunction
 -/
+
+public section
 
 namespace CategoryTheory
 

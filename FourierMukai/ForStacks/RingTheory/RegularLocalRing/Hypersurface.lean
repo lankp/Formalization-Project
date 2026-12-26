@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.RingTheory.Localization.Ideal
-import StacksFrontier.RingTheory.NodalChart.QuotientLocalization
-import StacksFrontier.RingTheory.NodalChart.Regularity
-import StacksFrontier.RingTheory.RegularLocalRing.Colimit
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.RingTheory.Localization.Ideal
+public import StacksFrontier.RingTheory.NodalChart.QuotientLocalization
+public import StacksFrontier.RingTheory.NodalChart.Regularity
+public import StacksFrontier.RingTheory.RegularLocalRing.Colimit
 
 /-!
 # Hypersurfaces in regular local rings
@@ -28,6 +30,8 @@ generators as $\mathfrak{m}$ if $h \in \mathfrak{m}^2$, and one fewer otherwise.
 
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Lemma 8.4.
 -/
+
+public section
 
 universe u
 

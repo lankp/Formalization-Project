@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.AlgebraicSpace.RegularFibreProduct
-import FourierMukai.AlgebraicSpace.ResidueField.Defs
-import FourierMukai.Examples.EllipticFibration.FibreScheme
-import FourierMukai.Examples.ProjectiveBundle.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveBundle.LocallyFree
-import FourierMukai.Perfectness.RegularStalk
-import FourierMukai.SingularityCategory.ZeroKernel
-import StacksFrontier.AlgebraicGeometry.Spaces.Descent.Properties.Regular
-import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.RegularFibreProduct
+public import FourierMukai.AlgebraicSpace.ResidueField.Defs
+public import FourierMukai.Examples.EllipticFibration.FibreScheme
+public import FourierMukai.Examples.ProjectiveBundle.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveBundle.LocallyFree
+public import FourierMukai.Perfectness.RegularStalk
+public import FourierMukai.SingularityCategory.ZeroKernel
+public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.Properties.Regular
+public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
 
 /-!
 # Equivalences of singularity categories are not detected on fibres
@@ -36,7 +38,7 @@ equivalence, although its base change to each fibre is an equivalence between tr
 singularity category, projective bundle, zero kernel, fibre
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.SingularityCategory
@@ -57,7 +59,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
 
 /-- The spectrum of the residue field of a point of a scheme is a Noetherian algebraic space. -/
 theorem isNoetherianSpace_residueFieldObject (y : (BigFppfOver.toScheme B S hS).obj T) :
-    IsNoetherianSpace B.contains_terminal
+    IsNoetherianSpace
       (Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject T y)) :=
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.residueFieldObject T y)) :=
@@ -66,10 +68,10 @@ theorem isNoetherianSpace_residueFieldObject (y : (BigFppfOver.toScheme B S hS).
 
 /-- The morphism `Spec κ(y) ⟶ T` to a Noetherian scheme `T` is quasi-affine. -/
 theorem isQuasiAffineHom_residueFieldHom
-    (hT : IsNoetherianSpace B.contains_terminal (Space.yonedaSpace B S hS T))
+    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
     (y : (BigFppfOver.toScheme B S hS).obj T) :
     AlgebraicSpace.IsQuasiAffineHom (AlgebraicSpace.residueFieldHom T y) :=
-  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine B.contains_terminal hT.2.1
+  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hT.2.1
     (AlgebraicSpace.residueFieldObject T y) (inferInstanceAs (Scheme.IsQuasiAffine (Spec _))) _
 
 variable (ℰ : ((BigFppfOver.toScheme B S hS).obj T).Modules)
@@ -136,7 +138,7 @@ theorem not_isEquivalence_and_isEquivalence_fibreTransformSg
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (hT : ¬ AlgebraicGeometry.IsRegular ((BigFppfOver.toScheme B S hS).obj T)) :
     let f := projectiveBundleHom T ℰ
-    let hN : IsNoetherianSpace B.contains_terminal (Space.yonedaSpace B S hS T) :=
+    let hN : IsNoetherianSpace (Space.yonedaSpace B S hS T) :=
       AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T
     let hf : IsProperHom f := isProperHom_projectiveBundleHom T ℰ
     let hfl : IsFlatHom f := isFlatHom_projectiveBundleHom T ℰ hℰ
@@ -158,7 +160,7 @@ theorem not_isEquivalence_and_isEquivalence_fibreTransformSg
     fun y ↦ ?_⟩
   have hreg := isRegularSpace_pullback_projectiveBundleHom T ℰ hℰ y
   exact ⟨hreg,
-    (isRegularSpace_iff_forall_isZero_dsg (BaseChange.isNoetherianSpace_of_isProperHom _ _
+    (isRegularSpace_iff_forall_isZero_dsg (BaseChange.isNoetherianSpace_of_isProperHom _
       (isNoetherianSpace_residueFieldObject T y) (BaseChange.isProperHom_snd hf))).1 hreg,
     (isEquivalence_fibreTransformSg_iff_of_isZero _ _ _ _ _ _ _ _ _ _ _ _ _ h₀).2 ⟨hreg, hreg⟩⟩
 

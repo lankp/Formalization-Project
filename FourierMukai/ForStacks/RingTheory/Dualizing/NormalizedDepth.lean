@@ -3,12 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.ClosedImmersionNormalizedStalk
-import StacksFrontier.RingTheory.Dualizing.CohenMacaulayRings
-import StacksFrontier.RingTheory.Dualizing.NormalizedHomologyRange
+module
+
+public import FourierMukai.ForMathlib.RingTheory.KrullDimension.NatCast
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.ClosedImmersionNormalizedStalk
+public import StacksFrontier.RingTheory.Dualizing.CohenMacaulayRings
+public import StacksFrontier.RingTheory.Dualizing.NormalizedHomologyRange
 
 /-!
 # The top degree of a normalized dualizing complex
+
+The depth of a Noetherian local ring is read off from its normalized dualizing complex.
 
 ## Main results
 
@@ -19,6 +24,8 @@ import StacksFrontier.RingTheory.Dualizing.NormalizedHomologyRange
 
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 0A7U, 0AWR.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits IsLocalRing
 
@@ -43,10 +50,7 @@ theorem IsNormalizedDualizingComplex.exists_depth_eq_and_isGreatest {A : Type u}
   obtain ⟨δ, hδ, hdepth⟩ := depth_eq_least_nonzero_homology ω
     (Stacks.Duality.isNormalizedDualizingComplex_ulift_zero_of_isNormalizedDualizingComplex hω)
   refine ⟨δ, hdepth, hδ.1, fun i hi ↦ ?_⟩
-  obtain ⟨d, hd⟩ : ∃ d : ℕ, ringKrullDim A = d := by
-    lift ringKrullDim A to ℕ∞ using ringKrullDim_ne_bot with n hn
-    lift n to ℕ using fun h ↦ ringKrullDim_ne_top (R := A) (by rw [← hn, h]; rfl)
-    exact ⟨n, rfl⟩
+  obtain ⟨d, hd⟩ := exists_natCast_eq_ringKrullDim A
   have h₀ := (mem_Icc_of_not_isZero_homology ω hω d hd i hi).2
   have hm : (-i).toNat ∈ {j : ℕ | ¬ IsZero
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) (-(j : ℤ))).obj ω)} := by

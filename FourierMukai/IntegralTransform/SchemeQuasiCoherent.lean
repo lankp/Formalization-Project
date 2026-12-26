@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.IntegralTransform.SchemeFourierMukai
-import FourierMukai.Invariance.Gorenstein
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.IntegralTransform.SchemeFourierMukai
+public import FourierMukai.Invariance.Gorenstein
+public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Basic
+public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
 
 /-!
 # Fourier–Mukai equivalences of proper schemes on bounded coherent complexes
@@ -28,7 +31,7 @@ Let `Y₁` and `Y₂` be schemes proper over a Noetherian scheme `S`, and let
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
@@ -67,7 +70,8 @@ if the integral transform of the represented spaces is**, for schemes `T₁`, `T
 theorem isEquivalenceOn_dqc_transformOver_schemeKernel_iff
     [QuasiCompact ((toScheme B S hS).map f)] [QuasiSeparated ((toScheme B S hS).map f)]
     (K : DerivedCategory (pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g)).Modules)
-    (hK : Stacks.Duality.derivedQuasiCoherent _ K) :
+    (hK : Stacks.Duality.derivedQuasiCoherent
+      (Limits.pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g)) K) :
     IsEquivalenceOn (Dqc (schemeSpace T₁)) (Dqc (schemeSpace T₂))
         (transformOver (schemeSpaceMap f) (schemeSpaceMap g) (schemeKernel f g K)) ↔
       IsEquivalenceOn (Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T₁))
@@ -110,11 +114,10 @@ theorem isEquivalenceOn_boundedCoherentDerived_fourierMukai {S Y₁ Y₂ : Schem
       (Stacks.Duality.derivedQuasiCoherent Y₂) (fourierMukai f₁ f₂ E)) :
     IsEquivalenceOn (boundedCoherentDerived Y₁) (boundedCoherentDerived Y₂)
       (fourierMukai f₁ f₂ E) := by
-  obtain ⟨B, hB⟩ := BigFppfSite.exists_containing.{u} {S, Y₁, Y₂, ⊤_ Scheme.{u}}
+  obtain ⟨B, hB⟩ := BigFppfSite.exists_containing.{u} {S, Y₁, Y₂}
   have hS : B.Contains S := hB _ (by simp)
   have hY₁ : B.Contains Y₁ := hB _ (by simp)
   have hY₂ : B.Contains Y₂ := hB _ (by simp)
-  have hZ : B.Contains (⊤_ Scheme.{u}) := hB _ (by simp)
   let P := siteObject B S hS hS (𝟙 S)
   let F₁ : siteObject B S hS hY₁ f₁ ⟶ P :=
     Over.homMk (ObjectProperty.homMk f₁) (ObjectProperty.hom_ext _ (Category.comp_id f₁))
@@ -126,22 +129,17 @@ theorem isEquivalenceOn_boundedCoherentDerived_fourierMukai {S Y₁ Y₂ : Schem
     ‹AlgebraicGeometry.IsProper f₁›
   have h₂ : AlgebraicGeometry.IsProper ((toScheme B S hS).map F₂) :=
     ‹AlgebraicGeometry.IsProper f₂›
-  have hN₁ : AlgebraicGeometry.IsNoetherian Y₁ :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian f₁
-      __ := QuasiCompact.compactSpace_of_compactSpace f₁ }
-  have hN₂ : AlgebraicGeometry.IsNoetherian Y₂ :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian f₂
-      __ := QuasiCompact.compactSpace_of_compactSpace f₂ }
+  have hN₁ : AlgebraicGeometry.IsNoetherian Y₁ := isNoetherian_of_locallyOfFiniteType f₁
+  have hN₂ : AlgebraicGeometry.IsNoetherian Y₂ := isNoetherian_of_locallyOfFiniteType f₂
   have hN : AlgebraicGeometry.IsNoetherian (pullback f₁ f₂) :=
-    { __ := LocallyOfFiniteType.isLocallyNoetherian (pullback.snd f₁ f₂)
-      __ := QuasiCompact.compactSpace_of_compactSpace (pullback.snd f₁ f₂) }
+    isNoetherian_of_locallyOfFiniteType (pullback.snd f₁ f₂)
   have : AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj (siteObject B S hS hY₁ f₁)) := hN₁
   have : AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj (siteObject B S hS hY₂ f₂)) := hN₂
   have : AlgebraicGeometry.IsNoetherian
       (pullback ((toScheme B S hS).map F₁) ((toScheme B S hS).map F₂)) := hN
   have hE' := boundedCoherentDerived_le_isQuasicoherent _ E hE
   exact (isEquivalenceOn_transformOver_schemeKernel_iff F₁ F₂ E hE').1
-    (Invariance.isEquivalenceOn_dbCoh_of_dqc (hZ := hZ) (isNoetherian_yoneda_of_isNoetherian P)
+    (Invariance.isEquivalenceOn_dbCoh_of_dqc (isNoetherian_yoneda_of_isNoetherian P)
       ((Space.isProper_yoneda_map_iff B S hS F₁).2 h₁)
       ((Space.isProper_yoneda_map_iff B S hS F₂).2 h₂)
       ((dbCoh_schemeKernel_iff F₁ F₂ E hE').2 hE)

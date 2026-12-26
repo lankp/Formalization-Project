@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.ConnectedComponents.Indecomposable
-import FourierMukai.Equivalence.Generation
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
+module
+
+public import FourierMukai.AlgebraicSpace.ConnectedComponents.Indecomposable
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
 
 /-!
 # Derived equivalences and connected components
@@ -26,7 +28,7 @@ spaces $X_1$ and $X_2$, matches the connected components of $|X_1|$ with those o
 algebraic space, connected component, derived equivalence, orthogonal decomposition
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -43,12 +45,11 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- The full subcategory of $D^b_{\mathrm{coh}}(X)$ of a connected component of $|X|$ is
 indecomposable: it is equivalent to $D^b_{\mathrm{coh}}$ of the component. -/
 theorem isIndecomposable_componentSubcategory {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) (c : ConnectedComponents (Pts X)) :
+    (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     IsIndecomposable (componentSubcategory hX c).FullSubcategory := by
   have hj : IsOpenImmersion B S hS (componentι hX c).hom := Openness.isOpenImmersion_openSubspaceι _
     _
@@ -72,7 +73,7 @@ The category $D^b_{\mathrm{coh}}(X_i')$ is identified with `componentSubcategory
 image of its direct image functor. -/
 @[paper Lan26k "cor:components_categorical"]
 theorem existsUnique_equiv_connectedComponents {X₁ X₂ : AlgebraicSpaces B S hS}
-    (hX₁ : IsNoetherianSpace hZ X₁) (hX₂ : IsNoetherianSpace hZ X₂)
+    (hX₁ : IsNoetherianSpace X₁) (hX₂ : IsNoetherianSpace X₂)
     (F : (DbCoh X₁).FullSubcategory ⥤ (DbCoh X₂).FullSubcategory) [F.CommShift ℤ]
     [F.IsTriangulated] [F.IsEquivalence] :
     ∃! e : ConnectedComponents (Pts X₁) ≃ ConnectedComponents (Pts X₂),
@@ -89,7 +90,7 @@ theorem existsUnique_equiv_connectedComponents {X₁ X₂ : AlgebraicSpaces B S 
 /-- **The bijection between the connected components given by an exact equivalence**, for any open
 immersions `j₁ c` and `j₂ c` whose images are the connected components of $|X_1|$ and $|X_2|$. -/
 theorem existsUnique_equiv_of_isOpenImmersion {X₁ X₂ : AlgebraicSpaces B S hS}
-    (hX₁ : IsNoetherianSpace hZ X₁) (hX₂ : IsNoetherianSpace hZ X₂)
+    (hX₁ : IsNoetherianSpace X₁) (hX₂ : IsNoetherianSpace X₂)
     {C₁ : ConnectedComponents (Pts X₁) → AlgebraicSpaces B S hS} (j₁ : ∀ c, C₁ c ⟶ X₁)
     (hj₁ : ∀ c, IsOpenImmersion B S hS (j₁ c).hom)
     (hr₁ : ∀ c, Set.range (ptsMap (j₁ c)) = ConnectedComponents.mk ⁻¹' {c})

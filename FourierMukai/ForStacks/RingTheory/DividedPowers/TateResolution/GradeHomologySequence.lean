@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.CyclesModuleCat
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologyMap
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.Algebra.Category.ModuleCat.Colimits
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.Algebra.Homology.ConcreteCategory
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.CyclesModuleCat
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologyMap
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.Algebra.Homology.ConcreteCategory
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # The homology sequence of a short exact sequence of graded modules with differentials
@@ -55,6 +57,8 @@ are zero for $n < e$.
 
 homology exact sequence, differential graded algebra, connecting homomorphism
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

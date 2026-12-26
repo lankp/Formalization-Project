@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import FourierMukai.IntegralTransform.Kernels.Defs
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.IntegralTransform.Kernels.Defs
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The definition of relative Serre functors
@@ -30,7 +32,7 @@ pseudo-coherent and the second is bounded below.
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 

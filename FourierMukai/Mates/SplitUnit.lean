@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
-import FourierMukai.CategoricalPreliminaries.EssentiallyDense
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-import Mathlib.CategoryTheory.Preadditive.Biproducts
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+public import FourierMukai.CategoricalPreliminaries.EssentiallyDense
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+public import Mathlib.CategoryTheory.Preadditive.Biproducts
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # The unit of a localization splits when a complementary localization exists
 
-Categorical lemmas for Lank 2026c, Proposition 1.4, as used in GL26 Lemma 7.20
+Categorical lemmas for [Lan26c, Proposition 1.4], as used in GL26 Lemma 7.20
 (`lem:characterize_tor-independence`), (1) ⟹ (3) (`FourierMukai/Mates/ClopenSplit.lean`,
 `FourierMukai/Mates/EssentiallyDense.lean`).  Mathlib and
 `FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` only.
@@ -38,7 +40,7 @@ The hypotheses are satisfied in `FourierMukai/Mates/ClopenSplit.lean` (two compl
 closed subspaces of an algebraic space).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
 
@@ -65,7 +67,7 @@ theorem isIso_counit_app_of_isIso_theta_app {U W : S} (i : U ⟶ W)
       (P.adj (𝟙 U)).unit.app ((P.pull i).obj ((P.push i).obj E)) ≫
         (P.push (𝟙 U)).map ((P.lam sq).hom.app ((P.push i).obj E)) ≫
         (P.push (𝟙 U)).map ((P.pull (𝟙 U)).map ((P.adj i).counit.app E)) := by
-    simp [theta, mateEquiv]
+    simp [theta_eq_mateEquiv, mateEquiv]
   have : (P.pull (𝟙 U)).Full := (P.fullyFaithfulPullId U).full
   have : (P.pull (𝟙 U)).Faithful := (P.fullyFaithfulPullId U).faithful
   have hu : IsIso ((P.adj (𝟙 U)).unit.app ((P.pull i).obj ((P.push i).obj E))) :=
@@ -144,7 +146,7 @@ theorem isIso_map_unitPair [Preadditive T₁] [L₁.Additive] (G : T)
   · rw [h2, Category.assoc, ← Category.assoc ε, hη, Category.id_comp, h1]
 
 /-- The two orders of the pair of units differ by the symmetry of the biproduct. -/
-lemma unitPair_comp_braiding (G : T) :
+private lemma unitPair_comp_braiding (G : T) :
     unitPair adj₁ adj₂ G ≫ (biprod.braiding _ _).hom = unitPair adj₂ adj₁ G := by
   apply biprod.hom_ext
   · simp
@@ -214,7 +216,7 @@ essentially dense in the sense of GL26 §2.1
 theorem essentiallyDense₀_of_retract (L : C ⥤ D)
     (h : ∀ Y : D, ∃ X : C, Nonempty (Retract Y (L.obj X))) : EssentiallyDense₀ L := by
   rw [EssentiallyDense₀, ObjectProperty.triangEnvelopeIter_zero]
-  refine le_antisymm le_top fun Y _ => ?_
+  refine le_antisymm le_top fun Y _ ↦ ?_
   obtain ⟨X, ⟨r⟩⟩ := h Y
   exact ObjectProperty.prop_retractClosure
     (ObjectProperty.le_limitsClosure _ _ _

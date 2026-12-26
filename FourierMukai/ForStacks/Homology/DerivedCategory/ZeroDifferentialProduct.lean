@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.AB
-import StacksFrontier.Algebra.Homology.DerivedCategory.Products
-import StacksFrontier.Homology.DerivedCategory.ZeroDifferentialCoproduct
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import StacksFrontier.Algebra.Homology.DerivedCategory.Products
+public import StacksFrontier.Homology.DerivedCategory.ZeroDifferentialCoproduct
 
 /-!
 # A complex with zero differentials is the product of its terms
@@ -27,8 +29,8 @@ category.
   `≥ 0` and zero differentials.
 * `CochainComplex.nonposConst M`: the complex `⋯ ⟶ M ⟶ M ⟶ 0` with a copy of `M` in every degree
   `≤ 0` and zero differentials.
-* `CochainComplex.derivedIsLimitFanNonnegConst M`: this complex is the product of its terms in the
-  derived category.
+* `CochainComplex.derivedIsLimitFanNonnegConst M`: `nonnegConst M` is the product of its terms in
+  the derived category, if `DerivedCategory.Q` preserves `ℤ`-indexed products.
 
 ## Main results
 
@@ -42,7 +44,7 @@ category.
 * [Stacks Project, Tag 07KC](https://stacks.math.columbia.edu/tag/07KC)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped ZeroObject

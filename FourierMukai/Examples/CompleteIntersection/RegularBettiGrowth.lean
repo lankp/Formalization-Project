@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.Complexity
-import StacksFrontier.RingTheory.LocalCompleteIntersection.FlatAscent
+module
+
+public import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.Complexity
+public import StacksFrontier.RingTheory.LocalCompleteIntersection.FlatAscent
 
 /-!
 # Example: the Betti numbers of the residue field of a regular local ring
@@ -22,6 +24,8 @@ complexity `0`.
 
 complete intersection, regular local ring, Betti number
 -/
+
+public section
 
 universe u
 

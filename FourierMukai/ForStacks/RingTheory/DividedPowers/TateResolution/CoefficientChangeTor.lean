@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureMinimal
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChange
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChangeTensor
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologyFinite
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-import Mathlib.CategoryTheory.Monoidal.Tor
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureMinimal
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChange
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CoefficientChangeTensor
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologyFinite
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.CategoryTheory.Monoidal.Tor
 
 /-!
 # Tor and the stages of an acyclic closure
@@ -37,6 +39,8 @@ $\operatorname{Tor}^{R'}_p(R,k)=0$ for all large `p`.
 Tate resolution, Tor, acyclic closure
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits IsLocalRing TensorProduct
@@ -51,6 +55,13 @@ variable {R' R S : Type u} [CommRing R'] [CommRing R] [CommRing S] [Algebra R' R
   {φ : MvPolynomial PEmpty.{u + 1} R →ₐ[R] S} {T' : Resolution R' S PEmpty.{u + 1} φ'}
   {T : Resolution R S PEmpty.{u + 1} φ} {e : T'.polynomial.Variable ↪ T.polynomial.Variable}
   {θ : T'.A →+* T.A}
+
+private theorem coefficientChange_map_algebraMap
+    (hθ : T'.polynomial.IsCoefficientChange T.polynomial (MvPolynomial.map (algebraMap R' R)) e θ)
+    (r : R') : θ (algebraMap R' T'.A r) = algebraMap R T.A (algebraMap R' R r) := by
+  rw [← T'.coefficient.commutes r, hθ.map_coefficient, MvPolynomial.algebraMap_eq,
+    MvPolynomial.map_C]
+  exact T.coefficient.commutes _
 
 /-- Let $F'$ and `X` be Tate resolutions of `S` over $R'$ and over an $R'$-algebra `R`.  Suppose
 that $F'$ has the variables $x_1,\dots,x_m$ of degree one and $y_1,\dots,y_c$ of degree two and no
@@ -85,10 +96,8 @@ theorem exists_isCoefficientChange_of_indices {R' R S : Type u} [CommRing R'] [C
     (Function.Embedding.refl ℕ).sigmaMap ε
   obtain ⟨θ, hθ⟩ := T'.polynomial.exists_isCoefficientChange T.polynomial (algebraMap R' R)
     (MvPolynomial.map (algebraMap R' R)) (fun r ↦ MvPolynomial.map_C _ r) e fun _ ↦ rfl
-  have hθr (r : R') : θ (algebraMap R' T'.A r) = algebraMap R T.A (algebraMap R' R r) := by
-    rw [← T'.coefficient.commutes r, hθ.map_coefficient, MvPolynomial.algebraMap_eq,
-      MvPolynomial.map_C]
-    exact T.coefficient.commutes _
+  have hθr (r : R') : θ (algebraMap R' T'.A r) = algebraMap R T.A (algebraMap R' R r) :=
+    coefficientChange_map_algebraMap hθ r
   have hgen₀ (i : Fin m) : θ (T'.generator 0 (e₀' i)) = T.generator 0 (e₀ i) :=
     (hθ.map_generator ⟨0, e₀' i⟩).trans
       (congrArg (fun k ↦ T.generator 0 (e₀ k)) (e₀'.symm_apply_apply i))
@@ -142,16 +151,25 @@ noncomputable def torIsoHomologyBaseChange (T' : Resolution R' S PEmpty.{u + 1} 
   (T'.projectiveResolution hφ').isoLeftDerivedObj
     ((MonoidalCategory.tensoringLeft (ModuleCat.{u} R')).obj (ModuleCat.of R' R)) n
 
+/-- Let $R'\to R$ be a surjection and let the variables of a Tate resolution $F'$ over $R'$ be among
+those of a Tate resolution `X` over `R`.  The homomorphism $F'\otimes_{R'}R\to X$ is injective. -/
+theorem injective_baseChangeHom_map (hR : Function.Surjective (algebraMap R' R))
+    (hθ : T'.polynomial.IsCoefficientChange T.polynomial
+      (MvPolynomial.map (algebraMap R' R)) e θ) :
+    Function.Injective (hθ.baseChangeHom fun r ↦ MvPolynomial.map_C _ r) := by
+  refine hθ.baseChangeHom_injective _ hR fun p hp ↦ ?_
+  obtain ⟨r, rfl⟩ := MvPolynomial.C_surjective PEmpty.{u + 1} p
+  rw [MvPolynomial.map_C] at hp
+  exact ⟨r, MvPolynomial.C_injective _ _ (by rw [hp, map_zero]), rfl⟩
+
 /-- Let $R'\to R$ be a surjection, let $F'$ and `X` be Tate resolutions of `S` over $R'$ and over
-`R`, let the variables of $F'$ be among those of `X`, with the same boundaries, and let the
-homomorphism $F=F'\otimes_{R'}R\to X$ be injective.  Then `F` is the stage of `X` on the variables
-of $F'$: if every cycle of degree `n + 1` of the stage is a boundary of the stage, then
-$H_{n+1}(F)=0$. -/
+`R`, and let the variables of $F'$ be among those of `X`, with the same boundaries.  Then
+$F=F'\otimes_{R'}R$ is the stage of `X` on the variables of $F'$: if every cycle of degree `n + 1`
+of the stage is a boundary of the stage, then $H_{n+1}(F)=0$. -/
 theorem exactAt_baseChangeComplex_of_exact_stage (hφ' : Function.Surjective φ')
     (hR : Function.Surjective (algebraMap R' R))
     (hθ : T'.polynomial.IsCoefficientChange T.polynomial
       (MvPolynomial.map (algebraMap R' R)) e θ)
-    (hinj : Function.Injective (hθ.baseChangeHom fun r ↦ MvPolynomial.map_C _ r))
     (hd : ∀ j, θ (T'.differential (T'.polynomial.generator j)) =
       T.differential (T.polynomial.generator (e j)))
     (V : Finset T.polynomial.Variable) (hV : ∀ i, i ∈ V ↔ i ∈ Set.range e) (n : ℕ)
@@ -161,7 +179,7 @@ theorem exactAt_baseChangeComplex_of_exact_stage (hφ' : Function.Surjective φ'
   have hθd := hθ.map_d T'.differential T.differential hd
   have h0 (m : ℕ) (x : T'.grade m) (hx : θ x = 0) : (1 : R) ⊗ₜ[R'] x = 0 := by
     refine lTensor_subtype_grade_injective T'.grade R m ?_
-    refine hinj ?_
+    refine injective_baseChangeHom_map hR hθ ?_
     rw [LinearMap.lTensor_tmul, map_zero, map_zero]
     exact (hθ.baseChangeHom_tmul _ 1 (x : T'.A)).trans (by rw [hx, smul_zero])
   rw [HomologicalComplex.exactAt_iff' _ (n + 2) (n + 1) n (by simp) (by simp),
@@ -195,7 +213,6 @@ theorem isZero_tor_of_exact_stage (hφ' : Function.Surjective φ')
     (hR : Function.Surjective (algebraMap R' R))
     (hθ : T'.polynomial.IsCoefficientChange T.polynomial
       (MvPolynomial.map (algebraMap R' R)) e θ)
-    (hinj : Function.Injective (hθ.baseChangeHom fun r ↦ MvPolynomial.map_C _ r))
     (hd : ∀ j, θ (T'.differential (T'.polynomial.generator j)) =
       T.differential (T.polynomial.generator (e j)))
     (V : Finset T.polynomial.Variable) (hV : ∀ i, i ∈ V ↔ i ∈ Set.range e) (n : ℕ)
@@ -203,14 +220,13 @@ theorem isZero_tor_of_exact_stage (hφ' : Function.Surjective φ')
       ∃ b ∈ T.polynomial.stageGrade V (n + 2), T.differential b = a) :
     IsZero (((Tor (ModuleCat.{u} R') (n + 1)).obj (ModuleCat.of R' R)).obj (ModuleCat.of R' S)) :=
   ((HomologicalComplex.exactAt_iff_isZero_homology _ _).1
-    (exactAt_baseChangeComplex_of_exact_stage hφ' hR hθ hinj hd V hV n hex)).of_iso
+    (exactAt_baseChangeComplex_of_exact_stage hφ' hR hθ hd V hV n hex)).of_iso
       (T'.torIsoHomologyBaseChange hφ' R (n + 1))
 
 /-- Let $R'\to R$ be a surjection onto a Noetherian local ring with residue field `k`, let $F'$ be a
 Tate resolution of `k` over $R'$ and `X` a minimal Tate resolution of `k` over `R` with finitely
 many variables.  If the variables of $F'$ are among those of `X`, with the same boundaries, and
-include those of degree one, and $F=F'\otimes_{R'}R\to X$ is injective, then
-$\operatorname{Tor}^{R'}_p(R,k)=0$ for all large `p`.
+include those of degree one, then $\operatorname{Tor}^{R'}_p(R,k)=0$ for all large `p`.
 
 These are the steps of the proof of the theorem of [Gul71] from "Every sub-`R`-algebra of `X`
 containing `F` satisfies the assumptions" to "But $H(F)=\operatorname{Tor}^{R'}(k,R)$", where
@@ -227,7 +243,6 @@ theorem exists_forall_isZero_tor_of_finite [IsLocalRing R] [IsNoetherianRing R]
     (hR : Function.Surjective (algebraMap R' R))
     (hθ : T'.polynomial.IsCoefficientChange T.polynomial
       (MvPolynomial.map (algebraMap R' R)) e θ)
-    (hinj : Function.Injective (hθ.baseChangeHom fun r ↦ MvPolynomial.map_C _ r))
     (hd : ∀ j, θ (T'.differential (T'.polynomial.generator j)) =
       T.differential (T.polynomial.generator (e j)))
     (h1 : ∀ i, T.polynomial.varDegree i = 1 → i ∈ Set.range e) :
@@ -242,6 +257,6 @@ theorem exists_forall_isZero_tor_of_finite [IsLocalRing R] [IsNoetherianRing R]
       exact hd j ▸ hθ.map_mem_stage (fun j ↦ (hV _).2 ⟨j, rfl⟩) _
   refine ⟨N, fun p hp ↦ ?_⟩
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt hp)
-  exact isZero_tor_of_exact_stage hφ' hR hθ hinj hd V hV n (hN _ hp)
+  exact isZero_tor_of_exact_stage hφ' hR hθ hd V hV n (hN _ hp)
 
 end DividedPowers.TateResolution.Resolution

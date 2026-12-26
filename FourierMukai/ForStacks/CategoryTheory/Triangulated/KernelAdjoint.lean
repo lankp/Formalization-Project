@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Triangulated.AdmissibleSubcategories
+module
+
+public import StacksFrontier.CategoryTheory.Triangulated.AdmissibleSubcategories
 
 /-!
 # Adjoints of the inclusion of a kernel
@@ -25,6 +27,8 @@ adjoint `R`, and let `i : K ⥤ C` be fully faithful with essential image the ke
 * Stacks Project, Tags [0CQQ](https://stacks.math.columbia.edu/tag/0CQQ) and
   [0CQS](https://stacks.math.columbia.edu/tag/0CQS)
 -/
+
+public section
 
 open CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -110,16 +114,16 @@ theorem trW_rightOrthogonal_kernel_counit (hi : i.essImage = L.kernel) {s : C �
     (hff.homEquiv.symm.bijective.comp b.homFromEquiv.symm.bijective))
 
 omit [R.Full] [R.Faithful] [i.Full] [i.Faithful] in
-/-- A right adjoint `s` of a functor `i` with values in the kernel of an exact functor `L` inverts
-the morphisms whose cone is right orthogonal to that kernel. -/
-theorem isIso_map_of_trW_rightOrthogonal_kernel (hi : i.essImage = L.kernel) {s : C ⥤ K}
+/-- A right adjoint `s` of a functor `i` whose essential image lies in the kernel of an exact
+functor `L` inverts the morphisms whose cone is right orthogonal to that kernel. -/
+theorem isIso_map_of_trW_rightOrthogonal_kernel (hi : i.essImage ≤ L.kernel) {s : C ⥤ K}
     (adj' : i ⊣ s) {X Y : C} (p : X ⟶ Y) (hp : L.kernel.rightOrthogonal.trW p) :
     IsIso (s.map p) := by
   have := (L.isTriangulated_and_isSaturated_kernel).1
   refine (isIso_iff_yoneda_map_bijective _).2 fun W ↦ ?_
   have hW : L.kernel.rightOrthogonal.trW.isColocal (i.obj W) := by
     rw [ObjectProperty.isColocal_trW]
-    exact ObjectProperty.le_leftOrthogonal_rightOrthogonal _ _ (hi ▸ i.obj_mem_essImage W)
+    exact ObjectProperty.le_leftOrthogonal_rightOrthogonal _ _ (hi _ (i.obj_mem_essImage W))
   have h : (fun g : W ⟶ s.obj X ↦ g ≫ s.map p) =
       adj'.homEquiv W Y ∘ (fun g : i.obj W ⟶ X ↦ g ≫ p) ∘ (adj'.homEquiv W X).symm := by
     ext g
@@ -145,7 +149,7 @@ theorem isLeftAdjoint_of_essImage_eq_kernel_of_adjunction (adj : L ⊣ R)
   have hdec (M : K) : B.extensionProduct B.rightOrthogonal (i.obj M) := by rw [htop]; trivial
   choose b G f p h hT hb hG using hdec
   have hp (M : K) : IsIso (s.map (p M)) :=
-    isIso_map_of_trW_rightOrthogonal_kernel hi adj' _ (ObjectProperty.trW.mk' _ (hT M) (hb M))
+    isIso_map_of_trW_rightOrthogonal_kernel hi.le adj' _ (ObjectProperty.trW.mk' _ (hT M) (hb M))
   -- the universal morphism `s (G M) ⟶ M`
   let u (M : K) : s.obj (G M) ≅ M :=
     (asIso (s.map (p M))).symm ≪≫ (asIso (adj'.unit.app M)).symm

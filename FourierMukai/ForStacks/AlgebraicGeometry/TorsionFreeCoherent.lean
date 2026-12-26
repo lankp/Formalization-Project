@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.MeromorphicSectionsStalk
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkEpiMono
-import StacksFrontier.AlgebraicGeometry.AmplePowers.ModuleStalk
-import StacksFrontier.AlgebraicGeometry.Divisors.EtaQuasicoherent
-import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.DenominatorRule
-import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.TorsionFree
-import StacksFrontier.AlgebraicGeometry.Divisors.TorsionFree.Submodule
-import StacksFrontier.AlgebraicGeometry.IrreducibleDevissage.GenericFreeNeighbourhood
-import StacksFrontier.AlgebraicGeometry.MeromorphicGenericPointDecomposition.Globalization
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.MeromorphicSectionsStalk
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkEpiMono
+public import StacksFrontier.AlgebraicGeometry.AmplePowers.ModuleStalk
+public import StacksFrontier.AlgebraicGeometry.Divisors.EtaQuasicoherent
+public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.DenominatorRule
+public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.TorsionFree
+public import StacksFrontier.AlgebraicGeometry.Divisors.TorsionFree.Submodule
+public import StacksFrontier.AlgebraicGeometry.IrreducibleDevissage.GenericFreeNeighbourhood
+public import StacksFrontier.AlgebraicGeometry.MeromorphicGenericPointDecomposition.Globalization
 
 /-!
 # A torsion-free coherent module and a free module share a submodule
@@ -24,11 +26,15 @@ module with exact sequences `0 → G → F → G₁ → 0` and `0 → G → 𝒪
 
 ## Main definitions
 
-* `AlgebraicGeometry.overSectionsHom`: the map `F(V) → E(V)`, `V ⊆ U`, of a morphism `F|_U ⟶ E|_U`.
+* `AlgebraicGeometry.overSectionsHom`: the map `F(V) → E(V)`, `V ⊆ U`, of an isomorphism
+  `F|_U ≅ E|_U`.
 * `AlgebraicGeometry.freeSuccIso`: `𝒪_X^(r+1) ≅ 𝒪_X ⊕ 𝒪_X^r`.
 
 ## Main results
 
+* `AlgebraicGeometry.exists_mono_meromorphicSections_of_over_iso`: an isomorphism `F|_U ≅ E|_U` over
+  a dense open subset embeds a torsion-free module `F` in the sheaf `𝒦_X(E)` of meromorphic
+  sections.
 * `AlgebraicGeometry.exists_mono_mono_of_over_iso`: two torsion-free coherent modules isomorphic
   over a dense open subset share a coherent submodule that agrees with both over it.
 * `AlgebraicGeometry.exists_mono_mono_free_of_isTorsionFree`: the exact sequences (1.1) of [Deb01].
@@ -38,6 +44,8 @@ module with exact sequences `0 → G → F → G₁ → 0` and `0 → G → 𝒪
 * [Deb01] O. Debarre, *Higher-dimensional algebraic geometry*, proof of Theorem 1.5.
 * [Stacks Project, Tag 0B8J](https://stacks.math.columbia.edu/tag/0B8J)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 open Stacks.AlgebraicGeometry.GenericPointDecomposition (meromorphicSections)
@@ -62,7 +70,7 @@ def overSectionsHom {V : X.Opens} (hV : V ≤ U) : Γ(F, V) →+ Γ(E, V) :=
   (e.hom.val.app (op (Over.mk (homOfLE hV)))).hom.toAddMonoidHom
 
 /-- `overSectionsHom` is linear. -/
-theorem overSectionsHom_smul {V : X.Opens} (hV : V ≤ U) (r : Γ(X, V)) (x : Γ(F, V)) :
+private theorem overSectionsHom_smul {V : X.Opens} (hV : V ≤ U) (r : Γ(X, V)) (x : Γ(F, V)) :
     overSectionsHom e hV (r • x) = r • overSectionsHom e hV x :=
   (e.hom.val.app (op (Over.mk (homOfLE hV)))).hom.map_smul r x
 
@@ -78,6 +86,18 @@ theorem overSectionsHom_symm {V : X.Opens} (hV : V ≤ U) (x : Γ(F, V)) :
     overSectionsHom e.symm hV (overSectionsHom e hV x) = x :=
   congrArg (fun g ↦ g.val.app (op (Over.mk (homOfLE hV))) x) e.hom_inv_id
 
+/-- `overSectionsHom` carries sections with the same germ to sections with the same germ. -/
+private theorem germ_overSectionsHom_eq {x : X} {V V' : X.Opens} (hV : V ≤ U) (hV' : V' ≤ U)
+    (hx : x ∈ V)
+    (hx' : x ∈ V') (s : Γ(F, V)) (s' : Γ(F, V'))
+    (h : F.presheaf.germ V x hx s = F.presheaf.germ V' x hx' s') :
+    E.presheaf.germ V x hx (overSectionsHom e hV s) =
+      E.presheaf.germ V' x hx' (overSectionsHom e hV' s') := by
+  obtain ⟨W, hW, i, i', hii⟩ := TopCat.Presheaf.germ_eq _ _ hx hx' s s' h
+  rw [← E.presheaf.germ_res_apply i _ hW, ← E.presheaf.germ_res_apply i' _ hW,
+    ← overSectionsHom_map e hV i, ← overSectionsHom_map e hV' i']
+  exact congrArg (fun z ↦ E.presheaf.germ W _ hW (overSectionsHom e _ z)) hii
+
 /-- An isomorphism over an open set containing the generic point induces a linear map of the stalks
 at the generic point. -/
 theorem exists_stalkMap_of_over_iso [IsIntegral X] (hU : genericPoint X ∈ U) :
@@ -85,53 +105,30 @@ theorem exists_stalkMap_of_over_iso [IsIntegral X] (hU : genericPoint X ∈ U) :
       E.presheaf.stalk (genericPoint X), ∀ (V : X.Opens) (hV : V ≤ U) (hx : genericPoint X ∈ V)
         (x : Γ(F, V)),
         φ (F.presheaf.germ V _ hx x) = E.presheaf.germ V _ hx (overSectionsHom e hV x) := by
-  have hex (t : F.presheaf.stalk (genericPoint X)) : ∃ (V : X.Opens) (_ : V ≤ U)
-      (hx : genericPoint X ∈ V) (x : Γ(F, V)), F.presheaf.germ V _ hx x = t := by
-    obtain ⟨V, hx, x, rfl⟩ := TopCat.Presheaf.exists_germ_eq _ t
-    exact ⟨V ⊓ U, inf_le_right, ⟨hx, hU⟩, F.presheaf.map (homOfLE inf_le_left).op x,
-      F.presheaf.germ_res_apply (homOfLE inf_le_left) _ ⟨hx, hU⟩ x⟩
-  have hwd {V V' : X.Opens} (hV : V ≤ U) (hV' : V' ≤ U) (hx : genericPoint X ∈ V)
-      (hx' : genericPoint X ∈ V') (x : Γ(F, V)) (x' : Γ(F, V'))
-      (h : F.presheaf.germ V _ hx x = F.presheaf.germ V' _ hx' x') :
-      E.presheaf.germ V _ hx (overSectionsHom e hV x) =
-        E.presheaf.germ V' _ hx' (overSectionsHom e hV' x') := by
-    obtain ⟨W, hW, i, i', hii⟩ := TopCat.Presheaf.germ_eq _ _ hx hx' x x' h
-    rw [← E.presheaf.germ_res_apply i _ hW, ← E.presheaf.germ_res_apply i' _ hW,
-      ← overSectionsHom_map e hV i, ← overSectionsHom_map e hV' i']
-    exact congrArg (fun z ↦ E.presheaf.germ W _ hW (overSectionsHom e _ z)) hii
-  choose V hV hx x h using hex
+  choose V hV hx x h using fun t ↦ F.presheaf.exists_le_germ_eq t hU
   have key (W : X.Opens) (hW : W ≤ U) (hy : genericPoint X ∈ W) (y : Γ(F, W)) :
       E.presheaf.germ _ _ (hx (F.presheaf.germ W _ hy y)) (overSectionsHom e (hV _) (x _)) =
-        E.presheaf.germ W _ hy (overSectionsHom e hW y) := hwd _ _ _ _ _ _ (h _)
+        E.presheaf.germ W _ hy (overSectionsHom e hW y) :=
+    germ_overSectionsHom_eq e _ _ _ _ _ _ (h _)
   refine ⟨{ toFun t := E.presheaf.germ _ _ (hx t) (overSectionsHom e (hV t) (x t)), map_add' := ?_,
             map_smul' := ?_ }, key⟩
   · intro s t
-    obtain ⟨V₁, hV₁, h₁, a, rfl⟩ : ∃ (V : X.Opens) (_ : V ≤ U) (hx : genericPoint X ∈ V)
-      (x : Γ(F, V)), F.presheaf.germ V _ hx x = s := ⟨_, hV s, hx s, x s, h s⟩
-    obtain ⟨V₂, hV₂, h₂, b, rfl⟩ : ∃ (V : X.Opens) (_ : V ≤ U) (hx : genericPoint X ∈ V)
-      (x : Γ(F, V)), F.presheaf.germ V _ hx x = t := ⟨_, hV t, hx t, x t, h t⟩
-    let i₁ : V₁ ⊓ V₂ ⟶ V₁ := homOfLE inf_le_left
-    let i₂ : V₁ ⊓ V₂ ⟶ V₂ := homOfLE inf_le_right
-    have hm : genericPoint X ∈ V₁ ⊓ V₂ := ⟨h₁, h₂⟩
-    rw [← F.presheaf.germ_res_apply i₁ _ hm, ← F.presheaf.germ_res_apply i₂ _ hm, ← map_add,
-      key _ (inf_le_left.trans hV₁), key _ (inf_le_left.trans hV₁),
-      key _ (inf_le_left.trans hV₁), map_add, map_add]
+    obtain ⟨V₁, h₁, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq _ s
+    obtain ⟨W, hW, hm, b, rfl⟩ := F.presheaf.exists_le_germ_eq t (V := V₁ ⊓ U) ⟨h₁, hU⟩
+    have hWU : W ≤ U := hW.trans inf_le_right
+    rw [← F.presheaf.germ_res_apply (homOfLE (hW.trans inf_le_left)) _ hm a, ← map_add, key _ hWU,
+      key _ hWU, key _ hWU, map_add, map_add]
   · intro r t
     obtain ⟨V₁, h₁, r, rfl⟩ := TopCat.Presheaf.exists_germ_eq _ r
-    obtain ⟨V₂, hV₂, h₂, b, rfl⟩ : ∃ (V : X.Opens) (_ : V ≤ U) (hx : genericPoint X ∈ V)
-      (x : Γ(F, V)), F.presheaf.germ V _ hx x = t := ⟨_, hV t, hx t, x t, h t⟩
-    let i₁ : V₁ ⊓ V₂ ⟶ V₁ := homOfLE inf_le_left
-    let i₂ : V₁ ⊓ V₂ ⟶ V₂ := homOfLE inf_le_right
-    have hm : genericPoint X ∈ V₁ ⊓ V₂ := ⟨h₁, h₂⟩
-    rw [← X.presheaf.germ_res_apply i₁ _ hm, ← F.presheaf.germ_res_apply i₂ _ hm]
-    have hF := PresheafOfModules.germ_smul (R := X.presheaf) F.val _ _ hm (X.presheaf.map i₁.op r)
-      (F.presheaf.map i₂.op b)
-    have hE := PresheafOfModules.germ_smul (R := X.presheaf) E.val _ _ hm (X.presheaf.map i₁.op r)
-      (overSectionsHom e (inf_le_right.trans hV₂) (F.presheaf.map i₂.op b))
-    rw [RingHom.id_apply, key _ (inf_le_right.trans hV₂)]
-    refine Eq.trans ?_ hE
-    refine (congrArg (fun z ↦ E.presheaf.germ _ _ (hx z) (overSectionsHom e (hV z) (x z)))
-      hF.symm).trans ((key _ (inf_le_right.trans hV₂) hm _).trans ?_)
+    obtain ⟨W, hW, hm, b, rfl⟩ := F.presheaf.exists_le_germ_eq t (V := V₁ ⊓ U) ⟨h₁, hU⟩
+    have hWU : W ≤ U := hW.trans inf_le_right
+    let i : W ⟶ V₁ := homOfLE (hW.trans inf_le_left)
+    rw [← X.presheaf.germ_res_apply i _ hm, RingHom.id_apply, key _ hWU]
+    have hF := PresheafOfModules.germ_smul (R := X.presheaf) F.val _ _ hm (X.presheaf.map i.op r) b
+    have hE := PresheafOfModules.germ_smul (R := X.presheaf) E.val _ _ hm (X.presheaf.map i.op r)
+      (overSectionsHom e hWU b)
+    refine ((congrArg (fun z ↦ E.presheaf.germ _ _ (hx z) (overSectionsHom e (hV z) (x z)))
+      hF.symm).trans ((key _ hWU hm _).trans ?_)).trans hE
     exact congrArg (E.presheaf.germ _ _ hm) (overSectionsHom_smul e _ _ _)
 
 /-- If a morphism is surjective on the sections over the open subsets of `U`, the support of its
@@ -156,6 +153,29 @@ end
 
 /-! ### The intersection in the sheaf of meromorphic sections -/
 
+/-- Let `F` and `E` be quasi-coherent modules on an integral scheme, with `F` torsion free. An
+isomorphism `F|_U ≅ E|_U` over a dense open subset `U` embeds `F` in the sheaf `𝒦_X(E)` of
+meromorphic sections of `E`, compatibly with `E ⟶ 𝒦_X(E)` over `U`. -/
+theorem exists_mono_meromorphicSections_of_over_iso [IsIntegral X] {F E : X.Modules} {U : X.Opens}
+    [F.IsQuasicoherent] [E.IsQuasicoherent] (hF : IsTorsionFree F) (e : F.over U ≅ E.over U)
+    (hU : genericPoint X ∈ U) :
+    ∃ a : F ⟶ meromorphicSections X E, Mono a ∧ ∀ (V : X.Opens) (hV : V ≤ U) (x : Γ(F, V)),
+      Scheme.Modules.Hom.app a V x = Scheme.Modules.Hom.app
+        (show E ⟶ meromorphicSections X E from toMeromorphicSectionSheafAsModule X E) V
+          (overSectionsHom e hV x) := by
+  obtain ⟨φ, hφ⟩ := exists_stalkMap_of_over_iso e hU
+  obtain ⟨ψ, hψ⟩ := exists_stalkMap_of_over_iso e.symm hU
+  have hinj : Function.Injective φ := by
+    refine Function.LeftInverse.injective (g := ψ) fun t ↦ ?_
+    obtain ⟨V, hV, hx, x, rfl⟩ := F.presheaf.exists_le_germ_eq t hU
+    rw [hφ _ hV hx, hψ _ hV hx, overSectionsHom_symm]
+  refine ⟨homOfStalkMap F E φ, mono_homOfStalkMap hF φ hinj, fun V hV x ↦ ?_⟩
+  by_cases h : genericPoint X ∈ V
+  · rw [homOfStalkMap_app _ _ _ _ h, hφ _ hV h]
+    exact (toMeromorphicSections_app E V h _).symm
+  · have := subsingleton_sections_of_not_generic_mem (meromorphicSections X E) V h
+    exact Subsingleton.elim _ _
+
 /-- **Two torsion-free coherent modules `F`, `E` on an integral locally Noetherian scheme that are
 isomorphic over a dense open subset `U` share a coherent submodule `G`**, and the supports of `F/G`
 and `E/G` do not meet `U`. The isomorphism over `U` embeds `F` in the sheaf `𝒦_X(E)` of meromorphic
@@ -169,17 +189,8 @@ theorem exists_mono_mono_of_over_iso [IsIntegral X] [IsLocallyNoetherian X] {F E
       Disjoint (SheafOfModules.supp (cokernel j)) U := by
   have hFq : F.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent F
   have hEq : E.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent E
-  obtain ⟨φ, hφ⟩ := exists_stalkMap_of_over_iso e hU
-  obtain ⟨ψ, hψ⟩ := exists_stalkMap_of_over_iso e.symm hU
-  have hinj : Function.Injective φ := by
-    refine Function.LeftInverse.injective (g := ψ) fun t ↦ ?_
-    obtain ⟨V, hx, x, rfl⟩ := TopCat.Presheaf.exists_germ_eq _ t
-    have hm : genericPoint X ∈ V ⊓ U := ⟨hx, hU⟩
-    rw [← F.presheaf.germ_res_apply (homOfLE inf_le_left) _ hm, hφ _ inf_le_right hm,
-      hψ _ inf_le_right hm, overSectionsHom_symm]
-  let a := homOfStalkMap F E φ
+  obtain ⟨a, ha, hab⟩ := exists_mono_meromorphicSections_of_over_iso hF e hU
   let b : E ⟶ meromorphicSections X E := toMeromorphicSectionSheafAsModule X E
-  have ha : Mono a := mono_homOfStalkMap hF φ hinj
   have hb : Mono b := mono_toMeromorphicSections hE
   have hK : (meromorphicSections X E).IsQuasicoherent :=
     meromorphicSections_isQuasicoherent_of_isReduced X
@@ -188,13 +199,6 @@ theorem exists_mono_mono_of_over_iso [IsIntegral X] [IsLocallyNoetherian X] {F E
     Stacks.Divisors.Eta.isQuasicoherent_pullback a b hFq hEq hK
   have hi : Mono (pullback.fst a b) := pullback.fst_of_mono
   have hj : Mono (pullback.snd a b) := pullback.snd_of_mono
-  have hab (V : X.Opens) (hV : V ≤ U) (x : Γ(F, V)) :
-      Scheme.Modules.Hom.app a V x = Scheme.Modules.Hom.app b V (overSectionsHom e hV x) := by
-    by_cases h : genericPoint X ∈ V
-    · rw [homOfStalkMap_app _ _ _ _ h, hφ _ hV h]
-      exact (toMeromorphicSections_app E V h _).symm
-    · have := subsingleton_sections_of_not_generic_mem (meromorphicSections X E) V h
-      exact Subsingleton.elim _ _
   have hs (V : X.Opens) (hV : V ≤ U) (x : Γ(F, V)) :
       ∃ d : Γ(pullback a b, V), Scheme.Modules.Hom.app (pullback.fst a b) V d = x :=
     (exists_map_pullback_fst_eq_iff (SheafOfModules.evaluation X.ringCatSheaf (op V)) a b x).2

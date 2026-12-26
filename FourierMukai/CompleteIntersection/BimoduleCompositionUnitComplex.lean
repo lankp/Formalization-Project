@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorAssoc
-import FourierMukai.CompleteIntersection.BimoduleTensorComplex
-import FourierMukai.ForStacks.Homology.ExtendScalars.RetractBaseChange
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorAssoc
+public import FourierMukai.CompleteIntersection.BimoduleTensorComplex
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RetractBaseChange
 
 /-!
 # The base change of the diagonal bimodule to the triple tensor product
@@ -30,6 +32,8 @@ scalars.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat CochainComplex.ExtendScalars
 
@@ -72,7 +76,7 @@ lemma tripleMul_comp_tripleOuter :
     (tripleMul k R C).toRingHom.comp (tripleOuter k R R C).toRingHom = RingHom.id _ :=
   congrArg AlgHom.toRingHom (show (tripleMul k R C).comp (tripleOuter k R R C) =
     AlgHom.id k _ from by
-    ext <;> simp [tripleMul, tripleOuter])
+    ext <;> simp [tripleMul])
 
 /-- The square of the multiplications `R ⊗[k] R → R` and `R ⊗[k] R ⊗[k] C → R ⊗[k] C` is a
 pushout. -/
@@ -93,7 +97,7 @@ lemma isPushout_tripleMul :
       (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := C)).comp
         (Algebra.TensorProduct.lmul' k (S := R)) =
           (tripleMul k R C).comp (tripleLeft k R R C) from ?_))
-    ext <;> simp [tripleMul, tripleLeft]
+    ext <;> simp [tripleMul]
 
 /-! ### The base change of the diagonal bimodule -/
 

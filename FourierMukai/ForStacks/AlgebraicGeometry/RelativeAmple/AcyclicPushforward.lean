@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.AcyclicCohomology
-import StacksFrontier.AlgebraicGeometry.HigherDirectImage.Basic
-import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.BoundedBelowDerivedDirectImage
-import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.UniformBound
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.AcyclicCohomology
+public import StacksFrontier.AlgebraicGeometry.HigherDirectImage.Basic
+public import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.BoundedBelowDerivedDirectImage
+public import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.UniformBound
 
 /-!
 # Derived direct images of complexes with acyclic cohomology sheaves
@@ -25,6 +27,8 @@ all `i ≥ m`.
 * [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
 * [Stacks Project, Tag 015J](https://stacks.math.columbia.edu/tag/015J)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
 open Stacks.AlgebraicGeometry.ProperSupportCoherent (isGE_derivedPushforward

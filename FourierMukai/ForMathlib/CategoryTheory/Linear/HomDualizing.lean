@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.CategoryTheory.Linear.LinearFunctor
-import Mathlib.LinearAlgebra.Dual.Defs
-import Mathlib.LinearAlgebra.Span.Basic
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.Span.Basic
 
 /-!
 # Objects which dualize the morphisms into another object
@@ -28,6 +30,8 @@ $\operatorname{Hom}(O, A)$.
 * `CategoryTheory.IsHomDualizing.bijective_dual`: the duality of the morphisms.
 * `CategoryTheory.exists_dual_bijective_of_isHomDualizing`: the duality along a functor.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory
 
@@ -153,7 +157,6 @@ theorem IsHomDualizing.bijective_dual {O A : C} (h : IsHomDualizing O A)
       (fun s ↦ (hs s).symm) fun s ↦ rfl
   · obtain ⟨φ, hφ, -⟩ := h (e.toLinearMap ∘ₗ f).toAddMonoidHom fun t s ↦ by
       obtain ⟨a, rfl⟩ := e.surjective t
-      change e (f (e a ≫ s)) = e a ≫ e (f s)
       simp [he, smul_smul, mul_comm]
     exact ⟨φ, LinearMap.ext fun s ↦ (e.symm_apply_eq).2 (hφ s).symm⟩
 

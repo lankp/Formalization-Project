@@ -3,9 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Preadditive.AdditiveFunctor
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Defs
-import Mathlib.CategoryTheory.Triangulated.Adjunction
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Defs
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
 
 /-!
 # Orthogonal decompositions of triangulated categories
@@ -33,6 +34,8 @@ indecomposable members agree up to a unique bijection of the index sets.
 
 triangulated category, orthogonal decomposition, indecomposable
 -/
+
+public section
 
 universe w w' v v' u u'
 
@@ -144,7 +147,7 @@ protected theorem map (h : IsOrthogonalDecomposition 𝒜) :
     rw [h.le_leftOrthogonal hij A hA g hA', F.map_zero] at hg
     rw [← cancel_epi e.hom, ← cancel_mono e'.inv, Category.assoc, ← hg, comp_zero, zero_comp]
   exists_iso_biproduct Y := by
-    have := F.preservesBiproductsOfShape_of_additive ι
+    have := preservesBiproductsOfShape_of_preservesCoproductsOfShape (J := ι) F
     obtain ⟨A, hA, ⟨e⟩⟩ := h.exists_iso_biproduct (F.objPreimage Y)
     exact ⟨fun i ↦ F.obj (A i), fun i ↦ (𝒜 i).prop_map_obj F (hA i),
       ⟨(F.objObjPreimageIso Y).symm ≪≫ F.mapIso e ≪≫ F.mapBiproduct A⟩⟩
@@ -239,7 +242,7 @@ theorem inverseImage_ι (h : IsOrthogonalDecomposition ℬ) (P : ObjectProperty 
   le_leftOrthogonal _ _ hij _ hX _ f hY :=
     P.ι.map_injective ((h.le_leftOrthogonal hij _ hX (P.ι.map f) hY).trans (P.ι.map_zero _ _).symm)
   exists_iso_biproduct X := by
-    have := P.ι.preservesBiproductsOfShape_of_additive κ
+    have := preservesBiproductsOfShape_of_preservesCoproductsOfShape (J := κ) P.ι
     obtain ⟨Y, hY, ⟨e⟩⟩ := h.exists_iso_biproduct X.obj
     have hP (j : κ) : P (Y j) :=
       IsStableUnderRetracts.of_biproduct P Y (P.prop_of_iso e X.2) j
@@ -258,11 +261,17 @@ theorem exists_le (hA : IsOrthogonalDecomposition 𝒜) (hB : IsOrthogonalDecomp
   exact h.prop_of_iso_biproduct (hY j) e fun l hl ↦ by_contra fun h0 ↦ hl (hj l ⟨Y l, hY l, h0⟩)
 
 /-- A member with a nonzero object is contained in no other member. -/
-theorem eq_of_le (h : IsOrthogonalDecomposition 𝒜) {i j : ι} [(𝒜 i).IsTriangulated]
-    [IsIndecomposable (𝒜 i).FullSubcategory] (hij : 𝒜 i ≤ 𝒜 j) : i = j := by
-  obtain ⟨X, hX⟩ := IsIndecomposable.exists_not_isZero (C := (𝒜 i).FullSubcategory)
-  by_contra hne
-  exact hX (.of_full_of_faithful_of_isZero (𝒜 i).ι X (h.isZero hne X.2 (hij _ X.2)))
+theorem eq_of_le (h : IsOrthogonalDecomposition 𝒜) {i j : ι}
+    (hi : ∃ X, 𝒜 i X ∧ ¬ IsZero X) (hij : 𝒜 i ≤ 𝒜 j) : i = j := by
+  obtain ⟨X, hX, h0⟩ := hi
+  exact by_contra fun hne ↦ h0 (h.isZero hne hX (hij _ hX))
+
+/-- A triangulated subcategory that is an indecomposable triangulated category has a nonzero
+object. -/
+private theorem exists_not_isZero_of_isIndecomposable (P : ObjectProperty C) [P.IsTriangulated]
+    [IsIndecomposable P.FullSubcategory] : ∃ X, P X ∧ ¬ IsZero X := by
+  obtain ⟨X, hX⟩ := IsIndecomposable.exists_not_isZero (C := P.FullSubcategory)
+  exact ⟨X.1, X.2, fun h ↦ hX (.of_full_of_faithful_of_isZero P.ι X h)⟩
 
 /-- **Lemma 6.8** (`lem:orthogonal_unique`): the uniqueness of the orthogonal decomposition with
 indecomposable members.
@@ -282,12 +291,14 @@ theorem existsUnique_equiv (hA : IsOrthogonalDecomposition 𝒜) (hB : IsOrthogo
     ∃! σ : ι ≃ κ, ∀ i, 𝒜 i = ℬ (σ i) := by
   choose σ hσ using fun i ↦ hA.exists_le hB i
   choose τ hτ using fun j ↦ hB.exists_le hA j
-  have hτσ (i : ι) : τ (σ i) = i := (hA.eq_of_le ((hσ i).trans (hτ (σ i)))).symm
-  have hστ (j : κ) : σ (τ j) = j := (hB.eq_of_le ((hτ j).trans (hσ (τ j)))).symm
+  have hτσ (i : ι) : τ (σ i) = i := (hA.eq_of_le (exists_not_isZero_of_isIndecomposable _)
+    ((hσ i).trans (hτ (σ i)))).symm
+  have hστ (j : κ) : σ (τ j) = j := (hB.eq_of_le (exists_not_isZero_of_isIndecomposable _)
+    ((hτ j).trans (hσ (τ j)))).symm
   have h (i : ι) : 𝒜 i = ℬ (σ i) :=
     le_antisymm (hσ i) ((hτ (σ i)).trans (congrArg 𝒜 (hτσ i)).le)
   exact ⟨⟨σ, τ, hτσ, hστ⟩, h, fun σ' hσ' ↦ Equiv.ext fun i ↦
-    hB.eq_of_le ((hσ' i).symm.trans (h i)).le⟩
+    hB.eq_of_le (exists_not_isZero_of_isIndecomposable _) ((hσ' i).symm.trans (h i)).le⟩
 
 end IsOrthogonalDecomposition
 

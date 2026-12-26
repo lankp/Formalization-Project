@@ -3,17 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulePullbackFaithfullyFlat
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatExact
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothFlat
-import FourierMukai.AlgebraicSpace.Supported.Basic
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulePullbackFaithfullyFlat
+public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeNormalization
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothFlat
+public import FourierMukai.AlgebraicSpace.Supported.Basic
 
 /-!
-# GL26 Lemmas 2.14 and 2.15: faithfully flat pullback is conservative on `D_qc`
+# Faithfully flat pullback is conservative on `D_qc`
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26):
 
@@ -28,7 +31,40 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `Hʲ(E) ≅ 0` for faithfully flat `f`
   (`isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`).
 
-## Proof
+## Main definitions
+
+* `FourierMukai.AlgebraicSpace.homologyPullIsoOfIsFlat`: `Hⁱ(Lf^*M) ≅ f^*Hⁱ(M)` for flat `f`
+  (AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`,
+  `Spaces/Perfect/DerivedFibreBettiFieldSpaceInputs.lean`; here from
+  `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`).
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.isZero_of_isZero_homology`: an object of `D(𝒪_X)` all of whose
+  cohomology sheaves vanish is zero (Mathlib's `DerivedCategory.isIso_iff`; the argument of
+  AxiomMath's `Stacks.SmallDerivedCategory.isZero_of_isZero_homologyFunctor_obj`).
+* `FourierMukai.AlgebraicSpace.isZero_of_isZero_modulePullback`: faithfully flat pullback of
+  quasi-coherent modules detects zero: for `f : Y ⟶ X` flat and surjective and `F` quasi-coherent,
+  `f^*F ≅ 0` implies `F ≅ 0`.
+* `FourierMukai.AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`:
+  Lemma 2.15, last clause (`lem:zero_object_via_covers`): for `f : Y ⟶ X` faithfully flat (flat
+  and surjective) and `E ∈ D(𝒪_X)` with `Hʲ(E)` quasi-coherent, `Hʲ(Lf^*E) ≅ 0` implies `Hʲ(E) ≅
+  0`.
+* `FourierMukai.AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective`: Lemma 2.14
+  (`lem:faithfully_flat_is_conservative`): for a faithfully flat (flat and surjective) morphism `f
+  : Y ⟶ X` of algebraic spaces, `Lf^*` is conservative on `D_qc(X)`, in the form "an object `E ∈
+  D_qc(X)` with `Lf^*E ≅ 0` is zero" (the meaning of "conservative" in GL26 Lemma 3.2).
+* `FourierMukai.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`: Lemma 2.14
+  (`lem:faithfully_flat_is_conservative`): as reflection of isomorphisms: for `f : Y ⟶ X`
+  faithfully flat and `φ : E ⟶ F` a morphism of `D_qc(X)`, if `Lf^*φ` is an isomorphism then so is
+  `φ`.
+* `FourierMukai.AlgebraicSpace.tfae_isZero_pull`: Lemma 2.15 (`lem:zero_object_via_covers`): for `E
+  ∈ D_qc(X)` the conditions `E ≅ 0`, `Lf^*E ≅ 0` for all flat `f`, for some smooth surjective `f`,
+  and for some flat surjective `f` are equivalent.
+
+## Implementation notes
+
+### Proof
 
 For flat `f`, `f^*` on modules is exact
 (`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`), so `Lf^*` is the
@@ -43,29 +79,33 @@ faithfully flat morphism of schemes
 
 Here "faithfully flat" is "flat and surjective" (Stacks 03ME, 03MK, AxiomMath's `IsFlat` and
 `IsSurjective`), so (4) ⇒ (1) of Lemma 2.15 is Lemma 2.14 itself.  (1) ⇒ (2) is trivial;
-(2) ⇒ (3) takes `f = 𝟙 X`, smooth by
-AxiomMath's `isSmooth_id` and surjective since `|𝟙 X| = id`; (3) ⇒ (4) is "smooth ⇒ flat"
+(2) ⇒ (3) takes `f = 𝟙 X`, smooth by AxiomMath's `isSmooth_id` and surjective since `|𝟙 X| = id`
+(`isSurjective_id`); (3) ⇒ (4) is "smooth ⇒ flat"
 (`AlgebraicGeometry.Space.isFlat_of_isSmooth`).
 
-## Rendering
+### Formal statements
 
-* `Lf^*` is `Spaces.pull f` on all of `D(𝒪_X)`; "conservative on `D_qc(X)`" is stated without
-  the (true, Stacks 08F4) fact that `Lf^*` lands in `D_qc(Y)`, which is not needed.
+* `Lf^*` is `AlgebraicSpace.pull f` on all of `D(𝒪_X)`; "conservative on `D_qc(X)`" is stated
+  without the (true, Stacks 08F4) fact that `Lf^*` lands in `D_qc(Y)`, which is not needed.
 * "Faithfully flat" is `IsFlatHom f ∧ IsSurjective B S hS f.hom`.
 * `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective` takes `D_qc(X)` triangulated
   (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`) to put the cone of a
   morphism of `D_qc(X)` in `D_qc(X)`.
-
-## Implementation notes
 
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.isFlat_of_isSmooth` and, for
 `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`.
+
+## References
+
+* [GW20] Proposition 14.11.
+* [GL26] Lemmas 2.14, 2.15 and 3.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03ME, 03MK, 06UQ, 07TY, 08F4.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -193,7 +233,7 @@ theorem isZero_of_isZero_pull_of_isFlat_of_isSurjective {X Y : AlgebraicSpaces B
     (hf : IsFlatHom f)
     (hs : IsSurjective B S hS f.hom) (E : D B S hS X) (hE : Dqc X E)
     (h : IsZero ((pull f).obj E)) : IsZero E :=
-  isZero_of_isZero_homology E fun j =>
+  isZero_of_isZero_homology E fun j ↦
     isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective f hf hs E j
         (hE j)
       ((DerivedCategory.homologyFunctor _ j).map_isZero h)
@@ -219,6 +259,12 @@ theorem isIso_of_isIso_pull_map_of_isFlat_of_isSurjective {X Y :
     (Triangle.isZero₃_iff_isIso₁ _ hT').2 h
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 (isZero_of_isZero_pull_of_isFlat_of_isSurjective
       f hf hs G hG hzero)
+
+/-- The identity of an algebraic space is surjective: AxiomMath's
+`AlgebraicGeometry.Space.isSurjective_id` for the sheaf of `X`. -/
+theorem isSurjective_id (X : AlgebraicSpaces B S hS) :
+    IsSurjective B S hS (𝟙 X : X ⟶ X).hom :=
+  AlgebraicGeometry.Space.isSurjective_id B S hS X.1
 
 /-- **Lemma 2.15** (`lem:zero_object_via_covers`): for `E ∈ D_qc(X)` the following are
 equivalent:
@@ -246,16 +292,12 @@ theorem tfae_isZero_pull {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc
         ∃ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X),
           IsFlatHom f ∧ IsSurjective B S hS f.hom ∧ IsZero ((pull f).obj E)] := by
   have hid : IsSmooth B S hS (𝟙 X : X ⟶ X).hom := isSmooth_id B S hS X.2
-  have hsurj : IsSurjective B S hS (𝟙 X : X ⟶ X).hom := by
-    change Function.Surjective (pointsMap B S hS X.1 (𝟙 X.1))
-    rw [pointsMap_id]
-    exact Function.surjective_id
-  tfae_have 1 → 2 := fun h Y f _ => isZero_pull_obj f h
-  tfae_have 2 → 3 := fun h => ⟨X, 𝟙 X, hid, hsurj, h X (𝟙 X)
+  tfae_have 1 → 2 := fun h Y f _ ↦ isZero_pull_obj f h
+  tfae_have 2 → 3 := fun h ↦ ⟨X, 𝟙 X, hid, isSurjective_id X, h X (𝟙 X)
     (AlgebraicGeometry.Space.isFlat_of_isSmooth B S hS _ hid)⟩
-  tfae_have 3 → 4 := fun ⟨Y, f, hf, hs, h⟩ => ⟨Y, f, AlgebraicGeometry.Space.isFlat_of_isSmooth B S
+  tfae_have 3 → 4 := fun ⟨Y, f, hf, hs, h⟩ ↦ ⟨Y, f, AlgebraicGeometry.Space.isFlat_of_isSmooth B S
     hS _ hf, hs, h⟩
-  tfae_have 4 → 1 := fun ⟨Y, f, hf, hs, h⟩ => isZero_of_isZero_pull_of_isFlat_of_isSurjective
+  tfae_have 4 → 1 := fun ⟨Y, f, hf, hs, h⟩ ↦ isZero_of_isZero_pull_of_isFlat_of_isSurjective
       f hf hs E hE h
   tfae_finish
 

@@ -27,7 +27,7 @@ Let `k` be a field and `X = Spec k[ε]`.
 * `FourierMukai.Examples.transformOver_structureObj_hypersurfaceι_eps`
 * `FourierMukai.Examples.isRelPerfOver_baseChangeKernel_diagKernel_dualNumber`
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [GL26, Theorem 1.3]: a pseudo-coherent object that satisfies none of the three conditions.
 * [GL26, Corollary 1.4]: a kernel in `Dᵇ_coh` that is relatively perfect over the second factor and
@@ -68,18 +68,16 @@ theorem not_isRelativelyPerfect_structureDerived_hypersurfaceι_eps :
       ¬ IsQuasiPerfect i (structureDerived _) ∧
       ∃ A, DbCoh _ A ∧ ¬ DbCoh _ (tensorObj (structureDerived _) ((pull i).obj A)) := by
   intro i
-  have : Module.Finite k k[ε] := inferInstanceAs (Module.Finite k (k × k))
-  have : IsNoetherianRing k[ε] := IsNoetherianRing.of_finite k k[ε]
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (specObject hS hε σ)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of k[ε])))
-  have hX := isNoetherian_yoneda_of_isNoetherian (hZ := B.contains_terminal) (specObject hS hε σ)
+  have hX := isNoetherian_yoneda_of_isNoetherian (specObject hS hε σ)
   have hi := isProperHom_hypersurfaceι (hS := hS) hε σ (DualNumber.eps : k[ε])
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal i hX hi
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom i hX hi
   have h := ((hasGlobalFiniteTorDimension_tfae i hY.1).out 1 2).not.1
     (not_hasGlobalFiniteTorDimension_hypersurfaceι_eps (hS := hS) hε σ)
   have hO := Perfectness.perf_le_dbCoh hY.1 _ (isPerfect_unit _)
-  have t := BaseChange.isRelativelyPerfect_tfae B.contains_terminal i hX hY hi _ hO.1.2 hO.2
+  have t := BaseChange.isRelativelyPerfect_tfae i hX hY hi _ hO.1.2 hO.2
   refine ⟨h, (t.out 1 3).not.1 h, ?_⟩
   have h' := (t.out 1 2).not.1 h
   push Not at h'
@@ -94,18 +92,16 @@ theorem transformOver_structureObj_hypersurfaceι_eps :
     DbCoh _ K ∧ (∀ A, Perf _ A → Perf _ ((transformOver (𝟙 _) i K).obj A)) ∧
       ∃ A, DbCoh _ A ∧ ¬ DbCoh _ ((transformOver (𝟙 _) i K).obj A) := by
   intro i K
-  have : Module.Finite k k[ε] := inferInstanceAs (Module.Finite k (k × k))
-  have : IsNoetherianRing k[ε] := IsNoetherianRing.of_finite k k[ε]
   have : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj (specObject hS hε σ)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of k[ε])))
-  have hX := isNoetherian_yoneda_of_isNoetherian (hZ := B.contains_terminal) (specObject hS hε σ)
+  have hX := isNoetherian_yoneda_of_isNoetherian (specObject hS hε σ)
   have hi := isProperHom_hypersurfaceι (hS := hS) hε σ (DualNumber.eps : k[ε])
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal i hX hi
-  have hP := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal (pullback.snd (𝟙 _) i)
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom i hX hi
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd (𝟙 _) i)
     hY (BaseChange.isProperHom_snd (isProperHom_id _))
   have hK : DbCoh _ K := Elliptic.dbCoh_structureObj _
-  have t := BaseChange.isRelativelyPerfect_iff_transformOver_preserves B.contains_terminal (𝟙 _) i
+  have t := BaseChange.isRelativelyPerfect_iff_transformOver_preserves (𝟙 _) i
     hX (isProperHom_id _) hi K (AlgebraicSpace.dminusCoh_of_dbCoh hP hK)
   let e := asIso (pullback.snd (𝟙 _) i)
   refine ⟨hK, t.2.1 (isRelativelyPerfect_structureObj_of_isFlatHom _
@@ -129,24 +125,23 @@ theorem isRelPerfOver_baseChangeKernel_diagKernel_dualNumber :
     ¬ Perf _ (diagKernel f) ∧
       (∀ A, DbCoh _ A → DbCoh _ ((transformOver f f (diagKernel f)).obj A)) ∧
       (∀ A, Perf _ A → Perf _ ((transformOver f f (diagKernel f)).obj A)) ∧
-      ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ _), IsNoetherianSpace B.contains_terminal T →
+      ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ _), IsNoetherianSpace T →
         IsRelPerfOverFst (pullback.snd f t) (pullback.snd f t)
             (baseChangeKernel f f t (diagKernel f)) ∧
           IsRelPerfOverSnd (pullback.snd f t) (pullback.snd f t)
             (baseChangeKernel f f t (diagKernel f)) := by
   intro f
   have hT := AlgebraicSpace.isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := τ)
-    B.contains_terminal
   have hf := isProperHom_overFieldHom (hS := hS) hk τ (dualNumberHom k)
   have hfl := isFlatHom_overFieldHom (hS := hS) hk τ (dualNumberHom k)
   have hK := Invariance.IsFourierMukaiKernel.diagKernel hT hf
   have hp := isRelPerfOver_of_isFourierMukaiKernel hT hf hf hK
-  have hP := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal (pullback.snd f f)
-    (BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal f hT hf)
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f f)
+    (BaseChange.isNoetherianSpace_of_isProperHom f hT hf)
     (BaseChange.isProperHom_snd hf)
-  have hpr := BaseChange.isRelativelyPerfect_iff_transformOver_preserves B.contains_terminal f f hT
+  have hpr := BaseChange.isRelativelyPerfect_iff_transformOver_preserves f f hT
     hf hf _ (AlgebraicSpace.dminusCoh_of_dbCoh hP hK.1)
-  have hbc := BaseChange.isRelPerfOver_baseChangeKernel_tfae B.contains_terminal f f hT hf hfl hf
+  have hbc := BaseChange.isRelPerfOver_baseChangeKernel_tfae f f hT hf hfl hf
     hfl hK.1
   have h₁ := (hbc.1.out 1 2).1 hp.1
   have h₂ := (hbc.2.out 1 2).1 hp.2

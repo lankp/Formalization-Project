@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ProjectiveHomologyCoproduct
-import FourierMukai.ForStacks.Homology.DerivedCategory.DerivedTensorProduct
-import FourierMukai.ForStacks.Homology.DerivedCategory.ResidueFieldSupport
-import StacksFrontier.CategoryTheory.Triangulated.LocalizingClosure
-import StacksFrontier.Homology.KFlat.FilteredColimitShifts
-import StacksFrontier.Homology.Tor.BaseChangeCohomologyDevissage
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ProjectiveHomologyCoproduct
+public import FourierMukai.ForStacks.Homology.DerivedCategory.DerivedTensorProduct
+public import FourierMukai.ForStacks.Homology.DerivedCategory.ResidueFieldSupport
+public import StacksFrontier.CategoryTheory.Triangulated.LocalizingClosure
+public import StacksFrontier.Homology.KFlat.FilteredColimitShifts
+public import StacksFrontier.Homology.Tor.BaseChangeCohomologyDevissage
 
 /-!
 # Localizing subcategories of `D(R)` and subsets of the spectrum
@@ -39,6 +41,8 @@ residue fields `κ(p)`, `p ∈ S`.
 
 derived category, localizing subcategory, residue field, support
 -/
+
+@[expose] public section
 
 universe u
 
@@ -189,6 +193,15 @@ theorem prop_residueFieldObj_of_not_isZero [P.IsTriangulated] [P.IsClosedUnderIs
 
 variable [IsNoetherianRing R]
 
+/-- `κ(p) ⊗ κ(p)` is not zero. -/
+theorem not_isZero_residueFieldObj_tensorObj_self (p : PrimeSpectrum R) :
+    ¬ IsZero (residueFieldObj p ⊗ residueFieldObj p) := fun h ↦
+  not_isZero_residueFieldObj p
+    (isZero_of_forall_isZero_residueFieldObj_tensorObj (residueFieldObj p) fun q ↦ by
+      by_cases hq : q = p
+      · exact hq ▸ h
+      · exact isZero_residueFieldObj_tensorObj_of_ne hq)
+
 /-- **[Nee92, Lemma 2.10]**: a complex of injectives `X` lies in the localizing subcategory of `S`
 if its part at `p` is zero in `D(R)` for every `p ∉ S`. -/
 theorem residueFieldLocalizing_Q_obj {S : Set (PrimeSpectrum R)}
@@ -218,11 +231,7 @@ theorem residueFieldSupport_residueFieldLocalizing (S : Set (PrimeSpectrum R)) :
   · by_contra hp
     exact h (isZero_tensorObj_of_residueFieldLocalizing (fun q hq ↦
       isZero_residueFieldObj_tensorObj_of_ne fun hpq ↦ hp (hpq ▸ hq)) hX)
-  · refine not_isZero_residueFieldObj p
-      (isZero_of_forall_isZero_residueFieldObj_tensorObj (residueFieldObj p) fun q ↦ ?_)
-    by_cases hq : q = p
-    · exact hq ▸ h
-    · exact isZero_residueFieldObj_tensorObj_of_ne hq
+  · exact not_isZero_residueFieldObj_tensorObj_self p h
 
 end Support
 

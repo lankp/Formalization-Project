@@ -44,13 +44,12 @@ attribute [local instance 10000]
   DerivedCategory.instAdditiveShiftFunctorInt DerivedCategory.instPretriangulated
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **Corollary 1.2**, by `FourierMukai.WeakApproximability.satisfiesWA_of_qcqs`,
 `FourierMukai.WeakApproximability.isWeaklyApproximable_dqc_of_qcqs` and
 `FourierMukai.WeakApproximability.isCoherent_dqcZ_of_isNoetherianSpace`. -/
 theorem cor_weak_approx_spaces (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqs : IsQuasiSeparatedSpace X) :
     (∀ T : Set (points B S hS X.1), IsClosed T → _root_.IsCompact Tᶜ →
         HasCoproducts.{u} (quasicoherentDerivedSupportedOn X T).FullSubcategory ∧
           IsWeaklyApproximable.{u}
@@ -58,15 +57,15 @@ theorem cor_weak_approx_spaces (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompa
       (HasCoproducts.{u} (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) ∧
         IsWeaklyApproximable.{u}
           (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)) ∧
-      (IsNoetherian B S hS hZ X.1 →
+      (IsNoetherian B S hS B.contains_terminal X.1 →
         ∀ T : Set (points B S hS X.1), IsClosed T → _root_.IsCompact Tᶜ →
           FourierMukai.WeakApproximability.IsCoherent.{u}
             (quasicoherentDerivedSupportedOn X T).FullSubcategory) :=
-  ⟨fun T hT hTc ↦ ⟨AlgebraicSpace.hasCoproducts X T hT, satisfiesWA_of_qcqs hZ X hXqc hXqs T hT
+  ⟨fun T hT hTc ↦ ⟨AlgebraicSpace.hasCoproducts X T hT, satisfiesWA_of_qcqs X hXqc hXqs T hT
     hTc⟩,
     ⟨hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2,
-      isWeaklyApproximable_dqc_of_qcqs hZ X hXqc hXqs⟩,
-    fun hN T hT hTc ↦ isCoherent_dqcZ_of_isNoetherianSpace hZ X hN T hT hTc⟩
+      isWeaklyApproximable_dqc_of_qcqs X hXqc hXqs⟩,
+    fun hN T hT hTc ↦ isCoherent_dqcZ_of_isNoetherianSpace X hN T hT hTc⟩
 
 /-- **Remark 5.2**, by
 `FourierMukai.WeakApproximability.hasInducedTStructure_quasicoherentDerivedSupportedOn`. -/
@@ -84,19 +83,19 @@ theorem remark_5_4 (X : AlgebraicSpaces B S hS) (h : SatisfiesStandardWA X) : Sa
 /-- **Lemma 5.5**, by
 `FourierMukai.WeakApproximability.exists_hom_shift_eq_zero_of_isCompactObject`. -/
 theorem lem_compact_ext_vanishing (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G ⟶ G⟦n⟧, f = 0 :=
-  exists_hom_shift_eq_zero_of_isCompactObject hZ X hXqc hXqs G hG
+  exists_hom_shift_eq_zero_of_isCompactObject X hXqc hXqs G hG
 
 /-- **Lemma 5.6**, by
 `FourierMukai.WeakApproximability.exists_hom_shift_eq_zero_of_isCompactObject_dqcZ`. -/
 theorem lem_perf_vanishing (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (T : Set (points B S hS X.1))
+    (hXqs : IsQuasiSeparatedSpace X) (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : (quasicoherentDerivedSupportedOn X T).FullSubcategory) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 :=
-  exists_hom_shift_eq_zero_of_isCompactObject_dqcZ hZ X hXqc hXqs T hT hTc G' hG'
+  exists_hom_shift_eq_zero_of_isCompactObject_dqcZ X hXqc hXqs T hT hTc G' hG'
 
 /-- **Lemma 5.7**, by
 `FourierMukai.WeakApproximability.preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion`. -/
@@ -120,14 +119,14 @@ theorem lem_qcqs_open_pushforward {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
 `FourierMukai.WeakApproximability.satisfiesStandardWA_of_isElementaryDistinguishedSquare`. -/
 theorem prop_A8 {X Y : AlgebraicSpaces B S hS} {U : Subfunctor X.1} (f : Y ⟶ X)
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 U f.hom)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y) :
     (SatisfiesWA (edsOpen B S hS hsq) → SatisfiesWA Y → SatisfiesWA X) ∧
       (SatisfiesStandardWA (edsOpen B S hS hsq) → SatisfiesStandardWA Y →
         SatisfiesStandardWA X) :=
-  ⟨satisfiesWA_of_isElementaryDistinguishedSquare hsq hZ hXqc hXqs hUqc hYqc hYqs,
-    satisfiesStandardWA_of_isElementaryDistinguishedSquare hsq hZ hXqc hXqs hUqc hYqc hYqs⟩
+  ⟨satisfiesWA_of_isElementaryDistinguishedSquare hsq hXqc hXqs hUqc hYqc hYqs,
+    satisfiesStandardWA_of_isElementaryDistinguishedSquare hsq hXqc hXqs hUqc hYqc hYqs⟩
 
 -- the name repeats the label of the result, with `-` written `_`
 set_option linter.style.nameCheck false in
@@ -135,13 +134,13 @@ set_option linter.style.nameCheck false in
 `FourierMukai.WeakApproximability.minusC_iff_isPseudoCoherent_of_inPreferredClass` and
 `FourierMukai.WeakApproximability.minusC_boundedC_iff_coherent_of_inPreferredClass`. -/
 theorem lem_characterize_T__c (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : SatisfiesStandardWA X)
+    (hXqs : IsQuasiSeparatedSpace X) (h : SatisfiesStandardWA X)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (t : Triangulated.TStructure (quasicoherentDerivedSupportedOn X T).FullSubcategory)
     (ht : InPreferredClass.{u} t) :
     (∀ E, minusC t (fun D ↦ IsCompactObject.{u} D) E ↔
         (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj) ∧
-      (IsNoetherian B S hS hZ X.1 → ∀ E,
+      (IsNoetherian B S hS B.contains_terminal X.1 → ∀ E,
         (minusC t (fun D ↦ IsCompactObject.{u} D) E ↔
           DerivedCategoryB.IsBoundedAbove E.obj.obj ∧ ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
             ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
@@ -150,7 +149,7 @@ theorem lem_characterize_T__c (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompac
           DerivedCategoryB.IsBounded E.obj.obj ∧ ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
             ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
               E.obj.obj))) :=
-  ⟨minusC_iff_isPseudoCoherent_of_inPreferredClass X T hZ hXqc hXqs h hT hTc t ht,
-    fun hN ↦ minusC_boundedC_iff_coherent_of_inPreferredClass X T hZ hN h hT hTc t ht⟩
+  ⟨minusC_iff_isPseudoCoherent_of_inPreferredClass X T hXqc hXqs h hT hTc t ht,
+    fun hN ↦ minusC_boundedC_iff_coherent_of_inPreferredClass X T hN h hT hTc t ht⟩
 
 end LP26

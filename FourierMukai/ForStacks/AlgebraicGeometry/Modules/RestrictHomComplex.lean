@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictFunctorSlice
-import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomModel
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictFunctorSlice
+public import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomModel
 
 /-!
 # Restriction of the derived sheaf hom along an open immersion, on representatives
@@ -28,6 +30,8 @@ $\mathcal{H}om^\bullet(A, I)|_U \to \mathcal{H}om^\bullet(A|_U, I|_U)$.
 
 * [Stacks, Tags 08DL, 08FI]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.SheafOfModules (ringedSite)

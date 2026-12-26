@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.RegularLocus
-import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.GenericFibreStalk
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.ReducedClosedSubspace
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.RegularLocus
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.GenericFibreStalk
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.ReducedClosedSubspace
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 
 /-!
 # The regular locus and base change along flat preimmersions
@@ -29,6 +31,8 @@ space `Y ×_T T'` is regular at a point if and only if `Y` is regular at its ima
 
 regular locus, base change, local ring, algebraic space
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -54,13 +58,23 @@ theorem ptsMap_representedSpaceMap_mem_regularLocus_iff {T T' : BigFppfOver B S 
       (pointsEquivScheme B S hS V).symm v ∈ regularLocus (yonedaSpace B S hS V) ↔
         IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) := by
     refine (mem_regularLocus_yonedaSpace_iff V _).trans ?_
-    rw [show schemePointsHomeomorph B S hS V ((pointsEquivScheme B S hS V).symm v) = v from
-      (pointsEquivScheme B S hS V).apply_symm_apply v]
+    rw [schemePointsHomeomorph_apply, pointsToScheme_pointsEquivScheme_symm]
     rfl
   rw [h, hT, hT]
   have := isIso_stalkMap_of_flat_of_isPreimmersion ((BigFppfOver.toScheme B S hS).map i) x
   let e := (asIso (((BigFppfOver.toScheme B S hS).map i).stalkMap x)).commRingCatIsoToRingEquiv
   exact ⟨fun _ ↦ IsRegularLocalRing.of_ringEquiv e, fun _ ↦ IsRegularLocalRing.of_ringEquiv e.symm⟩
+
+/-- The base change `V ×_T T' ⟶ V` of a flat preimmersion `i : T' ⟶ T` of schemes is a flat
+preimmersion. -/
+private lemma flat_and_isPreimmersion_map_pullback_fst {T T' V : BigFppfOver B S hS} (c : V ⟶ T)
+    (i : T' ⟶ T) (hfl : Flat ((BigFppfOver.toScheme B S hS).map i))
+    (hpr : IsPreimmersion ((BigFppfOver.toScheme B S hS).map i)) :
+    Flat ((BigFppfOver.toScheme B S hS).map (pullback.fst c i)) ∧
+      IsPreimmersion ((BigFppfOver.toScheme B S hS).map (pullback.fst c i)) := by
+  have := preservesLimitsOfShape_walkingCospan_toScheme B S hS
+  have sqS := (IsPullback.of_hasPullback c i).map (BigFppfOver.toScheme B S hS)
+  exact ⟨MorphismProperty.of_isPullback sqS.flip hfl, MorphismProperty.of_isPullback sqS.flip hpr⟩
 
 /-- **Regularity along the base change of a flat preimmersion.**  Let `Y` be an algebraic space over
 a scheme `T` and `i : T' ⟶ T` a flat preimmersion of schemes.  Then `Y` is regular at the image of a
@@ -86,13 +100,7 @@ theorem ptsMap_mem_regularLocus_iff_of_isPullback {T T' : BigFppfOver B S hS} (i
   have sqb : IsPullback (representedSpaceMap B S hS (pullback.fst c i)) b a g :=
     IsPullback.of_bot (by rwa [sq.lift_snd]) (sq.lift_fst _ _ _).symm sq
   have hb : IsEtale B S hS b.hom := isEtale_of_isPullback B S hS _ _ _ _ sqb ha
-  -- the projection `V ×_T T' ⟶ V` is a flat preimmersion
-  have := preservesLimitsOfShape_walkingCospan_toScheme B S hS
-  have sqS := (IsPullback.of_hasPullback c i).map (BigFppfOver.toScheme B S hS)
-  have : Flat ((BigFppfOver.toScheme B S hS).map (pullback.fst c i)) :=
-    MorphismProperty.of_isPullback sqS.flip hfl
-  have : IsPreimmersion ((BigFppfOver.toScheme B S hS).map (pullback.fst c i)) :=
-    MorphismProperty.of_isPullback sqS.flip hpr
+  obtain ⟨_, _⟩ := flat_and_isPreimmersion_map_pullback_fst c i hfl hpr
   obtain ⟨v, hv⟩ := (surjective_iff_surjective_pointsMap B S hS Y.1 Y.2 V a₀).1 hsurj (ptsMap g y)
   obtain ⟨z, -, rfl⟩ := exists_points_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_hom B S hS sqb) v y hv

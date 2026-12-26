@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Modules.Sheaf
-import StacksFrontier.AlgebraicGeometry.Modules.StalkRingComparison
-import StacksFrontier.Topology.Sheaves.Modules.StalkSkyscraperAdjunction
+module
+
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import StacksFrontier.AlgebraicGeometry.Modules.StalkRingComparison
+public import StacksFrontier.Topology.Sheaves.Modules.StalkSkyscraperAdjunction
 
 /-!
 # Sections supported at a closed point
@@ -26,9 +28,10 @@ the germ of a global section of `M` whose germs at all other points are zero.
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Modules.exists_section_germ_eq_of_pow_smul_eq_zero`: the statement
-  above. -/
+  above.
+-/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
@@ -85,7 +88,7 @@ theorem exists_pointGerm_eq (m : (pointStalk X x).obj M) :
     ∃ (U : X.Opens) (hx : x ∈ U) (s : M.val.presheaf.obj (op U)), M.pointGerm U x hx s = m :=
   TopCat.Presheaf.exists_germ_eq M.val.presheaf m
 
-theorem exists_map_eq_zero_of_pointGerm_eq_zero {U : X.Opens} (hx : x ∈ U)
+private theorem exists_map_eq_zero_of_pointGerm_eq_zero {U : X.Opens} (hx : x ∈ U)
     (s : M.val.presheaf.obj (op U)) (h : M.pointGerm U x hx s = 0) :
     ∃ (V : X.Opens) (_ : x ∈ V) (hVU : V ≤ U), M.val.presheaf.map (homOfLE hVU).op s = 0 := by
   obtain ⟨V, hxV, i, j, hij⟩ := TopCat.Presheaf.germ_eq (F := M.val.presheaf) x hx hx s 0
@@ -119,7 +122,8 @@ variable {x}
 
 /-- A section of `M` near a closed point `x`, whose germs at the other points are zero, is the
 restriction of a global section whose germs at the other points are zero. -/
-theorem exists_section_germ_eq_of_forall_germ_eq_zero (hx : IsClosed ({x} : Set X)) {V : X.Opens}
+private theorem exists_section_germ_eq_of_forall_germ_eq_zero (hx : IsClosed ({x} : Set X))
+    {V : X.Opens}
     (hxV : x ∈ V) (s : M.val.presheaf.obj (op V))
     (hs : ∀ (y : X) (hy : y ∈ V), y ≠ x → M.pointGerm V y hy s = 0) :
     ∃ t : M.val.presheaf.obj (op (⊤ : X.Opens)),
@@ -155,7 +159,7 @@ theorem exists_section_germ_eq_of_forall_germ_eq_zero (hx : IsClosed ({x} : Set 
 
 /-- If the germ at `x` of a section `s` over `U` is killed by the germs of the elements of a
 finitely generated ideal `J`, then `J` kills the restriction of `s` to a neighborhood of `x`. -/
-theorem exists_forall_pointGerm_sectionSmul_eq_zero {U : X.Opens} (hxU : x ∈ U)
+private theorem exists_forall_pointGerm_sectionSmul_eq_zero {U : X.Opens} (hxU : x ∈ U)
     (s : M.val.presheaf.obj (op U)) (J : Ideal Γ(X, U)) (hJ : J.FG)
     (h : ∀ a ∈ J, structureGerm U x hxU a • M.pointGerm U x hxU s = 0) :
     ∃ (V : X.Opens) (_ : x ∈ V) (hVU : V ≤ U), ∀ a ∈ J, ∀ (y : X) (hy : y ∈ V),

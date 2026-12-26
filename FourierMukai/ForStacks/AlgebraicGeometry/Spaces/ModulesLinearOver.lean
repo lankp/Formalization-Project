@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperExtFinite
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperSupportHomFinite
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperExtFinite
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperSupportHomFinite
 
 /-!
 # The linear structure on the modules of an algebraic space over a ring
@@ -23,7 +25,7 @@ in `FourierMukai/ForStacks/AlgebraicGeometry/Spaces/ModulesLinearOver/Defs.lean`
   `AlgebraicGeometry.Space.modulesLinear`; it does not depend on `P`.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory Opposite
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Basic
-import Mathlib.CategoryTheory.Adjunction.Whiskering
-import Mathlib.Tactic.TFAE
-import FourierMukai.CategoricalPreliminaries.Defs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Basic
+public import Mathlib.CategoryTheory.Adjunction.Whiskering
+public import Mathlib.Tactic.TFAE
+public import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # The calculus of mates for functors
@@ -28,7 +30,8 @@ categories are not in one universe.
   7.2(1), the Hom-equivalences of the whiskered adjunctions on functor categories.
 * `FourierMukai.CategoricalPreliminaries.CounitSquare`,
   `FourierMukai.CategoricalPreliminaries.UnitSquare`,
-  `FourierMukai.CategoricalPreliminaries.HomLadder`: conditions (2), (3), (4) of Lemma 7.4.
+  `FourierMukai.CategoricalPreliminaries.HomLadder`: conditions (2), (3), (4) of Lemma 7.4
+  (defined in `FourierMukai/CategoricalPreliminaries/Defs.lean`).
 
 ## Main results
 
@@ -130,9 +133,10 @@ theorem matesHomRight_symm_app (adj : F ⊣ G) (β : H ⟶ F ⋙ K ⋙ G') (d : 
   rw [matesHomRight, Adjunction.homEquiv_counit]
   simp
 
-/-- The clockwise composite of the square of **Lemma 7.2(1)** (top, then right)
-is the mate map. -/
-theorem matesHomRight_symm_matesHomTop (adj : F ⊣ G) (adj' : F' ⊣ G')
+/-- **Lemma 7.2(1)–(2)** (`lem:mates_bijection`): the diagonal of the square of
+Hom-bijections is the right-mate map `α ↦ (G'Kε) ∘ (G'αG) ∘ (η'HG)`. -/
+@[paper GL26 "lem:mates_bijection2" "for functors"]
+theorem mates_hom_square_eq_mate (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) :
     (matesHomRight adj).symm (matesHomTop adj' α) = mate adj adj' α := by
   ext d
@@ -160,15 +164,7 @@ commutes.  Paper notation: `F'H = H ⋙ F'`, `KF = F ⋙ K`, `HG = G ⋙ H`,
 theorem mates_hom_square (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) :
     matesHomBottom adj' ((matesHomLeft adj).symm α) =
       (matesHomRight adj).symm (matesHomTop adj' α) := by
-  rw [matesHomBottom_matesHomLeft_symm, matesHomRight_symm_matesHomTop]
-
-/-- **Lemma 7.2(1)–(2)** (`lem:mates_bijection`): the diagonal of the square of
-Hom-bijections is the right-mate map `α ↦ (G'Kε) ∘ (G'αG) ∘ (η'HG)`. -/
-@[paper GL26 "lem:mates_bijection2" "for functors"]
-theorem mates_hom_square_eq_mate (adj : F ⊣ G) (adj' : F' ⊣ G')
-    (α : H ⋙ F' ⟶ F ⋙ K) :
-    (matesHomRight adj).symm (matesHomTop adj' α) = mate adj adj' α :=
-  matesHomRight_symm_matesHomTop adj adj' α
+  rw [matesHomBottom_matesHomLeft_symm, mates_hom_square_eq_mate]
 
 /-! ### Lemma 7.4 -/
 
@@ -204,6 +200,20 @@ theorem unitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
     Adjunction.homEquiv_unit]
   constructor <;> intro h <;> ext c <;> have := congr_app h c <;> simpa using this
 
+/-- Condition (3) of Lemma 7.4 (`lem:morph_adj`) at objects: the unit square of `α` and `β`
+commutes iff `G'(α_c) ∘ η'_{Hc} = β_{Fc} ∘ H(η_c)` for every `c`. -/
+theorem unitSquare_iff_app (adj : F ⊣ G) (adj' : F' ⊣ G')
+    (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
+    UnitSquare adj adj' α β ↔ ∀ c, adj'.unit.app (H.obj c) ≫ G'.map (α.app c) =
+      H.map (adj.unit.app c) ≫ β.app (F.obj c) := by
+  rw [UnitSquare]
+  constructor
+  · intro h c
+    simpa using congr_app h c
+  · intro h
+    ext c
+    simpa using h c
+
 /-- (1) ⇔ (2) of **Lemma 7.4** (`lem:morph_adj`). -/
 theorem mate_eq_iff_counitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
@@ -214,24 +224,20 @@ theorem mate_eq_iff_counitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
 theorem mate_eq_iff_unitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     mate adj adj' α = β ↔ UnitSquare adj adj' α β := by
-  rw [unitSquare_iff, ← matesHomRight_symm_matesHomTop, Equiv.symm_apply_eq]
+  rw [unitSquare_iff, ← mates_hom_square_eq_mate, Equiv.symm_apply_eq]
 
 /-- (3) ⇔ (4) of **Lemma 7.4** (`lem:morph_adj`). -/
 theorem unitSquare_iff_homLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     UnitSquare adj adj' α β ↔ HomLadder adj adj' α β := by
-  unfold UnitSquare HomLadder
+  rw [unitSquare_iff_app, HomLadder]
   constructor
   · intro h c d f
-    have hc : adj'.unit.app (H.obj c) ≫ G'.map (α.app c) =
-        H.map (adj.unit.app c) ≫ β.app (F.obj c) := by
-      simpa using NatTrans.congr_app h c
     rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, G'.map_comp,
-      ← Category.assoc, hc, H.map_comp, Category.assoc, Category.assoc]
+      ← Category.assoc, h c, H.map_comp, Category.assoc, Category.assoc]
     congr 1
     exact (β.naturality f).symm
-  · intro h
-    ext c
+  · intro h c
     have hc := h c (F.obj c) (𝟙 _)
     simp only [Adjunction.homEquiv_unit, CategoryTheory.Functor.map_id] at hc
     simpa using hc
@@ -383,7 +389,7 @@ functoriality of conjugacy (Lemma 7.9, `lem:conjugates_are_functorial`): Mathlib
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos1" "for functors"]
 theorem isIso_conjugateEquiv_iff (adj : F ⊣ G) (adj' : F' ⊣ G') (α : F' ⟶ F) :
     IsIso (conjugateEquiv adj adj' α) ↔ IsIso α :=
-  ⟨fun _ => conjugateEquiv_of_iso adj adj' α, fun _ => inferInstance⟩
+  ⟨fun _ ↦ conjugateEquiv_of_iso adj adj' α, fun _ ↦ inferInstance⟩
 
 /-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos`) for functors, the formula
 `\overline{α⁻¹} = \overline{α}⁻¹`: the conjugate of the inverse of an isomorphism is the inverse
@@ -414,10 +420,6 @@ theorem isIso_mate_iff_of_isEquivalence (adj : F ⊣ G) (adj' : F' ⊣ G') (α :
   -- `H` and `K` have left adjoint quasi-inverses
   let adjH : H.inv ⊣ H := H.asEquivalence.symm.toAdjunction
   let adjK : K.inv ⊣ K := K.asEquivalence.symm.toAdjunction
-  have : IsIso adjH.unit := inferInstanceAs (IsIso H.asEquivalence.symm.unitIso.hom)
-  have : IsIso adjH.counit := inferInstanceAs (IsIso H.asEquivalence.symm.counitIso.hom)
-  have : IsIso adjK.unit := inferInstanceAs (IsIso K.asEquivalence.symm.unitIso.hom)
-  have : IsIso adjK.counit := inferInstanceAs (IsIso K.asEquivalence.symm.counitIso.hom)
   -- `α` is the right mate of some `α₀` with respect to them
   obtain ⟨α₀, rfl⟩ := (mateEquiv adjH adjK).surjective α
   -- Lemma 7.6: the right mate of `α` is the conjugate of `α₀`

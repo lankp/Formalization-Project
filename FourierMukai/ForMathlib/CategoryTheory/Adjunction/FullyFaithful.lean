@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+module
+
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 
 /-!
 # Adjoint functors that are equivalences
@@ -13,6 +15,8 @@ import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 * `CategoryTheory.Adjunction.isEquivalence_left_iff`: a left adjoint is an equivalence if and only
   if it and its right adjoint are fully faithful.
 -/
+
+public section
 
 namespace CategoryTheory.Adjunction
 

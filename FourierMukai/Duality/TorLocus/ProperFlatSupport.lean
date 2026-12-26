@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.Duality.FlatPerfectBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonProperFlat
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullbackMonoidal
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.Duality.FlatPerfectBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonProperFlat
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullbackMonoidal
 
 /-!
 # Vanishing of tensor products with the right adjoint of a proper flat direct image
@@ -32,7 +34,7 @@ zero objects, a condition that descends along flat coverings of `Y`.
 Grothendieck duality, relative dualizing complex, flat base change
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -48,14 +50,12 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- Let `p : Q ⟶ Y` be proper, flat and of finite presentation, with `Y` quasi-compact and
-quasi-separated.  Suppose that `F ⊗ p^×𝒪_Y = 0` only for `F = 0`, for `F ∈ D_qc(Q)`.
-Then `F ⊗ Lp^*y = 0` if and only
-if `F ⊗ p^×y = 0`, as `p^×y ≅ Lp^*y ⊗ p^×𝒪_Y` ([Stacks, Tag 0E5U]). -/
+quasi-separated.  Suppose that `F ⊗ p^×𝒪_Y = 0` only for `F = 0`, for `F ∈ D_qc(Q)`.  Then
+`F ⊗ Lp^*y = 0` if and only if `F ⊗ p^×y = 0`, as `p^×y ≅ Lp^*y ⊗ p^×𝒪_Y` ([Stacks, Tag 0E5U]). -/
 theorem isZero_tensorObj_pull_iff_isZero_tensorObj_upperTimes {Q Y : AlgebraicSpaces B S hS}
-    (p : Q ⟶ Y) (hp : IsQcqsHom hZ p) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (p : Q ⟶ Y) (hp : IsQcqsHom p) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hpp : IsProper B S hS p.hom) (hpf : IsFlat B S hS p.hom)
     (hpfp : IsFinitePresentation B S hS p.hom)
     (hω : ∀ F : D B S hS Q, AlgebraicSpace.Dqc Q F → IsZero (tensorObj F
@@ -63,7 +63,8 @@ theorem isZero_tensorObj_pull_iff_isZero_tensorObj_upperTimes {Q Y : AlgebraicSp
     {F : D B S hS Q} (hF : AlgebraicSpace.Dqc Q F) (y : (AlgebraicSpace.Dqc Y).FullSubcategory) :
     IsZero (tensorObj F ((pull p).obj y.obj)) ↔
       IsZero (tensorObj F ((upperTimes p hp).obj y).obj) := by
-  have := isIso_quasicoherentDerivedCompareWithPullback_app_of_isProper hZ p hYqc hp.tgtQs hpp hpf
+  have := isIso_quasicoherentDerivedCompareWithPullback_app_of_isProper B.contains_terminal p hYqc
+    hp.tgtQs hpp hpf
     hpfp y
   let ω := ((upperTimes p hp).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj
   let e : tensorObj ((pull p).obj y.obj) ω ≅ ((upperTimes p hp).obj y).obj :=
@@ -78,13 +79,14 @@ theorem isZero_tensorObj_pull_iff_isZero_tensorObj_upperTimes {Q Y : AlgebraicSp
 perfect, all spaces being Noetherian.  Then `Lw^*p^×𝒪_Y ≅ p'^×𝒪_{Y'}` ([Nee23, Lemma 5.20 (i)]). -/
 theorem nonempty_pullQc_upperTimes_structure_iso {Q' Q Y' Y : AlgebraicSpaces B S hS}
     {w : Q' ⟶ Q} {p' : Q' ⟶ Y'} {p : Q ⟶ Y} {v : Y' ⟶ Y} (sq : IsPullback w p' p v)
-    (hp : IsQcqsHom hZ p) (hp' : IsQcqsHom hZ p') (hpp : IsProper B S hS p.hom)
-    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS hZ Q.1)
-    (hYN : IsNoetherian B S hS hZ Y.1) (hYN' : IsNoetherian B S hS hZ Y'.1)
+    (hp : IsQcqsHom p) (hp' : IsQcqsHom p') (hpp : IsProper B S hS p.hom)
+    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS B.contains_terminal Q.1)
+    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hYN' :
+      IsNoetherian B S hS B.contains_terminal Y'.1)
     (hvf : IsFlat B S hS v.hom) :
     Nonempty ((pullQc w).obj ((upperTimes p hp).obj (derivedStructureSheaf B S hS Y.1 Y.2)) ≅
       (upperTimes p' hp').obj (derivedStructureSheaf B S hS Y'.1 Y'.2)) := by
-  have h := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq hp hpp hQN hYN hYN' hvf hpp'
+  have h := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hp hpp hQN hYN hYN' hvf hpp'
     (derivedStructureSheaf B S hS Y.1 Y.2)
   exact ⟨@asIso _ _ _ _ _ h ≪≫
     (upperTimes p' hp').mapIso (quasicoherentDerivedPullbackUnitIso v)⟩
@@ -94,9 +96,10 @@ theorem nonempty_pullQc_upperTimes_structure_iso {Q' Q Y' Y : AlgebraicSpaces B 
 `F = 0`, then `F ⊗ p^×𝒪_Y = 0` only for `F = 0`. -/
 theorem isZero_of_isZero_tensorObj_upperTimes_of_isPullback {Q' Q Y' Y : AlgebraicSpaces B S hS}
     {w : Q' ⟶ Q} {p' : Q' ⟶ Y'} {p : Q ⟶ Y} {v : Y' ⟶ Y} (sq : IsPullback w p' p v)
-    (hp : IsQcqsHom hZ p) (hp' : IsQcqsHom hZ p') (hpp : IsProper B S hS p.hom)
-    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS hZ Q.1)
-    (hYN : IsNoetherian B S hS hZ Y.1) (hYN' : IsNoetherian B S hS hZ Y'.1)
+    (hp : IsQcqsHom p) (hp' : IsQcqsHom p') (hpp : IsProper B S hS p.hom)
+    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS B.contains_terminal Q.1)
+    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hYN' :
+      IsNoetherian B S hS B.contains_terminal Y'.1)
     (hvf : IsFlat B S hS v.hom) (hvs : IsSurjective B S hS v.hom)
     (hω : ∀ F : D B S hS Q', AlgebraicSpace.Dqc Q' F → IsZero (tensorObj F
       ((upperTimes p' hp').obj (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj) → IsZero F)

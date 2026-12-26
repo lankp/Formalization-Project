@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Defs
-import FourierMukai.WeakApproximability.ZeroSubcategory
+module
+
+public import FourierMukai.WeakApproximability.Defs
+public import FourierMukai.WeakApproximability.ZeroSubcategory
 
 /-!
 # The trivial recollement
@@ -49,12 +51,12 @@ def toZero : D ⥤ ZeroSubcategory D where
 
 instance : (toZero D).CommShift ℤ where
   commShiftIso _ := NatIso.ofComponents
-    (fun _ => (ZeroSubcategory.isZero _).iso (ZeroSubcategory.isZero _))
-    (fun _ => (ZeroSubcategory.isZero _).eq_of_src _ _)
+    (fun _ ↦ (ZeroSubcategory.isZero _).iso (ZeroSubcategory.isZero _))
+    (fun _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _)
   commShiftIso_zero :=
-    Iso.ext (NatTrans.ext (funext fun _ => (ZeroSubcategory.isZero _).eq_of_src _ _))
+    Iso.ext (NatTrans.ext (funext fun _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _))
   commShiftIso_add _ _ :=
-    Iso.ext (NatTrans.ext (funext fun _ => (ZeroSubcategory.isZero _).eq_of_src _ _))
+    Iso.ext (NatTrans.ext (funext fun _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _))
 
 instance : (toZero D).IsTriangulated where
   map_distinguished _ _ := ZeroSubcategory.mem_distTriang _
@@ -62,24 +64,24 @@ instance : (toZero D).IsTriangulated where
 /-- `i^* ⊣ i_*`. -/
 def iStarAdj : toZero D ⊣ (zeroObjects D).ι :=
   Adjunction.mkOfHomEquiv
-    { homEquiv := fun _ Y =>
-        { toFun := fun _ => 0
-          invFun := fun _ => 0
-          left_inv := fun _ => (ZeroSubcategory.isZero _).eq_of_src _ _
-          right_inv := fun _ => Y.property.eq_of_tgt _ _ }
-      homEquiv_naturality_left_symm := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _
-      homEquiv_naturality_right := fun {_ _ Y'} _ _ => Y'.property.eq_of_tgt _ _ }
+    { homEquiv := fun _ Y ↦
+        { toFun := fun _ ↦ 0
+          invFun := fun _ ↦ 0
+          left_inv := fun _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _
+          right_inv := fun _ ↦ Y.property.eq_of_tgt _ _ }
+      homEquiv_naturality_left_symm := fun _ _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _
+      homEquiv_naturality_right := fun {_ _ Y'} _ _ ↦ Y'.property.eq_of_tgt _ _ }
 
 /-- `i_* ⊣ i^!`. -/
 def iLowerAdj : (zeroObjects D).ι ⊣ toZero D :=
   Adjunction.mkOfHomEquiv
-    { homEquiv := fun Y _ =>
-        { toFun := fun _ => 0
-          invFun := fun _ => 0
-          left_inv := fun _ => Y.property.eq_of_src _ _
-          right_inv := fun _ => (ZeroSubcategory.isZero _).eq_of_src _ _ }
-      homEquiv_naturality_left_symm := fun {X' _ _} _ _ => X'.property.eq_of_src _ _
-      homEquiv_naturality_right := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _ }
+    { homEquiv := fun Y _ ↦
+        { toFun := fun _ ↦ 0
+          invFun := fun _ ↦ 0
+          left_inv := fun _ ↦ Y.property.eq_of_src _ _
+          right_inv := fun _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _ }
+      homEquiv_naturality_left_symm := fun {X' _ _} _ _ ↦ X'.property.eq_of_src _ _
+      homEquiv_naturality_right := fun _ _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _ }
 
 /-- **The trivial recollement** `0 → D → D`: `D_Z = 0`, `i_*` the inclusion of
 the zero objects, `i^* = i^! = 0`, and `j_! = j^* = j_* = 𝟭`. -/
@@ -94,11 +96,11 @@ def trivialRecollement : Recollement (ZeroSubcategory D) D D where
   iLowerAdj := iLowerAdj D
   jShriekAdj := Adjunction.id
   jStarAdj := Adjunction.id
-  kernel X := ⟨fun ⟨e⟩ => ⟨⟨X, IsZero.of_iso (isZero_zero D) e⟩, ⟨Iso.refl _⟩⟩,
-    fun ⟨Y, ⟨e⟩⟩ => ⟨e ≪≫ Y.property.isoZero⟩⟩
-  iLowerCompJStarIso := (Functor.isZero _ fun Y => Y.property).isoZero
-  jUpperCompIShriekIso := (Functor.isZero _ fun _ => ZeroSubcategory.isZero _).isoZero
-  jShriekCompIStarIso := (Functor.isZero _ fun _ => ZeroSubcategory.isZero _).isoZero
+  kernel X := ⟨fun ⟨e⟩ ↦ ⟨⟨X, IsZero.of_iso (isZero_zero D) e⟩, ⟨Iso.refl _⟩⟩,
+    fun ⟨Y, ⟨e⟩⟩ ↦ ⟨e ≪≫ Y.property.isoZero⟩⟩
+  iLowerCompJStarIso := (Functor.isZero _ fun Y ↦ Y.property).isoZero
+  jUpperCompIShriekIso := (Functor.isZero _ fun _ ↦ ZeroSubcategory.isZero _).isoZero
+  jShriekCompIStarIso := (Functor.isZero _ fun _ ↦ ZeroSubcategory.isZero _).isoZero
   firstConnecting := 0
   secondConnecting := 0
   first_distinguished X := by
@@ -120,13 +122,9 @@ lemma le_zero_eq_coprod (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroOb
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     (G : ZeroSubcategory C) :
     (ZeroSubcategory.tStructure C).le 0 = Coprod.{v} (shiftTail G 0) :=
-  (eq_top_iff.2 fun X _ => .of_mem _
+  (eq_top_iff.2 fun X _ ↦ .of_mem _
     ⟨0, le_rfl, ⟨(ZeroSubcategory.isZero X).iso (ZeroSubcategory.isZero _)⟩⟩).symm
 
 end
 
 end FourierMukai.WeakApproximability.NonVacuity
-
-#print axioms FourierMukai.WeakApproximability.NonVacuity.trivialRecollement
-#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable
-#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.Finsupp.VectorSpace
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarConstruction
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.LeftSemiFreeTensor
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.RingTheory.TensorProduct.Free
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.Finsupp.VectorSpace
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarConstruction
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.LeftSemiFreeTensor
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+public import Mathlib.RingTheory.TensorProduct.Free
 
 /-!
 # The bar construction is semi-free
@@ -44,6 +46,8 @@ Hence the complex on the right takes quasi-isomorphisms $V\to V'$ to quasi-isomo
 
 bar construction, semi-free module, tensor product
 -/
+
+@[expose] public section
 
 universe u
 
@@ -244,6 +248,17 @@ theorem coordsEquivBar_tensorCoords (v : V.M) (x : (bar U).M) :
     h).trans ?_
   rw [tensorCoords_smul, tensorCoords_basis, coordsEquivBar_single]
 
+/-- The differential of a basis element of the bar construction. -/
+private theorem bar_d_barBasis (p : ℕ) (l : Λ p) :
+    (bar U).d (barBasis c ⟨⟨p⟩, l⟩) =
+      barMk (regularModule A) U p ((1 : A.A) ⊗ₜ (barStages U p).d (c p l)) +
+        barD'' (regularModule A) U (barMk (regularModule A) U p ((1 : A.A) ⊗ₜ c p l)) := by
+  rw [barBasis_apply]
+  refine (barD_barMk (regularModule A) U p _).trans (congrArg (· + _) ?_)
+  refine congrArg (barMk (regularModule A) U p)
+    ((tensorD_regular_tmul (barStages U p) 1 (c p l)).trans ?_)
+  rw [d_one, TensorProduct.zero_tmul, zero_add, signMap_one]
+
 /-- The bijection commutes with the differentials. -/
 theorem coordsEquivBar_coordsD (z : (Σ p : ULift.{u} ℕ, Λ p.down) →₀ V.M) :
     coordsEquivBar V c (coordsD (F := bar U) (barBasis c) V z) =
@@ -258,19 +273,12 @@ theorem coordsEquivBar_coordsD (z : (Σ p : ULift.{u} ℕ, Λ p.down) →₀ V.M
     | @homogeneous q v =>
       obtain ⟨⟨p⟩, l⟩ := l
       have hs := absKoszulSign_of_mem v.2
-      have hd : (bar U).d (barBasis c ⟨⟨p⟩, l⟩) =
-          barMk (regularModule A) U p ((1 : A.A) ⊗ₜ (barStages U p).d (c p l)) +
-            barD'' (regularModule A) U (barMk (regularModule A) U p ((1 : A.A) ⊗ₜ c p l)) := by
-        rw [barBasis_apply]
-        refine (barD_barMk (regularModule A) U p _).trans (congrArg (· + _) ?_)
-        refine congrArg (barMk (regularModule A) U p)
-          ((tensorD_regular_tmul (barStages U p) 1 (c p l)).trans ?_)
-        rw [d_one, TensorProduct.zero_tmul, zero_add, signMap_one]
       rw [coordsD_single _ V _ v.2, map_add, map_zsmul, coordsEquivBar_tensorCoords,
         coordsEquivBar_single, coordsEquivBar_single, barD_barMk, barD''_eq_barInsert, tensorD_tmul,
         map_add, hs, ← TensorProduct.smul_tmul', map_zsmul, add_assoc]
       refine congrArg₂ (· + ·) rfl ?_
-      refine (congrArg (fun z ↦ (q.negOnePow : ℤ) • barInsert U v.1 z) hd).trans ?_
+      refine (congrArg (fun z ↦ (q.negOnePow : ℤ) • barInsert U v.1 z)
+        (bar_d_barBasis c p l)).trans ?_
       rw [map_add, barInsert_barMk, MulOpposite.op_one, one_smul, smul_add]
       refine congrArg₂ (· + ·) rfl ?_
       rcases Int.units_eq_one_or q.negOnePow with h | h
@@ -311,7 +319,7 @@ theorem coordsEquivBar_symm_mem (hc : ∀ p l, c p l ∈ (barStages U p).grading
       ∑ l ∈ ((c p).repr y).support, Finsupp.single ⟨⟨p⟩, l⟩ ((c p).repr y l • v) := by
     rw [LinearEquiv.symm_apply_eq, map_sum, h, map_sum]
     exact Finset.sum_congr rfl fun l _ ↦ (coordsEquivBar_single c ⟨⟨p⟩, l⟩ _).symm
-  refine h'.symm ▸ Submodule.sum_mem _ fun l hl m ↦ ?_
+  refine h'.symm ▸ Submodule.sum_mem _ fun l hl ↦ mem_coordsGrading_iff.2 fun m ↦ ?_
   rw [Finsupp.single_apply]
   split_ifs with hm
   · subst hm
@@ -345,18 +353,6 @@ noncomputable def barMap (β : V ⟶ V') : BarCarrier V U →ₗ[R] BarCarrier V
 theorem barMap_barMk (β : V ⟶ V') (p : ℕ) (x : V.M ⊗[R] (barStages U p).M) :
     barMap U β (barMk V U p x) = barMk V' U p (β.toFun.rTensor _ x) :=
   DirectSum.toModule_lof R (⟨p⟩ : ULift.{u} ℕ) _
-
-theorem barMap_coordsEquivBar {U : LeftModule A} {Λ : ℕ → Type u}
-    (c : ∀ p, Module.Basis (Λ p) R (barStages U p).M) (β : V ⟶ V')
-    (z : (Σ p : ULift.{u} ℕ, Λ p.down) →₀ V.M) :
-    barMap U β (coordsEquivBar V c z) = coordsEquivBar V' c (coordsMap _ β z) := by
-  induction z using Finsupp.induction_linear with
-  | zero => simp
-  | add z z' hz hz' => simp only [map_add, hz, hz']
-  | single l v =>
-    have h : coordsMap _ β (Finsupp.single l v) = Finsupp.single l (β.toFun v) :=
-      Finsupp.mapRange_single (hf := map_zero _)
-    rw [h, coordsEquivBar_single, coordsEquivBar_single, barMap_barMk, LinearMap.rTensor_tmul]
 
 theorem barMap_mem (β : V ⟶ V') {n : ℤ} {x : BarCarrier V U} (hx : x ∈ barGrading V U n) :
     barMap U β x ∈ barGrading V' U n := by
@@ -432,7 +428,7 @@ theorem barGrading_eq_bot (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) (hV : ∀ k : ℤ, 0 < k → V.grading k = ⊥) (k : ℤ)
     (hk : 0 < k) : barGrading V U k = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun x hx ↦ DFinsupp.ext fun p ↦ ?_
-  have hxp : x p ∈ absModGrading V (barStages U p.down).toBase k := hx p
+  have hxp := mem_barGrading_iff.1 hx p
   rwa [absModGrading_eq_bot V (barStages U p.down).toBase hV
     (barStages_grading_eq_bot hA hU p.down) k hk, Submodule.mem_bot] at hxp
 

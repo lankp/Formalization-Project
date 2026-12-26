@@ -10,6 +10,14 @@ import FourierMukai.WeakApproximability.GluingNonVacuity
 
 The hypotheses of the gluing statement for weakly approximable triangulated categories hold for the
 recollement of a triangulated category with the zero subcategory.
+
+## Main results
+
+* `FourierMukai.Examples.nonempty_gluingSetup_zeroSub`: non-vacuity of Setup 4.4.
+
+## References
+
+* [LP26] Setup 4.4.
 -/
 
 universe v u
@@ -39,16 +47,16 @@ theorem nonempty_gluingSetup_zeroSub (C : Type u) [Category.{v} C] [Preadditive 
       GU := O
       G' := O
       G'_compact := isCompactAb_of_isZero (ZeroSubcategory.isZero O)
-      G'_isZeroDetecting := fun {E} _ => ZeroSubcategory.isZero E
-      G'_eventual := ⟨0, fun _ _ _ => (ZeroSubcategory.isZero O).eq_of_src _ _⟩
+      G'_isZeroDetecting := fun {E} _ ↦ ZeroSubcategory.isZero E
+      G'_eventual := ⟨0, fun _ _ _ ↦ (ZeroSubcategory.isZero O).eq_of_src _ _⟩
       m := 0
       jStar_G'_mem := trivial
       tZ_compactlyGenerated := le_zero_eq_coprod _ _
       tU_compactlyGenerated := le_zero_eq_coprod _ _
-      tD_glued := (eq_top_iff.2 fun _ _ => ⟨trivial, trivial⟩).symm
+      tD_glued := (eq_top_iff.2 fun _ _ ↦ ⟨trivial, trivial⟩).symm
       A := 1
       approxZ := ZeroSubcategory.isWeakApproximationData _ _
       approxU := ZeroSubcategory.isWeakApproximationData _ _
-      G_hom_vanishing := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _ }⟩
+      G_hom_vanishing := fun _ _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _ }⟩
 
 end FourierMukai.Examples

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Localization.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Localization.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 
 /-!
 # The spectrum of a residue field over an algebraic space
@@ -26,7 +28,7 @@ residue field `κ(p)` is again an object of the site, with its canonical morphis
 * [GL26b, Lemma 5.6]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

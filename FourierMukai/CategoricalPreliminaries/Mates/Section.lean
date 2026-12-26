@@ -3,7 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Defs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Defs
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # The structure isomorphisms of a section
@@ -29,7 +32,7 @@ The structure isomorphisms of `P` give `Lr^* ⋙ LΔ^* ≅ 𝟭` and `RΔ_* ⋙ 
 * [GL26, Section 7.2]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -103,12 +106,7 @@ theorem conjugateEquiv_sectionPullIso_hom (r : W ⟶ Y) (h : Δ ≫ r = 𝟙 Y) 
         (P.pushId Y).inv ≫ eqToHom (congrArg (fun m ↦ P.push m) hk.symm) := by
     rintro _ rfl
     simpa using P.conj_id Y
-  have hc : conjugateEquiv (P.adj (Δ ≫ r)) ((P.adj r).comp (P.adj Δ)) (P.pullComp Δ r).inv =
-      (P.pushComp Δ r).hom := by
-    have h₁ := conjugateEquiv_comp (P.adj (Δ ≫ r)) ((P.adj r).comp (P.adj Δ)) (P.adj (Δ ≫ r))
-      (P.pullComp Δ r).inv (P.pullComp Δ r).hom
-    rw [P.conj_comp, Iso.hom_inv_id, conjugateEquiv_id] at h₁
-    exact (Iso.comp_inv_eq_id _).1 h₁
+  have hc := Adjunction.conjugateEquiv_inv_eq_hom _ _ (P.conj_comp Δ r)
   have h₂ := conjugateEquiv_comp Adjunction.id (P.adj (Δ ≫ r)) ((P.adj r).comp (P.adj Δ))
     (eqToHom (congrArg (fun m ↦ P.pull m) h) ≫ (P.pullId Y).hom) (P.pullComp Δ r).inv
   rw [hc, key _ h] at h₂

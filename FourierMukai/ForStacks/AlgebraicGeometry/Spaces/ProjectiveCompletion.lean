@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.MorphismProperty.Presheaf
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LinearFormQuotient
-import StacksFrontier.AlgebraicGeometry.Spaces.InvertibleChartSections
-import StacksFrontier.AlgebraicGeometry.Spaces.InvertibleMapClosedFibre
-import StacksFrontier.AlgebraicGeometry.Spaces.ModuleMapSurjectivityLocus
-import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceSiteFactorization
-import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.SchemePoints
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedInvertibleQuasicoherent
-import StacksFrontier.AlgebraicGeometry.Topologies.FinitePresentationOnSiteFiniteCoproducts
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.MorphismProperty.Presheaf
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LinearFormQuotient
+public import StacksFrontier.AlgebraicGeometry.Spaces.InvertibleChartSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.InvertibleMapClosedFibre
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleMapSurjectivityLocus
+public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceSiteFactorization
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.SchemePoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedInvertibleQuasicoherent
+public import StacksFrontier.AlgebraicGeometry.Topologies.FinitePresentationOnSiteFiniteCoproducts
 
 /-!
 # The spectrum of a symmetric algebra is open in a projective bundle
@@ -38,7 +40,7 @@ generates the quotient.
 * [Stacks, Tags 01O4, 0B4I and 0D2Y]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 

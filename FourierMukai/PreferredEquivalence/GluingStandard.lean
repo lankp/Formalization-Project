@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.PreferredEquivalence.CompactTStructure
-import FourierMukai.PreferredEquivalence.Gluing
-import FourierMukai.PreferredEquivalence.PreferredClass
-import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
+module
+
+public import FourierMukai.PreferredEquivalence.CompactTStructure
+public import FourierMukai.PreferredEquivalence.Gluing
+public import FourierMukai.PreferredEquivalence.PreferredClass
+public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 
 /-!
 # The glued and the standard `t`-structure along a recollement (GL26 Lemma A.8)
@@ -40,6 +42,8 @@ The recollement of GL26 Lemma A.4 is used in the order written in the manuscript
 
 recollement, t-structure, gluing
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Triangulated
 open CategoryTheory.Pretriangulated FourierMukai.WeakApproximability
@@ -77,7 +81,7 @@ theorem le_jStar_of_le {a : ℤ} (ha0 : 0 ≤ a)
   have h₁ : sD.IsLE (R.iLower.obj (R.iStar.obj E)) (n + a) := ⟨ha n _ (hi n E hE)⟩
   have h₁' : sD.IsLE ((R.iLower.obj (R.iStar.obj E))⟦(-1 : ℤ)⟧) (n + a + 1) :=
     sD.isLE_shift _ (n + a) (-1) (n + a + 1)
-  have h₃ : sD.IsLE E (n + a + 1) := ⟨sD.le_monotone (by omega) _ hE⟩
+  have h₃ : sD.IsLE E (n + a + 1) := ⟨sD.le_monotone (by lia) _ hE⟩
   exact (sD.isLE₂ _ hT (n + a + 1) h₁' h₃).le
 
 /-- The inclusion `eq:standard_below_glued` of GL26 **Lemma A.8**
@@ -88,9 +92,9 @@ theorem le_gluedLe_of_le {a cU cZ N : ℤ} (tZ : TStructure DZ) (tU : TStructure
     (hjs : ∀ (n : ℤ) (E : D), sD.le n E → sU.le (n + a + 1) (R.jStar.obj E))
     (hZ : sZ.le (-cU) ≤ tZ.le 0) (hU : sU.le (-cZ) ≤ tU.le 0)
     (hN₁ : cU ≤ N) (hN₂ : a + 1 + cZ ≤ N) :
-    sD.le (-N) ≤ gluedLe R.iStar R.jStar tZ tU 0 := fun E hE =>
-  ⟨hZ _ (sZ.le_monotone (by omega) _ (hi _ E hE)),
-    hU _ (sU.le_monotone (by omega) _ (hjs _ E hE))⟩
+    sD.le (-N) ≤ gluedLe R.iStar R.jStar tZ tU 0 := fun E hE ↦
+  ⟨hZ _ (sZ.le_monotone (by lia) _ (hi _ E hE)),
+    hU _ (sU.le_monotone (by lia) _ (hjs _ E hE))⟩
 
 /-- The inclusion `eq:glued_below_standard` of GL26 **Lemma A.8**
 (`lem:etale_nbhd_preferred_class`): if `tZ^{≤ 0} ⊆ sZ^{≤ c_U}` and `tU^{≤ 0} ⊆ sU^{≤ c_Z}`, then
@@ -100,16 +104,16 @@ theorem gluedLe_le_le {a cU cZ : ℤ} (tZ : TStructure DZ) (tU : TStructure DU)
     (ha : ∀ (n : ℤ) (F : DZ), sZ.le n F → sD.le (n + a) (R.iLower.obj F))
     (hj : ∀ (n : ℤ) (F : DU), sU.le n F → sD.le n (R.jShriek.obj F))
     (hZ : tZ.le 0 ≤ sZ.le cU) (hU : tU.le 0 ≤ sU.le cZ) :
-    gluedLe R.iStar R.jStar tZ tU 0 ≤ sD.le (max (a + cU) cZ) := fun E hE => by
+    gluedLe R.iStar R.jStar tZ tU 0 ≤ sD.le (max (a + cU) cZ) := fun E hE ↦ by
   have h₁ : sD.IsLE (R.jShriek.obj (R.jStar.obj E)) (max (a + cU) cZ) :=
     ⟨sD.le_monotone (le_max_right _ _) _ (hj _ _ (hU _ hE.2))⟩
   have h₃ : sD.IsLE (R.iLower.obj (R.iStar.obj E)) (max (a + cU) cZ) :=
-    ⟨sD.le_monotone (by have := le_max_left (a + cU) cZ; omega) _ (ha _ _ (hZ _ hE.1))⟩
+    ⟨sD.le_monotone (by have := le_max_left (a + cU) cZ; lia) _ (ha _ _ (hZ _ hE.1))⟩
   exact (sD.isLE₂ _ (R.first_distinguished E) _ h₁ h₃).le
 
 /-- The last step of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`): by the
 inclusions `eq:standard_below_glued` and `eq:glued_below_standard`, the `t`-structure `sD` is
-equivalent (Neeman 2024, Definition 2.9) to every `t`-structure `tD` whose aisle is the glued
+equivalent ([Nee24, Definition 2.9]) to every `t`-structure `tD` whose aisle is the glued
 aisle of `tZ` and `tU`. -/
 theorem tStructureEquivalent_of_gluedLe {a cU cZ : ℤ} (ha0 : 0 ≤ a)
     (tZ : TStructure DZ) (tU : TStructure DU) (tD : TStructure D)
@@ -120,14 +124,14 @@ theorem tStructureEquivalent_of_gluedLe {a cU cZ : ℤ} (ha0 : 0 ≤ a)
     (hZ₁ : sZ.le (-cU) ≤ tZ.le 0) (hZ₂ : tZ.le 0 ≤ sZ.le cU)
     (hU₁ : sU.le (-cZ) ≤ tU.le 0) (hU₂ : tU.le 0 ≤ sU.le cZ) :
     FourierMukai.WeakApproximability.TStructureEquivalent sD tD := by
-  have hjs := le_jStar_of_le R sZ sD sU ha0 hi ha (fun n F => (hj n F).1)
-  refine ⟨max (max (max cU (a + 1 + cZ)) (max (a + cU) cZ)) 1, by omega, ?_, ?_⟩
+  have hjs := le_jStar_of_le R sZ sD sU ha0 hi ha (fun n F ↦ (hj n F).1)
+  refine ⟨max (max (max cU (a + 1 + cZ)) (max (a + cU) cZ)) 1, by lia, ?_, ?_⟩
   · rw [htD]
-    refine le_trans (sD.le_monotone (by omega)) (le_gluedLe_of_le R sZ sD sU
+    refine le_trans (sD.le_monotone (by lia)) (le_gluedLe_of_le R sZ sD sU
       (N := max cU (a + 1 + cZ)) tZ tU hi hjs hZ₁ hU₁ (le_max_left _ _) (le_max_right _ _))
   · rw [htD]
-    exact le_trans (gluedLe_le_le R sZ sD sU tZ tU ha (fun n F => (hj n F).2) hZ₂ hU₂)
-      (sD.le_monotone (by omega))
+    exact le_trans (gluedLe_le_le R sZ sD sU tZ tU ha (fun n F ↦ (hj n F).2) hZ₂ hU₂)
+      (sD.le_monotone (by lia))
 
 /-! ### The categorical part of the proof of Lemma A.8 -/
 
@@ -141,8 +145,8 @@ omit [Preadditive C] [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive
 /-- The class `{G[n] : n ≥ n₀}` only depends on the isomorphism class of `G`. -/
 lemma shiftTail_eq_of_iso {G G' : C} (e : G ≅ G') (n₀ : ℤ) : shiftTail G n₀ = shiftTail G' n₀ := by
   funext X
-  exact propext ⟨fun ⟨n, hn, ⟨i⟩⟩ => ⟨n, hn, ⟨i ≪≫ (shiftFunctor C n).mapIso e⟩⟩,
-    fun ⟨n, hn, ⟨i⟩⟩ => ⟨n, hn, ⟨i ≪≫ (shiftFunctor C n).mapIso e.symm⟩⟩⟩
+  exact propext ⟨fun ⟨n, hn, ⟨i⟩⟩ ↦ ⟨n, hn, ⟨i ≪≫ (shiftFunctor C n).mapIso e⟩⟩,
+    fun ⟨n, hn, ⟨i⟩⟩ ↦ ⟨n, hn, ⟨i ≪≫ (shiftFunctor C n).mapIso e.symm⟩⟩⟩
 
 end Shift
 
@@ -150,7 +154,6 @@ end Shift
 GL26 Lemma A.1 (`lem:BNP_weak_version_for_glueing`) is `(i^* G')[m]`. -/
 noncomputable def iStarBiprodShiftIso (G' : D) (GU : DU) (m : ℤ) :
     R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU) ≅ (R.iStar.obj G')⟦m⟧ :=
-  haveI : R.iStar.Additive := Functor.IsTriangulated.instAdditive _
   haveI := preservesBinaryBiproducts_of_preservesBiproducts R.iStar
   R.iStar.mapBiprod _ _ ≪≫
     (isoBiprodZero (IsZero.of_iso (Functor.zero_obj GU) (R.jShriekCompIStarIso.app GU))).symm ≪≫
@@ -190,13 +193,13 @@ theorem inPreferredClass_of_recollement [LocallySmall.{w} DZ] [HasCoproducts.{w}
         FourierMukai.WeakApproximability.TStructureEquivalent sZ tZ) :
     InPreferredClass.{w} sD := by
   -- the bound `eq:i_shriek_right_amplitude`
-  have hjs := le_jStar_of_le R sZ sD sU ha0 hi ha (fun n F => (hj n F).1)
+  have hjs := le_jStar_of_le R sZ sD sU ha0 hi ha (fun n F ↦ (hj n F).1)
   -- the constant `c_Z`, and `m = a + 1 + c_Z > 0` with `j^* P ∈ tU^{≤ m}`
   obtain ⟨cZ, hcZ, hU₁, hU₂⟩ := hU
   have hjP : tU.le (a + 1 + cZ) (R.jStar.obj P) := by
     have h := FourierMukai.PreferredEquivalence.shift_aisle_inclusion hU₁ (-(a + 1 + cZ))
-    rw [show -cZ - -(a + 1 + cZ) = 0 + a + 1 by omega,
-      show (0 : ℤ) - -(a + 1 + cZ) = a + 1 + cZ by omega] at h
+    rw [show -cZ - -(a + 1 + cZ) = 0 + a + 1 by lia,
+      show (0 : ℤ) - -(a + 1 + cZ) = a + 1 + cZ by lia] at h
     exact h _ (hjs 0 P hP0)
   -- Lemma A.1 for the recollement, in the order written
   obtain ⟨hGc, hGg, -, -, hA1⟩ :=

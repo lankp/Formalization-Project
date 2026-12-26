@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Derived reflexive complexes
@@ -28,7 +30,7 @@ It holds definitions only; their API is in `FourierMukai/Reflexivity/Basic.lean`
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

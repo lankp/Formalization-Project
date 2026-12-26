@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
+module
+
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
 
 /-!
 # The morphism to a shifted complex defined by a cocycle, in each degree
@@ -13,6 +15,8 @@ import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
 * `CochainComplex.HomComplex.Cocycle.equivHomShift_symm_f`: the components of the morphism of
   complexes $K \to L[n]$ defined by a cocycle of degree $n$ of $\operatorname{Hom}^\bullet(K, L)$.
 -/
+
+public section
 
 open CategoryTheory
 

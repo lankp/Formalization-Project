@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.Complexity
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
-import StacksFrontier.RingTheory.Koszul.TorResidueField
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.Complexity
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
+public import StacksFrontier.RingTheory.Koszul.TorResidueField
 
 /-!
 # Betti numbers of the residue field of a regular local ring
@@ -40,6 +42,8 @@ with `IsLocalRing.length_ext_residueField_eq_length_hom`.
 
 Betti number, regular local ring, Koszul complex
 -/
+
+public section
 
 universe u
 

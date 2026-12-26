@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
-import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.Basic.SplittingAndResolutions
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+public import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
 
 /-!
 # Bounded quasi-coherent complexes on the spectrum of a field
@@ -37,7 +39,7 @@ The splitting is AxiomMath's
 * [Stacks Project, Tag 0EWX](https://stacks.math.columbia.edu/tag/0EWX)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 

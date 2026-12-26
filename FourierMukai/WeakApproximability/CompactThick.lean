@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.CompactAb
-import Mathlib.CategoryTheory.Triangulated.Yoneda
-import Mathlib.Algebra.FiveLemma
-import Mathlib.Algebra.Category.Grp.Zero
-import Mathlib.CategoryTheory.Triangulated.Generators
+module
+
+public import FourierMukai.WeakApproximability.CompactAb
+public import Mathlib.CategoryTheory.Triangulated.Yoneda
+public import Mathlib.Algebra.FiveLemma
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.CategoryTheory.Triangulated.Generators
 
 /-!
-# Coproduct-compact objects are thick
+# The compact objects form a thick subcategory
 
 This file proves that `IsCompactAb` is closed under retracts and distinguished
 triangles, and hence under taking the thick triangulated envelope of a compact
@@ -20,17 +22,12 @@ No coproduct-exactness assumption on the pretriangulated category is needed.
 
 ## Main definitions
 
-* `FourierMukai.WeakApproximability.precompAddHom`: Precomposition as a homomorphism of additive
-  Hom-groups.
-* `FourierMukai.WeakApproximability.postcompAddHom`: Postcomposition as an additive homomorphism.
-* `FourierMukai.WeakApproximability.abSumHom`: The finite-support sum of maps into a coproduct
-  cocone.
-* `FourierMukai.WeakApproximability.compactObjectProperty`: The object property of `Ab`-valued
-  coproduct-compact objects.
+* `FourierMukai.WeakApproximability.compactObjectProperty`: The compact objects (`IsCompactAb`),
+  as a property of objects.
 
 ## Main results
 
-* `FourierMukai.WeakApproximability.abCofanSum_precomp`: The comparison squares for finite-support
+* `FourierMukai.WeakApproximability.leftComp_comp_sumMap`: The comparison squares for finite-support
   direct sums commute.
 * `FourierMukai.WeakApproximability.dfinsupp_exact`: Exactness is preserved by finite-support direct
   sums.
@@ -52,45 +49,26 @@ section
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 
-/-- Precomposition as a homomorphism of additive Hom-groups. -/
-def precompAddHom {X Y : C} (f : X ⟶ Y) (A : C) :
-    (Y ⟶ A) →+ (X ⟶ A) where
-  toFun g := f ≫ g
-  map_zero' := comp_zero
-  map_add' _ _ := Preadditive.comp_add _ _ _ _ _ _
-
-@[simp] lemma precompAddHom_apply {X Y : C} (f : X ⟶ Y) (A : C) (g : Y ⟶ A) :
-    precompAddHom f A g = f ≫ g := rfl
-
-/-- Postcomposition as an additive homomorphism. -/
-def postcompAddHom {A B : C} (X : C) (g : A ⟶ B) :
-    (X ⟶ A) →+ (X ⟶ B) where
-  toFun q := q ≫ g
-  map_zero' := zero_comp
-  map_add' _ _ := Preadditive.add_comp _ _ _ _ _ _
-
-/-- The finite-support sum of maps into a coproduct cocone. -/
-def abSumHom {J : Type w} [DecidableEq J] (X : C) {f : J → C} (c : Cofan f) :
-    (Π₀ j, (X ⟶ f j)) →+ (X ⟶ c.pt) :=
-  DFinsupp.sumAddHom (fun j => postcompAddHom X (c.inj j))
-
-/-- The finite-support sum is the comparison map of compactness. -/
-lemma abSumHom_eq_sumMap {J : Type w} [DecidableEq J] (X : C) {f : J → C} (c : Cofan f) :
-    abSumHom X c = sumMap X c := by
-  apply DFinsupp.addHom_ext
-  intro j x
-  exact (DFinsupp.sumAddHom_single _ _ _).trans
-    (DirectSum.toAddMonoid_of (fun j => Preadditive.rightComp X (c.inj j)) j x).symm
+private lemma leftComp_apply {X Y : C} (A : C) (f : X ⟶ Y) (g : Y ⟶ A) :
+    Preadditive.leftComp A f g = f ≫ g := rfl
 
 /-- The comparison squares for finite-support direct sums commute. -/
-lemma abCofanSum_precomp {J : Type w} [DecidableEq J] {X Y : C} (t : X ⟶ Y)
+lemma leftComp_comp_sumMap {J : Type w} [DecidableEq J] {X Y : C} (t : X ⟶ Y)
     {f : J → C} (c : Cofan f) :
-    (precompAddHom t c.pt).comp (abSumHom Y c) =
-      (abSumHom X c).comp
-        (DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom t (f j))) := by
+    (Preadditive.leftComp c.pt t).comp (sumMap Y c) =
+      (sumMap X c).comp
+        (DFinsupp.mapRange.addMonoidHom (fun j ↦ Preadditive.leftComp (f j) t)) := by
   apply DFinsupp.addHom_ext
   intro j x
-  simp [abSumHom, postcompAddHom, precompAddHom, Category.assoc]
+  have h₁ : sumMap Y c (DFinsupp.single j x) = x ≫ c.inj j :=
+    DirectSum.toAddMonoid_of (fun i ↦ Preadditive.rightComp Y (c.inj i)) j x
+  have h₂ : sumMap X c (DFinsupp.single j (t ≫ x)) = (t ≫ x) ≫ c.inj j :=
+    DirectSum.toAddMonoid_of (fun i ↦ Preadditive.rightComp X (c.inj i)) j (t ≫ x)
+  have h₃ : DFinsupp.mapRange.addMonoidHom (fun j ↦ Preadditive.leftComp (f j) t)
+      (DFinsupp.single j x) = (DFinsupp.single j (t ≫ x) : Π₀ j, (X ⟶ f j)) :=
+    DFinsupp.mapRange_single (hf := fun _ ↦ map_zero _)
+  exact (congrArg (t ≫ ·) h₁).trans
+    ((Category.assoc _ _ _).symm.trans (h₂.symm.trans (congrArg (sumMap X c) h₃.symm)))
 
 /-- Exactness is preserved by finite-support direct sums. -/
 lemma dfinsupp_exact {J : Type w}
@@ -104,10 +82,10 @@ lemma dfinsupp_exact {J : Type w}
   intro y
   constructor
   · intro hy
-    have hj (j : J) : f₂ j (y j) = 0 := by
-      exact congrArg (fun z => z j) hy
-    choose x hx using fun j => ((h j) (y j)).1 (hj j)
-    let z : Π₀ j, A j := DFinsupp.mk y.support (fun j => x j.1)
+    have hj (j : J) : f₂ j (y j) = 0 :=
+      congrArg (fun z ↦ z j) hy
+    choose x hx using fun j ↦ ((h j) (y j)).1 (hj j)
+    let z : Π₀ j, A j := DFinsupp.mk y.support (fun j ↦ x j.1)
     refine ⟨z, ?_⟩
     ext j
     by_cases hj' : j ∈ y.support
@@ -124,91 +102,70 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C]
   [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
 lemma exact_precomp_rotate_mor₃_mor₃ (T : Triangle C) (hT : T ∈ distTriang C)
-    (A : C) : Function.Exact (precompAddHom (-T.mor₁⟦(1 : ℤ)⟧') A)
-      (precompAddHom T.mor₃ A) := by
+    (A : C) : Function.Exact (Preadditive.leftComp A (-T.mor₁⟦(1 : ℤ)⟧'))
+      (Preadditive.leftComp A T.mor₃) := by
   intro x
   constructor
   · intro hx
     obtain ⟨g, hg⟩ := T.rotate.yoneda_exact₃ (rot_of_distTriang _ hT) x hx
     exact ⟨g, hg.symm⟩
   · rintro ⟨y, rfl⟩
-    dsimp [precompAddHom]
+    simp only [leftComp_apply]
     have hzero : T.mor₃ ≫ (-T.mor₁⟦(1 : ℤ)⟧') = 0 :=
       comp_distTriang_mor_zero₂₃ T.rotate (rot_of_distTriang _ hT)
     rw [← Category.assoc, hzero, zero_comp]
 
 lemma exact_precomp_mor₃_mor₂ (T : Triangle C) (hT : T ∈ distTriang C)
-    (A : C) : Function.Exact (precompAddHom T.mor₃ A)
-      (precompAddHom T.mor₂ A) := by
+    (A : C) : Function.Exact (Preadditive.leftComp A T.mor₃)
+      (Preadditive.leftComp A T.mor₂) := by
   intro z
   constructor
   · intro hz
     obtain ⟨x, hx⟩ := T.yoneda_exact₃ hT z hz
     exact ⟨x, hx.symm⟩
   · rintro ⟨x, rfl⟩
-    dsimp [precompAddHom]
+    simp only [leftComp_apply]
     rw [← Category.assoc, comp_distTriang_mor_zero₂₃ _ hT, zero_comp]
 
 lemma exact_precomp_mor₂_mor₁ (T : Triangle C) (hT : T ∈ distTriang C)
-    (A : C) : Function.Exact (precompAddHom T.mor₂ A)
-      (precompAddHom T.mor₁ A) := by
+    (A : C) : Function.Exact (Preadditive.leftComp A T.mor₂)
+      (Preadditive.leftComp A T.mor₁) := by
   intro y
   constructor
   · intro hy
     obtain ⟨z, hz⟩ := T.yoneda_exact₂ hT y hy
     exact ⟨z, hz.symm⟩
   · rintro ⟨z, rfl⟩
-    dsimp [precompAddHom]
+    simp only [leftComp_apply]
     rw [← Category.assoc, comp_distTriang_mor_zero₁₂ _ hT, zero_comp]
-
-omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
-  [Pretriangulated C] in
-lemma bijective_abSumHom_of_compact {J : Type w} [DecidableEq J]
-    (W : C) (hW : IsCompactAb.{w} W) {f : J → C} (c : Cofan f) (hc : IsColimit c) :
-    Function.Bijective (abSumHom W c) := by
-  rw [abSumHom_eq_sumMap]
-  exact bijective_sumMap_of_isColimit hW hc
 
 /-- Compactness passes to the cone of a morphism between compact objects. -/
 lemma isCompactAb_obj₃ (T : Triangle C) (hT : T ∈ distTriang C)
     (h₁ : IsCompactAb.{w} T.obj₁) (h₂ : IsCompactAb.{w} T.obj₂) : IsCompactAb.{w} T.obj₃ := by
-  classical
   have h₁' : IsCompactAb.{w} (T.obj₁⟦(1 : ℤ)⟧) := isCompactAb_shift _ _ h₁
   have h₂' : IsCompactAb.{w} (T.obj₂⟦(1 : ℤ)⟧) := isCompactAb_shift _ _ h₂
-  refine (isCompactAb_iff_bijective_of_isColimit _).2 fun J _ f c hc => ?_
-  rw [← abSumHom_eq_sumMap]
+  refine (isCompactAb_iff_bijective_of_isColimit _).2 fun J _ f c hc ↦ ?_
   exact AddMonoidHom.bijective_of_surjective_of_bijective_of_bijective_of_injective
-    (DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom (-T.mor₁⟦(1 : ℤ)⟧') (f j)))
-    (DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom T.mor₃ (f j)))
-    (DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom T.mor₂ (f j)))
-    (DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom T.mor₁ (f j)))
-    (precompAddHom (-T.mor₁⟦(1 : ℤ)⟧') c.pt)
-    (precompAddHom T.mor₃ c.pt)
-    (precompAddHom T.mor₂ c.pt)
-    (precompAddHom T.mor₁ c.pt)
-    (abSumHom (T.obj₂⟦(1 : ℤ)⟧) c)
-    (abSumHom (T.obj₁⟦(1 : ℤ)⟧) c)
-    (abSumHom T.obj₃ c)
-    (abSumHom T.obj₂ c)
-    (abSumHom T.obj₁ c)
-    (abCofanSum_precomp (-T.mor₁⟦(1 : ℤ)⟧') c)
-    (abCofanSum_precomp T.mor₃ c)
-    (abCofanSum_precomp T.mor₂ c)
-    (abCofanSum_precomp T.mor₁ c)
-    (dfinsupp_exact _ _ (fun j => exact_precomp_rotate_mor₃_mor₃ T hT (f j)))
-    (dfinsupp_exact _ _ (fun j => exact_precomp_mor₃_mor₂ T hT (f j)))
-    (dfinsupp_exact _ _ (fun j => exact_precomp_mor₂_mor₁ T hT (f j)))
+    _ _ _ _ _ _ _ _ _ _ _ _ _
+    (leftComp_comp_sumMap (-T.mor₁⟦(1 : ℤ)⟧') c)
+    (leftComp_comp_sumMap T.mor₃ c)
+    (leftComp_comp_sumMap T.mor₂ c)
+    (leftComp_comp_sumMap T.mor₁ c)
+    (dfinsupp_exact _ _ (fun j ↦ exact_precomp_rotate_mor₃_mor₃ T hT (f j)))
+    (dfinsupp_exact _ _ (fun j ↦ exact_precomp_mor₃_mor₂ T hT (f j)))
+    (dfinsupp_exact _ _ (fun j ↦ exact_precomp_mor₂_mor₁ T hT (f j)))
     (exact_precomp_rotate_mor₃_mor₃ T hT c.pt)
     (exact_precomp_mor₃_mor₂ T hT c.pt)
     (exact_precomp_mor₂_mor₁ T hT c.pt)
-    (bijective_abSumHom_of_compact _ h₂' c hc).surjective
-    (bijective_abSumHom_of_compact _ h₁' c hc)
-    (bijective_abSumHom_of_compact _ h₂ c hc)
-    (bijective_abSumHom_of_compact _ h₁ c hc).injective
+    (bijective_sumMap_of_isColimit h₂' hc).surjective
+    (bijective_sumMap_of_isColimit h₁' hc)
+    (bijective_sumMap_of_isColimit h₂ hc)
+    (bijective_sumMap_of_isColimit h₁ hc).injective
 
+/-- If the outer terms of a distinguished triangle are compact, so is the middle one. -/
 lemma isCompactAb_obj₂ (T : Triangle C) (hT : T ∈ distTriang C)
-    (h₁ : IsCompactAb.{w} T.obj₁) (h₃ : IsCompactAb.{w} T.obj₃) : IsCompactAb.{w} T.obj₂ := by
-  exact isCompactAb_obj₃ T.invRotate (inv_rot_of_distTriang _ hT)
+    (h₁ : IsCompactAb.{w} T.obj₁) (h₃ : IsCompactAb.{w} T.obj₃) : IsCompactAb.{w} T.obj₂ :=
+  isCompactAb_obj₃ T.invRotate (inv_rot_of_distTriang _ hT)
     (isCompactAb_shift _ _ h₃) h₁
 
 end TriangleCompactness
@@ -220,59 +177,60 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C]
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
-lemma precompAddHom_retract {X Y : C} (r : Retract X Y) (A : C) :
-    (precompAddHom r.i A).comp (precompAddHom r.r A) = AddMonoidHom.id _ := by
+lemma leftComp_comp_leftComp_retract {X Y : C} (r : Retract X Y) (A : C) :
+    (Preadditive.leftComp A r.i).comp (Preadditive.leftComp A r.r) = AddMonoidHom.id _ := by
   ext f
-  dsimp [precompAddHom]
+  simp only [AddMonoidHom.comp_apply, leftComp_apply, AddMonoidHom.id_apply]
   rw [← Category.assoc, r.retract, Category.id_comp]
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
 lemma dfinsupp_precomp_retract {J : Type w} {X Y : C}
     (r : Retract X Y) (f : J → C) :
-    (DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom r.i (f j))).comp
-      (DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom r.r (f j))) =
+    (DFinsupp.mapRange.addMonoidHom (fun j ↦ Preadditive.leftComp (f j) r.i)).comp
+      (DFinsupp.mapRange.addMonoidHom (fun j ↦ Preadditive.leftComp (f j) r.r)) =
         AddMonoidHom.id _ := by
   classical
   ext z j
-  dsimp [DFinsupp.mapRange.addMonoidHom, precompAddHom]
+  simp only [AddMonoidHom.comp_apply, DFinsupp.mapRange.addMonoidHom_apply,
+    DFinsupp.mapRange_apply, leftComp_apply, AddMonoidHom.id_apply]
   rw [← Category.assoc, r.retract, Category.id_comp]
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
-lemma bijective_abSumHom_retract {J : Type w} [DecidableEq J] {X Y : C}
+lemma bijective_sumMap_of_retract {J : Type w} [DecidableEq J] {X Y : C}
     (r : Retract X Y) {f : J → C} (c : Cofan f)
-    (hY : Function.Bijective (abSumHom Y c)) :
-    Function.Bijective (abSumHom X c) := by
-  let sM := DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom r.i (f j))
-  let tM := DFinsupp.mapRange.addMonoidHom (fun j => precompAddHom r.r (f j))
-  have hs : (precompAddHom r.i c.pt).comp (abSumHom Y c) =
-      (abSumHom X c).comp sM := abCofanSum_precomp r.i c
-  have ht : (precompAddHom r.r c.pt).comp (abSumHom X c) =
-      (abSumHom Y c).comp tM := abCofanSum_precomp r.r c
+    (hY : Function.Bijective (sumMap Y c)) :
+    Function.Bijective (sumMap X c) := by
+  let sM := DFinsupp.mapRange.addMonoidHom (fun j ↦ Preadditive.leftComp (f j) r.i)
+  let tM := DFinsupp.mapRange.addMonoidHom (fun j ↦ Preadditive.leftComp (f j) r.r)
+  have hs : (Preadditive.leftComp c.pt r.i).comp (sumMap Y c) =
+      (sumMap X c).comp sM := leftComp_comp_sumMap r.i c
+  have ht : (Preadditive.leftComp c.pt r.r).comp (sumMap X c) =
+      (sumMap Y c).comp tM := leftComp_comp_sumMap r.r c
   have hstM : sM.comp tM = AddMonoidHom.id _ := dfinsupp_precomp_retract r f
-  have hstN : (precompAddHom r.i c.pt).comp (precompAddHom r.r c.pt) =
-      AddMonoidHom.id _ := precompAddHom_retract r c.pt
+  have hstN : (Preadditive.leftComp c.pt r.i).comp (Preadditive.leftComp c.pt r.r) =
+      AddMonoidHom.id _ := leftComp_comp_leftComp_retract r c.pt
   constructor
   · intro z₁ z₂ hz
     have htz : tM z₁ = tM z₂ := by
       apply hY.injective
       calc
-        (abSumHom Y c) (tM z₁) = precompAddHom r.r c.pt ((abSumHom X c) z₁) :=
+        (sumMap Y c) (tM z₁) = Preadditive.leftComp c.pt r.r ((sumMap X c) z₁) :=
           (DFunLike.congr_fun ht z₁).symm
-        _ = precompAddHom r.r c.pt ((abSumHom X c) z₂) := congrArg _ hz
-        _ = (abSumHom Y c) (tM z₂) := DFunLike.congr_fun ht z₂
+        _ = Preadditive.leftComp c.pt r.r ((sumMap X c) z₂) := congrArg _ hz
+        _ = (sumMap Y c) (tM z₂) := DFunLike.congr_fun ht z₂
     have hz' : (sM.comp tM) z₁ = (sM.comp tM) z₂ := by
       simp only [AddMonoidHom.comp_apply, htz]
     rw [hstM] at hz'
     exact hz'
   · intro x
-    obtain ⟨z, hz⟩ := hY.surjective (precompAddHom r.r c.pt x)
+    obtain ⟨z, hz⟩ := hY.surjective (Preadditive.leftComp c.pt r.r x)
     refine ⟨sM z, ?_⟩
     calc
-      (abSumHom X c) (sM z) = precompAddHom r.i c.pt ((abSumHom Y c) z) :=
+      (sumMap X c) (sM z) = Preadditive.leftComp c.pt r.i ((sumMap Y c) z) :=
         (DFunLike.congr_fun hs z).symm
-      _ = precompAddHom r.i c.pt (precompAddHom r.r c.pt x) := congrArg _ hz
+      _ = Preadditive.leftComp c.pt r.i (Preadditive.leftComp c.pt r.r x) := congrArg _ hz
       _ = x := DFunLike.congr_fun hstN x
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
@@ -280,11 +238,10 @@ omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Addit
 lemma isCompactAb_of_retract {X Y : C} (r : Retract X Y)
     (hY : IsCompactAb.{w} Y) : IsCompactAb.{w} X := by
   classical
-  refine (isCompactAb_iff_bijective_of_isColimit _).2 fun J _ f c hc => ?_
-  rw [← abSumHom_eq_sumMap]
-  exact bijective_abSumHom_retract r c (bijective_abSumHom_of_compact _ hY c hc)
+  refine (isCompactAb_iff_bijective_of_isColimit _).2 fun J _ f c hc ↦ ?_
+  exact bijective_sumMap_of_retract r c (bijective_sumMap_of_isColimit hY hc)
 
-/-- The object property of `Ab`-valued coproduct-compact objects. -/
+/-- The compact objects (`IsCompactAb`), as a property of objects. -/
 def compactObjectProperty (C : Type u) [Category.{v} C] [Preadditive C] : ObjectProperty C :=
   IsCompactAb.{w}
 
@@ -296,13 +253,13 @@ instance : (compactObjectProperty.{w} C).ContainsZero where
 
 instance : (compactObjectProperty.{w} C).IsStableUnderShift ℤ where
   isStableUnderShiftBy a := ObjectProperty.IsStableUnderShiftBy.mk
-    (fun X hX => isCompactAb_shift X a hX)
+    (fun X hX ↦ isCompactAb_shift X a hX)
 
 instance : (compactObjectProperty.{w} C).IsStableUnderRetracts where
   of_retract r hY := isCompactAb_of_retract r hY
 
 instance : (compactObjectProperty.{w} C).IsTriangulatedClosed₂ :=
-  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ => isCompactAb_obj₂ T hT h₁ h₃)
+  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ isCompactAb_obj₂ T hT h₁ h₃)
 
 instance : (compactObjectProperty.{w} C).IsTriangulated where
 
@@ -318,9 +275,5 @@ end CompactObjectProperty
 
 end
 
-#print axioms isCompactAb_obj₃
-#print axioms isCompactAb_obj₂
-#print axioms isCompactAb_of_retract
-#print axioms isCompactAb_of_mem_triangEnvelope
 
 end FourierMukai.WeakApproximability

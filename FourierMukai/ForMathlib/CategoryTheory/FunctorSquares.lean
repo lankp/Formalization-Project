@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.Tactic.CategoryTheory.Reassoc
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.Tactic.CategoryTheory.Reassoc
 
 /-!
 # Pasting a commutative square with the image of one under a functor
@@ -14,6 +16,8 @@ import Mathlib.Tactic.CategoryTheory.Reassoc
 * `CategoryTheory.Functor.comp_map_eq_of_squares`: the naturality square of a composite whose second
   factor is the image of a morphism under a functor.
 -/
+
+public section
 
 namespace CategoryTheory.Functor
 

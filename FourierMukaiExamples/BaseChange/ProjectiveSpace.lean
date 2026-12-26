@@ -49,18 +49,18 @@ theorem isPullback_representedSpaceMap_projectiveSpaceSiteMap (n : ℕ) (t : T' 
   IsPullback.of_map_of_faithful (F := ObjectProperty.ι _)
     ((isPullback_projectiveSpaceSiteMap n T t).map yoneda)
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (n : ℕ)
+variable (n : ℕ)
   [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
   [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T')]
 
 /-- The projection of projective space over an affine Noetherian scheme is quasi-compact and
 quasi-separated, as a morphism of algebraic spaces. -/
 theorem isQcqsHom_projectiveSpaceSiteHom :
-    IsQcqsHom hZ (representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) := by
-  have hTN := isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T
-  have hP := isNoetherian_of_isProper' hZ (representedSpaceMap B S hS (projectiveSpaceSiteHom n T))
+    IsQcqsHom (representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) := by
+  have hTN := isNoetherian_yoneda_of_isNoetherian T
+  have hP := isNoetherian_of_isProper' (representedSpaceMap B S hS (projectiveSpaceSiteHom n T))
     hTN (isSmooth_isProper_projectiveSpaceSiteHom n T).2
-  exact isQcqsHom_of_qcqs hZ _ hP.1 hP.2.1 hTN.2.1
+  exact isQcqsHom_of_qcqs _ hP.1 hP.2.1 hTN.2.1
 
 /-- **Flat base change for projective space**: for `t : T' ⟶ T` flat between affine Noetherian
 schemes, the base change map `Lu^*p^×E ⟶ p'^×Lt^*E` of the projections of `ℙⁿ_T` and `ℙⁿ_{T'}` is an
@@ -69,13 +69,13 @@ theorem isIso_upperTimesBaseChange_app_projectiveSpace (t : T' ⟶ T)
     (ht : IsFlat B S hS (representedSpaceMap B S hS t).hom)
     (E : (Dqc (representedSpace T)).FullSubcategory) :
     IsIso ((upperTimesBaseChange (isPullback_representedSpaceMap_projectiveSpaceSiteMap n t)
-      (isQcqsHom_projectiveSpaceSiteHom hZ n) (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T').1
-      (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T').2.1 ht).app E) := by
+      (isQcqsHom_projectiveSpaceSiteHom n) (isNoetherian_yoneda_of_isNoetherian T').1
+      (isNoetherian_yoneda_of_isNoetherian T').2.1 ht).app E) := by
   have h := (baseChange_of_isOpenImmersion
     (isPullback_representedSpaceMap_projectiveSpaceSiteMap n t)
-    (isQcqsHom_projectiveSpaceSiteHom hZ n) (isSmooth_isProper_projectiveSpaceSiteHom n T).2
-    (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T)
-    (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T') ht (𝟙 _)
+    (isQcqsHom_projectiveSpaceSiteHom n) (isSmooth_isProper_projectiveSpaceSiteHom n T).2
+    (isNoetherian_yoneda_of_isNoetherian T)
+    (isNoetherian_yoneda_of_isNoetherian T') ht (𝟙 _)
     (isOpenImmersion_of_isIso B S hS _) (by
       rw [Category.id_comp]
       exact HasFiniteTorDimension.of_isFlat
@@ -85,7 +85,7 @@ theorem isIso_upperTimesBaseChange_app_projectiveSpace (t : T' ⟶ T)
 /-- The affine line over a field `k`, in a big fppf site: a flat morphism `𝔸¹_k ⟶ Spec k` of affine
 Noetherian schemes which is not an isomorphism. -/
 theorem exists_isFlat_not_isIso (k : Type u) [Field k] :
-    ∃ (B : BigFppfSite.{u}) (hS : B.Contains (Spec (.of k))) (_ : B.Contains (⊤_ Scheme.{u}))
+    ∃ (B : BigFppfSite.{u}) (hS : B.Contains (Spec (.of k)))
       (T T' : BigFppfOver B _ hS) (t : T' ⟶ T),
       IsAffine ((BigFppfOver.toScheme B _ hS).obj T) ∧
         AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B _ hS).obj T) ∧
@@ -93,15 +93,14 @@ theorem exists_isFlat_not_isIso (k : Type u) [Field k] :
         AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B _ hS).obj T') ∧
         IsFlat B _ hS (representedSpaceMap B _ hS t).hom ∧ ¬ IsIso t := by
   let φ : CommRingCat.of k ⟶ CommRingCat.of (Polynomial k) := CommRingCat.ofHom Polynomial.C
-  obtain ⟨B, hB⟩ := BigFppfSite.exists_containing {⊤_ Scheme.{u}, Spec (.of k),
-    Spec (.of (Polynomial k))}
+  obtain ⟨B, hB⟩ := BigFppfSite.exists_containing {Spec (.of k), Spec (.of (Polynomial k))}
   have hS : B.Contains (Spec (.of k)) := hB _ (by simp)
   let t : siteObject B _ hS (hB (Spec (.of (Polynomial k))) (by simp)) (Spec.map φ) ⟶
       siteObject B _ hS hS (𝟙 _) :=
     Over.homMk (ObjectProperty.homMk (Spec.map φ)) (ObjectProperty.hom_ext _ (Category.comp_id _))
   have hφ : Flat (Spec.map φ) := Flat.SpecMap_iff.2
     (RingHom.flat_algebraMap_iff.2 (inferInstanceAs (Module.Flat k (Polynomial k))))
-  refine ⟨B, hS, hB _ (by simp), _, _, t, inferInstanceAs (IsAffine (Spec _)),
+  refine ⟨B, hS, _, _, t, inferInstanceAs (IsAffine (Spec _)),
     inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec (.of k))),
     inferInstanceAs (IsAffine (Spec _)),
     inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec (.of (Polynomial k)))),

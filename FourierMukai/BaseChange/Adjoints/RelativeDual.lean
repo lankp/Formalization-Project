@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.UpperTimes
-import FourierMukai.AlgebraicSpace.InternalHom.Pullback
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import FourierMukai.IntegralTransform.Kernels.Basic
+module
+
+public import FourierMukai.BaseChange.Adjoints.UpperTimes
+public import FourierMukai.AlgebraicSpace.InternalHom.Pullback
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import FourierMukai.IntegralTransform.Kernels.Basic
 
 /-!
 # GL26 Lemma 9.2 (`lem:base_change_relative_dualizing_complex`): base change for relative duals
@@ -22,7 +24,7 @@ canonical morphism
 (the pullback–Hom morphism of Stacks 08JF, then `𝐑𝓗om(1, β_{f,g}(𝒪_S))`) is an isomorphism.
 (In this file the spaces are named as in `UpperTimes.lean`: `f : Y ⟶ X`, `g : X' ⟶ X`.)
 
-## What is proved
+## Main definitions
 
 * `relativeDualBaseChange … E`, **the morphism `θ_E`**, for a fibered square of quasi-compact
   quasi-separated spaces with invertible `θ_□`, coherators of `Y`, `Y'` (GL26 Lemma 2.11:
@@ -36,15 +38,22 @@ canonical morphism
 by the duality of Stacks 0GG5 and the compatibilities of `θ_□`, `β_□` with
 the cup products and the traces (Stacks 0H9A, 0E5L).
 
-## Non-vacuity
+## Implementation notes
+
+### Non-vacuity
 
 `FourierMukaiExamples/BaseChange/RelativeDual.lean`
 (`FourierMukai.Examples.isIso_relativeDualBaseChange_nonVacuity`): the hypotheses of Lemma 9.2 hold
 on the identity square of the base space; coherators exist for quasi-compact quasi-separated spaces
 (Stacks 0CR4, `coheratorAdj`).
+
+## References
+
+* [GL26] Lemmas 2.11, 2.16 and 9.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08JF, 0CR4, 0E5L, 0GG5, 0H9A.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -63,16 +72,15 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `Lg^*𝒪_X ≅ 𝒪_{X'}` in `D_qc(X')` (AxiomMath's `derivedPullbackUnitIsoGeneral`). -/
 def pullStructureQcIso {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) :
     (pullQc g).obj (structureQcObj X) ≅ structureQcObj X' :=
   ObjectProperty.isoMk _ (pullUnitIso g)
 
-variable {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
+variable {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
   (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-  (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
+  (hθ : IsIso (dqcPullPushData.theta (commSq_of_isPullback sq)))
   {QY : D B S hS Y.obj ⥤ (Dqc Y.obj).FullSubcategory} (adjY : (Dqc Y.obj).ι ⊣ QY)
   {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
 

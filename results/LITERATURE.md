@@ -1,65 +1,12 @@
 # Formalizations of the literature
 
-The results of the literature formalized in this repository, with where to find them.  Every
-result carries a tag (`AGENTS.md`, "Sources and Tags"); the result-by-result map is
-[`results/COVERAGE.md`](COVERAGE.md), and the sources are registered in
-[`sources.toml`](../sources.toml).
+What is formalized here of other works, and where.  The map result by result is
+[`COVERAGE.md`](COVERAGE.md); the sources are registered in [`sources.toml`](../sources.toml).
 
-## Manuscripts
-
-### GL26
-
-Elías Guisado Villalgordo and Pat Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
-arXiv:2609.01298; the reference is the authors' current version, newer than the arXiv posting,
-[`manuscripts/GL26/main.tex`](../manuscripts/GL26/main.tex).
-
-Every numbered lemma, proposition, theorem and corollary of GL26 is formalized, and every remark
-and example with a claim except the claim of Remark C.5 listed in [`results/TODO.md`](TODO.md).  A
-Lean statement implies the one printed in the manuscript, and its docstring says how the two relate
-when they differ.
-
-| Section | Contents formalized |
-|---|---|
-| §1 Introduction | Theorems 1.2, 1.3, 1.5, 1.6, 1.7, Corollary 1.4 |
-| §2 Preliminaries | all lemmas, including the finite tor-dimension clauses of Lemmas 2.21, 2.23, 2.24 and the closed Δ-category structure of Lemma 2.13 |
-| §3 Characterization of perfectness | Lemmas 3.1–3.9, Proposition 3.12 |
-| §4 Relatively perfect complexes | Lemmas 4.3, 4.4, Propositions 4.5, 4.6, Corollary 4.7, Theorem 4.8 |
-| §5 Relatively quasi-perfect complexes | Lemmas 5.3, 5.4, 5.7, 5.9–5.11, 5.13–5.15, Propositions 5.6, 5.12, 5.16, Theorem 5.18 |
-| §6 Properness and base change | Lemmas 6.1, 6.5 (Noetherian schemes, as stated), 6.7, 6.10–6.14, Propositions 6.2, 6.8, 6.15, Theorem 6.16, Corollary 6.18 |
-| §7 Mates in geometry | Lemmas 7.4–7.10 in any 2-category and in the 2-category of triangulated categories, and the geometric results over algebraic spaces |
-| §8 Derived reflexivity | Definition 8.1, Lemmas 8.3, 8.5 |
-| §9 Base change for adjoints | Lemmas 9.1, 9.2, 9.5, Corollary 9.4, Propositions 9.3, 9.6 |
-| §10 Full faithfulness and equivalences | Lemmas 10.1, 10.2, 10.9, Propositions 10.5, 10.11, 10.12, Theorem 10.13 |
-| §11 Elliptic fibrations | Lemma 11.1, Proposition 11.4, Theorem 1.7, with the example `y² = x³ − x` over `Spec ℚ` |
-| §12 Openness of loci | Lemma 12.2, Theorem 12.3, Corollaries 12.4, 12.5, Proposition 12.8, Theorem 12.9 |
-| Appendix A | all numbered results |
-| Appendices B, C | all lemmas, in any 2-category and in the 2-category of triangulated categories |
-
-### LP26
-
-Pat Lank and Bregje Pauwels, *Gluing weak approximability along recollements*, arXiv:2610.22161;
-the reference is the authors' current version, newer than the arXiv posting,
-[`manuscripts/LP26/main.tex`](../manuscripts/LP26/main.tex).  Every numbered result is
-formalized: §2–§4 and Theorem 1.1 for triangulated categories, §5 and Corollary 1.2 over algebraic
-spaces.
-
-### GL26b, Lan26g, Lan26k, Lan26l
-
-Every numbered result with a claim of the following preprints is formalized; the reference is the
-authors' current version in `manuscripts/<KEY>/main.tex`.
-
-* **GL26b**: Elías Guisado Villalgordo and Pat Lank, *Remarks on Fourier–Mukai invariances*,
-  arXiv:2611.21703.
-* **Lan26g**: Pat Lank, *Germwise singular Fourier–Mukai partnerships*, arXiv:2610.29944.
-* **Lan26k**: Pat Lank, *Krull dimension is a Fourier–Mukai invariant*, arXiv:2611.41136.
-* **Lan26l**: Pat Lank, *Local complete intersections are derived invariant*, arXiv:2612.01393.
-
-### GVLMRP25
-
-Elías Guisado Villalgordo, Pat Lank, Kabeer Manali Rahul and Nebojsa Pavic, *Fiberwise criteria for
-Fourier–Mukai equivalences*, arXiv:2512.16503: only Lemma 2.5
+The preprints this project formalizes are in [`FORMALIZATION.md`](../FORMALIZATION.md).  Of [GVLMRP25],
+which they cite, Lemma 2.5
 (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/TStructure/FinitelyBuilt.lean`) and
-Proposition 3.1 (`FourierMukai/RelativelyPerfect/SchemeTorDimension.lean`), which the others use.
+Proposition 3.1 (`FourierMukai/RelativelyPerfect/SchemeTorDimension.lean`) are proved.
 
 ## Parts of other works
 

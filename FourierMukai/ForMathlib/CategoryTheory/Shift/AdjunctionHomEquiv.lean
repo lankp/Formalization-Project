@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Shift.Adjunction
+module
+
+public import Mathlib.CategoryTheory.Shift.Adjunction
 
 /-!
 # Transposes of morphisms to shifted objects
@@ -19,6 +21,8 @@ For an adjunction which commutes with the shifts, transposition is compatible wi
 
 adjunction, shift
 -/
+
+public section
 
 open CategoryTheory
 

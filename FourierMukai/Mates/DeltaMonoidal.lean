@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import FourierMukai.Mates.CommShiftTwoRestriction
-import FourierMukai.Mates.MonoidalClosed
-import FourierMukai.Mates.Qcqs
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+module
+
+public import FourierMukai.Tags.Attribute
+public import FourierMukai.Mates.CommShiftTwoRestriction
+public import FourierMukai.Mates.MonoidalClosed
+public import FourierMukai.Mates.Qcqs
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
 
 /-!
 # Lemma 2.13: `D_qc(X)` is a closed `Δ`-category
@@ -26,13 +28,6 @@ whose product `⊗` is a `Δ`-functor of two variables in the sense of (2.4.3): 
 *closed* when `- ⊗ B` has a right adjoint `[B, -]` (Definition 3.5.1).  No compatibility of the
 associativity, unit and symmetry isomorphisms, or of the internal Hom, with `T` is required.
 
-## Main definitions
-
-* `tensorCommShift₂`: `⊗^L` on `D(𝒪_X)` is a `Δ`-functor of two variables (Mathlib's
-  `Functor.CommShift₂Int`): AxiomMath's `DerivedTensorProduct.commShift₂` (Stacks 06YU);
-* `tensorQcCommShift₂`: the same for the product of the monoidal category `D_qc(X)`, restricted
-  along the inclusion (`Functor.CommShift₂.ofPostcompInt`).
-
 ## Main results
 
 * `closedDeltaCategory_dqc`: **Lemma 2.13**, "closed `Δ`-category": for `X ∈ Sp`, `D_qc(X)` is a
@@ -47,7 +42,9 @@ The rest of Lemma 2.13 (the adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunct
 `FourierMukai/Mates/DeltaQc.lean` on the shifts and `dqcPullPushData_isMonoidal`
 (`FourierMukai/Mates/MonoidalPseudofunctor.lean`).
 
-## Rendering
+## Implementation notes
+
+### Formal statements
 
 Mathlib's `Functor.CommShift₂Int` gives the commutation isomorphisms with the shift by every
 `n ∈ ℤ` in each variable, natural in the other variable, which for two shifts `p`, `q` commute up
@@ -55,18 +52,28 @@ to the sign `(-1) ^ (p * q)`; for `p = q = 1` this is the anticommutation of Lip
 `Δ`-functor is a functor commuting with the shifts (Mathlib's `Functor.CommShift`, determined by
 the shift by `1`) and triangulated (`Functor.IsTriangulated`).
 
-## Implementation notes
+The definitions used are in `FourierMukai/Mates/Monoidal/Defs.lean`:
+
+* `tensorCommShift₂`: `⊗^L` on `D(𝒪_X)` is a `Δ`-functor of two variables (Mathlib's
+  `Functor.CommShift₂Int`): AxiomMath's `DerivedTensorProduct.commShift₂` (Stacks 06YU);
+* `tensorQcCommShift₂`: the same for the product of the monoidal category `D_qc(X)`, restricted
+  along the inclusion (`Functor.CommShift₂.ofPostcompInt`).
 
 The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks
 08F5), `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ),
 `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived` (Stacks 0CR4, the coherator of Lemma 2.11).
 
-## Non-vacuity
+### Non-vacuity
 
 The structures exist for every quasi-compact quasi-separated algebraic space.
+
+## References
+
+* [GL26] Lemma 2.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 06UQ, 06YU, 08F5, 0CR4, 0FPT.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -157,7 +164,7 @@ spaces over a base scheme (e.g.\ $\mathbb{Z}$). For each $X\in \operatorname{Sp}
 X_\ast = D_{\operatorname{qc}}(X)$, which is a closed $\Delta$-category with product $\otimes$ and
 internal Hom $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)$. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(closed Δ-category)"]
-theorem closedDeltaCategory_dqc {hZ : B.Contains (⊤_ Scheme.{u})} (X : Sp B S hS hZ) :
+theorem closedDeltaCategory_dqc (X : Sp B S hS) :
     letI := monoidalDqc X.obj
     letI := tensorQcCommShift₂ (X := X.obj)
     Nonempty (SymmetricCategory (Dqc X.obj).FullSubcategory) ∧
@@ -166,6 +173,6 @@ theorem closedDeltaCategory_dqc {hZ : B.Contains (⊤_ Scheme.{u})} (X : Sp B S 
       Nonempty (MonoidalClosed (Dqc X.obj).FullSubcategory) :=
   ⟨⟨symmetricDqc X.obj⟩, fun A ↦ tensorQc_isTriangulated A,
     fun B' ↦ tensorQcRight_isTriangulated B',
-    ⟨monoidalClosedDqcOfQcqs hZ X.obj X.property.1 X.property.2⟩⟩
+    ⟨monoidalClosedDqcOfQcqs X.obj X.property.1 X.property.2⟩⟩
 
 end FourierMukai.Mates

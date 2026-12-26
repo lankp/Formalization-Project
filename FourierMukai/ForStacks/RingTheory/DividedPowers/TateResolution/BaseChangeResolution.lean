@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariablesRegular
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.BaseChangeHomology
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenUniversalProperty
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariablesRegular
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.BaseChangeHomology
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenUniversalProperty
 
 /-!
 # Resolutions over a quotient by a regular sequence
@@ -37,6 +39,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 differential graded algebra, resolution, complete intersection, regular sequence, divided power
 variable
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution.StrictCommDGAlgebra
 
@@ -204,7 +208,8 @@ theorem mem_boundaries_of_baseChangeAugmentation_eq_zero
     · obtain ⟨q, rfl⟩ := hR t
       exact ⟨q • b, Submodule.smul_mem _ _ hb, by
         rw [TensorProduct.tmul_smul, TensorProduct.smul_tmul', Algebra.algebraMap_eq_smul_one]⟩
-  refine mem_homogeneousBoundaries_of_mem_range hy.1 ((hΦ ⟨_, (mem_cycles_iff.1 hy).2⟩).1 ?_)
+  refine mem_boundaries_iff.2 <| mem_homogeneousBoundaries_iff.1 <|
+    mem_homogeneousBoundaries_of_mem_range hy.1 ((hΦ ⟨_, (mem_cycles_iff.1 hy).2⟩).1 ?_)
   rw [baseChangeAugmentation_one_tmul] at hy0
   rw [hΦb _ b hb rfl, hy0, map_zero]
 
@@ -236,15 +241,14 @@ theorem mem_boundaries_adjoinEvenVariables_baseChange_of_apply_eq_zero
     {y : (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).carrier}
     (hy : y ∈ (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).cycles 0) (hy0 : γ y = 0) :
     y ∈ (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).boundaries 0 := by
-  obtain ⟨y', hy', w, hw, hdw⟩ := exists_sub_adjoinEvenVariablesHom_mem_boundaries
+  obtain ⟨y', hy', hb⟩ := exists_sub_adjoinEvenVariablesHom_mem_boundaries
     (B.baseChange R) odd_one r z ((funext hz) ▸
       B.isRegularCycleSequence_baseChangeRelation hβ hx hdx hfa hB hf hR hker) 0 y hy
+  obtain ⟨w, -, hdw⟩ := mem_boundaries_iff.1 hb
   have hy0' : B.baseChangeAugmentation R β y' = 0 := by
     rw [← hγ, ← sub_eq_zero.1 ((map_sub γ _ _).symm.trans ((congrArg γ hdw).symm.trans (hdγ w))),
       hy0]
-  have hb := add_mem (⟨w, hw, hdw⟩ : y - _ ∈
-    (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).boundaries 0)
-    (adjoinEvenVariablesHom_mem_boundaries (B.baseChange R) 1 odd_one r z
+  have hb := add_mem hb (adjoinEvenVariablesHom_mem_boundaries (B.baseChange R) 1 odd_one r z
       (B.mem_boundaries_of_baseChangeAugmentation_eq_zero hβ hx hdx hfa hB hf hR hker hy' hy0'))
   rwa [sub_add_cancel] at hb
 

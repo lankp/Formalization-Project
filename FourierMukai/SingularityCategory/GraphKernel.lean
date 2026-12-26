@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.Permanence
-import FourierMukai.BaseChange.BoundedCoherent.SingleModule
-import FourierMukai.Duality.EtaleShriekNatural
-import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.SingularityCategory.KernelPreservation
-import FourierMukai.SingularityCategory.LocusOpen
-import FourierMukai.SingularityCategory.PerfectKernel
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.BaseChange.BoundedCoherent.SingleModule
+public import FourierMukai.Duality.EtaleShriekNatural
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import FourierMukai.SingularityCategory.KernelPreservation
+public import FourierMukai.SingularityCategory.LocusOpen
+public import FourierMukai.SingularityCategory.PerfectKernel
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # The kernel of a graph
@@ -47,7 +49,7 @@ categories are open when `S'` is quasi-excellent.
 graph, integral transform, Gorenstein morphism, upper shriek, singularity category
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -67,7 +69,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Section
 
@@ -116,11 +117,19 @@ end Section
 variable {S' Y W : AlgebraicSpaces B S hS} (f : Y ⟶ S') (g : W ⟶ Y)
 
 /-- The graph `Γ_g = (1_W, g) : W ⟶ W ×_{S'} Y` of a morphism `g : W ⟶ Y` over `S'`. -/
-abbrev graphHom : W ⟶ pullback (g ≫ f) f :=
+def graphHom : W ⟶ pullback (g ≫ f) f :=
   pullback.lift (𝟙 W) g (Category.id_comp _)
 
+@[reassoc (attr := simp)]
+lemma graphHom_fst : graphHom f g ≫ pullback.fst (g ≫ f) f = 𝟙 W :=
+  pullback.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+lemma graphHom_snd : graphHom f g ≫ pullback.snd (g ≫ f) f = g :=
+  pullback.lift_snd _ _ _
+
 /-- The kernel `R(Γ_g)_*𝒪_W` on `W ×_{S'} Y`, for the graph `Γ_g` of `g : W ⟶ Y`. -/
-abbrev graphKernel : D B S hS (pullback (g ≫ f) f) :=
+def graphKernel : D B S hS (pullback (g ≫ f) f) :=
   (push (graphHom f g)).obj (structureObj W)
 
 /-- The graph of a morphism to a separated algebraic space over `S'` is a closed immersion
@@ -129,7 +138,7 @@ theorem isClosedImmersion_graphHom (hf : IsProperHom f) :
     IsClosedImmersion B S hS (graphHom f g).hom :=
   isClosedImmersion_of_isSeparated_of_section B S hS (pullback.fst (g ≫ f) f).hom
     (isProperHom_fst (f₁ := g ≫ f) hf).1 (graphHom f g).hom
-    (congrArg (·.hom) (pullback.lift_fst (𝟙 W) g _))
+    (congrArg (·.hom) (graphHom_fst f g))
 
 /-- **Proposition 7.3** (`prop:compare_dsg_for_smooth`), the transform: let `f : Y ⟶ S'` be proper
 and `g : W ⟶ Y` any morphism.  Then the integral transform with kernel `R(Γ_g)_*𝒪_W` is naturally
@@ -149,7 +158,7 @@ theorem nonempty_transformOver_graphKernel_iso (hf : IsProperHom f) :
     Nonempty ((Dqc W).ι ⋙ transformOver (g ≫ f) f (graphKernel f g) ≅ (Dqc W).ι ⋙ push g) := by
   have hΓ := isClosedImmersion_graphHom f g hf
   let τ := Functor.whiskerLeft (Dqc W).ι (graphTrans (graphHom f g) (pullback.fst (g ≫ f) f)
-    (pullback.snd (g ≫ f) f) (pullback.lift_fst _ _ _))
+    (pullback.snd (g ≫ f) f) (graphHom_fst f g))
   have hτ (A : (Dqc W).FullSubcategory) : IsIso (τ.app A) :=
     isIso_graphTrans_app _ _ _ _ (isQuasiCompact_of_isClosedImmersion' B S hS hΓ)
       (isQuasiSeparated_of_isSeparated B S hS
@@ -157,9 +166,9 @@ theorem nonempty_transformOver_graphKernel_iso (hf : IsProperHom f) :
   have : IsIso τ := NatIso.isIso_of_isIso_app τ
   let e := asIso τ
   exact ⟨e ≪≫ Functor.isoWhiskerLeft _
-    (eqToIso (congrArg (fun k ↦ push k) (pullback.lift_snd (𝟙 W) g _)))⟩
+    (eqToIso (congrArg (fun k ↦ push k) (graphHom_snd f g)))⟩
 
-variable (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom f) (hfl : IsFlatHom f)
+variable (hS' : IsNoetherianSpace S') (hf : IsProperHom f) (hfl : IsFlatHom f)
   (hg : IsProperHom g) (hgor : IsGorensteinHom g)
 
 /-- The composite of two proper morphisms of algebraic spaces is proper. -/
@@ -179,20 +188,20 @@ and Gorenstein, and `S'` is Noetherian.  The source statement is quoted at
 theorem isRelPerfOver_graphKernel :
     DbCoh _ (graphKernel f g) ∧ IsRelPerfOverFst (g ≫ f) f (graphKernel f g) ∧
       IsRelPerfOverSnd (g ≫ f) f (graphKernel f g) := by
-  have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
-  have hW := isNoetherianSpace_of_isProperHom hZ g hY hg
+  have hY := isNoetherianSpace_of_isProperHom f hS' hf
+  have hW := isNoetherianSpace_of_isProperHom g hY hg
   have hgf := isProperHom_comp f g hf hg
-  have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd (g ≫ f) f) hY (isProperHom_snd hgf)
-  have hb := dbCoh_push_structureObj_of_isClosedImmersion hZ hP _
+  have hP := isNoetherianSpace_of_isProperHom (pullback.snd (g ≫ f) f) hY (isProperHom_snd hgf)
+  have hb := dbCoh_push_structureObj_of_isClosedImmersion hP _
     (isClosedImmersion_graphHom f g hf)
   obtain ⟨e⟩ := nonempty_transformOver_graphKernel_iso f g hf
-  have h := isRelativelyPerfect_iff_transformOver_preserves hZ (g ≫ f) f hS' hgf hf
-    (graphKernel f g) (BaseChange.dminusCoh_of_isPseudoCoherent hZ hP hb.1.2 hb.2)
-  have hq := RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hZ hY hg
+  have h := isRelativelyPerfect_iff_transformOver_preserves (g ≫ f) f hS' hgf hf
+    (graphKernel f g) (BaseChange.dminusCoh_of_isPseudoCoherent hP hb.1.2 hb.2)
+  have hq := RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hY hg
     (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom g
       (isFlatHom_of_isGorensteinHom g hgor))
   exact ⟨hb, h.1.2 fun A hA ↦ (DbCoh Y).prop_of_iso (e.app ⟨A, dbCoh_le_dqc _ hA⟩).symm
-      (BaseChange.dbCoh_push_of_isProper hZ g hY hg hA),
+      (BaseChange.dbCoh_push_of_isProper g hY hg hA),
     h.2.2 fun A hA ↦ (Perf Y).prop_of_iso
       (e.app ⟨A, qcohDerived_of_isPerfect_derivedCategoryB W A hA⟩).symm (hq A hA)⟩
 
@@ -200,27 +209,32 @@ variable {Q : D B S hS (pullback (g ≫ f) f) ⥤ (Dqc (pullback (g ≫ f) f)).F
   (adjZ : (Dqc (pullback (g ≫ f) f)).ι ⊣ Q)
 
 /-- The kernel `R(Γ_g)_*𝒪_W` as an object of `D_qc(W ×_{S'} Y)`. -/
-abbrev graphKernelQc : (Dqc (pullback (g ≫ f) f)).FullSubcategory :=
+def graphKernelQc : (Dqc (pullback (g ≫ f) f)).FullSubcategory :=
   ⟨graphKernel f g, (isRelPerfOver_graphKernel f g hS' hf hg hgor).1.1.2⟩
 
-/-- The integral transform with the kernel of the right adjoint of `Φ_{R(Γ_g)_*𝒪_W}` is
-`Lg^*(-) ⊗^L g^!𝒪_Y` on `D_qc(Y)`: both it and `g^!` are right adjoint to `Rg_*`, and
-`g^! ≅ Lg^*(-) ⊗^L g^!𝒪_Y` ([GL26, Lemma 2.24]). -/
+lemma graphKernelQc_obj :
+    (graphKernelQc f g hS' hf hg hgor).obj = graphKernel f g :=
+  rfl
+
+/-- There is a perfect complex `Ω` on `W` such that the integral transform with the kernel of the
+right adjoint of `Φ_{R(Γ_g)_*𝒪_W}` is `Lg^*(-) ⊗^L Ω` on `D_qc(Y)`.  One can take `Ω = g^!𝒪_Y`: both
+the transform and `g^!` are right adjoint to `Rg_*`, and `g^! ≅ Lg^*(-) ⊗^L g^!𝒪_Y`
+([GL26, Lemma 2.24]). -/
 theorem exists_spanTransform_properRightAdjointKernel_graphKernel_iso :
     ∃ Ω : (Dqc W).FullSubcategory, Perf W Ω.obj ∧
       Nonempty ((Dqc Y).ι ⋙ spanTransform (pullback.snd (g ≫ f) f) (pullback.fst (g ≫ f) f)
           (properRightAdjointKernel (g ≫ f) f hS' (isProperHom_comp f g hf hg) hf adjZ
             (graphKernelQc f g hS' hf hg hgor)).obj ≅
         (Dqc Y).ι ⋙ pull g ⋙ (tensor W).flip.obj Ω.obj) := by
-  have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
-  have hW := isNoetherianSpace_of_isProperHom hZ g hY hg
+  have hY := isNoetherianSpace_of_isProperHom f hS' hf
+  have hW := isNoetherianSpace_of_isProperHom g hY hg
   have hgf := isProperHom_comp f g hf hg
   have hgfl := isFlatHom_of_isGorensteinHom g hgor
   have hK := isRelPerfOver_graphKernel f g hS' hf hg hgor
-  have hn : IsNoethSepFpHom hZ g :=
+  have hn : IsNoethSepFpHom g :=
     ⟨hW, hY, hg.1, isFinitePresentation_of_isProperHom g hY hg⟩
   obtain ⟨adj⟩ := (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel
-    hZ (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor) hK.1.2 hK.2.2 _ adjZ).1
+    (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor) hK.1.2 hK.2.2 _ adjZ).1
     (qcTransform (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor))
     (qcSymmTransform (g ≫ f) f hS' hgf hf (properRightAdjointKernel (g ≫ f) f hS' hgf hf adjZ
       (graphKernelQc f g hS' hf hg hgor))) (Iso.refl _) (Iso.refl _)
@@ -252,8 +266,8 @@ theorem isRelPerfOver_properRightAdjointKernel_graphKernel :
         hf adjZ (graphKernelQc f g hS' hf hg hgor)).obj ∧
       IsRelPerfOverSnd (g ≫ f) f (properRightAdjointKernel (g ≫ f) f hS'
         (isProperHom_comp f g hf hg) hf adjZ (graphKernelQc f g hS' hf hg hgor)).obj := by
-  have hW := isNoetherianSpace_of_isProperHom hZ g
-    (isNoetherianSpace_of_isProperHom hZ f hS' hf) hg
+  have hW := isNoetherianSpace_of_isProperHom g
+    (isNoetherianSpace_of_isProperHom f hS' hf) hg
   have hK := isRelPerfOver_graphKernel f g hS' hf hg hgor
   obtain ⟨Ω, hΩ, ⟨e⟩⟩ :=
     exists_spanTransform_properRightAdjointKernel_graphKernel_iso f g hS' hf hg hgor adjZ
@@ -279,9 +293,9 @@ source statement is quoted at `nonempty_transformOver_graphKernel_iso`. -/
 @[paper Lan26g "prop:compare_dsg_for_smooth" "(fully faithful locus)"]
 theorem isOpen_fullyFaithfulLocus_graphKernel :
     IsOpen (fullyFaithfulLocus (g ≫ f) f (graphKernel f g)) := by
-  have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd (g ≫ f) f)
-    (isNoetherianSpace_of_isProperHom hZ f hS' hf) (isProperHom_snd (isProperHom_comp f g hf hg))
-  let adjZ := coheratorAdj hZ (pullback (g ≫ f) f) hP.1 hP.2.1
+  have hP := isNoetherianSpace_of_isProperHom (pullback.snd (g ≫ f) f)
+    (isNoetherianSpace_of_isProperHom f hS' hf) (isProperHom_snd (isProperHom_comp f g hf hg))
+  let adjZ := coheratorAdj (pullback (g ≫ f) f) hP.1 hP.2.1
   have hR := isRelPerfOver_properRightAdjointKernel_graphKernel f g hS' hf hg hgor adjZ
   exact isOpen_fullyFaithfulLocus_of_isQuasiExcellentSpace (g ≫ f) f hS'
     (isProperHom_comp f g hf hg) (isFlatHom_comp f g hfl (isFlatHom_of_isGorensteinHom g hgor)) hf
@@ -294,9 +308,9 @@ hypotheses of `isOpen_fullyFaithfulLocus_graphKernel`.  The source statement is 
 @[paper Lan26g "prop:compare_dsg_for_smooth" "(equivalence locus)"]
 theorem isOpen_equivalenceLocus_graphKernel :
     IsOpen (equivalenceLocus (g ≫ f) f (graphKernel f g)) := by
-  have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd (g ≫ f) f)
-    (isNoetherianSpace_of_isProperHom hZ f hS' hf) (isProperHom_snd (isProperHom_comp f g hf hg))
-  let adjZ := coheratorAdj hZ (pullback (g ≫ f) f) hP.1 hP.2.1
+  have hP := isNoetherianSpace_of_isProperHom (pullback.snd (g ≫ f) f)
+    (isNoetherianSpace_of_isProperHom f hS' hf) (isProperHom_snd (isProperHom_comp f g hf hg))
+  let adjZ := coheratorAdj (pullback (g ≫ f) f) hP.1 hP.2.1
   have hR := isRelPerfOver_properRightAdjointKernel_graphKernel f g hS' hf hg hgor adjZ
   exact isOpen_equivalenceLocus_of_isQuasiExcellentSpace (g ≫ f) f hS'
     (isProperHom_comp f g hf hg) (isFlatHom_comp f g hfl (isFlatHom_of_isGorensteinHom g hgor)) hf

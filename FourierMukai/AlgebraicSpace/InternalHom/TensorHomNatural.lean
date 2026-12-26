@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedBidualNaturality
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedBidualNaturality
+public import FourierMukai.Tags.Attribute
 
 /-!
 # GL26 Lemma 2.10 (`lem:rhom_tensor_morphism`): naturality in `K` and `M`
@@ -13,17 +15,21 @@ import FourierMukai.Tags.Attribute
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.2, **Lemma
 2.10**: for `K` perfect and `L, M ∈ D(X)` a *functorial* isomorphism
 `K ⊗^L R𝓗om(M, L) ≅ R𝓗om(R𝓗om(K, M), L)`.  `TensorHom.lean` constructs it (`tensorSheafHomIso`) as
-an isomorphism of functors of `L`.  Here it is shown natural in the two other variables:
-
-* `tensorSheafHomIsoApp_naturality_M`: for `m : M' ⟶ M`, the square with `K ⊗ R𝓗om(m, L)` and
-  `R𝓗om(R𝓗om(K, m), L)` commutes (both sides are contravariant in `M`);
-* `tensorSheafHomIsoApp_naturality_K`: for `k : K ⟶ K'` between perfect objects, the square with
-  `k ⊗ R𝓗om(M, L)` and `R𝓗om(R𝓗om(k, M), L)` commutes (both sides are covariant in `K`).
+an isomorphism of functors of `L`.  Here it is shown natural in the two other variables.
 
 Together with `tensorSheafHomIsoApp_naturality` (in `L`) this is GL26's "functorial" in all three
 variables (`K` ranging over perfect objects, as in the lemma).
 
-## Proof
+## Main results
+
+* `tensorSheafHomIsoApp_naturality_M`: for `m : M' ⟶ M`, the square with `K ⊗ R𝓗om(m, L)` and
+  `R𝓗om(R𝓗om(K, m), L)` commutes (both sides are contravariant in `M`).
+* `tensorSheafHomIsoApp_naturality_K`: for `k : K ⟶ K'` between perfect objects, the square with
+  `k ⊗ R𝓗om(M, L)` and `R𝓗om(R𝓗om(k, M), L)` commutes (both sides are covariant in `K`).
+
+## Implementation notes
+
+### Proof
 
 The isomorphism is `K ⊗ - ≅ R𝓗om(K^∨, -)` (whiskered by `R𝓗om(M, -)`) followed by the conjugate
 (Mathlib's `conjugateIsoEquiv`) of the isomorphism of left adjoints
@@ -38,9 +44,14 @@ The isomorphism is `K ⊗ - ≅ R𝓗om(K^∨, -)` (whiskered by `R𝓗om(M, -)`
   `RingedSite.derivedBidual_naturality`);
 * the naturality of the associator and of the symmetry of `⊗^L` (AxiomMath's
   `associatorGeneral_naturality_middle`, `associatorGeneral_naturality_right`).
+
+## References
+
+* [GL26] Lemma 2.10.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08J8, 08JJ.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
@@ -56,8 +67,20 @@ attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- The dual `g^∨ : E^∨ ⟶ E'^∨` of `g : E' ⟶ E`, i.e. `R𝓗om(g, 𝒪_X)`. -/
-abbrev dualMap {E' E : D B S hS X} (g : E' ⟶ E) : dual E ⟶ dual E' :=
+def dualMap {E' E : D B S hS X} (g : E' ⟶ E) : dual E ⟶ dual E' :=
   ((sheafHom X).map g.op).app _
+
+theorem dualMap_eq {E' E : D B S hS X} (g : E' ⟶ E) : dualMap g = ((sheafHom X).map g.op).app _ :=
+  rfl
+
+@[simp]
+theorem dualMap_id (E : D B S hS X) : dualMap (𝟙 E) = 𝟙 (dual E) := by
+  rw [dualMap_eq, op_id, CategoryTheory.Functor.map_id, NatTrans.id_app]
+
+@[reassoc]
+theorem dualMap_comp {E'' E' E : D B S hS X} (g : E'' ⟶ E') (h : E' ⟶ E) :
+    dualMap (g ≫ h) = dualMap h ≫ dualMap g := by
+  rw [dualMap_eq, dualMap_eq, dualMap_eq, op_comp, Functor.map_comp, NatTrans.comp_app]
 
 /-! ### Naturality of the pieces -/
 
@@ -389,6 +412,23 @@ theorem map_square {C C' : Type*} [Category C] [Category C'] (F : C ⥤ C') {a b
     F.map i' ≫ F.map t ≫ s = F.map h ≫ F.map i ≫ s := by
   rw [← F.map_comp_assoc, hι, F.map_comp_assoc]
 
+/-- Naturality of a composite of a whiskering and a conjugate: the commutative squares
+`t ≫ u₂ = u₁ ≫ r` of the right adjoints and `v₂ ≫ βL = β' ≫ v₁` of the left adjoints, with `r` and
+`r'` the conjugates of `β` and `β'`, give the square of `Ru ≫ conj(v)`. -/
+private lemma whiskerLeft_comp_conjugateEquiv_naturality {A B C : Type*} [Category A] [Category B]
+    [Category C] {L : B ⥤ C} {R : C ⥤ B} (adj : L ⊣ R) {L₁ L₂ : A ⥤ B} {R₁ R₂ : B ⥤ A}
+    {adj₁ : L₁ ⊣ R₁} {adj₂ : L₂ ⊣ R₂} {L₁' L₂' : A ⥤ C} {R₁' R₂' : C ⥤ A} {adj₁' : L₁' ⊣ R₁'}
+    {adj₂' : L₂' ⊣ R₂'} {T₁ T₂ : B ⥤ A} {t : T₁ ⟶ T₂} {u₁ : T₁ ⟶ R₁} {u₂ : T₂ ⟶ R₂}
+    {r : R₁ ⟶ R₂} {r' : R₁' ⟶ R₂'} {β : L₂ ⟶ L₁} {β' : L₂' ⟶ L₁'} {v₁ : L₁' ⟶ L₁ ⋙ L}
+    {v₂ : L₂' ⟶ L₂ ⋙ L} (hr : conjugateEquiv adj₁ adj₂ β = r)
+    (hr' : conjugateEquiv adj₁' adj₂' β' = r') (hu : t ≫ u₂ = u₁ ≫ r)
+    (hv : v₂ ≫ Functor.whiskerRight β L = β' ≫ v₁) :
+    Functor.whiskerLeft R t ≫ Functor.whiskerLeft R u₂ ≫
+        conjugateEquiv (adj₂.comp adj) adj₂' v₂ =
+      (Functor.whiskerLeft R u₁ ≫ conjugateEquiv (adj₁.comp adj) adj₁' v₁) ≫ r' := by
+  rw [← Functor.whiskerLeft_comp_assoc, hu, Functor.whiskerLeft_comp_assoc, Category.assoc, ← hr,
+    ← conjugateEquiv_whiskerRight, conjugateEquiv_comp, hv, ← hr', conjugateEquiv_comp]
+
 /-- **Lemma 2.10** (`lem:rhom_tensor_morphism`), **naturality in `K`**, as an equation of natural
 transformations of functors of `L`: for `k : K ⟶ K'` between perfect objects,
 `(k ⊗ R𝓗om(M, -)) ≫ φ_{K',M} = φ_{K,M} ≫ R𝓗om(R𝓗om(k, M), -)`. -/
@@ -397,8 +437,6 @@ theorem tensorSheafHomIso_hom_naturality_K {K K' : D B S hS X} (hK : Perf X K) (
     Functor.whiskerLeft ((sheafHom X).obj (op M)) ((tensor X).map k) ≫
         (tensorSheafHomIso K' M hK').hom =
       (tensorSheafHomIso K M hK).hom ≫ (sheafHom X).map (((sheafHom X).map k.op).app M).op := by
-  simp only [tensorSheafHomIso, Iso.trans_hom, Functor.isoWhiskerLeft_hom,
-      conjugateIsoEquiv_apply_hom]
   have hα : (tensor X).map k ≫ (((tensorBraiding X).app K').hom ≫
       (sheafHomDualIsoTensorRight K' hK').symm.hom) =
       (((tensorBraiding X).app K).hom ≫ (sheafHomDualIsoTensorRight K hK).symm.hom) ≫
@@ -406,13 +444,9 @@ theorem tensorSheafHomIso_hom_naturality_K {K K' : D B S hS X} (hK : Perf X K) (
     rw [Iso.app_hom, Iso.app_hom, ← Category.assoc, (tensorBraiding X).hom.naturality k,
       Category.assoc, Category.assoc, Iso.symm_hom, Iso.symm_hom,
       inv_square _ _ _ _ (sheafHomDualIsoTensorRight_naturality hK hK' k)]
-  rw [← Category.assoc, ← Functor.whiskerLeft_comp, hα, Functor.whiskerLeft_comp]
-  simp only [Category.assoc]
-  refine congrArg (Functor.whiskerLeft ((sheafHom X).obj (op M))
-    (((tensorBraiding X).app K).hom ≫ (sheafHomDualIsoTensorRight K hK).symm.hom) ≫ ·) ?_
-  rw [← conjugateEquiv_tensorSheafHomAdj (dualMap k), ← conjugateEquiv_whiskerRight,
-    conjugateEquiv_comp, ← conjugateEquiv_tensorSheafHomAdj, conjugateEquiv_comp]
-  refine congrArg (conjugateEquiv _ _) ?_
+  refine whiskerLeft_comp_conjugateEquiv_naturality (tensorSheafHomAdj M)
+    (conjugateEquiv_tensorSheafHomAdj (dualMap k))
+    (conjugateEquiv_tensorSheafHomAdj (((sheafHom X).map k.op).app M)) hα ?_
   ext A
   have hι := NatTrans.congr_app (sheafHomIsoTensorDualLeft_naturality hK hK' k) M
   simp only [NatTrans.comp_app] at hι

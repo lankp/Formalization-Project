@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.DerivedCoherent.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAbelian
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDerivedComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.CoheratorFlatPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedComparison
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
+module
+
+public import StacksFrontier.AlgebraicGeometry.DerivedCoherent.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAbelian
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDerivedComparison
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoheratorFlatPushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedComparison
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
 
 /-!
 # The definitions on coherent modules inside the quasi-coherent modules
@@ -28,7 +30,7 @@ For an algebraic space `X`, coherence as a property of the objects of `Qcoh(X)`,
 * [Stacks] The Stacks Project, Tag 07UA.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

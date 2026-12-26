@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Perfect.ResolutionPropertyAmple
-import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.DiagonalResolution
+module
+
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Perfect.ResolutionPropertyAmple
+public import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.DiagonalResolution
 
 /-!
 # Resolutions of the diagonal of a scheme with an ample invertible sheaf
@@ -24,6 +26,8 @@ sheaf. The structure sheaf of the diagonal of `X ×_k X` has a resolution
 * [Stacks Project, Tag 0FZ2](https://stacks.math.columbia.edu/tag/0FZ2)
 * [Stacks Project, Tag 0F87](https://stacks.math.columbia.edu/tag/0F87)
 -/
+
+public section
 
 open CategoryTheory
 

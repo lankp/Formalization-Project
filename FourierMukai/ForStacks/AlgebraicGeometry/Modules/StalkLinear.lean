@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
-import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackStalkMateComp
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
+public import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackStalkMateComp
 
 /-!
 # The stalk functor of a scheme over a field is linear
@@ -24,6 +26,8 @@ $\mathcal{O}_{X,x}$ through $k \to \mathcal{O}_{X,x}$.
 
 scheme, stalk, linear functor, derived category
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.ModuleSkyscraper (modulesStalkFunctor)

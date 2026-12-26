@@ -19,7 +19,7 @@ FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.fieldOb
 FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.fieldSpace	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.ofHom	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.ptsMap	-	-
-FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.ptsTopology	-	-
+FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.instTopologicalSpacePts	-	-
 FourierMukai.AlgebraicSpace.DerivedCategory.Defs	def	library	FourierMukai.AlgebraicSpace.D	-	-
 FourierMukai.AlgebraicSpace.DerivedCategory.Defs	def	library	FourierMukai.AlgebraicSpace.Dqc	-	-
 FourierMukai.AlgebraicSpace.DerivedCategory.Defs	def	library	FourierMukai.AlgebraicSpace.pull	-	-
@@ -129,7 +129,7 @@ FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalP
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.TwoCellData.whiskerRight	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.UnitTransnatural	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.compIso	-	-
-FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.homCategory	-	-
+FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.instCategoryHom	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.idIso	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.instBicategory	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.instCategoryStruct	-	-
@@ -143,7 +143,7 @@ FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalP
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.TriangCat.preadditive	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.TriangCat.pretriangulated	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.Triequivalence	-	-
-FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.homCategory	-	-
+FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.instCategoryHom	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.instBicategory	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.instCategoryStruct	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.isoMk	-	-
@@ -426,7 +426,7 @@ FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle	def	libr
 FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle	def	library	DerivedCategory.twoStepTriangle	-	-
 FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor	def	library	CategoryTheory.Functor.singleToMapSingle	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Adjunction.mapVerdierQuotient	-	-
-FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.commShiftMapVerdierQuotient	-	-
+FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instCommShiftMapVerdierQuotient	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instCatCommSqMapVerdierQuotient	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instLiftingTrWCompMapVerdierQuotient	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.mapVerdierQuotient	-	-

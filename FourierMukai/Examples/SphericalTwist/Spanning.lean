@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Pretriangulated
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.HomBijective
+public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 
 /-!
 # A spanning-family criterion for an endofunctor to be an equivalence
@@ -45,6 +48,8 @@ which the criterion is applied.
 spanning class, fully faithful, equivalence, triangulated category
 -/
 
+public section
+
 universe w v u
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -57,10 +62,10 @@ variable {C : Type u} [Category.{v} C]
 
 /-- Bijectivity of `Hom(ω, A) ⟶ Hom(ω, B)` only depends on the isomorphism class of `ω`. -/
 theorem bijective_comp_of_iso {ω ω' A B : C} (e : ω ≅ ω') (η : A ⟶ B)
-    (h : Function.Bijective fun a : ω ⟶ A => a ≫ η) :
-    Function.Bijective fun a : ω' ⟶ A => a ≫ η := by
-  have : (fun a : ω' ⟶ A => a ≫ η) =
-      e.homFromEquiv ∘ (fun a : ω ⟶ A => a ≫ η) ∘ e.homFromEquiv.symm := by
+    (h : Function.Bijective fun a : ω ⟶ A ↦ a ≫ η) :
+    Function.Bijective fun a : ω' ⟶ A ↦ a ≫ η := by
+  have : (fun a : ω' ⟶ A ↦ a ≫ η) =
+      e.homFromEquiv ∘ (fun a : ω ⟶ A ↦ a ≫ η) ∘ e.homFromEquiv.symm := by
     funext a
     simp
   rw [this]
@@ -123,16 +128,16 @@ pretriangulated category, stable under `[1]` and `[-1]` up to isomorphism.  A mo
 `ω` with `Hom(X i, ω) = 0` for all `i`, is an isomorphism. -/
 theorem isIso_of_spanning (hsh : ∀ i, ∃ j, Nonempty ((X i)⟦(1 : ℤ)⟧ ≅ X j))
     (hsh' : ∀ i, ∃ j, Nonempty ((X i)⟦(-1 : ℤ)⟧ ≅ X j)) {A B : C} (η : A ⟶ B)
-    (hX : ∀ i, Function.Bijective fun a : X i ⟶ A => a ≫ η)
+    (hX : ∀ i, Function.Bijective fun a : X i ⟶ A ↦ a ≫ η)
     (horth : ∀ F : C, (∀ (i : ι) (a : X i ⟶ F), a = 0) →
-      Function.Bijective fun a : F ⟶ A => a ≫ η) : IsIso η := by
+      Function.Bijective fun a : F ⟶ A ↦ a ≫ η) : IsIso η := by
   obtain ⟨K, p, δ, h⟩ := distinguished_cocone_triangle η
-  have key : ∀ ω : C, (Function.Bijective fun a : ω ⟶ A => a ≫ η) →
-      (Function.Bijective fun a : ω⟦(-1 : ℤ)⟧ ⟶ A => a ≫ η) → ∀ f : ω ⟶ K, f = 0 :=
-    fun ω h₁ h₂ f => hom_eq_zero_of_distTriang η p δ h ω
-      (fun g => (h₁.2 g).imp fun _ hg => hg.symm)
-      (fun g hg => h₂.1 (by simpa only [zero_comp] using hg)) f
-  have hK : ∀ (i : ι) (a : X i ⟶ K), a = 0 := fun i => by
+  have key : ∀ ω : C, (Function.Bijective fun a : ω ⟶ A ↦ a ≫ η) →
+      (Function.Bijective fun a : ω⟦(-1 : ℤ)⟧ ⟶ A ↦ a ≫ η) → ∀ f : ω ⟶ K, f = 0 :=
+    fun ω h₁ h₂ f ↦ hom_eq_zero_of_distTriang η p δ h ω
+      (fun g ↦ (h₁.2 g).imp fun _ hg ↦ hg.symm)
+      (fun g hg ↦ h₂.1 (by simpa only [zero_comp] using hg)) f
+  have hK : ∀ (i : ι) (a : X i ⟶ K), a = 0 := fun i ↦ by
     obtain ⟨j, ⟨e⟩⟩ := hsh' i
     exact key _ (hX i) (bijective_comp_of_iso e.symm η (hX j))
   have hK0 : 𝟙 K = 0 := key K (horth K hK) (horth _ (hom_shift_neg_one_eq_zero X hsh hK)) _
@@ -146,46 +151,31 @@ for all `i`; that every `X i` is isomorphic to some `T (X j)`; and that every su
 isomorphic to `T ω`.  Then `T` is an equivalence.  (`T` is not assumed to be exact.) -/
 theorem isEquivalence_of_spanning (hsh : ∀ i, ∃ j, Nonempty ((X i)⟦(1 : ℤ)⟧ ≅ X j))
     (hsh' : ∀ i, ∃ j, Nonempty ((X i)⟦(-1 : ℤ)⟧ ≅ X j)) (T : C ⥤ C) [T.IsLeftAdjoint]
-    (hX : ∀ (i : ι) (A : C), Function.Bijective fun a : X i ⟶ A => T.map a)
+    (hX : ∀ (i : ι) (A : C), Function.Bijective fun a : X i ⟶ A ↦ T.map a)
     (horth : ∀ F : C, (∀ (i : ι) (a : X i ⟶ F), a = 0) →
-      ∀ A : C, Function.Bijective fun a : F ⟶ A => T.map a)
+      ∀ A : C, Function.Bijective fun a : F ⟶ A ↦ T.map a)
     (himX : ∀ i, ∃ j, Nonempty (X i ≅ T.obj (X j)))
     (himorth : ∀ F : C, (∀ (i : ι) (a : X i ⟶ F), a = 0) → Nonempty (F ≅ T.obj F)) :
     T.IsEquivalence := by
   let adj := Adjunction.ofIsLeftAdjoint T
   -- the unit is an isomorphism
-  have hunit : ∀ (ω A : C), (Function.Bijective fun a : ω ⟶ A => T.map a) →
-      Function.Bijective fun a : ω ⟶ A => a ≫ adj.unit.app A := fun ω A hω => by
-    have : (fun a : ω ⟶ A => a ≫ adj.unit.app A) =
-        adj.homEquiv ω (T.obj A) ∘ fun a : ω ⟶ A => T.map a := by
-      funext a
-      simp [Adjunction.homEquiv_unit]
-    rw [this]
-    exact (adj.homEquiv ω (T.obj A)).bijective.comp hω
-  have : ∀ A : C, IsIso (adj.unit.app A) := fun A =>
-    isIso_of_spanning X hsh hsh' _ (fun i => hunit _ _ (hX i A))
-      (fun F hF => hunit _ _ (horth F hF A))
+  have : ∀ A : C, IsIso (adj.unit.app A) := fun A ↦
+    isIso_of_spanning X hsh hsh' _
+      (fun i ↦ adj.bijective_comp_unit_app_of_bijective_map (hX i A))
+      (fun F hF ↦ adj.bijective_comp_unit_app_of_bijective_map (horth F hF A))
   have : IsIso adj.unit := NatIso.isIso_of_isIso_app _
   -- hence `T` is fully faithful, and the counit is an isomorphism
   let ff : T.FullyFaithful := adj.fullyFaithfulLOfIsIsoUnit
-  have hcounit : ∀ (A₀ B : C),
-      Function.Bijective fun g : T.obj A₀ ⟶ T.obj (T.rightAdjoint.obj B) =>
-        g ≫ adj.counit.app B := fun A₀ B => by
-    have : (fun g : T.obj A₀ ⟶ T.obj (T.rightAdjoint.obj B) => g ≫ adj.counit.app B) =
-        (adj.homEquiv A₀ B).symm ∘ ff.homEquiv.symm := by
-      funext g
-      obtain ⟨g₀, rfl⟩ := ff.map_surjective g
-      simp [Adjunction.homEquiv_counit]
-    rw [this]
-    exact (adj.homEquiv A₀ B).symm.bijective.comp ff.homEquiv.symm.bijective
-  have : ∀ B : C, IsIso (adj.counit.app B) := fun B =>
+  have : ∀ B : C, IsIso (adj.counit.app B) := fun B ↦
     isIso_of_spanning X hsh hsh' _
-      (fun i => by
+      (fun i ↦ by
         obtain ⟨j, ⟨e⟩⟩ := himX i
-        exact bijective_comp_of_iso e.symm _ (hcounit (X j) B))
-      (fun F hF => by
+        exact bijective_comp_of_iso e.symm _
+          (adj.bijective_comp_counit_app_of_bijective_map (ff.map_bijective (X j) _)))
+      (fun F hF ↦ by
         obtain ⟨e⟩ := himorth F hF
-        exact bijective_comp_of_iso e.symm _ (hcounit F B))
+        exact bijective_comp_of_iso e.symm _
+          (adj.bijective_comp_counit_app_of_bijective_map (ff.map_bijective F _)))
   exact adj.toEquivalence.isEquivalence_functor
 
 end Pretriangulated

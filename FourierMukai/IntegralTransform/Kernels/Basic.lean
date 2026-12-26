@@ -3,28 +3,30 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.BaseChange.Cube
-import FourierMukai.BaseChange.ProjectionFormula
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
-import FourierMukai.IntegralTransform.Kernels.Defs
-import FourierMukai.Statements.Notions
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedCriteria
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentStructureSheaf
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
-import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLawNaturality
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.BaseChange.Cube
+public import FourierMukai.BaseChange.ProjectionFormula
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
+public import FourierMukai.IntegralTransform.Kernels.Defs
+public import FourierMukai.Statements.Notions
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedCriteria
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentStructureSheaf
+public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+public import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLawNaturality
 
 /-!
 # Kernels over algebraic spaces: the common ingredients of GL26 Lemmas 2.25 and 2.26
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.3,
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.5,
 `sec:funct_on_kernel`.  The two lemmas there (Lemma 2.25, `lem:funct_on_kernel`, and Lemma 2.26,
 `lem:convolution`; `FourierMukai/IntegralTransform/Kernels/Diagonal.lean`,
 `FourierMukai/IntegralTransform/Kernels/Convolution.lean`) use:
@@ -45,16 +47,51 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   and the cartesian square exhibiting its projection to `Y₁ ×_S Y₃` as a base change of
   `Y₂ ⟶ S` (`isPullback_triple`).
 
+## Main definitions
+
+* `FourierMukai.IntegralTransform.tensorRightUnitor`: the right unit law of `⊗^L`: `- ⊗^L 𝒪_X ≅
+  𝟭`, AxiomMath's `DerivedTensorProduct.unitNatIso` for the small étale site of `X`.
+* `FourierMukai.IntegralTransform.tensorLeftUnitor`: the left unit law of `⊗^L`: `𝒪_X ⊗^L - ≅ 𝟭`,
+  the symmetry of `⊗^L` followed by the right unit law.
+
+## Main results
+
+* `FourierMukai.IntegralTransform.structureObj_eq_structureDerived`: `structureObj X`, the
+  structure sheaf over the small étale site of `X`, is AxiomMath's `structureDerived X`, the
+  structure sheaf over the small étale ringed topos.
+* `FourierMukai.IntegralTransform.Dqc_structureObj`: `𝒪_X ∈ D_qc(X)`: its only nonzero cohomology
+  sheaf is `𝒪_X`, which is quasi-coherent (Stacks 03DL(6), AxiomMath's instance
+  `SheafOfModules.isQuasicoherentOnSite_unit`).
+* `FourierMukai.IntegralTransform.Dqc_of_iso`: `D_qc(X)` is closed under isomorphisms (as
+  AxiomMath's instance for `QcohDerived`).
+* `FourierMukai.IntegralTransform.isQuasiCompact_of_isProper`: a proper morphism is quasi-compact
+  (finite type includes quasi-compact, Stacks 03XF).
+* `FourierMukai.IntegralTransform.isQuasiSeparated_of_isProper`: a proper morphism is
+  quasi-separated: its diagonal is a closed immersion (separated), hence quasi-compact (Stacks
+  04CG, AxiomMath's `isQuasiCompact_of_isClosedImmersion'`).
+* `FourierMukai.IntegralTransform.isQuasiCompact_hom_of_isPullback`: quasi-compactness is stable
+  under base change in `AlgebraicSpaces B S hS`: in a cartesian square, `snd` is quasi-compact if
+  `a` is (AxiomMath's `IsQuasiCompact.of_isPullback`, with `AlgebraicSpaces.isPullback_hom`,
+  Stacks 02X2).
+* `FourierMukai.IntegralTransform.isQuasiSeparated_hom_of_isPullback`: quasi-separatedness is
+  stable under base change (Stacks 03HF, AxiomMath's `isQuasiSeparated_of_isPullback`).
+
 ## Implementation notes
 
 The proofs use AxiomMath's `isQuasiCompact_of_isClosedImmersion'` (Stacks 04CG),
 `IsQuasiCompact.of_isPullback`, `isQuasiSeparated_of_isPullback` (Stacks 03HF),
-`isFlat_isStableUnderBaseChange` (Stacks 03MO), `isQuasiSeparated_of_mono`,
-`SheafOfModules.isQuasicoherentOnSite_unit` (Stacks 03DL (6) for the structure sheaf),
-`AlgebraicSpaces.isPullback_hom` (Stacks 02X2) and `DerivedTensorProduct.leftUnitor` (Stacks 0FPT).
+`isFlat_isStableUnderBaseChange` (Stacks 03MO), `SheafOfModules.isQuasicoherentOnSite_unit`
+(Stacks 03DL (6) for the structure sheaf), `AlgebraicSpaces.isPullback_hom` (Stacks 02X2) and
+`DerivedTensorProduct.unitNatIso` (Stacks 0FPT).
+
+## References
+
+* [GL26] Lemmas 2.25 and 2.26.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02X2, 03DL, 03HF, 03MO, 03XF, 04CG,
+  08IN, 0FPT.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped CategoryTheory.Prod
@@ -110,7 +147,7 @@ theorem Dqc_structureObj : Dqc X (structureObj X) := by
 
 /-- `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance for `QcohDerived`). -/
 theorem Dqc_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X} (e : E ≅ E')
-    (h : Dqc X E) : Dqc X E' := fun n =>
+    (h : Dqc X E) : Dqc X E' := fun n ↦
   SheafOfModules.IsQuasicoherentOnSite.of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e)
     (h n)
 
@@ -225,13 +262,13 @@ lemma isPullback_triple :
       (pullback.fst f₁ f₃ ≫ f₁) := by
   refine IsPullback.of_isLimit' ⟨by simp [← pullback.condition]⟩ ?_
   refine PullbackCone.IsLimit.mk _
-    (fun s => pullback.lift
+    (fun s ↦ pullback.lift
       (pullback.lift (s.snd ≫ pullback.fst f₁ f₃) s.fst (by
         rw [Category.assoc]; exact s.condition.symm))
       (pullback.lift s.fst (s.snd ≫ pullback.snd f₁ f₃) (by
         rw [s.condition, Category.assoc]; exact s.snd ≫= pullback.condition))
       (by simp))
-    (fun s => by simp) (fun s => by apply pullback.hom_ext <;> simp) ?_
+    (fun s ↦ by simp) (fun s ↦ by apply pullback.hom_ext <;> simp) ?_
   intro s m h₁ h₂
   have h₁' : m ≫ p₁₂ f₁ f₂ f₃ ≫ pullback.snd f₁ f₂ = s.fst := by simpa using h₁
   have e₁ : m ≫ p₁₂ f₁ f₂ f₃ ≫ pullback.fst f₁ f₂ = s.snd ≫ pullback.fst f₁ f₃ := by

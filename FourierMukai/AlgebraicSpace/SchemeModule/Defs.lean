@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle.Defs
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle.Defs
 
 /-!
 # The inverse image of a module of a scheme on an algebraic space
@@ -18,7 +20,7 @@ morphism of schemes.  This file defines the inverse image on `X` of a module on 
 * `FourierMukai.AlgebraicSpace.schemeModule`: the inverse image `Lc^*(w^*M)` of `M` on `X`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space RingedSpaceModuleAdjunction
 

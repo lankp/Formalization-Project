@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.Ideal.Maps
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.TateColimitResolution
+module
+
+public import FourierMukai.ForMathlib.RingTheory.Ideal.Maps
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.TateColimitResolution
 
 /-!
 # The presentation of an algebra by the polynomial ring in no variables
@@ -30,6 +32,8 @@ constants, and its map to $S$ is the structure map.
 
 Tate resolution, polynomial ring, presentation
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

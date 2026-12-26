@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.HomogeneousMapComp
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSubmodule
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDifferentials
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.HomogeneousMapComp
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSubmodule
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDifferentials
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The universal property of the DG module of Γ-differentials
@@ -53,6 +55,8 @@ $\tilde\vartheta(\sum_xdx\cdot c_x)=\sum_x\vartheta(x)\cdot c_x$.
 
 divided powers, derivation, Γ-differentials, universal property
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -174,10 +178,11 @@ theorem bijective_comp_universalGammaDerivation (n : ℤ) :
     | single j b =>
       rw [← G.universalGammaDerivation_generator_smul j b]
       exact (β.2.2 b _).trans ((congrArg _ (h' _)).trans (β'.2.2 b _).symm)
-  · refine ⟨⟨G.gammaDifferentialsLift d U ϑ.1, fun i v hv ↦ G.gammaDifferentialsLift_mem d ϑ.2 hv,
+  · refine ⟨⟨G.gammaDifferentialsLift d U ϑ.1, fun i v hv ↦
+      G.gammaDifferentialsLift_mem d (mem_gammaDerivations.1 ϑ.2) hv,
       fun a v ↦ G.gammaDifferentialsLift_smul d ϑ.1 a v⟩, Subtype.ext ?_⟩
-    refine (G.isGammaDerivation_comp_universalGammaDerivation d U _).ext_of_generator ϑ.2
-      fun j ↦ ?_
+    refine (G.isGammaDerivation_comp_universalGammaDerivation d U _).ext_of_generator
+      (mem_gammaDerivations.1 ϑ.2) fun j ↦ ?_
     rw [LinearMap.comp_apply, LinearMap.comp_apply, universalGammaDerivation_generator]
     exact (G.gammaDifferentialsLift_single d ϑ.1 j 1).trans (one_smul _ _)
 

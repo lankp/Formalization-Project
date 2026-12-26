@@ -24,8 +24,6 @@ import FourierMukai.Perfectness.Defs
 import FourierMukai.Reflexivity.Defs
 import FourierMukai.RelativelyPerfect.Defs
 import FourierMukai.WeakApproximability.Defs
-import Mathlib.AlgebraicGeometry.Geometrically.Connected
-import Mathlib.Tactic.TFAE
 import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingSheafDuality
 import
     StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleHigherDirectImageRestriction
@@ -159,7 +157,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-! ### The introduction -/
 
@@ -180,7 +177,7 @@ arbitrary base change.  If $K$ is relatively perfect over both $Y_i$, then a sim
 for $\operatorname{fm}(K)$.  [...]  The base change assertion means that for every morphism
 $t\colon T\to S$ of  algebraic spaces, with induced map $t^\prime$ on the product,
 $t^{-1}(\operatorname{FM}(K))=\operatorname{FM}(\mathbf{L}(t^\prime)^\ast K)$. -/
-theorem thm_fm_locus (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem thm_fm_locus (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : DbCoh _ K) :
     (IsOpen (FMLocus f₁ f₂ K) ∧
@@ -208,7 +205,7 @@ $E\in D_{\operatorname{qc}}(Y)$ pseudocoherent, the following are equivalent: (1
 (2) $E\otimes^{\mathbf{L}}\mathbf{L}f^\ast A\in D^b_{\operatorname{coh}}(Y)$ for all
 $A\in D^b_{\operatorname{coh}}(X)$ (3) $E$ is $f$-quasi-perfect. -/
 theorem thm_stacky_all_coincide {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
     (E : D B S hS Y) (hE : Dqc Y E) (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E) :
     List.TFAE
       [FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E,
@@ -233,7 +230,7 @@ $E\in D^-_{\operatorname{coh}}(Y_1 \times_{S} Y_2)$, the following are equivalen
 $p_1$-perfect (resp.\ $p_2$-perfect)
 (2) $\Phi_E (D^b_{\operatorname{coh}}(Y_1))\subseteq D^b_{\operatorname{coh}}(Y_2)$ (resp.\
 $\Phi_E (\operatorname{Perf}(Y_1))\subseteq \operatorname{Perf}(Y_2)$). -/
-theorem cor_preservation (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem cor_preservation (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) (E : D B S hS (Limits.pullback f₁ f₂)) (hE : DminusCoh _ E) :
     (FourierMukai.RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E ↔
         ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) ∧
@@ -260,30 +257,30 @@ $Y_1\times_S \operatorname{Spec}(k)$ (4) there exists a faithfully flat morphism
 Noetherian algebraic spaces such that the derived pullback of $K$ to $Y_1\times_S Y_2\times_S T$ is
 relatively perfect over $Y_1\times_S T$.  The analogous statement holds for $Y_2$ in place of
 $Y_1$. -/
-theorem introthm_base_change (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem introthm_base_change (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) :
     List.TFAE
       [IsRelPerfOverFst f₁ f₂ K,
-        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
             (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K),
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
             (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
-        ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
+        ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T ∧ IsFlatHom t ∧
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
             (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K)] ∧
     List.TFAE
       [IsRelPerfOverSnd f₁ f₂ K,
-        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
             (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K),
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
             (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
-        ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
+        ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T ∧ IsFlatHom t ∧
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
             (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K)] := by
@@ -307,7 +304,7 @@ type that represents any closed point $p\in |S|$ (3) for any closed point $p\in 
 representative $t\colon \operatorname{Spec}(k)\to S$ of $p$ such that
 $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp.\ an equivalence) on
 $D^b_{\operatorname{coh}}$. -/
-theorem introthm_descent_ascent (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem introthm_descent_ascent (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) (h₁ : IsRelPerfOverFst f₁ f₂ K)
     (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
@@ -339,7 +336,7 @@ Source statement: Let $f\colon Y \to X$ be an elliptic $X$-fibration.  Then
 $\Phi_{\mathcal{I}_{\Delta_f}}$ induces an autoequivalence of $D^b_{\operatorname{coh}}(Y)$ where
 $\mathcal{I}_{\Delta_f}$ is the ideal sheaf of the diagonal $\Delta_f\colon Y \to Y \times_X Y$. -/
 theorem thm_elliptic_fibration_autoequivalence {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEllipticFibration hZ f) :
+    (hf : IsEllipticFibration f) :
     IsEquivalenceOn (DbCoh Y) (DbCoh Y) (transformOver f f (idealSheaf f)) := by
   sorry
 
@@ -356,7 +353,7 @@ variable {S : Scheme.{u}} [IsIntegral S] {C : Scheme.{u}}
 /-- **Example 1.8** (`ex:generic_elliptic_fibration`): let `S` be a quasi-compact regular integral
 scheme of dimension one with generic point `η`, and `C` a smooth proper geometrically connected
 curve of genus one over `κ(η)`.  There is a proper flat morphism `f : Y ⟶ S` from a scheme of
-dimension two with generic fibre `C`.  For every site containing `S`, `Y` and `Spec ℤ`, the fibre at
+dimension two with generic fibre `C`.  For every site containing `S`, the fibre at
 `η` of the transform with kernel the ideal sheaf of the diagonal of `f` is an autoequivalence of
 `D_qc` and of $D^b_{\mathrm{coh}}$, and the Fourier–Mukai locus of this kernel is an open subset of
 `|S|` that contains `η` and all but finitely many closed points.
@@ -371,10 +368,10 @@ $\operatorname{FM}(\mathcal{I}_{\Delta_f})$ is an open subset of $|S|$ containin
 contains all but finitely many closed points of $S$. -/
 theorem ex_generic_elliptic_fibration [CompactSpace S] (hreg : AlgebraicGeometry.IsRegular S)
     (hdS : topologicalKrullDim S = 1) (hdC : topologicalKrullDim C = 1) (hg : genus c = 1) :
-    ∃ (Y : Scheme.{u}) (f : Y ⟶ S) (q : C ⟶ Y), IsProper f ∧ Flat f ∧
+    ∃ (Y : Scheme.{u}) (f : Y ⟶ S) (q : C ⟶ Y) (_ : IsProper f), Flat f ∧
       topologicalKrullDim Y = 2 ∧ IsPullback q c f (S.fromSpecResidueField (genericPoint S)) ∧
-      ∀ (B : BigFppfSite.{u}) (hBS : B.Contains S) (_ : B.Contains (⊤_ Scheme.{u}))
-        (hBY : B.Contains Y),
+      ∀ (B : BigFppfSite.{u}) (hBS : B.Contains S),
+        haveI hBY : B.Contains Y := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f hBS
         let X : BigFppfOver B S hBS := Over.mk (𝟙 (B.obj hBS))
         let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj hBS) : BigFppfOver B S hBS) ⟶
           schemeSpace X := schemeSpaceMap (Over.homMk ⟨f⟩ (Category.comp_id _))
@@ -399,8 +396,8 @@ contains all but finitely many closed points of $S$. -/
 theorem ex_generic_elliptic_fibration_locus [IsNoetherian S] (hdS : topologicalKrullDim S ≤ 1)
     (hdC : topologicalKrullDim C = 1) (hg : genus c = 1) {Y : Scheme.{u}} (f : Y ⟶ S) [IsProper f]
     [Flat f] {q : C ⟶ Y} (sq : IsPullback q c f (S.fromSpecResidueField (genericPoint S)))
-    {B : BigFppfSite.{u}} (hBS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hBY : B.Contains Y) :
+    {B : BigFppfSite.{u}} (hBS : B.Contains S) :
+    haveI hBY : B.Contains Y := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f hBS
     let X : BigFppfOver B S hBS := Over.mk (𝟙 (B.obj hBS))
     let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj hBS) : BigFppfOver B S hBS) ⟶
       schemeSpace X := schemeSpaceMap (Over.homMk ⟨f⟩ (Category.comp_id _))
@@ -431,9 +428,13 @@ theorem ex_generic_elliptic_fibration_integers {η : (⊤_ Scheme.{u} : Scheme.{
     [GeometricallyConnected c] (hdC : topologicalKrullDim C = 1) (hg : genus c = 1)
     {Y : Scheme.{u}} (f : Y ⟶ ⊤_ Scheme.{u}) [IsProper f] [Flat f] {q : C ⟶ Y}
     (sq : IsPullback q c f ((⊤_ Scheme.{u}).fromSpecResidueField η))
-    {B : BigFppfSite.{u}} (hZ : B.Contains (⊤_ Scheme.{u})) (hBY : B.Contains Y) :
-    let X : BigFppfOver B (⊤_ Scheme.{u}) hZ := Over.mk (𝟙 (B.obj hZ))
-    let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj hZ) : BigFppfOver B _ hZ) ⟶
+    {B : BigFppfSite.{u}} :
+    haveI hBY : B.Contains Y := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f
+      B.contains_terminal
+    let X : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal :=
+      Over.mk (𝟙 (B.obj B.contains_terminal))
+    let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj B.contains_terminal) :
+      BigFppfOver B _ B.contains_terminal) ⟶
       schemeSpace X := schemeSpaceMap (Over.homMk ⟨f⟩ (Category.comp_id _))
     {ℓ : ℕ | ℓ.Prime ∧ ¬ ∀ x : Representative (schemeSpace X), CharP x.carrier ℓ →
       IsEquivalenceOn (Dqc _) (Dqc _) (FourierMukai.IntegralTransform.fibreTransform F F x.hom
@@ -499,8 +500,8 @@ D_{\operatorname{qc}}(Y_1)\to D_{\operatorname{qc}}(Y_2)$ be an exact functor th
 coproducts.  The following are equivalent: (1) $\Phi$ is an equivalence (2) $\Phi$ restricts to an
 equivalence on $D^-_{\operatorname{coh}}$ (3) $\Phi$ restricts to an equivalence on
 $D^b_{\operatorname{coh}}$ (4) $\Phi$ restricts to an equivalence on $\operatorname{Perf}$. -/
-theorem rmk_equivalences_induced {Y₁ Y₂ : AlgebraicSpaces B S hS} (hY₁ : IsNoetherianSpace hZ Y₁)
-    (hY₂ : IsNoetherianSpace hZ Y₂)
+theorem rmk_equivalences_induced {Y₁ Y₂ : AlgebraicSpaces B S hS} (hY₁ : IsNoetherianSpace Y₁)
+    (hY₂ : IsNoetherianSpace Y₂)
     (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ] [Φ.IsTriangulated]
     (hΦ : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) Φ) :
     List.TFAE
@@ -524,7 +525,7 @@ $D_{\operatorname{qc}}$, $D_{\operatorname{coh}}^-$, $D_{\operatorname{coh}}^b$ 
 $\operatorname{Perf}$, then [...] $K$ is relatively perfect over each $Y_i$.  (In particular,
 $K\in D_{\operatorname{coh}}^b(Y_1\times_SY_2)$ by Remark 4.2 (1) [...].) -/
 theorem rem_rel_perfect_is_free {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DminusCoh _ K)
     (h : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) ∨
       IsEquivalenceOn (DminusCoh Y₁) (DminusCoh Y₂) (transformOver f₁ f₂ K) ∨
@@ -544,7 +545,7 @@ coherent cohomology.  Then $\operatorname{Supp}(E)$ coincides with the $p\in |X|
 $\mathbf{L}i^\ast E \not\cong 0$ where $i$ is a representative of $p$; in fact, this is independent
 of the representative. -/
 theorem lem_support_is_cohomological_for_finite_type_cohomology {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) (E : D B S hS X) (hE : Dqc X E)
+    (hX : IsNoetherianSpace X) (E : D B S hS X) (hE : Dqc X E)
     (hcoh : ∀ j : ℤ,
       coh X ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E)) :
     supp X E = {p | ∃ i : Representative X, i.Represents p ∧ ¬ IsZero ((pull i.hom).obj E)} ∧
@@ -619,7 +620,7 @@ theorem lem_internal_hom (adj : (Dqc X).ι ⊣ Q) (E : (Dqc X).FullSubcategory)
 inclusion `D_qc(X) ⥤ D(X)` has a right adjoint.  The source statement is quoted in
 `GL26.lem_internal_hom`. -/
 theorem lem_internal_hom_isLeftAdjoint (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : (Dqc X).ι.IsLeftAdjoint := by
+    (hXqs : IsQuasiSeparatedSpace X) : (Dqc X).ι.IsLeftAdjoint := by
   sorry
 
 end InternalHom
@@ -638,12 +639,12 @@ $\mathbf{R}f_\ast \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(L,f^\times 
 obtained by mapping the former under the coherator [...].  The latter is an isomorphism
 [Stacks, Tag 0E58] [...]. -/
 theorem remark_2_12 {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (hYqs : IsQuasiSeparatedSpace Y)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (L : (Dqc X).FullSubcategory) (K : (Dqc Y).FullSubcategory) :
-    IsIso (pushforwardQcHomTrace hZ f hXqc hXqs hYqs adjX adjY L K) := by
+    IsIso (pushforwardQcHomTrace f hXqc hXqs hYqs adjX adjY L K) := by
   sorry
 
 /-- **Remark 2.12**, the first map: let `f` be the structure morphism of the affine line
@@ -656,13 +657,16 @@ quasi-separated, the base is quasi-separated, and the structure sheaves lie in `
 
 Source statement: The latter is an isomorphism [Stacks, Tag 0E58], but the former is not an
 isomorphism in general [Stacks, Tag 0GEU]. -/
-theorem remark_2_12_first_map (hZ : B.Contains (⊤_ Scheme.{u})) :
-    ∃ (hXqc : IsQuasiCompactSpace B _ hZ (affineLineAlgebraicSpace B _ hZ).1)
-      (hXqs : IsAbsolutelyQuasiSeparated B _ hZ hZ (affineLineAlgebraicSpace B _ hZ).1)
-      (hYqs : IsAbsolutelyQuasiSeparated B _ hZ hZ (affineBaseSpace B _ hZ).1)
-      (hL : Dqc (affineLineAlgebraicSpace B _ hZ) (IntegralTransform.structureObj _))
-      (hK : Dqc (affineBaseSpace B _ hZ) (IntegralTransform.structureObj _)),
-      ¬ IsIso (smallEtalePushforwardTrace hZ (affineLineMap B _ hZ) hXqc hXqs hYqs
+theorem remark_2_12_first_map :
+    ∃ (hXqc : IsQuasiCompactSpace B _ B.contains_terminal
+      (affineLineAlgebraicSpace B _ B.contains_terminal).1)
+      (hXqs : IsQuasiSeparatedSpace (affineLineAlgebraicSpace B _ B.contains_terminal))
+      (hYqs : IsQuasiSeparatedSpace (affineBaseSpace B _ B.contains_terminal))
+      (hL : Dqc (affineLineAlgebraicSpace B _ B.contains_terminal)
+        (IntegralTransform.structureObj _))
+      (hK : Dqc (affineBaseSpace B _ B.contains_terminal) (IntegralTransform.structureObj _)),
+      ¬ IsIso (smallEtalePushforwardTrace B.contains_terminal
+        (affineLineMap B _ B.contains_terminal) hXqc hXqs hYqs
         ⟨_, hL⟩ ⟨_, hK⟩) := by
   sorry
 
@@ -684,7 +688,7 @@ Source statement: Let $\operatorname{Sp}$ be the category of quasi-compact quasi
 spaces over a base scheme (e.g.\ $\mathbb{Z}$). For each $X\in \operatorname{Sp}$, set $X^\ast =
 X_\ast = D_{\operatorname{qc}}(X)$, which is a closed $\Delta$-category with product $\otimes$ and
 internal Hom $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)$. -/
-theorem lem_spacey_Lipman_Hashimoto_closed (X : Sp B S hS hZ) :
+theorem lem_spacey_Lipman_Hashimoto_closed (X : Sp B S hS) :
     (Dqc X.obj).IsTriangulated ∧
       letI := monoidalDqc X.obj
       letI := tensorQcCommShift₂ (X := X.obj)
@@ -712,32 +716,32 @@ $c_{f,g}$ be respectively as in [Stacks, Tags 0D6D and 0D6E]. In the sense of [L
 this defines an adjoint pair $({}^\ast,{}_\ast)$ of monoidal $\Delta$-pseudofunctors on
 $\operatorname{Sp}$. -/
 theorem lem_spacey_Lipman_Hashimoto_pseudofunctors :
-    (∀ {W X Y Z : Sp B S hS hZ} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z),
+    (∀ {W X Y Z : Sp B S hS} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z),
       (pullCompQc (a ≫ b) c).hom ≫ whiskerLeft (pullQc c.hom) (pullCompQc a b).hom =
         eqToHom (by rw [Category.assoc]) ≫ (pullCompQc a (b ≫ c)).hom ≫
           whiskerRight (pullCompQc b c).hom (pullQc a.hom) ≫
             (Functor.associator (pullQc c.hom) (pullQc b.hom) (pullQc a.hom)).hom) ∧
-      (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y),
+      (∀ {X Y : Sp B S hS} (f : X ⟶ Y),
         (pullCompQc (𝟙 X) f).hom ≫ whiskerLeft (pullQc f.hom) (pullIdQc X).hom =
           eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pullQc f.hom)).inv) ∧
-      (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y),
+      (∀ {X Y : Sp B S hS} (f : X ⟶ Y),
         (pullCompQc f (𝟙 Y)).hom ≫ whiskerRight (pullIdQc Y).hom (pullQc f.hom) =
           eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pullQc f.hom)).inv) ∧
-      (∀ {W X Y Z : Sp B S hS hZ} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z),
+      (∀ {W X Y Z : Sp B S hS} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z),
         (pushCompQc (a ≫ b) c).hom ≫ whiskerRight (pushCompQc a b).hom (pushSp c) ≫
             (Functor.associator (pushSp a) (pushSp b) (pushSp c)).hom =
           eqToHom (by rw [Category.assoc]) ≫ (pushCompQc a (b ≫ c)).hom ≫
             whiskerLeft (pushSp a) (pushCompQc b c).hom) ∧
-      (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y),
+      (∀ {X Y : Sp B S hS} (f : X ⟶ Y),
         (pushCompQc (𝟙 X) f).hom ≫ whiskerRight (pushIdQc X).hom (pushSp f) =
           eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (pushSp f)).inv) ∧
-      (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y),
+      (∀ {X Y : Sp B S hS} (f : X ⟶ Y),
         (pushCompQc f (𝟙 Y)).hom ≫ whiskerLeft (pushSp f) (pushIdQc Y).hom =
           eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (pushSp f)).inv) ∧
-      (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+      (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
         conjugateEquiv ((adjQc g).comp (adjQc f)) (adjQc (f ≫ g)) (pullCompQc f g).hom =
           (pushCompQc f g).inv) ∧
-      ∀ X : Sp B S hS hZ,
+      ∀ X : Sp B S hS,
         conjugateEquiv Adjunction.id (adjQc (𝟙 X)) (pullIdQc X).hom = (pushIdQc X).inv := by
   sorry
 
@@ -748,12 +752,12 @@ attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheaf
 `d_{f,g}` and `c_{f,g}` and the two unit isomorphisms commute with the shifts.  The source statement
 is quoted at `lem_spacey_Lipman_Hashimoto_pseudofunctors`. -/
 theorem lem_spacey_Lipman_Hashimoto_triangulated :
-    (∀ X : Sp B S hS hZ, (Dqc X.obj).IsTriangulated) ∧
-      (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y), (pullQc f.hom).IsTriangulated ∧
+    (∀ X : Sp B S hS, (Dqc X.obj).IsTriangulated) ∧
+      (∀ {X Y : Sp B S hS} (f : X ⟶ Y), (pullQc f.hom).IsTriangulated ∧
         (pushSp f).IsTriangulated ∧ (adjQc f).CommShift ℤ) ∧
-      (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+      (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
         NatTrans.CommShift (pullCompQc f g).hom ℤ ∧ NatTrans.CommShift (pushCompQc f g).hom ℤ) ∧
-      ∀ X : Sp B S hS hZ,
+      ∀ X : Sp B S hS,
         NatTrans.CommShift (pullIdQc X).hom ℤ ∧ NatTrans.CommShift (pushIdQc X).hom ℤ := by
   sorry
 
@@ -764,20 +768,20 @@ its right adjoint, whose structure morphism is the relative cup product (Stacks 
 adjunctions `Lf^* ⊣ Rf_*`, the isomorphisms `d_{f,g}` and `c_{f,g}` and the two unit isomorphisms
 are monoidal. The source statement is quoted at `lem_spacey_Lipman_Hashimoto_pseudofunctors`. -/
 theorem lem_spacey_Lipman_Hashimoto_monoidal :
-    letI (X : Sp B S hS hZ) := monoidalDqc X.obj
-    letI (X : Sp B S hS hZ) := (symmetricDqc X.obj).toBraidedCategory
-    letI {X Y : Sp B S hS hZ} (f : X ⟶ Y) := pullQcMonoidal f.hom
-    letI {X Y : Sp B S hS hZ} (f : X ⟶ Y) := (adjQc f).rightAdjointLaxMonoidal
-    (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y) (E F : (Dqc Y.obj).FullSubcategory),
+    letI (X : Sp B S hS) := monoidalDqc X.obj
+    letI (X : Sp B S hS) := (symmetricDqc X.obj).toBraidedCategory
+    letI {X Y : Sp B S hS} (f : X ⟶ Y) := pullQcMonoidal f.hom
+    letI {X Y : Sp B S hS} (f : X ⟶ Y) := (adjQc f).rightAdjointLaxMonoidal
+    (∀ {X Y : Sp B S hS} (f : X ⟶ Y) (E F : (Dqc Y.obj).FullSubcategory),
       (OplaxMonoidal.δ (pullQc f.hom) E F).hom =
           (smallEtaleDerivedPullbackTensorIso f.hom).hom.app (E.obj, F.obj) ∧
         LaxMonoidal.μ (pullQc f.hom) E F ≫ (pullQc f.hom).map (β_ E F).hom =
           (β_ ((pullQc f.hom).obj E) ((pullQc f.hom).obj F)).hom ≫
             LaxMonoidal.μ (pullQc f.hom) F E) ∧
-      (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y), (adjQc f).IsMonoidal) ∧
-      (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+      (∀ {X Y : Sp B S hS} (f : X ⟶ Y), (adjQc f).IsMonoidal) ∧
+      (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
         NatTrans.IsMonoidal (pullCompQc f g).hom ∧ NatTrans.IsMonoidal (pushCompQc f g).hom) ∧
-      ∀ X : Sp B S hS hZ,
+      ∀ X : Sp B S hS,
         NatTrans.IsMonoidal (pullIdQc X).hom ∧ NatTrans.IsMonoidal (pushIdQc X).hom := by
   sorry
 
@@ -831,8 +835,8 @@ theorem lem_zero_object_via_covers_homology {X Y : AlgebraicSpaces B S hS} (f : 
 section PullbackOfInternalHom
 
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hXqc : IsQuasiCompactSpace B S hS X.1)
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hXqs : IsQuasiSeparatedSpace X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+  (hYqs : IsQuasiSeparatedSpace Y)
   {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
   {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
   (E G : (Dqc X).FullSubcategory)
@@ -878,7 +882,8 @@ differentials, so that its cohomology in degree `-1` vanishes. Hence the canonic
 `Li^*𝐑𝓗om(E, F) ⟶ 𝐑𝓗om(Li^*E, Li^*F)` of Lemma 2.16 is not an isomorphism, whichever right adjoints
 of the inclusions of `D_qc(X)` and `D_qc(Spec k)` the internal Homs are formed with.
 
-The site is any one that contains $\mathrm{Spec}(A)$ and $\mathrm{Spec}(k)$; as `X` is the base
+The site is any one that contains $\mathrm{Spec}(A)$, and hence $\mathrm{Spec}(k)$
+(`AlgebraicGeometry.BigFppfSite.contains_spec_of_cardinalMk_le`); as `X` is the base
 scheme, `i` is the only morphism between the two spaces.  `E` and `F` have quasi-coherent
 cohomology, so `hE` and `hF` always hold.
 
@@ -955,7 +960,7 @@ quasi-separated algebraic space `X` is quasi-affine.
 Source statement: Let $X$ be a quasi-separated algebraic space.  Then every morphism to $X$ from a
 quasi-affine scheme is quasi-affine. -/
 theorem lem_quasi_affine_diagonal {X : AlgebraicSpaces B S hS}
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (U : BigFppfOver B S hS)
+    (hX : IsQuasiSeparatedSpace X) (U : BigFppfOver B S hS)
     (hU : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U))
     (f : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) : AlgebraicSpace.IsQuasiAffineHom f := by
   sorry
@@ -972,7 +977,7 @@ $\rho(f,g) \colon (g \circ f)^! \to f^! \circ g^!$ is an isomorphism if (1) `f` 
 tor-dimension, (2) `g` is proper, or (3) `g ∘ f` is proper, and (4) it is one on
 $D^+_{\mathrm{qc}}(X)$.
 
-$\rho(f,g)$ is the map of [Nee23, Theorem 1.8 (iii)], written out in `rhoOfIso`.  It uses the
+$\rho(f,g)$ is the map of [Nee23, Theorem 1.8.6], written out in `rhoOfIso`.  It uses the
 isomorphism $e \colon i^\times \cong \mathbf{L}i^*$ of the open and closed immersion `i` of the
 datum; `e` is unique with $e_G \circ \epsilon = \mathbf{L}i^*(\mathrm{tr}_G)$, for the counit
 $\epsilon$ of $\mathbf{L}i^* \dashv \mathbf{R}i_*$, which is invertible, and the trace
@@ -984,11 +989,11 @@ $\rho(f,g)\colon (g \circ f)^! \to f^! \circ g^!$ is an isomorphism if one of th
 (1) $f$ is of finite tor-dimension (e.g.\ flat) (2) $g$ is proper (3) $g\circ f$ is proper (4) We
 restrict to the subcategory $D^+_{\operatorname{qc}}(X)$. -/
 theorem lem_neeman186 {X Y Z : AlgebraicSpaces B S hS} (f : Z ⟶ Y) (g : Y ⟶ X)
-    (hZN : IsNoetherianSpace hZ Z) (hYN : IsNoetherianSpace hZ Y) (hXN : IsNoetherianSpace hZ X)
+    (hZN : IsNoetherianSpace Z) (hYN : IsNoetherianSpace Y) (hXN : IsNoetherianSpace X)
     (hfs : IsSeparated B S hS f.hom) (hf : IsFinitePresentation B S hS f.hom)
     (hgs : IsSeparated B S hS g.hom) (hg : IsFinitePresentation B S hS g.hom) :
     Nonempty (RhoData f g) ∧ ∀ D : RhoData f g,
-      ∃ hi : IsQcqsHom hZ D.i,
+      ∃ hi : IsQcqsHom D.i,
         (∃! e : upperTimes D.i hi ≅ pullQc D.i, ∀ G,
           (pullPushAdj D.i).counit.app ((upperTimes D.i hi).obj G).obj ≫ (e.hom.app G).hom =
             (pull D.i).map ((upperTimesAdj D.i hi).counit.app G).hom) ∧
@@ -1008,8 +1013,8 @@ $f^\times \cong f^!$ on $D_{\mathrm{qc}}$, with $f^!$ the functor of that compac
 Source statement: Let $f\colon Y \to X$ be a $1$-morphism in
 $(\operatorname{Sp}/S)_{Noeth,sep,fp}$.  If $f$ is proper, then there exists a natural isomorphism
 $f^\times \to f^!$ on $D_{\operatorname{qc}}$. -/
-theorem lem_neeman187 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
-    (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f)
+theorem lem_neeman187 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
+    (hX : IsNoetherianSpace X) (hfp : IsProperHom f)
     (c : FourierMukai.Duality.Compactification f) :
     Nonempty (upperTimes f hf ≅ upperShriek c hX.1 hX.2.1) := by
   sorry
@@ -1034,8 +1039,8 @@ $\mathbf{L}u^\ast g^\times E \to f^\times \mathbf{L} v^\ast E$ is an isomorphism
 following conditions holds: (1) $f$ is of finite tor-dimension and $E\in D_{\operatorname{qc}}(Z)$
 (2) We restrict to the subcategory $D^+_{\operatorname{qc}}(Z)$. -/
 theorem lem_neeman188 {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z}
-    {v : Y ⟶ Z} (sq : IsPullback u f g v) (hWN : IsNoetherianSpace hZ W)
-    (hXN : IsNoetherianSpace hZ X) (hYN : IsNoetherianSpace hZ Y) (hZN : IsNoetherianSpace hZ Z)
+    {v : Y ⟶ Z} (sq : IsPullback u f g v) (hWN : IsNoetherianSpace W)
+    (hXN : IsNoetherianSpace X) (hYN : IsNoetherianSpace Y) (hZN : IsNoetherianSpace Z)
     (hv : IsFlatHom v) :
     (IsFlatHom u →
       IsSeparated B S hS u.hom → IsFinitePresentation B S hS u.hom →
@@ -1045,7 +1050,7 @@ theorem lem_neeman188 {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W �
       ∀ c : FourierMukai.Duality.Compactification g,
         (HasGlobalFiniteTorDimension f → IsIso (shriekBaseChange sq c hZN hYN hv)) ∧
           ∀ E, DplusQc Z E.obj → IsIso ((shriekBaseChange sq c hZN hYN hv).app E)) ∧
-      (IsProperHom g → ∀ hg : IsQcqsHom hZ g,
+      (IsProperHom g → ∀ hg : IsQcqsHom g,
         (HasGlobalFiniteTorDimension f → IsIso (upperTimesBaseChange sq hg hYN.1 hYN.2.1 hv)) ∧
           ∀ E, DplusQc Z E.obj → IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hv).app E)) := by
   sorry
@@ -1070,9 +1075,9 @@ $(\operatorname{Sp}/S)_{Noeth,sep,fp}$, there exists a bifunctorial morphism $\s
 \mathbf{L}f^\ast E \otimes^{\mathbf{L}} f^! G \to f^! (E\otimes^{\mathbf{L}} G)$.  If $E$ is
 perfect, then $\sigma(f,E,G)$ is an isomorphism.  If $f$ is of finite tor-dimension (e.g.\ flat),
 then $\sigma(f,E,G)$ is an isomorphism. -/
-theorem lem_neeman189 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f) :
+theorem lem_neeman189 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f) :
     (∀ E G, Perf X E.obj → IsIso ((chiNat f hf).app (E, G))) ∧
-      ((hYN : IsNoetherianSpace hZ Y) → (hXN : IsNoetherianSpace hZ X) →
+      ((hYN : IsNoetherianSpace Y) → (hXN : IsNoetherianSpace X) →
         IsSeparated B S hS f.hom → IsFinitePresentation B S hS f.hom →
           ∀ c : FourierMukai.Duality.Compactification f,
           (∀ E G, Perf X E.obj → IsIso ((sigmaNat c hXN.1 hXN.2.1).app (E, G))) ∧
@@ -1117,7 +1122,7 @@ Source statement: Let $S$ be a Noetherian algebraic space.  Fourier--Mukai partn
 equivalence relation on the class of proper flat morphisms of Noetherian algebraic spaces over
 $S$. -/
 theorem rem_FMP_is_equivalence_relation {S' : AlgebraicSpaces B S hS}
-    (hS' : IsNoetherianSpace hZ S') :
+    (hS' : IsNoetherianSpace S') :
     Equivalence fun p q : {p : Σ Y : AlgebraicSpaces B S hS, Y ⟶ S' //
       IsProperHom p.2 ∧ IsFlatHom p.2} ↦ Openness.AreFourierMukaiPartners p.1.2 q.1.2 := by
   sorry
@@ -1132,7 +1137,7 @@ Source statement: Let $X$ be a quasi-separated algebraic space.  Then
 $\mathbf{R}i_\ast E\in D^b_{\operatorname{qc}}(X)$ for all
 $E\in D^b_{\operatorname{qc}}(\operatorname{Spec}(k))$ where $i\colon \operatorname{Spec}(k) \to X$
 represents some $p\in |X|$. -/
-theorem lem_23 {X : AlgebraicSpaces B S hS} (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem lem_23 {X : AlgebraicSpaces B S hS} (hX : IsQuasiSeparatedSpace X)
     (i : Representative X) (E : D B S hS i.space) (hE : Dbqc i.space E) :
     Dbqc X ((push i.hom).obj E) := by
   sorry
@@ -1147,8 +1152,8 @@ $\mathbf{R}f_\ast\colon D_{\operatorname{qc}}(Y) \to D_{\operatorname{qc}}(X)$ i
 (i.e.\ $\mathbf{R}f_\ast E \cong 0$ implies $E\cong 0$). -/
 theorem lem_quasi_affine_is_conservative {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : AlgebraicSpace.IsQuasiAffineHom f) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : D B S hS Y) (hE : Dqc Y E)
+    (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqs : IsQuasiSeparatedSpace X) (E : D B S hS Y) (hE : Dqc Y E)
     (h : IsZero ((push f).obj E)) : IsZero E := by
   sorry
 
@@ -1163,7 +1168,7 @@ $E\in D_{\operatorname{qc}}(X)$ satisfies
 $E\otimes^{\mathbf{L}} \mathbf{R} i_\ast \mathcal{O}_{\operatorname{Spec}(k)}
 \in D^b_{\operatorname{qc}}(X)$, then
 $\mathbf{L}i^\ast E\in D^b_{\operatorname{qc}}(\operatorname{Spec}(k))$. -/
-theorem lem_34 {X : AlgebraicSpaces B S hS} (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem lem_34 {X : AlgebraicSpaces B S hS} (hX : IsQuasiSeparatedSpace X)
     (i : Representative X) (E : D B S hS X) (hE : Dqc X E)
     (h : Dbqc X (tensorObj E ((push i.hom).obj (IntegralTransform.structureObj i.space)))) :
     Dbqc i.space ((pull i.hom).obj E) := by
@@ -1182,7 +1187,7 @@ $i\colon \operatorname{Spec}(k) \to X$ that represents any $p\in |X|$, then
 $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,A)\in D^b_{\operatorname{qc}}(X)$ for all
 $A\in D^b_{\operatorname{qc}}(X)$. -/
 theorem lem_45 {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : (Dqc X).FullSubcategory)
+    (hXqs : IsQuasiSeparatedSpace X) (E : (Dqc X).FullSubcategory)
     (hE : Dbqc X E.obj) (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent X E.obj)
     {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adjR : tensorQcRight E ⊣ R)
     (h : ∀ i : Representative X, Dbqc i.space ((pull i.hom).obj E.obj))
@@ -1198,7 +1203,7 @@ Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space.  T
 perfect if, and only if, there exists an \'{e}tale presentation $s\colon U \to X$ such that
 $\mathbf{L}s^\ast E$ is perfect in $D(U)$. -/
 theorem lem_perf_pullback_characterize {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E : D B S hS X) :
     Perf X E ↔
       ∃ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
@@ -1231,7 +1236,7 @@ $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E, \mathbf{R} i_\ast
 \mathcal{O}_{\operatorname{Spec}(k)})\in D^b_{\operatorname{qc}}(X)$ for any $p\in |X|$ and for
 $i\colon \operatorname{Spec}(k) \to X$ that represents $p$, then $E$ is perfect. -/
 theorem lem_61 {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : (Dqc X).FullSubcategory)
+    (hXqs : IsQuasiSeparatedSpace X) (E : (Dqc X).FullSubcategory)
     (hE : Dbqc X E.obj) (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent X E.obj)
     {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adjR : tensorQcRight E ⊣ R)
     (h : ∀ (i : Representative X)
@@ -1289,7 +1294,7 @@ $i\colon \operatorname{Spec}(k) \to X$ that represents $p$
 $t\colon \operatorname{Spec}(L) \to X$ that represents a $q\in |X|$ which is a generalization of $p$
 (i.e.\ $p\in \overline{\{q\}}$). -/
 theorem lem_pullback_is_perfect_iff_closed_pt {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (p : Pts X) (E : D B S hS X)
     (hE : Dbqc X E) (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent X E) :
     (∃ i : Representative X, i.Represents p ∧ DbCoh i.space ((pull i.hom).obj E)) ↔
@@ -1320,7 +1325,7 @@ $A\in D^b_{\operatorname{qc}}(X)$ (9) $\operatorname{\mathbf{R}\mathcal{H}\! \ma
 \mathbf{R} i_\ast \mathcal{O}_{\operatorname{Spec}(k)})\in D^b_{\operatorname{qc}}(X)$ for all
 $i\colon \operatorname{Spec}(k) \to X$ that represents any $p\in |X|$. -/
 theorem prop_perfectness {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : (Dqc X).FullSubcategory)
+    (hXqs : IsQuasiSeparatedSpace X) (E : (Dqc X).FullSubcategory)
     (hE : Dbqc X E.obj) (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent X E.obj)
     {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adjR : tensorQcRight E ⊣ R) :
     List.TFAE
@@ -1362,7 +1367,7 @@ Source statement: Lastly, let $f\colon Y \to X$ be a flat surjective morphism of
 algebraic spaces and $E\in D_{\operatorname{qc}}(X)$.  If
 $\mathbf{L}f^\ast E\in \operatorname{Perf}(Y)$, then $E\in \operatorname{Perf}(X)$. -/
 theorem prop_perfectness_descent {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsFlatHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsFlatHom f)
     (hs : IsSurjective B S hS f.hom) (E : D B S hS X) (hE : Dqc X E)
     (h : Perf Y ((pull f).obj E)) : Perf X E := by
   sorry
@@ -1438,8 +1443,8 @@ Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of quasi-comp
 algebraic spaces.  If $E\in D_{\operatorname{qc}}(Y)$ satisfies
 $\mathbf{R}f_\ast E \in D^b_{\operatorname{qc}}(X)$, then $E\in D^b_{\operatorname{qc}}(Y)$. -/
 theorem lem_quasi_affine_reflects_boundedness {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hf : FourierMukai.AlgebraicSpace.IsQuasiAffineHom f) (E : D B S hS Y)
     (hE : Dqc Y E) (hE' : Dbqc X ((push f).obj E)) :
     Dbqc Y E := by
@@ -1458,9 +1463,9 @@ $E\in D_{\operatorname{qc}}(Y)$ is $f$-perfect, then $\mathbf{L}(s^\prime)^\ast 
 $f^\prime$-perfect. -/
 theorem prop_relative_perfect_smooth_locality_ascent {X Y U W : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (s : U ⟶ X) {s' : W ⟶ Y} {f' : W ⟶ U} (sq : IsPullback s' f' f s)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsQuasiSeparatedSpace U)
     (hs : IsFlatHom s) (hs' : FourierMukai.AlgebraicSpace.IsQuasiAffineHom s) (E : D B S hS Y)
     (hE : FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E) :
       FourierMukai.RelativelyPerfect.IsRelativelyPerfect f' ((pull s').obj E) := by
@@ -1493,7 +1498,7 @@ quasi-separated and $Y$ quasi-compact.  Choose $E\in D_{\operatorname{qc}}(Y)$. 
 $\mathbf{L}q^\ast E$ is $g$-perfect for every commutative diagram [...] where $p$ and $q$ are flat
 surjective morphisms from quasi-compact quasi-separated schemes.  Then $E$ is $f$-perfect. -/
 theorem cor_smooth_locally_f_perfect_implies_f_perfect {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (E : D B S hS Y) (hE : Dqc Y E)
     (h : ∀ (U V : BigFppfOver B S hS) (p : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X)
       (q : AlgebraicGeometry.yonedaSpace B S hS V ⟶ Y)
@@ -1522,7 +1527,7 @@ for every commutative diagram [...] where $p$ and $q$ are \'{e}tale surjective m
 quasi-compact quasi-separated schemes.  Moreover, for $X$ as above, the `if' direction holds for any
 morphism $f\colon Y \to X$ of algebraic spaces with $Y$ quasi-compact. -/
 theorem thm_relative_perf_iff_smooth_locally {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E : D B S hS Y) (hE : Dqc Y E) :
     letI étaleLocally : Prop :=
       ∀ (U V : BigFppfOver B S hS) (p : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X)
@@ -1570,13 +1575,13 @@ for all $P\in D^b_{\operatorname{qc}}(X)$.  Lastly, if $f^\times \mathcal{O}_X$ 
 cohomology and $Y$ is Noetherian, then $\operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(E,
 f^\times \mathcal{O}_X)$ is pseudocoherent (and hence, is in $D^b_{\operatorname{coh}}(Y)$). -/
 theorem lem_quasi_perfect_bounded {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : D B S hS Y)
+    (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : D B S hS Y)
     (hE : IsQuasiPerfect f E) :
     (∀ Q : D B S hS Y, Perf Y Q → IsQuasiPerfect f (tensorObj E Q)) ∧
       (FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E →
         (∀ P : (Dqc X).FullSubcategory, Dbqc X P.obj →
           Dbqc Y (sheafHomObj E ((upperTimes f hf).obj P).obj)) ∧
-        (IsNoetherianSpace hZ Y →
+        (IsNoetherianSpace Y →
           DerivedCategoryB.derivedCategoryB (coh Y)
             ((upperTimes f hf).obj (structureQcObj X)).obj →
           FourierMukai.AlgebraicSpace.IsPseudoCoherent Y
@@ -1596,9 +1601,9 @@ $D_{\operatorname{qc}}(Y_1\times_{S} Y_2)$ is compactly generated by
 $\mathbf{L}g_1^\ast P_1 \otimes^{\mathbf{L}} \mathbf{L}g_2^\ast P_2$ where
 $g_i\colon Y_1\times_{S} Y_2 \to Y_i$ are the natural projections. -/
 theorem lem_neeman2023cor5_10 {T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T)
-    (hTqc : IsQuasiCompactSpace B S hS T.1) (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1)
-    (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₁.1)
-    (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₂.1)
+    (hTqc : IsQuasiCompactSpace B S hS T.1) (hTqs : IsQuasiSeparatedSpace T)
+    (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsQuasiSeparatedSpace Y₁)
+    (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsQuasiSeparatedSpace Y₂)
     (P₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₁.1 Y₁.2)
     (P₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₂.1 Y₂.2)
     (hP₁ : IsCompactGeneratorQc P₁) (hP₂ : IsCompactGeneratorQc P₂) :
@@ -1619,9 +1624,9 @@ $p_2$-quasi-perfect (2)
 $\Phi_E (\operatorname{Perf}(Y_1))\subseteq \operatorname{Perf}(Y_2)$. -/
 theorem prop_preservation_of_perfect {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (hS'qc : IsQuasiCompactSpace B S hS S'.1)
-    (hS'qs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1)
-    (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₁.1)
-    (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₂.1)
+    (hS'qs : IsQuasiSeparatedSpace S')
+    (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsQuasiSeparatedSpace Y₁)
+    (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsQuasiSeparatedSpace Y₂)
     (E : D B S hS (Limits.pullback f₁ f₂)) (hE : Dqc _ E) :
     IsQuasiPerfect (pullback.snd f₁ f₂) E ↔
       ∀ A : D B S hS Y₁, Perf Y₁ A → Perf Y₂ ((transformOver f₁ f₂ E).obj A) := by
@@ -1635,7 +1640,7 @@ Source statement: Let $f\colon Y\to X$ be a proper morphism of Noetherian algebr
 $E\in D_{\operatorname{qc}}(Y)$ be pseudocoherent.  If $E$ is $f$-perfect, then $E$ is
 $f$-quasi-perfect. -/
 theorem lem_f_perf_implies_perf_preserved {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
     (E : D B S hS Y) (hE : FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E)
     (hE' : FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E) :
     IsQuasiPerfect f E := by
@@ -1646,6 +1651,9 @@ open Polynomial in
 `Spec k` in the site.  For every morphism `f : Y ⟶ Spec k` of algebraic spaces, $\mathcal{O}_Y$ is
 `f`-perfect.  The structure morphism of the affine line over `k` is not proper, and the structure
 sheaf of the affine line is not quasi-perfect relative to it.
+
+The hypothesis `hA` follows from `hk`
+(`FourierMukai.RelativelyQuasiPerfect.contains_spec_polynomial`).
 
 Source statement: The two notions of $f$-perfect and $f$-quasi-perfectness do not coincide in
 general.  For example, any morphism to a field has structure sheaves being $f$-perfect.  However, if
@@ -1675,7 +1683,7 @@ Source statement: Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-sep
 spaces.  For any $E\in D_{\operatorname{qc}}(Y)$ and $P\in D_{\operatorname{qc}}(X)$, there exists
 an isomorphism $\mathbf{R}f_\ast \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (E ,f^\times P)
 \cong \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}( \mathbf{R}f_\ast E, P)$. -/
-theorem lem_neeman23lem5_3 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+theorem lem_neeman23lem5_3 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
     {H : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory}
     (adjE : tensorQcRight E ⊣ H) {H' : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
@@ -1693,7 +1701,7 @@ spaces.  Consider an $f$-quasi-perfect pseudocoherent complex $E$ on $Y$.  Then
 $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E, f^\times P)$ is $f$-quasi-perfect for all
 $P\in \operatorname{Perf}(X)$. -/
 theorem lem_Ballard_relative_perf_implies_dual_is_such {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
+    (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
     (hE : IsQuasiPerfect f E.obj) (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E.obj)
     {H : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ H)
     (P : (Dqc X).FullSubcategory) (hP : Perf X P.obj) :
@@ -1710,7 +1718,7 @@ spaces.  For any $E\in D_{\operatorname{qc}}(Y)$, $E$ is $f$-quasi-perfect if, a
 $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (E,f^\times (-))\colon
 D_{\operatorname{qc}}(X) \to D_{\operatorname{qc}}(Y)$ preserves small coproducts. -/
 theorem lem_f_quasi_perfect_via_small_coproducts {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
+    (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
     {H : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ H) :
     IsQuasiPerfect f E.obj ↔
       ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (upperTimes f hf ⋙ H) := by
@@ -1742,7 +1750,7 @@ $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (E,f^\times G) \otimes^{\mat
 \mathbf{L}f^\ast B \to \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (E, f^\times
 (G\otimes^{\mathbf{L}} B))$, which is natural in $G$ and $B$, is an isomorphism. -/
 theorem prop_stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
     (hE : IsQuasiPerfect f E.obj)
     {H : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQc E ⊣ H) :
@@ -1777,7 +1785,7 @@ spaces.  Let $P\in D_{\operatorname{qc}}(Y)$ be a compact generator.  Then
 $E\in D_{\operatorname{qc}}(Y)$ is the zero object if, and only if,
 $\mathbf{R}f_\ast (E\otimes^{\mathbf{L}} P)\cong 0$. -/
 theorem lem_zero_iff_pushforward_zero {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f)
+    (hf : IsQcqsHom f)
     (P : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hP : IsCompactGeneratorQc P)
     (E : D B S hS Y) (hE : Dqc Y E) :
     IsZero E ↔ IsZero ((push f).obj (tensorObj E (qcObj P))) := by
@@ -1792,7 +1800,7 @@ Source statement: Let $f\colon Y\to X$ be a separated finitely presented morphis
 algebraic spaces.  Then
 $f^! (D^+_{\operatorname{qc}}(X))\subseteq D^+_{\operatorname{qc}}(Y)$. -/
 theorem lem_upper_shriek_preserves_Dplusqc {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsSeparated B S hS f.hom)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsSeparated B S hS f.hom)
     (hf' : IsFinitePresentation B S hS f.hom) (c : FourierMukai.Duality.Compactification f)
     (E : (Dqc X).FullSubcategory) (hE : DplusQc X E.obj) :
     DplusQc Y ((upperShriek c hX.1 hX.2.1).obj E).obj := by
@@ -1806,7 +1814,7 @@ $D^+_{\mathrm{coh}}(Y)$.
 Source statement: Let $f\colon Y\to X$ be a separated finitely presented morphism of Noetherian
 algebraic spaces.  Then $f^! D^+_{\operatorname{coh}}(X)\subseteq D^+_{\operatorname{coh}}(Y)$. -/
 theorem lem_upper_shriek_coherent_cohomology {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsSeparated B S hS f.hom)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsSeparated B S hS f.hom)
     (hf' : IsFinitePresentation B S hS f.hom) (c : FourierMukai.Duality.Compactification f)
     (E : (Dqc X).FullSubcategory) (hE : AlgebraicSpace.DplusCoh X E.obj) :
     AlgebraicSpace.DplusCoh Y ((upperShriek c hX.1 hX.2.1).obj E).obj := by
@@ -1830,7 +1838,7 @@ $\nu\colon E \to \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}
 (\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (E,f^\times \mathcal{O}_{X}) , f^\times
 \mathcal{O}_{X})$ is an isomorphism. -/
 theorem prop_ballard_quasi_perfect_involution {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f) (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
+    (hf : IsQcqsHom f) (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
     {H H' : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ H)
     (adjH : tensorQcRight (H.obj ((upperTimes f hf).obj (structureQcObj X))) ⊣ H')
     (ν : E ⟶ H'.obj ((upperTimes f hf).obj (structureQcObj X)))
@@ -1849,7 +1857,7 @@ morphism $E \to H'(\omega)$ is an isomorphism.
 
 Source statement: A variation of Proposition 5.16 for $f^!$ is proved in Lemma 8.5. -/
 theorem remark_5_17 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
     (c : FourierMukai.Duality.Compactification f) (E : (Dqc Y).FullSubcategory)
     (hE : FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E.obj)
     (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E.obj)
@@ -1873,7 +1881,7 @@ exists an adjunction $\mathbf{R} f_\ast ( (-) \otimes^{\mathbf{L}}
 D_{\operatorname{qc}}(Y) \leftrightarrows D_{\operatorname{qc}}(X)\colon E \otimes^{\mathbf{L}}
 \mathbf{L}f^\ast (-)$. -/
 theorem thm_adjoint_dqc_for_f_quasi_perfect {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
+    (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) (E : (Dqc Y).FullSubcategory)
     (hE : IsQuasiPerfect f E.obj) (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E.obj)
     {H : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ H) :
     Nonempty (tensorQcRight (H.obj ((upperTimes f hf).obj (structureQcObj X))) ⋙
@@ -1899,7 +1907,7 @@ equivalent: (1) $E\in D^+_{\operatorname{qc},Z}(X)$ (2) there exists $i\geq 0$ s
 $\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$.  A similar argument holds for objects in
 $D^-_{\operatorname{qc}}(X)$ where we take $[-t]$. -/
 theorem lem_boundedness_via_coaisle {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     (∀ Z : Set (Pts X), IsClosed Z → _root_.IsCompact Zᶜ →
       ∀ G E : (quasicoherentDerivedSupportedOn X Z).FullSubcategory,
         IsCompactObject.{u} G → IsZeroDetecting G →
@@ -1922,10 +1930,10 @@ $f$-quasi-perfect.  In such a case, $E$ has bounded cohomology.  Moreover, if $f
 any morphism of quasi-compact quasi-separated algebraic spaces and $E\in D_{\operatorname{qc}}(Y)$
 is pseudocoherent, bounded above, and $f$-quasi-perfect, then $E$ is $f$-perfect. -/
 theorem prop_stacky_all_coincide {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (E : D B S hS Y) :
-    (IsNoetherianSpace hZ X → IsNoetherianSpace hZ Y → IsProperHom f → DminusCoh Y E →
+    (IsNoetherianSpace X → IsNoetherianSpace Y → IsProperHom f → DminusCoh Y E →
         (FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E ↔ IsQuasiPerfect f E) ∧
           (FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E → DbCoh Y E)) ∧
-      (IsQcqsHom hZ f → IsQuasiCompactSpace B S hS X.1 → Dqc Y E →
+      (IsQcqsHom f → IsQuasiCompactSpace B S hS X.1 → Dqc Y E →
         FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E →
         (∃ b : ℤ, E.IsLE b) → IsQuasiPerfect f E →
           FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E) := by
@@ -1945,7 +1953,7 @@ Source statement: Let $f_i\colon Y_i\to S$ be proper morphisms of Noetherian alg
 $i=1,2$.  Let $K\in D_{\operatorname{coh}}^-(Y_1\times_SY_2)$.  If the Fourier--Mukai transform
 $\Phi_K\colon D_{\operatorname{qc}}(Y_1)\to D_{\operatorname{qc}}(Y_2)$ is an equivalence, then
 $K\in D_{\operatorname{coh}}^b(Y_1\times_SY_2)$. -/
-theorem rem_pseudocoherent_kernel_inducing_equiv_is_bounded (hS' : IsNoetherianSpace hZ S')
+theorem rem_pseudocoherent_kernel_inducing_equiv_is_bounded (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : DminusCoh _ K) (h : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K)) :
     DbCoh _ K := by
@@ -1961,7 +1969,7 @@ Source statement: Let $X$ be a Noetherian scheme.  Then $E\in D^b_{\operatorname
 perfect if, and only if, $E\otimes^{\mathbf{L}}\mathbf{R}i_\ast
 \mathcal{O}_{\operatorname{Spec}(\kappa(p))}\in D^b_{\operatorname{coh}}(X)$ for all morphisms
 $i\colon \operatorname{Spec}(\kappa(p)) \to X$ associated to a closed point $p\in X$. -/
-theorem lem_perfectness_via_coherence (hZ : B.Contains (⊤_ Scheme.{u})) (X : BigFppfOver B S hS)
+theorem lem_perfectness_via_coherence (X : BigFppfOver B S hS)
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj X)]
     (E : D B S hS (AlgebraicGeometry.yonedaSpace B S hS X))
     (hE : DbCoh _ E) :
@@ -1979,7 +1987,7 @@ Source statement: Let $X$ be a Noetherian algebraic space.  For any
 $E\in D^b_{\operatorname{coh}}(X)$, the collection of $p\in |X|$ such that $\mathbf{L}s^\ast E$ is
 perfect, where $s\colon \operatorname{Spec}(k)\to X$ is a representative of $p$, is open in
 $|X|$. -/
-theorem lem_perfect_locus_open {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+theorem lem_perfect_locus_open {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     (E : D B S hS X) (hE : DbCoh X E) :
     IsOpen {p : Pts X | ∃ s : Representative X, s.Represents p ∧
       Perf s.space ((pull s.hom).obj E)} := by
@@ -1996,7 +2004,7 @@ $p_i\colon Y_1 \times_{S} Y_2 \to Y_i$ the natural projections.  For any
 $E\in D_{\operatorname{qc}}(Y_1 \times_{S} Y_2)$ pseudocoherent, the following are equivalent: (1)
 $E$ is $p_1$-perfect (2)
 $\Phi_E (D^b_{\operatorname{coh}}(Y_1))\subseteq D^b_{\operatorname{coh}}(Y_2)$. -/
-theorem prop_preservation_of_dbcoh (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_preservation_of_dbcoh (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) (E : D B S hS (Limits.pullback f₁ f₂)) (hE : Dqc _ E)
     (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ E) :
     FourierMukai.RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E ↔
@@ -2025,16 +2033,16 @@ $D_{\operatorname{qc}}(Y_1\times_{S} T\times_{S} Y_2)$ are respectively compactl
 $\mathbf{L}t_1^\ast G_1$, $\mathbf{L}t_2^\ast G_2$, and
 $\mathbf{L}(t^\prime)^\ast (\mathbf{L}(p_1)^\ast G_1 \otimes^{\mathbf{L}}
 \mathbf{L}(p_2)^\ast G_2)$. -/
-theorem rmk_fm_cube_pullback (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+theorem rmk_fm_cube_pullback (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t) :
     (FourierMukai.AlgebraicSpace.IsQuasiAffineHom (pullback.fst f₁ t) ∧
       FourierMukai.AlgebraicSpace.IsQuasiAffineHom (pullback.fst f₂ t) ∧
         FourierMukai.AlgebraicSpace.IsQuasiAffineHom (cubeMap f₁ f₂ t)) ∧
-      (IsNoetherianSpace hZ Y₁ ∧ IsNoetherianSpace hZ Y₂ ∧
-        IsNoetherianSpace hZ (Limits.pullback f₁ f₂) ∧ IsNoetherianSpace hZ (Limits.pullback f₁ t) ∧
-        IsNoetherianSpace hZ (Limits.pullback f₂ t) ∧
-        IsNoetherianSpace hZ (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t))) ∧
+      (IsNoetherianSpace Y₁ ∧ IsNoetherianSpace Y₂ ∧
+        IsNoetherianSpace (Limits.pullback f₁ f₂) ∧ IsNoetherianSpace (Limits.pullback f₁ t) ∧
+        IsNoetherianSpace (Limits.pullback f₂ t) ∧
+        IsNoetherianSpace (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t))) ∧
       (∃ G₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₁.1 Y₁.2,
         IsCompactGeneratorQc G₁) ∧
       (∃ G₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₂.1 Y₂.2,
@@ -2108,7 +2116,7 @@ Source statement: Let $f\colon Y \to X$ be a proper morphism of Noetherian algeb
 a closed subset $Z\subseteq |Y|$.  Then $\mathbf{R}f_\ast D^b_{\operatorname{coh},Z}(Y) \subseteq
 D^b_{\operatorname{coh},f(Z)}(X)$. -/
 theorem lem_pushforward_coherent_support_is_image {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) (Z : Set (Pts Y)) (hZc : IsClosed Z)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (Z : Set (Pts Y)) (hZc : IsClosed Z)
     (E : D B S hS Y) (hE : AlgebraicSpace.DbCohSupported Y Z E) :
     AlgebraicSpace.DbCohSupported X (ptsMap f '' Z) ((push f).obj E) := by
   sorry
@@ -2159,7 +2167,7 @@ $K\in D^-_{\operatorname{coh}}(Y_1 \times_{S} Y_2)$.  If $K$ is relatively perfe
 (resp.\ over $Y_2$), then $\Phi_{\mathbf{L} (t^\prime)^\ast K}$ restricts to an exact functor on
 $D^b_{\operatorname{coh}}$ (resp.\ on $\operatorname{Perf}$). -/
 theorem lem_induced_dbcoh_perf_preservation_upon_pullback_with_t_affine
-    (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁)
+    (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DminusCoh _ K) :
@@ -2207,7 +2215,7 @@ is proper and flat and $f_2$ is proper). Let $K\in D^b_{\operatorname{coh}}(Y_1 
 $\mathbf{L}(t^\prime)^\ast K$ is relatively perfect over $Y_1 \times_{S} \operatorname{Spec}(k)$
 (resp.\ $Y_2 \times_{S} \operatorname{Spec}(k)$) for all morphisms $t\colon \operatorname{Spec}(k)
 \to S$ from a field, then $K$ is relatively perfect over $Y_1$ (resp.\ $Y_2$). -/
-theorem prop_reflecting_bounded_pseudocoherence_perfectness2 (hS' : IsNoetherianSpace hZ S')
+theorem prop_reflecting_bounded_pseudocoherence_perfectness2 (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : DbCoh _ K) :
     (IsFlatHom f₂ →
@@ -2234,7 +2242,7 @@ for every closed point $p\in |S|$ there exists a representative $t\colon \operat
 S$ of $p$ such that $\mathbf{L}(t^\prime)^\ast K$ is relatively perfect over $Y_1\times_{S}
 \operatorname{Spec}(k)$ (resp.\ $Y_2 \times_{S} \operatorname{Spec}(k)$), then $K$ is relatively
 perfect over $Y_1$ (resp.\ $Y_2$). -/
-theorem prop_reflecting_bounded_pseudocoherence_perfectness3 (hS' : IsNoetherianSpace hZ S')
+theorem prop_reflecting_bounded_pseudocoherence_perfectness3 (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : DbCoh _ K) :
     (IsFlatHom f₂ →
@@ -2277,12 +2285,12 @@ $t\colon \operatorname{Spec}(k)\to S$ representing $p$ (6) $\mathbf{L}(t^\prime)
 relatively perfect over $Y_1\times_{S} T$ (resp.\ $Y_2\times_{S} T$) for some faithfully flat
 morphism $t\colon T\to S$ of Noetherian algebraic spaces. -/
 theorem thm_bounded_pseudocoherence_perfectness_faithfully_flat_affine
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) :
     (IsFlatHom f₂ →
         List.TFAE
           [IsRelPerfOverFst f₁ f₂ K,
-            ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+            ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
               FourierMukai.AlgebraicSpace.IsQuasiAffineHom t → IsRelPerfOverFst (pullback.snd f₁ t)
                 (pullback.snd f₂ t)
                 (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K),
@@ -2295,13 +2303,13 @@ theorem thm_bounded_pseudocoherence_perfectness_faithfully_flat_affine
             ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
               IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
                 (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
-            ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
+            ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T ∧ IsFlatHom t ∧
               IsSurjective B S hS t.hom ∧ IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
                 (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K)]) ∧
       (IsFlatHom f₁ →
         List.TFAE
           [IsRelPerfOverSnd f₁ f₂ K,
-            ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+            ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
               FourierMukai.AlgebraicSpace.IsQuasiAffineHom t → IsRelPerfOverSnd (pullback.snd f₁ t)
                 (pullback.snd f₂ t)
                 (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K),
@@ -2314,7 +2322,7 @@ theorem thm_bounded_pseudocoherence_perfectness_faithfully_flat_affine
             ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
               IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
                 (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
-            ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
+            ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T ∧ IsFlatHom t ∧
               IsSurjective B S hS t.hom ∧ IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
                 (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K)]) := by
   sorry
@@ -2331,6 +2339,9 @@ of `|S|`.  If the point is none of the `p_n`, then $\mathbf{L}x^*K \cong \mathca
 either case $\mathbf{L}x^*K$ lies in $D^b_{\mathrm{coh}}$, and the base change along `x` of `K`, as
 a kernel on $S \times_S S$, is relatively perfect over both factors.  But `K` is not bounded below,
 and as a kernel it is relatively perfect over neither factor.
+
+The hypothesis `h𝔽` holds for every site, since the prime fields are finite
+(`AlgebraicGeometry.Space.contains_spec_of_countable`).
 
 Source statement: Set $S=\operatorname{Spec}(\mathbb{Z})$.  Let $Y_1=Y_2=S$ with $f_1$ and $f_2$ the
 identity.  Choose an infinite sequence of prime numbers $p_1 < p_2 < \cdots$.  For each $n\geq 1$,
@@ -2349,16 +2360,18 @@ is not bounded below, and so it is not relatively perfect over either factor $S$
 \eqref{prop:reflecting_bounded_pseudocoherence_perfectness2},
 \eqref{prop:reflecting_bounded_pseudocoherence_perfectness3} and
 \Cref{thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine} cannot be dropped. -/
-theorem ex_relative_perf_counterexample (hZ : B.Contains (⊤_ Scheme.{u})) (p : ℕ+ → ℕ)
+theorem ex_relative_perf_counterexample (p : ℕ+ → ℕ)
     [∀ n, Fact (p n).Prime] (hp : StrictMono p)
     (h𝔽 : ∀ n, B.Contains (Spec (.of (ULift.{u} (ZMod (p n))))))
-    (t : ∀ n, AlgebraicSpace.fieldSpace hZ (h𝔽 n) (terminal.from _) ⟶
-      AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) hZ (Over.mk (𝟙 (B.obj hZ))))
+    (t : ∀ n, AlgebraicSpace.fieldSpace B.contains_terminal (h𝔽 n) (terminal.from _) ⟶
+      AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) B.contains_terminal
+        (Over.mk (𝟙 (B.obj B.contains_terminal))))
     (P : Cofan fun n : ℕ+ ↦ ((push (t n)).obj (IntegralTransform.structureObj _))⟦(n : ℤ)⟧)
     (hP : IsColimit P) :
-    letI Z := AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) hZ (Over.mk (𝟙 (B.obj hZ)))
-    letI K : D B _ hZ Z := IntegralTransform.structureObj _ ⊞ P.pt
-    letI K' : D B _ hZ (Limits.pullback (𝟙 Z) (𝟙 Z)) :=
+    letI Z := AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) B.contains_terminal
+      (Over.mk (𝟙 (B.obj B.contains_terminal)))
+    letI K : D B _ B.contains_terminal Z := IntegralTransform.structureObj _ ⊞ P.pt
+    letI K' : D B _ B.contains_terminal (Limits.pullback (𝟙 Z) (𝟙 Z)) :=
       (pull (pullback.fst _ _)).obj K
     DminusCoh _ K ∧
       (∀ x : Representative Z,
@@ -2389,8 +2402,8 @@ $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be proper morphisms of algebraic
 base change along $t$.  Let $K\in D_{\operatorname{qc}}(Y_1 \times_{S} Y_2)$ be relatively perfect
 over $Y_1$ (resp.\ over $Y_2$).  Then $\mathbf{L}(t^\prime)^\ast K$ is relatively perfect over
 $Y_1\times_ST$ (resp.\ over $Y_2\times_ST$). -/
-theorem cor_noetherian_base_change_for_relative_perfectness (hS' : IsNoetherianSpace hZ S')
-    (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+theorem cor_noetherian_base_change_for_relative_perfectness (hS' : IsNoetherianSpace S')
+    (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : Dqc _ K) :
     (IsFlatHom f₂ → IsRelPerfOverFst f₁ f₂ K →
         IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
@@ -2416,8 +2429,8 @@ spaces which is flat and locally of finite presentation.  In [Tag 0DKN], a pseud
 $E\in D(\mathcal{O}_Y)$ is called $X$-perfect if it locally has finite tor-dimension as an object of
 $D(f^{-1}\mathcal{O}_X)$.  This agrees with $f$-perfectness. -/
 theorem rem_comparison_stacks_project {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hf : IsFlat B S hS f.hom) (hf' : IsLocallyOfFinitePresentation B S hS f.hom)
     (E : D B S hS Y) (hE : FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hf hf' E ↔
@@ -2432,7 +2445,7 @@ open CategoryTheory.Functor FourierMukai.Mates
 
 section Square
 
-variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
+variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 /-- **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`) on `D_qc`: for a commutative
 square `p' ≫ q = q' ≫ p` of quasi-compact quasi-separated algebraic spaces, the
@@ -2543,7 +2556,8 @@ theorem remark_7_16_stacks (sq : CommSq p' q' q p)
     (hsq : IsPullback q'.hom p'.hom p.hom q.hom)
     (h : Space.TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
     ∃ _ : IsIso (thetaQc sq), betaQc sq =
-      quasicoherentDerivedRightAdjointBaseChangeMap hZ hsq X.property.1 X.property.2 Z.property.2
+      quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal hsq X.property.1
+        X.property.2 Z.property.2
         Z'.property.1 Z'.property.2 h := by
   sorry
 
@@ -2573,7 +2587,7 @@ end Square
 
 section Pasting
 
-variable {X'' X' X Y'' Y' Y : Sp B S hS hZ} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
+variable {X'' X' X Y'' Y' Y : Sp B S hS} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
   {h : Y' ⟶ Y} {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
 
 /-- **Lemma 7.17 (1)** (`lem:upper_star_lower_star_pastes_horizontally`) on `D_qc`: for
@@ -2669,7 +2683,7 @@ end Pasting
 
 section VerticalPasting
 
-variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : Sp B S hS hZ} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁}
+variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : Sp B S hS} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁}
   {q₁ : Z₁' ⟶ Z₁} {p₁ : X₁ ⟶ Z₁} {p'₂ : Z₁' ⟶ Z₂'} {q₂ : Z₂' ⟶ Z₂} {p₂ : Z₁ ⟶ Z₂}
 
 /-- **Remark 7.18 (2)** (`rem:hor_pasting_bc2`) on `D_qc`: the analogue of Lemma 7.17 (1) for
@@ -2732,15 +2746,15 @@ of these adjoint triples extend uniquely to an adjoint triple of pseudofunctors 
 _{\ast},\, ^{\times})$. [...] Two instances where this result applies to are [...] or for
 quasi-compact quasi-separated algebraic spaces, Lemma 2.13. -/
 theorem rem_abstract_nonsense_for_base_change3_dqc :
-    ∃! d : (∀ X : Sp B S hS hZ, pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory) ×
-        (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+    ∃! d : (∀ X : Sp B S hS, pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory) ×
+        (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
           pushSp (f ≫ g) ≅ pushSp f ⋙ pushSp g) ×
-        (∀ X : Sp B S hS hZ, FourierMukai.Mates.upperTimes (𝟙 X) ≅
+        (∀ X : Sp B S hS, FourierMukai.Mates.upperTimes (𝟙 X) ≅
           𝟭 (Dqc X.obj).FullSubcategory) ×
-        (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
+        (∀ {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
           FourierMukai.Mates.upperTimes (f ≫ g) ≅
             FourierMukai.Mates.upperTimes g ⋙ FourierMukai.Mates.upperTimes f),
-      IsAdjointTriple (fun X : Sp B S hS hZ ↦ (Dqc X.obj).FullSubcategory)
+      IsAdjointTriple (fun X : Sp B S hS ↦ (Dqc X.obj).FullSubcategory)
         (fun {X Y} (f : X ⟶ Y) ↦ pullQc f.hom) (fun {X Y} (f : X ⟶ Y) ↦ pushSp f)
         (fun {X Y} (f : X ⟶ Y) ↦ FourierMukai.Mates.upperTimes f)
         (fun {X Y} (f : X ⟶ Y) ↦ adjQc f)
@@ -2860,7 +2874,7 @@ $E$ is derived $A$-reflexive (2) there exists an isomorphism $E\to
 every quasi-compact quasi-separated \'{e}tale morphism $s\colon Y \to X$ from a scheme (4) there
 exists an \'{e}tale presentation $s\colon Y \to X$ such that $\mathbf{L}s^\ast E$ is derived
 $\mathbf{L}s^\ast A$-reflexive. -/
-theorem lem_derived_reflexive_by_covers {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+theorem lem_derived_reflexive_by_covers {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     (E A : D B S hS X) (hE : DbCoh X E) (hA : DbCoh X A) (hE' : IsBoundedPseudoCoherent E)
     (hEA : IsBoundedPseudoCoherent (sheafHomObj E A)) :
     List.TFAE
@@ -2884,7 +2898,7 @@ D^b_{\operatorname{coh}}(X)$ such that $E$ and $\operatorname{\mathbb{R}\mathcal
 isomorphic objects of $D(X)$, then $E$ is derived $A$-reflexive if, and only if, it is derived
 $B$-reflexive. -/
 theorem lem_derived_reflexive_by_covers_of_iso
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     (E A A' : D B S hS X) (hE : DbCoh X E) (hA : DbCoh X A) (hE' : IsBoundedPseudoCoherent E)
     (hEA : IsBoundedPseudoCoherent (sheafHomObj E A)) (e : A ≅ A') :
     IsDerivedReflexive E A ↔ IsDerivedReflexive E A' := by
@@ -2897,7 +2911,7 @@ of Noetherian algebraic spaces.  Then $f^!\mathcal{O}_X \in D^b_{\mathrm{coh}}(Y
 Source statement: Let $f\colon Y \to X$ be a proper flat morphism of Noetherian algebraic spaces.
 Then $f^! \mathcal{O}_X \in D^b_{\operatorname{coh}}(Y)$. -/
 theorem ex_relative_dualizing_is_bounded {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
     (hf' : IsFlatHom f) (c : FourierMukai.Duality.Compactification f) :
     DbCoh Y ((upperShriek c hX.1 hX.2.1).obj (structureQcObj X)).obj := by
   sorry
@@ -2917,7 +2931,7 @@ is an $f$-perfect pseudocoherent complex on $Y$, then there exists a canonical i
 \mathit{om}}(E, f^! \mathcal{O}_{X}) , f^! \mathcal{O}_{X})$.  In fact, $E$ is derived $f^!
 \mathcal{O}_{X}$-reflexive. -/
 theorem lem_involution_for_f_perfect {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
     (c : FourierMukai.Duality.Compactification f) (E : (Dqc Y).FullSubcategory)
     (hE : FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E.obj)
     (hE' : FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E.obj)
@@ -2948,12 +2962,13 @@ $\beta_{f,g}(E)\colon \mathbf{L}(g^\prime)^\ast f^!E \to (f^\prime)^!\mathbf{L}g
 isomorphism for every $E\in D_{\operatorname{qc}}(S)$. -/
 theorem lem_base_change_relative_formula {X Y X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g' f' f g)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hX' : IsNoetherianSpace hZ X')
-    (hY' : IsNoetherianSpace hZ Y') (hf : IsProperHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hX' : IsNoetherianSpace X')
+    (hY' : IsNoetherianSpace Y') (hf : IsProperHom f)
     (hf' : IsFinitePresentation B S hS f.hom) (hfl : IsFlatHom f)
     (hT : TorIndependent Y.2 X'.2 X.2 f.hom g.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hY.1 hY.2.1 hX.2.1 hX'.1 hX'.2.1
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hY.1 hY.2.1 hX.2.1
+      hX'.1 hX'.2.1
       hT).app E) := by
   sorry
 
@@ -2985,18 +3000,19 @@ canonical morphism $\theta_E \colon \mathbf{L}(g^\prime)^\ast \operatorname{\mat
 morphism of Lemma 9.1. -/
 theorem lem_base_change_relative_dualizing_complex {X Y X' Y' : AlgebraicSpaces B S hS}
     {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g' f' f g)
-    (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hX' : IsNoetherianSpace hZ X')
-    (hY' : IsNoetherianSpace hZ Y') (hf : IsProperHom f) (hfl : IsFlatHom f)
+    (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hX' : IsNoetherianSpace X')
+    (hY' : IsNoetherianSpace Y') (hf : IsProperHom f) (hfl : IsFlatHom f)
     (hg : FourierMukai.AlgebraicSpace.IsQuasiAffineHom g)
     (hT : TorIndependent Y.2 X'.2 X.2 f.hom g.hom)
-    (hfq : IsQcqsHom hZ f) (hfq' : IsQcqsHom hZ f')
+    (hfq : IsQcqsHom f) (hfq' : IsQcqsHom f')
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adj : (Dqc Y).ι ⊣ Q)
     {Q' : D B S hS Y' ⥤ (Dqc Y').FullSubcategory} (adj' : (Dqc Y').ι ⊣ Q')
     (E : (Dqc Y).FullSubcategory)
     (hE : DbCoh Y E.obj) (hE' : FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E.obj) :
     IsIso (qcHomPullbackMap g' adj adj' E ((upperTimes f hfq).obj (structureQcObj X)) ≫
       (qcHom adj' ((pullQc g').obj E)).map
-        ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hY.1 hY.2.1 hX.2.1 hX'.1 hX'.2.1
+        ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hY.1 hY.2.1 hX.2.1
+          hX'.1 hX'.2.1
             hT).app (structureQcObj X) ≫
           (upperTimes f' hfq').map (X := (pullQc g).obj (structureQcObj X)) (Y := structureQcObj X')
             (ObjectProperty.homMk (Elliptic.pullStructureIso g).hom))) := by
@@ -3024,12 +3040,12 @@ D_{\operatorname{qc}}(Y_2)$ has a right adjoint, which is also an integral trans
 $\Phi_{K^r}\colon D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$ where $K^r :=
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(K, (p_2)^! \mathcal{O}_{Y_2})$ is bounded
 pseudocoherent. -/
-theorem prop_right_adjoint_pullback1 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_right_adjoint_pullback1 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (hK : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K.obj)
-    (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj) (hp₁ : IsQcqsHom hZ (pullback.fst f₁ f₂))
-    (hp₂ : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj) (hp₁ : IsQcqsHom (pullback.fst f₁ f₂))
+    (hp₂ : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q) :
     Nonempty (BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
@@ -3055,16 +3071,16 @@ change. Precisely: Consider Setup 2.20 with $t$ quasi-affine. Then $(K^r)_T\cong
 is a bounded pseudocoherent complex; let us denote it by $K_T^r$. Therefore, we have
 $\Phi_{K_T}\dashv \Phi_{K_T^r}$ on $D_{\operatorname{qc}}$. -/
 theorem prop_right_adjoint_pullback2 {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
-    (hT : IsNoetherianSpace hZ T) (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hT : IsNoetherianSpace T) (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (hK : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K.obj)
-    (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj) (hp₂ : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj) (hp₂ : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q)
-    (hq₁ : IsQcqsHom hZ (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t)))
-    (hq₂ : IsQcqsHom hZ (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)))
+    (hq₁ : IsQcqsHom (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t)))
+    (hq₂ : IsQcqsHom (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)))
     {QT : D B S hS (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t)) ⥤
       (Dqc (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).FullSubcategory}
     (adjT : (Dqc (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).ι ⊣ QT) :
@@ -3097,12 +3113,12 @@ relatively perfect over each $Y_i$.  The integral transform $\Phi_{K^r}\colon
 D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$ from Proposition 9.3 (1) restricts to
 $D^b_{\operatorname{coh}}$.  Therefore, $\Phi_K\dashv\Phi_{K^r}$ on $D^b_{\operatorname{coh}}$. -/
 theorem cor_relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (hK : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K.obj)
     (hK₁ : IsRelPerfOverFst f₁ f₂ K.obj) (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp₂ : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp₂ : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q) :
     letI G := spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
@@ -3131,12 +3147,12 @@ D_{\operatorname{qc}}(Y_2)$ has a left adjoint, which is also an integral transf
 $\Phi_{K^\ell}\colon D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$, where $K^\ell :=
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (K, (p_1)^! \mathcal{O}_{Y_1})$ is bounded
 pseudocoherent. -/
-theorem lem_left_adjoint (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_left_adjoint (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (hK : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K.obj)
-    (hK₁ : IsRelPerfOverFst f₁ f₂ K.obj) (hp₁ : IsQcqsHom hZ (pullback.fst f₁ f₂))
-    (hp₂ : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hK₁ : IsRelPerfOverFst f₁ f₂ K.obj) (hp₁ : IsQcqsHom (pullback.fst f₁ f₂))
+    (hp₂ : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q) :
     Nonempty (BaseChange.transform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
@@ -3161,16 +3177,16 @@ Y_2)$ be pseudocoherent and relatively perfect over $Y_1$.  Then $(K^\ell)_T\con
 this is a bounded pseudocoherent complex; let us denote it by $K_T^\ell$.  Therefore, we have
 $\Phi_{K_T^\ell}\dashv \Phi_{K_T}$ on $D_{\operatorname{qc}}$. -/
 theorem prop_left_adjoint_pullback {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
-    (hT : IsNoetherianSpace hZ T) (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hT : IsNoetherianSpace T) (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (hK : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K.obj)
-    (hK₁ : IsRelPerfOverFst f₁ f₂ K.obj) (hp₁ : IsQcqsHom hZ (pullback.fst f₁ f₂))
+    (hK₁ : IsRelPerfOverFst f₁ f₂ K.obj) (hp₁ : IsQcqsHom (pullback.fst f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q)
-    (hq₁ : IsQcqsHom hZ (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t)))
-    (hq₂ : IsQcqsHom hZ (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)))
+    (hq₁ : IsQcqsHom (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t)))
+    (hq₂ : IsQcqsHom (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)))
     {QT : D B S hS (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t)) ⥤
       (Dqc (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).FullSubcategory}
     (adjT : (Dqc (Limits.pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).ι ⊣ QT) :
@@ -3250,7 +3266,7 @@ isomorphisms $\alpha^K$ and $\beta^K$ of Lemmas 10.1 and 6.11 are respectively l
 under the diagram: [the square of $\Phi_K$ and $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ with the
 adjunctions $\mathbf{L}t_i^\ast \dashv \mathbf{R}(t_i)_\ast$]. -/
 theorem lem_integral_transform_is_morphism_of_adjoints
-    (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+    (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (hp₂ : IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom)
     (hp₂' : IsQuasiSeparated B S hS (pullback.snd f₁ f₂).hom)
@@ -3300,7 +3316,7 @@ Source statement: Assume the hypothesis of Lemma 10.2.  Denote by $\zeta^i$ the 
 \dashv (t_i)_\ast$ if $i\in\{1,2\}$.  From Lemmas 7.4 and 10.2, we have that the following diagram
 is commutative: [the square with sides $\zeta^2_{\Phi_K}\colon \Phi_K \to (t_2)_\ast t_2^\ast
 \Phi_K$, $\Phi_K(\zeta^1)$, $(t_2)_\ast (\alpha^K)$ and $\beta^K_{t_1^\ast}$]. -/
-theorem remark_10_4 (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+theorem remark_10_4 (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (hp₂ : IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom)
     (hp₂' : IsQuasiSeparated B S hS (pullback.snd f₁ f₂).hom)
@@ -3362,12 +3378,12 @@ diagram, the isomorphism coming from Lemma 6.11 $\alpha^{K^r}\colon \mathbf{L}t_
 \Phi_{\mathbf{L}(t^\prime)^\ast K} \mathbf{L}t_1^\ast \to \mathbf{L}t_2^\ast\Phi_K$ that is an
 isomorphism. -/
 theorem prop_pullbacks_is_a_morphism_of_adjoint_integral_transforms
-    (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+    (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (hK : DbCoh _ K.obj) (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q)
     (hp₁ : IsQuasiCompact B S hS (pullback.fst f₁ f₂).hom)
@@ -3420,12 +3436,12 @@ follows that $\Phi_{\mathbf{L}(t^\prime)^\ast K^r} (\lambda^K) \circ \eta^\prime
 = \alpha^{K^r} \Phi_K \circ \mathbf{L}t^\ast_1 (\eta)$ and $\mathbf{L}t^\ast_2 (\epsilon) \circ
 \lambda^K\Phi_{K^r} = \epsilon^\prime \mathbf{L}t_2^\ast \circ \Phi_{\mathbf{L}(t^\prime)^\ast K}
 (\alpha^{K^r})$. -/
-theorem rem_ff_descent (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+theorem rem_ff_descent (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
     (hK : DbCoh _ K.obj) (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp : IsQcqsHom (pullback.snd f₁ f₂))
     {Q : D B S hS (Limits.pullback f₁ f₂) ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory}
     (adj : (Dqc (Limits.pullback f₁ f₂)).ι ⊣ Q)
     (hp₁ : IsQuasiCompact B S hS (pullback.fst f₁ f₂).hom)
@@ -3486,7 +3502,7 @@ finite type.
 
 Source statement: On a Noetherian algebraic space, any closed point can be represented by a morphism
 of finite type. -/
-theorem remark_10_8 {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (p : Pts X)
+theorem remark_10_8 {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (p : Pts X)
     (hp : IsClosedPt p) : ∃ t : Representative X, t.Represents p ∧ IsFiniteTypeHom t.hom := by
   sorry
 
@@ -3507,7 +3523,7 @@ perfect over each $Y_i$.  Then the following are equivalent: (1) $\Phi_K$ is ful
 an equivalence) on $D_{\operatorname{qc}}$ (2) $\Phi_K$ restricts to a fully faithful functor
 (resp.\ an equivalence) on $D^b_{\operatorname{coh}}$ (3) $\Phi_K$ restricts to a fully faithful
 functor (resp.\ an equivalence) on $\operatorname{Perf}$. -/
-theorem lem_equivalences_induced (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_equivalences_induced (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) (h₁ : IsRelPerfOverFst f₁ f₂ K)
     (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
@@ -3534,11 +3550,11 @@ tested on a single compact generator (see proof for a precise statement).  [...]
 unit and counit.  For $i=1,2$, choose a compact generator $G_i$ of $D_{\operatorname{qc}}(Y_i)$.  We
 claim that $\Phi_K$ is fully faithful (resp.\ an equivalence) if, and only if, $\eta_{G_1}$ is an
 isomorphism (resp.\ both $\eta_{G_1}$ and $\epsilon_{G_2}$ are isomorphisms). -/
-theorem lem_equivalences_induced_generator (hS' : IsNoetherianSpace hZ S')
+theorem lem_equivalences_induced_generator (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory) (hK : DbCoh _ K.obj)
     (h₁ : IsRelPerfOverFst f₁ f₂ K.obj) (h₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp₂ : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp₂ : IsQcqsHom (pullback.snd f₁ f₂))
     {R : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory}
     (adj : BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
       hp₂.qc hp₂.qs K ⊣ R)
@@ -3562,7 +3578,7 @@ equivalence on `Perf`.
 
 Source statement: The equivalence case of Lemma 10.9 follows from Remark 2.6, even without relative
 perfection assumptions on $K$. -/
-theorem remark_10_10 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem remark_10_10 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) :
     List.TFAE
@@ -3582,12 +3598,12 @@ pseudocoherent and relatively perfect over each $Y_i$.  If $\Phi_{\mathbf{L}(t^\
 fully faithful (resp.\ an equivalence) on $D^b_{\operatorname{coh}}$ where $t$ is one of the
 following: (1) $t$ is quasi-affine and faithfully flat (2) for every finite type representative
 $t\colon \operatorname{Spec}(k)\to S$ of a closed point $p\in S$ then so is $\Phi_{K}$. -/
-theorem prop_descent1 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_descent1 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K)
-    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace hZ T)
+    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace T)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t) (htfl : IsFlatHom t)
     (hts : IsSurjective B S hS t.hom) :
     (FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K) →
@@ -3600,7 +3616,7 @@ theorem prop_descent1 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
 `GL26.prop_descent1`, where the source statement is quoted, if $\Phi_{\mathbf{L}(t')^*K}$ is fully
 faithful, or an equivalence, on $D^b_{\mathrm{coh}}$ for every representative `t : Spec k ⟶ S'` of
 finite type of a closed point, then so is `Φ_K`. -/
-theorem prop_descent2_closed (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_descent2_closed (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
@@ -3625,12 +3641,12 @@ Source statement: Consider Setup 2.20 where $t$ is quasi-affine.  Let $K\in
 D_{\operatorname{qc}}(Y_1 \times_{S}  Y_2 )$ be pseudocoherent and relatively perfect over each
 $Y_i$.  If $\Phi_K$ is fully faithful (resp.\ an equivalence) on $D^b_{\operatorname{coh}}$, then so
 is $\Phi_{\mathbf{L}(t^\prime)^\ast K}$. -/
-theorem prop_ascending (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_ascending (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K)
-    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace hZ T)
+    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace T)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t) :
     (FullyFaithfulOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K) →
         FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t
@@ -3659,14 +3675,14 @@ represents any closed point $p\in |S|$ (4) for any closed point $p\in |S|$ there
 representative $t\colon \operatorname{Spec}(k)\to S$ of $p$ such that
 $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp.\ an equivalence) on
 $D^b_{\operatorname{coh}}$. -/
-theorem thm_descent_ascent (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_descent_ascent (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
     List.TFAE
       [FullyFaithfulOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K),
-        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
           FourierMukai.AlgebraicSpace.IsQuasiAffineHom t → FullyFaithfulOn (DbCoh _) (DbCoh _)
             (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K),
         ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
@@ -3677,7 +3693,7 @@ theorem thm_descent_ascent (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom 
             x.hom K)] ∧
     List.TFAE
       [IsEquivalenceOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K),
-        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
           FourierMukai.AlgebraicSpace.IsQuasiAffineHom t → IsEquivalenceOn (DbCoh _) (DbCoh _)
             (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K),
         ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
@@ -3730,7 +3746,7 @@ theorem ex_elliptic_fibrations {k : Type u} [Field k] (hk : B.Contains (Spec (.o
     (hf : IsGenusOneCurve f)
     (hω : SheafOfModules.IsTrivial Y.presheaf Y.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f)) :
-    IsEllipticFibration hZ (pullback.snd (Examples.overFieldHom hS hk σ f)
+    IsEllipticFibration (pullback.snd (Examples.overFieldHom hS hk σ f)
       (Examples.overFieldHom hS hk σ f)) := by
   sorry
 
@@ -3764,7 +3780,7 @@ fibration of algebraic spaces, so is the second projection $Y \times_X Y \to Y$.
 Source statement: More generally, if $Y\to S$ is an elliptic fibration, then $Y\times_S Y\to Y$ is
 an elliptic fibration. -/
 theorem ex_elliptic_fibrations_self_product {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hf : IsEllipticFibration hZ f) : IsEllipticFibration hZ (pullback.snd f f) := by
+    (hf : IsEllipticFibration f) : IsEllipticFibration (pullback.snd f f) := by
   sorry
 
 /-- **Example 11.3** (`ex:elliptic_fibrations`), products: if `g : X ⟶ S'` and `f : Y ⟶ S'` are
@@ -3773,8 +3789,8 @@ elliptic fibrations of algebraic spaces, so are both projections of $X \times_{S
 Source statement: In fact, if $Y\to S$ and $X\to S$ are elliptic fibrations, then the natural
 projections of $X\times_S Y$ to $X$ and $Y$ are elliptic fibrations. -/
 theorem ex_elliptic_fibrations_product {S' X Y : AlgebraicSpaces B S hS} {g : X ⟶ S'} {f : Y ⟶ S'}
-    (hg : IsEllipticFibration hZ g) (hf : IsEllipticFibration hZ f) :
-    IsEllipticFibration hZ (pullback.fst g f) ∧ IsEllipticFibration hZ (pullback.snd g f) := by
+    (hg : IsEllipticFibration g) (hf : IsEllipticFibration f) :
+    IsEllipticFibration (pullback.fst g f) ∧ IsEllipticFibration (pullback.snd g f) := by
   sorry
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`): let `f : Y ⟶ X` be a proper flat
@@ -3811,7 +3827,7 @@ Source statement: Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{\operatorname{qc}}(Y_1 \times_{S}  Y_2 )$ be pseudocoherent and relatively perfect over
 each $Y_i$.  The condition that $\Phi_K$ is fully faithful (resp.\ an equivalence) at some $p\in
 |S|$ is independent of the representative of $p$. -/
-theorem lem_independence_for_rep_with_ff_or_eq (hS' : IsNoetherianSpace hZ S')
+theorem lem_independence_for_rep_with_ff_or_eq (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
@@ -3836,7 +3852,7 @@ $K\in D_{\operatorname{qc}}(Y_1 \times_{S}  Y_2 )$ be pseudocoherent and relativ
 each $Y_i$.  Then the collection of $p\in |S|$, for which $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ along
 some representative $t$ of $p$ is an equivalence (resp.\ fully faithful) on $D_{\operatorname{qc}}$,
 is an open subset of $|S|$. -/
-theorem thm_openness_for_equivalence_fullfaithful_dbcoh (hS' : IsNoetherianSpace hZ S')
+theorem thm_openness_for_equivalence_fullfaithful_dbcoh (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
@@ -3857,7 +3873,7 @@ $t^\prime\colon Y_1\times_S Y_2\times_S T \to Y_1\times_S Y_2$.  Choose
 $K\in D_{\operatorname{qc}}(Y_1 \times_{S}  Y_2 )$ pseudocoherent and relatively perfect over each
 $Y_i$.  Then $t^{-1}(\operatorname{fm}(K)) = \operatorname{fm}(\mathbf{L}(t^\prime)^\ast K)$ and
 $t^{-1}(\operatorname{FM}(K)) = \operatorname{FM}(\mathbf{L}(t^\prime)^\ast K)$. -/
-theorem cor_deform {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hS' : IsNoetherianSpace hZ S')
+theorem cor_deform {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
@@ -3884,8 +3900,8 @@ $D^b_{\operatorname{coh}}$, then so is $\Phi_{\mathbf{L}(t^\prime)^\ast K}$.  In
 $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners, then $Y_1\times_S T$ and $Y_2\times_S T$ are
 Fourier--Mukai $T$-partners. -/
 theorem cor_FM_partners_detects_surjectivity1 {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
-    (hS' : IsNoetherianSpace hZ S')
-    (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    (hS' : IsNoetherianSpace S')
+    (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) :
     (∀ K : D B S hS (Limits.pullback f₁ f₂), Dqc _ K → FourierMukai.AlgebraicSpace.IsPseudoCoherent
       _ K →
@@ -3909,8 +3925,8 @@ Source statement: Consider \Cref{setup:fm_cube_pullback}. Let $K\in D_{\operator
 surjective. If $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp.\ an equivalence) on
 $D^b_{\operatorname{coh}}$, then so is $\Phi_K$. -/
 theorem cor_FM_partners_detects_surjectivity2 {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
-    (hS' : IsNoetherianSpace hZ S')
-    (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    (hS' : IsNoetherianSpace S')
+    (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : IsSurjective B S hS t.hom)
     (K : D B S hS (Limits.pullback f₁ f₂))
@@ -3953,7 +3969,7 @@ $f_2\colon Y_2 \to S$ be proper morphisms of algebraic spaces with $f_2$ (resp.\
 $K\in D^b_{\operatorname{coh}}(Y_1 \times_S Y_2)$.  Then the collection of $p\in |S|$ such that
 $\mathbf{L}(t^\prime_p)^\ast K$ is relatively perfect over $Y_1^p$ (resp.\ $Y_2^p$) forms an open
 subset. -/
-theorem prop_relatively_perfect_locus (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_relatively_perfect_locus (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) :
     (IsFlatHom f₂ →
       IsOpen {p : Pts S' | ∃ x : Representative S', x.Represents p ∧
@@ -3984,7 +4000,7 @@ is an open subset of `|S'|`.
 Source statement: Consider proper flat morphisms $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ of
 Noetherian algebraic spaces.  Let $E\in D_{\operatorname{coh}}^b(Y_1 \times_{S}  Y_2 )$.  Then:
 (1) $\operatorname{FM}(E)$ is an open subset of $|S|$ [...]. -/
-theorem thm_fm_locus_weak_approx1 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_fm_locus_weak_approx1 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (E : D B S hS (Limits.pullback f₁ f₂)) (hE : DbCoh _ E) :
     IsOpen (FMLocus f₁ f₂ E) := by
@@ -4000,7 +4016,7 @@ Noetherian algebraic spaces.  Let $E\in D_{\operatorname{coh}}^b(Y_1 \times_{S} 
 [...] (2) $\operatorname{FM}(E)$ commutes with arbitrary base change: for every morphism
 $t\colon T \to S$ of algebraic spaces, with induced map $t^\prime$ on the product,
 $t^{-1}(\operatorname{FM}(E))=\operatorname{FM}(\mathbf{L}(t^\prime)^\ast E)$. -/
-theorem thm_fm_locus_weak_approx2 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_fm_locus_weak_approx2 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (E : D B S hS (Limits.pullback f₁ f₂)) (hE : DbCoh _ E)
     {T : AlgebraicSpaces B S hS} (t : T ⟶ S') :
@@ -4030,6 +4046,9 @@ $\mathrm{Spec}(\mathbb{F}_{p_n}) \to S$, and $K = \mathcal{O}_S \oplus \bigoplus
   is fully faithful neither on $D_{\mathrm{qc}}$ nor on $D^b_{\mathrm{coh}}$;
 * $\mathrm{FM}(K) = \mathrm{fm}(K) = |S| \setminus \{p_1, p_2, \dots\}$, which is not open.
 
+The hypothesis `h𝔽` holds for every site, since the prime fields are finite
+(`AlgebraicGeometry.Space.contains_spec_of_countable`).
+
 Source statement: Let $S=\operatorname{Spec}(\mathbb{Z})$.  Set $Y_1=Y_2=S$ with $f_1$ and $f_2$ the
 identity.  Choose an infinite sequence of prime numbers $p_1 < p_2 < \cdots$.  For each $n\geq 1$,
 denote by $t_n\colon \operatorname{Spec}(\mathbb{F}_{p_n}) \to S$ the associated closed immersion.
@@ -4045,16 +4064,18 @@ the fiber of $\Phi_K$ at $t$ is the endofunctor $E\mapsto E\oplus E[n] \oplus E[
 endofunctor is not fully faithful (e.g.\ compare the dimensions of the endomorphism algebras of
 $\mathcal{O}_{\operatorname{Spec}(k)}$ and of its image).  Thus,
 $\operatorname{FM}(K)=\operatorname{fm}(K)=|S|\setminus \{p_1,p_2,\dots\}$, which is not open. -/
-theorem ex_fm_locus_counterexample (hZ : B.Contains (⊤_ Scheme.{u})) (p : ℕ+ → ℕ)
+theorem ex_fm_locus_counterexample (p : ℕ+ → ℕ)
     [∀ n, Fact (p n).Prime] (hp : StrictMono p)
     (h𝔽 : ∀ n, B.Contains (Spec (.of (ULift.{u} (ZMod (p n))))))
-    (t : ∀ n, AlgebraicSpace.fieldSpace hZ (h𝔽 n) (terminal.from _) ⟶
-      AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) hZ (Over.mk (𝟙 (B.obj hZ))))
+    (t : ∀ n, AlgebraicSpace.fieldSpace B.contains_terminal (h𝔽 n) (terminal.from _) ⟶
+      AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) B.contains_terminal
+        (Over.mk (𝟙 (B.obj B.contains_terminal))))
     (P : Cofan fun n : ℕ+ ↦ ((push (t n)).obj (IntegralTransform.structureObj _))⟦(n : ℤ)⟧)
     (hP : IsColimit P) :
-    letI Z := AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) hZ (Over.mk (𝟙 (B.obj hZ)))
-    letI K : D B _ hZ Z := IntegralTransform.structureObj _ ⊞ P.pt
-    letI K' : D B _ hZ (Limits.pullback (𝟙 Z) (𝟙 Z)) :=
+    letI Z := AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) B.contains_terminal
+      (Over.mk (𝟙 (B.obj B.contains_terminal)))
+    letI K : D B _ B.contains_terminal Z := IntegralTransform.structureObj _ ⊞ P.pt
+    letI K' : D B _ B.contains_terminal (Limits.pullback (𝟙 Z) (𝟙 Z)) :=
       (pull (pullback.fst _ _)).obj K
     letI U : Set (Pts Z) := (Set.range fun n ↦ (AlgebraicSpace.ofHom (t n)).point)ᶜ
     DminusCoh _ K ∧
@@ -4075,7 +4096,8 @@ theorem ex_fm_locus_counterexample (hZ : B.Contains (⊤_ Scheme.{u})) (p : ℕ+
               (𝟙 Z) x.hom K') ∧
             ¬ FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform
               (𝟙 Z) (𝟙 Z) x.hom K'))) ∧
-      FMLocus (𝟙 Z) (𝟙 Z) K' = U ∧ fmLocus (𝟙 Z) (𝟙 Z) K' = U ∧ ¬ IsOpen[ptsTopology Z] U := by
+      FMLocus (𝟙 Z) (𝟙 Z) K' = U ∧ fmLocus (𝟙 Z) (𝟙 Z) K' = U ∧
+        ¬ IsOpen[instTopologicalSpacePts Z] U := by
   sorry
 
 /-! ### Appendix A: preferred equivalence classes -/
@@ -4182,9 +4204,9 @@ where $i_\ast$ is the natural inclusion and $j^\times$ the right adjoint of $\ma
 Additionally, given a closed $W\subseteq |X|$ subset with quasi-compact complement, there exists a
 recollement [...] where $i_\ast$ is the natural inclusion. -/
 theorem lem_spacey_recollement {U X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
-    (hjq : IsQcqsHom hZ j) :
+    (hjq : IsQcqsHom j) :
     (∃ R : Recollement (Space.QuasicoherentDerivedCategory.{u, u} B S hS U.1 U.2)
         (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
         (quasicoherentDerivedSupportedOn X (Set.range (ptsMap j))ᶜ).FullSubcategory,
@@ -4243,8 +4265,8 @@ $D_{\operatorname{qc},f^{-1}(W)}^b(V)$ and $D_{\operatorname{qc},W}^b(X)$. -/
 theorem lem_etale_nbhd_preferred_class_equivalences {X V : AlgebraicSpaces B S hS}
     {U : Subfunctor X.1} (f : V ⟶ X)
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 U f.hom)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hVqc : IsQuasiCompactSpace B S hS V.1)
-    (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.1) (W : Set (Pts X)) (hW : IsClosed W)
+    (hXqs : IsQuasiSeparatedSpace X) (hVqc : IsQuasiCompactSpace B S hS V.1)
+    (hVqs : IsQuasiSeparatedSpace V) (W : Set (Pts X)) (hW : IsClosed W)
     (hWU : W ⊆ (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ) :
     (∀ E : D B S hS X, DqcSupported X W E →
         DqcSupported V (ptsMap f ⁻¹' W) ((pull f).obj E) ∧ IsIso ((pullPushAdj f).unit.app E) ∧
@@ -4268,8 +4290,8 @@ algebraic spaces.  Fix a closed subset $W\subseteq |X|$ with quasi-compact compl
 $\mathbf{L}f^\ast G$ compactly generates $D_{\operatorname{qc},f^{-1}(W)}(Y)$ whenever
 $G\in D_{\operatorname{qc},W}(X)$ does such for $D_{\operatorname{qc},W}(X)$. -/
 theorem lem_pullback_compact_generator {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hf : FourierMukai.AlgebraicSpace.IsQuasiAffineHom f) (W : Set (Pts X)) (hW : IsClosed W)
     (hWc : _root_.IsCompact Wᶜ)
     (G : (quasicoherentDerivedSupportedOn X W).FullSubcategory) (hG : IsCompactObject.{u} G)
@@ -4293,10 +4315,10 @@ $f\colon Y \to X$ of quasi-compact quasi-separated algebraic spaces.  If $U$ and
 then so does $X$. -/
 theorem lem_etale_nbhd_preferred_class {X Y : AlgebraicSpaces B S hS} {U : Subfunctor X.1}
     (f : Y ⟶ X) (hsq : IsElementaryDistinguishedSquare B S hS X.2 U f.hom)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.toFunctor)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.toFunctor)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hU : ∀ (V : AlgebraicSpaces B S hS) (v : V ⟶ edsOpen B S hS hsq),
       IsOpenImmersion B S hS v.hom → IsQuasiCompact B S hS v.hom →
       ∃ t : Triangulated.TStructure (quasicoherentDerivedSupportedOn (edsOpen B S hS hsq)
@@ -4323,7 +4345,7 @@ standard `t`-structure on $D_{\mathrm{qc},Z}(X)$ is in the preferred equivalence
 
 Source statement: Any quasi-compact quasi-separated algebraic space satisfies P.E.C. -/
 theorem lem_preferred_eq_class (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (V : AlgebraicSpaces B S hS) (v : V ⟶ X) (hv : IsOpenImmersion B S hS v.hom)
     (hvqc : IsQuasiCompact B S hS v.hom) :
     ∃ t : Triangulated.TStructure
@@ -4375,7 +4397,7 @@ theorem cmp_ex_unit_right_adjoint_kernel {k : Type u} [Field k] {hk : B.Contains
     [Smooth (Y := Spec (.of k)) ((BigFppfOver.toScheme B S hS).map π)]
     [IsCurve k (X := (BigFppfOver.toScheme B S hS).obj X) ((BigFppfOver.toScheme B S hS).map π)] :
     letI f := schemeSpaceMap (hS := hS) π
-    ∃ (hp : IsQcqsHom hZ (pullback.snd f f)) (hK : Dqc _ (diagSumKernel f 1))
+    ∃ (hp : IsQcqsHom (pullback.snd f f)) (hK : Dqc _ (diagSumKernel f 1))
       (hKr : Dqc _ (diagSumKernel f (-1))),
       ∀ {Q : D B S hS (Limits.pullback f f) ⥤ (Dqc (Limits.pullback f f)).FullSubcategory}
         (adj : (Dqc (Limits.pullback f f)).ι ⊣ Q),

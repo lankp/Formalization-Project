@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.Defs
-import FourierMukai.BaseChange.CubeComponents
-import FourierMukai.Equivalence.Ascent
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
+module
+
+public import FourierMukai.BaseChange.Adjoints.Defs
+public import FourierMukai.BaseChange.CubeComponents
+public import FourierMukai.Equivalence.Ascent
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
 
 /-!
 # The base change morphisms of integral transforms are mates
@@ -32,7 +34,7 @@ $\alpha$ with respect to a pair of adjunctions between integral transforms is an
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

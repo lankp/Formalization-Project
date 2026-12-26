@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.DirectSum.GradedTensorRank
-import FourierMukai.ForMathlib.RingTheory.PowerSeries.ProductExponents
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasis
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.StageDecomposition
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.DirectSum.GradedTensorRank
+public import FourierMukai.ForMathlib.RingTheory.PowerSeries.ProductExponents
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasis
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.StageDecomposition
 
 /-!
 # The tensor product decomposition of a divided power polynomial algebra
@@ -14,8 +16,9 @@ import StacksFrontier.RingTheory.DividedPowers.TateResolution.StageDecomposition
 For a graded divided power polynomial algebra $P\langle X\rangle$, where `P` is the image of the
 ground ring `R`, the multiplication gives isomorphisms
 $P\langle V\rangle\otimes P\langle x\rangle\cong P\langle V,x\rangle$ for finite sets `V` of
-variables and $x\notin V$, so that $P\langle V\rangle=\bigotimes_{x\in V}P\langle x\rangle$.  For
-an `R`-algebra `k` which is a field and $k\langle V\rangle=P\langle V\rangle\otimes_Rk$, this gives
+variables and $x\notin V$, so that $P\langle V\rangle=\bigotimes_{x\in V}P\langle x\rangle$.  In the
+statements on ranks, $R\to P$ is bijective.  For an `R`-algebra `k` which is a field and $k\langle
+V\rangle=P\langle V\rangle\otimes_Rk$, this gives
 $$\sum_n\operatorname{rank}_k(k\langle V\rangle_n)t^n
   =\prod_{x\in V}\sum_n\operatorname{rank}_k(k\langle x\rangle_n)t^n,$$
 where the factor of `x` is $1+t^{|x|}$ for odd $|x|$ and $1/(1-t^{|x|})$ for even $|x|$.
@@ -46,6 +49,8 @@ product over a finite set `V` is formed by adding one variable at a time.
 
 divided powers, tensor product, Hilbert series, Tate resolution
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -164,112 +169,148 @@ theorem coe_stageMul_of_tmul {V W : Finset G.Variable} {j : G.Variable} (hV : V 
   rw [stageMul, DirectSum.toModule_lof]
   rfl
 
+/-- Every element of $P\langle V\rangle_l\otimes P\langle x\rangle_m$ is a pure tensor
+$a\otimes x^{(k)}$ with $k|x|=m$, and it is zero if there is no such power. -/
+private theorem exists_eq_tmul_of_stageGrade_singleton (hP : Function.Surjective (algebraMap R P))
+    (V : Finset G.Variable) (j : G.Variable) (l m : ℕ)
+    (t : G.stageGrade V l ⊗[R] G.stageGrade {j} m) :
+    ∃ (a : G.stageGrade V l) (b : G.stageGrade {j} m), t = a ⊗ₜ b ∧
+      (m / G.varDegree j * G.varDegree j = m ∧ (Odd (G.varDegree j) → m / G.varDegree j ≤ 1) →
+        (b : A) = G.variablePower j (m / G.varDegree j)) ∧
+      (¬(m / G.varDegree j * G.varDegree j = m ∧
+        (Odd (G.varDegree j) → m / G.varDegree j ≤ 1)) → a = 0) := by
+  by_cases h : m / G.varDegree j * G.varDegree j = m ∧
+      (Odd (G.varDegree j) → m / G.varDegree j ≤ 1)
+  · let w : G.stageGrade {j} m := ⟨G.variablePower j (m / G.varDegree j),
+      by simpa only [h.1] using G.variablePower_mem_grade j (m / G.varDegree j) h.2,
+      G.variablePower_mem_stage (mem_singleton_self j) _⟩
+    suffices ∃ a, t = a ⊗ₜ w by
+      obtain ⟨a, ha⟩ := this
+      exact ⟨a, w, ha, fun _ ↦ rfl, fun h' ↦ (h' h).elim⟩
+    induction t with
+    | tmul a y =>
+      obtain ⟨r, hr, -⟩ := G.exists_eq_smul_variablePower_of_mem_stageGrade_singleton hP j y.2
+      obtain rfl : y = r • w := Subtype.ext hr
+      exact ⟨r • a, (smul_tmul r a w).symm⟩
+    | add t t' ht ht' =>
+      obtain ⟨a, rfl⟩ := ht
+      obtain ⟨a', rfl⟩ := ht'
+      exact ⟨a + a', (add_tmul _ _ _).symm⟩
+  · refine ⟨0, 0, ?_, fun h' ↦ (h h').elim, fun _ ↦ rfl⟩
+    rw [zero_tmul]
+    induction t with
+    | tmul a y =>
+      obtain ⟨r, hr, hr0⟩ :=
+        G.exists_eq_smul_variablePower_of_mem_stageGrade_singleton hP j y.2
+      obtain rfl : r = 0 := by_contra fun h' ↦ h (hr0 h')
+      obtain rfl : y = 0 := Subtype.ext (hr.trans (zero_smul _ _))
+      exact tmul_zero _ _
+    | add t t' ht ht' => rw [ht, ht', add_zero]
+
+/-- A family indexed by the pairs $(l,m)$ with $l+m=n$ as a function of the exponent $k=m/|x|$. -/
+private theorem exists_forall_apply_div_eq {V : Finset G.Variable} (j : G.Variable) {n : ℕ}
+    (a : ∀ p : antidiagonal n, G.stageGrade V p.1.1) :
+    ∃ a' : ℕ → A, (∀ k, a' k ∈ G.stage V) ∧ ∀ p : antidiagonal n,
+      p.1.2 / G.varDegree j * G.varDegree j = p.1.2 → a' (p.1.2 / G.varDegree j) = a p := by
+  let a' (k : ℕ) : A := if h : k * G.varDegree j ≤ n then
+    a ⟨(n - k * G.varDegree j, k * G.varDegree j), mem_antidiagonal.2 (Nat.sub_add_cancel h)⟩
+    else 0
+  refine ⟨a', fun k ↦ ?_, fun p hp ↦ ?_⟩
+  · simp only [a']
+    split_ifs
+    · exact (a _).2.2
+    · exact zero_mem _
+  · have h2 := mem_antidiagonal.1 p.2
+    have hle : p.1.2 / G.varDegree j * G.varDegree j ≤ n := by rw [hp]; lia
+    simp only [a', dite_eq_left hle]
+    have : (⟨(n - p.1.2 / G.varDegree j * G.varDegree j, p.1.2 / G.varDegree j * G.varDegree j),
+        mem_antidiagonal.2 (Nat.sub_add_cancel hle)⟩ : antidiagonal n) = p :=
+      Subtype.ext (Prod.ext (by simp only [hp]; lia) hp)
+    exact congrArg (fun q ↦ (a q : A)) this
+
+private theorem injOn_div_of_mul_eq (n d : ℕ) :
+    Set.InjOn (fun p : antidiagonal n ↦ p.1.2 / d) {p | p.1.2 / d * d = p.1.2} :=
+  fun p hp q hq h ↦ by
+    have h1 := mem_antidiagonal.1 p.2
+    have h2 := mem_antidiagonal.1 q.2
+    have h3 : p.1.2 = q.1.2 := by rw [← hp.out, ← hq.out, show p.1.2 / d = q.1.2 / d from h]
+    exact Subtype.ext (Prod.ext (by lia) h3)
+
+/-- The powers of a variable outside `V` are linearly independent over $P\langle V\rangle$, for sums
+over pairs $(l,m)$ with $l+m=n$: if $\sum a_{l,m}x^{(m/|x|)}=0$ with $a_{l,m}\in P\langle
+V\rangle_l$, where $|x|$ divides `m`, and $m\le|x|$ if $|x|$ is odd, then the $a_{l,m}$ vanish. -/
+private theorem eq_zero_of_sum_antidiagonal_mul_variablePower_eq_zero {V : Finset G.Variable}
+    {j : G.Variable} (hj : j ∉ V) {n : ℕ} (a : ∀ p : antidiagonal n, G.stageGrade V p.1.1)
+    {F : Finset (antidiagonal n)} (hF : ∀ p ∈ F, p.1.2 / G.varDegree j * G.varDegree j = p.1.2 ∧
+      (Odd (G.varDegree j) → p.1.2 / G.varDegree j ≤ 1))
+    (h0 : ∑ p ∈ F, (a p : A) * G.variablePower j (p.1.2 / G.varDegree j) = 0)
+    {p : antidiagonal n} (hp : p ∈ F) : a p = 0 := by
+  classical
+  obtain ⟨a', hmem, ha'⟩ := G.exists_forall_apply_div_eq j a
+  have hinj : Set.InjOn (fun p : antidiagonal n ↦ p.1.2 / G.varDegree j) F :=
+    (injOn_div_of_mul_eq n (G.varDegree j)).mono fun p hp ↦ (hF p hp).1
+  have key := G.eq_zero_of_sum_mul_variablePower_eq_zero hj (a := a')
+    (s := F.image fun p ↦ p.1.2 / G.varDegree j) (fun k hk ↦ by
+      obtain ⟨p, hp, rfl⟩ := mem_image.1 hk
+      exact (hF p hp).2) hmem (by
+      rw [Finset.sum_image hinj]
+      exact (Finset.sum_congr rfl fun p hp ↦ by rw [ha' p (hF p hp).1]).trans h0)
+  exact Subtype.ext ((ha' p (hF p hp).1).symm.trans (key _ (mem_image_of_mem _ hp)))
+
+private theorem injective_stageMul (hP : Function.Surjective (algebraMap R P))
+    {V W : Finset G.Variable} {j : G.Variable} (hj : j ∉ V) (hV : V ⊆ W) (hW : j ∈ W) (n : ℕ) :
+    Function.Injective (G.stageMul hV hW n) := by
+  refine (injective_iff_map_eq_zero _).2 fun z hz ↦ ?_
+  choose a b hab hb ha using fun p : antidiagonal n ↦
+    G.exists_eq_tmul_of_stageGrade_singleton hP V j p.1.1 p.1.2 (z p)
+  have hzsum : z = ∑ p, DirectSum.lof R _ (fun p : antidiagonal n ↦
+      G.stageGrade V p.1.1 ⊗[R] G.stageGrade {j} p.1.2) p (a p ⊗ₜ b p) := by
+    conv_lhs => rw [← DirectSum.sum_univ_of z]
+    exact Finset.sum_congr rfl fun p _ ↦ by rw [hab p]; rfl
+  have h0 := congrArg Subtype.val hz
+  rw [hzsum, map_sum, AddSubmonoidClass.coe_finsetSum] at h0
+  simp only [coe_stageMul_of_tmul] at h0
+  classical
+  let F : Finset (antidiagonal n) := univ.filter fun p ↦
+    p.1.2 / G.varDegree j * G.varDegree j = p.1.2 ∧
+      (Odd (G.varDegree j) → p.1.2 / G.varDegree j ≤ 1)
+  have hF : ∑ p ∈ F, (a p : A) * G.variablePower j (p.1.2 / G.varDegree j) = 0 :=
+    (Finset.sum_subset_zero_on_sdiff (subset_univ F) (fun p hp ↦ by
+      rw [ha p fun h ↦ (mem_sdiff.1 hp).2 (mem_filter.2 ⟨mem_univ p, h⟩), ZeroMemClass.coe_zero,
+        zero_mul]) fun p hp ↦ by rw [hb p (mem_filter.1 hp).2]).trans h0
+  have ha0 (p : antidiagonal n) : a p = 0 := by
+    by_cases hp : p ∈ F
+    · exact G.eq_zero_of_sum_antidiagonal_mul_variablePower_eq_zero hj a
+        (fun p hp ↦ (mem_filter.1 hp).2) hF hp
+    · exact ha p fun h ↦ hp (mem_filter.2 ⟨mem_univ p, h⟩)
+  rw [hzsum]
+  exact Finset.sum_eq_zero fun p _ ↦ by rw [ha0 p, zero_tmul, map_zero]
+
+private theorem surjective_stageMul {V W : Finset G.Variable} {j : G.Variable} (hj : j ∉ V)
+    (hW : ∀ i, i ∈ W ↔ i = j ∨ i ∈ V) (n : ℕ) :
+    Function.Surjective
+      (G.stageMul (R := R) (fun i hi ↦ (hW i).2 (.inr hi)) ((hW j).2 (.inl rfl)) n) := by
+  let μ := G.stageMul (R := R) (fun i hi ↦ (hW i).2 (.inr hi)) ((hW j).2 (.inl rfl)) n
+  have hle : G.stageGrade W n ≤ LinearMap.range ((G.stageGrade W n).subtype ∘ₗ μ) := by
+    refine G.stageGrade_insert_le hj hW fun i k hik hk a ha ↦ ?_
+    let p : antidiagonal n := ⟨(i, k * G.varDegree j), mem_antidiagonal.2 hik⟩
+    let a₀ : G.stageGrade V p.1.1 := ⟨a, ha⟩
+    let b₀ : G.stageGrade {j} p.1.2 := ⟨G.variablePower j k, G.variablePower_mem_grade j k hk,
+      G.variablePower_mem_stage (mem_singleton_self j) _⟩
+    refine LinearMap.mem_range.2 ⟨DirectSum.lof R _ (fun p : antidiagonal n ↦
+        G.stageGrade V p.1.1 ⊗[R] G.stageGrade {j} p.1.2) p (a₀ ⊗ₜ b₀), ?_⟩
+    exact G.coe_stageMul_of_tmul (fun i hi ↦ (hW i).2 (.inr hi)) ((hW j).2 (.inl rfl)) n p a₀ b₀
+  rintro ⟨c, hc⟩
+  obtain ⟨z, hz⟩ := hle hc
+  exact ⟨z, Subtype.ext hz⟩
+
 /-- The multiplication is bijective: $P\langle V\rangle\otimes P\langle x\rangle\cong P\langle
 V,x\rangle$. -/
 theorem bijective_stageMul (hP : Function.Surjective (algebraMap R P)) {V W : Finset G.Variable}
     {j : G.Variable} (hj : j ∉ V) (hW : ∀ i, i ∈ W ↔ i = j ∨ i ∈ V) (n : ℕ) :
     Function.Bijective
-      (G.stageMul (fun i hi ↦ (hW i).2 (.inr hi)) ((hW j).2 (.inl rfl)) n) := by
-  classical
-  have hd := G.varDegree_pos j
-  let g (p : antidiagonal n) : ℕ := p.1.2 / G.varDegree j
-  let adm (p : antidiagonal n) : Prop :=
-    g p * G.varDegree j = p.1.2 ∧ (Odd (G.varDegree j) → g p ≤ 1)
-  constructor
-  · refine (injective_iff_map_eq_zero _).2 fun z hz ↦ ?_
-    have hrep (p : antidiagonal n) : ∃ (a : G.stageGrade V p.1.1) (b : G.stageGrade {j} p.1.2),
-        z p = a ⊗ₜ b ∧ (adm p → (b : A) = G.variablePower j (g p)) ∧ (¬adm p → a = 0) := by
-      generalize z p = t
-      by_cases h : adm p
-      · let w : G.stageGrade {j} p.1.2 := ⟨G.variablePower j (g p),
-          h.1 ▸ G.variablePower_mem_grade j (g p) h.2,
-          G.variablePower_mem_stage (mem_singleton_self j) _⟩
-        suffices ∃ a, t = a ⊗ₜ w by
-          obtain ⟨a, ha⟩ := this
-          exact ⟨a, w, ha, fun _ ↦ rfl, fun h' ↦ (h' h).elim⟩
-        induction t with
-        | tmul a y =>
-          obtain ⟨r, hr, -⟩ := G.exists_eq_smul_variablePower_of_mem_stageGrade_singleton hP j y.2
-          obtain rfl : y = r • w := Subtype.ext hr
-          exact ⟨r • a, (smul_tmul r a w).symm⟩
-        | add t t' ht ht' =>
-          obtain ⟨a, rfl⟩ := ht
-          obtain ⟨a', rfl⟩ := ht'
-          exact ⟨a + a', (add_tmul _ _ _).symm⟩
-      · refine ⟨0, 0, ?_, fun h' ↦ (h h').elim, fun _ ↦ rfl⟩
-        rw [zero_tmul]
-        induction t with
-        | tmul a y =>
-          obtain ⟨r, hr, hr0⟩ :=
-            G.exists_eq_smul_variablePower_of_mem_stageGrade_singleton hP j y.2
-          obtain rfl : r = 0 := by_contra fun h' ↦ h (hr0 h')
-          obtain rfl : y = 0 := Subtype.ext (hr.trans (zero_smul _ _))
-          exact tmul_zero _ _
-        | add t t' ht ht' => rw [ht, ht', add_zero]
-    choose a b hab hb ha using hrep
-    have hzsum : z = ∑ p, DirectSum.lof R _ (fun p : antidiagonal n ↦
-        G.stageGrade V p.1.1 ⊗[R] G.stageGrade {j} p.1.2) p (a p ⊗ₜ b p) := by
-      conv_lhs => rw [← DirectSum.sum_univ_of z]
-      exact Finset.sum_congr rfl fun p _ ↦ by rw [hab p]; rfl
-    let F : Finset (antidiagonal n) := univ.filter adm
-    let a' (k : ℕ) : A := if h : k * G.varDegree j ≤ n then
-      a ⟨(n - k * G.varDegree j, k * G.varDegree j), mem_antidiagonal.2 (Nat.sub_add_cancel h)⟩
-      else 0
-    have ha' (p : antidiagonal n) (hp : adm p) : a' (g p) = a p := by
-      have h2 := mem_antidiagonal.1 p.2
-      have hle : g p * G.varDegree j ≤ n := by rw [hp.1]; lia
-      simp only [a', dite_eq_left hle]
-      have : (⟨(n - g p * G.varDegree j, g p * G.varDegree j),
-          mem_antidiagonal.2 (Nat.sub_add_cancel hle)⟩ : antidiagonal n) = p :=
-        Subtype.ext (Prod.ext (by simp only [hp.1]; lia) hp.1)
-      exact congrArg (fun q ↦ (a q : A)) this
-    have hinj : Set.InjOn g F := fun p hp q hq h ↦ by
-      have hp := (mem_filter.1 hp).2.1
-      have hq := (mem_filter.1 hq).2.1
-      have h1 := mem_antidiagonal.1 p.2
-      have h2 := mem_antidiagonal.1 q.2
-      have h3 : p.1.2 = q.1.2 := by rw [← hp, ← hq, h]
-      exact Subtype.ext (Prod.ext (by lia) h3)
-    have key := G.eq_zero_of_sum_mul_variablePower_eq_zero hj (s := F.image g) (a := a')
-      (fun k hk ↦ by
-        obtain ⟨p, hp, rfl⟩ := mem_image.1 hk
-        exact (mem_filter.1 hp).2.2)
-      (fun k ↦ by
-        simp only [a']
-        split_ifs
-        · exact (a _).2.2
-        · exact zero_mem _) (by
-        rw [Finset.sum_image hinj]
-        have h0 := congrArg Subtype.val hz
-        rw [hzsum, map_sum, AddSubmonoidClass.coe_finsetSum] at h0
-        simp only [coe_stageMul_of_tmul] at h0
-        refine Eq.trans ?_ h0
-        rw [← Finset.sum_filter_add_sum_filter_not univ adm]
-        rw [Finset.sum_eq_zero (s := univ.filter fun p ↦ ¬adm p) fun p hp ↦ by
-          rw [ha p (mem_filter.1 hp).2, ZeroMemClass.coe_zero, zero_mul], add_zero]
-        exact Finset.sum_congr rfl fun p hp ↦ by
-          rw [ha' p (mem_filter.1 hp).2, hb p (mem_filter.1 hp).2])
-    rw [hzsum]
-    refine Finset.sum_eq_zero fun p _ ↦ ?_
-    have : a p = 0 := by
-      by_cases h : adm p
-      · exact Subtype.ext ((ha' p h).symm.trans
-          (key _ (mem_image_of_mem g (mem_filter.2 ⟨mem_univ p, h⟩))))
-      · exact ha p h
-    rw [this, zero_tmul, map_zero]
-  · let μ := G.stageMul (R := R) (fun i hi ↦ (hW i).2 (.inr hi)) ((hW j).2 (.inl rfl)) n
-    have hle : G.stageGrade W n ≤ LinearMap.range ((G.stageGrade W n).subtype ∘ₗ μ) := by
-      refine G.stageGrade_insert_le hj hW fun i k hik hk a ha ↦ ?_
-      let p : antidiagonal n := ⟨(i, k * G.varDegree j), mem_antidiagonal.2 hik⟩
-      let a₀ : G.stageGrade V p.1.1 := ⟨a, ha⟩
-      let b₀ : G.stageGrade {j} p.1.2 := ⟨G.variablePower j k, G.variablePower_mem_grade j k hk,
-        G.variablePower_mem_stage (mem_singleton_self j) _⟩
-      refine LinearMap.mem_range.2 ⟨DirectSum.lof R _ (fun p : antidiagonal n ↦
-          G.stageGrade V p.1.1 ⊗[R] G.stageGrade {j} p.1.2) p (a₀ ⊗ₜ b₀), ?_⟩
-      exact G.coe_stageMul_of_tmul (fun i hi ↦ (hW i).2 (.inr hi)) ((hW j).2 (.inl rfl)) n p a₀ b₀
-    rintro ⟨c, hc⟩
-    obtain ⟨z, hz⟩ := hle hc
-    exact ⟨z, Subtype.ext hz⟩
+      (G.stageMul (fun i hi ↦ (hW i).2 (.inr hi)) ((hW j).2 (.inl rfl)) n) :=
+  ⟨G.injective_stageMul hP hj _ _ n, G.surjective_stageMul hj hW n⟩
 
 /-- **$P\langle V\rangle\otimes P\langle x\rangle\cong P\langle V,x\rangle$** for a variable
 $x\notin V$, in each degree: the isomorphism given by the multiplication. -/
@@ -287,8 +328,23 @@ variable (hP : Function.Bijective (algebraMap R P))
 
 include hP
 
-/-- The piece of degree `n` of $P\langle x\rangle$ is free of rank one, on $x^{(i)}$ with $i|x|=n$,
-if there is such a power, and zero otherwise. -/
+omit hP in
+private theorem subsingleton_stageGrade_singleton (hP : Function.Surjective (algebraMap R P))
+    {j : G.Variable} {n : ℕ}
+    (h : ¬(G.varDegree j ∣ n ∧ (Odd (G.varDegree j) → n ≤ G.varDegree j))) :
+    Subsingleton (G.stageGrade {j} n) :=
+  subsingleton_of_forall_eq 0 fun y ↦ by
+    obtain ⟨r, hr, hr0⟩ := G.exists_eq_smul_variablePower_of_mem_stageGrade_singleton hP j y.2
+    obtain rfl : r = 0 := by
+      by_contra h'
+      obtain ⟨h1, h2⟩ := hr0 h'
+      refine h ⟨⟨_, by rw [mul_comm]; exact h1.symm⟩, fun ho ↦ ?_⟩
+      rw [← h1]
+      simpa using Nat.mul_le_mul_right (G.varDegree j) (h2 ho)
+    exact Subtype.ext (hr.trans (zero_smul _ _))
+
+/-- Let $R\to P$ be bijective.  The piece of degree `n` of $P\langle x\rangle$ is free of rank one
+over `R` if $|x|$ divides `n` and, for odd $|x|$, $n\le|x|$, and zero otherwise. -/
 theorem nonempty_stageGrade_singleton_equiv (j : G.Variable) (n : ℕ) :
     Nonempty (G.stageGrade {j} n ≃ₗ[R]
       (Fin (if G.varDegree j ∣ n ∧ (Odd (G.varDegree j) → n ≤ G.varDegree j) then 1 else 0) →
@@ -315,18 +371,11 @@ theorem nonempty_stageGrade_singleton_equiv (j : G.Variable) (n : ℕ) :
       rw [Nat.mul_div_cancel_left k hd] at hr
       exact ⟨r, Subtype.ext hr.symm⟩
   · rw [ite_eq_right h]
-    have : Subsingleton (G.stageGrade {j} n) := subsingleton_of_forall_eq 0 fun y ↦ by
-      obtain ⟨r, hr, hr0⟩ := G.exists_eq_smul_variablePower_of_mem_stageGrade_singleton hP.2 j y.2
-      obtain rfl : r = 0 := by
-        by_contra h'
-        obtain ⟨h1, h2⟩ := hr0 h'
-        refine h ⟨⟨_, by rw [mul_comm]; exact h1.symm⟩, fun ho ↦ ?_⟩
-        rw [← h1]
-        simpa using Nat.mul_le_mul_right (G.varDegree j) (h2 ho)
-      exact Subtype.ext (hr.trans (zero_smul _ _))
+    have := G.subsingleton_stageGrade_singleton hP.2 h
     exact ⟨LinearEquiv.ofSubsingleton _ _⟩
 
-/-- The piece of degree `n` of `P⟨⟩ = P` is `P` for `n = 0` and zero otherwise. -/
+/-- Let $R\to P$ be bijective.  The piece of degree `n` of `P⟨⟩ = P` is free of rank one over `R`
+for `n = 0` and zero otherwise. -/
 theorem nonempty_stageGrade_empty_equiv (n : ℕ) :
     Nonempty (G.stageGrade ∅ n ≃ₗ[R] (Fin (if n = 0 then 1 else 0) → R)) := by
   by_cases h : n = 0
@@ -350,7 +399,8 @@ theorem nonempty_stageGrade_empty_equiv (n : ℕ) :
       exact Subtype.ext h0
     exact ⟨LinearEquiv.ofSubsingleton _ _⟩
 
-/-- The pieces of $P\langle V\rangle$, for finite `V`, are finite free modules. -/
+/-- Let $R\to P$ be bijective.  The pieces of $P\langle V\rangle$, for finite `V`, are finite free
+`R`-modules. -/
 theorem free_and_finite_stageGrade (V : Finset G.Variable) (n : ℕ) :
     Module.Free R (G.stageGrade V n) ∧ Module.Finite R (G.stageGrade V n) := by
   classical

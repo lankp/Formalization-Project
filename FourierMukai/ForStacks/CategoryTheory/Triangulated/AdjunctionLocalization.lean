@@ -3,9 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.LocalizingSubcategory
-import Mathlib.CategoryTheory.Localization.Adjunction
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.LocalizingSubcategory
+public import Mathlib.CategoryTheory.Adjunction.Restrict
+public import Mathlib.CategoryTheory.Localization.Adjunction
+public import Mathlib.CategoryTheory.ObjectProperty.EpiMono
+public import StacksFrontier.AlgebraicGeometry.Adequate.AdequateModules.DerivedQuotient
+public import StacksFrontier.CategoryTheory.Triangulated.Quotient
 
 /-!
 # Verdier localizations from an adjunction
@@ -19,15 +24,16 @@ of `A₂` killed by `L` factors through an object of `A` killed by `L`.
 
 ## Main results
 
-* `CategoryTheory.Functor.trW_inverseImage_kernel_iff`: the morphisms inverted by the localization.
 * `CategoryTheory.Adjunction.isLocalization_lift_ι_comp`: the first statement.
 * `CategoryTheory.Adjunction.isLocalization_lift_ι_comp_of_le`: the second statement.
 
 ## References
 
 * [Lan26c, Lemma A.4]
-* J. Hall, D. Rydh, *The telescope conjecture for algebraic stacks*, Lemma 3.4.
+* J. Hall, D. Rydh, *Perfect complexes on algebraic stacks*, Compos. Math. 153 (2017), Lemma 3.4.
 -/
+
+public section
 
 namespace CategoryTheory
 
@@ -38,16 +44,23 @@ variable {C D : Type*} [Category* C] [Category* D] [HasZeroObject C] [HasZeroObj
   [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
   [Pretriangulated C] [Pretriangulated D]
 
-/-- For an exact functor `L` and a triangulated subcategory `A`, the morphisms of `A` with cone
-killed by `L` are those inverted by `L`. -/
-theorem Functor.trW_inverseImage_kernel_iff (L : C ⥤ D) [L.CommShift ℤ] [L.IsTriangulated]
-    (A : ObjectProperty C) [A.IsTriangulated] {X Y : A.FullSubcategory} (f : X ⟶ Y) :
-    (L.kernel.inverseImage A.ι).trW f ↔ IsIso (L.map f.hom) := by
-  obtain ⟨Z, g, h, hT⟩ := distinguished_cocone_triangle f
-  have := (isTriangulated_and_isSaturated_kernel L).1
-  have hT' := (A.ι ⋙ L).map_distinguished _ hT
-  exact (ObjectProperty.trW_iff_of_distinguished _ _ hT).trans
-    (Triangle.isZero₃_iff_isIso₁ _ hT')
+/-- For full subcategories `P ⊆ Q`, the objects of `P` as objects of `Q` form a category equivalent
+to `P`. -/
+private theorem isEquivalence_lift_inverseImage_ι {E : Type*} [Category* E]
+    {P Q : ObjectProperty E} (h : P ≤ Q) :
+    (P.lift ((P.inverseImage Q.ι).ι ⋙ Q.ι) fun X ↦ X.property).IsEquivalence where
+  faithful := Functor.Faithful.of_comp_iso (P.liftCompιIso ((P.inverseImage Q.ι).ι ⋙ Q.ι) _)
+  full := Functor.Full.of_comp_faithful_iso (P.liftCompιIso ((P.inverseImage Q.ι).ι ⋙ Q.ι) _)
+  essSurj := ⟨fun X ↦ ⟨⟨⟨X.obj, h _ X.property⟩, X.property⟩, ⟨Iso.refl _⟩⟩⟩
+
+private theorem isVerdierLeftLocalizing_inverseImage_ι {E : Type*} [Category* E]
+    {P Q B : ObjectProperty E} (h : P ≤ Q)
+    (hfac : ∀ ⦃X Y : E⦄ (f : X ⟶ Y), P X → Q Y → B Y →
+      ∃ (Z : E) (a : X ⟶ Z) (b : Z ⟶ Y), P Z ∧ B Z ∧ a ≫ b = f) :
+    (P.inverseImage Q.ι).IsVerdierLeftLocalizing (B.inverseImage Q.ι) :=
+  ⟨fun {X Y} f hX hY ↦ by
+    obtain ⟨Z, a, b, hZ, hZ', hab⟩ := hfac f.hom hX Y.property hY
+    exact ⟨⟨Z, h _ hZ⟩, Q.homMk a, Q.homMk b, hZ, hZ', ObjectProperty.hom_ext _ hab⟩⟩
 
 namespace Adjunction
 
@@ -81,7 +94,7 @@ theorem isLocalization_lift_ι_comp (hL : ∀ X : A₂.FullSubcategory, A₂' ((
   have h := adj₂.isLocalization
   convert h using 1
   ext X Y f
-  rw [Functor.trW_inverseImage_kernel_iff]
+  refine ((A₂.ι ⋙ L).trW_kernel_iff_isIso_map f).trans ?_
   exact ⟨fun h ↦ (isIso_iff_of_reflects_iso (L₂.map f) A₂'.ι).1 h,
     fun h ↦ (isIso_iff_of_reflects_iso (L₂.map f) A₂'.ι).2 h⟩
 
@@ -91,7 +104,7 @@ include adj in
 is isomorphic to `L X` for some `X` in `A`, and every morphism from an object of `A` to an object of
 `A₂` killed by `L` factors through an object of `A` killed by `L`, then `L : A ⥤ A'` is the Verdier
 localization at the objects of `A` killed by `L`. -/
-theorem isLocalization_lift_ι_comp_of_le [IsTriangulated C] [A.IsTriangulated]
+theorem isLocalization_lift_ι_comp_of_le [CategoryTheory.IsTriangulated C] [A.IsTriangulated]
     [A.IsClosedUnderIsomorphisms] (hA : A ≤ A₂) (hA' : A' ≤ A₂')
     (hL : ∀ X : A₂.FullSubcategory, A₂' ((A₂.ι ⋙ L).obj X))
     (hR : ∀ Y : A₂'.FullSubcategory, A₂ ((A₂'.ι ⋙ R).obj Y))
@@ -107,9 +120,7 @@ theorem isLocalization_lift_ι_comp_of_le [IsTriangulated C] [A.IsTriangulated]
   let A₃' := A'.inverseImage A₂'.ι
   have := (Functor.isTriangulated_and_isSaturated_kernel L).1
   have : L₂.IsLocalization B₃.trW := adj.isLocalization_lift_ι_comp hL hR hε
-  have : A₃.IsVerdierLeftLocalizing B₃ := ⟨fun {X Y} f hX hY ↦ by
-    obtain ⟨Z, a, b, hZ, hZ', hab⟩ := hfac f.hom hX Y.property hY
-    exact ⟨⟨Z, hA _ hZ⟩, A₂.homMk a, A₂.homMk b, hZ, hZ', ObjectProperty.hom_ext _ hab⟩⟩
+  have : A₃.IsVerdierLeftLocalizing B₃ := isVerdierLeftLocalizing_inverseImage_ι hA hfac
   have h₃ (X : A₃.FullSubcategory) : A₃' ((A₃.ι ⋙ L₂).obj X) := h ⟨X.obj.obj, X.property⟩
   have : (A₃'.lift (A₃.ι ⋙ L₂) h₃).IsLocalization (B₃.inverseImage A₃.ι).trW :=
     ObjectProperty.isLocalization_lift_ι_comp A₃ B₃ L₂ h₃ fun Y hY ↦ by
@@ -118,14 +129,8 @@ theorem isLocalization_lift_ι_comp_of_le [IsTriangulated C] [A.IsTriangulated]
   -- the objects of `A` as objects of `A₂`, and those of `A'` as objects of `A₂'`
   let E : A₃.FullSubcategory ⥤ A.FullSubcategory := A.lift (A₃.ι ⋙ A₂.ι) fun X ↦ X.property
   let E' : A₃'.FullSubcategory ⥤ A'.FullSubcategory := A'.lift (A₃'.ι ⋙ A₂'.ι) fun X ↦ X.property
-  have : E.IsEquivalence :=
-    { faithful := Functor.Faithful.of_comp_iso (A.liftCompιIso (A₃.ι ⋙ A₂.ι) _)
-      full := Functor.Full.of_comp_faithful_iso (A.liftCompιIso (A₃.ι ⋙ A₂.ι) _)
-      essSurj := ⟨fun X ↦ ⟨⟨⟨X.obj, hA _ X.property⟩, X.property⟩, ⟨Iso.refl _⟩⟩⟩ }
-  have : E'.IsEquivalence :=
-    { faithful := Functor.Faithful.of_comp_iso (A'.liftCompιIso (A₃'.ι ⋙ A₂'.ι) _)
-      full := Functor.Full.of_comp_faithful_iso (A'.liftCompιIso (A₃'.ι ⋙ A₂'.ι) _)
-      essSurj := ⟨fun X ↦ ⟨⟨⟨X.obj, hA' _ X.property⟩, X.property⟩, ⟨Iso.refl _⟩⟩⟩ }
+  have : E.IsEquivalence := isEquivalence_lift_inverseImage_ι hA
+  have : E'.IsEquivalence := isEquivalence_lift_inverseImage_ι hA'
   have hiso {X Y : A₃.FullSubcategory} (f : X ⟶ Y) (hf : (B₃.inverseImage A₃.ι).trW f) :
       IsIso (L.map f.hom.hom) := by
     have := Localization.inverts (A₃'.lift (A₃.ι ⋙ L₂) h₃) _ f hf
@@ -135,8 +140,8 @@ theorem isLocalization_lift_ι_comp_of_le [IsTriangulated C] [A.IsTriangulated]
   refine Functor.IsLocalization.of_equivalences (A₃'.lift (A₃.ι ⋙ L₂) h₃) (B₃.inverseImage A₃.ι).trW
     (A'.lift (A.ι ⋙ L) h) _ E.asEquivalence E'.asEquivalence
     (fun X Y f hf ↦ MorphismProperty.le_isoClosure _ _
-      ((L.trW_inverseImage_kernel_iff A (E.map f)).2 (hiso f hf))) fun X Y f hf ↦ ?_
-  have := (L.trW_inverseImage_kernel_iff A f).1 hf
+      (((A.ι ⋙ L).trW_kernel_iff_isIso_map (E.map f)).2 (hiso f hf))) fun X Y f hf ↦ ?_
+  have := ((A.ι ⋙ L).trW_kernel_iff_isIso_map f).1 hf
   have : IsIso (A'.ι.map ((A'.lift (A.ι ⋙ L) h).map f)) := this
   exact isIso_of_reflects_iso _ A'.ι
 

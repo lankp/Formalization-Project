@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.GeometricNotationProduct
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransformShift
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullbackShift
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensorShift
+module
+
+public import FourierMukai.CompleteIntersection.GeometricNotationProduct
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransformShift
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullbackShift
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensorShift
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.MapHomotopyCategoryMate
 
 /-!
 # The identification of the integral transform of the diagonal with the identity
@@ -43,6 +46,8 @@ formula for $\Delta$ and by $\pi_i \circ \Delta = \operatorname{id}$ ([Lan26l, N
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
 
+@[expose] public section
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open AlgebraicGeometry.Scheme.Modules
@@ -77,6 +82,7 @@ instance instCommShiftAssociatedSheafPullbackIsoHom {A B : Type u} [CommRing A] 
     (φ : A →+* B) : NatTrans.CommShift (associatedSheafPullbackIso φ).hom ℤ :=
   instCommShiftTildeDerivedPullbackIsoHom (CommRingCat.ofHom φ)
 
+/-- The inverse of the isomorphism `associatedSheafPullbackIso` commutes with the shifts. -/
 instance instCommShiftAssociatedSheafPullbackIsoInv {A B : Type u} [CommRing A] [CommRing B]
     (φ : A →+* B) : NatTrans.CommShift (associatedSheafPullbackIso φ).inv ℤ :=
   NatTrans.CommShift.of_iso_inv (associatedSheafPullbackIso φ) ℤ
@@ -90,6 +96,7 @@ def associatedSheafTensorRightHom (A : Type u) [CommRing A]
       associatedSheaf A ⋙ (specDerivedTensor (CommRingCat.of A)).obj ((associatedSheaf A).obj X) :=
   tildeDerivedTensorRightHom (CommRingCat.of A) X
 
+/-- The morphism `associatedSheafTensorRightHom` commutes with the shifts. -/
 instance instCommShiftAssociatedSheafTensorRightHom (A : Type u) [CommRing A]
     (X : DerivedCategory (ModuleCat.{u} A)) :
     NatTrans.CommShift (associatedSheafTensorRightHom A X) ℤ :=
@@ -104,12 +111,13 @@ def bimoduleSheafTensorRightHom (X : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)
         ((bimoduleSheaf k R).obj X) :=
   associatedSheafTensorRightHom (R ⊗[k] R) X
 
+/-- The morphism `bimoduleSheafTensorRightHom` commutes with the shifts. -/
 instance instCommShiftBimoduleSheafTensorRightHom
     (X : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
     NatTrans.CommShift (bimoduleSheafTensorRightHom k R X) ℤ :=
   instCommShiftAssociatedSheafTensorRightHom (R ⊗[k] R) X
 
-/-- The isomorphism `bimoduleSheafPullbackIso` commutes with the shifts. -/
+/-- The inverse of the isomorphism `bimoduleSheafPullbackIso` commutes with the shifts. -/
 instance instCommShiftBimoduleSheafPullbackIsoInv :
     NatTrans.CommShift (bimoduleSheafPullbackIso k R).inv ℤ :=
   instCommShiftAssociatedSheafPullbackIsoInv ι₂
@@ -124,6 +132,7 @@ def affineKernelTransform (K : DerivedCategory (SpecModules (CommRingCat.of (R �
     (specDerivedTensor (CommRingCat.of (R ⊗[k] R))).obj K ⋙
       specDerivedPushforward (CommRingCat.ofHom ι₁)
 
+/-- The integral transform `affineKernelTransform` commutes with the shifts. -/
 instance instCommShiftAffineKernelTransform
     (K : DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R)))) :
     (affineKernelTransform k R K).CommShift ℤ :=
@@ -173,6 +182,7 @@ def productKernelTransform
   derivedKernelTransform (pullback.fst (structureMorphism k R) (structureMorphism k R))
     (pullback.snd (structureMorphism k R) (structureMorphism k R)) K
 
+/-- The integral transform `productKernelTransform` commutes with the shifts. -/
 instance instCommShiftProductKernelTransform
     (K : DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R)))) :
     (productKernelTransform k R K).CommShift ℤ :=
@@ -185,6 +195,7 @@ def productKernelTransformMap
     (g : K ⟶ K') : productKernelTransform k R K ⟶ productKernelTransform k R K' :=
   derivedKernelTransformMap _ _ g
 
+/-- The morphism `productKernelTransformMap` commutes with the shifts. -/
 instance instCommShiftProductKernelTransformMap
     {K K' : DerivedCategory (Sheaves (pullback (structureMorphism k R) (structureMorphism k R)))}
     (g : K ⟶ K') : NatTrans.CommShift (productKernelTransformMap g) ℤ :=
@@ -197,6 +208,7 @@ def affineKernelTransformHom (K : DerivedCategory (SpecModules (CommRingCat.of (
   derivedKernelTransformHom (productIsoSpec k R).hom (productIsoSpec_hom_fst k R)
     (productIsoSpec_hom_snd k R) K
 
+/-- The comparison `affineKernelTransformHom` commutes with the shifts. -/
 instance instCommShiftAffineKernelTransformHom
     (K : DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R)))) :
     NatTrans.CommShift (affineKernelTransformHom k R K) ℤ :=
@@ -230,6 +242,7 @@ def affineDiagonalKernelTransformHom :
     productKernelTransformMap (K := (productPullback k R).obj
       ((bimoduleSheaf k R).obj (diagonal k R))) (diagonalProductIso k R).hom
 
+/-- The comparison `affineDiagonalKernelTransformHom` commutes with the shifts. -/
 instance instCommShiftAffineDiagonalKernelTransformHom :
     NatTrans.CommShift (affineDiagonalKernelTransformHom k R) ℤ := by
   have h₂ := instCommShiftAffineKernelTransformHom k R
@@ -290,8 +303,7 @@ lemma affineDiagonalKernelTransformHom_app (N : DerivedCategory (SpecModules (Co
         productKernelTransformMap (K := (productPullback k R).obj
           ((bimoduleSheaf k R).obj (diagonal k R))) (diagonalProductIso k R).hom := by
     rw [affineDiagonalKernelTransformHom]
-  rw [app_of_eq_comp h N, affineKernelTransformHom_app]
-  rfl
+  exact (app_of_eq_comp h N).trans (congrArg (· ≫ _) (affineKernelTransformHom_app k R _ N))
 
 lemma diagonalKernelTransformInv_app_eq (M : DerivedCategory (ModuleCat.{u} R)) :
     (diagonalKernelTransformInv k R).app M =
@@ -409,20 +421,13 @@ instance instCommShiftDiagonalKernelTransformHom :
   instCommShiftSectionKernelTransformHom (pullback.diagonal (structureMorphism k R))
     (pullback.diagonal_fst (structureMorphism k R)) (pullback.diagonal_snd (structureMorphism k R))
 
-/-- The components of equal natural transformations are isomorphisms together. -/
-private lemma isIso_app_of_heq {C D : Type*} [Category* C] [Category* D] {F F' G : C ⥤ D}
-    {t : F ⟶ G} {t' : F' ⟶ G} (hF : F = F') (h : HEq t t') (X : C) (hX : IsIso (t'.app X)) :
-    IsIso (t.app X) := by
-  subst hF
-  rw [eq_of_heq h]
-  exact hX
-
 /-- The morphism `diagonalKernelTransformHom` is an isomorphism on $\widetilde M$. -/
 instance isIso_diagonalKernelTransformHom_app (M : DerivedCategory (ModuleCat.{u} R)) :
     IsIso ((diagonalKernelTransformHom k R).app ((associatedSheaf R).obj M)) :=
-  isIso_app_of_heq (t := diagonalKernelTransformHom k R)
-    (t' := sectionKernelTransformHom (pullback.diagonal (structureMorphism k R))
-      (pullback.diagonal_fst _) (pullback.diagonal_snd _)) rfl HEq.rfl ((associatedSheaf R).obj M)
+  NatTrans.isIso_app_of_heq (diagonalKernelTransformHom k R)
+    (sectionKernelTransformHom (pullback.diagonal (structureMorphism k R))
+      (pullback.diagonal_fst _) (pullback.diagonal_snd _)) rfl rfl HEq.rfl
+    ((associatedSheaf R).obj M)
     (isIso_sectionKernelTransformHom_app (pullback.diagonal (structureMorphism k R))
       (pullback.diagonal_fst _) (pullback.diagonal_snd _) ((associatedSheaf R).obj M)
       (isQuasicoherent_homology_specDerivedTilde (CommRingCat.of R) M))
@@ -444,7 +449,7 @@ def geometricDiagonalIso :
       associatedSheaf R :=
   @asIso _ _ _ _ (Functor.whiskerLeft (associatedSheaf R) (diagonalKernelTransformHom k R) ≫
       (Functor.rightUnitor (associatedSheaf R)).hom)
-    (isIso_whiskerLeft_comp_rightUnitor _ (isIso_diagonalKernelTransformHom_app k R))
+    (by exact isIso_whiskerLeft_comp_rightUnitor _ (isIso_diagonalKernelTransformHom_app k R))
 
 /-- The geometric identification commutes with the shifts of `M`. -/
 instance instCommShiftGeometricDiagonalIsoHom :

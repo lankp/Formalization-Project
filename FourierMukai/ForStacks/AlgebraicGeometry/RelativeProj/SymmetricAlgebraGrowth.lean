@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveBundle.Projective
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.CohomologyGrowth
-import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundleProper
-import StacksFrontier.AlgebraicGeometry.SymmetricSituation.DegreeOneGeneration
-import StacksFrontier.AlgebraicGeometry.TwistedSheaf.Dimension
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveBundle.Projective
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.CohomologyGrowth
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundleProper
+public import StacksFrontier.AlgebraicGeometry.SymmetricSituation.DegreeOneGeneration
+public import StacksFrontier.AlgebraicGeometry.TwistedSheaf.Dimension
 
 /-!
 # Growth of the cohomology of the pieces of a graded module over a symmetric algebra
@@ -31,6 +33,8 @@ the estimate in the proof of [Lan26l, Theorem 5.5] (`thm:global_growth`).
 
 symmetric algebra, projective bundle, polynomial growth
 -/
+
+public section
 
 open CategoryTheory Filter Asymptotics
 open Stacks.RelativeProj Stacks.RelativeProj.Situation

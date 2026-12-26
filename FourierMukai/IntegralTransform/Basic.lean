@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.IntegralTransform.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
 
 /-!
 # Integral transforms over algebraic spaces
@@ -30,7 +32,7 @@ and is not needed for the definition.
 Proved here: `Φ_0` is a zero functor (`isZero_transform_of_isZero`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -73,12 +75,12 @@ theorem isZero_spanTransform_obj {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W �
 /-- **`Φ_0 ≅ 0`**: the integral transform with a zero kernel is a zero functor. -/
 theorem isZero_transform_of_isZero {Y₁ Y₂ : AlgebraicSpaces B S hS}
     {K : D B S hS (fibreProduct Y₁ Y₂)} (hK : IsZero K) : IsZero (transform K) :=
-  Functor.isZero _ fun E => isZero_spanTransform_obj _ _ hK E
+  Functor.isZero _ fun E ↦ isZero_spanTransform_obj _ _ hK E
 
 /-- The relative integral transform with a zero kernel is a zero functor. -/
 theorem isZero_transformOver_of_isZero {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)
     (g₂ : Y₂ ⟶ Z) {K : D B S hS (pullback g₁ g₂)} (hK : IsZero K) :
     IsZero (transformOver g₁ g₂ K) :=
-  Functor.isZero _ fun E => isZero_spanTransform_obj _ _ hK E
+  Functor.isZero _ fun E ↦ isZero_spanTransform_obj _ _ hK E
 
 end FourierMukai.IntegralTransform

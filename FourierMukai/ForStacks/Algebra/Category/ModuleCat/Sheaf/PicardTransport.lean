@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PicardTransport
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PicardTransport
 
 /-!
 # Invertible modules under an equivalence of categories of modules
@@ -19,6 +21,8 @@ products and structure sheaves preserves and reflects invertible modules.
 
 * [Stacks Project, Tag 0B8K](https://stacks.math.columbia.edu/tag/0B8K)
 -/
+
+public section
 
 open CategoryTheory
 

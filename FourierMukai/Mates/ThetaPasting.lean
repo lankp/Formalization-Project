@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
-import FourierMukai.CategoricalPreliminaries.Thickness
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+public import FourierMukai.CategoricalPreliminaries.Thickness
 
 /-!
 # Invertibility of the `^*`-`_*` base change map under horizontal pasting, objectwise
@@ -33,7 +35,7 @@ Conventions of `FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` (Ma
 `CommSq.vert_comp` is GL26's horizontal pasting).
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries.PullPushData
 
@@ -171,13 +173,9 @@ theorem theta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q�
     P.theta (s.horiz_comp t) =
       whiskerRight (P.pushComp p₁ p₂).hom (P.pull q₂) ≫ (TwoSquare.hComp (P.theta s) (P.theta t)) ≫
         whiskerLeft (P.pull q'₁) (P.pushComp p'₁ p'₂).inv := by
-  rw [← P.thetaLeftMate_eq_theta (s.horiz_comp t)]
-  unfold thetaLeftMate
   apply (mateEquiv (P.adj q'₁) (P.adj q₂)).injective
-  rw [Equiv.apply_symm_apply, mateEquiv_whisker, mateEquiv_vcomp (adj₂ := P.adj q₁),
-    ← P.thetaLeftMate_eq_theta s, ← P.thetaLeftMate_eq_theta t]
-  unfold thetaLeftMate
-  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  rw [P.mateEquiv_theta, mateEquiv_whisker, mateEquiv_vcomp (adj₂ := P.adj q₁),
+    P.mateEquiv_theta s, P.mateEquiv_theta t]
   ext x
   rw [P.rho_horiz_comp_app s t x]
   simp
@@ -195,7 +193,7 @@ theorem theta_horiz_comp_app (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'�
 /-- `θ_s` and `θ_t` invertible ⟹ `θ` of the composite in the `p`-direction invertible. -/
 theorem isIso_theta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂)
     [IsIso (P.theta s)] [IsIso (P.theta t)] : IsIso (P.theta (s.horiz_comp t)) := by
-  have : ∀ E, IsIso ((P.theta (s.horiz_comp t)).app E) := fun E => by
+  have : ∀ E, IsIso ((P.theta (s.horiz_comp t)).app E) := fun E ↦ by
     rw [P.theta_horiz_comp_app s t E]
     infer_instance
   exact NatIso.isIso_of_isIso_app _
@@ -206,13 +204,13 @@ end PushPasting
 
 /-- **GL26 Lemma 2.3 (3)**, in the form used in the proof of Lemma 7.20: a natural transformation
 `η` between functors out of `P.obj X` is invertible if it is invertible at every `Lk^*E`, `E` in
-`P.obj Y`, and every object is a retract of some `Lk^*E` (Lank 2026c, Prop 1.4, for `k` separated
-étale). -/
+`P.obj Y`, and every object is a retract of some `Lk^*E` ([Lan26c, Proposition 1.4], for `k`
+separated étale). -/
 theorem isIso_of_isIso_app_pull_of_retract {X Y : S} (k : X ⟶ Y) {D : Type*} [Category D]
     {F G : P.obj X ⥤ D} (η : F ⟶ G) (hη : ∀ E : P.obj Y, IsIso (η.app ((P.pull k).obj E)))
     (hr : ∀ F' : P.obj X, ∃ E : P.obj Y, Nonempty (Retract F' ((P.pull k).obj E))) :
     IsIso η := by
-  have : ∀ F', IsIso (η.app F') := fun F' => by
+  have : ∀ F', IsIso (η.app F') := fun F' ↦ by
     obtain ⟨E, ⟨r⟩⟩ := hr F'
     have := hη E
     exact FourierMukai.CategoricalPreliminaries.isIso_app_of_retract η r

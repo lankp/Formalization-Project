@@ -3,11 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.Basic
-import StacksFrontier.Homology.Injectives.KInjective.FunctorialResolution
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import StacksFrontier.Homology.Injectives.KInjective.FunctorialResolution
 
 /-!
 # Representatives by complexes of injective objects
+
+In a Grothendieck abelian category every complex, bounded or not, is quasi-isomorphic to a complex
+of injective objects.
 
 ## Main results
 
@@ -18,6 +23,8 @@ import StacksFrontier.Homology.Injectives.KInjective.FunctorialResolution
 
 derived category, injective object, K-injective complex
 -/
+
+public section
 
 universe w v u
 

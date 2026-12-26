@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
-import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Adjunction.Adj
-import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
+public import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Adjunction.Adj
+public import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
 
 /-!
 # Adjoint pairs of pseudofunctors as pseudofunctors into the bicategory of adjunctions
@@ -44,6 +46,8 @@ Likewise the adjoint pair `(_*, ^×)` of an adjoint triple of pseudofunctors
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 * J. Lipman, *Notes on derived functors and Grothendieck duality*, 2009, §3.6.
 -/
+
+@[expose] public section
 
 namespace FourierMukai.CategoricalPreliminaries
 

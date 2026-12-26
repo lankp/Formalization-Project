@@ -40,12 +40,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The algebraic space represented by an affine scheme $T = \operatorname{Spec}(R)$ of the site
 with $R = \Gamma(T, \mathcal{O}_T)$ regular is Noetherian. -/
-theorem isNoetherianSpace_yonedaSpace_of_isRegularRing (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isNoetherianSpace_yonedaSpace_of_isRegularRing
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [IsRegularRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] :
-    IsNoetherianSpace hZ (yonedaSpace B S hS T) :=
+    IsNoetherianSpace (yonedaSpace B S hS T) :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS T inferInstance,
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ T inferInstance,
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal T inferInstance,
     hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) T (Iso.refl _)
       ((isRegular_iff_regular_stalks _).mp
@@ -55,11 +55,11 @@ theorem isNoetherianSpace_yonedaSpace_of_isRegularRing (hZ : B.Contains (⊤_ Sc
 with $R$ regular is regular at each of its points.  This exhibits the three hypotheses of
 [GL26b, Remark 5.5] (`isRegularAt_of_specializes`) together: the space is decent, every point
 specializes to itself, and the space is regular at that point. -/
-theorem isRegularAt_yonedaSpace_of_isRegularRing (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isRegularAt_yonedaSpace_of_isRegularRing
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [IsRegularRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
     (x : Pts (yonedaSpace B S hS T)) : IsRegularAt B S hS (yonedaSpace B S hS T).1 x :=
-  have hN := isNoetherianSpace_yonedaSpace_of_isRegularRing hZ T
+  have hN := isNoetherianSpace_yonedaSpace_of_isRegularRing T
   isRegularAt_of_specializes (isDecentSpace_of_isNoetherianSpace hN) (specializes_refl x)
     ((isRegularSpace_iff_forall_isRegularAt hN.2.2).mp
       (hasEtaleLocalProperty_of_representable B S hS _ (fun W : Scheme.{u} ↦ IsRegular W) T

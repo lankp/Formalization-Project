@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomOverRing
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffinePseudoCoherentDerivedHom
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomOverRing
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffinePseudoCoherentDerivedHom
 
 /-!
 # Derived Hom over an affine scheme
@@ -41,6 +43,8 @@ stated.
 
 * [Stacks, Tags 0A6H, 0B6A, 06Z0]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

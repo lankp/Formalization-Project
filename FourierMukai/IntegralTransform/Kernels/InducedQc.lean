@@ -3,9 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.Induced
-import FourierMukai.BaseChange.Adjoints.Transform
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
+module
+
+public import FourierMukai.BaseChange.Adjoints.Transform
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.LiftShift
+public import FourierMukai.IntegralTransform.Kernels.Induced
 
 /-!
 # GL26 Definition C.3 as printed: `Φ_w` on `D_qc`
@@ -28,26 +31,31 @@ components `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`, `A ∈ D_qc(Y₁)`.
 ## Main results
 
 * `commShift_transformOverMapQc`: `Φ_w` commutes with the shifts, i.e. is a 2-morphism of
-  `Triang` (GL26 Definition B.6), when `D_qc(Y₁)`, `D_qc(Y₂)` are stable under the shift.
+  `Triang` (GL26 Definition B.6).
 
 ## Implementation notes
 
-`transformOverMap` (`FourierMukai/IntegralTransform/Kernels/Induced.lean`) is the general form: any
-morphisms, on all of `D(𝒪)`.  The restriction to `D_qc` keeps the components; it commutes with the
-shifts because its whiskering by the fully faithful inclusion `D_qc(Y₂) ⊆ D(𝒪_{Y₂})` is
+`transformOverMap` (`FourierMukai/IntegralTransform/Kernels/Induced/Defs.lean`) is the general form:
+any morphisms, on all of `D(𝒪)`.  The restriction to `D_qc` keeps the components; it commutes with
+the shifts because its whiskering by the fully faithful inclusion `D_qc(Y₂) ⊆ D(𝒪_{Y₂})` is
 `transformOverMap` whiskered by `D_qc(Y₁) ⊆ D(𝒪_{Y₁})`, up to the identity isomorphisms
-`liftCompιIso` (Mathlib's `NatTrans.CommShift.of_comp_faithful`).  The hypotheses "`S`
-Noetherian" and "`f_i` flat" of the definition are not used; `f₁` proper gives `p₂`
+`liftCompιIso` (`ObjectProperty.commShift_preimage_whiskeringRight`).  The hypotheses "`S`
+Noetherian", "`f_i` flat" and "`f₂` proper" of the definition are not used; `f₁` proper gives `p₂`
 quasi-compact and quasi-separated, so that `R(p₂)_*` preserves `D_qc`.
 
 The proof uses Stacks 08F4, 08F5, 08FA (1) (through `BaseChange.transform`).
+
+## References
+
+* [GL26] Definitions B.6 and C.3.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08F5, 08FA.
 
 ## Tags
 
 Fourier–Mukai transform, kernel, natural transformation, triangulated category
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -64,16 +72,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` and `f₁` proper: the lift of
-`transformOver f₁ f₂ K` to `D_qc`. -/
+`transformOver f₁ f₂ K` to `D_qc`.  An abbreviation, so that the shift structure and the
+isomorphisms of `ObjectProperty.lift` apply. -/
 abbrev transformOverQc (hf₁ : IsProperHom f₁) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory :=
-  (Dqc Y₂).lift ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ K.obj) fun A =>
+  (Dqc Y₂).lift ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ K.obj) fun A ↦
     ((BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
       (isQuasiCompact_of_isProper (BaseChange.isProperHom_snd hf₁))
       (isQuasiSeparated_of_isProper (BaseChange.isProperHom_snd hf₁)) K).obj A).property
 
-/-- `Φ_K` on `D_qc` commutes with the shifts, when `D_qc(Y₁)`, `D_qc(Y₂)` are stable under the
-shift: the lift of `(D_qc(Y₁) ⊆ D(𝒪_{Y₁})) ⋙ transformOver f₁ f₂ K` (Mathlib's
+/-- `Φ_K` on `D_qc` commutes with the shifts: the lift of
+`(D_qc(Y₁) ⊆ D(𝒪_{Y₁})) ⋙ transformOver f₁ f₂ K` (Mathlib's
 `ObjectProperty.commShiftLift`, with `instCommShiftTransformOver`). -/
 instance instCommShiftTransformOverQc [(Dqc Y₁).IsStableUnderShift ℤ]
     [(Dqc Y₂).IsStableUnderShift ℤ] (hf₁ : IsProperHom f₁)
@@ -85,7 +94,8 @@ instance instCommShiftTransformOverQc [(Dqc Y₁).IsStableUnderShift ℤ]
 Noetherian algebraic spaces.  A morphism `w : M ⟶ N` in `D_qc(Y₁ ×_{S'} Y₂)` induces the
 2-morphism `Φ_w : Φ_M ⟶ Φ_N` of functors `D_qc(Y₁) ⥤ D_qc(Y₂)` with components
 `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)` (`transformOverMapQc_app_hom`); it commutes with the shifts
-(`commShift_transformOverMapQc`).
+(`commShift_transformOverMapQc`).  The construction uses only that `f₁` is proper; the other
+hypotheses are those of the definition.
 
 Source statement: Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetherian algebraic spaces
 for $i=1,2$. Denote by $p_i\colon Y_1\times_S Y_2 \to Y_i$ the canonical projection for $i=1,2$. A
@@ -95,7 +105,7 @@ $\Phi_w\colon\Phi_M\Rightarrow\Phi_N$ in $\mathbf{Triang}$ with components \begi
 D_{\operatorname{qc}}(Y_1). \end{displaymath} A $2$-morphism $\Phi_M\Rightarrow\Phi_N$ is
 \textbf{induced by a morphism of kernels} if it is of the form $\Phi_w$. -/
 @[paper GL26 "cmp:def:induced"]
-def transformOverMapQc (hZ : B.Contains (⊤_ Scheme.{u})) (_hS' : IsNoetherianSpace hZ S')
+def transformOverMapQc (_hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (_hfl₁ : IsFlatHom f₁) (_hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     {M N : (Dqc (pullback f₁ f₂)).FullSubcategory} (w : M ⟶ N) :
     transformOverQc f₁ f₂ hf₁ M ⟶ transformOverQc f₁ f₂ hf₁ N where
@@ -105,11 +115,11 @@ def transformOverMapQc (hZ : B.Contains (⊤_ Scheme.{u})) (_hS' : IsNoetherianS
 /-- The components of `Φ_w` on `D_qc` are those of `transformOverMap`:
 `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)` (`transformOverMap_app`). -/
 @[simp]
-theorem transformOverMapQc_app_hom (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem transformOverMapQc_app_hom
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {M N : (Dqc (pullback f₁ f₂)).FullSubcategory}
     (w : M ⟶ N) (A : (Dqc Y₁).FullSubcategory) :
-    ((transformOverMapQc f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w).app A).hom =
+    ((transformOverMapQc f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ w).app A).hom =
       (transformOverMap f₁ f₂ w.hom).app A.obj :=
   rfl
 
@@ -118,31 +128,28 @@ restriction of `Φ_w` to `D_qc` commutes with the shifts.  Its whiskering by the
 inclusion `D_qc(Y₂) ⊆ D(𝒪_{Y₂})` is `transformOverMap` (which commutes with the shifts,
 `transformOverMap_commShift`) whiskered by `D_qc(Y₁) ⊆ D(𝒪_{Y₁})`. -/
 theorem commShift_transformOverMapQc [(Dqc Y₁).IsStableUnderShift ℤ]
-    [(Dqc Y₂).IsStableUnderShift ℤ] (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    [(Dqc Y₂).IsStableUnderShift ℤ]
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {M N : (Dqc (pullback f₁ f₂)).FullSubcategory}
     (w : M ⟶ N) :
-    NatTrans.CommShift (transformOverMapQc f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w) ℤ := by
-  have h : Functor.whiskerRight (transformOverMapQc f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w)
-      (Dqc Y₂).ι =
-      ((Dqc Y₂).liftCompιIso _ _).hom ≫
+    NatTrans.CommShift (transformOverMapQc f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ w) ℤ := by
+  have h : transformOverMapQc f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ w =
+      ((Dqc Y₂).fullyFaithfulι.whiskeringRight _).preimage (((Dqc Y₂).liftCompιIso _ _).hom ≫
         Functor.whiskerLeft (Dqc Y₁).ι (transformOverMap f₁ f₂ w.hom) ≫
-          ((Dqc Y₂).liftCompιIso _ _).inv := by
+          ((Dqc Y₂).liftCompιIso _ _).inv) := by
     ext A
-    simp only [Functor.comp_obj, ObjectProperty.ι_obj, Functor.whiskerRight_app,
-      ObjectProperty.ι_map, transformOverMapQc_app_hom, ObjectProperty.liftCompιIso, Iso.refl_hom,
-      Iso.refl_inv, Category.id_comp, NatTrans.comp_app, Functor.whiskerLeft_app, NatTrans.id_app]
-    exact (Category.comp_id _).symm
-  have hM : ∀ A : (Dqc Y₁).FullSubcategory,
-      Dqc Y₂ (((Dqc Y₁).ι ⋙ transformOver f₁ f₂ M.obj).obj A) := fun A =>
+    exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+  have hM (A : (Dqc Y₁).FullSubcategory) :
+      Dqc Y₂ (((Dqc Y₁).ι ⋙ transformOver f₁ f₂ M.obj).obj A) :=
     ((transformOverQc f₁ f₂ hf₁ M).obj A).property
-  have hN : ∀ A : (Dqc Y₁).FullSubcategory,
-      Dqc Y₂ (((Dqc Y₁).ι ⋙ transformOver f₁ f₂ N.obj).obj A) := fun A =>
+  have hN (A : (Dqc Y₁).FullSubcategory) :
+      Dqc Y₂ (((Dqc Y₁).ι ⋙ transformOver f₁ f₂ N.obj).obj A) :=
     ((transformOverQc f₁ f₂ hf₁ N).obj A).property
-  have i1 : NatTrans.CommShift ((Dqc Y₂).liftCompιIso _ hM).hom ℤ := inferInstance
-  have i2 : NatTrans.CommShift
+  have : NatTrans.CommShift ((Dqc Y₂).liftCompιIso _ hM).hom ℤ := inferInstance
+  have : NatTrans.CommShift ((Dqc Y₂).liftCompιIso _ hN).inv ℤ := inferInstance
+  have : NatTrans.CommShift
       (Functor.whiskerLeft (Dqc Y₁).ι (transformOverMap f₁ f₂ w.hom)) ℤ := inferInstance
-  have i3 : NatTrans.CommShift ((Dqc Y₂).liftCompιIso _ hN).inv ℤ := inferInstance
-  exact NatTrans.CommShift.of_comp_faithful (G := (Dqc Y₂).ι) (by rw [h]; infer_instance)
+  rw [h]
+  exact ObjectProperty.commShift_preimage_whiskeringRight _
 
 end FourierMukai.IntegralTransform

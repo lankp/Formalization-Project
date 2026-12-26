@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+module
+
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Morphisms out of the image of a biproduct under an additive functor
@@ -20,7 +22,7 @@ the morphisms out of it are the pairs of morphisms out of `F(A₁)` and `F(A₂)
 * `CategoryTheory.Functor.eq_biprodDesc`: every morphism out of `F(A₁ ⊞ A₂)` is of this form.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

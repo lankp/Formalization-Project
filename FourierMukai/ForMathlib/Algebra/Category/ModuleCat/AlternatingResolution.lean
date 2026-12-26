@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Homology.AlternatingConst
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.AlternatingConst
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 
 /-!
 # The free resolution of a quotient by an element with principal annihilator
@@ -26,6 +28,8 @@ units, it is minimal: the differentials have image in $\mathfrak m S$.
 
 * `ModuleCat.range_alternatingResolution_d_le`: the resolution is minimal.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

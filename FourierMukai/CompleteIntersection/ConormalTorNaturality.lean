@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BarResolutionTwoActions
-import FourierMukai.CompleteIntersection.ConormalTorSequence
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeTorAction
+module
+
+public import FourierMukai.CompleteIntersection.BarResolutionTwoActions
+public import FourierMukai.CompleteIntersection.ConormalTorSequence
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeTorAction
 
 /-!
 # The identifications in degree minus one and their naturality
@@ -44,6 +46,8 @@ $H^{-1}(\mathcal T_{R/A}) \cong \operatorname{Tor}^A_1(R, R) \cong I \otimes_A R
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 
@@ -84,8 +88,7 @@ instance instIsIsoTorOneToTensorKerShortComplex :
 def torOneKerTensorIso :
     ((Tor (ModuleCat.{u} P.Ring) 1).obj (ModuleCat.of P.Ring R)).obj (ModuleCat.of P.Ring R) ≅
       ModuleCat.of P.Ring P.ker ⊗ ModuleCat.of P.Ring R :=
-  @asIso _ _ _ _ (torOneToTensor (kerShortComplex_shortExact P) (ModuleCat.of P.Ring R))
-    (instIsIsoTorOneToTensorKerShortComplex P)
+  (asIso (torOneToTensor (kerShortComplex_shortExact P) (ModuleCat.of P.Ring R)) :)
 
 /-- The isomorphism $I \otimes_A R \cong I / I^2$, $i \otimes r \mapsto r \cdot [i]$, of
 `A`-modules. -/
@@ -118,7 +121,8 @@ lemma kerShortComplex_f_whiskerRight_apply (M : ModuleCat.{u} P.Ring) (x : P.ker
       ((TensorProduct.tmul_add _ _ _).symm.trans
         (congrArg ((1 : P.Ring) ⊗ₜ[P.Ring] ·) (map_add (kerTensorMul P M) x y).symm)))
 
-/-- The complex `R ⊗[A] Q`, for a resolution `Q` of `R` over `A`. -/
+/-- The complex `R ⊗[A] Q`, for a resolution `Q` of `R` over `A`.  An abbreviation, so that the
+homology of a complex of modules exists for it. -/
 abbrev selfTensorComplex (Q : ProjectiveResolution (ModuleCat.of P.Ring R)) :
     ChainComplex (ModuleCat.{u} P.Ring) ℕ :=
   ((tensorLeft (ModuleCat.of P.Ring R)).mapHomologicalComplex (ComplexShape.down ℕ)).obj Q.complex
@@ -141,9 +145,8 @@ lemma torOneKerTensorIso_hom_class (Q : ProjectiveResolution (ModuleCat.of P.Rin
     ⟨T.iCycles 1 z, hz₀⟩ ((1 : P.Ring) ⊗ₜ[P.Ring] q) ?_ x ?_
   · refine (ModuleCat.MonoidalCategory.whiskerRight_apply _ _ _ _).trans (Eq.trans ?_ hz.symm)
     exact congrArg (· ⊗ₜ[P.Ring] q) (map_one (algebraMap P.Ring R))
-  · refine (kerShortComplex_f_whiskerRight_apply P _ x).trans ?_
-    rw [hx]
-    rfl
+  · exact (kerShortComplex_f_whiskerRight_apply P _ x).trans
+      (congrArg ((1 : P.Ring) ⊗ₜ[P.Ring] ·) hx)
 
 /-! ### The composite of the isomorphisms -/
 
@@ -156,6 +159,64 @@ def extensionBarResolutionOver : ProjectiveResolution (ModuleCat.of P.Ring R) wh
   π := extensionBarAugmentation P
   quasiIso := instQuasiIsoExtensionBarAugmentation P
 
+/-- The class of $1 \otimes (1 \otimes i \otimes 1)$ in the complex `R ⊗[A] Q`, for the bar
+resolution `Q` of `R`. -/
+def tensorExtensionBarClass (i : P.ker) :
+    (selfTensorComplex P (extensionBarResolutionOver P)).homology 1 :=
+  (selfTensorComplex P (extensionBarResolutionOver P)).moduleCatHomologyClass 2 1 0 (by simp)
+    (by simp) ⟨tensorExtensionBarOne P i, d_tensorExtensionBarOne P i⟩
+
+/-- The class `tensorExtensionBarClass P i` is the class of any element of the cycles over
+$1 \otimes (1 \otimes i \otimes 1)$. -/
+lemma tensorExtensionBarClass_eq_homologyπ (i : P.ker)
+    (z : (selfTensorComplex P (extensionBarResolutionOver P)).cycles 1)
+    (hz : (selfTensorComplex P (extensionBarResolutionOver P)).iCycles 1 z =
+      tensorExtensionBarOne P i) :
+    tensorExtensionBarClass P i =
+      (selfTensorComplex P (extensionBarResolutionOver P)).homologyπ 1 z :=
+  (selfTensorComplex P (extensionBarResolutionOver P)).moduleCatHomologyClass_eq_homologyπ 2 1 0
+    (by simp) (by simp) _ z hz
+
+/-- The comparison of `R ⊗[A] Q` with the tensored bar complex, in homology and backwards, sends the
+class of $1 \otimes i \otimes 1$ to the class of $1 \otimes (1 \otimes i \otimes 1)$. -/
+private lemma homologyMap_tensorBarComplexIso_inv_conormalHomologyClass (i : P.ker) :
+    HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1
+        ((((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso
+          (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)))).inv
+            (conormalHomologyClass P i)) = tensorExtensionBarClass P i := by
+  let e := ((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso
+    (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)))
+  have h : e.inv (conormalHomologyClass P i) = HomologicalComplex.moduleCatHomologyClass _ 2 1 0
+      (by simp) (by simp) (conormalCycleKerRestrict P i) :=
+    (congrArg e.inv.hom
+      (HomologicalComplex.mapExactHomologyIso_restrictScalars_moduleCatHomologyClass
+        (algebraMap P.Ring (R ⊗[k] R)) (diagonalBaseChangeBarComplex P) 2 1 0 (by simp) (by simp)
+          (conormalCycleKerRestrict P i) (conormalCycleKer P i).2).symm).trans
+            (ConcreteCategory.congr_hom e.hom_inv_id _)
+  exact (congrArg (HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1).hom
+    (h.trans (homologyMap_tensorBarComplexIso_class P i).symm)).trans
+      (ConcreteCategory.congr_hom
+        (HomologicalComplex.homologyMapIso (tensorBarComplexIso P) 1).hom_inv_id _)
+
+/-- The bar resolution computes Tor in the same way as a resolution of `R` and as one of `R` over
+`A ⊗[k] R`, restricted to `A`. -/
+private lemma isoLeftDerivedObj_inv_extensionBarResolutionRestrict
+    (y : (selfTensorComplex P (extensionBarResolutionOver P)).homology 1) :
+    ((Tor (ModuleCat.{u} P.Ring) 1).obj (ModuleCat.of P.Ring R)).map
+        (extensionModuleRestrictIso P).hom (((extensionBarResolutionRestrict P).isoLeftDerivedObj
+          (tensorLeft (ModuleCat.of P.Ring R)) 1).inv y) =
+      ((extensionBarResolutionOver P).isoLeftDerivedObj
+        (tensorLeft (ModuleCat.of P.Ring R)) 1).inv y := by
+  let T := tensorLeft (ModuleCat.of P.Ring R)
+  have h := ConcreteCategory.congr_hom (ProjectiveResolution.isoLeftDerivedObj_inv_naturality
+    (extensionModuleRestrictIso P).hom (extensionBarResolutionRestrict P)
+      (extensionBarResolutionOver P) (𝟙 _) ((Category.id_comp _).trans
+        ((HomologicalComplex.comp_f _ _ 0).trans (congrArg (_ ≫ ·)
+          (ChainComplex.single₀_map_f_zero _)))) T 1) y
+  exact h.trans (congrArg ((extensionBarResolutionOver P).isoLeftDerivedObj T 1).inv.hom
+    (congrArg (fun ψ ↦ ψ.hom y) ((T.mapHomologicalComplex _ ⋙
+      HomologicalComplex.homologyFunctor _ _ 1).map_id (extensionBarResolutionRestrict P).complex)))
+
 /-- The isomorphism $H^{-1}(\mathcal T_{R/A}) \cong \operatorname{Tor}^A_1(R, R)$ sends the class of
 $1 \otimes i \otimes 1$ to the class of $1 \otimes (1 \otimes i \otimes 1)$ in the complex
 `R ⊗[A] Q`, for the bar resolution `Q` of `R`. -/
@@ -163,53 +224,21 @@ lemma diagonalBaseChangeHomologyIsoTor_hom_class (i : P.ker) :
     (diagonalBaseChangeHomologyIsoTor P 1).hom
         ((diagonalBaseChangeHomologyIsoBarComplex P 1).inv (conormalHomologyClass P i)) =
       ((extensionBarResolutionOver P).isoLeftDerivedObj (tensorLeft (ModuleCat.of P.Ring R)) 1).inv
-        ((selfTensorComplex P (extensionBarResolutionOver P)).moduleCatHomologyClass 2 1 0 (by simp)
-          (by simp) ⟨tensorExtensionBarOne P i, d_tensorExtensionBarOne P i⟩) := by
-  let Q := extensionBarResolutionRestrict P
-  let F := restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R))
-  let y := (selfTensorComplex P (extensionBarResolutionOver P)).moduleCatHomologyClass 2 1 0
-    (by simp) (by simp) ⟨tensorExtensionBarOne P i, d_tensorExtensionBarOne P i⟩
-  have h₁ : (diagonalBaseChangeHomologyIsoBarComplex P 1).hom
+        (tensorExtensionBarClass P i) := by
+  have h : (diagonalBaseChangeHomologyIsoBarComplex P 1).hom
       ((diagonalBaseChangeHomologyIsoBarComplex P 1).inv (conormalHomologyClass P i)) =
         conormalHomologyClass P i :=
     ConcreteCategory.congr_hom (diagonalBaseChangeHomologyIsoBarComplex P 1).inv_hom_id _
-  have h₂ : (((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso F).inv
-      (conormalHomologyClass P i) = HomologicalComplex.moduleCatHomologyClass _ 2 1 0 (by simp)
-        (by simp) (conormalCycleKerRestrict P i) := by
-    refine (congrArg (((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso F).inv.hom
-      (HomologicalComplex.mapExactHomologyIso_restrictScalars_moduleCatHomologyClass
-        (algebraMap P.Ring (R ⊗[k] R)) (diagonalBaseChangeBarComplex P) 2 1 0 (by simp) (by simp)
-          (conormalCycleKerRestrict P i) (conormalCycleKer P i).2).symm).trans ?_
-    exact ConcreteCategory.congr_hom
-      (((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso F).hom_inv_id _
-  have h₃ : HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1
-      (HomologicalComplex.moduleCatHomologyClass _ 2 1 0 (by simp) (by simp)
-        (conormalCycleKerRestrict P i)) = y := by
-    refine (congrArg (HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1).hom
-      (homologyMap_tensorBarComplexIso_class P i).symm).trans ?_
-    exact ConcreteCategory.congr_hom
-      (HomologicalComplex.homologyMapIso (tensorBarComplexIso P) 1).hom_inv_id y
-  have h₄ := ConcreteCategory.congr_hom (ProjectiveResolution.isoLeftDerivedObj_inv_naturality
-    (extensionModuleRestrictIso P).hom Q (extensionBarResolutionOver P) (𝟙 _) ?_
-      (tensorLeft (ModuleCat.of P.Ring R)) 1) y
-  · refine (congrArg (fun w ↦ ((Tor (ModuleCat.{u} P.Ring) 1).obj (ModuleCat.of P.Ring R)).map
-      (extensionModuleRestrictIso P).hom ((Q.isoLeftDerivedObj (tensorLeft (ModuleCat.of P.Ring R))
-        1).inv (HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1
-          ((((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso F).inv w)))) h₁).trans ?_
-    refine (congrArg (fun w ↦ ((Tor (ModuleCat.{u} P.Ring) 1).obj (ModuleCat.of P.Ring R)).map
-      (extensionModuleRestrictIso P).hom ((Q.isoLeftDerivedObj (tensorLeft (ModuleCat.of P.Ring R))
-        1).inv (HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1 w))) h₂).trans ?_
-    refine (congrArg (fun w ↦ ((Tor (ModuleCat.{u} P.Ring) 1).obj (ModuleCat.of P.Ring R)).map
-      (extensionModuleRestrictIso P).hom ((Q.isoLeftDerivedObj (tensorLeft (ModuleCat.of P.Ring R))
-        1).inv w)) h₃).trans ?_
-    refine h₄.trans (congrArg ((extensionBarResolutionOver P).isoLeftDerivedObj
-      (tensorLeft (ModuleCat.of P.Ring R)) 1).inv.hom ?_)
-    exact congrArg (fun ψ ↦ ψ.hom y)
-      (((tensorLeft (ModuleCat.of P.Ring R)).mapHomologicalComplex _ ⋙
-        HomologicalComplex.homologyFunctor _ _ 1).map_id Q.complex)
-  · refine (Category.id_comp _).trans ?_
-    exact (HomologicalComplex.comp_f _ _ 0).trans
-      (congrArg (Q.π.f 0 ≫ ·) (ChainComplex.single₀_map_f_zero _))
+  let f := ((Tor (ModuleCat.{u} P.Ring) 1).obj (ModuleCat.of P.Ring R)).map
+    (extensionModuleRestrictIso P).hom
+  let g := ((extensionBarResolutionRestrict P).isoLeftDerivedObj
+    (tensorLeft (ModuleCat.of P.Ring R)) 1).inv
+  let e := ((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso
+    (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)))
+  exact (congrArg (fun w ↦ f (g (HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1
+    (e.inv w)))) h).trans ((congrArg (fun w ↦ f (g w))
+      (homologyMap_tensorBarComplexIso_inv_conormalHomologyClass P i)).trans
+        (isoLeftDerivedObj_inv_extensionBarResolutionRestrict P _))
 
 lemma extensionBarResolutionOver_π_f_zero_extensionBarZero :
     (extensionBarResolutionOver P).π.f 0 (extensionBarZero P) = (1 : R) :=
@@ -246,7 +275,7 @@ theorem kerTensorCotangentIso_torOneKerTensorIso_homologyIsoTor
       (diagonalBaseChangeHomologyIsoTor P 1).hom.hom hx).trans
         ((diagonalBaseChangeHomologyIsoTor_hom_class P i).trans
           (congrArg (Q.isoLeftDerivedObj (tensorLeft (ModuleCat.of P.Ring R)) 1).inv.hom
-            (T.moduleCatHomologyClass_eq_homologyπ 2 1 0 (by simp) (by simp) _ z hz))))).trans ?_
+            (tensorExtensionBarClass_eq_homologyπ P i z hz))))).trans ?_
     refine (torOneKerTensorIso_hom_class P Q z (extensionBarOne P i) hz
       (i ⊗ₜ[P.Ring] (show Q.complex.X 0 from extensionBarZero P))
         (extensionBarResolutionRestrict_d_extensionBarOne P i).symm).trans ?_
@@ -351,7 +380,8 @@ lemma algebraMap_smul_eq (a : P.Ring) (s : S) :
 
 /-- For a morphism of extensions `A → A'` over `S → R` with kernels `I` and `I'`, and an additive
 map `φ : M → M'` which is linear over `A → A'`, the map `I ⊗[A] M → I' ⊗[A'] M'`, `i ⊗ m ↦ i ⊗ φ m`.
--/ def kerTensorMap {M : ModuleCat.{u} P.Ring} {M' : ModuleCat.{u} P'.Ring}
+-/
+def kerTensorMap {M : ModuleCat.{u} P.Ring} {M' : ModuleCat.{u} P'.Ring}
     (φ : M ⟶ (restrictScalars.{u, u, u} g.toRingHom).obj M') :
     P.ker ⊗[P.Ring] M →+ P'.ker ⊗[P'.Ring] M' :=
   TensorProduct.liftAddHom
@@ -527,7 +557,8 @@ omit [IsScalarTower k S R] [Module.Projective k P.Ring] [Module.Projective k P'.
   [Module.Projective k S] [Module.Projective k R] [Algebra S R] in
 /-- The map between the terms of the two-sided bar resolutions of `A` and `B` given by a
 homomorphism `h : A → B` is $a_0 \otimes \dots \otimes a_n \mapsto h(a_0) \otimes \dots \otimes
-h(a_n)$. -/ lemma diagonalBarObjMap_barTermEquiv_symm {A B : Type u} [CommRing A] [CommRing B]
+h(a_n)$. -/
+lemma diagonalBarObjMap_barTermEquiv_symm {A B : Type u} [CommRing A] [CommRing B]
     [Algebra k A] [Algebra k B] (h : A →ₐ[k] B) (n : ℕ) (v : Fin (n + 1) → A) :
     diagonalBarObjMap h n ((barTermEquiv k A n).symm (PiTensorProduct.tprod k v)) =
       (barTermEquiv k B n).symm (PiTensorProduct.tprod k (h ∘ v)) := by

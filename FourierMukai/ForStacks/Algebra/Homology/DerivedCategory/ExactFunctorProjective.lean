@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
 /-!
 # Exact functors and morphisms out of an object which becomes projective
@@ -17,6 +19,8 @@ complex with cohomology in degrees `< q` becomes zero under `F`.
 
 * `CategoryTheory.Functor.mapDerivedCategory_map_eq_zero_of_projective`
 -/
+
+public section
 
 open CategoryTheory DerivedCategory
 

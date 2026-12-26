@@ -3,10 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Properties.ReducedClosedSubscheme
+module
+
+public import StacksFrontier.AlgebraicGeometry.Properties.ReducedClosedSubscheme
 
 /-!
 # Factoring morphisms from reduced schemes through closed immersions
+
+A morphism from a reduced scheme factors through a closed immersion as soon as it does so on points.
 
 ## Main results
 
@@ -20,6 +24,8 @@ import StacksFrontier.AlgebraicGeometry.Properties.ReducedClosedSubscheme
 
 * [Stacks Project, Tag 0356](https://stacks.math.columbia.edu/tag/0356)
 -/
+
+public section
 
 open CategoryTheory
 

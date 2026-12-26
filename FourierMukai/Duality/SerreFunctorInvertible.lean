@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.SerreFunctorHom
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
-import FourierMukai.Mates.Monoidal
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+module
+
+public import FourierMukai.Duality.SerreFunctorHom
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
+public import FourierMukai.Mates.Monoidal
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 
 /-!
 # Relative Serre functors and the relative dualizing complex
@@ -37,7 +39,7 @@ then `P ↦ P ⊗^L f^× 𝒪_X`.
 * [Stacks Project, Tag 09IY](https://stacks.math.columbia.edu/tag/09IY)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.MonoidalCategory AlgebraicGeometry AlgebraicGeometry.Space Opposite
@@ -52,20 +54,18 @@ namespace FourierMukai.Duality
 open FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- Let `Y` be a quasi-compact and quasi-separated algebraic space and `φ : M ⟶ N` a morphism of
 `D_qc(Y)`.  If composition with `φ` is a bijection `Hom(Q, M) ⟶ Hom(Q, N)` for every perfect `Q`,
 then `φ` is an isomorphism: the cone of `φ` receives no nonzero morphism from the shifts of a
 compact generator ([Stacks, Tags 0149 and 09IY]). -/
 theorem isIso_of_forall_perf_bijective_comp (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) {M N : D B S hS Y} (hM : Dqc Y M)
+    (hYqs : IsQuasiSeparatedSpace Y) {M N : D B S hS Y} (hM : Dqc Y M)
     (hN : Dqc Y N) (φ : M ⟶ N)
     (h : ∀ Q : D B S hS Y, Perf Y Q → Function.Bijective fun g : Q ⟶ M ↦ g ≫ φ) : IsIso φ := by
   have : (Dqc Y).IsClosedUnderIsomorphisms := ⟨fun e h ↦ IntegralTransform.Dqc_of_iso e h⟩
-  obtain ⟨G, hG⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc Y hYqc hZ hYqs
-  have hGp : Perf Y G.obj :=
-    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs G).1 hG.1
+  obtain ⟨G, hG⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc Y hYqc hYqs
+  have hGp : Perf Y G.obj := hG.perf hYqc hYqs
   obtain ⟨C, ψ, δ, hT⟩ := distinguished_cocone_triangle φ
   have hC : Dqc Y C := (Dqc Y).ext_of_isTriangulatedClosed₃ _ hT hM hN
   refine (Triangle.isZero₃_iff_isIso₁ _ hT).1 (hG.2 C hC fun n g ↦ ?_)
@@ -84,7 +84,7 @@ theorem isIso_of_forall_perf_bijective_comp (hYqc : IsQuasiCompactSpace B S hS Y
 
 section Duality
 
-variable {f : Y ⟶ X} (hf : IsQcqsHom hZ f)
+variable {f : Y ⟶ X} (hf : IsQcqsHom f)
 
 /-- **`𝕊(P) ≅ P ⊗^L f^× 𝒪_X`** for an `f`-Serre functor `𝕊` and `P ∈ Perf(Y)`.  The bijections
 `Hom(Q, 𝕊(P)) ≃ Hom(Q, P ⊗^L f^× 𝒪_X)` are natural in `Q ∈ Perf(Y)`, so they are composition with
@@ -108,7 +108,7 @@ theorem SerreFunctor.nonempty_iso (𝕊 : SerreFunctor f) (P : (Perf Y).FullSubc
     (qcohDerived_of_isPerfect_derivedCategoryB Y _ (𝕊.equivalence.functor.obj P).property)
     (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y _ _
       (qcohDerived_of_isPerfect_derivedCategoryB Y _ P.property)
-      ((upperTimes f hf).obj (IntegralTransform.structureQcObj X)).property) φ hφ
+      (dqc_upperTimesStructure f hf)) φ hφ
   exact ⟨asIso φ⟩
 
 section
@@ -152,7 +152,7 @@ theorem isEquivalence_tensorPerf {L : D B S hS Y} (hL : IsInvertible L) :
           RelativelyQuasiPerfect.perf_tensorObj P.property hN⟩,
         ⟨ObjectProperty.isoMk _ (h.tensorRightEquivalence.counitIso.app P.obj)⟩⟩⟩ }
 
-variable (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f)
+variable (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hfp : IsProperHom f)
 
 /-- **The `f`-Serre functor `P ↦ P ⊗^L f^× 𝒪_X`** of a proper morphism `f : Y ⟶ X` of Noetherian
 algebraic spaces with `f^× 𝒪_X` invertible. -/

@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Sheaf.IsoOfEq
-import StacksFrontier.AlgebraicGeometry.Quot.PicardStackSection
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineOverBaseChangeAlgebraNaturality
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionIdealCorrespondence
-import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.SpaceBaseDescentTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardCompIsoSheafTransfer
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullbackCompMate
-import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.LiftDifferencePairHomComp
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Sheaf.IsoOfEq
+public import StacksFrontier.AlgebraicGeometry.Quot.PicardStackSection
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineOverBaseChangeAlgebraNaturality
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionIdealCorrespondence
+public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.SpaceBaseDescentTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardCompIsoSheafTransfer
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullbackCompMate
+public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.LiftDifferencePairHomComp
 
 /-!
 # The structure map of a morphism of algebraic spaces, and iterated inverse images
@@ -35,7 +37,7 @@ identification `f^*𝒪_Y ≅ 𝒪_Z`.  Both are compatible with composition, th
 * [Stacks, Tags 03D7 and 03LU]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
@@ -45,7 +47,8 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y Z : AlgebraicSpaces B S hS}
 
-/-- The structure map `𝒪_Y ⟶ f_*𝒪_Z` of `f : Z ⟶ Y`, as a linear map. -/
+/-- The structure map `𝒪_Y ⟶ f_*𝒪_Z` of `f : Z ⟶ Y`, as a linear map: AxiomMath's
+`pushforwardStructureProjection`, with target written as the direct image of `structureModule Z`. -/
 def structureModuleMap (f : Z ⟶ Y) :
     structureModule Y ⟶ (modulePushforward B S hS f).obj (structureModule Z) :=
   pushforwardStructureProjection B S hS f

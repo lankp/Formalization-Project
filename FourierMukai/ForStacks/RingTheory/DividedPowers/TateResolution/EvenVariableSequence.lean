@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenVariableFiltration
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenVariableFiltration
 
 /-!
 # The homology sequence of a divided power variable
@@ -59,6 +61,8 @@ chain maps $0 \to A \to A\langle x\rangle \xrightarrow{\vartheta} A\langle x\ran
 
 Tate resolution, divided power variable, homology exact sequence
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -117,7 +121,7 @@ theorem lower_raise (x : EvenVariableAlgebra A) : lower (R := R) (raise (R := R)
 
 theorem lower_coeffEmbedding (a : A) : lower (R := R) (coeffEmbedding a) = 0 := by
   ext i
-  simp [coeffEmbedding]
+  simp
 
 variable (𝒜 : ℕ → Submodule R A)
 
@@ -192,7 +196,7 @@ theorem evenPolynomialDifferential_raise (x : EvenVariableAlgebra A) :
       raise (R := R) (evenPolynomialDifferential 𝒜 dA z x) +
         coeffEmbedding (signRingHom 𝒜 1 (x.coeff 0) * z) := by
   ext i
-  cases i <;> simp [evenPolynomialDifferential_coeff, coeffEmbedding]
+  cases i <;> simp [evenPolynomialDifferential_coeff]
 
 end Differential
 
@@ -275,15 +279,6 @@ theorem homologyShift_mk (n : ℕ)
 
 variable [IsStrictlyGradedComm 𝒜] (hz : z ∈ 𝒜 d) (hdz : dA z = 0) (hd : Odd d)
 
-omit [IsStrictlyGradedComm 𝒜] [IsDifferentialGradedAlgebra 𝒜 dA] in
-/-- The differential of $A\langle x\rangle$ in coefficients, for a coefficient of known degree. -/
-theorem coeff_differential (x : EvenVariableAlgebra A) (i : ℕ) {m : ℕ}
-    (hm : x.coeff (i + 1) ∈ 𝒜 m) :
-    ((evenPolynomialDifferential 𝒜 dA z) x).coeff i =
-      dA (x.coeff i) + (-1 : R) ^ m • (x.coeff (i + 1) * z) := by
-  rw [evenPolynomialDifferential_coeff, signRingHom_of_mem 𝒜 1 m hm, one_mul,
-    smul_mul_assoc]
-
 include hz hdz hd in
 /-- $H_n(A\langle x\rangle) \to H_{d+n}(A)$, the connecting map of [Avr98, Remark 6.1.6]: the class
 of a cycle $\sum a_i x^{(i)}$ goes to the class of $(-1)^n a_0 z$. -/
@@ -353,14 +348,20 @@ theorem isShortExactPair :
     fun n c hc ↦ ⟨raise (R := R) c, raise_mem_grade_of_mem_shiftGrade 𝒜 hc, lower_raise c⟩⟩
   · ext i
     cases i with
-    | zero => simp [coeffAlgHom, coeffEmbedding]
+    | zero => simp
     | succ i =>
       have := congrArg (fun t : EvenVariableAlgebra A ↦ t.coeff i) h
-      simpa [coeffAlgHom, coeffEmbedding, coeff_lower] using this.symm
+      simpa [coeff_lower] using this.symm
   · rintro ⟨x, -, rfl⟩
     exact lower_coeffEmbedding x
 
-/-- The map $H(\vartheta)$ of the homology sequence is `homologyShift`. -/
+/-- The map `homologyMap` is the first map of the homology sequence of the short exact pair. -/
+theorem homologyMap_eq_chainMap_left_homologyMap (n : ℕ) :
+    homologyMap 𝒜 dA d z n = (isShortExactPair 𝒜 dA d z hz hdz hd).chainMap_left.homologyMap n :=
+  rfl
+
+/-- The map $H(\vartheta)$ of the homology sequence, followed by the identification of the shifted
+homology, has the same range as `homologyShift`. -/
 theorem range_shiftGradeHomologyEquiv_comp_homologyMap {m n : ℕ} (hm : m = n + (d + 1)) :
     LinearMap.range ((shiftGradeHomologyEquiv (grade 𝒜 (d + 1))
         (evenPolynomialDifferential 𝒜 dA z) (d + 1) hm).toLinearMap ∘ₗ
@@ -416,6 +417,7 @@ theorem range_homologyMap_eq_ker_homologyShift (n : ℕ) :
     LinearMap.range (homologyMap 𝒜 dA d z (n + (d + 1))) =
       LinearMap.ker (homologyShift 𝒜 dA d z n) := by
   have h := isShortExactPair 𝒜 dA d z hz hdz hd
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d z hz hdz hd]
   refine (h.exact_homologyMap (n + (d + 1))).linearMap_ker_eq.symm.trans ?_
   ext q
   exact (LinearEquiv.map_eq_zero_iff (shiftGradeHomologyEquiv (grade 𝒜 (d + 1))
@@ -468,8 +470,8 @@ theorem range_homologyConnecting_eq_ker_homologyMap (n : ℕ) :
     LinearMap.range (homologyConnecting 𝒜 dA d z hz hdz hd n) =
       LinearMap.ker (homologyMap 𝒜 dA d z (d + n)) := by
   have h := isShortExactPair 𝒜 dA d z hz hdz hd
-  change _ = LinearMap.ker (h.chainMap_left.homologyMap (d + n))
-  rw [(h.exact_connecting_homologyMap (d + n)).linearMap_ker_eq,
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d z hz hdz hd,
+    (h.exact_connecting_homologyMap (d + n)).linearMap_ker_eq,
     ← LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range (shiftGradeHomologyEquiv
       (grade 𝒜 (d + 1)) (evenPolynomialDifferential 𝒜 dA z) (d + 1)
       (by lia : d + n + 1 = n + (d + 1))))]
@@ -490,7 +492,7 @@ theorem homologyConnecting_homologyMap (n : ℕ) (q : gradeHomology 𝒜 dA n) :
   refine Subtype.ext (Subtype.ext ?_)
   rw [coe_gradeCyclesMapOfLinearMap, coe_gradeCyclesMapOfLinearMap, coe_gradeCyclesMapOfLinearMap,
     LinearMap.mulLeft_apply, IsStrictlyGradedComm.graded_comm (𝒜 := 𝒜) hz hx, hsign]
-  simp [coeffAlgHom, coeffEmbedding]
+  simp
 
 include hz hdz hd in
 /-- The map induced by the inclusion is injective in the degrees below `d`
@@ -500,6 +502,7 @@ theorem homologyMap_injective_of_lt {n : ℕ} (hn : n < d) :
   have h := isShortExactPair 𝒜 dA d z hz hdz hd
   have := subsingleton_gradeHomology_shiftGrade (grade 𝒜 (d + 1))
     (evenPolynomialDifferential 𝒜 dA z) (d + 1) (n := n + 1) (by lia)
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d z hz hdz hd]
   refine (injective_iff_map_eq_zero _).mpr fun q hq ↦ ?_
   obtain ⟨p, rfl⟩ := (h.exact_connecting_homologyMap n q).mp hq
   rw [Subsingleton.elim p 0, map_zero]
@@ -512,6 +515,7 @@ theorem homologyMap_surjective_of_le {n : ℕ} (hn : n ≤ d) :
   have h := isShortExactPair 𝒜 dA d z hz hdz hd
   have := subsingleton_gradeHomology_shiftGrade (grade 𝒜 (d + 1))
     (evenPolynomialDifferential 𝒜 dA z) (d + 1) (n := n) (by lia)
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d z hz hdz hd]
   exact fun q ↦ (h.exact_homologyMap n q).mp (Subsingleton.elim _ _)
 
 end EvenVariableAlgebra

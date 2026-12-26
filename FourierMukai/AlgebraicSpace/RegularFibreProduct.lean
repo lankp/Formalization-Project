@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 
 /-!
 # Regularity of the fibre product of representable algebraic spaces
@@ -24,6 +26,8 @@ the algebraic spaces of schemes is the algebraic space of the fibre product of t
 
 * [Stacks Project, Tag 03E8](https://stacks.math.columbia.edu/tag/03E8)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

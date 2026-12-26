@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.GRing.FaithfullyFlatDescent
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Noetherian
-import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Criterion
-import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.RegularStalkAt
-import StacksFrontier.AlgebraicGeometry.Properties.ExcellentCriteria
+module
+
+public import FourierMukai.ForStacks.RingTheory.GRing.FaithfullyFlatDescent
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Noetherian
+public import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Criterion
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.RegularStalkAt
+public import StacksFrontier.AlgebraicGeometry.Properties.ExcellentCriteria
 
 /-!
 # Quasi-excellence is local in the étale topology
@@ -37,6 +39,8 @@ a scheme is the image of the regular locus of an étale covering.
 
 quasi-excellent scheme, G-ring, J-2, étale descent
 -/
+
+@[expose] public section
 
 universe u
 
@@ -69,8 +73,6 @@ theorem IsQuasiExcellentScheme.of_etale_of_surjective {X Y : Scheme.{u}} [IsAffi
   have := h.isLocallyNoetherian
   have : IsLocallyNoetherian X := isLocallyNoetherian_of_etale_jointlySurjective
     (fun _ : PUnit.{1} ↦ f) fun x ↦ ⟨⟨⟩, f.surjective x⟩
-  have : IsNoetherianRing Γ(X, ⊤) :=
-    IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
   have hG : IsGRing Γ(X, ⊤) := by
     have hY := (isQuasiExcellentScheme_tfae Y).out 1 2
     have hY : IsQuasiExcellent Γ(Y, ⊤) := hY.1 h ⟨⊤, isAffineOpen_top _⟩

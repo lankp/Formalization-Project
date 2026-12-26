@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.FirstVariable
-import FourierMukai.AlgebraicSpace.InternalHom.PullbackVanishing
-import FourierMukai.Duality.OpenKernel
-import StacksFrontier.CategoryTheory.Triangulated.LocallySmallTransport
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.FirstVariable
+public import FourierMukai.AlgebraicSpace.InternalHom.PullbackVanishing
+public import FourierMukai.Duality.OpenKernel
+public import StacksFrontier.CategoryTheory.Triangulated.LocallySmallTransport
 
 /-!
 # Internal Homs and restriction to an open, for unbounded targets
@@ -32,7 +34,7 @@ and `P ∈ D_qc(Z)` pseudo-coherent and bounded below with `Lv^*P` perfect.  The
 internal hom, open immersion, pseudo-coherent, perfect complex, compact object
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
   ZeroObject
@@ -50,7 +52,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 attribute [local instance 5000] SheafOfModules.instAbelian
-
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y Z : AlgebraicSpaces B S hS}
   (v : Y ⟶ Z)
@@ -88,9 +89,11 @@ def pseudoCoherentPlus (Z : AlgebraicSpaces B S hS) :
     ObjectProperty (AlgebraicSpace.Dqc Z).FullSubcategory :=
   fun K ↦ AlgebraicSpace.IsPseudoCoherent Z K.obj ∧ DerivedCategoryB.IsBoundedBelow K.obj
 
-theorem pseudoCoherentPlus_iff {K : (AlgebraicSpace.Dqc Z).FullSubcategory} : pseudoCoherentPlus Z K
-    ↔
-    AlgebraicSpace.IsPseudoCoherent Z K.obj ∧ DerivedCategoryB.IsBoundedBelow K.obj :=
+/-- An object lies in `pseudoCoherentPlus Z` if and only if it is pseudo-coherent and bounded
+below. -/
+theorem pseudoCoherentPlus_iff {K : (AlgebraicSpace.Dqc Z).FullSubcategory} :
+    pseudoCoherentPlus Z K ↔
+      AlgebraicSpace.IsPseudoCoherent Z K.obj ∧ DerivedCategoryB.IsBoundedBelow K.obj :=
   .rfl
 
 instance instIsClosedUnderIsomorphismsPseudoCoherentPlus :
@@ -121,9 +124,9 @@ instance instIsTriangulatedPseudoCoherentPlus : (pseudoCoherentPlus Z).IsTriangu
 
 section Lift
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (hv : IsOpenImmersion B S hS v.hom)
+variable (hv : IsOpenImmersion B S hS v.hom)
   (hZqc : IsQuasiCompactSpace B S hS Z.1)
-  (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z.1)
+  (hZqs : IsQuasiSeparatedSpace Z)
 
 include hv hZqc hZqs
 
@@ -135,14 +138,14 @@ theorem isIso_qcHomPullbackMap_of_isOpenImmersion (hYqc : IsQuasiCompactSpace B 
     (P : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hP : pseudoCoherentPlus Z P) (hPv : AlgebraicSpace.Perf Y ((pull v).obj P.obj))
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso (qcHomPullbackMap v adjZ adjY P E) := by
-  have hvqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z.2 hZqs hYqc v.hom
-  have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ Y.2 hZqs
+  have hvqc := isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Z.2 hZqs hYqc v.hom
+  have hYqs : IsQuasiSeparatedSpace Y :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y.2 hZqs
       (isQuasiSeparated_of_isOpenImmersion v hv)
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
   have hvf : IsFlat B S hS v.hom := isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hv)
-  obtain ⟨G, α, hG, hα⟩ := exists_isCompactObject_hom_biprod_shift hZ v hv hvqc hZqc hZqs P
+  obtain ⟨G, α, hG, hα⟩ := exists_isCompactObject_hom_biprod_shift v hv hvqc hZqc hZqs P
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs _).2 hPv)
   have hGp := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Z hZqc hZqs G).1 hG
   obtain ⟨a, -, ha, -⟩ := exists_isGE_isLE_of_isPerfect hZqc G.obj hGp

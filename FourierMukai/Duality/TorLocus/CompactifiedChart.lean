@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.TorLocus.CompactificationSquares
-import FourierMukai.Duality.TorLocus.EtaleLocallyProjective
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.PerfectComposition
+module
+
+public import FourierMukai.Duality.TorLocus.CompactificationSquares
+public import FourierMukai.Duality.TorLocus.EtaleLocallyProjective
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.PerfectComposition
 
 /-!
 # Base change over a chart with two compactifications
@@ -39,7 +41,7 @@ of `q'` and to the trivial square of the base change of `q'`; the rest is the di
 Grothendieck duality, base change, coproducts, compactification, finite Tor-dimension
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -54,24 +56,25 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- The composite of an étale morphism and a morphism of finite Tor-dimension, locally of finite
 type to a Noetherian algebraic space, has finite Tor-dimension. -/
 theorem hasFiniteTorDimension_comp_of_isEtale {U V Y : AlgebraicSpaces B S hS} (s : U ⟶ V)
-    (k : V ⟶ Y) (hs : Space.IsEtale B S hS s.hom) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+    (k : V ⟶ Y) (hs : Space.IsEtale B S hS s.hom) (hYN :
+      Space.IsNoetherian B S hS B.contains_terminal Y.1)
     (hkf : IsLocallyOfFiniteType B S hS k.hom) (hk : HasFiniteTorDimension k) :
     HasFiniteTorDimension (s ≫ k) :=
   hasFiniteTorDimension_of_isPerfect _ (isPerfect_comp B S hS
     (perfect_isEtaleLocalOnSourceAndTarget inferInstance) U.2 V.2 Y.2 _ _
     (isPerfect_of_isFlat_of_isLocallyOfFinitePresentation s (isFlat_of_isEtale B S hS hs)
       (isLocallyOfFinitePresentation_of_isEtale B S hS hs))
-    (isPerfect_of_hasFiniteTorDimension hZ k hYN hkf hk))
+    (isPerfect_of_hasFiniteTorDimension k hYN hkf hk))
 
 variable {V W₀ W X Y Z X₂ X₁ : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z}
   {v : Y ⟶ Z} {g' : X₂ ⟶ X₁} {q : X₁ ⟶ Z} {q' : X₂ ⟶ X} {i₀ : V ⟶ X₂}
-  (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g) (hgp : Space.IsProper B S hS g.hom)
-  (hZN : Space.IsNoetherian B S hS hZ Z.1) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+  (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
+  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
   (hvf : Space.IsFlat B S hS v.hom) (ι : W₀ ⟶ W) (hι : Space.IsOpenImmersion B S hS ι.hom)
   (hιf : HasFiniteTorDimension (ι ≫ f))
   (hc : g' ≫ q = q' ≫ g) (sqV : IsPullback i₀ (𝟙 V) g' (i₀ ≫ g'))
@@ -134,18 +137,18 @@ theorem baseChange_of_squares {U W₂ W₁ : AlgebraicSpaces B S hS} {r : U ⟶ 
         ((upperTimes g hg ⋙ pullQc u) ⋙ pullQc (r ≫ p')) := by
   have hPB := isProper_isStableUnderBaseChange B S hS
   have hp'p := hPB.of_isPullback sq₁ hq'p
-  have hXN := isNoetherian_of_isProper' hZ g hZN hgp
-  have hWN := isNoetherian_of_isProper' hZ f hYN (hPB.of_isPullback sq hgp)
-  have hX₁N := isNoetherian_of_isProper' hZ q hZN hqp
-  have hW₁N := isNoetherian_of_isProper' hZ p hYN (hPB.of_isPullback sq₄ hqp)
-  have hX₂N := isNoetherian_of_isProper' hZ q' hXN hq'p
-  have hW₂N := isNoetherian_of_isProper' hZ p' hWN hp'p
+  have hXN := isNoetherian_of_isProper' g hZN hgp
+  have hWN := isNoetherian_of_isProper' f hYN (hPB.of_isPullback sq hgp)
+  have hX₁N := isNoetherian_of_isProper' q hZN hqp
+  have hW₁N := isNoetherian_of_isProper' p hYN (hPB.of_isPullback sq₄ hqp)
+  have hX₂N := isNoetherian_of_isProper' q' hXN hq'p
+  have hW₂N := isNoetherian_of_isProper' p' hWN hp'p
   have hUN := isNoetherian_of_isOpenImmersion_of_isPullback sq₁ hq'p hWN hr
-  have hq₀ := isQcqsHom_of_qcqs hZ q hX₁N.1 hX₁N.2.1 hZN.2.1
-  have hq'₀ := isQcqsHom_of_qcqs hZ q' hX₂N.1 hX₂N.2.1 hXN.2.1
-  have hg'₀ := isQcqsHom_of_qcqs hZ g' hX₂N.1 hX₂N.2.1 hX₁N.2.1
-  have hf'₀ := isQcqsHom_of_qcqs hZ f' hW₂N.1 hW₂N.2.1 hW₁N.2.1
-  have hp'₀ := isQcqsHom_of_qcqs hZ p' hW₂N.1 hW₂N.2.1 hWN.2.1
+  have hq₀ := isQcqsHom_of_qcqs q hX₁N.1 hX₁N.2.1 hZN.2.1
+  have hq'₀ := isQcqsHom_of_qcqs q' hX₂N.1 hX₂N.2.1 hXN.2.1
+  have hg'₀ := isQcqsHom_of_qcqs g' hX₂N.1 hX₂N.2.1 hX₁N.2.1
+  have hf'₀ := isQcqsHom_of_qcqs f' hW₂N.1 hW₂N.2.1 hW₁N.2.1
+  have hp'₀ := isQcqsHom_of_qcqs p' hW₂N.1 hW₂N.2.1 hWN.2.1
   have huf := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip hvf
   have hu₁f := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq₄.flip hvf
   have hrp' := HasFiniteTorDimension.of_isFlat hrp
@@ -163,17 +166,18 @@ include sq hgp hZN hYN hvf hι hιf hc sqV hi₀ hi₁ hα hαs hg'p hqp hq'p hq
 /-- **[Nee23, Theorem 6.10] from the compactifications of a chart**: let `ι : W₀ ⟶ W` be an open
 subspace on which `f` has finite Tor-dimension, and let `V ⟶ X` be an étale surjective morphism with
 compactifications `X₂` over `X` and `X₁` over `Z` as in the module docstring.  For every morphism
-`R ⟶ W` which factors through `W₀`, its inverse image inverts the base change map
-`Lu^*g^× ⟶ f^×Lv^*`, and its composite with `Lu^*g^×` respects coproducts. -/
+`R ⟶ W` from a quasi-compact quasi-separated algebraic space which factors through `W₀`, its inverse
+image inverts the base change map `Lu^*g^× ⟶ f^×Lv^*`, and its composite with `Lu^*g^×` respects
+coproducts. -/
 theorem baseChange_of_compactifiedChart {R : AlgebraicSpaces B S hS} (ρ : R ⟶ W₀)
-    (hρ : IsQcqsHom hZ ρ) :
+    (hρ : IsQcqsHom ρ) :
     (∀ E, IsIso ((pullQc (ρ ≫ ι)).map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E))) ∧
       ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
         ((upperTimes g hg ⋙ pullQc u) ⋙ pullQc (ρ ≫ ι)) := by
   obtain ⟨U, W₂, W₁, r, s, u₂, u₁, f', p, p', ⟨sq₁, sq₃, sq₄, hc', sq₂⟩, hsr, hr, hrf', hs, hss⟩ :=
     exists_compactifiedChart_squares sq ι hι hc sqV hi₀ hi₁ hα hαs
   have hfp := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
-  have hWN := isNoetherian_of_isProper' hZ f hYN hfp
+  have hWN := isNoetherian_of_isProper' f hYN hfp
   have hW₀N := isNoetherian_of_isOpenImmersion_of_isPullback sq hgp hYN hι
   have hιe := isEtale_of_isOpenImmersion B S hS hι
   have hιft := isLocallyOfFiniteType_comp B S hS W₀.2 W.2 Y.2 ι.hom f.hom
@@ -185,7 +189,7 @@ theorem baseChange_of_compactifiedChart {R : AlgebraicSpaces B S hS} (ρ : R ⟶
       exact hasFiniteTorDimension_comp_of_isEtale s (ι ≫ f) hs hYN hιft hιf)
   rw [← hsr] at h
   have hUN := isNoetherian_of_isOpenImmersion_of_isPullback sq₁ hq'p hWN hr
-  have hsq := isQcqsHom_of_qcqs hZ s hUN.1 hUN.2.1 hW₀N.2.1
+  have hsq := isQcqsHom_of_qcqs s hUN.1 hUN.2.1 hW₀N.2.1
   have hsf := isFlat_of_isEtale B S hS hs
   exact ⟨fun E ↦ isIso_pullQc_comp_map_of_isFlat_of_isSurjective s ι hsf hss ρ _ (h.1 E), fun J ↦
     preservesCoproducts_comp_pullQc_comp_of_isFlat_of_isSurjective s ι hsf hss hsq ρ hρ _ J (h.2 J)⟩

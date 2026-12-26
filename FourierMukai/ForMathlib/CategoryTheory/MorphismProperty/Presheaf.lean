@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.CategoryTheory.MorphismProperty.Representable
+module
+
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import Mathlib.CategoryTheory.MorphismProperty.Representable
 
 /-!
 # Monomorphisms of presheaves relatively representable by a property
@@ -18,6 +20,8 @@ through `F` is given by a morphism with property `P`.
 
 * `CategoryTheory.MorphismProperty.presheaf_of_forall_exists_comp_eq_iff`
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

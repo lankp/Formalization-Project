@@ -39,20 +39,19 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **Remark 10.8**, by
 `FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`. -/
-theorem remark_10_8 {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (p : Pts X)
+theorem remark_10_8 {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (p : Pts X)
     (hp : IsClosedPt p) : ∃ t : Representative X, t.Represents p ∧ IsFiniteTypeHom t.hom :=
-  BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt B S hS hZ hX p hp
+  BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt B S hS hX p hp
 
 section Descent
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- **Lemma 10.9**, by `FourierMukai.Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf`. -/
-theorem lem_equivalences_induced (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_equivalences_induced (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (_hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) (h₁ : IsRelPerfOverFst f₁ f₂ K)
     (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
@@ -64,18 +63,18 @@ theorem lem_equivalences_induced (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProp
       [IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K),
         IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
         IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)] :=
-  have h := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf hZ f₁ f₂ hS'
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂) hf₁ hf₂ K hK h₁ h₂
+  have h := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf f₁ f₂ hS'
+    (BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
+    (BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂) hf₁ hf₂ K hK h₁ h₂
   ⟨h false, h true⟩
 
 /-- **Lemma 10.9**, the last sentence, by
 `FourierMukai.Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_generator`. -/
-theorem lem_equivalences_induced_generator (hS' : IsNoetherianSpace hZ S')
+theorem lem_equivalences_induced_generator (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (_hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory) (hK : DbCoh _ K.obj)
     (_h₁ : IsRelPerfOverFst f₁ f₂ K.obj) (h₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp₂ : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp₂ : IsQcqsHom (pullback.snd f₁ f₂))
     {R : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory}
     (adj : BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
       hp₂.qc hp₂.qs K ⊣ R)
@@ -89,28 +88,28 @@ theorem lem_equivalences_induced_generator (hS' : IsNoetherianSpace hZ S')
     ((BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
           hp₂.qc hp₂.qs K).IsEquivalence ↔
       IsIso (adj.unit.app G₁) ∧ IsIso (adj.counit.app G₂)) :=
-  Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_generator hZ f₁ f₂
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂) hf₁ K hK.2 h₂ hp₂ adj
+  Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_generator f₁ f₂
+    (BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
+    (BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂) hf₁ K hK.2 h₂ hp₂ adj
     (Equivalence.isCompactAb_and_isZeroDetecting hG₁).1
     (Equivalence.isCompactAb_and_isZeroDetecting hG₁).2
     (Equivalence.isCompactAb_and_isZeroDetecting hG₂).1
     (Equivalence.isCompactAb_and_isZeroDetecting hG₂).2
 
 /-- **Remark 10.10**, by `FourierMukai.Invariance.isEquivalenceOn_transformOver_tfae`. -/
-theorem remark_10_10 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem remark_10_10 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (_hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) :
     List.TFAE
       [IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K),
         IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
         IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)] := by
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hP := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂
+  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂
     (BaseChange.isProperHom_snd hf₁)
-  have h := (BaseChange.dbCoh_iff_of_isNoetherian hZ hP K).1 hK
-  have h' := Invariance.isEquivalenceOn_transformOver_tfae hZ f₁ f₂ hY₁ hY₂ hf₁ hf₂
+  have h := (BaseChange.dbCoh_iff_of_isNoetherian hP K).1 hK
+  have h' := Invariance.isEquivalenceOn_transformOver_tfae f₁ f₂ hY₁ hY₂ hf₁ hf₂
     (K := K) ⟨h.1.2, fun i ↦ ⟨(h.2 i).1, (h.2 i).2⟩⟩
   tfae_have 1 ↔ 2 := h'.out 1 3
   tfae_have 1 ↔ 3 := h'.out 1 4
@@ -118,24 +117,24 @@ theorem remark_10_10 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
 
 /-- **Proposition 10.11**, by
 `FourierMukai.Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat`. -/
-theorem prop_descent1 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_descent1 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K)
-    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace hZ T)
+    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace T)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t) (htfl : IsFlatHom t)
     (hts : IsSurjective B S hS t.hom) :
     (FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K) →
         FullyFaithfulOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K)) ∧
     (IsEquivalenceOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K) →
         IsEquivalenceOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K)) :=
-  have h := Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
+  have h := Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
     hfl₂ ht htfl hts K hK hK' h₁ h₂
   ⟨h false, h true⟩
 
 /-- **Proposition 10.11**, by `FourierMukai.Equivalence.descent_dbCoh_closedFibres`. -/
-theorem prop_descent2_closed (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_descent2_closed (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
@@ -148,16 +147,16 @@ theorem prop_descent2_closed (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHo
         IsEquivalenceOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
           t.hom K)) →
         IsEquivalenceOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K)) :=
-  have h := Equivalence.descent_dbCoh_closedFibres hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK hK' h₁ h₂
+  have h := Equivalence.descent_dbCoh_closedFibres f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK hK' h₁ h₂
   ⟨h false, h true⟩
 
 /-- **Proposition 10.12**, by `FourierMukai.Equivalence.ascent_dbCoh_quasiAffine`. -/
-theorem prop_ascending (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_ascending (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K)
-    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace hZ T)
+    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hT : IsNoetherianSpace T)
     (ht : FourierMukai.AlgebraicSpace.IsQuasiAffineHom t) :
     (FullyFaithfulOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K) →
         FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t
@@ -165,19 +164,19 @@ theorem prop_ascending (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁
     (IsEquivalenceOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K) →
         IsEquivalenceOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t
           K)) :=
-  have h := Equivalence.ascent_dbCoh_quasiAffine hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht K hK hK'
+  have h := Equivalence.ascent_dbCoh_quasiAffine f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht K hK hK'
     h₁ h₂
   ⟨h false, h true⟩
 
 /-- **Theorem 10.13**, by `FourierMukai.Equivalence.tfae_descentAscent`. -/
-theorem thm_descent_ascent (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_descent_ascent (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (Limits.pullback f₁ f₂))
     (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
     List.TFAE
       [FullyFaithfulOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K),
-        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
           FourierMukai.AlgebraicSpace.IsQuasiAffineHom t → FullyFaithfulOn (DbCoh _) (DbCoh _)
             (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K),
         ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
@@ -188,7 +187,7 @@ theorem thm_descent_ascent (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom 
             x.hom K)] ∧
     List.TFAE
       [IsEquivalenceOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K),
-        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace T →
           FourierMukai.AlgebraicSpace.IsQuasiAffineHom t → IsEquivalenceOn (DbCoh _) (DbCoh _)
             (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K),
         ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
@@ -197,7 +196,7 @@ theorem thm_descent_ascent (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom 
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           IsEquivalenceOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
             x.hom K)] :=
-  have h := Equivalence.tfae_descentAscent hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK hK' h₁ h₂
+  have h := Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK hK' h₁ h₂
   ⟨h false, h true⟩
 
 end Descent

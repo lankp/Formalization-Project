@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.Double
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.CategoryTheory.Abelian.LeftDerived
+module
+
+public import Mathlib.Algebra.Homology.Double
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.CategoryTheory.Abelian.LeftDerived
 
 /-!
 # Projective resolutions of length one
@@ -23,6 +25,8 @@ resolution of `X₃` of length one.  Hence the left derived functors of an addit
 * `CategoryTheory.ProjectiveResolution.isZero_leftDerived_obj_of_shortExact`: the vanishing.
 -/
 
+@[expose] public section
+
 open CategoryTheory Limits
 
 noncomputable section
@@ -31,7 +35,8 @@ namespace CategoryTheory.ProjectiveResolution
 
 variable {C : Type*} [Category* C] [Abelian C] {S : ShortComplex C}
 
-/-- The chain complex with a morphism `f : X₁ ⟶ X₂` from degree one to degree zero. -/
+/-- The chain complex with a morphism `f : X₁ ⟶ X₂` from degree one to degree zero.  An
+abbreviation, so that the homology of a two-term complex exists for it. -/
 abbrev twoTermComplex {X₁ X₂ : C} (f : X₁ ⟶ X₂) : ChainComplex C ℕ :=
   HomologicalComplex.double f (c := ComplexShape.down ℕ) (i₀ := 1) (i₁ := 0) rfl
 

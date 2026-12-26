@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.TensorComparison
-import StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable
+module
+
+public import FourierMukai.RelativelyQuasiPerfect.TensorComparison
+public import StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable
 
 /-!
 # Biduality morphisms in monoidal categories
@@ -37,7 +39,7 @@ with `ν ▷ I₁ ≫ e₂ = β ≫ e₁`: the adjunct of the evaluation of `I�
 * [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Functor.LaxMonoidal
   CategoryTheory.Functor.OplaxMonoidal
@@ -55,54 +57,55 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
 /-- For an exact pairing `K ⊣ K'`, the evaluation `K' ⊗ K ⟶ 𝟙` exhibits `K'` as an internal Hom
 from `K` to `𝟙`. -/
 theorem bijective_whiskerRight_comp_evaluation (K K' : C) [ExactPairing K K'] (T : C) :
-    Function.Bijective fun g : T ⟶ K' => g ▷ K ≫ ε_ K K' := by
-  have h : (fun g : T ⟶ K' => g ▷ K ≫ ε_ K K') =
-      (tensorRightHomEquiv T K K' (𝟙_ C)).symm ∘ fun g => g ≫ (λ_ K').inv := by
+    Function.Bijective fun g : T ⟶ K' ↦ g ▷ K ≫ ε_ K K' := by
+  have h : (fun g : T ⟶ K' ↦ g ▷ K ≫ ε_ K K') =
+      (tensorRightHomEquiv T K K' (𝟙_ C)).symm ∘ fun g ↦ g ≫ (λ_ K').inv := by
     funext g
     simp only [Function.comp_apply, tensorRightHomEquiv, Equiv.coe_fn_symm_mk, comp_whiskerRight,
       Category.assoc]
     monoidal
   rw [h]
-  exact (Equiv.bijective _).comp ⟨fun a b hab => by simpa using congrArg (· ≫ (λ_ K').hom) hab,
-    fun y => ⟨y ≫ (λ_ K').hom, by simp⟩⟩
+  exact (Equiv.bijective _).comp ⟨fun a b hab ↦ by simpa using congrArg (· ≫ (λ_ K').hom) hab,
+    fun y ↦ ⟨y ≫ (λ_ K').hom, by simp⟩⟩
 
 /-- For an exact pairing `K ⊣ K'`, morphisms `Z ⟶ K` are morphisms `K' ⊗ Z ⟶ 𝟙`, by
 `x ↦ K' ◁ x ≫ ε`. -/
 theorem bijective_whiskerLeft_comp_evaluation (K K' : C) [ExactPairing K K'] (Z : C) :
-    Function.Bijective fun x : Z ⟶ K => K' ◁ x ≫ ε_ K K' := by
-  have h : (fun x : Z ⟶ K => K' ◁ x ≫ ε_ K K') =
-      (tensorLeftHomEquiv Z K K' (𝟙_ C)).symm ∘ fun x => x ≫ (ρ_ K).inv := by
+    Function.Bijective fun x : Z ⟶ K ↦ K' ◁ x ≫ ε_ K K' := by
+  have h : (fun x : Z ⟶ K ↦ K' ◁ x ≫ ε_ K K') =
+      (tensorLeftHomEquiv Z K K' (𝟙_ C)).symm ∘ fun x ↦ x ≫ (ρ_ K).inv := by
     funext x
     simp only [Function.comp_apply, tensorLeftHomEquiv, Equiv.coe_fn_symm_mk,
       MonoidalCategory.whiskerLeft_comp, Category.assoc]
     monoidal
   rw [h]
-  exact (Equiv.bijective _).comp ⟨fun a b hab => by simpa using congrArg (· ≫ (ρ_ K).hom) hab,
-    fun y => ⟨y ≫ (ρ_ K).hom, by simp⟩⟩
+  exact (Equiv.bijective _).comp ⟨fun a b hab ↦ by simpa using congrArg (· ≫ (ρ_ K).hom) hab,
+    fun y ↦ ⟨y ≫ (ρ_ K).hom, by simp⟩⟩
 
 /-- The counit of `- ⊗ K ⊣ H` exhibits `H L` as an internal Hom from `K` to `L`. -/
 theorem bijective_whiskerRight_comp_counit {K : C} {H : C ⥤ C} (adj : tensorRight K ⊣ H) (L T : C) :
-    Function.Bijective fun g : T ⟶ H.obj L => g ▷ K ≫ adj.counit.app L := by
-  have h : (fun g : T ⟶ H.obj L => g ▷ K ≫ adj.counit.app L) = (adj.homEquiv T L).symm := by
+    Function.Bijective fun g : T ⟶ H.obj L ↦ g ▷ K ≫ adj.counit.app L := by
+  have h : (fun g : T ⟶ H.obj L ↦ g ▷ K ≫ adj.counit.app L) = (adj.homEquiv T L).symm := by
     funext g
-    rw [Adjunction.homEquiv_counit]
-    rfl
+    exact (adj.homEquiv_counit T L g).symm
   rw [h]
   exact (adj.homEquiv T L).symm.bijective
 
-/-- **Twisting an internal Hom by a dualizable object.**  If `e : I ⊗ E ⟶ L` exhibits `I` as an
-internal Hom from `E` to `L` and `P ⊣ P'` is an exact pairing, then `I ⊗ P'` is an internal Hom
-from `P ⊗ E` to `L`, with evaluation `twistEvaluation`. -/
+/-- The evaluation `(I ⊗ P') ⊗ (P ⊗ E) ⟶ L` obtained from `e : I ⊗ E ⟶ L` and the evaluation of the
+exact pairing `P ⊣ P'`. -/
 def twistEvaluation {E I L : C} (e : I ⊗ E ⟶ L) (P P' : C) [ExactPairing P P'] :
     (I ⊗ P') ⊗ (P ⊗ E) ⟶ L :=
   (α_ (I ⊗ P') P E).inv ≫ (tensorRightHomEquiv (I ⊗ P') P P' I).symm (𝟙 _) ▷ E ≫ e
 
+/-- **Twisting an internal Hom by a dualizable object.**  If `e : I ⊗ E ⟶ L` exhibits `I` as an
+internal Hom from `E` to `L` and `P ⊣ P'` is an exact pairing, then `I ⊗ P'` is an internal Hom
+from `P ⊗ E` to `L`, with evaluation `twistEvaluation`. -/
 theorem bijective_twistEvaluation {E I L : C} {e : I ⊗ E ⟶ L}
-    (h : ∀ T : C, Function.Bijective fun g : T ⟶ I => g ▷ E ≫ e) (P P' : C) [ExactPairing P P']
+    (h : ∀ T : C, Function.Bijective fun g : T ⟶ I ↦ g ▷ E ≫ e) (P P' : C) [ExactPairing P P']
     (T : C) :
-    Function.Bijective fun g : T ⟶ I ⊗ P' => g ▷ (P ⊗ E) ≫ twistEvaluation e P P' := by
-  have hf : (fun g : T ⟶ I ⊗ P' => g ▷ (P ⊗ E) ≫ twistEvaluation e P P') =
-      (fun w => (α_ T P E).inv ≫ w) ∘ (fun g' : T ⊗ P ⟶ I => g' ▷ E ≫ e) ∘
+    Function.Bijective fun g : T ⟶ I ⊗ P' ↦ g ▷ (P ⊗ E) ≫ twistEvaluation e P P' := by
+  have hf : (fun g : T ⟶ I ⊗ P' ↦ g ▷ (P ⊗ E) ≫ twistEvaluation e P P') =
+      (fun w ↦ (α_ T P E).inv ≫ w) ∘ (fun g' : T ⊗ P ⟶ I ↦ g' ▷ E ≫ e) ∘
         (tensorRightHomEquiv T P P' I).symm := by
     funext g
     have h₁ := tensorRightHomEquiv_symm_naturality (Y := P) (Y' := P') (Z := I) g (𝟙 _)
@@ -110,9 +113,9 @@ theorem bijective_twistEvaluation {E I L : C} {e : I ⊗ E ⟶ L}
     simp only [Function.comp_apply, twistEvaluation, h₁, comp_whiskerRight, Category.assoc,
       associator_inv_naturality_left_assoc]
   rw [hf]
-  refine Function.Bijective.comp ⟨fun a b hab => ?_, fun y => ⟨(α_ T P E).hom ≫ y, by simp⟩⟩
+  refine Function.Bijective.comp ⟨fun a b hab ↦ ?_, fun y ↦ ⟨(α_ T P E).hom ≫ y, by simp⟩⟩
     ((h (T ⊗ P)).comp (Equiv.bijective _))
-  simpa using congrArg (fun y => (α_ T P E).hom ≫ y) hab
+  simpa using congrArg (fun y ↦ (α_ T P E).hom ≫ y) hab
 
 /-- **The twisted evaluation against a dual transpose** (a zigzag identity): for `u : P' ⊗ Z ⟶ E`
 with transpose `v : Z ⟶ P ⊗ E` (`tensorLeftHomEquiv`), `(I ⊗ P') ◁ v` followed by the twisted
@@ -172,31 +175,31 @@ theorem whiskerLeft_pushPairing (I : D) {L : C} {K : D} (x : L ⟶ G.obj K) :
     rwa [Adjunction.homEquiv_counit] at h
   rw [hn, reassoc_of% hp, ← δ_natural_right_assoc]
   congr 1
-  rw [← MonoidalCategory.whiskerLeft_comp_assoc, whisker_exchange]
-  rfl
+  rw [← MonoidalCategory.whiskerLeft_comp_assoc]
+  exact whisker_exchange (adj.counit.app I) _
 
 /-- **An internal Hom into `a 𝟙` is carried by `G` to an internal Hom into `𝟙`.**  If
 `e : I ⊗ K ⟶ a 𝟙` exhibits `I` as an internal Hom from `K` to `a 𝟙` and the projection maps
 `Z ⊗ G K ⟶ G (F Z ⊗ K)` are invertible, then `G I` is an internal Hom from `G K` to `𝟙`, with
 evaluation `G I ⊗ G K ⟶ G (I ⊗ K) ⟶ G a 𝟙 ⟶ 𝟙`. -/
 theorem bijective_pushEvaluation {I K : D} {e : I ⊗ K ⟶ a.obj (𝟙_ C)}
-    (h : ∀ T : D, Function.Bijective fun g : T ⟶ I => g ▷ K ≫ e)
+    (h : ∀ T : D, Function.Bijective fun g : T ⟶ I ↦ g ▷ K ≫ e)
     [∀ Z : C, IsIso (MonoidalProjectionFormula.projectionFormulaMap adj K Z)] (T : C) :
-    Function.Bijective fun g : T ⟶ G.obj I =>
+    Function.Bijective fun g : T ⟶ G.obj I ↦
       g ▷ G.obj K ≫ pushPairing adj I K ≫ G.map e ≫ adj'.counit.app (𝟙_ C) := by
-  have hf : (fun g : T ⟶ G.obj I =>
+  have hf : (fun g : T ⟶ G.obj I ↦
       g ▷ G.obj K ≫ pushPairing adj I K ≫ G.map e ≫ adj'.counit.app (𝟙_ C)) =
-      (fun w => MonoidalProjectionFormula.projectionFormulaMap adj K T ≫ w) ∘
-        (adj'.homEquiv (F.obj T ⊗ K) (𝟙_ C)).symm ∘ (fun g₁ : F.obj T ⟶ I => g₁ ▷ K ≫ e) ∘
+      (fun w ↦ MonoidalProjectionFormula.projectionFormulaMap adj K T ≫ w) ∘
+        (adj'.homEquiv (F.obj T ⊗ K) (𝟙_ C)).symm ∘ (fun g₁ : F.obj T ⟶ I ↦ g₁ ▷ K ≫ e) ∘
           (adj.homEquiv T I).symm := by
     funext g
     simp only [Function.comp_apply, Adjunction.homEquiv_counit, ← Category.assoc,
       whiskerRight_pushPairing, Functor.map_comp]
   rw [hf]
-  refine Function.Bijective.comp ⟨fun x y hxy => ?_, fun y => ⟨inv
+  refine Function.Bijective.comp ⟨fun x y hxy ↦ ?_, fun y ↦ ⟨inv
     (MonoidalProjectionFormula.projectionFormulaMap adj K T) ≫ y, by simp⟩⟩
     ((Equiv.bijective _).comp ((h _).comp (Equiv.bijective _)))
-  simpa using congrArg (fun w => inv (MonoidalProjectionFormula.projectionFormulaMap adj K T) ≫ w)
+  simpa using congrArg (fun w ↦ inv (MonoidalProjectionFormula.projectionFormulaMap adj K T) ≫ w)
     hxy
 
 end Transport
@@ -225,14 +228,14 @@ theorem whiskerRight_twistEvaluation {E I J L : D} (x : J ⟶ I) (e : I ⊗ E �
 /-- **The dual of a twist.**  If `e₂ : I₂ ⊗ I₁ ⟶ L` exhibits `I₂` as an internal Hom from `I₁` to
 `L` and `P ⊣ P'` is an exact pairing, then `P ⊗ I₂` is an internal Hom from `I₁ ⊗ P'` to `L`. -/
 theorem bijective_twistBidual {I₁ I₂ L : D} {e₂ : I₂ ⊗ I₁ ⟶ L}
-    (he₂ : ∀ T : D, Function.Bijective fun g : T ⟶ I₂ => g ▷ I₁ ≫ e₂) (P P' : D)
+    (he₂ : ∀ T : D, Function.Bijective fun g : T ⟶ I₂ ↦ g ▷ I₁ ≫ e₂) (P P' : D)
     [ExactPairing P P'] (T : D) :
-    Function.Bijective fun x : T ⟶ P ⊗ I₂ => x ▷ (I₁ ⊗ P') ≫ (β_ (P ⊗ I₂) (I₁ ⊗ P')).hom ≫
+    Function.Bijective fun x : T ⟶ P ⊗ I₂ ↦ x ▷ (I₁ ⊗ P') ≫ (β_ (P ⊗ I₂) (I₁ ⊗ P')).hom ≫
       twistEvaluation ((β_ I₁ I₂).hom ≫ e₂) P P' := by
-  have hf : (fun x : T ⟶ P ⊗ I₂ => x ▷ (I₁ ⊗ P') ≫ (β_ (P ⊗ I₂) (I₁ ⊗ P')).hom ≫
+  have hf : (fun x : T ⟶ P ⊗ I₂ ↦ x ▷ (I₁ ⊗ P') ≫ (β_ (P ⊗ I₂) (I₁ ⊗ P')).hom ≫
       twistEvaluation ((β_ I₁ I₂).hom ≫ e₂) P P') =
       (((β_ T (I₁ ⊗ P')) ≪≫ α_ I₁ P' T ≪≫ β_ I₁ (P' ⊗ T)).homFromEquiv.symm) ∘
-        (fun u : P' ⊗ T ⟶ I₂ => u ▷ I₁ ≫ e₂) ∘ (tensorLeftHomEquiv T P P' I₂).symm := by
+        (fun u : P' ⊗ T ⟶ I₂ ↦ u ▷ I₁ ≫ e₂) ∘ (tensorLeftHomEquiv T P P' I₂).symm := by
     funext x
     obtain ⟨u, rfl⟩ := (tensorLeftHomEquiv T P P' I₂).surjective x
     rw [BraidedCategory.braiding_naturality_left_assoc,
@@ -249,7 +252,7 @@ biduality morphisms.  Let `φ : J₁ ≅ P' ⊗ I₁` be the isomorphism `(E ⊗
 with evaluation `n`, and `δ : N ⟶ J₂` the morphism that `φ` induces.  Then `ν ▷ P ≫ ψ ≫ δ = ν'`. -/
 theorem whiskerRight_biduality_comp {E I₁ I₂ J₁ J₂ N L : D} (P P' : D) [ExactPairing P' P]
     {e₁ : I₁ ⊗ E ⟶ L} {e₂ : I₂ ⊗ I₁ ⟶ L} {f₁ : J₁ ⊗ (E ⊗ P) ⟶ L} {f₂ : J₂ ⊗ J₁ ⟶ L}
-    (hf₂ : ∀ T : D, Function.Bijective fun g : T ⟶ J₂ => g ▷ J₁ ≫ f₂)
+    (hf₂ : ∀ T : D, Function.Bijective fun g : T ⟶ J₂ ↦ g ▷ J₁ ≫ f₂)
     {n : N ⊗ (P' ⊗ I₁) ⟶ L} (φ : J₁ ≅ P' ⊗ I₁)
     (hφ : φ.hom ▷ (E ⊗ P) ≫ (β_ (P' ⊗ I₁) (E ⊗ P)).hom ≫
       twistEvaluation ((β_ E I₁).hom ≫ e₁) P' P = f₁)
@@ -268,16 +271,16 @@ theorem whiskerRight_biduality_comp {E I₁ I₂ J₁ J₂ N L : D} (P P' : D) [
 into `L` from `K`, and `N₂`, `M₂` internal Homs into `L` from `N` and `M`.  If the biduality
 morphism `c : K ⟶ M₂` is an isomorphism, then so is the biduality morphism `b : K ⟶ N₂`. -/
 theorem isIso_biduality_of_isIso {K L N N₂ M M₂ : D} {n : N ⊗ K ⟶ L} {m : M ⊗ K ⟶ L}
-    (hn : ∀ T : D, Function.Bijective fun g : T ⟶ N => g ▷ K ≫ n)
-    (hm : ∀ T : D, Function.Bijective fun g : T ⟶ M => g ▷ K ≫ m) {n₂ : N₂ ⊗ N ⟶ L}
-    {m₂ : M₂ ⊗ M ⟶ L} (hn₂ : ∀ T : D, Function.Bijective fun g : T ⟶ N₂ => g ▷ N ≫ n₂)
-    (hm₂ : ∀ T : D, Function.Bijective fun g : T ⟶ M₂ => g ▷ M ≫ m₂) {b : K ⟶ N₂}
+    (hn : ∀ T : D, Function.Bijective fun g : T ⟶ N ↦ g ▷ K ≫ n)
+    (hm : ∀ T : D, Function.Bijective fun g : T ⟶ M ↦ g ▷ K ≫ m) {n₂ : N₂ ⊗ N ⟶ L}
+    {m₂ : M₂ ⊗ M ⟶ L} (hn₂ : ∀ T : D, Function.Bijective fun g : T ⟶ N₂ ↦ g ▷ N ≫ n₂)
+    (hm₂ : ∀ T : D, Function.Bijective fun g : T ⟶ M₂ ↦ g ▷ M ≫ m₂) {b : K ⟶ N₂}
     (hb : b ▷ N ≫ n₂ = (β_ K N).hom ≫ n) {c : K ⟶ M₂} (hc : c ▷ M ≫ m₂ = (β_ K M).hom ≫ m)
     [IsIso c] : IsIso b := by
   obtain ⟨φ, hφ⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective n m hn hm
-  have hn₂' (T : D) : Function.Bijective fun g : T ⟶ N₂ => g ▷ M ≫ N₂ ◁ φ.inv ≫ n₂ := by
-    have h : (fun g : T ⟶ N₂ => g ▷ M ≫ N₂ ◁ φ.inv ≫ n₂) =
-        (whiskerLeftIso T φ).homFromEquiv ∘ fun g : T ⟶ N₂ => g ▷ N ≫ n₂ := by
+  have hn₂' (T : D) : Function.Bijective fun g : T ⟶ N₂ ↦ g ▷ M ≫ N₂ ◁ φ.inv ≫ n₂ := by
+    have h : (fun g : T ⟶ N₂ ↦ g ▷ M ≫ N₂ ◁ φ.inv ≫ n₂) =
+        (whiskerLeftIso T φ).homFromEquiv ∘ fun g : T ⟶ N₂ ↦ g ▷ N ≫ n₂ := by
       funext g
       simp [whisker_exchange_assoc]
     rw [h]
@@ -330,7 +333,7 @@ biduality morphisms, then `G ν ≫ η₂ ≫ ζ = b`. -/
 theorem map_biduality_comp {M I₁ I₂ : D} {N Q N₂ : C} {L : C}
     {e₁ : I₁ ⊗ M ⟶ a.obj L} {e₂ : I₂ ⊗ I₁ ⟶ a.obj L}
     {n : N ⊗ G.obj M ⟶ L} {q : Q ⊗ G.obj I₁ ⟶ L} {n₂ : N₂ ⊗ N ⟶ L}
-    (hn₂ : ∀ T : C, Function.Bijective fun g : T ⟶ N₂ => g ▷ N ≫ n₂)
+    (hn₂ : ∀ T : C, Function.Bijective fun g : T ⟶ N₂ ↦ g ▷ N ≫ n₂)
     {ν : M ⟶ I₂} (hν : ν ▷ I₁ ≫ e₂ = (β_ M I₁).hom ≫ e₁)
     (η₁ : G.obj I₁ ≅ N)
     (hη₁ : η₁.hom ▷ G.obj M ≫ n = pushPairing adj I₁ M ≫ G.map e₁ ≫ adj'.counit.app L)

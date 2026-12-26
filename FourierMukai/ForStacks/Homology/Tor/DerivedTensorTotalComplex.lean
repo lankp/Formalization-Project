@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransport
-import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
-import StacksFrontier.Homology.Tor.DerivedTensor
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransport
+public import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
+public import StacksFrontier.Homology.Tor.DerivedTensor
 
 /-!
 # The derived tensor product and the total tensor product of complexes
@@ -35,6 +37,8 @@ of this file is built from the one-variable comparison, whose compatibility with
   for `L` K-flat.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory
 
 open CochainComplex.KFlatBifunctor
@@ -61,6 +65,8 @@ def derivedTensorIsoTotalComplex
       (DerivedCategory.Q.obj L) ≪≫
     comparisonRight (curriedTensor (ModuleCat.{u} S)) K L hL
 
+/-- For `L` K-flat, the isomorphism from `K ⊗ᴸ_S L` to the total tensor product is natural in the
+complex `K`. -/
 lemma derivedTensorIsoTotalComplex_hom_naturality {K K' : CochainComplex (ModuleCat.{u} S) ℤ}
     (g : K ⟶ K') (L : CochainComplex (ModuleCat.{u} S) ℤ) (hL : L.KFlat) :
     ((canonicalDerivedTensorProductFunctor S).map (DerivedCategory.Q.map g)).app
@@ -107,6 +113,8 @@ def derivedTensorToTotalComplex :
     toTensorFirst (curriedTensor (ModuleCat.{u} S)) (OneSided.exists_kFlat_quasiIso _) L
 
 variable {L} in
+/-- For `L` K-flat, the canonical morphism from `K ⊗ᴸ_S L` to the total tensor product is the
+isomorphism `derivedTensorIsoTotalComplex K L hL`. -/
 lemma derivedTensorToTotalComplex_app (K : CochainComplex (ModuleCat.{u} S) ℤ) (hL : L.KFlat) :
     (derivedTensorToTotalComplex L).app K = (derivedTensorIsoTotalComplex K L hL).hom :=
   congrArg (_ ≫ ·) (toTensor_eq_comparisonRight (curriedTensor (ModuleCat.{u} S)) _ _ hL)
@@ -133,14 +141,20 @@ def derivedTensorToTotalBifunctor (S : Type u) [CommRing S] :
         (toTensorFirst (curriedTensor (ModuleCat.{u} S))
           (OneSided.exists_kFlat_quasiIso _) L).naturality f) }
 
+/-- At complexes `K` and `L`, the morphism natural in both complexes is the morphism
+`derivedTensorToTotalComplex L` natural in `K`. -/
 lemma derivedTensorToTotalBifunctor_app_app (K L : CochainComplex (ModuleCat.{u} S) ℤ) :
     ((derivedTensorToTotalBifunctor S).app K).app L = (derivedTensorToTotalComplex L).app K :=
   rfl
 
+/-- The canonical morphism from `K ⊗ᴸ_S L` to the total tensor product commutes with the shifts of
+`K`. -/
 instance instCommShiftFlipAtDerivedTensorToTotalBifunctor :
     NatTrans.CommShift (NatTrans.flipAt (derivedTensorToTotalBifunctor S) L) ℤ :=
   inferInstanceAs (NatTrans.CommShift (derivedTensorToTotalComplex L) ℤ)
 
+/-- For `L` K-flat, the canonical morphism from `K ⊗ᴸ_S L` to the total tensor product, natural in
+`K`, is an isomorphism. -/
 lemma isIso_flipAt_derivedTensorToTotalBifunctor (hL : L.KFlat) :
     IsIso (NatTrans.flipAt (derivedTensorToTotalBifunctor S) L) := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -162,6 +176,8 @@ instance instCommShiftDerivedBifunctorCanonicalTensorIsoAppHom
   rw [← h] at h₁
   exact h₁
 
+/-- The inverse of the isomorphism between the two realizations of `L ↦ K ⊗ᴸ_S L` commutes with the
+shifts. -/
 instance instCommShiftDerivedBifunctorCanonicalTensorIsoInvApp
     (K : DerivedCategory (ModuleCat.{u} S)) :
     NatTrans.CommShift ((derivedBifunctorCanonicalTensorIso S).inv.app K) ℤ :=

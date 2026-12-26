@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.TwistedStages
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.TwistedStages
+public import FourierMukai.Tags.Attribute
 
 /-!
-# A kernel for a fully faithful functor on high twists
+# The transforms of high twists by the stages of the image system
 
 Let `X` be a proper scheme over a field `k` with an ample invertible module `𝓛` and a resolution of
 the diagonal, `Y` a `k`-scheme of finite type, and `F : D_perf(𝒪_X) ⥤ D_perf(𝒪_Y)` a `k`-linear
@@ -17,12 +19,14 @@ exact fully faithful functor.
 
 * `AlgebraicGeometry.exists_forall_iso_twistPerfect`: for `m` large and `l` large with respect to
   `m`, the image `F(𝓛^l)` is a direct summand of the transform of `𝓛^l` by the `m`-th stage of the
-  image system, with complement in degrees which tend to `-∞` with `m`.
+  image system, with complement `F(S)` for a perfect complex `S` concentrated in degree `-m`.
 
 ## References
 
 * [Bal09, Lemma 7.7 and Corollary 7.8]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.Ample
@@ -39,8 +43,8 @@ namespace AlgebraicGeometry
 variable {k : Type u} [Field k] {A : Over (Spec (.of k))} [IsProper A.hom]
   (R : DiagonalResolution A.hom) (L : A.left.Modules) [IsInvertibleModule A.left L]
 
-/-- For large `l`, the complexes `Rf_*(𝓛^l ⊗ ℰₙ)` with `n ≤ m` are finite sums of copies of
-`𝒪_{Spec k}[0]`. -/
+/-- For large `l`, the complexes `Rf_*(𝓛^l ⊗ ℰₙ)` with `n ≤ m` are in degrees `≤ 0`, and are finite
+sums of copies of `𝒪_{Spec k}[0]`. -/
 theorem exists_forall_iso_pushforwardTensor_twistPerfect (hL : IsAmple A.left L) (m : ℕ) :
     ∃ N : ℕ, ∀ l : ℕ, N ≤ l → ∀ n : ℕ, n ≤ m →
       (pushforwardTensor (twistPerfect L l) (R.leftPerfect n)).obj.IsLE 0 ∧

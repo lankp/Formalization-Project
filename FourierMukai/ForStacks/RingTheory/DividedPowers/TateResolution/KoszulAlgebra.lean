@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.Pi
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ExteriorHomology
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
-import Mathlib.LinearAlgebra.ExteriorAlgebra.BaseChange
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
-import Mathlib.LinearAlgebra.TensorProduct.Pi
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZeroCore
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.ExteriorFreeDividedPowers
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
-import StacksFrontier.RingTheory.Koszul.DualExactness
-import StacksFrontier.RingTheory.Koszul.Relations
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.Pi
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ExteriorHomology
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.BaseChange
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZeroCore
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.ExteriorFreeDividedPowers
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
+public import StacksFrontier.RingTheory.Koszul.DualExactness
+public import StacksFrontier.RingTheory.Koszul.Relations
 
 /-!
 # The Koszul algebra as a differential graded algebra
@@ -48,6 +50,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 Koszul complex, differential graded algebra, regular sequence, base change
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.StructureSheafAsADerivedUnit
-import StacksFrontier.CategoryTheory.Shift.DetectingCommShift
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.LeftUnitFlatSingle
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorCommShiftFlipApp
+module
+
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.StructureSheafAsADerivedUnit
+public import StacksFrontier.CategoryTheory.Shift.DetectingCommShift
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.LeftUnitFlatSingle
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorCommShiftFlipApp
 
 /-!
 # The left unit of the derived tensor product and the shifts
@@ -23,6 +26,8 @@ For a ringed space `Z`, the isomorphism $\mathcal O_Z \otimes^{\mathbf L} L \con
 
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
 
 /-!
 # Sections over an affine open subset as global sections on its spectrum
@@ -17,6 +19,8 @@ $\Gamma(V, M)$.
 * `AlgebraicGeometry.smul_globalSectionsOver_restrictFunctor_fromSpec`: the two actions of
   $\Gamma(V, \mathcal{O}_Y)$ agree.
 -/
+
+public section
 
 open CategoryTheory Opposite
 

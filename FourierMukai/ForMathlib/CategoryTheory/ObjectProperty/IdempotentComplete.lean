@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Idempotents.Basic
-import Mathlib.CategoryTheory.ObjectProperty.Retract
+module
+
+public import Mathlib.CategoryTheory.Idempotents.Basic
+public import Mathlib.CategoryTheory.ObjectProperty.Retract
 
 /-!
 # Idempotent complete full subcategories
@@ -18,6 +20,8 @@ import Mathlib.CategoryTheory.ObjectProperty.Retract
 
 idempotent complete, retract, object property
 -/
+
+public section
 
 namespace CategoryTheory.ObjectProperty
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.FunctorBoxTransform
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.ResolutionPostnikov
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.SequentialPostnikovComparison
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.ZeroDimensionalAgreement
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.FunctorBoxTransform
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.ResolutionPostnikov
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.SequentialPostnikovComparison
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.ZeroDimensionalAgreement
 
 /-!
 # The transforms of the two Postnikov systems of a resolution of the diagonal
@@ -38,6 +40,8 @@ infinite systems for a smooth `X` and a sheaf `K` with support at a point.
 * [Bal09, Lemma 7.7]
 * [Stacks Project, Section 0G07](https://stacks.math.columbia.edu/tag/0G07)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
@@ -91,14 +95,16 @@ namespace DiagonalResolution
 
 variable {k : Type u} [Field k] {A : Over (Spec (.of k))} (R : DiagonalResolution A.hom)
 
-/-- The perfect complex `ℰₙ[0]` on `X`. -/
+/-- The perfect complex `ℰₙ[0]` on `X`.  An abbreviation, so that its box product with `𝒢ₙ[0]` is
+the term `R.origTerm n` of the system `R.boxPostnikov`. -/
 abbrev leftPerfect (n : ℕ) : PerfectDerivedCategory A.left :=
   ⟨(DerivedCategory.singleFunctor A.left.Modules 0).obj (R.left n),
     isPerfect_singleFunctor_of_isFiniteLocallyFree A.left (R.left n) (R.left_finiteLocallyFree n)⟩
 
 variable [IsProper A.hom] (K : PerfectDerivedCategory A.left)
 
-/-- The perfect complex `Ψ'(ℰₙ ⊠ 𝒢ₙ)`. -/
+/-- The perfect complex `Ψ'(ℰₙ ⊠ 𝒢ₙ)`.  An abbreviation, so that a morphism of the values of
+`kernelIntegralTransform` is a morphism of these complexes, and sums of such morphisms are found. -/
 abbrev transformPerfect (n : ℕ) : PerfectDerivedCategory A.left :=
   perfectBoxTransform K (R.leftPerfect n) (rightPerfect A R R.isPerfect_single_right n)
 

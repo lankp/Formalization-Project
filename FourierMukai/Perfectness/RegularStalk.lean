@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.AlgebraicSpace.ResidueField.Defs
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.BaseChange.BoundedCoherent.SingleModule
-import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.ClosedImmersionLift
-import FourierMukai.ForStacks.RingTheory.RegularLocalRing.PerfectResidueField
-import FourierMukai.Perfectness.AffineResidueField
-import FourierMukai.Perfectness.ClosedImmersionStalk
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FinitePresentation
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperClosedImmersion
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmpleOpenLocusOfApproximation
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.ResidueField.Defs
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.BaseChange.BoundedCoherent.SingleModule
+public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.ClosedImmersionLift
+public import FourierMukai.ForStacks.RingTheory.RegularLocalRing.PerfectResidueField
+public import FourierMukai.Perfectness.AffineResidueField
+public import FourierMukai.Perfectness.ClosedImmersionStalk
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FinitePresentation
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperClosedImmersion
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmpleOpenLocusOfApproximation
 
 /-!
 # Regularity of local rings from a perfect direct image
@@ -33,7 +35,7 @@ such that `Ri_*𝒪_Z` is perfect.  Then `T` is regular at every point of the im
 * [Stacks Project, Tag 00OC](https://stacks.math.columbia.edu/tag/00OC)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -45,7 +47,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -94,7 +95,7 @@ theorem exists_isClosedImmersion_comp_eq (T : BigFppfOver B S hS)
     change (yoneda.map ℓ ≫ e.inv) ≫ t.hom = yoneda.map (residueFieldObjectHom T p)
     rw [Category.assoc, ← hφ, ← Functor.map_comp, hℓ]
 
-/-- Let `T` be an affine Noetherian scheme and `p` a point of `T`.  If the direct image of
+/-- Let `T` be a Noetherian scheme and `p` a point of `T`.  If the direct image of
 `𝒪_{Spec κ(p)}` on `Spec 𝒪_{T,p}` is perfect, then `𝒪_{T,p}` is regular
 ([Stacks, Tag 00OC]). -/
 theorem isRegularLocalRing_stalk_of_perf_push_residueField (T : BigFppfOver B S hS)
@@ -129,10 +130,56 @@ theorem isRegularLocalRing_stalk_of_perf_push_residueField (T : BigFppfOver B S 
     (e'.toMulEquiv.isField (Field.toIsField _)) _ hs h'
   exact IsRegularLocalRing.of_ringEquiv e
 
+/-- Let `i : Z ⟶ T` be a morphism and `z` a point of `Z` with image `p` in the scheme `T`.  Then
+`Z ×_T Spec 𝒪_{T,p}` has a point over the closed point of `Spec 𝒪_{T,p}`. -/
+private theorem exists_pointsMap_pullback_snd_eq_closedPoint (T : BigFppfOver B S hS)
+    {Z : AlgebraicSpaces B S hS} (i : Z ⟶ Space.yonedaSpace B S hS T) (z : Pts Z)
+    {p : (BigFppfOver.toScheme B S hS).obj T}
+    (hp : pointsToScheme B S hS T (pointsMap B S hS Z.1 i.hom z) = p) :
+    ∃ w : Pts (pullback i (stalkHom T p)),
+      pointsToScheme B S hS _ (pointsMap B S hS _ (pullback.snd i (stalkHom T p)).hom w) =
+        IsLocalRing.closedPoint (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p) := by
+  obtain ⟨q, hq⟩ := surjective_pointsToScheme B S hS (stalkObject T p)
+    (IsLocalRing.closedPoint (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p))
+  have hqp : pointsMap B S hS Z.1 i.hom z = pointsMap B S hS _ (stalkHom T p).hom q := by
+    refine injective_pointsToScheme B S hS T (hp.trans ?_)
+    refine Eq.trans ?_ (pointsToScheme_pointsMap B S hS (stalkObjectHom T p) q).symm
+    rw [hq]
+    exact (Scheme.fromSpecStalk_closedPoint (X := (BigFppfOver.toScheme B S hS).obj T)
+      (x := p)).symm
+  obtain ⟨w, -, hw⟩ := exists_point_of_isPullback B S hS (.of_hasPullback i (stalkHom T p)) z q hqp
+  exact ⟨w, by rw [hw, hq]⟩
+
+/-- Let `i : Z ⟶ T` be a closed immersion into a Noetherian scheme and `p` a point of `T`.  Then
+`Z ×_T Spec 𝒪_{T,p}` is a closed subspace of `Spec 𝒪_{T,p}`, and it is affine and Noetherian. -/
+private theorem isClosedImmersion_and_isAffineSpace_and_isNoetherianSpace_pullback_stalkHom
+    (T : BigFppfOver B S hS)
+    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
+    {Z : AlgebraicSpaces B S hS} {i : Z ⟶ Space.yonedaSpace B S hS T}
+    (hi : IsClosedImmersion B S hS i.hom) (p : (BigFppfOver.toScheme B S hS).obj T) :
+    IsClosedImmersion B S hS (pullback.snd i (stalkHom T p)).hom ∧
+      IsAffineSpace B S hS (pullback i (stalkHom T p)).1 ∧
+        IsNoetherianSpace (pullback i (stalkHom T p)) := by
+  have ht : IsClosedImmersion B S hS (pullback.snd i (stalkHom T p)).hom :=
+    (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback
+      (AlgebraicSpaces.isPullback_hom _ _ _ (.of_hasPullback _ _)) hi
+  have : _root_.AlgebraicGeometry.IsNoetherian
+      ((BigFppfOver.toScheme B S hS).obj (stalkObject T p)) :=
+    inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian
+      (Spec (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p)))
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (stalkObject T p)) :=
+    inferInstanceAs (IsAffine (Spec (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p)))
+  exact ⟨ht, isAffineSpace_of_isAffineHom _ (isAffineHom_of_isClosedImmersion B S hS _ ht)
+      (isAffineSpace_yoneda B S hS (stalkObject T p) this),
+    BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd i (stalkHom T p))
+      (AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian _)
+      (isProper_of_isClosedImmersion B S hS (pullback i (stalkHom T p)).2
+        (Space.yonedaSpace B S hS (stalkObject T p)).2 _ ht)⟩
+
 /-- Let `i : Z ⟶ T` be a closed immersion from a regular affine space into an affine Noetherian
 scheme with `Ri_*𝒪_Z` perfect.  Then the local ring of `T` at the image of every point of `Z` is
 regular. -/
-theorem isRegularLocalRing_stalk_of_perf_push (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isRegularLocalRing_stalk_of_perf_push
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     {Z : AlgebraicSpaces B S hS} {i : Z ⟶ Space.yonedaSpace B S hS T}
@@ -142,9 +189,7 @@ theorem isRegularLocalRing_stalk_of_perf_push (hZ : B.Contains (⊤_ Scheme.{u})
     IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk
       (pointsToScheme B S hS T (pointsMap B S hS Z.1 i.hom z))) := by
   let p := pointsToScheme B S hS T (pointsMap B S hS Z.1 i.hom z)
-  have hT := AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T
-  have hP : IsProperHom i := isProper_of_isClosedImmersion B S hS Z.2 (Space.yonedaSpace B S hS T).2
-    i.hom hi
+  have hT := AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T
   have hfp : IsFinitePresentation B S hS i.hom :=
     isFinitePresentation_of_isFiniteType B S hS Z.2 (Space.yonedaSpace B S hS T).2 i.hom hT.2.2
       (isFiniteType_of_isClosedImmersion B S hS i.hom hi)
@@ -152,35 +197,12 @@ theorem isRegularLocalRing_stalk_of_perf_push (hZ : B.Contains (⊤_ Scheme.{u})
   have sq : IsPullback (pullback.fst i (stalkHom T p)) (pullback.snd i (stalkHom T p)) i
       (stalkHom T p) := .of_hasPullback _ _
   let t := pullback.snd i (stalkHom T p)
-  have ht : IsClosedImmersion B S hS t.hom :=
-    (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback
-      (AlgebraicSpaces.isPullback_hom _ _ _ sq) hi
-  have : _root_.AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B S hS).obj (stalkObject T p)) :=
-    inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian
-      (Spec (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p)))
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (stalkObject T p)) :=
-    inferInstanceAs (IsAffine (Spec (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p)))
-  have hP' : IsAffineSpace B S hS (pullback i (stalkHom T p)).1 :=
-    isAffineSpace_of_isAffineHom t.hom (isAffineHom_of_isClosedImmersion B S hS t.hom ht)
-      (isAffineSpace_yoneda B S hS (stalkObject T p) this)
-  obtain ⟨q, hq⟩ := surjective_pointsToScheme B S hS (stalkObject T p)
-    (IsLocalRing.closedPoint (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p))
-  have hqp : pointsMap B S hS Z.1 i.hom z = pointsMap B S hS _ (stalkHom T p).hom q := by
-    refine injective_pointsToScheme B S hS T ?_
-    refine Eq.trans ?_ (pointsToScheme_pointsMap B S hS (stalkObjectHom T p) q).symm
-    rw [hq]
-    exact (Scheme.fromSpecStalk_closedPoint (X := (BigFppfOver.toScheme B S hS).obj T)
-      (x := p)).symm
-  obtain ⟨w, -, hw⟩ := exists_point_of_isPullback B S hS sq z q hqp
-  obtain ⟨m, hm, hmt⟩ := exists_isClosedImmersion_comp_eq T p t ht hP' w (by rw [hw, hq])
-  have hNP : IsNoetherianSpace hZ (pullback i (stalkHom T p)) :=
-    BaseChange.isNoetherianSpace_of_isProperHom hZ t
-      (AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (hZ := hZ) _)
-      (isProper_of_isClosedImmersion B S hS (pullback i (stalkHom T p)).2
-        (Space.yonedaSpace B S hS (stalkObject T p)).2 t.hom ht)
-  have hO := BaseChange.dbCoh_push_structureObj_of_isClosedImmersion hZ hNP m hm
-  have hperf := perf_push_of_dbCoh_of_isPullback_stalkHom hZ T p sq hfp hZaff hreg h hO
+  obtain ⟨ht, hP, hNP⟩ :=
+    isClosedImmersion_and_isAffineSpace_and_isNoetherianSpace_pullback_stalkHom T hi p
+  obtain ⟨w, hw⟩ := exists_pointsMap_pullback_snd_eq_closedPoint T i z (p := p) rfl
+  obtain ⟨m, hm, hmt⟩ := exists_isClosedImmersion_comp_eq T p t ht hP w hw
+  have hO := BaseChange.dbCoh_push_structureObj_of_isClosedImmersion hNP m hm
+  have hperf := perf_push_of_dbCoh_of_isPullback_stalkHom T p sq hfp hZaff hreg h hO
   have hcomp := RingedSite.IsPerfect.of_iso _ hperf
     ((smallEtaleDerivedPushforwardCompIso B S hS m t).app (IntegralTransform.structureObj _))
   rw [hmt] at hcomp

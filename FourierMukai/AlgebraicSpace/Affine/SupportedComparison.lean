@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Affine.Support
-import FourierMukai.AlgebraicSpace.Supported.Basic
-import FourierMukai.WeakApproximability.Affine.SupportedWeakApproximability
+module
+
+public import FourierMukai.AlgebraicSpace.Affine.Support
+public import FourierMukai.AlgebraicSpace.Supported.Basic
+public import FourierMukai.WeakApproximability.Affine.SupportedWeakApproximability
 
 /-!
 # The derived category with supports of an affine algebraic space
@@ -38,9 +40,14 @@ The AxiomMath theorems used are Stacks 06Z0 for `h_U`
 `isQuasicoherentOnSite_representedAffineAssociated_obj`,
 `isEquivalence_representedAffineDerivedAssociatedQcoh`) and Stacks 04KA, 07TY
 (`mem_supportOfSheaf_representedAssociatedModule_iff`).
+
+## References
+
+* [LP26] Corollary 1.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 04KA, 06Z0, 07TY.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -63,7 +70,7 @@ variable {X : AlgebraicSpaces B S hS}
 /-- Being supported on `T` is invariant under isomorphism. -/
 theorem cohomologySupportedOn_of_iso {T : Set (points B S hS X.1)} {E F : D B S hS X}
     (e : E ≅ F) (hE : Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E) :
-    Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T F := fun n => by
+    Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T F := fun n ↦ by
   rw [← supportOfSheaf_eq_of_iso
     ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).mapIso e)]
   exact hE n
@@ -77,21 +84,28 @@ variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U
 
 /-- `Φ`, as a functor `D(R) ⥤ D_qc(h_U)` (AxiomMath's `representedAffineDerivedAssociatedQcoh`,
 by its body). -/
-abbrev derivedAssociatedQcoh :
+def derivedAssociatedQcoh :
     DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ⥤
       (Dqc (space U)).FullSubcategory :=
   (Dqc (space U)).lift (derivedAssociated U) (dqc_derivedAssociated U)
+
+/-- The functor `D(R) ⥤ D_qc(h_U)` followed by the inclusion is `Φ : D(R) ⥤ D(𝒪_{h_U})`. -/
+def derivedAssociatedQcohCompιIso :
+    derivedAssociatedQcoh U ⋙ (Dqc (space U)).ι ≅ derivedAssociated U :=
+  (Dqc (space U)).liftCompιIso _ (dqc_derivedAssociated U)
+
+/-- `D(R) ⥤ D_qc(h_U)` is an equivalence (Stacks 06Z0, AxiomMath's
+`AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh`). -/
+instance isEquivalence_derivedAssociatedQcoh : (derivedAssociatedQcoh U).IsEquivalence :=
+  AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh B S hS U
 
 /-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is fully faithful, from Stacks 06Z0
 (`AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh`): it is the
 equivalence `D(R) ≌ D_qc(h_U)` followed by the inclusion. -/
 def fullyFaithfulDerivedAssociated
     : (derivedAssociated U).FullyFaithful :=
-  have : (derivedAssociatedQcoh U).IsEquivalence :=
-    AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh B S hS U
   ((Functor.FullyFaithful.ofFullyFaithful (derivedAssociatedQcoh U)).comp
-    (Dqc (space U)).fullyFaithfulι).ofIso
-      ((Dqc (space U)).liftCompιIso _ (dqc_derivedAssociated U))
+    (Dqc (space U)).fullyFaithfulι).ofIso (derivedAssociatedQcohCompιIso U)
 
 /-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is full (Stacks 06Z0). -/
 theorem full_derivedAssociated :
@@ -111,15 +125,14 @@ theorem dqcSupported_eq_map
     DqcSupported (space U) (zeroLocusPoints U I) =
       (Dualizing.derivedPowerTorsionProperty
         Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI).map (derivedAssociated U) := by
-  have : (derivedAssociatedQcoh U).IsEquivalence :=
-    AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh B S hS U
   funext E
   apply propext
   constructor
   · rintro ⟨hE, hs⟩
     let F := derivedAssociatedQcoh U
     let e : (derivedAssociated U).obj (F.objPreimage ⟨E, hE⟩) ≅ E :=
-      (Dqc (space U)).ι.mapIso (F.objObjPreimageIso ⟨E, hE⟩)
+      (derivedAssociatedQcohCompιIso U).symm.app _ ≪≫
+        (Dqc (space U)).ι.mapIso (F.objObjPreimageIso ⟨E, hE⟩)
     exact ⟨F.objPreimage ⟨E, hE⟩,
       (cohomologySupportedOn_iff U I hI _).1 (cohomologySupportedOn_of_iso e.symm hs), ⟨e⟩⟩
   · rintro ⟨M, hM, ⟨e⟩⟩
@@ -144,7 +157,7 @@ def supportedComparison :
       (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory :=
   (DqcSupported (space U) (zeroLocusPoints U I)).lift
     ((Dualizing.derivedPowerTorsionProperty _ I hI).ι ⋙ derivedAssociated U)
-    (fun M => ⟨dqc_derivedAssociated U M.obj,
+    (fun M ↦ ⟨dqc_derivedAssociated U M.obj,
       (cohomologySupportedOn_iff U I hI M.obj).2 M.property⟩)
 
 /-- **The comparison functor is an equivalence** `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)`. -/
@@ -152,7 +165,7 @@ theorem isEquivalence_supportedComparison :
     (supportedComparison U I hI).IsEquivalence := by
   let P := DqcSupported (space U) (zeroLocusPoints U I)
   let e := P.liftCompιIso ((Dualizing.derivedPowerTorsionProperty _ I hI).ι ⋙
-    derivedAssociated U) (fun M => ⟨dqc_derivedAssociated U M.obj,
+    derivedAssociated U) (fun M ↦ ⟨dqc_derivedAssociated U M.obj,
       (cohomologySupportedOn_iff U I hI M.obj).2 M.property⟩)
   let hff : (supportedComparison U I hI ⋙ P.ι).FullyFaithful :=
     (((Dualizing.derivedPowerTorsionProperty _ I hI).fullyFaithfulι.comp
@@ -160,26 +173,13 @@ theorem isEquivalence_supportedComparison :
   let hF : (supportedComparison U I hI).FullyFaithful := hff.ofCompFaithful
   have := hF.full
   have := hF.faithful
-  have : (supportedComparison U I hI).EssSurj := ⟨fun Y => by
-    have hY : P Y.obj := Y.property
-    rw [show P = _ from dqcSupported_eq_map U I hI] at hY
-    obtain ⟨M, hM, ⟨f⟩⟩ := hY
+  have : (supportedComparison U I hI).EssSurj := ⟨fun Y ↦ by
+    obtain ⟨M, hM, ⟨f⟩⟩ := (dqcSupported_eq_map U I hI).le Y.obj Y.property
     exact ⟨⟨M, hM⟩, ⟨P.fullyFaithfulι.preimageIso f⟩⟩⟩
   exact { }
 
 end Comparison
 
 end Main
-
-/-! ### The affine space `Spec ℤ` -/
-
-/-- The base `Spec ℤ`, as an object of the big fppf site over itself. -/
-abbrev intObject (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
-    BigFppfOver B (Spec (.of ℤ)) hS :=
-  Over.mk (𝟙 (B.obj hS))
-
-instance (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
-    IsAffine ((BigFppfOver.toScheme B _ hS).obj (intObject B hS)) :=
-  inferInstanceAs (IsAffine (Spec (.of ℤ)))
 
 end FourierMukai.AlgebraicSpace.Affine

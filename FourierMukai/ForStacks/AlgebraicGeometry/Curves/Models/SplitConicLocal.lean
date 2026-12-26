@@ -3,29 +3,46 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.MvPolynomial.PlaneConic
-import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionStalk
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConic
-import FourierMukai.ForStacks.RingTheory.RegularLocalRing.Hypersurface
-import FourierMukai.ForStacks.RingTheory.RegularLocalRing.MvPolynomial
-import StacksFrontier.AlgebraicGeometry.VeryAmpleAffineBase.ChartBasicOpen
+module
+
+public import FourierMukai.ForMathlib.Algebra.MvPolynomial.PlaneConic
+public import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionStalk
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.SplitConic
+public import FourierMukai.ForStacks.RingTheory.RegularLocalRing.Hypersurface
+public import FourierMukai.ForStacks.RingTheory.RegularLocalRing.MvPolynomial
+public import StacksFrontier.AlgebraicGeometry.VeryAmpleAffineBase.ChartBasicOpen
 
 /-!
 # The local rings of the conic `T₁T₂ = aT₀²`
 
+The conic `T₁T₂ = aT₀²` over a ring is described on its three standard charts.  Over a field with `a
+≠ 0` it is regular; over a Noetherian domain it is singular at the point `T₁ = T₂ = 0` of the fibres
+over which `a` vanishes to order at least two.
+
+## Main definitions
+
+* `Stacks.Models.GenusZero.chartZeroEquiv`, `Stacks.Models.GenusZero.chartOneEquiv`,
+  `Stacks.Models.GenusZero.chartTwoEquiv`: the rings of functions on the charts of the conic over a
+  field.
+
 ## Main results
 
-* `Stacks.Models.GenusZero.nonempty_chart_iso_spec`, `…isRegular_conicScheme_of_ne_zero`: over a
-  field, the charts of the conic with coefficient `a ≠ 0` are the spectra of `k[x]`, `k[x]` and
-  `k[x, x⁻¹]`, and the conic is regular.
+* `Stacks.Models.GenusZero.nonempty_chart_iso_spec`,
+  `Stacks.Models.GenusZero.isRegular_conicScheme_of_ne_zero`: over a field, the charts of the conic
+  with coefficient `a ≠ 0` are the spectra of `k[x]`, `k[x]` and `k[x, x⁻¹]`, and the conic is
+  regular.
 * `Stacks.Models.GenusZero.exists_isOpenImmersion_chartZero`: the chart `T₀ ≠ 0` of the conic is the
   spectrum of `R[x, y]/(xy - a)`, with `x = T₁/T₀` and `y = T₂/T₀`.
 * `Stacks.Models.GenusZero.exists_stalk_ringEquiv_and_not_isRegularLocalRing`: let `(π)` be a
   maximal ideal of a Noetherian domain `R` at which `R` is regular.  Then the conic
   `T₁T₂ = πᵐT₀²` is singular at the point `T₁ = T₂ = 0` of the fibre over `(π)`, for `m ≥ 2`.
+
+## References
+
+* [Lan26g] Example 8.5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry MvPolynomial
 
@@ -44,7 +61,8 @@ variable {k : Type u} [Field k]
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the chart `z ≠ 0`. The chart `T₀ ≠ 0` of the
 conic with nonzero coefficient is the spectrum of `k[x, x⁻¹]`.
 
-The source statement is quoted at `Stacks.Models.GenusZero.chartOneEquiv`. -/
+The source statement is quoted at `Stacks.Models.GenusZero.chartOneEquiv`; it is the case
+`k = 𝔽₂`, `a = 1`. -/
 @[paper Lan26g "ex:arithmetic_conic_bundle" "(chart z)"]
 def chartZeroEquiv (a : kˣ) :
     Γ(conicScheme (a : k), PlaneCurveModel.chart _ (isHomogeneous_conicEquation (a : k)) 0) ≃+*
@@ -58,7 +76,8 @@ conic is the spectrum of `k[x]`.
 
 Source statement: "On the affine opens $x\neq 0$, $y\neq 0$, and $z\neq 0$ it is respectively
 isomorphic to $\operatorname{Spec}(\mathbb{F}_2[z])$, $\operatorname{Spec}(\mathbb{F}_2[z])$, and
-$\operatorname{Spec}(\mathbb{F}_2[x,x^{-1}])$." -/
+$\operatorname{Spec}(\mathbb{F}_2[x,x^{-1}])$."  It is the case `k = 𝔽₂`, `a = 1`, with `x = T₁`,
+`y = T₂` and `z = T₀`. -/
 @[paper Lan26g "ex:arithmetic_conic_bundle" "(chart x)"]
 def chartOneEquiv (a : k) :
     Γ(conicScheme a, PlaneCurveModel.chart _ (isHomogeneous_conicEquation a) 1) ≃+*
@@ -69,7 +88,8 @@ def chartOneEquiv (a : k) :
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the chart `y ≠ 0`. The chart `T₂ ≠ 0` of the
 conic is the spectrum of `k[x]`.
 
-The source statement is quoted at `Stacks.Models.GenusZero.chartOneEquiv`. -/
+The source statement is quoted at `Stacks.Models.GenusZero.chartOneEquiv`; it is the case
+`k = 𝔽₂`, `a = 1`. -/
 @[paper Lan26g "ex:arithmetic_conic_bundle" "(chart y)"]
 def chartTwoEquiv (a : k) :
     Γ(conicScheme a, PlaneCurveModel.chart _ (isHomogeneous_conicEquation a) 2) ≃+*
@@ -180,6 +200,13 @@ instance isPrime_nodalOriginIdeal {π : R} [h : (Ideal.span {π}).IsMaximal] :
     (nodalOriginIdeal R π).IsPrime :=
   (isMaximal_nodalOriginIdeal h).isPrime
 
+omit [IsNoetherianRing R] in
+/-- The ideal `(π, x, y)` of `R[x, y]` lies over the maximal ideal `(π)` of `R`. -/
+private theorem comap_C_nodalOriginIdeal (π : R) [h : (Ideal.span {π}).IsMaximal] :
+    (nodalOriginIdeal R π).comap C = Ideal.span {π} := by
+  refine (h.eq_of_le (Ideal.IsPrime.comap _).ne_top ?_).symm
+  exact (Ideal.span_singleton_le_iff_mem _).2 (C_mem_nodalOriginIdeal π)
+
 /-- **The singular point of the conic `T₁T₂ = πᵐT₀²`, `m ≥ 2`.**  Let `R` be a Noetherian domain and
 `(π)` a maximal ideal at which `R` is regular.  The chart `T₀ ≠ 0` of the conic is the spectrum of
 `R[x, y]/(xy - πᵐ)`, and the point `v` of this chart with ideal `(π, x, y)` lies over `(π)` and is
@@ -207,9 +234,7 @@ theorem exists_stalk_ringEquiv_and_not_isRegularLocalRing [IsDomain R] {π : R}
         IsLocalRing.maximalIdeal (Localization.AtPrime (nodalOriginIdeal R π)) ^ 2 ∧
       ¬ IsRegularLocalRing ((conicScheme (π ^ m)).presheaf.stalk (j q)) := by
   have h2 := nodalEquation_mem_sq_nodalOriginIdeal π hm
-  have hcomap : (nodalOriginIdeal R π).comap C = Ideal.span {π} := by
-    refine ((‹(Ideal.span {π}).IsMaximal›).eq_of_le (Ideal.IsPrime.comap _).ne_top ?_).symm
-    exact (Ideal.span_singleton_le_iff_mem _).2 (C_mem_nodalOriginIdeal π)
+  have hcomap := comap_C_nodalOriginIdeal π
   obtain ⟨j, hj, hrange, hover, hchart⟩ := exists_isOpenImmersion_chartZero (π ^ m)
   obtain ⟨q, hq, hqQ, ⟨E₁⟩⟩ := Ideal.exists_localization_quotient_ringEquiv (nodalOriginIdeal R π)
     (Ideal.pow_le_self two_ne_zero h2)

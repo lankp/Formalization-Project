@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.Equivalence.Induced
-import FourierMukai.IntegralTransform.Transport
-import FourierMukai.Openness.CubeComposition
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.Equivalence.Induced
+public import FourierMukai.IntegralTransform.Transport
+public import FourierMukai.Openness.CubeComposition
 
 /-!
 # Relative perfectness of a kernel and the transform in the other direction
@@ -30,7 +32,7 @@ preserves `D^b_coh` and `Perf`, then `K` is relatively perfect over each `Y_i`. 
 integral transform, relatively perfect, bounded coherent, perfect complex
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -47,13 +49,13 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
   (f₂ : Y₂ ⟶ S')
 
 /-- Let `f_i : Y_i ⟶ S'` be proper with `S'` Noetherian and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If the
 integral transform from `Y₂` to `Y₁` with kernel `K` preserves `D^b_coh` and `Perf`, then `K` is
 relatively perfect over each `Y_i` ([GL26, Corollary 1.4]). -/
-theorem isRelPerfOver_of_spanTransform_preserves (hS' : IsNoetherianSpace hZ S')
+theorem isRelPerfOver_of_spanTransform_preserves (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)}
     (hK : DbCoh _ K)
     (hb : DbCoh Y₂ ≤
@@ -64,10 +66,10 @@ theorem isRelPerfOver_of_spanTransform_preserves (hS' : IsNoetherianSpace hZ S')
   let σ := pullbackSymmetry f₂ f₁
   let e := spanTransformIsoTransformOverSymm f₁ f₂ K
   have hK' : DbCoh _ ((pull σ.hom).obj K) := dbCoh_pull_iso σ hK
-  have hW := isNoetherianSpace_of_isProperHom hZ _
-    (isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂) (isProperHom_fst (f₁ := f₂) hf₁)
-  have h := isRelativelyPerfect_iff_transformOver_preserves hZ f₂ f₁ hS' hf₂ hf₁ _
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hK'.1.2 hK'.2)
+  have hW := isNoetherianSpace_of_isProperHom _
+    (isNoetherianSpace_of_isProperHom f₂ hS' hf₂) (isProperHom_fst (f₁ := f₂) hf₁)
+  have h := isRelativelyPerfect_iff_transformOver_preserves f₂ f₁ hS' hf₂ hf₁ _
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK'.1.2 hK'.2)
   have h₂ := h.1.2 fun A hA ↦ (DbCoh Y₁).prop_of_iso (e.app A).symm (hb A hA)
   have h₁ := h.2.2 fun A hA ↦ (Perf Y₁).prop_of_iso (e.app A).symm (hp A hA)
   exact ⟨RelativelyPerfect.isRelativelyPerfect_of_iso (pullInvPullIso σ K)

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
-import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
-import StacksFrontier.AlgebraicGeometry.Etale.Morphisms.Permanence
-import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
-import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
-import StacksFrontier.RingTheory.Depth.Dimension
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
+public import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
+public import StacksFrontier.AlgebraicGeometry.Etale.Morphisms.Permanence
+public import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
+public import StacksFrontier.RingTheory.Depth.Dimension
 
 /-!
 # The depth of the local rings of an algebraic space
@@ -50,6 +52,8 @@ The Krull dimension of the local ring at a point is AxiomMath's
 algebraic space, depth, Krull dimension, étale local
 -/
 
+public section
+
 open CategoryTheory IsLocalRing
 
 universe u
@@ -68,8 +72,10 @@ theorem isNoetherianRing_stalk_iff_of_etale :
   have : Algebra.EssFiniteType (V.presheaf.stalk (f u)) (U.presheaf.stalk u) :=
     LocallyOfFiniteType.stalkMap f u
   have : Module.FaithfullyFlat (V.presheaf.stalk (f u)) (U.presheaf.stalk u) :=
-    @Module.FaithfullyFlat.of_flat_of_isLocalHom _ _ _ _ _ _ _ (Flat.stalkMap f u)
-      (f.toLRSHom.prop u)
+    have : Module.Flat (V.presheaf.stalk (f u)) (U.presheaf.stalk u) := Flat.stalkMap f u
+    have : IsLocalHom (algebraMap (V.presheaf.stalk (f u)) (U.presheaf.stalk u)) :=
+      f.toLRSHom.prop u
+    .of_flat_of_isLocalHom
   refine ⟨fun _ ↦ Algebra.EssFiniteType.isNoetherianRing (V.presheaf.stalk (f u)) _, fun _ ↦ ?_⟩
   exact Submodule.IsNoetherian.of_isNoetherian_tensorProduct_of_faithfullyFlat
     (A := U.presheaf.stalk u) (isNoetherian_of_linearEquiv
@@ -106,7 +112,6 @@ theorem GermOfScheme.isEtaleLocal_depth_stalk_eq (d : ℕ∞) :
     exact and_congr_right fun _ ↦ by rw [Scheme.depth_stalk_eq_of_etale f u]
   intro X Y f hf
   obtain ⟨g, -, hg⟩ := hf
-  have : Etale g.hom := hg
   have h := (key g.hom ⟨X.point, g.mem_source⟩).trans
     (key (Scheme.Opens.ι g.source) ⟨X.point, g.mem_source⟩).symm
   rw [g.map_point] at h

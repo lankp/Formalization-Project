@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.RingTheory.PowerSeries.Binomial
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.RingTheory.PowerSeries.Substitution
-import Mathlib.RingTheory.PowerSeries.WellKnown
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.RingTheory.PowerSeries.Binomial
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.RingTheory.PowerSeries.Substitution
+public import Mathlib.RingTheory.PowerSeries.WellKnown
 
 /-!
 # The exponents of a power series in its product decomposition
@@ -42,6 +44,8 @@ products $\prod_{h\le n}$ modulo $t^{n+1}$, for all `n`.
 
 power series, product decomposition
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -188,6 +192,22 @@ theorem partialProduct_congr {e e' : ℕ → ℤ} (h : ∀ k, 1 ≤ k → k ≤ 
     partialProduct e n = partialProduct e' n :=
   prod_congr rfl fun k hk ↦ by rw [h k (mem_Icc.1 hk).1 (mem_Icc.1 hk).2]
 
+/-- If the exponent of one factor $p_m$ increases by one, then the partial products from `m` on are
+multiplied by $p_m$. -/
+theorem partialProduct_add_ite (e : ℕ → ℤ) {m : ℕ} (hm : m ≠ 0) (n : ℕ) :
+    partialProduct (fun k ↦ e k + if k = m then 1 else 0) n =
+      partialProduct e n * if m ≤ n then productFactor m else 1 := by
+  simp only [partialProduct, zpow_add, prod_mul_distrib]
+  congr 1
+  split_ifs with h
+  · rw [prod_eq_single_of_mem m (mem_Icc.2 ⟨Nat.one_le_iff_ne_zero.2 hm, h⟩) fun b _ hb ↦ by
+      rw [ite_eq_right hb, zpow_zero], ite_eq_left rfl, zpow_one]
+  · refine prod_eq_one fun b hb ↦ ?_
+    have hbm : b ≠ m := by
+      have := mem_Icc.1 hb
+      lia
+    rw [ite_eq_right hbm, zpow_zero]
+
 theorem constantCoeff_partialProduct (e : ℕ → ℤ) (n : ℕ) :
     constantCoeff (partialProduct e n : ℤ⟦X⟧) = 1 := by
   induction n with
@@ -227,8 +247,8 @@ theorem productExponent_succ (P : ℤ⟦X⟧) (n : ℕ) : productExponent P (n +
     coeff (n + 1) P - coeff (n + 1) (partialProduct (productExponent P) n : ℤ⟦X⟧) := by
   rw [productExponent, partialProduct, Fin.prod_univ_eq_prod_range
     (fun h ↦ productFactor (h + 1) ^ productExponent P (h + 1)) n, range_eq_Ico,
-    prod_Ico_add' (fun h ↦ productFactor h ^ productExponent P h), zero_add]
-  rfl
+    prod_Ico_add' (fun h ↦ productFactor h ^ productExponent P h), zero_add,
+    Ico_add_one_right_eq_Icc]
 
 /-- The coefficient of $t^{n+1}$ in the partial product up to `n + 1`. -/
 theorem coeff_partialProduct_succ (e : ℕ → ℤ) (n : ℕ) :

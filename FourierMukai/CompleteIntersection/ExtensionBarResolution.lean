@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChange
-import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorProduct
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChange
+public import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorProduct
 
 /-!
 # The bar resolution of the quotient of an extension
@@ -32,6 +34,8 @@ right `R`-action ([Lan26l, Remark 4.3]).
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -118,9 +122,7 @@ instance instIsIsoExtendScalarsDiagonalModuleToExtensionModule :
 /-- The two-sided bar resolution of `A` tensored over its right `A`-action with `R`: a
 resolution of `R` by projective `A ⊗[k] R`-modules, with `(A ⊗[k] R) ⊗[A ⊗[k] A] Bₙ` in degree `n`
 for the terms `Bₙ` of the bar resolution, which is
-$A \otimes_k A^{\otimes_k n} \otimes_k R$ (`extensionBarResolutionXIso`).  It is a resolution
-because the contracting homotopy of the bar resolution is linear for the right action
-(`ModuleCat.quasiIso_extendScalars_map_barResolutionAugmentation`). -/
+$A \otimes_k A^{\otimes_k n} \otimes_k R$ (`extensionBarResolutionXIso`). -/
 def extensionBarResolution [Module.Projective k P.Ring] :
     ProjectiveResolution (extensionModule P) where
   complex := ((extendScalars.{u, u, u} (extensionTensorRight P)).mapHomologicalComplex _).obj

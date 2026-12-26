@@ -43,7 +43,7 @@ extension of `k` is a faithfully flat base change.
   smooth.
 * `FourierMukai.Examples.extensionHom_properties`: the morphism `Spec L ⟶ Spec k`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [GL26, Theorems 1.3, 4.8 and 5.18, Corollaries 1.4 and 4.7, Propositions 4.5, 4.6, 5.12, 5.16 and
   6.2, Lemmas 5.7, 5.10 and 5.11]: an object that is relatively perfect, or relatively
@@ -88,19 +88,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `f : Y ⟶ X` be a proper morphism to a regular Noetherian algebraic space.  Every object of
 `D^b_coh(Y)` is `f`-quasi-perfect and `f`-perfect. -/
-theorem isQuasiPerfect_and_isRelativelyPerfect_of_isRegularSpace {hZ : B.Contains (⊤_ Scheme.{u})}
-    {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hX : IsNoetherianSpace hZ X)
+theorem isQuasiPerfect_and_isRelativelyPerfect_of_isRegularSpace
+    {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hX : IsNoetherianSpace X)
     (hreg : IsRegularSpace X) (hf : IsProperHom f) {E : D B S hS Y} (hE : DbCoh Y E) :
     IsQuasiPerfect f E ∧ RelativelyPerfect.IsRelativelyPerfect f E := by
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ f hX hf
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
   have hq : IsQuasiPerfect f E := by
     refine ⟨hE.1.2, fun P hP ↦ Perfectness.dbCoh_le_perf_of_isRegularSpace hX.1 hreg _
-      (BaseChange.dbCoh_push_of_isProper hZ f hX hf ⟨?_, ?_⟩)⟩
+      (BaseChange.dbCoh_push_of_isProper f hX hf ⟨?_, ?_⟩)⟩
     · exact Perfectness.dbqc_of_iso (((tensorBraiding _).app P).app E)
         ((Perfectness.hasFiniteFlatDimension_of_perf hY.1 hP).2 E hE.1)
     · exact RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hE.2
         (Perfectness.perf_le_dbCoh hY.1 _ hP).2
-  exact ⟨hq, ((BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ f hX hY hf E
+  exact ⟨hq, ((BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh f hX hY hf E
     (dminusCoh_of_dbCoh hY hE)).1).2 hq⟩
 
 /-! ### The dual numbers over a ring -/
@@ -164,10 +164,10 @@ theorem exists_isRelativelyPerfect_and_not_perf :
         ¬ Perf _ E := by
   have hf := isProperHom_overFieldHom (hS := hS) hk σ (dualNumberHom k)
   have hX := AlgebraicSpace.isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
-    B.contains_terminal
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal _ hX hf
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom _ hX hf
   obtain ⟨E, hE, hE'⟩ : ∃ E, DbCoh _ E ∧ ¬ Perf _ E := by
-    by_contra! h
+    by_contra h
+    push Not at h
     exact perf_ne_dbCoh_dualNumber (hS := hS) hk σ
       (le_antisymm (Perfectness.perf_le_dbCoh hY.1) h)
   have := isQuasiPerfect_and_isRelativelyPerfect_of_isRegularSpace hX
@@ -178,22 +178,22 @@ theorem exists_isRelativelyPerfect_and_not_perf :
 compactification.  There is an object of `D^b_coh(Y)` that is derived `f^!𝒪`-reflexive and not
 perfect. -/
 theorem exists_isDerivedReflexive_and_not_perf
-    (hX : IsNoetherianSpace B.contains_terminal (AlgebraicSpace.fieldSpace hS hk σ))
+    (hX : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ))
     (c : Duality.Compactification (overFieldHom hS hk σ (dualNumberHom k))) :
     ∃ E, DbCoh _ E ∧ Reflexivity.IsDerivedReflexive E ((Duality.upperShriek c hX.1 hX.2.1).obj
       (IntegralTransform.structureQcObj _)).obj ∧ ¬ Perf _ E := by
   have hf := isProperHom_overFieldHom (hS := hS) hk σ (dualNumberHom k)
   obtain ⟨E, hE, -, hr, hE'⟩ := exists_isRelativelyPerfect_and_not_perf (hS := hS) hk σ
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal _ hX hf
-  exact ⟨E, hE, (Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek B.contains_terminal
-    (BaseChange.isNoethSepFpHom_of_isProperHom B.contains_terminal hY hX hf) hf c hr
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom _ hX hf
+  exact ⟨E, hE, (Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek
+    (BaseChange.isNoethSepFpHom_of_isProperHom hY hX hf) hf c hr
       hE.2).2, hE'⟩
 
 /-- For `f : Spec k[ε] ⟶ Spec k` and `f^!` defined by a compactification, `f^!𝒪` is a dualizing
 complex on `Spec k[ε]`, which is not regular ([GL26b, Lemma 3.3]). -/
 theorem isDualizingComplexOnSpace_upperShriek_dualNumberHom
-    (hX : IsNoetherianSpace B.contains_terminal (AlgebraicSpace.fieldSpace hS hk σ))
-    (hY : IsNoetherianSpace B.contains_terminal
+    (hX : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ))
+    (hY : IsNoetherianSpace
       (Space.yonedaSpace B S hS (overFieldObject hS hk σ (dualNumberHom k))))
     (c : Duality.Compactification (overFieldHom hS hk σ (dualNumberHom k))) :
     IsDualizingComplexOnSpace B S hS _ (Space.yonedaSpace B S hS
@@ -207,7 +207,7 @@ theorem isDualizingComplexOnSpace_upperShriek_dualNumberHom
 theorem nonempty_serreFunctor_dualNumberHom :
     Nonempty (Duality.SerreFunctor (overFieldHom hS hk σ (dualNumberHom k))) := by
   refine (Duality.nonempty_serreFunctor_iff_isGorenstein
-    (AlgebraicSpace.isNoetherianSpace_fieldSpace B.contains_terminal)
+    AlgebraicSpace.isNoetherianSpace_fieldSpace
     (isProperHom_overFieldHom hk σ _) (isFlatHom_overFieldHom hk σ _)).2 ?_
   have h := isGorenstein_of_syntomic _ (syntomic_specMap_dualNumber k)
   refine (isGorenstein_yoneda_map_iff B S hS _ _ (overFieldSiteHom hS hk σ (dualNumberHom k))
@@ -224,15 +224,15 @@ isomorphism. -/
 theorem extensionHom_properties {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
     (σ : Spec (.of k) ⟶ S) (L : Type u) [Field L] [Algebra k L] [Module.Finite k L]
     (hL : Module.finrank k L ≠ 1) :
-    IsNoetherianSpace B.contains_terminal (extensionSpace (hS := hS) hk σ L) ∧
+    IsNoetherianSpace (extensionSpace (hS := hS) hk σ L) ∧
       AlgebraicSpace.IsQuasiAffineHom (AlgebraicSpace.extensionHom (hS := hS) hk σ L) ∧
       IsFlatHom (AlgebraicSpace.extensionHom (hS := hS) hk σ L) ∧
       IsSurjective B S hS (AlgebraicSpace.extensionHom (hS := hS) hk σ L).hom ∧
       ¬ IsIso (AlgebraicSpace.extensionHom (hS := hS) hk σ L) := by
   let g := Spec.map (CommRingCat.ofHom (algebraMap k L))
-  refine ⟨AlgebraicSpace.isNoetherianSpace_fieldSpace _, ?_, ?_, ?_, ?_⟩
-  · exact AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine B.contains_terminal
-      (AlgebraicSpace.isNoetherianSpace_fieldSpace B.contains_terminal).2.1 _
+  refine ⟨AlgebraicSpace.isNoetherianSpace_fieldSpace, ?_, ?_, ?_, ?_⟩
+  · exact AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine
+      AlgebraicSpace.isNoetherianSpace_fieldSpace.2.1 _
       (inferInstanceAs (Scheme.IsQuasiAffine (Spec (.of L)))) _
   · have : Flat g := Flat.SpecMap_iff.2 (RingHom.flat_algebraMap_iff.2 inferInstance)
     exact holdsOnEveryEtaleChart_yoneda_map B S hS

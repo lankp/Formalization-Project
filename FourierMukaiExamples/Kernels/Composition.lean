@@ -11,7 +11,7 @@ import FourierMukaiExamples.Openness.Setup
 /-!
 # Non-vacuity of GL26 Lemmas 2.25 and 2.26 over algebraic spaces
 
-CLAUDE.md, verification step 5.  The hypotheses of GL26's Lemma 2.25 (`lem:funct_on_kernel`,
+The hypotheses of GL26's Lemma 2.25 (`lem:funct_on_kernel`,
 `nonempty_transformOver_diagKernel_iso_of_isProper`: `f` proper) and Lemma 2.26 (`lem:convolution`,
 `nonempty_transformOver_comp_iso_convolution_of_isProper`: `f₁` proper and flat, `f₂` proper,
 kernels in `D_qc`) are met by the identity of the base space `S` (an affine locally Noetherian
@@ -20,6 +20,17 @@ scheme, e.g. `Spec k`) with zero kernels, by `setup_hypotheses_satisfiable`
 isomorphisms are evaluated include the zero object and `𝒪_Y` (`Dqc_structureObj`).  So both lemmas
 apply (`nonempty_transformOver_diagKernel_iso_nonVacuity`,
 `nonempty_transformOver_comp_iso_convolution_nonVacuity`).
+
+## Main results
+
+* `FourierMukai.Examples.nonempty_transformOver_diagKernel_iso_nonVacuity`: Lemma 2.25 applies:
+  for the identity of the base space (Noetherian, proper, flat), `Φ_{RΔ_*𝒪} ≅ id` on `D_qc`.
+* `FourierMukai.Examples.nonempty_transformOver_comp_iso_convolution_nonVacuity`: Lemma 2.26
+  applies: for `f₁ = f₂ = f₃ = 𝟙` on the base space and zero kernels.
+
+## References
+
+* [GL26] Lemma 2.25.
 -/
 
 noncomputable section
@@ -44,23 +55,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Lemma 2.25 applies**: for the identity of the base space (Noetherian, proper, flat),
 `Φ_{RΔ_*𝒪} ≅ id` on `D_qc`. -/
 theorem nonempty_transformOver_diagKernel_iso_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    [IsAffine S] [IsLocallyNoetherian S] :
     Nonempty ((Dqc (AlgebraicSpace.baseSpace B S hS)).ι ⋙
         transformOver (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 _)
           (diagKernel (𝟙 (AlgebraicSpace.baseSpace B S hS))) ≅
       (Dqc (AlgebraicSpace.baseSpace B S hS)).ι) :=
-  let h := setup_hypotheses_satisfiable B S hS hZ
+  let h := setup_hypotheses_satisfiable B S hS
   nonempty_transformOver_diagKernel_iso_of_isProper (𝟙 _) h.2.1
 
 /-- **Lemma 2.26 applies**: for `f₁ = f₂ = f₃ = 𝟙` on the base space and zero kernels. -/
 theorem nonempty_transformOver_comp_iso_convolution_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    [IsAffine S] [IsLocallyNoetherian S] :
     let X := AlgebraicSpace.baseSpace B S hS
     Nonempty ((Dqc X).ι ⋙ transformOver (𝟙 X) (𝟙 X) (zeroObj (pullback (𝟙 X) (𝟙 X))) ⋙
         transformOver (𝟙 X) (𝟙 X) (zeroObj (pullback (𝟙 X) (𝟙 X))) ≅
       (Dqc X).ι ⋙ transformOver (𝟙 X) (𝟙 X) (convolution (𝟙 X) (𝟙 X) (𝟙 X)
         (zeroObj (pullback (𝟙 X) (𝟙 X))) (zeroObj (pullback (𝟙 X) (𝟙 X))))) :=
-  let h := setup_hypotheses_satisfiable B S hS hZ
+  let h := setup_hypotheses_satisfiable B S hS
   nonempty_transformOver_comp_iso_convolution_of_isProper (f₁ := 𝟙 _) (f₂ := 𝟙 _) (f₃ := 𝟙 _)
     h.2.1 h.2.2.1 h.2.1
     (Dqc_of_isZero (isZero_zeroObj _)) (Dqc_of_isZero (isZero_zeroObj _))

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeCurve
+module
+
+public import StacksFrontier.AlgebraicGeometry.Curves.InseparableGenusChangeCurve
 
 /-!
 # The plane cubic `y²z + x³ - tz³ = 0`
@@ -24,7 +26,7 @@ This file holds definitions only; their API is in
   no. 3, 437–450, Remark 16.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory Stacks.ProjQuotientChartIdeal
 open Stacks.RingTheory.HomogeneousQuotient (quotientGrading)
@@ -53,12 +55,14 @@ def negPlaneCubicIdeal : HomogeneousIdeal (MvPolynomial.homogeneousSubmodule (Fi
           (MvPolynomial.isHomogeneous_X_pow (R := k) 2 3)).sub
             ((MvPolynomial.isHomogeneous_X_pow (R := k) 0 3).C_mul t))⟩⟩
 
-/-- The plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` over `k`. -/
+/-- The plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` over `k`.  An abbreviation, so that the properties of
+`Proj` of a quotient of a graded ring apply. -/
 abbrev negPlaneCubicCurve : Scheme.{u} :=
   AlgebraicGeometry.Proj
     (quotientGrading (MvPolynomial.homogeneousSubmodule (Fin 3) k) (negPlaneCubicIdeal k t))
 
-/-- The embedding of the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` in `ℙ²_k`. -/
+/-- The embedding of the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` in `ℙ²_k`.  An abbreviation, so that
+the properties of `projQuotientHom`, a closed immersion, apply. -/
 abbrev negPlaneCubicEmbedding :
     negPlaneCubicCurve k t ⟶ AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin 3) k) :=
   projQuotientHom (MvPolynomial.homogeneousSubmodule (Fin 3) k) (negPlaneCubicIdeal k t)

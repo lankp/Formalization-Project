@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Sheaf
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 
 /-!
 # Isomorphisms of equal sheaves of modules
@@ -20,7 +22,7 @@ the identity on sections.
 * `SheafOfModules.homOfEq_eq`: it is the transport along the equality.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory
 

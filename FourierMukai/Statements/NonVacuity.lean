@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.NonVacuity
-import FourierMukai.AlgebraicSpace.Smooth
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypePermanence
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.Support.SelfProduct
-import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
+module
+
+public import FourierMukai.AlgebraicSpace.NonVacuity
+public import FourierMukai.AlgebraicSpace.Smooth
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypePermanence
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.Support.SelfProduct
+public import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
 
 /-!
 # Identities, representatives and the base space
@@ -32,9 +34,13 @@ base space of an affine scheme.
 With `S' = Y₁ = Y₂ = T` this base space, `f₁ = f₂ = t = 𝟙` and `K = 0`, all hypotheses of the
 statements listed in `FourierMukai/Statements.lean` hold together
 (`FourierMukai.Examples.setup_hypotheses_satisfiable`).
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BS, 03EA.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -57,7 +63,7 @@ variable {C : Type*} [Category* C] {D : Type*} [Category* D]
 every full subcategory (the induced functor is the identity of `P.FullSubcategory`). -/
 theorem _root_.FourierMukai.CategoricalPreliminaries.isEquivalenceOn_id
     (P : ObjectProperty C) : IsEquivalenceOn P P (𝟭 C) :=
-  ⟨fun _ h => h, (inferInstance : (𝟭 P.FullSubcategory).IsEquivalence)⟩
+  ⟨fun _ h ↦ h, (inferInstance : (𝟭 P.FullSubcategory).IsEquivalence)⟩
 
 end Categorical
 
@@ -79,7 +85,7 @@ theorem isQuasiAffineHom_id (X : AlgebraicSpaces B S hS) : IsQuasiAffineHom (�
       ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj Z)) :=
     Z.property
   have : IsIso (𝟙 X : X ⟶ X).hom := by
-    change IsIso (𝟙 X.1)
+    rw [ObjectProperty.FullSubcategory.id_hom]
     infer_instance
   exact ⟨_, inferInstance, ⟨(asIso (pullback.fst g (𝟙 X : X ⟶ X).hom)).symm⟩⟩
 
@@ -93,7 +99,7 @@ theorem _root_.FourierMukai.Openness.FMLocus_subset_fmLocus {S' Y₁ Y₂ : Alge
     (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (K : D B S hS (pullback f₁ f₂)) :
     FMLocus f₁ f₂ K ⊆ fmLocus f₁ f₂ K :=
-  fun _ ⟨x, hx, h⟩ => ⟨x, hx, h.fullyFaithfulOn⟩
+  fun _ ⟨x, hx, h⟩ ↦ ⟨x, hx, h.fullyFaithfulOn⟩
 
 /-! ### Proper, flat, Noetherian -/
 
@@ -104,13 +110,13 @@ variable (B S hS)
 /-- For an affine, locally Noetherian base scheme `S`, the base `S` is a **Noetherian algebraic
 space** (Stacks 03EA); it is quasi-separated by AxiomMath's
 `isAbsolutelyQuasiSeparated_of_isAffineSpace` (Stacks 03BS (3)). -/
-theorem isNoetherianSpace_baseSpace (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
-    [IsLocallyNoetherian S] : IsNoetherianSpace hZ (baseSpace B S hS) :=
+theorem isNoetherianSpace_baseSpace [IsAffine S]
+    [IsLocallyNoetherian S] : IsNoetherianSpace (baseSpace B S hS) :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (inferInstanceAs (IsAffine S)),
-    isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
+    isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
       ⟨_, inferInstanceAs (IsAffine S), ⟨Iso.refl _⟩⟩,
     hasEtaleLocalProperty_of_representable B S hS _
-      (fun X : Scheme.{u} => IsLocallyNoetherian X) _ (Iso.refl _)
+      (fun X : Scheme.{u} ↦ IsLocallyNoetherian X) _ (Iso.refl _)
       (inferInstanceAs (IsLocallyNoetherian S))⟩
 
 end BaseSpace

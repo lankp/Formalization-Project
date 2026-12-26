@@ -3,16 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.Openness.IsoTransport
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.RelativelyPerfect.QuasicoherentBound
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectProperPushforward
+module
+
+public import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+public import FourierMukai.Openness.IsoTransport
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.RelativelyPerfect.Bounded
+public import FourierMukai.RelativelyPerfect.QuasicoherentBound
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+public import StacksFrontier.AlgebraicGeometry.Groupoids.FiniteFlatQuotient.FieldObjectDivision
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectProperPushforward
 
 /-!
 # Bounded coherent complexes on the spectrum of a field
@@ -34,6 +38,8 @@ for every bounded `A`: the object `E` has finite flat dimension.
   invariant under isomorphisms of objects and of algebraic spaces.
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
@@ -50,21 +56,76 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- **Dévissage over a field.**  Let `R` be a commutative ring which is a field, and `Pr` a property
+of objects of `D(R)` closed under isomorphisms, shifts and extensions, which holds for zero objects
+and for `R[0]`.  Then `Pr` holds for every bounded object with finitely generated cohomology
+(AxiomMath's `ObjectProperty.prop_of_isGE_of_isLE`). -/
+private theorem devissage_bounded_of_isField {R : Type u} [CommRing R] (hk : IsField R)
+    (Pr : ObjectProperty (DerivedCategory (ModuleCat.{u} R)))
+    (hiso : ∀ {X Y : DerivedCategory (ModuleCat.{u} R)}, (X ≅ Y) → Pr X → Pr Y)
+    (hshift : ∀ (X : DerivedCategory (ModuleCat.{u} R)) (n : ℤ), Pr X → Pr (X⟦n⟧))
+    (hext : ∀ T ∈ distTriang (DerivedCategory (ModuleCat.{u} R)), Pr T.obj₁ → Pr T.obj₃ →
+      Pr T.obj₂) (hzero : ∀ X, IsZero X → Pr X)
+    (hR : Pr ((DerivedCategory.singleFunctor _ 0).obj (ModuleCat.of R R)))
+    (N : DerivedCategory (ModuleCat.{u} R)) (a : ℤ) (n : ℕ) (hge : N.IsGE a) (hle : N.IsLE (a + n))
+    (hN : ∀ i, Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj N)) :
+    Pr N := by
+  have : Nontrivial R := hk.nontrivial
+  have hmax : (⊥ : Ideal R).IsMaximal := Ring.isField_iff_maximal_bot.1 hk
+  have hκ : Pr ((DerivedCategory.singleFunctor _ 0).obj (ModuleCat.of R (R ⧸ (⊥ : Ideal R)))) :=
+    hiso ((DerivedCategory.singleFunctor _ 0).mapIso
+      (Submodule.quotEquivOfEqBot ⊥ rfl).symm.toModuleIso) hR
+  have hfin : ∀ Y : ModuleCat.{u} R, Module.Finite R Y →
+      Pr ((DerivedCategory.singleFunctor _ 0).obj Y) := fun Y _ ↦
+    DerivedNakayama.devissage_torsionBy ⊥
+      (fun Y ↦ Pr ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj Y))
+      (fun e ↦ hiso ((DerivedCategory.singleFunctor _ 0).mapIso e))
+      (fun Y hY ↦ hzero _ (Functor.map_isZero _ hY))
+      (fun X hX ↦ hext _ hX.singleTriangle_distinguished) hκ Y
+      (fun x a ↦ by rw [(Submodule.mem_bot R).1 a.2, zero_smul])
+  have : Pr.IsClosedUnderIsomorphisms := ⟨hiso⟩
+  have : Pr.IsStableUnderShift ℤ := ⟨fun n ↦ ⟨fun X h ↦ hshift X n h⟩⟩
+  have : Pr.IsTriangulatedClosed₂ := .mk' hext
+  exact Pr.prop_of_isGE_of_isLE a n N hge hle fun i _ _ ↦ hfin _ (hN i)
+
 section Affine
 
 variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
+/-- For `U` affine and Noetherian and `E ∈ D^b_coh(U)`, the complex `RΓ(U, E)` is bounded with
+finitely generated cohomology. -/
+private theorem exists_bounds_representedAffineDerivedSections
+    (hU : IsNoetherianSpace (Space.yonedaSpace B S hS U))
+    {E : D B S hS (Space.yonedaSpace B S hS U)} (hE : DbCoh _ E) :
+    ∃ (a : ℤ) (n : ℕ), ((representedAffineDerivedSections B S hS U).obj E).IsGE a ∧
+      ((representedAffineDerivedSections B S hS U).obj E).IsLE (a + n) ∧
+      ∀ i, Module.Finite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
+          i).obj ((representedAffineDerivedSections B S hS U).obj E)) := by
+  have hcoh := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal
+    (Space.yonedaSpace B S hS U) hU
+    ⟨E, hE.1.2⟩).1 hE.2
+  obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (dbqc_iff E).1 hE.1
+  have hz : ∀ i, IsZero ((DerivedCategory.homologyFunctor _ i).obj E) →
+      IsZero ((DerivedCategory.homologyFunctor _ i).obj
+        ((representedAffineDerivedSections B S hS U).obj E)) := fun i h ↦
+    ((representedAffineSections B S hS U).map_isZero h).of_iso
+      (representedAffineDerivedSectionsHomologyIso B S hS U E hE.1.2 i)
+  exact ⟨a, (b - a).toNat, (DerivedCategory.isGE_iff _ a).2 fun i hi ↦
+      hz i ((DerivedCategory.isGE_iff E a).1 ha i hi),
+    (DerivedCategory.isLE_iff _ _).2 fun i hi ↦
+      hz i ((DerivedCategory.isLE_iff E b).1 hb i (by lia)),
+    moduleFinite_homology_representedAffineDerivedSections B S hS U E hE.1.2 hcoh.2⟩
+
 /-- Let `U` be an affine object of the site whose ring of functions is a field.  Then
 `E ⊗^L A ∈ D^b_qc(U)` for every `E ∈ D^b_coh(U)` and every `A ∈ D^b_qc(U)`. -/
-theorem dbqc_tensorObj_of_dbCoh_of_isField (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hU : IsNoetherianSpace hZ (Space.yonedaSpace B S hS U))
+theorem dbqc_tensorObj_of_dbCoh_of_isField
+    (hU : IsNoetherianSpace (Space.yonedaSpace B S hS U))
     (hk : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     {E A : D B S hS (Space.yonedaSpace B S hS U)} (hE : DbCoh _ E) (hA : Dbqc _ A) :
     Dbqc _ (tensorObj E A) := by
   let R := Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
   have := Dbqc_isTriangulated (Space.yonedaSpace B S hS U)
-  have : Nontrivial R := hk.nontrivial
-  have hmax : (⊥ : Ideal R).IsMaximal := Ring.isField_iff_maximal_bot.1 hk
   have : (Dbqc (Space.yonedaSpace B S hS U)).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
   let T := (tensor (Space.yonedaSpace B S hS U)).flip.obj A
   let : T.CommShift ℤ := RelativelyQuasiPerfect.instCommShiftTensorFlipObj A
@@ -77,66 +138,36 @@ theorem dbqc_tensorObj_of_dbCoh_of_isField (hZ : B.Contains (⊤_ Scheme.{u}))
     (inferInstance : (representedAffineDerivedAssociated B S hS U).IsTriangulated)
   let Pr : ObjectProperty (DerivedCategory (ModuleCat.{u} R)) := fun N ↦
     Dbqc _ (T.obj (Φ.obj N))
-  have hiso : ∀ {X Y : DerivedCategory (ModuleCat.{u} R)}, (X ≅ Y) → Pr X → Pr Y :=
-    fun e h ↦ dbqc_of_iso (T.mapIso (Φ.mapIso e)) h
   have hext : ∀ T' ∈ distTriang (DerivedCategory (ModuleCat.{u} R)),
       Pr T'.obj₁ → Pr T'.obj₃ → Pr T'.obj₂ := fun T' hT' h₁ h₃ ↦
     (Dbqc (Space.yonedaSpace B S hS U)).ext_of_isTriangulatedClosed₂ _
       (T.map_distinguished _ (Φ.map_distinguished T' hT')) h₁ h₃
-  have hκ : Pr ((DerivedCategory.singleFunctor _ 0).obj (ModuleCat.of R (R ⧸ (⊥ : Ideal R)))) :=
-    hiso ((DerivedCategory.singleFunctor _ 0).mapIso
-      (Submodule.quotEquivOfEqBot ⊥ rfl).symm.toModuleIso)
-      (dbqc_of_iso (T.mapIso
-        (representedAffineDerivedAssociatedSingleUnitIso B S hS U 0) ≪≫
-          RelativelyQuasiPerfect.leftUnitIso A).symm hA)
-  have hfin : ∀ Y : ModuleCat.{u} R, Module.Finite R Y →
-      Pr ((DerivedCategory.singleFunctor _ 0).obj Y) := fun Y _ ↦
-    DerivedNakayama.devissage_torsionBy ⊥
-      (fun Y ↦ Pr ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj Y))
-      (fun e ↦ hiso ((DerivedCategory.singleFunctor _ 0).mapIso e))
-      (fun Y hY ↦ Dbqc_of_isZero (T.map_isZero (Φ.map_isZero (Functor.map_isZero _ hY))))
-      (fun X hX ↦ hext _ hX.singleTriangle_distinguished) hκ Y
-      (fun x a ↦ by rw [(Submodule.mem_bot R).1 a.2, zero_smul])
-  let N := (representedAffineDerivedSections B S hS U).obj E
   have hc := isIso_representedAffineDerivedAdjunction_counit_app B S hS U E hE.1.2
-  let c : Φ.obj N ≅ E :=
+  let c : Φ.obj ((representedAffineDerivedSections B S hS U).obj E) ≅ E :=
     @asIso _ _ _ _ ((representedAffineDerivedAdjunction B S hS U).counit.app E) hc
-  have hcoh := (isPseudoCoherent_iff_isCoherent_homology hZ (Space.yonedaSpace B S hS U) hU
-    ⟨E, hE.1.2⟩).1 hE.2
-  have hN := moduleFinite_homology_representedAffineDerivedSections B S hS U E hE.1.2 hcoh.2
-  obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (dbqc_iff E).1 hE.1
-  have hz : ∀ i, IsZero ((DerivedCategory.homologyFunctor _ i).obj E) →
-      IsZero ((DerivedCategory.homologyFunctor _ i).obj N) := fun i h ↦
-    ((representedAffineSections B S hS U).map_isZero h).of_iso
-      (representedAffineDerivedSectionsHomologyIso B S hS U E hE.1.2 i)
-  have hge : N.IsGE a := (DerivedCategory.isGE_iff N a).2 fun i hi ↦
-    hz i ((DerivedCategory.isGE_iff E a).1 ha i hi)
-  have hle : N.IsLE (a + (b - a).toNat) := (DerivedCategory.isLE_iff N _).2 fun i hi ↦
-    hz i ((DerivedCategory.isLE_iff E b).1 hb i (by lia))
+  obtain ⟨a, n, hge, hle, hN⟩ := exists_bounds_representedAffineDerivedSections U hU hE
   exact dbqc_of_iso (T.mapIso c)
-    (DerivedNakayama.devissage_bounded Pr hiso
+    (devissage_bounded_of_isField hk Pr (fun e h ↦ dbqc_of_iso (T.mapIso (Φ.mapIso e)) h)
       (fun X n h ↦ dbqc_of_iso
         (T.mapIso ((Φ.commShiftIso n).app X) ≪≫ (T.commShiftIso n).app (Φ.obj X)).symm
         (BaseChange.dbqc_shift h n)) hext
-      (fun Y ↦ Module.Finite R Y) (fun e _ ↦ Module.Finite.equiv e.toLinearEquiv)
-      (fun Y hY ↦ have := ModuleCat.subsingleton_of_isZero hY; inferInstance) hfin
-      _ N a hge hle hN)
+      (fun X hX ↦ Dbqc_of_isZero (T.map_isZero (Φ.map_isZero hX)))
+      (dbqc_of_iso (T.mapIso (representedAffineDerivedAssociatedSingleUnitIso B S hS U 0) ≪≫
+        RelativelyQuasiPerfect.leftUnitIso A).symm hA) _ a n hge hle hN)
 
 end Affine
 
 /-- Every object of `D^b_coh(Spec k)`, for `k` a field, has finite flat dimension. -/
-theorem hasFiniteFlatDimension_of_dbCoh_space (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem hasFiniteFlatDimension_of_dbCoh_space
     {X : AlgebraicSpaces B S hS} (x : Representative X) {E : D B S hS x.space}
     (hE : DbCoh x.space E) : HasFiniteFlatDimension x.space E := by
   let U := AlgebraicSpace.fieldObject hS x.contained x.toBase
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) :=
-    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
+    isAffine_toScheme_obj_siteObject B S hS x
   have hk : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
-    MulEquiv.isField (Field.toIsField x.carrier)
-      (show Γ(Spec (.of x.carrier), ⊤) ≃* x.carrier from
-        (Scheme.ΓSpecIso (.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv)
-  exact ⟨hE.1.2, fun A hA ↦ dbqc_tensorObj_of_dbCoh_of_isField U hZ
-    (BaseChange.isNoetherianSpace_space hZ x) hk hE hA⟩
+    AlgebraicGeometry.isField_sections_of_isoSpecField x.carrier (Iso.refl _)
+  exact ⟨hE.1.2, fun A hA ↦ dbqc_tensorObj_of_dbCoh_of_isField U
+    (BaseChange.isNoetherianSpace_space x) hk hE hA⟩
 
 variable {X Y : AlgebraicSpaces B S hS}
 

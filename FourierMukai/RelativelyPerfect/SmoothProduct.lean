@@ -3,15 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Smooth
-import FourierMukai.Perfectness.Regular
-import FourierMukai.RelativelyPerfect.QuasicoherentBound
+module
+
+public import FourierMukai.AlgebraicSpace.Smooth
+public import FourierMukai.Perfectness.Regular
+public import FourierMukai.RelativelyPerfect.QuasicoherentBound
 
 /-!
-# Coherent complexes on a product of smooth spaces over a field
+# Smooth spaces over a field, and perfect complexes relative to a flat morphism
 
-An algebraic space smooth over the spectrum of a field is regular, so its bounded coherent complexes
-are perfect; and a perfect complex is relatively perfect over the target of any flat morphism.
+An algebraic space smooth over a scheme that is smooth over a field is regular, and so is a fibre
+product of two such spaces.  A perfect complex on the quasi-compact source of a flat morphism is
+relatively perfect over the target.
 
 ## Main results
 
@@ -28,7 +31,7 @@ are perfect; and a perfect complex is relatively perfect over the target of any 
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 056S, 06M1, 0FDC.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

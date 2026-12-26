@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeSelfTensor
-import StacksFrontier.Homology.Tor.DerivedExtensionScalarsAdjunctionComp
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeSelfTensor
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalarsAdjunctionComp
 
 /-!
 # The symmetry of the base change of the diagonal bimodule
@@ -27,6 +29,8 @@ through either factor.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -58,11 +62,6 @@ lemma swapHom_tmul (r s : R) : swapHom k R (r ⊗ₜ[k] s) = s ⊗ₜ[k] r :=
 lemma swapHom_bijective : Function.Bijective (swapHom k R) :=
   (Algebra.TensorProduct.comm k R R).bijective
 
-lemma swapHom_comp_includeLeft :
-    (swapHom k R).comp (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) =
-      (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom :=
-  rfl
-
 lemma lmul'_comp_swapHom :
     (Algebra.TensorProduct.lmul' k (S := R)).toRingHom =
       (Algebra.TensorProduct.lmul' k (S := R)).toRingHom.comp (swapHom k R) := by
@@ -88,9 +87,6 @@ instance instPreservesProjectiveObjectsRestrictSwap :
         (ModuleCat.of (R ⊗[k] R) (R ⊗[k] R)))
       (Algebra.TensorProduct.comm k R R).toAddEquiv fun a x ↦ map_mul (swapHom k R) a x
   have := Module.Projective.of_equiv e
-  have : Projective ((restrictScalars.{u, u, u} (swapHom k R)).obj
-      (ModuleCat.of (R ⊗[k] R) (R ⊗[k] R))) :=
-    ModuleCat.projective_of_categoryTheory_projective _
   preservesProjectiveObjects_restrictScalars _
 
 end Swap

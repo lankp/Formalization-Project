@@ -3,17 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ResidueExtension
-import FourierMukai.ForMathlib.CategoryTheory.Shift.ExtendByZero
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.CohomologySplitting
-import FourierMukai.ForStacks.AlgebraicGeometry.PointSheaf.MapsFromSkyscraper
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.DeducingFullyFaithfulness.ResidueFieldSkyscraperCoherent
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.Perfect.DerivedStalkPseudoCoherent
-import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.CohomologyGapSplittingRegular
-import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.ExtVanishingRegular
-import StacksFrontier.AlgebraicGeometry.Variety.Curve.SmoothStalk
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ResidueExtension
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.ExtendByZero
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.CohomologySplitting
+public import FourierMukai.ForStacks.AlgebraicGeometry.PointSheaf.MapsFromSkyscraper
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
+public import StacksFrontier.AlgebraicGeometry.CoherentSubquotients.Abelian
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.DeducingFullyFaithfulness.ResidueFieldSkyscraperCoherent
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import StacksFrontier.AlgebraicGeometry.Perfect.DerivedStalkPseudoCoherent
+public import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.CohomologyGapSplittingRegular
+public import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.ExtVanishingRegular
+public import StacksFrontier.AlgebraicGeometry.Variety.Curve.SmoothStalk
 
 /-!
 # The transformation of the identity attached to a closed point of a curve
@@ -45,7 +48,7 @@ The shift `[1]` carries the structure `CategoryTheory.shiftFunctorSignedCommShif
 * [Stacks Project, Tag 0FZ4](https://stacks.math.columbia.edu/tag/0FZ4)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite DerivedCategoryB
 open AlgebraicGeometry.Scheme.Modules DerivedCategory
@@ -60,12 +63,14 @@ section Coherent
 
 variable {X : Scheme.{u}}
 
-/-- The class of coherent modules. -/
+/-- The class of coherent modules on a scheme.  It is AxiomMath's
+`Stacks.SheafOfModules.coherentModules`, written for the category `X.Modules`, in which the
+instances of that class are not found.  An abbreviation, so that it unfolds to
+`fun M ↦ M.IsCoherent`, the class in AxiomMath's `boundedCoherentDerived` and
+`isWeakSerreClass_coherentModules`. -/
 abbrev coherentModules (X : Scheme.{u}) : ObjectProperty X.Modules := fun M ↦ M.IsCoherent
 
-instance : (coherentModules X).IsWeakSerreClass :=
-  inferInstanceAs (ObjectProperty.IsWeakSerreClass
-    fun M : SheafOfModules.{u} X.ringCatSheaf ↦ M.IsCoherent)
+instance : (coherentModules X).IsWeakSerreClass := isWeakSerreClass_coherentModules X
 
 instance : (coherentModules X).IsStableUnderRetracts where
   of_retract h hY := retract_mem_of_isWeakSerre _
@@ -75,6 +80,11 @@ instance : (coherentModules X).IsStableUnderRetracts where
 def indecomposableCoherent (X : Scheme.{u}) : ObjectProperty (BoundedCoherentDerived X) :=
   (singleOf fun M : X.Modules ↦ M.IsCoherent ∧ Indecomposable M).inverseImage
     (boundedCoherentDerived X).ι
+
+lemma indecomposableCoherent_iff {K : BoundedCoherentDerived X} :
+    indecomposableCoherent X K ↔ ∃ F : X.Modules, (F.IsCoherent ∧ Indecomposable F) ∧
+      Nonempty ((DerivedCategory.singleFunctor X.Modules 0).obj F ≅ K.obj) :=
+  singleOf_iff
 
 variable [IsNoetherian X] (hX : IsRegular X) (hd : topologicalKrullDim X = 1)
 
@@ -132,24 +142,26 @@ theorem finiteSums_indecomposableCoherent (k : Type*) [Field k] [Linear k X.Modu
   let I : ObjectProperty X.Modules := fun M ↦ M.IsCoherent ∧ Indecomposable M
   let S := DerivedCategory.singleFunctor X.Modules 0
   have hI : (singleOf I).shiftClosure ℤ ≤ boundedCoherentDerived X := by
-    rintro Y ⟨Y', n, e, F, hF, ⟨i⟩⟩
+    rintro Y ⟨Y', n, e, hY'⟩
+    obtain ⟨F, hF, ⟨i⟩⟩ := singleOf_iff.1 hY'
     exact (boundedCoherentDerived X).prop_of_iso ((shiftFunctor _ n).mapIso i ≪≫ e.symm)
       ((boundedCoherentDerived X).le_shift n _ (boundedCoherentDerived_single hF.1))
   have h₁ := finiteSums_shiftClosure_single (nonempty_iso_biprod_truncations hX hd) K.property
   have h₂ : ((singleOf I).shiftClosure ℤ).finiteSums K.obj := by
     refine ObjectProperty.finiteSums_trans ?_ _ h₁
-    rintro Y ⟨Y', n, e, F, hF, ⟨i⟩⟩
+    rintro Y ⟨Y', n, e, hY'⟩
+    obtain ⟨F, hF, ⟨i⟩⟩ := singleOf_iff.1 hY'
     have hF' : I.finiteSums F := (coherentModules X).finiteSums_indecomposable k hk hF
     exact .iso _ _ ((shiftFunctor _ n).mapIso i ≪≫ e.symm) (ObjectProperty.finiteSums_map
       (shiftFunctor _ n) (fun Z hZ ↦ ⟨Z, n, Iso.refl _, hZ⟩)
-      (ObjectProperty.finiteSums_map S (Q := singleOf I) (fun _ ↦ I.prop_map_obj S) hF'))
+      (ObjectProperty.finiteSums_map S (Q := singleOf I) (fun _ ↦ singleOf_singleFunctor_obj) hF'))
   obtain ⟨_, h₃⟩ := ObjectProperty.finiteSums_fullSubcategory hI
     (fun Y hY ↦ (boundedCoherentDerived X).prop_of_isZero hY) (fun Y Z hY hZ ↦
       (boundedCoherentDerived X).ext_of_isTriangulatedClosed₂ _
         (Pretriangulated.binaryBiproductTriangle_distinguished Y Z) hY hZ) h₂
   refine ObjectProperty.finiteSums_mono ?_ _ h₃
   rintro Y ⟨Y', n, e, hY'⟩
-  obtain ⟨F, hF, ⟨i⟩⟩ := id hY'
+  obtain ⟨F, hF, ⟨i⟩⟩ := singleOf_iff.1 hY'
   let Z : BoundedCoherentDerived X :=
     ⟨Y', (boundedCoherentDerived X).prop_of_iso i (boundedCoherentDerived_single hF.1)⟩
   exact ⟨Z, n, (boundedCoherentDerived X).isoMk
@@ -165,8 +177,8 @@ theorem subsingleton_hom_shift_indecomposableCoherent ⦃K L : BoundedCoherentDe
     @Equiv.subsingleton _ _
       (((boundedCoherentDerived X).fullyFaithfulι.homEquiv (X := K) (Y := L⟦n⟧)).trans
         (((boundedCoherentDerived X).ι.commShiftIso n).app L).homToEquiv) h
-  obtain ⟨F, hF, ⟨i⟩⟩ := hK
-  obtain ⟨G, hG, ⟨j⟩⟩ := hL
+  obtain ⟨F, hF, ⟨i⟩⟩ := indecomposableCoherent_iff.1 hK
+  obtain ⟨G, hG, ⟨j⟩⟩ := indecomposableCoherent_iff.1 hL
   let t := DerivedCategory.TStructure.t (C := X.Modules)
   have hK₁ : t.IsGE K.obj 0 := t.isGE_of_iso i 0
   have hK₂ : t.IsLE K.obj 0 := t.isLE_of_iso i 0
@@ -217,8 +229,9 @@ variable {X : Scheme.{u}} [IsNoetherian X] {x : X} [IsDomain (PointRing X x)]
   [IsDiscreteValuationRing (PointRing X x)]
 
 /-- The skyscraper sheaf at `x` with value `𝒪_{X,x} ⧸ (t ^ n)`. If `t` generates the maximal ideal,
-it is the structure sheaf `𝒪_{nx}` of the `n`-th infinitesimal neighborhood of `x`, and `𝒪_x` for `n
-= 1`. -/
+it is the structure sheaf `𝒪_{nx}` of the `n`-th infinitesimal neighborhood of `x`, and `𝒪_x` for
+`n = 1`.  An abbreviation, so that it is the source and the target of `residueExtension`, which is
+defined for the values of any functor in place of `pointSkyscraper X x`. -/
 abbrev quotientSkyscraper (t : PointRing X x) (n : ℕ) : X.Modules :=
   (pointSkyscraper X x).obj (ModuleCat.quotientPow (PointRing X x) t n)
 
@@ -246,6 +259,51 @@ theorem projective_pointStalk_or_nonempty_iso (hx : IsClosed ({x} : Set X)) {t :
     exists_pointStalk_map_eq hx F _ (n + 1) ?_ s
   rw [ht.maximalIdeal_eq, Ideal.span_singleton_pow]
 
+/-- An indecomposable coherent sheaf which is not the skyscraper sheaf at `x` has a projective stalk
+at `x`, or it is the skyscraper sheaf with value `𝒪_{X,x} ⧸ (t ^ (n + 1))` for some `n`. -/
+theorem exists_iso_single_of_indecomposable (hx : IsClosed ({x} : Set X)) {t : PointRing X x}
+    (ht : Irreducible t) {K : DerivedCategory X.Modules}
+    (hK : singleOf (fun M : X.Modules ↦ M.IsCoherent ∧ Indecomposable M) K)
+    (hne : IsEmpty (K ≅ (singleFunctor X.Modules 0).obj (quotientSkyscraper t 1))) :
+    ∃ (F : X.Modules) (_ : (singleFunctor X.Modules 0).obj F ≅ K),
+      (Projective ((pointStalk X x).obj F) ∨
+        ∃ n : ℕ, Nonempty (quotientSkyscraper t (n + 1) ≅ F)) ∧
+      IsEmpty (F ≅ quotientSkyscraper t 1) := by
+  obtain ⟨F, hF, ⟨i⟩⟩ := singleOf_iff.1 hK
+  exact ⟨F, i, projective_pointStalk_or_nonempty_iso hx ht hF.1 hF.2,
+    ⟨fun j ↦ hne.elim (i.symm ≪≫ (singleFunctor X.Modules 0).mapIso j)⟩⟩
+
+/-- The composition of a morphism from an indecomposable coherent sheaf, other than the skyscraper
+sheaf at `x`, to that skyscraper sheaf with the class of its self-extension is zero. -/
+theorem comp_residueExtension_eq_zero_of_indecomposable (hx : IsClosed ({x} : Set X))
+    {t : PointRing X x} (ht : Irreducible t) {K : DerivedCategory X.Modules}
+    (hK : singleOf (fun M : X.Modules ↦ M.IsCoherent ∧ Indecomposable M) K)
+    (hne : IsEmpty (K ≅ (singleFunctor X.Modules 0).obj (quotientSkyscraper t 1)))
+    (f : K ⟶ (singleFunctor X.Modules 0).obj (quotientSkyscraper t 1)) :
+    f ≫ residueExtension (pointSkyscraper X x) (mem_nonZeroDivisors_of_ne_zero ht.ne_zero) =
+      0 := by
+  obtain ⟨F, i, hF, hFne⟩ := exists_iso_single_of_indecomposable hx ht hK hne
+  obtain ⟨g, hg⟩ := (singleFunctor X.Modules 0).map_surjective (i.hom ≫ f)
+  have h := map_comp_residueExtension_eq_zero (pointAdjunction X x) ht hF hFne g
+  rw [← cancel_epi i.hom, comp_zero, ← Category.assoc, ← hg]
+  exact h
+
+/-- The composition of the class of the self-extension of the skyscraper sheaf at `x` with the shift
+of a morphism from it to another indecomposable coherent sheaf is zero. -/
+theorem residueExtension_comp_eq_zero_of_indecomposable (hx : IsClosed ({x} : Set X))
+    {t : PointRing X x} (ht : Irreducible t) {K : DerivedCategory X.Modules}
+    (hK : singleOf (fun M : X.Modules ↦ M.IsCoherent ∧ Indecomposable M) K)
+    (hne : IsEmpty (K ≅ (singleFunctor X.Modules 0).obj (quotientSkyscraper t 1)))
+    (f : (singleFunctor X.Modules 0).obj (quotientSkyscraper t 1) ⟶ K) :
+    residueExtension (pointSkyscraper X x) (mem_nonZeroDivisors_of_ne_zero ht.ne_zero) ≫
+      f⟦(1 : ℤ)⟧' = 0 := by
+  obtain ⟨F, i, hF, hFne⟩ := exists_iso_single_of_indecomposable hx ht hK hne
+  obtain ⟨g, hg⟩ := (singleFunctor X.Modules 0).map_surjective (f ≫ i.inv)
+  have h := residueExtension_comp_map_eq_zero (pointAdjunction X x) ht hF
+    (eq_zero_of_pointStalk_map_eq_zero hx) hFne g
+  rw [← cancel_mono (i.inv⟦(1 : ℤ)⟧'), zero_comp, Category.assoc, ← Functor.map_comp, ← hg]
+  exact h
+
 /-- **The transformation `𝟭 ⟶ [1]` of `D^b_coh(X)` attached to a closed point `x`** of a regular
 scheme of dimension `1` over a field whose coherent sheaves have finite-dimensional endomorphism
 rings: it commutes with the shifts, it is nonzero at the skyscraper sheaf at `x`, and it is zero at
@@ -259,48 +317,27 @@ theorem exists_natTrans_shift_one_quotientSkyscraper (hX : IsRegular X)
       NatTrans.CommShift ζ ℤ ∧ ζ.app ⟨_, boundedCoherentDerived_single hZ⟩ ≠ 0 ∧
         ∀ K : BoundedCoherentDerived X, indecomposableCoherent X K →
           IsEmpty (K ≅ ⟨_, boundedCoherentDerived_single hZ⟩) → ζ.app K = 0 := by
-  let S := singleFunctor X.Modules 0
   let Z : BoundedCoherentDerived X :=
-    ⟨S.obj (quotientSkyscraper t 1), boundedCoherentDerived_single hZ⟩
+    ⟨(singleFunctor X.Modules 0).obj (quotientSkyscraper t 1), boundedCoherentDerived_single hZ⟩
   have ht₀ : t ∈ nonZeroDivisors (PointRing X x) := mem_nonZeroDivisors_of_ne_zero ht.ne_zero
   let e : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧ := residueExtension (pointSkyscraper X x) ht₀
   have hZI : indecomposableCoherent X Z :=
-    ObjectProperty.prop_map_obj _ _ ⟨hZ, indecomposable_quotientSkyscraper ht⟩
-  have key {K : BoundedCoherentDerived X} (hK : indecomposableCoherent X K)
-      (hne : IsEmpty (K ≅ Z)) : ∃ (F : X.Modules) (_ : S.obj F ≅ K.obj),
-        (Projective ((pointStalk X x).obj F) ∨
-          ∃ n : ℕ, Nonempty (quotientSkyscraper t (n + 1) ≅ F)) ∧
-        IsEmpty (F ≅ quotientSkyscraper t 1) := by
-    obtain ⟨F, hF, ⟨i⟩⟩ := hK
-    exact ⟨F, i, projective_pointStalk_or_nonempty_iso hx ht hF.1 hF.2,
-      ⟨fun j ↦ hne.elim ((boundedCoherentDerived X).isoMk (i.symm ≪≫ S.mapIso j))⟩⟩
+    singleOf_singleFunctor_obj ⟨hZ, indecomposable_quotientSkyscraper ht⟩
+  have hne {K : BoundedCoherentDerived X} (h : IsEmpty (K ≅ Z)) : IsEmpty (K.obj ≅ Z.obj) :=
+    ⟨fun i ↦ h.elim ((boundedCoherentDerived X).isoMk i)⟩
   have hend (f : Z ⟶ Z) : f ≫ homShiftOne e = homShiftOne e ≫ f⟦(1 : ℤ)⟧' :=
     (boundedCoherentDerived X).ι.map_injective (((Category.assoc _ _ _).symm.trans
       (congr_arg (· ≫ _) (comp_residueExtension (pointSkyscraper X x) ht₀ f.hom))).trans
         (homShiftOne_comp e f).symm)
-  have hto (K : BoundedCoherentDerived X) (hK : indecomposableCoherent X K)
-      (hne : IsEmpty (K ≅ Z)) (f : K ⟶ Z) : f ≫ homShiftOne e = 0 := by
-    obtain ⟨F, i, hF, hFne⟩ := key hK hne
-    refine comp_homShiftOne_eq_zero e f ?_
-    obtain ⟨g, hg⟩ := S.map_surjective (i.hom ≫ f.hom)
-    have h := map_comp_residueExtension_eq_zero (pointAdjunction X x) ht hF hFne g
-    rw [← cancel_epi i.hom, comp_zero, ← Category.assoc, ← hg]
-    exact h
-  have hfrom (K : BoundedCoherentDerived X) (hK : indecomposableCoherent X K)
-      (hne : IsEmpty (K ≅ Z)) (f : Z ⟶ K) : homShiftOne e ≫ f⟦(1 : ℤ)⟧' = 0 := by
-    obtain ⟨F, i, hF, hFne⟩ := key hK hne
-    obtain ⟨g, hg⟩ := S.map_surjective (f.hom ≫ i.inv)
-    have h := residueExtension_comp_map_eq_zero (pointAdjunction X x) ht hF
-      (eq_zero_of_pointStalk_map_eq_zero hx) hFne g
-    have h' : e ≫ f.hom⟦(1 : ℤ)⟧' = 0 := by
-      rw [← cancel_mono (i.inv⟦(1 : ℤ)⟧'), zero_comp, Category.assoc, ← Functor.map_comp, ← hg]
-      exact h
-    exact (boundedCoherentDerived X).ι.map_injective ((homShiftOne_comp e f).trans
-      ((congr_arg (· ≫ _) h').trans zero_comp))
   obtain ⟨ζ, hζ, h₁, h₂⟩ := exists_natTrans_shift_one (I := indecomposableCoherent X)
     (fun K ↦ ObjectProperty.idSumFactors_of_finiteSums
       (finiteSums_indecomposableCoherent hX hd k hk K))
-    (subsingleton_hom_shift_indecomposableCoherent hX hd) hZI (homShiftOne e) hend hto hfrom
+    (subsingleton_hom_shift_indecomposableCoherent hX hd) hZI (homShiftOne e) hend
+    (fun K hK h f ↦ comp_homShiftOne_eq_zero e f
+      (comp_residueExtension_eq_zero_of_indecomposable hx ht hK (hne h) f.hom))
+    (fun K hK h f ↦ (boundedCoherentDerived X).ι.map_injective ((homShiftOne_comp e f).trans
+      ((congr_arg (· ≫ _) (residueExtension_comp_eq_zero_of_indecomposable hx ht hK (hne h)
+        f.hom)).trans zero_comp)))
   exact ⟨ζ, hζ, h₁ ▸ homShiftOne_ne_zero
     (residueExtension_ne_zero (pointSkyscraper X x) ht), h₂⟩
 

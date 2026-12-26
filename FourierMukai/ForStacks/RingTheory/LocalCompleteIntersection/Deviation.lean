@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.PoincareSeries
-import FourierMukai.ForStacks.RingTheory.LocalRing.DeviationQuotient
+module
+
+public import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.PoincareSeries
+public import FourierMukai.ForStacks.RingTheory.LocalRing.DeviationQuotient
 
 /-!
 # The deviations of a complete intersection
@@ -29,6 +31,8 @@ of the maximal ideal, and the deviations of such a quotient are known.
 
 complete intersection, deviations
 -/
+
+public section
 
 universe u
 

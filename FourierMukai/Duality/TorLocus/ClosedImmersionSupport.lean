@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.Duality.FlatPerfectBaseChange
-import FourierMukai.Duality.ShriekCoherent
-import FourierMukai.ForStacks.Homology.DerivedCategory.SurjectionHomVanishing
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPushforward
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.Duality.FlatPerfectBaseChange
+public import FourierMukai.Duality.ShriekCoherent
+public import FourierMukai.ForStacks.Homology.DerivedCategory.SurjectionHomVanishing
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPushforward
 
 /-!
 # The two adjoints of the direct image along a closed immersion have the same kernel
@@ -40,7 +42,7 @@ general case follows by an étale covering, as `i^×` commutes with flat base ch
 Grothendieck duality, closed immersion, support
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -56,7 +58,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Affine
 
@@ -85,7 +86,7 @@ def representedAffineDerivedEquivalenceInverseIso (U : BigFppfOver B S hS)
   (representedAffineDerivedEquivalence B S hS U).toAdjunction.rightAdjointUniq
     (representedAffineDerivedQcohAdjunction B S hS U)
 
-variable (hg : IsQcqsHom hZ (representedSpaceMap B S hS g))
+variable (hg : IsQcqsHom (representedSpaceMap B S hS g))
 
 /-- Under the equivalences `D(Γ(U)) ≌ D_qc(U)` and `D(Γ(V)) ≌ D_qc(V)`, the functor `Rg_*` is
 restriction of scalars. -/
@@ -151,14 +152,15 @@ end Affine
 surjective base change `θ : T ⟶ V` with `T` affine and Noetherian, a closed immersion of affine
 schemes. -/
 theorem exists_isPullback_representedSpaceMap_of_isClosedImmersion {U V : AlgebraicSpaces B S hS}
-    (i : U ⟶ V) (hi : IsClosedImmersion B S hS i.hom) (hVN : IsNoetherian B S hS hZ V.1) :
+    (i : U ⟶ V) (hi : IsClosedImmersion B S hS i.hom) (hVN :
+      IsNoetherian B S hS B.contains_terminal V.1) :
     ∃ (T' T : BigFppfOver B S hS) (g : T' ⟶ T) (σ : representedSpace T' ⟶ U)
       (θ : representedSpace T ⟶ V), IsPullback σ (representedSpaceMap B S hS g) i θ ∧
         IsEtale B S hS θ.hom ∧ IsSurjective B S hS θ.hom ∧
         IsAffine ((BigFppfOver.toScheme B S hS).obj T) ∧
         AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T) ∧
         AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map g) := by
-  obtain ⟨W, hsurj, haff, hN, -, -⟩ := exists_noetherian_chart hZ V hVN
+  obtain ⟨W, hsurj, haff, hN, -, -⟩ := exists_noetherian_chart V hVN
   let σ : representedSpace (hi.1.pullback W.1.hom) ⟶ U := ObjectProperty.homMk (hi.1.fst W.1.hom)
   refine ⟨hi.1.pullback W.1.hom, W.1.left, hi.1.snd W.1.hom, σ, ObjectProperty.homMk W.1.hom,
     IsPullback.of_map_of_faithful (ObjectProperty.ι _) (hi.1.isPullback W.1.hom), ?_, hsurj, haff,
@@ -171,14 +173,14 @@ Tor-dimension, `V` a Noetherian algebraic space: `Li^*H = 0` if and only if `i^�
 `H ∈ D_qc(V)` ([ILN15, Proposition A.3 (i)] for the structure sheaf of `U`). -/
 theorem isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion {U V : AlgebraicSpaces B S hS}
     (i : U ⟶ V) (hi : IsClosedImmersion B S hS i.hom) (hip : Space.IsPerfect B S hS i.hom)
-    (hiq : IsQcqsHom hZ i) (hVN : IsNoetherian B S hS hZ V.1)
+    (hiq : IsQcqsHom i) (hVN : IsNoetherian B S hS B.contains_terminal V.1)
     (H : (AlgebraicSpace.Dqc V).FullSubcategory) :
     IsZero ((pullQc i).obj H) ↔ IsZero ((upperTimes i hiq).obj H) := by
   obtain ⟨T', T, g, σ, θ, sq, hθ, hθs, haff, hN, hg⟩ :=
     exists_isPullback_representedSpaceMap_of_isClosedImmersion i hi hVN
   have hip' := isProper_of_isClosedImmersion B S hS U.2 V.2 i.hom hi
-  have hUN := isNoetherian_of_isProper' hZ i hVN hip'
-  have hTN : IsNoetherian B S hS hZ (representedSpace T).1 :=
+  have hUN := isNoetherian_of_isProper' i hVN hip'
+  have hTN : IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
     isNoetherian_yoneda_of_isNoetherian T
   have hθf := isFlat_of_isEtale B S hS hθ
   have hσf : IsFlat B S hS σ.hom := isFlat_of_isPullback_of_isAlgebraicSpace B S hS
@@ -199,7 +201,7 @@ theorem isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion {U V : Algebrai
     (quasicoherentDerivedModulePullbackCompIso σ i).app H ≪≫
       eqToIso (congrArg (fun k ↦ (pullQc k).obj H) sq.w) ≪≫
         (quasicoherentDerivedModulePullbackCompIso (representedSpaceMap B S hS g) θ).symm.app H
-  have := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq hiq hip' hUN hVN hTN hθf
+  have := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hiq hip' hUN hVN hTN hθf
     (isPerfect_of_isPullback_of_isFlat B S hS inferInstance sq hθf hip) H
   let e₂ : (pullQc σ).obj ((upperTimes i hiq).obj H) ≅
       (upperTimes (representedSpaceMap B S hS g) hgq).obj ((pullQc θ).obj H) :=

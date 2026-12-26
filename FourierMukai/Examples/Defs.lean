@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic.Defs
-import Mathlib.FieldTheory.RatFunc.Basic
-import StacksFrontier.AlgebraicGeometry.ProjPolyChart.Comparison
-import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.InseparablePlaneCubic.Defs
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import StacksFrontier.AlgebraicGeometry.ProjPolyChart.Comparison
+public import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
 
 /-!
 # The definitions of the examples over a field
@@ -28,7 +30,7 @@ A proper scheme over a field as an algebraic space, the structure morphism of th
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*, Example 1.2.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open Stacks.Curves.InseparableGenus Stacks.AlgebraicGeometry.ProjPolyChart
@@ -74,7 +76,8 @@ abbrev negPlaneCubicHom (t : k) : negPlaneCubicCurve k t ⟶ Spec (.of k) :=
 
 end PlaneCubic
 
-/-- The field `𝔽₃(t)`, in the universe `u`. -/
+/-- The field `𝔽₃(t)`, in the universe `u`.  An abbreviation, so that the field structure of the
+rational functions applies. -/
 abbrev RatFuncThree : Type u := ULift.{u} (RatFunc (ZMod 3))
 
 /-- The variable `t` of `𝔽₃(t)`. -/

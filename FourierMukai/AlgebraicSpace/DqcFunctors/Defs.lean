@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectImage
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 
 /-!
 # The definitions of the derived pullback and direct image on `D_qc`
 
 The derived pullback along a morphism of algebraic spaces and the derived direct image along a
 quasi-compact quasi-separated one, as functors between the categories `D_qc`.  This file holds
-definitions only; their API is in `FourierMukai/AlgebraicSpace/DqcFunctors/Defs.lean`, which imports
-it.
+definitions only; their API is in `FourierMukai/AlgebraicSpace/DqcFunctors/Basic.lean`, which
+imports it.
 
 ## Main definitions
 
@@ -27,7 +29,7 @@ it.
 * [Stacks, Tags 08F4 and 08FA]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -50,7 +52,7 @@ AxiomMath's `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModul
 (Stacks 08F4). -/
 def pullQc {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  (Dqc Y).lift ((Dqc X).ι ⋙ pull f) fun E =>
+  (Dqc Y).lift ((Dqc X).ι ⋙ pull f) fun E ↦
     derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E.obj E.property
 
 /-- The derived pushforward `Rf_* : D_qc(X) ⥤ D_qc(Y)` along a quasi-compact quasi-separated
@@ -59,7 +61,7 @@ def pullQc {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
 def pushQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  (Dqc Y).lift ((Dqc X).ι ⋙ push f) fun E =>
+  (Dqc Y).lift ((Dqc X).ι ⋙ push f) fun E ↦
     qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E.obj E.property
 
 end FourierMukai.AlgebraicSpace

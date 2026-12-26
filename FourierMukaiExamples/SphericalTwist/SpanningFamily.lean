@@ -38,6 +38,10 @@ there.  An instance needs the bounded derived category of a non-semisimple abeli
 together with a functorial twist, which Mathlib does not provide ready-made.  The
 structure sheaf of a curve of genus one is a spherical object with `d = 1` ([GL26, Section 11]).
 
+## References
+
+* [GL26] Section 11.
+
 ## Tags
 
 spherical object, non-vacuity
@@ -61,11 +65,11 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 `F = U`. -/
 theorem exists_finset_forall_eq_sum_comp (U : C) :
     ∃ s : Finset (U ⟶ U), ∀ b : U ⟶ U, ∃ c : (U ⟶ U) → (U ⟶ U), b = ∑ a ∈ s, c a ≫ a :=
-  ⟨{𝟙 U}, fun b => ⟨fun _ => b, by simp⟩⟩
+  ⟨{𝟙 U}, fun b ↦ ⟨fun _ ↦ b, by simp⟩⟩
 
 /-- Evaluation data for the zero family: `G = 0`. -/
 noncomputable def evaluationDataZero [HasZeroObject C] :
-    EvaluationData (fun _ : ℤ => (0 : C)) where
+    EvaluationData (fun _ : ℤ ↦ (0 : C)) where
   G := (Functor.const C).obj 0
   ev := 0
   coev _ _ := 0
@@ -73,7 +77,7 @@ noncomputable def evaluationDataZero [HasZeroObject C] :
   coev_ev _ _ _ := (isZero_zero C).eq_of_src _ _
   coev_natural _ _ _ := (isZero_zero C).eq_of_src _ _
   existsUnique_desc _ _ _ _ :=
-    ⟨0, fun _ _ => (isZero_zero C).eq_of_src _ _, fun _ _ => (isZero_zero C).eq_of_src _ _⟩
+    ⟨0, fun _ _ ↦ (isZero_zero C).eq_of_src _ _, fun _ _ ↦ (isZero_zero C).eq_of_src _ _⟩
 
 end Preadditive
 
@@ -85,11 +89,11 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
 /-- The hypotheses of `isEquivalence_of_spanning` hold for the identity functor and the family of
 shifts of any object. -/
 theorem isEquivalence_id_of_spanning (E : C) : (𝟭 C).IsEquivalence :=
-  isEquivalence_of_spanning (fun n : ℤ => E⟦n⟧)
-    (fun n => ⟨n + 1, ⟨((shiftFunctorAdd' C n 1 (n + 1) rfl).app E).symm⟩⟩)
-    (fun n => ⟨n - 1, ⟨((shiftFunctorAdd' C n (-1) (n - 1) (by omega)).app E).symm⟩⟩) (𝟭 C)
-    (fun _ _ => Function.bijective_id) (fun _ _ _ => Function.bijective_id)
-    (fun i => ⟨i, ⟨Iso.refl _⟩⟩) (fun _ _ => ⟨Iso.refl _⟩)
+  isEquivalence_of_spanning (fun n : ℤ ↦ E⟦n⟧)
+    (fun n ↦ ⟨n + 1, ⟨((shiftFunctorAdd' C n 1 (n + 1) rfl).app E).symm⟩⟩)
+    (fun n ↦ ⟨n - 1, ⟨((shiftFunctorAdd' C n (-1) (n - 1) (by lia)).app E).symm⟩⟩) (𝟭 C)
+    (fun _ _ ↦ Function.bijective_id) (fun _ _ _ ↦ Function.bijective_id)
+    (fun i ↦ ⟨i, ⟨Iso.refl _⟩⟩) (fun _ _ ↦ ⟨Iso.refl _⟩)
 
 end Pretriangulated
 

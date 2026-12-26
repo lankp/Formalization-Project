@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedCohomologyGrowth
-import StacksFrontier.AlgebraicGeometry.Duality.DetectingBoundednessOfAPerfectComplex
-import StacksFrontier.AlgebraicGeometry.Perfect.LimitHomDescent.Counterexample
-import StacksFrontier.AlgebraicGeometry.TwistTensor.TensorPowCongrIntBidegree
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedCohomologyGrowth
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryEquivalence
+public import StacksFrontier.AlgebraicGeometry.Duality.DetectingBoundednessOfAPerfectComplex
+public import StacksFrontier.AlgebraicGeometry.Perfect.LimitHomDescent.Counterexample
+public import StacksFrontier.AlgebraicGeometry.TwistTensor.TensorPowCongrIntBidegree
 
 /-!
 # Morphisms from the powers of an invertible module to complexes in low degrees
@@ -26,6 +29,8 @@ of one invertible module.
 * [Bal09, Lemma 7.7]
 * [Stacks Project, Tag 09M4](https://stacks.math.columbia.edu/tag/09M4)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Ample

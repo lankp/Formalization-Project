@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
 
 /-!
 # Extension of scalars as a tensor product of complexes
@@ -22,6 +24,8 @@ scalars restricted along `i`, is the extension of scalars `S ⊗_B M`.
 * `CochainComplex.ExtendScalars.restrictTensorExtendIso_hom_f_mk`: its value on elements.
 * `CochainComplex.ExtendScalars.restrictTensorExtendIso_hom_naturality`: it is natural in `M`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 

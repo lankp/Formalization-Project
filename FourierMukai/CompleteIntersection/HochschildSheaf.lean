@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ClosedSubschemeSheafExt
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPushforwardAffine
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.CoherentPullback.Basic
+module
+
+public import FourierMukai.CompleteIntersection.ClosedSubschemeSheafExt
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPushforwardAffine
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.CoherentPullback.Basic
 
 /-!
 # The second Hochschild cohomology sheaf of a separated scheme
@@ -40,6 +42,8 @@ The derived categories are the standard model.  The module $\mathcal{V}$ is
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 * [Stacks, Tags 01QY, 08KS, 0D0C, 0G9R]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

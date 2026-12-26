@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.EvaluationOfAdjunction
-import Mathlib.CategoryTheory.Triangulated.Subcategory
+module
+
+public import FourierMukai.Examples.EllipticFibration.EvaluationOfAdjunction
+public import FourierMukai.Mates.MateRestrict
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
 
 /-!
 # Restriction of a twist triangle to a triangulated subcategory (category theory)
@@ -23,7 +26,7 @@ The twist theorem is applied to these data in `isEquivalence_resFunctor_of_twist
 (`FourierMukai/Examples/EllipticFibration/FibreTwist.lean`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -34,17 +37,12 @@ variable {D₀ : Type*} [Category D₀] [Preadditive D₀] [HasZeroObject D₀] 
   [∀ n : ℤ, (shiftFunctor D₀ n).Additive] [Pretriangulated D₀]
   (Q : ObjectProperty D₀) [Q.IsTriangulated]
 
-/-- The restriction to `Q` of an endofunctor preserving `Q`. -/
-abbrev resFunctor (F : D₀ ⥤ D₀) (hF : ∀ A, Q A → Q (F.obj A)) :
-    Q.FullSubcategory ⥤ Q.FullSubcategory :=
-  Q.lift (Q.ι ⋙ F) fun A => hF A.obj A.property
-
 variable {G M T : D₀ ⥤ D₀} (hG : ∀ A, Q A → Q (G.obj A)) (hT : ∀ A, Q A → Q (T.obj A))
   (α : G ⟶ M) (β : M ⟶ T) (γ : T ⟶ G ⋙ shiftFunctor D₀ (1 : ℤ))
   (τ : M ⟶ 𝟭 D₀) (hτ : ∀ A, Q A → IsIso (τ.app A))
 
 /-- The evaluation `G ⟶ 𝟭` on `Q`: `α` followed by `τ`. -/
-def resEval : resFunctor Q G hG ⟶ 𝟭 Q.FullSubcategory where
+def resEval : Mates.resFunctor G hG ⟶ 𝟭 Q.FullSubcategory where
   app A := ObjectProperty.homMk (α.app A.obj ≫ τ.app A.obj)
   naturality A A' φ := by
     ext
@@ -56,7 +54,7 @@ def resEval : resFunctor Q G hG ⟶ 𝟭 Q.FullSubcategory where
 
 include hτ in
 /-- The morphism `𝟭 ⟶ T` on `Q`: the inverse of `τ` followed by `β`. -/
-def resUnit : 𝟭 Q.FullSubcategory ⟶ resFunctor Q T hT where
+def resUnit : 𝟭 Q.FullSubcategory ⟶ Mates.resFunctor T hT where
   app A :=
     haveI := hτ A.obj A.property
     ObjectProperty.homMk (inv (τ.app A.obj) ≫ β.app A.obj)
@@ -74,22 +72,23 @@ def resUnit : 𝟭 Q.FullSubcategory ⟶ resFunctor Q T hT where
     rw [IsIso.comp_inv_eq, Category.assoc, h2, IsIso.inv_hom_id_assoc]
 
 /-- The connecting morphism `T ⟶ G[1]` on `Q`. -/
-def resConn : resFunctor Q T hT ⟶ resFunctor Q G hG ⋙ shiftFunctor Q.FullSubcategory (1 : ℤ) where
+def resConn : Mates.resFunctor T hT ⟶ Mates.resFunctor G hG ⋙ shiftFunctor Q.FullSubcategory (1 : ℤ)
+    where
   app A := Q.fullyFaithfulι.preimage
-    (γ.app A.obj ≫ (Q.ι.commShiftIso (1 : ℤ)).inv.app ((resFunctor Q G hG).obj A))
+    (γ.app A.obj ≫ (Q.ι.commShiftIso (1 : ℤ)).inv.app ((Mates.resFunctor G hG).obj A))
   naturality A A' φ := by
     apply Q.ι.map_injective
     have h1 := γ.naturality φ.hom
-    have h2 := (Q.ι.commShiftIso (1 : ℤ)).inv.naturality ((resFunctor Q G hG).map φ)
+    have h2 := (Q.ι.commShiftIso (1 : ℤ)).inv.naturality ((Mates.resFunctor G hG).map φ)
     simp only [Functor.comp_map] at h1 h2
     rw [Functor.map_comp, Functor.map_comp, Functor.FullyFaithful.map_preimage,
       Functor.FullyFaithful.map_preimage]
     have h1' : T.map φ.hom ≫ γ.app A'.obj ≫
-          (Q.ι.commShiftIso (1 : ℤ)).inv.app ((resFunctor Q G hG).obj A') =
+          (Q.ι.commShiftIso (1 : ℤ)).inv.app ((Mates.resFunctor G hG).obj A') =
         γ.app A.obj ≫ (shiftFunctor D₀ (1 : ℤ)).map (G.map φ.hom) ≫
-          (Q.ι.commShiftIso (1 : ℤ)).inv.app ((resFunctor Q G hG).obj A') :=
+          (Q.ι.commShiftIso (1 : ℤ)).inv.app ((Mates.resFunctor G hG).obj A') :=
       (Category.assoc _ _ _).symm.trans ((congrArg
-        (· ≫ (Q.ι.commShiftIso (1 : ℤ)).inv.app ((resFunctor Q G hG).obj A')) h1).trans
+        (· ≫ (Q.ι.commShiftIso (1 : ℤ)).inv.app ((Mates.resFunctor G hG).obj A')) h1).trans
           (Category.assoc _ _ _))
     exact h1'.trans ((congrArg (γ.app A.obj ≫ ·) h2).trans (Category.assoc _ _ _).symm)
 
@@ -102,7 +101,6 @@ theorem res_distinguished
     Triangle.mk ((resEval Q hG α τ).app A) ((resUnit Q hT β τ hτ).app A)
         ((resConn Q hG hT γ).app A) ∈ distTriang Q.FullSubcategory := by
   have := hτ A.obj A.property
-  change Q.ι.mapTriangle.obj _ ∈ distTriang D₀
   refine isomorphic_distinguished _ (hdist A.obj A.property) _
     (Triangle.isoMk _ _ (Iso.refl _) (asIso (τ.app A.obj)).symm (Iso.refl _) ?_ ?_ ?_)
   · change (α.app A.obj ≫ τ.app A.obj) ≫ inv (τ.app A.obj) = 𝟙 _ ≫ α.app A.obj
@@ -110,12 +108,10 @@ theorem res_distinguished
   · change (inv (τ.app A.obj) ≫ β.app A.obj) ≫ 𝟙 _ = inv (τ.app A.obj) ≫ β.app A.obj
     rw [Category.comp_id]
   · have h : Q.ι.map ((resConn Q hG hT γ).app A) = γ.app A.obj ≫
-        (Q.ι.commShiftIso (1 : ℤ)).inv.app ((resFunctor Q G hG).obj A) :=
+        (Q.ι.commShiftIso (1 : ℤ)).inv.app ((Mates.resFunctor G hG).obj A) :=
       Q.fullyFaithfulι.map_preimage _
-    change (Q.ι.map ((resConn Q hG hT γ).app A) ≫
-        (Q.ι.commShiftIso (1 : ℤ)).hom.app ((resFunctor Q G hG).obj A)) ≫
-          (shiftFunctor D₀ (1 : ℤ)).map (𝟙 (G.obj A.obj)) = 𝟙 (T.obj A.obj) ≫ γ.app A.obj
-    refine (congrArg (fun t => (t ≫ (Q.ι.commShiftIso (1 : ℤ)).hom.app ((resFunctor Q G hG).obj A))
+    refine (congrArg (fun t ↦ (t ≫
+      (Q.ι.commShiftIso (1 : ℤ)).hom.app ((Mates.resFunctor G hG).obj A))
       ≫ (shiftFunctor D₀ (1 : ℤ)).map (𝟙 (G.obj A.obj))) h).trans ?_
     refine (congrArg (_ ≫ ·) ((shiftFunctor D₀ (1 : ℤ)).map_id _)).trans
       ((Category.comp_id _).trans ((Category.assoc _ _ _).trans ?_))

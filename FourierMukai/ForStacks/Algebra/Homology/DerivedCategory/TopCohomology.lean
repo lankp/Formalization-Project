@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGEOfIsLESingle
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGEOfIsLESingle
 
 /-!
 # Morphisms out of the top cohomology object
@@ -20,6 +22,8 @@ $E \to M[-n]$, the composition with the truncation $E \to \tau^{\geq n} E \cong 
 
 derived category, truncation, cohomology
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

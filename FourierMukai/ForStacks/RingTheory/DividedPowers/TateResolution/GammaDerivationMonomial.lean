@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSubmodule
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSubmodule
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The values of a Γ-derivation on the normal Γ-monomials
@@ -32,6 +34,8 @@ $b\cdot v=(-1)^{|b||v|}v\cdot b$ (`leftSMul`).
 
 divided powers, derivation, normal monomial, Leibniz rule
 -/
+
+public section
 
 universe u v w t
 

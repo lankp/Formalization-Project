@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.Duality.FlatBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FlatIsomorphismLocusOnBase
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.Duality.FlatBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FlatIsomorphismLocusOnBase
 
 /-!
 # Detecting objects on a fiber product by pushing forward internal Homs
@@ -31,7 +33,7 @@ projections `u : W ⟶ X` and `f : W ⟶ Y`.  An object `E ∈ D_qc(W)` is zero 
 internal hom, derived pushforward, compact generator, fiber product, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -40,12 +42,10 @@ namespace FourierMukai.Duality
 
 open FourierMukai.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian SmallEtale.instHasSheafify
-  SmallEtale.instWEqualsLocallyBijective
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -75,9 +75,9 @@ theorem isZero_push_sheafHomObj_pull {W Y W' Y' : AlgebraicSpaces B S hS} {f : W
   exact (((pull t).map_isZero h).of_iso (@asIso _ _ _ _ _ h₁).symm).of_iso
     ((push f').mapIso (@asIso _ _ _ _ _ h₂).symm)
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X}
-  {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g)
-  (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X}
+  {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : IsPullback u f g v) (hg : IsQcqsHom g)
+  (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
   (P : ObjectProperty (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2))
   (hP : P.IsWeakTriangulatedGenerator)
   (hPc : ∀ C, P C → AlgebraicSpace.Perf X C.obj)
@@ -96,10 +96,11 @@ theorem isZero_of_isZero_push_sheafHomObj_pull_of_isQuasiAffineHom
       (AlgebraicSpaces.isPullback_hom B S hS sq).flip
       hv
   have huqc : IsQuasiCompact B S hS u.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hg.srcQs hf.srcQc u.hom
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hg.srcQs hf.srcQc u.hom
   have huqs : IsQuasiSeparated B S hS u.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ W.2 hf.srcQs u.hom
-  refine FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom hZ u huqa hf.srcQc
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal W.2 hf.srcQs
+      u.hom
+  refine FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom u huqa hf.srcQc
     hf.srcQs
     hg.srcQs E.obj E.property ((QcohDerived B S hS X).ι.map_isZero (X := (pushQc u huqc huqs).obj E)
       (hP _ fun C' φ hC' ↦ ?_))
@@ -131,17 +132,17 @@ theorem isZero_of_isZero_push_sheafHomObj_pull
   have htf : IsFlat B S hS t.hom := isFlat_of_isEtale B S hS (isEtale_chartToSpace B S hS Y U)
   have hY'qc : IsQuasiCompactSpace B S hS (chartSpace B S hS Y U).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ htaff
-  have hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ (chartSpace B S hS Y U).1 :=
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ _ htaff
+  have hY'qs : IsQuasiSeparatedSpace (chartSpace B S hS Y U) :=
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ htaff
   have hqa : AlgebraicSpace.IsQuasiAffineHom (t ≫ v) :=
-    AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hg.tgtQs U.1.left
+    AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hg.tgtQs U.1.left
       (have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := htaff; inferInstance) (t ≫ v)
   have sqt := IsPullback.of_hasPullback f t
   let t' := pullback.fst f t
   refine FourierMukai.AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective t'
     (isFlat_of_isPullback_of_isAlgebraicSpace B S hS (AlgebraicSpaces.isPullback_hom B S hS sqt)
       (chartSpace B S hS Y U).2 Y.2 htf) (isSurjective_of_isPullback B S hS sqt.flip htsurj)
-    E.obj E.property (isZero_of_isZero_push_sheafHomObj_pull_of_isQuasiAffineHom hZ
+    E.obj E.property (isZero_of_isZero_push_sheafHomObj_pull_of_isQuasiAffineHom
       (sqt.paste_horiz sq) hg hY'qc hY'qs P hP hqa ((pullQc t').obj E) fun C hC ↦ ?_)
   exact (isZero_push_sheafHomObj_pull sqt hf.qc hf.qs htf _ E.obj
     (isPerfect_smallEtaleDerivedModulePullback u C.obj (hPc C hC)) E.property (h C hC)).of_iso
@@ -172,7 +173,7 @@ theorem isZero_iff_isZero_push_sheafHomObj_pull
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2) :
     IsZero E.obj ↔ ∀ C, P C → IsZero ((push f).obj (sheafHomObj ((pull u).obj C.obj) E.obj)) :=
   ⟨fun h _ _ ↦ isZero_push_sheafHomObj _ h,
-    isZero_of_isZero_push_sheafHomObj_pull hZ sq hg hYqc hYqs P hP hPc E⟩
+    isZero_of_isZero_push_sheafHomObj_pull sq hg hYqc hYqs P hP hPc E⟩
 
 /-- Let `W = X ×_Z Y` be a fiber product of quasi-compact quasi-separated algebraic spaces and `P`
 a set of perfect generators of `D_qc(X)`.  A morphism `φ` of `D_qc(W)` is an isomorphism if
@@ -184,7 +185,7 @@ theorem isIso_of_isIso_push_sheafHom_pull_map
       (((AlgebraicSpace.sheafHom W).obj (op ((pull u).obj C.obj))).map φ.hom))) : IsIso φ := by
   obtain ⟨G, α, β, hT⟩ := Pretriangulated.distinguished_cocone_triangle φ
   have hG : IsZero G.obj := by
-    refine isZero_of_isZero_push_sheafHomObj_pull hZ sq hg hYqc hYqs P hP hPc G fun C hC ↦ ?_
+    refine isZero_of_isZero_push_sheafHomObj_pull sq hg hYqc hYqs P hP hPc G fun C hC ↦ ?_
     let adj := smallEtaleDerivedTensorSheafHomAdjunction B S hS W ((pull u).obj C.obj)
     let : ((smallEtaleDerivedTensor B S hS W).flip.obj ((pull u).obj C.obj)).CommShift ℤ :=
       (smallEtaleDerivedTensorProduct B S hS W).commShift_left _
@@ -216,6 +217,6 @@ theorem isIso_iff_isIso_push_sheafHom_pull_map
       (((AlgebraicSpace.sheafHom W).obj (op ((pull u).obj C.obj))).map φ.hom)) :=
   ⟨fun _ C _ ↦ inferInstanceAs (IsIso (((QcohDerived B S hS W).ι ⋙
     (AlgebraicSpace.sheafHom W).obj (op ((pull u).obj C.obj)) ⋙ push f).map φ)),
-    isIso_of_isIso_push_sheafHom_pull_map hZ sq hg hYqc hYqs P hP hPc φ⟩
+    isIso_of_isIso_push_sheafHom_pull_map sq hg hYqc hYqs P hP hPc φ⟩
 
 end FourierMukai.Duality

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 
 /-!
 # Projective resolutions of modules from exact sequences
@@ -22,6 +24,8 @@ gives a projective resolution of $Z$ in the category of modules.
 
 projective resolution, module
 -/
+
+@[expose] public section
 
 universe u
 
@@ -67,7 +71,7 @@ include hexact in
 theorem chainComplexOfLinearMaps_exactAt_succ (n : ℕ) :
     (chainComplexOfLinearMaps X d hd).ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' _ (n + 2) (n + 1) n
-    (by simp only [ChainComplex.prev]; rfl) (by simp),
+    (ChainComplex.prev ℕ (n + 1)) (by simp),
     ShortComplex.moduleCat_exact_iff_range_eq_ker]
   simp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor']
   rw [show n + 2 = (n + 1) + 1 by lia, chainComplexOfLinearMaps_d, chainComplexOfLinearMaps_d]

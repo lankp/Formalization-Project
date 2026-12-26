@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiRestriction
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiRestriction
 
 /-!
 # The degrees of a complex at a point of an algebraic space: definitions
@@ -36,7 +38,7 @@ the cohomology sheaves are formed here and in the files that use these definitio
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, 3.5 and 3.6.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

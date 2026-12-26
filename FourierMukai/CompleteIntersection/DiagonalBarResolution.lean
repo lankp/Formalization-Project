@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBimodule
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolution
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBimodule
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolution
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The two-sided bar resolution of the diagonal bimodule
@@ -35,6 +37,8 @@ its elements for `n ≤ 2`.
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 * [Wei94] C. A. Weibel, *An introduction to homological algebra*, §8.6.12.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

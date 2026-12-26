@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensor
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensor
 
 /-!
 # The derived tensor product along a homomorphism, and shifts
@@ -24,6 +26,8 @@ both variables, and its canonical morphism to the complex `Y ⊗_R M` commutes w
 * `CochainComplex.ExtendScalars.instCommShiftDerivedRestrictTensorToComplex`: the canonical morphism
   commutes with the shifts.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -79,9 +83,6 @@ def derivedTensorExtendToTotalComplex (M : CochainComplex (ModuleCat.{u} R) ℤ)
 /-- The morphism `derivedTensorExtendToTotalComplex` commutes with the shifts. -/
 instance instCommShiftDerivedTensorExtendToTotalComplex (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     NatTrans.CommShift (derivedTensorExtendToTotalComplex j M) ℤ := by
-  have : NatTrans.CommShift (Functor.whiskerLeft (DerivedCategory.Q (C := ModuleCat.{u} C))
-      ((canonicalDerivedTensorProductFunctor C).flip.map
-        ((extendScalarsComparison j).app M))) ℤ := inferInstance
   dsimp only [derivedTensorExtendToTotalComplex]
   infer_instance
 

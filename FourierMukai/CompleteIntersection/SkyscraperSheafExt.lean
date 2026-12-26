@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExt
-import FourierMukai.CompleteIntersection.Skyscraper
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.ResidueField
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.ResidueFieldChart
-import FourierMukai.ForStacks.Homology.HomComplex.FlatBaseChange
-import StacksFrontier.AlgebraicGeometry.Flatness.BlowUpSquare.GoodTripleLocallyFree
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomAdditive
-import StacksFrontier.Homology.ExtendScalars.AlongARingIsomorphism
+module
+
+public import FourierMukai.CompleteIntersection.SheafExt
+public import FourierMukai.CompleteIntersection.Skyscraper
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.ResidueField
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.ResidueFieldChart
+public import FourierMukai.ForStacks.Homology.HomComplex.FlatBaseChange
+public import StacksFrontier.AlgebraicGeometry.Flatness.BlowUpSquare.GoodTripleLocallyFree
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomAdditive
+public import StacksFrontier.Homology.ExtendScalars.AlongARingIsomorphism
 
 /-!
 # The sheaf Ext of the skyscraper sheaf at a closed point
@@ -71,6 +73,8 @@ annihilated by the maximal ideal, this does not change it.
 * [Lan26l], Lemma 3.1
 * [Stacks, Tags 01HV, 01I9, 01QY, 08KS, 0A6A]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

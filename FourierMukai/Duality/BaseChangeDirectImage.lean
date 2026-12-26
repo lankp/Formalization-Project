@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
-import FourierMukai.Duality.BaseChange
-import FourierMukai.Duality.TorLocus.FlatDirectImage
-import FourierMukai.Mates.BetaCube
+module
+
+public import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
+public import FourierMukai.Duality.BaseChange
+public import FourierMukai.Duality.TorLocus.FlatDirectImage
+public import FourierMukai.Mates.BetaCube
 
 /-!
 # The base change map of `(-)^×` at a flat direct image
@@ -39,7 +41,7 @@ spaces.
 Grothendieck duality, base change, direct image, flat morphism, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -56,20 +58,19 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **Base change of a flat direct image**: for a cartesian square `W = X ×_Z Y` with `g : X ⟶ Z`
 flat, `Lv^* ∘ Rg_* ≅ Rf_* ∘ Lu^*` ([Stacks, Tag 08IR]; `X` and `Y` are Tor independent over `Z`). -/
 def pushQcPullQcIsoOfIsFlat {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z}
-    {v : Y ⟶ Z} (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g) (hf : IsQcqsHom hZ f)
+    {v : Y ⟶ Z} (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hf : IsQcqsHom f)
     (hgf : Space.IsFlat B S hS g.hom) :
     pushQc g hg.qc hg.qs ⋙ pullQc v ≅ pullQc u ⋙ pushQc f hf.qc hf.qs :=
   @asIso _ _ _ _ (quasicoherentDerivedBaseChange g v f u sq.w hg.qc hg.qs hf.qc hf.qs)
-    (isIso_quasicoherentDerivedBaseChange _ _ _ _ _ _ _ _ _ fun K =>
+    (isIso_quasicoherentDerivedBaseChange _ _ _ _ _ _ _ _ _ fun K ↦
       isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS g v f u sq hg.qc hg.qs
         (torIndependent_of_isFlat_left g v hgf) K.obj K.property)
 
-variable {W X Y Z W₁ X₁ Y₁ Z₁ : Sp B S hS hZ}
+variable {W X Y Z W₁ X₁ Y₁ Z₁ : Sp B S hS}
   {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
   {u₁ : W₁ ⟶ X₁} {f₁ : W₁ ⟶ Y₁} {g₁ : X₁ ⟶ Z₁} {v₁ : Y₁ ⟶ Z₁}
   {θW : W₁ ⟶ W} {θX : X₁ ⟶ X} {θY : Y₁ ⟶ Y} {θ : Z₁ ⟶ Z}
@@ -104,7 +105,7 @@ theorem isIso_map_upperTimesBaseChange_app_pushQc_iff {C : Type*} [Category* C]
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq₁ h₁
       (torIndependent_of_isFlat g₁.hom hv₁)).symm
   rw [e, e₁]
-  exact (dqcPullPushData hZ).isIso_map_beta_app_push_iff (commSq_of_isPullback sq)
+  exact dqcPullPushData.isIso_map_beta_app_push_iff (commSq_of_isPullback sq)
     (commSq_of_isPullback sq₁) (commSq_of_isPullback sqg) (commSq_of_isPullback sqf)
     (commSq_of_isPullback sqv) (commSq_of_isPullback squ) F (Mates.upperTimesAdj g)
     (Mates.upperTimesAdj f) (Mates.upperTimesAdj g₁) (Mates.upperTimesAdj f₁) M
@@ -121,8 +122,8 @@ theorem isIso_map_upperTimesBaseChange_app_pushQc_iff_of_isQcqsHom
     {v₁ : Y₁ ⟶ Z₁} {θW : W₁ ⟶ W} {θX : X₁ ⟶ X} {θY : Y₁ ⟶ Y} {θ : Z₁ ⟶ Z}
     (sq : IsPullback u f g v) (sq₁ : IsPullback u₁ f₁ g₁ v₁) (sqg : IsPullback θX g₁ g θ)
     (sqf : IsPullback θW f₁ f θY) (sqv : IsPullback v₁ θY θ v) (squ : IsPullback u₁ θW θX u)
-    (hW : IsQcqs hZ W) (hY : IsQcqs hZ Y) (hZ' : IsQcqs hZ Z) (hY₁ : IsQcqs hZ Y₁)
-    (hg : IsQcqsHom hZ g) (hg₁ : IsQcqsHom hZ g₁) (hθq : IsQcqsHom hZ θ) (hθW : IsQcqsHom hZ θW)
+    (hW : IsQcqs W) (hY : IsQcqs Y) (hZ' : IsQcqs Z) (hY₁ : IsQcqs Y₁)
+    (hg : IsQcqsHom g) (hg₁ : IsQcqsHom g₁) (hθq : IsQcqsHom θ) (hθW : IsQcqsHom θW)
     (hv : Space.IsFlat B S hS v.hom) (hv₁ : Space.IsFlat B S hS v₁.hom)
     (hu : Space.IsFlat B S hS u.hom) (hθ : Space.IsFlat B S hS θ.hom)
     (hθY : Space.IsFlat B S hS θY.hom) (M : (AlgebraicSpace.Dqc Z₁).FullSubcategory) :
@@ -130,9 +131,9 @@ theorem isIso_map_upperTimesBaseChange_app_pushQc_iff_of_isQcqsHom
       ((pushQc θ hθq.qc hθq.qs).obj M))) ↔
     IsIso (F.map ((pushQc θW hθW.qc hθW.qs).map
       ((upperTimesBaseChange sq₁ hg₁ hY₁.1 hY₁.2 hv₁).app M))) := by
-  have hsp (V : AlgebraicSpaces B S hS) (hV : IsQcqs hZ V) : ∃ V' : Sp B S hS hZ, V'.obj = V :=
+  have hsp (V : AlgebraicSpaces B S hS) (hV : IsQcqs V) : ∃ V' : Sp B S hS, V'.obj = V :=
     ⟨⟨V, hV⟩, rfl⟩
-  have hhom {V V' : Sp B S hS hZ} (k : V.obj ⟶ V'.obj) : ∃ k' : V ⟶ V', k'.hom = k := ⟨⟨k⟩, rfl⟩
+  have hhom {V V' : Sp B S hS} (k : V.obj ⟶ V'.obj) : ∃ k' : V ⟶ V', k'.hom = k := ⟨⟨k⟩, rfl⟩
   obtain ⟨W, rfl⟩ := hsp W hW
   obtain ⟨X, rfl⟩ := hsp X ⟨hg.srcQc, hg.srcQs⟩
   obtain ⟨Y, rfl⟩ := hsp Y hY

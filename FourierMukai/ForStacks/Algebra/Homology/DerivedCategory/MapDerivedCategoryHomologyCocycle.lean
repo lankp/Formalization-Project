@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModel
-import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
-import StacksFrontier.Algebra.Homology.RightDerivedCoEdge
-import StacksFrontier.AlgebraicGeometry.Adequate.AdequateModules.DerivedRestriction
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModel
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
+public import StacksFrontier.Algebra.Homology.RightDerivedCoEdge
+public import StacksFrontier.AlgebraicGeometry.Adequate.AdequateModules.DerivedRestriction
 
 /-!
 # Exact functors and cohomology in the derived category, on cocycles
@@ -26,6 +28,8 @@ representing $K$.
 * `DerivedCategoryB.homologyπ_comp_mapDerivedCategoryHomologyIso`: the isomorphism on the classes
   of cocycles.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -60,7 +64,11 @@ theorem mapDerivedCategoryHomologyIso_hom_app_Q (n : ℤ) (M : CochainComplex C 
             ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj M) ≫
           (exactHomologyIso F n).hom.app M ≫
             F.map ((DerivedCategory.homologyFunctorFactors C n).inv.app M) := by
-  simp [mapDerivedCategoryHomologyIso]
+  simp only [mapDerivedCategoryHomologyIso, Functor.comp_obj, Localization.liftNatIso_hom,
+    Iso.trans_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom, Iso.symm_hom,
+    Localization.liftNatTrans_app, Localization.Lifting.compLeft_iso, Iso.refl_hom, NatTrans.id_app,
+    NatTrans.comp_app, Functor.whiskerRight_app, Functor.associator_hom_app,
+    Functor.whiskerLeft_app, Category.id_comp, Iso.refl_inv, Category.comp_id]
   rfl
 
 /-- Let $F$ be an exact functor and $M$ a complex representing an object $K$ of the derived

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Properness.CoherentTestObjects
-import FourierMukai.Examples.EllipticFibration.Coherence
-import FourierMukai.Invariance.BoundedBelow
-import FourierMukai.Invariance.FieldDual
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+module
+
+public import FourierMukai.BaseChange.Properness.CoherentTestObjects
+public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.Invariance.BoundedBelow
+public import FourierMukai.Invariance.FieldDual
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 
 /-!
 # GL26 Remark 2.6, (3) ⇒ (4): `Perf` is intrinsic in `D^b_coh`
@@ -17,7 +19,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 spaces `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)`, if (3) `Φ` restricts to an
 equivalence on `D^b_coh`, then (4) `Φ` restricts to an equivalence on `Perf`.
 
-## What is proved
+## Main results
 
 For a Noetherian algebraic space `X`:
 
@@ -28,7 +30,9 @@ For a Noetherian algebraic space `X`:
   `D^b_coh(X)` is perfect;
 * `isEquivalenceOn_perf_of_dbCoh`: (3) ⇒ (4).
 
-## Proof, and the boundedness hypotheses it uses
+## Implementation notes
+
+### Proof
 
 "⇒".  `E` is compact in `D_qc(X)` (Stacks 09M8), so there is `N` with `Hom(E, L) = 0` for every
 `L ∈ D_qc(X) ∩ D^{≤ -N}` (Stacks 09MB (1),
@@ -50,18 +54,7 @@ lies in `D^b_coh(X)` and `Hom(Li^*E, 𝒪[n]) = Hom(E, Ri_*𝒪[n]) = 0` for `n 
   (`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`,
   `FourierMukai/Invariance/FieldDual.lean`).
 
-So Proposition 3.12 is applied to a bounded pseudo-coherent object whose derived fibres at closed
-points have been shown bounded on both sides first.
-
-## Relation to GL26
-
-For (3) ⇒ (4) in general see Canonaco–Haesemeyer–Neeman–Stellari, Theorem B (the passage from
-`𝒯^b_c` to `𝒯^c`).  The direct argument above, for Noetherian algebraic spaces, uses GL26
-Proposition 3.12 and Lemma 3.1, Stacks 09M8 and 09MB, and the closed-point step of GL26 Theorem 1.3.
-
 `Φ` need not preserve coproducts for this implication.
-
-## Implementation notes
 
 The proof uses duality over a field
 (`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`), the step at closed points of
@@ -70,9 +63,16 @@ The proof uses duality over a field
 (`Perfectness.perf_of_fibreBoundedSomeClosed`),
 `Perfectness.dbqc_push_representative_structureDerived`, `Perfectness.perf_le_dbCoh`,
 `BaseChange.dbCoh_shift`, and AxiomMath's `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`
-and `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`. -/
+and `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`.
 
-noncomputable section
+## References
+
+* [GL26, Remark 2.6, Proposition 3.12, Lemma 3.1 and Theorem 1.3]
+* Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the subcategories of weakly approximable
+  triangulated categories*, Theorem B
+-/
+
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -87,8 +87,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -97,29 +95,29 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Noetherian
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
+variable {X : AlgebraicSpaces B S hS}
 
 /-- **A perfect object is homologically finite relative to `D^b_coh(X)`**, for `X` quasi-compact
 quasi-separated: for `E` perfect and `F ∈ D^b_coh(X)`, `Hom(E[t], F) = 0` for `t ≪ 0`.  Stacks
 09MB (1) for the compact object `E`, applied to the shifts of `F`, which is bounded above. -/
 theorem homologicallyFinite_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : (Dqc X).FullSubcategory)
+    (hXqs : IsQuasiSeparatedSpace X) (E : (Dqc X).FullSubcategory)
     (hE : Perf X E.obj) :
-    homologicallyFinite (fun F : (Dqc X).FullSubcategory => DbCoh X F.obj) E := by
+    homologicallyFinite (fun F : (Dqc X).FullSubcategory ↦ DbCoh X F.obj) E := by
   intro F hF
   obtain ⟨N, hN⟩ := AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject X hXqc hXqs E
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs E).2 hE)
   obtain ⟨⟨a, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 hF.1
-  refine ⟨-N - b, fun t ht =>
-    (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι E F t).2 fun g => ?_⟩
+  refine ⟨-N - b, fun t ht ↦
+    (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι E F t).2 fun g ↦ ?_⟩
   have h₁ : ∀ g : (E.obj)⟦t⟧ ⟶ F.obj, g = 0 := by
     intro g
     have : DerivedCategory.TStructure.t.IsLE F.obj b := hb
     have : DerivedCategory.TStructure.t.IsLE (F.obj⟦-t⟧) (b + t) :=
-      DerivedCategory.TStructure.t.isLE_shift F.obj b (-t) (b + t) (by omega)
+      DerivedCategory.TStructure.t.isLE_shift F.obj b (-t) (b + t) (by lia)
     have h2 : (F.obj⟦-t⟧).IsLE (-N) :=
-      DerivedCategory.TStructure.t.isLE_of_le _ (b + t) (-N) (by omega)
-    let e : (E.obj)⟦t⟧⟦-t⟧ ≅ E.obj := (shiftFunctorCompIsoId _ t (-t) (by omega)).app E.obj
+      DerivedCategory.TStructure.t.isLE_of_le _ (b + t) (-N) (by lia)
+    let e : (E.obj)⟦t⟧⟦-t⟧ ≅ E.obj := (shiftFunctorCompIsoId _ t (-t) (by lia)).app E.obj
     have hg : e.inv ≫ g⟦-t⟧' = 0 := hN _ ((Dqc X).le_shift (-t) _ F.property) h2 _
     have hg' : g⟦-t⟧' = 0 :=
       calc g⟦-t⟧' = e.hom ≫ e.inv ≫ g⟦-t⟧' := by
@@ -128,6 +126,33 @@ theorem homologicallyFinite_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1)
     exact (shiftFunctor _ (-t)).map_injective (by rw [hg', Functor.map_zero])
   exact h₁ g
 
+/-- For a representative `x : Spec k ⟶ X` and `E ∈ D(𝒪_X)`, if `Hom(E[t], Rx_*𝒪) = 0` for `t ≤ i`
+then `Hom(Lx^*E, 𝒪[n]) = 0` for `n ≥ -i`, by the adjunction `Lx^* ⊣ Rx_*`. -/
+theorem hom_pull_structureDerived_shift_eq_zero (x : Representative X) (E : D B S hS X) {i : ℤ}
+    (hi : ∀ t : ℤ, t ≤ i → ∀ g : E⟦t⟧ ⟶ (push x.hom).obj (structureDerived x.space), g = 0) {n : ℤ}
+    (hn : -i ≤ n) (g : (pull x.hom).obj E ⟶ (structureDerived x.space)⟦n⟧) : g = 0 := by
+  have := push_isTriangulated x.hom
+  have hadd : (push x.hom).Additive := Functor.IsTriangulated.instAdditive _
+  have hz : ∀ M : D B S hS x.space, (push x.hom).map (0 : M ⟶ structureDerived x.space) = 0 :=
+    fun M ↦ by
+    have h := hadd.map_add (f := (0 : M ⟶ structureDerived x.space)) (g := 0)
+    rw [add_zero] at h
+    exact left_eq_add.mp h
+  have h0 : WeakApproximability.homZeroLeft (structureDerived x.space)
+      (((pull x.hom).obj E)⟦-n⟧) := by
+    intro g'
+    let _ := WeakApproximability.instCommShiftPull x.hom
+    let c := ((pull x.hom).commShiftIso (-n)).app E
+    have h1 : c.hom ≫ g' = 0 := by
+      apply ((pullPushAdj x.hom).homEquiv _ _).injective
+      rw [hi (-n) (by lia) ((pullPushAdj x.hom).homEquiv _ _ (c.hom ≫ g')),
+        Adjunction.homEquiv_unit, hz, comp_zero]
+    calc g' = c.inv ≫ c.hom ≫ g' := by rw [← Category.assoc, c.inv_hom_id, Category.id_comp]
+      _ = 0 := by rw [h1, comp_zero]
+  have h2 := (WeakApproximability.homZeroLeft_shift_iff _ _ (-n)).1 h0
+  rw [neg_neg] at h2
+  exact h2 g
+
 /-- **A homologically finite object of `D^b_coh(X)` is perfect**, for `X` Noetherian: if
 `E ∈ D^b_coh(X)` and for every `F ∈ D^b_coh(X)`, `Hom(E, F[n]) = 0` for `n ≫ 0`, then `E` is
 perfect.  GL26 Proposition 3.12, (7) ⇒ (1), for `E` bounded and pseudo-coherent: at a closed point
@@ -135,49 +160,27 @@ with representative `i` such that `Ri_*𝒪 ∈ D^b_coh(X)`, the derived fibre `
 because `E` is, and bounded below by the vanishing of `Hom(Li^*E, 𝒪[n]) = Hom(E, Ri_*𝒪[n])` for
 `n ≫ 0` and duality over the field (`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`).
 -/
-theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace hZ X) (E : (Dqc X).FullSubcategory)
+theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace X) (E : (Dqc X).FullSubcategory)
     (hE : DbCoh X E.obj)
-    (h : homologicallyFinite (fun F : (Dqc X).FullSubcategory => DbCoh X F.obj) E) :
+    (h : homologicallyFinite (fun F : (Dqc X).FullSubcategory ↦ DbCoh X F.obj) E) :
     Perf X E.obj := by
-  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hZ hX.1 hX.2.1 hE.1 hE.2
-    fun p hp => ?_
+  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hX.1 hX.2.1 hE.1 hE.2
+    fun p hp ↦ ?_
   obtain ⟨x, hx, hpc⟩ :=
-    BaseChange.exists_representative_isPseudoCoherent_push_structureDerived hZ hX p hp
+    BaseChange.exists_representative_isPseudoCoherent_push_structureDerived hX p hp
   refine ⟨x, hx, ?_⟩
   -- `Ri_*𝒪 ∈ D^b_coh(X)`, so `Hom(E[t], Ri_*𝒪) = 0` for `t ≤ i`
   have hAb : Dbqc X ((push x.hom).obj (structureDerived x.space)) :=
-    dbqc_push_representative_structureDerived hZ hX.2.1 x
+    dbqc_push_representative_structureDerived hX.2.1 x
   let A : (Dqc X).FullSubcategory := ⟨(push x.hom).obj (structureDerived x.space), hAb.2⟩
   obtain ⟨i, hi⟩ := h A ⟨hAb, hpc⟩
   have hi' : ∀ t : ℤ, t ≤ i → ∀ g : (E.obj)⟦t⟧ ⟶ (push x.hom).obj (structureDerived x.space),
       g = 0 :=
-    fun t ht => (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι E A t).1 (hi t ht)
+    fun t ht ↦ (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι E A t).1 (hi t ht)
   -- hence `Hom(Li^*E, 𝒪[n]) = 0` for `n ≥ -i`
-  have := push_isTriangulated x.hom
-  have hadd : (push x.hom).Additive := Functor.IsTriangulated.instAdditive _
-  have hz : ∀ M : D B S hS x.space, (push x.hom).map (0 : M ⟶ structureDerived x.space) = 0 :=
-    fun M => by
-    have h := hadd.map_add (f := (0 : M ⟶ structureDerived x.space)) (g := 0)
-    rw [add_zero] at h
-    exact left_eq_add.mp h
   have hpull : ∀ n : ℤ, -i ≤ n →
-      ∀ g : (pull x.hom).obj E.obj ⟶ (structureDerived x.space)⟦n⟧, g = 0 := by
-    intro n hn g
-    have h0 : ∀ g' : ((pull x.hom).obj E.obj)⟦(0 : ℤ) - n⟧ ⟶ structureDerived x.space, g' = 0 := by
-      intro g'
-      let _ := WeakApproximability.instCommShiftPull x.hom
-      let c := ((pull x.hom).commShiftIso ((0 : ℤ) - n)).app E.obj
-      have h1 : c.hom ≫ g' = 0 := by
-        apply ((pullPushAdj x.hom).homEquiv _ _).injective
-        rw [hi' (0 - n) (by omega) ((pullPushAdj x.hom).homEquiv _ _ (c.hom ≫ g')),
-          Adjunction.homEquiv_unit, hz, comp_zero]
-      calc g' = c.inv ≫ c.hom ≫ g' := by rw [← Category.assoc, c.inv_hom_id, Category.id_comp]
-        _ = 0 := by rw [h1, comp_zero]
-    have h2 := eq_zero_of_shift ((pull x.hom).obj E.obj) (structureDerived x.space) 0 n h0
-      ((shiftFunctorZero _ ℤ).hom.app _ ≫ g)
-    calc g = (shiftFunctorZero _ ℤ).inv.app _ ≫ (shiftFunctorZero _ ℤ).hom.app _ ≫ g := by
-          rw [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
-      _ = 0 := by rw [h2, comp_zero]
+      ∀ g : (pull x.hom).obj E.obj ⟶ (structureDerived x.space)⟦n⟧, g = 0 :=
+    fun n hn g ↦ hom_pull_structureDerived_shift_eq_zero x E.obj hi' hn g
   -- `Li^*E` is bounded above (as `E` is) and bounded below (duality over the field)
   have hq : Dqc x.space ((pull x.hom).obj E.obj) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E.obj
@@ -186,9 +189,9 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace hZ X) (E : (Dqc X).F
   have hle : ((pull x.hom).obj E.obj).IsLE b :=
     isLE_smallEtaleDerivedModulePullback_obj x.hom E.obj b hb
   have hge : ((pull x.hom).obj E.obj).IsGE (i + 1) :=
-    (DerivedCategory.isGE_iff _ (i + 1)).2 fun j hj => by
+    (DerivedCategory.isGE_iff _ (i + 1)).2 fun j hj ↦ by
       have := isZero_homology_of_forall_hom_structureDerived_shift_eq_zero x _ hq (-j)
-        (hpull (-j) (by omega))
+        (hpull (-j) (by lia))
       rwa [neg_neg] at this
   exact (Perfectness.dbqc_iff _).2 ⟨⟨i + 1, b, hge, hle⟩, hq⟩
 
@@ -196,7 +199,7 @@ end Noetherian
 
 section Equivalence
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
+variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
   [Φ.PreservesZeroMorphisms]
 
@@ -207,24 +210,24 @@ GL26 (which also cites Canonaco–Haesemeyer–Neeman–Stellari, Theorem B), `P
 homologically finite objects of `D^b_coh` (`homologicallyFinite_of_perf`,
 `perf_of_homologicallyFinite`), which an equivalence of `D^b_coh` preserves
 (`isEquivalenceOn_homologicallyFinite`). -/
-theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace hZ Y₁)
-    (hY₂ : IsNoetherianSpace hZ Y₂)
-    (h : IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => DbCoh Y₁ A.obj)
-      (fun A : (Dqc Y₂).FullSubcategory => DbCoh Y₂ A.obj) Φ) :
-    IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => Perf Y₁ A.obj)
-      (fun A : (Dqc Y₂).FullSubcategory => Perf Y₂ A.obj) Φ := by
-  have key := isEquivalenceOn_homologicallyFinite h fun G t hG =>
+theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace Y₁)
+    (hY₂ : IsNoetherianSpace Y₂)
+    (h : IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory ↦ DbCoh Y₁ A.obj)
+      (fun A : (Dqc Y₂).FullSubcategory ↦ DbCoh Y₂ A.obj) Φ) :
+    IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory ↦ Perf Y₁ A.obj)
+      (fun A : (Dqc Y₂).FullSubcategory ↦ Perf Y₂ A.obj) Φ := by
+  have key := isEquivalenceOn_homologicallyFinite h fun G t hG ↦
     have hs := BaseChange.dbCoh_shift hG t
     have e := (((Dqc Y₁).ι.commShiftIso t).app G).symm
     ⟨dbqc_of_iso e hs.1, isPseudoCoherent_of_iso e hs.2⟩
-  have e : ∀ {X : AlgebraicSpaces B S hS}, IsNoetherianSpace hZ X →
-      (fun A : (Dqc X).FullSubcategory => Perf X A.obj) = fun A =>
+  have e : ∀ {X : AlgebraicSpaces B S hS}, IsNoetherianSpace X →
+      (fun A : (Dqc X).FullSubcategory ↦ Perf X A.obj) = fun A ↦
         DbCoh X A.obj ∧
-          homologicallyFinite (fun F : (Dqc X).FullSubcategory => DbCoh X F.obj) A :=
-    fun {X} hX => funext fun A => propext
-      ⟨fun hA => ⟨Perfectness.perf_le_dbCoh hX.1 _ hA,
-        homologicallyFinite_of_perf hZ hX.1 hX.2.1 A hA⟩,
-      fun hA => perf_of_homologicallyFinite hZ hX A hA.1 hA.2⟩
+          homologicallyFinite (fun F : (Dqc X).FullSubcategory ↦ DbCoh X F.obj) A :=
+    fun {X} hX ↦ funext fun A ↦ propext
+      ⟨fun hA ↦ ⟨Perfectness.perf_le_dbCoh hX.1 _ hA,
+        homologicallyFinite_of_perf hX.1 hX.2.1 A hA⟩,
+      fun hA ↦ perf_of_homologicallyFinite hX A hA.1 hA.2⟩
   rw [e hY₁, e hY₂]
   exact key
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExtBaseChange
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsAdjunction
+module
+
+public import FourierMukai.CompleteIntersection.SheafExtBaseChange
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalarsAdjunction
 
 /-!
 # The restriction of $R\Gamma(U, E|_U)$ to a smaller affine open subset: definition
@@ -24,6 +26,8 @@ $R\Gamma(U, E|_U) \to R\Gamma(U', E|_{U'})$, on which the statements of [Lan26l,
 
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
 -/
+
+@[expose] public section
 
 open CochainComplex.DerivedExtensionScalars
 open CategoryTheory AlgebraicGeometry

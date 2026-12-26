@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.RetractBaseChange
-import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
-import StacksFrontier.Homology.Tor.FlatExtendRestrictCounitComplex
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RetractBaseChange
+public import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
+public import StacksFrontier.Homology.Tor.FlatExtendRestrictCounitComplex
 
 /-!
 # The unit of derived extension of scalars at a ring in degree zero
@@ -19,6 +21,8 @@ the unit `B → D ⊗ᴸ_A B` of the adjunction between derived extension and re
 
 * `CochainComplex.DerivedExtensionScalars.isIso_unit_app_retractComplex`: the statement.
 -/
+
+public section
 
 open CategoryTheory CochainComplex.ExtendScalars
 

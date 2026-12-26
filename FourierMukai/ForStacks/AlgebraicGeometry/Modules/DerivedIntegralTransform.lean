@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Functor.BifunctorTransform
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedFunctors
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Functor.BifunctorTransform
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedFunctors
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
 
 /-!
 # Integral transforms on the derived categories of modules on schemes
@@ -23,6 +26,8 @@ categories of all modules, and its invariance under an isomorphism `e : Y ≅ Y'
 
 * `AlgebraicGeometry.Scheme.Modules.derivedIntegralTransformIso_naturality`: naturality in `N`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

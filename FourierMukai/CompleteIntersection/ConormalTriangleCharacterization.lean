@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
-import FourierMukai.CompleteIntersection.DiagonalBarTerms
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeAugmentation
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
+public import FourierMukai.CompleteIntersection.DiagonalBarTerms
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeAugmentation
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The characterization of the morphism $\theta_{R/A}$
@@ -32,6 +34,8 @@ corresponds to the class of `i` in `I / I ^ 2`.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory Pretriangulated TensorPower
 
@@ -217,6 +221,102 @@ lemma diagonalBarResolution_π_f_zero_tprod (a b : P.Ring) :
   refine (congrArg (diagonalModuleEquiv k P.Ring) h).trans ((diagonalModuleEquiv_smul _ _).trans ?_)
   rw [AddEquiv.apply_symm_apply, Algebra.TensorProduct.lmul'_apply_tmul, _root_.mul_one]
 
+omit [Module.Projective k R] in
+/-- The elements of the term in degree `n` of the tensored bar complex as tensors in
+$(R \otimes_k A^{\otimes_k n}) \otimes_k R$. -/
+def diagonalBaseChangeBarTermEquiv (n : ℕ) :
+    (diagonalBaseChangeBarComplex P).X n ≃+ (R ⊗[k] ⨂[k]^n P.Ring) ⊗[k] R :=
+  (extendDiagonalBarResolutionXIso n P).toLinearEquiv.toAddEquiv.trans
+    (outerTensorBimoduleEquiv k P.Ring R R n)
+
+omit [Module.Projective k R] in
+/-- The element $1 \otimes (x \otimes v \otimes y)$ of the tensored bar complex is the tensor
+$\bar x \otimes v \otimes \bar y$. -/
+lemma diagonalBaseChangeBarTermEquiv_mk (n : ℕ) (x y : P.Ring) (v : Fin n → P.Ring) :
+    diagonalBaseChangeBarTermEquiv P n (ExtendScalars.mk (extensionTensorMap P) 1
+        ((barTermEquiv k P.Ring (n + 1)).symm (PiTensorProduct.tprod k
+          (Fin.cons x (Fin.snoc v y : Fin (n + 1) → P.Ring) : Fin (n + 2) → P.Ring)))) =
+      (algebraMap P.Ring R x ⊗ₜ[k] PiTensorProduct.tprod k v) ⊗ₜ[k] algebraMap P.Ring R y :=
+  (congrArg (outerTensorBimoduleEquiv k P.Ring R R n)
+    (extendDiagonalBarResolutionXIso_hom_mk P n x y v)).trans (AddEquiv.apply_symm_apply _ _)
+
+omit [Module.Projective k R] in
+/-- The action of `R ⊗[k] R` on the outer factors of the terms of the tensored bar complex. -/
+lemma tmul_smul_diagonalBaseChangeBarTermEquiv_symm (n : ℕ) (b c x y : R) (w : ⨂[k]^n P.Ring) :
+    (b ⊗ₜ[k] c) • (diagonalBaseChangeBarTermEquiv P n).symm ((x ⊗ₜ[k] w) ⊗ₜ[k] y) =
+      (diagonalBaseChangeBarTermEquiv P n).symm (((b * x) ⊗ₜ[k] w) ⊗ₜ[k] (c * y)) := by
+  let f := (extendDiagonalBarResolutionXIso n P).toLinearEquiv
+  refine f.injective ((map_smul f _ _).trans ((congrArg ((b ⊗ₜ[k] c) • ·)
+    (f.apply_symm_apply _)).trans (Eq.trans ?_ (f.apply_symm_apply _).symm)))
+  exact (outerTensorBimoduleEquiv k P.Ring R R n).injective
+    ((outerTensorBimoduleEquiv_tmul_smul n b x c y w).trans (AddEquiv.apply_symm_apply _ _).symm)
+
+/-- The truncation triangle with $\theta_{R/A}$ as its third morphism, up to
+`M⟦2⟧ ≅ M⟦1⟧⟦1⟧`, is distinguished. -/
+private lemma conormalConnectingHom_distinguished :
+    Triangle.mk (conormalTruncationTriangle P).mor₁ (conormalTruncationTriangle P).mor₂
+      (conormalConnectingHom P ≫ (shiftFunctorAdd'
+        (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 (by lia)).hom.app _) ∈
+          distTriang _ := by
+  have h : conormalConnectingHom P ≫ (shiftFunctorAdd'
+      (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 (by lia)).hom.app _ =
+        (conormalTruncationTriangle P).mor₃ :=
+    (Iso.eq_comp_inv ((shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} (R ⊗[k] R)))
+      (1 : ℤ) 1 2 (by lia)).app (conormalBimodule P))).1 (conormalConnectingHom_eq P)
+  exact h ▸ conormalTruncationTriangle_distinguished P
+
+/-- In degree zero, the composite $\mathcal T_{R/A} \to \tau^{\geq -1} \mathcal T_{R/A} \to R$ sends
+the class of the element $1 \otimes 1$ of the bar complex to `1`. -/
+private lemma homologyFunctor_map_truncGEπ_comp_mor₂ (c : (diagonalBaseChangeBarComplex P).cycles 0)
+    (hc : (diagonalBaseChangeBarComplex P).iCycles 0 c = ExtendScalars.mk (extensionTensorMap P) 1
+      ((barTermEquiv k P.Ring 1).symm (PiTensorProduct.tprod k ![1, 1]))) :
+    (singleFunctorCompHomologyFunctorIso _ 0).hom.app (diagonalModule k R)
+        ((homologyFunctor _ 0).map ((diagonalBaseChangeIsoExtend P).inv ≫
+            (t.truncGEπ (-1)).app _ ≫ (conormalTruncationTriangle P).mor₂)
+          ((homologyExtendIso (diagonalBaseChangeBarComplex P) 0).inv
+            ((diagonalBaseChangeBarComplex P).homologyπ 0 c))) =
+      (diagonalModuleEquiv k R).symm 1 := by
+  refine Eq.trans ?_ (homologyFunctor_map_conormalTruncationTriangle_mor₂ P c
+    (hc.trans (congrArg (ExtendScalars.mk (extensionTensorMap P) 1)
+      (barTermEquiv_symm_tprod_pair 1 1))))
+  let σ := (singleFunctorCompHomologyFunctorIso _ 0).hom.app (diagonalModule k R)
+  refine (congrArg σ
+    (ConcreteCategory.congr_hom ((homologyFunctor _ 0).map_comp _ _) _)).trans ?_
+  refine (congrArg σ (ConcreteCategory.congr_hom ((homologyFunctor _ 0).map_comp
+    ((t.truncGEπ (-1)).app (diagonalBaseChange P)) (conormalTruncationTriangle P).mor₂)
+      ((homologyFunctor _ 0).map (diagonalBaseChangeIsoExtend P).inv _))).trans ?_
+  exact congrArg (fun z ↦ σ
+    ((homologyFunctor _ 0).map (conormalTruncationTriangle P).mor₂
+      ((homologyFunctor _ 0).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)) z)))
+        (ConcreteCategory.congr_hom
+          (homologyExtendIso_inv_comp_map_diagonalBaseChangeIsoExtend P 0)
+            ((diagonalBaseChangeBarComplex P).homologyπ 0 c))
+
+/-- In degree minus one, the morphism $\mathcal T_{R/A} \to \tau^{\geq -1} \mathcal T_{R/A}$ sends
+the class of the cycle $1 \otimes i \otimes 1$ of the bar complex to the image of the class of `i`
+under the first morphism of the truncation triangle. -/
+private lemma homologyFunctor_map_truncGEπ_conormalCycle (i : P.ker)
+    (c : (diagonalBaseChangeBarComplex P).cycles 1)
+    (hc : (diagonalBaseChangeBarComplex P).iCycles 1 c = ExtendScalars.mk (extensionTensorMap P) 1
+      ((barTermEquiv k P.Ring 2).symm (PiTensorProduct.tprod k ![1, i, 1]))) :
+    (homologyFunctor _ (-1)).map ((diagonalBaseChangeIsoExtend P).inv ≫ (t.truncGEπ (-1)).app _)
+        ((homologyExtendIso (diagonalBaseChangeBarComplex P) 1).inv
+          ((diagonalBaseChangeBarComplex P).homologyπ 1 c)) =
+      (homologyFunctor _ (-1)).map (conormalTruncationTriangle P).mor₁
+        ((homologyShiftSingleIso ((restrictScalars.{u, u, u}
+          (Algebra.TensorProduct.lmul' k (S := R)).toRingHom).obj
+            (ModuleCat.of R P.Cotangent))).inv (Algebra.Extension.Cotangent.mk i)) := by
+  refine Eq.trans ?_ (homologyFunctor_map_conormalTruncationTriangle_mor₁ P i).symm
+  have h : conormalHomologyClass P i = (diagonalBaseChangeBarComplex P).homologyπ 1 c :=
+    HomologicalComplex.moduleCatHomologyClass_eq_homologyπ _ _ _ _ _ _ _ c
+      (hc.trans (congrArg (ExtendScalars.mk (extensionTensorMap P) 1)
+        (barTermEquiv_symm_tprod_one_mid_one (i : P.Ring))))
+  rw [h]
+  refine (ConcreteCategory.congr_hom ((homologyFunctor _ (-1)).map_comp _ _) _).trans ?_
+  exact congrArg ((homologyFunctor _ (-1)).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)))
+    (ConcreteCategory.congr_hom (homologyExtendIso_inv_comp_map_diagonalBaseChangeIsoExtend P 1)
+      ((diagonalBaseChangeBarComplex P).homologyπ 1 c))
+
 /-- **Remark 4.3** (`rmk:bar_notation`), the two-sided bar resolution, the truncation triangle and
 the morphism $\theta_{R/A}$, on elements.
 
@@ -273,7 +373,7 @@ theorem exists_barComplex_conormalTruncationTriangle :
         (p : (conormalBimodule P)⟦(1 : ℤ)⟧ ⟶ diagonalBaseChangeTruncGE P)
         (q : diagonalBaseChangeTruncGE P ⟶ diagonal k R),
         Triangle.mk p q (conormalConnectingHom P ≫ (shiftFunctorAdd'
-          (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 (by lia)).hom.app _) ∈
+          (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 one_add_one_eq_two).hom.app _) ∈
             distTriang _ ∧
         (∀ c : L.cycles 0,
           L.iCycles 0 c = (extendRestrictScalarsAdj.{u, u, u} (extensionTensorMap P)).unit.app
@@ -289,58 +389,14 @@ theorem exists_barComplex_conormalTruncationTriangle :
             (homologyFunctor _ (-1)).map p ((homologyShiftSingleIso ((restrictScalars.{u, u, u}
               (Algebra.TensorProduct.lmul' k (S := R)).toRingHom).obj
                 (ModuleCat.of R P.Cotangent))).inv (Algebra.Extension.Cotangent.mk i)) := by
-  refine ⟨(diagonalBarResolution k P.Ring).complex, fun n ↦ barTermEquiv k P.Ring (n + 1),
-    (diagonalBarResolution k P.Ring).π, ?_, ?_, ?_, (diagonalBarResolution k P.Ring).quasiIso,
-    fun _ ↦ free_diagonalBarResolution_X k P.Ring, ⟨fun n ↦
-      (extendDiagonalBarResolutionXIso n P).toLinearEquiv.toAddEquiv.trans
-        (outerTensorBimoduleEquiv k P.Ring R R n), ?_, ?_⟩,
+  exact ⟨(diagonalBarResolution k P.Ring).complex, fun n ↦ barTermEquiv k P.Ring (n + 1),
+    (diagonalBarResolution k P.Ring).π, tmul_smul_barTermEquiv_symm,
+    barTermEquiv_diagonalBarResolution_d P, diagonalBarResolution_π_f_zero_tprod P,
+    (diagonalBarResolution k P.Ring).quasiIso, fun _ ↦ free_diagonalBarResolution_X k P.Ring,
+    ⟨diagonalBaseChangeBarTermEquiv P, diagonalBaseChangeBarTermEquiv_mk P,
+      tmul_smul_diagonalBaseChangeBarTermEquiv_symm P⟩,
     diagonalBaseChangeIsoExtend P, (conormalTruncationTriangle P).mor₁,
-    (conormalTruncationTriangle P).mor₂, ?_, ?_, ?_⟩
-  · exact tmul_smul_barTermEquiv_symm
-  · exact barTermEquiv_diagonalBarResolution_d P
-  · exact diagonalBarResolution_π_f_zero_tprod P
-  · intro n x y v
-    refine (congrArg (outerTensorBimoduleEquiv k P.Ring R R n)
-      (extendDiagonalBarResolutionXIso_hom_mk P n x y v)).trans ?_
-    exact AddEquiv.apply_symm_apply _ _
-  · intro n b c x y w
-    let f := (extendDiagonalBarResolutionXIso n P).toLinearEquiv
-    refine f.injective ((map_smul f _ _).trans ((congrArg ((b ⊗ₜ[k] c) • ·)
-      (f.apply_symm_apply _)).trans (Eq.trans ?_ (f.apply_symm_apply _).symm)))
-    exact (outerTensorBimoduleEquiv k P.Ring R R n).injective
-      ((outerTensorBimoduleEquiv_tmul_smul n b x c y w).trans (AddEquiv.apply_symm_apply _ _).symm)
-  · have h : conormalConnectingHom P ≫ (shiftFunctorAdd'
-        (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 (by lia)).hom.app _ =
-          (conormalTruncationTriangle P).mor₃ :=
-      (Iso.eq_comp_inv ((shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} (R ⊗[k] R)))
-        (1 : ℤ) 1 2 (by lia)).app (conormalBimodule P))).1 (conormalConnectingHom_eq P)
-    exact h ▸ conormalTruncationTriangle_distinguished P
-  · intro c hc
-    refine Eq.trans ?_ (homologyFunctor_map_conormalTruncationTriangle_mor₂ P c
-      (hc.trans (congrArg (ExtendScalars.mk (extensionTensorMap P) 1)
-        (barTermEquiv_symm_tprod_pair 1 1))))
-    let σ := (singleFunctorCompHomologyFunctorIso _ 0).hom.app (diagonalModule k R)
-    refine (congrArg σ
-      (ConcreteCategory.congr_hom ((homologyFunctor _ 0).map_comp _ _) _)).trans ?_
-    refine (congrArg σ (ConcreteCategory.congr_hom ((homologyFunctor _ 0).map_comp
-      ((t.truncGEπ (-1)).app (diagonalBaseChange P)) (conormalTruncationTriangle P).mor₂)
-        ((homologyFunctor _ 0).map (diagonalBaseChangeIsoExtend P).inv _))).trans ?_
-    exact congrArg (fun z ↦ σ
-      ((homologyFunctor _ 0).map (conormalTruncationTriangle P).mor₂
-        ((homologyFunctor _ 0).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)) z)))
-          (ConcreteCategory.congr_hom
-            (homologyExtendIso_inv_comp_map_diagonalBaseChangeIsoExtend P 0)
-              ((diagonalBaseChangeBarComplex P).homologyπ 0 c))
-  · intro i c hc
-    refine Eq.trans ?_ (homologyFunctor_map_conormalTruncationTriangle_mor₁ P i).symm
-    have h : conormalHomologyClass P i = (diagonalBaseChangeBarComplex P).homologyπ 1 c :=
-      HomologicalComplex.moduleCatHomologyClass_eq_homologyπ _ _ _ _ _ _ _ c
-        (hc.trans (congrArg (ExtendScalars.mk (extensionTensorMap P) 1)
-          (barTermEquiv_symm_tprod_one_mid_one (i : P.Ring))))
-    rw [h]
-    refine (ConcreteCategory.congr_hom ((homologyFunctor _ (-1)).map_comp _ _) _).trans ?_
-    exact congrArg ((homologyFunctor _ (-1)).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)))
-      (ConcreteCategory.congr_hom (homologyExtendIso_inv_comp_map_diagonalBaseChangeIsoExtend P 1)
-        ((diagonalBaseChangeBarComplex P).homologyπ 1 c))
+    (conormalTruncationTriangle P).mor₂, conormalConnectingHom_distinguished P,
+    homologyFunctor_map_truncGEπ_comp_mor₂ P, homologyFunctor_map_truncGEπ_conormalCycle P⟩
 
 end FourierMukai.CompleteIntersection

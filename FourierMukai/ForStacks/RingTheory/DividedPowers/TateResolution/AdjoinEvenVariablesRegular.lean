@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtensionTensor
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularCycleSequenceDefs
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularHomogeneousSequence
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtensionTensor
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularCycleSequenceDefs
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularHomogeneousSequence
 
 /-!
 # Regular sequences of classes of one odd degree
@@ -42,6 +44,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 regular sequence, homology, divided power variable, differential graded algebra
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution.StrictCommDGAlgebra
 
@@ -94,9 +98,35 @@ theorem Under.adjoinList_ofFn (hd : Odd d) {r : ℕ} (C : B.Under) (z : Fin r �
 theorem adjoinCycles_ofFn (hd : Odd d) {r : ℕ} (z : Fin r → B.cycles d) :
     B.adjoinCycles (List.ofFn fun i ↦ B.toHomogeneousCycle (z i)) =
       B.underAdjoinEvenVariables hd z :=
-  Under.adjoinList_ofFn hd (Under.refl B) z z fun _ ↦ rfl
+  (adjoinCycles_eq_adjoinList _).trans <| Under.adjoinList_ofFn hd (Under.refl B) z z fun _ ↦ rfl
 
 /-! ### The ideal of the classes -/
+
+private theorem classIdeal_image_eq_iSup {r : ℕ} (z : Fin r → B.cycles d) (s : Finset (Fin r))
+    (n : ℕ) : classIdeal ((fun i ↦ B.toHomogeneousCycle (z i)) '' s) (d + n) =
+      ⨆ i ∈ s, LinearMap.range
+        (gradeHomologyMulLeft B.grade B.differential (z i) (z i).2.1 (z i).2.2 n) := by
+  rw [classIdeal, iSup_image]
+  simp only [Finset.mem_coe]
+  exact iSup_congr fun i ↦ iSup_congr fun _ ↦
+    mulClassRange_add B.grade B.differential (z i).2.1 (z i).2.2 n
+
+/-- The products $z_ib_i$ of cycles, as cycles of degree $d+n$. -/
+private theorem exists_gradeCycles_mul {r : ℕ} (z : Fin r → B.cycles d) (s : Finset (Fin r)) {n : ℕ}
+    (b : Fin r → B.carrier) (hb : ∀ i, b i ∈ B.grade n) (hdb : ∀ i, B.differential (b i) = 0) :
+    ∃ w : Fin r → gradeCycles B.grade B.differential (d + n),
+      (∀ i, gradeHomologyMulLeft B.grade B.differential (z i) (z i).2.1 (z i).2.2 n
+        (Submodule.Quotient.mk (gradeCycles.ofMem B.grade B.differential (b i) (hb i) (hdb i))) =
+          Submodule.Quotient.mk (w i)) ∧
+      (((∑ i ∈ s, w i : gradeCycles B.grade B.differential (d + n)) : B.grade (d + n)) :
+        B.carrier) = ∑ i ∈ s, (z i : B.carrier) * b i := by
+  refine ⟨fun i ↦ gradeCycles.ofMem B.grade B.differential ((z i : B.carrier) * b i)
+    (SetLike.mul_mem_graded (z i).2.1 (hb i)) (by
+      rw [B.differential_mul_of_mem_grade (z i).2.1, (mem_cycles_iff.1 (z i).2).2, hdb,
+        zero_mul, mul_zero, smul_zero, add_zero]),
+    fun i ↦ gradeHomologyMulLeft_mk _ _ _ _ _ _ _ _ rfl, ?_⟩
+  simp only [Submodule.coe_sum]
+  rfl
 
 /-- The elements of $(w_i)_{i \in s}H(A)$ of degree $d + n$, on cycles. -/
 theorem mk_mem_classIdeal_image_iff {r : ℕ} (z : Fin r → B.cycles d) (s : Finset (Fin r)) {n : ℕ}
@@ -107,26 +137,7 @@ theorem mk_mem_classIdeal_image_iff {r : ℕ} (z : Fin r → B.cycles d) (s : Fi
         (∀ i, B.differential (b i) = 0) ∧ c ∈ B.grade (d + n + 1) ∧
         ((x : B.grade (d + n)) : B.carrier) = ∑ i ∈ s, (z i : B.carrier) * b i +
           B.differential c := by
-  rw [classIdeal, iSup_image]
-  simp only [Finset.mem_coe]
-  have hr (i : Fin r) : B.classRange (B.toHomogeneousCycle (z i)) (d + n) =
-      LinearMap.range (gradeHomologyMulLeft B.grade B.differential (z i) (z i).2.1 (z i).2.2 n) :=
-    mulClassRange_add B.grade B.differential (z i).2.1 (z i).2.2 n
-  simp only [hr]
-  let w (b : Fin r → B.carrier) (hb : ∀ i, b i ∈ B.grade n) (hdb : ∀ i, B.differential (b i) = 0)
-      (i : Fin r) : gradeCycles B.grade B.differential (d + n) :=
-    gradeCycles.ofMem B.grade B.differential ((z i : B.carrier) * b i)
-      (SetLike.mul_mem_graded (z i).2.1 (hb i)) (by
-        rw [B.differential_mul_of_mem_grade (z i).2.1, (mem_cycles_iff.1 (z i).2).2, hdb,
-          zero_mul, mul_zero, smul_zero, add_zero])
-  have hw (b hb hdb) (i : Fin r) : gradeHomologyMulLeft B.grade B.differential (z i) (z i).2.1
-      (z i).2.2 n (Submodule.Quotient.mk (gradeCycles.ofMem B.grade B.differential (b i) (hb i)
-        (hdb i))) = Submodule.Quotient.mk (w b hb hdb i) :=
-    gradeHomologyMulLeft_mk _ _ _ _ _ _ _ _ rfl
-  have hsum (b hb hdb) : (((∑ i ∈ s, w b hb hdb i : gradeCycles B.grade B.differential (d + n)) :
-      B.grade (d + n)) : B.carrier) = ∑ i ∈ s, (z i : B.carrier) * b i := by
-    simp only [Submodule.coe_sum]
-    rfl
+  rw [classIdeal_image_eq_iSup]
   constructor
   · intro h
     obtain ⟨μ, hμ⟩ := (Submodule.mem_iSup_finset_iff_exists_sum _ _).1 h
@@ -134,36 +145,31 @@ theorem mk_mem_classIdeal_image_iff {r : ℕ} (z : Fin r → B.cycles d) (s : Fi
     choose b hb using fun i ↦ Submodule.Quotient.mk_surjective _ (y i)
     have hb₁ (i) := gradeCycles.coe_mem (b i)
     have hb₂ (i) := gradeCycles.differential_coe (b i)
+    obtain ⟨w, hw, hsum⟩ := exists_gradeCycles_mul z s _ hb₁ hb₂
     obtain ⟨c, hc, hdc⟩ := (gradeHomology_mk_eq_mk_iff B.grade B.differential x
-      (∑ i ∈ s, w _ hb₁ hb₂ i)).1 (by
+      (∑ i ∈ s, w i)).1 (by
         rw [← hμ]
-        refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans
-          (map_sum (Submodule.mkQ _) (w _ hb₁ hb₂) s).symm
+        refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans (map_sum (Submodule.mkQ _) w s).symm
         rw [← hy i, ← hb i]
-        exact hw _ hb₁ hb₂ i)
-    exact ⟨_, c, hb₁, hb₂, hc, by rw [hdc, ← hsum _ hb₁ hb₂]; abel⟩
+        exact hw i)
+    exact ⟨_, c, hb₁, hb₂, hc, by rw [hdc, ← hsum]; abel⟩
   · rintro ⟨b, c, hb, hdb, hc, hx⟩
+    obtain ⟨w, hw, hsum⟩ := exists_gradeCycles_mul z s b hb hdb
     have h : (Submodule.Quotient.mk x : B.homology (d + n)) =
-        Submodule.Quotient.mk (∑ i ∈ s, w b hb hdb i) :=
+        Submodule.Quotient.mk (∑ i ∈ s, w i) :=
       (gradeHomology_mk_eq_mk_iff B.grade B.differential _ _).2
-        ⟨c, hc, by rw [hx, hsum b hb hdb, add_sub_cancel_left]⟩
-    rw [h, show (Submodule.Quotient.mk (∑ i ∈ s, w b hb hdb i) : B.homology (d + n)) =
-      ∑ i ∈ s, Submodule.Quotient.mk (w b hb hdb i) from map_sum (Submodule.mkQ _) _ s]
+        ⟨c, hc, by rw [hx, hsum, add_sub_cancel_left]⟩
+    rw [h, show (Submodule.Quotient.mk (∑ i ∈ s, w i) : B.homology (d + n)) =
+      ∑ i ∈ s, Submodule.Quotient.mk (w i) from map_sum (Submodule.mkQ _) _ s]
     refine Submodule.sum_mem _ fun i hi ↦ ?_
-    exact Submodule.mem_iSup_of_mem i (Submodule.mem_iSup_of_mem hi ⟨_, hw b hb hdb i⟩)
+    exact Submodule.mem_iSup_of_mem i (Submodule.mem_iSup_of_mem hi ⟨_, hw i⟩)
 
-theorem classIdeal_eq_bot_of_lt {r : ℕ} (z : Fin r → B.cycles d) (s : Set (Fin r)) {n : ℕ}
-    (hn : n < d) : classIdeal ((fun i ↦ B.toHomogeneousCycle (z i)) '' s) n = ⊥ := by
-  rw [classIdeal, iSup_image]
-  exact iSup₂_eq_bot.2 fun i _ ↦ mulClassRange_eq_bot _ _ (z i).2.1 hn
-
-/-- For cycles of one odd degree, the regularity of the sequence of classes stated on cycles gives
-the regularity of [Avr98, Proposition 6.1.7]. -/
-theorem isRegularSequence_ofFn (hd : Odd d) {r : ℕ} (z : Fin r → B.cycles d)
-    (h : IsRegularCycleSequence B.grade B.differential d fun i ↦ (z i : B.carrier)) :
-    IsRegularSequence (List.ofFn fun i ↦ B.toHomogeneousCycle (z i)) := by
-  intro l₁ z₀ l₂ hl n x hx
-  let ζ : Fin r → B.HomogeneousCycle := fun i ↦ B.toHomogeneousCycle (z i)
+/-- A term of the list of the values of `ζ` is a value $\zeta(j)$, and the terms before it are the
+values at the $i<j$. -/
+private theorem exists_eq_and_setOf_mem_eq_image_Iio {α : Type*} {r : ℕ} {ζ : Fin r → α}
+    {l₁ l₂ : List α} {z₀ : α} (hl : List.ofFn ζ = l₁ ++ z₀ :: l₂) :
+    ∃ j : Fin r, ζ j = z₀ ∧ {y | y ∈ l₁} = ζ '' (Finset.Iio j : Finset (Fin r)) ∧
+      insert (ζ j) {y | y ∈ l₁} = ζ '' (Finset.Iic j : Finset (Fin r)) := by
   have hlen : l₁.length < r := by
     have := congrArg List.length hl
     simp only [List.length_ofFn, List.length_append, List.length_cons] at this
@@ -171,7 +177,7 @@ theorem isRegularSequence_ofFn (hd : Odd d) {r : ℕ} (z : Fin r → B.cycles d)
   let j : Fin r := ⟨l₁.length, hlen⟩
   have hget (i : ℕ) (hi : i < r) : (l₁ ++ z₀ :: l₂)[i]? = some (ζ ⟨i, hi⟩) := by
     rw [← hl, List.getElem?_ofFn, dite_eq_left hi]
-  obtain rfl : ζ j = z₀ := by
+  have hj : ζ j = z₀ := by
     have := hget l₁.length hlen
     simpa using this.symm
   have hs : {y | y ∈ l₁} = ζ '' (Finset.Iio j : Finset (Fin r)) := by
@@ -186,26 +192,30 @@ theorem isRegularSequence_ofFn (hd : Odd d) {r : ℕ} (z : Fin r → B.cycles d)
       exact (Option.some.inj this).symm
     · rintro ⟨i, hi, rfl⟩
       exact ⟨i, by rw [← hget i i.2, List.getElem?_append_left hi]⟩
-  have hs' : insert (ζ j) {y | y ∈ l₁} = ζ '' (Finset.Iic j : Finset (Fin r)) := by
-    rw [hs, ← Set.image_insert_eq]
-    congr 1
-    ext i
-    simp [le_iff_eq_or_lt]
+  refine ⟨j, hj, hs, ?_⟩
+  rw [hs, ← Set.image_insert_eq]
+  congr 1
+  ext i
+  simp [le_iff_eq_or_lt]
+
+/-- For cycles of one odd degree, the regularity of the sequence of classes stated on cycles gives
+the regularity of [Avr98, Proposition 6.1.7]. -/
+theorem isRegularSequence_ofFn (hd : Odd d) {r : ℕ} (z : Fin r → B.cycles d)
+    (h : IsRegularCycleSequence B.grade B.differential d fun i ↦ (z i : B.carrier)) :
+    IsRegularSequence (List.ofFn fun i ↦ B.toHomogeneousCycle (z i)) := by
+  intro l₁ z₀ l₂ hl n x hx
+  let ζ : Fin r → B.HomogeneousCycle := fun i ↦ B.toHomogeneousCycle (z i)
+  obtain ⟨j, rfl, hs, hs'⟩ := exists_eq_and_setOf_mem_eq_image_Iio hl
   rw [ite_eq_right (Nat.not_even_iff_odd.2 (show Odd (ζ j).degree from hd)), hs']
   rw [hs] at hx
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  have hzx : ∀ y : gradeCycles B.grade B.differential (d + n),
-      ((y : B.grade (d + n)) : B.carrier) = (z j : B.carrier) * ((x : B.grade n) : B.carrier) →
-      (Submodule.Quotient.mk y : B.homology (d + n)) ∈
-        classIdeal (ζ '' (Finset.Iio j : Finset (Fin r))) (d + n) := fun y hy ↦ by
-    rw [← gradeHomologyMulLeft_mk B.grade B.differential (z j) (z j).2.1 (z j).2.2 n x y hy]
-    exact hx
-  obtain ⟨b, c, hb, hdb, hc, hxc⟩ := (mk_mem_classIdeal_image_iff z _ _).1
-    (hzx (gradeCycles.ofMem B.grade B.differential
-      ((z j : B.carrier) * ((x : B.grade n) : B.carrier))
+  obtain ⟨b, c, hb, hdb, hc, hxc⟩ := (mk_mem_classIdeal_image_iff z _
+    (gradeCycles.ofMem B.grade B.differential ((z j : B.carrier) * ((x : B.grade n) : B.carrier))
       (SetLike.mul_mem_graded (z j).2.1 (gradeCycles.coe_mem x)) (by
         rw [B.differential_mul_of_mem_grade (z j).2.1, (mem_cycles_iff.1 (z j).2).2,
-          gradeCycles.differential_coe, zero_mul, mul_zero, smul_zero, add_zero])) rfl)
+          gradeCycles.differential_coe, zero_mul, mul_zero, smul_zero, add_zero]))).1 (by
+    rw [← gradeHomologyMulLeft_mk B.grade B.differential (z j) (z j).2.1 (z j).2.2 n x _ rfl]
+    exact hx)
   rcases lt_or_ge n d with hn | hn
   · obtain ⟨c', hc', hdc'⟩ := h.exists_differential_eq_of_lt j n hn _ (gradeCycles.coe_mem x)
       (gradeCycles.differential_coe x) b hb hdb c hc hxc
@@ -240,8 +250,8 @@ theorem exists_sub_adjoinEvenVariablesHom_mem_boundaries
       (adjoinEvenVariablesHom_mem_grade d hd r B z (gradeCycles.coe_mem x))
       ((differential_adjoinEvenVariablesHom d hd r B z _).trans
         ((congrArg _ (gradeCycles.differential_coe x)).trans (map_zero _)))) rfl).symm.trans hx)
-  exact ⟨_, ⟨gradeCycles.coe_mem x, gradeCycles.differential_coe x⟩, -w, neg_mem hw,
-    (map_neg _ _).trans ((congrArg _ hdw).trans (neg_sub _ _))⟩
+  exact ⟨_, ⟨gradeCycles.coe_mem x, gradeCycles.differential_coe x⟩, mem_boundaries_iff.2 ⟨-w,
+    neg_mem hw, (map_neg _ _).trans ((congrArg _ hdw).trans (neg_sub _ _))⟩⟩
 
 /-- If the classes $w_1, \dots, w_r$ of the cycles $z_1, \dots, z_r$ of odd degree $d$ form a
 regular sequence on $H(A)$, generate $H_{d+n}(A)$ over $H_n(A)$ for every $n$, and $H_m(A) = 0$ for
@@ -264,8 +274,8 @@ theorem cycles_adjoinEvenVariables_le_boundaries
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     rw [hs]
     rcases lt_or_ge m d with hmd | hmd
-    · obtain ⟨c, hc, hdc⟩ := hlow m hm hmd
-        ⟨gradeCycles.coe_mem x, gradeCycles.differential_coe x⟩
+    · obtain ⟨c, hc, hdc⟩ := mem_boundaries_iff.1 (hlow m hm hmd
+        ⟨gradeCycles.coe_mem x, gradeCycles.differential_coe x⟩)
       rw [(gradeHomology_mk_eq_zero_iff B.grade B.differential x).2 ⟨c, hc, hdc⟩]
       exact zero_mem _
     · obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hmd
@@ -277,7 +287,7 @@ theorem cycles_adjoinEvenVariables_le_boundaries
     Submodule.Quotient.subsingleton_iff.2 htop
   have hC := hb.2.subsingleton
   rw [adjoinCycles_ofFn hd] at hC
-  exact mem_homogeneousBoundaries_iff.2 ((gradeHomology_mk_eq_zero_iff _ _
+  exact mem_boundaries_iff.2 ((gradeHomology_mk_eq_zero_iff _ _
     (gradeCycles.ofMem _ _ y hy.1 hy.2)).1 (hC.elim _ _))
 
 end DividedPowers.TateResolution.StrictCommDGAlgebra

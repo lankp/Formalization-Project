@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCatHomology
-import FourierMukai.ForMathlib.RingTheory.Annihilator
-import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
-import StacksFrontier.Homology.HomComplex.ProjectiveRHom
-import StacksFrontier.Homology.PseudoCoherent.Coherent
-import StacksFrontier.RingTheory.Dualizing.LocalizationCriterion
-import StacksFrontier.RingTheory.Ext.DerivedFiniteness
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCatHomology
+public import FourierMukai.ForMathlib.RingTheory.Annihilator
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+public import StacksFrontier.Homology.HomComplex.ProjectiveRHom
+public import StacksFrontier.Homology.PseudoCoherent.Coherent
+public import StacksFrontier.RingTheory.Dualizing.LocalizationCriterion
+public import StacksFrontier.RingTheory.Ext.DerivedFiniteness
 
 /-!
 # The Hom complex into a module in degree zero, and Ext of finite modules
@@ -47,6 +49,8 @@ model of the derived category.
 * [Lan26l], Lemma 3.1
 * [Stacks, Tags 066E, 064U, 0A66]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -91,12 +95,9 @@ variable (M N : ModuleCat.{u} R) [Module.Finite R M]
 /-- Let $R$ be a Noetherian ring, $M$ a finite $R$-module and $N$ an $R$-module.  There is a
 complex $P^\bullet$ of finite free modules such that $\operatorname{Ext}^q_R(M, N) =
 H^q(R\operatorname{Hom}_R(M, N))$ is the cohomology in degree $q$ of
-$\operatorname{Hom}^\bullet(P^\bullet, N)$: $M$ is represented by a bounded above complex of
-finite free modules
+$\operatorname{Hom}^\bullet(P^\bullet, N)$
 (`StacksDraft.PseudoCoherence.pseudoCoherent_iff_pseudoCoherentFrom_all_iff_finiteProjective`,
-[Stacks, Tag 064U]), and $\operatorname{Hom}^\bullet(P^\bullet, N)$ computes
-$R\operatorname{Hom}_R(M, N)$ (`StacksDraft.DerivedHom.projectiveHomComparison`,
-[Stacks, Tag 0A66]). -/
+[Stacks, Tag 064U], and `StacksDraft.DerivedHom.projectiveHomComparison`, [Stacks, Tag 0A66]). -/
 theorem exists_linearEquiv_homology_derivedHom_single (q : ℤ) :
     ∃ P : CochainComplex (ModuleCat.{u} R) ℤ,
       (∀ i, Module.Finite R (P.X i)) ∧ (∀ i, Module.Free R (P.X i)) ∧
@@ -140,8 +141,7 @@ theorem finite_homology_derivedHom_single [Module.Finite R N] (q : ℤ) :
 
 /-- Let $R$ be a Noetherian ring, $M$ a finite $R$-module and $N$ an $R$-module.  For every $q$,
 the module $\operatorname{Ext}^q_R(M, N) = H^q(R\operatorname{Hom}_R(M, N))$ is annihilated by the
-annihilator of $N$: it is the cohomology of a complex whose terms are annihilated by it
-(`exists_linearEquiv_homology_derivedHom_single`). -/
+annihilator of $N$. -/
 theorem annihilator_le_annihilator_homology_derivedHom_single (q : ℤ) :
     Module.annihilator R N ≤ Module.annihilator R
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj

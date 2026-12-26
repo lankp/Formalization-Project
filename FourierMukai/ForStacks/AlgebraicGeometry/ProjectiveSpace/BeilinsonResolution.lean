@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.ExteriorPowerTwist
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DiagonalKoszul
-import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.CoordinateCharts
-import StacksFrontier.AlgebraicGeometry.AmpleTheory.Basic
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleDualEvaluation
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafTensorAdditiveOnOpens
-import StacksFrontier.AlgebraicGeometry.DeRham.ExteriorPowerPullback
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.KernelVariableBox
-import StacksFrontier.AlgebraicGeometry.Perfect.BeilinsonTwistProbes
-import StacksFrontier.AlgebraicGeometry.ProjectiveBundleSplitting.KernelConstantRank
-import StacksFrontier.AlgebraicGeometry.ProjectiveFromSections.FreePresentation
-import StacksFrontier.AlgebraicGeometry.RelativeVeryAmple.TensorPower
-import StacksFrontier.AlgebraicGeometry.WeilCohomology.ChernClasses.SplittingPrinciple
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.ExteriorPowerTwist
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DiagonalKoszul
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProjectiveSpace.CoordinateCharts
+public import StacksFrontier.AlgebraicGeometry.AmpleTheory.Basic
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleDualEvaluation
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafTensorAdditiveOnOpens
+public import StacksFrontier.AlgebraicGeometry.DeRham.ExteriorPowerPullback
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.KernelVariableBox
+public import StacksFrontier.AlgebraicGeometry.Perfect.BeilinsonTwistProbes
+public import StacksFrontier.AlgebraicGeometry.ProjectiveBundleSplitting.KernelConstantRank
+public import StacksFrontier.AlgebraicGeometry.ProjectiveFromSections.FreePresentation
+public import StacksFrontier.AlgebraicGeometry.RelativeVeryAmple.TensorPower
+public import StacksFrontier.AlgebraicGeometry.WeilCohomology.ChernClasses.SplittingPrinciple
 
 /-!
 # Beilinson's resolution of the diagonal of projective space
@@ -35,13 +37,16 @@ exterior power of `Ω(1)`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_beilinsonResolution`: the resolution above.
+* `AlgebraicGeometry.exists_beilinsonResolution`: a resolution of this shape, with some finite
+  locally free `G_i` in place of `Ωⁱ(i)`.
 
 ## References
 
 * [Bal09, Section 6]
 * [Stacks Project, Tag 0FZ5](https://stacks.math.columbia.edu/tag/0FZ5)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.AlgebraicGeometry.ProjTwistTensorPow
@@ -167,10 +172,38 @@ abbrev projectiveSpaceDiagonalModule (k : Type u) [Field k] (n : ℕ) :
   (Scheme.Modules.pushforward (pullback.diagonal (projectiveSpaceStructure k n))).obj
     (SheafOfModules.unit (projectiveSpaceOver n (Spec (.of k))).ringCatSheaf)
 
+/-- For a module `K` on `ℙⁿ_k`, `⋀ⁱ(pr₁^*K ⊗ (pr₂^*𝒪(1))^∨) ≅ ⋀ⁱK ⊠ 𝒪(-i)`. -/
+theorem nonempty_exteriorPower_tensor_dualSheaf_iso (k : Type u) [Field k] (n : ℕ)
+    (K : (projectiveSpaceOver n (Spec (.of k))).Modules) (i : ℕ) :
+    Nonempty (Scheme.Modules.exteriorPower
+        (((Stacks.SheafOfModules.Tensor.sheafTensor (projectiveSpaceSquare k n).sheaf).obj
+          ((Scheme.Modules.pullback (pullback.fst (projectiveSpaceStructure k n)
+            (projectiveSpaceStructure k n))).obj K)).obj
+              (dualSheaf ((Scheme.Modules.pullback (pullback.snd (projectiveSpaceStructure k n)
+                (projectiveSpaceStructure k n))).obj (twistOver n (Spec (.of k)) 1)))) (i : ℤ) ≅
+      externalTensorProduct (projectiveSpaceStructure k n) (projectiveSpaceStructure k n)
+        (Scheme.Modules.exteriorPower K (i : ℤ)) (twistOver n (Spec (.of k)) (-(i : ℤ)))) := by
+  let p := projectiveSpaceStructure k n
+  let T : (projectiveSpaceSquare k n).Modules ⥤ (projectiveSpaceSquare k n).Modules ⥤
+      (projectiveSpaceSquare k n).Modules :=
+    Stacks.SheafOfModules.Tensor.sheafTensor (projectiveSpaceSquare k n).sheaf
+  have hinv : Stacks.Ample.IsInvertibleModule (projectiveSpaceSquare k n)
+      ((Scheme.Modules.pullback (pullback.snd p p)).obj (twistOver n (Spec (.of k)) (-1))) :=
+    inferInstance
+  obtain ⟨e₁⟩ := nonempty_dualSheaf_pullback_twistOver_iso (pullback.snd p p)
+  obtain ⟨e₂⟩ := nonempty_exteriorPower_tensor_iso
+    ((Scheme.Modules.pullback (pullback.fst p p)).obj K)
+    ((Scheme.Modules.pullback (pullback.snd p p)).obj (twistOver n (Spec (.of k)) (-1))) i
+  obtain ⟨e₃⟩ := nonempty_tensorPower_iso_pullback_twistOver (pullback.snd p p) (Iso.refl _) i
+  exact ⟨(Scheme.Modules.exteriorPowerFunctor _ (i : ℤ)).mapIso ((T.obj _).mapIso e₁) ≪≫ e₂ ≪≫
+    (T.mapIso (Scheme.Modules.exteriorPowerPullbackIso (pullback.fst p p) K i).symm).app _ ≪≫
+      (T.obj _).mapIso e₃⟩
+
 /-- **Beilinson's resolution of the diagonal.** The structure sheaf of the diagonal of
 `ℙⁿ_k ×_k ℙⁿ_k` is represented by a complex in degrees `-n, …, 0` whose term in degree `-i` is
-`G_i ⊠ 𝒪(-i)` with `G_i` locally free of finite rank; `G_i` is `Ωⁱ(i)`, the `i`-th exterior power of
-the kernel of the morphism `𝒪^{n+1} ⟶ 𝒪(1)` defined by the coordinates. -/
+`G_i ⊠ 𝒪(-i)` with `G_i` locally free of finite rank.  The proof takes for `G_i` the sheaf `Ωⁱ(i)`,
+the `i`-th exterior power of the kernel of the morphism `𝒪^{n+1} ⟶ 𝒪(1)` defined by the
+coordinates; the statement does not record this. -/
 theorem exists_beilinsonResolution (k : Type u) [Field k] (n : ℕ) :
     ∃ (L : CochainComplex (projectiveSpaceSquare k n).Modules ℤ)
       (G : ℕ → (projectiveSpaceOver n (Spec (.of k))).Modules),
@@ -200,19 +233,8 @@ theorem exists_beilinsonResolution (k : Type u) [Field k] (n : ℕ) :
     Stacks.SheafOfModules.Tensor.sheafTensor (projectiveSpaceSquare k n).sheaf
   -- The terms: `⋀ⁱ(pr₁^*K ⊗ (pr₂^*𝒪(1))^∨) ≅ pr₁^*⋀ⁱK ⊗ pr₂^*𝒪(-i)`.
   have hterm (i : ℕ) : Nonempty (R.complex.X (-(i : ℤ)) ≅
-      externalTensorProduct p p (G i) (twistOver n (Spec (.of k)) (-(i : ℤ)))) := by
-    have hinv : Stacks.Ample.IsInvertibleModule (projectiveSpaceSquare k n)
-        ((Scheme.Modules.pullback (pullback.snd p p)).obj (twistOver n (Spec (.of k)) (-1))) :=
-      inferInstance
-    obtain ⟨e₁⟩ := nonempty_dualSheaf_pullback_twistOver_iso (pullback.snd p p)
-    obtain ⟨e₂⟩ := nonempty_exteriorPower_tensor_iso
-      ((Scheme.Modules.pullback (pullback.fst p p)).obj K)
-      ((Scheme.Modules.pullback (pullback.snd p p)).obj (twistOver n (Spec (.of k)) (-1))) i
-    obtain ⟨e₃⟩ := nonempty_tensorPower_iso_pullback_twistOver (pullback.snd p p) (Iso.refl _) i
-    exact ⟨R.termIso i ≪≫ (Scheme.Modules.exteriorPowerFunctor _ (i : ℤ)).mapIso
-      ((T.obj _).mapIso e₁) ≪≫ e₂ ≪≫
-        (T.mapIso (Scheme.Modules.exteriorPowerPullbackIso (pullback.fst p p) K i).symm).app _ ≪≫
-          (T.obj _).mapIso e₃⟩
+      externalTensorProduct p p (G i) (twistOver n (Spec (.of k)) (-(i : ℤ)))) :=
+    (nonempty_exteriorPower_tensor_dualSheaf_iso k n K i).map (R.termIso i ≪≫ ·)
   refine ⟨R.complex, G, (CochainComplex.isStrictlyGE_iff _ _).2 fun j hj ↦ ?_,
     (CochainComplex.isStrictlyLE_iff _ _).2 fun j hj ↦ R.isZero_of_pos j hj,
     fun i ↦ (hG i).isFiniteLocallyFree, fun i _ ↦ hterm i, R.iso⟩

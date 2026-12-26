@@ -3,12 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.Embedding.TruncGECokernel
-import StacksFrontier.Homology.Perfect.Local
-import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.Embedding.TruncGECokernel
+public import StacksFrontier.Homology.Perfect.Local
+public import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
 
 /-!
 # Perfect complexes and flat base change of complexes of modules
+
+A criterion for a bounded above complex of finite projective modules to be perfect, by its cokernel
+in the lowest degree, and the derived base change along a flat ring map.
 
 ## Main results
 
@@ -27,6 +32,8 @@ import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
 perfect complex, flat base change
 -/
 
+public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars
@@ -38,9 +45,8 @@ variable {R : Type u} [CommRing R]
 namespace StacksDraft.Perfect
 
 /-- **Perfectness from the bottom cokernel**: let `F` be a complex of finite projective modules in
-degrees `≤ b` which is exact in degrees `< n`.  If the cokernel `M` of `Fⁿ⁻¹ → Fⁿ` is projective,
-then `F` is quasi-isomorphic to the bounded complex `M → Fⁿ⁺¹ → ⋯ → Fᵇ` of finite projective
-modules. -/
+degrees `≤ b` which is exact in degrees `< n`.  If the cokernel of `Fⁿ⁻¹ → Fⁿ` is projective, then
+`F` is perfect. -/
 theorem isPerfect_of_projective_cokernel (F : CochainComplex (ModuleCat.{u} R) ℤ) (n b : ℤ)
     (hb : F.IsStrictlyLE b) (hF : ∀ i, Module.Finite R (F.X i) ∧ Module.Projective R (F.X i))
     (hn : F.IsGE n) (hM : Module.Projective R (cokernel (F.d (n - 1) n) : ModuleCat.{u} R)) :

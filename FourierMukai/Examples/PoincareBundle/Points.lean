@@ -3,26 +3,28 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
-import FourierMukai.AlgebraicSpace.Points.DualSupport
-import FourierMukai.AlgebraicSpace.Points.InvertibleSupport
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.Examples.EllipticFibration.Coherence
-import FourierMukai.Examples.EllipticFibration.FibreScheme
-import FourierMukai.Examples.PoincareBundle.Defs
-import FourierMukai.Examples.PoincareBundle.Equivalence
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
-import FourierMukai.IntegralTransform.Kernels.Section
-import FourierMukai.Perfectness.Regular
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.PointCountMonotone
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperConnectedFibresOverAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-import StacksFrontier.AlgebraicGeometry.Variety.Curve.SmoothStalk
-import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
-import StacksFrontier.RingTheory.RegularLocalRing.DepthBound
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
+public import FourierMukai.AlgebraicSpace.Points.DualSupport
+public import FourierMukai.AlgebraicSpace.Points.InvertibleSupport
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.Examples.EllipticFibration.FibreScheme
+public import FourierMukai.Examples.PoincareBundle.Defs
+public import FourierMukai.Examples.PoincareBundle.Equivalence
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
+public import FourierMukai.IntegralTransform.Kernels.Section
+public import FourierMukai.Perfectness.Regular
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.PointCountMonotone
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperConnectedFibresOverAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+public import StacksFrontier.AlgebraicGeometry.Variety.Curve.SmoothStalk
+public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
+public import StacksFrontier.RingTheory.RegularLocalRing.DepthBound
 
 /-!
 # The transform of a point of an elliptic curve under the Poincaré bundle
@@ -55,7 +57,7 @@ are infinitely many of them. The support in [Lan26k, Theorem 5.2] need therefore
 elliptic curve, Poincaré bundle, skyscraper sheaf, support, depth
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory CartesianMonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -211,15 +213,15 @@ theorem perf_pointSheaf_and_supp_eq :
   have hf : IsProperHom (schemeSpaceMap (overHom hS hk σ A)) :=
     (Examples.Elliptic.isProper_yoneda_map_iff (overHom hS hk σ A)).2
       (inferInstanceAs (IsProper A.hom))
-  have hN : IsNoetherianSpace B.contains_terminal (schemeSpace (overObject hS hk σ A)) :=
-    FourierMukai.AlgebraicSpace.isNoetherianSpace_of_isProperHom_fieldSpace _ hf
+  have hN : IsNoetherianSpace (schemeSpace (overObject hS hk σ A)) :=
+    FourierMukai.AlgebraicSpace.isNoetherianSpace_of_isProperHom_fieldSpace hf
   have ha := isClosedImmersion_pointSpaceHom hS hk σ a
   have hap : IsProperHom (pointSpaceHom hS hk σ a) :=
     (Examples.Elliptic.isProper_yoneda_map_iff (pointSiteHom hS hk σ a)).2
       (have := isClosedImmersion_point_left a; inferInstanceAs (IsProper a.left))
   exact ⟨Perfectness.dbCoh_le_perf_of_isRegularSpace hN.1
       (isRegularSpace_of_isAbelianVariety hS hk σ A) _
-      (BaseChange.dbCoh_push_of_isProper B.contains_terminal _ hN hap (dbCoh_structureObj _)),
+      (BaseChange.dbCoh_push_of_isProper _ hN hap (dbCoh_structureObj _)),
     supp_push_structureObj_eq_singleton _ ha (range_pointsMap_pointSpaceHom hS hk σ a)⟩
 
 include hA in
@@ -247,7 +249,7 @@ theorem nonempty_transformOver_pointSheaf_iso [IsAlgClosed k] :
   have ha := isClosedImmersion_pointSpaceHom hS hk σ a
   have hfl : IsFlatHom (schemeSpaceMap (overHom hS hk σ A)) :=
     isFlat_of_isGorenstein B S hS (schemeSpace _).2 (schemeSpace _).2 _
-      (isEllipticFibration_of_isAbelianVariety hS hk σ A hA B.contains_terminal).isGorenstein
+      (isEllipticFibration_of_isAbelianVariety hS hk σ A hA).isGorenstein
   obtain ⟨e⟩ := nonempty_transformOver_push_section_iso (schemeSpaceMap (overHom hS hk σ A))
     (schemeSpaceMap (overHom hS hk σ A)) (pointSpaceHom hS hk σ a)
     (pointSpaceHom_comp_structure hS hk σ a)
@@ -276,7 +278,7 @@ theorem supp_transformOver_pointSheaf [IsAlgClosed k] :
   obtain ⟨N, hN, ⟨t⟩⟩ := Stacks.SheafOfModules.exists_invertible_isTrivial_tensorSheaf _ hL
   rw [AlgebraicSpace.supp_eq_of_iso e]
   exact supp_eq_univ_of_tensorObj_iso
-    (isEllipticFibration_of_isAbelianVariety hS hk σ A hA B.contains_terminal).isNoetherian_source
+    (isEllipticFibration_of_isAbelianVariety hS hk σ A hA).isNoetherian_source
     ((representedModuleSingleTensorIso (overObject hS hk σ A) _ N hN).symm ≪≫
       representedModuleSingleMapIso (overObject hS hk σ A) t ≪≫
       representedModuleSingleUnitIso (overObject hS hk σ A))
@@ -312,8 +314,7 @@ theorem localRingDepth_eq_one {p : Pts (schemeSpace (overObject hS hk σ A))} (h
       rw [CategoryTheory.Functor.map_id]
       exact Quot.inductionOn p fun _ ↦ rfl
     rwa [hid] at h
-  have hN := (isEllipticFibration_of_isAbelianVariety hS hk σ A hA
-    B.contains_terminal).isNoetherian_source
+  have hN := (isEllipticFibration_of_isAbelianVariety hS hk σ A hA).isNoetherian_source
   rw [localRingDepth_eq_of_chartPoint (schemeSpace U).2 hN.2.2 ha hu]
   have h := IsRegularLocalRing.depth_eq_ringKrullDim (A.left.presheaf.stalk (e p))
   rw [IsDiscreteValuationRing.ringKrullDim_eq_one] at h

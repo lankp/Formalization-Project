@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
-import Mathlib.CategoryTheory.Linear.LinearFunctor
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
-import StacksFrontier.Algebra.Homology.RightDerivedBiprod
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+public import StacksFrontier.Algebra.Homology.RightDerivedBiprod
 
 /-!
 # The endomorphism algebra of a sum of three objects
@@ -26,6 +28,8 @@ Hence the functor `𝟭 ⊕ (G ⊕ H)` is not bijective on the endomorphisms of 
 * `CategoryTheory.three_le_rank_end_biprod`: the rank of `End(X ⊕ G(X) ⊕ H(X))` is at least `3`.
 * `CategoryTheory.not_bijective_map_id_biprod`: `𝟭 ⊕ (G ⊕ H)` is not bijective on `End(X)`.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory
 

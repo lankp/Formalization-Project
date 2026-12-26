@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelOnTwists
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.KernelOnTwists
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The cohomology of the stages of the image system
@@ -26,6 +28,8 @@ only in the degrees `a - m, …, b - m` and `a, …, b`.
 
 * [Bal09, Lemma 7.7]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.Ample

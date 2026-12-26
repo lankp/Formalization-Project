@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
+module
+
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
 
 /-!
 # The grading signs of a graded algebra
@@ -33,6 +35,8 @@ AxiomMath has the case of exponent one of the last statement,
 
 graded algebra, sign, graded commutativity
 -/
+
+public section
 
 universe u w
 
@@ -99,11 +103,6 @@ theorem signRingHom_eq_self_of_mem_even (n : ℕ) {d : ℕ} (hd : Even d) {x : A
 theorem signRingHom_signRingHom_add (i j : ℕ) (a : A) :
     signRingHom 𝒜 j (signRingHom 𝒜 (i + j) a) = signRingHom 𝒜 i a :=
   signRingHom_signRingHom_of_even 𝒜 ⟨i + j, by ring⟩ a
-
-/-- The grading signs satisfy `signRingHom 𝒜 i ∘ signRingHom 𝒜 (i + j) = signRingHom 𝒜 j`. -/
-theorem signRingHom_signRingHom_add_left (i j : ℕ) (a : A) :
-    signRingHom 𝒜 i (signRingHom 𝒜 (i + j) a) = signRingHom 𝒜 j a := by
-  rw [Nat.add_comm, signRingHom_signRingHom_add]
 
 /-- The grading sign `signRingHom 𝒜 (i + n)` is `signRingHom 𝒜 i` for even `n`. -/
 theorem signRingHom_add_of_even (i : ℕ) {n : ℕ} (hn : Even n) (a : A) :

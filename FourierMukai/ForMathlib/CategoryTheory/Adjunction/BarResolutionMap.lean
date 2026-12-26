@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.BarResolution
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.BarResolution
 
 /-!
 # Functoriality of the bar resolution of an adjunction
@@ -22,6 +24,8 @@ to the image under `H` of the bar resolution of `X'`.
 
 bar resolution, comonad
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Limits
 

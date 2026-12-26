@@ -3,16 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.Locus.Affine
-import FourierMukai.Perfectness.Locus.TorAmplitude
-import StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorBoundedAbove
-import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePseudoCoherentSections
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineTorAmplitude
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGeneral
-import StacksFrontier.CategoryTheory.Sites.Cohomology.TorAmplitude.BoundedBelowFlatRepresentative
-import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
-import StacksFrontier.Homology.TorAmplitude.ExtendScalars
+module
+
+public import FourierMukai.Perfectness.Locus.Affine
+public import FourierMukai.Perfectness.Locus.TorAmplitude
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorBoundedAbove
+public import StacksFrontier.Algebra.Homology.PseudoCoherentNakayama
+public import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePseudoCoherentSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineTorAmplitude
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGeneral
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.TorAmplitude.BoundedBelowFlatRepresentative
+public import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
+public import StacksFrontier.Homology.TorAmplitude.ExtendScalars
 
 /-!
 # Bounded Tor-amplitude on an affine object of the site
@@ -41,7 +44,7 @@ neighborhood on which `E` is perfect of Tor-amplitude in `[n, ∞)`.
 Tor-amplitude, perfect complex, pseudo-coherent, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   CochainComplex.DerivedExtensionScalars StacksDraft StacksDraft.Perfect
@@ -98,12 +101,9 @@ theorem nonempty_sections_pull_iso (g : U' ⟶ U) :
     Nonempty ((representedAffineDerivedSections B S hS U').obj
         ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj E) ≅
       (representedAffineDerivedExtension B S hS g).functor.obj
-        ((representedAffineDerivedSections B S hS U).obj E)) := by
-  have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U E hEq
-  exact ⟨(representedAffineDerivedSections B S hS U').mapIso
-    ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).mapIso
-      (asIso ((representedAffineDerivedAdjunction B S hS U).counit.app E)).symm ≪≫
-      (representedAffineDerivedBaseChangeIso B S hS g).app _) ≪≫
+        ((representedAffineDerivedSections B S hS U).obj E)) :=
+  ⟨(representedAffineDerivedSections B S hS U').mapIso
+    (representedAffinePullIso B S hS g E hEq) ≪≫
     (asIso ((representedAffineDerivedAdjunction B S hS U').unit.app _)).symm⟩
 
 /-- **Tor-amplitude on an affine object** ([Stacks, Tag 08E9]): let `E ∈ D_qc(h_U)` have
@@ -262,7 +262,8 @@ theorem exists_basicOpen_isPerfect_of_hasTorAmplitudeGE (g : U' ⟶ U)
   have hD := exists_hasFlatRepresentative_basicOpen B S hS K hK n hKn s hc
   exact ⟨s, hs, isPerfect_pull_of_isPerfect_sections_extension B S hS _ E hEq
     ((isPerfect_iff_pseudoCoherent_and_finiteTorDimension.{u, u} _).1.2
-      ⟨isPseudoCoherent_totalDerivedExtensionScalars _ K hK, n, hD⟩),
+      ⟨StacksDraft.PseudoCoherence.isPseudoCoherent_totalDerivedExtensionScalars_obj _ hK, n,
+        hD⟩),
     (hasTorAmplitudeGE_pull_iff B S hS E hEq hE _ n).2 hD⟩
 
 end FourierMukai.Perfectness

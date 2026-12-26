@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Statements.Notions
-import Mathlib.AlgebraicGeometry.Morphisms.Finite
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FiniteType
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFactorization
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteSchemeCoverChartSquares
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
+module
+
+public import FourierMukai.Statements.Notions
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FiniteType
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFactorization
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteSchemeCoverChartSquares
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
 
 /-!
 # The residual space of a closed point over a field
@@ -21,13 +23,16 @@ that is finite over `k`.
 
 ## Main results
 
-* `FourierMukai.AlgebraicSpace.exists_isClosedImmersion_isFinite_comp`
+* `FourierMukai.AlgebraicSpace.exists_isClosedImmersion_isFinite_comp`: a closed point is the image
+  of a closed immersion whose source is finite over `k`.
 
 ## References
 
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 5.1, proof.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 00FV, 0H1R, 0H1U.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

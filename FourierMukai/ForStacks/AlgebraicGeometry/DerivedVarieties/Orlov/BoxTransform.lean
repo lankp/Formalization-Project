@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Functor.TensorComparison
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.BoxTransform
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Functor.TensorComparison
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.BoxTransform
 
 /-!
 # The transform of an external product, naturally in the transformed object
@@ -32,6 +34,8 @@ natural in `K` as well.
 
 * [Bal09, Lemma 7.11]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open Stacks.DerivedTensor.RingedSite

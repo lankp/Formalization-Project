@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
 
 /-!
 # Gorenstein morphisms of algebraic spaces on étale charts
@@ -19,6 +21,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
 * [Stacks Project, Tag 04NC](https://stacks.math.columbia.edu/tag/04NC)
 * [Stacks Project, Tag 0E14](https://stacks.math.columbia.edu/tag/0E14)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

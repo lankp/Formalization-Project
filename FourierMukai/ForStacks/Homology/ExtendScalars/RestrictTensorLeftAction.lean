@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorAssoc
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorAssoc
 
 /-!
 # The tensor product of complexes of bimodules over the middle ring
@@ -21,6 +23,8 @@ Q)` is the tensor product `P ⊗_B Q`: this file constructs the isomorphism, whi
 
 * `CochainComplex.ExtendScalars.restrictTensorLeftActionIso_hom_f_mk`: its value on elements.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 

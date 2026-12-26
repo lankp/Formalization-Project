@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-import StacksFrontier.AlgebraicGeometry.DerivedAcyclic.AffineMorphism
-import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
-import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.QuasiCoherence
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import StacksFrontier.AlgebraicGeometry.DerivedAcyclic.AffineMorphism
+public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
+public import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.QuasiCoherence
 
 /-!
 # The derived direct image along an affine morphism
@@ -33,6 +35,8 @@ The derived categories are the standard model.
 
 * [Stacks, Tag 0G9R]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

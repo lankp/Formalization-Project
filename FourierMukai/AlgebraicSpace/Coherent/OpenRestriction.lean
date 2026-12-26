@@ -3,22 +3,24 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
-import FourierMukai.AlgebraicSpace.Coherent.SequentialColimit
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomotopyColimitHomology
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGeneratedPushforward
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteTypeQuotient
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.AdjunctionLocalization
-import FourierMukai.Mates.ClopenSplit
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceGeneralizations
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactOpenSubspace
-import StacksFrontier.AlgebraicGeometry.Topologies.ModuleTypesOnSite
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
+public import FourierMukai.AlgebraicSpace.Coherent.SequentialColimit
+public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.BaseChange.Properness.PreservesPerfect
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomotopyColimitHomology
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGeneratedPushforward
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteTypeQuotient
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.AdjunctionLocalization
+public import FourierMukai.Mates.ClopenSplit
+public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
+public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceGeneralizations
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactOpenSubspace
+public import StacksFrontier.AlgebraicGeometry.Topologies.ModuleTypesOnSite
 
 /-!
 # Restriction of bounded coherent complexes to an open subspace
@@ -40,7 +42,7 @@ complement of `U`.
 * [Lan26c, Lemmas A.4, A.5]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -53,8 +55,6 @@ open DerivedCategoryB (derivedCategoryB derivedCategoryBBounded IsBounded)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] isGrothendieckAbelian_modules hasExactColimitsOfShape_nat_modules
@@ -140,57 +140,57 @@ theorem isHomotopyColimitWith_pull (j : U ⟶ X)
 /-! ### Open subspaces of a Noetherian space -/
 
 /-- An open subspace of a Noetherian algebraic space is Noetherian. -/
-theorem isNoetherianSpace_of_isOpenImmersion (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
-    IsNoetherianSpace hZ U :=
-  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS hZ U.2 X.2 j.hom hj
-    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS hZ X.2 U.2 hX j.hom
+theorem isNoetherianSpace_of_isOpenImmersion
+    (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
+    IsNoetherianSpace U :=
+  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal U.2 X.2 j.hom hj
+    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal X.2 U.2 hX j.hom
       (isImmersion_of_isOpenImmersion B S hS hj)) hX
 
 /-- A bounded coherent complex on a Noetherian algebraic space has countably generated
 cohomology. -/
-theorem derivedCategoryBBounded_isCountablyGenerated_of_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) {E : D B S hS X} (hE : DbCoh X E) :
+theorem derivedCategoryBBounded_isCountablyGenerated_of_dbCoh
+    (hX : IsNoetherianSpace X) {E : D B S hS X} (hE : DbCoh X E) :
     derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2) E := by
-  obtain ⟨hb, hc⟩ := (BaseChange.derivedCategoryBBounded_isCoherent_iff hZ hX E).2 hE
+  obtain ⟨hb, hc⟩ := (BaseChange.dbCoh_iff_of_isNoetherian hX E).1 hE
   exact ⟨hb, fun n ↦ .of_isCoherent (hc n)⟩
 
 /-- Restriction along an étale morphism of Noetherian algebraic spaces preserves the bounded
 coherent complexes. -/
-theorem dbCoh_pull_obj_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X)
-    (hU : IsNoetherianSpace hZ U) (j : U ⟶ X) (hj : IsEtale B S hS j.hom) {E : D B S hS X}
+theorem dbCoh_pull_obj_of_isEtale (hX : IsNoetherianSpace X)
+    (hU : IsNoetherianSpace U) (j : U ⟶ X) (hj : IsEtale B S hS j.hom) {E : D B S hS X}
     (hE : DbCoh X E) : DbCoh U ((pull j).obj E) := by
-  obtain ⟨hb, hc⟩ := (BaseChange.derivedCategoryBBounded_isCoherent_iff hZ hX E).2 hE
+  obtain ⟨hb, hc⟩ := (BaseChange.dbCoh_iff_of_isNoetherian hX E).1 hE
   have : Fact (HasEtaleLocalProperty B S hS U.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     ⟨hU.2.2⟩
-  exact (BaseChange.derivedCategoryBBounded_isCoherent_iff hZ hU _).1
+  exact (BaseChange.dbCoh_iff_of_isNoetherian hU _).2
     ⟨isBounded_pull_obj j hj hb, fun n ↦ isCoherent_of_iso B S hS U.2
       (homologyPullIsoOfIsFlat j (isFlat_of_isEtale B S hS hj) n E).symm
         (isCoherent_modulePullback B S hS j _ (hc n))⟩
 
 /-- Restriction to an open subspace of a Noetherian algebraic space, on $D^b_{coh}(X)$, takes values
 in $D^b_{coh}(U)$. -/
-theorem dbCoh_ι_comp_pull_obj (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X)
+theorem dbCoh_ι_comp_pull_obj (hX : IsNoetherianSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (E : (DbCoh X).FullSubcategory) :
     DbCoh U (((DbCoh X).ι ⋙ pull j).obj E) :=
-  dbCoh_pull_obj_of_isEtale hZ hX (isNoetherianSpace_of_isOpenImmersion hZ hX j hj) j
+  dbCoh_pull_obj_of_isEtale hX (isNoetherianSpace_of_isOpenImmersion hX j hj) j
     (isEtale_of_isOpenImmersion B S hS hj) E.property
 
 /-- The derived direct image along an open immersion into a Noetherian algebraic space preserves the
 bounded complexes with countably generated cohomology. -/
-theorem derivedCategoryBBounded_isCountablyGenerated_push (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {E : D B S hS U}
+theorem derivedCategoryBBounded_isCountablyGenerated_push
+    (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {E : D B S hS U}
     (hE : derivedCategoryBBounded (isCountablyGenerated B S hS U.1 U.2) E) :
     derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2) ((push j).obj E) := by
-  have hU := isNoetherianSpace_of_isOpenImmersion hZ hX j hj
+  have hU := isNoetherianSpace_of_isOpenImmersion hX j hj
   have hq : Dqc U E := fun n ↦ (hE.2 n).isQuasicoherentOnSite
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (Perfectness.dbqc_iff E).1 ⟨hE.1, hq⟩
   obtain ⟨N, hN⟩ := exists_isLE_derivedModulePushforward_obj j
-    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS hZ X.2 U.2 hX j.hom
+    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS B.contains_terminal X.2 U.2 hX j.hom
       (isImmersion_of_isOpenImmersion B S hS hj))
     (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj) hX.1
   have hc : derivedCategoryB (isCountablyGenerated B S hS X.1 X.2) ((push j).obj E) := fun n ↦
-    IsCountablyGenerated.of_iso (derivedCategoryB_isCountablyGenerated_derivedPushforward hZ hU hX j
+    IsCountablyGenerated.of_iso (derivedCategoryB_isCountablyGenerated_derivedPushforward hU hX j
       (isLocallyOfFiniteType_of_isEtale' B S hS _ (isEtale_of_isOpenImmersion B S hS hj))
       (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS j))
       ((Stacks.DerivedFunctor.homotopyMap (modulePushforward B S hS j)).totalRightDerivedUnit
@@ -202,13 +202,14 @@ theorem derivedCategoryBBounded_isCountablyGenerated_push (hZ : B.Contains (⊤_
 
 /-- For an open immersion `j` into a Noetherian algebraic space, the counit `Lj^*Rj_*M ⟶ M` is an
 isomorphism for `M` in $D_{qc}(U)$. -/
-theorem isIso_counit_app_pullPushAdj (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X)
+theorem isIso_counit_app_pullPushAdj (hX : IsNoetherianSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {M : D B S hS U} (hM : Dqc U M) :
     IsIso ((pullPushAdj j).counit.app M) := by
   have : Mono j.hom := mono_of_isOpenImmersion B S hS j.hom hj
   have : Mono j := (ObjectProperty.ι _).mono_of_mono_map this
   exact Mates.isIso_counit_app_of_mono j (isFlat_of_isEtale B S hS
-    (isEtale_of_isOpenImmersion B S hS hj)) (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS hZ
+    (isEtale_of_isOpenImmersion B S hS hj)) (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS
+      B.contains_terminal
       X.2 U.2 hX j.hom (isImmersion_of_isOpenImmersion B S hS hj))
         (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj) M hM
 
@@ -217,8 +218,8 @@ theorem isIso_counit_app_pullPushAdj (hZ : B.Contains (⊤_ Scheme.{u})) (hX : I
 /-- Let `E` be a complex on a Noetherian algebraic space `X` with bounded and countably generated
 cohomology.  Then `E` is the homotopy colimit of a sequence of bounded coherent complexes `Fₛ`, all
 in degrees `≥ a` as `E` is, whose cohomology injects into that of `E`. -/
-theorem exists_isHomotopyColimitWith_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)}
+theorem exists_isHomotopyColimitWith_dbCoh
+    (hX : IsNoetherianSpace X) {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)}
     (hE : derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2) E) :
     ∃ (F : ℕ ⥤ DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
       (c : ∀ s, F.obj s ⟶ E) (a : ℤ), IsHomotopyColimitWith F E c ∧
@@ -226,16 +227,16 @@ theorem exists_isHomotopyColimitWith_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).map (c s)) := by
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ :=
     (Perfectness.dbqc_iff E).1 ⟨hE.1, fun n ↦ (hE.2 n).isQuasicoherentOnSite⟩
-  obtain ⟨L, c, h, hL⟩ := exists_isHomotopyColimitWith_of_isCountablyGenerated hZ hX E a b hE.2
+  obtain ⟨L, c, h, hL⟩ := exists_isHomotopyColimitWith_of_isCountablyGenerated hX E a b hE.2
   refine ⟨L ⋙ DerivedCategory.Q, c, a, h, ha, fun s ↦ ⟨(hL s).1, ?_, fun n ↦ ((hL s).2.2 n).2⟩⟩
-  exact (BaseChange.derivedCategoryBBounded_isCoherent_iff hZ hX _).1
+  exact (BaseChange.dbCoh_iff_of_isNoetherian hX _).2
     ⟨((Perfectness.dbqc_iff (DerivedCategory.Q.obj (L.obj s))).2 ⟨⟨a, b, (hL s).1, (hL s).2.1⟩,
       fun n ↦ ((hL s).2.2 n).1.toIsQuasicoherentOnSite⟩).1, fun n ↦ ((hL s).2.2 n).1⟩
 
 /-- **A morphism from a bounded coherent complex to a complex which vanishes on `U` factors through
 a bounded coherent complex which vanishes on `U` and whose cohomology injects into that of the
 target**, if the target is bounded with countably generated cohomology. -/
-theorem exists_dbCoh_kernel_pull_fac (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X)
+theorem exists_dbCoh_kernel_pull_fac (hX : IsNoetherianSpace X)
     (j : U ⟶ X) (hj : IsEtale B S hS j.hom) {E G : D B S hS X} (f : E ⟶ G) (hE : DbCoh X E)
     (hG : derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2) G)
     (hG' : IsZero ((pull j).obj G)) :
@@ -244,11 +245,11 @@ theorem exists_dbCoh_kernel_pull_fac (hZ : B.Contains (⊤_ Scheme.{u})) (hX : I
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).map b)) ∧
         a ≫ b = f := by
   have := hasColimitsOfShape_discrete_nat X
-  obtain ⟨F, c, a, h, ha, hF⟩ := exists_isHomotopyColimitWith_dbCoh hZ hX hG
+  obtain ⟨F, c, a, h, ha, hF⟩ := exists_isHomotopyColimitWith_dbCoh hX hG
   obtain ⟨⟨_, n, -, hn⟩, -⟩ := (Perfectness.dbqc_iff E).1 hE.1
-  obtain ⟨s, -, w, hw⟩ := (exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent hZ hX h ha
+  obtain ⟨s, -, w, hw⟩ := (exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent hX h ha
     (fun s ↦ (hF s).1) (fun s ↦ (hF s).2.1.1.2) hn
-    ((BaseChange.derivedCategoryBBounded_isCoherent_iff hZ hX E).2 hE).2 0).1 f
+    ((BaseChange.dbCoh_iff_of_isNoetherian hX E).1 hE).2 0).1 f
   refine ⟨F.obj s, w, c s, (hF s).2.1, ?_, (hF s).2.2, hw⟩
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
   intro n
@@ -264,8 +265,8 @@ theorem exists_dbCoh_kernel_pull_fac (hZ : B.Contains (⊤_ Scheme.{u})) (hX : I
 /-- **A sequence with injective cohomology and bounded coherent homotopy colimit is stationary.**
 Let `E` in $D^b_{coh}(X)$ be the homotopy colimit of a sequence `Fₛ` whose cohomology injects into
 that of `E`, on a Noetherian algebraic space.  Then `Fₛ ⟶ E` is an isomorphism for some `s`. -/
-theorem exists_isIso_of_isHomotopyColimitWith (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X)
+theorem exists_isIso_of_isHomotopyColimitWith
+    (hX : IsNoetherianSpace X)
     [HasColimitsOfShape (Discrete ℕ) (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))]
     {F : ℕ ⥤ DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)}
     {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)} {c : ∀ s, F.obj s ⟶ E}
@@ -274,7 +275,7 @@ theorem exists_isIso_of_isHomotopyColimitWith (hZ : B.Contains (⊤_ Scheme.{u})
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).map (c s))) :
     ∃ s, IsIso (c s) := by
   let H (n : ℤ) := DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n
-  obtain ⟨⟨⟨a, ha⟩, b, hb⟩, hc⟩ := (BaseChange.derivedCategoryBBounded_isCoherent_iff hZ hX E).2 hE
+  obtain ⟨⟨⟨a, ha⟩, b, hb⟩, hc⟩ := (BaseChange.dbCoh_iff_of_isNoetherian hX E).1 hE
   -- in each degree the cohomology is an increasing union of submodules, which is stationary
   have hs (n : ℤ) : ∃ s, ∀ m, s ≤ m → IsIso ((H n).map (c m)) := by
     obtain ⟨t, ⟨ht⟩, htc⟩ :=
@@ -295,65 +296,78 @@ theorem exists_isIso_of_isHomotopyColimitWith (hZ : B.Contains (⊤_ Scheme.{u})
     have := hF ((Finset.Icc a b).sup s) n
     exact (IsZero.of_mono ((H n).map (c _)) hz).isIso hz _
 
+/-- For `j : U ⟶ X` étale, the kernel of `Lj^*` consists of the objects with cohomology supported on
+the complement of the image of `j`. -/
+private lemma kernel_pull_eq_cohomologySupportedOn (j : U ⟶ X) (hj : IsEtale B S hS j.hom) :
+    (pull j).kernel = Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2
+      (Set.range (pointsMap B S hS U.1 j.hom))ᶜ :=
+  funext fun E ↦ propext (isZero_pull_obj_iff_cohomologySupportedOn j hj E)
+
+/-- On a Noetherian algebraic space, the bounded objects with countably generated cohomology form a
+triangulated subcategory, closed under isomorphisms. -/
+private lemma isTriangulated_derivedCategoryBBounded_isCountablyGenerated
+    (hX : IsNoetherianSpace X) :
+    (derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2) :
+      ObjectProperty (D B S hS X)).IsTriangulated ∧
+    (derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2) :
+      ObjectProperty (D B S hS X)).IsClosedUnderIsomorphisms := by
+  have := isWeakSerreClass_isCountablyGenerated (hX := X.2) hX.2.2
+  exact ⟨DerivedCategoryB.derivedCategoryBBounded_isTriangulated
+      (isCountablyGenerated B S hS X.1 X.2) (WeakSerre.isWeakSerre_of_isWeakSerreClass _),
+    DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms
+      (isCountablyGenerated B S hS X.1 X.2) (WeakSerre.isWeakSerre_of_isWeakSerreClass _)⟩
+
 /-- **A bounded coherent complex on an open subspace extends**: for an open immersion `j : U ⟶ X`
 into a Noetherian algebraic space and `M` in $D^b_{coh}(U)$ there is `E` in $D^b_{coh}(X)$ with
 `Lj^*E ≅ M`, whose cohomology injects into that of `Rj_*M`. -/
-theorem exists_dbCoh_nonempty_pull_iso (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {M : D B S hS U}
+theorem exists_dbCoh_nonempty_pull_iso
+    (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {M : D B S hS U}
     (hM : DbCoh U M) : ∃ (E : D B S hS X) (c : E ⟶ (push j).obj M), DbCoh X E ∧
       (∀ n, Mono
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).map c)) ∧
         Nonempty ((pull j).obj E ≅ M) := by
   have hj' := isEtale_of_isOpenImmersion B S hS hj
-  have hU := isNoetherianSpace_of_isOpenImmersion hZ hX j hj
+  have hU := isNoetherianSpace_of_isOpenImmersion hX j hj
   have := hasColimitsOfShape_discrete_nat X
   have := hasColimitsOfShape_discrete_nat U
-  have hε : IsIso ((pullPushAdj j).counit.app M) := isIso_counit_app_pullPushAdj hZ hX j hj hM.1.2
+  have hε : IsIso ((pullPushAdj j).counit.app M) := isIso_counit_app_pullPushAdj hX j hj hM.1.2
   let ε : (pull j).obj ((push j).obj M) ≅ M := asIso ((pullPushAdj j).counit.app M)
-  obtain ⟨F, c, a, h, -, hF⟩ := exists_isHomotopyColimitWith_dbCoh hZ hX
-    (derivedCategoryBBounded_isCountablyGenerated_push hZ hX j hj
-      (derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hZ hU hM))
+  obtain ⟨F, c, a, h, -, hF⟩ := exists_isHomotopyColimitWith_dbCoh hX
+    (derivedCategoryBBounded_isCountablyGenerated_push hX j hj
+      (derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hU hM))
   -- `M` is the homotopy colimit of the restrictions, whose cohomology injects into that of `M`
-  obtain ⟨s, hs⟩ := exists_isIso_of_isHomotopyColimitWith hZ hU (isHomotopyColimitWith_pull j h)
+  obtain ⟨s, hs⟩ := exists_isIso_of_isHomotopyColimitWith hU (isHomotopyColimitWith_pull j h)
     ((DbCoh U).prop_of_iso ε.symm hM)
       fun s n ↦ mono_homologyFunctor_map_pull_map j hj' (c s) n ((hF s).2.2 n)
   replace hs : IsIso ((pull j).map (c s)) := hs
   exact ⟨F.obj s, c s, (hF s).2.1, (hF s).2.2, ⟨asIso ((pull j).map (c s)) ≪≫ ε⟩⟩
 
-
 /-- **Lemma A.4** ([Lan26c]).  Let `j : U ⟶ X` be an open immersion into a Noetherian algebraic
 space.  The functor `Lj^*` restricts to a functor $D^b_{coh}(X) \to D^b_{coh}(U)$, which is the
 Verdier localization at the bounded coherent complexes supported on the complement of `U`. -/
-theorem isLocalization_lift_ι_comp_pull (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
-    ((DbCoh U).lift ((DbCoh X).ι ⋙ pull j) (dbCoh_ι_comp_pull_obj hZ hX j hj)).IsLocalization
+theorem isLocalization_lift_ι_comp_pull
+    (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
+    ((DbCoh U).lift ((DbCoh X).ι ⋙ pull j) (dbCoh_ι_comp_pull_obj hX j hj)).IsLocalization
       (ObjectProperty.inverseImage (Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2
         (Set.range (pointsMap B S hS U.1 j.hom))ᶜ) (DbCoh X).ι).trW := by
   have hj' := isEtale_of_isOpenImmersion B S hS hj
-  have hU := isNoetherianSpace_of_isOpenImmersion hZ hX j hj
-  have := isWeakSerreClass_isCountablyGenerated (hX := X.2) hX.2.2
-  have : (derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2) :
-      ObjectProperty (D B S hS X)).IsTriangulated :=
-    DerivedCategoryB.derivedCategoryBBounded_isTriangulated (isCountablyGenerated B S hS X.1 X.2)
-      (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
-  have hker : (pull j).kernel = Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2
-      (Set.range (pointsMap B S hS U.1 j.hom))ᶜ :=
-    funext fun E ↦ propext (isZero_pull_obj_iff_cohomologySupportedOn j hj' E)
-  rw [← hker]
+  have hU := isNoetherianSpace_of_isOpenImmersion hX j hj
+  obtain ⟨_, _⟩ := isTriangulated_derivedCategoryBBounded_isCountablyGenerated hX
+  rw [← kernel_pull_eq_cohomologySupportedOn j hj']
   exact (pullPushAdj j).isLocalization_lift_ι_comp_of_le
     (A₂ := derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2))
     (A₂' := derivedCategoryBBounded (isCountablyGenerated B S hS U.1 U.2))
-    (fun _ h ↦ derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hZ hX h)
-    (fun _ h ↦ derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hZ hU h)
+    (fun _ h ↦ derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hX h)
+    (fun _ h ↦ derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hU h)
     (fun E ↦ derivedCategoryBBounded_isCountablyGenerated_pull j hj' E.property)
-    (fun M ↦ derivedCategoryBBounded_isCountablyGenerated_push hZ hX j hj M.property)
-    (fun M hM ↦ isIso_counit_app_pullPushAdj hZ hX j hj fun n ↦ (hM.2 n).isQuasicoherentOnSite)
-    (dbCoh_ι_comp_pull_obj hZ hX j hj)
+    (fun M ↦ derivedCategoryBBounded_isCountablyGenerated_push hX j hj M.property)
+    (fun M hM ↦ isIso_counit_app_pullPushAdj hX j hj fun n ↦ (hM.2 n).isQuasicoherentOnSite)
+    (dbCoh_ι_comp_pull_obj hX j hj)
     (fun _ _ f hE hG hG' ↦
-      have ⟨Z, a, b, hZ, hZ', _, h⟩ := exists_dbCoh_kernel_pull_fac hZ hX j hj' f hE hG hG'
-      ⟨Z, a, b, hZ, hZ', h⟩)
+      have ⟨Z, a, b, h₁, h₂, _, h⟩ := exists_dbCoh_kernel_pull_fac hX j hj' f hE hG hG'
+      ⟨Z, a, b, h₁, h₂, h⟩)
     fun M hM ↦
-      have ⟨E, _, hE, _, e⟩ := exists_dbCoh_nonempty_pull_iso hZ hX j hj hM
+      have ⟨E, _, hE, _, e⟩ := exists_dbCoh_nonempty_pull_iso hX j hj hM
       ⟨E, hE, e⟩
 
 /-! ### Complexes with supports -/
@@ -369,11 +383,11 @@ theorem supp_subset_of_mono_homologyFunctor_map {E F : D B S hS X} (f : E ⟶ F)
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).map f)
 
 /-- If `M` is supported on `Z ⊆ |U|`, then `Rj_*M` is supported on the closure of `Z` in `|X|`. -/
-theorem supp_push_subset_closure (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X)
+theorem supp_push_subset_closure (hX : IsNoetherianSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {Z : Set (Pts U)} {M : D B S hS U}
     (hM : Dqc U M) (h : supp U M ⊆ Z) : supp X ((push j).obj M) ⊆ closure (ptsMap j '' Z) :=
   (cohomologySupportedOn_iff_supp_subset X _ _).1 (push_mem_dqc_supportedOn j
-    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS hZ X.2 U.2 hX j.hom
+    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS B.contains_terminal X.2 U.2 hX j.hom
       (isImmersion_of_isOpenImmersion B S hS hj))
         (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj)
     _ isClosed_closure M hM ((cohomologySupportedOn_iff_supp_subset U _ M).2
@@ -395,6 +409,14 @@ theorem supp_pull_subset_of_isOpenImmersion (j : U ⟶ X) (hj : IsOpenImmersion 
       ((smallEtaleDerivedModulePullbackIsoEtale B S hS j hj').app E))).le.trans ?_
   exact (hs n).trans ((hi.closure_eq_preimage_closure_image Z).symm.trans hZc.closure_eq).le
 
+/-- The objects supported on a subset `T` of `|X|` form a triangulated subcategory. -/
+private lemma isTriangulated_setOf_supp_subset (X : AlgebraicSpaces B S hS) (T : Set (Pts X)) :
+    ObjectProperty.IsTriangulated (C := D B S hS X) fun E ↦ supp X E ⊆ T := by
+  have h : (fun E ↦ supp X E ⊆ T : ObjectProperty (D B S hS X)) =
+      Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T :=
+    funext fun E ↦ propext (cohomologySupportedOn_iff_supp_subset X _ E).symm
+  exact h ▸ isTriangulated_cohomologySupportedOn X _
+
 /-- $D^b_{coh,T}(X)$ is closed under isomorphisms. -/
 theorem isClosedUnderIsomorphisms_dbCohSupported (X : AlgebraicSpaces B S hS) (T : Set (Pts X)) :
     (DbCohSupported X T).IsClosedUnderIsomorphisms :=
@@ -405,11 +427,11 @@ theorem isClosedUnderIsomorphisms_dbCohSupported (X : AlgebraicSpaces B S hS) (T
 /-- Restriction to an open subspace of a Noetherian algebraic space, on the bounded coherent
 complexes supported on the closure in `|X|` of a closed subset `Z` of `|U|`, takes values in
 $D^b_{coh,Z}(U)$. -/
-theorem dbCohSupported_ι_comp_pull_obj (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {Z : Set (Pts U)}
+theorem dbCohSupported_ι_comp_pull_obj
+    (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {Z : Set (Pts U)}
     (hZc : IsClosed Z) (E : (DbCohSupported X (closure (ptsMap j '' Z))).FullSubcategory) :
     DbCohSupported U Z (((DbCohSupported X (closure (ptsMap j '' Z))).ι ⋙ pull j).obj E) :=
-  ⟨dbCoh_ι_comp_pull_obj hZ hX j hj ⟨_, E.property.1⟩,
+  ⟨dbCoh_ι_comp_pull_obj hX j hj ⟨_, E.property.1⟩,
     supp_pull_subset_of_isOpenImmersion j hj hZc E.property.2⟩
 
 attribute [local instance] isTriangulated_dbCohSupported
@@ -419,52 +441,43 @@ immersion into a Noetherian algebraic space, `Z` a closed subset of `|U|` and `Z
 `Z` in `|X|`.  The functor `Lj^*` restricts to a functor $D^b_{coh,Z'}(X) \to D^b_{coh,Z}(U)$, which
 is the Verdier localization at the complexes of $D^b_{coh,Z'}(X)$ supported on the complement of
 `U`, that is, on $Z' \cap (|X| \setminus |U|)$. -/
-theorem isLocalization_lift_ι_comp_pull_of_isClosed (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherianSpace hZ X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {Z : Set (Pts U)}
+theorem isLocalization_lift_ι_comp_pull_of_isClosed
+    (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {Z : Set (Pts U)}
     (hZc : IsClosed Z) :
     ((DbCohSupported U Z).lift ((DbCohSupported X (closure (ptsMap j '' Z))).ι ⋙ pull j)
-      (dbCohSupported_ι_comp_pull_obj hZ hX j hj hZc)).IsLocalization
+      (dbCohSupported_ι_comp_pull_obj hX j hj hZc)).IsLocalization
         (ObjectProperty.inverseImage (Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2
           (Set.range (pointsMap B S hS U.1 j.hom))ᶜ)
             (DbCohSupported X (closure (ptsMap j '' Z))).ι).trW := by
   have hj' := isEtale_of_isOpenImmersion B S hS hj
-  have hU := isNoetherianSpace_of_isOpenImmersion hZ hX j hj
-  have := isWeakSerreClass_isCountablyGenerated (hX := X.2) hX.2.2
+  have hU := isNoetherianSpace_of_isOpenImmersion hX j hj
   let C : ObjectProperty (D B S hS X) :=
     derivedCategoryBBounded (isCountablyGenerated B S hS X.1 X.2)
   let C' : ObjectProperty (D B S hS U) :=
     derivedCategoryBBounded (isCountablyGenerated B S hS U.1 U.2)
   let P : ObjectProperty (D B S hS X) := fun E ↦ supp X E ⊆ closure (ptsMap j '' Z)
   let P' : ObjectProperty (D B S hS U) := fun E ↦ supp U E ⊆ Z
-  have : C.IsTriangulated := DerivedCategoryB.derivedCategoryBBounded_isTriangulated
-    (isCountablyGenerated B S hS X.1 X.2) (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
-  have : C.IsClosedUnderIsomorphisms :=
-    DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms
-      (isCountablyGenerated B S hS X.1 X.2) (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
-  have hP : P = Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 (closure (ptsMap j '' Z)) :=
-    funext fun E ↦ propext (cohomologySupportedOn_iff_supp_subset X _ E).symm
-  have : P.IsTriangulated := hP ▸ isTriangulated_cohomologySupportedOn X _
+  obtain ⟨_, _⟩ : C.IsTriangulated ∧ C.IsClosedUnderIsomorphisms :=
+    isTriangulated_derivedCategoryBBounded_isCountablyGenerated hX
+  have : P.IsTriangulated := isTriangulated_setOf_supp_subset X _
   have : (DbCohSupported X (closure (ptsMap j '' Z))).IsClosedUnderIsomorphisms :=
     isClosedUnderIsomorphisms_dbCohSupported X _
-  have hker : (pull j).kernel = Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2
-      (Set.range (pointsMap B S hS U.1 j.hom))ᶜ :=
-    funext fun E ↦ propext (isZero_pull_obj_iff_cohomologySupportedOn j hj' E)
-  rw [← hker]
+  rw [← kernel_pull_eq_cohomologySupportedOn j hj']
   refine (pullPushAdj j).isLocalization_lift_ι_comp_of_le (A₂ := C ⊓ P) (A₂' := C' ⊓ P')
-    (fun _ h ↦ ⟨derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hZ hX h.1, h.2⟩)
-    (fun _ h ↦ ⟨derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hZ hU h.1, h.2⟩)
+    (fun _ h ↦ ⟨derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hX h.1, h.2⟩)
+    (fun _ h ↦ ⟨derivedCategoryBBounded_isCountablyGenerated_of_dbCoh hU h.1, h.2⟩)
     (fun E ↦ ⟨derivedCategoryBBounded_isCountablyGenerated_pull j hj' E.property.1,
       supp_pull_subset_of_isOpenImmersion j hj hZc E.property.2⟩)
-    (fun M ↦ ⟨derivedCategoryBBounded_isCountablyGenerated_push hZ hX j hj M.property.1,
-      supp_push_subset_closure hZ hX j hj (fun n ↦ (M.property.1.2 n).isQuasicoherentOnSite)
+    (fun M ↦ ⟨derivedCategoryBBounded_isCountablyGenerated_push hX j hj M.property.1,
+      supp_push_subset_closure hX j hj (fun n ↦ (M.property.1.2 n).isQuasicoherentOnSite)
         M.property.2⟩)
-    (fun M hM ↦ isIso_counit_app_pullPushAdj hZ hX j hj fun n ↦ (hM.1.2 n).isQuasicoherentOnSite)
-    (dbCohSupported_ι_comp_pull_obj hZ hX j hj hZc)
+    (fun M hM ↦ isIso_counit_app_pullPushAdj hX j hj fun n ↦ (hM.1.2 n).isQuasicoherentOnSite)
+    (dbCohSupported_ι_comp_pull_obj hX j hj hZc)
     (fun E G f hE hG hG' ↦ ?_) fun M hM ↦ ?_
-  · obtain ⟨F, a, b, hF, hF', hb, h⟩ := exists_dbCoh_kernel_pull_fac hZ hX j hj' f hE.1 hG.1 hG'
+  · obtain ⟨F, a, b, hF, hF', hb, h⟩ := exists_dbCoh_kernel_pull_fac hX j hj' f hE.1 hG.1 hG'
     exact ⟨F, a, b, ⟨hF, (supp_subset_of_mono_homologyFunctor_map b hb).trans hG.2⟩, hF', h⟩
-  · obtain ⟨E, c, hE, hc, e⟩ := exists_dbCoh_nonempty_pull_iso hZ hX j hj hM.1
+  · obtain ⟨E, c, hE, hc, e⟩ := exists_dbCoh_nonempty_pull_iso hX j hj hM.1
     exact ⟨E, ⟨hE, (supp_subset_of_mono_homologyFunctor_map c hc).trans
-      (supp_push_subset_closure hZ hX j hj hM.1.1.2 hM.2)⟩, e⟩
+      (supp_push_subset_closure hX j hj hM.1.1.2 hM.2)⟩, e⟩
 
 end FourierMukai.AlgebraicSpace

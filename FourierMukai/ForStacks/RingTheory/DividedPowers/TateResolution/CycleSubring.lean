@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.HomologyIso
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.HomologyIso
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SetVariableDifferential
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
 
 /-!
 # The ring of cycles and the homology ring
@@ -36,6 +38,8 @@ there is such a homomorphism $Z(A) \to \Lambda$.
 
 differential graded algebra, homology, cycle, quasi-isomorphism
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

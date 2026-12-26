@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Currying
-import FourierMukai.Duality.Basic
-import FourierMukai.Duality.SerreFunctor
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
-import StacksFrontier.CategoryTheory.Adjunction.InternalHomTraceNaturality
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Currying
+public import FourierMukai.Duality.Basic
+public import FourierMukai.Duality.SerreFunctor
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
+public import StacksFrontier.CategoryTheory.Adjunction.InternalHomTraceNaturality
 
 /-!
 # Duality for the bifunctor `Rf_* R𝓗om(P, Q)` of a proper morphism
@@ -38,7 +40,7 @@ Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces.  For perf
 * [Stacks Project, Tag 0GG5](https://stacks.math.columbia.edu/tag/0GG5)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -52,18 +54,17 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- The trace map `Rf_* R𝓗om(E, f^× K) ⟶ R𝓗om(Rf_* E, K)` for `E ∈ D_qc(Y)` and `K ∈ D_qc(X)`:
 AxiomMath's `smallEtalePushforwardTrace` ([Stacks, Tag 0E57]). -/
-def pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom hZ f) (E : (Dqc Y).FullSubcategory)
+def pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom f) (E : (Dqc Y).FullSubcategory)
     (K : (Dqc X).FullSubcategory) :
     (push f).obj (sheafHomObj E.obj ((upperTimes f hf).obj K).obj) ⟶
       sheafHomObj ((push f).obj E.obj) K.obj :=
-  smallEtalePushforwardTrace hZ f hf.srcQc hf.srcQs hf.tgtQs E K
+  smallEtalePushforwardTrace B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs E K
 
 /-- The trace map is natural in `E`. -/
-theorem pushSheafHomTrace_naturality (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+theorem pushSheafHomTrace_naturality (f : Y ⟶ X) (hf : IsQcqsHom f)
     {E' E : (Dqc Y).FullSubcategory} (e : E' ⟶ E) (K : (Dqc X).FullSubcategory) :
     (push f).map (((AlgebraicSpace.sheafHom Y).map e.hom.op).app ((upperTimes f hf).obj K).obj) ≫
         pushSheafHomTrace f hf E' K =
@@ -82,12 +83,12 @@ theorem pushSheafHomTrace_naturality (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
 /-- Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces.  The trace map
 `Rf_* R𝓗om(E, f^× K) ⟶ R𝓗om(Rf_* E, K)` is an isomorphism for `E` perfect and `K ∈ D^+_qc(X)`
 ([Stacks, Tag 0GG5]; [GL26, Lemma 5.9] for the internal Homs of `D(𝒪)`). -/
-theorem isIso_pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom hZ f) (hY : IsNoetherianSpace hZ Y)
-    (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f) (E : (Dqc Y).FullSubcategory)
+theorem isIso_pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom f) (hY : IsNoetherianSpace Y)
+    (hX : IsNoetherianSpace X) (hfp : IsProperHom f) (E : (Dqc Y).FullSubcategory)
     (hE : Perf Y E.obj) (K : (Dqc X).FullSubcategory) (hK : DplusQc X K.obj) :
     IsIso (pushSheafHomTrace f hf E K) :=
-  isIso_smallEtalePushforwardTrace_of_isProper hZ f hfp hY hX E.obj
-    ((isPseudoCoherent_iff_isCoherent_homology hZ Y hY E).1
+  isIso_smallEtalePushforwardTrace_of_isProper B.contains_terminal f hfp hY hX E.obj
+    ((isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY E).1
       (RingedSite.isPseudoCoherent_of_isPerfect_general
         (smallEtaleRingedSite B S hS Y.1 Y.2) hE)) K.obj hK
 
@@ -104,16 +105,24 @@ theorem perf_sheafHomObj {P Q : D B S hS Y} (hP : Perf Y P) (hQ : Perf Y Q) :
     ((sheafHomIsoTensorDualRight P hP).app Q).symm
 
 /-- `R𝓗om(P, Q)` for perfect `P` and `Q`, as an object of `D_qc(Y)`. -/
-abbrev perfSheafHom (P Q : (Perf Y).FullSubcategory) : (Dqc Y).FullSubcategory :=
+def perfSheafHom (P Q : (Perf Y).FullSubcategory) : (Dqc Y).FullSubcategory :=
   ⟨sheafHomObj P.obj Q.obj, qcohDerived_of_isPerfect_derivedCategoryB Y _
     (perf_sheafHomObj P.property Q.property)⟩
 
-variable (f : Y ⟶ X) (hf : IsQcqsHom hZ f) (hY : IsNoetherianSpace hZ Y)
-  (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f)
+@[simp]
+theorem perfSheafHom_obj (P Q : (Perf Y).FullSubcategory) :
+    (perfSheafHom P Q).obj = sheafHomObj P.obj Q.obj := rfl
+
+variable (f : Y ⟶ X) (hf : IsQcqsHom f) (hY : IsNoetherianSpace Y)
+  (hX : IsNoetherianSpace X) (hfp : IsProperHom f)
 
 /-- The relative dualizing complex `f^× 𝒪_X` of a quasi-compact quasi-separated morphism. -/
-abbrev upperTimesStructure : D B S hS Y :=
+def upperTimesStructure : D B S hS Y :=
   ((upperTimes f hf).obj (IntegralTransform.structureQcObj X)).obj
+
+/-- `f^× 𝒪_X` has quasi-coherent cohomology. -/
+theorem dqc_upperTimesStructure : Dqc Y (upperTimesStructure f hf) :=
+  ((upperTimes f hf).obj (IntegralTransform.structureQcObj X)).property
 
 /-- For `f : Y ⟶ X` a proper morphism of Noetherian algebraic spaces and `P`, `Q` perfect, the trace
 map as an isomorphism `Rf_* R𝓗om(R𝓗om(P, Q), f^× 𝒪_X) ≅ R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X)`. -/

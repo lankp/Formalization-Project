@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Calculus
-import Mathlib.Algebra.Category.Grp.Adjunctions
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+public import Mathlib.Algebra.Category.Grp.Adjunctions
 
 /-!
 # The mate of an isomorphism need not be an isomorphism
@@ -32,7 +34,7 @@ invertible at the empty type, whose free group is not empty.
 mate, adjunction, counterexample
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries
 

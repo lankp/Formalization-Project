@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Localization.Triangulated
-import Mathlib.CategoryTheory.Triangulated.Generators
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
+module
+
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Localization.Triangulated
+public import Mathlib.CategoryTheory.Triangulated.Generators
 
 /-!
 # Generation in a Verdier quotient
@@ -21,8 +23,6 @@ is Mathlib's `S.triangEnvelopeIter n`.
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.trW_of_isIso_map`: a morphism which becomes invertible in the
-  Verdier quotient has its cone in `K`.
 * `CategoryTheory.ObjectProperty.triangEnvelopeIter_of_iso_map`: if `q(X) ≅ q(Y)` and `Y ∈ ⟨P⟩ₙ`,
   with `K ⊆ ⟨P⟩₁`, then `X ∈ ⟨P⟩ₙ₊₂`.
 * `CategoryTheory.ObjectProperty.triangEnvelopeIter_of_triangEnvelopeIter_map`: if
@@ -33,6 +33,8 @@ is Mathlib's `S.triangEnvelopeIter n`.
 * [Lan26g, Lemma 3.8]
 * [Stacks Project, Tag 05RK](https://stacks.math.columbia.edu/tag/05RK)
 -/
+
+public section
 
 namespace CategoryTheory.ObjectProperty
 
@@ -46,18 +48,6 @@ variable [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shift
 
 variable (K : ObjectProperty C) [K.IsTriangulated] [K.IsStableUnderRetracts] (q : C ⥤ D)
   [q.CommShift ℤ] [q.IsTriangulated] [q.IsLocalization K.trW]
-
-include K in
-/-- A morphism whose image in the Verdier quotient by the thick subcategory `K` is invertible has
-its cone in `K`: the cone is sent to zero, so it is a direct summand of an object of `K`
-([Stacks, Tag 05RK], AxiomMath's
-`CategoryTheory.ObjectProperty.kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel`). -/
-theorem trW_of_isIso_map {X Y : C} (f : X ⟶ Y) [IsIso (q.map f)] : K.trW f := by
-  obtain ⟨Z, g, h, hT⟩ := distinguished_cocone_triangle f
-  have hZ : IsZero (q.obj Z) := (Triangle.isZero₃_iff_isIso₁ _ (q.map_distinguished _ hT)).2 ‹_›
-  obtain ⟨Z', hZ'⟩ := ((kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel K q).1 Z).1 hZ
-  rw [isoClosure_eq_self] at hZ'
-  exact ⟨Z, g, h, hT, K.prop_of_retract (BinaryBiproduct.bicone Z Z').retract_left hZ'⟩
 
 variable {K} {P : ObjectProperty C}
 
@@ -76,7 +66,7 @@ theorem triangEnvelopeIter_of_iso_map (hK : K ≤ P.triangEnvelopeIter 0) {X Y :
     rw [h]
     infer_instance
   have hF : P.triangEnvelopeIter (n + 1) φ.X' := by
-    obtain ⟨Z, g, h, hT, hZ⟩ := (K.trW_iff' φ.f).1 (K.trW_of_isIso_map q φ.f)
+    obtain ⟨Z, g, h, hT, hZ⟩ := (K.trW_iff' φ.f).1 ((K.trW_iff_isIso_map q φ.f).2 hf)
     rw [triangEnvelopeIter_succ]
     exact le_retractClosure _ _ ⟨_, _, _, _, _, hT, by simpa using hK _ hZ, hY⟩
   obtain ⟨Z, g, h, hT, hZ⟩ := φ.hs
@@ -125,6 +115,34 @@ theorem binaryProductsClosure_shiftClosure_map_le (P : ObjectProperty C) :
   exact ⟨X⟦n⟧, le_limitsClosure _ _ _ (P.shiftClosure ℤ |>.le_shift n _ (le_shiftClosure _ _ hX)),
     ⟨(q.commShiftIso n).app X ≪≫ (shiftFunctor D n).mapIso e' ≪≫ e.symm⟩⟩
 
+omit [IsTriangulated C] [K.IsTriangulated] [K.IsStableUnderRetracts] in
+private theorem le_triangEnvelopeIter_ofObj_biprod (G : C) :
+    K ≤ (ofObj fun K₀ : K.FullSubcategory ↦ G ⊞ K₀.obj).triangEnvelopeIter 0 := fun X hX ↦
+  prop_of_retract _ (BinaryBiproduct.bicone G X).retract_right
+    (le_triangEnvelopeIter _ 0 _ (ofObj_apply _ (⟨X, hX⟩ : K.FullSubcategory)))
+
+include K in
+/-- The case of no extension: if `q(X)` is a direct summand of a finite direct sum of shifts of
+`q(G)`, then `X` is built from the objects `G ⊞ K₀` with at most two extensions. -/
+private theorem triangEnvelopeIter_two_of_map (G : C) {X : C}
+    (hX : (singleton (q.obj G)).triangEnvelopeIter 0 (q.obj X)) :
+    (ofObj fun K₀ : K.FullSubcategory ↦ G ⊞ K₀.obj).triangEnvelopeIter 2 X := by
+  let P : ObjectProperty C := ofObj fun K₀ : K.FullSubcategory ↦ G ⊞ K₀.obj
+  have hG : (singleton G).shiftClosure ℤ ≤ P.shiftClosure ℤ := by
+    obtain ⟨Z, hZ, hKZ⟩ := K.exists_prop_of_containsZero
+    rintro X ⟨_, m, e, ⟨⟩⟩
+    exact ⟨_, m, e ≪≫ (shiftFunctor C m).mapIso (isoBiprodZero hZ),
+      ofObj_apply _ (⟨Z, hKZ⟩ : K.FullSubcategory)⟩
+  rw [triangEnvelopeIter_zero] at hX
+  obtain ⟨W, hW, ⟨r⟩⟩ := hX
+  obtain ⟨Y, hY, ⟨e⟩⟩ := binaryProductsClosure_shiftClosure_map_le q (singleton G) W
+    (limitsClosure_monotone _ (monotone_shiftClosure
+      (singleton_le_iff.2 (prop_map_obj _ q (by simp)))) _ hW)
+  refine triangEnvelopeIter_of_retract_map q (le_triangEnvelopeIter_ofObj_biprod G)
+    (r.trans (.ofIso e.symm)) ?_
+  rw [triangEnvelopeIter_zero]
+  exact le_retractClosure _ _ (limitsClosure_monotone _ hG _ hY)
+
 include K in
 /-- **Lemma 3.8** (`lem:generation_verdier_quotient`).  Let `K` be a thick subcategory of a
 triangulated category and `q` its Verdier quotient.  If `q(E)` is built from `q(G)` with at most
@@ -145,24 +163,9 @@ theorem triangEnvelopeIter_of_triangEnvelopeIter_map (G : C) {n : ℕ} {E : C}
   let P : ObjectProperty C := ofObj fun K₀ : K.FullSubcategory ↦ G ⊞ K₀.obj
   have := Localization.essSurj_mapArrow q K.trW
   have : IsTriangulated D := Triangulated.Localization.isTriangulated q K.trW
-  have hK : K ≤ P.triangEnvelopeIter 0 := fun X hX ↦
-    prop_of_retract _ (BinaryBiproduct.bicone G X).retract_right
-      (P.le_triangEnvelopeIter 0 _ (ofObj_apply _ (⟨X, hX⟩ : K.FullSubcategory)))
-  have hG : (singleton G).shiftClosure ℤ ≤ P.shiftClosure ℤ := by
-    obtain ⟨Z, hZ, hKZ⟩ := K.exists_prop_of_containsZero
-    rintro X ⟨_, m, e, ⟨⟩⟩
-    exact ⟨_, m, e ≪≫ (shiftFunctor C m).mapIso (isoBiprodZero hZ),
-      ofObj_apply _ (⟨Z, hKZ⟩ : K.FullSubcategory)⟩
+  have hK : K ≤ P.triangEnvelopeIter 0 := le_triangEnvelopeIter_ofObj_biprod G
   have h₀ {X : C} (hX : (singleton (q.obj G)).triangEnvelopeIter 0 (q.obj X)) :
-      P.triangEnvelopeIter 2 X := by
-    rw [triangEnvelopeIter_zero] at hX
-    obtain ⟨W, hW, ⟨r⟩⟩ := hX
-    obtain ⟨Y, hY, ⟨e⟩⟩ := binaryProductsClosure_shiftClosure_map_le q (singleton G) W
-      (limitsClosure_monotone _ (monotone_shiftClosure
-        (singleton_le_iff.2 (prop_map_obj _ q (by simp)))) _ hW)
-    refine triangEnvelopeIter_of_retract_map q hK (r.trans (.ofIso e.symm)) ?_
-    rw [triangEnvelopeIter_zero]
-    exact le_retractClosure _ _ (limitsClosure_monotone _ hG _ hY)
+      P.triangEnvelopeIter 2 X := triangEnvelopeIter_two_of_map q G hX
   induction n generalizing E with
   | zero => exact h₀ hE
   | succ n ih =>

@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
-import Mathlib.AlgebraicGeometry.Modules.Sheaf
-import Mathlib.AlgebraicGeometry.Noetherian
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.Basic
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Defs
-import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.QuasiCoherence
-import StacksFrontier.RingTheory.CompleteIntersection.Defs
-import StacksFrontier.RingTheory.LocalCompleteIntersection.Basic
-import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.Basic
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Defs
+public import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.QuasiCoherence
+public import StacksFrontier.RingTheory.CompleteIntersection.Defs
+public import StacksFrontier.RingTheory.LocalCompleteIntersection.Basic
+public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
 
 /-!
 # The definitions of local complete intersections that the statements of [Lan26l] use
@@ -60,6 +62,8 @@ category of `X.Modules` is taken in its standard model, as in AxiomMath.
   Lemma 3.1 and Lemma 5.2.
 * [Stacks Project, Tags 00SD, 09Q3, 0FYQ](https://stacks.math.columbia.edu)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

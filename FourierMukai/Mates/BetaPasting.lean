@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
-import FourierMukai.Mates.ThetaPasting
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+public import FourierMukai.Mates.ThetaPasting
 
 /-!
 # GL26 Lemma 7.21 (2), abstractly: the `^*`-`^×` base change map of a horizontal pasting
@@ -35,7 +37,7 @@ adjoints of the four `R(-)_*` and of the two composites, `β` of the composite i
 `conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp` for the composition
 isomorphisms, and Remark 7.18 (2) inverted (`inv_theta_horiz_comp`).
 
-  The geometric form of Lemma 7.21 (2), for `D_qc` of quasi-compact quasi-separated algebraic
+The geometric form of Lemma 7.21 (2), for `D_qc` of quasi-compact quasi-separated algebraic
 spaces, is in `FourierMukai/Mates/BaseChange.lean`.
 
 ## Non-vacuity
@@ -44,7 +46,7 @@ The constant `PullPushData` (`constPullPushData`) has invertible `θ` for every 
 adjoints `𝟭`; `FourierMukai.Examples.beta_vert_comp_const` applies the lemma to it.
 -/
 
-noncomputable section
+public noncomputable section
 
 namespace FourierMukai.CategoricalPreliminaries.PullPushData
 
@@ -86,7 +88,7 @@ vertical maps `f''`, `f'`, `f` (two commutative squares `sl`, `sr`, outer rectan
 `sl.vert_comp sr`), right adjoints `Rf_* ⊣ f^×`, `Rf'_* ⊣ (f')^×`, `Rf''_* ⊣ (f'')^×`, and
 invertible `θ_l`, `θ_r`: the `^*`-`^×` base change map of the rectangle is, under
 `L(g' ≫ g)^* ≅ L(g')^* Lg^*` and `L(h' ≫ h)^* ≅ L(h')^* Lh^*`, the composite
-`(β_l Lh^*) ∘ (L(g')^* β_r)` (GL26 (7.x), `eq:upper_star_upper_cross_hor_paste`).
+`(β_l Lh^*) ∘ (L(g')^* β_r)` (GL26, `eq:upper_star_upper_cross_hor_paste`).
 
 Proof: `β` is the right mate of `θ⁻¹` (Lemma-Definition 7.15 (1)), `θ_rect⁻¹` is the pasting of
 `θ_r⁻¹` and `θ_l⁻¹` (Lemma 7.17 (1)), and mates commute with pasting (Mathlib's `mateEquiv_vcomp`,
@@ -100,10 +102,8 @@ theorem beta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
           whiskerLeft (P.pull h) (P.beta sl cf' cf'') ≫ (Functor.associator _ _ _).inv ≫
             whiskerRight (P.pullComp h' h).inv Cf'' := by
   have hV := mateEquiv_vcomp cf cf' cf'' (inv (P.theta sr)) (inv (P.theta sl))
-  unfold beta
+  simp only [beta_eq_mateEquiv]
   rw [P.inv_theta_vert_comp sl sr, mateEquiv_whisker]
-  change _ ≫ ((mateEquiv cf cf'' (TwoSquare.hComp (inv (P.theta sr)) (inv (P.theta sl))) :
-    TwoSquare _ _ _ _) : Cf ⋙ (P.pull g ⋙ P.pull g') ⟶ (P.pull h ⋙ P.pull h') ⋙ Cf'') ≫ _ = _
   rw [hV]
   ext x
   simp [TwoSquare.vComp]
@@ -156,7 +156,7 @@ theorem beta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q�
         TwoSquare.hComp (P.beta t cp₂ cp'₂) (P.beta s cp₁ cp'₁) ≫
           whiskerLeft (P.pull q₂)
             (conjugateIsoEquiv (cp'₁.comp cp'₂) cpp' (P.pushComp p'₁ p'₂)).hom := by
-  unfold beta
+  simp only [beta_eq_mateEquiv]
   rw [P.inv_theta_horiz_comp s t, conjugateEquiv_mateEquiv_vcomp cpp (cp₁.comp cp₂) cpp',
     mateEquiv_conjugateEquiv_vcomp (cp₁.comp cp₂) (cp'₁.comp cp'₂) cpp', mateEquiv_hcomp]
   ext x
@@ -165,13 +165,3 @@ theorem beta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q�
 end PushPasting
 
 end FourierMukai.CategoricalPreliminaries.PullPushData
-
-namespace FourierMukai.Mates
-
-open FourierMukai.CategoricalPreliminaries
-
-open CategoryTheory CategoryTheory.Functor
-
-universe v u v₁ u₁
-
-end FourierMukai.Mates

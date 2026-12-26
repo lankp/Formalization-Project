@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Calculus
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-import Mathlib.CategoryTheory.Adjunction.Mates
-import Mathlib.CategoryTheory.Adjunction.Unique
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.Tactic.TFAE
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.Tactic.TFAE
 
 /-!
 # Units and counits of an adjunction; adjoint equivalences
@@ -52,9 +54,8 @@ For Lemma-Definition 7.10:
 
 * `RepresentablyFullyFaithful F` is the footnote's notion in `Cat`: postcomposition
   `(D ⥤ C) ⥤ (D ⥤ C')` is full and faithful for every category `D` (in fixed universes
-  `w, w'`).  `representablyFullyFaithful_iff` proves the footnote's claim that this is
-  equivalent to `F` being full and faithful (in every pair of universes), rather than
-  assuming it.
+  `w, w'`).  By `representablyFullyFaithful_iff` this is equivalent to `F` being full and
+  faithful, in every pair of universes.
 * `representablyFullyFaithful_left_iff_isIso_unit`,
   `representablyFullyFaithful_right_iff_isIso_counit`: full faithfulness of an adjoint in terms of
   the unit and the counit.
@@ -154,7 +155,8 @@ theorem unitsComparison_eq_conjugateEquiv (adj adj' : F ⊣ G) :
 instance (adj adj' : F ⊣ G) : IsIso (unitsComparison adj adj') := by
   rw [unitsComparison_eq_conjugateEquiv]; infer_instance
 
-/-- The comparison `β` of Lemma C.1 (2) as an automorphism of `G`. -/
+/-- The comparison `β` of Lemma C.1 (2) as an automorphism of `G`.  It is Mathlib's
+`Adjunction.rightAdjointUniq adj adj'`. -/
 noncomputable def unitsComparisonIso (adj adj' : F ⊣ G) : G ≅ G :=
   asIso (unitsComparison adj adj')
 
@@ -176,8 +178,10 @@ theorem mate_id_eq_iff (adj adj' : F ⊣ G) (γ : G ⟶ G) :
 (1) ⇔ (3) of Lemma 7.4 (`mate_eq_iff_unitSquare`) for `𝟙 F` and `γ`. -/
 theorem unit_eq_iff (adj adj' : F ⊣ G) (γ : G ≅ G) :
     adj'.unit = adj.unit ≫ whiskerLeft F γ.hom ↔ γ.hom = unitsComparison adj adj' := by
-  rw [← mate_id_eq_iff, mate_eq_iff_unitSquare, UnitSquare]
-  constructor <;> intro h <;> ext X <;> simpa using NatTrans.congr_app h X
+  rw [← mate_id_eq_iff, mate_eq_iff_unitSquare, unitSquare_iff_app,
+    NatTrans.ext_iff, funext_iff]
+  refine forall_congr' fun X ↦ ?_
+  simp
 
 /-- Lemma C.1 (2), the counit formula: for `γ : G ≅ G`, `ε' = ε ∘ (Fγ⁻¹)` iff `γ = β`.  This is
 (1) ⇔ (2) of Lemma 7.4 (`mate_eq_iff_counitSquare`) for `𝟙 F` and `γ`. -/
@@ -186,19 +190,16 @@ theorem counit_eq_iff (adj adj' : F ⊣ G) (γ : G ≅ G) :
   have key : adj'.counit = whiskerRight γ.inv F ≫ adj.counit ↔
       adj.counit = whiskerRight γ.hom F ≫ adj'.counit :=
     (Iso.eq_inv_comp (isoWhiskerRight γ F)).trans eq_comm
-  rw [key, ← mate_id_eq_iff, mate_eq_iff_counitSquare, CounitSquare]
-  constructor <;> intro h <;> ext Y <;> simpa using NatTrans.congr_app h Y
-
-/-- The comparison of an adjunction structure with itself is the identity. -/
-theorem unitsComparison_self (adj : F ⊣ G) : unitsComparison adj adj = 𝟙 G := by
-  ext Y; simp
+  rw [key, ← mate_id_eq_iff, mate_eq_iff_counitSquare, counitSquare_iff_app,
+    NatTrans.ext_iff, funext_iff]
+  refine forall_congr' fun Y ↦ ?_
+  simp
 
 /-- `twist adj (unitsComparisonIso adj adj') = adj'`. -/
 theorem twist_unitsComparisonIso (adj adj' : F ⊣ G) :
     twist adj (unitsComparisonIso adj adj') = adj' := by
   apply Adjunction.ext
-  rw [twist_unit, eq_comm, unit_eq_iff]
-  rfl
+  rw [twist_unit, eq_comm, unit_eq_iff, unitsComparisonIso_hom]
 
 /-! ### Remark C.2, the torsor remark after Lemma C.1 (the `Aut(G)` half) -/
 
@@ -266,12 +267,12 @@ theorem existsUnique_twistLeft_eq (adj adj' : F ⊣ G) :
     apply Adjunction.ext
     ext X
     simp
-  refine ⟨(adj.leftAdjointUniq adj').symm, h₀, fun α hα => ?_⟩
+  refine ⟨(adj.leftAdjointUniq adj').symm, h₀, fun α hα ↦ ?_⟩
   ext1
   rw [← Iso.inv_eq_inv]
   ext X
   apply (adj.homEquiv _ _).injective
-  have := congrArg (fun a : F ⊣ G => a.unit.app X) (hα.trans h₀.symm)
+  have := congrArg (fun a : F ⊣ G ↦ a.unit.app X) (hα.trans h₀.symm)
   simpa [Adjunction.homEquiv_unit] using this
 
 /-- **Remark C.2** (the remark after Lemma C.1): the actions of `Aut(G)` and of `Aut(F)` on the
@@ -403,7 +404,7 @@ theorem unitsComparisonIso_spec {F : C ⥤ C'} {G : C' ⥤ C} (adj adj' : F ⊣ 
       (adj'.counit = whiskerRight γ.inv F ≫ adj.counit ↔
         γ.hom = unitsComparison adj adj') :=
   ⟨inferInstance, (unit_eq_iff adj adj' _).2 rfl, (counit_eq_iff adj adj' _).2 rfl,
-    fun γ => ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
+    fun γ ↦ ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
 
 namespace Adjunction
 
@@ -447,26 +448,27 @@ structure PointCat : Type w where
   mk ::
 
 /-- The category with one object and one morphism, with morphisms in `Type w'`. -/
-instance PointCat.category : Category.{w'} PointCat.{w} where
+instance PointCat.instCategory : Category.{w'} PointCat.{w} where
   Hom _ _ := PUnit.{w' + 1}
   id _ := PUnit.unit
   comp _ _ := PUnit.unit
 
 /-- If postcomposition with `F` is full and faithful on functors out of a category `D` with an
 object, then `F` is full and faithful (evaluate at constant functors). -/
-theorem full_faithful_of_whiskeringRight (F : C ⥤ C') {D : Type u₃} [Category.{v₃} D] (d : D)
+private theorem full_faithful_of_whiskeringRight (F : C ⥤ C') {D : Type u₃} [Category.{v₃} D]
+    (d : D)
     [((whiskeringRight D C C').obj F).Full] [((whiskeringRight D C C').obj F).Faithful] :
     F.Full ∧ F.Faithful := by
-  refine ⟨⟨fun {X Y} f => ?_⟩, ⟨fun {X Y} f g hfg => ?_⟩⟩
+  refine ⟨⟨fun {X Y} f ↦ ?_⟩, ⟨fun {X Y} f g hfg ↦ ?_⟩⟩
   · obtain ⟨a, ha⟩ := ((whiskeringRight D C C').obj F).map_surjective
       (X := (Functor.const D).obj X) (Y := (Functor.const D).obj Y)
       ((Functor.constComp D X F).hom ≫ (Functor.const D).map f ≫ (Functor.constComp D Y F).inv)
     refine ⟨a.app d, ?_⟩
-    simpa using congr_arg (fun t => t.app d) ha
+    simpa using congr_arg (fun t ↦ t.app d) ha
   · have := ((whiskeringRight D C C').obj F).map_injective
       (X := (Functor.const D).obj X) (Y := (Functor.const D).obj Y)
       (a₁ := (Functor.const D).map f) (a₂ := (Functor.const D).map g) (by ext; simpa using hfg)
-    exact congr_arg (fun t => t.app d) this
+    exact congr_arg (fun t ↦ t.app d) this
 
 /-- The footnote to Lemma-Definition 7.10 (`def:adj_equiv`): in `Cat`, representable full
 faithfulness is ordinary full faithfulness (for every choice of universes). -/
@@ -511,10 +513,10 @@ theorem adjunction_isEquivalence_tfae (adj : F ⊣ G) :
     List.TFAE [F.IsEquivalence, G.IsEquivalence,
       RepresentablyFullyFaithful.{w, w'} F ∧ RepresentablyFullyFaithful.{w, w'} G,
       IsIso adj.unit ∧ IsIso adj.counit] := by
-  tfae_have 1 → 4 := fun _ => ⟨inferInstance, inferInstance⟩
-  tfae_have 2 → 4 := fun _ => ⟨inferInstance, inferInstance⟩
-  tfae_have 4 → 1 := fun ⟨_, _⟩ => adj.toEquivalence.isEquivalence_functor
-  tfae_have 4 → 2 := fun ⟨_, _⟩ => adj.toEquivalence.isEquivalence_inverse
+  tfae_have 1 → 4 := fun _ ↦ ⟨inferInstance, inferInstance⟩
+  tfae_have 2 → 4 := fun _ ↦ ⟨inferInstance, inferInstance⟩
+  tfae_have 4 → 1 := fun ⟨_, _⟩ ↦ adj.toEquivalence.isEquivalence_functor
+  tfae_have 4 → 2 := fun ⟨_, _⟩ ↦ adj.toEquivalence.isEquivalence_inverse
   tfae_have 3 ↔ 4 := by
     rw [representablyFullyFaithful_left_iff_isIso_unit adj,
       representablyFullyFaithful_right_iff_isIso_counit adj]

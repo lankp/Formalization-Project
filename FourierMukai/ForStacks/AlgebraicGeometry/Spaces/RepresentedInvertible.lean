@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
-import FourierMukai.ForStacks.CategoryTheory.Monoidal.InvertibleObjectFunctor
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
-import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceStandard
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDualizingPair
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.PullbackIsoInvertible
-import StacksFrontier.AlgebraicGeometry.Modules.DerivedMonoidal
-import StacksFrontier.AlgebraicGeometry.Perfect.PerfectApproximation.Affine
-import StacksFrontier.AlgebraicGeometry.PseudoCoherent.AffineDerivedPresentation
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleEtalePullback
-import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
-import StacksFrontier.Topology.Sheaves.Cohomology.PerfectComplexes.LeftDualIsPerfect
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
+public import FourierMukai.ForStacks.CategoryTheory.Monoidal.InvertibleObjectFunctor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceStandard
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDualizingPair
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.PullbackIsoInvertible
+public import StacksFrontier.AlgebraicGeometry.Modules.DerivedMonoidal
+public import StacksFrontier.AlgebraicGeometry.Perfect.PerfectApproximation.Affine
+public import StacksFrontier.AlgebraicGeometry.PseudoCoherent.AffineDerivedPresentation
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleEtalePullback
+public import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
+public import StacksFrontier.Topology.Sheaves.Cohomology.PerfectComplexes.LeftDualIsPerfect
 
 /-!
 # Invertible objects on an affine scheme and on its small étale site
@@ -45,7 +47,7 @@ and an invertible object is perfect, so that its inverse has quasi-coherent coho
 * [Stacks Project, Tag 0FPD](https://stacks.math.columbia.edu/tag/0FPD)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open CochainComplex.DerivedTensor
@@ -151,6 +153,29 @@ attribute [local instance]
   AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
   AlgebraicGeometry.preservesFiniteColimits_modulesPullback AlgebraicGeometry.pullback_additive
 
+/-- Let `V` be the affine scheme underlying `T`, with ring of functions `A`. If `N` in `D(A)`
+corresponds to `M` in `D(𝒪_V)`, the object of `D(𝒪_{h_T})` associated with `N` is the pullback of
+`M` to the small étale site of `h_T`. -/
+theorem nonempty_representedAffineDerivedAssociated_obj_iso (T : BigFppfOver B S hS)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
+    {M : DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Modules}
+    {N : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))}
+    (e : (tilde.functor Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)).mapDerivedCategory.obj N ≅
+      (Scheme.Modules.pullback
+        ((BigFppfOver.toScheme B S hS).obj T).isoSpec.inv).mapDerivedCategory.obj M) :
+    Nonempty ((representedAffineDerivedAssociated B S hS T).obj N ≅
+      (representedDerivedAssociatedModule B S hS T).obj M) := by
+  let V := (BigFppfOver.toScheme B S hS).obj T
+  obtain ⟨e₁⟩ := Scheme.Modules.nonempty_pullback_mapDerivedCategory_obj_iso V.isoSpec M
+  exact ⟨((Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso (tilde.functor Γ(V, ⊤))
+        (Scheme.Modules.pullback V.isoSpec.hom ⋙ representedAssociatedModule B S hS T
+          (isAlgebraicSpace_yoneda B S hS T))).app N ≪≫
+      (Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso
+        (Scheme.Modules.pullback V.isoSpec.hom) (representedAssociatedModule B S hS T
+          (isAlgebraicSpace_yoneda B S hS T))).app _) ≪≫
+    (representedDerivedAssociatedModule B S hS T).mapIso
+      ((Scheme.Modules.pullback V.isoSpec.hom).mapDerivedCategory.mapIso e ≪≫ e₁)⟩
+
 /-- Let `V` be the affine scheme underlying `T` and `M` an object of `D(𝒪_V)` with quasi-coherent
 cohomology sheaves.  Its pullback `ε^*M` to the small étale site of the algebraic space `h_T` is
 invertible if and only if `M` is. -/
@@ -177,16 +202,7 @@ theorem isInvertible_representedDerivedAssociatedModule_obj_iff (T : BigFppfOver
     ((Scheme.Modules.pullback V.isoSpec.inv).mapDerivedCategory.obj M)
     (isQuasicoherent_homology_mapDerivedCategory (Scheme.Modules.pullback V.isoSpec.inv)
       (fun F hF ↦ Stacks.Modules.isQuasicoherent_pullback V.isoSpec.inv F hF) hM)
-  have e₃ : (representedAffineDerivedAssociated B S hS T).obj N ≅
-      (representedDerivedAssociatedModule B S hS T).obj M :=
-    ((Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso (tilde.functor A)
-        (Scheme.Modules.pullback V.isoSpec.hom ⋙ representedAssociatedModule B S hS T
-          (isAlgebraicSpace_yoneda B S hS T))).app N ≪≫
-      (Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso
-        (Scheme.Modules.pullback V.isoSpec.hom) (representedAssociatedModule B S hS T
-          (isAlgebraicSpace_yoneda B S hS T))).app _) ≪≫
-    (representedDerivedAssociatedModule B S hS T).mapIso
-      ((Scheme.Modules.pullback V.isoSpec.hom).mapDerivedCategory.mapIso e₂ ≪≫ e₁)
+  obtain ⟨e₃⟩ := nonempty_representedAffineDerivedAssociated_obj_iso T e₂
   have h₁ : IsInvertible M ↔ IsInvertible ((tilde.functor A).mapDerivedCategory.obj N) :=
     ⟨fun h ↦ isInvertible_of_iso e₂.symm
         (Stacks.SheafOfModules.PullbackIsoTensor.isInvertible_pullback V.isoSpec.inv M h),

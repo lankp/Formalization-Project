@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeVeryAmple.TensorModules
-import StacksFrontier.AlgebraicGeometry.ProjStalkGlobalSections.SheafMapIsIso
-import StacksFrontier.AlgebraicGeometry.ProjTwistDegreeOneCover.Basic
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeVeryAmple.TensorModules
+public import StacksFrontier.AlgebraicGeometry.ProjStalkGlobalSections.SheafMapIsIso
+public import StacksFrontier.AlgebraicGeometry.ProjTwistDegreeOneCover.Basic
 
 /-!
 # The twist of the sheaf of a graded module, with values in an isomorphic graded module
@@ -35,6 +37,8 @@ In the namespace `Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover`:
 
 * [Stacks Project, Tag 01MT](https://stacks.math.columbia.edu/tag/01MT)
 -/
+
+@[expose] public section
 
 universe u
 
@@ -67,9 +71,9 @@ variable (φ : N →ₗ[S] M) (hφ : ∀ i (n : N), n ∈ 𝒩 i → φ n ∈ �
 def associatedModuleSheafIsoOfBijective :
     (associatedModuleSheaf 𝒮 𝒩 : (AlgebraicGeometry.Proj 𝒮).Modules) ≅
       associatedModuleSheaf 𝒮 ℳ :=
-  @asIso (AlgebraicGeometry.Proj 𝒮).Modules _ _ _ (associatedModuleSheafMap 𝒮 𝒩 ℳ φ hφ)
-    (ProjStalkGlobalSections.isIso_associatedModuleSheafMap_of_eventually_bijective
-      𝒮 𝒩 ℳ φ hφ (N₀ := 0) (fun j _ ↦ hinj j) fun j _ ↦ hsurj j)
+  haveI := ProjStalkGlobalSections.isIso_associatedModuleSheafMap_of_eventually_bijective
+    𝒮 𝒩 ℳ φ hφ (N₀ := 0) (fun j _ ↦ hinj j) fun j _ ↦ hsurj j
+  asIso (associatedModuleSheafMap 𝒮 𝒩 ℳ φ hφ)
 
 /-- The isomorphism `N~ ≅ M~` is the localization of `N ⟶ M` in each fiber. -/
 theorem associatedModuleSheafIsoOfBijective_hom_app_val

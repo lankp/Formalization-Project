@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SkyscraperSheafExt
-import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.PushforwardResidueField
-import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsAlongSurjection
+module
+
+public import FourierMukai.CompleteIntersection.SkyscraperSheafExt
+public import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.PushforwardResidueField
+public import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsAlongSurjection
 
 /-!
 # The cohomology of the sheaf Ext of the skyscraper sheaf at a closed point
@@ -45,6 +47,8 @@ $\mathcal{O}_{X,x}$-module through the germ map.
 * [Lan26l], Lemma 3.1
 * [Stacks, Tags 01F2, 01XC, 01XB]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

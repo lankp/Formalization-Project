@@ -36,7 +36,7 @@ Two phases: a file-wide scan (tiers 1-3), then theorem-by-theorem improvements (
 
 ### 1. Extract helpers for duplicated proof skeletons
 
-The single highest-ROI technique. If 2+ proofs differ only in the function/lemma/constant applied, extract the skeleton into a parameterized helper. Typical savings: 10-30 lines per extraction. Scan for pairs of proofs with identical structure before doing anything else.
+If two or more proofs differ only in the function/lemma/constant applied, extract the skeleton into a parameterized helper. Look for such pairs first.
 
 Also look for deduplication via:
 - **`wlog`** for symmetric cases — eliminates one branch entirely.
@@ -87,7 +87,7 @@ Try on EVERY proof that ends in `ring` or `ring_nf` and has hypotheses in contex
 
 ### 5. Inline single-use `have` blocks
 
-The highest-volume technique. `have h := X; exact h.foo` → `exact X.foo`. Inline into function arguments: `have hf := ...; apply g hf` → `apply g (...)`. Best targets: single-use `have`s where the body is ≤1 line.
+`have h := X; exact h.foo` → `exact X.foo`. Inline into function arguments: `have hf := ...; apply g hf` → `apply g (...)`. Best targets: single-use `have`s where the body is ≤1 line.
 
 Caveat: `grind` and `lia` are context-sensitive — `grind [lemma]` can time out in large proof contexts. Keep standalone lemmas when inlining causes timeouts.
 

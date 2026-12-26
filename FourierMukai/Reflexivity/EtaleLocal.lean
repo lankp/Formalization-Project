@@ -3,25 +3,31 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Reflexivity.Pullback
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.RelativelyPerfect.Locality
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.Reflexivity.Pullback
+public import FourierMukai.RelativelyPerfect.Locality
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
 
 /-!
 # Derived reflexivity and étale pullback
 
 For GL26 **Lemma 8.3** (`lem:derived_reflexive_by_covers`), which is
 `Reflexivity.tfae_isDerivedReflexive_nonempty_iso_pull`
-(`FourierMukai/Reflexivity/EtaleLocalCriterion.lean`):
+(`FourierMukai/Reflexivity/EtaleLocalCriterion.lean`).
 
-* `IsBoundedPseudoCoherent.pull`: flat pullback preserves bounded pseudo-coherent complexes;
+## Main results
+
+* `IsBoundedPseudoCoherent.pull`: flat pullback preserves bounded pseudo-coherent complexes.
 * `isDerivedReflexive_of_pull`: derived reflexivity descends along an étale surjective morphism
   ((4) ⇒ (1) of Lemma 8.3).
 
-## Proof
+## Implementation notes
+
+### Proof
 
 By Stacks 08JB via 04LX
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`) and the
@@ -31,23 +37,18 @@ invertible iff `δ_{Ls^*E}` is (`isIso_pull_map_reflexMap_iff`).  `Ls^*` preserv
 2.14** (`AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`): its source `E` and its
 target `R𝓗om(R𝓗om(E, A), A)` lie in `D_qc(X)`, the latter by Stacks 0A8A.
 
-## Rendering
-
-* "A scheme `Y` with an étale morphism to `X`" is an object `U` of the big fppf site with a
-  morphism `s : h_U ⟶ X` of algebraic spaces (`yonedaSpace`), `s` étale (AxiomMath's `IsEtale`);
-  an étale presentation is such an `s` that is moreover surjective (`IsSurjective`).
-* "Noetherian" is `AlgebraicSpace.IsNoetherianSpace`; `D^b_coh(X)` is `AlgebraicSpace.DbCoh`.
-
-## Implementation notes
-
 The proofs use Lemma 2.14 and AxiomMath's
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`,
 `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` and
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
+
+## References
+
+* [GL26] Lemmas 2.14 and 8.3.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08H4, 08JB, 0A8A.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -73,9 +74,9 @@ theorem isBounded_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (h
     DerivedCategoryB.IsBounded ((pull f).obj E) := by
   obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := h
   have := AlgebraicSpace.additive_modulePullback f
-  exact ⟨⟨a, fun i hi => ((modulePullback B S hS f).map_isZero (ha i hi)).of_iso
+  exact ⟨⟨a, fun i hi ↦ ((modulePullback B S hS f).map_isZero (ha i hi)).of_iso
       (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩,
-    ⟨b, fun i hi => ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
+    ⟨b, fun i hi ↦ ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
       (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩⟩
 
 /-- Flat pullback preserves bounded pseudo-coherence (Stacks 08H4 for pseudo-coherence). -/

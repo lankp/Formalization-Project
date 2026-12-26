@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorShift
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensor
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorShift
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensor
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The tensor product of a bimodule with a module over the right action
@@ -33,6 +35,8 @@ complexes `K` and `M`, and it is an isomorphism when `M` is K-flat.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -63,8 +67,9 @@ local notation "ι₂" =>
   (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
 
 /-- The tensor product `P ⊗_R M` of an `R`-bimodule `P` over `k` with an `R`-module `M` over the
-right action of `R` on `P`, as an `R`-module through the left action: `r • (p ⊗ m) = ((r ⊗ 1) • p) ⊗
-m` and `((1 ⊗ r) • p) ⊗ m = p ⊗ (r • m)`. -/
+right action of `R` on `P`, as an `R`-module through the left action:
+`r • (p ⊗ m) = ((r ⊗ 1) • p) ⊗ m` and `((1 ⊗ r) • p) ⊗ m = p ⊗ (r • m)`.  An abbreviation, so that
+the additivity of `ModuleCat.tensorOver` in each variable applies. -/
 abbrev rightTensor : ModuleCat.{u} (R ⊗[k] R) ⥤ ModuleCat.{u} R ⥤ ModuleCat.{u} R :=
   ModuleCat.tensorOver ι₁ ι₂
 

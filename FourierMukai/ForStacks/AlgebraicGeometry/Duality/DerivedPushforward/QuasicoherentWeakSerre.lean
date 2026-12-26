@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
+module
+
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
 
 /-!
 # `D_QCoh(𝒪_X)` is triangulated, at any model of the derived category
@@ -53,6 +55,8 @@ properties of `X.Modules` (for instance a kernel of
 * [Stacks Project, Tag 06UQ](https://stacks.math.columbia.edu/tag/06UQ)
 * [Stacks Project, Tag 01IE](https://stacks.math.columbia.edu/tag/01IE)
 -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry
 

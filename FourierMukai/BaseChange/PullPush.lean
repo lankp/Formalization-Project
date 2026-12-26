@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.BaseChange.PushComp
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.BaseChange.PushComp
 
 /-!
 # Derived pullback and direct image of algebraic spaces as an adjoint pair of pseudofunctors
@@ -39,7 +41,7 @@ quasi-compact and quasi-separated (Stacks 08FA).
 * [Stacks Project, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry AlgebraicGeometry.Space
   FourierMukai.CategoricalPreliminaries
@@ -55,7 +57,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The `PullPushData` of algebraic spaces** ([GL26, Section 7.2] for `D(𝒪_X)`, `Lf^*`, `Rf_*`):
 the composition isomorphisms are the canonical ones of Stacks 0D6D and 0D6E.  An abbreviation, so
-that its fields reduce to the functors of `Spaces`. -/
+that its fields reduce to the functors `AlgebraicSpace.pull` and `AlgebraicSpace.push`. -/
 abbrev pullPushData : PullPushData (AlgebraicSpaces B S hS) :=
   (pullPseudofunctor B S hS).toPullPushDataOfPushComp (fun f g ↦ canonicalPushComp f g)
     (fun a b c ↦ canonicalPushComp_assoc a b c) (fun f g ↦ conjugateEquiv_pullComp_hom f g)

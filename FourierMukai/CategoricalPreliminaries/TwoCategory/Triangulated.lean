@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
-import FourierMukai.CategoricalPreliminaries.TwoCategory.Translation
-import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
-import FourierMukai.ForMathlib.CategoryTheory.Bicategory.InducedBicategory
-import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Functor
-import Mathlib.Algebra.Category.Grp.Abelian
-import Mathlib.Algebra.Homology.HomotopyCategory.Triangulated
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
+module
+
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.Translation
+public import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
+public import FourierMukai.ForMathlib.CategoryTheory.Bicategory.InducedBicategory
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Functor
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Homology.HomotopyCategory.Triangulated
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
 
 /-!
 # The 2-category `Triang` of triangulated categories
@@ -172,15 +174,15 @@ trinatural transformations. By \Cref{lem:trans_is_2-cat,lem:transnat_is_trinat},
 $\mathbf{Triang}$ is a $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$. -/
 @[paper GL26 "def:triang" "(strict)"]
 instance instStrict : Bicategory.Strict TriangCat.{v, u} where
-  id_comp f := Hom.ext_of_commShiftIso _ _ _ _ _ fun n => by
+  id_comp f := Hom.ext_of_commShiftIso _ _ _ _ _ fun n ↦ by
     ext c
     change ((𝟭 _ ⋙ f.F).commShiftIso n).hom.app c = (f.F.commShiftIso n).hom.app c
     simp [Functor.commShiftIso_comp_hom_app, Functor.commShiftIso_id_hom_app]
-  comp_id f := Hom.ext_of_commShiftIso _ _ _ _ _ fun n => by
+  comp_id f := Hom.ext_of_commShiftIso _ _ _ _ _ fun n ↦ by
     ext c
     change ((f.F ⋙ 𝟭 _).commShiftIso n).hom.app c = (f.F.commShiftIso n).hom.app c
     simp [Functor.commShiftIso_comp_hom_app, Functor.commShiftIso_id_hom_app]
-  assoc f g h := Hom.ext_of_commShiftIso _ _ _ _ _ fun n => by
+  assoc f g h := Hom.ext_of_commShiftIso _ _ _ _ _ fun n ↦ by
     ext c
     refine (Functor.commShiftIso_comp_hom_app (f.F ⋙ g.F) h.F n c).trans ?_
     refine Eq.trans ?_ (Functor.commShiftIso_comp_hom_app f.F (g.F ⋙ h.F) n c).symm
@@ -215,7 +217,7 @@ def forget : StrictPseudofunctor TriangCat.{v, u} Cat.{v, u} :=
 /-- **Definition B.8** (`def:triang`): the forgetful 2-functor `Triang → Cat` is faithful on
 2-morphisms. -/
 theorem forget_faithful {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
-    Function.Injective (fun η : f ⟶ g => forget.map₂ η) := by
+    Function.Injective (fun η : f ⟶ g ↦ forget.map₂ η) := by
   intro η θ h
   ext1
   exact congrArg Cat.Hom₂.toNatTrans h
@@ -238,7 +240,7 @@ def toTrans : StrictPseudofunctor TriangCat.{v, u} Trans.TransCat.{v, u} :=
   StrictPseudofunctor.mk'
     { obj X := ⟨X.base, shiftFunctor X.base (1 : ℤ)⟩
       map f := (⟨f.F, f.F.commShiftIso (1 : ℤ)⟩ : Trans.Hom _ _)
-      map₂ η := ⟨η.τ, fun c => (NatTrans.shift_app_comm η.τ (1 : ℤ) c).symm⟩
+      map₂ η := ⟨η.τ, fun c ↦ (NatTrans.shift_app_comm η.τ (1 : ℤ) c).symm⟩
       map₂_id f := rfl
       map₂_comp η θ := rfl
       map_id X := Trans.Hom.ext rfl (heq_of_eq (by
@@ -248,28 +250,28 @@ def toTrans : StrictPseudofunctor TriangCat.{v, u} Trans.TransCat.{v, u} :=
         exact (Functor.commShiftIso_comp_hom_app f.F g.F (1 : ℤ) c).trans (by simp)))
       map₂_whisker_left f g g' η := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm
       map₂_whisker_right η g := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm
       map₂_left_unitor f := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact (Category.comp_id _).symm
       map₂_right_unitor f := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact (Category.comp_id _).symm
       map₂_associator f g h := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm }
 
 /-- The 2-functor `Triang → Trans` is faithful on 2-morphisms. -/
 theorem toTrans_map₂_injective {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
-    Function.Injective (fun η : f ⟶ g => toTrans.map₂ η) := by
+    Function.Injective (fun η : f ⟶ g ↦ toTrans.map₂ η) := by
   intro η θ h
   apply Hom₂.ext
   exact congrArg Trans.Hom₂.τ h
@@ -285,8 +287,8 @@ trinatural transformations. By \Cref{lem:trans_is_2-cat,lem:transnat_is_trinat},
 $\mathbf{Triang}$ is a $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$. -/
 @[paper GL26 "def:triang" "(2-subcategory of Trans, 2-morphisms, arbitrary endofunctors)"]
 theorem toTrans_map₂_bijective {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
-    Function.Bijective (fun η : f ⟶ g => toTrans.map₂ η) := by
-  refine ⟨toTrans_map₂_injective f g, fun θ => ?_⟩
+    Function.Bijective (fun η : f ⟶ g ↦ toTrans.map₂ η) := by
+  refine ⟨toTrans_map₂_injective f g, fun θ ↦ ?_⟩
   have h : NatTrans.CommShift (F₁ := f.F) (F₂ := g.F) θ.τ ℤ :=
     ((isTrinatural_tfae (F := f.F) (G := g.F) θ.τ).out 2 3).1 θ.transnat
   exact ⟨⟨θ.τ⟩, rfl⟩
@@ -320,7 +322,7 @@ def toCatWithTranslation :
           (F := Trans.CatWithTranslation.toTransCat) _ _ _).symm
         apply Trans.Hom₂.ext
         ext x
-        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm
       map₂_whisker_right η g := by
         apply InducedBicategory.hom₂_ext
@@ -328,7 +330,7 @@ def toCatWithTranslation :
           (F := Trans.CatWithTranslation.toTransCat) _ _ _).symm
         apply Trans.Hom₂.ext
         ext x
-        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm }
 
 @[simp] lemma toCatWithTranslation_obj_toTransCat (X : TriangCat.{v, u}) :
@@ -407,12 +409,12 @@ def Adjunction.toCat {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.Adjunction f g)
       left_triangle := by
         have h := congrArg Hom₂.τ A.left_triangle
         ext c
-        have hc := congrArg (fun τ => τ.app c) h
+        have hc := congrArg (fun τ ↦ τ.app c) h
         simpa [leftZigzag, bicategoricalComp] using hc
       right_triangle := by
         have h := congrArg Hom₂.τ A.right_triangle
         ext c
-        have hc := congrArg (fun τ => τ.app c) h
+        have hc := congrArg (fun τ ↦ τ.app c) h
         simpa [rightZigzag, bicategoricalComp] using hc }
 
 @[simp] lemma Adjunction.toCat_unit {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.Adjunction f g) :

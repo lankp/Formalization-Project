@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.LocalToGlobal
-import FourierMukai.CompleteIntersection.SkyscraperCohomology
-import FourierMukai.CompleteIntersection.SkyscraperStalk
-import FourierMukai.CompleteIntersection.SkyscraperStalkValue
-import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
-import FourierMukai.ForMathlib.RingTheory.LocalRing.LengthRestrictScalars
-import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.Degeneration
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkLinear
-import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberExt
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Variety.Curve.RamificationAlgebraicClosure
+module
+
+public import FourierMukai.CompleteIntersection.LocalToGlobal
+public import FourierMukai.CompleteIntersection.SkyscraperCohomology
+public import FourierMukai.CompleteIntersection.SkyscraperStalk
+public import FourierMukai.CompleteIntersection.SkyscraperStalkValue
+public import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.LengthRestrictScalars
+public import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.Degeneration
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkLinear
+public import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberExt
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Variety.Curve.RamificationAlgebraicClosure
 
 /-!
 # Morphisms between shifts of the skyscraper sheaf at a closed point
@@ -50,11 +52,25 @@ The derived categories are the standard model.  The category $D(X)$ is linear ov
 $\mathcal{O}_{X,x}$; the field $k$ acts on an $\mathcal{O}_{X,x}$-module through the ring map
 $k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.Scheme.stalkStructureMap`.
 
+The passage to the stalk at $x$ is bijective by the local-to-global Ext spectral sequence.  For an
+affine open neighborhood $U = \operatorname{Spec}(R)$ of $x$, with $\mathfrak{m} \subset R$ the
+ideal of $x$, it is composed of the edge morphism
+$\operatorname{Hom}(S, S[n]) \to \Gamma(X, \mathcal{E}xt^n(S, S))$, an isomorphism as the spectral
+sequence has only its column $p = 0$ non-zero (`isIso_localToGlobalEdge_skyscraperObj`); the
+restriction of sections to $U$, bijective as the sheaf is supported on $\{x\}$
+(`sectionsToChart_derivedSheafExt_skyscraperObj_bijective`); the isomorphism
+$\Gamma(U, \mathcal{E}xt^n(S, S)) \cong \operatorname{Hom}(S|_U, S|_U[n])$; and the localization
+from $R$ to $R_{\mathfrak{m}} \cong \mathcal{O}_{X,x}$, bijective on
+$\operatorname{Hom}_{D(R)}(R/\mathfrak{m}, R/\mathfrak{m}[n])$
+(`map_bijective_derivedStalk_restrict_skyscraperObj`).
+
 ## References
 
 * [Lan26l], Lemma 3.1
 * [Stacks, Tags 0B6A, 0BKM, 0BKZ]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open Stacks.Cohomology.FilteredComplex
@@ -144,17 +160,6 @@ stalk at $x$ is a bijection $\operatorname{Hom}(S, S[n]) \to
 $k$-linear isomorphism $\operatorname{Hom}(S, S[n]) \cong
 \operatorname{Hom}_{D(\mathcal{O}_{X,x})}(\kappa(x), \kappa(x)[n])$, where $k$ acts on the
 right-hand side through $k \to \mathcal{O}_{X,x}$.
-
-The map is bijective by the local-to-global Ext spectral sequence.  For an affine open neighborhood
-$U = \operatorname{Spec}(R)$ of $x$, with $\mathfrak{m} \subset R$ the ideal of $x$, it is composed
-of the edge morphism $\operatorname{Hom}(S, S[n]) \to \Gamma(X, \mathcal{E}xt^n(S, S))$, an
-isomorphism as the spectral sequence has only its column $p = 0$ non-zero
-(`isIso_localToGlobalEdge_skyscraperObj`); the restriction of sections to $U$, bijective as the
-sheaf is supported on $\{x\}$ (`sectionsToChart_derivedSheafExt_skyscraperObj_bijective`); the
-isomorphism $\Gamma(U, \mathcal{E}xt^n(S, S)) \cong \operatorname{Hom}(S|_U, S|_U[n])$; and the
-localization from $R$ to $R_{\mathfrak{m}} \cong \mathcal{O}_{X,x}$, bijective on
-$\operatorname{Hom}_{D(R)}(R/\mathfrak{m}, R/\mathfrak{m}[n])$
-(`map_bijective_derivedStalk_restrict_skyscraperObj`).
 
 Source statement: Let $k$ be a field.  Suppose $X$ is a finitely presented $k$-scheme.  Choose a
 closed point $x\in |X|$ with corresponding closed immersion

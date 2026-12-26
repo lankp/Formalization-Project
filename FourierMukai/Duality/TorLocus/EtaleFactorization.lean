@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.Duality.BaseChangeDirectImage
-import FourierMukai.Duality.TorLocus.FlatDirectImage
-import FourierMukai.Duality.TorLocus.ProjectiveFactorizationKernel
-import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackCube
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.Duality.BaseChangeDirectImage
+public import FourierMukai.Duality.TorLocus.FlatDirectImage
+public import FourierMukai.Duality.TorLocus.ProjectiveFactorizationKernel
+public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackCube
 
 /-!
 # The base change map of `(-)^×` when an étale base change has a projective factorization
@@ -46,7 +48,7 @@ maps by `isIso_map_upperTimesBaseChange_app_pushQc_iff_of_isQcqsHom`.
 Grothendieck duality, base change, coproducts, étale morphism, projective morphism
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -56,13 +58,12 @@ namespace FourierMukai.Duality
 
 open FourierMukai.AlgebraicSpace
 
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {U W X Y Z T X₁ P : AlgebraicSpaces B S hS}
+  {U W X Y Z T X₁ P : AlgebraicSpaces B S hS}
   {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} {r : U ⟶ W} {θ : T ⟶ Z} {θX : X₁ ⟶ X}
   {j : X₁ ⟶ P} {q : P ⟶ T}
 
@@ -71,47 +72,36 @@ section Cube
 variable {U₁ W₁ Q Y₁ : AlgebraicSpaces B S hS} {r₁ : U₁ ⟶ W₁} {u₁ : W₁ ⟶ X₁} {i : W₁ ⟶ Q}
   {w : Q ⟶ P} {p : Q ⟶ Y₁} {v₁ : Y₁ ⟶ T} {θY : Y₁ ⟶ Y} {θW : W₁ ⟶ W} {θU : U₁ ⟶ U}
 
-/-- An étale base change `Y₁ = T ×_Z Y` of a Noetherian algebraic space `Y` along `T ⟶ Z`, with `T`
-Noetherian and `Z` quasi-separated, is Noetherian. -/
-theorem isNoetherian_of_isPullback_of_isEtale (sqv : IsPullback v₁ θY θ v)
-    (hθ : Space.IsEtale B S hS θ.hom) (hTN : Space.IsNoetherian B S hS hZ T.1)
-    (hZN : Space.IsNoetherian B S hS hZ Z.1) (hYN : Space.IsNoetherian B S hS hZ Y.1) :
-    Space.IsNoetherian B S hS hZ Y₁.1 :=
-  ⟨isQuasiCompactSpace_of_isPullback hZ sqv hTN.1 hZN.2.1 hYN.1,
-    isAbsolutelyQuasiSeparated_of_isPullback hZ sqv hTN.2.1 hYN.2.1,
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Y₁.2 Y.2 θY.hom
-      (isLocallyOfFiniteType_of_isEtale' B S hS θY.hom
-        (isEtale_of_isPullback_of_isAlgebraicSpace B S hS (AlgebraicSpaces.isPullback_hom B S hS
-          sqv.flip) Y₁.2 Y.2 T.2 Z.2 hθ)) hYN.2.2⟩
-
 /-- Finite Tor-dimension of a morphism locally of finite type to a Noetherian algebraic space is
 stable under flat base change: such a morphism has finite Tor-dimension if and only if it is
 perfect ([Stacks, Tag 0687], [Stacks, Tag 069C]). -/
 theorem hasFiniteTorDimension_of_isPullback_of_isFlat {U₁ U Y₁ Y : AlgebraicSpaces B S hS}
     {θU : U₁ ⟶ U} {k₁ : U₁ ⟶ Y₁} {k : U ⟶ Y} {θY : Y₁ ⟶ Y} (sq : IsPullback θU k₁ k θY)
-    (hθY : Space.IsFlat B S hS θY.hom) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+    (hθY : Space.IsFlat B S hS θY.hom) (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
     (hkf : Space.IsLocallyOfFiniteType B S hS k.hom) (hk : HasFiniteTorDimension k) :
     HasFiniteTorDimension k₁ :=
   hasFiniteTorDimension_of_isPerfect k₁ (isPerfect_of_isPullback_of_isFlat B S hS inferInstance
-    sq hθY (isPerfect_of_hasFiniteTorDimension hZ k hYN hkf hk))
+    sq hθY (isPerfect_of_hasFiniteTorDimension k hYN hkf hk))
 
 /-- **The diagram of the proof of [Nee23, Lemma 6.7]**: the base change of the square
 `W = X ×_Z Y` and of the open immersion `r : U ⟶ W` along an étale morphism `θ : T ⟶ Z` of
 Noetherian algebraic spaces.  The base change `j ≫ q : X₁ ⟶ T` of `g` and its factorization are
 pulled back to `Y₁ = Y ×_Z T`; the spaces of the diagram are quasi-compact and quasi-separated, and
 the base change `r₁ ≫ i ≫ p : U₁ ⟶ Y₁` of `r ≫ f` has finite Tor-dimension. -/
-theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g)
+theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (sqθ : IsPullback θX (j ≫ q) g θ) (hgp : Space.IsProper B S hS g.hom)
-    (hθ : Space.IsEtale B S hS θ.hom) (hTN : Space.IsNoetherian B S hS hZ T.1)
-    (hZN : Space.IsNoetherian B S hS hZ Z.1) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+    (hθ : Space.IsEtale B S hS θ.hom) (hTN : Space.IsNoetherian B S hS B.contains_terminal T.1)
+    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
     (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ f)) :
     ∃ (U₁ W₁ Q Y₁ : AlgebraicSpaces B S hS) (r₁ : U₁ ⟶ W₁) (u₁ : W₁ ⟶ X₁) (i : W₁ ⟶ Q)
       (w : Q ⟶ P) (p : Q ⟶ Y₁) (v₁ : Y₁ ⟶ T) (θY : Y₁ ⟶ Y) (θW : W₁ ⟶ W) (θU : U₁ ⟶ U),
       (IsPullback u₁ i j w ∧ IsPullback w p q v₁ ∧ IsPullback v₁ θY θ v ∧
         IsPullback θW (i ≫ p) f θY ∧ IsPullback u₁ θW θX u ∧ IsPullback θU r₁ r θW) ∧
-      (Space.IsNoetherian B S hS hZ Y₁.1 ∧ Space.IsNoetherian B S hS hZ W.1 ∧
-        IsQcqsHom hZ (j ≫ q) ∧ IsQcqsHom hZ θX ∧ IsQcqsHom hZ θW ∧ IsQcqsHom hZ θU) ∧
+      (Space.IsNoetherian B S hS B.contains_terminal Y₁.1 ∧ Space.IsNoetherian B S hS
+        B.contains_terminal W.1 ∧
+        IsQcqsHom (j ≫ q) ∧ IsQcqsHom θX ∧ IsQcqsHom θW ∧ IsQcqsHom θU) ∧
       Space.IsFlat B S hS v₁.hom ∧ Space.IsFlat B S hS θY.hom ∧
         Space.IsOpenImmersion B S hS r₁.hom ∧ HasFiniteTorDimension (r₁ ≫ i ≫ p) := by
   obtain ⟨U₁, W₁, Q, Y₁, r₁, u₁, i, w, p, v₁, θY, θW, θU, sqt, sqb, sqv, sqf, squ, sqU⟩ :=
@@ -119,27 +109,31 @@ theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqs
   have hY₁N := isNoetherian_of_isPullback_of_isEtale sqv hθ hTN hZN hYN
   have hfp : Space.IsProper B S hS f.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
-  have hWN := isNoetherian_of_isProper' hZ f hYN hfp
-  have hW₁N := isNoetherian_of_isProper' hZ (i ≫ p) hY₁N
+  have hWN := isNoetherian_of_isProper' f hYN hfp
+  have hW₁N := isNoetherian_of_isProper' (i ≫ p) hY₁N
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sqf hfp)
-  have hX₁N := isNoetherian_of_isProper' hZ (j ≫ q) hTN
+  have hX₁N := isNoetherian_of_isProper' (j ≫ q) hTN
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sqθ hgp)
   have hθY : Space.IsFlat B S hS θY.hom :=
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sqv (isFlat_of_isEtale B S hS hθ)
-  have hUqc := isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS hZ W.2 U.2 hWN r.hom
+  have hUqc := isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal W.2 U.2
+    hWN r.hom
     (isImmersion_of_isOpenImmersion B S hS hr)
-  have hUN := isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS hZ U.2 W.2 r.hom hr
+  have hUN := isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal U.2
+    W.2 r.hom hr
     hUqc hWN
   have hrft : IsLocallyOfFiniteType B S hS (r ≫ f).hom :=
     isLocallyOfFiniteType_comp B S hS U.2 W.2 Y.2 r.hom f.hom
       (isLocallyOfFiniteType_of_isEtale' B S hS r.hom (isEtale_of_isOpenImmersion B S hS hr))
       hfp.2.1.1
   exact ⟨U₁, W₁, Q, Y₁, r₁, u₁, i, w, p, v₁, θY, θW, θU, ⟨sqt, sqb, sqv, sqf, squ, sqU⟩,
-    ⟨hY₁N, hWN, isQcqsHom_of_qcqs hZ _ hX₁N.1 hX₁N.2.1 hTN.2.1,
-      isQcqsHom_of_qcqs hZ _ hX₁N.1 hX₁N.2.1 hg.srcQs,
-      isQcqsHom_of_qcqs hZ _ hW₁N.1 hW₁N.2.1 hWN.2.1,
-      isQcqsHom_of_qcqs hZ _ (isQuasiCompactSpace_of_isPullback hZ sqU hUN.1 hWN.2.1 hW₁N.1)
-        (isAbsolutelyQuasiSeparated_of_isPullback hZ sqU hUN.2.1 hW₁N.2.1) hUN.2.1⟩,
+    ⟨hY₁N, hWN, isQcqsHom_of_qcqs _ hX₁N.1 hX₁N.2.1 hTN.2.1,
+      isQcqsHom_of_qcqs _ hX₁N.1 hX₁N.2.1 hg.srcQs,
+      isQcqsHom_of_qcqs _ hW₁N.1 hW₁N.2.1 hWN.2.1,
+      isQcqsHom_of_qcqs _ (isQuasiCompactSpace_of_isPullback B.contains_terminal sqU hUN.1 hWN.2.1
+        hW₁N.1)
+        (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sqU hUN.2.1 hW₁N.2.1)
+          hUN.2.1⟩,
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sqv.flip hvf, hθY,
     isOpenImmersion_of_isPullback B S hS sqU hr,
     hasFiniteTorDimension_of_isPullback_of_isFlat (sqU.paste_vert sqf) hθY hYN hrft hrf⟩
@@ -149,7 +143,7 @@ the inverse images to `U` and to `U₁`. -/
 def pushQcCompPullQcPullQcIso {G : (AlgebraicSpace.Dqc Z).FullSubcategory ⥤
     (AlgebraicSpace.Dqc X).FullSubcategory}
     {G₁ : (AlgebraicSpace.Dqc T).FullSubcategory ⥤ (AlgebraicSpace.Dqc X₁).FullSubcategory}
-    (hθq : IsQcqsHom hZ θ) (hθX : IsQcqsHom hZ θX) (hθW : IsQcqsHom hZ θW) (hθU : IsQcqsHom hZ θU)
+    (hθq : IsQcqsHom θ) (hθX : IsQcqsHom θX) (hθW : IsQcqsHom θW) (hθU : IsQcqsHom θU)
     (e : pushQc θ hθq.qc hθq.qs ⋙ G ≅ G₁ ⋙ pushQc θX hθX.qc hθX.qs)
     (squ : IsPullback u₁ θW θX u) (sqU : IsPullback θU r₁ r θW)
     (hu : Space.IsFlat B S hS u.hom) (hr : Space.IsFlat B S hS r.hom) :
@@ -168,23 +162,24 @@ def pushQcCompPullQcPullQcIso {G : (AlgebraicSpace.Dqc Z).FullSubcategory ⥤
 /-- For a quasi-affine morphism `k`, the direct image `Rk_*` detects zero objects of `D_qc`
 ([GL26, Lemma 3.2]). -/
 theorem isZero_pushQc_obj_iff_of_isQuasiAffineHom {V V' : AlgebraicSpaces B S hS} (k : V ⟶ V')
-    (hk : IsQcqsHom hZ k) (hka : AlgebraicSpace.IsQuasiAffineHom k)
+    (hk : IsQcqsHom k) (hka : AlgebraicSpace.IsQuasiAffineHom k)
     (N : (AlgebraicSpace.Dqc V).FullSubcategory) :
     IsZero ((pushQc k hk.qc hk.qs).obj N) ↔ IsZero N := by
   refine ⟨fun h ↦ ?_, fun h ↦ IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _
     (isZero_push_obj k ((ObjectProperty.ι _).map_isZero h))⟩
   have h' : IsZero ((push k).obj N.obj) := (ObjectProperty.ι _).map_isZero h
   exact IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) N
-    (AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom hZ k hka hk.srcQc hk.srcQs hk.tgtQs _
+    (AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom k hka hk.srcQc hk.srcQs hk.tgtQs _
       N.property h')
 
 end Cube
 
-variable (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g) (hgp : Space.IsProper B S hS g.hom)
-  (hZN : Space.IsNoetherian B S hS hZ Z.1) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+variable (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
+  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
   (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
-  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS hZ T.1)
-  (hθ : Space.IsEtale B S hS θ.hom) (hθq : IsQcqsHom hZ θ) (sqθ : IsPullback θX (j ≫ q) g θ)
+  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS B.contains_terminal T.1)
+  (hθ : Space.IsEtale B S hS θ.hom) (hθq : IsQcqsHom θ) (sqθ : IsPullback θX (j ≫ q) g θ)
   (hj : Space.IsClosedImmersion B S hS j.hom) (hqp : Space.IsProper B S hS q.hom)
   (hqs : Space.IsSmooth B S hS q.hom)
 
@@ -213,7 +208,7 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_pushQc
   obtain ⟨U₁, W₁, Q, Y₁, r₁, u₁, i, w, p, v₁, θY, θW, θU, ⟨sqt, sqb, sqv, sqf, squ, sqU⟩,
     ⟨hY₁N, hWN, hjq, -, hθW, hθU⟩, hv₁, hθY, hr₁, hrf₁⟩ :=
     exists_isPullback_cube_of_isEtale sq hg sqθ hgp hθ hTN hZN hYN hvf hr hrf
-  have h₁ := isIso_pullQc_map_upperTimesBaseChange_app_of_isSmooth hZ sqt sqb hjq hj hqp hqs hTN
+  have h₁ := isIso_pullQc_map_upperTimesBaseChange_app_of_isSmooth sqt sqb hjq hj hqp hqs hTN
     hY₁N hv₁ hr₁ hrf₁ M
   refine (isIso_map_upperTimesBaseChange_app_pushQc_iff_of_isQcqsHom (pullQc r) sq
     (sqt.paste_vert sqb) sqθ sqf sqv squ ⟨hWN.1, hWN.2.1⟩ ⟨hYN.1, hYN.2.1⟩ ⟨hZN.1, hZN.2.1⟩
@@ -240,7 +235,7 @@ theorem preservesCoproducts_pushQc_comp_upperTimes_comp_pullQc_comp_pullQc (J : 
   obtain ⟨U₁, W₁, Q, Y₁, r₁, u₁, i, w, p, v₁, θY, θW, θU, ⟨sqt, sqb, -, -, squ, sqU⟩,
     ⟨hY₁N, -, hjq, hθX, hθW, hθU⟩, hv₁, -, hr₁, hrf₁⟩ :=
     exists_isPullback_cube_of_isEtale sq hg sqθ hgp hθ hTN hZN hYN hvf hr hrf
-  have := preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_of_isSmooth hZ sqt sqb hjq hj hqp
+  have := preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_of_isSmooth sqt sqb hjq hj hqp
     hqs hTN hY₁N hv₁ hr₁ hrf₁ J
   have : PreservesColimitsOfShape (Discrete J) (pushQc θU hθU.qc hθU.qs) :=
     preservesCoproducts_quasicoherentDerivedPushforward B S hS θU hθU.qc hθU.qs J
@@ -266,7 +261,7 @@ its images under the direct image to `U`, which detects zero objects since `θ` 
 @[paper Nee23 "6.7" "proof, (iii)"]
 theorem isZero_pullQc_pullQc_upperTimes_pushQc_iff {n : ℕ} {T : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {θ : representedSpace T ⟶ Z}
-    (hθ : Space.IsEtale B S hS θ.hom) (hθq : IsQcqsHom hZ θ)
+    (hθ : Space.IsEtale B S hS θ.hom) (hθq : IsQcqsHom θ)
     {j : X₁ ⟶ representedSpace (projectiveSpaceSite n T)}
     (sqθ : IsPullback θX (j ≫ representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) g θ)
     (hj : Space.IsClosedImmersion B S hS j.hom)
@@ -275,8 +270,9 @@ theorem isZero_pullQc_pullQc_upperTimes_pushQc_iff {n : ℕ} {T : BigFppfOver B 
       ((pushQc θ hθq.qc hθq.qs).obj M)))) ↔
     IsZero ((pullQc r).obj ((pullQc u).obj ((pullQc g).obj
       ((pushQc θ hθq.qc hθq.qs).obj M)))) := by
-  have hTN : Space.IsNoetherian B S hS hZ (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ (representedSpace T).2 Z.2 θ.hom hθ
+  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+      θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have hq := isSmooth_isProper_projectiveSpaceSiteHom n T
   set q := representedSpaceMap B S hS (projectiveSpaceSiteHom n T)
@@ -293,7 +289,7 @@ theorem isZero_pullQc_pullQc_upperTimes_pushQc_iff {n : ℕ} {T : BigFppfOver B 
         (AlgebraicSpaces.isPullback_hom B S hS squ)
         (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
           (AlgebraicSpaces.isPullback_hom B S hS sqθ.flip)
-          (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hZN.2.1 T inferInstance θ)))
+          (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZN.2.1 T inferInstance θ)))
   let e₁ := pushQcCompPullQcPullQcIso hθq hθX hθW hθU
     (pushQcUpperTimesIso sqθ hg hjq hθq.qc hθq.qs hθX.qc hθX.qs hθf) squ sqU huf hrfl
   let e₂ := pushQcCompPullQcPullQcIso hθq hθX hθW hθU
@@ -302,7 +298,7 @@ theorem isZero_pullQc_pullQc_upperTimes_pushQc_iff {n : ℕ} {T : BigFppfOver B 
     (isZero_pushQc_obj_iff_of_isQuasiAffineHom θU hθU hθUa _)
   have h₂ := (e₂.app M).isZero_iff.symm.trans
     (isZero_pushQc_obj_iff_of_isQuasiAffineHom θU hθU hθUa _)
-  have h := isZero_pullQc_pullQc_upperTimes_iff_of_projectiveBundle hZ sqt sqb hjq hj hq.2 hq.1 hTN
+  have h := isZero_pullQc_pullQc_upperTimes_iff_of_projectiveBundle sqt sqb hjq hj hq.2 hq.1 hTN
     hY₁N hv₁ hr₁ hrf₁ (θ' := 𝟙 _) (θ := 𝟙 _) (IsPullback.of_horiz_isIso ⟨by simp [q]⟩)
     (isEtale_of_isIso B S hS _)
     (fun x ↦ ⟨x, congrFun (pointsMap_id B S hS _) x⟩) hTN.2.1 M

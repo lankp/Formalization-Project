@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Module.LocalizedModule.Basic
-import Mathlib.RingTheory.Ideal.Maps
+module
+
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
+public import Mathlib.RingTheory.Ideal.Maps
 
 /-!
 # Annihilators of localized modules and of modules of linear maps
@@ -20,6 +22,8 @@ import Mathlib.RingTheory.Ideal.Maps
 
 annihilator, localization, linear map
 -/
+
+public section
 
 variable {R : Type*} [CommRing R]
 

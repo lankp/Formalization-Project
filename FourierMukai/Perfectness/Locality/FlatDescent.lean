@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.DeltaQc
-import FourierMukai.Perfectness.FibreBounds
-import FourierMukai.Perfectness.Locality.Descent
-import FourierMukai.Perfectness.Locality.Etale
-import FourierMukai.Perfectness.Locality.Representatives
-import FourierMukai.RelativelyPerfect.Bounded
+module
+
+public import FourierMukai.Mates.DeltaQc
+public import FourierMukai.Perfectness.FibreBounds
+public import FourierMukai.Perfectness.Locality.Descent
+public import FourierMukai.Perfectness.Locality.Etale
+public import FourierMukai.Perfectness.Locality.Representatives
+public import FourierMukai.RelativelyPerfect.Bounded
 
 /-!
 # Locality of perfectness over algebraic spaces: GL26 Lemmas 3.5, 3.7, 3.8
@@ -26,29 +28,19 @@ Lemmas 3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1).
 
 ## Main results
 
-* `perf_iff_exists_isEtalePresentation_perf_pull`,
-  `perf_iff_forall_isEtalePresentation_perf_pull`: Lemma 3.5, `E` is perfect iff
-  `Ls^*E` is perfect for some (every) étale presentation `s : U ⟶ X`.
 * `perf_of_perf_pull_of_etale_surjective`: Lemma 3.5, second claim.
 * `perf_pull`: Lemma 3.7, first claim, for perfectness (`Lf^*` preserves perfectness); the
   claim for pseudo-coherence is `Perfectness.isPseudoCoherent_pull`.
-* `isPseudoCoherent_iff_isPseudoCoherent_pull`: Lemma 3.7, the Noetherian case, as
-  an equivalence.
 * `isPseudoCoherent_of_pull_of_flat_surjective`: Lemma 3.7, second claim.
-* `exists_dbCoh_pull_iff_forall_dbCoh_pull`: Lemma 3.8.
 * `perf_of_fibreBoundedSome`: Proposition 3.12, (5) ⇒ (1).
 * `perf_of_perf_pull_of_flat_surjective`: Proposition 3.12, last claim.
 
 ## Implementation notes
 
-The AxiomMath theorems used: `AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering`
-(Stacks 08G5, 04LX), `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`
-(Stacks 08H4),
-`AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`
-(Stacks 0DL1),
-`AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective`
-(Stacks 03MQ) and `AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional`
-(Stacks 08JL).
+The other statements of Lemmas 3.5, 3.7 and 3.8 are in `Etale.lean`
+(`perf_iff_exists_isEtalePresentation_perf_pull`, `perf_iff_forall_isEtalePresentation_perf_pull`),
+`Descent.lean` (`isPseudoCoherent_iff_isPseudoCoherent_pull`) and `Representatives.lean`
+(`exists_dbCoh_pull_iff_forall_dbCoh_pull`).
 
 Non-vacuity: `FourierMukai.Examples.nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull`,
 `FourierMukai.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`.
@@ -64,7 +56,7 @@ Non-vacuity: `FourierMukai.Examples.nonVacuity_perf_iff_exists_isEtalePresentati
 perfect complex, pseudo-coherent, étale local, fpqc descent, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -79,9 +71,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-variable {B S hS}
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Lemma 3.5 -/
 
@@ -118,9 +108,7 @@ so is `E` (`Perfectness.isPseudoCoherent_of_isPseudoCoherent_pull`, by Stacks 0D
 
 Source statement: Let $f\colon Y \to X$ be a morphism of algebraic spaces and $E\in D(X)$. [...]
 Additionally, if $E\in D_{\operatorname{qc}}(X)$ and $f$ is flat, surjective and quasi-compact, then
-$E$ is pseudocoherent whenever $\mathbf{L}f^\ast E$ is pseudocoherent.
-
-Here `f : Y ⟶ X` is a morphism of algebraic spaces. -/
+$E$ is pseudocoherent whenever $\mathbf{L}f^\ast E$ is pseudocoherent. -/
 @[paper GL26 "lem:pseudocoherence_affine_faithfully_flat_cover" "(second claim)"]
 theorem isPseudoCoherent_of_pull_of_flat_surjective {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (hqc : IsQuasiCompact B S hS f.hom)
@@ -129,8 +117,6 @@ theorem isPseudoCoherent_of_pull_of_flat_surjective {X Y : AlgebraicSpaces B S h
     AlgebraicSpace.IsPseudoCoherent X E :=
   isPseudoCoherent_of_isPseudoCoherent_pull
     f hf hs hqc E hE h
-
-/-! ### Lemma 3.8 -/
 
 /-! ### Proposition 3.12, (5) ⇒ (1), and its last claim -/
 
@@ -142,7 +128,7 @@ theorem perf_of_fibreBoundedSome {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS X} (hE : Dbqc X E)
     (hpc : AlgebraicSpace.IsPseudoCoherent X E) (h : FibreBoundedSome X E) : AlgebraicSpace.Perf X
       E := by
-  refine perf_of_fibreBounded hXqc hE hpc fun x => ?_
+  refine perf_of_fibreBounded hXqc hE hpc fun x ↦ ?_
   obtain ⟨i, hi, hib⟩ := h x.point
   exact ((exists_dbCoh_pull_iff_forall_dbCoh_pull x.point E hpc).1
     ⟨i, hi, hib,
@@ -165,15 +151,15 @@ Source statement: Lastly, let $f\colon Y \to X$ be a flat surjective morphism of
 algebraic spaces and $E\in D_{\operatorname{qc}}(X)$. If $\mathbf{L}f^\ast E\in
 \operatorname{Perf}(Y)$, then $E\in \operatorname{Perf}(X)$. -/
 @[paper GL26 "prop:perfectness" "(last claim)"]
-theorem perf_of_perf_pull_of_flat_surjective (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y)
+theorem perf_of_perf_pull_of_flat_surjective
+    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y)
     (f : Y ⟶ X) (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (E : D B S hS X)
     (hE : AlgebraicSpace.Dqc X E) (h : AlgebraicSpace.Perf Y ((pull f).obj E)) : AlgebraicSpace.Perf
       X E := by
   have hpcY : AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E) :=
     RingedSite.isPseudoCoherent_of_isPerfect_general _ h
   have hpc : AlgebraicSpace.IsPseudoCoherent X E :=
-    (isPseudoCoherent_iff_isPseudoCoherent_pull hZ hX
+    (isPseudoCoherent_iff_isPseudoCoherent_pull hX
       hY f hf hs E hE).2 hpcY
   have hbY : Dbqc Y ((pull f).obj E) :=
     dbqc_of_iso ((smallEtaleDerivedTensorProduct B S hS Y).unitIso _)
@@ -182,13 +168,13 @@ theorem perf_of_perf_pull_of_flat_surjective (hZ : B.Contains (⊤_ Scheme.{u}))
   have hb : Dbqc X E := RelativelyPerfect.dbqc_of_dbqc_pull
     f hf hs hE hbY
   have hfibY : FibreBounded Y ((pull f).obj E) :=
-    (perf_iff_fibreBounded hZ hY.1 hY.2.1 hbY hpcY).1 h
-  refine perf_of_fibreBoundedSome hX.1 hb hpc fun p => ?_
+    (perf_iff_fibreBounded hY.1 hY.2.1 hbY hpcY).1 h
+  refine perf_of_fibreBoundedSome hX.1 hb hpc fun p ↦ ?_
   obtain ⟨Q, hQ⟩ := hs p
   obtain ⟨q, rfl⟩ := Quot.exists_rep Q
   let q' : Representative X := q.map B S hS Y.1 f.hom
   have hq' : q'.hom = Representative.hom q ≫ f := FieldValuedPoint.toSpace_map X f q
-  exact ⟨q', hQ, dbqc_of_iso (eqToIso (congrArg (fun g => (pull g).obj E) hq') ≪≫
+  exact ⟨q', hQ, dbqc_of_iso (eqToIso (congrArg (fun g ↦ (pull g).obj E) hq') ≪≫
     ((BaseChange.pullComp B S hS (Representative.hom q) f).app E)).symm (hfibY q)⟩
 
 end FourierMukai.Perfectness

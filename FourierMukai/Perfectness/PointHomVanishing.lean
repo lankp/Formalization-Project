@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.Perfect.ResidueFieldHom
-import FourierMukai.Perfectness.AffineRingMaps
-import FourierMukai.Perfectness.Locus.TorAmplitudeAffine
-import FourierMukai.Perfectness.PointHomPull
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+module
+
+public import FourierMukai.ForStacks.Homology.Perfect.ResidueFieldHom
+public import FourierMukai.Perfectness.AffineRingMaps
+public import FourierMukai.Perfectness.Locus.TorAmplitudeAffine
+public import FourierMukai.Perfectness.PointHomPull
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 
 /-!
 # Perfectness detected by `𝐑ℋom(E, Ri_*𝒪)` at the points
@@ -47,7 +49,7 @@ perfect.
 perfect complex, pseudo-coherent, internal Hom, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -66,9 +68,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `X` be a quasi-compact quasi-separated algebraic space and let `E` and `G` be objects of
 `D(𝒪_X)` such that `𝐑ℋom(E, G)` is in `D^b_{qc}(X)`.  Then `Hom(E, G[m]) = 0` for `m ≫ 0`. -/
-theorem exists_subsingleton_hom_shift_of_dbqc_sheafHomObj {hZ : B.Contains (⊤_ Scheme.{u})}
+theorem exists_subsingleton_hom_shift_of_dbqc_sheafHomObj
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E G : D B S hS X}
+    (hXqs : IsQuasiSeparatedSpace X) {E G : D B S hS X}
     (h : Dbqc X (sheafHomObj E G)) :
     ∃ c : ℤ, ∀ m : ℤ, c ≤ m → Subsingleton (E ⟶ G⟦m⟧) := by
   let O := structureDerived X
@@ -140,7 +142,7 @@ theorem nonempty_push_specOverPoint_structureDerived_iso
 ([AJS23, Theorem 2.3], (vi) ⇒ (i)): on an affine scheme `T`, a pseudo-coherent `E ∈ D^b_{qc}(T)`
 with `𝐑ℋom(E, Ri_*𝒪_{Spec k}) ∈ D^b_{qc}(T)` for every representative `i : Spec k ⟶ T` of every
 point is perfect. -/
-theorem perf_of_homPointBounded_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem perf_of_homPointBounded_of_isAffine
     {E : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T)} (hE : Dbqc _ E)
     (hpc : AlgebraicSpace.IsPseudoCoherent _ E) (h : HomPointBounded _ E) : AlgebraicSpace.Perf _
       E := by
@@ -157,7 +159,7 @@ theorem perf_of_homPointBounded_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
   let x := specOverPoint T (contains_spec_residueField T p.asIdeal)
     (algebraMap _ p.asIdeal.ResidueField)
   obtain ⟨n, hn⟩ := exists_subsingleton_hom_shift_of_dbqc_sheafHomObj hT.isQuasiCompactSpace
-    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hZ hT) (h x)
+    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hT) (h x)
   obtain ⟨e⟩ := nonempty_push_specOverPoint_structureDerived_iso T p.asIdeal
   refine ⟨n, fun m hm ↦ ?_⟩
   have : Subsingleton (E ⟶ ((push x.hom).obj (structureDerived x.space))⟦m⟧) := hn m hm
@@ -181,27 +183,27 @@ $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E, \mathbf{R} i_\ast
 \mathcal{O}_{\operatorname{Spec}(k)})\in D^b_{\operatorname{qc}}(X)$ for any $p\in |X|$ and for
 $i\colon \operatorname{Spec}(k) \to X$ that represents $p$, then $E$ is perfect." -/
 @[paper GL26 "lem:61"]
-theorem perf_of_homPointBounded (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem perf_of_homPointBounded {X : AlgebraicSpaces B S hS}
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     {E : D B S hS X} (hE : Dbqc X E) (hpc : AlgebraicSpace.IsPseudoCoherent X E)
     (h : HomPointBounded X E) :
     AlgebraicSpace.Perf X E := by
-  obtain ⟨T, s, hT, hs⟩ := exists_isEtalePresentation hZ X hXqc hXqs
+  obtain ⟨T, s, hT, hs⟩ := exists_isEtalePresentation X hXqc hXqs
   have hU : IsAffineSpace B S hS (AlgebraicGeometry.yonedaSpace B S hS T).1 :=
     isAffineSpace_yoneda B S hS T hT
   exact perf_of_perf_pull_of_etale_surjective s hs.etale hs.surjective E <|
-    perf_of_homPointBounded_of_isAffine T hZ
+    perf_of_homPointBounded_of_isAffine T
       (RelativelyPerfect.dbqc_pull_of_isFlat s (isFlat_of_isEtale B S hS hs.etale) hE)
       (isPseudoCoherent_smallEtaleDerivedModulePullback s E hpc)
-      (homPointBounded_pull_of_isEtale hZ hXqc hXqs s hs.etale hU hpc h)
+      (homPointBounded_pull_of_isEtale hXqc hXqs s hs.etale hU hpc h)
 
 /-- **Proposition 3.12, (8) ⇒ (1)** (`prop:perfectness5` ⇒ `prop:perfectness1`):
 (8) ⇒ (9) and (9) ⇒ (1) (Lemma 3.6). -/
-theorem perf_of_homBounded (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem perf_of_homBounded
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E : D B S hS X} (hE : Dbqc X E)
+    (hXqs : IsQuasiSeparatedSpace X) {E : D B S hS X} (hE : Dbqc X E)
     (hpc : AlgebraicSpace.IsPseudoCoherent X E) (h : HomBounded X E) : AlgebraicSpace.Perf X E :=
-  perf_of_homPointBounded hZ hXqc hXqs hE hpc
-    (FourierMukai.Perfectness.homPointBounded_of_homBounded hZ hXqs h)
+  perf_of_homPointBounded hXqc hXqs hE hpc
+    (FourierMukai.Perfectness.homPointBounded_of_homBounded hXqs h)
 
 end FourierMukai.Perfectness

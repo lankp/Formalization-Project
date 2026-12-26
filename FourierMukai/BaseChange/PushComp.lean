@@ -3,10 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.PullComp
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePushforwardAssoc
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.CompositionUnitConjugate
+module
+
+public import FourierMukai.BaseChange.PullComp
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePushforwardAssoc
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.CompositionUnitConjugate
 
 /-!
 # The canonical isomorphism `R(f ≫ g)_* ≅ Rg_* Rf_*`
@@ -45,7 +46,7 @@ in AxiomMath.
 * [Stacks Project, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry AlgebraicGeometry.Space
 open Stacks.Cohomology.DerivedPushforward Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -154,9 +155,7 @@ theorem pushCompUnit_comp_conjugateEquiv (f : X ⟶ Y) (g : Y ⟶ Z) (K : HtpyMo
       (smallEtaleRingedToposHom B S hS g) (smallEtaleRingedToposHom B S hS (f ≫ g))
       (pushforwardModulesCompTransport B S hS f g) (pullbackModulesCompTransport B S hS f g)
       rfl K
-  have e : (pullComp B S hS f g).hom = (smallEtaleDerivedModulePullbackCompIso B S hS f g).inv := by
-    rw [smallEtaleDerivedModulePullbackCompIso_eq_canonical_iso]; rfl
-  rw [e]
+  rw [pullComp_hom]
   exact h
 
 /-- The isomorphisms `g_* f_* ≅ (f ≫ g)_*` of direct images of complexes of modules are
@@ -215,8 +214,6 @@ def canonicalPushComp (f : X ⟶ Y) (g : Y ⟶ Z) : push (f ≫ g) ≅ push f �
   hom_inv_id := pushCompHom_comp_conjugateEquiv f g
   inv_hom_id := by
     have h := pushCompHom_comp_conjugateEquiv f g
-    have : IsIso (conjugateEquiv ((pullPushAdj g).comp (pullPushAdj f)) (pullPushAdj (f ≫ g))
-      (pullComp B S hS f g).hom) := inferInstance
     exact comp_eq_id_of_isIso h
 
 /-- `c_{f,g}` is characterized by its composite with the unit of `R(f ≫ g)_*`. -/

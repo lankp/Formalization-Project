@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Additive
-import Mathlib.CategoryTheory.Adjunction.Unique
-import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
-import Mathlib.CategoryTheory.Preadditive.Biproducts
-import Mathlib.CategoryTheory.Preadditive.FunctorCategory
-import Mathlib.CategoryTheory.Shift.Adjunction
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+public import Mathlib.CategoryTheory.Preadditive.Biproducts
+public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
+public import Mathlib.CategoryTheory.Shift.Adjunction
 
 /-!
 # The direct sum of two adjunctions
@@ -36,6 +38,8 @@ The direct sums are given as binary bicones in the categories of functors.
 * `CategoryTheory.Adjunction.rightAdjointObjIsoBiprod`: the value of a right adjoint of a direct sum
   of two left adjoints.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory
 
@@ -180,7 +184,6 @@ def biprod (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (hF : bF.IsBilimit)
     { unit := biprodUnit bF bG adj₁ adj₂
       counit := biprodCounit bF bG adj₁ adj₂
       left_triangle := by
-        have := hF.additive_pt
         ext X
         have h := congr_app (IsBilimit.binary_total hF) X
         have h₁ := map_unit_comp_fst (bF := bF) (bG := bG) adj₁ adj₂ X
@@ -194,7 +197,6 @@ def biprod (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (hF : bF.IsBilimit)
       right_triangle := by
         have : G₁.Additive := adj₁.right_adjoint_additive
         have : G₂.Additive := adj₂.right_adjoint_additive
-        have := hG.additive_pt
         ext Y
         have h := congr_app (IsBilimit.binary_total hG) Y
         have h₁ := inl_unit_comp_map (bF := bF) (bG := bG) adj₁ adj₂ Y
@@ -207,7 +209,7 @@ def biprod (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (hF : bF.IsBilimit)
         exact congr_arg (· ≫ _) (biprodUnit_app bF bG adj₁ adj₂ _) }
 
 /-- **The direct sum of two adjunctions that commute with the shifts commutes with the shifts**, if
-the inclusions and projections of the two direct sums do. -/
+the inclusions of the two direct sums do. -/
 theorem commShift_biprod {A : Type*} [AddMonoid A] [HasShift C A] [HasShift D A]
     [∀ a : A, (shiftFunctor C a).Additive] [F₁.CommShift A] [F₂.CommShift A] [G₁.CommShift A]
     [G₂.CommShift A] [bF.pt.CommShift A] [bG.pt.CommShift A] (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂)

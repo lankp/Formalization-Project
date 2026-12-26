@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedTensorPowersPerfect
-import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.DerivedTensorProductGeneral
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedTensorPowersPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.DerivedTensorProductGeneral
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
 
 /-!
 # Perfect and pseudo-coherent objects are closed under the derived tensor product
@@ -35,7 +37,7 @@ the body of `smallEtaleDerivedTensor`), so perfect objects of `D(X)` are closed 
 * [Stacks Project, Tag 09JB](https://stacks.math.columbia.edu/tag/09JB)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

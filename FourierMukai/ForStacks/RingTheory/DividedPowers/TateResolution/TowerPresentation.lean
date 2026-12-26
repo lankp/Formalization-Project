@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.TowerPresentation.Presentation
+module
+
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.TowerPresentation.Presentation
 
 /-!
 # The variables of the presentation given by a mapping property
@@ -23,6 +25,8 @@ the given family.
 
 divided power polynomial algebra, mapping property
 -/
+
+public section
 
 namespace DividedPowers.TateResolution
 

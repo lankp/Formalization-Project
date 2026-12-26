@@ -3,14 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Generators
-import FourierMukai.CategoricalPreliminaries.Triangulated
-import Mathlib.CategoryTheory.Triangulated.Adjunction
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Adjunction.Unique
-import Mathlib.CategoryTheory.ObjectProperty.Equivalence
-import Mathlib.CategoryTheory.Triangulated.Orthogonal
-import FourierMukai.WeakApproximability.CompactAb
+module
+
+public import FourierMukai.CategoricalPreliminaries.Triangulated
+public import FourierMukai.WeakApproximability.CompactAb
+public import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
+public import Mathlib.CategoryTheory.Triangulated.Generators
+public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 
 /-!
 # Lemma 2.5: equivalences of triangulated categories and their compact objects
@@ -47,7 +48,7 @@ trinatural (`Trinatural.ofNatTrans`), isomorphisms on compacts, and their iso-lo
 (`Trinatural.isoLocus_isClosedUnderColimitsOfShape`), hence everything.
 
 Besides the main theorem the file provides, and these are used elsewhere in the
-development: `Trinatural.ofNatTrans`, `NatTrans.isIso_app_of_isColimit`, and the criterion
+development: `Trinatural.ofNatTrans` and the criterion
 `ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective`.
 
 **Compactness and the size of the index type.**  `FactorsFinitely H c` says that every map from `H`
@@ -102,54 +103,6 @@ def ofNatTrans (η : F ⟶ G) [NatTrans.CommShift η ℤ] : Trinatural F G where
 
 end Trinatural
 
-namespace NatTrans
-
-variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
-  {F G : C ⥤ D} (η : F ⟶ G)
-
-/-- If a natural transformation is an isomorphism on every object of a diagram,
-and both functors preserve a colimit of that diagram, then it is an isomorphism
-at the colimit. -/
-lemma isIso_app_of_isColimit {J : Type w} [Category.{w} J] {K : J ⥤ C}
-    {c : Cocone K} (hcF : IsColimit (F.mapCocone c))
-    (hcG : IsColimit (G.mapCocone c)) (hη : ∀ j, IsIso (η.app (K.obj j))) :
-    IsIso (η.app c.pt) := by
-  let t : Cocone (K ⋙ G) :=
-    { pt := F.obj c.pt
-      ι :=
-        { app := fun j => inv (η.app (K.obj j)) ≫ F.map (c.ι.app j)
-          naturality := by
-            intro j j' f
-            dsimp
-            have hnat : G.map (K.map f) ≫ inv (η.app (K.obj j')) =
-                inv (η.app (K.obj j)) ≫ F.map (K.map f) := by
-              apply (IsIso.eq_inv_comp (η.app (K.obj j))).2
-              rw [← Category.assoc, ← η.naturality, Category.assoc,
-                IsIso.hom_inv_id, Category.comp_id]
-            rw [← Category.assoc, hnat, Category.assoc, ← F.map_comp, c.w,
-              Category.comp_id] } }
-  let u : G.obj c.pt ⟶ F.obj c.pt := hcG.desc t
-  have hu (j : J) : G.map (c.ι.app j) ≫ u =
-      inv (η.app (K.obj j)) ≫ F.map (c.ι.app j) := hcG.fac t j
-  have hn (j : J) : F.map (c.ι.app j) ≫ η.app c.pt =
-      η.app (K.obj j) ≫ G.map (c.ι.app j) := by
-    simp
-  have h₁ : u ≫ η.app c.pt = 𝟙 _ := by
-    apply hcG.hom_ext
-    intro j
-    simp only [Functor.mapCocone_ι_app]
-    rw [← Category.assoc, hu, Category.assoc, hn]
-    simp
-  have h₂ : η.app c.pt ≫ u = 𝟙 _ := by
-    apply hcF.hom_ext
-    intro j
-    simp only [Functor.mapCocone_ι_app]
-    rw [← Category.assoc, hn, Category.assoc, hu]
-    simp
-  exact ⟨u, h₂, h₁⟩
-
-end NatTrans
-
 namespace ObjectProperty
 
 variable {C : Type u₁} [Category.{v₁} C]
@@ -170,20 +123,6 @@ lemma IsLocalizingGenerator.mono {P Q : ObjectProperty C}
   intro R hR hRiso hRcolim hQR X
   exact hP R hR hRiso hRcolim (hPQ.trans hQR) X
 
-omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-  [HasShift C ℤ] in
-lemma leftOrthogonal_isClosedUnderColimitsOfShape (R : ObjectProperty C)
-    (J : Type w) [Category.{w} J] :
-    R.leftOrthogonal.IsClosedUnderColimitsOfShape J := by
-  apply ObjectProperty.IsClosedUnderColimitsOfShape.mk'
-  intro X hX
-  obtain ⟨K, hK⟩ := hX
-  intro Z f hZ
-  apply (colimit.isColimit K).hom_ext
-  intro j
-  simp only [comp_zero]
-  exact hK j _ hZ
-
 /-- A localizing generating class detects zero objects. -/
 lemma IsLocalizingGenerator.isZero_of_rightOrthogonal
     {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
@@ -200,28 +139,27 @@ lemma IsLocalizingGenerator.isZero_of_rightOrthogonal
     simpa using (ObjectProperty.le_shift P.rightOrthogonal n Y hY) (f ≫ e.hom) hX
   rw [IsZero.iff_id_eq_zero]
   apply hP R.leftOrthogonal inferInstance inferInstance
-    (fun J => leftOrthogonal_isClosedUnderColimitsOfShape R (Discrete J)) hle Y (𝟙 Y)
-  change ∃ (Z : C) (n : ℤ) (_ : Y ≅ Z⟦n⟧), ObjectProperty.singleton Y Z
+    (fun _ ↦ inferInstance) hle Y (𝟙 Y)
   exact ⟨Y, 0, (shiftFunctorZero C ℤ).symm.app Y, by simp⟩
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [Preadditive C] in
-lemma bijective_postcomp_shift {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
+private lemma bijective_postcomp_shift {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
     {X Y : C} (f : X ⟶ Y)
-    (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) => a ≫ f))
+    (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) ↦ a ≫ f))
     (A : C) (hA : P A) (n : ℤ) :
-    Function.Bijective (fun (a : A ⟶ X⟦n⟧) => a ≫ f⟦n⟧') := by
+    Function.Bijective (fun (a : A ⟶ X⟦n⟧) ↦ a ≫ f⟦n⟧') := by
   let eX : (A⟦-n⟧ ⟶ X) ≃ (A ⟶ X⟦n⟧) :=
     (shiftEquiv C n).symm.toAdjunction.homEquiv A X
   let eY : (A⟦-n⟧ ⟶ Y) ≃ (A ⟶ Y⟦n⟧) :=
     (shiftEquiv C n).symm.toAdjunction.homEquiv A Y
-  let φ := fun (a : A ⟶ X⟦n⟧) => a ≫ f⟦n⟧'
+  let φ := fun (a : A ⟶ X⟦n⟧) ↦ a ≫ f⟦n⟧'
   apply (Function.Bijective.of_comp_iff φ eX.bijective).mp
   have hA' : P (A⟦-n⟧) := ObjectProperty.le_shift P (-n) A hA
-  have hb : Function.Bijective (fun (a : A⟦-n⟧ ⟶ X) => eY (a ≫ f)) :=
+  have hb : Function.Bijective (fun (a : A⟦-n⟧ ⟶ X) ↦ eY (a ≫ f)) :=
     eY.bijective.comp (hf _ hA')
-  have hs (a : A⟦-n⟧ ⟶ X) : eY (a ≫ f) = eX a ≫ f⟦n⟧' := by
-    exact CategoryTheory.Adjunction.homEquiv_naturality_right
+  have hs (a : A⟦-n⟧ ⟶ X) : eY (a ≫ f) = eX a ≫ f⟦n⟧' :=
+    CategoryTheory.Adjunction.homEquiv_naturality_right
       (shiftEquiv C n).symm.toAdjunction a f
   convert hb using 1
   funext a
@@ -234,13 +172,12 @@ receives only zero maps from `P`. -/
 theorem isIso_of_postcomp_bijective_of_detectsZero
     {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
     (hP : ∀ Y : C, P.rightOrthogonal Y → IsZero Y) {X Y : C} (f : X ⟶ Y)
-    (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) => a ≫ f)) :
+    (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) ↦ a ≫ f)) :
     IsIso f := by
   obtain ⟨Z, g, h, hT⟩ := distinguished_cocone_triangle f
   apply (Triangle.isZero₃_iff_isIso₁ _ hT).1
   apply hP
   intro A a hA
-  change A ⟶ Z at a
   have hf₁ := bijective_postcomp_shift f hf A hA (1 : ℤ)
   have ha : a ≫ h = 0 := by
     apply hf₁.1
@@ -258,7 +195,7 @@ postcomposition with it is bijective on maps out of every object of `P`. -/
 theorem isIso_of_localizingGenerator_postcomp_bijective
     {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
     (hP : IsLocalizingGenerator.{w} P) {X Y : C} (f : X ⟶ Y)
-    (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) => a ≫ f)) :
+    (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) ↦ a ≫ f)) :
     IsIso f :=
   isIso_of_postcomp_bijective_of_detectsZero (fun _ hY ↦ hP.isZero_of_rightOrthogonal hY) f hf
 
@@ -286,9 +223,8 @@ lemma isoLocus_isClosedUnderColimitsOfShape (η : Trinatural F G)
   apply ObjectProperty.IsClosedUnderColimitsOfShape.mk'
   intro X hX
   obtain ⟨K, hK⟩ := hX
-  exact NatTrans.isIso_app_of_isColimit η.toNatTrans
-    (isColimitOfPreserves F (colimit.isColimit K))
-    (isColimitOfPreserves G (colimit.isColimit K)) hK
+  have : IsIso (Functor.whiskerLeft K η.toNatTrans) := (NatTrans.isIso_iff_isIso_app _).2 hK
+  exact isIso_app_coconePt_of_preservesColimit K η.toNatTrans _ (colimit.isColimit K)
 
 end Trinatural
 
@@ -307,9 +243,9 @@ cones and `w`-small coproducts.  If the unit is an isomorphism on `P`, the
 counit is an isomorphism on `Q`, and the right adjoint preserves `w`-small
 coproducts, then the adjunction is an adjoint equivalence.
 
-The compactness step of [GL26] is deliberately separated from this theorem: here `P` and `Q` may be
-arbitrary localizing generating classes. -/
-theorem isEquivalence_of_unit_counit_on_localizingGenerators
+Here `P` and `Q` may be arbitrary localizing generating classes; their objects need not be
+compact. -/
+private theorem isEquivalence_of_unit_counit_on_localizingGenerators
     (hP : ObjectProperty.IsLocalizingGenerator.{w} P)
     (hQ : ObjectProperty.IsLocalizingGenerator.{w} Q)
     [∀ (J : Type w), PreservesColimitsOfShape (Discrete J) G]
@@ -317,7 +253,6 @@ theorem isEquivalence_of_unit_counit_on_localizingGenerators
     (hcounit : ∀ Y, Q Y → IsIso (adj.counit.app Y)) : F.IsEquivalence := by
   let := adj.rightAdjointCommShift ℤ
   let := adj.commShift_of_leftAdjoint ℤ
-  let : G.IsTriangulated := adj.isTriangulated_rightAdjoint
   let : adj.IsTriangulated := Adjunction.IsTriangulated.mk' adj
   let := adj.isLeftAdjoint
   let η := Trinatural.ofNatTrans adj.unit
@@ -325,14 +260,13 @@ theorem isEquivalence_of_unit_counit_on_localizingGenerators
   have hη : ∀ X, IsIso (adj.unit.app X) := by
     intro X
     exact hP η.isoLocus inferInstance inferInstance
-      (fun J => Trinatural.isoLocus_isClosedUnderColimitsOfShape η (Discrete J))
+      (fun J ↦ Trinatural.isoLocus_isClosedUnderColimitsOfShape η (Discrete J))
       hunit X
   have hε : ∀ Y, IsIso (adj.counit.app Y) := by
     intro Y
     exact hQ ε.isoLocus inferInstance inferInstance
-      (fun J => Trinatural.isoLocus_isClosedUnderColimitsOfShape ε (Discrete J))
+      (fun J ↦ Trinatural.isoLocus_isClosedUnderColimitsOfShape ε (Discrete J))
       hcounit Y
-  let : ∀ X, IsIso (adj.unit.app X) := hη
   let : ∀ Y, IsIso (adj.counit.app Y) := hε
   exact adj.toEquivalence.isEquivalence_functor
 
@@ -445,9 +379,7 @@ preserves coproducts indexed by types in universe `w`.
 A coproduct in `Type` is a disjoint union, so in any category with a zero object no object
 satisfies it (`FourierMukai.CategoricalPreliminaries.not_isCompact_of_hasZeroObject`,
 `FourierMukai/CategoricalPreliminaries/CompactnessRefutation.lean`). The definition is kept only for
-that refutation and for the comparison
-`FourierMukai.WeakApproximability.isCoproductCompact_iff_relativeFM`
-(`FourierMukai/WeakApproximability/GluedNormalization.lean`).  Compactness in [GL26] and [LP26] is
+that refutation.  Compactness in [GL26] and [LP26] is
 the additive notion `FourierMukai.WeakApproximability.IsCompactAb`
 (`FourierMukai/WeakApproximability/Defs.lean`), used in Lemmas 2.4 and 2.5 below. -/
 def IsCompact (X : C) : Prop :=
@@ -465,14 +397,14 @@ variable {C D : Type u₁} [Category.{v₁} C] [Category.{v₁} D] [Preadditive 
 /-- The object property of compact objects (GL26 §2.1, `T^c`): objects `X` whose additive
 Hom functor `Hom(X, -) : C ⥤ AddCommGrpCat` preserves `Type v₁`-small coproducts
 (`FourierMukai.WeakApproximability.IsCompactAb`), i.e. `⊕ᵢ Hom(X, Eᵢ) ≅ Hom(X, ∐ᵢ Eᵢ)`. -/
-def compactObjects : ObjectProperty C := fun X => IsCompactAb.{v₁} X
+def compactObjects : ObjectProperty C := fun X ↦ IsCompactAb.{v₁} X
 
 instance : (compactObjects (C := C)).IsClosedUnderIsomorphisms where
   of_iso e hX := isCompactAb_of_iso e hX
 
 instance [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] :
     (compactObjects (C := C)).IsStableUnderShift ℤ where
-  isStableUnderShiftBy n := ⟨fun X hX => isCompactAb_shift X n hX⟩
+  isStableUnderShiftBy n := ⟨fun X hX ↦ isCompactAb_shift X n hX⟩
 
 lemma isCompactAb_obj_of_isEquivalence {X : C} (F : C ⥤ D) [F.IsEquivalence] [F.Additive]
     (hX : IsCompactAb.{v₁} X) : IsCompactAb.{v₁} (F.obj X) :=
@@ -480,14 +412,9 @@ lemma isCompactAb_obj_of_isEquivalence {X : C} (F : C ⥤ D) [F.IsEquivalence] [
   (isCompactAb_functor_obj_iff F.asEquivalence X).2 hX
 
 lemma isCompactAb_obj_iff_of_isEquivalence (F : C ⥤ D) [F.IsEquivalence] [F.Additive]
-    (X : C) : IsCompactAb.{v₁} (F.obj X) ↔ IsCompactAb.{v₁} X := by
-  constructor
-  · intro hX
-    have : F.asEquivalence.functor.Additive := ‹F.Additive›
-    have : F.inv.Additive := Equivalence.inverse_additive F.asEquivalence
-    have h := isCompactAb_obj_of_isEquivalence F.inv hX
-    exact isCompactAb_of_iso (F.asEquivalence.unitIso.symm.app X) h
-  · exact isCompactAb_obj_of_isEquivalence F
+    (X : C) : IsCompactAb.{v₁} (F.obj X) ↔ IsCompactAb.{v₁} X :=
+  have : F.asEquivalence.functor.Additive := ‹F.Additive›
+  isCompactAb_functor_obj_iff F.asEquivalence X
 
 lemma compactObjects_inverseImage_eq_of_isEquivalence (F : C ⥤ D) [F.IsEquivalence]
     [F.Additive] :
@@ -606,10 +533,8 @@ theorem isEquivalence_iff_compactRestriction_isEquivalence {F : C ⥤ D} {G : D 
   let hQ := compactObjects_isLocalizingGenerator hS
   constructor
   · intro hF
-    let : F.IsEquivalence := hF
     exact (compactRestrictionEquivalence F).isEquivalence_functor
   · intro h
-    let : (Adjunction.compactRestriction adj).IsEquivalence := h
     exact Adjunction.isEquivalence_of_compactRestriction (adj := adj) hP hQ
 
 end Lemma25
@@ -643,62 +568,38 @@ def FactorsFinitely (H : C) {J : Type w} {X : J → C} (c : Cofan X) : Prop :=
 def FactorsFinitelyOfSize (H : C) : Prop :=
   ∀ (J : Type w) (X : J → C) (c : Cofan X), IsColimit c → FactorsFinitely H c
 
+/-- If every morphism from `H` to a coproduct of the family `f` factors finitely, then the
+`Ab`-valued functor `Hom(H, -)` preserves the coproducts of `f`. -/
+private theorem preservesColimit_abCoyoneda_of_factorsFinitely (H : C) {J : Type v} {f : J → C}
+    (h : ∀ c : Cofan f, IsColimit c → FactorsFinitely H c) :
+    PreservesColimit (Discrete.functor f) (abCoyoneda H) where
+  preserves {c} hc := by
+    classical
+    let g : ∀ j, f j ⟶ c.pt := fun j ↦ c.ι.app (Discrete.mk j)
+    have hc₀ : IsColimit (Cofan.mk c.pt g) :=
+      hc.ofIsoColimit (Cocone.ext (Iso.refl _) (by rintro ⟨j⟩; simp [g]))
+    let d : Cofan (fun j ↦ (abCoyoneda H).obj (f j)) :=
+      Cofan.mk ((abCoyoneda H).obj c.pt) (fun j ↦ (abCoyoneda H).map (g j))
+    have hd : IsColimit d := by
+      refine isColimitCofanOfBijectiveAbCofanSum d
+        ⟨injective_abCofanSum_of_isColimit H g hc₀, fun q ↦ ?_⟩
+      have hq : q ∈ (abCofanSum d).hom.range := by
+        refine (AddSubgroup.closure_le _).2 ?_ (h _ hc₀ q)
+        rintro _ ⟨j, x, rfl⟩
+        exact ⟨DFinsupp.single j x, abCofanSum_single d j x⟩
+      exact hq
+    exact ⟨(Cofan.isColimitMapCoconeEquiv (abCoyoneda H) f c).symm hd⟩
+
 /-- Finite factorization through all `Type v` coproducts gives
 compactness; injectivity of the comparison map is automatic (coproduct
 projections). -/
 theorem isCompactAb_of_factorsFinitelyOfSize (H : C) (h : FactorsFinitelyOfSize.{v} H) :
     IsCompactAb.{v} H := by
   refine (isCompactAb_iff_preservesColimitsOfShape H).2 fun J ↦ ?_
-  classical
-  have : PreservesColimitsOfShape (Discrete J) (abCoyoneda H) := by
-    have : ∀ (f : J → C), PreservesColimit (Discrete.functor f) (abCoyoneda H) :=
-      fun f =>
-        { preserves := fun {c} hc => ⟨by
-            let g : ∀ j, f j ⟶ c.pt := fun j => c.ι.app (Discrete.mk j)
-            let c0 : Cofan f := Cofan.mk c.pt g
-            let e : c0 ≅ c := Cocone.ext (Iso.refl _) (by
-              intro j
-              cases j
-              simp [c0, g])
-            have hc0 : IsColimit c0 := hc.ofIsoColimit e.symm
-            let d : Cofan (fun j => (abCoyoneda H).obj (f j)) :=
-              Cofan.mk ((abCoyoneda H).obj c.pt) (fun j => (abCoyoneda H).map (g j))
-            have hd : IsColimit d := by
-              apply isColimitCofanOfBijectiveAbCofanSum d
-              constructor
-              · intro x y hxy
-                ext j
-                let p : c.pt ⟶ f j := coproductProjection g hc0 j
-                let post : (H ⟶ c.pt) →+ (H ⟶ f j) := ((abCoyoneda H).map p).hom
-                have eval (z : DFinsupp (fun k => H ⟶ f k)) :
-                    (abCofanSum d z) ≫ p = z j := by
-                  have hz := post.map_dfinsuppSumAddHom z (fun k => (d.inj k).hom)
-                  calc
-                    (abCofanSum d z) ≫ p =
-                        post ((DFinsupp.sumAddHom fun k => (d.inj k).hom) z) := rfl
-                    _ = (DFinsupp.sumAddHom fun k => post.comp (d.inj k).hom) z := hz
-                    _ = z j := by
-                      have hfun : (fun k => post.comp (d.inj k).hom) =
-                          Pi.single j (AddMonoidHom.id (H ⟶ f j)) := by
-                        funext k
-                        by_cases hk : k = j
-                        · subst k
-                          ext q
-                          simp [post, p, d]
-                        · ext q
-                          simp [post, p, d, hk]
-                      rw [hfun, DFinsupp.sumAddHom_piSingle]
-                      rfl
-                have hz := congrArg (fun q : H ⟶ c.pt => q ≫ p) hxy
-                rwa [eval x, eval y] at hz
-              · intro q
-                have hq : q ∈ (abCofanSum d).hom.range := by
-                  refine (AddSubgroup.closure_le _).2 ?_ (h J f c0 hc0 q)
-                  rintro _ ⟨j, x, rfl⟩
-                  exact ⟨DFinsupp.single j x, by rw [abCofanSum_single]; rfl⟩
-                exact hq
-            exact (Cofan.isColimitMapCoconeEquiv (abCoyoneda H) f c).symm hd⟩ }
-    exact preservesColimitsOfShape_of_discrete _
+  have (f : J → C) : PreservesColimit (Discrete.functor f) (abCoyoneda H) :=
+    preservesColimit_abCoyoneda_of_factorsFinitely H (h J f)
+  have : PreservesColimitsOfShape (Discrete J) (abCoyoneda H) :=
+    preservesColimitsOfShape_of_discrete _
   exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H)
 
 end General
@@ -714,11 +615,11 @@ theorem small_nonzeroSupport [LocallySmall.{w} C] {J : Type v} {X : J → C}
     Small.{w} {j : J // ¬ IsZero (X j)} := by
   classical
   let T := {j : J // ¬ IsZero (X j)}
-  let e : Set T → (c.pt ⟶ c.pt) := fun S =>
-    Cofan.IsColimit.desc hc fun j =>
+  let e : Set T → (c.pt ⟶ c.pt) := fun S ↦
+    Cofan.IsColimit.desc hc fun j ↦
       if h : ¬ IsZero (X j) then (if (⟨j, h⟩ : T) ∈ S then c.inj j else 0) else 0
   have hc' : IsColimit (Cofan.mk c.pt c.inj) :=
-    hc.ofIsoColimit (Cocone.ext (Iso.refl _) (by rintro ⟨j⟩; simp; rfl))
+    hc.ofIsoColimit (Cocone.ext (Iso.refl _) (fun _ ↦ Category.comp_id _))
   have he : Function.Injective e := by
     intro S S' hSS'
     ext ⟨j, hj⟩
@@ -732,24 +633,39 @@ theorem small_nonzeroSupport [LocallySmall.{w} C] {J : Type v} {X : J → C}
       · simp [hS, hj, p]
       · simp [hS, hj]
     have h := (key S).symm.trans
-      ((congrArg (fun m => c.inj j ≫ m ≫ p) hSS').trans (key S'))
-    have hid : (𝟙 (X j)) ≠ 0 := fun h0 => hj ((IsZero.iff_id_eq_zero _).2 h0)
-    by_cases hS : (⟨j, hj⟩ : T) ∈ S <;> by_cases hS' : (⟨j, hj⟩ : T) ∈ S'
-    · exact iff_of_true hS hS'
-    · rw [ite_eq_left hS, ite_eq_right hS'] at h
-      exact absurd h hid
-    · rw [ite_eq_right hS, ite_eq_left hS'] at h
-      exact absurd h.symm hid
-    · exact iff_of_false hS hS'
+      ((congrArg (fun m ↦ c.inj j ≫ m ≫ p) hSS').trans (key S'))
+    have hid : (𝟙 (X j)) ≠ 0 := fun h0 ↦ hj ((IsZero.iff_id_eq_zero _).2 h0)
+    refine ⟨fun hS ↦ by_contra fun hS' ↦ hid ?_, fun hS' ↦ by_contra fun hS ↦ hid ?_⟩
+    · simpa [hS, hS'] using h
+    · simpa [hS, hS'] using h.symm
   have : Small.{w} (Set T) := small_of_injective he
-  exact small_of_injective (f := fun t : T => ({t} : Set T)) Set.singleton_injective
+  exact small_of_injective (f := fun t : T ↦ ({t} : Set T)) Set.singleton_injective
 
 omit [Preadditive C] in
 /-- Composing a leg with an `eqToHom` along an equality of indices. -/
-lemma eqToHom_comp_inj {J : Type v} {X : J → C} (c : Cofan X) {a b : J} (hab : a = b) :
+private lemma eqToHom_comp_inj {J : Type v} {X : J → C} (c : Cofan X) {a b : J} (hab : a = b) :
     eqToHom (congrArg X hab) ≫ c.inj b = c.inj a := by
   subst hab
   simp
+
+/-- A coproduct is a retract of the coproduct over its nonzero support, indexed by any type `K` in
+bijection with it: the morphism from the coproduct of the nonzero summands has a section. -/
+private theorem exists_comp_desc_nonzeroSupport_eq_id {J : Type v} {X : J → C} {c : Cofan X}
+    (hc : IsColimit c) {K : Type w} (e : {j : J // ¬ IsZero (X j)} ≃ K)
+    [HasCoproduct fun k ↦ X (e.symm k)] :
+    ∃ ψ : c.pt ⟶ ∐ fun k ↦ X (e.symm k),
+      ψ ≫ Sigma.desc (fun k ↦ c.inj (e.symm k).1) = 𝟙 c.pt := by
+  classical
+  have hg (j : J) (hj : ¬ IsZero (X j)) : (e.symm (e ⟨j, hj⟩)).1 = j := by simp
+  refine ⟨Cofan.IsColimit.desc hc fun j ↦
+    if hj : ¬ IsZero (X j) then
+      eqToHom (congrArg X (hg j hj).symm) ≫ Sigma.ι (fun k ↦ X (e.symm k)) (e ⟨j, hj⟩)
+    else 0, Cofan.IsColimit.hom_ext hc _ _ fun j ↦ ?_⟩
+  rw [← Category.assoc, Cofan.IsColimit.fac, Category.comp_id]
+  by_cases hj : ¬ IsZero (X j)
+  · rw [dite_eq_left hj, Category.assoc, Sigma.ι_comp_desc]
+    exact eqToHom_comp_inj c (hg j hj).symm
+  · exact (not_not.1 hj).eq_of_src _ _
 
 /-- **Universe enlargement.**  If Hom sets are `w`-small and `Type w`-indexed
 coproducts exist, finite factorization through all `Type w` coproducts implies
@@ -760,32 +676,18 @@ theorem factorsFinitelyOfSize_enlarge [LocallySmall.{w} C] [HasCoproducts.{w} C]
     (H : C) (h : FactorsFinitelyOfSize.{w} H) : FactorsFinitelyOfSize.{v} H := by
   classical
   intro J X c hc q
-  let T := {j : J // ¬ IsZero (X j)}
-  have : Small.{w} T := small_nonzeroSupport c hc
-  let g : Shrink.{w} T → J := fun k => ((equivShrink T).symm k).1
-  let Y : Shrink.{w} T → C := fun k => X (g k)
-  let φ : ∐ Y ⟶ c.pt := Sigma.desc fun k => c.inj (g k)
-  have hg : ∀ (j : J) (hj : ¬ IsZero (X j)), g (equivShrink T ⟨j, hj⟩) = j := by
-    intro j hj
-    simp [g]
-  let ψ : c.pt ⟶ ∐ Y := Cofan.IsColimit.desc hc fun j =>
-    if hj : ¬ IsZero (X j) then
-      eqToHom (congrArg X (hg j hj).symm) ≫ Sigma.ι Y (equivShrink T ⟨j, hj⟩)
-    else 0
-  have hψφ : ψ ≫ φ = 𝟙 c.pt := by
-    apply Cofan.IsColimit.hom_ext hc
-    intro j
-    rw [← Category.assoc, Cofan.IsColimit.fac, Category.comp_id]
-    by_cases hj : ¬ IsZero (X j)
-    · rw [dite_eq_left hj, Category.assoc, Sigma.ι_comp_desc]
-      exact eqToHom_comp_inj c (hg j hj).symm
-    · exact (not_not.1 hj).eq_of_src _ _
+  have : Small.{w} {j : J // ¬ IsZero (X j)} := small_nonzeroSupport c hc
+  let g : Shrink.{w} {j : J // ¬ IsZero (X j)} → J := fun k ↦ ((equivShrink _).symm k).1
+  let Y : Shrink.{w} {j : J // ¬ IsZero (X j)} → C := fun k ↦ X (g k)
+  let φ : ∐ Y ⟶ c.pt := Sigma.desc fun k ↦ c.inj (g k)
+  obtain ⟨ψ, hψφ⟩ : ∃ ψ : c.pt ⟶ ∐ Y, ψ ≫ φ = 𝟙 c.pt :=
+    exists_comp_desc_nonzeroSupport_eq_id hc (equivShrink _)
   let d : Cofan Y := Cofan.mk (∐ Y) (Sigma.ι Y)
   have hd : IsColimit d := coproductIsCoproduct Y
   let post : (H ⟶ ∐ Y) →+ (H ⟶ c.pt) :=
-    { toFun := fun p => p ≫ φ
+    { toFun := fun p ↦ p ≫ φ
       map_zero' := zero_comp
-      map_add' := fun _ _ => Preadditive.add_comp _ _ _ _ _ _ }
+      map_add' := fun _ _ ↦ Preadditive.add_comp _ _ _ _ _ _ }
   have hq : q = post (q ≫ ψ) := by simp [post, hψφ]
   rw [hq, ← AddSubgroup.mem_comap]
   refine (AddSubgroup.closure_le _).2 ?_ (h _ Y d hd (q ≫ ψ))

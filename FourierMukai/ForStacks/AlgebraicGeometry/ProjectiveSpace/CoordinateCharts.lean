@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Constructions.ProjectiveSpaceCoordinateSquare
-import StacksFrontier.AlgebraicGeometry.ProjectiveSpaceChartRatio.Basic
-import StacksFrontier.AlgebraicGeometry.ProjectiveSpaceModuli.OverBase
+module
+
+public import StacksFrontier.AlgebraicGeometry.Constructions.ProjectiveSpaceCoordinateSquare
+public import StacksFrontier.AlgebraicGeometry.ProjectiveSpaceChartRatio.Basic
+public import StacksFrontier.AlgebraicGeometry.ProjectiveSpaceModuli.OverBase
 
 /-!
 # The coordinates on the standard charts of projective space over a ring
@@ -19,6 +21,8 @@ vanish is affine, and its functions form the polynomial ring over `k` in the rat
 * `AlgebraicGeometry.isAffineOpen_nvCover_projectiveSpaceCoordSection`: the opens are affine.
 * `AlgebraicGeometry.exists_ringEquiv_ratio_projectiveSpaceCoordSection`: their functions.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.AlgebraicGeometry Stacks.AlgebraicGeometry.ProjPolyChart
@@ -74,16 +78,12 @@ theorem isAffineOpen_nvCover_projectiveSpaceCoordSection (i : Fin (n + 1)) :
   rw [← preimage_basicOpen_polynomialComparison]
   exact (Proj.isAffineOpen_basicOpen _ _ (X_mem_one k n i) Nat.one_pos).preimage_of_isIso _
 
-/-- **The functions on the standard charts of `ℙⁿ_k`.** The functions on the open where `T_i` does
-not vanish form the polynomial ring over `k` in the ratios `T_l / T_i`, `l ≠ i`. -/
-theorem exists_ringEquiv_ratio_projectiveSpaceCoordSection (i : Fin (n + 1)) :
-    ∃ e : MvPolynomial (Fin n) Γ(Spec (.of k), ⊤) ≃+*
-        Γ(projectiveSpaceOver n (Spec (.of k)),
-          nvCover (projectiveSpaceCoordSection n (Spec (.of k))) i),
-      (∀ c, e (MvPolynomial.C c) =
-        (projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)).appLE ⊤ _ le_top c) ∧
-      ∀ j, e (MvPolynomial.X j) =
-        ratio (projectiveSpaceCoordSection n (Spec (.of k))) i (i.succAbove j) := by
+/-- Let `x : ℙⁿ_k ⟶ Proj k[T₀, …, Tₙ]` be the morphism defined by the coordinates. The pullback of
+functions from the standard open `T_i ≠ 0` of `Proj` is bijective. -/
+private theorem bijective_chartPullback_projectiveSpaceCoordSection (i : Fin (n + 1)) :
+    Function.Bijective (chartPullback (projectiveSpaceCoordSection n (Spec (.of k)))
+      (generatesStalks_projectiveSpaceCoordSection n (Spec (.of k)))
+        (projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)) i) := by
   let s := projectiveSpaceCoordSection n (Spec (.of k))
   let hs := generatesStalks_projectiveSpaceCoordSection n (Spec (.of k))
   let f := projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)
@@ -98,15 +98,29 @@ theorem exists_ringEquiv_ratio_projectiveSpaceCoordSection (i : Fin (n + 1)) :
     rintro _ rfl h
     rw [← Scheme.Hom.app_eq_appLE]
     exact ConcreteCategory.bijective_of_isIso _
-  have hbij : Function.Bijective (chartPullback s hs f i) :=
-    (key _ (hg ▸ (preimage_basicOpen_polynomialComparison k n i).symm) _).comp
-      ((ConcreteCategory.bijective_of_isIso (Proj.basicOpenIsoAway (polyGrading k n)
-        (MvPolynomial.X i) (X_mem_one k n i) Nat.one_pos).hom).comp (chartEquiv k n i).bijective)
+  exact (key _ (hg ▸ (preimage_basicOpen_polynomialComparison k n i).symm) _).comp
+    ((ConcreteCategory.bijective_of_isIso (Proj.basicOpenIsoAway (polyGrading k n)
+      (MvPolynomial.X i) (X_mem_one k n i) Nat.one_pos).hom).comp (chartEquiv k n i).bijective)
+
+/-- **The functions on the standard charts of `ℙⁿ_k`.** The functions on the open where `T_i` does
+not vanish form the polynomial ring over `k` in the ratios `T_l / T_i`, `l ≠ i`. -/
+theorem exists_ringEquiv_ratio_projectiveSpaceCoordSection (i : Fin (n + 1)) :
+    ∃ e : MvPolynomial (Fin n) Γ(Spec (.of k), ⊤) ≃+*
+        Γ(projectiveSpaceOver n (Spec (.of k)),
+          nvCover (projectiveSpaceCoordSection n (Spec (.of k))) i),
+      (∀ c, e (MvPolynomial.C c) =
+        (projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)).appLE ⊤ _ le_top c) ∧
+      ∀ j, e (MvPolynomial.X j) =
+        ratio (projectiveSpaceCoordSection n (Spec (.of k))) i (i.succAbove j) := by
+  let s := projectiveSpaceCoordSection n (Spec (.of k))
+  let hs := generatesStalks_projectiveSpaceCoordSection n (Spec (.of k))
+  let f := projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k)
   let e₀ : MvPolynomial (Fin n) Γ(Spec (.of k), ⊤) ≃+*
       MvPolynomial {j : Fin (n + 1) // j ≠ i} k :=
     (MvPolynomial.renameEquiv _ (finSuccAboveEquiv i)).toRingEquiv.trans
       (MvPolynomial.mapEquiv _ (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv)
-  refine ⟨e₀.trans (RingEquiv.ofBijective _ hbij), fun c ↦ ?_, fun j ↦ ?_⟩
+  refine ⟨e₀.trans (RingEquiv.ofBijective _
+    (bijective_chartPullback_projectiveSpaceCoordSection k n i)), fun c ↦ ?_, fun j ↦ ?_⟩
   · have h : e₀ (MvPolynomial.C c) = MvPolynomial.C ((Scheme.ΓSpecIso (.of k)).hom c) := by
       simp only [e₀, RingEquiv.trans_apply, AlgEquiv.coe_toRingEquiv,
         MvPolynomial.renameEquiv_apply,

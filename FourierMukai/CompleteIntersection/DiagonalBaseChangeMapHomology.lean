@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeConormal
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeConormal
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The morphism $\mathcal T_{R/A} \to \mathcal T_{R/A'}$ on cohomology in degrees zero and minus one
@@ -26,6 +28,8 @@ $H^{-1}$ ([Lan26l, proof of Lemma 4.4]).
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.4.
 -/
+
+public section
 
 open CategoryTheory
 

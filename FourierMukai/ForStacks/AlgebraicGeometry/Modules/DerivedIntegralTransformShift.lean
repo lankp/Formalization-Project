@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransform
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedProjectionFormula
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransform
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedProjectionFormula
 
 /-!
 # Integral transforms with a fixed kernel, and shifts
@@ -26,6 +28,8 @@ with kernels `K` on `Y'` and $\mathbf Le^*K$ on `Y` commutes with the shifts of 
 * `AlgebraicGeometry.Scheme.Modules.derivedKernelTransformHom_app`: it is the isomorphism of
   `AlgebraicGeometry.Scheme.Modules.derivedIntegralTransformIso`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

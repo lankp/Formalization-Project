@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
-import Mathlib.CategoryTheory.Triangulated.Functor
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
+public import Mathlib.CategoryTheory.Triangulated.Functor
 
 /-!
 # Triangulated functors and the shift by one
@@ -22,6 +24,8 @@ image is formed with `ξ`.
 
 triangulated functor, shift
 -/
+
+public section
 
 namespace CategoryTheory.Functor
 

@@ -3,13 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedPlusAdditive
-import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.Degeneration
-import StacksFrontier.AlgebraicGeometry.AffineCohomologyVanishing.Basic
-import StacksFrontier.AlgebraicGeometry.Cohomology.Cech.AffineVanishing
-import StacksFrontier.AlgebraicGeometry.LeraySectionsCollapse.OverField
-import StacksFrontier.Topology.Sheaves.Cohomology.Leray.Assembled
-import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.VanishingTransfer
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedPlusAdditive
+public import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.Degeneration
+public import StacksFrontier.AlgebraicGeometry.AffineCohomologyVanishing.Basic
+public import StacksFrontier.AlgebraicGeometry.Cohomology.Cech.AffineVanishing
+public import StacksFrontier.AlgebraicGeometry.LeraySectionsCollapse.OverField
+public import StacksFrontier.AlgebraicGeometry.ModuleGlobalSections
+public import StacksFrontier.Topology.Sheaves.Cohomology.Leray.Assembled
+public import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.VanishingTransfer
 
 /-!
 # The Leray spectral sequence when the higher direct images vanish
@@ -33,12 +36,17 @@ affine morphism and a quasi-coherent module.
 ## Implementation notes
 
 The spectral sequence is AxiomMath's `Stacks.Cohomology.LerayCard.leraySpectralSequence`.  The
-derived categories are the standard model.
+derived categories are the standard model.  Here the isomorphisms come from the degeneration of the
+spectral sequence; AxiomMath's `Stacks.Cohomology.AffineComparison.cohomologyIsoPushforward` and
+`AlgebraicGeometry.cohomologyOverFieldPushforwardIsoOfIsZero` give isomorphisms between the same
+modules from the acyclicity of the direct image.
 
 ## References
 
 * [Stacks, Tags 01F2, 01XC, 01XB]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

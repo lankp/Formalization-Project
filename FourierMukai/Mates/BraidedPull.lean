@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.MonoidalPull
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
+module
+
+public import FourierMukai.Mates.MonoidalPull
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
 
 /-!
 # Lemma 2.13, monoidal: `Lf^*` is a symmetric monoidal functor
@@ -15,13 +17,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `FourierMukai/Mates/MonoidalPull.lean` is compatible with the symmetries of `⊗^L`, on `D(𝒪)` and on
 `D_qc`.
 
-## What is proved
+## Main definitions
 
-* `braiding_symmetricD`: the symmetry of `symmetricD X` (`FourierMukai/Mates/Monoidal.lean`) is
-  AxiomMath's commutativity constraint `DerivedTensorProduct.braiding` of `⊗^L`;
 * `pullBraided g : (pull g).Braided` for `monoidalD`, `symmetricD` (Mathlib's `Functor.Braided`:
   a monoidal functor with `μ ≫ F(β) = β ≫ μ`);
 * `pullQcBraided g : (pullQc g).Braided` for `monoidalDqc`, `symmetricDqc`.
+
+## Main results
+
+* `braiding_symmetricD`: the symmetry of `symmetricD X` (`FourierMukai/Mates/Monoidal.lean`) is
+  AxiomMath's commutativity constraint `DerivedTensorProduct.braiding` of `⊗^L`;
 
 ## Implementation notes
 
@@ -30,12 +35,17 @@ The proofs use AxiomMath's
 and `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`: the isomorphism of Stacks
 07A4 is compatible with the commutativity constraints; for `D_qc`, Stacks 08F4 and 08F5.
 
-## Non-vacuity
+### Non-vacuity
 
 `FourierMukai/Mates/NonVacuity.lean`: the functors exist for every morphism of algebraic spaces.
+
+## References
+
+* [GL26] Lemma 2.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08F5, 0FPT.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -81,12 +91,12 @@ def pullBraided (g : X' ⟶ X) :
   letI := symmetricD X
   letI := symmetricD X'
   { pullMonoidal g with
-    braided := fun A A' => by
+    braided := fun A A' ↦ by
       let _ := pullMonoidal g
       have h := AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding g A A'
       rw [← braiding_symmetricD, ← braiding_symmetricD] at h
       have hδ : ∀ K L : D B S hS X, (smallEtaleDerivedPullbackTensorIso g).hom.app (K, L) =
-          Functor.OplaxMonoidal.δ (pull g) K L := fun K L => (pullMonoidal_δ g K L).symm
+          Functor.OplaxMonoidal.δ (pull g) K L := fun K L ↦ (pullMonoidal_δ g K L).symm
       rw [hδ, hδ] at h
       calc Functor.LaxMonoidal.μ (pull g) A A' ≫ (pull g).map (β_ A A').hom
           = Functor.LaxMonoidal.μ (pull g) A A' ≫
@@ -112,7 +122,7 @@ def pullQcBraided (g : X' ⟶ X) :
   haveI := Dqc_isMonoidal X
   haveI := Dqc_isMonoidal X'
   letI := pullBraided g
-  liftBraided (Dqc X) (Dqc X') (pull g) fun E =>
+  liftBraided (Dqc X) (Dqc X') (pull g) fun E ↦
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS g E.obj
     E.property
 
@@ -121,5 +131,13 @@ theorem pullQcBraided_toMonoidal (g : X' ⟶ X) :
     (pullQcBraided g).toMonoidal =
       pullQcMonoidal g :=
   rfl
+
+/-- The symmetry of `symmetricDqc X` is that of `D(𝒪_X)`: on the underlying objects it is the
+commutativity constraint `tensorBraiding` of `⊗^L`. -/
+theorem braiding_symmetricDqc (E M : (Dqc X).FullSubcategory) :
+    letI := monoidalDqc X
+    letI := (symmetricDqc X).toBraidedCategory
+    (β_ E M).hom.hom = ((tensorBraiding X).hom.app E.obj).app M.obj :=
+  braiding_symmetricD E.obj M.obj
 
 end FourierMukai.Mates

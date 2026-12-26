@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.Residual
-import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
+module
+
+public import FourierMukai.AlgebraicSpace.Points.Residual
+public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
 
 /-!
 # Two representatives of one point
@@ -20,11 +22,17 @@ arrows are affine and faithfully flat.  The diagram itself is
 
 ## Main results
 
-* `isQuasiAffineHom_fieldMap`, `isFlatHom_fieldMap`, `isSurjective_fieldMap`: a morphism
-  `Spec ℓ ⟶ Spec k` of field spectra over `X` is quasi-affine (Stacks 09TF), flat and surjective.
+* `isQuasiAffineHom_fieldMap`: a morphism `Spec ℓ ⟶ Spec k` of field spectra over `X` is
+  quasi-affine (Stacks 09TF).  It is flat and surjective by `isFlatHom_fieldMap` and
+  `isSurjective_fieldMap` (`FourierMukai/AlgebraicSpace/Points/Support.lean`).
+
+## References
+
+* [GL26] Theorem 10.13, Lemma 12.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BT, 09TF.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -38,30 +46,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {X : AlgebraicSpaces B S hS}
 
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
-include hZ in
 /-- A morphism `Spec ℓ ⟶ Spec k` of field spectra is quasi-affine: it is a representative of a
 point of the quasi-separated space `Spec k`, hence affine (Stacks 09TF,
 `Representative.isQuasiAffineHom_hom`). -/
 theorem isQuasiAffineHom_fieldMap
     {x r : Representative X} (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) :
     IsQuasiAffineHom (fieldMap a) := by
-  have h := Representative.isQuasiAffineHom_hom (isNoetherianSpace_space hZ x).2.1
+  have h := Representative.isQuasiAffineHom_hom (isNoetherianSpace_space x).2.1
     (ofHom (hk := r.contained) (σ := r.toBase) (fieldMap a))
   rwa [hom_ofHom] at h
-
-/-- A morphism `Spec ℓ ⟶ Spec k` of field spectra is flat (every module over a field is
-flat). -/
-theorem isFlatHom_fieldMap {x r : Representative X}
-    (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) : IsFlatHom (fieldMap a) :=
-  isFlat_yoneda_map B S hS a
-    (flat_of_isField_stalk _ fun _ => isField_stalk_Spec_field x.carrier _)
-
-/-- A morphism `Spec ℓ ⟶ Spec k` of field spectra is surjective on points. -/
-theorem isSurjective_fieldMap {x r : Representative X}
-    (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) :
-    IsSurjective B S hS (fieldMap a).hom :=
-  ptsMap_fieldSpace_surjective (fieldMap a)
 
 end FourierMukai.AlgebraicSpace

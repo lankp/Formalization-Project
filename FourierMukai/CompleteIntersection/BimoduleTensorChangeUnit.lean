@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorChange
-import FourierMukai.CompleteIntersection.ConormalConnectingHomMap
-import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorChange
+public import FourierMukai.CompleteIntersection.ConormalConnectingHomMap
+public import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
 
 /-!
 # The unit of change of rings and the tensor product over the right action
@@ -24,6 +26,8 @@ adjunction between derived extension and restriction of scalars ([Lan26l, proof 
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.6.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.MonoKernel
-import FourierMukai.Openness.CubeComposition
-import FourierMukai.Openness.RepresentativeIndependence
-import FourierMukai.AlgebraicSpace.Points.Residual
-import FourierMukai.Statements.Notions
+module
+
+public import FourierMukai.AlgebraicSpace.Points.Residual
+public import FourierMukai.IntegralTransform.MonoKernel
+public import FourierMukai.Openness.CubeComposition
+public import FourierMukai.Openness.RepresentativeIndependence
+public import FourierMukai.Statements.Notions
 
 /-!
 # GL26 Corollary 12.4: the loci `fm`, `FM` commute with base change
@@ -19,7 +21,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `K ∈ D_qc(Y₁ ×_S Y₂)` be pseudocoherent and relatively perfect over each `Y_i`.  Then
 `t⁻¹(fm(K)) = fm(L(t')^*K)` and `t⁻¹(FM(K)) = FM(L(t')^*K)`.
 
-## What is proved
+## Main results
 
 * `preimage_fmLocus_eq_and_preimage_FMLocus_eq`: **Corollary 12.4**, from Lemma 12.2
   (`Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq`).
@@ -30,7 +32,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `L(t')^*K` at `z` is fully faithful (an equivalence) on `D_qc` iff that of `K` at
   `t ∘ z : Spec k ⟶ S'` is.
 
-## Proof
+## Implementation notes
+
+### Proof
 
 A representative `z : Spec k ⟶ T` of `q` gives the representative `t ∘ z` of `t(q)`
 (`AlgebraicSpace.ofHom`), and the fibre transform of `L(t')^*K` at `z` is identified with that of
@@ -38,12 +42,16 @@ A representative `z : Spec k ⟶ T` of `q` gives the representative `t ∘ z` of
 `q ∈ fm(L(t')^*K)` implies `t(q) ∈ fm(K)`; conversely, if `t(q) ∈ fm(K)` then full faithfulness
 holds at the representative `t ∘ z` of `t(q)` by Lemma 12.2, hence `q ∈ fm(L(t')^*K)`.
 
-## Non-vacuity
+### Non-vacuity
 
 `FourierMukaiExamples/Openness/FibreTransform.lean`.
+
+## References
+
+* [GL26] Corollary 12.4, Lemma 2.8.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -73,7 +81,7 @@ theorem point_ofHom_comp {T S' : AlgebraicSpaces B S hS} (z : Representative T) 
       Function.comp_apply]
   have h₂ : ptsMap z.hom (AlgebraicSpace.tautological hS z.contained z.toBase).point = z.point :=
     (AlgebraicSpace.ptsMap_tautological z.hom).trans
-      (congrArg (fun r : Representative T => r.point) (AlgebraicSpace.ofHom_hom z))
+      (congrArg (fun r : Representative T ↦ r.point) (AlgebraicSpace.ofHom_hom z))
   exact h.symm.trans (h'.trans (congrArg (ptsMap t) h₂))
 
 section Corollary
@@ -94,7 +102,7 @@ theorem mem_locus_baseChangeKernel_iff (equiv : Bool) (K : D B S hS (pullback f�
         (IntegralTransform.fibreTransform f₁ f₂ (AlgebraicSpace.ofHom (z.hom ≫ t)).hom K) :=
   (fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ t z.hom equiv K).trans
     (fFOrEquivOn_fibreTransform_congr f₁ f₂ (AlgebraicSpace.hom_ofHom (z.hom ≫ t)).symm equiv
-      (fun X => Dqc X) K)
+      (fun X ↦ Dqc X) K)
 
 variable {f₁ f₂} in
 /-- For isomorphic kernels `K ≅ K'`, a fibre of `Φ_{K'}` is fully faithful (resp. an equivalence) on
@@ -155,9 +163,9 @@ $K\in D_{qc}(Y_1 \times_{S} Y_2)$ pseudocoherent and relatively perfect over eac
 $t^{-1}(\operatorname{fm}(K)) = \operatorname{fm}(\mathbf{L}(t^\prime)^\ast K)$ and
 $t^{-1}(\operatorname{FM}(K)) = \operatorname{FM}(\mathbf{L}(t^\prime)^\ast K)$." -/
 @[paper GL26 "cor:deform"]
-theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq
     {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) :
@@ -177,13 +185,13 @@ theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq (hZ : B.Contains (⊤_ Schem
     rintro equiv q ⟨x, hx, hxK⟩
     obtain ⟨z, hz⟩ : ∃ z : Representative T, z.Represents q := Quot.exists_rep q
     refine ⟨z, hz, (mem_locus_baseChangeKernel_iff f₁ f₂ t equiv K z).2 ?_⟩
-    exact (fFOrEquivOn_fibreTransform_iff_of_point_eq hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1
+    exact (fFOrEquivOn_fibreTransform_iff_of_point_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1
       h2 equiv x
       (AlgebraicSpace.ofHom (z.hom ≫ t))
       (hx.trans ((congrArg (ptsMap t) hz).symm.trans (point_ofHom_comp z t).symm))).1 hxK
-  exact ⟨Set.Subset.antisymm (fun q hq => key false q hq)
+  exact ⟨Set.Subset.antisymm (fun q hq ↦ key false q hq)
       (fmLocus_baseChangeKernel_subset f₁ f₂ t K),
-    Set.Subset.antisymm (fun q hq => key true q hq)
+    Set.Subset.antisymm (fun q hq ↦ key true q hq)
       (FMLocus_baseChangeKernel_subset f₁ f₂ t K)⟩
 
 end FourierMukai.Openness

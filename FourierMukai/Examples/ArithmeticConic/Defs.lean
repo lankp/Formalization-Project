@@ -3,11 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.Examples.ArithmeticConic.Ring.Defs
-import StacksFrontier.AlgebraicGeometry.Curves.Models.SplitConicModel
-import StacksFrontier.AlgebraicGeometry.Size.Cutoff
-import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.Examples.ArithmeticConic.Ring.Defs
+public import StacksFrontier.AlgebraicGeometry.Curves.Models.SplitConicModel
+public import StacksFrontier.AlgebraicGeometry.Size.Cutoff
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
+public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 
 /-!
 # The conic `xy = 25z²` over `ℤ[√-3]`: definitions
@@ -35,7 +38,7 @@ In AxiomMath's notation `Y` is `Stacks.Models.GenusZero.conicScheme (25 : R)`, w
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry AlgebraicGeometry.Space CategoryTheory Stacks.Models.GenusZero
 open FourierMukai.AlgebraicSpace
@@ -44,10 +47,12 @@ universe u
 
 namespace FourierMukai.Examples.ArithmeticConic
 
-/-- **The conic `Y = Proj (R[x, y, z]/(xy - 25z²))`** over `R = ℤ[√-3]`. -/
+/-- **The conic `Y = Proj (R[x, y, z]/(xy - 25z²))`** over `R = ℤ[√-3]`.  An abbreviation, so that
+the properties of `conicScheme` and of its structure morphism apply. -/
 abbrev conicOverBase : Scheme.{u} := conicScheme (25 : BaseRing.{u})
 
-/-- The structure morphism `f : Y ⟶ Spec R` of the conic. -/
+/-- The structure morphism `f : Y ⟶ Spec R` of the conic.  An abbreviation, so that the properties
+of `conicToSpec`, among them properness, apply. -/
 abbrev conicMap : conicOverBase.{u} ⟶ Spec (.of BaseRing.{u}) := conicToSpec (25 : BaseRing.{u})
 
 variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
@@ -64,13 +69,16 @@ def conicObject : BigFppfOver B _ hR :=
 /-- The structure morphism of the conic, as a morphism of the site over `Spec R`. -/
 def conicSiteHom : conicObject hR ⟶ baseObject hR := Over.homMk ⟨conicMap⟩ (Category.comp_id _)
 
-/-- `Spec R` as an algebraic space over `Spec R`. -/
+/-- `Spec R` as an algebraic space over `Spec R`.  An abbreviation, so that the fibre products of
+schemes, as algebraic spaces, exist for it. -/
 abbrev base : AlgebraicSpaces B _ hR := schemeSpace (baseObject hR)
 
-/-- The conic as an algebraic space over `Spec R`. -/
+/-- The conic as an algebraic space over `Spec R`.  An abbreviation, so that the fibre products of
+schemes, as algebraic spaces, exist for it. -/
 abbrev total : AlgebraicSpaces B _ hR := schemeSpace (conicObject hR)
 
-/-- **The conic bundle `f : Y ⟶ Spec R`**, as a morphism of algebraic spaces. -/
+/-- **The conic bundle `f : Y ⟶ Spec R`**, as a morphism of algebraic spaces.  An abbreviation, so
+that the fibre products along morphisms of schemes exist for it. -/
 abbrev conic : total hR ⟶ base hR := schemeSpaceMap (conicSiteHom hR)
 
 /-- The points of the base, as an algebraic space, are the prime ideals of `R`. -/

@@ -36,7 +36,7 @@ FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.fieldOb
 FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.fieldSpace	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.ofHom	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.ptsMap	-	-
-FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.ptsTopology	-	-
+FourierMukai.AlgebraicSpace.Defs	def	library	FourierMukai.AlgebraicSpace.instTopologicalSpacePts	-	-
 FourierMukai.AlgebraicSpace.DerivedCategory.Defs	def	library	FourierMukai.AlgebraicSpace.D	-	-
 FourierMukai.AlgebraicSpace.DerivedCategory.Defs	def	library	FourierMukai.AlgebraicSpace.DbCoh	-	-
 FourierMukai.AlgebraicSpace.DerivedCategory.Defs	def	library	FourierMukai.AlgebraicSpace.DbCohSupported	-	-
@@ -113,6 +113,7 @@ FourierMukai.AlgebraicSpace.Localization.EssSurj	def	library	FourierMukai.Algebr
 FourierMukai.AlgebraicSpace.Points.Defs	def	library	FourierMukai.AlgebraicSpace.cohomologyDegrees	-	-
 FourierMukai.AlgebraicSpace.Points.Defs	def	library	FourierMukai.AlgebraicSpace.cohomologyStalk	-	-
 FourierMukai.AlgebraicSpace.Points.Defs	def	library	FourierMukai.AlgebraicSpace.supAt	-	-
+FourierMukai.AlgebraicSpace.Points.DerivedNakayama	def	library	FourierMukai.AlgebraicSpace.DerivedNakayama.derivedLocalization	-	-
 FourierMukai.AlgebraicSpace.Points.Support	def	library	FourierMukai.AlgebraicSpace.derivedFibreSupport	-	-
 FourierMukai.AlgebraicSpace.PushforwardShift	def	library	FourierMukai.AlgebraicSpace.instCommShiftPush	-	-
 FourierMukai.AlgebraicSpace.QuasiExcellent.Defs	def	library	FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace	-	-
@@ -312,7 +313,7 @@ FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalP
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.TwoCellData.whiskerRight	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.UnitTransnatural	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.compIso	-	-
-FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.homCategory	-	-
+FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.instCategoryHom	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.idIso	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.instBicategory	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Trans.instCategoryStruct	-	-
@@ -327,7 +328,7 @@ FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalP
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.TriangCat.preadditive	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.TriangCat.pretriangulated	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.Triequivalence	-	-
-FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.homCategory	-	-
+FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.instCategoryHom	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.instBicategory	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.instCategoryStruct	-	-
 FourierMukai.CategoricalPreliminaries.Defs	def	library	FourierMukai.CategoricalPreliminaries.Triang.isoMk	-	-
@@ -1039,7 +1040,7 @@ FourierMukai.ForStacks.CategoryTheory.Triangulated.SequentialPostnikovComparison
 FourierMukai.ForStacks.CategoryTheory.Triangulated.SequentialPostnikovComparison	def	library	CategoryTheory.Triangulated.SequentialPostnikovSystem.fromZero._f	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.SequentialPostnikovComparison	def	library	CategoryTheory.Triangulated.SequentialPostnikovSystem.fromZero.match_1	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Adjunction.mapVerdierQuotient	-	-
-FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.commShiftMapVerdierQuotient	-	-
+FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instCommShiftMapVerdierQuotient	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instCatCommSqMapVerdierQuotient	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instLiftingTrWCompMapVerdierQuotient	-	-
 FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.mapVerdierQuotient	-	-
@@ -1339,7 +1340,6 @@ FourierMukai.Perfectness.Locus.Space	def	library	FourierMukai.Perfectness.perfec
 FourierMukai.Perfectness.Locus.TorAmplitudeAffine	def	library	FourierMukai.Perfectness.HasTorAmplitudeGE	-	-
 FourierMukai.Perfectness.Locus.TorAmplitudeSpace	def	library	FourierMukai.Perfectness.torAmplitudeLocus	-	-
 FourierMukai.Perfectness.RegularLocusRing	def	library	FourierMukai.Perfectness.boundedFinite	-	-
-FourierMukai.Perfectness.RegularLocusRing	def	library	FourierMukai.Perfectness.derivedLocalization	-	-
 FourierMukai.Perfectness.RegularLocusRing	def	library	FourierMukai.Perfectness.perfectComplexes	-	-
 FourierMukai.Perfectness.RegularLocusRing	def	library	FourierMukai.Perfectness.spectrumPerfectLocus	-	-
 FourierMukai.PreferredEquivalence.Basic	def	library	FourierMukai.PreferredEquivalence.PEC	-	-
@@ -1384,7 +1384,7 @@ FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect	def	library	Fouri
 FourierMukai.SingularityCategory.AdjointPair	def	library	FourierMukai.SingularityCategory.symmTransformSg	-	-
 FourierMukai.SingularityCategory.AdjointPair	def	library	FourierMukai.SingularityCategory.transformSg	-	-
 FourierMukai.SingularityCategory.BaseChange	def	library	FourierMukai.SingularityCategory.fibreTransformSg	-	-
-FourierMukai.SingularityCategory.Basic	def	library	FourierMukai.SingularityCategory.commShiftDbCohMap	-	-
+FourierMukai.SingularityCategory.Basic	def	library	FourierMukai.SingularityCategory.instCommShiftDbCohMap	-	-
 FourierMukai.SingularityCategory.Basic	def	library	FourierMukai.SingularityCategory.dsgMap	-	-
 FourierMukai.SingularityCategory.Defs	def	library	FourierMukai.SingularityCategory.Dsg	-	-
 FourierMukai.SingularityCategory.Defs	def	library	FourierMukai.SingularityCategory.IsEquivalenceOnDsg	-	-

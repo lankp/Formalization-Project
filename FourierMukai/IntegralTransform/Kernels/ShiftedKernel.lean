@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.KernelTriangle
-import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShiftComparison
-import FourierMukai.IntegralTransform.Kernels.DiagonalShift
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShiftComparison
+public import FourierMukai.IntegralTransform.Kernels.DiagonalShift
+public import FourierMukai.IntegralTransform.Kernels.KernelTriangle
 
 /-!
 # Transforms with a shifted kernel
@@ -33,14 +35,13 @@ as triangulated functors.
 * [GL26] Lemma 2.25 (`lem:funct_on_kernel`), Example-Claim C.4 (`cmp:ex:unit`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.IntegralTransform
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 

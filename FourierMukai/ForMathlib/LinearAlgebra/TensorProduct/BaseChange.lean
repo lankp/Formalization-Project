@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.TensorProduct.Tower
+module
+
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Induction on the elements of the base change of a submodule
@@ -18,6 +20,8 @@ import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 base change, submodule, tensor product
 -/
+
+public section
 
 open TensorProduct
 

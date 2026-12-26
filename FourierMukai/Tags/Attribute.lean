@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Lean.DocString
-import Lean.Elab.Command
+module
+
+public meta import Lean.DocString
+public meta import Lean.Elab.Command
 
 /-!
 # The `paper` attribute: tags of the results of the sources
@@ -58,6 +60,8 @@ third names a part of the result or a variant of it.  The tag of the result is `
 attribute, tag, cross-reference
 -/
 
+public meta section
+
 open Lean Elab Command
 
 namespace FourierMukai.Tags
@@ -80,14 +84,14 @@ structure PaperTag where
 keeps the imported arrays as they are. -/
 initialize paperTagExt : SimplePersistentEnvExtension PaperTag (Array (Array PaperTag)) ←
   registerSimplePersistentEnvExtension {
-    addImportedFn := fun tags => tags
-    addEntryFn := fun tags _ => tags
+    addImportedFn := fun tags ↦ tags
+    addEntryFn := fun tags _ ↦ tags
   }
 
 /-- Record the tag of the declaration. -/
 def addPaperTag (declName : Name) (key label part : String) : CoreM Unit := do
   if label.isEmpty then throwError "the label of a tag is not empty"
-  if (label ++ part).any (fun c => c == '\t' || c == '\n') || part == "-" then
+  if (label ++ part).any (fun c ↦ c == '\t' || c == '\n') || part == "-" then
     throwError "a tag contains no tab and no line break, and its part is not \"-\""
   modifyEnv (paperTagExt.addEntry · { declName, key, label, part })
 
@@ -99,7 +103,7 @@ syntax (name := paperTag) &"paper" ppSpace ident ppSpace str (ppSpace str)? : at
 initialize registerBuiltinAttribute {
   name := `paperTag
   descr := "Tag a declaration with a result of a source registered in sources.toml."
-  add := fun declName stx _ => do
+  add := fun declName stx _ ↦ do
     match stx with
     | `(attr| paper $key:ident $label:str $[$part:str]?) =>
       addPaperTag declName key.getId.toString label.getString
@@ -115,7 +119,7 @@ def PaperTag.line (t : PaperTag) : String :=
 /-- The tags of the environment, sorted by key, label, part and declaration. -/
 def paperTags (env : Environment) : Array PaperTag :=
   let tags := PersistentEnvExtension.getState paperTagExt env
-  (tags.2.flatten.appendList tags.1).qsort fun a b => a.line < b.line
+  (tags.2.flatten.appendList tags.1).qsort fun a b ↦ a.line < b.line
 
 /-- `#paper_tags` prints the tags of the environment, one per line: key, label, part (`-` when
 there is none) and declaration, separated by tabs.  `#paper_tags GL26` prints those of one
@@ -124,7 +128,7 @@ source.  With `!`, the docstring of each declaration is printed under its tag, e
 elab (name := paperTagsCmd) "#paper_tags" doc:("!")? key:(ppSpace ident)? : command => do
   let env ← getEnv
   let key? := key.map (·.getId.toString)
-  let tags := (paperTags env).filter fun t => key?.all (· == t.key)
+  let tags := (paperTags env).filter fun t ↦ key?.all (· == t.key)
   let mut lines := #[s!"paper tags: {tags.size}"]
   for t in tags do
     lines := lines.push t.line

@@ -16,8 +16,7 @@ import FourierMukaiExamples.BaseChange.BoundedCoherent
 /-!
 # Non-vacuity of the statements of `FourierMukai/Openness/` (GL26 §12)
 
-CLAUDE.md, verification step 5: every hypothesis-carrying notion of `FourierMukai/Openness/` is
-satisfiable.
+Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
 
 * **Lemma 12.2** (`fFOrEquivOn_fibreTransform_iff_of_point_eq`): Setup 2.20 is satisfiable
   (`setup_hypotheses_satisfiable`); the zero kernel lies in `D_qc`, is pseudo-coherent
@@ -79,6 +78,18 @@ satisfiable.
 
 The GL26 results `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom` and
 `FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom` are used by name.
+
+## Main results
+
+* `FourierMukai.Examples.fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity`: non-vacuity of
+  Lemma 12.2: a zero kernel lies in `D_qc(Y₁ ×_{S'} Y₂)`, is pseudo-coherent and is relatively
+  perfect over `Y₁` and over `Y₂`.
+* `FourierMukai.Examples.descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity`: non-vacuity of
+  Proposition 10.11 (1): an identity morphism is quasi-affine, flat and surjective.
+
+## References
+
+* [GL26] Corollary 1.4, Lemma 2.9.
 -/
 
 noncomputable section

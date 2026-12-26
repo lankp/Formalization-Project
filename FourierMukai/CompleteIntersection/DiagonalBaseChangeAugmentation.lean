@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.HypersurfaceTriangle
-import FourierMukai.ForStacks.Algebra.Homology.ProjectiveResolutionAugmentation
-import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.TopSingleProjection
+module
+
+public import FourierMukai.CompleteIntersection.HypersurfaceTriangle
+public import FourierMukai.ForStacks.Algebra.Homology.ProjectiveResolutionAugmentation
+public import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.TopSingleProjection
 
 /-!
 # The augmentation $\mathcal T_{R/A} \to R$
@@ -30,6 +32,8 @@ $\mathcal T_{R/A} \to R$ of `D(R ⊗[k] R)` that induces the isomorphism $H^0(\m
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3, Lemma 4.5.
 -/
+
+@[expose] public section
 
 open CategoryTheory Pretriangulated
 

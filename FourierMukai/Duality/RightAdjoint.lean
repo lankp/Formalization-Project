@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.DualSupport
-import FourierMukai.Duality.DualizingSupport
-import FourierMukai.Duality.EtaleShriek
-import FourierMukai.Duality.PerfectSerreDuality
-import FourierMukai.Duality.Rho
-import FourierMukai.Duality.ShriekOfRightAdjoint
+module
+
+public import FourierMukai.AlgebraicSpace.Points.DualSupport
+public import FourierMukai.Duality.DualizingSupport
+public import FourierMukai.Duality.EtaleShriek
+public import FourierMukai.Duality.PerfectSerreDuality
+public import FourierMukai.Duality.Rho
+public import FourierMukai.Duality.ShriekOfRightAdjoint
 
 /-!
 # Duality over a field, for any right adjoint of the direct image
@@ -34,7 +36,7 @@ $f^!\mathcal{O}_{\operatorname{Spec}(k)}$ hold for $R(\mathcal{O}_{\operatorname
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, 2.4 to 2.8.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -49,6 +51,7 @@ namespace FourierMukai.Duality
 
 open FourierMukai.IntegralTransform
 open FourierMukai.AlgebraicSpace
+open FourierMukai.SingularityCategory (perfDbCoh)
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -56,8 +59,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- For a proper morphism `f` to a Noetherian algebraic space, the functor $f^!$ of the
 compactification $f = f \circ \mathrm{id}$ is isomorphic to every right adjoint of
 $\mathbf{R}f_*$ on $D_{qc}$. -/
-theorem nonempty_upperShriek_ofProper_iso {hZ : B.Contains (⊤_ Scheme.{u})} {f : X ⟶ Y}
-    (hf : IsProperHom f) (hY : IsNoetherianSpace hZ Y) {hqc : IsQuasiCompact B S hS f.hom}
+theorem nonempty_upperShriek_ofProper_iso {f : X ⟶ Y}
+    (hf : IsProperHom f) (hY : IsNoetherianSpace Y) {hqc : IsQuasiCompact B S hS f.hom}
     {hqs : IsQuasiSeparated B S hS f.hom}
     {R : (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adj : pushQc f hqc hqs ⊣ R) :
     Nonempty (upperShriek (Compactification.ofProper f hf) hY.1 hY.2.1 ≅ R) :=
@@ -82,7 +85,7 @@ include adj
 /-- $f^!\mathcal{O}_{\operatorname{Spec}(k)} \cong R(\mathcal{O}_{\operatorname{Spec}(k)})$ for
 every right adjoint `R` of $\mathbf{R}f_*$ on $D_{qc}$. -/
 theorem nonempty_upperShriek_structureQcObj_iso_of_adjunction :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     Nonempty (((upperShriek (Compactification.ofProper f hf) hk'.1 hk'.2.1).obj
       (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj ≅
         (R.obj (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj) := by

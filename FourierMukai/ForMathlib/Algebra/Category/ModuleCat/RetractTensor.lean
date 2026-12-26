@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-import Mathlib.Algebra.Homology.Additive
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Homology.Additive
 
 /-!
 # Tensor products over a ring with two sections
@@ -27,6 +29,8 @@ inner tensor product and `S` acts through `i` on the outer one, is `N`.  The exa
 
 * `ModuleCat.retractTensorIso_hom_app_tmulOne`: it sends `1 ⊗ (1 ⊗ m)` to `m`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

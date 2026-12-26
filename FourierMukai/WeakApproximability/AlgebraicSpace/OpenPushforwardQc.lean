@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+module
+
+public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 
 /-!
 # LP26 Lemma 5.7 as printed: `Rj_* : D_qc(U) ⥤ D_qc(X)` and its restrictions
@@ -41,9 +43,14 @@ in `D_qc(X)`, being fully faithful, reflects them.  `|X| ∖ V` is `(j '' V)ᶜ`
 image of `V` under the points map of `j`.
 
 The `D(𝒪)` forms (`push_of_isOpenImmersion`, `push_of_isOpenImmersion_supported`) are variants.
+
+## References
+
+* [LP26] Lemma 5.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F3, 08FA, 08FB.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -76,7 +83,7 @@ def pushQcSupported
   (quasicoherentDerivedSupportedOn X _).lift
     ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙
       pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
-    fun E => (push_dqcSupported j hj hjqc V hV
+    fun E ↦ (push_dqcSupported j hj hjqc V hV
       ⟨E.obj.property, E.property⟩).2
 
 /-- **Lemma 5.7** (`lem:qcqs_open_pushforward`).  Let `j : U ⟶ X` be a quasi-compact open
@@ -119,11 +126,11 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
     push_of_isOpenImmersion j
       hj hjqc hX
   have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (pushQc j hjqc hjqs) :=
-    fun I => AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward B S hS j
+    fun I ↦ AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward B S hS j
       hjqc
       hjqs I
-  refine ⟨⟨hcop, r, hr, fun E h0 => hb E.obj E.property h0⟩, fun V hV => ⟨fun I => ?_,
-    r, hr, fun E h0 => hb E.obj.obj E.obj.property h0⟩⟩
+  refine ⟨⟨hcop, r, hr, fun E h0 ↦ hb E.obj E.property h0⟩, fun V hV ↦ ⟨fun I ↦ ?_,
+    r, hr, fun E h0 ↦ hb E.obj.obj E.obj.property h0⟩⟩
   have := (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS)
     U.1 U.2
   have := AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn U Vᶜ

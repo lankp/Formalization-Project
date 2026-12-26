@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeLift
-import StacksFrontier.Algebra.DifferentialGraded.Module.HomComplexExtGeneral
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeLift
+public import StacksFrontier.Algebra.DifferentialGraded.Module.HomComplexExtGeneral
 
 /-!
 # Homomorphisms out of a semi-free module and quasi-isomorphisms
@@ -41,6 +43,8 @@ the long exact sequence of `Hom(F, -)` for the triangle of the cone gives the bi
 
 differential graded module, semi-free, homotopy category, quasi-isomorphism, mapping cone
 -/
+
+public section
 
 universe u v w
 

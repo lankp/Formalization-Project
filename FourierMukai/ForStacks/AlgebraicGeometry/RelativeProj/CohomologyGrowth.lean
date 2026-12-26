@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.LerayDegeneration
-import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyGrowth
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.DegreePushforward
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.ModuleSheafCoherent
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.ModuleSheafTwist
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.RelativelyAmple
-import StacksFrontier.AlgebraicGeometry.AmpleTwistAcyclicity.Basic
-import StacksFrontier.AlgebraicGeometry.RelativeProj.Projective
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.LerayDegeneration
+public import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyGrowth
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.DegreePushforward
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.ModuleSheafCoherent
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.ModuleSheafTwist
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.RelativelyAmple
+public import StacksFrontier.AlgebraicGeometry.AmpleTwistAcyclicity.Basic
+public import StacksFrontier.AlgebraicGeometry.RelativeProj.Projective
 
 /-!
 # Growth of the cohomology of the pieces of a graded module
@@ -40,6 +42,8 @@ The derived categories are the standard model.
 
 graded module, relative Proj, polynomial growth
 -/
+
+public section
 
 open CategoryTheory Opposite TopologicalSpace Filter Asymptotics
 open Stacks.RelativeProj Stacks.RelativeProj.Situation

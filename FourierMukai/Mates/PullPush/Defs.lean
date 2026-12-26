@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.PushforwardShift
-import Mathlib.CategoryTheory.Adjunction.Mates
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionCanonical
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.PushforwardShift
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionCanonical
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
 
 /-!
 # The definitions of the adjoint pair `(^*, _*)` on `D_qc`
@@ -47,7 +49,7 @@ conjugate.
 * [Stacks] The Stacks Project, Tags 07A6, 0D6D and 0D6E.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -61,26 +63,29 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- An algebraic space is **quasi-compact and quasi-separated** (GL26 §2.2): quasi-compact
 (Stacks 03E2) and quasi-separated over `ℤ` (Stacks 03BS). -/
-def IsQcqs : ObjectProperty (AlgebraicSpaces B S hS) := fun X =>
-  IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1
+def IsQcqs : ObjectProperty (AlgebraicSpaces B S hS) := fun X ↦
+  IsQuasiCompactSpace B S hS X.1 ∧ IsQuasiSeparatedSpace X
 
 variable (B S hS) in
 /-- **`Sp`** (GL26 Lemma 2.13): the category of quasi-compact quasi-separated algebraic spaces
-over the base scheme `S`, a full subcategory of AxiomMath's `AlgebraicSpaces B S hS`. -/
-abbrev Sp : Type (u + 1) := (IsQcqs (B := B) (S := S) (hS := hS) hZ).FullSubcategory
+over the base scheme `S`, a full subcategory of AxiomMath's `AlgebraicSpaces B S hS`.  An
+abbreviation, so that the category structure of a full subcategory applies. -/
+abbrev Sp : Type (u + 1) := (IsQcqs (B := B) (S := S) (hS := hS)).FullSubcategory
 
-variable {hZ} {X Y Z : Sp B S hS hZ}
+variable {X Y Z : Sp B S hS}
 
 /-- The derived direct image `Rf_* : D_qc(X) ⥤ D_qc(Y)` along a morphism `f` of `Sp`, which is
-quasi-compact and quasi-separated (Stacks 073B (1) and 03KR). -/
+quasi-compact and quasi-separated (Stacks 073B (1) and 03KR).  An abbreviation, so that the lax
+monoidal structure of `pushQc` applies. -/
 abbrev pushSp (f : X ⟶ Y) : (Dqc X.obj).FullSubcategory ⥤ (Dqc Y.obj).FullSubcategory :=
   pushQc f.hom
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.obj.2 Y.property.2 X.property.1 f.hom.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.obj.2 X.property.2
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2 Y.property.2
+      X.property.1 f.hom.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.obj.2
+      X.property.2
       f.hom.hom)
 
 /-- The adjunction `Lf^* ⊣ Rf_*` on `D_qc`, for a morphism `f` of `Sp`: its unit and counit are
@@ -99,7 +104,7 @@ def adjQc (f : X ⟶ Y) : pullQc f.hom ⊣ pushSp f where
 
 /-- The isomorphism `L(𝟙)^* ≅ 𝟭` on `D_qc(X)`: its components are those of AxiomMath's canonical
 isomorphism on `D(𝒪_X)`. -/
-def pullIdQc (X : Sp B S hS hZ) : pullQc (𝟙 X : X ⟶ X).hom ≅ 𝟭 (Dqc X.obj).FullSubcategory :=
+def pullIdQc (X : Sp B S hS) : pullQc (𝟙 X : X ⟶ X).hom ≅ 𝟭 (Dqc X.obj).FullSubcategory :=
   let e := (DerivedPullbackComposition.canonical B S hS).idIso X.obj
   NatIso.ofComponents (fun E ↦ ObjectProperty.isoMk _ (e.app E.obj))
     fun φ ↦ ObjectProperty.hom_ext _ (e.hom.naturality φ.hom)
@@ -113,7 +118,7 @@ def pullCompQc (f : X ⟶ Y) (g : Y ⟶ Z) :
     fun φ ↦ ObjectProperty.hom_ext _ (e.hom.naturality φ.hom)
 
 /-- The isomorphism `R(𝟙)_* ≅ 𝟭` on `D_qc(X)`: the conjugate of the inverse of `L(𝟙)^* ≅ 𝟭`. -/
-def pushIdQc (X : Sp B S hS hZ) : pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory :=
+def pushIdQc (X : Sp B S hS) : pushSp (𝟙 X) ≅ 𝟭 (Dqc X.obj).FullSubcategory :=
   (conjugateIsoEquiv Adjunction.id (adjQc (𝟙 X)) (pullIdQc X)).symm
 
 /-- The isomorphism `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*` on `D_qc`: the conjugate of the inverse of

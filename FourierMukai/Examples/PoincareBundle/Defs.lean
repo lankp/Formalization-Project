@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.SchemeModule.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf.Defs
-import FourierMukai.IntegralTransform.Kernels.Defs
-import StacksFrontier.AlgebraicGeometry.Quot.CurveDeformationsSchemes
-import StacksFrontier.AlgebraicGeometry.Size.Cutoff
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.SchemeModule.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf.Defs
+public import FourierMukai.IntegralTransform.Kernels.Defs
+public import StacksFrontier.AlgebraicGeometry.Quot.CurveDeformationsSchemes
+public import StacksFrontier.AlgebraicGeometry.Size.Cutoff
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
 
 /-!
 # The Poincaré bundle and the points of an elliptic curve, on algebraic spaces
@@ -38,7 +40,7 @@ and the sheaf `𝒪_a` of a rational point `a` of `A`.  It holds definitions onl
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Example 5.3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory CartesianMonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -127,7 +129,8 @@ end FiniteType
 variable [GrpObj A] [AlgebraicGeometry.IsAbelianVariety k A]
 
 /-- The Poincaré sheaf `𝒫` of an abelian variety `A` of dimension one, as a complex in degree zero
-on the algebraic space `A ×_k A`. -/
+on the algebraic space `A ×_k A`.  The dimension is not a hypothesis of the definition; the results
+on `𝒫` assume it. -/
 def poincareKernel :
     D B S hS (pullback (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A))) :=
   squareModule hS hk σ A (Stacks.Groupoids.poincareSheaf A)

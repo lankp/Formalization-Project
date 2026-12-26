@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
-import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
-import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
-import Mathlib.CategoryTheory.Functor.OfSequence
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
+public import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
+public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
+public import Mathlib.CategoryTheory.Functor.OfSequence
+public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 
 /-!
 # Split telescopes and sequential colimits of K-projective complexes
@@ -41,9 +44,25 @@ form a triangulated subcategory.  No AB4, AB5, Mittag-Leffler or `lim¹` hypothe
   complexes along degreewise split monomorphisms are K-projective.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 
 noncomputable section
+
+namespace CategoryTheory.Limits
+
+/-- A category with countable coproducts and coequalizers has sequential colimits. -/
+lemma hasColimitsOfShape_nat_of_hasCoproductsOfShape_nat (C : Type*) [Category C]
+    [HasCoequalizers C] [HasCoproductsOfShape ℕ C] : HasColimitsOfShape ℕ C := by
+  have : Infinite (Σ p : ℕ × ℕ, p.1 ⟶ p.2) :=
+    Infinite.of_injective (fun n : ℕ ↦ ⟨(n, n), 𝟙 n⟩) fun _ _ h ↦ congrArg (fun x ↦ x.1.1) h
+  obtain ⟨e⟩ := nonempty_equiv_of_countable (α := ℕ) (β := Σ p : ℕ × ℕ, p.1 ⟶ p.2)
+  have : HasCoproductsOfShape (Σ p : ℕ × ℕ, p.1 ⟶ p.2) C :=
+    hasColimitsOfShape_of_equivalence (Discrete.equivalence e)
+  exact ⟨fun F ↦ hasColimit_of_coequalizer_and_coproduct F⟩
+
+end CategoryTheory.Limits
 
 namespace CategoryTheory.Limits.Telescope
 
@@ -53,8 +72,19 @@ variable {C : Type*} [Category C] [Preadditive C]
 variable [HasCoproductsOfShape ℕ C]
 
 /-- The successor transition in a sequential direct system. -/
-abbrev step (A : ℕ ⥤ C) (n : ℕ) : A.obj n ⟶ A.obj (n + 1) :=
+def step (A : ℕ ⥤ C) (n : ℕ) : A.obj n ⟶ A.obj (n + 1) :=
   A.map (homOfLE (Nat.le_add_right n 1))
+
+omit [Preadditive C] [HasCoproductsOfShape ℕ C] in
+lemma map_homOfLE_eq_step (A : ℕ ⥤ C) (n : ℕ) :
+    A.map (homOfLE (Nat.le_add_right n 1)) = step A n :=
+  rfl
+
+omit [Preadditive C] [HasCoproductsOfShape ℕ C] in
+@[reassoc (attr := simp)]
+lemma step_comp_ι_app (A : ℕ ⥤ C) (c : Cocone A) (n : ℕ) :
+    step A n ≫ c.ι.app (n + 1) = c.ι.app n :=
+  c.w _
 
 /-- The coproduct injection at stage `n`. -/
 abbrev inj (A : ℕ ⥤ C) (n : ℕ) : A.obj n ⟶ ∐ A.obj :=
@@ -95,10 +125,7 @@ lemma difference_desc (A : ℕ ⥤ C) (c : Cocone A) :
   apply Sigma.hom_ext
   intro n
   rw [inj_difference_assoc]
-  simp only [Preadditive.sub_comp, Category.assoc, inj_desc]
-  dsimp only [step]
-  rw [c.w]
-  simp
+  simp only [Preadditive.sub_comp, Category.assoc, inj_desc, step_comp_ι_app, sub_self, comp_zero]
 
 /-- The telescope short complex attached to a cocone on a sequential system. -/
 def shortComplex (A : ℕ ⥤ C) (c : Cocone A) :
@@ -135,7 +162,7 @@ lemma step_sectionComponent (A : ℕ ⥤ C) (q : ∀ n, A.obj (n + 1) ⟶ A.obj 
 def sectionCocone (A : ℕ ⥤ C) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n)
     (hq : ∀ n, step A n ≫ q n = 𝟙 _) : Cocone A :=
   Cocone.mk (∐ A.obj) (NatTrans.ofSequence (sectionComponent A q) (fun n ↦ by
-    simpa using step_sectionComponent A q hq n))
+    simpa [map_homOfLE_eq_step] using step_sectionComponent A q hq n))
 
 /-- The section of the canonical map from the telescope to the colimit. -/
 def section_ (A : ℕ ⥤ C) (c : Cocone A) (hc : IsColimit c)
@@ -226,15 +253,21 @@ namespace CochainComplex.Telescope
 variable {E : Type*} [Category E] [Abelian E]
 variable [HasCoproductsOfShape ℕ E]
 
-/-- The sequential system of terms in a fixed cochain degree. -/
-abbrev stages (P : ℕ ⥤ CochainComplex E ℤ) (i : ℤ) : ℕ ⥤ E where
-  obj n := (P.obj n).X i
-  map f := (P.map f).f i
-  map_id _ := by simp
-  map_comp _ _ := by simp
+/-- The sequential system of terms in a fixed cochain degree.  An abbreviation, so that the lemmas
+on a composite with `HomologicalComplex.eval` apply. -/
+abbrev stages (P : ℕ ⥤ CochainComplex E ℤ) (i : ℤ) : ℕ ⥤ E :=
+  P ⋙ HomologicalComplex.eval E (.up ℤ) i
+
+omit [HasCoproductsOfShape ℕ E] in
+/-- The successor transition of the terms in degree `i` is the term in degree `i` of the successor
+transition. -/
+lemma step_stages (P : ℕ ⥤ CochainComplex E ℤ) (i : ℤ) (n : ℕ) :
+    Limits.Telescope.step (stages P i) n = (Limits.Telescope.step P n).f i :=
+  rfl
 
 /-- The explicit countable coproduct of a sequence of cochain complexes,
-with terms literally given by `Sigma` coproducts. -/
+with terms literally given by `Sigma` coproducts.  An abbreviation, so that a map out of such a
+coproduct composes with the differentials in rewriting. -/
 abbrev coproduct (P : ℕ ⥤ CochainComplex E ℤ) : CochainComplex E ℤ where
   X i := ∐ (stages P i).obj
   d i j := Sigma.desc (fun n ↦ (P.obj n).d i j ≫
@@ -297,11 +330,8 @@ def shift (P : ℕ ⥤ CochainComplex E ℤ) :
   comm' i j _ := by
     apply Sigma.hom_ext
     intro k
-    rw [Limits.Telescope.inj_shift_assoc]
-    change (Limits.Telescope.step P k).f i ≫
-        Limits.Telescope.inj (stages P i) (k + 1) ≫
-          (coproduct P).d i j = _
-    rw [coproduct_ι_d, coproduct_ι_d_assoc, Limits.Telescope.inj_shift]
+    rw [Limits.Telescope.inj_shift_assoc, coproduct_ι_d, coproduct_ι_d_assoc,
+      Limits.Telescope.inj_shift, step_stages, step_stages]
     simp only [← Category.assoc, (Limits.Telescope.step P k).comm]
 
 /-- The isomorphism between Mathlib's chosen coproduct complex and the native
@@ -319,25 +349,19 @@ lemma isKProjective_coproduct (P : ℕ ⥤ CochainComplex E ℤ)
     (coproduct P).IsKProjective :=
   CochainComplex.isKProjective_of_iso (coproductIso P)
 
-/-- The telescope difference on the coproduct complex. -/
-abbrev difference (P : ℕ ⥤ CochainComplex E ℤ) :
+/-- The telescope difference `1 - shift` on the coproduct complex. -/
+def difference (P : ℕ ⥤ CochainComplex E ℤ) :
     coproduct P ⟶ coproduct P :=
   𝟙 _ - shift P
 
-/-- The cocone on the terms in one fixed cochain degree. -/
-abbrev stageCocone (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) (i : ℤ) :
-    Cocone (stages P i) :=
-  Cocone.mk (c.pt.X i)
-    { app := fun n ↦ (c.ι.app n).f i
-      naturality := fun m n f ↦ by
-        have h := congrArg (fun g : P.obj m ⟶ c.pt ↦ g.f i) (c.ι.naturality f)
-        simpa only [HomologicalComplex.comp_f, Functor.const_obj_map,
-          HomologicalComplex.id_f, Category.comp_id] using h }
+lemma difference_f (P : ℕ ⥤ CochainComplex E ℤ) (i : ℤ) :
+    (difference P).f i = Limits.Telescope.difference (stages P i) :=
+  rfl
 
 /-- The chain-map projection from the coproduct complex to a cocone. -/
-abbrev desc (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) :
+def desc (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) :
     coproduct P ⟶ c.pt where
-  f i := Limits.Telescope.desc (stages P i) (stageCocone P c i)
+  f i := Limits.Telescope.desc (stages P i) ((HomologicalComplex.eval E (.up ℤ) i).mapCocone c)
   comm' i j _ := by
     apply Sigma.hom_ext
     intro n
@@ -345,12 +369,18 @@ abbrev desc (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) :
       Limits.Telescope.inj_desc]
     exact (c.ι.app n).comm i j
 
+lemma desc_f (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) (i : ℤ) :
+    (desc P c).f i =
+      Limits.Telescope.desc (stages P i) ((HomologicalComplex.eval E (.up ℤ) i).mapCocone c) :=
+  rfl
+
 lemma difference_desc (P : ℕ ⥤ CochainComplex E ℤ)
     (c : Cocone P) :
     difference P ≫ desc P c = 0 := by
   apply HomologicalComplex.hom_ext
   intro i
-  exact Limits.Telescope.difference_desc (stages P i) (stageCocone P c i)
+  rw [HomologicalComplex.comp_f, difference_f, desc_f]
+  exact Limits.Telescope.difference_desc (stages P i) _
 
 /-- The telescope short complex of a sequential system of complexes. -/
 def shortComplex (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) :
@@ -359,15 +389,14 @@ def shortComplex (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) :
     (difference_desc P c)
 
 /-- The degreewise splittings of the complex telescope. -/
-def splitting [HasColimitsOfShape ℕ E]
-    (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) (hc : IsColimit c)
+def splitting (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) (hc : IsColimit c)
     (q : ∀ n i, (P.obj (n + 1)).X i ⟶ (P.obj n).X i)
     (hq : ∀ n i, (Limits.Telescope.step P n).f i ≫ q n i = 𝟙 _) (i : ℤ) :
     ((shortComplex P c).map
-      (HomologicalComplex.eval E (.up ℤ) i)).Splitting := by
-  let hc' : IsColimit (stageCocone P c i) :=
-    isColimitOfPreserves (HomologicalComplex.eval E (.up ℤ) i) hc
-  exact Limits.Telescope.splitting (stages P i) (stageCocone P c i) hc' (q · i) (hq · i)
+      (HomologicalComplex.eval E (.up ℤ) i)).Splitting :=
+  haveI := hasColimitsOfShape_nat_of_hasCoproductsOfShape_nat E
+  Limits.Telescope.splitting (stages P i) _
+    (isColimitOfPreserves (HomologicalComplex.eval E (.up ℤ) i) hc) (q · i) (hq · i)
 
 end CochainComplex.Telescope
 
@@ -395,12 +424,9 @@ namespace CochainComplex
 
 variable {E : Type*} [Category E] [Abelian E]
 
-/-- Countable special direct limits of K-projective complexes are K-projective.
-The hypotheses are exactly a sequential colimit, countable coproducts, and
-chosen degreewise retractions of the successor maps. No AB4, AB5,
-Mittag--Leffler, or `lim¹` hypothesis is needed. -/
+/-- Let `P` be a sequence of K-projective complexes whose successor maps have retractions in each
+degree.  Then its colimit is K-projective. -/
 theorem isKProjective_of_isColimit_of_degreewiseSplit [HasCoproductsOfShape ℕ E]
-    [HasColimitsOfShape ℕ E]
     (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) (hc : IsColimit c)
     [∀ n, (P.obj n).IsKProjective]
     (q : ∀ n i, (P.obj (n + 1)).X i ⟶ (P.obj n).X i)
@@ -419,8 +445,7 @@ theorem isKProjective_of_isColimit_of_degreewiseSplit [HasCoproductsOfShape ℕ 
 
 /-- The colimit of a sequential system of K-projective complexes whose successor maps are
 degreewise split monomorphisms is K-projective. -/
-theorem isKProjective_of_isColimit_of_splitMono [HasColimitsOfShape ℕ E]
-    [HasCoproductsOfShape ℕ E]
+theorem isKProjective_of_isColimit_of_splitMono [HasCoproductsOfShape ℕ E]
     (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) (hc : IsColimit c)
     [∀ n, (P.obj n).IsKProjective]
     (s : ∀ n i, SplitMono ((Limits.Telescope.step P n).f i)) :

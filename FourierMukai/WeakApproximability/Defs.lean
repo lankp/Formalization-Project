@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.Algebra.DirectSum.Basic
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.Generator.Basic
-import Mathlib.CategoryTheory.Limits.Presentation
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
-import Mathlib.CategoryTheory.ObjectProperty.Retract
-import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
-import Mathlib.CategoryTheory.Shift.CommShift
-import Mathlib.CategoryTheory.Triangulated.Functor
-import Mathlib.CategoryTheory.Triangulated.Generators
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Algebra.DirectSum.Basic
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Generator.Basic
+public import Mathlib.CategoryTheory.Limits.Presentation
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
+public import Mathlib.CategoryTheory.ObjectProperty.Retract
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
+public import Mathlib.CategoryTheory.Shift.CommShift
+public import Mathlib.CategoryTheory.Triangulated.Functor
+public import Mathlib.CategoryTheory.Triangulated.Generators
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
 
 /-!
 # The definitions of weak approximability that the statements of [LP26] and [GL26] use
@@ -60,7 +62,7 @@ so the two universes differ there.
 
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 * [LP26] P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
-* [Nee24, Definitions 2.6 and 2.9, Remark 2.11]
+* [Nee24, Reminder 2.6, Definition 2.9, Reminder 2.11]
 -/
 
 @[expose] public section
@@ -79,7 +81,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 
 /-- The class `H[a,b]` of [LP26], §2.1.2: objects isomorphic to `H⟦-k⟧` for some integer `k` with
 `a ≤ k ≤ b`. -/
-def shiftInterval (H : C) (a b : ℤ) : ObjectProperty C := fun X =>
+def shiftInterval (H : C) (a b : ℤ) : ObjectProperty C := fun X ↦
   ∃ k : ℤ, a ≤ k ∧ k ≤ b ∧ Nonempty (X ≅ H⟦-k⟧)
 
 /-- The smallest strictly full object property containing `P` and closed under `Type w`-indexed
@@ -103,26 +105,25 @@ def envelope (H : C) (a b : ℤ) : ObjectProperty C :=
 `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)`, `(f_i) ↦ ∑ f_i ≫ ι_i`, is bijective.  For `w = v`, the universe of the
 morphisms, it says that the functor `Hom(K, -)` with values in abelian groups preserves small
 coproducts, which is the compactness of [LP26, §2.1.2]
-(`isCompactAb_iff_preservesColimitsOfShape`).  The comparison with the strictly stronger
-`Type`-valued `IsCoproductCompact` is in `FourierMukai/WeakApproximability/CompactAb.lean`. -/
+(`isCompactAb_iff_preservesColimitsOfShape`). -/
 class IsCompactAb (K : C) : Prop where
   /-- The map from the direct sum of the Hom groups to the maps into the direct sum is bijective. -/
   bijective {I : Type w} [DecidableEq I] (E : I → C) [HasCoproduct E] :
-    Function.Bijective (DirectSum.toAddMonoid fun i => Preadditive.rightComp K (Sigma.ι E i))
+    Function.Bijective (DirectSum.toAddMonoid fun i ↦ Preadditive.rightComp K (Sigma.ι E i))
 
 /-- The strictly full class of objects isomorphic to `H⟦n⟧` for some `n ≥ n₀`.
 This is the generating class occurring in the compactly generated aisle in
 Lemma 3.5. -/
-def shiftTail (H : C) (n₀ : ℤ) : ObjectProperty C := fun X =>
+def shiftTail (H : C) (n₀ : ℤ) : ObjectProperty C := fun X ↦
   ∃ n : ℤ, n₀ ≤ n ∧ Nonempty (X ≅ H⟦n⟧)
 
 /-- The isomorphism-closed image of an object property under the shift by `s`, i.e. LP26's notation
 `P⟦s⟧`. -/
-def shiftImage (P : ObjectProperty C) (s : ℤ) : ObjectProperty C := fun X =>
+def shiftImage (P : ObjectProperty C) (s : ℤ) : ObjectProperty C := fun X ↦
   ∃ Y : C, P Y ∧ Nonempty (X ≅ Y⟦s⟧)
 
 /-- Objects `Y` for which every morphism `H ⟶ Y` is zero. -/
-def homZeroRight (H : C) : ObjectProperty C := fun Y => ∀ f : H ⟶ Y, f = 0
+def homZeroRight (H : C) : ObjectProperty C := fun Y ↦ ∀ f : H ⟶ Y, f = 0
 
 /-- The generation condition in **Section 2.1.2** of Lank--Pauwels: an object
 receiving only zero maps from every integer shift of `G` is zero.  Unlike
@@ -175,7 +176,7 @@ noncomputable section
 /-- Sources every map from which, to `i^*` of an object of `K`, has a `P`-lift. -/
 def liftableClass {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
     (iStar : D ⥤ DZ) (P : ObjectProperty D) (K : ObjectProperty D) : ObjectProperty DZ :=
-  fun E' => ∀ {Y : D}, K Y → ∀ f' : E' ⟶ iStar.obj Y, Nonempty (PLift iStar P f')
+  fun E' ↦ ∀ {Y : D}, K Y → ∀ f' : E' ⟶ iStar.obj Y, Nonempty (PLift iStar P f')
 
 end
 
@@ -198,7 +199,7 @@ variable {DU : Type uU} [Category.{vU} DU] [Preadditive DU] [HasZeroObject DU]
 `j^*`.  For `n = 0` this is the defining aisle of the glued `t`-structure. -/
 def gluedLe (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
     (tZ : TStructure DZ) (tU : TStructure DU) (n : ℤ) : ObjectProperty D :=
-  fun E => tZ.le n (iStar.obj E) ∧ tU.le n (jStar.obj E)
+  fun E ↦ tZ.le n (iStar.obj E) ∧ tU.le n (jStar.obj E)
 
 end
 
@@ -498,7 +499,7 @@ structure GluingSetup where
   GU : DU
   /-- The chosen compact generator of `D`. -/
   G' : D
-  /-- `G'` is coproduct-compact. -/
+  /-- `G'` is compact. -/
   G'_compact : IsCompactAb.{vD} G'
   /-- `G'` generates. -/
   G'_isZeroDetecting : IsZeroDetecting G'
@@ -547,8 +548,8 @@ def TStructureEquivalent (t₁ t₂ : TStructure C) : Prop :=
   ∃ n : ℤ, 0 < n ∧ t₁.le (-n) ≤ t₂.le 0 ∧ t₂.le 0 ≤ t₁.le n
 
 /-- **Membership in the preferred equivalence class** ([Nee24, Definition 2.9 and
-Remark 2.11]): there are a compact (`IsCompactAb.{w}`) zero-detecting `G` and a `t`-structure `t_G`
-with `t_G^{≤0} = Coprod.{w}({G[n] : n ≥ 0})`, equivalent to `t`. -/
+Reminder 2.11]): there are a compact (`IsCompactAb.{w}`) zero-detecting `G` and a `t`-structure
+`t_G` with `t_G^{≤0} = Coprod.{w}({G[n] : n ≥ 0})`, equivalent to `t`. -/
 def InPreferredClass (t : TStructure C) : Prop :=
   ∃ (G : C) (tG : TStructure C), IsCompactAb.{w} G ∧ IsZeroDetecting G ∧
     tG.le 0 = Coprod.{w} (shiftTail G 0) ∧ TStructureEquivalent t tG
@@ -568,13 +569,13 @@ variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C
 /-- **`𝒯^-_c`** (LP26 §2, `sec:prelim_t-structures_t_structures`): for a `t`-structure `t` and a
 class `P` of objects (the compact objects `𝒯^c`), the objects `E` such that for every `n > 0`
 there is a distinguished triangle `D → E → F → D[1]` with `D ∈ P` and `F ∈ 𝒯^{≤ -n}`. -/
-def minusC (t : TStructure C) (P : ObjectProperty C) : ObjectProperty C := fun E =>
+def minusC (t : TStructure C) (P : ObjectProperty C) : ObjectProperty C := fun E ↦
   ∀ n : ℤ, 0 < n → ∃ (D F : C) (f : D ⟶ E) (g : E ⟶ F) (h : F ⟶ D⟦(1 : ℤ)⟧),
     Triangle.mk f g h ∈ distTriang C ∧ P D ∧ t.le (-n) F
 
 /-- **`𝒯^b_c := 𝒯^b ∩ 𝒯^-_c`** (LP26 §2, `sec:prelim_t-structures_t_structures`), with `𝒯^b`
 Mathlib's `TStructure.bounded` (`𝒯^+ ∩ 𝒯^-`). -/
-def boundedC (t : TStructure C) (P : ObjectProperty C) : ObjectProperty C := fun E =>
+def boundedC (t : TStructure C) (P : ObjectProperty C) : ObjectProperty C := fun E ↦
   t.bounded E ∧ minusC t P E
 
 end FourierMukai.WeakApproximability

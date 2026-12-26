@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.MatesHomEquiv
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChange
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSectionsCocycle
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.MatesHomEquiv
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChange
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSectionsCocycle
 
 /-!
 # The base change map on derived global sections and the restriction of sections
@@ -32,6 +34,8 @@ complexes of sections: there it is the restriction of sections.
 
 * [Stacks, Tags 06Z0, 01I8]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars
 

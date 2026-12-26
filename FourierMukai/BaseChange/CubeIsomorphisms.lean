@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Cube
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+module
+
+public import FourierMukai.BaseChange.Cube
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 
 /-!
 # GL26 Lemmas 6.11 and 10.1 over algebraic spaces
@@ -30,16 +32,26 @@ Consequences:
 GL26 Lemma 6.11 is `BaseChange.isIso_alpha_app_of_isFlat` (`Cube.lean`).
 Setup 2.20 (`setup:fm_cube_pullback`) is `IsFMCubeSetup`; the statements of Lemmas 6.11 and 10.1
 are those of `FourierMukai/BaseChange/Cube.lean`.
+
+## Main definitions
+
+* `IsFMCubeSetup`: Setup 2.20 (`setup:fm_cube_pullback`).
+
 ## Main results
 
 * `flatBaseChangePulled`: Stacks 08IR, flat base change with the pulled morphism flat.
 * `flatBaseChangeLeftQc_of_isFlat`: Flat base change on `D_qc` for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`.
-* `IsFMCubeSetup`: Setup 2.20 (`setup:fm_cube_pullback`).
-* `isIso_beta_app_of_isFlat`: `β^K` is invertible on `D_qc` for `f'₂` flat.
-* `isIso_beta_app_of_qcqs`: `β^K` is invertible on `D_qc` (the general form of GL26 Lemma 10.1).
+* `isIso_beta_app_of_isFlat`: `β^K` is invertible on `D_qc` for `f'₂` flat and `t₁`, `t'`
+  quasi-compact and quasi-separated (the general form of GL26 Lemma 10.1).
+* `isIso_beta_app_of_qcqs`: GL26 Lemma 10.1 as printed.
+
+## References
+
+* [GL26] Lemmas 6.11 and 10.1, Setup 2.20.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08IR, 0D6D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   FourierMukai.BaseChange.FMCube
@@ -84,7 +96,7 @@ theorem flatBaseChangeLeftQc_of_isFlat (C : FMCube (AlgebraicSpaces B S hS))
     (hfl : IsFlat B S hS C.f'₂.hom) (hqc : IsQuasiCompact B S hS C.t₁.hom)
     (hqs : IsQuasiSeparated B S hS C.t₁.hom) :
     ∀ E : AlgebraicSpace.D B S hS C.Y₁T, AlgebraicSpace.Dqc C.Y₁T E →
-      IsIso (((tensorPullPushData B S hS).theta C.sq₁).app E) := fun E hE =>
+      IsIso (((tensorPullPushData B S hS).theta C.sq₁).app E) := fun E hE ↦
   (congrArg IsIso (theta_app_eq_baseChangeMap C.sq₁ C.isPullback₁.flip.w
     E)).mpr (flatBaseChangePulled B S hS C.isPullback₁.flip hqc hqs hfl E hE)
 
@@ -106,12 +118,12 @@ from=3-1, to=4-2] \arrow["{f_2}", from=3-3, to=4-5] \arrow["{f_1}"', from=4-2, t
 \arrow["{p_2}"{pos=0.3}, dashed, from=3-1, to=3-3] \arrow["{t_1}"{pos=0.7}, from=2-2, to=4-2]
 \end{tikzcd} \end{equation} obtained by base change along $t$. -/
 @[paper GL26 "setup:fm_cube_pullback"]
-structure IsFMCubeSetup (hZ : B.Contains (⊤_ Scheme.{u})) (C : FMCube (AlgebraicSpaces B S hS)) :
+structure IsFMCubeSetup (C : FMCube (AlgebraicSpaces B S hS)) :
     Prop where
   /-- `T` is Noetherian. -/
-  isNoetherianSpace_T : FourierMukai.AlgebraicSpace.IsNoetherianSpace hZ C.T
+  isNoetherianSpace_T : FourierMukai.AlgebraicSpace.IsNoetherianSpace C.T
   /-- `S` is Noetherian. -/
-  isNoetherianSpace_S₀ : FourierMukai.AlgebraicSpace.IsNoetherianSpace hZ C.S₀
+  isNoetherianSpace_S₀ : FourierMukai.AlgebraicSpace.IsNoetherianSpace C.S₀
   /-- `f₁` is proper. -/
   isProperHom_f₁ : FourierMukai.AlgebraicSpace.IsProperHom C.f₁
   /-- `f₁` is flat. -/

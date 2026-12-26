@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.Defs
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.BaseChange
-import StacksFrontier.AlgebraicGeometry.ProperSectionsGeom.ReducedConnected
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.FieldExtension
+module
+
+public import FourierMukai.Examples.EllipticFibration.Defs
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.BaseChange
+public import StacksFrontier.AlgebraicGeometry.ProperSectionsGeom.ReducedConnected
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.FieldExtension
 
 /-!
 # Fibres of an elliptic fibration after extension of the ground field
@@ -27,10 +29,10 @@ square `Z_K ⟶ Z`, `π_K : Z_K ⟶ Spec K` over `Spec K ⟶ Spec k`:
 * `IsGenusOneCurve.of_isPullback`: `π_K` is again a geometrically integral `1`-dimensional curve
   of genus one (geometric integrality is stable under base change; dimension and genus: Stacks
   0BY9), and it is proper (`isProper_of_isPullback`);
-* `IsGenusOneCurve.isIso_globalSections`: `K ⟶ Γ(Z_K, 𝒪)` is an isomorphism, `H⁰(𝒪) = K`
+* `IsGenusOneCurve.isIso_globalSections`: `k ⟶ Γ(Z, 𝒪_Z)` is an isomorphism, `H⁰(Z, 𝒪_Z) = k`
   (Stacks 0BUG (7); a geometrically integral scheme is geometrically reduced and geometrically
   connected);
-* `IsGenusOneCurve.isIntegral`: `Z_K` is integral;
+* `IsGenusOneCurve.isIntegral`: `Z` is integral.  Both apply to `Z_K`, by the first item;
 * `isGorensteinLocalRing_stalk_baseChange`: if every local ring of `Z` is Gorenstein, so is every
   local ring of `Z_K` (Stacks 0C03, for `Z` locally of finite type over `k`).
 
@@ -39,7 +41,7 @@ The proofs use AxiomMath's `topologicalKrullDim_baseChange` and `genus_baseChang
 `isGorensteinLocalRing_stalk_iff_of_locallyOfFiniteType` (Stacks 0C03).
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
@@ -53,7 +55,7 @@ variable {k : Type u} [Field k] {Z : Scheme.{u}} (π : Z ⟶ Spec (.of k))
 connected). -/
 theorem geometricallyConnected_of_geometricallyIrreducible [GeometricallyIrreducible π] :
     GeometricallyConnected π :=
-  ⟨fun _ _ y _ fst snd h =>
+  ⟨fun _ _ y _ fst snd h ↦
     have := GeometricallyIrreducible.geometrically_irreducibleSpace (f := π) y fst snd h
     inferInstance⟩
 
@@ -81,10 +83,10 @@ theorem isProper_of_isPullback
   MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @IsProper) sq inferInstance
 
 /-- **Extension of the ground field of a genus one curve** (GL26 Reminder 11.2 and the proof of
-Theorem 1.7): if `π : Z ⟶ Spec k` is proper, geometrically integral, of dimension one and of
-genus one, so is its base change `π_K : Z_K ⟶ Spec K` to a field extension `K` of `k`.
-Geometric integrality is stable under base change; dimension and genus are invariant (Stacks
-0BY9). -/
+Theorem 1.7): let `π : Z ⟶ Spec k` be proper.  If `Z` is geometrically integral, of dimension one
+and of genus one, so is its base change `π_K : Z_K ⟶ Spec K` to a field extension `K` of `k`, which
+is proper by `isProper_of_isPullback`.  Geometric integrality is stable under base change;
+dimension and genus are invariant (Stacks 0BY9). -/
 theorem IsGenusOneCurve.of_isPullback
     (sq : IsPullback g' π' π (Spec.map (CommRingCat.ofHom (algebraMap k K))))
     (h : IsGenusOneCurve π) [IsProper π] : IsGenusOneCurve π' := by

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DerivedInvariance
-import FourierMukai.CompleteIntersection.FibrePartners
-import FourierMukai.ForStacks.AlgebraicGeometry.LocalCompleteIntersection
-import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.FiberCriterion
-import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.QuasiFinite
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Fibre
+module
+
+public import FourierMukai.CompleteIntersection.DerivedInvariance
+public import FourierMukai.CompleteIntersection.FibrePartners
+public import FourierMukai.ForStacks.AlgebraicGeometry.LocalCompleteIntersection
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.FiberCriterion
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.QuasiFinite
+public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Fibre
 
 /-!
 # Syntomic morphisms and Fourier–Mukai partners
@@ -30,6 +32,8 @@ Fourier–Mukai $S$-partners.  Then $f_1$ is syntomic if and only if $f_2$ is.
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Corollary 1.5
 * [Stacks Project, Tags 01UF, 01UG](https://stacks.math.columbia.edu)
 -/
+
+@[expose] public section
 
 open CategoryTheory AlgebraicGeometry
 

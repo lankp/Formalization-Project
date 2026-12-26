@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedExtendRestrictTensor
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedExtendRestrictTensor
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
 
 /-!
 # Change of rings on the right for the derived tensor product of bimodules
@@ -26,6 +28,8 @@ in `K` and compatible with its shifts.
 * `CochainComplex.ExtendScalars.instCommShiftDerivedRestrictTensorChangeRightIsoHom`: it commutes
   with the shifts of `K`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -117,8 +121,6 @@ instance instCommShiftDerivedRestrictTensorChangeRightComplexIsoHom :
     NatTrans.CommShift (derivedRestrictTensorChangeRightComplexIso ha hj hM).hom ℤ := by
   have := instCommShiftDerivedRestrictTensorComplexNatIsoHom b i
     (M := (mapCochainComplex q).obj M) (kFlat_baseChange q M hM)
-  have := NatTrans.CommShift.of_iso_inv (derivedRestrictTensorComplexNatIso b i
-    (M := (mapCochainComplex q).obj M) (kFlat_baseChange q M hM)) ℤ
   dsimp only [derivedRestrictTensorChangeRightComplexIso, Iso.trans_hom, Iso.symm_hom,
     Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom]
   infer_instance

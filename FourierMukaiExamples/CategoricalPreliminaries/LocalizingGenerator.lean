@@ -14,6 +14,13 @@ quasi-separated algebraic space: `D_qc(X)` has a compact generator, and the smal
 subcategory that contains it is `D_qc(X)`.  Here the direct sums are indexed by `Type u` and the
 morphisms lie in `Type (u + 1)`.
 
+## Main results
+
+* `FourierMukai.Examples.exists_isCompactAb_localizingClosure_eq_top`: Lemma 2.4 of [GL26] for
+  `D_qc(X)`: for `X` quasi-compact and quasi-separated there is a compact object `G` of `D_qc(X)`
+  that detects zero objects through its shifts, and the smallest localizing subcategory that
+  contains `G` is `D_qc(X)`.
+
 ## References
 
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
@@ -37,8 +44,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 /-- **Lemma 2.4 of [GL26] for `D_qc(X)`**: for `X` quasi-compact and quasi-separated there is a
 compact object `G` of `D_qc(X)` that detects zero objects through its shifts, and the smallest
 localizing subcategory that contains `G` is `D_qc(X)`. -/
-theorem exists_isCompactAb_localizingClosure_eq_top {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+theorem exists_isCompactAb_localizingClosure_eq_top
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     ∃ G : (Dqc X).FullSubcategory, IsCompactAb.{u} G ∧ IsZeroDetecting G ∧
       FourierMukai.CategoricalPreliminaries.ObjectProperty.localizingClosure.{u}
         (CategoryTheory.ObjectProperty.singleton G) = ⊤ := by

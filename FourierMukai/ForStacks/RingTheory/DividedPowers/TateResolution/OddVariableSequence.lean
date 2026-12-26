@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologySequence
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.VariableDifferential
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GradeHomologySequence
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.VariableDifferential
 
 /-!
 # The homology sequence of an exterior variable
@@ -53,6 +55,8 @@ third term shifted by $d + 1$ (`shiftGrade`).  AxiomMath has the case $d = 0$
 Tate resolution, exterior variable, homology exact sequence
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
@@ -99,21 +103,6 @@ theorem gradeHomologyMulLeft_mk_eq_zero_iff (z : A) {d : ℕ} (hz : z ∈ 𝒜 d
       ∃ w ∈ 𝒜 (d + n + 1), dA w = z * ((x : 𝒜 n) : A) := by
   rw [gradeHomologyMulLeft, gradeHomologyMap_mk, gradeHomology_mk_eq_zero_iff,
     coe_gradeCyclesMapOfLinearMap, LinearMap.mulLeft_apply]
-
-/-- If the annihilator of the class of `z` in $H(A)$ is `0`, where cycles and boundaries need not be
-homogeneous, then multiplication by the class of `z` is injective on every $H_n(A)$. -/
-theorem gradeHomologyMulLeft_injective_of_forall_mem_range (z : A) {d : ℕ} (hz : z ∈ 𝒜 d)
-    (hdz : dA z = 0)
-    (h : ∀ a ∈ LinearMap.ker dA, z * a ∈ LinearMap.range dA → a ∈ LinearMap.range dA) (n : ℕ) :
-    Function.Injective (gradeHomologyMulLeft 𝒜 dA z hz hdz n) := by
-  rw [injective_iff_map_eq_zero]
-  intro q
-  refine Submodule.Quotient.induction_on _ q fun x hq ↦ ?_
-  rw [gradeHomologyMulLeft_mk_eq_zero_iff] at hq
-  obtain ⟨c, -, hdc⟩ := hq
-  rw [gradeHomology_mk_eq_zero_iff]
-  exact mem_homogeneousBoundaries_iff.1 (mem_homogeneousBoundaries_of_mem_range
-    (gradeCycles.coe_mem x) (h _ (gradeCycles.differential_coe x) ⟨c, hdc⟩))
 
 /-! ### The maps of the sequence -/
 
@@ -234,14 +223,6 @@ theorem homologyCoeff_mk (n : ℕ) (y : gradeCycles (grade 𝒜 (d + 1)) dExt (n
     homologyCoeff 𝒜 dA d dExt hdExt n (Submodule.Quotient.mk y) = Submodule.Quotient.mk b :=
   gradeHomologyMap_mk_eq _ _ _ _ _ _ _ _ _ _ y b hb
 
-omit [IsDifferentialGradedAlgebra 𝒜 dA] in
-/-- The coefficient in `A` of the boundary of the variable has degree `d`. -/
-theorem coefficients_differential_generator_fst_mem :
-    (coefficients 𝒜 (d + 1) (dExt (generator 𝒜 (d + 1)))).1 ∈ 𝒜 d :=
-  ((mem_grade_coefficients_iff 𝒜 (d + 1) d _).mp
-    (IsDifferentialGradedAlgebra.d_mem (𝒜 := grade 𝒜 (d + 1)) (d := dExt)
-      (generator_mem_grade 𝒜 (d + 1)))).1
-
 /-! ### The short exact sequence -/
 
 include hdExt in
@@ -279,7 +260,14 @@ theorem isShortExactPair :
       exact ⟨zero_mem _, hc⟩
     · simp
 
-/-- The map $H(\vartheta)$ of the homology sequence is `homologyCoeff`. -/
+/-- The map `homologyMap` is the first map of the homology sequence of the short exact pair. -/
+theorem homologyMap_eq_chainMap_left_homologyMap (n : ℕ) :
+    homologyMap 𝒜 dA d dExt hdExt n =
+      (isShortExactPair 𝒜 dA d dExt hdExt).chainMap_left.homologyMap n :=
+  rfl
+
+/-- The map $H(\vartheta)$ of the homology sequence, followed by the identification of the shifted
+homology, has the same range as `homologyCoeff`. -/
 theorem range_shiftGradeHomologyEquiv_comp_homologyMap {m n : ℕ} (hm : m = n + (d + 1)) :
     LinearMap.range ((shiftGradeHomologyEquiv 𝒜 dA (d + 1) hm).toLinearMap ∘ₗ
         (isShortExactPair 𝒜 dA d dExt hdExt).chainMap_right.homologyMap m) =
@@ -307,6 +295,7 @@ theorem range_homologyMap_eq_ker_homologyCoeff (n : ℕ) :
     LinearMap.range (homologyMap 𝒜 dA d dExt hdExt (n + (d + 1))) =
       LinearMap.ker (homologyCoeff 𝒜 dA d dExt hdExt n) := by
   have h := isShortExactPair 𝒜 dA d dExt hdExt
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d dExt hdExt]
   refine (h.exact_homologyMap (n + (d + 1))).linearMap_ker_eq.symm.trans ?_
   ext q
   exact (LinearEquiv.map_eq_zero_iff (shiftGradeHomologyEquiv 𝒜 dA (d + 1) rfl)).symm.trans
@@ -318,6 +307,7 @@ theorem homologyMap_injective_of_lt {n : ℕ} (hn : n < d) :
     Function.Injective (homologyMap 𝒜 dA d dExt hdExt n) := by
   have h := isShortExactPair 𝒜 dA d dExt hdExt
   have := subsingleton_gradeHomology_shiftGrade 𝒜 dA (d + 1) (n := n + 1) (by lia)
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d dExt hdExt]
   refine (injective_iff_map_eq_zero _).mpr fun q hq ↦ ?_
   obtain ⟨p, rfl⟩ := (h.exact_connecting_homologyMap n q).mp hq
   rw [Subsingleton.elim p 0, map_zero]
@@ -328,6 +318,7 @@ theorem homologyMap_surjective_of_le {n : ℕ} (hn : n ≤ d) :
     Function.Surjective (homologyMap 𝒜 dA d dExt hdExt n) := by
   have h := isShortExactPair 𝒜 dA d dExt hdExt
   have := subsingleton_gradeHomology_shiftGrade 𝒜 dA (d + 1) (n := n) (by lia)
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d dExt hdExt]
   exact fun q ↦ (h.exact_homologyMap n q).mp (Subsingleton.elim _ _)
 
 variable (z : A) (hz : z ∈ 𝒜 d) (hdz : dA z = 0)
@@ -393,8 +384,8 @@ theorem range_gradeHomologyMulLeft_eq_ker_homologyMap [IsStrictlyGradedComm 𝒜
     rw [mul_mul_mul_comm, neg_one_pow_mul_self, neg_one_pow_mul_self, one_mul]
   let e := shiftGradeHomologyEquiv 𝒜 dA (d + 1) (by lia : d + n + 1 = n + (d + 1))
   have key := connecting_eq_smul_gradeHomologyMulLeft 𝒜 dA d dExt hdExt z hz hdz hT n
-  change _ = LinearMap.ker (h.chainMap_left.homologyMap (d + n))
-  rw [(h.exact_connecting_homologyMap (d + n)).linearMap_ker_eq]
+  rw [homologyMap_eq_chainMap_left_homologyMap 𝒜 dA d dExt hdExt,
+    (h.exact_connecting_homologyMap (d + n)).linearMap_ker_eq]
   refine le_antisymm ?_ ?_
   · rintro _ ⟨p, rfl⟩
     refine ⟨((-1 : R) ^ n * (-1 : R) ^ (d * n)) • e.symm p, ?_⟩

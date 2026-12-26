@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Triangulated.CoproductComparison
+module
+
+public import StacksFrontier.CategoryTheory.Triangulated.CoproductComparison
 
 /-!
 # Coproducts under functors that invert the same comparison maps
@@ -20,6 +22,8 @@ functor `H` to another which inverts the morphisms that `H` inverts.
 
 coproduct, comparison map, preserves colimits
 -/
+
+public section
 
 namespace CategoryTheory.Limits
 

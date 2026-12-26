@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.CoproductCountable
-import StacksFrontier.AlgebraicGeometry.Spaces.CoproductDisjointEtaleCovering
-import StacksFrontier.AlgebraicGeometry.Spaces.CoproductQuasiCompact
-import StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparisonTopologies
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoproductCountable
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoproductDisjointEtaleCovering
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoproductQuasiCompact
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparisonTopologies
 
 /-!
 # An algebraic space as the disjoint union of open subspaces
@@ -27,6 +29,8 @@ on the big fppf site.
 
 algebraic space, disjoint union, coproduct
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

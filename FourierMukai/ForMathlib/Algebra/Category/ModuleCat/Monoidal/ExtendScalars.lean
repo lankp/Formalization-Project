@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChange
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 
 /-!
 # Extension of scalars and the monoidal structure of modules
@@ -18,6 +20,8 @@ For a commutative ring `A` and a commutative `A`-algebra `R`, extension of scala
 * `ModuleCat.tensorLeftIsoExtendRestrictScalars`: the natural isomorphism
   `extendScalars (algebraMap A R) ⋙ restrictScalars (algebraMap A R) ≅ tensorLeft (of A R)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

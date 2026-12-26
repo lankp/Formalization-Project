@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Data.Nat.Choose.AddChoose
-import FourierMukai.ForMathlib.Order.PolynomialGrowth
-import Mathlib.Algebra.GCDMonoid.Finset
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
-import Mathlib.Data.Pi.Interval
-import Mathlib.Data.Set.Card
+module
+
+public import FourierMukai.ForMathlib.Data.Nat.Choose.AddChoose
+public import FourierMukai.ForMathlib.Order.PolynomialGrowth
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
+public import Mathlib.Data.Pi.Interval
+public import Mathlib.Data.Set.Card
 
 /-!
 # Polynomial growth bounds the number of weighted variables
@@ -32,6 +34,8 @@ weights are bounded by a sequence of polynomial growth, there are finitely many 
 
 polynomial growth, monomial, weight
 -/
+
+public section
 
 open Finset
 
@@ -103,8 +107,8 @@ such factors […].  Let $N$ be the least common multiple of $2q_1,\ldots,2q_{d+
 theorem Finset.card_le_of_forall_ncard_weight_le {ι : Type*} {w : ι → ℕ} (hw : ∀ i, 0 < w i)
     {c D : ℕ} (h : ∀ (s : Finset ι) (n : ℕ),
       {ν : s → ℕ | ∑ i, ν i * w i = n}.ncard ≤ c * (n + 1) ^ D) (t : Finset ι) : #t ≤ D + 1 := by
-  by_contra! hι
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (show D + 2 ≤ #t from hι)
+  by_contra hι
+  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (show D + 2 ≤ #t from not_le.1 hι)
   set N := s.lcm w
   set q := (D + 1).factorial * (c * (2 * N) ^ D) + 1 with hq
   have h1 : (q + (D + 1)).choose (D + 1) ≤ c * (q * N + 1) ^ D := by

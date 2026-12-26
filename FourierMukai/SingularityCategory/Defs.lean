@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
-import FourierMukai.AlgebraicSpace.Localization.Defs
-import FourierMukai.IntegralTransform.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
+public import FourierMukai.AlgebraicSpace.Localization.Defs
+public import FourierMukai.IntegralTransform.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.CategoryTheory.Triangulated.Quotient
 
 /-!
 # The definitions on singularity categories that the statements of [Lan26g] use
@@ -38,7 +40,7 @@ universal property of the quotient, `G` is then unique up to isomorphism.  The l
 singularity category, Verdier quotient, Fourier–Mukai locus, étale germ
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -62,15 +64,18 @@ instance additive_shiftFunctor_dbCoh (X : AlgebraicSpaces B S hS) (n : ℤ) :
   ObjectProperty.instAdditiveFullSubcategoryShiftFunctor _ n
 
 /-- The perfect objects of `D^b_coh(X)`.  For Noetherian `X` these are all perfect objects of
-`D(𝒪_X)`. -/
+`D(𝒪_X)`.  An abbreviation, so that the closure under shifts and isomorphisms of an inverse image
+applies. -/
 abbrev perfDbCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (DbCoh X).FullSubcategory :=
   (Perf X).inverseImage (DbCoh X).ι
 
 /-- **The singularity category** `D_sg(X) = D^b_coh(X)/Perf(X)` of an algebraic space `X`, the
-Verdier quotient (Stacks, Tag 05RI, AxiomMath's `ObjectProperty.verdierQuotient`). -/
+Verdier quotient (Stacks, Tag 05RI, AxiomMath's `ObjectProperty.verdierQuotient`).  An abbreviation,
+so that the triangulated structure of a Verdier quotient applies. -/
 abbrev Dsg (X : AlgebraicSpaces B S hS) : Type _ := (perfDbCoh X).verdierQuotient
 
-/-- The quotient functor `π^sg : D^b_coh(X) ⥤ D_sg(X)`. -/
+/-- The quotient functor `π^sg : D^b_coh(X) ⥤ D_sg(X)`.  An abbreviation, so that the exactness of
+the quotient functor and its universal property apply. -/
 abbrev toDsg (X : AlgebraicSpaces B S hS) : (DbCoh X).FullSubcategory ⥤ Dsg X :=
   (perfDbCoh X).trW.Q
 

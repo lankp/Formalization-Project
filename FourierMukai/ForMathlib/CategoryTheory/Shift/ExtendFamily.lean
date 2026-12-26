@@ -3,10 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Preadditive.IdSumFactors
-import Mathlib.CategoryTheory.ObjectProperty.Shift
-import Mathlib.CategoryTheory.Shift.CommShift
-import Mathlib.Tactic.Linarith
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Preadditive.IdSumFactors
+public import Mathlib.CategoryTheory.ObjectProperty.Shift
+public import Mathlib.CategoryTheory.Shift.CommShift
 
 /-!
 # Extending a natural family to a transformation that commutes with shifts
@@ -41,7 +42,7 @@ automatic. If `F` is the identity and `G` is isomorphic to the shift by `1`, it 
 * `CategoryTheory.NatTrans.commShift_ofShiftClosure`: it commutes with the shifts.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 /-! ### Conjugating a morphism with the shift isomorphisms -/
 
@@ -68,14 +69,15 @@ theorem Functor.map_shift_comp_shiftConj {X Y : C} {x : F.obj X ⟶ G.obj X}
   simp only [shiftConj, Category.assoc, F.commShiftIso_hom_naturality_assoc, reassoc_of% h',
     G.commShiftIso_inv_naturality]
 
-theorem Functor.map_shiftFunctorAdd_comp_shiftConj {X : C} (x : F.obj X ⟶ G.obj X) (a b : A) :
+private theorem Functor.map_shiftFunctorAdd_comp_shiftConj {X : C} (x : F.obj X ⟶ G.obj X)
+    (a b : A) :
     F.map ((shiftFunctorAdd C a b).hom.app X) ≫ shiftConj F G (shiftConj F G x a) b =
       shiftConj F G x (a + b) ≫ G.map ((shiftFunctorAdd C a b).hom.app X) := by
   simp only [shiftConj, Functor.commShiftIso_add, Functor.CommShift.isoAdd_hom_app,
     Functor.CommShift.isoAdd_inv_app, Category.assoc, Functor.map_comp]
   simp [← Functor.map_comp_assoc, ← Functor.map_comp]
 
-theorem Functor.map_shiftFunctorZero_comp_shiftConj {X : C} (x : F.obj X ⟶ G.obj X) :
+private theorem Functor.map_shiftFunctorZero_comp_shiftConj {X : C} (x : F.obj X ⟶ G.obj X) :
     F.map ((shiftFunctorZero C A).inv.app X) ≫ shiftConj F G x (0 : A) =
       x ≫ G.map ((shiftFunctorZero C A).inv.app X) := by
   simp [shiftConj, Functor.commShiftIso_zero, ← Functor.map_comp_assoc]
@@ -117,7 +119,7 @@ theorem map_comp_shiftConj {X Y : C} (hX : I X) (hY : I Y) {m n : ℤ} (f : X⟦
       rw [Subsingleton.elim f 0, F.map_zero, G.map_zero, Limits.zero_comp, Limits.comp_zero]
     · have := subsingleton_shift_hom_shift m n h'
       rw [← cancel_epi ((F.commShiftIso m).inv.app X), ← cancel_mono ((G.commShiftIso n).hom.app Y)]
-      exact @Subsingleton.elim ((F.obj X)⟦m⟧ ⟶ (G.obj Y)⟦n⟧) this _ _
+      exact Subsingleton.elim (α := (F.obj X)⟦m⟧ ⟶ (G.obj Y)⟦n⟧) _ _
 
 /-- The component at an object isomorphic to a shift of an object of `I`. -/
 private def shiftClosureApp (a : ∀ X, I X → (F.obj X ⟶ G.obj X)) (X : C) (hX : I.shiftClosure ℤ X) :
@@ -154,7 +156,7 @@ variable (hP : ∀ X, (I.shiftClosure ℤ).IdSumFactors X)
 /-- **A natural family on `I` extends to a natural transformation that commutes with the shifts.**
 Every object of `C` is, up to finite sums, made of shifts of objects of `I`, and the morphisms of
 nonzero degree between objects of `I` impose no condition. -/
-def ofShiftClosure : F ⟶ G :=
+@[no_expose] def ofShiftClosure : F ⟶ G :=
   ofIdSumFactors (shiftClosureApp a) (map_comp_shiftClosureApp ha hn) hP
 
 theorem ofShiftClosure_app_shift {X : C} (hX : I X) (n : ℤ) :

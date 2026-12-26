@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.BaseChange.BoundedCoherent.SingleModule
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ClosedSubspacePoints
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionCoherentEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerGradedFamily
-import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerModuleCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerTwist
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoherentProperSupport
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.BaseChange.BoundedCoherent.SingleModule
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ClosedSubspacePoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionCoherentEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerGradedFamily
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerModuleCoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerTwist
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoherentProperSupport
 
 /-!
 # Bounded coherent objects supported on a closed subspace
@@ -46,7 +48,7 @@ coherent objects of $Z$.
 bounded coherent, support, closed immersion, dévissage, thick subcategory
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -55,7 +57,6 @@ universe u
 namespace FourierMukai.AlgebraicSpace
 
 open FourierMukai.BaseChange
-
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
@@ -86,23 +87,23 @@ theorem isStableUnderRetracts_cohomologySupportedOn (X : AlgebraicSpaces B S hS)
     (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
 
 /-- On a Noetherian algebraic space, $D^b_{coh,T}(X)$ is closed under direct summands. -/
-theorem isStableUnderRetracts_dbCohSupported (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (T : Set (Pts X)) :
+theorem isStableUnderRetracts_dbCohSupported
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (T : Set (Pts X)) :
     (DbCohSupported X T).IsStableUnderRetracts where
   of_retract {E F} r hF := by
-    have hc := (dbCoh_iff_of_isNoetherian hZ hX F).1 hF.1
+    have hc := (dbCoh_iff_of_isNoetherian hX F).1 hF.1
     have h₁ := (DerivedCategoryB.derivedCategoryBBounded_isStableUnderRetracts _
       (isWeakSerre_isCoherent B S hS X.1 X.2)).of_retract r hc
     have h₂ := (isStableUnderRetracts_cohomologySupportedOn X T).of_retract r
       ((cohomologySupportedOn_iff_supp_subset X T F).2 hF.2)
-    exact ⟨(dbCoh_iff_of_isNoetherian hZ hX E).2 h₁,
+    exact ⟨(dbCoh_iff_of_isNoetherian hX E).2 h₁,
       (cohomologySupportedOn_iff_supp_subset X T E).1 h₂⟩
 
 /-- On a Noetherian algebraic space, $D^b_{coh}(X)$ is closed under direct summands. -/
-theorem isStableUnderRetracts_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
+theorem isStableUnderRetracts_dbCoh
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) :
     (DbCoh X).IsStableUnderRetracts where
-  of_retract r hF := ((isStableUnderRetracts_dbCohSupported hZ hX Set.univ).of_retract r
+  of_retract r hF := ((isStableUnderRetracts_dbCohSupported hX Set.univ).of_retract r
     ⟨hF, Set.subset_univ _⟩).1
 
 /-- **A bounded object is finitely built from its cohomology sheaves**: a thick subcategory
@@ -167,14 +168,15 @@ theorem nonempty_map_push_dbCoh {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X) :
   ObjectProperty.nonempty_of_prop
     ((DbCoh Z).prop_map_obj (push i) (DbCoh_of_isZero (isZero_zero _)))
 
-/-- The direct image of a coherent module along a closed immersion $i$, placed in degree zero, is
-$\mathbf{R}i_*$ of a bounded coherent object. -/
-theorem triangEnvelope_map_push_single_of_annihilatedByKerIdeal (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (i : Z ⟶ X)
+/-- A coherent module on a Noetherian algebraic space $X$ that is annihilated by the ideal of a
+closed immersion $i \colon Z \to X$, placed in degree zero, is finitely built from
+$\mathbf{R}i_* D^b_{coh}(Z)$: it is $i_*$ of a coherent module on $Z$. -/
+theorem triangEnvelope_map_push_single_of_annihilatedByKerIdeal
+    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) {M : Space.Modules.{u, u} B S hS X.1 X.2}
     (hM : IsCoherent B S hS X.1 X.2 M) (hann : AnnihilatedByKerIdeal B S hS i M) :
     ((DbCoh Z).map (push i)).triangEnvelope ((DerivedCategory.singleFunctor _ 0).obj M) := by
-  have hZn : IsNoetherianSpace hZ Z := isNoetherianSpace_of_isProperHom hZ i hX
+  have hZn : IsNoetherianSpace Z := isNoetherianSpace_of_isProperHom i hX
     (isProper_of_isClosedImmersion B S hS Z.2 X.2 i.hom hi)
   obtain ⟨G, hG, ⟨e⟩⟩ :=
     exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal B S hS hZn.2.2 i hi M hM hann
@@ -184,31 +186,31 @@ theorem triangEnvelope_map_push_single_of_annihilatedByKerIdeal (hZ : B.Contains
         (isAffineHom_of_isClosedImmersion B S hS i.hom hi) G hG.toIsQuasicoherentOnSite ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso e
   refine ObjectProperty.le_triangEnvelope _ _ ⟨N, ?_, ⟨e'⟩⟩
-  exact (dbCoh_iff_of_isNoetherian hZ hZn _).2 (dbCohAx_singleFunctor_obj hG)
+  exact (dbCoh_iff_of_isNoetherian hZn _).2 (dbCohC_singleFunctor_obj hG)
 
 /-- $\langle \mathbf{R}i_* D^b_{coh}(Z) \rangle \subseteq D^b_{coh,|i|(|Z|)}(X)$ for a closed
 immersion $i : Z \to X$ into a Noetherian algebraic space: $\mathbf{R}i_*$ preserves bounded
 coherent objects and sends them to objects supported on the image, and the right hand side is a
 thick subcategory. -/
-theorem triangEnvelope_map_push_dbCoh_le (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (i : Z ⟶ X)
+theorem triangEnvelope_map_push_dbCoh_le
+    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     ((DbCoh Z).map (push i)).triangEnvelope ≤ DbCohSupported X (Set.range (ptsMap i)) := by
   have := isTriangulated_dbCohSupported X (Set.range (ptsMap i))
-  have := isStableUnderRetracts_dbCohSupported hZ hX (Set.range (ptsMap i))
+  have := isStableUnderRetracts_dbCohSupported hX (Set.range (ptsMap i))
   have : ((DbCoh Z).map (push i)).Nonempty :=
     nonempty_map_push_dbCoh i
   rw [ObjectProperty.triangEnvelope_le_iff]
   rintro _ ⟨G, hG, ⟨e⟩⟩
   refine (DbCohSupported X (Set.range (ptsMap i))).prop_of_iso e ?_
   rw [← Set.image_univ]
-  exact dbCohSupported_push_of_isProper hZ i hX
+  exact dbCohSupported_push_of_isProper i hX
     (isProper_of_isClosedImmersion B S hS Z.2 X.2 i.hom hi) isClosed_univ ⟨hG, Set.subset_univ _⟩
 
 /-- A coherent module supported on the closed subspace $|i|(|Z|)$, placed in degree zero, is
 finitely built from $\mathbf{R}i_* D^b_{coh}(Z)$. -/
-theorem prop_single_of_isCoherent_of_supportOfSheaf_subset (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (i : Z ⟶ X)
+theorem prop_single_of_isCoherent_of_supportOfSheaf_subset
+    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) {M : Space.Modules.{u, u} B S hS X.1 X.2}
     (hM : IsCoherent B S hS X.1 X.2 M)
     (hs : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
@@ -216,7 +218,8 @@ theorem prop_single_of_isCoherent_of_supportOfSheaf_subset (hZ : B.Contains (⊤
     ((DbCoh Z).map (push i)).triangEnvelope ((DerivedCategory.singleFunctor _ 0).obj M) := by
   have : ((DbCoh Z).map (push i)).Nonempty :=
     nonempty_map_push_dbCoh i
-  obtain ⟨n, hn⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS hZ X
+  obtain ⟨n, hn⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS
+    B.contains_terminal X
     hX M hM (SheafOfModules.kerIdeal (structureSharp B S hS i))
     (isQuasicoherentOnSite_kerIdeal_structureSharp B S hS i hi)).2
       (hs.trans (range_pointsMap_subset_idealZeroLocus_kerIdeal B S hS i hi))
@@ -227,7 +230,7 @@ theorem prop_single_of_isCoherent_of_supportOfSheaf_subset (hZ : B.Contains (⊤
   refine ObjectProperty.prop_of_iso _ ((DerivedCategory.singleFunctor _ 0).mapIso e) ?_
   exact prop_single_of_idealPowSubmodule_eq_bot i ((DbCoh Z).map (push i)).triangEnvelope hi
     hX.2.2 (fun N hN hann ↦
-      triangEnvelope_map_push_single_of_annihilatedByKerIdeal hZ hX i hi hN hann) hM
+      triangEnvelope_map_push_single_of_annihilatedByKerIdeal hX i hi hN hann) hM
       (n := n) hn (Nat.zero_le n)
 
 /-- **Lemma 3.2** (`lem:reduced_subscheme_generation`).  For a closed immersion $i : Z \to X$ into
@@ -246,16 +249,16 @@ Stacks 07UK), and a coherent module killed by the ideal is $i_*$ of a coherent m
 (`AlgebraicGeometry.Space.exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal`,
 Stacks 08AM and 04CJ). -/
 @[paper Lan26g "lem:reduced_subscheme_generation"]
-theorem dbCohSupported_range_eq_triangEnvelope (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (i : Z ⟶ X)
+theorem dbCohSupported_range_eq_triangEnvelope
+    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     DbCohSupported X (Set.range (ptsMap i)) = ((DbCoh Z).map (push i)).triangEnvelope := by
-  refine le_antisymm ?_ (triangEnvelope_map_push_dbCoh_le hZ hX i hi)
+  refine le_antisymm ?_ (triangEnvelope_map_push_dbCoh_le hX i hi)
   rintro E ⟨hE, hs⟩
   have := nonempty_map_push_dbCoh i
   exact prop_of_forall_prop_single_homology _ hE.1.1 fun n ↦
-    prop_single_of_isCoherent_of_supportOfSheaf_subset hZ hX i hi
-      (((dbCoh_iff_of_isNoetherian hZ hX E).1 hE).2 n)
+    prop_single_of_isCoherent_of_supportOfSheaf_subset hX i hi
+      (((dbCoh_iff_of_isNoetherian hX E).1 hE).2 n)
       ((cohomologySupportedOn_iff_supp_subset X _ E).2 hs n)
 
 end FourierMukai.AlgebraicSpace

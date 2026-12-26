@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Gorenstein.Defs
-import FourierMukai.AlgebraicSpace.Smooth
-import FourierMukai.Duality.Gorenstein
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
-import FourierMukai.Perfectness.Fibres
-import FourierMukai.Perfectness.Regular
-import FourierMukai.RelativelyPerfect.FlatFiniteTorDimension
-import FourierMukai.RelativelyPerfect.ProperFiniteTorDimension
-import FourierMukai.SingularityCategory.AdjointPair
-import FourierMukai.SingularityCategory.BaseChange
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.BaseLocus
+module
+
+public import FourierMukai.AlgebraicSpace.Gorenstein.Defs
+public import FourierMukai.AlgebraicSpace.Smooth
+public import FourierMukai.Duality.Gorenstein
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
+public import FourierMukai.Perfectness.Fibres
+public import FourierMukai.Perfectness.Regular
+public import FourierMukai.RelativelyPerfect.FlatFiniteTorDimension
+public import FourierMukai.RelativelyPerfect.ProperFiniteTorDimension
+public import FourierMukai.SingularityCategory.AdjointPair
+public import FourierMukai.SingularityCategory.BaseChange
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.BaseLocus
 
 /-!
 # Perfect kernels on fibre products of smooth or Gorenstein morphisms
@@ -42,7 +44,7 @@ the kernel `Q_R = 𝐑𝓗om(Q, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_
 perfect complex, smooth morphism, Gorenstein morphism, integral transform, relatively perfect
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -60,7 +62,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- A Gorenstein morphism of algebraic spaces is flat, by definition ([Stacks, Tag 0E14]).
 AxiomMath: `AlgebraicGeometry.Space.isFlat_of_isGorenstein`. -/
@@ -70,14 +71,14 @@ theorem isFlatHom_of_isGorensteinHom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X
 
 /-- A proper morphism to a Noetherian algebraic space is of finite presentation. -/
 theorem isFinitePresentation_of_isProperHom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) : IsFinitePresentation B S hS f.hom :=
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) : IsFinitePresentation B S hS f.hom :=
   isFinitePresentation_of_isFiniteType B S hS Y.2 X.2 f.hom hX.2.2 hf.2.1
     (IntegralTransform.isQuasiSeparated_of_isProper hf)
 
 /-- A Gorenstein proper morphism to a Noetherian algebraic space stays Gorenstein after base change
 ([Stacks, Tag 0E19]). -/
 theorem isGorensteinHom_snd {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : T ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) (hg : IsGorensteinHom f) :
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hg : IsGorensteinHom f) :
     IsGorensteinHom (pullback.snd f t) :=
   isGorenstein_of_isPullback B S hS f t
     (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f t))
@@ -87,8 +88,8 @@ theorem isGorensteinHom_snd {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : 
 invertible ([GL26b, Lemma 4.3]), hence perfect ([Stacks, Tag 0FPY]).  Here `g^!` is the right
 adjoint `g^×` of `Rg_*` ([GL26, Lemma 2.22]). -/
 theorem perf_upperTimes_structureQcObj {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hg : IsProperHom g) (hgor : IsGorensteinHom g)
-    (hq : Duality.IsQcqsHom hZ g) :
+    (hX : IsNoetherianSpace X) (hg : IsProperHom g) (hgor : IsGorensteinHom g)
+    (hq : Duality.IsQcqsHom g) :
     Perf Y ((Duality.upperTimes g hq).obj (IntegralTransform.structureQcObj X)).obj := by
   let c := Duality.Compactification.ofIsProper g hg
   have h := (Duality.isGorenstein_iff_isInvertible_upperShriek_structureQcObj hX hg
@@ -98,7 +99,45 @@ theorem perf_upperTimes_structureQcObj {X Y : AlgebraicSpaces B S hS} (g : Y ⟶
     (isPerfect_of_isInvertible Y _ h)
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-  (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+  (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+
+include hS' hf₁ hf₂ in
+/-- Let `f_i : Y_i ⟶ S'` be smooth and proper with `S'` Noetherian, and let
+`E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` be relatively perfect over `Y₁`.  Then the base change of `E` to the
+spectrum of a field representing a point of `S'` is perfect: the fibre is smooth over the field,
+hence regular. -/
+private theorem perf_baseChangeKernel_representative_of_isSmoothHom (hs₁ : IsSmoothHom f₁)
+    (hs₂ : IsSmoothHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
+    (h₁ : IsRelPerfOverFst f₁ f₂ E) (x : AlgebraicSpace.Representative S') :
+    Perf _ (IntegralTransform.baseChangeKernel f₁ f₂ x.hom E) := by
+  have hT := isNoetherianSpace_space x
+  let q := pullback.snd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+  have hq : IsSmoothHom (q ≫ pullback.snd f₂ x.hom) :=
+    isSmooth_comp B S hS (pullback (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)).2
+      (pullback f₂ x.hom).2 x.space.2 _ _
+      (AlgebraicSpace.isSmoothHom_pullback_snd _ _ (AlgebraicSpace.isSmoothHom_pullback_snd f₁ x.hom
+        hs₁))
+      (AlgebraicSpace.isSmoothHom_pullback_snd f₂ x.hom hs₂)
+  have hF := isNoetherianSpace_of_isProperHom q (isNoetherianSpace_of_isProperHom
+    (pullback.snd f₂ x.hom) hT (isProperHom_snd hf₂)) (isProperHom_snd (isProperHom_snd hf₁))
+  exact Perfectness.dbCoh_le_perf_of_isRegularSpace hF.1
+    (AlgebraicSpace.isRegularSpace_of_isSmoothHom _ hq) _
+    (dbCoh_baseChangeKernel f₁ f₂ x.hom hS' hT
+      (AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x) hf₁ hf₂
+      (isFlat_of_isSmooth B S hS f₂.hom hs₂) hE h₁)
+
+/-- For `t : T ⟶ S'`, the pullback of a kernel `E` to `(Y₁ ×_{S'} Y₂) ×_{S'} T` is perfect if its
+base change to `(Y₁ ×_{S'} T) ×_T (Y₂ ×_{S'} T)` is: the two algebraic spaces are isomorphic. -/
+private theorem perf_pull_fst_of_perf_baseChangeKernel {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
+    {E : D B S hS (pullback f₁ f₂)} (h : Perf _ (IntegralTransform.baseChangeKernel f₁ f₂ t E)) :
+    Perf _ ((pull (pullback.fst (pullback.snd f₁ f₂ ≫ f₂) t)).obj E) := by
+  have sq := (isPullback_cubeMap_snd f₁ f₂ t).paste_vert (IsPullback.of_hasPullback f₂ t)
+  have he : sq.isoPullback.inv ≫ cubeMap f₁ f₂ t = pullback.fst (pullback.snd f₁ f₂ ≫ f₂) t :=
+    sq.isoPullback_inv_fst
+  rw [← he]
+  exact (Perf _).prop_of_iso
+    ((FourierMukai.BaseChange.pullComp B S hS sq.isoPullback.inv (cubeMap f₁ f₂ t)).app E).symm
+    (FourierMukai.Perfectness.perf_pull sq.isoPullback.inv h)
 
 include hS' hf₁ hf₂ in
 /-- **Example 7.1** (`ex:kernels_for_smooth`): let `f_i : Y_i ⟶ S'` be smooth and proper with `S'`
@@ -113,40 +152,16 @@ needed. -/
 theorem perf_of_isSmoothHom (hs₁ : IsSmoothHom f₁) (hs₂ : IsSmoothHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E) (h₁ : IsRelPerfOverFst f₁ f₂ E) :
     Perf _ E := by
-  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hπ : IsProperHom (pullback.snd f₁ f₂ ≫ f₂) :=
     isProper_comp B S hS (pullback f₁ f₂).2 Y₂.2 S'.2 _ _ (isProperHom_snd hf₁) hf₂
   refine Perfectness.perf_of_forall_perf_pull_fibre hW (pullback.snd f₁ f₂ ≫ f₂)
     (isFinitePresentation_of_isProperHom _ hS' hπ) hE fun p ↦ ?_
-  let x := Openness.residueRepresentative hZ hS'.2.1 p
-  refine ⟨x, Openness.residueRepresentative_represents hZ hS'.2.1 p, ?_⟩
-  have hT := isNoetherianSpace_space hZ x
-  -- the fibre is smooth over the field, hence regular
-  let q := pullback.snd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-  have hq : IsSmoothHom (q ≫ pullback.snd f₂ x.hom) :=
-    isSmooth_comp B S hS (pullback (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)).2
-      (pullback f₂ x.hom).2 x.space.2 _ _
-      (AlgebraicSpace.isSmoothHom_pullback_snd _ _ (AlgebraicSpace.isSmoothHom_pullback_snd f₁ x.hom
-        hs₁))
-      (AlgebraicSpace.isSmoothHom_pullback_snd f₂ x.hom hs₂)
-  have hF := isNoetherianSpace_of_isProperHom hZ q (isNoetherianSpace_of_isProperHom hZ
-    (pullback.snd f₂ x.hom) hT (isProperHom_snd hf₂)) (isProperHom_snd (isProperHom_snd hf₁))
-  have hperf : Perf _ (IntegralTransform.baseChangeKernel f₁ f₂ x.hom E) :=
-    Perfectness.dbCoh_le_perf_of_isRegularSpace hF.1
-      (AlgebraicSpace.isRegularSpace_of_isSmoothHom _ hq) _
-      (dbCoh_baseChangeKernel f₁ f₂ x.hom hS' hT
-        (AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x) hf₁ hf₂
-        (isFlat_of_isSmooth B S hS f₂.hom hs₂) hE h₁)
-  -- the fibre of `Y₁ ×_{S'} Y₂` is the fibre product of the fibres
-  have sq := (isPullback_cubeMap_snd f₁ f₂ x.hom).paste_vert (IsPullback.of_hasPullback f₂ x.hom)
-  have he : sq.isoPullback.inv ≫ cubeMap f₁ f₂ x.hom =
-      pullback.fst (pullback.snd f₁ f₂ ≫ f₂) x.hom := sq.isoPullback_inv_fst
-  rw [← he]
-  exact (Perf _).prop_of_iso
-    ((FourierMukai.BaseChange.pullComp B S hS sq.isoPullback.inv
-      (cubeMap f₁ f₂ x.hom)).app E).symm
-    (FourierMukai.Perfectness.perf_pull sq.isoPullback.inv hperf)
+  let x := Openness.residueRepresentative hS'.2.1 p
+  exact ⟨x, Openness.residueRepresentative_represents hS'.2.1 p,
+    perf_pull_fst_of_perf_baseChangeKernel f₁ f₂ x.hom
+      (perf_baseChangeKernel_representative_of_isSmoothHom f₁ f₂ hS' hf₁ hf₂ hs₁ hs₂ hE h₁ x)⟩
 
 include hS' hf₁ hf₂ in
 /-- For `f_i : Y_i ⟶ S'` proper with `S'` Noetherian and `f₁` flat, a perfect complex `Q` on
@@ -154,14 +169,14 @@ include hS' hf₁ hf₂ in
 preserves perfect complexes ([GL26, Corollary 1.4]). -/
 theorem isRelPerfOverSnd_of_perf (hfl₁ : IsFlatHom f₁) {Q : D B S hS (pullback f₁ f₂)}
     (hQ : Perf _ Q) : IsRelPerfOverSnd f₁ f₂ Q := by
-  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hQ' := Perfectness.perf_le_dbCoh hW.1 _ hQ
-  have hp := RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hZ hY₂ (isProperHom_snd hf₁)
+  have hp := RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hY₂ (isProperHom_snd hf₁)
     (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom _
       (BaseChange.isFlatHom_snd f₁ f₂ hfl₁))
-  exact (isRelativelyPerfect_iff_transformOver_preserves hZ f₁ f₂ hS' hf₁ hf₂ Q
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hQ'.1.2 hQ'.2)).2.2 fun A hA ↦
+  exact (isRelativelyPerfect_iff_transformOver_preserves f₁ f₂ hS' hf₁ hf₂ Q
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hQ'.1.2 hQ'.2)).2.2 fun A hA ↦
       hp _ (RelativelyQuasiPerfect.perf_tensorObj (FourierMukai.Perfectness.perf_pull _ hA) hQ)
 
 include hS' hf₁ hf₂ in
@@ -200,7 +215,7 @@ theorem perf_properRightAdjointKernel (hg₁ : IsGorensteinHom f₁)
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ R) (Q : (Dqc (pullback f₁ f₂)).FullSubcategory)
     (hQ : Perf _ Q.obj) :
     Perf _ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ Q).obj := by
-  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   let Ω := (Duality.upperTimes (pullback.snd f₁ f₂)
     (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂)).obj (IntegralTransform.structureQcObj Y₂)
   have hΩ : Perf _ Ω.obj := perf_upperTimes_structureQcObj _ hY₂ (isProperHom_snd hf₁)

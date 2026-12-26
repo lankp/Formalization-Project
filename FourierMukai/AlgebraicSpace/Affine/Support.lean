@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Affine.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
-import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
+module
+
+public import FourierMukai.AlgebraicSpace.Affine.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
+public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
+public import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 
 /-!
 # Supports on the affine algebraic space `Spec R` and supports of `R`-modules
@@ -16,15 +18,6 @@ LP26 Corollary 1.2 (`cor:weak_approx_spaces`), affine base case: the support mat
 `U` be an object of the big fppf site with affine underlying scheme `X_U`, `R = Γ(X_U, 𝒪)`,
 `h_U` the algebraic space it represents, and `Φ = (M ↦ M^~)` the associated-module functor
 (`FourierMukai.AlgebraicSpace.Affine.associated`).
-
-* `mem_supportOfSheaf_associated_iff`: a point `p` of `h_U` lies in the support (Stacks 04KA)
-  of the `𝒪_{h_U}`-module `N^~` exactly when its image in `Spec R` lies in the support of the
-  `R`-module `N`.
-* `cohomologySupportedOn_iff`: for a finitely generated ideal `I` and `M ∈ D(R)`,
-  `Φ(M) ∈ D(𝒪_{h_U})` is supported on `|V(I)|` (Stacks 08GF, AxiomMath's
-  `CohomologySupportedOn`) exactly when every `Hⁿ(M)` is `I`-power torsion, that is, exactly when
-  `M ∈ D_{V(I)}(R)` (AxiomMath's `Dualizing.derivedPowerTorsionProperty`, Stacks 0A6N).
-* `dqc_map`: `Φ(M)` lies in `D_qc(h_U)`.
 
 From AxiomMath: `isQuasicoherentOnSite_representedAffineAssociated_obj` (Stacks 06Z0) and
 `mem_supportOfSheaf_representedAssociatedModule_iff` (Stacks 04KA, 07TY), in the namespace
@@ -35,9 +28,26 @@ stalks), AxiomMath's Stacks 04KB (`supportOfSheaf_subset_of_mono`), the cohomolo
 (AxiomMath's `mapDerivedCategoryHomologyIso`) and AxiomMath's Stacks 0953
 (`isIPowerTorsion_iff_support_subset`: for `I` finitely generated, `I`-power torsion is support in
 `V(I)`).
+
+## Main results
+
+* `mem_supportOfSheaf_associated_iff`: a point `p` of `h_U` lies in the support (Stacks 04KA)
+  of the `𝒪_{h_U}`-module `N^~` exactly when its image in `Spec R` lies in the support of the
+  `R`-module `N`.
+* `cohomologySupportedOn_iff`: for a finitely generated ideal `I` and `M ∈ D(R)`,
+  `Φ(M) ∈ D(𝒪_{h_U})` is supported on `|V(I)|` (Stacks 08GF, AxiomMath's
+  `CohomologySupportedOn`) exactly when every `Hⁿ(M)` is `I`-power torsion, that is, exactly when
+  `M ∈ D_{V(I)}(R)` (AxiomMath's `Dualizing.derivedPowerTorsionProperty`, Stacks 0A6N).
+* `dqc_derivedAssociated`: `Φ(M)` lies in `D_qc(h_U)`.
+
+## References
+
+* [LP26] Corollary 1.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 04KA, 04KB, 06Z0, 07TY, 08GF, 0953,
+  0A6N.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -121,7 +131,7 @@ variable [PreservesFiniteLimits (associated U)]
 
 /-- **`Φ : D(R) ⥤ D(𝒪_{h_U})`**, the functor induced on derived categories by the exact functor
 `M ↦ M^~` (AxiomMath's `representedAffineDerivedAssociated`, by its body). -/
-abbrev derivedAssociated :
+def derivedAssociated :
     DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ⥤
       D B S hS (space U) :=
   (associated U).mapDerivedCategory
@@ -144,12 +154,18 @@ def homologyIso (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S
       (associated U).obj ((DerivedCategory.homologyFunctor _ n).obj M) :=
   ((associated U).mapDerivedCategoryHomologyIso n).app M
 
+/-- `Φ(N[n]) ≅ N^~[n]` for an `R`-module `N`, naturally in `N`. -/
+def singleFunctorDerivedAssociatedIso (n : ℤ) :
+    DerivedCategory.singleFunctor _ n ⋙ derivedAssociated U ≅
+      associated U ⋙ DerivedCategory.singleFunctor _ n :=
+  (associated U).mapDerivedCategorySingleFunctor n
+
 /-- **`Φ` lands in `D_qc(h_U)`**: its cohomology sheaves are the associated modules of the
 cohomology of `M`, quasi-coherent by AxiomMath's
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_representedAffineAssociated_obj` (Stacks 06Z0). -/
 theorem dqc_derivedAssociated
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) :
-    Dqc (space U) ((derivedAssociated U).obj M) := fun n =>
+    Dqc (space U) ((derivedAssociated U).obj M) := fun n ↦
   SheafOfModules.IsQuasicoherentOnSite.of_iso (homologyIso U M n).symm
     (AlgebraicGeometry.Space.isQuasicoherentOnSite_representedAffineAssociated_obj B S hS U _)
 
@@ -203,11 +219,11 @@ theorem cohomologySupportedOn_iff
         ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom (schemePointsHomeomorph B S hS U p) ∈
           Module.support Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
             ((DerivedCategory.homologyFunctor
-              (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) n).obj M) := fun n p => by
+              (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) n).obj M) := fun n p ↦ by
     rw [supportOfSheaf_eq_of_iso (X := space U) (homologyIso U M n)]
     exact mem_supportOfSheaf_associated_iff U _ p
   rw [Dualizing.derivedPowerTorsionProperty_iff]
-  refine forall_congr' fun n => ?_
+  refine forall_congr' fun n ↦ ?_
   rw [isIPowerTorsion_iff_support_subset _ _ I hI]
   constructor
   · intro h q hq

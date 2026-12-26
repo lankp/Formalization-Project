@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.PlaneCurveGorenstein
-import FourierMukai.ForStacks.RingTheory.Flat.Hypersurface
-import StacksFrontier.AlgebraicGeometry.Curves.Models.SplitConicModel
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.Fibres
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.Models.PlaneCurveGorenstein
+public import FourierMukai.ForStacks.RingTheory.Flat.Hypersurface
+public import StacksFrontier.AlgebraicGeometry.Curves.Models.SplitConicModel
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.Fibres
 
 /-!
 # The conic `T₁T₂ = aT₀²` over a Noetherian ring
@@ -28,7 +30,7 @@ ring [Stacks, Tag 0CA0].  This file treats every Noetherian ring and every coeff
 * [Stacks Project, Tag 0C05](https://stacks.math.columbia.edu/tag/0C05)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory AlgebraicGeometry MvPolynomial
 

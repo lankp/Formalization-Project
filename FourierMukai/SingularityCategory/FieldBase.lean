@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.FieldExtension
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.EtaleOverField
-import FourierMukai.SingularityCategory.GermwiseCriterion
-import FourierMukai.SingularityCategory.Transport
+module
+
+public import FourierMukai.AlgebraicSpace.FieldExtension
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.EtaleOverField
+public import FourierMukai.SingularityCategory.GermwiseCriterion
+public import FourierMukai.SingularityCategory.Transport
 
 /-!
 # Kernels over a field and finite separable extensions
@@ -35,7 +37,7 @@ all finite separable extensions `L/k`, and if and only if it is for one of them.
 singularity category, field extension, étale germ, fully faithful, equivalence
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -52,7 +54,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
+  {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
   (σ : Spec (.of k) ⟶ S)
 
 section Germs
@@ -126,20 +128,20 @@ variable {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) (h₁ : IsRelPerfO
   (h₂ : IsRelPerfOverSnd f₁ f₂ K)
 
 /-- For a finite extension `L` of `k`, the morphism `Spec L ⟶ Spec k` is quasi-affine. -/
-theorem isQuasiAffineHom_extensionHom (hZ : B.Contains (⊤_ Scheme.{u})) (L : Type u) [Field L]
+theorem isQuasiAffineHom_extensionHom (L : Type u) [Field L]
     [Algebra k L] [Module.Finite k L] : AlgebraicSpace.IsQuasiAffineHom
       (AlgebraicSpace.extensionHom (hS := hS) hk σ L) :=
-  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ (isNoetherianSpace_fieldSpace hZ).2.1 _
+  AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine isNoetherianSpace_fieldSpace.2.1 _
     (inferInstanceAs (Scheme.IsQuasiAffine (Spec (.of L)))) _
 
 /-- The functor `Φ_{K_L}^sg` on singularity categories of the base change `K_L` of a kernel `K` over
 `Spec k` to a finite extension `L` of `k`. -/
-def extensionTransformSg (hZ : B.Contains (⊤_ Scheme.{u})) (L : Type u) [Field L] [Algebra k L]
+def extensionTransformSg (L : Type u) [Field L] [Algebra k L]
     [Module.Finite k L] :
     Dsg (pullback f₁ (AlgebraicSpace.extensionHom hk σ L)) ⥤
       Dsg (pullback f₂ (AlgebraicSpace.extensionHom hk σ L)) :=
-  fibreTransformSg f₁ f₂ (AlgebraicSpace.extensionHom hk σ L) (isNoetherianSpace_fieldSpace hZ)
-    (isNoetherianSpace_fieldSpace _) (isQuasiAffineHom_extensionHom hk σ hZ L) hf₁ hfl₁ hf₂ hfl₂
+  fibreTransformSg f₁ f₂ (AlgebraicSpace.extensionHom hk σ L) isNoetherianSpace_fieldSpace
+    isNoetherianSpace_fieldSpace (isQuasiAffineHom_extensionHom hk σ L) hf₁ hfl₁ hf₂ hfl₂
     hK h₁ h₂
 
 /-- Let `s` be an étale germ of `Spec k` with `Spec 𝒪_{U,u} ⟶ Spec k` isomorphic to
@@ -151,23 +153,23 @@ theorem germTransformSg_iff_extensionTransformSg {p : Pts (AlgebraicSpace.fieldS
     [Module.Finite k L]
     (e : s.localSpace ≅ extensionSpace hk σ L)
     (he : s.localHom = e.hom ≫ AlgebraicSpace.extensionHom hk σ L) :
-    ((germTransformSg f₁ f₂ (isNoetherianSpace_fieldSpace hZ) hf₁ hfl₁ hf₂ hfl₂ hK h₁
+    ((germTransformSg f₁ f₂ isNoetherianSpace_fieldSpace hf₁ hfl₁ hf₂ hfl₂ hK h₁
             h₂ s).Full ∧
-          (germTransformSg f₁ f₂ (isNoetherianSpace_fieldSpace hZ) hf₁ hfl₁ hf₂ hfl₂ hK
+          (germTransformSg f₁ f₂ isNoetherianSpace_fieldSpace hf₁ hfl₁ hf₂ hfl₂ hK
             h₁ h₂ s).Faithful ↔
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ hZ L).Full ∧
-          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ hZ L).Faithful) ∧
-      ((germTransformSg f₁ f₂ (isNoetherianSpace_fieldSpace hZ) hf₁ hfl₁ hf₂ hfl₂ hK h₁
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ L).Full ∧
+          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ L).Faithful) ∧
+      ((germTransformSg f₁ f₂ isNoetherianSpace_fieldSpace hf₁ hfl₁ hf₂ hfl₂ hK h₁
             h₂ s).IsEquivalence ↔
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ hZ L).IsEquivalence) := by
-  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) hZ
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ L).IsEquivalence) := by
+  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
   have hT := s.isNoetherianSpace_localSpace hS'
   have hq := s.isQuasiAffineHom_localHom hS'.2.1
   have hq' : AlgebraicSpace.IsQuasiAffineHom (e.hom ≫ AlgebraicSpace.extensionHom hk σ L) := he ▸ hq
   have a := fibreTransformSg_congr f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ he hT hq hq'
   have b := fibreTransformSg_iso_comp_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ e
-    (AlgebraicSpace.extensionHom hk σ L) (isNoetherianSpace_fieldSpace _) hT
-    (isQuasiAffineHom_extensionHom hk σ hZ L) hq'
+    (AlgebraicSpace.extensionHom hk σ L) isNoetherianSpace_fieldSpace hT
+    (isQuasiAffineHom_extensionHom hk σ L) hq'
   exact ⟨a.1.trans b.1, a.2.trans b.2⟩
 
 end Kernel
@@ -177,9 +179,9 @@ variable (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
   (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q)
   (hR₁ : IsRelPerfOverFst f₁ f₂ (properRightAdjointKernel f₁ f₂
-    (isNoetherianSpace_fieldSpace hZ) hf₁ hf₂ adjZ E).obj)
+    isNoetherianSpace_fieldSpace hf₁ hf₂ adjZ E).obj)
   (hR₂ : IsRelPerfOverSnd f₁ f₂ (properRightAdjointKernel f₁ f₂
-    (isNoetherianSpace_fieldSpace hZ) hf₁ hf₂ adjZ E).obj)
+    isNoetherianSpace_fieldSpace hf₁ hf₂ adjZ E).obj)
 
 include hR₁ hR₂ in
 /-- **Corollary 6.3** (`cor:criteria`), full faithfulness: in Setup 4.2 over `S' = Spec k`, for a
@@ -198,17 +200,17 @@ introduction is the same statement. -/
 @[paper Lan26g "cor:criteria" "(fully faithful)",
   paper Lan26g "introcor:criteria" "(fully faithful)"]
 theorem tfae_full_and_faithful_transformSg_extension :
-    [(transformSg f₁ f₂ (isNoetherianSpace_fieldSpace hZ) hf₁ hf₂ hE hE₁ hE₂).Full ∧
-        (transformSg f₁ f₂ (isNoetherianSpace_fieldSpace hZ) hf₁ hf₂ hE hE₁
+    [(transformSg f₁ f₂ isNoetherianSpace_fieldSpace hf₁ hf₂ hE hE₁ hE₂).Full ∧
+        (transformSg f₁ f₂ isNoetherianSpace_fieldSpace hf₁ hf₂ hE hE₁
           hE₂).Faithful,
       ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).Full ∧
-          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).Faithful,
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).Full ∧
+          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).Faithful,
       ∃ (L : Type u) (_ : Field L) (_ : Algebra k L) (_ : Module.Finite k L)
         (_ : Algebra.IsSeparable k L),
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).Full ∧
-          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).Faithful].TFAE := by
-  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) hZ
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).Full ∧
+          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).Faithful].TFAE := by
+  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
   have hqe := isQuasiExcellentSpace_fieldSpace (hS := hS) hk σ
   have hp := subsingleton_points_yoneda_fieldSpec B S hS k hk σ
   have h62 := (tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace f₁ f₂ hS' hf₁ hfl₁ hf₂
@@ -222,8 +224,8 @@ theorem tfae_full_and_faithful_transformSg_extension :
       (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ (extensionGerm hk σ L p)).Full ∧
           (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂
             (extensionGerm hk σ L p)).Faithful ↔
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).Full ∧
-          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).Faithful :=
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).Full ∧
+          (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).Faithful :=
     have ⟨e, he⟩ := exists_localHom_extensionGerm_eq hk σ L p
     (germTransformSg_iff_extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ _ L e he).1
   let p₀ : Pts (AlgebraicSpace.fieldSpace hS hk σ) :=
@@ -248,15 +250,15 @@ some finite separable field extension `L/k`.  The source statement is quoted at
 @[paper Lan26g "cor:criteria" "(equivalence)",
   paper Lan26g "introcor:criteria" "(equivalence)"]
 theorem tfae_isEquivalence_transformSg_extension :
-    [(transformSg f₁ f₂ (isNoetherianSpace_fieldSpace hZ) hf₁ hf₂ hE hE₁
+    [(transformSg f₁ f₂ isNoetherianSpace_fieldSpace hf₁ hf₂ hE hE₁
         hE₂).IsEquivalence,
       ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).IsEquivalence,
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).IsEquivalence,
       ∃ (L : Type u) (_ : Field L) (_ : Algebra k L) (_ : Module.Finite k L)
         (_ : Algebra.IsSeparable k L),
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).IsEquivalence].TFAE :=
-    by
-  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) hZ
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).IsEquivalence
+    ].TFAE := by
+  have hS' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
   have hqe := isQuasiExcellentSpace_fieldSpace (hS := hS) hk σ
   have h62 := (tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E
     hE hE₁ hE₂ adjZ hR₁ hR₂ hqe).out 1 2
@@ -267,7 +269,7 @@ theorem tfae_isEquivalence_transformSg_extension :
       [Algebra.IsSeparable k L] :
       (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂
           (extensionGerm hk σ L p)).IsEquivalence ↔
-        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ hZ L).IsEquivalence :=
+        (extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ L).IsEquivalence :=
     have ⟨e, he⟩ := exists_localHom_extensionGerm_eq hk σ L p
     (germTransformSg_iff_extensionTransformSg hk σ f₁ f₂ hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ _ L e he).2
   let p₀ : Pts (AlgebraicSpace.fieldSpace hS hk σ) :=

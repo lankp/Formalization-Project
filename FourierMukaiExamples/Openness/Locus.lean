@@ -12,8 +12,7 @@ import FourierMukaiExamples.BaseChange.BoundedCoherent
 /-!
 # Non-vacuity of the statements of `FourierMukai/Openness/Locus/` (GL26 Proposition 12.8)
 
-CLAUDE.md, verification step 5: every hypothesis-carrying notion of `FourierMukai/Openness/Locus/`
-is satisfiable.
+Every hypothesis-carrying notion of `FourierMukai/Openness/Locus/` is satisfiable.
 
 * **Proposition 12.8** (`isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd`,
   `prop:relatively_perfect_locus`): its hypotheses are
@@ -34,6 +33,19 @@ is satisfiable.
 * `RelativelyQuasiPerfect.isQuasiPerfect_of_compactGenerator`: `E = 0` satisfies its hypothesis for
   every compact generator, `Rf_*(0 ⊗^L G) ≅ 0` being perfect.
 
+## Main results
+
+* `FourierMukai.Examples.isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd_nonVacuity`:
+  non-vacuity of Proposition 12.8: a zero kernel lies in `D^b_coh(Y₁ ×_{S'} Y₂)` and both of its
+  relatively perfect loci are all of `|S'|`.
+* `FourierMukai.Examples.perfectFibreLocus_of_isZero`: non-vacuity of Lemma 6.7: for `M ≅ 0`
+  (which lies in `D^b_coh`) the derived fibre is perfect at every point.
+* `FourierMukai.Examples.nonVacuity_openSubspace`: non-vacuity of `openSubspace`: the whole space
+  is the open subspace with point set `|X|`.
+
+## References
+
+* [GL26] Proposition 12.8.
 -/
 
 noncomputable section
@@ -61,7 +73,7 @@ theorem isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd_nonVacuity {S' Y₁ Y�
     hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') {K : D B S hS (pullback f₁ f₂)} (hK : IsZero K) :
     DbCoh _ K ∧ relPerfLocusFst f₁ f₂ K = Set.univ ∧ relPerfLocusSnd f₁ f₂ K = Set.univ := by
-  refine ⟨DbCoh_of_isZero hK, Set.eq_univ_of_forall fun p => ?_, Set.eq_univ_of_forall fun p => ?_⟩
+  refine ⟨DbCoh_of_isZero hK, Set.eq_univ_of_forall fun p ↦ ?_, Set.eq_univ_of_forall fun p ↦ ?_⟩
   · obtain ⟨x, hx⟩ := Representative.exists_represents p
     exact ⟨x, hx, (nonVacuity_isRelPerfOver_of_baseChangeKernel f₁ f₂ x.hom hK).2.1⟩
   · obtain ⟨x, hx⟩ := Representative.exists_represents p
@@ -71,7 +83,7 @@ theorem isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd_nonVacuity {S' Y₁ Y�
 perfect at every point. -/
 theorem perfectFibreLocus_of_isZero {Y : AlgebraicSpaces B S hS} {M : D B S hS Y}
     (hM : IsZero M) : DbCoh Y M ∧ perfectFibreLocus M = Set.univ := by
-  refine ⟨DbCoh_of_isZero hM, Set.eq_univ_of_forall fun q => ?_⟩
+  refine ⟨DbCoh_of_isZero hM, Set.eq_univ_of_forall fun q ↦ ?_⟩
   obtain ⟨s, hs⟩ := Representative.exists_represents q
   exact ⟨s, hs, Perf_of_isZero (isZero_pull_obj _ hM)⟩
 

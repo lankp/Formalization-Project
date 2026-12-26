@@ -3,16 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.IdealSheafResults
-import FourierMukai.Examples.EllipticFibration.StructureTransform
-import FourierMukai.IntegralTransform.Kernels.KernelTriangle
-import FourierMukai.Perfectness.Locality.FlatDescent
-import FourierMukai.Perfectness.Regular
-import FourierMukai.SingularityCategory.AdjointPair
-import FourierMukai.SingularityCategory.NaturalTransformation
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.Examples.EllipticFibration.IdealSheafResults
+public import FourierMukai.Examples.EllipticFibration.StructureTransform
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TriangleConj
+public import FourierMukai.IntegralTransform.Kernels.KernelTriangle
+public import FourierMukai.Perfectness.Locality.FlatDescent
+public import FourierMukai.Perfectness.Regular
+public import FourierMukai.SingularityCategory.AdjointPair
+public import FourierMukai.SingularityCategory.NaturalTransformation
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+public import StacksFrontier.CategoryTheory.Triangulated.DistinguishedOfIso
 
 /-!
 # The transform of the ideal sheaf of the diagonal and the counit
@@ -41,7 +45,7 @@ on `D_sg(Y)`.
 diagonal, ideal sheaf, integral transform, counit, projection formula
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -76,11 +80,11 @@ theorem isIso_pullPushAdj_unit_app {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X
         ((tensorBraiding X).inv.app ((push g).obj (structureObj X'))).app A ≫
           smallEtaleProjectionFormulaMap B S hS g (structureObj X') A) := inferInstance
     exact IsIso.of_isIso_fac_right key.symm
-  have hn := (pullPushAdj g).unit.naturality ((tensorUnitRightIso X).hom.app A)
+  have hn := (pullPushAdj g).unit.naturality ((tensorRightUnitor X).inv.app A)
   have h₂ : IsIso ((pullPushAdj g).unit.app A ≫
-      (pull g ⋙ push g).map ((tensorUnitRightIso X).hom.app A)) :=
+      (pull g ⋙ push g).map ((tensorRightUnitor X).inv.app A)) :=
     hn ▸ IsIso.comp_isIso' inferInstance h₁
-  exact IsIso.of_isIso_comp_right _ ((pull g ⋙ push g).map ((tensorUnitRightIso X).hom.app A))
+  exact IsIso.of_isIso_comp_right _ ((pull g ⋙ push g).map ((tensorRightUnitor X).inv.app A))
 
 variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
@@ -119,19 +123,10 @@ theorem exists_natTrans_distinguished_counit_idealSheaf (hf : IsProperHom f) (hf
       e₂.hom ≫ (spanTransformMap (pullback.fst f f) (pullback.snd f f)
         (structureUnit (pullback.diagonal f))).app A.obj ≫ e₃.hom :=
     (congrArg (·.app A.obj) (structureBaseChange_comp_structureEval f)).symm
-  refine ⟨e₁.inv ≫ (spanTransformMap _ _ (diagIdealTriangle f).mor₁).app A.obj ≫ e₂.inv,
-    isomorphic_distinguished _ T _ (Triangle.isoMk _ _ e₁.symm e₂ e₃.symm ?_ ?_ ?_)⟩
-  · exact (Category.assoc _ _ _).trans (congrArg (e₁.inv ≫ ·)
-      ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) e₂.inv_hom_id).trans
-        (Category.comp_id _))))
-  · refine (congrArg (· ≫ e₃.inv) hc).trans ((Category.assoc _ _ _).trans
-      (congrArg (e₂.hom ≫ ·) ?_))
-    exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) e₃.hom_inv_id).trans
-      (Category.comp_id _))
-  · have he : e₁.hom⟦(1 : ℤ)⟧' ≫ e₁.inv⟦(1 : ℤ)⟧' = 𝟙 _ := by
-      rw [← Functor.map_comp, e₁.hom_inv_id, CategoryTheory.Functor.map_id]
-    exact (Category.assoc _ _ _).trans (congrArg (e₃.inv ≫ ·) ((Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) he).trans (Category.comp_id _))))
+  refine ⟨(e₁.inv ≫ (spanTransformMap _ _ (diagIdealTriangle f).mor₁).app A.obj) ≫ e₂.inv, ?_⟩
+  exact distTriang_of_iso_obj₂ (conj_distinguished _ T e₁ e₃) e₂.symm _ _ _
+    ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) e₂.inv_hom_id).trans (Category.comp_id _)))
+    hc rfl
 
 /-- **Lemma 7.4** (`lem:diagonal_ideal_kills_pullbacks`) (1): let `f : Y ⟶ S'` be proper and flat,
 `𝓘` the ideal sheaf of its diagonal and `ε` the counit of `Lf^* ⊣ Rf_*`.  For every `A ∈ D_qc(Y)`
@@ -181,14 +176,14 @@ theorem isZero_transformOver_idealSheaf_pull (hf : IsProperHom f) (hfl : IsFlatH
 
 section Regular
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom f)
+variable (hS' : IsNoetherianSpace S') (hf : IsProperHom f)
 
 include hS' hf in
 /-- The ideal sheaf of the diagonal of a proper morphism to a Noetherian algebraic space lies in
 `D^b_coh(Y ×_{S'} Y)`. -/
 theorem dbCoh_idealSheaf : DbCoh _ (idealSheaf f) := by
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
-  exact (DbCoh _).prop_of_iso e (dbCoh_diagIdeal hZ f hS' hf)
+  exact (DbCoh _).prop_of_iso e (dbCoh_diagIdeal f hS' hf)
 
 variable (hI : DbCoh _ (idealSheaf f)) (h₁ : IsRelPerfOverFst f f (idealSheaf f))
   (h₂ : IsRelPerfOverSnd f f (idealSheaf f))
@@ -203,7 +198,7 @@ theorem nonempty_transformSg_idealSheaf_iso (hfl : IsFlatHom f) (hreg : IsRegula
   obtain ⟨a, ha⟩ := hT ⟨A.obj, dbCoh_le_dqc _ A.property⟩
   have hp : Perf Y ((pull f).obj ((push f).obj A.obj)) :=
     FourierMukai.Perfectness.perf_pull f (Perfectness.dbCoh_le_perf_of_isRegularSpace hS'.1 hreg _
-      (BaseChange.dbCoh_push_of_isProper hZ f hS' hf A.property))
+      (BaseChange.dbCoh_push_of_isProper f hS' hf A.property))
   have : (Perf Y).IsTriangulated := perfectProperty_isTriangulated Y
   exact ObjectProperty.trW.mk' (Perf Y) (rot_of_distTriang _ ha) hp
 

@@ -3,13 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.ShiftLemmas
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.CanonicalDerivedTensorCommShiftTwoField
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.AlongAnIsomorphism
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.CompositionUnitCoherence
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorComparisonCommShift
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShift
-import StacksFrontier.Topology.Sheaves.Cohomology.TorAmplitude.OnARingedSpace
+module
+
+public import FourierMukai.Mates.ShiftLemmas
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.CanonicalDerivedTensorCommShiftTwoField
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.AlongAnIsomorphism
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.CompositionUnitCoherence
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorComparisonCommShift
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShift
+public import StacksFrontier.Topology.Sheaves.Cohomology.TorAmplitude.OnARingedSpace
 
 /-!
 # The derived functors of modules on schemes and their shifts
@@ -38,6 +41,8 @@ AxiomMath, each compatible with the shifts.
 
 * [Stacks Project, Tags 079U, 079W, 0D5S, 0D5T](https://stacks.math.columbia.edu)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

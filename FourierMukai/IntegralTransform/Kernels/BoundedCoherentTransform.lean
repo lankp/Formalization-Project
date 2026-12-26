@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.LiftShift
-import FourierMukai.IntegralTransform.Kernels.KernelTriangle
-import FourierMukai.IntegralTransform.Kernels.Linear
-import FourierMukai.IntegralTransform.Kernels.ShiftedKernel
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.LiftShift
+public import FourierMukai.IntegralTransform.Kernels.KernelTriangle
+public import FourierMukai.IntegralTransform.Kernels.Linear
+public import FourierMukai.IntegralTransform.Kernels.ShiftedKernel
 
 /-!
 # Integral transforms on bounded coherent complexes
@@ -18,13 +20,18 @@ the shifts. On `D^b_coh(Y)` the transform with kernel `RΔ_*𝒪_Y⟦n⟧` is th
 
 ## Main definitions
 
-* `FourierMukai.IntegralTransform.transformDb`: the restriction of `Φ_K` to `D^b_coh`.
-* `FourierMukai.IntegralTransform.transformDbMap`: the restriction of `Φ_w`.
+* `FourierMukai.IntegralTransform.transformDbMap`: the restriction of `Φ_w` to `D^b_coh`, between
+  the functors `FourierMukai.IntegralTransform.transformDb`.
 * `FourierMukai.IntegralTransform.diagShiftDbTrans`: `Φ_{RΔ_*𝒪_Y⟦n⟧} ⟶ shiftFunctor n` on
   `D^b_coh(Y)`; it commutes with the shifts and is invertible for `Y` proper over the base.
+* `FourierMukai.IntegralTransform.diagDbTrans`: the comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` on `D^b_coh(Y)`.
+
+## References
+
+* [GL26] Lemma 2.25.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -32,15 +39,10 @@ namespace FourierMukai.IntegralTransform
 
 open FourierMukai.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D^b_coh`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on

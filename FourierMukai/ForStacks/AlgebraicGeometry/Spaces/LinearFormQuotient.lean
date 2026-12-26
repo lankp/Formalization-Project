@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Preadditive.BiproductImage
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SymmetricSpecPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.InvertibleQuotientBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveCompletionModule
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Preadditive.BiproductImage
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SymmetricSpecPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.InvertibleQuotientBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveCompletionModule
 
 /-!
 # Invertible quotients attached to linear forms
@@ -32,7 +34,7 @@ AxiomMath's `AlgebraicGeometry.Space.addUnit` is the module `𝒢 ⊕ 𝒪_X`.  
 with the biproduct written out, where the terms agree syntactically.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Calculus
-import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
-import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Adjunction.HomEquiv
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
-import FourierMukai.CategoricalPreliminaries.Defs
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
+public import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Adjunction.HomEquiv
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+public import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # The calculus of mates in a 2-category
@@ -25,7 +27,7 @@ statements for functors between categories in arbitrary universes in
 
 * `FourierMukai.CategoricalPreliminaries.Bicategorical.CounitSquare`,
   `FourierMukai.CategoricalPreliminaries.Bicategorical.UnitSquare`: conditions (2) and (3) of Lemma
-  7.4.
+  7.4 (defined in `FourierMukai/CategoricalPreliminaries/Defs.lean`).
 
 The mate bijection of **Lemma 7.2(2)** (`lem:mates_bijection`) and the mates and conjugates of
 **Definition 7.3** (`def:mates`) are Mathlib's `Bicategory.mateEquiv` and
@@ -84,7 +86,7 @@ The mate bijection of **Lemma 7.2(2)** (`lem:mates_bijection`) and the mates and
 mate, conjugate, adjunction, bicategory
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.CategoricalPreliminaries
 
@@ -289,7 +291,8 @@ variable {a b c d : B} {f₁ : a ⟶ c} {u₁ : c ⟶ a} {f₂ : b ⟶ d} {u₂ 
 /-- The upper right square of the diagram of Hom-sets of Lemma 7.6: for `p^* ⊣ p_*` (`l₁ ⊣ r₁`) and
 `q^* ⊣ q_*` (`f₁ ⊣ u₁`), the two ways from `Hom(q^*, k p^*)` to `Hom(p_*, q_* k)` agree.  It is
 Lemma 7.2 (1) with an identity as upper side. -/
-theorem homEquiv₂_homEquiv₁ (adj₁ : l₁ ⊣ r₁) (adj₃ : f₁ ⊣ u₁) {k : b ⟶ c} (A : f₁ ⟶ l₁ ≫ k) :
+private theorem homEquiv₂_homEquiv₁ (adj₁ : l₁ ⊣ r₁) (adj₃ : f₁ ⊣ u₁) {k : b ⟶ c}
+    (A : f₁ ⟶ l₁ ≫ k) :
     adj₃.homEquiv₂ (adj₁.homEquiv₁ A) =
       (ρ_ r₁).inv ≫ adj₁.homEquiv₁ (adj₃.homEquiv₂ ((λ_ f₁).hom ≫ A) ≫ (α_ l₁ k u₁).hom) := by
   rw [← homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂, Adjunction.homEquiv₁_comp,

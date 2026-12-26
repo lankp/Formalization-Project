@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle
-import FourierMukai.ForStacks.CategoryTheory.Shift.CommShiftAdd
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowCoreflection
-import StacksFrontier.Algebra.Homology.DerivedCategory.LeftDerivedOfExactFunctor
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategorySingleFunctorShift
-import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.TopSingleProjection
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle
+public import FourierMukai.ForStacks.CategoryTheory.Shift.CommShiftAdd
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowCoreflection
+public import StacksFrontier.Algebra.Homology.DerivedCategory.LeftDerivedOfExactFunctor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategorySingleFunctorShift
+public import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.TopSingleProjection
 
 /-!
 # Exact functors and objects with cohomology in degrees `-1` and `0`
@@ -28,6 +30,8 @@ commute with the connecting morphisms of `X` and `Y`.  This rests on AxiomMath's
 * `CategoryTheory.Functor.twoStepConnectingHom_naturality`: the connecting morphisms are
   natural along an exact functor.
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Limits Pretriangulated DerivedCategory
 
@@ -189,6 +193,12 @@ private lemma shiftSingleToMap_diagram {𝒟 : Type*} [Category* 𝒟] {U V V' W
     (e₁ : y ≫ z ≫ o = p ≫ q) (e₂ : x ≫ p = r) : ((x ≫ y) ≫ z) ≫ o = r ≫ q := by
   rw [assoc, assoc, e₁, reassoc_of% e₂]
 
+private lemma singleToMapSingle_comp_hom_app {A : C₂} {B : C₁} (a : A ⟶ F.obj B) (n : ℤ) :
+    F.singleToMapSingle a n ≫ (F.mapDerivedCategorySingleFunctor n).hom.app B =
+      (singleFunctor C₂ n).map a :=
+  (assoc _ _ _).trans ((congrArg (_ ≫ ·)
+    (Iso.inv_hom_id_app (F.mapDerivedCategorySingleFunctor n) B)).trans (comp_id _))
+
 /-- The morphism `A[1] ⟶ F(B[1])` of `a`, read in degree `-1`. -/
 lemma shiftSingleToMap_comp_map_shiftSingleIso_hom {A : C₂} {B : C₁} (a : A ⟶ F.obj B) :
     F.shiftSingleToMap a ≫ F.mapDerivedCategory.map (shiftSingleIso B).hom =
@@ -204,26 +214,17 @@ lemma shiftSingleToMap_comp_map_shiftSingleIso_hom {A : C₂} {B : C₁} (a : A 
       Functor.whiskerRight_app, precomp_shiftIso_hom_app,
       mapDerivedCategorySingleFunctorsIso_hom_hom_app] at hc
     exact (assoc _ _ _).symm.trans hc
-  have e : (F.mapDerivedCategorySingleFunctor 0).inv.app B ≫
-      (F.mapDerivedCategorySingleFunctor 0).hom.app B = 𝟙 _ := Iso.inv_hom_id_app _ _
-  have e' : (F.mapDerivedCategorySingleFunctor (-1)).inv.app B ≫
-      (F.mapDerivedCategorySingleFunctor (-1)).hom.app B = 𝟙 _ := Iso.inv_hom_id_app _ _
-  have w : F.singleToMapSingle a 0 ≫ (F.mapDerivedCategorySingleFunctor 0).hom.app B =
-      (singleFunctor C₂ 0).map a :=
-    (assoc _ _ _).trans ((congrArg (_ ≫ ·) e).trans (comp_id _))
-  have w' : F.singleToMapSingle a (-1) ≫ (F.mapDerivedCategorySingleFunctor (-1)).hom.app B =
-      (singleFunctor C₂ (-1)).map a :=
-    (assoc _ _ _).trans ((congrArg (_ ≫ ·) e').trans (comp_id _))
   have nat : ((singleFunctor C₂ 0).map a)⟦(1 : ℤ)⟧' ≫ (shiftSingleIso (F.obj B)).hom =
       (shiftSingleIso A).hom ≫ (singleFunctor C₂ (-1)).map a :=
     ((singleFunctors C₂).shiftIso 1 (-1) 0 (by lia)).hom.naturality a
   have v : (F.singleToMapSingle a 0)⟦(1 : ℤ)⟧' ≫
       ((F.mapDerivedCategorySingleFunctor 0).hom.app B)⟦(1 : ℤ)⟧' =
         ((singleFunctor C₂ 0).map a)⟦(1 : ℤ)⟧' :=
-    (Functor.map_comp _ _ _).symm.trans (congrArg _ w)
+    (Functor.map_comp _ _ _).symm.trans (congrArg _ (F.singleToMapSingle_comp_hom_app a 0))
   refine (cancel_mono ((F.mapDerivedCategorySingleFunctor (-1)).hom.app B)).1 ?_
   exact (shiftSingleToMap_diagram _ _ _ _ _ _ _ h v).trans
-    (nat.trans ((congrArg (_ ≫ ·) w'.symm).trans (assoc _ _ _).symm))
+    (nat.trans ((congrArg (_ ≫ ·) (F.singleToMapSingle_comp_hom_app a (-1)).symm).trans
+      (assoc _ _ _).symm))
 
 /-- The morphism `A[1] ⟶ F(B[1])` of `a : A ⟶ F(B)` induces `a` on `H⁻¹`. -/
 lemma homologyFunctor_map_shiftSingleToMap {A : C₂} {B : C₁} (a : A ⟶ F.obj B) :

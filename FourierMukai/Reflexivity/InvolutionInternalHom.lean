@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.Examples.EllipticFibration.EndUnit
-import FourierMukai.Examples.EllipticFibration.SphericalFibre
-import FourierMukai.Reflexivity.Involution
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.RelativelyQuasiPerfect.TensorComparisonIso
+module
+
+public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+public import FourierMukai.Examples.EllipticFibration.EndUnit
+public import FourierMukai.Examples.EllipticFibration.SphericalFibre
+public import FourierMukai.Reflexivity.Involution
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
+public import FourierMukai.RelativelyQuasiPerfect.TensorComparisonIso
 
 /-!
 # GL26 Lemma 8.5 with the internal Hom of `D_qc`
@@ -33,7 +35,7 @@ derived sheaf Hom, `Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShri
 reflexive complex, dualizing complex, upper shriek, relatively perfect, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -74,8 +76,8 @@ $f^!$ is proved in \Cref{lem:involution_for_f_perfect}. -/
 @[paper GL26 "lem:involution_for_f_perfect",
   paper GL26 "5.17" "(Lemma 8.5: the variation of Proposition 5.16 for f^!)"]
 theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
-    {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f)
+    {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hfp : IsProperHom f)
     (c : Duality.Compactification f) {Q : D B S hS Y ⥤ (AlgebraicSpace.Dqc Y).FullSubcategory}
     (adj : (AlgebraicSpace.Dqc Y).ι ⊣ Q) {E : D B S hS Y}
     (hrp : RelativelyPerfect.IsRelativelyPerfect f E)
@@ -86,18 +88,18 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
       IsDerivedReflexive E ((upperShriek
         c hX.1 hX.2.1).obj
           (IntegralTransform.structureQcObj X)).obj := by
-  have hf := BaseChange.isNoethSepFpHom_of_isProperHom hZ hY hX hfp
+  have hf := BaseChange.isNoethSepFpHom_of_isProperHom hY hX hfp
   obtain ⟨hδ, hrefl⟩ := FourierMukai.Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek
-    hZ hf
+    hf
       hfp c hrp hpc
   refine ⟨?_, hrefl⟩
   set A := (upperShriek
     c hX.1 hX.2.1).obj (IntegralTransform.structureQcObj X)
-  have hA : AlgebraicSpace.DplusCoh Y A.obj := Duality.dplusCoh_upperShriek_obj hZ hf
+  have hA : AlgebraicSpace.DplusCoh Y A.obj := Duality.dplusCoh_upperShriek_obj hf
       c _
     (structureQcObj_mem_dplusCoh
-      hZ hX)
-  have hAqc : DplusQc Y A.obj := ⟨hA.1, fun n => (hA.2 n).1⟩
+      hX)
+  have hAqc : DplusQc Y A.obj := ⟨hA.1, fun n ↦ (hA.2 n).1⟩
   have hD : AlgebraicSpace.Dqc Y (sheafHomObj E A.obj) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent hpc hAqc
   have := isIso_counit_app_of_mem adj hD
@@ -110,6 +112,3 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
   exact (isIso_qcReflexMap_iff adj ⟨E, hrp.1⟩ A hD hDD).2 hδ
 
 end FourierMukai.Reflexivity
-
-open FourierMukai.Reflexivity in
-#print axioms isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect

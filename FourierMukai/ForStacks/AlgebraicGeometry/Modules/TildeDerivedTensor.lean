@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransport
-import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDerivedTensor
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCommShiftTwo
-import StacksFrontier.Homology.TotalComplexTransportShift
-import StacksFrontier.Topology.Sheaves.Cohomology.SupportedComplexes.ExactFunctorDerivedHomology
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransport
+public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDerivedTensor
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCommShiftTwo
+public import StacksFrontier.Homology.TotalComplexTransportShift
+public import StacksFrontier.Topology.Sheaves.Cohomology.SupportedComplexes.ExactFunctorDerivedHomology
 
 /-!
 # The derived tensor product on an affine scheme
@@ -35,6 +37,8 @@ shifts of `X`.  AxiomMath has this isomorphism for each pair of objects
 * [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
 * [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open CochainComplex.DerivedTensor CochainComplex.KFlatBifunctor Stacks.SheafOfModules.Tensor
@@ -65,6 +69,7 @@ def ofMap₂HomologicalComplexReg
       F.map₂CochainComplex ⋙ (whiskeringRight _ _ _).obj DerivedCategory.Q :=
   c
 
+/-- If `c` commutes with the shifts in both variables, so does `ofMap₂HomologicalComplexReg F c`. -/
 instance instCommShift₂IntOfMap₂HomologicalComplexReg [T.CommShift₂Int]
     (c : DerivedCategory.Q ⋙ T ⋙ (whiskeringLeft _ _ _).obj DerivedCategory.Q ⟶
       F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ) ⋙
@@ -72,7 +77,7 @@ instance instCommShift₂IntOfMap₂HomologicalComplexReg [T.CommShift₂Int]
     NatTrans.CommShift₂Int (ofMap₂HomologicalComplexReg F c) :=
   h
 
-lemma isIso_flipAt_ofMap₂HomologicalComplexReg
+private lemma isIso_flipAt_ofMap₂HomologicalComplexReg
     (c : DerivedCategory.Q ⋙ T ⋙ (whiskeringLeft _ _ _).obj DerivedCategory.Q ⟶
       F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ) ⋙
         (whiskeringRight _ _ _).obj DerivedCategory.Q) (L : CochainComplex C ℤ)
@@ -110,6 +115,7 @@ def specDerivedTilde :
     DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (SpecModules A) :=
   (specTilde A).mapDerivedCategory
 
+/-- The functor `X ↦ X~` on derived categories commutes with the shifts. -/
 instance instCommShiftSpecDerivedTilde : (specDerivedTilde A).CommShift ℤ :=
   inferInstanceAs ((specTilde A).mapDerivedCategory.CommShift ℤ)
 
@@ -168,7 +174,7 @@ instance : NatTrans.CommShift₂Int (specDerivedTensorToTotal A) :=
   Functor.instCommShift₂IntOfMap₂HomologicalComplexReg _ _
 
 variable {A} in
-lemma isIso_flipAt_specDerivedTensorToTotal (L : CochainComplex (SpecModules A) ℤ)
+private lemma isIso_flipAt_specDerivedTensorToTotal (L : CochainComplex (SpecModules A) ℤ)
     (hL : Stacks.SheafOfModules.KFlat (specCommRingSheaf A) L) :
     IsIso (NatTrans.flipAt (specDerivedTensorToTotal A) L) := by
   refine Functor.isIso_flipAt_ofMap₂HomologicalComplexReg _ _ L fun K ↦ ?_
@@ -188,7 +194,7 @@ instance (n : ℤ) : PreservesColimitsOfShape
   inferInstanceAs (PreservesColimitsOfShape _ (tilde.functor A))
 
 variable {A} in
-lemma tildeTensorSheafMap_eq {M M' N N' : ModuleCat.{u} A} (f : M ⟶ M') (g : N ⟶ N') :
+private lemma tildeTensorSheafMap_eq {M M' N N' : ModuleCat.{u} A} (f : M ⟶ M') (g : N ⟶ N') :
     tildeTensorSheafMap A f g =
       ((sheafTensor.{u, u, u, u, u} (specCommRingSheaf A)).map
           ((specTilde A).map f)).app ((specTilde A).obj N) ≫

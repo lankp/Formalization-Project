@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.LocalRing.RingHom.Basic
-import StacksFrontier.RingTheory.Koszul.Relations
+module
+
+public import Mathlib.RingTheory.LocalRing.RingHom.Basic
+public import StacksFrontier.RingTheory.Koszul.Relations
 
 /-!
 # The first Koszul homology of a quotient ring
@@ -43,12 +45,15 @@ AxiomMath's `Koszul.h1ConcreteIso`.
 Koszul complex, relations, local ring
 -/
 
+@[expose] public section
+
 open IsLocalRing
 
 namespace Koszul
 
 /-- The module of relations among a sequence modulo the trivial relations, which is the first
-homology of its Koszul complex (AxiomMath's `Koszul.h1ConcreteIso`). -/
+homology of its Koszul complex (AxiomMath's `Koszul.h1ConcreteIso`).  An abbreviation, so that the
+module structure of a quotient applies. -/
 abbrev H1Relations {A : Type*} [CommRing A] {e : ℕ} (t : Fin e → A) : Type _ :=
   LinearMap.ker (seqDual t) ⧸ (relSpan t).comap (LinearMap.ker (seqDual t)).subtype
 
@@ -198,9 +203,8 @@ theorem h1QuotientEquiv_toH1 (hR : Function.Surjective (algebraMap Q R)) (hreg :
     (hs : RingHom.ker (algebraMap Q R) ≤ Ideal.span (Set.range s)) (w : liftedRelations R s) :
     h1QuotientEquiv R s hR hreg hs (toH1 R s w) = toKerQuotient R s w := by
   have : ((toH1 R s).quotKerEquivOfSurjective (toH1_surjective s hR)).symm (toH1 R s w) =
-      Submodule.Quotient.mk w := by
-    rw [LinearEquiv.symm_apply_eq]
-    rfl
+      Submodule.Quotient.mk w :=
+    (LinearEquiv.symm_apply_eq _).2 rfl
   rw [h1QuotientEquiv, LinearEquiv.trans_apply, this]
   rfl
 

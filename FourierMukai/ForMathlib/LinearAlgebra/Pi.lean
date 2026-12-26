@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.Pi
+module
+
+public import Mathlib.LinearAlgebra.Pi
 
 /-!
 # The semilinear map of function modules induced by a ring homomorphism
@@ -19,6 +21,8 @@ $v \mapsto \sigma \circ v$, semilinear over $\sigma$.
 
 semilinear map, function module
 -/
+
+@[expose] public section
 
 namespace RingHom
 

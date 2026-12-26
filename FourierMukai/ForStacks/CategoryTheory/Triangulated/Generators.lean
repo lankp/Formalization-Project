@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Triangulated.FullSubcategoryEnvelope
-import StacksFrontier.CategoryTheory.Triangulated.Generators
-import StacksFrontier.CategoryTheory.Triangulated.OperationsOnFullSubcategories
+module
+
+public import StacksFrontier.CategoryTheory.Triangulated.FullSubcategoryEnvelope
+public import StacksFrontier.CategoryTheory.Triangulated.Generators
+public import StacksFrontier.CategoryTheory.Triangulated.OperationsOnFullSubcategories
 
 /-!
 # Thick envelopes along triangulated functors
@@ -23,11 +25,15 @@ The inverse image of `⟨F(P)⟩` is closed under retracts by AxiomMath's
 * `CategoryTheory.ObjectProperty.triangEnvelope_map_le`: the same, as `F(⟨P⟩) ⊆ ⟨F(P)⟩`.
 * `CategoryTheory.ObjectProperty.triangEnvelope_singleton_biproduct`: a finite direct sum has the
   thick envelope of the family of its summands.
+* `CategoryTheory.ObjectProperty.triangEnvelope_singleton_biprod`: the summands of `X ⊞ Y` lie in
+  its thick envelope.
 * `CategoryTheory.ObjectProperty.le_triangEnvelope_singleton_obj`: classical generators along an
   essentially dense functor.
 * `CategoryTheory.ObjectProperty.triangEnvelope_singleton_eq_top_of_le`: classical generators of a
   triangulated subcategory.
 -/
+
+public section
 
 namespace CategoryTheory.ObjectProperty
 
@@ -45,7 +51,6 @@ theorem triangEnvelope_le_inverseImage_triangEnvelope_map (P : ObjectProperty C)
     (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] :
     P.triangEnvelope ≤ (P.map F).triangEnvelope.inverseImage F := by
   obtain ⟨X₀, hX₀⟩ := P.exists_prop_of_nonempty
-  have : (P.map F).Nonempty := nonempty_of_prop (P.prop_map_obj F hX₀)
   have := isStableUnderRetracts_inverseImage (P.map F).triangEnvelope F
   rw [triangEnvelope_le_iff]
   exact fun X hX ↦ le_triangEnvelope _ _ (P.prop_map_obj F hX)
@@ -90,7 +95,6 @@ theorem triangEnvelope_singleton_eq_top_of_le (P : ObjectProperty D) [P.IsTriang
     (h : P ≤ (singleton G.obj).triangEnvelope) : (singleton G).triangEnvelope = ⊤ := by
   refine top_le_iff.1 fun X _ ↦ triangEnvelope_of_triangEnvelope_map_ι P _ ?_
   have hG : (singleton G).map P.ι G.obj := prop_map_obj _ P.ι (by simp)
-  have := nonempty_of_prop hG
   refine (triangEnvelope_le_iff _).2 ?_ _ (h X.obj X.property)
   rw [singleton_le_iff]
   exact le_triangEnvelope _ _ hG
@@ -100,7 +104,6 @@ theorem triangEnvelope_singleton_eq_top_of_le (P : ObjectProperty D) [P.IsTriang
 theorem triangEnvelope_singleton_biproduct {ι : Type*} [Finite ι] [Nonempty ι] (X : ι → D)
     [HasBiproduct X] :
     (singleton (⨁ X)).triangEnvelope = (ofObj X).triangEnvelope := by
-  have : (ofObj X).Nonempty := nonempty_of_prop (ofObj_apply X (Classical.arbitrary ι))
   refine le_antisymm ?_ ?_
   · rw [triangEnvelope_le_iff, singleton_le_iff]
     exact prop_of_isLimit_fan _ (biproduct.isLimit X) fun r ↦
@@ -108,5 +111,13 @@ theorem triangEnvelope_singleton_biproduct {ι : Type*} [Finite ι] [Nonempty ι
   · rw [triangEnvelope_le_iff, ofObj_le_iff]
     exact fun r ↦ prop_of_retract _ ⟨biproduct.ι X r, biproduct.π X r, biproduct.ι_π_self X r⟩
       (le_triangEnvelope _ _ (by simp))
+
+omit [IsTriangulated D] in
+/-- The summands of a direct sum `X ⊞ Y` lie in its thick envelope. -/
+theorem triangEnvelope_singleton_biprod (X Y : D) [HasBinaryBiproduct X Y] :
+    (singleton (X ⊞ Y)).triangEnvelope X ∧ (singleton (X ⊞ Y)).triangEnvelope Y :=
+  have h := le_triangEnvelope _ _ ((singleton_iff (X ⊞ Y) _).2 rfl)
+  ⟨prop_of_retract _ (BinaryBiproduct.bicone X Y).retract_left h,
+    prop_of_retract _ (BinaryBiproduct.bicone X Y).retract_right h⟩
 
 end CategoryTheory.ObjectProperty

@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.AffineBaseChange.StructureSheaf
-import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.SmoothCurveDifferentials
-import StacksFrontier.AlgebraicGeometry.Curves.LinearSeries
-import StacksFrontier.AlgebraicGeometry.EulerCharIso.Basic
-import StacksFrontier.AlgebraicGeometry.GroupScheme.Differentials
-import StacksFrontier.AlgebraicGeometry.GroupScheme.OverField.AbelianVarietyEquivalentDefinitions
-import StacksFrontier.AlgebraicGeometry.PicardUFD.Affine
-import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.ProperGlobalSections
-import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersection
+module
+
+public import StacksFrontier.AlgebraicGeometry.AffineBaseChange.StructureSheaf
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.SmoothCurveDifferentials
+public import StacksFrontier.AlgebraicGeometry.Curves.LinearSeries
+public import StacksFrontier.AlgebraicGeometry.EulerCharIso.Basic
+public import StacksFrontier.AlgebraicGeometry.GroupScheme.Differentials
+public import StacksFrontier.AlgebraicGeometry.GroupScheme.OverField.AbelianVarietyEquivalentDefinitions
+public import StacksFrontier.AlgebraicGeometry.PicardUFD.Affine
+public import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.ProperGlobalSections
+public import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersection
 
 /-!
 # One-dimensional abelian varieties have genus one
@@ -37,7 +39,7 @@ genus is `dim_k H⁰(A, 𝒪_A) = 1`.
 abelian variety, elliptic curve, genus, invariant differential
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory
 

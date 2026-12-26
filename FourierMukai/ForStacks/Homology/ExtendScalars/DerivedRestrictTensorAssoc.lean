@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Functor.TrifunctorComparison
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensor
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorAssoc
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorKFlat
-import StacksFrontier.Homology.KFlat.BifunctorComplexLocalization
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Functor.TrifunctorComparison
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensor
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorAssoc
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorKFlat
+public import StacksFrontier.Homology.KFlat.BifunctorComplexLocalization
 
 /-!
 # Associativity of derived tensor products of bimodules
@@ -27,6 +29,8 @@ K-flat complexes.
 
 * `CochainComplex.ExtendScalars.derivedRestrictTensorAssocIso_comparison`: its value on complexes.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -80,11 +84,12 @@ def derivedBimoduleCompComparison :
 K-flat. -/
 lemma isIso_derivedBimoduleCompComparison_app_app {P : CochainComplex (ModuleCat.{u} C₁) ℤ}
     (hP : P.KFlat) {Q : CochainComplex (ModuleCat.{u} C₂) ℤ} (hQ : Q.KFlat) :
-    IsIso (((derivedBimoduleCompComparison e i₁ i₂).app P).app Q) :=
-  (((derivedRestrictTensor e i₂).mapIso
-      (@asIso _ _ _ _ _ (isIso_extendScalarsComparison_app i₁ P hP))).app _ ≪≫
-    @asIso _ _ _ _ _ (isIso_derivedRestrictTensorComparison_app_app e i₂
-      ((mapCochainComplex i₁).obj P) hQ)).isIso_hom
+    IsIso (((derivedBimoduleCompComparison e i₁ i₂).app P).app Q) := by
+  have := isIso_extendScalarsComparison_app i₁ P hP
+  have := isIso_derivedRestrictTensorComparison_app_app e i₂ ((mapCochainComplex i₁).obj P) hQ
+  exact (((derivedRestrictTensor e i₂).mapIso (asIso ((extendScalarsComparison i₁).app P))).app _ ≪≫
+    asIso (((derivedRestrictTensorComparison e i₂).app
+      ((mapCochainComplex i₁).obj P)).app Q)).isIso_hom
 
 end Comp
 
@@ -97,6 +102,62 @@ variable {A B C C₁ C₂ E D : Type u} [CommRing A] [CommRing B] [CommRing C] [
     (CommRingCat.ofHom i₁))
   (ha : i₁.comp a = e.comp a'') (hj : e.comp j'' = i₂.comp j')
 
+/-- The functor `(P, Q, M) ↦ P ⊗_B (Q ⊗_C M)`. -/
+local notation "T₂₃[" a ", " j ", " a' ", " j' "]" =>
+  bifunctorComp₂₃ (restrictTensorBifunctor a j) (restrictTensorBifunctor a' j')
+
+/-- The functor `(P, Q, M) ↦ (P ⊗_B Q) ⊗_C M`. -/
+local notation "T₁₂[" e ", " i₁ ", " i₂ ", " a'' ", " j'' "]" =>
+  bifunctorComp₁₂ (bimoduleComp e i₁ i₂) (restrictTensorBifunctor a'' j'')
+
+/-- The associativity isomorphism `P ⊗_B (Q ⊗_C M) ≅ (P ⊗_B Q) ⊗_C M` is natural in `M`, stated for
+the two functors of three variables. -/
+lemma bifunctorComp₂₃_obj_obj_map_comp_restrictTensorAssocIso_hom
+    (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
+    (Q : CochainComplex (ModuleCat.{u} C₂) ℤ) {M M' : CochainComplex (ModuleCat.{u} C) ℤ}
+    (g : M ⟶ M') :
+    ((T₂₃[a, j, a', j'].obj P).obj Q).map g ≫
+        Iso.hom (X := ((T₂₃[a, j, a', j'].obj P).obj Q).obj M')
+          (Y := ((T₁₂[e, i₁, i₂, a'', j''].obj P).obj Q).obj M')
+          (restrictTensorAssocIso hsq ha hj P Q M') =
+      Iso.hom (X := ((T₂₃[a, j, a', j'].obj P).obj Q).obj M)
+          (Y := ((T₁₂[e, i₁, i₂, a'', j''].obj P).obj Q).obj M)
+          (restrictTensorAssocIso hsq ha hj P Q M) ≫
+        ((T₁₂[e, i₁, i₂, a'', j''].obj P).obj Q).map g :=
+  restrictTensorAssocIso_hom_naturality_right hsq ha hj g
+
+/-- The associativity isomorphism `P ⊗_B (Q ⊗_C M) ≅ (P ⊗_B Q) ⊗_C M` is natural in `Q`, stated for
+the two functors of three variables. -/
+lemma bifunctorComp₂₃_obj_map_app_comp_restrictTensorAssocIso_hom
+    (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
+    {Q Q' : CochainComplex (ModuleCat.{u} C₂) ℤ} (g : Q ⟶ Q')
+    (M : CochainComplex (ModuleCat.{u} C) ℤ) :
+    ((T₂₃[a, j, a', j'].obj P).map g).app M ≫
+        Iso.hom (X := ((T₂₃[a, j, a', j'].obj P).obj Q').obj M)
+          (Y := ((T₁₂[e, i₁, i₂, a'', j''].obj P).obj Q').obj M)
+          (restrictTensorAssocIso hsq ha hj P Q' M) =
+      Iso.hom (X := ((T₂₃[a, j, a', j'].obj P).obj Q).obj M)
+          (Y := ((T₁₂[e, i₁, i₂, a'', j''].obj P).obj Q).obj M)
+          (restrictTensorAssocIso hsq ha hj P Q M) ≫
+        ((T₁₂[e, i₁, i₂, a'', j''].obj P).map g).app M :=
+  restrictTensorAssocIso_hom_naturality_middle hsq ha hj g
+
+/-- The associativity isomorphism `P ⊗_B (Q ⊗_C M) ≅ (P ⊗_B Q) ⊗_C M` is natural in `P`, stated for
+the two functors of three variables. -/
+lemma bifunctorComp₂₃_map_app_app_comp_restrictTensorAssocIso_hom
+    {P P' : CochainComplex (ModuleCat.{u} C₁) ℤ}
+    (f : P ⟶ P') (Q : CochainComplex (ModuleCat.{u} C₂) ℤ)
+    (M : CochainComplex (ModuleCat.{u} C) ℤ) :
+    ((T₂₃[a, j, a', j'].map f).app Q).app M ≫
+        Iso.hom (X := ((T₂₃[a, j, a', j'].obj P').obj Q).obj M)
+          (Y := ((T₁₂[e, i₁, i₂, a'', j''].obj P').obj Q).obj M)
+          (restrictTensorAssocIso hsq ha hj P' Q M) =
+      Iso.hom (X := ((T₂₃[a, j, a', j'].obj P).obj Q).obj M)
+          (Y := ((T₁₂[e, i₁, i₂, a'', j''].obj P).obj Q).obj M)
+          (restrictTensorAssocIso hsq ha hj P Q M) ≫
+        ((T₁₂[e, i₁, i₂, a'', j''].map f).app Q).app M :=
+  restrictTensorAssocIso_hom_naturality_left (Q := Q) (M := M) hsq ha hj f
+
 /-- For a complex `P`, the associativity isomorphism `P ⊗_B (Q ⊗_C M) ≅ (P ⊗_B Q) ⊗_C M` as an
 isomorphism of functors of `Q` and `M`. -/
 def restrictTensorAssocNatIsoApp (P : CochainComplex (ModuleCat.{u} C₁) ℤ) :
@@ -104,9 +165,9 @@ def restrictTensorAssocNatIsoApp (P : CochainComplex (ModuleCat.{u} C₁) ℤ) :
       (bifunctorComp₁₂ (bimoduleComp e i₁ i₂) (restrictTensorBifunctor a'' j'')).obj P :=
   NatIso.ofComponents
     (fun Q ↦ NatIso.ofComponents (fun M ↦ restrictTensorAssocIso hsq ha hj P Q M)
-      fun g ↦ restrictTensorAssocIso_hom_naturality_right hsq ha hj g)
-    fun g ↦ NatTrans.ext (funext fun _ ↦
-      restrictTensorAssocIso_hom_naturality_middle hsq ha hj g)
+      fun g ↦ bifunctorComp₂₃_obj_obj_map_comp_restrictTensorAssocIso_hom hsq ha hj P Q g)
+    fun g ↦ NatTrans.ext (funext fun M ↦
+      bifunctorComp₂₃_obj_map_app_comp_restrictTensorAssocIso_hom hsq ha hj P g M)
 
 lemma restrictTensorAssocNatIsoApp_hom_app_app (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
     (Q : CochainComplex (ModuleCat.{u} C₂) ℤ) (M : CochainComplex (ModuleCat.{u} C) ℤ) :
@@ -121,43 +182,64 @@ def restrictTensorAssocNatIso :
       bifunctorComp₁₂ (bimoduleComp e i₁ i₂) (restrictTensorBifunctor a'' j'') :=
   NatIso.ofComponents (restrictTensorAssocNatIsoApp hsq ha hj) fun f ↦ by
     ext Q M : 4
-    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
-      restrictTensorAssocNatIsoApp_hom_app_app, restrictTensorAssocNatIsoApp_hom_app_app]
-    exact restrictTensorAssocIso_hom_naturality_left hsq ha hj f
+    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app]
+    exact bifunctorComp₂₃_map_app_app_comp_restrictTensorAssocIso_hom hsq ha hj f Q M
 
 variable (a j a' j') in
 /-- The canonical morphism from `P ⊗ᴸ_B (Q ⊗ᴸ_C M)` to the complex `P ⊗_B (Q ⊗_C M)`. -/
-abbrev derivedRestrictTensorComp₂₃Comparison :=
+def derivedRestrictTensorComp₂₃Comparison :=
   Functor.bifunctorComp₂₃Comparison (derivedRestrictTensorComparison a j)
     (derivedRestrictTensorComparison a' j')
 
+lemma derivedRestrictTensorComp₂₃Comparison_app_app_app (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
+    (Q : CochainComplex (ModuleCat.{u} C₂) ℤ) (M : CochainComplex (ModuleCat.{u} C) ℤ) :
+    (((derivedRestrictTensorComp₂₃Comparison a j a' j').app P).app Q).app M =
+      ((derivedRestrictTensor a j).obj (DerivedCategory.Q.obj P)).map
+          (((derivedRestrictTensorComparison a' j').app Q).app M) ≫
+        ((derivedRestrictTensorComparison a j).app P).app (restrictTensor a' j' Q M) :=
+  rfl
+
 variable (e i₁ i₂ a'' j'') in
 /-- The canonical morphism from `(P ⊗ᴸ_B Q) ⊗ᴸ_C M` to the complex `(P ⊗_B Q) ⊗_C M`. -/
-abbrev derivedRestrictTensorComp₁₂Comparison :=
+def derivedRestrictTensorComp₁₂Comparison :=
   Functor.bifunctorComp₁₂Comparison (derivedRestrictTensorComparison a'' j'')
     (derivedBimoduleCompComparison e i₁ i₂)
+
+lemma derivedRestrictTensorComp₁₂Comparison_app_app_app (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
+    (Q : CochainComplex (ModuleCat.{u} C₂) ℤ) (M : CochainComplex (ModuleCat.{u} C) ℤ) :
+    (((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P).app Q).app M =
+      ((derivedRestrictTensor a'' j'').map
+          (((derivedBimoduleCompComparison e i₁ i₂).app P).app Q)).app (DerivedCategory.Q.obj M) ≫
+        ((derivedRestrictTensorComparison a'' j'').app
+          (((bimoduleComp e i₁ i₂).obj P).obj Q)).app M :=
+  rfl
 
 /-- For `a'` flat and `Q` and `M` K-flat, the canonical morphism from `P ⊗ᴸ_B (Q ⊗ᴸ_C M)` to
 `P ⊗_B (Q ⊗_C M)` is an isomorphism. -/
 lemma isIso_derivedRestrictTensorComp₂₃Comparison (ha' : a'.Flat)
     (P : CochainComplex (ModuleCat.{u} C₁) ℤ) {Q : CochainComplex (ModuleCat.{u} C₂) ℤ}
     (hQ : Q.KFlat) {M : CochainComplex (ModuleCat.{u} C) ℤ} (hM : M.KFlat) :
-    IsIso ((((derivedRestrictTensorComp₂₃Comparison a j a' j').app P).app Q).app M) :=
-  (((derivedRestrictTensor a j).obj (DerivedCategory.Q.obj P)).mapIso
-      (@asIso _ _ _ _ _ (isIso_derivedRestrictTensorComparison_app_app a' j' Q hM)) ≪≫
-    @asIso _ _ _ _ _ (isIso_derivedRestrictTensorComparison_app_app a j P
-      (kFlat_restrictTensor a' j' ha' hQ hM))).isIso_hom
+    IsIso ((((derivedRestrictTensorComp₂₃Comparison a j a' j').app P).app Q).app M) := by
+  have := isIso_derivedRestrictTensorComparison_app_app a' j' Q hM
+  have := isIso_derivedRestrictTensorComparison_app_app a j P (kFlat_restrictTensor a' j' ha' hQ hM)
+  exact (((derivedRestrictTensor a j).obj (DerivedCategory.Q.obj P)).mapIso
+      (asIso (((derivedRestrictTensorComparison a' j').app Q).app M)) ≪≫
+    (asIso (((derivedRestrictTensorComparison a j).app P).app
+      (restrictTensor a' j' Q M)) :)).isIso_hom
 
 /-- For `P`, `Q` and `M` K-flat, the canonical morphism from `(P ⊗ᴸ_B Q) ⊗ᴸ_C M` to
 `(P ⊗_B Q) ⊗_C M` is an isomorphism. -/
 lemma isIso_derivedRestrictTensorComp₁₂Comparison {P : CochainComplex (ModuleCat.{u} C₁) ℤ}
     (hP : P.KFlat) {Q : CochainComplex (ModuleCat.{u} C₂) ℤ} (hQ : Q.KFlat)
     {M : CochainComplex (ModuleCat.{u} C) ℤ} (hM : M.KFlat) :
-    IsIso ((((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P).app Q).app M) :=
-  (((derivedRestrictTensor a'' j'').mapIso
-      (@asIso _ _ _ _ _ (isIso_derivedBimoduleCompComparison_app_app e i₁ i₂ hP hQ))).app _ ≪≫
-    @asIso _ _ _ _ _ (isIso_derivedRestrictTensorComparison_app_app a'' j''
-      (((bimoduleComp e i₁ i₂).obj P).obj Q) hM)).isIso_hom
+    IsIso ((((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P).app Q).app M) := by
+  have := isIso_derivedBimoduleCompComparison_app_app e i₁ i₂ hP hQ
+  have := isIso_derivedRestrictTensorComparison_app_app a'' j''
+    (((bimoduleComp e i₁ i₂).obj P).obj Q) hM
+  exact (((derivedRestrictTensor a'' j'').mapIso
+      (asIso (((derivedBimoduleCompComparison e i₁ i₂).app P).app Q))).app _ ≪≫
+    asIso (((derivedRestrictTensorComparison a'' j'').app
+      (((bimoduleComp e i₁ i₂).obj P).obj Q)).app M)).isIso_hom
 
 set_option quotPrecheck false in
 /-- The restriction to K-flat complexes of trifunctors on complexes with values in `D(A)`. -/
@@ -188,12 +270,13 @@ def derivedRestrictTensorAssocKFlatIso (ha' : a'.Flat) :
       (bifunctorComp₂₃ (derivedRestrictTensor a j) (derivedRestrictTensor a' j')) ≅
     ((((Functor.whiskeringLeft₃ _).obj (Qᶠ C₁)).obj (Qᶠ C₂)).obj (Qᶠ C)).obj
       (bifunctorComp₁₂ (derivedBimoduleComp e i₁ i₂) (derivedRestrictTensor a'' j'')) :=
-  @asIso _ _ _ _ _ (isIso_derivedRestrictTensorKFlat_comp₂₃Comparison (a := a) (j := j)
-      (j' := j') ha') ≪≫
+  haveI := isIso_derivedRestrictTensorKFlat_comp₂₃Comparison (a := a) (j := j) (j' := j') ha'
+  haveI := isIso_derivedRestrictTensorKFlat_comp₁₂Comparison (i₁ := i₁) (i₂ := i₂) (a'' := a'')
+    (j'' := j'') (e := e)
+  (asIso (resᶠ.map (derivedRestrictTensorComp₂₃Comparison a j a' j')) :) ≪≫
     resᶠ.mapIso ((Functor.postcompose₃.obj DerivedCategory.Q).mapIso
       (restrictTensorAssocNatIso hsq ha hj)) ≪≫
-    (@asIso _ _ _ _ _ (isIso_derivedRestrictTensorKFlat_comp₁₂Comparison (i₁ := i₁) (i₂ := i₂)
-      (a'' := a'') (j'' := j'') (e := e))).symm
+    (asIso (resᶠ.map (derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e)) :).symm
 
 /-- The diagram chase in the proof of `derivedRestrictTensorAssocKFlatIso_hom_app_comp`. -/
 private lemma derivedRestrictTensorAssocKFlatIso_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z W : 𝒟}
@@ -209,12 +292,13 @@ lemma derivedRestrictTensorAssocKFlatIso_hom_app_comp (ha' : a'.Flat)
         (((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P.obj).app Q.obj).app M.obj =
       (((derivedRestrictTensorComp₂₃Comparison a j a' j').app P.obj).app Q.obj).app M.obj ≫
         DerivedCategory.Q.map (restrictTensorAssocIso hsq ha hj P.obj Q.obj M.obj).hom := by
+  have := isIso_derivedRestrictTensorKFlat_comp₂₃Comparison (a := a) (j := j) (j' := j') ha'
+  have := isIso_derivedRestrictTensorKFlat_comp₁₂Comparison (i₁ := i₁) (i₂ := i₂) (a'' := a'')
+    (j'' := j'') (e := e)
   exact congrArg (fun τ ↦ ((NatTrans.app τ P).app Q).app M)
     (derivedRestrictTensorAssocKFlatIso_diagram
-      (@asIso _ _ _ _ _ (isIso_derivedRestrictTensorKFlat_comp₂₃Comparison (a := a) (j := j)
-        (j' := j') ha')) _
-      (@asIso _ _ _ _ _ (isIso_derivedRestrictTensorKFlat_comp₁₂Comparison (i₁ := i₁) (i₂ := i₂)
-        (a'' := a'') (j'' := j'') (e := e))))
+      (asIso (resᶠ.map (derivedRestrictTensorComp₂₃Comparison a j a' j')) :) _
+      (asIso (resᶠ.map (derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e)) :))
 
 /-- **Associativity of the derived tensor product of bimodules.**  In the situation of
 `restrictTensorAssocIso`, with `a' : B → C₂` flat, the isomorphism

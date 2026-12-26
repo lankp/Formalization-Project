@@ -23,7 +23,7 @@ the regular locus of `X`.  For the cuspidal cubic it is neither empty nor everyt
 * `FourierMukai.Examples.equivalenceLocus_id_eq_regularLocus`: `FM_sg(0) = reg(X)`.
 * `FourierMukai.Examples.equivalenceLocus_cuspObject_nonempty_and_ne_univ`: the example.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26g, Theorems 1.5 and 6.1, Propositions 1.8 and 6.4]: a quasi-excellent space and a kernel
   relatively perfect over both factors whose locus is neither empty nor everything.
@@ -51,11 +51,11 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-- The spectrum `Spec 𝒪_{U,u}` of an étale germ `(U, u)` of `(X, p)` is regular if and only if `X`
 is regular at `p`. -/
-theorem isRegularSpace_localSpace_iff (hX : IsNoetherianSpace hZ X) {p : Pts X}
+theorem isRegularSpace_localSpace_iff (hX : IsNoetherianSpace X) {p : Pts X}
     (s : EtaleGerm X p) : IsRegularSpace s.localSpace ↔ p ∈ AlgebraicSpace.regularLocus X := by
   have := s.isLocallyNoetherian hX
   have hp : p ∈ AlgebraicSpace.regularLocus X ↔
@@ -79,7 +79,7 @@ theorem isRegularSpace_localSpace_iff (hX : IsNoetherianSpace hZ X) {p : Pts X}
 
 /-- Let `X` be a Noetherian algebraic space.  The zero kernel on `X ×_X X` defines the zero functor,
 and `FM_sg(0)` is the regular locus of `X`. -/
-theorem equivalenceLocus_id_eq_regularLocus (hX : IsNoetherianSpace hZ X)
+theorem equivalenceLocus_id_eq_regularLocus (hX : IsNoetherianSpace X)
     (hf : IsProperHom (𝟙 X)) (hfl : IsFlatHom (𝟙 X)) {K : D B S hS (pullback (𝟙 X) (𝟙 X))}
     (h₀ : IsZero K) : equivalenceLocus (𝟙 X) (𝟙 X) K = AlgebraicSpace.regularLocus X := by
   have hK := DbCoh_of_isZero h₀
@@ -103,7 +103,7 @@ theorem equivalenceLocus_id_eq_regularLocus (hX : IsNoetherianSpace hZ X)
 neither empty nor everything. -/
 theorem equivalenceLocus_cuspObject_nonempty_and_ne_univ {k : Type u} [Field k]
     (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
-    (hX : IsNoetherianSpace hZ (Space.yonedaSpace B S hS (cuspObject hS hk σ)))
+    (hX : IsNoetherianSpace (Space.yonedaSpace B S hS (cuspObject hS hk σ)))
     (hf : IsProperHom (𝟙 (Space.yonedaSpace B S hS (cuspObject hS hk σ))))
     (hfl : IsFlatHom (𝟙 (Space.yonedaSpace B S hS (cuspObject hS hk σ)))) :
     let f := 𝟙 (Space.yonedaSpace B S hS (cuspObject hS hk σ))

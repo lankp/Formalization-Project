@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationMinimality
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationMinimality
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Minimal Γ-indecomposables and minimal generation by the boundaries of the variables
@@ -38,6 +40,8 @@ AxiomMath's stages `G.stage V`, for a finite set `V` of variables of degree less
 
 divided powers, acyclic closure, indecomposables, minimal resolution
 -/
+
+public section
 
 universe u v w
 open IsLocalRing
@@ -123,13 +127,7 @@ include G in
 /-- The differential is linear over the coefficients. -/
 theorem d_coefficient_mul (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d] (p : P)
     (x : A) : d (ι p * x) = ι p * d x := by
-  induction x using DirectSum.Decomposition.inductionOn 𝒜 with
-  | zero => simp
-  | add x y hx hy => rw [mul_add, map_add, hx, hy, map_add, mul_add]
-  | @homogeneous n x =>
-    rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (G.coefficient_mem p) x.2,
-      IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (G.coefficient_mem p)]
-    simp
+  rw [G.coefficient_mul_comm, G.d_mul_coefficient, G.coefficient_mul_comm]
 
 /-- A homogeneous element of degree `n` is the sum of the variables of degree `n` with their
 coefficients and of an element of $P\langle X_{<n}\rangle$. -/

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
 
 /-!
 # GL26 Lemma 5.14: `f^!` preserves `D^+_qc`
@@ -21,7 +23,21 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   (`exists_isGE_upperShriek_obj_uniform`: there is `N` with `f^!(D^{≥ c}) ⊆ D^{≥ c - N}` for every
   `c`).
 
-## Proof
+## Main results
+
+* `FourierMukai.RelativelyQuasiPerfect.isGE_pull_of_isFlat`: `Lj^*` preserves `D^{≥ c}` for `j`
+  flat: `Hⁱ(Lj^*M) ≅ j^*Hⁱ(M)` (`AlgebraicSpace.homologyPullIsoOfIsFlat`).
+* `FourierMukai.RelativelyQuasiPerfect.exists_isGE_upperShriek_obj_uniform`: Lemma 5.14, uniform
+  form: for a compactification `c : f = p ∘ j` with `X` quasi-compact and quasi-separated, there
+  is `N` such that `f^! = Lj^* ∘ p^×` sends `D_qc(X) ∩ D^{≥ c}` into `D^{≥ c - N}` for every `c`.
+* `FourierMukai.RelativelyQuasiPerfect.exists_isGE_upperShriek_obj`: Lemma 5.14
+  (`lem:upper_shriek_preserves_Dplusqc`): let `f : Y ⟶ X` be a separated morphism of finite
+  presentation between Noetherian algebraic spaces; then `f^!(D^+_qc(X)) ⊆ D^+_qc(Y)`, for `f^! =
+  Lj^* ∘ p^×` defined by any Nagata compactification `c : f = p ∘ j`.
+
+## Implementation notes
+
+### Proof
 
 `p^×(D^{≥ c}_qc) ⊆ D^{≥ c - N}` for one `N` (Stacks 0E56; `RelativelyQuasiPerfect.upperTimes_isGE`,
 from 08FA (2) and the truncations of 06UQ), and `Lj^*` is exact for the open immersion `j`: `j` is
@@ -29,13 +45,11 @@ from 08FA (2) and the truncations of 06UQ), and `Lj^*` is exact for the open imm
 `Hⁱ(Lj^*M) ≅ j^*Hⁱ(M)` (`AlgebraicSpace.homologyPullIsoOfIsFlat`, from
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`).
 
-## Rendering
+### Formal statements
 
 `f^!` is `Duality.upperShriek c` for a compactification `c` (`FourierMukai/Duality/Basic.lean`);
 "`f` separated of finite presentation between Noetherian spaces" is `Duality.IsNoethSepFpHom`.
 `D^+_qc(X)` is `∃ a, E.IsGE a` for `E ∈ D_qc(X)`.
-
-## Implementation notes
 
 The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
@@ -44,9 +58,14 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePus
 `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.qcohDerived_truncLE` (Stacks 0E56) and
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom` (exactness of `Lj^*`).
+
+## References
+
+* [GL26] Lemma 5.14.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0E56.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -77,24 +96,20 @@ theorem isGE_pull_of_isFlat
   exact ((modulePullback B S hS j).map_isZero (M.isZero_of_isGE c i hi)).of_iso
     (AlgebraicSpace.homologyPullIsoOfIsFlat j hj i M)
 
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
-variable {hZ} in
 /-- **Lemma 5.14, uniform form**: for a compactification `c : f = p ∘ j` with `X` quasi-compact
 and quasi-separated, there is `N` such that `f^! = Lj^* ∘ p^×` sends `D_qc(X) ∩ D^{≥ c}` into
 `D^{≥ c - N}` for every `c`. -/
 theorem exists_isGE_upperShriek_obj_uniform {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c :
     Duality.Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     ∃ N : ℤ, ∀ (E : (Dqc X).FullSubcategory) (a : ℤ), E.obj.IsGE a →
       ((upperShriek c hXqc hXqs).obj E).obj.IsGE (a - N) := by
   obtain ⟨N, hN⟩ := upperTimes_isGE c.p (c.isQcqsHom_p hXqc hXqs) hXqc
-  refine ⟨N, fun E a hE => ?_⟩
+  refine ⟨N, fun E a hE ↦ ?_⟩
   exact isGE_pull_of_isFlat c.j
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j)) _ _
     (hN E a hE)
 
-variable {hZ} in
 /-- **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`): let `f : Y ⟶ X` be a separated
 morphism of finite presentation between Noetherian algebraic spaces.  Then
 `f^!(D^+_qc(X)) ⊆ D^+_qc(Y)`, for `f^! = Lj^* ∘ p^×` defined by any Nagata compactification
@@ -104,7 +119,7 @@ Source statement: Let $f\colon Y\to X$ be a separated finitely presented morphis
 algebraic spaces. Then $f^! (D^+_{\operatorname{qc}}(X))\subseteq D^+_{\operatorname{qc}}(Y)$. -/
 @[paper GL26 "lem:upper_shriek_preserves_Dplusqc"]
 theorem exists_isGE_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom
-    hZ f)
+    f)
     (c : Duality.Compactification f) (E : (Dqc X).FullSubcategory) (hE : ∃ a : ℤ, E.obj.IsGE a) :
     ∃ b : ℤ, ((upperShriek c hf.noetherian_target.1
       hf.noetherian_target.2.1).obj E).obj.IsGE b := by

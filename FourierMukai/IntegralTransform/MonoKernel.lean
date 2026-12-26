@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.IntegralTransform.Transport
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.IntegralTransform.Transport
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
 
 /-!
 # Integral transforms over a monomorphism are tensor products
@@ -24,9 +26,13 @@ integral transform is `- ⊗^L N`.  For `N = 𝒪_Y[n]` this is the shift by `n`
 * `FourierMukai.IntegralTransform.tensorRightUnitorOfBraiding`: `- ⊗^L 𝒪 ≅ 𝟭`.
 * `FourierMukai.IntegralTransform.tensorShiftIso`: `- ⊗^L N[n] ≅ (- ⊗^L N)[n]`.
 * `FourierMukai.IntegralTransform.tensorBiprodIso`: `- ⊗^L (M ⊞ N) ≅ (- ⊗^L M) ⊞ (- ⊗^L N)`.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0FPT.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -95,7 +101,8 @@ def transformOverPullFstIso (N : D B S hS Y) :
     transformOver f f ((pull (pullback.fst f f)).obj N) ≅ (tensor Y).flip.obj N :=
   eqToIso (by rw [transformOver, ← fst_eq_snd_of_mono_eq f, Category.comp_id]) ≪≫
     spanTransformPullIso (pullback.fst f f) (𝟙 Y) (𝟙 Y) N ≪≫
-    Functor.isoWhiskerRight ((BaseChange.canon B S hS).idIso Y) _ ≪≫ Functor.leftUnitor _ ≪≫
+    Functor.isoWhiskerRight ((DerivedPullbackComposition.canonical B S hS).idIso Y) _ ≪≫
+      Functor.leftUnitor _ ≪≫
     Functor.isoWhiskerLeft ((tensor Y).flip.obj N)
       ((BaseChange.pullPseudofunctor B S hS).pushId Y) ≪≫ Functor.rightUnitor _
 

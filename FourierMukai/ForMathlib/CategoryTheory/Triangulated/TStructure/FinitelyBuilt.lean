@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
-import Mathlib.CategoryTheory.Triangulated.Generators
-import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TriangleConj
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
+public import Mathlib.CategoryTheory.Triangulated.Generators
+public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
 
 /-!
 # Bounded objects are finitely built by their cohomology
@@ -34,7 +37,7 @@ smallest thick subcategory which contains its cohomology objects.
 * [GVLMRP25] Lemma 2.5
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory.Triangulated.TStructure
 
@@ -66,14 +69,6 @@ theorem nonempty_shift_truncGE_iso (X : C) (k : ℤ) :
     (inferInstanceAs (t.IsLE ((t.truncLE (-1)).obj (X⟦k⟧)) (-1)))
     (inferInstanceAs (t.IsGE ((t.truncGE 0).obj (X⟦k⟧)) 0))
   exact ⟨Triangle.π₃.mapIso e⟩
-
-/-- A distinguished triangle may be replaced along isomorphisms of its first and third objects. -/
-private theorem exists_distinguished_of_iso {T : Triangle C} (hT : T ∈ distTriang C) {A B : C}
-    (e₁ : T.obj₁ ≅ A) (e₃ : T.obj₃ ≅ B) :
-    ∃ (f : A ⟶ T.obj₂) (g : T.obj₂ ⟶ B) (d : B ⟶ A⟦(1 : ℤ)⟧), Triangle.mk f g d ∈ distTriang C :=
-  ⟨e₁.inv ≫ T.mor₁, T.mor₂ ≫ e₃.hom, e₃.inv ≫ T.mor₃ ≫ e₁.hom⟦(1 : ℤ)⟧',
-    isomorphic_distinguished _ hT _ (Triangle.isoMk _ _ e₁.symm (Iso.refl _) e₃.symm
-      (by simp) (by simp) (by simp [← Functor.map_comp]))⟩
 
 /-- The `n`-th cohomology functor `X ↦ τ^{≥ 0} τ^{≤ 0} (X⟦n⟧)` of a t-structure. -/
 def cohomology (n : ℤ) : C ⥤ C := shiftFunctor C n ⋙ t.truncGELE 0 0
@@ -119,8 +114,8 @@ theorem exists_distinguished_truncLE_cohomology (X : C) (k' k : ℤ) (h : k' + 1
   have := t.isIso_truncLE_map_truncLEι_app k' k (by lia) X
   let e₁ := asIso ((t.truncLE k').map ((t.truncLEι k).app X))
   obtain ⟨e₃⟩ := t.nonempty_truncGELE_iso_shift_cohomology X k
-  exact exists_distinguished_of_iso
-    (t.triangleLEGE_distinguished k' k h ((t.truncLE k).obj X)) e₁ e₃
+  exact ⟨_, _, _, conj_distinguished _
+    (t.triangleLEGE_distinguished k' k h ((t.truncLE k).obj X)) e₁ e₃⟩
 
 /-- If `X` is in degrees `≥ a`, then `τ^{≤ a + n} X` is built from the cohomology objects of `X` by
 shifts, finite direct sums, direct summands and `n` extensions. -/
@@ -148,8 +143,6 @@ theorem triangEnvelopeIter_cohomology_truncLE (X : C) (a : ℤ) [t.IsGE X a] (n 
 theorem triangEnvelope_cohomology {X : C} (hX : t.bounded X) :
     (ObjectProperty.ofObj fun i : ℤ ↦ (t.cohomology i).obj X).triangEnvelope X := by
   obtain ⟨⟨a, ha⟩, b, hb⟩ := hX
-  have := ha
-  have := hb
   have : t.IsLE X (a + (b - a).toNat) := t.isLE_of_le X b _
   exact prop_of_iso _ (asIso ((t.truncLEι (a + (b - a).toNat)).app X))
     (triangEnvelopeIter_le_triangEnvelope _ _ _
@@ -172,7 +165,6 @@ a bounded object are nonzero
 theorem triangEnvelope_singleton_cohomology {X : C} (hX : t.bounded X)
     {c : Cofan fun i : ℤ ↦ (t.cohomology i).obj X} (hc : IsColimit c) :
     (ObjectProperty.singleton c.pt).triangEnvelope X := by
-  classical
   refine (triangEnvelope_le_iff _).2 ?_ X (t.triangEnvelope_cohomology hX)
   rintro _ ⟨i⟩
   refine prop_of_retract _ ⟨c.inj i, Cofan.IsColimit.desc hc fun j ↦

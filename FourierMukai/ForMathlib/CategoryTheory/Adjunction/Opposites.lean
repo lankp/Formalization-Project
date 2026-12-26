@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Mates
-import Mathlib.CategoryTheory.Adjunction.Opposites
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Opposites
 
 /-!
 # Mates and conjugates along `op`
@@ -22,6 +24,8 @@ the opposite of a mate is the opposite of the original 2-cell.  The same holds f
 * `CategoryTheory.mateEquiv_op`: `mateEquiv adj₁.op adj₂.op (mateEquiv adj₁ adj₂ α).op = α.op`.
 * `CategoryTheory.conjugateEquiv_op`: the same for `conjugateEquiv`.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory
 
@@ -65,7 +69,6 @@ theorem mateEquiv_op (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : Two
       TwoSquare.mk L₁.op G.op H.op L₂.op (NatTrans.op α) := by
   ext X
   have h := α.naturality (adj₁.unit.app X.unop)
-  dsimp at h
   simp [reassoc_of% h, ← H.map_comp]
 
 end Mate

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.Defs
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
+module
+
+public import FourierMukai.Examples.EllipticFibration.Defs
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
 
 /-!
 # The fibre scheme of a proper morphism is proper
@@ -33,7 +35,7 @@ proper morphism of schemes when `f` is proper.
   being given by a pullback square.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -76,8 +78,8 @@ theorem isProper_of_fibre (hf : IsProperHom f) (x : Representative X) {W : BigFp
 /-- **The fibres of an elliptic fibration** (GL26 Reminder 11.2): every point `p ∈ |X|` has a
 representative `x : Spec k ⟶ X` and a `k`-scheme `π : W ⟶ Spec k`, identified with
 `Y ×_X Spec k`, that is proper with `IsGenusOneCurve π`. -/
-theorem IsEllipticFibration.exists_fibre {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hf : IsEllipticFibration hZ f) (p : Pts X) :
+theorem IsEllipticFibration.exists_fibre
+    (hf : IsEllipticFibration f) (p : Pts X) :
     ∃ x : Representative X, x.Represents p ∧
       ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)
         (e : yoneda.obj W ≅ (pullback f x.hom).1),
@@ -113,9 +115,10 @@ and Gorenstein, and every point of `|X|` has a representative `Spec k ⟶ X` suc
 `Y ×_X Spec k` is a geometrically integral `k`-scheme of dimension one and genus one. -/
 @[paper GL26 "rem:elliptic_fibration" "characterization"]
 theorem isEllipticFibration_iff {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    {hZ : B.Contains (⊤_ Scheme.{u})} :
-    IsEllipticFibration hZ f ↔
-      Space.IsNoetherian B S hS hZ X.1 ∧ Space.IsNoetherian B S hS hZ Y.1 ∧
+    :
+    IsEllipticFibration f ↔
+      Space.IsNoetherian B S hS B.contains_terminal X.1 ∧ Space.IsNoetherian B S hS
+        B.contains_terminal Y.1 ∧
         Space.IsProper B S hS f.hom ∧ Space.IsGorenstein B S hS f.hom ∧
         ∀ p : points B S hS X.1, ∃ x : FieldValuedPoint B S hS X.1, x.class B S hS X.1 = p ∧
           ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)

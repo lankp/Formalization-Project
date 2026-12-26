@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBarTerms
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBarTerms
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
 
 /-!
 # The bar resolution of a quotient as a tensor product, and its contracting homotopy
@@ -36,6 +38,8 @@ for the right action of `R`.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory ModuleCat TensorPower
 

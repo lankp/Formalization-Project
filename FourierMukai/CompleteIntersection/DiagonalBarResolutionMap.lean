@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBarResolution
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolutionMap
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBarResolution
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolutionMap
 
 /-!
 # Functoriality of the two-sided bar resolution
@@ -26,6 +28,8 @@ bar resolution of `A` to the two-sided bar resolution of `B`, linear over
   `FourierMukai.CompleteIntersection.diagonalBarObjMap_barOne`: the formulas in degrees zero
   and one.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

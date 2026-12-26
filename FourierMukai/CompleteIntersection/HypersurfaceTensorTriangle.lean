@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalExtAction
-import FourierMukai.CompleteIntersection.HypersurfaceTriangle
-import FourierMukai.ForStacks.CategoryTheory.Shift.CommShiftAdd
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalExtAction
+public import FourierMukai.CompleteIntersection.HypersurfaceTriangle
+public import FourierMukai.ForStacks.CategoryTheory.Shift.CommShiftAdd
 
 /-!
 # The triangle of a hypersurface tensored with a complex
@@ -32,6 +34,8 @@ of `D(R)` ([Lan26l, proof of Lemma 4.5]).
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.5.
 -/
+
+@[expose] public section
 
 open CategoryTheory Pretriangulated Category
 

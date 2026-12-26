@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.PreferredEquivalence.PreferredClass
-import FourierMukai.WeakApproximability.IteratedApproximation
-import FourierMukai.WeakApproximability.Shift
+module
+
+public import FourierMukai.PreferredEquivalence.PreferredClass
+public import FourierMukai.WeakApproximability.IteratedApproximation
+public import FourierMukai.WeakApproximability.Shift
 
 /-!
 # Weak-approximation data along an equivalence of `t`-structures
@@ -73,44 +75,12 @@ def rebaseTStructure
         exact W.hom_vanishing (hle Y hY) f
       isWeakApproximationData.exists_triangle := by
         intro F hF
-        have hFN : W.t.le N F := h₂ F hF
-        have hF0 : W.t.le 0 (F⟦N⟧) :=
-          W.t.le_shift N N 0 (by ring) F hFN
-        obtain ⟨E, D, a, f, b, hT, hE, _hEa, hD⟩ :=
-          exists_distTriang_envelope_le_of_le_zero W hF0 (m := 2 * N + 1) (by omega)
-        let p : E⟦-N⟧ ⟶ (F⟦N⟧)⟦-N⟧ := (-N).negOnePow • a⟦-N⟧'
-        let q : (F⟦N⟧)⟦-N⟧ ⟶ D⟦-N⟧ := (-N).negOnePow • f⟦-N⟧'
-        let r : D⟦-N⟧ ⟶ (E⟦-N⟧)⟦(1 : ℤ)⟧ :=
-          (-N).negOnePow • b⟦-N⟧' ≫ (shiftFunctorComm C 1 (-N)).hom.app E
-        let S : Triangle C := Triangle.mk p q r
-        have hS : S ∈ distTriang C :=
-          (Triangle.mk a f b).shift_distinguished hT (-N)
-        let eF : (F⟦N⟧)⟦-N⟧ ≅ F := shiftShiftNeg F N
-        let u : F ⟶ D⟦-N⟧ := eF.inv ≫ q
-        let T₂ : Triangle C := Triangle.mk (p ≫ eF.hom) u r
-        have hT₂ : T₂ ∈ distTriang C := by
-          apply isomorphic_distinguished S hS T₂
-          exact Triangle.isoMk _ _ (Iso.refl _) eF.symm (Iso.refl _)
-            (by
-              change (p ≫ eF.hom) ≫ eF.inv = 𝟙 _ ≫ p
-              rw [Category.id_comp, Category.assoc, eF.hom_inv_id, Category.comp_id])
-            (by
-              change (eF.inv ≫ q) ≫ 𝟙 _ = eF.inv ≫ q
-              simp)
-            (by
-              change r ≫ (shiftFunctor C (1 : ℤ)).map (𝟙 _) = 𝟙 _ ≫ r
-              simp)
-        have hEshift : envelope.{v} W.G (-W.A - N) (W.A + N) (E⟦-N⟧) := by
-          have hh := map_shift_envelope W.G (1 - (2 * N + 1) - W.A) W.A (-N) hE
-          simpa only [show 1 - (2 * N + 1) - W.A - -N = -W.A - N by ring,
-            show W.A - -N = W.A + N by ring] using hh
-        have hDshift : W.t.le (-N - 1) (D⟦-N⟧) :=
-          W.t.le_shift (-(2 * N + 1)) (-N) (-N - 1) (by ring) D hD
+        obtain ⟨E, D, a, f, b, hT, hE, -, hD⟩ :=
+          exists_distTriang_envelope_le_of_le W (h₂ F hF) (m := 2 * N + 1) (by lia)
         have hle := shift_aisle_inclusion h₁ (1 : ℤ)
-        rw [show -N - 1 = -N - 1 by ring, show 0 - 1 = -1 by ring] at hle
-        exact ⟨E⟦-N⟧, D⟦-N⟧, p ≫ eF.hom, u, r, hT₂,
-          envelope_mono W.G (by omega) (by omega) (E⟦-N⟧) hEshift,
-          hle _ hDshift⟩ }
+        rw [zero_sub] at hle
+        rw [show N - (2 * N + 1) = -N - 1 by ring] at hD
+        exact ⟨E, D, a, f, b, hT, envelope_mono W.G (by lia) (by lia) E hE, hle _ hD⟩ }
 
 end TStructureChange
 

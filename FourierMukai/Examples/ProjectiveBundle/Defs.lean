@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.Proper
-import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.SiteObjectOfFinitePresentation
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.Proper
+public import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.SiteObjectOfFinitePresentation
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 
 /-!
 # The projective bundle of a vector bundle, as an algebraic space
@@ -27,7 +29,7 @@ morphism of algebraic spaces; it holds definitions only.
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 1.2.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 open Stacks.RelativeProj

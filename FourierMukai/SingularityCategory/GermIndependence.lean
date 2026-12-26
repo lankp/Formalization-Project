@@ -3,18 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.EssentiallyDense
-import FourierMukai.AlgebraicSpace.Localization.EssSurj
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-import FourierMukai.Perfectness.ClosedFibre
-import FourierMukai.Perfectness.RegularStalk
-import FourierMukai.SingularityCategory.Generators
-import FourierMukai.SingularityCategory.Locus
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
-import StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.FormalGlueingSpacesGraph
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.EssentiallyDense
+public import FourierMukai.AlgebraicSpace.Localization.EssSurj
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+public import FourierMukai.Perfectness.ClosedFibre
+public import FourierMukai.Perfectness.RegularStalk
+public import FourierMukai.SingularityCategory.Generators
+public import FourierMukai.SingularityCategory.Locus
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
+public import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.FormalGlueingSpacesGraph
 
 /-!
 # The singular Fourier–Mukai loci do not depend on the étale germ
@@ -49,7 +52,7 @@ only if it is for all.  The pullback of a classical generator `G₁` of `D^b_coh
 Fourier–Mukai locus, étale germ, singularity category, classical generator
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -66,33 +69,38 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
+  {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
-include hZ in
+/-- Let `f : Y ⟶ S'` be a morphism, `S'` Noetherian and `a : V ⟶ S'` étale from an affine scheme.
+Then `V` is Noetherian, and `Y ×_{S'} V ⟶ Y` is étale and separated. -/
+theorem isEtale_and_isSeparated_pullback_fst_of_isAffine (hS' : IsNoetherianSpace S')
+    {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+    {a : Space.yonedaSpace B S hS V ⟶ S'} (ha : IsEtale B S hS a.hom) :
+    _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj V) ∧
+      IsEtale B S hS (pullback.fst f a).hom ∧ IsSeparated B S hS (pullback.fst f a).hom := by
+  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) :=
+    (exists_atlas_iff_forall_etale B S hS S'.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) S'.2).1
+      hS'.2.2 V a.hom (presheaf_etale_of_isEtale B S hS ha)
+  exact ⟨{}, isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback f a).flip ha,
+    isSeparated_of_isPullback B S hS
+      (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f a).flip)
+      (isSeparated_of_isEtale_of_scheme_isSeparated B S hS S'.1 S'.2 V inferInstance a.hom ha)⟩
+
 /-- Let `f : Y ⟶ S'` be proper with `S'` Noetherian, and let `t : Spec 𝒪_{U,u} ⟶ S'` be the morphism
 of an étale germ.  Then every object of `D^b_coh(Y ×_{S'} Spec 𝒪_{U,u})` is a direct summand of the
 pullback of an object of `D^b_coh(Y)` ([Lan26c, Proposition 1.4] and [Lan26g, Lemma 4.8]). -/
-theorem exists_dbCoh_nonempty_retract_pull_fst_localHom (hS' : IsNoetherianSpace hZ S')
+theorem exists_dbCoh_nonempty_retract_pull_fst_localHom (hS' : IsNoetherianSpace S')
     (hf : IsProperHom f) {p : Pts S'} (s : EtaleGerm S' p) {M : D B S hS (pullback f s.localHom)}
     (hM : DbCoh _ M) :
     ∃ E, DbCoh Y E ∧ Nonempty (Retract M ((pull (pullback.fst f s.localHom)).obj E)) := by
   obtain ⟨V, v, a, e, hV, ha, hsa⟩ := s.exists_isAffine_localHom_eq
-  have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
+  have hY := isNoetherianSpace_of_isProperHom f hS' hf
   -- `V` is an affine Noetherian scheme, and `Y ×_{S'} V ⟶ Y` is étale and separated
-  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) :=
-    (exists_atlas_iff_forall_etale B S hS S'.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) S'.2).1
-      hS'.2.2 V a.hom (presheaf_etale_of_isEtale B S hS ha)
-  have : _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj V) := {}
-  have hVN : IsNoetherianSpace hZ (Space.yonedaSpace B S hS V) :=
+  obtain ⟨_, het, hsep⟩ := isEtale_and_isSeparated_pullback_fst_of_isAffine f hS' ha
+  have hVN : IsNoetherianSpace (Space.yonedaSpace B S hS V) :=
     FourierMukai.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian V
   have hsnd : IsProperHom (pullback.snd f a) := isProperHom_snd hf
-  have hW := isNoetherianSpace_of_isProperHom hZ _ hVN hsnd
-  have het : IsEtale B S hS (pullback.fst f a).hom :=
-    isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback f a).flip ha
-  have hsep : IsSeparated B S hS (pullback.fst f a).hom :=
-    isSeparated_of_isPullback B S hS
-      (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f a).flip)
-      (isSeparated_of_isEtale_of_scheme_isSeparated B S hS S'.1 S'.2 V inferInstance a.hom ha)
+  have hW := isNoetherianSpace_of_isProperHom _ hVN hsnd
   -- `Y ×_{S'} Spec 𝒪_{V,v}` is the base change of `Y ×_{S'} V` along `Spec 𝒪_{V,v} ⟶ V`
   let g : pullback f s.localHom ⟶ pullback f a := pullback.lift (pullback.fst _ _)
     (pullback.snd _ _ ≫ e.hom ≫ stalkHom V v)
@@ -105,10 +113,10 @@ theorem exists_dbCoh_nonempty_retract_pull_fst_localHom (hS' : IsNoetherianSpace
   have hfp : IsFinitePresentation B S hS (pullback.snd f a).hom :=
     isFinitePresentation_of_isFiniteType B S hS (pullback f a).2 (Space.yonedaSpace B S hS V).2 _
       hVN.2.2 hsnd.2.1 (FourierMukai.IntegralTransform.isQuasiSeparated_of_isProper hsnd)
-  have := essSurj_pullDbCoh_of_isPullback_stalkHom hZ V v sq hfp
+  have := essSurj_pullDbCoh_of_isPullback_stalkHom V v sq hfp
   let F := pullDbCoh g ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip
     (isFlat_stalkHom V v))
-  obtain ⟨E, hE, ⟨r⟩⟩ := exists_dbCoh_nonempty_retract_pull hZ hW hY (pullback.fst f a) het hsep
+  obtain ⟨E, hE, ⟨r⟩⟩ := exists_dbCoh_nonempty_retract_pull hW hY (pullback.fst f a) het hsep
     (F.objPreimage ⟨M, hM⟩).property
   have e₁ : M ≅ (pull g).obj (F.objPreimage ⟨M, hM⟩).obj :=
     ((DbCoh _).ι.mapIso (F.objObjPreimageIso ⟨M, hM⟩)).symm
@@ -127,7 +135,7 @@ theorem dbCoh_pull_fst_localHom {p : Pts S'} (s : EtaleGerm S' p) {A : D B S hS 
 /-- **Pullbacks of classical generators to étale germs.**  Let `f : Y ⟶ S'` be proper with `S'`
 Noetherian, and let `t : Spec 𝒪_{U,u} ⟶ S'` be the morphism of an étale germ.  The pullback of a
 classical generator of `D^b_coh(Y)` is a classical generator of `D^b_coh(Y ×_{S'} Spec 𝒪_{U,u})`. -/
-theorem triangEnvelope_pull_fst_localHom_eq_top (hS' : IsNoetherianSpace hZ S')
+theorem triangEnvelope_pull_fst_localHom_eq_top (hS' : IsNoetherianSpace S')
     (hf : IsProperHom f) {p : Pts S'} (s : EtaleGerm S' p) {G : D B S hS Y} (hG : DbCoh Y G)
     (hgen : (ObjectProperty.singleton G).triangEnvelope = DbCoh Y) :
     (ObjectProperty.singleton (⟨_, dbCoh_pull_fst_localHom f s hG⟩ :
@@ -155,12 +163,12 @@ theorem ptsMap_residueFieldObjectHom_comp_localHom {p : Pts S'} (s : EtaleGerm S
 `(S', p)` there is a Noetherian algebraic space `Z` with morphisms to `Spec 𝒪_{U,u}` and to
 `Spec κ(v)` that agree over `S'`; the second is flat and surjective (Stacks, Tag 06QV).  The proof
 takes for `Z` the spectrum of a field (Stacks, Tag 03BT). -/
-theorem exists_commonPoint (hZ : B.Contains (⊤_ Scheme.{u})) {p : Pts S'} (s t : EtaleGerm S' p) :
+theorem exists_commonPoint {p : Pts S'} (s t : EtaleGerm S' p) :
     ∃ (Z : AlgebraicSpaces B S hS) (z₁ : Z ⟶ s.localSpace)
       (z₂ : Z ⟶ Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject t.U t.point)),
       z₁ ≫ s.localHom =
           z₂ ≫ representedSpaceMap B S hS (residueFieldObjectHom t.U t.point) ≫ t.localHom ∧
-        IsNoetherianSpace hZ Z ∧ IsFlatHom z₂ ∧ IsSurjective B S hS z₂.hom := by
+        IsNoetherianSpace Z ∧ IsFlatHom z₂ ∧ IsSurjective B S hS z₂.hom := by
   let b := representedSpaceMap B S hS (residueFieldObjectHom t.U t.point) ≫ t.localHom
   let κ := ((BigFppfOver.toScheme B S hS).obj t.U).residueField t.point
   have hx : ptsMap s.localHom ((pointsEquivScheme B S hS (stalkObject s.U s.point)).symm
@@ -174,7 +182,7 @@ theorem exists_commonPoint (hZ : B.Contains (⊤_ Scheme.{u})) {p : Pts S'} (s t
   obtain ⟨z, -⟩ := Quot.exists_rep w
   let z' : Representative (pullback s.localHom b) := z
   refine ⟨z'.space, z'.hom ≫ pullback.fst _ _, z'.hom ≫ pullback.snd _ _, ?_,
-    isNoetherianSpace_space hZ z', ?_, ?_⟩
+    isNoetherianSpace_space z', ?_, ?_⟩
   · rw [Category.assoc, Category.assoc, pullback.condition]
   · exact isFlat_of_fieldCover B S hS _ (Space.yonedaSpace B S hS _).2 κ _ _ (𝟙 _)
       (fun q ↦ ⟨q, congrFun (pointsMap_id B S hS _) q⟩)
@@ -186,7 +194,7 @@ theorem exists_commonPoint (hZ : B.Contains (⊤_ Scheme.{u})) {p : Pts S'} (s t
 with `S'` Noetherian, `φ` a morphism of `D^b_coh(Y)`, and `s`, `t` étale germs of `(S', p)`.  If the
 pullback of the cone of `φ` to `Y ×_{S'} Spec 𝒪_{U,u}` is perfect, then so is its pullback to
 `Y ×_{S'} Spec 𝒪_{V,v}`. -/
-theorem trW_pull_fst_localHom (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom f) {p : Pts S'}
+theorem trW_pull_fst_localHom (hS' : IsNoetherianSpace S') (hf : IsProperHom f) {p : Pts S'}
     (s t : EtaleGerm S' p) {A A' : D B S hS Y} (φ : A ⟶ A') (hA : DbCoh Y A) (hA' : DbCoh Y A')
     (h : (Perf (pullback f s.localHom)).trW ((pull (pullback.fst f s.localHom)).map φ)) :
     (Perf (pullback f t.localHom)).trW ((pull (pullback.fst f t.localHom)).map φ) := by
@@ -197,8 +205,8 @@ theorem trW_pull_fst_localHom (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom 
   have key (r : EtaleGerm S' p) := (Perf (pullback f r.localHom)).trW_iff_of_distinguished _
     ((pull (pullback.fst f r.localHom)).map_distinguished _ hT)
   have := t.isLocallyNoetherian hS'
-  obtain ⟨Z, z₁, z₂, w, hZN, hz, hz'⟩ := exists_commonPoint hZ s t
-  exact (key t).2 (Perfectness.perf_pull_fst_of_commonPoint f hZ hf
+  obtain ⟨Z, z₁, z₂, w, hZN, hz, hz'⟩ := exists_commonPoint s t
+  exact (key t).2 (Perfectness.perf_pull_fst_of_commonPoint f hf
     (R := ((BigFppfOver.toScheme B S hS).obj t.U).presheaf.stalk t.point) (Iso.refl _) (Iso.refl _)
     (residueFieldObjectHom t.U t.point) ((Category.comp_id _).trans (Category.id_comp _).symm)
     z₁ z₂ w hZN hz hz' (dbCoh_le_dqc _ hC) (dbCoh_pull_fst_localHom f t hC) ((key s).1 h))
@@ -206,7 +214,7 @@ theorem trW_pull_fst_localHom (hS' : IsNoetherianSpace hZ S') (hf : IsProperHom 
 section Independence
 
 variable {Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-  (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+  (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
   (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (hE₁ : IsRelPerfOverFst f₁ f₂ E.obj) (hE₂ : IsRelPerfOverSnd f₁ f₂ E.obj)
@@ -220,13 +228,12 @@ include hE hE₂ in
 theorem nonempty_transform_adjunction :
     Nonempty (qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
       qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E)) :=
-  (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel hZ f₁ f₂ hS'
+  (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS'
     hf₁ hf₂ E hE.2 hE₂ _ adjZ).1 _ _ (Iso.refl _) (Iso.refl _)
 
 section Criterion
 
-variable
-  (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
+variable (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
     qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
 
 include hR₁ hR₂ in
@@ -311,7 +318,7 @@ theorem full_and_faithful_germTransformSg_of_germ {G₁ : D B S hS Y₁}
       (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ s).Faithful) :
     (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ t).Full ∧
       (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ t).Faithful := by
-  have hG₁ : DbCoh Y₁ G₁ := hgen₁.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
+  have hG₁ : DbCoh Y₁ G₁ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₁
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have crit := full_and_faithful_germTransformSg_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂
     adjZ hR₁ hR₂ adj hG₁ hgen₁ (p := p)
@@ -328,8 +335,8 @@ theorem isEquivalence_germTransformSg_of_germ {G₁ : D B S hS Y₁} {G₂ : D B
     (s t : EtaleGerm S' p)
     (h : (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ s).IsEquivalence) :
     (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ t).IsEquivalence := by
-  have hG₁ : DbCoh Y₁ G₁ := hgen₁.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
-  have hG₂ : DbCoh Y₂ G₂ := hgen₂.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
+  have hG₁ : DbCoh Y₁ G₁ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₁
+  have hG₂ : DbCoh Y₂ G₂ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₂
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have crit := isEquivalence_germTransformSg_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ
     hR₁ hR₂ adj hG₁ hgen₁ hG₂ hgen₂ (p := p)

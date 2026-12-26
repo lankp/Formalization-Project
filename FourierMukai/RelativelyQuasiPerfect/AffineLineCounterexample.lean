@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.AffineDerivedPullbackQuotient
-import FourierMukai.Mates.Monoidal
-import FourierMukai.RelativelyPerfect.StructureSheaf
-import FourierMukai.RelativelyQuasiPerfect.Adjoint
-import Mathlib.AlgebraicGeometry.Morphisms.Proper
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePerfectSections
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativeOverField
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedProperSurjective
-import StacksFrontier.AlgebraicGeometry.Spaces.SteinConnectedFibreCore
-import StacksFrontier.Homology.Perfect.LargeUniverse
-import StacksFrontier.Homology.Perfect.MinimalComplexFreeCohomology
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.AffineDerivedPullbackQuotient
+public import FourierMukai.Mates.Monoidal
+public import FourierMukai.RelativelyPerfect.StructureSheaf
+public import FourierMukai.RelativelyQuasiPerfect.Adjoint
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePerfectSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativeOverField
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedProperSurjective
+public import StacksFrontier.AlgebraicGeometry.Spaces.SteinConnectedFibreCore
+public import StacksFrontier.Homology.Perfect.LargeUniverse
+public import StacksFrontier.Homology.Perfect.MinimalComplexFreeCohomology
 
 /-!
 # Relative perfectness and relative quasi-perfectness differ
@@ -50,7 +52,7 @@ Example 5.8 of [GL26] (`ex:relative_perfect_and_quasi_do_not_coincide`): for a m
 * [GL26] Example 5.8.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   MonoidalCategory Polynomial

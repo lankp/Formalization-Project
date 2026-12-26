@@ -3,32 +3,34 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
-import Mathlib.CategoryTheory.ObjectProperty.ColimitsClosure
-import Mathlib.CategoryTheory.Limits.Presentation
-import Mathlib.CategoryTheory.ObjectProperty.Retract
-import Mathlib.CategoryTheory.Generator.Basic
-import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
-import FourierMukai.WeakApproximability.Defs
+module
+
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
+public import Mathlib.CategoryTheory.ObjectProperty.ColimitsClosure
+public import Mathlib.CategoryTheory.Limits.Presentation
+public import Mathlib.CategoryTheory.ObjectProperty.Retract
+public import Mathlib.CategoryTheory.Generator.Basic
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
+public import FourierMukai.WeakApproximability.Defs
 
 /-!
-# Basic definitions for *Gluing weak approximability along recollements*
+# Basic properties of `Coprod` and of weak approximation data
 
-This file holds the definitions of §2.1.2 and §2.1.5 of
+This file has the basic API of the definitions of §2.1.2 and §2.1.5 of
 
-  P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
+  P. Lank, B. Pauwels, *Gluing weak approximability along recollements*,
 
-The development lives in its own tree (`FourierMukai/WeakApproximability/`) so that it can be moved,
-unchanged, into a repository of its own.
+which are in `FourierMukai/WeakApproximability/Defs.lean`: the shift intervals `H[a,b]`, the closure
+`Coprod P` and weak approximation data.
 
 ## Main definitions
 
-* `FourierMukai.WeakApproximability.Coprod` (in `FourierMukai/WeakApproximability/Defs.lean`): its
-  closure properties and universal property `Coprod.le`.
-* `FourierMukai.WeakApproximability.IsCoproductCompact`, `IsGenerator`: the two halves of
-  "compact generator".
-* `FourierMukai.WeakApproximability.WeakApproximationData`: Definition 2.1.
+* `FourierMukai.WeakApproximability.IsGenerator`: the shifts of an object separate morphisms.
+
+## Main results
+
+* `FourierMukai.WeakApproximability.Coprod.le`: the universal property of `Coprod P`.
 
 ## Renderings (documented, not weakenings)
 
@@ -36,11 +38,13 @@ unchanged, into a repository of its own.
   isomorphisms, under colimits over `Discrete J` for `J : Type w` (small coproducts, for
   `w = v`) and under extensions along distinguished triangles.  `Coprod.le`
   proves that it is contained in any class with these closure properties.
-* `IsCoproductCompact H` says that `Hom(H, -)` preserves `Type v`-small
-  coproducts, i.e. that `H` is compact.
+* Compactness in [LP26] is `IsCompactAb` (`FourierMukai/WeakApproximability/Defs.lean`), for the
+  functor `Hom(H, -)` to abelian groups.  With the functor to types instead, no object of a
+  category with a zero object would be compact
+  (`FourierMukai.CategoricalPreliminaries.not_isCompact_of_hasZeroObject`).
 * `IsGenerator G` says that the shifts of `G` separate morphisms.  LP26's formulation
   "`Hom(G[n], E) = 0` for all `n` implies `E ≅ 0`" is `IsZeroDetecting`
-  (`FourierMukai/WeakApproximability/GeneratorBridge.lean`).
+  (`FourierMukai/WeakApproximability/Defs.lean`).
 -/
 
 @[expose] public section
@@ -92,7 +96,7 @@ instance (J : Type w) : (Coprod.{w} P).IsClosedUnderColimitsOfShape (Discrete J)
 instance : (Coprod.{w} P).IsTriangulatedClosed₂ where
   ext₂' T hT h₁ h₃ := (Coprod.{w} P).le_isoClosure _ (.of_extension T hT h₁ h₃)
 
-lemma le_coprod : P ≤ Coprod.{w} P := fun X hX => .of_mem X hX
+lemma le_coprod : P ≤ Coprod.{w} P := fun X hX ↦ .of_mem X hX
 
 /-- Monotonicity of the coproduct/extension closure. -/
 lemma monotone {P Q : ObjectProperty C} (h : P ≤ Q) : Coprod.{w} P ≤ Coprod.{w} Q := by
@@ -118,7 +122,7 @@ lemma le {Q : ObjectProperty C} [Q.IsClosedUnderIsomorphisms]
 lemma of_sigma {ι : Type w} (f : ι → C) [HasCoproduct f]
     (hf : ∀ i, Coprod.{w} P (f i)) : Coprod.{w} P (∐ f) := by
   let pres : ColimitPresentation (Discrete ι) (∐ f) := .colimit (Discrete.functor f)
-  exact .of_colimitPresentation pres (fun j => hf j.as)
+  exact .of_colimitPresentation pres (fun j ↦ hf j.as)
 
 /-- A zero object lies in `Coprod P`: it is an empty coproduct. -/
 lemma of_isZero {X : C} (hX : IsZero X) : Coprod.{w} P X :=
@@ -132,20 +136,6 @@ lemma of_isZero {X : C} (hX : IsZero X) : Coprod.{w} P X :=
     fun j ↦ j.as.elim
 
 end Coprod
-
-/-- The `Type`-valued counterpart: the functor `Hom(H, -)` preserves `Type v`-small
-coproducts.
-
-This is strictly stronger than `IsCompactAb`: a `Type`-valued coproduct is a disjoint union, so this
-forces every morphism `H ⟶ ∐ X_j` to factor through a single summand.  Consequently it is not closed
-under binary biproducts, and it is kept only for statements that are explicitly about it (e.g. the
-`IsClassicalGeneratorOnCompacts` hypothesis extracted from Stacks 09SR); every statement of [LP26]
-uses `IsCompactAb`. -/
-class IsCoproductCompact (H : C) : Prop where
-  preserves (J : Type v) :
-    PreservesColimitsOfShape (Discrete J) (coyoneda.obj (.op H))
-
-attribute [instance] IsCoproductCompact.preserves
 
 /-- Generation: the shifts of `G` separate morphisms. -/
 def IsGenerator (G : C) : Prop :=

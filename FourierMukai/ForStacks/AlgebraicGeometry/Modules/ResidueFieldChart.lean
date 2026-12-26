@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.AlgebraicGeometry.Modules.ResidueField
-import FourierMukai.ForMathlib.RingTheory.Annihilator
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkTilde
-import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
-import StacksFrontier.AlgebraicGeometry.Morphisms.Normalization.Affine
-import StacksFrontier.Homology.ExtendScalars.AlongARingIsomorphism
+module
+
+public import FourierMukai.ForMathlib.AlgebraicGeometry.Modules.ResidueField
+public import FourierMukai.ForMathlib.RingTheory.Annihilator
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkTilde
+public import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Normalization.Affine
+public import StacksFrontier.Homology.ExtendScalars.AlongARingIsomorphism
 
 /-!
 # Modules on a scheme at a closed point, on an affine chart
@@ -42,6 +44,8 @@ the local ring $\mathcal{O}_{X,x}$.
 
 * [Stacks, Tags 01HV, 01I9, 08KS]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

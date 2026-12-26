@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
-import FourierMukai.Perfectness.AffineRingMaps
-import FourierMukai.Perfectness.Characterization
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedSectionsShiftedHom
+module
+
+public import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Annihilator
+public import FourierMukai.Perfectness.AffineRingMaps
+public import FourierMukai.Perfectness.Characterization
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedSectionsShiftedHom
 
 /-!
 # Supports on an affine space and annihilators of cohomology
@@ -15,11 +18,6 @@ Let `T = Spec R` be an affine object of the site with `R` Noetherian.  An object
 `D^b_coh(T)` has bounded, finitely generated derived sections, and at a prime `p` that contains the
 annihilator of their cohomology the derived fibre of `K` is not zero.  Hence the derived fibre at
 `p` of every object whose support contains that of `K` is not zero either.
-
-## Main definitions
-
-* `DerivedCategory.homologyAnnihilator`: the ideal of the elements that kill the cohomology of an
-  object of `D(R)`.
 
 ## Main results
 
@@ -33,50 +31,11 @@ annihilator of their cohomology the derived fibre of `K` is not zero.  Hence the
 * [Stacks Project](https://stacks.math.columbia.edu), Tag 08IK.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-universe w u
-
-section Algebra
-
-variable {R : Type u} [CommRing R]
-
-/-- The ideal of the elements of `R` that kill the cohomology of an object of `D(R)`. -/
-def DerivedCategory.homologyAnnihilator [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (N : DerivedCategory (ModuleCat.{u} R)) : Ideal R :=
-  ⨅ i : ℤ, Module.annihilator R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj N)
-
-theorem DerivedCategory.mem_homologyAnnihilator_iff [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    {N : DerivedCategory (ModuleCat.{u} R)} {r : R} :
-    r ∈ N.homologyAnnihilator ↔
-      ∀ i, ∀ y : (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj N, r • y = 0 := by
-  simp only [homologyAnnihilator, Ideal.mem_iInf, Module.mem_annihilator]
-
-/-- A prime that contains the annihilator of the cohomology of a bounded object contains the
-annihilator of one of the cohomology modules. -/
-theorem DerivedCategory.exists_annihilator_le_of_homologyAnnihilator_le
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (N : DerivedCategory (ModuleCat.{u} R)) (a b : ℤ)
-    [N.IsGE a] [N.IsLE b] (p : Ideal R) [hp : p.IsPrime] (h : N.homologyAnnihilator ≤ p) :
-    ∃ i, Module.annihilator R
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj N) ≤ p := by
-  have hle : (Finset.Icc a b).inf (fun i ↦ Module.annihilator R
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj N)) ≤ N.homologyAnnihilator := by
-    refine le_iInf fun i ↦ ?_
-    by_cases hi : i ∈ Finset.Icc a b
-    · exact Finset.inf_le hi
-    · have hz : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj N) := by
-        rcases lt_or_ge i a with h' | h'
-        · exact N.isZero_of_isGE a i h'
-        · exact N.isZero_of_isLE b i (not_le.1 fun h'' ↦ hi (Finset.mem_Icc.2 ⟨h', h''⟩))
-      have := ModuleCat.subsingleton_of_isZero hz
-      rw [Module.annihilator_eq_top_iff.2 this]
-      exact le_top
-  obtain ⟨i, -, hi⟩ := (Ideal.IsPrime.inf_le' hp).1 (hle.trans h)
-  exact ⟨i, hi⟩
-
-end Algebra
+universe u
 
 namespace FourierMukai.Perfectness
 
@@ -134,7 +93,7 @@ variable [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
 
 /-- The space of an affine object of the site with Noetherian ring is Noetherian. -/
 theorem isNoetherianSpace_yonedaSpace :
-    IsNoetherianSpace B.contains_terminal (AlgebraicGeometry.yonedaSpace B S hS T) :=
+    IsNoetherianSpace (AlgebraicGeometry.yonedaSpace B S hS T) :=
   isNoetherian_yoneda_of_isAffine B S hS (T := T) B.contains_terminal
 
 /-- The derived sections of an object of `D^b_coh(T)` have finitely generated cohomology. -/
@@ -177,7 +136,7 @@ theorem not_isZero_pull_residueHom_of_supp_subset
       h'
   have hsupp {E : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T)} (hE : DbCoh _ E) :
       supp _ E = AlgebraicSpace.derivedFibreSupport _ E :=
-    supp_eq_derivedFibreSupport B.contains_terminal _ hX E hE.1.2 fun j ↦
+    supp_eq_derivedFibreSupport _ hX E hE.1.2 fun j ↦
       ⟨hE.1.2 j, ((isPseudoCoherent_iff_of_isNoetherian B S hS _ _ B.contains_terminal hX E
         hE.1.2).1 hE.2).2 j⟩
   have h₁ : x.point ∈ supp _ P := hKP (by rw [hsupp hK]; exact ⟨x, rfl, hKp⟩)

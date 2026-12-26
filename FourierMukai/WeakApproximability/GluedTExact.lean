@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Aisle
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-import Mathlib.CategoryTheory.Shift.Adjunction
-import Mathlib.Tactic
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.Aisle
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+public import Mathlib.CategoryTheory.Shift.Adjunction
+public import Mathlib.Tactic
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 4.2: degrees and right `t`-exactness for a glued `t`-structure
@@ -31,8 +33,8 @@ The definitions of this subject that the statements of [LP26] use are in
 ## Main results
 
 * `FourierMukai.WeakApproximability.le_eq_gluedLe`: Lemma 4.2, shifted description of the glued
-  aisle: If `tD` is the glued `t`-structure, in the sense that its degree-zero aisle is the one from
-  Setup 4.1.
+  aisle: if `tD^{≤0} = {E : i^*E ∈ D_Z^{≤0}, j^*E ∈ D_U^{≤0}}`, then
+  `tD^{≤n} = {E : i^*E ∈ D_Z^{≤n}, j^*E ∈ D_U^{≤n}}` for every `n`.
 * `FourierMukai.WeakApproximability.le_iStar_obj_of_le`: Lemma 4.2, first containment:
   `i^* D^{≤n} ⊆ D_Z^{≤n}`.
 * `FourierMukai.WeakApproximability.le_jStar_obj_of_le`: Lemma 4.2, second containment:
@@ -43,7 +45,7 @@ The definitions of this subject that the statements of [LP26] use are in
   `j_! D_U^{≤n} ⊆ D^{≤n}`.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability
 
@@ -69,9 +71,9 @@ lemma le_iff_shift_zero {C : Type uD} [Category.{vD} C] [Preadditive C]
     t.le n X ↔ t.le 0 (X⟦n⟧) := by
   constructor
   · intro hX
-    exact t.le_shift n n 0 (by omega) X hX
+    exact t.le_shift n n 0 (by lia) X hX
   · intro hX
-    have h := t.le_shift 0 (-n) n (by omega) (X⟦n⟧) hX
+    have h := t.le_shift 0 (-n) n (by lia) (X⟦n⟧) hX
     exact (t.le n).prop_of_iso (shiftShiftNeg X n) h
 
 /-- A functor that commutes with shifts and is right `t`-exact in degree `0` is so in every

@@ -11,6 +11,23 @@ import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 The identity of an algebraic space satisfies the hypotheses of [GL26, Lemmas 2.14, 2.15 and 2.18]
 and of the statements on pushforwards along a quasi-compact open immersion followed by an affine
 morphism; the space of an affine scheme satisfies those of [GL26, Lemma 3.2].
+
+## Main results
+
+* `FourierMukai.Examples.nonVacuity_faithfullyFlat`: non-vacuity of Lemmas 2.14 and 2.15: `𝟙 X` is
+  faithfully flat (flat and surjective), and `D_qc(X)` contains the zero object.
+* `FourierMukai.Examples.nonVacuity_tfae_isZero_pull`: non-vacuity of condition (3) of Lemma 2.15:
+  `𝟙 X` is smooth and surjective.
+* `FourierMukai.Examples.nonVacuity_isQuasiAffineHom_of_comp_of_diagonal`: non-vacuity of Lemma
+  2.18: `g = f = h = 𝟙 X` satisfy its hypotheses.
+* `FourierMukai.Examples.nonVacuity_isZero_of_isZero_push_of_factorization`: non-vacuity of
+  `isZero_of_isZero_push_of_factorization`.
+* `FourierMukai.Examples.nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom`: non-vacuity of
+  `isZero_of_isZero_push_of_isQuasiAffineHom` (Lemma 3.2).
+
+## References
+
+* [GL26] Lemma 3.2, Lemmas 2.14, 2.15 and 2.18.
 -/
 
 universe u
@@ -64,9 +81,9 @@ theorem nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom (T₀ : BigFppfOver
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQuasiAffineHom (𝟙 (Space.representedSpace T₀)) ∧
       IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
       Dqc (Space.representedSpace T₀) (0 : D B S hS (Space.representedSpace T₀)) :=
-  have h := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  have h := nonVacuity_affine_univ T₀ hT₀
   ⟨isQuasiAffineHom_id _, h.1, h.2.1, Dqc_of_isZero (isZero_zero _)⟩
 
 /-- The base `S` is an algebraic space to which all of the above applies. -/

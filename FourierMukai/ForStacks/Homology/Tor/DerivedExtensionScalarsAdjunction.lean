@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShift
+module
+
+public import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShift
 
 /-!
 # The derived extension and restriction of scalars as an adjunction, and shifts
@@ -14,6 +16,8 @@ For a homomorphism `f : A → B` of commutative rings, the adjunction between th
 of scalars `D(A) ⥤ D(B)` and the restriction of scalars commutes with the shifts.  This is
 AxiomMath's `CategoryTheory.Adjunction.commShift_of_isLeftDerivedFunctor`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

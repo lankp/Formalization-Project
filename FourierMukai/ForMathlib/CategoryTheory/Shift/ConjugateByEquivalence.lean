@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShiftComparison
-import Mathlib.CategoryTheory.Linear.FunctorCategory
-import Mathlib.CategoryTheory.Linear.LinearFunctor
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShiftComparison
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Transformations from the identity to the shift under an equivalence
@@ -28,7 +30,7 @@ the shifts, so does its conjugate; for linear equivalences the conjugate is line
   category.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory.Equivalence
 
@@ -75,7 +77,8 @@ theorem commShift_conjShift [∀ n : ℤ, (shiftFunctor C n).Additive]
 
 variable {k : Type*} [Field k] [Linear k C] [Linear k D] [E.functor.Linear k]
 
-/-- The conjugate under a linear equivalence, as an injective linear map. -/
+/-- The conjugate under a linear equivalence, as a linear map.  It is injective by
+`conjShift_injective`. -/
 def conjShiftLinearMap [E.functor.Additive] (n : ℤ) :
     (𝟭 C ⟶ shiftFunctor C n) →ₗ[k] (𝟭 D ⟶ shiftFunctor D n) where
   toFun := E.conjShift n

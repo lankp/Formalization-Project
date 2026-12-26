@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.FiniteGeneration
-import Mathlib.RingTheory.RegularLocalRing.Polynomial
+module
+
+public import FourierMukai.CompleteIntersection.FiniteGeneration
+public import Mathlib.RingTheory.RegularLocalRing.Polynomial
 
 /-!
 # The example of a complete intersection of codimension two
@@ -29,6 +31,8 @@ generation of Ext ([Lan26l, Theorem 4.7]) to the regular sequence `s², t²`.  N
   Theorem 4.7.
 -/
 
+@[expose] public section
+
 open CategoryTheory Polynomial RingTheory.Sequence
 
 open Algebra.Extension (conormalBasis conormalBasis_coord_conormalClass conormalClass)
@@ -48,11 +52,13 @@ variable (k : Type u) [Field k]
 def squares : Fin 2 → k[X][X] :=
   ![C (X ^ 2), X ^ 2]
 
-/-- The ring `A' = k[s, t] / (s²)`. -/
+/-- The ring `A' = k[s, t] / (s²)`.  An abbreviation, so that the ring structure of a quotient ring
+and its algebra structures apply. -/
 abbrev SquareQuotient : Type u :=
   k[X][X] ⧸ Ideal.span (Set.range fun i : Fin 1 ↦ squares k i.castSucc)
 
-/-- The ring `R = k[s, t] / (s², t²)`. -/
+/-- The ring `R = k[s, t] / (s², t²)`.  An abbreviation, so that the ring structure of a quotient
+ring and its algebra structures apply. -/
 abbrev SquaresQuotient : Type u :=
   k[X][X] ⧸ Ideal.span (Set.range (squares k))
 
@@ -68,11 +74,11 @@ local instance : IsScalarTower k (SquareQuotient k) (SquaresQuotient k) :=
   .of_algebraMap_eq fun x ↦ ((squareQuotientMap k).commutes x).symm
 
 /-- The surjection `A → A'`, as an extension of `A'`. -/
-abbrev squareExtension : Algebra.Extension.{u} k (SquareQuotient k) :=
+def squareExtension : Algebra.Extension.{u} k (SquareQuotient k) :=
   .ofSurjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
 
 /-- The surjection `A → R`, as an extension of `R`. -/
-abbrev squaresExtension : Algebra.Extension.{u} k (SquaresQuotient k) :=
+def squaresExtension : Algebra.Extension.{u} k (SquaresQuotient k) :=
   .ofSurjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
 
 lemma ker_squareExtension : (squareExtension k).ker =

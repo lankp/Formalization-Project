@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Defs
-import FourierMukai.Mates.PullPush.Defs
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.Duality.Defs
+public import FourierMukai.Mates.PullPush.Defs
+public import FourierMukai.Tags.Attribute
 
 /-!
 # The definitions of the base change morphisms on `D_qc`
@@ -31,7 +33,7 @@ natural transformations of functors on `D_qc`.  This file holds definitions only
   Section 7.2.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -45,23 +47,24 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `f^× : D_qc(Y) ⥤ D_qc(X)` for a morphism `f : X ⟶ Y` of `Sp` (`Duality.upperTimes`,
 Stacks 0E55). -/
-abbrev upperTimes {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
+abbrev upperTimes {X Y : Sp B S hS} (f : X ⟶ Y) :
     (Dqc Y.obj).FullSubcategory ⥤ (Dqc X.obj).FullSubcategory :=
   Duality.upperTimes f.hom ⟨X.property.1, X.property.2, Y.property.2,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.obj.2 Y.property.2 X.property.1 f.hom.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.obj.2 X.property.2
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2 Y.property.2
+      X.property.1 f.hom.hom,
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.obj.2
+      X.property.2
       f.hom.hom⟩
 
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc` for a morphism of `Sp` (`Duality.upperTimesAdj`, Stacks
 0E55). -/
-def upperTimesAdj {X Y : Sp B S hS hZ} (f : X ⟶ Y) : pushSp f ⊣ upperTimes f :=
+def upperTimesAdj {X Y : Sp B S hS} (f : X ⟶ Y) : pushSp f ⊣ upperTimes f :=
   Duality.upperTimesAdj f.hom _
 
-variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
+variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 /-- The pseudofunctoriality isomorphism `λ : L(p')^* Lq^* ≅ L(q')^* Lp^*` of a commutative square
 (`lem:pseudofunctoriality_isos_are_conjugate`): the composite

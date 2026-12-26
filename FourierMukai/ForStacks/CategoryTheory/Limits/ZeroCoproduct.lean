@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
-import StacksFrontier.Algebra.Homology.DerivedCategory.ShiftedSumIsProduct
-import StacksFrontier.CategoryTheory.Limits.CoproductSingleSupport
+module
+
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ShiftedSumIsProduct
+public import StacksFrontier.CategoryTheory.Limits.CoproductSingleSupport
 
 /-!
 # Additive functors on a sum with one surviving summand
@@ -22,6 +24,8 @@ every member but `f i₀`.
 * `CategoryTheory.Functor.nonempty_obj_biprod_sigma_iso_biprod`: `F(X ⊞ ∐ f) ≅ F(X) ⊞ F(f i₀)`
   if `F` kills every `f i` with `i ≠ i₀`.
 -/
+
+public section
 
 namespace CategoryTheory.Functor
 

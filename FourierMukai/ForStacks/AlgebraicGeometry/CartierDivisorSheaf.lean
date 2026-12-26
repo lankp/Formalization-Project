@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleRankOne.SiteConverse
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.LocallyTrivialInvertible.Basic
-import StacksFrontier.AlgebraicGeometry.Divisors.CartierWeilDivisor
-import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.BasicOpenVanishing
-import StacksFrontier.AlgebraicGeometry.Meromorphic.TensorComparison
+module
+
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleRankOne.SiteConverse
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.LocallyTrivialInvertible.Basic
+public import StacksFrontier.AlgebraicGeometry.Divisors.CartierWeilDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.BasicOpenVanishing
+public import StacksFrontier.AlgebraicGeometry.Meromorphic.TensorComparison
 
 /-!
 # The invertible module of a Cartier divisor
@@ -38,6 +40,8 @@ of an open covering it is given by units `v` of `𝒦_X`, its local equations. T
 * [GW20] U. Görtz, T. Wedhorn, *Algebraic geometry I*, (11.11), (11.12).
 * [Stacks Project, Tag 02AR](https://stacks.math.columbia.edu/tag/02AR)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
@@ -113,6 +117,13 @@ def Scheme.CartierDivisor.IsLocalEquation (D : X.CartierDivisor) (V : X.Opens) (
 
 variable {D : X.CartierDivisor}
 
+/-- `v` is a local equation of `D` over `V` if and only if its class is the restriction of `D`. -/
+theorem Scheme.CartierDivisor.isLocalEquation_iff {V : X.Opens} {v : 𝒦(X, V)ˣ} :
+    D.IsLocalEquation V v ↔
+      (rawUnitGroupQuotientMap X.toTotalQuotientSheaf).app (op V) (Additive.ofMul v) =
+        (unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.map (homOfLE le_top).op D :=
+  Iff.rfl
+
 /-- The restriction of a local equation is a local equation. -/
 theorem Scheme.CartierDivisor.IsLocalEquation.res {V W : X.Opens} {v : 𝒦(X, V)ˣ}
     (hv : D.IsLocalEquation V v) (h : W ≤ V) :
@@ -120,7 +131,7 @@ theorem Scheme.CartierDivisor.IsLocalEquation.res {V W : X.Opens} {v : 𝒦(X, V
   rawUnitGroupQuotientMap_app_map_eq h D hv
 
 /-- A Cartier divisor has a local equation near every point. -/
-theorem Scheme.CartierDivisor.exists_isLocalEquation (D : X.CartierDivisor) (x : X) :
+private theorem Scheme.CartierDivisor.exists_isLocalEquation (D : X.CartierDivisor) (x : X) :
     ∃ (V : X.Opens) (v : 𝒦(X, V)ˣ), x ∈ V ∧ D.IsLocalEquation V v := by
   obtain ⟨V, hVle, ⟨c, hc⟩, hxV⟩ := (TopCat.Presheaf.isLocallySurjective_iff _).mp
     (isLocallySurjective_toSheafify_addCommGrpCat
@@ -252,57 +263,67 @@ namespace IsDivisorEmbedding
 
 variable {M : X.Modules} {j : M ⟶ (totalQuotientSheafAsModule X : X.Modules)}
 
+/-- A section of `𝒪_X(D)` is locally in the image of an embedding with divisor `D`. -/
+private theorem exists_appK_eq_resK (hj : IsDivisorEmbedding j D) {V : X.Opens} {t : 𝒦(X, V)}
+    (ht : t ∈ D.submodule.obj (op V)) {x : X} (hx : x ∈ V) :
+    ∃ (W : X.Opens) (hW : W ≤ V) (_ : x ∈ W) (m : Γ(M, W)), appK j W m = resK hW t := by
+  obtain ⟨U, hxU, l, v, hv, hl, -⟩ := hj.exists_generator x
+  obtain ⟨a, ha⟩ := ht (V ⊓ U) inf_le_left _ (hv.res inf_le_right)
+  refine ⟨V ⊓ U, inf_le_left, ⟨hx, hxU⟩, a • M.presheaf.map (homOfLE inf_le_right).op l, ?_⟩
+  rw [appK_smul, ha, appK_map j inf_le_right l, mul_assoc]
+  have h₁ : (((Units.map (resK (inf_le_right : V ⊓ U ≤ U)).toMonoidHom) v : 𝒦(X, V ⊓ U)ˣ) :
+      𝒦(X, V ⊓ U)) * resK inf_le_right (appK j U l) = 1 :=
+    map_mul_eq_one (resK inf_le_right) ((mul_comm _ _).trans hl)
+  rw [h₁, mul_one]
+
+/-- A section of `𝒦_X` that is locally in the image of an embedding is in the image. -/
+private theorem exists_appK_eq_of_locally (hj : IsDivisorEmbedding j D) {V : X.Opens} (t : 𝒦(X, V))
+    (h : ∀ x ∈ V, ∃ (W : X.Opens) (hW : W ≤ V) (_ : x ∈ W) (m : Γ(M, W)),
+      appK j W m = resK hW t) : ∃ m : Γ(M, V), appK j V m = t := by
+  choose! W hW hx m hm using h
+  obtain ⟨s, hs, -⟩ := TopCat.Sheaf.existsUnique_gluing' ⟨M.presheaf, M.isSheaf⟩
+    (fun x : V ↦ W x) V (fun x ↦ homOfLE (hW x x.2))
+    (fun x hx' ↦ Opens.mem_iSup.2 ⟨⟨x, hx'⟩, hx x hx'⟩) (fun x ↦ m x) (fun x y ↦ by
+      refine hj.injective _ ?_
+      refine (appK_map j (inf_le_left : W x ⊓ W y ≤ W x) (m x)).trans (Eq.trans ?_
+        (appK_map j (inf_le_right : W x ⊓ W y ≤ W y) (m y)).symm)
+      rw [hm x x.2, hm y y.2, resK_resK, resK_resK])
+  exact ⟨s, sectionK_ext fun x hx' ↦ ⟨W x, hW x hx', hx x hx',
+    (appK_map j (hW x hx') s).symm.trans
+      ((congrArg (appK j (W x)) (hs ⟨x, hx'⟩)).trans (hm x hx'))⟩⟩
+
+/-- The image of an embedding with divisor `D` is contained in `𝒪_X(D)`. -/
+private theorem appK_mem_submodule (hj : IsDivisorEmbedding j D) {V : X.Opens} (m : Γ(M, V)) :
+    appK j V m ∈ D.submodule.obj (op V) := by
+  intro W hW v hv
+  refine mem_range_toK_of_locally _ fun x hx ↦ ?_
+  obtain ⟨U, hxU, l, w, hw, hl, hgen⟩ := hj.exists_generator x
+  refine ⟨W ⊓ U, inf_le_left, ⟨hx, hxU⟩, ?_⟩
+  obtain ⟨a, ha⟩ := hgen (W ⊓ U) inf_le_right
+    (M.presheaf.map (homOfLE (inf_le_left.trans hW : W ⊓ U ≤ V)).op m)
+  obtain ⟨b, hb⟩ := inv_mul_mem_range_of_isLocalEquation
+    (hw.res (inf_le_right : W ⊓ U ≤ U)) (hv.res inf_le_left)
+  refine ⟨a * b, ?_⟩
+  have h₁ : resK (inf_le_left.trans hW : W ⊓ U ≤ V) (appK j V m) =
+      toK _ a * resK inf_le_right (appK j U l) := by
+    rw [← appK_map, ha, appK_smul, appK_map]
+  have h₂ : resK (inf_le_right : W ⊓ U ≤ U) (appK j U l) =
+      (((Units.map (resK (inf_le_right : W ⊓ U ≤ U)).toMonoidHom w)⁻¹ : 𝒦(X, W ⊓ U)ˣ) :
+        𝒦(X, W ⊓ U)) :=
+    Units.eq_inv_of_mul_eq_one_left (map_mul_eq_one (resK inf_le_right) ((mul_comm _ _).trans hl))
+  have h₃ : resK (inf_le_left : W ⊓ U ≤ W) (resK hW (appK j V m) * v) =
+      resK (inf_le_left.trans hW) (appK j V m) *
+        ((Units.map (resK (inf_le_left : W ⊓ U ≤ W)).toMonoidHom v : 𝒦(X, W ⊓ U)ˣ) :
+          𝒦(X, W ⊓ U)) :=
+    (map_mul (resK inf_le_left) _ _).trans (congrArg (· * _) (resK_resK hW inf_le_left _))
+  rw [h₃, h₁, h₂, mul_assoc, ← Units.val_mul, map_mul, hb]
+
 /-- The image of an embedding with divisor `D` is `𝒪_X(D)`. -/
 theorem range (hj : IsDivisorEmbedding j D) (V : X.Opens) (t : 𝒦(X, V)) :
     t ∈ D.submodule.obj (op V) ↔ ∃ m : Γ(M, V), appK j V m = t := by
-  constructor
-  · intro ht
-    have hloc (x : X) (hx : x ∈ V) : ∃ (W : X.Opens) (hW : W ≤ V) (_ : x ∈ W) (m : Γ(M, W)),
-        appK j W m = resK hW t := by
-      obtain ⟨U, hxU, l, v, hv, hl, -⟩ := hj.exists_generator x
-      obtain ⟨a, ha⟩ := ht (V ⊓ U) inf_le_left _ (hv.res inf_le_right)
-      refine ⟨V ⊓ U, inf_le_left, ⟨hx, hxU⟩, a • M.presheaf.map (homOfLE inf_le_right).op l, ?_⟩
-      rw [appK_smul, ha, appK_map j inf_le_right l, mul_assoc]
-      have h₁ : (((Units.map (resK (inf_le_right : V ⊓ U ≤ U)).toMonoidHom) v : 𝒦(X, V ⊓ U)ˣ) :
-          𝒦(X, V ⊓ U)) * resK inf_le_right (appK j U l) = 1 := by
-        exact (map_mul (resK inf_le_right) _ _).symm.trans
-          ((congrArg _ ((mul_comm _ _).trans hl)).trans (map_one _))
-      rw [h₁, mul_one]
-    choose! W hW hx m hm using hloc
-    obtain ⟨s, hs, -⟩ := TopCat.Sheaf.existsUnique_gluing' ⟨M.presheaf, M.isSheaf⟩
-      (fun x : V ↦ W x) V (fun x ↦ homOfLE (hW x x.2))
-      (fun x hx' ↦ Opens.mem_iSup.2 ⟨⟨x, hx'⟩, hx x hx'⟩) (fun x ↦ m x) (fun x y ↦ by
-        refine hj.injective _ ?_
-        refine (appK_map j (inf_le_left : W x ⊓ W y ≤ W x) (m x)).trans (Eq.trans ?_
-          (appK_map j (inf_le_right : W x ⊓ W y ≤ W y) (m y)).symm)
-        rw [hm x x.2, hm y y.2, resK_resK, resK_resK])
-    exact ⟨s, sectionK_ext fun x hx' ↦ ⟨W x, hW x hx', hx x hx',
-      (appK_map j (hW x hx') s).symm.trans
-        ((congrArg (appK j (W x)) (hs ⟨x, hx'⟩)).trans (hm x hx'))⟩⟩
-  · rintro ⟨m, rfl⟩ W hW v hv
-    refine mem_range_toK_of_locally _ fun x hx ↦ ?_
-    obtain ⟨U, hxU, l, w, hw, hl, hgen⟩ := hj.exists_generator x
-    refine ⟨W ⊓ U, inf_le_left, ⟨hx, hxU⟩, ?_⟩
-    obtain ⟨a, ha⟩ := hgen (W ⊓ U) inf_le_right
-      (M.presheaf.map (homOfLE (inf_le_left.trans hW : W ⊓ U ≤ V)).op m)
-    obtain ⟨b, hb⟩ := inv_mul_mem_range_of_isLocalEquation
-      (hw.res (inf_le_right : W ⊓ U ≤ U)) (hv.res inf_le_left)
-    refine ⟨a * b, ?_⟩
-    have h₁ : resK (inf_le_left.trans hW : W ⊓ U ≤ V) (appK j V m) =
-        toK _ a * resK inf_le_right (appK j U l) := by
-      rw [← appK_map, ha, appK_smul, appK_map]
-    have h₂ : resK (inf_le_right : W ⊓ U ≤ U) (appK j U l) =
-        (((Units.map (resK (inf_le_right : W ⊓ U ≤ U)).toMonoidHom w)⁻¹ : 𝒦(X, W ⊓ U)ˣ) :
-          𝒦(X, W ⊓ U)) := by
-      refine Units.eq_inv_of_mul_eq_one_left ?_
-      exact (map_mul (resK inf_le_right) _ _).symm.trans
-        ((congrArg _ ((mul_comm _ _).trans hl)).trans (map_one _))
-    have h₃ : resK (inf_le_left : W ⊓ U ≤ W) (resK hW (appK j V m) * v) =
-        resK (inf_le_left.trans hW) (appK j V m) *
-          ((Units.map (resK (inf_le_left : W ⊓ U ≤ W)).toMonoidHom v : 𝒦(X, W ⊓ U)ˣ) :
-            𝒦(X, W ⊓ U)) :=
-      (map_mul (resK inf_le_left) _ _).trans (congrArg (· * _) (resK_resK hW inf_le_left _))
-    rw [h₃, h₁, h₂, mul_assoc, ← Units.val_mul, map_mul, hb]
+  refine ⟨fun ht ↦ hj.exists_appK_eq_of_locally t fun x hx ↦ hj.exists_appK_eq_resK ht hx, ?_⟩
+  rintro ⟨m, rfl⟩
+  exact hj.appK_mem_submodule m
 
 /-- **A module that embeds in `𝒦_X` with divisor `D` is isomorphic to `𝒪_X(D)`.** -/
 theorem nonempty_iso (hj : IsDivisorEmbedding j D) : Nonempty (M ≅ D.sheaf) := by
@@ -347,7 +368,7 @@ theorem isDivisorEmbedding_ι (D : X.CartierDivisor) : IsDivisorEmbedding D.ι D
   refine ⟨a, Subtype.ext ?_⟩
   change (m.1 : 𝒦(X, W)) = toK W a * resK h ((v⁻¹ : 𝒦(X, V)ˣ) : 𝒦(X, V))
   have h₁ : resK h (v : 𝒦(X, V)) * resK h ((v⁻¹ : 𝒦(X, V)ˣ) : 𝒦(X, V)) = 1 :=
-    (map_mul _ _ _).symm.trans ((congrArg _ v.mul_inv).trans (map_one _))
+    map_mul_eq_one (resK h) v.mul_inv
   have h₂ (t : 𝒦(X, W)) : t = t * resK h (v : 𝒦(X, V)) * resK h ((v⁻¹ : 𝒦(X, V)ˣ) : 𝒦(X, V)) := by
     rw [mul_assoc, h₁, mul_one]
   exact (h₂ m.1).trans (congrArg (· * _) ha.symm)

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-import Mathlib.RingTheory.Localization.BaseChange
+module
+
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
 # Modules that are vector spaces over a residue field
@@ -22,6 +24,8 @@ element outside `p` acts bijectively is a direct sum of copies of the residue fi
 
 residue field, vector space
 -/
+
+public section
 
 universe u v
 

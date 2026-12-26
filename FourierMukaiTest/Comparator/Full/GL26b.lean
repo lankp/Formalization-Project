@@ -48,7 +48,6 @@ attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheaf
   DerivedCategory.instAdditiveShiftFunctorInt
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-! ### The introduction -/
 
@@ -57,7 +56,7 @@ section Partners
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'}
 
 /-- **Theorem 1.1**, by `FourierMukai.Invariance.isSmoothHom_tfae_perf`. -/
-theorem thm_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -65,7 +64,7 @@ theorem thm_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁
   isSmoothHom_tfae_perf hS' hf₁ hfl₁ hf₂ hfl₂ hE
 
 /-- **Theorem 1.3**, by `FourierMukai.Invariance.isGorenstein_iff_of_isEquivalenceOn`. -/
-theorem thm_gorensteinness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem thm_gorensteinness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -108,7 +107,7 @@ theorem ex_nonperfect_kernels_are_needed_plane_cubic
       IsRegularSpace (Space.yonedaSpace B S hS
         (overFieldObject hS hk σ (negPlaneCubicHom RatFuncThree.t))) ∧
       ¬ IsSmoothHom (overFieldHom hS hk σ (negPlaneCubicHom RatFuncThree.t)) :=
-  have h := isRegularSpace_and_not_isSmoothHom_and_not_perf (hS := hS) hk σ
+  have h := isRegularSpace_and_not_isSmoothHom_and_not_perf (hS := hS) σ
   ⟨inferInstance, h.1, h.2.1, h.2.2.1⟩
 
 /-! ### Sections 2 and 3 -/
@@ -124,18 +123,18 @@ theorem ex_regular_ring (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toSchem
 
 /-- **Lemma 3.1**, by `FourierMukai.AlgebraicSpace.isInvertible_iff_exists_isInvertible_pull`. -/
 theorem lem_invertible_via_etale_presentation {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E : D B S hS X) :
     @IsInvertible _ _ (Mates.monoidalD X) E ↔
       ∃ (U : BigFppfOver B S hS) (s : yonedaSpace B S hS U ⟶ X),
         IsFinitePresentation B S hS s.hom ∧ IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
           @IsInvertible _ _ (Mates.monoidalD (yonedaSpace B S hS U)) ((pull s).obj E) :=
-  isInvertible_iff_exists_isInvertible_pull hZ hXqc hXqs E
+  isInvertible_iff_exists_isInvertible_pull hXqc hXqs E
 
 /-- **Lemma 3.2**, by
 `FourierMukai.Duality.nonempty_upperShriek_iso_pullQc_of_isEtale`. -/
 theorem lem_upper_shriek_equals_pullback_for_etale {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X) (hsep : IsSeparated B S hS f.hom)
+    (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hsep : IsSeparated B S hS f.hom)
     (het : IsEtale B S hS f.hom) (c : FourierMukai.Duality.Compactification f)
     (hqc : IsQuasiCompact B S hS c.p.hom)
     (hqs : IsQuasiSeparated B S hS c.p.hom)
@@ -148,7 +147,7 @@ theorem lem_upper_shriek_equals_pullback_for_etale {X Y : AlgebraicSpaces B S hS
 /-- **Lemma 3.3**, by
 `FourierMukai.Duality.isDualizingComplexOnSpace_upperShriek_obj`. -/
 theorem lem_pullback_dualizing_complex {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X) (hsep : IsSeparated B S hS f.hom)
+    (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hsep : IsSeparated B S hS f.hom)
     (hft : IsFiniteTypeHom f) (c : FourierMukai.Duality.Compactification f)
     (hqc : IsQuasiCompact B S hS c.p.hom)
     (hqs : IsQuasiSeparated B S hS c.p.hom)
@@ -164,14 +163,14 @@ theorem lem_pullback_dualizing_complex {X Y : AlgebraicSpaces B S hS} {f : Y ⟶
 /-- **Lemma 4.3**, by
 `FourierMukai.Duality.isGorenstein_iff_isInvertible_upperShriek_structureQcObj`. -/
 theorem lem_Gorenstein_morphism_iff_invertible {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) (hfl : IsFlatHom f)
-    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
-    (R : (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory) (adj : pushQc f hqc hqs ⊣ R) :
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hfl : IsFlatHom f)
+    (R : (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory)
+    (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
     Space.IsGorenstein B S hS f.hom ↔
       @IsInvertible _ _ (Mates.monoidalD Y) (R.obj (structureQcObj X)).obj := by
   let _ := Mates.monoidalD Y
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ f hX hf
-  have hn := BaseChange.isNoethSepFpHom_of_isProperHom hZ hY hX hf
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
+  have hn := BaseChange.isNoethSepFpHom_of_isProperHom hY hX hf
   let c := Compactification.ofIsProper f hf
   obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom hn hf c
   let i := (Dqc Y).ι.mapIso
@@ -181,7 +180,7 @@ theorem lem_Gorenstein_morphism_iff_invertible {X Y : AlgebraicSpaces B S hS} {f
 
 /-- **Lemma 4.4**, by `FourierMukai.Duality.nonempty_serreFunctor_iff_isGorenstein`. -/
 theorem lem_Gorenstein_iff_serre_functor_relative {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) (hfl : IsFlatHom f) :
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (SerreFunctor f) ↔ Space.IsGorenstein B S hS f.hom :=
   nonempty_serreFunctor_iff_isGorenstein hX hf hfl
 
@@ -190,7 +189,7 @@ section Partners
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'}
 
 /-- **Lemma 4.5 (1)**, by `FourierMukai.Invariance.pushSheafHomTransformIso`. -/
-theorem lem_Gorenstein_alt_proof1_push (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_Gorenstein_alt_proof1_push (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
     Nonempty ((Perf Y₁).ι.op ⋙ pushSheafHom f₁ ⋙ (Functor.whiskeringLeft _ _ _).obj (Perf Y₁).ι ≅
@@ -199,7 +198,7 @@ theorem lem_Gorenstein_alt_proof1_push (hS' : IsNoetherianSpace hZ S') (hf₁ : 
   ⟨pushSheafHomTransformIso hS' hf₁ hf₂ hK.dbCoh hK.isEquivalenceOn⟩
 
 /-- **Lemma 4.5 (2)**, by `FourierMukai.Invariance.dualPushSheafHomTransformIso`. -/
-theorem lem_Gorenstein_alt_proof1_dual (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_Gorenstein_alt_proof1_dual (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
     Nonempty ((Perf Y₁).ι.op ⋙ dualPushSheafHom f₁ ⋙
@@ -210,7 +209,7 @@ theorem lem_Gorenstein_alt_proof1_dual (hS' : IsNoetherianSpace hZ S') (hf₁ : 
 
 /-- **Lemma 4.6**, by `FourierMukai.Invariance.pushSheafHomSerreIso`, from which
 `FourierMukai.Invariance.pushSheafHomSerreTransformIso` is formed. -/
-theorem lem_Gorenstein_alt_proof2 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem lem_Gorenstein_alt_proof2 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K)
     (hqc : IsQuasiCompact B S hS (Limits.pullback.snd f₁ f₂).hom)
@@ -273,12 +272,12 @@ end Partners
 
 /-- **Lemma 5.6**, by `FourierMukai.Perfectness.isRegularSpace_iff_perf_eq_dbCoh`. -/
 theorem lem_regular_iff_perfect_is_dbcoh {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) : IsRegularSpace X ↔ Perf X = DbCoh X :=
+    (hX : IsNoetherianSpace X) : IsRegularSpace X ↔ Perf X = DbCoh X :=
   Perfectness.isRegularSpace_iff_perf_eq_dbCoh hX
 
 /-- **Lemma 5.9**, by `FourierMukai.Perfectness.perf_of_forall_perf_pull_fibre`. -/
 theorem lem_perf_by_fibers_of_morphism {X Y : AlgebraicSpaces B S hS}
-    (hY : IsNoetherianSpace hZ Y) (f : Y ⟶ X) (hf : IsFinitePresentation B S hS f.hom)
+    (hY : IsNoetherianSpace Y) (f : Y ⟶ X) (hf : IsFinitePresentation B S hS f.hom)
     {E : D B S hS Y} (hE : DbCoh Y E)
     (h : ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧
       Perf (Limits.pullback f x.hom) ((pull (Limits.pullback.fst f x.hom)).obj E)) :
@@ -291,7 +290,7 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ S'} {f₂ : Y�
 
 /-- **Proposition 5.7**, by
 `FourierMukai.Invariance.isSmoothHom_iff_of_isFourierMukaiKernel`. -/
-theorem prop_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
@@ -299,7 +298,7 @@ theorem prop_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f�
   isSmoothHom_iff_of_isFourierMukaiKernel hS' hf₁ hfl₁ hf₂ hfl₂ hE
 
 /-- **Lemma 5.8**, by `FourierMukai.Invariance.not_perf_of_not_isRegularSpace`. -/
-theorem lem_obstruction_to_singular_equivalence (hS' : IsNoetherianSpace hZ S')
+theorem lem_obstruction_to_singular_equivalence (hS' : IsNoetherianSpace S')
     (hreg : IsRegularSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)
     {K : D B S hS (Limits.pullback f₁ f₂)}
     (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K)
@@ -307,7 +306,7 @@ theorem lem_obstruction_to_singular_equivalence (hS' : IsNoetherianSpace hZ S')
   not_perf_of_not_isRegularSpace hS' hreg hf₁ hfl₁ hf₂ hK hY₁
 
 /-- **Proposition 5.10**, by `FourierMukai.Invariance.isSmoothHom_iff_perf`. -/
-theorem prop_kernel_smoothness (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem prop_kernel_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
     (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :

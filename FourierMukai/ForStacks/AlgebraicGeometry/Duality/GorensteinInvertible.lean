@@ -3,12 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.LocalInvertibility
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.PullbackIsoInvertible
-import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekChartConsequences
+module
+
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.LocalInvertibility
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.PullbackIsoInvertible
+public import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekChartConsequences
 
 /-!
 # Gorenstein morphisms of schemes and invertibility of `f^!𝒪_Y`
+
+A flat morphism of schemes, separated and of finite type over a Noetherian scheme, is Gorenstein if
+and only if its relative dualizing complex is invertible.
 
 ## Main results
 
@@ -23,6 +28,8 @@ import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekChartConsequences
 * [Stacks Project, Tag 0C08](https://stacks.math.columbia.edu/tag/0C08)
 * [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 -/
+
+public section
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 

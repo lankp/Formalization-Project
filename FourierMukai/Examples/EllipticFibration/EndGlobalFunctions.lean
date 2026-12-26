@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.Central
-import FourierMukai.Examples.EllipticFibration.EndPullback
-import FourierMukai.Examples.EllipticFibration.RepresentedGlobalSections
-import StacksFrontier.AlgebraicGeometry.Quot.CurvesH01Inputs
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperNormalIntegralChart
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleStructureMapComp
-import StacksFrontier.AlgebraicGeometry.Spaces.StructureSharpGlobalFunctions
+module
+
+public import FourierMukai.Examples.EllipticFibration.Central
+public import FourierMukai.Examples.EllipticFibration.EndPullback
+public import FourierMukai.Examples.EllipticFibration.RepresentedGlobalSections
+public import StacksFrontier.AlgebraicGeometry.Quot.CurvesH01Inputs
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperNormalIntegralChart
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleStructureMapComp
+public import StacksFrontier.AlgebraicGeometry.Spaces.StructureSharpGlobalFunctions
 
 /-!
 # Endomorphisms of the structure sheaf and global functions
@@ -40,9 +42,10 @@ the comparison `𝒪(V₀) ⟶ lim 𝒪_W` of AxiomMath's `structureMapApp`, whi
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 03G8, 03DW.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Space
+open Stacks.Cohomology.SiteModules (globalSmul)
 
 namespace FourierMukai.Examples
 
@@ -57,11 +60,11 @@ theorem unit_hom_ext_of_isTerminal {C : Type v} [Category.{w} C] {J : Grothendie
       (β.val.app (op V)).hom (1 : R.obj.obj (op V))) :
     α = β := by
   apply M.unitHomEquiv.injective
-  refine Subtype.ext (funext fun X => ?_)
+  refine Subtype.ext (funext fun X ↦ ?_)
   rw [SheafOfModules.unitHomEquiv_apply_coe, SheafOfModules.unitHomEquiv_apply_coe]
   have key : ∀ γ : SheafOfModules.unit R ⟶ M, (γ.val.app X).hom (1 : R.obj.obj X) =
       M.val.presheaf.map (hV.from X.unop).op ((γ.val.app (op V)).hom (1 : R.obj.obj (op V))) :=
-      fun γ => by
+      fun γ ↦ by
     have hn := ConcreteCategory.congr_hom (γ.val.naturality (hV.from X.unop).op)
       (1 : R.obj.obj (op V))
     refine Eq.trans ?_ hn
@@ -81,19 +84,19 @@ theorem surjective_structureMapApp_of_surjective {X Y : AlgebraicSpaces B S hS} 
   let e := Types.isLimitEquivSections (chartIsLimit B S hS f V)
   let σ := e y
   let c : globalFunctions B S hS X.1 :=
-    ⟨fun U => σ.val (terminalChartIndex B S hS f V hV U.unop), fun {U W} h => by
+    ⟨fun U ↦ σ.val (terminalChartIndex B S hS f V hV U.unop), fun {U W} h ↦ by
       have hσ := σ.property (StructuredArrow.homMk h (Quiver.Hom.unop_inj
         ((isTerminal_chartBaseChange_of_isIso B S hS f V hV).hom_ext _ _)) :
           terminalChartIndex B S hS f V hV U.unop ⟶ terminalChartIndex B S hS f V hV W.unop)
       exact hσ⟩
   obtain ⟨a, ha⟩ := hs c
-  refine ⟨a, e.injective (Subtype.ext (funext fun j => ?_))⟩
+  refine ⟨a, e.injective (Subtype.ext (funext fun j ↦ ?_))⟩
   have hj : σ.val j = σ.val (terminalChartIndex B S hS f V hV j.right.unop) := by
     have hσ := σ.property (StructuredArrow.homMk (𝟙 j.right) (Quiver.Hom.unop_inj
       ((isTerminal_chartBaseChange_of_isIso B S hS f V hV).hom_ext _ _)) :
         j ⟶ terminalChartIndex B S hS f V hV j.right.unop)
     refine Eq.trans ?_ hσ
-    exact (congrArg (fun φ => φ (σ.val j))
+    exact (congrArg (fun φ ↦ φ (σ.val j))
       ((structureSetSheaf B S hS X).obj.map_id j.right)).symm
   refine (chartProjection_app_apply B S hS f V j _).symm.trans ?_
   refine (chartProjection_structureMapApp B S hS f V j a).trans ?_
@@ -130,10 +133,10 @@ theorem surjective_fSharp_app {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     Function.Surjective ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app (op V)).hom := by
   have key : ∀ a, ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app (op V)).hom a =
       ((smallEtaleDirectImageRanIso B S hS f).inv.app (structureSetSheaf B S hS X)).hom.app (op V)
-        (structureMapApp B S hS f V a) := fun a =>
-    congrArg (fun φ => φ.hom.app (op V) a) (forgetRing_map_fSharp B S hS f)
+        (structureMapApp B S hS f V a) := fun a ↦
+    congrArg (fun φ ↦ φ.hom.app (op V) a) (forgetRing_map_fSharp B S hS f)
   set i := (smallEtaleDirectImageRanIso B S hS f).symm.app (structureSetSheaf B S hS X)
-  have h2 : Function.Bijective (fun b => i.hom.hom.app (op V) b) :=
+  have h2 : Function.Bijective (fun b ↦ i.hom.hom.app (op V) b) :=
     ConcreteCategory.bijective_of_isIso (i.hom.hom.app (op V))
   intro y
   obtain ⟨b, hb⟩ := h2.2 y
@@ -186,7 +189,7 @@ theorem injective_fSharp_app {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
       ((smallEtaleDirectImageRanIso B S hS f).inv.app (structureSetSheaf B S hS X)).hom.app (op V)
         (structureMapApp B S hS f V a) := fun a ↦
     congrArg (fun φ ↦ φ.hom.app (op V) a) (forgetRing_map_fSharp B S hS f)
-  set i := (smallEtaleDirectImageRanIso B S hS f).symm.app (structureSetSheaf B S hS X)
+  let i := (smallEtaleDirectImageRanIso B S hS f).symm.app (structureSetSheaf B S hS X)
   have h2 : Function.Bijective (fun b ↦ i.hom.hom.app (op V) b) :=
     ConcreteCategory.bijective_of_isIso (i.hom.hom.app (op V))
   intro a b hab
@@ -248,14 +251,14 @@ theorem exists_comp_unitStructureMap_eq_of_surjective
       (1 : (ringedToposStructureRingSheaf B S hS (schemeSpace U₀)).obj.obj (op V₀)))
   obtain ⟨a, ha⟩ := (bijective_globalSectionEval_of_isTerminal
     (ringedToposStructureRingSheaf B S hS (schemeSpace U₀)) hT).2 c₀
-  refine ⟨Examples.Elliptic.smulHom _ a (SheafOfModules.unit _), ?_⟩
+  refine ⟨globalSmul _ a (SheafOfModules.unit _), ?_⟩
   refine unit_hom_ext_of_isTerminal hT _ _ ?_
-  have h1 : ((Examples.Elliptic.smulHom _ a (SheafOfModules.unit _)).val.app (op V₀)).hom
+  have h1 : ((globalSmul _ a (SheafOfModules.unit _)).val.app (op V₀)).hom
       (1 : (ringedToposStructureRingSheaf B S hS (schemeSpace U₀)).obj.obj (op V₀)) = c₀ :=
     (mul_one (M := (ringedToposStructureRingSheaf B S hS (schemeSpace U₀)).obj.obj (op V₀))
       _).trans ha
   change ((RingedToposHom.unitStructureMap φ).val.app (op V₀)).hom
-    (((Examples.Elliptic.smulHom _ a (SheafOfModules.unit _)).val.app (op V₀)).hom
+    (((globalSmul _ a (SheafOfModules.unit _)).val.app (op V₀)).hom
       (1 : (ringedToposStructureRingSheaf B S hS (schemeSpace U₀)).obj.obj (op V₀))) = _
   rw [h1]
   exact (RingedToposHom.unitStructureMap_val_app φ (op V₀) c₀).trans hc₀

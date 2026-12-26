@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Morphisms.Affine
-import Mathlib.AlgebraicGeometry.Stalk
-import Mathlib.RingTheory.Localization.BaseChange
+module
+
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+public import Mathlib.AlgebraicGeometry.Stalk
+public import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
 # The base change of the spectrum of a local ring
@@ -23,7 +25,7 @@ localization of `A` at the image of `R ∖ p`.
   above.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

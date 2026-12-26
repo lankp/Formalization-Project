@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.CartierDivisorSheaf
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorPowerCoherence
-import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.DenominatorsInclusion
-import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.StalkBasisGenericPoint
-import StacksFrontier.AlgebraicGeometry.Divisors.TensorPower
-import StacksFrontier.AlgebraicGeometry.Meromorphic.DenominatorQuasicoherent
-import StacksFrontier.AlgebraicGeometry.Meromorphic.RegularSectionExistence
-import StacksFrontier.AlgebraicGeometry.Modules.StalkBasisSections
-import StacksFrontier.AlgebraicGeometry.Modules.TensorStalkGenerators
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.CartierDivisorSheaf
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorPowerCoherence
+public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.DenominatorsInclusion
+public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.StalkBasisGenericPoint
+public import StacksFrontier.AlgebraicGeometry.Divisors.TensorPower
+public import StacksFrontier.AlgebraicGeometry.Meromorphic.DenominatorQuasicoherent
+public import StacksFrontier.AlgebraicGeometry.Meromorphic.RegularSectionExistence
+public import StacksFrontier.AlgebraicGeometry.Modules.StalkBasisSections
+public import StacksFrontier.AlgebraicGeometry.Modules.TensorStalkGenerators
 
 /-!
 # Cartier divisors and invertible modules on an integral scheme
@@ -38,6 +40,8 @@ On an integral scheme `X` every invertible module is isomorphic to `𝒪_X(D)` f
 * [GW20] U. Görtz, T. Wedhorn, *Algebraic geometry I*, (11.12), Proposition 11.27.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
 noncomputable section
@@ -52,7 +56,7 @@ variable {X : Scheme.{u}} {D : X.CartierDivisor}
 
 /-- Units `v i` of `𝒦_X` over the members of an open covering, whose quotients on the overlaps are
 units of `𝒪_X`, are the local equations of a Cartier divisor ([GW20, (11.11)]). -/
-theorem Scheme.CartierDivisor.exists_of_local {ι : Type u} (V : ι → X.Opens)
+private theorem Scheme.CartierDivisor.exists_of_local {ι : Type u} (V : ι → X.Opens)
     (hV : ∀ x, ∃ i, x ∈ V i) (v : ∀ i, 𝒦(X, V i)ˣ)
     (h : ∀ i j, ∃ a : (Γ(X, V i ⊓ V j))ˣ, Units.map (resK inf_le_left).toMonoidHom (v i) *
       Units.map (toK _).toMonoidHom a = Units.map (resK inf_le_right).toMonoidHom (v j)) :
@@ -82,12 +86,12 @@ theorem Scheme.CartierDivisor.exists_of_local {ι : Type u} (V : ι → X.Opens)
         exact (congrArg (_ + ·) (hq _ a)).trans (add_zero _)
       exact h₃.symm.trans (congrArg (fun z : 𝒦(X, V i ⊓ V j)ˣ ↦
         q.app (op (V i ⊓ V j)) (Additive.ofMul z)) ha))
-  exact ⟨D, fun i ↦ (hD i).symm⟩
+  exact ⟨D, fun i ↦ Scheme.CartierDivisor.isLocalEquation_iff.2 (hD i).symm⟩
 
 /-- An injective morphism `j : L ⟶ 𝒦_X` such that `L` has, near every point, a basis `g` with
 `j(g)` a unit of `𝒦_X` has a Cartier divisor. Its local equations are the inverses of the
 sections `j(g)`, whose quotients are units of `𝒪_X`. -/
-theorem exists_isDivisorEmbedding_of_generators {L : X.Modules}
+private theorem exists_isDivisorEmbedding_of_generators {L : X.Modules}
     {j : L ⟶ (totalQuotientSheafAsModule X : X.Modules)}
     (hinj : ∀ V : X.Opens, Function.Injective (appK j V))
     (hloc : ∀ x : X, ∃ (V : X.Opens) (_ : x ∈ V) (g : Γ(L, V)) (v : 𝒦(X, V)ˣ),
@@ -103,11 +107,9 @@ theorem exists_isDivisorEmbedding_of_generators {L : X.Modules}
     let p := Units.map (resK (inf_le_left : V x ⊓ V y ≤ V x)).toMonoidHom (v x)
     let q := Units.map (resK (inf_le_right : V x ⊓ V y ≤ V y)).toMonoidHom (v y)
     have hp : resK inf_le_left (appK j (V x) (g x)) = (p⁻¹).val :=
-      Units.eq_inv_of_mul_eq_one_left ((map_mul (resK inf_le_left) _ _).symm.trans
-        ((congrArg _ ((mul_comm _ _).trans (hgv x))).trans (map_one _)))
+      Units.eq_inv_of_mul_eq_one_left (map_mul_eq_one _ ((mul_comm _ _).trans (hgv x)))
     have hq : resK inf_le_right (appK j (V y) (g y)) = (q⁻¹).val :=
-      Units.eq_inv_of_mul_eq_one_left ((map_mul (resK inf_le_right) _ _).symm.trans
-        ((congrArg _ ((mul_comm _ _).trans (hgv y))).trans (map_one _)))
+      Units.eq_inv_of_mul_eq_one_left (map_mul_eq_one _ ((mul_comm _ _).trans (hgv y)))
     have h₁ : toK _ a * (q⁻¹).val = (p⁻¹).val := by
       rw [← hp, ← hq, ← appK_map, ← appK_map, ← appK_smul]
       exact congrArg _ ha
@@ -126,6 +128,20 @@ theorem exists_isDivisorEmbedding_of_generators {L : X.Modules}
   exact ⟨D, hinj, fun x ↦ ⟨V x, hx x, g x, v x, hD x, hgv x, fun W h m ↦
     let ⟨c, hc⟩ := (hbij x W h).2 m; ⟨c, hc.symm⟩⟩⟩
 
+/-- An isomorphism `e : 𝒦_X ≅ 𝒦_X(L)` with the sheaf of meromorphic sections of `L` carries
+`L ⟶ 𝒦_X(L)` to a morphism `j : L ⟶ 𝒦_X`. -/
+private theorem exists_hom_app_appK_eq (L : X.Modules)
+    (e : SheafOfModules.unit (Stacks.Sheaves.Differentials.ringSheaf
+        (J := Opens.grothendieckTopology X) X.totalQuotientSheaf) ≅
+      meromorphicSectionSheaf X.sheaf L) :
+    ∃ j : L ⟶ (totalQuotientSheafAsModule X : X.Modules), ∀ (V : X.Opens) (m : Γ(L, V)),
+      e.hom.val.app (op V) (appK j V m) =
+        (toMeromorphicSectionSheafAsModule X L).val.app (op V) m :=
+  ⟨toMeromorphicSectionSheafAsModule X L ≫
+      (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).map e.inv, fun V m ↦
+    congrArg (fun k ↦ k.val.app (op V) ((toMeromorphicSectionSheafAsModule X L).val.app (op V) m))
+      e.inv_hom_id⟩
+
 /-- **[GW20, Proposition 11.27], for an integral scheme**: an invertible module `L` embeds in
 `𝒦_X`, and the embedding has a Cartier divisor. The embedding is `L ⟶ 𝒦_X(L) ≅ 𝒦_X`, with
 AxiomMath's `nonempty_unit_iso_meromorphicSectionSheaf`; the inverses of the images of local
@@ -141,13 +157,7 @@ theorem exists_isDivisorEmbedding [IsIntegral X] (L : X.Modules)
   let s : MeromorphicSection X.sheaf L := (meromorphicSectionSheaf X.sheaf L).unitHomEquiv e.hom
   have hs : (meromorphicSectionSheaf X.sheaf L).unitHomEquiv.symm s = e.hom :=
     Equiv.symm_apply_apply _ _
-  let j : L ⟶ (totalQuotientSheafAsModule X : X.Modules) :=
-    toMeromorphicSectionSheafAsModule X L ≫
-      (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).map e.inv
-  have hj (V : X.Opens) (m : Γ(L, V)) : e.hom.val.app (op V) (appK j V m) =
-      (toMeromorphicSectionSheafAsModule X L).val.app (op V) m :=
-    congrArg (fun k ↦ k.val.app (op V) ((toMeromorphicSectionSheafAsModule X L).val.app (op V) m))
-      e.inv_hom_id
+  obtain ⟨j, hj⟩ := exists_hom_app_appK_eq L e
   have hinj (V : X.Opens) : Function.Injective (appK j V) := fun a b h ↦
     SheafOfModules.app_injective_of_mono (mono_toMeromorphicSectionSheafAsModule X L hL) (op V)
       ((hj V a).symm.trans ((congrArg _ h).trans (hj V b)))
@@ -180,8 +190,10 @@ theorem Scheme.CartierDivisor.IsLocalEquation.add {D₁ D₂ : X.CartierDivisor}
   let v' : (unitGroupPresheaf X.totalQuotientSheaf).obj (op V) := Additive.ofMul v
   let w' : (unitGroupPresheaf X.totalQuotientSheaf).obj (op V) := Additive.ofMul w
   have h : q (v' + w') = q v' + q w' := map_add q v' w'
-  exact h.trans ((congrArg₂ (· + ·) hv hw).trans (map_add ((unitGroupQuotientSheaf
-    X.toTotalQuotientSheaf).presheaf.map (homOfLE le_top).op).hom D₁ D₂).symm)
+  refine isLocalEquation_iff.2 (h.trans ?_)
+  exact (congrArg₂ (· + ·) (isLocalEquation_iff.1 hv) (isLocalEquation_iff.1 hw)).trans
+    (map_add ((unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.map
+      (homOfLE le_top).op).hom D₁ D₂).symm
 
 /-- Multiplication by a global section of `𝒦_X`, as an endomorphism of the `𝒪_X`-module `𝒦_X`. -/
 def mulK (c : 𝒦(X, ⊤)) : (totalQuotientSheafAsModule X : X.Modules) ⟶
@@ -229,7 +241,7 @@ theorem map_sectionTmul {V W : X.Opens} (h : W ≤ V) (m : Γ(L, V)) (n : Γ(N, 
   rw [L.presheaf.germ_res_apply, N.presheaf.germ_res_apply]
 
 /-- `(a m) ⊗ (b n) = a b (m ⊗ n)`. -/
-theorem sectionTmul_smul_smul (V : X.Opens) (a b : Γ(X, V)) (m : Γ(L, V)) (n : Γ(N, V)) :
+private theorem sectionTmul_smul_smul (V : X.Opens) (a b : Γ(X, V)) (m : Γ(L, V)) (n : Γ(N, V)) :
     sectionTmul L N V (a • m) (b • n) = (a * b) • sectionTmul L N V m n := by
   refine TopCat.Presheaf.section_ext ⟨(Scheme.Modules.tensorObj L N).presheaf,
     (Scheme.Modules.tensorObj L N).isSheaf⟩ V _ _ fun x hx ↦ ?_
@@ -280,9 +292,9 @@ theorem res_eq_mul_res_of_smul {j : L ⟶ (totalQuotientSheafAsModule X : X.Modu
       a • L.presheaf.map (homOfLE inf_le_left).op l) :
     resK inf_le_left (v : 𝒦(X, V)) = toK (V ⊓ V') a * resK inf_le_right (v' : 𝒦(X, V')) := by
   have h₁ : resK (inf_le_left : V ⊓ V' ≤ V) (appK j V l) * resK inf_le_left (v : 𝒦(X, V)) = 1 :=
-    (map_mul _ _ _).symm.trans ((congrArg _ hl).trans (map_one _))
+    map_mul_eq_one _ hl
   have h₂ : resK (inf_le_right : V ⊓ V' ≤ V') (appK j V' l') * resK inf_le_right (v' : 𝒦(X, V')) =
-      1 := (map_mul _ _ _).symm.trans ((congrArg _ hl').trans (map_one _))
+      1 := map_mul_eq_one _ hl'
   have h₃ : resK (inf_le_right : V ⊓ V' ≤ V') (appK j V' l') =
       toK _ a * resK inf_le_left (appK j V l) := by
     rw [← appK_map, ← appK_map, ← appK_smul]
@@ -294,12 +306,46 @@ theorem res_eq_mul_res_of_smul {j : L ⟶ (totalQuotientSheafAsModule X : X.Modu
         (toK _ a * resK inf_le_right (v' : 𝒦(X, V'))) := by ring
     _ = _ := by rw [h₁, one_mul]
 
+/-- If `l` and `n` are generators of the invertible modules `L` and `N` over `V`, then `l ⊗ n` is a
+generator of `L ⊗ N`. -/
+private theorem exists_eq_smul_sectionTmul
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] {V : X.Opens} {l : Γ(L, V)}
+    {n : Γ(N, V)}
+    (hl : ∀ (W : X.Opens) (h : W ≤ V) (m : Γ(L, W)),
+      ∃ a : Γ(X, W), m = a • L.presheaf.map (homOfLE h).op l)
+    (hn : ∀ (W : X.Opens) (h : W ≤ V) (m : Γ(N, W)),
+      ∃ a : Γ(X, W), m = a • N.presheaf.map (homOfLE h).op n)
+    (W : X.Opens) (h : W ≤ V) (m : Γ(Scheme.Modules.tensorObj L N, W)) :
+    ∃ a : Γ(X, W), m = a • (Scheme.Modules.tensorObj L N).presheaf.map (homOfLE h).op
+      (sectionTmul L N V l n) := by
+  obtain ⟨a, ha⟩ := (bijective_smul_of_isStalkBasis (L := Scheme.Modules.tensorObj L N)
+    (sectionTmul L N V l n) (fun y hy ↦ (germ_sectionTmul L N y hy l n).symm ▸
+      isStalkBasis_tensorStalkTmul L N y (isStalkBasis_germ hl hy) (isStalkBasis_germ hn hy))
+    h).2 m
+  exact ⟨a, ha.symm⟩
+
+/-- If a multiple of a section `s` of `T` over `V` is the restriction of a section whose image under
+`j : T ⟶ 𝒦_X` is a unit, then the image of `s` is a unit. -/
+private theorem isUnit_appK_of_res_eq_smul {T : X.Modules}
+    {j : T ⟶ (totalQuotientSheafAsModule X : X.Modules)} {V V' : X.Opens} (i : V ≤ V')
+    {t : Γ(T, V')} (ht : IsUnit (appK j V' t)) {s : Γ(T, V)}
+    (hs : ∃ a : Γ(X, V), T.presheaf.map (homOfLE i).op t =
+      a • T.presheaf.map (homOfLE (le_refl V)).op s) :
+    IsUnit (appK j V s) := by
+  obtain ⟨a, ha⟩ := hs
+  have hid : T.presheaf.map (homOfLE (le_refl V)).op s = s :=
+    ConcreteCategory.congr_hom (T.presheaf.map_id (op V)) _
+  have h : IsUnit (appK j V (T.presheaf.map (homOfLE i).op t)) := by
+    rw [appK_map j i]
+    exact ht.map (resK i)
+  rw [ha, hid, appK_smul] at h
+  exact isUnit_of_mul_isUnit_right h
+
 /-- Near every point of `X` there are generators `l` of `L` and `n` of `N`, with images the inverses
 of local equations of `D₁` and `D₂`, such that `l ⊗ n` is a generator of `L ⊗ N` whose image under a
 given embedding `j'` of `L ⊗ N` is a unit of `𝒦_X`. -/
-theorem IsDivisorEmbedding.exists_generator_sectionTmul
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+private theorem IsDivisorEmbedding.exists_generator_sectionTmul
     {j₁ : L ⟶ (totalQuotientSheafAsModule X : X.Modules)}
     {j₂ : N ⟶ (totalQuotientSheafAsModule X : X.Modules)}
     {j' : Scheme.Modules.tensorObj L N ⟶ (totalQuotientSheafAsModule X : X.Modules)}
@@ -316,6 +362,10 @@ theorem IsDivisorEmbedding.exists_generator_sectionTmul
           ∃ a : Γ(X, W), m = a • (Scheme.Modules.tensorObj L N).presheaf.map (homOfLE h).op
             (sectionTmul L N V l n) := by
   let T := Scheme.Modules.tensorObj L N
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+    h₁.isInvertible.toAlgebraicGeometry
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N :=
+    h₂.isInvertible.toAlgebraicGeometry
   obtain ⟨V₁, hx₁, l, v, hv, hl, hgl⟩ := h₁.exists_generator x
   obtain ⟨V₂, hx₂, n, w, hw, hn, hgn⟩ := h₂.exists_generator x
   obtain ⟨V₃, hx₃, t, r, -, ht, -⟩ := hj'.exists_generator x
@@ -330,40 +380,59 @@ theorem IsDivisorEmbedding.exists_generator_sectionTmul
   have hn' : ∀ (W : X.Opens) (h : W ≤ V) (m : Γ(N, W)),
       ∃ a : Γ(X, W), m = a • N.presheaf.map (homOfLE h).op n' := exists_smul_res i₂ hgn
   have hT : ∀ (W : X.Opens) (h : W ≤ V) (m : Γ(T, W)), ∃ a : Γ(X, W),
-      m = a • T.presheaf.map (homOfLE h).op (sectionTmul L N V l' n') := fun W h m ↦ by
-    obtain ⟨a, ha⟩ := (bijective_smul_of_isStalkBasis (L := T) (sectionTmul L N V l' n')
-      (fun y hy ↦ (germ_sectionTmul L N y hy l' n').symm ▸ isStalkBasis_tensorStalkTmul L N y
-        (isStalkBasis_germ hl' hy) (isStalkBasis_germ hn' hy)) h).2 m
-    exact ⟨a, ha.symm⟩
-  have hu : IsUnit (appK j' V (sectionTmul L N V l' n')) := by
-    obtain ⟨a, ha⟩ := hT V le_rfl (T.presheaf.map (homOfLE i₃).op t)
-    have hid : T.presheaf.map (homOfLE (le_refl V)).op (sectionTmul L N V l' n') =
-        sectionTmul L N V l' n' := ConcreteCategory.congr_hom (T.presheaf.map_id (op V)) _
-    have h₁ : IsUnit (appK j' V (T.presheaf.map (homOfLE i₃).op t)) := by
-      rw [appK_map j' i₃]
-      exact (IsUnit.of_mul_eq_one _ ht).map (resK i₃)
-    rw [ha, hid, appK_smul] at h₁
-    exact isUnit_of_mul_isUnit_right h₁
+      m = a • T.presheaf.map (homOfLE h).op (sectionTmul L N V l' n') :=
+    exists_eq_smul_sectionTmul hl' hn'
+  have hu : IsUnit (appK j' V (sectionTmul L N V l' n')) :=
+    isUnit_appK_of_res_eq_smul i₃ (IsUnit.of_mul_eq_one _ ht) (hT V le_rfl _)
   refine ⟨V, ⟨⟨hx₁, hx₂⟩, hx₃⟩, l', n', Units.map (resK i₁).toMonoidHom v,
     Units.map (resK i₂).toMonoidHom w, hu.unit, hv.res i₁, hw.res i₂, ?_, ?_, rfl, hl', hn', hT⟩
-  · exact (congrArg (· * _) (appK_map j₁ i₁ l)).trans
-      ((map_mul (resK i₁) _ _).symm.trans ((congrArg _ hl).trans (map_one _)))
-  · exact (congrArg (· * _) (appK_map j₂ i₂ n)).trans
-      ((map_mul (resK i₂) _ _).symm.trans ((congrArg _ hn).trans (map_one _)))
+  · exact (congrArg (· * _) (appK_map j₁ i₁ l)).trans (map_mul_eq_one (resK i₁) hl)
+  · exact (congrArg (· * _) (appK_map j₂ i₂ n)).trans (map_mul_eq_one (resK i₂) hn)
 
-/-- **[GW20, (11.12.4)]**: on an integral scheme, embeddings of invertible modules `L` and `N` in
+/-- Let `l`, `n` over `V` and `l'`, `n'` over `V'` be sections of `L` and `N` with `l' = a l` and
+`n' = b n` on the overlap. If the images of `l`, `n` in `𝒦_X` are the inverses of `v`, `w`, the
+image of `l ⊗ n` is `c`, and similarly for `l'`, `n'`, then `v w c = v' w' c'` on the overlap. -/
+private theorem resK_localEquation_mul_eq {j₁ : L ⟶ (totalQuotientSheafAsModule X : X.Modules)}
+    {j₂ : N ⟶ (totalQuotientSheafAsModule X : X.Modules)}
+    {j' : Scheme.Modules.tensorObj L N ⟶ (totalQuotientSheafAsModule X : X.Modules)}
+    {V V' : X.Opens} {l : Γ(L, V)} {l' : Γ(L, V')} {n : Γ(N, V)} {n' : Γ(N, V')}
+    {v w c : 𝒦(X, V)ˣ} {v' w' c' : 𝒦(X, V')ˣ} (hl : appK j₁ V l * v = 1)
+    (hl' : appK j₁ V' l' * v' = 1) (hn : appK j₂ V n * w = 1) (hn' : appK j₂ V' n' * w' = 1)
+    (hc : appK j' V (sectionTmul L N V l n) = c) (hc' : appK j' V' (sectionTmul L N V' l' n') = c')
+    {a b : Γ(X, V ⊓ V')} (ha : L.presheaf.map (homOfLE inf_le_right).op l' =
+      a • L.presheaf.map (homOfLE inf_le_left).op l)
+    (hb : N.presheaf.map (homOfLE inf_le_right).op n' =
+      b • N.presheaf.map (homOfLE inf_le_left).op n) :
+    Units.map (resK (inf_le_left : V ⊓ V' ≤ V)).toMonoidHom (v * w * c) =
+      Units.map (resK (inf_le_right : V ⊓ V' ≤ V')).toMonoidHom (v' * w' * c') := by
+  have e₁ := res_eq_mul_res_of_smul hl hl' a ha
+  have e₂ := res_eq_mul_res_of_smul hn hn' b hb
+  have e₃ : resK (inf_le_right : V ⊓ V' ≤ V') (c' : 𝒦(X, V')) =
+      toK _ (a * b) * resK inf_le_left (c : 𝒦(X, V)) := by
+    rw [← hc, ← hc', ← appK_map, ← appK_map, ← appK_smul]
+    refine congrArg _ ((map_sectionTmul L N inf_le_right _ _).trans ?_)
+    rw [ha, hb, sectionTmul_smul_smul, map_sectionTmul]
+  refine Units.ext ?_
+  change resK inf_le_left ((v : 𝒦(X, V)) * (w : 𝒦(X, V)) * (c : 𝒦(X, V))) =
+    resK inf_le_right ((v' : 𝒦(X, V')) * (w' : 𝒦(X, V')) * (c' : 𝒦(X, V')))
+  rw [map_mul, map_mul, map_mul, map_mul, e₁, e₂, e₃, map_mul]
+  ring
+
+/-- **[GW20, (11.12.4)]**: on an integral scheme, embeddings of modules `L` and `N` in
 `𝒦_X` with divisors `D₁` and `D₂` give an embedding of `L ⊗ N` with divisor `D₁ + D₂`; so
 `𝒪_X(D₁) ⊗ 𝒪_X(D₂) ≅ 𝒪_X(D₁ + D₂)`. -/
 theorem IsDivisorEmbedding.exists_tensor [IsIntegral X]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (Scheme.Modules.tensorObj L N)]
     {j₁ : L ⟶ (totalQuotientSheafAsModule X : X.Modules)}
     {j₂ : N ⟶ (totalQuotientSheafAsModule X : X.Modules)} {D₁ D₂ : X.CartierDivisor}
     (h₁ : IsDivisorEmbedding j₁ D₁) (h₂ : IsDivisorEmbedding j₂ D₂) :
     ∃ j : Scheme.Modules.tensorObj L N ⟶ (totalQuotientSheafAsModule X : X.Modules),
       IsDivisorEmbedding j (D₁ + D₂) := by
   let T := Scheme.Modules.tensorObj L N
+  have := h₁.isInvertible
+  have := h₂.isInvertible
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 T :=
+    (Stacks.SheafOfModules.isInvertible_tensorSheaf X.presheaf X.ringCatSheaf.2 L
+      N).toAlgebraicGeometry
   obtain ⟨D', j', hj'⟩ := exists_isDivisorEmbedding T
   have hloc := h₁.exists_generator_sectionTmul h₂ hj'
   choose V hx l n v w c hv hw hl hn hc hgl hgn hgT using hloc
@@ -375,23 +444,8 @@ theorem IsDivisorEmbedding.exists_tensor [IsIntegral X]
         (L.presheaf.map (homOfLE inf_le_right).op (l y))
       obtain ⟨b, hb⟩ := hgn x (V x ⊓ V y) inf_le_left
         (N.presheaf.map (homOfLE inf_le_right).op (n y))
-      have e₁ := res_eq_mul_res_of_smul (hl x) (hl y) a ha
-      have e₂ := res_eq_mul_res_of_smul (hn x) (hn y) b hb
-      have e₃ : resK (inf_le_right : V x ⊓ V y ≤ V y) (c y : 𝒦(X, V y)) =
-          toK _ (a * b) * resK inf_le_left (c x : 𝒦(X, V x)) := by
-        rw [← hc x, ← hc y, ← appK_map, ← appK_map, ← appK_smul]
-        refine congrArg _ ((map_sectionTmul L N inf_le_right _ _).trans ?_)
-        rw [ha, hb, sectionTmul_smul_smul, map_sectionTmul]
-      have e : Units.map (resK (inf_le_left : V x ⊓ V y ≤ V x)).toMonoidHom (v x * w x * c x) =
-          Units.map (resK (inf_le_right : V x ⊓ V y ≤ V y)).toMonoidHom (v y * w y * c y) := by
-        refine Units.ext ?_
-        change resK inf_le_left ((v x : 𝒦(X, V x)) * (w x : 𝒦(X, V x)) *
-            (c x : 𝒦(X, V x))) =
-          resK inf_le_right ((v y : 𝒦(X, V y)) * (w y : 𝒦(X, V y)) * (c y : 𝒦(X, V y)))
-        rw [map_mul, map_mul, map_mul, map_mul, e₁, e₂, e₃, map_mul]
-        ring
-      exact congrArg (fun z : 𝒦(X, V x ⊓ V y)ˣ ↦ ((z⁻¹ : 𝒦(X, V x ⊓ V y)ˣ) :
-        𝒦(X, V x ⊓ V y))) e)
+      exact congrArg (fun z : 𝒦(X, V x ⊓ V y)ˣ ↦ ((z⁻¹ : 𝒦(X, V x ⊓ V y)ˣ) : 𝒦(X, V x ⊓ V y)))
+        (resK_localEquation_mul_eq (hl x) (hl y) (hn x) (hn y) (hc x) (hc y) ha hb))
   have hd' (x : X) : resK le_top d = (((v x * w x * c x)⁻¹ : 𝒦(X, V x)ˣ) : 𝒦(X, V x)) := hd x
   have hjapp (W : X.Opens) (t : Γ(T, W)) :
       appK (j' ≫ mulK d) W t = resK le_top d * appK j' W t := mulK_app d W _
@@ -412,8 +466,9 @@ theorem IsDivisorEmbedding.exists_tensor [IsIntegral X]
 end Tensor
 
 /-- `𝒪_X ⟶ 𝒦_X` is an embedding with divisor `0`. -/
-theorem exists_isDivisorEmbedding_unit : ∃ j : (SheafOfModules.unit X.ringCatSheaf : X.Modules) ⟶
-    (totalQuotientSheafAsModule X : X.Modules), IsDivisorEmbedding j 0 := by
+private theorem exists_isDivisorEmbedding_unit :
+    ∃ j : (SheafOfModules.unit X.ringCatSheaf : X.Modules) ⟶
+      (totalQuotientSheafAsModule X : X.Modules), IsDivisorEmbedding j 0 := by
   let j : (SheafOfModules.unit X.ringCatSheaf : X.Modules) ⟶
       (totalQuotientSheafAsModule X : X.Modules) :=
     ⟨PresheafOfModules.homMk
@@ -424,9 +479,10 @@ theorem exists_isDivisorEmbedding_unit : ∃ j : (SheafOfModules.unit X.ringCatS
       fun V r a ↦ map_mul (toK V.unop) r a⟩
   refine ⟨j, fun V ↦ toK_injective V, fun x ↦ ⟨⊤, trivial, (1 : Γ(X, ⊤)), 1, ?_, ?_, fun W h m ↦
     ⟨m, ?_⟩⟩⟩
-  · exact (map_zero ((rawUnitGroupQuotientMap X.toTotalQuotientSheaf).app (op ⊤)).hom).trans
-      (map_zero ((unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.map
-        (homOfLE le_top).op).hom).symm
+  · exact Scheme.CartierDivisor.isLocalEquation_iff.2
+      ((map_zero ((rawUnitGroupQuotientMap X.toTotalQuotientSheaf).app (op ⊤)).hom).trans
+        (map_zero ((unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.map
+          (homOfLE le_top).op).hom).symm)
   · exact (congrArg (· * _) (map_one (toK (⊤ : X.Opens)))).trans (one_mul _)
   · exact ((congrArg (fun z : Γ(X, W) ↦ (show Γ(X, W) from m) * z)
       (map_one (X.presheaf.map (homOfLE h).op).hom)).trans (mul_one _)).symm
@@ -447,14 +503,6 @@ theorem IsDivisorEmbedding.exists_tensorPower [IsIntegral X] {L : X.Modules}
     obtain ⟨j', h'⟩ := ih
     let P : X.Modules := Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L
       (m : ℤ)
-    have hP : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P :=
-      h'.isInvertible.toAlgebraicGeometry
-    have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hj.isInvertible
-    have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P := h'.isInvertible
-    have hT : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-        (Scheme.Modules.tensorObj P L) :=
-      (Stacks.SheafOfModules.isInvertible_tensorSheaf X.presheaf X.ringCatSheaf.2 P
-        L).toAlgebraicGeometry
     obtain ⟨j'', h''⟩ := IsDivisorEmbedding.exists_tensor (L := P) (N := L) h' hj
     rw [succ_nsmul]
     exact ⟨_, IsDivisorEmbedding.of_iso (Stacks.SheafOfModules.Invertible.tensorPowerSuccIso

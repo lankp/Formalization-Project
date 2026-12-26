@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.BaseChange.Cube
-import FourierMukai.Mates.BaseChange
-import FourierMukai.Mates.MateRestrict
-import FourierMukai.Mates.MonoidalPseudofunctor
-import FourierMukai.Mates.TorIndependentOfFlat
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.BaseChange.Cube
+public import FourierMukai.Mates.BaseChange
+public import FourierMukai.Mates.MateRestrict
+public import FourierMukai.Mates.MonoidalPseudofunctor
+public import FourierMukai.Mates.TorIndependentOfFlat
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
 
 /-!
 # GL26 Lemma 10.2 for algebraic spaces, on `D_qc`
@@ -34,33 +36,37 @@ are left and right mates under the square of categories `D_qc(Y₁)`, `D_qc(Y₂
 at the objects of `D_qc` (`isIso_alpha_app_of_flatBaseChangeRightQc`,
 `isIso_beta_app_of_projectionFormulaQc`) and
 `BaseChange.mateEquiv_alpha_eq_beta_tensorPullPushData`: `β^K` is the right mate of `α^K` on `D(𝒪)`.
-Here the statement is made **on `D_qc`**, as in [GL26]:
+Here the statement is made **on `D_qc`**, as in [GL26].
+
+## Main definitions
 
 * `PhiQc`, `PhiTQc`: `Φ_K`, `Φ_{L(t')^*K}` as functors between the full subcategories `D_qc`;
-  `pullQcP`, `pushQcP`, `adjQc`: `L t^*`, `R t_*` and `L t^* ⊣ R t_*` on `D_qc`;
+  `pullQcP`, `pushQcP`, `adjQc`: `L t^*`, `R t_*` and `L t^* ⊣ R t_*` on `D_qc`.
 * `alphaQc`, `betaQc`: `α^K`, `β^K` as natural transformations of functors between the `D_qc`
-  (same components);
-* **`mateEquiv_alphaQc_eq_betaQc`**: `β^K` is the right mate of `α^K` with respect to
-  `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*` on `D_qc` (no flatness needed);
-* `isIso_alphaQc`, `isIso_betaQc`: they are isomorphisms (Lemmas 6.11 and 10.1);
-* **`isIso_alphaQc_betaQc_and_mateEquiv_eq`**: both are isomorphisms and they are mates;
-  `counitSquare_alphaQc_betaQc`, `unitSquare_alphaQc_betaQc`: the equivalent conditions (2), (3) of
-  Lemma 7.4 (`lem:morph_adj`),
-  (2) being the counit square;
-* **`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`**: the same with the hypotheses on the cube
-  used for Lemmas 6.11 and 10.1.
-
+  (same components).
 * `pullPushDataQc`, `pullQcMonoidal_δ_hom`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`), the adjoint
   pair of pseudofunctors, and the tensor structure map of `Lg^*` on `D_qc`.
 
-## Proof
+## Main results
+
+* **`mateEquiv_alphaQc_eq_betaQc`**: `β^K` is the right mate of `α^K` with respect to
+  `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*` on `D_qc` (no flatness needed).
+* `isIso_alphaQc`, `isIso_betaQc`: they are isomorphisms (Lemmas 6.11 and 10.1).
+* **`isIso_alphaQc_betaQc_and_mateEquiv_eq`**: both are isomorphisms and they are mates;
+  `counitSquare_alphaQc_betaQc`, `unitSquare_alphaQc_betaQc`: the equivalent conditions (2), (3) of
+  Lemma 7.4 (`lem:morph_adj`),
+  (2) being the counit square.
+* **`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`**: the same with the hypotheses on the cube
+  used for Lemmas 6.11 and 10.1.
+
+## Implementation notes
+
+### Proof
 
 The abstract `FMCube.counitSquare_alpha_beta` is condition (2) of Lemma 7.4 on `D(𝒪)`, the pasting
 of the six faces of the diagram; it gives the mate equation there
 (`FMCube.mateEquiv_alpha_eq_beta`), and mates commute with restriction to full subcategories
 (`Mates.mateEquiv_resTwoCell`).
-
-## Implementation notes
 
 * `PushQcqs C`: the four morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube along which `R(-)_*` is
   taken are quasi-compact and quasi-separated, so that `Φ_K`, `Φ_{L(t')^*K}`, `R(t_i)_*` preserve
@@ -71,25 +77,31 @@ of the six faces of the diagram; it gives the mate equation there
   `Cube.lean` (flat base change on `D_qc` for the two faces, projection formula on `D_qc` for `t'`).
   `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` derives them from `f'₁`, `f'₂` flat and `t'`
   quasi-compact quasi-separated: `flatBaseChangeRightQc_of_isFlat`,
-  `Mates.isIso_theta_app_of_isFlat` (Stacks 08IR), `projectionFormulaQc_of` (Stacks 08IN).
+  AxiomMath's `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR) and
+  `projectionFormulaQc_of` (Stacks 08IN).
 * The functors on `D_qc` are restrictions (`ObjectProperty.lift`) of those of
-  `tensorPullPushData B S hS`; `pullQcP f` is `Spaces.pullQc h4 f` and `pushQcP f` is
-  `Spaces.pushQc hFA f _ _` up to the spelling `(tensorPullPushData B S hS).pull f` of
-  `Spaces.pull f`.
+  `tensorPullPushData B S hS`; `pullQcP f` and `pushQcP f hqc hqs` are `AlgebraicSpace.pullQc f` and
+  `AlgebraicSpace.pushQc f hqc hqs` up to the spelling `(tensorPullPushData B S hS).pull f` of
+  `AlgebraicSpace.pull f`.
 * Mathlib conventions as in `FourierMukai/BaseChange/IntegralTransformCube.lean`.
 
 The proofs use Stacks 08F4, 08F5 and 08FA (1); `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`
 also uses 0A1K/08IR, 0D6D, 08IN, that a flat
 morphism is Tor independent of every morphism, and the symmetry of Tor independence
-(`FourierMukai/BaseChange/TorIndependence.lean`).
+(AxiomMath's `TorIndependent.symm`).
 
-## Non-vacuity
+### Non-vacuity
 
 The identity cube on a quasi-compact quasi-separated algebraic space, at a zero kernel
 (`pushQcqs_constFMCube`, `isIso_alphaQc_betaQc_and_mateEquiv_eq_id`).
+
+## References
+
+* [GL26] Lemmas 2.13 and 10.2, Setup 2.20.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08F5, 08FA, 08IN, 08IR, 0D6D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space FourierMukai.BaseChange.FMCube
@@ -117,7 +129,7 @@ section Preserve
 lemma dqc_pull {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     ∀ E : (tensorPullPushData B S hS).obj Y, Dqc Y E →
       Dqc X (((tensorPullPushData B S hS).pull f).obj E) :=
-  fun E hE => AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f
+  fun E hE ↦ AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f
     E hE
 
 /-- `Rf_*` preserves `D_qc` for `f` quasi-compact and quasi-separated (Stacks 08FA (1)), for the
@@ -126,7 +138,7 @@ lemma dqc_push {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompac
     (hqs : IsQuasiSeparated B S hS f.hom) :
     ∀ E : (tensorPullPushData B S hS).obj X, Dqc X E →
       Dqc Y (((tensorPullPushData B S hS).push f).obj E) :=
-  fun E hE => AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hqc hqs E hE
+  fun E hE ↦ AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hqc hqs E hE
 
 /-- The integral transform `Φ_K = R(p₂)_*(L(p₁)^*(-) ⊗^L K)` preserves `D_qc` for `K ∈ D_qc` and
 `p₂` quasi-compact and quasi-separated (Stacks 08F4, 08F5, 08FA (1)). -/
@@ -135,7 +147,7 @@ lemma dqc_transform {X Y₁ Y₂ : AlgebraicSpaces B S hS} (p₁ : X ⟶ Y₁) (
     {K : D B S hS X} (hK : Dqc X K) :
     ∀ E : (tensorPullPushData B S hS).obj Y₁, Dqc Y₁ E →
       Dqc Y₂ (((tensorPullPushData B S hS).transform p₁ p₂ K).obj E) :=
-  fun E hE => AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS p₂ hqc hqs _
+  fun E hE ↦ AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS p₂ hqc hqs _
     (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X _ _
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS p₁ E hE)
     hK)
@@ -161,47 +173,111 @@ structure PushQcqs : Prop where
 variable {C} (hC : PushQcqs C) {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K)
 
 /-- `Lf^* : D_qc(Y) ⥤ D_qc(X)` (the restriction of `(tensorPullPushData B S hS).pull f`). -/
-abbrev pullQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+def pullQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
   resFunctor ((tensorPullPushData B S hS).pull f) (dqc_pull f)
 
+@[simp] lemma pullQcP_obj_obj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (E : (Dqc Y).FullSubcategory) :
+    ((pullQcP f).obj E).obj = ((tensorPullPushData B S hS).pull f).obj E.obj := rfl
+
+@[simp] lemma pullQcP_map_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    {E F : (Dqc Y).FullSubcategory} (φ : E ⟶ F) :
+    ((pullQcP f).map φ).hom = ((tensorPullPushData B S hS).pull f).map φ.hom := rfl
+
 /-- `Rf_* : D_qc(X) ⥤ D_qc(Y)` for `f` quasi-compact and quasi-separated (the restriction of
 `(tensorPullPushData B S hS).push f`). -/
-abbrev pushQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
+def pushQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) : (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
   resFunctor ((tensorPullPushData B S hS).push f) (dqc_push f hqc hqs)
 
+@[simp] lemma pushQcP_obj_obj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
+    (E : (Dqc X).FullSubcategory) :
+    ((pushQcP f hqc hqs).obj E).obj = ((tensorPullPushData B S hS).push f).obj E.obj := rfl
+
+@[simp] lemma pushQcP_map_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
+    {E F : (Dqc X).FullSubcategory} (φ : E ⟶ F) :
+    ((pushQcP f hqc hqs).map φ).hom = ((tensorPullPushData B S hS).push f).map φ.hom := rfl
+
 /-- `Lf^* ⊣ Rf_*` on `D_qc`, with the unit and counit of the adjunction on `D(𝒪)`. -/
-abbrev adjQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
+def adjQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) : pullQcP f ⊣ pushQcP f hqc hqs :=
   resAdj ((tensorPullPushData B S hS).adj f) (dqc_pull f) (dqc_push f hqc hqs)
 
+@[simp] lemma adjQc_unit_app_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
+    (E : (Dqc Y).FullSubcategory) :
+    ((adjQc f hqc hqs).unit.app E).hom =
+      ((tensorPullPushData B S hS).adj f).unit.app E.obj := rfl
+
+@[simp] lemma adjQc_counit_app_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
+    (E : (Dqc X).FullSubcategory) :
+    ((adjQc f hqc hqs).counit.app E).hom =
+      ((tensorPullPushData B S hS).adj f).counit.app E.obj := rfl
+
+include hC hK in
+/-- `Φ_K` preserves `D_qc` for `K ∈ D_qc(Y₁ ×_S Y₂)`. -/
+lemma dqc_phi : ∀ E : (tensorPullPushData B S hS).obj C.Y₁, Dqc C.Y₁ E →
+    Dqc C.Y₂ ((C.Φ (tensorPullPushData B S hS) K).obj E) :=
+  dqc_transform C.f'₂ C.f'₁ hC.qc_f'₁ hC.qs_f'₁ hK
+
+include hC hK in
+/-- `Φ_{L(t')^*K}` preserves `D_qc` for `K ∈ D_qc(Y₁ ×_S Y₂)`. -/
+lemma dqc_phiT : ∀ E : (tensorPullPushData B S hS).obj C.Y₁T, Dqc C.Y₁T E →
+    Dqc C.Y₂T ((C.ΦT (tensorPullPushData B S hS) K).obj E) :=
+  dqc_transform C.g'₂ C.g'₁ hC.qc_g'₁ hC.qs_g'₁
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.t' K hK)
+
 /-- **`Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)`** (GL26 Setup 2.20), for `K ∈ D_qc(Y₁ ×_S Y₂)`: the restriction
 of `FMCube.Φ`. -/
-abbrev PhiQc : (Dqc C.Y₁).FullSubcategory ⥤ (Dqc C.Y₂).FullSubcategory :=
-  resFunctor (C.Φ (tensorPullPushData B S hS) K)
-    (dqc_transform C.f'₂ C.f'₁ hC.qc_f'₁ hC.qs_f'₁ hK)
+def PhiQc : (Dqc C.Y₁).FullSubcategory ⥤ (Dqc C.Y₂).FullSubcategory :=
+  resFunctor (C.Φ (tensorPullPushData B S hS) K) (dqc_phi hC hK)
+
+@[simp] lemma phiQc_obj_obj (E : (Dqc C.Y₁).FullSubcategory) :
+    ((PhiQc hC hK).obj E).obj = (C.Φ (tensorPullPushData B S hS) K).obj E.obj := rfl
+
+@[simp] lemma phiQc_map_hom {E F : (Dqc C.Y₁).FullSubcategory} (φ : E ⟶ F) :
+    ((PhiQc hC hK).map φ).hom = (C.Φ (tensorPullPushData B S hS) K).map φ.hom := rfl
 
 /-- **`Φ_{L(t')^*K} : D_qc(Y₁ ×_S T) ⥤ D_qc(Y₂ ×_S T)`** (GL26 Setup 2.20): the restriction of
 `FMCube.ΦT`. -/
-abbrev PhiTQc : (Dqc C.Y₁T).FullSubcategory ⥤ (Dqc C.Y₂T).FullSubcategory :=
-  resFunctor (C.ΦT (tensorPullPushData B S hS) K)
-    (dqc_transform C.g'₂ C.g'₁ hC.qc_g'₁ hC.qs_g'₁
-      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.t' K
-      hK))
+def PhiTQc : (Dqc C.Y₁T).FullSubcategory ⥤ (Dqc C.Y₂T).FullSubcategory :=
+  resFunctor (C.ΦT (tensorPullPushData B S hS) K) (dqc_phiT hC hK)
+
+@[simp] lemma phiTQc_obj_obj (E : (Dqc C.Y₁T).FullSubcategory) :
+    ((PhiTQc hC hK).obj E).obj = (C.ΦT (tensorPullPushData B S hS) K).obj E.obj := rfl
+
+@[simp] lemma phiTQc_map_hom {E F : (Dqc C.Y₁T).FullSubcategory} (φ : E ⟶ F) :
+    ((PhiTQc hC hK).map φ).hom = (C.ΦT (tensorPullPushData B S hS) K).map φ.hom := rfl
 
 /-- **`α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*`** of Lemma 6.11, as a natural transformation
 of functors `D_qc(Y₁) ⥤ D_qc(Y₂ ×_S T)`: the restriction of `FMCube.alpha`. -/
-abbrev alphaQc :
+def alphaQc :
     PhiQc hC hK ⋙ pullQcP C.t₂ ⟶ pullQcP C.t₁ ⋙ PhiTQc hC hK :=
-  resTwoCell (C.alpha (tensorPullPushData B S hS) K) _ _ _ _
+  resTwoCell (C.alpha (tensorPullPushData B S hS) K) (dqc_phi hC hK) (dqc_pull C.t₂)
+    (dqc_pull C.t₁) (dqc_phiT hC hK)
+
+/-- `alphaQc` is the restriction of `FMCube.alpha`; `resTwoCell_app_hom` gives its components. -/
+lemma alphaQc_eq_resTwoCell :
+    alphaQc hC hK = resTwoCell (C.alpha (tensorPullPushData B S hS) K) (dqc_phi hC hK)
+      (dqc_pull C.t₂) (dqc_pull C.t₁) (dqc_phiT hC hK) := rfl
 
 /-- **`β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}`** of Lemma 10.1, as a natural
 transformation of functors `D_qc(Y₁ ×_S T) ⥤ D_qc(Y₂)`: the restriction of `FMCube.beta`. -/
-abbrev betaQc :
+def betaQc :
     pushQcP C.t₁ hC.qc_t₁ hC.qs_t₁ ⋙ PhiQc hC hK ⟶
       PhiTQc hC hK ⋙ pushQcP C.t₂ hC.qc_t₂ hC.qs_t₂ :=
-  resTwoCell (C.beta (tensorPullPushData B S hS) K) _ _ _ _
+  resTwoCell (C.beta (tensorPullPushData B S hS) K) (dqc_push C.t₁ hC.qc_t₁ hC.qs_t₁)
+    (dqc_phi hC hK) (dqc_phiT hC hK) (dqc_push C.t₂ hC.qc_t₂ hC.qs_t₂)
+
+/-- `betaQc` is the restriction of `FMCube.beta`; `resTwoCell_app_hom` gives its components. -/
+lemma betaQc_eq_resTwoCell :
+    betaQc hC hK = resTwoCell (C.beta (tensorPullPushData B S hS) K)
+      (dqc_push C.t₁ hC.qc_t₁ hC.qs_t₁) (dqc_phi hC hK) (dqc_phiT hC hK)
+      (dqc_push C.t₂ hC.qc_t₂ hC.qs_t₂) := rfl
 
 /-! ### Lemma 10.2 -/
 
@@ -217,10 +293,12 @@ theorem mateEquiv_alphaQc_eq_betaQc :
         (alphaQc hC hK) =
       betaQc hC hK :=
   (mateEquiv_resTwoCell ((tensorPullPushData B S hS).adj C.t₁)
-    ((tensorPullPushData B S hS).adj C.t₂) (C.alpha (tensorPullPushData B S hS) K) _ _ _ _ _
-      _).trans
-    (congrArg (fun b => resTwoCell b _ _ _ _) (C.mateEquiv_alpha_eq_beta (tensorPullPushData B S hS)
-        K))
+    ((tensorPullPushData B S hS).adj C.t₂) (C.alpha (tensorPullPushData B S hS) K)
+    (dqc_phi hC hK) (dqc_phiT hC hK) (dqc_pull C.t₁) (dqc_push C.t₁ hC.qc_t₁ hC.qs_t₁)
+    (dqc_pull C.t₂) (dqc_push C.t₂ hC.qc_t₂ hC.qs_t₂)).trans
+    (congrArg (fun b ↦ resTwoCell b (dqc_push C.t₁ hC.qc_t₁ hC.qs_t₁) (dqc_phi hC hK)
+      (dqc_phiT hC hK) (dqc_push C.t₂ hC.qc_t₂ hC.qs_t₂))
+        (C.mateEquiv_alpha_eq_beta (tensorPullPushData B S hS) K))
 
 /-- **Lemma 6.11 on `D_qc`**: `α^K` is an isomorphism of functors `D_qc(Y₁) ⥤ D_qc(Y₂ ×_S T)`, under
 the hypothesis of `isIso_alpha_app_of_flatBaseChangeRightQc` (flat base change on `D_qc` for the
@@ -315,7 +393,7 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
         (alphaQc hC hK) = betaQc hC hK :=
   isIso_alphaQc_betaQc_and_mateEquiv_eq hC hK
     (flatBaseChangeRightQc_of_isFlat C hfl₁ hC.qc_f'₁ hC.qs_f'₁)
-    (fun E hE => (congrArg IsIso (theta_app_eq_baseChangeMap C.sq₁ C.isPullback₁.flip.w
+    (fun E hE ↦ (congrArg IsIso (theta_app_eq_baseChangeMap C.sq₁ C.isPullback₁.flip.w
       E)).mpr (isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _
         C.isPullback₁.flip hC.qc_t₁
         hC.qs_t₁ (Space.TorIndependent.symm B S hS
@@ -326,7 +404,7 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
 
 section NonVacuity
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} (X : Sp B S hS hZ)
+variable (X : Sp B S hS)
 
 /-- In the identity cube on a quasi-compact quasi-separated algebraic space, the morphisms along
 which `R(-)_*` is taken (identities) are quasi-compact and quasi-separated. -/
@@ -376,7 +454,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 category `Sp` of quasi-compact quasi-separated algebraic spaces, `X ↦ D_qc(X)` with `f ↦ Lf^*`,
 `f ↦ Rf_*`, their composition isomorphisms, the adjunctions `Lf^* ⊣ Rf_*` and the conjugacy of the
 composition isomorphisms form a `PullPushData` (`Mates.dqcPullPushData`, by Stacks 08F4 and
-08FA).
+08FA).  It is an abbreviation: a second name of `Mates.dqcPullPushData`, for the statement of
+Lemma 2.13.
 
 Source statement: Let $\operatorname{Sp}$ be the category of quasi-compact quasi-separated algebraic
 spaces over a base scheme (e.g.\ $\mathbb{Z}$). For each $X\in \operatorname{Sp}$, set $X^\ast =
@@ -390,9 +469,9 @@ as in \cite[\href{https://stacks.math.columbia.edu/tag/0D6D}{Tags 0D6D} and
 \cite[(3.6.10)]{Lipman:2009}, this defines an adjoint pair $({}^\ast,{}_\ast)$ of monoidal
 $\Delta$-pseudofunctors on $\operatorname{Sp}$. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(adjoint pair of pseudofunctors)"]
-abbrev pullPushDataQc (hZ : B.Contains (⊤_ Scheme.{u})) :
-    CategoricalPreliminaries.PullPushData (Sp B S hS hZ) :=
-  dqcPullPushData hZ
+abbrev pullPushDataQc :
+    CategoricalPreliminaries.PullPushData (Sp B S hS) :=
+  dqcPullPushData
 
 section Monoidal
 

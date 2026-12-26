@@ -3,18 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport
-import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Support
-import StacksFrontier.AlgebraicGeometry.Morphisms.Support.PullbackSkyscraper
-import StacksFrontier.AlgebraicGeometry.Pullback.StalkFromSpecStalk
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackPerfectAndPseudoCoherent
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport
+public import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Support
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.PullbackSkyscraper
+public import StacksFrontier.AlgebraicGeometry.Pullback.StalkFromSpecStalk
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackPerfectAndPseudoCoherent
 
 /-!
 # Derived pullback along a flat morphism of schemes
 
 Let $f \colon Y \to X$ be a flat morphism of schemes.  The derived pullback $Lf^*$ commutes with
 the cohomology sheaves and with $R\mathcal{H}om(E, F)$ for $E$ pseudo-coherent and $F$ locally
-bounded below ([Görtz–Wedhorn, *Algebraic Geometry II*, Proposition 22.70]), and
+bounded below ([GW23, Proposition 22.70]), and
 $\operatorname{Supp}(Lf^*E) = f^{-1}(\operatorname{Supp}(E))$ when the cohomology sheaves of $E$ are
 of finite type.  For the morphism $t_p \colon \operatorname{Spec}(\mathcal{O}_{X,p}) \to X$ it
 follows that $Lt_p^*E = 0$ if and only if $p \notin \operatorname{Supp}(E)$.
@@ -42,9 +45,11 @@ stated.  The derived pullback is AxiomMath's, stated for the categories of modul
 
 ## References
 
-* [Görtz–Wedhorn, *Algebraic Geometry II*, Proposition 22.70]
+* [GW23] U. Görtz, T. Wedhorn, *Algebraic geometry II: cohomology of schemes*, Proposition 22.70
 * [Stacks, Tags 079W, 0GM7, 056J]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.DerivedInternalHomPullback
@@ -74,7 +79,7 @@ def homologyDerivedPullbackIso [Flat f] (j : ℤ) :
   homologyDerivedPullbackIsoOfIsFlat
     f.toLRSHom.toShHom (fun x ↦ Flat.stalkMap f x) j
 
-/-- **[Görtz–Wedhorn, *Algebraic Geometry II*, Proposition 22.70]**, for a flat morphism of schemes
+/-- **[GW23, Proposition 22.70]**, for a flat morphism of schemes
 $f \colon Y \to X$: if $E$ is pseudo-coherent and $F$ is locally bounded below, the natural morphism
 $Lf^*R\mathcal{H}om(E, F) \to R\mathcal{H}om(Lf^*E, Lf^*F)$ is an isomorphism.  This is
 `Stacks.Cohomology.DerivedInternalHomPullback.isIso_derivedPullbackSheafHomMap_of_isPseudoCoherent`

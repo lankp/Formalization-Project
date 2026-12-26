@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
-import FourierMukai.IntegralTransform.Kernels.DiagonalSumCounit
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
+public import FourierMukai.IntegralTransform.Kernels.DiagonalSumCounit
 
 /-!
 # The comparison `Φ_{RΔ_*𝒪} ⟶ 𝟭` as the counit restricted to the diagonal
@@ -31,7 +33,7 @@ formula for `Δ` and the identifications of `Rp₂_*RΔ_*` and `LΔ^*Lp₁^*` wi
   (`cmp:rem:enhanced`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -45,10 +47,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D^b_coh`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
@@ -68,10 +66,11 @@ variable {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p q : W ⟶ Y) (hp : Δ �
 /-- The identification `Lp^* ⋙ LΔ^* ≅ 𝟭` is the one of AxiomMath's canonical datum. -/
 theorem sectionPullIso_eq : sectionPullIso Δ p hp = pullCompPullIso Δ p hp := by
   have h : sectionPullIso Δ p hp = (pullComp B S hS Δ p).symm ≪≫ eqToIso (by rw [hp]) ≪≫
-      (canon B S hS).idIso Y := rfl
+      (DerivedPullbackComposition.canonical B S hS).idIso Y := rfl
   have h' : pullCompPullIso Δ p hp =
-      (canon B S hS).iso Δ p (𝟙 Y) hp ≪≫ (canon B S hS).idIso Y := rfl
-  rw [h, h', canon_iso_eq Δ p (𝟙 Y) hp, pullComp, Iso.symm_symm_eq, Iso.trans_assoc]
+      (DerivedPullbackComposition.canonical B S hS).iso Δ p (𝟙 Y) hp ≪≫
+        (DerivedPullbackComposition.canonical B S hS).idIso Y := rfl
+  rw [h, h', canonical_iso_eq Δ p (𝟙 Y) hp, pullComp, Iso.symm_symm_eq, Iso.trans_assoc]
 
 private theorem id_comp₁ {C : Type*} [Category* C] {X Y Z W V : C} (a : X ⟶ Y) (b : Y ⟶ Z)
     (c : Z ⟶ W) (d : W ⟶ V) :
@@ -86,22 +85,6 @@ private theorem app_comp {𝒜 𝒲 : Type*} [Category* 𝒜] [Category* 𝒲] {
         Functor.rightUnitor L) ≪≫ c).hom).app A =
       i.hom.app A ≫ Q.map (t.app (P.obj A)) ≫ s.hom.app (L.obj (P.obj A)) ≫ c.hom.app A := by
   simp
-
-
-/-- The projection map `- ⊗^L RΔ_*𝒪 ⟶ RΔ_*(LΔ^*(-) ⊗^L 𝒪) ≅ RΔ_*LΔ^*`: `diagKernelTensor`, for any
-section `Δ`. -/
-def sectionTensor : (tensor W).flip.obj ((push Δ).obj (structureObj Y)) ⟶ pull Δ ⋙ push Δ :=
-  projNatLeft Δ (structureObj Y) ≫ Functor.whiskerLeft (pull Δ)
-      (Functor.whiskerRight (tensorRightUnitor Y).hom (push Δ) ≫ (Functor.leftUnitor (push Δ)).hom)
-
-/-- The comparison `Rq_*(Lp^*(-) ⊗^L RΔ_*𝒪) ⟶ 𝟭`: `diagTransLeft`, for any section `Δ` of `p` and
-`q`. -/
-def sectionTransLeft : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ 𝟭 (D B S hS Y) :=
-  (spanTransformIsoComp p q ((push Δ).obj (structureObj Y))).hom ≫
-    Functor.whiskerLeft (pull p) (Functor.whiskerRight (sectionTensor Δ) (push q)) ≫
-      (Functor.isoWhiskerLeft (pull p) (Functor.associator _ _ _ ≪≫
-        Functor.isoWhiskerLeft (pull Δ) (sectionPushIso Δ q hq) ≪≫ Functor.rightUnitor _) ≪≫
-          sectionPullIso Δ p hp).hom
 
 /-- The map `LΔ^*(N ⊗^L RΔ_*𝒪) ≅ LΔ^*N ⊗^L LΔ^*RΔ_*𝒪 ⟶ LΔ^*N ⊗^L 𝒪 ≅ LΔ^*N` given by the counit of
 `LΔ^* ⊣ RΔ_*`. -/
@@ -132,6 +115,7 @@ theorem sectionTransLeft_app (A : D B S hS Y) :
   rw [h₁, sectionTensor_app, (reassoc_of% h₂) _, sectionPullIso_eq, sectionPullIso_eq,
     sectionRestrict, Category.assoc, Category.assoc]
   rfl
+
 end Section
 
 /-! ### The comparison for the diagonal -/
@@ -140,39 +124,25 @@ section Diagonal
 
 variable (f : Y ⟶ S')
 
-private theorem diagKernelTensor_eq :
-    diagKernelTensor f = sectionTensor (W := pullback f f) (pullback.diagonal f) :=
-  rfl
-
-private theorem diagEnd_eq : diagEnd f =
-    Functor.isoWhiskerLeft (pull (pullback.fst f f)) (Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft (pull (pullback.diagonal f)) (sectionPushIso (W := pullback f f)
-        (pullback.diagonal f) (pullback.snd f f) (pullback.diagonal_snd f)) ≪≫
-          Functor.rightUnitor _) ≪≫
-      sectionPullIso (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
-        (pullback.diagonal_fst f) := by
-  delta diagEnd
-  rfl
-
-private theorem diagTransLeft_eq : diagTransLeft f =
-    sectionTransLeft (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
-      (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) := by
-  delta diagTransLeft sectionTransLeft
-  rw [diagKernelTensor_eq, diagEnd_eq]
-  rfl
-
 /-- **The comparison `Φ_{RΔ_*𝒪}(A) ⟶ A` is `diagCounit`.** -/
-theorem diagTransLeft_app (A : D B S hS Y) : (diagTransLeft f).app A = diagCounit f A :=
-  (congr_arg (fun t : spanTransform (W := pullback f f) (pullback.fst f f) (pullback.snd f f)
-    (diagKernel f) ⟶ 𝟭 (D B S hS Y) ↦ t.app A) (diagTransLeft_eq f)).trans
-      (sectionTransLeft_app (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
-        (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) A)
+theorem diagTransLeft_app (A : D B S hS Y) : (diagTransLeft f).app A = diagCounit f A := by
+  have h := sectionTransLeft_app (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
+    (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) A
+  -- `ι` is the identity; comparing the two values at `A` by unfolding is too slow for the kernel
+  let ι : transformOver f f (diagKernel f) ≅
+    spanTransform (pullback.fst f f) (pullback.snd f f) (diagKernel f) := Iso.refl _
+  have e : diagTransLeft f = ι.hom ≫ sectionTransLeft (W := pullback f f) (pullback.diagonal f)
+      (pullback.fst f f) (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) :=
+    (Category.id_comp (diagTransLeft f)).symm
+  rw [e, NatTrans.comp_app]
+  exact (Category.id_comp _).trans h
 
 /-- **The comparison `Φ_{RΔ_*𝒪⟦n⟧}(A) ⟶ A⟦n⟧` is `diagShiftCounit`.** -/
 theorem diagShiftTrans_app (n : ℤ) (A : D B S hS Y) :
     (diagShiftTrans f n).app A = diagShiftCounit f n A := by
   rw [diagShiftCounit, ← diagTransLeft_app]
   exact congr_arg (_ ≫ ·) (Category.comp_id _)
+
 end Diagonal
 
 /-! ### The composite of two transforms -/

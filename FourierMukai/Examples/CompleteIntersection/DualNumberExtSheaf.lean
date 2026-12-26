@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.HomGrowth
-import FourierMukai.Examples.CompleteIntersection.SkyscraperHom
-import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.FiniteAcyclicClosure
+module
+
+public import FourierMukai.CompleteIntersection.HomGrowth
+public import FourierMukai.Examples.CompleteIntersection.SkyscraperHom
+public import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.FiniteAcyclicClosure
 
 /-!
 # Example: the graded module of the Ext sheaves over the dual numbers
@@ -20,9 +22,34 @@ intersection but not regular, let $S$ be the skyscraper sheaf of the point.
   Proposition 5.3] (`prop:coherent_over_sym`), and infinitely many of its pieces are not zero.
 * The dimensions of $\operatorname{Hom}(E, F[n])$ have polynomial growth for all $E$ and $F$ in
   $D^b_{\mathrm{coh}}(X)$ by [Lan26l, Theorem 5.5] (`thm:global_growth`).
+
+## Main results
+
+* `FourierMukai.CompleteIntersection.DualNumber.isCompleteIntersectionRing_stalk`: the local ring
+  of $\operatorname{Spec}(k[\varepsilon])$ at its point is a complete intersection: the Betti
+  numbers of its residue field are equal to one.
+* `FourierMukai.CompleteIntersection.DualNumber.not_isZero_stalk_derivedSheafExt`: the displays
+  (2.4) and (3.2) of [Lan26l] for the point $x$ of $\operatorname{Spec}(k[\varepsilon])$ and its
+  skyscraper sheaf $S$: the stalk $\mathcal{E}xt^n(S, S)_x \cong
+  \operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x), \kappa(x))$ is not zero for $n \ge 0$.
+* `FourierMukai.CompleteIntersection.DualNumber.isFiniteType_sheafExtGradedModule_and_not_isZero`:
+  [Lan26l, Proposition 5.3] (`prop:coherent_over_sym`) for the skyscraper sheaf $S$ of the point
+  of $\operatorname{Spec}(k[\varepsilon])$: the graded module $\bigoplus_q \mathcal{E}xt^q(S, S)$
+  over $\operatorname{Sym}_{\mathcal{O}_X}(\mathcal{V})$ is locally finitely generated, and its
+  pieces of degree $n \ge 0$ are not zero.
+* `FourierMukai.CompleteIntersection.DualNumber.hasPolynomialExtGrowth`: [Lan26l, Theorem 5.5]
+  (`thm:global_growth`) for $\operatorname{Spec}(k[\varepsilon])$: for all $E$ and $F$ in
+  $D^b_{\mathrm{coh}}$, the dimensions of $\operatorname{Hom}(E, F[n])$ have polynomial growth.
+
+## References
+
+* [Lan26l] Theorem 5.5, Proposition 5.3.
 -/
 
+public section
+
 open CategoryTheory AlgebraicGeometry DualNumber
+open FourierMukai.Examples (dualNumberHom)
 
 universe u
 
@@ -47,15 +74,15 @@ theorem not_isZero_stalk_derivedSheafExt (x : Spec (.of k[ε])) (n : ℕ) :
     ¬ Limits.IsZero ((Stacks.ModuleSkyscraper.modulesStalkFunctor _ x).obj
       (Stacks.SheafOfModules.derivedSheafExt (Spec (.of k[ε])).sheaf
         (skyscraperObj _ x) (skyscraperObj _ x) n)) := fun h ↦ by
-  let := modulesLinearOverField k (specToSpec k)
-  let := Scheme.residueFieldAlgebraOfStalkStructureMap k (specToSpec k) x
+  let := modulesLinearOverField k (dualNumberHom k)
+  let := Scheme.residueFieldAlgebraOfStalkStructureMap k (dualNumberHom k) x
   have hx := isClosed_singleton_spec k x
   have := ModuleCat.subsingleton_of_isZero
     (h.of_iso (stalkDerivedSheafExtSkyscraperObjIso x hx n).symm)
   have := (residueFieldExtLinearEquivExt x (n : ℤ)).symm.injective.subsingleton
-  have := (homSkyscraperObjLinearEquiv k (specToSpec k) x hx n).injective.subsingleton
+  have := (homSkyscraperObjLinearEquiv k (dualNumberHom k) x hx n).injective.subsingleton
   have : Module.Finite k ((Spec (.of k[ε])).residueField x) :=
-    residueField_finite_of_closed_point k (specToSpec k) x hx
+    residueField_finite_of_closed_point k (dualNumberHom k) x hx
   have h2 : 0 < Module.finrank k ((Spec (.of k[ε])).residueField x) := Module.finrank_pos
   exact h2.ne ((Module.finrank_zero_of_subsingleton (R := k)).symm.trans (finrank_hom k x n))
 
@@ -65,7 +92,7 @@ $\operatorname{Sym}_{\mathcal{O}_X}(\mathcal{V})$ is locally finitely generated,
 degree $n \ge 0$ are not zero. -/
 theorem isFiniteType_sheafExtGradedModule_and_not_isZero (x : Spec (.of k[ε])) :
     have hS := derivedCategoryBBounded_isCoherent_skyscraperObj x (isClosed_singleton_spec k x)
-    (sheafExtGradedModule (specToSpec k) _ _ hS hS).IsFiniteType ∧
+    (sheafExtGradedModule (dualNumberHom k) _ _ hS hS).IsFiniteType ∧
       ∀ n : ℕ, ¬ Limits.IsZero (sheafExtModule (skyscraperObj _ x) (skyscraperObj _ x) n) := by
   exact ⟨isFiniteType_sheafExtGradedModule _ _ _ _ _
     fun y _ _ ↦ isCompleteIntersectionRing_stalk k y, not_isZero_derivedSheafExt k x⟩
@@ -78,9 +105,9 @@ theorem hasPolynomialExtGrowth (E F : DerivedCategory (Spec (.of k[ε])).Modules
       (fun M : (Spec (.of k[ε])).Modules ↦ M.IsCoherent) E)
     (hF : DerivedCategoryB.derivedCategoryBBounded
       (fun M : (Spec (.of k[ε])).Modules ↦ M.IsCoherent) F) :
-    letI := modulesLinearOverField k (specToSpec k)
+    letI := modulesLinearOverField k (dualNumberHom k)
     HasPolynomialExtGrowth k E F :=
-  hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk k (specToSpec k) E F hE hF
+  hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk k (dualNumberHom k) E F hE hF
     fun y _ _ ↦ isCompleteIntersectionRing_stalk k y
 
 end FourierMukai.CompleteIntersection.DualNumber

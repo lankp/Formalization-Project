@@ -3,48 +3,41 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.InternalHom.CoheratorIndependence
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.BaseChange.CubeIsomorphisms
-import FourierMukai.BaseChange.MorphismOfAdjoints
-import FourierMukai.Duality.NonVacuity
-import FourierMukai.Mates.Qcqs
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.RelativelyQuasiPerfect.DualQuasiPerfect
-import FourierMukai.Statements.NonVacuity
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.InternalHom.CoheratorIndependence
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.BaseChange.CubeIsomorphisms
+public import FourierMukai.BaseChange.MorphismOfAdjoints
+public import FourierMukai.Duality.NonVacuity
+public import FourierMukai.Mates.Qcqs
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.RelativelyQuasiPerfect.DualQuasiPerfect
+public import FourierMukai.Statements.NonVacuity
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
 
 /-!
-# Perfect complexes are dualizable; `Lf^*` braided; GL26 Proposition 5.12 (I)
+# GL26 Proposition 5.12
 
-The results of `FourierMukai/Mates/BraidedPull.lean`, `FourierMukai/Mates/Dualizable.lean` and
-`FourierMukai/RelativelyQuasiPerfect/UpperShriekPullbackPerfect.lean`:
-
-* `Mates.exactPairingDqc`: a perfect `E ∈ D_qc(X)` is dualizable with dual
-  `R𝓗om(E, 𝒪_X)` (Stacks 0FPU);
-* `Mates.pullQcBraided`: `Lg^* : D_qc(X) ⥤ D_qc(X')` is a braided functor;
-* `isIso_tensorComparisonQc_of_perf`: GL26 **Proposition 5.12**
-  (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), part (I) of its
-  proof, for perfect `B` (as in `RelativelyQuasiPerfect.isIso_tensorComparisonQc_of_perf`, for every
-  `E ∈ D_qc(Y)`);
-* `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`: GL26 **Proposition 5.12**
-  (`RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`; the
-  canonical morphism is natural in `G` and `B`:
-  `RelativelyQuasiPerfect.tensorComparisonQc_naturality_left`,
-  `RelativelyQuasiPerfect.tensorComparisonQcNatTrans`).
+For `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
+`f`-quasi-perfect, the canonical morphism `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))` is an
+isomorphism, natural in `G` and `B`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`: Stacks 0FPT for `Lg^*`.
-* `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`: Stacks 0E4Q (1).
-* `Mates.exactPairingDqc`: A perfect object of `D_qc(X)` is dualizable (Stacks 0FPU).
-* `Mates.pullQcBraided`: `Lg^* : D_qc(X) ⥤ D_qc(X')` is braided.
-* `isIso_tensorComparisonQc_of_perf`: Proposition 5.12 for perfect `B` …
+* `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect`: **Proposition 5.12**
+  (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), from
+  `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom` (`UpperShriekPullback.lean`)
+  and `tensorComparisonQc_naturality_left` (`UpperShriekPullbackPerfect.lean`).
+
+## References
+
+* [GL26, Proposition 5.12]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -59,9 +52,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-variable {B S hS}
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 open MonoidalCategory in
 /-- **Proposition 5.12**
@@ -80,38 +71,48 @@ $\mathbf{R}\mathcal{H}om(E,f^\times G)\otimes^{\mathbf{L}}\mathbf{L}f^\ast B\to
 \mathbf{R}\mathcal{H}om(E,f^\times(G\otimes^{\mathbf{L}} B))$, which is natural in $G$ and $B$,
 is an isomorphism. -/
 @[paper GL26 "prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor"]
-theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqs : IsQuasiSeparatedSpace Y) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
     {Q : D B S hS Y ⥤ (AlgebraicSpace.Dqc Y).FullSubcategory} (adjY : (AlgebraicSpace.Dqc Y).ι ⊣ Q)
     {QX : D B S hS X ⥤ (AlgebraicSpace.Dqc X).FullSubcategory}
     (adjX : (AlgebraicSpace.Dqc X).ι ⊣ QX)
     (E : (AlgebraicSpace.Dqc Y).FullSubcategory) (hE : RelativelyPerfect.IsQuasiPerfect f E.obj) :
     (∀ G : (AlgebraicSpace.Dqc X).FullSubcategory,
       IsIso (tensorComparisonQcNatTrans f
-        ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
-          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩
+        ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs
+          hYqc f.hom,
+          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYqs
+            f.hom⟩
         adjY E G)) ∧
     ∀ {G G' : (AlgebraicSpace.Dqc X).FullSubcategory} (g : G ⟶ G')
       (K : (AlgebraicSpace.Dqc X).FullSubcategory),
       letI := monoidalDqc X
       letI := monoidalDqc Y
       (qcHom adjY E).map ((Duality.upperTimes f
-          ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
-            isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩).map
+          ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+            hXqs hYqc f.hom,
+            isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+              hYqs f.hom⟩).map
             g) ▷ (AlgebraicSpace.pullQc f).obj K ≫
           tensorComparisonQc f
-            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
-              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩
+            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+              hXqs hYqc f.hom,
+              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+                hYqs f.hom⟩
             adjY E G' K =
         tensorComparisonQc f
-            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
-              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩
+            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+              hXqs hYqc f.hom,
+              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+                hYqs f.hom⟩
             adjY E G K ≫
           (qcHom adjY E).map ((Duality.upperTimes f
-            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
-              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs
+            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+              hXqs hYqc f.hom,
+              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+                hYqs
                 f.hom⟩).map (g ▷ K)) :=
   ⟨fun G ↦ isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom f _ hXqc adjY adjX E
       hE G,

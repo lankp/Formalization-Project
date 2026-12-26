@@ -3,11 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Dimension.Charts
-import FourierMukai.Duality.DualizingSupport
-import FourierMukai.ForStacks.AlgebraicGeometry.Duality.NormalizedOverField
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
-import FourierMukai.ForStacks.RingTheory.Dualizing.NormalizedDepth
+module
+
+public import FourierMukai.AlgebraicSpace.Dimension.Charts
+public import FourierMukai.Duality.DualizingSupport
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.NormalizedOverField
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.EtaleChartsAtPoints
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
+public import FourierMukai.ForStacks.RingTheory.Dualizing.NormalizedDepth
 
 /-!
 # The dualizing complex and the depth at a closed point
@@ -19,6 +22,7 @@ at the closed points.
 
 ## Main results
 
+* `FourierMukai.Duality.exists_depth_stalk_eq_and_isGreatest`: the statement for a scheme.
 * `FourierMukai.Duality.exists_localRingDepth_eq_and_supAt_upperShriek_eq`: the statement
   above.
 
@@ -30,7 +34,7 @@ at the closed points.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 0A7U, 0AWL, 0AWR.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -88,6 +92,40 @@ theorem isZero_cohomologyStalk_functor_obj_iff {U : BigFppfOver B S hS}
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
   {X : AlgebraicSpaces B S hS} {f : X ⟶ AlgebraicSpace.fieldSpace hS hk σ}
 
+/-- Let `g : U ⟶ Spec k` be a separated morphism of finite type from a scheme, with underlying
+morphism of schemes `p`, and `E` a complex which represents
+$p^!\mathcal{O}_{\operatorname{Spec}(k)}$. Then $g^!\mathcal{O}_{\operatorname{Spec}(k)}$ has
+nonzero cohomology at a point `u` in the degrees in which the complex of stalks $E_u$ has. -/
+theorem isZero_cohomologyStalk_upperShriek_iff {U : BigFppfOver B S hS}
+    (g : U ⟶ AlgebraicSpace.fieldObject hS hk σ)
+    (p : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [AlgebraicGeometry.IsSeparated p]
+    [LocallyOfFiniteType p] [QuasiCompact p] (hp : (BigFppfOver.toScheme B S hS).map g = p)
+    (j : CompactificationOf (Over.mk p)) (c : Compactification (representedSpaceMap B S hS g))
+    (E : CochainComplex ((BigFppfOver.toScheme B S hS).obj U).Modules ℤ)
+    (eE : (@DerivedCategory.Q _ _ _ (Scheme.Modules.hasDerivedCategory _)).obj E ≅
+      ((Stacks.Duality.upperShriek (Stacks.Duality.ftsHomToBase p) j).obj
+        (Stacks.Duality.DerivedPushforward.derivedStructureSheaf (Spec (.of k)))).obj) (i : ℤ)
+    (u : (BigFppfOver.toScheme B S hS).obj U) :
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+    IsZero (cohomologyStalk ((upperShriek c hk'.1 hk'.2.1).obj
+        (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj i u) ↔
+      IsZero ((DerivedCategory.homologyFunctor _ i).obj
+        (Stacks.Duality.derivedStalkOfComplex u E)) := by
+  intro hk'
+  subst hp
+  have : AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g) := ‹_›
+  have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) := ‹_›
+  have : QuasiCompact ((BigFppfOver.toScheme B S hS).map g) := ‹_›
+  have hN : AlgebraicGeometry.IsNoetherian
+      ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
+    inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec (.of k)))
+  obtain ⟨e⟩ := nonempty_representedShriek_iso g j c
+  let e' := (e.app _ ≪≫ (upperShriek c hk'.1 hk'.2.1).mapIso
+    (C1764Prereq.representedDualityStructureSheafIso (AlgebraicSpace.fieldObject hS hk σ)))
+  exact (isZero_cohomologyStalk_iff_of_iso ((ObjectProperty.ι _).mapIso e')
+    (ObjectProperty.FullSubcategory.property _) (ObjectProperty.FullSubcategory.property _) i
+    u).symm.trans (isZero_cohomologyStalk_functor_obj_iff _ E eE i u)
+
 /-- **The dualizing complex of a scheme over a field at a closed point.**  Let `g : U ⟶ Spec k` be a
 separated morphism of finite type from a scheme and `u` a closed point of `U`.  The largest degree
 in which $g^!\mathcal{O}_{\operatorname{Spec}(k)}$ has nonzero cohomology at `u` is
@@ -100,7 +138,7 @@ theorem exists_depth_stalk_eq_and_isGreatest {U : BigFppfOver B S hS}
     (c : Compactification (representedSpaceMap B S hS g))
     {u : (BigFppfOver.toScheme B S hS).obj U}
     (hu : IsClosed ({u} : Set ((BigFppfOver.toScheme B S hS).obj U))) :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     ∃ δ : ℕ, Module.depth (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)
         (IsLocalRing.maximalIdeal _) (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) = δ ∧
       IsGreatest {i | ¬ IsZero (cohomologyStalk ((upperShriek c hk'.1 hk'.2.1).obj
@@ -110,16 +148,10 @@ theorem exists_depth_stalk_eq_and_isGreatest {U : BigFppfOver B S hS}
   have : AlgebraicGeometry.IsSeparated p := ‹_›
   have : LocallyOfFiniteType p := ‹_›
   have : QuasiCompact p := ‹_›
-  have hN : AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
-    inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec (.of k)))
   have := (Stacks.Duality.isFiniteTypeOverNoetherian_of_field p).source_noetherian
   let j := Stacks.Duality.nagataCompactification p (Stacks.Duality.isShriekable_of_field p)
-  obtain ⟨e⟩ := nonempty_representedShriek_iso B.contains_terminal g j c
   let M := (Stacks.Duality.upperShriek (Stacks.Duality.ftsHomToBase p) j).obj
     (Stacks.Duality.DerivedPushforward.derivedStructureSheaf (Spec (.of k)))
-  let e' := (e.app _ ≪≫ (upperShriek c hk'.1 hk'.2.1).mapIso
-    (C1764Prereq.representedDualityStructureSheafIso (AlgebraicSpace.fieldObject hS hk σ)))
   obtain ⟨E, ⟨eE⟩⟩ : ∃ E, Nonempty ((@DerivedCategory.Q _ _ _
       (Scheme.Modules.hasDerivedCategory _)).obj E ≅ M.obj) :=
     ⟨_, ⟨(@DerivedCategory.Q _ _ _ (Scheme.Modules.hasDerivedCategory _)).objObjPreimageIso M.obj⟩⟩
@@ -128,10 +160,33 @@ theorem exists_depth_stalk_eq_and_isGreatest {U : BigFppfOver B S hS}
   refine ⟨δ, hδ, ?_⟩
   convert h using 1
   ext i
-  exact ((isZero_cohomologyStalk_iff_of_iso ((ObjectProperty.ι _).mapIso e')
-    (ObjectProperty.FullSubcategory.property _) (ObjectProperty.FullSubcategory.property _) i
-    u).symm.trans
-    (isZero_cohomologyStalk_functor_obj_iff M E eE i u)).not
+  exact (isZero_cohomologyStalk_upperShriek_iff g p rfl j c E eE i u).not
+
+/-- Let `φ : U ⟶ Spec k` be a morphism of finite type from an affine scheme and `u` a closed point
+of `U`.  The largest degree in which $\varphi^!\mathcal{O}_{\operatorname{Spec}(k)}$ has nonzero
+cohomology at `u` is $-\operatorname{depth}(\mathcal{O}_{U,u})$. -/
+theorem exists_depth_stalk_eq_and_isGreatest_of_isAffine {U : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    {φ : Space.yonedaSpace B S hS U ⟶ AlgebraicSpace.fieldSpace hS hk σ}
+    (hφ : IsFiniteType B S hS φ.hom) (c : Compactification φ)
+    {u : (BigFppfOver.toScheme B S hS).obj U}
+    (hu : IsClosed ({u} : Set ((BigFppfOver.toScheme B S hS).obj U))) :
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+    ∃ δ : ℕ, Module.depth (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)
+        (IsLocalRing.maximalIdeal _) (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) = δ ∧
+      IsGreatest {i | ¬ IsZero (cohomologyStalk ((upperShriek c hk'.1 hk'.2.1).obj
+        (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj i u)} (-δ) := by
+  obtain ⟨g, rfl⟩ : ∃ g : U ⟶ AlgebraicSpace.fieldObject hS hk σ,
+      (ObjectProperty.homMk (yoneda.map g) : Space.yonedaSpace B S hS U ⟶
+        AlgebraicSpace.fieldSpace hS hk σ) = φ :=
+    ⟨yoneda.preimage φ.hom, ObjectProperty.hom_ext _ (yoneda.map_preimage _)⟩
+  have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) :=
+    (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
+      isEtaleLocalOnSourceAndTarget_locallyOfFiniteType g).1 hφ.1
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
+    inferInstanceAs (IsAffine (Spec (.of k)))
+  have : AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g) := inferInstance
+  exact exists_depth_stalk_eq_and_isGreatest g c hu
 
 /-- **The top degree of the dualizing complex at a closed point is minus the depth** ([Lan26k,
 Theorem 5.2, proof]).  Let `f : X ⟶ Spec k` be proper and `x` a closed point of `X`.  Then
@@ -139,43 +194,21 @@ $\operatorname{depth}_x(X)$ is finite and
 $\operatorname{sup}_x(f^!\mathcal{O}_{\operatorname{Spec}(k)}) = -\operatorname{depth}_x(X)$. -/
 theorem exists_localRingDepth_eq_and_supAt_upperShriek_eq (hf : IsProperHom f)
     (c : Compactification f) {x : Pts X} (hx : IsClosedPt x) :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     ∃ δ : ℕ, AlgebraicGeometry.Space.localRingDepth B S hS x = δ ∧
       supAt ((upperShriek c hk'.1 hk'.2.1).obj
         (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj x =
         -δ := by
   intro hk'
   obtain ⟨hd, -, -⟩ := isDecentSpace_and_isQuasiCompactSpace_and_isLocallyOfFiniteType hf
-  obtain ⟨U, a, hU, ha', w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x
-  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk a
-  have ha : IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 ha'
-  let u := pointsEquivScheme B S hS U w
-  have hu : ChartPoint B S hS U a.hom u x := hw ▸ chartPoint_pointsToScheme B S hS U a.hom w
+  obtain ⟨U, a, u, hU, ha, hu⟩ := exists_isAffine_isEtale_chartPoint x
+  have ha' := (isEtale_iff_presheaf_of_yoneda B S hS _).1 ha
   obtain ⟨hX, -, -, hUsep, hUft⟩ :=
     isSeparated_and_isFiniteType_comp_of_isEtale hf.1 hf.2.1 hU ha
-  obtain ⟨g, hg⟩ : ∃ g : U ⟶ AlgebraicSpace.fieldObject hS hk σ,
-      (ObjectProperty.homMk (yoneda.map g) : Space.yonedaSpace B S hS U ⟶ AlgebraicSpace.fieldSpace
-        hS hk σ) =
-        a ≫ f :=
-    ⟨yoneda.preimage (a ≫ f).hom, ObjectProperty.hom_ext _ (yoneda.map_preimage _)⟩
-  obtain ⟨c'⟩ := nonempty_compactification B.contains_terminal (a ≫ f) hk'.1 hk'.2.1 hUsep hUft
+  obtain ⟨c'⟩ := nonempty_compactification (a ≫ f) hk'.1 hk'.2.1 hUsep hUft
   obtain ⟨e⟩ := nonempty_pull_upperShriek_fieldSpace_iso hf.1 hf.2.1 c hU ha c'
-  have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) :=
-    (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
-      isEtaleLocalOnSourceAndTarget_locallyOfFiniteType g).1 (hg ▸ hUft).1
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
-    inferInstanceAs (IsAffine (Spec (.of k)))
-  have : AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g) := inferInstance
   have hcl := isClosed_singleton_of_chartPoint hd ha' hu hx
-  obtain ⟨δ, hδ, h⟩ : ∃ δ : ℕ, Module.depth
-      (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) (IsLocalRing.maximalIdeal _)
-        (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) = δ ∧
-      IsGreatest {i | ¬ IsZero (cohomologyStalk ((upperShriek c' hk'.1 hk'.2.1).obj
-        (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj i u)} (-δ) := by
-    clear e
-    revert c'
-    rw [← hg]
-    exact fun c' ↦ exists_depth_stalk_eq_and_isGreatest g c' hcl
+  obtain ⟨δ, hδ, h⟩ := exists_depth_stalk_eq_and_isGreatest_of_isAffine hUft c' hcl
   refine ⟨δ, (localRingDepth_eq_of_chartPoint X.2 hX.2.2 ha' hu).trans hδ, ?_⟩
   have hω :=
     ((upperShriek c hk'.1 hk'.2.1).obj

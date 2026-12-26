@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DerivedSheafHomSupport
-import FourierMukai.CompleteIntersection.FiniteGeneration
-import FourierMukai.CompleteIntersection.SheafExtGradedModule
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GradedFiniteTypeScheme
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport
-import FourierMukai.ForStacks.AlgebraicGeometry.LocalCompleteIntersection
-import StacksFrontier.AlgebraicGeometry.Cohomology.Coherent.ArtinRees
-import StacksFrontier.AlgebraicGeometry.Cohomology.ZeroDimensionalSupport.Vanishing
-import StacksFrontier.AlgebraicGeometry.Properties.NoetherianClosedPoints
+module
+
+public import FourierMukai.CompleteIntersection.DerivedSheafHomSupport
+public import FourierMukai.CompleteIntersection.FiniteGeneration
+public import FourierMukai.CompleteIntersection.SheafExtGradedModule
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GradedFiniteTypeScheme
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport
+public import FourierMukai.ForStacks.AlgebraicGeometry.LocalCompleteIntersection
+public import StacksFrontier.AlgebraicGeometry.Cohomology.Coherent.ArtinRees
+public import StacksFrontier.AlgebraicGeometry.Cohomology.ZeroDimensionalSupport.Vanishing
+public import StacksFrontier.AlgebraicGeometry.Properties.NoetherianClosedPoints
 
 /-!
 # Finite generation of the sheaves Ext over $\operatorname{Sym}(\mathcal{V})$
@@ -41,6 +43,8 @@ Locally finitely generated graded modules are AxiomMath's
 
 * [Lan26l], Proposition 5.3 (`prop:coherent_over_sym`)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry DirectSum
 open ModuleCat.Algebra TopologicalSpace SheafOfModules.GradedModule
@@ -198,12 +202,11 @@ theorem isFiniteType_sheafExtGradedModule [QuasiCompact f]
         (finite_sections_sheafExtModule E F hE hF hU) v hv⟩
   · obtain ⟨V, hV, hyV, hVS⟩ := Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens
       (U := ⟨_, hS.isOpen_compl⟩) hy
-    have hd : Disjoint (V : Set X) (Scheme.Modules.derivedSupp E) :=
-      Set.disjoint_left.2 fun x hx ↦ hVS hx
     refine ⟨V, hV, hyV, 0, Fin.elim0, fun i ↦ i.elim0, generates_of_combinationHom_surjective
       (isQuasicoherent_sheafExtGradedModule_piece f E F hE hF) hV
       (finite_sections_sheafExtModule E F hE hF hV) fun q ↦ ?_⟩
-    have := subsingleton_sections_sheafExtModule E F hE hF hd q
+    have := subsingleton_sections_sheafExtModule E F hE hF
+      (Set.disjoint_left.2 fun _ hx ↦ hVS hx) q
     exact fun z ↦ ⟨0, Subsingleton.elim (α := Γ(sheafExtModule E F q, V)) _ _⟩
 
 end FourierMukai.CompleteIntersection

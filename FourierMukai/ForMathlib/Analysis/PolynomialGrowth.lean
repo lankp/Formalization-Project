@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Order.PolynomialGrowth
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import FourierMukai.ForMathlib.Order.PolynomialGrowth
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Polynomial growth with real constants
@@ -28,6 +30,8 @@ and only if it is bounded by $c (n+1)^d$ for some nonnegative real constants $c$
 
 polynomial growth
 -/
+
+public section
 
 /-- Polynomial growth with nonnegative real constants, as in [Lan26l, §2.4] ("there are
 constants $c,d\geq 0$ such that $a_n\leq c(n+1)^d$ for all $n\geq 0$"), is polynomial growth

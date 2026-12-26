@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedSquare
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensor
-import StacksFrontier.AlgebraicGeometry.QuasiCoherent.Coherator.AffinePushforwardLeray
-import StacksFrontier.AlgebraicGeometry.Scheme.QuasiCoherent.AffineTilde
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedSquare
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.QuasiCoherent.Coherator.AffinePushforwardLeray
+public import StacksFrontier.AlgebraicGeometry.Scheme.QuasiCoherent.AffineTilde
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
 
 /-!
 # The derived direct image between affine schemes
@@ -28,6 +31,8 @@ model of the derived categories and without the shifts.
 * [Stacks Project, Tag 0DJK](https://stacks.math.columbia.edu/tag/0DJK)
 * [Stacks Project, Tag 0G9N](https://stacks.math.columbia.edu/tag/0G9N)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits RingedSpaceModuleAdjunction
 open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPushforward derivedPushforwardUnit)
@@ -77,7 +82,7 @@ instance : NatTrans.CommShift (specDerivedPushforwardUnit φ) ℤ :=
   Functor.IsRightDerivedFunctor.natTrans_commShift _ (specDerivedPushforwardUnit φ)
     (HomotopyCategory.quasiIso (SpecModules B) (ComplexShape.up ℤ)) ℤ
 
-lemma isIso_specDerivedPushforwardUnit_app (K : CochainComplex (ModuleCat.{u} B) ℤ) :
+private lemma isIso_specDerivedPushforwardUnit_app (K : CochainComplex (ModuleCat.{u} B) ℤ) :
     IsIso ((specDerivedPushforwardUnit φ).app
       ((HomotopyCategory.quotient (SpecModules B) (ComplexShape.up ℤ)).obj
         ((specTildeComplex B).obj K))) :=
@@ -96,7 +101,7 @@ def tildeDerivedPushforwardIso :
     (ModuleCat.restrictScalars φ.hom).mapDerivedCategory ⋙ specDerivedTilde A ≅
       specDerivedTilde B ⋙ specDerivedPushforward φ :=
   DerivedCategory.rightDerivedSquareIso (specDerivedPushforwardUnit φ)
-    (specTildePushforwardIso φ) (isIso_specDerivedPushforwardUnit_app φ)
+    (specTildePushforwardIso φ) (by exact isIso_specDerivedPushforwardUnit_app φ)
 
 /-- The isomorphism `tildeDerivedPushforwardIso` commutes with the shifts. -/
 instance instCommShiftTildeDerivedPushforwardIsoHom :

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.Duality.Chi
-import FourierMukai.Mates.Qcqs
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.RelativelyPerfect.Bounded
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.Duality.Chi
+public import FourierMukai.Mates.Qcqs
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.RelativelyPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
 
 /-!
 # GL26 Lemma 2.24 (`lem:neeman189`), the map `σ(f,E,G)` for `f^!`, over algebraic spaces
@@ -38,7 +40,9 @@ the inverse of `Lj^*(A ⊗ B) ≅ Lj^*A ⊗ Lj^*B` (Stacks 07A4, AxiomMath's
 * `isIso_chi_and_isIso_sigma_of_perf`: the two perfect clauses of Lemma 2.24 together, in GL26's
   setting.
 
-## Rendering
+## Implementation notes
+
+### Formal statements
 
 * `f^!` and `σ` are those of the chosen compactification `c`, as in GL26 (`f^!` is defined from a
   compactification), and the statements hold for every compactification.  `f^!` does not depend
@@ -48,9 +52,15 @@ the inverse of `Lj^*(A ⊗ B) ≅ Lj^*A ⊗ Lj^*B` (Stacks 07A4, AxiomMath's
   `isIso_sigma_of_hasFiniteTorDimension`
   (`FourierMukai/Duality/TorLocus/SigmaFiniteTorDimension.lean`), through [Nee23, Proposition 13.11]
   and Theorem 6.10.
+
+## References
+
+* [Nee23] Proposition 13.11, Theorem 1.8.9, Construction 9.4.
+* [GL26] Lemma 2.24.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 0D6D, 0E55.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -64,19 +74,17 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
-variable (hZ) in
 /-- The proper part `p` of a compactification of `f : Y ⟶ X`, `X` quasi-compact and
 quasi-separated, satisfies the hypotheses of Stacks 0E55. -/
 theorem pQcqs {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (c : Compactification f) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : IsQcqsHom hZ c.p :=
+    (hXqs : IsQuasiSeparatedSpace X) : IsQcqsHom c.p :=
   c.isQcqsHom_p hXqc hXqs
 
 /-- **`σ` is bifunctorial** (GL26 `lem:neeman189`): natural in `E` and `G` jointly. -/
 theorem sigma_naturality {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     {E E' G G' : (AlgebraicSpace.Dqc X).FullSubcategory} (h : E ⟶ E') (g : G ⟶ G') :
     ((tensorQcBi B S hS Y).map ((pullQc f).map h)).app ((upperShriek c hXqc hXqs).obj G) ≫
         ((tensorQcBi B S hS Y).obj ((pullQc f).obj E')).map ((upperShriek c hXqc hXqs).map g) ≫
@@ -91,11 +99,11 @@ theorem sigma_naturality {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compa
 of `f : Y ⟶ X`, `X` quasi-compact and quasi-separated, and `E, G ∈ D_qc(X)` with `E` perfect,
 `σ(f,E,G) : Lf^*E ⊗^L f^!G ⟶ f^!(E ⊗^L G)` is an isomorphism. -/
 theorem isIso_sigma_of_perf {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory) (hE : AlgebraicSpace.Perf X E.obj) :
     IsIso (sigma c hXqc hXqs E G) := by
-  have := isIso_chi_of_perf c.p (pQcqs hZ c hXqc hXqs) E G hE
-  change IsIso (_ ≫ _ ≫ (pullQc c.j).map (chi c.p (pQcqs hZ c hXqc hXqs) E G))
+  have := isIso_chi_of_perf c.p (pQcqs c hXqc hXqs) E G hE
+  change IsIso (_ ≫ _ ≫ (pullQc c.j).map (chi c.p (pQcqs c hXqc hXqs) E G))
   refine IsIso.comp_isIso' (NatIso.hom_app_isIso _ _)
     (IsIso.comp_isIso' (NatIso.inv_app_isIso _ _) ?_)
   exact Functor.map_isIso _ _
@@ -118,7 +126,7 @@ $(\operatorname{Sp}/S)_{Noeth,sep,fp}$, there exists a bifunctorial morphism \be
 The theorem includes the corresponding statement for `χ`. -/
 @[paper GL26 "lem:neeman189" "(σ, E perfect)"]
 theorem isIso_chi_and_isIso_sigma_of_perf {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hf : IsNoethSepFpHom hZ f) (c : Compactification f)
+    (hf : IsNoethSepFpHom f) (c : Compactification f)
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hE : AlgebraicSpace.Perf X E.obj) :
     IsIso (chi f hf.isQcqsHom E G) ∧

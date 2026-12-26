@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.QuasiExcellent
-import FourierMukai.BaseChange.Adjoints.IteratedKernel
-import FourierMukai.SingularityCategory.GermIndependence
-import FourierMukai.SingularityCategory.Transport
+module
+
+public import FourierMukai.AlgebraicSpace.QuasiExcellent
+public import FourierMukai.BaseChange.Adjoints.IteratedKernel
+public import FourierMukai.SingularityCategory.GermIndependence
+public import FourierMukai.SingularityCategory.Transport
 
 /-!
 # Étale base change of the singular Fourier–Mukai loci
@@ -19,7 +21,7 @@ loci are the preimages of those of `E` under `|t| : |T| ⟶ |S'|`.
 
 * `FourierMukai.SingularityCategory.isRelPerfOver_baseChange_of_isEtale`: Setup 4.2 for `E_T`.
 * `FourierMukai.SingularityCategory.preimage_fullyFaithfulLocus_eq`,
-  `…preimage_equivalenceLocus_eq`: Proposition 6.4 for given classical generators.
+  `…preimage_equivalenceLocus_eq`: Proposition 6.4.
 
 ## References
 
@@ -31,7 +33,7 @@ loci are the preimages of those of `E` under `|t| : |T| ⟶ |S'|`.
 Fourier–Mukai locus, étale base change, singularity category
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -48,8 +50,8 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-  (f₂ : Y₂ ⟶ S') (t : T ⟶ S') (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
+  {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+  (f₂ : Y₂ ⟶ S') (t : T ⟶ S') (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
 
 section Kernel
@@ -63,7 +65,7 @@ along a morphism `t : T ⟶ S'` of Noetherian algebraic spaces, lies in `D^b_coh
 theorem dbCoh_baseChangeKernel_of_isNoetherianSpace : DbCoh _
     (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
   ⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
-    (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁),
+    (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁),
     isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hK.2⟩
 
 /-- **Germs of `T` and germs of `S'`.**  Let `t : T ⟶ S'` be étale, `s` an étale germ of `(T, p)`,
@@ -74,25 +76,25 @@ theorem germTransformSg_comp_iff (ht : IsEtale B S hS t.hom) {p : Pts T} (s : Et
     ((germTransformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
             (isFlatHom_snd f₁ t hfl₁) (isProperHom_snd hf₂) (isFlatHom_snd f₂ t hfl₂)
             (dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK h₁)
-            (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂
+            (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂
               h₁)
-            (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
+            (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
               h₂) s).Full ∧
           (germTransformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
             (isFlatHom_snd f₁ t hfl₁) (isProperHom_snd hf₂) (isFlatHom_snd f₂ t hfl₂)
             (dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK h₁)
-            (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂
+            (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂
               h₁)
-            (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
+            (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
               h₂) s).Faithful ↔
         (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ (s.comp t ht)).Full ∧
           (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ (s.comp t ht)).Faithful) ∧
       ((germTransformSg (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
             (isFlatHom_snd f₁ t hfl₁) (isProperHom_snd hf₂) (isFlatHom_snd f₂ t hfl₂)
             (dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK h₁)
-            (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂
+            (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂
               h₁)
-            (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
+            (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂
               h₂) s).IsEquivalence ↔
         (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ (s.comp t ht)).IsEquivalence) := by
   have hU := s.isNoetherianSpace_localSpace hT
@@ -101,8 +103,8 @@ theorem germTransformSg_comp_iff (ht : IsEtale B S hS t.hom) {p : Pts T} (s : Et
   have a := fibreTransformSg_comp_iff f₁ f₂ t s.localHom hS' hT hU
     (s.isQuasiAffineHom_localHom hT.2.1) hq' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂
     (dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK h₁)
-    (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁)
-    (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h₂)
+    (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁)
+    (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h₂)
   have b := fibreTransformSg_congr f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ (s.localHom_comp t ht) hU hq
     hq'
   exact ⟨a.1.trans b.1.symm, a.2.trans b.2.symm⟩
@@ -143,8 +145,8 @@ theorem isRelPerfOver_baseChange_of_isEtale (ht : IsEtale B S hS t.hom)
             ((pullQc (cubeMap f₁ f₂ t)).obj E)).obj :=
   ⟨hqe.of_isEtale t ht,
     dbCoh_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE hE₁,
-    ⟨isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁,
-      isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hE₂⟩,
+    ⟨isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hE₁,
+      isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hE₂⟩,
     BaseChange.isRelPerfOver_rightAdjointKernel_baseChange f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ E hE hE₂
       adjZ hR₁ hR₂ adjZT⟩
 
@@ -168,11 +170,11 @@ theorem preimage_fullyFaithfulLocus_eq (ht : IsEtale B S hS t.hom)
   -- an étale presentation `s : U ⟶ T` by an affine scheme
   obtain ⟨U, s, -, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart T hT.1
   -- Setup 4.2 holds for `E_T`
-  have hWT := isNoetherianSpace_of_isProperHom hZ (pullback.snd (pullback.snd f₁ t)
-    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom hZ _ hT (isProperHom_snd hf₂))
+  have hWT := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd f₁ t)
+    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂))
     (isProperHom_snd (isProperHom_snd hf₁))
   obtain ⟨hqT, hKT, ⟨h₁T, h₂T⟩, hR₁T, hR₂T⟩ := isRelPerfOver_baseChange_of_isEtale f₁ f₂ t hS' hT
-    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj hZ _ hWT.1 hWT.2.1)
+    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj _ hWT.1 hWT.2.1)
   refine Set.ext fun p ↦ ?_
   -- a point `u` of `U` over `p` gives étale germs of `(T, p)` and of `(S', |t|(p))`
   obtain ⟨u, hu⟩ := hsurj p
@@ -204,11 +206,11 @@ theorem preimage_equivalenceLocus_eq (ht : IsEtale B S hS t.hom)
   -- an étale presentation `s : U ⟶ T` by an affine scheme
   obtain ⟨U, s, -, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart T hT.1
   -- Setup 4.2 holds for `E_T`
-  have hWT := isNoetherianSpace_of_isProperHom hZ (pullback.snd (pullback.snd f₁ t)
-    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom hZ _ hT (isProperHom_snd hf₂))
+  have hWT := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd f₁ t)
+    (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂))
     (isProperHom_snd (isProperHom_snd hf₁))
   obtain ⟨hqT, hKT, ⟨h₁T, h₂T⟩, hR₁T, hR₂T⟩ := isRelPerfOver_baseChange_of_isEtale f₁ f₂ t hS' hT
-    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj hZ _ hWT.1 hWT.2.1)
+    hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ ht hqe (coheratorAdj _ hWT.1 hWT.2.1)
   refine Set.ext fun p ↦ ?_
   -- a point `u` of `U` over `p` gives étale germs of `(T, p)` and of `(S', |t|(p))`
   obtain ⟨u, hu⟩ := hsurj p

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosure
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ResidueFieldGrowth
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageAdjoin
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosure
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ResidueFieldGrowth
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageAdjoin
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Acyclic closures of the residue field are minimal
@@ -38,6 +40,8 @@ growth.
 acyclic closure, Tate resolution, Betti number, polynomial growth
 -/
 
+public section
+
 universe u v w
 
 open IsLocalRing
@@ -66,6 +70,42 @@ theorem mem_degreeStage_iff {n : ℕ} {x : T.A} :
     ext y
     exact ⟨fun ⟨m, i, h⟩ ↦ ⟨⟨m, i⟩, h⟩, fun ⟨⟨m, i⟩, h⟩ ↦ ⟨m, i, h⟩⟩
 
+private theorem exists_finsuppSum_add {n : ℕ} (i : T.polynomialIndices n) {v v' : T.A}
+    (hv : ∃ c : T.polynomialIndices n →₀ MvPolynomial σ R, i ∉ c.support ∧
+      v = c.sum fun j p ↦ T.coefficient p * T.differential (T.generator n j))
+    (hv' : ∃ c : T.polynomialIndices n →₀ MvPolynomial σ R, i ∉ c.support ∧
+      v' = c.sum fun j p ↦ T.coefficient p * T.differential (T.generator n j)) :
+    ∃ c : T.polynomialIndices n →₀ MvPolynomial σ R, i ∉ c.support ∧
+      v + v' = c.sum fun j p ↦ T.coefficient p * T.differential (T.generator n j) := by
+  classical
+  obtain ⟨c, hc, rfl⟩ := hv
+  obtain ⟨c', hc', rfl⟩ := hv'
+  refine ⟨c + c', ?_, (Finsupp.sum_add_index' (by simp) (by simp [add_mul])).symm⟩
+  rw [Finsupp.notMem_support_iff] at hc hc' ⊢
+  simp [hc, hc']
+
+private theorem exists_finsuppSum_of_mem_span {n : ℕ} (i : T.polynomialIndices n)
+    (p : MvPolynomial σ R) {b : T.A}
+    (hb : b ∈ Submodule.span R ((fun j ↦ T.differential (T.generator n j)) '' {i}ᶜ)) :
+    ∃ c : T.polynomialIndices n →₀ MvPolynomial σ R, i ∉ c.support ∧
+      T.coefficient p * b =
+        c.sum fun j p ↦ T.coefficient p * T.differential (T.generator n j) := by
+  classical
+  induction hb using Submodule.span_induction with
+  | mem b hb =>
+    obtain ⟨j, hj, rfl⟩ := hb
+    refine ⟨Finsupp.single j p, fun h ↦ hj ?_, by simp⟩
+    exact (Finset.mem_singleton.1 (Finsupp.support_single_subset h)).symm
+  | zero => exact ⟨0, by simp, by simp⟩
+  | add b b' _ _ hb hb' =>
+    rw [mul_add]
+    exact T.exists_finsuppSum_add i hb hb'
+  | smul r b _ hb =>
+    obtain ⟨c, hc, hb⟩ := hb
+    refine ⟨r • c, fun h ↦ hc (Finsupp.support_smul h), ?_⟩
+    rw [mul_smul_comm, hb, Finsupp.sum_smul_index' (by simp), Finsupp.smul_sum]
+    simp
+
 /-- The combinations, with coefficients of degree `0`, of the boundaries of the variables of degree
 `n + 1` other than the `i`-th one are the finite sums $\sum_{j\neq i} c_j\,\partial x_j$ with
 polynomials $c_j$. -/
@@ -73,40 +113,13 @@ theorem mem_grade_zero_mul_span_iff {n : ℕ} (i : T.polynomialIndices n) {v : T
     v ∈ T.grade 0 * Submodule.span R ((fun j ↦ T.differential (T.generator n j)) '' {i}ᶜ) ↔
       ∃ c : T.polynomialIndices n →₀ MvPolynomial σ R, i ∉ c.support ∧
         v = c.sum fun j p ↦ T.coefficient p * T.differential (T.generator n j) := by
-  classical
-  have hadd (c c' : T.polynomialIndices n →₀ MvPolynomial σ R) :
-      ((c + c').sum fun j p ↦ T.coefficient p * T.differential (T.generator n j)) =
-        (c.sum fun j p ↦ T.coefficient p * T.differential (T.generator n j)) +
-          c'.sum fun j p ↦ T.coefficient p * T.differential (T.generator n j) :=
-    Finsupp.sum_add_index' (by simp) (by simp [add_mul])
-  have hi {c c' : T.polynomialIndices n →₀ MvPolynomial σ R} (h : i ∉ c.support)
-      (h' : i ∉ c'.support) : i ∉ (c + c').support := by
-    rw [Finsupp.notMem_support_iff] at h h' ⊢
-    simp [h, h']
   constructor
   · intro hv
     induction hv using Submodule.mul_induction_on' with
     | mem_mul_mem a ha b hb =>
       obtain ⟨p, rfl⟩ := (T.degree_zero a).1 ha
-      induction hb using Submodule.span_induction with
-      | mem b hb =>
-        obtain ⟨j, hj, rfl⟩ := hb
-        refine ⟨Finsupp.single j p, fun h ↦ hj ?_, by simp⟩
-        exact (Finset.mem_singleton.1 (Finsupp.support_single_subset h)).symm
-      | zero => exact ⟨0, by simp, by simp⟩
-      | add b b' _ _ hb hb' =>
-        obtain ⟨c, hc, hb⟩ := hb
-        obtain ⟨c', hc', hb'⟩ := hb'
-        exact ⟨c + c', hi hc hc', by rw [mul_add, hb, hb', hadd]⟩
-      | smul r b _ hb =>
-        obtain ⟨c, hc, hb⟩ := hb
-        refine ⟨r • c, fun h ↦ hc (Finsupp.support_smul h), ?_⟩
-        rw [mul_smul_comm, hb, Finsupp.sum_smul_index' (by simp), Finsupp.smul_sum]
-        simp
-    | add x _ y _ hx hy =>
-      obtain ⟨c, hc, rfl⟩ := hx
-      obtain ⟨c', hc', rfl⟩ := hy
-      exact ⟨c + c', hi hc hc', (hadd c c').symm⟩
+      exact T.exists_finsuppSum_of_mem_span i p hb
+    | add x _ y _ hx hy => exact T.exists_finsuppSum_add i hx hy
   · rintro ⟨c, hc, rfl⟩
     refine Submodule.sum_mem _ fun j hj ↦ Submodule.mul_mem_mul (T.polynomial.coefficient_mem _)
       (Submodule.subset_span ⟨j, fun h ↦ hc ?_, rfl⟩)

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.ExtendByZero
-import FourierMukai.ForMathlib.CategoryTheory.Shift.ExtendFamily
-import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShift
-import Mathlib.CategoryTheory.Linear.FunctorCategory
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.ExtendByZero
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.ExtendFamily
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShift
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 /-!
 # Transformations from the identity to the shift that are concentrated at one object
@@ -34,6 +36,8 @@ The shift `[1]` carries the structure `CategoryTheory.shiftFunctorSignedCommShif
 
 * [CS12] A. Canonaco, P. Stellari, *Non-uniqueness of Fourier–Mukai kernels*, Proposition 2.3.
 -/
+
+public section
 
 namespace CategoryTheory
 
@@ -67,8 +71,8 @@ theorem exists_natTrans_shift_one {I : ObjectProperty C}
       Subsingleton ((𝟭 C).obj X ⟶ ((shiftFunctor C (1 : ℤ)).obj Y)⟦n⟧) := by
     by_cases h1 : n = 1
     · subst h1
-      exact .inr (@Equiv.subsingleton _ _ ((shiftFunctorAdd' C (1 : ℤ) 1 2 (by lia)).app
-        Y).symm.homToEquiv (hI hX hY 2 (.inr le_rfl)))
+      have : Subsingleton ((𝟭 C).obj X ⟶ (shiftFunctor C (2 : ℤ)).obj Y) := hI hX hY 2 (.inr le_rfl)
+      exact .inr ((shiftFunctorAdd' C (1 : ℤ) 1 2 (by lia)).app Y).symm.homToEquiv.subsingleton
     · exact .inl (hI hX hY n (by lia))
   refine ⟨NatTrans.ofShiftClosure ha hn hP, inferInstance, ?_, fun X hX hXZ ↦ ?_⟩
   · exact (NatTrans.ofShiftClosure_app ha hn hP hZ).trans (extendByZero_self hend)

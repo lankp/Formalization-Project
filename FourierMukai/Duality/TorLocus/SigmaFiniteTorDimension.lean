@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.TensorCoproducts
-import FourierMukai.Duality.TorLocus.Localizing
-import FourierMukai.Duality.TorLocus.TorDimensionLocus
+module
+
+public import FourierMukai.Duality.TensorCoproducts
+public import FourierMukai.Duality.TorLocus.Localizing
+public import FourierMukai.Duality.TorLocus.TorDimensionLocus
 
 /-!
 # The map `σ(f,E,G)` where `f` has finite Tor-dimension
@@ -26,6 +28,7 @@ of `p`.  They agree on perfect `E`, and the perfect complexes are the compact ob
 
 ## Main results
 
+* `FourierMukai.Duality.preservesCoproducts_tensorQcBi_upperShriek_pullQc`
 * `FourierMukai.Duality.isIso_pullQc_map_sigma_of_hasFiniteTorDimension`
 * `FourierMukai.Duality.isIso_sigma_of_hasFiniteTorDimension`
 
@@ -35,7 +38,7 @@ of `p`.  They agree on perfect `E`, and the perfect complexes are the compact ob
 * [Nee23, Theorem 6.10, Proposition 13.11]
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -49,25 +52,24 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `f^! = Lj^* ∘ p^×` for a compactification `c : f = p ∘ j`, spelled with AxiomMath's functors
-(definitionally `upperShriek c`). -/
+(definitionally `upperShriek c`).  An abbreviation, so that the shift and the exactness of the
+composite of AxiomMath's functors apply. -/
 abbrev upperShriekQuasicoherent {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
       Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 :=
-  quasicoherentDerivedRightAdjoint hZ c.p (pQcqs hZ c hXqc hXqs).srcQc
-    (pQcqs hZ c hXqc hXqs).srcQs (pQcqs hZ c hXqc hXqs).tgtQs ⋙
+  quasicoherentDerivedRightAdjoint B.contains_terminal c.p (pQcqs c hXqc hXqs).srcQc
+    (pQcqs c hXqc hXqs).srcQs (pQcqs c hXqc hXqs).tgtQs ⋙
     quasicoherentDerivedModulePullback c.j
 
 /-- `σ(f,-,G)` as a natural transformation `Lf^*(-) ⊗^L f^!G ⟶ f^!(- ⊗^L G)` of functors
 `D_qc(X) ⥤ D_qc(Y)`. -/
 def sigmaLeft {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (G : (AlgebraicSpace.Dqc X).FullSubcategory) :
     quasicoherentDerivedModulePullback f ⋙
         (quasicoherentDerivedTensor B S hS Y).flip.obj
@@ -81,6 +83,32 @@ def sigmaLeft {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification
     simp only [Category.comp_id, Category.id_comp, CategoryTheory.Functor.map_id] at this
     exact this
 
+/-- Let `f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`, `c : f = p ∘ j` a compactification
+defining `f^!`, and `ι : W₀ ⟶ Y` an open subspace on which `f` has finite Tor-dimension.  Then
+`Lι^*f^!(- ⊗^L G) : D_qc(X) ⥤ D_qc(W₀)` respects coproducts, by [Nee23, Theorem 6.10] for the
+trivial square of `p`. -/
+theorem preservesCoproducts_tensorQcBi_upperShriek_pullQc {W₀ Y X : AlgebraicSpaces B S hS}
+    {f : Y ⟶ X} (hf : IsNoethSepFpHom f) (c : Compactification f) (ι : W₀ ⟶ Y)
+    (hι : Space.IsOpenImmersion B S hS ι.hom) (hιf : HasFiniteTorDimension (ι ≫ f))
+    (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (J : Type u) :
+    PreservesColimitsOfShape (Discrete J)
+      (((quasicoherentDerivedTensor B S hS X).flip.obj G ⋙
+        upperShriekQuasicoherent c hf.noetherian_target.1 hf.noetherian_target.2.1) ⋙
+          quasicoherentDerivedModulePullback ι) := by
+  have hXN := hf.noetherian_target
+  have hP := pQcqs c hXN.1 hXN.2.1
+  have h := preservesCoproducts_upperTimes_comp_pullQc_of_isOpenImmersion hP c.isProper_p hXN
+    (ι ≫ c.j) (isOpenImmersion_comp B S hS _ _ hι c.isOpenImmersion_j)
+    (by rwa [Category.assoc, c.fac]) J
+  have : PreservesColimitsOfShape (Discrete J) (upperShriekQuasicoherent c hXN.1 hXN.2.1 ⋙
+      quasicoherentDerivedModulePullback ι) :=
+    @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _ (Functor.isoWhiskerLeft
+      (quasicoherentDerivedRightAdjoint B.contains_terminal c.p hP.srcQc hP.srcQs hP.tgtQs)
+        (quasicoherentDerivedModulePullbackCompIso ι c.j).symm ≪≫
+          (Functor.associator _ _ _).symm) h
+  have := preservesCoproducts_tensorQcBi_flip_obj X G J
+  exact preservesColimitsOfShape_of_natIso (Functor.associator _ _ _).symm
+
 /-- **[Nee23, Proposition 13.11]** for Noetherian algebraic spaces: let `f : Y ⟶ X` be a 1-morphism
 of `(Sp/S)_{Noeth,sep,fp}`, `c : f = p ∘ j` a compactification defining `f^!`, and `ι : W₀ ⟶ Y` an
 open subspace on which `f` has finite Tor-dimension.  Then `Lι^*` sends `σ(f,E,G) : Lf^*E ⊗^L f^!G ⟶
@@ -92,22 +120,24 @@ Source statement: Let `X ⟶ Y ⟶ Z` be composable 1-morphisms in `S_e`, and as
 The flat morphism of the source is the inclusion of the open subspace here. -/
 @[paper Nee23 "13.11" "Noetherian algebraic spaces, on an open subspace"]
 theorem isIso_pullQc_map_sigma_of_hasFiniteTorDimension {W₀ Y X : AlgebraicSpaces B S hS}
-    {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f) (c : Compactification f) (ι : W₀ ⟶ Y)
+    {f : Y ⟶ X} (hf : IsNoethSepFpHom f) (c : Compactification f) (ι : W₀ ⟶ Y)
     (hι : Space.IsOpenImmersion B S hS ι.hom) (hιf : HasFiniteTorDimension (ι ≫ f))
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso ((pullQc ι).map (sigma c hf.noetherian_target.1 hf.noetherian_target.2.1 E G)) := by
   have hXN := hf.noetherian_target
-  have hP := pQcqs hZ c hXN.1 hXN.2.1
-  have hPN := isNoetherian_of_isProper' hZ c.p hXN c.isProper_p
+  have hP := pQcqs c hXN.1 hXN.2.1
+  have hPN := isNoetherian_of_isProper' c.p hXN c.isProper_p
   have hιj := isOpenImmersion_comp B S hS _ _ hι c.isOpenImmersion_j
   have hW₀N := isNoetherian_of_isOpenImmersion_of_isPullback
     (IsPullback.of_horiz_isIso ⟨by simp⟩ : IsPullback (𝟙 _) c.p c.p (𝟙 X)) c.isProper_p hXN hιj
-  have hιq := isQcqsHom_of_qcqs hZ ι hW₀N.1 hW₀N.2.1 hf.noetherian_source.2.1
-  have hjq := isQcqsHom_of_qcqs hZ c.j hf.noetherian_source.1 hf.noetherian_source.2.1 hPN.2.1
+  have hιq := isQcqsHom_of_qcqs ι hW₀N.1 hW₀N.2.1 hf.noetherian_source.2.1
+  have hjq := isQcqsHom_of_qcqs c.j hf.noetherian_source.1 hf.noetherian_source.2.1 hPN.2.1
   have hfqcqs := hf.isQcqsHom
   -- exactness
-  have : (quasicoherentDerivedRightAdjoint hZ c.p hP.srcQc hP.srcQs hP.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction hZ c.p hP.srcQc hP.srcQs hP.tgtQs).isTriangulated_rightAdjoint
+  have : (quasicoherentDerivedRightAdjoint B.contains_terminal c.p hP.srcQc hP.srcQs
+    hP.tgtQs).IsTriangulated :=
+    (quasicoherentDualityAdjunction B.contains_terminal c.p hP.srcQc hP.srcQs
+      hP.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS c.j hjq.qc hjq.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS ι hιq.qc hιq.qs).isTriangulated_leftAdjoint
   have :=
@@ -117,29 +147,8 @@ theorem isIso_pullQc_map_sigma_of_hasFiniteTorDimension {W₀ Y X : AlgebraicSpa
   have := isTriangulated_tensorQcBi_flip_obj X G'
   have := isTriangulated_tensorQcBi_flip_obj Y M
   -- the functors respect coproducts
-  have hι' (J : Type u) : PreservesColimitsOfShape (Discrete J)
-      (quasicoherentDerivedModulePullback ι) := preservesCoproducts_pullQc ι hιq.qc hιq.qs J
-  have h₁ (J : Type u) : PreservesColimitsOfShape (Discrete J)
-      ((quasicoherentDerivedModulePullback f ⋙ (quasicoherentDerivedTensor B S hS Y).flip.obj M) ⋙
-        quasicoherentDerivedModulePullback ι) := by
-    have : PreservesColimitsOfShape (Discrete J) (quasicoherentDerivedModulePullback f) :=
-      preservesCoproducts_pullQc f hfqcqs.qc hfqcqs.qs J
-    have := preservesCoproducts_tensorQcBi_flip_obj Y M J
-    infer_instance
-  have h₂ (J : Type u) : PreservesColimitsOfShape (Discrete J)
-      (((quasicoherentDerivedTensor B S hS X).flip.obj G' ⋙ upperShriekQuasicoherent c hXN.1
-        hXN.2.1) ⋙
-        quasicoherentDerivedModulePullback ι) := by
-    have h := preservesCoproducts_upperTimes_comp_pullQc_of_isOpenImmersion hP c.isProper_p hXN
-      (ι ≫ c.j) hιj (by rwa [Category.assoc, c.fac]) J
-    have : PreservesColimitsOfShape (Discrete J) (upperShriekQuasicoherent c hXN.1 hXN.2.1 ⋙
-        quasicoherentDerivedModulePullback ι) :=
-      @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _ (Functor.isoWhiskerLeft
-        (quasicoherentDerivedRightAdjoint hZ c.p hP.srcQc hP.srcQs hP.tgtQs)
-          (quasicoherentDerivedModulePullbackCompIso ι c.j).symm ≪≫
-            (Functor.associator _ _ _).symm) h
-    have := preservesCoproducts_tensorQcBi_flip_obj X G' J
-    exact preservesColimitsOfShape_of_natIso (Functor.associator _ _ _).symm
+  have h₁ := preservesCoproducts_pullQc_tensorQcBi_pullQc f hfqcqs.qc hfqcqs.qs ι hιq.qc hιq.qs M
+  have h₂ := preservesCoproducts_tensorQcBi_upperShriek_pullQc hf c ι hι hιf G'
   have : IsIso (Functor.whiskerRight (sigmaLeft c hXN.1 hXN.2.1 G)
       (quasicoherentDerivedModulePullback ι)) :=
     isIso_of_isIso_app_of_isCompactObject hXN.1 hXN.2.1 _ fun E hE ↦ by
@@ -162,7 +171,7 @@ Choose $E,G\in D_{\operatorname{qc}}(X)$. [...] If moreover `f` is a 1-morphism 
 G)`. […] If `f` is of finite tor-dimension (e.g. flat), then `σ(f,E,G)` is an isomorphism. -/
 @[paper GL26 "lem:neeman189" "(σ, f of finite tor-dimension)"]
 theorem isIso_sigma_of_hasFiniteTorDimension {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hf : IsNoethSepFpHom hZ f) (hftd : HasFiniteTorDimension f) (c : Compactification f)
+    (hf : IsNoethSepFpHom f) (hftd : HasFiniteTorDimension f) (c : Compactification f)
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso (sigma c hf.noetherian_target.1 hf.noetherian_target.2.1 E G) :=
   (NatIso.isIso_map_iff (pullQcIdIso Y) _).1 (isIso_pullQc_map_sigma_of_hasFiniteTorDimension hf c

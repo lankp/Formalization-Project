@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.StacksBridges
-import FourierMukai.WeakApproximability.Recollement
-import FourierMukai.WeakApproximability.GluedTExact
-import FourierMukai.WeakApproximability.GluedAisle
-import FourierMukai.WeakApproximability.LiftableClosure
-import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
-import FourierMukai.WeakApproximability.PreferredClassTransport
-import FourierMukai.WeakApproximability.ZeroDetectingGenerator
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CategoricalPreliminaries.StacksBridges
+public import FourierMukai.WeakApproximability.Recollement
+public import FourierMukai.WeakApproximability.GluedTExact
+public import FourierMukai.WeakApproximability.GluedAisle
+public import FourierMukai.WeakApproximability.LiftableClosure
+public import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
+public import FourierMukai.WeakApproximability.PreferredClassTransport
+public import FourierMukai.WeakApproximability.ZeroDetectingGenerator
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Gluing compactly generated `t`-structures along a recollement (GL26 Lemma A.1)
@@ -32,8 +34,8 @@ class.
 * `glued_tStructure_of_recollement`: **GL26 Lemma A.1**, for a coproduct universe `w`
   independent of the Hom universes (so that it applies to AxiomMath's `D(𝒪_X)`, whose morphisms
   are in `Type (u + 1)` and whose direct sums are indexed by `Type u`).
-* `glued_tStructure_of_recollement_core`: its first four clauses and the aisle equality, without the
-  preferred class.
+* `coprod_shiftTail_eq_gluedLe_of_recollement`: its first four clauses and the aisle equality,
+  without the preferred class.
 * Non-vacuity (`FourierMukaiExamples/PreferredEquivalence/Recollement.lean`):
   `FourierMukai.Examples.glued_tStructure_of_recollement_nonVacuity_zero` (the trivial
   recollement of a zero category, every hypothesis and the preferred-class conclusion) and
@@ -55,7 +57,7 @@ class.
   `t.le 0 = Coprod.{w}({H[n] : n ≥ 0})`.  It exists when the category is locally `w`-small with
   `Type w`-indexed coproducts (Alonso–Jeremías–Souto; `exists_tStructure_le_zero_eq_coprod`,
   `FourierMukai/PreferredEquivalence/CompactTStructure.lean`).  "In the preferred equivalence class"
-  is `InPreferredClass.{w}` (Neeman 2024, Definition 2.9 and Remark 2.11).
+  is `InPreferredClass.{w}` ([Nee24, Definition 2.9 and Reminder 2.11]).
 
 ## Implementation notes
 
@@ -63,7 +65,7 @@ The proofs use AxiomMath's lemmas on compact objects `CategoryTheory.isCompactOb
 `CategoryTheory.isCompactObject_biprod`.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.Triangulated FourierMukai.WeakApproximability
@@ -90,96 +92,12 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
 
 variable (R : Recollement DZ D DU)
 
-/-- `i^*` preserves zero detection: `Hom(i^*G[n], A) = Hom(G[n], i_*A)` and `i_*` is fully
-faithful. -/
-lemma isZeroDetecting_iStar {G : D} (hG : IsZeroDetecting G) :
-    IsZeroDetecting (R.iStar.obj G) :=
-  WeakApproximability.isZeroDetecting_leftAdjoint_obj R.iStarAdj
-    (IsZero.of_full_of_faithful_of_isZero R.iLower) hG
-
-/-- The glued aisle is closed under isomorphisms, `Type w`-indexed coproducts and extensions
-when the two aisles are compactly generated. -/
-lemma coprod_le_gluedLe (tZ : TStructure DZ) (tU : TStructure DU) (G : D) (GU : DU)
-    (htZ : tZ.le 0 = Coprod.{w} (shiftTail (R.iStar.obj G) 0))
-    (htU : tU.le 0 = Coprod.{w} (shiftTail GU 0))
-    (hjG : Coprod.{w} (shiftTail GU 0) (R.jStar.obj G)) :
-    Coprod.{w} (shiftTail G 0) ≤ gluedLe R.iStar R.jStar tZ tU 0 := by
-  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.iStar := fun _ =>
-    R.iStarAdj.leftAdjoint_preservesColimits.preservesColimitsOfShape
-  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.jStar := fun _ =>
-    R.jStarAdj.leftAdjoint_preservesColimits.preservesColimitsOfShape
-  intro X hX
-  refine ⟨?_, ?_⟩
-  · rw [htZ]
-    refine Coprod.map_obj R.iStar (fun Y hY => ?_) hX
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY
-    exact .of_mem _ ⟨n, hn, ⟨R.iStar.mapIso e ≪≫ (R.iStar.commShiftIso n).app G⟩⟩
-  · rw [htU]
-    refine Coprod.map_obj R.jStar (fun Y hY => ?_) hX
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY
-    exact (Coprod.{w} (shiftTail GU 0)).prop_of_iso
-      (R.jStar.mapIso e ≪≫ (R.jStar.commShiftIso n).app G).symm
-      (coprod_shiftTail_shift hn hjG)
-
-/-- The reverse inclusion: the glued aisle lies in `Coprod.{w}({G[n] : n ≥ 0})`, as soon as
-`j_! G_U` and `j^* G` lie in the respective compactly generated aisles. -/
-lemma gluedLe_le_coprod (tZ : TStructure DZ) (tU : TStructure DU) (G : D) (GU : DU)
-    (htZ : tZ.le 0 = Coprod.{w} (shiftTail (R.iStar.obj G) 0))
-    (htU : tU.le 0 = Coprod.{w} (shiftTail GU 0))
-    (hjG : Coprod.{w} (shiftTail GU 0) (R.jStar.obj G))
-    (hjS : Coprod.{w} (shiftTail G 0) (R.jShriek.obj GU)) :
-    gluedLe R.iStar R.jStar tZ tU 0 ≤ Coprod.{w} (shiftTail G 0) := by
-  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.jShriek := fun _ =>
-    R.jShriekAdj.leftAdjoint_preservesColimits.preservesColimitsOfShape
-  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.iLower := fun _ =>
-    R.iLowerAdj.leftAdjoint_preservesColimits.preservesColimitsOfShape
-  -- `j_!` maps `D_U^{≤ 0}` into `⟨G⟩^{(-∞,0]}`
-  have hJ : ∀ Y, Coprod.{w} (shiftTail GU 0) Y →
-      Coprod.{w} (shiftTail G 0) (R.jShriek.obj Y) := fun Y hY => by
-    refine Coprod.map_obj R.jShriek (fun Y' hY' => ?_) hY
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY'
-    exact (Coprod.{w} (shiftTail G 0)).prop_of_iso
-      (R.jShriek.mapIso e ≪≫ (R.jShriek.commShiftIso n).app GU).symm
-      (coprod_shiftTail_shift hn hjS)
-  -- `i_* i^* G ∈ ⟨G⟩^{(-∞,0]}`, from the triangle `j_!j^*G → G → i_*i^*G →`
-  have hiG : Coprod.{w} (shiftTail G 0) (R.iLower.obj (R.iStar.obj G)) :=
-    .of_extension (R.firstTriangle G).rotate (rot_of_distTriang _ (R.first_distinguished G))
-      (coprod_shiftTail_self G) (coprod_shiftTail_shift (by norm_num) (hJ _ hjG))
-  -- `i_*` maps `D_Z^{≤ 0}` into `⟨G⟩^{(-∞,0]}`
-  have hI : ∀ Y, Coprod.{w} (shiftTail (R.iStar.obj G) 0) Y →
-      Coprod.{w} (shiftTail G 0) (R.iLower.obj Y) := fun Y hY => by
-    refine Coprod.map_obj R.iLower (fun Y' hY' => ?_) hY
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY'
-    exact (Coprod.{w} (shiftTail G 0)).prop_of_iso
-      (R.iLower.mapIso e ≪≫ (R.iLower.commShiftIso n).app _).symm
-      (coprod_shiftTail_shift hn hiG)
-  intro E hE
-  obtain ⟨hEZ, hEU⟩ := hE
-  rw [htZ] at hEZ
-  rw [htU] at hEU
-  exact .of_extension (R.firstTriangle E) (R.first_distinguished E) (hJ _ hEU) (hI _ hEZ)
-
-/-- `j^*(G'[m] ⊕ j_! G_U) ∈ D_U^{≤ 0}` when `j^* G' ∈ D_U^{≤ m}`. -/
-lemma jStar_normalized_mem (tU : TStructure DU) (GU : DU)
-    (htU : tU.le 0 = Coprod.{w} (shiftTail GU 0)) (G' : D) (m : ℤ)
-    (hjG' : tU.le m (R.jStar.obj G')) :
-    Coprod.{w} (shiftTail GU 0) (R.jStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU)) := by
-  have hA : Coprod.{w} (shiftTail GU 0) (R.jStar.obj (G'⟦m⟧)) := by
-    rw [← htU]
-    exact (tU.le 0).prop_of_iso ((R.jStar.commShiftIso m).app G').symm
-      (tU.le_shift m m 0 (by omega) _ hjG')
-  have hB : Coprod.{w} (shiftTail GU 0) (R.jStar.obj (R.jShriek.obj GU)) :=
-    (Coprod.{w} (shiftTail GU 0)).prop_of_iso (asIso (R.jShriekAdj.unit.app GU))
-      (coprod_shiftTail_self GU)
-  exact .of_extension (R.jStar.mapTriangle.obj (binaryBiproductTriangle _ _))
-    (R.jStar.map_distinguished _ (binaryBiproductTriangle_distinguished _ _)) hA hB
-
 /-- **GL26 Lemma A.1 without the preferred class** (`glued_tStructure_of_recollement` is the full
 statement): for `G' ∈ D` compact and zero-detecting, `G_U ∈ D_U` compact, `tU` a
 `t`-structure compactly generated by `G_U` and `j^* G' ∈ D_U^{≤ m}`, the object
 `G = G'[m] ⊕ j_! G_U` is compact and zero-detecting, so is `i^* G`, and for every `t`-structure
 `tZ` compactly generated by `i^* G` the aisle compactly generated by `G` is the glued aisle. -/
-theorem glued_tStructure_of_recollement_core [HasCoproducts.{w} D] (GU : DU)
+theorem coprod_shiftTail_eq_gluedLe_of_recollement [HasCoproducts.{w} D] (GU : DU)
     (hGUc : IsCompactAb.{w} GU) (G' : D) (hG'c : IsCompactAb.{w} G')
     (hG'g : IsZeroDetecting G') (tU : TStructure DU)
     (htU : tU.le 0 = Coprod.{w} (shiftTail GU 0)) (m : ℤ)
@@ -200,13 +118,15 @@ theorem glued_tStructure_of_recollement_core [HasCoproducts.{w} D] (GU : DU)
   have hGg : IsZeroDetecting (G'⟦m⟧ ⊞ R.jShriek.obj GU) :=
     WeakApproximability.isZeroDetecting_of_retract (BinaryBiproduct.bicone _ _).retract_left
       (WeakApproximability.isZeroDetecting_shift _ m hG'g)
-  have hjG := jStar_normalized_mem R tU GU htU G' m hjG'
+  have hjG := coprod_shiftTail_jStar_obj_biprod_shift_jShriek R tU GU htU G' m hjG'
   have hjS : Coprod.{w} (shiftTail (G'⟦m⟧ ⊞ R.jShriek.obj GU) 0)
       (R.jShriek.obj GU) :=
-    WeakApproximability.mem_coprod_shiftTail_of_retract (fun _ => inferInstance)
+    WeakApproximability.mem_coprod_shiftTail_of_retract (fun _ ↦ inferInstance)
       (BinaryBiproduct.bicone _ _).retract_right
       (coprod_shiftTail_self _)
-  refine ⟨hGc, hGg, recollement_iStar_compact R hGc, isZeroDetecting_iStar R hGg, fun tZ htZ => ?_⟩
+  refine ⟨hGc, hGg, recollement_iStar_compact R hGc,
+    WeakApproximability.isZeroDetecting_leftAdjoint_obj R.iStarAdj
+      (IsZero.of_full_of_faithful_of_isZero R.iLower) hGg, fun tZ htZ ↦ ?_⟩
   exact le_antisymm (coprod_le_gluedLe R tZ tU _ GU htZ htU hjG)
     (gluedLe_le_coprod R tZ tU _ GU htZ htU hjG hjS)
 
@@ -261,9 +181,10 @@ theorem glued_tStructure_of_recollement [HasCoproducts.{w} D] (GU : DU)
             gluedLe R.iStar R.jStar tZ tU 0 ∧
           ∀ tD : TStructure D, tD.le 0 = gluedLe R.iStar R.jStar tZ tU 0 →
             InPreferredClass.{w} tD := by
-  obtain ⟨hGc, hGg, hiGc, hiGg, heq⟩ := glued_tStructure_of_recollement_core R GU hGUc G' hG'c hG'g
-      tU htU m hjG'
-  refine ⟨hGc, hGg, hiGc, hiGg, fun tZ htZ => ⟨heq tZ htZ, fun tD htD => ?_⟩⟩
+  obtain ⟨hGc, hGg, hiGc, hiGg, heq⟩ :=
+    coprod_shiftTail_eq_gluedLe_of_recollement R GU hGUc G' hG'c hG'g
+        tU htU m hjG'
+  refine ⟨hGc, hGg, hiGc, hiGg, fun tZ htZ ↦ ⟨heq tZ htZ, fun tD htD ↦ ?_⟩⟩
   exact ⟨_, tD, hGc, hGg, htD.trans (heq tZ htZ).symm,
     FourierMukai.PreferredEquivalence.tStructureEquivalent_refl tD⟩
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.AlgebraicSpace.Functors
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
-import FourierMukai.Equivalence.Generation
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCounit
-import FourierMukai.Perfectness.Affine
-import StacksFrontier.Algebra.Homology.DerivedCategory.AdjunctionCounitTruncations
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.Functors
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCounit
+public import FourierMukai.Perfectness.Affine
+public import StacksFrontier.Algebra.Homology.DerivedCategory.AdjunctionCounitTruncations
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 
 /-!
 # The counit `Lg^*Rg_* ⟶ 1` of a flat affine morphism
@@ -34,7 +36,7 @@ for instance when `g` is a localization of affine schemes.
 * [Stacks Project, Tag 08IR](https://stacks.math.columbia.edu/tag/08IR)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

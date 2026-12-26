@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Defs
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import StacksFrontier.AlgebraicGeometry.DevissageNoetherian.EmptySupportVanishing
-import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Support
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Functoriality
-import StacksFrontier.Homology.DerivedCategory.IsZero
+module
+
+public import FourierMukai.CompleteIntersection.Defs
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import StacksFrontier.AlgebraicGeometry.DevissageNoetherian.EmptySupportVanishing
+public import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Support
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Functoriality
+public import StacksFrontier.Homology.DerivedCategory.IsZero
 
 /-!
 # The support of an object of the derived category of a scheme
@@ -33,6 +35,8 @@ distinguished triangles, and its value on a module placed in one degree.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, §2.2.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -62,7 +66,7 @@ theorem supp_homologyFunctor_obj_subset_derivedSupp (E : DerivedCategory X.Modul
     SheafOfModules.supp ((DerivedCategory.homologyFunctor X.Modules j).obj E) ⊆ derivedSupp E :=
   fun x hx ↦ (mem_derivedSupp_iff E x).2 ⟨j, hx⟩
 
-/-- The support of `E` is contained in a set as soon as the supports of its cohomology sheaves
+/-- The support of `E` is contained in a set if and only if the supports of its cohomology sheaves
 are. -/
 theorem derivedSupp_subset_iff (E : DerivedCategory X.Modules) (Z : Set X) :
     derivedSupp E ⊆ Z ↔ ∀ j : ℤ,

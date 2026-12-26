@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedTensorSingle
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle.Defs
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatCoverOfSize
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleEquivalence
-import StacksFrontier.AlgebraicGeometry.PicardGroup.Pullback
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedDerivedPullbackQuasicoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedTwistedCohomology
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedTensorSingle
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle.Defs
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatCoverOfSize
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleEquivalence
+public import StacksFrontier.AlgebraicGeometry.PicardGroup.Pullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedDerivedPullbackQuasicoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedTwistedCohomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 
 /-!
 # Invertible modules on a scheme and on the algebraic space it represents
@@ -39,7 +41,7 @@ invertible, hence flat.
 invertible sheaf, algebraic space, small étale site, derived tensor product, derived pullback
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory
 

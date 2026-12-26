@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Functor.Trifunctor
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mathlib.CategoryTheory.Functor.Trifunctor
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Trifunctors along fully faithful precompositions, and comparisons of composite bifunctors
@@ -27,6 +29,8 @@ complexes, where `L₁`, `L₂`, `L` are localization functors.
 * `CategoryTheory.Functor.trifunctor_app_eq_of_isIso`: equality of morphisms of trifunctors may be
   checked after resolutions of the three variables.
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.Functor
 

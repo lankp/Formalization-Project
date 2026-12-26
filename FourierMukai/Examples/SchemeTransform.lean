@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Equivalence.Generation
-import FourierMukai.IntegralTransform.Kernels.Composition
-import FourierMukai.IntegralTransform.SchemeTransform
+module
+
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.IntegralTransform.Kernels.Composition
+public import FourierMukai.IntegralTransform.SchemeTransform
 
 /-!
 # Example: the kernel of the diagonal between spaces represented by schemes
@@ -15,9 +17,18 @@ For a proper morphism `f : X ⟶ Z` of algebraic spaces the transform with kerne
 on `D^b_coh(X)`. The hypotheses of
 `FourierMukai.IntegralTransform.exists_linear_equivalence_boundedCoherentDerived` are therefore
 satisfied by the space represented by a Noetherian scheme proper over `Z`.
+
+## Main results
+
+* `FourierMukai.Examples.isEquivalenceOn_transformOver_diagKernel`: for `f : X ⟶ Z` proper, the
+  transform with kernel `RΔ_*𝒪_X` is an equivalence on `D^b_coh(X)`.
+
+## References
+
+* [GL26] Lemma 2.25.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.BaseChange FourierMukai.Equivalence

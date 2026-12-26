@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.RelativelyPerfect.Basic
-import FourierMukai.IntegralTransform.Basic
-import FourierMukai.Openness.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
-import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.CategoricalPreliminaries.Defs
+public import FourierMukai.IntegralTransform.Basic
+public import FourierMukai.Openness.Defs
+public import FourierMukai.RelativelyPerfect.Basic
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
+public import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
 
 /-!
 # The notions of GL26's headline statements over algebraic spaces
@@ -27,15 +29,16 @@ fibre transform `Φ_{L(t')^*K}`, restriction of a functor to full subcategories 
 faithful / an equivalence on `D_qc`, on `D^b_coh`"), and the loci `fm(K)`, `FM(K)` of
 **Definition 12.1** (`def:fm_locus`).
 
-The definitions other than the loci are in the `Defs.lean` files of their subjects
-(`FourierMukai/AlgebraicSpace/`, `FourierMukai/CategoricalPreliminaries/`,
-`FourierMukai/IntegralTransform/` and `FourierMukai/RelativelyPerfect/`), which this file imports.
-They are built from AxiomMath's definitions and Mathlib.
+The definitions are in the `Defs.lean` files of their subjects (`FourierMukai/AlgebraicSpace/`,
+`FourierMukai/CategoricalPreliminaries/`, `FourierMukai/IntegralTransform/`,
+`FourierMukai/RelativelyPerfect/` and, for the loci, `FourierMukai/Openness/`), which this file
+imports; `fmLocusOfIsProper` and `FMLocusOfIsProper`, defined here, are the loci with the hypotheses
+of Definition 12.1.  They are built from AxiomMath's definitions and Mathlib.
 
 ## Dictionary
 
-* `X` Noetherian (Stacks 03EA) — here: `IsNoetherianSpace hZ X`; AxiomMath / Mathlib:
-  `Space.IsNoetherian B S hS hZ X.1`
+* `X` Noetherian (Stacks 03EA) — here: `IsNoetherianSpace X`; AxiomMath / Mathlib:
+  `Space.IsNoetherian B S hS B.contains_terminal X.1`
 * `f` proper (03ZM) — here: `IsProperHom f`; AxiomMath / Mathlib: `Space.IsProper B S hS f.hom`
 * `f` flat (03MK, 03ML(1)) — here: `IsFlatHom f` (in `FourierMukai/AlgebraicSpace/Defs.lean`, with
   the smooth and locally finitely presented morphisms and regular spaces); AxiomMath / Mathlib:
@@ -44,8 +47,8 @@ They are built from AxiomMath's definitions and Mathlib.
   `Space.IsFiniteType B S hS f.hom`
 * `f` quasi-affine (03WL) — here: `IsQuasiAffineHom f`; AxiomMath / Mathlib: the body of
   `Space.IsQuasiAffineHom` (see below)
-* `|X|` (03BT, 03BU) and its topology (03BY) — here: `Pts X`, `ptsTopology X`; AxiomMath / Mathlib:
-  `points`, `pointTopology`
+* `|X|` (03BT, 03BU) and its topology (03BY) — here: `Pts X`, `instTopologicalSpacePts X`;
+  AxiomMath / Mathlib: `points`, `pointTopology`
 * `|f| : |X| → |Y|` — here: `ptsMap f`; AxiomMath / Mathlib: `pointsMap`
 * representative `t : Spec k ⟶ X` of `p ∈ |X|` — here: `x : Representative X`, `x.hom`,
   `x.Represents p`; AxiomMath / Mathlib: `FieldValuedPoint`, its class
@@ -66,10 +69,8 @@ They are built from AxiomMath's definitions and Mathlib.
   pullbacks in `AlgebraicSpaces B S hS` (AxiomMath's `hasPullbacks`, Stacks 02X2/04TJ).
 * **Noetherian** is AxiomMath's `IsNoetherian` (Stacks 03EA: quasi-compact, quasi-separated
   in the absolute sense of 03BS(3), locally Noetherian).  Its absolute quasi-separatedness
-  needs the terminal scheme in the site, `hZ : B.Contains (⊤_ Scheme)`; the statements take
-  `hZ` as an argument.  AxiomMath proves that every big fppf site contains it
-  (`AlgebraicGeometry.BigFppfSite.contains_terminal`), so this is no restriction, and the
-  proposition does not depend on the proof `hZ`.
+  is over `Spec ℤ`, the terminal scheme, which every big fppf site contains
+  (AxiomMath's `AlgebraicGeometry.BigFppfSite.contains_terminal`).
 * **Points and representatives.**  `|X|` is AxiomMath's quotient of field-valued points
   (Stacks 03BT/03BU): a field `k` whose spectrum lies in the site, a structure morphism
   `Spec k ⟶ S` and a section of `X` over it.  By the Yoneda lemma such a section is a
@@ -92,14 +93,13 @@ They are built from AxiomMath's definitions and Mathlib.
   `Scheme.IsQuasiAffine` and AxiomMath's definitions).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
 namespace FourierMukai.CategoricalPreliminaries
 
 open FourierMukai.AlgebraicSpace FourierMukai.Openness
-
 
 universe u
 

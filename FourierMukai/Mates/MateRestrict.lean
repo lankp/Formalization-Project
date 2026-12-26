@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 
 /-!
 # Mates and restriction to full subcategories
@@ -30,7 +32,7 @@ No hypothesis besides the preservation of the subcategories; `⊤` (all objects)
 every functor (`FourierMukai.Examples.mateEquiv_resTwoCell_top`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace FourierMukai.Mates
 
@@ -46,10 +48,10 @@ variable {PA : ObjectProperty A} {PB : ObjectProperty B} {PC : ObjectProperty C}
   {PD : ObjectProperty D}
 
 /-- The restriction of a functor `F : A ⥤ B` to full subcategories `PA`, `PB` with
-`F(PA) ⊆ PB`. -/
+`F(PA) ⊆ PB`.  An abbreviation, so that the lemmas of `simp` on `ObjectProperty.lift` apply. -/
 abbrev resFunctor (F : A ⥤ B) (hF : ∀ X, PA X → PB (F.obj X)) :
     PA.FullSubcategory ⥤ PB.FullSubcategory :=
-  PB.lift (PA.ι ⋙ F) fun X => hF X.obj X.property
+  PB.lift (PA.ι ⋙ F) fun X ↦ hF X.obj X.property
 
 @[simp] lemma resFunctor_map_hom (F : A ⥤ B) (hF : ∀ X, PA X → PB (F.obj X))
     {X Y : PA.FullSubcategory} (φ : X ⟶ Y) :
@@ -61,11 +63,11 @@ def resAdj {L : A ⥤ B} {R : B ⥤ A} (adj : L ⊣ R) (hL : ∀ X, PA X → PB 
     (hR : ∀ Y, PB Y → PA (R.obj Y)) : resFunctor L hL ⊣ resFunctor R hR :=
   Adjunction.mkOfUnitCounit
     { unit :=
-        { app := fun X => ObjectProperty.homMk (adj.unit.app X.obj)
-          naturality := fun _ _ φ => ObjectProperty.hom_ext _ (adj.unit.naturality φ.hom) }
+        { app := fun X ↦ ObjectProperty.homMk (adj.unit.app X.obj)
+          naturality := fun _ _ φ ↦ ObjectProperty.hom_ext _ (adj.unit.naturality φ.hom) }
       counit :=
-        { app := fun Y => ObjectProperty.homMk (adj.counit.app Y.obj)
-          naturality := fun _ _ φ => ObjectProperty.hom_ext _ (adj.counit.naturality φ.hom) }
+        { app := fun Y ↦ ObjectProperty.homMk (adj.counit.app Y.obj)
+          naturality := fun _ _ φ ↦ ObjectProperty.hom_ext _ (adj.counit.naturality φ.hom) }
       left_triangle := by
         ext X
         simp

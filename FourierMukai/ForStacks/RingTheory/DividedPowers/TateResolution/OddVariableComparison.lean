@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariablesComparison
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.UniversalProperty
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.VariableDifferential
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariablesComparison
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.OddVariableSequence
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.UniversalProperty
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.VariableDifferential
 
 /-!
 # Extensions by one exterior variable
@@ -40,6 +42,8 @@ extension by `tateStepHom_isSetVariableExtension`.  Statements about the homolog
 
 Tate resolution, exterior variable, mapping property
 -/
+
+public section
 
 namespace DividedPowers.TateResolution
 

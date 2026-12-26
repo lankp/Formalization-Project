@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.SerreFunctorIso
-import FourierMukai.Equivalence.Generation
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Yoneda
-import FourierMukai.IntegralTransform.BaseLinear
+module
+
+public import FourierMukai.Duality.SerreFunctorIso
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Yoneda
+public import FourierMukai.IntegralTransform.BaseLinear
 
 /-!
 # Relative morphisms of perfect objects under fully faithful integral transforms
@@ -29,7 +31,7 @@ Then `Rf₁_* R𝓗om(P, Q) ≅ Rf₂_* R𝓗om(Φ_K(P), Φ_K(Q))`, naturally in
 * [Stacks Project, Tag 08J7](https://stacks.math.columbia.edu/tag/08J7)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 open FourierMukai.CategoricalPreliminaries

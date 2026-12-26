@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.BaseChange.ProjectionFormula
-import FourierMukai.Duality.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.BaseChange.ProjectionFormula
+public import FourierMukai.Duality.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # GL26 Lemma 5.9 (`lem:neeman23lem5_3`): `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`
@@ -22,7 +24,19 @@ with `𝐑𝓗om` the internal Hom of `D_qc` (bold in GL26;
 `FourierMukai/AlgebraicSpace/InternalHom/Basic.lean`, `qcHom`), `f^×` the right adjoint of `Rf_* :
 D_qc(Y) ⥤ D_qc(X)` (`FourierMukai/Duality/Basic.lean`, `upperTimes`).
 
-## Proof
+## Main definitions
+
+* `pushQcQcHomUpperTimesIsoOfAdj`: the isomorphism of Lemma 5.9, natural in `P`, for *any* right
+  adjoints `R_E` of `- ⊗^L E` on `D_qc(Y)` and `R_{Rf_*E}` of `- ⊗^L Rf_*E` on `D_qc(X)` (GL26
+  defines `𝐑𝓗om(E, -)` as such a right adjoint); `pushQcQcHomUpperTimesIso` is the case `𝐑𝓗om = Q ∘
+  R𝓗om(i -, i -)` of Lemma 2.11 for any coherators `Q` of `X` and `Y` (which exist for qcqs spaces,
+  `coheratorAdj`).
+* `pushQcQcHomUpperTimesIsoApp`: the isomorphism of Lemma 5.9 (`lem:neeman23lem5_3`) at one object
+  `P` of `D_qc(X)`.
+
+## Implementation notes
+
+### Proof
 
 A Yoneda chain in `A ∈ D_qc(X)` (pull/push, tensor/hom, `Rf_* ⊣ f^×`, the projection formula,
 tensor/hom), phrased as uniqueness of right adjoints:
@@ -39,19 +53,12 @@ tensor/hom), phrased as uniqueness of right adjoints:
 
 The isomorphism is therefore natural in `P` (an isomorphism of functors `D_qc(X) ⥤ D_qc(X)`).
 
-## Statement
+### Formal statements
 
-* `pushQcQcHomUpperTimesIsoOfAdj` is stated for *any* right adjoints `R_E` of `- ⊗^L E` on `D_qc(Y)`
-  and `R_{Rf_*E}` of `- ⊗^L Rf_*E` on `D_qc(X)` (GL26 defines `𝐑𝓗om(E, -)` as such a right adjoint);
-  `pushQcQcHomUpperTimesIso` is the case `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` of Lemma 2.11 for any
-  coherators `Q` of `X` and `Y` (which exist for qcqs spaces, `coheratorAdj`).
-* The hypothesis on `f` is `IsQcqsHom hZ f` (`Y` quasi-compact and quasi-separated, `X`
+* The hypothesis on `f` is `IsQcqsHom f` (`Y` quasi-compact and quasi-separated, `X`
   quasi-separated, `f` quasi-compact and quasi-separated), the hypotheses of Stacks 0E55 under
   which `f^×` is defined.  It holds for `X` and `Y` qcqs, as printed; quasi-compactness of `X` is
   used only to construct the coherator of `X`, which is here an argument.
-* The isomorphism is natural in `P`.
-
-## Implementation notes
 
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
@@ -59,9 +66,14 @@ The proofs use AxiomMath's
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`.
+
+## References
+
+* [GL26] Lemma 5.9.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A6, 08F4, 08FA, 08IN, 0E55.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -106,7 +118,7 @@ def projNatTrans (E : D B S hS Y) :
     smallEtaleProjectionFormulaMap B S hS f E A ≫
     (push f).map (((tensorBraiding Y).hom.app E).app ((pull f).obj A))
   naturality {A A'} a := by
-    have h₁ := congrArg (fun φ => φ.app ((push f).obj E)) ((tensorBraiding X).hom.naturality a)
+    have h₁ := congrArg (fun φ ↦ φ.app ((push f).obj E)) ((tensorBraiding X).hom.naturality a)
     have h₂ := ((tensorBraiding Y).hom.app E).naturality ((pull f).map a)
     simp only [NatTrans.comp_app, Functor.flip_map_app, Functor.flip_obj_map] at h₁ h₂
     simp only [Functor.flip_obj_obj, Functor.comp_obj, Functor.flip_obj_map, Functor.comp_map,
@@ -131,25 +143,22 @@ def projIsoQc (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S 
     tensorQcRight ((pushQc f hfqc hfqs).obj E) ≅
       pullQc f ⋙ tensorQcRight E ⋙ pushQc f hfqc hfqs :=
   NatIso.ofComponents
-    (fun A => ObjectProperty.isoMk _
+    (fun A ↦ ObjectProperty.isoMk _
       (@asIso _ _ _ _ ((projNatTrans f E.obj).app A.obj)
         (isIso_projNatTrans_app f hfqc hfqs E.property A.property)))
-    (fun {_ _} a => ObjectProperty.hom_ext _ ((projNatTrans f E.obj).naturality a.hom))
+    (fun {_ _} a ↦ ObjectProperty.hom_ext _ ((projNatTrans f E.obj).naturality a.hom))
 
 end Projection
 
 /-! ### Lemma 5.9 -/
 
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
-variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`), for any internal Homs.  Let `f : Y ⟶ X` satisfy the
 hypotheses of Stacks 0E55 (`IsQcqsHom`), `E ∈ D_qc(Y)`, and let `R_E` be a right adjoint of
 `- ⊗^L E` on `D_qc(Y)` and `R_{Rf_*E}` one of `- ⊗^L Rf_*E` on `D_qc(X)` (GL26's `𝐑𝓗om(E, -)` and
 `𝐑𝓗om(Rf_*E, -)`).  Then, naturally in `P ∈ D_qc(X)`,
 
 `Rf_* R_E(f^× P) ≅ R_{Rf_*E}(P)`. -/
-def pushQcQcHomUpperTimesIsoOfAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+def pushQcQcHomUpperTimesIsoOfAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (E : (Dqc Y).FullSubcategory)
     {RE : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ RE)
     {RF : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
@@ -160,7 +169,6 @@ def pushQcQcHomUpperTimesIsoOfAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (
       (adjE.comp (upperTimesAdj f hf)))
     adjF (projIsoQc f hf.qc hf.qs E)
 
-variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`).  Let `f : Y ⟶ X` satisfy the hypotheses of Stacks 0E55
 (`IsQcqsHom`; e.g. `f` a morphism of qcqs algebraic spaces), `adjX : i ⊣ Q_X`, `adjY : i ⊣ Q_Y`
 coherators of `X` and `Y` (they exist for qcqs spaces, `coheratorAdj`), and `E ∈ D_qc(Y)`.  With
@@ -169,7 +177,7 @@ coherators of `X` and `Y` (they exist for qcqs spaces, `coheratorAdj`), and `E �
 
 `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`. -/
 @[paper GL26 "lem:neeman23lem5_3" "natural in P"]
-def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E : (Dqc Y).FullSubcategory) :
@@ -179,7 +187,6 @@ def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : 
       adjY E)
     (tensorQcRightQcHomAdj adjX _)
 
-variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`) at one object `P ∈ D_qc(X)`:
 `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`.
 
@@ -189,7 +196,7 @@ isomorphism \begin{displaymath} \mathbf{R}f_\ast \operatorname{\mathbf{R}\mathca
 (E ,f^\times P) \cong \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}( \mathbf{R}f_\ast E, P).
 \end{displaymath} -/
 @[paper GL26 "lem:neeman23lem5_3"]
-def pushQcQcHomUpperTimesIsoApp {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+def pushQcQcHomUpperTimesIsoApp {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E : (Dqc Y).FullSubcategory) (P : (Dqc X).FullSubcategory) :

@@ -3,7 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.SingularityCategory.LocusOpen
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
+public import FourierMukai.SingularityCategory.LocusOpen
 
 /-!
 # The germwise criterion on singularity categories
@@ -29,7 +32,7 @@ every point of `|S'|`, and if and only if it is so at every closed point.
 Fourier–Mukai locus, étale germ, singularity category, closed point
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -48,24 +51,23 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
-/-- An open subset of `|X|` that contains all closed points is `|X|`, for `X` quasi-compact and
-quasi-separated ([GL26, Remark 3.11]). -/
+/-- An open subset of `|X|` that contains all closed points is `|X|`, for `X` Noetherian
+([GL26, Remark 3.11]). -/
 theorem eq_univ_of_isOpen_of_forall_isClosedPt_mem {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace hZ X) {U : Set (Pts X)} (hU : IsOpen U)
+    (hX : IsNoetherianSpace X) {U : Set (Pts X)} (hU : IsOpen U)
     (h : ∀ p : Pts X, IsClosedPt p → p ∈ U) : U = Set.univ := by
   refine Set.eq_univ_of_forall fun q ↦ ?_
-  obtain ⟨p, hp, hpq⟩ := FourierMukai.AlgebraicSpace.exists_isClosedPt_mem_closure hZ hX.1 hX.2.1 q
+  obtain ⟨p, hp, hpq⟩ := FourierMukai.AlgebraicSpace.exists_isClosedPt_mem_closure hX.1 hX.2.1 q
   obtain ⟨_, hq, rfl⟩ := mem_closure_iff.1 hpq U hU (h p hp)
   exact hq
 
 /-- Let `C ∈ D^b_coh(Y)` for `Y` Noetherian.  If the derived fibres of `C` at all points of `Y` are
 bounded coherent, then `C` is perfect ([GL26, Proposition 3.12]). -/
 theorem perf_of_compl_boundedFibreLocus_eq_empty {Y : AlgebraicSpaces B S hS}
-    (hY : IsNoetherianSpace hZ Y) {C : D B S hS Y} (hC : DbCoh Y C)
+    (hY : IsNoetherianSpace Y) {C : D B S hS Y} (hC : DbCoh Y C)
     (h : (boundedFibreLocus C)ᶜ = ∅) : Perf Y C := by
-  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hZ hY.1 hY.2.1 hC.1 hC.2
+  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hY.1 hY.2.1 hC.1 hC.2
     fun y _ ↦ ?_
   obtain ⟨t, ht, ht'⟩ := (Set.compl_empty_iff.1 h).ge (Set.mem_univ y)
   exact ⟨t, ht, ht'.1⟩
@@ -80,7 +82,7 @@ theorem trW_pull_map {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) {A A' : D B 
 section Criterion
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-  (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+  (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
   (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (hE₁ : IsRelPerfOverFst f₁ f₂ E.obj) (hE₂ : IsRelPerfOverSnd f₁ f₂ E.obj)
@@ -100,7 +102,7 @@ theorem tfae_full_and_faithful_transformSg {G₁ : D B S hS Y₁}
       ∀ p : Pts S', p ∈ fullyFaithfulLocus f₁ f₂ E.obj,
       ∀ p : Pts S', IsClosedPt p →
         p ∈ fullyFaithfulLocus f₁ f₂ E.obj].TFAE := by
-  have hG₁ : DbCoh Y₁ G₁ := hgen₁.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
+  have hG₁ : DbCoh Y₁ G₁ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₁
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have crit := full_and_faithful_transformSg_iff_trW_unit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ
     hR₁ hR₂ (Iso.refl _) (Iso.refl _) adj (G₁ := ⟨G₁, hG₁⟩)
@@ -122,9 +124,62 @@ theorem tfae_full_and_faithful_transformSg {G₁ : D B S hS Y₁}
       hG₁ hgen₁ hT₁
     rw [hU, Set.compl_univ, eq_comm, Set.image_eq_empty] at hc
     exact crit.2 (((Perf Y₁).trW_iff_of_distinguished _ hT₁).2
-      (perf_of_compl_boundedFibreLocus_eq_empty (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁) hC₁
+      (perf_of_compl_boundedFibreLocus_eq_empty (isNoetherianSpace_of_isProperHom f₁ hS' hf₁) hC₁
         hc))
   tfae_finish
+
+include hR₁ hR₂ in
+/-- In Setup 4.2, let `Φ_E ⊣ Φ_{E_R}` be an adjunction on `D_qc` and let `G_i` be classical
+generators of `D^b_coh(Y_i)`.  The functor `Φ_E^sg` is an equivalence if and only if the cones of
+the unit at `G₁` and of the counit at `G₂` are perfect: it is an equivalence if and only if it and
+its right adjoint are fully faithful. -/
+theorem isEquivalence_transformSg_iff_trW_app
+    (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
+      qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
+    {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂} (hG₁ : DbCoh Y₁ G₁) (hG₂ : DbCoh Y₂ G₂)
+    (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
+    (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂) :
+    (transformSg f₁ f₂ hS' hf₁ hf₂ hE hE₁ hE₂).IsEquivalence ↔
+      (Perf Y₁).trW (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom ∧
+        (Perf Y₂).trW (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom := by
+  obtain ⟨adjSg⟩ := nonempty_transformSg_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  exact adjSg.isEquivalence_left_iff.trans (and_congr
+    (full_and_faithful_transformSg_iff_trW_unit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+      (Iso.refl _) (Iso.refl _) adj (G₁ := ⟨G₁, hG₁⟩)
+      (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₁.ge))
+    (full_and_faithful_symmTransformSg_iff_trW_counit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁
+      hR₂ (Iso.refl _) (Iso.refl _) adj (G₂ := ⟨G₂, hG₂⟩)
+      (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₂.ge)))
+
+include hE hE₁ hE₂ hfl₁ hfl₂ hR₁ hR₂ in
+/-- In Setup 4.2, if the equivalence locus of `E` is `|S'|`, the cones of the unit at `G₁` and of
+the counit at `G₂` are perfect: their derived fibres are bounded at all points. -/
+theorem trW_app_of_equivalenceLocus_eq_univ
+    (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
+      qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
+    {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂} (hG₁ : DbCoh Y₁ G₁) (hG₂ : DbCoh Y₂ G₂)
+    (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
+    (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂)
+    (hU : equivalenceLocus f₁ f₂ E.obj = Set.univ) :
+    (Perf Y₁).trW (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom ∧
+      (Perf Y₂).trW (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom := by
+  obtain ⟨C₁, g₁, k₁, hT₁⟩ := Pretriangulated.distinguished_cocone_triangle
+    (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
+  obtain ⟨C₂, g₂, k₂, hT₂⟩ := Pretriangulated.distinguished_cocone_triangle
+    (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom
+  have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁ (hd.1 _ hG₁)
+  have hC₂ : DbCoh Y₂ C₂ := (DbCoh Y₂).ext_of_isTriangulatedClosed₃ _ hT₂ (hd.2 _ hG₂) hG₂
+  have hc := compl_equivalenceLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj
+    hG₁ hgen₁ hT₁ hG₂ hgen₂ hT₂
+  rw [hU, Set.compl_univ, eq_comm, Set.union_empty_iff, Set.image_eq_empty,
+    Set.image_eq_empty] at hc
+  exact ⟨((Perf Y₁).trW_iff_of_distinguished _ hT₁).2
+      (perf_of_compl_boundedFibreLocus_eq_empty (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
+        hC₁ hc.1),
+    ((Perf Y₂).trW_iff_of_distinguished _ hT₂).2
+      (perf_of_compl_boundedFibreLocus_eq_empty (isNoetherianSpace_of_isProperHom f₂ hS' hf₂)
+        hC₂ hc.2)⟩
 
 include hfl₁ hfl₂ hR₁ hR₂ in
 /-- **Proposition 6.2** for given classical generators `G_i` of `D^b_coh(Y_i)`, equivalences: in
@@ -137,18 +192,11 @@ theorem tfae_isEquivalence_transformSg {G₁ : D B S hS Y₁} {G₂ : D B S hS Y
       ∀ p : Pts S', p ∈ equivalenceLocus f₁ f₂ E.obj,
       ∀ p : Pts S', IsClosedPt p →
         p ∈ equivalenceLocus f₁ f₂ E.obj].TFAE := by
-  have hG₁ : DbCoh Y₁ G₁ := hgen₁.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
-  have hG₂ : DbCoh Y₂ G₂ := hgen₂.le _ (ObjectProperty.le_triangEnvelope _ _ (by simp))
+  have hG₁ : DbCoh Y₁ G₁ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₁
+  have hG₂ : DbCoh Y₂ G₂ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₂
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
-  -- `Φ_E^sg` is an equivalence if and only if it and its right adjoint are fully faithful
-  obtain ⟨adjSg⟩ := nonempty_transformSg_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-  have crit := adjSg.isEquivalence_left_iff.trans (and_congr
-    (full_and_faithful_transformSg_iff_trW_unit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-      (Iso.refl _) (Iso.refl _) adj (G₁ := ⟨G₁, hG₁⟩)
-      (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₁.ge))
-    (full_and_faithful_symmTransformSg_iff_trW_counit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁
-      hR₂ (Iso.refl _) (Iso.refl _) adj (G₂ := ⟨G₂, hG₂⟩)
-      (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₂.ge)))
+  have crit := isEquivalence_transformSg_iff_trW_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj
+    hG₁ hG₂ hgen₁ hgen₂
   tfae_have 1 → 2 := fun h p ↦ by
     obtain ⟨s⟩ := EtaleGerm.nonempty S' p
     exact (mem_equivalenceLocus_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂).2
@@ -156,26 +204,10 @@ theorem tfae_isEquivalence_transformSg {G₁ : D B S hS Y₁} {G₂ : D B S hS Y
         hR₂ adj hG₁ hgen₁ hG₂ hgen₂ s).2
         ⟨trW_pull_map _ _ (crit.1 h).1, trW_pull_map _ _ (crit.1 h).2⟩⟩
   tfae_have 2 → 3 := fun h p _ ↦ h p
-  tfae_have 3 → 1 := fun h ↦ by
-    obtain ⟨C₁, g₁, k₁, hT₁⟩ := Pretriangulated.distinguished_cocone_triangle
-      (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
-    obtain ⟨C₂, g₂, k₂, hT₂⟩ := Pretriangulated.distinguished_cocone_triangle
-      (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom
-    have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-    have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁ (hd.1 _ hG₁)
-    have hC₂ : DbCoh Y₂ C₂ := (DbCoh Y₂).ext_of_isTriangulatedClosed₃ _ hT₂ (hd.2 _ hG₂) hG₂
-    have hU := eq_univ_of_isOpen_of_forall_isClosedPt_mem hS' (isOpen_equivalenceLocus f₁ f₂ hS'
-      hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ hgen₁ hgen₂) h
-    have hc := compl_equivalenceLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj
-      hG₁ hgen₁ hT₁ hG₂ hgen₂ hT₂
-    rw [hU, Set.compl_univ, eq_comm, Set.union_empty_iff, Set.image_eq_empty,
-      Set.image_eq_empty] at hc
-    exact crit.2 ⟨((Perf Y₁).trW_iff_of_distinguished _ hT₁).2
-        (perf_of_compl_boundedFibreLocus_eq_empty (isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁)
-          hC₁ hc.1),
-      ((Perf Y₂).trW_iff_of_distinguished _ hT₂).2
-        (perf_of_compl_boundedFibreLocus_eq_empty (isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂)
-          hC₂ hc.2)⟩
+  tfae_have 3 → 1 := fun h ↦ crit.2 (trW_app_of_equivalenceLocus_eq_univ f₁ f₂ hS' hf₁ hfl₁ hf₂
+    hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj hG₁ hG₂ hgen₁ hgen₂
+      (eq_univ_of_isOpen_of_forall_isClosedPt_mem hS' (isOpen_equivalenceLocus f₁ f₂ hS' hf₁ hfl₁
+        hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ hgen₁ hgen₂) h))
   tfae_finish
 
 variable (hqe : IsQuasiExcellentSpace S')

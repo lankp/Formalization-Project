@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Affine.Support
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.AlgebraicSpace.Points.Defs
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatComposition
-import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.SupportGeometricStalkCriterion
-import StacksFrontier.AlgebraicGeometry.Spaces.WeaklyAssociatedVanishingConverse
+module
+
+public import FourierMukai.AlgebraicSpace.Affine.Support
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.Points.Defs
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatComposition
+public import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.SupportGeometricStalkCriterion
+public import StacksFrontier.AlgebraicGeometry.Spaces.WeaklyAssociatedVanishingConverse
 
 /-!
 # The pointwise supremum of a complex on an algebraic space
@@ -56,7 +58,7 @@ small étale site of `U` is read on the scheme through AxiomMath's
 algebraic space, support, stalk, flat pullback
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

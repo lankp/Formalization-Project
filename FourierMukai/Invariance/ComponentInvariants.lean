@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Invariance.ConnectedComponents
-import FourierMukai.Invariance.KrullDimension
+module
+
+public import FourierMukai.Invariance.ConnectedComponents
+public import FourierMukai.Invariance.KrullDimension
 
 /-!
 # Invariants of the connected components of Fourier–Mukai partners
@@ -27,7 +29,7 @@ same Krull dimension and the same depths at closed points.
 algebraic space, connected component, depth, Krull dimension, Fourier–Mukai partner
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries

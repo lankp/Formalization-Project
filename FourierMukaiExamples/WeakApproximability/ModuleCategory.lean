@@ -10,6 +10,16 @@ import FourierMukai.WeakApproximability.Affine.ModuleWeakApproximability
 
 The ring, as a module over itself in degree zero, singly compactly generates the derived category of
 modules; this is the hypothesis of [GL26, Lemma 2.5].
+
+## Main results
+
+* `FourierMukai.Examples.singlyCompactlyGenerated_singleFunctor_regularModule`: non-vacuity of the
+  hypothesis of [GL26] Lemma 2.5 (`lem:equivalence_or_fully_faithful_via_compacts`): the regular
+  module `A` in degree zero singly compactly generates `D(A)`.
+
+## References
+
+* [GL26] Lemma 2.5.
 -/
 
 universe u

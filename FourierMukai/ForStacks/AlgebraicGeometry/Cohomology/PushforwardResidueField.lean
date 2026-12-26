@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.AlgebraicGeometry.ResidueField
-import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.LerayDegeneration
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.DegreeZeroCohomology
-import StacksFrontier.AlgebraicGeometry.Variety.ClosedPointFinrank
+module
+
+public import FourierMukai.ForMathlib.AlgebraicGeometry.ResidueField
+public import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.LerayDegeneration
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.DegreeZeroCohomology
+public import StacksFrontier.AlgebraicGeometry.ModuleGlobalSections
+public import StacksFrontier.AlgebraicGeometry.Variety.ClosedPointFinrank
 
 /-!
 # Global sections of a module supported at a closed point
@@ -23,6 +26,8 @@ spectral sequence of $i_x$ gives $H^0(X, (i_x)_*\widetilde{V}) \cong V$.
 
 * [Stacks, Tags 01F2, 01XC, 01HV]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

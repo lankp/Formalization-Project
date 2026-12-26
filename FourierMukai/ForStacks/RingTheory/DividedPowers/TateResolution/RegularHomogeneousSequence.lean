@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycleSequence
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycleSwap
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebraGradeZero
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycleSequence
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinHomogeneousCycleSwap
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebraGradeZero
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.SquareZeroLiftStage
 
 /-!
 # Regular sequences of homology classes and extensions by variables
@@ -53,6 +55,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 Tate resolution, regular sequence, divided power variable, exterior variable
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 universe u v u' v'
@@ -95,6 +99,29 @@ theorem homologyMap_surjective_iff (C : A.Under) (n : ℕ) :
     rw [map_neg, hc, ← hyn]
     exact (sub_add_cancel_left _ _).symm
 
+private theorem exists_eq_hom_add_hom_mul_add_of_sup_eq_top (C : A.Under) (z : A.HomogeneousCycle)
+    {n : ℕ}
+    (h : LinearMap.range (C.homologyMap n) ⊔ C.algebra.classRange (C.mapCycle z) n = ⊤)
+    {y : C.algebra.carrier} (hy : y ∈ C.algebra.grade n) (hdy : C.algebra.differential y = 0) :
+    ∃ a, A.differential a = 0 ∧ ∃ b, C.algebra.differential b = 0 ∧
+      ∃ c, y = C.hom a + C.hom z.val * b + C.algebra.differential c := by
+  obtain ⟨_, ⟨x, rfl⟩, q, hq, hxq⟩ := Submodule.mem_sup.1
+    (h.ge (Submodule.mem_top (x := Submodule.Quotient.mk (gradeCycles.ofMem _ _ y hy hdy))))
+  obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  obtain ⟨q, rfl⟩ := Submodule.Quotient.mk_surjective _ q
+  obtain ⟨b, hb, -, c, -, hbc⟩ := (mk_mem_mulClassRange_iff q).1 hq
+  have hsum : C.homologyMap n (Submodule.Quotient.mk a) = Submodule.Quotient.mk
+      (gradeCycles.ofMem C.algebra.grade C.algebra.differential y hy hdy - q) := by
+    rw [Submodule.Quotient.mk_sub, ← hxq, add_sub_cancel_right]
+  obtain ⟨c', -, hc'⟩ := (gradeHomology_mk_eq_mk_iff _ _ _ _).1 hsum
+  refine ⟨_, gradeCycles.differential_coe a, b, hb, c - c', ?_⟩
+  replace hc' : C.algebra.differential c' = C.hom ((a : A.grade n) : A.carrier) -
+    (y - ((q : C.algebra.grade n) : C.algebra.carrier)) := hc'
+  replace hbc : C.hom z.val * b + C.algebra.differential c =
+    ((q : C.algebra.grade n) : C.algebra.carrier) := hbc
+  rw [map_sub, hc', ← hbc]
+  abel
+
 /-- The sum of the image of $H_n(A)$ and of $wH_n(C)$ in $H_n(C)$, for the class `w` of a cycle `z`
 of `A`, is $H_n(C)$ if and only if every cycle of degree `n` of `C` is the sum of the image of a
 cycle of `A`, of a product of `z` and a cycle, and of a boundary. -/
@@ -104,23 +131,7 @@ theorem range_homologyMap_sup_classRange_eq_top_iff (C : A.Under) (z : A.Homogen
         ∃ b, C.algebra.differential b = 0 ∧
           ∃ c, y = C.hom a + C.hom z.val * b + C.algebra.differential c := by
   constructor
-  · intro h y hy hdy
-    obtain ⟨_, ⟨x, rfl⟩, q, hq, hxq⟩ := Submodule.mem_sup.1
-      (h.ge (Submodule.mem_top (x := Submodule.Quotient.mk (gradeCycles.ofMem _ _ y hy hdy))))
-    obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    obtain ⟨q, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    obtain ⟨b, hb, -, c, -, hbc⟩ := (mk_mem_mulClassRange_iff q).1 hq
-    have hsum : C.homologyMap n (Submodule.Quotient.mk a) = Submodule.Quotient.mk
-        (gradeCycles.ofMem C.algebra.grade C.algebra.differential y hy hdy - q) := by
-      rw [Submodule.Quotient.mk_sub, ← hxq, add_sub_cancel_right]
-    obtain ⟨c', -, hc'⟩ := (gradeHomology_mk_eq_mk_iff _ _ _ _).1 hsum
-    refine ⟨_, gradeCycles.differential_coe a, b, hb, c - c', ?_⟩
-    replace hc' : C.algebra.differential c' = C.hom ((a : A.grade n) : A.carrier) -
-      (y - ((q : C.algebra.grade n) : C.algebra.carrier)) := hc'
-    replace hbc : C.hom z.val * b + C.algebra.differential c =
-      ((q : C.algebra.grade n) : C.algebra.carrier) := hbc
-    rw [map_sub, hc', ← hbc]
-    abel
+  · exact fun h _ hy hdy ↦ C.exists_eq_hom_add_hom_mul_add_of_sup_eq_top z h hy hdy
   · intro h
     refine eq_top_iff.2 fun y _ ↦ ?_
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
@@ -188,7 +199,8 @@ theorem homologyMap_surjective_of_exists_cycle (hφ : ∀ a', A'.differential a'
   obtain ⟨c, rfl⟩ := e.toAddEquiv.surjective c
   exact ⟨a, ha, c, e.toAddEquiv.injective (by rw [hc, map_add, e.map_hom, e.map_differential])⟩
 
-theorem hom_mem_range_of {a : A.carrier}
+/-- If the image of `φ a` in `C'` is a boundary, so is the image of `a` in `C`. -/
+theorem hom_mem_range_differential_of_hom_mem_range {a : A.carrier}
     (h : C'.hom (φ a) ∈ LinearMap.range C'.algebra.differential) :
     C.hom a ∈ LinearMap.range C.algebra.differential := by
   obtain ⟨c, hc⟩ := h
@@ -251,8 +263,9 @@ def chainEquivOverGradeZero : Under.ChainEquiv A.toOverGradeZero
 
 theorem nonempty_chainEquiv_overGradeZero (l : List A.HomogeneousCycle) :
     Nonempty (Under.ChainEquiv A.toOverGradeZero (A.adjoinCycles l)
-      (A.overGradeZero.adjoinCycles (l.map HomogeneousCycle.overGradeZero))) :=
-  A.chainEquivOverGradeZero.nonempty_adjoinList HomogeneousCycle.overGradeZero (fun _ ↦ rfl)
+      (A.overGradeZero.adjoinCycles (l.map HomogeneousCycle.overGradeZero))) := by
+  rw [adjoinCycles_eq_adjoinList, adjoinCycles_eq_adjoinList]
+  exact A.chainEquivOverGradeZero.nonempty_adjoinList HomogeneousCycle.overGradeZero (fun _ ↦ rfl)
     (fun _ ↦ rfl) l
 
 /-- **Nakayama's lemma**: if the modules $H_n(A)$ are Noetherian over $H_0(A)$ and the class of `z`
@@ -282,7 +295,7 @@ theorem exists_forall_hom_mem_range_of_isNoetherian
   rw [adjoinStage_eq] at h ⊢
   obtain ⟨e⟩ := nonempty_chainEquiv_overGradeZero ((List.range k).map z)
   rw [List.map_map] at e
-  exact e.hom_mem_range_of h
+  exact e.hom_mem_range_differential_of_hom_mem_range h
 
 /-! ### The canonical map -/
 
@@ -364,6 +377,7 @@ theorem IsRegularSequence.perm {l l' : List A.HomogeneousCycle}
     (hl : ∀ z ∈ l, A.IsNakayamaCycle z) (h : IsRegularSequence l) (hll' : l.Perm l') :
     IsRegularSequence l' := by
   obtain ⟨e⟩ := Under.nonempty_chainEquiv_adjoinList_of_perm hll' (Under.refl A)
+  rw [← adjoinCycles_eq_adjoinList, ← adjoinCycles_eq_adjoinList] at e
   refine ((isRegularSequence_tfae fun z hz ↦ hl z (hll'.mem_iff.2 hz)).out 1 3).2 fun n ↦ ?_
   exact e.homologyMap_surjective (fun _ ha ↦ ha) (h.homologyMap_surjective_and_ker n).1
 
@@ -584,10 +598,6 @@ theorem classIdeal_zero_ne_top [Nontrivial (A.homology 0)] {s : Set A.Homogeneou
   have := IsDifferentialGradedAlgebra.mul_mem_range_of_mem_range (dA := A.differential) A.grade
     (x := 1) ⟨e, he⟩ (gradeCycles.differential_coe x)
   rwa [one_mul] at this
-
-theorem isInJacobsonRadical_of_pos {z : A.HomogeneousCycle} (hz : 0 < z.degree) :
-    z.IsInJacobsonRadical :=
-  fun _ h ↦ (hz.ne' h).elim
 
 /-! ### The equivalences and the permutations -/
 

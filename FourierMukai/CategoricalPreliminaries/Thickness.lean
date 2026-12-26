@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Triangulated
-import Mathlib.CategoryTheory.Triangulated.Generators
-import Mathlib.CategoryTheory.MorphismProperty.Retract
+module
+
+public import FourierMukai.CategoricalPreliminaries.Triangulated
+public import Mathlib.CategoryTheory.Triangulated.Generators
+public import Mathlib.CategoryTheory.MorphismProperty.Retract
 
 /-!
 # Thickness of the iso-locus (Lemma 2.3(2), retract part)
@@ -73,7 +75,6 @@ small coproducts, then $\mathcal{A}_\eta$ is localizing. -/
 lemma isIso_app_of_isIso_app_biprod_left (η : Trinatural F G) (X Y : C)
     [HasBinaryBiproduct X Y] (h : IsIso (η.toNatTrans.app (X ⊞ Y))) :
     IsIso (η.toNatTrans.app X) := by
-  have : IsIso (η.toNatTrans.app (X ⊞ Y)) := h
   exact isIso_app_of_retract η.toNatTrans (BinaryBiproduct.bicone X Y).retract_left
 
 /-- The iso-locus of a trinatural transformation is stable under arbitrary
@@ -95,7 +96,7 @@ theorem isIso_of_isClassicalGenerator (η : Trinatural F G) {P : ObjectProperty 
   have htop : (⊤ : ObjectProperty C) ≤ η.isoLocus := by
     rw [← hP]
     exact (ObjectProperty.triangEnvelope_le_iff (P := P) (Q := η.isoLocus)).2 hle
-  exact fun X => htop X trivial
+  exact fun X ↦ htop X trivial
 
 end Trinatural
 

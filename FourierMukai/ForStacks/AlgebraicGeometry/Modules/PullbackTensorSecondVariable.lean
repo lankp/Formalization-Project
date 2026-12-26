@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorComparisonCommShift
+module
+
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorComparisonCommShift
 
 /-!
 # The pullback of a derived tensor product and the shifts of the second factor
@@ -21,6 +23,8 @@ shifts of `L`.
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
+
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 
@@ -42,7 +46,7 @@ def bifunctorComparisonRight (K : C) : T.obj K ⋙ F ⟶ F ⋙ T'.obj (F.obj K) 
 
 /-- The components of a comparison of bifunctors at isomorphic first arguments commute with the
 shifts at the same time. -/
-lemma commShift_bifunctorComparisonRight_of_iso {A : Type*} [AddMonoid A] [HasShift C A]
+private lemma commShift_bifunctorComparisonRight_of_iso {A : Type*} [AddMonoid A] [HasShift C A]
     [HasShift D A] [F.CommShift A] [∀ K, (T.obj K).CommShift A] [∀ K, (T'.obj K).CommShift A]
     [∀ {K K' : C} (g : K ⟶ K'), NatTrans.CommShift (T.map g) A]
     [∀ {K K' : D} (g : K ⟶ K'), NatTrans.CommShift (T'.map g) A] {K K' : C} (e : K ≅ K')

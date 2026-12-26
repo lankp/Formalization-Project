@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssoc
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssoc
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorRetract
 
 /-!
 # The unit for derived tensor products of bimodules
@@ -26,6 +28,8 @@ associativity isomorphism.
 * `CochainComplex.ExtendScalars.derivedRestrictTensorAssocIso_hom_comp_unit`: the compatibility with
   the associativity isomorphism.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -71,9 +75,10 @@ derived extension of scalars of `P` along `i₁` is computed termwise. -/
 lemma isIso_derivedBimoduleCompComparison_app_app_of_isIso {E : Type u} [CommRing E]
     {f : E →+* D} {M : CochainComplex (ModuleCat.{u} C₂) ℤ} (hM : M.KFlat) :
     IsIso (((derivedBimoduleCompComparison f i₁ i₂).app P).app M) :=
-  (((derivedRestrictTensor f i₂).mapIso (@asIso _ _ _ _ _ hP)).app _ ≪≫
-    @asIso _ _ _ _ _ (isIso_derivedRestrictTensorComparison_app_app f i₂
-      ((mapCochainComplex i₁).obj P) hM)).isIso_hom
+  have := isIso_derivedRestrictTensorComparison_app_app f i₂ ((mapCochainComplex i₁).obj P) hM
+  (((derivedRestrictTensor f i₂).mapIso (asIso ((extendScalarsComparison i₁).app P))).app _ ≪≫
+    asIso (((derivedRestrictTensorComparison f i₂).app ((mapCochainComplex i₁).obj P)).app
+      M)).isIso_hom
 
 include hP in
 lemma isIso_liftNatTrans_derivedBimoduleCompUnitComparison :
@@ -82,10 +87,10 @@ lemma isIso_liftNatTrans_derivedBimoduleCompUnitComparison :
   intro X
   obtain ⟨K, p, hK, hp⟩ :=
     OneSided.exists_kFlat_quasiIso (R := C₂) (DerivedCategory.Q.objPreimage X)
-  have : IsIso (DerivedCategory.Q.map p) := (DerivedCategory.isIso_Q_map_iff_quasiIso _ p).2 hp
+  have := isIso_derivedBimoduleCompComparison_app_app_of_isIso (f := e) (i₂ := i₂) hP hK
   have h : IsIso ((derivedBimoduleCompUnitComparison (i₁ := i₁) hμi hμe θ hδ).app K) :=
-    (@asIso _ _ _ _ _ (isIso_derivedBimoduleCompComparison_app_app_of_isIso (f := e) (i₂ := i₂) hP
-      hK) ≪≫ DerivedCategory.Q.mapIso (restrictTensorUnitIso hμi hμe θ K)).isIso_hom
+    (asIso (((derivedBimoduleCompComparison e i₁ i₂).app P).app K) ≪≫
+      DerivedCategory.Q.mapIso (restrictTensorUnitIso hμi hμe θ K)).isIso_hom
   rw [← DerivedCategory.liftNatTrans_app_Q] at h
   exact (NatTrans.isIso_app_iff_of_iso _
     (asIso (DerivedCategory.Q.map p) ≪≫ DerivedCategory.Q.objObjPreimageIso X)).mp h
@@ -93,7 +98,8 @@ lemma isIso_liftNatTrans_derivedBimoduleCompUnitComparison :
 /-- The unit isomorphism `P ⊗ᴸ_B X ≅ X`, natural in `X` in `D(C₂)`. -/
 def derivedBimoduleCompUnitIso :
     (derivedBimoduleComp e i₁ i₂).obj (DerivedCategory.Q.obj P) ≅ 𝟭 _ :=
-  @asIso _ _ _ _ _ (isIso_liftNatTrans_derivedBimoduleCompUnitComparison hμi hμe θ hδ hP)
+  haveI := isIso_liftNatTrans_derivedBimoduleCompUnitComparison hμi hμe θ hδ hP
+  asIso (DerivedCategory.liftNatTrans (derivedBimoduleCompUnitComparison hμi hμe θ hδ))
 
 /-- On a complex `M`, the unit isomorphism is the canonical morphism to `P ⊗_B M` followed by the
 unit isomorphism of complexes. -/
@@ -136,7 +142,8 @@ private lemma assoc_comp_unit_diagram {𝒟 𝒟' : Type*} [Category* 𝒟] [Cat
     ← Category.assoc A, w₂, Category.assoc, w₃]
 
 include hδ hδ' hυ in
-/-- The compatibility of the associativity with the unit, for K-flat complexes. -/
+/-- The compatibility of the associativity with a natural transformation `υ : P ⊗ᴸ_B Z ⟶ Z` which on
+K-flat complexes is the unit isomorphism of complexes, for K-flat complexes. -/
 lemma derivedRestrictTensorAssocIso_hom_comp_unit_of_kFlat
     {Q : CochainComplex (ModuleCat.{u} C₂) ℤ} (hQ : Q.KFlat)
     {M : CochainComplex (ModuleCat.{u} C) ℤ} (hM : M.KFlat) :
@@ -173,9 +180,10 @@ private lemma bifunctor_app_eq_of_iso {𝒟₁ 𝒟₂ 𝒟 : Type*} [Category* 
   rw [← cancel_epi ((F.obj X').map g.hom), (σ.app X').naturality, (τ.app X').naturality, w₁]
 
 include hδ hδ' hυ in
-/-- **The associativity and the unit.** The associativity isomorphism
-`P ⊗ᴸ_B (X ⊗ᴸ_C Y) ≅ (P ⊗ᴸ_B X) ⊗ᴸ_C Y` followed by the unit isomorphism `P ⊗ᴸ_B X ≅ X` is the unit
-isomorphism of `X ⊗ᴸ_C Y`. -/
+/-- **The associativity and the unit.** Let `υ : P ⊗ᴸ_B Z ⟶ Z` be a natural transformation which on
+a K-flat complex `M` is the comparison `P ⊗ᴸ_B M ⟶ P ⊗_B M` followed by the unit isomorphism of
+complexes.  The associativity isomorphism `P ⊗ᴸ_B (X ⊗ᴸ_C Y) ≅ (P ⊗ᴸ_B X) ⊗ᴸ_C Y` followed by the
+unit isomorphism `P ⊗ᴸ_B X ≅ X` is `υ` at `X ⊗ᴸ_C Y`. -/
 theorem derivedRestrictTensorAssocIso_hom_comp_unit (X : DerivedCategory (ModuleCat.{u} C₂))
     (Y : DerivedCategory (ModuleCat.{u} C)) :
     (((derivedRestrictTensorAssocIso hsq ha hj ha').hom.app (DerivedCategory.Q.obj P)).app X).app

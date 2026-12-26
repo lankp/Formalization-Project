@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Curves.Models.PlaneCurveModel
+module
+
+public import StacksFrontier.AlgebraicGeometry.Curves.Models.PlaneCurveModel
 
 /-!
 # Charts of a plane curve over a Noetherian ring
@@ -33,7 +35,7 @@ the ideal `(F)` saturated.
 * [Stacks Project, Tag 0BXK](https://stacks.math.columbia.edu/tag/0BXK)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry MvPolynomial
 open AlgebraicGeometry.ProjectiveSpectrum.Proj (idealOfClosedSubscheme)

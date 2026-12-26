@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.OpenImmersion
+module
+
+public import Mathlib.AlgebraicGeometry.OpenImmersion
 
 /-!
 # The local rings of an affine open subscheme
@@ -18,6 +20,8 @@ import Mathlib.AlgebraicGeometry.OpenImmersion
 
 open immersion, stalk, localization
 -/
+
+public section
 
 universe u
 

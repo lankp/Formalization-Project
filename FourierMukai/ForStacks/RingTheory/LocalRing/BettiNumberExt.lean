@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
-import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalResolution
+module
+
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
+public import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalResolution
 
 /-!
 # Betti numbers and the length of Ext into the residue field
@@ -24,6 +26,8 @@ $R$-module $\operatorname{Ext}^n_R(M, \kappa)$ has length the $n$-th Betti numbe
 
 local ring, Betti number, Ext, minimal free resolution
 -/
+
+public section
 
 universe u
 

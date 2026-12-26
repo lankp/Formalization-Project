@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssocShift
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
-import FourierMukai.ForStacks.Homology.KFlat.NatTransCommShift
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorAssocShift
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
+public import FourierMukai.ForStacks.Homology.KFlat.NatTransCommShift
 
 /-!
 # Associativity of the derived tensor product with an extension of scalars
@@ -29,6 +31,8 @@ by its value on K-flat complexes `Y`.
 * `CochainComplex.ExtendScalars.instCommShiftDerivedExtendRestrictTensorIsoHom`: it commutes with
   the shifts of `Y`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -151,10 +155,14 @@ def derivedExtendRestrictTensorKFlatIso (ha : a.Flat) :
         (totalDerivedExtensionScalars.{u, u, u} f).functor ≅
       Qᶠ C ⋙ (totalDerivedExtensionScalars.{u, u, u} g).functor ⋙
         (derivedRestrictTensor b i).flip.obj (DerivedCategory.Q.obj M) :=
-  @asIso _ _ _ _ _ (isIso_whiskerLeft_derivedExtendRestrictTensorToComplex f j hM ha) ≪≫
+  haveI := isIso_whiskerLeft_derivedExtendRestrictTensorToComplex f j hM ha
+  haveI := isIso_whiskerLeft_derivedBimoduleCompToComplex g b i hM
+  (asIso (Functor.whiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
+      (derivedExtendRestrictTensorToComplex f a j M)) :) ≪≫
     Functor.isoWhiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
       (Functor.isoWhiskerRight (extendRestrictTensorNatIso hsq h M) DerivedCategory.Q) ≪≫
-    (@asIso _ _ _ _ _ (isIso_whiskerLeft_derivedBimoduleCompToComplex g b i hM)).symm
+    (asIso (Functor.whiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
+      (derivedBimoduleCompToComplex b g i M)) :).symm
 
 /-- The diagram chase in the proof of `derivedExtendRestrictTensorIso_comparison`. -/
 private lemma derivedExtendRestrictTensorKFlatIso_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z W : 𝒟}
@@ -186,12 +194,16 @@ theorem derivedExtendRestrictTensorIso_comparison (ha : a.Flat)
     congrArg (fun τ ↦ NatTrans.app τ ⟨Y, hY⟩)
       ((Localization.fullyFaithfulWhiskeringLeft (Qᶠ C) (kFlatComplexQuasiIso _) _).map_preimage
         (derivedExtendRestrictTensorKFlatIso hsq h hM ha).hom)
+  have := isIso_whiskerLeft_derivedExtendRestrictTensorToComplex f j hM ha
+  have := isIso_whiskerLeft_derivedBimoduleCompToComplex g b i hM
   rw [h₁]
   exact congrArg (fun τ ↦ NatTrans.app τ ⟨Y, hY⟩) (derivedExtendRestrictTensorKFlatIso_diagram
-    (@asIso _ _ _ _ _ (isIso_whiskerLeft_derivedExtendRestrictTensorToComplex f j hM ha))
+    (asIso (Functor.whiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
+      (derivedExtendRestrictTensorToComplex f a j M)) :)
     (Functor.isoWhiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
       (Functor.isoWhiskerRight (extendRestrictTensorNatIso hsq h M) DerivedCategory.Q))
-    (@asIso _ _ _ _ _ (isIso_whiskerLeft_derivedBimoduleCompToComplex g b i hM)))
+    (asIso (Functor.whiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
+      (derivedBimoduleCompToComplex b g i M)) :))
 
 /-! ### Shifts -/
 

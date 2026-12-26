@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.RelativelyPerfect.QuasicoherentBound
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionCanonical
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
+module
+
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.RelativelyPerfect.QuasicoherentBound
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionCanonical
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
 
 /-!
 # Morphisms of finite tor-dimension and relatively perfect complexes
@@ -29,15 +31,17 @@ The definition is in `FourierMukai/RelativelyPerfect/Defs.lean`.
 ## Implementation notes
 
 The condition is `𝓗^j(Lf^*M) ≅ 0`, that is `𝓗^j(𝒪_Y ⊗^L Lf^*M) ≅ 0`.  The bound is global.
-AxiomMath's `AlgebraicGeometry.Space.HasFiniteTorDimension` is a different, étale-local notion and
-is not used here.
+AxiomMath's `AlgebraicGeometry.Space.HasFiniteTorDimension` is defined on étale charts and is not
+used here; the two agree for quasi-compact quasi-separated spaces
+(`hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension` in
+`FourierMukai/RelativelyPerfect/FiniteTorDimensionComparison.lean`).
 
 ## References
 
 * [GL26] Remark 4.2 (4), Proposition 3.12
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -60,7 +64,7 @@ theorem isRelativelyPerfect_structureDerived_iff (f : Y ⟶ X) :
   have hO : Dqc Y (structureDerived Y) :=
     qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2)
   rw [isRelativelyPerfect_iff_exists_bounds f hO, HasGlobalFiniteTorDimension]
-  refine exists₂_congr fun a b => forall₂_congr fun M _ => forall₂_congr fun j _ => ?_
+  refine exists₂_congr fun a b ↦ forall₂_congr fun M _ ↦ forall₂_congr fun j _ ↦ ?_
   exact ((DerivedCategory.homologyFunctor _ j).mapIso
     (RelativelyQuasiPerfect.leftUnitIso _)).isZero_iff
 
@@ -87,18 +91,18 @@ theorem hasGlobalFiniteTorDimension_tfae (f : Y ⟶ X) (hYqc : IsQuasiCompactSpa
     [HasGlobalFiniteTorDimension f, IsRelativelyPerfect f (structureDerived Y),
       ∀ P : D B S hS Y, Perf Y P → IsRelativelyPerfect f P].TFAE := by
   tfae_have 1 ↔ 2 := (isRelativelyPerfect_structureDerived_iff f).symm
-  tfae_have 2 → 3 := fun h P hP => by
+  tfae_have 2 → 3 := fun h P hP ↦ by
     obtain ⟨hPq, hPb⟩ := Perfectness.hasFiniteFlatDimension_of_perf hYqc hP
-    refine ⟨hPq, fun A hA => hPb _ ?_⟩
+    refine ⟨hPq, fun A hA ↦ hPb _ ?_⟩
     exact Perfectness.dbqc_of_iso (RelativelyQuasiPerfect.leftUnitIso _) (h.2 A hA)
-  tfae_have 3 → 2 := fun h => h _ (isPerfect_unit Y)
+  tfae_have 3 → 2 := fun h ↦ h _ (isPerfect_unit Y)
   tfae_finish
 
 /-- The identity of an algebraic space has finite tor-dimension: `L(𝟙 X)^* ≅ 𝟭`, and a module in
 degree `0` has its cohomology in degree `0`. -/
 theorem hasGlobalFiniteTorDimension_id (X : AlgebraicSpaces B S hS) :
     HasGlobalFiniteTorDimension (𝟙 X) := by
-  refine ⟨0, 0, fun M _ j hj => ?_⟩
+  refine ⟨0, 0, fun M _ j hj ↦ ?_⟩
   refine ((DerivedCategory.homologyFunctor _ j).mapIso
     ((smallEtaleDerivedModulePullbackIdIso B S hS X).app _)).isZero_iff.2 ?_
   rw [Set.mem_Icc, not_and_or, not_le, not_le] at hj

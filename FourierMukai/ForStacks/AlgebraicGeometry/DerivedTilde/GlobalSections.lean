@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.DerivedGlobalSectionsLinear
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceStandard
-import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.SchemeCoherentDerivedHom
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentAffineCase
+module
+
+public import StacksFrontier.AlgebraicGeometry.DerivedGlobalSectionsLinear
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceStandard
+public import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.SchemeCoherentDerivedHom
+public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentAffineCase
 
 /-!
 # Derived global sections and derived sheafification on an affine scheme
@@ -44,6 +46,8 @@ stated.
 
 * [Stacks, Tags 06Z0, 066E]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

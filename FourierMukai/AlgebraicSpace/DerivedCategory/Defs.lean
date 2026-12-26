@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.LimitPerfectObjects
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedCategory
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.LimitPerfectObjects
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedCategory
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
 
 /-!
 # The definitions on the derived category of an algebraic space
@@ -47,7 +49,7 @@ import this file.
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -64,32 +66,37 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- `D(X) = D(𝒪_X)`: the unbounded derived category of `𝒪_X`-modules on the small étale
 site of the algebraic space `X` (GL26 §2.2, `sec:prelim_stacks_categories`), in
-AxiomMath's canonical model (`AXIOMMATH_MAP.md`, A.0). -/
+AxiomMath's canonical model (`results/AXIOMMATH_MAP.md`, A.0).  An abbreviation, so that the
+triangulated structure of a derived category, its shift and its homology functors apply. -/
 abbrev D (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
   DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
 
 variable {B S hS}
 
 /-- Quasi-coherence of a module on the small étale site of `X` (Stacks 03DL(6), as
-AxiomMath's `SheafOfModules.isQuasicoherentOnSite` at the scheme universe). -/
+AxiomMath's `SheafOfModules.isQuasicoherentOnSite` at the scheme universe).  An abbreviation, so
+that the closure properties of the quasi-coherent modules, those of a weak Serre class, apply. -/
 abbrev qcoh (X : AlgebraicSpaces B S hS) :
     ObjectProperty (Space.Modules.{u, u} B S hS X.1 X.2) :=
   SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
 
 /-- Coherence of a module on the small étale site of `X`: quasi-coherent and coherent in
-the sense of Stacks 03DL(8).  This is the body of AxiomMath's `Space.IsCoherent`
-(Stacks 07UA), whose module is outside the `FourierMukaiSpaces` import list. -/
+the sense of Stacks 03DL(8).  These are the two fields of AxiomMath's class
+`AlgebraicGeometry.Space.IsCoherent` (Stacks 07UA). -/
 def coh (X : AlgebraicSpaces B S hS) : ObjectProperty (Space.Modules.{u, u} B S hS X.1 X.2) :=
-  fun M => SheafOfModules.IsQuasicoherentOnSite M ∧ SheafOfModules.IsCoherentOnSite M
+  fun M ↦ SheafOfModules.IsQuasicoherentOnSite M ∧ SheafOfModules.IsCoherentOnSite M
 
 /-- **`D_qc(X)`** (GL26 §2.2, `sec:prelim_stacks_categories`): the objects of `D(𝒪_X)`
 all of whose cohomology sheaves are quasi-coherent.  Definitionally AxiomMath's
-`QcohDerived B S hS X` (Stacks 071X). -/
+`QcohDerived B S hS X` (Stacks 071X).  An abbreviation, so that the closure under shifts and cones
+of the complexes with cohomology in a weak Serre class applies. -/
 abbrev Dqc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   DerivedCategoryB.derivedCategoryB (qcoh X)
 
-/-- **`D^b_qc(X)`**: cohomologically bounded objects of `D_qc(X)`. -/
+/-- **`D^b_qc(X)`**: cohomologically bounded objects of `D_qc(X)`.  An abbreviation, so that the
+closure under shifts and cones of the bounded complexes with cohomology in a weak Serre class
+applies. -/
 abbrev Dbqc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   DerivedCategoryB.derivedCategoryBBounded (qcoh X)
 
@@ -109,15 +116,16 @@ abbrev DminusCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
 /-- **Pseudo-coherence** (Stacks 08FT) of an object of `D(𝒪_X)`, AxiomMath's
 `RingedSite.IsPseudoCoherent` on the small étale ringed site. -/
 def IsPseudoCoherent (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  fun E => (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E
+  fun E ↦ (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E
 
 /-- **`D^b_coh(X)`** (GL26 §2.2): the bounded pseudo-coherent objects of `D_qc(X)`.  For Noetherian
 `X` it is also `D^b_qc(X) ∩ D^-_coh(X)` (Stacks 08IK). -/
 def DbCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  fun E => Dbqc X E ∧ IsPseudoCoherent X E
+  fun E ↦ Dbqc X E ∧ IsPseudoCoherent X E
 
 /-- **`Perf(X)`** (GL26 §2.2, Stacks 08G5): the perfect objects of `D(𝒪_X)`, AxiomMath's
-`perfectProperty`. -/
+`perfectProperty`.  An abbreviation, so that the closure of the perfect complexes under shifts and
+cones applies. -/
 abbrev Perf (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   perfectProperty B S hS X
 
@@ -135,7 +143,7 @@ supported on `T ⊆ |X|`.  The property is defined for every `T`; in GL26 `T` is
 quasi-compact complement. -/
 def DqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     ObjectProperty (D B S hS X) :=
-  fun E => Dqc X E ∧ Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E
+  fun E ↦ Dqc X E ∧ Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E
 
 end Categories
 
@@ -146,12 +154,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`Lf^*`** (GL26 `sec:prelim_stacks_functors`): the derived pullback
 `D(Y) ⥤ D(X)` along `f : X ⟶ Y`, AxiomMath's `smallEtaleDerivedModulePullback` (Stacks
-06YY for the morphism of small étale ringed topoi of 03G8). -/
+06YY for the morphism of small étale ringed topoi of 03G8).  An abbreviation, so that the exactness,
+the shift and the additivity of AxiomMath's functor apply. -/
 abbrev pull (f : X ⟶ Y) : D B S hS Y ⥤ D B S hS X :=
   smallEtaleDerivedModulePullback B S hS f
 
 /-- **`Rf_*`** (GL26 `sec:prelim_stacks_functors`): the derived direct image
-`D(X) ⥤ D(Y)` along `f : X ⟶ Y`, AxiomMath's `smallEtaleDerivedModulePushforward`. -/
+`D(X) ⥤ D(Y)` along `f : X ⟶ Y`, AxiomMath's `smallEtaleDerivedModulePushforward`.  An abbreviation,
+so that the exactness, the shift and the additivity of AxiomMath's functor apply. -/
 abbrev push (f : X ⟶ Y) : D B S hS X ⥤ D B S hS Y :=
   smallEtaleDerivedModulePushforward B S hS f
 
@@ -160,11 +170,13 @@ def pullPushAdj (f : X ⟶ Y) : pull f ⊣ push f :=
   smallEtaleDerivedAdjunction B S hS f
 
 /-- **`⊗^L`** on `D(X)` (GL26 `sec:prelim_stacks_functors`, Stacks 06YU): AxiomMath's
-`smallEtaleDerivedTensor`; `((tensor X).obj E).obj F = E ⊗^L F`. -/
+`smallEtaleDerivedTensor`; `((tensor X).obj E).obj F = E ⊗^L F`.  An abbreviation: it is the
+notation of the statements for AxiomMath's functor. -/
 abbrev tensor (X : AlgebraicSpaces B S hS) : D B S hS X ⥤ D B S hS X ⥤ D B S hS X :=
   smallEtaleDerivedTensor B S hS X
 
-/-- `E ⊗^L F`. -/
+/-- `E ⊗^L F`.  An abbreviation, so that morphisms induced by isomorphisms of `E` or of `F` are
+isomorphisms. -/
 abbrev tensorObj {X : AlgebraicSpaces B S hS} (E F : D B S hS X) : D B S hS X :=
   ((tensor X).obj E).obj F
 
@@ -182,7 +194,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **`D^b_{coh,Z}(X)`** (GL26 §2.2): the objects of `D^b_coh(X)` supported on `Z ⊆ |X|`. -/
 def DbCohSupported (X : AlgebraicSpaces B S hS) (Z : Set (Pts X)) :
     ObjectProperty (D B S hS X) :=
-  fun E => DbCoh X E ∧ supp X E ⊆ Z
+  fun E ↦ DbCoh X E ∧ supp X E ⊆ Z
 
 end FourierMukai.AlgebraicSpace
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Order.WellFounded.ExistsForall
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFree
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SurjectiveQuasiIso
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForMathlib.Order.WellFounded.ExistsForall
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFree
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SurjectiveQuasiIso
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lifting morphisms out of a semi-free module through a surjective quasi-isomorphism
@@ -15,11 +17,6 @@ Let `B` be a differential graded algebra vanishing in positive (cohomological) d
 semi-free right differential graded `B`-module and `β : U ⟶ V` a surjective quasi-isomorphism.
 This file proves [Avr98, Proposition 1.3.1]: every morphism `α : F ⟶ V` lifts to a morphism
 `γ : F ⟶ U` with `γ ≫ β = α`, and two such liftings are homotopic.
-
-The proof is the one of the source.  The basis elements `e l` are treated by decreasing degree
-(increasing homological degree): the differential of `e l` is a combination of basis elements of
-larger degree, on which the lifting, respectively the homotopy, is already defined, and the
-obstruction to extending it to `e l` is a cocycle of the kernel of `β`, which is acyclic.
 
 ## Main definitions
 
@@ -30,9 +27,6 @@ obstruction to extending it to `e l` is a cocycle of the kernel of `β`, which i
 
 ## Main results
 
-* `WellFounded.exists_forall_of_forall_exists`: a family can be chosen by well-founded recursion
-  when the condition on each value depends only on the earlier values and can be met as soon as
-  the earlier values meet theirs.
 * `DifferentialGradedModule.IsSemiFree.exists_comp_eq`: [Avr98, Proposition 1.3.1], existence of
   the lifting.
 * `DifferentialGradedModule.IsSemiFree.homotopic_of_comp_eq`: [Avr98, Proposition 1.3.1],
@@ -43,10 +37,16 @@ obstruction to extending it to `e l` is a cocycle of the kernel of `β`, which i
 
 ## Implementation notes
 
+The proof is the one of the source.  The basis elements `e l` are treated by decreasing degree
+(increasing homological degree): the differential of `e l` is a combination of basis elements of
+larger degree, on which the lifting, respectively the homotopy, is already defined, and the
+obstruction to extending it to `e l` is a cocycle of the kernel of `β`, which is acyclic.
+
 The induction on the filtration `F^n` of the source is a well-founded recursion on the basis
 elements for the relation `deg l < deg l' ≤ N`, where `N` bounds the degrees of `F`: the stage
-`F^n` is spanned by the basis elements already treated.  The families of values are taken in the
-homogeneous components of `U`, so that homogeneity is part of their type.
+`F^n` is spanned by the basis elements already treated.  The families of values are chosen with
+`WellFounded.exists_forall_of_forall_exists` and taken in the homogeneous components of `U`, so that
+homogeneity is part of their type.
 
 ## References
 
@@ -56,6 +56,8 @@ homogeneous components of `U`, so that homogeneity is part of their type.
 
 differential graded module, semi-free, lifting, homotopy
 -/
+
+@[expose] public section
 
 universe u v w w'
 
@@ -140,16 +142,17 @@ theorem Hom.toFun_basisLift_eq_zero (β : U ⟶ V) {g : Λ → U.M} {x : F.M}
   exact basisLift_congr hb h
 
 include he in
-/-- If the map `T` prescribed by a family `g` of elements of the degrees of the basis commutes
-with the differentials on the basis elements occurring in `d x`, then `T (d x)` is a cocycle. -/
-theorem d_basisLift_d_eq_zero {g : Λ → U.M} (hg : ∀ l, g l ∈ U.grading (deg l)) {x : F.M}
-    (h : ∀ l, basisRepr hb (F.d x) l ≠ 0 → U.d (g l) = basisLift hb g (F.d (e l))) :
+/-- If the map `T` prescribed on a basis by a family `g` of elements of the degrees of the basis
+raised by `n` satisfies $\partial T=(-1)^nT\partial$ on the basis elements occurring in
+`d x`, then `T (d x)` is a cocycle. -/
+theorem d_basisLift_d_eq_zero {n : ℤ} {g : Λ → U.M}
+    (hg : ∀ l, g l ∈ U.grading (deg l + n)) {x : F.M}
+    (h : ∀ l, basisRepr hb (F.d x) l ≠ 0 →
+      U.d (g l) = (n.negOnePow : ℤ) • basisLift hb g (F.d (e l))) :
     U.d (basisLift hb g (F.d x)) = 0 := by
   have hdd : F.d (F.d x) = 0 := LinearMap.congr_fun F.d_comp_d x
-  rw [d_basisLift hb he (k := 0) fun l ↦ mem_grading_congr (add_zero _).symm (hg l), hdd,
-    map_zero, smul_zero, zero_add, ← basisLift_zero hb (F.d x)]
-  exact basisLift_congr hb fun l hl ↦ by
-    rw [h l hl, Int.negOnePow_zero, Units.val_one, one_smul, sub_self]
+  rw [d_basisLift hb he hg, hdd, map_zero, smul_zero, zero_add, ← basisLift_zero hb (F.d x)]
+  exact basisLift_congr hb fun l hl ↦ by rw [h l hl, sub_self]
 
 include he in
 /-- If the map `σ` prescribed by a family `s` of elements of degrees one less than those of the
@@ -175,7 +178,7 @@ surjective quasi-isomorphism and `α : F ⟶ V` a homomorphism.  If values `g l'
 `β (g l') = α (e l')` and `d (g l') = γ (d (e l'))` are given on the basis elements `e l'` of
 degree larger than that of `e l`, where `γ` is the map prescribed by `g`, then there is such a
 value on `e l`. -/
-theorem exists_lift_basis (α : F ⟶ V) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
+private theorem exists_lift_basis (α : F ⟶ V) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) (g : ∀ l, U.grading (deg l)) (l : Λ)
     (ih : ∀ l', deg l < deg l' ∧ deg l' ≤ N → β.toFun (g l') = α.toFun (e l') ∧
       U.d (g l') = basisLift hb (fun m ↦ (g m : U.M)) (F.d (e l'))) :
@@ -192,8 +195,9 @@ theorem exists_lift_basis (α : F ⟶ V) (β : U ⟶ V) (hβ : Function.Surjecti
     (sub_mem (mem_grading_congr (add_zero _) (basisLift_mem_grading hb he (k := 0)
       (fun m ↦ mem_grading_congr (add_zero _).symm (g m).2) (F.d_mem _ _ (he l))))
       (U.d_mem _ _ hu))
-    (by rw [map_sub, d_basisLift_d_eq_zero he hb (fun m ↦ (g m).2) fun l' h ↦ (hsupp l' h).2,
-      hdd, sub_zero])
+    (by rw [map_sub, d_basisLift_d_eq_zero he hb (n := 0)
+      (fun m ↦ mem_grading_congr (add_zero _).symm (g m).2) fun l' h ↦ by
+        rw [Int.negOnePow_zero, Units.val_one, one_smul, (hsupp l' h).2], hdd, sub_zero])
     (by rw [map_sub, β.toFun_basisLift_eq hb α fun l' h ↦ (hsupp l' h).1, hαd, hβd, hβu,
       sub_self])
   exact ⟨⟨u + y, add_mem hu hy⟩, by rw [map_add, hβy, add_zero, hβu], by rw [map_add, hdy]; abel⟩
@@ -222,7 +226,7 @@ surjective quasi-isomorphism and `γ γ' : F ⟶ U` with `γ ≫ β = γ' ≫ β
 `β (s l') = 0` and `γ (e l') - γ' (e l') = d (s l') + σ (d (e l'))` are given on the basis
 elements `e l'` of degree larger than that of `e l`, where `σ` is the map prescribed by `s`, then
 there is such a value on `e l`. -/
-theorem exists_homotopy_basis (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
+private theorem exists_homotopy_basis (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) {γ γ' : F ⟶ U} (h : γ ≫ β = γ' ≫ β)
     (s : ∀ l, U.grading (deg l + -1)) (l : Λ)
     (ih : ∀ l', deg l < deg l' ∧ deg l' ≤ N → β.toFun (s l') = 0 ∧
@@ -316,19 +320,6 @@ section ClosedLift
 variable {Λ : Type w'} {F U V : DifferentialGradedModule.{u, v, w} B} {deg : Λ → ℤ}
   {e : Λ → F.M} (he : ∀ l, e l ∈ F.grading (deg l)) (hb : Function.Bijective (basisSum F e))
 
-include he in
-/-- If the map `T` prescribed on a basis by a family `g` of elements of the degrees of the basis
-raised by `n` satisfies $\partial T=(-1)^nT\partial$ on the basis elements occurring in
-`d x`, then `T (d x)` is a cocycle. -/
-theorem d_basisLift_d_eq_zero_of_forall {n : ℤ} {g : Λ → U.M}
-    (hg : ∀ l, g l ∈ U.grading (deg l + n)) {x : F.M}
-    (h : ∀ l, basisRepr hb (F.d x) l ≠ 0 →
-      U.d (g l) = (n.negOnePow : ℤ) • basisLift hb g (F.d (e l))) :
-    U.d (basisLift hb g (F.d x)) = 0 := by
-  have hdd : F.d (F.d x) = 0 := LinearMap.congr_fun F.d_comp_d x
-  rw [d_basisLift hb he hg, hdd, map_zero, smul_zero, zero_add, ← basisLift_zero hb (F.d x)]
-  exact basisLift_congr hb fun l hl ↦ by rw [h l hl, sub_self]
-
 variable (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) {N : ℤ} (hN : ∀ k : ℤ, N < k → F.grading k = ⊥)
 
 include he hB hN in
@@ -338,7 +329,7 @@ zero on the basis elements of degree `-n`, when `U` vanishes in positive degrees
 `g l'` with `β (g l') = 0` and $\partial g_{l'}=(-1)^nT(\partial e_{l'})$ are given on the
 basis elements `e l'` of degree larger than that of `e l`, where `T` is the map prescribed by
 `g`, then there is such a value on `e l`. -/
-theorem exists_closed_lift_basis (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) (β : U ⟶ V)
+private theorem exists_closed_lift_basis (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) (β : U ⟶ V)
     (hβ : Function.Surjective β.toFun) (hβq : QuasiIso ((forgetToCochainComplex B).map β))
     (n : ℤ) (w : Λ → U.M) (hw : ∀ l, deg l + n = 0 → w l ∈ U.grading 0)
     (hβw : ∀ l, deg l + n = 0 → β.toFun (w l) = 0) (g : ∀ l, U.grading (deg l + n)) (l : Λ)
@@ -357,7 +348,7 @@ theorem exists_closed_lift_basis (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥)
     obtain ⟨y, hy, hβy, hdy⟩ := β.exists_d_eq_of_surjective_of_quasiIso hβ hβq (n := deg l + n)
       (z := (n.negOnePow : ℤ) • basisLift hb (fun m ↦ (g m : U.M)) (F.d (e l)))
       (zsmul_mem (mem_grading_congr (by ring) hmem) _)
-      (by rw [map_zsmul, d_basisLift_d_eq_zero_of_forall he hb (fun m ↦ (g m).2)
+      (by rw [map_zsmul, d_basisLift_d_eq_zero he hb (fun m ↦ (g m).2)
         fun l' h ↦ (hsupp l' h).2, smul_zero])
       (by rw [map_zsmul, β.toFun_basisLift_eq_zero hb fun l' h ↦ (hsupp l' h).1, smul_zero])
     exact ⟨⟨y, hy⟩, hβy, hdy, fun h ↦ absurd h hlt.ne⟩

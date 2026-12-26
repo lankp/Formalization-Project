@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.Deviation
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureExistence
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureMinimal
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.VariableTensor
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberTor
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.Deviation
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureExistence
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureMinimal
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.VariableTensor
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberTor
 
 /-!
 # The variables of an acyclic closure and the deviations
@@ -40,6 +42,8 @@ number of its variables of degree `n` is the deviation $\varepsilon_n(R)$.
 acyclic closure, deviations, Poincaré series
 -/
 
+@[expose] public section
+
 universe u v w
 
 open CategoryTheory IsLocalRing PowerSeries TensorProduct
@@ -52,11 +56,11 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [CommRing P] [Algeb
   [Algebra R A] {𝒜 : ℕ → Submodule R A} [GradedAlgebra 𝒜] [IsStrictlyGradedComm 𝒜]
   {γ : DividedPowerStructure 𝒜} {ι : P →ₐ[R] A} (G : GradedDividedPowerPolynomial 𝒜 γ ι)
 
-/-- The rank series of $k\langle X\rangle=P\langle X\rangle\otimes k$ is
+/-- Let $R\to P$ be bijective and let there be finitely many variables in each degree.  The rank
+series of $k\langle X\rangle=P\langle X\rangle\otimes k$ is
 $\prod_xp_{|x|}(t)=\prod_hp_h(t)^{\operatorname{card}X_h}$, where $X_h$ is the set of variables of
 degree `h`, stated modulo $t^{n+1}$ for each `n`: "the coefficient of $t^n$ depends only on the
-first $n$ factors" ([Avr98, Theorem 7.1.3], proof).  It is the product of the series of the algebras
-$k\langle x\rangle$, by `rankSeries_fiber`. -/
+first $n$ factors" ([Avr98, Theorem 7.1.3], proof). -/
 theorem X_pow_dvd_rankSeries_sub (k : Type w) [Field k] [Algebra R k]
     (hP : Function.Bijective (algebraMap R P)) [∀ i, Finite (G.indices i)] (n : ℕ) :
     (X : ℤ⟦X⟧) ^ (n + 1) ∣ GradedModule.rankSeries k (fun m ↦ k ⊗[R] 𝒜 m) -
@@ -190,7 +194,7 @@ theorem finite_iff_eventually_deviation_eq_zero (hT : T.IsAcyclicClosure)
   · rintro ⟨N, hN⟩
     refine Finite.of_injective (β := Σ n : Fin N, T.polynomialIndices n)
       (fun i ↦ ⟨⟨i.1, ?_⟩, i.2⟩) ?_
-    · by_contra! hi
+    · by_contra hi
       exact ((h0 i.1).1 (hN _ (by lia))).false i.2
     · rintro ⟨n, i⟩ ⟨m, j⟩ h
       obtain rfl : n = m := congrArg (fun k : Σ n : Fin N, T.polynomialIndices n ↦ (k.1 : ℕ)) h

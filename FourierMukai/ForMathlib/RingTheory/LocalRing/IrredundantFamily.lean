@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Module.SpanRank
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-import Mathlib.RingTheory.Nakayama
+module
+
+public import FourierMukai.ForMathlib.Algebra.Module.SpanRank
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.RingTheory.Nakayama
 
 /-!
 # Completing an independent family to a minimal generating family over a local ring
@@ -26,6 +28,8 @@ $N + \mathfrak m Z$ has its coefficients in $\mathfrak m$.
 
 local ring, minimal generators, Nakayama's lemma
 -/
+
+public section
 
 namespace Submodule
 

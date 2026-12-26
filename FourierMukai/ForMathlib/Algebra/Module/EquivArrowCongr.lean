@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Module.Equiv.Basic
+module
+
+public import Mathlib.Algebra.Module.Equiv.Basic
 
 /-!
 # Transport of bilinear maps along linear equivalences
@@ -13,6 +15,8 @@ import Mathlib.Algebra.Module.Equiv.Basic
 * `LinearEquiv.apply_arrowCongr_arrowCongr_symm`: the value of the bilinear map obtained from
   `b : A' →ₗ[R] B' →ₗ[R] C'` by transport along equivalences `A ≃ A'`, `B ≃ B'`, `C ≃ C'`.
 -/
+
+public section
 
 namespace LinearEquiv
 

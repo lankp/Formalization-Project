@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.HomDimensionBound
-import FourierMukai.CompleteIntersection.SheafExtFiniteType
-import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.SymmetricAlgebraGrowth
-import FourierMukai.ForMathlib.Analysis.PolynomialGrowth
-import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.HalveGradedModule
-import StacksFrontier.AlgebraicGeometry.TwistedSheaf.Dimension
+module
+
+public import FourierMukai.CompleteIntersection.HomDimensionBound
+public import FourierMukai.CompleteIntersection.SheafExtFiniteType
+public import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.SymmetricAlgebraGrowth
+public import FourierMukai.ForMathlib.Analysis.PolynomialGrowth
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.HalveGradedModule
+public import StacksFrontier.AlgebraicGeometry.TwistedSheaf.Dimension
 
 /-!
 # Polynomial growth of the extensions of a complex supported at complete intersection points
@@ -29,6 +31,8 @@ dimensions of $\operatorname{Hom}(E, F[n])$, $n \ge 0$, have polynomial growth.
 
 * [Lan26l], Theorem 5.5 (`thm:global_growth`)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry Filter Asymptotics
 

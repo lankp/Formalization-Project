@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Biprod
-import FourierMukai.Mates.DeltaMonoidal
-import FourierMukai.RelativelyQuasiPerfect.TensorUnit
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Biprod
+public import FourierMukai.Mates.DeltaMonoidal
+public import FourierMukai.RelativelyQuasiPerfect.TensorUnit
 
 /-!
 # The internal Hom of `D_qc(X)` in its first variable
@@ -27,7 +29,7 @@ isomorphism is obtained from the corresponding one for `- ⊗^L E` by uniqueness
 * [GL26] Lemmas 2.11 (`lem:internal_hom`), 2.13 (`lem:spacey_Lipman_Hashimoto`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space

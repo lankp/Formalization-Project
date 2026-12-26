@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+public import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
+public import FourierMukai.Tags.Attribute
 
 /-!
 # LP26 Lemma 5.6: `Hom(G', G'[n]) = 0` for `n ≫ 0` on `D_{qc,S}(X)`, over algebraic spaces
@@ -20,6 +22,9 @@ compact object of `D_{qc,S}(X)`, `Hom(G', G'[n]) = 0` for `n ≫ 0`.
 * `Recollement.isCompactObject_jShriek_obj` (no geometry): in a recollement (LP26 Setup 4.1),
   `j_!` preserves compact objects, because its right adjoint `j^*` is itself a left adjoint and
   so preserves coproducts.
+* `preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj`: **GL26 Remark A.5**
+  (`rmk:stacky_recollement_compacts_preserved_by_ishriek`) for the recollement of an open immersion:
+  `i^!` preserves small coproducts and `i_*` preserves compact objects.
 * `isCompactObject_obj_of_isCompactObject_dqcZ`: **GL26 Remark A.5**
   (`rmk:stacky_recollement_compacts_preserved_by_ishriek`) in the case used here: a compact object
   of `D_{qc,S}(X)` is compact in `D_qc(X)`.  The recollement is that of GL26 Lemma A.4
@@ -31,29 +36,36 @@ compact object of `D_{qc,S}(X)`, `Hom(G', G'[n]) = 0` for `n ≫ 0`.
   `exists_hom_shift_eq_zero_of_isCompactObject_dqcZ`: **Lemma 5.6**, with the morphisms in `D(𝒪_X)`,
   resp. in `D_{qc,S}(X)`.
 
-## Proof
+## Implementation notes
+
+### Proof
 
 LP26's: `G'` is compact in `D_qc(X)` (GL26 Remark A.5,
 `isCompactObject_obj_of_isCompactObject_dqcZ`), so Lemma 5.5 (`lem:compact_ext_vanishing`,
 `exists_hom_obj_shift_eq_zero_of_isCompactObject`) applies; Stacks 09M8 enters through the proof of
 Lemma 5.5.
 
-## Rendering
+### Formal statements
 
 The closed subset is written `T` in Lean, `S` being the base scheme.  As in
 `FourierMukai/WeakApproximability/AlgebraicSpace/HomVanishing.lean`, "compact" is
-`IsCompactObject.{u}` (direct sums indexed by `Type u`) and `D_{qc,T}(X)` is `Supported.DqcZ X T`.
-
-## Implementation notes
+`IsCompactObject.{u}` (direct sums indexed by `Type u`) and `D_{qc,T}(X)` is
+`AlgebraicSpace.DqcZ X T`.
 
 The proofs use `exists_recollement_dqcZ_of_isOpenImmersion`,
 `exists_hom_obj_shift_eq_zero_of_isCompactObject`, and AxiomMath's
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range` and
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace` (the open immersion with image `|X|
 ∖ T` is quasi-compact, `isQuasiCompact_ι_compl`).
+
+## References
+
+* [GL26] Remark A.5, Lemma A.4.
+* [LP26] Lemma 5.6, Setup 4.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 09M8.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -82,7 +94,7 @@ adjoint preserves `Type w`-indexed coproducts preserves `IsCompactObject.{w}`
 theorem isCompactObject_jShriek_obj (R : Recollement DZ D DU) {M : DU}
     (hM : IsCompactObject.{w} M) : IsCompactObject.{w} (R.jShriek.obj M) := by
   have : R.jStar.Additive := Functor.IsTriangulated.instAdditive R.jStar
-  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.jStar := fun J => by
+  have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.jStar := fun J ↦ by
     have := R.jStarAdj.leftAdjoint_preservesColimits.{w, w}
     infer_instance
   exact (FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb _).2
@@ -123,7 +135,7 @@ theorem isCompactObject_dqcZ_congr {X : AlgebraicSpaces B S hS} {T₁ T₂ : Set
 `|X|`. -/
 instance isEquivalence_ι_univ (X : AlgebraicSpaces B S hS) :
     (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsEquivalence where
-  essSurj := ⟨fun E => ⟨⟨E, fun _ => Set.subset_univ _⟩, ⟨Iso.refl _⟩⟩⟩
+  essSurj := ⟨fun E ↦ ⟨⟨E, fun _ ↦ Set.subset_univ _⟩, ⟨Iso.refl _⟩⟩⟩
 
 /-- **GL26 Remark A.5** (`rmk:stacky_recollement_compacts_preserved_by_ishriek`), for a given
 open immersion: if `j : U ⟶ X` is a quasi-compact open immersion with image `|X| ∖ T`, a compact
@@ -133,15 +145,15 @@ for `j` and `W = |X|` has `D_{qc,T}(X)` as its closed part and the inclusion as 
 (GL26's `i_*`), which preserves compact objects (`Recollement.isCompactObject_jShriek_obj`);
 `D_{qc,|X|}(X) ≃ D_qc(X)`. -/
 theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
-    (hZ : B.Contains (⊤_ Scheme.{u})) {U X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {U X : AlgebraicSpaces B S hS}
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (T : Set (points B S hS X.1)) (hrange : Set.range (pointsMap B S hS U.1 j.hom) = Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') : IsCompactObject.{u} G'.obj := by
   have hset : T = Set.univ ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ := by
     rw [hrange, compl_compl, Set.univ_inter]
   obtain ⟨R, -, -, ⟨e⟩⟩ := exists_recollement_dqcZ_of_isOpenImmersion
-    hZ hXqc hXqs j hj hjqc Set.univ isClosed_univ
+    hXqc hXqs j hj hjqc Set.univ isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty)
   let G'' : DqcZ X (Set.univ ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ) :=
     ⟨G'.obj, hset ▸ G'.property⟩
@@ -150,8 +162,8 @@ theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
   have hobj : IsCompactObject.{u} (R.jShriek.obj G'').obj :=
     (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
       _).1 hG''
-  exact isCompactObject_of_iso ((ObjectProperty.fullyFaithfulι _).preimageIso (e.app G'')).symm
-    hobj
+  exact isCompactObject_of_iso
+    ((QcohDerived B S hS X).fullyFaithfulι.preimageIso (e.app G'')).symm hobj
 
 /-- **GL26 Remark A.5** (`rmk:stacky_recollement_compacts_preserved_by_ishriek`), in the case used
 in the proof of LP26 Lemma 5.6: for `X` a quasi-compact quasi-separated algebraic space and
@@ -161,17 +173,17 @@ in the proof of LP26 Lemma 5.6: for `X` a quasi-compact quasi-separated algebrai
 applies to its inclusion. -/
 @[paper GL26 "rmk:stacky_recollement_compacts_preserved_by_ishriek" "case of LP26 Lemma 5.6"]
 theorem isCompactObject_obj_of_isCompactObject_dqcZ
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (X : AlgebraicSpaces B S hS)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') : IsCompactObject.{u} G'.obj := by
   set Uo := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩ with hUo
   have hrange : Set.range (pointsMap B S hS Uo.1.toFunctor Uo.1.ι) = Tᶜ := by
     rw [hUo, ← openSubspacesOrderIso_apply B S hS X.1 X.2, OrderIso.apply_symm_apply]
   exact isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
-    hZ hXqc hXqs
+    hXqc hXqs
     (U := ⟨Uo.1.toFunctor, Uo.2.1⟩) (ObjectProperty.homMk Uo.1.ι) Uo.2.2
-    (isQuasiCompact_ι_compl hZ X hXqs T hT hTc) T hrange G' hG'
+    (isQuasiCompact_ι_compl X hXqs T hT hTc) T hrange G' hG'
 
 /-- **Remark A.5** (`rmk:stacky_recollement_compacts_preserved_by_ishriek`).  In Lemma A.4
 (`lem:spacey_recollement`): for a quasi-compact open immersion `j : U ⟶ X` and `W ⊆ |X|` closed
@@ -195,7 +207,7 @@ theorem preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj
     (∀ J : Type u, PreservesColimitsOfShape (Discrete J) R.jStar) ∧
       ∀ M, IsCompactObject.{u} M → IsCompactObject.{u} (R.jShriek.obj M) := by
   have := R.jStarAdj.leftAdjoint_preservesColimits.{u, u}
-  exact ⟨fun J => inferInstance, fun M hM => R.isCompactObject_jShriek_obj hM⟩
+  exact ⟨fun J ↦ inferInstance, fun M hM ↦ R.isCompactObject_jShriek_obj hM⟩
 
 /-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a
 quasi-compact quasi-separated algebraic space, `T ⊆ |X|` closed with quasi-compact complement
@@ -209,14 +221,14 @@ Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Ch
 $D_{\operatorname{qc},S}(X)$, then $\operatorname{Hom}(G^\prime,G^\prime[n])=0$ for $n\gg 0$. -/
 @[paper LP26 "lem:perf_vanishing"]
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (X : AlgebraicSpaces B S hS)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G'.obj.obj ⟶ G'.obj.obj⟦n⟧, f = 0 :=
-  exists_hom_obj_shift_eq_zero_of_isCompactObject hZ X hXqc hXqs G'.obj
+  exists_hom_obj_shift_eq_zero_of_isCompactObject X hXqc hXqs G'.obj
     (isCompactObject_obj_of_isCompactObject_dqcZ
-      hZ X hXqc hXqs T hT hTc G' hG')
+      X hXqc hXqs T hT hTc G' hG')
 
 /-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms and the shift of `D_{qc,T}(X)`:
 for `G'` a compact object of `D_{qc,T}(X)`, `Hom_{D_{qc,T}(X)}(G', G'[n]) = 0` for `n ≫ 0`
@@ -224,13 +236,14 @@ for `G'` a compact object of `D_{qc,T}(X)`, `Hom_{D_{qc,T}(X)}(G', G'[n]) = 0` f
 fully faithful and exact). -/
 @[paper LP26 "lem:perf_vanishing" "morphisms in D_qc,S(X)"]
 theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (X : AlgebraicSpaces B S hS)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
   obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
-    hZ X hXqc hXqs T hT hTc G' hG'
-  exact ⟨N, fun n hn f => eq_zero_of_ambient (ιZ X T) G' n (hN n hn) f⟩
+    X hXqc hXqs T hT hTc G' hG'
+  exact ⟨N, fun n hn f ↦
+    eq_zero_of_ambient (quasicoherentDerivedSupportedOnι X T) G' n (hN n hn) f⟩
 
 end FourierMukai.WeakApproximability

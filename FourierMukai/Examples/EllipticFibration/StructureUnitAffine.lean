@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.EndGlobalFunctions
-import FourierMukai.Examples.EllipticFibration.FibreExtVanishing
-import FourierMukai.Examples.EllipticFibration.StructureCone
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.UnitIso
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.HigherDirectImageAffineBase
-import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorSingleAcyclic
-import StacksFrontier.AlgebraicGeometry.Cohomology.DerivedSections
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentPushforwardQcqs
-import StacksFrontier.AlgebraicGeometry.Spaces.SingleCounitCompatibleOfAffine
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.LerayGlobalSectionsOfToposHomDerivedPullback
+module
+
+public import FourierMukai.Examples.EllipticFibration.EndGlobalFunctions
+public import FourierMukai.Examples.EllipticFibration.FibreExtVanishing
+public import FourierMukai.Examples.EllipticFibration.StructureCone
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.UnitIso
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.HigherDirectImageAffineBase
+public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorSingleAcyclic
+public import StacksFrontier.AlgebraicGeometry.Cohomology.DerivedSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentPushforwardQcqs
+public import StacksFrontier.AlgebraicGeometry.Spaces.SingleCounitCompatibleOfAffine
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.LerayGlobalSectionsOfToposHomDerivedPullback
 
 /-!
 # The unit `𝒪 ⟶ Rg_*𝒪` over an affine base
@@ -39,7 +41,7 @@ then the unit `𝒪_{U₀} ⟶ Rg_*𝒪_W` is an isomorphism.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 01XJ, 01XK, 03DW, 03DX, 03M9, 08EX.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite AlgebraicGeometry
   AlgebraicGeometry.Space

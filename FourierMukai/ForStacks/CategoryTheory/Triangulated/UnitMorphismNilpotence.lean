@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.EpiMono
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
-import Mathlib.CategoryTheory.Monoidal.Preadditive
-import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
-import FourierMukai.ForMathlib.RingTheory.Ideal.LocalizationDimensionInduction
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.TensorNilpotence
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.EpiMono
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
+public import Mathlib.CategoryTheory.Monoidal.Preadditive
+public import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
+public import FourierMukai.ForMathlib.RingTheory.Ideal.LocalizationDimensionInduction
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.TensorNilpotence
 
 /-!
 # Nilpotence of a morphism to the unit
@@ -40,6 +42,8 @@ morphism from `R` to the dual of `M`.
 
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Theorem 1.1.
 -/
+
+@[expose] public section
 
 universe u
 
@@ -203,10 +207,14 @@ def powAnnihilator [Q.Additive] (n : ℕ) (J : Ideal R) : Ideal R where
 
 variable [Q.Additive]
 
+/-- An element `r` lies in the annihilator if and only if `r` times the morphism vanishes. -/
+theorem mem_powAnnihilator {n : ℕ} {J : Ideal R} {r : R} : r ∈ powAnnihilator e h n J ↔
+    (unitPowMap h n ≫ e.inv) ≫ Q.map (r • ModuleCat.ofHom J.mkQ) = 0 :=
+  Iff.rfl
+
 theorem mem_powAnnihilator_iff {n : ℕ} {J : Ideal R} {r : R} : r ∈ powAnnihilator e h n J ↔
     (unitPowMap h n ≫ e.inv) ≫ Q.map (r • 𝟙 _) ≫ Q.map (ModuleCat.ofHom J.mkQ) = 0 := by
-  rw [← Q.map_comp, Linear.smul_comp, Category.id_comp]
-  rfl
+  rw [← Q.map_comp, Linear.smul_comp, Category.id_comp, mem_powAnnihilator]
 
 theorem le_powAnnihilator (n : ℕ) (J : Ideal R) : J ≤ powAnnihilator e h n J := fun r hr ↦ by
   have : r • ModuleCat.ofHom J.mkQ = 0 := by
@@ -215,28 +223,25 @@ theorem le_powAnnihilator (n : ℕ) (J : Ideal R) : J ≤ powAnnihilator e h n J
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
       simpa using hr
     exact this
-  change _ ≫ Q.map _ = 0
-  rw [this, Q.map_zero, comp_zero]
+  rw [mem_powAnnihilator, this, Q.map_zero, comp_zero]
 
 theorem powAnnihilator_le_succ (n : ℕ) (J : Ideal R) :
     powAnnihilator e h n J ≤ powAnnihilator e h (n + 1) J := fun r hr ↦ by
-  have hr' : (unitPowMap h n ≫ e.inv) ≫ Q.map (r • ModuleCat.ofHom J.mkQ) = 0 := hr
-  change (unitPowMap h (n + 1) ≫ e.inv) ≫ Q.map (r • ModuleCat.ofHom J.mkQ) = 0
+  rw [mem_powAnnihilator] at hr ⊢
   obtain ⟨φ, hφ⟩ := exists_unitPowMap_succ h n
-  rw [hφ, Category.assoc, Category.assoc, ← Category.assoc _ e.inv, hr', comp_zero]
+  rw [hφ, Category.assoc, Category.assoc, ← Category.assoc _ e.inv, hr, comp_zero]
 
 /-- If `s I ⊆ J`, then `s` multiplies the annihilator modulo `I` into the annihilator modulo `J`. -/
 theorem mul_mem_powAnnihilator (n : ℕ) (I J : Ideal R) (s : R) (hs : ∀ y ∈ I, s * y ∈ J) (r : R)
     (hr : r ∈ powAnnihilator e h n I) : s * r ∈ powAnnihilator e h n J := by
-  have hr' : (unitPowMap h n ≫ e.inv) ≫ Q.map (r • ModuleCat.ofHom I.mkQ) = 0 := hr
-  change (unitPowMap h n ≫ e.inv) ≫ Q.map ((s * r) • ModuleCat.ofHom J.mkQ) = 0
+  rw [mem_powAnnihilator] at hr ⊢
   have : (s * r) • ModuleCat.ofHom J.mkQ = (r • ModuleCat.ofHom I.mkQ) ≫
       ModuleCat.ofHom (Submodule.mapQ I J (s • LinearMap.id) fun y hy ↦ by
         simpa using hs y hy) := by
     rw [Linear.smul_comp, ← ModuleCat.ofHom_comp, Submodule.mapQ_mkQ, LinearMap.comp_smul,
       LinearMap.comp_id, show ModuleCat.ofHom (s • J.mkQ) = s • ModuleCat.ofHom J.mkQ from rfl,
       smul_smul, mul_comm]
-  rw [this, Q.map_comp, ← Category.assoc, hr', zero_comp]
+  rw [this, Q.map_comp, ← Category.assoc, hr, zero_comp]
 
 omit [Preadditive T] [Q.Additive] in
 /-- The factorization of the tensor power `h^{⊗ (a + b)}`, with values in `Q(R)`, through the action
@@ -440,14 +445,15 @@ theorem powAnnihilator_sup_span_le (a b : ℕ) (J : Ideal R) (r : R)
   have hg' : (unitPowMap h a ≫ e.inv) ▷ _ ≫ unitAction e (ModuleCat.of R (R ⧸ J)) =
     tensorPow M a ◁ Q.map (ModuleCat.ofHom p) ≫ g := hg
   have hs' : (unitPowMap h b ≫ e.inv) ≫
-      Q.map (s • ModuleCat.ofHom (J ⊔ Ideal.span {r}).mkQ) = 0 := hs
+      Q.map (s • ModuleCat.ofHom (J ⊔ Ideal.span {r}).mkQ) = 0 :=
+    (mem_powAnnihilator e h).1 hs
   have hp : s • ModuleCat.ofHom (J ⊔ Ideal.span {r}).mkQ =
       (s • ModuleCat.ofHom J.mkQ) ≫ ModuleCat.ofHom p := by
     rw [Linear.smul_comp]; rfl
   obtain ⟨ψ, hψ⟩ := exists_unitPowMap_add_comp_inv e h a b
-  change (unitPowMap h (a + b) ≫ e.inv) ≫ Q.map (s • ModuleCat.ofHom J.mkQ) = 0
-  rw [hψ, Category.assoc, Category.assoc, ← unitAction_naturality, tensorHom_def', Category.assoc,
-    ← whisker_exchange_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc, hg',
+  rw [mem_powAnnihilator, hψ, Category.assoc, Category.assoc, ← unitAction_naturality,
+    tensorHom_def', Category.assoc, ← whisker_exchange_assoc,
+    ← MonoidalCategory.whiskerLeft_comp_assoc, hg',
     ← MonoidalCategory.whiskerLeft_comp_assoc, Category.assoc, ← Q.map_comp, ← hp, hs',
     MonoidalPreadditive.whiskerLeft_zero, zero_comp, comp_zero]
 
@@ -470,13 +476,11 @@ theorem exists_unitPowMap_comp_map_mkQ_eq_zero [IsNoetherianRing R] (I : Ideal R
     (fun a b J r hr hreg ↦ powAnnihilator_sup_span_le t e htens hQle hQge hQ h a b J r hr hreg)
     (powAnnihilator_le_succ e h) I fun p hp hIp hle ↦ by
       obtain ⟨s, hs, h0⟩ := hI p hp hIp
-      refine hs (hle ?_)
-      change (unitPowMap h 1 ≫ e.inv) ≫ Q.map (s • ModuleCat.ofHom p.mkQ) = 0
+      refine hs (hle ((mem_powAnnihilator e h).2 ?_))
       obtain ⟨φ, hφ⟩ := exists_unitPowMap_one h
       rw [hφ, Category.assoc, Category.assoc, h0, comp_zero]
   have h1 : (1 : R) ∈ powAnnihilator e h n I := hn ▸ Submodule.mem_top
-  have h1' : (unitPowMap h n ≫ e.inv) ≫ Q.map ((1 : R) • ModuleCat.ofHom I.mkQ) = 0 := h1
-  exact ⟨n, by rwa [one_smul, Category.assoc] at h1'⟩
+  exact ⟨n, by rwa [mem_powAnnihilator, one_smul, Category.assoc] at h1⟩
 
 end Rules
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineBaseHigherDirectImageAcyclic
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineBasePushforwardInjectiveAcyclic
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
-import StacksFrontier.AlgebraicGeometry.Spaces.ChartSectionsKernel
-import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageVanishingOnCoveringChart
-import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineBaseHigherDirectImageAcyclic
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineBasePushforwardInjectiveAcyclic
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.ChartSectionsKernel
+public import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageVanishingOnCoveringChart
+public import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
 
 /-!
 # Higher direct images over an affine algebraic space
@@ -31,7 +33,7 @@ global sections of `R^q f_*F` over an affine base are `H^q(X, F)`.
 * [Stacks Project, Tag 08EX](https://stacks.math.columbia.edu/tag/08EX)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)

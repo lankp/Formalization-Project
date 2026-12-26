@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Generators
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
+module
+
+public import Mathlib.CategoryTheory.Triangulated.Generators
+public import StacksFrontier.CategoryTheory.Triangulated.Quotient
 
 /-!
 # Objects killed by an exact functor
@@ -16,7 +18,13 @@ summands, so an object finitely built from `P` is killed by every such functor t
 ## Main results
 
 * `CategoryTheory.Functor.isZero_obj_of_triangEnvelope_singleton`.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 05RC.
 -/
+
+public section
 
 namespace CategoryTheory.Functor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurelyInseparable
-import StacksFrontier.AlgebraicGeometry.Variety.Smooth.GeometricallyRegularNormal
+module
+
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurelyInseparable
+public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.GeometricallyRegularNormal
 
 /-!
 # Smooth is geometrically regular
@@ -23,6 +25,8 @@ A scheme locally of finite type over a field is smooth if and only if it is geom
 * [Stacks Project, Tag 038X](https://stacks.math.columbia.edu/tag/038X)
 * [Stacks Project, Tag 056T](https://stacks.math.columbia.edu/tag/056T)
 -/
+
+public section
 
 universe u
 

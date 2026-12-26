@@ -3,16 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.Permanence
-import FourierMukai.Duality.ProperOverField
-import FourierMukai.Duality.SerreFunctorHom
-import FourierMukai.ForMathlib.CategoryTheory.Linear.SerreTrace
-import FourierMukai.Reflexivity.RelativeDualizingBounded
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatOverFieldTarget
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedTensorClosed
-import StacksFrontier.RingTheory.LocalCohomology.ArtinianOverLocalRing
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.Duality.ProperOverField
+public import FourierMukai.Duality.SerreFunctorHom
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.SerreTrace
+public import FourierMukai.Reflexivity.RelativeDualizingBounded
+public import FourierMukai.SingularityCategory.Defs
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatOverFieldTarget
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedTensorClosed
+public import StacksFrontier.RingTheory.LocalCohomology.ArtinianOverLocalRing
 
 /-!
 # Serre duality for perfect complexes, and equivalences
@@ -41,7 +44,7 @@ satisfies $F(P \otimes^{\mathbf{L}} \omega_1) \cong F(P) \otimes^{\mathbf{L}} \o
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 001P, 08J9, 08JJ.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -56,6 +59,7 @@ namespace FourierMukai.Duality
 
 open FourierMukai.IntegralTransform
 open FourierMukai.AlgebraicSpace
+open FourierMukai.SingularityCategory (perfDbCoh)
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -141,17 +145,18 @@ theorem homLinearEquivSheafHomTensor_symm_apply (P Q M : D B S hS X) (hP : Perf 
 
 end Linear
 
-/-- The perfect complexes in $D^b_{\operatorname{coh}}(X)$. -/
-abbrev perfDbCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (DbCoh X).FullSubcategory :=
-  (Perf X).inverseImage (DbCoh X).ι
-
 /-- The functor $P \mapsto P \otimes^{\mathbf{L}} \omega$ from perfect complexes to
 $D^b_{\operatorname{coh}}(X)$, for $\omega \in D^b_{\operatorname{coh}}(X)$ and `X`
 quasi-compact. -/
-abbrev perfTensor (hX : IsQuasiCompactSpace B S hS X.1) {ω : D B S hS X} (hω : DbCoh X ω) :
+def perfTensor (hX : IsQuasiCompactSpace B S hS X.1) {ω : D B S hS X} (hω : DbCoh X ω) :
     (perfDbCoh X).FullSubcategory ⥤ (DbCoh X).FullSubcategory :=
   (DbCoh X).lift ((perfDbCoh X).ι ⋙ (DbCoh X).ι ⋙ (tensor X).flip.obj ω)
     fun P ↦ dbCoh_tensorObj_of_perf hX P.property hω
+
+@[simp]
+theorem perfTensor_obj_obj (hX : IsQuasiCompactSpace B S hS X.1) {ω : D B S hS X}
+    (hω : DbCoh X ω) (P : (perfDbCoh X).FullSubcategory) :
+    ((perfTensor hX hω).obj P).obj = tensorObj P.obj.obj ω := rfl
 
 section Trace
 
@@ -267,16 +272,16 @@ $D^b_{\operatorname{coh}}(X)$ ([GL26, Example 8.4]). -/
 theorem dbCoh_upperShriek_fieldSpace {f : X ⟶ AlgebraicSpace.fieldSpace hS hk σ}
     (hf : IsProperHom f)
     (c : Compactification f) :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
-    IsNoetherianSpace B.contains_terminal X ∧
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+    IsNoetherianSpace X ∧
       DbCoh X ((upperShriek c hk'.1 hk'.2.1).obj
         (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj := by
   intro hk'
-  have hX : IsNoetherianSpace B.contains_terminal X :=
+  have hX : IsNoetherianSpace X :=
     isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2
       (AlgebraicSpace.fieldSpace hS hk σ).2 f.hom hf.2.1
         (isQuasiSeparated_of_isSeparated B S hS hf.1) hk'
-  exact ⟨hX, Reflexivity.dbCoh_upperShriek_structureQcObj_of_isFlatHom B.contains_terminal hX hk' hf
+  exact ⟨hX, Reflexivity.dbCoh_upperShriek_structureQcObj_of_isFlatHom hX hk' hf
     (isFlat_to_field B S hS X.2 (Iso.refl _) f.hom) c⟩
 
 /-- **Serre duality for perfect complexes.**  Let `f : X ⟶ Spec k` be proper and
@@ -341,7 +346,7 @@ theorem nonempty_obj_tensorObj_upperShriek_iso (hf₁ : IsProperHom f₁) (hf₂
     (hperf : ∀ P : (DbCoh Y₁).FullSubcategory, Perf Y₁ P.obj → Perf Y₂ (F.obj P).obj)
     (P : (DbCoh Y₁).FullSubcategory) (hP : Perf Y₁ P.obj) :
     let h₁ := dbCoh_upperShriek_fieldSpace hf₁ c₁
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     Nonempty ((F.obj ⟨tensorObj P.obj ((upperShriek c₁ hk'.1 hk'.2.1).obj
         (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj, dbCoh_tensorObj_of_perf h₁.1.1 hP
           h₁.2⟩).obj ≅

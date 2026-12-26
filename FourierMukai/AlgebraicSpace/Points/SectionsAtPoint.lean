@@ -3,12 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.AffineSupport
-import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-import FourierMukai.BaseChange.BoundedCoherent.Converse
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.HomAcyclic
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFieldSpectrum
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.AffineSupport
+public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+public import FourierMukai.BaseChange.BoundedCoherent.Converse
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.HomAcyclic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFieldSpectrum
 
 /-!
 # Sections of complexes supported at a closed point
@@ -30,7 +33,7 @@ bounded complex with coherent cohomology supported at `x` is that of its cohomol
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 03JX, 0H1R, 0H1U.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -50,12 +53,12 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 6000] hasInjectiveResolutions_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-- A closed point `x` of a Noetherian algebraic space is the point set of an affine closed
 subspace: the residual space at `x`, which is the spectrum of a field and whose inclusion is a
 closed immersion (AxiomMath's Stacks 03JX, 0H1R and 0H1U). -/
-theorem exists_closedSubspace_isAffineSpace_range_eq_singleton (hX : IsNoetherianSpace hZ X)
+theorem exists_closedSubspace_isAffineSpace_range_eq_singleton (hX : IsNoetherianSpace X)
     {x : Pts X} (hx : IsClosedPt x) : ∃ Z : ClosedSubspaces B S hS X.1,
       IsAffineSpace B S hS Z.1.toFunctor ∧
         Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) = {x} := by
@@ -66,7 +69,7 @@ theorem exists_closedSubspace_isAffineSpace_range_eq_singleton (hX : IsNoetheria
     (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX.2.1) x r hr
   have : Mono r := hr.2.1
   refine ⟨closedSubspaceOfIsClosedImmersion B S hS i hrc, ?_, ?_⟩
-  · exact ⟨k.siteObject B S hS Z, inferInstanceAs (IsAffine (Spec (.of k.carrier))),
+  · exact ⟨k.siteObject B S hS Z, isAffine_toScheme_obj_siteObject B S hS k,
       ⟨(asIso (Subfunctor.toRange r)).symm ≪≫ (asIso (fieldMorphism B S hS Z k)).symm⟩⟩
   · rw [← range_ptsMap_eq_range_closedSubspaceOfIsClosedImmersion i hrc]
     exact range_pointsMap_of_isResidualSpaceAt B S hS r hr
@@ -75,7 +78,7 @@ theorem exists_closedSubspace_isAffineSpace_range_eq_singleton (hX : IsNoetheria
 proof of Lemma 4.1).  Let `M` be a coherent sheaf on a Noetherian algebraic space `X` with
 `Supp(M) ⊆ {x}` for a closed point `x`.  Then `H^j(X, M) = 0` for `j > 0`, and `Γ(X, M) ≠ 0` if
 `M ≠ 0`. -/
-theorem isZero_rightDerived_and_not_isZero_globalSections (hX : IsNoetherianSpace hZ X)
+theorem isZero_rightDerived_and_not_isZero_globalSections (hX : IsNoetherianSpace X)
     {x : Pts X} (hx : IsClosedPt x) {M : Space.Modules.{u, u} B S hS X.1 X.2}
     (hM : IsCoherent B S hS X.1 X.2 M)
     (hMx : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆ {x}) :
@@ -90,11 +93,11 @@ theorem isZero_rightDerived_and_not_isZero_globalSections (hX : IsNoetherianSpac
 proof of Lemma 4.1).  Let `C` be a bounded complex with coherent cohomology on a Noetherian
 algebraic space `X` with `Supp(C) ⊆ {x}` for a closed point `x`.  Then
 `H^j(X, C) ≅ Γ(X, H^j(C))` for every `j`, where `H^j(X, C)` is the group `Hom(O_X, C[j])`. -/
-theorem nonempty_hom_structureObj_shift_equiv (hX : IsNoetherianSpace hZ X)
+theorem nonempty_hom_structureObj_shift_equiv (hX : IsNoetherianSpace X)
     {x : Pts X} (hx : IsClosedPt x) {C : D B S hS X} (hC : DbCohSupported X {x} C) (j : ℤ) :
     Nonempty ((structureObj X ⟶ C⟦j⟧) ≃+ (globalSectionsAb B S hS X).obj
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj C)) := by
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hcoh⟩ := (dbCoh_iff_of_isNoetherian hZ hX C).1 hC.1
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hcoh⟩ := (dbCoh_iff_of_isNoetherian hX C).1 hC.1
   have : C.IsGE a := (C.isGE_iff a).2 ha
   have : C.IsLE b := (C.isLE_iff b).2 hb
   obtain ⟨e⟩ := DerivedCategory.nonempty_hom_shift_equiv

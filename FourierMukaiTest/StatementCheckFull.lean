@@ -234,9 +234,9 @@ separate from the `--spaces` check.
 #check @FourierMukai.Duality.qcqs_compactification_space
 #check @FourierMukai.Duality.nonempty_rhoData
 #check @FourierMukai.AlgebraicSpace.dplusCoh_pull_of_isFlat
-#check @FourierMukai.AlgebraicSpace.dbCohH_pull_of_isFlat
+#check @FourierMukai.AlgebraicSpace.derivedCategoryBBounded_coh_pull_of_isFlat
 #check @FourierMukai.AlgebraicSpace.dplusCoh_of_pull_chart
-#check @FourierMukai.AlgebraicSpace.dbCohH_of_pull_chart
+#check @FourierMukai.AlgebraicSpace.derivedCategoryBBounded_coh_of_pull_chart
 #check @FourierMukai.BaseChange.isRelPerfOver_of_faithfullyFlat_baseChangeKernel
 #check @FourierMukai.BaseChange.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom
 #check @FourierMukai.BaseChange.isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres
@@ -680,9 +680,9 @@ separate from the `--spaces` check.
 #print axioms FourierMukai.Duality.qcqs_compactification_space
 #print axioms FourierMukai.Duality.nonempty_rhoData
 #print axioms FourierMukai.AlgebraicSpace.dplusCoh_pull_of_isFlat
-#print axioms FourierMukai.AlgebraicSpace.dbCohH_pull_of_isFlat
+#print axioms FourierMukai.AlgebraicSpace.derivedCategoryBBounded_coh_pull_of_isFlat
 #print axioms FourierMukai.AlgebraicSpace.dplusCoh_of_pull_chart
-#print axioms FourierMukai.AlgebraicSpace.dbCohH_of_pull_chart
+#print axioms FourierMukai.AlgebraicSpace.derivedCategoryBBounded_coh_of_pull_chart
 #print axioms FourierMukai.BaseChange.isRelPerfOver_of_faithfullyFlat_baseChangeKernel
 #print axioms FourierMukai.BaseChange.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom
 #print axioms FourierMukai.BaseChange.isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres

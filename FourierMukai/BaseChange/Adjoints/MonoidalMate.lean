@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
-import Mathlib.CategoryTheory.Adjunction.Mates
-import StacksFrontier.CategoryTheory.Monoidal.ConjugateMonoidal
+module
+
+public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import StacksFrontier.CategoryTheory.Monoidal.ConjugateMonoidal
 
 /-!
 # Mates of monoidal transformations are monoidal (doctrinal adjunction)
@@ -39,9 +41,9 @@ composition isomorphism `d_{f,g}` of `(-)^*`, the composition isomorphism of `R(
   with the counits `η`, hence monoidal.  (AxiomMath's `isMonoidal_of_η_of_δ` asks for both; the
   composition isomorphisms of derived pullback are only known to be compatible with `δ`, Stacks
   07A4 with 0D6D.)
-
-Mathlib, and AxiomMath's `CategoryTheory.NatTrans.isMonoidal_of_η_of_δ`.
 -/
+
+public section
 
 open CategoryTheory MonoidalCategory Functor Functor.LaxMonoidal Functor.OplaxMonoidal
 
@@ -72,7 +74,6 @@ followed by the counit, is `η : L 𝟙 ⟶ 𝟙`. -/
 theorem map_rightAdjointLaxMonoidal_ε_comp_counit :
     letI := adj.rightAdjointLaxMonoidal
     L.map (ε R) ≫ adj.counit.app (𝟙_ D) = η L := by
-  let := adj.rightAdjointLaxMonoidal
   rw [Adjunction.rightAdjointLaxMonoidal_ε]
   simp [Adjunction.homEquiv_unit]
 
@@ -101,7 +102,7 @@ theorem app_unit_comp_η_of_δ (σ : F₁ ⟶ F₂) [IsIso (σ.app (𝟙_ C))]
       whisker_exchange_assoc, leftUnitor_naturality, left_unitality_hom_assoc,
       ← NatTrans.naturality_assoc]
     simp
-  have key2 := congrArg (fun t => t ≫ 𝟙_ D ◁ η F₁) key
+  have key2 := congrArg (fun t ↦ t ≫ 𝟙_ D ◁ η F₁) key
   simp only [← whisker_exchange] at key2
   rw [← whiskerRight_iff]
   exact (cancel_epi _).1 key2
@@ -118,6 +119,23 @@ end StrongMonoidal
 variable {L₁ : C ⥤ D} {R₁ : D ⥤ C} {L₂ : C' ⥤ D'} {R₂ : D' ⥤ C'} {G : C ⥤ C'} {H : D ⥤ D'}
   (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) [L₁.Monoidal] [L₂.Monoidal] [G.Monoidal] [H.Monoidal]
 
+/-- The unit axiom of a monoidal transformation `α : G ⋙ L₂ ⟶ L₁ ⋙ H`, with the unit of `L₂` on
+the other side. -/
+private theorem map_ε_comp_app_unit (α : G ⋙ L₂ ⟶ L₁ ⋙ H) [NatTrans.IsMonoidal α] :
+    L₂.map (ε G) ≫ α.app (𝟙_ C) = η L₂ ≫ ε H ≫ H.map (ε L₁) := by
+  have hα := NatTrans.IsMonoidal.unit (τ := α)
+  simp only [LaxMonoidal.comp_ε, Category.assoc] at hα
+  rw [← hα, Monoidal.η_ε_assoc]
+
+/-- The tensor axiom of a monoidal transformation `α : G ⋙ L₂ ⟶ L₁ ⋙ H`, with the tensorator of
+`L₂` on the other side. -/
+private theorem map_μ_comp_app_tensor (α : G ⋙ L₂ ⟶ L₁ ⋙ H) [NatTrans.IsMonoidal α] (X Y : C) :
+    L₂.map (μ G X Y) ≫ α.app (X ⊗ Y) =
+      δ L₂ _ _ ≫ (α.app X ⊗ₘ α.app Y) ≫ μ H _ _ ≫ H.map (μ L₁ X Y) := by
+  have hα := NatTrans.IsMonoidal.tensor (τ := α) X Y
+  simp only [LaxMonoidal.comp_μ, Category.assoc] at hα
+  rw [← hα, Monoidal.δ_μ_assoc]
+
 /-- **Doctrinal adjunction, for 2-cells.**  If `L₁ ⊣ R₁` and `L₂ ⊣ R₂` have strong monoidal left
 adjoints, `G`, `H` are strong monoidal and `α : G ⋙ L₂ ⟶ L₁ ⋙ H` is a monoidal natural
 transformation, then its mate `R₁ ⋙ G ⟶ H ⋙ R₂` is monoidal for the lax monoidal structures
@@ -133,29 +151,21 @@ theorem isMonoidal_mateEquiv (α : G ⋙ L₂ ⟶ L₁ ⋙ H) [NatTrans.IsMonoid
   · apply (adj₂.homEquiv _ _).symm.injective
     simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, hθ,
       LaxMonoidal.comp_ε]
-    have hu := NatTrans.IsMonoidal.unit (τ := α)
-    simp only [LaxMonoidal.comp_ε, Category.assoc] at hu
     have e1 : L₂.map (G.map (ε R₁)) ≫ α.app (R₁.obj (𝟙_ D)) =
         α.app _ ≫ H.map (L₁.map (ε R₁)) := α.naturality (ε R₁)
-    have e2 : L₂.map (ε G) ≫ α.app (𝟙_ C) = η L₂ ≫ ε H ≫ H.map (ε L₁) := by
-      rw [← hu, Monoidal.η_ε_assoc]
-    rw [reassoc_of% e1, ← H.map_comp, map_rightAdjointLaxMonoidal_ε_comp_counit, reassoc_of% e2,
-      ← H.map_comp, Monoidal.ε_η, H.map_id, Category.comp_id, adj₂.counit_naturality,
-      ← Category.assoc, map_rightAdjointLaxMonoidal_ε_comp_counit]
+    rw [reassoc_of% e1, ← H.map_comp, map_rightAdjointLaxMonoidal_ε_comp_counit,
+      reassoc_of% map_ε_comp_app_unit α, ← H.map_comp, Monoidal.ε_η, H.map_id,
+      Category.comp_id, adj₂.counit_naturality, ← Category.assoc,
+      map_rightAdjointLaxMonoidal_ε_comp_counit]
   · intro X Y
     apply (adj₂.homEquiv _ _).symm.injective
     simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, hθ,
       LaxMonoidal.comp_μ]
-    have hα := NatTrans.IsMonoidal.tensor (τ := α) (R₁.obj X) (R₁.obj Y)
-    simp only [LaxMonoidal.comp_μ, Category.assoc] at hα
     have e1 : L₂.map (G.map (μ R₁ X Y)) ≫ α.app (R₁.obj (X ⊗ Y)) =
         α.app _ ≫ H.map (L₁.map (μ R₁ X Y)) := α.naturality (μ R₁ X Y)
-    have e3 : L₂.map (μ G (R₁.obj X) (R₁.obj Y)) ≫ α.app _ =
-        δ L₂ _ _ ≫ (α.app (R₁.obj X) ⊗ₘ α.app (R₁.obj Y)) ≫ μ H _ _ ≫
-          H.map (μ L₁ (R₁.obj X) (R₁.obj Y)) := by
-      rw [← hα, Monoidal.δ_μ_assoc]
-    rw [reassoc_of% e1, ← H.map_comp, map_rightAdjointLaxMonoidal_μ_comp_counit, reassoc_of% e3,
-      ← H.map_comp, Monoidal.μ_δ_assoc, ← LaxMonoidal.μ_natural, tensorHom_comp_tensorHom_assoc,
+    rw [reassoc_of% e1, ← H.map_comp, map_rightAdjointLaxMonoidal_μ_comp_counit,
+      reassoc_of% map_μ_comp_app_tensor α, ← H.map_comp, Monoidal.μ_δ_assoc,
+      ← LaxMonoidal.μ_natural, tensorHom_comp_tensorHom_assoc,
       adj₂.counit_naturality, ← Category.assoc (L₂.map (μ R₂ _ _)),
       map_rightAdjointLaxMonoidal_μ_comp_counit, Category.assoc]
     have e4 : L₂.map ((mateEquiv adj₁ adj₂ α).app X ⊗ₘ (mateEquiv adj₁ adj₂ α).app Y) ≫

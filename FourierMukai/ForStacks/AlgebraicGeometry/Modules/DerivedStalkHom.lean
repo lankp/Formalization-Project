@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactAdjunctionHom
-import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.AffineChartStalkRings
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceStandard
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactAdjunctionHom
+public import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.AffineChartStalkRings
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceStandard
 
 /-!
 # Passing to the stalk on morphisms of the derived category
@@ -35,6 +37,8 @@ on $U$ it is the localization from $R$ to $R_{\mathfrak{p}} \cong \mathcal{O}_{X
 
 scheme, stalk, derived category, localization
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.ModuleSkyscraper (modulesStalkFunctor)

@@ -3,24 +3,28 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
-import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-import FourierMukai.BaseChange.Properness.CoherentTestObjects
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LinearForm
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Indecomposable
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TopCohomology
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStalkLocalProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
-import StacksFrontier.AlgebraicGeometry.Spaces.InvertibleModuleTriviality
-import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackSupportEquality
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperGeometricallyConnectedGlobalFunctions
-import StacksFrontier.AlgebraicGeometry.Spaces.SupportClosedFiniteType
+module
+
+public import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
+public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+public import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
+public import FourierMukai.BaseChange.Properness.CoherentTestObjects
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LinearForm
+public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Indecomposable
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TopCohomology
+public import StacksFrontier.AlgebraicGeometry.Groupoids.FiniteFlatQuotient.FieldObjectDivision
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStalkLocalProperties
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
+public import StacksFrontier.AlgebraicGeometry.Spaces.InvertibleModuleTriviality
+public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackSupportEquality
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperGeometricallyConnectedGlobalFunctions
+public import StacksFrontier.AlgebraicGeometry.Spaces.SupportClosedFiniteType
 
 /-!
 # The derived category of a connected Noetherian algebraic space is indecomposable
@@ -48,7 +52,7 @@ In the namespace `FourierMukai.AlgebraicSpace`:
 algebraic space, connected, derived category, indecomposable, residue field
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space FourierMukai.RelativelyQuasiPerfect
@@ -65,7 +69,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-! ### The structure sheaf -/
 
@@ -110,9 +114,9 @@ theorem exists_ne_zero_of_isQuasicoherentOnSite (x : Representative X)
     (N : Space.Modules.{u, u} B S hS x.space.1 x.space.2) (hN : N.IsQuasicoherentOnSite)
     (h0 : ¬IsZero N) : ∃ g : N ⟶ structureModule x.space, g ≠ 0 :=
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
-    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
-  exists_ne_zero_of_isField (x.siteObject B S hS X.1) (MulEquiv.isField (Field.toIsField x.carrier)
-    (Scheme.ΓSpecIso (CommRingCat.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv) N hN h0
+    isAffine_toScheme_obj_siteObject B S hS x
+  exists_ne_zero_of_isField (x.siteObject B S hS X.1)
+    (AlgebraicGeometry.isField_sections_of_isoSpecField x.carrier (Iso.refl _)) N hN h0
 
 /-- The point space of the spectrum of a field is connected. -/
 theorem connectedPoints_space (x : Representative X) : ConnectedPoints B S hS x.space.1 := by
@@ -124,7 +128,8 @@ theorem connectedPoints_space (x : Representative X) : ConnectedPoints B S hS x.
 
 /-! ### The objects of the closed points -/
 
-/-- The $\mathcal{O}_X$-module `M` placed in degree `n`, as an object of $D(X)$. -/
+/-- The $\mathcal{O}_X$-module `M` placed in degree `n`, as an object of $D(X)$.  An abbreviation,
+so that a morphism induced by an isomorphism of modules is an isomorphism. -/
 abbrev singleModule (M : Space.Modules.{u, u} B S hS X.1 X.2) (n : ℤ) : D B S hS X :=
   (DerivedCategory.singleFunctor
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) n).obj M
@@ -158,11 +163,11 @@ theorem exists_hom_structureDerived_ne_zero {Z : AlgebraicSpaces B S hS} (i : Z 
 /-- The object $\mathbf{R}i_*\mathcal{O}_{\operatorname{Spec}(\kappa)}$ of a closed point of a
 Noetherian algebraic space lies in $D^b_{\mathrm{coh}}(X)$. -/
 theorem dbCoh_push_structureDerived (x : Representative X) (hx : IsClosedImmersion B S hS x.hom.hom)
-    (hX : IsNoetherianSpace hZ X) :
+    (hX : IsNoetherianSpace X) :
     DbCoh X ((push x.hom).obj (structureDerived x.space)) :=
-  ⟨Perfectness.dbqc_push_representative_structureDerived hZ hX.2.1 x,
+  ⟨Perfectness.dbqc_push_representative_structureDerived hX.2.1 x,
     isPseudoCoherent_of_iso (pushUnitIso x.hom hx).symm
-      (isPseudoCoherent_single_structureSheafPushforward B S hS hZ hX x.hom hx)⟩
+      (isPseudoCoherent_single_structureSheafPushforward B S hS B.contains_terminal hX x.hom hx)⟩
 
 /-! ### Indecomposability -/
 
@@ -172,7 +177,7 @@ $x$, with its closed immersion $i \colon \operatorname{Spec}(\kappa(x)) \to X$.
 
 Let $b = \sup(F)$.  The point $x$ is a closed point of the support of $\mathcal{H}^b(F)$, and the
 morphism is given by a nonzero linear form on the vector space $i^*\mathcal{H}^b(F)$. -/
-theorem exists_hom_singleFunctor_ne_zero (hX : IsNoetherianSpace hZ X) {F : D B S hS X}
+theorem exists_hom_singleFunctor_ne_zero (hX : IsNoetherianSpace X) {F : D B S hS X}
     (hF : DbCoh X F) (h0 : ¬IsZero F) :
     ∃ (x : Representative X) (_ : IsClosedImmersion B S hS x.hom.hom) (b : ℤ)
       (f : F ⟶ singleModule ((modulePushforward B S hS x.hom).obj (structureModule x.space)) b),
@@ -183,7 +188,7 @@ theorem exists_hom_singleFunctor_ne_zero (hX : IsNoetherianSpace hZ X) {F : D B 
   let H : Space.Modules.{u, u} B S hS X.1 X.2 := (DerivedCategory.homologyFunctor
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) F.sup).obj F
   have hH : ¬IsZero H := DerivedCategory.not_isZero_homology_sup h0 hm
-  have hc := ((BaseChange.dbCoh_iff_of_isNoetherian hZ hX F).1 hF).2 F.sup
+  have hc := ((BaseChange.dbCoh_iff_of_isNoetherian hX F).1 hF).2 F.sup
   have hft : SheafOfModules.IsFiniteTypeOnSite H :=
     @isFiniteTypeOnSite_of_isCoherentOnSite B S hS X H hc.2
   obtain ⟨p, hp, hpc⟩ := exists_isClosedPt_of_isClosed hX
@@ -248,7 +253,7 @@ theorem indecomposable_modulePushforward {Z : AlgebraicSpaces B S hS} (i : Z ⟶
 Source statement: "Let $X$ be a Noetherian algebraic space. [...] (4) If $|X|$ is nonempty and
 connected, then $D^b_{\mathrm{coh}}(X)$ is indecomposable." -/
 @[paper Lan26k "lem:connected_components" "(4)"]
-theorem isIndecomposable_dbCoh (hX : IsNoetherianSpace hZ X)
+theorem isIndecomposable_dbCoh (hX : IsNoetherianSpace X)
     (hc : ConnectedPoints B S hS X.1) : IsIndecomposable (DbCoh X).FullSubcategory := by
   let κ := {x : Representative X // IsClosedImmersion B S hS x.hom.hom}
   let M (x : κ) := (modulePushforward B S hS x.1.hom).obj (structureModule x.1.space)

@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineLocal
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PseudoCoherentMorphism.Noetherian
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
-import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Noetherian
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Perfect
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SchemeTheoreticImageSiteOpen
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
+module
+
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineLocal
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PseudoCoherentMorphism.Noetherian
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDiagramCofinal
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
+public import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Noetherian
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Perfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
 
 /-!
 # Perfect morphisms and finite Tor dimension
@@ -24,6 +26,10 @@ pseudo-coherent, so it is perfect if and only if it has finite Tor dimension.
 
 ## Main results
 
+* `representedAffineRingCatHom_openSubMap`: the ring map of the restriction of a morphism of the
+  site to affine opens.
+* `AlgebraicGeometry.Space.HasFiniteTorDimension.hasFiniteTorDimensionRingHom_appLE`: the ring maps
+  on affine opens of étale charts have finite Tor dimension.
 * `isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension`: a pseudo-coherent morphism of finite Tor
   dimension is perfect.
 * `isPerfect_of_hasFiniteTorDimension`: for a morphism locally of finite type with Noetherian
@@ -31,23 +37,29 @@ pseudo-coherent, so it is perfect if and only if it has finite Tor dimension.
 * `hasFiniteTorDimension_of_isPerfect`: perfect implies finite Tor dimension.
 * `isPerfect_iff_hasFiniteTorDimension`: the equivalence, for Noetherian target.
 
-## Proof
+## Implementation notes
 
-Perfectness of a scheme morphism is the affine-local property attached to perfectness of ring
-maps, which is pseudo-coherence together with finite Tor dimension (Stacks 0686, 0687;
-AxiomMath's `perfect_eq_affineLocally`).  Let `φ : U ⟶ V` be the scheme morphism of a commuting
-square of étale charts of `f`; it is pseudo-coherent if `f` is.  If `Y` is Noetherian, then the
-chart `V` is locally Noetherian (Stacks 03E8, `exists_atlas_iff_forall_etale`), and `φ` is
-pseudo-coherent if it is locally of finite type (Stacks 0684).  For affine opens `W ⊆ V` and
-`W' ⊆ φ⁻¹W`, the open subschemes are objects of the site (`siteOpenObject`), étale over `X` and `Y`,
-and the restriction `φ.resLE W W'` is a morphism of the site between them; so the hypothesis gives
-that its ring map on global sections has finite Tor dimension, and that ring map is the ring map
-`φ.appLE W W'` up to the isomorphisms `Γ(W, ⊤) ≅ Γ(V, W)`.  The converse reads the same ring maps
-off the chart squares of affine schemes, where perfectness is perfectness of the ring map on global
-sections.
+### Proof
+
+Perfectness of a scheme morphism is the affine-local property attached to perfectness of ring maps,
+which is pseudo-coherence together with finite Tor dimension (Stacks 0686, 0687; AxiomMath's
+`perfect_eq_affineLocally`).  Let `φ : U ⟶ V` be the scheme morphism of a commuting square of étale
+charts of `f`; it is pseudo-coherent if `f` is.  If `Y` is Noetherian, then the chart `V` is locally
+Noetherian (Stacks 03E8, `exists_atlas_iff_forall_etale`), and `φ` is pseudo-coherent if it is
+locally of finite type (Stacks 0684).  For affine opens `W ⊆ V` and `W' ⊆ φ⁻¹W`, the open subschemes
+are objects of the site (AxiomMath's `openSub`), étale over `X` and `Y`, and the restriction
+`φ.resLE W W'` is a morphism of the site between them (AxiomMath's `openSubMap`); so the hypothesis
+gives that its ring map on global sections has finite Tor dimension, and that ring map is the ring
+map `φ.appLE W W'` up to the isomorphisms `Γ(W, ⊤) ≅ Γ(V, W)`.  The converse reads the same ring
+maps off the chart squares of affine schemes, where perfectness is perfectness of the ring map on
+global sections.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03E8, 0684, 0686, 0687, 069C, 06BZ.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -59,26 +71,54 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The inclusion of the open subscheme `W` of a site object `V`, as a morphism of the site. -/
-abbrev siteOpenι (V : BigFppfOver B S hS) (W : ((BigFppfOver.toScheme B S hS).obj V).Opens) :
-    siteOpenObject B S hS V W ⟶ V :=
-  Over.homMk (B.inclusion.preimage W.ι)
+/-- The ring map on global sections of the restriction of a morphism `g : U ⟶ V` of the site to
+open subschemes `W' ⊆ g⁻¹W` and `W` (AxiomMath's `openSubMap`) is `Scheme.Hom.appLE`, up to
+the isomorphisms `Γ(W, ⊤) ≅ Γ(V, W)` and `Γ(W', ⊤) ≅ Γ(U, W')`. -/
+theorem representedAffineRingCatHom_openSubMap {U V : BigFppfOver B S hS} (g : U ⟶ V)
+    (W : ((BigFppfOver.toScheme B S hS).obj V).Opens)
+    (W' : ((BigFppfOver.toScheme B S hS).obj U).Opens)
+    (e : W' ≤ (BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ W) :
+    representedAffineRingCatHom B S hS (openSubMap g W' W e) =
+      W.topIso.hom ≫ ((BigFppfOver.toScheme B S hS).map g).appLE W W' e ≫ W'.topIso.inv := by
+  simp only [representedAffineRingCatHom, Scheme.Hom.appTop]
+  rw [toScheme_map_openSubMap]
+  exact Scheme.Hom.resLE_app_top _ e
 
-/-- The underlying scheme morphism of `siteOpenι V W` is the open immersion `W.ι`. -/
-theorem toScheme_map_siteOpenι (V : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj V).Opens) :
-    (BigFppfOver.toScheme B S hS).map (siteOpenι V W) = W.ι :=
-  B.inclusion.map_preimage (X := B.obj ((Scheme.size_coe_opens_le _ W).trans_lt V.left.property))
-    (Y := V.left) W.ι
-
-/-- The inclusion of an open subscheme of a site object is étale, as a morphism of presheaves. -/
-theorem presheafEtale_yoneda_map_siteOpenι (V : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj V).Opens) :
-    (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map (siteOpenι V W)) :=
-  (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2 (by
-    rw [toScheme_map_siteOpenι]
-    infer_instance)
+/-- On a commutative square of étale charts of a morphism of finite Tor dimension, the maps
+`Γ(V, W) ⟶ Γ(U, W')` of sections over affine open subschemes have finite Tor dimension. -/
+theorem _root_.AlgebraicGeometry.Space.HasFiniteTorDimension.hasFiniteTorDimensionRingHom_appLE
+    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (h : HasFiniteTorDimension f)
+    {U V : BigFppfOver B S hS} {a : yoneda.obj U ⟶ X.1} {b : yoneda.obj V ⟶ Y.1} {g : U ⟶ V}
+    (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf a)
+    (hb : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf b)
+    (hsq : yoneda.map g ≫ b = a ≫ f.hom)
+    (W : ((BigFppfOver.toScheme B S hS).obj V).affineOpens)
+    (W' : ((BigFppfOver.toScheme B S hS).obj U).affineOpens)
+    (e : W'.1 ≤ (BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ W.1) :
+    HasFiniteTorDimensionRingHom (((BigFppfOver.toScheme B S hS).map g).appLE W W' e).hom := by
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openSub V W.1)) := W.2
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openSub U W'.1)) := W'.2
+  have hftd := h.hasFiniteTorDimensionRingHom (openSub V W.1) (openSub U W'.1)
+    (ObjectProperty.homMk (yoneda.map (openSubHom V W.1) ≫ b))
+    (ObjectProperty.homMk (yoneda.map (openSubHom U W'.1) ≫ a)) (openSubMap g W'.1 W.1 e)
+    (isEtale_of_presheafEtale B S hS _
+      (etale_comp_of_scheme B S hS _ b (etale_toScheme_map_openSubHom B S hS V W.1) hb))
+    (isEtale_of_presheafEtale B S hS _
+      (etale_comp_of_scheme B S hS _ a (etale_toScheme_map_openSubHom B S hS U W'.1) ha))
+    (by
+      ext1
+      simp only [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.homMk_hom]
+      change yoneda.map (openSubMap g W'.1 W.1 e) ≫ yoneda.map (openSubHom V W.1) ≫ b = _
+      rw [← Category.assoc, ← yoneda.map_comp, openSubMap_comp_openSubHom, yoneda.map_comp,
+        Category.assoc, hsq, Category.assoc])
+  rw [representedAffineRingCatHom_openSubMap] at hftd
+  change HasFiniteTorDimensionRingHom (W.1.topIso.hom ≫
+    ((BigFppfOver.toScheme B S hS).map g).appLE W W' e ≫ W'.1.topIso.inv).hom at hftd
+  rwa [CommRingCat.hom_comp,
+    finiteTorDimensionRingHom_propertyIsLocal.respectsIso.cancel_left_isIso, CommRingCat.hom_comp,
+    finiteTorDimensionRingHom_propertyIsLocal.respectsIso.cancel_right_isIso] at hftd
 
 /-- **Stacks 0687 for algebraic spaces**, one direction: a pseudo-coherent morphism `f : X ⟶ Y` of
 algebraic spaces of finite Tor dimension is perfect.  Proof: module docstring. -/
@@ -92,47 +132,7 @@ theorem isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension {X Y : AlgebraicS
   intro W W' e
   have hpc : (φ.appLE W W' e).hom.PseudoCoherent :=
     HasRingHomProperty.appLE (P := @PseudoCoherent) φ inferInstance W W' e
-  -- the restriction `φ.resLE W W'` as a morphism of the site
-  have hcomp : φ.resLE W W' e ≫ B.inclusion.map (siteOpenObject B S hS V W).hom =
-      B.inclusion.map (siteOpenObject B S hS U W').hom := by
-    change φ.resLE W W' e ≫ B.inclusion.map
-        (B.inclusion.preimage (X := B.obj ((Scheme.size_coe_opens_le _ W.1).trans_lt
-          V.left.property)) (Y := V.left) W.1.ι ≫ V.hom) =
-      B.inclusion.map (B.inclusion.preimage (X := B.obj ((Scheme.size_coe_opens_le _ W'.1).trans_lt
-          U.left.property)) (Y := U.left) W'.1.ι ≫ U.hom)
-    simp only [Functor.map_comp, Functor.map_preimage, ← Category.assoc,
-      Scheme.Hom.resLE_comp_ι]
-    exact congrArg (W'.1.ι ≫ ·)
-      ((B.inclusion.map_comp g.left V.hom).symm.trans (congrArg B.inclusion.map (Over.w g)))
-  obtain ⟨g₀, hg₀⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS
-    (X := siteOpenObject B S hS U W') (Y := siteOpenObject B S hS V W) (φ.resLE W W' e) hcomp
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (siteOpenObject B S hS V W)) := W.2
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (siteOpenObject B S hS U W')) := W'.2
-  have hsq₀ : g₀ ≫ siteOpenι V W = siteOpenι U W' ≫ g :=
-    (BigFppfOver.toScheme B S hS).map_injective (by
-      rw [Functor.map_comp, Functor.map_comp, hg₀, toScheme_map_siteOpenι,
-        toScheme_map_siteOpenι]
-      exact Scheme.Hom.resLE_comp_ι φ e)
-  have hftd := h.hasFiniteTorDimensionRingHom (siteOpenObject B S hS V W)
-    (siteOpenObject B S hS U W') (ObjectProperty.homMk (yoneda.map (siteOpenι V W) ≫ b))
-    (ObjectProperty.homMk (yoneda.map (siteOpenι U W') ≫ a)) g₀
-    (isEtale_of_presheafEtale B S hS _ (presheafEtale_comp B S hS
-      (presheafEtale_yoneda_map_siteOpenι V W) hb))
-    (isEtale_of_presheafEtale B S hS _ (presheafEtale_comp B S hS
-      (presheafEtale_yoneda_map_siteOpenι U W') ha))
-    (by
-      ext1
-      simp only [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.homMk_hom]
-      change yoneda.map g₀ ≫ yoneda.map (siteOpenι V W) ≫ b = _
-      rw [← Category.assoc, ← yoneda.map_comp, hsq₀, yoneda.map_comp, Category.assoc, hsq,
-        Category.assoc])
-  have hring : (representedAffineRingCatHom B S hS g₀) =
-      W.1.topIso.hom ≫ φ.appLE W W' e ≫ W'.1.topIso.inv := by
-    simp only [representedAffineRingCatHom, Scheme.Hom.appTop]
-    rw [hg₀, Scheme.Hom.resLE_app_top]
-  rw [hring, CommRingCat.hom_comp,
-    finiteTorDimensionRingHom_propertyIsLocal.respectsIso.cancel_left_isIso, CommRingCat.hom_comp,
-    finiteTorDimensionRingHom_propertyIsLocal.respectsIso.cancel_right_isIso] at hftd
+  have hftd := h.hasFiniteTorDimensionRingHom_appLE ha hb hsq W W' e
   let _ := (φ.appLE W W' e).hom.toAlgebra
   let D := StacksDraft.TorAmplitude.canonicalCertifiedDerivedTensoring
     Γ((BigFppfOver.toScheme B S hS).obj V, W)
@@ -140,10 +140,10 @@ theorem isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension {X Y : AlgebraicS
     D.isLeftDerived).mpr ⟨hpc, (hasFiniteTorDimensionRingHom_iff_forall _).mp hftd D⟩
 
 /-- **Stacks 0687 / 069C for algebraic spaces**, one direction: a morphism `f : X ⟶ Y` of
-algebraic spaces, locally of finite type, with `Y` Noetherian and of finite Tor dimension, is
-perfect. -/
-theorem isPerfect_of_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS hZ Y.1)
+algebraic spaces which is locally of finite type and of finite Tor dimension, with `Y` Noetherian,
+is perfect. -/
+theorem isPerfect_of_hasFiniteTorDimension
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS B.contains_terminal Y.1)
     (hft : IsLocallyOfFiniteType B S hS f.hom) (h : HasFiniteTorDimension f) :
     Space.IsPerfect B S hS f.hom :=
   isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension f
@@ -158,19 +158,19 @@ theorem hasFiniteTorDimension_of_isPerfect {X Y : AlgebraicSpaces B S hS} (f : X
   hasFiniteTorDimensionRingHom V V' _ _ b c g₀ hb hc hsq := by
     have hP : Perfect ((BigFppfOver.toScheme B S hS).map g₀) :=
       h V' V c.hom b.hom g₀ ((isEtale_iff_presheaf_of_yoneda B S hS c.hom).1 hc)
-        ((isEtale_iff_presheaf_of_yoneda B S hS b.hom).1 hb) (congrArg (fun k => k.hom) hsq)
+        ((isEtale_iff_presheaf_of_yoneda B S hS b.hom).1 hb) (congrArg (fun k ↦ k.hom) hsq)
     rw [HasRingHomProperty.iff_of_isAffine (P := @Perfect)] at hP
     let _ := (representedAffineRingCatHom B S hS g₀).hom.toAlgebra
-    exact (hasFiniteTorDimensionRingHom_iff_forall _).mpr fun D =>
+    exact (hasFiniteTorDimensionRingHom_iff_forall _).mpr fun D ↦
       Algebra.Perfect.moduleHasFiniteTorDimension (h := hP) D.comparison D.isLeftDerived
 
 /-- **Stacks 0687 / 069C for algebraic spaces**: a morphism `f : X ⟶ Y` of algebraic spaces,
 locally of finite type, with `Y` Noetherian, is perfect if and only if it has finite Tor
 dimension. -/
-theorem isPerfect_iff_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS hZ Y.1)
+theorem isPerfect_iff_hasFiniteTorDimension
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS B.contains_terminal Y.1)
     (hft : IsLocallyOfFiniteType B S hS f.hom) :
     Space.IsPerfect B S hS f.hom ↔ HasFiniteTorDimension f :=
-  ⟨hasFiniteTorDimension_of_isPerfect f, isPerfect_of_hasFiniteTorDimension hZ f hY hft⟩
+  ⟨hasFiniteTorDimension_of_isPerfect f, isPerfect_of_hasFiniteTorDimension f hY hft⟩
 
 end FourierMukai.Duality

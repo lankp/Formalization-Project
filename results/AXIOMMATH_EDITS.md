@@ -1,11 +1,10 @@
 # Changes to AxiomMath's files
 
-`StacksProject/` is AxiomMath/Stacks at commit `f56a316`, with the changes listed here
-(`AGENTS.md`, hard rule 8): corrections of definitions and statements that did not say what the
-Stacks Project says, and the repairs their dependents needed; one row, `overPresentation`, corrects
-nothing and only makes a definition cheap to check.  The rows are a record:
-nothing is offered to AxiomMath, and a row leaves this list when a merge of `upstream` brings
-its change.
+`StacksProject/` is AxiomMath/Stacks at commit `f56a316` with the changes below (`AGENTS.md`, hard rule 8):
+corrections where a definition or statement did not say what the Stacks Project says, and the repairs their
+dependents needed.  Two rows, `overPresentation` and
+`toMeromorphicSectionPresheaf_comp_genericPointComparisonPresheaf`, only make a definition and a proof cheap
+to check.  The rows are a record; nothing is offered to AxiomMath.
 
 | file | declaration | change | why (Stacks tag) | in upstream |
 |---|---|---|---|---|
@@ -66,7 +65,7 @@ its change.
 | `StacksFrontier/Homology/Tor/CanonicalTensorDerivedBifunctor.lean` | moved declarations; `canonicalTensorLifting`, `canonicalComparison_naturality_left/right` | removed (moved, or no user left); docstring and imports | 064M | no |
 | `StacksFrontier/Homology/Tor/DerivedTensorComparisonCommShift.lean` | `CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct`, `canonicalDerivedTensorProduct_comparison_hom` | new: the canonical datum satisfies `ComparisonCommShift` | 0FNG, 064M | no |
 | `StacksFrontier.lean` | imports | `+ Homology.Tor.ModuleKFlatResolutions` | — | no |
-| `StacksFrontier/Homology/Tor/DerivedTensor.lean` | the shift condition as a field | Part A: the shift structure descended from `Tot` (see above). Part C: field `commShift₂` replaces `commShift_left`/`commShift_right` (kept as `abbrev` projections); fields `comparison_commShift_left/_right`; canonical datum via `CommShift₂.ofIsoInt` | 0FNG, 06YU | no |
+| `StacksFrontier/Homology/Tor/DerivedTensor.lean` | the shift condition as a field | the shift structure descended from `Tot` (rows above); field `commShift₂` replaces `commShift_left`/`commShift_right` (kept as `abbrev` projections); fields `comparison_commShift_left/_right`; canonical datum via `CommShift₂.ofIsoInt` | 0FNG, 06YU | no |
 | `StacksFrontier/Homology/Tor/DerivedTensorComparisonCommShift.lean` | the shift condition as a field | `ComparisonCommShift` read off the fields (`DerivedTensorProduct.comparisonCommShift`); canonical theorem a corollary | 0FNG, 06YU | no |
 | `StacksFrontier/Homology/Tor/DerivedTensorComparisonShiftTransport.lean` (new) | the shift condition as a field | transport of the comparison's shift compatibility along an isomorphism with `KFlatBifunctor.derivedBifunctor` | 0FNG, 06YU | no |
 | `StacksFrontier/Homology/Tor/DerivedTensorDatumUniquenessCommShift.lean` (new) | the shift condition as a field | ring `tensorIso` commutes with the shifts | 0FNG, 06YU | no |
@@ -77,8 +76,8 @@ its change.
 | `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Assembly.lean` | the shift condition as a field | `toTensorCurried`; `derivedTensorProductOfExact`, `nonempty_derivedTensorProduct_of_exact` take `hts` | 0FNG, 06YU | no |
 | `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ToTensorCurriedCommShift.lean` (new) | the shift condition as a field | `toTensorCurried_commShift₂Int` | 0FNG, 06YU | no |
 | `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Existence.lean`, `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ComparisonCommShift.lean`, `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorFlipCommShift.lean` | the shift condition as a field | supply `toTensorCurried_commShift₂Int` | 0FNG, 06YU | no |
-| `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceOnARingedSite.lean`, `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceFreeSections.lean` | the shift condition as a field | fill the field with part B's proofs (`existsKFlatLeftRes` moved in) | 0FNG, 06YU | no |
-| `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceToTensorCommShift.lean` | the shift condition as a field | part B's theorems read the field | 0FNG, 06YU | no |
+| `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceOnARingedSite.lean`, `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceFreeSections.lean` | the shift condition as a field | fill the field with the proofs of the commutation with the shifts (`existsKFlatLeftRes` moved in) | 0FNG, 06YU | no |
+| `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceToTensorCommShift.lean` | the shift condition as a field | its theorems read the field | 0FNG, 06YU | no |
 | `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/DatumUniquenessCommShift.lean` (new) | the shift condition as a field | site `tensorIso` commutes with the shifts (both structures) | 0FNG, 06YU | no |
 | `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/CanonicalBifunctorComparison.lean`, `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/RightTExactness.lean`, `StacksFrontier/AlgebraicGeometry/RelativeTorAmplitudeAffine.lean`, `…/DerivedQCoh/OpenLift/SupportedPerfectLift.lean`, `…/Cohomology/TorAmplitude/BoundedBelowOnARingedSpace.lean`, `…/Cohomology/PerfectComplexes/DerivedTensorDatumBridge.lean`, `…/Cohomology/InternalHom/DerivedDualOfAPerfectObject.lean`, `…/Cohomology/InternalHom/DerivedTensorInternalHom.lean` | the shift condition as a field | copy the new field | 0FNG, 06YU | no |
 | `StacksFrontier/AlgebraicGeometry/EtaleCohomology/ConstructibleComplexes/CanonicalDerivedTensorGeneral/ToTensorExactness.lean` | the shift condition as a field | `toTensorCurriedGeneral`; `derivedTensorProductOfExactGeneral`, `nonempty_…_general` take `hts` | 0FNG, 06YU | no |
@@ -87,3 +86,142 @@ its change.
 | `StacksFrontier/CategoryTheory/Shift/CommShiftTwoOfComparison.lean` (new) | the shift condition as a field | `NatTrans.commShift₂Int_of_comp_eq` | 0FNG, 06YU | no |
 | `StacksFrontier.lean` | the shift condition as a field | root imports of the new modules | 0FNG, 06YU | no |
 | `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CoherentFinitePresentation.lean` | `overPresentation` | the last line applies `r.ofEpi` through a function of an arbitrary isomorphism; same type and value, equal by `rfl` | written so that the kernel checks it cheaply when all bodies are visible, as in the comparator (no Stacks tag) | no |
+| `StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/Globalization.lean` | `toMeromorphicSectionPresheaf_comp_genericPointComparisonPresheaf` | proof replaced, statement unchanged; three private lemmas added before it (`toMeromorphicSectionPresheaf_comp_map_counitHom`, `toGenericPointStalkKModuleUnit_def`, `genericPointComparisonPresheaf_def`) | kernel time and memory: with all bodies visible, upstream's proof takes 50 minutes and 18 GB, this one 47 seconds and 10 GB (used for 0EMF (2)) | no |
+
+## Files changed
+
+These 108 files of AxiomMath/Stacks (commit `f56a316`) were modified in this repository; paths are relative to
+`StacksProject/`.
+
+* `StacksFrontier.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CoherentFinitePresentation.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LocalOnCover/Coherence.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LocalTypesUnderSpecialCocontinuous.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteCoherenceClosure.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteCoherenceCokernels.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteCoherenceFiniteFamilies.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteCoherenceSums.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorDualSheafHom.lean`
+* `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/UniverseLift.lean`
+* `StacksFrontier/AlgebraicGeometry/Adequate/AdequateModules/EtaleRestriction.lean`
+* `StacksFrontier/AlgebraicGeometry/Adequate/AdequateModules/ProductAlgebra.lean`
+* `StacksFrontier/AlgebraicGeometry/DerivedQCoh/OpenLift/SupportedPerfectLift.lean`
+* `StacksFrontier/AlgebraicGeometry/Descent/AffineBaseEtaleDescent.lean`
+* `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallSiteCoherenceAgreement.lean`
+* `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallSiteCoherenceOnSiteAgreement.lean`
+* `StacksFrontier/AlgebraicGeometry/Descent/CoveringSieveQuasiAffineDescent.lean`
+* `StacksFrontier/AlgebraicGeometry/Descent/FpqcAffineChart.lean`
+* `StacksFrontier/AlgebraicGeometry/Descent/SurjectiveFlatDescent.lean`
+* `StacksFrontier/AlgebraicGeometry/Descent/ZariskiCoverSizeBound.lean`
+* `StacksFrontier/AlgebraicGeometry/Duality/EffectiveCartierCanonicalDualTensor.lean`
+* `StacksFrontier/AlgebraicGeometry/EtaleCohomology/ConstructibleComplexes/CanonicalDerivedTensorGeneral/Existence.lean`
+* `StacksFrontier/AlgebraicGeometry/EtaleCohomology/ConstructibleComplexes/CanonicalDerivedTensorGeneral/ToTensorExactness.lean`
+* `StacksFrontier/AlgebraicGeometry/FormalGeometry/DerivedCompletionRinged/KoszulCechHomotopyColimit.lean`
+* `StacksFrontier/AlgebraicGeometry/FormalGeometry/DerivedCompletionRinged/KoszulLimitFormula.lean`
+* `StacksFrontier/AlgebraicGeometry/FormalSpace/Affine/FiniteTypeClassification/IdealBasis.lean`
+* `StacksFrontier/AlgebraicGeometry/FormalSpace/TautNotRepresentable.lean`
+* `StacksFrontier/AlgebraicGeometry/FormalSpace/TautRepresentableBoundedStages.lean`
+* `StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/Globalization.lean`
+* `StacksFrontier/AlgebraicGeometry/RelativeTorAmplitudeAffine.lean`
+* `StacksFrontier/AlgebraicGeometry/Size/Cutoff.lean`
+* `StacksFrontier/AlgebraicGeometry/Size/CutoffLimits.lean`
+* `StacksFrontier/AlgebraicGeometry/Size/FiniteTypeCount.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/CoherentDerivedInternalHomCoherence.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/CoherentModuleUniverseDescent.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/CoherentModules.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/CoherentNoetherian.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/CoherentUniverseDescent.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/CoproductCutoffSharp.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/DerivedDuality/ZariskiPseudoCoherent.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Descent/SpacesOverSpaces/CoproductUniformAtlasCutoff.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Descent/SpacesOverSpaces/CoproductUniformAtlasSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/FiniteUnionRepresentable.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Flat/ImpurityAffineLimitDescent.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Flat/PurityAscentSpecStalk.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Flat/SpecStalkAffineNhdsSystem.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/HomotopyColimitDualSections.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentStructureSheaf.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/QuotientSheafChartFromDiagonal.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleSchemeFlatPullbackExact.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/SquareZeroExtensionChartSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Topologies/BigPhEtaleSchemeSlices.lean`
+* `StacksFrontier/AlgebraicGeometry/Spaces/Topologies/BigPhSpaceSiteOfFppfSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/BigSites/BaseTopologyComparison.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/BigSites/StandardCoveringSieves.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/BigFppfSiteCofinality.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/ChosenCoarserSites.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/CommonBigSites.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/EtaleSiteOfFppfSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/FppfToEtaleSquares.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/HToEtaleSquares.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/PhToEtaleSquares.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ChangeOfSites/PhToFppfComparison.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/CoherentExtensionOnSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/CoherentInternalHomOnSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/CoherentKernelOnSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/CoherentRestrictScalars.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/CoherentSectionUniverseLift.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Etale.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Etale/Existence.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Fppf.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Fppf/ContainingSet.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Fppf/EnlargementAboveCardinal.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Fpqc/DescentSizeBound.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/H/BigSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/H/ContainingSet.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/ModuleTypesOnSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Ph/BigSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Smooth/BigSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Syntomic/BigSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Zariski/BigSite.lean`
+* `StacksFrontier/CategoryTheory/Limits/SizeCutoff.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorFlipCommShift.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Assembly.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/CanonicalBifunctorComparison.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ComparisonCommShift.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Existence.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceFreeSections.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceOnARingedSite.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Interface.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/OnARingedSite.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/RightTExactness.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedHomOfAHomotopyColimit.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedTensorDualDevissage.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedTensorDualRepresentatives.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorDerivedLimit.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorSheafHom.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorSheafHomCanonical.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorSheafHomMap.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/Duals.lean`
+* `StacksFrontier/Homology/Tor/CanonicalTensorDerivedBifunctor.lean`
+* `StacksFrontier/Homology/Tor/DerivedTensor.lean`
+* `StacksFrontier/Homology/Tor/DerivedTensorComparisonLeft.lean`
+* `StacksFrontier/SetTheory/Cardinal/ClosurePoint.lean`
+* `StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedDualOfAPerfectObject.lean`
+* `StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedTensorInternalHom.lean`
+* `StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/DerivedTensorDatumBridge.lean`
+* `StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/BoundedBelowOnARingedSpace.lean`
+
+These 21 files were added.
+
+* `StacksFrontier/AlgebraicGeometry/Topologies/Etale/StacksBigSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/Fppf/StacksBigSite.lean`
+* `StacksFrontier/AlgebraicGeometry/Topologies/StacksBigSiteOfCutoff.lean`
+* `StacksFrontier/CategoryTheory/Localization/BifunctorCommShiftTwoOfResolution.lean`
+* `StacksFrontier/CategoryTheory/Shift/CommShiftTwoOfComparison.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/CurriedToTotal.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/DatumUniqueness.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/DatumUniquenessCommShift.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/DatumUniquenessConstraints.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/DatumUniquenessTensorDual.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExistenceToTensorCommShift.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ToTensorCommShiftTwo.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ToTensorCurriedCommShift.lean`
+* `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/UniquenessCharacterization.lean`
+* `StacksFrontier/Homology/KFlat/BifunctorToTensorCommShift.lean`
+* `StacksFrontier/Homology/Tor/DerivedTensorComparisonCommShift.lean`
+* `StacksFrontier/Homology/Tor/DerivedTensorComparisonShiftTransport.lean`
+* `StacksFrontier/Homology/Tor/DerivedTensorDatumUniqueness.lean`
+* `StacksFrontier/Homology/Tor/DerivedTensorDatumUniquenessAssociator.lean`
+* `StacksFrontier/Homology/Tor/DerivedTensorDatumUniquenessCommShift.lean`
+* `StacksFrontier/Homology/Tor/ModuleKFlatResolutions.lean`

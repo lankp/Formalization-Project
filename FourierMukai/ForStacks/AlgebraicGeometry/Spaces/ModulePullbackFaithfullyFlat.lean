@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Properties
-import StacksFrontier.AlgebraicGeometry.DevissageNoetherian.EmptySupportVanishing
-import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Functoriality
-import StacksFrontier.AlgebraicGeometry.Spaces.ChartRestrictionBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.SupportGeometricStalkCriterion
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
-import StacksFrontier.Topology.Sheaves.Cohomology.TorAmplitude.FlatSurjectiveDescent
+module
+
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Properties
+public import StacksFrontier.AlgebraicGeometry.DevissageNoetherian.EmptySupportVanishing
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Functoriality
+public import StacksFrontier.AlgebraicGeometry.Spaces.ChartRestrictionBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.SupportGeometricStalkCriterion
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
+public import StacksFrontier.Topology.Sheaves.Cohomology.TorAmplitude.FlatSurjectiveDescent
 
 /-!
 # Faithfully flat morphisms and modules on étale presentations
@@ -36,7 +38,7 @@ flat and surjective morphism of schemes detects zero.
 * [Stacks Project, Tag 07TY](https://stacks.math.columbia.edu/tag/07TY)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -83,9 +85,8 @@ theorem isZero_restrictToChart_iff (X : AlgebraicSpaces B S hS) (U : SmallEtale 
   · rw [h07TY, h, Set.preimage_empty]
 
 /-- **Étale presentations adapted to a faithfully flat morphism**: for `f : Y ⟶ X` flat and
-surjective, let `s : U ⟶ X` and `t : W ⟶ Y ×_X U` be étale and surjective from schemes.  Then
-`W ⟶ Y ×_X U ⟶ Y` is an étale presentation of `Y`, and `g : W ⟶ Y ×_X U ⟶ U` is a flat and
-surjective morphism of schemes over `f`. -/
+surjective there are étale surjective morphisms `U ⟶ X` and `W ⟶ Y` from schemes and a flat and
+surjective morphism of schemes `g : W ⟶ U` over `f`. -/
 theorem exists_smallEtale_charts_of_isFlat_of_isSurjective {X Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsFlat B S hS f.hom) (hs : IsSurjective B S hS f.hom) :
     ∃ (U : SmallEtale B S hS X.1) (W : SmallEtale B S hS Y.1) (g : W.1.left ⟶ U.1.left),
@@ -109,16 +110,13 @@ theorem exists_smallEtale_charts_of_isFlat_of_isSurjective {X Y : AlgebraicSpace
     isSurjective_comp B S hS hV (isSurjective_of_isPullback B S hS sq.flip hU)
   let g : W.1.left ⟶ U.1.left := yoneda.preimage (t ≫ pullback.snd f s).hom
   have hg : yoneda.map g = (t ≫ pullback.snd f s).hom := yoneda.map_preimage _
-  have hgf : Flat ((BigFppfOver.toScheme B S hS).map g) := by
-    refine (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
-      isEtaleLocalOnSourceAndTarget_flat g).1 ?_
-    rw [hg]
-    exact isFlat_comp B S hS (chartSpace B S hS _ V).2 (pullback f s).2 (chartSpace B S hS _ U).2
-      _ _ (isFlat_of_isEtale B S hS htét) hf'
-  have hgs : Surjective ((BigFppfOver.toScheme B S hS).map g) := by
-    refine ⟨(surjective_pointsMap_yoneda_iff B S hS g).1 ?_⟩
-    rw [hg]
-    exact isSurjective_comp B S hS hV (isSurjective_of_isPullback B S hS sq hs)
+  have hgf : Flat ((BigFppfOver.toScheme B S hS).map g) :=
+    (holdsOnEveryEtaleChart_yoneda_map_iff B S hS isEtaleLocalOnSourceAndTarget_flat g).1 <| hg ▸
+      isFlat_comp B S hS (chartSpace B S hS _ V).2 (pullback f s).2 (chartSpace B S hS _ U).2
+        _ _ (isFlat_of_isEtale B S hS htét) hf'
+  have hgs : Surjective ((BigFppfOver.toScheme B S hS).map g) :=
+    ⟨(surjective_pointsMap_yoneda_iff B S hS g).1 <| hg ▸
+      isSurjective_comp B S hS hV (isSurjective_of_isPullback B S hS sq hs)⟩
   have hcomm : yoneda.map g ≫ U.1.hom = W.1.hom ≫ f.hom := by
     rw [hg]
     exact congrArg (fun k ↦ k.hom) (show (t ≫ pullback.snd f s) ≫ s = (t ≫ pullback.fst f s) ≫ f by

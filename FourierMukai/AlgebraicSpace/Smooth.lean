@@ -3,23 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.Residual
-import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.SmoothLocalAtSource
-import StacksFrontier.AlgebraicGeometry.F6Rank89.IdealSheafStalk
-import StacksFrontier.AlgebraicGeometry.Morphisms.Smooth.LocusBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.ChartSplitLift
-import StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
-import StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothLocalProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothMorphismProperty
-import StacksFrontier.AlgebraicGeometry.Spaces.SmoothOverField
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
-import StacksFrontier.AlgebraicGeometry.Variety.GeometricFieldChange.Regular
-import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.RegularSmooth
-import StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurelyInseparable
+module
+
+public import FourierMukai.AlgebraicSpace.Points.Residual
+public import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.SmoothLocalAtSource
+public import StacksFrontier.AlgebraicGeometry.F6Rank89.IdealSheafStalk
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Smooth.LocusBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.ChartSplitLift
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparison
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
+public import StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothLocalProperties
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothMorphismProperty
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothOverField
+public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
+public import StacksFrontier.AlgebraicGeometry.Variety.GeometricFieldChange.Regular
+public import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.RegularSmooth
+public import StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurelyInseparable
 
 /-!
 # Smooth morphisms of algebraic spaces, tested on points
@@ -74,6 +76,8 @@ converse is Stacks 06M1.  The site contains the finite extensions of `k`
   03E8, 03ZE, 03ZF, 04R3, 04T7, 06M1.
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
@@ -90,6 +94,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem isSmoothHom_pullback_snd {X Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ X) (g : Z ⟶ X)
     (hf : IsSmoothHom f) : IsSmoothHom (pullback.snd f g) :=
   (smoothMorphismProperty B S hS).of_isPullback (IsPullback.of_hasPullback f g) hf
+
+/-- The base change `Z ×_X Y ⟶ Z` of a morphism `f : Y ⟶ X` of algebraic spaces, locally of finite
+presentation, along any `g : Z ⟶ X` is locally of finite presentation (AxiomMath's
+`isLocallyOfFinitePresentation_isStableUnderBaseChange`). -/
+theorem isLocallyOfFinitePresentationHom_pullback_snd {X Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (g : Z ⟶ X) (hfp : IsLocallyOfFinitePresentationHom f) :
+    IsLocallyOfFinitePresentationHom (pullback.snd f g) :=
+  MorphismProperty.of_isPullback (P := fun ⦃F G : AlgebraicSpaces B S hS⦄
+    (g : F ⟶ G) ↦ IsLocallyOfFinitePresentation B S hS g.hom)
+    (IsPullback.of_hasPullback f g) hfp
 
 /-- An algebraic space smooth over the spectrum of a field is regular (Stacks 06M1); the field is
 one whose spectrum lies in the site, as in [GL26, Lemma 2.8] (`lem:factor_residual_gerbes`). -/
@@ -124,14 +138,12 @@ theorem exists_etale_chart_pullback {X : AlgebraicSpaces B S hS} {U V W : BigFpp
     (f : X ⟶ yonedaSpace B S hS W) (κ : V ⟶ W) (a : yoneda.obj U ⟶ X.1)
     (het : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a) (φ : U ⟶ W) (hφ : a ≫ f.hom = yoneda.map φ) :
-    haveI := hasPullbacks_bigFppfOver B S hS
     ∃ c : yoneda.obj (pullback φ κ) ⟶ (pullback f
         (ObjectProperty.homMk (yoneda.map κ) : yonedaSpace B S hS V ⟶ yonedaSpace B S hS W)).1,
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf c ∧
       c ≫ (pullback.snd f (ObjectProperty.homMk (yoneda.map κ) :
         yonedaSpace B S hS V ⟶ yonedaSpace B S hS W)).hom = yoneda.map (pullback.snd φ κ) := by
-  have := hasPullbacks_bigFppfOver B S hS
   let t : yonedaSpace B S hS V ⟶ yonedaSpace B S hS W := ObjectProperty.homMk (yoneda.map κ)
   have sqX := (IsPullback.of_hasPullback f t).map (ObjectProperty.ι _)
   have hcomm : (yoneda.map (pullback.fst φ κ) ≫ a) ≫ f.hom =
@@ -206,8 +218,6 @@ theorem smooth_fiberToSpecResidueField_of_forall_representative
     (hφ : t ≫ (pullback.snd f (ObjectProperty.homMk s : yonedaSpace B S hS U ⟶ X)).hom =
       yoneda.map φ) (u : ↥((BigFppfOver.toScheme B S hS).obj U)) :
     Smooth (((BigFppfOver.toScheme B S hS).map φ).fiberToSpecResidueField u) := by
-  have := hasPullbacks_bigFppfOver B S hS
-  have := preservesPullbacks_bigFppfOverToScheme B S hS
   let T := BigFppfOver.toScheme B S hS
   let sU : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk s
   have hk : B.Contains (Spec (.of ((T.obj U).residueField u))) :=
@@ -232,6 +242,38 @@ theorem smooth_fiberToSpecResidueField_of_forall_representative
   exact (MorphismProperty.cancel_left_of_respectsIso @Smooth
     (PreservesPullback.iso T φ i).hom _).mp hW
 
+/-- For an étale presentation `s : U ⟶ X` there are an étale chart `t : V ⟶ Y ×_X U` and `φ : V ⟶ U`
+over the projection, such that `V ⟶ Y ×_X U ⟶ Y` is étale and surjective. -/
+private lemma exists_etale_chart_pullback_fst {U : BigFppfOver B S hS} (s : yoneda.obj U ⟶ X.1)
+    (hssurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf s)
+    (hset : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf s) :
+    ∃ (V : BigFppfOver B S hS)
+      (t : yoneda.obj V ⟶ (pullback f (ObjectProperty.homMk s : yonedaSpace B S hS U ⟶ X)).1)
+      (φ : V ⟶ U),
+      (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+        (BigFppfOver.toScheme B S hS)).presheaf t ∧
+      t ≫ (pullback.snd f (ObjectProperty.homMk s : yonedaSpace B S hS U ⟶ X)).hom =
+        yoneda.map φ ∧
+      (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+        (BigFppfOver.toScheme B S hS)).presheaf
+          (t ≫ (pullback.fst f (ObjectProperty.homMk s : yonedaSpace B S hS U ⟶ X)).hom) ∧
+      (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
+        (BigFppfOver.toScheme B S hS)).presheaf
+          (t ≫ (pullback.fst f (ObjectProperty.homMk s : yonedaSpace B S hS U ⟶ X)).hom) := by
+  let T := BigFppfOver.toScheme B S hS
+  let Qet := MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) T
+  let Qsurj := MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u}) T
+  let sU : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk s
+  have sqX := (IsPullback.of_hasPullback f sU).map (ObjectProperty.ι _)
+  obtain ⟨V, t, htsurj, htet⟩ := (pullback f sU).2.exists_atlas
+  exact ⟨V, t, yoneda.preimage (t ≫ (pullback.snd f sU).hom), htet, (yoneda.map_preimage _).symm,
+    MorphismProperty.comp_mem _ _ _ htet
+      ((MorphismProperty.relative_isStableUnderBaseChange Qet).of_isPullback sqX.flip hset),
+    MorphismProperty.comp_mem _ _ _ htsurj
+      ((MorphismProperty.relative_isStableUnderBaseChange Qsurj).of_isPullback sqX.flip hssurj)⟩
+
 /-- **Lemma 5.1** (`lem:smooth_if_all_representatives`).  A flat morphism `f : Y ⟶ X` of
 algebraic spaces, locally of finite presentation, whose base change along every representative
 `Spec k ⟶ X` is smooth, is smooth.
@@ -250,28 +292,16 @@ theorem isSmoothHom_of_forall_representative (hfp : IsLocallyOfFinitePresentatio
     (hfl : IsFlatHom f) (h : ∀ x : Representative X, IsSmoothHom (pullback.snd f x.hom)) :
     IsSmoothHom f := by
   let T := BigFppfOver.toScheme B S hS
-  let Qet := MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) T
-  let Qsurj := MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u}) T
   -- an étale presentation `s : U ⟶ X` and the base change `f' : Y ×_X U ⟶ U`
   obtain ⟨U, s, hssurj, hset⟩ := X.2.exists_atlas
   let sU : yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk s
   have sqX := (IsPullback.of_hasPullback f sU).map (ObjectProperty.ι _)
   -- an étale presentation `t : V ⟶ Y ×_X U`
-  obtain ⟨V, t, htsurj, htet⟩ := (pullback f sU).2.exists_atlas
+  obtain ⟨V, t, φ, htet, hφ, haet, hasurj⟩ := exists_etale_chart_pullback_fst f s hssurj hset
   let a : yoneda.obj V ⟶ Y.1 := t ≫ (pullback.fst f sU).hom
-  let φ : V ⟶ U := yoneda.preimage (t ≫ (pullback.snd f sU).hom)
-  have hφ : t ≫ (pullback.snd f sU).hom = yoneda.map φ := (yoneda.map_preimage _).symm
   have hcomm : yoneda.map φ ≫ s = a ≫ f.hom := by
     rw [← hφ, Category.assoc, Category.assoc]
     exact congrArg (t ≫ ·) sqX.w.symm
-  have : Qet.presheaf.IsStableUnderComposition :=
-    MorphismProperty.relative_isStableUnderComposition Qet
-  have : Qsurj.presheaf.IsStableUnderComposition :=
-    MorphismProperty.relative_isStableUnderComposition Qsurj
-  have haet : Qet.presheaf a := MorphismProperty.comp_mem _ _ _ htet
-    ((MorphismProperty.relative_isStableUnderBaseChange Qet).of_isPullback sqX.flip hset)
-  have hasurj : Qsurj.presheaf a := MorphismProperty.comp_mem _ _ _ htsurj
-    ((MorphismProperty.relative_isStableUnderBaseChange Qsurj).of_isPullback sqX.flip hssurj)
   have : Flat (T.map φ) := hfl V U a s φ haet hset hcomm
   have : LocallyOfFinitePresentation (T.map φ) := hfp V U a s φ haet hset hcomm
   -- the fibres of `f' ∘ t : V ⟶ U` are smooth, hence it is smooth (Stacks 01V8)
@@ -281,10 +311,27 @@ theorem isSmoothHom_of_forall_representative (hfp : IsLocallyOfFinitePresentatio
   have h₁₈ := (isSmooth_tfae B S hS Y.2 X.2 f.hom).out 1 8
   exact h₁₈.mpr ⟨V, U, a, s, φ, haet, hset, hasurj, hcomm, hsmooth⟩
 
+/-- Let the base change of `ψ' : W' ⟶ K'` along a flat surjective morphism `q₁ : K ⟶ K'` of schemes
+be the smooth morphism `ψ : W ⟶ K`, with `ψ'` locally of finite presentation.  Then `ψ'` is
+smooth: its smooth locus pulls back to that of `ψ` (Stacks 02V4), and `W ⟶ W'` is surjective. -/
+private lemma smooth_of_isPullback_of_flat_of_surjective {W W' K K' : Scheme.{u}} {q : W ⟶ W'}
+    {ψ : W ⟶ K} {ψ' : W' ⟶ K'} {q₁ : K ⟶ K'} (sq : IsPullback q ψ ψ' q₁)
+    [LocallyOfFinitePresentation ψ'] (hflat : Flat q₁)
+    (hsurj₁ : Surjective q₁) (hψ : Smooth ψ) : Smooth ψ' := by
+  have h02V4 := Scheme.Hom.smoothLocus_eq_preimage_of_isPullback sq (Or.inr hflat)
+  have hsurj : Surjective q := MorphismProperty.of_isPullback sq.flip hsurj₁
+  refine Scheme.Hom.smoothLocus_eq_top_iff.mp (eq_top_iff.mpr fun y _ ↦ ?_)
+  obtain ⟨w, rfl⟩ := hsurj.surj y
+  have hw : w ∈ ψ.smoothLocus := by
+    rw [ψ.smoothLocus_eq_top]
+    trivial
+  rw [h02V4] at hw
+  exact hw
+
 /-- Let `s : U ⟶ Y` be a chart, `q₁ : Spec ℓ ⟶ Spec k'` a morphism between two representatives
 `r`, `x'` of `X`, and `ψ' : U ×_X Spec k' ⟶ Spec k'`, `ψ_ℓ : U ×_X Spec ℓ ⟶ Spec ℓ` the
-projections, locally of finite presentation.  If `ψ_ℓ` is smooth, then so is `ψ'`: the smooth
-locus of `ψ'` pulls back to that of `ψ_ℓ` (Stacks 02V4, for the flat morphism `q₁`), and
+projections, with `ψ'` locally of finite presentation.  If `ψ_ℓ` is smooth, then so is `ψ'`: the
+smooth locus of `ψ'` pulls back to that of `ψ_ℓ` (Stacks 02V4, for the flat morphism `q₁`), and
 `U ×_X Spec ℓ ⟶ U ×_X Spec k'` is surjective. -/
 theorem smooth_of_smooth_of_common_representative {U W' Wℓ : BigFppfOver B S hS}
     (s : yoneda.obj U ⟶ Y.1) {x' r : Representative X}
@@ -294,10 +341,8 @@ theorem smooth_of_smooth_of_common_representative {U W' Wℓ : BigFppfOver B S h
     (sq' : IsPullback (yoneda.map d') (yoneda.map ψ') (s ≫ f.hom) x'.hom.hom)
     (sqℓ : IsPullback (yoneda.map dℓ) (yoneda.map ψℓ) (s ≫ f.hom) r.hom.hom)
     [LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map ψ')]
-    [LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map ψℓ)]
     (hψℓ : Smooth ((BigFppfOver.toScheme B S hS).map ψℓ)) :
     Smooth ((BigFppfOver.toScheme B S hS).map ψ') := by
-  have := preservesPullbacks_bigFppfOverToScheme B S hS
   let T := BigFppfOver.toScheme B S hS
   -- the morphism `q''₁ : U ×_X Spec ℓ ⟶ U ×_X Spec k'` and its cartesian square
   have hq₁' : yoneda.map q₁ ≫ x'.hom.hom = r.hom.hom := congrArg (·.hom) hq₁
@@ -312,25 +357,15 @@ theorem smooth_of_smooth_of_common_representative {U W' Wℓ : BigFppfOver B S h
   have sqT : IsPullback (T.map q) (T.map ψℓ) (T.map ψ') (T.map q₁) :=
     (IsPullback.of_map yoneda (yoneda.map_injective (by
       rw [yoneda.map_comp, yoneda.map_comp, hq.w])) hq).map T
-  -- Stacks 02V4 for the flat morphism `Spec ℓ ⟶ Spec k'`
+  -- the morphism `Spec ℓ ⟶ Spec k'` is flat and surjective
   have hflat : Flat (T.map q₁) :=
     flat_of_isField_stalk _ fun _ ↦ isField_stalk_Spec_field x'.carrier _
-  have h02V4 := Scheme.Hom.smoothLocus_eq_preimage_of_isPullback sqT (Or.inr hflat)
-  -- `q''₁` is surjective because `q₁` is
   have hne : Nonempty ↥(T.obj (r.siteObject B S hS X.1)) :=
     inferInstanceAs (Nonempty ↥(Spec (CommRingCat.of r.carrier)))
   have hsub : Subsingleton ↥(T.obj (x'.siteObject B S hS X.1)) :=
     inferInstanceAs (Subsingleton ↥(Spec (CommRingCat.of x'.carrier)))
-  have hsurj₁ : Surjective (T.map q₁) := ⟨fun _ ↦ ⟨hne.some, hsub.elim _ _⟩⟩
-  have hsurj : Surjective (T.map q) := MorphismProperty.of_isPullback sqT.flip hsurj₁
-  -- the smooth locus of `f_{k'} ∘ s_{k'}` is everything
-  refine Scheme.Hom.smoothLocus_eq_top_iff.mp (eq_top_iff.mpr fun y _ ↦ ?_)
-  obtain ⟨w, rfl⟩ := hsurj.surj y
-  have hw : w ∈ (T.map ψℓ).smoothLocus := by
-    rw [(T.map ψℓ).smoothLocus_eq_top]
-    trivial
-  rw [h02V4] at hw
-  exact hw
+  exact smooth_of_isPullback_of_flat_of_surjective sqT hflat
+    ⟨fun _ ↦ ⟨hne.some, hsub.elim _ _⟩⟩ hψℓ
 
 /-- **Lemma 5.2** (`lem:smooth_if_some_representatives`).  Let `f : Y ⟶ X` be a morphism of
 algebraic spaces, locally of finite presentation.  If every point of `|X|` has a representative
@@ -353,7 +388,6 @@ theorem isSmoothHom_pullback_snd_of_forall_exists_represents
     (h : ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧
       IsSmoothHom (pullback.snd f x.hom))
     (x' : Representative X) : IsSmoothHom (pullback.snd f x'.hom) := by
-  have := preservesPullbacks_bigFppfOverToScheme B S hS
   let T := BigFppfOver.toScheme B S hS
   -- a representative `x` of the point of `x'` along which the base change is smooth
   obtain ⟨x, hx, hsm⟩ := h x'.point
@@ -368,24 +402,18 @@ theorem isSmoothHom_pullback_snd_of_forall_exists_represents
   obtain ⟨W', d', ψ', c', sq', hc'et, hc'surj, hc'⟩ :=
     exists_chart_pullback_hom f s hssurj hset x'
   obtain ⟨Wℓ, dℓ, ψℓ, cℓ, sqℓ, hcℓet, -, hcℓ⟩ := exists_chart_pullback_hom f s hssurj hset r
-  have hfp' (z : Representative X) : IsLocallyOfFinitePresentationHom (pullback.snd f z.hom) :=
-    MorphismProperty.of_isPullback (P := fun ⦃F G : AlgebraicSpaces B S hS⦄
-      (g : F ⟶ G) ↦ IsLocallyOfFinitePresentation B S hS g.hom)
-      (IsPullback.of_hasPullback f z.hom) hfp
   have : LocallyOfFinitePresentation (T.map ψ') :=
-    hfp' x' _ _ c' (𝟙 _) ψ' hc'et (etale_presheaf_id_yoneda B S hS _) (by rw [hc']; simp)
-  have : LocallyOfFinitePresentation (T.map ψℓ) :=
-    hfp' r _ _ cℓ (𝟙 _) ψℓ hcℓet (etale_presheaf_id_yoneda B S hS _) (by rw [hcℓ]; simp)
+    isLocallyOfFinitePresentationHom_pullback_snd f _ hfp _ _ c' (𝟙 _) ψ' hc'et
+      (etale_presheaf_id_yoneda B S hS _) (by rw [hc']; simp)
   -- `f_ℓ ∘ s_ℓ` is smooth
   have hψℓ : Smooth (T.map ψℓ) :=
     hsmℓ _ _ cℓ (𝟙 _) ψℓ hcℓet (etale_presheaf_id_yoneda B S hS _) (by rw [hcℓ]; simp)
   -- the smooth locus of `f_{k'} ∘ s_{k'}` is everything, and Stacks 03ZF
-  have hψ' : Smooth (T.map ψ') :=
-    smooth_of_smooth_of_common_representative f s q₁ hq₁ sq' sqℓ hψℓ
   have h₁₈ := (isSmooth_tfae B S hS (pullback f x'.hom).2 x'.space.2
     (pullback.snd f x'.hom).hom).out 1 8
   exact h₁₈.mpr ⟨W', _, c', 𝟙 _, ψ', hc'et, etale_presheaf_id_yoneda B S hS _, hc'surj,
-    by rw [hc', Category.comp_id], hψ'⟩
+    by rw [hc', Category.comp_id],
+    smooth_of_smooth_of_common_representative f s q₁ hq₁ sq' sqℓ hψℓ⟩
 
 /-- **Lemma 5.3** (`lem:smooth_characterize`).  For a flat morphism `f : Y ⟶ X` of algebraic
 spaces, locally of finite presentation, the following are equivalent: (1) `f` is smooth; (2) the
@@ -434,8 +462,6 @@ theorem isRegular_pullback_of_isRegularSpace_pullback {U V W : BigFppfOver B S h
       (ObjectProperty.homMk (yoneda.map κ) : yonedaSpace B S hS V ⟶ yonedaSpace B S hS W))) :
     IsRegular (pullback ((BigFppfOver.toScheme B S hS).map φ)
       ((BigFppfOver.toScheme B S hS).map κ)) := by
-  have := hasPullbacks_bigFppfOver B S hS
-  have := preservesPullbacks_bigFppfOverToScheme B S hS
   let t : yonedaSpace B S hS V ⟶ yonedaSpace B S hS W := ObjectProperty.homMk (yoneda.map κ)
   obtain ⟨c, hc, -⟩ := exists_etale_chart_pullback f κ a het φ hφ
   have hV : IsRegular ((BigFppfOver.toScheme B S hS).obj (pullback φ κ)) :=
@@ -484,8 +510,6 @@ theorem isSmoothHom_of_forall_isRegularSpace_pullback {X : AlgebraicSpaces B S h
     (BigFppfOver.toScheme B S hS).map φ
   have : LocallyOfFinitePresentation φs :=
     hfp U _ a (𝟙 _) _ het (etale_presheaf_id_yoneda B S hS _) (by rw [yoneda.map_preimage]; simp)
-  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
-    LocallyOfFiniteType.isLocallyNoetherian φs
   have hreg : ∀ (k' : Type u) [Field k'] [Algebra k k'] [Module.Finite k k']
       [IsPurelyInseparable k k'],
       IsRegular (pullback φs (Spec.map (CommRingCat.ofHom (algebraMap k k')))) := by
@@ -525,8 +549,6 @@ theorem isSmoothHom_of_isRegularSpace [PerfectField k] {X : AlgebraicSpaces B S 
   have : IsIso (CommRingCat.ofHom (algebraMap k k')) :=
     (ConcreteCategory.isIso_iff_bijective _).2
       (IsPurelyInseparable.bijective_algebraMap_of_isSeparable k k')
-  have : IsLocallyNoetherian (pullback φs (Spec.map (CommRingCat.ofHom (algebraMap k k')))) :=
-    LocallyOfFiniteType.isLocallyNoetherian (pullback.fst φs _)
   exact isRegular_of_iso (asIso (pullback.fst φs _)) hU
 
 /-- **Lemma 5.4** (`lem:regular_iff_for_all_field_extensions`).  A morphism `f : X ⟶ Spec k` of

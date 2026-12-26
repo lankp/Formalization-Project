@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.DifferentialGraded.Module.LeftOrthogonalClosedBasis
+module
+
+public import StacksFrontier.Algebra.DifferentialGraded.Module.LeftOrthogonalClosedBasis
 
 /-!
 # Semi-free differential graded modules
 
 Let `B` be a differential graded algebra over a commutative ring `R` and let `M` be a right
 differential graded `B`-module, in AxiomMath's encoding (`DifferentialGradedModule`, Stacks 09JI).
-Following [Avr98, §1.3], `M` is *semi-free* when it is bounded and its underlying graded
-`B`-module has a basis of homogeneous elements.  The gradings of AxiomMath are cohomological, so
-the homological degree `m` of [Avr98] is the degree `-m` here and "bounded below" reads "bounded
-above".
+Following [Avr98, §1.3], `M` is *semi-free* when it is bounded above and its underlying graded
+`B`-module has a basis of homogeneous elements.  The gradings of AxiomMath are cohomological: the
+homological degree `m` of [Avr98] is the degree `-m` here, so that the condition "bounded below" of
+[Avr98] reads "bounded above".
 
 This file defines semi-free modules and develops the coordinates of a homogeneous basis
 `e : Λ → M` with degrees `deg : Λ → ℤ`: the coordinate isomorphism with `Λ →₀ B`, its behaviour on
@@ -59,6 +61,8 @@ A basis is passed as the two conditions of `IsSemiFree.exists_basis`: the homoge
 
 differential graded module, semi-free, basis
 -/
+
+@[expose] public section
 
 universe u v w w' w'' w'''
 

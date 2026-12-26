@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactGenerationAdjunction
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedQuasiCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffineLiftStep
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedPerfectConverse
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae03KM
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedPerfectPseudoCoherentTransport
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerived
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
+module
+
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactGenerationAdjunction
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedQuasiCoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.QuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffineLiftStep
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedPerfectConverse
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae03KM
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedPerfectPseudoCoherentTransport
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerived
+public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
 
 /-!
 # `D_{qc,Z}` of a scheme on its Zariski and on its étale site
@@ -33,7 +35,7 @@ Tag 08HG]) and compact objects.  This compares the two forms of [GL26, Example 2
 
 * `FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalence`:
   `D_{QCoh,Z}(𝒪_T) ≌ D_{qc,Z'}(h_T)`, with `Z'` the points of `h_T` over `Z`.
-* `FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalenceFunctorCompιZIso`: its functor is
+* `FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalenceFunctorCompιIso`: its functor is
   `ε^*` on underlying objects.
 
 ## Main results
@@ -62,6 +64,8 @@ The model of the derived category is `HasDerivedCategory.standard`, the one of
 * [Stacks Project, Tag 08HG](https://stacks.math.columbia.edu/tag/08HG)
 * [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -93,10 +97,11 @@ theorem isQuasiCompactSpace_representedSpace
 
 /-- The algebraic space represented by a quasi-separated scheme `T` is absolutely
 quasi-separated (AxiomMath's `isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace`). -/
-theorem isAbsolutelyQuasiSeparated_representedSpace (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isAbsolutelyQuasiSeparated_representedSpace
     [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj T)] :
-    IsAbsolutelyQuasiSeparated B S hS hZ (representedSpace T).1 :=
-  (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ T).2 inferInstance
+    IsQuasiSeparatedSpace (representedSpace T) :=
+  (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal T).2
+    inferInstance
 
 variable {T} {Z : Set ((BigFppfOver.toScheme B S hS).obj T)}
 
@@ -121,7 +126,7 @@ section Comparison
 
 variable (T : BigFppfOver B S hS) (Z : Set ((BigFppfOver.toScheme B S hS).obj T))
 
-/-- `D_{qc,T}(X)` is strictly full in `D_QCoh(𝒪_X)`. -/
+/-- `D_{qc,W}(X)` is strictly full in `D_QCoh(𝒪_X)`. -/
 theorem isClosedUnderIsomorphisms_quasicoherentDerivedSupportedOn (X : AlgebraicSpaces B S hS)
     (W : Set (points B S hS X.1)) :
     (quasicoherentDerivedSupportedOn X W).IsClosedUnderIsomorphisms :=
@@ -166,9 +171,10 @@ noncomputable def quasiCoherentSupportedEquivalence :
 /-- The functor of `quasiCoherentSupportedEquivalence` is, on underlying objects of the derived
 categories, the derived associated-module functor `ε^*` of the represented algebraic space
 (AxiomMath's `representedDerivedAssociatedModule`). -/
-noncomputable def quasiCoherentSupportedEquivalenceFunctorCompιZIso :
+noncomputable def quasiCoherentSupportedEquivalenceFunctorCompιIso :
     (quasiCoherentSupportedEquivalence T Z).functor ⋙
-        ιZ (representedSpace T) (schemePointsHomeomorph B S hS T ⁻¹' Z) ≅
+        quasicoherentDerivedSupportedOnι (representedSpace T)
+          (schemePointsHomeomorph B S hS T ⁻¹' Z) ≅
       (Stacks.Duality.quasiCoherentSupported ((BigFppfOver.toScheme B S hS).obj T) Z).ι ⋙
         representedDerivedAssociatedModule B S hS T :=
   Functor.isoWhiskerLeft
@@ -189,9 +195,10 @@ theorem isPerfect_quasiCoherentSupportedEquivalence_functor_obj_iff
     (K : Stacks.Duality.QuasiCoherentSupportedDerivedCategory
       ((BigFppfOver.toScheme B S hS).obj T) Z) :
     (smallEtaleRingedSite B S hS (representedSpace T).1 (representedSpace T).2).IsPerfect
-        ((ιZ _ _).obj ((quasiCoherentSupportedEquivalence T Z).functor.obj K)) ↔
+        ((quasicoherentDerivedSupportedOnι _ _).obj
+          ((quasiCoherentSupportedEquivalence T Z).functor.obj K)) ↔
       RingedSpace.IsPerfect (X := ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace) K.obj := by
-  let i := (quasiCoherentSupportedEquivalenceFunctorCompιZIso T Z).app K
+  let i := (quasiCoherentSupportedEquivalenceFunctorCompιIso T Z).app K
   constructor
   · rintro ⟨E, hE, ⟨j⟩⟩
     exact isPerfect_of_isPerfect_representedDerivedAssociatedModule B S hS T K.obj K.2.1
@@ -207,9 +214,9 @@ instance instAdditiveQuasiCoherentSupportedEquivalenceFunctor :
   have : ((Stacks.Duality.quasiCoherentSupported ((BigFppfOver.toScheme B S hS).obj T) Z).ι ⋙
       representedDerivedAssociatedModule B S hS T).Additive :=
     ⟨(representedDerivedAssociatedModule B S hS T).map_add⟩
-  have := Functor.additive_of_iso (quasiCoherentSupportedEquivalenceFunctorCompιZIso T Z).symm
+  have := Functor.additive_of_iso (quasiCoherentSupportedEquivalenceFunctorCompιIso T Z).symm
   Functor.additive_of_comp_faithful _
-    (ιZ (representedSpace T) (schemePointsHomeomorph B S hS T ⁻¹' Z))
+    (quasicoherentDerivedSupportedOnι (representedSpace T) (schemePointsHomeomorph B S hS T ⁻¹' Z))
 
 /-- `quasiCoherentSupportedEquivalence` preserves and reflects compact objects. -/
 theorem isCompactObject_quasiCoherentSupportedEquivalence_functor_obj_iff

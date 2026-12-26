@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.DiagonalCounit
-import FourierMukai.IntegralTransform.Kernels.NonInducedUnit
+module
+
+public import FourierMukai.IntegralTransform.Kernels.DiagonalCounit
+public import FourierMukai.IntegralTransform.Kernels.NonInducedUnit
 
 /-!
 # Transformations induced by morphisms of kernels, in the derived category
@@ -31,7 +33,7 @@ conditions as equations between morphisms of `D(Y)`, with the maps `diagCounit` 
 * [GL26] Example-Claim C.4 (`cmp:ex:unit`), Remark C.5 (`cmp:rem:enhanced`).
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Defs
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+module
+
+public import FourierMukai.BaseChange.Defs
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
 /-!
 # GL26 Lemma 6.10: the faces of the base-change cube are tor-independent squares
@@ -20,7 +22,21 @@ in which one of the two morphisms to its corner is flat is tor-independent.  In 
 each face of the cube (`diag:fm_cube_pullback`) obtained by base change along `t` is a
 tor-independent square.
 
-## The rendering
+## Main results
+
+* `isPullback_cubeMap_fst`, `isPullback_cubeMap_snd`: the two faces of the cube through `t'` are
+  cartesian (the other four are fibre products by construction).  Pure category theory (pasting of
+  pullbacks).
+* `isTorIndependentSquare_cube_faces_of_isFlatHom`: the second claim, all six faces are
+  tor-independent squares (flatness of `p_i`, `g_i`, `q_i` by base change, Stacks 03MO).
+
+The first claim is `torIndependent_of_isFlat_or_isFlat`
+(`FourierMukai/Mates/TorIndependentOfFlat.lean`); here only the case of a flat first leg is used,
+AxiomMath's `torIndependent_of_isFlat_left` (Stacks 08IP on the flat étale local ring maps).
+
+## Implementation notes
+
+### Formal statement
 
 * A **tor-independent square** is `IsTorIndependentSquare fst snd a b`: the square is cartesian in
   `AlgebraicSpaces B S hS` (so, by AxiomMath's `AlgebraicSpaces.isPullback_hom`, Stacks 02X2, a
@@ -34,25 +50,17 @@ tor-independent square.
   `q₁`, `q₂` are `pullback.fst g₁ g₂`, `pullback.snd g₁ g₂`.  The six faces are listed in
   `isTorIndependentSquare_cube_faces_of_isFlatHom`.
 
-## What is proved
-
-* `isPullback_cubeMap_fst`, `isPullback_cubeMap_snd`: the two faces of the cube through `t'` are
-  cartesian (the other four are fibre products by construction).  Pure category theory (pasting of
-  pullbacks).
-* The first claim is AxiomMath's `torIndependent_of_isFlat_left` (Stacks 08IP on the flat étale
-  local ring maps), with the flat morphism as the first leg (the other case by the symmetry of
-  08IP); it is not restated here.
-* `isTorIndependentSquare_cube_faces_of_isFlatHom`: the second claim, all six faces are
-  tor-independent squares (flatness of `p_i`, `g_i`, `q_i` by base change, Stacks 03MO).
-
-## Implementation notes
-
 The proof uses AxiomMath's `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`: a flat morphism
 is Tor independent of every morphism into its target (Stacks 08IP, applied to the flat étale local
 ring maps).
+
+## References
+
+* [GL26] Lemma 6.10.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02X2, 03MO, 08IP, 08IR.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

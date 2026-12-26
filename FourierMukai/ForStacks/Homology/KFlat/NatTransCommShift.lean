@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
-import StacksFrontier.Homology.KFlat.BifunctorComplexLocalization
-import StacksFrontier.Homology.KFlat.BifunctorComplexModelsShift
+module
+
+public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
+public import StacksFrontier.Homology.KFlat.BifunctorComplexLocalization
+public import StacksFrontier.Homology.KFlat.BifunctorComplexModelsShift
 
 /-!
 # Natural transformations determined on K-flat complexes, and shifts
@@ -20,6 +22,8 @@ shifts, where `β` is an isomorphism on K-flat complexes.  Then `η` commutes wi
 
 * `CochainComplex.KFlatBifunctor.commShift_of_comp_eq_of_kFlat`: the statement.
 -/
+
+public section
 
 open CategoryTheory MonoidalCategory
 

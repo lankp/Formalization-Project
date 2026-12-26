@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SectionsFilteredColimit
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SymmetricSpecPoints
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.DirectSumSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentationGeneration.Main
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits.QuasiAffineClosedInFinitePresentationQcqs
-import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineTfaeComplete
-import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremQuasiFinite
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SectionsFilteredColimit
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SymmetricSpecPoints
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.DirectSumSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentationGeneration.Main
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits.QuasiAffineClosedInFinitePresentationQcqs
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineTfaeComplete
+public import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremQuasiFinite
 
 /-!
 # Quasi-affine morphisms embed into the spectrum of a symmetric algebra
@@ -36,7 +38,7 @@ module `𝒢` of finite presentation, followed by the projection.
 * [Stacks, Tags 02LR, 0418 and 07V9]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
@@ -50,9 +52,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A morphism from a quasi-affine scheme to a quasi-compact and quasi-separated algebraic space is
 quasi-affine. -/
-theorem isQuasiAffineHom_of_isQuasiAffine_source (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isQuasiAffineHom_of_isQuasiAffine_source
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
-    (hqc : IsQuasiCompactSpace B S hS X) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X)
+    (hqc : IsQuasiCompactSpace B S hS X) (hqs : IsAbsolutelyQuasiSeparated B S hS
+      B.contains_terminal X)
     {T : BigFppfOver B S hS} (hT : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T))
     (α : yoneda.obj T ⟶ X) : IsQuasiAffineHom B S hS α := by
   have hTs := isAlgebraicSpace_yoneda B S hS T
@@ -64,7 +67,7 @@ theorem isQuasiAffineHom_of_isQuasiAffine_source (hZ : B.Contains (⊤_ Scheme.{
   have hwqa : IsQuasiAffineHom B S hS w :=
     isQuasiAffineHom_of_isQuasiFinite_isSeparated hWs hX
       ⟨isLocallyQuasiFinite_of_isEtale B S hS hX hwe,
-        isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hX hqs
+        isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal hX hqs
           (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hW) w⟩
       (isSeparated_of_scheme_isSeparated B S hS inferInstance w)
   -- `T ×_X W` is quasi-affine over `T`, so it is a quasi-affine scheme
@@ -139,9 +142,10 @@ an immersion `Y ⟶ 𝐀(𝒢)` over `X`.  The module `𝒢` is a term of a filt
 from it (AxiomMath's `exists_isFilteredColimit_isFinitePresentationOnSite`, Stacks 07V9, and
 `exists_finset_isImmersion_of_pushforwardRingMap_app`). -/
 theorem exists_isImmersion_symmetricSpec
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqa : IsQuasiAffineHom B S hS f.hom) (hft : IsFiniteType B S hS f.hom)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS
+      B.contains_terminal X.1) :
     ∃ (G : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hG : G.IsQuasicoherentOnSite)
       (hfp : SheafOfModules.IsFinitePresentationOnSite G)
       (g : Over.mk f ⟶ (symmetricSpec G hG
@@ -156,10 +160,10 @@ theorem exists_isImmersion_symmetricSpec
       (isQuasiSeparated_of_isQuasiAffineHom f hfqa)
   -- `f_*𝒪_Y` is the filtered colimit of modules `D.obj i` of finite presentation
   obtain ⟨I, _, _, D, φ, hfp, ⟨hc⟩⟩ :=
-    exists_isFilteredColimit_isFinitePresentationOnSite B S hS hZ X.2 hqc hqs F hF
+    exists_isFilteredColimit_isFinitePresentationOnSite B S hS B.contains_terminal X.2 hqc hqs F hF
   -- the finitely many sections `s` come from one of them
   let s' : Finset (F.val.obj (op U)) := s
-  obtain ⟨i, hi⟩ := exists_subset_range_val_app_of_isColimit hZ X U hU hc s'.finite_toSet
+  obtain ⟨i, hi⟩ := exists_subset_range_val_app_of_isColimit X U hU hc s'.finite_toSet
   obtain ⟨g, hg⟩ := exists_hom_symmetricSpec f (D.obj i)
     (hfp i).isQuasicoherentOnSite (hfp i) (φ.app i)
   exact ⟨D.obj i, (hfp i).isQuasicoherentOnSite, hfp i, g, hs _ g fun t ht ↦ hg U (hi ht)⟩

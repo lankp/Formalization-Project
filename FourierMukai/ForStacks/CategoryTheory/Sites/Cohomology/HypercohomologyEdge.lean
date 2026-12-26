@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import StacksFrontier.Algebra.Homology.Resolution.InjectiveResolution
-import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.EdgeMorphismOnARingedSite
-import StacksFrontier.CategoryTheory.Sites.Cohomology.UnboundedDerivedFunctor.Exactness
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import StacksFrontier.Algebra.Homology.DerivedCategory.AdjunctionUnitTruncations
+public import StacksFrontier.Algebra.Homology.Resolution.InjectiveResolution
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.UnboundedDerivedFunctor.Exactness
 
 /-!
 # When the edge morphism of a right derived functor is an isomorphism
@@ -35,6 +38,8 @@ In the namespace `Stacks.Cohomology.HypercohomologyEdge.HomologyComparison`:
 derived functor, edge morphism, truncation
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 namespace Stacks.Cohomology.HypercohomologyEdge.HomologyComparison
@@ -55,19 +60,7 @@ theorem isIso_homologyComparison_of_isStrictlyGE_self (I : CochainComplex A ℤ)
   have h := homologyπ_comp_homologyComparison F I n
   exact IsIso.of_isIso_fac_left h
 
-/-- For a distinguished triangle $X \to Y \to Z \to X[1]$ of a derived category with
-$H^n(X) = H^{n+1}(X) = 0$, the map $H^n(Y) \to H^n(Z)$ is an isomorphism. -/
-theorem isIso_homologyMap_mor₂_of_isZero {C : Type*} [Category* C] [Abelian C]
-    [HasDerivedCategory C] (T : Triangle (DerivedCategory C)) (hT : T ∈ distTriang _) (n : ℤ)
-    (h₀ : IsZero ((DerivedCategory.homologyFunctor C n).obj T.obj₁))
-    (h₁ : IsZero ((DerivedCategory.homologyFunctor C (n + 1)).obj T.obj₁)) :
-    IsIso ((DerivedCategory.homologyFunctor C n).map T.mor₂) := by
-  have : Mono ((DerivedCategory.homologyFunctor C n).map T.mor₂) :=
-    (DerivedCategory.HomologySequence.mono_homologyMap_mor₂_iff T hT n).2 (h₀.eq_of_src _ _)
-  have : Epi ((DerivedCategory.homologyFunctor C n).map T.mor₂) :=
-    (DerivedCategory.HomologySequence.epi_homologyMap_mor₂_iff T hT n (n + 1) rfl).2
-      (h₁.eq_of_tgt _ _)
-  exact isIso_of_mono_of_epi _
+open Stacks.DerivedCategory.AdjunctionUnitTruncations (isIso_homologyMap_mor₂_of_isZero)
 
 variable [HasDerivedCategory A] [HasDerivedCategory B] [EnoughInjectives A]
   (R : DerivedCategory A ⥤ DerivedCategory B)
@@ -87,7 +80,8 @@ theorem isIso_derivedHomologyComparison_app_of_isGE_self (n : ℤ) (K : DerivedC
   have hK := CochainComplex.isKInjective_of_injective J.cocomplex n
   have h := isIso_derivedHomologyComparison_app_of_isKInjective F R α hA n J.cocomplex hK
   exact (NatTrans.isIso_app_iff_of_iso (derivedHomologyComparison F R α hA n)
-    (iC ≪≫ asIso (DerivedCategory.Q.map J.ι))).2 h
+    (iC ≪≫ asIso (DerivedCategory.Q.map J.ι) ≪≫
+      ((DerivedCategory.quotientCompQhIso A).app J.cocomplex).symm)).2 h
 
 /-- Let $F$ be a left exact functor with right derived functor $R$, and $X \to K \to Y \to X[1]$ a
 distinguished triangle with $X$ in degrees $\le n - 1$ and $Y$ in degrees $\ge n$.  If

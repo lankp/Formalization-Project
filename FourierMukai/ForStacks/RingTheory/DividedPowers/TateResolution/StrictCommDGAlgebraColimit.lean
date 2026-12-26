@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
-import Mathlib.Algebra.Colimit.DirectLimit
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
+public import Mathlib.Algebra.Colimit.DirectLimit
 
 /-!
 # The colimit of a sequence of differential graded algebras
@@ -36,6 +38,8 @@ algebras have none.
 differential graded algebra, direct limit
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 universe u v
@@ -61,13 +65,13 @@ theorem chainMap_succ {m k : ℕ} (h : m ≤ k) :
 
 instance chainMap_directedSystem :
     DirectedSystem (fun n ↦ (B n).carrier) (fun m k h ↦ chainMap B f m k h) where
-  map_self m x := by rw [chainMap_self]; rfl
+  map_self m x := by rw [chainMap_self, AlgHom.id_apply]
   map_map k j i hij hjk x := by
     induction hjk with
-    | refl => rw [chainMap_self]; rfl
+    | refl => rw [chainMap_self, AlgHom.id_apply]
     | step h ih =>
-      rw [chainMap_succ B f h, chainMap_succ B f (hij.trans h), AlgHom.comp_apply, ih]
-      rfl
+      rw [chainMap_succ B f h, chainMap_succ B f (hij.trans h), AlgHom.comp_apply, ih,
+        AlgHom.comp_apply]
 
 variable {B f}
 
@@ -83,14 +87,14 @@ theorem differential_chainMap
     {n k : ℕ} (h : n ≤ k) (x : (B n).carrier) :
     (B k).differential (chainMap B f n k h x) = chainMap B f n k h ((B n).differential x) := by
   induction h with
-  | refl => rw [chainMap_self]; rfl
+  | refl => rw [chainMap_self, AlgHom.id_apply, AlgHom.id_apply]
   | step h ih =>
-    rw [chainMap_succ B f h, AlgHom.comp_apply, hd, ih]
-    rfl
+    rw [chainMap_succ B f h, AlgHom.comp_apply, hd, ih, AlgHom.comp_apply]
 
 variable (B f)
 
-/-- The carrier of the colimit. -/
+/-- The carrier of the colimit.  An abbreviation, so that the graded ring structure of a direct
+limit applies. -/
 abbrev ColimitCarrier : Type v :=
   DirectLimit (fun n ↦ (B n).carrier) (fun m k h ↦ chainMap B f m k h)
 
@@ -104,8 +108,8 @@ theorem colimitInclusion_chainMap {n k : ℕ} (h : n ≤ k) (x : (B n).carrier) 
 
 theorem colimitInclusion_step (n : ℕ) (x : (B n).carrier) :
     colimitInclusion B f (n + 1) (f n x) = colimitInclusion B f n x := by
-  rw [← colimitInclusion_chainMap B f n.le_succ x, chainMap_succ B f le_rfl, chainMap_self]
-  rfl
+  rw [← colimitInclusion_chainMap B f n.le_succ x, chainMap_succ B f le_rfl, chainMap_self,
+    AlgHom.comp_apply, AlgHom.id_apply]
 
 theorem exists_colimitInclusion (x : ColimitCarrier B f) :
     ∃ n y, colimitInclusion B f n y = x := by

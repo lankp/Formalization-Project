@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Limits.DirectedColimitResolution
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.VanishingHomotopyColimit
-import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
-import StacksFrontier.Algebra.Homology.DerivedCategory.IsIsoAppOfTermwiseColimit
-import StacksFrontier.Homology.DerivedCategory.IsZero
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Limits.DirectedColimitResolution
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VanishingHomotopyColimit
+public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
+public import StacksFrontier.Algebra.Homology.DerivedCategory.IsIsoAppOfTermwiseColimit
+public import StacksFrontier.Homology.DerivedCategory.IsZero
 
 /-!
 # Localizing subcategories of a derived category and directed colimits
@@ -29,6 +31,8 @@ then the colimit of `F` lies in `P`.
 derived category, localizing subcategory, directed colimit
 -/
 
+public section
+
 universe w w' v u
 
 open CategoryTheory Limits Pretriangulated
@@ -46,6 +50,25 @@ theorem homologyFunctor_map_shift_eq_zero {K L : DerivedCategory A} (f : K ⟶ L
   (cancel_mono (((homologyFunctor A 0).shiftIso n i (n + i) rfl).hom.app L)).1
     ((((homologyFunctor A 0).shiftIso n i (n + i) rfl).hom.naturality f).trans
       ((congrArg _ (h (n + i))).trans (comp_zero.trans zero_comp.symm)))
+
+/-- A homotopy colimit of a sequence whose maps vanish on `Hⁱ` has zero `Hⁱ`. -/
+private theorem isZero_homology_of_isHomotopyColimit
+    [HasColimitsOfShape (Discrete ℕ) (DerivedCategory A)] (F : ℕ ⥤ DerivedCategory A) (i : ℤ)
+    (h : ∀ n, (homologyFunctor A i).map (F.map (homOfLE (Nat.le_succ n))) = 0)
+    {K : DerivedCategory A} (p : ∐ F.obj ⟶ K) (q : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧)
+    (hT : Triangle.mk (Sigma.desc fun n ↦ Sigma.ι F.obj n -
+      F.map (homOfLE (Nat.le_succ n)) ≫ Sigma.ι F.obj (n + 1)) p q ∈ distTriang _) :
+    IsZero ((homologyFunctor A i).obj K) := by
+  have := Stacks.DerivedCategoryColimit.preservesColimitsOfShape_discrete_nat_homologyFunctor
+    (B := A) i
+  have := hasColimitsOfSizeShrink.{0, 0, w, w} A
+  have : HasExactColimitsOfShape ℕ A :=
+    HasExactColimitsOfShape.of_domain_equivalence A
+      (ULiftHomULiftCategory.equiv.{w, w} ℕ).symm
+  obtain ⟨e, -⟩ := exists_iso_colimit_of_isHomotopyColimit F (homologyFunctor A i) p q hT
+  refine IsZero.of_iso ((IsZero.iff_id_eq_zero _).2 (colimit.hom_ext fun n ↦ ?_)) e.symm
+  rw [← colimit.w (F ⋙ homologyFunctor A i) (homOfLE (Nat.le_succ n)), Functor.comp_map, h,
+    zero_comp, zero_comp, zero_comp]
 
 /-- Let `S` be a class of objects of `D(A)` such that every `X` in `S` has a map to an object of `S`
 that is zero on cohomology and has its cone in `P`.  Then `S` is contained in `P`. -/
@@ -73,18 +96,8 @@ theorem le_of_forall_exists_homologyFunctor_map_eq_zero
   refine prop_of_isHomotopyColimit_of_isZero P F (fun n ↦ ?_) (K := K) ⟨p, q, hT⟩
     ((isZero_iff_forall_isZero_homology _).2 fun i ↦ ?_)
   · exact (hF n).symm ▸ hg n
-  · have := Stacks.DerivedCategoryColimit.preservesColimitsOfShape_discrete_nat_homologyFunctor
-      (B := A) i
-    have := hasColimitsOfSizeShrink.{0, 0, w, w} A
-    have : HasExactColimitsOfShape ℕ A :=
-      HasExactColimitsOfShape.of_domain_equivalence A
-        (ULiftHomULiftCategory.equiv.{w, w} ℕ).symm
-    obtain ⟨e, -⟩ := exists_iso_colimit_of_isHomotopyColimit F (homologyFunctor A i) p q hT
-    refine IsZero.of_iso ((IsZero.iff_id_eq_zero _).2 (colimit.hom_ext fun n ↦ ?_)) e.symm
-    have h : (F ⋙ homologyFunctor A i).map (homOfLE (Nat.le_succ n)) = 0 :=
-      (congrArg (homologyFunctor A i).map (hF n)).trans (hg0 n i)
-    rw [← colimit.w (F ⋙ homologyFunctor A i) (homOfLE (Nat.le_succ n)), h, zero_comp, zero_comp,
-      zero_comp]
+  · exact isZero_homology_of_isHomotopyColimit F i (fun n ↦
+      (congrArg (homologyFunctor A i).map (hF n)).trans (hg0 n i)) p q hT
 
 section
 

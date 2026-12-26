@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.SchemeModule.Defs
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle
-import FourierMukai.RelativelyPerfect.Bounded
+module
+
+public import FourierMukai.AlgebraicSpace.SchemeModule.Defs
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle
+public import FourierMukai.RelativelyPerfect.Bounded
 
 /-!
 # Modules of a scheme on an algebraic space that maps to it
@@ -19,6 +21,8 @@ algebraic spaces that they represent.
 
 ## Main definitions
 
+In `FourierMukai/AlgebraicSpace/SchemeModule/Defs.lean`:
+
 * `FourierMukai.AlgebraicSpace.schemeModule`: the inverse image of `M` on `X`, in degree zero.
 
 ## Main results
@@ -28,12 +32,16 @@ algebraic spaces that they represent.
   `r : V ⟶ T`.
 * `FourierMukai.AlgebraicSpace.nonempty_pull_schemeModule_iso`: inverse images along `Y ⟶ X`.
 
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01CD.
+
 ## Tags
 
 invertible sheaf, algebraic space, derived pullback
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space RingedSpaceModuleAdjunction
 
@@ -92,8 +100,8 @@ theorem nonempty_schemeModule_tensor_iso
       (Stacks.RingedSpace.modulePullback_isInvertible w.toLRSHom.toShHom N)) ≪≫
     RelativelyPerfect.pullTensorIso c _ _⟩
 
-/-- The inverse image on `X` of the module `r^*L`, for `r : V ⟶ T`, is the inverse image of `L`
-under the morphism `X ⟶ T` of algebraic spaces. -/
+/-- The inverse image on `X` of the module `r^*L`, for an invertible module `L` on `T` and
+`r : V ⟶ T`, is the inverse image of `L` under the morphism `X ⟶ T` of algebraic spaces. -/
 theorem nonempty_schemeModule_pullback_iso {T : BigFppfOver B S hS} (g : W ⟶ T)
     (r : V ⟶ (BigFppfOver.toScheme B S hS).obj T)
     (h : w ≫ r = (BigFppfOver.toScheme B S hS).map g) {p : X ⟶ schemeSpace T}

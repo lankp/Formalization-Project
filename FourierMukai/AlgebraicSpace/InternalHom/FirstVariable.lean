@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
-import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMapComp
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomTriangulated
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
+public import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMapComp
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomTriangulated
 
 /-!
 # The internal Hom of `D_qc(X)` as a functor of its first variable
@@ -37,7 +39,7 @@ It is triangulated, and the comparison `Lf^*𝐑𝓗om(K, E) ⟶ 𝐑𝓗om(Lf^*
 internal hom, derived category, quasi-coherent, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite
   AlgebraicGeometry AlgebraicGeometry.Space CategoryTheory.Pretriangulated.Opposite
@@ -142,8 +144,8 @@ theorem qcHomPullbackMap_naturality_left (f : Y ⟶ X) {K' K : (Dqc X).FullSubca
         qcHomMapLeft adjY ((pullQc f).map φ) ((pullQc f).obj E) := by
   let := monoidalDqc X; let := monoidalDqc Y; let := pullQcMonoidal f
   refine ((tensorQcRightQcHomAdj adjY ((pullQc f).obj K')).homEquiv _ _).symm.injective ?_
-  rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit]
-  change (_ ≫ _) ▷ (pullQc f).obj K' ≫ _ = (_ ≫ _) ▷ (pullQc f).obj K' ≫ _
+  rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, tensorQcRight_map_eq,
+    tensorQcRight_map_eq]
   have h₁ := qcHomMapLeft_whiskerRight_comp_counit adjY ((pullQc f).map φ) ((pullQc f).obj E)
   have h₂ := congrArg (pullQc f).map (qcHomMapLeft_whiskerRight_comp_counit adjX φ E)
   calc
@@ -221,7 +223,6 @@ theorem qcHomPullbackMap_comp {W : AlgebraicSpaces B S hS}
   have hE := c.inv.naturality (adjX.counit.app (sheafHomObj K.obj E.obj))
   exact comp_eq_of_comm₅ hA hB hC hD' hE.symm
     (smallEtaleDerivedPullbackSheafHomMap_comp g f K.obj E.obj).symm
-
 
 /-- `𝐑𝓗om(-, E)` commutes with shifts, for a coherator which does. -/
 instance instCommShiftQcHomFlip [QX.CommShift ℤ] (E : (Dqc X).FullSubcategory) :

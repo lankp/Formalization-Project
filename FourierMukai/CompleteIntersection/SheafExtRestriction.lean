@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.SheafExtCocycleSections
-import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModelComp
+module
+
+public import FourierMukai.CompleteIntersection.SheafExtCocycleSections
+public import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryModelComp
 
 /-!
 # Restriction of sections of sheaf Ext to a smaller affine open subset
@@ -34,6 +36,8 @@ and for $U'$ commute with restriction from $U$ to $U'$.
 
 * [Lan26l], §2.6
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 open CochainComplex.HomComplex

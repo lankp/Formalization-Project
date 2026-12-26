@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurface
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolutionHomotopy
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.TateColimitResolution
+module
+
+public import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurface
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolutionHomotopy
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.TateColimitResolution
 
 /-!
 # Ext of the residue field over a hypersurface quotient: the Tate resolution
@@ -32,6 +34,8 @@ The Tate resolution is AxiomMath's `DividedPowers.TateResolution.tateResolution`
 
 Ext, hypersurface, Tate resolution
 -/
+
+@[expose] public section
 
 universe u
 

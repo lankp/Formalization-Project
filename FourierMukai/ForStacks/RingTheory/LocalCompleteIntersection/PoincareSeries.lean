@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberHypersurface
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberRegular
-import Mathlib.RingTheory.AdicCompletion.LocalRing
-import Mathlib.RingTheory.KrullDimension.Regular
-import StacksFrontier.RingTheory.AdicCompletion.PermanenceOfProperties
-import StacksFrontier.RingTheory.CompleteLocalRing.MinimalRegularPresentation
-import StacksFrontier.RingTheory.LocalCompleteIntersection.Basic
+module
+
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberHypersurface
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberRegular
+public import Mathlib.RingTheory.AdicCompletion.LocalRing
+public import Mathlib.RingTheory.KrullDimension.Regular
+public import StacksFrontier.RingTheory.AdicCompletion.PermanenceOfProperties
+public import StacksFrontier.RingTheory.CompleteLocalRing.MinimalRegularPresentation
+public import StacksFrontier.RingTheory.LocalCompleteIntersection.Basic
 
 /-!
 # The Poincaré series of the residue field of a complete intersection
@@ -38,6 +40,8 @@ presentation of a complete local ring by a regular local ring of the same embedd
 
 complete intersection, Poincaré series
 -/
+
+public section
 
 universe u
 

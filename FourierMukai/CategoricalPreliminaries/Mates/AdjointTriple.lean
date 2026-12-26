@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
 
 /-!
 # Adjoint triples of pseudofunctors
@@ -42,6 +44,8 @@ those of `_*` by conjugacy ([Lipman, (3.6.8.1)]).
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 * J. Lipman, *Notes on derived functors and Grothendieck duality*, 2009, §3.6.
 -/
+
+@[expose] public section
 
 open CategoryTheory Functor
 
@@ -139,23 +143,20 @@ variable (T : AdjointTriple.{v, u, v₁, u₁} S)
 /-- The conjugacy `conjCross_comp` for the inverse isomorphisms. -/
 lemma conjCross_comp_inv {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     conjugateEquiv (T.adjCross (f ≫ g)) ((T.adjCross f).comp (T.adjCross g))
-      (T.pushComp f g).inv = (T.crossComp f g).hom := by
-  rw [← cancel_epi (T.crossComp f g).inv, Iso.inv_hom_id, ← T.conjCross_comp,
-    conjugateEquiv_comp, Iso.inv_hom_id, conjugateEquiv_id]
+      (T.pushComp f g).inv = (T.crossComp f g).hom :=
+  Adjunction.conjugateEquiv_inv_eq_hom _ _ (T.conjCross_comp f g)
 
 /-- The conjugacy `conjCross_id` for the inverse isomorphisms. -/
 lemma conjCross_id_inv (X : S) :
-    conjugateEquiv (T.adjCross (𝟙 X)) Adjunction.id (T.pushId X).inv = (T.crossId X).hom := by
-  rw [← cancel_epi (T.crossId X).inv, Iso.inv_hom_id, ← T.conjCross_id,
-    conjugateEquiv_comp, Iso.inv_hom_id, conjugateEquiv_id]
+    conjugateEquiv (T.adjCross (𝟙 X)) Adjunction.id (T.pushId X).inv = (T.crossId X).hom :=
+  Adjunction.conjugateEquiv_inv_eq_hom _ _ (T.conjCross_id X)
 
 /-- An `eqToHom` between pushforwards along equal morphisms is conjugate to the `eqToHom`
 between the `^×`. -/
 lemma conjCross_eqToHom {X Y : S} {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂) :
     conjugateEquiv (T.adjCross k₁) (T.adjCross k₂) (eqToHom (by rw [e])) =
-      eqToHom (by rw [e]) := by
-  subst e
-  simp [conjugateEquiv_id]
+      eqToHom (by rw [e]) :=
+  Adjunction.conjugateEquiv_eqToHom T.adjCross e.symm
 
 /-- **Remark 7.23 (2), (3)**: the associativity of the pseudofunctor `^×`, in the form of
 `PullPushData.pull_assoc`; it is the conjugate of `push_assoc`. -/
@@ -308,7 +309,7 @@ variable {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' 
 
 /-- The mate of `ξ` of the transposed square, with respect to `p_* ⊣ p^×` and
 `p'_* ⊣ p'^×`, is the pseudofunctoriality comparison of `^×`. -/
-theorem mateEquiv_xi_flip (sq : CommSq p' q' q p) :
+private theorem mateEquiv_xi_flip (sq : CommSq p' q' q p) :
     mateEquiv (T.adjCross p) (T.adjCross p') (T.xi sq.flip (T.adjCross q) (T.adjCross q')) =
       (T.crossComp q' p).inv ≫ eqToHom (congrArg (fun k ↦ T.cross k) sq.w.symm) ≫
         (T.crossComp p' q).hom := by
@@ -353,16 +354,13 @@ square, after taking opposites. -/
 @[paper GL26 "rem:abstract_nonsense_for_base_change6" "xi"]
 theorem dual_xi (sq : CommSq p' q' q p) :
     T.dual.xi sq (T.dual.adjCross p) (T.dual.adjCross p') = NatTrans.op (T.theta sq.flip) := by
-  have hm : mateEquiv (T.adj p') (T.adj p) (T.theta sq.flip) = (T.rho sq.flip).hom := by
-    rw [← T.thetaLeftMate_eq_theta, PullPushData.thetaLeftMate, Equiv.apply_symm_apply]
   have h := mateEquiv_op (T.adj p') (T.adj p) (T.theta sq.flip)
-  rw [hm] at h
+  rw [T.mateEquiv_theta] at h
   rwa [PullPushData.xi_eq_mateEquiv_rho, dual_rho_hom]
 
 /-- `θ` of the dual triple is invertible when `θ` of the transposed square is. -/
 instance isIso_dual_theta (sq : CommSq p' q' q p) [IsIso (T.theta sq.flip)] :
     IsIso (T.dual.theta sq) := by
-  have := PullPushData.isIso_xi T.toPullPushData sq.flip (T.adjCross q) (T.adjCross q')
   rw [T.dual_theta sq]
   exact (NatIso.op (asIso (T.xi sq.flip (T.adjCross q) (T.adjCross q')))).isIso_hom
 
@@ -373,9 +371,8 @@ theorem isIso_dual_theta_iff (sq : CommSq p' q' q p) :
   have hx : ∀ Y, IsIso ((T.xi sq.flip (T.adjCross q) (T.adjCross q')).app Y) := fun Y ↦ by
     have h₁ : IsIso ((T.dual.theta sq).app (Opposite.op Y)) := inferInstance
     have e : (T.dual.theta sq).app (Opposite.op Y) =
-        ((T.xi sq.flip (T.adjCross q) (T.adjCross q')).app Y).op := by
-      rw [T.dual_theta sq]
-      rfl
+        ((T.xi sq.flip (T.adjCross q) (T.adjCross q')).app Y).op :=
+      NatTrans.congr_app (T.dual_theta sq) (Opposite.op Y)
     rw [e] at h₁
     exact isIso_of_op _
   have : IsIso (conjugateEquiv ((T.adj p').comp (T.adjCross q')) ((T.adjCross q).comp (T.adj p))
@@ -389,11 +386,8 @@ of the dual triple is the opposite of `β` of the transposed square. -/
 theorem dual_beta (sq : CommSq p' q' q p) [IsIso (T.theta sq.flip)] :
     T.dual.beta sq (T.dual.adjCross p) (T.dual.adjCross p') =
       NatTrans.op (T.beta sq.flip (T.adjCross q) (T.adjCross q')) := by
-  have hb : mateEquiv (T.adj p) (T.adj p') (T.beta sq.flip (T.adjCross q) (T.adjCross q')) =
-      inv (T.xi sq.flip (T.adjCross q) (T.adjCross q')) := by
-    rw [← T.betaLeftMate_eq_beta, PullPushData.betaLeftMate, Equiv.apply_symm_apply]
   have h := mateEquiv_op (T.adj p) (T.adj p') (T.beta sq.flip (T.adjCross q) (T.adjCross q'))
-  rw [hb] at h
+  rw [T.mateEquiv_beta] at h
   have hi : inv (T.dual.theta sq) =
       NatTrans.op (inv (T.xi sq.flip (T.adjCross q) (T.adjCross q'))) := by
     simp only [T.dual_theta sq, inv_op]

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.DerivedUnit
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomologyCocycle
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomOverRing
-import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomModel
-import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.GlobalDerivedHomDegreeTransport
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.DerivedUnit
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomologyCocycle
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomOverRing
+public import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSheafHomModel
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.GlobalDerivedHomDegreeTransport
 
 /-!
 # The cohomology of the derived sheaf hom over a base ring, on cocycles
@@ -44,6 +46,8 @@ morphism $P \to J[n]$ which it defines.
 
 * [Stacks, Tags 0B6A, 0B6E]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.ModuleSections (derivedModuleGlobalSections derivedModuleGlobalSectionsUnit

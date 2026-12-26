@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
-import StacksFrontier.Algebra.Homology.ProjectiveDimension.FiniteResolution
-import StacksFrontier.Homology.Perfect.Characterizing
-import StacksFrontier.Homology.Perfect.Module
-import StacksFrontier.RingTheory.RegularRing.GlobalDimension
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
+public import StacksFrontier.Algebra.Homology.ProjectiveDimension.FiniteResolution
+public import StacksFrontier.Homology.Perfect.Characterizing
+public import StacksFrontier.Homology.Perfect.Module
+public import StacksFrontier.RingTheory.RegularRing.GlobalDimension
 
 /-!
 # Perfect modules and projective dimension
@@ -27,6 +29,8 @@ projective modules.
 * `StacksDraft.Perfect.isPerfect_of_isRegularRing`: over such a ring a complex with bounded and
   finite cohomology is perfect.
 -/
+
+public section
 
 open CategoryTheory DerivedCategory
 
@@ -65,7 +69,6 @@ lemma exists_hasProjectiveDimensionLT_of_isPerfectModule {B : Type u} [CommRing 
     (hM : IsPerfectModule (R := B) M) :
     ∃ n, HasProjectiveDimensionLT (ModuleCat.of B M) n := by
   obtain ⟨d, F, hF, hd⟩ := (isPerfectModule_iff_exists_finite_projective_resolution M).1 hM
-  have := F.hasHomology
   have := F.quasiIso
   exact ⟨d + 1, (ModuleCat.hasProjectiveDimensionLE_iff_exists_leftResolution_projective_finite
     (ModuleCat.of B M) d).2 ⟨{
@@ -90,10 +93,8 @@ lemma isPerfectModule_of_hasProjectiveDimensionLE {B : Type u} [CommRing B] [IsN
     fun i ↦ ⟨(F.property i).2, (IsProjective.iff_projective _).2 (F.property i).1⟩, hF⟩
 
 /-- Over a regular ring of finite Krull dimension, a complex with bounded and finite cohomology is
-isomorphic to a bounded complex of finite projective modules: the ring has finite global dimension,
-so the cohomology modules have finite resolutions by finite projectives, and a bounded complex with
-perfect cohomology is perfect (AxiomMath's `isPerfect_of_bounded_of_cohomology_isPerfect`,
-Stacks 066U). -/
+isomorphic to a bounded complex of finite projective modules.  This follows from AxiomMath's
+`isPerfect_of_bounded_of_cohomology_isPerfect` (Stacks 066U). -/
 theorem isPerfect_of_isRegularRing {B : Type u} [CommRing B] [IsRegularRing B]
     (hB : ringKrullDim B ≠ ⊤) {K : DerivedCategory (ModuleCat.{u} B)}
     (hK : DerivedCategoryB.derivedCategoryBBounded
@@ -103,7 +104,6 @@ theorem isPerfect_of_isRegularRing {B : Type u} [CommRing B] [IsRegularRing B]
   refine isPerfect_of_bounded_of_cohomology_isPerfect K
     ⟨⟨a, (isGE_iff K a).2 ha⟩, ⟨b, (isLE_iff K b).2 hb⟩⟩ fun i ↦ ?_
   have := hfin i
-  have := hn ((homologyFunctor (ModuleCat.{u} B) i).obj K)
   exact isPerfectModule_of_hasProjectiveDimensionLE _ n
 
 end StacksDraft.Perfect

@@ -3,9 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import Mathlib.CategoryTheory.Monoidal.Types.Basic
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Integral transforms and base change in the Fourier--Mukai cube (GL26 §6, §10)
@@ -14,9 +15,9 @@ E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebrai
 
 * **Setup 2.20** (`setup:fm_cube_pullback`): `FMCube`;
 * **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`): `FMCube.alpha`,
-  `FMCube.nonempty_alphaIso`, the natural isomorphism `α^K : L t₂^* ∘ Φ_K ≅ Φ_{L(t')^*K} ∘ L t₁^*`;
+  the natural transformation `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*`;
 * **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`): `FMCube.beta`,
-  `FMCube.nonempty_betaIso`, the natural isomorphism `β^K : Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}`;
+  the natural transformation `β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}`;
 * **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`):
   `FMCube.counitSquare_alpha_beta`, `FMCube.mateEquiv_alpha_eq_beta`,
   `β^K` is the (right) mate of `α^K` under the square with horizontal sides `Φ_K`,
@@ -34,24 +35,13 @@ isomorphism `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  
 `FMCube` is the diagram of Setup 2.20 in the category of spaces: the four fibre products are
 `IsPullback` squares, as are the two faces of the cube used in the proofs.
 
-## What the proofs use
+Over algebraic spaces `α^K` and `β^K` are invertible on `D_qc`, by flat base change and the
+projection formula; this is proved in `FourierMukai/BaseChange/Cube.lean` and
+`FourierMukai/BaseChange/CubeIsomorphisms.lean`.
 
-The proofs use four facts:
+## Lemma 10.2
 
-* pseudofunctoriality: the data and axioms of `PullPushData`;
-* monoidality of derived pullback: the field `TensorPullPushData.pullTensor`;
-* flat base change (Stacks 08IR, Tor-independent base change; the squares are Tor-independent
-  because `f'₁`, `f'₂` are flat): the `Prop`s `FMCube.FlatBaseChangeLeft`,
-  `FMCube.FlatBaseChangeRight`, invertibility of the base change map `θ_□` of GL26
-  Lemma-Definition 7.13 (`PullPushData.theta`) for the two faces;
-* the projection formula (Stacks 08EU for schemes, 08IN for algebraic spaces): the `Prop`
-  `FMCube.ProjectionFormula`, invertibility of the projection map
-  `R t'_* E ⊗ K ⟶ R t'_*(E ⊗ L t'^* K)`, defined (as in Stacks) as the adjoint of
-  `L t'^*(R t'_*E ⊗ K) ≅ L t'^*R t'_*E ⊗ L t'^*K ⟶ E ⊗ L t'^*K`, i.e. as the mate of
-  monoidality (`TensorPullPushData.projMap`).
-
-Lemma 6.11 uses only `FlatBaseChangeRight`; Lemma 10.1 uses `FlatBaseChangeLeft` and
-`ProjectionFormula`.  Lemma 10.2 uses neither flat base change nor the projection formula: it holds
+Lemma 10.2 uses neither flat base change nor the projection formula: it holds
 for the underlying natural transformations.  Condition (2) of Lemma 7.4, a square with the
 counits of `L t_i^* ⊣ R(t_i)_*`, is the pasting of six faces at each object (`pasting_faces`):
 `face_A`, `face_B`, naturality of the base change map `θ₂`; `face_C`, naturality of monoidality;
@@ -61,19 +51,15 @@ change maps `θ₂`, `θ₁` (Lemma-Definition 7.13).
 ## Rendering
 
 * Six-functor form: the categories and functors are parameters; the hypotheses "Noetherian",
-  "proper", "flat" of Setup 2.20 enter only through the hypotheses above.  The tensor product is an
-  arbitrary bifunctor (no associativity or unit constraints are needed) and monoidality is natural
-  in both variables, as in [GL26].
+  "proper", "flat" of Setup 2.20 enter only in the invertibility of `α^K` and `β^K`.  The tensor
+  product is an arbitrary bifunctor (no associativity or unit constraints are needed) and
+  monoidality is natural in both variables, as in [GL26].
 * Mathlib composes functors diagrammatically: `Φ_K ⋙ L t₂^*` is `L t₂^* ∘ Φ_K` in the usual order.
 * `α^K` and `β^K` are written as pastings (`TwoSquare.hComp`, `TwoSquare.vComp`) of three
-  isomorphisms.
+  2-cells: a base change map, the monoidality isomorphism or the projection map
+  (`TensorPullPushData.projMap`), and a pseudofunctoriality isomorphism.
 
-## Non-vacuity
-
-`constTensorPullPushData` (constant categories, identity functors, an arbitrary bifunctor) with the
-all-identity cube `constFMCube` satisfies all three hypotheses (`constFMCube_flatBaseChangeLeft`,
-`constFMCube_flatBaseChangeRight`, `constFMCube_projectionFormula`); a concrete instance with
-`C = Type` and the cartesian product is given at the end.
+`constFMCube` is an example, the cube of the identities of a space.
 -/
 
 @[expose] public section
@@ -104,14 +90,15 @@ namespace TensorPullPushData
 
 variable {S : Type u} [Category.{v} S] (P : TensorPullPushData.{v, u, v₁, u₁} S)
 
-/-- `- ⊗ K` on `obj X`. -/
+/-- `- ⊗ K` on `obj X`.  It is an abbreviation, so that a morphism `K ⟶ K'` gives a morphism of
+these functors by the functoriality of `P.tensor`. -/
 abbrev tensorRight (X : S) (K : P.obj X) : P.obj X ⥤ P.obj X := (P.tensor X).flip.obj K
 
 /-- Monoidality with the second factor fixed:
 `L f^*(- ⊗ K) ≅ L f^*(-) ⊗ L f^*K`, a 2-square with vertical sides `L f^*`. -/
 def pullTensorRight {X Y : S} (f : X ⟶ Y) (K : P.obj Y) :
     P.tensorRight Y K ⋙ P.pull f ≅ P.pull f ⋙ P.tensorRight X ((P.pull f).obj K) :=
-  NatIso.ofComponents (fun A => ((P.pullTensor f).app A).app K) (by
+  NatIso.ofComponents (fun A ↦ ((P.pullTensor f).app A).app K) (by
     intro A A' g
     exact congr_app ((P.pullTensor f).hom.naturality g) K)
 
@@ -123,7 +110,9 @@ def projMap {X Y : S} (f : X ⟶ Y) (K : P.obj Y) :
   mateEquiv (P.adj f) (P.adj f) (P.pullTensorRight f K).hom
 
 /-- The integral transform `Φ_K(E) = R(p₂)_*(L(p₁)^*E ⊗^L K)` with kernel `K` on `X`, for
-`p₁ : X ⟶ Y₁`, `p₂ : X ⟶ Y₂` (GL26 Setup 2.20, with `p₁ = f'₂`, `p₂ = f'₁`). -/
+`p₁ : X ⟶ Y₁`, `p₂ : X ⟶ Y₂` (GL26 Setup 2.20, with `p₁ = f'₂`, `p₂ = f'₁`).  It is an abbreviation,
+so that natural transformations between its three factors are whiskered as in any composite of
+functors. -/
 abbrev transform {X Y₁ Y₂ : S} (p₁ : X ⟶ Y₁) (p₂ : X ⟶ Y₂) (K : P.obj X) :
     P.obj Y₁ ⥤ P.obj Y₂ :=
   P.pull p₁ ⋙ P.tensorRight X K ⋙ P.push p₂
@@ -136,7 +125,7 @@ end TensorPullPushData
 `g₂`), and `Y₁₂T = Y₁ ×_{S₀} Y₂ ×_{S₀} T` with `t' : Y₁₂T ⟶ Y₁₂`, `g'₂ : Y₁₂T ⟶ Y₁T`,
 `g'₁ : Y₁₂T ⟶ Y₂T`.  The faces `sq₁` (`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`) and `sq₂` (`Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`)
 are the squares used in the proofs.  "Noetherian", "proper", "flat" are not recorded here: they
-enter through the hypotheses `FlatBaseChangeLeft`, `FlatBaseChangeRight`, `ProjectionFormula`. -/
+are hypotheses of the results that say when `α^K` and `β^K` are invertible. -/
 structure _root_.FourierMukai.BaseChange.FMCube (S : Type u) [Category.{v} S] where
   /-- The base `S`. -/
   S₀ : S
@@ -204,24 +193,14 @@ lemma sq₂ : CommSq C.g'₁ C.t' C.t₂ C.f'₁ := C.isPullback₂.toCommSq.fli
 
 variable (P)
 
-/-- `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)`. -/
+/-- `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)`.  It is an abbreviation, for the reason given at
+`TensorPullPushData.transform`. -/
 abbrev Φ (K : P.obj C.Y₁₂) : P.obj C.Y₁ ⥤ P.obj C.Y₂ := P.transform C.f'₂ C.f'₁ K
 
-/-- `Φ_{L(t')^*K} : D_qc(Y₁ ×_S T) ⥤ D_qc(Y₂ ×_S T)`. -/
+/-- `Φ_{L(t')^*K} : D_qc(Y₁ ×_S T) ⥤ D_qc(Y₂ ×_S T)`.  It is an abbreviation, for the reason given
+at `TensorPullPushData.transform`. -/
 abbrev ΦT (K : P.obj C.Y₁₂) : P.obj C.Y₁T ⥤ P.obj C.Y₂T :=
   P.transform C.g'₂ C.g'₁ ((P.pull C.t').obj K)
-
-/-- **Flat base change** (Stacks 08IR) for the face `sq₁`: `L(f'₂)^* R(t₁)_* ⟶ R t'_* L(g'₂)^*`
-is invertible.  The square is Tor-independent since `f'₂` is flat. -/
-def FlatBaseChangeLeft : Prop := IsIso (P.theta C.sq₁)
-
-/-- **Flat base change** (Stacks 08IR) for the face `sq₂`: `L t₂^* R(f'₁)_* ⟶ R(g'₁)_* L t'^*`
-is invertible.  The square is Tor-independent since `f'₁` is flat. -/
-def FlatBaseChangeRight : Prop := IsIso (P.theta C.sq₂)
-
-/-- **Projection formula** (Stacks 08EU, 08IN) for `t'`: for every `K`, the projection map
-`R t'_* E ⊗ K ⟶ R t'_*(E ⊗ L t'^*K)` is invertible. -/
-def ProjectionFormula : Prop := ∀ K : P.obj C.Y₁₂, IsIso (P.projMap C.t' K)
 
 /-- The 2-cell `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*` of **Lemma 6.11**
 (`lem:fm_cube_flat_base_change_natural_isomorphism`): the pasting of flat base change `θ₂` for
@@ -255,52 +234,6 @@ theorem beta_app (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
         (P.rho C.sq₂).hom.app
           ((P.tensorRight C.Y₁₂T ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E)) := by
   simp [beta, TwoSquare.vComp]
-
-/-- `α^K` is invertible under flat base change for `sq₂`. -/
-lemma isIso_alpha (h : C.FlatBaseChangeRight P) (K : P.obj C.Y₁₂) : IsIso (C.alpha P K) := by
-  have : IsIso (P.theta C.sq₂) := h
-  unfold alpha TwoSquare.hComp
-  infer_instance
-
-/-- `β^K` is invertible under flat base change for `sq₁` and the projection formula for `t'`. -/
-lemma isIso_beta (h : C.FlatBaseChangeLeft P) (hp : C.ProjectionFormula P)
-    (K : P.obj C.Y₁₂) : IsIso (C.beta P K) := by
-  have : IsIso (P.theta C.sq₁) := h
-  have : IsIso (P.projMap C.t' K) := hp K
-  unfold beta TwoSquare.vComp
-  infer_instance
-
-/-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`), the isomorphism
-`α^K : L t₂^* ∘ Φ_K ≅ Φ_{L(t')^*K} ∘ L t₁^*` (from flat base change for `sq₂`). -/
-noncomputable def alphaIso (h : C.FlatBaseChangeRight P) (K : P.obj C.Y₁₂) :
-    C.Φ P K ⋙ P.pull C.t₂ ≅ P.pull C.t₁ ⋙ C.ΦT P K :=
-  haveI := C.isIso_alpha P h K
-  asIso (C.alpha P K)
-
-/-- **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`), the isomorphism
-`β^K : Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}` (from flat base change for `sq₁`, projection formula
-for `t'`). -/
-noncomputable def betaIso (h : C.FlatBaseChangeLeft P) (hp : C.ProjectionFormula P)
-    (K : P.obj C.Y₁₂) : P.push C.t₁ ⋙ C.Φ P K ≅ C.ΦT P K ⋙ P.push C.t₂ :=
-  haveI := C.isIso_beta P h hp K
-  asIso (C.beta P K)
-
-/-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`): in the situation of Setup
-2.20, for every `K ∈ D_qc(Y₁ ×_S Y₂)` there is a natural isomorphism
-`L t₂^* ∘ Φ_K ≅ Φ_{L(t')^*K} ∘ L t₁^*` (namely `alphaIso`).  The proof uses flat base change (Stacks
-08IR) for the face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`. -/
-theorem nonempty_alphaIso (h : C.FlatBaseChangeRight P) (K : P.obj C.Y₁₂) :
-    Nonempty (C.Φ P K ⋙ P.pull C.t₂ ≅ P.pull C.t₁ ⋙ C.ΦT P K) :=
-  ⟨C.alphaIso P h K⟩
-
-/-- **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`): in the situation of Setup 2.20, for
-every `K ∈ D_qc(Y₁ ×_S Y₂)` there is a natural isomorphism `Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}`
-(namely `betaIso`).  The proof uses flat base change (Stacks 08IR) for the face
-`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T` and the projection formula (Stacks 08EU, 08IN) for `t'`. -/
-theorem nonempty_betaIso (h : C.FlatBaseChangeLeft P) (hp : C.ProjectionFormula P)
-    (K : P.obj C.Y₁₂) :
-    Nonempty (P.push C.t₁ ⋙ C.Φ P K ≅ C.ΦT P K ⋙ P.push C.t₂) :=
-  ⟨C.betaIso P h hp K⟩
 
 /-- The mate of `θ₂` is the pseudofunctoriality isomorphism `ρ_{sq₂}` (Lemma 7.13). -/
 lemma mateEquiv_theta_sq₂ :
@@ -432,36 +365,18 @@ theorem mateEquiv_symm_beta_eq_alpha (K : P.obj C.Y₁₂) :
   rw [← C.mateEquiv_alpha_eq_beta P K]
   exact Equiv.symm_apply_apply _ _
 
-/-- **Lemma 10.2** for the isomorphisms of Lemmas 6.11 and 10.1. -/
-theorem mateEquiv_alphaIso_hom_eq_betaIso_hom (h : C.FlatBaseChangeRight P) (h' :
-    C.FlatBaseChangeLeft P)
-    (hp : C.ProjectionFormula P) (K : P.obj C.Y₁₂) :
-    mateEquiv (P.adj C.t₁) (P.adj C.t₂) (C.alphaIso P h K).hom = (C.betaIso P h' hp K).hom :=
-  C.mateEquiv_alpha_eq_beta P K
-
 end FMCube
 
-/-! ### Non-vacuity -/
+/-! ### An example -/
 
 namespace FMCube
 
-open CategoryTheory CategoryTheory.Functor FourierMukai.CategoricalPreliminaries
+open CategoryTheory
 
-universe v u v₁ u₁
-
-section Example
-
-variable (S : Type u) [Category.{v} S] (C : Type u₁) [Category.{v₁} C] (T : C ⥤ C ⥤ C)
-
-/-- The constant data: every space ↦ `C`, `L f^* = R f_* = 𝟭`, tensor `T`, monoidality the
-identity. -/
-def constTensorPullPushData : TensorPullPushData.{v, u, v₁, u₁} S where
-  toPullPushData := constPullPushData S C
-  tensor _ := T
-  pullTensor _ := Iso.refl _
+universe v u
 
 /-- The all-identity cube on an object `X` of `S`. -/
-def constFMCube (X : S) : FMCube S where
+def constFMCube (S : Type u) [Category.{v} S] (X : S) : FMCube S where
   S₀ := X
   T := X
   Y₁ := X
@@ -488,40 +403,6 @@ def constFMCube (X : S) : FMCube S where
   isPullback₁ := IsPullback.id_vert (𝟙 X)
   isPullback₂ := IsPullback.id_vert (𝟙 X)
   comm_T := rfl
-
-lemma constFMCube_flatBaseChangeLeft (X : S) :
-    (constFMCube S X).FlatBaseChangeLeft (constTensorPullPushData S C T) :=
-  constPullPushData_isIso_theta S C _
-
-lemma constFMCube_flatBaseChangeRight (X : S) :
-    (constFMCube S X).FlatBaseChangeRight (constTensorPullPushData S C T) :=
-  constPullPushData_isIso_theta S C _
-
-lemma constFMCube_projectionFormula (X : S) :
-    (constFMCube S X).ProjectionFormula (constTensorPullPushData S C T) := by
-  intro K
-  have hu : IsIso (Adjunction.id (C := C)).unit := by
-    rw [Adjunction.id_unit]; infer_instance
-  have hc : IsIso (Adjunction.id (C := C)).counit := by
-    rw [Adjunction.id_counit]; infer_instance
-  let P := constTensorPullPushData S C T
-  have : IsIso (P.adj (𝟙 X)).unit := hu
-  have : IsIso (P.adj (𝟙 X)).counit := hc
-  exact isIso_mate (P.adj (𝟙 X)) (P.adj (𝟙 X)) (P.pullTensorRight (𝟙 X) K).hom
-
-/-- All hypotheses of Lemmas 6.11, 10.1, 10.2 hold simultaneously in a concrete example
-(`S = C = Type`, tensor the cartesian product). -/
-example :
-    (constFMCube Type PUnit).FlatBaseChangeLeft
-        (constTensorPullPushData Type Type (MonoidalCategory.curriedTensor Type)) ∧
-      (constFMCube Type PUnit).FlatBaseChangeRight
-        (constTensorPullPushData Type Type (MonoidalCategory.curriedTensor Type)) ∧
-      (constFMCube Type PUnit).ProjectionFormula
-        (constTensorPullPushData Type Type (MonoidalCategory.curriedTensor Type)) :=
-  ⟨constFMCube_flatBaseChangeLeft _ _ _ _, constFMCube_flatBaseChangeRight _ _ _ _,
-    constFMCube_projectionFormula _ _ _ _⟩
-
-end Example
 
 end FMCube
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBimodule
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
-import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
-import FourierMukai.ForStacks.Homology.Tor.DerivedTensorLinear
-import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
-import StacksFrontier.Homology.KFlat.BaseChange
-import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
-import StacksFrontier.Homology.TensorComplex.SingleTensor
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBimodule
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
+public import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
+public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorLinear
+public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
+public import StacksFrontier.Homology.KFlat.BaseChange
+public import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
+public import StacksFrontier.Homology.TensorComplex.SingleTensor
 
 /-!
 # The diagonal bimodule is a unit for the tensor product over the right action
@@ -32,6 +34,8 @@ proves that it commutes with the shifts.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

@@ -3,18 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.FinitelyBuilt
-import Mathlib.Data.Int.Interval
-import StacksCore.CategoryTheory.Limits.Shapes.FiniteProducts
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.FinitelyBuilt
+public import Mathlib.Data.Int.Interval
+public import StacksCore.CategoryTheory.Limits.Shapes.FiniteProducts
 
 /-!
 # The direct sum of the cohomology objects of a bounded object
+
+An object which is bounded for a t-structure has finitely many nonzero cohomology objects, so their
+direct sum exists without further hypotheses on the category.
 
 ## Main results
 
 * `CategoryTheory.Triangulated.TStructure.hasCoproduct_cohomology`: the cohomology objects of a
   bounded object for a t-structure have a direct sum.
 -/
+
+public section
 
 namespace CategoryTheory.Triangulated.TStructure
 

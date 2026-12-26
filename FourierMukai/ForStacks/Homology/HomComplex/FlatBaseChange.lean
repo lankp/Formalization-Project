@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalars
-import FourierMukai.ForStacks.Homology.HomComplex.Single
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineExtTildeIso
-import StacksFrontier.Homology.ExtendScalars.AlongARingIsomorphism
-import StacksFrontier.Homology.HomComplex.RHom.BaseChange.Invertibility
-import StacksFrontier.Homology.HomComplex.RHom.ScalarTransportReconciliation
-import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalars
+public import FourierMukai.ForStacks.Homology.HomComplex.Single
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineExtTildeIso
+public import StacksFrontier.Homology.ExtendScalars.AlongARingIsomorphism
+public import StacksFrontier.Homology.HomComplex.RHom.BaseChange.Invertibility
+public import StacksFrontier.Homology.HomComplex.RHom.ScalarTransportReconciliation
+public import StacksFrontier.Homology.Tor.FlatDerivedExtensionScalars
 
 /-!
 # Flat base change of derived Hom and of Ext
@@ -47,6 +49,8 @@ scalars.  The first isomorphism is stated for the derived Hom
 
 * [Stacks, Tags 0A6A, 0E1X]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -93,12 +97,7 @@ def derivedHomBaseChangeIso :
 $M \in D(A)$, the isomorphism of $B$-modules $\operatorname{Ext}^q_A(K, M) \otimes_A B \cong
 \operatorname{Ext}^q_B(K \otimes_A^L B, M \otimes_A^L B)$, where $\operatorname{Ext}^q =
 H^q(R\operatorname{Hom})$ and $- \otimes_A^L B$ is any total left derived functor `L` of
-extension of scalars: as $B$ is flat, `L` is extension of scalars applied degreewise
-(`RingTheory.TorIndependence.isLeftDerivedFunctor_mapDerivedCategory`), which commutes with
-cohomology, and then `derivedHomBaseChangeIso` ([Stacks, Tag 0A6A]) applies.  The two spellings
-of $R\operatorname{Hom}$ in AxiomMath are compared by
-`StacksDraft.DerivedHom.derivedHomAdjunctionHomObjCompare` and
-`Stacks.DerivedHom.ScalarTransportedInternalHom.hom_obj`. -/
+extension of scalars (`derivedHomBaseChangeIso`, [Stacks, Tag 0A6A]). -/
 def extendScalarsHomologyDerivedHomIso (q : ℤ) :
     (ModuleCat.extendScalars.{u, u, u} f).obj
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) q).obj

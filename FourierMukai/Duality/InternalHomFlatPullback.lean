@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.Duality.InternalHomOpenPullback
-import FourierMukai.Perfectness.Locus.TorAmplitudeSpace
-import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.Duality.InternalHomOpenPullback
+public import FourierMukai.Perfectness.Locus.TorAmplitudeSpace
+public import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
 
 /-!
 # Internal Homs and flat pullback, for unbounded targets
@@ -31,7 +33,7 @@ Let `v : Y ⟶ Z` be a flat morphism of quasi-compact quasi-separated algebraic 
 internal hom, flat morphism, pseudo-coherent, perfect complex
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -45,7 +47,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -80,21 +81,21 @@ theorem isIso_qcHomPullbackMap_of_isFlat_of_perf_pull {Y Z : AlgebraicSpaces B S
     (adjZ : (AlgebraicSpace.Dqc Z).ι ⊣ QZ)
     {QY : D B S hS Y ⥤ (AlgebraicSpace.Dqc Y).FullSubcategory}
     (adjY : (AlgebraicSpace.Dqc Y).ι ⊣ QY)
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hvf : IsFlat B S hS v.hom)
+    (hvf : IsFlat B S hS v.hom)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hZqc : IsQuasiCompactSpace B S hS Z.1)
-    (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z.1) (P : (AlgebraicSpace.Dqc Z).FullSubcategory)
+    (hZqs : IsQuasiSeparatedSpace Z) (P : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hP : pseudoCoherentPlus Z P) (hPv : AlgebraicSpace.Perf Y ((pull v).obj P.obj))
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso (qcHomPullbackMap v adjZ adjY P E) := by
   obtain ⟨c, hc⟩ := (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).1 hP.2
   obtain ⟨V, j, v', hj, hVqc, rfl, hjP⟩ :=
     Perfectness.exists_isQuasiCompactSpace_lift_isPerfect_of_isFlat P.obj P.property hP.1 c hc v
       hvf hYqc hPv
-  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ V.2 hZqs
+  have hVqs : IsQuasiSeparatedSpace V :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal V.2 hZqs
       (isQuasiSeparated_of_isOpenImmersion j hj)
-  let adjV := coheratorAdj hZ V hVqc hVqs
+  let adjV := coheratorAdj V hVqc hVqs
   exact isIso_qcHomPullbackMap_comp adjZ adjV adjY v' j P E
-    (isIso_qcHomPullbackMap_of_isOpenImmersion j adjZ adjV hZ hj hZqc hZqs hVqc P hP hjP E)
+    (isIso_qcHomPullbackMap_of_isOpenImmersion j adjZ adjV hj hZqc hZqs hVqc P hP hjP E)
     (isIso_qcHomPullbackMap_of_perf v' adjV adjY _ _ hjP)
 
 /-- **Lemma 5.19** (i): let `v : Y ⟶ Z` be a flat morphism of algebraic spaces with `Y`
@@ -119,14 +120,14 @@ theorem isIso_qcHomPullbackMap_of_range_subset_perfectLocus {Y Z : AlgebraicSpac
     (adjZ : (AlgebraicSpace.Dqc Z).ι ⊣ QZ)
     {QY : D B S hS Y ⥤ (AlgebraicSpace.Dqc Y).FullSubcategory}
     (adjY : (AlgebraicSpace.Dqc Y).ι ⊣ QY)
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hvf : IsFlat B S hS v.hom)
+    (hvf : IsFlat B S hS v.hom)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hZqc : IsQuasiCompactSpace B S hS Z.1)
-    (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z.1)
+    (hZqs : IsQuasiSeparatedSpace Z)
     {C' C'' D : (AlgebraicSpace.Dqc Z).FullSubcategory} (e : C'.obj ≅ tensorObj C''.obj D.obj)
     (hC : pseudoCoherentPlus Z C'') (hD : AlgebraicSpace.Perf Z D.obj)
     (hv : Set.range (pointsMap B S hS Y.1 v.hom) ⊆ Perfectness.perfectLocus C''.obj)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso (qcHomPullbackMap v adjZ adjY C' E) := by
-  refine isIso_qcHomPullbackMap_of_isFlat_of_perf_pull v adjZ adjY hZ hvf hYqc hZqc hZqs C'
+  refine isIso_qcHomPullbackMap_of_isFlat_of_perf_pull v adjZ adjY hvf hYqc hZqc hZqs C'
     ⟨?_, ?_⟩ ?_ E
   · exact (RingedSite.isPseudoCoherentObject (smallEtaleRingedSite B S hS Z.1 Z.2)).prop_of_iso
       e.symm (RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hC.1

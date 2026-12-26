@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
-import FourierMukai.Openness.ConeSupport
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
+public import FourierMukai.Openness.ConeSupport
 
 /-!
 # The closed sets of the proof of Theorem 12.3 do not depend on the adjunction
@@ -31,7 +33,7 @@ have the same derived-fibre support.
 * [GL26] Remark C.5, Lemma C.1, Theorem 12.3
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -40,12 +42,10 @@ namespace FourierMukai.Openness
 
 open FourierMukai.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {Y₁ Y₂ : AlgebraicSpaces B S hS}

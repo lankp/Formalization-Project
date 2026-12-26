@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # The residue field under a local homomorphism with trivial closed fibre
@@ -23,6 +25,8 @@ as an $R$-module, is isomorphic to $k_R$.
 
 local ring, residue field, base change
 -/
+
+@[expose] public section
 
 universe u
 
@@ -80,8 +84,8 @@ theorem tmul_residue_eq_mul_tmul_one (s : S) (r : R) :
       (s * f r) ⊗ₜ[R,f] (1 : ResidueField R) := by
   let := f.toAlgebra
   have h := TensorProduct.smul_tmul (R := R) (R' := R) r s (1 : ResidueField R)
-  have h1 : r • (1 : ResidueField R) = residue R r := by
-    rw [Algebra.smul_def, mul_one]; rfl
+  have h1 : r • (1 : ResidueField R) = residue R r :=
+    (Algebra.algebraMap_eq_smul_one r).symm
   rw [h1] at h
   rw [mul_comm]
   exact h.symm

@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.ArithmeticConic.Ring.Defs
-import FourierMukai.Tags.Attribute
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Polynomial.SpecificDegree
-import Mathlib.FieldTheory.Finiteness
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.Ideal.GoingUp
-import Mathlib.RingTheory.Int.Basic
-import Mathlib.RingTheory.PrincipalIdealDomain
-import Mathlib.RingTheory.ZMod
-import Mathlib.Tactic.ComputeDegree
-import Mathlib.Tactic.NormNum.Prime
+module
+
+public import FourierMukai.Examples.ArithmeticConic.Ring.Defs
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Polynomial.SpecificDegree
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.RingTheory.Int.Basic
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.RingTheory.ZMod
+public import Mathlib.Tactic.ComputeDegree
+public import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # The ring `ℤ[√-3]`
@@ -43,12 +45,14 @@ residue field of `25` elements.  These are the computations with the base ring i
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
 -/
 
+@[expose] public section
+
 open Polynomial
 
 namespace FourierMukai.Examples.ArithmeticConic
 
 /-- The polynomial `X ^ 2 + 3` over `ℤ`. -/
-noncomputable abbrev eqn : ℤ[X] := X ^ 2 + 3
+noncomputable def eqn : ℤ[X] := X ^ 2 + 3
 theorem monic_eqn : (eqn).Monic := by unfold eqn; monicity!
 theorem natDegree_eqn : (eqn).natDegree = 2 := by unfold eqn; compute_degree!
 
@@ -86,7 +90,8 @@ theorem ker_toZsqrtd : RingHom.ker toZsqrtd = Ideal.span {eqn} := by
 
 /-- If a prime ideal `p` of `ℤ[X]` contains `X ^ 2 + 3` and `2`, then `p ^ 2` contains
 `X ^ 2 + 3 = (X + 1) ^ 2 - 2 * (X + 1) + 4`. -/
-theorem eqn_mem_sq_of_two_mem {p : Ideal ℤ[X]} [p.IsPrime] (h : eqn ∈ p) (h2 : (2 : ℤ[X]) ∈ p) :
+private theorem eqn_mem_sq_of_two_mem {p : Ideal ℤ[X]} [p.IsPrime] (h : eqn ∈ p)
+    (h2 : (2 : ℤ[X]) ∈ p) :
     eqn ∈ p ^ 2 := by
   have hX : (X + 1 : ℤ[X]) ∈ p := by
     refine Ideal.IsPrime.mem_of_pow_mem ‹_› 2 ?_
@@ -98,7 +103,7 @@ theorem eqn_mem_sq_of_two_mem {p : Ideal ℤ[X]} [p.IsPrime] (h : eqn ∈ p) (h2
 
 /-- If `X ^ 2 + 3` lies in the square of a proper ideal of `𝔽_ℓ[X]`, it is the square of a linear
 polynomial, and so `ℓ` divides its discriminant `-12`. -/
-theorem dvd_twelve_of_mem_sq {ℓ : ℕ} [Fact ℓ.Prime] {I : Ideal (ZMod ℓ)[X]} (hI : I ≠ ⊤)
+private theorem dvd_twelve_of_mem_sq {ℓ : ℕ} [Fact ℓ.Prime] {I : Ideal (ZMod ℓ)[X]} (hI : I ≠ ⊤)
     (h : (X ^ 2 + 3 : (ZMod ℓ)[X]) ∈ I ^ 2) : ℓ ∣ 12 := by
   obtain ⟨g, rfl⟩ := (IsPrincipalIdealRing.principal I).principal
   rw [Ideal.submodule_span_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at h
@@ -111,9 +116,10 @@ theorem dvd_twelve_of_mem_sq {ℓ : ℕ} [Fact ℓ.Prime] {I : Ideal (ZMod ℓ)[
     have h1 := natDegree_le_of_dvd h hmon.ne_zero
     rw [natDegree_pow, hdeg] at h1
     have h2 : g.natDegree ≠ 0 := fun h0 ↦ hI (Ideal.span_singleton_eq_top.2
-      (Polynomial.isUnit_iff_degree_eq_zero.2 (by rw [degree_eq_natDegree hg0, h0]; rfl)))
+      (Polynomial.isUnit_iff_degree_eq_zero.2 (by rw [degree_eq_natDegree hg0, h0, Nat.cast_zero])))
     lia
-  obtain ⟨a, ha⟩ := exists_root_of_degree_eq_one (by rw [degree_eq_natDegree hg0, hg1]; rfl)
+  obtain ⟨a, ha⟩ := exists_root_of_degree_eq_one (by
+    rw [degree_eq_natDegree hg0, hg1, Nat.cast_one])
   have hsq : (X - C a) ^ 2 = (X ^ 2 + 3 : (ZMod ℓ)[X]) := by
     refine (eq_of_monic_of_dvd_of_natDegree_le ((monic_X_sub_C a).pow 2) hmon
       ((pow_dvd_pow_of_dvd (dvd_iff_isRoot.2 ha) 2).trans h) ?_).symm
@@ -126,7 +132,7 @@ theorem dvd_twelve_of_mem_sq {ℓ : ℕ} [Fact ℓ.Prime] {I : Ideal (ZMod ℓ)[
   linear_combination (-4) * h0 + (-2 * a) * (h1 - h0)
 
 /-- If a proper ideal `p` of `ℤ[X]` contains `3` and `X`, then `3 ∉ p ^ 2`. -/
-theorem three_notMem_sq {p : Ideal ℤ[X]} (hp : p ≠ ⊤) (h3 : (3 : ℤ[X]) ∈ p) (hX : X ∈ p) :
+private theorem three_notMem_sq {p : Ideal ℤ[X]} (hp : p ≠ ⊤) (h3 : (3 : ℤ[X]) ∈ p) (hX : X ∈ p) :
     (3 : ℤ[X]) ∉ p ^ 2 := by
   -- the values at `0` of the elements of `p` are divisible by `3`
   have hle : p.map (evalRingHom (0 : ℤ)) ≤ Ideal.span {3} := by
@@ -254,7 +260,7 @@ theorem natDegree_five : (X ^ 2 + 3 : (ZMod 5)[X]).natDegree = 2 := by compute_d
 theorem monic_five : (X ^ 2 + 3 : (ZMod 5)[X]).Monic := by monicity!
 
 /-- `X ^ 2 + 3` is irreducible modulo `5`, as `-3 = 2` is not a square. -/
-theorem irreducible_five : Irreducible (X ^ 2 + 3 : (ZMod 5)[X]) := by
+private theorem irreducible_five : Irreducible (X ^ 2 + 3 : (ZMod 5)[X]) := by
   refine (irreducible_iff_roots_eq_zero_of_degree_le_three natDegree_five.ge
     (natDegree_five.trans_le (by norm_num))).2 (Multiset.eq_zero_of_forall_notMem fun a ha ↦ ?_)
   have h := (mem_roots'.1 ha).2
@@ -265,10 +271,11 @@ theorem irreducible_five : Irreducible (X ^ 2 + 3 : (ZMod 5)[X]) := by
 
 local instance : Fact (Irreducible (X ^ 2 + 3 : (ZMod 5)[X])) := ⟨irreducible_five⟩
 
-/-- The field `𝔽₅[X] ⧸ (X ^ 2 + 3)`, which has `25` elements. -/
+/-- The field `𝔽₅[X] ⧸ (X ^ 2 + 3)`, which has `25` elements.  An abbreviation, so that the ring
+structure of `AdjoinRoot` and its algebra structures apply. -/
 abbrev F25 := AdjoinRoot (X ^ 2 + 3 : (ZMod 5)[X])
 
-theorem natCard_F25 : Nat.card F25 = 25 := by
+private theorem natCard_F25 : Nat.card F25 = 25 := by
   let b := (AdjoinRoot.powerBasis' monic_five).basis
   have hd : (AdjoinRoot.powerBasis' monic_five).dim = 2 := natDegree_five
   rw [Nat.card_congr b.equivFun.toEquiv, Nat.card_fun, Nat.card_zmod, Nat.card_fin, hd]
@@ -314,7 +321,6 @@ theorem residueFive_surjective : Function.Surjective residueFive := fun y ↦ by
   obtain ⟨b', rfl⟩ := ZMod.intCast_surjective b
   refine ⟨⟨a', b'⟩, (residueFive_apply _).trans ?_⟩
   refine AdjoinRoot.mk_eq_mk.2 ⟨-(g /ₘ (X ^ 2 + 3)), ?_⟩
-  change C (a' : ZMod 5) + C (b' : ZMod 5) * X - g = _
   linear_combination modByMonic_add_div g (X ^ 2 + 3 : (ZMod 5)[X]) - hab
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the ideal `(5)` of `ℤ[√-3]` is maximal.

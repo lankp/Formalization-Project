@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
+module
+
+public import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
 
 /-!
 # Coproducts can be tested after a flat surjective pullback
@@ -22,7 +24,7 @@ For `t : V' ⟶ V` flat and surjective, `Lt^* : D_qc(V) ⥤ D_qc(V')` reflects i
 * [GL26, Lemma 2.14]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -36,14 +38,13 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `Lt^* : D_qc(V) ⥤ D_qc(V')` reflects isomorphisms for `t` flat and surjective (GL26
 Lemma 2.14, `AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`). -/
 theorem reflectsIsomorphisms_pullQc {V V' : AlgebraicSpaces B S hS} (t : V' ⟶ V)
     (htf : IsFlat B S hS t.hom) (hts : IsSurjective B S hS t.hom) :
     (pullQc t).ReflectsIsomorphisms := by
-  refine ⟨fun {E F} φ hφ => ?_⟩
+  refine ⟨fun {E F} φ hφ ↦ ?_⟩
   have h : IsIso ((pull t).map φ.hom) :=
     (inferInstance : IsIso ((ObjectProperty.ι _).map ((pullQc t).map φ)))
   have := FourierMukai.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t htf hts

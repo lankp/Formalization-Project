@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.PointTransformation
-import FourierMukai.ForStacks.AlgebraicGeometry.ProperFiniteHom
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.PointSheaf
-import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.PointCountMonotone
-import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.PointTransformation
+public import FourierMukai.ForStacks.AlgebraicGeometry.ProperFiniteHom
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.PointSheaf
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.PointCountMonotone
+public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
 
 /-!
 # The transformations of the identity attached to the closed points of a smooth proper curve
@@ -33,7 +35,7 @@ The shift `[1]` carries the structure `CategoryTheory.shiftFunctorSignedCommShif
 * [CS12] A. Canonaco, P. Stellari, *Non-uniqueness of Fourier–Mukai kernels*, Proposition 2.3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite DerivedCategoryB
 open AlgebraicGeometry.Scheme.Modules DerivedCategory
@@ -94,10 +96,12 @@ section Curve
 variable {k : Type u} [Field k] (X : Over (Spec (.of k))) [IsProper X.hom] [Smooth X.hom]
   [IsCurve k X.hom]
 
+/-- A proper scheme over a field is Noetherian. -/
 instance isNoetherian_left_of_isProper : IsNoetherian X.left :=
   isNoetherian_of_locallyOfFiniteType X.hom
 
 omit [IsProper X.hom] in
+/-- The local ring at a closed point of a smooth curve is a discrete valuation ring. -/
 theorem isDiscreteValuationRing_pointRing {x : X.left} (hx : IsClosed ({x} : Set X.left)) :
     ∃ _ : IsDomain (PointRing X.left x), IsDiscreteValuationRing (PointRing X.left x) := by
   have := IsCurve.isDiscreteValuationRing_stalk_of_isClosed k X.hom hx
@@ -147,8 +151,8 @@ theorem indecomposableCoherent_pointObject {x : X.left} (hx : IsClosed ({x} : Se
   let j := quotientSkyscraperIso (X := X.left) ht.maximalIdeal_eq
   have hj : (quotientSkyscraper t 1).IsCoherent := (coherentModules X.left).prop_of_iso j.symm
     (isCoherent_residueFieldSkyscraperSheaf X.left x hx)
-  exact ⟨quotientSkyscraper t 1, ⟨hj, indecomposable_quotientSkyscraper ht⟩,
-    ⟨(singleFunctor X.left.Modules 0).mapIso j⟩⟩
+  exact indecomposableCoherent_iff.2 ⟨quotientSkyscraper t 1,
+    ⟨hj, indecomposable_quotientSkyscraper ht⟩, ⟨(singleFunctor X.left.Modules 0).mapIso j⟩⟩
 
 /-- **No finite-dimensional space contains all transformations `𝟭 ⟶ [1]` of `D^b_coh(X)` that
 commute with the shifts**, for a smooth proper curve `X` over a field: the transformations `ζ_x`

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
 
 /-!
 # The even and the odd half of a graded module over an algebra with doubled degrees
@@ -30,6 +32,8 @@ e}$, $m \in \mathbb{Z}$, form a graded $\mathcal{A}$-module, of finite type if $
 
 graded module, sheaf of modules, finite type
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite ZeroObject
 
@@ -119,14 +123,34 @@ theorem halveSMul_apply (n i l : ℤ) (h : n + i = l) (U : Cᵒᵖ)
       M.smulOfEq (2 * n + e) (2 * i) (2 * l + e) (by lia) U x
         ((A.doubleDegreesPieceIso i (2 * i) rfl).inv.val.app U y) := rfl
 
+private theorem halveSMul_halveSMul_heq {n i j l : ℤ} (h : n + (i + j) = l) (h' : n + i + j = l)
+    {U : Cᵒᵖ} (x : (M.piece (2 * n + e)).val.obj U) (y : (A.piece i).val.obj U)
+    (z : (A.piece j).val.obj U) :
+    HEq (M.halveSMul e (n + i) j (n + i + j) rfl U (M.halveSMul e n i (n + i) rfl U x y) z)
+      (M.halveSMul e n (i + j) l h U x ((A.mul i j).app U y z)) := by
+  subst h'
+  refine heq_of_eq ?_
+  rw [halveSMul_apply, halveSMul_apply, halveSMul_apply,
+    M.smulOfEq_assoc _ _ _ _ (2 * (i + j)) _ _ _ (by lia) (by lia),
+    A.doubleDegrees_mulOfEq_inv _ _ _ i j (i + j) _ rfl rfl rfl rfl]
+  rfl
+
+private theorem halveSMul_one_heq {n l : ℤ} (h : n + 0 = l) {U : Cᵒᵖ}
+    (x : (M.piece (2 * n + e)).val.obj U) :
+    HEq (M.halveSMul e n 0 l h U x (A.one.eval U)) x := by
+  obtain rfl : n = l := (add_zero n).symm.trans h
+  refine heq_of_eq ?_
+  rw [halveSMul_apply]
+  exact M.smulOfEq_one _ U x
+
 /-- For a graded module $\mathcal{M}$ over the graded algebra $\mathcal{A}$ with doubled degrees and
 an integer $e$, the graded $\mathcal{A}$-module with $\mathcal{M}_{2m + e}$ in degree $m$. -/
 def halve : GradedModule.{t, a, m} A where
   piece n := M.piece (2 * n + e)
   smul n i U := M.halveSMul e n i (n + i) rfl U
   smul_smul_left n i U r x y := M.smulOfEq_smul_left _ _ _ _ U r x _
-  smul_smul_right n i U r x y := by
-    exact (congrArg (M.smulOfEq (2 * n + e) (2 * i) (2 * (n + i) + e) (by lia) U x)
+  smul_smul_right n i U r x y :=
+    (congrArg (M.smulOfEq (2 * n + e) (2 * i) (2 * (n + i) + e) (by lia) U x)
       (map_smul ((A.doubleDegreesPieceIso i (2 * i) rfl).inv.val.app U).hom r y)).trans
         (M.smulOfEq_smul_right _ _ _ _ U r x _)
   smul_naturality n i U V f x y := by
@@ -134,25 +158,9 @@ def halve : GradedModule.{t, a, m} A where
     exact (PresheafOfModules.naturality_apply (A.doubleDegreesPieceIso i (2 * i) rfl).inv.val
       f y).symm
   smul_mul n i j U x y z := by
-    have key : ∀ l (h : n + (i + j) = l) (h' : n + i + j = l),
-        HEq (M.halveSMul e (n + i) j (n + i + j) rfl U (M.halveSMul e n i (n + i) rfl U x y) z)
-          (M.halveSMul e n (i + j) l h U x ((A.mul i j).app U y z)) := by
-      rintro _ h rfl
-      refine heq_of_eq ?_
-      rw [halveSMul_apply, halveSMul_apply, halveSMul_apply,
-        M.smulOfEq_assoc _ _ _ _ (2 * (i + j)) _ _ _ (by lia) (by lia),
-        A.doubleDegrees_mulOfEq_inv _ _ _ i j (i + j) _ rfl rfl rfl rfl]
-      rfl
-    exact key _ rfl (add_assoc n i j)
+    exact M.halveSMul_halveSMul_heq e rfl (add_assoc n i j) x y z
   smul_one n U x := by
-    have key : ∀ l (h : n + 0 = l),
-        HEq (M.halveSMul e n 0 l h U x (A.one.eval U)) x := by
-      intro l h
-      obtain rfl : n = l := (add_zero n).symm.trans h
-      refine heq_of_eq ?_
-      rw [halveSMul_apply]
-      exact M.smulOfEq_one _ U x
-    exact key _ rfl
+    exact M.halveSMul_one_heq e rfl x
 
 /-- The piece of degree $m$ of `SheafOfModules.GradedModule.halve` is $\mathcal{M}_{2m + e}$. -/
 def halvePieceIso (n : ℤ) : (M.halve e).piece n ≅ M.piece (2 * n + e) := Iso.refl _

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Invariance.CohenMacaulay
+module
+
+public import FourierMukai.Invariance.CohenMacaulay
 
 /-!
 # Fourier–Mukai partners over a field
@@ -22,7 +24,7 @@ one is Cohen–Macaulay (and equidimensional) if and only if the other is.
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Theorem 1.2.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries

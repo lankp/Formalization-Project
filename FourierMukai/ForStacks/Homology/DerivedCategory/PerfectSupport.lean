@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.DerivedCategory.DerivedTensorProduct
-import FourierMukai.ForStacks.Homology.DerivedCategory.ResidueFieldLocalizing
-import StacksFrontier.Algebra.Homology.PseudoCoherentLocalVanishing
-import StacksFrontier.Homology.DerivedCategory.Monoidal.KFlatExactPairing
-import StacksFrontier.Homology.LeftDual
-import StacksFrontier.Homology.Perfect.Basic
-import StacksFrontier.Homology.TorAmplitude.Comparison
+module
+
+public import FourierMukai.ForStacks.Homology.DerivedCategory.DerivedTensorProduct
+public import FourierMukai.ForStacks.Homology.DerivedCategory.ResidueFieldLocalizing
+public import StacksFrontier.Algebra.Homology.PseudoCoherentLocalVanishing
+public import StacksFrontier.Homology.DerivedCategory.Monoidal.KFlatExactPairing
+public import StacksFrontier.Homology.LeftDual
+public import StacksFrontier.Homology.Perfect.Basic
+public import StacksFrontier.Homology.TorAmplitude.Comparison
 
 /-!
 # Perfect complexes with a given support
@@ -35,6 +37,8 @@ is perfect, and `κ(q) ⊗ N ≠ 0` exactly for the primes `q` that contain all 
 
 derived category, perfect complex, support, Koszul complex
 -/
+
+public section
 
 universe u
 

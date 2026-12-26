@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.FinitelyBuilt
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
-import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.FinitelyBuilt
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 /-!
 # Bounded objects of a derived category are finitely built by their cohomology
@@ -29,7 +31,7 @@ subcategory of `D(A)` which contains the cohomology objects `H^i(K)`, placed in 
 * [GVLMRP25] Lemma 2.5
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated DerivedCategoryB
 

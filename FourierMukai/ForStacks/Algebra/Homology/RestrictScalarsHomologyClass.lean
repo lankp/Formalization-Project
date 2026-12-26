@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorExtendHomology
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorExtendHomology
 
 /-!
 # Homology classes and restriction of scalars
@@ -18,6 +20,8 @@ with the restriction of the homology of `K` sends the class of a cycle to its cl
 
 * `HomologicalComplex.mapExactHomologyIso_restrictScalars_moduleCatHomologyClass`.
 -/
+
+public section
 
 open CategoryTheory Stacks.DerivedIndexing
 

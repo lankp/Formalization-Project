@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedBasis
+module
+
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.GradedBasis
 
 /-!
 # The divided powers $x^{(k-1)}$
@@ -33,6 +35,8 @@ for the products $x^{(k)}x^{(l)}$.
 
 divided powers, derivation, Leibniz rule
 -/
+
+@[expose] public section
 
 universe u v w
 

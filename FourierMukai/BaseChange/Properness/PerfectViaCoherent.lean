@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.BaseChange.Properness.Coaisle
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.Perfectness.FibreBounds
-import FourierMukai.Perfectness.Locus.IsOpen
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ConditionComparisons
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.RelationFibers
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.BaseChange.Properness.Coaisle
+public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.Perfectness.FibreBounds
+public import FourierMukai.Perfectness.Locus.IsOpen
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ConditionComparisons
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelationFibers
 
 /-!
 # GL26 Lemma 6.5 (Noetherian schemes)
@@ -31,20 +33,24 @@ algebraic space `h_{T₀}` it represents (on which `D(𝒪)` is the derived cate
 site).  `i` is AxiomMath's `schemePointRepresentative T₀ p` (`Spec κ(p) ⟶ X`,
 `X.fromSpecResidueField p`).
 
-## Main results
+## Main definitions
 
 * `residueRep`: The canonical morphism `i : Spec κ(p) ⟶ X` at a point `p` of the scheme
-  `X = toScheme T₀`, as a …
+  `X = toScheme T₀`, as a representative of a point of `h_{T₀}`.
+
+## Main results
+
 * `residueRep_hom`: `i` is the Yoneda image of the morphism of the site underlying `Spec κ(p) ⟶ X`.
-* `isClosedImmersion_residueRep`: At a closed point, `i : Spec κ(p) ⟶ X` is a closed immersion
-  (Mathlib's …
+* `isClosedImmersion_residueRep`: At a closed point, `i : Spec κ(p) ⟶ X` is a closed immersion.
 * `schemePointsHomeomorph_residueRep`: The class of `i : Spec κ(p) ⟶ X` in `|X|` corresponds to `p`
   under `|h_{T₀}| ≅ X`.
 * `isPseudoCoherent_push_unit`: `Ri_*𝒪_{Spec κ(p)}` is pseudo-coherent at a closed point `p` of a
-  Noetherian scheme: it is `i_*𝒪[0]` (`i` …
+  Noetherian scheme.
 * `perf_iff_forall_dbCoh_tensorObj_push_residueRep`: Lemma 6.5 (`lem:perfectness_via_coherence`).
 
-## Proof
+## Implementation notes
+
+### Proof
 
 GL26's:
 
@@ -57,9 +63,14 @@ GL26's:
 * (⇐) at each closed point `p`, Lemma 3.3 (`lem:34`) gives `Li^*E ∈ D^b_qc(Spec κ(p))`; `E` is
   pseudo-coherent and `i` represents the closed point `p ∈ |X|` (`|X| ≅ X`); Proposition 3.12,
   (7) ⟹ (1) (`prop:perfectness4_some_closed` ⟹ `prop:perfectness1`), gives `E` perfect.
+
+## References
+
+* [GL26] Lemma 6.5.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0CTR.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -82,7 +93,8 @@ attribute [local instance] pointTopology
 
 /-- The canonical morphism `i : Spec κ(p) ⟶ X` at a point `p` of the scheme `X = toScheme T₀`, as
 a representative of a point of the algebraic space `h_{T₀}` (AxiomMath's
-`schemePointRepresentative`). -/
+`schemePointRepresentative`).  An abbreviation that gives it the type `Representative`, so that
+`Representative.hom` and the rest of that API apply. -/
 abbrev residueRep (T₀ : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T₀) :
     Representative (Space.representedSpace T₀) :=
   schemePointRepresentative B S hS T₀ p
@@ -115,18 +127,18 @@ theorem schemePointsHomeomorph_residueRep (T₀ : BigFppfOver B S hS)
 
 /-- `Ri_*𝒪_{Spec κ(p)}` is pseudo-coherent at a closed point `p` of a Noetherian scheme: it is
 `i_*𝒪[0]` (`i` affine), pseudo-coherent by Stacks 0CTR (5) (`i` a closed immersion). -/
-theorem isPseudoCoherent_push_unit (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S hS)
+theorem isPseudoCoherent_push_unit (T₀ : BigFppfOver B S hS)
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)]
     (p : (BigFppfOver.toScheme B S hS).obj T₀) (hp : IsClosed ({p} : Set _)) :
     AlgebraicSpace.IsPseudoCoherent (Space.representedSpace T₀)
       ((push (residueRep T₀ p).hom).obj
         (structureDerived (residueRep T₀ p).space)) := by
-  have hN : IsNoetherianSpace hZ (Space.representedSpace T₀) :=
+  have hN : IsNoetherianSpace (Space.representedSpace T₀) :=
     isNoetherian_yoneda_of_isNoetherian T₀
-  have hi := Perfectness.isAffineHom_representative hZ hN.2.1 (residueRep T₀ p)
+  have hi := Perfectness.isAffineHom_representative hN.2.1 (residueRep T₀ p)
   exact AlgebraicSpace.isPseudoCoherent_of_iso
     (derivedModulePushforwardStructureModuleIso B S hS _ hi).symm
-    (isPseudoCoherent_single_structureSheafPushforward B S hS hZ hN _
+    (isPseudoCoherent_single_structureSheafPushforward B S hS B.contains_terminal hN _
       (isClosedImmersion_residueRep T₀ p hp))
 
 /-- **Lemma 6.5** (`lem:perfectness_via_coherence`): let `X` be a Noetherian scheme (an object `T₀`
@@ -139,7 +151,7 @@ if, and only if, $E\otimes^{\mathbf{L}}\mathbf{R}i_\ast
 \mathcal{O}_{\operatorname{Spec}(\kappa(p))}\in D^b_{\operatorname{coh}}(X)$ for all morphisms
 $i\colon \operatorname{Spec}(\kappa(p)) \to X$ associated to a closed point $p\in X$. -/
 @[paper GL26 "lem:perfectness_via_coherence"]
-theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ :
+theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (T₀ :
     BigFppfOver B S hS)
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)]
     {E : D B S hS (Space.representedSpace T₀)}
@@ -149,17 +161,17 @@ theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (hZ : B.Contains (⊤_ S
         DbCoh (Space.representedSpace T₀)
           (tensorObj E ((push (residueRep T₀ p).hom).obj
             (structureDerived (residueRep T₀ p).space))) := by
-  have hN : IsNoetherianSpace hZ (Space.representedSpace T₀) :=
+  have hN : IsNoetherianSpace (Space.representedSpace T₀) :=
     isNoetherian_yoneda_of_isNoetherian T₀
   constructor
   · intro hP p hp
-    refine ⟨Perfectness.tensorPointBounded_of_hasFiniteFlatDimension hZ hN.2.1
+    refine ⟨Perfectness.tensorPointBounded_of_hasFiniteFlatDimension hN.2.1
       (Perfectness.hasFiniteFlatDimension_of_perf hN.1 hP) (residueRep T₀ p), ?_⟩
     exact isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect _ _ hP
-      (isPseudoCoherent_push_unit hZ T₀ p hp)
+      (isPseudoCoherent_push_unit T₀ p hp)
   · intro h
-    refine Perfectness.perf_of_fibreBoundedSomeClosed hZ hN.1 hN.2.1 hE.1 hE.2
-      fun q hq => ?_
+    refine Perfectness.perf_of_fibreBoundedSomeClosed hN.1 hN.2.1 hE.1 hE.2
+      fun q hq ↦ ?_
     let p := schemePointsHomeomorph B S hS T₀ q
     have hp : IsClosed ({p} : Set _) := by
       have := (schemePointsHomeomorph B S hS T₀).isClosedMap _ hq
@@ -167,7 +179,7 @@ theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (hZ : B.Contains (⊤_ S
     have hrep : (residueRep T₀ p).Represents q :=
       (schemePointsHomeomorph B S hS T₀).injective (schemePointsHomeomorph_residueRep T₀ p)
     exact ⟨residueRep T₀ p, hrep,
-      dbqc_pull_representative_of_dbqc_tensorObj_push hZ hN.2.1 (residueRep T₀ p)
+      dbqc_pull_representative_of_dbqc_tensorObj_push hN.2.1 (residueRep T₀ p)
           hE.1.2 (h p hp).1⟩
 
 end FourierMukai.BaseChange

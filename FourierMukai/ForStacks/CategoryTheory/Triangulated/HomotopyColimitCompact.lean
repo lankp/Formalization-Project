@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CellStructure
-import StacksFrontier.CategoryTheory.Triangulated.HomotopyColimitCoprojections
+module
+
+public import Mathlib.CategoryTheory.Triangulated.TStructure.Basic
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CellStructure
+public import StacksFrontier.CategoryTheory.Triangulated.HomotopyColimitCoprojections
 
 /-!
 # Morphisms from an approximable object to a homotopy colimit
@@ -28,6 +30,8 @@ In the namespace `CategoryTheory.Pretriangulated.IsHomotopyColimitWithCoprojecti
 
 * [Stacks Project, Tag 094A](https://stacks.math.columbia.edu/tag/094A)
 -/
+
+public section
 
 open CategoryTheory.Limits
 

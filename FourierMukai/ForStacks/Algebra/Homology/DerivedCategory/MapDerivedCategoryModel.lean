@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
+module
+
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
 
 /-!
 # Representatives of the image of an object under an exact functor
@@ -20,6 +22,8 @@ induced by $F$, compatibly with the composition of exact functors.
 
 * `CategoryTheory.Functor.mapDerivedCategoryModelIso_comp`: the compatibility with composition.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

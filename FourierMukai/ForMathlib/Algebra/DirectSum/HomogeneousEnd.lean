@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.DirectSum.Module
+module
+
+public import Mathlib.Algebra.DirectSum.Module
 
 /-!
 # Endomorphisms of a graded module that raise degrees
@@ -25,6 +27,8 @@ The endomorphism of a direct sum `⨁ n, V n` with given components `V n →ₗ[
 graded module, direct sum, homogeneous endomorphism
 -/
 
+@[expose] public section
+
 namespace DirectSum
 
 variable {R : Type*} [Semiring R] {ι : Type*} [DecidableEq ι] [Add ι] {V : ι → Type*}
@@ -35,6 +39,7 @@ variable {R : Type*} [Semiring R] {ι : Type*} [DecidableEq ι] [Add ι] {V : ι
 def homogeneousEnd (d : ι) (χ : ∀ n, V n →ₗ[R] V (n + d)) : Module.End R (⨁ n, V n) :=
   toModule R ι _ fun n ↦ lof R ι V (n + d) ∘ₗ χ n
 
+/-- The endomorphism `homogeneousEnd d χ` sends `v` in degree `n` to `χ n v` in degree `n + d`. -/
 @[simp]
 theorem homogeneousEnd_of (d : ι) (χ : ∀ n, V n →ₗ[R] V (n + d)) (n : ι) (v : V n) :
     homogeneousEnd d χ (of V n v) = of V (n + d) (χ n v) :=

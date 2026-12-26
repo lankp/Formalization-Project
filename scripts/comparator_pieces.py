@@ -10,6 +10,10 @@
     comparator_pieces.py report  CONFIG DIR [CONFIG...]  whether every constant has been checked
     comparator_pieces.py joint   JOINT CONFIG...         one configuration JOINT for all statements of several
     comparator_pieces.py paper   JOINT DIR CONFIG D      the same for the modules of CONFIG alone
+    comparator_pieces.py content CONFIG DIR              the hash of what the solution export says, for `gather`
+    comparator_pieces.py gather  CONFIG DIR OTHER...     the records of other machines put into DIR; what is missing
+    comparator_pieces.py recorded ROOT CONFIG... [--section FILE]
+                                                         whether ROOT has a complete record of each, for the present text
     comparator_pieces.py --self-test
 
 All commands run at the root of the built tree; DIR is a new folder, for example `.scratch/pieces/GL26`.  A single run of
@@ -74,6 +78,15 @@ number is replaced by the hash of what it stands for.
 
 `paper` refuses exports of a build other than the joint one's; where the builds are not recorded it says so.
 
+`recorded` is for `scripts/verify_all.sh --full --pieces`.  The record of comparator/Full/KEY.json is the folder
+ROOT/KEY; or ROOT/joint is the record of the joint configuration ROOT/joint.json, with the line that `paper` wrote for
+comparator/Full/KEY.json.  It counts if `report` finds it complete and if the modules are today compiled from what they
+were compiled from at the export: Lake's hashes of all their sources must agree, so a record of another text does not
+count, nor one that does not say what it was made from.  Each configuration has a line `CONFIG: accepted in pieces ...`
+or `CONFIG: NOT RUN: ...` with the reason, and the exit status is 0 only if all are accepted.  With `--section` it
+writes to FILE the section of results/VERIFICATION_RUN.md on the third tier: the same verdicts, with the numbers of
+pieces and of constants, the times and the memory that the records give.
+
 `export` and `check` go on only if Lake finds the modules of the statements and the solutions up to date, because the
 exporter reads the compiled files; `check` also stops if they were compiled from something else than at the export.
 
@@ -84,7 +97,17 @@ hashes; `run` and `report` hash the bytes they read.  Trusted beyond a run of th
 the replacement and the cover.
 
 Pieces can run at the same time: `run` with different numbers in one DIR, two at a time in 16 GB of memory with swap, or on
-several machines whose solution exports have the same hash; the lines of all verdicts.tsv then go into one file.
+several machines, each with its own build of the text and its own export.  `gather` puts their records into DIR, the only
+folder that still needs the export; of each OTHER it reads hashes.json, pieces.txt and verdicts.tsv.  It takes a record
+only if it is of the same configuration, made from the same sources (Lake's hashes), with the same checker and the same
+intervals, and if its solution export is the same: by the hash of the file, or by the hash that `content` has written to
+the hashes.json of both folders.  The latter is taken of the names of all constants, in their order, each with the hash
+of its entry that `paper` uses: equal hashes say that the two exports differ at most in their numbering, in the names of
+bound variables and in the kind of brackets, so that a verdict on an interval of one is a verdict on that of the other.
+A line taken over in this way names the export it was made from.  If one record is refused, nothing is written.  The
+lines of `paper` are taken over too, and the definitions closed for a piece stand in its line, so that closed.txt is not
+needed.  Then `gather` lists the pieces accepted twice, not accepted and missing; the exit status is 0 if every piece is
+accepted.  Whether the record is complete, with the closed definitions and `compare`, is said by `report`.
 
 Tried on [GL26b], third tier: AxiomMath's `relativelyPerfectComplexes_filteredColimit`, for which the kernel needs
 more than 6 GB above the loaded library when it sees all proofs, takes 48 s and 1.9 GB as a piece of its own.
@@ -780,6 +803,12 @@ def check_all(conf, d, n):
     return report(conf, d, [])
 
 
+def own_modules(rows, conf):
+    """What the last line of `paper` for `conf` among `rows` says of its export, if it accepts; else None."""
+    last = [r for r in rows if r[5] == f"paper {sha(conf)[:16]}"][-1:]
+    return last[0][8] if last and last[0][6] == "accepted" else None
+
+
 def report(conf, d, confs):
     k = key(conf, d)
     if confs or " " in config(conf)["solution_module"]:
@@ -807,12 +836,207 @@ def report(conf, d, confs):
     okay = "compare" in good and done == n
     print("every constant is checked, all accepted" if okay else "not complete")
     for c in confs:
-        last = [r for r in rows if r[5] == f"paper {sha(c)[:16]}"][-1:]
-        alone = okay and last and last[0][6] == "accepted"
+        alone = own_modules(rows, c)
         print(f"{c}, {len(config(c)['theorem_names'])} statements:",
-              f"accepted, with its own modules ({last[0][8]})" if alone else
+              f"accepted, with its own modules ({alone})" if okay and alone else
+              "no verdict: its own modules are accepted, the joint record is not complete" if alone else
               "covered by the joint verdict only" if okay else "no verdict")
     return 0 if okay else 1
+
+
+def why_not(conf, d, confs, built):
+    """Why the record in `d` is not a complete one of `conf` for the present text; empty if it is.  `built` gives the
+    hashes of what the modules of a configuration are compiled from."""
+    try:
+        with open(f"{d}/hashes.json", encoding="utf-8") as h:
+            made = json.load(h)
+        if "compiled" not in made:
+            return "the record does not say what its modules were compiled from"
+        if made["compiled"] != built(conf):
+            return f"the record is of another text, commit {made.get('commit', 'unknown')}"
+        if not report(conf, d, confs):
+            return ""
+        bad = [r for r in (r.split("\t") for r in lines(f"{d}/verdicts.tsv")) if r[6] in ("failed", "rejected")]
+        return "the record is not complete" + (f"; {len(bad)} line(s) of it are not acceptances" if bad else "")
+    except FileNotFoundError as e:
+        return f"no record: {e.filename} is missing"
+    except SystemExit as e:
+        return str(e.code).strip().split("\n")[-1]
+
+
+def figures(d, k):
+    """What the record in `d` says of its accepted pieces, each interval once, as cells of a table: their number, the
+    constants, the time in the kernel, the largest peak of memory, the export.  Then the closed definitions, and the
+    attempts that were not acceptances."""
+    rows = [r for r in (r.split("\t") for r in lines(f"{d}/verdicts.tsv")) if r[1:5] == k[1:5] and r[5][0].isdigit()]
+    good = {}
+    for r in rows:
+        if r[6] == "accepted":
+            good.setdefault(r[5], r)
+    number = lambda r, unit: next((int(x[:-len(unit)]) for x in r[7:] if re.fullmatch(r"\d+" + unit, x)), 0)
+    seconds = sum(number(r, " s kernel") for r in good.values())
+    n = max((int(i.split()[1]) for i in good), default=0)
+    return ([str(len(good)), f"{n:,}".replace(",", " "), f"{seconds / 3600:.1f} h" if seconds >= 3600 else f"{seconds} s",
+             f"{max((number(r, ' MB') for r in good.values()), default=0) / 1024:.1f} GB", f"`{k[3]}`"],
+            sorted({n for r in good.values() for x in r[7:] if x.startswith("closed: ") for n in json.loads(x[8:])}),
+            [f"constants {r[5].split()[0]} to {int(r[5].split()[1]) - 1}: {r[6]}" for r in rows if r[6] != "accepted"])
+
+
+def section(root, confs, said, reasons, joint_of):
+    """The section of results/VERIFICATION_RUN.md on the third tier; `joint_of`: the configurations of the joint record,
+    if it counts for one of them."""
+    name = lambda c: f"[{os.path.basename(c)[:-len('.json')]}]"
+    size = lambda c: str(len(config(c)["theorem_names"]))
+    records = [(", ".join(map(name, joint_of)) + ", jointly", f"{root}/joint.json", f"{root}/joint")] if joint_of else []
+    records += [(name(c), c, f"{root}/{name(c)[1:-1]}") for c in confs
+                if c in said and "jointly" not in said[c]]
+    text = ["## Third tier of the comparator", "",
+            "Written by `scripts/comparator_pieces.py recorded` from the records of the checks in pieces: this run has built",
+            "the statements and the solutions of the third tier, and has read the verdicts.  What a verdict in pieces says is in",
+            "[`VERIFICATION.md`](VERIFICATION.md), \"Comparator\".", "", "| preprint | statements | verdict |", "|---|---|---|"]
+    text += [f"| {name(c)} | {size(c)} | " + (said[c] if c in said else "NOT RUN: " + "; ".join(reasons[c])) + " |"
+             for c in confs]
+    notes = []
+    if records:
+        text += ["", "| record | statements | pieces | constants | kernel | most memory | export of the solution |",
+                 "|---|---|---|---|---|---|---|"]
+        for what, c, d in records:
+            cells, closed, others = figures(d, key(c, d))
+            text.append("| " + " | ".join([what, size(c)] + cells) + " |")
+            notes += [f"* {what}: checked with a definition closed, which another piece accepts with its body: "
+                      + ", ".join(f"`{x}`" for x in closed)] * bool(closed)
+            notes += [f"* {what}: not an acceptance, and covered by accepted pieces: {x}" for x in others]
+        text += ["", "* constants: the entries of the export of the solution, that is, everything on which the statements and their",
+                 "  proofs rest; an inductive type with its constructors and recursors is one entry;",
+                 "* kernel: the time of `leanchecker` by the clock, summed over the accepted pieces;",
+                 "* most memory: the largest peak of one piece with its swap, in units of 2^30 bytes;",
+                 "* export: the first 16 digits of the SHA-256 hash of the solution's export, from which the pieces were cut."]
+    if joint_of:
+        k = key(f"{root}/joint.json", f"{root}/joint")
+        rows = [r for r in (r.split("\t") for r in lines(f"{root}/joint/verdicts.tsv")) if r[1:5] == k[1:5]]
+        text += ["", "Each preprint of the joint record was then compared, with its own modules alone, with the joint export; what",
+                 "differs or is missing there was checked again from its own export:", "",
+                 "| preprint | compared | checked again |", "|---|---|---|"]
+        for c in (c for c in joint_of if "jointly" in said.get(c, "")):
+            r = [r for r in rows if r[5] == f"paper {sha(c)[:16]}"][-1]
+            again = next((x for x in r[10:] if "constants checked from its own export" in x), "nothing")
+            text.append(f"| {name(c)} | {r[9]} | {again} |")
+    return "\n".join(text + [""] * bool(notes) + notes) + "\n"
+
+
+def recorded(root, confs, built=compiled, target=None):
+    """One line for each configuration: whether `root` has a complete record of it for the present text.  The section
+    of results/VERIFICATION_RUN.md about it is written to `target`."""
+    joint_of = []
+    said, reasons, both = {}, {c: [] for c in confs}, f"{root}/joint.json"
+    if os.path.exists(both):
+        of = {config(c)["challenge_module"]: c for c in confs}
+        parts = [of.get(m) for m in config(both)["challenge_module"].split()]
+        wrong = "it has a module of no configuration given" if None in parts else why_not(both, f"{root}/joint", parts, built)
+        rows = [] if wrong else [r.split("\t") for r in lines(f"{root}/joint/verdicts.tsv")]
+        k = [] if wrong else key(both, f"{root}/joint")
+        for c in confs if wrong else parts:
+            alone = "" if wrong else own_modules([r for r in rows if r[1:5] == k[1:5]], c) or ""
+            if alone.endswith("of the same build"):
+                said[c] = f"accepted in pieces, jointly with others and with its own modules, {len(pieces(root + '/joint'))} pieces"
+                joint_of = parts
+            else:
+                reasons[c].append("joint record: " + (wrong or "`paper` has not accepted it for this build"))
+    for c in confs:
+        if c in said:
+            continue
+        d = f"{root}/{os.path.basename(c)[:-len('.json')]}"
+        if wrong := why_not(c, d, [], built):
+            if not reasons[c] or os.path.exists(f"{d}/pieces.txt"):     # else the folder has only served `paper`
+                reasons[c].append(wrong)
+        else:
+            said[c] = f"accepted in pieces, {len(pieces(d))} pieces"
+    for c in confs:
+        print(f"{c}: " + (said[c] if c in said else "NOT RUN: " + "; ".join(reasons[c])))
+    if target:
+        with open(target, "w", encoding="utf-8") as h:
+            h.write(section(root, confs, said, reasons, joint_of))
+    return 0 if len(said) == len(confs) else 1
+
+
+def hashes_of(d):
+    with open(f"{d}/hashes.json", encoding="utf-8") as h:
+        return json.load(h)
+
+
+def content(conf, d):
+    """Writes to hashes.json the hash of the constants of the solution export, in order, each with its name and the hash
+    of its entry without the numbering."""
+    k, made = key(conf, d), hashes_of(d)
+    found = [[n, h[0].hex()] for n, h in entries(f"{d}/solution.ndjson", k[3]).items()]
+    made["content"] = hashlib.sha256(json.dumps(found).encode()).hexdigest()
+    with open(f"{d}/hashes.json", "w", encoding="utf-8") as h:
+        json.dump(made, h, indent=1)
+    print("content", made["content"], len(found), "names")
+
+
+def refused(d, other, k):
+    """Why the record in `other` is not one of the export in `d`, whose key is `k`; empty if it is."""
+    mine, theirs = hashes_of(d), hashes_of(other)
+    rows = [r.split("\t") for r in lines(f"{other}/verdicts.tsv")]
+    if theirs["config"] != mine["config"]:
+        return "it is of another configuration"
+    if "compiled" not in mine or theirs.get("compiled") != mine["compiled"]:
+        return "it is not known to be made from the same sources"
+    if theirs["solution"] != mine["solution"]:
+        if "content" not in mine or "content" not in theirs:
+            return "its solution export is another file; run `content` in both folders"
+        if theirs["content"] != mine["content"]:
+            return "its solution export says something else"
+    if pieces(other) != pieces(d):
+        return "its pieces are other intervals"
+    if any(r[4] != k[4] for r in rows):
+        return "a line is of another checker"
+    if any(r[1] != k[1] or r[3] != theirs["solution"][:16] for r in rows):
+        return "a line is of another export than its hashes.json"
+    if wrong := [r[5] for r in rows if r[5][0].isdigit() and tuple(map(int, r[5].split())) not in pieces(d)]:
+        return f"a line is of an interval that is no piece: {wrong[0]}"
+    return ""
+
+
+def gather(conf, d, others):
+    """The records of the folders `others` put into the one of `d`, and the state of each piece."""
+    k, bad = key(conf, d), False
+    for other in others:
+        if why := refused(d, other, k):
+            print(f"{other}: refused: {why}")
+            bad = True
+    if bad:
+        sys.exit("nothing was written")
+    where = {}
+    for source in [d] + others:
+        old, new = set(lines(f"{d}/verdicts.tsv")), []
+        for r in (l.split("\t") for l in lines(f"{source}/verdicts.tsv")):
+            if source != d and r[1:5] != k[1:5]:
+                if r[5] == "compare":
+                    continue                     # it is about the challenge export as well
+                r = r[:1] + k[1:5] + r[5:-1] + [f"from the exports {r[2]} {r[3]} of the same content"] + r[-1:]
+            line = "\t".join(r)
+            if r[1:5] == k[1:5] and r[5][0].isdigit() and (source == d or line not in old):
+                where.setdefault(r[5], []).append((source, r[6]))
+            if source != d and line not in old:
+                new.append(line)
+        with open(f"{d}/verdicts.tsv", "a", encoding="utf-8") as h:
+            h.writelines(l + "\n" for l in new)
+        if source != d:
+            print(f"{source}: {len(new)} line(s) taken over")
+    count = 0
+    for i, (lo, hi) in enumerate(pieces(d), 1):
+        found = where.get(f"{lo} {hi}", [])
+        good = [s for s, outcome in found if outcome == "accepted"]
+        count += bool(good)
+        if len(good) > 1:
+            print(f"piece {i}, constants {lo} to {hi - 1}: accepted {len(good)} times: {', '.join(good)}")
+        elif not good:
+            print(f"piece {i}, constants {lo} to {hi - 1}: " + ("not accepted: " + ", ".join(
+                f"{outcome} ({s})" for s, outcome in found) if found else "missing"))
+    print(f"{count} of {len(pieces(d))} pieces accepted")
+    return 0 if count == len(pieces(d)) else 1
 
 
 def self_test():
@@ -949,6 +1173,7 @@ def self_test_paper():
         first = entries(f"{t}/both/solution.ndjson", sha(f"{t}/both/solution.ndjson")[:16])
         assert "P.aux" not in first, "the first module's proof was loaded"
         assert not try_()
+        own = "no verdict: its own modules are accepted, the joint record is not complete"
         n = len(Export(f"{t}/both/solution.ndjson").decls)
         with open(f"{t}/both/pieces.txt", "w", encoding="utf-8") as h:
             h.write(f"0 {n - 1}\n{n - 1} {n}\n")
@@ -959,7 +1184,7 @@ def self_test_paper():
                 report(f"{t}/both.json", f"{t}/both", confs)
             return out.getvalue().split("\n")[-3:-1]
 
-        assert "no verdict" in says()[0]
+        assert says()[0].endswith(own) and says()[1].endswith("no verdict")
         for lo, hi in pieces(f"{t}/both"):
             assert run_piece(f"{t}/both.json", f"{t}/both", key(f"{t}/both.json", f"{t}/both"), lo, hi)
         assert "with its own modules (solution export" in says()[0] and "joint verdict only" in says()[1]
@@ -980,6 +1205,20 @@ def self_test_paper():
             except SystemExit:
                 assert not good, (one, both)
         assert "of the same build" in says()[0]
+        # `recorded` with a joint record: accepted for the configuration that `paper` has accepted, and for no other
+        shutil.copytree(f"{t}/both", f"{t}/records/joint", copy_function=shutil.copy2)
+        shutil.copy2(f"{t}/both.json", f"{t}/records/joint.json")
+        for now, good in (("2", True), ("1", False)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                assert recorded(f"{t}/records", confs, lambda _: {"M": now, "N": "3"}, f"{t}/section")
+            with open(f"{t}/section", encoding="utf-8") as h:
+                text = h.read()
+            assert ("| [one], [other], jointly | 2 | 2 | " in text) == ("not in the joint export" in text) == good
+            assert "| [other] | 1 | NOT RUN: joint record: " in text and text.count("| [one] | ") == 1 + good
+            first, second = out.getvalue().split("\n")[-3:-1]
+            assert first.startswith(f"{confs[0]}: " + ("accepted in pieces, jointly" if good else "NOT RUN: joint record: "))
+            assert second.startswith(f"{confs[1]}: NOT RUN: joint record: ") and "no record" not in second
         # the paper's own proof of `P.h` false: the proof of `P.s`
         with open(f"{t}/one/solution.ndjson", encoding="utf-8") as h:
             text = h.read().split("\n")
@@ -1083,6 +1322,7 @@ def self_test_closed():
         assert not run(conf, d, [])
         bad, text = says()
         assert not bad and "closed, and accepted with a body elsewhere: C.two" in text
+        assert figures(d, key(conf, d))[1:] == (["C.two"], [])
         # the same verdict without the one on the definition is not counted
         with open(f"{d}/verdicts.tsv", encoding="utf-8") as h:
             rows = h.read().splitlines(True)
@@ -1091,6 +1331,38 @@ def self_test_closed():
             h.writelines(r for r in rows if r.split("\t")[5] != f"{two} {two + 1}")
         bad, text = says()
         assert bad and "not counted, closed there and not accepted with a body: C.two" in text
+        # `recorded`: no record, one without its origin, of another text, incomplete, complete
+        def verdict(root, now, conf=conf):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                bad = recorded(root, [conf], lambda _: {"T": now}, f"{t}/section")
+            return bad, out.getvalue().split("\n")[-2]
+
+        def origin(**new):
+            with open(f"{d}/hashes.json", encoding="utf-8") as h:
+                old = json.load(h)
+            with open(f"{d}/hashes.json", "w", encoding="utf-8") as h:
+                json.dump(dict(old, **new), h)
+
+        ex = begin([])
+        assert not run(conf, d, [])
+        shutil.copytree(d, f"{t}/records/c", copy_function=shutil.copy2)
+        d, whole = f"{t}/records/c", d
+        assert verdict(f"{t}/none", "1") == (1, f"{conf}: NOT RUN: no record: {t}/none/c/hashes.json is missing")
+        assert "NOT RUN: the record does not say" in verdict(f"{t}/records", "1")[1]
+        origin(compiled={"T": "1"}, commit="abc")
+        assert verdict(f"{t}/records", "1") == (0, f"{conf}: accepted in pieces, {len(pieces(d))} pieces")
+        with open(f"{t}/section", encoding="utf-8") as h:
+            text = h.read()
+        assert f"| [c] | 1 | {len(pieces(d))} | {pieces(d)[-1][1]} | " in text and "definition closed" not in text
+        assert verdict(f"{t}/records", "2") == (1, f"{conf}: NOT RUN: the record is of another text, commit abc")
+        with open(f"{d}/verdicts.tsv", encoding="utf-8") as h:
+            rows = h.read().splitlines(True)
+        for less in (rows[1:], rows[:-1]):                   # without the comparison; without the last piece
+            with open(f"{d}/verdicts.tsv", "w", encoding="utf-8") as h:
+                h.writelines(less)
+            assert verdict(f"{t}/records", "1") == (1, f"{conf}: NOT RUN: the record is not complete")
+        d = whole
         # a proof that needs the body
         ex = begin([("C.body", "C.two")])
         assert go(ex, "C.two") and not go(ex, "C.body") and says()[0]
@@ -1116,15 +1388,132 @@ def self_test_closed():
     return 0
 
 
+def self_test_gather():
+    """Records of three machines put together: one with the same export, one whose export has other names of bound
+    variables; what is refused, missing and double."""
+    prefix = os.path.dirname(os.path.dirname(checker()))
+    with tempfile.TemporaryDirectory() as t:
+        conf = f"{t}/c.json"
+        with open(conf, "w", encoding="utf-8") as h:
+            json.dump({"challenge_module": "T", "solution_module": "T", "theorem_names": ["G.all"],
+                       "permitted_axioms": ["propext"]}, h)
+
+        def machine(name, lean, sources="1"):
+            """A folder with the exports of `lean`, cut into three pieces, and the verdict of `compare`."""
+            d = f"{t}/{name}"
+            os.makedirs(d)
+            env = dict(os.environ, LEAN_PATH=d, PATH=f"{prefix}/bin:{os.environ['PATH']}")
+            with open(f"{d}/T.lean", "w", encoding="utf-8") as h:
+                h.write(lean)
+            subprocess.run([f"{prefix}/bin/lean", "-o", "T.olean", "T.lean"], check=True, cwd=d, env=env)
+            made = {"config": sha(conf), "compiled": {"T": sources}}
+            for m in ("challenge", "solution"):
+                with open(f"{d}/{m}.ndjson", "wb") as o:
+                    subprocess.run([f"{prefix}/bin/leanexport", "T", "--", "G.all", "propext", "Nat.add"], stdout=o,
+                                   check=True, env=env)
+                st = os.stat(f"{d}/{m}.ndjson")
+                made[m], made[m + "_file"] = sha(f"{d}/{m}.ndjson"), [st.st_size, st.st_mtime_ns]
+            with open(f"{d}/hashes.json", "w", encoding="utf-8") as h:
+                json.dump(made, h)
+            with contextlib.redirect_stdout(io.StringIO()):
+                record(d, key(conf, d) + ["compare", "accepted", "now"])
+                plan(conf, d, 3, None)
+                n = pieces(d)[-1][1]
+            with open(f"{d}/pieces.txt", "w", encoding="utf-8") as h:
+                h.write(f"0 {n - 2}\n{n - 2} {n - 1}\n{n - 1} {n}\n")
+            return d
+
+        def go(others):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                try:
+                    bad = gather(conf, a, others)
+                except SystemExit as e:
+                    bad = e.code
+            return bad, out.getvalue()
+
+        def edit(path, old, new):
+            with open(path, encoding="utf-8") as h:
+                text = h.read()
+            assert old in text, old
+            with open(path, "w", encoding="utf-8") as h:
+                h.write(text.replace(old, new))
+
+        lean = "theorem G.one (n : Nat) : n = n := rfl\ntheorem G.all : 1 = 1 ∧ 2 = 2 := ⟨G.one 1, G.one 2⟩\n"
+        a, b = machine("a", lean), machine("b", lean)
+        c = machine("c", lean.replace("n ", "m ").replace("= n", "= m"))
+        other = machine("other", lean.replace("rfl", "Eq.refl (id n)"))
+        assert hashes_of(a)["solution"] == hashes_of(b)["solution"] != hashes_of(c)["solution"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            for d, chosen in ((a, ["1"]), (b, ["1", "2"]), (c, ["3"])):
+                assert not run(conf, d, chosen)
+        with open(f"{a}/verdicts.tsv", encoding="utf-8") as h:
+            before = h.read()
+        # another file: refused as long as the contents are not known to agree, and nothing is taken from `b` either
+        assert go([b, c]) == ("nothing was written", f"{c}: refused: its solution export is another file; run `content` in "
+                              "both folders\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            for d in (a, c, other):
+                content(conf, d)
+        assert hashes_of(a)["content"] == hashes_of(c)["content"] != hashes_of(other)["content"]
+        assert "its solution export says something else" in go([other])[1]
+        # other sources, another configuration, checker, export in a line, other pieces
+        for file, old, new, why in (("hashes.json", '"T": "1"', '"T": "2"', "the same sources"),
+                                    ("hashes.json", '"config": "', '"config": "0', "another configuration"),
+                                    ("verdicts.tsv", key(conf, a)[4], "0" * 16, "another checker"),
+                                    ("verdicts.tsv", key(conf, b)[3], "0" * 16, "another export than"),
+                                    ("pieces.txt", "0 ", "1 ", "other intervals")):
+            edit(f"{b}/{file}", old, new)
+            bad, text = go([b, c])
+            assert bad == "nothing was written" and why in text, (why, text)
+            edit(f"{b}/{file}", new, old)
+        with open(f"{a}/verdicts.tsv", encoding="utf-8") as h:
+            assert h.read() == before
+        # the comparison of a preprint and a closed definition go with the lines
+        extra = [key(conf, b) + ["paper " + "1" * 16, "accepted", "p.json", "solution export 2, of the same build", "now"],
+                 key(conf, b) + [f"0 {pieces(b)[0][1]}", "accepted", 'closed: ["G.one"]', "now"]]
+        with contextlib.redirect_stdout(io.StringIO()):
+            for row in extra:
+                record(b, row)
+        # one piece missing, one double; then all; a second time nothing is added
+        n = pieces(a)[-1][1]
+        bad, text = go([b])
+        assert bad == 1 and f"piece 1, constants 0 to {n - 3}: accepted 3 times: {a}, {b}, {b}\n" in text
+        assert all("\t".join(row) in lines(f"{a}/verdicts.tsv") for row in extra)
+        assert f"piece 3, constants {n - 1} to {n - 1}: missing\n2 of 3 pieces accepted\n" in text
+        for d in (b, c):                    # their exports are not needed
+            os.unlink(f"{d}/solution.ndjson")
+        bad, text = go([c])
+        assert bad == 0 and text.endswith("3 of 3 pieces accepted\n")
+        with open(f"{a}/verdicts.tsv", encoding="utf-8") as h:
+            all_ = h.read()
+        assert all_.count("of the same content") == 1 and go([b, c])[0] == 0
+        with open(f"{a}/verdicts.tsv", encoding="utf-8") as h:
+            assert h.read() == all_
+        edit(f"{a}/verdicts.tsv", "\t".join(extra[1]) + "\n", "")      # `report` refuses it: G.one is a theorem
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert report(conf, a, []) == 0
+        # a piece that was stopped
+        os.unlink(f"{a}/verdicts.tsv")
+        edit(f"{c}/verdicts.tsv", f"{n - 1} {n}\taccepted", f"{n - 1} {n}\tstopped by signal 9, no verdict")
+        bad, text = go([c])
+        assert bad == 1 and f"not accepted: stopped by signal 9, no verdict ({c})" in text and "1 of 3" not in text
+    print("self-test of `gather` passed")
+    return 0
+
+
 def main(a):
     if not a or a[0] in ("-h", "--help"):
         print(__doc__)
         return 0
     if a == ["--self-test"]:
-        return self_test() or self_test_paper() or self_test_closed()
+        return self_test() or self_test_paper() or self_test_closed() or self_test_gather()
     if a[0] == "joint":
         joint(a[1], a[2:])
         return 0
+    if a[0] == "recorded":
+        at = a.index("--section") if "--section" in a else len(a)
+        return recorded(a[1], a[2:at], target=a[at + 1] if at < len(a) else None)
     command, conf, d = a[:3]
     if command == "check":
         return check_all(conf, d, int(a[3]) if len(a) > 3 else None)
@@ -1133,6 +1522,11 @@ def main(a):
         return 0
     if command == "compare":
         return compare(conf, d)
+    if command == "content":
+        content(conf, d)
+        return 0
+    if command == "gather":
+        return gather(conf, d, a[3:])
     if command == "report":
         return report(conf, d, a[3:])
     if command == "paper":

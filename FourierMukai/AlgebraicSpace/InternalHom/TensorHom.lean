@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Basic
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Basic
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+public import FourierMukai.Tags.Attribute
 
 /-!
 # GL26 Lemma 2.10 (`lem:rhom_tensor_morphism`)
@@ -16,7 +18,37 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 `K ⊗^L R𝓗om(M, L) ≅ R𝓗om(R𝓗om(K, M), L)`.
 
-## Proof
+## Main definitions
+
+* `FourierMukai.AlgebraicSpace.dual`: the derived dual `E^∨ = R𝓗om(E, 𝒪_X)`: AxiomMath's
+  `smallEtaleDerivedDual`, with the space read off from `E`.
+* `FourierMukai.AlgebraicSpace.sheafHomIsoTensorDualRight`: Stacks 08JJ, natural in the target:
+  for `E` perfect, `R𝓗om(E, -) ≅ - ⊗^L E^∨` as functors on `D(X)`.
+* `FourierMukai.AlgebraicSpace.sheafHomDualIsoTensorRight`: `R𝓗om(K^∨, -) ≅ - ⊗^L K` for `K`
+  perfect: `sheafHomIsoTensorDualRight` at `K^∨`, followed by `K^∨∨ ≅ K` (AxiomMath's
+  `smallEtaleDerivedBidualIso`).
+* `FourierMukai.AlgebraicSpace.tensorAssoc`: the associator `(A ⊗ P) ⊗ M ≅ A ⊗ (P ⊗ M)`, natural
+  in `A` (AxiomMath's `DerivedTensorProduct.associatorGeneral`, Stacks 0FPT).
+* `FourierMukai.AlgebraicSpace.sheafHomIsoTensorDualLeft`: Stacks 08JJ, natural in the target,
+  with the dual on the left: for `E` perfect, `R𝓗om(E, -) ≅ E^∨ ⊗^L -`, i.e.
+  `sheafHomIsoTensorDualRight` followed by the symmetry of `⊗^L`.
+* `FourierMukai.AlgebraicSpace.tensorSheafHomObjIsoTensorDualTensor`: the left adjoints of the two
+  sides of Lemma 2.10, identified: `A ⊗ R𝓗om(K, M) ≅ (A ⊗ K^∨) ⊗ M`, from `R𝓗om(K, M) ≅ K^∨ ⊗ M`
+  (Stacks 08JJ, `sheafHomIsoTensorDualLeft`) and the associator.
+* `FourierMukai.AlgebraicSpace.tensorSheafHomIso`: Lemma 2.10 (`lem:rhom_tensor_morphism`): let
+  `X` be an algebraic space, `K ∈ D(X)` perfect and `M ∈ D(X)`; there is an isomorphism, natural
+  in `L ∈ D(X)`, `K ⊗^L R𝓗om(M, L) ≅ R𝓗om(R𝓗om(K, M), L)`, as an isomorphism of functors of `L`.
+* `FourierMukai.AlgebraicSpace.tensorSheafHomIsoApp`: Lemma 2.10 (`lem:rhom_tensor_morphism`), at
+  one object `L`: `K ⊗^L R𝓗om(M, L) ≅ R𝓗om(R𝓗om(K, M), L)` for `K` perfect.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.perf_dual`: the dual of a perfect object is perfect (Stacks 08JJ,
+  AxiomMath's `isPerfect_smallEtaleDerivedDual`).
+
+## Implementation notes
+
+### Proof
 
 The chain is `K ⊗ R𝓗om(M, L) ≅ R𝓗om(K^∨, R𝓗om(M, L))` (08JJ for `K^∨`, `K^∨∨ ≅ K`) `≅ R𝓗om(K^∨ ⊗ M,
 L)` (08J9) `≅ R𝓗om(R𝓗om(K, M), L)` (08JJ).  The last two steps are done at once by uniqueness of
@@ -29,15 +61,20 @@ the target*, `sheafHomIsoTensorDualRight`, which is assembled here from AxiomMat
 and its naturality (`RingedSite.derivedDualTensorSheafHomIso_naturality`), and the symmetry of `⊗^L`
 (`tensorBraiding`, the commutativity constraint of Stacks 0FPT transported to `⊗^L`).
 
-## Rendering
+### Formal statements
 
 * "Functorial" is rendered as naturality in `L` here (an isomorphism of functors of `L`, for fixed
   perfect `K` and fixed `M`); naturality in `M` and in `K` (over perfect objects) is proved in
   `TensorHomNatural.lean` (`tensorSheafHomIsoApp_naturality_M`,
   `tensorSheafHomIsoApp_naturality_K`).
+
+## References
+
+* [GL26] Lemma 2.10.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08J8, 08JD, 08JJ, 0FPT.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
@@ -52,7 +89,8 @@ attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
-/-- The derived dual `E^∨ = R𝓗om(E, 𝒪_X)` (AxiomMath's `smallEtaleDerivedDual`). -/
+/-- The derived dual `E^∨ = R𝓗om(E, 𝒪_X)`: AxiomMath's `smallEtaleDerivedDual`, with the space
+read off from `E`.  An abbreviation, so that AxiomMath's API applies to it as it stands. -/
 abbrev dual (E : D B S hS X) : D B S hS X := smallEtaleDerivedDual B S hS X E
 
 /-- The dual of a perfect object is perfect (Stacks 08JJ, AxiomMath's
@@ -76,8 +114,8 @@ def sheafHomIsoTensorDualRight (E : D B S hS X) (hE : Perf X E) :
         (RingedSite.derivedDual M (e.functor.obj E)) ≅
       (RingedSite.derivedSheafHomBifunctor M).obj (op (e.functor.obj E)) :=
     NatIso.ofComponents
-      (fun N => RingedSite.derivedDualTensorSheafHomIso M (e.functor.obj E) N hE')
-      (fun f => RingedSite.derivedDualTensorSheafHomIso_naturality M (e.functor.obj E) hE' f)
+      (fun N ↦ RingedSite.derivedDualTensorSheafHomIso M (e.functor.obj E) N hE')
+      (fun f ↦ RingedSite.derivedDualTensorSheafHomIso_naturality M (e.functor.obj E) hE' f)
   (Iso.refl _ : (sheafHom X).obj (op E) ≅
       e.functor ⋙ (RingedSite.derivedSheafHomBifunctor M).obj (op (e.functor.obj E)) ⋙
         e.inverse) ≪≫
@@ -99,8 +137,8 @@ def sheafHomDualIsoTensorRight (K : D B S hS X) (hK : Perf X K) :
 def tensorAssoc (P M : D B S hS X) :
     (tensor X).flip.obj P ⋙ (tensor X).flip.obj M ≅ (tensor X).flip.obj (tensorObj P M) :=
   NatIso.ofComponents
-    (fun A => (smallEtaleDerivedTensorProduct B S hS X).associatorGeneral A P M)
-    (fun a => (smallEtaleDerivedTensorProduct B S hS X).associatorGeneral_naturality_left a P M)
+    (fun A ↦ (smallEtaleDerivedTensorProduct B S hS X).associatorGeneral A P M)
+    (fun a ↦ (smallEtaleDerivedTensorProduct B S hS X).associatorGeneral_naturality_left a P M)
 
 /-- **Stacks 08JJ, natural in the target, with the dual on the left**: for `E` perfect,
 `R𝓗om(E, -) ≅ E^∨ ⊗^L -`, i.e. `sheafHomIsoTensorDualRight` followed by the symmetry of `⊗^L`.

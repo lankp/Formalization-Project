@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
 
 /-!
 # Triangulated functors which preserve bounded objects with cohomology in a weak Serre subcategory
@@ -37,6 +39,8 @@ cohomology of `F(M)` vanishes for every `M` in `P`.
 * [GVLMRP25] Lemma 2.5
 * [Stacks Project, Tag 06UQ](https://stacks.math.columbia.edu/tag/06UQ)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategoryB WeakSerre
 
@@ -95,8 +99,8 @@ theorem forall_derivedCategoryBBounded_map_obj_iff (F : DerivedCategory A ⥤ De
       ∃ a b : ℤ, ∀ M, P M → ∀ j ∉ Set.Icc a b,
         IsZero ((homologyFunctor C j).obj (F.obj ((singleFunctor A 0).obj M))) := by
   refine ⟨fun h ↦ exists_forall_isZero_homology_of_forall_isBounded (singleFunctor A 0 ⋙ F) P
-    hP' fun M hM ↦ (h _ ⟨?_, derivedCategoryB_singleFunctor_obj P hP 0 hM⟩).1, ?_⟩
-  · exact ⟨⟨0, fun n hn ↦ isZero_of_isGE _ 0 n hn⟩, ⟨0, fun n hn ↦ isZero_of_isLE _ 0 n hn⟩⟩
+    hP' fun M hM ↦ (h _ ⟨DerivedCategoryB.isBounded_singleFunctor_obj 0 M,
+      derivedCategoryB_singleFunctor_obj P hP 0 hM⟩).1, ?_⟩
   rintro ⟨a, b, h⟩ K ⟨hKb, hK⟩
   have := derivedCategoryBBounded_isTriangulated Q hQ
   have := derivedCategoryBBounded_isStableUnderRetracts Q hQ

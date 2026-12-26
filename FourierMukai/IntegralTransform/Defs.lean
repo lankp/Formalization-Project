@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
 
 /-!
 # The definitions on integral transforms
@@ -31,7 +33,7 @@ and `FourierMukai/Statements/Notions.lean`, which import this file.
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -46,7 +48,8 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- `Y₁ ×_S Y₂` (GL26 §2.3): AxiomMath's product of algebraic spaces over `S`. -/
+/-- `Y₁ ×_S Y₂` (GL26 §2.3): AxiomMath's product of algebraic spaces over `S`.  An abbreviation: it
+is the notation of the statements for AxiomMath's product. -/
 abbrev fibreProduct (Y₁ Y₂ : AlgebraicSpaces B S hS) : AlgebraicSpaces B S hS :=
   AlgebraicSpaces.product B S hS Y₁ Y₂
 

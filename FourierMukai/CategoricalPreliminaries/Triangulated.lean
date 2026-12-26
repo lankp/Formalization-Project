@@ -3,15 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import Mathlib.CategoryTheory.Triangulated.Functor
-import FourierMukai.Tags.Attribute
-import FourierMukai.CategoricalPreliminaries.Defs
+module
+
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.CategoryTheory.Triangulated.Functor
+public import FourierMukai.Tags.Attribute
+public import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # Trinatural transformations and the iso-locus of a natural transformation
 
-This file formalizes Appendix B and Lemma 2.3(2) of
+This file has the identity and the composition of the trinatural transformations of Definition B.6
+and proves the triangulated part of Lemma 2.3(2) of
 
   E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*.
 
@@ -19,7 +22,8 @@ This file formalizes Appendix B and Lemma 2.3(2) of
 *trinatural* transformations (Definition B.6).  We take the following equivalent formulation: a
 trinatural transformation `F ⟶ G` between triangulated functors is a natural transformation whose
 components are compatible with the translation (the `CommShift` isomorphisms of Mathlib) and which,
-on every distinguished triangle, is induced by a morphism of triangles.
+on every distinguished triangle, is induced by a morphism of triangles.  The 2-categories of
+Appendix B are in `FourierMukai/CategoricalPreliminaries/TwoCategory/`.
 
 ## Main results
 
@@ -63,7 +67,7 @@ namespace Trinatural
 variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
   [F.IsTriangulated] [G.IsTriangulated]
 
-instance instCoeNatTrans : Coe (Trinatural F G) (F ⟶ G) := ⟨fun η => η.toNatTrans⟩
+instance instCoeNatTrans : Coe (Trinatural F G) (F ⟶ G) := ⟨fun η ↦ η.toNatTrans⟩
 
 /-- The identity trinatural transformation of a functor commuting with the shift.
 (It is trinatural for any `F` with a `CommShift`, triangulatedness is not needed.) -/
@@ -150,19 +154,18 @@ instance isoLocus_isClosedUnderIsomorphisms : η.isoLocus.IsClosedUnderIsomorphi
     have hY : η.toNatTrans.app Y =
         ((asIso (F.map e.hom)).inv ≫ (η.toNatTrans.app X ≫ G.map e.hom)) :=
       (Iso.eq_inv_comp (asIso (F.map e.hom))).2 h
-    change IsIso (η.toNatTrans.app Y)
+    rw [isoLocus_def] at hX ⊢
     rw [hY]
-    have hX' : IsIso (η.toNatTrans.app X) := hX
     infer_instance
 
 instance isoLocus_isStableUnderShift : η.isoLocus.IsStableUnderShift ℤ where
-  isStableUnderShiftBy n := ⟨fun X hX => η.isIso_app_shift X n hX⟩
+  isStableUnderShiftBy n := ⟨fun X hX ↦ η.isIso_app_shift X n hX⟩
 
 instance isoLocus_containsZero : η.isoLocus.ContainsZero :=
   ⟨η.isIso_app_zero⟩
 
 instance isoLocus_isTriangulatedClosed₃ : η.isoLocus.IsTriangulatedClosed₃ :=
-  ObjectProperty.IsTriangulatedClosed₃.mk' (fun T hT h₁ h₂ =>
+  ObjectProperty.IsTriangulatedClosed₃.mk' (fun T hT h₁ h₂ ↦
     η.isIso_app_of_distinguished T hT h₁ h₂)
 
 instance isoLocus_isTriangulatedClosed₂ : η.isoLocus.IsTriangulatedClosed₂ :=

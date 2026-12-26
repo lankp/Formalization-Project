@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
-import Mathlib.CategoryTheory.ObjectProperty.Basic
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
+public import Mathlib.CategoryTheory.ObjectProperty.Basic
 
 /-!
 # Extending a morphism by zero to a natural family
@@ -23,7 +25,7 @@ from and to the objects of `I` that are not isomorphic to `Z`.
 * `CategoryTheory.extendByZero_naturality`: it is natural on `I`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory
 

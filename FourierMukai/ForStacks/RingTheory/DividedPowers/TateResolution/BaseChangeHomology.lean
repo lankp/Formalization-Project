@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CycleSubring
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtensionHomology
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariables
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.CycleSubring
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExtensionHomology
 
 /-!
 # The homology of the reduction of a resolution modulo a regular sequence
@@ -34,6 +36,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 differential graded algebra, homology, exterior algebra, regular sequence
 -/
+
+public section
 
 namespace DividedPowers.TateResolution.StrictCommDGAlgebra
 
@@ -113,8 +117,7 @@ theorem exists_ringHom_cycleSubring_baseChange :
         IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := B.grade) hb0, map_zero]
     · exact (congrArg _ (hb b).2).trans (AlgHom.commutes _ _)
 
-/-- **The sequence $w_1, \dots, w_r$ is regular on $H(\bar B)$** ([Avr98, Theorem 6.1.8, proof]),
-because $H(\bar B)$ is the exterior algebra on it. -/
+/-- **The sequence $w_1, \dots, w_r$ is regular on $H(\bar B)$** ([Avr98, Theorem 6.1.8, proof]). -/
 theorem isRegularCycleSequence_baseChangeRelation :
     IsRegularCycleSequence (B.baseChange R).grade (B.baseChange R).differential 1
       (B.baseChangeRelation R a x) := by
@@ -129,7 +132,7 @@ theorem isRegularCycleSequence_baseChangeRelation :
   simpa only [fun j ↦ (hz j).1] using (h₁.isRegularCycleSequence_iff _ hm hd).1 h
 
 /-- The classes $w_1, \dots, w_r$ generate $H(\bar B)$ in positive degrees
-([Avr98, Theorem 6.1.8, proof]), because $H(\bar B)$ is the exterior algebra on them. -/
+([Avr98, Theorem 6.1.8, proof]). -/
 theorem isHomologyGeneratedFrom_baseChangeRelation :
     IsHomologyGeneratedFrom (B.baseChange R).grade (B.baseChange R).differential 1
       (B.baseChangeRelation R a x) := by

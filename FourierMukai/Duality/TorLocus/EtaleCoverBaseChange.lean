@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.ChiBaseChange
-import FourierMukai.Duality.TorLocus.EtaleCoverKernel
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductLocus
-import FourierMukai.ForStacks.Homology.Devissage.IsoLocus
+module
+
+public import FourierMukai.Duality.ChiBaseChange
+public import FourierMukai.Duality.TorLocus.EtaleCoverKernel
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductLocus
+public import FourierMukai.ForStacks.Homology.Devissage.IsoLocus
 
 /-!
 # The base change map of `g^×` on an étale cover of the base
@@ -46,7 +48,7 @@ perfect objects.  By [Nee23, Lemma 4.7] the first condition for `E` perfect says
 Grothendieck duality, base change, localizing subcategory, étale cover, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -61,29 +63,28 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- A thick subcategory of `D_qc(Z)` that contains all direct images `Rθ_*M` from an étale cover
 `θ : T ⟶ Z` is all of `D_qc(Z)`. -/
 theorem prop_of_forall_pushQc_of_isEtale {T Z : AlgebraicSpaces B S hS} {θ : T ⟶ Z}
-    (hθq : IsQcqsHom hZ θ) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+    (hθq : IsQcqsHom θ) (hZqc : IsQuasiCompactSpace B S hS Z.1)
     (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
     (P : ObjectProperty (Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2))
     [P.IsTriangulated] [P.IsClosedUnderIsomorphisms] [P.IsStableUnderRetracts]
     (h : ∀ M : Space.QuasicoherentDerivedCategory.{u, u} B S hS T.1 T.2,
       P ((quasicoherentDerivedPushforward B S hS θ hθq.qc hθq.qs).obj M))
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2) : P E := by
-  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived hZ Z hZqc hθq.tgtQs
+  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived B.contains_terminal Z
+    hZqc hθq.tgtQs
   have : IsIso adj.unit := by
     have := (QcohDerived B S hS Z).full_ι
     have := (QcohDerived B S hS Z).faithful_ι
     infer_instance
   have : (P.inverseImage DQ).IsStableUnderRetracts := ⟨fun r h ↦ P.prop_of_retract (r.map DQ) h⟩
   exact P.prop_of_iso ((asIso adj.unit).app E).symm
-    (prop_of_pushMem_of_isEtale hZ (P := P.inverseImage DQ) (w := θ)
+    (prop_of_pushMem_of_isEtale (P := P.inverseImage DQ) (w := θ)
       (fun M hM ↦ P.prop_of_iso ((asIso adj.unit).app ((pushQc θ hθq.qc hθq.qs).obj ⟨M, hM⟩))
         (h ⟨M, hM⟩))
       hθq.tgtQs hθq.srcQs hZqc hθq.srcQc hθ hθs E.obj E.property)
@@ -126,7 +127,7 @@ theorem isIso_tensorPullQcNatTrans_app_unit_iff :
 `Lk^*(Lb^*E ⊗^L ψ)` is an isomorphism for every perfect `E ∈ D_qc(Z)`, then `Lk^*ψ` is an
 isomorphism. -/
 theorem isIso_pullQc_map_of_forall_perf {Z : AlgebraicSpaces B S hS} (b : X ⟶ Z)
-    (hb : IsQcqsHom hZ b) (hk : IsQcqsHom hZ k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
+    (hb : IsQcqsHom b) (hk : IsQcqsHom k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
     (h : ∀ E : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2, AlgebraicSpace.Perf Z E.obj
       →
       IsIso ((quasicoherentDerivedModulePullback k).map
@@ -168,9 +169,9 @@ variable {T U W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g :
 /-- If `Lr^*Φ` is an isomorphism on the direct images `Rθ_*M` from an étale cover `θ : T ⟶ Z`, it is
 one on `E ⊗^L F` for all `E, F ∈ D_qc(Z)`. -/
 theorem isIso_pullQc_map_upperTimesBaseChange_app_tensor_of_isEtale (sq : IsPullback u f g v)
-    (hg : IsQcqsHom hZ g) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hv : Space.IsFlat B S hS v.hom)
-    (hr : IsQcqsHom hZ r) (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom hZ θ)
+    (hg : IsQcqsHom g) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y) (hv : Space.IsFlat B S hS v.hom)
+    (hr : IsQcqsHom r) (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom θ)
     (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
     (h : ∀ M, IsIso ((pullQc r).map ((upperTimesBaseChange sq hg hYqc hYqs hv).app
       ((pushQc θ hθq.qc hθq.qs).obj M))))
@@ -178,21 +179,25 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_tensor_of_isEtale (sq : IsPull
     IsIso ((pullQc r).map ((upperTimesBaseChange sq hg hYqc hYqs hv).app
       (((tensorQcBi B S hS Z).obj E).obj F))) := by
   have hf := isQcqsHom_of_isPullback sq hg hYqc hYqs
-  have hu := isQcqsHom_of_qcqs hZ u hf.srcQc hf.srcQs hg.srcQs
-  have hv' := isQcqsHom_of_qcqs hZ v hYqc hYqs hg.tgtQs
+  have hu := isQcqsHom_of_qcqs u hf.srcQc hf.srcQs hg.srcQs
+  have hv' := isQcqsHom_of_qcqs v hYqc hYqs hg.tgtQs
   have := (quasicoherentDerivedModuleAdjunction B S hS r hr.qc hr.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS u hu.qc hu.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS v hv'.qc hv'.qs).isTriangulated_leftAdjoint
-  have : (quasicoherentDerivedRightAdjoint hZ g hg.srcQc hg.srcQs hg.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction hZ g hg.srcQc hg.srcQs hg.tgtQs).isTriangulated_rightAdjoint
-  have : (quasicoherentDerivedRightAdjoint hZ f hf.srcQc hf.srcQs hf.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction hZ f hf.srcQc hf.srcQs hf.tgtQs).isTriangulated_rightAdjoint
+  have : (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs
+    hg.tgtQs).IsTriangulated :=
+    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+      hg.tgtQs).isTriangulated_rightAdjoint
+  have : (quasicoherentDerivedRightAdjoint B.contains_terminal f hf.srcQc hf.srcQs
+    hf.tgtQs).IsTriangulated :=
+    (quasicoherentDualityAdjunction B.contains_terminal f hf.srcQc hf.srcQs
+      hf.tgtQs).isTriangulated_rightAdjoint
   have := isTriangulated_tensorQcBi_flip_obj Z F
   let tF := (quasicoherentDerivedTensor B S hS Z).flip.obj F
-  let G₁ := (quasicoherentDerivedRightAdjoint hZ g hg.srcQc hg.srcQs hg.tgtQs ⋙
+  let G₁ := (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs ⋙
     quasicoherentDerivedModulePullback u) ⋙ quasicoherentDerivedModulePullback r
   let G₂ := (quasicoherentDerivedModulePullback v ⋙
-    quasicoherentDerivedRightAdjoint hZ f hf.srcQc hf.srcQs hf.tgtQs) ⋙
+    quasicoherentDerivedRightAdjoint B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs) ⋙
       quasicoherentDerivedModulePullback r
   let φ : G₁ ⟶ G₂ := Functor.whiskerRight (upperTimesBaseChange sq hg hYqc hYqs hv) (pullQc r)
   have : (tF ⋙ G₁).IsTriangulated := inferInstance
@@ -209,9 +214,9 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_tensor_of_isEtale (sq : IsPull
 /-- If `Lr^*` of the base change map `Φ : Lu^*g^× ⟶ f^×Lv^*` is an isomorphism on the direct images
 `Rθ_*M` from an étale cover `θ : T ⟶ Z`, it is an isomorphism on `D_qc(Z)`. -/
 theorem isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u f g v)
-    (hg : IsQcqsHom hZ g) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hv : Space.IsFlat B S hS v.hom)
-    (hr : IsQcqsHom hZ r) (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom hZ θ)
+    (hg : IsQcqsHom g) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y) (hv : Space.IsFlat B S hS v.hom)
+    (hr : IsQcqsHom r) (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom θ)
     (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
     (h : ∀ M, IsIso ((pullQc r).map ((upperTimesBaseChange sq hg hYqc hYqs hv).app
       ((pushQc θ hθq.qc hθq.qs).obj M))))
@@ -219,7 +224,7 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u 
     IsIso ((pullQc r).map ((upperTimesBaseChange sq hg hYqc hYqs hv).app F)) := by
   have hf := isQcqsHom_of_isPullback sq hg hYqc hYqs
   refine isIso_pullQc_map_of_forall_perf r ((upperTimesBaseChange sq hg hYqc hYqs hv).app F) (f ≫ v)
-    (isQcqsHom_of_qcqs hZ _ hf.srcQc hf.srcQs hg.tgtQs) hr hZqc fun E hE ↦ ?_
+    (isQcqsHom_of_qcqs _ hf.srcQc hf.srcQs hg.tgtQs) hr hZqc fun E hE ↦ ?_
   have h' := (isIso_upperTimesBaseChange_app_tensor_iff r sq hg hYqc hYqs hv E F hE).1
     (isIso_pullQc_map_upperTimesBaseChange_app_tensor_of_isEtale sq hg hYqc hYqs hv hr hZqc hθq hθ
       hθs h E F)
@@ -234,7 +239,7 @@ theorem preservesColimit_tensorQcBi_of_isEtale {C : Type*} [Category* C] [Preadd
     [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     {J : Type u} [HasCoproductsOfShape J C]
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2 ⥤ C) [G.CommShift ℤ]
-    [G.IsTriangulated] (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom hZ θ)
+    [G.IsTriangulated] (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom θ)
     (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
     [PreservesColimitsOfShape (Discrete J)
       (quasicoherentDerivedPushforward B S hS θ hθq.qc hθq.qs ⋙ G)]
@@ -263,8 +268,8 @@ theorem preservesColimit_tensorQcBi_of_isEtale {C : Type*} [Category* C] [Preadd
       ((P.commShiftIso n).app M).symm ≪≫ tensorQcBiPushQcIso θ hθq _ (F j.as)).symm)
 
 /-- If `Lk^*g^×Rθ_*` respects coproducts for an étale cover `θ : T ⟶ Z`, so does `Lk^*g^×`. -/
-theorem preservesCoproducts_upperTimes_comp_pullQc_of_isEtale (hg : IsQcqsHom hZ g) (k : W ⟶ X)
-    (hk : IsQcqsHom hZ k) (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom hZ θ)
+theorem preservesCoproducts_upperTimes_comp_pullQc_of_isEtale (hg : IsQcqsHom g) (k : W ⟶ X)
+    (hk : IsQcqsHom k) (hZqc : IsQuasiCompactSpace B S hS Z.1) (hθq : IsQcqsHom θ)
     (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom) (J : Type u)
     (h : PreservesColimitsOfShape (Discrete J)
       (pushQc θ hθq.qc hθq.qs ⋙ upperTimes g hg ⋙ pullQc k)) :
@@ -273,10 +278,11 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_isEtale (hg : IsQcqsHom hZ
       (Space.QuasicoherentDerivedCategory.{u, u} B S hS V.1 V.2) :=
     hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS V.1 V.2 J
   have := hC Z; have := hC X; have := hC W
-  let H := quasicoherentDerivedRightAdjoint hZ g hg.srcQc hg.srcQs hg.tgtQs
+  let H := quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
   let K := quasicoherentDerivedModulePullback k
   have : H.IsTriangulated :=
-    (quasicoherentDualityAdjunction hZ g hg.srcQc hg.srcQs hg.tgtQs).isTriangulated_rightAdjoint
+    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+      hg.tgtQs).isTriangulated_rightAdjoint
   have : K.IsTriangulated :=
     (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
   have hK : PreservesColimitsOfShape (Discrete J) K := preservesCoproducts_pullQc k hk.qc hk.qs J
@@ -310,21 +316,23 @@ section Factorization
 
 variable {T U W X Y Z X₁ P : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z}
   {v : Y ⟶ Z} {r : U ⟶ W} {θ : T ⟶ Z} {θX : X₁ ⟶ X} {j : X₁ ⟶ P} {q : P ⟶ T}
-  (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g) (hgp : Space.IsProper B S hS g.hom)
-  (hZN : Space.IsNoetherian B S hS hZ Z.1) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+  (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
+  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
   (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
-  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS hZ T.1)
+  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS B.contains_terminal T.1)
   (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
   (sqθ : IsPullback θX (j ≫ q) g θ) (hj : Space.IsClosedImmersion B S hS j.hom)
   (hqp : Space.IsProper B S hS q.hom) (hqs : Space.IsSmooth B S hS q.hom)
 
 include sq hgp hYN hr in
 /-- An open subspace of `W = X ×_Z Y`, for `g : X ⟶ Z` proper and `Y` Noetherian, is Noetherian. -/
-theorem isNoetherian_of_isOpenImmersion_of_isPullback : Space.IsNoetherian B S hS hZ U.1 :=
-  have hWN := isNoetherian_of_isProper' hZ f hYN
+theorem isNoetherian_of_isOpenImmersion_of_isPullback : Space.IsNoetherian B S hS
+    B.contains_terminal U.1 :=
+  have hWN := isNoetherian_of_isProper' f hYN
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp)
-  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS hZ U.2 W.2 r.hom hr
-    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS hZ W.2 U.2 hWN r.hom
+  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal U.2 W.2 r.hom hr
+    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal W.2 U.2 hWN r.hom
       (isImmersion_of_isOpenImmersion B S hS hr)) hWN
 
 include sq hgp hZN hYN hvf hr hrf hTN hθ hθs sqθ hj hqp hqs
@@ -349,9 +357,9 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale_of_isSmooth
     IsIso ((pullQc r).map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E)) :=
   have hUN := isNoetherian_of_isOpenImmersion_of_isPullback sq hgp hYN hr
   have hf := isQcqsHom_of_isPullback sq hg hYN.1 hYN.2.1
-  have hθq := isQcqsHom_of_qcqs hZ θ hTN.1 hTN.2.1 hZN.2.1
+  have hθq := isQcqsHom_of_qcqs θ hTN.1 hTN.2.1 hZN.2.1
   isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale sq hg hYN.1 hYN.2.1 hvf
-    (isQcqsHom_of_qcqs hZ r hUN.1 hUN.2.1 hf.srcQs) hZN.1 hθq hθ hθs
+    (isQcqsHom_of_qcqs r hUN.1 hUN.2.1 hf.srcQs) hZN.1 hθq hθ hθs
     (isIso_pullQc_map_upperTimesBaseChange_app_pushQc sq hg hgp hZN hYN hvf hr hrf hTN hθ hθq sqθ hj
       hqp hqs) E
 
@@ -369,13 +377,13 @@ The second functor `u'^*f^×v^*` is isomorphic to the first by (i). -/
 theorem preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_of_isEtale_of_isSmooth (J : Type u) :
     PreservesColimitsOfShape (Discrete J) ((upperTimes g hg ⋙ pullQc u) ⋙ pullQc r) := by
   have hUN := isNoetherian_of_isOpenImmersion_of_isPullback sq hgp hYN hr
-  have hθq := isQcqsHom_of_qcqs hZ θ hTN.1 hTN.2.1 hZN.2.1
+  have hθq := isQcqsHom_of_qcqs θ hTN.1 hTN.2.1 hZN.2.1
   let e : (upperTimes g hg ⋙ pullQc u) ⋙ pullQc r ≅ upperTimes g hg ⋙ pullQc (r ≫ u) :=
     Functor.isoWhiskerLeft (upperTimes g hg) (quasicoherentDerivedModulePullbackCompIso r u)
   have h := preservesCoproducts_pushQc_comp_upperTimes_comp_pullQc_comp_pullQc sq hg hgp hZN hYN hvf
     hr hrf hTN hθ hθq sqθ hj hqp hqs J
   have h' := preservesCoproducts_upperTimes_comp_pullQc_of_isEtale hg (r ≫ u)
-    (isQcqsHom_of_qcqs hZ _ hUN.1 hUN.2.1 hg.srcQs) hZN.1 hθq hθ hθs J
+    (isQcqsHom_of_qcqs _ hUN.1 hUN.2.1 hg.srcQs) hZN.1 hθq hθ hθs J
     (@preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _
       (Functor.isoWhiskerLeft (pushQc θ hθq.qc hθq.qs) e) h)
   exact @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _ e.symm h'

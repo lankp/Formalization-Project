@@ -43,7 +43,7 @@ An example is `X = Spec (ℤ × ℤ)`.
 * `FourierMukai.Examples.exists_isNoetherianSpace_isClopen_nonempty_compl_nonempty`: the example
   `Spec (ℤ × ℤ)`.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [GL26, Theorems 1.2, 12.3 and 12.9, Corollary 12.4]: a kernel in `D^b_coh`, relatively perfect
   over both factors, whose locus is neither empty nor everything.
@@ -74,7 +74,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS} {V : Set (Pts X)}
+  {X : AlgebraicSpaces B S hS} {V : Set (Pts X)}
 
 /-! ### The structure sheaf of an open and closed subspace -/
 
@@ -109,7 +109,7 @@ theorem nonempty_pull_partObj_iso (x : Representative X) (hx : x.point ∈ V) :
     (Openness.isOpenImmersion_openSubspaceι V hV.isOpen) (isClosed_range_openSubspaceι hV)
     (IntegralTransform.structureObj (Openness.openSubspace V hV.isOpen))
   let c : (pull j).obj (partObj hV.isOpen) ≅ IntegralTransform.structureObj _ :=
-    @asIso _ _ _ _ _ this
+    asIso ((pullPushAdj j).counit.app _)
   exact ⟨eqToIso (congrArg (fun g ↦ (pull g).obj (partObj hV.isOpen)) hy.symm) ≪≫
     (BaseChange.pullComp B S hS y j).app _ ≪≫ (pull y).mapIso c ≪≫
     smallEtaleDerivedModulePullbackUnitIso y⟩
@@ -148,18 +148,18 @@ abbrev partKernel (hV : IsOpen V) : D B S hS (pullback (𝟙 X) (𝟙 X)) :=
 
 /-- For `X` Noetherian and `V ⊆ |X|` open and closed, the kernel `partKernel` lies in `D^b_coh` and
 is relatively perfect over both factors. -/
-theorem dbCoh_and_isRelPerfOver_partKernel (hX : IsNoetherianSpace hZ X) :
+theorem dbCoh_and_isRelPerfOver_partKernel (hX : IsNoetherianSpace X) :
     DbCoh _ (partKernel hV.isOpen) ∧ IsRelPerfOverFst (𝟙 X) (𝟙 X) (partKernel hV.isOpen) ∧
       IsRelPerfOverSnd (𝟙 X) (𝟙 X) (partKernel hV.isOpen) := by
   have h1 := isProperHom_id X
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd (𝟙 X) (𝟙 X)) hX
+  have hW := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd (𝟙 X) (𝟙 X)) hX
     (BaseChange.isProperHom_snd h1)
   have hK : DbCoh _ (partKernel hV.isOpen) :=
     AlgebraicSpace.dbCoh_pull (Openness.isFlatHom_of_iso (asIso (pullback.fst (𝟙 X) (𝟙 X))))
       (dbCoh_partObj hV)
   have hP := perf_partObj hV hX.1
   let e := transformOverPullFstIso (𝟙 X) (partObj hV.isOpen)
-  have h := BaseChange.isRelativelyPerfect_iff_transformOver_preserves hZ (𝟙 X) (𝟙 X) hX h1 h1 _
+  have h := BaseChange.isRelativelyPerfect_iff_transformOver_preserves (𝟙 X) (𝟙 X) hX h1 h1 _
     (AlgebraicSpace.dminusCoh_of_dbCoh hW hK)
   refine ⟨hK, h.1.2 fun A hA ↦ ?_, h.2.2 fun A hA ↦ ?_⟩
   · exact (DbCoh X).prop_of_iso (((tensorBraiding X).app _).app A ≪≫ (e.app A).symm)
@@ -242,7 +242,8 @@ def transformOverStructureObjIso (hV : IsOpen V) :
       (congrArg (fun q ↦ spanTransform q (p ≫ j) ((pull p).obj (IntegralTransform.structureObj _)))
       (Category.comp_id p).symm) ≪≫
     spanTransformPullIso p (𝟙 _) j (IntegralTransform.structureObj _) ≪≫
-    Functor.isoWhiskerRight ((BaseChange.canon B S hS).idIso _) _ ≪≫ Functor.leftUnitor _ ≪≫
+    Functor.isoWhiskerRight ((DerivedPullbackComposition.canonical B S hS).idIso _) _ ≪≫
+      Functor.leftUnitor _ ≪≫
     Functor.isoWhiskerRight (tensorRightUnitorOfBraiding _) _ ≪≫ Functor.leftUnitor _
 
 /-- **A fully faithful transform that is not an equivalence.**  Let `X` be a Noetherian algebraic
@@ -251,7 +252,7 @@ transform over `X` from `U` to `X` with kernel `𝒪` is fully faithful on `D^b_
 equivalence there: a perfect complex supported at a closed point outside `V` is not in its essential
 image. -/
 theorem fullyFaithfulOn_and_not_isEquivalenceOn_transformOver_structureObj
-    (hX : IsNoetherianSpace hZ X) (hne : Vᶜ.Nonempty) :
+    (hX : IsNoetherianSpace X) (hne : Vᶜ.Nonempty) :
     FullyFaithfulOn (DbCoh _) (DbCoh X) (transformOver (Openness.openSubspaceι V hV.isOpen) (𝟙 X)
         (IntegralTransform.structureObj _)) ∧
       ¬ IsEquivalenceOn (DbCoh _) (DbCoh X) (transformOver (Openness.openSubspaceι V hV.isOpen)
@@ -284,7 +285,7 @@ subspace `j : U ⟶ X`.  The kernel `𝒪` on `U ×_X X` is relatively perfect o
 base change to every closed point of `X` defines a fully faithful functor on `D^b_coh`, and there is
 a closed point at which this functor is not an equivalence, whichever representative of the point
 is taken. -/
-theorem fibreTransform_structureObj (hX : IsNoetherianSpace hZ X) (hne : Vᶜ.Nonempty) :
+theorem fibreTransform_structureObj (hX : IsNoetherianSpace X) (hne : Vᶜ.Nonempty) :
     let j := Openness.openSubspaceι V hV.isOpen
     let K := IntegralTransform.structureObj (pullback j (𝟙 X))
     (IsRelPerfOverFst j (𝟙 X) K ∧ IsRelPerfOverSnd j (𝟙 X) K) ∧
@@ -304,7 +305,7 @@ theorem fibreTransform_structureObj (hX : IsNoetherianSpace hZ X) (hne : Vᶜ.No
     (Openness.isFlatHom_of_iso (asIso (pullback.fst j (𝟙 X))))
   have h₂ : IsRelPerfOverSnd j (𝟙 X) K :=
     isRelativelyPerfect_structureObj_of_isFlatHom _ (BaseChange.isFlatHom_snd j (𝟙 X) hfl)
-  have t := Equivalence.tfae_descentAscent_closedFibres hZ j (𝟙 X) hX hp hfl (isProperHom_id X)
+  have t := Equivalence.tfae_descentAscent_closedFibres j (𝟙 X) hX hp hfl (isProperHom_id X)
     (isFlatHom_id X) K (Elliptic.dbCoh_structureObj _) h₁ h₂
   obtain ⟨hff, hne⟩ :=
     fullyFaithfulOn_and_not_isEquivalenceOn_transformOver_structureObj hV hX hne
@@ -337,7 +338,7 @@ theorem exists_isClopen_nonempty_compl_nonempty (T : BigFppfOver B S hS) {R : Ty
 closed, and neither empty nor everything.  So the results of this file apply to it. -/
 theorem exists_isNoetherianSpace_isClopen_nonempty_compl_nonempty :
     ∃ (B : BigFppfSite.{0}) (S : Scheme.{0}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-      (V : Set (Pts X)), IsNoetherianSpace B.contains_terminal X ∧ IsClopen V ∧ V.Nonempty ∧
+      (V : Set (Pts X)), IsNoetherianSpace X ∧ IsClopen V ∧ V.Nonempty ∧
         Vᶜ.Nonempty := by
   obtain ⟨B, hS⟩ := BigFppfSite.exists_contains (Spec (.of (ℤ × ℤ)))
   let T : BigFppfOver B _ hS := Over.mk (𝟙 (B.obj hS))

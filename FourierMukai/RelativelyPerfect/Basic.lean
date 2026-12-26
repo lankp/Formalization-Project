@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.RelativelyPerfect.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.RelativelyPerfect.Defs
+public import FourierMukai.Tags.Attribute
 
 /-!
 # `f`-perfect and `f`-quasi-perfect objects over algebraic spaces
@@ -24,8 +26,9 @@ For a morphism `f : Y ⟶ X` of algebraic spaces and `E ∈ D_qc(Y)`:
 
 These are GL26's own notions.  AxiomMath's `IsPerfectRelativeTo` (Stacks 0DKN) is a
 different definition (flat, locally of finite presentation, pseudo-coherent with finite Tor
-dimension over `X`); the comparison is `rem:comparison_stacks_project` (`AXIOMMATH_MAP.md`, A.6).
-Nothing of 0DKN is used here.
+dimension over `X`); the two are compared in [GL26, Remark 6.19 (`rem:comparison_stacks_project`)],
+`isPerfectRelativeToCanonical_iff_isRelativelyPerfect`
+(`FourierMukai/RelativelyPerfect/StacksComparison.lean`).  Nothing of 0DKN is used here.
 
 ## Rendering
 
@@ -35,3 +38,5 @@ morphism `f`; for Definition 5.1 and quasi-compact quasi-separated `X`, `Y` it i
 verbatim.  No hypothesis is added or dropped otherwise.  The definitions use only functors on
 `D(𝒪)`.
 -/
+
+public section

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ProjectiveResolutionOfExact
-import FourierMukai.ForMathlib.CategoryTheory.Abelian.Projective.ExtCocycles
-import FourierMukai.ForMathlib.LinearAlgebra.HomSequence
-import FourierMukai.ForMathlib.RingTheory.LengthSubquotient
-import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ProjectiveResolutionOfExact
+public import FourierMukai.ForMathlib.CategoryTheory.Abelian.Projective.ExtCocycles
+public import FourierMukai.ForMathlib.LinearAlgebra.HomSequence
+public import FourierMukai.ForMathlib.RingTheory.LengthSubquotient
+public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
 
 /-!
 # Ext of modules from an exact sequence of projective modules
@@ -25,6 +27,8 @@ linear maps.
 
 Ext, projective resolution
 -/
+
+public section
 
 universe u
 
@@ -54,15 +58,14 @@ theorem length_ext_eq_of_exact (n : ℕ) :
       (P.homD R (ModuleCat.of R K) m g).hom = g.hom ∘ₗ d m := fun m g ↦ by
     rw [ProjectiveResolution.homD_apply, show P.complex.d (m + 1) m = ModuleCat.ofHom (d m) from
       chainComplexOfLinearMaps_d X d hd m]
-    rfl
+    exact ModuleCat.hom_comp (ModuleCat.ofHom (d m)) g
   let e : (P.complex.X n ⟶ ModuleCat.of R K) ≃ₗ[R] (X n →ₗ[R] K) :=
     ModuleCat.homLinearEquiv (S := R) (M := ModuleCat.of R (X n)) (N := ModuleCat.of R K)
   refine Module.length_subquotient_congr e.toLinearMap e.injective ?_ ?_
   · refine Submodule.ext fun φ ↦ ⟨?_, fun hφ ↦ ?_⟩
     · rintro ⟨g, hg, rfl⟩
       have hg' : P.homD R (ModuleCat.of R K) n g = 0 := hg
-      have h0 : g.hom ∘ₗ d n = 0 := by rw [← hD n g, hg']; rfl
-      exact h0
+      exact (hD n g).symm.trans (congrArg ModuleCat.Hom.hom hg')
     · have hφ' : φ ∘ₗ d n = 0 := hφ
       have h0 : P.homD R (ModuleCat.of R K) n (ModuleCat.ofHom φ) = 0 :=
         ModuleCat.hom_ext ((hD n (ModuleCat.ofHom φ)).trans hφ')

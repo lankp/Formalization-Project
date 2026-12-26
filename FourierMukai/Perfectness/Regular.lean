@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.AffineGenerator
-import FourierMukai.Perfectness.ClosedPoints
-import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
+module
+
+public import FourierMukai.Perfectness.AffineGenerator
+public import FourierMukai.Perfectness.ClosedPoints
+public import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
 
 /-!
 # Bounded coherent objects on a regular algebraic space are perfect
@@ -48,7 +50,7 @@ Quasi-compactness provides the affine chart; no separation hypothesis is used.
 perfect complex, regular algebraic space, bounded coherent, pseudo-coherent
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

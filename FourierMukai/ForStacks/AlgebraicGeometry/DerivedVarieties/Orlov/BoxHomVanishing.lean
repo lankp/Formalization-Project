@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.BoxHomVanishing
+module
+
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.BoxHomVanishing
 
 /-!
 # No negative `Ext` between external products over a proper scheme
@@ -31,6 +33,8 @@ decomposition of the groups of morphisms between external products in that lemma
 * [Bal09, Lemma 7.5 (the vanishing) and Remark 7.6]
 * [Stacks Project, Section 0G07](https://stacks.math.columbia.edu/tag/0G07)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.DerivedTensor.RingedSite Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces
@@ -137,7 +141,7 @@ theorem subsingleton_hom_shift_derivedBox_of_isProper (E E' : X.Modules)
       derivedBox f g ((DerivedCategory.singleFunctor X.Modules 0).obj E') B') := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   obtain ⟨b, hW⟩ := exists_specFieldSums_dpush_derivedDual f E E' hE hE'
-  have h₀ := subsingleton_hom_of_shiftSums (B⟦t⟧) B' 0 b (fun p hp _ => by
+  have h₀ := subsingleton_hom_of_shiftSums (B⟦t⟧) B' 0 b (fun p hp _ ↦ by
     have := hvan (t + p) (by lia)
     exact @Equiv.subsingleton _ _ (Iso.homCongr ((shiftFunctorAdd' (DerivedCategory Y.Modules) t p
       (t + p) rfl).app B) (Iso.refl B')).symm ‹_›) (pullbackTwist_mem_shiftSums g B' hW)

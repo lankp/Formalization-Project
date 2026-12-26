@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleLocalBijectivity
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedInvertibleTrivial
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiRestriction
+module
+
+public import StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleLocalBijectivity
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedInvertibleTrivial
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiRestriction
 
 /-!
 # The Zariski restriction of the module associated with a quasi-coherent module
@@ -23,7 +25,7 @@ restriction to the Zariski site of `U` is `F`.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 03DX, 0GN7.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

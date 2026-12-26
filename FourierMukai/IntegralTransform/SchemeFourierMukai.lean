@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Equivalence.Generation
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedFourierMukai
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SchemeFibreProduct
-import FourierMukai.IntegralTransform.SchemeTransform
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.QuasiCoherent
+module
+
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedFourierMukai
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SchemeFibreProduct
+public import FourierMukai.IntegralTransform.SchemeTransform
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.QuasiCoherent
 
 /-!
 # Fourier–Mukai functors of schemes as integral transforms of algebraic spaces
@@ -35,7 +37,7 @@ spaces, formed on the small étale sites with the corresponding kernel, restrict
 * [Stacks Project, Tag 0FYQ](https://stacks.math.columbia.edu/tag/0FYQ)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
@@ -109,7 +111,8 @@ Noetherian and `K ∈ D_qc(T₁ ×_P T₂)`. -/
 theorem dbCoh_schemeKernel_iff
     [hN : IsNoetherian (pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g))]
     (K : DerivedCategory (pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g)).Modules)
-    (hK : Stacks.Duality.derivedQuasiCoherent _ K) :
+    (hK : Stacks.Duality.derivedQuasiCoherent
+      (Limits.pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g)) K) :
     DbCoh _ (schemeKernel f g K) ↔ boundedCoherentDerived _ K := by
   have : IsNoetherian ((toScheme B S hS).obj (BigFppfOver.fibreProduct f g)) := hN
   let e := schemeSpaceFibreProductIso f g
@@ -126,7 +129,8 @@ theorem isEquivalenceOn_transformOver_schemeKernel_iff
     [IsNoetherian ((toScheme B S hS).obj T₁)] [IsNoetherian ((toScheme B S hS).obj T₂)]
     [QuasiCompact ((toScheme B S hS).map f)] [QuasiSeparated ((toScheme B S hS).map f)]
     (K : DerivedCategory (pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g)).Modules)
-    (hK : Stacks.Duality.derivedQuasiCoherent _ K) :
+    (hK : Stacks.Duality.derivedQuasiCoherent
+      (Limits.pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g)) K) :
     IsEquivalenceOn (DbCoh (schemeSpace T₁)) (DbCoh (schemeSpace T₂))
         (transformOver (schemeSpaceMap f) (schemeSpaceMap g) (schemeKernel f g K)) ↔
       IsEquivalenceOn (boundedCoherentDerived ((toScheme B S hS).obj T₁))

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Recollement
-import FourierMukai.WeakApproximability.Closure
-import FourierMukai.WeakApproximability.AisleVanishing
-import FourierMukai.WeakApproximability.GluedTExact
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
-import Mathlib.CategoryTheory.ObjectProperty.CompleteLattice
-import Mathlib.Tactic
+module
+
+public import FourierMukai.WeakApproximability.Recollement
+public import FourierMukai.WeakApproximability.Closure
+public import FourierMukai.WeakApproximability.AisleVanishing
+public import FourierMukai.WeakApproximability.GluedTExact
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
+public import Mathlib.CategoryTheory.ObjectProperty.CompleteLattice
+public import Mathlib.Tactic
 
 /-!
 # Aisle closure lemmas
@@ -29,7 +31,7 @@ any shape, and closure under extensions.
   contained in `D^{≤n}`.
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability
 
@@ -60,7 +62,7 @@ theorem TStructure.le_isClosedUnderColimitsOfShape (t : TStructure C) (n : ℤ)
 /-- A fixed degree of a t-structure is closed under extensions. -/
 theorem TStructure.le_isTriangulatedClosed₂ (t : TStructure C) (n : ℤ) :
     (t.le n).IsTriangulatedClosed₂ :=
-  .mk' fun T hT h₁ h₃ => (t.isLE₂ T hT n ⟨h₁⟩ ⟨h₃⟩).le
+  .mk' fun T hT h₁ h₃ ↦ (t.isLE₂ T hT n ⟨h₁⟩ ⟨h₃⟩).le
 
 /-- The closure under coproducts and extensions of a class of objects of `D^{≤n}` is contained in
 `D^{≤n}`. -/

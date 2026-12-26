@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Topology.Connected.Clopen
-import Mathlib.Topology.JacobsonSpace
+module
+
+public import Mathlib.Topology.Connected.Clopen
+public import Mathlib.Topology.JacobsonSpace
 
 /-!
 # Locally constant functions on the closed points of a Jacobson space
@@ -21,6 +23,8 @@ an open neighborhood on whose closed points the function is constant.
 
 Jacobson space, connected space, closed point
 -/
+
+public section
 
 open Set Topology
 

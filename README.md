@@ -1,163 +1,101 @@
-# FourierMukai
+# Derived Categories and Algebraic Geometry in Lean
 
-AI-assisted formalization in Lean 4, on Mathlib and AxiomMath's formalization of the Stacks
-Project, of Fourier–Mukai theory and related topics.
+A Lean 4 formalization of topics in commutative algebra, algebraic geometry, singularity theory and
+derived categories.  It is AI-assisted and free for others to use.
 
-[`FORMALIZATION.md`](FORMALIZATION.md) lists the preprints and other works formalized, and
-where each subject lives in [`FourierMukai/`](FourierMukai/).
+## Objectives
 
-## Documentation
+- **Verify** research papers in these subjects: every numbered result, with its proof, checked by Lean.
+- **Build one library**, ordered by subject after the Stacks Project, that later papers and other people can use.
+- **Keep it lean**: only what the papers need.
 
-| file | holds |
+## What we do
+
+We start from the TeX of a paper.  Each numbered result becomes a Lean theorem whose statement implies the
+printed one, and whose proof follows the printed proof.  What the proofs need and the libraries lack is
+formalized too.  [`FORMALIZATION.md`](FORMALIZATION.md) lists the papers and what is left out.
+
+## How we do it
+
+1. List what the paper needs.
+2. Use what this library and Mathlib have.
+3. Take what is missing from AxiomMath's formalization of the Stacks Project, if it is there.
+4. Write the rest.
+5. Verify: Lean checks the proofs; the statements are read against the paper.
+6. Publish.
+
+Nothing is assumed beyond Mathlib and AxiomMath: no `sorry`, no added axiom, no theorem taken as a hypothesis.
+
+## Where to look
+
+| Read | for |
 |---|---|
-| [`results/COVERAGE.md`](results/COVERAGE.md) | every numbered result of the formalized preprints, its declaration, and how the two statements relate |
-| [`results/PROGRESS.md`](results/PROGRESS.md) | the counts, generated: results proved, pinned statements and their axioms, distance to the standard |
-| [`results/VERIFICATION.md`](results/VERIFICATION.md) | what is checked, where, and how to run it |
-| [`results/STACKS_POLICY.md`](results/STACKS_POLICY.md) | how AxiomMath is used and reviewed |
-| [`AGENTS.md`](AGENTS.md) | the rules every contribution follows |
+| [`FORMALIZATION.md`](FORMALIZATION.md) | the papers, the table of contents, and where each subject is |
+| [`results/main-theorems/`](results/main-theorems/README.md) | how to read a Lean statement |
+| [`results/COVERAGE.md`](results/COVERAGE.md) | every numbered result and its Lean theorem |
+| [`results/VERIFICATION.md`](results/VERIFICATION.md) | what is checked, and how |
+| [`AGENTS.md`](AGENTS.md) | the rules for contributions |
+
+The Lean package is named `FourierMukai`.
 
 ## Building
 
-You need Linux on x86-64 with `git`, `curl` and `python3` with `pip`.  The modules on Mathlib alone
-take about 15 GB of disk, the whole library 30 GB.  The whole library also needs 16 GB of memory and
-16 GB of swap: as root, `scripts/setup.sh` makes a swap file of 16 GB, not counted here, when memory
-and swap are less than 30 GB.
+You need Linux on x86-64 with `git`, `curl`, and `python3` with `pip`.
 
 ```bash
 git clone https://github.com/lankp/Formalization-Project && cd Formalization-Project
-scripts/setup.sh                      # Lean, Mathlib's cache, swap (as root; else a warning)
-export PATH="$HOME/.elan/bin:$PATH"   # in this terminal; a new one finds lake by itself
-lake build                            # the modules on Mathlib alone: minutes
-lake build FourierMukaiSpaces         # algebraic spaces: ~6 700 AxiomMath modules, more than an hour
-lake build FourierMukaiFull           # everything: ~24 700 AxiomMath modules, ~17 h
-scripts/verify_all.sh --ci            # the mechanical checks on the modules on Mathlib alone; needs bubblewrap
+scripts/setup.sh                      # Lean, Mathlib's cache; as root also swap
+export PATH="$HOME/.elan/bin:$PATH"
+lake build                            # first tier
 ```
 
-A long build can run in the background and be resumed: `scripts/axiommath/resume_build.sh start
-FourierMukaiFull`, then `scripts/axiommath/resume_build.sh status`.  What is built is not built again.
+| Tier | Command | Needs | First build |
+|---|---|---|---|
+| first: Mathlib alone | `lake build` | 15 GB of disk | minutes |
+| second: algebraic spaces | `lake build FourierMukaiSpaces` | about 6 700 AxiomMath modules | more than an hour |
+| third: everything | `lake build FourierMukaiFull` | 30 GB of disk, 16 GB of memory, 16 GB of swap | about 17 hours |
 
-AxiomMath/Stacks is [`StacksProject/`](StacksProject/), a Lake path dependency at upstream's
-commit `f56a316` with the corrections of [`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md);
-nothing but Mathlib is fetched.
+`scripts/axiommath/resume_build.sh start FourierMukaiFull` builds in the background and can be resumed.
 
 ## How to check this formalization
 
-This section is for a mathematician who does not use Lean.  There are two questions: does a Lean
-statement say what the paper says, which only a reader can judge, and is that statement proved,
-which the computer checks.
+**Does a statement say what the paper says?**  A reader must judge this.  [`Preprints/`](Preprints/)
+states the results without proofs (`sorry` marks the place), in up to three files for each preprint, one
+for each tier: `Preprints/`, `Preprints/Spaces/`, `Preprints/Full/`.  Search for the number, such as
+"Lemma 3.5"; the printed text stands above the Lean statement.  `Preprints/<KEY>.todo` names what is not
+stated there.  Numbers follow the TeX in
+[`manuscripts/`](manuscripts/), which is newer than arXiv.
+[How to read a statement](results/main-theorems/README.md) needs no knowledge of Lean.
 
-**Where the statements are.**  [`Preprints/`](Preprints/) states the numbered results of each
-preprint, without proofs: `sorry` stands where the proof would be.  The keys are those of
-[`FORMALIZATION.md`](FORMALIZATION.md).  A preprint has up to three files, one for each tier: how
-much of the libraries its proofs need.
-
-| tier | proofs need | files |
-|---|---|---|
-| first | Mathlib alone | [GL26](Preprints/GL26.lean), [LP26](Preprints/LP26.lean), [Lan26k](Preprints/Lan26k.lean) |
-| second | also AxiomMath's basic theory of algebraic spaces | [GL26](Preprints/Spaces/GL26.lean), [LP26](Preprints/Spaces/LP26.lean), [GL26b](Preprints/Spaces/GL26b.lean), [Lan26k](Preprints/Spaces/Lan26k.lean), [Lan26l](Preprints/Spaces/Lan26l.lean) |
-| third | the rest of AxiomMath's Stacks Project | [GL26](Preprints/Full/GL26.lean), [LP26](Preprints/Full/LP26.lean), [GL26b](Preprints/Full/GL26b.lean), [Lan26g](Preprints/Full/Lan26g.lean), [Lan26k](Preprints/Full/Lan26k.lean), [Lan26l](Preprints/Full/Lan26l.lean) |
-
-To find a result, search the files of its preprint for its number, for example "Lemma 3.5"; a result
-with several parts may have one statement for each part.  Numbers, labels and quoted texts are those
-of the authors' current versions, `manuscripts/<KEY>/main.tex`, which are newer than the arXiv
-postings.  The name of a statement is its label with `_` for the other signs: `lem:hom_vanishing` is
-`lem_hom_vanishing`; a result without a label is named by its number, `remark_5_2`.
-
-**How to read a statement.**  Above each statement stand its number and label in the paper and the
-printed text; the hypotheses come before the last colon, the conclusion after it.  Lemma 3.5 of
-[LP26] says: for $H$ compact in $\mathcal T$, with $\mathcal T^{\le 0}$ the aisle compactly
-generated by $H$, if $\mathrm{Hom}(H,H[n])=0$ for all $n\ge n_0$, then
-$\mathrm{Hom}(H,\mathcal T^{\le -n_0})=0$.  In [`Preprints/LP26.lean`](Preprints/LP26.lean):
-
-```lean
-theorem lem_hom_vanishing (t : TStructure C) (H : C) [IsCompactAb.{v} H] (n₀ : ℤ)
-    (hgen : t.le 0 = Coprod.{v} (shiftTail H 0))
-    (h : ∀ n : ℤ, n₀ ≤ n → ∀ f : H ⟶ H⟦n⟧, f = 0)
-    {Y : C} (hY : t.le (-n₀) Y) : ∀ f : H ⟶ Y, f = 0
-```
-
-`C` is the triangulated category $\mathcal T$, introduced by the lines `variable` above the
-statement, and `t.le n` is $\mathcal T^{\le n}$; both are Mathlib's.  `H ⟶ Y` is the type of
-morphisms, `H⟦n⟧` is $H[n]$, and `.{v}` says that direct sums are indexed by small sets.  An argument
-in square brackets is a property that Lean looks up by itself.  `IsCompactAb H` says that $H$ is
-compact.  `shiftTail H 0` is the class of the $H[n]$ with $n\ge 0$, and `Coprod` closes a class
-under small coproducts and extensions, so `hgen` says that $H$ generates the aisle.  These three
-are defined in [`FourierMukai/WeakApproximability/Defs.lean`](FourierMukai/WeakApproximability/Defs.lean),
-each with an explanation above it.
-
-The first page of [`results/main-theorems/`](results/main-theorems/README.md) explains the signs of
-the statements on algebraic spaces, and a page for each preprint sets the theorems of its
-introduction, as printed, beside the Lean statement.
-
-**What has to be trusted.**  A statement means what its definitions make it mean.  For all six
-preprints together these are about 1 500 definitions of the library and 3 100 of AxiomMath's Stacks
-Project.  Start with those named in the statement you read: the library's are in the files `Defs.lean`
-of [`FourierMukai/`](FourierMukai/), each with an explanation above it.
-[`artifacts/trusted-base/README.md`](artifacts/trusted-base/README.md) lists all of them and says how
-each was read.
-
-**How to run the check.**  Lake's comparator needs `bubblewrap`.  For one preprint, here [LP26], in
-the directory and the terminal of "Building":
+**Is it proved?**  The computer checks this.  Lake's comparator confirms that each statement is proved
+from Lean's three standard axioms.  For [LP26], first tier:
 
 ```bash
-sudo apt-get update && sudo apt-get install -y bubblewrap                   # Debian, Ubuntu
-lake build Preprints.LP26 FourierMukaiTest.Comparator.LP26                  # first tier
-lake comparator --config comparator/LP26.json
-lake build Preprints.Spaces.LP26 FourierMukaiTest.Comparator.Spaces.LP26    # second tier
-lake comparator --config comparator/Spaces/LP26.json
-lake build Preprints.Full.LP26 FourierMukaiTest.Comparator.Full.LP26        # third tier
-lake comparator --config comparator/Full/LP26.json
+sudo apt-get install -y bubblewrap
+lake build Preprints.LP26 FourierMukaiTest.Comparator.LP26
+lake comparator --config comparator/LP26.json     # ends with "Your solution is okay!"
 ```
 
-A build has succeeded when it ends with `Build completed successfully`, a comparator run when it ends
-with `Your solution is okay!`.  Warnings before that are expected: `Preprints/` contains `sorry` by
-design, and the notes on the "module system" concern the form of the files.  Measured on 4 cores with
-16 GB of memory and 16 GB of swap:
+[`results/VERIFICATION.md`](results/VERIFICATION.md) covers the other tiers.
 
-| tier | build, the first time | comparator |
-|---|---|---|
-| first | minutes, with Mathlib's cache | [GL26], [LP26], [Lan26k]: about half a minute each, 4 GB of memory |
-| second | more than an hour | [LP26]: one minute, 3 GB of memory |
-| third | up to 17 hours, for the whole library | [LP26]: 3 hours, up to 12 GB of memory, 4 GB of files in `/tmp`; [GL26], with 168 statements: 9 hours, 7 GB in `/tmp` |
-
-**What the comparator verifies.**  Each statement in `Preprints/` is, with every definition it uses,
-the very statement that `FourierMukaiTest/Comparator/` proves from the library's theorems; Lean's
-kernel checks the proof again, down to the axioms; and no axiom occurs besides Lean's three standard
-ones, `propext`, `Classical.choice` and `Quot.sound`.  It does not verify that a statement or a
-definition says what the paper says, nor that every result of the paper is stated: the lists
-[`Preprints/*.todo`](Preprints/) name what is not stated there, and
-[`results/COVERAGE.md`](results/COVERAGE.md) goes through all results.  It relies on Lean's kernel
-and on the comparator itself.
-
-## Project charter
-
-This is an experiment in AI-assisted formalization.
-
-- **The preprints are the source of truth.**  A Lean statement may differ from the printed one
-  in form and generality, and then its docstring says how it implies the printed statement; a
-  weaker rendering is not accepted.
-- **Nothing is assumed beyond Mathlib and AxiomMath.**  No `sorry`, no axiom beyond `propext`,
-  `Classical.choice` and `Quot.sound`, no theorem taken as a hypothesis.
-- **Getting Lean to accept a proof is not success.**  The end state is Mathlib quality: correct
-  abstractions, results in their natural generality, reusable lemmas, names that describe
-  mathematics, and code that could be offered to Mathlib or AxiomMath as it stands.
+**What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use: about
+1 500 of this library and 3 100 of AxiomMath.  [The list](artifacts/trusted-base/README.md) says how each
+was read.
 
 ## Attribution
 
-- **AxiomMath/Stacks** (<https://github.com/AxiomMath/Stacks>, Axiom Math: Kenny Lau, Brian
-  Nugent, Ashvin A. Swaminathan, Yunzhou Xie, with AxiomProver; Apache 2.0), the Lean
-  formalization of the Stacks Project on which the foundations on algebraic spaces rest.
-- **The Stacks Project** (<https://stacks.math.columbia.edu>, the Stacks project authors, GNU
-  Free Documentation Licence), the source of the foundational statements and of their tags
-  (`@[stacks XXXX]`).  Its text is not copied.
-- **Mathlib** (<https://github.com/leanprover-community/mathlib4>, the Mathlib community,
-  Apache 2.0).
-- **BridgelandStability** (<https://github.com/mattrobball/BridgelandStability>, Matthew Robert
-  Ballard, Apache 2.0): the organization of this repository and of `AGENTS.md`, the review
-  command `.claude/commands/mathlib-review.md` and the skill `.claude/skills/improve/` are
-  adapted from it.
+- **AxiomMath/Stacks** (<https://github.com/AxiomMath/Stacks>, Apache 2.0), by Axiom Math: Kenny Lau, Brian
+  Nugent, Ashvin A. Swaminathan and Yunzhou Xie, with AxiomProver.  The foundations on algebraic spaces rest
+  on this Lean formalization of the Stacks Project.  **The copy in [`StacksProject/`](StacksProject/) is
+  modified**: 108 files are changed and 21 added, listed in
+  [`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md).
+- **The Stacks Project** (<https://stacks.math.columbia.edu>, the Stacks project authors, GNU Free
+  Documentation Licence): the source of the foundational statements and their tags.  Its text is not copied.
+- **Mathlib** (<https://github.com/leanprover-community/mathlib4>, the Mathlib community, Apache 2.0).
+- **BridgelandStability** (<https://github.com/mattrobball/BridgelandStability>, Matthew Robert Ballard,
+  Apache 2.0): the organization of this repository, `AGENTS.md`, `.claude/commands/mathlib-review.md` and
+  `.claude/skills/improve/` are adapted from it.
 
 ## Licence
 
-Apache 2.0; see [`LICENSE`](LICENSE).  AxiomMath's code in `StacksProject/` is under its own
-[`LICENSE`](StacksProject/LICENSE) (Apache 2.0).
+Apache 2.0: [`LICENSE`](LICENSE), and for AxiomMath's code [`StacksProject/LICENSE`](StacksProject/LICENSE).

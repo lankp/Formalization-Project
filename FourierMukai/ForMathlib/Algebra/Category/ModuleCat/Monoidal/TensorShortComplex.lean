@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.HomologySequence
-import Mathlib.RingTheory.Flat.CategoryTheory
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.RingTheory.Flat.CategoryTheory
 
 /-!
 # Tensoring a short exact sequence of modules with a complex of flat modules
@@ -25,10 +27,13 @@ chain complex `K` of flat `A`-modules, the sequence of chain complexes
 ## Main results
 
 * `ModuleCat.tensorShortComplex_shortExact`
-* `ModuleCat.isIso_δ_tensorShortComplex`: for a projective resolution `P` of `N`, the connecting
-  homomorphism `H₁(M₃ ⊗ P) ⟶ H₀(M₁ ⊗ P)` is an isomorphism when `M₂` is flat and
-  `M₁ ⊗ N ⟶ M₂ ⊗ N` is zero.
+* `ModuleCat.mono_δ_tensorShortComplex`: for a projective resolution `P` of `N`, the connecting
+  homomorphism `H₁(M₃ ⊗ P) ⟶ H₀(M₁ ⊗ P)` is a monomorphism when `M₂` is flat.
+* `ModuleCat.isIso_δ_tensorShortComplex`: it is an isomorphism when moreover `M₁ ⊗ N ⟶ M₂ ⊗ N` is
+  zero.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory Limits
 
@@ -55,25 +60,23 @@ def tensorShortComplex (S : ShortComplex (ModuleCat.{u} A))
     exact (MonoidalCategory.comp_whiskerRight S.f S.g (K.X n)).symm.trans
       ((congrArg (· ▷ K.X n) S.zero).trans MonoidalPreadditive.zero_whiskerRight)
 
+/-- Tensoring with a module on the right preserves finite colimits. -/
+instance instPreservesFiniteColimitsTensorRight (X : ModuleCat.{u} A) :
+    PreservesFiniteColimits (tensorRight X) :=
+  preservesFiniteColimits_of_natIso (BraidedCategory.tensorLeftIsoTensorRight X)
+
 /-- Tensoring a short exact sequence of `A`-modules with a chain complex of flat `A`-modules
 gives a short exact sequence of chain complexes. -/
 lemma tensorShortComplex_shortExact {S : ShortComplex (ModuleCat.{u} A)} (hS : S.ShortExact)
     (K : ChainComplex (ModuleCat.{u} A) ℕ) [∀ n, Module.Flat A (K.X n)] :
     (tensorShortComplex S K).ShortExact := by
   refine HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦ ?_
-  have : PreservesColimitsOfSize.{0, 0} (tensorLeft (K.X n)) :=
-    (ihom.adjunction (K.X n)).leftAdjoint_preservesColimits
-  have : PreservesFiniteColimits (tensorLeft (K.X n)) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
-  have : PreservesFiniteColimits (tensorRight (K.X n)) :=
-    preservesFiniteColimits_of_natIso (BraidedCategory.tensorLeftIsoTensorRight (K.X n))
   exact hS.map_of_exact (tensorRight (K.X n))
 
 /-- A projective object of the category of `A`-modules is a flat `A`-module.  AxiomMath has this
 as `Stacks.CategoryHomology.flat_of_projective`, which the modules on Mathlib alone cannot
 import. -/
 instance instFlatOfProjective (X : ModuleCat.{u} A) [Projective X] : Module.Flat A X :=
-  have : Module.Projective A X := X.projective_of_module_projective
   Module.Flat.of_projective
 
 variable {S : ShortComplex (ModuleCat.{u} A)} (hS : S.ShortExact) {N : ModuleCat.{u} A}
@@ -83,10 +86,6 @@ variable {S : ShortComplex (ModuleCat.{u} A)} (hS : S.ShortExact) {N : ModuleCat
 positive degrees. -/
 lemma isZero_homology_tensorLeft_succ (X : ModuleCat.{u} A) [Module.Flat A X] (n : ℕ) :
     IsZero ((((tensorLeft X).mapHomologicalComplex _).obj P.complex).homology (n + 1)) := by
-  have : PreservesColimitsOfSize.{0, 0} (tensorLeft X) :=
-    (ihom.adjunction X).leftAdjoint_preservesColimits
-  have : PreservesFiniteColimits (tensorLeft X) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
   rw [← HomologicalComplex.exactAt_iff_isZero_homology]
   exact ((P.complex_exactAt_succ n).map (tensorLeft X))
 
@@ -94,24 +93,25 @@ lemma isZero_homology_tensorLeft_succ (X : ModuleCat.{u} A) [Module.Flat A X] (n
 projective resolution `P` of `N`. -/
 lemma homologyMap_tensorShortComplex_f_zero_eq_zero (hN : S.f ▷ N = 0) :
     HomologicalComplex.homologyMap (tensorShortComplex S P.complex).f 0 = 0 := by
-  have : PreservesColimitsOfSize.{0, 0} (tensorLeft S.X₂) :=
-    (ihom.adjunction S.X₂).leftAdjoint_preservesColimits
-  have : PreservesFiniteColimits (tensorLeft S.X₂) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
   have h := P.homologyMap_comp_homologyZeroToObj (tensorLeft S.X₁)
     ((tensoringLeft (ModuleCat.{u} A)).map S.f)
   exact (cancel_mono (P.homologyZeroToObj (tensorLeft S.X₂))).1
     (h.trans ((congrArg (_ ≫ ·) hN).trans (comp_zero.trans zero_comp.symm)))
+
+/-- For a short exact sequence `S` of `A`-modules with `S.X₂` flat and a projective resolution `P`,
+the connecting homomorphism `H₁(S.X₃ ⊗ P) ⟶ H₀(S.X₁ ⊗ P)` is a monomorphism. -/
+theorem mono_δ_tensorShortComplex [Module.Flat A S.X₂] :
+    Mono ((tensorShortComplex_shortExact hS P.complex).δ 1 0 rfl) :=
+  ((tensorShortComplex_shortExact hS P.complex).homology_exact₃ 1 0 rfl).mono_g
+    ((isZero_homology_tensorLeft_succ P S.X₂ 0).eq_of_src _ _)
 
 /-- For a short exact sequence `S` of `A`-modules with `S.X₂` flat, and a projective resolution
 `P` of `N` such that `S.X₁ ⊗ N ⟶ S.X₂ ⊗ N` is zero, the connecting homomorphism
 `H₁(S.X₃ ⊗ P) ⟶ H₀(S.X₁ ⊗ P)` is an isomorphism. -/
 theorem isIso_δ_tensorShortComplex [Module.Flat A S.X₂] (hN : S.f ▷ N = 0) :
     IsIso ((tensorShortComplex_shortExact hS P.complex).δ 1 0 rfl) := by
-  have hmono : Mono ((tensorShortComplex_shortExact hS P.complex).δ 1 0 rfl) :=
-    ((tensorShortComplex_shortExact hS P.complex).homology_exact₃ 1 0 rfl).mono_g
-      ((isZero_homology_tensorLeft_succ P S.X₂ 0).eq_of_src _ _)
-  have hepi : Epi ((tensorShortComplex_shortExact hS P.complex).δ 1 0 rfl) :=
+  have := mono_δ_tensorShortComplex hS P
+  have : Epi ((tensorShortComplex_shortExact hS P.complex).δ 1 0 rfl) :=
     ((tensorShortComplex_shortExact hS P.complex).homology_exact₁ 1 0 rfl).epi_f
       (homologyMap_tensorShortComplex_f_zero_eq_zero P hN)
   exact isIso_of_mono_of_epi _

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+module
+
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 
 /-!
 # The part of degree zero of the exterior algebra
@@ -21,6 +23,8 @@ algebra, is the image of $R$.
 
 exterior algebra, exterior power
 -/
+
+public section
 
 namespace ExteriorAlgebra
 

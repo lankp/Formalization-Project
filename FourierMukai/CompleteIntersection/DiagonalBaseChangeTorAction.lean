@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.Homology.HomologyFunctorLinear
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.Homology.HomologyFunctorLinear
 
 /-!
 # The two actions on the cohomology of the base change of the diagonal bimodule
@@ -26,6 +28,8 @@ the two arguments: [Lan26l, Remark 4.3].
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

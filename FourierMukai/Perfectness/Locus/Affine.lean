@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.Locus.Ring
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePerfectSections
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.BottomRankFitting
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedSectionsHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.PseudoCoherentIffCoherentHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperGlobalFunctionsFiniteOverAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectProperPushforward
-import StacksFrontier.Homology.PseudoCoherent.Coherent
+module
+
+public import FourierMukai.Perfectness.Locus.Ring
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedSectionsHomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePerfectSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.BottomRankFitting
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectProperPushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperGlobalFunctionsFiniteOverAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.PseudoCoherentIffCoherentHomology
+public import StacksFrontier.Homology.PseudoCoherent.Coherent
 
 /-!
 # Perfectness spreads out along a morphism of affine objects
@@ -20,6 +22,10 @@ import StacksFrontier.Homology.PseudoCoherent.Coherent
 A step of [Nee23, Lemma 5.14 with Lemma 5.17], on one affine chart.  Let `g : U' ⟶ U` be a morphism
 of affine objects of the big fppf site, with rings `R = Γ(U)`, `R' = Γ(U')`, and let `E ∈ D_qc(h_U)`
 with derived sections `K = RΓ(E) ∈ D(R)` (so `E ≅ K^~`).
+
+## Main definitions
+
+* `representedAffinePullIso`: `Lg^*E ≅ (K ⊗^L_R R')^~`.
 
 ## Main results
 
@@ -50,7 +56,7 @@ Boundedness: `K` bounded below is a hypothesis (it is used by Stacks 0BYP).
 perfect complex, pseudo-coherent, basic open, affine, derived base change, algebraic spaces
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
   CochainComplex.DerivedExtensionScalars
@@ -70,6 +76,21 @@ section Affine
 variable {U' U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
 
+/-- For a morphism `g : U' ⟶ U` of affine objects of the site, with rings `R` and `R'`, and
+`E ∈ D_qc(h_U)`, the pullback `Lg^*E` is the object associated with `RΓ(E) ⊗^L_R R'`. -/
+def representedAffinePullIso (g : U' ⟶ U)
+    (E : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS (yoneda.obj U)
+      (isAlgebraicSpace_yoneda B S hS U)))
+    (hEq : QcohDerived B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ E) :
+    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj E ≅
+      (representedAffineDerivedAssociated B S hS U').obj
+        ((representedAffineDerivedExtension B S hS g).functor.obj
+          ((representedAffineDerivedSections B S hS U).obj E)) :=
+  have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U E hEq
+  (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).mapIso
+    (asIso ((representedAffineDerivedAdjunction B S hS U).counit.app E)).symm ≪≫
+      (representedAffineDerivedBaseChangeIso B S hS g).app _
+
 /-- **The derived base change of the sections is perfect when the pullback is**: for
 `g : U' ⟶ U` affine and `E ∈ D_qc(h_U)` with `Lg^*E` perfect, `RΓ(E) ⊗^L_R R'` is perfect. -/
 theorem isPerfect_sections_extension_of_isPerfect_pull (g : U' ⟶ U)
@@ -81,16 +102,9 @@ theorem isPerfect_sections_extension_of_isPerfect_pull (g : U' ⟶ U)
       ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj E)) :
     StacksDraft.Perfect.IsPerfect ((representedAffineDerivedExtension B S hS g).functor.obj
       ((representedAffineDerivedSections B S hS U).obj E)) := by
-  set K := (representedAffineDerivedSections B S hS U).obj E
-  have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U E hEq
-  let e : (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj E ≅
-      (representedAffineDerivedAssociated B S hS U').obj
-        ((representedAffineDerivedExtension B S hS g).functor.obj K) :=
-    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).mapIso
-      (asIso ((representedAffineDerivedAdjunction B S hS U).counit.app E)).symm ≪≫
-      (representedAffineDerivedBaseChangeIso B S hS g).app K
   obtain ⟨P, a, b, h₁, h₂, h₃, h₄, ⟨i⟩⟩ :=
-    isPerfect_representedAffineDerivedSections_obj B S hS U' _ (RingedSite.IsPerfect.of_iso _ hE e)
+    isPerfect_representedAffineDerivedSections_obj B S hS U' _ (RingedSite.IsPerfect.of_iso _ hE
+      (representedAffinePullIso B S hS g E hEq))
   exact ⟨P, a, b, h₁, h₂, h₃, h₄,
     ⟨asIso ((representedAffineDerivedAdjunction B S hS U').unit.app _) ≪≫ i⟩⟩
 
@@ -104,16 +118,9 @@ theorem isPerfect_pull_of_isPerfect_sections_extension (g : U' ⟶ U)
       ((representedAffineDerivedSections B S hS U).obj E))) :
     (smallEtaleRingedSite B S hS (yoneda.obj U') (isAlgebraicSpace_yoneda B S hS U')).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj E) := by
-  set K := (representedAffineDerivedSections B S hS U).obj E
-  have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U E hEq
-  let e : (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj E ≅
-      (representedAffineDerivedAssociated B S hS U').obj
-        ((representedAffineDerivedExtension B S hS g).functor.obj K) :=
-    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).mapIso
-      (asIso ((representedAffineDerivedAdjunction B S hS U).counit.app E)).symm ≪≫
-      (representedAffineDerivedBaseChangeIso B S hS g).app K
   exact RingedSite.IsPerfect.of_iso _
-    (isPerfect_representedAffineDerivedAssociated_obj B S hS U' _ hK) e.symm
+    (isPerfect_representedAffineDerivedAssociated_obj B S hS U' _ hK)
+    (representedAffinePullIso B S hS g E hEq).symm
 
 end Affine
 
@@ -121,6 +128,7 @@ section BasicOpen
 
 variable {U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
+/-- A basic open subscheme of an affine object of the site is affine. -/
 instance isAffine_openSub_basicOpen (s : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
       (openSub U (((BigFppfOver.toScheme B S hS).obj U).basicOpen s))) :=
@@ -137,7 +145,7 @@ theorem isUnit_representedAffineCommRingCatHom_openSubHom
       ((BigFppfOver.toScheme B S hS).obj U).basicOpen s = ⊤ := by
     rw [toScheme_map_openSubHom]
     exact Scheme.Opens.ι_preimage_self _
-  exact RingedSpace.isUnit_of_isUnit_germ _ ⊤ _ fun z hz =>
+  exact RingedSpace.isUnit_of_isUnit_germ _ ⊤ _ fun z hz ↦
     (RingedSpace.mem_basicOpen _ _ z hz).1
       (((Scheme.preimage_basicOpen_top _ _).symm.trans hk).ge hz)
 
@@ -176,8 +184,7 @@ theorem exists_basicOpen_isPerfect {U' : BigFppfOver B S hS}
     (isUnit_representedAffineCommRingCatHom_openSubHom B S hS s)
   have hℓ : ℓ.comp (algebraMap _ (Localization.Away s)) = φ :=
     IsLocalization.Away.lift_comp _ _
-  obtain ⟨e⟩ :=
-    totalDerivedExtensionScalars_comp_obj (algebraMap _ (Localization.Away s)) ℓ K hKpc
+  have e := (totalDerivedExtensionScalarsComp.{u, u} (algebraMap _ (Localization.Away s)) ℓ).app K
   have h := StacksDraft.Perfect.isPerfect_derivedExtensionScalars.{u, u, u} ℓ _ hKs
   rw [hℓ] at e
   obtain ⟨P, a, b, h₁, h₂, h₃, h₄, ⟨i⟩⟩ := h
@@ -197,7 +204,7 @@ their cohomology modules are the sections of the coherent sheaves `Hⁱ(E)` (Axi
 `representedAffineDerivedSectionsHomologyIso`,
 `moduleFinite_homology_representedAffineDerivedSections`),
 finite over the Noetherian ring `Γ(U)` and zero above some degree. -/
-theorem isPseudoCoherent_sections_and_isGE (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isPseudoCoherent_sections_and_isGE
     (E : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U)))
     (hEq : QcohDerived B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ E)
@@ -210,28 +217,21 @@ theorem isPseudoCoherent_sections_and_isGE (hZ : B.Contains (⊤_ Scheme.{u}))
         ((representedAffineDerivedSections B S hS U).obj E) ∧
       ((representedAffineDerivedSections B S hS U).obj E).IsGE c := by
   set K := (representedAffineDerivedSections B S hS U).obj E
-  have hN := isNoetherian_yoneda_of_isAffine B S hS (T := U) hZ
-  obtain ⟨⟨b, hb⟩, hcoh⟩ := (isPseudoCoherent_iff_isCoherent_homology hZ
+  have hN := isNoetherian_yoneda_of_isAffine B S hS (T := U) B.contains_terminal
+  obtain ⟨⟨b, hb⟩, hcoh⟩ := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal
     ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ hN ⟨E, hEq⟩).1 hEpc
   have hiso := representedAffineDerivedSectionsHomologyIso B S hS U E hEq
   have hzero : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor _ i).obj E) →
       IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) i).obj K) := fun i h =>
+        (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) i).obj K) := fun i h ↦
     ((representedAffineSections B S hS U).map_isZero h).of_iso (hiso i)
   refine ⟨((StacksDraft.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology.{u, u}
     K 0
-    Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).2.1).2 ⟨⟨b, fun i hi => hzero i (hb i hi)⟩,
-      fun i =>
+    Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).2.1).2 ⟨⟨b, fun i hi ↦ hzero i (hb i hi)⟩,
+      fun i ↦
         moduleFinite_homology_representedAffineDerivedSections B S hS U E hEq hcoh i⟩, ?_⟩
-  exact (DerivedCategory.isGE_iff K c).2 fun i hi => hzero i (hEc i hi)
+  exact (DerivedCategory.isGE_iff K c).2 fun i hi ↦ hzero i (hEc i hi)
 
 end Sections
 
 end FourierMukai.Perfectness
-
-#print axioms FourierMukai.Perfectness.isPerfect_sections_extension_of_isPerfect_pull
-#print axioms FourierMukai.Perfectness.isPerfect_pull_of_isPerfect_sections_extension
-open FourierMukai.Perfectness in
-#print axioms isUnit_representedAffineCommRingCatHom_openSubHom
-#print axioms FourierMukai.Perfectness.exists_basicOpen_isPerfect
-#print axioms FourierMukai.Perfectness.isPseudoCoherent_sections_and_isGE

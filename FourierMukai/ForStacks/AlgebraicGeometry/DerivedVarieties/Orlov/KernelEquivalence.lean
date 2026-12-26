@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.FourierMukai.QuasiCoherentCoproducts
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.TwistedStages
-import FourierMukai.ForStacks.AlgebraicGeometry.Duality.CompactGeneration.AmplePowers
-import FourierMukai.ForStacks.AlgebraicGeometry.ResolutionsAndBounds.TwistHomShift
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.SiblingFunctors.BoundedCoherent
-import StacksFrontier.AlgebraicGeometry.Perfect.QcqsPerfectGenerator
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.FourierMukai.QuasiCoherentCoproducts
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.TwistedStages
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.CompactGeneration.AmplePowers
+public import FourierMukai.ForStacks.AlgebraicGeometry.ResolutionsAndBounds.TwistHomShift
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.SiblingFunctors.BoundedCoherent
+public import StacksFrontier.AlgebraicGeometry.Perfect.QcqsPerfectGenerator
 
 /-!
 # Fourier–Mukai functors that agree with an equivalence on high twists
@@ -28,6 +30,8 @@ large, then `Φ_E : D_QCoh(X) ⥤ D_QCoh(Y)` is an equivalence.
 
 * [Bal09, Lemma 7.12]
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.Ample Stacks.Duality
@@ -48,8 +52,8 @@ variable {k : Type u} [Field k] {A B : Over (Spec (.of k))} [IsProper A.hom] [Is
     E).IsQuasicoherent)
 
 omit [IsProper B.hom] in
-/-- If `F` is fully faithful and `Φ_E` is isomorphic to it on the objects `𝓛^a` and `𝓛^b`, then
-`Φ_E` is bijective on the morphisms `𝓛^a ⟶ 𝓛^b`. -/
+/-- If `F` is fully faithful and `Φ_E` is isomorphic to it on the objects `𝓛^a` and `𝓛^b`,
+compatibly with the morphisms `𝓛^a ⟶ 𝓛^b`, then `Φ_E` is bijective on these morphisms. -/
 theorem bijective_map_fourierMukaiQCoh [F.Full] [F.Faithful] {a b : ℤ}
     (e : (F.obj (twistPerfect L a)).obj ≅
       (fourierMukai A.hom B.hom E).obj (twistPerfect L a).obj)
@@ -134,7 +138,7 @@ theorem full_and_faithful_fourierMukaiQCoh (hL : IsAmple A.left L) [F.Full] [F.F
   · rintro _ ⟨l⟩
     exact isCompactObject_tensorPowQCoh L _
   · rintro _ ⟨l⟩
-    exact isCompactObject_of_isPerfect_standard _
+    exact Stacks.Duality.isCompactObject_of_isPerfect _
       (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := B.left.toRingedSpace)
         (e (N + l.down) (by lia)) (F.obj _).property)
   · rintro _ ⟨l⟩
@@ -165,7 +169,8 @@ theorem triangEnvelope_twistPerfect_eq_top (hL : IsAmple A.left L) (N : ℕ) :
   refine top_le_iff.1 fun P _ ↦ ?_
   have hP := ObjectProperty.triangEnvelope_ofObj_of_isCompactObject.{u} G
     (fun _ ↦ isCompactObject_tensorPowQCoh L _) (isWeakTriangulatedGenerator_tensorPowQCoh L hL N)
-    (isCompactObject_of_isPerfect_standard ⟨P.obj, isQCohAll_of_isPerfect P.property⟩ P.property)
+    (Stacks.Duality.isCompactObject_of_isPerfect ⟨P.obj, isQCohAll_of_isPerfect P.property⟩
+      P.property)
   have hne : (ObjectProperty.ofObj G).Nonempty :=
     ObjectProperty.nonempty_of_prop (ObjectProperty.ofObj_apply G ⟨0⟩)
   have h := ObjectProperty.triangEnvelope_le_inverseImage_triangEnvelope_map _ R.ι _ hP
@@ -189,7 +194,7 @@ theorem localizingClosure_isPerfect (X : Scheme.{u}) [CompactSpace X] [QuasiSepa
   obtain ⟨G, hG, h⟩ := Stacks.SheafOfModules.exists_isPerfect_generator_modules X
   let G' : quasiCoherentDerivedCategory X := ⟨G, isQCohAll_of_isPerfect hG⟩
   have h' := ObjectProperty.localizingClosure_ofObj_eq_top.{u} (fun _ : PUnit.{u + 1} ↦ G')
-    (fun _ ↦ isCompactObject_of_isPerfect_standard G' hG) fun K hK ↦ ?_
+    (fun _ ↦ Stacks.Duality.isCompactObject_of_isPerfect G' hG) fun K hK ↦ ?_
   · refine top_le_iff.1 (h'.ge.trans (ObjectProperty.monotone_localizingClosure ?_))
     rintro _ ⟨_⟩
     exact hG

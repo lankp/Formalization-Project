@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Gluing
-import FourierMukai.WeakApproximability.GluedTStructure
-import FourierMukai.WeakApproximability.PreferredClassTransport
-import FourierMukai.WeakApproximability.TStructureExt
+module
+
+public import FourierMukai.WeakApproximability.Gluing
+public import FourierMukai.WeakApproximability.GluedTStructure
+public import FourierMukai.WeakApproximability.PreferredClassTransport
+public import FourierMukai.WeakApproximability.TStructureExt
 
 /-!
 # The glued `t`-structure and the preferred equivalence class
@@ -18,7 +20,7 @@ then the gluing of two `t`-structures of the preferred classes of `D_Z` and `D_U
 preferred class of `D` [LP26, proof of Proposition 5.8].
 
 Every `t`-structure of the preferred class of a weakly approximable category is part of weak
-approximation data [Burke/Neeman/Pauwels:2023, Lemma 3.7].
+approximation data [BNP23, Lemma 3.7].
 
 ## Main results
 
@@ -29,8 +31,15 @@ approximation data [Burke/Neeman/Pauwels:2023, Lemma 3.7].
   `t`-structure of the preferred class is part of weak approximation data.
 * `FourierMukai.WeakApproximability.tStructureEquivalent_gluedTStructure`: gluing respects
   equivalence.
+* `FourierMukai.WeakApproximability.tStructureEquivalent_gluedTStructure_of_le`: a `t`-structure
+  on `D` compatible with `i^*` and `j_!`, and with `i_*` up to a bound, is equivalent to the glued
+  one.
+* `FourierMukai.WeakApproximability.transportTStructure_gluedTStructure`: transport along
+  triangulated equivalences commutes with gluing.
 * `FourierMukai.WeakApproximability.inPreferredClass_gluedTStructure`: the glued `t`-structure of
   two preferred ones is preferred.
+* `FourierMukai.WeakApproximability.exists_weakApproximationData_of_recollement_of_le`: a
+  `t`-structure compatible with a recollement up to a bound is that of weak approximation data.
 
 ## Implementation notes
 
@@ -42,18 +51,20 @@ and carried over by triangulated models
 ## References
 
 * [LP26] P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
-* [Burke/Neeman/Pauwels:2023] J. Burke, A. Neeman, B. Pauwels, *Gluing approximable
+* [BNP23] J. Burke, A. Neeman, B. Pauwels, *Gluing approximable
   triangulated categories*, Forum Math. Sigma (2023).
+* [Nee26] A. Neeman, *Triangulated categories with a single compact generator, and two Brown
+  representability theorems*, Invent. Math. (2026).
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open FourierMukai.PreferredEquivalence
 
 namespace FourierMukai.WeakApproximability
 
-universe w v v' u u' uZ uD uU vZ vD vU
+universe w v v' u u' uZ uD uU vZ vD vU uZ' uD' uU' vZ' vD' vU'
 
 /-! ### Equivalence of `t`-structures -/
 
@@ -68,7 +79,7 @@ theorem exists_le_le_of_tStructureEquivalent {t₁ t₂ : TStructure C}
     (h : TStructureEquivalent t₁ t₂) :
     ∃ N : ℤ, 0 ≤ N ∧ ∀ k : ℤ, t₁.le k ≤ t₂.le (k + N) ∧ t₂.le k ≤ t₁.le (k + N) := by
   obtain ⟨n, hn, h₁, h₂⟩ := h
-  refine ⟨n, hn.le, fun k => ⟨?_, ?_⟩⟩
+  refine ⟨n, hn.le, fun k ↦ ⟨?_, ?_⟩⟩
   · have := shift_aisle_inclusion h₁ (-(k + n))
     rwa [show -n - -(k + n) = k by ring, show (0 : ℤ) - -(k + n) = k + n by ring] at this
   · have := shift_aisle_inclusion h₂ (-k)
@@ -94,8 +105,8 @@ theorem inPreferredClass_of_transport {t : TStructure C}
   have heq : transportTStructure e.symm (transportTStructure e t) = t := by
     apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
     funext Y
-    exact propext ⟨fun h => (t.le 0).prop_of_iso (e.unitIso.app Y).symm h,
-      fun h => (t.le 0).prop_of_iso (e.unitIso.app Y) h⟩
+    exact propext ⟨fun h ↦ (t.le 0).prop_of_iso (e.unitIso.app Y).symm h,
+      fun h ↦ (t.le 0).prop_of_iso (e.unitIso.app Y) h⟩
   exact heq ▸ inPreferredClass_transport_symm e h
 
 omit [e.inverse.IsTriangulated] in
@@ -106,9 +117,9 @@ theorem tStructureEquivalent_of_transport {t₁ t₂ : TStructure C}
       (transportTStructure e t₂)) : TStructureEquivalent t₁ t₂ := by
   obtain ⟨n, hn, hle, hge⟩ := h
   exact ⟨n, hn,
-    fun X hX => (t₂.le 0).prop_of_iso (e.unitIso.app X).symm
+    fun X hX ↦ (t₂.le 0).prop_of_iso (e.unitIso.app X).symm
       (hle (e.functor.obj X) ((t₁.le (-n)).prop_of_iso (e.unitIso.app X) hX)),
-    fun X hX => (t₁.le n).prop_of_iso (e.unitIso.app X).symm
+    fun X hX ↦ (t₁.le n).prop_of_iso (e.unitIso.app X).symm
       (hge (e.functor.obj X) ((t₂.le 0).prop_of_iso (e.unitIso.app X) hX))⟩
 
 end Single
@@ -118,8 +129,9 @@ end Single
 section Preferred
 
 /-- **The preferred class consists of the `t`-structures equivalent to that of any weak
-approximation data** (Neeman, Facts 1.26(i), Proposition 3.6 and Remark 2.11), for direct sums
-indexed by the Hom universe.  Two compactly generated `t`-structures are equivalent by Stacks 09SR
+approximation data** ([Nee26, Facts 1.26(i)]; [Nee24, Reminder 2.11]), for
+direct sums indexed by the Hom universe.  Two compactly generated `t`-structures are equivalent by
+Stacks 09SR
 (`CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting`, from
 AxiomMath/Stacks). -/
 theorem tStructureEquivalent_of_inPreferredClass_of_weakApproximationData {C : Type u}
@@ -146,8 +158,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
   [LocallySmall.{w} C] [HasCoproducts.{w} C]
 
 /-- **A `t`-structure of the preferred class is equivalent to the `t`-structure of any weak
-approximation data** (Neeman, Facts 1.26(i), Proposition 3.6 and Remark 2.11), for a coproduct
-universe `w` independent of the Hom universe. -/
+approximation data** ([Nee26, Facts 1.26(i)]; [Nee24, Reminder 2.11]), for
+a coproduct universe `w` independent of the Hom universe. -/
 theorem tStructureEquivalent_of_inPreferredClass
     (W : WeakApproximationData.{w} C) {t : TStructure C}
     (ht : InPreferredClass.{w} t) : TStructureEquivalent t W.t := by
@@ -159,8 +171,8 @@ theorem tStructureEquivalent_of_inPreferredClass
     (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData
       (W.transport eD) (inPreferredClass_transport eD ht))
 
-/-- **The `t`-structure of weak approximation data is in the preferred class** (Neeman,
-Facts 1.26(i); [Burke/Neeman/Pauwels:2023, Lemma 3.7]), for a coproduct universe `w`. -/
+/-- **The `t`-structure of weak approximation data is in the preferred class**
+([Nee26, Facts 1.26(i)]), for a coproduct universe `w`. -/
 theorem inPreferredClass_of_weakApproximationData_univ (W : WeakApproximationData.{w} C) :
     InPreferredClass.{w} W.t := by
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
@@ -171,7 +183,7 @@ theorem inPreferredClass_of_weakApproximationData_univ (W : WeakApproximationDat
     (W.transport eD))
 
 /-- **Every `t`-structure of the preferred class of a weakly approximable category is part of weak
-approximation data** [Burke/Neeman/Pauwels:2023, Lemma 3.7]. -/
+approximation data** [BNP23, Lemma 3.7]. -/
 theorem exists_weakApproximationData_of_inPreferredClass (h : IsWeaklyApproximable.{w} C)
     {t : TStructure C} (ht : InPreferredClass.{w} t) :
     ∃ W : WeakApproximationData.{w} C, W.t = t := by
@@ -179,22 +191,16 @@ theorem exists_weakApproximationData_of_inPreferredClass (h : IsWeaklyApproximab
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} C
   have := hD' inferInstance
-  have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence eD
   let W' := (W.transport eD).rebaseTStructure
     (transportTStructure eD t) (tStructureEquivalent_symm
       (tStructureEquivalent_transport eD
         (tStructureEquivalent_of_inPreferredClass W ht)))
   -- back along `eD⁻¹`
-  let : eD.symm.functor.CommShift ℤ := inferInstanceAs (eD.inverse.CommShift ℤ)
-  let : eD.symm.inverse.CommShift ℤ := inferInstanceAs (eD.functor.CommShift ℤ)
-  have : eD.inverse.Additive := eD.toAdjunction.right_adjoint_additive
-  have : eD.symm.functor.Additive := inferInstanceAs eD.inverse.Additive
-  have : eD.symm.functor.IsTriangulated := inferInstanceAs eD.inverse.IsTriangulated
   refine ⟨W'.transport eD.symm, ?_⟩
   apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
   funext Y
-  exact propext ⟨fun h => (t.le 0).prop_of_iso (eD.unitIso.app Y).symm h,
-    fun h => (t.le 0).prop_of_iso (eD.unitIso.app Y) h⟩
+  exact propext ⟨fun h ↦ (t.le 0).prop_of_iso (eD.unitIso.app Y).symm h,
+    fun h ↦ (t.le 0).prop_of_iso (eD.unitIso.app Y) h⟩
 
 end Preferred
 
@@ -223,8 +229,8 @@ theorem tStructureEquivalent_gluedTStructure (R : Recollement DZ D DU) {tZ tZ' :
     TStructureEquivalent (R.gluedTStructure tZ tU) (R.gluedTStructure tZ' tU') := by
   obtain ⟨n, hn, h₁, h₂⟩ := hZ
   obtain ⟨m, hm, h₃, h₄⟩ := hU
-  refine ⟨max n m, by omega, fun E hE => ?_, fun E hE => ?_⟩
-  · exact ⟨h₁ _ (tZ.le_monotone (by omega) _ hE.1), h₃ _ (tU.le_monotone (by omega) _ hE.2)⟩
+  refine ⟨max n m, by lia, fun E hE ↦ ?_, fun E hE ↦ ?_⟩
+  · exact ⟨h₁ _ (tZ.le_monotone (by lia) _ hE.1), h₃ _ (tU.le_monotone (by lia) _ hE.2)⟩
   · exact ⟨tZ.le_monotone (le_max_left _ _) _ (h₂ _ hE.1),
       tU.le_monotone (le_max_right _ _) _ (h₄ _ hE.2)⟩
 
@@ -263,6 +269,70 @@ theorem inPreferredClass_gluedTStructure_of_hom {DZ : Type uZ} {D : Type uD} {DU
       (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData S.dataU htU))
     (hD ▸ hW ▸ h)⟩
 
+/-- Let `R` be a recollement `D_Z → D → D_U` with `t`-structures on its three categories.  Suppose
+that `i^*` maps `D^{≤ 0}` into `D_Z^{≤ 0}`, that `i_*` maps `D_Z^{≤ 0}` into `D^{≤ r}` for some
+`r ≥ 0`, and that `j_!` preserves and reflects the aisles.  Then the `t`-structure of `D` is
+equivalent to the glued one [LP26, proof of Proposition 5.8]. -/
+theorem tStructureEquivalent_gluedTStructure_of_le (R : Recollement DZ D DU) (tZ : TStructure DZ)
+    (tD : TStructure D) (tU : TStructure DU) {r : ℤ} (hr : 0 ≤ r)
+    (hI : ∀ E : D, tD.le 0 E → tZ.le 0 (R.iStar.obj E))
+    (hL : ∀ M : DZ, tZ.le 0 M → tD.le r (R.iLower.obj M))
+    (hJ : ∀ (M : DU) (n : ℤ), tD.le n (R.jShriek.obj M) ↔ tU.le n M) :
+    TStructureEquivalent (R.gluedTStructure tZ tU) tD := by
+  -- the glued aisle lies in `D^{≤ r}`
+  have h₁ : (R.gluedTStructure tZ tU).le 0 ≤ tD.le r := by
+    rintro E ⟨hi, hj⟩
+    have h1 : tD.le r (R.jShriek.obj (R.jStar.obj E)) := tD.le_monotone hr _ ((hJ _ 0).2 hj)
+    exact (tD.le_iff_isLE _ _).2 (tD.isLE₂ _ (R.first_distinguished E) _
+      ((tD.le_iff_isLE _ _).1 h1) ((tD.le_iff_isLE _ _).1 (hL _ hi)))
+  -- `D^{≤ 0}` lies in the glued aisle of degree `r + 1`
+  have h₂ : tD.le 0 ≤ (R.gluedTStructure tZ tU).le (r + 1) := by
+    intro E hE
+    have hi := hI E hE
+    refine ⟨tZ.le_monotone (by lia) _ hi, ?_⟩
+    have h3 : tD.le (r + 1) ((R.iLower.obj (R.iStar.obj E))⟦(-1 : ℤ)⟧) :=
+      tD.le_shift r (-1) (r + 1) (by lia) (R.iLower.obj (R.iStar.obj E)) (hL _ hi)
+    have h2 := tD.isLE₂ _ (inv_rot_of_distTriang _ (R.first_distinguished E))
+      (r + 1) ((tD.le_iff_isLE _ _).1 h3)
+      ((tD.le_iff_isLE _ _).1 (tD.le_monotone (by lia) _ hE))
+    exact (hJ _ _).1 ((tD.le_iff_isLE _ _).2 h2)
+  exact ⟨r + 1, by lia, fun E hE ↦ by
+    have h := shift_aisle_inclusion h₁ (r + 1)
+    exact tD.le_monotone (by lia) _ (h E (by simpa using hE)), h₂⟩
+
+/-- The gluing of two `t`-structures commutes with transport along triangulated equivalences: the
+transport of the glued `t`-structure is glued, along the transported recollement, from the
+transports of the two `t`-structures. -/
+theorem transportTStructure_gluedTStructure
+    {DZ' : Type uZ'} {D' : Type uD'} {DU' : Type uU'}
+    [Category.{vZ'} DZ'] [Category.{vD'} D'] [Category.{vU'} DU']
+    [Preadditive DZ'] [Preadditive D'] [Preadditive DU']
+    [HasZeroObject DZ'] [HasZeroObject D'] [HasZeroObject DU']
+    [HasShift DZ' ℤ] [HasShift D' ℤ] [HasShift DU' ℤ]
+    [∀ (n : ℤ), (shiftFunctor DZ' n).Additive]
+    [∀ (n : ℤ), (shiftFunctor D' n).Additive]
+    [∀ (n : ℤ), (shiftFunctor DU' n).Additive]
+    [Pretriangulated DZ'] [Pretriangulated D'] [Pretriangulated DU']
+    [CategoryTheory.IsTriangulated DZ'] [CategoryTheory.IsTriangulated D']
+    [CategoryTheory.IsTriangulated DU']
+    (eZ : DZ ≌ DZ') (eD : D ≌ D') (eU : DU ≌ DU')
+    [eZ.functor.Additive] [eD.functor.Additive] [eU.functor.Additive]
+    [eZ.functor.CommShift ℤ] [eD.functor.CommShift ℤ] [eU.functor.CommShift ℤ]
+    [eZ.inverse.CommShift ℤ] [eD.inverse.CommShift ℤ] [eU.inverse.CommShift ℤ]
+    [eZ.functor.IsTriangulated] [eD.functor.IsTriangulated] [eU.functor.IsTriangulated]
+    [eZ.inverse.IsTriangulated] [eD.inverse.IsTriangulated] [eU.inverse.IsTriangulated]
+    (R : Recollement DZ D DU) (tZ : TStructure DZ) (tU : TStructure DU) :
+    transportTStructure eD (R.gluedTStructure tZ tU) =
+      (Recollement.transport eZ eD eU R).gluedTStructure
+        (transportTStructure eZ tZ) (transportTStructure eU tU) := by
+  apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
+  funext Y
+  exact propext
+    ⟨fun h ↦ ⟨(tZ.le 0).prop_of_iso (eZ.unitIso.app _) h.1,
+      (tU.le 0).prop_of_iso (eU.unitIso.app _) h.2⟩,
+    fun h ↦ ⟨(tZ.le 0).prop_of_iso (eZ.unitIso.app _).symm h.1,
+      (tU.le 0).prop_of_iso (eU.unitIso.app _).symm h.2⟩⟩
+
 variable [LocallySmall.{w} DZ] [LocallySmall.{w} D] [LocallySmall.{w} DU]
   [HasCoproducts.{w} DZ] [HasCoproducts.{w} D] [HasCoproducts.{w} DU]
 
@@ -300,17 +370,32 @@ theorem inPreferredClass_gluedTStructure (R : Recollement DZ D DU)
     (by simpa only [homShift_vanishing_iff] using hG')
     (inPreferredClass_transport eZ htZ)
     (inPreferredClass_transport eU htU)
-  have heq : transportTStructure eD (R.gluedTStructure tZ tU) =
-      (Recollement.transport eZ eD eU R).gluedTStructure
-        (transportTStructure eZ tZ) (transportTStructure eU tU) := by
-    apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
-    funext Y
-    exact propext
-      ⟨fun h => ⟨(tZ.le 0).prop_of_iso (eZ.unitIso.app _) h.1,
-        (tU.le 0).prop_of_iso (eU.unitIso.app _) h.2⟩,
-      fun h => ⟨(tZ.le 0).prop_of_iso (eZ.unitIso.app _).symm h.1,
-        (tU.le 0).prop_of_iso (eU.unitIso.app _).symm h.2⟩⟩
-  exact inPreferredClass_of_transport eD (heq ▸ h)
+  exact inPreferredClass_of_transport eD
+    (transportTStructure_gluedTStructure eZ eD eU R tZ tU ▸ h)
+
+/-- **Weak approximation data for a given `t`-structure along a recollement**
+[LP26, proof of Proposition 5.8].  Let `D_Z → D → D_U` be a recollement with weak approximation
+data on `D_Z` and `D_U`, and `G'` a compact generator of `D` with `Hom(G', G'[n]) = 0` for
+`n ≫ 0`.  A `t`-structure of `D` is that of weak approximation data if `i^*` maps `D^{≤ 0}` into
+`D_Z^{≤ 0}`, `i_*` maps `D_Z^{≤ 0}` into `D^{≤ r}` for some `r ≥ 0`, and `j_!` preserves and
+reflects the aisles. -/
+theorem exists_weakApproximationData_of_recollement_of_le (R : Recollement DZ D DU)
+    (WZ : WeakApproximationData.{w} DZ) (WU : WeakApproximationData.{w} DU) (tD : TStructure D)
+    (G' : D) (hG'c : IsCompactAb.{w} G') (hG'g : IsZeroDetecting G')
+    (hG' : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0) {r : ℤ} (hr : 0 ≤ r)
+    (hI : ∀ E : D, tD.le 0 E → WZ.t.le 0 (R.iStar.obj E))
+    (hL : ∀ M : DZ, WZ.t.le 0 M → tD.le r (R.iLower.obj M))
+    (hJ : ∀ (M : DU) (n : ℤ), tD.le n (R.jShriek.obj M) ↔ WU.t.le n M) :
+    ∃ W : WeakApproximationData.{w} D, W.t = tD :=
+  exists_weakApproximationData_of_inPreferredClass
+    ((isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ.{w} R ⟨WZ⟩ ⟨WU⟩ G' hG'c
+      hG'g).2 hG')
+    (inPreferredClass_of_tStructureEquivalent
+      (inPreferredClass_gluedTStructure.{w} R ⟨WZ⟩ ⟨WU⟩ G' hG'c hG'g hG'
+        (inPreferredClass_of_weakApproximationData_univ WZ)
+        (inPreferredClass_of_weakApproximationData_univ WU))
+      (tStructureEquivalent_symm
+        (tStructureEquivalent_gluedTStructure_of_le R WZ.t tD WU.t hr hI hL hJ)))
 
 end Glued
 

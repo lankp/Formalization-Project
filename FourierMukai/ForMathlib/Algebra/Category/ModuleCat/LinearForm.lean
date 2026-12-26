@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Nonzero linear forms
@@ -21,6 +23,8 @@ is a field (`IsField`), in the category of modules.
 vector space, linear form, dual
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits
 
 universe u
@@ -31,6 +35,7 @@ theorem ModuleCat.exists_hom_ne_zero_of_isField {R : Type u} [CommRing R] (hR : 
   let _ := hR.toField
   by_contra h
   push Not at h
-  refine hV (@ModuleCat.isZero_of_subsingleton _ _ V ⟨fun a b ↦ sub_eq_zero.1 ?_⟩)
+  suffices Subsingleton V from hV (ModuleCat.isZero_of_subsingleton V)
+  refine ⟨fun a b ↦ sub_eq_zero.1 ?_⟩
   exact (Module.forall_dual_apply_eq_zero_iff R (a - b)).1 fun l ↦
     congrArg (fun f : V ⟶ ModuleCat.of R R ↦ f.hom (a - b)) (h (ModuleCat.ofHom l))

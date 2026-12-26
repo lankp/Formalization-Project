@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.FiniteSums
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.CategoryTheory.ObjectProperty.Shift
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.FiniteSums
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.CategoryTheory.ObjectProperty.Shift
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
 
 /-!
 # Complexes that are direct sums of shifts of their cohomology objects
@@ -21,6 +23,8 @@ sum of shifts of objects of `B`.
 * `DerivedCategoryB.finiteSums_shiftClosure_single`: the decomposition.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits DerivedCategory DerivedCategory.TStructure
 
 universe w v u
@@ -31,8 +35,19 @@ variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
   {B : ObjectProperty A} [B.IsWeakSerreClass]
 
 /-- The objects of the derived category isomorphic to an object of `B` placed in degree `0`. -/
-abbrev singleOf (B : ObjectProperty A) : ObjectProperty (DerivedCategory A) :=
+def singleOf (B : ObjectProperty A) : ObjectProperty (DerivedCategory A) :=
   B.map (singleFunctor A 0)
+
+instance (B : ObjectProperty A) : (singleOf B).IsClosedUnderIsomorphisms :=
+  inferInstanceAs (B.map (singleFunctor A 0)).IsClosedUnderIsomorphisms
+
+lemma singleOf_iff {B : ObjectProperty A} {K : DerivedCategory A} :
+    singleOf B K ↔ ∃ F, B F ∧ Nonempty ((singleFunctor A 0).obj F ≅ K) :=
+  B.prop_map_iff _ K
+
+lemma singleOf_singleFunctor_obj {B : ObjectProperty A} {F : A} (hF : B F) :
+    singleOf B ((singleFunctor A 0).obj F) :=
+  B.prop_map_obj _ hF
 
 /-- An object of `D_B(A)` with cohomology in a single degree is a shift of an object of `B`. -/
 theorem shiftClosure_single_of_isGE_of_isLE {K : DerivedCategory A} (hK : derivedCategoryB B K)
@@ -42,7 +57,7 @@ theorem shiftClosure_single_of_isGE_of_isLE {K : DerivedCategory A} (hK : derive
     (singleFunctorCompHomologyFunctorIso A a).app Y) (hK a)
   exact ⟨(singleFunctor A 0).obj Y, -a,
     e ≪≫ (((singleFunctors A).shiftIso (-a) a 0 (neg_add_cancel a)).app Y).symm,
-    B.prop_map_obj _ hY⟩
+    singleOf_singleFunctor_obj hY⟩
 
 /-- **Every object of `D^b_B(A)` is a finite direct sum of shifts of objects of `B`**, if every
 object is the direct sum of its truncations in degrees `≤ a` and `≥ a + 1` for every `a`. -/
@@ -77,8 +92,7 @@ theorem finiteSums_shiftClosure_single
     have hge₁ : t.IsGE ((t.truncGE (a + 1)).obj K) (a + 1) := inferInstance
     have hge₂ : t.IsLE ((t.truncGE (a + 1)).obj K) (a + 1 + n) :=
       t.isLE_of_le _ (a + (n + 1 : ℕ)) _ (by push_cast; lia)
-    exact .iso _ _ e.symm (.biprod _ _
-      (.of _ (@shiftClosure_single_of_isGE_of_isLE _ _ _ _ _ _ _ hle.2 a hle₁ hle₂))
+    exact .iso _ _ e.symm (.biprod _ _ (.of _ (shiftClosure_single_of_isGE_of_isLE hle.2 a))
       (ih (a + 1) _ (derivedCategoryBBounded_truncGE_obj B hB (a + 1) K hK) hge₁ hge₂))
 
 end DerivedCategoryB

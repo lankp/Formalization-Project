@@ -7,21 +7,19 @@ import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.AlgebraicSpace.NonVacuity
 import FourierMukai.RelativelyPerfect.Locality
 import FourierMukaiExamples.AlgebraicSpace.Conservative
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Affine
 
 /-!
 # Non-vacuity of the hypotheses of `FourierMukai/RelativelyPerfect/`
 
-CLAUDE.md, verification step 5: the hypothesis-carrying notions of GL26 §4
-(`sec:relative_perfect`) as rendered in `FourierMukai/RelativelyPerfect/` are satisfiable.  On the
-affine (quasi-compact, quasi-separated) space `X = h_{T₀}` of an affine object `T₀` of the site,
-with `f = 𝟙 X`:
+The hypothesis-carrying notions of GL26 §4 (`sec:relative_perfect`) as rendered in
+`FourierMukai/RelativelyPerfect/` are satisfiable.  On the affine (quasi-compact, quasi-separated)
+space `X = h_{T₀}` of an affine object `T₀` of the site, with `f = 𝟙 X`:
 
 * `𝟙 X` is quasi-compact, quasi-separated, flat, étale, surjective, an open immersion and affine,
   and the square of identities is cartesian;
 * `E = 0` is `𝟙`-perfect (`AlgebraicSpace.isRelativelyPerfect_of_isZero`), and so is the nonzero
-  object `E = 𝒪_X` when `𝒪_X ∈ D_qc(X)` (`isRelativelyPerfect_id_structureDerived`), so
+  object `E = 𝒪_X` (`FourierMukai.AlgebraicSpace.isRelativelyPerfect_id_structureDerived`), so
   `IsRelativelyPerfect` is not only satisfied by zero objects;
 * `PushReflectsBounded (𝟙 X ≫ 𝟙 X)` holds (`pushReflectsBounded_comp_of_factorization`), so the
   predicate is inhabited, and the factorization hypotheses of
@@ -38,6 +36,18 @@ with `f = 𝟙 X`:
 So Lemmas 4.3, 4.4 (factorized), Propositions 4.5, 4.6, Corollary 4.7 and Theorem 4.8 apply
 (`nonVacuity_isRelativelyPerfect`).  The proof uses AxiomMath's
 `AlgebraicGeometry.Space.isAbsolutelySeparated_of_isAffineSpace`.
+
+## Main results
+
+* `FourierMukai.Examples.id_properties`: the identity of an algebraic space is quasi-compact,
+  quasi-separated, étale, flat, surjective, an open immersion and affine.
+* `FourierMukai.Examples.nonVacuity_isRelativelyPerfect`: non-vacuity of GL26 §4 as rendered in
+  `FourierMukai/RelativelyPerfect/`.
+
+## References
+
+* [GL26] Corollary 4.7, Theorem 4.8, Lemmas 4.3 and 4.4, Propositions 4.5 and 4.6.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08GB.
 -/
 
 noncomputable section
@@ -61,15 +71,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **`𝒪_X` is `𝟙_X`-perfect** (when `𝒪_X[0] ∈ D_qc(X)`): `𝒪_X ⊗^L L𝟙^*A ≅ L𝟙^*A ≅ A`.  A nonzero
-relatively perfect object (on a nonzero space). -/
-theorem isRelativelyPerfect_id_structureDerived
-    (X : AlgebraicSpaces B S hS) : IsRelativelyPerfect (𝟙 X) (structureDerived X) :=
-  ⟨(RelativelyQuasiPerfect.structureSheafQc X).property, fun A hA =>
-    Perfectness.dbqc_of_iso
-      ((((BaseChange.pullPseudofunctor B S hS).pullId X).app A).symm ≪≫
-        (RelativelyQuasiPerfect.leftUnitIso ((pull (𝟙 X)).obj A)).symm) hA⟩
-
 /-- The identity of an algebraic space is quasi-compact, quasi-separated, étale, flat, surjective,
 an open immersion and affine. -/
 theorem id_properties (X : AlgebraicSpaces B S hS) :
@@ -89,10 +90,10 @@ theorem id_properties (X : AlgebraicSpaces B S hS) :
 `isRelativelyPerfect_of_flatLocally` and
 `isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated` holds, and their conclusions follow.
 -/
-theorem nonVacuity_isRelativelyPerfect (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S hS)
+theorem nonVacuity_isRelativelyPerfect (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQuasiCompactSpace B S hS (yonedaSpace B S hS T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (yonedaSpace B S hS T₀).1 ∧ IsQcqsScheme T₀ ∧
+      IsQuasiSeparatedSpace (yonedaSpace B S hS T₀) ∧ IsQcqsScheme T₀ ∧
       -- Lemma 4.3
       Dbqc (yonedaSpace B S hS T₀) ((push (𝟙 (yonedaSpace B S hS T₀))).obj 0) ∧
       -- Lemma 4.4 for `j = p = 𝟙`
@@ -114,15 +115,16 @@ theorem nonVacuity_isRelativelyPerfect (hZ : B.Contains (⊤_ Scheme.{u})) (T₀
   set X := yonedaSpace B S hS T₀ with hX
   have hXqc : IsQuasiCompactSpace B S hS X.1 :=
     isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hT₀).1
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ T₀ hT₀
+  have hXqs : IsQuasiSeparatedSpace X :=
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS)
+      B.contains_terminal T₀ hT₀
   obtain ⟨hqc, hqs, hét, hfl, hsurj, hoi, hafi⟩ := id_properties X
   have h0 : IsRelativelyPerfect (𝟙 X) (0 : D B S hS X) :=
     isRelativelyPerfect_of_isZero _ (isZero_zero _)
   have hD0 : Dqc X (0 : D B S hS X) := Dqc_of_isZero (isZero_zero _)
   have hcomp : (𝟙 X ≫ 𝟙 X) = 𝟙 X := Category.id_comp _
   have hflat : FlatLocallyRelativelyPerfect (𝟙 X) (0 : D B S hS X) :=
-    fun U V p q g _ _ _ _ _ _ _ =>
+    fun U V p q g _ _ _ _ _ _ _ ↦
       isRelativelyPerfect_of_isZero g (isZero_pull_obj q (isZero_zero _))
   refine ⟨hXqc, hXqs, isQcqsScheme_of_isAffine hT₀,
     dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (𝟙 X) hqc hqs hXqc (Dbqc_of_isZero
@@ -138,8 +140,9 @@ theorem nonVacuity_isRelativelyPerfect (hZ : B.Contains (⊤_ Scheme.{u})) (T₀
       hsurj hD0 (isRelativelyPerfect_of_isZero _ (isZero_pull_obj _ (isZero_zero _))),
     hflat, ?_⟩
   -- Theorem 4.8: the affine `X` is separated
-  exact isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated hZ
+  exact isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated
     (𝟙 X) hXqc
-    (Space.isAbsolutelySeparated_of_isAffineSpace B S hS hZ ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩) hqc hD0
+    (Space.isAbsolutelySeparated_of_isAffineSpace B S hS B.contains_terminal
+      ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩) hqc hD0
 
 end FourierMukai.Examples

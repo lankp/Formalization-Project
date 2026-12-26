@@ -13,9 +13,9 @@ import FourierMukaiExamples.AlgebraicSpace.Conservative
 /-!
 # Non-vacuity of the hypotheses of `FourierMukai/Perfectness/Locality/`
 
-CLAUDE.md, verification step 5: the hypothesis-carrying notions of GL26 Lemmas 3.5
-(`lem:perf_pullback_characterize`), 3.7 (`lem:pseudocoherence_affine_faithfully_flat_cover`) and
-3.8 (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`) are satisfiable.
+The hypothesis-carrying notions of GL26 Lemmas 3.5 (`lem:perf_pullback_characterize`), 3.7
+(`lem:pseudocoherence_affine_faithfully_flat_cover`) and 3.8
+(`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`) are satisfiable.
 
 * **Lemma 3.5**: over an affine, locally Noetherian base scheme `S` (e.g. `Spec k`), the base space
   is quasi-compact and quasi-separated (it is Noetherian,
@@ -30,6 +30,19 @@ CLAUDE.md, verification step 5: the hypothesis-carrying notions of GL26 Lemmas 3
   (`nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull`).
 
 The facts on algebraic spaces used are AxiomMath theorems, used by name.
+
+## Main results
+
+* `FourierMukai.Examples.nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull`: non-vacuity of
+  Lemma 3.5.
+* `FourierMukai.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`: non-vacuity of
+  Lemma 3.7.
+* `FourierMukai.Examples.nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull`: non-vacuity of Lemma
+  3.8: every point `p ∈ |X|` has a representative, and `0 ∈ D(X)` is pseudo-coherent.
+
+## References
+
+* [GL26] Lemmas 3.5, 3.7 and 3.8.
 -/
 
 noncomputable section
@@ -55,14 +68,14 @@ variable (B S hS) in
 is quasi-compact and quasi-separated, it has an étale presentation (from an affine scheme), and
 `0 ∈ D(X)` is perfect. -/
 theorem nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    [IsAffine S] [IsLocallyNoetherian S] :
     IsQuasiCompactSpace B S hS (AlgebraicSpace.baseSpace B S hS).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 ∧
+      IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS) ∧
       (∃ (U : AlgebraicSpaces B S hS) (s : U ⟶ AlgebraicSpace.baseSpace B S hS),
         IsEtalePresentation s) ∧
       Perf (AlgebraicSpace.baseSpace B S hS) (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) := by
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
-  obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation hZ _ hN.1 hN.2.1
+  have hN := isNoetherianSpace_baseSpace B S hS
+  obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation _ hN.1 hN.2.1
   exact ⟨hN.1, hN.2.1, ⟨_, s, hs⟩, Perf_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in
@@ -70,8 +83,8 @@ variable (B S hS) in
 `X` is Noetherian, `𝟙 X` is faithfully flat, and `0 ∈ D_qc(X)` is pseudo-coherent and
 perfect. -/
 theorem nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧ IsFlatHom
+    [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ IsFlatHom
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       IsSurjective B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         _).hom ∧
@@ -79,7 +92,7 @@ theorem nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull
       AlgebraicSpace.IsPseudoCoherent (AlgebraicSpace.baseSpace B S hS)
         (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) ∧
       Perf (AlgebraicSpace.baseSpace B S hS) (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) :=
-  ⟨isNoetherianSpace_baseSpace B S hS hZ,
+  ⟨isNoetherianSpace_baseSpace B S hS,
     (nonVacuity_faithfullyFlat _).1,
     (nonVacuity_faithfullyFlat _).2.1,
     Dqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
@@ -94,11 +107,11 @@ theorem nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull {X : AlgebraicSpaces 
 
 /-- Example: over `Spec k`, `k` a field, the hypotheses of Lemmas 3.5 and 3.7 hold. -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
+    :
     (∃ (U : AlgebraicSpaces B _ hk) (s : U ⟶ AlgebraicSpace.baseSpace B _ hk),
       IsEtalePresentation s) ∧
-      IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B _ hk) :=
-  ⟨(nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull B _ hk hZ).2.2.1,
-    (nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull B _ hk hZ).1⟩
+      IsNoetherianSpace (AlgebraicSpace.baseSpace B _ hk) :=
+  ⟨(nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull B _ hk).2.2.1,
+    (nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull B _ hk).1⟩
 
 end FourierMukai.Examples

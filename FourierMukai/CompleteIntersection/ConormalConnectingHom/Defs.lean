@@ -3,11 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
-import FourierMukai.Tags.Attribute
-import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
+public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
+public import Mathlib.LinearAlgebra.TensorPower.Basic
+public import Mathlib.RingTheory.PiTensorProduct
+public import Mathlib.RingTheory.Regular.RegularSequence
 
 /-!
 # The morphism $\theta_{R/A}$: definitions
@@ -23,7 +29,7 @@ $$(I / I^2)[1] \to \tau^{\geq -1} \mathcal T_{R/A} \to R
 
 ## Main definitions
 
-In the namespace `FourierMukai.CompleteIntersection`, each with the theorems that characterize it:
+In the namespace `FourierMukai.CompleteIntersection`, with the names of the theorems on each:
 
 * `diagonalBaseChangeTruncGE`: the object $\tau^{\geq -1} \mathcal T_{R/A}$.
 * `truncGEHomologyZeroIso`: the isomorphism $H^0(\tau^{\geq -1} \mathcal T_{R/A}) \cong R$, which is
@@ -47,10 +53,17 @@ In the namespace `FourierMukai.CompleteIntersection`, each with the theorems tha
 * `diagonalSquareMap`, `conormalBimoduleSquareMap`: a homomorphism `q : S → R` and the natural map
   $I' / (I')^2 \to I / I^2$ of a morphism of extensions over it, as morphisms of `D(S ⊗[k] S)`.
 
+## Implementation notes
+
+Projective dimension, tensor powers and weakly regular sequences are imported for the statements of
+Remark 4.3 and Theorem 4.7 in `Preprints/Spaces/Lan26l.lean`.
+
 ## References
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3 and Lemma 4.4.
 -/
+
+@[expose] public section
 
 open CategoryTheory Pretriangulated
 

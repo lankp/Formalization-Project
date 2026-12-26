@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.LocalizingSubcategory
+module
+
+public import Mathlib.CategoryTheory.Triangulated.LocalizingSubcategory
 
 /-!
 # Verdier localizations restricted to a localizing subcategory
@@ -17,6 +19,8 @@ localization of `A` at `A ⊓ B`, with values in the objects of `D` isomorphic t
 
 * `CategoryTheory.ObjectProperty.isLocalization_lift_ι_comp`: the statement above.
 -/
+
+public section
 
 namespace CategoryTheory.ObjectProperty
 

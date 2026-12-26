@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent
+public import FourierMukai.Tags.Attribute
 
 /-!
 # GL26 Lemma 2.8: a morphism from a field represents its image point
@@ -15,12 +17,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 * **Lemma 2.8** (`lem:factor_residual_gerbes`): for an algebraic space `X` and a morphism
   `t : Spec k ⟶ X` from the spectrum of a field with `t(Spec k) = p`, `t` represents `p`
-  (`ofHom_represents_of_mem_range`).  Proved, as stated.
+  (`ofHom_represents_of_mem_range`).
 
-Also, for later use: the space `Spec k` has exactly one point (`pts_fieldSpace_eq`), every
+Also: the space `Spec k` has exactly one point (`pts_fieldSpace_eq`), every
 morphism between spectra of fields is surjective on points (`ptsMap_fieldSpace_surjective`), and
 two representatives of one point are dominated by a third (`exists_common_representative`,
-Stacks 03BT).
+Stacks 03BT), and every point of `Y ×_X Spec k` lies over the point represented by
+`Spec k ⟶ X` (`ptsMap_ptsMap_fst`).
 
 ## The model and the proof
 
@@ -43,7 +46,7 @@ algebraic spaces is turned into the representative `ofHom t` by the Yoneda lemma
   since `|Spec k|` is a point; "`t` represents `p`" is `(ofHom t).Represents p`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -79,6 +82,12 @@ theorem pts_fieldSpace_eq (q : Pts (fieldSpace hS hk σ)) : q = (tautological hS
 
 variable {hS hk σ}
 
+/-- The morphism of sheaves underlying the morphism `Spec k ⟶ X` of a representative corresponds to
+its section over `Spec k` under the Yoneda lemma. -/
+theorem Representative.hom_hom {X : AlgebraicSpaces B S hS} (x : Representative X) :
+    x.hom.hom = yonedaEquiv.symm x.value :=
+  rfl
+
 /-- The morphism of the representative `ofHom t` is `t`. -/
 @[simp]
 theorem hom_ofHom {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X) :
@@ -88,8 +97,7 @@ theorem hom_ofHom {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X) :
 
 /-- Every representative is `ofHom` of its morphism. -/
 theorem ofHom_hom {X : AlgebraicSpaces B S hS} (x : Representative X) : ofHom x.hom = x := by
-  change ofHom (ObjectProperty.homMk (yonedaEquiv.symm x.value)) = x
-  simp only [ofHom, ObjectProperty.homMk_hom, Equiv.apply_symm_apply]
+  simp only [ofHom, Representative.hom_hom, Equiv.apply_symm_apply]
 
 /-- `|t|` sends the tautological point to the class of `t`. -/
 theorem ptsMap_tautological {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X) :
@@ -110,7 +118,7 @@ theorem range_ptsMap {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X
 /-- A morphism between spectra of fields is surjective on points. -/
 theorem ptsMap_fieldSpace_surjective {l : Type u} [Field l] {hl : B.Contains (Spec (.of l))}
     {τ : Spec (.of l) ⟶ S} (a : fieldSpace hS hl τ ⟶ fieldSpace hS hk σ) :
-    Function.Surjective (ptsMap a) := fun q =>
+    Function.Surjective (ptsMap a) := fun q ↦
   ⟨(tautological hS hl τ).point, by
     rw [pts_fieldSpace_eq hS hk σ q]; exact pts_fieldSpace_eq hS hk σ _⟩
 
@@ -137,6 +145,19 @@ theorem ofHom_represents_of_mem_range {X : AlgebraicSpaces B S hS} (t : fieldSpa
 
 variable {X : AlgebraicSpaces B S hS}
 
+/-- For a morphism `f : Y ⟶ X` and a representative `x : Spec k ⟶ X` of a point `p`, every point of
+`Y ×_X Spec k` lies over `p`. -/
+theorem ptsMap_ptsMap_fst {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (x : Representative X)
+    (z : Pts (pullback f x.hom)) : ptsMap f (ptsMap (pullback.fst f x.hom) z) = x.point := by
+  have h : ptsMap f (ptsMap (pullback.fst f x.hom) z) =
+      ptsMap x.hom (ptsMap (pullback.snd f x.hom) z) :=
+    (congrFun (pointsMap_comp B S hS _ _ _) z).symm.trans ((congrArg
+      (fun g : pullback f x.hom ⟶ X ↦ pointsMap B S hS _ g.hom z) pullback.condition).trans
+        (congrFun (pointsMap_comp B S hS _ _ _) z))
+  have hx : ptsMap x.hom (ptsMap (pullback.snd f x.hom) z) ∈ Set.range (ptsMap x.hom) := ⟨_, rfl⟩
+  rw [range_ptsMap, ofHom_hom] at hx
+  exact h.trans hx
+
 /-- The morphism `Spec ℓ ⟶ Spec k` of algebraic spaces given by a morphism of the site between
 the objects of two representatives. -/
 abbrev fieldMap {x r : Representative X}
@@ -144,19 +165,20 @@ abbrev fieldMap {x r : Representative X}
   ObjectProperty.homMk (yoneda.map a)
 
 /-- **Two representatives of one point are dominated by a third** (Stacks 03BT): if
-`t : Spec k ⟶ X` and `h : Spec k' ⟶ X` represent the same point, there are a field `ℓ` and
-`b : Spec ℓ ⟶ Spec k`, `a : Spec ℓ ⟶ Spec k'` with `t ∘ b = h ∘ a`. -/
+`x : Spec k ⟶ X` and `y : Spec k' ⟶ X` represent the same point, there are a representative
+`r : Spec ℓ ⟶ X` and morphisms `a : Spec ℓ ⟶ Spec k`, `b : Spec ℓ ⟶ Spec k'` with
+`x ∘ a = r = y ∘ b`. -/
 theorem exists_common_representative (x y : Representative X) (h : x.point = y.point) :
     ∃ (r : Representative X) (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1)
       (b : r.siteObject B S hS X.1 ⟶ y.siteObject B S hS X.1),
       fieldMap a ≫ x.hom = r.hom ∧ fieldMap b ≫ y.hom = r.hom := by
   obtain ⟨r, ⟨a, ha⟩, ⟨b, hb⟩⟩ := (FieldValuedPoint.class_eq_class_iff B S hS X.1 x y).1 h
   refine ⟨r, a, b, ObjectProperty.hom_ext _ ?_, ObjectProperty.hom_ext _ ?_⟩
-  · change yoneda.map a ≫ yonedaEquiv.symm x.value = yonedaEquiv.symm r.value
-    rw [← ha]
+  · rw [ObjectProperty.FullSubcategory.comp_hom, Representative.hom_hom, Representative.hom_hom,
+      ← ha]
     exact (yonedaEquiv_symm_map a.op x.value).symm
-  · change yoneda.map b ≫ yonedaEquiv.symm y.value = yonedaEquiv.symm r.value
-    rw [← hb]
+  · rw [ObjectProperty.FullSubcategory.comp_hom, Representative.hom_hom, Representative.hom_hom,
+      ← hb]
     exact (yonedaEquiv_symm_map b.op y.value).symm
 
 end FourierMukai.AlgebraicSpace

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.PseudoCoherent.BoundedAbove
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SheafHomPushforwardAmplitude
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedHomLocal
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.PseudoCoherent.BoundedAbove
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SheafHomPushforwardAmplitude
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedHomLocal
 
 /-!
 # The derived internal Hom out of a pseudo-coherent object is bounded below
@@ -34,6 +36,8 @@ The derived internal Hom is étale local (Stacks 04LX, 08JB: AxiomMath's
 
 pseudo-coherent, derived internal Hom, bounded below, algebraic space
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

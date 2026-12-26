@@ -3,11 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.JConditions
-import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.AlgebraicSpace.QuasiExcellent
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartComposition
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.JConditions
+public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
+public import FourierMukai.AlgebraicSpace.QuasiExcellent
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartComposition
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 
 /-!
 # Quasi-excellent algebraic spaces are J-2
@@ -33,12 +36,13 @@ finite presentation.
 quasi-excellent, J-2, regular locus, algebraic space
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
 namespace FourierMukai.AlgebraicSpace
-
 
 attribute [local instance] pointTopology
 
@@ -50,9 +54,9 @@ quasi-separated quasi-excellent algebraic space is J-2.
 Source statement: "Moreover, any quasi-compact quasi-separated quasi-excellent algebraic space $X$
 is $J\textrm{-}2$." -/
 @[paper Lan26g "rmk:quasi-excellet_is_j-2" "(J-2)"]
-theorem IsQuasiExcellentSpace.isJ2 {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+theorem IsQuasiExcellentSpace.isJ2 {X : AlgebraicSpaces B S hS}
     (h : IsQuasiExcellentSpace X) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : IsJ2 X := by
+    (hqs : IsQuasiSeparatedSpace X) : IsJ2 X := by
   intro T f hf
   -- an étale presentation `a : U ⟶ X` by an affine scheme, which is quasi-excellent, hence J-2
   obtain ⟨U, a, hUaff, hsurj, hetale⟩ :=
@@ -63,7 +67,7 @@ theorem IsQuasiExcellentSpace.isJ2 {hZ : B.Contains (⊤_ Scheme.{u})} {X : Alge
   -- `a` is quasi-affine ([GL26, Lemma 2.19]), so `W = U ×_X T` is a scheme, étale over `T` and
   -- locally of finite presentation over `U`
   have ha := presheaf_isQuasiAffineHom_iff.2 ⟨het.rep, isQuasiAffineHom_of_isQuasiAffine
-    hZ hqs U inferInstance (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X)⟩
+    hqs U inferInstance (ObjectProperty.homMk a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X)⟩
   let W := ha.rep.pullback f.hom
   let p₁ : W ⟶ U := ha.rep.fst' f.hom
   let p₂ : W ⟶ T := ha.rep.snd f.hom
@@ -82,11 +86,12 @@ theorem IsQuasiExcellentSpace.isJ2 {hZ : B.Contains (⊤_ Scheme.{u})} {X : Alge
   let s : AlgebraicGeometry.yonedaSpace B S hS W ⟶ AlgebraicGeometry.yonedaSpace B S hS T :=
     ObjectProperty.homMk (yoneda.map p₂)
   have hs : IsEtale B S hS s.hom := isEtale_of_presheaf_etale B S hS hp₂
-  have hs' : Function.Surjective (ptsMap s) := by
-    intro q
-    obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a).1 hsurj (ptsMap f q)
-    obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS sq u q hu
-    exact ⟨w, hw⟩
+  let a' : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk a
+  let q₁ : AlgebraicGeometry.yonedaSpace B S hS W ⟶ AlgebraicGeometry.yonedaSpace B S hS U :=
+    ObjectProperty.homMk (yoneda.map p₁)
+  have sq' : IsPullback q₁ s a' f := IsPullback.of_map_of_faithful (ObjectProperty.ι _) sq
+  have hs' : IsSurjective B S hS s.hom := isSurjective_of_isPullback B S hS sq'
+    (isSurjective_of_presheafSurjective B S hS a hsurj)
   rw [← image_ptsMap_regularLocus s hs hs']
   exact isOpenMap_pointsMap_of_isEtale B S hS s.hom (AlgebraicGeometry.yonedaSpace B S hS W).2
     (AlgebraicGeometry.yonedaSpace B S hS T).2 hs _ hW

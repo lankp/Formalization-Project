@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Invariance.Approximable
-import FourierMukai.Invariance.BoundedBelow
-import FourierMukai.PreferredEquivalence.Qcqs
+module
+
+public import FourierMukai.Invariance.Approximable
+public import FourierMukai.Invariance.BoundedBelow
+public import FourierMukai.PreferredEquivalence.Qcqs
 
 /-!
 # GL26 Remark 2.6, (1) ⇒ (2): `D^-_coh` is intrinsic in `D_qc`
@@ -15,7 +17,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 spaces `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)`, if (1) `Φ` is an equivalence,
 then (2) `Φ` restricts to an equivalence `D^-_coh(Y₁) ⟶ D^-_coh(Y₂)`.
 
-## What is proved
+## Main results
 
 For a quasi-compact quasi-separated algebraic space `X` and a compact generator `G` of `D_qc(X)`:
 
@@ -30,7 +32,9 @@ For a quasi-compact quasi-separated algebraic space `X` and a compact generator 
   pseudo-coherent objects of `D_qc(X)` (Stacks 08IK);
 * `isEquivalenceOn_dminusCoh_of_isEquivalence`: (1) ⇒ (2).
 
-## Proof, and the boundedness hypotheses it uses
+## Implementation notes
+
+### Proof
 
 The first statement is LP26 Lemma 5.9 (`lem:characterize_T-_c`,
 `WeakApproximability.standardMinusC_iff_isPseudoCoherent`: the pseudo-coherent objects of `D_qc(X)`
@@ -44,24 +48,11 @@ on `Hom` groups (`approximable_iff_minusC`).  The replacement uses two bounds fo
   `D^{≥ A}`: GL26 Lemma A.9 (`lem:preferred_eq_class`), in the uniform form
   `PreferredEquivalence.detectsBelowUniformly_standardTStructure`.
 
-In `WeakApproximability.standardMinusC_iff_isPseudoCoherent`, Stacks 08HP (approximation by perfect
-complexes) is applied to `E` pseudo-coherent, as its statement requires; no object is assumed
-bounded below.  The statement is then transported along `D_{qc,|X|}(X) ≃ D_qc(X)` and along `Φ`
+`WeakApproximability.standardMinusC_iff_isPseudoCoherent` rests on Stacks 08HP (approximation by
+perfect complexes).  The statement is then transported along `D_{qc,|X|}(X) ≃ D_qc(X)` and along `Φ`
 (`approximable_map_iff`).
 
-## Relation to GL26
-
-For (1) ⇒ (2) in general see Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the
-subcategories of weakly approximable triangulated categories*, Theorem B.  The direct argument
-formalized here, for Noetherian algebraic spaces, uses LP26 Lemma 5.9 (itself Lipman–Neeman's
-approximation by perfect complexes, Stacks 08HP), GL26 Lemma A.9 (Neeman: the standard `t`-structure
-of `D_qc(X)` is in the preferred equivalence class) and Stacks 08IK.  The independence of `𝒯^-_c`
-from the `t`-structure in the preferred class (Neeman; CHNS Remark 4.1.5) is the content of
-`approximable_iff_minusC`.
-
 `Φ` need not preserve coproducts for this implication.
-
-## Implementation notes
 
 The proof uses `WeakApproximability.standardMinusC_iff_isPseudoCoherent`,
 `PreferredEquivalence.detectsBelowUniformly_standardTStructure`,
@@ -69,9 +60,16 @@ The proof uses `WeakApproximability.standardMinusC_iff_isPseudoCoherent`,
 `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`,
 `AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology` (Stacks 08IK) and
 `Stacks.SheafOfModules.isCoherentOnSite_of_iso`.
+
+## References
+
+* [GL26, Remark 2.6 and Lemma A.9]
+* [LP26, Lemma 5.9]
+* Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the subcategories of weakly approximable
+  triangulated categories*, Theorem B
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -84,8 +82,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -94,7 +90,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section PseudoCoherent
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
+variable (X : AlgebraicSpaces B S hS)
 
 /-- **Pseudo-coherence is approximability by compact objects**, in `D_{qc,|X|}(X)`: for `X`
 quasi-compact quasi-separated, `G` a compact generator and `E` an object of `D_{qc,|X|}(X)`, `E`
@@ -103,29 +99,29 @@ compact and `F[-n]` left orthogonal to `{Y | Hom(G[i], Y) = 0, i ≥ 0}`.  LP26 
 (`lem:characterize_T-_c`) and GL26 Lemma A.9 (`lem:preferred_eq_class`); the bounds used are
 `G ∈ D^{≤ b}` (`G` is perfect) and the uniform lower bound of Lemma A.9. -/
 theorem approximable_iff_isPseudoCoherent_univ
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsZeroDetecting G)
     (E : DqcZ X Set.univ) :
-    approximable G (fun D : DqcZ X Set.univ => IsCompactObject.{u} D) E ↔
+    approximable G (fun D : DqcZ X Set.univ ↦ IsCompactObject.{u} D) E ↔
       (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj := by
   have hT : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]
     exact isCompact_empty
-  have hGp := (AlgebraicSpace.isCompactObject_iff_isPerfect X hXqc hZ hXqs Set.univ isClosed_univ hT
+  have hGp := (AlgebraicSpace.isCompactObject_iff_isPerfect X hXqc hXqs Set.univ isClosed_univ hT
     G).1
     hGc
   obtain ⟨b, hb⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hGp
   have : (WeakApproximability.standardTStructure X Set.univ).IsLE G b :=
     (WeakApproximability.standardTStructure_isLE_iff X Set.univ G b).2 hb
-  obtain ⟨A, hA⟩ := PreferredEquivalence.detectsBelowUniformly_standardTStructure hZ X hXqc hXqs
+  obtain ⟨A, hA⟩ := PreferredEquivalence.detectsBelowUniformly_standardTStructure X hXqc hXqs
     Set.univ isClosed_univ hT G hGc hGg
   have hU : ∀ Y : DqcZ X Set.univ, genCoaisle G Y →
-      (WeakApproximability.standardTStructure X Set.univ).IsGE Y A := fun Y hY =>
+      (WeakApproximability.standardTStructure X Set.univ).IsGE Y A := fun Y hY ↦
     (WeakApproximability.standardTStructure_isGE_iff X Set.univ Y A).2
       ((WeakApproximability.standardTStructure_isGE_iff X Set.univ Y A).1 (hA Y hY))
   exact (approximable_iff_minusC (WeakApproximability.standardTStructure X Set.univ)
     (b := b) hU _ E).trans
-    (WeakApproximability.standardMinusC_iff_isPseudoCoherent X hZ hXqc hXqs Set.univ
+    (WeakApproximability.standardMinusC_iff_isPseudoCoherent X hXqc hXqs Set.univ
       isClosed_univ hT E)
 
 /-- **Pseudo-coherence is intrinsic in `D_qc(X)`**: for `X` quasi-compact quasi-separated, `G` a
@@ -133,29 +129,25 @@ compact generator of `D_qc(X)` and `E ∈ D_qc(X)`, `E` is pseudo-coherent iff i
 compact objects modulo the aisle of `G` (`Invariance.approximable`).  This is
 `approximable_iff_isPseudoCoherent_univ` read through `D_{qc,|X|}(X) ≃ D_qc(X)`. -/
 theorem approximable_iff_isPseudoCoherent
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (G : (Dqc X).FullSubcategory) (hG : IsCompactGeneratorQc G) (E : (Dqc X).FullSubcategory) :
-    approximable G (fun D : (Dqc X).FullSubcategory => IsCompactObject.{u} D) E ↔
+    approximable G (fun D : (Dqc X).FullSubcategory ↦ IsCompactObject.{u} D) E ↔
       AlgebraicSpace.IsPseudoCoherent X E.obj := by
-  let G' : DqcZ X Set.univ := ⟨G, fun _ => Set.subset_univ _⟩
-  let E' : DqcZ X Set.univ := ⟨E, fun _ => Set.subset_univ _⟩
+  let G' : DqcZ X Set.univ := ⟨G, fun _ ↦ Set.subset_univ _⟩
+  let E' : DqcZ X Set.univ := ⟨E, fun _ ↦ Set.subset_univ _⟩
   have hGc : IsCompactObject.{u} G' :=
     (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
       G').2 hG.1
-  have hGg : IsZeroDetecting G' := by
-    intro F hF
-    have h0 : IsZero ((ιZ X Set.univ).obj F) :=
-      hG.2 _ F.obj.property fun n g =>
-        (BaseChange.forall_shift_hom_eq_zero_iff X Set.univ G' F n).1 (hF n) g
-    exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
+  have hGg : IsZeroDetecting G' :=
+    isZeroDetecting_of_detects X Set.univ G' fun E _ ↦ hG.2 E.obj E.property
   have key := approximable_map_iff (quasicoherentDerivedSupportedOn X Set.univ).ι
-    (P := fun D : DqcZ X Set.univ => IsCompactObject.{u} D)
-    (Q := fun D : (Dqc X).FullSubcategory => IsCompactObject.{u} D)
-    (fun e h => isCompactObject_of_iso e.symm h)
-    (fun D => isCompactObject_iff_isCompactObject_obj
+    (P := fun D : DqcZ X Set.univ ↦ IsCompactObject.{u} D)
+    (Q := fun D : (Dqc X).FullSubcategory ↦ IsCompactObject.{u} D)
+    (fun e h ↦ isCompactObject_of_iso e.symm h)
+    (fun D ↦ isCompactObject_iff_isCompactObject_obj
       (quasicoherentDerivedSupportedOn X Set.univ).ι D) G' E'
   exact key.trans (approximable_iff_isPseudoCoherent_univ
-    hZ X hXqc hXqs G' hGc hGg E')
+    X hXqc hXqs G' hGc hGg E')
 
 end PseudoCoherent
 
@@ -180,15 +172,15 @@ variable [Φ.CommShift ℤ] [Φ.PreservesZeroMorphisms]
 `D_qc(Y₁)` to a compact generator of `D_qc(Y₂)`. -/
 theorem isCompactGeneratorQc_map {G : (Dqc Y₁).FullSubcategory} (hG : IsCompactGeneratorQc G) :
     IsCompactGeneratorQc (Φ.obj G) := by
-  refine ⟨(isCompactObject_map_iff Φ G).1 hG.1, fun E hE h => ?_⟩
+  refine ⟨(isCompactObject_map_iff Φ G).1 hG.1, fun E hE h ↦ ?_⟩
   let E₂ : (Dqc Y₂).FullSubcategory := ⟨E, hE⟩
   let e : Φ.obj (Φ.objPreimage E₂) ≅ E₂ := Φ.objObjPreimageIso E₂
-  have h₀ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ E₂), g = 0 := fun n =>
+  have h₀ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ E₂), g = 0 := fun n ↦
     (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc Y₂).ι (Φ.obj G) E₂ n).2 (h n)
-  have h₂ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ Φ.obj (Φ.objPreimage E₂)), g = 0 := fun n g =>
+  have h₂ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ Φ.obj (Φ.objPreimage E₂)), g = 0 := fun n g ↦
     calc g = (g ≫ e.hom) ≫ e.inv := by rw [Category.assoc, e.hom_inv_id, Category.comp_id]
       _ = 0 := by rw [h₀ n (g ≫ e.hom), zero_comp]
-  have h₁ : IsZero (Φ.objPreimage E₂).obj := hG.2 _ (Φ.objPreimage E₂).property fun n =>
+  have h₁ : IsZero (Φ.objPreimage E₂).obj := hG.2 _ (Φ.objPreimage E₂).property fun n ↦
     (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc Y₁).ι G (Φ.objPreimage E₂) n).1
       ((forall_shift_hom_eq_zero_iff_of_fullyFaithful Φ G (Φ.objPreimage E₂) n).2 (h₂ n))
   have h₁' : IsZero (Φ.objPreimage E₂) :=
@@ -199,17 +191,17 @@ end Generator
 
 section Equivalence
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
+variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
 
 /-- **Stacks 08IK**: for `X` Noetherian, an object of `D_qc(X)` lies in `D^-_coh(X)` iff it is
 pseudo-coherent. -/
-theorem dminusCoh_iff_isPseudoCoherent {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+theorem dminusCoh_iff_isPseudoCoherent {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     (E : (Dqc X).FullSubcategory) : DminusCoh X E.obj ↔ AlgebraicSpace.IsPseudoCoherent X E.obj :=
-  ⟨BaseChange.isPseudoCoherent_of_dminusCoh hZ hX,
-    BaseChange.dminusCoh_of_isPseudoCoherent hZ hX E.property⟩
+  ⟨BaseChange.isPseudoCoherent_of_dminusCoh hX,
+    BaseChange.dminusCoh_of_isPseudoCoherent hX E.property⟩
 
-variable
-  (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ] [Φ.IsTriangulated]
+variable (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
+    [Φ.IsTriangulated]
 
 /-- **Remark 2.6, (1) ⇒ (2)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂`, an exact equivalence `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` restricts to an equivalence
@@ -217,25 +209,25 @@ variable
 Theorem B), `D^-_coh` is the class of pseudo-coherent objects (Stacks 08IK), which is cut out of
 `D_qc` by approximability by compact objects (`approximable_iff_isPseudoCoherent`), and the latter
 is invariant under equivalences (`approximable_map_iff`). -/
-theorem isEquivalenceOn_dminusCoh_of_isEquivalence (hY₁ : IsNoetherianSpace hZ Y₁)
-    (hY₂ : IsNoetherianSpace hZ Y₂) [Φ.IsEquivalence] :
-    IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => DminusCoh Y₁ A.obj)
-      (fun A : (Dqc Y₂).FullSubcategory => DminusCoh Y₂ A.obj) Φ := by
-  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hZ hY₁.2.1
+theorem isEquivalenceOn_dminusCoh_of_isEquivalence (hY₁ : IsNoetherianSpace Y₁)
+    (hY₂ : IsNoetherianSpace Y₂) [Φ.IsEquivalence] :
+    IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory ↦ DminusCoh Y₁ A.obj)
+      (fun A : (Dqc Y₂).FullSubcategory ↦ DminusCoh Y₂ A.obj) Φ := by
+  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hY₁.2.1
   let G₁ : (Dqc Y₁).FullSubcategory := G
   have hG₂ : IsCompactGeneratorQc (Φ.obj G₁) := isCompactGeneratorQc_map Φ hG
   have hiff : ∀ A : (Dqc Y₁).FullSubcategory,
-      DminusCoh Y₂ (Φ.obj A).obj ↔ DminusCoh Y₁ A.obj := fun A =>
-    (dminusCoh_iff_isPseudoCoherent hZ hY₂ (Φ.obj A)).trans <|
+      DminusCoh Y₂ (Φ.obj A).obj ↔ DminusCoh Y₁ A.obj := fun A ↦
+    (dminusCoh_iff_isPseudoCoherent hY₂ (Φ.obj A)).trans <|
       (approximable_iff_isPseudoCoherent
-        hZ Y₂ hY₂.1 hY₂.2.1 (Φ.obj G₁) hG₂ (Φ.obj A)).symm.trans <|
-      (approximable_map_iff Φ (fun e h => isCompactObject_of_iso e.symm h)
+        Y₂ hY₂.1 hY₂.2.1 (Φ.obj G₁) hG₂ (Φ.obj A)).symm.trans <|
+      (approximable_map_iff Φ (fun e h ↦ isCompactObject_of_iso e.symm h)
         (isCompactObject_map_iff Φ) G₁ A).trans <|
       (approximable_iff_isPseudoCoherent
-        hZ Y₁ hY₁.1 hY₁.2.1 G₁ hG A).trans
-        (dminusCoh_iff_isPseudoCoherent hZ hY₁ A).symm
+        Y₁ hY₁.1 hY₁.2.1 G₁ hG A).trans
+        (dminusCoh_iff_isPseudoCoherent hY₁ A).symm
   refine isEquivalenceOn_of_fullyFaithfulOn
-    (fullyFaithfulOn_of_full_faithful fun A hA => (hiff A).2 hA) fun Bq hB => ?_
+    (fullyFaithfulOn_of_full_faithful fun A hA ↦ (hiff A).2 hA) fun Bq hB ↦ ?_
   let e : Φ.obj (Φ.objPreimage Bq) ≅ Bq := Φ.objObjPreimageIso Bq
   exact ⟨_, (hiff _).1 (dminusCoh_of_iso ((Dqc Y₂).ι.mapIso e.symm) hB), ⟨e.symm⟩⟩
 

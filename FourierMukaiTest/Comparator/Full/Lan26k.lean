@@ -51,6 +51,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
   DerivedCategory.instAdditiveShiftFunctorInt
+  CategoryTheory.ObjectProperty.instAdditiveFullSubcategoryShiftFunctor
 
 -- The derived direct image commutes with shifts as a total right derived functor; the instance
 -- that repeats this for `push` is switched off, since the challenge does not import it
@@ -68,10 +69,10 @@ variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of
 `FourierMukai.Duality.exists_linearEquiv_dual_cohomologyZero_of_adjunction`. -/
 theorem lem_serre_duality {X : AlgebraicSpaces B S hS}
     {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
-    (hf : IsProperHom f) {hqc : IsQuasiCompact B S hS f.hom} {hqs : IsQuasiSeparated B S hS f.hom}
+    (hf : IsProperHom f)
     {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc X).FullSubcategory}
-    (adj : pushQc f hqc hqs ⊣ R) :
+    (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
     let ω := (R.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj
     let H := cohomologyZero k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f
     letI := modulesLinearOver (X := X) k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
@@ -84,10 +85,10 @@ theorem lem_serre_duality {X : AlgebraicSpaces B S hS}
 /-- **Lemma 2.7**, by `FourierMukai.Duality.supp_eq_univ_of_adjunction`. -/
 theorem lem_dualizing_support {X : AlgebraicSpaces B S hS}
     {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
-    (hf : IsProperHom f) {hqc : IsQuasiCompact B S hS f.hom} {hqs : IsQuasiSeparated B S hS f.hom}
+    (hf : IsProperHom f)
     {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc X).FullSubcategory}
-    (adj : pushQc f hqc hqs ⊣ R) :
+    (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
     supp X (R.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj =
       Set.univ :=
   supp_eq_univ_of_adjunction hf adj
@@ -95,13 +96,12 @@ theorem lem_dualizing_support {X : AlgebraicSpaces B S hS}
 /-- **Lemma 2.8**, by
 `FourierMukai.Duality.exists_nonempty_lift_tensor_comp_iso_of_adjunction`. -/
 theorem lem_transport_duality (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    {hqc₁ : IsQuasiCompact B S hS f₁.hom} {hqs₁ : IsQuasiSeparated B S hS f₁.hom}
-    {hqc₂ : IsQuasiCompact B S hS f₂.hom} {hqs₂ : IsQuasiSeparated B S hS f₂.hom}
     {R₁ : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₁).FullSubcategory}
     {R₂ : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₂).FullSubcategory}
-    (adj₁ : pushQc f₁ hqc₁ hqs₁ ⊣ R₁) (adj₂ : pushQc f₂ hqc₂ hqs₂ ⊣ R₂)
+    (adj₁ : pushQc f₁ hf₁.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₁.1) ⊣ R₁)
+    (adj₂ : pushQc f₂ hf₂.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₂.1) ⊣ R₂)
     (F : (DbCoh Y₁).FullSubcategory ⥤ (DbCoh Y₂).FullSubcategory) [F.IsEquivalence] [F.Additive]
     (hF :
       letI := modulesLinearOver (X := Y₁) k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
@@ -194,22 +194,20 @@ theorem lem_pointwise_tensor
 
 /-! ### Section 4: closed points and perfect complexes -/
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- **Lemma 4.1**, by `FourierMukai.AlgebraicSpace.exists_perf_supp_eq_singleton`. -/
-theorem lem_point_perfect1 (hX : IsNoetherianSpace hZ X) {x : Pts X} (hx : IsClosedPt x) :
+theorem lem_point_perfect1 (hX : IsNoetherianSpace X) {x : Pts X} (hx : IsClosedPt x) :
     ∃ P : D B S hS X, Perf X P ∧ supp X P = {x} :=
   exists_perf_supp_eq_singleton hX hx
 
 /-- **Lemma 4.1**, by `FourierMukai.AlgebraicSpace.mem_supp_iff_exists_hom_shift_ne_zero`. -/
-theorem lem_point_perfect2 (hX : IsNoetherianSpace hZ X) {x : Pts X}
+theorem lem_point_perfect2 (hX : IsNoetherianSpace X) {x : Pts X}
     (hx : IsClosedPt x) {P : D B S hS X} (hP : Perf X P) (hPx : supp X P = {x})
     {Q : D B S hS X} (hQ : DbCoh X Q) :
     x ∈ supp X Q ↔ ∃ (i : ℤ) (f : P ⟶ Q⟦i⟧), f ≠ 0 :=
   mem_supp_iff_exists_hom_shift_ne_zero hX hx hP hPx hQ
 
 /-- **Lemma 4.1**, by `FourierMukai.AlgebraicSpace.exists_isClosedPt_and_hom_shift_ne_zero`. -/
-theorem lem_point_perfect3 (hX : IsNoetherianSpace hZ X)
+theorem lem_point_perfect3 (hX : IsNoetherianSpace X)
     (P : Pts X → D B S hS X)
     (hP : ∀ x, IsClosedPt x → Perf X (P x)) (hPx : ∀ x, IsClosedPt x → supp X (P x) = {x})
     {Q : D B S hS X} (hQ : DbCoh X Q) (hQ0 : ¬ IsZero Q) :
@@ -217,7 +215,7 @@ theorem lem_point_perfect3 (hX : IsNoetherianSpace hZ X)
   exists_isClosedPt_and_hom_shift_ne_zero hX P hP hPx hQ hQ0
 
 /-- **Lemma 4.2**, by `FourierMukai.AlgebraicSpace.exists_iso_push_nthOrderNeighbourhood`. -/
-theorem lem_rouquier_thickening_spaces (hX : IsNoetherianSpace hZ X)
+theorem lem_rouquier_thickening_spaces (hX : IsNoetherianSpace X)
     {Z : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
     {C : D B S hS X} (hC : DbCohSupported X (Set.range (ptsMap i)) C) :
     ∃ (n : ℕ) (Cn : D B S hS (closedSubspaceSpace B S hS X
@@ -230,7 +228,7 @@ variable {V T W : AlgebraicSpaces B S hS} {q : V ⟶ T} {p : W ⟶ V}
 
 /-- **Lemma 4.3**, by `FourierMukai.AlgebraicSpace.nonempty_homology_push_iso_of_isFinite`. -/
 theorem lem_finite_support_exact_cohomology_sheaves
-    (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q)
+    (hT : IsNoetherianSpace T) (hq : IsProperHom q)
     (hp : IsClosedImmersion B S hS p.hom) (hqp : IsFinite B S hS (p ≫ q).hom)
     {C : D B S hS V}
     (hC : DbCohSupported V (Set.range (ptsMap p)) C) (j : ℤ) :
@@ -241,7 +239,7 @@ theorem lem_finite_support_exact_cohomology_sheaves
   nonempty_homology_push_iso_of_isFinite q p hT hq hp hqp hC j
 
 /-- **Lemma 4.3**, by `FourierMukai.AlgebraicSpace.isZero_modulePushforward_obj_iff_of_isFinite`. -/
-theorem lem_finite_support_exact_vanishing (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q)
+theorem lem_finite_support_exact_vanishing (hT : IsNoetherianSpace T) (hq : IsProperHom q)
     (hp : IsClosedImmersion B S hS p.hom) (hqp : IsFinite B S hS (p ≫ q).hom)
     {M : Space.Modules.{u, u} B S hS V.1 V.2}
     (hM : IsCoherent B S hS V.1 V.2 M)
@@ -250,7 +248,7 @@ theorem lem_finite_support_exact_vanishing (hT : IsNoetherianSpace hZ T) (hq : I
   isZero_modulePushforward_obj_iff_of_isFinite q p hT hq hp hqp hM hMp
 
 /-- **Lemma 4.3**, by `FourierMukai.AlgebraicSpace.sup_push_of_isFinite`. -/
-theorem lem_finite_support_exact_supremum (hT : IsNoetherianSpace hZ T) (hq : IsProperHom q)
+theorem lem_finite_support_exact_supremum (hT : IsNoetherianSpace T) (hq : IsProperHom q)
     (hp : IsClosedImmersion B S hS p.hom) (hqp : IsFinite B S hS (p ≫ q).hom)
     {C : D B S hS V}
     (hC : DbCohSupported V (Set.range (ptsMap p)) C) : ((push q).obj C).sup = C.sup :=
@@ -260,10 +258,10 @@ theorem lem_finite_support_exact_supremum (hT : IsNoetherianSpace hZ T) (hq : Is
 
 /-- **Lemma 5.1**, by `FourierMukai.Invariance.supAt_transformOver_tensor_of_adjunction`. -/
 theorem lem_point_tensor_comparison (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    {hqc : IsQuasiCompact B S hS f₁.hom} {hqs : IsQuasiSeparated B S hS f₁.hom}
     {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₁).FullSubcategory}
-    (adj : pushQc f₁ hqc hqs ⊣ R) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
+    (adj : pushQc f₁ hf₁.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₁.1) ⊣ R)
+    {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (hE₁ : IsRelPerfOverFst f₁ f₂ E) {x : Pts Y₁} (hx : IsClosedPt x) {y : Pts Y₂}
     {P : D B S hS Y₁} (hP : Perf Y₁ P) (hPx : supp Y₁ P = {x})
     (hy : y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P)) :
@@ -399,7 +397,7 @@ theorem cor_dimension_invariance (hf₁ : IsProperHom f₁)
   FourierMukai.Invariance.dimension_eq_of_isEquivalenceOn hf₁ hf₂ hE.1 hE.2
 
 /-- **Lemma 6.9**, by `FourierMukai.AlgebraicSpace.finite_and_isClopen_connectedComponent`. -/
-theorem lem_connected_components1 (hX : IsNoetherianSpace hZ X) :
+theorem lem_connected_components1 (hX : IsNoetherianSpace X) :
     Finite (ConnectedComponents (Pts X)) ∧ ∀ x : Pts X, IsClopen (connectedComponent x) :=
   finite_and_isClopen_connectedComponent hX
 
@@ -407,9 +405,9 @@ variable {X' : AlgebraicSpaces B S hS} {j : X' ⟶ X}
 
 /-- **Lemma 6.9**, by
 `FourierMukai.AlgebraicSpace.isNoetherianSpace_of_isOpenImmersion_of_isClosed_range`. -/
-theorem lem_connected_components2_noetherian (hX : IsNoetherianSpace hZ X)
+theorem lem_connected_components2_noetherian (hX : IsNoetherianSpace X)
     (hj : IsOpenImmersion B S hS j.hom) (hc : IsClosed (Set.range (ptsMap j))) :
-    IsNoetherianSpace hZ X' :=
+    IsNoetherianSpace X' :=
   isNoetherianSpace_of_isOpenImmersion_of_isClosed_range j hX hj hc
 
 /-- **Lemma 6.9**, by `FourierMukai.AlgebraicSpace.isIso_counit_app_of_isOpenImmersion`. -/
@@ -428,7 +426,7 @@ theorem lem_connected_components2_full_faithfulness (hj : IsOpenImmersion B S hS
   ⟨fun A ↦ dbCoh_push j hj hc A.property, pushDbCoh_full_faithful_isTriangulated j hj hc⟩
 
 /-- **Lemma 6.9**, by `FourierMukai.AlgebraicSpace.isOrthogonalDecomposition_of_isOpenImmersion`. -/
-theorem lem_connected_components3 (hX : IsNoetherianSpace hZ X)
+theorem lem_connected_components3 (hX : IsNoetherianSpace X)
     {C : ConnectedComponents (Pts X) → AlgebraicSpaces B S hS} (j : ∀ c, C c ⟶ X)
     (hj : ∀ c, IsOpenImmersion B S hS (j c).hom)
     (hr : ∀ c, Set.range (ptsMap (j c)) = ConnectedComponents.mk ⁻¹' {c}) :
@@ -438,7 +436,7 @@ theorem lem_connected_components3 (hX : IsNoetherianSpace hZ X)
   isOrthogonalDecomposition_of_isOpenImmersion hX j hj hr
 
 /-- **Lemma 6.9**, by `FourierMukai.AlgebraicSpace.isIndecomposable_dbCoh`. -/
-theorem lem_connected_components4 (hX : IsNoetherianSpace hZ X)
+theorem lem_connected_components4 (hX : IsNoetherianSpace X)
     (hc : ConnectedPoints B S hS X.1) : IsIndecomposable (DbCoh X).FullSubcategory :=
   isIndecomposable_dbCoh hX hc
 
@@ -458,7 +456,7 @@ theorem lem_transform_restriction (hf₁ : IsProperHom f₁) (hf₂ : IsProperHo
 
 /-- **Corollary 6.11**, by `FourierMukai.AlgebraicSpace.existsUnique_equiv_of_isOpenImmersion`. -/
 theorem cor_components_categorical {X₁ X₂ : AlgebraicSpaces B S hS}
-    (hX₁ : IsNoetherianSpace hZ X₁) (hX₂ : IsNoetherianSpace hZ X₂)
+    (hX₁ : IsNoetherianSpace X₁) (hX₂ : IsNoetherianSpace X₂)
     {C₁ : ConnectedComponents (Pts X₁) → AlgebraicSpaces B S hS} (j₁ : ∀ c, C₁ c ⟶ X₁)
     (hj₁ : ∀ c, IsOpenImmersion B S hS (j₁ c).hom)
     (hr₁ : ∀ c, Set.range (ptsMap (j₁ c)) = ConnectedComponents.mk ⁻¹' {c})
@@ -583,16 +581,16 @@ theorem cor_intro_projective {X₁ X₂ : BigFppfOver B S hS}
 variable {S' Z₁ Z₂ : AlgebraicSpaces B S hS} {g₁ : Z₁ ⟶ S'} {g₂ : Z₂ ⟶ S'}
 
 /-- **Corollary 1.4**, by `FourierMukai.Invariance.dimension_fibre_eq`. -/
-theorem cor_intro_relative1 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative1 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
     dimension B S hS (pullback g₁ s.hom).1 (pullback g₁ s.hom).2 =
       dimension B S hS (pullback g₂ s.hom).1 (pullback g₂ s.hom).2 :=
-  FourierMukai.Invariance.dimension_fibre_eq hZ hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2 s
+  FourierMukai.Invariance.dimension_fibre_eq hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2 s
 
 /-- **Corollary 1.4**, by `FourierMukai.Invariance.isCohenMacaulay_fibre_iff`. -/
-theorem cor_intro_relative2 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative2 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
@@ -602,33 +600,33 @@ theorem cor_intro_relative2 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom
         (pullback g₁ s.hom)) ↔
         (FourierMukai.AlgebraicSpace.IsCohenMacaulay (pullback g₂ s.hom) ∧ IsEquidimensional
           (pullback g₂ s.hom))) :=
-  FourierMukai.Invariance.isCohenMacaulay_fibre_iff hZ hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2 s
+  FourierMukai.Invariance.isCohenMacaulay_fibre_iff hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2 s
 
 /-- **Corollary 1.4**, by `FourierMukai.Invariance.hasRelativeDimensionLE_iff`. -/
-theorem cor_intro_relative3 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative3 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (d : ℕ) :
     HasRelativeDimensionLE d B S hS g₁.hom ↔ HasRelativeDimensionLE d B S hS g₂.hom :=
-  FourierMukai.Invariance.hasRelativeDimensionLE_iff hZ hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2 d
+  FourierMukai.Invariance.hasRelativeDimensionLE_iff hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2 d
 
 /-- **Corollary 1.4**, by `FourierMukai.Invariance.dimension_eq_of_isProperHom_of_isFlatHom`. -/
-theorem cor_intro_relative4 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative4 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
     dimension B S hS Z₁.1 Z₁.2 = dimension B S hS Z₂.1 Z₂.2 :=
   FourierMukai.Invariance.dimension_eq_of_isProperHom_of_isFlatHom
-    hZ hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2
+    hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2
 
 /-- **Corollary 1.4**, by
 `FourierMukai.Invariance.isCohenMacaulay_iff_of_isProperHom_of_isFlatHom`. -/
-theorem cor_intro_relative5 (hS' : IsNoetherianSpace hZ S') (hg₁ : IsProperHom g₁)
+theorem cor_intro_relative5 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
     {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
     FourierMukai.AlgebraicSpace.IsCohenMacaulay Z₁ ↔ FourierMukai.AlgebraicSpace.IsCohenMacaulay
       Z₂ :=
   FourierMukai.Invariance.isCohenMacaulay_iff_of_isProperHom_of_isFlatHom
-    hZ hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2
+    hS' hg₁ hg₁' hg₂ hg₂' hE.1 hE.2
 
 end
 

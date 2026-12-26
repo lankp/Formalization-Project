@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.FlatBoundedBaseChange
+module
+
+public import FourierMukai.Duality.FlatBoundedBaseChange
 
 /-!
 # Base change after a flat morphism from a source of finite Tor-dimension
@@ -37,7 +39,7 @@ finite type of locally Noetherian spaces ([Stacks, Tag 0687]).
 * [Stacks, Tags 0687 and 0E5F]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -51,7 +53,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (hZ : B.Contains (⊤_ Scheme.{u}))
   {U W X V Y Z : AlgebraicSpaces B S hS} {u' : U ⟶ W} {e : U ⟶ V} {v' : V ⟶ Y} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
@@ -73,23 +74,25 @@ pseudo-coherent, and for the proper morphism `e` perfect means of finite Tor-dim
 ([Stacks, Tag 0687]). -/
 @[paper Nee23 "6.2" "for Noetherian algebraic spaces"]
 theorem isIso_pullQc_map_upperTimesBaseChange_app (sq : IsPullback u f g v)
-    (sq' : IsPullback u' e f v') (hg : IsQcqsHom hZ g) (hgp : IsProper B S hS g.hom)
-    (hXN : IsNoetherian B S hS hZ X.1) (hZN : IsNoetherian B S hS hZ Z.1)
-    (hYN : IsNoetherian B S hS hZ Y.1) (hVN : IsNoetherian B S hS hZ V.1)
+    (sq' : IsPullback u' e f v') (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom)
+    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hZN :
+      IsNoetherian B S hS B.contains_terminal Z.1)
+    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hVN :
+      IsNoetherian B S hS B.contains_terminal V.1)
     (hvf : IsFlat B S hS v.hom) (hv'f : IsFlat B S hS v'.hom)
     (he : Space.IsPerfect B S hS e.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((pullQc u').map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E)) := by
   have hfp : IsProper B S hS f.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
-  have hWN := isNoetherian_of_isProper' hZ f hYN hfp
-  have hf : IsQcqsHom hZ f := isQcqsHom_of_isPullback sq hg hYN.1 hYN.2.1
+  have hWN := isNoetherian_of_isProper' f hYN hfp
+  have hf : IsQcqsHom f := isQcqsHom_of_isPullback sq hg hYN.1 hYN.2.1
   have hvv'f : IsFlat B S hS (v' ≫ v).hom :=
     isFlat_comp B S hS V.2 Y.2 Z.2 v'.hom v.hom hv'f hvf
   -- the rectangle and the left square, by [Nee23, Lemma 5.20 (i)]
-  have ho := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ (sq'.paste_horiz sq) hg hgp
+  have ho := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect (sq'.paste_horiz sq) hg hgp
     hXN hZN hVN hvv'f he E
-  have hl := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq' hf hfp hWN hYN hVN hv'f
+  have hl := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq' hf hfp hWN hYN hVN hv'f
     he ((pullQc v).obj E)
-  rw [upperTimesBaseChange_paste_app hZ sq sq' hg hYN.1 hYN.2.1 hVN.1 hVN.2.1 hvf hv'f hvv'f E]
+  rw [upperTimesBaseChange_paste_app sq sq' hg hYN.1 hYN.2.1 hVN.1 hVN.2.1 hvf hv'f hvv'f E]
     at ho
   have h₁ := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _
     (inferInstanceAs (IsIso ((quasicoherentDerivedModulePullbackCompIso u' u).app _).inv)) ho

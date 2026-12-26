@@ -3,20 +3,31 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineLocal
-import StacksFrontier.AlgebraicGeometry.Perfect.BaseChangeTorAmplitude
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentAffineEssentialSurjectivity
-import StacksFrontier.Topology.Sheaves.Cohomology.TorAmplitude.FlatOpcycles
+module
+
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineLocal
+public import StacksFrontier.AlgebraicGeometry.Perfect.BaseChangeTorAmplitude
+public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentAffineEssentialSurjectivity
+public import StacksFrontier.Topology.Sheaves.Cohomology.TorAmplitude.FlatOpcycles
 
 /-!
 # Finite Tor dimension of a ring map and of its spectrum
+
+Finite Tor dimension of a ring map agrees with finite Tor dimension of the associated morphism of
+affine schemes.
 
 ## Main results
 
 * `AlgebraicGeometry.hasFiniteTorDimension_unit_specMap_iff`: a ring map `f : R → A` has finite Tor
   dimension if and only if the structure sheaf of `Spec A` has finite Tor dimension over the
   inverse image of the structure sheaf of `Spec R`.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0DHY.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

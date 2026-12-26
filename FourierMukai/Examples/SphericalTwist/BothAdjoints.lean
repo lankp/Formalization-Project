@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.SphericalTwist.Family
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.DeducingFullyFaithfulness.SpanningSet
-import StacksFrontier.CategoryTheory.Triangulated.AdjointsForExactFunctors
+module
+
+public import FourierMukai.Examples.SphericalTwist.Family
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.DeducingFullyFaithfulness.SpanningSet
+public import StacksFrontier.CategoryTheory.Triangulated.AdjointsForExactFunctors
 
 /-!
 # The twist along a spherical family, from a left and a right adjoint
@@ -23,7 +25,9 @@ after Huybrechts, *Fourier–Mukai transforms in algebraic geometry*, Propositio
   object.
 * `EvaluationData.isEquivalence_of_isSphericalFamily_of_isRightAdjoint`: `T` is an equivalence.
 
-## Proof
+## Implementation notes
+
+### Proof
 
 Let `Ω` consist of the `X n` and of the objects `F` with `Hom(X n, F) = 0` for all `n`
 (`spanningClass`).  It is a spanning class, and `T` is bijective on the groups `Hom(A, B[i])` for
@@ -41,6 +45,8 @@ whose right adjoint has zero kernel is an equivalence (Stacks 09J1, AxiomMath's
 
 spherical twist, spanning class, autoequivalence, triangulated category
 -/
+
+@[expose] public section
 
 universe v u
 

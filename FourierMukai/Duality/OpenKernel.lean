@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.Kill
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Reflexivity.Basic
-import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonCanonical
+module
+
+public import FourierMukai.Duality.Kill
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Reflexivity.Basic
+public import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonCanonical
 
 /-!
 # Restriction to an open subspace on `D_qc`: the kernel is detected by a compact object
 
-A step of GL26 §2.3 (`sec:duality`) over algebraic spaces, towards the open locality of `p^×`
-([Nee23, Construction 9.4]; Stacks 0A9N, 0A9P): for an open immersion `v : V ⟶ X` of algebraic
+A step of GL26 §2.4 (`sec:duality`) over algebraic spaces, towards the open locality of `p^×`
+([Nee23, Lemma 5.20]; Stacks 0A9N, 0A9P): for an open immersion `v : V ⟶ X` of algebraic
 spaces, `X` quasi-compact and quasi-separated and `v` quasi-compact, with `T = |X| ∖ |V|`,
 
 * `isIso_openAdj_counit`: the counit of `Lv^* ⊣ Rv_*` on `D_qc` is invertible (`Rv_*` is fully
@@ -28,23 +30,34 @@ spaces, `X` quasi-compact and quasi-separated and `v` quasi-compact, with `T = |
   from a compact (= perfect) `c` to an `E` vanishing on `V` is killed by some `s : c' ⟶ c` with
   `c'` compact and `Lv^*s` invertible (`exists_kill_of_locallySmall`).
 
+## Main definitions
+
+* `offOpen`: `T = |X| ∖ |V|`, the closed complement of an open subspace.
+* `openAdj`: `Lv^* ⊣ Rv_*` on `D_qc` (AxiomMath's `quasicoherentDerivedModuleAdjunction`).
+
 ## Main results
 
 * `isZero_iff_isZero_obj`: An object of a full subcategory of a preadditive category is zero iff its
   underlying object is.
-* `offOpen`: `T = |X| ∖ |V|`, the closed complement of an open subspace.
-* `openAdj`: `Lv^* ⊣ Rv_*` on `D_qc` (AxiomMath's `quasicoherentDerivedModuleAdjunction`).
 * `isIso_openAdj_counit`: The counit of `Lv^* ⊣ Rv_*` on `D_qc` is invertible.
 * `isCompact_compl_offOpen`: `|X| ∖ T = |V|` is quasi-compact (`V` is quasi-compact, `v` being
   quasi-compact).
+* `hom_shift_eq_zero_of_distTriang_unit`: if `Lv^*P = 0` and every `P[n] ⟶ E` is zero, so is every
+  morphism from `P[n]` to the cone of `E ⟶ Rv_*Lv^*E`.
 * `openKernel`: The kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by one compact object killed by
   `Lv^*`.
 * `exists_kill_open`: The core of Stacks 0A9C for algebraic spaces.
 * `exists_isCompactObject_hom_biprod_shift`: if `P` has compact restriction to `V`, there is
   a compact object with a map to `P ⊕ P[1]` that is an isomorphism on `V`.
+
+## References
+
+* [Nee23] Lemma 5.20.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08EK, 08GE, 08GF, 09M8, 0A9C, 0A9N,
+  0A9P, 0AEC.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -74,7 +87,7 @@ theorem isZero_iff_isZero_obj {C : Type*} [Category* C] [Preadditive C] {P : Obj
   rw [IsZero.iff_id_eq_zero, IsZero.iff_id_eq_zero]
   constructor
   · intro h
-    exact congrArg (fun f => f.hom) h
+    exact congrArg (fun f ↦ f.hom) h
   · intro h
     exact ObjectProperty.hom_ext _ h
 
@@ -83,7 +96,10 @@ section Open
 variable {V X : AlgebraicSpaces B S hS} (v : V ⟶ X)
 
 /-- `T = |X| ∖ |V|`, the closed complement of an open subspace. -/
-abbrev offOpen : Set (points B S hS X.1) := (Set.range (pointsMap B S hS V.1 v.hom))ᶜ
+def offOpen : Set (points B S hS X.1) := (Set.range (pointsMap B S hS V.1 v.hom))ᶜ
+
+theorem compl_offOpen : (offOpen v)ᶜ = Set.range (pointsMap B S hS V.1 v.hom) :=
+  compl_compl _
 
 variable (hv : IsOpenImmersion B S hS v.hom) (hvqc : IsQuasiCompact B S hS v.hom)
 
@@ -91,7 +107,8 @@ include hv in
 theorem isClosed_offOpen : IsClosed (offOpen v) :=
   (isOpenMap_pointsMap_of_isOpenImmersion B S hS v.hom hv).isOpen_range.isClosed_compl
 
-/-- `Lv^* ⊣ Rv_*` on `D_qc` (AxiomMath's `quasicoherentDerivedModuleAdjunction`). -/
+/-- `Lv^* ⊣ Rv_*` on `D_qc` (AxiomMath's `quasicoherentDerivedModuleAdjunction`).  An abbreviation,
+so that the compatibility of AxiomMath's adjunction with the shifts applies. -/
 abbrev openAdj :=
   quasicoherentDerivedModuleAdjunction B S hS v hvqc (isQuasiSeparated_of_isOpenImmersion v hv)
 
@@ -101,7 +118,7 @@ theorem isIso_openAdj_counit : IsIso (openAdj v hv hvqc).counit := by
   have : Mono v := WeakApproximability.mono_of_isOpenImmersion v hv
   have hét := isEtale_of_isOpenImmersion B S hS hv
   have hc := AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono B S hS v hét
-  have : ∀ F, IsIso ((openAdj v hv hvqc).counit.app F) := fun F => by
+  have : ∀ F, IsIso ((openAdj v hv hvqc).counit.app F) := fun F ↦ by
     have h := isIso_pullPushAdj_counit_app v hét F.obj inferInstance
     refine (ObjectProperty.isIso_hom_iff _).1 ?_
     rw [ι_map_quasicoherentDerivedModuleAdjunction_counit_app]
@@ -112,21 +129,38 @@ end Open
 
 section Kernel
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {V X : AlgebraicSpaces B S hS} (v : V ⟶ X)
+variable {V X : AlgebraicSpaces B S hS} (v : V ⟶ X)
   (hv : IsOpenImmersion B S hS v.hom) (hvqc : IsQuasiCompact B S hS v.hom)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
 
 include hvqc hXqc in
 /-- `|X| ∖ T = |V|` is quasi-compact (`V` is quasi-compact, `v` being quasi-compact). -/
 theorem isCompact_compl_offOpen : _root_.IsCompact (offOpen v)ᶜ := by
-  rw [compl_compl]
+  rw [compl_offOpen]
   have hVqc : IsQuasiCompactSpace B S hS V.1 :=
     AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXqc v.hom hvqc
   have : CompactSpace (points B S hS V.1) :=
     compactSpace_points_of_isQuasiCompactSpace B S hS V.2 hVqc
   exact isCompact_range (continuous_pointsMap B S hS v.hom)
 
-include hZ hXqc hXqs in
+/-- If `Lv^*P = 0` and every morphism `P⟦n⟧ ⟶ E` is zero, then every morphism from `P⟦n⟧` to the
+cone of the unit `E ⟶ Rv_*Lv^*E` is zero. -/
+theorem hom_shift_eq_zero_of_distTriang_unit {P E C : D B S hS X} (hP : IsZero ((pull v).obj P))
+    {a : (push v).obj ((pull v).obj E) ⟶ C} {b : C ⟶ E⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk ((pullPushAdj v).unit.app E) a b ∈ distTriang _)
+    (hE : ∀ (n : ℤ) (g : P⟦n⟧ ⟶ E), g = 0) (n : ℤ) (g : P⟦n⟧ ⟶ C) : g = 0 := by
+  have hδ : g ≫ b = 0 := by
+    let e := (shiftFunctorAdd' (D B S hS X) (n - 1) 1 n (by lia)).app P
+    obtain ⟨h', hh'⟩ := (shiftFunctor (D B S hS X) (1 : ℤ)).map_surjective (e.inv ≫ g ≫ b)
+    rw [hE (n - 1) h', Functor.map_zero] at hh'
+    rw [← cancel_epi e.inv, ← hh', comp_zero]
+  obtain ⟨h, hh⟩ := Triangle.coyoneda_exact₃ _ hT g hδ
+  have hz : IsZero ((pull v).obj (P⟦n⟧)) :=
+    ((shiftFunctor _ n).map_isZero hP).of_iso (((pull v).commShiftIso n).app P)
+  have h0 : h = 0 := ((pullPushAdj v).homEquiv _ _).symm.injective (hz.eq_of_src _ _)
+  rw [hh, h0, zero_comp]
+
+include hXqc hXqs in
 /-- **The kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by one compact object killed by
 `Lv^*`**: the perfect generator `K` of `D_{qc,T}(X)`, `T = |X| ∖ |V|` (Stacks 0AEC, 09M8); an
 object `E` with `Hom(K⟦n⟧, E) = 0` for all `n` has invertible unit `E ⟶ Rv_*Lv^*E`. -/
@@ -150,23 +184,9 @@ theorem openKernel :
     intro n g
     let e : ((K⟦n⟧).obj : D B S hS X) ≅ P'⟦n⟧ := ((ObjectProperty.ι _).commShiftIso n).app K
     let g' : K⟦n⟧ ⟶ E := ObjectProperty.homMk (e.hom ≫ g)
-    have h2 : e.hom ≫ g = 0 := congrArg (fun f => f.hom) (hE n g')
+    have h2 : e.hom ≫ g = 0 := congrArg (fun f ↦ f.hom) (hE n g')
     exact (cancel_epi e.hom).1 (h2.trans comp_zero.symm)
-  obtain ⟨C, a, b, hT, hCT⟩ := exists_triangle_unit v
-    hv Eo
-  have hPC : ∀ (n : ℤ) (g : P'⟦n⟧ ⟶ C), g = 0 := by
-    intro n g
-    have hδ : g ≫ b = 0 := by
-      let e := (shiftFunctorAdd' (D B S hS X) (n - 1) 1 n (by omega)).app P'
-      obtain ⟨h', hh'⟩ := (shiftFunctor (D B S hS X) (1 : ℤ)).map_surjective (e.inv ≫ g ≫ b)
-      rw [hE' (n - 1) h', Functor.map_zero] at hh'
-      rw [← cancel_epi e.inv, ← hh', comp_zero]
-    obtain ⟨h, hh⟩ := Triangle.coyoneda_exact₃ _ hT g hδ
-    have hz : IsZero ((pull v).obj (P'⟦n⟧)) :=
-      ((shiftFunctor _ n).map_isZero hLP).of_iso (((pull v).commShiftIso n).app P')
-    have h0 : h = 0 :=
-      ((pullPushAdj v).homEquiv _ _).symm.injective (hz.eq_of_src _ _)
-    rw [hh, h0, zero_comp]
+  obtain ⟨C, a, b, hT, hCT⟩ := exists_triangle_unit v hv Eo
   have hEqc : AlgebraicSpace.Dqc X ((push v).obj ((pull v).obj E.obj)) :=
     AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS v hvqc
       (isQuasiSeparated_of_isOpenImmersion v hv) _
@@ -175,13 +195,14 @@ theorem openKernel :
   obtain ⟨Z', hZ', ⟨eZ⟩⟩ := (AlgebraicSpace.Dqc X).ext_of_isTriangulatedClosed₃' _ hT E.property
     hEqc
   have hCqc : AlgebraicSpace.Dqc X C := FourierMukai.IntegralTransform.Dqc_of_iso eZ.symm hZ'
-  have hz : IsZero C := (hPgen ⟨C, hCqc⟩ hCT).2 fun n g => hPC n g
+  have hz : IsZero C := (hPgen ⟨C, hCqc⟩ hCT).2 fun n g ↦
+    hom_shift_eq_zero_of_distTriang_unit v hLP hT hE' n g
   have hη : IsIso ((pullPushAdj v).unit.app E.obj) := (Triangle.isZero₃_iff_isIso₁ _ hT).1 hz
   refine (ObjectProperty.isIso_hom_iff _).1 ?_
   rw [ι_map_quasicoherentDerivedModuleAdjunction_unit_app]
   exact hη
 
-include hZ hv hvqc hXqc hXqs in
+include hv hvqc hXqc hXqs in
 /-- **The core of Stacks 0A9C for algebraic spaces**: for an open immersion `v : V ⟶ X`, `X`
 quasi-compact and quasi-separated, `v` quasi-compact, every morphism `α : c ⟶ E` of `D_qc(X)` from
 a compact (equivalently perfect) object to an object vanishing on `V` is killed by a compact
@@ -192,16 +213,16 @@ theorem exists_kill_open {c E : Space.QuasicoherentDerivedCategory.{u, u} B S hS
     ∃ (c' : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (s : c' ⟶ c),
       IsCompactObject.{u} c' ∧ IsIso ((quasicoherentDerivedModulePullback v).map s) ∧
         s ≫ α = 0 := by
-  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel hZ v hv hvqc hXqc hXqs
+  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel v hv hvqc hXqc hXqs
   have := isIso_openAdj_counit v hv hvqc
   have : (quasicoherentDerivedModulePullback v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
   have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
   have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS V.1 V.2
-  exact exists_kill_of_locallySmall (openAdj v hv hvqc) (fun _ : PUnit.{u + 1} => K)
-    (fun _ => hKc) (fun _ => hLK) (fun E hE => hloc E fun n g => hE PUnit.unit n g) hc α hE
+  exact exists_kill_of_locallySmall (openAdj v hv hvqc) (fun _ : PUnit.{u + 1} ↦ K)
+    (fun _ ↦ hKc) (fun _ ↦ hLK) (fun E hE ↦ hloc E fun n g ↦ hE PUnit.unit n g) hc α hE
 
-include hZ hv hvqc hXqc hXqs in
+include hv hvqc hXqc hXqs in
 /-- **Thomason's lift** ([Stacks, Tag 08EK]): if `v : V ⟶ X` is a quasi-compact open immersion and
 `P ∈ D_qc(X)` has compact restriction to `V`, there are a compact `G ∈ D_qc(X)` and a map
 `G ⟶ P ⊕ P[1]` whose restriction to `V` is an isomorphism. -/
@@ -210,7 +231,7 @@ theorem exists_isCompactObject_hom_biprod_shift
     (hP : IsCompactObject.{u} ((quasicoherentDerivedModulePullback v).obj P)) :
     ∃ (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (α : G ⟶ P ⊞ P⟦(1 : ℤ)⟧),
       IsCompactObject.{u} G ∧ IsIso ((quasicoherentDerivedModulePullback v).map α) := by
-  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel hZ v hv hvqc hXqc hXqs
+  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel v hv hvqc hXqc hXqs
   have := isIso_openAdj_counit v hv hvqc
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
@@ -223,7 +244,8 @@ theorem exists_isCompactObject_hom_biprod_shift
   have : L.Additive := adj.left_adjoint_additive
   have : PreservesBinaryBiproducts L := preservesBinaryBiproducts_of_preservesBiproducts L
   obtain ⟨M, hMc, hMgen⟩ :=
-    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS hZ X hXqc hXqs
+    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS B.contains_terminal X hXqc
+      hXqs
   have hM : (ObjectProperty.ofObj (fun _ : PUnit.{u + 1} ↦ M)).IsWeakTriangulatedGenerator := by
     convert hMgen using 1
     ext E

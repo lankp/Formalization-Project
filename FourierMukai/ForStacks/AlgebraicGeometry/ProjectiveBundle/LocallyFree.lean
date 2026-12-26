@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.FiberRank.ConstantRank
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.AffineStratification.ProjectiveSpace
-import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.FibreProjectiveSpace
+module
+
+public import StacksFrontier.AlgebraicGeometry.FiberRank.ConstantRank
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.AffineStratification.ProjectiveSpace
+public import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.FibreProjectiveSpace
 
 /-!
 # The projective bundle of a vector bundle of varying rank
@@ -32,7 +34,7 @@ restriction of `E`.  Hence `𝐏(E) ⟶ X` is smooth and surjective if no fibre 
 projective bundle, vector bundle, rank
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 

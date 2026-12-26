@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureExistence
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariablesMap
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.BaseChangeResolution
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariablesComparison
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulAlgebra
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.Koszul.Regular
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AcyclicClosureExistence
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariablesMap
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.BaseChangeResolution
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariablesComparison
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulAlgebra
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.Koszul.Regular
 
 /-!
 # The Tate resolution of a quotient by a regular sequence over a complete intersection
@@ -58,6 +60,8 @@ $R$ by [Avr98, Theorem 6.1.8].
 
 Tate resolution, complete intersection, regular sequence, Koszul complex
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 
@@ -341,7 +345,8 @@ theorem cycles_adjoinEvenVariables_koszulRelationBase_le_boundaries
   obtain ⟨y, rfl⟩ := hH.2 y
   obtain ⟨w, hw, hdw⟩ := h₀ y ((hHg m y).1 hy.1)
     (hH.1 ((hHd y).trans ((StrictCommDGAlgebra.mem_cycles_iff.1 hy).2.trans (map_zero H).symm)))
-  exact ⟨H w, (hHg _ w).2 hw, (hHd w).symm.trans (congrArg H hdw)⟩
+  exact StrictCommDGAlgebra.mem_boundaries_iff.2
+    ⟨H w, (hHg _ w).2 hw, (hHd w).symm.trans (congrArg H hdw)⟩
 
 end Regular
 

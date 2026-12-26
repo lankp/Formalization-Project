@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.HomogeneousMapComp
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeOrthogonal
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.HomogeneousMapComp
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeOrthogonal
 
 /-!
 # Homogeneous maps out of a semi-free module and quasi-isomorphisms
@@ -44,6 +46,8 @@ class.
 
 differential graded module, semi-free, quasi-isomorphism, homogeneous map
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -107,8 +111,8 @@ theorem homogeneousMapClass_compHomogeneousMap (φ : U ⟶ V) {f : HomogeneousMa
       (φ.homogeneousMapDifferential_compHomogeneousMap_eq_zero hf) =
         ((General.homOfClosed B F U f hf : F ⟶ shift U n) ≫ shiftMap φ n : F ⟶ shift V n) :=
     (General.eq_homOfClosed B F V _ _ _ (LinearMap.ext fun x ↦ by
-      rw [Hom.comp_toFun_apply, shiftMap_toFun, General.homOfClosed_toFun]
-      rfl)).symm
+      rw [Hom.comp_toFun_apply, shiftMap_toFun, General.homOfClosed_toFun,
+        Hom.compHomogeneousMap_val, LinearMap.comp_apply])).symm
   rw [homogeneousMapClass, homogeneousMapClass, h, Functor.map_comp, Category.assoc,
     Category.assoc, quotient_map_shiftMap_comp_quotientShiftIso]
 

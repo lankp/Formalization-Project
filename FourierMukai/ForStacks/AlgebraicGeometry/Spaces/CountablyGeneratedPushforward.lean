@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGenerated
-import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardReflectsIsomorphisms
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteDirectImageChartFiniteness
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatAffineCohomologyBaseChangeMap
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardInduction
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedEtaleLocal
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGenerated
+public import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardReflectsIsomorphisms
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteDirectImageChartFiniteness
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatAffineCohomologyBaseChangeMap
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardInduction
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedEtaleLocal
 
 /-!
 # Direct and inverse images of countably generated modules
@@ -33,7 +35,7 @@ complexes with countably generated cohomology.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 08GE, 08GP, 08JK.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -160,8 +162,9 @@ theorem derivedCategoryB_isCountablyGenerated_of_forall_chartToSpace
 quasi-compact and quasi-separated and `Y` affine and Noetherian, preserves the complexes with
 countably generated cohomology: by the Mayer–Vietoris triangles, `X` may be assumed affine. -/
 theorem derivedCategoryB_isCountablyGenerated_derivedPushforward_of_isAffineSpace
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hY : IsAffineSpace B S hS Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hY : IsAffineSpace B S hS Y.1)
     (hYN : HasEtaleLocalProperty B S hS Y.1 fun T : Scheme.{u} ↦ IsLocallyNoetherian T)
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
     (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
@@ -176,7 +179,7 @@ theorem derivedCategoryB_isCountablyGenerated_derivedPushforward_of_isAffineSpac
   have := isWeakSerreClass_isCountablyGenerated (hX := Y.2) hYN
   have := DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms
     (isCountablyGenerated B S hS Y.1 Y.2) (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
-  refine prop_derivedPushforward_of_affine B S hS hZ hXqc hXqs f _
+  refine prop_derivedPushforward_of_affine B S hS B.contains_terminal hXqc hXqs f _
     (fun W ↦ DerivedCategoryB.derivedCategoryB (isCountablyGenerated B S hS W.1 W.2))
     (fun e he _ h ↦ derivedCategoryB_isCountablyGenerated_etaleModulePullback e he h)
     (fun W w hw hW K hK R' α' hR' n ↦ ?_) E hE R α
@@ -235,9 +238,10 @@ theorem exists_isRightDerivedFunctor_nonempty_iso {T Y' : AlgebraicSpaces B S hS
 countably generated cohomology if `E` has, `f : X ⟶ Y` being locally of finite type and `X ×_Y Y'`
 quasi-compact and quasi-separated. -/
 theorem derivedCategoryB_isCountablyGenerated_restrict_derivedPushforward
-    (hZ : B.Contains (⊤_ Scheme.{u})) {T Y' : AlgebraicSpaces B S hS} {i : T ⟶ X} {f' : T ⟶ Y'}
+    {T Y' : AlgebraicSpaces B S hS} {i : T ⟶ X} {f' : T ⟶ Y'}
     {f : X ⟶ Y} {g : Y' ⟶ Y} (sq : IsPullback i f' f g) (hg : IsEtale B S hS g.hom)
-    (hT : IsQuasiCompactSpace B S hS T.1) (hT' : IsAbsolutelyQuasiSeparated B S hS hZ T.1)
+    (hT : IsQuasiCompactSpace B S hS T.1) (hT' : IsAbsolutelyQuasiSeparated B S hS
+      B.contains_terminal T.1)
     (hY' : IsAffineSpace B S hS Y'.1)
     (hN : HasEtaleLocalProperty B S hS Y'.1 fun T : Scheme.{u} ↦ IsLocallyNoetherian T)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
@@ -253,7 +257,7 @@ theorem derivedCategoryB_isCountablyGenerated_restrict_derivedPushforward
       ((Space.etaleModulePullback B S hS g hg).mapDerivedCategory.obj (R.obj E)) := by
   have hi : IsEtale B S hS i.hom := isEtale_of_isPullback B S hS f' i g f sq.flip hg
   obtain ⟨R', α', hR', ⟨e⟩⟩ := exists_isRightDerivedFunctor_nonempty_iso sq hg hi R α E
-  have h := derivedCategoryB_isCountablyGenerated_derivedPushforward_of_isAffineSpace hZ hT hT' hY'
+  have h := derivedCategoryB_isCountablyGenerated_derivedPushforward_of_isAffineSpace hT hT' hY'
     hN f' ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hf) R' α'
     (derivedCategoryB_isCountablyGenerated_etaleModulePullback i hi hE)
   exact fun n ↦ IsCountablyGenerated.of_iso (h n) ((DerivedCategory.homologyFunctor _ n).mapIso e)
@@ -263,8 +267,9 @@ morphism locally of finite type of Noetherian algebraic spaces.  If the cohomolo
 are countably generated quasi-coherent modules on `X`, those of `Rf_*E` are countably generated
 quasi-coherent modules on `Y`.  This is tested on the affine schemes étale over `Y`, where the
 restriction of `Rf_*E` is the derived direct image of a restriction of `E`. -/
-theorem derivedCategoryB_isCountablyGenerated_derivedPushforward (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherian B S hS hZ X.1) (hY : IsNoetherian B S hS hZ Y.1) (f : X ⟶ Y)
+theorem derivedCategoryB_isCountablyGenerated_derivedPushforward
+    (hX : IsNoetherian B S hS B.contains_terminal X.1) (hY :
+      IsNoetherian B S hS B.contains_terminal Y.1) (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
     (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
@@ -277,12 +282,13 @@ theorem derivedCategoryB_isCountablyGenerated_derivedPushforward (hZ : B.Contain
     DerivedCategoryB.derivedCategoryB (isCountablyGenerated B S hS Y.1 Y.2) (R.obj E) :=
   derivedCategoryB_isCountablyGenerated_of_forall_chartToSpace fun V hV ↦
     have hg := isEtale_chartToSpace B S hS Y V
-    derivedCategoryB_isCountablyGenerated_restrict_derivedPushforward hZ
+    derivedCategoryB_isCountablyGenerated_restrict_derivedPushforward
       (AlgebraicSpaces.isPullback_fiberProduct B S hS f (chartToSpace B S hS Y V)) hg
-      (isQuasiCompactSpace_pullback B S hS hZ f.hom _ X.2 Y.2 hX.1
+      (isQuasiCompactSpace_pullback B S hS B.contains_terminal f.hom _ X.2 Y.2 hX.1
         (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hV) hY.2.1)
-      (isAbsolutelyQuasiSeparated_pullback B S hS hZ f.hom _ X.2 (chartSpace B S hS Y V).2 Y.2
-        hX.2.1 (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ _ hV))
+      (isAbsolutelyQuasiSeparated_pullback B S hS B.contains_terminal f.hom _ X.2
+        (chartSpace B S hS Y V).2 Y.2
+        hX.2.1 (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ hV))
       (isAffineSpace_yoneda B S hS _ hV)
       (isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (chartSpace B S hS Y V).2 Y.2 _
         (isLocallyOfFiniteType_of_isEtale' B S hS _ hg) hY.2.2) hf R α hE

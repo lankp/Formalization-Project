@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.LinearAlgebra.ExteriorAlgebra.Grading
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.ExteriorKoszulDga
-import StacksFrontier.RingTheory.Koszul.Semilinear
+module
+
+public import FourierMukai.ForMathlib.LinearAlgebra.ExteriorAlgebra.Grading
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.ExteriorKoszulDga
+public import StacksFrontier.RingTheory.Koszul.Semilinear
 
 /-!
 # Contractions of the exterior algebra
@@ -30,6 +32,8 @@ contraction, and vectors generating $N$ generate $\bigwedge N$ in positive degre
 
 exterior algebra, contraction, Koszul complex
 -/
+
+public section
 
 open scoped ExteriorAlgebra
 

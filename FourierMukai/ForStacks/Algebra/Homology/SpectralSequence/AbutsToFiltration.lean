@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Subobject.Limits
-import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsTo
+module
+
+public import Mathlib.CategoryTheory.Subobject.Limits
+public import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsTo
 
 /-!
 # The filtration of an abutment with a bounded infinity page
@@ -26,6 +28,8 @@ The abutment is AxiomMath's `CategoryTheory.SpectralSequence.AbutsTo`
 
 spectral sequence, abutment, filtration
 -/
+
+public section
 
 universe v u
 

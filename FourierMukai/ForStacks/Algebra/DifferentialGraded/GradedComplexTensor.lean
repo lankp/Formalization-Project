@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeComplex
-import Mathlib.LinearAlgebra.TensorProduct.Basis
+module
+
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeComplex
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
 
 /-!
 # Quasi-isomorphisms and tensor products with complexes of projective modules
@@ -32,6 +34,8 @@ direct summand of such a complex, with zero differential on the complement.
 
 complex, tensor product, projective module, quasi-isomorphism
 -/
+
+@[expose] public section
 
 open DirectSum
 open scoped TensorProduct
@@ -128,8 +132,8 @@ theorem mem_tensorGrade_iff [Decomposition 𝒢] {R : Type*} [CommRing R] {L : T
       Submodule.coe_sum]
     refine (Finset.sum_eq_single n (fun k _ hk ↦ decompose_of_mem_ne ℒ (hmem k _ (hc k)) hk)
       fun hn ↦ ?_).trans (decompose_of_mem_same ℒ (hmem n _ (hc n)))
-    rw [Finsupp.notMem_support_iff.1 hn, map_zero, decompose_zero]
-    rfl
+    rw [Finsupp.notMem_support_iff.1 hn, map_zero, decompose_zero, DirectSum.zero_apply,
+      ZeroMemClass.coe_zero]
   rw [he hn]
   exact hc n
 
@@ -228,8 +232,8 @@ noncomputable def basisDecompose : (Λ →₀ Q) →ₗ[Q] ⨁ n, basisGrade Q d
 theorem basisDecompose_single (l : Λ) (a : Q) : basisDecompose Q deg (Finsupp.single l a) =
     DirectSum.lof Q ℕ (fun n ↦ basisGrade Q deg n) (deg l)
       ⟨Finsupp.single l a, single_mem_basisGrade deg l a⟩ := by
-  rw [basisDecompose, Finsupp.lsum_single]
-  rfl
+  rw [basisDecompose]
+  exact Finsupp.lsum_single ..
 
 theorem basisDecompose_apply (c : Λ →₀ Q) (n : ℕ) (l : Λ) :
     (basisDecompose Q deg c n : Λ →₀ Q) l = if deg l = n then c l else 0 := by
@@ -248,7 +252,8 @@ theorem basisDecompose_apply (c : Λ →₀ Q) (n : ℕ) (l : Λ) :
     · rw [DirectSum.of_eq_of_ne _ _ _ h.symm, Finsupp.single_apply]
       split_ifs with h₁ h₂ <;> first | rfl | exact absurd ((congrArg deg h₂).trans h₁) h
 
-noncomputable instance basisGradeDecomposition : Decomposition (basisGrade Q deg) :=
+/-- The free module is the direct sum of the submodules `basisGrade Q deg n`. -/
+noncomputable instance instDecompositionBasisGrade : Decomposition (basisGrade Q deg) :=
   Decomposition.ofLinearMap _ (basisDecompose Q deg)
     (Finsupp.lhom_ext fun l a ↦ by
       rw [LinearMap.comp_apply, basisDecompose_single]
@@ -359,6 +364,33 @@ theorem IsGradeQuasiIso.rTensor_basisGrade (hℳ : IsGradedComplex ℳ dM)
 
 end Free
 
+/-- The projection of the free module on the homogeneous elements has a section that preserves the
+degrees, if the homogeneous components are projective. -/
+private theorem exists_section_linearCombination {𝒢 : ℕ → Submodule Q P} [Decomposition 𝒢]
+    (hP : ∀ n, Module.Projective Q (𝒢 n)) :
+    ∃ i : P →ₗ[Q] ((Σ n, 𝒢 n) →₀ Q),
+      (∀ n, ∀ p ∈ 𝒢 n, i p ∈ basisGrade Q (Sigma.fst : (Σ n, 𝒢 n) → ℕ) n) ∧
+      ∀ p, Finsupp.linearCombination Q (fun l : Σ n, 𝒢 n ↦ (l.2 : P)) (i p) = p := by
+  have hs (n : ℕ) := (Module.projective_def' (R := Q) (P := 𝒢 n)).1 (hP n)
+  choose s hs using hs
+  let i : P →ₗ[Q] ((Σ n, 𝒢 n) →₀ Q) := (DirectSum.toModule Q ℕ _ fun n ↦
+    Finsupp.lmapDomain Q Q (Sigma.mk n) ∘ₗ s n) ∘ₗ (decomposeLinearEquiv 𝒢).toLinearMap
+  have hi (n : ℕ) (p : 𝒢 n) : i p = Finsupp.mapDomain (Sigma.mk n) (s n p) := by
+    simp [i]
+  refine ⟨i, fun n p hp l hl ↦ ?_, fun p ↦ ?_⟩
+  · rw [hi n ⟨p, hp⟩]
+    refine Finsupp.mapDomain_of_notMem_range _ _ ?_
+    rintro ⟨y, rfl⟩
+    exact hl rfl
+  · induction p using Decomposition.inductionOn 𝒢 with
+    | zero => simp only [map_zero]
+    | add p p' hp hp' => rw [map_add, map_add, hp, hp']
+    | @homogeneous n p =>
+      rw [hi]
+      have h := congrArg Subtype.val (LinearMap.congr_fun (hs n) p)
+      refine (Finsupp.linearCombination_mapDomain _ _ _).trans (Eq.trans ?_ h)
+      exact (Finsupp.apply_linearCombination Q (𝒢 n).subtype id (s n p)).symm
+
 /-- A complex of projective modules, zero in negative degrees, is a direct summand of a complex of
 free modules. -/
 theorem exists_retract_basisGrade {𝒢 : ℕ → Submodule Q P} [Decomposition 𝒢] {dP : P →ₗ[Q] P}
@@ -368,31 +400,11 @@ theorem exists_retract_basisGrade {𝒢 : ℕ → Submodule Q P} [Decomposition 
       (∀ n, ∀ p ∈ 𝒢 n, i p ∈ basisGrade Q deg n) ∧ (∀ n, ∀ c ∈ basisGrade Q deg n, q c ∈ 𝒢 n) ∧
       (∀ p, i (dP p) = dF (i p)) ∧ (∀ c, q (dF c) = dP (q c)) ∧ ∀ p, q (i p) = p := by
   let q : ((Σ n, 𝒢 n) →₀ Q) →ₗ[Q] P := Finsupp.linearCombination Q fun l ↦ (l.2 : P)
-  have hs (n : ℕ) := (Module.projective_def' (R := Q) (P := 𝒢 n)).1 (hP n)
-  choose s hs using hs
-  let i : P →ₗ[Q] ((Σ n, 𝒢 n) →₀ Q) := (DirectSum.toModule Q ℕ _ fun n ↦
-    Finsupp.lmapDomain Q Q (Sigma.mk n) ∘ₗ s n) ∘ₗ (decomposeLinearEquiv 𝒢).toLinearMap
-  have hi (n : ℕ) (p : 𝒢 n) : i p = Finsupp.mapDomain (Sigma.mk n) (s n p) := by
-    simp [i]
-  have him (n : ℕ) (p : P) (hp : p ∈ 𝒢 n) : i p ∈ basisGrade Q (Sigma.fst : (Σ n, 𝒢 n) → ℕ) n := by
-    intro l hl
-    rw [hi n ⟨p, hp⟩]
-    refine Finsupp.mapDomain_of_notMem_range _ _ ?_
-    rintro ⟨y, rfl⟩
-    exact hl rfl
+  obtain ⟨i, him, hqi⟩ := exists_section_linearCombination hP
   have hqm (n : ℕ) (c) (hc : c ∈ basisGrade Q (Sigma.fst : (Σ n, 𝒢 n) → ℕ) n) : q c ∈ 𝒢 n := by
     refine Submodule.sum_mem _ fun l hl ↦ Submodule.smul_mem _ _ ?_
     obtain rfl : l.1 = n := by_contra fun h ↦ Finsupp.mem_support_iff.1 hl (hc l h)
     exact l.2.2
-  have hqi (p : P) : q (i p) = p := by
-    induction p using Decomposition.inductionOn 𝒢 with
-    | zero => simp only [map_zero]
-    | add p p' hp hp' => rw [map_add, map_add, hp, hp']
-    | @homogeneous n p =>
-      rw [hi]
-      have h := congrArg Subtype.val (LinearMap.congr_fun (hs n) p)
-      refine (Finsupp.linearCombination_mapDomain _ _ _).trans (Eq.trans ?_ h)
-      exact (Finsupp.apply_linearCombination Q (𝒢 n).subtype id (s n p)).symm
   refine ⟨_, Sigma.fst, i ∘ₗ dP ∘ₗ q, i, q, ⟨fun n c hc ↦ ?_, fun c hc ↦ ?_, fun c ↦ ?_⟩, him, hqm,
     fun p ↦ ?_, fun c ↦ hqi _, hqi⟩
   · exact him n _ (h𝒢.map_mem n _ (hqm _ c hc))
@@ -428,8 +440,8 @@ theorem rTensor_map_id (θ : M →ₗ[Q] N) (g : P →ₗ[Q] F) (y : M ⊗[Q] P)
 
 /-- **Tensor products with complexes of projective modules preserve quasi-isomorphisms.**  Let $P$
 be a complex of projective $Q$-modules, zero in negative degrees, and let $\theta : M \to N$ be a
-quasi-isomorphism.  Then $\theta \otimes_Q P$ is a quasi-isomorphism: $P$ is a direct summand of a
-complex of free modules, for which this is [Avr98, Proposition 1.3.2]. -/
+quasi-isomorphism.  Then $\theta \otimes_Q P$ is a quasi-isomorphism.  For free modules this is
+[Avr98, Proposition 1.3.2]. -/
 theorem IsGradeQuasiIso.rTensor (hℳ : IsGradedComplex ℳ dM) (h𝒩 : IsGradedComplex 𝒩 dN)
     {𝒢 : ℕ → Submodule Q P} [Decomposition 𝒢] {dP : P →ₗ[Q] P} (h𝒢 : IsGradedComplex 𝒢 dP)
     (hP : ∀ n, Module.Projective Q (𝒢 n)) {θ : M →ₗ[Q] N} (hθ : IsGradeQuasiIso ℳ dM 𝒩 dN θ) :

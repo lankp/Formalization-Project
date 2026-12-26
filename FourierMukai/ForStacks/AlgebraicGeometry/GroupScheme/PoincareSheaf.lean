@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.GenusOne
-import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf.Defs
-import StacksFrontier.AlgebraicGeometry.GroupScheme.AbelianTorsion.Cube.AssemblyCubeRelation
-import StacksFrontier.AlgebraicGeometry.Picard.DiagonalFibreDivisor
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.GenusOne
+public import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf.Defs
+public import StacksFrontier.AlgebraicGeometry.GroupScheme.AbelianTorsion.Cube.AssemblyCubeRelation
+public import StacksFrontier.AlgebraicGeometry.GroupScheme.ZPowEtale
+public import StacksFrontier.AlgebraicGeometry.Picard.DiagonalFibreDivisor
 
 /-!
 # The Poincaré sheaf of a one-dimensional abelian variety
@@ -23,6 +26,8 @@ algebraically closed field, isomorphic to `𝓘_Δ ⊗ p₁^*𝒪(o) ⊗ p₂^*�
 sheaf of the diagonal.
 
 ## Main definitions
+
+In `FourierMukai/ForStacks/AlgebraicGeometry/GroupScheme/PoincareSheaf/Defs.lean`:
 
 * `Stacks.Groupoids.mumfordSheaf`: the module `m^*L ⊗ p₁^*N ⊗ p₂^*N`.
 * `Stacks.Groupoids.unitIdeal`: the ideal of the unit of a group scheme.
@@ -46,7 +51,7 @@ sheaf of the diagonal.
 abelian variety, elliptic curve, Poincaré bundle, polarization, theorem of the cube
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory
   CartesianMonoidalCategory
@@ -155,13 +160,12 @@ end Mumford
 
 /-! ### The ideal of the unit -/
 
-variable [AlgebraicGeometry.IsAbelianVariety k A]
+/-- The unit of a group scheme over a field is a closed immersion: AxiomMath's
+`Stacks.Groupoids.isClosedImmersion_unit_left`. -/
+instance isClosedImmersion_one_left : IsClosedImmersion (η[A]).left :=
+  Stacks.Groupoids.isClosedImmersion_unit_left A
 
-instance isClosedImmersion_one_left : IsClosedImmersion (η[A]).left := by
-  have : IsClosedImmersion ((η[A]).left ≫ A.hom) := by
-    rw [Over.w]
-    exact inferInstanceAs (IsClosedImmersion (𝟙 (Spec (.of k))))
-  exact IsClosedImmersion.of_comp _ A.hom
+variable [AlgebraicGeometry.IsAbelianVariety k A]
 
 variable (hA : topologicalKrullDim A.left = 1)
 
@@ -180,6 +184,7 @@ theorem isEffectiveCartierDivisor_unitIdeal :
   have := smoothOfRelativeDimension_one_of_isAbelianVariety A hA
   Stacks.Hilbert.isEffectiveCartierDivisor_ker_section (f := A.hom) (η[A]).left (Over.w η[A])
 
+omit [AlgebraicGeometry.IsAbelianVariety k A] in
 /-- The ideal of the inverse image of the unit under `f : B ⟶ A`, given by a cartesian square. -/
 theorem unitIdeal_comap {B C : Over (Spec (.of k))} {i : C ⟶ B} {f : B ⟶ A} {t : C ⟶ 𝟙_ _}
     (sq : IsPullback i t f η[A]) : (unitIdeal A).comap f.left = i.left.ker := by
@@ -243,7 +248,8 @@ theorem isInvertible_poincareSheaf :
   isInvertible_mumfordSheaf A _ _ (isInvertible_invertibleSheaf_unitIdeal A hA)
     (isInvertible_negativeTwist_unitIdeal A hA)
 
-/-- The ideal of the diagonal of `A × A`. -/
+/-- The ideal of the diagonal of `A × A`: AxiomMath's `Stacks.Hilbert.diagonalIdeal A.hom`, on the
+product of the monoidal structure. -/
 def diagIdeal : (A ⊗ A).left.IdealSheafData := (lift (𝟙 A) (𝟙 A)).left.ker
 
 include hA in
@@ -252,6 +258,59 @@ theorem isEffectiveCartierDivisor_diagIdeal :
     Stacks.Divisors.IsEffectiveCartierDivisor (diagIdeal A) :=
   have := smoothOfRelativeDimension_one_of_isAbelianVariety A hA
   Stacks.Hilbert.isEffectiveCartierDivisor_diagonalIdeal A.hom
+
+include hA in
+/-- The class of `f^*𝒪(-o)` does not change when `f : B ⟶ A` is replaced by its inverse: the unit
+is its own inverse image under the inversion. -/
+theorem pullbackPicardClass_inv_negativeTwist_unitIdeal {B : Over (Spec (.of k))} (f : B ⟶ A) :
+    pullbackPicardClass (f⁻¹).left (Stacks.Divisors.negativeTwist' (unitIdeal A))
+        (isInvertible_negativeTwist_unitIdeal A hA) =
+      pullbackPicardClass f.left (Stacks.Divisors.negativeTwist' (unitIdeal A))
+        (isInvertible_negativeTwist_unitIdeal A hA) := by
+  have hD := isEffectiveCartierDivisor_unitIdeal A hA
+  set N := Stacks.Divisors.negativeTwist' (unitIdeal A)
+  have hN := isInvertible_negativeTwist_unitIdeal A hA
+  have hι : pullbackPicardClass (ι[A]).left N hN = pullbackPicardClass (𝟙 A : A ⟶ A).left N hN :=
+    (Stacks.Hilbert.pullbackPicardClass_negativeTwist' _ _ _
+      (unitIdeal_comap A (isPullback_one_inv A)) hD hD).trans
+      (Stacks.SheafOfModules.pullbackPicardClass_id N hN).symm
+  rw [Hom.inv_def, Over.comp_left, Stacks.SheafOfModules.pullbackPicardClass_comp _ _ N hN
+    (isInvertible_pullbackOver _ N hN)]
+  have hN' := isInvertible_pullbackOver ι[A] N hN
+  obtain ⟨i⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ hN' hN).1
+    (hι.trans (Stacks.SheafOfModules.pullbackPicardClass_id N hN))
+  exact Stacks.SheafOfModules.pullbackPicardClass_congr _ _ _ _ _ i
+
+include hA in
+/-- For `L = 𝒪(o)` and `f, g : B ⟶ A`, the class of `(f + g)^*L` is that of
+`f^*L^{⊗2} ⊗ g^*L^{⊗2} ⊗ (f - g)^*L^{-1}`: the cube relation for `f`, `g`, `-g` and the symmetry of
+the unit. -/
+theorem pullbackPicardClass_mul_invertibleSheaf_unitIdeal [IsAlgClosed k]
+    {B : Over (Spec (.of k))} (f g : B ⟶ A) :
+    pullbackPicardClass (f * g).left (Stacks.Divisors.invertibleSheaf' (unitIdeal A))
+        (isInvertible_invertibleSheaf_unitIdeal A hA) =
+      pullbackPicardClass f.left (Stacks.Divisors.invertibleSheaf' (unitIdeal A))
+          (isInvertible_invertibleSheaf_unitIdeal A hA) +
+        pullbackPicardClass f.left (Stacks.Divisors.invertibleSheaf' (unitIdeal A))
+          (isInvertible_invertibleSheaf_unitIdeal A hA) +
+        pullbackPicardClass g.left (Stacks.Divisors.invertibleSheaf' (unitIdeal A))
+          (isInvertible_invertibleSheaf_unitIdeal A hA) +
+        pullbackPicardClass g.left (Stacks.Divisors.invertibleSheaf' (unitIdeal A))
+          (isInvertible_invertibleSheaf_unitIdeal A hA) -
+        pullbackPicardClass (f / g).left (Stacks.Divisors.invertibleSheaf' (unitIdeal A))
+          (isInvertible_invertibleSheaf_unitIdeal A hA) := by
+  set L := Stacks.Divisors.invertibleSheaf' (unitIdeal A)
+  have hL := isInvertible_invertibleSheaf_unitIdeal A hA
+  have hN := isInvertible_negativeTwist_unitIdeal A hA
+  have hLN := isTrivial_invertibleSheaf_tensor_negativeTwist_unitIdeal A hA
+  have hinv := pullbackPicardClass_inv_negativeTwist_unitIdeal A hA g
+  rw [pullbackPicardClass_eq_neg_of_isTrivial A L _ hL hN hLN,
+    pullbackPicardClass_eq_neg_of_isTrivial A L _ hL hN hLN] at hinv
+  have hcube := pullbackPicardClass_cubeRelation_of_hasCubeRelation
+    (hasCubeRelation_of_isAlgClosed A) L hL f g g⁻¹
+  rw [mul_inv_cancel_right, mul_inv_cancel, pullbackPicardClass_one L hL, ← div_eq_mul_inv,
+    neg_injective hinv, add_zero] at hcube
+  exact eq_sub_of_add_eq hcube.symm
 
 include hA in
 /-- **The Poincaré sheaf of a one-dimensional abelian variety over an algebraically closed field is
@@ -282,23 +341,6 @@ theorem nonempty_poincareSheaf_iso [IsAlgClosed k] :
       picardClass _ _ (Stacks.Divisors.negativeTwist' (diagIdeal A)) hI :=
     Stacks.Hilbert.pullbackPicardClass_negativeTwist' _ _ _
       (unitIdeal_comap A (isPullback_diag_div A)) hD hE
-  -- `𝒪(-o)` is symmetric
-  have hinv : pullbackPicardClass ((snd A A)⁻¹).left N hN =
-      pullbackPicardClass (snd A A).left N hN := by
-    have hι : pullbackPicardClass (ι[A]).left N hN = pullbackPicardClass (𝟙 A : A ⟶ A).left N hN :=
-      (Stacks.Hilbert.pullbackPicardClass_negativeTwist' _ _ _
-        (unitIdeal_comap A (isPullback_one_inv A)) hD hD).trans
-        (Stacks.SheafOfModules.pullbackPicardClass_id N hN).symm
-    rw [Hom.inv_def, Over.comp_left, Stacks.SheafOfModules.pullbackPicardClass_comp _ _ N hN
-      (isInvertible_pullbackOver _ N hN)]
-    have hN' := isInvertible_pullbackOver ι[A] N hN
-    obtain ⟨i⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ hN' hN).1
-      (hι.trans (Stacks.SheafOfModules.pullbackPicardClass_id N hN))
-    exact Stacks.SheafOfModules.pullbackPicardClass_congr _ _ _ _ _ i
-  -- the cube relation for `p₁`, `p₂`, `-p₂`
-  have hcube := pullbackPicardClass_cubeRelation_of_hasCubeRelation
-    (hasCubeRelation_of_isAlgClosed A) L hL (fst A A) (snd A A) (snd A A)⁻¹
-  rw [mul_inv_cancel_right, mul_inv_cancel, pullbackPicardClass_one L hL, ← div_eq_mul_inv] at hcube
   refine (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ (isInvertible_poincareSheaf A hA)
     (Stacks.SheafOfModules.isInvertible_schemeTensor _ _ _ h h₂)).1 ?_
   have hP := pullbackPicardClass_mumfordSheaf A L N hL hN (fst A A) (snd A A)
@@ -309,11 +351,7 @@ theorem nonempty_poincareSheaf_iso [IsAlgClosed k] :
     ← Stacks.SheafOfModules.pullbackPicardClass_eq_picardClass _ _ hL,
     ← Stacks.SheafOfModules.pullbackPicardClass_eq_picardClass _ _ hL, hneg]
   refine hP.trans ?_
-  rw [hneg, hneg] at hinv ⊢
-  have hinv' := neg_injective hinv
-  rw [hinv'] at hcube
-  rw [add_zero] at hcube
-  rw [eq_sub_of_add_eq hcube.symm]
+  rw [hneg, hneg, pullbackPicardClass_mul_invertibleSheaf_unitIdeal A hA]
   have hsum {G : Type _} [AddCommGroup G] (x y z : G) :
       x + x + y + y - z + -x + -y = -z + x + y := by abel
   exact hsum _ _ _

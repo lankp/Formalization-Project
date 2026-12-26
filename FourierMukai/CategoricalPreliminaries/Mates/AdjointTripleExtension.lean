@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
-import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # Existence and uniqueness of adjoint triples of pseudofunctors
@@ -56,6 +58,8 @@ adjunctions and structure isomorphisms form an adjoint triple of pseudofunctors)
 * J. Lipman, *Notes on derived functors and Grothendieck duality*, 2009, §3.6.
 -/
 
+@[expose] public section
+
 open CategoryTheory Functor
 
 universe v u v₁ u₁
@@ -72,25 +76,8 @@ variable {obj : S → Type u₁} [∀ X, Category.{v₁} (obj X)]
   {pull : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X} {push : ∀ {X Y : S}, (X ⟶ Y) → obj X ⥤ obj Y}
   (adj : ∀ {X Y : S} (f : X ⟶ Y), pull f ⊣ push f)
 
-/-- An `eqToHom` between pullbacks along equal morphisms is conjugate to the `eqToHom` between
-the pushforwards. -/
-lemma conjugateEquiv_eqToHom {X Y : S} {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂) :
-    conjugateEquiv (adj k₂) (adj k₁) (eqToHom (by rw [e])) = eqToHom (by rw [e]) := by
-  subst e
-  simp [conjugateEquiv_id]
-
 variable {pullComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), pull (f ≫ g) ≅ pull g ⋙ pull f}
   {pushComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), push (f ≫ g) ≅ push f ⋙ push g}
-
-include adj in
-/-- The conjugacy of composition isomorphisms, for the inverse isomorphisms. -/
-lemma conjugateEquiv_inv_eq_hom {X Y Z : S} {f : X ⟶ Y} {g : Y ⟶ Z}
-    (h : conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom =
-      (pushComp f g).inv) :
-    conjugateEquiv (adj (f ≫ g)) ((adj g).comp (adj f)) (pullComp f g).inv =
-      (pushComp f g).hom := by
-  rw [← cancel_epi (pushComp f g).inv, Iso.inv_hom_id, ← h, conjugateEquiv_comp, Iso.inv_hom_id,
-    conjugateEquiv_id]
 
 /-- The associativity of a covariant pseudofunctor `_*` passes to the conjugate composition
 isomorphisms of the left adjoints `^*`. -/
@@ -105,13 +92,14 @@ theorem pull_assoc_of_push_assoc (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y �
       eqToHom (by rw [Category.assoc]) ≫ (pullComp a (b ≫ c)).hom ≫
         whiskerRight (pullComp b c).hom (pull a) ≫
           (Functor.associator (pull c) (pull b) (pull a)).hom := by
-  rw [← conjugateEquiv_inv_eq_hom adj (hconj (a ≫ b) c),
-    ← conjugateEquiv_inv_eq_hom adj (hconj a b), ← conjugateEquiv_inv_eq_hom adj (hconj a (b ≫ c)),
-    ← conjugateEquiv_inv_eq_hom adj (hconj b c),
+  rw [← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconj (a ≫ b) c),
+    ← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconj a b),
+    ← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconj a (b ≫ c)),
+    ← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconj b c),
     ← conjugateEquiv_whiskerLeft (adj (a ≫ b)) ((adj b).comp (adj a)) (adj c),
     ← conjugateEquiv_whiskerRight (adj (b ≫ c)) ((adj c).comp (adj b)) (adj a),
     ← conjugateEquiv_associator_hom (adj c) (adj b) (adj a), conjugateEquiv_comp,
-    conjugateEquiv_comp, ← conjugateEquiv_eqToHom adj (Category.assoc a b c).symm,
+    conjugateEquiv_comp, ← Adjunction.conjugateEquiv_eqToHom adj (Category.assoc a b c).symm,
     conjugateEquiv_comp, conjugateEquiv_comp] at h
   have key := (conjugateEquiv _ _).injective h
   rw [← cancel_mono (whiskerLeft (pull c) (pullComp a b).inv ≫ (pullComp (a ≫ b) c).inv)]
@@ -120,14 +108,6 @@ theorem pull_assoc_of_push_assoc (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y �
   simp [← whiskerLeft_comp_assoc, ← whiskerRight_comp_assoc]
 
 variable {pullId : ∀ X : S, pull (𝟙 X) ≅ 𝟭 (obj X)} {pushId : ∀ X : S, push (𝟙 X) ≅ 𝟭 (obj X)}
-
-include adj in
-/-- The conjugacy of unit isomorphisms, for the inverse isomorphisms. -/
-lemma conjugateEquiv_inv_eq_hom_id {X : S}
-    (h : conjugateEquiv Adjunction.id (adj (𝟙 X)) (pullId X).hom = (pushId X).inv) :
-    conjugateEquiv (adj (𝟙 X)) Adjunction.id (pullId X).inv = (pushId X).hom := by
-  rw [← cancel_epi (pushId X).inv, Iso.inv_hom_id, ← h, conjugateEquiv_comp, Iso.inv_hom_id,
-    conjugateEquiv_id]
 
 /-- The left unitality of a covariant pseudofunctor `_*` passes to the conjugate structure
 isomorphisms of the left adjoints `^*`. -/
@@ -139,11 +119,11 @@ theorem pull_id_comp_of_push_id_comp (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g :
       eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (push f)).inv) :
     (pullComp (𝟙 X) f).hom ≫ whiskerLeft (pull f) (pullId X).hom =
       eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv := by
-  rw [← conjugateEquiv_inv_eq_hom adj (hconj (𝟙 X) f),
-    ← conjugateEquiv_inv_eq_hom_id adj (hconjId X),
+  rw [← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconj (𝟙 X) f),
+    ← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconjId X),
     ← conjugateEquiv_whiskerLeft (adj (𝟙 X)) Adjunction.id (adj f),
     ← conjugateEquiv_rightUnitor_hom (adj f),
-    ← conjugateEquiv_eqToHom adj (Category.id_comp f).symm, conjugateEquiv_comp,
+    ← Adjunction.conjugateEquiv_eqToHom adj (Category.id_comp f).symm, conjugateEquiv_comp,
     conjugateEquiv_comp] at h
   have key := (conjugateEquiv _ _).injective h
   rw [← cancel_mono (whiskerLeft (pull f) (pullId X).inv ≫ (pullComp (𝟙 X) f).inv)]
@@ -161,11 +141,11 @@ theorem pull_comp_id_of_push_comp_id (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g :
       eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (push f)).inv) :
     (pullComp f (𝟙 Y)).hom ≫ whiskerRight (pullId Y).hom (pull f) =
       eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv := by
-  rw [← conjugateEquiv_inv_eq_hom adj (hconj f (𝟙 Y)),
-    ← conjugateEquiv_inv_eq_hom_id adj (hconjId Y),
+  rw [← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconj f (𝟙 Y)),
+    ← Adjunction.conjugateEquiv_inv_eq_hom _ _ (hconjId Y),
     ← conjugateEquiv_whiskerRight (adj (𝟙 Y)) Adjunction.id (adj f),
     ← conjugateEquiv_leftUnitor_hom (adj f),
-    ← conjugateEquiv_eqToHom adj (Category.comp_id f).symm, conjugateEquiv_comp,
+    ← Adjunction.conjugateEquiv_eqToHom adj (Category.comp_id f).symm, conjugateEquiv_comp,
     conjugateEquiv_comp] at h
   have key := (conjugateEquiv _ _).injective h
   rw [← cancel_mono (whiskerRight (pullId Y).inv (pull f) ≫ (pullComp f (𝟙 Y)).inv)]
@@ -180,7 +160,7 @@ variable (P : PullPushData.{v, u, v₁, u₁} S)
 /-- The conjugacy `conj_id` for the inverse isomorphisms. -/
 lemma conj_id_inv (X : S) :
     conjugateEquiv (P.adj (𝟙 X)) Adjunction.id (P.pullId X).inv = (P.pushId X).hom :=
-  conjugateEquiv_inv_eq_hom_id P.adj (P.conj_id X)
+  Adjunction.conjugateEquiv_inv_eq_hom _ _ (P.conj_id X)
 
 /-- **Uniqueness of `_*` given `^*`**: the composition isomorphisms of `_*` are the conjugates of
 those of `^*`. -/
@@ -565,8 +545,8 @@ theorem isAdjointTriple_iff (P : PullPushData.{v, u, v₁, u₁} S)
         conj_comp := P.conj_comp, conj_id := P.conj_id
         conjCross_comp := fun f g ↦ (hc f g).2 fun C D u ↦ by
           simpa [Adjunction.comp_homEquiv] using h₁ f g C D u
-        conjCross_id := fun X ↦ (hi X).2 fun C D u ↦ by
-          exact (h₂ X C D u).trans (congrArg (· ≫ _) (hid u).symm) }
+        conjCross_id := fun X ↦ (hi X).2 fun C D u ↦
+          (h₂ X C D u).trans (congrArg (· ≫ _) (hid u).symm) }
 
 end AdjointTriple
 

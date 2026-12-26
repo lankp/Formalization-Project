@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.ShamashHom
-import FourierMukai.ForMathlib.Algebra.Homology.ShamashReductionHom
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.HypersurfaceAlgebra
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.ShamashHom
+public import FourierMukai.ForMathlib.Algebra.Homology.ShamashReductionHom
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.HypersurfaceAlgebra
 
 /-!
 # The resolution over a hypersurface of a module with a square-zero homotopy
@@ -44,6 +46,8 @@ The element $x^{(i)}$ is $(-1)^iy\otimes\dots\otimes y$, with `i` factors.
 change of rings, hypersurface, free resolution
 -/
 
+@[expose] public section
+
 universe u
 
 open DirectSum DifferentialGradedAlgebra DifferentialGradedModule CategoryTheory
@@ -55,6 +59,14 @@ variable {Q : Type u} [CommRing Q] {f : Q} {U : ℕ → Type u} [∀ j, AddCommG
   [∀ j, Module Q (U j)]
 
 /-! ### The hypotheses of the theorem -/
+
+private theorem eq_zero_of_d_smul_hypersurfaceVariable (hf : IsSMulRegular Q f) {b : Q}
+    (h : (hypersurfaceAlgebra f).d (b • hypersurfaceVariable f) = 0) : b = 0 := by
+  rw [map_smul, hypersurfaceAlgebra_d_variable, smul_smul] at h
+  have h' : f • b = f • 0 := by
+    rw [smul_zero, smul_eq_mul, mul_comm]
+    exact (mul_one _).symm.trans (congrArg (TrivSqZeroExt.fst : DualNumber Q → Q) h)
+  exact hf h'
 
 /-- The augmentation $Q[y\mid\partial(y)=f]\to Q/(f)$ is a quasi-isomorphism if `f` is regular. -/
 theorem isQuasiIsomorphism_hypersurfaceAugmentation (hf : IsSMulRegular Q f) :
@@ -83,13 +95,7 @@ theorem isQuasiIsomorphism_hypersurfaceAugmentation (hf : IsSMulRegular Q f) :
         Submodule.smul_mem _ b (hypersurfaceVariable_mem f), ?_⟩
       refine ((hypersurfaceAlgebra f).d.map_smul b _).trans ?_
       rw [hypersurfaceAlgebra_d_variable, smul_smul, hb, mul_one]
-    · have h : (hypersurfaceAlgebra f).d (b • hypersurfaceVariable f) = 0 := hx0
-      rw [map_smul, hypersurfaceAlgebra_d_variable, smul_smul] at h
-      have h' : f • b = f • 0 := by
-        rw [smul_zero, smul_eq_mul, mul_comm]
-        have := congrArg (TrivSqZeroExt.fst : DualNumber Q → Q) h
-        exact (mul_one _).symm.trans this
-      rw [hf h', zero_smul]
+    · rw [eq_zero_of_d_smul_hypersurfaceVariable hf hx0, zero_smul]
       exact ⟨0, zero_mem _, map_zero _⟩
 
 /-- The graded pieces of $\bigoplus_jU_j$ are free if the $U_j$ are. -/
@@ -148,7 +154,9 @@ theorem unitCokernel_eq_of_mem {n : ℤ} {x : (unitCokernel (hypersurfaceAlgebra
   · exact Or.inl (toUnitCokernel_smul_one a)
   · exact Or.inr ⟨rfl, b, map_smul _ _ _⟩
 
-instance free_unitCokernel_grading (n : ℤ) :
+/-- The homogeneous pieces of $\widetilde A=A/Q$ are free `Q`-modules, for
+$A=Q[y\mid\partial(y)=f]$. -/
+instance instFreeUnitCokernelGrading (n : ℤ) :
     Module.Free Q ((unitCokernel (hypersurfaceAlgebra f)).grading n) := by
   by_cases hn : n = -1
   · have h : (unitCokernel (hypersurfaceAlgebra f)).grading n = ⊤ := by
@@ -366,6 +374,30 @@ end Stages
 
 /-! ### The identification with the complex `G` -/
 
+section Exact
+
+/-- Exactness of a resolution is transported along isomorphisms of its terms which commute with the
+differentials and the augmentations. -/
+private theorem exact_of_linearEquiv {S M : Type*} [CommRing S] [AddCommGroup M] [Module S M]
+    {X Y : ℕ → Type*} [∀ n, AddCommGroup (X n)] [∀ n, Module S (X n)] [∀ n, AddCommGroup (Y n)]
+    [∀ n, Module S (Y n)] (e : ∀ n, X n ≃ₗ[S] Y n) {D : ∀ n, X (n + 1) →ₗ[S] X n}
+    {D' : ∀ n, Y (n + 1) →ₗ[S] Y n} (he : ∀ n x, e n (D n x) = D' n (e (n + 1) x))
+    {η : X 0 →ₗ[S] M} {η' : Y 0 →ₗ[S] M} (hη : ∀ x, η' (e 0 x) = η x)
+    (h : ∀ n, LinearMap.range (D (n + 1)) = LinearMap.ker (D n))
+    (h₀ : LinearMap.range (D 0) = LinearMap.ker η) (hs : Function.Surjective η) :
+    (∀ n, LinearMap.range (D' (n + 1)) = LinearMap.ker (D' n)) ∧
+      LinearMap.range (D' 0) = LinearMap.ker η' ∧ Function.Surjective η' := by
+  have hD (n : ℕ) : D' n ∘ₗ e (n + 1) = e n ∘ₗ D n := LinearMap.ext fun x ↦ (he n x).symm
+  refine ⟨fun n ↦ (LinearMap.exact_iff.1 <| Function.Exact.of_ladder_linearEquiv_of_exact
+      (hD (n + 1)) (hD n) (LinearMap.exact_iff.2 (h n).symm)).symm,
+    (LinearMap.exact_iff.1 <| Function.Exact.of_ladder_linearEquiv_of_exact
+      (e₃ := LinearEquiv.refl S M) (hD 0) (LinearMap.ext hη)
+      (LinearMap.exact_iff.2 h₀.symm)).symm, fun m ↦ ?_⟩
+  obtain ⟨x, hx⟩ := hs m
+  exact ⟨e 0 x, (hη x).trans hx⟩
+
+end Exact
+
 section Shamash
 
 open ChainComplex.Shamash
@@ -420,7 +452,7 @@ theorem reductionPi_moduleIncl (j : ℕ) (u : U j) :
     rw [DirectSum.lof_apply, Pi.single_eq_same]
   · have h : DirectSum.lof Q ℕ U j u i = 0 := DirectSum.of_eq_of_ne _ _ _ hi
     rw [h, Pi.single_eq_of_ne hi]
-    rfl
+    exact Submodule.Quotient.mk_zero _
 
 /-- The map $R\otimes_QU\to\prod_jU_j/fU_j$. -/
 noncomputable def tensorReduction :
@@ -519,7 +551,7 @@ theorem ofReduction_mem (p j : ℕ) (x : Reduction f U j) {n : ℕ} (h : n = 2 *
     ofReduction del sig hdd hss hds0 hds p j x ∈
       resolutionTerm (hypersurfaceAugmentation f) W n := by
   obtain ⟨u, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  refine dividedMk_mem W p _ ?_
+  refine (mem_resolutionTerm _ W).2 (dividedMk_mem W p _ ?_)
   have h' := moduleIncl_mem del sig hdd hss hds0 hds j u
   rwa [show -(j : ℤ) = -(n : ℤ) + 2 * p by lia] at h'
 
@@ -538,7 +570,7 @@ theorem resolutionTerm_le {n : ℕ} {S : Submodule Q F}
     (h : ∀ (p j : ℕ) (u : U j), n = 2 * p + j →
       dividedMk W p 1 (moduleIncl del sig hdd hss hds0 hds j u) ∈ S) :
     ∀ x ∈ resolutionTerm (hypersurfaceAugmentation f) W n, x ∈ S := by
-  refine fun x hx ↦ barGrading_le_of_dividedMk W (fun p w hw ↦ ?_) hx
+  refine fun x hx ↦ barGrading_le_of_dividedMk W (fun p w hw ↦ ?_) ((mem_resolutionTerm _ W).1 hx)
   obtain rfl | ⟨j, u, hj, rfl⟩ := exists_moduleIncl_eq del sig hdd hss hds0 hds hw
   · rw [map_zero]
     exact zero_mem _
@@ -786,37 +818,9 @@ theorem shamash_exact :
     (isQuasiIsomorphism_hypersurfaceAugmentation hf) _
     (isQuasiIsomorphism_hypersurfaceModuleHom del sig hdd hss hds0 hds ε hε hexact hexact₀ hsurj)
   let e := shamashEquiv del sig hdd hss hds0 hds
-  have he (n : ℕ) (g : ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) (n + 1)) :
-      e n (resolutionD _ W n ((e (n + 1)).symm g)) = ChainComplex.Shamash.d
-        (fun j ↦ reduceMap f (del j)) (fun j ↦ reduceMap f (sig j)) n g :=
-    (shamashEquiv_resolutionD del sig hdd hss hds0 hds n _).trans
-      (congrArg _ ((e (n + 1)).apply_symm_apply g))
-  have ha (g : ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) 0) :
-      resolutionAugmentation (hypersurfaceModuleHom del sig hdd hss hds0 hds ε hε)
-          ((e 0).symm g).1 =
-        augmentation (descend (smul_eq_zero_of_module_quotient (f := f) (M := M)) ε) g :=
-    (augmentation_shamashEquiv del sig hdd hss hds0 hds ε hε _).symm.trans
-      (congrArg _ ((e 0).apply_symm_apply g))
-  have hrange (n : ℕ) (g : ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) n)
-      (hg : (e n).symm g ∈ LinearMap.range (resolutionD _ W n)) :
-      g ∈ LinearMap.range (ChainComplex.Shamash.d (fun j ↦ reduceMap f (del j))
-        (fun j ↦ reduceMap f (sig j)) n) := by
-    obtain ⟨x, hx⟩ := hg
-    exact ⟨e (n + 1) x, by
-      rw [← he, LinearEquiv.symm_apply_apply, hx, LinearEquiv.apply_symm_apply]⟩
-  refine ⟨fun n ↦ Module.Free.of_equiv (e n), fun n ↦ le_antisymm ?_ fun g hg ↦ ?_,
-    le_antisymm ?_ fun g hg ↦ ?_, fun m ↦ ?_⟩
-  · rintro _ ⟨g, rfl⟩
-    rw [LinearMap.mem_ker, ← he, ← he, LinearEquiv.symm_apply_apply]
-    exact (congrArg (e n) (h2 n |>.le ⟨_, rfl⟩)).trans (map_zero _)
-  · refine hrange _ g ((h2 n).ge ((e n).injective ?_))
-    exact (he n g).trans (hg.trans (map_zero _).symm)
-  · rintro _ ⟨g, rfl⟩
-    rw [LinearMap.mem_ker, ← he, ← ha, LinearEquiv.symm_apply_apply]
-    exact h3.le ⟨_, rfl⟩
-  · exact hrange 0 g (h3.ge ((ha g).trans hg))
-  · obtain ⟨x, hx⟩ := h4 m
-    exact ⟨e 0 x, by rw [← ha, LinearEquiv.symm_apply_apply]; exact hx⟩
+  exact ⟨fun n ↦ Module.Free.of_equiv (e n), exact_of_linearEquiv e
+    (shamashEquiv_resolutionD del sig hdd hss hds0 hds)
+    (augmentation_shamashEquiv del sig hdd hss hds0 hds ε hε) h2 h3 h4⟩
 
 end Shamash
 

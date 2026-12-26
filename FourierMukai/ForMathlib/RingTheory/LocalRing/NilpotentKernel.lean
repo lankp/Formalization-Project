@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.LocalRing.RingHom.Basic
-import Mathlib.RingTheory.Nilpotent.Basic
+module
+
+public import Mathlib.RingTheory.LocalRing.RingHom.Basic
+public import Mathlib.RingTheory.Nilpotent.Basic
 
 /-!
 # Surjections with nil kernel onto local rings
@@ -17,6 +19,8 @@ elements, then `f` is local, and `R` is local if `S` is.
 * `RingHom.isLocalHom_of_ker_nil`: such a homomorphism is local.
 * `IsLocalRing.of_surjective_of_ker_nil`: the ring `R` is local if `S` is.
 -/
+
+public section
 
 variable {R S : Type*} [CommRing R] [CommRing S] {f : R →+* S}
 

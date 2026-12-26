@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Statements.Notions
+module
+
+public import FourierMukai.Statements.Notions
 
 /-!
 # GL26's headline results over algebraic spaces
@@ -16,7 +18,8 @@ vocabulary and lists them.
 * `FourierMukai/Statements/Notions.lean`: the vocabulary (Noetherian, proper, flat, finite type,
   quasi-affine; `|X|`, closed points, representatives; the cube of Setup 2.20, `L(t')^*K`,
   `Φ_{L(t')^*K}`; "fully faithful / an equivalence on `D_qc`, `D^b_coh`"; `fm(K)`, `FM(K)`).
-* `FourierMukaiExamples/Openness/Setup.lean`: the hypotheses can be satisfied together.
+* `FourierMukaiExamples/Openness/Setup.lean`: the hypotheses of Setup 2.20 and on the kernel can be
+  satisfied together.
 
 ## The results
 
@@ -48,9 +51,9 @@ vocabulary and lists them.
 * "pseudocoherent": `IsPseudoCoherent` (Stacks 08FT); `D^b_coh`: `DbCoh`.
 * A "resp." statement is stated once for `equiv : Bool` (`FFOrEquivOn`): `false` reads
   "fully faithful", `true` reads "an equivalence".
-* The Noetherian hypotheses take `hZ : B.Contains (⊤_ Scheme)` (see `Notions.lean`; always
-  satisfied, AxiomMath's `BigFppfSite.contains_terminal`).
 * Hypotheses and conclusions are read through the conventions of `Notions.lean` (AxiomMath's model
   of `|X|` and of its representatives; "on `D_qc`" and "on `D^b_coh`" as restriction to full
   subcategories).
 -/
+
+public section

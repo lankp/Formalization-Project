@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.GlobalDerivedHomLinear
-import StacksFrontier.AlgebraicGeometry.DerivedGlobalSectionsLinear
+module
+
+public import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.GlobalDerivedHomLinear
+public import StacksFrontier.AlgebraicGeometry.DerivedGlobalSectionsLinear
 
 /-!
 # The cohomology of the derived sheaf hom over a base ring
@@ -49,6 +51,8 @@ functors.  On a ringed site a scalar $a \in A$ acts on $D(\mathcal O)$ as the ce
 * [Stacks, Tags 0B6A, 0B6E, 07A5]
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.Cohomology.Localization (sectionsOverObject)
 open Stacks.Cohomology.ModuleSections (derivedModuleGlobalSections derivedModuleGlobalSectionsUnit)
@@ -69,7 +73,8 @@ variable (Y : RingedSite.{u, u, u}) {T : Y.C} (hT : IsTerminal T)
   {A : Type u} [CommRing A] (φ : A →+* (ringSheaf Y.O).obj.obj (op T))
 
 /-- The sections over an object $T$ of a ringed site of a sheaf of modules, as an $A$-module
-through a homomorphism $\varphi : A \to \Gamma(T, \mathcal O)$. -/
+through a homomorphism $\varphi : A \to \Gamma(T, \mathcal O)$.  An abbreviation, so that the
+additivity of evaluation and of restriction of scalars applies. -/
 abbrev sectionsOverRing : SheafOfModules.{u} (ringSheaf Y.O) ⥤ ModuleCat.{u} A :=
   SheafOfModules.evaluation (ringSheaf Y.O) (op T) ⋙ ModuleCat.restrictScalars φ
 

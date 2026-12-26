@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ComponentSubring
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.FiniteTateTower
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.ComponentSubring
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.FiniteTateTower
 
 /-!
 # The subring of the elements whose boundaries are killed by an algebra map
@@ -31,6 +33,8 @@ a coefficient algebra of degree $0$, the variables and their divided powers.
 
 differential graded algebra, divided power variable, augmentation
 -/
+
+@[expose] public section
 
 namespace DividedPowers.TateResolution
 

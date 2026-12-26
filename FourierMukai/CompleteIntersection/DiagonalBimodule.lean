@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
-import FourierMukai.ForMathlib.RingTheory.TensorProduct.DiagonalIdeal
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Mathlib.RingTheory.TensorProduct.Maps
-import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
-import StacksFrontier.Homology.Tor.DerivedExtensionScalars
-import StacksFrontier.Homology.Tor.DerivedTensor
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
+public import FourierMukai.ForMathlib.RingTheory.TensorProduct.DiagonalIdeal
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.RingTheory.TensorProduct.Maps
+public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalars
+public import StacksFrontier.Homology.Tor.DerivedTensor
 
 /-!
 # The diagonal bimodule and the tensor product over the right action
@@ -43,6 +45,8 @@ and the derived extension of scalars are AxiomMath's
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -3,25 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.BaseChange
-import FourierMukai.Mates.Qcqs
-import FourierMukai.Mates.TorConverse
-import FourierMukai.Reflexivity.Basic
-import FourierMukai.BaseChange.MorphismOfAdjoints
-import FourierMukai.Mates.TorIndependentOfFlat
-import FourierMukai.Perfectness.FibreBounds
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import StacksFrontier.AlgebraicGeometry.Perfect.TorIndependence
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLeftTExact
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineTorAmplitude
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
-import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTorObj
+module
+
+public import FourierMukai.Mates.BaseChange
+public import FourierMukai.Mates.Qcqs
+public import FourierMukai.Mates.TorConverse
+public import FourierMukai.Reflexivity.Basic
+public import FourierMukai.BaseChange.MorphismOfAdjoints
+public import FourierMukai.Mates.TorIndependentOfFlat
+public import FourierMukai.Perfectness.FibreBounds
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import StacksFrontier.AlgebraicGeometry.Perfect.TorIndependence
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLeftTExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPushforward
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineTorAmplitude
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTorObj
 
 /-!
 # GL26 Lemma 7.20, (1) ⟹ (3), the affine case
@@ -31,13 +33,16 @@ Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-indepen
 `U₀ ⟶ W₀ ⟵ V₀` with rings `A ⟵ R ⟶ C` and a fibered square `X' ⟶ U, X' ⟶ V` over `W` of represented
 spaces, if `θ` is invertible at `𝒪_U` then `Tor_i^R(A, C) = 0` for `i > 0`.
 
+## Main definitions
+
+* `pushedRing`: `Γ(U₀, 𝒪)` as a `Γ(W₀, 𝒪)`-module, placed in degree `0`.
+* `pushStructureIso`: `R(uw)_*𝒪_U ≅ Φ_R(A[0])`.
+
 ## Main results
 
 * `torIndependent_of_isZero_homology`: Tor independence from the cohomology of a derived base
   change..
 * `torIndependent_congr`: `Algebra.TorIndependent` along equal structure maps.
-* `pushedRing`: `Γ(U₀, 𝒪)` as a `Γ(W₀, 𝒪)`-module, placed in degree `0`.
-* `pushStructureIso`: `R(uw)_*𝒪_U ≅ Φ_R(A[0])`.
 * `appLE_top_top`: The ring map `Γ(W₀) ⟶ Γ(U₀)` of the statement (`appLE ⊤ ⊤`) is `appTop`.
 * `theta_source_eq`: The source of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`.
 * `theta_target_eq`: The target of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`.
@@ -45,7 +50,9 @@ spaces, if `θ` is invertible at `𝒪_U` then `Tor_i^R(A, C) = 0` for `i > 0`.
 * `torIndependent_of_thetaIsoAtStructure`: The affine case of Lemma 7.20, (1) ⟹ (3)
   (`lem:characterize_tor-independence`; Lipman, Lemma 3.10.3.1).
 
-## Proof (Lipman's)
+## Implementation notes
+
+### Proof
 
 1. The source: `R(uw)_*𝒪_U ≅ Φ_R(A[0])` (`pushStructureIso`: the affine pushforward, AxiomMath's
    `isIso_representedAffineTransportUnit`, `representedAffineDerivedAssociatedSingleUnitIso`), and
@@ -59,9 +66,14 @@ spaces, if `θ` is invertible at `𝒪_U` then `Tor_i^R(A, C) = 0` for `i > 0`.
    (`Algebra.TorIndependent.symm`, Stacks 00M3): `torIndependent_of_isZero_homology`.
 
 The algebras of the statement are given by `appLE ⊤ ⊤`, which is `appTop` (`appLE_top_top`).
+
+## References
+
+* [GL26] Lemma 7.20.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 00M3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -93,7 +105,7 @@ theorem torIndependent_of_isZero_homology {R A C : Type u} [CommRing R] [CommRin
     Algebra.TorIndependent R A C := by
   let _ := a.toAlgebra
   let _ := c.toAlgebra
-  refine Algebra.TorIndependent.symm fun p hp => ?_
+  refine Algebra.TorIndependent.symm fun p hp ↦ ?_
   have e := (RingTheory.TorIndependence.derivedExtensionSingleIsoTor (R := R) (R' := C) p).app
     (ModuleCat.of R A)
   exact ((ModuleCat.restrictScalars.{u, u, u} (algebraMap R C)).map_isZero (h p hp)).of_iso e.symm
@@ -121,7 +133,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U₀ W₀ :
       U₀)]
 
 /-- `Γ(U₀, 𝒪)` as a `Γ(W₀, 𝒪)`-module, placed in degree `0`. -/
-abbrev pushedRing (uw : U₀ ⟶ W₀) : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S
+def pushedRing (uw : U₀ ⟶ W₀) : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S
     hS).obj W₀, ⊤)) :=
   (DerivedCategory.singleFunctor _ 0).obj ((ModuleCat.restrictScalars.{u, u, u}
     (representedAffineCommRingCatHom B S hS uw).hom).obj
@@ -169,38 +181,42 @@ theorem appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) : f.appLE ⊤ ⊤ le_top 
   rfl
 
 /-- The source of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`. -/
-theorem theta_source_eq (hZ : B.Contains (⊤_ Scheme.{u})) {U₀ V₀ W₀ : BigFppfOver B S hS}
+theorem theta_source_eq {U₀ V₀ W₀ : BigFppfOver B S hS}
     (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
-    (hU : IsQcqs hZ (Space.representedSpace U₀))
-    (hV : IsQcqs hZ (Space.representedSpace V₀))
-    (hW : IsQcqs hZ (Space.representedSpace W₀)) :
+    (hU : IsQcqs (Space.representedSpace U₀))
+    (hV : IsQcqs (Space.representedSpace V₀))
+    (hW : IsQcqs (Space.representedSpace W₀)) :
     (ObjectProperty.ι _).obj
-      (((dqcPullPushData hZ).push
+      ((dqcPullPushData.push
         (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map uw)) :
-          (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶ ⟨Space.representedSpace W₀,
+          (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS) ⟶ ⟨Space.representedSpace W₀,
               hW⟩) ⋙
-        (dqcPullPushData hZ).pull
+        dqcPullPushData.pull
         (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map vw)) :
-          (⟨Space.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶ ⟨Space.representedSpace W₀,
+          (⟨Space.representedSpace V₀, hV⟩ : Sp B S hS) ⟶ ⟨Space.representedSpace W₀,
               hW⟩)).obj
-        (structureQc hZ _)) =
+        (structureQc _)) =
     (AlgebraicSpace.pull (representedSpaceMap B S hS vw)).obj
       ((AlgebraicSpace.push (representedSpaceMap B S hS uw)).obj
         ((DerivedCategory.singleFunctor _ 0).obj
-          (structureModule ⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩))) := rfl
+          (structureModule ⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩))) :=
+  congrArg (fun E ↦ (AlgebraicSpace.pull (representedSpaceMap B S hS vw)).obj
+    ((AlgebraicSpace.push (representedSpaceMap B S hS uw)).obj E)) (structureQc_obj _)
 
 /-- The target of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`. -/
-theorem theta_target_eq (hZ : B.Contains (⊤_ Scheme.{u})) {U₀ V₀ : BigFppfOver B S hS}
-    (hU : IsQcqs hZ (Space.representedSpace U₀))
-    (hV : IsQcqs hZ (Space.representedSpace V₀)) {X' : Sp B S hS hZ}
+theorem theta_target_eq {U₀ V₀ : BigFppfOver B S hS}
+    (hU : IsQcqs (Space.representedSpace U₀))
+    (hV : IsQcqs (Space.representedSpace V₀)) {X' : Sp B S hS}
     (p' : X' ⟶ ⟨Space.representedSpace V₀, hV⟩)
     (q' : X' ⟶ ⟨Space.representedSpace U₀, hU⟩) :
     (ObjectProperty.ι _).obj
-        (((dqcPullPushData hZ).pull q' ⋙
-          (dqcPullPushData hZ).push p').obj
-            (structureQc hZ _)) =
+        ((dqcPullPushData.pull q' ⋙
+          dqcPullPushData.push p').obj
+            (structureQc _)) =
       (AlgebraicSpace.push p'.hom).obj ((AlgebraicSpace.pull q'.hom).obj
-        (IntegralTransform.structureObj _)) := rfl
+        (IntegralTransform.structureObj _)) :=
+  congrArg (fun E ↦ (AlgebraicSpace.push p'.hom).obj ((AlgebraicSpace.pull q'.hom).obj E))
+    (structureQc_obj _)
 
 /-- **The geometric step of the affine case** (Lipman, Lemma 3.10.3.1): if the source and the
 target of `θ` at `𝒪_U` are isomorphic, then `Hⁱ(A[0] ⊗ᴸ_R C) = 0` for `i < 0`.  The target
@@ -242,7 +258,7 @@ theorem isZero_homology_of_iso {U₀ V₀ W₀ : BigFppfOver B S hS}
     ((representedAffineDerivedBaseChangeIso B S hS vw).app (pushedRing uw)).symm ≪≫
       (AlgebraicSpace.pull (representedSpaceMap B S hS vw)).mapIso (pushStructureIso uw)
   have hge := DerivedCategory.TStructure.t.isGE_of_iso (e₂ ≪≫ e).symm 0
-  have hz := DerivedCategory.isZero_of_isGE _ 0 (-(i : ℤ)) (by omega) (hX := hge)
+  have hz := DerivedCategory.isZero_of_isGE _ 0 (-(i : ℤ)) (by lia) (hX := hge)
   have e₄ := ((representedAffineAssociated B S hS V₀).mapDerivedCategoryHomologyIso
     (-(i : ℤ))).app ((totalDerivedExtensionScalars.{u, u, u}
         (representedAffineCommRingCatHom B S hS vw).hom).functor.obj (pushedRing uw))
@@ -251,24 +267,24 @@ theorem isZero_homology_of_iso {U₀ V₀ W₀ : BigFppfOver B S hS}
 /-- **The affine case of Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`; Lipman, Lemma
 3.10.3.1).  If `θ` is invertible at `𝒪_U`, then `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for `i > 0`
 (`isZero_homology_of_iso`, `torIndependent_of_isZero_homology`). -/
-theorem torIndependent_of_thetaIsoAtStructure (hZ : B.Contains (⊤_ Scheme.{u})) :
+theorem torIndependent_of_thetaIsoAtStructure :
     ∀ {U₀ V₀ W₀ : BigFppfOver B S hS}
       [IsAffine ((BigFppfOver.toScheme B S hS).obj W₀)]
       [IsAffine ((BigFppfOver.toScheme B S hS).obj U₀)]
       [IsAffine ((BigFppfOver.toScheme B S hS).obj V₀)]
       (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
-      (hU : IsQcqs hZ (Space.representedSpace U₀))
-      (hV : IsQcqs hZ (Space.representedSpace V₀))
-      (hW : IsQcqs hZ (Space.representedSpace W₀))
-      (pu : (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶
+      (hU : IsQcqs (Space.representedSpace U₀))
+      (hV : IsQcqs (Space.representedSpace V₀))
+      (hW : IsQcqs (Space.representedSpace W₀))
+      (pu : (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS) ⟶
         ⟨Space.representedSpace W₀, hW⟩)
-      (qv : (⟨Space.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶
+      (qv : (⟨Space.representedSpace V₀, hV⟩ : Sp B S hS) ⟶
         ⟨Space.representedSpace W₀, hW⟩)
-      (_hpu : pu.hom.hom = yoneda.map uw) (_hqv : qv.hom.hom = yoneda.map vw) {X' : Sp B S hS hZ}
+      (_hpu : pu.hom.hom = yoneda.map uw) (_hqv : qv.hom.hom = yoneda.map vw) {X' : Sp B S hS}
       (p' : X' ⟶ ⟨Space.representedSpace V₀, hV⟩)
       (q' : X' ⟶ ⟨Space.representedSpace U₀, hU⟩)
       (sq : IsPullback q'.hom p'.hom pu.hom qv.hom),
-      ThetaIsoAtStructure hZ sq →
+      ThetaIsoAtStructure sq →
       letI : Algebra Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
           Γ((BigFppfOver.toScheme B S hS).obj U₀, ⊤) :=
         (((BigFppfOver.toScheme B S hS).map uw).appLE ⊤ ⊤ le_top).hom.toAlgebra
@@ -282,8 +298,8 @@ theorem torIndependent_of_thetaIsoAtStructure (hZ : B.Contains (⊤_ Scheme.{u})
     ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ hpu)
   obtain rfl : qv = ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map vw)) :=
     ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ hqv)
-  have e := eqToIso (theta_source_eq hZ uw vw hU hV hW).symm ≪≫
-    (ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ hθ) ≪≫ eqToIso (theta_target_eq hZ hU hV p' q')
+  have e := eqToIso (theta_source_eq uw vw hU hV hW).symm ≪≫
+    (ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ hθ) ≪≫ eqToIso (theta_target_eq hU hV p' q')
   have h := torIndependent_of_isZero_homology (representedAffineCommRingCatHom B S hS uw).hom
     (representedAffineCommRingCatHom B S hS vw).hom
     (isZero_homology_of_iso uw vw p'.hom q'.hom e)

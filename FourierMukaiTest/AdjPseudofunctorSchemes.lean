@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.AdjPseudofunctor
-import Mathlib.AlgebraicGeometry.Modules.Sheaf
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjPseudofunctor
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
 # Non-vacuity: the adjoint pair of pseudofunctors of sheaves of modules on schemes
@@ -20,6 +22,8 @@ identities.
 
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
+
+public section
 
 open AlgebraicGeometry CategoryTheory FourierMukai.CategoricalPreliminaries
 

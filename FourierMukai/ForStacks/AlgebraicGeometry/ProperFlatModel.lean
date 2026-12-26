@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardPrincipal.GenericFibre
-import StacksFrontier.AlgebraicGeometry.Curves.NodeStalkCharacterization
-import StacksFrontier.AlgebraicGeometry.CurveLocalRing.Basic
-import StacksFrontier.AlgebraicGeometry.Flatness.FlatteningFunctor.NonFlatLocusFibreDimension
-import StacksFrontier.AlgebraicGeometry.HQuasiProjectiveDimensionOne.Basic
-import StacksFrontier.AlgebraicGeometry.Morphisms.Dominant.IntegralSchemes
-import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteType.DimensionDominant
-import StacksFrontier.AlgebraicGeometry.Morphisms.Flat.SchemeTheoreticImage
-import StacksFrontier.AlgebraicGeometry.ProjectiveSpaceBaseChange.Basic
-import StacksFrontier.AlgebraicGeometry.Properties.RegularCharacterization
-import StacksFrontier.AlgebraicGeometry.Pullback.StalkFromSpecStalk
-import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Variety
+module
+
+public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardPrincipal.GenericFibre
+public import StacksFrontier.AlgebraicGeometry.Curves.NodeStalkCharacterization
+public import StacksFrontier.AlgebraicGeometry.CurveLocalRing.Basic
+public import StacksFrontier.AlgebraicGeometry.Flatness.FlatteningFunctor.NonFlatLocusFibreDimension
+public import StacksFrontier.AlgebraicGeometry.HQuasiProjectiveDimensionOne.Basic
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Dominant.IntegralSchemes
+public import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteType.DimensionDominant
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Flat.SchemeTheoreticImage
+public import StacksFrontier.AlgebraicGeometry.ProjectiveSpaceBaseChange.Basic
+public import StacksFrontier.AlgebraicGeometry.Properties.RegularCharacterization
+public import StacksFrontier.AlgebraicGeometry.Pullback.StalkFromSpecStalk
+public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Variety
 
 /-!
 # Proper flat models of curves
@@ -38,7 +40,7 @@ flat `S`-scheme with generic fibre `C`.
 * [Stacks Project, Tags 02JX, 081I, 0A26]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.HQuasiProjectiveDimensionOne

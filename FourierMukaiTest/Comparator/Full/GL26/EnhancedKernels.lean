@@ -39,7 +39,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **Example-Claim C.4**, the kernel `K`, by
 `FourierMukai.IntegralTransform.perf_isRelativelyPerfect_diagSum`. -/
@@ -67,7 +66,7 @@ theorem cmp_ex_unit_right_adjoint_kernel {k : Type u} [Field k] {hk : B.Contains
     [Smooth (Y := Spec (.of k)) ((BigFppfOver.toScheme B S hS).map π)]
     [IsCurve k (X := (BigFppfOver.toScheme B S hS).obj X) ((BigFppfOver.toScheme B S hS).map π)] :
     letI f := schemeSpaceMap (hS := hS) π
-    ∃ (hp : IsQcqsHom hZ (pullback.snd f f)) (hK : Dqc _ (diagSumKernel f 1))
+    ∃ (hp : IsQcqsHom (pullback.snd f f)) (hK : Dqc _ (diagSumKernel f 1))
       (hKr : Dqc _ (diagSumKernel f (-1))),
       ∀ {Q : D B S hS (Limits.pullback f f) ⥤ (Dqc (Limits.pullback f f)).FullSubcategory}
         (adj : (Dqc (Limits.pullback f f)).ι ⊣ Q),
@@ -75,11 +74,11 @@ theorem cmp_ex_unit_right_adjoint_kernel {k : Type u} [Field k] {hk : B.Contains
   have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
     inferInstanceAs (IsNoetherian (Spec (.of k)))
   obtain ⟨hf, -⟩ := exists_natTrans_shift_one_ne_of_isCurve (hS := hS) π
-  have hN := isNoetherian_yoneda_of_isNoetherian (hZ := hZ)
+  have hN := isNoetherian_yoneda_of_isNoetherian
     (AlgebraicSpace.fieldObject hS hk σ)
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hN hf
-  exact ⟨BaseChange.isQcqsHom_snd hZ _ _ hY
-      (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY (BaseChange.isProperHom_snd hf)) hf,
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom _ hN hf
+  exact ⟨BaseChange.isQcqsHom_snd _ _ hY
+      (BaseChange.isNoetherianSpace_of_isProperHom _ hY (BaseChange.isProperHom_snd hf)) hf,
     (BaseChange.diagSumQc hf 1).property, (BaseChange.diagSumQc hf (-1)).property,
     fun adj ↦ ⟨BaseChange.rightAdjointKernelDiagSumIso hN hf _ adj 1⟩⟩
 

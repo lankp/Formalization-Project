@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorShift
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorShift
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorChange
 
 /-!
 # Change of rings for the tensor product over the right action
@@ -25,6 +27,8 @@ and compatible with shifts ([Lan26l, proof of Lemma 4.6]).  On the left `P` is r
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.6.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

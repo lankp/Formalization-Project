@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.Points.StalkSpecialization
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Sober
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Specializations
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.VeryReasonableImpliesReasonable
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ZariskiLocallyQuasiSeparatedVeryReasonable
-import StacksFrontier.AlgebraicGeometry.Spaces.GenericPointsFiniteComponents
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactPointSpace
-import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.Points.StalkSpecialization
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Sober
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Specializations
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.VeryReasonableImpliesReasonable
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ZariskiLocallyQuasiSeparatedVeryReasonable
+public import StacksFrontier.AlgebraicGeometry.Spaces.GenericPointsFiniteComponents
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactPointSpace
+public import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
 
 /-!
 # The regular locus of an algebraic space
@@ -48,12 +50,13 @@ two readings agree.
   0AH9.
 -/
 
+public section
+
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
 namespace FourierMukai.AlgebraicSpace
-
 
 attribute [local instance] pointTopology
 
@@ -64,12 +67,14 @@ reasonable, reasonable and decent (AxiomMath's
 `AlgebraicGeometry.Space.isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated`,
 `AlgebraicGeometry.Space.isReasonableSpace_of_isVeryReasonableSpace` and
 `AlgebraicGeometry.Space.isDecentSpace_of_isReasonableSpace`). -/
-theorem isDecentSpace_of_isNoetherianSpace {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) : IsDecentSpace B S hS X.1 :=
+theorem isDecentSpace_of_isNoetherianSpace
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) : IsDecentSpace B S hS X.1 :=
   isDecentSpace_of_isReasonableSpace B S hS X.2
     (isReasonableSpace_of_isVeryReasonableSpace B S hS X.1 X.2
-      (isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated B S hS hZ X.1 X.2
-        (isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated B S hS X.1 hZ
+      (isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated B S hS B.contains_terminal
+        X.1 X.2
+        (isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated B S hS X.1
+          B.contains_terminal
           X.2 hX.2.1)))
 
 /-- **Remark 5.5** (`rmk:regular_locus_generalization`).  The locus of points of a decent
@@ -132,8 +137,8 @@ theorem isRegularSpace_iff_forall_isRegularAt {X : AlgebraicSpaces B S hS}
 when it is regular at each closed point of `|X|`: every point specializes to a closed point
 (`|X|` is quasi-compact and Kolmogorov, Stacks 03K6 and 005E), and regularity passes to
 generalizations (`isRegularAt_of_specializes`). -/
-theorem isRegularSpace_iff_forall_isClosedPt {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
+theorem isRegularSpace_iff_forall_isClosedPt
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) :
     IsRegularSpace X ↔ ∀ p : Pts X, IsClosedPt p → IsRegularAt B S hS X.1 p := by
   rw [isRegularSpace_iff_forall_isRegularAt hX.2.2]
   refine ⟨fun h p _ ↦ h p, fun h x ↦ ?_⟩

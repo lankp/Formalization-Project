@@ -3,13 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologyBounded
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologyBounded
 
 /-!
 # Bounded homology of the stages of a resolution with finitely many variables
 
-Let $P\langle X\rangle$ be a resolution of the residue field of the Noetherian local ring `P` with
-minimal complex of Γ-indecomposables and finitely many variables.  Then every differential graded
+Let $P\langle X\rangle$ be a resolution of the residue field of the Noetherian local ring `P`, with
+finitely many variables, which is minimal: $\partial P\langle X\rangle\subseteq
+\mathfrak mP\langle X\rangle$.  Then every differential graded
 subalgebra $P\langle V\rangle$ on a set `V` of variables containing those of degree one has bounded
 homology.
 
@@ -26,6 +29,8 @@ homology.
 Tate resolution, homology, divided powers
 -/
 
+public section
+
 universe u v w
 open IsLocalRing
 
@@ -36,6 +41,14 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [CommRing P] [IsLoc
   [IsStrictlyGradedComm 𝒜] {γ : DividedPowerStructure 𝒜} {ι : P →ₐ[R] A}
   (G : GradedDividedPowerPolynomial 𝒜 γ ι) (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d]
   [IsCompatibleWithDifferential γ d]
+
+omit [IsLocalRing P] [IsDifferentialGradedAlgebra 𝒜 d] [IsCompatibleWithDifferential γ d] in
+private theorem exists_d_eq_of_mem_stageGrade_univ [Fintype G.Variable]
+    (hexact : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → d a = 0 → ∃ b ∈ 𝒜 (m + 1), d b = a)
+    {m : ℕ} (hm : 0 < m) {a : A} (ha : a ∈ G.stageGrade Finset.univ m) (hda : d a = 0) :
+    ∃ b ∈ G.stageGrade Finset.univ (m + 1), d b = a := by
+  obtain ⟨b, hb, hdb⟩ := hexact m a hm ha.1 hda
+  exact ⟨b, ⟨hb, G.mem_stage_of_mem hb fun i _ ↦ Finset.mem_univ i⟩, hdb⟩
 
 /-- Let $P\langle X\rangle$ be a resolution of the residue field of the Noetherian local ring `P`
 which is minimal and has finitely many variables, and let `V` be a set of
@@ -64,9 +77,7 @@ theorem exists_forall_exact_stage_of_finite [IsNoetherianRing P] [Finite G.Varia
   | zero =>
     intro W _ hW _
     obtain rfl : W = Finset.univ := by simpa using hW
-    refine ⟨0, fun m hm a ha hda ↦ ?_⟩
-    obtain ⟨b, hb, hdb⟩ := hexact m a hm ha.1 hda
-    exact ⟨b, ⟨hb, G.mem_stage_of_mem hb fun i _ ↦ Finset.mem_univ i⟩, hdb⟩
+    exact ⟨0, fun m hm a ha hda ↦ G.exists_d_eq_of_mem_stageGrade_univ d hexact hm ha hda⟩
   | succ n ih =>
     intro W hVW hW hclosed
     obtain ⟨j, hj, hjmin⟩ := Finset.exists_min_image Wᶜ G.varDegree

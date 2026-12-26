@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DerivedPushforwardStructureSheaf
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.PushforwardRestrict
-import FourierMukai.ForStacks.Homology.HomComplex.Single
-import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.SquareZeroExtensionDerivedHom
-import StacksFrontier.AlgebraicGeometry.RegularSequence.ExtVanishingImmersion
+module
+
+public import FourierMukai.CompleteIntersection.DerivedPushforwardStructureSheaf
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.PushforwardRestrict
+public import FourierMukai.ForStacks.Homology.HomComplex.Single
+public import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.SquareZeroExtensionDerivedHom
+public import StacksFrontier.AlgebraicGeometry.RegularSequence.ExtVanishingImmersion
 
 /-!
 # The skyscraper sheaf at a closed point
@@ -49,6 +51,8 @@ exact restriction functor.
 * [Lan26l], Lemma 3.1 (`lem:skyscraper`)
 * [Stacks, Tags 0G9R, 087T, 01I9, 06Z0]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 

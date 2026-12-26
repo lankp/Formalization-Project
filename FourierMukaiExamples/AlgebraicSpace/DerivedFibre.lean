@@ -12,6 +12,23 @@ import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
 The structure sheaf of a Noetherian algebraic space satisfies the hypotheses of [GL26, Lemma 2.9],
 which computes the support by derived fibres; and the derived fibre of a Noetherian ring `R`, as a
 complex in degree zero, is nonzero at every prime.
+
+## Main results
+
+* `FourierMukai.Examples.nonVacuity_supp_eq_derivedFibreSupport`: non-vacuity of Lemma 2.9
+  (`lem:support_is_cohomological_for_finite_type_cohomology`): on every Noetherian algebraic space
+  `X`, the structure sheaf `𝒪_X[0]` satisfies the hypotheses of `supp_eq_derivedFibreSupport`: it
+  lies in `D_qc(X)`, and its cohomology sheaves (`𝒪_X` in degree `0`, `0` elsewhere) are coherent
+  (Stacks 07UB, AxiomMath's `isCoherent_structureSheaf`).
+* `FourierMukai.Examples.not_isZero_extendScalars_single_self`: non-vacuity: `FGHomology` holds
+  for `R[0]` (`fgHomology_single_self`), and `isZero_extendScalars_residueField_iff` has content:
+  over every Noetherian ring and at every prime the derived fibre of `R[0]` is nonzero, as it must
+  be (`1` is not killed by an element outside `𝔭`).
+
+## References
+
+* [GL26] Lemma 2.9.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 07UB.
 -/
 
 universe u
@@ -39,17 +56,17 @@ in degree `0`,
 `0` elsewhere) are coherent (Stacks 07UB, AxiomMath's `isCoherent_structureSheaf`).  A Noetherian
 algebraic space exists: the base space of an affine Noetherian `S`
 (`FourierMukai.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`). -/
-theorem nonVacuity_supp_eq_derivedFibreSupport {hZ : B.Contains (⊤_ Scheme.{u})} (X :
+theorem nonVacuity_supp_eq_derivedFibreSupport (X :
     AlgebraicSpaces B S hS)
-    (hN : FourierMukai.AlgebraicSpace.IsNoetherianSpace hZ X) :
+    (hN : FourierMukai.AlgebraicSpace.IsNoetherianSpace X) :
     Dqc X (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X).obj ∧
       ∀ j : ℤ, coh X ((DerivedCategory.homologyFunctor
         (Space.Modules.{u, u} B S hS X.1 X.2) j).obj
           (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X).obj) := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
   let O := FourierMukai.RelativelyQuasiPerfect.structureSheafQc X
-  refine ⟨O.property, fun n => ⟨O.property n, ?_⟩⟩
+  refine ⟨O.property, fun n ↦ ⟨O.property n, ?_⟩⟩
   by_cases hn : n = 0
   · subst hn
     have hU := (isCoherent_structureSheaf B S hS X.1 X.2).toIsCoherentOnSite
@@ -75,16 +92,17 @@ variable {R : Type u} [CommRing R]
 
 open CochainComplex.DerivedExtensionScalars
 
-/-- **Non-vacuity** (CLAUDE.md, verification step 5): `FGHomology` holds for `R[0]`
-(`fgHomology_single_self`), and `isZero_extendScalars_residueField_iff` has content: over every
-Noetherian ring and at every prime the derived fibre of `R[0]` is nonzero, as it must be (`1` is
-not killed by an element outside `𝔭`). -/
+/-- **Non-vacuity**: `FGHomology` holds for `R[0]` (`fgHomology_single_self`), and
+`isZero_extendScalars_residueField_iff` has content: over every Noetherian ring and at every prime
+the derived fibre of `R[0]` is nonzero, as it must be (`1` is not killed by an element outside `𝔭`).
+-/
 theorem not_isZero_extendScalars_single_self [IsNoetherianRing R] (p : Ideal R) [p.IsPrime] :
     ¬ IsZero ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R p.ResidueField)).functor.obj
       ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R))) := by
   rw [isZero_extendScalars_residueField_iff p fgHomology_single_self]
   intro h
-  let e : H 0 ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅
+  let e : (DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0).obj
+    ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅
       ModuleCat.of R R :=
     (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) 0).app
       (ModuleCat.of R R)

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariableDatum
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularCycleSequenceDefs
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.EvenVariableDatum
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.RegularCycleSequenceDefs
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StrictCommDGAlgebra
 
 /-!
 # Divided power variables over an algebra without divided powers
@@ -38,6 +40,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 divided power variable, differential graded algebra
 -/
 
+@[expose] public section
+
 namespace DividedPowers.TateResolution
 
 universe u v
@@ -48,7 +52,8 @@ namespace StrictCommDGAlgebra
 
 variable {R : Type u} [CommRing R]
 
-/-- The cycles of degree `m`. -/
+/-- The cycles of degree `m`.  An abbreviation, so that the statements about `homogeneousCycles`
+apply to it as they stand. -/
 abbrev cycles (B : StrictCommDGAlgebra.{u, v} R) (m : ℕ) : Submodule R B.carrier :=
   homogeneousCycles B.grade B.differential m
 
@@ -58,9 +63,15 @@ theorem mem_cycles_iff {B : StrictCommDGAlgebra.{u, v} R} {m : ℕ} {x : B.carri
     x ∈ B.cycles m ↔ x ∈ B.grade m ∧ B.differential x = 0 :=
   mem_homogeneousCycles_iff
 
-/-- The boundaries of degree `m`. -/
-abbrev boundaries (B : StrictCommDGAlgebra.{u, v} R) (m : ℕ) : Submodule R B.carrier :=
+/-- The boundaries of degree `m`: the differentials of the elements of degree `m + 1`. -/
+def boundaries (B : StrictCommDGAlgebra.{u, v} R) (m : ℕ) : Submodule R B.carrier :=
   homogeneousBoundaries B.grade B.differential m
+
+/-- An element is a boundary of degree `m` if and only if it is the differential of an element
+of degree `m + 1`. -/
+theorem mem_boundaries_iff {B : StrictCommDGAlgebra.{u, v} R} {m : ℕ} {x : B.carrier} :
+    x ∈ B.boundaries m ↔ ∃ b ∈ B.grade (m + 1), B.differential b = x :=
+  mem_homogeneousBoundaries_iff
 
 /-! ### Adjoining divided power variables -/
 
@@ -73,7 +84,7 @@ noncomputable def adjoinEvenVariable (B : StrictCommDGAlgebra.{u, v} R) (d : ℕ
     grade := EvenVariableAlgebra.grade B.grade (d + 1)
     differential := evenPolynomialDifferential B.grade B.differential (z : B.carrier)
     dga := evenPolynomialDifferential_isDGA B.grade B.differential (d + 1) d.succ_pos _
-      (by simpa using z.2.1) z.2.2 }
+      (by simpa using (mem_cycles_iff.1 z.2).1) (mem_cycles_iff.1 z.2).2 }
 
 variable (B : StrictCommDGAlgebra.{u, v} R) (d : ℕ) (hd : Odd d) (z : B.cycles d)
 
@@ -113,9 +124,9 @@ theorem differential_adjoinEvenVariableHom (a : B.carrier) :
 /-- The image in $A\langle x\rangle$ of a cycle of degree `m` of $A$, as a cycle of degree `m`. -/
 noncomputable def adjoinEvenVariableCycle (m : ℕ) (x : B.cycles m) :
     (B.adjoinEvenVariable d hd z).cycles m :=
-  ⟨(B.adjoinEvenVariableHom d hd z) x, B.adjoinEvenVariableHom_mem_grade d hd z x.2.1,
-    LinearMap.mem_ker.2 <| by
-      rw [differential_adjoinEvenVariableHom, (mem_cycles_iff.1 x.2).2, map_zero]⟩
+  ⟨(B.adjoinEvenVariableHom d hd z) x, mem_cycles_iff.2
+    ⟨B.adjoinEvenVariableHom_mem_grade d hd z (mem_cycles_iff.1 x.2).1, by
+      rw [differential_adjoinEvenVariableHom, (mem_cycles_iff.1 x.2).2, map_zero]⟩⟩
 
 /-- The underlying element of the image in $A\langle x\rangle$ of a cycle of $A$. -/
 @[simp]
@@ -229,8 +240,8 @@ theorem adjoinEvenVariablesHom_mem_boundaries (r : ℕ) (z : Fin r → B.cycles 
     {a : B.carrier} (ha : a ∈ B.boundaries m) :
     (adjoinEvenVariablesHom d hd r B z) a ∈
       (adjoinEvenVariables d hd r B z).boundaries m := by
-  obtain ⟨c, hc, rfl⟩ := ha
-  exact ⟨_, adjoinEvenVariablesHom_mem_grade d hd r B z hc,
+  obtain ⟨c, hc, rfl⟩ := mem_boundaries_iff.1 ha
+  exact mem_boundaries_iff.2 ⟨_, adjoinEvenVariablesHom_mem_grade d hd r B z hc,
     differential_adjoinEvenVariablesHom d hd r B z c⟩
 
 /-- In $A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$, the product of $z_i$ and a cycle
@@ -241,8 +252,8 @@ theorem adjoinEvenVariablesHom_mul_mem_boundaries (r : ℕ) (z : Fin r → B.cyc
         (adjoinEvenVariablesHom d hd r B z) a ∈
       (adjoinEvenVariables d hd r B z).boundaries (d + n) := by
   have hx := adjoinEvenVariablesGenerator_mem_grade d hd r B z i
-  have ha' := adjoinEvenVariablesHom_mem_grade d hd r B z ha.1
-  refine ⟨adjoinEvenVariablesGenerator d hd r B z i *
+  have ha' := adjoinEvenVariablesHom_mem_grade d hd r B z (mem_cycles_iff.1 ha).1
+  refine mem_boundaries_iff.2 ⟨adjoinEvenVariablesGenerator d hd r B z i *
     (adjoinEvenVariablesHom d hd r B z) a, by
       simpa [add_right_comm] using SetLike.mul_mem_graded hx ha', ?_⟩
   rw [IsDifferentialGradedAlgebra.leibniz

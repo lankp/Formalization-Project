@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.Additive
-import Mathlib.Algebra.Homology.Double
-import Mathlib.Algebra.Homology.QuasiIso
-import Mathlib.Algebra.Homology.ShortComplex.Abelian
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.Algebra.Homology.SingleHomology
+module
+
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.Algebra.Homology.Double
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.ShortComplex.Abelian
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Algebra.Homology.SingleHomology
 
 /-!
 # Complexes with two terms
@@ -27,6 +29,8 @@ and that for a short exact sequence `0 → X₀ → X₁ → Z → 0` the comple
 
 * `CochainComplex.quasiIso_doubleToSingle`: it is a quasi-isomorphism.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 
@@ -104,7 +108,7 @@ def doubleToSingle : double S.f rel_neg_one_zero ⟶ (single C (ComplexShape.up 
 
 variable {S}
 
-lemma exactAt_double_neg_one (hS : S.ShortExact) :
+private lemma exactAt_double_neg_one (hS : S.ShortExact) :
     (double S.f rel_neg_one_zero).ExactAt (-1) := by
   have := hS.mono_f
   rw [exactAt_iff' _ (-2) (-1) 0 (by simp) (by simp), ShortComplex.exact_iff_mono]
@@ -122,7 +126,7 @@ lemma double_d_comp_doubleToSingle_f :
     (double S.f rel_neg_one_zero).d (-1) 0 ≫ (doubleToSingle S).f 0 = 0 := by
   rw [← (doubleToSingle S).comm, single_obj_d, comp_zero]
 
-lemma exact_double_d_doubleToSingle_f (hS : S.ShortExact) :
+private lemma exact_double_d_doubleToSingle_f (hS : S.ShortExact) :
     (ShortComplex.mk _ _ (double_d_comp_doubleToSingle_f (S := S))).Exact ∧
       Epi ((doubleToSingle S).f 0) := by
   have := hS.epi_g

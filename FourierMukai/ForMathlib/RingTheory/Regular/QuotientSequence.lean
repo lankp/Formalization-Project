@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Regular.RegularSequence
+module
+
+public import Mathlib.RingTheory.Regular.RegularSequence
 
 /-!
 # Regular sequences in the quotient by the first element
@@ -19,6 +21,8 @@ regular sequence of that ring.
 
 regular sequence
 -/
+
+public section
 
 open scoped Pointwise
 

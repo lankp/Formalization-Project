@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Localization.Adjunction
-import Mathlib.CategoryTheory.Shift.Adjunction
-import Mathlib.CategoryTheory.Triangulated.Adjunction
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
+module
+
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Localization.Adjunction
+public import Mathlib.CategoryTheory.Shift.Adjunction
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
+public import StacksFrontier.CategoryTheory.Triangulated.Quotient
 
 /-!
 # Exact functors and adjunctions on Verdier quotients
@@ -48,7 +50,7 @@ morphisms whose cone lies in `A`.
 triangulated category, Verdier quotient, adjunction, thick subcategory
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CategoryTheory
 
@@ -96,7 +98,6 @@ theorem NatTrans.coneMem_of_coneMem_pi {J : Type*} [Finite J] (Z : J → C) [Has
     [PreservesLimit (Discrete.functor Z) K] [PreservesLimit (Discrete.functor Z) H]
     (hZ : τ.coneMem A (∏ᶜ Z)) (j : J) : τ.coneMem A (Z j) := by
   classical
-  have := hasFiniteProducts_of_hasFiniteBiproducts D
   -- the distinguished triangles on the components of `τ` and their product
   choose W u v hW using fun j ↦ distinguished_cocone_triangle (τ.app (Z j))
   let T (j : J) := Triangle.mk (τ.app (Z j)) (u j) (v j)
@@ -202,7 +203,7 @@ section Triangulated
 variable [HasShift C' ℤ] [HasShift D' ℤ] [q.CommShift ℤ] [q'.CommShift ℤ] [A.IsTriangulated]
 
 /-- The induced functor on the quotients commutes with the shifts. -/
-instance commShiftMapVerdierQuotient : (F.mapVerdierQuotient hF q q').CommShift ℤ :=
+instance instCommShiftMapVerdierQuotient : (F.mapVerdierQuotient hF q q').CommShift ℤ :=
   commShiftOfLocalization q A.trW ℤ (F ⋙ q') _
 
 instance commShift_mapVerdierQuotientIso_hom :

@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.Permanence
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.Equivalence.Generation
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
-import FourierMukai.IntegralTransform.Kernels.Convolution
-import FourierMukai.Openness.Restriction
-import FourierMukai.Perfectness.Characterization
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
+public import FourierMukai.IntegralTransform.Kernels.Convolution
+public import FourierMukai.Openness.Restriction
+public import FourierMukai.Perfectness.Characterization
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # Twisting a kernel by complexes of the two factors
@@ -42,7 +44,7 @@ equivalence on `D^b_coh` if `Φ_K` is.
 integral transform, kernel, projection formula, invertible sheaf
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

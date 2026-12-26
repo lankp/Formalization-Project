@@ -3,20 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.AlgebraicSpace.StructureSheafEndomorphisms
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.Duality.ProperShriek
-import FourierMukai.Duality.SerreFunctorIso
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomDualizing
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CohomologyZero
-import FourierMukai.Mates.Qcqs
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import FourierMukai.IntegralTransform.Kernels.Basic
-import Mathlib.RingTheory.SimpleModule.InjectiveProjective
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianOfFiniteTypeOverIntegers
+module
+
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.AlgebraicSpace.StructureSheafEndomorphisms
+public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+public import FourierMukai.Duality.ProperShriek
+public import FourierMukai.Duality.SerreFunctorIso
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomDualizing
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CohomologyZero
+public import FourierMukai.Mates.Qcqs
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianOfFiniteTypeOverIntegers
 
 /-!
 # Serre duality for proper algebraic spaces over a field
@@ -29,8 +31,9 @@ $D_{qc}(\operatorname{Spec}(k)) \cong D(k)$.
 
 ## Main results
 
-* `FourierMukai.Duality.isHomDualizing_structureObj_yonedaSpace`: the structure sheaf of the
-  spectrum of a field is dualizing for every object of $D_{qc}$.
+* `FourierMukai.Duality.isHomDualizing_structureObj_yonedaSpace`: the structure sheaf of an
+  affine scheme with semisimple ring of functions is dualizing for every object of $D_{qc}$.
+* `FourierMukai.Duality.isHomDualizing_structureObj_fieldSpace`: the same for `Spec k`.
 * `FourierMukai.Duality.exists_dual_bijective_upperShriek_fieldSpace`: Serre duality, in terms
   of $\operatorname{Hom}(\mathcal{O}_X, K)$.
 * `FourierMukai.Duality.exists_linearEquiv_dual_cohomologyZero`: Serre duality, in terms of
@@ -42,7 +45,7 @@ $D_{qc}(\operatorname{Spec}(k)) \cong D(k)$.
 * [GL26, Lemma 2.22]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -85,7 +88,7 @@ theorem additive_push {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : (push f).Ad
   have : (push f).IsTriangulated := Mates.delta_push f
   Functor.IsTriangulated.instAdditive _
 
-variable {X Y : AlgebraicSpaces B S hS} {hZ : B.Contains (⊤_ Scheme.{u})}
+variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The unit $\mathcal{O}_Y \to \mathbf{R}f_*\mathcal{O}_X$ induces bijections
 $\operatorname{Hom}(\mathcal{O}_X, K) \to \operatorname{Hom}(\mathcal{O}_Y, \mathbf{R}f_*K)$. -/
@@ -100,7 +103,7 @@ theorem bijective_homEquiv_pullUnitIso_comp_push_map (f : X ⟶ Y) (K : D B S hS
 /-- The counit $\varepsilon \colon \mathbf{R}f_*f^\times\mathcal{O}_Y \to \mathcal{O}_Y$ induces
 bijections $\operatorname{Hom}(K, f^\times\mathcal{O}_Y) \to
 \operatorname{Hom}(\mathbf{R}f_*K, \mathcal{O}_Y)$ for $K \in D_{qc}(X)$. -/
-theorem bijective_push_map_comp_upperTimesAdj_counit (f : X ⟶ Y) (hf : IsQcqsHom hZ f)
+theorem bijective_push_map_comp_upperTimesAdj_counit (f : X ⟶ Y) (hf : IsQcqsHom f)
     {K : D B S hS X} (hK : Dqc X K) :
     Function.Bijective fun g : K ⟶ upperTimesStructure f hf ↦
       (push f).map g ≫ ((upperTimesAdj f hf).counit.app (structureQcObj Y)).hom := by
@@ -118,6 +121,28 @@ theorem bijective_push_map_comp_upperTimesAdj_counit (f : X ⟶ Y) (hf : IsQcqsH
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
 
+/-- A proper morphism `f : X ⟶ Spec k` from an algebraic space to the spectrum of a field is a
+1-morphism of `(Sp/S)_{Noeth,sep,fp}`. -/
+theorem isNoethSepFpHom_of_isProperHom_fieldSpace {f : X ⟶ AlgebraicSpace.fieldSpace hS hk σ}
+    (hf : IsProperHom f) : IsNoethSepFpHom f :=
+  have hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
+  isNoethSepFpHom_of_isProperHom
+    (isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2
+      (AlgebraicSpace.fieldSpace hS hk σ).2 f.hom hf.2.1
+        (isQuasiSeparated_of_isSeparated B S hS hf.1) hk') hk' hf
+
+/-- The structure sheaf of the spectrum of a field `k` is dualizing for every object of
+$D_{qc}(\operatorname{Spec}(k))$. -/
+theorem isHomDualizing_structureObj_fieldSpace {K : D B S hS (AlgebraicSpace.fieldSpace hS hk σ)}
+    (hK : Dqc _ K) :
+    IsHomDualizing (IntegralTransform.structureObj (AlgebraicSpace.fieldSpace hS hk σ)) K := by
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
+    inferInstanceAs (IsAffine (Spec (.of k)))
+  have : IsSemisimpleRing Γ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ),
+    ⊤) :=
+    (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.symm.isSemisimpleRing
+  exact isHomDualizing_structureObj_yonedaSpace _ hK
+
 /-- **Serre duality**, in terms of the morphisms out of $\mathcal{O}_X$.  Let
 `f : X ⟶ Spec k` be a proper morphism from an algebraic space to the spectrum of a field.  There is
 a linear form `t` on
@@ -127,7 +152,7 @@ $s \mapsto t(g \circ s)$ is a bijection onto the dual of
 $\operatorname{Hom}(\mathcal{O}_X, K) = H^0(X_{\textrm{et}}, K)$. -/
 theorem exists_dual_bijective_upperShriek_fieldSpace {f : X ⟶ AlgebraicSpace.fieldSpace hS hk σ}
     (hf : IsProperHom f) (c : Compactification f) :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     let ω :=
       ((upperShriek c hk'.1 hk'.2.1).obj (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj
     letI := modulesLinearOver (X := X) k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f
@@ -142,15 +167,7 @@ theorem exists_dual_bijective_upperShriek_fieldSpace {f : X ⟶ AlgebraicSpace.f
   let _ := modulesLinearOver k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) h
   have := linear_push k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f h (Category.comp_id f)
   have : (push f).Additive := additive_push f
-  have hX : IsNoetherianSpace B.contains_terminal X :=
-    isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2 Z.2 f.hom hf.2.1
-      (isQuasiSeparated_of_isSeparated B S hS hf.1) hk'
-  have hfp := isNoethSepFpHom_of_isProperHom B.contains_terminal hX hk' hf
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
-    inferInstanceAs (IsAffine (Spec (.of k)))
-  have : IsSemisimpleRing Γ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ),
-    ⊤) :=
-    (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.symm.isSemisimpleRing
+  have hfp := isNoethSepFpHom_of_isProperHom_fieldSpace hf
   obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom hfp hf c
   let i : ω ≅ upperTimesStructure f hfp.isQcqsHom :=
     ((Dqc X).ι.mapIso (e.app (structureQcObj Z))).symm
@@ -164,7 +181,7 @@ theorem exists_dual_bijective_upperShriek_fieldSpace {f : X ⟶ AlgebraicSpace.f
       ((bijective_push_map_comp_upperTimesAdj_counit f hfp.isQcqsHom hK).comp
         i.homToEquiv.bijective)
     exact ((congrArg (· ≫ _) ((push f).map_comp g i.hom)).trans (Category.assoc _ _ _)).symm
-  · exact isHomDualizing_structureObj_yonedaSpace _
+  · exact isHomDualizing_structureObj_fieldSpace
       ((pushQc f hfp.isQcqsHom.qc hfp.isQcqsHom.qs).obj ⟨K, hK⟩).property
 
 /-- **Lemma 2.5** (`lem:serre_duality`), Serre duality.  Let `f : X ⟶ Spec k` be a proper morphism
@@ -178,7 +195,7 @@ $\operatorname{Hom}_X(K,f^!\mathcal{O}_{\operatorname{Spec}(k)})
 @[paper Lan26k "lem:serre_duality"]
 theorem exists_linearEquiv_dual_cohomologyZero {f : X ⟶ AlgebraicSpace.fieldSpace hS hk σ}
     (hf : IsProperHom f) (c : Compactification f) :
-    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ) B.contains_terminal
+    let hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
     let ω :=
       ((upperShriek c hk'.1 hk'.2.1).obj (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj
     let H := cohomologyZero k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f

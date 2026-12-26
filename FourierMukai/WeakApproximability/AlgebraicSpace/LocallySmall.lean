@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
+module
+
+public import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
 
 /-!
 # `D(𝒪_X)` is locally `u`-small; LP26 Theorem 1.1 on algebraic spaces
@@ -13,17 +15,17 @@ AxiomMath's derived category `D(𝒪_X)` of an algebraic space (`AlgebraicSpace.
 in the form that fits it,
 `WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ` at `w = u`,
 asks the three categories of the recollement to be locally `u`-small ("Hom sets are sets").  This is
-Stacks 079Q (`Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`, proved
-by AxiomMath's `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`):
+Stacks 079Q (AxiomMath's
+`Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`):
 
-* `locallySmall_D`: `LocallySmall.{u} (Spaces.D B S hS X)`, an instance;
+* `locallySmall_D`: `LocallySmall.{u} (AlgebraicSpace.D B S hS X)`, an instance;
 * `locallySmall_qcohDerived`: `LocallySmall.{u}` for `D_qc(X)`, an instance;
 * `WeakApproximability.locallySmall_dqcZ` is made an instance: `LocallySmall.{u}` for `D_{qc,T}(X)`.
 
 With these and the direct sums of `D_{qc,T}(X)` for `T` closed (Stacks 08F3 and the remark
 preceding 0AED, proved in `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`),
 `isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ` applies to every
-recollement of supported categories over algebraic spaces with nothing assumed:
+recollement of supported categories over algebraic spaces, for closed subsets:
 
 * `exists_hom_shift_eq_zero_of_recollement_dqcZ`: **LP26 Theorem 1.1** for a recollement
   `D_{qc,T₁}(X₁) → D_{qc,T}(X) → D_{qc,T₂}(X₂)` with `T₁, T, T₂` closed;
@@ -37,16 +39,17 @@ at `w = u` with compactness written `IsCompactObject.{u}` (AxiomMath's, equivale
 
 * `locallySmall_D`: `D(𝒪_X)` is locally `u`-small (Stacks 079Q,
   `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`).
-* `WeakApproximability.locallySmall_dqcZ`: `D_{qc,T}(X)` is locally `u`-small (Stacks 079Q,
-  `WeakApproximability.locallySmall_dqcZ` with
-  `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`).
-* `locallySmall_qcohDerived`: `D_qc(X)` is locally `u`-small (Stacks 079Q,
-  `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`; a full subcategory
-  of `D(𝒪_X)`).
+* `locallySmall_dqcZ`: `D_{qc,T}(X)` is locally `u`-small, as a full subcategory of `D(𝒪_X)`.
+* `locallySmall_qcohDerived`: `D_qc(X)` is locally `u`-small (Stacks 079Q).
 * `exists_hom_shift_eq_zero_of_recollement_dqcZ`: LP26 Theorem 1.1 (`thm:glueing_weak_approx`).
+
+## References
+
+* [LP26] Theorem 1.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 06UQ, 079Q, 08F3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -131,8 +134,3 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ {X₁ X X₂ : AlgebraicSpa
     ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb G').1 hG'c) hG'g
 
 end FourierMukai.WeakApproximability
-
-#print axioms FourierMukai.WeakApproximability.locallySmall_D
-#print axioms FourierMukai.WeakApproximability.locallySmall_dqcZ
-#print axioms FourierMukai.WeakApproximability.locallySmall_qcohDerived
-#print axioms FourierMukai.WeakApproximability.exists_hom_shift_eq_zero_of_recollement_dqcZ

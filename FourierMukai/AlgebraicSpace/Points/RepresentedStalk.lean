@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.PointwiseSup
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleRestriction
-import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
-import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.CohenMacaulayDualizingComplex
-import StacksFrontier.AlgebraicGeometry.Duality.CohenMacaulayDualizingModule
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DerivedStalkHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
+module
+
+public import FourierMukai.AlgebraicSpace.Points.PointwiseSup
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleRestriction
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
+public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.CohenMacaulayDualizingComplex
+public import StacksFrontier.AlgebraicGeometry.Duality.CohenMacaulayDualizingModule
+public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DerivedStalkHomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
 
 /-!
 # The cohomology at a point of a complex on a scheme
@@ -21,9 +23,12 @@ support.
 
 ## Main results
 
-* `FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_iff_subsingleton_stalk`
-* `FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_iff_derivedStalk`
-* `FourierMukai.AlgebraicSpace.supp_eq_univ_of_isDualizingOnRepresented`
+* `FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_iff_subsingleton_stalk`: the cohomology of `K`
+  at `u` is zero if and only if the stalk at `u` of the cohomology of `ω` is.
+* `FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_iff_derivedStalk`: the same with the
+  cohomology of the complex of stalks at `u`.
+* `FourierMukai.AlgebraicSpace.supp_eq_univ_of_isDualizingOnRepresented`: the support of a
+  dualizing complex is everything.
 
 ## References
 
@@ -31,7 +36,7 @@ support.
 * [Stacks Project](https://stacks.math.columbia.edu), Tag 0A7G.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -80,9 +85,10 @@ theorem isZero_cohomologyStalk_iff_subsingleton_stalk (i : ℤ)
         ModuleCat.isZero_iff_subsingleton)
   exact AddCommGrpCat.isZero_iff_subsingleton.trans h
 
-/-- In the situation of `isZero_cohomologyStalk_iff_subsingleton_stalk`, let `E` be a complex which
-represents `ω`.  Then $\mathcal{H}^i(K)_u$ is zero if and only if the `i`-th cohomology of the
-complex of stalks $E_u$ is zero. -/
+/-- Let `U` be a scheme, `ω` an object of $D(\mathcal{O}_U)$ with quasi-coherent cohomology, `K` the
+associated object on the algebraic space `h_U`, and `E` a complex which represents `ω`.  Then
+$\mathcal{H}^i(K)_u$ is zero if and only if the `i`-th cohomology of the complex of stalks $E_u$ is
+zero. -/
 theorem isZero_cohomologyStalk_iff_derivedStalk
     (E : CochainComplex ((BigFppfOver.toScheme B S hS).obj U).Modules ℤ)
     (eE : DerivedCategory.Q.obj E ≅ ω) (i : ℤ) (u : (BigFppfOver.toScheme B S hS).obj U) :

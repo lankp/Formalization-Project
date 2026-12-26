@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalars
-import FourierMukai.ForMathlib.AlgebraicGeometry.ResidueField
-import StacksFrontier.AlgebraicGeometry.Scheme.QuasiCoherent.AffineTilde
+module
+
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalars
+public import FourierMukai.ForMathlib.AlgebraicGeometry.ResidueField
+public import StacksFrontier.AlgebraicGeometry.Scheme.QuasiCoherent.AffineTilde
 
 /-!
 # Restriction to an open subscheme of a direct image
@@ -27,6 +29,8 @@ sheaf associated with $R/\mathfrak{m}$; this is used in the proof of [Lan26l, Le
 * [Lan26l], Lemma 3.1
 * [Stacks, Tag 01I9]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

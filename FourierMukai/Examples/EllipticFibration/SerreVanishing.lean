@@ -3,27 +3,30 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Categories
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-import FourierMukai.Examples.EllipticFibration.Defs
-import FourierMukai.Examples.EllipticFibration.EndUnit
-import FourierMukai.Examples.EllipticFibration.FibreField
-import FourierMukai.Examples.EllipticFibration.FibreScheme
-import FourierMukai.Examples.EllipticFibration.FieldPoint
-import FourierMukai.Examples.EllipticFibration.StructureCone
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Reflexivity.Basic
-import FourierMukai.Statements.NonVacuity
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.DualizingDegree
-import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.CanonicalComponents
-import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.CohenMacaulay
-import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohenMacaulay
+module
+
+public import FourierMukai.AlgebraicSpace.Categories
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
+public import FourierMukai.Examples.EllipticFibration.Defs
+public import FourierMukai.Examples.EllipticFibration.EndUnit
+public import FourierMukai.Examples.EllipticFibration.FibreField
+public import FourierMukai.Examples.EllipticFibration.FibreScheme
+public import FourierMukai.Examples.EllipticFibration.FieldPoint
+public import FourierMukai.Examples.EllipticFibration.StructureCone
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.Reflexivity.Basic
+public import FourierMukai.Statements.NonVacuity
+public import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.DualizingDegree
+public import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.CanonicalComponents
+public import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.CohenMacaulay
+public import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohenMacaulay
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
 
 /-!
 # Serre vanishing on a genus-one curve
@@ -34,16 +37,21 @@ For a proper Gorenstein curve `π : W ⟶ Spec k` of genus one over a field-valu
 `x : Spec k ⟶ X` and `F ∈ D^b_coh(W)` with `Hom(𝒪_W[n], F) = 0` for all `n`, also
 `Hom(F, 𝒪_W[n]) = 0` for all `n`.
 
-## Main results
+## Main definitions
 
 * `isoShiftSingleOfHomology`: A complex with cohomology only in degree `-n` is a shifted object.
+* `rightAdjointStructureSheafIso`: `a(𝒪_{Spec k}) ≅ 𝒪_W[1]`.
+
+## Main results
+
 * `isTrivial_dualizingSheafOverField`: `ω_X ≅ 𝒪_X` on a proper Gorenstein curve of genus one.
 * `isZero_homology_dualizingComplexOverField_of_ne`: `ω_X^•` has cohomology only in degree `-1`.
 * `isZero_push_of_forall_hom_eq_zero`: `Rg_*F = 0` over a field-valued point when `RΓ(F) = 0`.
-* `rightAdjointStructureSheafIso`: `a(𝒪_{Spec k}) ≅ 𝒪_W[1]`.
 * `hom_shift_structureObj_eq_zero_of_isGenusOneCurve`: Serre vanishing on the fibre.
 
-## Proof
+## Implementation notes
+
+### Proof
 
 * On the scheme `W`, `ω_W ≅ 𝒪_W` (`isTrivial_dualizingSheafOverField`): `ω_W` is invertible
   (`W` Gorenstein of dimension one), of degree `2g - 2 = 0` (Stacks 0C19) with a nonzero section
@@ -59,14 +67,19 @@ For a proper Gorenstein curve `π : W ⟶ Spec k` of genus one over a field-valu
   `Hom(𝒪[n], Rπ_*F) = Hom(𝒪_W[n], F) = 0`
   by adjunction (`isZero_push_of_forall_hom_eq_zero`).
 * Hence `Hom(F, 𝒪_W[n]) = Hom(F[1-n], a(𝒪)) = Hom(Rπ_*F[1-n], 𝒪) = 0`.
+
+## References
+
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 071Q, 08GK, 0AWT, 0B40, 0C00, 0C19,
+  0E55, 0E6E.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 namespace FourierMukai.Examples.Elliptic
-
 
 universe u
 
@@ -77,15 +90,15 @@ def isoShiftSingleOfHomology {A : Type*} [Category A] [Abelian A] [HasDerivedCat
     (hz : ∀ j : ℤ, j ≠ -n → IsZero ((DerivedCategory.homologyFunctor A j).obj K))
     (eM : (DerivedCategory.homologyFunctor A (-n)).obj K ≅ M) :
     K ≅ ((DerivedCategory.singleFunctor A 0).obj M)⟦n⟧ :=
-  haveI : K.IsGE (-n) := (DerivedCategory.isGE_iff _ _).2 fun j hj => hz j (by omega)
-  haveI : K.IsLE (-n) := (DerivedCategory.isLE_iff _ _).2 fun j hj => hz j (by omega)
+  haveI : K.IsGE (-n) := (DerivedCategory.isGE_iff _ _).2 fun j hj ↦ hz j (by lia)
+  haveI : K.IsLE (-n) := (DerivedCategory.isLE_iff _ _).2 fun j hj ↦ hz j (by lia)
   have hex := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE K (-n)
   let e : K ≅ (DerivedCategory.singleFunctor A (-n)).obj hex.choose := hex.choose_spec.some
   let eH : M ≅ hex.choose :=
     eM.symm ≪≫ (DerivedCategory.homologyFunctor A (-n)).mapIso e ≪≫
       (DerivedCategory.singleFunctorCompHomologyFunctorIso A (-n)).app _
   e ≪≫ (DerivedCategory.singleFunctor A (-n)).mapIso eH.symm ≪≫
-    ((DerivedCategory.singleFunctors A).shiftIso n (-n) 0 (by omega)).symm.app M
+    ((DerivedCategory.singleFunctors A).shiftIso n (-n) 0 (by lia)).symm.app M
 
 /-! ### The scheme: `ω_W ≅ 𝒪_W` and `ω_W^• = ω_W[1]` -/
 
@@ -160,19 +173,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `F ∈ D^b_coh(C)` with `Hom(𝒪_C[n], F) = 0` for all `n`, `Rg_*F ∈ D^b_coh(Spec k)` (Stacks 08GK) is a
 finite coproduct of shifts `𝒪[n_i]` (`Elliptic.exists_isColimit_cofan_of_dbCoh`) whose injections
 vanish, since `Hom(𝒪[n], Rg_*F) = Hom(Lg^*𝒪[n], F) = Hom(𝒪_C[n], F) = 0`. -/
-theorem isZero_push_of_forall_hom_eq_zero (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isZero_push_of_forall_hom_eq_zero
     {X : AlgebraicSpaces B S hS} (x : Representative X) {C : AlgebraicSpaces B S hS}
     (g : C ⟶ x.space) (hg : IsProperHom g) (F : D B S hS C) (hF : DbCoh C F)
     (h : ∀ (n : ℤ) (a : (structureObj C)⟦n⟧ ⟶ F), a = 0) :
     IsZero ((push g).obj F) := by
   have hD : DbCoh x.space ((push g).obj F) :=
     BaseChange.dbCoh_push_of_isProper
-      hZ g
-      (BaseChange.isNoetherianSpace_space hZ x) hg hF
-  obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := exists_isColimit_cofan_of_dbCoh hZ x _ hD
+      g
+      (BaseChange.isNoetherianSpace_space x) hg hF
+  obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := exists_isColimit_cofan_of_dbCoh x _ hD
   have := (pullPushAdj g).isRightAdjoint
   let : (pull g).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS g
-  have ha : ∀ i, a i = 0 := fun i => by
+  have ha : ∀ i, a i = 0 := fun i ↦ by
     let e : (pull g).obj ((structureObj x.space)⟦n i⟧) ≅ (structureObj C)⟦n i⟧ :=
       ((pull g).commShiftIso (n i)).app _ ≪≫
         (shiftFunctor _ (n i)).mapIso (Elliptic.pullStructureIso g)
@@ -183,16 +196,16 @@ theorem isZero_push_of_forall_hom_eq_zero (hZ : B.Contains (⊤_ Scheme.{u}))
         _ = 0 := by rw [h _ (e.inv ≫ _), comp_zero]
     rw [← ((pullPushAdj g).homEquiv _ _).apply_symm_apply (a i), h0, Adjunction.homEquiv_unit,
       Functor.map_zero, comp_zero]
-  refine (IsZero.iff_id_eq_zero _).2 (Cofan.IsColimit.hom_ext hc _ _ fun i => ?_)
-  change a i ≫ _ = a i ≫ _
-  rw [ha i, zero_comp, zero_comp]
+  refine (IsZero.iff_id_eq_zero _).2 (Cofan.IsColimit.hom_ext hc _ _ fun i ↦ ?_)
+  rw [cofan_mk_inj, ha i, zero_comp, zero_comp]
 
 variable {X : AlgebraicSpaces B S hS} (x : Representative X) {W : BigFppfOver B S hS}
-  (π : W ⟶ x.siteObject B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
+  (π : W ⟶ x.siteObject B S hS X.1)
   (hXqc : IsQuasiCompactSpace B S hS (yoneda.obj W))
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj W))
+  (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj W))
   (hYqc : IsQuasiCompactSpace B S hS (yoneda.obj (x.siteObject B S hS X.1)))
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (x.siteObject B S hS X.1)))
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
+    (yoneda.obj (x.siteObject B S hS X.1)))
 
 section RightAdjoint
 
@@ -200,7 +213,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 /-- **`a(𝒪_{Spec k}) ≅ 𝒪_W[1]`** for the right adjoint `a` of `Rπ_*` on `D_QCoh` (Stacks 0E55) of a
 proper Gorenstein curve of genus one over a field-valued point: the cohomology sheaves of `a(𝒪)`
@@ -212,19 +224,21 @@ def rightAdjointStructureSheafIso
     (hπ : IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
     [IsProper ((BigFppfOver.toScheme B S hS).map π)]
     [IsGorenstein ((BigFppfOver.toScheme B S hS).obj W)] :
-    ((quasicoherentDerivedRightAdjoint hZ (schemeSpaceMap π) hXqc hXqs hYqs).obj
+    ((quasicoherentDerivedRightAdjoint B.contains_terminal (schemeSpaceMap π) hXqc hXqs hYqs).obj
       (derivedStructureSheaf B S hS (schemeSpace (x.siteObject B S hS X.1)).1
         (schemeSpace (x.siteObject B S hS X.1)).2)).obj ≅
       (structureObj (schemeSpace W))⟦(1 : ℤ)⟧ :=
   letI := AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
     ((BigFppfOver.toScheme B S hS).obj W)
   isoShiftSingleOfHomology _ _ 1
-    (fun j hj =>
+    (fun j hj ↦
       ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS W).map_isZero
         (isZero_homology_dualizingComplexOverField_of_ne
           ((BigFppfOver.toScheme B S hS).map π) hπ j hj)).of_iso
-        (C1764Prereq.homologyRightAdjointStructureSheafIso hZ π hXqc hXqs hYqc hYqs j))
-    (C1764Prereq.homologyRightAdjointStructureSheafIso hZ π hXqc hXqs hYqc hYqs (-1) ≪≫
+        (C1764Prereq.homologyRightAdjointStructureSheafIso B.contains_terminal π hXqc hXqs hYqc hYqs
+          j))
+    (C1764Prereq.homologyRightAdjointStructureSheafIso B.contains_terminal π hXqc hXqs hYqc hYqs
+      (-1) ≪≫
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS W).mapIso
         (isTrivial_dualizingSheafOverField ((BigFppfOver.toScheme B S hS).map π) hπ).some ≪≫
       (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
@@ -232,6 +246,36 @@ def rightAdjointStructureSheafIso
       representedAssociatedModuleObjUnitIso B S hS W (isAlgebraicSpace_yoneda B S hS W))
 
 end RightAdjoint
+
+/-- **Morphisms into the right adjoint of `Rg_*` vanish on objects with `Rg_*F = 0`**: for the right
+adjoint `a` of `Rg_*` on `D_QCoh` (Stacks 0E55) and `F ∈ D_qc(X)` with `Rg_*F = 0`, every morphism
+`F[m] ⟶ L` to an object `L ≅ a(K)` is zero, since `Hom(F[m], a(K)) = Hom(Rg_*F[m], K)`. -/
+theorem hom_shift_rightAdjoint_eq_zero {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
+    (hYqs : IsQuasiSeparatedSpace Y) {F : D B S hS X}
+    (hF : AlgebraicSpace.Dqc X F) (hpush : IsZero ((push g).obj F)) (m : ℤ)
+    (K : (AlgebraicSpace.Dqc Y).FullSubcategory)
+    {L : D B S hS X} (e : L ≅ ((quasicoherentDerivedRightAdjoint B.contains_terminal g hXqc hXqs
+      hYqs).obj K).obj)
+    (ψ : F⟦m⟧ ⟶ L) : ψ = 0 := by
+  have hgqc := isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc g.hom
+  have hgqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2
+    hXqs g.hom
+  let adj := quasicoherentDerivedRightAdjointAdjunction B.contains_terminal g hXqc hXqs hYqs hgqc
+    hgqs
+  let F' : (AlgebraicSpace.Dqc X).FullSubcategory :=
+    ⟨F⟦m⟧, (AlgebraicSpace.Dqc X).le_shift m _ hF⟩
+  have h₁ : IsZero ((push g).obj (F⟦m⟧)) :=
+    ((shiftFunctor _ m).map_isZero hpush).of_iso (((push g).commShiftIso m).app F)
+  have hP : IsZero ((quasicoherentDerivedPushforward B S hS g hgqc hgqs).obj F') :=
+    IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ h₁
+  have : Subsingleton (F' ⟶ (quasicoherentDerivedRightAdjoint B.contains_terminal g hXqc hXqs
+    hYqs).obj K) :=
+    ⟨fun u v ↦ (adj.homEquiv F' K).symm.injective (hP.eq_of_src _ _)⟩
+  have key : ψ ≫ e.hom = (0 : F⟦m⟧ ⟶ L) ≫ e.hom := congrArg (fun ψ ↦ ψ.hom) (Subsingleton.elim
+    (ObjectProperty.homMk (ψ ≫ e.hom) : F' ⟶ _) (ObjectProperty.homMk (0 ≫ e.hom)))
+  exact (Iso.cancel_iso_hom_right _ _ e).1 key
 
 /-- **Serre vanishing**, on a proper Gorenstein `k`-curve of genus one `π : W ⟶ Spec k` over a
 field-valued point `x : Spec k ⟶ X`, seen as an algebraic space: for `F ∈ D^b_coh(W)` with
@@ -249,48 +293,31 @@ theorem hom_shift_structureObj_eq_zero_of_isGenusOneCurve {X : AlgebraicSpaces B
     (hF : DbCoh (schemeSpace W) F)
     (hRΓ : ∀ (n : ℤ) (a : (structureObj (schemeSpace W))⟦n⟧ ⟶ F), a = 0) (n : ℤ)
     (b : F ⟶ (structureObj (schemeSpace W))⟦n⟧) : b = 0 := by
-  have hZ : B.Contains (⊤_ Scheme.{u}) := B.contains_terminal
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
-    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
+    isAffine_toScheme_obj_siteObject B S hS x
   have hYqc := isQuasiCompactSpace_yoneda_of_isAffine B S hS (x.siteObject B S hS X.1)
     inferInstance
-  have hYqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
+  have hYqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
     (isAffineSpace_yoneda B S hS (x.siteObject B S hS X.1) inferInstance)
   have hXqc := isQuasiCompactSpace_yoneda B S hS W
     (QuasiCompact.compactSpace_of_compactSpace ((BigFppfOver.toScheme B S hS).map π))
-  have hXqs := (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ W).2
+  have hXqs := (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal
+    W).2
     (quasiSeparatedSpace_of_quasiSeparated ((BigFppfOver.toScheme B S hS).map π))
   let g := schemeSpaceMap (B := B) (S := S) (hS := hS) π
   have hg : IsProperHom g := (isProper_yoneda_map_iff π).2 hprop
-  have hpush : IsZero ((push g).obj F) := isZero_push_of_forall_hom_eq_zero hZ x g hg F hF hRΓ
-  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ
-    (schemeSpace (B := B) (S := S) (hS := hS) (x.siteObject B S hS X.1)).2 hYqs hXqc g.hom
-  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
-    (schemeSpace (B := B) (S := S) (hS := hS) W).2 hXqs g.hom
-  let adj := quasicoherentDerivedRightAdjointAdjunction hZ g hXqc hXqs hYqs hfqc hfqs
-  let a := quasicoherentDerivedRightAdjoint hZ g hXqc hXqs hYqs
+  have hpush : IsZero ((push g).obj F) := isZero_push_of_forall_hom_eq_zero x g hg F hF hRΓ
+  let a := quasicoherentDerivedRightAdjoint B.contains_terminal g hXqc hXqs hYqs
   let O := derivedStructureSheaf B S hS (schemeSpace (x.siteObject B S hS X.1)).1
     (schemeSpace (x.siteObject B S hS X.1)).2
-  let eA := rightAdjointStructureSheafIso x π hZ hXqc hXqs hYqc hYqs hπ
+  let eA := rightAdjointStructureSheafIso x π hXqc hXqs hYqc hYqs hπ
   let m : ℤ := n - 1
   let e1 : (structureObj (schemeSpace W))⟦n⟧ ≅ ((a.obj O).obj)⟦m⟧ :=
-    (shiftFunctorAdd' _ 1 m n (by omega)).app _ ≪≫ (shiftFunctor _ m).mapIso eA.symm
+    (shiftFunctorAdd' _ 1 m n (by lia)).app _ ≪≫ (shiftFunctor _ m).mapIso eA.symm
   let φ : ((structureObj (schemeSpace W))⟦n⟧)⟦-m⟧ ≅ (a.obj O).obj :=
-    (shiftFunctor _ (-m)).mapIso e1 ≪≫ (shiftFunctorCompIsoId _ m (-m) (by omega)).app _
-  have hFq : AlgebraicSpace.Dqc (schemeSpace W) (F⟦-m⟧) :=
-    (AlgebraicSpace.Dqc (schemeSpace W)).le_shift (-m) _ (BaseChange.dbCoh_le_dqc _ hF)
-  let F' : (AlgebraicSpace.Dqc (schemeSpace (B := B) (S := S) (hS := hS) W)).FullSubcategory :=
-    ⟨F⟦-m⟧, hFq⟩
-  have h1 : IsZero ((push g).obj (F⟦-m⟧)) :=
-    ((shiftFunctor _ (-m)).map_isZero hpush).of_iso (((push g).commShiftIso (-m)).app F)
-  have hP : IsZero ((quasicoherentDerivedPushforward B S hS g hfqc hfqs).obj F') :=
-    IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ h1
-  have hsub : Subsingleton (F' ⟶ a.obj O) :=
-    ⟨fun u v => (adj.homEquiv F' O).symm.injective (hP.eq_of_src _ _)⟩
-  have key : b⟦-m⟧' ≫ φ.hom = (0 : F⟦-m⟧ ⟶ ((structureObj (schemeSpace W))⟦n⟧)⟦-m⟧) ≫ φ.hom :=
-    congrArg (fun ψ => ψ.hom) (Subsingleton.elim
-      (ObjectProperty.homMk (b⟦-m⟧' ≫ φ.hom) : F' ⟶ a.obj O) (ObjectProperty.homMk (0 ≫ φ.hom)))
-  have h2 : b⟦-m⟧' = 0 := (Iso.cancel_iso_hom_right _ _ φ).1 key
+    (shiftFunctor _ (-m)).mapIso e1 ≪≫ (shiftFunctorCompIsoId _ m (-m) (by lia)).app _
+  have h2 : b⟦-m⟧' = 0 := hom_shift_rightAdjoint_eq_zero g hXqc hXqs hYqs
+    (BaseChange.dbCoh_le_dqc _ hF) hpush (-m) O φ _
   exact (shiftFunctor _ (-m)).map_injective (h2.trans (CategoryTheory.Functor.map_zero _ _ _).symm)
 
 end Space

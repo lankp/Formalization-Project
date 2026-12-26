@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.CompactObjects
-import FourierMukai.CategoricalPreliminaries.StacksBridges
-import FourierMukai.WeakApproximability.GeneratorBridge
-import FourierMukai.WeakApproximability.GluedNormalization
-import FourierMukai.WeakApproximability.SmallModel
-import FourierMukai.WeakApproximability.Transport
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CellStructure
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CompactGenerators
-import FourierMukai.CategoricalPreliminaries.CompactGeneration
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.CategoricalPreliminaries.CompactObjects
+public import FourierMukai.CategoricalPreliminaries.StacksBridges
+public import FourierMukai.WeakApproximability.GeneratorBridge
+public import FourierMukai.WeakApproximability.GluedNormalization
+public import FourierMukai.WeakApproximability.SmallModel
+public import FourierMukai.WeakApproximability.Transport
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CellStructure
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CompactGenerators
+public import FourierMukai.CategoricalPreliminaries.CompactGeneration
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Compact generators: classical and localizing generation
@@ -56,6 +58,8 @@ Lemma 2.5 of [GL26], for any `w`, is
 * Stacks Project, Tags 09SN and 09SR.
 -/
 
+public section
+
 namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -91,21 +95,21 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShi
 
 omit [Preadditive D] [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D] in
-/-- For the one-member family `fun _ : PUnit => G`, the class of shifts of the family
+/-- For the one-member family `fun _ : PUnit ↦ G`, the class of shifts of the family
 is the class of shifts of `G`. -/
 lemma ofObj_punit_shiftClosure (G : D) :
-    (ObjectProperty.ofObj (fun _ : PUnit.{v + 1} => G)).shiftClosure ℤ =
+    (ObjectProperty.ofObj (fun _ : PUnit.{v + 1} ↦ G)).shiftClosure ℤ =
       (ObjectProperty.singleton G).shiftClosure ℤ := by
   congr 1
   ext X
   simp [ObjectProperty.ofObj_iff]
 
 omit [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D] in
-/-- The right-orthogonality hypothesis of 09SN for the one-member family `fun _ : PUnit => G` is
+/-- The right-orthogonality hypothesis of 09SN for the one-member family `fun _ : PUnit ↦ G` is
 GL26's generation condition `IsZeroDetecting G` (zero detection by the shifts of `G`, [GL26,
 §2.1]). -/
 lemma isZero_of_rightOrthogonal_ofObj_punit_iff (G : D) :
-    (∀ Y : D, ((ObjectProperty.ofObj (fun _ : PUnit.{v + 1} => G)).shiftClosure ℤ).rightOrthogonal
+    (∀ Y : D, ((ObjectProperty.ofObj (fun _ : PUnit.{v + 1} ↦ G)).shiftClosure ℤ).rightOrthogonal
       Y → IsZero Y) ↔ IsZeroDetecting G := by
   rw [ofObj_punit_shiftClosure]
   constructor
@@ -121,7 +125,7 @@ subclass, uniformly in the index type. -/
 lemma iSup_colimitsOfShape_le {P Q : ObjectProperty D}
     [∀ (J : Type v), Q.IsClosedUnderColimitsOfShape (Discrete J)] (hPQ : P ≤ Q) :
     (⨆ J : Type v, P.colimitsOfShape (Discrete J)) ≤ Q := by
-  refine iSup_le fun J => ?_
+  refine iSup_le fun J ↦ ?_
   exact (ObjectProperty.colimitsOfShape_monotone (Discrete J) hPQ).trans
     (Q.colimitsOfShape_le (Discrete J))
 
@@ -148,14 +152,11 @@ private theorem isLocalizingGenerator_of_isZeroDetecting_homUniverse [HasCoprodu
       (ObjectProperty.singleton G) := by
   intro Q hQ hQiso hQcolim hGQ X
   have : IsCompactObject.{v} G := isCompactObject_of_isCompactAb hGc
-  have := hQiso
-  have := hQ
-  have : ∀ (J : Type v), Q.IsClosedUnderColimitsOfShape (Discrete J) := hQcolim
   obtain ⟨F, ⟨p, q, hT⟩, h₀, hstep⟩ :=
-    exists_isHomotopyColimit_of_compactlyGenerated (fun _ : PUnit.{v + 1} => G)
+    exists_isHomotopyColimit_of_compactlyGenerated (fun _ : PUnit.{v + 1} ↦ G)
       ((isZero_of_rightOrthogonal_ofObj_punit_iff G).2 hG) X
   -- the shifts of the family lie in `Q`
-  have hshift : (ObjectProperty.ofObj fun _ : PUnit.{v + 1} => G).shiftClosure ℤ ≤ Q := by
+  have hshift : (ObjectProperty.ofObj fun _ : PUnit.{v + 1} ↦ G).shiftClosure ℤ ≤ Q := by
     rw [ObjectProperty.shiftClosure_le_iff]
     rintro _ ⟨i⟩
     exact hGQ _ (ObjectProperty.singleton_iff _ _ |>.2 rfl)
@@ -172,7 +173,7 @@ private theorem isLocalizingGenerator_of_isZeroDetecting_homUniverse [HasCoprodu
   have : Q.IsClosedUnderColimitsOfShape (Discrete ℕ) :=
     isClosedUnderColimitsOfShape_discrete_nat
   have hsumF : Q (∐ F.obj) :=
-    Q.prop_of_isColimit (coproductIsCoproduct F.obj) (fun j => hF j.as)
+    Q.prop_of_isColimit (coproductIsCoproduct F.obj) (fun j ↦ hF j.as)
   -- `X` is the third vertex of the homotopy-colimit triangle
   exact Q.ext_of_isTriangulatedClosed₃ _ hT hsumF hsumF
 
@@ -193,7 +194,6 @@ theorem isLocalizingGenerator_of_isZeroDetecting [LocallySmall.{w} D] [HasCoprod
   have h := isLocalizingGenerator_of_isZeroDetecting_homUniverse
     ((isCompactAb_functor_obj_iff e G).2 hGc) (isZeroDetecting_functor_obj e hG)
   intro Q hQ hQiso hQcolim hGQ X
-  have : ∀ J : Type w, Q.IsClosedUnderColimitsOfShape (Discrete J) := hQcolim
   refine Q.prop_of_iso (e.unitIso.app X).symm (h (Q.inverseImage e.inverse) inferInstance
     inferInstance (fun _ ↦ inferInstance) (fun Y hY ↦ ?_) (e.functor.obj X))
   obtain rfl := (ObjectProperty.singleton_iff _ _).1 hY
@@ -245,8 +245,8 @@ single compact generator in the sense of `SinglyCompactlyGenerated` (compact and
 `⟨G⟩‾ = C`) iff it is compact and detects zero through its shifts (GL26 §2.1). -/
 theorem singlyCompactlyGenerated_iff [HasCoproducts.{v₁} C] (G : C) :
     SinglyCompactlyGenerated C G ↔ IsCompactAb.{v₁} G ∧ IsZeroDetecting G :=
-  ⟨fun h => ⟨h.1, isZeroDetecting_of_isLocalizingGenerator h.2⟩,
-    fun h => ⟨h.1, isLocalizingGenerator_of_isZeroDetecting h.1 h.2⟩⟩
+  ⟨fun h ↦ ⟨h.1, isZeroDetecting_of_isLocalizingGenerator h.2⟩,
+    fun h ↦ ⟨h.1, isLocalizingGenerator_of_isZeroDetecting h.1 h.2⟩⟩
 
 end Lemma24
 

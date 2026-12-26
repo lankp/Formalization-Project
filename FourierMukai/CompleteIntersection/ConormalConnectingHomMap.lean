@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeMapHomology
-import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
+module
+
+public import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeMapHomology
+public import FourierMukai.CompleteIntersection.DiagonalBaseChangeSquareMap
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
 
 /-!
 # Functoriality of $\theta_{R/A}$
@@ -35,6 +37,8 @@ homomorphism `S → R` of `k`-algebras.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.4.
 -/
+
+@[expose] public section
 
 open CategoryTheory Pretriangulated
 

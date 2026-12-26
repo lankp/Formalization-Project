@@ -3,17 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.FieldExtension.Defs
-import FourierMukai.AlgebraicSpace.QuasiExcellent
-import FourierMukai.Statements.Notions
-import StacksFrontier.AlgebraicGeometry.EtaleCohomology.StalkEquivalence.FieldFiber
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSplitQuasiFiniteReduction
-import StacksFrontier.AlgebraicGeometry.Spaces.EtalePermanence
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.FieldExtension.Defs
+public import FourierMukai.AlgebraicSpace.QuasiExcellent
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.StalkEquivalence.FieldFiber
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSplitQuasiFiniteReduction
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtalePermanence
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 
 /-!
 # Spectra of fields and of finite field extensions as algebraic spaces
+
+For a field `k` and a finite extension `L` of `k`, the algebraic spaces `Spec k`, `Spec L` and the
+morphism `Spec L ⟶ Spec k` are studied: excellence and, for a separable extension, étaleness.
 
 ## Main results
 
@@ -22,12 +27,16 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 * `FourierMukai.AlgebraicSpace.isEtale_extensionHom`: `Spec L ⟶ Spec k` is étale for `L/k`
   separable.
 
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 07QW.
+
 ## Tags
 
 field, finite separable extension, étale morphism, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

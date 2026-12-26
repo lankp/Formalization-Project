@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Length
+module
+
+public import Mathlib.RingTheory.Length
 
 /-!
 # Length along a ring homomorphism that is surjective modulo an annihilating ideal
@@ -21,6 +23,8 @@ semilinear along $f$ preserves the length.
 
 length, semilinear
 -/
+
+@[expose] public section
 
 namespace Module
 

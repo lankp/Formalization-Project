@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.Equivalence.Generation
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
-import FourierMukai.ForStacks.AlgebraicGeometry.Duality.BoundedCoherent
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleLinear
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedQuasiCoherent
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffineLiftStep
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectGeneratorAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerived
-import StacksFrontier.AlgebraicGeometry.Spaces.SheafOfDifferentialsRepresented
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.BoundedCoherent
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleLinear
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedQuasiCoherent
+public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffineLiftStep
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectGeneratorAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerived
+public import StacksFrontier.AlgebraicGeometry.Spaces.SheafOfDifferentialsRepresented
 
 /-!
 # `D^b_coh` of a Noetherian scheme and of the algebraic space it represents
@@ -58,7 +60,7 @@ site; its triangulated structure is AxiomMath's
 * [Stacks Project, Tag 08IK](https://stacks.math.columbia.edu/tag/08IK)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.BaseChange FourierMukai.Equivalence
@@ -169,8 +171,8 @@ theorem dbCoh_schemeAssociated_obj_iff
   have hcoh (n : ℤ) := ((isCoherent.{u, u} B S hS (schemeSpace T).1
     (schemeSpace T).2).prop_iff_of_iso ((schemeAssociatedHomologyIso T n).app E)).trans
       (isCoherent_representedQuasicoherentSchemeEquivalence_iff B S hS T ⟨_, hE n⟩)
-  exact (dbCoh_iff_of_isNoetherian B.contains_terminal
-    (isNoetherian_yoneda_of_isNoetherian (hZ := B.contains_terminal) T) _).trans <|
+  exact (dbCoh_iff_of_isNoetherian
+    (isNoetherian_yoneda_of_isNoetherian T) _).trans <|
       and_congr (and_congr (exists_congr fun _ ↦ forall₂_congr fun n _ ↦ hzero n)
         (exists_congr fun _ ↦ forall₂_congr fun n _ ↦ hzero n)) (forall_congr' hcoh)
 

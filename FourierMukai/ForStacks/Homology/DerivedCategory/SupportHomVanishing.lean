@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.DerivedCategory.PerfectSupport
+module
+
+public import FourierMukai.ForStacks.Homology.DerivedCategory.PerfectSupport
 
 /-!
 # Vanishing of tensor products and of derived homomorphisms
@@ -31,6 +33,8 @@ Let `R` be a Noetherian ring and let `E` be an object of `D(R)` whose support, t
 
 derived category, support, localizing subcategory, derived Hom
 -/
+
+@[expose] public section
 
 universe u
 
@@ -68,7 +72,7 @@ instance : (derivedHomKernel F).IsClosedUnderIsomorphisms where
     rw [← cancel_epi (G ◁ e.hom), comp_zero]
     exact h G _
 
-/-- `RHom(-, F)` sends direct sums to products. -/
+/-- The objects `C` with `RHom(C, F) = 0` are closed under direct sums. -/
 instance (J : Type u) : (derivedHomKernel F).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     rintro X ⟨h⟩ G x

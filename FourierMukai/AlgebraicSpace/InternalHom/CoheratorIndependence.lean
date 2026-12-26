@@ -3,63 +3,32 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 
 /-!
-# The internal Hom over algebraic spaces: GL26 Lemmas 2.11 and 2.16 (1)
+# The internal Hom of `D_qc(X)` represents the tensor product: GL26, Lemma 2.11
 
-Guisado Villalgordo–Lank (GL26), §2.2 (`sec:prelim_stacks_internal_homs`).  The proofs use three
-theorems of AxiomMath:
+Let `X` be an algebraic space whose inclusion `i : D_qc(X) ⟶ D(X)` has a right adjoint `Q`, as for
+`X` quasi-compact and quasi-separated (Stacks 0CR4).  This file states Lemma 2.11
+(`lem:internal_hom`) of [GL26] for every such `Q`.
 
-| theorem | Stacks | declaration (`AlgebraicGeometry.Space.`) |
-|---|---|---|
-| `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived` | 0CR4 | `isLeftAdjoint_ι_qcohDerived` |
-| `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom` | 0A8A |
-`qcohDerived_smallEtaleDerivedSheafHom` |
-| `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect` | 08I3 / 08JP,
-perfect source |
-`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect` |
+## Main definitions
 
-The results:
+* `qcHomIso`: a right adjoint of `- ⊗^L E` on `D_qc(X)` is `Q ∘ R𝓗om(i E, i -)`.
+* `qcHomIsoSheafHomObj`: its value at `L` is `R𝓗om(i E, i L)` when the latter lies in `D_qc(X)`.
+* `qcHomIsoSheafHomObjOfIsPseudoCoherent`: this holds for `E` pseudo-coherent and
+  `L ∈ D^+_qc(X)` (Stacks 0A8A).
 
-* the coherator `Q` of a qcqs space and the internal Hom `𝐑𝓗om(E, -) = Q ∘ R𝓗om(i E, i -)` of
-  `D_qc(X)`, right adjoint to `- ⊗^L E` (`tensorQcRightQcHomAdj`);
-* **Lemma 2.11** (`lem:internal_hom`) for qcqs `X`: `tensorQcRightAdjointIsoQcHom`, and
-  with its last
-  sentence (Stacks 0A8A) `tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`;
-* **Lemma 2.16 (1)** (`lem:gortz_wedhorn_internal_hom1`) for `f` a morphism of qcqs spaces:
-  `isIso_qcHomPullbackMap_coheratorAdj_of_perf`.
+## References
 
-**Lemma 2.10** (`lem:rhom_tensor_morphism`, `AlgebraicSpace.tensorSheafHomIso`) is in
-`FourierMukai/AlgebraicSpace/InternalHom/TensorHom.lean`.  **Lemma 2.16 (2)**
-(`lem:gortz_wedhorn_internal_hom2`) is
-`isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent`
-(`FourierMukai/AlgebraicSpace/InternalHom/PullbackFiniteTorDimension.lean`).
-
-As in GL26, Lemma 2.11 is stated (`AlgebraicSpace.tensorQcRightAdjointIsoQcHom`) for every algebraic
-space `X` with a right adjoint `Q` of `i : D_qc(X) ⟶ D(X)`; here `Q` is the coherator of a qcqs `X`
-(Stacks 0CR4).  Non-vacuity: `FourierMukai.Examples.exists_coherator_affine`,
-`FourierMukai.Examples.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity`.
-
-## Main results
-
-* `tag0CR4`: Stacks 0CR4.
-* `tag0A8A`: Stacks 0A8A.
-* `tag08I3Perfect`: Stacks 08I3 / 08JP out of a perfect object.
-* `tensorQcRightQcHomAdj`: The internal Hom of `D_qc(X)`.
-* `qcHomIso`: Lemma 2.11 (`lem:internal_hom`).
-* `qcHomIsoSheafHomObj`: Lemma 2.11 (`lem:internal_hom`).
-* `qcHomIsoSheafHomObjOfIsPseudoCoherent`: Lemma 2.11 (`lem:internal_hom`).
-* `tensorQcRightAdjointIsoQcHom`: Lemma 2.11 (`lem:internal_hom`).
-* `tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`: Lemma 2.11
-  (`lem:internal_hom`).
-* `isIso_qcHomPullbackMap_coheratorAdj_of_perf`: Lemma 2.16 (1)
-  (`lem:gortz_wedhorn_internal_hom1`).
+* [GL26], Lemma 2.11.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -72,8 +41,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-! ### The theorems of AxiomMath -/
 
 variable {B S hS}
 

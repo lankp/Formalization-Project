@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-import Mathlib.CategoryTheory.Triangulated.Functor
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
+public import Mathlib.CategoryTheory.Triangulated.Functor
 
 /-!
 # Triangulated functors on a short exact sequence with zero or invertible first morphism
@@ -22,6 +24,8 @@ invertible in `k`, and `(k ⊗ᴸ M) ⊞ (k ⊗ᴸ M)⟦1⟧` when `r` vanishes 
 * `CategoryTheory.ShortComplex.ShortExact.nonempty_map_single_X₃_iso_of_eq_zero`: if `F` kills
   the morphism `S.f`, then `F(S.X₃) ≅ F(S.X₂) ⊞ F(S.X₁)⟦1⟧`.
 -/
+
+public section
 
 universe w v u
 

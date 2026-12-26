@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
-import FourierMukai.Equivalence.DescentAscent
-import FourierMukai.Invariance.RelativelyPerfectFree
+module
+
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
+public import FourierMukai.Equivalence.DescentAscent
+public import FourierMukai.Invariance.RelativelyPerfectFree
 
 /-!
 # The fibres of Fourier–Mukai partners are partners
@@ -28,7 +30,7 @@ spectrum of a field, the fibres are Fourier–Mukai $K$-partners.
 * [Stacks] The Stacks Project, Tag 08H4.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.CategoricalPreliminaries FourierMukai.IntegralTransform
@@ -56,27 +58,22 @@ equivalence.
 
 The proof uses [GL26, Remark 2.7, Corollary 6.18, Remark 4.2 (1), Theorem 10.13] and AxiomMath's
 `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` (Stacks, Tag 08H4). -/
-theorem dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+theorem dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver
+    (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (hΦ : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E)) (s : Representative S') :
     DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ s.hom E) ∧
       IsEquivalenceOn (DbCoh (pullback f₁ s.hom)) (DbCoh (pullback f₂ s.hom))
         (transformOver (pullback.snd f₁ s.hom) (pullback.snd f₂ s.hom)
           (IntegralTransform.baseChangeKernel f₁ f₂ s.hom E)) := by
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂
-    (BaseChange.isProperHom_snd hf₁)
-  have hT : IsNoetherianSpace hZ s.space :=
-    isNoetherianSpace_fieldSpace (hk := s.contained) (σ := s.toBase) (hS := hS) hZ
-  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ E
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hE.1.2 hE.2) (.inr (.inr (.inl hΦ)))
+  have hT : IsNoetherianSpace s.space :=
+    isNoetherianSpace_fieldSpace (hk := s.contained) (σ := s.toBase) (hS := hS)
+  obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hE hΦ
   refine ⟨⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
-    (BaseChange.isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ s.hom hS' hT hf₁
+    (BaseChange.isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ s.hom hS' hT hf₁
       hfl₁
       hf₂ h₂), isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ s.hom) E hE.2⟩, ?_⟩
-  have h := (Equivalence.tfae_descentAscent hZ f₁ f₂ hS' hf₁ hfl₁
+  have h := (Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁
     hf₂ hfl₂ E hE.1.2 hE.2 h₁ h₂ true).out 1 2
   exact h.1 hΦ _ s.hom hT (Representative.isQuasiAffineHom_hom hS'.2.1 s)
 

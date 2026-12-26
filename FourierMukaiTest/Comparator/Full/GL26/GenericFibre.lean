@@ -44,10 +44,10 @@ variable {S : Scheme.{u}} [IsIntegral S] {C : Scheme.{u}}
 /-- **Example 1.8**, by `FourierMukai.Examples.Elliptic.exists_model_isOpen_FMLocus_idealSheaf`. -/
 theorem ex_generic_elliptic_fibration [CompactSpace S] (hreg : AlgebraicGeometry.IsRegular S)
     (hdS : topologicalKrullDim S = 1) (hdC : topologicalKrullDim C = 1) (hg : genus c = 1) :
-    ∃ (Y : Scheme.{u}) (f : Y ⟶ S) (q : C ⟶ Y), IsProper f ∧ Flat f ∧
+    ∃ (Y : Scheme.{u}) (f : Y ⟶ S) (q : C ⟶ Y) (_ : IsProper f), Flat f ∧
       topologicalKrullDim Y = 2 ∧ IsPullback q c f (S.fromSpecResidueField (genericPoint S)) ∧
-      ∀ (B : BigFppfSite.{u}) (hBS : B.Contains S) (_ : B.Contains (⊤_ Scheme.{u}))
-        (hBY : B.Contains Y),
+      ∀ (B : BigFppfSite.{u}) (hBS : B.Contains S),
+        haveI hBY : B.Contains Y := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f hBS
         let X : BigFppfOver B S hBS := Over.mk (𝟙 (B.obj hBS))
         let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj hBS) : BigFppfOver B S hBS) ⟶
           schemeSpace X := schemeSpaceMap (Over.homMk ⟨f⟩ (Category.comp_id _))
@@ -66,8 +66,8 @@ theorem ex_generic_elliptic_fibration [CompactSpace S] (hreg : AlgebraicGeometry
 theorem ex_generic_elliptic_fibration_locus [IsNoetherian S] (hdS : topologicalKrullDim S ≤ 1)
     (hdC : topologicalKrullDim C = 1) (hg : genus c = 1) {Y : Scheme.{u}} (f : Y ⟶ S) [IsProper f]
     [Flat f] {q : C ⟶ Y} (sq : IsPullback q c f (S.fromSpecResidueField (genericPoint S)))
-    {B : BigFppfSite.{u}} (hBS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hBY : B.Contains Y) :
+    {B : BigFppfSite.{u}} (hBS : B.Contains S) :
+    haveI hBY : B.Contains Y := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f hBS
     let X : BigFppfOver B S hBS := Over.mk (𝟙 (B.obj hBS))
     let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj hBS) : BigFppfOver B S hBS) ⟶
       schemeSpace X := schemeSpaceMap (Over.homMk ⟨f⟩ (Category.comp_id _))
@@ -79,7 +79,7 @@ theorem ex_generic_elliptic_fibration_locus [IsNoetherian S] (hdS : topologicalK
           (idealSheaf F))) ∧
       IsOpen (FMLocus F F (idealSheaf F)) ∧ η ∈ FMLocus F F (idealSheaf F) ∧
         {s : Pts (schemeSpace X) | IsClosedPt s ∧ s ∉ FMLocus F F (idealSheaf F)}.Finite := by
-  exact isOpen_FMLocus_idealSheaf_structureSpaceMap c hdS hdC hg f sq B hBS hZ hBY
+  exact isOpen_FMLocus_idealSheaf_structureSpaceMap c hdS hdC hg f sq B hBS _
 
 end
 
@@ -91,38 +91,46 @@ theorem ex_generic_elliptic_fibration_integers {η : (⊤_ Scheme.{u} : Scheme.{
     [GeometricallyConnected c] (hdC : topologicalKrullDim C = 1) (hg : genus c = 1)
     {Y : Scheme.{u}} (f : Y ⟶ ⊤_ Scheme.{u}) [IsProper f] [Flat f] {q : C ⟶ Y}
     (sq : IsPullback q c f ((⊤_ Scheme.{u}).fromSpecResidueField η))
-    {B : BigFppfSite.{u}} (hZ : B.Contains (⊤_ Scheme.{u})) (hBY : B.Contains Y) :
-    let X : BigFppfOver B (⊤_ Scheme.{u}) hZ := Over.mk (𝟙 (B.obj hZ))
-    let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj hZ) : BigFppfOver B _ hZ) ⟶
+    {B : BigFppfSite.{u}} :
+    haveI hBY : B.Contains Y := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f
+      B.contains_terminal
+    let X : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal :=
+      Over.mk (𝟙 (B.obj B.contains_terminal))
+    let F : schemeSpace (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj B.contains_terminal) :
+      BigFppfOver B _ B.contains_terminal) ⟶
       schemeSpace X := schemeSpaceMap (Over.homMk ⟨f⟩ (Category.comp_id _))
     {ℓ : ℕ | ℓ.Prime ∧ ¬ ∀ x : Representative (schemeSpace X), CharP x.carrier ℓ →
       IsEquivalenceOn (Dqc _) (Dqc _) (FourierMukai.IntegralTransform.fibreTransform F F x.hom
         (idealSheaf F)) ∧
         IsEquivalenceOn (DbCoh _) (DbCoh _)
           (FourierMukai.IntegralTransform.fibreTransform F F x.hom (idealSheaf F))}.Finite := by
+  generalize (Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f B.contains_terminal :
+    B.Contains Y) = hBY
   intro X F
   obtain rfl : η = genericPoint (⊤_ Scheme.{u}) := hη.eq (genericPoint_spec _)
-  let p : (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj hZ) : BigFppfOver B _ hZ) ⟶
-    BaseChange.specIntObject hZ :=
+  let p : (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj B.contains_terminal) :
+    BigFppfOver B _ B.contains_terminal) ⟶
+    AlgebraicSpace.baseObject B _ B.contains_terminal :=
     Over.homMk ⟨f⟩ (Category.comp_id _)
-  have : IsProper ((BigFppfOver.toScheme B _ hZ).map p) := ‹IsProper f›
-  have : Flat ((BigFppfOver.toScheme B _ hZ).map p) := ‹Flat f›
-  have : IsNoetherian ((BigFppfOver.toScheme B _ hZ).obj X) := isNoetherian_terminal
+  have : IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹IsProper f›
+  have : Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹Flat f›
+  have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj X) :=
+    isNoetherian_terminal
   have hF : IsProperHom F := (FourierMukai.Examples.Elliptic.isProper_yoneda_map_iff p).2 ‹_›
-  have hfl : IsFlatHom F := isFlat_yoneda_map B _ hZ p ‹_›
-  have hN : IsNoetherianSpace hZ (schemeSpace X) :=
+  have hfl : IsFlatHom F := isFlat_yoneda_map B _ B.contains_terminal p ‹_›
+  have hN : IsNoetherianSpace (schemeSpace X) :=
     isNoetherian_yoneda_of_isNoetherian X
   have hK : DbCoh _ (idealSheaf F) :=
-    (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal hZ F hN hF)
-  refine ((finite_setOf_primeFieldPoint_notMem_FMLocus hZ p hdC hg sq).image
+    (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal F hN hF)
+  refine ((finite_setOf_primeFieldPoint_notMem_FMLocus p hdC hg sq).image
     ((↑) : Nat.Primes → ℕ)).subset fun ℓ ⟨hℓ, h⟩ ↦ ⟨⟨ℓ, hℓ⟩, fun hmem ↦ h fun y hy ↦ ?_, rfl⟩
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨x, hx, hxe⟩ := hmem
-  have hy' : y.Represents (BaseChange.primeFieldPoint hZ ℓ) :=
-    (BaseChange.represents_primeFieldPoint_iff hZ ℓ y).2 (CharP.cast_eq_zero _ ℓ)
-  have he := (Openness.isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq hZ F F
+  have hy' : y.Represents (BaseChange.primeFieldPoint B ℓ) :=
+    (BaseChange.represents_primeFieldPoint_iff B ℓ y).2 (CharP.cast_eq_zero _ ℓ)
+  have he := (Openness.isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq F F
     hN hF hfl hF hfl hK).2.2 x y (hx.trans hy'.symm) hxe
-  exact ⟨he, (isEquivalenceOn_fibreTransform_idealSheaf_iff (hZ := hZ) p y).1 he⟩
+  exact ⟨he, (isEquivalenceOn_fibreTransform_idealSheaf_iff p y).1 he⟩
 
 end GenericFibre
 

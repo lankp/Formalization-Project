@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.BaseChange
-import FourierMukai.Statements.NonVacuity
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+module
+
+public import FourierMukai.Mates.BaseChange
+public import FourierMukai.Statements.NonVacuity
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
 /-!
 # Non-vacuity of the hypotheses of `FourierMukai/Mates/`
 
-CLAUDE.md, verification step 5, for GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over
-algebraic spaces (`FourierMukai/Mates/Qcqs.lean`, `FourierMukai/Mates/BaseChange.lean`).
+Non-vacuity for GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over algebraic spaces
+(`FourierMukai/Mates/Qcqs.lean`, `FourierMukai/Mates/BaseChange.lean`).
 
 * The category `Sp` of quasi-compact quasi-separated algebraic spaces is not empty: over an affine,
   locally Noetherian base scheme `S` (e.g. `Spec k`) it contains the base space (`baseSp`).
@@ -26,9 +28,21 @@ algebraic spaces (`FourierMukai/Mates/Qcqs.lean`, `FourierMukai/Mates/BaseChange
   and, in `FourierMukai/Mates/EssentiallyDenseCharts.lean`, `isPullback_and_torIndep_vert_comp_id`).
 
 The facts on algebraic spaces used are AxiomMath theorems, used by name.
+
+## Main results
+
+* `FourierMukai.Mates.isPullback_id`: the identity square on an object of `Sp` is fibered.
+* `FourierMukai.Mates.isEtale_id`: the identity is étale (AxiomMath's `isEtale_of_isIso`).
+* `FourierMukai.Mates.torIndep_id`: the identity square is Tor independent (the identity is flat).
+* `FourierMukai.Mates.isIso_theta_of_isEtale_id`: Lemma 7.19 applies: the identity square on any
+  object of `Sp`.
+
+## References
+
+* [GL26] Lemma 2.13.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -36,7 +50,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeomet
 namespace FourierMukai.Mates
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -46,24 +59,22 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
 variable (B S hS) in
 /-- Over an affine, locally Noetherian base scheme `S`, the base space is an object of `Sp`: it is
 a Noetherian algebraic space (`AlgebraicSpace.isNoetherianSpace_baseSpace`), in particular
 quasi-compact and quasi-separated. -/
-def baseSp (hZ : B.Contains (⊤_ Scheme.{u}))
-    [IsAffine S] [IsLocallyNoetherian S] : Sp B S hS hZ :=
-  ⟨AlgebraicSpace.baseSpace B S hS, (isNoetherianSpace_baseSpace B S hS hZ).1,
-    (isNoetherianSpace_baseSpace B S hS hZ).2.1⟩
+def baseSp
+    [IsAffine S] [IsLocallyNoetherian S] : Sp B S hS :=
+  ⟨AlgebraicSpace.baseSpace B S hS, (isNoetherianSpace_baseSpace B S hS).1,
+    (isNoetherianSpace_baseSpace B S hS).2.1⟩
 
 /-- `Sp` is not empty over an affine, locally Noetherian base scheme. -/
 theorem nonempty_sp
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    [IsAffine S] [IsLocallyNoetherian S] : Nonempty (Sp B S hS hZ) :=
-  ⟨baseSp B S hS hZ⟩
+    [IsAffine S] [IsLocallyNoetherian S] : Nonempty (Sp B S hS) :=
+  ⟨baseSp B S hS⟩
 
-variable (X : Sp B S hS hZ)
+variable (X : Sp B S hS)
 
 /-- The identity square on an object of `Sp` is fibered. -/
 theorem isPullback_id : IsPullback (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom
@@ -77,20 +88,20 @@ theorem isEtale_id : IsEtale B S hS (𝟙 X : X ⟶ X).hom.hom :=
 /-- The identity square is Tor independent (the identity is flat). -/
 theorem torIndep_id :
     TorIndep (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom :=
-  Space.torIndependent_of_isFlat_left _ _
-    (isFlat_of_isEtale B S hS (isEtale_id X))
+  torIndep_iff.2 (Space.torIndependent_of_isFlat_left _ _
+    (isFlat_of_isEtale B S hS (isEtale_id X)))
 
 /-- **Lemma 7.19 applies**: the identity square on any object of `Sp`. -/
 theorem isIso_theta_of_isEtale_id :
-    IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback (isPullback_id X))) :=
+    IsIso (dqcPullPushData.theta (commSq_of_isPullback (isPullback_id X))) :=
   isIso_theta_of_isEtale (isPullback_id X) (isEtale_id X)
 
 /-- **Lemma 7.20 applies**: for the identity square on any object of `Sp`, (3) holds, hence (1)
 and (2). -/
 theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id :
     TorIndep (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom ∧
-      IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback (isPullback_id X))) ∧
-      IsIso ((dqcPullPushData hZ).xi (commSq_of_isPullback (isPullback_id X))
+      IsIso (dqcPullPushData.theta (commSq_of_isPullback (isPullback_id X))) ∧
+      IsIso (dqcPullPushData.xi (commSq_of_isPullback (isPullback_id X))
         (upperTimesAdj (𝟙 X)) (upperTimesAdj (𝟙 X))) :=
   ⟨torIndep_id X,
     isIso_theta_of_torIndep (isPullback_id X) (torIndep_id X),

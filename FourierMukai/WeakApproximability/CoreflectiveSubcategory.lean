@@ -3,8 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Coproduct
-import FourierMukai.WeakApproximability.HomVanishing
+module
+
+public import FourierMukai.CategoricalPreliminaries.Coproduct
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Pretriangulated
+public import FourierMukai.WeakApproximability.HomVanishing
 
 /-!
 # Coproduct and extension closures in a coreflective triangulated subcategory
@@ -25,6 +28,8 @@ objects of `P` lies in the closure formed in `P`.
 * `FourierMukai.WeakApproximability.homZeroLeft_shift_obj`: vanishing of maps from the shifts of an
   object of `P` passes from `P` to `C`.
 -/
+
+public section
 
 namespace FourierMukai.WeakApproximability
 
@@ -61,23 +66,9 @@ theorem coprod_inverseImage_ι {Q : ObjectProperty C} (hQ : Q ≤ P) {X : P.Full
         ι := { app := fun j ↦ P.homMk (pres.ι.app j) }
         isColimit := isColimitOfReflects P.ι pres.isColimit } ih
   | of_extension T hT h₁ h₃ ih₁ ih₃ =>
-    let X₁ : P.FullSubcategory := ⟨T.obj₁, hP _ h₁⟩
-    let T' : Triangle P.FullSubcategory := Triangle.mk
-      (P.homMk T.mor₁ : X₁ ⟶ ⟨T.obj₂, hP _ (.of_extension T hT h₁ h₃)⟩)
-      (P.homMk T.mor₂ : _ ⟶ ⟨T.obj₃, hP _ h₃⟩)
-      (P.fullyFaithfulι.preimage (T.mor₃ ≫ (P.ι.commShiftIso (1 : ℤ)).inv.app X₁))
-    refine .of_extension T' ?_ ih₁ ih₃
-    rw [← P.ι.map_distinguished_iff]
-    have h : (P.ι.mapTriangle.obj T').mor₃ = T.mor₃ := by
-      change P.ι.map (P.fullyFaithfulι.preimage _) ≫ (P.ι.commShiftIso (1 : ℤ)).hom.app X₁ = _
-      rw [P.fullyFaithfulι.map_preimage, Category.assoc, Iso.inv_hom_id_app]
-      exact Category.comp_id _
-    refine isomorphic_distinguished _ hT _
-      (Triangle.isoMk _ _ (.refl _) (.refl _) (.refl _) ?_ ?_ ?_)
-    · exact (Category.comp_id _).trans (Category.id_comp _).symm
-    · exact (Category.comp_id _).trans (Category.id_comp _).symm
-    · exact (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ _)).trans
-        ((Category.comp_id _).trans (h.trans (Category.id_comp _).symm))
+    obtain ⟨δ, hδ⟩ := P.exists_distTriang_homMk hT (hP _ h₁)
+      (hP _ (.of_extension T hT h₁ h₃)) (hP _ h₃)
+    exact .of_extension _ hδ ih₁ ih₃
 
 omit [P.IsClosedUnderIsomorphisms] [Coreflective P.ι] in
 /-- The shifts by an interval of an object of a triangulated subcategory `P` are the same in `P`

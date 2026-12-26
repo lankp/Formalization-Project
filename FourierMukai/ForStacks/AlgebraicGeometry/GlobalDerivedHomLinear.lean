@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.GlobalDerivedHomLinear
-import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
+module
+
+public import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.GlobalDerivedHomLinear
+public import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
 
 /-!
 # The cohomology of the derived sheaf hom of a scheme over a field, linearly over the field
@@ -31,6 +33,8 @@ structure `AlgebraicGeometry.modulesLinearOverField` of $D(\mathcal O_X)$.
 
 * [Stacks, Tag 0B6A]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.Cohomology.HypercohomologyEdge.HomologyComparison (homotopySections)

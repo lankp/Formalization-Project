@@ -120,10 +120,26 @@ version = "Bull. Iran. Math. Soc. 49 (2023), no. 3, Id/No 25"
 [Nee24]
 authors = ["Amnon Neeman"]
 title = "Bounded t-structures on the category of perfect complexes"
-arxiv = ""
+arxiv = "2202.08861"
 doi = "10.4310/ACTA.2024.v233.n2.a2"
 zbmath = "7983480"
 version = "Acta Math. 233 (2024), no. 2, 239-284"
+
+[BNP23]
+authors = ["Jesse Burke", "Amnon Neeman", "Bregje Pauwels"]
+title = "Gluing approximable triangulated categories"
+arxiv = "1806.05342"
+doi = "10.1017/fms.2023.97"
+zbmath = "7781650"
+version = "Forum Math. Sigma (2023)"
+
+[Nee26]
+authors = ["Amnon Neeman"]
+title = "Triangulated categories with a single compact generator, and two Brown representability theorems"
+arxiv = "1804.02240"
+doi = "10.1007/s00222-025-01401-5"
+zbmath = "8188002"
+version = "Invent. Math. 244 (2026), no. 2, 531-616"
 
 [Lip09]
 authors = ["Joseph Lipman"]
@@ -168,7 +184,7 @@ version = "Algebra Number Theory 4 (2010), no. 1, 47–86; read in arXiv:0904.46
 [AIL11]
 authors = ["Luchezar Avramov", "Srikanth B. Iyengar", "Joseph Lipman"]
 title = "Reflexivity and rigidity for complexes. II: Schemes"
-arxiv = ""
+arxiv = "1001.3450"
 doi = "10.2140/ant.2011.5.379"
 zbmath = "1246.14005"
 version = "Algebra Number Theory 5 (2011), no. 3, 379–429"
@@ -176,7 +192,7 @@ version = "Algebra Number Theory 5 (2011), no. 3, 379–429"
 [ILN15]
 authors = ["Srikanth B. Iyengar", "Joseph Lipman", "Amnon Neeman"]
 title = "Relation between two twisted inverse image pseudofunctors in duality theory"
-arxiv = ""
+arxiv = "1307.7092"
 doi = "10.1112/S0010437X14007672"
 zbmath = "1348.13022"
 version = "Compos. Math. 151 (2015), no. 4, 735–764"
@@ -192,7 +208,7 @@ version = "arXiv:0905.3148v2"
 [ST01]
 authors = ["Paul Seidel", "Richard Thomas"]
 title = "Braid group actions on derived categories of coherent sheaves"
-arxiv = ""
+arxiv = "math/0001043"
 doi = "10.1215/S0012-7094-01-10812-0"
 zbmath = "1092.14025"
 version = "Duke Math. J. 108 (2001), no. 1, 37–108"
@@ -224,7 +240,7 @@ version = "arXiv:1808.03678"
 [Kol11]
 authors = ["János Kollár"]
 title = "Simultaneous normalization and algebra husks"
-arxiv = ""
+arxiv = "0910.1076"
 doi = "10.4310/AJM.2011.v15.n3.a6"
 zbmath = "1246.14006"
 version = "Asian J. Math. 15 (2011), no. 3, 437-450"
@@ -240,7 +256,7 @@ version = "Topology 31(3), 519-532 (1992)"
 [BvdB03]
 authors = ["Alexei Bondal", "Michel Van den Bergh"]
 title = "Generators and representability of functors in commutative and noncommutative geometry"
-arxiv = ""
+arxiv = "math/0204218"
 doi = ""
 zbmath = "1135.18302"
 version = "Mosc. Math. J. 3(1), 1-36 (2003)"
@@ -248,7 +264,7 @@ version = "Mosc. Math. J. 3(1), 1-36 (2003)"
 [Rou08]
 authors = ["Raphaël Rouquier"]
 title = "Dimensions of triangulated categories"
-arxiv = ""
+arxiv = "math/0310134"
 doi = "10.1017/is007011012jkt010"
 zbmath = ""
 version = "J. K-Theory 1, 193-256 (2008)"
@@ -264,7 +280,7 @@ version = "Oxford Graduate Texts in Mathematics 6, Oxford University Press (2002
 [LN07]
 authors = ["Joseph Lipman", "Amnon Neeman"]
 title = "Quasi-perfect scheme-maps and boundedness of the twisted inverse image functor"
-arxiv = ""
+arxiv = "math/0611760"
 doi = ""
 zbmath = "1124.14003"
 version = "Ill. J. Math. 51(1), 209-236 (2007)"
@@ -272,7 +288,7 @@ version = "Ill. J. Math. 51(1), 209-236 (2007)"
 [BS20]
 authors = ["Daniel Bergh", "Olaf M. Schnürer"]
 title = "Conservative descent for semi-orthogonal decompositions"
-arxiv = ""
+arxiv = "1712.06845"
 doi = "10.1016/j.aim.2019.106882"
 zbmath = "1453.14048"
 version = "Adv. Math. 360, 106882 (2020)"
@@ -280,7 +296,7 @@ version = "Adv. Math. 360, 106882 (2020)"
 [BZFN10]
 authors = ["David Ben-Zvi", "John Francis", "David Nadler"]
 title = "Integral transforms and Drinfeld centers in derived algebraic geometry"
-arxiv = ""
+arxiv = "0805.0157"
 doi = "10.1090/S0894-0347-10-00669-7"
 zbmath = "1202.14015"
 version = "J. Amer. Math. Soc. 23(4), 909-966 (2010)"
@@ -288,7 +304,7 @@ version = "J. Amer. Math. Soc. 23(4), 909-966 (2010)"
 [AL12]
 authors = ["Rina Anno", "Timothy Logvinenko"]
 title = "On adjunctions for Fourier–Mukai transforms"
-arxiv = ""
+arxiv = "1004.3052"
 doi = "10.1016/j.aim.2012.06.007"
 zbmath = "1316.14033"
 version = "Adv. Math. 231(3-4), 2069-2115 (2012)"
@@ -296,7 +312,7 @@ version = "Adv. Math. 231(3-4), 2069-2115 (2012)"
 [HP24]
 authors = ["Jack Hall", "Kyle Priver"]
 title = "A generalized Bondal–Orlov full faithfulness criterion for Deligne–Mumford stacks"
-arxiv = ""
+arxiv = "2405.06229"
 doi = "10.1007/s00029-026-01155-9"
 zbmath = "8211357"
 version = "Sel. Math. New Ser. 32(3), Id 51 (2026)"
@@ -410,7 +426,7 @@ version = "tags as in AxiomMath/Stacks at commit f56a316; text read from stacks/
 [AJS23]
 authors = ["Leovigildo Alonso Tarrío", "Ana Jeremías López", "Fernando Sancho de Salas"]
 title = "Relative perfect complexes"
-arxiv = ""
+arxiv = "2112.09680"
 doi = "10.1007/s00209-023-03294-7"
 zbmath = "1520.18013"
 version = "Math. Z. 304(3), Paper No. 42 (2023)"

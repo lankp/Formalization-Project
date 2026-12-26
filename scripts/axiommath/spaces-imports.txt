@@ -344,8 +344,10 @@ StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGene
 # The approximation triangles of the derived category of a ring
 # (FourierMukai/WeakApproximability/Affine/StandardApproximation.lean): the short exact sequence
 # of the top term of a quotient stupid truncation (Algebra.Homology.StupidTruncationLE), adding
-# only itself to the closure.  Total closure 6 806, free of MilnorPatching.Relative.
+# only itself to the closure.  Total closure 6 806, free of MilnorPatching.Relative.  The projective
+# representatives of bounded above objects (Homology.TorAmplitude.FlatResolution) are already in it.
 StacksFrontier.Algebra.Homology.StupidTruncationLE
+StacksFrontier.Homology.TorAmplitude.FlatResolution
 
 # Smooth morphisms and regularity of algebraic spaces for [GL26b] §5 (FourierMukai/AlgebraicSpace/
 # Defs.lean, Smooth.lean): smooth
@@ -507,6 +509,7 @@ StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShif
 # HomotopyCofiber, Homotopy) and the cone of an epimorphism on cohomology (PseudoCoherent.Ext).
 # They add 5 modules to the closure.  The brutal truncations of
 # FourierMukai/WeakApproximability/CoprodOfComplexes.lean (StupidTruncation) are in the closure.
+StacksFrontier.Algebra.Homology.QuasiIsoOfAcyclicKernel
 StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution.KProjective
 StacksFrontier.Algebra.Homology.StupidTruncation
 StacksFrontier.AlgebraicGeometry.Duality.KoszulOrthogonality.AffineDetection
@@ -557,3 +560,7 @@ StacksFrontier.AlgebraicGeometry.Spaces.RelationFibers
 StacksFrontier.AlgebraicGeometry.Spaces.RepresentedFibreScheme
 StacksFrontier.RingTheory.CohenMacaulay.FlatLocalHom
 StacksFrontier.RingTheory.Depth.AlgebraMap
+# That every site contains `Spec ℤ` (BigFppfSite.contains_terminal).  0 modules beyond the closure.
+StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowNaturalTransformations
+StacksFrontier.Homology.DerivedCategory.IsZero

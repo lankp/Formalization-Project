@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceCriterion
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedTensorClosed
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceCriterion
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedTensorClosed
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
 /-!
 # The definitions of the internal Homs
@@ -40,7 +42,7 @@ is in `FourierMukai/AlgebraicSpace/InternalHom/Basic.lean`, which imports it.
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
@@ -55,11 +57,13 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`R𝓗om(-, -)` on `D(X)`** (GL26 `sec:prelim_stacks_internal_homs`, blackboard `ℝ𝓗om`):
-AxiomMath's `smallEtaleDerivedSheafHom`, contravariant in the first variable. -/
+AxiomMath's `smallEtaleDerivedSheafHom`, contravariant in the first variable.  An abbreviation: it
+is the notation of the statements for AxiomMath's functor. -/
 abbrev sheafHom (X : AlgebraicSpaces B S hS) : (D B S hS X)ᵒᵖ ⥤ D B S hS X ⥤ D B S hS X :=
   smallEtaleDerivedSheafHom B S hS X
 
-/-- `R𝓗om(E, G)`. -/
+/-- `R𝓗om(E, G)`.  An abbreviation, so that morphisms induced by isomorphisms of `E` or of `G` are
+isomorphisms. -/
 abbrev sheafHomObj {X : AlgebraicSpaces B S hS} (E G : D B S hS X) : D B S hS X :=
   ((sheafHom X).obj (op E)).obj G
 
@@ -69,7 +73,7 @@ GL26's adjunction `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)`; `tensorQc` is
 the other side `E ⊗^L -`. -/
 def tensorQcRight {X : AlgebraicSpaces B S hS}
     (E : (Dqc X).FullSubcategory) : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).flip.obj E.obj) fun F =>
+  (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).flip.obj E.obj) fun F ↦
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X F.obj E.obj F.property
       E.property
 
@@ -78,7 +82,7 @@ def tensorQcRight {X : AlgebraicSpaces B S hS}
 (Stacks 08F5). -/
 def tensorQc {X : AlgebraicSpaces B S hS} (E : (Dqc X).FullSubcategory) :
     (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).obj E.obj) fun F =>
+  (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).obj E.obj) fun F ↦
     qcohDerived_smallEtaleDerivedTensor X E.obj F.obj E.property F.property
 
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel in
@@ -101,16 +105,16 @@ def tensorSheafHomAdj {X : AlgebraicSpaces B S hS} (P : D B S hS X) :
     (tensor X).flip.obj P ⊣ (sheafHom X).obj (op P) :=
   smallEtaleDerivedTensorSheafHomAdjunction B S hS X P
 
-section QuasiPerfectRest
+section TensorRight
 
 variable {X : AlgebraicSpaces B S hS}
 
 /-- The symmetry `M ⊗^L - ≅ - ⊗^L M` on `D_qc(X)` (`tensorBraiding`). -/
 def braidQc (M : (Dqc X).FullSubcategory) : tensorQc M ≅ tensorQcRight M :=
-  NatIso.ofComponents (fun P => ObjectProperty.isoMk _ (((tensorBraiding X).app M.obj).app P.obj))
-    (fun p => ObjectProperty.hom_ext _ (((tensorBraiding X).app M.obj).hom.naturality p.hom))
+  NatIso.ofComponents (fun P ↦ ObjectProperty.isoMk _ (((tensorBraiding X).app M.obj).app P.obj))
+    (fun p ↦ ObjectProperty.hom_ext _ (((tensorBraiding X).app M.obj).hom.naturality p.hom))
 
-end QuasiPerfectRest
+end TensorRight
 
 /-- **The internal Hom of `D_qc(X)`** (GL26 `sec:prelim_stacks_internal_homs`, bold `𝐑𝓗om`), in
 the form of GL26 Lemma 2.11: `𝐑𝓗om(E, -) = Q ∘ R𝓗om(i E, i -)`, for a coherator `adj : i ⊣ Q`. -/
@@ -124,7 +128,8 @@ section Pullback
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- **The map `ρ_f` of Stacks 08I3 / 08JF**, `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` on `D(Y)`, for
-`f : Y ⟶ X`: AxiomMath's `smallEtaleDerivedPullbackSheafHomMap`. -/
+`f : Y ⟶ X`: AxiomMath's `smallEtaleDerivedPullbackSheafHomMap`.  An abbreviation, so that
+AxiomMath's criteria for this map to be an isomorphism apply. -/
 abbrev sheafHomPullbackMap (f : Y ⟶ X) (E G : D B S hS X) :
     (pull f).obj (sheafHomObj E G) ⟶ sheafHomObj ((pull f).obj E) ((pull f).obj G) :=
   smallEtaleDerivedPullbackSheafHomMap f E G
@@ -145,9 +150,9 @@ end Pullback
 
 section PushforwardTrace
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+  (hYqs : IsQuasiSeparatedSpace Y)
   {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
   (adjX : (Dqc X).ι ⊣ QX) (adjY : (Dqc Y).ι ⊣ QY)
 
@@ -163,15 +168,17 @@ the first map of the display, `Rf_* R𝓗om(L, f^× K) ⟶ R𝓗om(Rf_* L, K)` (
 `coheratorPushforwardSheafHomIso`, Stacks 0GG4). -/
 def pushforwardQcHomTrace (L : (Dqc X).FullSubcategory) (K : (Dqc Y).FullSubcategory) :
     (quasicoherentDerivedPushforward B S hS f
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)).obj
-        ((qcHom adjX L).obj ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K)) ⟶
+        (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc f.hom)
+        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2 hXqs
+          f.hom)).obj
+        ((qcHom adjX L).obj ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs
+          hYqs).obj K)) ⟶
       (qcHom adjY ((quasicoherentDerivedPushforward B S hS f
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs
+        (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc f.hom)
+        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2 hXqs
           f.hom)).obj L)).obj K :=
-  (coheratorPushforwardSheafHomIso hZ f hXqc hXqs hYqs adjX adjY L K).inv ≫
-    QY.map (smallEtalePushforwardTrace hZ f hXqc hXqs hYqs L K)
+  (coheratorPushforwardSheafHomIso B.contains_terminal f hXqc hXqs hYqs adjX adjY L K).inv ≫
+    QY.map (smallEtalePushforwardTrace B.contains_terminal f hXqc hXqs hYqs L K)
 
 end PushforwardTrace
 

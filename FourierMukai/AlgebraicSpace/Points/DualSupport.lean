@@ -3,19 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
-import FourierMukai.AlgebraicSpace.Points.PointwiseSupTensor
-import FourierMukai.BaseChange.BoundedCoherent.Converse
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.Openness.ConeSupport
-import FourierMukai.Perfectness.NonVacuity
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPullbackSupport
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportEtaleRestriction
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackEtale
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
+public import FourierMukai.AlgebraicSpace.Points.PointwiseSupTensor
+public import FourierMukai.BaseChange.BoundedCoherent.Converse
+public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+public import FourierMukai.Openness.ConeSupport
+public import FourierMukai.Perfectness.NonVacuity
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPullbackSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportEtaleRestriction
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackEtale
 
 /-!
 # The support of the dual of a perfect object
+
+A perfect object of the derived category of a Noetherian algebraic space and its dual have the same
+support, and morphisms out of a perfect object are cohomology classes of a tensor product with its
+dual.
 
 ## Main definitions
 
@@ -35,7 +41,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackEt
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 07TZ, 08JB, 08JJ.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -54,7 +60,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-- For an étale morphism `j : U ⟶ X`, `j^* E` is zero exactly when the support of `E` is disjoint
 from the image of `j`. -/
@@ -94,10 +100,10 @@ theorem supp_dual_subset {P : D B S hS X} (hP : Perf X P) (hc : IsClosed (supp X
     (isEtale_of_isOpenImmersion B S hS hj) _).1 h'
 
 /-- `Supp(P^∨) = Supp(P)` for a perfect object `P` of a Noetherian algebraic space. -/
-theorem supp_dual (hX : IsNoetherianSpace hZ X) {P : D B S hS X} (hP : Perf X P) :
+theorem supp_dual (hX : IsNoetherianSpace X) {P : D B S hS X} (hP : Perf X P) :
     supp X (dual P) = supp X P := by
   have hc {E : D B S hS X} (hE : Perf X E) : IsClosed (supp X E) :=
-    Openness.isClosed_supp_of_dbCoh hZ hX (Perfectness.perf_le_dbCoh hX.1 _ hE)
+    Openness.isClosed_supp_of_dbCoh hX (Perfectness.perf_le_dbCoh hX.1 _ hE)
   refine (supp_dual_subset hP (hc hP)).antisymm ?_
   have h := supp_dual_subset (perf_dual hP) (hc (perf_dual hP))
   rwa [supp_eq_of_iso (smallEtaleDerivedBidualIso B S hS X P hP)] at h
@@ -115,12 +121,12 @@ def homShiftEquivDualTensor {P : D B S hS X} (hP : Perf X P) (Q : D B S hS X) (j
 
 /-- `P^∨ ⊗ Q` is bounded with coherent cohomology when `P` is perfect and `Q` is bounded with
 coherent cohomology, on a Noetherian algebraic space. -/
-theorem dbCoh_tensorObj_dual (hX : IsNoetherianSpace hZ X) {P Q : D B S hS X} (hP : Perf X P)
+theorem dbCoh_tensorObj_dual (hX : IsNoetherianSpace X) {P Q : D B S hS X} (hP : Perf X P)
     (hQ : DbCoh X Q) : DbCoh X (tensorObj (dual P) Q) := by
   have hPc := Perfectness.perf_le_dbCoh hX.1 _ (perf_dual hP)
   have h := (supp_tensorObj_and_supAt_tensorObj hX.2.2
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hX hPc.1.2 hPc.2)
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hX hQ.1.2 hQ.2)).1
+    (BaseChange.dminusCoh_of_isPseudoCoherent hX hPc.1.2 hPc.2)
+    (BaseChange.dminusCoh_of_isPseudoCoherent hX hQ.1.2 hQ.2)).1
   obtain ⟨b, hb⟩ := (Perfectness.perf_le_dbCoh hX.1 _ hP).1.1.2
   obtain ⟨a, ha⟩ := hQ.1.1.1
   have : P.IsLE b := (P.isLE_iff b).2 hb
@@ -137,7 +143,7 @@ theorem dbCoh_tensorObj_dual (hX : IsNoetherianSpace hZ X) {P Q : D B S hS X} (h
         (((tensorSheafHomAdj P).homEquiv Y Q).symm 0) (a - b - 1 + b) a (by lia)]
   have hge' : (tensorObj (dual P) Q).IsGE (a - b) :=
     DerivedCategory.TStructure.t.isGE_of_iso ((sheafHomIsoTensorDualLeft P hP).app Q) _
-  exact (dbCoh_iff_of_isNoetherian hZ hX _).2
+  exact (dbCoh_iff_of_isNoetherian hX _).2
     ⟨⟨⟨a - b, ((tensorObj (dual P) Q).isGE_iff _).1 hge'⟩, h.1⟩,
       fun i ↦ { toIsQuasicoherentOnSite := (h.2 i).1, toIsCoherentOnSite := (h.2 i).2 }⟩
 

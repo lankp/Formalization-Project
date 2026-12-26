@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalCycle
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.TensorShortComplex
+module
+
+public import FourierMukai.CompleteIntersection.ConormalCycle
+public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.TensorShortComplex
 
 /-!
 # The low degree exact sequence of an extension
@@ -35,6 +37,8 @@ $H_1(R \otimes_A Q) \cong I \otimes_A R \cong I / I^2$.
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -155,10 +159,6 @@ def homologyOneToCotangent :
 
 /-- The map $H_1(R \otimes_A Q) \to I / I ^ 2$ is bijective. -/
 lemma homologyOneToCotangent_bijective : Function.Bijective (homologyOneToCotangent P) := by
-  have : Limits.PreservesColimitsOfSize.{0, 0} (tensorLeft (kerShortComplex P).X₁) :=
-    (ihom.adjunction _).leftAdjoint_preservesColimits
-  have : Limits.PreservesFiniteColimits (tensorLeft (kerShortComplex P).X₁) :=
-    Limits.PreservesColimitsOfSize.preservesFiniteColimits _
   have h2 : IsIso ((extensionBarResolutionRestrict P).homologyZeroToObj
       (tensorLeft (kerShortComplex P).X₁)) :=
     inferInstance
@@ -280,16 +280,26 @@ lemma extendScalars_map_barD_zero_extensionBarZero :
       (congrArg (diagonalModuleEquiv k P.Ring).symm (map_one _))))
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
+/-- The isomorphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R` sends `x ⊗ a` to the product of the images of `x`
+and `a` in `R`. -/
+lemma extendScalarsDiagonalModuleToExtensionModule_mk (x : P.Ring ⊗[k] R)
+    (a : diagonalModule k P.Ring) :
+    extensionModuleEquiv P (extendScalarsDiagonalModuleToExtensionModule P
+        (ExtendScalars.mk (extensionTensorRight P) x a)) =
+      Algebra.TensorProduct.lmul' k (S := R) (extensionTensorLeft P x) *
+        algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a) := by
+  rw [extendScalarsDiagonalModuleToExtensionModule, ExtendScalars.homEquiv_symm_mk]
+  exact extensionModuleEquiv_smul P x _
+
+omit [Module.Projective k P.Ring] [Module.Projective k R] in
 /-- The isomorphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R` sends `1 ⊗ 1` to `1`. -/
 lemma extendScalarsDiagonalModuleToExtensionModule_mk_one :
     extendScalarsDiagonalModuleToExtensionModule P
         (ExtendScalars.mk (extensionTensorRight P) 1 ((diagonalModuleEquiv k P.Ring).symm 1)) =
       (extensionModuleEquiv P).symm 1 := by
-  rw [extendScalarsDiagonalModuleToExtensionModule, ExtendScalars.homEquiv_symm_mk, one_smul]
   apply (extensionModuleEquiv P).injective
-  rw [AddEquiv.apply_symm_apply]
-  exact (congrArg (algebraMap P.Ring R) ((diagonalModuleEquiv k P.Ring).apply_symm_apply 1)).trans
-    (map_one _)
+  rw [extendScalarsDiagonalModuleToExtensionModule_mk, map_one, map_one, one_mul,
+    AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply, map_one]
 
 /-- The augmentation of the bar resolution of `R` sends `1 ⊗ 1` to `1`. -/
 lemma extensionBarResolutionRestrict_π_f_zero_extensionBarZero :

@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.RelativeTorAmplitudeTests
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDualizingPair
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffinePullbackComparison
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullback
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedTensor
-import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionCriteria.OpenExtension
-import StacksFrontier.AlgebraicGeometry.Perfect.PerfectApproximation.Affine
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativeTorAmplitudeDerivedSections
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.InterfaceDerivedTensorComparison
-import StacksFrontier.Homology.DerivedComplete.AdicKoszulCompletion.LiftReflection
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.OpenImmersionSingleIso
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorComparison
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackPseudoCoherent
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaBaseChange
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.RelativeTorAmplitudeTests
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDualizingPair
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffinePullbackComparison
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullback
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionCriteria.OpenExtension
+public import StacksFrontier.AlgebraicGeometry.Perfect.PerfectApproximation.Affine
+public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeTorAmplitudeDerivedSections
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.InterfaceDerivedTensorComparison
+public import StacksFrontier.Homology.DerivedComplete.AdicKoszulCompletion.LiftReflection
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.OpenImmersionSingleIso
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.PullbackTensorComparison
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackPseudoCoherent
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaBaseChange
 
 /-!
 # Relative Tor amplitude tested on quasi-coherent modules
@@ -57,7 +59,7 @@ amplitude in `[a, b]` over `R`; this passes to stalks by Stacks 0DHY (AxiomMath'
 * [Stacks Project, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedTensor StacksDraft.TorAmplitude
   StrictlyPerfect

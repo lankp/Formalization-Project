@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.IntegralTransform.Kernels.ProjectionShift
-import FourierMukai.Mates.Delta
+module
+
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import FourierMukai.IntegralTransform.Kernels.ProjectionShift
+public import FourierMukai.Mates.Delta
 
 /-!
 # The transform of the diagonal and the shift
@@ -18,7 +20,10 @@ transform is written, and shown to commute with the shifts, so that it is a 2-mo
 
 ## Main definitions
 
-* `FourierMukai.IntegralTransform.diagTransLeft`: the comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` on `D(𝒪_Y)`.
+* `FourierMukai.IntegralTransform.sectionTransLeft`: the comparison `Rq_*(Lp^*(-) ⊗^𝐋 RΔ_*𝒪_Y) ⟶ 𝟭`
+  for a common section `Δ` of `p` and `q`.
+* `FourierMukai.IntegralTransform.diagTransLeft`: its value at the diagonal, the
+  comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` on `D(𝒪_Y)`.
 
 ## Main results
 
@@ -33,7 +38,7 @@ transform is written, and shown to commute with the shifts, so that it is a 2-mo
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -74,7 +79,7 @@ instance commShift_sectionPullIso {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p
   have := Mates.delta_pullId Y
   have := commShift_eqToHom_pull hp (congr_arg pull hp)
   exact inferInstanceAs (NatTrans.CommShift ((pullComp B S hS Δ p).inv ≫
-    eqToHom (congr_arg pull hp) ≫ ((canon B S hS).idIso Y).hom) ℤ)
+    eqToHom (congr_arg pull hp) ≫ ((DerivedPullbackComposition.canonical B S hS).idIso Y).hom) ℤ)
 
 /-- `Rq_* RΔ_* ≅ 𝟭` commutes with the shifts, for a section `Δ` of `q`. -/
 instance commShift_sectionPushIso {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (q : W ⟶ Y)
@@ -94,73 +99,106 @@ instance commShift_tensorRightUnitor (X : AlgebraicSpaces B S hS) :
     NatTrans.CommShift (tensorRightUnitor X).hom ℤ :=
   Stacks.SheafOfModules.unitNatIso_commShift _
 
-/-- The projection formula for the diagonal: the map
+/-! ### The comparison for a section -/
+
+section Section
+
+variable {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p q : W ⟶ Y) (hp : Δ ≫ p = 𝟙 Y)
+  (hq : Δ ≫ q = 𝟙 Y)
+
+/-- The projection formula for `Δ : Y ⟶ W`: the map
 `A ⊗^𝐋 RΔ_*𝒪_Y ⟶ RΔ_*(LΔ^*A ⊗^𝐋 𝒪_Y) ≅ RΔ_*LΔ^*A`, natural in `A`. -/
-def diagKernelTensor : (tensor (pullback f f)).flip.obj (diagKernel f) ⟶
-    pull (pullback.diagonal f) ⋙ push (pullback.diagonal f) :=
-  projNatLeft (pullback.diagonal f) (structureObj Y) ≫
-    Functor.whiskerLeft (pull (pullback.diagonal f))
-      (Functor.whiskerRight (tensorRightUnitor Y).hom (push (pullback.diagonal f)) ≫
-        (Functor.leftUnitor (push (pullback.diagonal f))).hom)
+def sectionTensor : (tensor W).flip.obj ((push Δ).obj (structureObj Y)) ⟶ pull Δ ⋙ push Δ :=
+  projNatLeft Δ (structureObj Y) ≫ Functor.whiskerLeft (pull Δ)
+    (Functor.whiskerRight (tensorRightUnitor Y).hom (push Δ) ≫ (Functor.leftUnitor (push Δ)).hom)
 
 /-- The map `A ⊗^𝐋 RΔ_*𝒪_Y ⟶ RΔ_*LΔ^*A` commutes with the shifts. -/
-instance commShift_diagKernelTensor : NatTrans.CommShift (diagKernelTensor f) ℤ := by
-  unfold diagKernelTensor
+instance commShift_sectionTensor : NatTrans.CommShift (sectionTensor Δ) ℤ := by
+  unfold sectionTensor
   infer_instance
 
-/-- The map `A ⊗^𝐋 RΔ_*𝒪_Y ⟶ RΔ_*LΔ^*A` is invertible for `A` in `D_qc`, if `f` is proper. -/
-theorem isIso_diagKernelTensor_app (hf : IsProperHom f) {A : D B S hS (pullback f f)}
-    (hA : Dqc _ A) : IsIso ((diagKernelTensor f).app A) := by
-  have h₁ : IsIso ((projNatLeft (pullback.diagonal f) (structureObj Y)).app A) :=
-    isIso_projNatLeft_app _ (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f)
-      (Dqc_structureObj Y) hA
-  have h₂ : IsIso (Functor.whiskerLeft (pull (pullback.diagonal f))
-      (Functor.whiskerRight (tensorRightUnitor Y).hom (push (pullback.diagonal f)) ≫
-        (Functor.leftUnitor (push (pullback.diagonal f))).hom)) := inferInstance
+/-- The map `A ⊗^𝐋 RΔ_*𝒪_Y ⟶ RΔ_*LΔ^*A` is invertible for `A` in `D_qc`, if `Δ` is quasi-compact
+and quasi-separated. -/
+theorem isIso_sectionTensor_app (hqc : IsQuasiCompact B S hS Δ.hom)
+    (hqs : IsQuasiSeparated B S hS Δ.hom) {A : D B S hS W} (hA : Dqc W A) :
+    IsIso ((sectionTensor Δ).app A) := by
+  have h₁ : IsIso ((projNatLeft Δ (structureObj Y)).app A) :=
+    isIso_projNatLeft_app _ hqc hqs (Dqc_structureObj Y) hA
+  have h₂ : IsIso (Functor.whiskerLeft (pull Δ) (Functor.whiskerRight (tensorRightUnitor Y).hom
+      (push Δ) ≫ (Functor.leftUnitor (push Δ)).hom)) := inferInstance
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h₁ (inferInstanceAs (IsIso (NatTrans.app _ A)))
 
-/-- `Rp₂_* RΔ_* LΔ^* Lp₁^* ≅ 𝟭`, as `p₁Δ` and `p₂Δ` are the identity. -/
-def diagEnd : pull (pullback.fst f f) ⋙ (pull (pullback.diagonal f) ⋙
-    push (pullback.diagonal f)) ⋙ push (pullback.snd f f) ≅ 𝟭 (D B S hS Y) :=
-  Functor.isoWhiskerLeft (pull (pullback.fst f f)) (Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft (pull (pullback.diagonal f))
-      (sectionPushIso (pullback.diagonal f) (pullback.snd f f) (pullback.diagonal_snd f)) ≪≫
-        Functor.rightUnitor _) ≪≫
-          sectionPullIso (pullback.diagonal f) (pullback.fst f f) (pullback.diagonal_fst f)
+/-- `Rq_* RΔ_* LΔ^* Lp^* ≅ 𝟭`, for a common section `Δ` of `p` and `q`. -/
+def sectionEnd : pull p ⋙ (pull Δ ⋙ push Δ) ⋙ push q ≅ 𝟭 (D B S hS Y) :=
+  Functor.isoWhiskerLeft (pull p) (Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft (pull Δ) (sectionPushIso Δ q hq) ≪≫ Functor.rightUnitor _) ≪≫
+      sectionPullIso Δ p hp
 
-/-- `Rp₂_* RΔ_* LΔ^* Lp₁^* ≅ 𝟭` commutes with the shifts. -/
-instance commShift_diagEnd : NatTrans.CommShift (diagEnd f).hom ℤ := by
-  simp only [diagEnd, Iso.trans_hom, Functor.isoWhiskerLeft_hom]
+/-- `Rq_* RΔ_* LΔ^* Lp^* ≅ 𝟭` commutes with the shifts. -/
+instance commShift_sectionEnd : NatTrans.CommShift (sectionEnd Δ p q hp hq).hom ℤ := by
+  simp only [sectionEnd, Iso.trans_hom, Functor.isoWhiskerLeft_hom]
   infer_instance
 
+/-- The comparison `Rq_*(Lp^*(-) ⊗^𝐋 RΔ_*𝒪_Y) ⟶ 𝟭` on `D(𝒪_Y)`, for a common section `Δ` of `p` and
+`q`, by the projection formula for `Δ`. -/
+def sectionTransLeft : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ 𝟭 (D B S hS Y) :=
+  (spanTransformIsoComp p q ((push Δ).obj (structureObj Y))).hom ≫
+    Functor.whiskerLeft (pull p) (Functor.whiskerRight (sectionTensor Δ) (push q)) ≫
+      (sectionEnd Δ p q hp hq).hom
+
+/-- The comparison `Rq_*(Lp^*(-) ⊗^𝐋 RΔ_*𝒪_Y) ⟶ 𝟭` commutes with the shifts. -/
+instance commShift_sectionTransLeft :
+    NatTrans.CommShift (sectionTransLeft Δ p q hp hq) ℤ := by
+  have h₁ := spanTransformIsoComp_hom_commShift p q ((push Δ).obj (structureObj Y))
+  have h₂ : NatTrans.CommShift (Functor.whiskerLeft (pull p) (Functor.whiskerRight
+      (sectionTensor Δ) (push q)) ≫ (sectionEnd Δ p q hp hq).hom) ℤ := inferInstance
+  exact @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
+
+/-- The comparison `Rq_*(Lp^*(-) ⊗^𝐋 RΔ_*𝒪_Y) ⟶ 𝟭` is invertible at every object of `D_qc(Y)`, if
+`Δ` is quasi-compact and quasi-separated. -/
+theorem isIso_sectionTransLeft_app (hqc : IsQuasiCompact B S hS Δ.hom)
+    (hqs : IsQuasiSeparated B S hS Δ.hom) {E : D B S hS Y} (hE : Dqc Y E) :
+    IsIso ((sectionTransLeft Δ p q hp hq).app E) := by
+  have h₁ := isIso_sectionTensor_app Δ hqc hqs
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS p E hE)
+  have h₂ : IsIso ((push q).map ((sectionTensor Δ).app ((pull p).obj E))) :=
+    Functor.map_isIso _ _
+  exact @IsIso.comp_isIso _ _ _ _ _ _ _
+    ((spanTransformIsoComp p q ((push Δ).obj (structureObj Y))).app E).isIso_hom
+    (@IsIso.comp_isIso _ _ _ _ _ _ _ h₂ (inferInstanceAs (IsIso ((sectionEnd Δ p q hp hq).hom.app
+      E))))
+
+end Section
+
+/-! ### The comparison for the diagonal -/
+
 /-- **The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭`** on `D(𝒪_Y)`, by the projection formula for the diagonal:
-`Rp₂_*(Lp₁^*E ⊗^𝐋 RΔ_*𝒪_Y) ⟶ Rp₂_*RΔ_*(LΔ^*Lp₁^*E ⊗^𝐋 𝒪_Y) ≅ E`. -/
+`Rp₂_*(Lp₁^*E ⊗^𝐋 RΔ_*𝒪_Y) ⟶ Rp₂_*RΔ_*(LΔ^*Lp₁^*E ⊗^𝐋 𝒪_Y) ≅ E`; `sectionTransLeft` for the
+diagonal. -/
 def diagTransLeft : transformOver f f (diagKernel f) ⟶ 𝟭 (D B S hS Y) :=
-  (spanTransformIsoComp (pullback.fst f f) (pullback.snd f f) (diagKernel f)).hom ≫
-    Functor.whiskerLeft (pull (pullback.fst f f))
-      (Functor.whiskerRight (diagKernelTensor f) (push (pullback.snd f f))) ≫ (diagEnd f).hom
+  sectionTransLeft (W := pullback f f) (pullback.diagonal f) (pullback.fst f f) (pullback.snd f f)
+    (pullback.diagonal_fst f) (pullback.diagonal_snd f)
 
 /-- **The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` commutes with the shifts**: it is a 2-morphism of the
 2-category of triangulated categories. -/
-instance commShift_diagTransLeft : NatTrans.CommShift (diagTransLeft f) ℤ := by
-  have h₁ := spanTransformIsoComp_hom_commShift (pullback.fst f f) (pullback.snd f f)
-    (diagKernel f)
-  have h₂ : NatTrans.CommShift (Functor.whiskerLeft (pull (pullback.fst f f))
-      (Functor.whiskerRight (diagKernelTensor f) (push (pullback.snd f f))) ≫ (diagEnd f).hom) ℤ :=
-    inferInstance
-  exact @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
+instance commShift_diagTransLeft : NatTrans.CommShift (diagTransLeft f) ℤ :=
+  commShift_sectionTransLeft (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
+    (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f)
 
 /-- **[GL26, Lemma 2.25]**, invertibility: the comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` is invertible at every
 object of `D_qc(Y)`, if `f` is proper. -/
 theorem isIso_diagTransLeft_app (hf : IsProperHom f) {E : D B S hS Y} (hE : Dqc Y E) :
     IsIso ((diagTransLeft f).app E) := by
-  have h₁ := isIso_diagKernelTensor_app f hf
-    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS
-      (pullback.fst f f) E hE)
-  have h₂ : IsIso ((push (pullback.snd f f)).map ((diagKernelTensor f).app
-    ((pull (pullback.fst f f)).obj E))) := Functor.map_isIso _ _
-  exact @IsIso.comp_isIso _ _ _ _ _ _ _
-    ((spanTransformIsoComp (pullback.fst f f) (pullback.snd f f) (diagKernel f)).app E).isIso_hom
-    (@IsIso.comp_isIso _ _ _ _ _ _ _ h₂ (inferInstanceAs (IsIso ((diagEnd f).hom.app E))))
+  have h := isIso_sectionTransLeft_app (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
+    (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f)
+    (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) hE
+  -- `ι` is the identity; comparing the two values at `E` by unfolding is too slow for the kernel
+  let ι : transformOver f f (diagKernel f) ≅
+    spanTransform (pullback.fst f f) (pullback.snd f f) (diagKernel f) := Iso.refl _
+  have e : diagTransLeft f = ι.hom ≫ sectionTransLeft (W := pullback f f) (pullback.diagonal f)
+      (pullback.fst f f) (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) :=
+    (Category.id_comp (diagTransLeft f)).symm
+  rw [e, NatTrans.comp_app]
+  exact IsIso.comp_isIso' inferInstance h
 
 end FourierMukai.IntegralTransform

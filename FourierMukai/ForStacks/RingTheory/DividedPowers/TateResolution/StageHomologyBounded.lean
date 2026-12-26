@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologySequence
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologySequence
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Bounded homology and parity of the variables of a minimal divided power resolution
@@ -31,6 +33,8 @@ a variable of odd degree $q>1$, there is one of even degree `i` with $q<i\le(e+1
 
 divided powers, Tate resolution, deviations, complete intersection
 -/
+
+public section
 
 universe u v w
 open IsLocalRing
@@ -60,34 +64,13 @@ theorem exists_d_eq_mul_d {V : Finset G.Variable} {m n : ℕ} {z c : A} (hz : z 
   rw [map_smul, IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := d) hz.1 hc.1, hdz, zero_mul,
     zero_add, smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
 
-omit [IsLocalRing P] [IsStrictlyGradedComm 𝒜] in
-/-- The homogeneous components of a boundary are the boundaries of the homogeneous components. -/
-theorem decompose_d_apply (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d] (b : A) (n : ℕ) :
-    (DirectSum.decompose 𝒜 (d b) n : A) = d (DirectSum.decompose 𝒜 b (n + 1)) := by
-  induction b using DirectSum.Decomposition.inductionOn 𝒜 with
-  | zero => simp
-  | add b b' hb hb' => simp [DirectSum.decompose_add, hb, hb']
-  | @homogeneous i b =>
-    cases i with
-    | zero =>
-      rw [IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) b.2,
-        DirectSum.decompose_of_mem_ne 𝒜 b.2 (by lia)]
-      simp
-    | succ i =>
-      have hb := IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) b.2
-      rcases eq_or_ne i n with rfl | hne
-      · rw [DirectSum.decompose_of_mem_same 𝒜 hb, DirectSum.decompose_of_mem_same 𝒜 b.2]
-      · rw [DirectSum.decompose_of_mem_ne 𝒜 hb hne, DirectSum.decompose_of_mem_ne 𝒜 b.2 (by lia),
-          map_zero]
-
 omit [IsLocalRing P] [IsCompatibleWithDifferential γ d] in
 /-- A homogeneous element which is the boundary of an element of a stage is the boundary of a
 homogeneous element of the stage. -/
-theorem exists_d_eq_of_mem_stage {V : Finset G.Variable} {j : G.Variable} (hj : j ∉ V) {n : ℕ}
-    {a b : A} (ha : a ∈ 𝒜 n) (hb : b ∈ G.stage V) (hdb : d b = a) :
-    ∃ c ∈ G.stageGrade V (n + 1), d c = a :=
-  ⟨DirectSum.decompose 𝒜 b (n + 1), ⟨SetLike.coe_mem _, G.decompose_mem_stage hj hb _⟩, by
-    rw [← decompose_d_apply d, hdb, DirectSum.decompose_of_mem_same 𝒜 ha]⟩
+theorem exists_d_eq_of_mem_stage {V : Finset G.Variable} {n : ℕ} {a b : A} (ha : a ∈ 𝒜 n)
+    (hb : b ∈ G.stage V) (hdb : d b = a) : ∃ c ∈ G.stageGrade V (n + 1), d c = a :=
+  ⟨gradedPart 𝒜 b (n + 1), ⟨gradedPart_mem 𝒜 b _, G.gradedPart_mem_stage hb _⟩, by
+    rw [← gradedPart_differential, hdb, gradedPart_of_mem_same 𝒜 ha]⟩
 
 omit [IsLocalRing P] in
 variable {G} {d} in
@@ -120,11 +103,48 @@ theorem exists_eq_pow_mul_add_d {V T : Finset G.Variable}
     refine ⟨n, b', hb', hdb', by ring, c'' + c, Submodule.add_mem _ hc'' hc, ?_⟩
     rw [map_add, hdc'', mul_add, pow_succ, mul_assoc, add_assoc]
 
-/-- Let `x` be a variable of odd degree larger than one, with $z=\partial x$. The homology of
-$P\langle V,x\rangle$ does not vanish in all odd degrees less than $\rho|z|+2$, for $\rho=e+1$.
-Otherwise the multiplication `δ` by the class of `z` is injective on the homology of $P\langle
-V\rangle$ in the even degrees less than $\rho|z|+1$, and the composite $\delta^\rho\colon
-H_0(P\langle V\rangle)\to H_{\rho|z|}(P\langle V\rangle)$ is injective and zero. -/
+omit [IsLocalRing P] in
+variable {G} {d} in
+/-- If the homology of $P\langle V,x\rangle$ vanishes in the odd degrees less than $m|z|+2$, for
+$z=\partial x$, then the multiplication by $z^m$ is injective on $H_0(P\langle V\rangle)$. -/
+private theorem exists_d_eq_of_pow_mul {V T : Finset G.Variable}
+    (hV : ∀ i ∈ V, d (G.generator i) ∈ G.stage V) {j : G.Variable} (hj : j ∉ V)
+    (hT : ∀ a, a ∈ T ↔ a = j ∨ a ∈ V) (hjd : d (G.generator j) ∈ G.stage V)
+    (hodd : Odd (G.varDegree j)) {m : ℕ}
+    (h : ∀ i < m * j.1 + 2, Odd i →
+      ∀ a ∈ G.stageGrade T i, d a = 0 → ∃ c ∈ G.stageGrade T (i + 1), d c = a)
+    {a : A} (ha : a ∈ G.stageGrade V 0) (hda : d a = 0)
+    (hδ : ∃ c ∈ G.stageGrade V (m * j.1 + 1), d c = d (G.generator j) ^ m * a) :
+    ∃ c ∈ G.stageGrade V 1, d c = a := by
+  have hz : d (G.generator j) ∈ 𝒜 j.1 :=
+    IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (G.generator_mem j)
+  have hdz : d (d (G.generator j)) = 0 := IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) _
+  have hμ : Even j.1 := by
+    have h1 : Odd (j.1 + 1) := hodd
+    grind
+  induction m with
+  | zero => simpa using hδ
+  | succ l ih =>
+    obtain ⟨c, hc, hdc⟩ := hδ
+    have hl : l * j.1 ≤ (l + 1) * j.1 := Nat.mul_le_mul_right _ l.le_succ
+    refine ih (fun i hi ↦ h i (by lia)) (exists_d_eq_of_mul_of_odd hV hj hT hjd hodd
+      (n := l * j.1) ?_ ?_ ⟨c, by rwa [Nat.succ_mul, Nat.add_comm (l * j.1)] at hc,
+        by rw [hdc, pow_succ', mul_assoc]⟩
+      (h _ ?_ ?_))
+    · simpa using mul_mem_stageGrade (V := V)
+        ⟨SetLike.pow_mem_graded l hz, pow_mem hjd l⟩ ha
+    · rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := d) (SetLike.pow_mem_graded l hz)
+        ha.1, d_pow_eq_zero (𝒜 := 𝒜) d hdz l, hda, zero_mul, mul_zero, smul_zero, add_zero]
+    · rw [Nat.succ_mul]
+      lia
+    · exact (hμ.mul_left l).add_odd hodd
+
+/-- Let $P\langle X\rangle$ be a resolution of the residue field of the Noetherian local ring `P`
+which is minimal, and let `V` be a finite set of variables which contains those of degree one and
+the boundaries of whose elements lie in $P\langle V\rangle$.  Let `x` be a variable of odd degree
+larger than one outside `V`, with $z=\partial x$ in $P\langle V\rangle$. The homology of
+$P\langle V,x\rangle$ does not vanish in all odd degrees less than $\rho|z|+2$, for $\rho=e+1$ and
+`e` the minimal number of generators of $\mathfrak m$. -/
 theorem not_forall_odd_exact [IsNoetherianRing P]
     (hexact : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → d a = 0 → ∃ b ∈ 𝒜 (m + 1), d b = a)
     (hJ : G.boundaryIdeal d = maximalIdeal P)
@@ -139,33 +159,12 @@ theorem not_forall_odd_exact [IsNoetherianRing P]
   have hz : d (G.generator j) ∈ 𝒜 j.1 :=
     IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (G.generator_mem j)
   have hdz : d (d (G.generator j)) = 0 := IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) _
-  have hμ : Even j.1 := by
-    have h1 : Odd (j.1 + 1) := hodd
-    grind
-  have hinj (m : ℕ) (hm : m ≤ ρ) (a : A) (ha : a ∈ G.stageGrade V 0) (hda : d a = 0)
-      (hδ : ∃ c ∈ G.stageGrade V (m * j.1 + 1), d c = d (G.generator j) ^ m * a) :
-      ∃ c ∈ G.stageGrade V 1, d c = a := by
-    induction m with
-    | zero => simpa using hδ
-    | succ l ih =>
-      obtain ⟨c, hc, hdc⟩ := hδ
-      refine ih (by lia) (exists_d_eq_of_mul_of_odd hV hj hT hjd hodd (n := l * j.1) ?_ ?_
-        ⟨c, by rwa [Nat.succ_mul, Nat.add_comm (l * j.1)] at hc, by rw [hdc, pow_succ', mul_assoc]⟩
-        (h _ ?_ ?_))
-      · simpa using mul_mem_stageGrade (V := V)
-          ⟨SetLike.pow_mem_graded l hz, pow_mem hjd l⟩ ha
-      · rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := d) (SetLike.pow_mem_graded l hz)
-          ha.1, d_pow_eq_zero (𝒜 := 𝒜) d hdz l, hda, zero_mul, mul_zero, smul_zero, add_zero]
-      · have : (l + 1) * j.1 ≤ ρ * j.1 := Nat.mul_le_mul_right _ (by lia)
-        rw [Nat.succ_mul] at this
-        lia
-      · exact (hμ.mul_left l).add_odd hodd
   obtain ⟨b, hb, hdb⟩ := G.exists_d_eq_pow_of_mem_stage d hexact hJ hmin V hV1 hV
     (by have : 1 < j.1 + 1 := hj1; lia) hz hjd hdz
-  obtain ⟨c, hc, hdc⟩ := hinj ρ le_rfl 1
+  obtain ⟨c, hc, hdc⟩ := exists_d_eq_of_pow_mul hV hj hT hjd hodd h
     ⟨SetLike.one_mem_graded 𝒜, one_mem _⟩
     (IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (SetLike.one_mem_graded 𝒜))
-    (by rw [mul_one]; exact G.exists_d_eq_of_mem_stage d hj (SetLike.pow_mem_graded _ hz) hb hdb)
+    (by rw [mul_one]; exact G.exists_d_eq_of_mem_stage d (SetLike.pow_mem_graded _ hz) hb hdb)
   have h1 : (1 : P) ∈ G.boundaryIdeal d := (G.mem_boundaryIdeal).2 ⟨c, hc.1, by rw [hdc, map_one]⟩
   rw [hJ] at h1
   exact (Ideal.ne_top_iff_one _).1 (maximalIdeal.isMaximal P).ne_top h1
@@ -211,7 +210,7 @@ theorem exists_forall_exact_stage_of_insert [IsNoetherianRing P] [DecidableEq G.
       hN m hm a ⟨ha.1, hle ha.2⟩ hda
     obtain ⟨b₀, hb₀, hdb₀⟩ := G.exists_d_eq_pow_of_mem_stage d hexact hJ hmin V hV1 hVd hj1 hz.1
       hz.2 hdz
-    obtain ⟨b₁, hb₁, hdb₁⟩ := G.exists_d_eq_of_mem_stage d hj
+    obtain ⟨b₁, hb₁, hdb₁⟩ := G.exists_d_eq_of_mem_stage d
       (SetLike.pow_mem_graded _ hz.1) hb₀ hdb₀
     refine ⟨N + ((maximalIdeal P).spanFinrank + 1) * j.1, fun m hm a ha hda ↦ ?_⟩
     obtain ⟨n, b, hb, hdb, rfl, c, hc, rfl⟩ := key _ m hm a ha hda
@@ -266,16 +265,16 @@ theorem d_generator_mem_stage_of_forall_lt {S : Finset G.Variable} {i : G.Variab
 `S` be a set of variables of degree at most `Q` which contains those of degree at most `q` and, with
 a variable, all variables of smaller degree. If `P⟨X⟩` is acyclic in positive degrees, the homology
 of $P\langle S\rangle$ vanishes in the odd degrees less than `Q`. -/
-theorem forall_odd_exact_stage [DecidableEq G.Variable] {q Q : ℕ} (hq : 1 ≤ q)
-    {F : Finset G.Variable}
+theorem forall_odd_exact_stage {q Q : ℕ} (hq : 1 ≤ q) {F : Finset G.Variable}
     (hF : ∀ i, i ∈ F ↔ G.varDegree i ≤ Q)
     (hexact : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → d a = 0 → ∃ b ∈ 𝒜 (m + 1), d b = a)
     (hodd : ∀ i, q < G.varDegree i → G.varDegree i ≤ Q → Odd (G.varDegree i))
-    (n : ℕ) (S : Finset G.Variable) (hn : (F \ S).card = n) (hSF : S ⊆ F)
+    (S : Finset G.Variable) (hSF : S ⊆ F)
     (hqS : ∀ i, G.varDegree i ≤ q → G.varDegree i ≤ Q → i ∈ S)
     (hS : ∀ i ∈ S, ∀ a, G.varDegree a < G.varDegree i → a ∈ S) :
     ∀ i < Q, Odd i → ∀ a ∈ G.stageGrade S i, d a = 0 → ∃ c ∈ G.stageGrade S (i + 1), d c = a := by
-  induction n generalizing S with
+  classical
+  induction hn : (F \ S).card generalizing S with
   | zero =>
     obtain rfl : S = F :=
       hSF.antisymm (Finset.sdiff_eq_empty_iff_subset.1 (Finset.card_eq_zero.1 hn))
@@ -287,8 +286,8 @@ theorem forall_odd_exact_stage [DecidableEq G.Variable] {q Q : ℕ} (hq : 1 ≤ 
     obtain ⟨hxF, hxS⟩ := Finset.mem_sdiff.1 hx
     have hxQ := (hF x).1 hxF
     have hqx : q < G.varDegree x := by
-      by_contra! hle
-      exact hxS (hqS x hle hxQ)
+      by_contra hle
+      exact hxS (hqS x (not_lt.1 hle) hxQ)
     have hlt (a : G.Variable) (ha : G.varDegree a < G.varDegree x) : a ∈ S := by
       by_contra haS
       exact (hmin a (Finset.mem_sdiff.2 ⟨(hF a).2 (ha.le.trans hxQ), haS⟩)).not_gt ha
@@ -296,15 +295,22 @@ theorem forall_odd_exact_stage [DecidableEq G.Variable] {q Q : ℕ} (hq : 1 ≤ 
       (fun i hi ↦ d_generator_mem_stage_of_forall_lt (hS i hi)) hxS (fun a ↦ Finset.mem_insert)
       (d_generator_mem_stage_of_forall_lt hlt) (hodd x hqx hxQ)
       (by have : q < x.1 + 1 := hqx; lia) (ih (insert x S) ?_ ?_ ?_ ?_)
-    · rw [Finset.sdiff_insert, Finset.card_erase_of_mem hx, hn, Nat.add_sub_cancel]
     · exact Finset.insert_subset hxF hSF
     · exact fun i hi hi' ↦ Finset.mem_insert_of_mem (hqS i hi hi')
     · intro i hi a ha
       rcases Finset.mem_insert.1 hi with rfl | hi
       · exact Finset.mem_insert_of_mem (hlt a ha)
       · exact Finset.mem_insert_of_mem (hS i hi a ha)
+    · rw [Finset.sdiff_insert, Finset.card_erase_of_mem hx, hn, Nat.add_sub_cancel]
 
 end Descent
+
+omit [IsLocalRing P] in
+variable {G} in
+private theorem finite_setOf_varDegree_le (hfin : ∀ n, {i | G.varDegree i = n}.Finite) (Q : ℕ) :
+    {i | G.varDegree i ≤ Q}.Finite :=
+  ((Finset.range (Q + 1)).finite_toSet.biUnion fun n _ ↦ hfin n).subset fun _ hi ↦
+    Set.mem_biUnion (Finset.mem_coe.2 (Finset.mem_range.2 (Nat.lt_succ_of_le hi))) rfl
 
 /-- **Proposition 1.5** [Gul80], for $\rho=\dim\mathfrak m/\mathfrak m^2+1$. If there is a variable
 of odd degree $q>1$, there is a variable of even degree `i` with $q<i\le\rho q-\rho+2$.
@@ -327,24 +333,22 @@ theorem exists_even_varDegree_of_odd [IsNoetherianRing P]
     ∃ i, Even (G.varDegree i) ∧ G.varDegree j < G.varDegree i ∧
       G.varDegree i ≤ ((maximalIdeal P).spanFinrank + 1) * (G.varDegree j - 1) + 2 := by
   classical
-  by_contra! H
+  by_contra H
+  push Not at H
   set ρ := (maximalIdeal P).spanFinrank + 1
   have hjμ : G.varDegree j = j.1 + 1 := rfl
   set Q := ρ * (G.varDegree j - 1) + 2 with hQ
   have hμQ : j.1 + 2 ≤ Q := by
     rw [hQ, hjμ, Nat.add_sub_cancel]
     exact Nat.add_le_add_right (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)) 2
-  have hFfin : {i | G.varDegree i ≤ Q}.Finite :=
-    ((Finset.range (Q + 1)).finite_toSet.biUnion fun n _ ↦ hfin n).subset fun i hi ↦
-      Set.mem_biUnion (Finset.mem_coe.2 (Finset.mem_range.2 (Nat.lt_succ_of_le hi))) rfl
-  let F := hFfin.toFinset
+  let F := (finite_setOf_varDegree_le hfin Q).toFinset
   have hF (i) : i ∈ F ↔ G.varDegree i ≤ Q := by simp [F]
   let S := F.filter fun i ↦ G.varDegree i ≤ G.varDegree j
   have hSm (i) : i ∈ S ↔ G.varDegree i ≤ G.varDegree j := by
     simp only [S, Finset.mem_filter, hF, and_iff_right_iff_imp]
     exact fun h ↦ h.trans (by lia)
   have hodd := forall_odd_exact_stage (d := d) (q := G.varDegree j) hj1.le hF hexact
-    (fun i hi hiQ ↦ Nat.not_even_iff_odd.1 fun he ↦ (H i he hi).not_ge hiQ) _ S rfl
+    (fun i hi hiQ ↦ Nat.not_even_iff_odd.1 fun he ↦ (H i he hi).not_ge hiQ) S
     (Finset.filter_subset _ _) (fun i hi _ ↦ (hSm i).2 hi)
     fun i hi a ha ↦ (hSm a).2 (ha.le.trans ((hSm i).1 hi))
   let V := S.erase j

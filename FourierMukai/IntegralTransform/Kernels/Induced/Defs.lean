@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.IntegralTransform.Defs
-import FourierMukai.IntegralTransform.Kernels.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLawNaturality
+module
+
+public import FourierMukai.IntegralTransform.Defs
+public import FourierMukai.IntegralTransform.Kernels.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLawNaturality
 
 /-!
 # Transformations of integral transforms induced by morphisms of kernels
@@ -16,8 +18,8 @@ import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLawNatur
 The vocabulary of Example-Claim C.4 and Remark C.5 of [GL26]: the transformation `Φ_w` given by a
 morphism of kernels `w`, the restriction of `Φ_K` to `D^b_coh`, and the maps by which the transforms
 with the kernels `RΔ_*𝒪` and `RΔ_*𝒪⟦n⟧` are identified with the identity and with the shift by `n`.
-This file holds definitions only; their API is in `FourierMukai/IntegralTransform/Basic.lean` and
-in the files of `FourierMukai/IntegralTransform/Kernels/`, which import it.
+This file holds definitions only; their API starts in
+`FourierMukai/IntegralTransform/Kernels/Induced.lean`, which imports it.
 
 ## Main definitions
 
@@ -38,7 +40,7 @@ in the files of `FourierMukai/IntegralTransform/Kernels/`, which import it.
   (`cmp:rem:enhanced`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -81,8 +83,8 @@ variable {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂
 
 /-- **Definition C.3** (`cmp:def:induced`): the 2-morphism `Φ_w : Φ_M ⇒ Φ_N` induced by a
 morphism of kernels `w : M ⟶ N` in `D(𝒪_{Y₁ ×_Z Y₂})`, with components
-`(Φ_w)_A = R(f'₁)_*(L(f'₂)^*A ⊗^L w)` (`transformOverMap_app`; `f'₂ = pullback.fst g₁ g₂`,
-`f'₁ = pullback.snd g₁ g₂`).  Defined for any morphisms `g_i` and on all of `D(𝒪)`. -/
+`(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)` (`transformOverMap_app`; `p₁ = pullback.fst g₁ g₂`,
+`p₂ = pullback.snd g₁ g₂`).  Defined for any morphisms `g_i` and on all of `D(𝒪)`. -/
 @[paper GL26 "cmp:def:induced" "on D(𝒪), for any morphisms g_i"]
 def transformOverMap {M N : D B S hS (pullback g₁ g₂)} (w : M ⟶ N) :
     transformOver g₁ g₂ M ⟶ transformOver g₁ g₂ N :=
@@ -99,7 +101,8 @@ def preservesDbCoh : ObjectProperty (D B S hS (pullback g₁ g₂)) :=
 
 variable {g₁ g₂}
 
-/-- **The restriction of `Φ_K` to `D^b_coh`.** -/
+/-- **The restriction of `Φ_K` to `D^b_coh`.**  An abbreviation, so that the shift of the restricted
+functor applies. -/
 abbrev transformDb {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K) :
     (DbCoh Y₁).FullSubcategory ⥤ (DbCoh Y₂).FullSubcategory :=
   (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver g₁ g₂ K) fun A ↦ hK A.obj A.property

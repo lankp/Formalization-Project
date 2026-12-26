@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.BilinearMapOfBasis
-import Mathlib.AlgebraicGeometry.AffineScheme
-import Mathlib.AlgebraicGeometry.Modules.Sheaf
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.BilinearMapOfBasis
+public import Mathlib.AlgebraicGeometry.AffineScheme
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
 
 /-!
 # A graded module on a scheme from actions on the affine opens
@@ -38,6 +40,8 @@ associativity and the unit law are equalities of sections.
 
 scheme, graded module, gluing
 -/
+
+@[expose] public section
 
 open CategoryTheory TopologicalSpace Opposite AlgebraicGeometry
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.SchemeModule
-import FourierMukai.Examples.PoincareBundle.Defs
-import StacksFrontier.AlgebraicGeometry.Quot.CurveDeformationsSchemes
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.SchemeModule
+public import FourierMukai.Examples.PoincareBundle.Defs
+public import StacksFrontier.AlgebraicGeometry.Quot.CurveDeformationsSchemes
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.RelativeProperties
 
 /-!
 # A scheme of finite type over a field and its square, as algebraic spaces
@@ -29,7 +31,7 @@ images under the two projections and with the restriction along morphisms from s
 algebraic space, fibre product, invertible sheaf
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory CartesianMonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space RingedSpaceModuleAdjunction

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.Reflexivity.Defs
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.Reflexivity.Defs
+public import FourierMukai.Tags.Attribute
 
 /-!
 # GL26 Definition 8.1 (`def:homologically_reflexive`): derived reflexivity
@@ -29,7 +31,39 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   canonical morphisms (`reflexMap_comp_doubleDualIsoOfIso`), so derived `A`-reflexive objects are
   derived `A'`-reflexive (`IsDerivedReflexive.of_iso`).
 
-## Rendering
+## Main definitions
+
+* `FourierMukai.Reflexivity.doubleDualIsoOfIso`: the isomorphism `R𝓗om(R𝓗om(E, A), A) ≅
+  R𝓗om(R𝓗om(E, A'), A')` induced by `α : A ≅ A'` (GL26, proof of Lemma 8.3, last claim):
+  `R𝓗om(R𝓗om(E, α)⁻¹, A)` followed by `R𝓗om(R𝓗om(E, A'), α)`.
+
+## Main results
+
+* `FourierMukai.Reflexivity.homEquiv_symm_comp_sheafHom_map`: Stacks 08J8, dinaturality in the
+  internal-Hom variable (AxiomMath's
+  `smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`, in this library's names):
+  for `φ : P' ⟶ P`, the transpose of `ψ ≫ R𝓗om(φ, C)` is `A ⊗ φ` followed by the transpose of `ψ`.
+* `FourierMukai.Reflexivity.map_sheafHom_map_comp_evalMap`: naturality of the evaluation in its
+  second variable: `(R𝓗om(E, β) ⊗ E) ≫ ev = ev ≫ β`.
+* `FourierMukai.Reflexivity.reflexMap_eq_homEquiv`: Remark 8.2: the canonical morphism `E ⟶
+  R𝓗om(R𝓗om(E, A), A)` is the image of the identity of `R𝓗om(E, A)` under the bijections
+  `Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅ Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E ⊗^L R𝓗om(E, A), A) ≅ Hom(E,
+  R𝓗om(R𝓗om(E, A), A))` given by the adjunctions `- ⊗^L E ⊣ R𝓗om(E, -)` and `- ⊗^L R𝓗om(E, A) ⊣
+  R𝓗om(R𝓗om(E, A), -)` and the symmetry of `⊗^L`.
+* `FourierMukai.Reflexivity.homEquiv_symm_reflexMap`: the transpose of the canonical morphism is
+  the symmetry followed by the evaluation.
+* `FourierMukai.Reflexivity.IsBoundedPseudoCoherent.of_iso`: bounded pseudo-coherence is invariant
+  under isomorphism.
+* `FourierMukai.Reflexivity.IsDerivedReflexive.of_iso`: for `α : A ≅ A'`, a derived `A`-reflexive
+  `E` is derived `A'`-reflexive: the induced isomorphism of double duals is compatible with the
+  canonical morphisms.
+* `FourierMukai.Reflexivity.IsDerivedReflexive.nonempty_iso`: Lemma 8.3, (1) ⇒ (2)
+  (`lem:derived_reflexive_by_covers`): a derived `A`-reflexive `E` admits an isomorphism `E ≅
+  R𝓗om(R𝓗om(E, A), A)` (the canonical one).
+
+## Implementation notes
+
+### Formal statements
 
 * `R𝓗om` is the derived sheaf Hom of `D(X)` (GL26's blackboard `ℝ𝓗om`,
   `AlgebraicSpace.sheafHomObj`), as in GL26's definition; `⊗^L` is `AlgebraicSpace.tensorObj`.
@@ -38,16 +72,21 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   (AxiomMath's `DerivedCategoryB.IsBounded`).
 * Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*, Definition 1.3.1 is the
   model; nothing of it is used.
+
+## References
+
+* [AIL11] Definition 1.3.1.
+* [GL26] Remark 8.2, Definition 8.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08FT, 08J8, 0FPT.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
 namespace FourierMukai.Reflexivity
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -118,8 +157,8 @@ theorem homEquiv_symm_reflexMap (E A : D B S hS X) :
 theorem IsBoundedPseudoCoherent.of_iso {E F : D B S hS X} (e : E ≅ F)
     (h : IsBoundedPseudoCoherent E) : IsBoundedPseudoCoherent F := by
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hpc⟩ := h
-  exact ⟨⟨⟨a, fun i hi => (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
-    ⟨b, fun i hi => (hb i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩⟩,
+  exact ⟨⟨⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
+    ⟨b, fun i hi ↦ (hb i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩⟩,
     isPseudoCoherent_of_iso e hpc⟩
 
 /-! ### Changing `A` along an isomorphism -/

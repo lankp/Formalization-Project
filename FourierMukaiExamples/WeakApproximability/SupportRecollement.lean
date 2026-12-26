@@ -11,6 +11,24 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 
 The hypotheses of [GL26, Lemmas A.4 and A.6] hold for the identity of the space of an affine scheme,
 and the recollement so obtained has weakly approximable outer terms.
+
+## Main results
+
+* `FourierMukai.Examples.isIso_edsAdj_unit_counit_and_tExact_nonVacuity`: non-vacuity of
+  `isIso_edsAdj_unit_counit_and_tExact`.
+* `FourierMukai.Examples.exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity`: non-vacuity of
+  `exists_recollement_dqcZ_of_isOpenImmersion`.
+* `FourierMukai.Examples.exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity`: non-vacuity of
+  `exists_hom_shift_eq_zero_of_recollement_dqcZ`.
+* `FourierMukai.Examples.exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine`:
+  non-vacuity, an instance: at `X = h_{T₀}` with `T₀` affine (`hX`, satisfied by `rfl`), `X` is
+  quasi-compact and quasi-separated, so `exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity`
+  applies; such `T₀` exist over `Spec ℤ` (`exists_site_intObject_isAffine_nonempty`).
+
+## References
+
+* [GL26] Lemma A.9, Lemmas A.4 and A.6.
+* [LP26] Corollary 1.2.
 -/
 
 universe u
@@ -58,14 +76,14 @@ theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity
           T₀).2 T)) ∧
       (∀ T, ObjectProperty.IsTriangulated
         (CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 T)) ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
         (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
       IsClosed (∅ : Set (points B S hS (Space.representedSpace T₀).1)) ∧
       (∅ : Set (points B S hS (Space.representedSpace T₀).1)) ⊆
         (Set.range (pointsMap B S hS _ (⊤ : Subfunctor (Space.representedSpace T₀).1).ι))ᶜ := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ T₀ hT₀
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS)
     (Space.representedSpace T₀).2 (isOpenSubspace_top (Space.representedSpace T₀).2)
   have e : (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ≅
@@ -108,7 +126,7 @@ complement.  The lemma then gives the recollement `D_{qc}(X) → D_{qc}(X) → D
 theorem exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
       IsOpenImmersion B S hS
         (𝟙 (Space.representedSpace T₀) : Space.representedSpace T₀ ⟶
           Space.representedSpace T₀).hom ∧
@@ -117,7 +135,7 @@ theorem exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity
           Space.representedSpace T₀).hom ∧
       IsClosed (Set.univ : Set (points B S hS (Space.representedSpace T₀).1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS (Space.representedSpace T₀).1))ᶜ := by
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ T₀ hT₀
   exact ⟨hqc, hqs',
     isOpenImmersion_id _, isQuasiCompact_of_isIso' (𝟙 _), hcl, hco⟩
 
@@ -152,9 +170,9 @@ middle
 term `D_qc(X)` has a compact generator (GL26 Lemma A.9, `dqcZ_compactlyGenerated`).
 Such `X`
 exist: `exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine`. -/
-theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hqs : IsQuasiSeparatedSpace X) :
     ∃ (T₁ T₂ : Set (points B S hS X.1))
       (_ : Recollement (DqcZ X T₁) (DqcZ X Set.univ) (DqcZ X T₂)),
       IsClosed T₁ ∧ IsClosed T₂ ∧
@@ -167,18 +185,16 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity (hZ : B.Contains
     rw [Set.compl_univ]; exact isCompact_empty
   have hoi : IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom := isOpenImmersion_id X
   have hjqc : IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom := isQuasiCompact_of_isIso' (𝟙 X.1)
-  obtain ⟨R, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hZ hqc hqs (𝟙 X) hoi
+  obtain ⟨R, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hqc hqs (𝟙 X) hoi
       hjqc Set.univ hcl hco
-  have hWA := satisfiesWA_of_qcqs hZ X hqc hqs
-  have hid : pointsMap B S hS X.1 (𝟙 X : X ⟶ X).hom = id := by
-    change pointsMap B S hS _ (𝟙 X.1) = id
-    rw [pointsMap_id]
+  have hWA := satisfiesWA_of_qcqs X hqc hqs
+  have hid : pointsMap B S hS X.1 (𝟙 X : X ⟶ X).hom = id := pointsMap_id B S hS X.1
   have h₁ : pointsMap B S hS X.1 (𝟙 X : X ⟶ X).hom ⁻¹' (Set.univ : Set (points B S hS X.1)) =
       Set.univ := Set.preimage_univ
   have h₂ : (Set.univ : Set (points B S hS X.1)) ∩
       (Set.range (pointsMap B S hS X.1 (𝟙 X : X ⟶ X).hom))ᶜ = ∅ := by
     rw [hid, Set.range_id, Set.compl_univ, Set.inter_empty]
-  obtain ⟨-, ⟨G', -, hG'c, hG'g, -⟩, -⟩ := dqcZ_compactlyGenerated X hqc hZ hqs
+  obtain ⟨-, ⟨G', -, hG'c, hG'g, -⟩, -⟩ := dqcZ_compactlyGenerated X hqc hqs
       Set.univ hcl hco
   refine ⟨_, _, R, ?_, ?_, hWA _ ?_ ?_, hWA _ ?_ ?_, G', hG'c, hG'g⟩
   · rw [h₁]; exact isClosed_univ
@@ -202,9 +218,9 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine
       IsWeaklyApproximable.{u} (DqcZ X T₂) ∧
       ∃ G' : DqcZ X Set.univ, IsCompactObject.{u} G' ∧ IsZeroDetecting G' := by
   obtain ⟨hqc, hqs, -, -⟩ :=
-    nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+    nonVacuity_affine_univ T₀ hT₀
   rw [← hX] at hqc hqs
-  exact exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity B.contains_terminal X hqc hqs
+  exact exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity X hqc hqs
 
 end LocallySmall
 

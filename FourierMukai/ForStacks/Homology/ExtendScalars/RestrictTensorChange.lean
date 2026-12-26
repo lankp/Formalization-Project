@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
-import StacksFrontier.Homology.HomComplex.RHom.RestrictScalarsLaxTensorProjection
-import StacksFrontier.RingTheory.Dualizing.BaseChangeComparison.ComparisonMate
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensor
+public import StacksFrontier.Homology.HomComplex.RHom.RestrictScalarsLaxTensorProjection
+public import StacksFrontier.RingTheory.Dualizing.BaseChangeComparison.ComparisonMate
 
 /-!
 # Change of rings for the tensor product with restricted scalars
@@ -30,6 +32,8 @@ followed by the isomorphism `D ⊗_C (C ⊗_{A'} M) ≅ D ⊗_{B'} (B' ⊗_{A'} 
   `x ⊗ (1 ⊗ m)`.
 * `CochainComplex.ExtendScalars.restrictTensorChangeIso_hom_naturality`: naturality in `K`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ModuleCat
 

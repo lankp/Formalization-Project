@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.MinimalIndecomposables
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.MinimalIndecomposables
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Nilpotency of the homology of the stages of a minimal divided power resolution
@@ -32,6 +34,8 @@ $(e+1)$-st power of every homology class of positive degree of $P\langle V\rangl
 
 divided powers, Tate resolution, nilpotent, homology
 -/
+
+public section
 
 universe u v w
 open IsLocalRing
@@ -208,6 +212,14 @@ theorem exists_eq_sum_coefficient_mul
     refine Finset.sum_congr rfl fun t _ ↦ ?_
     rw [G.coefficient_mul_comm, mul_assoc, ← map_mul]
 
+omit [IsLocalRing P] [IsCompatibleWithDifferential γ d] in
+private theorem exists_mem_grade_one_d_eq {T : Finset P} (hT : (T : Set P) ⊆ G.boundaryIdeal d)
+    (t : P) : ∃ x ∈ 𝒜 1, t ∈ T → d x = ι t := by
+  by_cases ht : t ∈ T
+  · obtain ⟨x, hx, hdx⟩ := (G.mem_boundaryIdeal).1 (hT ht)
+    exact ⟨x, hx, fun _ ↦ hdx⟩
+  · exact ⟨0, zero_mem _, fun h ↦ absurd h ht⟩
+
 /-- **Lemma 1** [Gul71], for the subalgebras on finitely many variables of a minimal divided power
 resolution of the residue field. Let `e` be the minimal number of generators of the maximal ideal.
 The $(e+1)$-st power of a cycle of positive degree of $P\langle V\rangle$ is a boundary of $P\langle
@@ -236,13 +248,8 @@ theorem exists_d_eq_pow_of_mem_stage [IsNoetherianRing P]
   obtain ⟨T, hcard, hT⟩ := Submodule.FG.exists_span_finset_card_eq_spanFinrank
     (IsNoetherian.noetherian (maximalIdeal P))
   obtain ⟨v, hv, hsv⟩ := G.exists_eq_sum_coefficient_mul d hexact hmin hn hs hsV hds hT
-  have hX (t : P) : ∃ x ∈ 𝒜 1, t ∈ T → d x = ι t := by
-    by_cases ht : t ∈ T
-    · obtain ⟨x, hx, hdx⟩ := (G.mem_boundaryIdeal).1 (show t ∈ G.boundaryIdeal d by
-        rw [hJ, ← hT]; exact Ideal.subset_span ht)
-      exact ⟨x, hx, fun _ ↦ hdx⟩
-    · exact ⟨0, zero_mem _, fun h ↦ absurd h ht⟩
-  choose X hX hdX using hX
+  choose X hX hdX using G.exists_mem_grade_one_d_eq d (T := T)
+    (by rw [hJ, ← hT]; exact Submodule.subset_span)
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   have hXV (t : P) : X t ∈ G.stage V := G.mem_stage_of_mem (hX t) fun i hi ↦
     hV1 i (le_antisymm hi (G.varDegree_pos i))

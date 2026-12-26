@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSelf
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposablesHom
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.MixedDegreeConstruction
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.PolynomialDifferential
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSelf
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposablesHom
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.MixedDegreeConstruction
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.PolynomialDifferential
 
 /-!
 # Example: the resolution `P⟨x⟩` of `P/(t)` and its Γ-derivations
@@ -33,6 +35,8 @@ chain Γ-derivation $x\mapsto1$ of degree $-1$ into `S`.  This is a witness for 
 
 divided powers, derivation, Tate resolution, Koszul complex
 -/
+
+public section
 
 universe u
 
@@ -106,15 +110,13 @@ theorem boundaryIdeal_of_oneVariable : G.boundaryIdeal d = Ideal.span {t} := by
 
 end GradedDividedPowerPolynomial
 
-/-- For every commutative ring `P` and `t ∈ P` there is a graded divided power polynomial algebra
-$P\langle x\rangle$ on one variable of degree one, with a differential compatible with the divided
-powers and $\partial x=t$. -/
-theorem exists_oneVariable_differential (P : Type u) [CommRing P] (t : P) :
+/-- Over every commutative ring `P` there is a graded divided power polynomial algebra
+$P\langle x\rangle$ on exactly one variable, of degree one. -/
+private theorem exists_gradedDividedPowerPolynomial_oneVariable (P : Type u) [CommRing P] :
     ∃ (A : Type u) (_ : Ring A) (_ : Algebra P A) (𝒜 : ℕ → Submodule P A) (_ : GradedAlgebra 𝒜)
       (_ : IsStrictlyGradedComm 𝒜) (γ : DividedPowerStructure 𝒜) (ι : P →ₐ[P] A)
-      (G : GradedDividedPowerPolynomial 𝒜 γ ι) (d : A →ₗ[P] A)
-      (_ : IsDifferentialGradedAlgebra 𝒜 d) (_ : IsCompatibleWithDifferential γ d)
-      (j : G.Variable), (∀ i, i = j) ∧ G.varDegree j = 1 ∧ d (G.generator j) = ι t := by
+      (G : GradedDividedPowerPolynomial 𝒜 γ ι) (j : G.Variable),
+      (∀ i, i = j) ∧ G.varDegree j = 1 := by
   obtain ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, h, hidx⟩ :=
     exists_gradedDividedPowerPolynomial.{u, u, u} (R := P) P
       fun n ↦ {_x : PUnit.{u + 1} // n = 0}
@@ -137,15 +139,28 @@ theorem exists_oneVariable_differential (P : Type u) [CommRing P] (t : P) :
       rw [hidx]
       infer_instance
     exact Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
-  have hdeg : G.varDegree j = 1 := rfl
+  exact ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, G, j, hj, rfl⟩
+
+/-- For every commutative ring `P` and `t ∈ P` there is a graded divided power polynomial algebra
+$P\langle x\rangle$ on one variable of degree one, with a differential compatible with the divided
+powers and $\partial x=t$. -/
+theorem exists_oneVariable_differential (P : Type u) [CommRing P] (t : P) :
+    ∃ (A : Type u) (_ : Ring A) (_ : Algebra P A) (𝒜 : ℕ → Submodule P A) (_ : GradedAlgebra 𝒜)
+      (_ : IsStrictlyGradedComm 𝒜) (γ : DividedPowerStructure 𝒜) (ι : P →ₐ[P] A)
+      (G : GradedDividedPowerPolynomial 𝒜 γ ι) (d : A →ₗ[P] A)
+      (_ : IsDifferentialGradedAlgebra 𝒜 d) (_ : IsCompatibleWithDifferential γ d)
+      (j : G.Variable), (∀ i, i = j) ∧ G.varDegree j = 1 ∧ d (G.generator j) = ι t := by
+  obtain ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, G, j, hj, hdeg⟩ :=
+    exists_gradedDividedPowerPolynomial_oneVariable P
   obtain ⟨d, hdι, hdj, hd0, hdm, hdl, hdd⟩ :=
     exists_differential_gradedDividedPowerPolynomial 𝒜 γ ι G (fun _ ↦ ι t) fun i ↦ by
-      rw [hzero i]
+      rw [hj i, Nat.succ.inj hdeg]
       exact G.coefficient_mem t
   refine ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, G, d,
     ⟨hd0 _, hdm _ _, fun a ↦ ?_, hdl _ _ _ _⟩, ⟨hdd _ _⟩, j, hj, hdeg, hdj j⟩
   obtain ⟨p, q, rfl⟩ := G.exists_eq_add_mul_generator hj hdeg a
-  rw [map_add, hdι, hdl 0 1 _ _ (G.coefficient_mem q) (G.generator_mem_grade j), hdι, hdj j]
+  rw [map_add, hdι, hdl 0 1 _ _ (G.coefficient_mem q)
+    (hdeg ▸ G.generator_mem_grade j), hdι, hdj j]
   simp [← map_mul, hdι]
 
 /-- **A witness for the hypotheses of [Avr98, Proposition 6.2.3 to Proposition 6.2.7].**  Let `t` be

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalBarResolution
-import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTor
+module
+
+public import FourierMukai.CompleteIntersection.DiagonalBarResolution
+public import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTor
 
 /-!
 # The base change of the diagonal bimodule along a surjection
@@ -47,6 +49,8 @@ bounded above complex of projective modules computes it is its field
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
 -/
 
+@[expose] public section
+
 open CategoryTheory
 
 open scoped TensorProduct
@@ -72,13 +76,6 @@ lemma extensionTensorMap_tmul (a b : P.Ring) :
   rfl
 
 /-! ### The module `(R ⊗[k] R) ⊗[A ⊗[k] A] A` -/
-
-lemma lmul'_extensionTensorMap (x : P.Ring ⊗[k] P.Ring) :
-    Algebra.TensorProduct.lmul' k (S := R) (extensionTensorMap P x) =
-      algebraMap P.Ring R (Algebra.TensorProduct.lmul' k (S := P.Ring) x) := by
-  induction x using TensorProduct.inductionOn with
-  | tmul a b => simp
-  | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
 
 /-- The morphism `(R ⊗[k] R) ⊗[A ⊗[k] A] A ⟶ R` of `R ⊗[k] R`-modules, `x ⊗ a ↦ x • a`. -/
 def extendScalarsDiagonalModuleHom :

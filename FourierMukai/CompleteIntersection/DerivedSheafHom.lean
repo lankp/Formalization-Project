@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictFunctorSlice
-import StacksFrontier.AlgebraicGeometry.Duality.OpenImmersion.SheafHomSchemeOpenComplexModel
-import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedBoundedBelow
-import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictFunctorSlice
+public import StacksFrontier.AlgebraicGeometry.Duality.OpenImmersion.SheafHomSchemeOpenComplexModel
+public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedBoundedBelow
+public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
 
 /-!
 # The derived sheaf Hom of bounded coherent complexes: bounds, coherence, restriction
@@ -40,6 +42,8 @@ of the exact restriction functor.
 * [Lan26l], §2.6
 * [Stacks, Tags 08DH, 013K, 0D0C, 08DL]
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open scoped Stacks.Topology.SheafTensorAdditiveOnOpens

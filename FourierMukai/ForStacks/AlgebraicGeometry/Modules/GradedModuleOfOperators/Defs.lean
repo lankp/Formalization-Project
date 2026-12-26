@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricAlgebraConstruction.Scheme
+module
+
+public import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees.Defs
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricAlgebraConstruction.Scheme
 
 /-!
 # The symmetric algebra of a module with the module in degree two: definitions
@@ -16,7 +18,13 @@ is `(Scheme.Modules.symmetricAlgebra X E).doubleDegrees`: AxiomMath's symmetric 
 ## Main definitions
 
 * `AlgebraicGeometry.symmetricAlgebraGenTwo`: the inclusion of $E$ as the piece of degree two.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01CG.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

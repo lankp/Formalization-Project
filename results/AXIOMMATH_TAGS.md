@@ -300,10 +300,6 @@ repository, over algebraic spaces: `results/COVERAGE.md`):
 * **03KL**: the fact used is in the proof of 03KL (the diagonal square), a categorical
   statement.  **0GFL** (Remark 6.19) and **03YP** (§2.4) are expository.
 
-The named hypotheses of `FourierMukai/CategoricalPreliminaries/` and
-`FourierMukai/WeakApproximability/`, with the AxiomMath declarations that prove them, are in
-`results/OPEN_INPUTS.md`.
-
 ## How to regenerate
 
 ```bash

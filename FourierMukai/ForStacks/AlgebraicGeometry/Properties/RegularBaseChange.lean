@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.Facts
-import StacksFrontier.AlgebraicGeometry.Properties.RegularCharacterization
+module
+
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Etale.Facts
+public import StacksFrontier.AlgebraicGeometry.Properties.RegularCharacterization
 
 /-!
 # Regularity after a base change, on an affine chart
@@ -17,6 +19,8 @@ and let `L` be a `k`-algebra. If the base change of `X` to `L` is regular, then 
 
 * `AlgebraicGeometry.IsRegular.isRegularRing_tensorProduct`: the statement above.
 -/
+
+public section
 
 open CategoryTheory TensorProduct
 

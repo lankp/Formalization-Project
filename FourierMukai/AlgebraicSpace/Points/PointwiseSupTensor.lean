@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
-import FourierMukai.AlgebraicSpace.Points.PointwiseSup
-import FourierMukai.ForStacks.Homology.Tor.DerivedTensorSup
-import FourierMukai.Invariance.PseudoCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedTensor
-import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.DerivedTensorProduct
-import StacksFrontier.Homology.Tor.DerivedObjectProduct
+module
+
+public import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
+public import FourierMukai.AlgebraicSpace.Points.PointwiseSup
+public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorSup
+public import FourierMukai.Invariance.PseudoCoherent
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedTensor
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.DerivedTensorProduct
+public import StacksFrontier.Homology.Tor.DerivedObjectProduct
 
 /-!
 # The pointwise supremum of a derived tensor product
@@ -39,7 +41,7 @@ supports of $K$ and $L$, and on it the pointwise suprema add.
 algebraic space, support, derived tensor product
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped TensorProduct
@@ -50,6 +52,7 @@ namespace FourierMukai.AlgebraicSpace
 
 open CochainComplex.DerivedExtensionScalars CochainComplex.DerivedTensor
   FourierMukai.AlgebraicSpace.DerivedNakayama
+open DerivedCategory (isZero_iff_forall_isZero_homology)
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -66,34 +69,30 @@ section Localization
 
 variable {R : Type u} [CommRing R] (p : PrimeSpectrum R)
 
-/-- The localization $M_{\mathfrak p} = M \otimes^{\mathbf L}_R R_{\mathfrak p}$ of an object of
-$D(R)$. -/
-abbrev derivedLocalization (M : DerivedCategory (ModuleCat.{u} R)) :
-    DerivedCategory (ModuleCat.{u} (Localization.AtPrime p.asIdeal)) :=
-  (totalDerivedExtensionScalars.{u, u, u}
-    (algebraMap R (Localization.AtPrime p.asIdeal))).functor.obj M
-
 /-- The cohomology of $M_{\mathfrak p}$ in degree `i` is nonzero exactly when $\mathfrak p$ is in
 the support of $H^i(M)$. -/
 theorem isZero_homology_localization_iff (M : DerivedCategory (ModuleCat.{u} R)) (i : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} (Localization.AtPrime p.asIdeal)) i).obj
-      (derivedLocalization p M)) ↔ p ∉ Module.support R (H i M) := by
+      ((derivedLocalization p.asIdeal).obj M)) ↔ p ∉ Module.support R
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj M) := by
   rw [(homologyLocalizationIso p.asIdeal M i).isZero_iff, ModuleCat.isZero_iff_subsingleton,
     Module.notMem_support_iff]
-  exact (LocalizedModule.equivTensorProduct p.asIdeal.primeCompl (H i M)).toEquiv.subsingleton_congr
+  exact (LocalizedModule.equivTensorProduct p.asIdeal.primeCompl
+    ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj M)).toEquiv.subsingleton_congr
     |>.symm
 
 /-- The object $M_{\mathfrak p}$ is zero exactly when $\mathfrak p$ is in the support of no
 $H^i(M)$. -/
 theorem isZero_derivedLocalization_iff (M : DerivedCategory (ModuleCat.{u} R)) :
-    IsZero (derivedLocalization p M) ↔ ∀ i, p ∉ Module.support R (H i M) := by
+    IsZero ((derivedLocalization p.asIdeal).obj M) ↔ ∀ i,
+      p ∉ Module.support R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj M) := by
   rw [isZero_iff_forall_isZero_homology]
   exact forall_congr' (isZero_homology_localization_iff p M)
 
 /-- The localization of a bounded above object is bounded above. -/
 theorem minus_derivedLocalization {M : DerivedCategory (ModuleCat.{u} R)}
     (hM : DerivedCategory.TStructure.t.minus M) :
-    DerivedCategory.TStructure.t.minus (derivedLocalization p M) := by
+    DerivedCategory.TStructure.t.minus ((derivedLocalization p.asIdeal).obj M) := by
   obtain ⟨n, hn⟩ := hM
   have : M.IsLE n := hn
   refine ⟨n, (DerivedCategory.isLE_iff _ n).2 fun i hi ↦ ?_⟩
@@ -103,7 +102,7 @@ theorem minus_derivedLocalization {M : DerivedCategory (ModuleCat.{u} R)}
 
 /-- The localization of an object with finite cohomology has finite cohomology. -/
 theorem fgHomology_derivedLocalization {M : DerivedCategory (ModuleCat.{u} R)}
-    (hM : FGHomology M) : FGHomology (derivedLocalization p M) := fun i ↦
+    (hM : FGHomology M) : FGHomology ((derivedLocalization p.asIdeal).obj M) := fun i ↦
   have := hM i
   Module.Finite.equiv (homologyLocalizationIso p.asIdeal M i).toLinearEquiv.symm
 
@@ -115,16 +114,22 @@ $N_{\mathfrak p}$ is, and otherwise its top degree is the sum of their top degre
 AxiomMath's base change isomorphism of Stacks 068I). -/
 theorem derivedLocalization_tensor {M N : DObj R} (hM : DerivedCategory.TStructure.t.minus M)
     (hN : DerivedCategory.TStructure.t.minus N) (hM' : FGHomology M) (hN' : FGHomology N) :
-    (IsZero (derivedLocalization p (((canonicalDerivedTensorProductFunctor R).obj M).obj N)) ↔
-      IsZero (derivedLocalization p M) ∨ IsZero (derivedLocalization p N)) ∧
-    (¬ IsZero (derivedLocalization p M) → ¬ IsZero (derivedLocalization p N) →
-      (derivedLocalization p (((canonicalDerivedTensorProductFunctor R).obj M).obj N)).sup =
-        (derivedLocalization p M).sup + (derivedLocalization p N).sup) := by
+    (IsZero ((derivedLocalization p.asIdeal).obj
+        (((canonicalDerivedTensorProductFunctor R).obj M).obj N)) ↔
+      IsZero ((derivedLocalization p.asIdeal).obj M) ∨
+        IsZero ((derivedLocalization p.asIdeal).obj N)) ∧
+    (¬ IsZero ((derivedLocalization p.asIdeal).obj M) →
+      ¬ IsZero ((derivedLocalization p.asIdeal).obj N) →
+      ((derivedLocalization p.asIdeal).obj
+          (((canonicalDerivedTensorProductFunctor R).obj M).obj N)).sup =
+        ((derivedLocalization p.asIdeal).obj M).sup +
+          ((derivedLocalization p.asIdeal).obj N).sup) := by
   let e := RingTheory.TorProducts.derivedTensorBaseChangeIso
     (algebraMap R (Localization.AtPrime p.asIdeal)) (totalDerivedExtensionScalars.{u, u, u} _) M N
-  have h (h₁ : ¬ IsZero (derivedLocalization p M)) (h₂ : ¬ IsZero (derivedLocalization p N)) :=
-    have := fgHomology_derivedLocalization p hM' (derivedLocalization p M).sup
-    have := fgHomology_derivedLocalization p hN' (derivedLocalization p N).sup
+  have h (h₁ : ¬ IsZero ((derivedLocalization p.asIdeal).obj M))
+      (h₂ : ¬ IsZero ((derivedLocalization p.asIdeal).obj N)) :=
+    have := fgHomology_derivedLocalization p hM' ((derivedLocalization p.asIdeal).obj M).sup
+    have := fgHomology_derivedLocalization p hN' ((derivedLocalization p.asIdeal).obj N).sup
     sup_derivedTensor h₁ (minus_derivedLocalization p hM) h₂ (minus_derivedLocalization p hN)
   refine ⟨⟨fun h₀ ↦ or_iff_not_imp_left.2 fun h₁ ↦ not_not.1 fun h₂ ↦ ?_, ?_⟩, fun h₁ h₂ ↦
     (DerivedCategory.sup_eq_of_iso e).symm.trans (h h₁ h₂).2.2⟩
@@ -146,9 +151,16 @@ open StacksDraft.PseudoCoherence
 variable {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) [IsAffine (chartScheme U)]
 
 /-- The point of `X` below a point `z` of the scheme of an étale chart `U`. -/
-abbrev chartImage (z : chartScheme U) : Pts X :=
+def chartImage (z : chartScheme U) : Pts X :=
   pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom
     ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm z)
+
+omit [IsAffine (chartScheme U)] in
+/-- Every point of `X` lies below a point of an affine étale chart. -/
+theorem exists_chartImage_eq (x : Pts X) :
+    ∃ (U : SmallEtale B S hS X.1) (_ : IsAffine (chartScheme U)) (z : chartScheme U),
+      chartImage U z = x :=
+  exists_chart_at X x
 
 /-- **The degrees of nonzero cohomology at a point, on an affine étale chart**: for `E` with
 quasi-coherent cohomology and a point `z` of an affine étale chart `U` with prime $\mathfrak p$,
@@ -156,7 +168,8 @@ they are the degrees of nonzero cohomology of the localization at $\mathfrak p$ 
 sections of `E` over `U`. -/
 theorem cohomologyDegrees_chartImage {E : D B S hS X} (hE : Dqc X E) (z : chartScheme U) :
     cohomologyDegrees E (chartImage U z) = {i | ¬ IsZero ((DerivedCategory.homologyFunctor _ i).obj
-      (derivedLocalization ((chartScheme U).isoSpec.hom z) (chartSections U E)))} := by
+      ((derivedLocalization ((chartScheme U).isoSpec.hom z).asIdeal).obj
+        (chartSections U E)))} := by
   ext i
   refine (mem_supportOfSheaf_iff_mem_support_sections X U ‹_› _ (hE i) z).trans ?_
   refine Iff.trans ?_ (isZero_homology_localization_iff ((chartScheme U).isoSpec.hom z)
@@ -167,7 +180,8 @@ theorem cohomologyDegrees_chartImage {E : D B S hS X} (hE : Dqc X E) (z : chartS
 of `E` is nonzero. -/
 theorem chartImage_mem_supp_iff {E : D B S hS X} (hE : Dqc X E) (z : chartScheme U) :
     chartImage U z ∈ supp X E ↔
-      ¬ IsZero (derivedLocalization ((chartScheme U).isoSpec.hom z) (chartSections U E)) := by
+      ¬ IsZero ((derivedLocalization ((chartScheme U).isoSpec.hom z).asIdeal).obj
+        (chartSections U E)) := by
   rw [mem_supp_iff_nonempty_cohomologyDegrees, cohomologyDegrees_chartImage U hE,
     isZero_iff_forall_isZero_homology, not_forall]
   rfl
@@ -228,6 +242,22 @@ section Main
 
 open StacksDraft.PseudoCoherence
 
+/-- Let `X` be locally Noetherian and `U` an affine étale chart.  The complex of sections on `U` of
+an object of $D^-_{\operatorname{coh}}(X)$ is pseudo-coherent (Stacks 066E). -/
+private lemma isPseudoCoherent_chartSections {X : AlgebraicSpaces B S hS}
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (U : SmallEtale B S hS X.1) [IsAffine (chartScheme U)] {E : D B S hS X}
+    (hE : DminusCoh X E) :
+    StacksDraft.PseudoCoherence.IsPseudoCoherent (chartSections U E) := by
+  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :=
+    ⟨hX⟩
+  have := isNoetherianRing_chartScheme U hX
+  have hEq : Dqc X E := fun j ↦ (hE.2 j).1
+  obtain ⟨n, hn⟩ := hE.1
+  obtain ⟨m, hm⟩ := minus_chartSections U hEq ⟨n, (DerivedCategory.isLE_iff E n).2 hn⟩
+  exact (pseudoCoherent_iff_boundedAbove_finite_homology.{u, u} _ 0 PUnit.{u + 1}).2.1.2
+    ⟨⟨m, (DerivedCategory.isLE_iff _ m).1 hm⟩, fgHomology_chartSections U E hEq hE.2⟩
+
 variable {X : AlgebraicSpaces B S hS}
   (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
   {K L : D B S hS X} (hK : DminusCoh X K) (hL : DminusCoh X L)
@@ -258,20 +288,13 @@ theorem dminusCoh_tensorObj : DminusCoh X (tensorObj K L) := by
   intro (U : SmallEtale B S hS X.1) hU
   have : IsAffine (chartScheme U) := hU
   have := isNoetherianRing_chartScheme U hX
-  have hpc {E : D B S hS X} (hE : DminusCoh X E) :
-      StacksDraft.PseudoCoherence.IsPseudoCoherent (chartSections U E) := by
-    have hEq : Dqc X E := fun j ↦ (hE.2 j).1
-    obtain ⟨n, hn⟩ := hE.1
-    obtain ⟨m, hm⟩ := minus_chartSections U hEq ⟨n, (DerivedCategory.isLE_iff E n).2 hn⟩
-    exact (pseudoCoherent_iff_boundedAbove_finite_homology.{u, u} _ 0 PUnit.{u + 1}).2.1.2
-      ⟨⟨m, (DerivedCategory.isLE_iff _ m).1 hm⟩, fgHomology_chartSections U E hEq hE.2⟩
   have hfin : Module.Finite Γ(chartScheme U, ⊤)
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(chartScheme U, ⊤)) i).obj
         (((canonicalDerivedTensorProductFunctor Γ(chartScheme U, ⊤)).obj (chartSections U K)).obj
           (chartSections U L))) :=
     ((pseudoCoherent_iff_boundedAbove_finite_homology.{u, u} _ 0 PUnit.{u + 1}).2.1.1
       ((pseudoCoherent_canonicalDerivedTensorProduct (chartSections U K) (chartSections U L)).2
-        (hpc hK) (hpc hL))).2 i
+        (isPseudoCoherent_chartSections hX U hK) (isPseudoCoherent_chartSections hX U hL))).2 i
   have hfin' := Module.Finite.equiv ((DerivedCategory.homologyFunctor _ i).mapIso
     (chartSectionsTensorIso U hKq hLq)).toLinearEquiv.symm
   have := Module.Finite.equiv (chartSectionsHomologyEquiv U (tensorObj K L) hq i)
@@ -300,10 +323,10 @@ theorem supp_tensorObj_and_supAt_tensorObj :
   have hq := qcohDerived_smallEtaleDerivedTensor X K L hKq hLq
   have key (x : Pts X) : (x ∈ supp X (tensorObj K L) ↔ x ∈ supp X K ∧ x ∈ supp X L) ∧
       (x ∈ supp X K → x ∈ supp X L → supAt (tensorObj K L) x = supAt K x + supAt L x) := by
-    obtain ⟨U, hU, z, rfl⟩ := exists_chart_at X x
+    obtain ⟨U, hU, z, rfl⟩ := exists_chartImage_eq x
     let p := (chartScheme U).isoSpec.hom z
     have hsup {E : D B S hS X} (hE : Dqc X E) : supAt E (chartImage U z) =
-        (derivedLocalization p (chartSections U E)).sup :=
+        ((derivedLocalization p.asIdeal).obj (chartSections U E)).sup :=
       congrArg sSup (cohomologyDegrees_chartImage U hE z)
     have hminus {E : D B S hS X} (hE : DminusCoh X E) :
         DerivedCategory.TStructure.t.minus (chartSections U E) := by
@@ -314,12 +337,13 @@ theorem supp_tensorObj_and_supAt_tensorObj :
     obtain ⟨h₀, hs⟩ := derivedLocalization_tensor p (hminus hK) (hminus hL)
       (fgHomology_chartSections U K hKq hK.2) (fgHomology_chartSections U L hLq hL.2)
     refine ⟨?_, fun h₁ h₂ ↦ ?_⟩
-    · rw [chartImage_mem_supp_iff U hq, chartImage_mem_supp_iff U hKq,
-        chartImage_mem_supp_iff U hLq, ← not_or]
-      exact not_congr (e.isZero_iff.trans h₀)
-    · rw [hsup hq, hsup hKq, hsup hLq]
-      exact (DerivedCategory.sup_eq_of_iso e).trans (hs ((chartImage_mem_supp_iff U hKq z).1 h₁)
-        ((chartImage_mem_supp_iff U hLq z).1 h₂))
+    · exact (chartImage_mem_supp_iff U hq z).trans ((not_congr (e.isZero_iff.trans h₀)).trans
+        (not_or.trans (and_congr (chartImage_mem_supp_iff U hKq z)
+          (chartImage_mem_supp_iff U hLq z)).symm))
+    · exact (hsup hq).trans (((DerivedCategory.sup_eq_of_iso e).trans
+        (hs ((chartImage_mem_supp_iff U hKq z).1 h₁)
+          ((chartImage_mem_supp_iff U hLq z).1 h₂))).trans
+            (congrArg₂ (· + ·) (hsup hKq) (hsup hLq)).symm)
   exact ⟨dminusCoh_tensorObj hX hK hL, Set.ext fun x ↦ (key x).1, fun x hx ↦ (key x).2 hx.1 hx.2⟩
 
 end Main

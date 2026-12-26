@@ -5,6 +5,11 @@
 #   scripts/verify_all.sh            the default targets and FourierMukaiSpaces, with the audits
 #   scripts/verify_all.sh --full     also FourierMukaiFull (needs the full AxiomMath build: the
 #                                    verifier)
+#   scripts/verify_all.sh --full --pieces[=DIR]
+#                                    the same, but the comparator's third tier is not run: its
+#                                    verdicts are read from the records that
+#                                    scripts/comparator_pieces.py has written in DIR
+#                                    (.scratch/pieces) for this text; see "third tier" below
 #   scripts/verify_all.sh --ci       the default targets only (FourierMukai and its statement
 #                                    check): what CI runs; FourierMukaiSpaces is too large for CI
 #   scripts/verify_all.sh --clean    first remove this repository's build outputs (.lake/build)
@@ -27,6 +32,9 @@
 #                 FourierMukaiTest/AuditSpaces.lean and of the statement checks (the
 #                 FourierMukaiFull pins with --full) is within
 #                 {propext, Classical.choice, Quot.sound}; no sorryAx
+#   3  tests      with --full: the examples of the third tier in FourierMukaiTest/, which `lake test`
+#                 does not build, compile without `sorry` (scripts/check_gates.py finds a file of
+#                 FourierMukaiTest/ that nothing compiles)
 #   3  sources    no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, or override of
 #                 autoImplicit, relaxedAutoImplicit, maxSynthPendingDepth, outside comments and
 #                 strings (scripts/verify_sources.py scan and its --self-test)
@@ -35,10 +43,17 @@
 #   4  comparator `lake build Preprints FourierMukaiComparator`, then Lake's comparator on every
 #                 file of comparator/ (`lake comparator --config comparator/<KEY>.json`): each
 #                 statement of Preprints/<KEY>.lean is proved by the library, with the three
-#                 axioms only; it needs bubblewrap (`bwrap`), and fails without it.  Outside
-#                 --ci also the second tier (`lake build PreprintsSpaces
+#                 axioms only.  Outside --ci also the second tier (`lake build PreprintsSpaces
 #                 FourierMukaiComparatorSpaces`, comparator/Spaces/<KEY>.json), and with --full
 #                 the third (comparator/Full/), when the folder exists
+#   4  third tier only with --pieces, in place of the runs on comparator/Full/: the statements and the
+#                 solutions are built as above, scripts/check_challenge_terms.py finds nothing, and
+#                 `scripts/comparator_pieces.py recorded` finds in DIR for each preprint a complete
+#                 record, made from the same sources as the modules just built.  A preprint without
+#                 one is NOT RUN, and then the whole run does not pass.  The last line names the
+#                 preprints checked in pieces and those not run
+#   4  pieces     the --self-test of scripts/comparator_pieces.py, which runs Lake's comparator in pieces:
+#                 a small export is accepted, and a false proof in it is rejected
 #   4  vocabulary scripts/check_preprints.py and its --self-test: Preprints/ imports only Mathlib,
 #                 AxiomMath and Defs.lean files of its tier or below, which hold no theorem;
 #                 lakefile.toml has the libraries of each tier present; comparator/ names the
@@ -60,29 +75,46 @@
 #                 --self-test
 #
 # Logs go to $LOGDIR (default: a fresh temporary directory).  With --full the summary is also
-# written to results/VERIFICATION_RUN.md.  Exit status: 0 if every step passes, 1 otherwise,
-# 2 on a usage error.
+# written to results/VERIFICATION_RUN.md, with a section on the third tier of the comparator: run
+# whole, not run, or read from the records in pieces, with their numbers and times.  Exit status:
+# 0 if every step passes, 1 otherwise, 2 on a usage error or if bubblewrap (`bwrap`), which the
+# comparator needs, is missing.
+#
+# With --full it runs for hours, and an interrupted run starts again from the beginning: start it
+# apart from the terminal, as the first lines of its output show.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.elan/bin:$PATH"
 
 usage() { sed -n '2,/^set -uo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
-FULL=0; CI=0; CLEAN=0
+FULL=0; CI=0; CLEAN=0; PIECES=
 for a in "$@"; do
   case "$a" in
     --full) FULL=1 ;;
     --ci) CI=1 ;;
+    --pieces) PIECES=.scratch/pieces ;;
+    --pieces=?*) PIECES=${a#--pieces=} ;;
     --clean) CLEAN=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "verify_all: unknown option $a" >&2; usage >&2; exit 2 ;;
   esac
 done
 if [ $FULL = 1 ] && [ $CI = 1 ]; then echo "verify_all: --full and --ci exclude each other" >&2; exit 2; fi
+if [ -n "$PIECES" ] && [ $FULL = 0 ]; then echo "verify_all: --pieces goes with --full" >&2; exit 2; fi
+if ! command -v bwrap > /dev/null; then
+  echo "verify_all: Lake's comparator needs bubblewrap, which is not installed; on Debian and Ubuntu:" >&2
+  echo "  sudo apt-get update && sudo apt-get install -y bubblewrap" >&2
+  exit 2
+fi
+if [ $FULL = 1 ]; then
+  echo "verify_all: this takes hours and cannot be resumed; to run it apart from the terminal:"
+  echo "  LOGDIR=<folder> nohup setsid $0 $* > <file> 2>&1 < /dev/null &"
+fi
 MODE="$([ $FULL = 1 ] && echo full || ([ $CI = 1 ] && echo ci || echo default))"
-LOGDIR="${LOGDIR:-$(mktemp -d)}"; mkdir -p "$LOGDIR"
+LOGDIR="${LOGDIR:-$(mktemp -d)}"; mkdir -p "$LOGDIR"; rm -f "$LOGDIR/third-tier.md"
 OK='(propext|Classical\.choice|Quot\.sound)'
 ROWS=(); FAILED=0
-row() { ROWS+=("$1|$2|$3|$4"); [ "$3" = FAIL ] && FAILED=1; echo "== $1 $2: $3 — $4"; }
+row() { ROWS+=("$1|$2|$3|$4"); [ "$3" = PASS ] || FAILED=1; echo "== $1 $2: $3 — $4"; }
 # Error lines of Lake (`error: …`) and of Lean (`file:l:c: error: …`).
 errors() { grep -cE '^error|^[^ ]+:[0-9]+:[0-9]+: error' "$1"; }
 # Flattened `#print axioms` lines: one "'decl' depends on axioms: [...]" per line.
@@ -158,6 +190,17 @@ for out in "$LOGDIR"/audit-*.out "$LOGDIR"/statement-check-*.out; do
   N="$N${N:+; }$(basename "$out" .out): $n declarations, $b outside the three axioms, $s sorryAx"
 done
 ROW3=("$S" "$N")
+S=PASS; N=""
+if [ $FULL = 1 ]; then
+  for f in FourierMukaiTest/LocalCompleteIntersection.lean; do
+    out="$LOGDIR/test-$(basename "$f" .lean).log"; LOGS+=("$out")
+    # `lake lean` first builds the imports, and compiles with the options of lakefile.toml.
+    if lake lean "$f" > "$out" 2>&1 && ! grep -qE 'declaration uses|sorryAx' "$out"; then r=compiled
+    else S=FAIL; r=FAIL; fi
+    N="$N${N:+; }$(basename "$f"): $r"
+  done
+fi
+ROWT=("$S" "$N")
 
 # 2. Errors anywhere.
 E=0; for l in "${LOGS[@]}" "$LOGDIR"/statement-check-*.out; do
@@ -182,6 +225,7 @@ python3 -I -B scripts/check_names.py --self-test > "$LOGDIR/names.txt" 2>&1 || S
 python3 -I -B scripts/check_names.py >> "$LOGDIR/names.txt" 2>&1 || S=FAIL
 row 2 names $S "$(head -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names.txt")"
 row 3 axioms "${ROW3[0]}" "${ROW3[1]}"
+[ $FULL = 0 ] || row 3 tests "${ROWT[0]}" "${ROWT[1]}"
 S=PASS
 python3 -I -B scripts/verify_sources.py --self-test > "$LOGDIR/sources-scan.txt" 2>&1 || S=FAIL
 SELF=$(tail -1 "$LOGDIR/sources-scan.txt")
@@ -193,31 +237,49 @@ lake build Preprints FourierMukaiComparator > "$LOGDIR/comparator-build.log" 2>&
 E=$(errors "$LOGDIR/comparator-build.log")
 N="lake build Preprints FourierMukaiComparator: $E error line(s)"
 [ "$E" -ne 0 ] && S=FAIL
-if ! command -v bwrap > /dev/null; then
-  S=FAIL; N="$N; bubblewrap (bwrap) is not installed"
-else
-  CONFIGS=(comparator/*.json)
-  # The tiers: comparator/Spaces/ outside --ci, comparator/Full/ with --full; each tier's
-  # challenges and solutions are built by name first.
-  for tier in Spaces Full; do
-    [ "$tier" = Spaces ] && [ $CI = 1 ] && continue
-    [ "$tier" = Full ] && [ $FULL = 0 ] && continue
-    [ -d "comparator/$tier" ] || continue
-    log="$LOGDIR/comparator-build-$tier.log"
-    lake build "Preprints$tier" "FourierMukaiComparator$tier" > "$log" 2>&1 || S=FAIL
-    E=$(errors "$log")
-    N="$N; lake build Preprints$tier FourierMukaiComparator$tier: $E error line(s)"
-    [ "$E" -ne 0 ] && S=FAIL
-    CONFIGS+=(comparator/$tier/*.json)
-  done
-  for c in "${CONFIGS[@]}"; do
-    out="$LOGDIR/comparator-$(echo "${c#comparator/}" | tr / -  | sed 's/\.json$//').log"
-    lake comparator --config "$c" > "$out" 2>&1; e=$?
-    [ $e -ne 0 ] && S=FAIL
-    N="$N; $c: $([ $e -eq 0 ] && echo accepted || echo "exit $e")"
-  done
-fi
+CONFIGS=(comparator/*.json)
+# The tiers: comparator/Spaces/ outside --ci, comparator/Full/ with --full; each tier's
+# challenges and solutions are built by name first.
+for tier in Spaces Full; do
+  [ "$tier" = Spaces ] && [ $CI = 1 ] && continue
+  [ "$tier" = Full ] && [ $FULL = 0 ] && continue
+  [ -d "comparator/$tier" ] || continue
+  log="$LOGDIR/comparator-build-$tier.log"
+  lake build "Preprints$tier" "FourierMukaiComparator$tier" > "$log" 2>&1 || S=FAIL
+  E=$(errors "$log")
+  N="$N; lake build Preprints$tier FourierMukaiComparator$tier: $E error line(s)"
+  [ "$E" -ne 0 ] && S=FAIL
+  [ "$tier" = Full ] && [ -n "$PIECES" ] || CONFIGS+=(comparator/$tier/*.json)
+done
+for c in "${CONFIGS[@]}"; do
+  out="$LOGDIR/comparator-$(echo "${c#comparator/}" | tr / -  | sed 's/\.json$//').log"
+  lake comparator --config "$c" > "$out" 2>&1; e=$?
+  [ $e -ne 0 ] && S=FAIL
+  N="$N; $c: $([ $e -eq 0 ] && echo accepted || echo "exit $e")"
+done
 row 4 comparator $S "$N"
+RESULT=
+if [ -n "$PIECES" ]; then
+  S=PASS; THIRD=(comparator/Full/*.json); log="$LOGDIR/third-tier.txt"
+  python3 -I -B scripts/comparator_pieces.py recorded "$PIECES" "${THIRD[@]}" \
+    --section "$LOGDIR/third-tier.md" > "$log" 2>&1 || S="NOT RUN"
+  python3 -I -B scripts/check_challenge_terms.py "${THIRD[@]}" > "$LOGDIR/challenge-terms.txt" 2>&1 && r="no difference" \
+    || { S=FAIL; r=FAIL; }
+  N="check_challenge_terms: $r"; DONE=; OPEN=
+  for c in "${THIRD[@]}"; do
+    v=$(grep -F "$c: " "$log" | grep -E ': (accepted in pieces|NOT RUN)' | tail -1); v=${v#"$c: "}
+    case "$v" in
+      "accepted in pieces"*) DONE="$DONE $(basename "$c" .json)" ;;
+      *) OPEN="$OPEN $(basename "$c" .json)"; [ "$S" = FAIL ] || S="NOT RUN"; v=${v:-NOT RUN: no verdict} ;;
+    esac
+    N="$N; $c: $v"
+  done
+  row 4 "third tier" "$S" "$N"
+  RESULT="; third tier of the comparator: checked in pieces:${DONE:- none}${OPEN:+; NOT RUN:$OPEN}"
+fi
+S=PASS
+python3 -I -B scripts/comparator_pieces.py --self-test > "$LOGDIR/pieces.txt" 2>&1 || S=FAIL
+row 4 pieces $S "$(tail -1 "$LOGDIR/pieces.txt")"
 S=PASS
 python3 -I -B scripts/check_preprints.py --self-test > "$LOGDIR/preprints.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_preprints.py >> "$LOGDIR/preprints.txt" 2>&1 || S=FAIL
@@ -279,10 +341,23 @@ if [ $FULL = 1 ]; then
     echo "## Versions"
     echo; echo '```'; cat "$LOGDIR/revisions.txt"; echo '```'
     echo
+    if [ -s "$LOGDIR/third-tier.md" ]; then cat "$LOGDIR/third-tier.md"
+    elif [ -n "$PIECES" ]; then
+      echo "## Third tier of the comparator"
+      echo; echo "Not run: no verdict could be read from the records of the checks in pieces."
+    elif [ -d comparator/Full ]; then
+      echo "## Third tier of the comparator"
+      echo; echo "Run whole: each configuration of \`comparator/Full/\` in one run of Lake's comparator, with the"
+      echo "verdict in the row \"comparator\" above."
+    else
+      echo "## Third tier of the comparator"
+      echo; echo "Not run: there is no \`comparator/Full/\`."
+    fi
+    echo
     echo "## Open inputs and statements"
     echo; echo '```'; sed -n '/^## open/,$p' "$LOGDIR/inputs.txt"; echo '```'
   } > results/VERIFICATION_RUN.md
 fi
 echo
-echo "verify_all ($MODE): $([ $FAILED = 0 ] && echo PASS || echo FAIL); logs in $LOGDIR"
+echo "verify_all ($MODE): $([ $FAILED = 0 ] && echo PASS || echo FAIL)$RESULT; logs in $LOGDIR"
 exit $FAILED

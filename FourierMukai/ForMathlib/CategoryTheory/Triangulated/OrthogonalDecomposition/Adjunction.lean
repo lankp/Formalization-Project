@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
 
 /-!
 # Orthogonal decompositions from adjunctions
@@ -23,6 +25,8 @@ $X \cong \bigoplus_i R_i L_i X$.
 triangulated category, orthogonal decomposition, adjunction
 -/
 
+public section
+
 universe w v v' u u'
 
 namespace CategoryTheory
@@ -36,7 +40,6 @@ of a finite direct sum to the `i`-th summand. -/
 theorem Functor.isIso_map_biproduct_π {D : Type u'} [Category.{v'} D] [Preadditive D]
     (L : C ⥤ D) [L.Additive] (Y : ι → C) [HasBiproduct Y] (i : ι)
     (h : ∀ j ≠ i, IsZero (L.obj (Y j))) : IsIso (L.map (biproduct.π Y i)) := by
-  classical
   cases nonempty_fintype ι
   have h₁ : ∑ j, L.map (biproduct.π Y j) ≫ L.map (biproduct.ι Y j) = 𝟙 _ := by
     simp_rw [← L.map_comp, ← L.map_sum, biproduct.total, L.map_id]

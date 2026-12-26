@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
-import FourierMukai.AlgebraicSpace.NonzeroObjects
-import FourierMukai.AlgebraicSpace.ProperOverField
-import FourierMukai.Invariance.DepthClosedPoints
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
+public import FourierMukai.AlgebraicSpace.NonzeroObjects
+public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.Invariance.DepthClosedPoints
 
 /-!
 # Krull dimension is a Fourier–Mukai invariant
@@ -23,7 +25,7 @@ it is the largest depth at a closed point, and partners have the same depths at 
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Corollary 6.5.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.CategoricalPreliminaries FourierMukai.IntegralTransform

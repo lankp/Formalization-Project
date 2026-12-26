@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Mates
-import Mathlib.CategoryTheory.Adjunction.Unique
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Uniqueness of right adjoints along an isomorphism of left adjoints
@@ -18,6 +20,8 @@ of `L₂` (Mathlib's `Adjunction.rightAdjointUniq`), or take the conjugate of `e
 
 * `CategoryTheory.Adjunction.rightAdjointUniq_ofNatIsoLeft_hom`: the two comparisons agree.
 -/
+
+public section
 
 namespace CategoryTheory.Adjunction
 

@@ -18,8 +18,7 @@ import FourierMukaiExamples.Perfectness.Locality
 /-!
 # Non-vacuity of GL26 Definition 8.1 and of the hypotheses of Lemmas 8.3 and 8.5
 
-CLAUDE.md, verification step 5: the notions and hypotheses of `FourierMukai/Reflexivity/` are
-satisfiable.
+The notions and hypotheses of `FourierMukai/Reflexivity/` are satisfiable.
 
 * **Definition 8.1** (`isDerivedReflexive_zero`): on every algebraic space, `0` is derived
   `0`-reflexive: `R𝓗om(0, 0)` and `R𝓗om(R𝓗om(0, 0), 0)` are zero (`R𝓗om(P, -)` is a right adjoint),
@@ -34,6 +33,29 @@ satisfiable.
   the same base, `f = 𝟙` of the base space is proper and flat between Noetherian algebraic spaces,
   with a Nagata compactification; from the non-vacuity of Lemma 2.22 and AxiomMath's
   `isFlat_id`.
+
+## Main results
+
+* `FourierMukai.Examples.isZero_sheafHomObj_right`: `R𝓗om(P, 0)` is zero: `R𝓗om(P, -)` is a right
+  adjoint.
+* `FourierMukai.Examples.isBoundedPseudoCoherent_of_isZero`: a zero object of `D(X)` is bounded
+  pseudo-coherent.
+* `FourierMukai.Examples.isDerivedReflexive_zero`: non-vacuity of Definition 8.1: `0` is derived
+  `0`-reflexive, on every algebraic space.
+* `FourierMukai.Examples.tfae_isDerivedReflexive_pull_hypotheses_satisfiable`: the hypotheses of
+  Lemma 8.3 are jointly satisfiable.
+* `FourierMukai.Examples.isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable`:
+  the hypotheses of Lemma 8.5 are jointly satisfiable.
+* `FourierMukai.Examples.dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`:
+  the hypotheses of Example 8.4 are jointly satisfiable
+  (`dbCoh_upperShriek_structureQcObj_of_isFlatHom`).
+* `FourierMukai.Examples.tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity`: non-vacuity of
+  Lemma 8.3: over an affine, locally Noetherian base scheme, the base space is Noetherian and `E =
+  A = 0` satisfy the hypotheses.
+
+## References
+
+* [GL26] Definition 8.1.
 -/
 
 noncomputable section
@@ -79,13 +101,13 @@ variable (B S hS) in
 base scheme, the base space is Noetherian, and `E = A = 0` lie in `D^b_coh` with `E` and
 `R𝓗om(E, A)` bounded pseudo-coherent. -/
 theorem tfae_isDerivedReflexive_pull_hypotheses_satisfiable
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧ DbCoh (AlgebraicSpace.baseSpace B S hS)
+    [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ DbCoh (AlgebraicSpace.baseSpace B S hS)
       0 ∧
       DbCoh (AlgebraicSpace.baseSpace B S hS) 0 ∧ IsBoundedPseudoCoherent
         (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) ∧
       IsBoundedPseudoCoherent (sheafHomObj (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) 0) :=
-  ⟨isNoetherianSpace_baseSpace B S hS hZ, DbCoh_of_isZero (isZero_zero _),
+  ⟨isNoetherianSpace_baseSpace B S hS, DbCoh_of_isZero (isZero_zero _),
     DbCoh_of_isZero (isZero_zero _), isBoundedPseudoCoherent_of_isZero (isZero_zero _),
     isBoundedPseudoCoherent_of_isZero (isZero_sheafHomObj_right _ (isZero_zero _))⟩
 
@@ -94,18 +116,15 @@ variable (B S hS) in
 base scheme, `f = 𝟙` of the base space is a proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a
 Nagata compactification, and `E = 0` is `f`-perfect and pseudo-coherent. -/
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    Duality.IsNoethSepFpHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsProperHom
+    [IsAffine S] [IsLocallyNoetherian S] :
+    Duality.IsNoethSepFpHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsProperHom
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       Nonempty (Duality.Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))) ∧
       RelativelyPerfect.IsRelativelyPerfect (𝟙 (AlgebraicSpace.baseSpace B S hS)) 0 ∧
         AlgebraicSpace.IsPseudoCoherent (AlgebraicSpace.baseSpace B S hS) 0 :=
-  ⟨(nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
-      hZ).1,
-    (nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
-        hZ).2.1,
-    (nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
-        hZ).2.2,
+  ⟨(nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS).1,
+    (nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS).2.1,
+    (nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS).2.2,
     isRelativelyPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in
@@ -116,26 +135,25 @@ Nagata compactification
 (`nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable`,
 AxiomMath's `isFlat_id`). -/
 theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
+    [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       IsFlatHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       Nonempty (Duality.Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))) :=
   have h := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable
-    (B := B) (S := S) (hS := hS) hZ
+    (B := B) (S := S) (hS := hS)
   ⟨h.1.1, h.2.1, isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2, h.2.2⟩
 
 variable (B S hS) in
 /-- **Non-vacuity of Lemma 8.3**: over an affine, locally Noetherian base scheme, the base space is
 Noetherian and `E = A = 0` satisfy the hypotheses. -/
-theorem tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity (hZ : B.Contains (⊤_
-    Scheme.{u}))
+theorem tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity
     [IsAffine S] [IsLocallyNoetherian S] :
-    AlgebraicSpace.IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧
+    AlgebraicSpace.IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧
       DbCoh (AlgebraicSpace.baseSpace B S hS) 0 ∧
       DbCoh (AlgebraicSpace.baseSpace B S hS) 0 ∧ IsBoundedPseudoCoherent
         (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) ∧
       IsBoundedPseudoCoherent (sheafHomObj (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) 0) :=
-  tfae_isDerivedReflexive_pull_hypotheses_satisfiable B S hS hZ
+  tfae_isDerivedReflexive_pull_hypotheses_satisfiable B S hS
 
 end FourierMukai.Examples

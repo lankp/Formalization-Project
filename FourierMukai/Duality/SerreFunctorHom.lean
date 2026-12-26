@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.SerreFunctorIso
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import StacksFrontier.CategoryTheory.Adjunction.InternalHomTrace
+module
+
+public import FourierMukai.Duality.SerreFunctorIso
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import StacksFrontier.CategoryTheory.Adjunction.InternalHomTrace
 
 /-!
 # Morphisms into the value of a relative Serre functor
@@ -27,7 +29,7 @@ For `P, Q ∈ Perf(Y)` there are bijections `Hom(Q, 𝕊(P)) ≅ Hom(Q, P ⊗^L 
 * [Stacks Project, Tag 09IY](https://stacks.math.columbia.edu/tag/09IY)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -98,11 +100,9 @@ theorem homEquivPushSheafHom_precomp (f : Y ⟶ X) {Q' Q : D B S hS Y} (q : Q' �
 
 section Duality
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
 /-- `Hom(Rf_* E, 𝒪_X) ≃ Hom(E, f^× 𝒪_X)` for `E ∈ D_qc(Y)`: the adjunction `Rf_* ⊣ f^×`, read in
 `D(Y)` and `D(X)`. -/
-def homEquivUpperTimesStructure (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+def homEquivUpperTimesStructure (f : Y ⟶ X) (hf : IsQcqsHom f)
     (E : (Dqc Y).FullSubcategory) :
     ((push f).obj E.obj ⟶ IntegralTransform.structureObj X) ≃ (E.obj ⟶ upperTimesStructure f hf) :=
   ((Dqc X).fullyFaithfulι.homEquiv (X := (pushQc f hf.qc hf.qs).obj E)
@@ -111,7 +111,7 @@ def homEquivUpperTimesStructure (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
       (Dqc Y).fullyFaithfulι.homEquiv)
 
 /-- `homEquivUpperTimesStructure` is natural in `E`. -/
-theorem homEquivUpperTimesStructure_precomp (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+theorem homEquivUpperTimesStructure_precomp (f : Y ⟶ X) (hf : IsQcqsHom f)
     {E' E : (Dqc Y).FullSubcategory} (e : E'.obj ⟶ E.obj)
     (g : (push f).obj E.obj ⟶ IntegralTransform.structureObj X) :
     homEquivUpperTimesStructure f hf E' ((push f).map e ≫ g) =
@@ -145,7 +145,7 @@ theorem homEquivSheafHomTensor_precomp (P : D B S hS Y) {Q' Q : D B S hS Y} (q :
 
 namespace SerreFunctor
 
-variable {f : Y ⟶ X} (𝕊 : SerreFunctor f) (hf : IsQcqsHom hZ f)
+variable {f : Y ⟶ X} (𝕊 : SerreFunctor f) (hf : IsQcqsHom f)
 
 /-- **`Hom(Q, 𝕊(P)) ≃ Hom(Q, P ⊗^L f^× 𝒪_X)`** for an `f`-Serre functor `𝕊` and `P, Q ∈ Perf(Y)`:
 the composite of `Hom(Q, 𝕊(P)) ≃ Hom(𝒪_X, Rf_* R𝓗om(Q, 𝕊(P)))`, of the isomorphism of `𝕊`, of

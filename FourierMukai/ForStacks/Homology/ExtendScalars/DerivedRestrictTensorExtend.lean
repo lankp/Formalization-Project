@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorUnit
-import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorExtend
+module
+
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorUnit
+public import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorExtend
 
 /-!
 # Derived extension of scalars as a derived tensor product of bimodules
@@ -26,6 +28,8 @@ derived tensor product.
 * `CochainComplex.ExtendScalars.derivedBimoduleCompExtendIso_hom_app_comp_comparison`: the value of
   the isomorphism on K-flat complexes.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -87,10 +91,12 @@ def derivedBimoduleCompExtendKFlatIso :
         (derivedBimoduleComp e i₁ i₂).obj (DerivedCategory.Q.obj P) ≅
       KFlatBifunctor.kFlatComplexQ (curriedTensor (ModuleCat.{u} C₂)) ⋙
         (totalDerivedExtensionScalars.{u, u, u} g).functor :=
-  @asIso _ _ _ _ _ (isIso_whiskerLeft_derivedBimoduleCompComparison (e := e) (i₂ := i₂) hP) ≪≫
+  haveI := isIso_whiskerLeft_derivedBimoduleCompComparison (e := e) (i₂ := i₂) hP
+  haveI := isIso_whiskerLeft_extendScalarsComparison g
+  asIso (Functor.whiskerLeft ιᶠ ((derivedBimoduleCompComparison e i₁ i₂).app P)) ≪≫
     Functor.isoWhiskerLeft ιᶠ (Functor.isoWhiskerRight
       (restrictTensorExtendNatIso hμi hμe θ hδ) DerivedCategory.Q) ≪≫
-    (@asIso _ _ _ _ _ (isIso_whiskerLeft_extendScalarsComparison g)).symm
+    (asIso (Functor.whiskerLeft ιᶠ (extendScalarsComparison g))).symm
 
 /-- **Derived extension of scalars as a tensor product.** The isomorphism
 `P ⊗ᴸ_B X ≅ S ⊗ᴸ_{C₂} X`, natural in `X` in `D(C₂)`. -/
@@ -120,12 +126,14 @@ lemma derivedBimoduleCompExtendIso_hom_app_comp_comparison
     congrArg (fun τ ↦ NatTrans.app τ ⟨M, hM⟩) ((Localization.fullyFaithfulWhiskeringLeft
       (KFlatBifunctor.kFlatComplexQ (curriedTensor (ModuleCat.{u} C₂)))
         (kFlatComplexQuasiIso _) _).map_preimage Ψ.hom)
+  have := isIso_whiskerLeft_derivedBimoduleCompComparison (e := e) (i₂ := i₂) hP
+  have := isIso_whiskerLeft_extendScalarsComparison g
   rw [h₁]
   exact congrArg (fun τ ↦ NatTrans.app τ ⟨M, hM⟩) (derivedBimoduleCompExtend_diagram
-    (@asIso _ _ _ _ _ (isIso_whiskerLeft_derivedBimoduleCompComparison (e := e) (i₂ := i₂) hP))
+    (asIso (Functor.whiskerLeft ιᶠ ((derivedBimoduleCompComparison e i₁ i₂).app P)))
     (Functor.isoWhiskerLeft ιᶠ (Functor.isoWhiskerRight
       (restrictTensorExtendNatIso hμi hμe θ hδ) DerivedCategory.Q))
-    (@asIso _ _ _ _ _ (isIso_whiskerLeft_extendScalarsComparison g)))
+    (asIso (Functor.whiskerLeft ιᶠ (extendScalarsComparison g))))
 
 end Extend
 

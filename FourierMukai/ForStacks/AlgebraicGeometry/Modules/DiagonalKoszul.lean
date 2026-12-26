@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.CoordinateKernel
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.KoszulOfZeroScheme
-import FourierMukai.ForStacks.RingTheory.Koszul.DiagonalIdeal
-import StacksFrontier.AlgebraicGeometry.Chow.DenominatorQuotients.ComponentRatio
-import StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianRings.EtaleLocalRingBaseChange
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.CoordinateKernel
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.KoszulOfZeroScheme
+public import FourierMukai.ForStacks.RingTheory.Koszul.DiagonalIdeal
+public import StacksFrontier.AlgebraicGeometry.Chow.DenominatorQuotients.ComponentRatio
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianRings.EtaleLocalRingBaseChange
 
 /-!
 # The Koszul resolution of the diagonal of a scheme with coordinates
@@ -28,6 +30,8 @@ resolution of the structure sheaf of the diagonal.
 * `AlgebraicGeometry.nonempty_exteriorPowerResolution_diagonal`: the resolution of the diagonal by
   the exterior powers of `pr₁^*K ⊗ (pr₂^*L)^∨`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.AlgebraicGeometry.SectionsBaseChange
@@ -204,6 +208,45 @@ theorem diagonal_app_diagonalFunction {W : (pullback p p).Opens} (i j l : Fin (n
     app_appLE_of_comp_eq_id (pullback.diagonal_snd p) h₂ k₂ a
   rw [diagonalFunction, map_sub, map_mul, e₁, e₂, e₂, ratio_cocycle s k₂ k₁ l, mul_comm, sub_self]
 
+/-- At a point where `pr₂^*s_i` vanishes, the function `1 - pr₁^*(s_l / s_i) pr₂^*(s_i / s_l)` is
+invertible. -/
+theorem mem_basicOpen_diagonalFunction {W : (pullback p p).Opens} {i l : Fin (n + 1)}
+    (h₁ : W ≤ pullback.fst p p ⁻¹ᵁ nvCover s i) (h₂ : W ≤ pullback.snd p p ⁻¹ᵁ nvCover s l)
+    {y : ↑(pullback p p)} (hy : y ∈ W) (hi : (pullback.snd p p).base y ∉ nvCover s i) :
+    y ∈ (pullback p p).basicOpen (diagonalFunction p s i l l h₁ h₂) := by
+  rw [Scheme.mem_basicOpen _ _ y hy]
+  let a := (pullback.fst p p).appLE (nvCover s i) W h₁ (ratio s i l)
+  let c := (pullback.snd p p).appLE (nvCover s l) W h₂ (ratio s l i)
+  have hf : diagonalFunction p s i l l h₁ h₂ = 1 - a * c := by
+    simp only [diagonalFunction, ratio_self, map_one, a, c]
+  rw [hf, map_sub, map_one]
+  refine (IsLocalRing.isUnit_or_isUnit_one_sub_self _).resolve_left fun h ↦ hi ?_
+  rw [map_mul] at h
+  have hc : y ∈ (pullback p p).basicOpen c :=
+    ((pullback p p).mem_basicOpen c y hy).2 (isUnit_of_mul_isUnit_right h)
+  rw [Scheme.basicOpen_appLE] at hc
+  exact basicOpen_ratio_le s i l hc.2
+
+/-- A point of `U_i ×_S U_l` outside `U_i ×_S U_i` has an affine open neighbourhood on which one of
+the functions defining the diagonal is invertible. -/
+theorem exists_isAffineOpen_isUnit_diagonalFunction [IsAffine S] {i l : Fin (n + 1)}
+    (haffi : IsAffineOpen (nvCover s i)) (haffl : IsAffineOpen (nvCover s l))
+    {y : ↑(pullback p p)} (hi : (pullback.fst p p).base y ∈ nvCover s i)
+    (hl : (pullback.snd p p).base y ∈ nvCover s l)
+    (hi' : (pullback.snd p p).base y ∉ nvCover s i) :
+    ∃ (W : (pullback p p).Opens) (h₁ : W ≤ pullback.fst p p ⁻¹ᵁ nvCover s i)
+      (h₂ : W ≤ pullback.snd p p ⁻¹ᵁ nvCover s l),
+      IsAffineOpen W ∧ y ∈ W ∧ IsUnit (diagonalFunction p s i l l h₁ h₂) := by
+  let W₀ := pullback.fst p p ⁻¹ᵁ nvCover s i ⊓ pullback.snd p p ⁻¹ᵁ nvCover s l
+  let f₀ := diagonalFunction p s i l l (W := W₀) inf_le_left inf_le_right
+  have hW : (pullback p p).basicOpen f₀ ≤ W₀ := (pullback p p).basicOpen_le f₀
+  have hW₀ : IsAffineOpen W₀ := isAffineOpen_of_isPullback (IsPullback.of_hasPullback p p)
+    (isAffineOpen_top S) haffi haffl le_top le_top rfl
+  refine ⟨(pullback p p).basicOpen f₀, hW.trans inf_le_left, hW.trans inf_le_right,
+    hW₀.basicOpen f₀, mem_basicOpen_diagonalFunction p s _ _ (W := W₀) ⟨hi, hl⟩ hi', ?_⟩
+  rw [← presheaf_map_diagonalFunction p s hW]
+  exact RingedSpace.isUnit_res_basicOpen _ f₀
+
 variable [IsAffine S] (haff : ∀ i, IsAffineOpen (nvCover s i))
   (e : ∀ i, MvPolynomial (Fin n) Γ(S, ⊤) ≃+* Γ(X, nvCover s i))
   (hC : ∀ i c, e i (MvPolynomial.C c) = p.appLE ⊤ (nvCover s i) le_top c)
@@ -245,14 +288,13 @@ theorem ker_diagonal_app_eq_span_and_isKoszulRegular (i : Fin (n + 1)) :
     rintro _ rfl
     rw [Scheme.Hom.app_eq_appLE]
   rw [key _ hU]
-  have hid : ∀ (g : X ⟶ X) (_ : g = 𝟙 X) (h : nvCover s i ≤ g ⁻¹ᵁ nvCover s i),
-      g.appLE (nvCover s i) (nvCover s i) h = 𝟙 _ := by
-    rintro _ rfl h
-    exact (congrArg (· ≫ _) (Scheme.Hom.id_app _)).trans
-      ((Category.id_comp _).trans (X.presheaf.map_id _))
   refine CommRingCat.ker_eq_span_sub_of_isPushout hpush (e i) (hC i) (hX i) ?_ ?_
-  · rw [Scheme.Hom.appLE_comp_appLE, hid _ (pullback.diagonal_fst p)]
-  · rw [Scheme.Hom.appLE_comp_appLE, hid _ (pullback.diagonal_snd p)]
+  · simp only [Scheme.Hom.appLE_comp_appLE, pullback.diagonal_fst,
+      Scheme.Hom.appLE_id _ _ _ le_rfl]
+    exact X.presheaf.map_id _
+  · simp only [Scheme.Hom.appLE_comp_appLE, pullback.diagonal_snd,
+      Scheme.Hom.appLE_id _ _ _ le_rfl]
+    exact X.presheaf.map_id _
 
 /-- **The Koszul resolution of the diagonal.** Let `p : X ⟶ S` be a separated morphism to an affine
 scheme, `L` an invertible module on `X` generated by `s₀, …, sₙ`, and suppose that the open where
@@ -287,42 +329,14 @@ theorem nonempty_exteriorPowerResolution_diagonal [IsSeparated p] (hs : Generate
     obtain ⟨j, hj⟩ := exists_mem_nvCover_of_generatesStalks s hs ((pullback.snd p p).base y)
     obtain ⟨j', rfl⟩ : ∃ j', i.succAbove j' = j :=
       Fin.exists_succAbove_eq (by rintro rfl; exact hi' hj)
-    let W₀ := pullback.fst p p ⁻¹ᵁ nvCover s i ⊓ pullback.snd p p ⁻¹ᵁ nvCover s (i.succAbove j')
-    let f₀ := diagonalFunction p s i (i.succAbove j') (i.succAbove j') (W := W₀)
-      inf_le_left inf_le_right
-    let W := (pullback p p).basicOpen f₀
-    have hW : W ≤ W₀ := (pullback p p).basicOpen_le f₀
-    have hy₀ : y ∈ W₀ := ⟨hi, hj⟩
-    have hy : y ∈ W := by
-      rw [Scheme.mem_basicOpen _ _ y hy₀]
-      let a := (pullback.fst p p).appLE (nvCover s i) W₀ inf_le_left
-        (ratio s i (i.succAbove j'))
-      let c := (pullback.snd p p).appLE (nvCover s (i.succAbove j')) W₀ inf_le_right
-        (ratio s (i.succAbove j') i)
-      have hf₀ : f₀ = 1 - a * c := by
-        simp only [f₀, diagonalFunction, ratio_self, map_one, a, c]
-      rw [hf₀, map_sub, map_one]
-      refine (IsLocalRing.isUnit_or_isUnit_one_sub_self _).resolve_left fun h ↦ hi' ?_
-      rw [map_mul] at h
-      have hc : y ∈ (pullback p p).basicOpen c :=
-        ((pullback p p).mem_basicOpen c y hy₀).2 (isUnit_of_mul_isUnit_right h)
-      rw [Scheme.basicOpen_appLE] at hc
-      exact basicOpen_ratio_le s i (i.succAbove j') hc.2
-    obtain ⟨b, hb⟩ := exists_basis_stalk_firstKernelSection p s i (W := W)
-      (hW.trans inf_le_left) hy
-    have hunit : IsUnit (diagonalFunction p s i (i.succAbove j') (i.succAbove j') (W := W)
-        (hW.trans inf_le_left) (hW.trans inf_le_right)) := by
-      rw [← presheaf_map_diagonalFunction p s hW]
-      exact RingedSpace.isUnit_res_basicOpen _ f₀
-    have hmem := diagonal_app_diagonalFunction p s i (i.succAbove j') (W := W)
-      (h₁ := hW.trans inf_le_left) (h₂ := hW.trans inf_le_right)
-    have hW₀ : IsAffineOpen W₀ := isAffineOpen_of_isPullback (IsPullback.of_hasPullback p p)
-      (isAffineOpen_top S) (haff i) (haff _) le_top le_top rfl
-    refine ⟨W, hW₀.basicOpen f₀, hy, _, b,
-      secondSection p s W (i.succAbove j'), _, hb,
-      isStalkBasis_secondSection p s _ (hW.trans inf_le_right) hy,
-      fun l ↦ diagonalHom_app_firstKernelSection p s i (i.succAbove j') _ (hW.trans inf_le_left)
-        (hW.trans inf_le_right), ?_, Or.inl ⟨j', hunit⟩⟩
+    obtain ⟨W, h₁, h₂, hW, hy, hunit⟩ :=
+      exists_isAffineOpen_isUnit_diagonalFunction p s (haff i) (haff _) hi hj hi'
+    obtain ⟨b, hb⟩ := exists_basis_stalk_firstKernelSection p s i h₁ hy
+    have hmem := diagonal_app_diagonalFunction p s i (i.succAbove j') (h₁ := h₁) (h₂ := h₂)
+    refine ⟨W, hW, hy, _, b, secondSection p s W (i.succAbove j'), _, hb,
+      isStalkBasis_secondSection p s _ h₂ hy,
+      fun l ↦ diagonalHom_app_firstKernelSection p s i (i.succAbove j') _ h₁ h₂, ?_,
+      Or.inl ⟨j', hunit⟩⟩
     exact (Ideal.eq_top_of_isUnit_mem _ (hmem _) hunit).trans
       (Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span (Set.mem_range_self j')) hunit).symm
 

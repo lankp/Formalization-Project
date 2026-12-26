@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Morphisms.Separated
+module
+
+public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 
 /-!
 # The residue field of a point on an affine chart
@@ -35,6 +37,8 @@ $R \to \kappa(j(y))$, which is $R \to R_{\mathfrak{p}} \cong \mathcal{O}_{X, j(y
 
 residue field, closed point, open immersion, affine scheme
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

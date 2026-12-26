@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Basic
-import FourierMukai.BaseChange.Adjoints.AdjointKernel
-import FourierMukai.Equivalence.Generation
-import FourierMukai.IntegralTransform.Kernels.Coherence
-import FourierMukai.IntegralTransform.Kernels.Composition
-import FourierMukai.IntegralTransform.Transport
-import FourierMukai.Invariance.RelativelyPerfectFree
-import FourierMukai.Openness.Partners
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.Basic
+public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.Equivalence.Generation
+public import FourierMukai.IntegralTransform.Kernels.Coherence
+public import FourierMukai.IntegralTransform.Kernels.Composition
+public import FourierMukai.IntegralTransform.Transport
+public import FourierMukai.Invariance.RelativelyPerfectFree
+public import FourierMukai.Openness.Partners
 
 /-!
 # Fourier–Mukai partnership is an equivalence relation
@@ -38,7 +40,7 @@ flat morphisms to `S'`.
 * [GL26, Remark 2.27]
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -56,7 +58,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS}
+  {S' Y Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS}
 
 /-- `F : D(𝒪_{Y₁}) ⥤ D(𝒪_{Y₂})` induces an equivalence `D_qc(Y₁) → D_qc(Y₂)` as soon as it agrees
 on `D_qc(Y₁)` with an equivalence `F' : D_qc(Y₁) ⥤ D_qc(Y₂)`. -/
@@ -80,7 +82,7 @@ with `S'` Noetherian, `Y` is a Fourier–Mukai `S'`-partner of itself, with kern
 Source statement: "Reflexive: by Lemma 2.25, for `RΔ_*𝒪_Y` is bounded pseudocoherent by
 Stacks 08GK."  Flatness of `f` is not needed. -/
 @[paper GL26 "rem:FMP_is_equivalence_relation" "reflexive"]
-theorem refl (hS' : IsNoetherianSpace hZ S') {f : Y ⟶ S'} (hf : IsProperHom f) :
+theorem refl (hS' : IsNoetherianSpace S') {f : Y ⟶ S'} (hf : IsProperHom f) :
     AreFourierMukaiPartners f f :=
   ⟨diagKernel f, dbCoh_diagKernel hS' hf, isEquivalenceOn_dqc_of_iso (𝟭 _)
     (Functor.leftUnitor _ ≪≫ (nonempty_transformOver_diagKernel_iso f hf).some.symm)⟩
@@ -110,38 +112,36 @@ has a right (resp. left) adjoint, by Proposition 9.3 (resp. by Lemma 9.5) it suf
 `K` is relatively perfect over `Y₂` (resp. over `Y₁`)."  The right adjoint is used.  The
 statement implies the printed one: the morphisms `f_i`, flat in the source, need only be proper. -/
 @[paper GL26 "rem:FMP_is_equivalence_relation" "symmetric"]
-theorem symm (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'}
+theorem symm (hS' : IsNoetherianSpace S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'}
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (h : AreFourierMukaiPartners f₁ f₂) :
     AreFourierMukaiPartners f₂ f₁ := by
   obtain ⟨K, hK, hΦ⟩ := h
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY₁
+  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hW := BaseChange.isNoetherianSpace_of_isProperHom _ hY₁
     (BaseChange.isProperHom_fst (f₁ := f₁) hf₂)
-  have hW' := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY₂
+  have hW' := BaseChange.isNoetherianSpace_of_isProperHom _ hY₂
     (BaseChange.isProperHom_fst (f₁ := f₂) hf₁)
-  have hKm := BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2
-  have hp := BaseChange.isQcqsHom_snd hZ f₁ f₂ hY₂ hW hf₁
+  have hKm := BaseChange.dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2
+  have hp := BaseChange.isQcqsHom_snd f₁ f₂ hY₂ hW hf₁
   obtain ⟨hadj, hKr⟩ :=
-    FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel hZ f₁ f₂
-    hS' hf₁ hf₂ ⟨K, hK.1.2⟩ hK.2
-    (Invariance.isRelPerfOverSnd_of_isEquivalenceOn_dqc hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hKm hΦ)
-    hp (coheratorAdj hZ _ hW.1 hW.2.1)
+    FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂
+    ⟨K, hK.1.2⟩ hK.2
+    (Invariance.isRelPerfOverSnd_of_isEquivalenceOn_dqc f₁ f₂ hS' hY₁ hY₂ hf₁ hKm hΦ)
+    hp (coheratorAdj _ hW.1 hW.2.1)
   set Kr := FourierMukai.BaseChange.rightAdjointKernel f₁ f₂ hp
-    (coheratorAdj hZ _ hW.1 hW.2.1) ⟨K, hK.1.2⟩
+    (coheratorAdj _ hW.1 hW.2.1) ⟨K, hK.1.2⟩
   obtain ⟨hmap, hF⟩ := hΦ
   let G := (AlgebraicSpace.Dqc Y₁).lift ((AlgebraicSpace.Dqc Y₂).ι ⋙
     spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) Kr.obj)
     fun E ↦ dqc_spanTransform_snd_fst hf₂ Kr.property E.obj E.property
-  have :=
-    (hadj _ G ((AlgebraicSpace.Dqc Y₂).liftCompιIso _ _)
-      ((AlgebraicSpace.Dqc Y₁).liftCompιIso _ _)).some
-    |>.isEquivalence_right_of_isEquivalence_left
+  have := (hadj _ G ((AlgebraicSpace.Dqc Y₂).liftCompιIso _ _)
+      ((AlgebraicSpace.Dqc Y₁).liftCompιIso _ _)).some.isEquivalence_right_of_isEquivalence_left
   have hΦ' := isEquivalenceOn_dqc_of_iso G ((AlgebraicSpace.Dqc Y₁).liftCompιIso _ _ ≪≫
     Functor.isoWhiskerLeft _ (spanTransformIsoTransformOverSymm f₁ f₂ Kr.obj).symm)
-  refine ⟨_, Invariance.dbCoh_of_isEquivalenceOn_transformOver hZ f₂ f₁ hS' hY₂ hY₁ hf₂ ?_
+  refine ⟨_, Invariance.dbCoh_of_isEquivalenceOn_transformOver f₂ f₁ hS' hY₂ hY₁ hf₂ ?_
     hΦ', hΦ'⟩
-  exact BaseChange.dminusCoh_of_isPseudoCoherent hZ hW'
+  exact BaseChange.dminusCoh_of_isPseudoCoherent hW'
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ Kr.property)
     (isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hKr.2)
 
@@ -158,18 +158,18 @@ of pseudocoherent kernels is pseudocoherent by Stacks 08H4, 09J9, and 0D0R. On t
 `Φ_{K₂ ⋆ K₁}` is also an equivalence (Lemma 2.26) and thus `K₂ ⋆ K₁ ∈ D^b_coh(Y₁ ×_S Y₃)` by Remark
 6.3." Flatness of `f₂`, `f₃` is not needed. -/
 @[paper GL26 "rem:FMP_is_equivalence_relation" "transitive"]
-theorem trans (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'} {f₃ : Y₃ ⟶ S'}
+theorem trans (hS' : IsNoetherianSpace S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'} {f₃ : Y₃ ⟶ S'}
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hf₃ : IsProperHom f₃)
     (h₁₂ : AreFourierMukaiPartners f₁ f₂) (h₂₃ : AreFourierMukaiPartners f₂ f₃) :
     AreFourierMukaiPartners f₁ f₃ := by
   obtain ⟨K₁, hK₁, hmap₁, hF₁⟩ := h₁₂
   obtain ⟨K₂, hK₂, hmap₂, hF₂⟩ := h₂₃
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hY₃ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₃ hS' hf₃
-  have hm : ∀ {X : AlgebraicSpaces B S hS} {E : D B S hS X}, IsNoetherianSpace hZ X →
+  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hY₃ := BaseChange.isNoetherianSpace_of_isProperHom f₃ hS' hf₃
+  have hm : ∀ {X : AlgebraicSpaces B S hS} {E : D B S hS X}, IsNoetherianSpace X →
       DbCoh X E → DminusCoh X E := fun hX hE ↦
-    BaseChange.dminusCoh_of_isPseudoCoherent hZ hX hE.1.2 hE.2
+    BaseChange.dminusCoh_of_isPseudoCoherent hX hE.1.2 hE.2
   let F₁ := (AlgebraicSpace.Dqc Y₂).lift ((AlgebraicSpace.Dqc Y₁).ι ⋙ transformOver f₁ f₂ K₁)
     fun E ↦ hmap₁ E.obj E.property
   let F₂ := (AlgebraicSpace.Dqc Y₃).lift ((AlgebraicSpace.Dqc Y₂).ι ⋙ transformOver f₂ f₃ K₂)
@@ -180,11 +180,11 @@ theorem trans (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ 
     Functor.isoWhiskerRight ((AlgebraicSpace.Dqc Y₂).liftCompιIso _ _) _ ≪≫
       Functor.associator _ _ _ ≪≫
     (nonempty_transformOver_comp_iso_convolution hf₁ hfl₁ hf₂ hK₁.1.2 hK₂.1.2).some)
-  have hY₁₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY₁
+  have hY₁₂ := BaseChange.isNoetherianSpace_of_isProperHom _ hY₁
     (BaseChange.isProperHom_fst (f₁ := f₁) hf₂)
-  have hY₂₃ := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY₂
+  have hY₂₃ := BaseChange.isNoetherianSpace_of_isProperHom _ hY₂
     (BaseChange.isProperHom_fst (f₁ := f₂) hf₃)
-  exact ⟨_, Invariance.dbCoh_of_isEquivalenceOn_transformOver hZ f₁ f₃ hS' hY₁ hY₃ hf₁
+  exact ⟨_, Invariance.dbCoh_of_isEquivalenceOn_transformOver f₁ f₃ hS' hY₁ hY₃ hf₁
     (dminusCoh_convolution hS' hf₁ hf₂ hf₃ (hm hY₁₂ hK₁) (hm hY₂₃ hK₂)) hΦ, hΦ⟩
 
 end AreFourierMukaiPartners
@@ -198,7 +198,7 @@ equivalence relation on the class of proper flat morphisms of Noetherian algebra
 `S`."  The sources of proper morphisms to the Noetherian `S'` are Noetherian (Stacks 04ZK, 03ZM),
 so they are not assumed Noetherian. -/
 @[paper GL26 "rem:FMP_is_equivalence_relation"]
-theorem equivalence_areFourierMukaiPartners (hS' : IsNoetherianSpace hZ S') :
+theorem equivalence_areFourierMukaiPartners (hS' : IsNoetherianSpace S') :
     Equivalence fun p q : {p : Σ Y : AlgebraicSpaces B S hS, Y ⟶ S' //
         IsProperHom p.2 ∧ IsFlatHom p.2} ↦ AreFourierMukaiPartners p.1.2 q.1.2 where
   refl p := AreFourierMukaiPartners.refl hS' p.2.1

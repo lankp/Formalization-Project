@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.DbCoh
-import FourierMukai.AlgebraicSpace.Coherent.Supported
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteModulePushforward
-import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedUnitComposition
-import StacksFrontier.Algebra.Homology.DerivedCategory.RightResolvingSubcategoryPlus
-import StacksFrontier.AlgebraicGeometry.Spaces.BlowupPropernessAndStrictTransformImage
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionCoherentEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceChartEq
-import StacksFrontier.AlgebraicGeometry.Spaces.MorphismKernelIdeal
+module
+
+public import FourierMukai.AlgebraicSpace.Coherent.DbCoh
+public import FourierMukai.AlgebraicSpace.Coherent.Supported
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteModulePushforward
+public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedUnitComposition
+public import StacksFrontier.Algebra.Homology.DerivedCategory.RightResolvingSubcategoryPlus
+public import StacksFrontier.AlgebraicGeometry.Spaces.BlowupPropernessAndStrictTransformImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionCoherentEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceChartEq
+public import StacksFrontier.AlgebraicGeometry.Spaces.MorphismKernelIdeal
 
 /-!
 # Complexes supported on a closed subspace come from a thickening
@@ -24,6 +26,8 @@ infinitesimal neighbourhood `Zₙ` of `Z`, the closed subspace cut out by `Iⁿ�
 
 * `FourierMukai.AlgebraicSpace.exists_complex_cohSupported`: an object of `Dᵇ_coh(X)` supported on
   `Z` is represented by a bounded complex of coherent modules supported on `Z`.
+* `exists_isCoherent_modulePushforward_nthOrderNeighbourhoodInclusion_iso`:
+  a coherent module `M` with `Iⁿ⁺¹ M = 0` is the direct image of a coherent module on `Zₙ`.
 * `FourierMukai.AlgebraicSpace.exists_iso_push_nthOrderNeighbourhood`: [Lan26k, Lemma 4.2].
 
 ## References
@@ -33,7 +37,7 @@ infinitesimal neighbourhood `Zₙ` of `Z`, the closed subspace cut out by `Iⁿ�
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 07UK, 08AM, 0A4K.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -49,7 +53,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+  {X : AlgebraicSpaces B S hS}
 
 /-- If the direct image `f_*` of modules is exact, `Rf_*` of the object of `D(𝒪_Y)` given by a
 complex is given by the termwise direct image. -/
@@ -61,8 +65,12 @@ def pushQIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   (smallEtaleDerivedModulePushforwardIso B S hS f).app _ ≪≫
     (have := Stacks.Homology.DerivedSquare.isIso_totalRightDerivedUnit_app_of_exact
       (modulePushforward B S hS f) M
-    (asIso ((Stacks.Homology.DerivedSquare.totalRightDerivedUnit (modulePushforward B S hS f)).app
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj M))).symm)
+    (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).mapIso
+        ((DerivedCategory.quotientCompQhIso _).app M).symm ≪≫
+      (asIso ((Stacks.Homology.DerivedSquare.totalRightDerivedUnit (modulePushforward B S hS f)).app
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj M))).symm ≪≫
+      (DerivedCategory.quotientCompQhIso _).app
+        (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj M))
 
 /-- If `Iⁿ⁺¹ M = 0`, where `I` is the ideal sheaf of `Z`, then the ideal sheaf of the `n`-th
 infinitesimal neighbourhood of `Z` annihilates `M`. -/
@@ -84,7 +92,7 @@ theorem submodule_eq_bot_of_isZero {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM
 
 /-- A power of the ideal sheaf of `Z` annihilates all terms of a bounded complex of coherent modules
 supported on `Z`. -/
-theorem exists_forall_idealPowSubmodule_eq_bot (hX : IsNoetherianSpace hZ X)
+theorem exists_forall_idealPowSubmodule_eq_bot (hX : IsNoetherianSpace X)
     (Z : ClosedSubspaces B S hS X.1) (L : CochainComplex (CoherentModules.{u, u} B S hS X.1 X.2) ℤ)
     (a b : ℤ) [L.IsStrictlyGE a] [L.IsStrictlyLE b]
     (hL : ∀ j, cohSupported X (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) (L.X j)) :
@@ -103,7 +111,7 @@ theorem exists_forall_idealPowSubmodule_eq_bot (hX : IsNoetherianSpace hZ X)
 is represented by a bounded complex of coherent modules supported on `Z`.  By [Lan26g, Lemma 4.7] it
 is represented by a bounded complex of coherent modules, which
 `CochainComplex.exists_quasiIso_forall_prop_X` replaces by one with terms supported on `Z`. -/
-theorem exists_complex_cohSupported (hX : IsNoetherianSpace hZ X) (Z : ClosedSubspaces B S hS X.1)
+theorem exists_complex_cohSupported (hX : IsNoetherianSpace X) (Z : ClosedSubspaces B S hS X.1)
     {C : D B S hS X}
     (hC : DbCohSupported X (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) C) :
     ∃ (L : CochainComplex (CoherentModules.{u, u} B S hS X.1 X.2) ℤ) (a b : ℤ),
@@ -134,45 +142,78 @@ theorem exists_complex_cohSupported (hX : IsNoetherianSpace hZ X) (Z : ClosedSub
   exact ⟨L, a, b, hL₁, hL₂, hL, ⟨e'.symm ≪≫ ι.mapDerivedCategory.mapIso
     (eK ≪≫ asIso (DerivedCategory.Q.map π))⟩⟩
 
+/-- On a Noetherian algebraic space, a coherent module `M` with `Iⁿ⁺¹ M = 0`, where `I` is the ideal
+sheaf of `Z`, is the direct image of a coherent module on the `n`-th infinitesimal neighbourhood of
+`Z`.  This is AxiomMath's `exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal` (Stacks
+08AM) for that neighbourhood. -/
+theorem exists_isCoherent_modulePushforward_nthOrderNeighbourhoodInclusion_iso
+    (hX : IsNoetherianSpace X) (Z : ClosedSubspaces B S hS X.1) (n : ℕ)
+    {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsCoherent B S hS X.1 X.2 M)
+    (hn : idealPowSubmodule (definingIdeals B S hS X Z) (n + 1) M = ⊥) :
+    ∃ N, IsCoherent B S hS _
+        (closedSubspaceSpace B S hS X (nthOrderNeighbourhood B S hS X Z n)).2 N ∧
+      Nonempty ((modulePushforward B S hS (nthOrderNeighbourhoodInclusion B S hS X Z n)).obj N ≅
+        M) :=
+  exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal B S hS
+    (isNoetherian_closedSubfunctor B S hS B.contains_terminal X hX
+      (nthOrderNeighbourhood B S hS X Z n).2).2.2 _
+    (nthOrderNeighbourhood B S hS X Z n).2.2 M hM
+    (annihilatedByKerIdeal_nthOrderNeighbourhoodInclusion Z n M hn)
+
+/-- For a closed immersion `i : W ⟶ X`, the direct image from coherent modules on `W` to modules on
+`X` is additive and fully faithful. -/
+private lemma additive_full_faithful_ι_comp_modulePushforward {W : AlgebraicSpaces B S hS}
+    (i : W ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
+    ((isCoherent.{u, u} B S hS W.1 W.2).ι ⋙ modulePushforward B S hS i).Additive ∧
+      ((isCoherent.{u, u} B S hS W.1 W.2).ι ⋙ modulePushforward B S hS i).Full ∧
+        ((isCoherent.{u, u} B S hS W.1 W.2).ι ⋙ modulePushforward B S hS i).Faithful := by
+  have := (fullyFaithfulModulePushforward B S hS i hi).full
+  have := (fullyFaithfulModulePushforward B S hS i hi).faithful
+  have := modulePushforward_additive B S hS i
+  exact ⟨inferInstance, inferInstance, inferInstance⟩
+
+/-- If a term of the complex `M` is zero whenever the term of `L` in the same degree is, then `M`
+lies in every interval of degrees in which `L` lies. -/
+private lemma isStrictlyGE_and_isStrictlyLE_of_forall_isZero {𝒞 𝒟 : Type*} [Category* 𝒞]
+    [Category* 𝒟] [Preadditive 𝒞] [Preadditive 𝒟] {L : CochainComplex 𝒞 ℤ}
+    {M : CochainComplex 𝒟 ℤ} (a b : ℤ) [L.IsStrictlyGE a] [L.IsStrictlyLE b]
+    (h : ∀ j, IsZero (L.X j) → IsZero (M.X j)) : M.IsStrictlyGE a ∧ M.IsStrictlyLE b :=
+  ⟨(M.isStrictlyGE_iff a).2 fun j hj ↦ h j (L.isZero_of_isStrictlyGE a j hj),
+    (M.isStrictlyLE_iff b).2 fun j hj ↦ h j (L.isZero_of_isStrictlyLE b j hj)⟩
+
 /-- [Lan26k, Lemma 4.2] for a closed subspace `Z` of `X`: an object of `Dᵇ_coh(X)` supported on `Z`
 is the direct image of an object of `Dᵇ_coh(Zₙ)` for some infinitesimal neighbourhood `Zₙ` of `Z`.
 -/
-theorem exists_iso_push_nthOrderNeighbourhood_of_closedSubspaces (hX : IsNoetherianSpace hZ X)
+theorem exists_iso_push_nthOrderNeighbourhood_of_closedSubspaces (hX : IsNoetherianSpace X)
     (Z : ClosedSubspaces B S hS X.1) {C : D B S hS X}
     (hC : DbCohSupported X (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) C) :
     ∃ (n : ℕ) (Cn : D B S hS (closedSubspaceSpace B S hS X (nthOrderNeighbourhood B S hS X Z n))),
       DbCoh _ Cn ∧ Nonempty (C ≅ (push (nthOrderNeighbourhoodInclusion B S hS X Z n)).obj Cn) := by
   obtain ⟨L, a, b, _, _, hL, ⟨eC⟩⟩ := exists_complex_cohSupported hX Z hC
   obtain ⟨n, hn⟩ := exists_forall_idealPowSubmodule_eq_bot hX Z L a b hL
-  let W := closedSubspaceSpace B S hS X (nthOrderNeighbourhood B S hS X Z n)
+  let Zn := nthOrderNeighbourhood B S hS X Z n
+  let W := closedSubspaceSpace B S hS X Zn
   let i : W ⟶ X := nthOrderNeighbourhoodInclusion B S hS X Z n
-  have hi : IsClosedImmersion B S hS i.hom := (nthOrderNeighbourhood B S hS X Z n).2.2
-  have hW : IsNoetherianSpace hZ W := isNoetherianSpace_of_isProperHom hZ i hX
-    (isProper_of_isClosedImmersion B S hS W.2 X.2 i.hom hi)
+  have hW : IsNoetherianSpace W := isNoetherian_closedSubfunctor B S hS B.contains_terminal X hX
+    Zn.2
   let ι := (isCoherent.{u, u} B S hS X.1 X.2).ι
   let ιW := (isCoherent.{u, u} B S hS W.1 W.2).ι
   let F := ιW ⋙ modulePushforward B S hS i
-  have := (fullyFaithfulModulePushforward B S hS i hi).full
-  have := (fullyFaithfulModulePushforward B S hS i hi).faithful
   have := preservesFiniteColimits_modulePushforward_of_isFinite B S hS i
-    (isFinite_of_isClosedImmersion B S hS i.hom hi)
+    (isFinite_of_isClosedImmersion B S hS i.hom Zn.2.2)
   have := modulePushforward_additive B S hS i
-  have : F.Additive := inferInstanceAs (ιW ⋙ modulePushforward B S hS i).Additive
-  have : F.Full := inferInstanceAs (ιW ⋙ modulePushforward B S hS i).Full
-  have : F.Faithful := inferInstanceAs (ιW ⋙ modulePushforward B S hS i).Faithful
+  obtain ⟨_, _, _⟩ : F.Additive ∧ F.Full ∧ F.Faithful :=
+    additive_full_faithful_ι_comp_modulePushforward i Zn.2.2
   obtain ⟨M, ⟨e⟩⟩ := CochainComplex.exists_iso_mapHomologicalComplex_of_forall_essImage F
     ((ι.mapHomologicalComplex _).obj L) fun j ↦ by
-      obtain ⟨G, hG, ⟨e⟩⟩ := exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal
-        B S hS hW.2.2 i hi (L.X j).obj (L.X j).property
-        (annihilatedByKerIdeal_nthOrderNeighbourhoodInclusion Z n _ (hn j))
+      obtain ⟨G, hG, ⟨e⟩⟩ :=
+        exists_isCoherent_modulePushforward_nthOrderNeighbourhoodInclusion_iso hX Z n
+          (L.X j).property (hn j)
       exact ⟨⟨G, hG⟩, ⟨e⟩⟩
-  have hz (j) (h : IsZero (L.X j)) : IsZero (M.X j) :=
-    IsZero.of_full_of_faithful_of_isZero F _ ((ι.map_isZero h).of_iso
-      ((HomologicalComplex.eval _ _ j).mapIso e))
-  have : M.IsStrictlyGE a := (M.isStrictlyGE_iff a).2 fun j hj ↦
-    hz j (L.isZero_of_isStrictlyGE a j hj)
-  have : M.IsStrictlyLE b := (M.isStrictlyLE_iff b).2 fun j hj ↦
-    hz j (L.isZero_of_isStrictlyLE b j hj)
+  obtain ⟨_, _⟩ : M.IsStrictlyGE a ∧ M.IsStrictlyLE b :=
+    isStrictlyGE_and_isStrictlyLE_of_forall_isZero (L := L) a b fun j h ↦
+      IsZero.of_full_of_faithful_of_isZero F _ ((ι.map_isZero h).of_iso
+        ((HomologicalComplex.eval _ _ j).mapIso e))
   let Y : DerivedCategory.Bounded (CoherentModules.{u, u} B S hS W.1 W.2) :=
     ⟨DerivedCategory.Q.obj M, ⟨a, inferInstance⟩, ⟨b, inferInstance⟩⟩
   refine ⟨n, ιW.mapDerivedCategory.obj Y.obj, ((cohDerivedBoundedToDbCoh hW).obj Y).property, ⟨?_⟩⟩
@@ -215,7 +256,7 @@ Artin-Rees lemma, in `FourierMukai.AlgebraicSpace.exists_mono_cokernel_cohSuppor
 (coherent modules annihilated by the ideal of a closed subspace) and Stacks 0A4K (exactness of the
 direct image along a finite morphism). -/
 @[paper Lan26k "lem:rouquier_thickening_spaces"]
-theorem exists_iso_push_nthOrderNeighbourhood (hX : IsNoetherianSpace hZ X)
+theorem exists_iso_push_nthOrderNeighbourhood (hX : IsNoetherianSpace X)
     {Z : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
     {C : D B S hS X} (hC : DbCohSupported X (Set.range (ptsMap i)) C) :
     ∃ (n : ℕ) (Cn : D B S hS (closedSubspaceSpace B S hS X

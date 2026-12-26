@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Triangulated.Functor
+module
+
+public import Mathlib.CategoryTheory.Triangulated.Functor
 
 /-!
 # Triangulated functors with the same kernel invert the same morphisms
@@ -19,6 +21,8 @@ A triangulated functor inverts a morphism if and only if it sends its cone to ze
 
 triangulated functor, cone, kernel
 -/
+
+public section
 
 namespace CategoryTheory.Functor
 

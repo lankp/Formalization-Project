@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationLift
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposablesHom
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationLift
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposablesHom
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lifting chain maps on the complex of Γ-indecomposables to chain Γ-derivations
@@ -40,6 +42,8 @@ conventions are those of the module docstring of `GammaDerivation`.
 divided powers, derivation, quasi-isomorphism, lifting, indecomposables
 -/
 
+public section
+
 universe u v w
 
 open CategoryTheory DifferentialGradedModule
@@ -67,7 +71,8 @@ $\xi\pi$ is a Γ-derivation of homological degree `-n`. -/
 theorem isGammaDerivation_comp_gammaIndecomposablesMk {n : ℤ}
     (ξ : HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaIndecomposables d) V n) :
     G.IsGammaDerivation V.grading (-n) (ξ.1 ∘ₗ G.gammaIndecomposablesMk d) :=
-  G.compGammaIndecomposablesMk_val d V ξ ▸ (G.compGammaIndecomposablesMk d V n ξ).2
+  G.compGammaIndecomposablesMk_val d V ξ ▸
+    mem_gammaDerivations.1 (G.compGammaIndecomposablesMk d V n ξ).2
 
 /-- **Lemma 6.2.6** [Avr98], existence. For a surjective quasi-isomorphism `β : U ⟶ V` and a chain
 map `ξ` on the complex of Γ-indecomposables with values in `V` there is a chain Γ-derivation `ϑ`

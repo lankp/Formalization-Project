@@ -3,20 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.SphericalTwist.Family
-import Mathlib.CategoryTheory.Linear.LinearFunctor
-import Mathlib.CategoryTheory.Limits.Shapes.Products
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
+module
+
+public import FourierMukai.Examples.SphericalTwist.Family
+public import FourierMukai.ForMathlib.CategoryTheory.Linear.EndFinrank
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.CategoryTheory.Limits.Shapes.Products
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 
 /-!
 # The twist along a spherical object is an equivalence
 
-Seidel–Thomas, **Definition 2.9** (`n`-spherical objects; Definition 2.14 for derived categories)
-and **Proposition 2.10** (the twist functor `T_E` of Definition 2.5 along a spherical object `E`
-is an exact self-equivalence).  The lemmas on
-the shifts `E[n]` are used in the proof of [GL26, Theorem 1.7]
-(`thm:elliptic_fibration_autoequivalence`), for the structure sheaf of a fibre.
+[ST01, **Definition 2.9**] (`n`-spherical objects; Definition 2.14 for derived categories) and
+[ST01, **Proposition 2.10**] (the twist functor `T_E` of Definition 2.5 along a spherical object `E`
+is an exact self-equivalence).  The lemmas on the shifts `E[n]` are used in the proof of
+[GL26, Theorem 1.7] (`thm:elliptic_fibration_autoequivalence`), for the structure sheaf of a fibre.
 
 ## Main definitions
 
@@ -84,6 +86,8 @@ satisfiable separately.
 spherical object, spherical twist, autoequivalence, triangulated category
 -/
 
+@[expose] public section
+
 universe w v u
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -106,19 +110,19 @@ theorem existsUnique_desc_of_isColimit (E : C) (G : C ⥤ C)
     (F : C) (s : ∀ n : ℤ, Finset (E⟦n⟧ ⟶ F))
     (hs : ∀ (n : ℤ) (b : E⟦n⟧ ⟶ F), ∃ c : (E⟦n⟧ ⟶ F) → (E ⟶ E), b = ∑ a ∈ s n, (c a)⟦n⟧' ≫ a)
     (hc : IsColimit (Cofan.mk (G.obj F)
-      fun i : (Σ n : ℤ, {a : E⟦n⟧ ⟶ F // a ∈ s n}) => coev F i.1 i.2.1))
+      fun i : (Σ n : ℤ, {a : E⟦n⟧ ⟶ F // a ∈ s n}) ↦ coev F i.1 i.2.1))
     (X : C) (f : ∀ n : ℤ, (E⟦n⟧ ⟶ F) →+ (E⟦n⟧ ⟶ X))
     (hf : ∀ (n : ℤ) (t : E ⟶ E) (a : E⟦n⟧ ⟶ F), f n (t⟦n⟧' ≫ a) = t⟦n⟧' ≫ f n a) :
     ∃! ψ : G.obj F ⟶ X, ∀ (n : ℤ) (a : E⟦n⟧ ⟶ F), coev F n a ≫ ψ = f n a := by
   have hfac : ∀ (n : ℤ) (a : E⟦n⟧ ⟶ F), a ∈ s n →
-      coev F n a ≫ Cofan.IsColimit.desc hc (fun i => f i.1 i.2.1) = f n a := fun n a ha =>
-    Cofan.IsColimit.fac hc (fun i => f i.1 i.2.1) ⟨n, a, ha⟩
-  refine ⟨Cofan.IsColimit.desc hc fun i => f i.1 i.2.1, fun n b => ?_, fun ψ hψ => ?_⟩
+      coev F n a ≫ Cofan.IsColimit.desc hc (fun i ↦ f i.1 i.2.1) = f n a := fun n a ha ↦
+    Cofan.IsColimit.fac hc (fun i ↦ f i.1 i.2.1) ⟨n, a, ha⟩
+  refine ⟨Cofan.IsColimit.desc hc fun i ↦ f i.1 i.2.1, fun n b ↦ ?_, fun ψ hψ ↦ ?_⟩
   · obtain ⟨c, hb⟩ := hs n b
     conv_lhs => rw [hb, map_sum, Preadditive.sum_comp]
     conv_rhs => rw [hb, map_sum]
-    exact Finset.sum_congr rfl fun a ha => by rw [coev_comp, Category.assoc, hfac n a ha, hf]
-  · exact Cofan.IsColimit.hom_ext hc _ _ fun i =>
+    exact Finset.sum_congr rfl fun a ha ↦ by rw [coev_comp, Category.assoc, hfac n a ha, hf]
+  · exact Cofan.IsColimit.hom_ext hc _ _ fun i ↦
       (hψ i.1 i.2.1).trans (hfac i.1 i.2.1 i.2.2).symm
 
 end Coproduct
@@ -169,12 +173,12 @@ is. -/
 theorem isIso_shift_of_ne_zero (E : C) (hE₀ : ∀ t : E ⟶ E, t ≠ 0 → IsIso t) (n : ℤ)
     (t : E⟦n⟧ ⟶ E⟦n⟧) (ht : t ≠ 0) : IsIso t := by
   obtain ⟨t₀, rfl⟩ := (shiftFunctor C n).map_surjective t
-  have := hE₀ t₀ fun h => ht (by rw [h, Functor.map_zero])
+  have := hE₀ t₀ fun h ↦ ht (by rw [h, Functor.map_zero])
   infer_instance
 
 /-- `shiftHom E θ j ≠ 0` if `θ ≠ 0`. -/
 theorem shiftHom_ne_zero (E : C) {d : ℤ} (θ : E ⟶ E⟦d⟧) (hθ : θ ≠ 0) (j : ℤ) :
-    shiftHom E θ j ≠ 0 := fun h =>
+    shiftHom E θ j ≠ 0 := fun h ↦
   hθ <| (shiftFunctor C j).map_injective <| by
     rw [Functor.map_zero,
       ← cancel_mono ((shiftFunctorAdd' C d j (j + d) (add_comm d j)).inv.app E), zero_comp]
@@ -184,9 +188,9 @@ theorem shiftHom_ne_zero (E : C) {d : ℤ} (θ : E ⟶ E⟦d⟧) (hθ : θ ≠ 0
 theorem hom_shift_eq_zero (E : C) (d : ℤ)
     (hEn : ∀ n : ℤ, n ≠ 0 → n ≠ d → ∀ g : E ⟶ E⟦n⟧, g = 0) (j n : ℤ) (hn : n ≠ j)
     (hn' : n ≠ j + d) (g : E⟦j⟧ ⟶ E⟦n⟧) : g = 0 := by
-  let e := (shiftFunctorAdd' C (n - j) j n (by omega)).app E
+  let e := (shiftFunctorAdd' C (n - j) j n (by lia)).app E
   obtain ⟨g₀, hg₀⟩ := (shiftFunctor C j).map_surjective (g ≫ e.hom)
-  rw [hEn (n - j) (by omega) (by omega) g₀, Functor.map_zero] at hg₀
+  rw [hEn (n - j) (by lia) (by lia) g₀, Functor.map_zero] at hg₀
   rw [← cancel_mono e.hom, ← hg₀, zero_comp]
 
 end HasZeroMorphisms
@@ -205,7 +209,7 @@ theorem isSphericalFamily_shift (E : C) (d : ℤ) (hd : d ≠ 0)
       ∃ c : (E⟦n⟧ ⟶ F) → (E ⟶ E), b = ∑ a ∈ s, (c a)⟦n⟧' ≫ a)
     (hbdd : ∀ F : C, {n : ℤ | ∃ b : E⟦n⟧ ⟶ F, b ≠ 0}.Finite)
     (hS : ∀ F : C, (∀ (n : ℤ) (a : E⟦n⟧ ⟶ F), a = 0) → ∀ (n : ℤ) (b : F ⟶ E⟦n⟧), b = 0) :
-    IsSphericalFamily (fun n : ℤ => E⟦n⟧) d (shiftHom E θ) where
+    IsSphericalFamily (fun n : ℤ ↦ E⟦n⟧) d (shiftHom E θ) where
   d_ne_zero := hd
   isIso_of_ne_zero := isIso_shift_of_ne_zero E hE₀
   θ_ne_zero := shiftHom_ne_zero E θ hθ
@@ -214,9 +218,9 @@ theorem isSphericalFamily_shift (E : C) (d : ℤ) (hd : d ≠ 0)
   eq_zero := hom_shift_eq_zero E d hEn
   finite F n := by
     obtain ⟨s, hs⟩ := hfin F n
-    refine ⟨s, fun b => ?_⟩
+    refine ⟨s, fun b ↦ ?_⟩
     obtain ⟨c, hc⟩ := hs b
-    exact ⟨fun a => (c a)⟦n⟧', hc⟩
+    exact ⟨fun a ↦ (c a)⟦n⟧', hc⟩
   bounded := hbdd
   orth := hS
   shift n m h := ⟨((shiftFunctorAdd' C n 1 m h).app E).symm⟩
@@ -276,16 +280,16 @@ theorem isEquivalence_twist (E : C) (d : ℤ) (hd : d ≠ 0)
     (T : C ⥤ C) [T.IsLeftAdjoint] (ι : 𝟭 C ⟶ T) (δ : T ⟶ G ⋙ shiftFunctor C (1 : ℤ))
     (hT : ∀ F : C, Triangle.mk (ev.app F) (ι.app F) (δ.app F) ∈ distTriang C) :
     T.IsEquivalence :=
-  EvaluationData.isEquivalence_of_isSphericalFamily (X := fun n : ℤ => E⟦n⟧)
+  EvaluationData.isEquivalence_of_isSphericalFamily (X := fun n : ℤ ↦ E⟦n⟧)
     { G := G
       ev := ev
       coev := coev
-      coev_comp := fun F n t a => by
+      coev_comp := fun F n t a ↦ by
         obtain ⟨t₀, rfl⟩ := (shiftFunctor C n).map_surjective t
         exact coev_comp F n t₀ a
       coev_ev := coev_ev
       coev_natural := coev_natural
-      existsUnique_desc := fun F X f hf => hG F X f fun n t a => hf n (t⟦n⟧') a }
+      existsUnique_desc := fun F X f hf ↦ hG F X f fun n t a ↦ hf n (t⟦n⟧') a }
     T ι δ hT (isSphericalFamily_shift E d hd hE₀ θ hθ hθr hθl hEn hfin hbdd hS)
 
 section Linear
@@ -322,46 +326,29 @@ theorem isEquivalence_twist_of_linear (E : C) (d : ℤ) (hd : d ≠ 0)
     (T : C ⥤ C) [T.IsLeftAdjoint] (ι : 𝟭 C ⟶ T) (δ : T ⟶ G ⋙ shiftFunctor C (1 : ℤ))
     (hT : ∀ F : C, Triangle.mk (ev.app F) (ι.app F) (δ.app F) ∈ distTriang C) :
     T.IsEquivalence := by
-  -- `End(E) = k`
-  have hid : 𝟙 E ≠ 0 := fun h => by
-    have : Subsingleton (E ⟶ E) := ⟨fun f g => by
-      rw [← Category.comp_id f, ← Category.comp_id g, h, comp_zero, comp_zero]⟩
-    rw [Module.finrank_zero_of_subsingleton] at hE₁
-    exact zero_ne_one hE₁
-  have hE : ∀ t : E ⟶ E, ∃ c : k, c • 𝟙 E = t := (finrank_eq_one_iff_of_nonzero' _ hid).1 hE₁
-  -- precomposition with `(c • 𝟙)[n]` is multiplication by `c`
-  have hsmul : ∀ {F : C} (n : ℤ) (c : k) (a : E⟦n⟧ ⟶ F), (c • 𝟙 E)⟦n⟧' ≫ a = c • a :=
-    fun n c a => by
-      rw [Functor.map_smul, CategoryTheory.Functor.map_id, Linear.smul_comp, Category.id_comp]
   obtain ⟨θ, hθ, hθ'⟩ := finrank_eq_one_iff'.1 hEd
-  refine isEquivalence_twist E d hd (fun t ht => ?_) θ hθ (fun g => ?_) (fun g => ?_) hEn
-    (fun F n => ?_) hbdd hS G ev (fun F n => (coev F n).toAddMonoidHom) (fun F n t a => ?_)
-    coev_ev coev_natural (fun F X f hf => ?_) T ι δ hT
-  · obtain ⟨c, rfl⟩ := hE t
-    have hc : c ≠ 0 := fun h => ht (by rw [h, zero_smul])
-    exact ⟨c⁻¹ • 𝟙 E, by
-      rw [Linear.smul_comp, Linear.comp_smul, Category.id_comp, smul_smul, mul_inv_cancel₀ hc,
-        one_smul], by
-      rw [Linear.smul_comp, Linear.comp_smul, Category.id_comp, smul_smul, inv_mul_cancel₀ hc,
-        one_smul]⟩
+  refine isEquivalence_twist E d hd (fun t ht ↦ Linear.isIso_of_finrank_eq_one k hE₁ ht) θ hθ
+    (fun g ↦ ?_) (fun g ↦ ?_) hEn
+    (fun F n ↦ ?_) hbdd hS G ev (fun F n ↦ (coev F n).toAddMonoidHom) (fun F n t a ↦ ?_)
+    coev_ev coev_natural (fun F X f hf ↦ ?_) T ι δ hT
   · obtain ⟨c, rfl⟩ := hθ' g
     exact ⟨c • 𝟙 E, by rw [Linear.smul_comp, Category.id_comp]⟩
   · obtain ⟨c, rfl⟩ := hθ' g
     exact ⟨c • 𝟙 E, by
       rw [Functor.map_smul, CategoryTheory.Functor.map_id, Linear.comp_smul, Category.comp_id]⟩
   · obtain ⟨s, hs⟩ := (hfin F n).fg_top
-    refine ⟨s, fun b => ?_⟩
+    refine ⟨s, fun b ↦ ?_⟩
     obtain ⟨c, -, hc⟩ := Submodule.mem_span_finset.1 (hs ▸ Submodule.mem_top : b ∈ _)
-    exact ⟨fun a => c a • 𝟙 E, by simp only [hsmul, hc]⟩
-  · obtain ⟨c, rfl⟩ := hE t
+    exact ⟨fun a ↦ c a • 𝟙 E, by simp only [Functor.map_smul_id_comp, hc]⟩
+  · obtain ⟨c, rfl⟩ := Linear.exists_smul_id_eq_of_finrank_eq_one k hE₁ t
     change coev F n ((c • 𝟙 E)⟦n⟧' ≫ a) = (c • 𝟙 E)⟦n⟧' ≫ coev F n a
-    rw [hsmul, hsmul, map_smul]
-  · exact hG F X fun n =>
+    rw [Functor.map_smul_id_comp, Functor.map_smul_id_comp, map_smul]
+  · exact hG F X fun n ↦
       { toFun := f n
         map_add' := map_add (f n)
-        map_smul' := fun c a => by
+        map_smul' := fun c a ↦ by
           change f n (c • a) = c • f n a
-          rw [← hsmul n c a, hf, hsmul] }
+          rw [← Functor.map_smul_id_comp (shiftFunctor C n) c a, hf, Functor.map_smul_id_comp] }
 
 end Linear
 

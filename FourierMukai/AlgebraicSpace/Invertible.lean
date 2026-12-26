@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedDescent
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SurjectiveEtaleCharts
-import FourierMukai.Mates.MonoidalPull
-import FourierMukai.RelativelyPerfect.Locality
-import FourierMukai.Statements.NonVacuity
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
-import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedDescent
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SurjectiveEtaleCharts
+public import FourierMukai.Mates.MonoidalPull
+public import FourierMukai.RelativelyPerfect.Locality
+public import FourierMukai.Statements.NonVacuity
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
+public import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
 
 /-!
 # Invertible objects of `D(X)` and étale presentations
@@ -44,7 +46,7 @@ for the monoidal structure `FourierMukai.Mates.monoidalD` of `D(X)` ([Stacks, Ta
 * [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
@@ -109,22 +111,22 @@ theorem isInvertible_of_isInvertible_pull {U : AlgebraicSpaces B S hS} (s : U �
   rintro V' _ ⟨_, k, _, ⟨⟩, rfl⟩
   exact (SmallEtale.topology B S hS X.1).pullback_stable k hcov
 
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
 /-- A quasi-compact and quasi-separated algebraic space has an étale presentation: a finitely
 presented, étale, surjective morphism from an affine scheme ([Stacks, Tag 03H6]). -/
 theorem exists_isFinitePresentation_isEtale_isSurjective_chart (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     ∃ (U : BigFppfOver B S hS) (s : yonedaSpace B S hS U ⟶ X),
       IsFinitePresentation B S hS s.hom ∧ IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom := by
   obtain ⟨U, s, hU, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X hXqc
   have hUqc : IsQuasiCompactSpace B S hS (yonedaSpace B S hS U).1 :=
     isQuasiCompactSpace_yoneda B S hS U inferInstance
-  have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (yonedaSpace B S hS U).1 :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ U).2 inferInstance
+  have hUqs : IsQuasiSeparatedSpace (yonedaSpace B S hS U) :=
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal U).2
+      inferInstance
   exact ⟨U, s, ⟨isLocallyOfFinitePresentation_of_isEtale B S hS hs,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hUqc s.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (yonedaSpace B S hS U).2 hUqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs hUqc s.hom,
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
+      (yonedaSpace B S hS U).2 hUqs
       s.hom⟩, hs, hsurj⟩
 
 /-- The derived tensor product on the derived category of the algebraic space of a scheme `U`:
@@ -151,7 +153,7 @@ Then $E$ is invertible if, and only if, there exists an étale presentation $s\c
 that $\mathbf{L}s^\ast E$ is invertible. -/
 @[paper GL26b "lem:invertible_via_etale_presentation"]
 theorem isInvertible_iff_exists_isInvertible_pull {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E : D B S hS X) :
     IsInvertible E ↔ ∃ (U : BigFppfOver B S hS) (s : yonedaSpace B S hS U ⟶ X),
       IsFinitePresentation B S hS s.hom ∧ IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
@@ -159,7 +161,7 @@ theorem isInvertible_iff_exists_isInvertible_pull {X : AlgebraicSpaces B S hS}
   refine ⟨fun hE ↦ ?_, fun ⟨_, s, _, hs, hsurj, h⟩ ↦
     isInvertible_of_isInvertible_pull s hs hsurj h⟩
   obtain ⟨U, s, hfp, hs, hsurj⟩ :=
-    exists_isFinitePresentation_isEtale_isSurjective_chart hZ X hXqc hXqs
+    exists_isFinitePresentation_isEtale_isSurjective_chart X hXqc hXqs
   exact ⟨U, s, hfp, hs, hsurj, isInvertible_pull s hE⟩
 
 end FourierMukai.AlgebraicSpace

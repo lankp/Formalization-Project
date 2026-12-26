@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposablesComplex
-import StacksFrontier.Algebra.Module.BalancedTensorProduct
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaIndecomposablesComplex
+public import StacksFrontier.Algebra.Module.BalancedTensorProduct
 
 /-!
 # Γ-differentials, Γ-indecomposables and homogeneous maps into a complex of `S`-modules
@@ -54,6 +56,8 @@ conventions are those of the module docstring of `GammaDerivation`.
 divided powers, derivation, Γ-differentials, indecomposables
 -/
 
+@[expose] public section
+
 universe u v w
 
 open DifferentialGradedModule
@@ -74,7 +78,8 @@ theorem augmentationRingHom_apply (a : A) :
     G.augmentationRingHom d a = Ideal.Quotient.mk (G.boundaryIdeal d) (G.coefficientProj a) :=
   rfl
 
-/-- The left action of $P\langle X\rangle$ on $S=P/J$ through the augmentation. -/
+/-- The left action of $P\langle X\rangle$ on $S=P/J$ through the augmentation.  An abbreviation, so
+that it unfolds when it is declared as an instance. -/
 noncomputable abbrev augmentationModule : Module A (P ⧸ G.boundaryIdeal d) :=
   Module.compHom _ (G.augmentationRingHom d)
 
@@ -195,7 +200,8 @@ theorem gammaDifferentialsToIndecomposables_surjective :
 /-! ### The isomorphism of `S ⊗ D` with the Γ-indecomposables -/
 
 /-- The tensor product $S\otimes_{P\langle X\rangle}D$ of the augmentation module `S` and the module
-`D` of Γ-differentials, written with the right module `D` on the left. -/
+`D` of Γ-differentials, written with the right module `D` on the left.  An abbreviation, so that the
+module structure of the balanced tensor product applies. -/
 abbrev GammaDifferentialsTensor : Type (max v w) :=
   StacksDraft.BalancedTensorProduct R A (G.gammaDifferentials d).M (P ⧸ G.boundaryIdeal d)
 
@@ -224,8 +230,9 @@ theorem gammaDifferentialsTensorCoeffs_tmul (v : (G.gammaDifferentials d).M)
       s • G.gammaIndecomposablesEquiv d ((G.gammaDifferentialsToIndecomposables d).toFun v) :=
   rfl
 
-/-- The morphism $S\otimes_{P\langle X\rangle}D\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ maps the
-basis of the $1\otimes dx$ onto the basis `X`. -/
+/-- The morphism $S\otimes_{P\langle X\rangle}D\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ maps
+$s\otimes dx$ to $s\,x$; in particular it maps the basis of the $1\otimes dx$ onto the basis
+`X`. -/
 theorem gammaDifferentialsTensorCoeffs_tmul_single (j : G.Variable)
     (s : P ⧸ G.boundaryIdeal d) :
     G.gammaDifferentialsTensorCoeffs d (StacksDraft.BalancedTensorProduct.tmul R A _ _
@@ -233,7 +240,8 @@ theorem gammaDifferentialsTensorCoeffs_tmul_single (j : G.Variable)
   rw [gammaDifferentialsTensorCoeffs_tmul, gammaDifferentialsToIndecomposables_generator,
     gammaIndecomposablesEquiv_mk_generator, Finsupp.smul_single, smul_eq_mul, mul_one]
 
-/-- The elements $s\otimes dx$ generate $S\otimes_{P\langle X\rangle}D$. -/
+/-- For $v=\sum_xdx\cdot c_x$ in `D` and $s\in S$, the element $s\otimes v$ of
+$S\otimes_{P\langle X\rangle}D$ is $\sum_xc_xs\otimes dx$. -/
 theorem tmul_eq_sum (v : (G.gammaDifferentials d).M) (s : P ⧸ G.boundaryIdeal d) :
     StacksDraft.BalancedTensorProduct.tmul R A _ _ v s =
       (G.gammaDifferentialsEquiv d v).sum fun j a ↦ StacksDraft.BalancedTensorProduct.tmul R A _ _
@@ -284,7 +292,8 @@ theorem bijective_gammaDifferentialsTensorCoeffs :
 ([Avr98, proof of Lemma 6.2.6]: the morphism $D\to\mathrm{Ind}^\gamma_AA\langle X\rangle$ "induces a
 morphism of complexes of free $S$–modules
 $S\otimes_{A\langle X\rangle}D\to\mathrm{Ind}^\gamma_AA\langle X\rangle$ that is bijective on the
-bases, and hence is an isomorphism"). -/
+bases, and hence is an isomorphism").  It is stated as an `R`-linear isomorphism; that it is induced
+by $D\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ is `gammaDifferentialsTensorEquiv_tmul_one`. -/
 noncomputable def gammaDifferentialsTensorEquiv :
     G.GammaDifferentialsTensor d ≃ₗ[R] (G.gammaIndecomposables d).M :=
   LinearEquiv.trans (M₂ := G.Variable →₀ P ⧸ G.boundaryIdeal d)
@@ -308,7 +317,8 @@ variable {V : DifferentialGradedModule.{u, w, w} (regradedDifferentialGradedAlge
   (hV : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → ∀ v : V.M, MulOpposite.op a • v = 0)
 
 /-- The map $S\otimes_{P\langle X\rangle}D\to V$, $s\otimes v\mapsto s\,\beta(v)$, attached to a
-$P\langle X\rangle$-linear map $\beta\colon D\to V$ into a complex of `S`-modules: the isomorphism
+$P\langle X\rangle$-linear map $\beta\colon D\to V$ into a complex of `S`-modules: the value at `β`
+of the isomorphism
 $\mathrm{Hom}_{P\langle X\rangle}(D,V)\cong\mathrm{Hom}_S(S\otimes_{P\langle X\rangle}D,V)$ of
 [Avr98, proof of Lemma 6.2.6]. -/
 noncomputable def gammaDifferentialsTensorLift (β : (G.gammaDifferentials d).M →ₗ[R] V.M)

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Closure
-import FourierMukai.WeakApproximability.Compactness
-import Mathlib.CategoryTheory.Triangulated.Orthogonal
-import Mathlib.CategoryTheory.Limits.Types.Colimits
-import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
-import Mathlib.Algebra.Category.Grp.Zero
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.WeakApproximability.Closure
+public import FourierMukai.WeakApproximability.Compactness
+public import Mathlib.CategoryTheory.Triangulated.Orthogonal
+public import Mathlib.CategoryTheory.Limits.Types.Colimits
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
+public import Mathlib.Algebra.Category.Grp.Zero
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 3.1(4): vanishing of `Hom` on the coproduct/extension envelope
@@ -36,14 +38,10 @@ second claim, only the closure under coproducts uses compactness.
   has no nonzero maps to `Y` for `a ≤ k ≤ b`, then no object of `⟨H⟩^[a,b]` has a nonzero map to
   `Y`.
 * `FourierMukai.WeakApproximability.homZeroRight_closedUnderSmallCoproducts`: Lemma 3.1(4),
-  compactness part: coproducts: For a coproduct-compact object `H`, `{Y | Hom(H,Y) = 0}` is closed
+  compactness part: for a compact object `H` (`IsCompactAb`), `{Y | Hom(H,Y) = 0}` is closed
   under small coproducts.
-* `FourierMukai.WeakApproximability.homZeroRight_closedUnderExtensions`: Lemma 3.1(4), compactness
-  part: extensions.
-* `FourierMukai.WeakApproximability.homZeroRight_closedUnderDirectSummands`: Lemma 3.1(4),
-  compactness part: direct summands.
 * `FourierMukai.WeakApproximability.homZeroRight_closed`: Lemma 3.1(4), compactness part, combined:
-  If `H` is compact (in the coproduct-preserving sense above), then `{Y | Hom(H,Y) = 0}` is closed
+  If `H` is compact (`IsCompactAb`), then `{Y | Hom(H,Y) = 0}` is closed
   under small coproducts, extensions and direct summands.
 -/
 
@@ -60,7 +58,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 /-- Objects `X` for which every morphism `X ⟶ Y` is zero. -/
-def homZeroLeft (Y : C) : ObjectProperty C := fun X => ∀ f : X ⟶ Y, f = 0
+def homZeroLeft (Y : C) : ObjectProperty C := fun X ↦ ∀ f : X ⟶ Y, f = 0
 
 instance homZeroLeft_isClosedUnderIsomorphisms (Y : C) :
     (homZeroLeft Y).IsClosedUnderIsomorphisms where
@@ -69,8 +67,7 @@ instance homZeroLeft_isClosedUnderIsomorphisms (Y : C) :
     rw [← cancel_epi e.hom, comp_zero]
     exact h _
 
-/-- In fact, Hom into a fixed object turns every colimit into a limit; the
-instance is stated only for the discrete shapes needed here. -/
+/-- The objects `X` with `Hom(X, Y) = 0` are closed under coproducts. -/
 instance homZeroLeft_isClosedUnderSmallCoproducts (Y : C) (J : Type w) :
     (homZeroLeft Y).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
@@ -82,7 +79,7 @@ instance homZeroLeft_isClosedUnderSmallCoproducts (Y : C) (J : Type w) :
 
 instance homZeroLeft_isTriangulatedClosed₂ (Y : C) :
     (homZeroLeft Y).IsTriangulatedClosed₂ :=
-  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ => by
+  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ by
     intro f
     obtain ⟨g, rfl⟩ := Triangle.yoneda_exact₂ T hT f (h₁ _)
     rw [h₃ g, comp_zero])
@@ -130,7 +127,7 @@ instance homZeroRight_isClosedUnderIsomorphisms (H : C) :
 
 instance homZeroRight_isTriangulatedClosed₂ (H : C) :
     (homZeroRight H).IsTriangulatedClosed₂ :=
-  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ => by
+  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ by
     intro f
     obtain ⟨g, rfl⟩ := Triangle.coyoneda_exact₂ T hT f (h₃ _)
     rw [h₁ g, zero_comp])
@@ -144,8 +141,8 @@ instance homZeroRight_isStableUnderRetracts (H : C) :
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [HasShift C ℤ] in
-/-- **Lemma 3.1(4), compactness part: coproducts.** For a coproduct-compact
-object `H`, `{Y | Hom(H,Y) = 0}` is closed under small coproducts. -/
+/-- **Lemma 3.1(4), compactness part: coproducts.** For a compact object `H`
+(`IsCompactAb`), `{Y | Hom(H,Y) = 0}` is closed under small coproducts. -/
 instance homZeroRight_closedUnderSmallCoproducts (H : C) [IsCompactAb.{w} H]
     (J : Type w) : (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
@@ -159,18 +156,8 @@ instance homZeroRight_closedUnderSmallCoproducts (H : C) [IsCompactAb.{w} H]
     have hx : x = 0 := DFinsupp.ext fun j ↦ p.prop_diag_obj ⟨j⟩ (x j)
     rw [hx, map_zero]
 
-/-- **Lemma 3.1(4), compactness part: extensions.** -/
-theorem homZeroRight_closedUnderExtensions (H : C) :
-    (homZeroRight H).IsTriangulatedClosed₂ := inferInstance
-
-omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-  [HasShift C ℤ] in
-/-- **Lemma 3.1(4), compactness part: direct summands.** -/
-theorem homZeroRight_closedUnderDirectSummands (H : C) :
-    (homZeroRight H).IsStableUnderRetracts := inferInstance
-
-/-- **Lemma 3.1(4)** (`lem:closures4`), compactness part, combined. If `H` is compact (in the
-coproduct-preserving sense above), then `{Y | Hom(H,Y) = 0}` is closed under
+/-- **Lemma 3.1(4)** (`lem:closures4`), compactness part, combined. If `H` is compact
+(`IsCompactAb`), then `{Y | Hom(H,Y) = 0}` is closed under
 small coproducts, extensions and direct summands.
 
 Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
@@ -182,8 +169,6 @@ theorem homZeroRight_closed (H : C) [IsCompactAb.{v} H] :
     (∀ J : Type v, (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J)) ∧
       (homZeroRight H).IsTriangulatedClosed₂ ∧
       (homZeroRight H).IsStableUnderRetracts :=
-  ⟨homZeroRight_closedUnderSmallCoproducts H,
-    homZeroRight_closedUnderExtensions H,
-    homZeroRight_closedUnderDirectSummands H⟩
+  ⟨homZeroRight_closedUnderSmallCoproducts H, inferInstance, inferInstance⟩
 
 end FourierMukai.WeakApproximability

@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
+module
+
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
 
 /-!
 # Triangulated functors as morphisms of `Triang`
@@ -25,6 +27,8 @@ invertible 2-morphism, and an adjunction that commutes with the shifts is an adj
 
 * [GL26] Definition B.8 (`def:triang`).
 -/
+
+@[expose] public section
 
 universe v u
 

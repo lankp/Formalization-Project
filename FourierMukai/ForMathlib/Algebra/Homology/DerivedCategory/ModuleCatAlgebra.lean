@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.Algebra.Homology.DerivedCategory.Linear
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
 
 /-!
 # The derived category of modules over an algebra
@@ -21,11 +23,14 @@ category.  This file shows that this `S₀`-linear structure is the restriction 
 * `DerivedCategory.smul_eq_algebraMap_smul`: the same for a morphism of `D(S)`.
 -/
 
+public section
+
 open CategoryTheory
 
 universe u
 
 open ModuleCat.Algebra in
+/-- On morphisms of `S`-modules the action of `S₀` is that of `S` through `algebraMap S₀ S`. -/
 lemma ModuleCat.Algebra.smul_hom_eq_algebraMap_smul {S₀ S : Type u} [CommRing S₀] [CommRing S]
     [Algebra S₀ S] {M N : ModuleCat.{u} S} (r : S₀) (f : M ⟶ N) :
     r • f = algebraMap S₀ S r • f := by
@@ -39,7 +44,7 @@ open ModuleCat.Algebra
 variable {S₀ S : Type u} [CommRing S₀] [CommRing S] [Algebra S₀ S]
   [HasDerivedCategory (ModuleCat.{u} S)]
 
-lemma smul_id_eq_algebraMap_smul_id (r : S₀) (X : DerivedCategory (ModuleCat.{u} S)) :
+private lemma smul_id_eq_algebraMap_smul_id (r : S₀) (X : DerivedCategory (ModuleCat.{u} S)) :
     r • 𝟙 X = algebraMap S₀ S r • 𝟙 X := by
   have h (K : CochainComplex (ModuleCat.{u} S) ℤ) :
       r • 𝟙 (Q.obj K) = algebraMap S₀ S r • 𝟙 (Q.obj K) := by

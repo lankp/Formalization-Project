@@ -3,70 +3,45 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.CubeIsomorphisms
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukai.Duality.NonVacuity
-import FourierMukai.Mates.Qcqs
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.Statements.NonVacuity
-import FourierMukai.Mates.DeltaQc
-import FourierMukai.Mates.NonVacuity
+module
+
+public import FourierMukai.BaseChange.CubeIsomorphisms
+public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.Duality.NonVacuity
+public import FourierMukai.Mates.Qcqs
+public import FourierMukai.Perfectness.Characterization
+public import FourierMukai.Statements.NonVacuity
+public import FourierMukai.Mates.DeltaQc
+public import FourierMukai.Mates.NonVacuity
 
 /-!
-# GL26 Lemmas 7.19, 7.20, 7.21 over algebraic spaces
+# A fibered square with a flat morphism to its corner is Tor independent
 
-Guisado Villalgordo–Lank (GL26), §7.2.  The proofs use AxiomMath's Stacks 08IR
-(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`), 08IP
-(`AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
-`AlgebraicGeometry.Space.TorIndependent.symm`), 0D6D
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), 08F4 and 08FA
-(`FourierMukai/AlgebraicSpace/DqcFunctors/Defs.lean`) and 0E55, and the results of
-`FourierMukai/Mates/BaseChange.lean`.
+Guisado Villalgordo–Lank (GL26), **Lemma 6.10** (`lem:fm_cube_locally_finite_tor_dimension`), first
+claim.  The proof uses AxiomMath's `AlgebraicGeometry.Space.torIndependent_of_isFlat_left` and
+`AlgebraicGeometry.Space.TorIndependent.symm` (Stacks 08IP).
 
 ## Main results
 
-* `torIndependent_of_isFlat_or_isFlat`: Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`),
-  first claim: a fibered square with a flat morphism to its corner is Tor independent.
-* **Lemma 7.19** (`lem:etale_presen_bc`): `isIso_theta_of_isEtale`
-  (and the flat case `isIso_theta_of_isFlat`);
-* **Lemma 7.20** (`lem:characterize_tor-independence`), (3) ⇒ (1), (1) ⇔ (2),
-  (3) ⇒ (2): `isIso_theta_of_torIndep`,
-  `Mates.isIso_theta_iff_isIso_upperTimesXi`,
-  `isIso_upperTimesXi_of_torIndep`;
-* **Lemma 7.21** (`lem:tor-independence_and_beta_pasting`; parts `lem:tor-independence_pastes`,
-  `lem:upper_star_upper_cross_pastes_horizontally`): `Mates.beta_vert_comp_qc`.
-
-## Implementation notes
-
-The other parts of Lemma 7.21, `isPullback_and_torIndep_vert_comp` and
-`isPullback_and_torIndep_and_beta_vert_comp`, are in
-`FourierMukai/Mates/EssentiallyDenseCharts.lean`.
-
-The statements are those of `FourierMukai/Mates/BaseChange.lean` (the squares are fibered, as
-there); Lemma 7.20, (1) ⇒ (3) is in `FourierMukai/Mates/EssentiallyDenseCharts.lean`. Non-vacuity:
-the identity squares of `FourierMukai/Mates/NonVacuity.lean` satisfy all hypotheses
-(`isIso_theta_of_isEtale_id`,
-`torIndep_and_isIso_theta_and_isIso_upperTimesXi_id`,
-`isPullback_and_torIndep_vert_comp_id`), and `Sp` is not empty over an affine locally
-Noetherian base (`nonempty_sp`).
+* `torIndependent_of_isFlat_or_isFlat`: a fibered square of algebraic spaces in which one of the two
+  morphisms to the corner is flat is Tor independent.
 
 ## References
 
-* GL26 §7.2; Stacks Project, Tags 08IP, 08IR, 08F4, 08FA, 0D6D, 0E55.
+* GL26, Lemma 6.10; Stacks Project, Tag 08IP.
 
 ## Tags
 
-base change morphism, Tor independence, mates, algebraic spaces
+Tor independence, flat morphisms, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space
 
 namespace FourierMukai.Mates
-
 
 universe u
 
@@ -91,29 +66,28 @@ corner is flat is tor-independent. -/
 theorem torIndependent_of_isFlat_or_isFlat {X Y' Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (h : IsFlat B S hS f.hom ∨ IsFlat B S hS g.hom) :
     TorIndependent X.2 Y'.2 Y.2 f.hom g.hom :=
-  h.elim (torIndependent_of_isFlat_left f g) fun hg =>
+  h.elim (torIndependent_of_isFlat_left f g) fun hg ↦
     TorIndependent.symm B S hS (torIndependent_of_isFlat_left g f hg)
 
 end TorIndependence
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
 section Square
 
-variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
+variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 end Square
 
 section Pasting
 
-variable {X'' X' X Y'' Y' Y : Sp B S hS hZ} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
+variable {X'' X' X Y'' Y' Y : Sp B S hS} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
   {h : Y' ⟶ Y} {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
 
 end Pasting
 
 /-! ### Non-vacuity -/
 
-variable (X : Sp B S hS hZ)
+variable (X : Sp B S hS)
 
 end FourierMukai.Mates

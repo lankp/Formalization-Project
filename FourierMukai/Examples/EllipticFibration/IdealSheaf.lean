@@ -3,20 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.ConeKernel
-import FourierMukai.Examples.EllipticFibration.Coherence
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSharpInverseImage
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforwardRightExact
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposPullbackUnitValue
-import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedOfExactFunctor
+module
+
+public import FourierMukai.Examples.EllipticFibration.ConeKernel
+public import FourierMukai.Examples.EllipticFibration.Coherence
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSharpInverseImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforwardRightExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposPullbackUnitValue
+public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedOfExactFunctor
 
 /-!
 # `C_g[-1]` is the ideal sheaf of a closed immersion
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11:
-"Since `f` is proper, the diagonal `Δ_f` is a closed immersion.  Hence, `𝓘_{Δ_f}` is the negative
-shift of the cone of the unit `𝒪_{Y ×_X Y} → R(Δ_f)_*𝒪_Y`" (proof of Theorem 1.7,
+"Since `f` is proper, the diagonal `Δ_f` is a closed immersion.  Denote by `C_f` the cone of the
+unit `𝒪_{Y ×_X Y} → R(Δ_f)_*𝒪_Y`, so that `𝓘_{Δ_f} ≅ C_f[-1]`" (proof of Theorem 1.7,
 `thm:elliptic_fibration_autoequivalence`; also Lemma 11.1, `lem:ideal_sheaf_relatively_perfect`,
 and Proposition 11.4, `prop:derived_pullback_ideal_sheaf`).
 
@@ -28,7 +30,25 @@ small étale ringed topoi, read in the model `modulePushforward` of `g_*`).  Thi
 `diagIdeal f = C_f[-1]` with the ideal sheaf of `Δ_f`, placed in degree zero
 (`nonempty_diagIdeal_iso`).
 
-## Proof
+## Main definitions
+
+* `FourierMukai.Examples.Elliptic.singlePushIso`: `Rg_*(M[0]) ≅ (g_*M)[0]` for a closed immersion,
+  naturally in the module `M`: `g_*` is exact (Stacks 08KS for spaces), so its total right derived
+  functor `Rg_*` is the functor it induces on derived categories.
+
+## Main results
+
+* `FourierMukai.Examples.Elliptic.nonempty_shift_structureCone_iso`: `C_g[-1]` is the ideal sheaf
+  of a closed immersion `g : X ⟶ Y`: placed in degree zero: `C_g[-1] ≅ (ker(g^♯ : 𝒪_Y ⟶
+  g_*𝒪_X))[0]`, for `C_g` the cone of the unit `𝒪_Y ⟶ Rg_*𝒪_X`.
+* `FourierMukai.Examples.Elliptic.nonempty_diagIdeal_iso`: `𝓘_{Δ_f} = C_f[-1]` is the ideal sheaf
+  of the diagonal (GL26, proof of Theorem 1.7, `thm:elliptic_fibration_autoequivalence`): for `f :
+  Y ⟶ X` proper, `Δ_f` is a closed immersion and `diagIdeal f ≅ (ker(Δ_f^♯ : 𝒪_{Y ×_X Y} ⟶
+  (Δ_f)_*𝒪_Y))[0]`.
+
+## Implementation notes
+
+### Proof
 
 * `g_*` is exact (Stacks 08KS for spaces, AxiomMath's
   `preservesFiniteColimits_modulePushforward_of_isClosedImmersion`), so `Rg_*` is computed
@@ -45,9 +65,14 @@ small étale ringed topoi, read in the model `modulePushforward` of `g_*`).  Thi
   (AxiomMath's `isIso_pullbackUnitStructureMap`).  So `w` is an epimorphism with kernel `𝓘`.
 * A distinguished triangle whose first morphism is `w[0]` for an epimorphism `w` has third object
   `(ker w)[1]` (`nonempty_shift_obj₃_iso_single_kernel`).
+
+## References
+
+* [GL26] Theorem 1.7, Lemma 11.1, Proposition 11.4.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03MB, 08KS.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -99,20 +124,20 @@ theorem exists_iso_map_comp_eq {LD : DY ⥤ DX} {RD : DX ⥤ DY} (adjD : LD ⊣ 
   obtain ⟨w, hw⟩ := sY.map_surjective ((adjD.unit.app (sY.obj uY) ≫ RD.map ε.hom) ≫ e.hom.app uX)
   -- the unit followed by `RD (sX t)` is the transpose of `ε ≫ sX t`
   have hU : ∀ t : uX ⟶ uX, (adjD.unit.app (sY.obj uY) ≫ RD.map ε.hom) ≫ RD.map (sX.map t) =
-      adjD.homEquiv _ _ (ε.hom ≫ sX.map t) := fun t => by
+      adjD.homEquiv _ _ (ε.hom ≫ sX.map t) := fun t ↦ by
     rw [Adjunction.homEquiv_unit, Functor.map_comp, Category.assoc]
   have hwt : ∀ t : uX ⟶ uX, sY.map (w ≫ F.map t) =
-      adjD.homEquiv _ _ (ε.hom ≫ sX.map t) ≫ e.hom.app uX := fun t => by
+      adjD.homEquiv _ _ (ε.hom ≫ sX.map t) ≫ e.hom.app uX := fun t ↦ by
     rw [Functor.map_comp, hw, Category.assoc, ← Functor.comp_map F sY, ← e.hom.naturality,
       Functor.comp_map, ← Category.assoc, hU]
   -- `w` generates freely as well
-  have hw₁ : ∀ h : uY ⟶ F.obj uX, ∃ t : uX ⟶ uX, h = w ≫ F.map t := fun h => by
+  have hw₁ : ∀ h : uY ⟶ F.obj uX, ∃ t : uX ⟶ uX, h = w ≫ F.map t := fun h ↦ by
     obtain ⟨t, ht⟩ := sX.map_surjective (ε.inv ≫ (adjD.homEquiv _ _).symm (sY.map h ≫ e.inv.app uX))
     refine ⟨t, sY.map_injective ?_⟩
     rw [hwt, ht, Iso.hom_inv_id_assoc, Equiv.apply_symm_apply, Category.assoc,
       Iso.inv_hom_id_app]
     exact (Category.comp_id _).symm
-  have hw₂ : ∀ t : uX ⟶ uX, w ≫ F.map t = w → t = 𝟙 uX := fun t h => by
+  have hw₂ : ∀ t : uX ⟶ uX, w ≫ F.map t = w → t = 𝟙 uX := fun t h ↦ by
     have h' : adjD.homEquiv _ _ (ε.hom ≫ sX.map t) ≫ e.hom.app uX =
         adjD.homEquiv _ _ (ε.hom ≫ sX.map (𝟙 uX)) ≫ e.hom.app uX := by
       rw [← hwt, ← hwt, h, CategoryTheory.Functor.map_id, Category.comp_id]
@@ -244,10 +269,10 @@ theorem exists_structureUnit_eq (hg : IsClosedImmersion B S hS g.hom) :
   exact exists_iso_map_comp_eq (pullPushAdj g) (DerivedCategory.singleFunctor _ 0)
     (DerivedCategory.singleFunctor _ 0) (modulePushforward B S hS g) (singlePushIso g hg)
     (pullStructureIso g) (IntegralTransform.Elliptic.structureMap g)
-    (fun h => by
+    (fun h ↦ by
       obtain ⟨s, hs⟩ := exists_eq_transpose_comp adj ι (RingedToposHom.pullbackUnitStructureMap φ) h
       exact ⟨s, hs.trans (congrArg (· ≫ (modulePushforward B S hS g).map s) key.symm)⟩)
-    (fun s hs => eq_id_of_transpose_comp adj ι (RingedToposHom.pullbackUnitStructureMap φ) s
+    (fun s hs ↦ eq_id_of_transpose_comp adj ι (RingedToposHom.pullbackUnitStructureMap φ) s
       ((congrArg (· ≫ (modulePushforward B S hS g).map s) key).symm.trans (hs.trans key)))
 
 /-- **`C_g[-1]` is the ideal sheaf of a closed immersion `g : X ⟶ Y`**, placed in degree zero:

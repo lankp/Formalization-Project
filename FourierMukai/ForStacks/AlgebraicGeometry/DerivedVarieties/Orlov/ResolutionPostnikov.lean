@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.BoxHomVanishing
-import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.PostnikovComparison
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.Orlov.BoxHomVanishing
+public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.Orlov.PostnikovComparison
 
 /-!
 # The Postnikov systems of a resolution of the diagonal of a proper scheme
@@ -38,6 +40,8 @@ are the same. The two complexes are AxiomMath's `AlgebraicGeometry.DiagonalResol
 * [Bal09, Section 7]
 * [Stacks Project, Section 0G07](https://stacks.math.columbia.edu/tag/0G07)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
@@ -136,11 +140,11 @@ theorem homologyZeroOrigTermIso_comm (n : ℕ) :
 theorem exact_homologyZero_origDiff (n : ℕ) :
     (ShortComplex.mk ((DerivedCategory.homologyFunctor _ 0).map (R.origDiff (n + 1)))
       ((DerivedCategory.homologyFunctor _ 0).map (R.origDiff n))
-      (Triangulated.homologyMap_comp_eq_zero (fun n => transformedDifferential_comp A A R (𝟭 _)
+      (Triangulated.homologyMap_comp_eq_zero (fun n ↦ transformedDifferential_comp A A R (𝟭 _)
         R.isPerfect_single_right (id_linear (A := A)) n) n)).Exact := by
   let φ : ShortComplex.mk ((DerivedCategory.homologyFunctor _ 0).map (R.origDiff (n + 1)))
       ((DerivedCategory.homologyFunctor _ 0).map (R.origDiff n))
-      (Triangulated.homologyMap_comp_eq_zero (fun n => transformedDifferential_comp A A R (𝟭 _)
+      (Triangulated.homologyMap_comp_eq_zero (fun n ↦ transformedDifferential_comp A A R (𝟭 _)
         R.isPerfect_single_right (id_linear (A := A)) n) n) ⟶
       ShortComplex.mk (R.boxDifferential (n + 1)) (R.boxDifferential n)
         (R.boxDifferential_comp n) :=

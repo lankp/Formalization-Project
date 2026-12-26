@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import FourierMukai.AlgebraicSpace.Points.Support
-import FourierMukai.ForMathlib.CategoryTheory.Monoidal.RigidZero
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FieldSplitting
-import FourierMukai.Mates.Dualizable
-import FourierMukai.Mates.MonoidalPull
-import FourierMukai.Perfectness.AffineModules
-import FourierMukai.Perfectness.PushforwardVanishing
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.AlgebraicSpace.Points.Support
+public import FourierMukai.ForMathlib.CategoryTheory.Monoidal.RigidZero
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FieldSplitting
+public import FourierMukai.Mates.Dualizable
+public import FourierMukai.Mates.MonoidalPull
+public import FourierMukai.Perfectness.AffineModules
+public import FourierMukai.Perfectness.PushforwardVanishing
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 
 /-!
 # Vanishing at the points of the support of a perfect object
@@ -34,7 +36,7 @@ pulls back to a split monomorphism, so `Lt^* h = 0`.
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space

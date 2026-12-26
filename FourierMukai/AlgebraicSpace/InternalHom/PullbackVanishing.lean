@@ -3,27 +3,29 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.PullbackFiniteTorDimension
-import FourierMukai.ForMathlib.CategoryTheory.Monoidal.Closed.RetractTensor
-import FourierMukai.Mates.MonoidalClosed
-import FourierMukai.Mates.MonoidalPull
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.PullbackFiniteTorDimension
+public import FourierMukai.ForMathlib.CategoryTheory.Monoidal.Closed.RetractTensor
+public import FourierMukai.Mates.MonoidalClosed
+public import FourierMukai.Mates.MonoidalPull
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Internal Homs out of an object with zero pullback
 
-Let `α : V ⟶ Z` be a flat morphism of algebraic spaces and `D ∈ D_qc(Z)` pseudo-coherent and bounded
-below with `Lα^*D = 0`.  Then `Lα^*𝐑𝓗om(D, E) = 0` for every `E ∈ D_qc(Z)`, with no bound on `E`.
+Let `α : V ⟶ Z` be a flat morphism of algebraic spaces and `K ∈ D_qc(Z)` pseudo-coherent and bounded
+below with `Lα^*K = 0`.  Then `Lα^*𝐑𝓗om(K, E) = 0` for every `E ∈ D_qc(Z)`, with no bound on `E`.
 
 ## Main results
 
-* `isIso_sheafHomPullbackMap_of_isFlat`: `Lα^*` commutes with `𝐑𝓗om(E, G)` for `E` pseudo-coherent
+* `isIso_sheafHomPullbackMap_of_isFlat`: `Lα^*` commutes with `R𝓗om(E, G)` for `E` pseudo-coherent
   and `G ∈ D^+_{qc}(Z)`.
 * `isZero_pullQc_qcHom_of_isZero_pullQc`: the vanishing ([Nee23, Lemma 5.2]).
 
 ## Implementation notes
 
-`𝐑𝓗om(D, D)` is a ring object of the closed monoidal category `D_qc(Z)` and `𝐑𝓗om(D, E)` is a
+`𝐑𝓗om(K, K)` is a ring object of the closed monoidal category `D_qc(Z)` and `𝐑𝓗om(K, E)` is a
 module over it: Mathlib's `CategoryTheory.MonoidalClosed.id`, `CategoryTheory.MonoidalClosed.comp`
 and `CategoryTheory.MonoidalClosed.id_comp`.
 
@@ -36,7 +38,7 @@ and `CategoryTheory.MonoidalClosed.id_comp`.
 internal hom, derived pullback, pseudo-coherent, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -93,15 +95,15 @@ theorem isZero_pullQc_tensorQc_of_isZero (α : V ⟶ Z) (K L : (Dqc Z).FullSubca
 
 /-- **Lemma 5.2**, for algebraic spaces: let `α : V ⟶ Z` be a flat morphism of
 algebraic spaces with coherators `adjV`, `adjZ` (they exist when `V` and `Z` are quasi-compact and
-quasi-separated), and let `D ∈ D_qc(Z)` be pseudo-coherent and bounded below with `Lα^*D = 0`.  Then
-`Lα^*𝐑𝓗om(D, E) = 0` for every `E ∈ D_qc(Z)`.
+quasi-separated), and let `K ∈ D_qc(Z)` be pseudo-coherent and bounded below with `Lα^*K = 0`.  Then
+`Lα^*𝐑𝓗om(K, E) = 0` for every `E ∈ D_qc(Z)`.
 
 Source statement: Let `Z` be an algebraic stack and let `α : V ⟶ Z` be a flat morphism. Suppose
 `D ∈ D^b_qc(Z)` is pseudo-coherent, and assume `α^*D = 0`. Then, for any `E ∈ D_qc(Z)`, we have
 `α^* Hom_Z(D, E) = 0`.
 
-The statement is for algebraic spaces, and asks of `D` only that it be bounded below; the internal
-Hom of `D_qc` is the one given by the coherators. -/
+The statement is for algebraic spaces, and asks of the object, here `K`, only that it be bounded
+below; the internal Hom of `D_qc` is the one given by the coherators. -/
 @[paper Nee23 "5.2" "algebraic spaces"]
 theorem isZero_pullQc_qcHom_of_isZero_pullQc (α : V ⟶ Z) (hα : IsFlat B S hS α.hom)
     {QZ : D B S hS Z ⥤ (Dqc Z).FullSubcategory} (adjZ : (Dqc Z).ι ⊣ QZ)

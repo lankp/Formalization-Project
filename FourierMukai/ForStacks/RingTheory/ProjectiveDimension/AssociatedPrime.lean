@@ -3,9 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Algebra.Homology.ProjectiveDimension.Localization
-import StacksFrontier.RingTheory.ProjectiveDimension.AuslanderBuchsbaum
-import StacksFrontier.RingTheory.Serre.Defs
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
+public import StacksFrontier.Algebra.Homology.ProjectiveDimension.Localization
+public import StacksFrontier.RingTheory.ProjectiveDimension.AuslanderBuchsbaum
+public import StacksFrontier.RingTheory.Serre.Defs
 
 /-!
 # Modules of finite projective dimension at the associated primes of the ring
@@ -35,6 +39,8 @@ whose maximal ideal is associated to it is AxiomMath's
 
 projective dimension, associated prime, depth, Auslander–Buchsbaum formula
 -/
+
+public section
 
 open IsLocalRing
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.OfTensorProductEquiv
-import FourierMukai.ForStacks.Homology.HomComplex.FlatBaseChange
-import StacksFrontier.RingTheory.Dualizing.DerivedHomDuality.ExtComparison
+module
+
+public import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.OfTensorProductEquiv
+public import FourierMukai.ForStacks.Homology.HomComplex.FlatBaseChange
+public import StacksFrontier.RingTheory.Dualizing.DerivedHomDuality.ExtComparison
 
 /-!
 # Flat base change of morphisms and of classes in Ext
@@ -49,6 +51,8 @@ of [Stacks, Tag 0E1X], which is that of
 derived Hom, Ext, flat base change
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 
 universe u
@@ -75,7 +79,8 @@ def homologyZeroEquiv (N : DerivedCategory (ModuleCat.{u} A)) :
         ULift.moduleEquiv (R := A)
           (M := ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj N))
 
-/-- The definition of `homologyZeroEquiv`. -/
+/-- The isomorphism `homologyZeroEquiv` sends `x` to the class in $H^0(N)$ that AxiomMath's
+`homologyZeroNatIso` assigns to `x`, read as a morphism from `A` placed in degree zero. -/
 theorem homologyZeroEquiv_apply (N : DerivedCategory (ModuleCat.{u} A))
     (x : derivedTensorUnit.{u, u, u + 1} A ⟶ N) :
     homologyZeroEquiv A N x = ULift.down ((homologyZeroNatIso.{u, u} A).hom.app N
@@ -150,6 +155,7 @@ theorem homLinearEquivHomologyZero_naturality (k : K' ⟶ K) (m : M ⟶ M') (x :
     exact congrArg (fun y ↦ k ≫ y ≫ m)
       ((homZeroLinearEquivOverRing.{u, u} A K M).apply_symm_apply x)
   exact (congrArg (homologyZeroEquiv A _) h).trans (homologyZeroEquiv_comp A _ _)
+
 end DegreeZero
 
 section BaseChange
@@ -283,8 +289,7 @@ theorem homBaseChangeEquiv_one_tmul_eq_map_comp (x : K ⟶ K) :
   have h := homBaseChangeEquiv_naturality f hf L comparison hK hKp hK hKp x (𝟙 K) (𝟙 K)
   rwa [Category.id_comp, Category.comp_id, CategoryTheory.Functor.map_id, Category.comp_id] at h
 
-/-- The endomorphism `homBaseChangeUnit` is an automorphism: its inverse is the combination of the
-$x_B$ given by the preimage of $\operatorname{id}_{K_B}$. -/
+/-- The endomorphism `homBaseChangeUnit` is an automorphism. -/
 instance instIsIsoHomBaseChangeUnit : IsIso (homBaseChangeUnit f hf L comparison hK hKp) := by
   let := f.toAlgebra
   have key (z : B ⊗[A] (K ⟶ K)) : ∃ g, homBaseChangeEquiv f hf L comparison K K hK hKp z =
@@ -463,5 +468,7 @@ theorem isLocalizedModule_extBaseChange {R : Type*} [CommRing R] [Module R (Ext 
     (extBaseChangeEquiv f hf e e' n) h₁ (fun ξ ↦ ?_) hs l fun ξ ↦ ?_
   · rw [RingHom.algebraMap_toAlgebra, h₂]
   · rw [hl, extBaseChange]
+
 end Ext
+
 end Stacks.DerivedHom.BaseChangeIso

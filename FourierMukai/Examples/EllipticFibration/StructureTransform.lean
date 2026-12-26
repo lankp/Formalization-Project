@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange
-import FourierMukai.BaseChange.Cube
-import FourierMukai.BaseChange.ProjectionFormula
-import FourierMukai.BaseChange.ThetaSquare
-import FourierMukai.CategoricalPreliminaries.Mates.SectionBaseChange
-import FourierMukai.Examples.EllipticFibration.StructureCone
-import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.IntegralTransform.Kernels.Induced
-import StacksFrontier.AlgebraicGeometry.Quot.SmallEtaleDerivedTensorPairingSheafHom
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange
+public import FourierMukai.BaseChange.Cube
+public import FourierMukai.BaseChange.ProjectionFormula
+public import FourierMukai.BaseChange.ThetaSquare
+public import FourierMukai.CategoricalPreliminaries.Mates.SectionBaseChange
+public import FourierMukai.Examples.EllipticFibration.StructureCone
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import FourierMukai.IntegralTransform.Kernels.Induced
+public import StacksFrontier.AlgebraicGeometry.Quot.SmallEtaleDerivedTensorPairingSheafHom
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 
 /-!
 # The transform with kernel `𝒪` and the counit of `Lπ^* ⊣ Rπ_*`
@@ -23,12 +25,17 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 proof of **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`).  Let `π : C ⟶ P` be a morphism
 with projections `p₁, p₂ : C ×_P C ⟶ C` and diagonal `Δ`.
 
+## Main definitions
+
 * `structureEval π : Φ_𝒪 ⟶ 𝟭`: the map induced by the morphism of kernels `𝒪 ⟶ RΔ_*𝒪`
   (`structureUnit Δ`), followed by `Φ_{RΔ_*𝒪} ⟶ 𝟭` of [GL26, Lemma 2.25]
-  (`IntegralTransform.diagTrans`);
+  (`IntegralTransform.diagTrans`).
 * `structureBaseChange π : Lπ^*Rπ_* ⟶ Φ_𝒪`: the base change map `Lπ^*Rπ_* ⟶ Rp₂_*Lp₁^*`, an
   isomorphism on `D_qc(C)` for `π` flat, quasi-compact and quasi-separated
-  (`isIso_structureBaseChange_app`, Stacks 08IR and 0A1K);
+  (`isIso_structureBaseChange_app`, Stacks 08IR and 0A1K).
+
+## Main results
+
 * `structureBaseChange_comp_structureEval`: under the base change map, `Φ_𝒪 ⟶ 𝟭` is the counit of
   `Lπ^* ⊣ Rπ_*`.
 
@@ -37,12 +44,17 @@ with projections `p₁, p₂ : C ×_P C ⟶ C` and diagonal `Δ`.
 The constructions are made for a section `Δ : C ⟶ W` of two morphisms `p, q : W ⟶ C` with
 `p ≫ π = q ≫ π`, and applied to the diagonal.  By the projection formula at the unit of the
 structure sheaf (`structureUnit_projectionFormulaMap`) the evaluation is `Rq_*` of the unit of
-`LΔ^* ⊣ RΔ_*` (`map_tensorUnitRightIso_comp_sectionEval`).  The base change maps of the squares
+`LΔ^* ⊣ RΔ_*` (`map_tensorRightUnitor_inv_comp_sectionEval`).  The base change maps of the squares
 `𝟙 ≫ 𝟙 = Δ ≫ q` and `q ≫ π = p ≫ π` compose to that of the rectangle, which is the counit
 (`theta_comp_whiskerLeft_unit`, [GL26, Lemma 7.17 (1)]).
+
+## References
+
+* [GL26] Lemmas 2.25 and 7.17.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 08IR, 0A1K.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -71,7 +83,7 @@ theorem pull_structureUnit_counit {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
   rw [structureUnit, Functor.map_comp, Category.assoc]
   have h := (pullPushAdj g).counit.naturality (pullStructureIso g).hom
   have h' := (pullPushAdj g).left_triangle_components (structureObj Y)
-  exact (congrArg (fun t => (pull g).map ((pullPushAdj g).unit.app (structureObj Y)) ≫ t) h).trans
+  exact (congrArg (fun t ↦ (pull g).map ((pullPushAdj g).unit.app (structureObj Y)) ≫ t) h).trans
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (pullStructureIso g).hom) h').trans
       (Category.id_comp _)))
 
@@ -91,11 +103,11 @@ theorem structureUnit_projectionFormulaMap {X Y : AlgebraicSpaces B S hS} (g : X
   apply ((pullPushAdj g).homEquiv _ _).symm.injective
   have hr : ∀ {M : D B S hS Y} {N : D B S hS X} (k : (pull g).obj M ⟶ N),
       ((pullPushAdj g).homEquiv M N).symm ((pullPushAdj g).unit.app M ≫ (push g).map k) = k :=
-    fun k => by rw [← Adjunction.homEquiv_unit, Equiv.symm_apply_apply]
+    fun k ↦ by rw [← Adjunction.homEquiv_unit, Equiv.symm_apply_apply]
   rw [hr, ← Category.assoc, smallEtaleProjectionFormulaMap_eq_homEquiv,
     Adjunction.homEquiv_naturality_left_symm, Equiv.symm_apply_apply]
   -- naturality of the symmetry
-  have h1 := congrArg (fun t => NatTrans.app t A)
+  have h1 := congrArg (fun t ↦ NatTrans.app t A)
     ((tensorBraiding Y).inv.naturality (structureUnit g))
   simp only [NatTrans.comp_app, Functor.flip_map_app] at h1
   rw [h1, Functor.map_comp, Category.assoc]
@@ -105,11 +117,6 @@ theorem structureUnit_projectionFormulaMap {X Y : AlgebraicSpaces B S hS} (g : X
     Category.assoc]
   congr 1
   rw [uncurry_map_prod_id, ← NatTrans.comp_app, ← Functor.map_comp, pull_structureUnit_counit]
-
-/-- `A ≅ A ⊗^L 𝒪`, naturally in `A` (the unit law). -/
-abbrev tensorUnitRightIso (X : AlgebraicSpaces B S hS) :
-    𝟭 (D B S hS X) ≅ (tensor X).flip.obj (structureObj X) :=
-  (tensorRightUnitor X).symm
 
 /-- The symmetry of `⊗^L` is AxiomMath's `DerivedTensorProduct.braiding`. -/
 theorem tensorBraiding_inv_app_app (X : AlgebraicSpaces B S hS) (K A : D B S hS X) :
@@ -149,7 +156,7 @@ variable (Δ : C ⟶ W) (p q : W ⟶ C) (hp : Δ ≫ p = 𝟙 C) (hq : Δ ≫ q 
   (w : p ≫ π = q ≫ π)
 
 /-- `F ↦ Lp^*F ⊗^L 𝒪_W`, so that the transform with kernel `𝒪_W` is this functor followed by
-`Rq_*`. -/
+`Rq_*`.  An abbreviation, so that the lemmas on the values of a composite functor apply. -/
 abbrev pullUnit : D B S hS C ⥤ D B S hS W :=
   pull p ⋙ (tensor W).flip.obj (structureObj W)
 
@@ -175,8 +182,8 @@ theorem unitTensorPullIso_hom_app (A : D B S hS W) :
 
 /-- `LΔ^*` of `A ≅ A ⊗^L 𝒪`, followed by `LΔ^*(A ⊗^L 𝒪) ≅ 𝒪 ⊗^L LΔ^*A` and the unit law of
 `LΔ^*A`, is the identity. -/
-theorem map_tensorUnitRightIso_comp_unitTensorPullIso (A : D B S hS W) :
-    (pull Δ).map ((tensorUnitRightIso W).hom.app A) ≫ (unitTensorPullIso Δ).hom.app A ≫
+theorem map_tensorRightUnitor_inv_comp_unitTensorPullIso (A : D B S hS W) :
+    (pull Δ).map ((tensorRightUnitor W).inv.app A) ≫ (unitTensorPullIso Δ).hom.app A ≫
       (tensorLeftUnitor C).hom.app ((pull Δ).obj A) = 𝟙 ((pull Δ).obj A) := by
   have h := congrArg (· ≫ (tensorLeftUnitor C).hom.app ((pull Δ).obj A))
     (map_tensorRightUnitor_inv Δ A)
@@ -196,8 +203,8 @@ theorem map_tensorUnitRightIso_comp_unitTensorPullIso (A : D B S hS W) :
 /-- **The projection formula at the unit, for a section**: `Rq_*` of `Lp^*F ≅ Lp^*F ⊗^L 𝒪`, followed
 by `sectionEval`, is `Rq_*` of the unit of `LΔ^* ⊣ RΔ_*` at `Lp^*F`, followed by `Rq_*RΔ_* ≅ 1` and
 `LΔ^*Lp^* ≅ 1`. -/
-theorem map_tensorUnitRightIso_comp_sectionEval (F : D B S hS C) :
-    (push q).map ((tensorUnitRightIso W).hom.app ((pull p).obj F)) ≫
+theorem map_tensorRightUnitor_inv_comp_sectionEval (F : D B S hS C) :
+    (push q).map ((tensorRightUnitor W).inv.app ((pull p).obj F)) ≫
         (sectionEval Δ p q hp hq).app F =
       (push q).map ((pullPushAdj Δ).unit.app ((pull p).obj F)) ≫
         (sectionPushIso Δ q hq).hom.app ((pull Δ).obj ((pull p).obj F)) ≫
@@ -207,9 +214,9 @@ theorem map_tensorUnitRightIso_comp_sectionEval (F : D B S hS C) :
   have h := congrArg (fun t ↦ (push q).map t ≫ (sectionStep₃ Δ p q hp hq).hom.app F) hk
   simp only [Functor.map_comp, Category.assoc] at h
   -- the unit is natural, and the unit laws of `⊗^L` cancel
-  have hn := (pullPushAdj Δ).unit.naturality ((tensorUnitRightIso W).hom.app ((pull p).obj F))
+  have hn := (pullPushAdj Δ).unit.naturality ((tensorRightUnitor W).inv.app ((pull p).obj F))
   have hu := congrArg (fun t ↦ (push q).map ((push Δ).map t))
-    (map_tensorUnitRightIso_comp_unitTensorPullIso Δ ((pull p).obj F))
+    (map_tensorRightUnitor_inv_comp_unitTensorPullIso Δ ((pull p).obj F))
   have hn' := congrArg (push q).map hn
   simp only [Functor.map_comp, CategoryTheory.Functor.map_id, Functor.id_map, Functor.comp_map,
     Functor.id_obj, Functor.comp_obj] at hn' hu
@@ -226,14 +233,14 @@ theorem map_tensorUnitRightIso_comp_sectionEval (F : D B S hS C) :
 `Rq_*(Lp^*F ≅ Lp^*F ⊗^L 𝒪)`. -/
 def squareBaseChange : push π ⋙ pull π ⟶ pullUnit p ⋙ push q where
   app F := smallEtaleDerivedModuleBaseChangeMap B S hS π π q p w F ≫
-    (push q).map ((tensorUnitRightIso W).hom.app ((pull p).obj F))
+    (push q).map ((tensorRightUnitor W).inv.app ((pull p).obj F))
   naturality F F' φ := by
     have h1 : (pull π).map ((push π).map φ) ≫
           smallEtaleDerivedModuleBaseChangeMap B S hS π π q p w F' =
         smallEtaleDerivedModuleBaseChangeMap B S hS π π q p w F ≫
           (push q).map ((pull p).map φ) :=
       smallEtaleDerivedModuleBaseChangeMap_naturality B S hS π π q p w φ
-    have h2 := (tensorUnitRightIso W).hom.naturality ((pull p).map φ)
+    have h2 := (tensorRightUnitor W).inv.naturality ((pull p).map φ)
     simp only [Functor.id_obj, Functor.id_map] at h2
     simp only [Functor.comp_map]
     rw [reassoc_of% h1, Category.assoc, ← Functor.map_comp, ← Functor.map_comp, h2]
@@ -241,27 +248,27 @@ def squareBaseChange : push π ⋙ pull π ⟶ pullUnit p ⋙ push q where
 theorem squareBaseChange_app (F : D B S hS C) :
     (squareBaseChange p q π w).app F =
       smallEtaleDerivedModuleBaseChangeMap B S hS π π q p w F ≫
-        (push q).map ((tensorUnitRightIso W).hom.app ((pull p).obj F)) :=
+        (push q).map ((tensorRightUnitor W).inv.app ((pull p).obj F)) :=
   rfl
 
 /-- `squareBaseChange` is the base change map `θ` of the square, followed by the unit law. -/
 theorem squareBaseChange_eq :
     squareBaseChange p q π w =
       (pullPushData B S hS).theta (⟨w.symm⟩ : CommSq q p π π) ≫
-        whiskerLeft (pull p) (whiskerRight (tensorUnitRightIso W).hom (push q)) := by
+        whiskerLeft (pull p) (whiskerRight (tensorRightUnitor W).inv (push q)) := by
   ext F
-  exact congrArg (· ≫ (push q).map ((tensorUnitRightIso W).hom.app ((pull p).obj F)))
+  exact congrArg (· ≫ (push q).map ((tensorRightUnitor W).inv.app ((pull p).obj F)))
     (theta_pullPushData_app_eq_baseChangeMap ⟨w.symm⟩ w F).symm
 
-/-- `map_tensorUnitRightIso_comp_sectionEval` as an equality of natural transformations. -/
-theorem whiskerLeft_tensorUnitRightIso_comp_sectionEval :
-    whiskerLeft (pull p) (whiskerRight (tensorUnitRightIso W).hom (push q)) ≫
+/-- `map_tensorRightUnitor_inv_comp_sectionEval` as an equality of natural transformations. -/
+theorem whiskerLeft_tensorRightUnitor_inv_comp_sectionEval :
+    whiskerLeft (pull p) (whiskerRight (tensorRightUnitor W).inv (push q)) ≫
         sectionEval Δ p q hp hq =
       whiskerLeft (pull p) (whiskerRight (pullPushAdj Δ).unit (push q)) ≫
         whiskerLeft (pull p ⋙ pull Δ) (sectionPushIso Δ q hq).hom ≫
           (sectionPullIso Δ p hp).hom := by
   ext F
-  exact (map_tensorUnitRightIso_comp_sectionEval Δ p q hp hq F).trans
+  exact (map_tensorRightUnitor_inv_comp_sectionEval Δ p q hp hq F).trans
     (whiskerLeft_unit_comp_app _ _ _ _).symm
 
 /-- The base change map of the square `q ≫ π = p ≫ π`, followed by `Rq_*` of the unit of
@@ -281,7 +288,7 @@ theorem squareBaseChange_comp_sectionEval :
   (congrArg (· ≫ sectionEval Δ p q hp hq) (squareBaseChange_eq p q π w)).trans
     ((Category.assoc _ _ _).trans
       ((congrArg ((pullPushData B S hS).theta (⟨w.symm⟩ : CommSq q p π π) ≫ ·)
-        (whiskerLeft_tensorUnitRightIso_comp_sectionEval Δ p q hp hq)).trans
+        (whiskerLeft_tensorRightUnitor_inv_comp_sectionEval Δ p q hp hq)).trans
           (theta_comp_whiskerLeft_unit Δ p q hp hq π w)))
 
 end Section
@@ -317,7 +324,7 @@ theorem isIso_structureBaseChange_app (hqc : IsQuasiCompact B S hS π.hom)
     hqs
     hfl F hF
   have h₂ : IsIso ((push (pullback.snd π π)).map
-      ((tensorUnitRightIso (pullback π π)).hom.app ((pull (pullback.fst π π)).obj F))) :=
+      ((tensorRightUnitor (pullback π π)).inv.app ((pull (pullback.fst π π)).obj F))) :=
     inferInstance
   rw [structureBaseChange, squareBaseChange_app]
   exact IsIso.comp_isIso' this h₂

@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DGA.ZerothHomologyModule
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeLift
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeOrthogonal
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDifferentials
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZero
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.MixedDegreeConstruction
+module
+
+public import FourierMukai.ForStacks.Algebra.DGA.ZerothHomologyModule
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeLift
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeOrthogonal
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDifferentials
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZero
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.MixedDegreeConstruction
 
 /-!
 # Examples: semi-free modules, zeroth homology and Γ-derivations
@@ -38,6 +40,8 @@ The hypotheses of the results on semi-free differential graded modules [Avr98, �
 
 differential graded module, semi-free, divided powers, derivation
 -/
+
+public section
 
 universe u v
 
@@ -104,8 +108,8 @@ example [Nontrivial A] (G : GradedDividedPowerPolynomial 𝒜 γ ι) (j : G.Vari
 
 end GammaDerivation
 
-/-- Over a nonzero commutative ring `R` there is a nonzero graded divided power polynomial
-algebra `R⟨x⟩` with a variable. -/
+/-- Over a nonzero commutative ring `R` there is a nonzero graded divided power polynomial algebra
+with at least one variable. -/
 example (R : Type u) [CommRing R] [Nontrivial R] :
     ∃ (A : Type u) (ringA : Ring A),
       letI : Ring A := ringA

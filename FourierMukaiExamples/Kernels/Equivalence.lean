@@ -22,7 +22,7 @@ identity functor of a proper morphism.
 * `FourierMukai.Examples.isRelPerfOver_rightAdjointKernel_of_isFourierMukaiKernel`
 * `FourierMukai.Examples.isRelPerfOver_diagKernel`: the kernel of the identity functor.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26g, Theorem 1.5, Propositions 1.6 and 1.8, Corollary 1.7, Setup 4.2, Lemmas 4.3, 4.4, 4.10
   and 5.6, Theorem 6.1, Propositions 6.2 and 6.4, Corollary 6.3]: a kernel in `D^b_coh` that is
@@ -52,43 +52,37 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+  {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ ⟶ S'}
 
 /-- Let `f_i : Y_i ⟶ S'` be proper morphisms to a Noetherian algebraic space.  A Fourier–Mukai
 kernel is relatively perfect over each `Y_i`. -/
-theorem isRelPerfOver_of_isFourierMukaiKernel (hS' : IsNoetherianSpace hZ S')
+theorem isRelPerfOver_of_isFourierMukaiKernel (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)}
     (hK : Invariance.IsFourierMukaiKernel f₁ f₂ K) : IsRelPerfOverFst f₁ f₂ K ∧
-      IsRelPerfOverSnd f₁ f₂ K := by
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂
-    (BaseChange.isProperHom_snd hf₁)
-  exact Invariance.isRelPerfOver_of_isEquivalenceOn hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hK.dbCoh.1.2 hK.dbCoh.2)
-    (.inr (.inr (.inl hK.isEquivalenceOn)))
+      IsRelPerfOverSnd f₁ f₂ K :=
+  Invariance.isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hK.dbCoh hK.isEquivalenceOn
 
 /-- Let `f_i : Y_i ⟶ S'` be proper morphisms to a Noetherian algebraic space and `K` a
 Fourier–Mukai kernel.  The kernel `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_K` is
 relatively perfect over each `Y_i`: this right adjoint is an equivalence. -/
-theorem isRelPerfOver_rightAdjointKernel_of_isFourierMukaiKernel (hS' : IsNoetherianSpace hZ S')
+theorem isRelPerfOver_rightAdjointKernel_of_isFourierMukaiKernel (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) {K : (Dqc (pullback f₁ f₂)).FullSubcategory}
     (hK : Invariance.IsFourierMukaiKernel f₁ f₂ K.obj)
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
     IsRelPerfOverFst f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ K).obj ∧
       IsRelPerfOverSnd f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ K).obj := by
-  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hV := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₂ f₁) hY₁
+  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁
+  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂
+  have hV := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₂ f₁) hY₁
     (BaseChange.isProperHom_snd hf₂)
   have hK₂ := (isRelPerfOver_of_isFourierMukaiKernel hS' hf₁ hf₂ hK).2
-  refine ⟨?_, BaseChange.isRelPerfOverSnd_rightAdjointKernel hZ f₁ f₂ hS' hf₁ hf₂ K
+  refine ⟨?_, BaseChange.isRelPerfOverSnd_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ K
     hK.dbCoh.2 hK₂ _ adjZ⟩
   let Kr := properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ K
   let σ := pullbackSymmetry f₂ f₁
-  obtain ⟨hadj, hKr⟩ := BaseChange.exists_adjunction_rightAdjointKernel hZ f₁ f₂ hS' hf₁
+  obtain ⟨hadj, hKr⟩ := BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS' hf₁
     hf₂ K hK.dbCoh.2 hK₂ (FourierMukai.BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂)
     adjZ
   obtain ⟨adj⟩ := hadj (qcTransform f₁ f₂ hS' hf₁ hf₂ K) (qcSymmTransform f₁ f₂ hS' hf₁ hf₂ Kr)
@@ -100,8 +94,8 @@ theorem isRelPerfOver_rightAdjointKernel_of_isFourierMukaiKernel (hS' : IsNoethe
   have hG : IsEquivalenceOn (Dqc Y₂) (Dqc Y₁) (transformOver f₂ f₁ ((pull σ.hom).obj Kr.obj)) :=
     Openness.isEquivalenceOn_dqc_of_iso (qcSymmTransform f₁ f₂ hS' hf₁ hf₂ Kr)
       (Functor.isoWhiskerLeft (Dqc Y₂).ι (spanTransformIsoTransformOverSymm f₁ f₂ Kr.obj).symm)
-  have h := Invariance.isRelPerfOverSnd_of_isEquivalenceOn_dqc hZ f₂ f₁ hS' hY₂ hY₁ hf₂
-    (BaseChange.dminusCoh_of_isPseudoCoherent hZ hV
+  have h := Invariance.isRelPerfOverSnd_of_isEquivalenceOn_dqc f₂ f₁ hS' hY₂ hY₁ hf₂
+    (BaseChange.dminusCoh_of_isPseudoCoherent hV
       (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS σ.hom _ Kr.property)
       (isPseudoCoherent_smallEtaleDerivedModulePullback σ.hom _ hKr.2)) hG
   exact RelativelyPerfect.isRelativelyPerfect_of_iso (Openness.pullInvPullIso σ Kr.obj)
@@ -111,7 +105,7 @@ theorem isRelPerfOver_rightAdjointKernel_of_isFourierMukaiKernel (hS' : IsNoethe
 /-- Let `f : Y ⟶ S'` be a proper morphism to a Noetherian algebraic space.  The kernel `RΔ_*𝒪_Y` of
 the identity functor lies in `D^b_coh`; it and the kernel of the right adjoint are relatively
 perfect over both factors. -/
-theorem isRelPerfOver_diagKernel (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+theorem isRelPerfOver_diagKernel (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     {Q : D B S hS (pullback f₁ f₁) ⥤ (Dqc (pullback f₁ f₁)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₁)).ι ⊣ Q) :
     ∃ hK : DbCoh _ (IntegralTransform.diagKernel f₁),

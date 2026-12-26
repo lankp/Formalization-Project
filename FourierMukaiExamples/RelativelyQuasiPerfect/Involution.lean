@@ -9,6 +9,14 @@ import FourierMukai.RelativelyQuasiPerfect.Involution
 # The duality of relatively quasi-perfect objects: the zero object
 
 The zero object satisfies the hypotheses of [GL26, Proposition 5.16].
+
+## Main results
+
+* `FourierMukai.Examples.isIso_bidualNu_zero`: non-vacuity of Proposition 5.16.
+
+## References
+
+* [GL26] Proposition 5.16.
 -/
 
 universe u
@@ -25,15 +33,14 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
 open ZeroObject in
-/-- **Non-vacuity of Proposition 5.16** (CLAUDE.md, step 5): the zero object is `f`-quasi-perfect,
-so `isIso_bidualNu_of_isQuasiPerfect` applies to it; together with
+/-- **Non-vacuity of Proposition 5.16**: the zero object is `f`-quasi-perfect, so
+`isIso_bidualNu_of_isQuasiPerfect` applies to it; together with
 `FourierMukai.Examples.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity` (a
 morphism `𝟙` of a quasi-compact quasi-separated affine space satisfying `IsQcqsHom`, with a
 coherator), all its hypotheses are met. -/
-theorem isIso_bidualNu_zero {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+theorem isIso_bidualNu_zero {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q) :
     IsIso (bidualNu f hf adjY ⟨0, Dqc_of_isZero (isZero_zero _)⟩) :=
   isIso_bidualNu_of_isQuasiPerfect f hf adjY _ (isQuasiPerfect_of_isZero f (isZero_zero _))

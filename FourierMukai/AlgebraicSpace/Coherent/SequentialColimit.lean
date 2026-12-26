@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SequentialColimit
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGenerated
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.HomotopyColimitCompact
-import FourierMukai.Invariance.PseudoCoherent
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SequentialColimit
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGenerated
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.HomotopyColimitCompact
+public import FourierMukai.Invariance.PseudoCoherent
 
 /-!
 # Bounded complexes with countably generated cohomology
@@ -30,7 +32,7 @@ in the same degrees, whose cohomology injects into its own.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 08HP, 0949, 094A.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -39,11 +41,8 @@ universe u
 
 namespace FourierMukai.AlgebraicSpace
 
-
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -71,8 +70,8 @@ quasi-coherent cohomology, `L` and the `Fₛ` being in degrees `≥ a`.  If `A` 
 coherent cohomology, a morphism from `A` to `L` factors through the sequence, and a morphism from
 `A` to some `Fᵣ` which vanishes in `L` vanishes in the sequence.  Such an `A` is approximated by
 perfect complexes ([Stacks, Tag 08HP]), which are compact in $D_{qc}(X)$. -/
-theorem exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+theorem exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     [HasColimitsOfShape (Discrete ℕ) (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))]
     {F : ℕ ⥤ DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)}
     {L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)} {j : ∀ s, F.obj s ⟶ L}
@@ -84,7 +83,7 @@ theorem exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent (hZ : B.Contain
       ∀ w : A ⟶ F.obj r, w ≫ j r = 0 →
         ∃ (r' : ℕ) (h : r ≤ r'), w ≫ F.map (homOfLE h) = 0 := by
   have := hasCoproducts X Set.univ isClosed_univ
-  let G := ιZ X Set.univ
+  let G := quasicoherentDerivedSupportedOnι X Set.univ
   let t := WeakApproximability.standardTStructure X Set.univ
   let F' : ℕ ⥤ DqcZ X Set.univ := ObjectProperty.lift _ (ObjectProperty.lift _ F hFq)
     fun _ _ ↦ Set.subset_univ _
@@ -100,7 +99,7 @@ theorem exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent (hZ : B.Contain
   let A' : DqcZ X Set.univ := ⟨⟨A, fun k ↦ (hA k).toIsQuasicoherentOnSite⟩,
     fun _ ↦ Set.subset_univ _⟩
   have hAm : WeakApproximability.standardMinusC X Set.univ A' :=
-    (WeakApproximability.standardMinusC_iff_of_isNoetherian X hZ hX Set.univ isClosed_univ
+    (WeakApproximability.standardMinusC_iff_of_isNoetherian X hX Set.univ isClosed_univ
       (by simp) A').2
       ⟨⟨n, (DerivedCategory.isLE_iff A n).1 hAn⟩, fun k ↦ (hA k).toIsCoherentOnSite⟩
   obtain ⟨P, C, f, g, k, hT, hP, hC⟩ := hAm (max 1 (2 - a)) (by lia)
@@ -124,15 +123,15 @@ theorem hasColimitsOfShape_discrete_nat (X : AlgebraicSpaces B S hS) :
 algebraic space: a morphism from a shift of a coherent module to the colimit of a sequence of
 complexes with coherent cohomology in a bounded range of degrees factors through the sequence, and
 it vanishes in the sequence if it vanishes in the colimit. -/
-theorem homCommutesWithSequentialColimits_isCoherent (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
+theorem homCommutesWithSequentialColimits_isCoherent
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) :
     DerivedCategory.HomCommutesWithSequentialColimits (isCoherent.{u, u} B S hS X.1 X.2) := by
   intro K a b hK M hM n r
   have := hasColimitsOfShape_discrete_nat X
   let A : D B S hS X := DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ n).obj M)
   have hA : A.IsLE n := DerivedCategory.TStructure.t.isLE_of_iso
     ((DerivedCategory.singleFunctorIsoCompQ _ n).app M) n
-  exact exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent hZ hX (F := K ⋙ DerivedCategory.Q)
+  exact exists_comp_eq_and_exists_comp_map_eq_zero_of_isCoherent hX (F := K ⋙ DerivedCategory.Q)
     (DerivedCategory.isHomotopyColimitWith_Q_obj_colimit K)
     (DerivedCategory.isGE_Q_obj_colimit K a fun s ↦ (hK s).1) (fun s ↦ (hK s).1)
     (fun s k ↦ ((hK s).2.2 k).toIsQuasicoherentOnSite) hA
@@ -140,11 +139,11 @@ theorem homCommutesWithSequentialColimits_isCoherent (hZ : B.Contains (⊤_ Sche
 
 /-- A countably generated quasi-coherent module on a Noetherian algebraic space is the union of a
 sequence of coherent submodules. -/
-theorem sequentialUnions_isCoherent_of_isCountablyGenerated (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+theorem sequentialUnions_isCoherent_of_isCountablyGenerated
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     {F : Space.Modules.{u, u} B S hS X.1 X.2} (hF : IsCountablyGenerated F) :
     (isCoherent.{u, u} B S hS X.1 X.2).sequentialUnions F := by
-  obtain ⟨P, hP, hPc, h⟩ := exists_monotone_isCoherent_forall_le_imp_eq_top hZ hX hF
+  obtain ⟨P, hP, hPc, h⟩ := exists_monotone_isCoherent_forall_le_imp_eq_top hX hF
   exact ObjectProperty.sequentialUnions_of_monotone hP hPc h
 
 /-- **Bounded complexes with countably generated cohomology are homotopy colimits of bounded
@@ -153,8 +152,8 @@ object of `D(𝒪_X)` with cohomology in degrees `[a, b]`, each cohomology modul
 with countably generated sections over the affine schemes étale over `X`.  Then `E` is the homotopy
 colimit of a sequence of objects with coherent cohomology in degrees `[a, b]`, whose cohomology
 modules inject into those of `E`. -/
-theorem exists_isHomotopyColimitWith_of_isCountablyGenerated (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
+theorem exists_isHomotopyColimitWith_of_isCountablyGenerated
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     (E : D B S hS X) (a b : ℤ) [E.IsGE a] [E.IsLE b]
     (hE : ∀ i, IsCountablyGenerated
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj E)) :
@@ -166,8 +165,8 @@ theorem exists_isHomotopyColimitWith_of_isCountablyGenerated (hZ : B.Contains (�
             ((DerivedCategory.homologyFunctor _ i).obj (DerivedCategory.Q.obj (L.obj s))) ∧
               Mono ((DerivedCategory.homologyFunctor _ i).map (c s)) := by
   have h := @DerivedCategory.isSequentialColimit_of_sequentialUnions.{u} _ _ _ _ _ _ _ _ _ _
-    (homCommutesWithSequentialColimits_isCoherent hZ hX) E a b ‹_› ‹_› fun i ↦
-      sequentialUnions_isCoherent_of_isCountablyGenerated hZ hX (hE i)
+    (homCommutesWithSequentialColimits_isCoherent hX) E a b ‹_› ‹_› fun i ↦
+      sequentialUnions_isCoherent_of_isCountablyGenerated hX (hE i)
   exact h.exists_isHomotopyColimitWith
 
 end FourierMukai.AlgebraicSpace

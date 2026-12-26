@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.FGModuleCat.Basic
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
-import Mathlib.RingTheory.LocalRing.Module
+module
+
+public import Mathlib.Algebra.Category.FGModuleCat.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
+public import Mathlib.RingTheory.LocalRing.Module
 
 /-!
 # Minimal free resolutions over a Noetherian local ring
@@ -28,6 +30,8 @@ minimal system of generators.
 
 minimal free resolution, local ring, minimal system of generators
 -/
+
+@[expose] public section
 
 universe u
 
@@ -177,8 +181,7 @@ theorem exists_projectiveResolution_range_le_smul_top (M : Type u) [AddCommGroup
     | succ n =>
       rw [quasiIsoAt_iff_exactAt' _ _ (ChainComplex.exactAt_succ_single_obj _ _)]
       exact minimalComplex_exactAt_succ N n
-  · change LinearMap.range ((minimalComplex N).d (n + 1) n).hom ≤ _
-    rw [minimalComplex_d]
+  · rw [minimalComplex_d]
     exact (range_minimalDifferential N n).le.trans (ker_minimalCover_le N n)
 
 end IsLocalRing

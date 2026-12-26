@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSelf
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasis
-import FourierMukai.Tags.Attribute
-import Mathlib.Data.Finsupp.Lex
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationSelf
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StandardBasis
+public import FourierMukai.Tags.Attribute
+public import Mathlib.Data.Finsupp.Lex
 
 /-!
 # Iterated Γ-derivations and the standard basis
@@ -48,6 +50,8 @@ exponents: for `l` the smallest index in `I`, the derivation $\vartheta_l$ maps 
 
 divided powers, derivation, acyclic closure, standard basis
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -93,11 +97,6 @@ theorem IsGammaDerivation.map_mul_coefficient
     (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(n : ℤ)) ϑ) (x : A) (p : P) :
     ϑ (x * ι p) = ϑ x * ι p := by
   rw [h.map_mul_self, h.map_coefficient, mul_zero, add_zero]
-
-/-- A Γ-derivation vanishes at `1`. -/
-theorem IsGammaDerivation.map_one_self
-    (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(n : ℤ)) ϑ) : ϑ 1 = 0 := by
-  rw [← map_one ι, h.map_coefficient]
 
 /-- The rule $\vartheta(x^{(k+1)})=\vartheta(x)x^{(k)}$ for a variable `x`, with `k = 0` if `x` has
 odd degree. -/
@@ -206,7 +205,8 @@ theorem mul_left_mem_lowerTerms {I : G.Variable →₀ ℕ} {a z : A}
   | add z z' _ _ h h' => rw [mul_add]; exact Submodule.add_mem _ h h'
   | smul r z _ h => rw [mul_smul_comm]; exact Submodule.smul_mem _ r h
 
-/-- Comparison of `lowerTerms` for two exponent sequences. -/
+/-- If $I'_i\le I_i$ and $I'_{>i}=I_{>i}$ for every `i` in the support of $I'$, then
+`lowerTerms I'` is contained in `lowerTerms I`. -/
 theorem lowerTerms_mono {I I' : G.Variable →₀ ℕ}
     (h : ∀ i ∈ I'.support, I' i ≤ I i ∧ I'.filter (i < ·) = I.filter (i < ·)) :
     G.lowerTerms I' ≤ G.lowerTerms I := by
@@ -244,13 +244,13 @@ theorem IsGammaDerivation.map_mem_lowerSubring (hord : Monotone G.varDegree)
     rcases hx with ⟨p, rfl⟩ | ⟨i, hi, k, hk, rfl⟩
     · rw [h.map_coefficient]; exact zero_mem _
     · cases k with
-      | zero => rw [variablePower_zero, h.map_one_self]; exact zero_mem _
+      | zero => rw [variablePower_zero, h.map_one]; exact zero_mem _
       | succ k =>
         rw [h.map_variablePower_succ i k hk]
         exact mul_mem (lowerSubring_mono hi.le (h.map_generator_mem_lowerSubring hord i))
           (variablePower_mem_lowerSubring hi fun ho ↦ (Nat.le_succ k).trans (hk ho))
   | zero => rw [map_zero]; exact zero_mem _
-  | one => rw [h.map_one_self]; exact zero_mem _
+  | one => rw [h.map_one]; exact zero_mem _
   | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
   | neg x _ hx => rw [map_neg]; exact neg_mem hx
   | mul x y hx' hy' hx hy =>
@@ -266,10 +266,10 @@ theorem IsGammaDerivation.map_eq_zero_of_mem_lowerSubring
     rcases hx with ⟨p, rfl⟩ | ⟨i, hi, k, hk, rfl⟩
     · exact h.map_coefficient p
     · cases k with
-      | zero => rw [variablePower_zero, h.map_one_self]
+      | zero => rw [variablePower_zero, h.map_one]
       | succ k => rw [h.map_variablePower_succ i k hk, h0 i hi, zero_mul]
   | zero => exact map_zero _
-  | one => exact h.map_one_self
+  | one => exact h.map_one
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | neg x _ hx => rw [map_neg, hx, neg_zero]
   | mul x y _ _ hx hy => rw [h.map_mul_self, hx, hy, zero_mul, mul_zero, add_zero]
@@ -279,7 +279,7 @@ theorem IsGammaDerivation.map_monomial_mem_lowerTerms (hord : Monotone G.varDegr
     (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(G.varDegree l : ℤ)) ϑ)
     (I : G.Variable →₀ ℕ) (hI : G.IsAdmissible I) : ϑ (G.monomial I) ∈ G.lowerTerms I := by
   induction I using Finsupp.induction_on_min with
-  | zero => rw [monomial_zero, h.map_one_self]; exact Submodule.zero_mem _
+  | zero => rw [monomial_zero, h.map_one]; exact Submodule.zero_mem _
   | single_add i k I hi hk ih =>
     have hIi : I i = 0 := Finsupp.notMem_support_iff.1 fun hm ↦ (hi i hm).false
     have hk' : Odd (G.varDegree i) → k ≤ 1 := fun ho ↦ by simpa [hIi] using hI i ho
@@ -302,13 +302,7 @@ theorem IsGammaDerivation.map_monomial_mem_lowerTerms (hord : Monotone G.varDegr
 /-- `lowerTerms` increases when an exponent at a smaller index is added. -/
 theorem lowerTerms_le_single_add {ν : G.Variable →₀ ℕ} (hν : ∀ i ∈ ν.support, l < i) (k : ℕ) :
     G.lowerTerms ν ≤ G.lowerTerms (Finsupp.single l k + ν) :=
-  lowerTerms_mono fun i hi ↦ ⟨by simp, (filter_single_add (hν i hi).le k).symm⟩
-
-/-- An index of the part of an exponent sequence above `i` is larger than `i`. -/
-theorem lt_of_mem_support_filter {ν : G.Variable →₀ ℕ} {i a : G.Variable}
-    (ha : a ∈ (ν.filter (i < ·)).support) : i < a := by
-  by_contra hn
-  exact Finsupp.mem_support_iff.1 ha (Finsupp.filter_apply_neg (i < ·) ν hn)
+  lowerTerms_mono fun i hi ↦ ⟨by simp, (Finsupp.filter_gt_single_add (hν i hi).le k ν).symm⟩
 
 /-- The lower terms of the part of an exponent sequence above `i` are lower terms of the sequence.
 -/
@@ -317,7 +311,9 @@ theorem lowerTerms_filter_le (i : G.Variable) (ν : G.Variable →₀ ℕ) :
   refine lowerTerms_mono fun a ha ↦ ⟨?_, ?_⟩
   · rw [Finsupp.filter_apply]
     split_ifs <;> simp
-  · have hia : i < a := lt_of_mem_support_filter ha
+  · have hia : i < a := by
+      rw [Finsupp.support_filter] at ha
+      exact (Finset.mem_filter.1 ha).2
     ext b
     simp only [Finsupp.filter_apply]
     split_ifs with hab hib
@@ -338,14 +334,14 @@ theorem IsGammaDerivation.map_mul_variablePower_mem_lowerTerms (hord : Monotone 
   have key {s : A} (hs : s ∈ G.lowerSubring i) {m' : ℕ} (hm' : m' < (Finsupp.single l k + ν) i) :
       s * G.variablePower i m' * G.monomial (ν.filter (i < ·)) ∈
         G.lowerTerms (Finsupp.single l k + ν) := by
-    rw [← filter_single_add hli k]
+    rw [← Finsupp.filter_gt_single_add hli k]
     exact mul_mem_lowerTerms hm' hs
   have hσ := signRingHom_mem_lowerSubring (G.varDegree l) ht
   rw [h.map_mul_self, add_mul]
   rcases hli.eq_or_lt with rfl | hlt
   · rw [h.map_eq_zero_of_mem_lowerSubring h0 ht, zero_mul, zero_mul, zero_add]
     cases m with
-    | zero => rw [variablePower_zero, h.map_one_self, mul_zero, zero_mul]; exact zero_mem _
+    | zero => rw [variablePower_zero, h.map_one, mul_zero, zero_mul]; exact zero_mem _
     | succ m =>
       rw [h.map_variablePower_succ _ m hmi, h1, one_mul]
       exact key hσ (by simpa [hνl] using hm)
@@ -354,7 +350,7 @@ theorem IsGammaDerivation.map_mul_variablePower_mem_lowerTerms (hord : Monotone 
     rw [hi] at hm
     refine add_mem (key (h.map_mem_lowerSubring hord ht) (by rwa [hi])) ?_
     cases m with
-    | zero => rw [variablePower_zero, h.map_one_self, mul_zero, zero_mul]; exact zero_mem _
+    | zero => rw [variablePower_zero, h.map_one, mul_zero, zero_mul]; exact zero_mem _
     | succ m =>
       rw [h.map_variablePower_succ _ m hmi, ← mul_assoc]
       exact key (mul_mem hσ (h.map_generator_mem_lowerSubring hord i)) (by rw [hi]; lia)
@@ -377,18 +373,21 @@ theorem IsGammaDerivation.map_mem_lowerTerms (hord : Monotone G.varDegree)
     obtain ⟨i, m, hm, t, ht, rfl⟩ := hz
     have hmi : Odd (G.varDegree i) → m ≤ 1 := fun ho ↦ hm.le.trans (hI i ho)
     have hli : l ≤ i := by
-      by_contra! hlt
+      by_contra hlt
+      push Not at hlt
       have hi0 : ν i = 0 := Finsupp.notMem_support_iff.1 fun hm ↦ (hν i hm).not_gt hlt
       simp [hi0, Finsupp.single_eq_of_ne hlt.ne] at hm
     have hy : signRingHom 𝒜 (G.varDegree l) (t * G.variablePower i m) *
         ϑ (G.monomial (ν.filter (i < ·))) ∈ G.lowerTerms (ν.filter (i < ·)) := by
       refine mul_left_mem_lowerTerms (fun a ha ↦ signRingHom_mem_lowerSubring _ ?_)
         (h.map_monomial_mem_lowerTerms hord _ fun a ha ↦ le_trans ?_ (hν' a ha))
-      · have hia : i < a := lt_of_mem_support_filter ha
+      · have hia : i < a := by
+          rw [Finsupp.support_filter] at ha
+          exact (Finset.mem_filter.1 ha).2
         exact mul_mem (lowerSubring_mono hia.le ht) (variablePower_mem_lowerSubring hia hmi)
       · rw [Finsupp.filter_apply]
         split_ifs <;> simp
-    rw [filter_single_add hli, h.map_mul_self]
+    rw [Finsupp.filter_gt_single_add hli, h.map_mul_self]
     exact Submodule.add_mem _
       (h.map_mul_variablePower_mem_lowerTerms hord h1 h0 hνl hli hm hmi ht)
       (lowerTerms_le_single_add hν k (lowerTerms_filter_le i ν hy))
@@ -449,18 +448,6 @@ theorem iterateDual_single_succ_add (ϑ : G.Variable → Module.End R A) {ν : G
   rw [iterateDual_single_add ϑ hν, iterateDual_single_add ϑ hν, pow_succ, ← mul_assoc,
     Module.End.mul_apply]
 
-/-- Induction on the sum of the exponents, raising the exponent at the smallest index. -/
-theorem induction_on_single_add {p : (G.Variable →₀ ℕ) → Prop} (I : G.Variable →₀ ℕ) (h0 : p 0)
-    (hs : ∀ (l : G.Variable) (k : ℕ) (ν : G.Variable →₀ ℕ), (∀ i ∈ ν.support, l < i) →
-      p (Finsupp.single l k + ν) → p (Finsupp.single l (k + 1) + ν)) : p I := by
-  induction I using Finsupp.induction_on_min with
-  | zero => exact h0
-  | single_add l k ν hν _ ih =>
-    clear * - hs hν ih
-    induction k with
-    | zero => simpa using ih
-    | succ k hk => exact hs l k ν hν hk
-
 section Iterate
 
 variable {ϑ : G.Variable → Module.End R A}
@@ -472,13 +459,13 @@ theorem iterateDual_lowerTerms_and_monomial (hord : Monotone G.varDegree)
     (h0 : ∀ i h, h ≠ i → G.varDegree h ≤ G.varDegree i → ϑ i (G.generator h) = 0)
     (I : G.Variable →₀ ℕ) (hI : G.IsAdmissible I) :
     (∀ z ∈ G.lowerTerms I, iterateDual ϑ I z = 0) ∧ iterateDual ϑ I (G.monomial I) = 1 := by
-  induction I using induction_on_single_add with
-  | h0 =>
+  induction I using Finsupp.induction_on_single_succ_add with
+  | zero =>
     refine ⟨fun z hz ↦ ?_, by simp⟩
     have : G.lowerTerms 0 = ⊥ := by simp [lowerTerms]
     rw [this, Submodule.mem_bot] at hz
     rw [hz, map_zero]
-  | hs l k ν hν ih =>
+  | single_succ_add l k ν hν ih =>
     have hI' : G.IsAdmissible (Finsupp.single l k + ν) := fun a ha ↦ le_trans (by
       rw [Finsupp.add_apply, Finsupp.add_apply]
       gcongr
@@ -547,9 +534,9 @@ theorem iterateDual_mem_cohomologicalGrade
     (hϑ : ∀ i, G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(G.varDegree i : ℤ)) (ϑ i))
     (I : G.Variable →₀ ℕ) {q : ℤ} {x : A} (hx : x ∈ cohomologicalGrade 𝒜 q) :
     iterateDual ϑ I x ∈ cohomologicalGrade 𝒜 (q + G.weight I) := by
-  induction I using induction_on_single_add generalizing q x with
-  | h0 => simpa using hx
-  | hs l k ν hν ih =>
+  induction I using Finsupp.induction_on_single_succ_add generalizing q x with
+  | zero => simpa using hx
+  | single_succ_add l k ν hν ih =>
     have hνl : ν l = 0 := Finsupp.notMem_support_iff.1 fun hm ↦ (hν l hm).false
     rw [iterateDual_single_succ_add ϑ hν]
     convert ih ((hϑ l).map_mem_cohomologicalGrade hx) using 2
@@ -589,21 +576,21 @@ theorem iterateDual_mul_coefficient
     (hϑ : ∀ i, G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(G.varDegree i : ℤ)) (ϑ i))
     (I : G.Variable →₀ ℕ) (x : A) (p : P) :
     iterateDual ϑ I (x * ι p) = iterateDual ϑ I x * ι p := by
-  induction I using induction_on_single_add generalizing x with
-  | h0 => simp
-  | hs l k ν hν ih =>
+  induction I using Finsupp.induction_on_single_succ_add generalizing x with
+  | zero => simp
+  | single_succ_add l k ν hν ih =>
     rw [iterateDual_single_succ_add ϑ hν, iterateDual_single_succ_add ϑ hν,
       (hϑ l).map_mul_coefficient, ih]
 
-/-- If the $\vartheta_i$ are chain Γ-derivations, $\vartheta^I$ commutes with the differential up to
-a scalar, the sign $(-1)^{|I|}$. -/
+/-- If each $\vartheta_i$ commutes with the differential up to the sign $(-1)^{|x_i|}$, then for
+every `I` and `x` there is a scalar `s` with $\vartheta^I(dx)=s\,d(\vartheta^Ix)$. -/
 theorem exists_iterateDual_d_eq_smul (d : A →ₗ[R] A)
     (hd : ∀ i, d ∘ₗ ϑ i = DifferentialGraded.gradedSign R (G.varDegree i) • (ϑ i ∘ₗ d))
     (I : G.Variable →₀ ℕ) (x : A) :
     ∃ s : R, iterateDual ϑ I (d x) = s • d (iterateDual ϑ I x) := by
-  induction I using induction_on_single_add generalizing x with
-  | h0 => exact ⟨1, by simp⟩
-  | hs l k ν hν ih =>
+  induction I using Finsupp.induction_on_single_succ_add generalizing x with
+  | zero => exact ⟨1, by simp⟩
+  | single_succ_add l k ν hν ih =>
     have hl : ϑ l (d x) = DifferentialGraded.gradedSign R (G.varDegree l) • d (ϑ l x) := by
       have := LinearMap.congr_fun (hd l) x
       rw [LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply] at this

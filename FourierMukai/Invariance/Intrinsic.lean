@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Equivalence.Generation
+module
+
+public import FourierMukai.Equivalence.Generation
 
 /-!
 # Equivalences restrict to intrinsically defined subcategories
@@ -13,10 +15,9 @@ Categorical lemmas for GL26 **Remark 2.6** (`rmk:equivalences_induced`): Guisado
 
 For "(1) ⇒ (2) ⇒ (3) ⇒ (4)" (an equivalence `D_qc(Y₁) ≃ D_qc(Y₂)` restricts to `D^-_coh`, then
 to `D^b_coh`, then to `Perf`), see Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the
-subcategories of weakly approximable triangulated categories*, Theorem B.  The direct argument
-formalized here: for Noetherian algebraic spaces each of these subcategories is cut out of the
-previous one by a condition on `Hom` groups and shifts (`FourierMukai/Invariance/`). This file holds
-the part that is pure category theory.
+subcategories of weakly approximable triangulated categories*, Theorem B.  For Noetherian algebraic
+spaces each of these subcategories is cut out of the previous one by a condition on `Hom` groups and
+shifts (`FourierMukai/Invariance/`).  This file holds the part that is pure category theory.
 
 ## What is proved
 
@@ -34,7 +35,7 @@ For `F : C ⥤ D` restricting to an equivalence `P → Q` (`CategoricalPrelimina
   `P`; hence `isEquivalenceOn_homBoundedBelow`, `isEquivalenceOn_homologicallyFinite`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -52,11 +53,11 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 theorem isEquivalenceOn_inf {P : ObjectProperty C} {Q : ObjectProperty D} {F : C ⥤ D}
     (hF : IsEquivalenceOn P Q F) (I : ObjectProperty C) (J : ObjectProperty D)
     [J.IsClosedUnderIsomorphisms] (hIJ : ∀ X, P X → (I X ↔ J (F.obj X))) :
-    IsEquivalenceOn (fun X => P X ∧ I X) (fun Y => Q Y ∧ J Y) F := by
+    IsEquivalenceOn (fun X ↦ P X ∧ I X) (fun Y ↦ Q Y ∧ J Y) F := by
   have hff := hF.fullyFaithfulOn
   refine isEquivalenceOn_of_fullyFaithfulOn
-    (FullyFaithfulOn.mono hff (fun _ h => h.1) fun X hX =>
-      ⟨hff.choose X hX.1, (hIJ X hX.1).1 hX.2⟩) fun Y hY => ?_
+    (FullyFaithfulOn.mono hff (fun _ h ↦ h.1) fun X hX ↦
+      ⟨hff.choose X hX.1, (hIJ X hX.1).1 hX.2⟩) fun Y hY ↦ ?_
   obtain ⟨X, hX, ⟨e⟩⟩ := CategoricalPreliminaries.IsEquivalenceOn.exists_iso hF hY.1
   exact ⟨X, ⟨hX, (hIJ X hX).2 (J.prop_of_iso e hY.2)⟩, ⟨e⟩⟩
 
@@ -99,25 +100,25 @@ theorem forall_shift_hom_eq_zero_iff_of_fullyFaithful {C D : Type*} [Category C]
 
 /-- **Bounded below relative to `P`**: the objects `X` such that for every `G` in `P`,
 `Hom(G[t], X) = 0` for `t ≫ 0` (equivalently `Hom(G, X[n]) = 0` for `n ≪ 0`). -/
-def homBoundedBelow (P : ObjectProperty C) : ObjectProperty C := fun X =>
+def homBoundedBelow (P : ObjectProperty C) : ObjectProperty C := fun X ↦
   ∀ G, P G → ∃ i : ℤ, ∀ t : ℤ, i ≤ t → ∀ g : G⟦t⟧ ⟶ X, g = 0
 
 /-- **Homologically finite relative to `P`**: the objects `E` such that for every `X` in `P`,
 `Hom(E[t], X) = 0` for `t ≪ 0` (equivalently `Hom(E, X[n]) = 0` for `n ≫ 0`). -/
-def homologicallyFinite (P : ObjectProperty C) : ObjectProperty C := fun E =>
+def homologicallyFinite (P : ObjectProperty C) : ObjectProperty C := fun E ↦
   ∀ X, P X → ∃ i : ℤ, ∀ t : ℤ, t ≤ i → ∀ g : E⟦t⟧ ⟶ X, g = 0
 
 instance (P : ObjectProperty C) : (homBoundedBelow P).IsClosedUnderIsomorphisms :=
-  ⟨fun {X Y} e h G hG => by
+  ⟨fun {X Y} e h G hG ↦ by
     obtain ⟨i, hi⟩ := h G hG
-    refine ⟨i, fun t ht g => ?_⟩
+    refine ⟨i, fun t ht g ↦ ?_⟩
     rw [← cancel_mono e.inv, zero_comp]
     exact hi t ht _⟩
 
 instance (P : ObjectProperty C) : (homologicallyFinite P).IsClosedUnderIsomorphisms :=
-  ⟨fun {X Y} e h Z hZ => by
+  ⟨fun {X Y} e h Z hZ ↦ by
     obtain ⟨i, hi⟩ := h Z hZ
-    refine ⟨i, fun t ht g => ?_⟩
+    refine ⟨i, fun t ht g ↦ ?_⟩
     rw [← cancel_epi ((shiftFunctor C t).map e.hom), comp_zero]
     exact hi t ht _⟩
 
@@ -133,12 +134,12 @@ theorem homBoundedBelow_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : ℤ), 
   · intro h G' hG'
     obtain ⟨G, hG, ⟨e⟩⟩ := CategoricalPreliminaries.IsEquivalenceOn.exists_iso hF hG'
     obtain ⟨i, hi⟩ := h G hG
-    refine ⟨i, fun t ht g => ?_⟩
+    refine ⟨i, fun t ht g ↦ ?_⟩
     rw [← cancel_epi ((shiftFunctor D t).map e.inv), comp_zero]
     exact (forall_shift_hom_eq_zero_iff hff t (hP G t hG) hX).1 (hi t ht) _
   · intro h G hG
     obtain ⟨i, hi⟩ := h (F.obj G) (hff.choose G hG)
-    exact ⟨i, fun t ht => (forall_shift_hom_eq_zero_iff hff t (hP G t hG) hX).2 (hi t ht)⟩
+    exact ⟨i, fun t ht ↦ (forall_shift_hom_eq_zero_iff hff t (hP G t hG) hX).2 (hi t ht)⟩
 
 /-- An equivalence `P → Q` commuting with shifts preserves and reflects homological finiteness
 relative to `P`, `Q`. -/
@@ -149,27 +150,27 @@ theorem homologicallyFinite_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : �
   · intro h X' hX'
     obtain ⟨X, hX, ⟨e⟩⟩ := CategoricalPreliminaries.IsEquivalenceOn.exists_iso hF hX'
     obtain ⟨i, hi⟩ := h X hX
-    refine ⟨i, fun t ht g => ?_⟩
+    refine ⟨i, fun t ht g ↦ ?_⟩
     rw [← cancel_mono e.hom, zero_comp]
     exact (forall_shift_hom_eq_zero_iff hff t (hP E t hE) hX).1 (hi t ht) _
   · intro h X hX
     obtain ⟨i, hi⟩ := h (F.obj X) (hff.choose X hX)
-    exact ⟨i, fun t ht => (forall_shift_hom_eq_zero_iff hff t (hP E t hE) hX).2 (hi t ht)⟩
+    exact ⟨i, fun t ht ↦ (forall_shift_hom_eq_zero_iff hff t (hP E t hE) hX).2 (hi t ht)⟩
 
 /-- An equivalence `P → Q` commuting with shifts restricts to the objects bounded below
 relative to `P`, `Q`. -/
 theorem isEquivalenceOn_homBoundedBelow (hF : IsEquivalenceOn P Q F)
     (hP : ∀ G (t : ℤ), P G → P (G⟦t⟧)) :
-    IsEquivalenceOn (fun X => P X ∧ homBoundedBelow P X) (fun Y => Q Y ∧ homBoundedBelow Q Y) F :=
-  isEquivalenceOn_inf hF _ _ fun _ hX => homBoundedBelow_iff hF hP hX
+    IsEquivalenceOn (fun X ↦ P X ∧ homBoundedBelow P X) (fun Y ↦ Q Y ∧ homBoundedBelow Q Y) F :=
+  isEquivalenceOn_inf hF _ _ fun _ hX ↦ homBoundedBelow_iff hF hP hX
 
 /-- An equivalence `P → Q` commuting with shifts restricts to the homologically finite objects
 relative to `P`, `Q`. -/
 theorem isEquivalenceOn_homologicallyFinite (hF : IsEquivalenceOn P Q F)
     (hP : ∀ G (t : ℤ), P G → P (G⟦t⟧)) :
-    IsEquivalenceOn (fun X => P X ∧ homologicallyFinite P X)
-      (fun Y => Q Y ∧ homologicallyFinite Q Y) F :=
-  isEquivalenceOn_inf hF _ _ fun _ hX => homologicallyFinite_iff hF hP hX
+    IsEquivalenceOn (fun X ↦ P X ∧ homologicallyFinite P X)
+      (fun Y ↦ Q Y ∧ homologicallyFinite Q Y) F :=
+  isEquivalenceOn_inf hF _ _ fun _ hX ↦ homologicallyFinite_iff hF hP hX
 
 end Shift
 

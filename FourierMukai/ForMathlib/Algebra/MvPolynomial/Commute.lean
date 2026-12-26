@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Algebra.MvPolynomial.Rename
-import Mathlib.RingTheory.Finiteness.Basic
+module
+
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.MvPolynomial.Rename
+public import Mathlib.RingTheory.Finiteness.Basic
 
 /-!
 # Evaluation of multivariate polynomials at commuting elements
@@ -29,6 +31,8 @@ polynomial ring.
 
 polynomial ring, commuting endomorphisms
 -/
+
+@[expose] public section
 
 open scoped IsMulCommutative
 
@@ -98,7 +102,6 @@ theorem moduleOfCommute_C_smul (T : ι → Module.End R V) (hT : ∀ i j, Commut
 theorem moduleOfCommute_apply_mem (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
     (N : letI := moduleOfCommute T hT; Submodule (MvPolynomial ι R) V) (i : ι) {v : V}
     (hv : v ∈ N) : T i v ∈ N := by
-  let := moduleOfCommute T hT
   rw [← moduleOfCommute_X_smul T hT]
   exact N.smul_mem _ hv
 
@@ -207,7 +210,6 @@ theorem span_moduleOfCommute_eq_top_of_isScalarTower (T : ι → Module.End S V)
     exact moduleOfCommute_apply_mem T' hT' _ (e i) hv
   let := moduleOfCommute T hT
   have hv : v ∈ Submodule.span (MvPolynomial ι S) s := hs ▸ Submodule.mem_top
-  change v ∈ N
   induction hv using Submodule.span_induction with
   | mem v hv => exact Submodule.subset_span hv
   | zero => exact N.zero_mem

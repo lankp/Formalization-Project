@@ -3,14 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
-import FourierMukai.Perfectness.ClosedPoints
-import FourierMukai.Perfectness.Locality.FlatDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+module
+
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
+public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackComp
+public import FourierMukai.Perfectness.ClosedPoints
+public import FourierMukai.Perfectness.Locality.FlatDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 
 /-!
 # Perfectness on the closed fibre
@@ -38,7 +41,7 @@ is enough to restrict along a morphism to `S'` whose image contains the closed p
 perfect complex, closed fibre, local ring, algebraic space
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -59,14 +62,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 morphism of algebraic spaces which is closed on points, with `Y` quasi-compact and quasi-separated,
 and let `i' : Y' ⟶ Y` be the base change of a morphism `i : T ⟶ S'` whose image contains every
 closed point of `S'`.  An object `E` of `D^b_coh(Y)` is perfect if and only if `L(i')^*E` is. -/
-theorem perf_iff_perf_pull_of_isClosedMap (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem perf_iff_perf_pull_of_isClosedMap
     {S' T Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ S'} {i : T ⟶ S'} {i' : Y' ⟶ Y} {f' : Y' ⟶ T}
     (sq : IsPullback i' f' f i)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hf : IsClosedMap (ptsMap f)) (hi : ∀ s : Pts S', IsClosedPt s → s ∈ Set.range (ptsMap i))
     {E : D B S hS Y} (hE : DbCoh Y E) : Perf Y E ↔ Perf Y' ((pull i').obj E) := by
   refine ⟨FourierMukai.Perfectness.perf_pull i', fun h ↦
-    FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hZ hYqc hYqs hE.1 hE.2
+    FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hYqc hYqs hE.1 hE.2
       fun q hq ↦ ?_⟩
   -- the closed point `q` of `Y` lies over a closed point of `S'`, so it lifts to `Y'`
   obtain ⟨t, ht⟩ := hi (ptsMap f q) (by simpa [IsClosedPt] using hf _ hq)
@@ -78,7 +81,7 @@ theorem perf_iff_perf_pull_of_isClosedMap (hZ : B.Contains (⊤_ Scheme.{u}))
   have hx : x.hom = Representative.hom z ≫ i' := FieldValuedPoint.toSpace_map (Y := Y) i' z
   refine ⟨x, hq', dbqc_of_iso (eqToIso (congrArg (fun g ↦ (pull g).obj E) hx) ≪≫
     (BaseChange.pullComp B S hS (Representative.hom z) i').app E).symm ?_⟩
-  exact dbqc_of_perf (BaseChange.isNoetherianSpace_space hZ z).1
+  exact dbqc_of_perf (BaseChange.isNoetherianSpace_space z).1
     (FourierMukai.Perfectness.perf_pull _ h)
 
 /-- Let `T` be the spectrum of a local ring `R` and `i : T₀ ⟶ T` the inclusion of the spectrum of
@@ -124,7 +127,7 @@ square [...]. Then $E\in D^b_{\operatorname{coh}}(Y)$ is perfect if, and only if
 $\mathbf{L}(i^\prime)^\ast E\in \operatorname{Perf}(Y\times_{\operatorname{Spec}(R)}
 \operatorname{Spec}(k))$." -/
 @[paper Lan26g "lem:perfect_over_local_ring_iff_perfect_over_closed_fiber"]
-theorem perf_iff_perf_pull_closedFibre (hZ : B.Contains (⊤_ Scheme.{u})) {R : Type u} [CommRing R]
+theorem perf_iff_perf_pull_closedFibre {R : Type u} [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] {T T₀ : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R))
     (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
@@ -135,9 +138,9 @@ theorem perf_iff_perf_pull_closedFibre (hZ : B.Contains (⊤_ Scheme.{u})) {R : 
     (hf : IsProperHom f) {E : D B S hS Y} (hE : DbCoh Y E) :
     Perf Y E ↔ Perf Y' ((pull i').obj E) :=
   have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj T) := IsNoetherian.of_iso e
-  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ f
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom f
     (FourierMukai.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T) hf
-  perf_iff_perf_pull_of_isClosedMap hZ sq hY.1 hY.2.1
+  perf_iff_perf_pull_of_isClosedMap sq hY.1 hY.2.1
     (BaseChange.isClosedMap_ptsMap_of_isProperHom f hf)
     (mem_range_ptsMap_of_isClosedPt e e₀ i hi) hE
 
@@ -152,34 +155,27 @@ variable {S' Y T₁ T₂ : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 theorem perf_pull_fst_comp {a : T₁ ⟶ S'} (g : T₂ ⟶ T₁) {C : D B S hS Y}
     (h : Perf _ ((pull (pullback.fst f a)).obj C)) :
     Perf _ ((pull (pullback.fst f (g ≫ a))).obj C) := by
-  let v : pullback f (g ≫ a) ⟶ pullback f a :=
-    pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ g) (by simpa using pullback.condition)
-  have hv : pullback.fst f (g ≫ a) = v ≫ pullback.fst f a := (pullback.lift_fst _ _ _).symm
-  rw [hv]
-  exact RingedSite.IsPerfect.of_iso _ (FourierMukai.Perfectness.perf_pull v h)
-    ((BaseChange.pullComp B S hS v (pullback.fst f a)).app C).symm
+  rw [← pullback.mapOfComp_fst f g a]
+  exact RingedSite.IsPerfect.of_iso _ (FourierMukai.Perfectness.perf_pull _ h)
+    ((BaseChange.pullComp B S hS (pullback.mapOfComp f g a) (pullback.fst f a)).app C).symm
 
 /-- The converse of `perf_pull_fst_comp` for a flat surjective morphism `g : T₂ ⟶ T₁` of Noetherian
 algebraic spaces and a proper morphism `f` ([GL26, Lemma 3.7]). -/
-theorem perf_pull_fst_of_comp (hZ : B.Contains (⊤_ Scheme.{u})) (hf : IsProperHom f) {a : T₁ ⟶ S'}
-    (g : T₂ ⟶ T₁) (hT₁ : IsNoetherianSpace hZ T₁) (hT₂ : IsNoetherianSpace hZ T₂)
+theorem perf_pull_fst_of_comp (hf : IsProperHom f) {a : T₁ ⟶ S'}
+    (g : T₂ ⟶ T₁) (hT₁ : IsNoetherianSpace T₁) (hT₂ : IsNoetherianSpace T₂)
     (hg : IsFlatHom g) (hg' : IsSurjective B S hS g.hom) {C : D B S hS Y} (hC : Dqc Y C)
     (h : Perf _ ((pull (pullback.fst f (g ≫ a))).obj C)) :
     Perf _ ((pull (pullback.fst f a)).obj C) := by
-  let v : pullback f (g ≫ a) ⟶ pullback f a :=
-    pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ g) (by simpa using pullback.condition)
-  have hv : v ≫ pullback.fst f a = pullback.fst f (g ≫ a) := pullback.lift_fst _ _ _
-  have sq : IsPullback v (pullback.snd f (g ≫ a)) (pullback.snd f a) g :=
-    IsPullback.of_right (by simpa only [hv] using (IsPullback.of_hasPullback f (g ≫ a)))
-      (pullback.lift_snd _ _ _) (IsPullback.of_hasPullback f a)
+  have sq := pullback.isPullback_mapOfComp f g a
   have hv' := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip hg
-  refine FourierMukai.Perfectness.perf_of_perf_pull_of_flat_surjective hZ
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hT₁ (BaseChange.isProperHom_snd hf))
-    (BaseChange.isNoetherianSpace_of_isProperHom hZ _ hT₂ (BaseChange.isProperHom_snd hf)) v hv'
+  refine FourierMukai.Perfectness.perf_of_perf_pull_of_flat_surjective
+    (BaseChange.isNoetherianSpace_of_isProperHom _ hT₁ (BaseChange.isProperHom_snd hf))
+    (BaseChange.isNoetherianSpace_of_isProperHom _ hT₂ (BaseChange.isProperHom_snd hf)) _ hv'
     (isSurjective_of_isPullback B S hS sq.flip hg') _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ hC) ?_
-  rw [← hv] at h
-  exact RingedSite.IsPerfect.of_iso _ h ((BaseChange.pullComp B S hS v (pullback.fst f a)).app C)
+  rw [← pullback.mapOfComp_fst f g a] at h
+  exact RingedSite.IsPerfect.of_iso _ h
+    ((BaseChange.pullComp B S hS (pullback.mapOfComp f g a) (pullback.fst f a)).app C)
 
 /-- **Perfectness at a point of the base does not depend on the local scheme.**  Let `f : Y ⟶ S'` be
 proper, `b : Spec R ⟶ S'` a morphism from the spectrum of a Noetherian local ring with residue field
@@ -187,7 +183,7 @@ proper, `b : Spec R ⟶ S'` a morphism from the spectrum of a Noetherian local r
 `a : T₁ ⟶ S'` be a morphism such that `Spec k ⟶ S'` and `a` agree on a Noetherian algebraic
 space `Z`, flat and surjective over `Spec k`.  If the derived restriction of `C` to
 `Y ×_{S'} T₁` is perfect, then so is its restriction to `Y ×_{S'} Spec R`. -/
-theorem perf_pull_fst_of_commonPoint (hZ : B.Contains (⊤_ Scheme.{u})) (hf : IsProperHom f)
+theorem perf_pull_fst_of_commonPoint (hf : IsProperHom f)
     {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] {T T₀ : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R))
     (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
@@ -195,30 +191,23 @@ theorem perf_pull_fst_of_commonPoint (hZ : B.Contains (⊤_ Scheme.{u})) (hf : I
       e₀.hom ≫ Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))
     {a : T₁ ⟶ S'} {b : Space.yonedaSpace B S hS T ⟶ S'} {Z : AlgebraicSpaces B S hS} (z₁ : Z ⟶ T₁)
     (z₂ : Z ⟶ Space.yonedaSpace B S hS T₀) (w : z₁ ≫ a = z₂ ≫ representedSpaceMap B S hS i ≫ b)
-    (hZN : IsNoetherianSpace hZ Z) (hz : IsFlatHom z₂) (hz' : IsSurjective B S hS z₂.hom)
+    (hZN : IsNoetherianSpace Z) (hz : IsFlatHom z₂) (hz' : IsSurjective B S hS z₂.hom)
     {C : D B S hS Y} (hC : Dqc Y C) (hCb : DbCoh _ ((pull (pullback.fst f b)).obj C))
     (h : Perf _ ((pull (pullback.fst f a)).obj C)) :
     Perf _ ((pull (pullback.fst f b)).obj C) := by
-  have hT₀ : IsNoetherianSpace hZ (Space.yonedaSpace B S hS T₀) := by
+  have hT₀ : IsNoetherianSpace (Space.yonedaSpace B S hS T₀) := by
     have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀) := IsNoetherian.of_iso e₀
     exact FourierMukai.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T₀
   -- `C` is perfect over `Z`, hence over the closed point of `Spec R`
   have h₁ := perf_pull_fst_comp f z₁ h
   rw [w] at h₁
-  have h₂ := perf_pull_fst_of_comp f hZ hf z₂ hT₀ hZN hz hz' hC h₁
+  have h₂ := perf_pull_fst_of_comp f hf z₂ hT₀ hZN hz hz' hC h₁
   -- by Lemma 4.9 it is perfect over `Spec R`
-  let v : pullback f (representedSpaceMap B S hS i ≫ b) ⟶ pullback f b :=
-    pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ representedSpaceMap B S hS i)
-      (by simpa using pullback.condition)
-  have hv : v ≫ pullback.fst f b = pullback.fst f (representedSpaceMap B S hS i ≫ b) :=
-    pullback.lift_fst _ _ _
-  have sq : IsPullback v (pullback.snd f (representedSpaceMap B S hS i ≫ b)) (pullback.snd f b)
-      (representedSpaceMap B S hS i) :=
-    IsPullback.of_right (by simpa only [hv] using IsPullback.of_hasPullback f _)
-      (pullback.lift_snd _ _ _) (IsPullback.of_hasPullback f b)
-  refine (perf_iff_perf_pull_closedFibre hZ e e₀ i hi sq (BaseChange.isProperHom_snd hf) hCb).2 ?_
-  rw [← hv] at h₂
-  exact RingedSite.IsPerfect.of_iso _ h₂ ((BaseChange.pullComp B S hS v (pullback.fst f b)).app C)
+  have sq := pullback.isPullback_mapOfComp f (representedSpaceMap B S hS i) b
+  refine (perf_iff_perf_pull_closedFibre e e₀ i hi sq (BaseChange.isProperHom_snd hf) hCb).2 ?_
+  rw [← pullback.mapOfComp_fst f (representedSpaceMap B S hS i) b] at h₂
+  exact RingedSite.IsPerfect.of_iso _ h₂ ((BaseChange.pullComp B S hS
+    (pullback.mapOfComp f (representedSpaceMap B S hS i) b) (pullback.fst f b)).app C)
 
 end CommonPoint
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.DGA.ZerothHomologyModule
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationDifferential
-import FourierMukai.Tags.Attribute
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZeroStage
+module
+
+public import FourierMukai.ForStacks.Algebra.DGA.ZerothHomologyModule
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationDifferential
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.DegreeZeroStage
 
 /-!
 # The Γ-indecomposables of a graded divided power polynomial algebra, in coordinates
@@ -77,6 +79,8 @@ of `GammaDerivation`.
 
 divided powers, Tate resolution, indecomposables, derivation
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -233,13 +237,6 @@ theorem variableCoeffs_mul_of_coefficientProj_eq_zero {x y : A} (hx : G.coeffici
     (hy : G.coefficientProj y = 0) : G.variableCoeffs (x * y) = 0 := by
   rw [variableCoeffs_mul, hx, hy, zero_smul, zero_smul, add_zero]
 
-/-- A product of two elements of positive degree is decomposable: its coefficients at the
-variables vanish. -/
-theorem variableCoeffs_mul_of_pos {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {x y : A} (hx : x ∈ 𝒜 m)
-    (hy : y ∈ 𝒜 n) : G.variableCoeffs (x * y) = 0 :=
-  G.variableCoeffs_mul_of_coefficientProj_eq_zero (G.coefficientProj_of_mem hm.ne' hx)
-    (G.coefficientProj_of_mem hn.ne' hy)
-
 /-- The divided powers $x^{(k)}$, $k\ge 2$, of a variable of even degree are decomposable. -/
 theorem variableCoeffs_dpow_generator (j : G.Variable) (hj : Even (G.varDegree j)) {k : ℕ}
     (hk : 2 ≤ k) : G.variableCoeffs (γ.dpow k (G.generator j)) = 0 := by
@@ -254,8 +251,8 @@ theorem variableCoeffs_dpow_generator (j : G.Variable) (hj : Even (G.varDegree j
 theorem varDegree_eq_of_variableCoeffs_ne_zero {n : ℕ} {b : A} (hb : b ∈ 𝒜 n) {j : G.Variable}
     (h : G.variableCoeffs b j ≠ 0) : G.varDegree j = n := by
   by_contra hne
-  have hmem := G.universalGammaDerivation_mem
-    (show b ∈ cohomologicalGrade 𝒜 (-(n : ℤ)) by rwa [cohomologicalGrade_neg_natCast]) j
+  have hmem := G.mem_gammaDifferentialsGrade.1 (G.universalGammaDerivation_mem
+    (show b ∈ cohomologicalGrade 𝒜 (-(n : ℤ)) by rwa [cohomologicalGrade_neg_natCast])) j
   exact h (G.coefficientProj_of_mem_cohomologicalGrade (by lia) hmem)
 
 /-! ### The coefficients of the variables in the standard basis -/
@@ -287,15 +284,6 @@ theorem variableCoeffs_list_prod {l : List A} (hl : ∀ a ∈ l, G.coefficientPr
       (G.coefficientProj_list_prod (fun x hx ↦ hl x (List.mem_cons_of_mem a hx))
         (List.cons_ne_nil b t))
 
-/-- An exponent vector with at most one variable is that of a power of one variable. -/
-theorem exists_eq_single_of_card_support_le_one {ν : G.Variable →₀ ℕ} (hν : ν.support.card ≤ 1)
-    (j : G.Variable) : ∃ i k, ν = Finsupp.single i k := by
-  rcases Nat.eq_zero_or_pos ν.support.card with h0 | hpos
-  · exact ⟨j, 0, by rw [Finsupp.single_zero, ← Finsupp.support_eq_empty, ← Finset.card_eq_zero,
-      h0]⟩
-  · obtain ⟨i, hi⟩ := Finset.card_eq_one.1 (le_antisymm hν hpos)
-    exact ⟨i, ν i, (Finsupp.support_eq_singleton.1 hi).2⟩
-
 section LinearOrder
 
 variable [LinearOrder G.Variable]
@@ -322,7 +310,8 @@ and `0` otherwise. -/
 theorem variableCoeffs_monomial (ν : G.Variable →₀ ℕ) (j : G.Variable) :
     G.variableCoeffs (G.monomial ν) j = if ν = Finsupp.single j 1 then 1 else 0 := by
   rcases Nat.lt_or_ge ν.support.card 2 with hlt | hge
-  · obtain ⟨i, k, rfl⟩ := G.exists_eq_single_of_card_support_le_one (Nat.lt_succ_iff.1 hlt) j
+  · have : Nonempty G.Variable := ⟨j⟩
+    obtain ⟨i, k, rfl⟩ := Finsupp.card_support_le_one'.1 (Nat.lt_succ_iff.1 hlt)
     rw [monomial_single, variableCoeffs_variablePower]
     by_cases hk : k = 1
     · subst hk

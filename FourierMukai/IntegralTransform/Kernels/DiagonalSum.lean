@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Mates.TwistedSum
-import FourierMukai.ForMathlib.CategoryTheory.Preadditive.BinaryBicone
-import FourierMukai.IntegralTransform.Kernels.BoundedCoherentTransform
+module
+
+public import FourierMukai.CategoricalPreliminaries.Mates.TwistedSum
+public import FourierMukai.ForMathlib.CategoryTheory.Preadditive.BinaryBicone
+public import FourierMukai.IntegralTransform.Kernels.BoundedCoherentTransform
 
 /-!
 # The kernels `RΔ_*𝒪 ⊕ RΔ_*𝒪[1]` and `RΔ_*𝒪 ⊕ RΔ_*𝒪[-1]`
@@ -18,13 +20,39 @@ component `ζ`. If `ζ` is not induced by a morphism of kernels `RΔ_*𝒪_Y ⟶
 not induced by a morphism of kernels. This is the last part of the proof of [GL26, Example-Claim
 C.4].
 
+## Main definitions
+
+* `FourierMukai.IntegralTransform.diagDbIso`: `Φ_{RΔ_*𝒪_Y} ≅ 𝟭` on `D^b_coh(Y)`.
+* `FourierMukai.IntegralTransform.diagShiftDbIso`: `Φ_{RΔ_*𝒪_Y⟦n⟧} ≅ shiftFunctor n` on
+  `D^b_coh(Y)`.
+* `FourierMukai.IntegralTransform.diagSumBicone`: the transform with kernel `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧`
+  is `𝟭 ⊕ [n]` on `D^b_coh(Y)`.
+* `FourierMukai.IntegralTransform.isBilimitDiagSumBicone`:
+  `FourierMukai.IntegralTransform.diagSumBicone` is a direct sum.
+* `FourierMukai.IntegralTransform.diagSumBaseAdjunction`: the adjunction `Φ_K ⊣ Φ_{Kʳ}`, for `K =
+  RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦1⟧` and `Kʳ = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦-1⟧`, that is the direct sum of the
+  adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`.
+* `FourierMukai.IntegralTransform.diagSumAut`: the automorphism `τ` of `Φ_{Kʳ} ≅ 𝟭 ⊕ [-1]` with
+  matrix `(1, ζ; 0, 1)`.
+* `FourierMukai.IntegralTransform.diagSumAdjunction`: the adjunction `Φ_K ⊣ Φ_{Kʳ}` defined by `ζ
+  : 𝟭 ⟶ [1]`, for `K = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦1⟧` and `Kʳ = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦-1⟧`: the direct sum of
+  the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`, twisted by the automorphism `(1, ζ; 0, 1)` of `𝟭 ⊕
+  [-1]`.
+
+## Main results
+
+* `FourierMukai.IntegralTransform.preservesDbCoh_diagSum`: the transform with kernel `RΔ_*𝒪_Y ⊕
+  RΔ_*𝒪_Y⟦n⟧` maps `D^b_coh(Y)` to itself.
+* `FourierMukai.IntegralTransform.preservesDbCoh_diagCompositeKernel`: the transform with kernel
+  `FourierMukai.IntegralTransform.diagCompositeKernel` maps `D^b_coh(Y)` to itself.
+
 ## References
 
 * [GL26] Lemma C.1 (`cmp:lem:units`), Definition C.3 (`cmp:def:induced`), Example-Claim C.4
   (`cmp:ex:unit`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -38,10 +66,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D^b_coh`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
@@ -250,33 +274,41 @@ private theorem inv_comp_hom_comp_assoc {C : Type*} [Category* C] {X Y Z W V : C
     (a : Y ⟶ Z) (b : Z ⟶ W) (c : W ⟶ V) : e.inv ≫ ((e.hom ≫ a) ≫ b) ≫ c = a ≫ b ≫ c := by
   simp
 
+/-- The summand `𝟭 ⟶ 𝟭 ⋙ 𝟭` of the unit in terms of kernels. -/
+private lemma inv_comp_transformDbMap_inl_inl_comp_diagCompositeIso_hom :
+    (diagDbIso hf).inv ≫ transformDbMap (preservesDbCoh_diagKernel f hf)
+      (preservesDbCoh_diagCompositeKernel hf 1 (-1)) (biprod.inl ≫ biprod.inl) ≫
+        (diagCompositeIso hf 1 (-1) (by simp)).hom = (diagSumBicone hf 1).inl ≫
+          (Functor.rightUnitor _).inv ≫ Functor.whiskerLeft _ (diagSumBicone hf (-1)).inl := by
+  rw [← transformDbMap_comp (hL := preservesDbCoh_diagSum hf 1), Category.assoc,
+    transformDbMap_inl_comp_diagCompositeIso_hom]
+  exact (Category.assoc _ _ _).symm
+
+/-- The summand `𝟭 ⟶ [1] ⋙ [-1]` of the unit in terms of kernels. -/
+private lemma inv_comp_transformDbMap_inr_inr_comp_diagCompositeIso_hom :
+    (diagDbIso hf).inv ≫ transformDbMap (preservesDbCoh_diagKernel f hf)
+      (preservesDbCoh_diagCompositeKernel hf 1 (-1)) (biprod.inr ≫ biprod.inr) ≫
+        (diagCompositeIso hf 1 (-1) (by simp)).hom =
+      (shiftAdjunction (DbCoh Y).FullSubcategory 1 (-1) (by simp)).unit ≫
+        Functor.whiskerRight (diagSumBicone hf 1).inr (shiftFunctor _ (-1 : ℤ)) ≫
+          Functor.whiskerLeft _ (diagSumBicone hf (-1)).inr := by
+  rw [← transformDbMap_comp (hL := preservesDbCoh_shift_biprod_diagKernel hf (-1)),
+    Category.assoc,
+    transformDbMap_inr_comp_diagCompositeIso_hom]
+  exact (congr_arg (_ ≫ ·) (Category.assoc _ _ _).symm).trans ((congr_arg (fun α ↦
+    (diagDbIso hf).inv ≫ α ≫ Functor.whiskerLeft _ (diagSumBicone hf (-1)).inr)
+      (transformDbMap_inr_comp_diagSumShiftIso_hom hf 1 (-1) (by simp))).trans
+        (inv_comp_hom_comp_assoc _ _ _ _))
+
 /-- **The unit of the direct sum of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]` is induced by a
 morphism of kernels**, the one with the components `(1, 0, 0, 1)`. -/
 theorem diagSumBaseAdjunction_unit : (diagSumBaseAdjunction hf).unit = (diagDbIso hf).inv ≫
     transformDbMap (preservesDbCoh_diagKernel f hf) (preservesDbCoh_diagCompositeKernel hf 1 (-1))
       (biprod.inl ≫ biprod.inl + biprod.inr ≫ biprod.inr) ≫
         (diagCompositeIso hf 1 (-1) (by simp)).hom := by
-  have h₁ : (diagDbIso hf).inv ≫ transformDbMap (preservesDbCoh_diagKernel f hf)
-      (preservesDbCoh_diagCompositeKernel hf 1 (-1)) (biprod.inl ≫ biprod.inl) ≫
-        (diagCompositeIso hf 1 (-1) (by simp)).hom = (diagSumBicone hf 1).inl ≫
-          (Functor.rightUnitor _).inv ≫ Functor.whiskerLeft _ (diagSumBicone hf (-1)).inl := by
-    rw [← transformDbMap_comp (hL := preservesDbCoh_diagSum hf 1), Category.assoc,
-      transformDbMap_inl_comp_diagCompositeIso_hom]
-    exact (Category.assoc _ _ _).symm
-  have h₂ : (diagDbIso hf).inv ≫ transformDbMap (preservesDbCoh_diagKernel f hf)
-      (preservesDbCoh_diagCompositeKernel hf 1 (-1)) (biprod.inr ≫ biprod.inr) ≫
-        (diagCompositeIso hf 1 (-1) (by simp)).hom =
-      (shiftAdjunction (DbCoh Y).FullSubcategory 1 (-1) (by simp)).unit ≫
-        Functor.whiskerRight (diagSumBicone hf 1).inr (shiftFunctor _ (-1 : ℤ)) ≫
-          Functor.whiskerLeft _ (diagSumBicone hf (-1)).inr := by
-    rw [← transformDbMap_comp (hL := preservesDbCoh_shift_biprod_diagKernel hf (-1)),
-      Category.assoc,
-      transformDbMap_inr_comp_diagCompositeIso_hom]
-    exact (congr_arg (_ ≫ ·) (Category.assoc _ _ _).symm).trans ((congr_arg (fun α ↦
-      (diagDbIso hf).inv ≫ α ≫ Functor.whiskerLeft _ (diagSumBicone hf (-1)).inr)
-        (transformDbMap_inr_comp_diagSumShiftIso_hom hf 1 (-1) (by simp))).trans
-          (inv_comp_hom_comp_assoc _ _ _ _))
-  rw [transformDbMap_add, Preadditive.add_comp, Preadditive.comp_add, h₁, h₂]
+  rw [transformDbMap_add, Preadditive.add_comp, Preadditive.comp_add,
+    inv_comp_transformDbMap_inl_inl_comp_diagCompositeIso_hom,
+    inv_comp_transformDbMap_inr_inr_comp_diagCompositeIso_hom]
   refine congr_arg (· + _) ?_
   ext1
   ext1 A

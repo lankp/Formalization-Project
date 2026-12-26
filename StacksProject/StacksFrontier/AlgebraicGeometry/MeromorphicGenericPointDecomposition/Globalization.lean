@@ -347,43 +347,64 @@ def genericPointComparisonPresheaf (F : X.Modules) (η : genericPoints X) :
       (genericPointComparisonKPresheaf F η) ≫
     (eqToHom (restrictScalars_genericPointStalkKModule F η)).val
 
+/-- **Extension of scalars is left adjoint to restriction**, in the form the comparison uses: let
+`N` be a sheaf of `K_X`-modules whose restriction to `𝒪_X` is `M`, and `a : F ⟶ M` a map of
+`𝒪_X`-modules. Then the `K_X`-linear extension `k : K_X ⊗_{𝒪_X} F ⟶ N` of `a`, composed with
+`x ↦ 1 ⊗ x`, is `a`. The objects `F'`, `M'` and `R'` are `F`, `M` and the restriction of `N`; `φ`
+is `a` with values in the restriction of `N`; and `c` is the map of presheaves underlying `a`. -/
+private theorem toMeromorphicSectionPresheaf_comp_map_counitHom {F F' M M' R' : X.Modules}
+    {N : SheafOfModules.{u} (Stacks.Sheaves.Differentials.ringSheaf
+      (J := Opens.grothendieckTopology X) X.totalQuotientSheaf)}
+    (hF : F' = F)
+    (e : (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj N = M)
+    (e' : M' = R')
+    (hR : R' = (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj N)
+    (a : F' ⟶ M') (c : F.val ⟶ M.val) (hc : HEq c a.val)
+    (φ : F.val ⟶ (Stacks.PresheafOfModules.ChangeOfRings.restrictScalars
+      X.toTotalQuotientSheaf.hom).obj N.val)
+    (hφ : HEq φ (a ≫ eqToHom (C := X.Modules) e').val)
+    (k : meromorphicSectionPresheaf X F ⟶ N.val)
+    (hk : k = Stacks.PresheafOfModules.ChangeOfRings.counitHom X.toTotalQuotientSheaf.hom φ) :
+    toMeromorphicSectionPresheaf F ≫
+      ((Stacks.PresheafOfModules.ChangeOfRings.restrictScalars X.toTotalQuotientSheaf.hom).map k ≫
+        (eqToHom e).val : meromorphicSectionPresheafAsModule X F ⟶ M.val) = c := by
+  subst hF hR e' e hc hk
+  have h : toMeromorphicSectionPresheaf F' ≫
+      (Stacks.PresheafOfModules.ChangeOfRings.restrictScalars X.toTotalQuotientSheaf.hom).map
+        (Stacks.PresheafOfModules.ChangeOfRings.counitHom X.toTotalQuotientSheaf.hom φ) = φ :=
+    (changeOfRings_unitHom_eq X.toTotalQuotientSheaf.hom _).symm.trans
+      ((Stacks.PresheafOfModules.ChangeOfRings.homEquivCore X.toTotalQuotientSheaf.hom F'.val
+        N.val).right_inv φ)
+  exact (congrArg (toMeromorphicSectionPresheaf F' ≫ ·) (Category.comp_id _)).trans
+    (h.trans ((eq_of_heq hφ).trans (congrArg SheafOfModules.Hom.val (Category.comp_id a))))
+
+/-- The definition of `toGenericPointStalkKModuleUnit`, as an equality of functions. -/
+private theorem toGenericPointStalkKModuleUnit_def :
+    @toGenericPointStalkKModuleUnit X = delta% @toGenericPointStalkKModuleUnit X := by
+  exact rfl
+
+/-- The definition of `genericPointComparisonPresheaf`, as an equality of functions. -/
+private theorem genericPointComparisonPresheaf_def :
+    @genericPointComparisonPresheaf X = delta% @genericPointComparisonPresheaf X := by
+  exact rfl
+
 /-- The characterising property of the presheaf-level comparison: precomposing with `x ↦ 1 ⊗ x`
 gives the unit of `j_η^* ⊣ j_{η, *}`. -/
 theorem toMeromorphicSectionPresheaf_comp_genericPointComparisonPresheaf
     (F : X.Modules) (η : genericPoints X) :
     toMeromorphicSectionPresheaf F ≫ genericPointComparisonPresheaf F η =
-      ((Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.1)).unit.app F).val := by
-  have h1 : toMeromorphicSectionPresheaf F ≫
-      (Stacks.PresheafOfModules.ChangeOfRings.restrictScalars X.toTotalQuotientSheaf.hom).map
-        (genericPointComparisonKPresheaf F η) = toGenericPointStalkKModuleUnit F η :=
-    ((changeOfRings_unitHom_eq X.toTotalQuotientSheaf.hom
-        (genericPointComparisonKPresheaf F η)).symm.trans
-      ((Stacks.PresheafOfModules.ChangeOfRings.homEquivCore X.toTotalQuotientSheaf.hom F.val
-        ((genericPointStalkKModule F η).val)).right_inv
-          (toGenericPointStalkKModuleUnit F η)))
-  have h2 : toMeromorphicSectionPresheaf F ≫ genericPointComparisonPresheaf F η =
-      (toMeromorphicSectionPresheaf F ≫
-        (Stacks.PresheafOfModules.ChangeOfRings.restrictScalars X.toTotalQuotientSheaf.hom).map
-          (genericPointComparisonKPresheaf F η)) ≫
-        (eqToHom (restrictScalars_genericPointStalkKModule F η)).val :=
-    (Category.assoc _ _ _).symm
-  have h4 : (Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.1)).unit.app F ≫
-      eqToHom (restrictScalars_genericPointStalkKModule F η).symm ≫
-      eqToHom (restrictScalars_genericPointStalkKModule F η) =
-      (Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.1)).unit.app F :=
-    (congrArg (fun t => (Scheme.Modules.pullbackPushforwardAdjunction
-        (X.fromSpecStalk η.1)).unit.app F ≫ t)
-      ((eqToHom_trans (restrictScalars_genericPointStalkKModule F η).symm
-        (restrictScalars_genericPointStalkKModule F η)).trans
-          (eqToHom_refl _ _))).trans (Category.comp_id _)
-  have h5 : toGenericPointStalkKModuleUnit F η ≫
-      (eqToHom (restrictScalars_genericPointStalkKModule F η)).val =
-      ((Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.1)).unit.app F ≫
-        eqToHom (restrictScalars_genericPointStalkKModule F η).symm ≫
-        eqToHom (restrictScalars_genericPointStalkKModule F η)).val := rfl
-  exact h2.trans ((congrArg (fun t => t ≫
-    (eqToHom (restrictScalars_genericPointStalkKModule F η)).val) h1).trans
-      (h5.trans (congrArg (fun t : F ⟶ genericPointStalkModuleOf X F η => t.val) h4)))
+      ((Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.1)).unit.app F).val :=
+  -- The definitions are unfolded through `…_def` and the general statement is used, because the
+  -- kernel compares the two sides very slowly when it has to unfold them itself.
+  (congrArg (toMeromorphicSectionPresheaf F ≫ ·)
+    (congrFun (congrFun genericPointComparisonPresheaf_def F) η)).trans
+    (toMeromorphicSectionPresheaf_comp_map_counitHom (F := F) (F' := (𝟭 X.Modules).obj F)
+      (M' := (Scheme.Modules.pullback (X.fromSpecStalk η.1) ⋙
+        Scheme.Modules.pushforward (X.fromSpecStalk η.1)).obj F)
+      (by exact rfl) (restrictScalars_genericPointStalkKModule F η) _ (by exact rfl)
+      _ _ HEq.rfl (toGenericPointStalkKModuleUnit F η)
+      (heq_of_eq (congrFun (congrFun toGenericPointStalkKModuleUnit_def F) η))
+      (genericPointComparisonKPresheaf F η) rfl)
 
 /-- The comparison `K_X(F) ⟶ j_{η, *} j_η^* F` of sheaves of `K_X`-modules, obtained from the
 presheaf-level comparison by the sheafification adjunction. -/

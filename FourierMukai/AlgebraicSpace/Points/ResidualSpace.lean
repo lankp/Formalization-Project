@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Regular
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceExistence
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFieldSpectrum
+module
+
+public import FourierMukai.AlgebraicSpace.Regular
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceExistence
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFieldSpectrum
 
 /-!
 # The residual space at a closed point
@@ -26,10 +28,11 @@ at `p` is the spectrum of a field `κ(p)`, and `Spec κ(p) ⟶ X` is a closed im
 * [Stacks Project, Tag 0H1U](https://stacks.math.columbia.edu/tag/0H1U)
 -/
 
+public section
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 namespace FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -39,8 +42,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 which is a closed immersion.  It is the residual space of `X` at `p` ([Stacks, Tag 06QZ]), which is
 the spectrum of a field since `X` is decent ([Stacks, Tag 0H1R]), and which is a closed subspace
 since `p` is closed ([Stacks, Tag 0H1U]). -/
-theorem exists_representative_isClosedImmersion {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) {p : Pts X} (hp : IsClosedPt p) :
+theorem exists_representative_isClosedImmersion
+    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) {p : Pts X} (hp : IsClosedPt p) :
     ∃ x : Representative X, x.Represents p ∧ IsClosedImmersion B S hS x.hom.hom := by
   obtain ⟨Z, f, hf⟩ := exists_isResidualSpaceAt B S hS X.2 p
   have hcl := (hf.isClosed_singleton_iff_isClosedImmersion B S hS X.2 hX.2.2).1 hp

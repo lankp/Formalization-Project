@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
-import Mathlib.CategoryTheory.Monoidal.Linear
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
+public import Mathlib.CategoryTheory.Monoidal.Linear
 
 /-!
 # Scalars in linear monoidal categories
@@ -23,6 +25,8 @@ the other.
 
 monoidal category, linear category
 -/
+
+public section
 
 open CategoryTheory.Limits CategoryTheory.MonoidalCategory
 

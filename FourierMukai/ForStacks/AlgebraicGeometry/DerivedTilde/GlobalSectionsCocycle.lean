@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.DerivedQCoh.DegreeZeroCohomology
+module
+
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.DegreeZeroCohomology
 
 /-!
 # Derived global sections on an affine scheme, on cocycles
@@ -28,6 +30,8 @@ of a complex representing $D$ to the section of the cohomology sheaf which it de
 
 * [Stacks, Tags 01XB, 06Z0]
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 open Stacks.Cohomology.RightDerivedCoEdge (homologyToMapHomology)

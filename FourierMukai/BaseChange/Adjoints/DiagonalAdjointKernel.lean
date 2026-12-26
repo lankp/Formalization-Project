@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.DirectSumShift
-import FourierMukai.BaseChange.Adjoints.AdjointKernel
-import FourierMukai.Duality.Independence
-import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.RelativelyQuasiPerfect.UpperTimesIdentity
-import FourierMukai.RelativelyQuasiPerfect.Bounded
+module
+
+public import FourierMukai.AlgebraicSpace.InternalHom.DirectSumShift
+public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.Duality.Independence
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import FourierMukai.RelativelyQuasiPerfect.UpperTimesIdentity
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
 
 /-!
-# The right-adjoint kernel of `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦1⟧`
+# The right-adjoint kernel of `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧`
 
 Let `f : Y ⟶ Z` be a proper morphism of Noetherian algebraic spaces, with diagonal
 `Δ : Y ⟶ Y ×_Z Y` and second projection `p₂`. The right-adjoint kernel `𝐑𝓗om(K, p₂^!𝒪_Y)` of
@@ -28,7 +30,7 @@ Let `f : Y ⟶ Z` be a proper morphism of Noetherian algebraic spaces, with diag
 * [GL26] Example-Claim C.4 (`cmp:ex:unit`), Lemma 5.9 (`lem:neeman23lem5_3`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -42,10 +44,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D_qc`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -80,11 +78,11 @@ def qcHomSumStructureIso {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
       (shiftFunctor _ (-n)).mapIso ((qcHomStructureIso adjY).app _))
 
 /-- `Δ^×p₂^×𝒪_Y ≅ 𝒪_Y`, as `p₂ ∘ Δ = 𝟙`. -/
-def upperTimesDiagonalIso {hZ : B.Contains (⊤_ Scheme.{u})}
-    (hΔ : IsQcqsHom hZ (pullback.diagonal f)) (hp : IsQcqsHom hZ (pullback.snd f f))
-    (hid : IsQcqsHom hZ (𝟙 Y)) :
+def upperTimesDiagonalIso
+    (hΔ : IsQcqsHom (pullback.diagonal f)) (hp : IsQcqsHom (pullback.snd f f))
+    (hid : IsQcqsHom (𝟙 Y)) :
     upperTimes (pullback.snd f f) hp ⋙ upperTimes (pullback.diagonal f) hΔ ≅ 𝟭 _ :=
-  have hc : IsQcqsHom hZ (pullback.diagonal f ≫ pullback.snd f f) :=
+  have hc : IsQcqsHom (pullback.diagonal f ≫ pullback.snd f f) :=
     (pullback.diagonal_snd f).symm ▸ hid
   (upperTimesCompIso _ _ hΔ hp hc).symm ≪≫
     upperTimesCongr (pullback.diagonal_snd f) hc hid ≪≫
@@ -101,16 +99,16 @@ Source statement: "The kernel $K^r$ is isomorphic to the right-adjoint kernel of
 
 In print `f` is the structure morphism of a smooth projective curve over a field, and `n = 1`. -/
 @[paper GL26 "cmp:ex:unit" "(right-adjoint kernel)"]
-def rightAdjointKernelDiagSumIso {hZ : B.Contains (⊤_ Scheme.{u})} (hN : IsNoetherianSpace hZ Z)
-    (hf : IsProperHom f) (hp : IsQcqsHom hZ (pullback.snd f f))
+def rightAdjointKernelDiagSumIso (hN : IsNoetherianSpace Z)
+    (hf : IsProperHom f) (hp : IsQcqsHom (pullback.snd f f))
     {Q : D B S hS (pullback f f) ⥤ (Dqc (pullback f f)).FullSubcategory}
     (adjZ : (Dqc (pullback f f)).ι ⊣ Q) (n : ℤ) :
     rightAdjointKernel f f hp adjZ (diagSumQc hf n) ≅ diagSumQc hf (-n) :=
-  have hY := isNoetherianSpace_of_isProperHom hZ f hN hf
-  have hΔ : IsQcqsHom hZ (pullback.diagonal f) :=
+  have hY := isNoetherianSpace_of_isProperHom f hN hf
+  have hΔ : IsQcqsHom (pullback.diagonal f) :=
     ⟨hY.1, hY.2.1, hp.srcQs, isQuasiCompact_diagonal f hf, isQuasiSeparated_diagonal f⟩
-  have hid := isQcqsHom_of_qcqs hZ (𝟙 Y) hY.1 hY.2.1 hY.2.1
-  let adjY := coheratorAdj hZ Y hY.1 hY.2.1
+  have hid := isQcqsHom_of_qcqs (𝟙 Y) hY.1 hY.2.1 hY.2.1
+  let adjY := coheratorAdj Y hY.1 hY.2.1
   let P := pushQc (pullback.diagonal f) hΔ.qc hΔ.qs
   let M := structureQcObj Y ⊞ (structureQcObj Y)⟦n⟧
   (qcHomMapIso adjZ (ObjectProperty.isoMk _ (pushDiagSumIso f n) :

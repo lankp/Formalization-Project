@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Adjunction.Mates
-import Mathlib.CategoryTheory.Adjunction.Restrict
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Restrict
 
 /-!
 # Conjugates of adjunctions restricted to a full subcategory
@@ -18,6 +20,8 @@ that conjugation of natural transformations is compatible with this restriction.
 * `CategoryTheory.Adjunction.conjugateEquiv_restrictFullyFaithful_comp`: the conjugate of the
   restriction of `α : T₂ ⟶ T₁` is induced by the conjugate `H₁ ⟶ H₂` of `α`.
 -/
+
+public section
 
 namespace CategoryTheory.Adjunction
 

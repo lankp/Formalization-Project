@@ -3,24 +3,28 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.PushforwardShift
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCategoryOverField
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import FourierMukai.Statements.Notions
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
-import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.HomologyDirectSums
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardQuasicoherentCohomology
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardUpperBound
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitImage
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.PushforwardShift
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCategoryOverField
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import FourierMukai.Statements.Notions
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.HomologyDirectSums
+public import StacksFrontier.AlgebraicGeometry.Groupoids.FiniteFlatQuotient.FieldObjectDivision
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardQuasicoherentCohomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardUpperBound
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # GL26 Lemmas 3.1 and 3.3 over algebraic spaces
@@ -35,7 +39,31 @@ algebraic space `X` (`AlgebraicSpace.Representative`):
 * **Lemma 3.3** (`lem:34`): if `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)` then `Li^*E ∈ D^b_qc(Spec k)`
   (`dbqc_pull_representative_of_dbqc_tensorObj_push`).
 
-## Proofs
+## Main results
+
+* `FourierMukai.Perfectness.dbqc_iff`: `E ∈ D^b_qc(X)` iff `E ∈ D_qc(X)` and `E ∈ D^{≥ a} ∩ D^{≤
+  b}` for some `a, b`.
+* `FourierMukai.Perfectness.dqc_of_iso`: `D_qc(X)` is closed under isomorphisms.
+* `FourierMukai.Perfectness.dbqc_of_iso`: `D^b_qc(X)` is closed under isomorphisms.
+* `FourierMukai.Perfectness.isQuasiCompact_of_isAffineHom`: an affine morphism of algebraic spaces
+  is quasi-compact (AxiomMath's `isQuasiCompact_of_isAffineHom'`).
+* `FourierMukai.Perfectness.isQuasiSeparated_of_isAffineHom`: an affine morphism of algebraic
+  spaces is quasi-separated (it is separated, AxiomMath's `isSeparated_of_isAffineHom`).
+* `FourierMukai.Perfectness.dqc_push_of_isAffineHom`: `Rf_*` maps `D_qc(X)` into `D_qc(Y)` for `f`
+  affine (Stacks 08FA).
+* `FourierMukai.Perfectness.isLE_push_of_isAffineHom`: `Rf_*` preserves upper bounds on `D_qc(X)`
+  for `f` affine (Stacks 08D5 (2), 073H).
+* `FourierMukai.Perfectness.dbqc_push_representative`: Lemma 3.1 (`lem:23`): let `X` be a
+  quasi-separated algebraic space and `i : Spec k ⟶ X` a representative of a point of `X`; then
+  `Ri_*E ∈ D^b_qc(X)` for every `E ∈ D^b_qc(Spec k)`.
+* `FourierMukai.Perfectness.dbqc_pull_representative_of_dbqc_tensorObj_push`: Lemma 3.3
+  (`lem:34`): let `X` be a quasi-separated algebraic space and `i : Spec k ⟶ X` a representative
+  of a point of `X`; if `E ∈ D_qc(X)` and `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`, then `Li^*E ∈
+  D^b_qc(Spec k)`.
+
+## Implementation notes
+
+### Proofs
 
 `i` is affine because `X` is quasi-separated (Stacks 09TF, AxiomMath's
 `isAffineHom_of_isArtinianRing`, imported).  For an affine `f`, `Rf_*` maps `D_qc` into `D_qc`
@@ -57,12 +85,10 @@ functor `Rf_*` to a triangle whose third term lies in `D^{≤ b} ∩ D^{≥ b+1}
 (`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, which is GL26
 Lemma 3.2 for an affine morphism); dually for lower bounds.
 
-## Rendering
+### Formal statements
 
 * The field `k` of a representative is one whose spectrum lies in the site (AxiomMath's model of
   `|X|`, see `FourierMukai/Statements/Notions.lean`).
-
-## Implementation notes
 
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
@@ -72,9 +98,14 @@ The proofs use AxiomMath's
 `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`, and
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`,
 `AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`.
+
+## References
+
+* [GL26] Lemmas 3.1, 3.2 and 3.3.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03DL, 08D5, 08FA, 08FB, 08IN, 09TF.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
@@ -105,11 +136,11 @@ theorem dbqc_iff (E : D B S hS X) :
   · rintro ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩
     exact ⟨⟨a, b, (DerivedCategory.isGE_iff E a).2 ha, (DerivedCategory.isLE_iff E b).2 hb⟩, hq⟩
   · rintro ⟨⟨a, b, ha, hb⟩, hq⟩
-    exact ⟨⟨⟨a, fun n hn => DerivedCategory.isZero_of_isGE E a n hn⟩,
-      ⟨b, fun n hn => DerivedCategory.isZero_of_isLE E b n hn⟩⟩, hq⟩
+    exact ⟨⟨⟨a, fun n hn ↦ DerivedCategory.isZero_of_isGE E a n hn⟩,
+      ⟨b, fun n hn ↦ DerivedCategory.isZero_of_isLE E b n hn⟩⟩, hq⟩
 
 /-- `D_qc(X)` is closed under isomorphisms. -/
-theorem dqc_of_iso {E F : D B S hS X} (e : E ≅ F) (hE : Dqc X E) : Dqc X F := fun n =>
+theorem dqc_of_iso {E F : D B S hS X} (e : E ≅ F) (hE : Dqc X E) : Dqc X F := fun n ↦
   (SheafOfModules.isQuasicoherentOnSite _).prop_of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso e) (hE n)
 
@@ -121,13 +152,13 @@ theorem dbqc_of_iso {E F : D B S hS X} (e : E ≅ F) (hE : Dbqc X E) : Dbqc X F 
 
 /-- The truncation `τ^{≤ n}E` of `E ∈ D_qc(X)` lies in `D_qc(X)`. -/
 theorem dqc_truncLE {E : D B S hS X} (hE : Dqc X E) (n : ℤ) :
-    Dqc X ((DerivedCategory.TStructure.t.truncLE n).obj E) := fun i =>
+    Dqc X ((DerivedCategory.TStructure.t.truncLE n).obj E) := fun i ↦
   Stacks.SmallDerivedCategory.prop_homologyFunctor_truncLE_obj
     (SheafOfModules.isQuasicoherentOnSite _) E hE n i
 
 /-- The truncation `τ^{≥ n}E` of `E ∈ D_qc(X)` lies in `D_qc(X)`. -/
 theorem dqc_truncGE {E : D B S hS X} (hE : Dqc X E) (n : ℤ) :
-    Dqc X ((DerivedCategory.TStructure.t.truncGE n).obj E) := fun i =>
+    Dqc X ((DerivedCategory.TStructure.t.truncGE n).obj E) := fun i ↦
   Stacks.SmallDerivedCategory.prop_homologyFunctor_truncGE_obj
     (SheafOfModules.isQuasicoherentOnSite _) E hE n i
 
@@ -166,9 +197,9 @@ theorem isLE_push_of_isAffineHom (f : X ⟶ Y)
   have h := AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom B S hS f hf
     (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f))
     ((Stacks.DerivedFunctor.homotopyMap (modulePushforward B S hS f)).totalRightDerivedUnit
-      DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))) E (fun i => hE i) b hb
+      DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))) E (fun i ↦ hE i) b hb
   rw [DerivedCategory.isLE_iff] at h ⊢
-  exact fun q hq => (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
+  exact fun q hq ↦ (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
 
 /-- `Rf_*` preserves lower bounds, for every `f`. -/
@@ -180,7 +211,7 @@ theorem isGE_push (f : X ⟶ Y) (E : D B S hS X) (a : ℤ)
     ((Stacks.DerivedFunctor.homotopyMap (modulePushforward B S hS f)).totalRightDerivedUnit
       DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))) E a ha
   rw [DerivedCategory.isGE_iff] at h ⊢
-  exact fun q hq => (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
+  exact fun q hq ↦ (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
 
 /-- **`Rf_*𝒪_X ∈ D^b_qc(Y)` for `f` affine**: `R^jf_*𝒪_X = 0` for `j ≠ 0`. -/
@@ -358,10 +389,11 @@ variable {X : AlgebraicSpaces B S hS}
 /-- **A representative `Spec k ⟶ X` of a point of a quasi-separated algebraic space is
 affine** (Stacks 09TF, AxiomMath's `isAffineHom_of_isArtinianRing`; GL26 uses it in the proofs of
 Lemmas 3.1, 3.3 and 3.6). -/
-theorem isAffineHom_representative (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) :
+theorem isAffineHom_representative
+    (hXqs : IsQuasiSeparatedSpace X) (x : Representative X) :
     Space.IsAffineHom B S hS x.hom.hom :=
-  isAffineHom_of_isArtinianRing B S hS hZ X.1 X.2 hXqs (CommRingCat.of x.carrier) x.contained
+  isAffineHom_of_isArtinianRing B S hS B.contains_terminal X.1 X.2 hXqs (CommRingCat.of x.carrier)
+    x.contained
     ⟨x.toBase⟩ (yonedaEquiv.symm x.value)
 
 end Representatives
@@ -387,15 +419,14 @@ Source statement: Let $X$ be a quasi-separated algebraic space. Then $\mathbf{R}
 D^b_{\operatorname{qc}}(X)$ for all $E\in D^b_{\operatorname{qc}}(\operatorname{Spec}(k))$ where
 $i\colon \operatorname{Spec}(k) \to X$ represents some $p\in |X|$. -/
 @[paper GL26 "lem:23"]
-theorem dbqc_push_representative (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X)
+theorem dbqc_push_representative
+    (hXqs : IsQuasiSeparatedSpace X) (x : Representative X)
     {E : D B S hS x.space} (hE : Dbqc x.space E) : Dbqc X ((push x.hom).obj E) := by
   obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (dbqc_iff E).1 hE
   have hk : IsField Γ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1), ⊤) :=
-    MulEquiv.isField (Field.toIsField x.carrier)
-      (Scheme.ΓSpecIso (CommRingCat.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv
+    AlgebraicGeometry.isField_sections_of_isoSpecField x.carrier (Iso.refl _)
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
-    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
+    isAffine_toScheme_obj_siteObject B S hS x
   have : (Dbqc X).IsTriangulated :=
     DerivedCategoryB.derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isQuasicoherentOnSite X)
   have : (Dbqc X).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
@@ -403,7 +434,7 @@ theorem dbqc_push_representative (hZ : B.Contains (⊤_ Scheme.{u}))
   have hadd : (push x.hom).Additive := Functor.IsTriangulated.instAdditive _
   exact prop_obj_of_forall_prop_obj_single_sigma_structureModule_of_isField
     (x.siteObject B S hS X.1) hk (Dbqc X) (push x.hom) hadd
-    (fun I n ↦ dbqc_push_single_sigma_structureModule x.hom (isAffineHom_representative hZ hXqs x)
+    (fun I n ↦ dbqc_push_single_sigma_structureModule x.hom (isAffineHom_representative hXqs x)
       I n)
     E hq a b ha hb
 
@@ -415,10 +446,10 @@ theorem dbqc_structureDerived (Y : AlgebraicSpaces B S hS) : Dbqc Y (structureDe
 
 /-- **Lemma 3.1** (`lem:23`) for `E = 𝒪_{Spec k}`, the case GL26 uses afterwards:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
-theorem dbqc_push_representative_structureDerived (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) :
+theorem dbqc_push_representative_structureDerived
+    (hXqs : IsQuasiSeparatedSpace X) (x : Representative X) :
     Dbqc X ((push x.hom).obj (structureDerived x.space)) :=
-  dbqc_push_structureDerived_of_isAffineHom x.hom (isAffineHom_representative hZ hXqs x)
+  dbqc_push_structureDerived_of_isAffineHom x.hom (isAffineHom_representative hXqs x)
 
 end Lemma31
 
@@ -432,12 +463,11 @@ variable {X : AlgebraicSpaces B S hS}
 `E ∈ D_qc(X)` (Stacks 08IN for the affine, hence quasi-compact and quasi-separated, `i`; the
 braiding of `⊗^L`; `𝒪 ⊗^L K ≅ K`). -/
 def projectionIso
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) (E : D B S hS X)
+    (hXqs : IsQuasiSeparatedSpace X) (x : Representative X) (E : D B S hS X)
     (hE : Dqc X E) :
     tensorObj E ((push x.hom).obj (structureDerived x.space)) ≅
       (push x.hom).obj ((pull x.hom).obj E) :=
-  have hi := isAffineHom_representative hZ hXqs x
+  have hi := isAffineHom_representative hXqs x
   haveI := isIso_smallEtaleProjectionFormulaMap B S hS x.hom
     (isQuasiCompact_of_isAffineHom x.hom hi)
     (isQuasiSeparated_of_isAffineHom x.hom hi) (structureDerived x.space)
@@ -462,13 +492,12 @@ D^b_{\operatorname{qc}}(X)$, then $\mathbf{L}i^\ast E\in
 D^b_{\operatorname{qc}}(\operatorname{Spec}(k))$. -/
 @[paper GL26 "lem:34"]
 theorem dbqc_pull_representative_of_dbqc_tensorObj_push
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) {E : D B S hS X}
+    (hXqs : IsQuasiSeparatedSpace X) (x : Representative X) {E : D B S hS X}
     (hE : Dqc X E) (h : Dbqc X (tensorObj E ((push x.hom).obj (structureDerived x.space)))) :
     Dbqc x.space ((pull x.hom).obj E) :=
-  dbqc_of_dbqc_push x.hom (isAffineHom_representative hZ hXqs x)
+  dbqc_of_dbqc_push x.hom (isAffineHom_representative hXqs x)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E hE)
-      (dbqc_of_iso (projectionIso hZ hXqs x E hE) h)
+      (dbqc_of_iso (projectionIso hXqs x E hE) h)
 
 end Lemma33
 

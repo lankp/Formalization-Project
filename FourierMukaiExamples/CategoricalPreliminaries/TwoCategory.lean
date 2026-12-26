@@ -13,6 +13,27 @@ Identities are transadjunctions and transequivalences [GL26, Definition B.3], th
 adjunctions between categories with the identity translation satisfy the conditions of
 [GL26, Lemma B.4], and the 2-category of triangulated categories [GL26, Definition B.8] has an
 object and adjunctions.
+
+## Main results
+
+* `FourierMukai.Examples.nonempty_transadjunction_transequivalence_id_catWithTranslation`:
+  non-vacuity of Definition B.3 in the 2-category of [GL26]: the identity of any category with
+  translation is a transadjunction and a transequivalence.
+* `FourierMukai.Examples.isAdjunctionInTrans_id`: non-vacuity of `IsAdjunctionInTrans` (condition
+  (5) of Lemma B.4).
+* `FourierMukai.Examples.nonempty_transadjunction_transequivalence_id_transCat`: non-vacuity of
+  Definition B.3: the identity of any object of `Trans` is a transadjunction and a
+  transequivalence.
+* `FourierMukai.Examples.isAdjunctionInTrans_ofId`: non-vacuity of the hypotheses of Lemma B.4 in
+  a non-trivial case.
+* `FourierMukai.Examples.nonempty_triangCat`: non-vacuity of Definition B.8: the homotopy category
+  of cochain complexes of abelian groups is a triangulated category, an object of `Triang`.
+* `FourierMukai.Examples.nonempty_adjunction_triangCat`: non-vacuity of Definition B.9: the
+  identity 1-morphism of an object of `Triang` is left adjoint to itself in `Triang`.
+
+## References
+
+* [GL26] Definitions B.3 and B.8, Lemma B.4.
 -/
 
 universe v u

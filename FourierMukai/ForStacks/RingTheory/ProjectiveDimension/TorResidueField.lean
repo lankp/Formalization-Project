@@ -3,10 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.Homology.Perfect.FibreDescent
-import StacksFrontier.Homology.Perfect.Module
-import StacksFrontier.Homology.PseudoCoherent.Coherent
-import StacksFrontier.RingTheory.DividedPowers.CompleteIntersection.RegularSequenceQuotient
+module
+
+public import StacksFrontier.Homology.Perfect.FibreDescent
+public import StacksFrontier.Homology.Perfect.Module
+public import StacksFrontier.Homology.PseudoCoherent.Coherent
+public import StacksFrontier.RingTheory.DividedPowers.CompleteIntersection.RegularSequenceQuotient
+public import StacksFrontier.RingTheory.Dualizing.LocalizationCriterion
 
 /-!
 # Finite projective dimension from the vanishing of Tor against the residue field
@@ -17,8 +20,6 @@ dimension if $\operatorname{Tor}^R_p(M,k)=0$ for all large `p`.
 ## Main results
 
 * `Module.projectiveDimension_ne_top_of_isZero_tor_residueField`: the statement above.
-* `DerivedCategory.isPseudoCoherent_singleFunctor_of_finite`: a finite module over a Noetherian
-  ring is pseudo-coherent.
 * `Module.projectiveDimension_ne_top_of_isPerfectModule`: a finite perfect module over a
   Noetherian ring has finite projective dimension.
 
@@ -31,30 +32,13 @@ dimension if $\operatorname{Tor}^R_p(M,k)=0$ for all large `p`.
 projective dimension, Tor, residue field, perfect complex
 -/
 
+public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance] HasDerivedCategory.standard
-
-/-- A finite module over a Noetherian ring, placed in degree zero, is pseudo-coherent
-(AxiomMath's file `RingTheory/DividedPowers/CompleteIntersection/RegularSequenceTFAE.lean`, in the
-proof of Stacks, Tag 09PX). -/
-theorem DerivedCategory.isPseudoCoherent_singleFunctor_of_finite {R : Type u} [CommRing R]
-    [IsNoetherianRing R] (M : Type u) [AddCommGroup M] [Module R M] [Module.Finite R M] :
-    StacksDraft.PseudoCoherence.IsPseudoCoherent
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R M)) := by
-  refine (StacksDraft.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
-    _ 0 M).2.1.2 ⟨⟨0, fun i hi ↦ DerivedCategory.isZero_of_isLE _ 0 i hi⟩, fun i ↦ ?_⟩
-  rcases lt_trichotomy i 0 with hi | rfl | hi
-  · have := ModuleCat.isZero_iff_subsingleton.1 (DerivedCategory.isZero_of_isGE
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R M)) 0 i hi)
-    exact Module.Finite.of_finite
-  · exact (Module.Finite.equiv_iff ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-      (ModuleCat.{u} R) 0).app (ModuleCat.of R M)).toLinearEquiv).2 ‹Module.Finite R M›
-  · have := ModuleCat.isZero_iff_subsingleton.1 (DerivedCategory.isZero_of_isLE
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R M)) 0 i hi)
-    exact Module.Finite.of_finite
 
 namespace Module
 
@@ -103,7 +87,7 @@ theorem projectiveDimension_ne_top_of_isZero_tor_residueField {R : Type u} [Comm
     (LinearEquiv.ofBijective
       ((Algebra.linearMap (R ⧸ IsLocalRing.maximalIdeal R) _).restrictScalars R)
       (IsLocalRing.maximalIdeal R).bijective_algebraMap_quotient_residueField).toModuleIso
-  have hM := DerivedCategory.isPseudoCoherent_singleFunctor_of_finite (R := R) M
+  have hM := Dualizing.isPseudoCoherent_singleFunctor_obj (ModuleCat.of R M)
   refine projectiveDimension_ne_top_of_isPerfectModule M
     (StacksDraft.Perfect.isPerfect_and_torAmplitude_of_flat_local_of_regular_closedFibre
       (A := R) (B := R) (-(n : ℤ)) 0 d hdim _ hM fun F hFbd hFflat hF i hi ↦ ?_).1

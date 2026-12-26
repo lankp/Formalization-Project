@@ -3,24 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.BaseChange
-import FourierMukai.IntegralTransform.Kernels.Diagonal
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+module
+
+public import FourierMukai.Duality.BaseChange
+public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # The transform of the structure sheaf of a section
 
 Let `f₁ : Y₁ ⟶ Z`, `f₂ : Y₂ ⟶ Z` be morphisms of algebraic spaces and `a : Z ⟶ Y₁` a section of
 `f₁`. Let `j = (a ∘ f₂, 1) : Y₂ ⟶ Y₁ ×_Z Y₂` be the base change of `a` along the first projection.
-If `f₂` is flat, the transform with kernel `K` carries `Ra_*𝒪_Z` to the restriction `Lj^*K`: by
-flat base change `Lp₁^*Ra_*𝒪_Z ≅ Rj_*𝒪_{Y₂}`, and by the projection formula
-`Rp₂_*(Rj_*𝒪_{Y₂} ⊗ K) ≅ R(p₂j)_*Lj^*K = Lj^*K`. For `Z` the spectrum of a field, `Ra_*𝒪_Z` is the
-skyscraper sheaf of a rational point `a` of `Y₁`, and `Lj^*K` is the restriction of `K` to
-`{a} × Y₂`.
+If `a` is quasi-compact and quasi-separated and `f₂` is flat, the transform with kernel `K` carries
+`Ra_*𝒪_Z` to the restriction `Lj^*K`: by flat base change `Lp₁^*Ra_*𝒪_Z ≅ Rj_*𝒪_{Y₂}`, and by the
+projection formula `Rp₂_*(Rj_*𝒪_{Y₂} ⊗ K) ≅ R(p₂j)_*Lj^*K = Lj^*K`. For `Z` the spectrum of a field,
+`Ra_*𝒪_Z` is the skyscraper sheaf of a rational point `a` of `Y₁`, and `Lj^*K` is the restriction of
+`K` to `{a} × Y₂`.
 
 ## Main definitions
 
@@ -40,7 +42,7 @@ skyscraper sheaf of a rational point `a` of `Y₁`, and `Lj^*K` is the restricti
 integral transform, skyscraper sheaf, base change
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -79,7 +81,8 @@ theorem isPullback_sectionFibre :
   exact IsPullback.of_vert_isIso ⟨by simp⟩
 
 /-- **The transform of the structure sheaf of a section is the restriction of the kernel**:
-`Φ_K(Ra_*𝒪_Z) ≅ Lj^*K` for a section `a` of `f₁`, `f₂` flat and `K` with quasi-coherent cohomology.
+`Φ_K(Ra_*𝒪_Z) ≅ Lj^*K` for a quasi-compact and quasi-separated section `a` of `f₁`, `f₂` flat and
+`K` with quasi-coherent cohomology.
 Flat base change (AxiomMath, Stacks, Tag 08IR) and the projection formula (Stacks, Tag 08IN). -/
 theorem nonempty_transformOver_push_section_iso (hqc : IsQuasiCompact B S hS a.hom)
     (hqs : IsQuasiSeparated B S hS a.hom) (hfl : IsFlatHom f₂) {K : D B S hS (pullback f₁ f₂)}

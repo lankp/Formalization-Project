@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.UniformBoundAnyModel
-import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
+module
+
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.UniformBoundAnyModel
+public import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerivedSquare
 
 /-!
 # The derived pushforward along a morphism of schemes, over algebraic spaces
@@ -34,7 +36,7 @@ Lipman's Proposition 3.9.2 for `g₀` holds for `h_g`.
 * Stacks Project, Tags 071Q, 08D5, 08GH.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
@@ -81,10 +83,10 @@ theorem isLE_representedDuality_iff
     ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj M).obj.IsLE n ↔
       M.obj.IsLE n := by
   rw [DerivedCategory.isLE_iff, DerivedCategory.isLE_iff]
-  exact forall_congr' fun i => forall_congr' fun _ =>
-    ⟨fun h => (isZero_representedZariskiPullback_iff T _ (M.property i)).1
+  exact forall_congr' fun i ↦ forall_congr' fun _ ↦
+    ⟨fun h ↦ (isZero_representedZariskiPullback_iff T _ (M.property i)).1
         (h.of_iso (representedDualityHomologyIso T M i).symm),
-      fun h => ((isZero_representedZariskiPullback_iff T _ (M.property i)).2 h).of_iso
+      fun h ↦ ((isZero_representedZariskiPullback_iff T _ (M.property i)).2 h).of_iso
         (representedDualityHomologyIso T M i)⟩
 
 end FourierMukai.WeakApproximability
@@ -111,7 +113,7 @@ theorem exists_nonneg_forall_isLE_push_representedSpaceMap {T' T : BigFppfOver B
       E.IsLE 0 → ((push (representedSpaceMap B S hS g)).obj E).IsLE r := by
   obtain ⟨N, hN⟩ := Stacks.Duality.exists_isLE_derivedPushforward_obj_anyModel
     ((BigFppfOver.toScheme B S hS).map g)
-  refine ⟨max N 0, le_max_right _ _, fun E hE h0 => ?_⟩
+  refine ⟨max N 0, le_max_right _ _, fun E hE h0 ↦ ?_⟩
   have hiso {X : AlgebraicSpaces B S hS} {F G : D B S hS X} (e : F ≅ G) (n : ℤ) (h : F.IsLE n) :
       G.IsLE n := DerivedCategory.TStructure.t.isLE_of_iso e n
   let e' := representedDualityQuasicoherentDerivedEquivalence B S hS T'

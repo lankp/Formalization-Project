@@ -3,16 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.Examples.EllipticFibration.DerivedSplitting
-import FourierMukai.Examples.EllipticFibration.ExtUnit
-import FourierMukai.Examples.EllipticFibration.SphericalFibre
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedSectionsShiftedHom
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStalkLocalProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
+module
+
+public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.Examples.EllipticFibration.DerivedSplitting
+public import FourierMukai.Examples.EllipticFibration.ExtUnit
+public import FourierMukai.Examples.EllipticFibration.SphericalFibre
+public import StacksFrontier.AlgebraicGeometry.Groupoids.FiniteFlatQuotient.FieldObjectDivision
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedSectionsShiftedHom
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStalkLocalProperties
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
 
 /-!
 # Coherent modules on the spectrum of a field
@@ -32,9 +36,14 @@ gives `Γ(M) ≅ k^d`, and the associated module of `k^d` is the free module `�
 * `isFiniteSumOf_unit_of_isField`: a coherent module on an affine `U` with `Γ(U, 𝒪)` a field is a
   finite sum of copies of `𝒪`.
 * `isFiniteSumOf_unit_of_coh`: a coherent module on `Spec k` is a finite sum of copies of `𝒪`.
+
+## References
+
+* [GL26] Theorem 1.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 03DX.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -73,12 +82,12 @@ theorem isFiniteSumOf_unit_of_isField (U : BigFppfOver B S hS)
   let W := (representedAffineSections B S hS U).obj M
   let d := Module.finrank R W
   let b := Module.finBasis R W
-  let eL : W ≃ₗ[R] DirectSum (ULift.{u} (Fin d)) fun _ => R :=
+  let eL : W ≃ₗ[R] DirectSum (ULift.{u} (Fin d)) fun _ ↦ R :=
     b.equivFun ≪≫ₗ LinearEquiv.funCongrLeft R R Equiv.ulift ≪≫ₗ
-      (DirectSum.linearEquivFunOnFintype R (ULift.{u} (Fin d)) fun _ => R).symm
-  let eW : W ≅ ∐ fun _ : ULift.{u} (Fin d) => ModuleCat.of R R :=
+      (DirectSum.linearEquivFunOnFintype R (ULift.{u} (Fin d)) fun _ ↦ R).symm
+  let eW : W ≅ ∐ fun _ : ULift.{u} (Fin d) ↦ ModuleCat.of R R :=
     eL.toModuleIso ≪≫
-      (ModuleCat.coprodIsoDirectSum fun _ : ULift.{u} (Fin d) => ModuleCat.of R R).symm
+      (ModuleCat.coprodIsoDirectSum fun _ : ULift.{u} (Fin d) ↦ ModuleCat.of R R).symm
   have := isIso_representedAffineAssociatedAdjunction_counit_app B S hS M hq
   let eP : M ≅ SheafOfModules.free (ULift.{u} (Fin d)) :=
     (asIso ((representedAffineAssociatedAdjunction B S hS U).counit.app M)).symm ≪≫
@@ -96,10 +105,9 @@ theorem isFiniteSumOf_unit_of_coh {X : AlgebraicSpaces B S hS} (x : Representati
     (M : Space.Modules.{u, u} B S hS x.space.1 x.space.2) (hM : AlgebraicSpace.coh x.space M) :
     Examples.Elliptic.DerivedSplitting.IsFiniteSumOf (SheafOfModules.unit _) M := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
-    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
+    isAffine_toScheme_obj_siteObject B S hS x
   have : SheafOfModules.IsCoherentOnSite M := hM.2
   exact isFiniteSumOf_unit_of_isField B S hS (x.siteObject B S hS X.1)
-    (MulEquiv.isField (Field.toIsField x.carrier)
-      (Scheme.ΓSpecIso (CommRingCat.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv) M hM.1
+    (AlgebraicGeometry.isField_sections_of_isoSpecField x.carrier (Iso.refl _)) M hM.1
 
 end FourierMukai.Examples.Elliptic

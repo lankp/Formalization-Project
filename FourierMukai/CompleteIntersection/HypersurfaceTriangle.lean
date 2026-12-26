@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
-import FourierMukai.ForMathlib.CategoryTheory.Abelian.ProjectiveResolutionShortExact
-import FourierMukai.ForStacks.RingTheory.Extension.RegularSequenceConormal
+module
+
+public import FourierMukai.CompleteIntersection.ConormalTruncationTriangle
+public import FourierMukai.ForMathlib.CategoryTheory.Abelian.ProjectiveResolutionShortExact
+public import FourierMukai.ForStacks.RingTheory.Extension.RegularSequenceConormal
 
 /-!
 # The triangle of a hypersurface in the derived category of bimodules
@@ -38,6 +40,8 @@ of `D(R ⊗[k] R)`, where $\chi = \nu[2] \circ \theta_{R/A}$ ([Lan26l, proof of 
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 4.5.
 -/
+
+@[expose] public section
 
 open CategoryTheory Pretriangulated MonoidalCategory
 
@@ -155,7 +159,7 @@ lemma hypersurfaceTriangle_distinguished : hypersurfaceTriangle P ν ∈ distTri
 
 /-- The connecting morphism of the triangle of a hypersurface is the class
 $\nu[2] \circ \theta_{R/A}$. -/
-lemma twoStepConnectingHom_diagonalBaseChange :
+private lemma twoStepConnectingHom_diagonalBaseChange :
     twoStepConnectingHom (diagonalBaseChange P) (diagonalBaseChangeHomologyZeroIso P)
         (homologyNegOneIsoDiagonal P ν) = (conormalExtClass P ν.toLinearMap).hom := by
   let m : diagonalBaseChange P ⟶ diagonalBaseChangeTruncGE P :=

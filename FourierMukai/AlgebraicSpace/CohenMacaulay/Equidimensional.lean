@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
-import FourierMukai.ForMathlib.Topology.JacobsonSpace
+module
+
+public import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
+public import FourierMukai.ForMathlib.Topology.JacobsonSpace
 
 /-!
 # Connected Cohen–Macaulay algebraic spaces are equidimensional
@@ -31,7 +33,7 @@ In the namespace `FourierMukai.AlgebraicSpace`:
 algebraic space, Cohen–Macaulay, equidimensional, Krull dimension, closed point
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space TopologicalSpace
 

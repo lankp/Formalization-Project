@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.Multilinear.Curry
-import Mathlib.LinearAlgebra.TensorPower.Basic
-import Mathlib.RingTheory.PiTensorProduct
-import Mathlib.RingTheory.TensorProduct.Maps
+module
+
+public import Mathlib.LinearAlgebra.Multilinear.Curry
+public import Mathlib.LinearAlgebra.TensorPower.Basic
+public import Mathlib.RingTheory.PiTensorProduct
+public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
 # The first and the last factor of a tensor power of an algebra
@@ -29,6 +31,8 @@ last one, as algebras.  The two outer factors give a homomorphism from `A ⊗[k]
 
 tensor power, bar resolution
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 

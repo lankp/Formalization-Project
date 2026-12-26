@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.DirectSum.Module
-import Mathlib.CategoryTheory.Linear.Basic
-import Mathlib.CategoryTheory.Shift.Basic
-import Mathlib.RingTheory.Finiteness.Basic
+module
+
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.CategoryTheory.Shift.Basic
+public import Mathlib.RingTheory.Finiteness.Basic
 
 /-!
 # Objects with finite total Hom into a given object
@@ -25,6 +27,8 @@ finitely many of them are zero.
   `M ⟶ N⟦n⟧` is finite.
 -/
 
+@[expose] public section
+
 namespace CategoryTheory.ObjectProperty
 
 variable (A : Type*) [CommRing A] {C : Type*} [Category* C] [Preadditive C] [HasShift C ℤ]
@@ -42,7 +46,6 @@ variable {A N}
 `A`-module. -/
 lemma finite_directSum_of_finiteTotalHom {M : C} (hM : finiteTotalHom A N M) :
     Module.Finite A (DirectSum ℤ fun n ↦ (M ⟶ N⟦n⟧)) := by
-  classical
   let s := hM.2.toFinset
   let V : ℤ → Type _ := fun n ↦ (M ⟶ N⟦n⟧)
   have h : (⨆ n ∈ s, LinearMap.range (DirectSum.lof A ℤ V n)) = ⊤ := by

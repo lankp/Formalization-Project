@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousPolynomial
-import Mathlib.RingTheory.Polynomial.Basic
+module
+
+public import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousPolynomial
+public import Mathlib.RingTheory.Polynomial.Basic
 
 /-!
 # Finite generation of a graded module under one more operator
@@ -36,6 +38,8 @@ finitely generated over the ring of cohomology operators.
 
 graded module, finitely generated, cohomology operators
 -/
+
+public section
 
 open MvPolynomial
 
@@ -123,7 +127,6 @@ theorem exists_mem_span_apply_eq {n : ℤ} (x : V n) :
     letI := moduleOfCommute T hT
     ∃ y : V n, of V n y ∈ Submodule.span (MvPolynomial (Option ι) A)
       ((fun e ↦ of V e.1 e.2) '' (E : Set (Σ n, V n))) ∧ ρ n y = ρ n x := by
-  classical
   obtain ⟨a, ha, hsum⟩ := exists_isWeightedHomogeneous_sum_smul_eq S hS ρ hSdeg E (ρ n x)
     ((hE _).2 ⟨of V n x, lmap_of ρ n x⟩)
   let := moduleOfCommute T hT
@@ -155,7 +158,6 @@ theorem of_mem_span_of_ker_le_range
     letI := moduleOfCommute T hT
     of V n x ∈ Submodule.span (MvPolynomial (Option ι) A)
       ((fun e ↦ of V e.1 e.2) '' (E : Set (Σ n, V n))) := by
-  let := moduleOfCommute T hT
   obtain ⟨k, hk⟩ : ∃ k : ℕ, n < n₀ + k := ⟨(n - n₀ + 1).toNat, by lia⟩
   induction k generalizing n with
   | zero =>
@@ -193,7 +195,6 @@ theorem exists_finset_span_eq_top_of_ker_le_range [IsNoetherianRing A] [Finite �
     ∃ E : Finset (Σ n, V n), Submodule.span (MvPolynomial (Option ι) A)
       ((fun e ↦ of V e.1 e.2) '' (E : Set (Σ n, V n))) = ⊤ := by
   classical
-  let := moduleOfCommute T hT
   obtain ⟨E, hE⟩ := exists_finset_span_eq_range (fun i ↦ T (some i)) S hS ρ hρ hW
   refine ⟨E, top_le_iff.1 fun v _ ↦ ?_⟩
   rw [← sum_support_of v]

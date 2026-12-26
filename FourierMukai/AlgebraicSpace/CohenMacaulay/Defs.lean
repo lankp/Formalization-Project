@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.Category
-import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
-import StacksFrontier.RingTheory.Depth.Dimension
+module
+
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.Category
+public import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
+public import StacksFrontier.RingTheory.Depth.Dimension
 
 /-!
 # Cohen–Macaulay algebraic spaces: definition
@@ -38,6 +40,8 @@ morphism at a point of its source, and not of an algebraic space.
 
 algebraic space, Cohen–Macaulay, depth, Krull dimension
 -/
+
+@[expose] public section
 
 universe u
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Order.WellFounded.ExistsForall
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.DerivationExtension
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForMathlib.Order.WellFounded.ExistsForall
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.DerivationExtension
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.IdealSubmodule
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Minimal algebra resolutions of the residue field
@@ -42,6 +44,8 @@ are those of `DerivationExtension`, with its signs.
 minimal resolution, divided powers, Tate resolution, derivation
 -/
 
+@[expose] public section
+
 universe u v w
 
 open IsLocalRing
@@ -54,7 +58,9 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [CommRing P] [Algeb
   [LinearOrder G.Variable] {n : ℕ} {ϑ : A →ₗ[R] A}
 
 /-- For a Γ-derivation `ϑ` with $\vartheta(S)=1$ and $\vartheta(x_i)=0$ for the variables below
-`S`, the value at a normal monomial in which `S` is the last variable. -/
+`S`, the value at a normal monomial in the variables up to `S`: it is `0` if `S` does not occur, and
+otherwise it is, up to the sign $(-1)^{nw}$ with `w` the weight of the part below `S`, the monomial
+with the exponent of `S` lowered by one. -/
 theorem IsGammaDerivation.map_monomial_of_le
     (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(n : ℤ)) ϑ) {a : G.Variable}
     (h1 : ϑ (G.generator a) = 1) (h0 : ∀ i < a, ϑ (G.generator i) = 0) {ν : G.Variable →₀ ℕ}
@@ -84,15 +90,15 @@ theorem IsGammaDerivation.map_monomial_of_le
     rw [monomial_zero, mul_one, add_zero] at this
     rw [this]
     congr 1
-    have hd := filter_add_single_add_filter ν a
+    have hd := ν.filter_lt_add_single_add_filter_gt a
     rw [hgt, add_zero, hk] at hd
     conv_rhs => rw [← hd, Nat.succ_eq_add_one, Finsupp.single_add, ← add_assoc,
       add_tsub_cancel_right]
 
 /-- **The exact sequence (6) modulo `I`**: let `ϑ` be a Γ-derivation with $\vartheta(S)=1$ and
-$\vartheta(x_i)=0$ for the variables below `S`, and `x` a homogeneous element in variables up to
-`S`. If $\vartheta(x)\in IP\langle X\rangle$, then the coefficients of the normal monomials of
-`x` in which `S` occurs lie in `I`. -/
+$\vartheta(x_i)=0$ for the variables below `S`, and `x` an element, given by its normal form, in
+variables up to `S`.  If $\vartheta(x)\in IP\langle X\rangle$, then the coefficients of the normal
+monomials of `x` in which `S` occurs lie in `I`. -/
 theorem IsGammaDerivation.coeff_mem_of_map_mem
     (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(n : ℤ)) ϑ) {a : G.Variable}
     (h1 : ϑ (G.generator a) = 1) (h0 : ∀ i < a, ϑ (G.generator i) = 0) {I : Ideal P}
@@ -105,9 +111,6 @@ theorem IsGammaDerivation.coeff_mem_of_map_mem
   swap
   · rw [Finsupp.notMem_support_iff.1 hνc]
     exact zero_mem _
-  have hsingle {μ : G.Variable →₀ ℕ} (hμ : μ a ≠ 0) :
-      μ - Finsupp.single a 1 + Finsupp.single a 1 = μ :=
-    tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hμ))
   have hadm {μ : G.Variable →₀ ℕ} (hμ : μ ∈ c.support) :
       G.IsAdmissible (μ - Finsupp.single a 1) := fun i hi ↦
     (Nat.sub_le _ _).trans (hc μ hμ i hi)
@@ -129,8 +132,30 @@ theorem IsGammaDerivation.coeff_mem_of_map_mem
     · rw [map_smul, ← mul_one (G.monomial _), ← map_one ι, standardCoeffs_monomial_mul (hadm hμ),
         Finsupp.smul_apply, Finsupp.single_eq_of_ne, smul_zero, zero_mul]
       intro he
-      exact hne (by rw [← hsingle hμa, ← hsingle hν, he])
+      exact hne (by rw [← Finsupp.sub_add_single_one_cancel hμa,
+        ← Finsupp.sub_add_single_one_cancel hν, he])
   · exact fun h ↦ absurd hνc h
+
+/-- If the coefficients of the monomials in which `a` occurs lie in `I` and
+$\vartheta(x)\in IP\langle X\rangle$, then $\vartheta(x')\in IP\langle X\rangle$ for the part $x'$
+of `x` on the other monomials. -/
+private theorem IsGammaDerivation.map_monomialSumMap_filter_mem
+    (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(n : ℤ)) ϑ) {a : G.Variable} {I : Ideal P}
+    {c : (G.Variable →₀ ℕ) →₀ P} (hac : ∀ ν : G.Variable →₀ ℕ, ν a ≠ 0 → c ν ∈ I)
+    (hϑ : ϑ (G.monomialSumMap c) ∈ idealSubmodule ι I) :
+    ϑ (G.monomialSumMap (c.filter fun ν ↦ ν a = 0)) ∈ idealSubmodule ι I := by
+  classical
+  have hmem : G.monomialSumMap (c.filter fun ν ↦ ¬ν a = 0) ∈ idealSubmodule ι I := by
+    rw [monomialSumMap_apply]
+    refine Submodule.sum_mem _ fun μ hμ ↦ G.mul_coefficient_mem_idealSubmodule ?_ _
+    rw [Finsupp.support_filter, Finset.mem_filter] at hμ
+    exact (Finsupp.filter_apply_pos (fun ν : G.Variable →₀ ℕ ↦ ¬ν a = 0) c hμ.2).symm ▸ hac _ hμ.2
+  have hsum : G.monomialSumMap (c.filter fun ν ↦ ν a = 0) =
+      G.monomialSumMap c - G.monomialSumMap (c.filter fun ν ↦ ¬ν a = 0) := by
+    rw [eq_sub_iff_add_eq, ← map_add]
+    exact congrArg _ (Finsupp.filter_add_filter_not c fun ν : G.Variable →₀ ℕ ↦ ν a = 0)
+  rw [hsum, map_sub]
+  exact sub_mem hϑ (h.map_mem_idealSubmodule hmem)
 
 /-- **Inclusion (8)**: let $J^\gamma$ be Γ-derivations with $J^\gamma(x_\gamma)=1$ and
 $J^\gamma(x_i)=0$ for $i<\gamma$.  If $J^\gamma(x)\in IP\langle X\rangle$ for all `γ`, then all
@@ -163,23 +188,12 @@ theorem coeff_mem_of_forall_map_mem {J : G.Variable → A →ₗ[R] A} {m : G.Va
     by_cases hνa : ν a = 0
     swap
     · exact hac hνa
-    have hmem : G.monomialSumMap (c.filter fun ν ↦ ¬ν a = 0) ∈ idealSubmodule ι I := by
-      rw [monomialSumMap_apply]
-      refine Submodule.sum_mem _ fun μ hμ ↦ G.mul_coefficient_mem_idealSubmodule ?_ _
-      rw [Finsupp.support_filter, Finset.mem_filter] at hμ
-      exact (Finsupp.filter_apply_pos (fun ν : G.Variable →₀ ℕ ↦ ¬ν a = 0) c hμ.2).symm ▸ hac hμ.2
-    have hsum : G.monomialSumMap (c.filter fun ν ↦ ν a = 0) =
-        G.monomialSumMap c - G.monomialSumMap (c.filter fun ν ↦ ¬ν a = 0) := by
-      rw [eq_sub_iff_add_eq, ← map_add]
-      exact congrArg _ (Finsupp.filter_add_filter_not c fun ν : G.Variable →₀ ℕ ↦ ν a = 0)
     have hf {μ} (hμ : μ ∈ (c.filter fun ν ↦ ν a = 0).support) : μ ∈ c.support ∧ μ a = 0 := by
       rwa [Finsupp.support_filter, Finset.mem_filter] at hμ
     have := ih (c.filter fun ν ↦ ν a = 0) (fun μ hμ ↦ hc μ (hf hμ).1)
       (fun μ hμ i hi ↦ (Finset.mem_insert.1 (hV μ (hf hμ).1 hi)).resolve_left fun h ↦
         Finsupp.mem_support_iff.1 hi (h ▸ (hf hμ).2))
-      (fun b ↦ by
-        rw [hsum, map_sub]
-        exact sub_mem (hJc b) ((hJ b).map_mem_idealSubmodule hmem)) ν hν
+      (fun b ↦ (hJ b).map_monomialSumMap_filter_mem (fun _ ↦ hac) (hJc b)) ν hν
     exact Finsupp.filter_apply_pos (fun ν : G.Variable →₀ ℕ ↦ ν a = 0) c hνa ▸ this
 
 /-- The sign $(-1)^n$ is its own inverse. -/
@@ -192,42 +206,9 @@ section Differential
 
 variable (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d] [IsCompatibleWithDifferential γ d]
 
-omit [IsCompatibleWithDifferential γ d] in
-/-- The induction on the degree for (9): $B(P\langle X\rangle)\subseteq\mathfrak mP\langle
-X\rangle$, given the derivations $J^\gamma$. -/
-theorem d_mem_idealSubmodule_of_dual {J : G.Variable → A →ₗ[R] A}
-    (hJ : ∀ a, G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(G.varDegree a : ℤ)) (J a))
-    (h1 : ∀ a, J a (G.generator a) = 1) (h0 : ∀ a, ∀ i < a, J a (G.generator i) = 0)
-    (hd : ∀ a x, d (J a x) = DifferentialGraded.gradedSign R (G.varDegree a) • J a (d x))
-    (x : A) : d x ∈ idealSubmodule ι (G.boundaryIdeal d) := by
-  have H (r : ℕ) : ∀ x, d x ∈ 𝒜 r → d x ∈ idealSubmodule ι (G.boundaryIdeal d) := by
-    induction r using Nat.strong_induction_on with
-    | _ r ih =>
-      intro x hx
-      rcases Nat.eq_zero_or_pos r with rfl | hr
-      · have h := G.coefficientProj_d_mem_boundaryIdeal d x
-        rw [← G.coefficient_coefficientProj_of_mem hx, ← one_mul (ι _)]
-        exact G.mul_coefficient_mem_idealSubmodule h 1
-      · obtain ⟨c, hc, hcx⟩ := G.exists_monomialSumMap_eq_of_mem hx
-        rw [← hcx, monomialSumMap_apply]
-        refine Submodule.sum_mem _ fun ν hν ↦ G.mul_coefficient_mem_idealSubmodule
-          (coeff_mem_of_forall_map_mem hJ h1 h0 (fun ν hν ↦ (hc ν hν).1) (fun a ↦ ?_) ?_) _
-        · have hs : J a (d x) = d (DifferentialGraded.gradedSign R (G.varDegree a) • J a x) := by
-            rw [map_smul, hd, smul_smul, gradedSign_mul_self, one_smul]
-          have hm := (hJ a).map_mem hx
-          rw [hcx]
-          rcases lt_or_ge r (G.varDegree a) with hlt | hge
-          · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) hm]
-            exact zero_mem _
-          · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hge
-            rw [show -((G.varDegree a + m : ℕ) : ℤ) - -(G.varDegree a : ℤ) = -(m : ℤ) by
-              push_cast; ring, cohomologicalGrade_neg_natCast, hs] at hm
-            rw [hs]
-            exact ih m (by have := G.varDegree_pos a; lia) _ hm
-        · rintro rfl
-          have := (hc 0 hν).2
-          simp [weight] at this
-          lia
+omit [IsStrictlyGradedComm 𝒜] in
+private theorem d_mem_of_forall_mem_grade {d : A →ₗ[R] A} [IsDifferentialGradedAlgebra 𝒜 d]
+    {S : Submodule R A} (H : ∀ (r : ℕ) (x : A), d x ∈ 𝒜 r → d x ∈ S) (x : A) : d x ∈ S := by
   induction x using DirectSum.Decomposition.inductionOn 𝒜 with
   | zero => rw [map_zero]; exact zero_mem _
   | add x y hx hy => rw [map_add]; exact add_mem hx hy
@@ -235,6 +216,45 @@ theorem d_mem_idealSubmodule_of_dual {J : G.Variable → A →ₗ[R] A}
     cases m with
     | zero => rw [IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) x.2]; exact zero_mem _
     | succ m => exact H m _ (IsDifferentialGradedAlgebra.d_mem x.2)
+
+omit [IsCompatibleWithDifferential γ d] in
+/-- **Inclusion (9)** of [Gul68]: if there are Γ-derivations $J^\gamma$ of degree $-|x_\gamma|$
+which commute with `d` up to the sign, with $J^\gamma(x_\gamma)=1$ and $J^\gamma(x_i)=0$ for
+$i<\gamma$, then $d(P\langle X\rangle)\subseteq JP\langle X\rangle$, for `J` the ideal of the
+coefficients which are boundaries. -/
+theorem d_mem_idealSubmodule_of_dual {J : G.Variable → A →ₗ[R] A}
+    (hJ : ∀ a, G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(G.varDegree a : ℤ)) (J a))
+    (h1 : ∀ a, J a (G.generator a) = 1) (h0 : ∀ a, ∀ i < a, J a (G.generator i) = 0)
+    (hd : ∀ a x, d (J a x) = DifferentialGraded.gradedSign R (G.varDegree a) • J a (d x))
+    (x : A) : d x ∈ idealSubmodule ι (G.boundaryIdeal d) := by
+  refine d_mem_of_forall_mem_grade (𝒜 := 𝒜) (d := d) (fun r ↦ ?_) x
+  induction r using Nat.strong_induction_on with
+  | _ r ih =>
+    intro x hx
+    rcases Nat.eq_zero_or_pos r with rfl | hr
+    · have h := G.coefficientProj_d_mem_boundaryIdeal d x
+      rw [← G.coefficient_coefficientProj_of_mem hx, ← one_mul (ι _)]
+      exact G.mul_coefficient_mem_idealSubmodule h 1
+    · obtain ⟨c, hc, hcx⟩ := G.exists_monomialSumMap_eq_of_mem hx
+      rw [← hcx, monomialSumMap_apply]
+      refine Submodule.sum_mem _ fun ν hν ↦ G.mul_coefficient_mem_idealSubmodule
+        (coeff_mem_of_forall_map_mem hJ h1 h0 (fun ν hν ↦ (hc ν hν).1) (fun a ↦ ?_) ?_) _
+      · have hs : J a (d x) = d (DifferentialGraded.gradedSign R (G.varDegree a) • J a x) := by
+          rw [map_smul, hd, smul_smul, gradedSign_mul_self, one_smul]
+        have hm := (hJ a).map_mem hx
+        rw [hcx]
+        rcases lt_or_ge r (G.varDegree a) with hlt | hge
+        · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) hm]
+          exact zero_mem _
+        · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hge
+          rw [show -((G.varDegree a + m : ℕ) : ℤ) - -(G.varDegree a : ℤ) = -(m : ℤ) by
+            push_cast; ring, cohomologicalGrade_neg_natCast, hs] at hm
+          rw [hs]
+          exact ih m (by have := G.varDegree_pos a; lia) _ hm
+      · rintro rfl
+        have := (hc 0 hν).2
+        simp [weight] at this
+        lia
 
 variable {d}
 
@@ -256,10 +276,9 @@ theorem d_generator_mem_stage_Iio [LocallyFiniteOrderBot G.Variable] (hord : Mon
     (hm.symm ▸ m.lt_succ_self)
 
 omit [IsCompatibleWithDifferential γ d] in
-/-- Let `x_i` and `x_h` be different variables of the same degree larger than one and `p` a
-coefficient, with $p\in\mathfrak m$ if $h>i$.  Then $p\,dx_h$ is a boundary in
-$P\langle x_k:k<i\rangle$: it is the boundary of $px_h$ if $h<i$, and that of $t\,dx_h$ if
-$p=dt$. -/
+/-- For variables ordered by degree, let `x_i` and `x_h` be different variables of the same degree
+larger than one and `p` a coefficient, which lies in the ideal of the boundaries of degree zero if
+$h>i$.  Then $p\,dx_h$ is the boundary of an element of $P\langle x_k:k<i\rangle$. -/
 theorem exists_d_eq_coefficient_mul_d_generator [LocallyFiniteOrderBot G.Variable]
     (hord : Monotone G.varDegree) {i h : G.Variable} (hi : 1 < G.varDegree i) (hne : h ≠ i)
     (hdeg : G.varDegree h = G.varDegree i) {p : P} (hp : i < h → p ∈ G.boundaryIdeal d) :
@@ -357,11 +376,48 @@ theorem variableCoeffs_mem_maximalIdeal_of_d_eq_zero [IsLocalRing P]
       Units.inv_mul, map_one, one_mul]
 
 omit [IsCompatibleWithDifferential γ d] in
-/-- **Step (4)** of [Gul68]: let `j` be a derivation of $X^\gamma$ of degree $-|S_\alpha|$ which
-vanishes at the variables below $S_\alpha$, with $\alpha\le\gamma$.  Then $j(s_{\gamma+1})$ is a
-boundary in $X^\gamma$. If $|S_\alpha|\ne|s_{\gamma+1}|$, this holds because $H_p(X^\gamma)=0$ for
-$0\ne p<|s_{\gamma+1}|$; otherwise $j(s_{\gamma+1})\in\mathfrak mX_0$, by
-`variableCoeffs_mem_maximalIdeal_of_d_eq_zero`. -/
+/-- Let `ϑ` be a Γ-derivation of degree $-|x_a|$ which vanishes at the variables below $x_a$.  If
+$|\partial x_b|=|x_a|$, then $\vartheta(\partial x_b)$ is the boundary of an element of degree
+one. -/
+private theorem exists_mem_grade_one_d_eq_apply [IsLocalRing P]
+    [LocallyFiniteOrderBot G.Variable] (hord : Monotone G.varDegree)
+    (hJ : G.boundaryIdeal d = maximalIdeal P)
+    (hv₁ : ∀ i, G.varDegree i = 1 → ∀ p ∈ Ideal.span
+      {q | ∃ h ≠ i, G.varDegree h = 1 ∧ ι q = d (G.generator h)}, d (G.generator i) ≠ ι p)
+    (hv₂ : ∀ i, 1 < G.varDegree i → ∀ y ∈ G.stage (Finset.Iio i), d y ≠ d (G.generator i))
+    {a b : G.Variable}
+    (hϑ : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(G.varDegree a : ℤ)) ϑ)
+    (h0 : ∀ i < a, ϑ (G.generator i) = 0) (hs : d (G.generator b) ∈ 𝒜 (G.varDegree a)) :
+    ∃ g ∈ 𝒜 1, d g = ϑ (d (G.generator b)) := by
+  obtain ⟨w, hw, ⟨V, hV, hwV⟩, hzw⟩ := G.exists_eq_sum_variableCoeffs_add hs
+  have hϑw : ϑ w = 0 := hϑ.map_eq_zero_of_mem_stage
+    (fun i hi ↦ h0 i (hord.reflect_lt (hV i hi))) hwV
+  have hds : d (d (G.generator b)) = 0 := IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) _
+  have hq : ∃ q ∈ maximalIdeal P, ι q = ϑ (d (G.generator b)) := by
+    refine ⟨∑ i ∈ (G.variableCoeffs (d (G.generator b))).support,
+      G.variableCoeffs (d (G.generator b)) i * G.coefficientProj (ϑ (G.generator i)),
+      Ideal.sum_mem _ fun i _ ↦ Ideal.mul_mem_right _ _
+        (variableCoeffs_mem_maximalIdeal_of_d_eq_zero hord hJ hv₁ hv₂ hs hds i), ?_⟩
+    conv_rhs => rw [hzw]
+    rw [map_add, hϑw, add_zero, Finsupp.sum, map_sum, map_sum]
+    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    have hi0 : ϑ (G.generator i) ∈ 𝒜 0 := by
+      have := hϑ.map_mem (G.generator_mem_grade i)
+      rwa [G.varDegree_eq_of_variableCoeffs_ne_zero hs (Finsupp.mem_support_iff.1 hi),
+        sub_self, cohomologicalGrade_zero] at this
+    rw [G.coefficient_mul_comm, hϑ.map_mul_coefficient, map_mul,
+      G.coefficient_coefficientProj_of_mem hi0, G.coefficient_mul_comm]
+  obtain ⟨q, hq, hqe⟩ := hq
+  obtain ⟨g, hg, hdg⟩ := mem_boundaryIdeal.1 (hJ ▸ hq)
+  exact ⟨g, hg, hdg.trans hqe⟩
+
+omit [IsCompatibleWithDifferential γ d] in
+/-- **Step (4)** of [Gul68].  Let $P\langle X\rangle$ be a resolution of the residue field of the
+local ring `P`, with variables ordered by degree, such that the boundary of no variable of degree
+one lies in the ideal generated by those of the others (`hv₁`), and the boundary of no variable of
+larger degree is the boundary of an element in the variables before it (`hv₂`).  Let `j` be a
+derivation of $X^\gamma$ of degree $-|S_\alpha|$ which vanishes at the variables below $S_\alpha$,
+with $\alpha\le\gamma$.  Then $j(s_{\gamma+1})$ is a boundary in $X^\gamma$. -/
 theorem exists_d_eq_apply_d_generator [IsLocalRing P]
     [LocallyFiniteOrderBot G.Variable] (hord : Monotone G.varDegree)
     (hexact : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → d a = 0 → ∃ b ∈ 𝒜 (m + 1), d b = a)
@@ -385,14 +441,9 @@ theorem exists_d_eq_apply_d_generator [IsLocalRing P]
   have hsV := d_generator_mem_stage_Iio (d := d) hord b
   have hds : d (d (G.generator b)) = 0 := IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) _
   have hmem := h.isGammaDerivation.map_mem hs
-  suffices H : ∃ g ∈ G.stage (Finset.Iio b),
-      g ∈ cohomologicalGrade 𝒜 (-(G.varDegree b : ℤ) + n) ∧ d g = ϑ (d (G.generator b)) by
-    obtain ⟨g, hg, hgn, hdg⟩ := H
-    exact ⟨DifferentialGraded.gradedSign R n • g, G.smul_mem_stage _ _ hg,
-      Submodule.smul_mem _ _ hgn, by rw [map_smul, hdg]⟩
   rcases lt_or_ge m n with hlt | hge
   · exact ⟨0, zero_mem _, zero_mem _, by
-      rw [map_zero, eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) hmem]⟩
+      rw [map_zero, eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) hmem, smul_zero]⟩
   obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le hge
   rw [show -((n + p : ℕ) : ℤ) - -(n : ℤ) = -(p : ℤ) by push_cast; ring,
     cohomologicalGrade_neg_natCast] at hmem
@@ -400,30 +451,13 @@ theorem exists_d_eq_apply_d_generator [IsLocalRing P]
       g ∈ cohomologicalGrade 𝒜 (-(G.varDegree b : ℤ) + n) := by
     rwa [show -(G.varDegree b : ℤ) + n = -((p + 1 : ℕ) : ℤ) by rw [hm]; push_cast; ring,
       cohomologicalGrade_neg_natCast]
-  rcases Nat.eq_zero_or_pos p with rfl | hp
-  · -- the case where $S_\alpha$ has the degree of $s_{\gamma+1}$
-    obtain ⟨w, hw, ⟨V, hV, hwV⟩, hzw⟩ := G.exists_eq_sum_variableCoeffs_add hs
-    have hϑw : ϑ w = 0 := h.isGammaDerivation.map_eq_zero_of_mem_stage
-      (fun i hi ↦ h0 i (hord.reflect_lt (hV i hi))) hwV
-    have hq : ∃ q ∈ maximalIdeal P, ι q = ϑ (d (G.generator b)) := by
-      refine ⟨∑ i ∈ (G.variableCoeffs (d (G.generator b))).support,
-        G.variableCoeffs (d (G.generator b)) i * G.coefficientProj (ϑ (G.generator i)),
-        Ideal.sum_mem _ fun i _ ↦ Ideal.mul_mem_right _ _
-          (variableCoeffs_mem_maximalIdeal_of_d_eq_zero hord hJ hv₁ hv₂ hs hds i), ?_⟩
-      conv_rhs => rw [hzw]
-      rw [map_add, hϑw, add_zero, Finsupp.sum, map_sum, map_sum]
-      refine Finset.sum_congr rfl fun i hi ↦ ?_
-      have hi0 : ϑ (G.generator i) ∈ 𝒜 0 := by
-        have := h.isGammaDerivation.map_mem (G.generator_mem_grade i)
-        rwa [G.varDegree_eq_of_variableCoeffs_ne_zero hs (Finsupp.mem_support_iff.1 hi),
-          add_zero, sub_self, cohomologicalGrade_zero] at this
-      rw [G.coefficient_mul_comm, h.isGammaDerivation.map_mul_coefficient, map_mul,
-        G.coefficient_coefficientProj_of_mem hi0, G.coefficient_mul_comm]
-    obtain ⟨q, hq, hqe⟩ := hq
-    obtain ⟨g, hg, hdg⟩ := mem_boundaryIdeal.1 (hJ ▸ hq)
-    exact ⟨g, mem_stage_Iio_of_mem hord hg (by lia), hdeg hg, hdg.trans hqe⟩
-  · obtain ⟨g, hg, hdg⟩ := hexact p _ hp hmem (by rw [h.d_apply hsV, hds, map_zero, smul_zero])
-    exact ⟨g, mem_stage_Iio_of_mem hord hg (by lia), hdeg hg, hdg⟩
+  obtain ⟨g, hg, hdg⟩ : ∃ g ∈ 𝒜 (p + 1), d g = ϑ (d (G.generator b)) := by
+    rcases Nat.eq_zero_or_pos p with rfl | hp
+    · exact exists_mem_grade_one_d_eq_apply hord hJ hv₁ hv₂ h.isGammaDerivation h0 hs
+    · exact hexact p _ hp hmem (by rw [h.d_apply hsV, hds, map_zero, smul_zero])
+  exact ⟨DifferentialGraded.gradedSign R n • g,
+    G.smul_mem_stage _ _ (mem_stage_Iio_of_mem hord hg (by lia)),
+    Submodule.smul_mem _ _ (hdeg hg), by rw [map_smul, hdg]⟩
 
 /-- **The derivations $j^{\alpha,\beta}$ of $X^\beta$.**  For variables $S_\alpha$, $S_\beta$ and a
 family `g` of derivations, indexed by the variables below $S_\beta$: `ϑ` is a derivation of the
@@ -451,8 +485,10 @@ theorem stage_Iic_le_stage_Iio {c : G.Variable} (hc : c < b) :
     G.stage (Finset.Iic c) ≤ G.stage (Finset.Iio b) :=
   G.stage_mono fun _ hi ↦ Finset.mem_Iio.2 ((Finset.mem_Iic.1 hi).trans_lt hc)
 
-/-- "Let $j=0$ be the trivial derivation on $X^{\alpha-1}$.  Put $G=1$ and let $j^\alpha$ be the
-extension of $j$ given by (2) resp. (3)". -/
+/-- For variables ordered by degree, given the dual derivations at the stages below $S_\alpha$,
+there is one at the stage of $S_\alpha$: it vanishes at the variables below $S_\alpha$ and has the
+value `1` at $S_\alpha$.  In [Gul68]: "Let $j=0$ be the trivial derivation on $X^{\alpha-1}$.  Put
+$G=1$ and let $j^\alpha$ be the extension of $j$ given by (2) resp. (3)". -/
 theorem exists_isDualDerivation_self (hord : Monotone G.varDegree)
     (hg : ∀ c < a, G.IsDualDerivation d a g c (g c)) : ∃ ϑ, G.IsDualDerivation d a g a ϑ := by
   obtain ⟨ϑ, hϑ, hext, h1⟩ := (IsStageDerivation.zero (d := d) G (Finset.Iio a)
@@ -469,9 +505,14 @@ theorem exists_isDualDerivation_self (hord : Monotone G.varDegree)
     rw [hext x (stage_Iic_le_stage_Iio hc hx), (hg c hc).eq_zero hc],
     fun h ↦ absurd h (lt_irrefl _), fun _ ↦ h1⟩
 
-/-- "If $\alpha\le\gamma$ and $j^{\alpha,\gamma}$ is a derivation on $X^\gamma$ which is an
-extension of $j^\alpha$, then $j^{\alpha,\gamma}$ can be extended to a derivation
-$j^{\alpha,\gamma+1}$ on $X^{\gamma+1}$"; here $\beta=\gamma+1$. -/
+/-- Let $P\langle X\rangle$ be a resolution of the residue field of the local ring `P`, with
+variables ordered by degree, such that the boundary of no variable of degree one lies in the ideal
+generated by those of the others (`hv₁`), and the boundary of no variable of larger degree is the
+boundary of an element in the variables before it (`hv₂`).  Let $\alpha<\beta$.  Dual derivations at
+all stages below $S_\beta$ extend to one at the stage of $S_\beta$.  In [Gul68]: "If
+$\alpha\le\gamma$ and $j^{\alpha,\gamma}$ is a derivation on $X^\gamma$ which is an extension of
+$j^\alpha$, then $j^{\alpha,\gamma}$ can be extended to a derivation $j^{\alpha,\gamma+1}$ on
+$X^{\gamma+1}$"; here $\beta=\gamma+1$. -/
 theorem exists_isDualDerivation_of_lt [IsLocalRing P] (hord : Monotone G.varDegree)
     (hexact : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → d a = 0 → ∃ b ∈ 𝒜 (m + 1), d b = a)
     (hJ : G.boundaryIdeal d = maximalIdeal P)

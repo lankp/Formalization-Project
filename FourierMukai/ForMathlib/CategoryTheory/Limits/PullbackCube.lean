@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # The base change of a cartesian square
@@ -16,6 +18,9 @@ cartesian squares among its faces, for a base change of `X ⟶ Z` which is given
 
 * `CategoryTheory.IsPullback.exists_cube`: the cube, with the factorization pulled back.
 
+* `CategoryTheory.IsPullback.exists_isPullback_baseChange`: the base change of a cartesian square,
+  for given base changes of its sides.
+
 * `CategoryTheory.IsPullback.exists_cube_of_factorizations`: the base change along `Y ⟶ Z` of a
   commutative square over `X ⟶ Z` and of a subobject on which it is cartesian.
 
@@ -23,6 +28,8 @@ cartesian squares among its faces, for a base change of `X ⟶ Z` which is given
 
 pullback, base change, cube
 -/
+
+public section
 
 namespace CategoryTheory.IsPullback
 
@@ -57,6 +64,21 @@ theorem exists_cube {C : Type*} [Category* C] [HasPullbacks C]
     exact h₁.of_right hf sq
   · rw [← hf, ← sqt'.w] at h₂
     exact h₂.of_bot hu.symm sq
+
+/-- **The base change of a cartesian square along a morphism**: let `P = X ×_Z Y` be a cartesian
+square, `X₁ = X ×_Z T` and `Y₁ = Y ×_Z T` the base changes along `t : T ⟶ Z`, and
+`P₁ = P ×_Y Y₁`.  Then `P₁ = X₁ ×_T Y₁`, over a morphism `P₁ ⟶ X₁` that lies over `P ⟶ X`. -/
+theorem exists_isPullback_baseChange {C : Type*} [Category* C]
+    {P X Y Z T X₁ Y₁ P₁ : C} {a : P ⟶ X} {b : P ⟶ Y} {p : X ⟶ Z} {q : Y ⟶ Z} {t : T ⟶ Z}
+    {s : X₁ ⟶ X} {p₁ : X₁ ⟶ T} {r : Y₁ ⟶ Y} {q₁ : Y₁ ⟶ T} {g : P₁ ⟶ P} {b₁ : P₁ ⟶ Y₁}
+    (sq : IsPullback a b p q) (sqX : IsPullback s p₁ p t) (sqY : IsPullback r q₁ q t)
+    (sqP : IsPullback g b₁ b r) :
+    ∃ a₁ : P₁ ⟶ X₁, a₁ ≫ s = g ≫ a ∧ IsPullback a₁ b₁ p₁ q₁ := by
+  have h := sqP.paste_horiz sq
+  rw [sqY.w] at h
+  have w := h.w.trans (Category.assoc _ _ _).symm
+  refine ⟨sqX.lift _ _ w, sqX.lift_fst _ _ w, IsPullback.of_right ?_ (sqX.lift_snd _ _ w) sqX⟩
+  rwa [sqX.lift_fst]
 
 /-- **The base change of a commutative square over a morphism**: let `W = X ×_Z Y`, let
 `g' : X₂ ⟶ X₁` lie over `g : X ⟶ Z`, that is `g' ≫ q = q' ≫ g`, and let `i₀ : V ⟶ X₂` satisfy

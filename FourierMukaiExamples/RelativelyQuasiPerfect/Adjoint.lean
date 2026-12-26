@@ -8,17 +8,11 @@ import FourierMukai.RelativelyQuasiPerfect.Bounded
 import FourierMukai.RelativelyQuasiPerfect.TensorComparisonIso
 
 /-!
-# GL26 Theorem 5.18
+# Non-vacuity of GL26 Theorem 5.18
 
-Guisado Villalgordo–Lank (GL26), **Theorem 5.18** (`thm:adjoint_dqc_for_f-quasi-perfect`): for
-`f : Y ⟶ X` a morphism of quasi-compact quasi-separated
-algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect and pseudo-coherent,
-`Rf_*((-) ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) ⊣ E ⊗^L Lf^*(-)` on `D_qc`.
-
-## Main definitions
-
-* `pushTensorQcHomDualizingAdjPullTensor`: **Theorem 5.18**, the adjunction
-  `Rf_*((-) ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) ⊣ E ⊗^L Lf^*(-)`.
+The hypotheses of [GL26, Theorem 5.18] (`thm:adjoint_dqc_for_f-quasi-perfect`;
+`RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`) on the object `E` hold for `E = 0`
+and every morphism `f`.
 
 ## Main results
 
@@ -26,11 +20,8 @@ algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect and pseudo-coherent,
 
 ## Implementation notes
 
-Theorem 5.18 is an adjunction, hence a `def`. Non-vacuity:
-`nonVacuity_pushTensorQcHomDualizingAdjPullTensor` (`E = 0` is `f`-quasi-perfect and
-pseudo-coherent, for every `f`; for `f` one can take the identity of the base space over an affine
-locally Noetherian `S`, a proper morphism of Noetherian spaces:
-`setup_hypotheses_satisfiable`).
+For `f` one can take the identity of the base space over an affine locally Noetherian `S`, a proper
+morphism of Noetherian spaces: `setup_hypotheses_satisfiable`.
 
 ## References
 
@@ -60,7 +51,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 open ZeroObject in
 /-- **Non-vacuity of Theorem 5.18**: for every morphism `f : Y ⟶ X`, the zero object of `D(Y)` is

@@ -11,8 +11,7 @@ import FourierMukai.Statements.NonVacuity
 /-!
 # Non-vacuity for GL26 Lemma 5.7 and §6 over algebraic spaces
 
-CLAUDE.md, verification step 5: every hypothesis-carrying notion of
-`FourierMukai/BaseChange/Properness/` is satisfiable.
+Every hypothesis-carrying notion of `FourierMukai/BaseChange/Properness/` is satisfiable.
 
 * **Lemma 5.7, Proposition 6.2** (`isQuasiPerfect_of_isRelativelyPerfect_nonVacuity`): over an
   affine, locally Noetherian base scheme `S`, the base space is a Noetherian algebraic space, its
@@ -25,6 +24,19 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion of
   quasi-separated `X` and closed `Z` with quasi-compact complement a compact generator of
   `D_{qc,Z}(X)` exists (Stacks 0AEC); such `(X, Z)` exist (`X` represented by an affine object of
   the site, `Z = |X|`, `exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine`).
+
+## Main results
+
+* `FourierMukai.Examples.isQuasiPerfect_of_isRelativelyPerfect_nonVacuity`: non-vacuity of Lemma
+  5.7 and Proposition 6.2.
+* `FourierMukai.Examples.exists_isGE_iff_hom_shift_eq_zero_nonVacuity`: non-vacuity of Lemma 6.1.
+* `FourierMukai.Examples.exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine`: non-vacuity of
+  Lemma 6.1.
+
+## References
+
+* [GL26] Lemma 5.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0AEC.
 -/
 
 noncomputable section
@@ -52,14 +64,14 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 `f` proper, `E` pseudo-coherent, in `D^-_coh(Y)`, and `f`-perfect. -/
 theorem isQuasiPerfect_of_isRelativelyPerfect_nonVacuity (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS
     : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
+    [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       AlgebraicSpace.IsPseudoCoherent (AlgebraicSpace.baseSpace B S hS) 0 ∧ DminusCoh
         (AlgebraicSpace.baseSpace B S hS) 0 ∧
       RelativelyPerfect.IsRelativelyPerfect (𝟙 (AlgebraicSpace.baseSpace B S hS)) 0 ∧ IsQuasiPerfect
         (𝟙 (AlgebraicSpace.baseSpace B S hS)) 0 :=
-  ⟨isNoetherianSpace_baseSpace B S hS hZ,
+  ⟨isNoetherianSpace_baseSpace B S hS,
     isProperHom_id _,
     IsPseudoCoherent_of_isZero (isZero_zero _), DminusCoh_of_isZero (isZero_zero _),
     isRelativelyPerfect_of_isZero _ (isZero_zero _), isQuasiPerfect_of_isZero _ (isZero_zero _)⟩
@@ -67,10 +79,10 @@ theorem isQuasiPerfect_of_isRelativelyPerfect_nonVacuity (B : BigFppfSite.{u}) (
 /-- The witness of `isQuasiPerfect_of_isRelativelyPerfect_nonVacuity` over the spectrum of a field
 `k` (lying in the site). -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B _ hk) ∧ IsProperHom
+    :
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B _ hk) ∧ IsProperHom
       (𝟙 (AlgebraicSpace.baseSpace B _ hk)) :=
-  let h := isQuasiPerfect_of_isRelativelyPerfect_nonVacuity B _ hk hZ
+  let h := isQuasiPerfect_of_isRelativelyPerfect_nonVacuity B _ hk
   ⟨h.1, h.2.1⟩
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -84,17 +96,17 @@ with quasi-compact complement, a compact generator `G` of `D_{qc,T}(X)` exists (
 `exists_isGE_iff_hom_shift_eq_zero`. -/
 theorem exists_isGE_iff_hom_shift_eq_zero_nonVacuity
     (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsQuasiSeparatedSpace X)
     (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     ∃ G : DqcZ X T, IsCompactObject.{u} G ∧ IsZeroDetecting G ∧
       (∃ a : ℤ, (WeakApproximability.standardTStructure X T).IsGE (0 : DqcZ X T) a) ∧
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦t⟧ ⟶ (0 : DqcZ X T), f = 0 := by
-  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator X hXqc hZ hXqs T hT hTc
+  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator X hXqc hXqs T hT hTc
   exact ⟨G, hGc, hGg, ⟨0, (WeakApproximability.standardTStructure X T).isGE_of_isZero
     (isZero_zero _) 0⟩,
-    ⟨0, le_rfl, fun _ _ f => (isZero_zero _).eq_of_tgt f 0⟩⟩
+    ⟨0, le_rfl, fun _ _ f ↦ (isZero_zero _).eq_of_tgt f 0⟩⟩
 
 /-- **Lemma 6.1, non-vacuity, an instance**: at `X = h_{T₀}` with `T₀` affine and `T = |X|`, `X` is
 quasi-compact and quasi-separated and `|X| ∖ T = ∅` is quasi-compact (`nonVacuity_affine_univ`), so
@@ -103,10 +115,10 @@ theorem exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (X : AlgebraicSpaces B S hS) (hX : X = Space.representedSpace T₀) :
     ∃ G : DqcZ X Set.univ, IsCompactObject.{u} G ∧ IsZeroDetecting G := by
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ T₀ hT₀
   rw [← hX] at hqc hqs' hcl hco
   obtain ⟨G, hGc, hGg, -⟩ :=
-    exists_isGE_iff_hom_shift_eq_zero_nonVacuity X hqc B.contains_terminal hqs' Set.univ hcl hco
+    exists_isGE_iff_hom_shift_eq_zero_nonVacuity X hqc hqs' Set.univ hcl hco
   exact ⟨G, hGc, hGg⟩
 
 end FourierMukai.Examples

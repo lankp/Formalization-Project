@@ -33,7 +33,7 @@ functor.
   `FourierMukai.Examples.isEmpty_dbCohMap_pull_exchange_iso`: `σ` is an automorphism over `Spec k`,
   and `Lσ^*` is not isomorphic to the identity functor.
 
-## Hypotheses shown to hold together
+### Hypotheses shown to hold together
 
 * [Lan26k, Lemmas 6.7, 6.8, 6.9 and 6.10, Corollary 6.11, Proposition 6.12]: a Noetherian space with
   more than one connected component.
@@ -138,32 +138,44 @@ variable (hS) in
 def twoPoints : AlgebraicSpaces B S hS :=
   Space.yonedaSpace B S hS (overFieldObject hS hk σ (twoPointsHom k))
 
+/-- The exchange of the two factors of `k × k`, Mathlib's `RingEquiv.prodComm` as a ring
+homomorphism.  It is an abbreviation, so that its values at the elements of `k × k` are found by
+unfolding. -/
+abbrev exchangeRingHom (k : Type u) [Field k] : k × k →+* k × k :=
+  (RingHom.snd k k).prod (RingHom.fst k k)
+
+/-- The exchange of the two points of `Spec (k × k)` is an involution. -/
+theorem specMap_exchangeRingHom_comp_self (k : Type u) [Field k] :
+    Spec.map (CommRingCat.ofHom (exchangeRingHom k)) ≫
+      Spec.map (CommRingCat.ofHom (exchangeRingHom k)) = 𝟙 _ := by
+  have h : (exchangeRingHom k).comp (exchangeRingHom k) = RingHom.id _ :=
+    RingHom.ext fun _ ↦ rfl
+  rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, h, CommRingCat.ofHom_id, Spec.map_id]
+
+/-- The exchange of the two points of `Spec (k × k)` is a morphism over `Spec k`. -/
+theorem specMap_exchangeRingHom_comp_twoPointsHom (k : Type u) [Field k] :
+    Spec.map (CommRingCat.ofHom (exchangeRingHom k)) ≫ twoPointsHom k = twoPointsHom k := by
+  have h : (exchangeRingHom k).comp (algebraMap k (k × k)) = algebraMap k (k × k) :=
+    RingHom.ext fun _ ↦ rfl
+  rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, h]
+
 variable (hS) in
 /-- The exchange of the two points of `Spec (k × k)`, as a morphism of the site. -/
 def exchangeSiteHom :
     overFieldObject hS hk σ (twoPointsHom k) ⟶ overFieldObject hS hk σ (twoPointsHom k) :=
-  Over.homMk ⟨Spec.map (CommRingCat.ofHom
-    ((RingHom.snd k k).prod (RingHom.fst k k)))⟩ (by
-      refine InducedCategory.hom_ext ?_
-      change Spec.map _ ≫ Spec.map _ ≫ σ = Spec.map _ ≫ σ
-      rw [← Category.assoc, ← Spec.map_comp]
-      rfl)
+  Over.homMk ⟨Spec.map (CommRingCat.ofHom (exchangeRingHom k))⟩
+    (InducedCategory.hom_ext ((Category.assoc _ _ _).symm.trans
+      (congrArg (· ≫ σ) (specMap_exchangeRingHom_comp_twoPointsHom k))))
 
 /-- The exchange of the two points is an involution. -/
-theorem exchangeSiteHom_comp_self : exchangeSiteHom hS hk σ ≫ exchangeSiteHom hS hk σ = 𝟙 _ := by
-  refine Over.OverMorphism.ext (InducedCategory.hom_ext ?_)
-  change Spec.map _ ≫ Spec.map _ = 𝟙 _
-  rw [← Spec.map_comp, ← Spec.map_id]
-  rfl
+theorem exchangeSiteHom_comp_self : exchangeSiteHom hS hk σ ≫ exchangeSiteHom hS hk σ = 𝟙 _ :=
+  Over.OverMorphism.ext (InducedCategory.hom_ext (specMap_exchangeRingHom_comp_self k))
 
 /-- The exchange of the two points is a morphism over `Spec k`. -/
 theorem exchangeSiteHom_comp_overFieldSiteHom :
     exchangeSiteHom hS hk σ ≫ overFieldSiteHom hS hk σ (twoPointsHom k) =
-      overFieldSiteHom hS hk σ (twoPointsHom k) := by
-  refine Over.OverMorphism.ext (InducedCategory.hom_ext ?_)
-  change Spec.map _ ≫ Spec.map _ = Spec.map _
-  rw [← Spec.map_comp]
-  rfl
+      overFieldSiteHom hS hk σ (twoPointsHom k) :=
+  Over.OverMorphism.ext (InducedCategory.hom_ext (specMap_exchangeRingHom_comp_twoPointsHom k))
 
 variable (hS) in
 /-- The automorphism of the algebraic space `Spec (k × k)` that exchanges the two points. -/

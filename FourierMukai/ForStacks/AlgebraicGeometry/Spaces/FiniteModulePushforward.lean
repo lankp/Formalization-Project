@@ -3,13 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforwardRightExact
-import StacksFrontier.AlgebraicGeometry.Spaces.FinitePushforwardExact
-import StacksFrontier.AlgebraicGeometry.Spaces.IntegralUniversallyInjectiveSetEssentialImage
-import StacksFrontier.CategoryTheory.Sites.Stackification.UniversalProperty
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforwardRightExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePushforwardExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralUniversallyInjectiveSetEssentialImage
+public import StacksFrontier.CategoryTheory.Sites.Stackification.UniversalProperty
 
 /-!
 # The direct image of modules along a finite morphism is exact
+
+For a finite morphism of algebraic spaces the direct image of modules, which is always left exact,
+is also right exact.
 
 ## Main results
 
@@ -20,6 +25,8 @@ import StacksFrontier.CategoryTheory.Sites.Stackification.UniversalProperty
 
 * [Stacks Project, Tag 0A4K](https://stacks.math.columbia.edu/tag/0A4K)
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

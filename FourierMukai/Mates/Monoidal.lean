@@ -3,18 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Mates.Monoidal.Defs
-import FourierMukai.IntegralTransform.Kernels.Basic
+module
+
+public import FourierMukai.Mates.Monoidal.Defs
+public import FourierMukai.IntegralTransform.Kernels.Basic
 
 /-!
 # Lemma 2.13, monoidal: `D(𝒪_X)` and `D_qc(X)` are symmetric monoidal categories under `⊗^L`
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), **Lemma
-2.13** (`lem:spacey_Lipman_Hashimoto`): "For `X ∈ Sp` set `X^* = X_* = D_qc(X)`, a closed
-`Δ`-category with product `⊗` and internal Hom." This file constructs the symmetric monoidal
-category structure, from AxiomMath's Stacks 0FPT.
+2.13** (`lem:spacey_Lipman_Hashimoto`): "For each `X ∈ Sp`, set `X^* = X_* = D_qc(X)`, which is a
+closed `Δ`-category with product `⊗` and internal Hom `𝐑𝓗om(E, -)`."  This file describes the
+symmetric monoidal structures defined in `FourierMukai/Mates/Monoidal/Defs.lean` from AxiomMath's
+Stacks 0FPT: product, unit and the monoidal inclusion `D_qc(X) ⥤ D(𝒪_X)`.
 
-## What is built
+## Main results
 
 For an algebraic space `X` (no hypothesis), with the structures defined in
 `FourierMukai/Mates/Monoidal/Defs.lean`:
@@ -41,7 +44,9 @@ For an algebraic space `X` (no hypothesis), with the structures defined in
 The structures are definitions, not global instances (as in AxiomMath: `D(𝒪_X)` carries more
 than one monoidal structure with isomorphic tensor products).
 
-## Elsewhere
+## Implementation notes
+
+### Elsewhere
 
 * "closed": the internal Hom of `D_qc(X)` (`R𝓗om` followed by the coherator) as a closed
   structure is `FourierMukai/Mates/MonoidalClosed.lean` (`monoidalClosedDqc`), and the closed
@@ -49,21 +54,25 @@ than one monoidal structure with isomorphic tensor products).
   Perfect objects are dualizable (Stacks 0FPU): `FourierMukai/Mates/Dualizable.lean`.
 * The monoidal structure of the pseudofunctors (`Lf^*` monoidal, `d_{f,g}` monoidal, the projection
   formula for `Rf_*`): `FourierMukai/Mates/MonoidalPull.lean`, `FourierMukai/Mates/BraidedPull.lean`
-  and `FourierMukai/Mates/MonoidalPseudofunctor.lean` (`Mates.pullQcMonoidal`).
-
-## Implementation notes
+  and `FourierMukai/Mates/MonoidalPseudofunctor.lean` (`Mates.pullQcMonoidal` is
+  defined in `FourierMukai/Mates/Monoidal/Defs.lean`).
 
 The monoidal structure of `D_qc(X)` uses AxiomMath's
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5).
 
-## Non-vacuity
+### Non-vacuity
 
 The structures are data on categories that exist for every algebraic space;
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` is the
 statement of an AxiomMath theorem.
+
+## References
+
+* [GL26] Lemma 2.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 06YU, 08F5, 0FPT, 0FPU.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
@@ -99,7 +108,22 @@ theorem tensorObj_monoidalD (E F : D B S hS X) :
     @MonoidalCategoryStruct.tensorObj (D B S hS X) _ (monoidalD X).toMonoidalCategoryStruct E F =
       ((AlgebraicSpace.tensor X).obj E).obj F := rfl
 
+variable {X} in
+/-- The morphism `g ⊗ E` for `monoidalD X` is `g ⊗^L E`. -/
+theorem whiskerRight_monoidalD {K L : D B S hS X} (g : K ⟶ L) (E : D B S hS X) :
+    letI := monoidalD X
+    g ▷ E = ((AlgebraicSpace.tensor X).map g).app E :=
+  rfl
+
 /-! ### `D_qc(X)` -/
+
+variable {X} in
+/-- The morphism `g ⊗ E` for `monoidalDqc X` is, in `D(𝒪_X)`, the morphism `g ⊗^L E`. -/
+theorem whiskerRight_monoidalDqc_hom {K L : (Dqc X).FullSubcategory} (g : K ⟶ L)
+    (E : (Dqc X).FullSubcategory) :
+    letI := monoidalDqc X
+    (g ▷ E).hom = ((AlgebraicSpace.tensor X).map g.hom).app E.obj :=
+  rfl
 
 /-- The tensor product of `monoidalDqc` is `⊗^L`. -/
 theorem tensorObj_monoidalDqc (E F : (Dqc X).FullSubcategory) :

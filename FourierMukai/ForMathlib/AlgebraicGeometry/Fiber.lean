@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.AlgebraicGeometry.Pullbacks
-import Mathlib.AlgebraicGeometry.ResidueField
+module
+
+public import Mathlib.AlgebraicGeometry.Pullbacks
+public import Mathlib.AlgebraicGeometry.ResidueField
 
 /-!
 # Fibres over field-valued points
@@ -17,6 +19,8 @@ change to `L` of the fibre over the image of `Spec L`.
 * `AlgebraicGeometry.exists_isPullback_specMap_of_fromSpecResidueField`: the base change along
   `Spec L ⟶ X` as a base change of the fibre along a homomorphism of fields `κ(s) ⟶ L`.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

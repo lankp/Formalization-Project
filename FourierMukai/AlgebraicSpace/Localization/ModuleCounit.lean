@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Localization.Defs
-import FourierMukai.ForMathlib.AlgebraicGeometry.PullbackFromSpecStalk
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalizationCounit
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmple
+module
+
+public import FourierMukai.AlgebraicSpace.Localization.Defs
+public import FourierMukai.ForMathlib.AlgebraicGeometry.PullbackFromSpecStalk
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalizationCounit
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmple
 
 /-!
 # The counit of modules over the base change of the spectrum of a local ring, affine case
@@ -25,7 +27,7 @@ isomorphism for every quasi-coherent module `M`.
 * [Lan26g], proof of Lemma 4.8
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

@@ -3,9 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.SingleDegreeFreeFieldPoints
-import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
-import FourierMukai.RelativelyQuasiPerfect.Bounded
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.DerivedTildePerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.SingleDegreeFreeFieldPoints
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedPerfectPseudoCoherentTransport
 
 /-!
 # Stacks 068W on a quasi-compact algebraic space: pointwise bounds on the derived fibres
@@ -50,13 +54,15 @@ Everything used is an AxiomMath theorem.
 perfect complex, pseudo-coherent, derived fibre, field-valued point, algebraic spaces
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
 namespace FourierMukai.Perfectness
+
+section FieldValuedPoints
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -72,6 +78,51 @@ variable {A : Type u} [CommRing A] (hA : B.Contains (Spec (CommRingCat.of A)))
   (φ : (schemeSpace (specFppfOver B S hS hA g) : AlgebraicSpaces B S hS) ⟶ Y)
   (hφ : IsEtale B S hS φ.hom) (E : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2))
   (P : CochainComplex (ModuleCat.{u} A) ℤ)
+
+/-- **The derived fibre of the chart model at a prime is a derived fibre of `E`.**  Let
+`φ : h_{Spec A} ⟶ Y` be étale with `φ^*E ≅ ε^*(P~)` for a bounded above complex `P` of finite free
+`A`-modules.  For a prime `𝔮` of `A` there is a field-valued point `y : Spec κ(𝔮) ⟶ Y`, the image
+under `φ` of the point `𝔮`, such that `H^i(κ(𝔮) ⊗_A P) = 0` whenever `H^i(Ly^*E) = 0`. -/
+private theorem exists_fieldValuedPoint_isZero_homology_extendScalars
+    (hP : StacksDraft.PseudoCoherence.IsBoundedAboveFiniteFree P)
+    (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
+      letI := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
+      letI := preservesFiniteColimits_etaleModulePullback B S hS φ hφ
+      (etaleModulePullback.{u, u} B S hS φ hφ).mapDerivedCategory.obj E ≅
+        (representedDerivedAssociatedModule B S hS (specFppfOver B S hS hA g)).obj
+          ((tilde.functor (CommRingCat.of A) ⋙ Scheme.Modules.restrictFunctor
+            (Iso.refl ((BigFppfOver.toScheme B S hS).obj
+              (specFppfOver B S hS hA g))).hom).mapDerivedCategory.obj
+            (DerivedCategory.Q.obj P)))
+    (p : PrimeSpectrum A) :
+    ∃ y : FieldValuedPoint B S hS Y.1, ∀ i : ℤ,
+      IsZero ((DerivedCategory.homologyFunctor _ i).obj
+        ((smallEtaleDerivedModulePullback B S hS y.toSpace).obj E)) →
+      IsZero (((CochainComplex.extendScalars (algebraMap A p.asIdeal.ResidueField)).obj
+        P).homology i) := by
+  let κ := p.asIdeal.ResidueField
+  have hκ : B.Contains (Spec (CommRingCat.of κ)) :=
+    BigFppfSite.contains_spec_residueField_atPrime B hA p.asIdeal
+  let gκ : B.obj hκ ⟶ B.obj hS :=
+    (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap A κ))) :
+      B.obj hκ ⟶ B.obj hA) ≫ g
+  let j := specFppfOverMap B S hS hA g hκ gκ rfl
+  obtain ⟨e₆⟩ := nonempty_smallEtaleDerivedModulePullback_chartModel_iso B S hS hA g hκ gκ rfl
+    P hP
+  obtain ⟨e₅⟩ := nonempty_etaleModulePullback_mapDerivedCategory_iso φ hφ E
+  let r : FieldValuedPoint B S hS (yoneda.obj (specFppfOver B S hS hA g)) :=
+    ⟨κ, hκ, gκ.hom, j⟩
+  have hr : FieldValuedPoint.toSpace (Y := schemeSpace (specFppfOver B S hS hA g)) r =
+      schemeSpaceMap j :=
+    ObjectProperty.hom_ext _ (yonedaEquiv.symm_apply_eq.2 (yonedaEquiv_yoneda_map j).symm)
+  have ht : (r.map B S hS _ φ.hom).toSpace = schemeSpaceMap j ≫ φ := by
+    rw [FieldValuedPoint.toSpace_map (Y := Y) φ r, hr]
+  let e := ((smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS (schemeSpaceMap j) φ).app E).symm ≪≫
+    (smallEtaleDerivedModulePullback B S hS (schemeSpaceMap j)).mapIso (e₅.symm ≪≫ eP) ≪≫ e₆
+  refine ⟨r.map B S hS _ φ.hom, fun i hi ↦ ?_⟩
+  rw [ht] at hi
+  exact isZero_homology_of_isZero_homology_chartModel hκ gκ _ i
+    (hi.of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm))
 
 /-- **The derived fibres of the chart model vanish in low degrees, prime by prime.**  Let
 `φ : h_{Spec A} ⟶ Y` be étale with `φ^*E ≅ ε^*(P~)` for a bounded above complex `P` of finite
@@ -97,40 +148,10 @@ theorem exists_isZero_homology_extendScalars_residueField_of_forall_fieldValuedP
     ∃ c : ℤ, ∀ i : ℤ, i < c →
       IsZero (((CochainComplex.extendScalars (algebraMap A p.asIdeal.ResidueField)).obj
         P).homology i) := by
-  let := etaleModulePullback_additive.{u, u} B S hS φ hφ
-  let := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
-  let := preservesFiniteColimits_etaleModulePullback B S hS φ hφ
-  let κ := p.asIdeal.ResidueField
-  have hκ : B.Contains (Spec (CommRingCat.of κ)) :=
-    BigFppfSite.contains_spec_residueField_atPrime B hA p.asIdeal
-  let gκ : B.obj hκ ⟶ B.obj hS :=
-    (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap A κ))) :
-      B.obj hκ ⟶ B.obj hA) ≫ g
-  let j := specFppfOverMap B S hS hA g hκ gκ rfl
-  have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
-    (schemeSpaceMap j)
-  obtain ⟨e₆⟩ := nonempty_smallEtaleDerivedModulePullback_chartModel_iso B S hS hA g hκ gκ rfl
-    P hP
-  obtain ⟨e₅⟩ := nonempty_etaleModulePullback_mapDerivedCategory_iso φ hφ E
-  let r : FieldValuedPoint B S hS (yoneda.obj (specFppfOver B S hS hA g)) :=
-    ⟨κ, hκ, gκ.hom, j⟩
-  have hr : FieldValuedPoint.toSpace (Y := schemeSpace (specFppfOver B S hS hA g)) r =
-      schemeSpaceMap j :=
-    ObjectProperty.hom_ext _ (yonedaEquiv.symm_apply_eq.2 (yonedaEquiv_yoneda_map j).symm)
-  have ht : (r.map B S hS _ φ.hom).toSpace = schemeSpaceMap j ≫ φ := by
-    rw [FieldValuedPoint.toSpace_map (Y := Y) φ r, hr]
-  have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS φ
-  have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
-    (schemeSpaceMap j ≫ φ)
-  obtain ⟨c, hc⟩ := h (r.map B S hS _ φ.hom)
-  rw [ht] at hc
-  let e : (smallEtaleDerivedModulePullback B S hS (schemeSpaceMap j ≫ φ)).obj E ≅
-      _ := ((smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS (schemeSpaceMap j)
-        φ).app E).symm ≪≫
-      (smallEtaleDerivedModulePullback B S hS (schemeSpaceMap j)).mapIso
-        (e₅.symm ≪≫ eP) ≪≫ e₆
-  exact ⟨c, fun i hi => isZero_homology_of_isZero_homology_chartModel hκ gκ _ i
-    ((hc i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm))⟩
+  obtain ⟨y, hy⟩ :=
+    exists_fieldValuedPoint_isZero_homology_extendScalars hA g φ hφ E P hP eP p
+  obtain ⟨c, hc⟩ := h y
+  exact ⟨c, fun i hi ↦ hy i (hc i hi)⟩
 
 /-- **The chart model is bounded below when `E` is.**  If `φ^*E ≅ ε^*(P~)` and `E ∈ D^{≥ a}`,
 then `P ∈ D^{≥ a}(A)`: `φ^*` is exact and `ε^*((-)~)` reflects vanishing of cohomology. -/
@@ -148,7 +169,7 @@ theorem isGE_Q_of_isGE_of_etaleModulePullback_iso
   let := etaleModulePullback_additive.{u, u} B S hS φ hφ
   let := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
   let := preservesFiniteColimits_etaleModulePullback B S hS φ hφ
-  refine (DerivedCategory.isGE_iff _ a).2 fun i hi => ?_
+  refine (DerivedCategory.isGE_iff _ a).2 fun i hi ↦ ?_
   refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctorFactors _ i).app P)
   refine isZero_homology_of_isZero_homology_chartModel hA g P i ?_
   refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctor _ i).mapIso eP.symm)
@@ -156,6 +177,61 @@ theorem isGE_Q_of_isGE_of_etaleModulePullback_iso
     (etaleModulePullback.{u, u} B S hS φ hφ) i).app E)
   exact (etaleModulePullback.{u, u} B S hS φ hφ).map_isZero
     ((DerivedCategory.isGE_iff E a).1 hE i hi)
+
+/-- **The chart model is perfect** (Stacks 068W): let `φ^*E ≅ ε^*(P~)` for a bounded above complex
+`P` of finite free `A`-modules with `P ∈ D^{≥ a}(A)`.  If every derived fibre `Ly^*E` at a
+field-valued point vanishes below some degree, then `P` is perfect in `D(A)`. -/
+private theorem isPerfect_Q_of_forall_fieldValuedPoint
+    (hP : StacksDraft.PseudoCoherence.IsBoundedAboveFiniteFree P)
+    (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
+      letI := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
+      letI := preservesFiniteColimits_etaleModulePullback B S hS φ hφ
+      (etaleModulePullback.{u, u} B S hS φ hφ).mapDerivedCategory.obj E ≅
+        (representedDerivedAssociatedModule B S hS (specFppfOver B S hS hA g)).obj
+          ((tilde.functor (CommRingCat.of A) ⋙ Scheme.Modules.restrictFunctor
+            (Iso.refl ((BigFppfOver.toScheme B S hS).obj
+              (specFppfOver B S hS hA g))).hom).mapDerivedCategory.obj
+            (DerivedCategory.Q.obj P)))
+    (a : ℤ) (hge : (DerivedCategory.Q.obj P).IsGE a)
+    (h : ∀ p : FieldValuedPoint B S hS Y.1, ∃ c : ℤ, ∀ i : ℤ, i < c →
+      IsZero ((DerivedCategory.homologyFunctor _ i).obj
+        ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E))) :
+    StacksDraft.Perfect.IsPerfect (DerivedCategory.Q.obj P) := by
+  have hK : StacksDraft.PseudoCoherence.IsPseudoCoherent (DerivedCategory.Q.obj P) :=
+    ⟨P, hP, ⟨Iso.refl _⟩⟩
+  have hvan : ∀ q : PrimeSpectrum A, ∃ c : ℤ, ∀ i : ℤ, i < c →
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} q.asIdeal.ResidueField) i).obj
+        ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+          (algebraMap A q.asIdeal.ResidueField)).functor.obj (DerivedCategory.Q.obj P))) := by
+    intro q
+    obtain ⟨c, hc⟩ :=
+      exists_isZero_homology_extendScalars_residueField_of_forall_fieldValuedPoint hA g φ hφ E P
+        hP eP h q
+    exact ⟨c, fun i hi ↦
+      (StacksDraft.Perfect.fibreCohomologyVanishes_iff_isZero_homology.{u, u} q.asIdeal _ hK
+        i).1 ⟨P, hP, ⟨Iso.refl _⟩, hc i hi⟩⟩
+  open StacksDraft.Perfect in
+  have h068W := isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria.{u, u}
+    (DerivedCategory.Q.obj P) hK
+  exact (h068W.2.2.2.2 ⟨a, hge⟩).2 (h068W.2.2.1.2 hvan)
+
+/-- **`ε^*((-)~)` preserves perfect complexes** (Stacks 08HG): if `P` is perfect in `D(A)`, then
+`ε^*(P~)` is perfect on `h_{Spec A}` (AxiomMath's `isPerfect_tildeComplex_iff`, Stacks 08EB, and
+`isPerfect_representedDerivedAssociatedModule`). -/
+private theorem isPerfect_chartModel_of_isPerfect_Q
+    (hperf : StacksDraft.Perfect.IsPerfect (DerivedCategory.Q.obj P)) :
+    (smallEtaleRingedSite B S hS (yoneda.obj (specFppfOver B S hS hA g))
+      (isAlgebraicSpace_yoneda B S hS _)).IsPerfect
+      ((representedDerivedAssociatedModule B S hS (specFppfOver B S hS hA g)).obj
+        ((tilde.functor (CommRingCat.of A) ⋙ Scheme.Modules.restrictFunctor
+          (Iso.refl ((BigFppfOver.toScheme B S hS).obj
+            (specFppfOver B S hS hA g))).hom).mapDerivedCategory.obj
+            (DerivedCategory.Q.obj P))) := by
+  have h := (isPerfect_tildeComplex_iff (R := CommRingCat.of A) P).2 hperf
+  exact RingedSite.IsPerfect.of_iso _
+    (isPerfect_representedDerivedAssociatedModule B S hS (specFppfOver B S hS hA g) _ h)
+    ((representedDerivedAssociatedModule B S hS (specFppfOver B S hS hA g)).mapIso
+      (chartModelTildeIso B S hS hA g P).symm)
 
 end Chart
 
@@ -176,67 +252,21 @@ theorem isPerfect_of_isPseudoCoherent_of_isGE_of_forall_fieldValuedPoint
   let := preservesFiniteColimits_etaleModulePullback B S hS φ hφ
   obtain ⟨P, hP, ⟨eP⟩⟩ := exists_isBoundedAboveFiniteFree_etaleModulePullback_iso B S hS hA g φ hφ
     E hE
-  have hK : StacksDraft.PseudoCoherence.IsPseudoCoherent (DerivedCategory.Q.obj P) :=
-    ⟨P, hP, ⟨Iso.refl _⟩⟩
-  have hge : (DerivedCategory.Q.obj P).IsGE a :=
-    isGE_Q_of_isGE_of_etaleModulePullback_iso hA g φ hφ E P eP a hEa
-  have hvan : ∀ q : PrimeSpectrum A, ∃ c : ℤ, ∀ i : ℤ, i < c →
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} q.asIdeal.ResidueField) i).obj
-        ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-          (algebraMap A q.asIdeal.ResidueField)).functor.obj (DerivedCategory.Q.obj P))) := by
-    intro q
-    obtain ⟨c, hc⟩ :=
-      exists_isZero_homology_extendScalars_residueField_of_forall_fieldValuedPoint hA g φ hφ E P
-        hP eP h q
-    exact ⟨c, fun i hi =>
-      (StacksDraft.Perfect.fibreCohomologyVanishes_iff_isZero_homology.{u, u} q.asIdeal _ hK
-        i).1 ⟨P, hP, ⟨Iso.refl _⟩, hc i hi⟩⟩
-  open StacksDraft.Perfect in
-  have h068W := isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria.{u, u}
-    (DerivedCategory.Q.obj P) hK
-  have hperf : StacksDraft.Perfect.IsPerfect (DerivedCategory.Q.obj P) :=
-    (h068W.2.2.2.2 ⟨a, hge⟩).2 (h068W.2.2.1.2 hvan)
-  obtain ⟨C, c, d, hc, hd, hfin, hproj, ⟨eC⟩⟩ := hperf
-  have hCb : {i : ℤ | ¬ IsZero (C.X i)}.Finite :=
-    (Set.finite_Icc c d).subset fun i hi =>
-      ⟨not_lt.1 fun hlt => hi (C.isZero_of_isStrictlyGE c i (by lia)),
-        not_lt.1 fun hlt => hi (C.isZero_of_isStrictlyLE d i (by lia))⟩
-  obtain ⟨K, hK', ⟨e'⟩⟩ :=
-    isPerfect_representedDerivedAssociatedModule_Q_tilde B S hS hA g.hom C hCb hfin hproj
-  have := AlgebraicGeometry.tilde.preservesFiniteLimits (CommRingCat.of A)
-  have : PreservesFiniteColimits (tilde.functor (CommRingCat.of A)) :=
-    Stacks.AffineTilde.preservesFiniteColimits_tildeFunctor (CommRingCat.of A)
-  let T := tilde.functor (CommRingCat.of A)
-  let eQ : DerivedCategory.Q.obj ((T.mapHomologicalComplex (ComplexShape.up ℤ)).obj C) ≅
-      DerivedCategory.Q.obj ((T.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
-    (T.mapDerivedCategoryFactors.app C).symm ≪≫ T.mapDerivedCategory.mapIso eC.symm ≪≫
-      T.mapDerivedCategoryFactors.app P
-  let e : (representedDerivedAssociatedModule B S hS (specFppfOver B S hS hA g)).obj
-      (DerivedCategory.Q.obj ((T.mapHomologicalComplex (ComplexShape.up ℤ)).obj C)) ≅
-      (etaleModulePullback.{u, u} B S hS φ hφ).mapDerivedCategory.obj E :=
-    (representedDerivedAssociatedModule B S hS (specFppfOver B S hS hA g)).mapIso
-      (eQ ≪≫ (chartModelTildeIso B S hS hA g P).symm) ≪≫ eP.symm
-  refine isPerfect_of_isPerfect_etaleModulePullback B S hS (ι := PUnit.{1}) (fun _ => φ)
-    (fun _ => hφ) (fun x => ⟨⟨⟩, hφs x⟩) E fun _ => ⟨K, hK', ⟨e' ≪≫ e⟩⟩
+  have hperf := isPerfect_Q_of_forall_fieldValuedPoint hA g φ hφ E P hP eP a
+    (isGE_Q_of_isGE_of_etaleModulePullback_iso hA g φ hφ E P eP a hEa) h
+  exact isPerfect_of_isPerfect_etaleModulePullback B S hS (ι := PUnit.{1}) (fun _ ↦ φ)
+    (fun _ ↦ hφ) (fun x ↦ ⟨⟨⟩, hφs x⟩) E fun _ ↦ RingedSite.IsPerfect.of_iso _
+      (isPerfect_chartModel_of_isPerfect_Q hA g P hperf) eP.symm
 
-end FourierMukai.Perfectness
-
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-
-namespace FourierMukai.Perfectness
+end FieldValuedPoints
 
 open FourierMukai.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-variable {B S hS} {X : AlgebraicSpaces B S hS} {E : D B S hS X}
-
-/-! ### Lemmas 3.1 and 3.3 -/
-
-/-! ### Proposition 3.12 -/
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {X : AlgebraicSpaces B S hS} {E : D B S hS X}
 
 /-! ### Proposition 3.12, (4) ⇒ (1), and Lemma 3.4 as stated -/
 
@@ -257,19 +287,19 @@ theorem perf_of_fibreBounded (hXqc : IsQuasiCompactSpace B S hS X.1)
     (h : FibreBounded X E) : AlgebraicSpace.Perf X E := by
   obtain ⟨⟨a, -, ha, -⟩, -⟩ := (dbqc_iff E).1 hE
   refine isPerfect_of_isPseudoCoherent_of_isGE_of_forall_fieldValuedPoint X hXqc E hpc a ha
-    fun p => ?_
+    fun p ↦ ?_
   obtain ⟨⟨c, -, hc, -⟩, -⟩ := (dbqc_iff _).1 (h p)
-  exact ⟨c, fun i hi => DerivedCategory.isZero_of_isGE _ c i hi (hX := hc)⟩
+  exact ⟨c, fun i hi ↦ DerivedCategory.isZero_of_isGE _ c i hi (hX := hc)⟩
 
 /-- **Proposition 3.12, (1) ↔ (4)** (`prop:perfectness1` ↔ `prop:perfectness4`), as stated: for `X`
 quasi-compact and quasi-separated and `E ∈ D^b_qc(X)` pseudo-coherent, `E` is perfect iff
 `Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point. -/
-theorem perf_iff_fibreBounded (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem perf_iff_fibreBounded
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hE : Dbqc X E) (hpc : AlgebraicSpace.IsPseudoCoherent X E) : AlgebraicSpace.Perf X E ↔
       FibreBounded X E :=
-  ⟨fun hP => fibreBounded_of_tensorPointBounded hZ hXqs ((dbqc_iff E).1 hE).2
-      (tensorPointBounded_of_hasFiniteFlatDimension hZ hXqs
+  ⟨fun hP ↦ fibreBounded_of_tensorPointBounded hXqs ((dbqc_iff E).1 hE).2
+      (tensorPointBounded_of_hasFiniteFlatDimension hXqs
           (FourierMukai.Perfectness.hasFiniteFlatDimension_of_perf hXqc hP)),
     perf_of_fibreBounded hXqc hE hpc⟩
 
@@ -277,12 +307,12 @@ theorem perf_iff_fibreBounded (hZ : B.Contains (⊤_ Scheme.{u}))
 quasi-compact and quasi-separated and `E ∈ D^b_qc(X)` pseudo-coherent with
 `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)` for every representative `i` of every point, `E` is perfect ((3)
 ⇒ (4) by Lemma 3.3, then (4) ⇒ (1)).  This is the step GL26 Lemma 5.7 uses. -/
-theorem perf_of_tensorPointBounded (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem perf_of_tensorPointBounded
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hE : Dbqc X E) (hpc : AlgebraicSpace.IsPseudoCoherent X E) (h : TensorPointBounded X E) :
     AlgebraicSpace.Perf X E :=
   perf_of_fibreBounded hXqc hE hpc
-    (fibreBounded_of_tensorPointBounded hZ hXqs ((dbqc_iff E).1 hE).2 h)
+    (fibreBounded_of_tensorPointBounded hXqs ((dbqc_iff E).1 hE).2 h)
 
 /-- **Lemma 3.4** (`lem:45`), on a quasi-compact `X`, a pseudo-coherent `E ∈ D^b_qc(X)` with
 `Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point satisfies

@@ -3,12 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
-import Mathlib.LinearAlgebra.ExteriorPower.Basic
-import Mathlib.RingTheory.TensorProduct.Basic
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricAlgebraGrading
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricPowerSheafification
-import StacksFrontier.LinearAlgebra.TensorAlgebra.SemilinearMap
+module
+
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+public import Mathlib.LinearAlgebra.ExteriorPower.Basic
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricAlgebraGrading
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SymmetricPowerSheafification
+public import StacksFrontier.LinearAlgebra.TensorAlgebra.SemilinearMap
+public import StacksFrontier.RingTheory.DeRham.PolynomialQuasiIso
 
 /-!
 # Exterior powers of a tensor product and symmetric powers
@@ -31,6 +34,8 @@ rank one.
   `⋀ⁿ(M ⊗ N)`.
 * `exteriorPower.bijective_tensorToTensorSymmetricPower`: it is bijective for `N` free of rank one.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 
@@ -75,7 +80,7 @@ private lemma tensorMap_mul_self (x : M ⊗[R] N) :
 /-- The homomorphism of algebras `⋀(M ⊗ N) → ⋀ M ⊗ Sym N` extending `m ⊗ n ↦ m ⊗ n`. -/
 def tensorToTensorSymmetric :
     ExteriorAlgebra R (M ⊗[R] N) →ₐ[R] ExteriorAlgebra R M ⊗[R] SymmetricAlgebra R N :=
-  lift R ⟨TensorProduct.map (ι R) (SymmetricAlgebra.ι R N), tensorMap_mul_self⟩
+  lift R ⟨TensorProduct.map (ι R) (SymmetricAlgebra.ι R N), by exact tensorMap_mul_self⟩
 
 @[simp]
 theorem tensorToTensorSymmetric_ι (x : M ⊗[R] N) :
@@ -83,6 +88,8 @@ theorem tensorToTensorSymmetric_ι (x : M ⊗[R] N) :
       TensorProduct.map (ι R) (SymmetricAlgebra.ι R N) x :=
   lift_ι_apply R _ _ x
 
+/-- The homomorphism `⋀(M ⊗ N) → ⋀ M ⊗ Sym N` sends `(m₁ ⊗ n₁) ∧ ⋯ ∧ (mₙ ⊗ nₙ)` to
+`(m₁ ∧ ⋯ ∧ mₙ) ⊗ n₁⋯nₙ`. -/
 theorem tensorToTensorSymmetric_ιMulti_tmul {n : ℕ} (m : Fin n → M) (y : Fin n → N) :
     tensorToTensorSymmetric R M N (ιMulti R n fun i ↦ m i ⊗ₜ y i) =
       ιMulti R n m ⊗ₜ ∏ i, SymmetricAlgebra.ι R N (y i) := by
@@ -108,6 +115,8 @@ def tensorToTensorSymmetricPower (n : ℕ) :
         (DirectSum.decomposeLinearEquiv fun i : ℕ ↦ SymPow.symmetricPower i R N).toLinearMap) ∘ₗ
     (ExteriorAlgebra.tensorToTensorSymmetric R M N).toLinearMap ∘ₗ (⋀[R]^n (M ⊗[R] N)).subtype
 
+/-- The map `⋀ⁿ(M ⊗ N) → ⋀ⁿ M ⊗ Symⁿ N` sends `(m₁ ⊗ n₁) ∧ ⋯ ∧ (mₙ ⊗ nₙ)` to
+`(m₁ ∧ ⋯ ∧ mₙ) ⊗ n₁⋯nₙ`. -/
 theorem tensorToTensorSymmetricPower_ιMulti_tmul {n : ℕ} (m : Fin n → M) (y : Fin n → N) :
     tensorToTensorSymmetricPower R M N n (ιMulti R n fun i ↦ m i ⊗ₜ y i) =
       ιMulti R n m ⊗ₜ ⟨∏ i, SymmetricAlgebra.ι R N (y i), SymmetricAlgebra.prod_ι_mem R y⟩ := by
@@ -168,15 +177,34 @@ theorem map_tensorToTensorSymmetricPower_powMapₛₗ {S : Type*} [CommRing S] {
     congr 2
     exact Subtype.ext (by simp [map_prod])
 
-/-- The exterior powers of an isomorphism are bijective. -/
-theorem bijective_map (n : ℕ) (e : M ≃ₗ[R] N) : Function.Bijective (map n e.toLinearMap) := by
+variable (R N) in
+/-- If `N` is free of rank one, `Symⁿ N` is free on the `n`-th power of the generator. -/
+private theorem bijective_toSpanSingleton_prod_ι (e : R ≃ₗ[R] N) (n : ℕ) :
+    Function.Bijective (LinearMap.toSpanSingleton R (SymPow.symmetricPower n R N)
+      ⟨∏ _i : Fin n, SymmetricAlgebra.ι R N (e 1), SymmetricAlgebra.prod_ι_mem R _⟩) := by
+  let g : SymPow.symmetricPower n R N :=
+    ⟨∏ _i : Fin n, SymmetricAlgebra.ι R N (e 1), SymmetricAlgebra.prod_ι_mem R _⟩
   constructor
-  · refine Function.LeftInverse.injective (g := map n e.symm.toLinearMap) fun x ↦ ?_
-    rw [← LinearMap.comp_apply, ← map_comp]
-    simp
-  · refine Function.RightInverse.surjective (g := map n e.symm.toLinearMap) fun x ↦ ?_
-    rw [← LinearMap.comp_apply, ← map_comp]
-    simp
+  · intro r s hrs
+    have h := congrArg (fun z : SymPow.symmetricPower n R N ↦
+      SymmetricAlgebra.lift e.symm.toLinearMap (z : SymmetricAlgebra R N)) hrs
+    simpa [g] using h
+  · rw [← LinearMap.range_eq_top, eq_top_iff]
+    rintro ⟨z, hz⟩ -
+    have hz' := hz
+    rw [SymmetricAlgebra.symmetricPower_eq_span_prod_ι] at hz'
+    suffices h : z ∈ Submodule.map (SymPow.symmetricPower n R N).subtype
+        (LinearMap.range (LinearMap.toSpanSingleton R _ g)) by
+      obtain ⟨z', hz'', rfl⟩ := h
+      exact hz''
+    refine Submodule.span_le.2 ?_ hz'
+    rintro _ ⟨s, rfl⟩
+    refine ⟨_, ⟨∏ i, e.symm (s i), rfl⟩, ?_⟩
+    have h (i : Fin n) : SymmetricAlgebra.ι R N (s i) =
+        e.symm (s i) • SymmetricAlgebra.ι R N (e 1) := by
+      rw [← map_smul, ← map_smul, smul_eq_mul, mul_one, e.apply_symm_apply]
+    simp only [h, Algebra.smul_def, Finset.prod_mul_distrib, ← map_prod]
+    exact Algebra.smul_def _ _
 
 /-- If `N` is free of rank one, `⋀ⁿ(M ⊗ N) → ⋀ⁿ M ⊗ Symⁿ N` is bijective. -/
 theorem bijective_tensorToTensorSymmetricPower (e : R ≃ₗ[R] N) (n : ℕ) :
@@ -184,28 +212,8 @@ theorem bijective_tensorToTensorSymmetricPower (e : R ≃ₗ[R] N) (n : ℕ) :
   -- `Symⁿ N` is free on the `n`-th power of the generator.
   let g : SymPow.symmetricPower n R N :=
     ⟨∏ _i : Fin n, SymmetricAlgebra.ι R N (e 1), SymmetricAlgebra.prod_ι_mem R _⟩
-  have hg : Function.Bijective (LinearMap.toSpanSingleton R _ g) := by
-    constructor
-    · intro r s hrs
-      have h := congrArg (fun z : SymPow.symmetricPower n R N ↦
-        SymmetricAlgebra.lift e.symm.toLinearMap (z : SymmetricAlgebra R N)) hrs
-      simpa [g] using h
-    · rw [← LinearMap.range_eq_top, eq_top_iff]
-      rintro ⟨z, hz⟩ -
-      have hz' := hz
-      rw [SymmetricAlgebra.symmetricPower_eq_span_prod_ι] at hz'
-      suffices h : z ∈ Submodule.map (SymPow.symmetricPower n R N).subtype
-          (LinearMap.range (LinearMap.toSpanSingleton R _ g)) by
-        obtain ⟨z', hz'', rfl⟩ := h
-        exact hz''
-      refine Submodule.span_le.2 ?_ hz'
-      rintro _ ⟨s, rfl⟩
-      refine ⟨_, ⟨∏ i, e.symm (s i), rfl⟩, ?_⟩
-      have h (i : Fin n) : SymmetricAlgebra.ι R N (s i) =
-          e.symm (s i) • SymmetricAlgebra.ι R N (e 1) := by
-        rw [← map_smul, ← map_smul, smul_eq_mul, mul_one, e.apply_symm_apply]
-      simp only [h, Algebra.smul_def, Finset.prod_mul_distrib, ← map_prod]
-      exact Algebra.smul_def _ _
+  have hg : Function.Bijective (LinearMap.toSpanSingleton R _ g) :=
+    bijective_toSpanSingleton_prod_ι R N e n
   let i : M ≃ₗ[R] M ⊗[R] N :=
     (TensorProduct.rid R M).symm ≪≫ₗ TensorProduct.congr (LinearEquiv.refl R M) e
   have hi (m : M) : i m = m ⊗ₜ e 1 := by simp [i]
@@ -216,7 +224,7 @@ theorem bijective_tensorToTensorSymmetricPower (e : R ≃ₗ[R] N) (n : ℕ) :
     have h := tensorToTensorSymmetricPower_ιMulti_tmul R M N m fun _ ↦ e 1
     simp only [← hi] at h
     simpa [g, map_apply_ιMulti, Function.comp_def] using h
-  refine (Function.Bijective.of_comp_iff _ (bijective_map n i)).1 ?_
+  refine (Function.Bijective.of_comp_iff _ (g := map n i.toLinearMap) (mapEquiv i n).bijective).1 ?_
   rw [← LinearMap.coe_comp, key, LinearMap.coe_comp]
   exact (LinearEquiv.bijective _).comp (LinearEquiv.bijective _)
 

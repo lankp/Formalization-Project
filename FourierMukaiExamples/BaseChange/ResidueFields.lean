@@ -10,6 +10,15 @@ import FourierMukaiExamples.Perfectness.Locus
 # Perfect complexes tested on residue fields: a Noetherian base
 
 The hypotheses of [GL26, Lemma 6.5] hold for a Noetherian base scheme and the zero object.
+
+## Main results
+
+* `FourierMukai.Examples.perf_iff_forall_dbCoh_tensorObj_push_residueRep_nonVacuity`: non-vacuity
+  of Lemma 6.5.
+
+## References
+
+* [GL26] Lemma 6.5.
 -/
 
 universe u

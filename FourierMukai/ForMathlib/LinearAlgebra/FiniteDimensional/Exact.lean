@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Exact.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # The dimension of the middle term of an exact sequence
@@ -20,6 +22,8 @@ $\dim B \leq \dim A + \dim C$.
 
 exact sequence, dimension
 -/
+
+public section
 
 namespace Module
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.Homology.SubmoduleComplex
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.LeftSemiFree
-import FourierMukai.Tags.Attribute
-import StacksFrontier.Algebra.DifferentialGraded.Module.AdmissibleQuasiIso
-import StacksFrontier.Algebra.DifferentialGraded.Module.PropertyP
+module
+
+public import FourierMukai.ForMathlib.Algebra.Homology.SubmoduleComplex
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.LeftSemiFree
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.Algebra.DifferentialGraded.Module.AdmissibleQuasiIso
+public import StacksFrontier.Algebra.DifferentialGraded.Module.PropertyP
 
 /-!
 # Tensor products with a semi-free module preserve quasi-isomorphisms
@@ -16,10 +18,6 @@ Let `A` be a differential graded algebra which vanishes in positive (cohomologic
 semi-free left differential graded `A`-module and $\beta\colon V\to V'$ a quasi-isomorphism of right
 differential graded `A`-modules.  Then $\beta\otimes_AF$ is a quasi-isomorphism
 ([Avr98, Proposition 1.3.2]).
-
-The proof is by induction along the submodules $F^k$ spanned by the basis elements of degree at
-least `k`: the five lemma for the exact sequences
-$0\to V\otimes_AF^{k+1}\to V\otimes_AF^k\to V\otimes_A\overline{F^k}\to0$, and the union.
 
 ## Main definitions
 
@@ -32,6 +30,10 @@ $0\to V\otimes_AF^{k+1}\to V\otimes_AF^k\to V\otimes_A\overline{F^k}\to0$, and t
 
 ## Implementation notes
 
+The proof is by induction along the submodules $F^k$ spanned by the basis elements of degree at
+least `k`: the five lemma for the exact sequences
+$0\to V\otimes_AF^{k+1}\to V\otimes_AF^k\to V\otimes_A\overline{F^k}\to0$, and the union.
+
 The tensor product is AxiomMath's `tensorComplex V F` (Stacks, Tag 09LL).  The complexes
 $V\otimes_AF^k$ and $V\otimes_A\overline{F^k}$ are taken in the coordinates of `LeftSemiFree`.
 
@@ -43,6 +45,8 @@ $V\otimes_AF^k$ and $V\otimes_A\overline{F^k}$ are taken in the coordinates of `
 
 differential graded module, semi-free, tensor product, quasi-isomorphism
 -/
+
+@[expose] public section
 
 universe u
 
@@ -78,8 +82,8 @@ def coordsLayer (deg : Λ → ℤ) (k n : ℤ) : Submodule R (Λ →₀ V.M) whe
 
 variable {V}
 
-/-- The differential of $v\otimes e_\lambda$, at the coordinates of degree at most $|e_\lambda|$, is
-$dv\otimes e_\lambda$. -/
+/-- Let `A` vanish in positive degrees.  The differential of $v\otimes e_\lambda$, at the
+coordinates of degree at most $|e_\lambda|$, is $dv\otimes e_\lambda$. -/
 theorem coordsD_single_apply (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hb : ∀ l, b l ∈ F.grading (deg l)) {l m : Λ} (hlm : deg m ≤ deg l) (v : V.M) :
     coordsD b V (Finsupp.single l v) m = Finsupp.single l (V.d v) m := by
@@ -95,8 +99,9 @@ theorem coordsD_single_apply (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     rw [coordsD_single b V l v.2, Finsupp.add_apply, Finsupp.smul_apply, tensorCoords_apply, h,
       MulOpposite.op_zero, zero_smul, smul_zero, add_zero]
 
-/-- The coordinates of the differential at a basis element of degree `k`, for an element with
-coordinates zero in degrees less than `k`. -/
+/-- Let `A` vanish in positive degrees, and let `c` have coordinates zero at the basis elements of
+degree less than `k`.  At a basis element $e_m$ of degree at most `k` the coordinate of the
+differential of `c` is $\partial(c_m)$. -/
 theorem coordsD_apply_of_forall_lt (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hb : ∀ l, b l ∈ F.grading (deg l)) {k : ℤ} {c : Λ →₀ V.M} (hc : ∀ l, deg l < k → c l = 0)
     {m : Λ} (hm : deg m ≤ k) : coordsD b V c m = V.d (c m) := by
@@ -140,8 +145,8 @@ theorem layerD_apply (c : Λ →₀ V.M) (l : Λ) : layerD V c l = V.d (c l) :=
 /-- The complex $V\otimes_A\overline{F^k}$ in coordinates. -/
 noncomputable def layerComplex (deg : Λ → ℤ) (k : ℤ) : CochainComplex (ModuleCat.{u} R) ℤ :=
   CochainComplex.ofEndomorphism (layerD V) (coordsLayer V deg k)
-    (fun n c hc ↦ ⟨fun l ↦ by
-      have := V.d_mem _ _ (hc.1 l)
+    (fun n c hc ↦ ⟨mem_coordsGrading_iff.2 fun l ↦ by
+      have := V.d_mem _ _ (mem_coordsGrading_iff.1 hc.1 l)
       rwa [show n - deg l + 1 = n + 1 - deg l by ring] at this,
       fun l hl ↦ by rw [layerD_apply, hc.2 l hl, map_zero]⟩)
     fun _ c _ ↦ Finsupp.ext fun l ↦ LinearMap.congr_fun V.d_comp_d (c l)
@@ -159,7 +164,8 @@ theorem coordsMap_apply (β : V ⟶ V') (c : Λ →₀ V.M) (l : Λ) :
 
 theorem coordsMap_tensorCoords (β : V ⟶ V') (v : V.M) (f : F.M) :
     coordsMap Λ β (tensorCoords b V v f) = tensorCoords b V' (β.toFun v) f :=
-  Finsupp.ext fun _ ↦ β.map_smul _ _
+  Finsupp.ext fun l ↦ by
+    rw [coordsMap_apply, tensorCoords_apply, tensorCoords_apply, β.map_smul]
 
 theorem coordsMap_coordsD (hb : ∀ l, b l ∈ F.grading (deg l)) (β : V ⟶ V') (c : Λ →₀ V.M) :
     coordsMap Λ β (coordsD b V c) = coordsD b V' (coordsMap Λ β c) := by
@@ -178,7 +184,7 @@ theorem coordsMap_coordsD (hb : ∀ l, b l ∈ F.grading (deg l)) (β : V ⟶ V'
 
 theorem coordsMap_mem_grading (β : V ⟶ V') {n : ℤ} {c : Λ →₀ V.M}
     (hc : c ∈ coordsGrading V deg n) : coordsMap Λ β c ∈ coordsGrading V' deg n :=
-  fun l ↦ β.map_grading _ _ (hc l)
+  mem_coordsGrading_iff.2 fun l ↦ β.map_grading _ _ (mem_coordsGrading_iff.1 hc l)
 
 /-- The map $\beta\otimes_AF^k$ in coordinates. -/
 noncomputable def filtrationMap (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
@@ -199,32 +205,36 @@ noncomputable def layerMap (deg : Λ → ℤ) (β : V ⟶ V') (k : ℤ) :
 
 /-- The map $\beta\otimes_A\overline{F^k}$ is a quasi-isomorphism if `β` is one: the module
 $\overline{F^k}$ is $\bigoplus_\lambda Ae_\lambda$ with $\partial(e_\lambda)=0$. -/
-theorem quasiIso_layerMap {β : V ⟶ V'} (hβ : DifferentialGradedModule.IsQuasiIsomorphism β)
+private theorem quasiIso_layerMap {β : V ⟶ V'} (hβ : DifferentialGradedModule.IsQuasiIsomorphism β)
     (k : ℤ) : QuasiIso (layerMap deg β k) := by
   have hdeg (n : ℤ) (l : Λ) : n + 1 - deg l - 1 = n - deg l := by ring
   refine CochainComplex.quasiIso_ofEndomorphismMap_iff.2 ⟨fun n c hc hc0 y hy hyc ↦ ?_,
     fun n y hy hy0 ↦ ?_⟩
-  · have h (l : Λ) : ∃ z ∈ V.grading (n - deg l), V.d z = c l ∧ (c l = 0 → z = 0) := by
+  · have hcl := mem_coordsGrading_iff.1 hc.1
+    have hyl := mem_coordsGrading_iff.1 hy.1
+    have h (l : Λ) : ∃ z ∈ V.grading (n - deg l), V.d z = c l ∧ (c l = 0 → z = 0) := by
       by_cases hl : c l = 0
       · exact ⟨0, zero_mem _, by rw [map_zero, hl], fun _ ↦ rfl⟩
-      · obtain ⟨z, hz, hzc⟩ := (hβ (n + 1 - deg l)).2 (c l) (hc.1 l) (DFunLike.congr_fun hc0 l)
-          ⟨y l, by rw [hdeg]; exact hy.1 l, DFunLike.congr_fun hyc l⟩
+      · obtain ⟨z, hz, hzc⟩ := (hβ (n + 1 - deg l)).2 (c l) (hcl l) (DFunLike.congr_fun hc0 l)
+          ⟨y l, by rw [hdeg]; exact hyl l, DFunLike.congr_fun hyc l⟩
         exact ⟨z, hdeg n l ▸ hz, hzc, fun h ↦ absurd h hl⟩
     choose z hz hzc hz0 using h
     refine ⟨Finsupp.onFinset c.support z fun l hl ↦ Finsupp.mem_support_iff.2 fun h ↦
-      hl (hz0 l h), ⟨hz, fun l hl ↦ hz0 l (hc.2 l hl)⟩, Finsupp.ext hzc⟩
+      hl (hz0 l h), ⟨mem_coordsGrading_iff.2 hz, fun l hl ↦ hz0 l (hc.2 l hl)⟩, Finsupp.ext hzc⟩
   · have h (l : Λ) : ∃ x ∈ V.grading (n + 1 - deg l), V.d x = 0 ∧ ∃ z ∈ V'.grading (n - deg l),
         V'.d z = y l - β.toFun x ∧ (y l = 0 → x = 0 ∧ z = 0) := by
       by_cases hl : y l = 0
       · exact ⟨0, zero_mem _, map_zero _, 0, zero_mem _, by simp [hl], fun _ ↦ ⟨rfl, rfl⟩⟩
-      · obtain ⟨x, hx, hx0, z, hz, hzy⟩ := (hβ (n + 1 - deg l)).1 (y l) (hy.1 l)
+      · obtain ⟨x, hx, hx0, z, hz, hzy⟩ := (hβ (n + 1 - deg l)).1 (y l)
+          (mem_coordsGrading_iff.1 hy.1 l)
           (DFunLike.congr_fun hy0 l)
         exact ⟨x, hx, hx0, z, hdeg n l ▸ hz, hzy, fun h ↦ absurd h hl⟩
     choose x hx hx0 z hz hzy hxz using h
     exact ⟨Finsupp.onFinset y.support x fun l hl ↦ Finsupp.mem_support_iff.2 fun h ↦
-      hl (hxz l h).1, ⟨hx, fun l hl ↦ (hxz l (hy.2 l hl)).1⟩, Finsupp.ext hx0,
+      hl (hxz l h).1,
+      ⟨mem_coordsGrading_iff.2 hx, fun l hl ↦ (hxz l (hy.2 l hl)).1⟩, Finsupp.ext hx0,
       Finsupp.onFinset y.support z fun l hl ↦ Finsupp.mem_support_iff.2 fun h ↦ hl (hxz l h).2,
-      ⟨hz, fun l hl ↦ (hxz l (hy.2 l hl)).2⟩, Finsupp.ext hzy⟩
+      ⟨mem_coordsGrading_iff.2 hz, fun l hl ↦ (hxz l (hy.2 l hl)).2⟩, Finsupp.ext hzy⟩
 
 /-- The projection of an element of $V\otimes_AF$ onto its coordinates at the basis elements of
 degree `k`. -/
@@ -252,8 +262,8 @@ noncomputable def filtrationProjection (hA : ∀ k : ℤ, 0 < k → A.grading k 
     (hb : ∀ l, b l ∈ F.grading (deg l)) (k : ℤ) :
     filtrationComplex b V hA hb k ⟶ layerComplex V deg k :=
   CochainComplex.ofEndomorphismMap (layerProj R deg k)
-    (fun n c hc ↦ ⟨fun l ↦ by
-      rw [layerProj_apply]; split_ifs; exacts [hc.1 l, zero_mem _],
+    (fun n c hc ↦ ⟨mem_coordsGrading_iff.2 fun l ↦ by
+      rw [layerProj_apply]; split_ifs; exacts [mem_coordsGrading_iff.1 hc.1 l, zero_mem _],
       fun l hl ↦ by rw [layerProj_apply, ite_eq_right hl]⟩)
     fun n c hc ↦ Finsupp.ext fun l ↦ by
       rw [layerProj_apply, layerD_apply, layerProj_apply]
@@ -284,31 +294,36 @@ theorem exists_shortExact_filtration (hA : ∀ k : ℤ, 0 < k → A.grading k = 
     · rfl
     · exact (hc.2 l h).symm
 
-/-- **The induction in the proof of [Avr98, Proposition 1.3.2]**: the map $\beta\otimes_AF^k$ is a
-quasi-isomorphism. -/
-theorem quasiIso_filtrationMap (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
+/-- If `F` vanishes in degrees `> N`, then so do the coordinates on the basis elements of degree
+`≥ k`, for `k > N`. -/
+private theorem eq_zero_of_mem_coordsFiltration (hb : ∀ l, b l ∈ F.grading (deg l)) {N : ℤ}
+    (hN : ∀ k : ℤ, N < k → F.grading k = ⊥) {W : DifferentialGradedModule.{u, u, u} A}
+    {k n : ℤ} (hk : N < k) {c : Λ →₀ W.M} (hc : c ∈ coordsFiltration W deg k n) : c = 0 := by
+  refine Finsupp.ext fun l ↦ ?_
+  rcases lt_or_ge (deg l) k with hl | hl
+  · exact hc.2 l hl
+  · have h0 : b l = 0 := by
+      have := hb l
+      rwa [hN _ (hk.trans_le hl), Submodule.mem_bot] at this
+    have h1 : (1 : A.A) = 0 := by simpa [h0] using (DFunLike.congr_fun (b.repr_self l) l).symm
+    rw [← one_smul (MulOpposite A.A) (c l), ← MulOpposite.op_one, h1, MulOpposite.op_zero,
+      zero_smul]
+    rfl
+
+/-- If `β` is a quasi-isomorphism, so is $\beta\otimes_AF^k$, for the submodule $F^k$ spanned by the
+basis elements of degree at least `k`. -/
+private theorem quasiIso_filtrationMap (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hb : ∀ l, b l ∈ F.grading (deg l)) {N : ℤ} (hN : ∀ k : ℤ, N < k → F.grading k = ⊥)
     {β : V ⟶ V'} (hβ : DifferentialGradedModule.IsQuasiIsomorphism β) (k : ℤ) :
     QuasiIso (filtrationMap b hA hb β k) := by
-  have hzero {W : DifferentialGradedModule.{u, u, u} A} {k n : ℤ} (hk : N < k) {c : Λ →₀ W.M}
-      (hc : c ∈ coordsFiltration W deg k n) : c = 0 := by
-    refine Finsupp.ext fun l ↦ ?_
-    rcases lt_or_ge (deg l) k with hl | hl
-    · exact hc.2 l hl
-    · have h0 : b l = 0 := by
-        have := hb l
-        rwa [hN _ (hk.trans_le hl), Submodule.mem_bot] at this
-      have h1 : (1 : A.A) = 0 := by simpa [h0] using (DFunLike.congr_fun (b.repr_self l) l).symm
-      rw [← one_smul (MulOpposite A.A) (c l), ← MulOpposite.op_one, h1, MulOpposite.op_zero,
-        zero_smul]
-      rfl
   obtain ⟨j, hj⟩ : ∃ j : ℕ, N + 1 - j ≤ k := ⟨(N + 1 - k).toNat, by lia⟩
   induction j generalizing k with
   | zero =>
     have hk : N < k := by simpa using hj
     exact CochainComplex.quasiIso_ofEndomorphismMap_iff.2 ⟨fun n c hc _ _ _ _ ↦
-      ⟨0, zero_mem _, by rw [map_zero, hzero hk hc]⟩, fun n y hy _ ↦ ⟨0, zero_mem _, map_zero _, 0,
-        zero_mem _, by rw [map_zero, map_zero, hzero hk hy, sub_zero]⟩⟩
+      ⟨0, zero_mem _, by rw [map_zero, eq_zero_of_mem_coordsFiltration b hb hN hk hc]⟩,
+      fun n y hy _ ↦ ⟨0, zero_mem _, map_zero _, 0, zero_mem _, by
+        rw [map_zero, map_zero, eq_zero_of_mem_coordsFiltration b hb hN hk hy, sub_zero]⟩⟩
   | succ j ih =>
     obtain ⟨h, hS⟩ := exists_shortExact_filtration b V hA hb k
     obtain ⟨h', hT⟩ := exists_shortExact_filtration b V' hA hb k

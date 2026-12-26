@@ -3,9 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.SerreFunctorIso
-import FourierMukai.ForMathlib.CategoryTheory.Adjunction.RestrictConjugate
-import Mathlib.CategoryTheory.Adjunction.Parametrized
+module
+
+public import FourierMukai.Duality.SerreFunctorIso
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.RestrictConjugate
+public import Mathlib.CategoryTheory.Adjunction.Parametrized
+public import StacksFrontier.CategoryTheory.CommutingSquares
 
 /-!
 # Relative Serre functors and the internal Hom of `D_qc`
@@ -34,7 +37,7 @@ functor, do not depend on whether the internal Hom is that of `D(𝒪)` or that 
 * [Stacks Project, Tag 0A8A](https://stacks.math.columbia.edu/tag/0A8A)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
@@ -48,7 +51,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-! ### The internal Hom of `D_qc` as a bifunctor -/
 
@@ -111,22 +113,24 @@ def tensorQcRightQcHomAdj₂ : tensorQcRightFunctor X ⊣₂ qcHomFunctor QX whe
 
 end QcHomFunctor
 
-variable (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+variable (f : Y ⟶ X) (hf : IsQcqsHom f)
   {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
   {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
-
-/-- Two commutative squares side by side. -/
-private theorem square_comp {C : Type*} [Category C] {A B C' A' B' C'' : C} {a : A ⟶ B}
-    {b : B ⟶ C'} {a' : A' ⟶ B'} {b' : B' ⟶ C''} {u : A ⟶ A'} {v : B ⟶ B'} {w : C' ⟶ C''}
-    (h : a ≫ v = u ≫ a') (k : v ≫ b' = b ≫ w) : u ≫ a' ≫ b' = (a ≫ b) ≫ w := by
-  rw [← reassoc_of% h, k, Category.assoc]
 
 /-! ### The two bifunctors on `Perf(Y)` -/
 
 /-- The inclusion `Perf(Y) ⥤ D_qc(Y)`. -/
-abbrev perfToDqc (Y : AlgebraicSpaces B S hS) :
+def perfToDqc (Y : AlgebraicSpaces B S hS) :
     (Perf Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
   ObjectProperty.ιOfLE fun P hP ↦ qcohDerived_of_isPerfect_derivedCategoryB Y P hP
+
+@[simp]
+theorem perfToDqc_obj_obj {Y : AlgebraicSpaces B S hS} (P : (Perf Y).FullSubcategory) :
+    ((perfToDqc Y).obj P).obj = P.obj := rfl
+
+@[simp]
+theorem perfToDqc_map_hom {Y : AlgebraicSpaces B S hS} {P Q : (Perf Y).FullSubcategory}
+    (φ : P ⟶ Q) : ((perfToDqc Y).map φ).hom = φ.hom := rfl
 
 variable (QY) in
 /-- The bifunctor `(P, Q) ↦ Rf_* 𝐑𝓗om(P, Q)` on `Perf(Y)` with values in `D_qc(X)`, formed with the
@@ -180,16 +184,16 @@ morphism `𝐑𝓗om(P, Q) ⟶ R𝓗om(P, Q)`, the counit of the coreflection of
 include adjY in
 /-- Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces.  For `P` and `Q` perfect,
 `R𝓗om(Rf_* 𝐑𝓗om(P, Q), 𝒪_X)` has quasi-coherent cohomology. -/
-theorem dqc_sheafHomObj_pushQcHom (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X)
+theorem dqc_sheafHomObj_pushQcHom (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X)
     (hfp : IsProperHom f) (P Q : (Perf Y).FullSubcategory) :
     Dqc X (sheafHomObj (((pushQcHom f hf QY).obj (op P)).obj Q).obj
       (IntegralTransform.structureObj X)) := by
-  have hc := derivedCategoryBMinus_derivedModulePushforward hZ f hfp hX _
-    ((isPseudoCoherent_iff_isCoherent_homology hZ Y hY (perfSheafHom P Q)).1
+  have hc := derivedCategoryBMinus_derivedModulePushforward B.contains_terminal f hfp hX _
+    ((isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY (perfSheafHom P Q)).1
       (RingedSite.isPseudoCoherent_of_isPerfect_general
         (smallEtaleRingedSite B S hS Y.1 Y.2) (perf_sheafHomObj P.property Q.property)))
   have hpc : AlgebraicSpace.IsPseudoCoherent X ((push f).obj (sheafHomObj P.obj Q.obj)) :=
-    (isPseudoCoherent_iff_isCoherent_homology hZ X hX
+    (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX
       ⟨_, fun i ↦ (hc.2 i).toIsQuasicoherentOnSite⟩).2 hc
   exact sheafHomObj_mem_Dqc_of_isPseudoCoherent
     (isPseudoCoherent_of_iso (((pushQcHomIso f hf adjY).app (op P)).app Q).symm hpc)
@@ -198,7 +202,7 @@ theorem dqc_sheafHomObj_pushQcHom (hY : IsNoetherianSpace hZ Y) (hX : IsNoetheri
 /-- **`𝐑𝓗om(Rf_* 𝐑𝓗om(P, Q), 𝒪_X) ≅ R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X)`, naturally in
 `P, Q ∈ Perf(Y)`**, for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces: the left side
 is formed with the internal Homs of `D_qc`, the right side with those of `D(𝒪)`. -/
-def dualPushQcHomIso (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X)
+def dualPushQcHomIso (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X)
     (hfp : IsProperHom f) :
     dualPushQcHom f hf QY QX ⋙ (Functor.whiskeringRight _ _ _).obj (Dqc X).ι ≅
       (Perf Y).ι.op ⋙ dualPushSheafHom f ⋙ (Functor.whiskeringLeft _ _ _).obj (Perf Y).ι :=
@@ -211,14 +215,14 @@ def dualPushQcHomIso (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X)
         have h := congrArg (fun a ↦
             ((AlgebraicSpace.sheafHom X).flip.obj (IntegralTransform.structureObj X)).map a.op)
           (NatTrans.congr_app ((pushQcHomIso f hf adjY).inv.naturality p.op) Q.unop)
-        exact square_comp (adjX.counit.naturality _).symm
+        exact square_comp (adjX.counit.naturality _)
           (((Functor.map_comp _ _ _).symm.trans h.symm).trans (Functor.map_comp _ _ _)))
     fun {Q Q'} q ↦ by
       ext P
       have h := congrArg (fun a ↦
           ((AlgebraicSpace.sheafHom X).flip.obj (IntegralTransform.structureObj X)).map a.op)
         (((pushQcHomIso f hf adjY).inv.app (op P)).naturality q.unop)
-      exact square_comp (adjX.counit.naturality _).symm
+      exact square_comp (adjX.counit.naturality _)
         (((Functor.map_comp _ _ _).symm.trans h.symm).trans (Functor.map_comp _ _ _))
 
 /-! ### Relative Serre functors in `D_qc` -/
@@ -228,7 +232,7 @@ def dualPushQcHomIso (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X)
 `Perf(Y)` with an isomorphism `𝐑𝓗om(Rf_* 𝐑𝓗om(P, Q), 𝒪_X) ≅ Rf_* 𝐑𝓗om(Q, 𝕊(P))` in `D_qc(X)`,
 natural in `P, Q ∈ Perf(Y)`, where `𝐑𝓗om` is the internal Hom of `D_qc`.  The autoequivalence is the
 same, and the two isomorphisms correspond under `pushQcHomIso` and `dualPushQcHomIso`. -/
-def serreFunctorEquivQc (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X)
+def serreFunctorEquivQc (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X)
     (hfp : IsProperHom f) :
     SerreFunctor f ≃ Σ 𝕊 : (Perf Y).FullSubcategory ≌ (Perf Y).FullSubcategory,
       (dualPushQcHom f hf QY QX ≅
@@ -247,14 +251,14 @@ def serreFunctorEquivQc (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ
         (Functor.isoWhiskerRight (pushQcHomIso f hf adjY)
           ((Functor.whiskeringLeft _ _ _).obj 𝕊.functor)))).symm
 
-@[simp] theorem serreFunctorEquivQc_fst (hY : IsNoetherianSpace hZ Y)
-    (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f) (𝕊 : SerreFunctor f) :
+@[simp] theorem serreFunctorEquivQc_fst (hY : IsNoetherianSpace Y)
+    (hX : IsNoetherianSpace X) (hfp : IsProperHom f) (𝕊 : SerreFunctor f) :
     (serreFunctorEquivQc f hf adjY adjX hY hX hfp 𝕊).1 = 𝕊.equivalence := rfl
 
 /-- The isomorphism of bifunctors with values in `D(𝒪_X)` of the `f`-Serre functor given by an
 autoequivalence `𝕊` and an isomorphism `e` of bifunctors with values in `D_qc(X)`. -/
-theorem serreFunctorEquivQc_symm_iso (hY : IsNoetherianSpace hZ Y)
-    (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f)
+theorem serreFunctorEquivQc_symm_iso (hY : IsNoetherianSpace Y)
+    (hX : IsNoetherianSpace X) (hfp : IsProperHom f)
     (𝕊 : (Perf Y).FullSubcategory ≌ (Perf Y).FullSubcategory)
     (e : dualPushQcHom f hf QY QX ≅
       pushQcHom f hf QY ⋙ (Functor.whiskeringLeft _ _ _).obj 𝕊.functor) :

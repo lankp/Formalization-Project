@@ -108,12 +108,14 @@ import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTranspor
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BifunctorTransportRight
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedBelow
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex.Defs
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorProjective
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RestrictScalarsExt
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedSquare
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationHomology
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle.Defs
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleEssImage
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
 import FourierMukai.ForStacks.Algebra.Homology.ProjectiveResolutionAugmentation

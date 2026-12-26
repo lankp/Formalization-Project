@@ -11,6 +11,15 @@ import FourierMukaiExamples.Duality.Compactification
 
 The hypotheses of [GL26, Lemma 8.5] hold for the identity of the space of an affine Noetherian
 scheme and the zero object, and so does its conclusion.
+
+## Main results
+
+* `FourierMukai.Examples.nonVacuity_isIso_reflexMap_and_isDerivedReflexive_upperShriek`:
+  non-vacuity of Lemma 8.5.
+
+## References
+
+* [GL26] Lemma 8.5.
 -/
 
 universe u
@@ -33,8 +42,8 @@ is a proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a Nagata compactification
 `f`-perfect and pseudo-coherent, and the conclusion of
 `Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek` holds. -/
 theorem nonVacuity_isIso_reflexMap_and_isDerivedReflexive_upperShriek
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsNoetherian S] :
-    ∃ (hf : IsNoethSepFpHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)))
+    [IsAffine S] [IsNoetherian S] :
+    ∃ (hf : IsNoethSepFpHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
       (_ : IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
       (c : Duality.Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))),
       RelativelyPerfect.IsRelativelyPerfect (𝟙 (AlgebraicSpace.baseSpace B S hS))
@@ -45,12 +54,12 @@ theorem nonVacuity_isIso_reflexMap_and_isDerivedReflexive_upperShriek
         ((upperShriek
           c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
             (IntegralTransform.structureQcObj (AlgebraicSpace.baseSpace B S hS))).obj) := by
-  obtain ⟨hf, hfp, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS hZ
+  obtain ⟨hf, hfp, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
   have hrp := isRelativelyPerfect_of_isZero (𝟙 (AlgebraicSpace.baseSpace B S hS))
     (isZero_zero (D B S hS (AlgebraicSpace.baseSpace B S hS)))
   have hpc := IsPseudoCoherent_of_isZero (isZero_zero (D B S hS (AlgebraicSpace.baseSpace B S hS)))
   exact ⟨hf, hfp, c, hrp, hpc,
-    (FourierMukai.Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek hZ hf hfp c hrp
+    (FourierMukai.Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek hf hfp c hrp
       hpc).1⟩
 
 end FourierMukai.Examples

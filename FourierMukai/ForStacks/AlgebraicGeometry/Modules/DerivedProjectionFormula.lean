@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransform
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.PullbackTensorSecondVariable
-import FourierMukai.ForStacks.CategoryTheory.Sites.LeftUnitShift
-import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.PullbackPushforwardDerivedTensor
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullback
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQuasiCoherent
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransform
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.PullbackTensorSecondVariable
+public import FourierMukai.ForStacks.CategoryTheory.Sites.LeftUnitShift
+public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.PullbackPushforwardDerivedTensor
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullback
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQuasiCoherent
 
 /-!
 # The projection formula and the transform of a section
@@ -16,8 +18,9 @@ import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ProjectionF
 For a morphism `f : X ⟶ Y` of schemes, the projection formula morphism
 $\mathbf Rf_*E \otimes^{\mathbf L} K \to \mathbf Rf_*(E \otimes^{\mathbf L} \mathbf Lf^*K)$ of
 AxiomMath (Stacks 08EU) as a morphism of functors of `K` that commutes with the shifts.  For
-morphisms `p₁, p₂ : Y ⟶ X` with a common section `s : X ⟶ Y` it identifies the integral transform
-with kernel $\mathbf Rs_*\mathcal O_X$ with the identity.
+morphisms `p₁, p₂ : Y ⟶ X` with a common quasi-compact and quasi-separated section `s : X ⟶ Y` it
+identifies the integral transform with kernel $\mathbf Rs_*\mathcal O_X$ with the identity, on
+complexes with quasi-coherent cohomology.
 
 ## Main definitions
 
@@ -35,6 +38,8 @@ with kernel $\mathbf Rs_*\mathcal O_X$ with the identity.
 
 * [Stacks Project, Tags 079U, 08DW, 08EU, 0FPT](https://stacks.math.columbia.edu)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -119,7 +124,7 @@ instance instCommShiftDerivedTensorUnitHom : NatTrans.CommShift (derivedTensorUn
     (Stacks.SheafOfModules.DerivedMonoidal.canonicalDerivedTensorProduct_commShift₂_eq
       X.toRingedSpace.sheaf)
 
-/-- The cohomology of $\mathcal O_X$ in degree `0` is quasi-coherent. -/
+/-- The cohomology modules of the complex $\mathcal O_X[0]$ are quasi-coherent. -/
 lemma isQuasicoherent_homology_structureSheaf (X : Scheme.{u}) (j : ℤ) :
     ((DerivedCategory.homologyFunctor (Sheaves X) j).obj (structureSheaf X)).IsQuasicoherent :=
   Stacks.AlgebraicGeometry.AffinePushforwardTExactness.isQuasicoherent_homology_singleFunctor_obj

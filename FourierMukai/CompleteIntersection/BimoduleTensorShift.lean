@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.BimoduleTensorComplex
-import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorShift
+module
+
+public import FourierMukai.CompleteIntersection.BimoduleTensorComplex
+public import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorShift
 
 /-!
 # The tensor product over the right action on complexes, and shifts
@@ -17,6 +19,8 @@ functors of the complex `K` of `R ⊗[k] R`-modules, and it commutes with the sh
 
 * `FourierMukai.CompleteIntersection.bimoduleTensorComplexNatIso`: the isomorphism of functors.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

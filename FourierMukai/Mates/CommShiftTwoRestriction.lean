@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
-import Mathlib.CategoryTheory.Center.NegOnePow
-import Mathlib.CategoryTheory.Shift.CommShiftTwo
-import StacksFrontier.CategoryTheory.Shift.DetectingCommShift
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
+public import Mathlib.CategoryTheory.Center.NegOnePow
+public import Mathlib.CategoryTheory.Shift.CommShiftTwo
+public import StacksFrontier.CategoryTheory.Shift.DetectingCommShift
 
 /-!
 # Bifunctors commuting with the shifts, along a fully faithful functor
@@ -19,7 +21,7 @@ variables, with the same sign (`Functor.CommShift₂.ofPostcompInt`).
 
 This is how a `Δ`-functor of two variables restricts to a full triangulated subcategory closed
 under it (Lipman, *Notes on derived functors and Grothendieck duality*, (2.4.3)); it is used for
-`⊗^L` on `D_qc(X)` (`FourierMukai/Mates/DeltaMonoidal.lean`).
+`⊗^L` on `D_qc(X)` (`tensorQcCommShift₂`, `FourierMukai/Mates/Monoidal/Defs.lean`).
 
 ## Main definitions
 
@@ -32,7 +34,7 @@ under it (Lipman, *Notes on derived functors and Grothendieck duality*, (2.4.3))
   sign `(-1) ^ (m * n)`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor Category
 
@@ -45,13 +47,23 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   {G : C ⥤ C ⥤ C} {H : C ⥤ C ⥤ D} [H.CommShift₂Int]
   (e : G ⋙ (whiskeringRight C C D).obj ι ≅ H)
 
-/-- The component `G.obj X ⋙ ι ≅ H.obj X` of `e`. -/
+/-- The component `G.obj X ⋙ ι ≅ H.obj X` of `e`.  An abbreviation that fixes this type, in which
+`Functor.CommShift.ofComp` takes it. -/
 abbrev postcompObjIso (X : C) : G.obj X ⋙ ι ≅ H.obj X := e.app X
 
 /-- The isomorphism `G.flip.obj Y ⋙ ι ≅ H.flip.obj Y` given by the components of `e`. -/
 @[simps!]
 def postcompFlipIso (Y : C) : G.flip.obj Y ⋙ ι ≅ H.flip.obj Y :=
   NatIso.ofComponents (fun X ↦ (e.app X).app Y) fun f ↦ congr_app (e.hom.naturality f) Y
+
+omit [Preadditive D] [∀ n : ℤ, (shiftFunctor D n).Additive] in
+/-- The naturality of the commutation of two shifts, followed by a morphism: Mathlib's
+`CategoryTheory.shiftComm_hom_comp_assoc`, in terms of `CategoryTheory.shiftFunctorComm`. -/
+private lemma shift_map_shiftFunctorComm_hom_app_assoc {A B T : D} (f : A ⟶ B) (n m : ℤ)
+    (g : (B⟦m⟧)⟦n⟧ ⟶ T) :
+    (f⟦n⟧')⟦m⟧' ≫ (shiftFunctorComm D n m).hom.app B ≫ g =
+      (shiftFunctorComm D n m).hom.app A ≫ (f⟦m⟧')⟦n⟧' ≫ g :=
+  (shiftComm_hom_comp_assoc f n m g).symm
 
 /-- **The sign condition reflects along a fully faithful functor**: for `e : G ⋙ ι ≅ H` with `H` a
 `Functor.CommShift₂Int` bifunctor, the commutation isomorphisms of `G.obj X` and `G.flip.obj Y`
@@ -78,10 +90,6 @@ theorem comm_ofPostcomp (X Y : C) (m n : ℤ) :
   have hι (F : D ⥤ D) (k : ℤ) (Z : C) {T : D} (g : F.obj ((ι.obj Z)⟦k⟧) ⟶ T) :
       F.map ((ι.commShiftIso k).inv.app Z) ≫ F.map ((ι.commShiftIso k).hom.app Z) ≫ g = g := by
     rw [← F.map_comp_assoc, Iso.inv_hom_id_app, F.map_id, Category.id_comp]
-  have hnat {A B : D} (f : A ⟶ B) {T : D} (g : _ ⟶ T) :
-      (f⟦n⟧')⟦m⟧' ≫ (shiftFunctorComm D n m).hom.app B ≫ g =
-        (shiftFunctorComm D n m).hom.app A ≫ (f⟦m⟧')⟦n⟧' ≫ g := by
-    simpa using (shiftFunctorComm D n m).hom.naturality_assoc f g
   rw [shiftComm_inv_eq] at h ⊢
   simp only [CategoryTheory.Functor.map_comp, ι.map_shiftFunctorComm_hom_app, h₁, h₂,
     ι.map_shift_map, postcompObjIso, postcompFlipIso_hom_app, postcompFlipIso_inv_app,
@@ -89,7 +97,7 @@ theorem comm_ofPostcomp (X Y : C) (m n : ℤ) :
     CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id, Iso.app_hom, Iso.app_inv,
     CategoryTheory.Functor.comp_obj, Iso.inv_hom_id_app_assoc,
     CategoryTheory.Functor.flip_obj_obj] at h ⊢
-  simp only [hI, hι, reassoc_of% h, hnat,
+  simp only [hI, hι, reassoc_of% h, shift_map_shiftFunctorComm_hom_app_assoc,
     Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.id_comp, Category.comp_id]
 
 /-- **A bifunctor whose composite with a fully faithful shift-compatible functor commutes with

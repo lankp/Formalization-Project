@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Points.PointwiseSup
-import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
-import StacksFrontier.AlgebraicGeometry.Morphisms.Support.AffineFiber
-import StacksFrontier.AlgebraicGeometry.Spaces.Flat.PurityAffineLocalBase
+module
+
+public import FourierMukai.AlgebraicSpace.Points.PointwiseSup
+public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.AffineFiber
+public import StacksFrontier.AlgebraicGeometry.Spaces.Flat.PurityAffineLocalBase
 
 /-!
 # The pointwise supremum on the spectrum of a local ring
@@ -30,7 +32,7 @@ the cohomology at `y` of an object of $D_{\mathrm{qc}}(Y)$ is read on its pullba
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 5.1, proof.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -120,8 +122,9 @@ theorem mem_cohomologyDegrees_iff_pull_fromSpecStalkHom {K : D B S hS Y} (hK : D
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hK) i
 
 include ha hu in
-/-- With `h` as in `mem_cohomologyDegrees_iff_pull_fromSpecStalkHom`, the point `y` is in the
-support of `K` if and only if $\mathbf{L}h^*K \neq 0$, and
+/-- Let `a : U ⟶ Y` be étale, `u` a point of the scheme `U` with image `y`, and `h` the flat
+morphism $\operatorname{Spec}(\mathcal{O}_{U,u}) \to Y$.  For `K` with quasi-coherent cohomology the
+point `y` is in the support of `K` if and only if $\mathbf{L}h^*K \neq 0$, and
 $\operatorname{sup}_y(K) = \operatorname{sup}(\mathbf{L}h^*K)$. -/
 theorem mem_supp_iff_and_supAt_eq_sup_pull_fromSpecStalkHom {K : D B S hS Y} (hK : Dqc Y K) :
     (y ∈ supp Y K ↔ ¬ IsZero ((pull (fromSpecStalkHom a u)).obj K)) ∧

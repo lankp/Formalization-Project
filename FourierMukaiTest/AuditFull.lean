@@ -27,11 +27,11 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.AlgebraicSpace.isZero_homology_pull_of_isFlat
 #print axioms FourierMukai.AlgebraicSpace.coh_homology_pull_of_isFlat
 #print axioms FourierMukai.AlgebraicSpace.dplusCoh_pull_of_isFlat
-#print axioms FourierMukai.AlgebraicSpace.dbCohH_pull_of_isFlat
+#print axioms FourierMukai.AlgebraicSpace.derivedCategoryBBounded_coh_pull_of_isFlat
 #print axioms FourierMukai.AlgebraicSpace.isZero_homology_of_pull_chart
 #print axioms FourierMukai.AlgebraicSpace.coh_homology_of_pull_chart
 #print axioms FourierMukai.AlgebraicSpace.dplusCoh_of_pull_chart
-#print axioms FourierMukai.AlgebraicSpace.dbCohH_of_pull_chart
+#print axioms FourierMukai.AlgebraicSpace.derivedCategoryBBounded_coh_of_pull_chart
 #print axioms FourierMukai.BaseChange.nonempty_adjunction_of_isos
 #print axioms FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel
 #print axioms FourierMukai.BaseChange.rightAdjointKernel_baseChange
@@ -65,14 +65,13 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.AlgebraicSpace.pts_fieldSpace_eq
 #print axioms FourierMukai.AlgebraicSpace.hom_ofHom
 #print axioms FourierMukai.AlgebraicSpace.range_ptsMap
+#print axioms FourierMukai.AlgebraicSpace.ptsMap_ptsMap_fst
 #print axioms FourierMukai.AlgebraicSpace.ptsMap_fieldSpace_surjective
 #print axioms FourierMukai.AlgebraicSpace.ofHom_represents_of_mem_range
 #print axioms FourierMukai.AlgebraicSpace.isQuasiAffineHom_diagonal_overIntegers
 #print axioms FourierMukai.AlgebraicSpace.isQuasiAffineHom_toIntegersSpace_of_isQuasiAffine
 #print axioms FourierMukai.AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine
-#print axioms FourierMukai.AlgebraicSpace.hom_eq_siteMap_comp
-#print axioms FourierMukai.AlgebraicSpace.isFlatHom_siteMap
-#print axioms FourierMukai.AlgebraicSpace.isSurjective_siteMap
+#print axioms FourierMukai.AlgebraicSpace.hom_eq_fieldMap_comp
 #print axioms FourierMukai.AlgebraicSpace.isZero_pull_iff_of_dominates
 #print axioms FourierMukai.AlgebraicSpace.isZero_pull_iff_of_point_eq
 #print axioms FourierMukai.AlgebraicSpace.derivedFibreSupport_eq
@@ -97,8 +96,11 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.RelativelyQuasiPerfect.conservative_of_isZero_of_orthogonal_box
 #print axioms FourierMukai.RelativelyQuasiPerfect.isZero_of_orthogonal_box_unit_iff
 #print axioms FourierMukai.RelativelyQuasiPerfect.exists_isCompactGeneratorQc
+#print axioms FourierMukai.Perfectness.homology_isZero_below_of_isPerfect
+#print axioms FourierMukai.Perfectness.isUnit_representedAffineCommRingCatHom_openSubHom
 #print axioms FourierMukai.Perfectness.isAffineHom_representative
 #print axioms DerivedCategory.exists_iso_biproduct_single_sigma_of_isField
+#print axioms DerivedCategory.isZero_homology_of_forall_hom_single_shift_eq_zero
 #print axioms
   AlgebraicGeometry.Space.exists_iso_biproduct_single_sigma_structureModule_of_isField
 #print axioms
@@ -147,9 +149,6 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms
   FourierMukai.Perfectness.isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace
 #print axioms FourierMukai.Perfectness.isPseudoCoherent_iff_isPseudoCoherent_pull
-#print axioms FourierMukai.Perfectness.hom_eq_of_dominates
-#print axioms FourierMukai.Perfectness.isFlat_domHom
-#print axioms FourierMukai.Perfectness.isSurjective_domHom
 #print axioms FourierMukai.Perfectness.isBounded_pull_iff_of_isFlat_of_isSurjective
 #print axioms FourierMukai.Perfectness.isBounded_pull_iff_of_dominates
 #print axioms FourierMukai.Perfectness.dbCoh_pull_iff_isBounded
@@ -234,7 +233,6 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
   FourierMukai.RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated
 #print axioms FourierMukai.AlgebraicSpace.isPseudoCoherent_of_iso
 #print axioms FourierMukai.BaseChange.DbCohC
-#print axioms FourierMukai.BaseChange.derivedCategoryBBounded_isCoherent_iff
 #print axioms FourierMukai.BaseChange.dbCoh_push_of_isProper
 #print axioms FourierMukai.BaseChange.dbCoh_push_tensorObj_and_tensorPointBounded
 #print axioms FourierMukai.BaseChange.isQuasiPerfect_of_isRelativelyPerfect
@@ -341,7 +339,6 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.Openness.relPerfLocusFst
 #print axioms FourierMukai.Openness.relPerfLocusSnd
 #print axioms FourierMukai.Openness.perfectFibreLocus
-#print axioms FourierMukai.Openness.ptsMap_ptsMap_fst
 #print axioms FourierMukai.Openness.mem_perfectFibreLocus_of_isRelativelyPerfect
 #print axioms FourierMukai.Openness.isRelativelyPerfect_of_forall_mem_perfectFibreLocus
 #print axioms FourierMukai.Openness.isRelativelyPerfect_baseChange_iff
@@ -546,6 +543,7 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.Mates.SepEtale.exists_iso_biprod_pull_push
 #print axioms FourierMukai.Mates.essentialDensity
 #print axioms FourierMukai.Mates.essentiallyDense₀_pull
+#print axioms FourierMukai.AlgebraicSpace.pullQc_obj_obj
 #print axioms FourierMukai.Reflexivity.reflexMap_comp_doubleDualIsoOfIso
 #print axioms FourierMukai.Reflexivity.IsDerivedReflexive.of_iso
 #print axioms FourierMukai.Reflexivity.isDerivedReflexive_yonedaSpace_iff
@@ -560,6 +558,7 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.Reflexivity.qcReflexMap_comp
 #print axioms FourierMukai.Reflexivity.isIso_qcReflexMap_iff
 #print axioms FourierMukai.Mates.braiding_symmetricD
+#print axioms FourierMukai.Mates.braiding_symmetricDqc
 #print axioms FourierMukai.Mates.pullBraided
 #print axioms FourierMukai.Mates.pullQcBraided
 #print axioms FourierMukai.Mates.pullQcBraided_toMonoidal
@@ -733,7 +732,7 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.IntegralTransform.commShift_transformOverMapQc
 #print axioms FourierMukai.Examples.Elliptic.map_tensorRightUnitor_inv
 #print axioms FourierMukai.BaseChange.theta_pullPushData_app_eq_baseChangeMap
-#print axioms FourierMukai.Examples.Elliptic.map_tensorUnitRightIso_comp_sectionEval
+#print axioms FourierMukai.Examples.Elliptic.map_tensorRightUnitor_inv_comp_sectionEval
 #print axioms FourierMukai.Examples.Elliptic.squareBaseChange_eq
 #print axioms FourierMukai.Examples.Elliptic.theta_comp_whiskerLeft_unit
 #print axioms FourierMukai.Examples.Elliptic.squareBaseChange_comp_sectionEval
@@ -805,15 +804,23 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.AlgebraicSpace.dqcZ_compactlyGenerated
 #print axioms FourierMukai.AlgebraicSpace.nonVacuity_affine_univ
 #print axioms CategoryTheory.Equivalence.isCompactObject_functor_obj_iff
+#print axioms
+    CategoryTheory.Equivalence.triangEnvelope_singleton_functor_obj_eq_isCompactObject_iff
 #print axioms FourierMukai.AlgebraicSpace.isCompactObject_iff_perfectSupported
 #print axioms FourierMukai.AlgebraicSpace.quasiCoherentSupported_compactlyGenerated
-#print axioms FourierMukai.AlgebraicSpace.quasiCoherent_compactlyGenerated
 #print axioms FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalence
-#print axioms FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalenceFunctorCompιZIso
+#print axioms FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalenceFunctorCompιIso
 #print axioms
     FourierMukai.AlgebraicSpace.isPerfect_quasiCoherentSupportedEquivalence_functor_obj_iff
 #print axioms
     FourierMukai.AlgebraicSpace.isCompactObject_quasiCoherentSupportedEquivalence_functor_obj_iff
+#print axioms FourierMukai.AlgebraicSpace.isTriangulated_quasiCoherentSupportedEquivalence
+#print axioms
+    FourierMukai.AlgebraicSpace.isZeroDetecting_quasiCoherentSupportedEquivalence_functor_obj_iff
+open FourierMukai.AlgebraicSpace in
+#print axioms
+    triangEnvelope_quasiCoherentSupportedEquivalence_functor_obj_eq_isCompactObject_iff
+#print axioms FourierMukai.AlgebraicSpace.derivedQuasiCoherent_compactlyGenerated
 #print axioms FourierMukai.BaseChange.tensorPullPushData
 #print axioms FourierMukai.BaseChange.theta_app_eq_baseChangeMap
 #print axioms FourierMukai.BaseChange.flatBaseChangeRightQc_of_isFlat
@@ -866,7 +873,7 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.WeakApproximability.standardTStructure_ge_iff
 #print axioms FourierMukai.WeakApproximability.minusC
 #print axioms FourierMukai.WeakApproximability.boundedC
-#print axioms FourierMukai.WeakApproximability.isZero_homology_obj₃_of_epi_of_mono
+#print axioms FourierMukai.WeakApproximability.standardTStructure_le_neg_of_distinguished
 #print axioms FourierMukai.WeakApproximability.isPseudoCoherentComplexFrom_of_le
 #print axioms FourierMukai.WeakApproximability.isPseudoCoherentFrom_of_le
 #print axioms FourierMukai.WeakApproximability.standardMinusC_of_isCompactObject
@@ -1022,8 +1029,8 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.Mates.Delta.commShift_compComparison
 #print axioms FourierMukai.Mates.Delta.commShift_compTwoIso
 #print axioms FourierMukai.Mates.Delta.commShift_compIso
-#print axioms FourierMukai.Mates.Delta.commShift_canon_iso
-#print axioms FourierMukai.Mates.Delta.commShift_canon_idIso
+#print axioms FourierMukai.Mates.Delta.commShift_canonical_iso
+#print axioms FourierMukai.Mates.Delta.commShift_canonical_idIso
 #print axioms FourierMukai.Mates.delta_pullComp
 #print axioms FourierMukai.Mates.delta_pullId
 #print axioms FourierMukai.Mates.delta_pushComp
@@ -1110,7 +1117,7 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.Duality.dplusCoh_upperShriek_obj_of_isAffine
 #print axioms FourierMukai.Duality.dplusCoh_upperShriek_obj
 #print axioms FourierMukai.RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom
-#print axioms FourierMukai.Reflexivity.homEquivUpperTimesShift
+#print axioms FourierMukai.RelativelyQuasiPerfect.homEquivUpperTimesShift
 #print axioms FourierMukai.Reflexivity.exists_isLE_upperTimes_obj
 #print axioms FourierMukai.Reflexivity.dbCoh_upperShriek_structureQcObj_of_isFlatHom
 #print axioms FourierMukai.Equivalence.mateUnitCounitSquares_alphaQc
@@ -1318,3 +1325,10 @@ open FourierMukai.BaseChange in
 -- The shifts of the derived pushforward, and the Noetherian schemes of the site
 -- (`FourierMukai/AlgebraicSpace/{PushforwardShift,Noetherian}.lean`)
 #print axioms FourierMukai.AlgebraicSpace.push_isTriangulated
+
+-- Étale charts at points and derived fibres along maps to fields
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/EtaleChartsAtPoints.lean`,
+-- `FourierMukai/ForStacks/Homology/Tor/DerivedFibreKernel.lean`)
+#print axioms AlgebraicGeometry.Space.exists_affine_etale_charts_over
+#print axioms
+  CochainComplex.DerivedExtensionScalars.isZero_homology_totalDerivedExtensionScalars_iff_of_ker_eq

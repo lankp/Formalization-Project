@@ -3,58 +3,59 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
-import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-import FourierMukai.RelativelyPerfect.Bounded
-import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
+module
+
+public import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
+public import FourierMukai.BaseChange.Properness.PreservesPerfect
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+public import FourierMukai.RelativelyPerfect.Bounded
+public import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
 
 /-!
 # `D^b_coh` on Noetherian algebraic spaces: proper `Rf_*`, supports (GL26 Lemma 6.12)
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §6
-(`sec:properness`), over algebraic spaces.  `D^b_coh(X)` is `Spaces.DbCoh X`, the bounded
-pseudo-coherent objects of `D_qc(X)` (GL26 §2.2).
+(`sec:properness`), over algebraic spaces.  `D^b_coh(X)` is `DbCoh X`, the bounded
+pseudo-coherent objects of `D_qc(X)` (GL26 §2.2).  The case without supports,
+`dbCoh_push_of_isProper` (Stacks 08GK), is in
+`FourierMukai/BaseChange/Properness/PreservesPerfect.lean`.
 
-## Results
+## Main results
 
-* `dbCoh_iff_of_isNoetherian`: on a Noetherian `X`, `D^b_coh(X)` is the bounded objects of
-  `D(𝒪_X)` with coherent cohomology sheaves, AxiomMath's `derivedCategoryBBounded isCoherent`
-  (Stacks 08IK).
-* `BaseChange.dbCoh_push_of_isProper`: for `f : Y ⟶ X` proper with `X` Noetherian,
-  `Rf_* D^b_coh(Y) ⊆ D^b_coh(X)` (Stacks 08GK; the support of a coherent module on `Y` is proper
-  over `X` because `f` is).
 * **Lemma 6.12** (`lem:pushforward_coherent_support_is_image`), `dbCohSupported_push_of_isProper`:
   for `f : Y ⟶ X` proper with `X` Noetherian and `Z ⊆ |Y|` closed,
   `Rf_* D^b_{coh,Z}(Y) ⊆ D^b_{coh,f(Z)}(X)`.
-* `isProperHom_fst`, `isProperHom_snd`, `isNoetherianSpace_of_isProperHom`: permanence.
+* `isProperHom_fst`, `isProperHom_snd`, `isNoetherianSpace_of_isProperHom`: permanence;
+  `isClosedMap_ptsMap_of_isProperHom`: a proper morphism is closed on points.
 
-## Rendering
+## Implementation notes
+
+### Formal statements
 
 * `D^b_{coh,Z}(X)` is `DbCohSupported X Z`: `D^b_coh(X)` with `Supp(E) ⊆ Z` (`AlgebraicSpace.supp`,
   GL26 §2.2 `sec:preliminaries_stacks_support`).
 * In `dbCohSupported_push_of_isProper`, `Y` Noetherian is not assumed: it follows from `X`
   Noetherian and `f` proper (`isNoetherianSpace_of_isProperHom`).
 
-## Implementation notes
-
 The proofs use AxiomMath's `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian`,
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward`,
-`AlgebraicGeometry.Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`
-(Stacks 08GK), `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`,
-`AlgebraicGeometry.Space.isFiniteTypeOnSite_of_isCoherentOnSite` and
+`AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward` and
 `AlgebraicGeometry.Space.isNoetherian_of_isProper`.  Stability of properness under base change
 (Stacks 04WP) and "universally closed ⇒ closed" are AxiomMath's `isProper_isStableUnderBaseChange`
 and `isClosedMap_pointsMap_of_pullback_fst_id`.
+
+## References
+
+* [GL26] Lemma 6.12.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 04WP, 08FA, 08GK, 08IK, 0AFJ.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
@@ -91,9 +92,9 @@ theorem isProperHom_snd (hf₁ : IsProperHom f₁) : IsProperHom (pullback.snd f
 
 /-- An algebraic space proper over a Noetherian algebraic space is Noetherian. -/
 theorem isNoetherianSpace_of_isProperHom
-    (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) : IsNoetherianSpace hZ Y :=
-  AlgebraicGeometry.Space.isNoetherian_of_isProper hZ Y.2 X.2 hX f.hom hf
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) : IsNoetherianSpace Y :=
+  AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal Y.2 X.2 hX f.hom hf
 
 /-- A proper morphism of algebraic spaces is closed on points (it is universally closed;
 AxiomMath's `isClosedMap_pointsMap_of_pullback_fst_id`). -/
@@ -103,36 +104,6 @@ theorem isClosedMap_ptsMap_of_isProperHom {Y X : AlgebraicSpaces B S hS} (f : Y 
 
 end Permanence
 
-/-! ### `D^b_coh` on a Noetherian space -/
-
-/-- AxiomMath's `D^b_Coh(𝒪_X)`: the bounded objects of `D(𝒪_X)` all of whose cohomology sheaves
-are coherent (`derivedCategoryBBounded isCoherent`, the form in which Stacks 08GK is stated).
-On a Noetherian space it is `DbCoh X` (`dbCoh_iff_of_isNoetherian`). -/
-abbrev DbCohAx (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2)
-
-section Noetherian
-
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
-
-include hX in
-/-- **Stacks 08IK**: on a Noetherian algebraic space, `D^b_coh(X)` (bounded pseudo-coherent
-objects of `D_qc(X)`) is the bounded objects of `D(𝒪_X)` with coherent cohomology sheaves. -/
-theorem dbCoh_iff_of_isNoetherian (E : D B S hS X) : DbCoh X E ↔ DbCohAx X E := by
-  constructor
-  · rintro ⟨⟨hb, hq⟩, hpc⟩
-    exact ⟨hb, fun n =>
-      { toIsQuasicoherentOnSite := hq n
-        toIsCoherentOnSite := (((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S
-          hS) X.1 X.2 hZ hX E hq).1 hpc).2 n }⟩
-  · rintro ⟨hb, hc⟩
-    have hq : Dqc X E := fun n => (hc n).toIsQuasicoherentOnSite
-    exact ⟨⟨hb, hq⟩, ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2
-      hZ hX E hq).2 ⟨hb.2, fun n => (hc n).toIsCoherentOnSite⟩⟩
-
-end Noetherian
-
 /-! ### Proper pushforward -/
 
 section Push
@@ -141,9 +112,7 @@ attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjec
 attribute [local instance] isGrothendieckAbelian_modules
 attribute [local instance 5000] modulePushforward_additive
 
-variable
-  (hZ : B.Contains (⊤_ Scheme.{u}))
-  {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X)
+variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace X)
   (hf : IsProperHom f)
 
 include hX hf in
@@ -167,7 +136,7 @@ theorem dbCohSupported_push_of_isProper
     {Z : Set (Pts Y)} (hZc : IsClosed Z)
     {E : D B S hS Y} (hE : DbCohSupported Y Z E) :
     DbCohSupported X (ptsMap f '' Z) ((push f).obj E) := by
-  refine ⟨dbCoh_push_of_isProper hZ f hX hf hE.1, ?_⟩
+  refine ⟨dbCoh_push_of_isProper f hX hf hE.1, ?_⟩
   have hT : IsClosed (ptsMap f '' Z) := isClosedMap_ptsMap_of_isProperHom f hf Z hZc
   refine (AlgebraicSpace.cohomologySupportedOn_iff_supp_subset X _ _).1
     (AlgebraicSpace.push_mem_dqc_supportedOn f (IntegralTransform.isQuasiCompact_of_isProper hf)

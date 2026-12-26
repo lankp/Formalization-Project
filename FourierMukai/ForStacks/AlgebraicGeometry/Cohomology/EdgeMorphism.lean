@@ -3,16 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedPlusAdditive
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedGlobalSectionsToSpecGamma
-import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.HypercohomologyEdge
-import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToVanishing
-import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
-import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
-import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
-import StacksFrontier.AlgebraicGeometry.Duality.AffineVanishing.UpperBounds
-import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.HomologyComparisonCriteria
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedCategory.UnderlyingAbelianSheafRightDerived
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedPlusAdditive
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedGlobalSectionsToSpecGamma
+public import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.HypercohomologyEdge
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowNaturalTransformations
+public import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToVanishing
+public import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
+public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
+public import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
+public import StacksFrontier.AlgebraicGeometry.Duality.AffineVanishing.UpperBounds
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.HomologyComparisonCriteria
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedCategory.UnderlyingAbelianSheafRightDerived
 
 /-!
 # The edge morphism of the hypercohomology of a scheme
@@ -34,8 +38,8 @@ hypercohomology spectral sequence of $K$ has only its column $p = 0$ non-zero.
 * `AlgebraicGeometry.isIso_homologyComparison_of_isIso_homologyRightDerivedGlobalSectionsEdge`: the
   edge morphism at a K-injective complex, on cocycles of global sections.
 * `AlgebraicGeometry.isIso_homologyRightDerivedGlobalSectionsEdge_app`: the edge morphism is an
-  isomorphism when $K$ has quasi-coherent cohomology and $H^p(X, \mathcal{H}^q(K)) = 0$ for all
-  $q$ and all $p > 0$.
+  isomorphism when $X$ is quasi-compact and quasi-separated, $K$ has quasi-coherent cohomology and
+  $H^p(X, \mathcal{H}^q(K)) = 0$ for all $q$ and all $p > 0$.
 
 ## Implementation notes
 
@@ -58,6 +62,8 @@ $R\Gamma(X, \tau_{\le n - 1} K)$.
 
 scheme, hypercohomology, spectral sequence, edge morphism
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite TopologicalSpace
 open Stacks.Cohomology.HypercohomologyEdge.HomologyComparison Stacks.Cohomology.FilteredComplex
@@ -124,10 +130,10 @@ variable [CompactSpace X] [QuasiSeparatedSpace X] (K : DerivedCategory X.Modules
     ((DerivedCategory.homologyFunctor X.Modules q).obj K)))
 
 include hα hK hz in
-/-- Let $X$ be a quasi-compact and quasi-separated scheme and $K \in D(X)$ with quasi-coherent
-cohomology sheaves in degrees $\le n$.  If $H^p(X, \mathcal{H}^q(K)) = 0$ for all $q$ and all
-$p > 0$, then $H^m(R\Gamma(X, K)) = 0$ for $m > n$: in total degree $m$ every term
-$E_2^{p,q} \cong H^p(X, \mathcal{H}^q(K))$ of the hypercohomology spectral sequence vanishes. -/
+/-- Let $X$ be a quasi-compact and quasi-separated scheme and $K \in D(X)$ whose cohomology sheaves
+are quasi-coherent and vanish in degrees $> n$.  If $H^p(X, \mathcal{H}^q(K)) = 0$ for all $q$ and
+all $p > 0$, then $H^m(R\Gamma(X, K)) = 0$ for $m > n$: in total degree $m$ every term $E_2^{p,q}
+\cong H^p(X, \mathcal{H}^q(K))$ of the hypercohomology spectral sequence vanishes. -/
 theorem isZero_homology_rightDerivedGlobalSections_of_isLE (n m : ℤ) [K.IsLE n] (hnm : n < m) :
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, ⊤)) m).obj (RΓ.obj K)) := by
   let T := (hypercohomologySpectralSequence X.toRingedSpace K).truncation
@@ -160,15 +166,10 @@ theorem isIso_homologyRightDerivedGlobalSectionsEdge_app (n : ℤ) :
   have hY' : Y.IsLE (n - 1) := ⟨hY⟩
   have hZ' : Z.IsGE n := ⟨hZ⟩
   have iso (q : ℤ) (hq : q < n) : Nonempty ((DerivedCategory.homologyFunctor X.Modules q).obj Y ≅
-      (DerivedCategory.homologyFunctor X.Modules q).obj K) := by
-    have : Mono ((DerivedCategory.homologyFunctor X.Modules q).map f) :=
-      (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff _ hT (q - 1) q (by lia)).2
-        ((Z.isZero_of_isGE n (q - 1) (by lia)).eq_of_src _ _)
-    have : Epi ((DerivedCategory.homologyFunctor X.Modules q).map f) :=
-      (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff _ hT q).2
-        ((Z.isZero_of_isGE n q hq).eq_of_tgt _ _)
-    have := isIso_of_mono_of_epi ((DerivedCategory.homologyFunctor X.Modules q).map f)
-    exact ⟨asIso ((DerivedCategory.homologyFunctor X.Modules q).map f)⟩
+      (DerivedCategory.homologyFunctor X.Modules q).obj K) :=
+    have : IsIso ((DerivedCategory.homologyFunctor X.Modules q).map f) :=
+      DerivedCategory.isIso_homologyMap_mor₁_of_isGE₃ _ hT q n hZ' hq
+    ⟨asIso ((DerivedCategory.homologyFunctor X.Modules q).map f)⟩
   have hYq (q : ℤ) : ((DerivedCategory.homologyFunctor X.Modules q).obj Y).IsQuasicoherent := by
     rcases lt_or_ge q n with hq | hq
     · obtain ⟨e⟩ := iso q hq

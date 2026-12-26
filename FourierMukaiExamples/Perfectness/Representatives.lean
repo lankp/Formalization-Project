@@ -11,6 +11,16 @@ import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackT
 
 The hypotheses of [GL26, Lemma 3.1] hold over the spectrum of a field, and those of
 [GL26, Lemma 3.3] for the zero object.
+
+## Main results
+
+* `FourierMukai.Examples.dbqc_push_representative_nonVacuity`: non-vacuity of Lemma 3.1.
+* `FourierMukai.Examples.dbqc_pull_representative_of_dbqc_tensorObj_push_nonVacuity`: non-vacuity
+  of Lemma 3.3.
+
+## References
+
+* [GL26] Lemmas 3.1 and 3.3.
 -/
 
 universe u
@@ -32,13 +42,13 @@ and quasi-separated, it has a representative, and `0 ∈ D^b_qc(Spec k)`; so all
 `dbqc_push_representative` hold at once. -/
 theorem dbqc_push_representative_nonVacuity (k : Type u) [Field k] (B : BigFppfSite.{u})
     (hk : B.Contains (Spec (.of k)))
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
+    :
     IsQuasiCompactSpace B _ hk (AlgebraicSpace.baseSpace B _ hk).1 ∧
-      IsAbsolutelyQuasiSeparated B _ hk hZ (AlgebraicSpace.baseSpace B _ hk).1 ∧
+      IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B _ hk) ∧
       Nonempty (Representative (AlgebraicSpace.baseSpace B _ hk)) ∧
       ∀ x : Representative (AlgebraicSpace.baseSpace B _ hk), Dbqc x.space 0 :=
-  ⟨(baseSpace_qcqs hZ).1, (baseSpace_qcqs hZ).2, ⟨baseRepresentative k B hk⟩,
-    fun _ => Dbqc_of_isZero (isZero_zero _)⟩
+  ⟨baseSpace_qcqs.1, baseSpace_qcqs.2, ⟨baseRepresentative k B hk⟩,
+    fun _ ↦ Dbqc_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 3.3, non-vacuity**: for every representative `x` of a point of `X`, the zero object
 satisfies the hypotheses of `dbqc_pull_representative_of_dbqc_tensorObj_push` (`0 ∈ D_qc(X)` and

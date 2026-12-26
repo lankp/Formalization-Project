@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.RelativeTorAmplitudeQuasicoherentTests
-import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.TensorPullbackBounded
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.RelativeTorAmplitudeQuasicoherentTests
+public import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.TensorPullbackBounded
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Relative perfectness and finite Tor dimension for schemes
@@ -29,7 +31,7 @@ over `f⁻¹𝒪_X`.
 * [Stacks Project, Tag 09U9](https://stacks.math.columbia.edu/tag/09U9)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry DerivedCategoryB
 

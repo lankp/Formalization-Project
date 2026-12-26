@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposUnitStructureMap
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentStructureSheaf
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullback
+module
+
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposUnitStructureMap
+public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentStructureSheaf
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullback
 
 /-!
 # The structure sheaf, the kernel of the identity functor and the ideal sheaf of the diagonal
@@ -23,7 +25,6 @@ kernels.  It holds definitions only; their API is in
 `FourierMukai/IntegralTransform/Kernels/Basic.lean`,
 `FourierMukai/IntegralTransform/Kernels/Diagonal.lean`,
 `FourierMukai/IntegralTransform/Kernels/Convolution.lean`,
-`FourierMukai/IntegralTransform/Kernels/Defs.lean`,
 `FourierMukai/Examples/EllipticFibration/StructureCone.lean` and
 `FourierMukai/Examples/EllipticFibration/IdealSheaf.lean`, which import this file.
 
@@ -54,7 +55,7 @@ it.
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -77,7 +78,8 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- **`𝒪_X ∈ D(𝒪_X)`**: the structure sheaf of the small étale site of `X`, in degree zero.  It is
 AxiomMath's `AlgebraicGeometry.Space.structureDerived X` in the spelling of the small étale site
-(`structureObj_eq_structureDerived`). -/
+(`structureObj_eq_structureDerived`).  An abbreviation, so that a morphism induced by an isomorphism
+of modules is an isomorphism. -/
 abbrev structureObj : D B S hS X :=
   (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj
   (SheafOfModules.unit _)
@@ -88,7 +90,8 @@ section Diagonal
 
 variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
-/-- **The kernel `RΔ_*𝒪_Y ∈ D(Y ×_S Y)`** (GL26 Lemma 2.25), `Δ = pullback.diagonal f`. -/
+/-- **The kernel `RΔ_*𝒪_Y ∈ D(Y ×_S Y)`** (GL26 Lemma 2.25), `Δ = pullback.diagonal f`.  An
+abbreviation, so that the statements on direct images $Rf_*$ (`push`) apply to it as they stand. -/
 abbrev diagKernel : D B S hS (pullback f f) :=
   (push (pullback.diagonal f)).obj (structureObj Y)
 
@@ -177,14 +180,15 @@ section StructureMap
 
 variable {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
 
-
-/-- `Lg^*𝒪_Y ≅ 𝒪_X`: AxiomMath's `smallEtaleDerivedModulePullbackUnitIso`. -/
+/-- `Lg^*𝒪_Y ≅ 𝒪_X`: AxiomMath's `smallEtaleDerivedModulePullbackUnitIso`.  An abbreviation: it is
+the notation of the statements for AxiomMath's isomorphism. -/
 abbrev pullStructureIso : (pull g).obj (structureObj Y) ≅ structureObj X :=
   smallEtaleDerivedModulePullbackUnitIso g
 
 /-- **The unit `𝒪_Y ⟶ Rg_*𝒪_X`**: the unit of `Lg^* ⊣ Rg_*` at `𝒪_Y`, followed by `Rg_*` of
 `Lg^*𝒪_Y ≅ 𝒪_X`.  For `g` the diagonal of `f`, this is the unit
-`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` (Lemma 11.1). -/
+`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` of
+[GL26, Lemma 11.1 (`lem:ideal_sheaf_relatively_perfect`)]. -/
 def structureUnit : structureObj Y ⟶ (push g).obj (structureObj X) :=
   (pullPushAdj g).unit.app (structureObj Y) ≫ (push g).map (pullStructureIso g).hom
 

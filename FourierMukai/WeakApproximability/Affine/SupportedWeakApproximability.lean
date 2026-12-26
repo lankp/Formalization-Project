@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
-import FourierMukai.WeakApproximability.Affine.SupportedApproximation
-import Mathlib.RingTheory.MvPolynomial.Basic
+module
+
+public import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
+public import FourierMukai.WeakApproximability.Affine.SupportedApproximation
+public import Mathlib.RingTheory.MvPolynomial.Basic
 
 /-!
 # Weak approximability of the derived category with supports of a ring
@@ -33,7 +35,7 @@ spaces is `FourierMukai.WeakApproximability.satisfiesWA_of_qcqs`.
 * [LP26, Corollary 1.2, Definition 2.1]
 -/
 
-@[expose] public section
+public section
 
 namespace FourierMukai.WeakApproximability.Affine
 

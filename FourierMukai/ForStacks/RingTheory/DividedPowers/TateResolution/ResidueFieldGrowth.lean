@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Algebra.MvPolynomial.LocalRing
-import FourierMukai.ForMathlib.Order.PolynomialGrowthWeight
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologyBounded
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
-import StacksFrontier.RingTheory.DividedPowers.TateResolution.TorComputation
+module
+
+public import FourierMukai.ForMathlib.Algebra.MvPolynomial.LocalRing
+public import FourierMukai.ForMathlib.Order.PolynomialGrowthWeight
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.StageHomologyBounded
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
+public import StacksFrontier.RingTheory.DividedPowers.TateResolution.TorComputation
 
 /-!
 # The Betti numbers of the residue field and the variables of a minimal Tate resolution
@@ -38,6 +40,8 @@ the Betti numbers of `k` have polynomial growth.
 
 Tate resolution, Betti number, polynomial growth, complete intersection
 -/
+
+public section
 
 universe u v w
 open IsLocalRing
@@ -101,7 +105,7 @@ theorem finite_variable_of_finite_even [IsLocalRing P] [IsNoetherianRing P] (d :
   have hle (i : G.Variable) : G.varDegree i ≤ B + 1 := by
     rcases Nat.even_or_odd (G.varDegree i) with he | ho
     · exact (hB i he).trans (Nat.le_succ B)
-    · by_contra! hlt
+    · by_contra hlt
       obtain ⟨i', he, hi, -⟩ := G.exists_even_varDegree_of_odd d hexact hJ
         (G.d_mem_idealSubmodule_of_variableCoeffs_mem d hexact hJ hmin) hfin i ho (by lia)
       have := hB i' he
@@ -154,7 +158,8 @@ theorem boundaryIdeal_eq_maximalIdeal :
   · exact fun hp ↦ T.exact_zero _ (T.polynomial.coefficient_mem p) ((haug p).trans hp)
 
 variable {T} in
-/-- Minimality of the Γ-indecomposables, with the coefficients in the maximal ideal. -/
+/-- If the differential of the complex of Γ-indecomposables vanishes over the residue field, then
+the coefficients of the variables in $\partial x_j$ lie in the maximal ideal. -/
 theorem variableCoeffs_mem_maximalIdeal
     (hmin : ∀ i j, φ (T.polynomial.variableCoeffs
       (T.differential (T.polynomial.generator j)) i) = 0) (i j) :

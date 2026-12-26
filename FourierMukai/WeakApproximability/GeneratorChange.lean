@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.PreferredEquivalence.PreferredClass
-import FourierMukai.WeakApproximability.AisleLiftVanishing
-import FourierMukai.WeakApproximability.Bounds
-import FourierMukai.WeakApproximability.Closure
-import FourierMukai.WeakApproximability.CompactAb
-import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
-import FourierMukai.WeakApproximability.GluedNormalization
-import FourierMukai.WeakApproximability.Shift
-import FourierMukai.WeakApproximability.TStructureEquivalence
-import FourierMukai.WeakApproximability.ZeroDetectingGenerator
+module
+
+public import FourierMukai.PreferredEquivalence.PreferredClass
+public import FourierMukai.WeakApproximability.AisleLiftVanishing
+public import FourierMukai.WeakApproximability.Bounds
+public import FourierMukai.WeakApproximability.Closure
+public import FourierMukai.WeakApproximability.CompactAb
+public import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
+public import FourierMukai.WeakApproximability.GluedNormalization
+public import FourierMukai.WeakApproximability.Shift
+public import FourierMukai.WeakApproximability.TStructureEquivalence
+public import FourierMukai.WeakApproximability.ZeroDetectingGenerator
 
 /-!
 # Changing the generator and the `t`-structure of weak approximation data
@@ -29,7 +31,7 @@ the compactly generated `t`-structure (`exists_weakApproximationData_at_compactl
 
 That two compact generators lie in each other's thick closures is Stacks 09SR, a theorem of
 AxiomMath; with it, the two changes give
-[Burke/Neeman/Pauwels:2023, Lemma 3.7]
+[BNP23, Lemma 3.7]
 (`FourierMukai.WeakApproximability.exists_weakApproximationData_of_generator`,
 `FourierMukai/WeakApproximability/Gluing.lean`).
 
@@ -51,8 +53,10 @@ AxiomMath; with it, the two changes give
 
 ## References
 
-* [Burke/Neeman/Pauwels:2023] J. Burke, A. Neeman, B. Pauwels, *Gluing approximable
+* [BNP23] J. Burke, A. Neeman, B. Pauwels, *Gluing approximable
   triangulated categories*, Forum Math. Sigma (2023), Lemma 3.7.
+* [Nee26] A. Neeman, *Triangulated categories with a single compact generator, and two Brown
+  representability theorems*, Invent. Math. (2026).
 * A. Neeman, *Bounded t-structures on the category of perfect complexes*, Acta Math. 233 (2024),
   Definition 2.9 and Corollary 2.8.
 * Stacks Project, Tag 09SR.
@@ -79,12 +83,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 /-! ### The bounded coproduct envelope `⋃ₙ ⟨H⟩^[-n,n]` -/
 
 /-- Objects lying in some symmetric coproduct envelope `⟨H⟩^[-n,n]`. -/
-def BoundedEnvelope (H : C) : ObjectProperty C := fun X =>
+def BoundedEnvelope (H : C) : ObjectProperty C := fun X ↦
   ∃ n : ℤ, 0 ≤ n ∧ envelope.{v} H (-n) n X
-
-lemma self_mem_envelope_zero (H : C) : envelope.{v} H 0 0 H :=
-  shiftInterval_le_envelope H 0 0 H
-    ⟨0, le_rfl, le_rfl, ⟨by simpa using (shiftFunctorZero C ℤ).symm.app H⟩⟩
 
 lemma zero_mem_envelope_zero (H : C) : envelope.{v} H 0 0 (0 : C) := by
   refine ⟨H⟦-(0 : ℤ)⟧,
@@ -101,8 +101,8 @@ instance (H : C) : (BoundedEnvelope H).IsStableUnderShift ℤ where
     rw [ObjectProperty.prop_shift_iff]
     refine ⟨n + |a|, by positivity, ?_⟩
     have h := map_shift_envelope H (-n) n a hX
-    exact envelope_mono H (by have := le_abs_self a; omega)
-      (by have := neg_abs_le a; omega) _ h
+    exact envelope_mono H (by have := le_abs_self a; lia)
+      (by have := neg_abs_le a; lia) _ h
 
 instance (H : C) : (BoundedEnvelope H).IsStableUnderRetracts where
   of_retract := by
@@ -120,8 +120,8 @@ instance (H : C) : (BoundedEnvelope H).IsTriangulatedClosed₂ := by
   have := envelope_isTriangulatedClosed₂ H (-n) n
   refine ⟨n, le_trans hn₁ (le_max_left _ _), ?_⟩
   exact ObjectProperty.ext_of_isTriangulatedClosed₂ _ T hT
-    (envelope_mono H (by have := le_max_left n₁ n₃; omega) (le_max_left _ _) _ h₁)
-    (envelope_mono H (by have := le_max_right n₁ n₃; omega) (le_max_right _ _) _ h₃)
+    (envelope_mono H (by have := le_max_left n₁ n₃; lia) (le_max_left _ _) _ h₁)
+    (envelope_mono H (by have := le_max_right n₁ n₃; lia) (le_max_right _ _) _ h₃)
 
 instance (H : C) : (BoundedEnvelope H).IsTriangulated where
 
@@ -137,45 +137,40 @@ theorem envelope_le_envelope_of_mem [HasCoproducts.{v} C] {G H : C} {n : ℤ}
     (hG : envelope.{v} H (-n) n G) (a b : ℤ) :
     envelope.{v} G a b ≤ envelope.{v} H (a - n) (b + n) := by
   have : ∀ J : Type v, (envelope.{v} H (a - n) (b + n)).IsClosedUnderColimitsOfShape
-      (Discrete J) := fun J => envelope_isClosedUnderColimitsOfShape_discrete H (a - n) (b + n) J
+      (Discrete J) := fun J ↦ envelope_isClosedUnderColimitsOfShape_discrete H (a - n) (b + n) J
   have := envelope_isTriangulatedClosed₂ H (a - n) (b + n)
   have := envelope_isStableUnderRetracts H (a - n) (b + n)
   apply envelope_le_of_shiftInterval_le
   rintro X ⟨k, hak, hkb, ⟨e⟩⟩
   have h := map_shift_envelope H (-n) n (-k) hG
   exact (envelope.{v} H (a - n) (b + n)).prop_of_iso e.symm
-    (envelope_mono H (by omega) (by omega) _ h)
+    (envelope_mono H (by lia) (by lia) _ h)
 
 /-! ### Eventual Hom vanishing into a `t`-structure -/
 
 /-- Objects all of whose maps into `t^{≤ -N}` vanish, for some `N`. -/
-def HomVanishesBelow (t : TStructure C) : ObjectProperty C := fun X =>
+def HomVanishesBelow (t : TStructure C) : ObjectProperty C := fun X ↦
   ∃ N : ℤ, ∀ ⦃Y : C⦄, t.le (-N) Y → ∀ f : X ⟶ Y, f = 0
 
 instance (t : TStructure C) : (HomVanishesBelow t).ContainsZero :=
-  ⟨⟨0, isZero_zero C, 0, fun _ _ _ => (isZero_zero C).eq_of_src _ _⟩⟩
+  ⟨⟨0, isZero_zero C, 0, fun _ _ _ ↦ (isZero_zero C).eq_of_src _ _⟩⟩
 
 instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderShift ℤ where
   isStableUnderShiftBy a := ObjectProperty.IsStableUnderShiftBy.mk <| by
     intro X hX
     obtain ⟨N, hN⟩ := hX
     rw [ObjectProperty.prop_shift_iff]
-    refine ⟨N + |a|, fun Y hY f => ?_⟩
+    refine ⟨N + |a|, fun Y hY f ↦ ?_⟩
     have hY' : t.le (-N) (Y⟦-a⟧) := by
       have h := t.le_shift (-(N + |a|)) (-a) (-(N + |a|) + a) (by ring) Y hY
-      exact t.le_monotone (by have := le_abs_self a; omega) _ h
-    have h0 := hN hY' ((shiftShiftNeg X a).inv ≫ f⟦-a⟧')
-    have h1 : f⟦-a⟧' = 0 := by
-      rw [← cancel_epi (shiftShiftNeg X a).inv, comp_zero]
-      exact h0
-    apply (shiftFunctor C (-a)).map_injective
-    rw [h1, Functor.map_zero]
+      exact t.le_monotone (by have := le_abs_self a; lia) _ h
+    exact (homZeroLeft_shift_iff _ _ _).2 (hN hY') f
 
 instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderRetracts where
   of_retract := by
     intro X Y r hY
     obtain ⟨N, hN⟩ := hY
-    refine ⟨N, fun Z hZ f => ?_⟩
+    refine ⟨N, fun Z hZ f ↦ ?_⟩
     calc f = (r.i ≫ r.r) ≫ f := by rw [r.retract, Category.id_comp]
       _ = r.i ≫ (r.r ≫ f) := Category.assoc _ _ _
       _ = 0 := by rw [hN hZ (r.r ≫ f), comp_zero]
@@ -185,9 +180,9 @@ instance (t : TStructure C) : (HomVanishesBelow t).IsTriangulatedClosed₂ := by
   intro T hT h₁ h₃
   obtain ⟨N₁, hN₁⟩ := h₁
   obtain ⟨N₃, hN₃⟩ := h₃
-  refine ⟨max N₁ N₃, fun Y hY f => ?_⟩
-  have hY₁ : t.le (-N₁) Y := t.le_monotone (by have := le_max_left N₁ N₃; omega) _ hY
-  have hY₃ : t.le (-N₃) Y := t.le_monotone (by have := le_max_right N₁ N₃; omega) _ hY
+  refine ⟨max N₁ N₃, fun Y hY f ↦ ?_⟩
+  have hY₁ : t.le (-N₁) Y := t.le_monotone (by have := le_max_left N₁ N₃; lia) _ hY
+  have hY₃ : t.le (-N₃) Y := t.le_monotone (by have := le_max_right N₁ N₃; lia) _ hY
   obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ T hT f (hN₁ hY₁ _)
   rw [hg, hN₃ hY₃ g, comp_zero]
 
@@ -216,7 +211,7 @@ theorem exists_changeGenerator
   have hGminus : W.t.minus W.G := ⟨W.A, ⟨W.G_mem_le⟩⟩
   obtain ⟨a, ha⟩ := (((ObjectProperty.singleton W.G).triangEnvelope_le_iff
     (Q := W.t.minus)).mpr (ObjectProperty.singleton_le_iff.mpr hGminus)) H hHG
-  have hGvan : HomVanishesBelow W.t W.G := ⟨W.A, fun _ hY f => W.hom_vanishing hY f⟩
+  have hGvan : HomVanishesBelow W.t W.G := ⟨W.A, fun _ hY f ↦ W.hom_vanishing hY f⟩
   obtain ⟨N, hN⟩ := triangEnvelope_le_homVanishesBelow W.t hGvan H hHG
   let A' : ℤ := max (max (W.A + n) a) (max N 1)
   have hA₁ : W.A + n ≤ A' := le_trans (le_max_left _ _) (le_max_left _ _)
@@ -227,18 +222,18 @@ theorem exists_changeGenerator
     { G := H
       t := W.t
       A := A'
-      isWeakApproximationData.A_pos := by omega
+      isWeakApproximationData.A_pos := by lia
       isWeakApproximationData.G_compact := hHc
       isWeakApproximationData.G_isZeroDetecting := hHg
       isWeakApproximationData.G_mem_le := W.t.le_monotone hA₂ _ ha.le
       isWeakApproximationData.hom_vanishing :=
-        fun {Y} hY f => hN (W.t.le_monotone (by omega) Y hY) f
+        fun {Y} hY f ↦ hN (W.t.le_monotone (by lia) Y hY) f
       isWeakApproximationData.exists_triangle := by
         intro F hF
         obtain ⟨E, D, f, g, h, hT, hE, hD⟩ := W.exists_triangle F hF
         refine ⟨E, D, f, g, h, hT, ?_, hD⟩
         have hE' := envelope_le_envelope_of_mem hGn (-W.A) W.A E hE
-        exact envelope_mono H (by omega) (by omega) E hE' }, rfl, rfl⟩
+        exact envelope_mono H (by lia) (by lia) E hE' }, rfl, rfl⟩
 
 end Abstract
 
@@ -270,8 +265,7 @@ theorem tStructureEquivalent_compactlyGenerated (W : WeakApproximationData.{v} C
   ⟨W.A, W.A_pos, le_compactlyGenerated_of_le W t' ht', compactlyGenerated_le_of_le W t' ht'⟩
 
 /-- **Weak approximation data lie in the preferred equivalence class**
-(Neeman, Proposition 3.6; Burke--Neeman--Pauwels, Lemma 3.7).  The compactly
-generated `t`-structure is constructed, not assumed. -/
+([Nee26, Facts 1.26(i)]). -/
 theorem inPreferredClass_of_weakApproximationData (W : WeakApproximationData.{v} C) :
     InPreferredClass.{v} W.t :=
   ⟨W.G, compactTStructure W.G W.G_compact, W.G_compact, W.G_isZeroDetecting,

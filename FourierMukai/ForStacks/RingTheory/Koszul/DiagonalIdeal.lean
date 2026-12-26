@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.Ring.Constructions
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RegularImmersion.KoszulRegularSmoothCover
-import StacksFrontier.RingTheory.MvPolynomial.Augmentation
+module
+
+public import Mathlib.Algebra.Category.Ring.Constructions
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RegularImmersion.KoszulRegularSmoothCover
+public import StacksFrontier.RingTheory.MvPolynomial.Augmentation
 
 /-!
 # The ideal of the diagonal of affine space
@@ -22,6 +24,8 @@ maps to `B = A ⊗_R A`. The kernel of the multiplication `B → A` is generated
 * `CommRingCat.isKoszulRegular_sub_of_isPushout`: they form a Koszul-regular sequence.
 -/
 
+public section
+
 open CategoryTheory MvPolynomial
 
 universe u
@@ -32,6 +36,19 @@ variable {R A B : CommRingCat.{u}} {a : R ⟶ A} {u v : A ⟶ B} (h : IsPushout 
   {t : Fin r → A} (e : MvPolynomial (Fin r) R ≃+* A) (hC : ∀ c, e (C c) = a.hom c)
   (hX : ∀ j, e (X j) = t j)
 
+include hC hX in
+/-- The ring homomorphism `A → A[X_1, …, X_r]` over `R` with `t_j ↦ X_j + t_j`. -/
+private theorem exists_ringHom_mvPolynomial_eq_X_add_C :
+    ∃ θ : A →+* MvPolynomial (Fin r) A, (∀ c, θ (a.hom c) = C (a.hom c)) ∧
+      ∀ j, θ (t j) = X j + C (t j) := by
+  let θ : A →+* MvPolynomial (Fin r) A :=
+    (eval₂Hom ((C : A →+* _).comp a.hom) fun j ↦ X j + C (t j)).comp e.symm.toRingHom
+  refine ⟨θ, fun c ↦ ?_, fun j ↦ ?_⟩
+  · change eval₂Hom _ _ (e.symm (a.hom c)) = _
+    rw [← hC, e.symm_apply_apply, coe_eval₂Hom, eval₂_C, RingHom.comp_apply, hC]
+  · change eval₂Hom _ _ (e.symm (t j)) = _
+    rw [← hX, e.symm_apply_apply, coe_eval₂Hom, eval₂_X, hX]
+
 include h hC hX
 
 /-- Let `B = A ⊗_R A` with the two maps `u, v : A → B`, for a polynomial ring `A` over `R` in the
@@ -41,14 +58,7 @@ theorem exists_ringEquiv_mvPolynomial_of_isPushout :
     ∃ E : MvPolynomial (Fin r) A ≃+* B,
       (∀ c, E (C c) = u.hom c) ∧ ∀ j, E (X j) = v.hom (t j) - u.hom (t j) := by
   let f : MvPolynomial (Fin r) A →+* B := eval₂Hom u.hom fun j ↦ v.hom (t j) - u.hom (t j)
-  let θ : A →+* MvPolynomial (Fin r) A :=
-    (eval₂Hom ((C : A →+* _).comp a.hom) fun j ↦ X j + C (t j)).comp e.symm.toRingHom
-  have hθC (c : R) : θ (a.hom c) = C (a.hom c) := by
-    change eval₂Hom _ _ (e.symm (a.hom c)) = _
-    rw [← hC, e.symm_apply_apply, coe_eval₂Hom, eval₂_C, RingHom.comp_apply, hC]
-  have hθX (j : Fin r) : θ (t j) = X j + C (t j) := by
-    change eval₂Hom _ _ (e.symm (t j)) = _
-    rw [← hX, e.symm_apply_apply, coe_eval₂Hom, eval₂_X, hX]
+  obtain ⟨θ, hθC, hθX⟩ := exists_ringHom_mvPolynomial_eq_X_add_C e hC hX
   let g := h.desc (W := CommRingCat.of (MvPolynomial (Fin r) A)) (ofHom C) (ofHom θ)
     (hom_ext (RingHom.ext fun c ↦ (hθC c).symm))
   have hgu (c : A) : g.hom (u.hom c) = C c :=
@@ -96,7 +106,8 @@ theorem ker_eq_span_sub_of_isPushout {δ : B ⟶ A} (hu : u ≫ δ = 𝟙 A) (hv
     have hp' : p ∈ Ideal.span (Set.range (X : Fin r → MvPolynomial (Fin r) A)) := by
       rw [← Set.image_univ, mem_ideal_span_X_image]
       intro m hm
-      by_contra! hm'
+      by_contra hm'
+      push Not at hm'
       obtain rfl : m = 0 := Finsupp.ext fun i ↦ hm' i (Set.mem_univ i)
       exact (mem_support_iff.1 hm) hp
     have := Ideal.mem_map_of_mem E.toRingHom hp'

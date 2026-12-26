@@ -1,0 +1,76 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Supported.DerivedQuasiCoherentCompactGeneration
+import FourierMukai.AlgebraicSpace.Supported.SchemeComparisonTriangulated
+
+/-!
+# Generators of `D_qc` of a scheme: affine schemes
+
+For an affine scheme `T` of the big fppf site, a compact generator of `D_{QCoh}(𝒪_T)` is a
+generator of `D_qc` of the algebraic space `h_T` it represents, in both senses of the word; and
+`D_qc(Spec ℤ)` has a compact generator at every model of the derived category.
+
+## Main results
+
+* `FourierMukai.Examples.derivedQuasiCoherent_compactlyGenerated_nonVacuity`: non-vacuity of
+  [GL26, Example 2.2] for `Z = X` at an arbitrary model.
+* `FourierMukai.Examples.quasiCoherentSupportedEquivalence_generator_nonVacuity`: non-vacuity of
+  the correspondence of generators.
+
+## References
+
+* [GL26] Example 2.2.
+-/
+
+universe w u
+
+namespace FourierMukai.Examples
+
+open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry AlgebraicGeometry.Space FourierMukai.WeakApproximability
+open FourierMukai.AlgebraicSpace Stacks.Duality
+
+/-- **Non-vacuity of [GL26, Example 2.2] for `Z = X` at an arbitrary model**: `Spec ℤ` is
+quasi-compact and quasi-separated, and `D_qc(Spec ℤ)` has small direct sums and a compact object
+whose shifts detect zero objects. -/
+theorem derivedQuasiCoherent_compactlyGenerated_nonVacuity
+    [HasDerivedCategory.{w} (SheafOfModules.{0} (Spec (CommRingCat.of ℤ)).ringCatSheaf)] :
+    HasCoproducts.{0} (derivedQuasiCoherent (Spec (CommRingCat.of ℤ))).FullSubcategory ∧
+      ∃ P : (derivedQuasiCoherent (Spec (CommRingCat.of ℤ))).FullSubcategory,
+        IsCompactObject.{0} P ∧ IsZeroDetecting P :=
+  let ⟨hco, ⟨P, _, hPc, hPg, _⟩, _⟩ := derivedQuasiCoherent_compactlyGenerated _
+  ⟨hco, P, hPc, hPg⟩
+
+section Comparison
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+attribute [local instance] HasDerivedCategory.standard
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- **Non-vacuity of the correspondence of generators**: for an affine scheme `T` of the site and
+`Z = T` there is an object of `D_{QCoh,Z}(𝒪_T)` whose shifts detect zero objects, whose image in
+`D_{qc,Z'}(h_T)` has the same property, and such that the thick envelope of the image is the
+subcategory of compact objects of `D_{qc,Z'}(h_T)`. -/
+theorem quasiCoherentSupportedEquivalence_generator_nonVacuity (T : BigFppfOver B S hS)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] :
+    ∃ G : QuasiCoherentSupportedDerivedCategory ((BigFppfOver.toScheme B S hS).obj T) Set.univ,
+      IsZeroDetecting G ∧
+        IsZeroDetecting ((quasiCoherentSupportedEquivalence T Set.univ).functor.obj G) ∧
+          (ObjectProperty.singleton
+            ((quasiCoherentSupportedEquivalence T Set.univ).functor.obj G)).triangEnvelope =
+              IsCompactObject.{u} (C := DqcZ (representedSpace T)
+                (schemePointsHomeomorph B S hS T ⁻¹' Set.univ)) :=
+  let ⟨_, ⟨G, _, _, hG, hG'⟩, _⟩ :=
+    quasiCoherentSupported_compactlyGenerated _ Set.univ isClosed_univ (by simp)
+  ⟨G, hG, (isZeroDetecting_quasiCoherentSupportedEquivalence_functor_obj_iff T _ G).2 hG,
+    (triangEnvelope_quasiCoherentSupportedEquivalence_functor_obj_eq_isCompactObject_iff
+      T _ G).2 hG'⟩
+
+end Comparison
+
+end FourierMukai.Examples

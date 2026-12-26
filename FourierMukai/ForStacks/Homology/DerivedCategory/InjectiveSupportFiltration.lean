@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.DerivedCategory.ResidueFieldComplex
-import FourierMukai.ForStacks.RingTheory.LocalCohomology.SectionsWithSupportInsert
-import Mathlib.Order.Zorn
+module
+
+public import FourierMukai.ForStacks.Homology.DerivedCategory.ResidueFieldComplex
+public import FourierMukai.ForStacks.RingTheory.LocalCohomology.SectionsWithSupportInsert
+public import Mathlib.Order.Zorn
 
 /-!
 # The filtration of a complex of injectives by supports
@@ -33,6 +35,8 @@ If the parts of `X` at all primes lie in a localizing subcategory of `D(R)`, the
 
 derived category, localizing subcategory, support, injective module
 -/
+
+@[expose] public section
 
 universe u w
 
@@ -88,7 +92,9 @@ theorem nonempty_primePart_iso {T : Set (PrimeSpectrum R)} {p : PrimeSpectrum R}
     fun i x hx ↦
       have := hX i
       exists_mem_zeroLocus_sub_mem_sectionsWithSupportIn (X.X i) hT hpT hT' hx
-  exact ⟨@asIso _ _ _ _ _ this⟩
+  exact ⟨(asIso (subquotientMap (supportFamily_mono X Set.sdiff_subset)
+    (supportFamily_mono X (Set.subset_insert p T)) (supportFamily_mono X hV')
+    (supportFamily_mono X hV)) :)⟩
 
 omit [IsNoetherianRing R] in
 /-- The closure of `p` without `p` is stable under specialization. -/

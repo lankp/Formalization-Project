@@ -106,7 +106,7 @@ theorem rmk_bar_notation_truncation_triangle {k R : Type u} [Field k] [CommRing 
         (p : (conormalBimodule P)⟦(1 : ℤ)⟧ ⟶ diagonalBaseChangeTruncGE P)
         (q : diagonalBaseChangeTruncGE P ⟶ FourierMukai.CompleteIntersection.diagonal k R),
         Triangle.mk p q (conormalConnectingHom P ≫ (shiftFunctorAdd'
-          (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 (by lia)).hom.app _) ∈
+          (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 one_add_one_eq_two).hom.app _) ∈
             distTriang _ ∧
         (∀ c : L.cycles 0,
           L.iCycles 0 c = (extendRestrictScalarsAdj.{u, u, u} (extensionTensorMap P)).unit.app

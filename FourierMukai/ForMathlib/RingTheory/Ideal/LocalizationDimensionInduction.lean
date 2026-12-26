@@ -3,11 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
-import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
-import Mathlib.RingTheory.Localization.Submodule
+module
+
+public import FourierMukai.ForMathlib.RingTheory.KrullDimension.NatCast
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+public import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
+public import Mathlib.RingTheory.Localization.Submodule
 
 /-!
 # Localization at a minimal prime and induction on the dimension
@@ -34,6 +37,8 @@ regular element.
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Theorem 1.1.
 -/
 
+public section
+
 open IsLocalRing
 
 namespace Ideal
@@ -47,7 +52,8 @@ theorem exists_mem_mk_mem_nonZeroDivisors [IsLocalRing S] [IsNoetherianRing S] (
     {𝔟 : Ideal S} (hr : 𝔟.IsRadical) (hb : 𝔟 ≠ maximalIdeal S) {𝔠 : Ideal R} {m : ℕ}
     (hm : maximalIdeal S ^ m ≤ 𝔠.map φ) :
     ∃ x ∈ 𝔠, Ideal.Quotient.mk 𝔟 (φ x) ∈ nonZeroDivisors (S ⧸ 𝔟) := by
-  by_contra! h
+  by_contra h
+  push Not at h
   let ψ : R →+* S ⧸ 𝔟 := (Ideal.Quotient.mk 𝔟).comp φ
   have hsub : (𝔠 : Set R) ⊆ ⋃ q ∈ associatedPrimes (S ⧸ 𝔟) (S ⧸ 𝔟), q.comap ψ := by
     intro x hx
@@ -96,6 +102,45 @@ theorem exists_forall_mul_mem_of_le_comap_map [Algebra R S] [IsNoetherianRing R]
   | add y z _ _ hy hz => rw [mul_add]; exact J.add_mem hy hz
   | smul a y _ hy => rw [smul_eq_mul, mul_left_comm]; exact J.mul_mem_left _ hy
 
+/-! ### The dimension of a quotient -/
+
+/-- If `x` is regular in `S ⧸ 𝔟`, then the dimension of `S ⧸ (𝔟 + (x))` is at most that of `S ⧸ 𝔟`
+minus one.  AxiomMath has this statement in
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/VarbaroConnectedness.lean`, which a module on
+Mathlib alone does not import. -/
+private theorem ringKrullDim_quotient_sup_span_singleton_add_one_le {𝔟 : Ideal S} {x : S}
+    (hx : Ideal.Quotient.mk 𝔟 x ∈ nonZeroDivisors (S ⧸ 𝔟)) :
+    ringKrullDim (S ⧸ 𝔟 ⊔ Ideal.span {x}) + 1 ≤ ringKrullDim (S ⧸ 𝔟) := by
+  refine le_trans (le_of_eq ?_) (ringKrullDim_quotient_succ_le_of_nonZeroDivisor hx)
+  rw [← ringKrullDim_eq_of_ringEquiv (DoubleQuot.quotQuotEquivQuotSup _ _), Ideal.map_span,
+    Set.image_singleton]
+
+private theorem map_comap_sup_span_singleton [Algebra R S] (M : Submonoid R) [IsLocalization M S]
+    (𝔟 : Ideal S) (x : R) :
+    (𝔟.comap (algebraMap R S) ⊔ Ideal.span {x}).map (algebraMap R S) =
+      𝔟 ⊔ Ideal.span {algebraMap R S x} := by
+  rw [Ideal.map_sup, Ideal.map_span, Set.image_singleton, ← Ideal.under_def,
+    IsLocalization.map_under M S]
+
+private theorem eq_top_of_ringKrullDim_quotient_add_one_le_zero {𝔟 : Ideal S}
+    (h : ringKrullDim (S ⧸ 𝔟) + 1 ≤ 0) : 𝔟 = ⊤ := by
+  refine Ideal.Quotient.subsingleton_iff.1 ?_
+  by_contra h'
+  rw [not_subsingleton_iff_nontrivial] at h'
+  have := (add_le_add_left (ringKrullDim_nonneg_of_nontrivial (R := S ⧸ 𝔟)) 1).trans h
+  norm_num at this
+
+private theorem exists_nat_ringKrullDim_quotient_le [IsLocalRing S] [IsNoetherianRing S]
+    (𝔟 : Ideal S) : ∃ d : ℕ, ringKrullDim (S ⧸ 𝔟) ≤ d :=
+  (exists_natCast_eq_ringKrullDim S).imp fun _ hd ↦ (ringKrullDim_quotient_le _).trans hd.le
+
+/-- If $sI\subseteq J$ implies $s\mathfrak a_n(I)\subseteq\mathfrak a_n(J)$, then
+$\mathfrak a_n$ is monotone. -/
+private theorem le_of_forall_mul_mem {𝔞 : ℕ → Ideal R → Ideal R}
+    (hsmul : ∀ n I J, ∀ s : R, (∀ y ∈ I, s * y ∈ J) → ∀ r ∈ 𝔞 n I, s * r ∈ 𝔞 n J) (n : ℕ)
+    {I J : Ideal R} (h : I ≤ J) : 𝔞 n I ≤ 𝔞 n J := fun r hr ↦ by
+  simpa using hsmul n I J 1 (fun y hy ↦ by simpa using h hy) r hr
+
 section Annihilators
 
 variable {𝔞 : ℕ → Ideal R → Ideal R}
@@ -137,47 +182,31 @@ theorem exists_not_le_comap [IsLocalRing S] [IsNoetherianRing S] (d : ℕ) (𝔟
     (hd : ringKrullDim (S ⧸ 𝔟) ≤ d) {k m : ℕ}
     (hm : maximalIdeal S ^ m ≤ (𝔞 k (𝔟.comap (algebraMap R S))).map (algebraMap R S)) :
     ∃ n, ¬ 𝔞 n (𝔟.comap (algebraMap R S)) ≤ p := by
-  have hmono : ∀ n I J, I ≤ J → 𝔞 n I ≤ 𝔞 n J := fun n I J hIJ r hr ↦ by
-    simpa using hsmul n I J 1 (fun y hy ↦ by simpa using hIJ hy) r hr
+  have hmono (n I J) (h : I ≤ J) : 𝔞 n I ≤ 𝔞 n J := le_of_forall_mul_mem hsmul n h
   induction d using Nat.strong_induction_on generalizing 𝔟 k m with
   | _ d ih =>
   suffices hF : ∃ n, ¬ 𝔞 n (𝔟.radical.comap (algebraMap R S)) ≤ p by
     obtain ⟨n, hn⟩ := hF
     exact exists_not_le_of_radical hmul hle hsmul (a := n) (by rwa [← Ideal.comap_radical])
   by_cases hb : 𝔟.radical = maximalIdeal S
-  · refine ⟨1, ?_⟩
-    rwa [hb, ← Ideal.under_def, IsLocalization.AtPrime.under_maximalIdeal S p]
+  · exact ⟨1, by rwa [hb, ← Ideal.under_def, IsLocalization.AtPrime.under_maximalIdeal S p]⟩
   have hm' := hm.trans (Ideal.map_mono (hmono k _ _ (Ideal.comap_mono 𝔟.le_radical)))
   obtain ⟨x, hx, hxr⟩ := exists_mem_mk_mem_nonZeroDivisors _ 𝔟.radical_isRadical hb hm'
   set J := 𝔟.radical.comap (algebraMap R S) with hJ
-  have hdim : ringKrullDim (S ⧸ 𝔟.radical ⊔ Ideal.span {algebraMap R S x}) + 1 ≤ d := by
-    refine le_trans ?_ ((ringKrullDim_le_of_surjective _
-      (Ideal.Quotient.factor_surjective 𝔟.le_radical)).trans hd)
-    refine le_trans (le_of_eq ?_) (ringKrullDim_quotient_succ_le_of_nonZeroDivisor hxr)
-    rw [← ringKrullDim_eq_of_ringEquiv (DoubleQuot.quotQuotEquivQuotSup _ _), Ideal.map_span,
-      Set.image_singleton]
-  have hmap : (J ⊔ Ideal.span {x}).map (algebraMap R S) =
-      𝔟.radical ⊔ Ideal.span {algebraMap R S x} := by
-    rw [Ideal.map_sup, Ideal.map_span, Set.image_singleton, hJ, ← Ideal.under_def,
-      IsLocalization.map_under p.primeCompl S]
+  have hdim := (ringKrullDim_quotient_sup_span_singleton_add_one_le hxr).trans
+    ((ringKrullDim_le_of_surjective _ (Ideal.Quotient.factor_surjective 𝔟.le_radical)).trans hd)
   obtain ⟨n, hn⟩ : ∃ n, ¬ 𝔞 n ((𝔟.radical ⊔ Ideal.span {algebraMap R S x}).comap
       (algebraMap R S)) ≤ p := by
     have hm'' := hm'.trans (Ideal.map_mono (hmono k _ _ (Ideal.comap_mono (le_sup_left
       (b := Ideal.span {algebraMap R S x})))))
     obtain _ | d := d
-    · refine ⟨0, ?_⟩
-      have : Subsingleton (S ⧸ 𝔟.radical ⊔ Ideal.span {algebraMap R S x}) := by
-        by_contra h
-        rw [not_subsingleton_iff_nontrivial] at h
-        have := (add_le_add_left (ringKrullDim_nonneg_of_nontrivial (R := S ⧸ 𝔟.radical ⊔
-          Ideal.span {algebraMap R S x})) 1).trans hdim
-        norm_num at this
-      rw [Ideal.Quotient.subsingleton_iff.1 this, Ideal.comap_top]
-      exact fun h ↦ ‹p.IsPrime›.ne_top (top_le_iff.1 ((hle 0 ⊤).trans h))
+    · have htop := eq_top_of_ringKrullDim_quotient_add_one_le_zero (by simpa using hdim)
+      exact ⟨0, fun h ↦ ‹p.IsPrime›.ne_top
+        (top_le_iff.1 ((hle 0 ⊤).trans (by rwa [htop, Ideal.comap_top] at h)))⟩
     · exact ih d d.lt_succ_self _ (ENat.WithBot.add_le_add_one_right_iff.1 (by simpa using hdim))
         hm''
   obtain ⟨s, hs, hsJ⟩ := exists_forall_mul_mem_of_le_comap_map (S := S) p.primeCompl
-    (J := J ⊔ Ideal.span {x}) (by rw [hmap])
+    (J := J ⊔ Ideal.span {x}) (Ideal.comap_mono (map_comap_sup_span_singleton p.primeCompl _ x).ge)
   refine ⟨k + n, fun hlt ↦ hn fun r hr ↦ ?_⟩
   have hxJ : Ideal.Quotient.mk J x ∈ nonZeroDivisors (R ⧸ J) :=
     mem_nonZeroDivisors_of_injective (Ideal.quotientMap_injective (I := 𝔟.radical)
@@ -202,19 +231,12 @@ theorem exists_eq_top_of_forall_prime (hsucc : ∀ n J, 𝔞 n J ≤ 𝔞 (n + 1
   obtain ⟨p, hpmin⟩ := Ideal.nonempty_minimalPrimes htop
   have hpp := hpmin.isPrime
   let S := Localization.AtPrime p
-  have : IsNoetherianRing S := IsLocalization.isNoetherianRing p.primeCompl S inferInstance
   have hrad := IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes (A := S) p _ hpmin
   rw [IsLocalization.AtPrime.map_eq_maximalIdeal p S] at hrad
   obtain ⟨m, hm⟩ := ((𝔞 n I).map (algebraMap R S)).exists_radical_pow_le_of_fg
     (IsNoetherian.noetherian _)
   rw [hrad] at hm
-  obtain ⟨d, hd⟩ : ∃ d : ℕ, ringKrullDim (S ⧸ I.map (algebraMap R S)) ≤ d := by
-    obtain ⟨d, hd⟩ : ∃ d : ℕ, ringKrullDim S = d := by
-      obtain ⟨e, he⟩ := WithBot.ne_bot_iff_exists.1 (ringKrullDim_ne_bot (R := S))
-      obtain ⟨d, rfl⟩ := ENat.ne_top_iff_exists.1
-        (show e ≠ ⊤ from fun h ↦ ringKrullDim_ne_top (R := S) (by rw [← he, h]; rfl))
-      exact ⟨d, he.symm⟩
-    exact ⟨d, (ringKrullDim_quotient_le _).trans hd.le⟩
+  obtain ⟨d, hd⟩ := exists_nat_ringKrullDim_quotient_le (I.map (algebraMap R S))
   have hIJ : ∀ y ∈ I, 1 * y ∈ (I.map (algebraMap R S)).comap (algebraMap R S) := fun y hy ↦ by
     simpa using Ideal.mem_map_of_mem _ hy
   obtain ⟨N, hN⟩ := exists_not_le_comap (S := S) hmul hle hsmul hreg p
@@ -223,7 +245,6 @@ theorem exists_eq_top_of_forall_prime (hsucc : ∀ n J, 𝔞 n J ≤ 𝔞 (n + 1
   obtain ⟨s, hs, hsI⟩ := exists_forall_mul_mem_of_le_comap_map (S := S) p.primeCompl (J := I) le_rfl
   refine hN fun r hr ↦ (hpp.mem_or_mem (x := s) ?_).resolve_left hs
   refine hpmin.le ?_
-  change s * r ∈ 𝔞 n I
   rw [show 𝔞 n I = 𝔞 (max n N) I from hn _ (le_max_left _ _)]
   exact hmono (le_max_right _ _) (hsmul N _ _ s hsI r hr)
 

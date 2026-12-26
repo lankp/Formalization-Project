@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Duality.TorLocus.EtaleCoverBaseChange
+module
+
+public import FourierMukai.Duality.TorLocus.EtaleCoverBaseChange
 
 /-!
 # Morphisms projective over an étale cover
@@ -33,7 +35,7 @@ three parts of [Nee23, Proposition 6.8].
 Grothendieck duality, base change, projective morphism, étale cover, algebraic space
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
@@ -48,7 +50,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- **Morphisms projective over an étale cover**: there is an étale cover `θ : T ⟶ Z` by an affine
 scheme such that the base change of `g : X ⟶ Z` to `T` is the composite of a closed immersion into
@@ -61,7 +62,8 @@ def IsEtaleLocallyProjective {X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z) : Prop
       IsPullback θX (j ≫ representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) g θ ∧
         Space.IsClosedImmersion B S hS j.hom
 
-/-- A closed subspace of projective space over an affine scheme is stable under base change. -/
+/-- The base change of a closed subspace of `ℙⁿ_T` along a morphism `T' ⟶ T` of quasi-compact
+schemes of the site is a closed subspace of `ℙⁿ_{T'}`. -/
 theorem exists_isPullback_projectiveSpace {n : ℕ} {T T' : BigFppfOver B S hS}
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj T)]
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj T')] {X₁ : AlgebraicSpaces B S hS}
@@ -86,15 +88,16 @@ theorem exists_isPullback_projectiveSpace {n : ℕ} {T T' : BigFppfOver B S hS}
 space. -/
 theorem IsEtaleLocallyProjective.of_isPullback {X X' Z Z' : AlgebraicSpaces B S hS} {a : X' ⟶ X}
     {g' : X' ⟶ Z'} {g : X ⟶ Z} {b : Z' ⟶ Z} (h : IsEtaleLocallyProjective g)
-    (sq : IsPullback a g' g b) (hZN : Space.IsNoetherian B S hS hZ Z.1)
-    (hZ'N : Space.IsNoetherian B S hS hZ Z'.1) : IsEtaleLocallyProjective g' := by
+    (sq : IsPullback a g' g b) (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+    (hZ'N : Space.IsNoetherian B S hS B.contains_terminal Z'.1) : IsEtaleLocallyProjective g' := by
   obtain ⟨n, T, _, θ, X₁, θX, j, hθ, hθs, sqθ, hj⟩ := h
-  have hTN : Space.IsNoetherian B S hS hZ (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ (representedSpace T).2 Z.2 θ.hom hθ
+  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+      θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have sqR := IsPullback.of_hasPullback θ b
   have hRN := isNoetherian_of_isPullback_of_isEtale sqR hθ hTN hZN hZ'N
-  obtain ⟨W, hcs, _, -, -, -⟩ := exists_noetherian_chart hZ _ hRN
+  obtain ⟨W, hcs, _, -, -, -⟩ := exists_noetherian_chart _ hRN
   let c : representedSpace W.1.left ⟶ pullback θ b := ObjectProperty.homMk W.1.hom
   have hc : Space.IsEtale B S hS c.hom := isEtale_chartToSpace B S hS _ W
   let t : W.1.left ⟶ T := yoneda.preimage (c ≫ pullback.fst θ b).hom
@@ -124,12 +127,18 @@ is an étale cover with `\bar Z` satisfying the resolution property.  Then part 
 is true.
 
 Part (iii) of Notation 6.4 is the equivalence of `u'^*u^*g^×z ≅ u'^*f^×v^*z = 0` and
-`u'^*u^*g^*z ≅ u'^*f^*v^*z = 0`, for the open immersion `u' : U ⟶ W`. -/
+`u'^*u^*g^*z ≅ u'^*f^*v^*z = 0`, for the open immersion `u' : U ⟶ W`.
+
+The source asks that the base change of `g` to `\bar Z` factor through a closed immersion into a
+projective bundle `𝐏(S')`.  This gives the hypothesis here: `\bar Z` has an étale cover by an affine
+scheme `T`, over which `S'` is a quotient of a free module of finite rank, so that `𝐏(S')` is closed
+in some `ℙⁿ_T`. -/
 @[paper Nee23 "6.8" "(iii)"]
 theorem isZero_pullQc_pullQc_upperTimes_iff_of_isEtale {U W X Y Z X₁ : AlgebraicSpaces B S hS}
     {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} {r : U ⟶ W} (sq : IsPullback u f g v)
-    (hg : IsQcqsHom hZ g) (hgp : Space.IsProper B S hS g.hom)
-    (hZN : Space.IsNoetherian B S hS hZ Z.1) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+    (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
+    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
     (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ f)) {n : ℕ} {T : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {θ : representedSpace T ⟶ Z}
@@ -140,12 +149,13 @@ theorem isZero_pullQc_pullQc_upperTimes_iff_of_isEtale {U W X Y Z X₁ : Algebra
     (z : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsZero ((pullQc r).obj ((pullQc u).obj ((upperTimes g hg).obj z))) ↔
       IsZero ((pullQc r).obj ((pullQc u).obj ((pullQc g).obj z))) := by
-  have hTN : Space.IsNoetherian B S hS hZ (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ (representedSpace T).2 Z.2 θ.hom hθ
+  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+      θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
-  have hθq := isQcqsHom_of_qcqs hZ θ hTN.1 hTN.2.1 hZN.2.1
+  have hθq := isQcqsHom_of_qcqs θ hTN.1 hTN.2.1 hZN.2.1
   have hUN := isNoetherian_of_isOpenImmersion_of_isPullback sq hgp hYN hr
-  have hk := isQcqsHom_of_qcqs hZ (r ≫ u) hUN.1 hUN.2.1 hg.srcQs
+  have hk := isQcqsHom_of_qcqs (r ≫ u) hUN.1 hUN.2.1 hg.srcQs
   have hq := isSmooth_isProper_projectiveSpaceSiteHom n T
   let e := quasicoherentDerivedModulePullbackCompIso r u
   have hc' (J : Type u) :
@@ -167,8 +177,9 @@ the base change map `Lu^*g^× ⟶ f^×Lv^*`, the functor `Lr^*Lu^*g^×` respects
 the same objects as `Lr^*Lu^*Lg^*`. -/
 theorem IsEtaleLocallyProjective.baseChange {U W X Y Z : AlgebraicSpaces B S hS}
     {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} {r : U ⟶ W} (sq : IsPullback u f g v)
-    (hg : IsQcqsHom hZ g) (hgp : Space.IsProper B S hS g.hom)
-    (hZN : Space.IsNoetherian B S hS hZ Z.1) (hYN : Space.IsNoetherian B S hS hZ Y.1)
+    (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
+    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
     (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ f)) (h : IsEtaleLocallyProjective g) :
     (∀ E, IsIso ((pullQc r).map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E))) ∧
@@ -177,8 +188,9 @@ theorem IsEtaleLocallyProjective.baseChange {U W X Y Z : AlgebraicSpaces B S hS}
       ∀ z, IsZero ((pullQc r).obj ((pullQc u).obj ((upperTimes g hg).obj z))) ↔
         IsZero ((pullQc r).obj ((pullQc u).obj ((pullQc g).obj z))) := by
   obtain ⟨n, T, _, θ, X₁, θX, j, hθ, hθs, sqθ, hj⟩ := h
-  have hTN : Space.IsNoetherian B S hS hZ (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ (representedSpace T).2 Z.2 θ.hom hθ
+  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+      θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have hq := isSmooth_isProper_projectiveSpaceSiteHom n T
   exact ⟨isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale_of_isSmooth sq hg hgp hZN hYN hvf hr
@@ -192,8 +204,9 @@ Noetherian algebraic spaces which is projective over an étale cover of `Z`, and
 an open subspace on which `g` has finite Tor-dimension.  Then `Lr^*g^×` and `Lr^*Lg^*` kill the same
 objects of `D_qc(Z)`. -/
 theorem IsEtaleLocallyProjective.isZero_pullQc_upperTimes_iff {U X Z : AlgebraicSpaces B S hS}
-    {g : X ⟶ Z} {r : U ⟶ X} (hg : IsQcqsHom hZ g) (hgp : Space.IsProper B S hS g.hom)
-    (hZN : Space.IsNoetherian B S hS hZ Z.1) (hr : Space.IsOpenImmersion B S hS r.hom)
+    {g : X ⟶ Z} {r : U ⟶ X} (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
+    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+    (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ g)) (h : IsEtaleLocallyProjective g)
     (z : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsZero ((pullQc r).obj ((upperTimes g hg).obj z)) ↔

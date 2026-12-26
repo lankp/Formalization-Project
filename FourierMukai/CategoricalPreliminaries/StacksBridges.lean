@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
-import StacksFrontier.CategoryTheory.Triangulated.Generators
-import FourierMukai.WeakApproximability.CompactAb
-import FourierMukai.WeakApproximability.GeneratorBridge
-import FourierMukai.WeakApproximability.GluedNormalization
-import FourierMukai.WeakApproximability.CompactThick
+module
+
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
+public import StacksFrontier.CategoryTheory.Triangulated.Generators
+public import FourierMukai.WeakApproximability.CompactAb
+public import FourierMukai.WeakApproximability.GeneratorBridge
+public import FourierMukai.WeakApproximability.GluedNormalization
+public import FourierMukai.WeakApproximability.CompactThick
 
 /-!
 # Bridges between AxiomMath/Stacks' categorical notions and the repository's
@@ -27,7 +29,7 @@ for the repository's notions.
   (Stacks 07LS: for every `Type w`-indexed family with a coproduct,
   `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` is bijective) is the repository's
   `FourierMukai.WeakApproximability.IsCompactAb.{w} K`
-  (`FourierMukai/WeakApproximability/Compactness.lean`).  At `w = u`, `v = u + 1` this is
+  (`FourierMukai/WeakApproximability/Defs.lean`).  At `w = u`, `v = u + 1` this is
   compactness in AxiomMath's `D(𝒪_X)`.
 * `isWeakTriangulatedGenerator_singleton_iff`: AxiomMath's
   `(ObjectProperty.singleton G).IsWeakTriangulatedGenerator` (Stacks 09SJ(3)) is
@@ -42,6 +44,8 @@ for the repository's notions.
   under retracts (`FourierMukai.WeakApproximability.isCompactAb_of_mem_triangEnvelope`, proved in
   this library without coproducts).
 -/
+
+public section
 
 namespace FourierMukai.CategoricalPreliminaries
 
@@ -59,7 +63,7 @@ same condition (bijectivity of `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` for `Type 
 The coproduct universe `w` is independent of the Hom universe `v`. -/
 theorem isCompactObject_iff_isCompactAb (K : C) :
     IsCompactObject.{w} K ↔ IsCompactAb.{w} K :=
-  ⟨fun h => ⟨h.bijective_toAddMonoid_rightComp_sigmaι⟩, fun h => ⟨h.bijective⟩⟩
+  ⟨fun h ↦ ⟨h.bijective_toAddMonoid_rightComp_sigmaι⟩, fun h ↦ ⟨h.bijective⟩⟩
 
 /-- **Stacks 07LS** (bridge, one direction): AxiomMath's compactness
 `IsCompactObject.{w} K` implies the repository's `IsCompactAb K`. -/
@@ -75,7 +79,7 @@ theorem isCompactObject_of_isCompactAb {K : C} (hK : IsCompactAb.{w} K) :
 
 /-- The two compactness properties of objects coincide. -/
 theorem isCompactObject_eq_isCompactAb :
-    (IsCompactObject.{w, v, u} (C := C) : ObjectProperty C) = fun K => IsCompactAb.{w} K := by
+    (IsCompactObject.{w, v, u} (C := C) : ObjectProperty C) = fun K ↦ IsCompactAb.{w} K := by
   funext K
   exact propext (isCompactObject_iff_isCompactAb K)
 
@@ -115,7 +119,7 @@ theorem rightOrthogonal_ofObj_isZero_iff_isWeakTriangulatedGenerator {ι : Type*
 notions agree. -/
 theorem triangEnvelope_singleton_le_isCompactObject (G : C) (hG : IsCompactAb.{w} G) :
     (ObjectProperty.singleton G).triangEnvelope ≤ IsCompactObject.{w, v, u} (C := C) :=
-  fun _ hX => isCompactObject_of_isCompactAb (isCompactAb_of_mem_triangEnvelope hG hX)
+  fun _ hX ↦ isCompactObject_of_isCompactAb (isCompactAb_of_mem_triangEnvelope hG hX)
 
 /-- **Classical generation of the compact objects** (bridge): for a compact `G`, the
 repository's `IsClassicalGeneratorOnCompacts G` (every `IsCompactAb` object lies in the
@@ -126,7 +130,7 @@ theorem isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq (G : C) (hG : IsCom
       (ObjectProperty.singleton G).triangEnvelope = IsCompactObject.{w, v, u} (C := C) := by
   constructor
   · intro h
-    refine le_antisymm (triangEnvelope_singleton_le_isCompactObject G hG) fun X hX => ?_
+    refine le_antisymm (triangEnvelope_singleton_le_isCompactObject G hG) fun X hX ↦ ?_
     exact h X (isCompactAb_of_isCompactObject hX)
   · intro h X hX
     rw [h]
@@ -135,8 +139,3 @@ theorem isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq (G : C) (hG : IsCom
 end Generator
 
 end FourierMukai.CategoricalPreliminaries
-
-#print axioms FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb
-#print axioms FourierMukai.CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff
-#print axioms
-    FourierMukai.CategoricalPreliminaries.isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq

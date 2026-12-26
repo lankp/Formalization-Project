@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.Algebra.Category.ModuleCat.Injective
-import Mathlib.Algebra.Category.ModuleCat.Simple
-import Mathlib.CategoryTheory.Preadditive.Schur
-import Mathlib.RingTheory.SimpleModule.InjectiveProjective
-import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.IntoFieldExtra
-import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Injective
+public import Mathlib.Algebra.Category.ModuleCat.Simple
+public import Mathlib.CategoryTheory.Preadditive.Schur
+public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
+public import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.IntoFieldExtra
+public import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
 /-!
 # Non-zero morphisms from a field in its derived category
@@ -24,6 +26,8 @@ In the derived category of a field `k`, a non-zero morphism `k ⟶ E` is a split
 
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits
 

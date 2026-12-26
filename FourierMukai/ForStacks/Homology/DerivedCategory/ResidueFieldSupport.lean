@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Homology.DerivedCategory.InjectiveRepresentative
-import FourierMukai.ForStacks.Homology.DerivedCategory.InjectiveSupportFiltration
-import FourierMukai.ForStacks.Homology.DerivedCategory.TensorVanishing
+module
+
+public import FourierMukai.ForStacks.Homology.DerivedCategory.InjectiveRepresentative
+public import FourierMukai.ForStacks.Homology.DerivedCategory.InjectiveSupportFiltration
+public import FourierMukai.ForStacks.Homology.DerivedCategory.TensorVanishing
 
 /-!
 # Localizing subcategories of `D(R)` and residue fields
@@ -14,8 +16,10 @@ Let `R` be a Noetherian ring and `X ∈ D(R)`.  Then `X` lies in every localizin
 `D(R)` that contains the residue fields `κ(p)` of the primes `p` with `κ(p) ⊗ X ≠ 0`.  In
 particular `X` is zero if `κ(p) ⊗ X = 0` for all `p`.
 
-The tensor product is any monoidal structure on `D(R)` that is linear over `R`, triangulated and
-compatible with coproducts, with unit `R`; the derived tensor product is one.
+The tensor product is any monoidal structure on `D(R)` that is linear over `R` and, in the second
+variable, triangulated and compatible with coproducts; from
+`DerivedCategory.isZero_of_forall_isZero_residueFieldObj_tensorObj` on it is also braided.  The
+derived tensor product is one.
 
 ## Main results
 
@@ -34,6 +38,8 @@ compatible with coproducts, with unit `R`; the derived tensor product is one.
 
 derived category, localizing subcategory, residue field, support
 -/
+
+@[expose] public section
 
 universe u w
 

@@ -37,7 +37,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-! ### Appendix A: preferred equivalence classes -/
 
@@ -106,9 +105,9 @@ attribute [local instance 10000]
 
 /-- **Lemma A.4**, by `FourierMukai.Duality.exists_recollement_dqc_of_isOpenImmersion`. -/
 theorem lem_spacey_recollement {U X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
-    (hjq : IsQcqsHom hZ j) :
+    (hjq : IsQcqsHom j) :
     (∃ R : Recollement (Space.QuasicoherentDerivedCategory.{u, u} B S hS U.1 U.2)
         (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
         (quasicoherentDerivedSupportedOn X (Set.range (ptsMap j))ᶜ).FullSubcategory,
@@ -128,7 +127,7 @@ theorem lem_spacey_recollement {U X : AlgebraicSpaces B S hS}
           Nonempty (R.jShriek ⋙ (quasicoherentDerivedSupportedOn X W).ι ⋙ (Dqc X).ι ≅
             (quasicoherentDerivedSupportedOn X _).ι ⋙ (Dqc X).ι) :=
   ⟨exists_recollement_dqc_of_isOpenImmersion hXqc hXqs j hj hjqc hjq, fun W hW hWc ↦
-    WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion hZ hXqc hXqs j hj hjqc W hW hWc⟩
+    WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion hXqc hXqs j hj hjqc W hW hWc⟩
 
 /-- **Remark A.5**, by `FourierMukai.WeakApproximability.Recollement.isCompactObject_jShriek_obj`.
 -/
@@ -155,8 +154,8 @@ theorem rmk_stacky_recollement_compacts_preserved_by_ishriek {U X : AlgebraicSpa
 theorem lem_etale_nbhd_preferred_class_equivalences {X V : AlgebraicSpaces B S hS}
     {U : Subfunctor X.1} (f : V ⟶ X)
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 U f.hom)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hVqc : IsQuasiCompactSpace B S hS V.1)
-    (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.1) (W : Set (Pts X)) (hW : IsClosed W)
+    (hXqs : IsQuasiSeparatedSpace X) (hVqc : IsQuasiCompactSpace B S hS V.1)
+    (hVqs : IsQuasiSeparatedSpace V) (W : Set (Pts X)) (hW : IsClosed W)
     (hWU : W ⊆ (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ) :
     (∀ E : D B S hS X, DqcSupported X W E →
         DqcSupported V (ptsMap f ⁻¹' W) ((pull f).obj E) ∧ IsIso ((pullPushAdj f).unit.app E) ∧
@@ -168,10 +167,10 @@ theorem lem_etale_nbhd_preferred_class_equivalences {X V : AlgebraicSpaces B S h
           (∀ n : ℤ, (F.IsLE n → ((push f).obj F).IsLE n) ∧
             (F.IsGE n → ((push f).obj F).IsGE n)) ∧
           (Dbqc V F → Dbqc X ((push f).obj F)) := by
-  have hfqc := WeakApproximability.isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc
-  have hfqs := WeakApproximability.isQuasiSeparated_edsEtaleMap hsq hZ hVqs
+  have hfqc := WeakApproximability.isQuasiCompact_edsEtaleMap hsq hXqs hVqc
+  have hfqs := WeakApproximability.isQuasiSeparated_edsEtaleMap hsq hVqs
   obtain ⟨h₁, h₂, h₃, h₄⟩ := WeakApproximability.isIso_edsAdj_unit_counit_and_preserves_isLE_isGE
-    hsq hZ hXqs hVqc
+    hsq hXqs hVqc
     hVqs W hW hWU
   have hb {Y : AlgebraicSpaces B S hS} {E : D B S hS Y} : Dbqc Y E ↔
       ((∃ a : ℤ, E.IsGE a) ∧ ∃ b : ℤ, E.IsLE b) ∧ Dqc Y E := by
@@ -212,8 +211,8 @@ theorem lem_etale_nbhd_preferred_class_equivalences {X V : AlgebraicSpaces B S h
 /-- **Lemma A.7**, by
 `FourierMukai.AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`. -/
 theorem lem_pullback_compact_generator {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hf : FourierMukai.AlgebraicSpace.IsQuasiAffineHom f) (W : Set (Pts X)) (hW : IsClosed W)
     (hWc : _root_.IsCompact Wᶜ)
     (G : (quasicoherentDerivedSupportedOn X W).FullSubcategory) (hG : IsCompactObject.{u} G)
@@ -222,17 +221,17 @@ theorem lem_pullback_compact_generator {X Y : AlgebraicSpaces B S hS} (f : Y ⟶
       (h' : quasicoherentDerivedSupportedOn Y (ptsMap f ⁻¹' W) ⟨_, h⟩),
       IsCompactObject.{u} (⟨_, h'⟩ : (quasicoherentDerivedSupportedOn Y _).FullSubcategory) ∧
         IsZeroDetecting (⟨_, h'⟩ : (quasicoherentDerivedSupportedOn Y _).FullSubcategory) :=
-  ⟨_, _, AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom hZ hYqc
+  ⟨_, _, AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom hYqc
     hYqs
     hXqc hXqs f hf W hW hWc G hG hG'⟩
 
 /-- **Lemma A.8**, by `FourierMukai.PreferredEquivalence.pec_of_isElementaryDistinguishedSquare`. -/
 theorem lem_etale_nbhd_preferred_class {X Y : AlgebraicSpaces B S hS} {U : Subfunctor X.1}
     (f : Y ⟶ X) (hsq : IsElementaryDistinguishedSquare B S hS X.2 U f.hom)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.toFunctor)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.toFunctor)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hU : ∀ (V : AlgebraicSpaces B S hS) (v : V ⟶ edsOpen B S hS hsq),
       IsOpenImmersion B S hS v.hom → IsQuasiCompact B S hS v.hom →
       ∃ t : Triangulated.TStructure (quasicoherentDerivedSupportedOn (edsOpen B S hS hsq)
@@ -252,25 +251,25 @@ theorem lem_etale_nbhd_preferred_class {X Y : AlgebraicSpaces B S hS} {U : Subfu
       (∀ n E, t.le n E ↔ E.obj.obj.IsLE n) ∧
         FourierMukai.WeakApproximability.InPreferredClass.{u} t := by
   have hU' : PreferredEquivalence.PEC (edsOpen B S hS hsq) :=
-    (PreferredEquivalence.pec_iff_exists_tStructure hZ (X := edsOpen B S hS hsq) hUqc hUqs).2 hU
+    (PreferredEquivalence.pec_iff_exists_tStructure (X := edsOpen B S hS hsq) hUqc hUqs).2 hU
   have hY' : PreferredEquivalence.PEC Y :=
-    (PreferredEquivalence.pec_iff_exists_tStructure hZ hYqc hYqs).2 hY
+    (PreferredEquivalence.pec_iff_exists_tStructure hYqc hYqs).2 hY
   have hX' : PreferredEquivalence.PEC X :=
-    PreferredEquivalence.pec_of_isElementaryDistinguishedSquare hZ hsq hXqc hXqs hUqc hUqs hYqc hYqs
+    PreferredEquivalence.pec_of_isElementaryDistinguishedSquare hsq hXqc hXqs hUqc hUqs hYqc hYqs
       hU' hY'
-  exact (PreferredEquivalence.pec_iff_exists_tStructure hZ hXqc hXqs).1 hX' V v hv hvqc
+  exact (PreferredEquivalence.pec_iff_exists_tStructure hXqc hXqs).1 hX' V v hv hvqc
 
 /-- **Lemma A.9**, by `FourierMukai.PreferredEquivalence.pec_of_qcqs`. -/
 theorem lem_preferred_eq_class (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (V : AlgebraicSpaces B S hS) (v : V ⟶ X) (hv : IsOpenImmersion B S hS v.hom)
     (hvqc : IsQuasiCompact B S hS v.hom) :
     ∃ t : Triangulated.TStructure
         (quasicoherentDerivedSupportedOn X (Set.range (ptsMap v))ᶜ).FullSubcategory,
       (∀ n E, t.le n E ↔ E.obj.obj.IsLE n) ∧
         FourierMukai.WeakApproximability.InPreferredClass.{u} t :=
-  (PreferredEquivalence.pec_iff_exists_tStructure hZ hXqc hXqs).1
-    (PreferredEquivalence.pec_of_qcqs hZ X hXqc hXqs)
+  (PreferredEquivalence.pec_iff_exists_tStructure hXqc hXqs).1
+    (PreferredEquivalence.pec_of_qcqs X hXqc hXqs)
     V v hv hvqc
 
 end Supported

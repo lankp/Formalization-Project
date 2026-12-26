@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityCoheratorNecessary
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTrace
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityCoheratorNecessary
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTrace
 
 /-!
 # The trace map of the affine line is not an isomorphism
@@ -32,7 +34,7 @@ counterexample for the trace map itself.
 * [Stacks Project, Tag 0GG3](https://stacks.math.columbia.edu/tag/0GG3)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -65,24 +67,25 @@ quasi-separated, the structure sheaves have quasi-coherent cohomology, and
 `Rf_*R𝓗om(𝒪, f^×𝒪) ⟶ R𝓗om(Rf_*𝒪, 𝒪)` is not an isomorphism.  It is AxiomMath's
 `UncoheratedTrace.isEmpty_iso`: the source has quasi-coherent cohomology and the target has not. -/
 theorem not_isIso_smallEtalePushforwardTrace_affineLineMap [IsAffine S] (t : Γ(S, ⊤))
-    (ht : ∀ (j : ℕ) (b : Γ(S, ⊤)), t ^ j ≠ t ^ (j + 1) * b) (hZ : B.Contains (⊤_ Scheme.{u})) :
+    (ht : ∀ (j : ℕ) (b : Γ(S, ⊤)), t ^ j ≠ t ^ (j + 1) * b) :
     ∃ (hXqc : IsQuasiCompactSpace B S hS (affineLineAlgebraicSpace B S hS).1)
-      (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ (affineLineAlgebraicSpace B S hS).1)
-      (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (affineBaseSpace B S hS).1)
+      (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
+        (affineLineAlgebraicSpace B S hS).1)
+      (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (affineBaseSpace B S hS).1)
       (hL : QcohDerived B S hS (affineLineAlgebraicSpace B S hS) (structureDerived _))
       (hK : QcohDerived B S hS (affineBaseSpace B S hS) (structureDerived _)),
-      ¬ IsIso (smallEtalePushforwardTrace hZ (affineLineMap B S hS) hXqc hXqs hYqs
+      ¬ IsIso (smallEtalePushforwardTrace B.contains_terminal (affineLineMap B S hS) hXqc hXqs hYqs
         ⟨_, hL⟩ ⟨_, hK⟩) := by
   have hXqc := isQuasiCompactSpace_yoneda_of_isAffine B S hS _
     (BigFppfOver.isAffine_affineSpace B S hS 1 _ (isAffine_affineBase B S hS))
-  have hXqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
+  have hXqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
     (isAffineSpace_affineLineAlgebraicSpace B S hS)
-  have hYqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
+  have hYqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
     (isAffineSpace_affineBaseSpace B S hS)
   refine ⟨hXqc, hXqs, hYqs, qcohDerived_singleFunctor_structureModule,
     qcohDerived_singleFunctor_structureModule, fun h ↦ ?_⟩
   let f := affineLineMap B S hS
-  let M := (quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
+  let M := (quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs hYqs).obj
     ⟨_, qcohDerived_singleFunctor_structureModule⟩
   have := isRightDerivedFunctor_derivedModulePushforward B S hS f
   exact (UncoheratedTrace.isEmpty_iso B S hS _ (derivedModulePushforwardUnit B S hS f) t ht M.obj

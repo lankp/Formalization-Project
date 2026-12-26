@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpaceYoneda
+module
+
+public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpaceYoneda
 
 /-!
 # Fibre products of schemes of the big fppf site
@@ -29,7 +31,7 @@ in the site, and the algebraic space it represents is the fibre product of the r
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

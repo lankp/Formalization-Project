@@ -3,12 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.RingTheory.LocalRing.MinimalResolution
-import FourierMukai.ForMathlib.RingTheory.Spectrum.Prime.FreeLocus
-import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
-import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.AssociatedPrime
-import FourierMukai.Tags.Attribute
-import Mathlib.CategoryTheory.Abelian.Projective.Resolution
+module
+
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.MinimalResolution
+public import FourierMukai.ForMathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
+public import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.AssociatedPrime
+public import FourierMukai.Tags.Attribute
+public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
 
 /-!
 # The annihilator of a module of finite projective dimension
@@ -42,6 +45,8 @@ associated prime of $R$, and prime avoidance gives an element of it outside all 
 
 projective dimension, annihilator, associated prime, nonzerodivisor, Betti number
 -/
+
+public section
 
 open IsLocalRing CategoryTheory
 

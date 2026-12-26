@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Perfectness.WeakGenerator
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.CategoryTheory.Triangulated.AdmissibleSubcategories
+module
+
+public import FourierMukai.Perfectness.WeakGenerator
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.CategoryTheory.Triangulated.AdmissibleSubcategories
 
 /-!
 # The dual of a compact generator
@@ -38,14 +40,13 @@ Let `Y` be a quasi-compact quasi-separated algebraic space and `P` a compact gen
 compact generator, derived dual, perfect complex
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
 namespace FourierMukai.RelativelyQuasiPerfect
 
 open FourierMukai.AlgebraicSpace
-
 
 universe u
 
@@ -73,12 +74,11 @@ def homUnitTensorEquiv {P : D B S hS Y} (hP : Perf Y P) (E : D B S hS Y) (n : �
 /-- The perfect objects of a quasi-compact quasi-separated algebraic space lie in the thick
 envelope of each compact generator of `D_{qc}(Y)` (Stacks 09SR). -/
 theorem perf_le_triangEnvelope_of_isCompactGeneratorQc (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y)
     {P : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (hP : IsCompactGeneratorQc P) :
     Perf Y ≤ (ObjectProperty.singleton (qcObj P)).triangEnvelope := by
   intro E hE
-  have hP' : Perf Y (qcObj P) :=
-    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs P).1 hP.1
+  have hP' : Perf Y (qcObj P) := hP.perf hYqc hYqs
   let ι : (Dqc Y).FullSubcategory ⥤ D B S hS Y := (Dqc Y).ι
   let hι : ι.FullyFaithful := (Dqc Y).fullyFaithfulι
   have hgen : (ObjectProperty.singleton (C := (Dqc Y).FullSubcategory)
@@ -99,13 +99,12 @@ quasi-separated and `P` a compact generator of `D_{qc}(Y)`, so is `P^∨ = 𝐑�
 all `n` form a thick subcategory which contains `P`, hence `P^∨`, and
 `Hom(𝒪_Y[n], F ⊗^𝐋 P^∨) = Hom(P[n], F)`. -/
 theorem isCompactGeneratorQc_dual (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
+    (hYqs : IsQuasiSeparatedSpace Y)
     {P : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (hP : IsCompactGeneratorQc P)
     (hPd : Dqc Y (dual (qcObj P))) :
     IsCompactGeneratorQc
       (⟨dual (qcObj P), hPd⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) := by
-  have hP' : Perf Y (qcObj P) :=
-    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs P).1 hP.1
+  have hP' : Perf Y (qcObj P) := hP.perf hYqc hYqs
   refine ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs _).2 (perf_dual hP'),
     fun F hF h ↦ hP.2 F hF fun n g ↦ ?_⟩
   let O := (ObjectProperty.singleton (structureDerived Y)).shiftClosure ℤ

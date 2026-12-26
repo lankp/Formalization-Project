@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.AlgebraicSpace.InternalHom.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
-import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectSums
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedQuasicoherentDerived
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedCompactPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectClassicalGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+module
+
+public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectSums
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedQuasicoherentDerived
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedCompactPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectClassicalGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
 
 /-!
 # Supported quasi-coherent complexes on an algebraic space
@@ -38,17 +40,16 @@ before 0AED (`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
 
 ## Implementation notes
 
-The files of the subject use AxiomMath's instance context (the two
-`Stacks.Cohomology.SiteModules` abelian instances removed; `HasDerivedCategory.standard`, the
-sheafification instances of the small étale site and `pointTopology`, the topology of `|X|`, as
-local instances).  With the repository's context of
-`FourierMukai/AlgebraicSpace/Categories.lean` (`SheafOfModules.instAbelian` at priority 5000)
-the hidden instance arguments of AxiomMath's `QuasicoherentDerivedCategory` are not those of
-`Spaces.Dqc X`, and instance search does not see the triangulated structure; in AxiomMath's
-context it does.
+This file, about `Dqc` and `DqcSupported`, uses the instance context of
+`FourierMukai/AlgebraicSpace/DerivedCategory/Defs.lean` (`SheafOfModules.instAbelian` at priority
+5000).  The files about AxiomMath's `QuasicoherentDerivedCategory` (`CompactGeneration`,
+`PullbackPushforward`, …) use AxiomMath's context: the two `Stacks.Cohomology.SiteModules` abelian
+instances removed; `HasDerivedCategory.standard`, the sheafification instances of the small étale
+site and `pointTopology`, the topology of `|X|`, as local instances.  Only there does instance
+search find the triangulated structure of that category.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

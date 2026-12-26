@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationIterate
-import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.MinimalIndecomposables
-import FourierMukai.Tags.Attribute
+module
+
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.GammaDerivationIterate
+public import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.MinimalIndecomposables
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Extension of derivations across the adjunction of a variable
@@ -45,6 +47,8 @@ conditions $j(xy)=(-1)^{n|y|}j(x)y+xj(y)$ and $dj=jd$ of [Gul68].
 
 divided powers, derivation, Tate resolution, adjunction of a variable
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -105,7 +109,7 @@ theorem map_mem_of_mem_stage (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) 
       mul_mem' := fun hx hy ↦ ⟨mul_mem hx.1 hy.1, by
         rw [h.map_mul_self]
         exact add_mem (hr _ hx.2 _ hy.1) (hl _ hy.2 _ (signRingHom_mem_stage n hx.1))⟩
-      one_mem' := ⟨one_mem _, by rw [h.map_one_self]; exact zero_mem _⟩
+      one_mem' := ⟨one_mem _, by rw [h.map_one]; exact zero_mem _⟩
       add_mem' := fun hx hy ↦ ⟨add_mem hx.1 hy.1, by rw [map_add]; exact add_mem hx.2 hy.2⟩
       zero_mem' := ⟨zero_mem _, by rw [map_zero]; exact zero_mem _⟩
       neg_mem' := fun hx ↦ ⟨neg_mem hx.1, by rw [map_neg]; exact neg_mem hx.2⟩ }
@@ -114,7 +118,7 @@ theorem map_mem_of_mem_stage (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) 
   · rw [h.map_coefficient]
     exact zero_mem _
   · cases k with
-    | zero => rw [variablePower_zero, h.map_one_self]; exact zero_mem _
+    | zero => rw [variablePower_zero, h.map_one]; exact zero_mem _
     | succ k =>
       rw [h.map_variablePower_succ i k hk]
       exact hr _ (hV i hi) _ (G.variablePower_mem_stage hi k)
@@ -208,11 +212,11 @@ protected theorem zero (G : GradedDividedPowerPolynomial 𝒜 γ ι) (V : Finset
 variable [DecidableEq G.Variable]
 
 /-- **The extension of a derivation across the adjunction of a variable**, with a prescribed value.
-Let `j` be a derivation of degree $-n$ of the differential graded algebra $P\langle V\rangle$, let
-`S` be a variable not in `V` whose boundary `s` lies in $P\langle V\rangle$, and let `G` be an
-element of $P\langle V\rangle\langle S\rangle$ of degree $|S|-n$ with $dG=(-1)^nj(s)$.  There is
-a derivation of $P\langle V\rangle\langle S\rangle$ which extends `j` and has the value `G` at
-`S`. -/
+Let `ϑ` be a derivation of degree $-n$ of the differential graded algebra $P\langle V\rangle$, let
+$S$ (the variable `a`) be a variable not in `V` whose boundary $s$ lies in $P\langle V\rangle$, and
+let `g` be an element of $P\langle V\rangle\langle S\rangle$ of degree $|S|-n$ with
+$dg=(-1)^n\vartheta(s)$.  There is a derivation of $P\langle V\rangle\langle S\rangle$ which extends
+`ϑ` and has the value `g` at $S$. -/
 theorem exists_insert (h : G.IsStageDerivation d V n ϑ) (ha : a ∉ V)
     (hVd : ∀ i ∈ V, d (G.generator i) ∈ G.stage V) (hs : d (G.generator a) ∈ G.stage V)
     {g : A} (hg : g ∈ G.stage (insert a V))

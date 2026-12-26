@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.Data.Fin.Tuple.Basic
-import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarResolution
+module
+
+public import FourierMukai.ForMathlib.Data.Fin.Tuple.Basic
+public import FourierMukai.ForStacks.Algebra.DifferentialGraded.BarResolution
 
 /-!
 # The differential of the bar construction on elements
@@ -36,6 +38,8 @@ $r\otimes\tilde a_1\otimes\dots\otimes\tilde a_p\otimes u$ of the complex $F(A,U
 bar construction, differential
 -/
 
+@[expose] public section
+
 universe u
 
 open DirectSum DifferentialGradedAlgebra DifferentialGradedModule
@@ -56,11 +60,16 @@ theorem stagesWord_succ {p : ℕ} (a : Fin (p + 1) → A.A) (u : U.M) :
     stagesWord a u = stagesMk U p (a 0) (stagesWord (Fin.tail a) u) :=
   rfl
 
-/-- A sign, as minus the product of two signs. -/
-theorem negOnePow_smul_neg_smul {N : Type*} [AddCommGroup N] {k l m : ℤ} (h : m = 1 + k + l)
+/-- If $m=1+k+l$, then $(-1)^mx=-(-1)^{-k}(-1)^lx$. -/
+private theorem negOnePow_smul_neg_smul {N : Type*} [AddCommGroup N] {k l m : ℤ} (h : m = 1 + k + l)
     (x : N) : (m.negOnePow : ℤ) • x = -(((-k).negOnePow : ℤ) • (l.negOnePow : ℤ) • x) := by
   rw [smul_smul, ← neg_smul, ← Units.val_mul, ← Units.val_neg, h, Int.negOnePow_add,
     Int.negOnePow_add, Int.negOnePow_one, Int.negOnePow_neg, neg_mul, one_mul, neg_mul]
+
+private theorem stagesMk_signMap {p : ℕ} {a : A.A} {i : ℤ} (ha : a ∈ A.grading (-i))
+    (x : (barStages U p).M) :
+    stagesMk U p (signMap A a) x = ((-i).negOnePow : ℤ) • stagesMk U p a x := by
+  rw [signMap_of_mem ha, map_zsmul, LinearMap.smul_apply]
 
 /-- The differential of $\tilde a_1\otimes\dots\otimes\tilde a_p\otimes u$, for $a_r$ of homological
 degree $i_r$. -/
@@ -76,10 +85,8 @@ theorem stages_d_stagesWord {p : ℕ} (a : Fin p → A.A) (i : Fin p → ℤ)
     rw [h, Int.negOnePow_zero, Units.val_one, Finset.univ_eq_empty, Finset.sum_empty]
     exact ((zero_add _).trans (one_smul ℤ (U.d u))).symm
   | succ p ih =>
-    have h1 (x : (barStages U p).M) : stagesMk U p (signMap A (a 0)) x =
-        ((-i 0).negOnePow : ℤ) • stagesMk U p (a 0) x := by
-      rw [signMap_of_mem (ha 0), map_zsmul, LinearMap.smul_apply]
-    rw [stagesWord_succ, stages_d_stagesMk, ih (Fin.tail a) (Fin.tail i) fun r ↦ ha r.succ, h1,
+    rw [stagesWord_succ, stages_d_stagesMk, ih (Fin.tail a) (Fin.tail i) fun r ↦ ha r.succ,
+      stagesMk_signMap (ha 0),
       Fin.sum_univ_succ, map_add, map_sum, smul_add, Finset.smul_sum, sub_eq_add_neg, neg_add,
       ← Finset.sum_neg_distrib, add_assoc]
     refine congrArg₂ (· + ·) ?_ (congrArg₂ (· + ·) (Finset.sum_congr rfl fun r _ ↦ ?_) ?_)
@@ -98,6 +105,10 @@ theorem stages_d_stagesWord {p : ℕ} (a : Fin p → A.A) (i : Fin p → ℤ)
       push_cast [Fin.tail]
       ring
 
+private theorem one_add_sum_le_castSucc_zero {p : ℕ} (i : Fin (p + 1 + 1) → ℤ) :
+    ((0 : Fin (p + 1)) + 1 + ∑ s with s ≤ (0 : Fin (p + 1)).castSucc, i s : ℤ) = 1 + i 0 + 0 := by
+  simp [Finset.sum_filter]
+
 /-- The action of $-a_1$ on $\tilde a_2\otimes\dots\otimes\tilde a_p\otimes u$. -/
 theorem neg_smul_stagesWord {p : ℕ} (a : Fin (p + 1) → A.A) (i : Fin (p + 1) → ℤ)
     (ha : ∀ r, a r ∈ A.grading (-i r)) (u : U.M) :
@@ -113,21 +124,16 @@ theorem neg_smul_stagesWord {p : ℕ} (a : Fin (p + 1) → A.A) (i : Fin (p + 1)
       Units.val_one, neg_one_zsmul]
     exact (zero_add _).symm
   | succ p ih =>
-    have h1 (x : (barStages U p).M) : stagesMk U p (signMap A (a 0)) x =
-        ((-i 0).negOnePow : ℤ) • stagesMk U p (a 0) x := by
-      rw [signMap_of_mem (ha 0), map_zsmul, LinearMap.smul_apply]
     have h2 : Fin.tail a 0 • stagesWord (Fin.tail (Fin.tail a)) u = -_ :=
       neg_eq_iff_eq_neg.1 (ih (Fin.tail a) (Fin.tail i) fun r ↦ ha r.succ)
-    rw [stagesWord_succ, smul_stagesMk, h2, map_neg, sub_neg_eq_add, h1, signMap_of_mem (ha 0),
+    rw [stagesWord_succ, smul_stagesMk, h2, map_neg, sub_neg_eq_add, stagesMk_signMap (ha 0),
+      signMap_of_mem (ha 0),
       smul_mul_assoc, map_zsmul, LinearMap.smul_apply, Fin.sum_univ_succ, map_add, map_sum,
       smul_add, Finset.smul_sum, neg_add, neg_add, ← Finset.sum_neg_distrib]
     refine Eq.trans ?_ (add_assoc _ _ _).symm
     refine congrArg₂ (· + ·) ?_ (congrArg₂ (· + ·) (Finset.sum_congr rfl fun r _ ↦ ?_) ?_)
-    · have h0 : ((0 : Fin (p + 1)) + 1 + ∑ s with s ≤ (0 : Fin (p + 1)).castSucc, i s : ℤ) =
-          1 + i 0 + 0 := by
-        simp [Finset.sum_filter]
-      rw [stagesWord_succ, Fin.castSucc_zero, Fin.tail_contractNth_zero]
-      refine Eq.trans ?_ (negOnePow_smul_neg_smul h0 _).symm
+    · rw [stagesWord_succ, Fin.castSucc_zero, Fin.tail_contractNth_zero]
+      refine Eq.trans ?_ (negOnePow_smul_neg_smul (one_add_sum_le_castSucc_zero i) _).symm
       rw [Int.negOnePow_zero, Units.val_one, one_smul]
       rfl
     · rw [stagesWord_succ, map_zsmul, ← Fin.succ_castSucc, Fin.tail_contractNth_succ]

@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.FiniteTotalHom
-import FourierMukai.ForStacks.Homology.Perfect.ProjectiveDimension
-import Mathlib.Algebra.Homology.DerivedCategory.Linear
-import Mathlib.Algebra.Homology.Linear
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
-import StacksFrontier.Homology.Perfect.Characterizing
-import StacksFrontier.Homology.Perfect.FibreEulerCharacteristic
+module
+
+public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.FiniteTotalHom
+public import FourierMukai.ForStacks.Homology.Perfect.ProjectiveDimension
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Mathlib.Algebra.Homology.Linear
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
+public import StacksFrontier.Homology.Perfect.Characterizing
+public import StacksFrontier.Homology.Perfect.FibreEulerCharacteristic
 
 /-!
 # The total Ext module over a regular ring
@@ -29,6 +31,8 @@ and finite cohomology.
 * `StacksDraft.Perfect.finite_directSum_hom_of_isRegularRing`: over a regular ring of finite
   Krull dimension, the module $\bigoplus_n \operatorname{Ext}^n_R(M, N)$ is finite.
 -/
+
+@[expose] public section
 
 open CategoryTheory DerivedCategory
 
@@ -76,7 +80,6 @@ theorem finiteTotalHom_of_isPerfect [IsNoetherianRing R] (hM : IsPerfect M) (hN 
     ObjectProperty.finiteTotalHom R N M := by
   obtain ⟨P, a, b, _, _, _, _, ⟨e⟩⟩ := hM
   obtain ⟨L, a', b', _, _, _, _, ⟨e'⟩⟩ := hN
-  have (i : ℤ) : Projective (P.X i) := (IsProjective.iff_projective _).1 inferInstance
   have : P.IsKProjective := CochainComplex.isKProjective_of_projective P b
   have φ (n : ℤ) : ∃ φ : (P ⟶ L⟦n⟧) →ₗ[R] (M ⟶ N⟦n⟧), Function.Surjective φ :=
     let c := Linear.homCongr R e.symm ((shiftFunctor _ n).mapIso e'.symm)

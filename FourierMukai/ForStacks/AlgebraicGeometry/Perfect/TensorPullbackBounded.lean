@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedOnWeakSerre
-import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.RelativeTorAmplitudeTests
-import StacksFrontier.AlgebraicGeometry.AffineQcohPushforward.Colimits
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullback
-import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedTensorAnyModel
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.Triangulated
+module
+
+public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedOnWeakSerre
+public import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.RelativeTorAmplitudeTests
+public import StacksFrontier.AlgebraicGeometry.AffineQcohPushforward.Colimits
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullback
+public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedTensorAnyModel
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.Triangulated
 
 /-!
 # Boundedness of tensor products with derived pullbacks
@@ -33,7 +35,7 @@ cohomology of the objects `E ⊗^L Lf^*M` which is uniform in the module `M`, th
 * [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategoryB
 

@@ -9,12 +9,12 @@ import FourierMukai.CompleteIntersection.DiagonalAction.Defs
 import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
 import FourierMukai.CompleteIntersection.SectionsRestriction.Defs
 import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
+import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra.Defs
 import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth.Defs
 import FourierMukai.ForMathlib.Order.PolynomialGrowth.Defs
 import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber.Defs
+import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators.Defs
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
-import Mathlib.Topology.KrullDimension
 import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
 import StacksFrontier.AlgebraicGeometry.AmpleWire.Basic
 import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk

@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Mathlib.RingTheory.Flat.EquationalCriterion
-import StacksFrontier.AlgebraicGeometry.PseudoCoherent.RelativeFppfDescentConverse
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
+module
+
+public import Mathlib.RingTheory.Flat.EquationalCriterion
+public import StacksFrontier.AlgebraicGeometry.PseudoCoherent.RelativeFppfDescentConverse
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
 
 /-!
 # The structure sheaf as a summand of a direct image
@@ -30,7 +32,7 @@ presented as a module over `Γ(U)`.  Then `𝒪_U` is a direct summand of `g_*�
 faithfully flat, finite locally free, direct image, retract
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 

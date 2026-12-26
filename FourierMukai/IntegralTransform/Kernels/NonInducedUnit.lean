@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
-import FourierMukai.AlgebraicSpace.FiniteHom
-import FourierMukai.AlgebraicSpace.Noetherian
-import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
-import FourierMukai.CategoricalPreliminaries.TwoCategory.TriangulatedOfFunctor
-import FourierMukai.ForMathlib.CategoryTheory.Shift.ConjugateByEquivalence
-import FourierMukai.ForStacks.AlgebraicGeometry.Curves.ClosedPointTransformations
-import FourierMukai.IntegralTransform.Kernels.Coherence
-import FourierMukai.IntegralTransform.Kernels.DiagonalSum
-import FourierMukai.RelativelyPerfect.SmoothProduct
+module
+
+public import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
+public import FourierMukai.AlgebraicSpace.FiniteHom
+public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
+public import FourierMukai.CategoricalPreliminaries.TwoCategory.TriangulatedOfFunctor
+public import FourierMukai.ForMathlib.CategoryTheory.Shift.ConjugateByEquivalence
+public import FourierMukai.ForStacks.AlgebraicGeometry.Curves.ClosedPointTransformations
+public import FourierMukai.IntegralTransform.Kernels.Coherence
+public import FourierMukai.IntegralTransform.Kernels.DiagonalSum
+public import FourierMukai.RelativelyPerfect.SmoothProduct
 
 /-!
 # An adjunction whose unit is not induced by a morphism of kernels
@@ -53,7 +55,7 @@ The shift `[1]` carries the structure `CategoryTheory.shiftFunctorSignedCommShif
 * [CS12] A. Canonaco, P. Stellari, *Non-uniqueness of Fourier–Mukai kernels*, Proposition 2.3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open FourierMukai.CategoricalPreliminaries.Triang FourierMukai.RelativelyPerfect
@@ -67,10 +69,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
--- AxiomMath's sheafification instances in every universe stop the search for the structure on
--- `D^b_coh`; those of the small étale site are preferred.
-attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
-  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
@@ -160,7 +158,7 @@ theorem exists_natTrans_shift_one_ne [IsIso p] :
     isNoetherian_of_locallyOfFiniteType p
   have hΔ : DbCoh (pullback f f) (diagKernel f) :=
     FourierMukai.IntegralTransform.dbCoh_diagKernel
-      (isNoetherian_yoneda_of_isNoetherian (hZ := B.contains_terminal) P) hf
+      (isNoetherian_yoneda_of_isNoetherian P) hf
   have : FiniteDimensional k (diagKernel f ⟶ (diagKernel f)⟦(1 : ℤ)⟧) :=
     finiteDimensional_hom_dbCoh_pullback k p q hΔ ((DbCoh _).le_shift 1 _ hΔ)
   let Θ : (diagKernel f ⟶ (diagKernel f)⟦(1 : ℤ)⟧) →ₗ[k]
@@ -181,7 +179,8 @@ section Triang
 
 variable {Y Z : AlgebraicSpaces B S hS}
 
-/-- `D^b_coh(Y)` as an object of the 2-category `Triang`. -/
+/-- `D^b_coh(Y)` as an object of the 2-category `Triang`.  An abbreviation, so that the zero
+morphism and the shift of `D^b_coh(Y)` apply to the values of its 1-morphisms. -/
 abbrev dbCohTriang (Y : AlgebraicSpaces B S hS) : TriangCat.{u + 1, u + 1} :=
   TriangCat.of.{u + 1, u + 1} (DbCoh Y).FullSubcategory
 
@@ -274,8 +273,8 @@ theorem dbCoh_biprod {X : AlgebraicSpaces B S hS} {K L : D B S hS X} (hK : DbCoh
 
 /-- The kernel `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧` lies in `D^b_coh(Y ×_Z Y)`, for a proper morphism `Y ⟶ Z` to
 a Noetherian algebraic space. -/
-theorem dbCoh_diagSum {hZ : B.Contains (⊤_ Scheme.{u})} {Y Z : AlgebraicSpaces B S hS} {f : Y ⟶ Z}
-    (hN : IsNoetherianSpace hZ Z) (hf : IsProperHom f) (n : ℤ) :
+theorem dbCoh_diagSum {Y Z : AlgebraicSpaces B S hS} {f : Y ⟶ Z}
+    (hN : IsNoetherianSpace Z) (hf : IsProperHom f) (n : ℤ) :
     DbCoh (pullback f f) (diagKernel f ⊞ (diagKernel f)⟦n⟧) :=
   have hΔ : DbCoh (pullback f f) (diagKernel f) := dbCoh_diagKernel hN hf
   dbCoh_biprod hΔ ((DbCoh _).le_shift n _ hΔ)
@@ -302,10 +301,10 @@ theorem perf_isRelativelyPerfect_diagSum [IsIso p] {X : AlgebraicSpaces B S hS}
         IsRelPerfOverSnd f f (diagKernel f ⊞ (diagKernel f)⟦n⟧) := by
   have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj P) :=
     isNoetherian_of_locallyOfFiniteType p
-  have hP : IsNoetherianSpace B.contains_terminal (schemeSpace (hS := hS) P) :=
+  have hP : IsNoetherianSpace (schemeSpace (hS := hS) P) :=
     isNoetherian_yoneda_of_isNoetherian P
-  have hW := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal (pullback.snd f f)
-    (BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal f hP hf)
+  have hW := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f f)
+    (BaseChange.isNoetherianSpace_of_isProperHom f hP hf)
       (BaseChange.isProperHom_snd hf)
   have hfl : IsFlatHom f := isFlat_of_isSmooth B S hS _ hs
   have hK := Perfectness.dbCoh_le_perf_of_isRegularSpace hW.1

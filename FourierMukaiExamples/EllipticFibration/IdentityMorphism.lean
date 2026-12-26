@@ -9,7 +9,7 @@ import FourierMukaiExamples.RelativelyPerfect.IdentityMorphism
 /-!
 # Non-vacuity for `FourierMukai/Examples/EllipticFibration/` (GL26 §11)
 
-CLAUDE.md, verification step 5: the hypotheses of Proposition 11.4, Lemma 11.1 and Theorem 1.7
+The hypotheses of Proposition 11.4, Lemma 11.1 and Theorem 1.7
 (`isEquivalenceOn_transformOver_diagIdeal`) are satisfiable.
 
 * **Proposition 11.4 and Lemma 11.1** (`nonempty_baseChangeKernel_diagIdeal_iso_nonVacuity`): over
@@ -23,11 +23,29 @@ CLAUDE.md, verification step 5: the hypotheses of Proposition 11.4, Lemma 11.1 a
   Gorenstein and fibre conditions hold vacuously; Noetherianity and properness are those of the
   identity above.  The example takes `S = Spec 0`.
 
-## Nonempty base
+## Main results
+
+* `FourierMukai.Examples.isEmpty_points_of_isEmpty`: over an empty base scheme, every algebraic
+  space has no points: a point of `|F|` is represented by a field `k` with a morphism `Spec k ⟶
+  S`, and `Spec k` is nonempty.
+* `FourierMukai.Examples.isEllipticFibration_id_of_isEmpty`: elliptic fibrations exist
+  (non-vacuity of `IsEllipticFibration`): over an empty affine base scheme `S`, the identity of
+  the base space is an elliptic fibration (its base has no points, so the Gorenstein and fibre
+  conditions hold vacuously).
+* `FourierMukai.Examples.nonempty_baseChangeKernel_diagIdeal_iso_nonVacuity`: the hypotheses of
+  Proposition 11.4 and of Lemma 11.1 are satisfiable.
+
+## Implementation notes
+
+### Nonempty base
 
 An elliptic fibration with *nonempty* base is in
 `FourierMukaiExamples/EllipticFibration/PlaneCubic.lean`: `y² = x³ − x` over `Spec ℚ`
 (`isEllipticFibration_nonVacuity`).
+
+## References
+
+* [GL26] Proposition 11.4, Lemma 11.1, Theorem 1.7.
 -/
 
 noncomputable section
@@ -48,7 +66,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 represented by a field `k` with a morphism `Spec k ⟶ S`, and `Spec k` is nonempty. -/
 theorem isEmpty_points_of_isEmpty [IsEmpty S] (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
     IsEmpty (points B S hS F) := by
-  refine ⟨fun p => ?_⟩
+  refine ⟨fun p ↦ ?_⟩
   obtain ⟨x, -⟩ := Quot.exists_rep p
   have : Nonempty (Spec (.of x.carrier)) := inferInstanceAs (Nonempty (PrimeSpectrum x.carrier))
   exact IsEmpty.false (x.toBase.base (Classical.arbitrary (Spec (.of x.carrier))))
@@ -56,32 +74,32 @@ theorem isEmpty_points_of_isEmpty [IsEmpty S] (F : (BigFppfOver B S hS)ᵒᵖ �
 /-- **Elliptic fibrations exist** (non-vacuity of `IsEllipticFibration`): over an empty affine
 base scheme `S`, the identity of the base space is an elliptic fibration (its base has no points,
 so the Gorenstein and fibre conditions hold vacuously). -/
-theorem isEllipticFibration_id_of_isEmpty (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+theorem isEllipticFibration_id_of_isEmpty [IsAffine S]
     [IsLocallyNoetherian S] [IsEmpty S] :
-    IsEllipticFibration hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)) := by
+    IsEllipticFibration (𝟙 (AlgebraicSpace.baseSpace B S hS)) := by
   have := isEmpty_points_of_isEmpty B S hS (AlgebraicSpace.baseSpace B S hS).1
-  have hN := isNoetherianSpace_baseSpace B S hS hZ
-  exact ⟨hN, hN, isProperHom_id _, fun x => isEmptyElim x, fun p => isEmptyElim p⟩
+  have hN := isNoetherianSpace_baseSpace B S hS
+  exact ⟨hN, hN, isProperHom_id _, fun x ↦ isEmptyElim x, fun p ↦ isEmptyElim p⟩
 
 /-- The witness: `S = Spec 0`, the empty scheme. -/
 example (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of PUnit.{u + 1})))
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsEllipticFibration hZ (𝟙 (AlgebraicSpace.baseSpace B _ hk)) :=
+    :
+    IsEllipticFibration (𝟙 (AlgebraicSpace.baseSpace B _ hk)) :=
   have : IsEmpty (Spec (.of PUnit.{u + 1})) :=
-    ⟨fun p => p.isPrime.ne_top (Subsingleton.elim _ _)⟩
-  isEllipticFibration_id_of_isEmpty B _ hk hZ
+    ⟨fun p ↦ p.isPrime.ne_top (Subsingleton.elim _ _)⟩
+  isEllipticFibration_id_of_isEmpty B _ hk
 
 /-- **The hypotheses of Proposition 11.4 and of Lemma 11.1 are satisfiable**: over an affine,
 locally Noetherian base scheme `S`, take `X = Y = T` the base space and `f = t = 𝟙`: Noetherian,
 proper, flat and affine. -/
 theorem nonempty_baseChangeKernel_diagIdeal_iso_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
+    [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom
       (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       IsFlatHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
       IsAffineHom B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         _).hom :=
-  ⟨isNoetherianSpace_baseSpace B S hS hZ,
+  ⟨isNoetherianSpace_baseSpace B S hS,
     isProperHom_id _,
     AlgebraicSpace.isFlatHom_id _, (id_properties _).2.2.2.2.2.2⟩
 

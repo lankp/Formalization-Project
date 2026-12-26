@@ -3,23 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.BaseChange.PullPush
-import FourierMukai.Perfectness.Affine
-import FourierMukai.RelativelyPerfect.Basic
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
-import FourierMukai.Statements.Notions
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowNaturalTransformations
-import StacksFrontier.AlgebraicGeometry.Spaces.Affine
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
-import StacksFrontier.AlgebraicGeometry.Spaces.Separated
+module
+
+public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.Perfectness.Affine
+public import FourierMukai.RelativelyPerfect.Basic
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
+public import FourierMukai.Statements.Notions
+public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+public import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowNaturalTransformations
+public import StacksFrontier.AlgebraicGeometry.Spaces.Affine
+public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
+public import StacksFrontier.AlgebraicGeometry.Spaces.Separated
 
 /-!
 # GL26 §4: boundedness in `D_qc`, Lemma 4.3 and Remark 4.2 (1), over algebraic spaces
@@ -42,7 +44,22 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   square (`pullTensorSquareIso`), and an abstract criterion for a triangulated functor to reflect
   the `t`-structure (`isLE_of_isLE_obj`, `isGE_of_isGE_obj`).
 
-## Proofs
+## Main results
+
+* `FourierMukai.RelativelyPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`: Lemma 4.3
+  (`lem:finite_coh_dim_implies_restriction_to_bounded`): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for `f : Y ⟶
+  X` quasi-compact and quasi-separated with `X` quasi-compact.
+* `FourierMukai.RelativelyPerfect.dbqc_of_isRelativelyPerfect`: Remark 4.2 (1)
+  (`rmk:relative_perfects1`): an `f`-perfect object of `D_qc(Y)` lies in `D^b_qc(Y)` (take `A =
+  𝒪_X`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`).
+* `FourierMukai.RelativelyPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_structureDerived`: Remark
+  5.2 (`rmk:quasi-perfect_morphisms`): a morphism `f : Y ⟶ X` is quasi-perfect (`Rf_*` sends
+  perfect complexes to perfect complexes) iff `𝒪_Y` is `f`-quasi-perfect (Definition 5.1), since
+  `𝒪_Y ⊗^L P ≅ P` (`RelativelyQuasiPerfect.leftUnitIso`).
+
+## Implementation notes
+
+### Proofs
 
 *Lemma 4.3.*  An object of `D^b_qc(Y)` is finitely built by its cohomology sheaves, by the
 truncation triangles (`CategoryTheory.ObjectProperty.prop_of_isGE_of_isLE`), so it suffices to
@@ -60,12 +77,10 @@ on quasi-coherent cohomology
 (`AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`, GL26 Lemma
 2.15).
 
-## Scope
+### Scope
 
 Remark 4.2 (2) is a comment; (3) and (4) (the characterization by quasi-coherent modules, and
 finite Tor dimension) are not used in §4 and are not proved here.
-
-## Implementation notes
 
 The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj` (4.3);
@@ -74,9 +89,14 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePus
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (flat pullback);
 `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule` (4.2 (1)).
+
+## References
+
+* [GL26] Lemmas 2.15 and 4.3, Remarks 4.2 and 5.2.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 08F4, 08FA, 0D6D.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
   CategoryTheory.Triangulated AlgebraicGeometry AlgebraicGeometry.Space
@@ -84,7 +104,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 namespace FourierMukai.RelativelyPerfect
 
 open FourierMukai.AlgebraicSpace
-
 
 /-! ### A triangulated functor that reflects the `t`-structure -/
 
@@ -226,10 +245,10 @@ theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated {Y X : AlgebraicSpaces B
 
 /-- **Lemma 4.3** (`lem:finite_coh_dim_implies_restriction_to_bounded`), the special case of a
 morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces
-(`Duality.IsQcqsHom hZ f` and `X` quasi-compact): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)`. -/
+(`Duality.IsQcqsHom f` and `X` quasi-compact): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)`. -/
 theorem dbqc_push_of_isQcqsHom
-    {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : Duality.IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : Duality.IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
     (hE : Dbqc Y E) : Dbqc X ((push f).obj E) :=
   dbqc_push_of_isQuasiCompact_of_isQuasiSeparated f hf.qc hf.qs hXqc hE
 
@@ -243,9 +262,9 @@ theorem dbqc_pull_of_isFlat {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : I
     {E : D B S hS X} (hE : Dbqc X E) : Dbqc Y ((pull f).obj E) := by
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := hE
   have := AlgebraicSpace.additive_modulePullback f
-  exact ⟨⟨⟨a, fun i hi => ((modulePullback B S hS f).map_isZero (ha i hi)).of_iso
+  exact ⟨⟨⟨a, fun i hi ↦ ((modulePullback B S hS f).map_isZero (ha i hi)).of_iso
       (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩,
-    ⟨b, fun i hi => ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
+    ⟨b, fun i hi ↦ ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
       (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩⟩,
         AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hq⟩
 
@@ -256,10 +275,10 @@ theorem dbqc_of_dbqc_pull {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsF
     (hs : IsSurjective B S hS f.hom) {E : D B S hS X} (hE : Dqc X E)
     (h : Dbqc Y ((pull f).obj E)) : Dbqc X E := by
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, -⟩ := h
-  exact ⟨⟨⟨a, fun i hi =>
+  exact ⟨⟨⟨a, fun i hi ↦
       AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
           f hf hs E i (hE i) (ha i hi)⟩,
-    ⟨b, fun i hi =>
+    ⟨b, fun i hi ↦
       AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
           f hf hs E i (hE i) (hb i hi)⟩⟩, hE⟩
 
