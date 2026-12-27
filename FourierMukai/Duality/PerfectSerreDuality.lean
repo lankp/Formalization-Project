@@ -128,6 +128,8 @@ def homLinearEquivSheafHomTensor (P Q M : D B S hS X) (hP : Perf X P) :
     ((Linear.homCongr k (Iso.refl _) (sheafHomSheafHomIsoApp P Q M hP)).trans
       (homLinearEquivSheafHom k p h _ _).symm)
 
+/-- For `P` perfect, the `k`-linear isomorphism `homLinearEquivSheafHomTensor` has the same values
+as the bijection `Hom(R𝓗om(P, Q), M) ≃ Hom(Q, P ⊗^L M)` of `homEquivSheafHomTensor`. -/
 theorem homLinearEquivSheafHomTensor_apply (P Q M : D B S hS X) (hP : Perf X P)
     (g : sheafHomObj P Q ⟶ M) :
     homLinearEquivSheafHomTensor k p h P Q M hP g = homEquivSheafHomTensor P Q M hP g :=
@@ -153,6 +155,9 @@ def perfTensor (hX : IsQuasiCompactSpace B S hS X.1) {ω : D B S hS X} (hω : Db
   (DbCoh X).lift ((perfDbCoh X).ι ⋙ (DbCoh X).ι ⋙ (tensor X).flip.obj ω)
     fun P ↦ dbCoh_tensorObj_of_perf hX P.property hω
 
+/-- Let `X` be quasi-compact, $\omega \in D^b_{\operatorname{coh}}(X)$, and let `P` be a perfect
+complex in $D^b_{\operatorname{coh}}(X)$. The object of `D(𝒪_X)` underlying the value of the functor
+$- \otimes^{\mathbf{L}} \omega$ at `P` is $P \otimes^{\mathbf{L}} \omega$. -/
 @[simp]
 theorem perfTensor_obj_obj (hX : IsQuasiCompactSpace B S hS X.1) {ω : D B S hS X}
     (hω : DbCoh X ω) (P : (perfDbCoh X).FullSubcategory) :

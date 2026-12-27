@@ -163,6 +163,9 @@ def coyonedaMap [F.Additive] (A : C) :
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   [HasZeroObject D] [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] in
+/-- For an additive functor `F`, the transformation $\operatorname{Hom}(A, -) \to
+\operatorname{Hom}(F(A), F(-))$ is an isomorphism at `B` if and only if `F` is bijective on the
+morphisms from `A` to `B`. -/
 theorem isIso_coyonedaMap_app_iff [F.Additive] (A B : C) :
     IsIso ((F.coyonedaMap A).app B) ↔
       Function.Bijective (F.map : (A ⟶ B) → (F.obj A ⟶ F.obj B)) :=

@@ -32,6 +32,14 @@ spaces*:
   (`FourierMukai/BaseChange/Properness/CoherentTestObjects.lean`): every closed point of a
   Noetherian algebraic space has a representative of finite type.  GL26 uses it in the proof of
   Proposition 10.11 (2) ("suppose `s : Spec k ⟶ Y₁` represents `p` and is of finite type").
+
+## References
+
+* [GL26, Remark 3.11]
+* [Stacks, Tag 005E]
+* [Stacks, Tag 03I7]
+* [Stacks, Tag 03K3]
+* [Stacks, Tag 09TF]
 -/
 
 public noncomputable section

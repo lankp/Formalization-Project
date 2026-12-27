@@ -10,6 +10,7 @@ public import FourierMukai.Reflexivity.Basic
 public import FourierMukai.Duality.Annihilator
 public import FourierMukai.Duality.Chi
 public import FourierMukai.Duality.BaseChange
+public import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImage.ProperRestriction
 public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackStructureSheaf
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
@@ -55,7 +56,6 @@ not be invertible unless `f` has finite tor-dimension: [Nee23, Remark 5.21]).
 
 * `isZero_pull_of_forall_exists_comp_eq_zero`: Vanishing on an open, tested on compact objects (the
   restriction criterion of the proof of Stacks 0A9P).
-* `comp_eq_zero_of_natTrans'`: A morphism into `a(Q)` killed through a natural comparison.
 * `isIso_pull_tensor_pull_map`: `Lu^*` inverts `Lu^*(Lg^*s ⊗^L c)` when `Lv^*s` is invertible, for a
   commutative square `u ≫ g = f ≫ v`.
 * `exists_comp_eq_zero_upperTimes_of_annihilator`: A map out of `c` into `g^×Q` is killed on a
@@ -186,24 +186,6 @@ end Criterion
 
 section Kill
 
-/-- **A morphism into `a(Q)` killed through a natural comparison** (AxiomMath's
-`CategoryTheory.Adjunction.comp_eq_zero_of_natTrans`, the formal half of the proof of Stacks 0A9P,
-restated here to avoid importing its scheme-theoretic module): for `G ⊣ a`,
-`π : Ψ ⟶ Φ ⋙ G` invertible at `J`, `u : J ⟶ I`, `θ : Φ I ⟶ M` and `g : M ⟶ a(Q)`, if the transpose
-of `g` is killed by `Ψ J ⟶ Ψ I ⟶ G (Φ I) ⟶ G M` then `g` is killed by `Φ J ⟶ Φ I ⟶ M`. -/
-theorem comp_eq_zero_of_natTrans' {C D : Type*} [Category C] [Category D] [Preadditive C]
-    [Preadditive D] {G : D ⥤ C} {a : C ⥤ D} (adj : G ⊣ a) {Ψ : C ⥤ C} {Φ : C ⥤ D}
-    (π : Ψ ⟶ Φ ⋙ G) {J I : C} [IsIso (π.app J)] (u : J ⟶ I) {M : D} (θ : Φ.obj I ⟶ M) {Q : C}
-    (g : M ⟶ a.obj Q) (h : Ψ.map u ≫ π.app I ≫ G.map θ ≫ (adj.homEquiv _ _).symm g = 0) :
-    (Φ.map u ≫ θ) ≫ g = 0 := by
-  have := adj.isLeftAdjoint
-  have h0 : (adj.homEquiv (Φ.obj J) Q).symm 0 = 0 := by
-    simp [Adjunction.homEquiv_counit]
-  apply (adj.homEquiv _ _).symm.injective
-  rw [Adjunction.homEquiv_naturality_left_symm, h0, ← cancel_epi (π.app J), comp_zero,
-    Functor.map_comp, ← Category.assoc, ← Category.assoc, ← Functor.comp_map, ← π.naturality,
-    Category.assoc, Category.assoc, h]
-
 variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
@@ -307,7 +289,7 @@ theorem exists_comp_eq_zero_upperTimes_of_annihilator (sq : IsPullback u f g v)
     isIso_quasicoherentPullbackComparisonData_projectionFormulaMap g hg.qc hg.qs c Iq
   refine ⟨(Dd.compareWithPullbackSource c).obj Iq,
     (Dd.compareWithPullbackSource c).map sq' ≫ θ.hom, ?_,
-    comp_eq_zero_of_natTrans' adj (Dd.projectionFormulaNatTrans c) sq' θ.hom β hz'⟩
+    adj.comp_eq_zero_of_natTrans (Dd.projectionFormulaNatTrans c) sq' θ.hom β hz'⟩
   refine (ObjectProperty.isIso_hom_iff _).1 ?_
   exact isIso_pull_tensor_pull_map_comp sq.w s hsv θa
 

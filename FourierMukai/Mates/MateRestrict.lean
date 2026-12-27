@@ -30,6 +30,10 @@ adjunctions as in GL26 Setup 7.1 (`setup:mates`):
 
 No hypothesis besides the preservation of the subcategories; `⊤` (all objects) is preserved by
 every functor (`FourierMukai.Examples.mateEquiv_resTwoCell_top`).
+
+## References
+
+* [GL26, Lemma 7.2]
 -/
 
 @[expose] public noncomputable section
@@ -53,6 +57,8 @@ abbrev resFunctor (F : A ⥤ B) (hF : ∀ X, PA X → PB (F.obj X)) :
     PA.FullSubcategory ⥤ PB.FullSubcategory :=
   PB.lift (PA.ι ⋙ F) fun X ↦ hF X.obj X.property
 
+/-- The restriction of `F` to full subcategories sends a morphism `φ` to the morphism `F(φ)` of the
+ambient category. -/
 @[simp] lemma resFunctor_map_hom (F : A ⥤ B) (hF : ∀ X, PA X → PB (F.obj X))
     {X Y : PA.FullSubcategory} (φ : X ⟶ Y) :
     ((resFunctor F hF).map φ).hom = F.map φ.hom := rfl
@@ -75,10 +81,14 @@ def resAdj {L : A ⥤ B} {R : B ⥤ A} (adj : L ⊣ R) (hL : ∀ X, PA X → PB 
         ext Y
         simp }
 
+/-- The unit of the restriction of an adjunction `L ⊣ R` to full subcategories is, in the ambient
+category, the unit of `L ⊣ R`. -/
 @[simp] lemma resAdj_unit_app_hom {L : A ⥤ B} {R : B ⥤ A} (adj : L ⊣ R)
     (hL : ∀ X, PA X → PB (L.obj X)) (hR : ∀ Y, PB Y → PA (R.obj Y)) (X : PA.FullSubcategory) :
     ((resAdj adj hL hR).unit.app X).hom = adj.unit.app X.obj := rfl
 
+/-- The counit of the restriction of an adjunction `L ⊣ R` to full subcategories is, in the ambient
+category, the counit of `L ⊣ R`. -/
 @[simp] lemma resAdj_counit_app_hom {L : A ⥤ B} {R : B ⥤ A} (adj : L ⊣ R)
     (hL : ∀ X, PA X → PB (L.obj X)) (hR : ∀ Y, PB Y → PA (R.obj Y)) (Y : PB.FullSubcategory) :
     ((resAdj adj hL hR).counit.app Y).hom = adj.counit.app Y.obj := rfl
@@ -100,6 +110,8 @@ variable {F₁ : A ⥤ B} {F₂ : B ⥤ D} {G₁ : A ⥤ C} {G₂ : C ⥤ D}
   (hF₂ : ∀ X, PB X → PD (F₂.obj X)) (hG₁ : ∀ X, PA X → PC (G₁.obj X))
   (hG₂ : ∀ X, PC X → PD (G₂.obj X))
 
+/-- The component at `X` of the restriction of a 2-cell `α` to full subcategories is, in the ambient
+category, the component of `α` at `X`. -/
 @[simp] lemma resTwoCell_app_hom (X : PA.FullSubcategory) :
     ((resTwoCell α hF₁ hF₂ hG₁ hG₂).app X).hom = α.app X.obj := rfl
 

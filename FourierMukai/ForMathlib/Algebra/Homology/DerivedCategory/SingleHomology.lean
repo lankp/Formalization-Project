@@ -12,8 +12,8 @@ public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 
 ## Main results
 
-* `DerivedCategory.isZero_homology_singleFunctor_obj`: an object of an abelian category placed in
-  degree `n` has no cohomology in the other degrees.
+* `DerivedCategory.isZero_homology_singleFunctor_obj_of_ne`: an object of an abelian category placed
+  in degree `n` has no cohomology in the other degrees.
 
 ## Tags
 
@@ -32,7 +32,7 @@ variable {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
 `isZero_homologyFunctor_singleFunctor_obj`
 (`StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveHomologySplitting`), which the modules
 on Mathlib alone cannot import. -/
-theorem isZero_homology_singleFunctor_obj (X : A) {n i : ℤ} (h : n ≠ i) :
+theorem isZero_homology_singleFunctor_obj_of_ne (X : A) {n i : ℤ} (h : n ≠ i) :
     IsZero ((homologyFunctor A i).obj ((singleFunctor A n).obj X)) := by
   rcases lt_or_gt_of_ne h with h | h
   · exact isZero_of_isLE _ n i h

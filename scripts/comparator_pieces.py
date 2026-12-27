@@ -10,6 +10,8 @@
     comparator_pieces.py report  CONFIG DIR [CONFIG...]  whether every constant has been checked
     comparator_pieces.py joint   JOINT CONFIG...         one configuration JOINT for all statements of several
     comparator_pieces.py paper   JOINT DIR CONFIG D      the same for the modules of CONFIG alone
+    comparator_pieces.py since   CONFIG DIR OLD OLDDIR [CONFIG...]
+                                                         what a complete record of an earlier text has checked is skipped
     comparator_pieces.py content CONFIG DIR              the hash of what the solution export says, for `gather`
     comparator_pieces.py gather  CONFIG DIR OTHER...     the records of other machines put into DIR; what is missing
     comparator_pieces.py recorded ROOT CONFIG... [--section FILE]
@@ -49,7 +51,8 @@ closed.txt.
 
 `compare` runs `lake comparator` on the two exports and stops it at the line "Running Lean default kernel on
 solution", which it prints after it has compared the statements, with all they rest on, and the axioms.  Once it
-has accepted, DIR/challenge.ndjson may be deleted.
+has accepted, DIR/challenge.ndjson may be deleted, and DIR/solution.ndjson packed with `gzip`: the commands that read it
+take DIR/solution.ndjson.gz if the file itself is missing, and compare the hash of the unpacked bytes.
 
 Different configurations of one tier rest mostly on the same constants.  `joint` writes one configuration with the
 statements of all of them; `export` then loads the modules of all together, and each constant is checked once.
@@ -77,6 +80,23 @@ exports number names, levels and expressions differently; so entries are compare
 number is replaced by the hash of what it stands for.
 
 `paper` refuses exports of a build other than the joint one's; where the builds are not recorded it says so.
+
+`since` is for a new text, or a further paper, most of whose constants an earlier record OLD, OLDDIR has checked (the
+CONFIGs are those of OLD, if it is a joint one).  It runs between `compare` and `plan`, and needs the solution exports of
+both.  A constant of the new export is skipped if the old export has an entry of the same name and the same content, in
+the sense of `paper`, for it and for each constant that it uses, directly or through others, in types, definitions and
+proofs.  The skipped constants use only skipped ones.  So together they are a part of both environments, and the old
+record says that they are type-correct: the kernel's judgement on a constant depends only on what it uses and on the
+constants the kernel knows by name, and `since` refuses if one of these is not skipped.  The pieces of the new export
+check the others: in a piece a skipped theorem stands as an axiom with the same type, as any theorem outside the piece
+does, and the argument above for the pieces applies with the skipped constants as its first steps.  The old record has
+to be complete, `report` being run on it, and of the same checker.  An axiom that is not permitted is refused here,
+beside `compare`.  The skipped constants are the intervals in DIR/skipped.txt; the record has its hash, and each line of
+a piece the hash of the list it was made with.  Without the list, or with another one, such lines do not count.  `report`
+verifies that each constant is skipped or among the own constants of an accepted piece, and says how many of each.  OLD may
+itself rest on an earlier record in this way.  Each interval of skipped.txt ends with a number: 0 if the constants were
+checked in the record OLD, 1 if OLD has skipped them and they were checked in the one before it, and so on.  `since`
+prints these records with their numbers of constants, and the verdict names them.
 
 `recorded` is for `scripts/verify_all.sh --full --pieces`.  The record of comparator/Full/KEY.json is the folder
 ROOT/KEY; or ROOT/joint is the record of the joint configuration ROOT/joint.json, with the line that `paper` wrote for
@@ -119,6 +139,7 @@ import array
 import contextlib
 import ctypes
 import glob
+import gzip
 import hashlib
 import io
 import json
@@ -157,6 +178,11 @@ def sha(path):
     return h.hexdigest()
 
 
+def opened(path):
+    """The bytes of an export, which may be packed: PATH.gz is read if PATH is missing."""
+    return open(path, "rb") if os.path.exists(path) else io.BufferedReader(gzip.open(f"{path}.gz"))
+
+
 class Export:
     """The expressions of an export as a graph, and its constants in order."""
 
@@ -182,7 +208,7 @@ class Export:
     def read(self):
         pending, before = set(), 0       # names used in expressions and not yet declared
         digest = hashlib.sha256()
-        with open(self.path, "rb") as f:
+        with opened(self.path) as f:
             for line in f:
                 digest.update(line)
                 if line.startswith(b'{"app"'):
@@ -293,9 +319,10 @@ class Export:
         return marks, seen
 
 
-    def affected(self, changed):
+    def affected(self, changed, proofs=False):
         """The positions of the constants whose check may see one of `changed`: directly, or through the type of a
-        theorem, or through the type or value of another constant.  One pass, since each uses only earlier ones."""
+        theorem, or through the type or value of another constant.  With `proofs`: of all that use one of `changed`,
+        directly or through others, proofs included.  One pass, since each uses only earlier ones."""
         flags, seen, found = bytearray(len(self.a) + 1), set(changed), set(changed)
         a, b, third, uses, where = self.a, self.b, self.third, self.uses, self.where
         ends = [d[4] for d in self.decls[1:]] + [len(a)]
@@ -308,7 +335,7 @@ class Export:
                 in_type, in_value = any(flags[e] for e in types), any(flags[e] for e in values)
                 if in_type or in_value:
                     found.add(p)
-                if in_type or in_value and kind != "thm":
+                if in_type or in_value and (proofs or kind != "thm"):
                     seen.add(p)
                 if kind != "inductive" or p not in seen:
                     break           # else once more: an inductive type occurs in its own entry, and later ones share
@@ -336,18 +363,18 @@ def closable(ex, conf, lo, hi, keep, names):
     return found
 
 
-def write_piece(ex, conf, lo, hi, keep, target, closed=()):
-    """The export with the constants lo, ..., hi - 1 whole and the definitions `closed` with their types only; how many
-    constants it has, and how many theorems are assumed."""
+def write_piece(ex, conf, lo, hi, keep, target, closed=(), skip=frozenset()):
+    """The export with the constants lo, ..., hi - 1, those at the positions `skip` excepted, whole and the definitions
+    `closed` with their types only; how many constants it has, and how many theorems are assumed."""
     if missing := [n for n in keep if ex.position(n) is None]:
         sys.exit("keep.txt names constants that the export does not have: " + ", ".join(missing))
-    whole, shut = set(range(lo, hi)) | {ex.position(n) for n in keep}, closable(ex, conf, lo, hi, keep, closed)
+    whole, shut = set(range(lo, hi)) - skip | {ex.position(n) for n in keep}, closable(ex, conf, lo, hi, keep, closed)
     marks, seen = ex.reach(whole, base(ex, conf), shut)
     if unused := [n for n in closed if ex.position(n) not in seen]:
         sys.exit(f"closed.txt, piece {lo} {hi}: the piece does not use " + ", ".join(unused))
     position = assumed = 0
     digest = hashlib.sha256()
-    with open(ex.path, "rb") as f, open(target, "wb") as o:
+    with opened(ex.path) as f, open(target, "wb") as o:
         for line in f:
             digest.update(line)
             if line.startswith((b'{"app"', b'{"forallE"', b'{"const"')):
@@ -455,6 +482,8 @@ def key(conf, d):
         if m == "challenge" and not os.path.exists(path) and any(
                 r.split("\t")[1:7] == found[1:] + ["compare", "accepted"] for r in lines(f"{d}/verdicts.tsv")):
             continue
+        if m == "solution" and not os.path.exists(path) and os.path.exists(f"{path}.gz"):
+            continue                             # whoever reads it compares the hash of the unpacked bytes
         s = os.stat(path)
         if [s.st_size, s.st_mtime_ns] != k[m + "_file"]:
             sys.exit(f"{path} has changed since `export`")
@@ -579,7 +608,7 @@ def entries(path, expected):
             return exprs[16 * x:16 * x + 16].hex()
         sys.exit(f"{path}: unknown number {k}")
 
-    with open(path, "rb") as f:
+    with opened(path) as f:
         for line in f:
             whole.update(line)
             if line.startswith(b'{"app"'):
@@ -673,6 +702,87 @@ def paper(conf, d, single, own):
     return outcome != "accepted"
 
 
+def skipped(d, k):
+    """The list of the constants that an earlier record has checked: its hash and the positions.  ("", the empty set) if
+    `since` has not run for the present exports.  Ends the program if skipped.txt is not the file that `since` wrote."""
+    path = f"{d}/skipped.txt"
+    rows = [r for r in (l.split("\t") for l in lines(f"{d}/verdicts.tsv")) if r[1:5] == k[1:5] and r[5].startswith("since ")]
+    if not rows or not os.path.exists(path):
+        if rows or os.path.exists(path):
+            sys.exit(f"{path} and the line `since` of verdicts.tsv do not belong together: one of them is missing")
+        return "", frozenset()
+    if rows[-1][6] != "accepted" or rows[-1][7] != sha(path)[:16]:
+        sys.exit(f"{path} is not the file that `since` wrote")
+    return rows[-1][7], frozenset(p for l in lines(path) for p in range(*map(int, l.split()[:2])))
+
+
+def earlier(d, k):
+    """The earlier records on which the one in `d` rests, the last one first: what each is, and how many of the skipped
+    constants were checked there."""
+    rows = [r for r in (l.split("\t") for l in lines(f"{d}/verdicts.tsv")) if r[1:5] == k[1:5] and r[5].startswith("since ")]
+    return json.loads(next(x for x in rows[-1] if x.startswith("records: "))[9:]) if rows else []
+
+
+def rests_on(d, k):
+    """The same for a verdict; empty if every constant is checked in the pieces of `d`."""
+    found = earlier(d, k)
+    return found and (f"{sum(n for _, n in found)} constants not checked again, but accepted with all they use in "
+                      f"{len(found)} earlier record(s): " + ", ".join(f"{n} in {what}" for what, n in found)) or ""
+
+
+def origins(d, k, ex):
+    """For each constant that the record in `d` has skipped, by name: the number of the earlier record."""
+    if not skipped(d, k)[1]:
+        return {}
+    rows = [tuple(map(int, l.split())) for l in lines(f"{d}/skipped.txt")]
+    return {ex.names[n]: i for lo, hi, i in rows for p in range(lo, hi) for n in ex.decls[p][1]}
+
+
+def intervals(numbers):
+    """Pairs (position, number), in order, as intervals [lo, hi, number]."""
+    found = []
+    for p, i in numbers:
+        if found and found[-1][1:] == [p, i]:
+            found[-1][1] = p + 1
+        else:
+            found.append([p, p + 1, i])
+    return found
+
+
+def since(conf, d, old, olddir, confs):
+    k, before = key(conf, d), key(old, olddir)
+    if before[4] != k[4]:
+        sys.exit(f"the record of {old} is of another checker")
+    if not any(x.split("\t")[1:7] == k[1:] + ["compare", "accepted"] for x in lines(f"{d}/verdicts.tsv")):
+        sys.exit(f"`compare` has not accepted {conf}")
+    if report(old, olddir, confs):
+        sys.exit(f"the record of {old} is not complete")
+    mine, theirs = entries(f"{d}/solution.ndjson", k[3]), entries(f"{olddir}/solution.ndjson", before[3])
+    other = {n for n, h in mine.items() if n not in theirs or theirs[n] != h}
+    missing = len(other - theirs.keys())
+    del mine, theirs
+    ex = load(d, k)
+    allowed = set(config(conf)["permitted_axioms"])
+    if axioms := [ex.names[n] for kind, own, *_ in ex.decls if kind == "axiom" for n in own if ex.names[n] not in allowed]:
+        sys.exit("axioms that are not permitted: " + " ".join(axioms[:5]))
+    rest = ex.affected({ex.position(n) for n in other}, proofs=True) if other else set()
+    if basic := [n for n in PRIMITIVE + QUOT + ["Eq", "Bool"] if n in other or ex.position(n) in rest]:
+        sys.exit("differ, and the kernel uses them without naming them: " + " ".join(sorted(basic)))
+    chain = [f"{os.path.basename(old)} (solution export {before[3]}, commit {before[0]})"] + [
+        what for what, _ in earlier(olddir, before)]
+    older = origins(olddir, before, load(olddir, before)) if len(chain) > 1 else {}
+    count, skip = len(ex.decls), [(p, older.get(ex.names[ex.decls[p][1][0]], -1) + 1) for p in range(len(ex.decls))
+                                  if p not in rest]
+    with open(f"{d}/skipped.txt", "w", encoding="utf-8") as h:
+        h.write(f"# {conf}, solution export {k[3]}: checked in the record of {old}, solution export {before[3]}\n")
+        h.writelines(f"{lo} {hi} {i}\n" for lo, hi, i in intervals(skip))
+    record(d, k + [f"since {before[1]}", "accepted", sha(f"{d}/skipped.txt")[:16], f"{len(skip)} of {count} constants skipped",
+                   "records: " + json.dumps([[what, sum(i == j for _, i in skip)] for j, what in enumerate(chain)]), f"{count - len(skip)} to check: {missing} names not there, {len(other) - missing} "
+                   "with another entry, and what uses them", time.strftime("%FT%TZ", time.gmtime())])
+    print(rests_on(d, k))
+    return 0
+
+
 def pieces(d):
     if not os.path.exists(f"{d}/pieces.txt"):
         sys.exit("no pieces.txt: run `plan`")
@@ -711,10 +821,12 @@ def closed_in(d, lo, hi):
 
 
 def verdicts(d, k):
-    """The accepted pieces of the present exports: (lo, hi, closed definitions)."""
-    found = []
+    """The accepted pieces of the present exports: (lo, hi, closed definitions).  Those that have left out constants
+    count only with the list they were made with."""
+    found, mark = [], skipped(d, k)[0]
     for r in (r.split("\t") for r in lines(f"{d}/verdicts.tsv")):
-        if r[1:5] == k[1:5] and r[6] == "accepted" and r[5][0].isdigit():
+        if (r[1:5] == k[1:5] and r[6] == "accepted" and r[5][0].isdigit()
+                and all(x == f"skipped: {mark}" for x in r[7:] if x.startswith("skipped: "))):
             lo, hi = map(int, r[5].split())
             found.append((lo, hi, sum((json.loads(x[8:]) for x in r[7:] if x.startswith("closed: ")), [])))
     return found
@@ -740,7 +852,7 @@ def counted(ex, conf, accepted):
 
 def run_piece(conf, d, k, lo, hi):
     start = time.time()
-    ex, closed = load(d, k), closed_in(d, lo, hi)
+    ex, closed, (mark, skip) = load(d, k), closed_in(d, lo, hi), skipped(d, k)
     if pieces(d)[-1][1] != len(ex.decls):
         sys.exit("pieces.txt is of another export: run `plan` again")
     closable(ex, conf, lo, hi, lines(f"{d}/keep.txt"), closed)
@@ -748,27 +860,30 @@ def run_piece(conf, d, k, lo, hi):
         print(lo, hi, "not run; first run the pieces of the definitions closed in it:", ", ".join(rest), flush=True)
         return False
     part = os.path.abspath(f"{d}/piece-{lo}-{hi}.ndjson")
-    count, assumed = write_piece(ex, conf, lo, hi, lines(f"{d}/keep.txt"), part, closed)
+    count, assumed = write_piece(ex, conf, lo, hi, lines(f"{d}/keep.txt"), part, closed, skip)
+    own = len(set(range(lo, hi)) - skip)
     del ex
     begin, size = time.time(), os.path.getsize(part) >> 20
     outcome, digest, seconds, peak = check(part, f"{d}/piece-{lo}-{hi}.log")
-    record(d, k + [f"{lo} {hi}", outcome, digest, f"{hi - lo} own constants, {count} in the file ({size} MB), "
+    record(d, k + [f"{lo} {hi}", outcome, digest, f"{own} own constants, {count} in the file ({size} MB), "
                    f"{assumed} theorems assumed", f"{begin - start:.0f} s to write", f"{seconds:.0f} s kernel",
                    f"{peak} MB"] + ["closed: " + json.dumps(closed, ensure_ascii=False)] * bool(closed)
-           + [time.strftime("%FT%TZ", time.gmtime())])
+           + [f"skipped: {mark}"] * bool(mark) + [time.strftime("%FT%TZ", time.gmtime())])
     return outcome == "accepted"
 
 
 def plan(conf, d, n, cost):
     k = key(conf, d)
     ex = load(d, k)
-    w = weights(ex, cost)
-    parts = cut(w, n)
+    skip = skipped(d, k)[1]
+    w = [0 if p in skip else x for p, x in enumerate(weights(ex, cost))]
+    n = min(n, len(w) - len(skip))      # of no weight: the constants that are not checked here
+    parts = cut(w, n) if n else [(0, len(w))]
     with open(f"{d}/pieces.txt", "w", encoding="utf-8") as h:
         h.write(f"# {conf}, solution export {k[3]}: {len(ex.decls)} constants\n")
         h.writelines(f"{lo} {hi}\n" for lo, hi in parts)
     for lo, hi in parts:
-        print(lo, hi, f"{100 * sum(w[lo:hi]) / sum(w):.1f} %", ex.names[ex.decls[hi - 1][1][0]], flush=True)
+        print(lo, hi, f"{100 * sum(w[lo:hi]) / max(1, sum(w)):.1f} %", ex.names[ex.decls[hi - 1][1][0]], flush=True)
 
 
 def run(conf, d, chosen):
@@ -776,8 +891,7 @@ def run(conf, d, chosen):
     for i, (lo, hi) in enumerate(pieces(d), 1):
         if chosen and str(i) not in chosen:
             continue
-        rows = [r.split("\t") for r in lines(f"{d}/verdicts.tsv")]
-        if any(r[1:7] == k[1:] + [f"{lo} {hi}", "accepted"] for r in rows):
+        if (lo, hi) in {x[:2] for x in verdicts(d, k)}:
             print(lo, hi, "accepted before, not run again", flush=True)
         elif not run_piece(conf, d, k, lo, hi):
             bad = 1
@@ -834,7 +948,13 @@ def report(conf, d, confs):
     if done < n:
         print(f"constants {done} to {n - 1} of the export are not all checked")
     okay = "compare" in good and done == n
-    print("every constant is checked, all accepted" if okay else "not complete")
+    if okay and (skip := skipped(d, k)[1]):
+        here = set().union(*(range(lo, hi) for lo, hi, _ in valid)) - skip
+        assert here | skip == set(range(n)) and not here & skip
+        print(f"{rests_on(d, k)}; {len(here)} checked here; together {n}")
+        print("every constant is checked, here or in the earlier record, all accepted")
+    else:
+        print("every constant is checked, all accepted" if okay else "not complete")
     for c in confs:
         alone = own_modules(rows, c)
         print(f"{c}, {len(config(c)['theorem_names'])} statements:",
@@ -938,7 +1058,8 @@ def recorded(root, confs, built=compiled, target=None):
         for c in confs if wrong else parts:
             alone = "" if wrong else own_modules([r for r in rows if r[1:5] == k[1:5]], c) or ""
             if alone.endswith("of the same build"):
-                said[c] = f"accepted in pieces, jointly with others and with its own modules, {len(pieces(root + '/joint'))} pieces"
+                said[c] = f"accepted in pieces, jointly with others and with its own modules, {len(pieces(root + '/joint'))} pieces" + (
+                    f"; {x}" if (x := rests_on(f"{root}/joint", k)) else "")
                 joint_of = parts
             else:
                 reasons[c].append("joint record: " + (wrong or "`paper` has not accepted it for this build"))
@@ -950,7 +1071,7 @@ def recorded(root, confs, built=compiled, target=None):
             if not reasons[c] or os.path.exists(f"{d}/pieces.txt"):     # else the folder has only served `paper`
                 reasons[c].append(wrong)
         else:
-            said[c] = f"accepted in pieces, {len(pieces(d))} pieces"
+            said[c] = f"accepted in pieces, {len(pieces(d))} pieces" + (f"; {x}" if (x := rests_on(d, key(c, d))) else "")
     for c in confs:
         print(f"{c}: " + (said[c] if c in said else "NOT RUN: " + "; ".join(reasons[c])))
     if target:
@@ -990,6 +1111,9 @@ def refused(d, other, k):
             return "its solution export says something else"
     if pieces(other) != pieces(d):
         return "its pieces are other intervals"
+    lists = [sha(p) if os.path.exists(p) else "" for p in (f"{d}/skipped.txt", f"{other}/skipped.txt")]
+    if lists[0] != lists[1]:
+        return "it has skipped other constants"
     if any(r[4] != k[4] for r in rows):
         return "a line is of another checker"
     if any(r[1] != k[1] or r[3] != theirs["solution"][:16] for r in rows):
@@ -1388,6 +1512,186 @@ def self_test_closed():
     return 0
 
 
+def self_test_since():
+    """A new text against the complete record of an old one: what is skipped is what agrees with all it uses, counted here
+    from above; a changed value, type, proof or inductive type far below is checked again and found if it is wrong; an
+    added axiom is refused; skipped and checked together are everything."""
+    prefix = os.path.dirname(os.path.dirname(checker()))
+    first = ("def S.c : Nat := 2\ndef S.d : Nat := Nat.pred S.c\ntheorem S.t : S.d = 1 := rfl\n"
+             "theorem S.use (h : S.d = 1) : 1 = S.d := h.symm\ninductive S.I : Nat → Prop | mk : S.I 1\n"
+             "theorem S.w : S.I 1 := S.I.mk\ntheorem S.far (p : Prop) (a : p) (_ : 1 = S.d) (_ : S.I 1) : p := a\n"
+             "def S.free (n : Nat) : Nat := n\ntheorem S.alone : S.free 3 = 3 := rfl\n"
+             "theorem S.s (p : Prop) (a : p) : p ∧ S.free 3 = 3 := ⟨S.far p a (S.use S.t) S.w, S.alone⟩\n")
+    with tempfile.TemporaryDirectory() as t:
+        env = dict(os.environ, LEAN_PATH=t, PATH=f"{prefix}/bin:{os.environ['PATH']}")
+
+        def seal(name):
+            hashes = {"config": sha(f"{t}/{name}.json"), "commit": name}
+            for m in ("challenge", "solution"):
+                st = os.stat(f"{t}/{name}/{m}.ndjson")
+                hashes[m], hashes[m + "_file"] = sha(f"{t}/{name}/{m}.ndjson"), [st.st_size, st.st_mtime_ns]
+            with open(f"{t}/{name}/hashes.json", "w", encoding="utf-8") as h:
+                json.dump(hashes, h)
+            record(f"{t}/{name}", key(f"{t}/{name}.json", f"{t}/{name}") + ["compare", "accepted"])
+
+        def folder(name, lean, edit=None):
+            """The exports of `lean`; `edit` changes the entry of the constant that it names."""
+            os.makedirs(f"{t}/{name}")
+            with open(f"{t}/{name}.lean", "w", encoding="utf-8") as h:
+                h.write(lean)
+            subprocess.run([f"{prefix}/bin/lean", "-o", f"{name}.olean", f"{name}.lean"], check=True, cwd=t, env=env)
+            with open(f"{t}/{name}.json", "w", encoding="utf-8") as h:
+                json.dump({"challenge_module": name, "solution_module": name, "theorem_names": ["S.s"],
+                           "permitted_axioms": ["propext"]}, h)
+            path = f"{t}/{name}/solution.ndjson"
+            for m in ("challenge", "solution"):
+                with open(f"{t}/{name}/{m}.ndjson", "wb") as o:
+                    subprocess.run([f"{prefix}/bin/leanexport", name, "--", "S.s", "propext"], stdout=o, check=True, env=env)
+            if edit:
+                ex, (target, change) = Export(path), edit
+                with open(path, encoding="utf-8") as h:
+                    text = h.read().splitlines()
+                entry = {ex.names[n]: d for d in ex.decls for n in d[1]}
+                for i, l in enumerate(text):
+                    d = json.loads(l)
+                    c = next(iter(d.values()))
+                    if d.keys() & {"def", "thm"} and ex.names[c["name"]] == target:
+                        change(c, entry)
+                        text[i] = json.dumps(d, separators=(",", ":"))
+                with open(path, "w", encoding="utf-8") as h:
+                    h.write("\n".join(text) + "\n")
+            seal(name)
+
+        def said(f, *a):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                bad = f(*a)
+            return bad, out.getvalue()
+
+        def refused(name, old="old"):
+            try:
+                said(since, f"{t}/{name}.json", f"{t}/{name}", f"{t}/{old}.json", f"{t}/{old}", [])
+            except SystemExit as e:
+                return str(e.code)
+            return ""
+
+        def names(name):
+            """The names of the constants of S that are not skipped, after a comparison with a count from above."""
+            conf, d = f"{t}/{name}.json", f"{t}/{name}"
+            k, ex = key(conf, d), Export(f"{d}/solution.ndjson")
+            mine, old = (entries(f"{t}/{x}/solution.ndjson", key(f"{t}/{x}.json", f"{t}/{x}")[3]) for x in (name, "old"))
+            everything = set(range(len(ex.decls)))
+            same = {p for p in everything if all(mine[ex.names[n]] == old.get(ex.names[n]) for q in uses_all(ex, p)
+                    for n in ex.decls[q][1])}
+            assert skipped(d, k)[1] == same
+            return {ex.names[ex.decls[p][1][0]] for p in everything - same}
+
+        def uses_all(ex, p):
+            """All constants that p uses, directly or through others, proofs included."""
+            seen, todo = set(), {p}
+            while todo:
+                q = todo.pop()
+                seen.add(q)
+                todo |= ex.reach({q}, [], frozenset(range(len(ex.decls))) - {q})[1] - seen
+            return seen
+
+        def finish(name, n=3):
+            conf, d = f"{t}/{name}.json", f"{t}/{name}"
+            said(plan, conf, d, n, None)
+            bad = said(run, conf, d, [])[0]
+            return bad, *said(report, conf, d, [])
+
+        folder("old", first)
+        folder("new", first + "-- another text\n")
+        assert "is not complete" in refused("new") or "no pieces" in refused("new")
+        assert finish("old")[:2] == (0, 0)
+        # the same content: nothing to check
+        assert not refused("new") and names("new") == set()
+        bad, open_, text = finish("new")
+        assert not bad and not open_ and "; 0 checked here; together" in text and "in the earlier record, all accepted" in text
+        # from here on the old export is packed; one with other bytes is refused
+        path = f"{t}/old/solution.ndjson"
+        subprocess.run(["gzip", path], check=True)
+        shutil.copytree(f"{t}/old", f"{t}/other", copy_function=shutil.copy2)
+        shutil.copy2(f"{t}/old.json", f"{t}/other.json")
+        with gzip.open(f"{t}/other/solution.ndjson.gz", "ab") as h:
+            h.write(b'{"meta":{}}\n')
+        assert "is not the file that `export` wrote" in refused("new", "other")
+        folder("again", first)
+        assert not os.path.exists(path) and not refused("again") and names("again") == set() and not finish("again")[1]
+        # the record made in this way serves the next text
+        folder("next", first)
+        assert not refused("next", "new") and not finish("next")[1]
+        chain = earlier(f"{t}/next", key(f"{t}/next.json", f"{t}/next"))
+        assert [n for _, n in chain] == [0, len(Export(f"{t}/next/solution.ndjson").decls)] and "commit old)" in chain[1][0]
+        # right changes far below: a value, a proof, an inductive type; what uses them is checked again, the rest is skipped
+        above = {"S.t", "S.use", "S.far", "S.s"}
+        for name, a, b, changed in (
+                ("value", "S.c : Nat := 2", "S.c : Nat := Nat.succ 1", {"S.c", "S.d"} | above),
+                ("proof", "h.symm", "h ▸ rfl", {"S.use", "S.s"}),
+                ("type", "(_ : 1 = S.d) (_ : S.I 1) : p := a", "(_ : 1 = S.d) (_ : S.I 1) : p := id a", {"S.far", "S.s"}),
+                ("kind", "| mk : S.I 1", "| mk : S.I 1 | other : S.I 2", {"S.I", "S.w", "S.far", "S.s"})):
+            assert a in first
+            folder(name, first.replace(a, b))
+            assert not refused(name)
+            found = names(name)
+            assert {n for n in found if n.startswith("S.")} == changed, (name, found)
+            bad, open_, text = finish(name)
+            assert not bad and not open_ and f"; {len(found)} checked here; together" in text, (name, text)
+        # a chain: what the record `value` has checked, and what it had from `old`
+        folder("third", first.replace("S.c : Nat := 2", "S.c : Nat := Nat.succ 1"))
+        assert not refused("third", "value")
+        bad, open_, text = finish("third")
+        n = len(Export(f"{t}/value/solution.ndjson").decls)
+        both = [skipped(f"{t}/{x}", key(f"{t}/{x}.json", f"{t}/{x}"))[1] for x in ("third", "value")]
+        assert not open_ and len(both[0]) == n and [m for _, m in earlier(f"{t}/third", key(
+            f"{t}/third.json", f"{t}/third"))] == [n - len(both[1]), len(both[1])]
+        assert f"in 2 earlier record(s): {n - len(both[1])} in value.json (" in text
+        # wrong ones: `S.c := S.c's type`, `S.d := 2`, a proof of another statement, a type that the proof has not
+        def field(x, y, other):
+            return lambda c, entry: c.__setitem__(x, entry[other][2 if y == "type" else 3][0])
+
+        for name, edit in (("bad_value", ("S.c", field("value", "type", "S.c"))),
+                           ("bad_below", ("S.d", field("value", "value", "S.c"))),
+                           ("bad_proof", ("S.t", field("value", "value", "S.w"))),
+                           ("bad_type", ("S.w", field("type", "type", "S.t")))):
+            folder(name, first, edit)
+            assert not refused(name) and names(name)
+            bad, open_, text = finish(name)
+            assert bad and open_ and "not complete" in text, name
+        # an axiom
+        folder("added", first.replace("theorem S.w : S.I 1 := S.I.mk", "axiom S.w : S.I 1"))
+        assert "axioms that are not permitted: S.w" == refused("added")
+        # the record: without the list, with another list, without a piece, with a line made with another list
+        conf, d = f"{t}/value.json", f"{t}/value"
+        with open(f"{d}/skipped.txt", encoding="utf-8") as h:
+            whole = h.read()
+        with open(f"{d}/verdicts.tsv", encoding="utf-8") as h:
+            rows = h.read().splitlines(True)
+
+        def verdict():
+            try:
+                return said(report, conf, d, [])
+            except SystemExit as e:
+                return 1, str(e.code)
+
+        os.unlink(f"{d}/skipped.txt")
+        assert "do not belong together" in verdict()[1]
+        with open(f"{d}/skipped.txt", "w", encoding="utf-8") as h:
+            h.write(whole.rsplit("\n", 2)[0] + "\n")
+        assert "is not the file that `since` wrote" in verdict()[1]
+        with open(f"{d}/skipped.txt", "w", encoding="utf-8") as h:
+            h.write(whole)
+        assert not verdict()[0]
+        for less in (rows[:-1], rows[:-1] + [re.sub("skipped: ....", "skipped: 0000", rows[-1])],
+                     [r for r in rows if "\tsince " not in r]):
+            with open(f"{d}/verdicts.tsv", "w", encoding="utf-8") as h:
+                h.writelines(less)
+            assert verdict()[0]
+    print("self-test of `since` passed")
+    return 0
+
+
 def self_test_gather():
     """Records of three machines put together: one with the same export, one whose export has other names of bound
     variables; what is refused, missing and double."""
@@ -1507,7 +1811,7 @@ def main(a):
         print(__doc__)
         return 0
     if a == ["--self-test"]:
-        return self_test() or self_test_paper() or self_test_closed() or self_test_gather()
+        return self_test() or self_test_paper() or self_test_closed() or self_test_since() or self_test_gather()
     if a[0] == "joint":
         joint(a[1], a[2:])
         return 0
@@ -1529,6 +1833,8 @@ def main(a):
         return gather(conf, d, a[3:])
     if command == "report":
         return report(conf, d, a[3:])
+    if command == "since":
+        return since(conf, d, a[3], a[4], a[5:])
     if command == "paper":
         return paper(conf, d, *a[3:5])
     if command == "plan":

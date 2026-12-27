@@ -95,7 +95,7 @@ theorem isIso_pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom f) (hY : IsNoether
 /-- `𝒪_X ∈ D^+_qc(X)`. -/
 theorem dplusQc_structureObj (X : AlgebraicSpaces B S hS) : DplusQc X
     (IntegralTransform.structureObj X) :=
-  ⟨⟨0, fun _ hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj _ hi.ne'⟩,
+  ⟨⟨0, fun _ hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ hi.ne'⟩,
     IntegralTransform.Dqc_structureObj X⟩
 
 /-- `R𝓗om(P, Q)` is perfect for perfect `P` and `Q` ([Stacks, Tag 08JJ]). -/
@@ -109,6 +109,7 @@ def perfSheafHom (P Q : (Perf Y).FullSubcategory) : (Dqc Y).FullSubcategory :=
   ⟨sheafHomObj P.obj Q.obj, qcohDerived_of_isPerfect_derivedCategoryB Y _
     (perf_sheafHomObj P.property Q.property)⟩
 
+/-- The object of `D(𝒪_Y)` underlying `perfSheafHom P Q` is `R𝓗om(P, Q)`. -/
 @[simp]
 theorem perfSheafHom_obj (P Q : (Perf Y).FullSubcategory) :
     (perfSheafHom P Q).obj = sheafHomObj P.obj Q.obj := rfl

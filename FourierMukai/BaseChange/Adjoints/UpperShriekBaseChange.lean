@@ -229,9 +229,10 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_i
     (hfp : IsFinitePresentation B S hS f.hom) (hg : IsFlat B S hS g.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
-      (isNoetherian_of_isProper' f hXN hf).1 (isNoetherian_of_isProper' f hXN hf).2.1
+      (isNoetherianSpace_of_isProperHom f hXN hf).1
+      (isNoetherianSpace_of_isProperHom f hXN hf).2.1
       hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left f g hfl)).app E) :=
-  have hYN := isNoetherian_of_isProper' f hXN hf
+  have hYN := isNoetherianSpace_of_isProperHom f hXN hf
   isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq
     ⟨hYN.1, hYN.2.1, hXN.2.1, hfp.2.1, hfp.2.2⟩ hf hYN hXN hX'N hg
     (isPerfect_of_isFlat_of_isLocallyOfFinitePresentation f' (isFlatHom_of_isPullback sq hfl)
@@ -251,15 +252,16 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_i
     (hbfp : IsFinitePresentation B S hS b.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
-      (isNoetherian_of_isProper' b hXN hb).1 (isNoetherian_of_isProper' b hXN hb).2.1
+      (isNoetherianSpace_of_isProperHom b hXN hb).1
+      (isNoetherianSpace_of_isProperHom b hXN hb).2.1
       hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left b a hbfl)).app E) := by
-  have hYN := isNoetherian_of_isProper' b hXN hb
+  have hYN := isNoetherianSpace_of_isProperHom b hXN hb
   have hb'p : IsProper B S hS b'.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hb
   have hb'fl : IsFlat B S hS b'.hom := isFlatHom_of_isPullback sq hbfl
   have hb'fp : IsFinitePresentation B S hS b'.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hbfp
-  have hY'N := isNoetherian_of_isProper' b' hX'N hb'p
+  have hY'N := isNoetherianSpace_of_isProperHom b' hX'N hb'p
   obtain ⟨W, hrsurj, hWaff, -, hWN, -⟩ := exists_noetherian_chart X' hX'N
   let r := chartToSpace B S hS X' W
   have hrfl : IsFlat B S hS r.hom :=
@@ -291,9 +293,10 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_comp_of_isEtale
     (hfp : IsFinitePresentation B S hS f.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
-      (isNoetherian_of_isProper' f hXN hf).1 (isNoetherian_of_isProper' f hXN hf).2.1
+      (isNoetherianSpace_of_isProperHom f hXN hf).1
+      (isNoetherianSpace_of_isProperHom f hXN hf).2.1
       hXN.2.1 hVN.1 hVN.2.1 (torIndependent_of_isFlat_left f (a ≫ s) hfl)).app E) := by
-  have hYN := isNoetherian_of_isProper' f hXN hf
+  have hYN := isNoetherianSpace_of_isProperHom f hXN hf
   have sqU := IsPullback.of_hasPullback f s
   have sqA := IsPullback.of_right' sq sqU
   let b := pullback.snd f s
@@ -301,7 +304,7 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_comp_of_isEtale
   have hbfl : IsFlat B S hS b.hom := isFlatHom_of_isPullback sqU hfl
   have hbfp : IsFinitePresentation B S hS b.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sqU hfp
-  have hU'N := isNoetherian_of_isProper' b hUN hb
+  have hU'N := isNoetherianSpace_of_isProperHom b hUN hb
   exact isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr (sqU.lift_fst _ _ _) rfl
     (sqA.paste_horiz sqU) sq hYN.1 hYN.2.1 hXN.2.1 hVN.1 hVN.2.1 _ _ E
     (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz sqU sqA
@@ -334,15 +337,16 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y
     (hfp : IsFinitePresentation B S hS f.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
-      (isNoetherian_of_isProper' f hXN hf).1 (isNoetherian_of_isProper' f hXN hf).2.1
+      (isNoetherianSpace_of_isProperHom f hXN hf).1
+      (isNoetherianSpace_of_isProperHom f hXN hf).2.1
       hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left f g hfl)).app E) := by
-  have hYN := isNoetherian_of_isProper' f hXN hf
+  have hYN := isNoetherianSpace_of_isProperHom f hXN hf
   have hf'p : IsProper B S hS f'.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf
   have hf'fl : IsFlat B S hS f'.hom := isFlatHom_of_isPullback sq hfl
   have hf'fp : IsFinitePresentation B S hS f'.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp
-  have hY'N := isNoetherian_of_isProper' f' hX'N hf'p
+  have hY'N := isNoetherianSpace_of_isProperHom f' hX'N hf'p
   -- an affine étale presentation `s : U ⟶ X`, and `V = X' ×_X U` with `s₂ : V ⟶ X'`, `a : V ⟶ U`
   obtain ⟨U, hssurj, hsaff, -, hUN, -⟩ := exists_noetherian_chart X hXN
   let s := chartToSpace B S hS X U

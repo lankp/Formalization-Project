@@ -61,16 +61,22 @@ of `k`-algebras. -/
 def extensionTensorLeft : P.Ring ⊗[k] R →+* R ⊗[k] R :=
   (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k P.Ring R) (AlgHom.id k R)).toRingHom
 
+/-- For a presentation `A → R` of `k`-algebras, the homomorphism `A ⊗[k] A → A ⊗[k] R` sends `a ⊗ b`
+to the tensor product of `a` and the image of `b`. -/
 @[simp]
 lemma extensionTensorRight_tmul (a b : P.Ring) :
     extensionTensorRight P (a ⊗ₜ[k] b) = a ⊗ₜ[k] algebraMap P.Ring R b :=
   rfl
 
+/-- For a presentation `A → R` of `k`-algebras, the homomorphism `A ⊗[k] R → R ⊗[k] R` sends `a ⊗ r`
+to the tensor product of the image of `a` and `r`. -/
 @[simp]
 lemma extensionTensorLeft_tmul (a : P.Ring) (r : R) :
     extensionTensorLeft P (a ⊗ₜ[k] r) = algebraMap P.Ring R a ⊗ₜ[k] r :=
   rfl
 
+/-- For a presentation `A → R` of `k`-algebras, the composite `A ⊗[k] A → A ⊗[k] R → R ⊗[k] R` is
+the tensor square of `A → R`. -/
 lemma extensionTensorLeft_comp_extensionTensorRight :
     (extensionTensorLeft P).comp (extensionTensorRight P) = extensionTensorMap P := by
   refine RingHom.ext fun x ↦ ?_
@@ -78,6 +84,8 @@ lemma extensionTensorLeft_comp_extensionTensorRight :
   | tmul a b => simp
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
+/-- For a presentation `A → R` of `k`-algebras, the homomorphism `A ⊗[k] A → A ⊗[k] R` is
+surjective. -/
 lemma extensionTensorRight_surjective : Function.Surjective (extensionTensorRight P) :=
   TensorProduct.map_surjective Function.surjective_id P.algebraMap_surjective
 

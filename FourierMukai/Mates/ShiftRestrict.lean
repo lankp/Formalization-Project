@@ -31,6 +31,10 @@ transformation `τ` of the ambient functors commutes with the shifts if `τ` doe
 
 The hypotheses are type classes of Mathlib and equations between components; they are used at
 instances in `FourierMukai/Mates/DeltaQc.lean` (`D_qc ⊆ D(𝒪)` for algebraic spaces).
+
+## References
+
+* [GL26, Lemma 2.13]
 -/
 
 @[expose] public noncomputable section
@@ -58,11 +62,15 @@ def liftCompLiftιIso :
     (associator _ _ _).symm ≪≫ isoWhiskerRight (P₂.liftCompιIso (P₃.ι ⋙ G) hG) F ≪≫
     associator _ _ _
 
+/-- The components of the isomorphism between the composite of two lifted functors, followed by the
+inclusion, and the composite of the ambient functors are identities. -/
 @[simp]
 lemma liftCompLiftιIso_hom_app (E : P₃.FullSubcategory) :
     (liftCompLiftιIso P₁ P₂ P₃ hG hF).hom.app E = 𝟙 _ := by
   simp [liftCompLiftιIso, ObjectProperty.liftCompιIso]
 
+/-- The components of the inverse of the isomorphism between the composite of two lifted functors,
+followed by the inclusion, and the composite of the ambient functors are identities. -/
 @[simp]
 lemma liftCompLiftιIso_inv_app (E : P₃.FullSubcategory) :
     (liftCompLiftιIso P₁ P₂ P₃ hG hF).inv.app E = 𝟙 _ := by

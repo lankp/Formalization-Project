@@ -1,19 +1,7 @@
-# How a statement of `Preprints/` is read
+# How to read a statement
 
-No knowledge of Lean is needed.  Each page of this folder sets the main theorems of one preprint, as printed,
-beside the Lean statement; this page explains the common notation.  The statements are in
-[`Preprints/`](../../Preprints), each named after its label.  A number such as 021R is a tag of the Stacks
-Project.  "File" is relative to [`FourierMukai/`](../../FourierMukai).
-
-| Page | Its statements |
-|---|---|
-| `GL26.md` | [GL26], Theorems 1.2 and 1.3, Corollary 1.4, Theorems 1.5 to 1.7, Example 1.8 |
-| `GL26b.md` | [GL26b], Theorems 1.1 and 1.3 |
-| `LP26.md` | [LP26], Theorem 1.1, Corollary 1.2 |
-| `Lan26g.md` | [Lan26g], Examples 1.2 and 1.3, Theorem 1.5, Proposition 1.6, Corollary 1.7, Propositions 1.8 to 1.10, Corollary 1.11 |
-| `Lan26k.md` | [Lan26k], Theorem 1.2, Corollaries 1.3 and 1.4 |
-| `Lan26l.md` | [Lan26l], Theorem 1.2, Proposition 1.3, Corollaries 1.4 and 1.5 |
-| `Lan26m.md` | [Lan26m], Theorem 1.4 |
+The notation of [`Preprints/`](../Preprints), where each result stands below its printed text.  A number such as
+021R is a tag of the Stacks Project; a file is relative to [`FourierMukai/`](../FourierMukai).
 
 ## The shape of a statement
 
@@ -31,8 +19,7 @@ once, in a line `variable` above them; here these are the spaces `S'`, `Y₁`, `
 `f₁ : Y₁ ⟶ S'`, `f₂ : Y₂ ⟶ S'`.  A `_` stands for something Lean finds by itself: `Perf _ E` is
 "`E` is perfect on the space on which it lives".
 
-Round brackets, braces and square brackets before the claim all introduce what is given or assumed.  They
-differ only in what Lean fills in by itself.
+The three kinds of brackets before the claim differ only in what Lean fills in by itself.
 
 | Lean | reads |
 |---|---|
@@ -49,15 +36,12 @@ differ only in what Lean fills in by itself.
 | `Set.range f`, `f ⁻¹' U`, `Uᶜ` | the image of `f`, the preimage of `U`, the complement of `U` |
 | `ObjectProperty C`, `P.FullSubcategory` | a property of objects of `C`, and the full subcategory of the objects that have it |
 | `P.ι` | the inclusion of the full subcategory of `P` |
-| `sorry` | the place of the proof: `Preprints/` only states, and the library proves ([`VERIFICATION.md`](../VERIFICATION.md)) |
+| `sorry` | the place of the proof: `Preprints/` only states, and the library proves ([`VERIFICATION.md`](VERIFICATION.md)) |
 
 `let x := a` abbreviates.  `letI := a` and `haveI := a` tell Lean which structure to use, or a fact
 that a definition needs; they assume nothing and claim nothing.
 
 ## The site and the base: `B`, `S`, `hS`, `u`
-
-The Stacks Project defines algebraic spaces as sheaves on a chosen big fppf site.  Lean names the
-choice.
 
 | Lean | meaning |
 |---|---|
@@ -65,11 +49,9 @@ choice.
 | `S : Scheme`, `hS : B.Contains S` | a base scheme that belongs to the site.  Every algebraic space and every morphism is over `S` |
 | `u` | the universe: a set, a ring or a scheme "of `u`" is what the papers call a set, a ring or a scheme, and direct sums are indexed by sets of `u` |
 
-`B` and `S` are arbitrary: a theorem holds for every choice, and every set of schemes lies in some
-site.  They have no counterpart in the preprints.  In particular `S` is **not** the base of the
-families, which is an algebraic space of its own and is called `S'` when the preprint calls it `S`.
-One may think of `S` as `Spec ℤ`.  `Spec k` enters with `hk`, "it belongs to the site", and
-`σ : Spec k ⟶ S`.
+Every theorem holds for all `B` and `S`; the preprints do not name them.  `S` is **not** the base of the families,
+which is called `S'` when the preprint calls it `S`.  One may think of `S` as `Spec ℤ`.  `hk` says that `Spec k`
+belongs to the site.
 
 ## Algebraic spaces, morphisms, points
 
@@ -135,6 +117,3 @@ So "$\Phi_K$ is an equivalence" is `IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (trans
 $\Phi_K$ is a triangulated functor (`isTriangulated_transformOver`).  For proper morphisms to a
 Noetherian `S'` the two notions of partners agree, by [GL26, Remark 2.6].  None of these definitions
 asks that $f_1$ and $f_2$ be proper or flat; a theorem that needs it says so.
-
-How AxiomMath's definitions compare with the Stacks Project, one by one, is in
-[`AXIOMMATH_MAP.md`](../AXIOMMATH_MAP.md).

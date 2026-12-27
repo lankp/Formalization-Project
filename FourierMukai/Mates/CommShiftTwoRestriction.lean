@@ -32,6 +32,10 @@ under it (Lipman, *Notes on derived functors and Grothendieck duality*, (2.4.3))
 
 * `FourierMukai.Mates.Functor.CommShift₂.comm_ofPostcomp`: these shift structures commute up to the
   sign `(-1) ^ (m * n)`.
+
+## References
+
+* [Lip09, (2.4.3)]
 -/
 
 @[expose] public noncomputable section

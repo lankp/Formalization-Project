@@ -77,11 +77,16 @@ def diagonalBarResolutionMap :
   barResolutionMap _ _ g.toRingHom (Algebra.TensorProduct.map g g).toRingHom
     (map_comp_includeRight g) (diagonalModuleMap g)
 
+/-- The component of degree `n` of the morphism of two-sided bar resolutions induced by a
+homomorphism of `k`-algebras is the map `diagonalBarObjMap` of index `n + 1` between the terms of
+the augmented resolutions. -/
 @[simp]
 lemma diagonalBarResolutionMap_f (n : ℕ) :
     (diagonalBarResolutionMap g).f n = diagonalBarObjMap g (n + 1) :=
   rfl
 
+/-- On the term of index zero of the augmented bar resolutions, the diagonal bimodule, the map
+induced by a homomorphism `g : A → B` of `k`-algebras is `g`. -/
 @[simp]
 lemma diagonalBarObjMap_zero : diagonalBarObjMap g 0 = diagonalModuleMap g :=
   rfl

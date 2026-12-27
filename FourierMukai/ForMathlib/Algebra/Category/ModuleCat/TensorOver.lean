@@ -71,10 +71,14 @@ def tensorOverMk {Y : ModuleCat.{u} C} {M : ModuleCat.{u} R} (y : Y) (m : M) :
   show (restrictScalars.{u, u, u} j).obj Y ⊗[R] M from
     (show (restrictScalars.{u, u, u} j).obj Y from y) ⊗ₜ[R] m
 
+/-- The ring `A` acts on the pure tensors of `Y ⊗_R M` through the homomorphism `a : A → C` and the
+`C`-module `Y`: `x • (y ⊗ m) = (a x • y) ⊗ m`. -/
 lemma smul_tensorOverMk {Y : ModuleCat.{u} C} {M : ModuleCat.{u} R} (x : A) (y : Y) (m : M) :
     x • tensorOverMk a j y m = tensorOverMk a j (a x • y) m :=
   rfl
 
+/-- The tensor product `Y ⊗_R M` is balanced over `R`, which acts on the `C`-module `Y` through
+`j : R → C`: `y ⊗ (r • m) = (j r • y) ⊗ m`. -/
 lemma tensorOverMk_smul {Y : ModuleCat.{u} C} {M : ModuleCat.{u} R} (r : R) (y : Y) (m : M) :
     tensorOverMk a j y (r • m) = tensorOverMk a j (j r • y) m :=
   (TensorProduct.smul_tmul r (show (restrictScalars.{u, u, u} j).obj Y from y) m).symm
@@ -104,6 +108,8 @@ def tensorOverMap {Y Y' : ModuleCat.{u} C} {M M' : ModuleCat.{u} R} (f : Y ⟶ Y
               ((smul_add (A := tensorOverObj a j Y' M') x _ _).symm.trans
               (congrArg (fun v : tensorOverObj a j Y' M' ↦ x • v) (map_add t z w).symm)))) }
 
+/-- The morphism `Y ⊗_R M ⟶ Y' ⊗_R M'` induced by `f : Y ⟶ Y'` and `g : M ⟶ M'` sends `y ⊗ m` to
+`f y ⊗ g m`. -/
 @[simp]
 lemma tensorOverMap_mk {Y Y' : ModuleCat.{u} C} {M M' : ModuleCat.{u} R} (f : Y ⟶ Y')
     (g : M ⟶ M') (y : Y) (m : M) :
@@ -139,11 +145,17 @@ def tensorExtendOver : ModuleCat.{u} C ⥤ ModuleCat.{u} R ⥤ ModuleCat.{u} A :
   curriedTensor (ModuleCat.{u} C) ⋙ (Functor.whiskeringLeft _ _ _).obj (extendScalars.{u, u, u} j) ⋙
     (Functor.whiskeringRight _ _ _).obj (restrictScalars.{u, u, u} a)
 
+/-- For a fixed `C`-module `Y`, the bifunctor `(Y, M) ↦ Y ⊗_C (C ⊗_R M)` sends a morphism
+`g : M ⟶ M'` to the tensor product of the identity of `Y` with the extension of scalars of `g`,
+restricted to `A`. -/
 lemma tensorExtendOver_obj_map (Y : ModuleCat.{u} C) {M M' : ModuleCat.{u} R} (g : M ⟶ M') :
     ((tensorExtendOver a j).obj Y).map g =
       (restrictScalars.{u, u, u} a).map (Y ◁ (extendScalars.{u, u, u} j).map g) :=
   rfl
 
+/-- The bifunctor `(Y, M) ↦ Y ⊗_C (C ⊗_R M)` sends a morphism `f : Y ⟶ Y'` to the natural
+transformation that is at `M` the tensor product of `f` with the identity of `C ⊗_R M`, restricted
+to `A`. -/
 lemma tensorExtendOver_map_app {Y Y' : ModuleCat.{u} C} (f : Y ⟶ Y') (M : ModuleCat.{u} R) :
     ((tensorExtendOver a j).map f).app M =
       (restrictScalars.{u, u, u} a).map (f ▷ (extendScalars.{u, u, u} j).obj M) :=

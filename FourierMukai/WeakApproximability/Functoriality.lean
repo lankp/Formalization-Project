@@ -26,6 +26,10 @@ contain `⟨H⟩^[a,b]` by minimality, Lemma 3.1(1).
 ## Main results
 
 * `FourierMukai.WeakApproximability.envelope_add_map_obj`: Lemma 3.1(3).
+
+## References
+
+* [LP26, Lemma 3.1 (3)]
 -/
 
 public section

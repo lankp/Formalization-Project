@@ -71,12 +71,18 @@ def barRightTensorIso :
   extendScalarsBaseChangeIso ι₂ (algebraMap P.Ring R) (extensionTensorRight P) j₂
     (CommRingCat.isPushout_includeRight_map k P.Ring (IsScalarTower.toAlgHom k P.Ring R))
 
+/-- The isomorphism from the extension of scalars to `R` of a bimodule `X` over `A`, for its right
+action, to the extension of scalars of `X` along `A ⊗[k] A → A ⊗[k] R` sends `r ⊗ x` to
+`(1 ⊗ r) ⊗ x`. -/
 lemma barRightTensorIso_hom_app_mk (X : ModuleCat.{u} (P.Ring ⊗[k] P.Ring)) (r : R) (x : X) :
     (barRightTensorIso P).hom.app X (ExtendScalars.mk
       (M := (restrictScalars.{u, u, u} ι₂).obj X) (algebraMap P.Ring R) r x) =
         ExtendScalars.mk (extensionTensorRight P) ((1 : P.Ring) ⊗ₜ[k] r) x :=
   hom_app_mk_of_eq_extendScalarsBaseChangeIso rfl rfl X x
 
+/-- The isomorphism from the extension of scalars of a bimodule `X` over `A` along
+`A ⊗[k] A → A ⊗[k] R` to the extension of scalars to `R` for the right action sends `(1 ⊗ r) ⊗ x` to
+`r ⊗ x`. -/
 lemma barRightTensorIso_inv_app_mk (X : ModuleCat.{u} (P.Ring ⊗[k] P.Ring)) (r : R) (x : X) :
     (barRightTensorIso P).inv.app X
         (ExtendScalars.mk (extensionTensorRight P) ((1 : P.Ring) ⊗ₜ[k] r) x) =
@@ -95,6 +101,8 @@ def extensionBarHomotopy (n : ℕ) :
   (extendRestrictScalarsAdj.{u, u, u} ι₂).mapBarUnit (barRightTensorIso P).symm
     (diagonalModule k P.Ring) n
 
+/-- The contracting homotopy of the augmented bar resolution of `R` sends the element `(1 ⊗ r) ⊗ x`
+of the term of index `n` to `(1 ⊗ r) ⊗ (1 ⊗ x)` in the next term. -/
 lemma extensionBarHomotopy_mk (n : ℕ) (r : R)
     (x : barResolutionObj ι₂ (diagonalModule k P.Ring) n) :
     extensionBarHomotopy P n
@@ -138,6 +146,10 @@ def extensionBarTermEquiv (n : ℕ) :
   (extensionBarResolutionXIso n P).toLinearEquiv.toAddEquiv.trans
     (outerTensorBimoduleEquiv k P.Ring P.Ring R n)
 
+/-- For a presentation `A → R` with `A` projective over `k`, the identification of the term of
+degree `n` of the bar resolution of `R` with the tensor product of `A`, the `n`-fold tensor power of
+`A` and `R` sends the class of `x ⊗ v₁ ⊗ ⋯ ⊗ vₙ ⊗ y` to `x ⊗ (v₁ ⊗ ⋯ ⊗ vₙ) ⊗ y'`, with `y'` the
+image of `y` in `R`. -/
 lemma extensionBarTermEquiv_mk (n : ℕ) (x y : P.Ring) (v : Fin n → P.Ring) :
     extensionBarTermEquiv P n (ExtendScalars.mk (extensionTensorRight P) 1
         ((barTermEquiv k P.Ring (n + 1)).symm (PiTensorProduct.tprod k

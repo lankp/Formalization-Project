@@ -73,12 +73,16 @@ def transformDbMap {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g�
     Functor.whiskerLeft (DbCoh Y₁).ι (transformOverMap g₁ g₂ w) ≫
       (ObjectProperty.liftCompιIso _ _ _).inv)
 
+/-- For kernels whose transforms map `D^b_coh(Y₁)` to `D^b_coh(Y₂)`, the restriction of `Φ_w` to
+`D^b_coh(Y₁)` is, on underlying objects, the transformation `Φ_w : Φ_K ⟶ Φ_L` itself. -/
 @[simp]
 theorem transformDbMap_app_hom {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) (w : K ⟶ L) (A : (DbCoh Y₁).FullSubcategory) :
     ((transformDbMap hK hL w).app A).hom = (transformOverMap g₁ g₂ w).app A.obj :=
   (Category.id_comp _).trans (Category.comp_id _)
 
+/-- For kernels whose transforms map `D^b_coh(Y₁)` to `D^b_coh(Y₂)`, the identity of a kernel
+induces the identity of its transform on `D^b_coh`. -/
 @[simp]
 theorem transformDbMap_id {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K) :
     transformDbMap hK hK (𝟙 K) = 𝟙 _ := by
@@ -86,6 +90,9 @@ theorem transformDbMap_id {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbC
   rw [transformDbMap_app_hom, transformOverMap_id]
   rfl
 
+/-- For kernels whose transforms map `D^b_coh(Y₁)` to `D^b_coh(Y₂)`, the transformations on
+`D^b_coh` induced by morphisms of kernels are compatible with composition:
+`Φ_w ≫ Φ_{w'} = Φ_{w ≫ w'}`. -/
 theorem transformDbMap_comp {K L M : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) (hM : preservesDbCoh g₁ g₂ M) (w : K ⟶ L) (w' : L ⟶ M) :
     transformDbMap hK hL w ≫ transformDbMap hL hM w' = transformDbMap hK hM (w ≫ w') := by
@@ -93,6 +100,8 @@ theorem transformDbMap_comp {K L M : D B S hS (pullback g₁ g₂)} (hK : preser
   rw [transformDbMap_app_hom, transformOverMap_comp]
   exact congr_arg₂ (· ≫ ·) (transformDbMap_app_hom hK hL w A) (transformDbMap_app_hom hL hM w' A)
 
+/-- For kernels whose transforms map `D^b_coh(Y₁)` to `D^b_coh(Y₂)`, the transformation on `D^b_coh`
+induced by a morphism of kernels is additive in the morphism. -/
 theorem transformDbMap_add {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) (w w' : K ⟶ L) :
     transformDbMap hK hL (w + w') = transformDbMap hK hL w + transformDbMap hK hL w' := by
@@ -107,12 +116,16 @@ instance commShift_transformDbMap {K L : D B S hS (pullback g₁ g₂)}
     NatTrans.CommShift (transformDbMap hK hL w) ℤ :=
   ObjectProperty.commShift_preimage_whiskeringRight _
 
+/-- For kernels whose transforms map `D^b_coh(Y₁)` to `D^b_coh(Y₂)`, the zero morphism of kernels
+induces the zero transformation on `D^b_coh`. -/
 @[simp]
 theorem transformDbMap_zero {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) : transformDbMap hK hL (0 : K ⟶ L) = 0 := by
   have h := transformDbMap_add hK hL 0 0
   rwa [add_zero, left_eq_add] at h
 
+/-- For kernels whose transforms map `D^b_coh(Y₁)` to `D^b_coh(Y₂)`, the transformation on `D^b_coh`
+induced by `-w` is the negative of the one induced by `w`. -/
 theorem transformDbMap_neg {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) (w : K ⟶ L) :
     transformDbMap hK hL (-w) = -transformDbMap hK hL w := by

@@ -56,6 +56,8 @@ noncomputable def monomialDerivative (ν : G.Variable →₀ ℕ) (j : G.Variabl
   (-1 : R) ^ (G.varDegree j * G.weight (ν.filter (· < j))) •
     (G.monomial (ν.filter (· < j)) * G.variablePowerPred j (ν j) * G.monomial (ν.filter (j < ·)))
 
+/-- The partial derivative $\partial_j$ vanishes at a normal monomial in which the variable $x_j$
+does not occur. -/
 theorem monomialDerivative_of_apply_eq_zero {ν : G.Variable →₀ ℕ} (h : ν j = 0) :
     monomialDerivative ν j = 0 := by
   rw [monomialDerivative, h, variablePowerPred_zero, mul_zero, zero_mul, smul_zero]

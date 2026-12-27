@@ -59,6 +59,8 @@ def cohDerivedMinusInclusion :
       DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :=
   DerivedCategory.Minus.ι ⋙ (cohToQcoh X).mapDerivedCategory
 
+/-- The functor `D⁻(coh(X)) ⥤ D(Qcoh(X))` takes its values in `D⁻_{coh(X)}(Qcoh(X))`: the image of a
+bounded above complex of coherent modules is bounded above and has coherent cohomology. -/
 theorem derivedCategoryBMinus_cohDerivedMinusInclusion_obj
     (K : DerivedCategory.Minus (CoherentModules.{u, u} B S hS X.1 X.2)) :
     DerivedCategoryB.derivedCategoryBMinus (cohInQcoh X) ((cohDerivedMinusInclusion X).obj K) :=
@@ -144,11 +146,15 @@ variable {X} (hqc : IsQuasiCompactSpace B S hS X.1)
 
 include hqc hqs
 
+/-- Let `X` be a locally Noetherian algebraic space that is quasi-compact and quasi-separated. The
+functor `D⁻(coh(X)) ⥤ D(Qcoh(X))` is full. -/
 theorem full_cohDerivedMinusInclusion : (cohDerivedMinusInclusion X).Full :=
   have := (ObjectProperty.full_faithful_essImage_minus_mapDerivedCategory
     (cohInQcoh X) (exists_cohInQcoh_epi_comp hqc hqs)).1
   Functor.Full.of_iso (cohDerivedMinusEquivCohInQcohCompIso X)
 
+/-- Let `X` be a locally Noetherian algebraic space that is quasi-compact and quasi-separated. The
+functor `D⁻(coh(X)) ⥤ D(Qcoh(X))` is faithful. -/
 theorem faithful_cohDerivedMinusInclusion : (cohDerivedMinusInclusion X).Faithful :=
   have := (ObjectProperty.full_faithful_essImage_minus_mapDerivedCategory
     (cohInQcoh X) (exists_cohInQcoh_epi_comp hqc hqs)).2.1

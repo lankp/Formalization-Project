@@ -88,6 +88,10 @@ For Lemma-Definition 7.10:
 `Adjunction.fullyFaithfulROfIsIsoCounit`, `Adjunction.unit_isIso_of_L_fully_faithful`,
 `Adjunction.counit_isIso_of_R_fully_faithful`, `Adjunction.toEquivalence`,
 `Adjunction.isEquivalence_left_of_isEquivalence_right` and its dual.  No assumption is made.
+
+## References
+
+* [GL26, Lemma-Definition 7.10, Lemma C.1, Remarks C.2 and C.5]
 -/
 
 @[expose] public section
@@ -160,6 +164,8 @@ instance (adj adj' : F ⊣ G) : IsIso (unitsComparison adj adj') := by
 noncomputable def unitsComparisonIso (adj adj' : F ⊣ G) : G ≅ G :=
   asIso (unitsComparison adj adj')
 
+/-- The morphism underlying the automorphism `unitsComparisonIso adj adj'` of `G` is the comparison
+`unitsComparison adj adj'`. -/
 @[simp]
 theorem unitsComparisonIso_hom (adj adj' : F ⊣ G) :
     (unitsComparisonIso adj adj').hom = unitsComparison adj adj' := rfl

@@ -67,6 +67,13 @@ E ⊣ 𝐑𝓗om(E, -)` of the repository, AxiomMath's Stacks 08J8, has it on th
 
 The hypotheses are type classes and adjunctions; they are instantiated at `D_qc` of algebraic
 spaces in `FourierMukai/RelativelyQuasiPerfect/UpperShriekPullbackPerfect.lean`.
+
+## References
+
+* [GL26, Proposition 5.12]
+* [Stacks, Tag 08JJ]
+* [Stacks, Tag 0A9S]
+* [Stacks, Tag 0BYS]
 -/
 
 @[expose] public noncomputable section

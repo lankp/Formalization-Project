@@ -38,6 +38,10 @@ in Lemma 4.3(2).
   `AddCommGrpCat`-valued functors preserves coproducts;
 * `isCompactAb_of_fullyFaithful`: compactness descends along a fully faithful additive functor
   that preserves coproducts.
+
+## References
+
+* [LP26, §2.1.2]
 -/
 
 @[expose] public section
@@ -56,6 +60,8 @@ noncomputable def abCofanSum {J : Type v} [DecidableEq J] {f : J → AddCommGrpC
     AddCommGrpCat.of (DFinsupp (fun j ↦ f j)) ⟶ c.pt :=
   AddCommGrpCat.ofHom (DFinsupp.sumAddHom fun j ↦ (c.inj j).hom)
 
+/-- The map from the direct sum to the point of a cofan of abelian groups sends an element `x` of
+the summand `j` to its image under the leg of the cofan at `j`. -/
 @[simp]
 lemma abCofanSum_single {J : Type v} [DecidableEq J] {f : J → AddCommGrpCat.{v}} (c : Cofan f)
     (j : J) (x : f j) : abCofanSum c (DFinsupp.single j x) = c.inj j x := by
@@ -208,6 +214,8 @@ noncomputable def coproductProjection {J : Type v} [DecidableEq J] {C : Type u}
     (hc : IsColimit (Cofan.mk P g)) (j : J) : P ⟶ f j :=
   Cofan.IsColimit.desc hc fun k ↦ if h : k = j then eqToHom (congrArg f h) else 0
 
+/-- The coprojection of the summand `k` followed by the projection onto the summand `j` is the
+identity if `k = j` and zero otherwise. -/
 @[simp]
 lemma coproductProjection_comp {J : Type v} [DecidableEq J] {C : Type u}
     [Category.{v} C] [Preadditive C] {f : J → C} {P : C} (g : ∀ j, f j ⟶ P)

@@ -65,6 +65,8 @@ A morphism `x : X ⟶ X⟦m⟧` induces the morphism
 def unitShiftedHomAction {m : M} (x : X ⟶ X⟦m⟧) (Y : C) : Y ⟶ Y⟦m⟧ :=
   e.inv.app Y ≫ (G.map x).app Y ≫ (shiftObjIso G h X m).hom.app Y ≫ (e.hom.app Y)⟦m⟧'
 
+/-- The morphisms `Y ⟶ Y⟦m⟧` induced by a morphism `x : X ⟶ X⟦m⟧` of a unit `X` for the bifunctor
+`G` are natural in `Y`. -/
 @[reassoc]
 lemma unitShiftedHomAction_naturality {m : M} (x : X ⟶ X⟦m⟧) {Y Z : C} (f : Y ⟶ Z) :
     f ≫ unitShiftedHomAction G h e x Z = unitShiftedHomAction G h e x Y ≫ f⟦m⟧' := by
@@ -103,6 +105,8 @@ section Preadditive
 
 variable [Preadditive C₁] [Preadditive C]
 
+/-- The morphism `Y ⟶ Y⟦m⟧` induced by a morphism `x : X ⟶ X⟦m⟧` of a unit `X` for the bifunctor `G`
+is additive in `x`, if `G` is additive in its first variable. -/
 lemma unitShiftedHomAction_add [∀ Y : C, (G.flip.obj Y).Additive] {m : M} (x y : X ⟶ X⟦m⟧)
     (Y : C) :
     unitShiftedHomAction G h e (x + y) Y =
@@ -114,6 +118,8 @@ lemma unitShiftedHomAction_add [∀ Y : C, (G.flip.obj Y).Additive] {m : M} (x y
 variable {S : Type*} [Semiring S] [CategoryTheory.Linear S C₁] [CategoryTheory.Linear S C]
   [∀ Y : C, (G.flip.obj Y).Linear S]
 
+/-- The morphism `Y ⟶ Y⟦m⟧` induced by a morphism `x : X ⟶ X⟦m⟧` of a unit `X` for the bifunctor `G`
+is compatible with the multiplication of `x` by scalars, if `G` is linear in its first variable. -/
 lemma unitShiftedHomAction_smul {m : M} (s : S) (x : X ⟶ X⟦m⟧) (Y : C) :
     unitShiftedHomAction G h e (s • x) Y = s • unitShiftedHomAction G h e x Y := by
   have h₁ : (G.map (s • x)).app Y = s • (G.map x).app Y :=

@@ -57,6 +57,8 @@ set_option quotPrecheck false in
 local notation "ι₂" =>
   (Algebra.TensorProduct.includeRight (R := k) (A := A) (B := A)).toRingHom
 
+/-- The exchange of the two factors of `A ⊗[k] A` turns the multiplication by `a` on the left factor
+into the multiplication by `1 ⊗ a`. -/
 lemma comm_smul_eq_one_tmul_mul (a : A) (x : A ⊗[k] A) :
     TensorProduct.comm k A A (a • x) = (1 ⊗ₜ[k] a) * TensorProduct.comm k A A x := by
   induction x using TensorProduct.inductionOn with
@@ -107,10 +109,15 @@ resolution of `A` by projective `A ⊗[k] A`-modules.  Its terms are `B₀ = (A 
 def diagonalBarResolution [Module.Projective k A] : ProjectiveResolution (diagonalModule k A) :=
   ModuleCat.barProjectiveResolution ι₂ (diagonalModule k A)
 
+/-- For `A` projective over `k`, the complex of the two-sided bar resolution of `A` is the bar
+resolution of the diagonal bimodule relative to the second inclusion `A → A ⊗[k] A`. -/
 lemma diagonalBarResolution_complex [Module.Projective k A] :
     (diagonalBarResolution k A).complex = ModuleCat.barResolution ι₂ (diagonalModule k A) :=
   rfl
 
+/-- For `A` projective over `k`, the augmentation of the two-sided bar resolution of `A` is the
+augmentation of the bar resolution of the diagonal bimodule relative to the second inclusion
+`A → A ⊗[k] A`. -/
 lemma diagonalBarResolution_π [Module.Projective k A] :
     (diagonalBarResolution k A).π =
       ModuleCat.barResolutionAugmentation ι₂ (diagonalModule k A) :=
@@ -156,6 +163,8 @@ lemma barD_zero_barZero (x : A ⊗[k] A) :
   apply (diagonalModuleEquiv k A).injective
   simp
 
+/-- The elements `barZero k A y` of degree zero of the two-sided bar resolution are linear in `y`
+over `A ⊗[k] A`: `x • barZero k A y = barZero k A (x * y)`. -/
 lemma smul_barZero (x y : A ⊗[k] A) : x • barZero k A y = barZero k A (x * y) :=
   ExtendScalars.smul_mk _ _ _ _
 
@@ -175,6 +184,8 @@ lemma barD_one_barOne (x y : A ⊗[k] A) :
     ((congrArg (ExtendScalars.mk ι₂ x) ((barD_zero_barZero k A y).trans h)).trans
       (ExtendScalars.mk_mul_map ι₂ x (Algebra.TensorProduct.lmul' k (S := A) y) _).symm)
 
+/-- The elements `barOne k A y z` of degree one of the two-sided bar resolution are linear in the
+first entry over `A ⊗[k] A`: `x • barOne k A y z = barOne k A (x * y) z`. -/
 lemma smul_barOne (x y z : A ⊗[k] A) : x • barOne k A y z = barOne k A (x * y) z :=
   ExtendScalars.smul_mk _ _ _ _
 
@@ -205,6 +216,8 @@ lemma barOne_mul_includeRight (x y : A ⊗[k] A) (c : A) :
       ((congrArg (fun w ↦ barOne k A w y) (mul_comm x (1 ⊗ₜ[k] c))).trans
         (smul_barOne k A _ x y).symm)
 
+/-- The elements `barOne k A x y` of degree one of the two-sided bar resolution are additive in the
+second entry. -/
 lemma barOne_add (x y y' : A ⊗[k] A) :
     barOne k A x (y + y') = barOne k A x y + barOne k A x y' := by
   have h : barZero k A (y + y') = barZero k A y + barZero k A y' := ExtendScalars.add_mk _ y y' _

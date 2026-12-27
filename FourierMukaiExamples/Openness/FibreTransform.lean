@@ -37,7 +37,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
   `isOpen_FMLocus_fmLocus_and_preimage_eq`): Setup 2.20 is satisfiable and
   the zero kernel lies in `D^b_coh` and in `D^-_coh`
   (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`); the open subspace
-  `Locus.openSubspace W hW` is defined for every open `W ⊆ |S'|` (e.g. `W = |S'|`).
+  `openPointsSubspace` is defined for every open `W ⊆ |S'|` (e.g. `W = |S'|`).
 * **Remark 2.7** (`Invariance.isRelPerfOver_of_isEquivalenceOn`) and
   `isPseudoCoherent_push_of_isProper`: proper morphisms exist (identities), the zero kernel
   lies in `D^-_coh` (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`),

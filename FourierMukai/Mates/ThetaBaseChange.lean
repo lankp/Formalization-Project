@@ -154,6 +154,8 @@ def dqcBaseChange (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
   naturality _ _ u := ObjectProperty.hom_ext _
     (smallEtaleDerivedModuleBaseChangeMap_naturality B S hS p.hom q.hom p'.hom q'.hom w u.hom)
 
+/-- The component at `E` of the base change map on `D_qc` is, on underlying objects, AxiomMath's
+base change map `Lq^*Rp_*E ⟶ Rp'_*L(q')^*E` of Stacks 07A7. -/
 @[simp] theorem dqcBaseChange_app_hom (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom)
     (E : (Dqc X.obj).FullSubcategory) :
     ((dqcBaseChange w).app E).hom =

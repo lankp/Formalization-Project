@@ -94,7 +94,7 @@ theorem isZero_homology_twistedInverseImage {i : ℤ} (hi : i ≠ -n) :
         (isQuasicoherent_homology_derivedPushforward_of_qcqs (projectiveSpaceOver n Y ↘ Y))).obj
           (DerivedPushforward.derivedStructureSheaf Y)).obj) := by
   obtain ⟨e⟩ := nonempty_homology_twistedInverseImage_iso n Y i
-  exact (DerivedCategory.isZero_homology_singleFunctor_obj _ hi.symm).of_iso e
+  exact (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ hi.symm).of_iso e
 
 /-- The cohomology of `p^×𝒪_Y` in degree `-n` is `𝒪(-n-1)`. -/
 theorem nonempty_homology_twistedInverseImage_iso_twistOver :
@@ -135,6 +135,8 @@ def projectiveSpaceSiteHom : projectiveSpaceSite n T ⟶ T :=
   Over.homMk (ObjectProperty.homMk (projectiveSpaceOver n
     ((BigFppfOver.toScheme B S hS).obj T) ↘ (BigFppfOver.toScheme B S hS).obj T)) rfl
 
+/-- For `T` quasi-compact, the morphism of schemes underlying the projection `ℙⁿ_T ⟶ T` in the site
+is the structure morphism of projective space over the scheme `T`. -/
 @[simp]
 theorem projectiveSpaceSiteHom_left_hom :
     (projectiveSpaceSiteHom n T).left.hom =
@@ -215,6 +217,9 @@ def projectiveSpaceSiteMap {T' : BigFppfOver B S hS}
         (isPullback_projectiveSpaceOverMap n ((BigFppfOver.toScheme B S hS).map t)).w).trans
           ((Category.assoc _ _ _).trans (congrArg _ h))))
 
+/-- For `T` and `T'` quasi-compact, the morphism of schemes underlying the base change map
+`ℙⁿ_{T'} ⟶ ℙⁿ_T` in the site is the map of projective spaces induced by the morphism of schemes
+underlying `t : T' ⟶ T`. -/
 @[simp]
 theorem projectiveSpaceSiteMap_left_hom {T' : BigFppfOver B S hS}
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj T')] (t : T' ⟶ T) :
@@ -260,7 +265,7 @@ theorem isZero_of_isZero_tensorObj_upperTimes_of_isPullback_projectiveSpace
   have hpp : IsProper B S hS p.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq
     (isSmooth_isProper_projectiveSpaceSiteHom n T).2
   have hπ' := isSmooth_isProper_projectiveSpaceSiteHom n T'
-  have hQN := isNoetherian_of_isProper' p hYN hpp
+  have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
   have hπ'q := isQcqsHom_of_isPullback hsq hp hWN.1 hWN.2.1
   exact isZero_of_isZero_tensorObj_upperTimes_of_isPullback hsq hp hπ'q hpp
     (isPerfect_of_isFlat_of_isLocallyOfFinitePresentation π' (isFlat_of_isSmooth B S hS _ hπ'.1)

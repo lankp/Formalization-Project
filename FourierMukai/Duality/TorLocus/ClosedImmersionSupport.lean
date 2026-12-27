@@ -179,7 +179,7 @@ theorem isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion {U V : Algebrai
   obtain ⟨T', T, g, σ, θ, sq, hθ, hθs, haff, hN, hg⟩ :=
     exists_isPullback_representedSpaceMap_of_isClosedImmersion i hi hVN
   have hip' := isProper_of_isClosedImmersion B S hS U.2 V.2 i.hom hi
-  have hUN := isNoetherian_of_isProper' i hVN hip'
+  have hUN := BaseChange.isNoetherianSpace_of_isProperHom i hVN hip'
   have hTN : IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
     isNoetherian_yoneda_of_isNoetherian T
   have hθf := isFlat_of_isEtale B S hS hθ

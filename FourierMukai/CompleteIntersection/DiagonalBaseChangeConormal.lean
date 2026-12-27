@@ -182,6 +182,10 @@ lemma diagonalBaseChangeHomologyNegOneIso_inv :
       cotangentToHomology P ≫ (diagonalBaseChangeHomologyIsoBarComplex P 1).inv :=
   rfl
 
+/-- For a presentation `A → R` with `A` and `R` projective over `k`, the isomorphism from `H⁻¹` of
+`R ⊗ᴸ_A R` to `I / I ^ 2`, followed by the map that sends the class of `i` to the homology class of
+`1 ⊗ i ⊗ 1`, is the identification of this cohomology with the homology of the tensored bar complex
+in degree one. -/
 @[reassoc (attr := simp)]
 lemma diagonalBaseChangeHomologyNegOneIso_hom_comp_cotangentToHomology :
     (diagonalBaseChangeHomologyNegOneIso P).hom ≫ cotangentToHomology P =

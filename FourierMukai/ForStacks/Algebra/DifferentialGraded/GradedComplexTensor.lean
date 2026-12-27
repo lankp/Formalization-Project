@@ -61,11 +61,15 @@ def tensorGrade (n : ℕ) : Submodule Q (M ⊗[Q] P) :=
 
 variable {ℳ 𝒢}
 
+/-- For `m` of degree `i` and `p` of degree `j`, the element $m\otimes p$ of $M\otimes_QP$ has
+degree $i+j$. -/
 theorem tmul_mem_tensorGrade {i j n : ℕ} (h : i + j = n) {m : M} (hm : m ∈ ℳ i) {p : P}
     (hp : p ∈ 𝒢 j) : m ⊗ₜ[Q] p ∈ tensorGrade ℳ 𝒢 n :=
   Submodule.mem_iSup_of_mem (i, j) (Submodule.mem_iSup_of_mem (Finset.mem_antidiagonal.2 h)
     (Submodule.apply_mem_map₂ _ hm hp))
 
+/-- A submodule of $M\otimes_QP$ that contains the elements $m\otimes p$ for all homogeneous `m` and
+`p` with $|m|+|p|=n$ contains all elements of degree `n`. -/
 theorem tensorGrade_le {n : ℕ} {T : Submodule Q (M ⊗[Q] P)}
     (h : ∀ i j, i + j = n → ∀ m ∈ ℳ i, ∀ p ∈ 𝒢 j, m ⊗ₜ[Q] p ∈ T) : tensorGrade ℳ 𝒢 n ≤ T :=
   iSup₂_le fun _ hij ↦ Submodule.map₂_le.2 fun m hm p hp ↦
@@ -144,6 +148,7 @@ noncomputable def tensorDifferential (dM : M →ₗ[Q] M) (dP : P →ₗ[Q] P) :
     M ⊗[Q] P →ₗ[Q] M ⊗[Q] P :=
   dM.rTensor P + dP.lTensor M ∘ₗ (gradeSign ℳ).rTensor P
 
+/-- The differential of $M\otimes_QP$ sends $m\otimes p$ to $dm\otimes p+(-1)^{|m|}m\otimes dp$. -/
 theorem tensorDifferential_tmul (dM : M →ₗ[Q] M) (dP : P →ₗ[Q] P) (m : M) (p : P) :
     tensorDifferential ℳ dM dP (m ⊗ₜ p) = dM m ⊗ₜ p + gradeSign ℳ m ⊗ₜ dP p :=
   rfl
@@ -219,6 +224,8 @@ def basisGrade (n : ℕ) : Submodule Q (Λ →₀ Q) where
   zero_mem' _ _ := rfl
   smul_mem' r _ hc l hl := by rw [Finsupp.smul_apply, hc l hl, smul_zero]
 
+/-- A multiple of the basis element of index $\lambda$ of a free graded module is homogeneous of
+degree $\deg\lambda$. -/
 theorem single_mem_basisGrade (l : Λ) (a : Q) :
     Finsupp.single l a ∈ basisGrade Q deg (deg l) := fun _ hl' ↦
   Finsupp.single_eq_of_ne fun h ↦ hl' (h ▸ rfl)
@@ -229,12 +236,16 @@ noncomputable def basisDecompose : (Λ →₀ Q) →ₗ[Q] ⨁ n, basisGrade Q d
   Finsupp.lsum Q fun l ↦ DirectSum.lof Q ℕ (fun n ↦ basisGrade Q deg n) (deg l) ∘ₗ
     (Finsupp.lsingle l).codRestrict _ (single_mem_basisGrade deg l)
 
+/-- The decomposition into homogeneous elements of a multiple of the basis element of index
+$\lambda$ consists of this element alone, in degree $\deg\lambda$. -/
 theorem basisDecompose_single (l : Λ) (a : Q) : basisDecompose Q deg (Finsupp.single l a) =
     DirectSum.lof Q ℕ (fun n ↦ basisGrade Q deg n) (deg l)
       ⟨Finsupp.single l a, single_mem_basisGrade deg l a⟩ := by
   rw [basisDecompose]
   exact Finsupp.lsum_single ..
 
+/-- The component of degree `n` of an element `c` of a free graded module has the coordinate
+$c_\lambda$ at $\lambda$ if $\deg\lambda=n$, and `0` otherwise. -/
 theorem basisDecompose_apply (c : Λ →₀ Q) (n : ℕ) (l : Λ) :
     (basisDecompose Q deg c n : Λ →₀ Q) l = if deg l = n then c l else 0 := by
   classical
@@ -280,11 +291,15 @@ noncomputable def coordsEquiv (Λ : Type x) (M : Type v) [AddCommGroup M] [Modul
   TensorProduct.equivFinsuppOfBasisRight Finsupp.basisSingleOne
 
 open scoped Classical in
+/-- For an element $c=(c_\lambda)$ of the free module on $\Lambda$, the coordinates of $m\otimes c$
+are the elements $c_\lambda m$ of `M`. -/
 theorem coordsEquiv_tmul (m : M) (c : Λ →₀ Q) :
     coordsEquiv Λ M (m ⊗ₜ c) = complexCoords Finsupp.basisSingleOne M c m :=
   TensorProduct.equivFinsuppOfBasisRight_apply_tmul _ m c
 
 open scoped Classical in
+/-- The element of $M\otimes_QQ^{(\Lambda)}$ with the single coordinate `m` at $\lambda$ is
+$m\otimes e_\lambda$, for the basis element $e_\lambda$. -/
 theorem coordsEquiv_symm_single (l : Λ) (m : M) :
     (coordsEquiv Λ M).symm (Finsupp.single l m) = m ⊗ₜ[Q] Finsupp.single l 1 := by
   refine (coordsEquiv Λ M).injective ?_
@@ -296,6 +311,9 @@ theorem coordsEquiv_symm_single (l : Λ) (m : M) :
   split_ifs <;> simp
 
 omit [Decomposition ℳ] in
+/-- The coordinates of an element of degree `n` of $M\otimes_QF$, for a free graded module `F` with
+basis elements $e_\lambda$, form a family of degree `n`: the coordinate at $\lambda$ has degree
+$n-|e_\lambda|$, and it is zero if $|e_\lambda|>n$. -/
 theorem coordsEquiv_mem {n : ℕ} {y : M ⊗[Q] (Λ →₀ Q)}
     (hy : y ∈ tensorGrade ℳ (basisGrade Q deg) n) :
     coordsEquiv Λ M y ∈ complexCoordsGrade deg ℳ n := by
@@ -311,6 +329,9 @@ theorem coordsEquiv_mem {n : ℕ} {y : M ⊗[Q] (Λ →₀ Q)}
     exact zero_mem _
 
 omit [Decomposition ℳ] in
+/-- Let `F` be a free graded module with basis elements $e_\lambda$. An element of $M\otimes_QF$ has
+degree `n` if its coordinate at $\lambda$ has degree $n-|e_\lambda|$ for $|e_\lambda|\le n$ and is
+zero for $|e_\lambda|>n$. -/
 theorem coordsEquiv_symm_mem {n : ℕ} {c : Λ →₀ M} (hc : c ∈ complexCoordsGrade deg ℳ n) :
     (coordsEquiv Λ M).symm c ∈ tensorGrade ℳ (basisGrade Q deg) n := by
   rw [← c.sum_single, Finsupp.sum, map_sum]
@@ -321,6 +342,8 @@ theorem coordsEquiv_symm_mem {n : ℕ} {c : Λ →₀ M} (hc : c ∈ complexCoor
   · exact tmul_mem_tensorGrade (Nat.sub_add_cancel hn) h (single_mem_basisGrade deg l 1)
   · exact absurd h (Finsupp.mem_support_iff.1 hl)
 
+/-- For a free module `F` with an endomorphism $d_F$, the differential of $M\otimes_QF$ computed in
+coordinates is the differential $m\otimes c\mapsto dm\otimes c+(-1)^{|m|}m\otimes d_Fc$. -/
 theorem coordsEquiv_symm_complexCoordsD (dF : (Λ →₀ Q) →ₗ[Q] (Λ →₀ Q)) (c : Λ →₀ M) :
     (coordsEquiv Λ M).symm (complexCoordsD Finsupp.basisSingleOne dF ℳ dM c) =
       tensorDifferential ℳ dM dF ((coordsEquiv Λ M).symm c) := by
@@ -332,6 +355,9 @@ theorem coordsEquiv_symm_complexCoordsD (dF : (Λ →₀ Q) →ₗ[Q] (Λ →₀
       tensorDifferential_tmul, ← coordsEquiv_tmul, LinearEquiv.symm_apply_apply,
       Finsupp.coe_basisSingleOne]
 
+/-- For a linear map $\theta\colon M\to N$ and a free module `F`, the map
+$\theta\otimes\operatorname{id}_F$ is given in coordinates by applying $\theta$ to each
+coordinate. -/
 theorem coordsEquiv_rTensor (θ : M →ₗ[Q] N) (y : M ⊗[Q] (Λ →₀ Q)) :
     coordsEquiv Λ N (θ.rTensor _ y) = Finsupp.mapRange.linearMap θ (coordsEquiv Λ M y) := by
   induction y using TensorProduct.inductionOn with
@@ -413,18 +439,24 @@ theorem exists_retract_basisGrade {𝒢 : ℕ → Submodule Q P} [Decomposition 
       ((congrArg i (h𝒢.map_map _)).trans (map_zero i))
   · exact (congrArg (fun p ↦ i (dP p)) (hqi p)).symm
 
-theorem map_id_map_id {i : P →ₗ[Q] F} {q : F →ₗ[Q] P} (h : ∀ p, q (i p) = p) (y : M ⊗[Q] P) :
+private theorem map_id_map_id {i : P →ₗ[Q] F} {q : F →ₗ[Q] P} (h : ∀ p, q (i p) = p)
+    (y : M ⊗[Q] P) :
     TensorProduct.map .id q (TensorProduct.map .id i y) = y := by
   induction y using TensorProduct.inductionOn with
   | add y z hy hz => simp only [map_add, hy, hz]
   | tmul m p => simp only [TensorProduct.map_tmul, LinearMap.id_apply, h]
 
+/-- If a linear map $g\colon P\to F$ of graded modules preserves degrees, then so does
+$\operatorname{id}_M\otimes g\colon M\otimes_QP\to M\otimes_QF$. -/
 theorem map_id_mem_tensorGrade (ℳ : ℕ → Submodule Q M) {𝒢 : ℕ → Submodule Q P}
     {ℱ : ℕ → Submodule Q F} {g : P →ₗ[Q] F} (hg : ∀ n, ∀ p ∈ 𝒢 n, g p ∈ ℱ n) (n : ℕ)
     (y : M ⊗[Q] P) (hy : y ∈ tensorGrade ℳ 𝒢 n) :
     TensorProduct.map .id g y ∈ tensorGrade ℳ ℱ n :=
   map_mem_tensorGrade (f := .id) (fun _ _ h ↦ h) hg hy
 
+/-- If a linear map $g\colon P\to F$ commutes with the differentials of `P` and `F`, then
+$\operatorname{id}_M\otimes g$ commutes with the differentials of $M\otimes_QP$ and
+$M\otimes_QF$. -/
 theorem map_id_tensorDifferential (ℳ : ℕ → Submodule Q M) [Decomposition ℳ] (dM : M →ₗ[Q] M)
     {dP : P →ₗ[Q] P} {dF : F →ₗ[Q] F} {g : P →ₗ[Q] F} (hdg : ∀ p, g (dP p) = dF (g p))
     (y : M ⊗[Q] P) : TensorProduct.map .id g (tensorDifferential ℳ dM dP y) =
@@ -432,7 +464,7 @@ theorem map_id_tensorDifferential (ℳ : ℕ → Submodule Q M) [Decomposition �
   map_tensorDifferential (𝒩 := ℳ) (dM := dM) (dN := dM) (f := .id) (fun _ _ h ↦ h) (fun _ ↦ rfl)
     hdg y
 
-theorem rTensor_map_id (θ : M →ₗ[Q] N) (g : P →ₗ[Q] F) (y : M ⊗[Q] P) :
+private theorem rTensor_map_id (θ : M →ₗ[Q] N) (g : P →ₗ[Q] F) (y : M ⊗[Q] P) :
     θ.rTensor F (TensorProduct.map .id g y) = TensorProduct.map .id g (θ.rTensor P y) := by
   induction y using TensorProduct.inductionOn with
   | add y z hy hz => simp only [map_add, hy, hz]

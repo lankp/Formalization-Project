@@ -80,11 +80,15 @@ def cokernelArrowFunctorπ : (Functor.const K).obj M ⟶ cokernelArrowFunctor P 
 instance (k : K) : Epi ((cokernelArrowFunctorπ P hP).app k) :=
   inferInstanceAs (Epi (cokernel.π (P k).arrow))
 
+/-- The composite `P k ⟶ M ⟶ M / P k` of the inclusion of the submodule and the projection to the
+quotient is zero. -/
 @[reassoc (attr := simp)]
 theorem arrow_cokernelArrowFunctorπ_app (k : K) :
     (P k).arrow ≫ (cokernelArrowFunctorπ P hP).app k = 0 :=
   cokernel.condition _
 
+/-- For `k ≤ l`, the projection `M ⟶ M / P k` followed by the transition morphism
+`M / P k ⟶ M / P l` of the diagram of quotients is the projection `M ⟶ M / P l`. -/
 @[reassoc (attr := simp)]
 theorem cokernelArrowFunctorπ_app_comp_map {k l : K} (h : k ⟶ l) :
     (cokernelArrowFunctorπ P hP).app k ≫ (cokernelArrowFunctor P hP).map h =
@@ -97,6 +101,7 @@ instance {k l : K} (h : k ⟶ l) : Epi ((cokernelArrowFunctor P hP).map h) :=
     infer_instance
   epi_of_epi ((cokernelArrowFunctorπ P hP).app k) _
 
+/-- The quotient `M / P k` is zero if and only if `P k` is all of `M`. -/
 theorem isZero_cokernelArrowFunctor_obj_iff (k : K) :
     IsZero ((cokernelArrowFunctor P hP).obj k) ↔ P k = ⊤ := by
   rw [← Subobject.isIso_arrow_iff_eq_top]

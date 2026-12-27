@@ -48,18 +48,26 @@ def isoOfIsBilimit {b b' : BinaryBicone X₁ X₂} (hb : b.IsBilimit) (hb' : b'.
   inv_hom_id := by
     simpa [Preadditive.add_comp, Preadditive.comp_add] using IsBilimit.binary_total hb'
 
+/-- The isomorphism between two direct sums of the same two objects commutes with the first
+projections. -/
 theorem isoOfIsBilimit_hom_fst {b b' : BinaryBicone X₁ X₂} (hb : b.IsBilimit)
     (hb' : b'.IsBilimit) : (isoOfIsBilimit hb hb').hom ≫ b'.fst = b.fst := by
   simp [Preadditive.add_comp]
 
+/-- The isomorphism between two direct sums of the same two objects commutes with the second
+projections. -/
 theorem isoOfIsBilimit_hom_snd {b b' : BinaryBicone X₁ X₂} (hb : b.IsBilimit)
     (hb' : b'.IsBilimit) : (isoOfIsBilimit hb hb').hom ≫ b'.snd = b.snd := by
   simp [Preadditive.add_comp]
 
+/-- The isomorphism between two direct sums of the same two objects commutes with the first
+inclusions. -/
 theorem inl_isoOfIsBilimit_hom {b b' : BinaryBicone X₁ X₂} (hb : b.IsBilimit)
     (hb' : b'.IsBilimit) : b.inl ≫ (isoOfIsBilimit hb hb').hom = b'.inl := by
   simp [Preadditive.comp_add]
 
+/-- The isomorphism between two direct sums of the same two objects commutes with the second
+inclusions. -/
 theorem inr_isoOfIsBilimit_hom {b b' : BinaryBicone X₁ X₂} (hb : b.IsBilimit)
     (hb' : b'.IsBilimit) : b.inr ≫ (isoOfIsBilimit hb hb').hom = b'.inr := by
   simp [Preadditive.comp_add]

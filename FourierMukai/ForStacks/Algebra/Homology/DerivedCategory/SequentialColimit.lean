@@ -65,10 +65,14 @@ namespace IsSequentialColimit
 
 variable {P : ObjectProperty A} {a b : ℤ} {E E' : DerivedCategory A}
 
+/-- An object isomorphic to a sequential colimit of objects with cohomology in `P` in degrees
+`[a, b]` is such a sequential colimit. -/
 theorem of_iso (h : IsSequentialColimit P a b E) (e : E ≅ E') : IsSequentialColimit P a b E' := by
   obtain ⟨L, c, hc, ⟨e'⟩, H⟩ := h
   exact ⟨L, c, hc, ⟨e' ≪≫ e⟩, H⟩
 
+/-- If `P` contains a zero object and is closed under isomorphisms, a zero object is a sequential
+colimit of objects with cohomology in `P` in degrees `[a, b]`, for all `a` and `b`. -/
 theorem of_isZero [P.ContainsZero] [P.IsClosedUnderIsomorphisms] (h : IsZero E) :
     IsSequentialColimit P a b E := by
   have h₀ : IsZero (Q.obj (0 : CochainComplex A ℤ)) := Q.map_isZero (isZero_zero _)
@@ -81,6 +85,8 @@ theorem of_isZero [P.ContainsZero] [P.IsClosedUnderIsomorphisms] (h : IsZero E) 
   · exact P.prop_of_isZero (Functor.map_isZero _ h₀)
   · exact ((homologyFunctor A k).map_isZero h₀).mono _
 
+/-- If `E` is a sequential colimit of objects with cohomology in `P` in degrees `[a, b]`, and `P` is
+closed under isomorphisms, then `E⟦m⟧` is one in degrees `[a - m, b - m]`. -/
 theorem shift [P.IsClosedUnderIsomorphisms] (h : IsSequentialColimit P a b E) (m a' b' : ℤ)
     (ha : m + a' = a) (hb : m + b' = b) : IsSequentialColimit P a' b' (E⟦m⟧) := by
   obtain ⟨L, c, hc, ⟨e⟩, H⟩ := h

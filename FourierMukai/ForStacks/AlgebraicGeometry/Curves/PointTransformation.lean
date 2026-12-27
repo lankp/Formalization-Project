@@ -81,6 +81,8 @@ def indecomposableCoherent (X : Scheme.{u}) : ObjectProperty (BoundedCoherentDer
   (singleOf fun M : X.Modules ↦ M.IsCoherent ∧ Indecomposable M).inverseImage
     (boundedCoherentDerived X).ι
 
+/-- An object `K` of `D^b_coh(X)` belongs to `indecomposableCoherent X` if and only if it is
+isomorphic to `F[0]` for an indecomposable coherent module `F`. -/
 lemma indecomposableCoherent_iff {K : BoundedCoherentDerived X} :
     indecomposableCoherent X K ↔ ∃ F : X.Modules, (F.IsCoherent ∧ Indecomposable F) ∧
       Nonempty ((DerivedCategory.singleFunctor X.Modules 0).obj F ≅ K.obj) :=
@@ -205,17 +207,24 @@ subcategory. -/
 def homShiftOne (e : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧) : Z ⟶ Z⟦(1 : ℤ)⟧ :=
   ObjectProperty.homMk (e ≫ (Q.ι.commShiftIso (1 : ℤ)).inv.app Z)
 
+/-- If a morphism `f : K ⟶ Z` of the full subcategory satisfies `f ≫ e = 0` in the ambient category,
+its composite with `homShiftOne e` is zero in the subcategory. -/
 theorem comp_homShiftOne_eq_zero (e : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧) {K : Q.FullSubcategory} (f : K ⟶ Z)
     (h : f.hom ≫ e = 0) : f ≫ homShiftOne e = 0 :=
   Q.ι.map_injective ((Category.assoc _ _ _).symm.trans ((congr_arg (· ≫ _) h).trans zero_comp))
 
 omit [Preadditive T] in
+/-- For `e : Z ⟶ Z⟦1⟧` and a morphism `f : Z ⟶ K` of the full subcategory, the composite of
+`homShiftOne e` with `f⟦1⟧` is, in the ambient category, the composite `e ≫ f⟦1⟧`, up to the
+isomorphism by which the inclusion of the subcategory commutes with the shift. -/
 theorem homShiftOne_comp (e : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧) {K : Q.FullSubcategory} (f : Z ⟶ K) :
     (homShiftOne e ≫ f⟦(1 : ℤ)⟧').hom =
       (e ≫ f.hom⟦(1 : ℤ)⟧') ≫ (Q.ι.commShiftIso (1 : ℤ)).inv.app K :=
   (Category.assoc _ _ _).trans ((congr_arg (e ≫ ·)
     ((Q.ι.commShiftIso (1 : ℤ)).inv.naturality f).symm).trans (Category.assoc _ _ _).symm)
 
+/-- If `e : Z ⟶ Z⟦1⟧` is not zero, neither is the morphism `homShiftOne e` of the full
+subcategory. -/
 theorem homShiftOne_ne_zero {e : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧} (h : e ≠ 0) : homShiftOne e ≠ 0 := by
   intro h'
   have h₁ : e ≫ (Q.ι.commShiftIso (1 : ℤ)).inv.app Z = 0 := congr_arg (fun f ↦ f.hom) h'

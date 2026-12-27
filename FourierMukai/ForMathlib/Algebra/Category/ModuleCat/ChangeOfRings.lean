@@ -81,22 +81,29 @@ unit, such as a tensor product of algebras, it fixes the one of the commutative 
 noncomputable def mkOne : M →+ (extendScalars.{u, u, u} f).obj M :=
   mk f 1
 
+/-- The additive map `M → S ⊗[S₀] M`, `m ↦ 1 ⊗ m`, has the value `mk f 1 m` at `m`. -/
 lemma mkOne_apply (m : M) : mkOne f m = mk f 1 m :=
   rfl
 
+/-- The element `mk f s m` of `S ⊗[S₀] M` is the pure tensor `s ⊗ m`. -/
 lemma mk_apply (s : S) (m : M) : mk f s m = s ⊗ₜ[S₀, f] m :=
   rfl
 
+/-- The pure tensor `s ⊗ m` of `S ⊗[S₀] M` is additive in `s`. -/
 lemma add_mk (s s' : S) (m : M) : mk f (s + s') m = mk f s m + mk f s' m :=
   TensorProduct.add_tmul _ _ _
 
+/-- The pure tensor `0 ⊗ m` of `S ⊗[S₀] M` is zero. -/
 @[simp]
 lemma zero_mk (m : M) : mk f 0 m = 0 :=
   TensorProduct.zero_tmul _ _
 
+/-- The pure tensor `s ⊗ m` of `S ⊗[S₀] M` is compatible with differences in `s`. -/
 lemma sub_mk (s s' : S) (m : M) : mk f (s - s') m = mk f s m - mk f s' m :=
   TensorProduct.sub_tmul _ _ _
 
+/-- The ring `S` acts on the pure tensors of `S ⊗[S₀] M` through the first factor:
+`s • (s' ⊗ m) = (s * s') ⊗ m`. -/
 @[simp]
 lemma smul_mk (s s' : S) (m : M) : s • mk f s' m = mk f (s * s') m :=
   ExtendScalars.smul_tmul f s s' m
@@ -108,6 +115,8 @@ lemma induction_on {motive : (extendScalars.{u, u, u} f).obj M → Prop}
     (add : ∀ x y, motive x → motive y → motive (x + y)) : motive z :=
   TensorProduct.inductionOn z mk add
 
+/-- The map `S ⊗[S₀] M ⟶ S ⊗[S₀] M'` induced by a linear map `g : M ⟶ M'` sends `s ⊗ m` to
+`s ⊗ g m`. -/
 @[simp]
 lemma map_mk {M' : ModuleCat.{u} S₀} (g : M ⟶ M') (s : S) (m : M) :
     (extendScalars.{u, u, u} f).map g (mk f s m) = mk f s (g m) :=

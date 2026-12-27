@@ -93,6 +93,8 @@ noncomputable def variableForm (n : ℕ) (r : G.Variable → P) : A →ₗ[R] P 
 
 variable {n : ℕ} {r : G.Variable → P}
 
+/-- The value of `variableForm` at `b` is the sum of $r_x\,c_x(b)$ over the variables `x` of degree
+`n`, where $c_x(b)$ is the coefficient of `x` in `b`. -/
 theorem variableForm_apply (b : A) : G.variableForm n r b =
     (G.variableCoeffs b).sum fun j p ↦ (if G.varDegree j = n then r j else 0) * p :=
   rfl

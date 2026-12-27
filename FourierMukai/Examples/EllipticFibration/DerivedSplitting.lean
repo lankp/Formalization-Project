@@ -38,6 +38,10 @@ Induction on the amplitude.  For `V ∈ D^{[a, b]}`, the truncation triangle
 `τ^{<b} V` is a sum of `O[0]⟦n⟧` with `-n ≤ b - 1`, and `Hᵇ(V)[-b]` is a sum of `O[0]⟦-b⟧`; so the
 connecting morphism is a matrix of elements of `Hom(O[0], O[0][k])` with `k ≥ 2`, hence zero, and
 the triangle splits (`Pretriangulated.exists_iso_binaryBiproduct_of_distTriang`).
+
+## References
+
+* [GL26, Theorem 1.7]
 -/
 
 @[expose] public noncomputable section
@@ -96,11 +100,14 @@ theorem IsFiniteSumOf.of_isColimit {O M : 𝒞} {I : Type*} [Finite I] {c : I �
   · refine Cofan.IsColimit.hom_ext hc _ _ fun j ↦ ?_
     rw [cofan_mk_inj, hφ, ← hm (σ j), cofan_mk_inj, σ.symm_apply_apply]
 
+/-- An object isomorphic to a finite coproduct of copies of `O` is a finite coproduct of copies of
+`O`. -/
 theorem IsFiniteSumOf.of_iso {O M M' : 𝒞} (h : IsFiniteSumOf O M) (e : M ≅ M') :
     IsFiniteSumOf O M' := by
   obtain ⟨ι, hι, c, ⟨hc⟩⟩ := h
   exact ⟨ι, hι, _, ⟨isColimitCofanOfIso hc e⟩⟩
 
+/-- A zero object is a finite coproduct of copies of any object `O`, namely the empty one. -/
 theorem IsFiniteSumOf.of_isZero (O : 𝒞) {M : 𝒞} (hM : IsZero M) : IsFiniteSumOf O M :=
   ⟨Empty, inferInstance, _, ⟨isColimitCofanOfIsZero (fun _ ↦ O) hM⟩⟩
 
@@ -127,16 +134,22 @@ def IsSumOfShifts (S : 𝒟) (P : ℤ → Prop) (V : 𝒟) : Prop :=
 
 variable {S : 𝒟}
 
+/-- If every degree allowed by `P` is allowed by `Q`, a finite sum of shifts of `S` in degrees
+allowed by `P` is one in degrees allowed by `Q`. -/
 theorem IsSumOfShifts.mono {P Q : ℤ → Prop} (hPQ : ∀ n, P n → Q n) {V : 𝒟}
     (h : IsSumOfShifts S P V) : IsSumOfShifts S Q V := by
   obtain ⟨ι, hι, F, hF, c, hc⟩ := h
   exact ⟨ι, hι, F, fun i ↦ (hF i).imp fun n hn ↦ ⟨hPQ n hn.1, hn.2⟩, c, hc⟩
 
+/-- An object isomorphic to a finite sum of shifts of `S`, in the degrees allowed by `P`, is such a
+sum. -/
 theorem IsSumOfShifts.of_iso {P : ℤ → Prop} {V W : 𝒟} (h : IsSumOfShifts S P V) (e : V ≅ W) :
     IsSumOfShifts S P W := by
   obtain ⟨ι, hι, F, hF, c, ⟨hc⟩⟩ := h
   exact ⟨ι, hι, F, hF, _, ⟨isColimitCofanOfIso hc e⟩⟩
 
+/-- A zero object is a finite sum of shifts of any object `S`, in any set of allowed degrees, namely
+the empty sum. -/
 theorem IsSumOfShifts.of_isZero (P : ℤ → Prop) {V : 𝒟} (hV : IsZero V) :
     IsSumOfShifts S P V :=
   ⟨Empty, inferInstance, fun _ ↦ S, fun i ↦ i.elim, _, ⟨isColimitCofanOfIsZero _ hV⟩⟩
@@ -214,6 +227,7 @@ variable (V : DerivedCategory C) (b : ℤ)
 def truncTriangle : Triangle (DerivedCategory C) :=
   ((TStructure.t (C := C)).triangleLTGE b).obj V
 
+/-- The truncation triangle `τ^{<b} V ⟶ V ⟶ τ^{≥b} V ⟶ (τ^{<b} V)[1]` is distinguished. -/
 theorem truncTriangle_distinguished : truncTriangle V b ∈ distTriang _ :=
   (TStructure.t (C := C)).triangleLTGE_distinguished b V
 

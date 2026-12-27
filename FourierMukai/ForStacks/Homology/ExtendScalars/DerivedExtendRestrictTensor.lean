@@ -81,6 +81,9 @@ private lemma toComplex_app_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z : �
     (x : X ⟶ Y) (y : Y ⟶ Z) : 𝟙 _ ≫ x ≫ 𝟙 _ ≫ y ≫ 𝟙 _ = x ≫ y := by
   simp only [Category.id_comp, Category.comp_id]
 
+/-- For complexes `M` and `Y`, the canonical morphism from `B ⊗ᴸ_A (Y ⊗ᴸ_R M)` to `B ⊗_A (Y ⊗_R M)`
+is the derived extension of scalars of `Y ⊗ᴸ_R M ⟶ Y ⊗_R M`, followed by the canonical morphism from
+the derived to the termwise extension of scalars of `Y ⊗_R M`. -/
 lemma derivedExtendRestrictTensorToComplex_app (M : CochainComplex (ModuleCat.{u} R) ℤ)
     (Y : CochainComplex (ModuleCat.{u} C) ℤ) :
     (derivedExtendRestrictTensorToComplex f a j M).app Y =
@@ -89,6 +92,9 @@ lemma derivedExtendRestrictTensorToComplex_app (M : CochainComplex (ModuleCat.{u
         (extendScalarsComparison f).app (restrictTensor a j Y M) :=
   toComplex_app_diagram _ _
 
+/-- For complexes `M` and `Y`, the canonical morphism from `(D ⊗ᴸ_C Y) ⊗ᴸ_R M` to `(D ⊗_C Y) ⊗_R M`
+is the morphism induced by `D ⊗ᴸ_C Y ⟶ D ⊗_C Y`, followed by the canonical morphism from the derived
+tensor product with `M` to the tensor product of complexes. -/
 lemma derivedBimoduleCompToComplex_app (M : CochainComplex (ModuleCat.{u} R) ℤ)
     (Y : CochainComplex (ModuleCat.{u} C) ℤ) :
     (derivedBimoduleCompToComplex b g i M).app Y =

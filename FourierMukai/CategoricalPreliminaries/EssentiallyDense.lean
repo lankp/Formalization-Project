@@ -47,6 +47,10 @@ condition "some finite stage `n` of the envelope of `L(C)` is everything"
 * `FourierMukai.CategoricalPreliminaries.Trinatural.isIso_iff_of_precomp_essentiallyDense₀`,
   `FourierMukai.CategoricalPreliminaries.Trinatural.isIso_app_of_precomp_triangEnvelopeIter`:
   variants.
+
+## References
+
+* [GL26, §2.1, Lemma 2.3 (3)]
 -/
 
 @[expose] public section

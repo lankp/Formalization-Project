@@ -45,6 +45,7 @@ def retractTensorExtendIso (M : CochainComplex (ModuleCat.{u} B) ℤ) :
       (TotalTensorComplex.SingleTensor.singleTensorIso _ ((mapCochainComplex j).obj M)) ≪≫
     (retractExtendComplexIso hj hi (ComplexShape.up ℤ)).app M
 
+/-- The isomorphism `S[0] ⊗_B M ≅ S ⊗_B M` sends `1 ⊗ m` to `1 ⊗ m`. -/
 lemma retractTensorExtendIso_hom_f_mk (M : CochainComplex (ModuleCat.{u} B) ℤ) (n : ℤ)
     (m : M.X n) :
     (retractTensorExtendIso hj hi M).hom.f n (restrictTensorMk i j (retractComplex μ) M 0 n n

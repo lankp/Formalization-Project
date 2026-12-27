@@ -19,6 +19,10 @@ it is right orthogonal to the class of all objects isomorphic to a shift of `G`.
 * `FourierMukai.WeakApproximability.rightOrthogonal_shiftClosure_singleton_iff`: an
   object `E` is right orthogonal to the shift closure of `G` if and only if every morphism
   `G[n] ⟶ E` is zero.
+
+## References
+
+* [LP26, §2.1.2]
 -/
 
 public section

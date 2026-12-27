@@ -75,6 +75,9 @@ def extendScalarsSquareMap :
   ((extendRestrictScalarsAdj.{u, u, u} d).homEquiv _ _).symm
     (toExtendScalarsSquareMap h d d' w hw ψ)
 
+/-- For a commutative square of rings `S ⟶ T ⟶ T'`, `S ⟶ S' ⟶ T'` and an `S`-linear map `ψ : X ⟶ X'`
+to an `S'`-module, the induced map `T ⊗[S] X ⟶ T' ⊗[S'] X'` sends `t ⊗ x` to `w t ⊗ ψ x`, where `w`
+is the homomorphism `T ⟶ T'`. -/
 @[simp]
 lemma extendScalarsSquareMap_mk (t : T) (x : X) :
     extendScalarsSquareMap h d d' w hw ψ (ExtendScalars.mk d t x) =
@@ -117,6 +120,9 @@ def extendScalarsSquareMapComplex {ι : Type*} {c : ComplexShape ι}
   comm' i j _ := extendScalarsSquareMap_naturality h d d' w hw (κ.f i) (κ.f j) (K.d i j)
     (K'.d i j) (κ.comm i j)
 
+/-- The morphism of complexes `T ⊗[S] K ⟶ T' ⊗[S'] K'` induced by a morphism `κ : K ⟶ K'` over a
+commutative square of rings is in degree `n` the map `T ⊗[S] K_n ⟶ T' ⊗[S'] K'_n` induced by the
+component of `κ`. -/
 @[simp]
 lemma extendScalarsSquareMapComplex_f {ι : Type*} {c : ComplexShape ι}
     {K : HomologicalComplex (ModuleCat.{u} S) c} {K' : HomologicalComplex (ModuleCat.{u} S') c}
@@ -147,6 +153,8 @@ def extendScalarsCompMap :
   extendScalarsSquareMap h e e' (RingHom.id T) (by rw [RingHom.id_comp, he]) ψ ≫
     (restrictScalarsId'App (RingHom.id T) rfl _).hom
 
+/-- For a factorization `S ⟶ S' ⟶ T` of a ring homomorphism and an `S`-linear map `ψ : X ⟶ X'` to an
+`S'`-module, the induced map `T ⊗[S] X ⟶ T ⊗[S'] X'` sends `t ⊗ x` to `t ⊗ ψ x`. -/
 @[simp]
 lemma extendScalarsCompMap_mk (t : T) (x : X) :
     extendScalarsCompMap e e' h he ψ (ExtendScalars.mk e t x) =
@@ -180,6 +188,9 @@ def extendScalarsCompMapComplex {ι : Type*} {c : ComplexShape ι}
   comm' i j _ := extendScalarsCompMap_naturality e e' h he (κ.f i) (κ.f j) (K.d i j) (K'.d i j)
     (κ.comm i j)
 
+/-- The morphism of complexes `T ⊗[S] K ⟶ T ⊗[S'] K'` induced by a morphism `κ : K ⟶ K'` for a
+factorization `S ⟶ S' ⟶ T` of a ring homomorphism is in degree `n` the map
+`T ⊗[S] K_n ⟶ T ⊗[S'] K'_n` induced by the component of `κ`. -/
 @[simp]
 lemma extendScalarsCompMapComplex_f {ι : Type*} {c : ComplexShape ι}
     {K : HomologicalComplex (ModuleCat.{u} S) c} {K' : HomologicalComplex (ModuleCat.{u} S') c}

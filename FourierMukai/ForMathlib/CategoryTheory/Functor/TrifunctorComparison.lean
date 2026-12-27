@@ -87,6 +87,9 @@ def bifunctorComp₂₃Comparison {T : D₁ ⥤ D₂₃ ⥤ D} {T' : D₂ ⥤ D�
     dsimp at h₁ h₂ ⊢
     rw [← reassoc_of% h₁, h₂, Category.assoc]
 
+/-- The components of the comparison `T (L₁ X) (T' (L₂ Y) (L₃ Z)) ⟶ L (t X (t' Y Z))`: the image
+under `T (L₁ X)` of the comparison `c'` at `Y` and `Z`, followed by the comparison `c` at `X` and
+`t' Y Z`. -/
 @[simp]
 lemma bifunctorComp₂₃Comparison_app_app_app {T : D₁ ⥤ D₂₃ ⥤ D} {T' : D₂ ⥤ D₃ ⥤ D₂₃}
     {t : K₁ ⥤ K₂₃ ⥤ K} {t' : K₂ ⥤ K₃ ⥤ K₂₃}
@@ -129,6 +132,9 @@ def bifunctorComp₁₂Comparison {T : D₁₂ ⥤ D₃ ⥤ D} {T' : D₁ ⥤ D�
     rw [← NatTrans.comp_app_assoc, ← map_comp, h₁, map_comp, NatTrans.comp_app_assoc, h₂,
       Category.assoc]
 
+/-- The components of the comparison `T (T' (L₁ X) (L₂ Y)) (L₃ Z) ⟶ L (t (t' X Y) Z)`: the image
+under `T (-) (L₃ Z)` of the comparison `c'` at `X` and `Y`, followed by the comparison `c` at
+`t' X Y` and `Z`. -/
 @[simp]
 lemma bifunctorComp₁₂Comparison_app_app_app {T : D₁₂ ⥤ D₃ ⥤ D} {T' : D₁ ⥤ D₂ ⥤ D₁₂}
     {t : K₁₂ ⥤ K₃ ⥤ K} {t' : K₁ ⥤ K₂ ⥤ K₁₂}

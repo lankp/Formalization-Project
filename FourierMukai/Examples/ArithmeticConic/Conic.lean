@@ -102,6 +102,8 @@ theorem isIso_constants_and_isZero_cohomology_conic_field {L : Type u} [Field L]
 
 /-! ### The fibre over `(5)` -/
 
+/-- The ideal `(5)` of the base ring corresponds to the ideal `(5)` of `ℤ[√-3]` under the
+isomorphism that changes the universe. -/
 theorem span_five_eq_comap : Ideal.span {(5 : BaseRing.{u})} =
     (Ideal.span {(5 : ℤ√(-3))}).comap (ULift.ringEquiv : BaseRing ≃+* ℤ√(-3)) := by
   rw [← RingEquiv.symm_symm (ULift.ringEquiv : BaseRing ≃+* ℤ√(-3)), Ideal.comap_symm,

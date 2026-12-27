@@ -38,6 +38,10 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 The hypotheses are type classes of Mathlib, used at instances in `FourierMukai/Mates/Delta.lean`
 (the derived pullbacks of algebraic spaces).
+
+## References
+
+* [GL26, Lemma 2.13]
 -/
 
 public noncomputable section

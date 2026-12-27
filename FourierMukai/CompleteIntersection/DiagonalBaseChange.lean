@@ -70,6 +70,8 @@ open CochainComplex.DerivedExtensionScalars RingTheory.TorIndependence
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
 
+/-- For a presentation `A → R` of `k`-algebras, the homomorphism `A ⊗[k] A → R ⊗[k] R` sends `a ⊗ b`
+to the tensor product of the images of `a` and `b`. -/
 @[simp]
 lemma extensionTensorMap_tmul (a b : P.Ring) :
     extensionTensorMap P (a ⊗ₜ[k] b) = algebraMap P.Ring R a ⊗ₜ[k] algebraMap P.Ring R b :=
@@ -84,6 +86,8 @@ def extendScalarsDiagonalModuleHom :
   ((ModuleCat.extendRestrictScalarsAdj.{u, u, u} (extensionTensorMap P)).homEquiv _ _).symm
     (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R))
 
+/-- The homomorphism from the extension of scalars to `R ⊗[k] R` of the diagonal bimodule `A` to the
+diagonal bimodule `R` sends `x ⊗ a` to `x` times the image of `a`. -/
 lemma extendScalarsDiagonalModuleHom_mk (x : R ⊗[k] R) (a : diagonalModule k P.Ring) :
     extendScalarsDiagonalModuleHom P (ExtendScalars.mk (extensionTensorMap P) x a) =
       x • (diagonalModuleEquiv k R).symm
@@ -91,6 +95,8 @@ lemma extendScalarsDiagonalModuleHom_mk (x : R ⊗[k] R) (a : diagonalModule k P
   ExtendScalars.homEquiv_symm_mk _ (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R))
     x a
 
+/-- For a presentation `A → R` of `k`-algebras, the homomorphism `A ⊗[k] A → R ⊗[k] R` is
+surjective. -/
 lemma extensionTensorMap_surjective : Function.Surjective (extensionTensorMap P) :=
   TensorProduct.map_surjective P.algebraMap_surjective P.algebraMap_surjective
 

@@ -121,6 +121,8 @@ def projNatPush {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : D B S hS Y) :
     push f ⋙ (tensor Y).flip.obj N ⟶ (tensor X).flip.obj ((pull f).obj N) ⋙ push f :=
   (tensorPullPushData B S hS).projMap f N
 
+/-- The transformation `projNatPush f N` at `E` is the map `Rf_*E ⊗ᴸ N ⟶ Rf_*(E ⊗ᴸ Lf^*N)` of the
+projection formula. -/
 @[simp]
 theorem projNatPush_app {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : D B S hS Y)
     (E : D B S hS X) : (projNatPush f N).app E = smallEtaleProjectionFormulaMap B S hS f E N :=

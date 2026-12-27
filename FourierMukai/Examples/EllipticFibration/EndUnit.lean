@@ -89,9 +89,11 @@ theorem endUnitSection_comp (f g : SheafOfModules.unit R ⟶ SheafOfModules.unit
   Subtype.ext (funext fun X ↦ moduleCatEnd_apply (A := R.obj.obj X) (g.val.app X)
     ((f.val.app X).hom (1 : R.obj.obj X)))
 
+/-- The global section attached to the identity of the unit module is `1`. -/
 theorem endUnitSection_id : endUnitSection R (𝟙 _) = 1 :=
   Subtype.ext (funext fun _ ↦ rfl)
 
+/-- An endomorphism `f` of the unit module is determined by the global section `f(1)`. -/
 theorem endUnitSection_injective : Function.Injective (endUnitSection R) := fun _ _ h ↦
   (SheafOfModules.unit R).unitHomEquiv.injective
     (Subtype.ext (funext fun X ↦ congrFun (congrArg Subtype.val h) X))
@@ -103,6 +105,7 @@ theorem endUnitSection_surjective : Function.Surjective (endUnitSection R) := fu
       ((SheafOfModules.unit R).unitHomEquiv.apply_symm_apply
         ⟨fun j ↦ (a.1 j : R.obj.obj j), fun φ ↦ a.2 φ⟩)) X)⟩
 
+/-- The global section attached to the zero endomorphism of the unit module is `0`. -/
 theorem endUnitSection_zero : endUnitSection R 0 = 0 :=
   Subtype.ext (funext fun _ ↦ rfl)
 
@@ -141,6 +144,8 @@ def GlobalFunctionsIsField : Prop :=
   IsField (Stacks.Cohomology.SiteModules.GlobalSectionRing
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
 
+/-- The property `GlobalFunctionsIsField X` holds if and only if the ring of global sections of the
+structure sheaf on the small étale site of `X` is a field. -/
 theorem globalFunctionsIsField_iff : GlobalFunctionsIsField X ↔
     IsField (Stacks.Cohomology.SiteModules.GlobalSectionRing
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) :=

@@ -102,13 +102,13 @@ theorem RhoData.facts :
       IsProper B S hS (pullback.snd D.c₃.p D.c₂.j).hom ∧
       IsOpenImmersion B S hS D.i.hom ∧
       IsClosed (Set.range (pointsMap B S hS D.c₁.space.1 D.i.hom)) := by
-  have hN₁ := isNoetherian_of_isProper' D.c₁.p hYN D.c₁.isProper_p
-  have hN₂ := isNoetherian_of_isProper' D.c₂.p hXN D.c₂.isProper_p
-  have hN₃ := isNoetherian_of_isProper' D.c₃.p hN₂ D.c₃.isProper_p
+  have hN₁ := BaseChange.isNoetherianSpace_of_isProperHom D.c₁.p hYN D.c₁.isProper_p
+  have hN₂ := BaseChange.isNoetherianSpace_of_isProperHom D.c₂.p hXN D.c₂.isProper_p
+  have hN₃ := BaseChange.isNoetherianSpace_of_isProperHom D.c₃.p hN₂ D.c₃.isProper_p
   have hsq := IsPullback.of_hasPullback D.c₃.p D.c₂.j
   have hp' : IsProper B S hS (pullback.snd D.c₃.p D.c₂.j).hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback hsq D.c₃.isProper_p
-  have hNU := isNoetherian_of_isProper' (pullback.snd D.c₃.p D.c₂.j) hYN hp'
+  have hNU := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd D.c₃.p D.c₂.j) hYN hp'
   have hu' : IsOpenImmersion B S hS (pullback.fst D.c₃.p D.c₂.j).hom :=
     isOpenImmersion_of_isPullback _ _ _ hsq.flip D.c₂.isOpenImmersion_j
   have : Mono (pullback.fst D.c₃.p D.c₂.j).hom := mono_of_isOpenImmersion B S hS _ hu'
@@ -149,7 +149,7 @@ theorem isIso_rho_app_of_dplusQc (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hE : DplusQc X E.obj) :
     IsIso ((rho D hXN hYN).app E) := by
   have hF := D.facts hXN hYN
-  have hp₂ := pQcqs D.c₂ hXN.1 hXN.2.1
+  have hp₂ := D.c₂.isQcqsHom_p hXN.1 hXN.2.1
   have hp₃ : IsQcqsHom D.c₃.p := isQcqsHom_of_qcqs _ hF.2.2.1.1 hF.2.2.1.2.1 hF.2.1.2.1
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)

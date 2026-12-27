@@ -344,8 +344,8 @@ theorem mateEquiv_trans_mateEquiv (adjp : pUpper ⊣ pLower) (adjp' : p'Upper �
   have h := mates_hom_square (H := 𝟭 Z) (K := q'Upper ⋙ p'Lower) adjp adjq
     (matesHomTop (H := qUpper) (F := pUpper) (K := q'Upper) adjp' α)
   rw [conjugateEquiv_comp_eq_matesHom, ← h, Equiv.trans_apply]
-  change mate adjq' adjq (mate adjp adjp' α) = _
-  rw [← mates_hom_square_eq_mate adjq' adjq, ← mates_hom_square_eq_mate adjp adjp']
+  rw [← mate_eq_mateEquiv, ← mate_eq_mateEquiv,
+    ← mates_hom_square_eq_mate adjq' adjq, ← mates_hom_square_eq_mate adjp adjp']
   rfl
 
 end ConjugatesTwice
@@ -424,8 +424,9 @@ theorem isIso_mate_iff_of_isEquivalence (adj : F ⊣ G) (adj' : F' ⊣ G') (α :
   obtain ⟨α₀, rfl⟩ := (mateEquiv adjH adjK).surjective α
   -- Lemma 7.6: the right mate of `α` is the conjugate of `α₀`
   have h : mate adj adj' (mateEquiv adjH adjK α₀) =
-      conjugateEquiv (adjH.comp adj) (adj'.comp adjK) α₀ :=
-    DFunLike.congr_fun (mateEquiv_trans_mateEquiv adjH adjK adj' adj) α₀
+      conjugateEquiv (adjH.comp adj) (adj'.comp adjK) α₀ := by
+    rw [mate_eq_mateEquiv]
+    exact DFunLike.congr_fun (mateEquiv_trans_mateEquiv adjH adjK adj' adj) α₀
   rw [h, isIso_conjugateEquiv_iff, ← mate_eq_mateEquiv, isIso_mate_iff]
 
 end MatesOfIsomorphisms

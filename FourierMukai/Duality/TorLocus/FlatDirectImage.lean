@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatShortExactSequence
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoproductQuasicoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
 
@@ -88,12 +89,11 @@ theorem isPerfect_of_isIso {X Y : AlgebraicSpaces B S hS} (e : X ⟶ Y) [IsIso e
     (isLocallyOfFinitePresentation_of_isEtale B S hS (isEtale_of_isIso B S hS e.hom))
 
 /-- If `F` and `F ⋙ H` preserve the colimit of `K`, which exists, then `H` preserves the colimit of
-`K ⋙ F`. -/
+`K ⋙ F` (AxiomMath's `Stacks.SheafOfModules.FlatShortExact.presComp'`). -/
 theorem preservesColimit_comp_of_preservesColimit {C D E : Type*} [Category C] [Category D]
     [Category E] {I : Type*} [Category I] (K : I ⥤ C) (F : C ⥤ D) (H : D ⥤ E) [HasColimit K]
     [PreservesColimit K F] [PreservesColimit K (F ⋙ H)] : PreservesColimit (K ⋙ F) H :=
-  preservesColimit_of_preserves_colimit_cocone (isColimitOfPreserves F (colimit.isColimit K))
-    (isColimitOfPreserves (F ⋙ H) (colimit.isColimit K))
+  Stacks.SheafOfModules.FlatShortExact.presComp' K F H inferInstance inferInstance
 
 end FourierMukai.Duality
 

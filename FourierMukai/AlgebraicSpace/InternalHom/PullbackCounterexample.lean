@@ -170,6 +170,7 @@ abbrev dualNumberRing : CommRingCat.{u} := CommRingCat.of (DualNumber k)
 def dualNumberReduction : dualNumberRing k ⟶ CommRingCat.of k :=
   CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom
 
+/-- The reduction `A → k` of the dual numbers sends `a + bε` to `a`. -/
 theorem dualNumberReduction_apply (a : DualNumber k) :
     ConcreteCategory.hom (dualNumberReduction k) a = a.fst :=
   rfl
@@ -218,6 +219,8 @@ def dualNumberEps :
     Γ((BigFppfOver.toScheme _ _ hA).obj (baseObject B _ hA), ⊤) :=
   dualNumberRingEquiv k hA DualNumber.eps
 
+/-- The element `dualNumberEps` of the ring of global functions of `Spec A` corresponds to `ε` under
+the isomorphism of this ring with `A`. -/
 theorem dualNumberEps_eq : dualNumberEps k hA = dualNumberRingEquiv k hA DualNumber.eps :=
   rfl
 

@@ -56,6 +56,8 @@ def thetaLift (sq : CommSq p' q' q p) : R.push p ⋙ R.pull q ⟶ R.pull q' ⋙ 
   naturality _ _ φ :=
     ObjectProperty.hom_ext _ ((P.toPullPushData.theta (commSq_hom sq)).naturality φ.hom)
 
+/-- The base-change transformation of a commutative square for the restricted functors has the
+components of the ambient base-change transformation. -/
 @[simp] lemma thetaLift_app_hom (sq : CommSq p' q' q p) (E : (R.prop X.obj).FullSubcategory) :
     ((R.thetaLift sq).app E).hom = (P.toPullPushData.theta (commSq_hom sq)).app E.obj := rfl
 

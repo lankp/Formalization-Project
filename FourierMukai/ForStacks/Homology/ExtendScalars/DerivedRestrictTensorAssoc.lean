@@ -169,6 +169,8 @@ def restrictTensorAssocNatIsoApp (P : CochainComplex (ModuleCat.{u} C₁) ℤ) :
     fun g ↦ NatTrans.ext (funext fun M ↦
       bifunctorComp₂₃_obj_map_app_comp_restrictTensorAssocIso_hom hsq ha hj P g M)
 
+/-- The components of the associativity isomorphism of functors of `Q` and `M`, for a fixed complex
+`P`, are the isomorphisms `P ⊗_B (Q ⊗_C M) ≅ (P ⊗_B Q) ⊗_C M` of complexes. -/
 lemma restrictTensorAssocNatIsoApp_hom_app_app (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
     (Q : CochainComplex (ModuleCat.{u} C₂) ℤ) (M : CochainComplex (ModuleCat.{u} C) ℤ) :
     ((restrictTensorAssocNatIsoApp hsq ha hj P).hom.app Q).app M =
@@ -191,6 +193,9 @@ def derivedRestrictTensorComp₂₃Comparison :=
   Functor.bifunctorComp₂₃Comparison (derivedRestrictTensorComparison a j)
     (derivedRestrictTensorComparison a' j')
 
+/-- For complexes `P`, `Q` and `M`, the canonical morphism from `P ⊗ᴸ_B (Q ⊗ᴸ_C M)` to
+`P ⊗_B (Q ⊗_C M)` is the morphism induced by `Q ⊗ᴸ_C M ⟶ Q ⊗_C M`, followed by the canonical
+morphism for `P` and the complex `Q ⊗_C M`. -/
 lemma derivedRestrictTensorComp₂₃Comparison_app_app_app (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
     (Q : CochainComplex (ModuleCat.{u} C₂) ℤ) (M : CochainComplex (ModuleCat.{u} C) ℤ) :
     (((derivedRestrictTensorComp₂₃Comparison a j a' j').app P).app Q).app M =
@@ -205,6 +210,9 @@ def derivedRestrictTensorComp₁₂Comparison :=
   Functor.bifunctorComp₁₂Comparison (derivedRestrictTensorComparison a'' j'')
     (derivedBimoduleCompComparison e i₁ i₂)
 
+/-- For complexes `P`, `Q` and `M`, the canonical morphism from `(P ⊗ᴸ_B Q) ⊗ᴸ_C M` to
+`(P ⊗_B Q) ⊗_C M` is the morphism induced by `P ⊗ᴸ_B Q ⟶ P ⊗_B Q`, followed by the canonical
+morphism for the complex `P ⊗_B Q` and `M`. -/
 lemma derivedRestrictTensorComp₁₂Comparison_app_app_app (P : CochainComplex (ModuleCat.{u} C₁) ℤ)
     (Q : CochainComplex (ModuleCat.{u} C₂) ℤ) (M : CochainComplex (ModuleCat.{u} C) ℤ) :
     (((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P).app Q).app M =
@@ -284,6 +292,9 @@ private lemma derivedRestrictTensorAssocKFlatIso_diagram {𝒟 : Type*} [Categor
     (α ≪≫ φ ≪≫ β.symm).hom ≫ β.hom = α.hom ≫ φ.hom := by
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
+/-- For K-flat complexes `P`, `Q` and `M` and `a'` flat, the associativity isomorphism of the
+derived tensor products corresponds, under the canonical morphisms to the tensor products of
+complexes, to the associativity isomorphism `P ⊗_B (Q ⊗_C M) ≅ (P ⊗_B Q) ⊗_C M` of complexes. -/
 lemma derivedRestrictTensorAssocKFlatIso_hom_app_comp (ha' : a'.Flat)
     (P : (kFlatComplexes (curriedTensor (ModuleCat.{u} C₁))).FullSubcategory)
     (Q : (kFlatComplexes (curriedTensor (ModuleCat.{u} C₂))).FullSubcategory)

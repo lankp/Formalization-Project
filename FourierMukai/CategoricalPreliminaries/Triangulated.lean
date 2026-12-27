@@ -101,11 +101,14 @@ def comp {F G H : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ] [H.CommShift ℤ]
 
 omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D] in
+/-- The components of the identity trinatural transformation are identities. -/
 @[simp] lemma id_app (F : C ⥤ D) [F.CommShift ℤ] (X : C) :
     (id F).toNatTrans.app X = 𝟙 _ := rfl
 
 omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D] in
+/-- The components of a composite of trinatural transformations are the composites of the
+components. -/
 @[simp] lemma comp_app {F G H : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ] [H.CommShift ℤ]
     (η : Trinatural F G) (θ : Trinatural G H) (X : C) :
     (η.comp θ).toNatTrans.app X = η.toNatTrans.app X ≫ θ.toNatTrans.app X := rfl
@@ -114,6 +117,8 @@ variable (η : Trinatural F G)
 
 omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D] [F.IsTriangulated] [G.IsTriangulated] in
+/-- An object lies in the iso-locus of a trinatural transformation `η` if and only if the component
+of `η` at this object is an isomorphism. -/
 lemma isoLocus_def (X : C) : η.isoLocus X ↔ IsIso (η.toNatTrans.app X) := Iff.rfl
 
 omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]

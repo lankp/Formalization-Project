@@ -38,6 +38,11 @@ The recollement of GL26 Lemma A.4 is used in the order written in the manuscript
 (the manuscript's `i^!`).  Compactness, generation and compactly generated aisles are those of
 `FourierMukai/PreferredEquivalence/Gluing.lean`, for a coproduct universe `w`.
 
+## References
+
+* [GL26, Lemma A.8]
+* [Nee24, Definition 2.9]
+
 ## Tags
 
 recollement, t-structure, gluing

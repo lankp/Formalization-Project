@@ -48,6 +48,7 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U X : AlgebraicSpaces B S hS}
 
+/-- A point of `X` lies in the regular locus if and only if `X` is regular at it. -/
 theorem mem_regularLocus {p : Pts X} : p ∈ regularLocus X ↔ IsRegularAt B S hS X.1 p :=
   Iff.rfl
 

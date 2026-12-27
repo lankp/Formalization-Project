@@ -9,8 +9,8 @@ public import FourierMukai.CategoricalPreliminaries.ClassicalGenerators
 public import FourierMukai.Tags.Attribute
 public import FourierMukai.WeakApproximability.GeneratorChange
 public import FourierMukai.WeakApproximability.GluingConverse
-public import FourierMukai.WeakApproximability.SmallModel
 public import FourierMukai.WeakApproximability.Transport
+public import StacksFrontier.CategoryTheory.Triangulated.ShrinkHomsTriangulated
 
 /-!
 # Gluing weak approximability along a recollement

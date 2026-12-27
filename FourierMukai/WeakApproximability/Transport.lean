@@ -22,8 +22,13 @@ coproduct universe `w` correspond: compactness (`isCompactAb_functor_obj_iff`, i
 `Compactness.lean`), zero detection by the shifts (`isZeroDetecting_functor_obj_iff`), `Coprod.{w}`
 and `envelope.{w}` (`Coprod.map_obj`, `envelope_map_obj`), weak approximability
 (`isWeaklyApproximable_iff_of_equivalence`), and recollements (`Recollement.transport`).  With the
-small model of `FourierMukai/WeakApproximability/SmallModel.lean` this reduces statements about a
-locally `w`-small category to statements about a category with Hom universe `w`.
+model of a locally `w`-small category that has Hom universe `w`
+(AxiomMath's `CategoryTheory.Pretriangulated.exists_triangulatedEquivalence_of_locallySmall`), this
+reduces statements about the first to statements about the second.
+
+## References
+
+* [LP26, §2.1.2, Definition 2.1, Setup 4.1]
 -/
 
 @[expose] public section

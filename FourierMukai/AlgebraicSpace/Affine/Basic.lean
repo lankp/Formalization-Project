@@ -49,6 +49,12 @@ composite of four adjunctions, as AxiomMath's `representedAffineAssociatedAdjunc
 additive and preserving finite colimits; both are proved here.  That it preserves finite limits
 (flatness of the étale structure sheaf over the Zariski one) is AxiomMath's
 `AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated` (Stacks 06Z0).
+
+## References
+
+* [LP26, Corollary 1.2]
+* [Stacks, Tag 03BX]
+* [Stacks, Tag 03DU]
 -/
 
 @[expose] public noncomputable section

@@ -77,8 +77,8 @@ theorem push_of_isOpenImmersion_nonVacuity
         ((push j).obj E).IsLE r := by
   let j : Space.representedSpace T₀ ⟶ Space.representedSpace T₀ := 𝟙 _
   have hj : IsOpenImmersion B S hS j.hom := isOpenImmersion_id (Space.representedSpace T₀)
-  have hjqc : IsQuasiCompact B S hS j.hom := isQuasiCompact_of_isIso' (𝟙 (Space.representedSpace
-    T₀).1)
+  have hjqc : IsQuasiCompact B S hS j.hom :=
+    isQuasiCompact_of_isIso B S hS (𝟙 (Space.representedSpace T₀).1)
   have hX := isQuasiCompact_yoneda_of_compact B S hS T₀ inferInstance
   exact ⟨j, hj, hjqc, hX,
     (push_of_isOpenImmersion j

@@ -93,6 +93,8 @@ variable {R}
 def spectrumPerfectLocus (K : DerivedCategory (ModuleCat.{u} R)) : Set (PrimeSpectrum R) :=
   {p | IsPerfect ((derivedLocalization p.asIdeal).obj K)}
 
+/-- A prime `p` of `R` lies in the perfect locus of `K ∈ D(R)` if and only if the localization `K_p`
+is a perfect complex over `R_p`. -/
 theorem mem_perfectLocus_iff (K : DerivedCategory (ModuleCat.{u} R)) (p : PrimeSpectrum R) :
     p ∈ spectrumPerfectLocus K ↔ IsPerfect ((derivedLocalization p.asIdeal).obj K) :=
   Iff.rfl

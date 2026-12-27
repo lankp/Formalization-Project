@@ -30,6 +30,11 @@ morphisms in `Type (u + 1)` and direct sums indexed by `Type u` only.
   may have different Hom universes.
 * `FourierMukai.WeakApproximability.isCompactAb_functor_obj_iff`: invariance under additive
   equivalences.
+
+## References
+
+* [LP26, §2.1.2]
+* [Stacks, Tag 07LS]
 -/
 
 @[expose] public section
@@ -89,6 +94,8 @@ lemma bijective_of_comm {A B A' B' : Type*} [AddCommMonoid A] [AddCommMonoid B]
   rw [hg]
   exact β.symm.bijective.comp (hf.comp α.bijective)
 
+/-- The isomorphism of direct sums given by a family of isomorphisms $\varphi_i$ sends an element
+`y` of the summand `i` to $\varphi_i(y)$ in the summand `i`. -/
 lemma mapRange_addEquiv_of {ι : Type*} [DecidableEq ι] {β γ : ι → Type*}
     [∀ i, AddCommMonoid (β i)] [∀ i, AddCommMonoid (γ i)] (φ : ∀ i, β i ≃+ γ i) (i : ι)
     (y : β i) :

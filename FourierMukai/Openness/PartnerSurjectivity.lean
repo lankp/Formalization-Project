@@ -110,9 +110,11 @@ def ffLocus (equiv : Bool) (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
   {p | ∃ x : Representative S', x.Represents p ∧
     FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)}
 
+/-- For the value `false` of the parameter, `ffLocus` is the locus `fm(K)` of full faithfulness. -/
 theorem ffLocus_false (K : D B S hS (pullback f₁ f₂)) :
     ffLocus f₁ f₂ false K = fmLocus f₁ f₂ K := rfl
 
+/-- For the value `true` of the parameter, `ffLocus` is the locus `FM(K)` of equivalences. -/
 theorem ffLocus_true (K : D B S hS (pullback f₁ f₂)) :
     ffLocus f₁ f₂ true K = FMLocus f₁ f₂ K := rfl
 

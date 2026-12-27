@@ -49,6 +49,7 @@ def mulLeftHom (A : Type u) {R : Type u} [CommRing A] [CommRing R] [Algebra A R]
     ModuleCat.of A R ⟶ ModuleCat.of A R :=
   ModuleCat.ofHom (LinearMap.mulLeft A r)
 
+/-- The endomorphism `mulLeftHom A r` of the `A`-module `R` sends `x` to `r * x`. -/
 @[simp]
 lemma mulLeftHom_apply (A : Type u) {R : Type u} [CommRing A] [CommRing R] [Algebra A R]
     (r x : R) : mulLeftHom A r x = r * x :=

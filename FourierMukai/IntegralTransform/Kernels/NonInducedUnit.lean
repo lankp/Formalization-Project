@@ -237,10 +237,18 @@ def transformHomAdjunction : Bicategory.Adjunction (transformHom (preservesDbCoh
     (transformHom (preservesDbCoh_diagSum hf (-1))) :=
   Bicategorical.twist (transformHomBaseAdjunction hf) (transformHomAut hf ζ)
 
+/-- For a proper morphism `f : Y ⟶ Z` and a natural transformation `ζ : 𝟭 ⟶ ⟦1⟧` on `D^b_coh(Y)`
+that commutes with the shifts, the natural transformation underlying the unit of the adjunction
+`transformHomAdjunction hf ζ` in the 2-category of triangulated categories is the unit of the
+adjunction of functors `diagSumAdjunction hf ζ`. -/
 theorem transformHomAdjunction_unit_τ :
     (transformHomAdjunction hf ζ).unit.τ = (diagSumAdjunction hf ζ).unit :=
   rfl
 
+/-- For a proper morphism `f : Y ⟶ Z` and a natural transformation `ζ : 𝟭 ⟶ ⟦1⟧` on `D^b_coh(Y)`
+that commutes with the shifts, the natural transformation underlying the counit of the adjunction
+`transformHomAdjunction hf ζ` in the 2-category of triangulated categories is the counit of the
+adjunction of functors `diagSumAdjunction hf ζ`. -/
 theorem transformHomAdjunction_counit_τ :
     (transformHomAdjunction hf ζ).counit.τ = (diagSumAdjunction hf ζ).counit :=
   rfl

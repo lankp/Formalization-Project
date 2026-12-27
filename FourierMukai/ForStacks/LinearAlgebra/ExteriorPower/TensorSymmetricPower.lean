@@ -82,6 +82,8 @@ def tensorToTensorSymmetric :
     ExteriorAlgebra R (M ⊗[R] N) →ₐ[R] ExteriorAlgebra R M ⊗[R] SymmetricAlgebra R N :=
   lift R ⟨TensorProduct.map (ι R) (SymmetricAlgebra.ι R N), by exact tensorMap_mul_self⟩
 
+/-- The homomorphism of algebras `⋀(M ⊗ N) → ⋀ M ⊗ Sym N` restricts on `M ⊗ N` to the tensor product
+of the inclusions of `M` in `⋀ M` and of `N` in `Sym N`. -/
 @[simp]
 theorem tensorToTensorSymmetric_ι (x : M ⊗[R] N) :
     tensorToTensorSymmetric R M N (ι R x) =

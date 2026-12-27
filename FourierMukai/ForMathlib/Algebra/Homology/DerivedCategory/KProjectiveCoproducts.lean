@@ -52,6 +52,8 @@ chosen coproducts of the terms of the `K i`. -/
 noncomputable def coproductCocone : Cocone (Discrete.functor K) :=
   HomologicalComplex.coconeOfHasColimitEval (Discrete.functor K)
 
+/-- In degree `n` the inclusion of $K_i$ in the degreewise coproduct of the complexes $K_i$ is the
+inclusion of $K_i^n$ in the coproduct of the terms of degree `n`. -/
 lemma coproductCocone_ι_app_f (i : Discrete ι) (n : ℤ) :
     ((coproductCocone K).ι.app i).f n =
       colimit.ι (Discrete.functor K ⋙ HomologicalComplex.eval C (.up ℤ) n) i :=
@@ -85,6 +87,8 @@ noncomputable def coproductHom {L : CochainComplex C ℤ}
 variable {L : CochainComplex C ℤ} {f : (CochainComplex.coproductCocone K).pt ⟶ L}
   {h : ∀ i : ι, Homotopy ((CochainComplex.coproductCocone K).ι.app ⟨i⟩ ≫ f) 0}
 
+/-- The restriction to $K_i^n$ of the map $\coprod_iK_i^n\to L^m$ assembled from homotopies $h_i$ is
+the component $K_i^n\to L^m$ of $h_i$. -/
 lemma ι_f_comp_coproductHom (i : Discrete ι) (n m : ℤ) :
     ((CochainComplex.coproductCocone K).ι.app i).f n ≫ coproductHom K f h n m =
       (h i.as).hom n m :=
@@ -96,12 +100,13 @@ private lemma ι_coproductHom (i : Discrete ι) :
   funext n m
   exact ι_f_comp_coproductHom K i n m
 
+/-- The map $\coprod_iK_i^n\to L^m$ assembled from homotopies $h_i$ is zero unless $m+1=n$. -/
 lemma coproductHom_eq_zero (n m : ℤ) (hnm : ¬ (ComplexShape.up ℤ).Rel m n) :
     coproductHom K f h n m = 0 := by
   refine CochainComplex.coproductCocone_X_hom_ext fun i ↦ ?_
   rw [ι_f_comp_coproductHom, (h i.as).zero n m hnm, comp_zero]
 
-lemma coproductHom_comm (n : ℤ) :
+private lemma coproductHom_comm (n : ℤ) :
     f.f n = dNext n (coproductHom K f h) + prevD n (coproductHom K f h) := by
   refine CochainComplex.coproductCocone_X_hom_ext fun i ↦ ?_
   rw [Preadditive.comp_add, ← dNext_comp_left, ← prevD_comp_left,
@@ -144,11 +149,15 @@ noncomputable def coproductCofan :
     (fun i ↦ (HomotopyCategory.quotient C (.up ℤ)).map
       ((CochainComplex.coproductCocone K).ι.app ⟨i⟩))
 
+/-- The vertex of the coproduct cofan in the homotopy category is the image of the degreewise
+coproduct of the complexes $K_i$. -/
 lemma coproductCofan_pt :
     (coproductCofan K).pt =
       (HomotopyCategory.quotient C (.up ℤ)).obj (CochainComplex.coproductCocone K).pt :=
   rfl
 
+/-- The inclusions of the coproduct cofan in the homotopy category are the homotopy classes of the
+inclusions $K_i\to\coprod_iK_i$ of complexes. -/
 lemma coproductCofan_inj (i : ι) :
     (coproductCofan K).inj i =
       (HomotopyCategory.quotient C (.up ℤ)).map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) :=
@@ -162,6 +171,9 @@ noncomputable def coproductDescHom
   (CochainComplex.isColimitCoproductCocone K).desc
     (Cofan.mk t.pt.as (fun i ↦ (t.inj i).out))
 
+/-- For a cofan `t` on the complexes $K_i$ in the homotopy category, the composite of the inclusion
+of $K_i$ with the chosen morphism of complexes from the degreewise coproduct is the chosen
+representative of the leg $t_i$. -/
 @[simp]
 lemma coproductDescHom_fac
     (t : Cofan (fun i ↦ (HomotopyCategory.quotient C (.up ℤ)).obj (K i))) (i : ι) :
@@ -174,6 +186,8 @@ noncomputable def coproductDesc
     (coproductCofan K).pt ⟶ t.pt :=
   (HomotopyCategory.quotient C (.up ℤ)).map (coproductDescHom K t)
 
+/-- The morphism from the degreewise coproduct to the vertex of a cofan `t` in the homotopy category
+restricts to the leg $t_i$ on each $K_i$. -/
 lemma coproductDesc_fac
     (t : Cofan (fun i ↦ (HomotopyCategory.quotient C (.up ℤ)).obj (K i))) (i : ι) :
     (coproductCofan K).inj i ≫ coproductDesc K t = t.inj i := by
@@ -222,6 +236,8 @@ noncomputable def homOfHomotopyHom (K L : CochainComplex C ℤ)
   (DerivedCategory.quotientCompQhIso C).inv.app K ≫
     DerivedCategory.Qh.map f ≫ (DerivedCategory.quotientCompQhIso C).hom.app L
 
+/-- The morphism of the derived category given by the homotopy class of a morphism `f` of complexes
+is the image of `f` in the derived category. -/
 @[simp]
 lemma homOfHomotopyHom_quotient_map {K L : CochainComplex C ℤ} (f : K ⟶ L) :
     homOfHomotopyHom K L ((HomotopyCategory.quotient C (.up ℤ)).map f) =
@@ -230,6 +246,8 @@ lemma homOfHomotopyHom_quotient_map {K L : CochainComplex C ℤ} (f : K ⟶ L) :
     ← DerivedCategory.quotientCompQhIso_inv_naturality, Category.assoc]
   simp
 
+/-- The passage from morphisms of the homotopy category to morphisms of the derived category is
+compatible with composition. -/
 @[simp]
 lemma homOfHomotopyHom_comp {K L M : CochainComplex C ℤ}
     (f : (HomotopyCategory.quotient C (.up ℤ)).obj K ⟶
@@ -251,6 +269,8 @@ noncomputable def homEquivOfIsKProjective (K L : CochainComplex C ℤ)
   (Iso.homCongr ((DerivedCategory.quotientCompQhIso C).app K)
     ((DerivedCategory.quotientCompQhIso C).app L))
 
+/-- For a K-projective complex `K`, the bijection from the homotopy classes of morphisms $K\to L$ to
+the morphisms of the derived category sends a class to the morphism it induces. -/
 @[simp]
 lemma homEquivOfIsKProjective_apply (K L : CochainComplex C ℤ) [K.IsKProjective]
     (f : (HomotopyCategory.quotient C (.up ℤ)).obj K ⟶
@@ -266,11 +286,15 @@ noncomputable def coproductCofan :
     (fun i ↦ DerivedCategory.Q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩))
 
 omit [∀ i, (K i).IsKProjective] in
+/-- The vertex of the coproduct cofan in the derived category is the image of the degreewise
+coproduct of the complexes $K_i$. -/
 lemma coproductCofan_pt :
     (coproductCofan K).pt = DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt :=
   rfl
 
 omit [∀ i, (K i).IsKProjective] in
+/-- The inclusions of the coproduct cofan in the derived category are the images of the inclusions
+$K_i\to\coprod_iK_i$ of complexes. -/
 lemma coproductCofan_inj (i : ι) :
     (coproductCofan K).inj i =
       DerivedCategory.Q.map ((CochainComplex.coproductCocone K).ι.app ⟨i⟩) :=
@@ -293,6 +317,8 @@ noncomputable def coproductDesc
       ((HomotopyCategory.isColimitCoproductCofan K).desc (homotopyCofan K t)) ≫
     (DerivedCategory.Q.objObjPreimageIso t.pt).hom
 
+/-- For K-projective complexes $K_i$, the morphism from the degreewise coproduct to the vertex of a
+cofan `t` in the derived category restricts to the leg $t_i$ on each $K_i$. -/
 lemma coproductDesc_fac
     (t : Cofan (fun i ↦ DerivedCategory.Q.obj (K i))) (i : ι) :
     (coproductCofan K).inj i ≫ coproductDesc K t = t.inj i := by

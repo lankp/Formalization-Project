@@ -296,7 +296,6 @@ import FourierMukai.WeakApproximability.PLift
 import FourierMukai.WeakApproximability.PreferredClassTransport
 import FourierMukai.WeakApproximability.Recollement
 import FourierMukai.WeakApproximability.Shift
-import FourierMukai.WeakApproximability.SmallModel
 import FourierMukai.WeakApproximability.TStructureEquivalence
 import FourierMukai.WeakApproximability.TStructureExt
 import FourierMukai.WeakApproximability.Transport

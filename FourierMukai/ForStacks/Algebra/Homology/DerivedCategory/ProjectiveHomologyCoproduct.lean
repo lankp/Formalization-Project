@@ -65,7 +65,7 @@ theorem nonempty_sigma_homology_iso (E : DerivedCategory A)
     refine (isIso_iff _ _).2 fun q ↦ ?_
     have := Stacks.Duality.preservesColimitsOfShape_derivedHomologyFunctor A (J := ULift.{v} ℤ) q
     exact isIso_map_sigmaDesc_of_isZero _ _ ⟨q⟩
-      (fun j hj ↦ isZero_homology_singleFunctor_obj _ fun h ↦ hj (ULift.ext h)) s (hs ⟨q⟩)
+      (fun j hj ↦ isZero_homology_singleFunctor_obj_of_ne _ fun h ↦ hj (ULift.ext h)) s (hs ⟨q⟩)
   exact ⟨asIso (Limits.Sigma.desc s)⟩
 
 end Grothendieck

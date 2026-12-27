@@ -61,6 +61,8 @@ noncomputable def adjoinStage : ℕ → A.Under
   | 0 => Under.refl A
   | k + 1 => (adjoinStage k).adjoin (z k)
 
+/-- The stage $A\langle x_0,\dots,x_{k-1}\rangle$ is the algebra obtained by adjoining the variables
+for the finite sequence $z_0,\dots,z_{k-1}$. -/
 theorem adjoinStage_eq (k : ℕ) : adjoinStage z k = A.adjoinCycles ((List.range k).map z) := by
   induction k with
   | zero => rfl
@@ -72,6 +74,8 @@ theorem adjoinStage_eq (k : ℕ) : adjoinStage z k = A.adjoinCycles ((List.range
 noncomputable def adjoinStageStep (k : ℕ) : (adjoinStage z k).algebra.Under :=
   (adjoinStage z k).algebra.adjoinCycle ((adjoinStage z k).mapCycle (z k))
 
+/-- The stage $k+1$ is the algebra obtained from the stage `k` by adjoining the variable killing the
+image of $z_k$, regarded as an algebra over `A`. -/
 theorem adjoinStage_succ (k : ℕ) :
     adjoinStage z (k + 1) = (adjoinStage z k).comp (adjoinStageStep z k) :=
   rfl
@@ -81,16 +85,20 @@ noncomputable def adjoinStageMap (k : ℕ) :
     (adjoinStage z k).algebra.carrier →ₐ[R] (adjoinStage z (k + 1)).algebra.carrier :=
   (adjoinStageStep z k).hom
 
+/-- The inclusion of a stage in the next one preserves the degree. -/
 theorem adjoinStageMap_mem_grade (k m : ℕ) (x : (adjoinStage z k).algebra.carrier)
     (hx : x ∈ (adjoinStage z k).algebra.grade m) :
     adjoinStageMap z k x ∈ (adjoinStage z (k + 1)).algebra.grade m :=
   (adjoinStageStep z k).map_grade hx
 
+/-- The inclusion of a stage in the next one commutes with the differentials. -/
 theorem differential_adjoinStageMap (k : ℕ) (x : (adjoinStage z k).algebra.carrier) :
     (adjoinStage z (k + 1)).algebra.differential (adjoinStageMap z k x) =
       adjoinStageMap z k ((adjoinStage z k).algebra.differential x) :=
   (adjoinStageStep z k).comm x
 
+/-- The inclusion of the stage `k` in the stage $k+1$ is compatible with the maps from `A` to the
+two stages. -/
 theorem adjoinStageMap_hom (k : ℕ) (a : A.carrier) :
     adjoinStageMap z k ((adjoinStage z k).hom a) = (adjoinStage z (k + 1)).hom a :=
   rfl
@@ -103,6 +111,8 @@ noncomputable def adjoinStageInclusion (k : ℕ) :
       (colimit (adjoinStageMap_mem_grade z) (differential_adjoinStageMap z)).carrier :=
   colimitInclusion (fun k ↦ (adjoinStage z k).algebra) (adjoinStageMap z) k
 
+/-- The maps from the stages to the colimit are compatible with the inclusion of a stage in the next
+one. -/
 theorem adjoinStageInclusion_adjoinStageMap (k : ℕ) (x : (adjoinStage z k).algebra.carrier) :
     adjoinStageInclusion z (k + 1) (adjoinStageMap z k x) = adjoinStageInclusion z k x :=
   colimitInclusion_step _ (adjoinStageMap z) k x
@@ -116,6 +126,8 @@ noncomputable def adjoinSequence : A.Under where
   map_grade ha := colimitInclusion_mem_grade (adjoinStageMap_mem_grade z) ha
   comm a := colimitDifferential_inclusion (differential_adjoinStageMap z) 0 a
 
+/-- The map from `A` to a stage followed by the map to the colimit is the map from `A` to
+$A\langle X\mid\partial(X)=z\rangle$. -/
 theorem adjoinStageInclusion_hom (k : ℕ) (a : A.carrier) :
     adjoinStageInclusion z k ((adjoinStage z k).hom a) = (adjoinSequence z).hom a := by
   induction k with
@@ -133,12 +145,15 @@ noncomputable def stageHomologyMap {k m : ℕ} (h : k ≤ m) (n : ℕ) :
     fun y hy ↦ ⟨_, chainMap_mem_grade (adjoinStageMap_mem_grade z) h hy,
       differential_chainMap (differential_adjoinStageMap z) h y⟩
 
+/-- The map on homology from a stage to itself is the identity. -/
 theorem stageHomologyMap_self (k n : ℕ) (y : (adjoinStage z k).algebra.homology n) :
     stageHomologyMap z le_rfl n y = y := by
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   refine congrArg Submodule.Quotient.mk (gradeCycles.ext ?_)
   exact DFunLike.congr_fun (chainMap_self _ (adjoinStageMap z) k) _
 
+/-- For $k\le m$, the map on homology from the stage `k` to the stage $m+1$ is the map to the stage
+`m` followed by the map from the stage `m` to the next one. -/
 theorem stageHomologyMap_succ {k m : ℕ} (h : k ≤ m) (n : ℕ)
     (y : (adjoinStage z k).algebra.homology n) :
     stageHomologyMap z (h.trans m.le_succ) n y =
@@ -147,6 +162,8 @@ theorem stageHomologyMap_succ {k m : ℕ} (h : k ≤ m) (n : ℕ)
   refine congrArg Submodule.Quotient.mk (gradeCycles.ext ?_)
   exact DFunLike.congr_fun (chainMap_succ _ (adjoinStageMap z) h) _
 
+/-- For $k\le m$, the inclusion of the stage `k` in the stage `m` is compatible with the maps from
+`A` to the two stages. -/
 theorem chainMap_adjoinStage_hom {k m : ℕ} (h : k ≤ m) (a : A.carrier) :
     chainMap (fun k ↦ (adjoinStage z k).algebra) (adjoinStageMap z) k m h
       ((adjoinStage z k).hom a) = (adjoinStage z m).hom a := by

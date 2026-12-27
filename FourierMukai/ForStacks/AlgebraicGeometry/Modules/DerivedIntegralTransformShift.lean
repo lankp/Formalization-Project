@@ -55,6 +55,8 @@ instance instCommShiftDerivedKernelTransform (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X
   inferInstanceAs ((derivedPullback p₂ ⋙ (derivedTensor Y).obj K ⋙
     derivedPushforward p₁).CommShift ℤ)
 
+/-- The value at `N` of the integral transform with kernel `K` is the value at `(N, K)` of the
+bifunctor $(N, K) \mapsto \mathbf R(p_1)_*(K \otimes^{\mathbf L} \mathbf L(p_2)^* N)$. -/
 lemma derivedKernelTransform_obj (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) (K : DerivedCategory (Sheaves Y))
     (N : DerivedCategory (Sheaves X₂)) :
     (derivedKernelTransform p₁ p₂ K).obj N = ((derivedIntegralTransform p₁ p₂).obj N).obj K :=

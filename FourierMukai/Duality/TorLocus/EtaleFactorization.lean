@@ -109,10 +109,10 @@ theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqs
   have hY₁N := isNoetherian_of_isPullback_of_isEtale sqv hθ hTN hZN hYN
   have hfp : Space.IsProper B S hS f.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
-  have hWN := isNoetherian_of_isProper' f hYN hfp
-  have hW₁N := isNoetherian_of_isProper' (i ≫ p) hY₁N
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN hfp
+  have hW₁N := BaseChange.isNoetherianSpace_of_isProperHom (i ≫ p) hY₁N
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sqf hfp)
-  have hX₁N := isNoetherian_of_isProper' (j ≫ q) hTN
+  have hX₁N := BaseChange.isNoetherianSpace_of_isProperHom (j ≫ q) hTN
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sqθ hgp)
   have hθY : Space.IsFlat B S hS θY.hom :=
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sqv (isFlat_of_isEtale B S hS hθ)

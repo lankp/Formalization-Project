@@ -66,6 +66,11 @@ Everything is proved from Mathlib and `FourierMukai/CategoricalPreliminaries/Mat
   pasting is the pasting of the right mates) is Mathlib's `mateEquiv_hcomp`, `mateEquiv_vcomp`,
   `conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp`, which the proofs of
   Lemma 7.17 use.
+
+## References
+
+* [GL26, §7.2: Lemma 7.12, Lemma-Definition 7.13, Definition 7.14, Lemma-Definition 7.15, Lemma
+  7.17, Remark 7.23 (1)]
 -/
 
 @[expose] public section
@@ -417,6 +422,8 @@ def pushComp' {X Y Z : S} (a : X ⟶ Y) (b : Y ⟶ Z) (ab : X ⟶ Z) (w : a ≫ 
     P.push ab ≅ P.push a ⋙ P.push b :=
   eqToIso (by rw [w]) ≪≫ P.pushComp a b
 
+/-- For the composite `a ≫ b` itself, the isomorphism `pushComp'` is the composition isomorphism
+`pushComp`. -/
 @[simp]
 lemma pushComp'_rfl {X Y Z : S} (a : X ⟶ Y) (b : Y ⟶ Z) :
     P.pushComp' a b (a ≫ b) rfl = P.pushComp a b := by
@@ -608,6 +615,7 @@ instance constPullPushData_isIso_theta {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶
     rw [Adjunction.id_counit]; infer_instance
   have : IsIso ((constPullPushData S C).adj p').unit := hu
   have : IsIso ((constPullPushData S C).adj p).counit := hc
+  rw [PullPushData.theta_eq_mateEquiv, ← mate_eq_mateEquiv]
   exact isIso_mate ((constPullPushData S C).adj p) ((constPullPushData S C).adj p')
     ((constPullPushData S C).lam sq).hom
 

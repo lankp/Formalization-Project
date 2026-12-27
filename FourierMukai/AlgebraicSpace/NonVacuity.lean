@@ -30,6 +30,13 @@ Stacks 08G5 / 08FT (the zero complex is strictly perfect and the zero map to the
 zero complex is an isomorphism).  The proof that a zero module is coherent in the sense of Stacks
 03DL(8) is AxiomMath's `SheafOfModules.IsCoherentOnSite.of_isZero`
 (`StacksFrontier/AlgebraicGeometry/Spaces/CoherentModules.lean`), reproduced here.
+
+## References
+
+* [GL26, Definition 4.1]
+* [GL26, Definition 5.1]
+* [Stacks, Tag 08FT]
+* [Stacks, Tag 08G5]
 -/
 
 public noncomputable section
@@ -120,9 +127,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {X Y : AlgebraicSpaces B S hS}
 
+/-- A zero object of `D(𝒪_X)` lies in `D^-_qc(X)`. -/
 theorem DminusQc_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusQc X E :=
   ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, Dqc_of_isZero hE⟩
 
+/-- A zero object of `D(𝒪_X)` lies in `D^-_coh(X)`. -/
 theorem DminusCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusCoh X E :=
   ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, fun n ↦
     ⟨SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n),

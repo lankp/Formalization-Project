@@ -84,6 +84,8 @@ def upperEntry (bG : BinaryBicone G₁ G₂) (ν : G₂ ⟶ G₁) : bG.pt ⟶ bG
   bG.snd ≫ ν ≫ bG.inl
 
 omit [Preadditive D] in
+/-- The composite of two endomorphisms of the direct sum of `G₁` and `G₂` whose only nonzero entry
+is a morphism `G₂ ⟶ G₁` is zero. -/
 theorem upperEntry_comp_upperEntry (ν ν' : G₂ ⟶ G₁) :
     upperEntry bG ν ≫ upperEntry bG ν' = 0 := by
   simp [upperEntry]
@@ -228,8 +230,8 @@ theorem shiftMate_app (ζ : 𝟭 C ⟶ shiftFunctor C (1 : ℤ)) (X : C) :
     (shiftMate ζ).app X = ζ.app (X⟦(-1 : ℤ)⟧) ≫
       (shiftFunctorCompIsoId C (-1 : ℤ) 1 (by simp)).hom.app X :=
   (mateOfUnit_app (shiftAdjunction C 1 (-1) (by simp)) (ζ ≫ (Functor.rightUnitor _).inv) X).trans
-    (congr_arg (· ≫ (shiftFunctorCompIsoId C (-1 : ℤ) 1 (by simp)).hom.app X)
-      (Category.comp_id (ζ.app (X⟦(-1 : ℤ)⟧))))
+    (congr_arg₂ (· ≫ ·) (Category.comp_id (ζ.app (X⟦(-1 : ℤ)⟧)))
+      (shiftAdjunction_counit_app C 1 (-1) (by simp) X))
 
 variable {bF : BinaryBicone (𝟭 C) (shiftFunctor C (1 : ℤ))}
   {bG : BinaryBicone (𝟭 C) (shiftFunctor C (-1 : ℤ))}
@@ -255,7 +257,8 @@ theorem twistedShiftSum_counit_components (hF : bF.IsBilimit) (hG : bG.IsBilimit
         (shiftFunctorCompIsoId C (-1 : ℤ) 1 (by simp)).hom.app X := by
   obtain ⟨h₁, h₂, h₃, h₄⟩ := twistedSum_counit_components CategoryTheory.Adjunction.id
     (shiftAdjunction C 1 (-1) (by simp)) hF hG (ζ ≫ (Functor.rightUnitor _).inv) X
-  exact ⟨h₁, h₂.trans (congr_arg Neg.neg ((Category.comp_id _).trans (shiftMate_app ζ X))), h₃, h₄⟩
+  exact ⟨h₁, h₂.trans (congr_arg Neg.neg ((Category.comp_id _).trans (shiftMate_app ζ X))), h₃,
+    h₄.trans (shiftAdjunction_counit_app C 1 (-1) (by simp) X)⟩
 
 /-- The second component of the counit, as a transformation `[-1] ⟶ 𝟭`. -/
 theorem inr_comp_twistedShiftSum_counit (hF : bF.IsBilimit) (hG : bG.IsBilimit)

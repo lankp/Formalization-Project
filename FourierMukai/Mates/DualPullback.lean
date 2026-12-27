@@ -101,18 +101,18 @@ theorem pullDualHom_evaluation (f : Y ⟶ X) (E : D B S hS X) :
     rw [pullMonoidal_δ] at hδ
     exact ((Iso.eq_inv_comp ((smallEtaleDerivedPullbackTensorIso f).app (dual E, E))).2 hδ).trans
       (Category.comp_id _)
-  rw [hμ, ← Reflexivity.pullTensor_inv]
+  rw [hμ, ← AlgebraicSpace.pullTensorIso_inv]
   let e : (pull f).obj (structureObj X) ⟶ 𝟙_ (D B S hS Y) := η (pull f)
   have h₀ : ((tensor Y).map (sheafHomPullbackMap f E (structureObj X))).app ((pull f).obj E) ≫
       Reflexivity.evalMap ((pull f).obj E) ((pull f).obj (structureObj X)) =
-      (Reflexivity.pullTensor f (sheafHomObj E (structureObj X)) E).inv ≫
+      (AlgebraicSpace.pullTensorIso f (sheafHomObj E (structureObj X)) E).inv ≫
         (pull f).map (Reflexivity.evalMap E (structureObj X)) :=
     (Reflexivity.homEquiv_symm_eq _).symm.trans
       (Reflexivity.transpose_sheafHomPullbackMap f E (structureObj X))
   have h₁ : ((tensor Y).map (sheafHomPullbackMap f E (structureObj X) ≫
       ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj E))).map e)).app ((pull f).obj E) ≫
         Reflexivity.evalMap ((pull f).obj E) (𝟙_ (D B S hS Y)) =
-      (Reflexivity.pullTensor f (sheafHomObj E (structureObj X)) E).inv ≫
+      (AlgebraicSpace.pullTensorIso f (sheafHomObj E (structureObj X)) E).inv ≫
         (pull f).map (Reflexivity.evalMap E (structureObj X)) ≫ e := by
     rw [Functor.map_comp, NatTrans.comp_app, Category.assoc,
       Reflexivity.map_sheafHom_map_comp_evalMap, reassoc_of% h₀]

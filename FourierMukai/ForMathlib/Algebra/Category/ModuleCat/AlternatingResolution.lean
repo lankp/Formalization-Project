@@ -45,6 +45,7 @@ variable {S : Type u} [CommRing S] {a b : S}
 def mulEnd (a : S) : ModuleCat.of S S ⟶ ModuleCat.of S S :=
   ModuleCat.ofHom (LinearMap.mulLeft S a)
 
+/-- If `a * b = 0`, the multiplications by `a` and by `b` on the module `S` compose to zero. -/
 lemma mulEnd_comp (hab : a * b = 0) : mulEnd a ≫ mulEnd b = 0 :=
   ModuleCat.hom_ext (LinearMap.ext fun x ↦ by
     change b * (a * x) = 0
@@ -66,14 +67,19 @@ def alternatingComplex (hab : a * b = 0) : ChainComplex (ModuleCat.{u} S) ℕ :=
     (mulEnd_comp ((mul_comm b a).trans hab)) (mulEnd_comp hab)
     fun _ _ ↦ ComplexShape.down_nat_odd_add
 
+/-- The differential of the alternating complex from degree `n + 1` to degree `n` is the
+multiplication by `a` if `n` is even. -/
 lemma alternatingComplex_d_even (hab : a * b = 0) {n : ℕ} (hn : Even n) :
     (alternatingComplex hab).d (n + 1) n = mulEnd a :=
   (dite_eq_left rfl).trans (dite_eq_right (Nat.not_even_iff_odd.2 hn.add_one))
 
+/-- The differential of the alternating complex from degree `n + 1` to degree `n` is the
+multiplication by `b` if `n` is odd. -/
 lemma alternatingComplex_d_odd (hab : a * b = 0) {n : ℕ} (hn : Odd n) :
     (alternatingComplex hab).d (n + 1) n = mulEnd b :=
   (dite_eq_left rfl).trans (dite_eq_left hn.add_one)
 
+/-- The multiplication by `a` on the module `S` followed by the projection to `S / (a)` is zero. -/
 lemma mulEnd_comp_mkQ (a : S) : mulEnd a ≫ ModuleCat.ofHom (Ideal.span {a}).mkQ = 0 :=
   ModuleCat.hom_ext (LinearMap.ext fun x ↦ (Submodule.Quotient.mk_eq_zero _).2
     (Ideal.mul_mem_right x _ (Ideal.mem_span_singleton_self a)))
@@ -94,10 +100,15 @@ def alternatingComplexπ (hab : a * b = 0) : alternatingComplex hab ⟶
     (congrArg (· ≫ ModuleCat.ofHom (Ideal.span {a}).mkQ)
       (alternatingComplex_d_even hab Even.zero)).trans (mulEnd_comp_mkQ a)⟩
 
+/-- The augmentation of the alternating complex is, in degree `0`, the projection from `S` to
+`S / (a)`. -/
 lemma alternatingComplexπ_f_zero (hab : a * b = 0) :
     (alternatingComplexπ hab).f 0 = ModuleCat.ofHom (Ideal.span {a}).mkQ :=
   ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
 
+/-- If `a * b = 0`, every element annihilated by `a` is a multiple of `b` and every element
+annihilated by `b` is a multiple of `a`, then the augmentation from the alternating complex to
+`S / (a)` is a quasi-isomorphism. -/
 lemma quasiIso_alternatingComplexπ (hab : a * b = 0) (ha : ∀ x, a * x = 0 → x ∈ Ideal.span {b})
     (hb : ∀ x, b * x = 0 → x ∈ Ideal.span {a}) : QuasiIso (alternatingComplexπ hab) where
   quasiIsoAt n := by
@@ -131,6 +142,9 @@ def alternatingResolution (hab : a * b = 0) (ha : ∀ x, a * x = 0 → x ∈ Ide
   π := alternatingComplexπ hab
   quasiIso := quasiIso_alternatingComplexπ hab ha hb
 
+/-- If `S` is a local ring and `a` is not a unit, the image of the multiplication by `a` on the
+module `S` is contained in the maximal ideal, written as the product of that ideal with the module
+`S`. -/
 lemma range_mulEnd_le [IsLocalRing S] (ha : ¬ IsUnit a) :
     LinearMap.range (mulEnd a).hom ≤ IsLocalRing.maximalIdeal S • (⊤ : Submodule S S) := by
   rintro _ ⟨x, rfl⟩

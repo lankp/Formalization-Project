@@ -43,12 +43,16 @@ def extendByZero (e : F.obj Z ⟶ G.obj Z) (X : C) : F.obj X ⟶ G.obj X :=
 
 variable {e : F.obj Z ⟶ G.obj Z}
 
+/-- The extension by zero of `e : F Z ⟶ G Z` is zero at every object `X` that is not isomorphic to
+`Z`. -/
 theorem extendByZero_of_isEmpty {X : C} (h : IsEmpty (X ≅ Z)) : extendByZero e X = 0 :=
   dite_eq_right (not_nonempty_iff.2 h)
 
 variable (hend : ∀ f : Z ⟶ Z, F.map f ≫ e = e ≫ G.map f)
 
 include hend in
+/-- If `e : F Z ⟶ G Z` commutes with the endomorphisms of `Z`, its extension by zero at an object
+`X` is `F i ≫ e ≫ G i⁻¹` for every isomorphism `i : X ≅ Z`. -/
 theorem extendByZero_eq {X : C} (i : X ≅ Z) :
     extendByZero e X = F.map i.hom ≫ e ≫ G.map i.inv := by
   have h : Nonempty (X ≅ Z) := ⟨i⟩
@@ -59,6 +63,8 @@ theorem extendByZero_eq {X : C} (i : X ≅ Z) :
   simp [h']
 
 include hend in
+/-- If `e : F Z ⟶ G Z` commutes with the endomorphisms of `Z`, its extension by zero at `Z` is
+`e`. -/
 @[simp]
 theorem extendByZero_self : extendByZero e Z = e := by
   simp [extendByZero_eq hend (Iso.refl Z)]

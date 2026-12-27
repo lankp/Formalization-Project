@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import StacksFrontier.Algebra.Homology.DerivedCategory.AdjunctionUnitTruncations
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SingleDegree
 public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 /-!
@@ -40,14 +41,6 @@ open Stacks.DerivedCategory.AdjunctionUnitTruncations
 namespace DerivedCategory
 
 variable {A : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
-
-/-- An object with cohomology only in degree `n` is its cohomology object placed in degree `n`. -/
-theorem nonempty_iso_singleFunctor_homology (K : DerivedCategory A) (n : ℤ) [K.IsGE n] [K.IsLE n] :
-    Nonempty (K ≅ (singleFunctor A n).obj ((homologyFunctor A n).obj K)) := by
-  obtain ⟨M, ⟨e⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE K n
-  exact ⟨e ≪≫ (singleFunctor A n).mapIso
-    (((singleFunctorCompHomologyFunctorIso A n).app M).symm ≪≫
-      (homologyFunctor A n).mapIso e.symm)⟩
 
 /-- A property of objects of `𝒜` that holds for zero and for the cohomology of `K` in the degrees
 `< n` holds for the cohomology of `τ_{< n} K`. -/
@@ -103,7 +96,7 @@ theorem isLE_obj_of_acyclic_homology (k : ℕ) (K : DerivedCategory A)
     have h₃ : (G.obj T.obj₃).IsLE n := by
       have : T.obj₃.IsGE n := inferInstanceAs (((TStructure.t.truncGE n).obj K).IsGE n)
       have : T.obj₃.IsLE n := inferInstanceAs (((TStructure.t.truncGE n).obj K).IsLE n)
-      obtain ⟨e⟩ := nonempty_iso_singleFunctor_homology T.obj₃ n
+      obtain ⟨e⟩ := nonempty_iso_singleFunctor_homologyFunctor T.obj₃ n
       have := hac n (by lia) (by push_cast; lia)
       exact TStructure.t.isLE_of_iso (G.mapIso (e ≪≫ (singleFunctor A n).mapIso
         ((truncGECompHomologyFunctorIso n n le_rfl).app K).symm)).symm n
@@ -162,7 +155,7 @@ theorem nonempty_homology_obj_iso_of_acyclic_homology
   have : T.obj₃.IsGE i := inferInstanceAs (((TStructure.t.truncGE i).obj K).IsGE i)
   have : U.obj₁.IsGE i :=
     inferInstanceAs (((TStructure.t.truncLT (i + 1)).obj T.obj₃).IsGE i)
-  obtain ⟨e⟩ := nonempty_iso_singleFunctor_homology U.obj₁ i
+  obtain ⟨e⟩ := nonempty_iso_singleFunctor_homologyFunctor U.obj₁ i
   let e₃ : (homologyFunctor A i).obj U.obj₁ ≅ (homologyFunctor A i).obj K :=
     (truncLTCompHomologyFunctorIso (i + 1) i (by lia)).app T.obj₃ ≪≫
       ((truncGECompHomologyFunctorIso i i le_rfl).app K).symm

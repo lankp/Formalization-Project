@@ -99,6 +99,9 @@ def leftUnitComplexNatTrans :
       (ComplexShape.up ℤ)).hom ≫
         (Functor.mapHomologicalComplexIdIso (Modules X.O) (ComplexShape.up ℤ)).hom
 
+/-- For a complex `L` of modules, the component at `L` of the unit law
+$\mathcal O[0] \otimes L \to L$ is the exchange of the two factors followed by the right unit
+isomorphism $L \otimes \mathcal O[0] \cong L$. -/
 lemma leftUnitComplexNatTrans_app (L : CochainComplex (Modules X.O) ℤ) :
     (leftUnitComplexNatTrans X).app L =
       (Stacks.SheafOfModules.Tensor.tensorComplexFlipIso X.O (unitComplex X) L).hom ≫

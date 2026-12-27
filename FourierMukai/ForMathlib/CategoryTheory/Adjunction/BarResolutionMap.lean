@@ -43,10 +43,15 @@ def barObjMap : ∀ n : ℕ, barObj F U X n ⟶ H.obj (barObj F' U' X' n)
   | 0 => φ
   | n + 1 => F.map (U.map (barObjMap n)) ≫ τ.app (barObj F' U' X' n)
 
+/-- The morphism induced by `φ : X ⟶ H X'` on the objects of index `0` of the augmented bar
+resolutions is `φ`. -/
 @[simp]
 lemma barObjMap_zero : barObjMap τ φ 0 = φ :=
   rfl
 
+/-- The recursion for the morphisms `φₙ : Bₙ ⟶ H B'ₙ` induced by `φ : X ⟶ H X'` on the objects of
+the augmented bar resolutions: `φₙ₊₁` is `F (U φₙ)` followed by the component of
+`τ : F U H ⟶ H F' U'` at `B'ₙ`. -/
 lemma barObjMap_succ (n : ℕ) :
     barObjMap τ φ (n + 1) = F.map (U.map (barObjMap τ φ n)) ≫ τ.app (barObj F' U' X' n) :=
   rfl
@@ -104,6 +109,9 @@ def barComplexMap
     rw [Functor.mapHomologicalComplex_obj_d, barComplex_d, barComplex_d]
     exact barObjMap_comp_map_barD τ φ adj adj' hτ (j + 1)
 
+/-- The morphism from the bar resolution of `X` to the image under `H` of that of `X'`, induced by
+`φ : X ⟶ H X'` and by `τ` compatible with the counits, is in degree `n` the morphism
+`Bₙ₊₁ ⟶ H B'ₙ₊₁` between the objects of the augmented bar resolutions. -/
 @[simp]
 lemma barComplexMap_f
     (hτ : ∀ Y : 𝔅', τ.app Y ≫ H.map (adj'.counit.app Y) = adj.counit.app (H.obj Y)) (n : ℕ) :

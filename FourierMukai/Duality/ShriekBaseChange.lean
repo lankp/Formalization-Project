@@ -85,7 +85,7 @@ include hXN hX'N in
 /-- `Lu^* f^! ⟶ f'^! Lv^*` is invertible at `E` once the base change map of `(ū, p', p, v)` is. -/
 theorem isIso_shriekBaseChange_app (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (h : IsIso ((upperTimesBaseChange (IsPullback.of_hasPullback c.p v)
-      (pQcqs c hXN.1 hXN.2.1) hX'N.1 hX'N.2.1 hvf).app E)) :
+      (c.isQcqsHom_p hXN.1 hXN.2.1) hX'N.1 hX'N.2.1 hvf).app E)) :
     IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) := by
   simp only [shriekBaseChange]
   refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E) ?_
@@ -101,7 +101,8 @@ theorem isIso_shriekBaseChange_app_of_isEtale (hv : IsEtale B S hS v.hom)
     (hE : DplusQc X E.obj) : IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=
   isIso_shriekBaseChange_app sq c hXN hX'N hvf E
     (isIso_upperTimesBaseChange_app_of_isEtale (IsPullback.of_hasPullback c.p v) _ c.isProper_p
-      (isNoetherian_of_isProper' c.p hXN c.isProper_p) hXN hX'N hv hvqa hvf E hE)
+      (BaseChange.isNoetherianSpace_of_isProperHom c.p hXN c.isProper_p) hXN hX'N hv hvqa hvf
+        E hE)
 
 /-- **GL26 Lemma 2.23, first part, case (2), along an open immersion** (`lem:neeman188`):
 for `v : X' ⟶ X` a quasi-compact open immersion, `Lu^* f^! E ≅ f'^! Lv^* E` for
@@ -112,7 +113,8 @@ theorem isIso_shriekBaseChange_app_of_isOpenImmersion (hv : IsOpenImmersion B S 
     (hE : DplusQc X E.obj) : IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=
   isIso_shriekBaseChange_app sq c hXN hX'N hvf E
     (isIso_upperTimesBaseChange_app_of_isOpenImmersion (IsPullback.of_hasPullback c.p v) _
-      c.isProper_p (isNoetherian_of_isProper' c.p hXN c.isProper_p) hXN hv hvqc hX'N.1
+      c.isProper_p (BaseChange.isNoetherianSpace_of_isProperHom c.p hXN c.isProper_p) hXN hv hvqc
+      hX'N.1
       hX'N.2.1 hvf E hE)
 
 end FourierMukai.Duality

@@ -68,11 +68,15 @@ def liftOfCommute (f : E →ₗ[R] A) (hf : ∀ x y, Commute (f x) (f y)) :
         map_add' := fun x y ↦ Subtype.ext (map_add f x y)
         map_smul' := fun r x ↦ Subtype.ext (map_smul f r x) })
 
+/-- The algebra homomorphism from the symmetric algebra of `E` that extends a linear map `f` with
+pairwise commuting values has the value `f x` at the element `x` of `E`. -/
 @[simp]
 theorem liftOfCommute_ι (f : E →ₗ[R] A) (hf : ∀ x y, Commute (f x) (f y)) (x : E) :
     liftOfCommute f hf (ι R E x) = f x := by
   simp [liftOfCommute]
 
+/-- The algebra homomorphism from the symmetric algebra of `E` that extends a linear map `f` with
+pairwise commuting values restricts to `f` on `E`. -/
 @[simp]
 theorem liftOfCommute_comp_ι (f : E →ₗ[R] A) (hf : ∀ x y, Commute (f x) (f y)) :
     (liftOfCommute f hf).toLinearMap ∘ₗ ι R E = f :=
@@ -109,6 +113,9 @@ abbrev moduleOfCommute (T : E →ₗ[R] Module.End R V)
     (hT : ∀ x y, Commute (T x) (T y)) : Module (SymmetricAlgebra R E) V :=
   Module.compHom V (liftOfCommute T hT).toRingHom
 
+/-- For the module structure over the symmetric algebra of `E` given by a linear family `T` of
+pairwise commuting endomorphisms of `V`, an element `a` acts by its image under the algebra
+homomorphism to `End(V)` that extends `T`. -/
 theorem moduleOfCommute_smul_def (T : E →ₗ[R] Module.End R V) (hT : ∀ x y, Commute (T x) (T y))
     (a : SymmetricAlgebra R E) (v : V) :
     letI := moduleOfCommute T hT
@@ -123,6 +130,9 @@ theorem moduleOfCommute_ι_smul (T : E →ₗ[R] Module.End R V) (hT : ∀ x y, 
     ι R E x • v = T x v := by
   rw [moduleOfCommute_smul_def, liftOfCommute_ι]
 
+/-- For the module structure over the symmetric algebra of `E` given by a linear family of pairwise
+commuting endomorphisms of the `R`-module `V`, the scalars from `R` act by the multiplication of the
+`R`-module `V`. -/
 theorem moduleOfCommute_algebraMap_smul (T : E →ₗ[R] Module.End R V)
     (hT : ∀ x y, Commute (T x) (T y)) (r : R) (v : V) :
     letI := moduleOfCommute T hT
@@ -187,10 +197,13 @@ the sums of products of `m` elements of `E`, for the `m` with `m d = e`. -/
 def homogeneousSubmodule (d e : ℤ) : Submodule R (SymmetricAlgebra R E) :=
   ⨆ (m : ℕ) (_ : m * d = e), LinearMap.range (ι R E) ^ m
 
+/-- When `E` is placed in degree `d`, the products of `m` elements of `E` in the symmetric algebra
+have degree `m d`. -/
 lemma pow_range_ι_le_homogeneousSubmodule (d : ℤ) (m : ℕ) :
     LinearMap.range (ι R E) ^ m ≤ homogeneousSubmodule R E d (m * d) :=
   le_iSup₂_of_le m rfl le_rfl
 
+/-- When `E` is placed in degree `d`, its elements have degree `d` in the symmetric algebra. -/
 lemma ι_mem_homogeneousSubmodule (d : ℤ) (x : E) : ι R E x ∈ homogeneousSubmodule R E d d := by
   have h : ι R E x ∈ LinearMap.range (ι R E) ^ 1 := by
     rw [pow_one]

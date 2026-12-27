@@ -30,6 +30,9 @@ namespace CategoryTheory.ShiftedHom
 variable {C D E E' : Type*} [Category* C] [Category* D] [Category* E] [Category* E']
   {M : Type*} [AddMonoid M] [HasShift C M] [HasShift D M] [HasShift E M] [HasShift E' M]
 
+/-- The image under `F` of the composite of `u : X' ⟶ X`, a shifted morphism `f : X ⟶ Y⟦a⟧` and
+`v⟦a⟧` for `v : Y ⟶ Y'` is the composite of `F u`, the shifted morphism `f.map F : F X ⟶ (F Y)⟦a⟧`
+and `(F v)⟦a⟧`. -/
 lemma map_comp_shift_map {X X' Y Y' : C} {a : M} (u : X' ⟶ X) (f : ShiftedHom X Y a) (v : Y ⟶ Y')
     (F : C ⥤ D) [F.CommShift M] :
     ShiftedHom.map (X := X') (Y := Y') (u ≫ f ≫ v⟦a⟧') F =
@@ -37,6 +40,9 @@ lemma map_comp_shift_map {X X' Y Y' : C} {a : M} (u : X' ⟶ X) (f : ShiftedHom 
   simp only [ShiftedHom.map, Functor.map_comp, Category.assoc,
     Functor.commShiftIso_hom_naturality]
 
+/-- A natural transformation `τ : F ⟶ G` that commutes with the shifts is natural for shifted
+morphisms `f : X ⟶ Y⟦a⟧`: `f.map F` followed by the shift by `a` of `τ` at `Y` is `τ` at `X`
+followed by `f.map G`. -/
 @[reassoc]
 lemma map_comp_shift_app {X Y : C} {a : M} (f : ShiftedHom X Y a) {F G : C ⥤ D} (τ : F ⟶ G)
     [F.CommShift M] [G.CommShift M] [NatTrans.CommShift τ M] :

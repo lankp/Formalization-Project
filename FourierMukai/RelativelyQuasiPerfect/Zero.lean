@@ -68,7 +68,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y X : Algeb
 def homPushTensorEquiv (f : Y ⟶ X) {P : D B S hS Y} (hP : Perf Y P) (E : D B S hS Y) (n : ℤ) :
     ((structureDerived X)⟦n⟧ ⟶ (push f).obj (tensorObj E P)) ≃ ((dual P)⟦n⟧ ⟶ E) :=
   ((homEquivPushShift f (structureDerived X) (tensorObj E P) n).trans
-    (((shiftFunctor _ n).mapIso (pullUnitIso f)).homCongr (Iso.refl _))).trans
+    (((shiftFunctor _ n).mapIso (smallEtaleDerivedPullbackUnitIso B S hS f)).homCongr
+      (Iso.refl _))).trans
       (homUnitTensorEquiv hP E n)
 
 /-- **Lemma 5.13** (`lem:zero_iff_pushforward_zero`): let `f : Y ⟶ X` be a morphism of

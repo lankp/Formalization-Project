@@ -37,6 +37,11 @@ quasi-compact quasi-separated algebraic spaces.  The Lean `Prop`s impose the sam
 morphism `f`; for Definition 5.1 and quasi-compact quasi-separated `X`, `Y` it is GL26's definition
 verbatim.  No hypothesis is added or dropped otherwise.  The definitions use only functors on
 `D(𝒪)`.
+
+## References
+
+* [GL26, Definition 4.1]
+* [GL26, Definition 5.1]
 -/
 
 public section

@@ -181,28 +181,6 @@ isomorphism and `𝒪_X[0] ∈ D^b_qc(X)` are `Perfectness.dbqc_iff`, `Perfectne
 
 /-! ### Lemma 4.3 -/
 
-section LeftTExact
-
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-attribute [local instance] isGrothendieckAbelian_modules
-attribute [local instance 5000] modulePushforward_additive
-
-/-- **`Rf_*` is left `t`-exact** for every morphism `f : Y ⟶ X` of algebraic spaces: if
-`K ∈ D^{≥ n}(𝒪_Y)` then `Rf_*K ∈ D^{≥ n}(𝒪_X)`.  `Rf_*` is the total right derived functor of the
-direct image of modules (AxiomMath's `smallEtaleDerivedModulePushforwardIso`), and such a functor is
-left `t`-exact (AxiomMath's `Stacks.DerivedFunctor.isGE_totalRightDerived_obj`).  This is the proof
-of AxiomMath's `isGE_derivedModulePushforward_obj_of_isGE`. -/
-theorem isGE_push {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (K : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2)) (n : ℤ) (hK : K.IsGE n) :
-    ((push f).obj K).IsGE n := by
-  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have := hK
-  have h := Stacks.DerivedFunctor.isGE_totalRightDerived_obj (modulePushforward B S hS f) K n
-  exact ⟨(DerivedCategory.TStructure.t.ge n).prop_of_iso
-    ((smallEtaleDerivedModulePushforwardIso B S hS f).app K).symm h.ge⟩
-
-end LeftTExact
-
 /-- For `f : Y ⟶ X` quasi-compact and quasi-separated with `X` quasi-compact and a quasi-coherent
 `𝒪_Y`-module `M`, `Rf_*M ∈ D^b_qc(X)`: there is `N` with `R^if_*M = 0` for all quasi-coherent `M`
 and all `i > N` (Stacks 08FA). -/
@@ -215,7 +193,7 @@ theorem dbqc_push_singleFunctor_obj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   have hq : Dqc Y ((DerivedCategory.singleFunctor _ 0).obj M) :=
     DerivedCategoryB.derivedCategoryB_singleFunctor_obj _ (isWeakSerre_isQuasicoherentOnSite Y) 0 hM
   exact (Perfectness.dbqc_iff _).2 ⟨⟨0, 0 + N,
-      isGE_push f _ 0 (DerivedCategory.instIsGEObjSingleFunctor _ _),
+      Perfectness.isGE_push f _ 0 (DerivedCategory.instIsGEObjSingleFunctor _ _),
       hN _ hq 0 (DerivedCategory.instIsLEObjSingleFunctor _ _)⟩,
     AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs _ hq⟩
 
@@ -286,12 +264,6 @@ end Flat
 
 /-! ### `⊗^L`, `Lf^*` and a commutative square -/
 
-/-- `Lq^*(E ⊗^L F) ≅ Lq^*E ⊗^L Lq^*F` (Stacks 07A4, AxiomMath's
-`smallEtaleDerivedPullbackTensorIso`). -/
-def pullTensorIso {V Y : AlgebraicSpaces B S hS} (q : V ⟶ Y) (E F : D B S hS Y) :
-    (pull q).obj (tensorObj E F) ≅ tensorObj ((pull q).obj E) ((pull q).obj F) :=
-  (smallEtaleDerivedPullbackTensorIso q).app (E, F)
-
 /-- For a commutative square `q ≫ f = g ≫ p`, `Lq^* Lf^* A ≅ Lg^* Lp^* A` (Stacks 0D6D,
 `BaseChange.pullComp`). -/
 def pullSquareIso {V U Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {p : U ⟶ X} {q : V ⟶ Y}
@@ -321,7 +293,7 @@ $D^b_{\operatorname{qc}}(Y)$. -/
 theorem dbqc_of_isRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS Y}
     (hE : IsRelativelyPerfect f E) : Dbqc Y E :=
   Perfectness.dbqc_of_iso
-    (((tensor Y).obj E).mapIso (RelativelyQuasiPerfect.pullUnitIso f) ≪≫
+    (((tensor Y).obj E).mapIso (smallEtaleDerivedPullbackUnitIso B S hS f) ≪≫
       (smallEtaleDerivedTensorProduct B S hS Y).unitIso E)
     (hE.2 _ (Perfectness.dbqc_structureDerived X))
 

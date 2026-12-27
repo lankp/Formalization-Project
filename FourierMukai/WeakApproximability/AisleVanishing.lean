@@ -29,6 +29,10 @@ The compact generation of the aisle is rendered, as in [LP26], by `t.le 0 = Copr
   `n ≥ n₀`, then `Hom(H, Y) = 0` for `Y ∈ t^{≤-n₀}`.
 * `FourierMukai.WeakApproximability.coprod_shiftTail_shift`: `Coprod (shiftTail G 0)` is closed
   under nonnegative shifts.
+
+## References
+
+* [LP26, Lemma 3.5]
 -/
 
 public section

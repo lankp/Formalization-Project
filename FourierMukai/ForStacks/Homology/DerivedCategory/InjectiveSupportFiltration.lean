@@ -53,10 +53,13 @@ def supportFamily (T : Set (PrimeSpectrum R)) : SubcomplexFamily X :=
   ⟨fun i ↦ sectionsWithSupportIn R T (X.X i), fun i j x hx ↦
     (((sectionsWithSupportInFunctor.{u, u} R T).map (X.d i j)).hom ⟨x, hx⟩).2⟩
 
+/-- An element of $X^i$ is a section with support in `T` if and only if `T` contains the closed set
+defined by the annihilator of the element. -/
 theorem mem_supportFamily {T : Set (PrimeSpectrum R)} {i : ℤ} {x : X.X i} :
     x ∈ (supportFamily X T).1 i ↔ PrimeSpectrum.zeroLocus (Ideal.torsionOf R _ x : Set R) ⊆ T :=
   mem_sectionsWithSupportIn_iff _ _ _ _
 
+/-- The subcomplex of sections with support in `T` increases with `T`. -/
 theorem supportFamily_mono : Monotone (supportFamily X) := fun _ _ h _ _ hx ↦
   (mem_supportFamily X).2 (((mem_supportFamily X).1 hx).trans h)
 

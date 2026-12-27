@@ -32,6 +32,10 @@ has to be checked on a classical generator).
 * `FourierMukai.CategoricalPreliminaries.isIso_app_of_retract`
 * `FourierMukai.CategoricalPreliminaries.Trinatural.isoLocus_isStableUnderRetracts`
 * `FourierMukai.CategoricalPreliminaries.Trinatural.isIso_of_isClassicalGenerator`
+
+## References
+
+* [GL26, Lemma 2.3 (2)]
 -/
 
 @[expose] public section

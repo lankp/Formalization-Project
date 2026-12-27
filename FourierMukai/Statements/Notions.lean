@@ -91,6 +91,11 @@ of Definition 12.1.  They are built from AxiomMath's definitions and Mathlib.
   `StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiAffine`, which is outside the import list;
   `IsQuasiAffineHom` is its body, written out verbatim (it uses only Mathlib's
   `Scheme.IsQuasiAffine` and AxiomMath's definitions).
+
+## References
+
+* [GL26, Setup 2.20 and Definition 12.1]
+* [Stacks, Tags 02X2, 03BT, 03BU, 03BY, 03EA, 03MK, 03ML, 03WL, 03XF, 03ZM, 08F4]
 -/
 
 @[expose] public noncomputable section
@@ -118,9 +123,13 @@ theorem IsEquivalenceOn.fullyFaithfulOn {P : ObjectProperty C} {Q : ObjectProper
   obtain ⟨h, _⟩ := hF
   exact ⟨h, inferInstance, inferInstance⟩
 
+/-- For the value `false` of the parameter, `FFOrEquivOn` says that `F` restricts to a fully
+faithful functor from `P` to `Q`. -/
 @[simp] theorem fFOrEquivOn_false (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
     FFOrEquivOn false P Q F = FullyFaithfulOn P Q F := rfl
 
+/-- For the value `true` of the parameter, `FFOrEquivOn` says that `F` restricts to an equivalence
+from `P` to `Q`. -/
 @[simp] theorem fFOrEquivOn_true (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
     FFOrEquivOn true P Q F = IsEquivalenceOn P Q F := rfl
 

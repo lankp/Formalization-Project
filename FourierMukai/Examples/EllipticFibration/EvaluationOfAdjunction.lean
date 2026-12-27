@@ -28,6 +28,11 @@ endomorphisms come from endomorphisms of `N n`.  Then:
   the family `X`: `G F` is the coproduct of the `X n` along a basis of the `Hom(X n, F)`;
 * `finite_of_adjunction`, `bounded_of_adjunction`: each `Hom(X n, F)` is finitely generated over
   `End(X n)`, and zero for all but finitely many `n`.
+
+## References
+
+* [GL26, Theorem 1.7]
+* [ST01, Definition 2.9 and Proposition 2.10]
 -/
 
 @[expose] public section
@@ -55,6 +60,9 @@ def adjHom {n : ℤ} {F : C} (c : N n ⟶ R.obj F) : X n ⟶ F :=
   (j n).inv ≫ L.map c ≫ adj.counit.app F
 
 omit [Preadditive P₀] [Preadditive C] [L.Additive] [R.Additive] in
+/-- For an adjunction `L ⊣ R` and isomorphisms `L (N n) ≅ X n`, the morphism `X m ⟶ F` that
+corresponds to `c : N m ⟶ R F`, composed with the morphism `X n ⟶ X m` induced by `g : N n ⟶ N m`,
+corresponds to `g ≫ c`. -/
 theorem indHom_comp_adjHom {n m : ℤ} {F : C} (g : N n ⟶ N m) (c : N m ⟶ R.obj F) :
     indHom j g ≫ adjHom adj j c = adjHom adj j (g ≫ c) := by
   simp only [indHom, adjHom, Category.assoc, Iso.hom_inv_id_assoc, Functor.map_comp]
@@ -67,6 +75,8 @@ def adjCoev (F : C) (n : ℤ) : (X n ⟶ F) →+ (X n ⟶ G.obj F) where
   map_add' a b := by
     simp only [Preadditive.comp_add, Functor.map_add, Preadditive.add_comp]
 
+/-- The value of `adjCoev` at `a : X n ⟶ F`: it is the composite `X n ≅ L (N n) ⟶ L (R F) ⟶ G F` of
+the inverse of `j n`, the image under `L` of the transpose of `(j n).hom ≫ a`, and `lam`. -/
 theorem adjCoev_apply (F : C) (n : ℤ) (a : X n ⟶ F) :
     adjCoev adj lam j F n a =
       (j n).inv ≫ L.map (adj.unit.app (N n) ≫ R.map ((j n).hom ≫ a)) ≫ lam.app F :=
@@ -99,11 +109,15 @@ theorem adjCoev_indHom_comp {n m : ℤ} (F : C) (g : N n ⟶ N m) (a : X m ⟶ F
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
 
 include hlam in
+/-- If `lam ≫ ev` is the counit of the adjunction, then the morphism `X n ⟶ G F` attached to
+`a : X n ⟶ F` lifts `a` along `ev : G F ⟶ F`. -/
 theorem adjCoev_ev (F : C) (n : ℤ) (a : X n ⟶ F) :
     adjCoev adj lam j F n a ≫ ev.app F = a := by
   rw [adjCoev_apply, Category.assoc, Category.assoc, hlam]
   exact adjHom_transpose adj j a
 
+/-- The morphism `X n ⟶ G F` attached to `a : X n ⟶ F` is natural in `F`: followed by `G φ`, for
+`φ : F ⟶ F'`, it is the morphism attached to `a ≫ φ`. -/
 theorem adjCoev_natural {F F' : C} (φ : F ⟶ F') (n : ℤ) (a : X n ⟶ F) :
     adjCoev adj lam j F n a ≫ G.map φ = adjCoev adj lam j F' n (a ≫ φ) := by
   have h := lam.naturality φ

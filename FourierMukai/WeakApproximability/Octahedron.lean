@@ -30,6 +30,11 @@ three input triangles have precisely the cocone orientation used in [LP26].
 * `FourierMukai.WeakApproximability.exists_distTriang_cocones_comp`: Remark 3.2(2), existential
   form: for composable `f : X ⟶ Y` and `g : Y ⟶ Z` and chosen cocone triangles for `f`, `g`, and
   `f ≫ g`, a distinguished triangle `F_f ⟶ F_gf ⟶ F_g ⟶ F_f⟦1⟧`.
+
+## References
+
+* [LP26, Remark 3.2]
+* [Stacks, Tag 05QK]
 -/
 
 public section

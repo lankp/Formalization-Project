@@ -8,6 +8,7 @@ module
 public import FourierMukai.ForStacks.AlgebraicGeometry.MeromorphicSectionsStalk
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkEpiMono
 public import StacksFrontier.AlgebraicGeometry.AmplePowers.ModuleStalk
+public import StacksFrontier.AlgebraicGeometry.Crystalline.BigSite.TrivialDividedPowers
 public import StacksFrontier.AlgebraicGeometry.Divisors.EtaQuasicoherent
 public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.DenominatorRule
 public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.TorsionFree
@@ -218,14 +219,6 @@ theorem exists_mono_mono_of_over_iso [IsIntegral X] [IsLocallyNoetherian X] {F E
 
 /-! ### Finite free modules -/
 
-/-- `𝒪_X^0` is zero. -/
-theorem isZero_free_zero (X : Scheme.{u}) :
-    IsZero (SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin 0)) : X.Modules) :=
-  have h : IsInitial (∐ fun _ : Fin 0 ↦ (SheafOfModules.unit X.ringCatSheaf : X.Modules)) :=
-    isColimitEquivIsInitialOfIsEmpty _ _ (colimit.isColimit _)
-  ((isZero_zero X.Modules).of_iso (h.uniqueUpToIso (isZero_zero X.Modules).isInitial)).of_iso
-    (freeCoproductIso X 0).symm
-
 /-- The coproduct of `r + 1` copies of `O` is `O ⊕ (∐ O)`, with `r` copies on the right. -/
 def sigmaFinSuccIso (O : X.Modules) (r : ℕ) :
     (∐ fun _ : Fin (r + 1) ↦ O) ≅ O ⊞ ∐ fun _ : Fin r ↦ O :=
@@ -265,8 +258,9 @@ theorem isTorsionFree_free [IsIntegral X] (r : ℕ) :
     IsTorsionFree (SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin r)) :
       X.Modules) := by
   induction r with
-  | zero => exact fun V s _ ↦
-      congrArg (fun g ↦ Scheme.Modules.Hom.app g V s) ((isZero_free_zero X).eq_of_src (𝟙 _) 0)
+  | zero =>
+    exact fun V s _ ↦ congrArg (fun g ↦ Scheme.Modules.Hom.app g V s)
+        ((SheafOfModules.isZero_free_of_isEmpty _).eq_of_src (𝟙 _) 0)
   | succ r ih =>
     let O : X.Modules := SheafOfModules.unit X.ringCatSheaf
     let E : X.Modules := SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin r))

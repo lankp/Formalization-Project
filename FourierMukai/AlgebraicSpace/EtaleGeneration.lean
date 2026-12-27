@@ -179,7 +179,7 @@ theorem PushMem.of_forall_opens_lift (T : BigFppfOver B S hS)
     isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal T inferInstance
   have hOo (i) := representableOpenSubobject_isOpen B S hS T (O i)
   have hOqc (i) := representableOpenSubobject_isQuasiCompact B S hS T (O i) (hOc i)
-  refine pushMem_of_forall_openSubspace (T := ⟨_, isAlgebraicSpace_yoneda B S hS T⟩) hTqs m
+  refine pushMem_of_forall_openPointsSubspace (T := ⟨_, isAlgebraicSpace_yoneda B S hS T⟩) hTqs m
     (fun i ↦ representableOpenSubobject B S hS T (O i)) hOo hOqc
     (iUnion_range_pointsMap_representableOpenSubobject T O hO) fun i ↦ ?_
   obtain ⟨g, hg⟩ := hl i

@@ -791,7 +791,7 @@ theorem example_1_2 (T : BigFppfOver B S hS)
     fun e ↦ hP ((isEquivalence_transformSg_iff_of_isZero f f hN hf hf hD h₁ h₂ hE).1 e).1⟩,
     fun y ↦ ?_⟩
   have hreg := isRegularSpace_pullback_projectiveBundleHom T ℰ hℰ y
-  have hy := FourierMukai.Examples.isNoetherianSpace_residueFieldObject T y
+  have hy := isNoetherianSpace_residueFieldObject (hS := hS) y
   have ha := isQuasiAffineHom_residueFieldHom T hN y
   exact ⟨hreg, (isRegularSpace_iff_forall_isZero_dsg
       (isNoetherianSpace_of_isProperHom _ hy (isProperHom_snd hf))).1 hreg,

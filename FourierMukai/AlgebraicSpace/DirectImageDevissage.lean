@@ -33,7 +33,7 @@ covering to the whole space.
 * `PushMem.comp`: the condition for `m` implies the condition for `k ≫ m`.
 * `pushMem_of_isElementaryDistinguishedSquare`: the condition across an elementary distinguished
   square.
-* `pushMem_of_forall_openSubspace`: the condition from the members of a finite open covering.
+* `pushMem_of_forall_openPointsSubspace`: the condition from the members of a finite open covering.
 * `pushMem_of_forall_isAffineSpace`: it suffices to check affine étale objects.
 
 ## References
@@ -169,7 +169,7 @@ theorem exists_isOpenSubspace_pushMem_union [P.IsTriangulated] [P.IsClosedUnderI
 
 /-- **A finite open covering**: if the condition holds on the members of a finite covering of a
 quasi-separated `T` by quasi-compact open subspaces, it holds on `T`. -/
-theorem pushMem_of_forall_openSubspace [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
+theorem pushMem_of_forall_openPointsSubspace [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
     {T : AlgebraicSpaces B S hS}
     (hTqs : IsQuasiSeparatedSpace T) (m : T ⟶ Z) {I : Type*} [Finite I]
     [Nonempty I] (U : I → Subfunctor T.1) (hU : ∀ i, IsOpenSubspace B S hS (U i))

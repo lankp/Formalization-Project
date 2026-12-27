@@ -339,16 +339,17 @@ theorem isEquivalence_twist_of_linear (E : C) (d : ℤ) (hd : d ≠ 0)
   · obtain ⟨s, hs⟩ := (hfin F n).fg_top
     refine ⟨s, fun b ↦ ?_⟩
     obtain ⟨c, -, hc⟩ := Submodule.mem_span_finset.1 (hs ▸ Submodule.mem_top : b ∈ _)
-    exact ⟨fun a ↦ c a • 𝟙 E, by simp only [Functor.map_smul_id_comp, hc]⟩
+    exact ⟨fun a ↦ c a • 𝟙 E, by simp only [Functor.map_smul_id_comp_eq_smul, hc]⟩
   · obtain ⟨c, rfl⟩ := Linear.exists_smul_id_eq_of_finrank_eq_one k hE₁ t
     change coev F n ((c • 𝟙 E)⟦n⟧' ≫ a) = (c • 𝟙 E)⟦n⟧' ≫ coev F n a
-    rw [Functor.map_smul_id_comp, Functor.map_smul_id_comp, map_smul]
+    rw [Functor.map_smul_id_comp_eq_smul, Functor.map_smul_id_comp_eq_smul, map_smul]
   · exact hG F X fun n ↦
       { toFun := f n
         map_add' := map_add (f n)
         map_smul' := fun c a ↦ by
           change f n (c • a) = c • f n a
-          rw [← Functor.map_smul_id_comp (shiftFunctor C n) c a, hf, Functor.map_smul_id_comp] }
+          rw [← Functor.map_smul_id_comp_eq_smul (shiftFunctor C n) c a, hf,
+            Functor.map_smul_id_comp_eq_smul] }
 
 end Linear
 

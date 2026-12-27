@@ -92,6 +92,8 @@ lemma diagonalOperator_eq_shiftedHomMap {n : ℤ} (x : diagonal k R ⟶ (diagona
         ((bimoduleTensorDiagonalIso k R).app M).hom⟦n⟧' := by
   simp only [diagonalOperator_eq, ShiftedHom.map, Category.assoc, Iso.app_inv, Iso.app_hom]
 
+/-- For a morphism `x : R ⟶ R⟦n⟧` of the diagonal bimodule in the derived category, the morphisms
+`x ⊗ᴸ_R M : M ⟶ M⟦n⟧` are natural in `M`. -/
 @[reassoc]
 lemma diagonalOperator_naturality {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     {M N : DerivedCategory (ModuleCat.{u} R)} (f : M ⟶ N) :
@@ -106,6 +108,8 @@ lemma diagonalOperator_shift {n : ℤ} (hn : Even n) (x : diagonal k R ⟶ (diag
       (diagonalOperator x M)⟦m⟧' ≫ (shiftFunctorComm _ n m).hom.app M :=
   Functor.unitShiftedHomAction_shift_of_even _ _ hn x M m
 
+/-- For a class `ξ` in `Ext²` of the diagonal bimodule with itself, the morphisms
+`ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧` are natural in `M`. -/
 @[reassoc]
 lemma diagonalExtOperator_naturality
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
@@ -113,6 +117,8 @@ lemma diagonalExtOperator_naturality
     f ≫ diagonalExtOperator ξ N = diagonalExtOperator ξ M ≫ f⟦(2 : ℤ)⟧' :=
   diagonalOperator_naturality _ f
 
+/-- For a class `ξ` in `Ext²` of the diagonal bimodule with itself, the morphism `ξ ⊗ᴸ_R M⟦m⟧` is
+the shift by `m` of `ξ ⊗ᴸ_R M`, up to the isomorphism that exchanges the two shifts. -/
 lemma diagonalExtOperator_shift (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) (m : ℤ) :
     diagonalExtOperator ξ (M⟦m⟧) =
@@ -229,22 +235,30 @@ theorem tmul_self_smul_ext {n : ℕ} (r : R)
   rw [sub_smul, sub_eq_zero] at h
   rw [h, algebraMap_smul_ext]
 
+/-- The morphism `x ⊗ᴸ_R M : M ⟶ M⟦n⟧` is additive in the morphism `x : R ⟶ R⟦n⟧` of the diagonal
+bimodule. -/
 lemma diagonalOperator_add {n : ℤ} (x y : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     diagonalOperator (x + y) M = diagonalOperator x M + diagonalOperator y M :=
   Functor.unitShiftedHomAction_add _ _ _ x y M
 
+/-- The morphism `x ⊗ᴸ_R M : M ⟶ M⟦n⟧` is `R`-homogeneous in the morphism `x : R ⟶ R⟦n⟧` of the
+diagonal bimodule: `(r • x) ⊗ᴸ_R M = r • (x ⊗ᴸ_R M)`. -/
 lemma diagonalOperator_smul {n : ℤ} (r : R) (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     diagonalOperator (r • x) M = r • diagonalOperator x M :=
   Functor.unitShiftedHomAction_smul _ _ _ r x M
 
+/-- The morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧` is additive in the class `ξ` in `Ext²` of the diagonal
+bimodule with itself. -/
 lemma diagonalExtOperator_add (ξ ζ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     diagonalExtOperator (ξ + ζ) M = diagonalExtOperator ξ M + diagonalExtOperator ζ M := by
   simp only [diagonalExtOperator, Abelian.Ext.add_hom]
   exact diagonalOperator_add _ _ M
 
+/-- The morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧` is `R`-homogeneous in the class `ξ` in `Ext²` of the diagonal
+bimodule with itself: `(r • ξ) ⊗ᴸ_R M = r • (ξ ⊗ᴸ_R M)`. -/
 lemma diagonalExtOperator_smul (r : R)
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) :
@@ -266,6 +280,8 @@ def diagonalExtSMul (M N : DerivedCategory (ModuleCat.{u} R)) (n : ℤ) :
     (fun ξ u v ↦ by simp)
     (fun r ξ u ↦ by simp)
 
+/-- A class `ξ` in `Ext²` of the diagonal bimodule with itself acts on `u : M ⟶ N⟦n⟧` by composing
+`ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧` with `u⟦2⟧`, which gives a morphism `M ⟶ N⟦n + 2⟧`. -/
 lemma diagonalExtSMul_apply (M N : DerivedCategory (ModuleCat.{u} R)) (n : ℤ)
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) (u : M ⟶ N⟦n⟧) :
     diagonalExtSMul M N n ξ u = diagonalExtOperator ξ M ≫ u⟦(2 : ℤ)⟧' ≫
@@ -303,11 +319,16 @@ def diagonalExtEnd (M N : DerivedCategory (ModuleCat.{u} R)) :
   map_add' ξ ζ := DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun u ↦ by simp
   map_smul' r ξ := DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun u ↦ by simp
 
+/-- The endomorphism `diagonalExtEnd M N ξ` of the direct sum of the groups `Hom(M, N⟦n⟧)` is
+homogeneous of degree two, with the action of `ξ` on `Hom(M, N⟦n⟧)` as its component of degree
+`n`. -/
 lemma diagonalExtEnd_apply (M N : DerivedCategory (ModuleCat.{u} R))
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) :
     diagonalExtEnd M N ξ = DirectSum.homogeneousEnd 2 fun n ↦ diagonalExtSMul M N n ξ :=
   rfl
 
+/-- The endomorphisms of the direct sum of the groups `Hom(M, N⟦n⟧)` given by two classes in `Ext²`
+of the diagonal bimodule with itself commute. -/
 lemma commute_diagonalExtEnd (M N : DerivedCategory (ModuleCat.{u} R))
     (ξ ζ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) :
     Commute (diagonalExtEnd M N ξ) (diagonalExtEnd M N ζ) :=
@@ -335,6 +356,8 @@ theorem ι_smul_of_diagonalExt (M N : DerivedCategory (ModuleCat.{u} R))
   SymmetricAlgebra.moduleOfCommute_ι_smul_of 2 (diagonalExtEnd M N) (commute_diagonalExtEnd M N)
     (fun ξ n ↦ diagonalExtSMul M N n ξ) (fun _ ↦ rfl) ξ n u
 
+/-- The endomorphism `diagonalExtEnd M N ξ` sends `u : M ⟶ N⟦n⟧`, placed in degree `n`, to the
+morphism `ξ • u : M ⟶ N⟦n + 2⟧`, placed in degree `n + 2`. -/
 lemma diagonalExtEnd_of (M N : DerivedCategory (ModuleCat.{u} R))
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) (n : ℤ) (u : M ⟶ N⟦n⟧) :
     diagonalExtEnd M N ξ (DirectSum.of (fun n ↦ (M ⟶ N⟦n⟧)) n u) =

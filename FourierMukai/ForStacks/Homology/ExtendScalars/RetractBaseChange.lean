@@ -71,6 +71,9 @@ private lemma extendRetractComplexIso_hom_f_diagram {𝒟 : Type*} [Category* �
     (x ≫ y.inv) ≫ y.hom ≫ φ ≫ z = x ≫ φ ≫ z := by
   rw [Category.assoc, Iso.inv_hom_id_assoc]
 
+/-- In degree zero, the isomorphism `D ⊗_A B[0] ≅ E[0]` of complexes is the isomorphism
+`D ⊗_A B ≅ E` of `D`-modules, up to the identifications of the terms of the complexes in degree
+zero. -/
 lemma extendRetractComplexIso_hom_f_zero :
     (extendRetractComplexIso hsq).hom.f 0 =
       (ModuleCat.extendScalars.{u, u, u} i).map (singleObjXSelf (ComplexShape.up ℤ) 0

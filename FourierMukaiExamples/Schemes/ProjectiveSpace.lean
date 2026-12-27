@@ -91,8 +91,8 @@ theorem projectiveSpaceOver_properties (k : Type u) [Field k] (n : ℕ) :
       boundedCoherentDerived X E ∧ topologicalKrullDim (Scheme.Modules.derivedSupp E) = n := by
   intro X E
   refine ⟨inferInstance, inferInstance, ?_, ?_⟩
-  · refine ⟨⟨⟨0, fun j h ↦ DerivedCategory.isZero_homology_singleFunctor_obj _ h.ne'⟩,
-      ⟨0, fun j h ↦ DerivedCategory.isZero_homology_singleFunctor_obj _ h.ne⟩⟩, fun j ↦ ?_⟩
+  · refine ⟨⟨⟨0, fun j h ↦ DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ h.ne'⟩,
+      ⟨0, fun j h ↦ DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ h.ne⟩⟩, fun j ↦ ?_⟩
     obtain rfl | h := eq_or_ne j 0
     · have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
       have := isWeakSerreClass_coherentModules X
@@ -100,7 +100,7 @@ theorem projectiveSpaceOver_properties (k : Type u) [Field k] (n : ℕ) :
         ((DerivedCategory.singleFunctorCompHomologyFunctorIso X.Modules 0).app _).symm
         Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit
     · exact SheafOfModules.isCoherent_of_isZero
-        (DerivedCategory.isZero_homology_singleFunctor_obj _ h.symm)
+        (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ h.symm)
   · rw [show Scheme.Modules.derivedSupp E = Set.univ from
       (Scheme.Modules.derivedSupp_singleFunctor_obj _).trans (supp_unit_eq_univ X)]
     exact (IsHomeomorph.topologicalKrullDim_eq _

@@ -41,6 +41,12 @@ composition isomorphism `d_{f,g}` of `(-)^*`, the composition isomorphism of `R(
   with the counits `η`, hence monoidal.  (AxiomMath's `isMonoidal_of_η_of_δ` asks for both; the
   composition isomorphisms of derived pullback are only known to be compatible with `δ`, Stacks
   07A4 with 0D6D.)
+
+## References
+
+* [GL26, Lemma 9.2]
+* [Kel74]
+* [Stacks, Tag 0H9A]
 -/
 
 public section

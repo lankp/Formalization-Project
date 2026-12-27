@@ -57,6 +57,8 @@ def restrictTensorTranspose (v : restrictTensor b i ((mapCochainComplex g).obj Y
   ((extendRestrictScalarsAdj.{u, u, u} f).mapHomologicalComplex (ComplexShape.up ℤ)).homEquiv _ _
     ((extendRestrictTensorIso hsq h Y M).hom ≫ v)
 
+/-- The morphism `B ⊗_A (Y ⊗_R M) ⟶ N` corresponding under adjunction to `Y ⊗_R M ⟶ N` is the
+associativity isomorphism `B ⊗_A (Y ⊗_R M) ≅ (D ⊗_C Y) ⊗_R M` followed by the given morphism `v`. -/
 lemma homEquiv_symm_restrictTensorTranspose
     (v : restrictTensor b i ((mapCochainComplex g).obj Y) M ⟶ N) :
     (((extendRestrictScalarsAdj.{u, u, u} f).mapHomologicalComplex
@@ -64,6 +66,8 @@ lemma homEquiv_symm_restrictTensorTranspose
       (extendRestrictTensorIso hsq h Y M).hom ≫ v :=
   Equiv.symm_apply_apply _ _
 
+/-- The correspondence between morphisms `(D ⊗_C Y) ⊗_R M ⟶ N` and `Y ⊗_R M ⟶ N` is natural in the
+complex `Y`. -/
 lemma restrictTensorMap_comp_restrictTensorTranspose
     {Y' : CochainComplex (ModuleCat.{u} C) ℤ} (y : Y' ⟶ Y)
     (v : restrictTensor b i ((mapCochainComplex g).obj Y) M ⟶ N) :
@@ -73,6 +77,8 @@ lemma restrictTensorMap_comp_restrictTensorTranspose
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ v)
       (extendRestrictTensorIso_hom_naturality hsq h y M)).trans (Category.assoc _ _ _))))
 
+/-- The morphism `Y ⊗_R M ⟶ N` corresponding to `v : (D ⊗_C Y) ⊗_R M ⟶ N` sends `y ⊗ m` to
+`v((1 ⊗ y) ⊗ m)`. -/
 lemma restrictTensorTranspose_f_mk
     (v : restrictTensor b i ((mapCochainComplex g).obj Y) M ⟶ N) (p q n : ℤ) (hn : p + q = n)
     (y : Y.X p) (m : M.X q) :

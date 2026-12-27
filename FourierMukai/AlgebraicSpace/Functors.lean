@@ -36,9 +36,15 @@ All four functors are defined on the whole of `D(𝒪)`.  That `Rf_*` preserves 
 quasi-compact and quasi-separated, Stacks 08FA), that `Lf^*` does (Stacks 08F4) and that `⊗^L` does
 (Stacks 08F5) are AxiomMath theorems, used in `FourierMukai/AlgebraicSpace/DqcFunctors/Defs.lean`.
 
-What is proved here: the four functors send zero objects to zero objects (`pull`/`push` as adjoints,
-`⊗^L` by exactness in each variable, which is part of AxiomMath's `DerivedTensorProduct` structure),
-and `⊗^L` is right `t`-exact in both variables (`isLE_tensorObj`, AxiomMath's Stacks 06YU).
+What is added here: the comparison `pullTensorIso` of `Lf^*` with `⊗^L` at two objects; the four
+functors send zero objects to zero objects (`pull`/`push` as adjoints, `⊗^L` by exactness in each
+variable, which is part of AxiomMath's `DerivedTensorProduct` structure), and `⊗^L` is right
+`t`-exact in both variables (`isLE_tensorObj`, AxiomMath's Stacks 06YU).
+
+## References
+
+* [GL26, §2.2]
+* [Stacks, Tag 06YU]
 -/
 
 @[expose] public noncomputable section
@@ -68,6 +74,20 @@ theorem isZero_pull_obj (f : X ⟶ Y) {E : D B S hS Y} (hE : IsZero E) :
 theorem isZero_push_obj (f : X ⟶ Y) {E : D B S hS X} (hE : IsZero E) :
     IsZero ((push f).obj E) :=
   (push f).map_isZero hE
+
+/-- The comparison `Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` at `(K, L)` (Stacks 07A4, AxiomMath's
+`smallEtaleDerivedPullbackTensorIso`). -/
+def pullTensorIso (f : X ⟶ Y) (K L : D B S hS Y) :
+    (pull f).obj (tensorObj K L) ≅ tensorObj ((pull f).obj K) ((pull f).obj L) :=
+  (smallEtaleDerivedPullbackTensorIso f).app (K, L)
+
+lemma pullTensorIso_hom (f : X ⟶ Y) (K L : D B S hS Y) :
+    (pullTensorIso f K L).hom = (smallEtaleDerivedPullbackTensorIso f).hom.app (K, L) :=
+  rfl
+
+lemma pullTensorIso_inv (f : X ⟶ Y) (K L : D B S hS Y) :
+    (pullTensorIso f K L).inv = (smallEtaleDerivedPullbackTensorIso f).inv.app (K, L) :=
+  rfl
 
 /-- `0 ⊗^L F` is zero: tensoring in the left variable is exact (a field of AxiomMath's
 `DerivedTensorProduct`). -/

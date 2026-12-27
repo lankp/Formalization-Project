@@ -95,6 +95,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 def structureQc (X : Sp B S hS) : dqcPullPushData.obj X :=
   ⟨IntegralTransform.structureObj X.obj, IntegralTransform.Dqc_structureObj X.obj⟩
 
+/-- The object of `D(𝒪_X)` underlying the structure sheaf as an object of `D_qc(X)` is the structure
+sheaf `𝒪_X` in degree `0`. -/
 lemma structureQc_obj (X : Sp B S hS) :
     (structureQc X).obj = IntegralTransform.structureObj X.obj :=
   rfl

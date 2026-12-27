@@ -56,6 +56,8 @@ def homOfRestrict (σ : F ⟶ G) (e : H ⋙ P.ι ≅ Q.ι ⋙ G) : P.lift (Q.ι 
   (P.fullyFaithfulι.whiskeringRight _).preimage
     ((P.liftCompιIso (Q.ι ⋙ F) hF).hom ≫ Functor.whiskerLeft Q.ι σ ≫ e.inv)
 
+/-- The component of `homOfRestrict hF σ e` at an object `X` is $\sigma_X$ followed by the inverse
+of the component of the isomorphism `e` at `X`. -/
 @[simp]
 theorem homOfRestrict_app_hom (σ : F ⟶ G) (e : H ⋙ P.ι ≅ Q.ι ⋙ G) (X : Q.FullSubcategory) :
     ((homOfRestrict hF σ e).app X).hom = σ.app X.obj ≫ e.inv.app X :=

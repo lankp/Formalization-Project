@@ -116,10 +116,14 @@ theorem mem_subobjectModule_exists (f : M ⟶ N) (S : Subobject M) {y : N} :
   rw [h]
   exact Submodule.mem_map
 
+/-- An element of a module lies in the intersection of two subobjects if and only if it lies in
+both. -/
 theorem mem_subobjectModule_inf (S T : Subobject M) {x : M} :
     x ∈ subobjectModule M (S ⊓ T) ↔ x ∈ subobjectModule M S ∧ x ∈ subobjectModule M T := by
   rw [OrderIso.map_inf, Submodule.mem_inf]
 
+/-- An element of a module lies in the supremum of two subobjects if and only if it is the sum of an
+element of the first and an element of the second. -/
 theorem mem_subobjectModule_sup (S T : Subobject M) {x : M} :
     x ∈ subobjectModule M (S ⊔ T) ↔
       ∃ y ∈ subobjectModule M S, ∃ z ∈ subobjectModule M T, y + z = x := by
@@ -132,6 +136,8 @@ noncomputable def cokernelOfLEClass {V W : Subobject M} (h : V ≤ W) :
     (LinearEquiv.ofInjective W.arrow.hom
       ((ModuleCat.mono_iff_injective _).1 inferInstance)).symm.toLinearMap
 
+/-- For subobjects $V\subseteq W$ of a module, every element of the cokernel of $V\to W$ is the
+class of an element of `W`. -/
 theorem cokernelOfLEClass_surjective {V W : Subobject M} (h : V ≤ W) :
     Function.Surjective (cokernelOfLEClass h) :=
   ((ModuleCat.epi_iff_surjective _).1 inferInstance).comp (LinearEquiv.surjective _)
@@ -152,6 +158,8 @@ theorem cokernel_π_ofLE_eq_zero_iff {V W : Subobject M} (h : V ≤ W) (y : (W :
     rw [← hy]
     exact ConcreteCategory.congr_hom (cokernel.condition (Subobject.ofLE V W h)) v
 
+/-- For subobjects $V\subseteq W$ of a module, the class of an element `x` of `W` in the cokernel of
+$V\to W$ is zero if and only if `x` lies in `V`. -/
 theorem cokernelOfLEClass_eq_zero_iff {V W : Subobject M} (h : V ≤ W) (x : subobjectModule M W) :
     cokernelOfLEClass h x = 0 ↔ x.1 ∈ subobjectModule M V := by
   let e := LinearEquiv.ofInjective W.arrow.hom ((ModuleCat.mono_iff_injective _).1 inferInstance)
@@ -244,10 +252,14 @@ def pageBoundaries (r p n : ℤ) : Submodule R M :=
 
 variable {E X Φ}
 
+/-- An element `x` lies in $Z_r^{p,n-p}$ if and only if it lies in $\Phi^p$ and in $X^n$ and $Ex$
+lies in $\Phi^{p+r}$. -/
 theorem mem_pageCycles {r p n : ℤ} {x : M} :
     x ∈ pageCycles E X Φ r p n ↔ (x ∈ Φ p ∧ x ∈ X n) ∧ E x ∈ Φ (p + r) :=
   Iff.rfl
 
+/-- An element lies in $D_r^{p,n-p}$ if and only if it is $y+Ez$ with $y\in Z_{r-1}^{p+1,n-p-1}$ and
+$z\in Z_{r-1}^{p-r+1,n-p+r-2}$. -/
 theorem mem_pageBoundaries {r p n : ℤ} {x : M} :
     x ∈ pageBoundaries E X Φ r p n ↔ ∃ y ∈ pageCycles E X Φ (r - 1) (p + 1) n,
       ∃ z ∈ pageCycles E X Φ (r - 1) (p - r + 1) (n - 1), y + E z = x := by
@@ -257,6 +269,8 @@ theorem mem_pageBoundaries {r p n : ℤ} {x : M} :
 variable (E X Φ)
 
 open FilteredComplexSpectralSequence in
+/-- An element of $X^n$ lies in the numerator of the page $E_r$ of the filtered complex, in
+AxiomMath's construction of the spectral sequence, if and only if it lies in $Z_r^{p,n-p}$. -/
 theorem mem_cycles_filteredOfSubmodules (r p n : ℤ) (x : X n) :
     x ∈ ModuleCat.subobjectModule (ModuleCat.of R (X n))
       (cycles (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ).X
@@ -270,6 +284,9 @@ theorem mem_cycles_filteredOfSubmodules (r p n : ℤ) (x : X n) :
   exact ⟨fun h ↦ ⟨⟨h.1, x.2⟩, hd.1 h.2⟩, fun h ↦ ⟨h.1.1, hd.2 h.2⟩⟩
 
 open FilteredComplexSpectralSequence in
+/-- An element of $X^n$ lies in the subobject `boundaries` for the page $E_r$ of the filtered
+complex, in AxiomMath's construction of the spectral sequence, if and only if it lies in
+$D_r^{p,n-p}$. -/
 theorem mem_boundaries_filteredOfSubmodules (r p n : ℤ) (x : X n) :
     x ∈ ModuleCat.subobjectModule (ModuleCat.of R (X n))
       (boundaries (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ).X
@@ -344,6 +361,7 @@ theorem pageCycles_le_pageBoundaries_of_le {r r' p n : ℤ} (hr : 0 ≤ r) (hrr'
 
 /-! ### Convergence -/
 
+/-- If $\Phi^p\cap X^n=0$, then the step `p` of the filtration is zero in degree `n`. -/
 theorem filtrationSubobject_eq_bot {p n : ℤ} (h : Φ p ⊓ X n = ⊥) :
     filtrationSubobject (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ) p n = ⊥ := by
   refine (ModuleCat.subobjectModule (ModuleCat.of R (X n))).injective
@@ -351,6 +369,7 @@ theorem filtrationSubobject_eq_bot {p n : ℤ} (h : Φ p ⊓ X n = ⊥) :
   exact Subtype.ext ((Submodule.mem_bot R).1
     (h.le ⟨(mem_filtrationSubobject E X hE hE' Φ hΦ hEΦ p n x).1 hx, (show X n from x).2⟩))
 
+/-- If $X^n\subseteq\Phi^p$, then the step `p` of the filtration is everything in degree `n`. -/
 theorem filtrationSubobject_eq_top {p n : ℤ} (h : X n ≤ Φ p) :
     filtrationSubobject (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ) p n = ⊤ := by
   refine (ModuleCat.subobjectModule (ModuleCat.of R (X n))).injective
@@ -368,6 +387,10 @@ theorem isDegreewiseFinite_filteredOfSubmodules (h : ∀ n, ∃ a b, X n ≤ Φ 
   exact IsZero.of_mono_eq_zero _ (Subobject.mk_eq_bot_iff_zero.1
     (filtrationSubobject_eq_bot E X hE hE' Φ hΦ hEΦ hb))
 
+/-- Let $r\ge1$, $X^{p+q-1}\subseteq\Phi^a$ and $\Phi^b\cap X^{p+q+1}=0$, with $p-r+1\le a$ and
+$b\le p+r$. Then the position $(p,q)$ is stable from the page `r` on in the sense of
+`Filtered.IsStableFrom`: the filtration is zero in degree $p+q+1$ from the step $p+r$ on, and
+everything in degree $p+q-1$ up to the step $p-r+1$. -/
 theorem isStableFrom_filteredOfSubmodules {p q r a b : ℤ} (hr : 1 ≤ r) (ha : X (p + q - 1) ≤ Φ a)
     (hb : Φ b ⊓ X (p + q + 1) = ⊥) (hra : p - r + 1 ≤ a) (hrb : b ≤ p + r) :
     Filtered.IsStableFrom (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ)

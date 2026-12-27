@@ -119,6 +119,9 @@ theorem coordsD_apply_of_forall_lt (hA : ∀ k : ℤ, 0 < k → A.grading k = �
   · rfl
   · rw [Finsupp.notMem_support_iff.1 h, map_zero]
 
+/-- If `A` vanishes in positive degrees and each $e_\lambda$ is homogeneous of degree `deg λ`, the
+differential of $V\otimes_AF$ in coordinates maps the elements of degree `n` of $V\otimes_AF^k$ to
+elements of degree `n + 1` of $V\otimes_AF^k$. -/
 theorem coordsD_mem_filtration (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hb : ∀ l, b l ∈ F.grading (deg l)) (k n : ℤ) (c : Λ →₀ V.M)
     (hc : c ∈ coordsFiltration V deg k n) :
@@ -138,6 +141,7 @@ noncomputable def filtrationComplex (hA : ∀ k : ℤ, 0 < k → A.grading k = �
 noncomputable def layerD : (Λ →₀ V.M) →ₗ[R] (Λ →₀ V.M) :=
   Finsupp.mapRange.linearMap V.d
 
+/-- The differential of $V\otimes_A\overline{F^k}$ is the differential of `V` in each coordinate. -/
 @[simp]
 theorem layerD_apply (c : Λ →₀ V.M) (l : Λ) : layerD V c l = V.d (c l) :=
   rfl
@@ -157,16 +161,21 @@ variable {V V'}
 noncomputable def coordsMap (Λ : Type u) (β : V ⟶ V') : (Λ →₀ V.M) →ₗ[R] (Λ →₀ V'.M) :=
   Finsupp.mapRange.linearMap β.toFun
 
+/-- The map induced on coordinates by $\beta\colon V\to V'$ is $\beta$ in each coordinate. -/
 @[simp]
 theorem coordsMap_apply (β : V ⟶ V') (c : Λ →₀ V.M) (l : Λ) :
     coordsMap Λ β c l = β.toFun (c l) :=
   rfl
 
+/-- The map induced on coordinates by $\beta\colon V\to V'$ sends the coordinates of $v\otimes f$ to
+those of $\beta(v)\otimes f$. -/
 theorem coordsMap_tensorCoords (β : V ⟶ V') (v : V.M) (f : F.M) :
     coordsMap Λ β (tensorCoords b V v f) = tensorCoords b V' (β.toFun v) f :=
   Finsupp.ext fun l ↦ by
     rw [coordsMap_apply, tensorCoords_apply, tensorCoords_apply, β.map_smul]
 
+/-- If each $e_\lambda$ is homogeneous, the map induced on coordinates by $\beta\colon V\to V'$
+commutes with the differentials of $V\otimes_AF$ and $V'\otimes_AF$. -/
 theorem coordsMap_coordsD (hb : ∀ l, b l ∈ F.grading (deg l)) (β : V ⟶ V') (c : Λ →₀ V.M) :
     coordsMap Λ β (coordsD b V c) = coordsD b V' (coordsMap Λ β c) := by
   induction c using Finsupp.induction_linear with
@@ -182,6 +191,7 @@ theorem coordsMap_coordsD (hb : ∀ l, b l ∈ F.grading (deg l)) (β : V ⟶ V'
         coordsMap_tensorCoords, coordsMap_tensorCoords, coordsMap_tensorCoords,
         coordsD_tensorCoords b V' hb (β.map_grading p v v.2), hd]
 
+/-- The map induced on coordinates by $\beta\colon V\to V'$ preserves the degree. -/
 theorem coordsMap_mem_grading (β : V ⟶ V') {n : ℤ} {c : Λ →₀ V.M}
     (hc : c ∈ coordsGrading V deg n) : coordsMap Λ β c ∈ coordsGrading V' deg n :=
   mem_coordsGrading_iff.2 fun l ↦ β.map_grading _ _ (mem_coordsGrading_iff.1 hc l)
@@ -244,6 +254,8 @@ noncomputable def layerProj (R : Type u) [CommRing R] {W : Type u} [AddCommGroup
   map_add' _ _ := Finsupp.filter_add
   map_smul' _ _ := Finsupp.filter_smul
 
+/-- The projection onto the coordinates of degree `k` keeps the coordinate at $\lambda$ if
+`deg λ = k`, and replaces it by zero otherwise. -/
 theorem layerProj_apply {W : Type u} [AddCommGroup W] [Module R W] (k : ℤ) (c : Λ →₀ W) (l : Λ) :
     layerProj R deg k c l = if deg l = k then c l else 0 :=
   Finsupp.filter_apply _ _ _
@@ -408,6 +420,8 @@ noncomputable def toCoords (hb : ∀ l, b l ∈ F.grading (deg l)) :
     tensorComplex V F ⟶ coordsComplex b V hb :=
   tensorDesc V F _ (coordsBilinear b V hb)
 
+/-- The homomorphism from $V\otimes_AF$ to coordinates sends $v\otimes f$, for `v` of degree `p` and
+`f` of degree `q`, to the coordinates `tensorCoords b V v f`. -/
 theorem toCoords_tmul (hb : ∀ l, b l ∈ F.grading (deg l)) {p q n : ℤ} (h : p + q = n)
     (v : V.grading p) (f : F.grading q) :
     (show coordsGrading V deg n from ((toCoords b V hb).f n).hom
@@ -420,6 +434,8 @@ noncomputable def gradingProj (p : ℤ) : V.M →ₗ[R] V.grading p :=
   DirectSum.component R ℤ (fun p ↦ V.grading p) p ∘ₗ
     (DirectSum.decomposeLinearEquiv V.grading).toLinearMap
 
+/-- The projection of `V` onto its component of degree `p` is the identity on the elements of degree
+`p`. -/
 theorem gradingProj_of_mem {p : ℤ} {v : V.M} (hv : v ∈ V.grading p) :
     gradingProj V p v = ⟨v, hv⟩ :=
   Subtype.ext (DirectSum.decompose_of_mem_same V.grading hv)
@@ -432,6 +448,9 @@ noncomputable def ofCoords (hb : ∀ l, b l ∈ F.grading (deg l)) (n : ℤ) :
     ((tensorTmul V F).map (n - deg l) (deg l) n (by ring)).flip ⟨b l, hb l⟩ ∘ₗ
       gradingProj V (n - deg l)
 
+/-- If `v` is homogeneous of degree `p` and $p+\deg\lambda=n$, the map from coordinates to
+$V\otimes_AF$ in degree `n` sends the family with the only entry `v`, at $\lambda$, to
+$v\otimes e_\lambda$. -/
 theorem ofCoords_single (hb : ∀ l, b l ∈ F.grading (deg l)) {n p : ℤ} (l : Λ)
     (h : p + deg l = n) {v : V.M} (hv : v ∈ V.grading p) :
     ofCoords b V hb n (Finsupp.single l v) =
@@ -517,6 +536,8 @@ noncomputable def tensorMapRight (β : V ⟶ V') : tensorComplex V F ⟶ tensorC
         exact congrArg (fun z ↦ (tensorTmul V' F).map (p + 1) q (n + 1) (by lia) z y)
           (Subtype.ext (LinearMap.congr_fun β.map_d x.1).symm) }
 
+/-- The map $\beta\otimes_AF$ sends $x\otimes y$ to $\beta(x)\otimes y$, for homogeneous `x` and
+`y`. -/
 theorem tensorMapRight_tmul (β : V ⟶ V') {p q n : ℤ} (h : p + q = n) (x : V.grading p)
     (y : F.grading q) :
     ((tensorMapRight F β).f n).hom ((tensorTmul V F).map p q n h x y) =

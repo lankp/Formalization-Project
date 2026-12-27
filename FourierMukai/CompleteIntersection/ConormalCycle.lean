@@ -93,12 +93,17 @@ lemma d_conormalCycle_eq_zero (a : P.Ring) (ha : algebraMap P.Ring R a = 0) :
     ((congrArg (fun w ↦ ExtendScalars.mk (extensionTensorMap P) w (barZero k P.Ring 1)) h₀).trans
       (ExtendScalars.zero_mk _ _))
 
+/-- In the tensored bar complex, a factor `x` of `A ⊗[k] A` in the first entry of the element
+`barOne k A x y` of degree one can be moved into the scalar `w` of `R ⊗[k] R`, as its image under
+`A ⊗[k] A → R ⊗[k] R`. -/
 lemma mk_barOne (w : R ⊗[k] R) (x y : P.Ring ⊗[k] P.Ring) :
     ExtendScalars.mk (extensionTensorMap P) w (barOne k P.Ring x y) =
       ExtendScalars.mk (extensionTensorMap P) (w * extensionTensorMap P x)
         (barOne k P.Ring 1 y) := by
   rw [ExtendScalars.mk_mul_map, smul_barOne, mul_one]
 
+/-- The multiple by `w` in `R ⊗[k] R` of the element `1 ⊗ a ⊗ 1` is the class of `w` tensored with
+the element `barOne k A 1 (a ⊗ 1)` of degree one of the bar resolution. -/
 lemma smul_conormalCycle (w : R ⊗[k] R) (a : P.Ring) :
     w • conormalCycle P a =
       ExtendScalars.mk (extensionTensorMap P) w (barOne k P.Ring 1 (a ⊗ₜ[k] 1)) :=
@@ -168,6 +173,7 @@ lemma d_mk_barTwo_right (i a : P.Ring) :
 
 /-! ### The classes of the cycles -/
 
+/-- The element `1 ⊗ a ⊗ 1` of the tensored bar complex is additive in `a`. -/
 lemma conormalCycle_add (a a' : P.Ring) :
     conormalCycle P (a + a') = conormalCycle P a + conormalCycle P a' := by
   rw [conormalCycle, conormalCycle, conormalCycle, TensorProduct.add_tmul, barOne_add, map_add]
@@ -182,6 +188,7 @@ def conormalHomologyClass (i : P.ker) : (diagonalBaseChangeBarComplex P).homolog
   (diagonalBaseChangeBarComplex P).moduleCatHomologyClass 2 1 0 (by simp) (by simp)
     (conormalCycleKer P i)
 
+/-- The homology class of the cycle `1 ⊗ i ⊗ 1` is additive in the element `i` of the kernel `I`. -/
 lemma conormalHomologyClass_add (i i' : P.ker) :
     conormalHomologyClass P (i + i') = conormalHomologyClass P i + conormalHomologyClass P i' :=
   (congrArg _ (Subtype.ext (conormalCycle_add P i i') :
@@ -239,6 +246,8 @@ def conormalHomologyClassLinearMap :
   map_add' := conormalHomologyClass_add P
   map_smul' := conormalHomologyClass_smul_left P
 
+/-- The linear map that sends an element `i` of the kernel `I` to the homology class of `1 ⊗ i ⊗ 1`
+vanishes on `I ^ 2`. -/
 lemma smul_top_le_ker_conormalHomologyClassLinearMap :
     (P.ker • ⊤ : Submodule P.Ring P.ker) ≤ LinearMap.ker (conormalHomologyClassLinearMap P) :=
   Submodule.smul_le.2 fun a ha i _ ↦ LinearMap.mem_ker.2 <|
@@ -254,6 +263,8 @@ def kerCotangentToHomology :
   (P.ker • ⊤ : Submodule P.Ring P.ker).liftQ (conormalHomologyClassLinearMap P)
     (smul_top_le_ker_conormalHomologyClassLinearMap P)
 
+/-- The map from `I / I ^ 2` to the homology of the tensored bar complex sends the class of `i` to
+the homology class of `1 ⊗ i ⊗ 1`. -/
 lemma kerCotangentToHomology_toCotangent (i : P.ker) :
     kerCotangentToHomology P (Ideal.toCotangent _ i) = conormalHomologyClass P i :=
   rfl
@@ -263,10 +274,14 @@ module `I / I ^ 2`. -/
 def cotangentToHomologyFun (c : P.Cotangent) : (diagonalBaseChangeBarComplex P).homology 1 :=
   kerCotangentToHomology P c.val
 
+/-- The function `cotangentToHomologyFun P` on the cotangent module of the presentation sends the
+class of `i` to the homology class of `1 ⊗ i ⊗ 1`. -/
 lemma cotangentToHomologyFun_mk (i : P.ker) :
     cotangentToHomologyFun P (Algebra.Extension.Cotangent.mk i) = conormalHomologyClass P i :=
   rfl
 
+/-- The function `cotangentToHomologyFun P` from the cotangent module of the presentation to the
+homology of the tensored bar complex is additive. -/
 lemma cotangentToHomologyFun_add (c c' : P.Cotangent) :
     cotangentToHomologyFun P (c + c') =
       cotangentToHomologyFun P c + cotangentToHomologyFun P c' :=
@@ -316,6 +331,8 @@ def cotangentToHomology :
       map_add' := cotangentToHomologyFun_add P
       map_smul' := cotangentToHomologyFun_smul P }
 
+/-- The morphism of `R ⊗[k] R`-modules from `I / I ^ 2` to the homology of the tensored bar complex
+sends the class of `i` to the homology class of `1 ⊗ i ⊗ 1`. -/
 lemma cotangentToHomology_mk (i : P.ker) :
     cotangentToHomology P (Algebra.Extension.Cotangent.mk i) = conormalHomologyClass P i :=
   rfl

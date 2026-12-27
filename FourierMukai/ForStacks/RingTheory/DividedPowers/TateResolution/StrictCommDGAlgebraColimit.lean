@@ -56,9 +56,12 @@ noncomputable def chainMap (m k : ℕ) (h : m ≤ k) : (B m).carrier →ₐ[R] (
   Nat.leRec (motive := fun k _ ↦ (B m).carrier →ₐ[R] (B k).carrier) (AlgHom.id R _)
     (fun k _ g ↦ (f k).comp g) h
 
+/-- The map $B_m \to B_m$ of the sequence is the identity. -/
 theorem chainMap_self (m : ℕ) : chainMap B f m m le_rfl = AlgHom.id R _ :=
   Nat.leRec_self _ _
 
+/-- For $m \le k$, the map $B_m \to B_{k+1}$ is the map $B_m \to B_k$ followed by the map
+$B_k \to B_{k+1}$ of the sequence. -/
 theorem chainMap_succ {m k : ℕ} (h : m ≤ k) :
     chainMap B f m (k + 1) (h.trans k.le_succ) = (f k).comp (chainMap B f m k h) :=
   Nat.leRec_succ _ _ h
@@ -75,6 +78,8 @@ instance chainMap_directedSystem :
 
 variable {B f}
 
+/-- If the maps $B_n \to B_{n+1}$ preserve the degrees, then so do the composites $B_n \to B_k$ for
+$n \le k$. -/
 theorem chainMap_mem_grade (hf : ∀ n m, ∀ x ∈ (B n).grade m, f n x ∈ (B (n + 1)).grade m)
     {n k : ℕ} (h : n ≤ k) {m : ℕ} {x : (B n).carrier} (hx : x ∈ (B n).grade m) :
     chainMap B f n k h x ∈ (B k).grade m := by
@@ -82,6 +87,8 @@ theorem chainMap_mem_grade (hf : ∀ n m, ∀ x ∈ (B n).grade m, f n x ∈ (B 
   | refl => rwa [chainMap_self]
   | step h ih => rw [chainMap_succ B f h]; exact hf _ _ _ ih
 
+/-- If the maps $B_n \to B_{n+1}$ commute with the differentials, then so do the composites
+$B_n \to B_k$ for $n \le k$. -/
 theorem differential_chainMap
     (hd : ∀ n x, (B (n + 1)).differential (f n x) = f n ((B n).differential x))
     {n k : ℕ} (h : n ≤ k) (x : (B n).carrier) :
@@ -102,15 +109,18 @@ abbrev ColimitCarrier : Type v :=
 noncomputable def colimitInclusion (n : ℕ) : (B n).carrier →ₐ[R] ColimitCarrier B f :=
   DirectLimit.Algebra.of _ (fun m k h ↦ chainMap B f m k h) n
 
+/-- For $n \le k$, an element of $B_n$ and its image in $B_k$ have the same image in the colimit. -/
 theorem colimitInclusion_chainMap {n k : ℕ} (h : n ≤ k) (x : (B n).carrier) :
     colimitInclusion B f k (chainMap B f n k h x) = colimitInclusion B f n x :=
   DirectLimit.Algebra.of_f (f := fun m k h ↦ chainMap B f m k h) h x
 
+/-- An element of $B_n$ and its image in $B_{n+1}$ have the same image in the colimit. -/
 theorem colimitInclusion_step (n : ℕ) (x : (B n).carrier) :
     colimitInclusion B f (n + 1) (f n x) = colimitInclusion B f n x := by
   rw [← colimitInclusion_chainMap B f n.le_succ x, chainMap_succ B f le_rfl, chainMap_self,
     AlgHom.comp_apply, AlgHom.id_apply]
 
+/-- Every element of the colimit is the image of an element of some stage $B_n$. -/
 theorem exists_colimitInclusion (x : ColimitCarrier B f) :
     ∃ n y, colimitInclusion B f n y = x := by
   obtain ⟨n, y, rfl⟩ := DirectLimit.exists_eq_mk _ x
@@ -140,6 +150,7 @@ section Grading
 
 variable {B f} (hf : ∀ n m, ∀ x ∈ (B n).grade m, f n x ∈ (B (n + 1)).grade m)
 
+/-- The maps from the stages to the colimit preserve the degrees. -/
 theorem colimitInclusion_mem_grade {n m : ℕ} {x : (B n).carrier} (hx : x ∈ (B n).grade m) :
     colimitInclusion B f n x ∈ colimitGrade B f hf m :=
   ⟨n, x, hx, rfl⟩
@@ -151,6 +162,8 @@ noncomputable def stageDecompose (n : ℕ) :
       fun _ hx ↦ colimitInclusion_mem_grade hf hx) ∘ₗ
     (DirectSum.decomposeLinearEquiv (B n).grade).toLinearMap
 
+/-- For an element `x` of degree `m` of a stage, the family of the homogeneous components of its
+image in the colimit is that image, placed in degree `m`. -/
 theorem stageDecompose_of_mem {n m : ℕ} {x : (B n).carrier} (hx : x ∈ (B n).grade m) :
     stageDecompose hf n x =
       DirectSum.of (fun m ↦ colimitGrade B f hf m) m ⟨_, colimitInclusion_mem_grade hf hx⟩ := by
@@ -158,6 +171,8 @@ theorem stageDecompose_of_mem {n m : ℕ} {x : (B n).carrier} (hx : x ∈ (B n).
     DirectSum.decomposeLinearEquiv_apply, DirectSum.decompose_of_mem _ hx]
   exact DirectSum.lmap_lof ..
 
+/-- For $n \le k$, an element of $B_n$ and its image in $B_k$ have the same homogeneous components
+in the colimit. -/
 theorem stageDecompose_chainMap {n k : ℕ} (h : n ≤ k) (x : (B n).carrier) :
     stageDecompose hf k (chainMap B f n k h x) = stageDecompose hf n x := by
   induction x using DirectSum.Decomposition.inductionOn (B n).grade with
@@ -174,6 +189,8 @@ noncomputable def colimitDecompose :
   DirectLimit.Module.lift R ℕ _ (fun m k h ↦ chainMap B f m k h) (stageDecompose hf)
     fun _ _ h x ↦ stageDecompose_chainMap hf h x
 
+/-- The homogeneous components of the image in the colimit of an element `x` of a stage are those
+given by `stageDecompose` at `x`. -/
 theorem colimitDecompose_inclusion (n : ℕ) (x : (B n).carrier) :
     colimitDecompose hf (colimitInclusion B f n x) = stageDecompose hf n x :=
   rfl
@@ -215,6 +232,8 @@ theorem exists_colimitInclusion_eq₂ {m m' : ℕ} {x y : ColimitCarrier B f}
     chainMap_mem_grade hf (le_max_right n k) hy, colimitInclusion_chainMap B f _ _,
     colimitInclusion_chainMap B f _ _⟩
 
+/-- The colimit of a sequence of strictly graded-commutative differential graded algebras, along
+homomorphisms which preserve the degrees, is strictly graded-commutative. -/
 theorem isStrictlyGradedComm_colimit :
     haveI := colimitGradedAlgebra hf
     IsStrictlyGradedComm (colimitGrade B f hf) := by
@@ -234,11 +253,14 @@ noncomputable def colimitDifferential : ColimitCarrier B f →ₗ[R] ColimitCarr
     (fun n ↦ (colimitInclusion B f n).toLinearMap ∘ₗ (B n).differential) fun _ _ h x ↦
       (congrArg _ (differential_chainMap hd h x)).trans (colimitInclusion_chainMap B f h _)
 
+/-- The maps from the stages to the colimit commute with the differentials. -/
 theorem colimitDifferential_inclusion (n : ℕ) (x : (B n).carrier) :
     colimitDifferential hd (colimitInclusion B f n x) =
       colimitInclusion B f n ((B n).differential x) :=
   rfl
 
+/-- The colimit of a sequence of differential graded algebras, along homomorphisms which preserve
+the degrees and commute with the differentials, is a differential graded algebra. -/
 theorem isDifferentialGradedAlgebra_colimit :
     haveI := colimitGradedAlgebra hf
     IsDifferentialGradedAlgebra (colimitGrade B f hf) (colimitDifferential hd) := by

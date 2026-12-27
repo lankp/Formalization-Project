@@ -79,12 +79,18 @@ section Cube
 
 variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
+/-- The first projection of `Y₁ ×_{S'} Y₂` after the morphism
+`(Y₁ ×_{S'} T) ×_T (Y₂ ×_{S'} T) ⟶ Y₁ ×_{S'} Y₂` is the first projection followed by
+`Y₁ ×_{S'} T ⟶ Y₁`. -/
 @[reassoc]
 lemma cubeMap_fst :
     cubeMap f₁ f₂ t ≫ pullback.fst f₁ f₂ =
       pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t) ≫ pullback.fst f₁ t := by
   simp [cubeMap, pullback.map]
 
+/-- The second projection of `Y₁ ×_{S'} Y₂` after the morphism
+`(Y₁ ×_{S'} T) ×_T (Y₂ ×_{S'} T) ⟶ Y₁ ×_{S'} Y₂` is the second projection followed by
+`Y₂ ×_{S'} T ⟶ Y₂`. -/
 @[reassoc]
 lemma cubeMap_snd :
     cubeMap f₁ f₂ t ≫ pullback.snd f₁ f₂ =

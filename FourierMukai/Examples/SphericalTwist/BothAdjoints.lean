@@ -60,9 +60,12 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 def spanningClass (X : ℤ → C) : Set C :=
   Set.range X ∪ {F | ∀ (n : ℤ) (a : X n ⟶ F), a = 0}
 
+/-- Every member `X n` of the family lies in `spanningClass X`. -/
 theorem mem_spanningClass (X : ℤ → C) (n : ℤ) : X n ∈ spanningClass X :=
   Or.inl ⟨n, rfl⟩
 
+/-- An object `F` such that every morphism `X n ⟶ F`, for every `n`, is zero lies in
+`spanningClass X`. -/
 theorem mem_spanningClass_of_orth {X : ℤ → C} {F : C} (hF : ∀ (n : ℤ) (a : X n ⟶ F), a = 0) :
     F ∈ spanningClass X :=
   Or.inr hF

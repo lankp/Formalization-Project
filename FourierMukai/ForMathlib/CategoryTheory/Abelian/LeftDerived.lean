@@ -54,6 +54,9 @@ instance instIsIsoHomologyZeroToObj [PreservesFiniteColimits F] : IsIso (P.homol
   inferInstanceAs (IsIso (((F.mapHomologicalComplex _).obj P.complex).homologyι 0 ≫
     P.fromLeftDerivedZero' F))
 
+/-- For a projective resolution `P` of `X`, the composite of the projection from the cycles of
+degree `0` of $F(P)$ to $H_0(F(P))$ with the morphism $H_0(F(P))\to F(X)$ is the inclusion of the
+cycles in $F(P_0)$ followed by `F` of the augmentation $P_0\to X$. -/
 @[reassoc]
 lemma homologyπ_comp_homologyZeroToObj :
     ((F.mapHomologicalComplex _).obj P.complex).homologyπ 0 ≫ P.homologyZeroToObj F =

@@ -149,13 +149,15 @@ theorem exists_hom_structureDerived_ne_zero {Z : AlgebraicSpaces B S hS} (i : Z 
     ∃ f : structureDerived X ⟶ singleModule
       ((modulePushforward B S hS i).obj (structureModule Z)) 0,
       f ≠ 0 := by
-  have h0 : (pullUnitIso i).hom ≠ 0 := fun h ↦ not_isZero_unit_of_nonempty_points B S hS Z ⟨z⟩ <|
+  have h0 : (smallEtaleDerivedPullbackUnitIso B S hS i).hom ≠ 0 := fun h ↦
+    not_isZero_unit_of_nonempty_points B S hS Z ⟨z⟩ <|
     .of_full_of_faithful_of_isZero (DerivedCategory.singleFunctor
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) 0) _ <|
-        (IsZero.iff_id_eq_zero (structureDerived Z)).2 <| by rw [← (pullUnitIso i).inv_hom_id, h,
-          comp_zero]
+        (IsZero.iff_id_eq_zero (structureDerived Z)).2 <| by
+          rw [← (smallEtaleDerivedPullbackUnitIso B S hS i).inv_hom_id, h, comp_zero]
   have : (pull i).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS i
-  refine ⟨(pullPushAdj i).homEquiv _ _ (pullUnitIso i).hom ≫ (pushUnitIso i hi).hom,
+  refine ⟨(pullPushAdj i).homEquiv _ _ (smallEtaleDerivedPullbackUnitIso B S hS i).hom ≫
+    (pushUnitIso i hi).hom,
     fun h ↦ h0 (((pullPushAdj i).homEquiv _ _).injective ?_)⟩
   exact ((Preadditive.IsIso.comp_right_eq_zero _ _).1 h).trans
     ((pullPushAdj i).homAddEquiv_zero _ _).symm

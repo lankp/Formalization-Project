@@ -51,13 +51,14 @@ indecomposable: it is equivalent to $D^b_{\mathrm{coh}}$ of the component. -/
 theorem isIndecomposable_componentSubcategory {X : AlgebraicSpaces B S hS}
     (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     IsIndecomposable (componentSubcategory hX c).FullSubcategory := by
-  have hj : IsOpenImmersion B S hS (componentι hX c).hom := Openness.isOpenImmersion_openSubspaceι _
+  have hj : IsOpenImmersion B S hS (componentι hX c).hom :=
+    Openness.isOpenImmersion_openPointsSubspaceHom _
     _
   have hc := isClosed_range_componentι hX c
   obtain ⟨h₁, h₂, h₃⟩ := pushDbCoh_full_faithful_isTriangulated _ hj hc
   exact (ObjectProperty.isIndecomposable_iff_of_eq_essImage (pushDbCoh _ hj hc) rfl).2
     (isIndecomposable_dbCoh (isNoetherianSpace_of_isOpenImmersion_of_isClosed_range _ hX hj hc)
-      (connectedSpace_pts_of_range_ptsMap_eq hj (Openness.range_ptsMap_openSubspaceι _ _)))
+      (connectedSpace_pts_of_range_ptsMap_eq hj (Openness.range_ptsMap_openPointsSubspaceHom _ _)))
 
 /-- **Corollary 6.11** (`cor:components_categorical`): an exact equivalence of the categories
 $D^b_{\mathrm{coh}}$ matches the connected components.

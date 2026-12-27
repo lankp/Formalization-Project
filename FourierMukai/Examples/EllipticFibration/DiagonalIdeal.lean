@@ -84,9 +84,13 @@ the triangle of `C_f`. -/
 def diagIdealTriangle : Triangle (D B S hS (pullback f f)) :=
   (structureConeTriangle (pullback.diagonal f)).invRotate
 
+/-- The first object of the triangle `𝓘_{Δ_f} ⟶ 𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y ⟶ 𝓘_{Δ_f}[1]` is the ideal
+sheaf `𝓘_{Δ_f}` of the diagonal. -/
 theorem diagIdealTriangle_obj₁ : (diagIdealTriangle f).obj₁ = diagIdeal f :=
   rfl
 
+/-- The second morphism of the triangle `𝓘_{Δ_f} ⟶ 𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y ⟶ 𝓘_{Δ_f}[1]` is the
+unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`. -/
 theorem diagIdealTriangle_mor₂ :
     (diagIdealTriangle f).mor₂ = structureUnit (pullback.diagonal f) :=
   rfl

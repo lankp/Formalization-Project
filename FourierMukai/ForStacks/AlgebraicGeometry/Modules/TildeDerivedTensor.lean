@@ -221,6 +221,8 @@ def specTildeTensorIso (M N : ModuleCat.{u} A) :
   tildeTensorIso A M N
 
 variable {A} in
+/-- The isomorphism `(M ⊗_A N)~ ≅ M~ ⊗ N~` is natural in both variables: it is compatible with the
+morphisms induced by `f : M ⟶ M'` and `g : N ⟶ N'`. -/
 lemma specTildeTensorIso_natural {M M' N N' : ModuleCat.{u} A} (f : M ⟶ M') (g : N ⟶ N') :
     (specTilde A).map (f ⊗ₘ g) ≫ (specTildeTensorIso A M' N').hom =
       (specTildeTensorIso A M N).hom ≫
@@ -232,6 +234,7 @@ lemma specTildeTensorIso_natural {M M' N N' : ModuleCat.{u} A} (f : M ⟶ M') (g
   exact tildeTensorIso_natural A f g
 
 variable {A} in
+/-- The isomorphism `(M ⊗_A N)~ ≅ M~ ⊗ N~` is natural in `M`. -/
 lemma specTildeTensorIso_naturality_left {M M' : ModuleCat.{u} A} (f : M ⟶ M')
     (N : ModuleCat.{u} A) :
     (specTilde A).map (((curriedTensor (ModuleCat.{u} A)).map f).app N) ≫
@@ -244,6 +247,7 @@ lemma specTildeTensorIso_naturality_left {M M' : ModuleCat.{u} A} (f : M ⟶ M')
   rwa [MonoidalCategory.tensorHom_id] at h
 
 variable {A} in
+/-- The isomorphism `(M ⊗_A N)~ ≅ M~ ⊗ N~` is natural in `N`. -/
 lemma specTildeTensorIso_naturality_right (M : ModuleCat.{u} A) {N N' : ModuleCat.{u} A}
     (g : N ⟶ N') :
     (specTilde A).map (((curriedTensor (ModuleCat.{u} A)).obj M).map g) ≫
@@ -283,6 +287,10 @@ instance : NatTrans.CommShift₂Int (specTildeTensorComplexIso A).hom :=
 
 /-! ### The derived tensor product -/
 
+/-- Every complex `K` of `A`-modules has a quasi-isomorphism `L ⟶ K` from a complex `L` with the
+following two properties: the derived tensor product with `L` is the total tensor product with `L`,
+for every complex of `A`-modules in the other variable, and the same holds for `L~` and every
+complex of modules on `Spec A`. -/
 lemma exists_resolution_isIso_flipAt (K : CochainComplex (ModuleCat.{u} A) ℤ) :
     ∃ (L : CochainComplex (ModuleCat.{u} A) ℤ) (s : L ⟶ K), QuasiIso s ∧
       IsIso (NatTrans.flipAt (derivedTensorToTotalBifunctor A) L) ∧

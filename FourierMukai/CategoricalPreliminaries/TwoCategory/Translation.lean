@@ -77,6 +77,10 @@ This file formalizes, from
   the corresponding data of `Cat`.  Uniqueness is faithfulness on 2-morphisms
   (`Trans.TwoCellData.eq_ofBicategory`); by the same argument such data satisfies
   the axioms (`Trans.TwoCellData.isBicategory_of_isOverCat`).
+
+## References
+
+* [GL26, Definition B.1, Lemma B.2, Definition B.3, Lemmas B.4 and B.5]
 -/
 
 @[expose] public section
@@ -97,9 +101,12 @@ variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
   [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
   {T : C ⥤ C} {T' : C' ⥤ C'} {T'' : C'' ⥤ C''}
 
+/-- The identity transformation of a functor `F` is transnatural for every translation isomorphism
+of `F`. -/
 lemma IsTransnatural.id {F : C ⥤ C'} (ξ : T ⋙ F ≅ F ⋙ T') : IsTransnatural ξ ξ (𝟙 F) := by
   intro c; simp
 
+/-- The vertical composite of two transnatural transformations is transnatural. -/
 lemma IsTransnatural.comp {F G H : C ⥤ C'} {ξ : T ⋙ F ≅ F ⋙ T'} {ζ : T ⋙ G ≅ G ⋙ T'}
     {θ : T ⋙ H ≅ H ⋙ T'} {α : F ⟶ G} {β : G ⟶ H} (hα : IsTransnatural ξ ζ α)
     (hβ : IsTransnatural ζ θ β) : IsTransnatural ξ θ (α ≫ β) := by
@@ -107,6 +114,8 @@ lemma IsTransnatural.comp {F G H : C ⥤ C'} {ξ : T ⋙ F ≅ F ⋙ T'} {ζ : T
   simp only [NatTrans.comp_app, assoc, T'.map_comp]
   rw [hβ c, reassoc_of% (hα c)]
 
+/-- The whiskering of a transnatural transformation with a 1-morphism `(F, ξ)` on the left is
+transnatural. -/
 lemma IsTransnatural.whiskerLeft {F : C ⥤ C'} (ξ : T ⋙ F ≅ F ⋙ T') {G H : C' ⥤ C''}
     {ζ : T' ⋙ G ≅ G ⋙ T''} {θ : T' ⋙ H ≅ H ⋙ T''} {β : G ⟶ H} (hβ : IsTransnatural ζ θ β) :
     IsTransnatural (compIso ξ ζ) (compIso ξ θ) (Functor.whiskerLeft F β) := by
@@ -117,6 +126,8 @@ lemma IsTransnatural.whiskerLeft {F : C ⥤ C'} (ξ : T ⋙ F ≅ F ⋙ T') {G H
   rw [hβ (F.obj c)]
   simp
 
+/-- The whiskering of a transnatural transformation with a 1-morphism `(H, θ)` on the right is
+transnatural. -/
 lemma IsTransnatural.whiskerRight {F G : C ⥤ C'} {ξ : T ⋙ F ≅ F ⋙ T'}
     {ζ : T ⋙ G ≅ G ⋙ T'} {α : F ⟶ G} (hα : IsTransnatural ξ ζ α) {H : C' ⥤ C''}
     (θ : T' ⋙ H ≅ H ⋙ T'') :
@@ -144,48 +155,80 @@ end transnat
 
 /-! ### The bicategory -/
 
+/-- Two 2-morphisms of `Trans` are equal if their underlying natural transformations are. -/
 @[ext]
 lemma hom₂_ext {X Y : TransCat.{v, u}} {f g : X ⟶ Y} {α β : f ⟶ g} (h : α.τ = β.τ) :
     α = β :=
   Hom₂.ext h
 
+/-- The natural transformation underlying the 2-isomorphism of `Trans` given by a transnatural
+isomorphism `e` is `e`. -/
 @[simp] lemma isoMk_hom_τ {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     (he : IsTransnatural f.ξ g.ξ e.hom) : (isoMk e he).hom.τ = e.hom := rfl
+
+/-- The natural transformation underlying the inverse of the 2-isomorphism of `Trans` given by a
+transnatural isomorphism `e` is the inverse of `e`. -/
 @[simp] lemma isoMk_inv_τ {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     (he : IsTransnatural f.ξ g.ξ e.hom) : (isoMk e he).inv.τ = e.inv := rfl
 
+/-- The associator of the underlying functors of three composable 1-morphisms of `Trans` is
+transnatural. -/
 lemma associator_transnat {W X Y Z : TransCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     IsTransnatural ((f ≫ g) ≫ h).ξ (f ≫ (g ≫ h)).ξ
       (Functor.associator f.F g.F h.F).hom := by
   intro c; simp
 
+/-- The left unitor of the underlying functor of a 1-morphism of `Trans` is transnatural. -/
 lemma leftUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     IsTransnatural (𝟙 X ≫ f).ξ f.ξ (Functor.leftUnitor f.F).hom := by
   intro c; simp
 
+/-- The right unitor of the underlying functor of a 1-morphism of `Trans` is transnatural. -/
 lemma rightUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     IsTransnatural (f ≫ 𝟙 Y).ξ f.ξ (Functor.rightUnitor f.F).hom := by
   intro c; simp
 
+/-- The left whiskering in `Trans` is the left whiskering of the underlying natural
+transformations. -/
 @[simp] lemma whiskerLeft_τ {X Y Z : TransCat.{v, u}} (f : X ⟶ Y) {g h : Y ⟶ Z} (η : g ⟶ h) :
     (f ◁ η).τ = Functor.whiskerLeft f.F η.τ := rfl
+
+/-- The right whiskering in `Trans` is the right whiskering of the underlying natural
+transformations. -/
 @[simp] lemma whiskerRight_τ {X Y Z : TransCat.{v, u}} {f g : X ⟶ Y} (η : f ⟶ g) (h : Y ⟶ Z) :
     (η ▷ h).τ = Functor.whiskerRight η.τ h.F := rfl
+
+/-- The associator of `Trans` is the associator of the underlying functors. -/
 @[simp] lemma associator_hom_τ {W X Y Z : TransCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y)
     (h : Y ⟶ Z) : (α_ f g h).hom.τ = (Functor.associator f.F g.F h.F).hom := rfl
+
+/-- The inverse of the associator of `Trans` is the inverse of the associator of the underlying
+functors. -/
 @[simp] lemma associator_inv_τ {W X Y Z : TransCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y)
     (h : Y ⟶ Z) : (α_ f g h).inv.τ = (Functor.associator f.F g.F h.F).inv := rfl
+
+/-- The left unitor of `Trans` is the left unitor of the underlying functor. -/
 @[simp] lemma leftUnitor_hom_τ {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     (λ_ f).hom.τ = (Functor.leftUnitor f.F).hom := rfl
+
+/-- The inverse of the left unitor of `Trans` is the inverse of the left unitor of the underlying
+functor. -/
 @[simp] lemma leftUnitor_inv_τ {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     (λ_ f).inv.τ = (Functor.leftUnitor f.F).inv := rfl
+
+/-- The right unitor of `Trans` is the right unitor of the underlying functor. -/
 @[simp] lemma rightUnitor_hom_τ {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     (ρ_ f).hom.τ = (Functor.rightUnitor f.F).hom := rfl
+
+/-- The inverse of the right unitor of `Trans` is the inverse of the right unitor of the underlying
+functor. -/
 @[simp] lemma rightUnitor_inv_τ {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     (ρ_ f).inv.τ = (Functor.rightUnitor f.F).inv := rfl
 
 /-! ### Strictness -/
 
+/-- Two 1-morphisms `(F, ξ)` and `(G, ζ)` of `Trans` are equal if the functors are equal and the
+components of `ξ` and `ζ` agree under this equality. -/
 lemma Hom.ext_of_eq {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (hF : f.F = g.F)
     (hξ : ∀ c, f.ξ.hom.app c = eqToHom (by rw [hF]) ≫ g.ξ.hom.app c ≫ eqToHom (by rw [hF])) :
     f = g := by
@@ -198,6 +241,8 @@ lemma Hom.ext_of_eq {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (hF : f.F = g.F)
   subst this
   rfl
 
+/-- The natural transformation underlying the 2-morphism of `Trans` given by an equality of
+1-morphisms is the one given by the equality of the underlying functors. -/
 @[simp] lemma eqToHom_τ {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (h : f = g) :
     (eqToHom h).τ = eqToHom (congrArg Hom.F h) := by
   subst h; rfl
@@ -238,9 +283,16 @@ def forget : StrictPseudofunctor TransCat.{v, u} Cat.{v, u} :=
       map₂_associator f g h := by
         ext x; exact ((id_comp _).trans (comp_id _)).symm }
 
+/-- The forgetful 2-functor `Trans → Cat` sends a category with translation to its underlying
+category. -/
 @[simp] lemma forget_obj (X : TransCat.{v, u}) : forget.obj X = X.base := rfl
+
+/-- The forgetful 2-functor `Trans → Cat` sends a 1-morphism `(F, ξ)` to `F`. -/
 @[simp] lemma forget_map {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     forget.map f = Cat.Hom.ofFunctor f.F := rfl
+
+/-- The forgetful 2-functor `Trans → Cat` sends a 2-morphism to its underlying natural
+transformation. -/
 @[simp] lemma forget_map₂ {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (η : f ⟶ g) :
     forget.map₂ η = Cat.Hom₂.ofNatTrans η.τ := rfl
 
@@ -274,6 +326,7 @@ def TwoCellData.ofBicategory : TwoCellData F where
   rightUnitorInv f := (ρ_ f).inv
 
 variable (F) in
+/-- The forgetful assignment sends the 2-cell data of the bicategory `Trans` to those of `Cat`. -/
 lemma TwoCellData.ofBicategory_isOverCat : (TwoCellData.ofBicategory F).IsOverCat := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intros <;> (try refine ⟨?_, ?_, ?_, ?_⟩) <;>
     (try refine ⟨?_, ?_⟩) <;> rfl

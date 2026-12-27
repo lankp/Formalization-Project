@@ -69,6 +69,8 @@ variable {R : Type u} [CommRing R] {A : StrictCommDGAlgebra.{u, v} R}
 
 namespace Under
 
+/-- The structure homomorphism of a differential graded algebra under `A` commutes with taking the
+homogeneous component of degree `n`. -/
 theorem gradedPart_hom (C : A.Under) (a : A.carrier) (n : ℕ) :
     gradedPart C.algebra.grade (C.hom a) n = C.hom (gradedPart A.grade a n) :=
   gradedPart_ringHom A.grade C.algebra.grade (C.hom : A.carrier →+* C.algebra.carrier)
@@ -167,6 +169,9 @@ variable {R' : Type u'} [CommRing R'] {A' : StrictCommDGAlgebra.{u', v'} R'}
 
 include e
 
+/-- Let an algebra under `A` and one under `A'` be isomorphic along a map $\varphi \colon A \to A'$
+which sends cycles to cycles. If the map from $H_n(A)$ to the homology of the first is surjective,
+then so is the map from $H_n(A')$ to the homology of the second. -/
 theorem homologyMap_surjective (hφ : ∀ a, A.differential a = 0 → A'.differential (φ a) = 0) {n : ℕ}
     (h : Function.Surjective (C.homologyMap n)) : Function.Surjective (C'.homologyMap n) := by
   refine (C'.homologyMap_surjective_iff n).2 fun y hy hdy ↦ ?_
@@ -175,6 +180,11 @@ theorem homologyMap_surjective (hφ : ∀ a, A.differential a = 0 → A'.differe
   obtain ⟨a, ha, c, rfl⟩ := (C.homologyMap_surjective_iff n).1 h y ((e.mem_grade_iff n y).1 hy) hdy
   exact ⟨φ a, hφ a ha, e.toAddEquiv c, by rw [map_add, e.map_hom, e.map_differential]⟩
 
+/-- Let an algebra `C` under `A` and an algebra `C'` under `A'` be isomorphic along a map
+$\varphi \colon A \to A'$ which sends cycles to cycles, and let `w` and `w'` be the classes of a
+cycle `z` of `A` and of a cycle `z'` of `A'` with $z' = \varphi(z)$. If $H_n(C)$ is the sum of the
+image of $H_n(A)$ and of its part $w H(C)$, then $H_n(C')$ is the sum of the image of $H_n(A')$ and
+of its part $w' H(C')$. -/
 theorem range_homologyMap_sup_classRange_eq_top
     (hφ : ∀ a, A.differential a = 0 → A'.differential (φ a) = 0) {z : A.HomogeneousCycle}
     {z' : A'.HomogeneousCycle} (hz : z'.val = φ z.val) {n : ℕ}
@@ -223,6 +233,8 @@ def IsNakayamaCycle (z : A.HomogeneousCycle) : Prop :=
       (A.adjoinCycles l).algebra.classRange ((A.adjoinCycles l).mapCycle z) n = ⊤ →
     Function.Surjective ((A.adjoinCycles l).homologyMap n)
 
+/-- A cycle of positive degree has the property `IsNakayamaCycle`, which is a condition on cycles of
+degree zero only. -/
 theorem isNakayamaCycle_of_pos {z : A.HomogeneousCycle} (hz : 0 < z.degree) :
     A.IsNakayamaCycle z :=
   fun h ↦ (hz.ne' h).elim
@@ -261,6 +273,8 @@ def chainEquivOverGradeZero : Under.ChainEquiv A.toOverGradeZero
   map_hom_mul _ _ := rfl
   map_hom _ := rfl
 
+/-- The extension of `A` by variables that kill a finite sequence of cycles is isomorphic to the
+same extension of `A` regarded as an algebra over its component $A_0$ of degree zero. -/
 theorem nonempty_chainEquiv_overGradeZero (l : List A.HomogeneousCycle) :
     Nonempty (Under.ChainEquiv A.toOverGradeZero (A.adjoinCycles l)
       (A.overGradeZero.adjoinCycles (l.map HomogeneousCycle.overGradeZero))) := by
@@ -304,6 +318,8 @@ noncomputable def quotientHomologyMap (l : List A.HomogeneousCycle) (n : ℕ) :
     A.homology n ⧸ classIdeal {y | y ∈ l} n →ₗ[R] (A.adjoinCycles l).algebra.homology n :=
   (classIdeal {y | y ∈ l} n).liftQ ((A.adjoinCycles l).homologyMap n) (classIdeal_le_ker l n)
 
+/-- The map $H_n(A)/(w)H(A)_n \to H_n(A\langle X\rangle)$ for a finite sequence of cycles sends the
+class of `x` to the image of `x` under $H_n(A) \to H_n(A\langle X\rangle)$. -/
 theorem quotientHomologyMap_mk (l : List A.HomogeneousCycle) {n : ℕ} (x : A.homology n) :
     quotientHomologyMap l n (Submodule.Quotient.mk x) = (A.adjoinCycles l).homologyMap n x :=
   rfl
@@ -409,6 +425,8 @@ the definition of a regular sequence on $H(A)$: all initial segments do. -/
 def IsRegularInfiniteSequence : Prop :=
   ∀ k, IsRegularSequence ((List.range k).map z)
 
+/-- The members of the list $z_0, \dots, z_{k-1}$ are the values of `z` at the indices smaller than
+`k`. -/
 theorem setOf_mem_map_range (k : ℕ) : {y | y ∈ (List.range k).map z} = z '' Set.Iio k := by
   ext
   simp

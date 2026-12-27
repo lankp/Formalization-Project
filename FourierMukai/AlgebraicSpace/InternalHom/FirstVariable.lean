@@ -66,6 +66,8 @@ def qcHomFlip (E : (Dqc X).FullSubcategory) :
     (Dqc X).FullSubcategoryᵒᵖ ⥤ (Dqc X).FullSubcategory :=
   (Dqc X).ι.op ⋙ (sheafHom X).flip.obj E.obj ⋙ QX
 
+/-- The value of the contravariant functor `𝐑𝓗om(-, E)` at `K` is the internal Hom `𝐑𝓗om(K, E)` of
+`D_qc(X)`. -/
 @[simp]
 theorem qcHomFlip_obj (E K : (Dqc X).FullSubcategory) :
     (qcHomFlip QX E).obj (op K) = (qcHom adjX K).obj E :=

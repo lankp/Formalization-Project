@@ -80,10 +80,13 @@ instance : (pointSkyscraper X x).Faithful :=
 
 variable {X x}
 
+/-- A sheaf of modules on a scheme is zero if and only if all its stalks are zero. -/
 theorem isZero_iff_forall_isZero_pointStalk (M : X.Modules) :
     IsZero M ↔ ∀ y : X, IsZero ((pointStalk X y).obj M) :=
   SheafOfModules.isZero_iff_forall_isZero_stalkFunctor_obj X.ringCatSheaf M
 
+/-- Let `x` be a closed point. The stalk at a point `y ≠ x` of a skyscraper sheaf at `x`, with value
+any `𝒪_{X,x}`-module, is zero. -/
 theorem isZero_pointStalk_pointSkyscraper (hx : IsClosed ({x} : Set X)) {y : X} (hy : y ≠ x)
     (N : ModuleCat.{u} (PointRing X x)) :
     IsZero ((pointStalk X y).obj ((pointSkyscraper X x).obj N)) :=
@@ -124,6 +127,8 @@ def ofGlobalSection (M : X.Modules) (t : M.val.presheaf.obj (op (⊤ : X.Opens))
     ⟨fun _ ↦ M.val.presheaf.map (homOfLE le_top).op t, fun _ ↦
       (ConcreteCategory.congr_hom (M.val.presheaf.map_comp _ _) t).symm⟩
 
+/-- The morphism `𝒪_X ⟶ M` given by a global section `t` of `M` sends a function `a` on `U` to
+`a · t|_U`. -/
 theorem ofGlobalSection_val_app (M : X.Modules) (t : M.val.presheaf.obj (op (⊤ : X.Opens)))
     (U : X.Opens) (a : Γ(X, U)) :
     (ofGlobalSection M t).val.app (op U) a =
@@ -135,6 +140,8 @@ theorem ofGlobalSection_val_app (M : X.Modules) (t : M.val.presheaf.obj (op (⊤
   have h₂ := ((ofGlobalSection M t).val.app (op U)).hom.map_smul a (1 : Γ(X, U))
   exact (congr_arg _ (mul_one a).symm).trans (h₂.trans (congr_arg (M.sectionSmul U a) h₁))
 
+/-- On stalks at a point `y` of `U`, the morphism `𝒪_X ⟶ M` given by a global section `t` of `M`
+sends the germ `a_y` of a function `a` on `U` to `a_y · t_y`. -/
 theorem pointStalk_map_ofGlobalSection_pointGerm (M : X.Modules)
     (t : M.val.presheaf.obj (op (⊤ : X.Opens))) (U : X.Opens) (y : X) (hy : y ∈ U) (a : Γ(X, U)) :
     (pointStalk X y).map (ofGlobalSection M t) (pointGerm _ U y hy a) =

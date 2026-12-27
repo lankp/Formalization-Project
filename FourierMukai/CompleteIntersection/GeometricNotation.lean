@@ -106,6 +106,9 @@ def associatedSheafPullbackIso {A B : Type u} [CommRing A] [CommRing B] (φ : A 
         associatedSheaf B :=
   tildeDerivedPullbackIso (CommRingCat.ofHom φ)
 
+/-- The isomorphism between the complex of sheaves on `Spec A` associated with a derived tensor
+product `X ⊗ᴸ_A Y` and the derived tensor product of the associated complexes of sheaves is natural
+in `Y`. -/
 lemma associatedSheafTensorIso_naturality (A : Type u) [CommRing A]
     {Y Y' : DerivedCategory (ModuleCat.{u} A)} (f : Y ⟶ Y')
     (X : DerivedCategory (ModuleCat.{u} A)) :
@@ -282,6 +285,10 @@ private lemma comp_id_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z : 𝒟} {i 
   simp
 
 variable {k R} in
+/-- For `P` in `D(R ⊗[k] R)`, the isomorphism `tildeBimoduleTensorExtendIso k R M` at `P` is the
+comparison of the restriction of scalars along the first inclusion with the derived pushforward
+along `Spec (R ⊗[k] R) ⟶ Spec R`, followed by the pushforward of the comparison of the two derived
+tensor products. -/
 lemma tildeBimoduleTensorExtendIso_hom_app (M : DerivedCategory (ModuleCat.{u} R))
     (P : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
     (tildeBimoduleTensorExtendIso k R M).hom.app P =

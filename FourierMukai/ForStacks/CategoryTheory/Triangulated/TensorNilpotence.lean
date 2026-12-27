@@ -50,10 +50,13 @@ def tensorPowMap {X Y : C} (f : X ⟶ Y) : ∀ n : ℕ, tensorPow X n ⟶ tensor
   | 0 => 𝟙 _
   | n + 1 => tensorPowMap f n ⊗ₘ f
 
+/-- The tensor power $f^{\otimes 0}$ is the identity. -/
 @[simp]
 theorem tensorPowMap_zero {X Y : C} (f : X ⟶ Y) : tensorPowMap f 0 = 𝟙 _ :=
   rfl
 
+/-- The tensor power $f^{\otimes (n+1)}$ of `f : X ⟶ Y` is $f^{\otimes n} \otimes X$ followed by
+$Y^{\otimes n} \otimes f$. -/
 theorem tensorPowMap_succ {X Y : C} (f : X ⟶ Y) (n : ℕ) :
     tensorPowMap f (n + 1) = tensorPowMap f n ▷ X ≫ tensorPow Y n ◁ f :=
   tensorHom_def _ _

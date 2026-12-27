@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
-public import Mathlib.RingTheory.LocalRing.Module
+public import StacksFrontier.AlgebraicGeometry.FunctorsAndMorphisms.CoherentKernels.QuasiFiniteSupport
 public import StacksFrontier.Homology.KunnethTopDegree
 public import StacksFrontier.Homology.Tor.DerivedTensorProductIsLE
 
@@ -20,8 +20,6 @@ degree of $A \otimes^{\mathbf L}_R B$.
 
 ## Main results
 
-* `IsLocalRing.nontrivial_tensorProduct`: the tensor product of two nonzero finite modules over a
-  local ring is nonzero.
 * `CochainComplex.DerivedTensor.sup_derivedTensor`: the top degree of a derived tensor product.
 
 ## Implementation notes
@@ -29,7 +27,9 @@ degree of $A \otimes^{\mathbf L}_R B$.
 The isomorphism in the top degree is AxiomMath's
 `CochainComplex.Kunneth.isIso_cohomologyTensorProduct_map_top`, for the cohomology product of
 Stacks 068H, over an arbitrary commutative ring; the derived tensor product is AxiomMath's
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor`.
+`CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor`.  The tensor product of two
+nonzero finite modules over a local ring is nonzero by AxiomMath's
+`AlgebraicGeometry.CoherentKernels.nontrivial_tensorProduct_of_finite` (Stacks 07RC).
 
 ## References
 
@@ -47,23 +47,6 @@ open CategoryTheory Limits MonoidalCategory
 open scoped TensorProduct
 
 universe u v w
-
-/-- The tensor product of two nonzero finite modules `M`, `N` over a local ring is nonzero
-(Nakayama's lemma, Stacks 07RC, Mathlib's `IsLocalRing.subsingleton_tensorProduct`). -/
-theorem IsLocalRing.nontrivial_tensorProduct {R : Type u} [CommRing R] [IsLocalRing R]
-    (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] [Nontrivial M]
-    (N : Type w) [AddCommGroup N] [Module R N] [Module.Finite R N] [Nontrivial N] :
-    Nontrivial (M ⊗[R] N) := by
-  let κ := ResidueField R
-  have hM : Nontrivial (κ ⊗[R] M) :=
-    not_subsingleton_iff_nontrivial.1 fun h ↦ not_subsingleton M (subsingleton_tensorProduct.1 h)
-  have hN : Nontrivial (κ ⊗[R] N) :=
-    not_subsingleton_iff_nontrivial.1 fun h ↦ not_subsingleton N (subsingleton_tensorProduct.1 h)
-  have h : Nontrivial (κ ⊗[R] (M ⊗[R] N)) :=
-    (TensorProduct.AlgebraTensorModule.distribBaseChange R κ M N).toEquiv.nontrivial
-  by_contra hMN
-  have := not_nontrivial_iff_subsingleton.1 hMN
-  exact not_subsingleton _ (inferInstance : Subsingleton (κ ⊗[R] (M ⊗[R] N)))
 
 namespace CochainComplex.DerivedTensor
 
@@ -105,7 +88,8 @@ theorem sup_derivedTensor {A B : DObj R} (hA : ¬ IsZero A)
     DerivedCategory.not_isZero_homology_sup hB hB' (ModuleCat.isZero_iff_subsingleton.2 h)
   have hne : ¬ IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) A.sup).obj A ⊗
       (DerivedCategory.homologyFunctor (ModuleCat.{u} R) B.sup).obj B) := fun h ↦
-    not_subsingleton_iff_nontrivial.2 (IsLocalRing.nontrivial_tensorProduct (R := R) _ _)
+    not_subsingleton_iff_nontrivial.2
+      (AlgebraicGeometry.CoherentKernels.nontrivial_tensorProduct_of_finite (R := R))
       (ModuleCat.isZero_iff_subsingleton.1 h)
   have := isLE_canonicalDerivedTensorProduct A B A.sup B.sup
   exact ⟨hiso, hne, DerivedCategory.sup_eq_of_isLE _ fun h ↦

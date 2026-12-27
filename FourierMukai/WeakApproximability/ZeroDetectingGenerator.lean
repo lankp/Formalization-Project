@@ -38,6 +38,10 @@ The definitions of this subject that the statements of [LP26] use are in
   part, with zero detection.
 * `FourierMukai.WeakApproximability.isCompactAb_and_isZeroDetecting_biprod_shift_jShriek`: Lemma
   4.3(2): `G'[m] ⊕ j_!G_U` is a compact generator of `D`, and `i^*` of it one of `D_Z`.
+
+## References
+
+* [LP26, §2.1.2, Definition 2.1, Lemma 4.3 (2)]
 -/
 
 @[expose] public section
@@ -87,14 +91,17 @@ def WeakApproximationData.monoBound (W : WeakApproximationData.{v} C)
   A := A'
   isWeakApproximationData := W.isWeakApproximationData.mono hA
 
+/-- Weak approximation data at a larger bound have the same compact generator. -/
 @[simp] lemma WeakApproximationData.monoBound_G
     (W : WeakApproximationData.{v} C) {A' : ℤ} (hA : W.A ≤ A') :
     (W.monoBound hA).G = W.G := rfl
 
+/-- Weak approximation data at a larger bound have the same `t`-structure. -/
 @[simp] lemma WeakApproximationData.monoBound_t
     (W : WeakApproximationData.{v} C) {A' : ℤ} (hA : W.A ≤ A') :
     (W.monoBound hA).t = W.t := rfl
 
+/-- The bound of the weak approximation data `W.monoBound hA`, for `hA : W.A ≤ A'`, is `A'`. -/
 @[simp] lemma WeakApproximationData.monoBound_A
     (W : WeakApproximationData.{v} C) {A' : ℤ} (hA : W.A ≤ A') :
     (W.monoBound hA).A = A' := rfl

@@ -173,6 +173,9 @@ def unitTensorPullIso :
     (pullTensor Δ).app (structureObj W) ≪≫
     isoWhiskerLeft (pull Δ) ((tensor C).mapIso (pullStructureIso Δ))
 
+/-- The isomorphism `unitTensorPullIso Δ` at `A`: it is the composite `LΔ^*(A ⊗ᴸ 𝒪_W) ⟶ LΔ^*(𝒪_W ⊗ᴸ
+A) ⟶ LΔ^*𝒪_W ⊗ᴸ LΔ^*A ⟶ 𝒪_C ⊗ᴸ LΔ^*A` of the symmetry of the tensor product, the compatibility of
+`LΔ^*` with it, and `LΔ^*𝒪_W ≅ 𝒪_C`. -/
 theorem unitTensorPullIso_hom_app (A : D B S hS W) :
     (unitTensorPullIso Δ).hom.app A =
       (pull Δ).map (((tensorBraiding W).inv.app (structureObj W)).app A) ≫
@@ -245,6 +248,9 @@ def squareBaseChange : push π ⋙ pull π ⟶ pullUnit p ⋙ push q where
     simp only [Functor.comp_map]
     rw [reassoc_of% h1, Category.assoc, ← Functor.map_comp, ← Functor.map_comp, h2]
 
+/-- The transformation `squareBaseChange p q π w` at `F` is the base change map
+`Lπ^*Rπ_*F ⟶ Rq_*Lp^*F` of the square `p ≫ π = q ≫ π`, followed by `Rq_*` of the isomorphism
+`Lp^*F ≅ Lp^*F ⊗ᴸ 𝒪_W`. -/
 theorem squareBaseChange_app (F : D B S hS C) :
     (squareBaseChange p q π w).app F =
       smallEtaleDerivedModuleBaseChangeMap B S hS π π q p w F ≫

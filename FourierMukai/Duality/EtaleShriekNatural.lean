@@ -109,7 +109,7 @@ def upperShriekDiagIso (hét : IsEtale B S hS f.hom)
     (hWN : IsNoetherian B S hS B.contains_terminal (selfFibreSquare B S hS f).1) :
     upperShriek (diagCompactification f hét) hWN.1 hWN.2.1 ≅ pullQc (selfFibreDiagonal B S hS f) :=
   Functor.isoWhiskerRight (upperTimesIdIso (selfFibreSquare B S hS f)
-    (pQcqs (diagCompactification f hét) hWN.1 hWN.2.1)) _ ≪≫ Functor.leftUnitor _
+    ((diagCompactification f hét).isQcqsHom_p hWN.1 hWN.2.1)) _ ≪≫ Functor.leftUnitor _
 
 /-- `𝟙^! ≅ 𝟭` on `D_qc(Y)` for the compactification of the identity by itself. -/
 def upperShriekIdIso (hYN : IsNoetherian B S hS B.contains_terminal Y.1) :

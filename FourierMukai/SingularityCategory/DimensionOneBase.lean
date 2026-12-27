@@ -148,16 +148,6 @@ end Setup
 
 /-! ### The generic point of an integral scheme -/
 
-/-- The spectrum of the residue field of a point of a scheme is a Noetherian algebraic space. -/
-theorem isNoetherianSpace_residueFieldObject {P : BigFppfOver B S hS}
-    (x : (BigFppfOver.toScheme B S hS).obj P) :
-    IsNoetherianSpace (Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P x)) :=
-  have : _root_.AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.residueFieldObject P x)) :=
-    inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian
-      (Spec (((BigFppfOver.toScheme B S hS).obj P).residueField x)))
-  FourierMukai.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian _
-
 section GenericPoint
 
 variable (P : BigFppfOver B S hS) [IsIntegral ((BigFppfOver.toScheme B S hS).obj P)]

@@ -18,6 +18,10 @@ For a commutative ring `A`, AxiomMath's canonical derived tensor product
 
 * `CochainComplex.DerivedTensor.instLinearFlipObjCanonicalDerivedTensorProductFunctor`: the
   functor `- ⊗ᴸ_A Y` is `A`-linear, by AxiomMath's `Stacks.DerivedTensor.map_smul_id_left`.
+
+## References
+
+* [Stacks, Tag 0BYI]
 -/
 
 @[expose] public section

@@ -40,6 +40,8 @@ namespace DirectSum
 
 variable {A : Type*} [CommRing A] {V : ℤ → Type*} [∀ n, AddCommGroup (V n)] [∀ n, Module A (V n)]
 
+/-- An element of $\bigoplus_n V_n$ that lies in the image of the summand $V_n$ is its own component
+of degree $n$. -/
 lemma of_apply_self_of_mem_range {n : ℤ} {v : ⨁ n, V n} (hv : v ∈ LinearMap.range (lof A ℤ V n)) :
     of V n (v n) = v := by
   obtain ⟨x, rfl⟩ := hv

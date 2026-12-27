@@ -44,6 +44,10 @@ The definitions of this subject that the statements of [LP26] use are in
 * `FourierMukai.WeakApproximability.nonempty_pLift_shift_iStar_obj`: general form of Lemma 4.6:
   every morphism from `(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift
   for `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
+
+## References
+
+* [LP26, Setup 4.4, Lemma 4.6]
 -/
 
 @[expose] public section

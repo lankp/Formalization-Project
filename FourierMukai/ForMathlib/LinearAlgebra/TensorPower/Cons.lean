@@ -83,6 +83,8 @@ def consLinearEquiv : A ⊗[k] ⨂[k]^n A ≃ₗ[k] ⨂[k]^(n + 1) A :=
     (by ext; simp)
     (by ext; simp)
 
+/-- The linear equivalence $A \otimes_k A^{\otimes_k n} \cong A^{\otimes_k (n + 1)}$ sends
+$a \otimes (v_1 \otimes \dots \otimes v_n)$ to $a \otimes v_1 \otimes \dots \otimes v_n$. -/
 @[simp]
 lemma consLinearEquiv_tmul_tprod (a : A) (v : Fin n → A) :
     consLinearEquiv k A n (a ⊗ₜ[k] PiTensorProduct.tprod k v) =
@@ -110,6 +112,8 @@ def consAlgEquiv : A ⊗[k] ⨂[k]^n A ≃ₐ[k] ⨂[k]^(n + 1) A :=
       ext i
       refine Fin.cases ?_ (fun _ ↦ ?_) i <;> simp)
 
+/-- The isomorphism of algebras $A \otimes_k A^{\otimes_k n} \cong A^{\otimes_k (n + 1)}$ sends
+$a \otimes (v_1 \otimes \dots \otimes v_n)$ to $a \otimes v_1 \otimes \dots \otimes v_n$. -/
 @[simp]
 lemma consAlgEquiv_tmul_tprod (a : A) (v : Fin n → A) :
     consAlgEquiv k A n (a ⊗ₜ[k] PiTensorProduct.tprod k v) =
@@ -128,6 +132,8 @@ def snocLinearEquiv : ⨂[k]^n A ⊗[k] A ≃ₗ[k] ⨂[k]^(n + 1) A :=
     (by ext; simp)
     (by ext; simp)
 
+/-- The linear equivalence $A^{\otimes_k n} \otimes_k A \cong A^{\otimes_k (n + 1)}$ sends
+$(v_1 \otimes \dots \otimes v_n) \otimes a$ to $v_1 \otimes \dots \otimes v_n \otimes a$. -/
 @[simp]
 lemma snocLinearEquiv_tprod_tmul (v : Fin n → A) (a : A) :
     snocLinearEquiv k A n (PiTensorProduct.tprod k v ⊗ₜ[k] a) =
@@ -155,6 +161,8 @@ def snocAlgEquiv : ⨂[k]^n A ⊗[k] A ≃ₐ[k] ⨂[k]^(n + 1) A :=
       ext i
       refine Fin.lastCases ?_ (fun _ ↦ ?_) i <;> simp)
 
+/-- The isomorphism of algebras $A^{\otimes_k n} \otimes_k A \cong A^{\otimes_k (n + 1)}$ sends
+$(v_1 \otimes \dots \otimes v_n) \otimes a$ to $v_1 \otimes \dots \otimes v_n \otimes a$. -/
 @[simp]
 lemma snocAlgEquiv_tprod_tmul (v : Fin n → A) (a : A) :
     snocAlgEquiv k A n (PiTensorProduct.tprod k v ⊗ₜ[k] a) =
@@ -169,6 +177,9 @@ def outerFactors : A ⊗[k] A →ₐ[k] ⨂[k]^(n + 1) A :=
   Algebra.TensorProduct.productMap (PiTensorProduct.singleAlgHom (A := fun _ ↦ A) 0)
     (PiTensorProduct.singleAlgHom (A := fun _ ↦ A) (Fin.last n))
 
+/-- The homomorphism $A \otimes_k A \to A^{\otimes_k (n + 1)}$ given by the first and the last
+factor sends $a \otimes b$ to the product of the pure tensor with $a$ in the first place and $1$
+elsewhere and the one with $b$ in the last place and $1$ elsewhere. -/
 lemma outerFactors_tmul (a b : A) :
     outerFactors k A n (a ⊗ₜ[k] b) =
       PiTensorProduct.tprod k (Pi.mulSingle 0 a * Pi.mulSingle (Fin.last n) b) := by
@@ -185,12 +196,17 @@ def oneAlgEquiv : A ≃ₐ[k] ⨂[k]^1 A :=
     rw [h]
     exact LinearEquiv.bijective _)
 
+/-- The isomorphism of $A$ with its first tensor power sends $a$ to the pure tensor with the single
+factor $a$. -/
 lemma oneAlgEquiv_apply (a : A) :
     oneAlgEquiv k A a = PiTensorProduct.tprod k (fun _ : Fin 1 ↦ a) := by
   refine congrArg (PiTensorProduct.tprod k) (funext fun i ↦ ?_)
   rw [Subsingleton.elim i 0]
   simp
 
+/-- For $n = 0$ the homomorphism $A \otimes_k A \to A^{\otimes_k (n + 1)}$ given by the first and
+the last factor is the multiplication of $A$, under the isomorphism of $A$ with its first tensor
+power. -/
 lemma outerFactors_zero (x : A ⊗[k] A) :
     outerFactors k A 0 x = oneAlgEquiv k A (Algebra.TensorProduct.lmul' k (S := A) x) := by
   induction x using TensorProduct.inductionOn with

@@ -64,6 +64,8 @@ private lemma torOneToTensor_diagram {𝒟 : Type*} [Category* 𝒟] [HasZeroMor
     (w₁ : m ≫ z' = z ≫ f) (w₂ : δ ≫ m = 0) : (e ≫ δ ≫ z) ≫ f = 0 := by
   rw [Category.assoc, Category.assoc, ← w₁, reassoc_of% w₂, zero_comp, comp_zero]
 
+/-- For a short exact sequence $0\to X_1\to X_2\to X_3\to0$ of `A`-modules, the composite
+$\operatorname{Tor}^A_1(X_3,N)\to X_1\otimes_AN\to X_2\otimes_AN$ is zero. -/
 lemma torOneToTensor_comp_whiskerRight : torOneToTensor hS N ≫ S.f ▷ N = 0 := by
   let P := projectiveResolution N
   exact torOneToTensor_diagram _ _ _ _ _ _ (P.homologyMap_comp_homologyZeroToObj (tensorLeft S.X₁)

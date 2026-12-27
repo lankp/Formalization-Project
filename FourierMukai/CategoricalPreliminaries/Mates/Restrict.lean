@@ -79,10 +79,13 @@ abbrev push {X Y : W.FullSubcategory} (f : X ⟶ Y) :
     (R.prop X.obj).FullSubcategory ⥤ (R.prop Y.obj).FullSubcategory :=
   (R.prop Y.obj).lift ((R.prop X.obj).ι ⋙ P.push f.hom) fun E ↦ R.push_mem f E.obj E.property
 
+/-- The restricted pullback functor sends a morphism `φ` to its pullback in the ambient category. -/
 @[simp] lemma pull_map_hom {X Y : W.FullSubcategory} (f : X ⟶ Y)
     {E E' : (R.prop Y.obj).FullSubcategory} (φ : E ⟶ E') :
     ((R.pull f).map φ).hom = (P.pull f.hom).map φ.hom := rfl
 
+/-- The restricted pushforward functor sends a morphism `φ` to its pushforward in the ambient
+category. -/
 @[simp] lemma push_map_hom {X Y : W.FullSubcategory} (f : X ⟶ Y)
     {E E' : (R.prop X.obj).FullSubcategory} (φ : E ⟶ E') :
     ((R.push f).map φ).hom = (P.push f.hom).map φ.hom := rfl
@@ -105,10 +108,14 @@ def adj {X Y : W.FullSubcategory} (f : X ⟶ Y) : R.pull f ⊣ R.push f :=
         ext E
         simp }
 
+/-- The unit of the restricted adjunction at an object is the unit of the ambient adjunction at this
+object. -/
 @[simp] lemma adj_unit_app_hom {X Y : W.FullSubcategory} (f : X ⟶ Y)
     (E : (R.prop Y.obj).FullSubcategory) :
     ((R.adj f).unit.app E).hom = (P.adj f.hom).unit.app E.obj := rfl
 
+/-- The counit of the restricted adjunction at an object is the counit of the ambient adjunction at
+this object. -/
 @[simp] lemma adj_counit_app_hom {X Y : W.FullSubcategory} (f : X ⟶ Y)
     (E : (R.prop X.obj).FullSubcategory) :
     ((R.adj f).counit.app E).hom = (P.adj f.hom).counit.app E.obj := rfl
@@ -124,13 +131,19 @@ def pullComp {X Y Z : W.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z) :
   NatIso.ofComponents (fun E ↦ ObjectProperty.isoMk _ ((P.pullComp f.hom g.hom).app E.obj))
     (fun φ ↦ ObjectProperty.hom_ext _ ((P.pullComp f.hom g.hom).hom.naturality φ.hom))
 
+/-- The isomorphism from the restricted pullback along an identity to the identity functor has the
+components of the ambient one. -/
 @[simp] lemma pullId_hom_app_hom (X : W.FullSubcategory) (E : (R.prop X.obj).FullSubcategory) :
     ((R.pullId X).hom.app E).hom = (P.pullId X.obj).hom.app E.obj := rfl
 
+/-- The composition isomorphism of the restricted pullbacks has the components of the ambient
+one. -/
 @[simp] lemma pullComp_hom_app_hom {X Y Z : W.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z)
     (E : (R.prop Z.obj).FullSubcategory) :
     ((R.pullComp f g).hom.app E).hom = (P.pullComp f.hom g.hom).hom.app E.obj := rfl
 
+/-- The inverse of the composition isomorphism of the restricted pullbacks has the components of the
+ambient one. -/
 @[simp] lemma pullComp_inv_app_hom {X Y Z : W.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z)
     (E : (R.prop Z.obj).FullSubcategory) :
     ((R.pullComp f g).inv.app E).hom = (P.pullComp f.hom g.hom).inv.app E.obj := rfl

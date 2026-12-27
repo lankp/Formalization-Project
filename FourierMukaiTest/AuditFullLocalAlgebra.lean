@@ -68,7 +68,7 @@ regularity and perfectness; each must report only `propext`,
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyShortExact.lean`,
 -- `FourierMukai/ForStacks/AlgebraicGeometry/CohomologyGrowth.lean`):
 #print axioms AlgebraicGeometry.finrank_cohomologyOverField_le_add_of_shortExact
-#print axioms AlgebraicGeometry.finrank_cohomologyOverField_zero_le_of_shortExact
+#print axioms AlgebraicGeometry.finrank_cohomologyOverField_X₁_zero_le_of_shortExact
 #print axioms AlgebraicGeometry.finrank_cohomologyOverField_succ_le_add_of_shortExact
 #print axioms AlgebraicGeometry.finrankCohomologyTwist_eq_of_iso
 #print axioms AlgebraicGeometry.finrankCohomologyTwist_succ
@@ -466,7 +466,6 @@ end VariableHomologySequence
     DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularInfiniteSequence.comp_injective_of_isNoetherian
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.classIdeal_zero_ne_top
 -- The top degree of a derived tensor product over a local ring ([Lan26k, Lemma 3.2])
-#print axioms IsLocalRing.nontrivial_tensorProduct
 #print axioms CochainComplex.DerivedTensor.sup_derivedTensor
 
 -- Quasi-excellent algebraic spaces are J-2 (`FourierMukai/AlgebraicSpace/QuasiExcellentJ2.lean`)
@@ -726,7 +725,7 @@ end VariableHomologySequence
 #print axioms FourierMukai.Perfectness.range_pointsMap_subset_perfectLocus_of_isFlat
 #print axioms
   FourierMukai.Perfectness.exists_isQuasiCompactSpace_lift_isPerfect_of_isFlat
-#print axioms FourierMukai.AlgebraicSpace.pushMem_of_forall_openSubspace
+#print axioms FourierMukai.AlgebraicSpace.pushMem_of_forall_openPointsSubspace
 #print axioms FourierMukai.AlgebraicSpace.pushMem_of_forall_isAffineSpace
 #print axioms FourierMukai.AlgebraicSpace.exists_retract_push
 #print axioms FourierMukai.AlgebraicSpace.PushMem.of_isEtale_of_isAffine

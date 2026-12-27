@@ -53,6 +53,9 @@ private lemma mapAugmentation_f_zero_diagram {𝒟 : Type*} [Category* 𝒟] {A 
     (w₂ : c ≫ c' = 𝟙 _) : a ≫ (b ≫ c) ≫ c' ≫ d = q ≫ d := by
   rw [assoc, reassoc_of% w₁, reassoc_of% w₂]
 
+/-- In degree zero, the morphism from `F(P)` to `Y` placed in degree zero is `F` applied to the
+augmentation `P₀ ⟶ X`, followed by `e : F X ⟶ Y`, up to the identifications of the terms in degree
+zero. -/
 lemma mapAugmentation_f_zero :
     (P.mapAugmentation F e).f 0 = F.map ((P.cochainComplexXIso 0 0).hom ≫ P.π.f 0) ≫ e ≫
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 Y).inv := by

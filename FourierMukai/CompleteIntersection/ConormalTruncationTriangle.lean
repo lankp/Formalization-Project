@@ -55,6 +55,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
   [Module.Projective k P.Ring]
 
+/-- For a presentation `A → R` with `A` projective over `k`, the isomorphisms from `H⁰` of
+`R ⊗ᴸ_A R` and of its truncation in degrees at least `-1` to the diagonal bimodule `R` are
+compatible with the projection to the truncation. -/
 @[reassoc (attr := simp)]
 lemma map_truncGEπ_comp_truncGEHomologyZeroIso_hom :
     (homologyFunctor _ 0).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)) ≫
@@ -63,6 +66,9 @@ lemma map_truncGEπ_comp_truncGEHomologyZeroIso_hom :
 
 variable [Module.Projective k R]
 
+/-- For a presentation `A → R` with `A` and `R` projective over `k`, the isomorphisms from `H⁻¹` of
+`R ⊗ᴸ_A R` and of its truncation in degrees at least `-1` to `I / I ^ 2` are compatible with the
+projection to the truncation. -/
 @[reassoc (attr := simp)]
 lemma map_truncGEπ_comp_truncGEHomologyNegOneIso_hom :
     (homologyFunctor _ (-1)).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)) ≫
@@ -82,6 +88,9 @@ lemma conormalConnectingHom_eq :
         (1 : ℤ) 1 2 (by lia)).inv.app _ :=
   rfl
 
+/-- For `A` and `R` projective over `k` and an `R`-linear form `ν` on `I / I ^ 2`, the morphism of
+the derived category given by the class `conormalExtClass P ν` is the composite of
+`θ_{R/A} : R ⟶ (I / I ^ 2)⟦2⟧` with the shift of `ν`. -/
 @[simp]
 lemma conormalExtClass_hom (ν : P.Cotangent →ₗ[R] R) :
     (conormalExtClass P ν).hom =

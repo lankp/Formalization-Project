@@ -78,7 +78,7 @@ theorem isRelativelyPerfect_structureDerived_of_etale_square
     (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal V inferInstance)
     (isFlat_of_isEtale B S hS hb)
     (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hXqs V inferInstance b) h
-  exact isRelativelyPerfect_of_iso (RelativelyQuasiPerfect.pullUnitIso c)
+  exact isRelativelyPerfect_of_iso (smallEtaleDerivedPullbackUnitIso B S hS c)
     (isRelativelyPerfect_pull_of_isEtale_of_pullback w.symm hb hc hW)
 
 /-- For a morphism `g : V' ⟶ V` of schemes with `V` quasi-separated, `𝒪_{V'}` on the small étale
@@ -179,7 +179,7 @@ theorem hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension
   refine (isRelativelyPerfect_structureDerived_iff f).1 (isRelativelyPerfect_of_pull f b c _ w
     (isFlat_of_isEtale B S hS hb) (isFlat_of_isEtale B S hS hc) hcs
     (qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2)) ?_)
-  exact isRelativelyPerfect_of_iso (RelativelyQuasiPerfect.pullUnitIso c).symm
+  exact isRelativelyPerfect_of_iso (smallEtaleDerivedPullbackUnitIso B S hS c).symm
     ((isRelativelyPerfect_structureDerived_iff_hasFiniteTorDimensionRingHom g₀).2
       (h.hasFiniteTorDimensionRingHom V V' b c g₀ hb hc w.symm))
 

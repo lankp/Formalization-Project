@@ -215,12 +215,18 @@ instance instCommShiftAffineKernelTransformHom
   instCommShiftDerivedKernelTransformHom (productIsoSpec k R).hom (productIsoSpec_hom_fst k R)
     (productIsoSpec_hom_snd k R) K
 
+/-- The transformation `affineKernelTransformHom` for a complex `K` on `Spec (R ⊗[k] R)` is the
+general transformation `derivedKernelTransformHom` for the isomorphism from `X ×_k X` to
+`Spec (R ⊗[k] R)`, where `X = Spec R`. -/
 lemma affineKernelTransformHom_eq
     (K : DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R)))) :
     affineKernelTransformHom k R K = derivedKernelTransformHom (productIsoSpec k R).hom
       (productIsoSpec_hom_fst k R) (productIsoSpec_hom_snd k R) K :=
   rfl
 
+/-- The isomorphism between the integral transforms on `Spec (R ⊗[k] R)` and on `X ×_k X`, for
+`X = Spec R`, is the general isomorphism `derivedIntegralTransformIso` for the isomorphism of the
+two schemes. -/
 lemma affineIntegralTransformIso_eq (N : DerivedCategory (SpecModules (CommRingCat.of R))) :
     affineIntegralTransformIso k R N = derivedIntegralTransformIso (productIsoSpec k R).hom
       (productIsoSpec_hom_fst k R) (productIsoSpec_hom_snd k R) N :=
@@ -293,6 +299,9 @@ private lemma inv_of_eq_mapIso_trans {C D E E' : Type*} [Category* C] [Category*
     a.inv = T.map u.inv ≫ i.hom.app X ≫ Φ.map κ.hom := by
   simp [h]
 
+/-- At a complex `N` on `X = Spec R`, the transformation `affineDiagonalKernelTransformHom` is the
+comparison of the integral transforms on `Spec (R ⊗[k] R)` and on `X ×_k X` with kernel the diagonal
+bimodule, followed by the identification of this kernel with `RΔ_*𝒪_X`. -/
 lemma affineDiagonalKernelTransformHom_app (N : DerivedCategory (SpecModules (CommRingCat.of R))) :
     (affineDiagonalKernelTransformHom k R).app N =
       (affineIntegralTransformIso k R N).hom.app
@@ -305,6 +314,10 @@ lemma affineDiagonalKernelTransformHom_app (N : DerivedCategory (SpecModules (Co
     rw [affineDiagonalKernelTransformHom]
   exact (app_of_eq_comp h N).trans (congrArg (· ≫ _) (affineKernelTransformHom_app k R _ N))
 
+/-- At a complex `M` of `R`-modules, the transformation `diagonalKernelTransformInv` is the inverse
+of the unit isomorphism `R ⊗ᴸ_R M ≅ M`, followed by the comparison of `R ⊗ᴸ_R M` with the integral
+transform on `Spec (R ⊗[k] R)` and by the transformation to the integral transform with kernel
+`RΔ_*𝒪_X`. -/
 lemma diagonalKernelTransformInv_app_eq (M : DerivedCategory (ModuleCat.{u} R)) :
     (diagonalKernelTransformInv k R).app M =
       (associatedSheaf R).map ((bimoduleTensorDiagonalIso k R).inv.app M) ≫
@@ -317,6 +330,10 @@ lemma diagonalKernelTransformInv_app_eq (M : DerivedCategory (ModuleCat.{u} R)) 
     rw [diagonalKernelTransformInv]
   exact app_of_eq_unit_whisker h M
 
+/-- The inverse of the isomorphism from the integral transform of `M` with kernel `RΔ_*𝒪_X` to `M`
+is the inverse of the unit isomorphism `R ⊗ᴸ_R M ≅ M`, followed by the comparison of `R ⊗ᴸ_R M` with
+the integral transform on `X ×_k X` and by the identification of the diagonal bimodule with
+`RΔ_*𝒪_X`. -/
 lemma productIntegralTransformDiagonalIso_inv (M : DerivedCategory (ModuleCat.{u} R)) :
     (productIntegralTransformDiagonalIso M).inv =
       (associatedSheaf R).map ((bimoduleTensorDiagonalIso k R).app M).inv ≫
@@ -339,6 +356,9 @@ private lemma app_of_eq_comp_whiskerLeft {C D D' E : Type*} [Category* C] [Categ
     t.app X = a.app X ≫ c.app (S.obj X) := by
   simp [h]
 
+/-- At `P` in `D(R ⊗[k] R)`, the isomorphism from the complex of sheaves of `P ⊗ᴸ_R M` to the
+integral transform on `X ×_k X` is the isomorphism to the integral transform on `Spec (R ⊗[k] R)`,
+followed by the comparison of the two integral transforms. -/
 lemma tildeBimoduleTensorProductIso_hom_app (M : DerivedCategory (ModuleCat.{u} R)) :
     (tildeBimoduleTensorProductIso k R M).hom.app P =
       (tildeBimoduleTensorIso k R M).hom.app P ≫

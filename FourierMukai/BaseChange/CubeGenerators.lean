@@ -189,7 +189,7 @@ product `pullback f₁ f₂` along the comparison isomorphism `Y₁ ×_S Y₂ �
 def pullIsoPullbackBoxObjIso (G₁ : D B S hS C.Y₁) (G₂ : D B S hS C.Y₂) :
     (pull C.isPullback_Y₁₂.isoPullback.hom).obj (boxObj C.f₁ C.f₂ G₁ G₂) ≅
       tensorObj ((pull C.f'₂).obj G₁) ((pull C.f'₁).obj G₂) :=
-  RelativelyPerfect.pullTensorIso _ _ _ ≪≫
+  AlgebraicSpace.pullTensorIso _ _ _ ≪≫
     ((tensor _).mapIso (((pullComp B S hS _ _).app G₁).symm ≪≫
       eqToIso (congrArg (fun h ↦ (pull h).obj G₁) C.isPullback_Y₁₂.isoPullback_hom_fst))).app _ ≪≫
     ((tensor _).obj _).mapIso (((pullComp B S hS _ _).app G₂).symm ≪≫

@@ -27,7 +27,9 @@
 #                 every Lean file (scripts/nolints-style.txt)
 #   2  names      scripts/check_names.py and its --self-test: every name of the library written in
 #                 full is declared in the file or in a module it imports (read off the text), and
-#                 every declaration named in results/COVERAGE.md and results/TAGS.md exists
+#                 every declaration named in results/COVERAGE.md and results/TAGS.md exists; with
+#                 --clashes: no declaration has the full name of one of Mathlib or AxiomMath, in
+#                 any of their files
 #   3  axioms     every flattened `#print axioms` of FourierMukaiTest/Audit.lean,
 #                 FourierMukaiTest/AuditSpaces.lean and of the statement checks (the
 #                 FourierMukaiFull pins with --full) is within
@@ -59,9 +61,6 @@
 #                 lakefile.toml has the libraries of each tier present; comparator/ names the
 #                 theorems of Preprints/, tier by tier; every numbered result is stated in one
 #                 tier or in Preprints/<KEY>.todo
-#   4  pages      scripts/check_main_theorems.py and its --self-test: the pages of
-#                 results/main-theorems/ quote the printed statements of the introductions and the
-#                 Lean statements of Preprints/ as they stand
 #   4  quotes     scripts/check_quotes.py and its --self-test: every paragraph `Source statement: …`
 #                 of FourierMukai/, FourierMukaiExamples/ and Preprints/ that quotes a source whose
 #                 TeX is in manuscripts/ has the printed text
@@ -71,7 +70,7 @@
 #                 printed)
 #   5  inputs     with --full: every `…Input`/`…Statement : Prop` of the three tiers is
 #                 proved or listed as open (scripts/verify_sources.py inputs)
-#   5  docs       scripts/check_docs.py (links, paths, TODO.md and PROGRESS.md up to date) and its
+#   5  docs       scripts/check_docs.py (links, paths, TODO.md up to date) and its
 #                 --self-test
 #
 # Logs go to $LOGDIR (default: a fresh temporary directory).  With --full the summary is also
@@ -223,7 +222,8 @@ row 2 gates $S "$N; lint_style: $r"
 S=PASS
 python3 -I -B scripts/check_names.py --self-test > "$LOGDIR/names.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_names.py >> "$LOGDIR/names.txt" 2>&1 || S=FAIL
-row 2 names $S "$(head -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names.txt")"
+python3 -I -B scripts/check_names.py --clashes > "$LOGDIR/names-clashes.txt" 2>&1 || S=FAIL
+row 2 names $S "$(head -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names-clashes.txt")"
 row 3 axioms "${ROW3[0]}" "${ROW3[1]}"
 [ $FULL = 0 ] || row 3 tests "${ROWT[0]}" "${ROWT[1]}"
 S=PASS
@@ -285,11 +285,6 @@ python3 -I -B scripts/check_preprints.py --self-test > "$LOGDIR/preprints.txt" 2
 python3 -I -B scripts/check_preprints.py >> "$LOGDIR/preprints.txt" 2>&1 || S=FAIL
 row 4 vocabulary $S "$(head -1 "$LOGDIR/preprints.txt"); $(tail -1 "$LOGDIR/preprints.txt")"
 
-S=PASS
-python3 -I -B scripts/check_main_theorems.py --self-test > "$LOGDIR/main-theorems.txt" 2>&1 || S=FAIL
-SELF=$(tail -1 "$LOGDIR/main-theorems.txt")
-python3 -I -B scripts/check_main_theorems.py >> "$LOGDIR/main-theorems.txt" 2>&1 || S=FAIL
-row 4 pages $S "$SELF; $(tail -1 "$LOGDIR/main-theorems.txt")"
 S=PASS
 python3 -I -B scripts/check_quotes.py --self-test > "$LOGDIR/quotes.txt" 2>&1 || S=FAIL
 SELF=$(tail -1 "$LOGDIR/quotes.txt")

@@ -163,6 +163,8 @@ namespace EvenVariableAlgebra
 
 omit [GradedAlgebra 𝒜] in
 variable {𝒜} in
+/-- For a variable `x` of degree `K` and an element `a` of degree `k`, the element $ax^{(i)}$ of
+$A\langle x\rangle$ has degree $iK+k$. -/
 theorem monomial_mem_grade_add {K i k : ℕ} {a : A} (ha : a ∈ 𝒜 k) :
     monomial i a ∈ grade 𝒜 K (i * K + k) :=
   Nat.add_comm k _ ▸ monomial_mem_grade 𝒜 K i k ha
@@ -184,12 +186,16 @@ local notation "𝒳" => cohomologicalGrade (grade 𝒜 (d + 1))
 local notation "Φ" => fun p : ℤ ↦ coeffFiltration R A (-p)
 
 include hz hdz hd in
+/-- For a cycle `z` of odd degree `d`, the algebra $A\langle x\rangle$ with `x` of degree $d+1$ and
+$\partial x=z$ is a differential graded algebra. -/
 theorem isDifferentialGradedAlgebra_evenPolynomialDifferential :
     IsDifferentialGradedAlgebra (grade 𝒜 (d + 1)) ∂ :=
   have : Fact (Even (d + 1)) := ⟨hd.add_one⟩
   evenPolynomialDifferential_isDGA 𝒜 dA (d + 1) d.succ_pos z (by simpa using hz) hdz
 
 include hz hdz hd in
+/-- For a cycle `z` of odd degree, the differential of $A\langle x\mid\partial x=z\rangle$ raises
+the cohomological degree by one. -/
 theorem evenPolynomialDifferential_mem_cohomologicalGrade (n : ℤ) (x : EvenVariableAlgebra A)
     (hx : x ∈ 𝒳 n) : ∂ x ∈ 𝒳 (n + 1) := by
   have := isDifferentialGradedAlgebra_evenPolynomialDifferential 𝒜 dA hz hdz hd
@@ -205,11 +211,14 @@ theorem evenPolynomialDifferential_mem_cohomologicalGrade (n : ℤ) (x : EvenVar
       exact IsDifferentialGradedAlgebra.d_mem hx
 
 include hz hdz hd in
+/-- For a cycle `z` of odd degree, the differential of $A\langle x\mid\partial x=z\rangle$ has
+square zero. -/
 theorem evenPolynomialDifferential_evenPolynomialDifferential (x : EvenVariableAlgebra A) :
     ∂ (∂ x) = 0 :=
   have := isDifferentialGradedAlgebra_evenPolynomialDifferential 𝒜 dA hz hdz hd
   IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := grade 𝒜 (d + 1)) x
 
+/-- The submodules $\sum_{i\le-p}Ax^{(i)}$ of $A\langle x\rangle$ decrease as `p` increases. -/
 theorem antitone_coeffFiltration_neg : Antitone fun p : ℤ ↦ coeffFiltration R A (-p) :=
   fun _ _ h ↦ coeffFiltration_mono R (neg_le_neg h)
 
@@ -256,6 +265,8 @@ theorem signRingHom_mul_eq (b : A) : signRingHom 𝒜 1 b * z = z * b := by
       smul_mul_assoc, pow_mul, hd.neg_one_pow]
 
 include hz hd in
+/-- For `z` of odd degree, the coefficient of $x^{(i)}$ in the differential of $\sum a_ix^{(i)}$ in
+$A\langle x\mid\partial x=z\rangle$ is $\partial a_i+za_{i+1}$. -/
 theorem coeff_evenPolynomialDifferential (y : EvenVariableAlgebra A) (i : ℕ) :
     (∂ y).coeff i = dA (y.coeff i) + z * y.coeff (i + 1) := by
   rw [evenPolynomialDifferential_coeff, signRingHom_mul_eq 𝒜 hz hd]
@@ -445,6 +456,9 @@ noncomputable def leadingClass {n : ℤ} (hn : n = -((P * (d + 1) + k : ℕ) : �
     simp [gradeCycles.coe_ofMem]))
 
 include hdz in
+/-- For $n=P(d+1)+k$, the class in $H_k(A)$ of the leading coefficient of an element of
+$Z^2_{P,n-P}$ lies in $wH_{k-d}(A)$ if and only if the element lies in the denominator of the second
+page. -/
 theorem leadingClass_mem_mulClassRange_iff {n : ℤ} (hn : n = -((P * (d + 1) + k : ℕ) : ℤ))
     (y : pageCycles ∂ 𝒳 Φ 2 (-(P : ℤ)) n) :
     leadingClass 𝒜 dA hz hd P k hn y ∈ mulClassRange 𝒜 dA z k ↔
@@ -453,12 +467,16 @@ theorem leadingClass_mem_mulClassRange_iff {n : ℤ} (hn : n = -((P * (d + 1) + 
   exact (mk_mem_mulClassRange_iff _).trans
     (mem_pageBoundaries_two_iff 𝒜 dA hz hdz hd P k y.2).symm
 
+/-- For $P\ge1$ and $n=P(d+1)+k$, the class in $H_k(A)$ of the leading coefficient of an element of
+$Z^2_{P,n-P}$ is annihilated by the class `w` of `z`. -/
 theorem leadingClass_mem_mulClassAnnihilator {n : ℤ} (hn : n = -((P * (d + 1) + k : ℕ) : ℤ))
     (hP : P ≠ 0) (y : pageCycles ∂ 𝒳 Φ 2 (-(P : ℤ)) n) :
     leadingClass 𝒜 dA hz hd P k hn y ∈ mulClassAnnihilator 𝒜 dA z hz hdz k :=
   (mk_mem_mulClassAnnihilator_iff _).2
     ((coeff_of_mem_pageCycles_two 𝒜 dA hz hd P k (hn ▸ y.2)).2.2 hP)
 
+/-- Let $n=P(d+1)+k$. A class in $H_k(A)$, which is annihilated by `w` if $P\ge1$, is the class of
+the leading coefficient of an element of $Z^2_{P,n-P}$. -/
 theorem exists_leadingClass_eq {n : ℤ} (hn : n = -((P * (d + 1) + k : ℕ) : ℤ))
     (a : gradeHomology 𝒜 dA k) (ha : P ≠ 0 → a ∈ mulClassAnnihilator 𝒜 dA z hz hdz k) :
     ∃ y, leadingClass 𝒜 dA hz hd P k hn y = a := by
@@ -642,6 +660,8 @@ noncomputable def leadingClassQuotient {n : ℤ} (hn : n = -((P * (d + 1) + k : 
   Submodule.mkQ _ ∘ₗ LinearMap.codRestrict _ (leadingClass 𝒜 dA hz hd P k hn)
     (leadingClass_mem_mulClassAnnihilator 𝒜 dA hz hdz hd P k hn hP)
 
+/-- For $P\ge1$ and $n=P(d+1)+k$, the map $Z^2_{P,n-P}\to(0:_{H(A)}w)_k/wH_{k-d}(A)$ given by the
+leading coefficient is surjective. -/
 theorem leadingClassQuotient_surjective {n : ℤ} (hn : n = -((P * (d + 1) + k : ℕ) : ℤ))
     (hP : P ≠ 0) : Function.Surjective (leadingClassQuotient 𝒜 dA hz hdz hd P k hn hP) := by
   intro a
@@ -649,6 +669,8 @@ theorem leadingClassQuotient_surjective {n : ℤ} (hn : n = -((P * (d + 1) + k :
   obtain ⟨y, rfl⟩ := exists_leadingClass_eq 𝒜 dA hz hdz hd P k hn a fun _ ↦ ha
   exact ⟨y, rfl⟩
 
+/-- For $P\ge1$ and $n=P(d+1)+k$, an element of $Z^2_{P,n-P}$ goes to zero in
+$(0:_{H(A)}w)_k/wH_{k-d}(A)$ if and only if it lies in the denominator of the second page. -/
 theorem leadingClassQuotient_eq_zero_iff {n : ℤ} (hn : n = -((P * (d + 1) + k : ℕ) : ℤ))
     (hP : P ≠ 0) (y : pageCycles ∂ 𝒳 Φ 2 (-(P : ℤ)) n) :
     leadingClassQuotient 𝒜 dA hz hdz hd P k hn hP y = 0 ↔
@@ -666,6 +688,8 @@ noncomputable def secondPageClass :
     Φ antitone_coeffFiltration_neg
     (fun _ _ hx ↦ evenPolynomialDifferential_mem_coeffFiltration 𝒜 dA z R hx) 2 _ _ zero_le_two
 
+/-- Every element of ${}^2E_{p,q}$, for $q=pd+k$ with $k\ge0$, is the class of an element of
+$Z^2_{p,q}$. -/
 theorem secondPageClass_surjective :
     Function.Surjective (secondPageClass 𝒜 dA hz hdz hd P k) :=
   pageClass_surjective ∂ 𝒳 (evenPolynomialDifferential_mem_cohomologicalGrade 𝒜 dA hz hdz hd)
@@ -673,6 +697,8 @@ theorem secondPageClass_surjective :
     Φ antitone_coeffFiltration_neg
     (fun _ _ hx ↦ evenPolynomialDifferential_mem_coeffFiltration 𝒜 dA z R hx) 2 _ _ zero_le_two
 
+/-- The class in ${}^2E_{p,q}$ of an element of $Z^2_{p,q}$, for $q=pd+k$ with $k\ge0$, is zero if
+and only if the element lies in the denominator of the second page. -/
 theorem secondPageClass_eq_zero_iff
     (y : pageCycles ∂ 𝒳 Φ 2 (-(P : ℤ)) (-(P : ℤ) + -((P * d + k : ℕ) : ℤ))) :
     secondPageClass 𝒜 dA hz hdz hd P k y = 0 ↔
@@ -820,6 +846,8 @@ noncomputable def pageCyclesOneClass (n : ℕ) :
   map_smul' _ _ := rfl
 
 include hz hdz hd hs in
+/-- If $(0:_{H(A)}w)_m\subseteq wH_{m-d}(A)$ for all $m<s$, every class in $H_n(A\langle x\rangle)$
+with $n\le2d+s$ is the class of an element of $Z^2_{1,n-1}$, that is of a cycle $a_0+a_1x$. -/
 theorem pageCyclesOneClass_surjective {n : ℕ} (hn : n ≤ 2 * d + s) :
     Function.Surjective (pageCyclesOneClass 𝒜 dA (d := d) (z := z) n) := by
   intro y
@@ -829,6 +857,9 @@ theorem pageCyclesOneClass_surjective {n : ℕ} (hn : n ≤ 2 * d + s) :
     gradeCycles.differential_coe y'⟩⟩, hyy'⟩
 
 include hs in
+/-- Let $(0:_{H(A)}w)_m\subseteq wH_{m-d}(A)$ for all $m<s$, and $n=d+1+k\le2d+s$. If the class of a
+cycle $a_0+a_1x$ in $H_n(A\langle x\rangle)$ is zero, then so is the class of $a_1$ in
+$(0:_{H(A)}w)_k/wH_{k-d}(A)$. -/
 theorem ker_pageCyclesOneClass_le {n : ℕ} (hn : n ≤ 2 * d + s)
     (hk : -(n : ℤ) = -((1 * (d + 1) + k : ℕ) : ℤ)) :
     LinearMap.ker (pageCyclesOneClass 𝒜 dA (d := d) (z := z) n) ≤
@@ -854,6 +885,9 @@ noncomputable def homologyLeadingClass {n : ℕ} (hn : n ≤ 2 * d + s) (hk : n 
     ((pageCyclesOneClass 𝒜 dA n).quotKerEquivOfSurjective
       (pageCyclesOneClass_surjective 𝒜 dA hz hdz hd hs hn)).symm.toLinearMap
 
+/-- Let $(0:_{H(A)}w)_m\subseteq wH_{m-d}(A)$ for all $m<s$, and $n=d+1+k\le2d+s$. The map
+$H_n(A\langle x\rangle)\to(0:_{H(A)}w)_k/wH_{k-d}(A)$ sends the class of a cycle in $Z^2_{1,n-1}$ to
+the class of its leading coefficient. -/
 theorem homologyLeadingClass_pageCyclesOneClass {n : ℕ} (hn : n ≤ 2 * d + s)
     (hk : n = d + 1 + k) (y : pageCycles ∂ 𝒳 Φ 2 (-((1 : ℕ) : ℤ)) (-(n : ℤ))) :
     homologyLeadingClass 𝒜 dA hz hdz hd k hs hn hk (pageCyclesOneClass 𝒜 dA n y) =
@@ -951,12 +985,16 @@ noncomputable def homologyQuotientMap (n : ℕ) :
   (mulClassRange 𝒜 dA z n).liftQ (homologyMap 𝒜 dA d z n)
     (mulClassRange_le_ker_homologyMap 𝒜 dA hz hdz hd n)
 
+/-- The image of $\iota_n\colon H_n(A)/wH_{n-d}(A)\to H_n(A\langle x\rangle)$ is that of
+$H_n(A)\to H_n(A\langle x\rangle)$. -/
 theorem range_homologyQuotientMap (n : ℕ) :
     LinearMap.range (homologyQuotientMap 𝒜 dA hz hdz hd n) =
       LinearMap.range (homologyMap 𝒜 dA d z n) :=
   Submodule.range_liftQ _ _ _
 
 include hs in
+/-- If $(0:_{H(A)}w)_m\subseteq wH_{m-d}(A)$ for all $m<s$, the map
+$\iota_n\colon H_n(A)/wH_{n-d}(A)\to H_n(A\langle x\rangle)$ is injective for $n\le2d+s$. -/
 theorem homologyQuotientMap_injective {n : ℕ} (hn : n ≤ 2 * d + s) :
     Function.Injective (homologyQuotientMap 𝒜 dA hz hdz hd n) :=
   LinearMap.ker_eq_bot.1 (Submodule.ker_liftQ_eq_bot _ _ _

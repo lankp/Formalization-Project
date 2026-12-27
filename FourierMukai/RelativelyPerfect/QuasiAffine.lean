@@ -48,9 +48,8 @@ The canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a qua
 ### Proof
 
 *Affine `p`.*  On `D_qc(P)`, `Rp_*` preserves `D^{≤ n}` (Stacks 08F7/073H,
-`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`, applied to `Rp_*` as a
-right derived functor of `p_*`: `pushUnit`) and `D^{≥ n}` (`isGE_push`), and it reflects zero
-objects (Stacks 0E4R,
+`Perfectness.isLE_push_of_isAffineHom`) and `D^{≥ n}` (`Perfectness.isGE_push`), and it reflects
+zero objects (Stacks 0E4R,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`); `D_qc(P)` is
 stable under the truncations (Stacks 06UQ: `AlgebraicGeometry.Space.qcohDerived_truncLE`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).  By `isLE_of_isLE_obj` and
@@ -73,7 +72,6 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherent
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.qcohDerived_truncLE`,
-`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`.
 
@@ -109,61 +107,6 @@ in `D^b_qc(Y)` (the conclusion of GL26 Lemma 4.4, `lem:quasi_affine_reflects_bou
 def PushReflectsBounded {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) : Prop :=
   ∀ E : D B S hS Y, Dqc Y E → Dbqc X ((push f).obj E) → Dbqc Y E
 
-/-! ### `Rg_*` as a right derived functor of `g_*` -/
-
-section RightDerived
-
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-attribute [local instance] isGrothendieckAbelian_modules
-
-variable {W Y : AlgebraicSpaces B S hS}
-
-/-- `Rg_* = Spaces.push g`, typed in the spelling `D(𝒪) = DerivedCategory (Modules …)` in which
-AxiomMath states the right derived functors of the direct image of modules (as
-`AlgebraicSpace.instCommShiftPush` does; the two spellings are definitionally equal,
-`AlgebraicSpace.D_eq_derivedModules`). -/
-abbrev pushM (g : W ⟶ Y) : DerivedCategory (Space.Modules.{u, u} B S hS W.1 W.2) ⥤
-    DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2) :=
-  push g
-
-/-- The comparison `Q ∘ K(g_*) ⟶ Rg_* ∘ Q` exhibiting `Rg_* = Spaces.push g` as a right derived
-functor of the direct image of modules `modulePushforward B S hS g`: the unit of the total right
-derived functor, transported along AxiomMath's `smallEtaleDerivedModulePushforwardIso`. -/
-def pushUnit (g : W ⟶ Y) :
-    (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ pushM g :=
-  (Stacks.DerivedFunctor.homotopyMap (modulePushforward B S hS g)).totalRightDerivedUnit
-      DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Space.Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ≫
-    Functor.whiskerLeft DerivedCategory.Qh (smallEtaleDerivedModulePushforwardIso B S hS g).inv
-
-/-- `Rg_*`, with `pushUnit g`, is a right derived functor of `g_*` (Mathlib's
-`Functor.isLeftKanExtension_iff_of_iso`). -/
-instance pushUnit_isRightDerivedFunctor (g : W ⟶ Y) :
-    (pushM g).IsRightDerivedFunctor (pushUnit g)
-      (HomotopyCategory.quasiIso (Space.Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) := by
-  have h : (Stacks.DerivedFunctor.totalRightDerived
-        (modulePushforward B S hS g)).IsRightDerivedFunctor
-      ((Stacks.DerivedFunctor.homotopyMap (modulePushforward B S hS g)).totalRightDerivedUnit
-        DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (Space.Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-      (HomotopyCategory.quasiIso (Space.Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) :=
-    inferInstance
-  rw [Functor.isRightDerivedFunctor_iff_isLeftKanExtension] at h ⊢
-  exact (Functor.isLeftKanExtension_iff_of_iso
-    (smallEtaleDerivedModulePushforwardIso B S hS g).symm _ _ rfl).1 h
-
-/-- **`Rg_*` preserves `D_qc ∩ D^{≤ c}` for `g` affine** (Stacks 08F7, 073H;
-`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom` at `Rg_* = Spaces.push
-g`). -/
-theorem isLE_push_of_isAffineHom (g : W ⟶ Y)
-    (hg : IsAffineHom B S hS g.hom) (E : D B S hS W) (hE : Dqc W E) (c : ℤ) (hc : E.IsLE c) :
-    ((push g).obj E).IsLE c :=
-  AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom B S hS g (pushM g)
-    (pushUnit g) hg E hE c hc
-
-end RightDerived
-
 /-! ### Affine morphisms -/
 
 /-- **`Rp_*` reflects boundedness on `D_qc` for `p` affine** (GL26, proof of Lemma 4.4: "`Rf'_*` is
@@ -182,9 +125,9 @@ theorem pushReflectsBounded_of_isAffineHom
       ((DerivedCategory.TStructure.t.triangleLEGT n).obj K)
       (DerivedCategory.TStructure.t.triangleLEGT_distinguished n K) h₁ hK⟩
   have hle' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K → K.IsLE n → ((push p).obj K).IsLE n :=
-    fun K n hK hn ↦ isLE_push_of_isAffineHom p hp K hK n hn
+    fun K n hK hn ↦ Perfectness.isLE_push_of_isAffineHom p hp hK n hn
   have hge' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K → K.IsGE n → ((push p).obj K).IsGE n :=
-    fun K n _ hn ↦ isGE_push p K n hn
+    fun K n _ hn ↦ Perfectness.isGE_push p K n hn
   have hzero : ∀ K : D B S hS P, Dqc P K → IsZero ((push p).obj K) → IsZero K :=
     fun K hK hz ↦ AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom
       B S hS p hp K hK hz

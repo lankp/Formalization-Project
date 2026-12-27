@@ -73,8 +73,8 @@ def selfFibreSndIso (hét : IsEtale B S hS t.hom) :
     upperShriek (compactificationBaseChange (isPullback_selfFibreSquare B S hS t) c) hVN.1 hVN.2.1 ⋙
       pullQc (selfFibreDiagonal B S hS t) ≅ pullQc (𝟙 V) := by
   let cB := compactificationBaseChange (isPullback_selfFibreSquare B S hS t) c
-  have hNB := isNoetherian_of_isProper' cB.p hVN cB.isProper_p
-  have hp' := pQcqs cB hVN.1 hVN.2.1
+  have hNB := BaseChange.isNoetherianSpace_of_isProperHom cB.p hVN cB.isProper_p
+  have hp' := cB.isQcqsHom_p hVN.1 hVN.2.1
   have hΔo : IsOpenImmersion B S hS (selfFibreDiagonal B S hS t).hom :=
     isOpenImmersion_diagonal_of_isUnramified B S hS V.2 Y.2 t.hom
       (isUnramified_of_isEtale B S hS hét)

@@ -174,6 +174,9 @@ def extensionBarSection : R →+ (extensionBarResolution P).complex.X 0 :=
     (inv (extendScalarsDiagonalModuleToExtensionModule P)).hom.toAddMonoidHom).comp
       (extensionModuleEquiv P).symm.toAddMonoidHom
 
+/-- For a presentation `A → R` with `A` projective over `k`, the value of `extensionBarSection P` at
+`r` is the element `1 ⊗ r` of the term of degree zero of the bar resolution, whose bar part is the
+empty tensor. -/
 lemma extensionBarSection_apply (r : R) :
     extensionBarSection P r =
       (extensionBarTermEquiv P 0).symm ((1 ⊗ₜ[k] PiTensorProduct.tprod k ![]) ⊗ₜ[k] r) := by

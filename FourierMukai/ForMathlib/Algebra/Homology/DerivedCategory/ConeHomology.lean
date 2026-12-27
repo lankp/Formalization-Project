@@ -63,6 +63,8 @@ theorem prop_homologyFunctor_obj₃ [T.obj₁.IsGE (n + 2)] [T.obj₂.IsLE n] (P
   · have := isIso_homologySequenceδ hT hk
     exact P.prop_of_iso (asIso (HomologySequence.δ T k (k + 1) rfl)).symm (h₁ (k + 1))
 
+/-- Let $X\to Y\to Z\to X[1]$ be a distinguished triangle with `X` in degrees $\ge n+2$ and `Y` in
+degrees $\ge a$, where $a\le n+1$. Then `Z` is in degrees $\ge a$. -/
 theorem isGE_obj₃ {a : ℤ} (ha : a ≤ n + 1) [T.obj₁.IsGE (n + 2)] [T.obj₂.IsGE a] :
     T.obj₃.IsGE a := by
   rw [isGE_iff]
@@ -70,6 +72,8 @@ theorem isGE_obj₃ {a : ℤ} (ha : a ≤ n + 1) [T.obj₁.IsGE (n + 2)] [T.obj�
   have := isIso_homologyFunctor_map_mor₂ hT (n := n) (k := k) (by lia)
   exact (isZero_of_isGE T.obj₂ a k hk).of_iso (asIso ((homologyFunctor C k).map T.mor₂)).symm
 
+/-- Let $X\to Y\to Z\to X[1]$ be a distinguished triangle with `X` in degrees $\le n+2$ and `Y` in
+degrees $\le n$. Then `Z` is in degrees $\le n+1$. -/
 theorem isLE_obj₃ [T.obj₁.IsLE (n + 2)] [T.obj₂.IsLE n] : T.obj₃.IsLE (n + 1) := by
   rw [isLE_iff]
   intro k hk

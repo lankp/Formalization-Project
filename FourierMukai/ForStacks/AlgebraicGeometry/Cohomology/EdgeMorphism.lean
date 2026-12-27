@@ -14,6 +14,7 @@ public import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectra
 public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
 public import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
 public import StacksFrontier.AlgebraicGeometry.Duality.AffineVanishing.UpperBounds
+public import StacksFrontier.AlgebraicGeometry.ModuleGlobalSections
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.HomologyComparisonCriteria
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules
 public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedCategory.UnderlyingAbelianSheafRightDerived
@@ -77,11 +78,6 @@ noncomputable section
 namespace AlgebraicGeometry
 
 variable (X : Scheme.{u})
-/-- The functor of global sections of modules on a scheme is left exact. -/
-instance Scheme.Modules.instPreservesFiniteLimitsGlobalSections :
-    PreservesFiniteLimits (Scheme.Modules.globalSections X) :=
-  inferInstanceAs (PreservesFiniteLimits (SheafOfModules.evaluation X.ringCatSheaf (op ⊤)))
-
 /-- The terms $E_2^{p,q} \cong H^p(X, \mathcal{H}^q(K))$, $p \ge 0$, of the hypercohomology spectral
 sequence of $K \in D(X)$, the cohomology being the right derived functors of global sections
 ([Stacks, Tag 0BKM]). -/

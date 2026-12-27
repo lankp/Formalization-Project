@@ -55,6 +55,7 @@ def extendRestrictScalarsComplexIso :
   (NatIso.mapHomologicalComplex (extendScalarsBaseChangeIso a' j i₂ i₁ hsq)
     (ComplexShape.up ℤ)).app Q
 
+/-- The base change isomorphism `C₁ ⊗_B Q ≅ D ⊗_{C₂} Q` of complexes sends `1 ⊗ y` to `1 ⊗ y`. -/
 lemma extendRestrictScalarsComplexIso_hom_f_mk (q : ℤ) (y : Q.X q) :
     (extendRestrictScalarsComplexIso hsq Q).hom.f q
         (ExtendScalars.mk j 1 (show (ModuleCat.restrictScalars.{u, u, u} a').obj (Q.X q) from y)) =

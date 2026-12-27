@@ -95,6 +95,8 @@ section Lemma219
 def toIntegers : B.obj hS ⟶ B.obj B.contains_terminal :=
   ⟨terminal.from S⟩
 
+/-- The morphism of schemes underlying `toIntegers` is the morphism from `S` to the terminal scheme
+`Spec ℤ`. -/
 @[simp]
 theorem toIntegers_hom : (toIntegers (hS := hS)).hom = terminal.from S :=
   rfl

@@ -246,7 +246,7 @@ def upperShriekPrecompIso {Z Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Co
     (w : Z ⟶ Y) (hw : IsOpenImmersion B S hS w.hom) {g : Z ⟶ X} (hg : w ≫ f = g)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     upperShriek (c.precomp w hw hg) hXqc hXqs ≅ upperShriek c hXqc hXqs ⋙ pullQc w :=
-  Functor.isoWhiskerLeft (upperTimes c.p (pQcqs c hXqc hXqs))
+  Functor.isoWhiskerLeft (upperTimes c.p (c.isQcqsHom_p hXqc hXqs))
       (quasicoherentDerivedModulePullbackCompIso w c.j).symm ≪≫
     (Functor.associator _ _ _).symm
 

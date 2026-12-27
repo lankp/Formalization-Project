@@ -199,22 +199,31 @@ instance (X : AlgebraicSpaces B S hS) (n : ℤ) :
 instance (X : AlgebraicSpaces B S hS) : Pretriangulated ((pullPseudofunctor B S hS).obj X) :=
   inferInstanceAs (Pretriangulated (D B S hS X))
 
+/-- The category which the pullback pseudofunctor attaches to an algebraic space `X` is `D(𝒪_X)`. -/
 lemma pullPseudofunctor_obj (X : AlgebraicSpaces B S hS) :
     (pullPseudofunctor B S hS).obj X = D B S hS X := rfl
 
+/-- The pullback functor which the pullback pseudofunctor attaches to a morphism `f` is `Lf^*`. -/
 @[simp] lemma pullPseudofunctor_pull {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (pullPseudofunctor B S hS).pull f = pull f := rfl
 
+/-- The pushforward functor which the pullback pseudofunctor attaches to a morphism `f` is
+`Rf_*`. -/
 @[simp] lemma pullPseudofunctor_push {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (pullPseudofunctor B S hS).push f = push f := rfl
 
+/-- The adjunction which the pullback pseudofunctor attaches to a morphism `f` is `Lf^* ⊣ Rf_*`. -/
 @[simp] lemma pullPseudofunctor_adj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (pullPseudofunctor B S hS).adj f = pullPushAdj f := rfl
 
+/-- The unit isomorphism `L(𝟙 X)^* ≅ 𝟭` of the pullback pseudofunctor is AxiomMath's canonical
+one. -/
 @[simp] lemma pullPseudofunctor_pullId (X : AlgebraicSpaces B S hS) :
     (pullPseudofunctor B S hS).pullId X = (DerivedPullbackComposition.canonical B S hS).idIso X :=
       rfl
 
+/-- The composition isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` of the pullback pseudofunctor is
+`pullComp`. -/
 @[simp] lemma pullPseudofunctor_pullComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (g : Y ⟶ Z) : (pullPseudofunctor B S hS).pullComp f g = pullComp B S hS f g := rfl
 

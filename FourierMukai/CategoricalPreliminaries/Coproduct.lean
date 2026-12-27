@@ -39,6 +39,10 @@ assumption on the index type is needed.
 * `FourierMukai.CategoricalPreliminaries.NatTrans.isIso_app_of_isIso_coproduct`
 * `FourierMukai.CategoricalPreliminaries.isClosedUnderColimitsOfShape_coreflective`: a coreflective
   full subcategory is closed under the colimits of the ambient category.
+
+## References
+
+* [GL26, Lemma 2.3 (1), (2)]
 -/
 
 public section

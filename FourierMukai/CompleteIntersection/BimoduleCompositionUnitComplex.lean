@@ -67,11 +67,15 @@ local notation "μ" => (Algebra.TensorProduct.lmul' k (S := R)).toRingHom
 def tripleMul : R ⊗[k] (R ⊗[k] C) →ₐ[k] R ⊗[k] C :=
   Algebra.TensorProduct.productMap Algebra.TensorProduct.includeLeft (AlgHom.id k _)
 
+/-- The homomorphism `x ↦ 1 ⊗ x` from `R ⊗[k] C` to `R ⊗[k] R ⊗[k] C`, followed by the
+multiplication of the first two factors, is the identity. -/
 lemma tripleMul_comp_tripleRight :
     (tripleMul k R C).toRingHom.comp (tripleRight k R R C).toRingHom = RingHom.id _ :=
   congrArg AlgHom.toRingHom (show (tripleMul k R C).comp (tripleRight k R R C) = AlgHom.id k _ from
     Algebra.TensorProduct.productMap_right _ _)
 
+/-- The homomorphism `r ⊗ c ↦ r ⊗ 1 ⊗ c` from `R ⊗[k] C` to `R ⊗[k] R ⊗[k] C`, followed by the
+multiplication of the first two factors, is the identity. -/
 lemma tripleMul_comp_tripleOuter :
     (tripleMul k R C).toRingHom.comp (tripleOuter k R R C).toRingHom = RingHom.id _ :=
   congrArg AlgHom.toRingHom (show (tripleMul k R C).comp (tripleOuter k R R C) =

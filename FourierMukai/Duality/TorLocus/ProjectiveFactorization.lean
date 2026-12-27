@@ -118,11 +118,11 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_of_factorization
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((pullQc r).map
       ((upperTimesBaseChange (sqt.paste_vert sqb) hjq hYN.1 hYN.2.1 hvf).app E)) := by
-  have hPN := isNoetherian_of_isProper' q hZN hqp
-  have hXN := isNoetherian_of_isProper' j hPN hjp
+  have hPN := BaseChange.isNoetherianSpace_of_isProperHom q hZN hqp
+  have hXN := BaseChange.isNoetherianSpace_of_isProperHom j hPN hjp
   have hpp : IsProper B S hS p.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqb hqp
-  have hQN := isNoetherian_of_isProper' p hYN hpp
+  have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
   have hj := isQcqsHom_of_qcqs j hXN.1 hXN.2.1 hPN.2.1
   have hq := isQcqsHom_of_qcqs q hPN.1 hPN.2.1 hZN.2.1
   have hwf : IsFlat B S hS w.hom := isFlat_of_isPullback_of_isAlgebraicSpace B S hS
@@ -138,13 +138,13 @@ include sqt sqb sql hjp hqp hqs hZN hVN hsf hi' in
 theorem preservesCoproducts_pullQc_comp_upperTimes_comp_pullQc_of_factorization (J : Type u) :
     PreservesColimitsOfShape (Discrete J) ((pullQc v ⋙ upperTimes (i ≫ p)
       (isQcqsHom_of_isPullback (sqt.paste_vert sqb) hjq hYN.1 hYN.2.1)) ⋙ pullQc r) := by
-  have hPN := isNoetherian_of_isProper' q hZN hqp
+  have hPN := BaseChange.isNoetherianSpace_of_isProperHom q hZN hqp
   have hip : IsProper B S hS i.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqt hjp
   have hpp : IsProper B S hS p.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqb hqp
-  have hQN := isNoetherian_of_isProper' p hYN hpp
-  have hWN := isNoetherian_of_isProper' i hQN hip
+  have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom i hQN hip
   have := preservesCoproducts_upperTimes_comp_pullQc_of_isPerfect sql p
     (isQcqsHom_of_qcqs i hWN.1 hWN.2.1 hQN.2.1) (isQcqsHom_of_qcqs p hQN.1 hQN.2.1 hYN.2.1)
     (isQcqsHom_of_isPullback (sqt.paste_vert sqb) hjq hYN.1 hYN.2.1) hip hpp hWN hQN hVN hYN hsf
@@ -194,8 +194,9 @@ theorem exists_isPullback_isPerfect_of_isOpenImmersion :
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqb hqp
   have hps : IsSmooth B S hS p.hom :=
     (isSmooth_isStableUnderBaseChange_of_isLocalAtSource B S hS inferInstance).of_isPullback sqb hqs
-  have hQN := isNoetherian_of_isProper' p hYN hpp
-  have hWN := isNoetherian_of_isProper' i hQN (isProper_of_isClosedImmersion B S hS W.2 Q.2 _ hi)
+  have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom i hQN
+    (isProper_of_isClosedImmersion B S hS W.2 Q.2 _ hi)
   obtain ⟨V, i', s, sq, hs, hV⟩ :=
     exists_isPullback_isOpenImmersion_of_isClosedImmersion hr hi
       (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal W.2 U.2 hWN

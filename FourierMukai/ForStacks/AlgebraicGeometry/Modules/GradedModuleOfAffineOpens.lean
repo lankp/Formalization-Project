@@ -136,11 +136,16 @@ def bilinearMapOfAffineOpens (n i m : ℤ) (h : n + i = m) : BilinearMap (M n) (
 
 local notation "β" => bilinearMapOfAffineOpens act act_smul_left act_smul_right act_res
 
+/-- Over an affine open subset the glued bilinear map
+$\mathcal{M}_n \times \mathcal{A}_i \to \mathcal{M}_m$, $n + i = m$, is the given action. -/
 theorem bilinearMapOfAffineOpens_app (n i m : ℤ) (h : n + i = m) (U : X.affineOpens)
     (x : (M n).val.obj (op U.1)) (y : (A.piece i).val.obj (op U.1)) :
     (β n i m h).app (op U.1) x y = act n i m h U x y :=
   bilinearMapOfBasis_app (U := fun U : X.affineOpens ↦ U.1) _ _ _ _ U x y
 
+/-- Let $U$ be an affine open subset contained in an open subset $W$. The restriction to $U$ of the
+glued product of sections $x$ and $y$ over $W$ is the given action over $U$ on the restrictions of
+$x$ and $y$. -/
 theorem resSection_bilinearMapOfAffineOpens_app (n i m : ℤ) (h : n + i = m) {W : X.Opens}
     (U : X.affineOpens) (hU : U.1 ≤ W) (x : (M n).val.obj (op W))
     (y : (A.piece i).val.obj (op W)) :
@@ -157,6 +162,9 @@ theorem section_ext_affineOpens (N : SheafOfModules.{u} X.ringCatSheaf) {W : X.O
     (by simpa using X.isBasis_affineOpens) s t h
 
 include act_mul in
+/-- If the given actions over the affine open subsets are associative, so are the glued bilinear
+maps: $(x \cdot y) \cdot z = x \cdot (y z)$ for sections $x$ of $\mathcal{M}_n$, $y$ of
+$\mathcal{A}_i$ and $z$ of $\mathcal{A}_j$ over any open subset. -/
 theorem bilinearMapOfAffineOpens_mul (n i j m l : ℤ) (h : n + i = m) (h' : m + j = l)
     (W : X.Opens) (x : (M n).val.obj (op W)) (y : (A.piece i).val.obj (op W))
     (z : (A.piece j).val.obj (op W)) :
@@ -169,6 +177,9 @@ theorem bilinearMapOfAffineOpens_mul (n i j m l : ℤ) (h : n + i = m) (h' : m +
     exact congrArg _ ((A.mul i j).naturality (homOfLE hU).op y z).symm
 
 include act_one in
+/-- If the unit of $\mathcal{A}$ acts as the identity for the given actions over the affine open
+subsets, it does so for the glued bilinear maps: $x \cdot 1 = x$ for a section $x$ of
+$\mathcal{M}_n$ over any open subset. -/
 theorem bilinearMapOfAffineOpens_one (n : ℤ) (W : X.Opens) (x : (M n).val.obj (op W)) :
     (β n 0 n (add_zero n)).app (op W) x (A.one.eval (op W)) = x :=
   section_ext_affineOpens _ _ _ fun U hU ↦ by
@@ -205,6 +216,8 @@ def ofAffineOpens : GradedModule.{u, u, u} A where
         act_one n W.unop x)
     exact key _ rfl
 
+/-- The piece of degree $n$ of the graded module glued from actions on the affine open subsets is
+$\mathcal{M}_n$. -/
 theorem ofAffineOpens_piece (n : ℤ) :
     (ofAffineOpens act act_smul_left act_smul_right act_res act_mul act_one).piece n = M n :=
   rfl

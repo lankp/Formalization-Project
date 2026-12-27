@@ -74,6 +74,9 @@ noncomputable def underAdjoinEvenVariables (hd : Odd d) {r : ℕ} (z : Fin r →
 
 variable {B}
 
+/-- Let `C` be an algebra over `A`, and let `z'` be the images in `C` of cycles `z` of `A`, all of
+one odd degree `d`. Then adjoining to `C` the variables killing `z` one after the other gives the
+algebra $C\langle x_1,\dots,x_r\mid\partial x_i=z'_i\rangle$ of `underAdjoinEvenVariables`. -/
 theorem Under.adjoinList_ofFn (hd : Odd d) {r : ℕ} (C : B.Under) (z : Fin r → B.cycles d)
     (z' : Fin r → C.algebra.cycles d) (hz : ∀ i, (z' i : C.algebra.carrier) = C.hom (z i)) :
     C.adjoinList (List.ofFn fun i ↦ B.toHomogeneousCycle (z i)) =

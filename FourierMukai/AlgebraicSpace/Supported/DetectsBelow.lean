@@ -33,6 +33,11 @@ Everything here is universe-free category theory on a pretriangulated category `
 * `detectsBelowUniformly_of_mem_triangEnvelope`: the uniform bound does not depend on the
   generator — it passes from `G` to every `G'` whose triangulated envelope contains `G`
   (the mechanism behind Neeman's Reminder 2.11).
+
+## References
+
+* [GL26, Lemma A.9]
+* [Nee24, Definition 2.9 and Theorem 3.2 (iii)]
 -/
 
 @[expose] public noncomputable section
@@ -127,7 +132,7 @@ def bndFrom (G : C) : ObjectProperty C := fun H ↦
 variable (G : C)
 
 omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
-lemma mem_bndFrom_self : bndFrom G G := ⟨0, fun _ hY n hn f ↦ hY n hn f⟩
+private lemma mem_bndFrom_self : bndFrom G G := ⟨0, fun _ hY n hn f ↦ hY n hn f⟩
 
 instance : (bndFrom G).IsClosedUnderIsomorphisms where
   of_iso e := by

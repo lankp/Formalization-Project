@@ -76,11 +76,15 @@ def step (A : ℕ ⥤ C) (n : ℕ) : A.obj n ⟶ A.obj (n + 1) :=
   A.map (homOfLE (Nat.le_add_right n 1))
 
 omit [Preadditive C] [HasCoproductsOfShape ℕ C] in
+/-- The value of a sequential system `A` on the inequality $n\le n+1$ is its transition morphism
+$A_n\to A_{n+1}$. -/
 lemma map_homOfLE_eq_step (A : ℕ ⥤ C) (n : ℕ) :
     A.map (homOfLE (Nat.le_add_right n 1)) = step A n :=
   rfl
 
 omit [Preadditive C] [HasCoproductsOfShape ℕ C] in
+/-- The legs of a cocone on a sequential system are compatible with the transition morphisms: the
+composite $A_n\to A_{n+1}\to c$ is the leg $A_n\to c$. -/
 @[reassoc (attr := simp)]
 lemma step_comp_ι_app (A : ℕ ⥤ C) (c : Cocone A) (n : ℕ) :
     step A n ≫ c.ι.app (n + 1) = c.ι.app n :=
@@ -95,6 +99,8 @@ def shift (A : ℕ ⥤ C) : (∐ A.obj) ⟶ (∐ A.obj) :=
   Sigma.desc (fun n ↦ step A n ≫ inj A (n + 1))
 
 omit [Preadditive C] in
+/-- On the summand $A_n$ of $\coprod_nA_n$, the shift is the transition morphism $A_n\to A_{n+1}$
+followed by the inclusion of $A_{n+1}$. -/
 @[simp, reassoc]
 lemma inj_shift (A : ℕ ⥤ C) (n : ℕ) :
     inj A n ≫ shift A = step A n ≫ inj A (n + 1) :=
@@ -104,6 +110,8 @@ lemma inj_shift (A : ℕ ⥤ C) (n : ℕ) :
 def difference (A : ℕ ⥤ C) : (∐ A.obj) ⟶ (∐ A.obj) :=
   𝟙 _ - shift A
 
+/-- On the summand $A_n$ of $\coprod_nA_n$, the map `1 - shift` is the inclusion of $A_n$ minus the
+composite of the transition morphism $A_n\to A_{n+1}$ and the inclusion of $A_{n+1}$. -/
 @[simp, reassoc]
 lemma inj_difference (A : ℕ ⥤ C) (n : ℕ) :
     inj A n ≫ difference A = inj A n - step A n ≫ inj A (n + 1) := by
@@ -114,11 +122,15 @@ def desc (A : ℕ ⥤ C) (c : Cocone A) : (∐ A.obj) ⟶ c.pt :=
   Sigma.desc (fun n ↦ c.ι.app n)
 
 omit [Preadditive C] in
+/-- The map from $\coprod_nA_n$ to the vertex of a cocone restricts to the leg of the cocone on each
+summand $A_n$. -/
 @[simp, reassoc]
 lemma inj_desc (A : ℕ ⥤ C) (c : Cocone A) (n : ℕ) :
     inj A n ≫ desc A c = c.ι.app n :=
   Sigma.ι_comp_desc _ n
 
+/-- For a cocone `c` on a sequential system `A`, the composite of `1 - shift` on $\coprod_nA_n$ with
+the map to the vertex of `c` is zero. -/
 @[simp, reassoc]
 lemma difference_desc (A : ℕ ⥤ C) (c : Cocone A) :
     difference A ≫ desc A c = 0 := by
@@ -139,6 +151,9 @@ def correction (A : ℕ ⥤ C) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n) :
   | 0 => 0
   | n + 1 => q n ≫ (correction A q n + inj A n)
 
+/-- Let $q_n$ be retractions of the transition morphisms $A_n\to A_{n+1}$. The composite of
+$A_n\to A_{n+1}$ with the correction $A_{n+1}\to\coprod_nA_n$ is the correction of $A_n$ plus the
+inclusion of $A_n$. -/
 @[reassoc]
 lemma step_correction (A : ℕ ⥤ C) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n)
     (hq : ∀ n, step A n ≫ q n = 𝟙 _) (n : ℕ) :
@@ -150,6 +165,8 @@ def sectionComponent (A : ℕ ⥤ C) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n) (n :
     A.obj n ⟶ (∐ A.obj) :=
   inj A n + correction A q n ≫ difference A
 
+/-- If the transition morphisms of `A` have retractions $q_n$, the corrected inclusions
+$A_n\to\coprod_nA_n$ are compatible with the transition morphisms. -/
 lemma step_sectionComponent (A : ℕ ⥤ C) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n)
     (hq : ∀ n, step A n ≫ q n = 𝟙 _) (n : ℕ) :
     step A n ≫ sectionComponent A q (n + 1) = sectionComponent A q n := by
@@ -170,12 +187,16 @@ def section_ (A : ℕ ⥤ C) (c : Cocone A) (hc : IsColimit c)
     c.pt ⟶ (∐ A.obj) :=
   hc.desc (sectionCocone A q hq)
 
+/-- For a colimit cocone `c` on `A` and retractions of the transition morphisms, the section
+$c\to\coprod_nA_n$ restricts to the corrected inclusion on each $A_n$. -/
 @[simp, reassoc]
 lemma ι_section_ (A : ℕ ⥤ C) (c : Cocone A) (hc : IsColimit c)
     (q : ∀ n, A.obj (n + 1) ⟶ A.obj n) (hq : ∀ n, step A n ≫ q n = 𝟙 _) (n : ℕ) :
     c.ι.app n ≫ section_ A c hc q hq = sectionComponent A q n :=
   hc.fac (sectionCocone A q hq) n
 
+/-- For a colimit cocone `c` on `A` and retractions of the transition morphisms, the composite of
+the section $c\to\coprod_nA_n$ with the map $\coprod_nA_n\to c$ is the identity. -/
 @[simp, reassoc]
 lemma section_desc (A : ℕ ⥤ C) (c : Cocone A) (hc : IsColimit c)
     (q : ∀ n, A.obj (n + 1) ⟶ A.obj n) (hq : ∀ n, step A n ≫ q n = 𝟙 _) :
@@ -201,6 +222,8 @@ def retraction (A : ℕ ⥤ D) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n) :
   Sigma.desc (fun n ↦ -correction A q n)
 
 omit [HasZeroObject D] in
+/-- On the summand $A_n$, the retraction of `1 - shift` is the negative of the correction
+$A_n\to\coprod_nA_n$. -/
 @[simp, reassoc]
 lemma inj_retraction (A : ℕ ⥤ D) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n)
     (n : ℕ) :
@@ -208,6 +231,8 @@ lemma inj_retraction (A : ℕ ⥤ D) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n)
   Sigma.ι_comp_desc _ n
 
 omit [HasZeroObject D] in
+/-- If the transition morphisms of `A` have retractions, the endomorphism `1 - shift` of
+$\coprod_nA_n$ is a split monomorphism: its composite with the retraction is the identity. -/
 @[simp, reassoc]
 lemma difference_retraction (A : ℕ ⥤ D)
     (q : ∀ n, A.obj (n + 1) ⟶ A.obj n) (hq : ∀ n, step A n ≫ q n = 𝟙 _) :
@@ -220,6 +245,9 @@ lemma difference_retraction (A : ℕ ⥤ D)
   abel
 
 omit [HasZeroObject D] in
+/-- For a colimit cocone `c` on `A` and retractions of the transition morphisms, the identity of
+$\coprod_nA_n$ is the sum of the retraction followed by `1 - shift` and the map to `c` followed by
+its section. -/
 lemma retraction_add_section (A : ℕ ⥤ D) (c : Cocone A)
     (hc : IsColimit c) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n)
     (hq : ∀ n, step A n ≫ q n = 𝟙 _) :
@@ -283,6 +311,8 @@ abbrev coproduct (P : ℕ ⥤ CochainComplex E ℤ) : CochainComplex E ℤ where
     rw [← Category.assoc, Sigma.ι_comp_desc, Category.assoc, Sigma.ι_comp_desc,
       ← Category.assoc, (P.obj n).d_comp_d, zero_comp, comp_zero]
 
+/-- The differential of the coproduct of a sequence of complexes $P_k$ restricts to the differential
+of $P_k$ on each summand. -/
 @[reassoc]
 lemma coproduct_ι_d (P : ℕ ⥤ CochainComplex E ℤ)
     (k : ℕ) (i j : ℤ) :
@@ -354,6 +384,8 @@ def difference (P : ℕ ⥤ CochainComplex E ℤ) :
     coproduct P ⟶ coproduct P :=
   𝟙 _ - shift P
 
+/-- In degree `i` the endomorphism `1 - shift` of the coproduct of a sequence of complexes is the
+endomorphism `1 - shift` for the terms of degree `i`. -/
 lemma difference_f (P : ℕ ⥤ CochainComplex E ℤ) (i : ℤ) :
     (difference P).f i = Limits.Telescope.difference (stages P i) :=
   rfl
@@ -369,11 +401,15 @@ def desc (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) :
       Limits.Telescope.inj_desc]
     exact (c.ι.app n).comm i j
 
+/-- In degree `i` the morphism from the coproduct of a sequence of complexes to the vertex of a
+cocone is the map given by the terms of degree `i` of the cocone. -/
 lemma desc_f (P : ℕ ⥤ CochainComplex E ℤ) (c : Cocone P) (i : ℤ) :
     (desc P c).f i =
       Limits.Telescope.desc (stages P i) ((HomologicalComplex.eval E (.up ℤ) i).mapCocone c) :=
   rfl
 
+/-- For a cocone `c` on a sequence of cochain complexes, the composite of `1 - shift` on their
+coproduct with the morphism to the vertex of `c` is zero. -/
 lemma difference_desc (P : ℕ ⥤ CochainComplex E ℤ)
     (c : Cocone P) :
     difference P ≫ desc P c = 0 := by

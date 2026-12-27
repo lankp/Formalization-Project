@@ -84,6 +84,8 @@ theorem pointGerm_map {U V : X.Opens} (h : V ≤ U) (y : X) (hy : y ∈ V)
     M.pointGerm V y hy (M.val.presheaf.map (homOfLE h).op s) = M.pointGerm U y (h hy) s :=
   TopCat.Presheaf.germ_res_apply M.val.presheaf (homOfLE h) y hy s
 
+/-- Every element of the stalk of `M` at `x` is the germ of a section of `M` over an open
+neighborhood of `x`. -/
 theorem exists_pointGerm_eq (m : (pointStalk X x).obj M) :
     ∃ (U : X.Opens) (hx : x ∈ U) (s : M.val.presheaf.obj (op U)), M.pointGerm U x hx s = m :=
   TopCat.Presheaf.exists_germ_eq M.val.presheaf m
@@ -101,6 +103,8 @@ def structureGerm (U : X.Opens) (y : X) (hy : y ∈ U) :
   (TopCat.Presheaf.germ (C := RingCat.{u})
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf).obj U y hy).hom
 
+/-- The germ at `y ∈ U` of a function `a` on `U` is a unit of the local ring at `y` if and only if
+`y` lies in the open subset `D(a)` where `a` is invertible. -/
 theorem isUnit_structureGerm_iff (U : X.Opens) (y : X) (hy : y ∈ U) (a : Γ(X, U)) :
     IsUnit (structureGerm U y hy a) ↔ y ∈ X.basicOpen a := by
   rw [X.mem_basicOpen a y hy, ← StacksDraft.StalkRingComparison.stalkRingEquiv_germ X y U hy a]
@@ -113,6 +117,8 @@ def sectionSmul (U : X.Opens) (a : Γ(X, U)) (s : M.val.presheaf.obj (op U)) :
   let a' : X.ringCatSheaf.obj.obj (op U) := a
   a' • s'
 
+/-- Taking germs is compatible with the action of functions: `(a s)_y = a_y s_y` for a function `a`
+on `U`, a section `s` of `M` over `U` and a point `y ∈ U`. -/
 theorem pointGerm_sectionSmul (U : X.Opens) (y : X) (hy : y ∈ U) (a : Γ(X, U))
     (s : M.val.presheaf.obj (op U)) :
     M.pointGerm U y hy (M.sectionSmul U a s) = structureGerm U y hy a • M.pointGerm U y hy s :=

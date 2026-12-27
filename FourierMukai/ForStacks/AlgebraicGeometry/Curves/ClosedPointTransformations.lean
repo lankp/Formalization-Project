@@ -76,6 +76,8 @@ def quotientSkyscraperIso {t : PointRing X x}
   (pointSkyscraper X x).mapIso (quotientEquivResidueField ht).toModuleIso
 
 omit [IsLocallyNoetherian X] in
+/-- Let `x` be a closed point. The stalk of the skyscraper sheaf `𝒪_x` at every point `y ≠ x` is
+zero. -/
 theorem isZero_pointStalk_residueFieldSkyscraperSheaf (hx : IsClosed ({x} : Set X)) {y : X}
     (hy : y ≠ x) : IsZero ((pointStalk X y).obj (residueFieldSkyscraperSheaf X x)) :=
   isZero_stalkFunctor_residueFieldSkyscraperSheaf_of_ne X x hx hy

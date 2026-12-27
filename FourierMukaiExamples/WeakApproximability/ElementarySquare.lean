@@ -81,7 +81,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
       exact isCompact_empty)
   have hXqs : IsQuasiSeparatedSpace X :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2 hX₀qs
-      (isQuasiSeparated_of_mono' (emptySubspace X₀).1.ι)
+      (isQuasiSeparated_of_mono B S hS (emptySubspace X₀).1.ι inferInstance)
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
     (isOpenSubspace_top X.2)
   have e : (⊤ : Subfunctor X.1).toFunctor ≅ X.1 := asIso (⊤ : Subfunctor X.1).ι
@@ -90,7 +90,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
   refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hsq.isAlgebraicSpace
       hXqs
-      (isQuasiSeparated_of_mono' (⊤ : Subfunctor X.1).ι),
+      (isQuasiSeparated_of_mono B S hS (⊤ : Subfunctor X.1).ι inferInstance),
     satisfiesWA_of_isEmpty _ hTe, satisfiesWA_of_isEmpty _ hTe⟩
 
 end Basic
@@ -138,7 +138,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
       exact isCompact_empty)
   have hXqs : IsQuasiSeparatedSpace X :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2 hX₀qs
-      (isQuasiSeparated_of_mono' (emptySubspace X₀).1.ι)
+      (isQuasiSeparated_of_mono B S hS (emptySubspace X₀).1.ι inferInstance)
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
     (isOpenSubspace_top X.2)
   have e : (⊤ : Subfunctor X.1).toFunctor ≅ X.1 := asIso (⊤ : Subfunctor X.1).ι
@@ -147,7 +147,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
   refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hsq.isAlgebraicSpace
       hXqs
-      (isQuasiSeparated_of_mono' (⊤ : Subfunctor X.1).ι),
+      (isQuasiSeparated_of_mono B S hS (⊤ : Subfunctor X.1).ι inferInstance),
     satisfiesStandardWA_of_isEmpty _ hTe, satisfiesStandardWA_of_isEmpty _ hTe⟩
 
 /-- **Corollary 1.2** (`cor:weak_approx_spaces`), non-vacuity of `satisfiesWA_of_qcqs`: for an

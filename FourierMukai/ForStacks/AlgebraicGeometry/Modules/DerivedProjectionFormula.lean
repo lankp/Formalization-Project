@@ -164,6 +164,8 @@ private lemma projectionFormula_app_diagram {C D : Type*} [Category* C] [Categor
   rw [CategoryTheory.adjunctionTensorMap, Adjunction.homEquiv_unit]
   simp
 
+/-- The component at `K` of the projection formula morphism is AxiomMath's morphism $\mathbf Rf_*E
+\otimes^{\mathbf L} K \to \mathbf Rf_*(E \otimes^{\mathbf L} \mathbf Lf^*K)$. -/
 lemma projectionFormulaHom_app (f : X ⟶ Y) (E : DerivedCategory (Sheaves X))
     (K : DerivedCategory (Sheaves Y)) :
     (projectionFormulaHom f E).app K =

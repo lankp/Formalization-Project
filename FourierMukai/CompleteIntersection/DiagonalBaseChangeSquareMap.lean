@@ -244,6 +244,9 @@ section Conormal
 
 omit [Module.Projective k P.Ring] [Module.Projective k P'.Ring]
 
+/-- For a morphism of presentations over `S → R`, the induced map of conormal modules is semilinear
+over `S ⊗[k] S → R ⊗[k] R`, where the tensor squares act through the multiplications to `S` and
+`R`. -/
 lemma cotangentMap_lmul'_smul (x : S ⊗[k] S) (c : P.Cotangent) :
     Algebra.Extension.Cotangent.map g (Algebra.TensorProduct.lmul' k (S := S) x • c) =
       Algebra.TensorProduct.lmul' k (S := R) (Algebra.TensorProduct.map
@@ -270,6 +273,8 @@ def conormalSquareMap :
       map_add' := map_add (Algebra.Extension.Cotangent.map g)
       map_smul' := cotangentMap_lmul'_smul g }
 
+/-- The morphism `conormalSquareMap g` of `S ⊗[k] S`-modules is, on elements, the map of conormal
+modules induced by the morphism `g` of presentations. -/
 lemma conormalSquareMap_apply (c : P.Cotangent) :
     conormalSquareMap g c = Algebra.Extension.Cotangent.map g c :=
   rfl

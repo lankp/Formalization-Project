@@ -1,5 +1,7 @@
 # Usage:
-#   python3 -I scripts/axiommath/render_tags.py <dir with tag_map.py output> > results/AXIOMMATH_TAGS.md
+#   python3 -I scripts/axiommath/tag_map.py StacksProject "$OUT"      # about 3 minutes
+#   python3 -I scripts/axiommath/render_tags.py "$OUT" > results/AXIOMMATH_TAGS.md
+# The coverage of the section tags is read with `section_tags.py` (its head says how).
 #
 # Merges the extracted data (tex_citations.tsv, axiommath_tags.tsv written by
 # tag_map.py) with the reading in scripts/axiommath/judgments.txt (an agent's, to be checked), and fills

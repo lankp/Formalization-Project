@@ -186,27 +186,30 @@ $A=Q[y\mid\partial(y)=f]$. -/
 noncomputable def stageEquiv : Y.M ≃ₗ[Q] (barStage Y).M :=
   (TensorProduct.lid Q Y.M).symm ≪≫ₗ (unitCokernelEquiv f).symm.rTensor Y.M
 
+/-- For $A=Q[y\mid\partial(y)=f]$, the isomorphism $Y\cong\Sigma\widetilde A\otimes_QY$ sends `w` to
+$\tilde y\otimes w$. -/
 theorem stageEquiv_apply (w : Y.M) : stageEquiv Y w = stageMk Y (hypersurfaceVariable f) w :=
   congrArg (· ⊗ₜ[Q] w) (one_smul Q (toUnitCokernel _ (hypersurfaceVariable f)))
 
+/-- The sign map $a\mapsto(-1)^{|a|}a$ of $Q[y\mid\partial(y)=f]$ sends `y` to $-y$. -/
 theorem signMap_hypersurfaceVariable :
     signMap _ (hypersurfaceVariable f) = -hypersurfaceVariable f := by
   rw [signMap_of_mem (hypersurfaceVariable_mem f), Int.negOnePow_neg, Int.negOnePow_one,
     Units.val_neg, Units.val_one, neg_one_zsmul]
 
-theorem barStage_d_stageEquiv (w : Y.M) :
+private theorem barStage_d_stageEquiv (w : Y.M) :
     (barStage Y).d (stageEquiv Y w) = stageEquiv Y (Y.d w) := by
   rw [stageEquiv_apply, stageEquiv_apply, barStage_d_stageMk, hypersurfaceAlgebra_d_variable,
     map_smul, LinearMap.smul_apply, stageMk_one, smul_zero, neg_zero, zero_sub,
     signMap_hypersurfaceVariable, map_neg, LinearMap.neg_apply, neg_neg]
 
-theorem hypersurfaceVariable_smul_stageEquiv (w : Y.M) :
+private theorem hypersurfaceVariable_smul_stageEquiv (w : Y.M) :
     hypersurfaceVariable f • stageEquiv Y w = stageEquiv Y (hypersurfaceVariable f • w) := by
   rw [stageEquiv_apply, stageEquiv_apply, smul_stageMk, signMap_hypersurfaceVariable, neg_mul,
     hypersurfaceVariable_mul_self, neg_zero, map_zero, LinearMap.zero_apply, zero_sub, map_neg,
     LinearMap.neg_apply, neg_neg]
 
-theorem stageEquiv_mem {n : ℤ} {w : Y.M} (hw : w ∈ Y.grading (n + 2)) :
+private theorem stageEquiv_mem {n : ℤ} {w : Y.M} (hw : w ∈ Y.grading (n + 2)) :
     stageEquiv Y w ∈ (barStage Y).grading n := by
   rw [stageEquiv_apply]
   have h := absModTmul_mem ((unitCokernel (hypersurfaceAlgebra f)).shift 1) Y.toBase (-2) (n + 2)
@@ -245,14 +248,20 @@ noncomputable def stagesEquiv : ∀ p : ℕ, W.M ≃ₗ[Q] (barStages W p).M
   | 0 => LinearEquiv.refl Q W.M
   | p + 1 => (stagesEquiv p).trans (stageEquiv (barStages W p))
 
+/-- The isomorphism $U\cong(\Sigma\widetilde A)^{\otimes(p+1)}\otimes U$ is the composite of the
+isomorphism $U\cong(\Sigma\widetilde A)^{\otimes p}\otimes U$ with the isomorphism
+$Y\cong\Sigma\widetilde A\otimes Y$ for $Y=(\Sigma\widetilde A)^{\otimes p}\otimes U$. -/
 theorem stagesEquiv_succ (p : ℕ) (w : W.M) :
     stagesEquiv W (p + 1) w = stageEquiv (barStages W p) (stagesEquiv W p w) :=
   rfl
 
-theorem stagesEquiv_succ_eq_stagesMk (p : ℕ) (w : W.M) :
+private theorem stagesEquiv_succ_eq_stagesMk (p : ℕ) (w : W.M) :
     stagesEquiv W (p + 1) w = stagesMk W p (hypersurfaceVariable f) (stagesEquiv W p w) :=
   stageEquiv_apply _ _
 
+/-- For $A=Q[y\mid\partial(y)=f]$, the isomorphism
+$U\cong(\Sigma\widetilde A)^{\otimes p}\otimes U$,
+$w\mapsto\tilde y\otimes\dots\otimes\tilde y\otimes w$, commutes with the differentials. -/
 theorem barStages_d_stagesEquiv (p : ℕ) (w : W.M) :
     (barStages W p).d (stagesEquiv W p w) = stagesEquiv W p (W.d w) := by
   induction p with
@@ -261,6 +270,9 @@ theorem barStages_d_stagesEquiv (p : ℕ) (w : W.M) :
     rw [stagesEquiv_succ, stagesEquiv_succ, ← ih]
     exact barStage_d_stageEquiv _ _
 
+/-- For $A=Q[y\mid\partial(y)=f]$, the isomorphism
+$U\cong(\Sigma\widetilde A)^{\otimes p}\otimes U$,
+$w\mapsto\tilde y\otimes\dots\otimes\tilde y\otimes w$, commutes with the action of `y`. -/
 theorem hypersurfaceVariable_smul_stagesEquiv (p : ℕ) (w : W.M) :
     hypersurfaceVariable f • stagesEquiv W p w = stagesEquiv W p (hypersurfaceVariable f • w) := by
   induction p with
@@ -269,6 +281,9 @@ theorem hypersurfaceVariable_smul_stagesEquiv (p : ℕ) (w : W.M) :
     rw [stagesEquiv_succ, stagesEquiv_succ, ← ih]
     exact hypersurfaceVariable_smul_stageEquiv _ _
 
+/-- For $A=Q[y\mid\partial(y)=f]$, the isomorphism
+$U\cong(\Sigma\widetilde A)^{\otimes p}\otimes U$,
+$w\mapsto\tilde y\otimes\dots\otimes\tilde y\otimes w$, lowers the degree by $2p$. -/
 theorem stagesEquiv_mem (p : ℕ) {n : ℤ} {w : W.M} (hw : w ∈ W.grading (n + 2 * p)) :
     stagesEquiv W p w ∈ (barStages W p).grading n := by
   induction p generalizing n with
@@ -277,6 +292,9 @@ theorem stagesEquiv_mem (p : ℕ) {n : ℤ} {w : W.M} (hw : w ∈ W.grading (n +
     refine stageEquiv_mem _ (ih ?_)
     rwa [show n + 2 + 2 * (p : ℤ) = n + 2 * ((p + 1 : ℕ) : ℤ) by push_cast; ring]
 
+/-- For $A=Q[y\mid\partial(y)=f]$, every element of degree `n` of
+$(\Sigma\widetilde A)^{\otimes p}\otimes U$ is $\tilde y\otimes\dots\otimes\tilde y\otimes w$ for an
+element `w` of `U` of degree $n+2p$. -/
 theorem exists_stagesEquiv_eq (p : ℕ) {n : ℤ} {x : (barStages W p).M}
     (hx : x ∈ (barStages W p).grading n) : ∃ w ∈ W.grading (n + 2 * p), stagesEquiv W p w = x := by
   induction p generalizing n with
@@ -294,16 +312,24 @@ noncomputable def dividedMk (p : ℕ) (r : Q ⧸ Ideal.span {f}) :
     (show (augmentationModule (hypersurfaceAugmentation f)).M from r) ∘ₗ
       (stagesEquiv W p).toLinearMap
 
+/-- The element $r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$ of $F(A,U)$, with `p` factors
+$\tilde y$, is the element of the `p`-th summand given by `r` and the image of `w` under
+$U\cong(\Sigma\widetilde A)^{\otimes p}\otimes U$. -/
 theorem dividedMk_apply (p : ℕ) (r : Q ⧸ Ideal.span {f}) (w : W.M) :
     dividedMk W p r w = barMk _ W p
       ((show (augmentationModule (hypersurfaceAugmentation f)).M from r) ⊗ₜ stagesEquiv W p w) :=
   rfl
 
+/-- For `r` and `s` in $R=Q/(f)$, the product of `s` and the element
+$r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$ of $F(A,U)$ is
+$sr\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$. -/
 theorem smul_dividedMk (p : ℕ) (s r : Q ⧸ Ideal.span {f}) (w : W.M) :
     s • dividedMk W p r w = dividedMk W p (s * r) w :=
   (smul_barMk_augmentationModule _ W p s _).trans (congrArg (barMk _ W p)
     (TensorProduct.smul_tmul' s _ _))
 
+/-- The elements $r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$ of $F(A,U)$ are killed by
+`f`. -/
 theorem smul_dividedMk_eq_zero (p : ℕ) (r : Q ⧸ Ideal.span {f}) (w : W.M) :
     f • dividedMk W p r w = 0 := by
   have h : f • (show (augmentationModule (hypersurfaceAugmentation f)).M from r) = 0 := by
@@ -311,17 +337,25 @@ theorem smul_dividedMk_eq_zero (p : ℕ) (r : Q ⧸ Ideal.span {f}) (w : W.M) :
     rw [Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self f), zero_mul]
   rw [dividedMk_apply, ← map_smul, TensorProduct.smul_tmul', h, TensorProduct.zero_tmul, map_zero]
 
+/-- The part $\partial'$ of the differential of $F(A,U)$ sends
+$r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$ to $r\otimes\tilde y\otimes\dots\otimes\tilde
+y\otimes\partial w$. -/
 theorem barD'_dividedMk (p : ℕ) (r : Q ⧸ Ideal.span {f}) (w : W.M) :
     barD' _ W (dividedMk W p r w) = dividedMk W p r (W.d w) := by
   rw [dividedMk_apply, dividedMk_apply, barD'_barMk, tensorD_tmul, augmentationModule_d,
     LinearMap.zero_apply, TensorProduct.zero_tmul, zero_add, absKoszulSign_augmentationModule,
     ← barStages_d_stagesEquiv]
 
+/-- The differential of $F(A,U)$ sends the element $r\otimes w$ of the summand $R\otimes_QU$ to
+$r\otimes\partial w$. -/
 theorem barD_dividedMk_zero (r : Q ⧸ Ideal.span {f}) (w : W.M) :
     barD _ W (dividedMk W 0 r w) = dividedMk W 0 r (W.d w) := by
   rw [barD, LinearMap.add_apply, barD'_dividedMk, dividedMk_apply W 0 r w, barD''_barMk_zero,
     add_zero]
 
+/-- Write $[r,w]_p$ for the element $r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$ of
+$F(A,U)$ with `p` factors $\tilde y$. The differential of $F(A,U)$ sends $[r,w]_{p+1}$ to
+$[r,\partial w]_{p+1}-[r,yw]_p$. -/
 theorem barD_dividedMk_succ (p : ℕ) (r : Q ⧸ Ideal.span {f}) (w : W.M) :
     barD _ W (dividedMk W (p + 1) r w) =
       dividedMk W (p + 1) r (W.d w) - dividedMk W p r (hypersurfaceVariable f • w) := by
@@ -336,6 +370,8 @@ theorem barD_dividedMk_succ (p : ℕ) (r : Q ⧸ Ideal.span {f}) (w : W.M) :
   rw [absKoszulSign_augmentationModule, h, TensorProduct.zero_tmul, zero_sub, map_neg,
     hypersurfaceVariable_smul_stagesEquiv, dividedMk_apply]
 
+/-- For `w` of degree $n+2p$, the element $r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$ of
+$F(A,U)$ with `p` factors $\tilde y$ has degree `n`. -/
 theorem dividedMk_mem (p : ℕ) (r : Q ⧸ Ideal.span {f}) {n : ℤ} {w : W.M}
     (hw : w ∈ W.grading (n + 2 * p)) :
     dividedMk W p r w ∈ barGrading (augmentationModule (hypersurfaceAugmentation f)) W n := by
@@ -414,23 +450,32 @@ local notation "F" => BarCarrier (augmentationModule (hypersurfaceAugmentation f
 noncomputable def moduleIncl (j : ℕ) : U j →ₗ[Q] (W).M :=
   DirectSum.lof Q ℕ U j
 
+/-- The elements of the summand $U_j$ of the differential graded module $U=\bigoplus_jU_j$ have
+degree `-j`. -/
 theorem moduleIncl_mem (j : ℕ) (u : U j) :
     moduleIncl del sig hdd hss hds0 hds j u ∈ (W).grading (-j) :=
   lof_mem_totalGrading (neg_neg _).symm u
 
+/-- A homogeneous element of degree `n` of the differential graded module $U=\bigoplus_jU_j$ is
+zero, or it is an element of $U_j$ for some `j` with $n=-j$. -/
 theorem exists_moduleIncl_eq {n : ℤ} {w : (W).M} (hw : w ∈ (W).grading n) :
     w = 0 ∨ ∃ (j : ℕ) (u : U j), n = -(j : ℤ) ∧ w = moduleIncl del sig hdd hss hds0 hds j u :=
   eq_zero_or_exists_eq_lof U hw
 
+/-- The differential of the differential graded module $U=\bigoplus_jU_j$ is zero on $U_0$. -/
 theorem d_moduleIncl_zero (u : U 0) :
     (W).d (moduleIncl del sig hdd hss hds0 hds 0 u) = 0 :=
   totalDel_lof_zero del u
 
+/-- On the summand $U_{j+1}$, the differential of the differential graded module $U=\bigoplus_jU_j$
+is the given map $\partial\colon U_{j+1}\to U_j$. -/
 theorem d_moduleIncl_succ (j : ℕ) (u : U (j + 1)) :
     (W).d (moduleIncl del sig hdd hss hds0 hds (j + 1) u) =
       moduleIncl del sig hdd hss hds0 hds j (del j u) :=
   totalDel_lof_succ del j u
 
+/-- The generator `y` of $Q[y\mid\partial(y)=f]$ acts on the summand $U_j$ of $U=\bigoplus_jU_j$ as
+the given map $\sigma\colon U_j\to U_{j+1}$. -/
 theorem hypersurfaceVariable_smul_moduleIncl (j : ℕ) (u : U j) :
     hypersurfaceVariable f • moduleIncl del sig hdd hss hds0 hds j u =
       moduleIncl del sig hdd hss hds0 hds (j + 1) (sig j u) :=
@@ -441,6 +486,8 @@ noncomputable def reductionPi : (W).M →ₗ[Q] ∀ j, Reduction f U j :=
   LinearMap.pi fun j ↦
     (Submodule.mkQ (Ideal.span {f} • (⊤ : Submodule Q (U j)))) ∘ₗ DirectSum.component Q ℕ U j
 
+/-- The map $\bigoplus_jU_j\to\prod_jU_j/fU_j$ sends an element `u` of $U_j$ to the family with the
+class of `u` in the component `j` and zero elsewhere. -/
 theorem reductionPi_moduleIncl (j : ℕ) (u : U j) :
     reductionPi del sig hdd hss hds0 hds (moduleIncl del sig hdd hss hds0 hds j u) =
       Pi.single j (Submodule.Quotient.mk u : Reduction f U j) := by
@@ -473,6 +520,9 @@ noncomputable def toShamash : F →ₗ[Q ⧸ Ideal.span {f}] ∀ j, Reduction f 
       (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl (Q ⧸ Ideal.span {f}) _)
         (stagesEquiv W p.down).symm).toLinearMap)
 
+/-- The map $F(A,U)\to\prod_jU_j/fU_j$ sends $r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes w$,
+with `p` factors $\tilde y$, to $(-1)^pr$ times the family of the classes of the components of
+`w`. -/
 theorem toShamash_dividedMk (p : ℕ) (r : Q ⧸ Ideal.span {f}) (w : (W).M) :
     toShamash del sig hdd hss hds0 hds (dividedMk W p r w) =
       ((-1 : Q ⧸ Ideal.span {f}) ^ p) • r • reductionPi del sig hdd hss hds0 hds w := by
@@ -492,6 +542,8 @@ noncomputable def ofReduction (p j : ℕ) : Reduction f U j →ₗ[Q ⧸ Ideal.s
         moduleIncl del sig hdd hss hds0 hds j) f x).trans ?_
       exact smul_dividedMk_eq_zero W p _ _))
 
+/-- The map $U_j/fU_j\to F(A,U)$ of index `p` sends the class of `u` to
+$(-1)^p\otimes\tilde y\otimes\dots\otimes\tilde y\otimes u$, with `p` factors $\tilde y$. -/
 theorem ofReduction_mk (p j : ℕ) (u : U j) :
     ofReduction del sig hdd hss hds0 hds p j (Submodule.Quotient.mk u) =
       dividedMk W p ((-1) ^ p) (moduleIncl del sig hdd hss hds0 hds j u) :=
@@ -502,6 +554,9 @@ noncomputable def ofShamash (n : ℕ) : (∀ j, Reduction f U j) →ₗ[Q ⧸ Id
   ∑ j ∈ Finset.range (n + 1), if (n + j) % 2 = 0 then
     ofReduction del sig hdd hss hds0 hds ((n - j) / 2) j ∘ₗ LinearMap.proj j else 0
 
+/-- For `u` in $U_j$, the map $F(A,U)\to\prod_jU_j/fU_j$ sends
+$r\otimes\tilde y\otimes\dots\otimes\tilde y\otimes u$, with `p` factors $\tilde y$, to the family
+with $(-1)^pr$ times the class of `u` in the component `j` and zero elsewhere. -/
 theorem toShamash_dividedMk_moduleIncl (p j : ℕ) (r : Q ⧸ Ideal.span {f}) (u : U j) :
     toShamash del sig hdd hss hds0 hds
         (dividedMk W p r (moduleIncl del sig hdd hss hds0 hds j u)) =
@@ -509,13 +564,16 @@ theorem toShamash_dividedMk_moduleIncl (p j : ℕ) (r : Q ⧸ Ideal.span {f}) (u
   rw [toShamash_dividedMk, reductionPi_moduleIncl, smul_smul]
   exact (Pi.single_smul j _ _).symm
 
-theorem toShamash_ofReduction (p j : ℕ) (x : Reduction f U j) :
+private theorem toShamash_ofReduction (p j : ℕ) (x : Reduction f U j) :
     toShamash del sig hdd hss hds0 hds (ofReduction del sig hdd hss hds0 hds p j x) =
       Pi.single j x := by
   obtain ⟨u, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   rw [ofReduction_mk, toShamash_dividedMk_moduleIncl, ← mul_pow, neg_mul_neg, one_mul, one_pow,
     one_smul]
 
+/-- The map $\prod_jU_j/fU_j\to F(A,U)$ of index `n` sends a family `g` to the sum, over the
+$j\le n$ with $j\equiv n\bmod2$, of the images of $g_j$ under the maps $U_j/fU_j\to F(A,U)$ of index
+$(n-j)/2$. -/
 theorem ofShamash_apply (n : ℕ) (g : ∀ j, Reduction f U j) :
     ofShamash del sig hdd hss hds0 hds n g = ∑ j ∈ Finset.range (n + 1), if (n + j) % 2 = 0 then
       ofReduction del sig hdd hss hds0 hds ((n - j) / 2) j (g j) else 0 := by
@@ -523,6 +581,7 @@ theorem ofShamash_apply (n : ℕ) (g : ∀ j, Reduction f U j) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   split_ifs <;> rfl
 
+/-- The composite $G_n\to F(A,U)\to\prod_jU_j/fU_j$ is the inclusion of $G_n$. -/
 theorem toShamash_ofShamash {n : ℕ} {g : ∀ j, Reduction f U j}
     (hg : g ∈ ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) n) :
     toShamash del sig hdd hss hds0 hds (ofShamash del sig hdd hss hds0 hds n g) = g := by
@@ -547,6 +606,8 @@ theorem toShamash_ofShamash {n : ℕ} {g : ∀ j, Reduction f U j}
       rw [ite_eq_right fun h' ↦ hi ⟨by simpa [Nat.lt_succ_iff] using hj, h'⟩]
     · rw [Pi.single_eq_of_ne (Ne.symm hij), ite_self]
 
+/-- For $n=2p+j$, the map $U_j/fU_j\to F(A,U)$ of index `p` takes its values in the term
+$F_n(A,U)$. -/
 theorem ofReduction_mem (p j : ℕ) (x : Reduction f U j) {n : ℕ} (h : n = 2 * p + j) :
     ofReduction del sig hdd hss hds0 hds p j x ∈
       resolutionTerm (hypersurfaceAugmentation f) W n := by
@@ -555,6 +616,7 @@ theorem ofReduction_mem (p j : ℕ) (x : Reduction f U j) {n : ℕ} (h : n = 2 *
   have h' := moduleIncl_mem del sig hdd hss hds0 hds j u
   rwa [show -(j : ℤ) = -(n : ℤ) + 2 * p by lia] at h'
 
+/-- The map $\prod_jU_j/fU_j\to F(A,U)$ of index `n` takes its values in the term $F_n(A,U)$. -/
 theorem ofShamash_mem (n : ℕ) (g : ∀ j, Reduction f U j) :
     ofShamash del sig hdd hss hds0 hds n g ∈ resolutionTerm (hypersurfaceAugmentation f) W n := by
   rw [ofShamash_apply]
@@ -576,6 +638,7 @@ theorem resolutionTerm_le {n : ℕ} {S : Submodule Q F}
     exact zero_mem _
   · exact h p j u (by lia)
 
+/-- The map $F(A,U)\to\prod_jU_j/fU_j$ sends the term $F_n(A,U)$ to the term $G_n$. -/
 theorem toShamash_mem {n : ℕ} {x : F}
     (hx : x ∈ resolutionTerm (hypersurfaceAugmentation f) W n) :
     toShamash del sig hdd hss hds0 hds x ∈ ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f})
@@ -585,6 +648,7 @@ theorem toShamash_mem {n : ℕ} {x : F}
       (toShamash del sig hdd hss hds0 hds)).restrictScalars Q) (fun p j u hj i hi ↦ ?_) x hx
   rw [toShamash_dividedMk_moduleIncl, Pi.single_eq_of_ne (by rintro rfl; exact hi (by lia))]
 
+/-- The composite $F_n(A,U)\to G_n\to F(A,U)$ is the inclusion of $F_n(A,U)$. -/
 theorem ofShamash_toShamash {n : ℕ} {x : F}
     (hx : x ∈ resolutionTerm (hypersurfaceAugmentation f) W n) :
     ofShamash del sig hdd hss hds0 hds n (toShamash del sig hdd hss hds0 hds x) = x := by
@@ -665,10 +729,14 @@ noncomputable def totalAugmentation : (⨁ j, U j) →ₗ[Q] M :=
     | 0 => ε
     | _ + 1 => 0
 
+/-- The augmentation $\bigoplus_jU_j\to M$ given by $\varepsilon\colon U_0\to M$ is $\varepsilon$ on
+$U_0$. -/
 theorem totalAugmentation_lof_zero (u : U 0) :
     totalAugmentation ε (DirectSum.lof Q ℕ U 0 u) = ε u :=
   DirectSum.toModule_lof Q 0 _
 
+/-- The augmentation $\bigoplus_jU_j\to M$ given by $\varepsilon\colon U_0\to M$ is zero on each
+summand $U_{j+1}$. -/
 theorem totalAugmentation_lof_succ (j : ℕ) (u : U (j + 1)) :
     totalAugmentation ε (DirectSum.lof Q ℕ U (j + 1) u) = 0 :=
   DirectSum.toModule_lof Q (j + 1) _
@@ -678,6 +746,8 @@ theorem smul_eq_zero_of_module_quotient (m : M) : f • m = 0 := by
   rw [← algebraMap_smul (Q ⧸ Ideal.span {f}) f m, Ideal.Quotient.algebraMap_eq,
     Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self f), zero_smul]
 
+/-- The augmentation $\bigoplus_jU_j\to M$ is linear over $A=Q[y\mid\partial(y)=f]$, which acts on
+the $Q/(f)$-module `M` through the augmentation $A\to Q/(f)$. -/
 theorem totalAugmentation_action (a : (hypersurfaceAlgebra f).A) (x : ⨁ j, U j) :
     totalAugmentation ε (hypersurfaceAction (f := f) sig hss a x) =
       (hypersurfaceAugmentation f).toAlgebraHom a • totalAugmentation ε x := by
@@ -694,6 +764,8 @@ theorem totalAugmentation_action (a : (hypersurfaceAlgebra f).A) (x : ⨁ j, U j
   rw [map_add, map_smul, map_smul, ← LinearMap.comp_apply, h, LinearMap.zero_apply, smul_zero,
     add_zero]
 
+/-- The augmentation $\bigoplus_jU_j\to M$ preserves degrees, for $U_j$ in degree `-j` and `M` in
+degree zero. -/
 theorem totalAugmentation_mem {n : ℤ} {x : ⨁ j, U j} (hx : x ∈ totalGrading (Q := Q) U n) :
     totalAugmentation ε x ∈ zeroGrading Q M n := by
   obtain rfl | ⟨_ | j, u, rfl, rfl⟩ := eq_zero_or_exists_eq_lof U hx
@@ -704,6 +776,8 @@ theorem totalAugmentation_mem {n : ℤ} {x : ⨁ j, U j} (hx : x ∈ totalGradin
     exact zero_mem _
 
 include hε in
+/-- If the composite $U_1\to U_0\to M$ is zero, then the augmentation $\bigoplus_jU_j\to M$ vanishes
+on the image of the differential. -/
 theorem totalAugmentation_totalDel : totalAugmentation ε ∘ₗ totalDel del = 0 :=
   DirectSum.linearMap_ext Q fun j ↦ LinearMap.ext fun u ↦ by
     change totalAugmentation ε (totalDel del (DirectSum.lof Q ℕ U j u)) = 0

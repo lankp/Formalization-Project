@@ -33,6 +33,11 @@ proper morphism of schemes when `f` is proper.
   `IsGenusOneCurve π`.
 * `isEllipticFibration_iff`: elliptic fibrations in the terms of AxiomMath and Mathlib, the fibre
   being given by a pullback square.
+
+## References
+
+* [GL26, Theorem 1.7 and Reminder 11.2]
+* [Stacks, Tag 04WP]
 -/
 
 public noncomputable section

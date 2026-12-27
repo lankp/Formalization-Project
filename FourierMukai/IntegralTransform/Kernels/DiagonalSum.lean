@@ -152,6 +152,8 @@ theorem preservesDbCoh_diagSum (n : ℤ) :
   preservesDbCoh_biprod (preservesDbCoh_diagKernel f hf) (preservesDbCoh_diagKernel_shift f hf n)
 
 include hf in
+/-- For a proper morphism `f : Y ⟶ S'` with diagonal `Δ` and every integer `m`, the transform with
+kernel `RΔ_*𝒪_Y⟦m⟧ ⊕ RΔ_*𝒪_Y` maps `D^b_coh(Y)` to itself. -/
 theorem preservesDbCoh_shift_biprod_diagKernel (m : ℤ) :
     preservesDbCoh f f ((diagKernel f)⟦m⟧ ⊞ diagKernel f) :=
   preservesDbCoh_biprod (preservesDbCoh_diagKernel_shift f hf m) (preservesDbCoh_diagKernel f hf)

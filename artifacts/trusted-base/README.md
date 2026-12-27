@@ -17,7 +17,8 @@ on these constants:
 - **AxiomMath's.**  All 3 171 are read, in [`AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md),
   [`AXIOMMATH_TAGS.md`](../../results/AXIOMMATH_TAGS.md) or [`INTERIOR.md`](INTERIOR.md).  None says something
   other than its source; where one omits a hypothesis or restricts a universe, its row says so.  All but one
-  (`CategoryTheory.Filtration.ofAntitone`) are in `StacksFrontier`, which AxiomMath has not reviewed.  None is
+  (`CategoryTheory.Filtration.ofAntitone`) are in `StacksFrontier`, which is written by AI and which AxiomMath has
+  not reviewed.  None is
   an axiom; 5 are opaque.
 - **The library's.**  504 are in the `Defs.lean` files, 971 in other modules.  The statements of `Preprints/`
   alone need at most 455 definitions, 379 of them in `Defs.lean` files.

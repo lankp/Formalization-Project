@@ -24,6 +24,10 @@ invertible on `Q` (the transforms with kernels `𝒪`, `RΔ_*𝒪`, `C_π` and L
 
 The twist theorem is applied to these data in `isEquivalence_resFunctor_of_twist`
 (`FourierMukai/Examples/EllipticFibration/FibreTwist.lean`).
+
+## References
+
+* [GL26, Theorem 1.7]
 -/
 
 @[expose] public noncomputable section

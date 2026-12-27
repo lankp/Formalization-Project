@@ -70,10 +70,14 @@ local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) 
 
 /-! ### Modules -/
 
+/-- The inclusion of the right factor `R → R ⊗[k] R`, followed by the multiplication, is the
+identity of `R`. -/
 lemma lmul'_comp_includeRight : (μ).comp ι₂ = RingHom.id R := by
   ext
   simp
 
+/-- The inclusion of the left factor `R → R ⊗[k] R`, followed by the multiplication, is the identity
+of `R`. -/
 lemma lmul'_comp_includeLeft : (μ).comp ι₁ = RingHom.id R := by
   ext
   simp
@@ -86,6 +90,9 @@ instance : NatTrans.CommShift (tensorDiagonalIso k R).hom ℤ :=
       ((DerivedCategory.singleFunctorIsoCompQ _ 0).hom.app (diagonalModule k R)) ≫
     (derivedBifunctorCanonicalTensorIso (R ⊗[k] R)).inv.app _) ℤ)
 
+/-- In degree `i` the inverse of `diagonalComplexTensorIso k R L` is the inclusion of the summand of
+bidegree `(0, i)` into the total tensor product of the diagonal bimodule, placed in degree zero,
+with `L`. -/
 lemma diagonalComplexTensorIso_inv_f (L : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ) (i : ℤ) :
     (diagonalComplexTensorIso k R L).inv.f i =
       CochainComplex.ιMapBifunctor (diagonalComplex k R) L
@@ -143,6 +150,8 @@ instance : NatTrans.CommShift (tensorDiagonalComparison k R) ℤ := by
   dsimp only [tensorDiagonalComparison]
   infer_instance
 
+/-- At the image in the derived category of a complex `M`, the morphism `R ⊗ᴸ_R M ⟶ M` is the
+canonical comparison `tensorDiagonalComparison` for `M`. -/
 lemma tensorDiagonalHom_app_Q (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     (tensorDiagonalHom k R).app (DerivedCategory.Q.obj M) =
       (tensorDiagonalComparison k R).app M := by
@@ -166,6 +175,8 @@ instance : NatTrans.CommShift (tensorDiagonalHom k R) ℤ := by
   rw [h]
   infer_instance
 
+/-- At the image in the derived category of a complex `M`, the unit isomorphism `R ⊗ᴸ_R M ≅ M` is
+the canonical comparison `tensorDiagonalComparison` for `M`. -/
 lemma bimoduleTensorDiagonalIso_hom_app_Q (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     (bimoduleTensorDiagonalIso k R).hom.app (DerivedCategory.Q.obj M) =
       (tensorDiagonalComparison k R).app M := by

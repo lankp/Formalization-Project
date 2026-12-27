@@ -52,6 +52,13 @@ Everything here is a *definition* built from AxiomMath's and Mathlib's definitio
   `genus π = 1` is GL26's "genus one".
 * **Representatives.**  As in `FourierMukai/Statements/Notions.lean`, the fields `k` are those whose
   spectrum lies in the site (AxiomMath's model of `|X|`).
+
+## References
+
+* [GL26, Reminder 11.2]
+* [GL26, Theorem 1.7]
+* [Stacks, Tag 0BY7]
+* [Stacks, Tag 0E14]
 -/
 
 @[expose] public noncomputable section

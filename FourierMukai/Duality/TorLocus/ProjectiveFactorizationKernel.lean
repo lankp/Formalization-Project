@@ -97,9 +97,9 @@ theorem isZero_pullQc_upperTimes_iff_isZero_pullQc_pullQc {U V W Q Y : Algebraic
     (y : (AlgebraicSpace.Dqc Y).FullSubcategory) :
     IsZero ((pullQc r).obj ((upperTimes (i ≫ p) hip).obj y)) ↔
       IsZero ((pullQc r).obj ((pullQc (i ≫ p)).obj y)) := by
-  have hQN := isNoetherian_of_isProper' p hYN hpp
+  have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
   have hip' := isProper_of_isClosedImmersion B S hS W.2 Q.2 i.hom hi
-  have hWN := isNoetherian_of_isProper' i hQN hip'
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom i hQN hip'
   have hiq := isQcqsHom_of_qcqs i hWN.1 hWN.2.1 hQN.2.1
   have hi'c : IsClosedImmersion B S hS i'.hom :=
     (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback
@@ -174,7 +174,8 @@ theorem isZero_of_isZero_tensorObj_upperTimes_of_projectiveBundle
     refine IsPullback.of_right ?_ (sqθ.lift_snd _ _ _) sqθ
     rwa [sqθ.lift_fst]
   exact isZero_of_isZero_tensorObj_upperTimes_of_isPullback sqQ hp hp₁ hpp
-    (isPerfect_of_isSmooth_of_isPullback sqQ hps) (isNoetherian_of_isProper' p hYN hpp) hYN hYN₁
+    (isPerfect_of_isSmooth_of_isPullback sqQ hps)
+    (BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp) hYN hYN₁
     (isFlat_of_isEtale B S hS hét) (isSurjective_of_isPullback B S hS sqY.flip hθs)
     (fun F hF h ↦ isZero_of_isZero_tensorObj_upperTimes_of_isPullback_projectiveSpace n T hsq
       hYN₁ hp₁ hF h) hF h
@@ -216,7 +217,7 @@ theorem isZero_pullQc_pullQc_upperTimes_iff_of_projectiveBundle
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqb hqp
   have hps : IsSmooth B S hS p.hom :=
     (isSmooth_isStableUnderBaseChange_of_isLocalAtSource B S hS inferInstance).of_isPullback sqb hqs
-  have hQN := isNoetherian_of_isProper' p hYN hpp
+  have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
   have hp := isQcqsHom_of_qcqs p hQN.1 hQN.2.1 hYN.2.1
   have hi : IsClosedImmersion B S hS i.hom :=
     (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback

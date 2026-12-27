@@ -136,6 +136,7 @@ lemma isPushout_tensorSquareMap [Epi (CommRingCat.ofHom (algebraMap R S))] :
     have h₁ := congrArg (fun q ↦ q.hom (t ⊗ₜ[k] (1 : S))) hm
     exact (congrArg m.hom (mul_one t).symm).trans h₁
 
+/-- If `S` is flat over `R`, the homomorphism `R ⊗[k] R → S ⊗[k] S` is flat. -/
 lemma flat_tensorSquareMap [Module.Flat R S] : (tensorSquareMap k R S).Flat :=
   RingHom.Flat.tensorProductMap (f := IsScalarTower.toAlgHom k R S)
     (g := IsScalarTower.toAlgHom k R S) (RingHom.flat_algebraMap_iff.mpr inferInstance)
@@ -177,6 +178,9 @@ private lemma diagonalExtendHom_eq_diagram {𝒟 𝒟' : Type*} [Category* 𝒟]
   rw [H.map_comp, reassoc_of% w₁, ← w₂, reassoc_of% w₃, ← w₄, Category.assoc, Iso.hom_inv_id,
     Category.comp_id]
 
+/-- If `R → S` is an epimorphism of rings, the morphism from the derived extension of scalars of the
+diagonal bimodule `R` to the diagonal bimodule `S` is the comparison with the termwise extension of
+scalars, followed by the isomorphism of complexes `diagonalComplexExtendIso`. -/
 lemma diagonalExtendHom_eq :
     diagonalExtendHom k R S = (totalDerivedExtensionScalars.{u, u, u}
         (tensorSquareMap k R S)).comparison.app (diagonalComplex k R) ≫

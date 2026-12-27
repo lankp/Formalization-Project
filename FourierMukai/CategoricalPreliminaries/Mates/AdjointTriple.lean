@@ -376,7 +376,9 @@ theorem isIso_dual_theta_iff (sq : CommSq p' q' q p) :
     rw [e] at h₁
     exact isIso_of_op _
   have : IsIso (conjugateEquiv ((T.adj p').comp (T.adjCross q')) ((T.adjCross q).comp (T.adj p))
-      (T.theta sq.flip)) := NatIso.isIso_of_isIso_app (T.xi sq.flip (T.adjCross q) (T.adjCross q'))
+      (T.theta sq.flip)) := by
+    rw [← T.xi_eq_conjugateEquiv sq.flip (T.adjCross q) (T.adjCross q')]
+    exact NatIso.isIso_of_isIso_app _
   exact conjugateEquiv_of_iso ((T.adj p').comp (T.adjCross q')) ((T.adjCross q).comp (T.adj p))
     (T.theta sq.flip)
 

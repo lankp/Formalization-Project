@@ -65,9 +65,13 @@ local notation "μ" => Algebra.TensorProduct.lmul' k (S := R)
 def coord (a : R →ₗ[k] k) : R ⊗[k] R →ₗ[R] R :=
   (TensorProduct.AlgebraTensorModule.rid k R R).toLinearMap ∘ₗ a.baseChange R
 
+/-- The map `coord a` from `R ⊗[k] R` to `R` attached to a linear form `a` on `R` sends `r ⊗ m` to
+`a(m) r`. -/
 theorem coord_tmul (a : R →ₗ[k] k) (r m : R) : coord a (r ⊗ₜ m) = a m • r := by
   simp [coord]
 
+/-- The map `coord a` from `R ⊗[k] R` to `R` attached to a linear form `a` on `R` is linear for the
+action of `R` on the left factor. -/
 theorem coord_tmul_one_mul (a : R →ₗ[k] k) (r : R) (z : R ⊗[k] R) :
     coord a ((r ⊗ₜ 1) * z) = r * coord a z := by
   induction z with

@@ -55,12 +55,16 @@ def restrictTensorBifunctor : CochainComplex (ModuleCat.{u} C) ℤ ⥤
       (Functor.whiskeringRight _ _ _).obj
         ((ModuleCat.restrictScalars.{u, u, u} a).mapHomologicalComplex (ComplexShape.up ℤ))
 
+/-- The value of the bifunctor at the complexes `Y` and `M` is `Y ⊗_R M`, that is
+`restrictTensor a j Y M`. -/
 @[simp]
 lemma restrictTensorBifunctor_obj_obj (Y : CochainComplex (ModuleCat.{u} C) ℤ)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     ((restrictTensorBifunctor a j).obj Y).obj M = restrictTensor a j Y M :=
   rfl
 
+/-- The bifunctor `(Y, M) ↦ Y ⊗_R M` sends `y : Y ⟶ Y'` to the induced morphism
+`Y ⊗_R M ⟶ Y' ⊗_R M`. -/
 @[simp]
 lemma restrictTensorBifunctor_map_app {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ} (y : Y ⟶ Y')
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :
@@ -152,6 +156,8 @@ private lemma tensorOverTotalIso_diagram {𝒟 : Type*} [Category* 𝒟] {X X' T
     i ≫ t ≫ e' = i ≫ e ≫ w := by
   rw [reassoc_of% h₁, h₃, reassoc_of% h₄, reassoc_of% h₂, h₅]
 
+/-- The isomorphism between the total complex of `Yᵖ ⊗_R M^q` and `Y ⊗_C (C ⊗_R M)` is natural in
+the complex `Y`. -/
 lemma tensorOverTotalIso_hom_naturality_left {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ}
     (y : Y ⟶ Y') (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     ((totalBifunctor (tensorOver a j)).map y).app M ≫ (tensorOverTotalIso a j Y' M).hom =
@@ -170,6 +176,8 @@ lemma tensorOverTotalIso_hom_naturality_left {Y Y' : CochainComplex (ModuleCat.{
     (NatTrans.congr_app ((tensorOverIso a j).hom.naturality (y.f p)) (M.X q))
     (ι_restrictTensorMap_f a j y M p q n h)
 
+/-- The isomorphism between the total complex of `Yᵖ ⊗_R M^q` and `Y ⊗_C (C ⊗_R M)` is natural in
+the complex `M`. -/
 lemma tensorOverTotalIso_hom_naturality_right (Y : CochainComplex (ModuleCat.{u} C) ℤ)
     {M M' : CochainComplex (ModuleCat.{u} R) ℤ} (m : M ⟶ M') :
     ((totalBifunctor (tensorOver a j)).obj Y).map m ≫ (tensorOverTotalIso a j Y M').hom =
@@ -197,6 +205,8 @@ def tensorOverIsoRestrictTensor :
     fun m ↦ tensorOverTotalIso_hom_naturality_right a j Y m)
     fun y ↦ NatTrans.ext (funext fun M ↦ tensorOverTotalIso_hom_naturality_left a j y M)
 
+/-- The components of the isomorphism of bifunctors from the total complex of `Yᵖ ⊗_R M^q` to
+`Y ⊗_C (C ⊗_R M)` are the isomorphisms `tensorOverTotalIso`. -/
 @[simp]
 lemma tensorOverIsoRestrictTensor_hom_app_app (Y : CochainComplex (ModuleCat.{u} C) ℤ)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :

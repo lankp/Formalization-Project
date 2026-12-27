@@ -70,13 +70,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 def dualMap {E' E : D B S hS X} (g : E' ⟶ E) : dual E ⟶ dual E' :=
   ((sheafHom X).map g.op).app _
 
+/-- The dual `g^∨` of a morphism `g : E' ⟶ E` is the morphism `R𝓗om(E, 𝒪_X) ⟶ R𝓗om(E', 𝒪_X)` induced
+by `g` in the first variable. -/
 theorem dualMap_eq {E' E : D B S hS X} (g : E' ⟶ E) : dualMap g = ((sheafHom X).map g.op).app _ :=
   rfl
 
+/-- The dual of the identity of `E` is the identity of `E^∨`. -/
 @[simp]
 theorem dualMap_id (E : D B S hS X) : dualMap (𝟙 E) = 𝟙 (dual E) := by
   rw [dualMap_eq, op_id, CategoryTheory.Functor.map_id, NatTrans.id_app]
 
+/-- The dual of a composite is the composite of the duals in the opposite order:
+`(g ≫ h)^∨ = h^∨ ≫ g^∨`. -/
 @[reassoc]
 theorem dualMap_comp {E'' E' E : D B S hS X} (g : E'' ⟶ E') (h : E' ⟶ E) :
     dualMap (g ≫ h) = dualMap h ≫ dualMap g := by

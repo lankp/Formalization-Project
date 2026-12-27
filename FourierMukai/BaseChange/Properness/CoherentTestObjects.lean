@@ -296,7 +296,8 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace X)
       AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S
         hS X.1 X.2) (RelativelyQuasiPerfect.perf_structureObj X)⟩
   have hEb : Dbqc Y E :=
-    Perfectness.dbqc_of_iso (((tensor Y).obj E).mapIso (pullUnitIso f) ≪≫
+    Perfectness.dbqc_of_iso
+      (((tensor Y).obj E).mapIso (smallEtaleDerivedPullbackUnitIso B S hS f) ≪≫
       (smallEtaleDerivedTensorProduct B S hS Y).unitIso E) (h2 _ hOc).1
   -- `M = Rf_*(E ⊗^L Q) ∈ D^b_coh(X)`
   have hQE := dbCoh_tensorObj_of_perf hY.1 hQ ⟨hEb, hEpc⟩

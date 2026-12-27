@@ -53,6 +53,9 @@ variable (k R C : Type u) [CommRing k] [CommRing R] [CommRing C] [Algebra k R] [
 
 variable [Module.Flat k C]
 
+/-- For `C` flat over `k`, the derived extension of scalars of the diagonal bimodule `R` along
+`R ⊗[k] R → R ⊗[k] R ⊗[k] C` is computed by its termwise extension of scalars: the comparison
+morphism is an isomorphism. -/
 lemma isIso_extendScalarsComparison_diagonalComplex :
     IsIso ((extendScalarsComparison (tripleLeft k R R C).toRingHom).app (diagonalComplex k R)) :=
   (totalDerivedExtensionScalars.{u, u, u} _).isIso_comparison_app_of_flat

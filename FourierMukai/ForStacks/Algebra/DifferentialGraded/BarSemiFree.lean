@@ -136,6 +136,9 @@ noncomputable def barBasis {U : LeftModule A} {Λ : ℕ → Type u}
   DFinsupp.basis (M := fun p : ULift.{u} ℕ ↦ A.A ⊗[R] (barStages U p.down).M)
     fun p ↦ Algebra.TensorProduct.basis A.A (c p.down)
 
+/-- For bases $(y_{p,\lambda})_\lambda$ of the modules $(\Sigma\widetilde A)^{\otimes p}\otimes U$
+over `R`, the element of index $(p,\lambda)$ of the basis of $B(A,U)$ over `A` is
+$1\otimes y_{p,\lambda}$. -/
 theorem barBasis_apply {U : LeftModule A} {Λ : ℕ → Type u}
     (c : ∀ p, Module.Basis (Λ p) R (barStages U p).M) (l : Σ p : ULift.{u} ℕ, Λ p.down) :
     barBasis c l = barMk (regularModule A) U l.1.down ((1 : A.A) ⊗ₜ c l.1.down l.2) := by
@@ -144,6 +147,10 @@ theorem barBasis_apply {U : LeftModule A} {Λ : ℕ → Type u}
   rw [Algebra.TensorProduct.basis_apply]
   exact DirectSum.single_eq_lof R l.1 _
 
+/-- If the elements $y_{p,\lambda}$ of bases of the modules
+$(\Sigma\widetilde A)^{\otimes p}\otimes U$ are homogeneous, then the element
+$1\otimes y_{p,\lambda}$ of the basis of $B(A,U)$ over `A` is homogeneous of the same degree as
+$y_{p,\lambda}$. -/
 theorem barBasis_mem {U : LeftModule A} {Λ : ℕ → Type u} {deg : ∀ p, Λ p → ℤ}
     (c : ∀ p, Module.Basis (Λ p) R (barStages U p).M)
     (hc : ∀ p l, c p l ∈ (barStages U p).grading (deg p l)) (l : Σ p : ULift.{u} ℕ, Λ p.down) :
@@ -165,6 +172,7 @@ variable {V : DifferentialGradedModule.{u, u, u} A} {U : LeftModule A} {Λ : ℕ
 noncomputable def orbitMap (v : V.M) : A.A →ₗ[R] V.M :=
   (Algebra.lsmul R R V.M).toLinearMap.flip v ∘ₗ (MulOpposite.opLinearEquiv R).toLinearMap
 
+/-- The map $A\to V$ given by an element `v` of a right `A`-module `V` sends `a` to `va`. -/
 theorem orbitMap_apply (v : V.M) (a : A.A) : orbitMap v a = MulOpposite.op a • v :=
   rfl
 
@@ -175,12 +183,15 @@ noncomputable def barInsert (U : LeftModule A) (v : V.M) :
   DirectSum.toModule R (ULift.{u} ℕ) _ fun p ↦
     barMk V U p.down ∘ₗ (orbitMap v).rTensor (barStages U p.down).M
 
+/-- For `v` in a right differential graded `A`-module `V`, the map
+$B(A,U)\to\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ given by `v` sends
+$a\otimes y$ in the `p`-th summand to $va\otimes y$ in the `p`-th summand. -/
 theorem barInsert_barMk (v : V.M) (p : ℕ) (a : A.A) (y : (barStages U p).M) :
     barInsert U v (barMk (regularModule A) U p (a ⊗ₜ y)) =
       barMk V U p ((MulOpposite.op a • v) ⊗ₜ y) :=
   DirectSum.toModule_lof R (⟨p⟩ : ULift.{u} ℕ) _
 
-theorem barInsert_smul (r : R) (v : V.M) (x : BarCarrier (regularModule A) U) :
+private theorem barInsert_smul (r : R) (v : V.M) (x : BarCarrier (regularModule A) U) :
     barInsert U (r • v) x = r • barInsert U v x := by
   refine LinearMap.congr_fun (f := barInsert U (r • v)) (g := r • barInsert U v)
     (barCarrier_regular_ext fun p a y ↦ ?_) x
@@ -217,6 +228,9 @@ noncomputable def coordsEquivBar :
     (DFinsupp.mapRange.linearEquiv fun p : ULift.{u} ℕ ↦
       (TensorProduct.equivFinsuppOfBasisRight (M := V.M) (c p.down)).symm)
 
+/-- For bases $(y_{p,\lambda})_\lambda$ of the modules $(\Sigma\widetilde A)^{\otimes p}\otimes U$,
+the bijection from coordinates to $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$
+sends the family with the single coordinate `v` at $(p,\lambda)$ to $v\otimes y_{p,\lambda}$. -/
 theorem coordsEquivBar_single (l : Σ p : ULift.{u} ℕ, Λ p.down) (v : V.M) :
     coordsEquivBar V c (Finsupp.single l v) = barMk V U l.1.down (v ⊗ₜ c l.1.down l.2) := by
   classical
@@ -350,10 +364,15 @@ noncomputable def barMap (β : V ⟶ V') : BarCarrier V U →ₗ[R] BarCarrier V
   DirectSum.toModule R (ULift.{u} ℕ) _ fun p ↦
     barMk V' U p.down ∘ₗ β.toFun.rTensor (barStages U p.down).M
 
+/-- The map on $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ induced by a
+homomorphism $\beta\colon V\to V'$ is $\beta\otimes\operatorname{id}$ on each summand. -/
 theorem barMap_barMk (β : V ⟶ V') (p : ℕ) (x : V.M ⊗[R] (barStages U p).M) :
     barMap U β (barMk V U p x) = barMk V' U p (β.toFun.rTensor _ x) :=
   DirectSum.toModule_lof R (⟨p⟩ : ULift.{u} ℕ) _
 
+/-- The map $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes
+U\to\bigoplus_pV'\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ induced by a homomorphism
+$\beta\colon V\to V'$ preserves degrees. -/
 theorem barMap_mem (β : V ⟶ V') {n : ℤ} {x : BarCarrier V U} (hx : x ∈ barGrading V U n) :
     barMap U β x ∈ barGrading V' U n := by
   refine barGrading_le_comap (f := barMap U β) (S := barGrading V' U n)
@@ -362,6 +381,9 @@ theorem barMap_mem (β : V ⟶ V') {n : ℤ} {x : BarCarrier V U} (hx : x ∈ ba
   exact barMk_mem V' U (hij ▸ absModTmul_mem V' (barStages U p).toBase i j _ y
     (β.map_grading i v hv) hy)
 
+/-- The map $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes
+U\to\bigoplus_pV'\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ induced by a homomorphism
+$\beta\colon V\to V'$ commutes with the differentials. -/
 theorem barMap_barD (β : V ⟶ V') (x : BarCarrier V U) :
     barMap U β (barD V U x) = barD V' U (barMap U β x) := by
   refine LinearMap.congr_fun (f := barMap U β ∘ₗ barD V U) (g := barD V' U ∘ₗ barMap U β)
@@ -424,6 +446,8 @@ theorem barStages_grading_eq_bot (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     rw [ha, map_zero]
 
 variable {U} in
+/-- If `A`, `U` and `V` are zero in positive degrees, then so is
+$\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$. -/
 theorem barGrading_eq_bot (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) (hV : ∀ k : ℤ, 0 < k → V.grading k = ⊥) (k : ℤ)
     (hk : 0 < k) : barGrading V U k = ⊥ := by
@@ -477,6 +501,9 @@ noncomputable def tensorBarIso : tensorComplex V (bar U) ≅ barComplex V U :=
   haveI := isIso_toCoords (F := bar U) (V := V) (barBasis c) (barBasis_mem c hc)
   asIso (toCoords (F := bar U) (barBasis c) V (barBasis_mem c hc)) ≪≫ coordsComplexIsoBar V c hc
 
+/-- The isomorphism $V\otimes_AB(A,U)\cong\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes
+U$ sends $v\otimes x$, for homogeneous `v` and `x`, to the image of `x` under the map
+$a\otimes y\mapsto va\otimes y$. -/
 theorem tensorBarIso_hom_tmul {p q n : ℤ} (h : p + q = n) (v : V.grading p)
     (x : (bar U).grading q) :
     (show barGrading V U n from ((tensorBarIso V c hc).hom.f n).hom
@@ -484,6 +511,9 @@ theorem tensorBarIso_hom_tmul {p q n : ℤ} (h : p + q = n) (v : V.grading p)
   (congrArg (coordsEquivBar V c) (toCoords_tmul (F := bar U) (barBasis c) (barBasis_mem c hc) h v
     x)).trans (coordsEquivBar_tensorCoords c v.1 x.1)
 
+/-- For a homomorphism $\beta\colon V\to V'$ and `v` in `V`, the composite of the map
+$a\otimes y\mapsto va\otimes y$ on $B(A,U)$ with the map induced by $\beta$ is the map
+$a\otimes y\mapsto\beta(v)a\otimes y$. -/
 theorem barMap_barInsert (β : V ⟶ V') (v : V.M) (x : BarCarrier (regularModule A) U) :
     barMap U β (barInsert U v x) = barInsert U (β.toFun v) x := by
   refine LinearMap.congr_fun (f := barMap U β ∘ₗ barInsert U v) (g := barInsert U (β.toFun v))

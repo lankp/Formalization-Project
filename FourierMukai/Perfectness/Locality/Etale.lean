@@ -19,7 +19,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   (`perf_iff_exists_isEtalePresentation_perf_pull`).  Also: iff `Ls^*E` is perfect for *every* étale
   presentation (`perf_iff_forall_isEtalePresentation_perf_pull`).  Moreover, for every algebraic
   space `X`, every étale surjective `s : U ⟶ X` and every `E ∈ D(X)`, `E` is perfect whenever
-  `Ls^*E` is (`perf_of_perf_pull_of_isEtale_of_isSurjective`).
+  `Ls^*E` is (`perf_of_perf_pull_of_etale_surjective`).
 
 An **étale presentation** (GL26 §2.2, `sec:prelim_stacks_notions`) is an étale, finitely
 presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
@@ -36,7 +36,7 @@ presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
 * `FourierMukai.Perfectness.exists_isEtalePresentation`: a quasi-compact quasi-separated algebraic
   space has an étale presentation from an affine scheme (Stacks 03H6 for the affine étale
   surjective chart, 073B for quasi-compactness and quasi-separatedness of the chart).
-* `FourierMukai.Perfectness.perf_of_perf_pull_of_isEtale_of_isSurjective`: Lemma 3.5
+* `FourierMukai.Perfectness.perf_of_perf_pull_of_etale_surjective`: Lemma 3.5
   (`lem:perf_pullback_characterize`): second claim ("Moreover"): for any algebraic space `X`, any
   étale surjective morphism `s : U ⟶ X` of algebraic spaces and any `E ∈ D(X)`, if `Ls^*E` is
   perfect, then `E` is perfect.
@@ -143,13 +143,18 @@ theorem exists_isEtalePresentation
       (isAlgebraicSpace_yoneda B S hS T) hTqs c⟩, ?_⟩⟩
   exact (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj
 
-/-- **Lemma 3.5** (`lem:perf_pullback_characterize`), second claim ("Moreover"): for any
-algebraic space `X`, any étale surjective morphism `s : U ⟶ X` of algebraic spaces and any
-`E ∈ D(X)`, if `Ls^*E` is perfect, then `E` is perfect.  It contains the converse half of the
-first claim. -/
-theorem perf_of_perf_pull_of_isEtale_of_isSurjective {U X : AlgebraicSpaces B S hS} (s : U ⟶ X)
+/-- **Lemma 3.5** (`lem:perf_pullback_characterize`), second claim ("Moreover"): for any algebraic
+space `X`, any étale surjective morphism `s : U ⟶ X` and any `E ∈ D(X)`, if `Ls^*E` is perfect then
+`E` is perfect.  It contains the converse half of the first claim.  The proof uses
+AxiomMath's `isPerfect_of_isEtaleCovering` (Stacks 08G5, 04LX).
+
+Source statement: Moreover, for any algebraic space $X$, any \'{e}tale surjective morphism $s\colon
+U \to X$ of algebraic spaces and any $E\in D(X)$, if $\mathbf{L}s^\ast E$ is perfect in $D(U)$, then
+$E$ is perfect. -/
+@[paper GL26 "lem:perf_pullback_characterize" "(second claim)"]
+theorem perf_of_perf_pull_of_etale_surjective {U X : AlgebraicSpaces B S hS} (s : U ⟶ X)
     (hs : IsEtale B S hS s.hom) (hsurj : IsSurjective B S hS s.hom) (E : D B S hS X)
-    (h : Perf U ((pull s).obj E)) : Perf X E := by
+    (h : AlgebraicSpace.Perf U ((pull s).obj E)) : AlgebraicSpace.Perf X E := by
   have hcov : IsEtaleCovering B S hS (fun _ : Unit ↦ U.1) (fun _ ↦ s.hom) :=
     ⟨X.2, fun _ ↦ U.2, fun _ ↦ hs, by rw [Set.iUnion_const, Set.range_eq_univ]; exact hsurj⟩
   exact AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering B S hS (fun _ : Unit ↦ U) (fun _ ↦ s)
@@ -171,7 +176,7 @@ theorem perf_iff_exists_isEtalePresentation_perf_pull
     Perf X E ↔ ∃ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
       IsEtalePresentation s ∧ Perf U ((pull s).obj E) := by
   refine ⟨fun h ↦ ?_, fun ⟨U, s, hs, h⟩ ↦
-    perf_of_perf_pull_of_isEtale_of_isSurjective s hs.etale hs.surjective E h⟩
+    perf_of_perf_pull_of_etale_surjective s hs.etale hs.surjective E h⟩
   obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation X hXqc hXqs
   exact ⟨_, s, hs, AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback s E h⟩
 
@@ -187,6 +192,6 @@ theorem perf_iff_forall_isEtalePresentation_perf_pull
   refine ⟨fun h U s _ ↦ AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback s E h,
     fun h ↦ ?_⟩
   obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation X hXqc hXqs
-  exact perf_of_perf_pull_of_isEtale_of_isSurjective s hs.etale hs.surjective E (h _ s hs)
+  exact perf_of_perf_pull_of_etale_surjective s hs.etale hs.surjective E (h _ s hs)
 
 end FourierMukai.Perfectness

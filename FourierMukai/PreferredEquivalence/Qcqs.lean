@@ -143,7 +143,7 @@ theorem pec_of_iso
     isQuasiCompactSpace_emptySubspace Y
   have hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.1.toFunctor :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal U.2.1 hYqs
-      (isQuasiSeparated_of_mono' U.1.ι)
+      (isQuasiSeparated_of_mono B S hS U.1.ι inferInstance)
   exact pec_of_isElementaryDistinguishedSquare
     hsq hYqc hYqs hUqc hUqs hXqc hXqs (pec_of_isEmpty _ hUe) h
 

@@ -224,6 +224,10 @@ def hochschildSheafAffineEquiv {U : X.Opens} (hU : IsAffineOpen U) :
     (sectionsHochschildSheafEquiv f (affineChart hU) (affineChart_comp f hU))
 
 omit [Flat f] in
+/-- Let `X` be separated and locally of finite type over a Noetherian ring `k`. Over an affine open
+subset `U` of `X` with ring of sections `R`, the identification of the sections of the second
+Hochschild cohomology sheaf with `Ext²` over `R ⊗[k] R` of `R` with itself is the restriction to the
+affine chart of `U`, followed by the identification of the global sections on this chart. -/
 theorem hochschildSheafAffineEquiv_apply {U : X.Opens} (hU : IsAffineOpen U)
     (v : Γ(hochschildSheaf f, U)) :
     letI := Scheme.sectionsAlgebra k f U
@@ -241,6 +245,11 @@ def sheafExtAffineEquiv [IsLocallyNoetherian X] {U : X.Opens} (hU : IsAffineOpen
   (sectionsAffineEquiv hU (sheafExtModule E F q)).trans
     (globalSectionsDerivedSheafExtLinearEquiv E F hE hF (.of Γ(X, U)) (affineChart hU) q)
 
+/-- Over an affine open subset `U` of a locally Noetherian scheme `X`, and for `E` and `F` in
+`D^b_coh(X)`, the identification `sheafExtAffineEquiv` of the sections of the sheaf `Ext` in degree
+`q` with the morphisms from `E_U` to `F_U⟦q⟧` in the derived category of the ring of sections over
+`U` is the restriction to the affine chart of `U`, followed by the identification of the global
+sections of the sheaf `Ext` on this chart. -/
 theorem sheafExtAffineEquiv_apply [IsLocallyNoetherian X] {U : X.Opens} (hU : IsAffineOpen U)
     (q : ℤ) (x : Γ(sheafExtModule E F q, U)) :
     sheafExtAffineEquiv E F hE hF hU q x = globalSectionsDerivedSheafExtLinearEquiv E F hE hF

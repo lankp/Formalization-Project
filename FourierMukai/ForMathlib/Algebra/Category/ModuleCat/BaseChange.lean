@@ -103,6 +103,8 @@ def ExtendScalars.algebraMapEquiv {R₀ S₀ : Type u} [CommRing R₀] [CommRing
       (restrictScalars.{u, u, u} (algebraMap R₀ S₀)).obj (ModuleCat.of S₀ S₀) ≃ₗ[R₀] S₀)
     (LinearEquiv.refl R₀ N)).toAddEquiv
 
+/-- For an `R₀`-algebra `S₀` and an `R₀`-module `N`, the identification of the extension of scalars
+of `N` to `S₀` with `S₀ ⊗[R₀] N` sends the pure tensor of `s` and `n` to `s ⊗ n`. -/
 lemma ExtendScalars.algebraMapEquiv_mk {R₀ S₀ : Type u} [CommRing R₀] [CommRing S₀]
     [Algebra R₀ S₀] (N : ModuleCat.{u} R₀) (s : S₀) (n : N) :
     ExtendScalars.algebraMapEquiv N (ExtendScalars.mk (algebraMap R₀ S₀) s n) = s ⊗ₜ[R₀] n :=

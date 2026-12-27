@@ -131,6 +131,9 @@ noncomputable def isoSingleFunctorOfHomologyIso (X : DerivedCategory C) (n : ℤ
     X ≅ (singleFunctor C n).obj M :=
   isoSingleFunctorHomology X n ≪≫ (singleFunctor C n).mapIso φ
 
+/-- For `X` with cohomology only in degree `n` and an isomorphism $\varphi\colon H^n(X)\cong M$, the
+isomorphism $X\cong M[-n]$ is the composite of the canonical isomorphism $X\cong H^n(X)[-n]$ and
+$\varphi[-n]$. -/
 lemma isoSingleFunctorOfHomologyIso_hom (X : DerivedCategory C) (n : ℤ) [X.IsGE n]
     [X.IsLE n] {M : C} (φ : (homologyFunctor C n).obj X ≅ M) :
     (isoSingleFunctorOfHomologyIso X n φ).hom =

@@ -73,7 +73,8 @@ theorem isIso_pullQc_map_shriekBaseChange_app_of_hasFiniteTorDimension {W₀ : A
     (hιf : HasFiniteTorDimension (ι ≫ f')) (E : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso ((pullQc ι).map ((shriekBaseChange sq c hXN hX'N hvf).app E)) := by
   have hγ := (baseChange_of_isOpenImmersion (IsPullback.of_hasPullback c.p v)
-    (pQcqs c hXN.1 hXN.2.1) c.isProper_p hXN hX'N hvf (ι ≫ compactificationBaseChangeJ sq c)
+    (c.isQcqsHom_p hXN.1 hXN.2.1) c.isProper_p hXN hX'N hvf
+    (ι ≫ compactificationBaseChangeJ sq c)
     (isOpenImmersion_comp B S hS _ _ hι (compactificationBaseChange sq c).isOpenImmersion_j)
     (by rwa [Category.assoc, pullback.lift_snd])).1 E
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso ι

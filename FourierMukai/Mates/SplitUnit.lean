@@ -38,6 +38,11 @@ Categorical lemmas for [Lan26c, Proposition 1.4], as used in GL26 Lemma 7.20
 
 The hypotheses are satisfied in `FourierMukai/Mates/ClopenSplit.lean` (two complementary open and
 closed subspaces of an algebraic space).
+
+## References
+
+* [GL26, Lemma 7.20]
+* [Lan26c, Proposition 1.4]
 -/
 
 @[expose] public noncomputable section
@@ -102,6 +107,7 @@ def unitPair (G : T) : G ⟶ R₁.obj (L₁.obj G) ⊞ R₂.obj (L₂.obj G) :=
   biprod.lift (X := R₁.obj (L₁.obj G)) (Y := R₂.obj (L₂.obj G)) (adj₁.unit.app G)
     (adj₂.unit.app G)
 
+/-- The first component of the map `G ⟶ R₁L₁G ⊞ R₂L₂G` is the unit of `L₁ ⊣ R₁` at `G`. -/
 @[reassoc (attr := simp)]
 lemma unitPair_fst (G : T) :
     unitPair adj₁ adj₂ G ≫
@@ -109,6 +115,7 @@ lemma unitPair_fst (G : T) :
       adj₁.unit.app G :=
   biprod.lift_fst _ _
 
+/-- The second component of the map `G ⟶ R₁L₁G ⊞ R₂L₂G` is the unit of `L₂ ⊣ R₂` at `G`. -/
 @[reassoc (attr := simp)]
 lemma unitPair_snd (G : T) :
     unitPair adj₁ adj₂ G ≫

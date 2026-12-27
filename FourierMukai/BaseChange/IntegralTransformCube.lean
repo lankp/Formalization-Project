@@ -60,6 +60,12 @@ change maps `θ₂`, `θ₁` (Lemma-Definition 7.13).
   (`TensorPullPushData.projMap`), and a pseudofunctoriality isomorphism.
 
 `constFMCube` is an example, the cube of the identities of a space.
+
+## References
+
+* [GL26, Lemma 6.11]
+* [GL26, Lemma 10.1]
+* [GL26, Lemma 10.2]
 -/
 
 @[expose] public section
@@ -238,8 +244,7 @@ theorem beta_app (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
 /-- The mate of `θ₂` is the pseudofunctoriality isomorphism `ρ_{sq₂}` (Lemma 7.13). -/
 lemma mateEquiv_theta_sq₂ :
     mateEquiv (P.adj C.t') (P.adj C.t₂) (P.theta C.sq₂) = (P.rho C.sq₂).hom := by
-  rw [← P.thetaLeftMate_eq_theta C.sq₂]
-  exact Equiv.apply_symm_apply _ _
+  rw [P.theta_eq_mateEquiv_symm C.sq₂, Equiv.apply_symm_apply]
 
 /-! ### Lemma 10.2: the six faces -/
 
@@ -314,7 +319,7 @@ theorem face_F (E : P.obj C.Y₁T) :
       (P.lam C.sq₁).hom.app ((P.push C.t₁).obj E) ≫
         (P.pull C.g'₂).map ((P.adj C.t₁).counit.app E) := by
   have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj C.t₁) (P.adj C.t')
-    (P.lam C.sq₁).hom (P.theta C.sq₁)).out 1 2).1 rfl) E
+    (P.lam C.sq₁).hom (P.theta C.sq₁)).out 1 2).1 (P.theta_eq_mateEquiv C.sq₁).symm) E
   exact h.symm
 
 /-- The pasting of the faces (A)–(F) at an object `E`: both composites

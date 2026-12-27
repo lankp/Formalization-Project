@@ -12,6 +12,7 @@ public import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 public import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProjectionFormulaUnitHom
 public import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeNormalization
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
@@ -216,11 +217,6 @@ section HomComputations
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- `Lf^*𝒪_Y ≅ 𝒪_X` (AxiomMath's `derivedPullbackUnitIsoGeneral`). -/
-def pullUnitIso (f : X ⟶ Y) : (pull f).obj (structureDerived Y) ≅ structureDerived X :=
-  Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackUnitIsoGeneral
-    (smallEtaleRingedToposHom B S hS f)
-
 /-- `𝒪_X ⊗^L K ≅ K`: the braiding (`tensorBraiding`, Stacks 0FPT) followed by AxiomMath's right
 unit `DerivedTensorProduct.unitIso`. -/
 def leftUnitIso (K : D B S hS X) : tensorObj (structureDerived X) K ≅ K :=
@@ -238,7 +234,8 @@ theorem subsingleton_hom_of_isZero_push_sheafHom (h : X ⟶ Y) (K N : D B S hS X
     (((tensor X).flip.obj K).commShiftIso m).app (structureDerived X) ≪≫
       (shiftFunctor _ m).mapIso (leftUnitIso K)
   let e₂ : (pull h).obj ((structureDerived Y)⟦m⟧) ≅ (structureDerived X)⟦m⟧ :=
-    ((pull h).commShiftIso m).app (structureDerived Y) ≪≫ (shiftFunctor _ m).mapIso (pullUnitIso h)
+    ((pull h).commShiftIso m).app (structureDerived Y) ≪≫
+      (shiftFunctor _ m).mapIso (smallEtaleDerivedPullbackUnitIso B S hS h)
   let e : (K⟦m⟧ ⟶ N) ≃ ((structureDerived Y)⟦m⟧ ⟶ (push h).obj (sheafHomObj K N)) :=
     (e₁.homCongr (Iso.refl N)).symm.trans <|
       ((tensorSheafHomAdj K).homEquiv _ _).trans <|
@@ -280,10 +277,14 @@ def coverMap : pullback (s ≫ f₁) f₂ ⟶ pullback f₁ f₂ :=
   pullback.lift (pullback.fst (s ≫ f₁) f₂ ≫ s) (pullback.snd (s ≫ f₁) f₂)
     (by rw [Category.assoc, pullback.condition])
 
+/-- The base change `U ×_T Y₂ ⟶ Y₁ ×_T Y₂` of `s`, followed by the first projection, is the first
+projection of `U ×_T Y₂` followed by `s`. -/
 theorem coverMap_fst :
     coverMap f₁ f₂ s ≫ pullback.fst f₁ f₂ = pullback.fst (s ≫ f₁) f₂ ≫ s :=
   pullback.lift_fst _ _ _
 
+/-- The base change `U ×_T Y₂ ⟶ Y₁ ×_T Y₂` of `s`, followed by the second projection, is the second
+projection of `U ×_T Y₂`. -/
 theorem coverMap_snd : coverMap f₁ f₂ s ≫ pullback.snd f₁ f₂ = pullback.snd (s ≫ f₁) f₂ :=
   pullback.lift_snd _ _ _
 
@@ -517,7 +518,7 @@ theorem conservative_of_isZero_of_orthogonal_box {T Y₂ U : AlgebraicSpaces B S
   intro N hN h
   refine hgen N hN fun n g ↦ ?_
   let e : boxObj a f₂ (structureDerived U) P₂ ≅ (pull (pullback.snd a f₂)).obj P₂ :=
-    ((tensor _).flip.obj _).mapIso (pullUnitIso _) ≪≫ leftUnitIso _
+    ((tensor _).flip.obj _).mapIso (smallEtaleDerivedPullbackUnitIso B S hS _) ≪≫ leftUnitIso _
   have : Subsingleton (P₂⟦n⟧ ⟶ (push (pullback.snd a f₂)).obj N) :=
     ⟨fun x y ↦ h.eq_of_tgt x y⟩
   have := (homEquivPushShift (pullback.snd a f₂) P₂ N n).symm.subsingleton
@@ -544,7 +545,7 @@ theorem isZero_of_orthogonal_box_unit_iff
   refine hcons N hN (hP₂g _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS
     _ hh₂qc hh₂qs N hN) fun n g ↦ ?_)
   let e : boxObj a f₂ (structureDerived U) P₂ ≅ (pull (pullback.snd a f₂)).obj P₂ :=
-    ((tensor _).flip.obj _).mapIso (pullUnitIso _) ≪≫ leftUnitIso _
+    ((tensor _).flip.obj _).mapIso (smallEtaleDerivedPullbackUnitIso B S hS _) ≪≫ leftUnitIso _
   have : Subsingleton ((boxObj a f₂ (structureDerived U) P₂)⟦n⟧ ⟶ N) :=
     ⟨fun x y ↦ (horth n x).trans (horth n y).symm⟩
   have := (((shiftFunctor _ n).mapIso e).homCongr (Iso.refl N)).symm.subsingleton

@@ -376,6 +376,7 @@ def emptySubspace (X₀ : AlgebraicSpaces B S hS) :
 def emptySpace (X₀ : AlgebraicSpaces B S hS) : AlgebraicSpaces B S hS :=
   ⟨(emptySubspace X₀).1.toFunctor, (emptySubspace X₀).2.1⟩
 
+/-- The algebraic space `emptySpace X₀` has no points. -/
 theorem isEmpty_points_emptySpace (X₀ : AlgebraicSpaces B S hS) :
     IsEmpty (points B S hS (emptySpace X₀).1) := by
   have h : Set.range (pointsMap B S hS (emptySubspace X₀).1.toFunctor (emptySubspace X₀).1.ι) =
@@ -415,7 +416,7 @@ theorem qcqs_induction_of_isElementaryDistinguishedSquare
   have qsSub (W : Subfunctor X.1) (hW : IsAlgebraicSpace B S hS W.toFunctor) :
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.toFunctor :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hW hXqs
-      (isQuasiSeparated_of_mono' W.ι)
+      (isQuasiSeparated_of_mono B S hS W.ι inferInstance)
   -- Stacks 09IT, from the empty open subspace
   have hTop := (AlgebraicGeometry.Space.qcqs_induction_on_enlargement B S hS) B.contains_terminal X
     hXqc hXqs
@@ -431,7 +432,8 @@ theorem qcqs_induction_of_isElementaryDistinguishedSquare
           (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor :=
         isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
           hsq.isOpenSubspace.1
-          (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
+          (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono B S hS
+            (Subfunctor.range (Subfunctor.homOfLe hle)).ι inferInstance)
       exact step ⟨W₂.toFunctor, hW₂.1⟩ hsq hqc₂ (qsSub W₂ hW₂.1) hUqc hUqs hVa
         (iso (Y := ⟨W₁.toFunctor, hW₁.1⟩) (Z := edsOpen B S hS hsq) eU hqc₁ (qsSub W₁ hW₁.1)
           hUqc hUqs (hP₁ hW₁)))

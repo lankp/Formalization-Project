@@ -141,7 +141,7 @@ theorem nonempty_transformOver_boxObj_iso (hqc : IsQuasiCompact B S hS f₁.hom)
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS p _ hEG) G₂ hG₂
   exact ⟨(push q).mapIso
       (((smallEtaleDerivedTensorProduct B S hS _).associatorGeneral _ _ _).symm ≪≫
-        ((tensor _).mapIso (RelativelyPerfect.pullTensorIso p E G₁).symm).app _) ≪≫
+        ((tensor _).mapIso (AlgebraicSpace.pullTensorIso p E G₁).symm).app _) ≪≫
     (asIso (smallEtaleProjectionFormulaMap B S hS q ((pull p).obj (tensorObj E G₁)) G₂)).symm ≪≫
     ((tensor _).mapIso (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f₁ f₂ q p sq.w
       (tensorObj E G₁))).symm).app G₂⟩

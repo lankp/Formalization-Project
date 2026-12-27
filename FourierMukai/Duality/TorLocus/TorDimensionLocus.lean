@@ -86,7 +86,7 @@ theorem exists_compactifiedChart {X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
       Space.IsEtale B S hS (i₀ ≫ q').hom ∧ IsSurjective B S hS (i₀ ≫ q').hom ∧
       Space.IsProper B S hS g'.hom ∧ Space.IsProper B S hS q.hom ∧
       Space.IsProper B S hS q'.hom ∧ IsEtaleLocallyProjective q ∧ IsEtaleLocallyProjective q' := by
-  have hXN := isNoetherian_of_isProper' g hZN hgp
+  have hXN := BaseChange.isNoetherianSpace_of_isProperHom g hZN hgp
   obtain ⟨U, hs, _, -, hUN, -⟩ := exists_noetherian_chart X hXN
   let α : representedSpace U.1.left ⟶ X := ObjectProperty.homMk U.1.hom
   have hα : Space.IsEtale B S hS α.hom := isEtale_chartToSpace B S hS X U

@@ -66,12 +66,16 @@ lemma homologyFunctor_map_isoSingleFunctorOfHomologyIso_hom (X : DerivedCategory
   exact (congrArg (_ ≫ ·) nat).trans
     ((homologyFunctor_map_isoSingleFunctorHomology_hom_assoc X n _).trans rfl)
 
+/-- The isomorphism from the object `A` placed in degree `-1` to `A[1]` is natural in `A`. -/
 @[reassoc]
 lemma shiftSingleIso_inv_naturality {A B : C} (f : A ⟶ B) :
     (singleFunctor C (-1)).map f ≫ (shiftSingleIso B).inv =
       (shiftSingleIso A).inv ≫ ((singleFunctor C 0).map f)⟦(1 : ℤ)⟧' :=
   ((singleFunctors C).shiftIso 1 (-1) 0 (by lia)).inv.naturality f
 
+/-- The isomorphism `H⁻¹(A[1]) ≅ A` is the map induced on `H⁻¹` by the isomorphism of `A[1]` with
+`A` placed in degree `-1`, followed by the identification of the cohomology of that object with
+`A`. -/
 lemma homologyShiftSingleIso_hom (A : C) :
     (homologyShiftSingleIso A).hom = (homologyFunctor C (-1)).map (shiftSingleIso A).hom ≫
       (singleFunctorCompHomologyFunctorIso C (-1)).hom.app A :=

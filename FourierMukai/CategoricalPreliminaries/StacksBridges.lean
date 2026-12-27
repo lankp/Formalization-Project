@@ -43,6 +43,12 @@ for the repository's notions.
   `⟨G⟩ ≤ D_c` is automatic: the compact objects form a triangulated subcategory stable
   under retracts (`FourierMukai.WeakApproximability.isCompactAb_of_mem_triangEnvelope`, proved in
   this library without coproducts).
+
+## References
+
+* [GL26, §2.1]
+* [LP26, §2.1.2]
+* [Stacks, Tags 07LS, 09SJ, 09SN, 09SR]
 -/
 
 public section

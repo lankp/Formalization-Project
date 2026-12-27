@@ -86,6 +86,10 @@ theorem exists_compare (P : U.FullSubcategory) :
 def compare (P : U.FullSubcategory) : F.obj (G.obj P) ⟶ H.obj ⟨F.obj P.obj, hF _ P.property⟩ :=
   (exists_compare (τ := τ) b hF P).choose
 
+/-- Let `F` be a fully faithful `k`-linear functor which maps `U` into `V`, let `τ` be a family of
+linear forms on the groups $\operatorname{Hom}(P, G(P))$ and let `τ'` be a Serre trace for the
+functor `H` on `V`. The canonical morphism `c : F(G(P)) ⟶ H(F(P))` satisfies
+$\tau'_{F(P)}(c \circ F(s)) = \tau_P(s)$ for every `s : P ⟶ G(P)`. -/
 @[simp]
 theorem map_comp_compare (P : U.FullSubcategory) (s : P.obj ⟶ G.obj P) :
     τ' ⟨F.obj P.obj, hF _ P.property⟩ (F.map s ≫ compare (τ := τ) b hF P) = τ P s :=

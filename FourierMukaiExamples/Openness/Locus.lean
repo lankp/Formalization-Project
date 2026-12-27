@@ -25,8 +25,8 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/Locus/` is satisfiabl
   `E = 0` on every
   Noetherian algebraic space, and then the set in its conclusion is all of `|X|`
   (`perfectFibreLocus_of_isZero`).
-* `openSubspace W hW`: every algebraic space has the open subset `W = |X|`
-  (`nonVacuity_openSubspace`).
+* `openPointsSubspace`: every algebraic space has the open subset `W = |X|`
+  (`nonVacuity_openPointsSubspace`).
 * `isCompactGeneratorQc_pull`: an identity is quasi-affine
   (`AlgebraicSpace.isQuasiAffineHom_of_isIso`), and `D_qc` of a quasi-compact quasi-separated space
   has a compact generator (`RelativelyQuasiPerfect.exists_isCompactGeneratorQc`).
@@ -40,8 +40,8 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/Locus/` is satisfiabl
   relatively perfect loci are all of `|S'|`.
 * `FourierMukai.Examples.perfectFibreLocus_of_isZero`: non-vacuity of Lemma 6.7: for `M ≅ 0`
   (which lies in `D^b_coh`) the derived fibre is perfect at every point.
-* `FourierMukai.Examples.nonVacuity_openSubspace`: non-vacuity of `openSubspace`: the whole space
-  is the open subspace with point set `|X|`.
+* `FourierMukai.Examples.nonVacuity_openPointsSubspace`: non-vacuity of `openPointsSubspace`: the
+  whole space is the open subspace with point set `|X|`.
 
 ## References
 
@@ -87,10 +87,11 @@ theorem perfectFibreLocus_of_isZero {Y : AlgebraicSpaces B S hS} {M : D B S hS Y
   obtain ⟨s, hs⟩ := Representative.exists_represents q
   exact ⟨s, hs, Perf_of_isZero (isZero_pull_obj _ hM)⟩
 
-/-- **Non-vacuity of `openSubspace`**: the whole space is the open subspace with point set
+/-- **Non-vacuity of `openPointsSubspace`**: the whole space is the open subspace with point set
 `|X|`. -/
-theorem nonVacuity_openSubspace (X : AlgebraicSpaces B S hS) :
-    Set.range (ptsMap (openSubspaceι (Set.univ : Set (Pts X)) isOpen_univ)) = Set.univ :=
-  range_ptsMap_openSubspaceι _ _
+theorem nonVacuity_openPointsSubspace (X : AlgebraicSpaces B S hS) :
+    Set.range (ptsMap (openPointsSubspaceHom B S hS _ (Set.univ : Set (Pts X)) isOpen_univ)) =
+      Set.univ :=
+  range_ptsMap_openPointsSubspaceHom _ _
 
 end FourierMukai.Examples

@@ -81,6 +81,8 @@ def bimoduleTensorToRestrictTensor :
       restrictTensorBifunctor ι₁ ι₂ ⋙ (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q :=
   derivedRestrictTensorComparison ι₁ ι₂
 
+/-- The transformation `bimoduleTensorToRestrictTensor k R` at complexes `K` and `M` is the morphism
+`bimoduleTensorToComplex` from `K ⊗ᴸ_R M` to the complex `bimoduleTensorComplex K M`. -/
 lemma bimoduleTensorToRestrictTensor_app_app (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     ((bimoduleTensorToRestrictTensor k R).app K).app M = (bimoduleTensorToComplex k M).app K :=
@@ -96,6 +98,8 @@ def bimoduleTensorToRightTensor :
   bimoduleTensorToRestrictTensor k R ≫
     Functor.whiskerRight (tensorOverIsoRestrictTensor ι₁ ι₂).inv _
 
+/-- The natural morphism from `K ⊗ᴸ_R M` to the total complex of `Kᵖ ⊗_R M^q` is the morphism to the
+complex `bimoduleTensorComplex K M`, followed by the identification of the two complexes. -/
 lemma bimoduleTensorToRightTensor_app_app (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     ((bimoduleTensorToRightTensor k R).app K).app M =

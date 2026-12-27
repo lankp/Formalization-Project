@@ -51,11 +51,15 @@ noncomputable def aevalOfCommute (f : ι → A) (hf : ∀ i j, Commute (f i) (f 
   (Algebra.adjoin R (Set.range f)).val.comp
     (aeval fun i ↦ (⟨f i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ : Algebra.adjoin R (Set.range f)))
 
+/-- The algebra homomorphism from the polynomial ring given by a pairwise commuting family `f` of
+elements sends the variable `X i` to `f i`. -/
 @[simp]
 theorem aevalOfCommute_X (f : ι → A) (hf : ∀ i j, Commute (f i) (f j)) (i : ι) :
     aevalOfCommute (R := R) f hf (X i) = f i := by
   simp [aevalOfCommute]
 
+/-- The algebra homomorphism from the polynomial ring over `R` to an `R`-algebra `A` given by a
+pairwise commuting family of elements sends the constant `r` to the image of `r` in `A`. -/
 theorem aevalOfCommute_C (f : ι → A) (hf : ∀ i j, Commute (f i) (f j)) (r : R) :
     aevalOfCommute f hf (C r) = algebraMap R A r := by
   simp [aevalOfCommute]
@@ -80,18 +84,25 @@ noncomputable abbrev moduleOfCommute (T : ι → Module.End R V) (hT : ∀ i j, 
     Module (MvPolynomial ι R) V :=
   Module.compHom V (aevalOfCommute T hT).toRingHom
 
+/-- For the module structure over the polynomial ring given by a pairwise commuting family `T` of
+endomorphisms of `V`, a polynomial `p` acts by its value at `T`, an endomorphism of `V`. -/
 theorem moduleOfCommute_smul_def (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
     (p : MvPolynomial ι R) (v : V) :
     letI := moduleOfCommute T hT
     p • v = aevalOfCommute T hT p v :=
   rfl
 
+/-- For the module structure over the polynomial ring given by a pairwise commuting family `T` of
+endomorphisms of `V`, the variable `X i` acts by `T i`. -/
 theorem moduleOfCommute_X_smul (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
     (i : ι) (v : V) :
     letI := moduleOfCommute T hT
     (X i : MvPolynomial ι R) • v = T i v := by
   rw [moduleOfCommute_smul_def, aevalOfCommute_X]
 
+/-- For the module structure over the polynomial ring over `R` given by a pairwise commuting family
+of endomorphisms of the `R`-module `V`, the constant `r` acts by the multiplication by `r` of the
+`R`-module `V`. -/
 theorem moduleOfCommute_C_smul (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
     (r : R) (v : V) :
     letI := moduleOfCommute T hT
@@ -142,6 +153,8 @@ noncomputable def submoduleOfCommute (T : ι → Module.End R V) (hT : ∀ i j, 
   letI := moduleOfCommute T hT
   { N with smul_mem' := fun p _ hv ↦ moduleOfCommute_smul_mem T hT N hN p hv }
 
+/-- The submodule over the polynomial ring defined by an `R`-submodule `N` that is stable under the
+commuting endomorphisms `T i` has the same elements as `N`. -/
 @[simp]
 theorem mem_submoduleOfCommute (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
     (N : Submodule R V) (hN : ∀ i, ∀ v ∈ N, T i v ∈ N) (v : V) :

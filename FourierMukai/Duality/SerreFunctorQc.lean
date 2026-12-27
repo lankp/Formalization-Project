@@ -65,9 +65,12 @@ def qcHomFunctor :
   (Dqc X).ι.op ⋙ AlgebraicSpace.sheafHom X ⋙ (Functor.whiskeringLeft _ _ _).obj (Dqc X).ι ⋙
     (Functor.whiskeringRight _ _ _).obj QX
 
+/-- The internal Hom of `D_qc(X)`, as a bifunctor, has at `E` the value `𝐑𝓗om(E, -)`. -/
 @[simp] theorem qcHomFunctor_obj (E : (Dqc X).FullSubcategoryᵒᵖ) :
     (qcHomFunctor QX).obj E = qcHom adjX E.unop := rfl
 
+/-- In the first variable, the internal Hom bifunctor of `D_qc(X)` sends a morphism `e` to the
+morphism obtained by applying the coherator to the morphism which `e` induces on `R𝓗om(-, G)`. -/
 @[simp] theorem qcHomFunctor_map_app {E E' : (Dqc X).FullSubcategoryᵒᵖ} (e : E ⟶ E')
     (G : (Dqc X).FullSubcategory) : ((qcHomFunctor QX).map e).app G =
       QX.map (((AlgebraicSpace.sheafHom X).map e.unop.hom.op).app G.obj) := rfl
@@ -124,10 +127,12 @@ def perfToDqc (Y : AlgebraicSpaces B S hS) :
     (Perf Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
   ObjectProperty.ιOfLE fun P hP ↦ qcohDerived_of_isPerfect_derivedCategoryB Y P hP
 
+/-- The inclusion `Perf(Y) ⥤ D_qc(Y)` does not change the underlying object of `D(𝒪_Y)`. -/
 @[simp]
 theorem perfToDqc_obj_obj {Y : AlgebraicSpaces B S hS} (P : (Perf Y).FullSubcategory) :
     ((perfToDqc Y).obj P).obj = P.obj := rfl
 
+/-- The inclusion `Perf(Y) ⥤ D_qc(Y)` does not change the underlying morphism of `D(𝒪_Y)`. -/
 @[simp]
 theorem perfToDqc_map_hom {Y : AlgebraicSpaces B S hS} {P Q : (Perf Y).FullSubcategory}
     (φ : P ⟶ Q) : ((perfToDqc Y).map φ).hom = φ.hom := rfl
@@ -139,6 +144,8 @@ def pushQcHom : (Perf Y).FullSubcategoryᵒᵖ ⥤ (Perf Y).FullSubcategory ⥤ 
   (perfToDqc Y).op ⋙ qcHomFunctor QY ⋙ (Functor.whiskeringLeft _ _ _).obj (perfToDqc Y) ⋙
     (Functor.whiskeringRight _ _ _).obj (pushQc f hf.qc hf.qs)
 
+/-- Let `f` be quasi-compact and quasi-separated. The value at perfect complexes `(P, Q)` of the
+bifunctor formed with the internal Hom of `D_qc(Y)` is `Rf_*` of the coherator of `R𝓗om(P, Q)`. -/
 @[simp] theorem pushQcHom_obj_obj (P : (Perf Y).FullSubcategoryᵒᵖ) (Q : (Perf Y).FullSubcategory) :
     ((pushQcHom f hf QY).obj P).obj Q =
       (pushQc f hf.qc hf.qs).obj (QY.obj (sheafHomObj P.unop.obj Q.obj)) := rfl
@@ -153,6 +160,9 @@ def dualPushQcHom :
   map q := Functor.whiskerRight (NatTrans.rightOp ((pushQcHom f hf QY).flip.map q.unop))
     ((qcHomFunctor QX).flip.obj (IntegralTransform.structureQcObj X))
 
+/-- Let `f` be quasi-compact and quasi-separated. The value at perfect complexes `(Q, P)` of the
+bifunctor formed with the internal Homs of `D_qc` is the coherator of `R𝓗om(Rf_* 𝐑𝓗om(P, Q), 𝒪_X)`,
+where `𝐑𝓗om` is the internal Hom of `D_qc(Y)`. -/
 @[simp] theorem dualPushQcHom_obj_obj (Q : (Perf Y).FullSubcategoryᵒᵖ)
     (P : (Perf Y).FullSubcategory) :
     ((dualPushQcHom f hf QY QX).obj Q).obj P =
@@ -251,6 +261,8 @@ def serreFunctorEquivQc (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X)
         (Functor.isoWhiskerRight (pushQcHomIso f hf adjY)
           ((Functor.whiskeringLeft _ _ _).obj 𝕊.functor)))).symm
 
+/-- Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces. The correspondence between
+the two descriptions of an `f`-Serre functor does not change the autoequivalence of `Perf(Y)`. -/
 @[simp] theorem serreFunctorEquivQc_fst (hY : IsNoetherianSpace Y)
     (hX : IsNoetherianSpace X) (hfp : IsProperHom f) (𝕊 : SerreFunctor f) :
     (serreFunctorEquivQc f hf adjY adjX hY hX hfp 𝕊).1 = 𝕊.equivalence := rfl

@@ -30,6 +30,11 @@ qcqs) follows from Stacks 08F4, 08F5 and 08FA (`FourierMukai/AlgebraicSpace/DqcF
 and is not needed for the definition.
 
 Proved here: `Φ_0` is a zero functor (`isZero_transform_of_isZero`).
+
+## References
+
+* [GL26, Section 2.3]
+* [Stacks, Tags 02X0, 08F4, 08F5, 08FA]
 -/
 
 @[expose] public noncomputable section
@@ -52,15 +57,21 @@ def isLimitFibreProduct (Y₁ Y₂ : AlgebraicSpaces B S hS) :
     IsLimit (BinaryFan.mk (proj₁ Y₁ Y₂) (proj₂ Y₁ Y₂)) :=
   AlgebraicSpaces.isLimitBinaryFanProduct B S hS Y₁ Y₂
 
+/-- The transform along `Y₁ ⟵ W ⟶ Y₂`, with legs `p` and `q` and kernel `K`, sends `E` to
+`Rq_*(Lp^*E ⊗ᴸ K)`. -/
 theorem spanTransform_obj {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
     (K : D B S hS W) (E : D B S hS Y₁) :
     (spanTransform p q K).obj E = (push q).obj (tensorObj ((pull p).obj E) K) := rfl
 
+/-- At each object the isomorphism from `spanTransform p q K` to the composite of its three functors
+is the identity. -/
 @[simp]
 theorem spanTransformIsoComp_hom_app {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
     (K : D B S hS W) (E : D B S hS Y₁) :
     (spanTransformIsoComp p q K).hom.app E = 𝟙 ((spanTransform p q K).obj E) := rfl
 
+/-- At each object the isomorphism from the composite of the three functors to `spanTransform p q K`
+is the identity. -/
 @[simp]
 theorem spanTransformIsoComp_inv_app {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
     (K : D B S hS W) (E : D B S hS Y₁) :

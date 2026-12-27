@@ -234,18 +234,20 @@ theorem PEC.stdInPreferredClass
     (hXqs : IsQuasiSeparatedSpace X) (hX : PEC X)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     StdInPreferredClass X T := by
-  have hr : Set.range (pointsMap B S hS _ (Openness.openSubspaceι Tᶜ hT.isOpen_compl).hom) = Tᶜ :=
-    Openness.range_ptsMap_openSubspaceι Tᶜ hT.isOpen_compl
-  have hUqc : IsQuasiCompactSpace B S hS (Openness.openSubspace Tᶜ hT.isOpen_compl).1 :=
+  have hr : Set.range (pointsMap B S hS _ (openPointsSubspaceHom B S hS _ Tᶜ hT.isOpen_compl).hom) =
+    Tᶜ :=
+    Openness.range_ptsMap_openPointsSubspaceHom Tᶜ hT.isOpen_compl
+  have hUqc : IsQuasiCompactSpace B S hS (openPointsSubspace B S hS _ Tᶜ hT.isOpen_compl).1 :=
     (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2
       (isOpenSubspace_openSubspaceOfPoints B S hS X.2 Tᶜ hT.isOpen_compl)
       (by rw [range_pointsMap_ι_openSubspaceOfPoints]; exact hTc)
-  have h := hX _ (Openness.openSubspaceι Tᶜ hT.isOpen_compl)
-    (Openness.isOpenImmersion_openSubspaceι Tᶜ hT.isOpen_compl)
+  have h := hX _ (openPointsSubspaceHom B S hS _ Tᶜ hT.isOpen_compl)
+    (Openness.isOpenImmersion_openPointsSubspaceHom Tᶜ hT.isOpen_compl)
     ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
       hXqs hUqc
-      (Openness.openSubspaceι Tᶜ hT.isOpen_compl).hom)
-  have e : (Set.range (pointsMap B S hS _ (Openness.openSubspaceι Tᶜ hT.isOpen_compl).hom))ᶜ =
+      (openPointsSubspaceHom B S hS _ Tᶜ hT.isOpen_compl).hom)
+  have e : (Set.range (pointsMap B S hS _
+    (openPointsSubspaceHom B S hS _ Tᶜ hT.isOpen_compl).hom))ᶜ =
     T := by
     rw [hr, compl_compl]
   exact e ▸ h

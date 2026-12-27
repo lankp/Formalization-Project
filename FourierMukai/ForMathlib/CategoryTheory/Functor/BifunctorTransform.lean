@@ -37,11 +37,15 @@ variable {B C D E : Type*} [Category* B] [Category* C] [Category* D] [Category* 
 def bifunctorTransform (P : B ⥤ C) (T : C ⥤ C ⥤ C) (G : C ⥤ E) : B ⥤ C ⥤ E :=
   P ⋙ T.flip ⋙ (whiskeringRight _ _ _).obj G
 
+/-- The functor `K ↦ G (T (K, P N))`, the value of `bifunctorTransform P T G` at `N`, is the
+composite of `T (-, P N)` and `G`. -/
 @[simp]
 lemma bifunctorTransform_obj (P : B ⥤ C) (T : C ⥤ C ⥤ C) (G : C ⥤ E) (N : B) :
     (bifunctorTransform P T G).obj N = T.flip.obj (P.obj N) ⋙ G :=
   rfl
 
+/-- The natural transformation that a morphism `g : N ⟶ N'` induces between the functors
+`K ↦ G (T (K, P N))` and `K ↦ G (T (K, P N'))` is `G (T (K, P g))` at `K`. -/
 @[simp]
 lemma bifunctorTransform_map_app (P : B ⥤ C) (T : C ⥤ C ⥤ C) (G : C ⥤ E) {N N' : B} (g : N ⟶ N')
     (K : C) : ((bifunctorTransform P T G).map g).app K = G.map ((T.obj K).map (P.map g)) :=
@@ -59,6 +63,9 @@ def bifunctorTransformIso (N : B) :
     isoWhiskerRight (τ (P.obj N) ≪≫ isoWhiskerLeft L (T'.flip.mapIso (ρ.app N))) F ≪≫
       associator _ _ _
 
+/-- The comparison `G (T (K, P N)) ≅ F (T' (L K, P' N))` at `K` is the component of `π : G ≅ L ⋙ F`
+at `T (K, P N)`, followed by the image under `F` of the composite
+`L (T (K, P N)) ⟶ T' (L K, L (P N)) ⟶ T' (L K, P' N)` of the components of `τ` and `ρ`. -/
 lemma bifunctorTransformIso_hom_app (N : B) (K : C) :
     (bifunctorTransformIso π τ ρ N).hom.app K =
       π.hom.app ((T.obj K).obj (P.obj N)) ≫ F.map ((τ (P.obj N)).hom.app K ≫
@@ -106,6 +113,9 @@ def kernelTransformHom : F ⋙ S ⟶ S₁ ⋙ p ⋙ T' ⋙ D :=
       whiskerLeft T a ≫ (associator _ _ _).inv ≫ whiskerRight b D ≫ (associator _ _ _).hom) ≫
     (associator _ _ _).inv ≫ whiskerRight c (T' ⋙ D) ≫ (associator _ _ _).hom
 
+/-- The comparison `S (F X) ⟶ D (T' (p (S₁ X)))` of transforms at `X`: the image under `S` of
+`i : F X ⟶ r (T (L X))`, followed by the components of `a`, `b` and `c`, which exchange `r` with
+`D`, `T` with `T'` and `L` with `p`. -/
 lemma kernelTransformHom_app (X : A) :
     (kernelTransformHom i a b c).app X = S.map (i.app X) ≫ a.app (T.obj (L.obj X)) ≫
       D.map (b.app (L.obj X)) ≫ D.map (T'.map (c.app X)) := by

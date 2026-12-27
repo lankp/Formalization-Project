@@ -28,6 +28,10 @@ projective modules.
   has finite global dimension.
 * `StacksDraft.Perfect.isPerfect_of_isRegularRing`: over such a ring a complex with bounded and
   finite cohomology is perfect.
+
+## References
+
+* [Stacks, Tags 00OE, 066Q, 066U]
 -/
 
 public section

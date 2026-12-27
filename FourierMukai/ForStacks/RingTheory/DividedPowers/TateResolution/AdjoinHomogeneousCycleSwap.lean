@@ -120,7 +120,7 @@ noncomputable def pairAddEquiv (c : O ≃+ B × B) :
     ext i
     simp [← map_add]
 
-theorem apply_coeff_pairAddEquiv (c : O ≃+ B × B)
+private theorem apply_coeff_pairAddEquiv (c : O ≃+ B × B)
     (p : EvenVariableAlgebra B × EvenVariableAlgebra B) (i : ℕ) :
     c ((pairAddEquiv c p).coeff i) = (p.1.coeff i, p.2.coeff i) := by
   simp [pairAddEquiv]
@@ -151,9 +151,13 @@ noncomputable def adjoinExt (h : Even z.degree) : A.Under :=
 noncomputable def adjoinDiv (h : Odd z.degree) : A.Under :=
   C.comp (C.algebra.adjoinDividedPowerVariable (C.mapCycle z) h)
 
+/-- If `z` has even degree, $C\langle x\mid\partial x=z\rangle$ is the algebra with an exterior
+variable `x`. -/
 theorem adjoin_of_even (h : Even z.degree) : C.adjoin z = C.adjoinExt z h :=
   congrArg C.comp (adjoinCycle_of_even (z := C.mapCycle z) h)
 
+/-- If `z` has odd degree, $C\langle x\mid\partial x=z\rangle$ is the algebra with a divided power
+variable `x`. -/
 theorem adjoin_of_odd (h : Odd z.degree) : C.adjoin z = C.adjoinDiv z h :=
   congrArg C.comp (adjoinCycle_of_odd (z := C.mapCycle z) h)
 
@@ -226,6 +230,8 @@ noncomputable def extCoeff (h : Odd z.degree) (h' : Even z'.degree)
   OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1)
     (EvenVariableAlgebra.coeff (A := OddVariableExtension C.algebra.grade (z'.degree + 1)) w i)
 
+/-- An element of $C\langle y\rangle\langle x\rangle$, for an exterior variable `y` and a divided
+power variable `x`, is determined by its coefficients. -/
 theorem ext_extCoeff {h : Odd z.degree} {h' : Even z'.degree}
     {w w' : ((C.adjoinExt z' h').adjoinDiv z h).algebra.carrier}
     (hw : ∀ i, C.extCoeff h h' w i = C.extCoeff h h' w' i) : w = w' :=
@@ -239,6 +245,9 @@ noncomputable def divCoeff (h : Odd z.degree) (h' : Even z'.degree)
     EvenVariableAlgebra C.algebra.carrier × EvenVariableAlgebra C.algebra.carrier :=
   OddVariableExtension.coefficients (C.adjoinDiv z h).algebra.grade (z'.degree + 1) w
 
+/-- The isomorphism of groups $C\langle x\rangle\langle y\rangle\cong C\langle y\rangle\langle
+x\rangle$, for a divided power variable `x` and an exterior variable `y`, preserves the coefficients
+of $x^{(i)}$ and of $x^{(i)}y$. -/
 theorem extCoeff_swapDivExtAddEquiv (h : Odd z.degree) (h' : Even z'.degree)
     (w : ((C.adjoinDiv z h).adjoinExt z' h').algebra.carrier) (i : ℕ) :
     C.extCoeff h h' (C.swapDivExtAddEquiv h h' w) i =
@@ -247,7 +256,7 @@ theorem extCoeff_swapDivExtAddEquiv (h : Odd z.degree) (h' : Even z'.degree)
     (OddVariableExtension.coefficients C.algebra.grade (z'.degree + 1)).toAddEquiv
     (C.divCoeff h h' w) i
 
-theorem divCoeff_differential (h : Odd z.degree) (h' : Even z'.degree)
+private theorem divCoeff_differential (h : Odd z.degree) (h' : Even z'.degree)
     (w : ((C.adjoinDiv z h).adjoinExt z' h').algebra.carrier) (i : ℕ) :
     ((C.divCoeff h h' (((C.adjoinDiv z h).adjoinExt z' h').algebra.differential w)).1.coeff i,
         (C.divCoeff h h' (((C.adjoinDiv z h).adjoinExt z' h').algebra.differential w)).2.coeff i) =
@@ -266,7 +275,7 @@ theorem divCoeff_differential (h : Odd z.degree) (h' : Even z'.degree)
   exact congrArg₂ (· + ·) (hd _ i) ((coeff_coeffEmbedding_mul (C.hom z'.val) _ i).trans
     (congrArg _ (coeff_signRingHom h.add_one _ _ i)))
 
-theorem extCoeff_differential (h : Odd z.degree) (h' : Even z'.degree)
+private theorem extCoeff_differential (h : Odd z.degree) (h' : Even z'.degree)
     (w : ((C.adjoinExt z' h').adjoinDiv z h).algebra.carrier) (i : ℕ) :
     C.extCoeff h h' (((C.adjoinExt z' h').adjoinDiv z h).algebra.differential w) i =
       (C.algebra.differential (C.extCoeff h h' w i).1 +
@@ -353,6 +362,10 @@ noncomputable def extExtCoeff (h : Even z.degree) (h' : Even z'.degree) :
       ((OddVariableExtension.coefficients C.algebra.grade (z.degree + 1)).toAddEquiv.prodCongr
         (OddVariableExtension.coefficients C.algebra.grade (z.degree + 1)).toAddEquiv)
 
+/-- For exterior variables `x` and `y`, an element $a+bx+cy+exy$ of
+$C\langle x\rangle\langle y\rangle$ has degree `n` if and only if `a`, `b`, `c` and `e` have the
+degrees `n`, $n-|x|$, $n-|y|$ and $n-|x|-|y|$; a coefficient whose degree would be negative is
+zero. -/
 theorem mem_grade_iff_extExtCoeff (h : Even z.degree) (h' : Even z'.degree) (n : ℕ)
     (w : ((C.adjoinExt z h).adjoinExt z' h').algebra.carrier) :
     w ∈ ((C.adjoinExt z h).adjoinExt z' h').algebra.grade n ↔
@@ -368,6 +381,11 @@ theorem mem_grade_iff_extExtCoeff (h : Even z.degree) (h' : Even z'.degree) (n :
     (and_congr (OddVariableExtension.mem_grade_coefficients_iff C.algebra.grade _ n _)
       mem_ite_oddGrade_iff)
 
+/-- For exterior variables `x` and `y` with $\partial x=z$ and $\partial y=z'$, the coefficients of
+the differential of $a+bx+cy+exy$ in $C\langle x\rangle\langle y\rangle$ are
+$\partial a+z\,\sigma(b)+z'\sigma'(c)$, $\partial b-z'\sigma'(e)$, $\partial c+z\,\sigma(e)$ and
+$\partial e$. Here $\sigma$ and $\sigma'$ are the sign homomorphisms `signRingHom` for the degrees
+of `x` and `y`. -/
 theorem extExtCoeff_differential (h : Even z.degree) (h' : Even z'.degree)
     (w : ((C.adjoinExt z h).adjoinExt z' h').algebra.carrier) :
     C.extExtCoeff h h' (((C.adjoinExt z h).adjoinExt z' h').algebra.differential w) =
@@ -388,6 +406,8 @@ theorem extExtCoeff_differential (h : Even z.degree) (h' : Even z'.degree)
     (C.hom z'.val) _).trans (congrArg (fun t : _ × _ ↦ (C.hom z'.val * t.1, C.hom z'.val * t.2))
       (coefficients_signRingHom h.add_one h'.add_one _)))
 
+/-- For exterior variables, the multiplication of an element of $C\langle x\rangle\langle y\rangle$
+by an element of `A` multiplies each of its four coefficients by that element. -/
 theorem extExtCoeff_hom_mul (h : Even z.degree) (h' : Even z'.degree) (a : A.carrier)
     (w : ((C.adjoinExt z h).adjoinExt z' h').algebra.carrier) :
     C.extExtCoeff h h' (((C.adjoinExt z h).adjoinExt z' h').hom a * w) =
@@ -398,6 +418,9 @@ theorem extExtCoeff_hom_mul (h : Even z.degree) (h' : Even z'.degree) (a : A.car
   exact (congrArg (Prod.map c c) (coefficients_inclusion_mul
     (𝒜 := (C.adjoinExt z h).algebra.grade) _ w)).trans (Prod.ext (hd _) (hd _))
 
+/-- For exterior variables, the image of an element `a` of `A` in
+$C\langle x\rangle\langle y\rangle$ has the image of `a` in `C` as its constant coefficient, and its
+other coefficients are zero. -/
 theorem extExtCoeff_hom (h : Even z.degree) (h' : Even z'.degree) (a : A.carrier) :
     C.extExtCoeff h h' (((C.adjoinExt z h).adjoinExt z' h').hom a) = ((C.hom a, 0), (0, 0)) :=
   rfl
@@ -411,6 +434,7 @@ def swapSignAddEquiv (B : Type*) [AddCommGroup B] : (B × B) × (B × B) ≃+ (B
   right_inv p := by simp
   map_add' p q := by simp [add_comm]
 
+/-- The value of the map $((a,b),(c,e))\mapsto((a,c),(b,-e))$. -/
 theorem swapSignAddEquiv_apply {B : Type*} [AddCommGroup B] (p : (B × B) × (B × B)) :
     swapSignAddEquiv B p = ((p.1.1, p.2.1), (p.1.2, -p.2.2)) :=
   rfl
@@ -423,6 +447,9 @@ noncomputable def swapExtExtAddEquiv (h : Even z.degree) (h' : Even z'.degree) :
       ((C.adjoinExt z' h').adjoinExt z h).algebra.carrier :=
   ((C.extExtCoeff h h').trans (swapSignAddEquiv _)).trans (C.extExtCoeff h' h).symm
 
+/-- The isomorphism of groups $C\langle x\rangle\langle y\rangle\cong C\langle y\rangle\langle
+x\rangle$ for two exterior variables sends the element with the coefficients $((a,b),(c,e))$ to the
+element with the coefficients $((a,c),(b,-e))$. -/
 theorem extExtCoeff_swapExtExtAddEquiv (h : Even z.degree) (h' : Even z'.degree)
     (w : ((C.adjoinExt z h).adjoinExt z' h').algebra.carrier) :
     C.extExtCoeff h' h (C.swapExtExtAddEquiv h h' w) =

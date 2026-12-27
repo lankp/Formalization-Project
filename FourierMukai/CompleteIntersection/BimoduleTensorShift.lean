@@ -68,6 +68,8 @@ private lemma bimoduleTensorToComplex_app_diagram {𝒟 : Type*} [Category* 𝒟
   subst h
   simp only [Category.id_comp, Category.comp_id]
 
+/-- For `M` K-flat, the natural morphism from `K ⊗ᴸ_R M` to the complex `bimoduleTensorComplex K M`
+is the isomorphism `bimoduleTensorComplexIso`. -/
 lemma bimoduleTensorToComplex_app (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ)
     {M : CochainComplex (ModuleCat.{u} R) ℤ} (hM : M.KFlat) :
     (bimoduleTensorToComplex k M).app K = (bimoduleTensorComplexIso K hM).hom := by
@@ -87,6 +89,8 @@ def bimoduleTensorComplexNatIso {M : CochainComplex (ModuleCat.{u} R) ℤ} (hM :
   haveI := NatIso.isIso_of_isIso_app (bimoduleTensorToComplex k M)
   asIso (bimoduleTensorToComplex k M)
 
+/-- For `M` K-flat, the isomorphism of functors `bimoduleTensorComplexNatIso` at a complex `K` is
+the isomorphism from `K ⊗ᴸ_R M` to the complex `bimoduleTensorComplex K M`. -/
 lemma bimoduleTensorComplexNatIso_hom_app {M : CochainComplex (ModuleCat.{u} R) ℤ}
     (hM : M.KFlat) (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ) :
     (bimoduleTensorComplexNatIso k hM).hom.app K = (bimoduleTensorComplexIso K hM).hom :=

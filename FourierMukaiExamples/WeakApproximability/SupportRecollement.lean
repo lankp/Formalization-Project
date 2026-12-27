@@ -94,7 +94,8 @@ theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity
     IsQuasiCompactSpace.of_iso B S hS hqc e.symm, ?_, isClosed_empty, Set.empty_subset _⟩
   exact isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
     hsq.isAlgebraicSpace hqs'
-    (isQuasiSeparated_of_mono' (⊤ : Subfunctor (Space.representedSpace T₀).1).ι)
+    (isQuasiSeparated_of_mono B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).ι
+      inferInstance)
 
 end
 
@@ -137,7 +138,7 @@ theorem exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity
       _root_.IsCompact (Set.univ : Set (points B S hS (Space.representedSpace T₀).1))ᶜ := by
   obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ T₀ hT₀
   exact ⟨hqc, hqs',
-    isOpenImmersion_id _, isQuasiCompact_of_isIso' (𝟙 _), hcl, hco⟩
+    isOpenImmersion_id _, isQuasiCompact_of_isIso B S hS (𝟙 _), hcl, hco⟩
 
 end
 
@@ -184,7 +185,7 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity
   have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
   have hoi : IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom := isOpenImmersion_id X
-  have hjqc : IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom := isQuasiCompact_of_isIso' (𝟙 X.1)
+  have hjqc : IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom := isQuasiCompact_of_isIso B S hS (𝟙 X.1)
   obtain ⟨R, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hqc hqs (𝟙 X) hoi
       hjqc Set.univ hcl hco
   have hWA := satisfiesWA_of_qcqs X hqc hqs

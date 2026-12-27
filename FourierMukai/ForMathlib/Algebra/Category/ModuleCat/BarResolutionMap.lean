@@ -73,6 +73,8 @@ def extendRestrictScalarsMap :
     ((restrictScalars.{u, u, u} f).map ((restrictScalars.{u, u, u} h).map g))
     ((restrictScalars.{u, u, u} f').map g) rfl).symm
 
+/-- For a commutative square of rings and an `S'`-module `Y`, the map
+$S\otimes_{S_0}Y\to S'\otimes_{S_0'}Y$ sends $s\otimes y$ to $h(s)\otimes y$. -/
 lemma extendRestrictScalarsMap_app_mk (Y : ModuleCat.{u} S') (s : S)
     (y : (restrictScalars.{u, u, u} f).obj ((restrictScalars.{u, u, u} h).obj Y)) :
     (extendRestrictScalarsMap f f' h₀ h hsq).app Y (ExtendScalars.mk f s y) =
@@ -102,6 +104,8 @@ def barResolutionObjMap (n : ℕ) :
     barResolutionObj f M n ⟶ (restrictScalars.{u, u, u} h).obj (barResolutionObj f' M' n) :=
   Adjunction.barObjMap (extendRestrictScalarsMap f f' h₀ h hsq) φ n
 
+/-- On the term $B_0(M)=M$ of the augmented bar resolution, the map induced by
+$\varphi\colon M\to M'$ is $\varphi$ itself. -/
 @[simp]
 lemma barResolutionObjMap_zero : barResolutionObjMap f f' h₀ h hsq φ 0 = φ :=
   rfl
@@ -139,6 +143,8 @@ def barResolutionMap :
     (extendRestrictScalarsAdj.{u, u, u} f) (extendRestrictScalarsAdj.{u, u, u} f')
     (extendRestrictScalarsMap_app_comp_counit f f' h₀ h hsq)
 
+/-- In degree `n` the morphism of bar resolutions induced by $\varphi\colon M\to M'$ is the induced
+map $B_{n+1}(M)\to B_{n+1}(M')$ of the terms of the augmented bar resolutions. -/
 @[simp]
 lemma barResolutionMap_f (n : ℕ) :
     (barResolutionMap f f' h₀ h hsq φ).f n = barResolutionObjMap f f' h₀ h hsq φ (n + 1) :=

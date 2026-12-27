@@ -169,7 +169,7 @@ theorem finrankCohomologyTwist_zero_le_of_shortExact (hS : S.ShortExact) [S.X₂
   set T := S.map (twistedSheafFunctor L fun _ ↦ (m : ℤ))
   have : SheafOfModules.IsCoherent T.X₂ :=
     isCoherent_twistedSheafFunctor_obj L S.X₂ fun _ ↦ (m : ℤ)
-  have h := finrank_cohomologyOverField_zero_le_of_shortExact k f
+  have h := finrank_cohomologyOverField_X₁_zero_le_of_shortExact k f
     (shortExact_map_twistedSheafFunctor L hS fun _ ↦ (m : ℤ))
   exact (finrank_twistedSheafFunctor_obj k f L S.X₁ 0 m).ge.trans
     (h.trans (finrank_twistedSheafFunctor_obj k f L S.X₂ 0 m).le)
@@ -344,8 +344,9 @@ private theorem isBigO_finrankCohomologyTwist_free (ih : TwistGrowthBound k d) [
   | zero =>
     let E : X.Modules := SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin 0))
     have : E.IsCoherent := isCoherent_free_ulift 0
-    have hE := natDimSupp_eq_zero_of_supp_eq_empty
-      (_root_.SheafOfModules.supp_eq_empty_of_isZero (isZero_free_zero X))
+    have hE := natDimSupp_eq_zero_of_supp_eq_empty (F := E)
+      (_root_.SheafOfModules.supp_eq_empty_of_isZero
+        (SheafOfModules.isZero_free_of_isEmpty (ULift.{u} (Fin 0))))
     exact (ih f L E (hE.le.trans (Nat.zero_le d)) p).trans (isBigO_natCast_pow_pow_succ d)
   | succ r hr =>
     let O : X.Modules := SheafOfModules.unit X.ringCatSheaf

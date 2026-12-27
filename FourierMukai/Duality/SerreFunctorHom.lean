@@ -83,7 +83,7 @@ theorem homEquivSheafHom_symm_comp {Q' Q : D B S hS X} (q : Q' ⟶ Q) (M : D B S
 def homEquivPushSheafHom (f : Y ⟶ X) (Q M : D B S hS Y) :
     (Q ⟶ M) ≃ (IntegralTransform.structureObj X ⟶ (push f).obj (sheafHomObj Q M)) :=
   (homEquivSheafHom Q M).trans
-    ((RelativelyQuasiPerfect.pullUnitIso f).symm.homFromEquiv.trans
+    ((smallEtaleDerivedPullbackUnitIso B S hS f).symm.homFromEquiv.trans
       ((pullPushAdj f).homEquiv (IntegralTransform.structureObj X) (sheafHomObj Q M)))
 
 /-- `homEquivPushSheafHom` is natural in `Q`. -/
@@ -93,7 +93,7 @@ theorem homEquivPushSheafHom_precomp (f : Y ⟶ X) {Q' Q : D B S hS Y} (q : Q' �
       homEquivPushSheafHom f Q M g ≫
         (push f).map (((AlgebraicSpace.sheafHom Y).map q.op).app M) := by
   refine (congrArg (fun h ↦ (pullPushAdj f).homEquiv _ _
-    ((RelativelyQuasiPerfect.pullUnitIso f).hom ≫ h))
+    ((smallEtaleDerivedPullbackUnitIso B S hS f).hom ≫ h))
     (homEquivSheafHom_precomp q M g)).trans ?_
   exact (congrArg _ (Category.assoc _ _ _).symm).trans
     ((pullPushAdj f).homEquiv_naturality_right _ _)

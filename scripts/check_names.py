@@ -2,6 +2,7 @@
 """Check, without a build, that the library's names written in full are declared.
 
     scripts/check_names.py [file ...]
+    scripts/check_names.py --clashes
     scripts/check_names.py --self-test
 
 For every tracked `.lean` file outside `StacksProject/` and `coordination/` (or the files given),
@@ -20,14 +21,25 @@ The check reads the text.  It does not see names written without their full name
 comments and strings, or names under the namespaces of Mathlib and AxiomMath, and it takes any
 name after that of a declaration for a member of it.
 
-Exit status: 0 every name is declared; 1 some are not, or git lists no Lean file; 2 usage error.
+`--clashes` looks for the declarations of the library, private ones included, whose full name is
+that of a public declaration of Mathlib or AxiomMath, in every file of the two (`LIBRARIES`) and not
+only in those the library imports: the build shows such a clash only when one file comes to import
+both declarations.  It does not see names that an attribute (`to_additive`, `reassoc`, `simps`, ...)
+or a structure makes.
+
+Exit status: 0 every name is declared, or no name clashes; 1 some are not, or some do, or there is
+no Lean file to read; 2 usage error.
 """
+import multiprocessing
+import os
 import re
 import subprocess
 import sys
 
 ROOTS = ("FourierMukai", "RelativeFM", "RelativeWeakApprox")
 TABLES = ("results/COVERAGE.md", "results/TAGS.md")
+LIBRARIES = (".lake/packages/mathlib/Mathlib", "StacksProject/StacksCore",
+             "StacksProject/StacksFrontier")
 EXTERNAL = {
     "AlgebraicGeometry.Space.IsQuasiAffineHom.comp", "AlgebraicGeometry.Space.localRingDimension",
     "Adjunction.CommShift", "Bicategory.mateEquiv", "CategoryTheory.Bicategory.Adjunction",
@@ -169,6 +181,46 @@ def undeclared(texts, paths=None):
     return result
 
 
+HEAD = re.compile(DECLARATION.pattern, re.M)
+
+
+def declared_among(text, names):
+    """`(line, full name)` for the public declarations of `text` with a full name in `names`, a
+    dictionary from the last components to the full names.  The file is parsed only when it has a
+    declaration with such a last component and contains the other components of the full name."""
+    found = set()
+    for m in HEAD.finditer(text):
+        found.update(names.get(m.group(4).rstrip(".").rsplit(".", 1)[-1], ()))
+    found = {full for full in found if all(part in text for part in full.split("."))}
+    if not found:
+        return []
+    return [(number + 1, full) for number, full, private, _ in declarations(mask_comments(text))
+            if full in found and not private]
+
+
+def _clashes_in_file(path):
+    with open(path, encoding="utf-8") as f:
+        return [(full, path, number) for number, full in declared_among(f.read(), _names)]
+
+
+def _set_names(names):
+    global _names
+    _names = names
+
+
+def clashes(texts, libraries):
+    """`(path, line, name, path in a library, line)` for the names that a library declares too."""
+    own, names = {}, {}
+    for path, text in texts.items():
+        for number, full, _, _ in declarations(mask_comments(text)):
+            own.setdefault(full, []).append((path, number + 1))
+            names.setdefault(full.rsplit(".", 1)[-1], set()).add(full)
+    with multiprocessing.Pool(initializer=_set_names, initargs=(names,)) as pool:
+        found = [c for part in pool.imap_unordered(_clashes_in_file, libraries, 200) for c in part]
+    return sorted((path, number, full, other, line)
+                  for full, other, line in found for path, number in own[full])
+
+
 FILE = re.compile(r"\.(?:lean|md|json|py|tsv|txt|toml|sh|tex)$")
 FIELD = re.compile(r"^\s+((?:" + NAME + r"\s+)*" + NAME + r")\s*(?::(?!=)|[({\[⦃])", re.UNICODE)
 
@@ -236,13 +288,31 @@ SELF_TEST_TABLES_RESULT = [("results/COVERAGE.md", 3, name) for name in
                            ("S.ext", "FourierMukai.A.gone", "isIso_gone", "C.late.x")]
 
 
+SELF_TEST_LIBRARY = """/- theorem FourierMukai.C.late in a comment -/
+namespace FourierMukai
+namespace A
+private theorem S.ext' : True := trivial
+@[simp]
+public theorem S.other : True := trivial
+end A
+theorem _root_.FourierMukai.C.late : True := trivial
+theorem late : True := trivial
+end FourierMukai
+"""
+SELF_TEST_LIBRARY_RESULT = [(8, "FourierMukai.C.late")]
+
+
 def main(argv):
     if argv[1:] == ["--self-test"]:
-        result = undeclared(SELF_TEST), undeclared_in_tables(SELF_TEST, SELF_TEST_TABLES)
-        passed = result == (SELF_TEST_RESULT, SELF_TEST_TABLES_RESULT)
+        names = {"late": {"FourierMukai.C.late"}, "ext'": {"FourierMukai.A.S.ext'"},
+                 "other": {"FourierMukai.S.other"}}
+        result = (undeclared(SELF_TEST), undeclared_in_tables(SELF_TEST, SELF_TEST_TABLES),
+                  declared_among(SELF_TEST_LIBRARY, names))
+        passed = result == (SELF_TEST_RESULT, SELF_TEST_TABLES_RESULT, SELF_TEST_LIBRARY_RESULT)
         print("check_names: self-test " + ("passed" if passed else f"failed: {result}"))
         return 0 if passed else 1
-    if any(a.startswith("-") for a in argv[1:]):
+    clash = argv[1:] == ["--clashes"]
+    if any(a.startswith("-") for a in argv[1:]) and not clash:
         print(__doc__)
         return 2
     paths = subprocess.run(["git", "ls-files", "*.lean", ":!StacksProject", ":!coordination"],
@@ -250,7 +320,7 @@ def main(argv):
     if not paths:
         print("check_names: git lists no Lean file")
         return 1
-    unknown = sorted(set(argv[1:]) - set(paths))
+    unknown = [] if clash else sorted(set(argv[1:]) - set(paths))
     if unknown:
         print("check_names: not a tracked Lean file: " + " ".join(unknown))
         return 2
@@ -258,6 +328,19 @@ def main(argv):
     for path in paths:
         with open(path, encoding="utf-8") as f:
             texts[path] = f.read()
+    if clash:
+        libraries = {top: [os.path.join(folder, name) for folder, _, files in os.walk(top)
+                           for name in files if name.endswith(".lean")] for top in LIBRARIES}
+        empty = [top for top in LIBRARIES if not libraries[top]]
+        if empty:
+            print("check_names: no Lean file in " + " ".join(empty))
+            return 1
+        found = clashes(texts, sorted(sum(libraries.values(), [])))
+        for path, number, name, other, line in found:
+            print(f"{path}:{number}: {name} is declared in {other}:{line} too")
+        print(f"check_names: {len(found)} name(s) of Mathlib or AxiomMath declared again, "
+              f"{sum(map(len, libraries.values()))} files of the two")
+        return 1 if found else 0
     result = undeclared(texts, argv[1:])
     for path, number, name, elsewhere in result:
         print(f"{path}:{number}: {name} is "

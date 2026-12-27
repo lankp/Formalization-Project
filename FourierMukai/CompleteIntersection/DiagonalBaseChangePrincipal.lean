@@ -173,6 +173,8 @@ def quotientXSqDiff (k : Type u) [Field k] :
       (k[X] ⧸ Ideal.span {(Polynomial.X : k[X]) ^ 2}) :=
   quotientXSqRoot k ⊗ₜ[k] 1 - 1 ⊗ₜ[k] quotientXSqRoot k
 
+/-- For the surjection `k[t] → k[t] / (t²)`, the homomorphism of tensor squares sends the element
+`t ⊗ 1 - 1 ⊗ t` to the element `quotientXSqDiff k`. -/
 lemma extensionTensorMap_quotientXSqExtension (k : Type u) [Field k] :
     extensionTensorMap (quotientXSqExtension k)
       ((Polynomial.X : k[X]) ⊗ₜ[k] (1 : k[X]) - (1 : k[X]) ⊗ₜ[k] (Polynomial.X : k[X])) =

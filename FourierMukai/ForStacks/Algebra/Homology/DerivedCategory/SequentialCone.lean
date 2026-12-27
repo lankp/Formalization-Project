@@ -65,11 +65,17 @@ theorem distinguished_of_iso_mappingCone {Y : DerivedCategory A} {θ : Q.obj X�
 
 variable {φ₁}
 
+/-- For a square of complexes with sides `φ₁`, `φ₂`, `a`, `b` commuting up to a homotopy, the
+induced morphism of cones restricts to `b` along the inclusions `Y₁ ⟶ cone(φ₁)` and `Y₂ ⟶ cone(φ₂)`,
+in the derived category. -/
 theorem Q_map_inr_comp_mapOfHomotopy (H : Homotopy (φ₁ ≫ b) (a ≫ φ₂)) :
     Q.map (mappingCone.inr φ₁) ≫ Q.map (mappingCone.mapOfHomotopy H) =
       Q.map b ≫ Q.map (mappingCone.inr φ₂) := by
   rw [← Functor.map_comp, ← Functor.map_comp, mappingCone.triangleMapOfHomotopy_comm₂]
 
+/-- For a square of complexes with sides `φ₁`, `φ₂`, `a`, `b` commuting up to a homotopy, the
+induced morphism of cones is compatible with the third morphisms `cone(φ₁) ⟶ X₁[1]` and
+`cone(φ₂) ⟶ X₂[1]` of the triangles and with `a[1]`, in the derived category. -/
 theorem mappingConeδ_comp_shift_map (H : Homotopy (φ₁ ≫ b) (a ≫ φ₂)) :
     mappingConeδ φ₁ ≫ (Q.map a)⟦(1 : ℤ)⟧' =
       Q.map (mappingCone.mapOfHomotopy H) ≫ mappingConeδ φ₂ := by
@@ -133,6 +139,8 @@ noncomputable def isoKInjectiveResolution :
 
 omit [HasColimitsOfShape ℕ A] [HasExactColimitsOfShape ℕ A] in
 variable (L) in
+/-- The isomorphism `Q(L) ≅ Q(R L)` is the image in the derived category of the K-injective
+resolution `L ⟶ R L`. -/
 theorem isoKInjectiveResolution_hom :
     (isoKInjectiveResolution L).hom = Q.map ((kInjectiveResolutionInclusion A).app L) :=
   rfl

@@ -20,6 +20,10 @@ Setup 4.4 of [LP26] (`GluingSetup`) holds for the trivial recollement
 
 The instances of Theorem 1.1 of [LP26] at trivial recollements, among them `0 → D(A) → D(A)` for a
 commutative ring `A`, are in `FourierMukaiExamples/WeakApproximability/Recollement.lean`.
+
+## References
+
+* [LP26, Setups 4.1 and 4.4]
 -/
 
 @[expose] public section

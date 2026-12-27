@@ -113,12 +113,17 @@ def biprodCounit (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) : bG.pt ⋙ b
   Functor.whiskerLeft bG.pt bF.fst ≫ Functor.whiskerRight bG.fst F₁ ≫ adj₁.counit +
     Functor.whiskerLeft bG.pt bF.snd ≫ Functor.whiskerRight bG.snd F₂ ≫ adj₂.counit
 
+/-- The unit of the direct sum of two adjunctions `F₁ ⊣ G₁` and `F₂ ⊣ G₂` at `X`: the sum over `i`
+of the unit `X ⟶ Gᵢ (Fᵢ X)` followed by the inclusions of `Fᵢ` in the sum of `F₁` and `F₂` and of
+`Gᵢ` in the sum of `G₁` and `G₂`. -/
 theorem biprodUnit_app (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (X : C) :
     (biprodUnit bF bG adj₁ adj₂).app X =
       adj₁.unit.app X ≫ G₁.map (bF.inl.app X) ≫ bG.inl.app (bF.pt.obj X) +
         adj₂.unit.app X ≫ G₂.map (bF.inr.app X) ≫ bG.inr.app (bF.pt.obj X) :=
   rfl
 
+/-- The counit of the direct sum of two adjunctions `F₁ ⊣ G₁` and `F₂ ⊣ G₂` at `Y`: the sum over `i`
+of the projections onto `Fᵢ` and onto `Gᵢ` followed by the counit `Fᵢ (Gᵢ Y) ⟶ Y`. -/
 theorem biprodCounit_app (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (Y : D) :
     (biprodCounit bF bG adj₁ adj₂).app Y =
       bF.fst.app (bG.pt.obj Y) ≫ F₁.map (bG.fst.app Y) ≫ adj₁.counit.app Y +

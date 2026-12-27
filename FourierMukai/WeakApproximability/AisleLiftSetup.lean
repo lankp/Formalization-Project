@@ -49,6 +49,10 @@ The definitions of this subject that the statements of [LP26] use are in
   coproducts.
 * `FourierMukai.WeakApproximability.GluingSetup.P_extensions`: `P` is closed under extensions along
   distinguished triangles.
+
+## References
+
+* [LP26, Lemma 4.3, Setup 4.4]
 -/
 
 @[expose] public section

@@ -67,7 +67,8 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonV
       (_ : IsFinitePresentation B S hS
         (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶ _).hom),
       ∀ E, IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
-        (isNoetherian_of_isProper' _ hN hf).1 (isNoetherian_of_isProper' _ hN hf).2.1
+        (isNoetherianSpace_of_isProperHom _ hN hf).1
+        (isNoetherianSpace_of_isProperHom _ hN hf).2.1
         hN.2.1 hN.1 hN.2.1 (torIndependent_of_isFlat_left _ _ hfl)).app E) := by
   have hN := isNoetherianSpace_baseSpace B S hS
   have hq := (isNoethSepFpHom_id hN).isQcqsHom

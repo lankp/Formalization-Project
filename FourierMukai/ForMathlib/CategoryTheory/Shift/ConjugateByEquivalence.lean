@@ -48,11 +48,16 @@ def conjShift (n : ℤ) (ζ : 𝟭 C ⟶ shiftFunctor C n) : 𝟭 D ⟶ shiftFun
       (Functor.associator _ _ _).inv ≫ Functor.whiskerRight E.counitIso.hom (shiftFunctor D n) ≫
         (Functor.leftUnitor _).hom
 
+/-- The conjugate under an equivalence `E` of a transformation `ζ : 𝟭 ⟶ [n]` at an object `Y`: the
+composite `Y ≅ E (E⁻¹ Y) ⟶ E ((E⁻¹ Y)⟦n⟧) ≅ (E (E⁻¹ Y))⟦n⟧ ≅ Y⟦n⟧`, whose second morphism is the
+image under `E` of the component of `ζ` at `E⁻¹ Y`. -/
 theorem conjShift_app (n : ℤ) (ζ : 𝟭 C ⟶ shiftFunctor C n) (Y : D) :
     (E.conjShift n ζ).app Y = E.counitIso.inv.app Y ≫ E.functor.map (ζ.app (E.inverse.obj Y)) ≫
       (E.functor.commShiftIso n).hom.app (E.inverse.obj Y) ≫ (E.counitIso.hom.app Y)⟦n⟧' := by
   simp [conjShift]
 
+/-- For an equivalence `E` that commutes with the shifts, a transformation `𝟭 ⟶ [n]` is determined
+by its conjugate under `E`. -/
 theorem conjShift_injective (n : ℤ) : Function.Injective (E.conjShift n) := by
   intro ζ ζ' h
   have key (Y : D) : ζ.app (E.inverse.obj Y) = ζ'.app (E.inverse.obj Y) := by

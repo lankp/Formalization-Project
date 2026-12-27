@@ -143,7 +143,7 @@ theorem Dqc_structureObj : Dqc X (structureObj X) := by
       ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
       (SheafOfModules.isQuasicoherentOnSite_unit _)
   · exact SheafOfModules.IsQuasicoherentOnSite.of_isZero
-      (DerivedCategory.isZero_homology_singleFunctor_obj _ (Ne.symm hi))
+      (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ (Ne.symm hi))
 
 /-- `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance for `QcohDerived`). -/
 theorem Dqc_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X} (e : E ≅ E')
@@ -213,6 +213,8 @@ def projNatRight (E : D B S hS X) :
   app K := smallEtaleProjectionFormulaMap B S hS f E K
   naturality _ _ k := smallEtaleProjectionFormulaMap_naturality_right f E k
 
+/-- The transformation `projNatRight f E` at `K` is the map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` of the
+projection formula. -/
 @[simp] lemma projNatRight_app (E : D B S hS X) (K : D B S hS Y) :
     (projNatRight f E).app K = smallEtaleProjectionFormulaMap B S hS f E K := rfl
 
@@ -236,15 +238,21 @@ section Triple
 -- `FourierMukaiSpaces`: two instance paths inside `D(…)` make the kernel unfold derived categories.
 variable {S' Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (f₃ : Y₃ ⟶ S')
 
+/-- The two composites from the triple fibre product `(Y₁ ×_S Y₂) ×_{Y₂} (Y₂ ×_S Y₃)` to `S`,
+through `Y₁` and through `Y₃`, agree. -/
 lemma triple_w :
     (p₁₂ f₁ f₂ f₃ ≫ pullback.fst f₁ f₂) ≫ f₁ = (p₂₃ f₁ f₂ f₃ ≫ pullback.snd f₂ f₃) ≫ f₃ := by
   simp only [Category.assoc, pullback.condition]
   rw [← Category.assoc, pullback.condition, Category.assoc, pullback.condition]
 
+/-- The projection `p₁₃` of the triple fibre product to `Y₁ ×_S Y₃`, followed by the projection to
+`Y₁`, is `p₁₂` followed by the projection to `Y₁`. -/
 @[reassoc] lemma p₁₃_fst :
     p₁₃ f₁ f₂ f₃ ≫ pullback.fst f₁ f₃ = p₁₂ f₁ f₂ f₃ ≫ pullback.fst f₁ f₂ :=
   pullback.lift_fst _ _ _
 
+/-- The projection `p₁₃` of the triple fibre product to `Y₁ ×_S Y₃`, followed by the projection to
+`Y₃`, is `p₂₃` followed by the projection to `Y₃`. -/
 @[reassoc] lemma p₁₃_snd :
     p₁₃ f₁ f₂ f₃ ≫ pullback.snd f₁ f₃ = p₂₃ f₁ f₂ f₃ ≫ pullback.snd f₂ f₃ :=
   pullback.lift_snd _ _ _

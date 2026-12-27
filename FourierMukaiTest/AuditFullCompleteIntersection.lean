@@ -35,7 +35,6 @@ It needs the full AxiomMath build.
 #print axioms
     Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_derivedHomologyComparison_app_of_distinguished
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/EdgeMorphism.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.instPreservesFiniteLimitsGlobalSections
 #print axioms AlgebraicGeometry.nonempty_iso_page_two_hypercohomologySpectralSequence
 #print axioms AlgebraicGeometry.homologyRightDerivedGlobalSectionsEdge
 #print axioms AlgebraicGeometry.isZero_homology_rightDerivedGlobalSections_of_isLE
@@ -55,7 +54,6 @@ It needs the full AxiomMath build.
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/PushforwardResidueField.lean`):
 #print axioms AlgebraicGeometry.nonempty_iso_rightDerived_zero_pushforward_tilde
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedGlobalSectionsToSpecGamma.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.instAdditiveGlobalSections
 #print axioms AlgebraicGeometry.globalSectionsIsoGlobalSectionsOverToSpecΓ
 #print axioms AlgebraicGeometry.rightDerivedGlobalSectionsIsoDerivedGlobalSectionsOver
 #print axioms AlgebraicGeometry.canonicalTruncationRΓIsoDerivedGlobalSectionsOver
@@ -687,20 +685,20 @@ It needs the full AxiomMath build.
 #print axioms SheafOfModules.GradedAlgebra.doubleDegrees_mulOfEq_inv
 #print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso_one
 -- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/HalveGradedModule.lean`):
-#print axioms SheafOfModules.GradedModule.smulOfEq
-#print axioms SheafOfModules.GradedModule.smulOfEq_heq
-#print axioms SheafOfModules.GradedModule.smulOfEq_smul_left
-#print axioms SheafOfModules.GradedModule.smulOfEq_smul_right
-#print axioms SheafOfModules.GradedModule.map_smulOfEq
-#print axioms SheafOfModules.GradedModule.smulOfEq_assoc
-#print axioms SheafOfModules.GradedModule.smulOfEq_one
-#print axioms SheafOfModules.GradedModule.smulSection_eq_smulOfEq
-#print axioms SheafOfModules.GradedModule.smulOfEq_castHom
+#print axioms SheafOfModules.GradedModule.smulOfAddEq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_heq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_smul_left
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_smul_right
+#print axioms SheafOfModules.GradedModule.map_smulOfAddEq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_assoc
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_one
+#print axioms SheafOfModules.GradedModule.smulSection_eq_smulOfAddEq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_castHom
 #print axioms SheafOfModules.GradedModule.halveSMul
 #print axioms SheafOfModules.GradedModule.halveSMul_apply
 #print axioms SheafOfModules.GradedModule.halve
 #print axioms SheafOfModules.GradedModule.halvePieceIso
-#print axioms SheafOfModules.GradedModule.halve_smulOfEq
+#print axioms SheafOfModules.GradedModule.halve_smulOfAddEq
 #print axioms SheafOfModules.GradedModule.isFiniteType_halve
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/GradedModuleOfAffineOpens.lean`):
 #print axioms SheafOfModules.resSection_inf_affineOpens

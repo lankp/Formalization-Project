@@ -128,7 +128,7 @@ theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (AlgebraicSp
     X).FullSubcategory) :
     IsIso ((rho D hXN hYN).app E) := by
   have hF := D.facts hXN hYN
-  have hp₂ := pQcqs D.c₂ hXN.1 hXN.2.1
+  have hp₂ := D.c₂.isQcqsHom_p hXN.1 hXN.2.1
   have hp₃ : IsQcqsHom D.c₃.p := isQcqsHom_of_qcqs _ hF.2.2.1.1 hF.2.2.1.2.1 hF.2.1.2.1
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)

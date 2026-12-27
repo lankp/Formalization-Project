@@ -1,36 +1,35 @@
 # Verification run
 
-Every check passed.  `scripts/verify_all.sh --full --pieces` wrote this page, except the row "third tier" and the
-section "Third tier of the comparator": these come from the records of the joint run.  How each check works is in
-[`VERIFICATION.md`](VERIFICATION.md).
+Written by `scripts/verify_all.sh --full`; do not edit by hand.
+Procedure: [`VERIFICATION.md`](VERIFICATION.md), "End-to-end run".
 
-Commit `a97762d940d2de6ed1b03e4bff2567bea8c6a204`, 2026-12-26T17:54:11Z.
+Commit `296582b99676c544990972602a89ffa7855c6f1a`, 2026-12-27T07:40:01Z.
 
 | step | check | result | counts |
 |---|---|---|---|
-| 1 | build | PASS | lake build: exit 0, 4356 jobs; lake build FourierMukaiSpaces: exit 0, 16255 jobs; lake build FourierMukaiFull FourierMukaiExamples: exit 0, 36090 jobs |
-| 2 | errors | PASS | 0 error line(s) in 20 log(s) |
-| 2 | gates | PASS | check_gates: 0 new finding(s), 0 count(s) below the baseline, 0 finding(s) in all; runLinter: pass; lint_tiers: pass (5419 + 3524 + 17049 + 660 declarations); lint_style: pass |
-| 2 | names | PASS | check_names: self-test passed; check_names: 0 name(s) not declared, 1654 files, 2 tables |
-| 3 | axioms | PASS | audit-Audit: 816 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditExamples: 319 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFull: 1228 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullCoherent: 104 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullCompleteIntersection: 690 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullCounterexamples: 147 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullDerivedEquivalence: 65 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullDuality: 111 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullExamples: 94 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullInvariants: 32 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullLocalAlgebra: 651 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullSingularity: 66 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditSpaces: 522 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheck: 11 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckFull: 430 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckSpaces: 11 declarations, 0 outside the three axioms, 0 sorryAx |
+| 1 | build | PASS | lake build: exit 0, 4360 jobs; lake build FourierMukaiSpaces: exit 0, 16259 jobs; lake build FourierMukaiFull FourierMukaiExamples: exit 0, 36303 jobs |
+| 2 | errors | PASS | 0 error line(s) in 21 log(s) |
+| 2 | gates | PASS | check_gates: 0 new finding(s), 0 count(s) below the baseline, 0 finding(s) in all; runLinter: pass; lint_tiers: pass (5455 + 3543 + 17397 + 680 declarations); lint_style: pass |
+| 2 | names | PASS | check_names: self-test passed; check_names: 0 name(s) not declared, 1682 files, 2 tables; check_names: 0 name(s) of Mathlib or AxiomMath declared again, 72858 files of the two |
+| 3 | axioms | PASS | audit-Audit: 833 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditExamples: 319 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFull: 1213 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullCoherent: 104 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullCompleteIntersection: 688 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullCounterexamples: 147 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullDerivedEquivalence: 65 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullDirectImage: 158 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullDuality: 111 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullExamples: 94 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullInvariants: 32 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullLocalAlgebra: 650 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFullSingularity: 66 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditSpaces: 535 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheck: 11 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckFull: 430 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckSpaces: 11 declarations, 0 outside the three axioms, 0 sorryAx |
 | 3 | tests | PASS | LocalCompleteIntersection.lean: compiled |
-| 3 | sources | PASS | verify_sources self-test: ok; scan: 0 finding(s) in 1639 Lean files |
+| 3 | sources | PASS | verify_sources self-test: ok; scan: 0 finding(s) in 1666 Lean files |
 | 4 | statements | PASS | default: identical; --spaces: identical; --full: identical |
 | 4 | comparator | PASS | lake build Preprints FourierMukaiComparator: 0 error line(s); lake build PreprintsSpaces FourierMukaiComparatorSpaces: 0 error line(s); lake build PreprintsFull FourierMukaiComparatorFull: 0 error line(s); comparator/GL26.json: accepted; comparator/LP26.json: accepted; comparator/Lan26k.json: accepted; comparator/Spaces/GL26.json: accepted; comparator/Spaces/GL26b.json: accepted; comparator/Spaces/LP26.json: accepted; comparator/Spaces/Lan26k.json: accepted; comparator/Spaces/Lan26l.json: accepted |
-| 4 | third tier | PASS | check_challenge_terms: 314 statements, 0 differ; joint run: 40 pieces, 323980 constants, all accepted; each of the six preprints compared with its own modules alone: accepted |
+| 4 | third tier | PASS | check_challenge_terms: no difference; comparator/Full/GL26.json: accepted in pieces, 1 pieces; 267532 constants not checked again, but accepted with all they use in 1 earlier record(s): 267532 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/GL26b.json: accepted in pieces, 1 pieces; 267073 constants not checked again, but accepted with all they use in 1 earlier record(s): 267073 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/LP26.json: accepted in pieces, 1 pieces; 144593 constants not checked again, but accepted with all they use in 1 earlier record(s): 144593 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26g.json: accepted in pieces, 1 pieces; 261432 constants not checked again, but accepted with all they use in 1 earlier record(s): 261432 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26k.json: accepted in pieces, 1 pieces; 288754 constants not checked again, but accepted with all they use in 1 earlier record(s): 288754 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26l.json: accepted in pieces, 1 pieces; 252494 constants not checked again, but accepted with all they use in 1 earlier record(s): 252494 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26m.json: accepted in pieces, 1 pieces; 161008 constants not checked again, but accepted with all they use in 1 earlier record(s): 161008 in Lan26m.json (solution export df623a7ca5ce727c, commit 578c5a5562d32879f69b9f2a16f8cb3ea4312f47) |
 | 4 | pieces | PASS | self-test of `gather` passed |
 | 4 | vocabulary | PASS | check_preprints self-test: ok; check_preprints: 0 problem(s) |
-| 4 | pages | PASS | check_main_theorems self-test: OK (23 planted defects); check_main_theorems: 0 problem(s) on 6 page(s) |
-| 4 | quotes | PASS | check_quotes --self-test: 12/12 cases pass; check_quotes: 1124 quotations compared, 0 difference(s); 134 of sources without TeX here not compared |
-| 5 | tags | PASS | tags --self-test: 17/17 cases pass; 941 tag(s) from FourierMukai, FourierMukaiSpaces, FourierMukaiFull; 50 source(s), 392 numbered result(s) in 7 TeX source(s); 0 unknown key, 0 bad label, 0 duplicate, 0 untagged, 0 unlabelled, 0 open |
-| 5 | inputs | PASS | inputs: 0 propositions in 1488 modules, 0 proved, 0 open, 0 unaccounted |
-| 5 | docs | PASS | check_docs self-test: ok; check_docs: 0 problem(s) in 219 Markdown files |
+| 4 | pages | PASS | check_main_theorems self-test: OK (30 planted defects, 5 correct states); check_main_theorems: 0 problem(s) on 7 page(s); 2 open result(s) need no page |
+| 4 | quotes | PASS | check_quotes --self-test: 12/12 cases pass; check_quotes: 1255 quotations compared, 0 difference(s); 134 of sources without TeX here not compared |
+| 5 | tags | PASS | tags --self-test: 17/17 cases pass; 1014 tag(s) from FourierMukai, FourierMukaiSpaces, FourierMukaiFull; 51 source(s), 588 numbered result(s) in 8 TeX source(s); 0 unknown key, 0 bad label, 0 duplicate, 0 untagged, 0 unlabelled, 134 open |
+| 5 | inputs | PASS | inputs: 0 propositions in 1512 modules, 0 proved, 0 open, 0 unaccounted |
+| 5 | docs | PASS | check_docs self-test: ok; check_docs: 0 problem(s) in 220 Markdown files |
 
 ## Versions
 
 ```
-commit a97762d940d2de6ed1b03e4bff2567bea8c6a204 (tracked files modified: 0)
-date 2026-12-26T17:54:11Z
+commit 296582b99676c544990972602a89ffa7855c6f1a (tracked files modified: 0)
+date 2026-12-27T07:40:01Z
 lean-toolchain leanprover/lean4:v4.35.0
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
@@ -48,44 +47,40 @@ Stacks path StacksProject
 
 ## Third tier of the comparator
 
-The third tiers of the six preprints rest mostly on the same constants, so they were checked together, in pieces.
-The result: the kernel accepts the proof of each of the 314 statements, with no axiom beyond the three
-standard ones.  The run used the same Lean and the same Lean files as the commit above.
+Written by `scripts/comparator_pieces.py recorded` from the records of the checks in pieces: this run has built
+the statements and the solutions of the third tier, and has read the verdicts.  What a verdict in pieces says is in
+[`VERIFICATION.md`](VERIFICATION.md), "Comparator".
 
-| statements | pieces | constants | kernel time | most memory | export |
-|---|---|---|---|---|---|
-| 314 | 40, all accepted | 323 980 | 11.4 h | 11.2 GB | `494788c30ed24c9d` |
+| preprint | statements | verdict |
+|---|---|---|
+| [GL26] | 171 | accepted in pieces, 1 pieces; 267532 constants not checked again, but accepted with all they use in 1 earlier record(s): 267532 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39) |
+| [GL26b] | 20 | accepted in pieces, 1 pieces; 267073 constants not checked again, but accepted with all they use in 1 earlier record(s): 267073 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39) |
+| [LP26] | 8 | accepted in pieces, 1 pieces; 144593 constants not checked again, but accepted with all they use in 1 earlier record(s): 144593 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39) |
+| [Lan26g] | 50 | accepted in pieces, 1 pieces; 261432 constants not checked again, but accepted with all they use in 1 earlier record(s): 261432 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39) |
+| [Lan26k] | 50 | accepted in pieces, 1 pieces; 288754 constants not checked again, but accepted with all they use in 1 earlier record(s): 288754 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39) |
+| [Lan26l] | 15 | accepted in pieces, 1 pieces; 252494 constants not checked again, but accepted with all they use in 1 earlier record(s): 252494 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39) |
+| [Lan26m] | 63 | accepted in pieces, 1 pieces; 161008 constants not checked again, but accepted with all they use in 1 earlier record(s): 161008 in Lan26m.json (solution export df623a7ca5ce727c, commit 578c5a5562d32879f69b9f2a16f8cb3ea4312f47) |
 
-* Constants: everything the statements and their proofs rest on.  An inductive type with its constructors and
-  recursors counts once.
-* Kernel time: the time of `leanchecker` by the clock, summed over the pieces.  Some ran side by side, so it includes
-  waiting.
-* Most memory: the largest peak of one piece, with swap, in units of 2^30 bytes.
-* Export: the first 16 digits of the SHA-256 hash of the file from which the pieces were cut.
-
-One definition, `AlgebraicGeometry.RingedSite.sheafHomComplex`, stands in one piece with its type only; another piece
-accepts it with its body.
-
-**Each preprint alone.**  The constants of each preprint, exported from its own modules, were then compared with
-the joint export.  Those that are missing there or differ were checked again from the preprint's own export; those
-that differ do so only in the proof.
-
-| preprint | statements | constants compared | missing | different proof | checked again | verdict |
+| record | statements | pieces | constants | kernel | most memory | export of the solution |
 |---|---|---|---|---|---|---|
-| [GL26] | 171 | 274 059 | 0 | 1 | 1 | accepted |
-| [GL26b] | 20 | 273 438 | 8 | 4 | 12 | accepted |
-| [LP26] | 8 | 148 719 | 1 | 3 | 4 | accepted |
-| [Lan26g] | 50 | 267 679 | 0 | 2 | 2 | accepted |
-| [Lan26k] | 50 | 295 646 | 1 | 3 | 4 | accepted |
-| [Lan26l] | 15 | 258 892 | 9 | 5 | 14 | accepted |
+| [GL26] | 171 | 1 | 268 568 | 459 s | 3.2 GB | `1b401e24957749fc` |
+| [GL26b] | 20 | 1 | 267 942 | 724 s | 3.2 GB | `926815a449425b1e` |
+| [LP26] | 8 | 1 | 144 679 | 80 s | 1.5 GB | `d9b8cbbe9113f6ac` |
+| [Lan26g] | 50 | 1 | 262 275 | 529 s | 3.3 GB | `7d8aa4a0eee3110d` |
+| [Lan26k] | 50 | 1 | 289 898 | 1063 s | 3.5 GB | `666e2aa6f278fbb6` |
+| [Lan26l] | 15 | 1 | 253 480 | 700 s | 3.3 GB | `353366dbd80e983f` |
+| [Lan26m] | 63 | 1 | 161 033 | 123 s | 1.5 GB | `683c85c81b739369` |
 
-What a check in pieces trusts beyond one run of the comparator is in [`VERIFICATION.md`](VERIFICATION.md),
-"In pieces".
+* constants: the entries of the export of the solution, that is, everything on which the statements and their
+  proofs rest; an inductive type with its constructors and recursors is one entry;
+* kernel: the time of `leanchecker` by the clock, summed over the accepted pieces;
+* most memory: the largest peak of one piece with its swap, in units of 2^30 bytes;
+* export: the first 16 digits of the SHA-256 hash of the solution's export, from which the pieces were cut.
 
 ## Open inputs and statements
 
 ```
 ## open: 0
 ## unaccounted: 0
-inputs: 0 propositions in 1488 modules, 0 proved, 0 open, 0 unaccounted
+inputs: 0 propositions in 1512 modules, 0 proved, 0 open, 0 unaccounted
 ```

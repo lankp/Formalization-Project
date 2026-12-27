@@ -56,6 +56,8 @@ noncomputable def reduceMap {i j : ℕ} (φ : U i →ₗ[Q] U j) :
       rw [← Submodule.map_le_iff_le_comap, Submodule.map_smul'']
       exact Submodule.smul_mono le_rfl le_top))
 
+/-- The map $U_i/fU_i\to U_j/fU_j$ induced by a linear map $\varphi\colon U_i\to U_j$ sends the
+class of `x` to the class of $\varphi(x)$. -/
 @[simp]
 theorem reduceMap_mk {i j : ℕ} (φ : U i →ₗ[Q] U j) (x : U i) :
     reduceMap f φ (Submodule.Quotient.mk x) = Submodule.Quotient.mk (φ x) := rfl

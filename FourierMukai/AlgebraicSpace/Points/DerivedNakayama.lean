@@ -47,6 +47,11 @@ Over a local Noetherian `R` with maximal ideal `𝔪 = (a₁, …, aᵣ)` and `M
    triangle `C --aᵢ--> C ⟶ C' ⟶` with `C' = 0`, multiplication by `aᵢ ∈ 𝔪` is surjective on each
    finitely generated `Hʲ(C)` (finite generation propagates through cones over a Noetherian ring),
    so `Hʲ(C) = 0` by Nakayama; descend the list.
+
+## References
+
+* [GL26, Lemma 2.9]
+* [ILN15, Lemma A.1]
 -/
 
 @[expose] public noncomputable section
@@ -68,6 +73,8 @@ open DerivedCategory (isZero_iff_forall_isZero_homology)
 def FGHomology (X : DerivedCategory (ModuleCat.{u} R)) : Prop :=
   ∀ i : ℤ, Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj X)
 
+/-- If every cohomology module of `X ∈ D(R)` is finitely generated and `Y ≅ X`, then every
+cohomology module of `Y` is finitely generated. -/
 theorem FGHomology.of_iso {X Y : DerivedCategory (ModuleCat.{u} R)} (e : X ≅ Y)
     (h : FGHomology X) (i : ℤ) :
     Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj Y) :=

@@ -38,6 +38,8 @@ def liftNatTrans (τ : Q ⋙ F ⟶ Q ⋙ G) : F ⟶ G :=
   Localization.liftNatTrans Q (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) (Q ⋙ F) (Q ⋙ G)
     F G τ
 
+/-- At a complex `K`, the transformation of functors on `D(C)` induced by `τ` is the component of
+`τ` at `K`. -/
 @[simp]
 lemma liftNatTrans_app_Q (τ : Q ⋙ F ⟶ Q ⋙ G) (K : CochainComplex C ℤ) :
     (liftNatTrans τ).app (Q.obj K) = τ.app K := by
@@ -45,6 +47,8 @@ lemma liftNatTrans_app_Q (τ : Q ⋙ F ⟶ Q ⋙ G) (K : CochainComplex C ℤ) :
     (Q ⋙ F) (Q ⋙ G) F G τ K).trans ?_
   simp
 
+/-- The restriction to complexes of the transformation of functors on `D(C)` induced by `τ` is
+`τ`. -/
 lemma whiskerLeft_liftNatTrans (τ : Q ⋙ F ⟶ Q ⋙ G) :
     Functor.whiskerLeft Q (liftNatTrans τ) = τ :=
   NatTrans.ext (funext fun K ↦ liftNatTrans_app_Q τ K)

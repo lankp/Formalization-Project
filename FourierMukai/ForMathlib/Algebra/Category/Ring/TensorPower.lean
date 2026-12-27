@@ -54,6 +54,8 @@ variable (k A : Type u) [CommRing k] [CommRing A] [Algebra k A] (n : ℕ)
 def tail : ⨂[k]^n A →ₐ[k] ⨂[k]^(n + 1) A :=
   (consAlgEquiv k A n).toAlgHom.comp Algebra.TensorProduct.includeRight
 
+/-- The homomorphism $A^{\otimes_k n} \to A^{\otimes_k (n + 1)}$ sends $w$ to the element that
+corresponds to $1 \otimes w$ under $A \otimes_k A^{\otimes_k n} \cong A^{\otimes_k (n + 1)}$. -/
 lemma tail_apply (w : ⨂[k]^n A) : tail k A n w = consAlgEquiv k A n (1 ⊗ₜ[k] w) :=
   rfl
 
@@ -100,6 +102,9 @@ $(A \otimes_k A^{\otimes_k n}) \otimes_k A \cong A^{\otimes_k (n + 2)}$, as `k`-
 def outerAlgEquiv : (A ⊗[k] ⨂[k]^n A) ⊗[k] A ≃ₐ[k] ⨂[k]^(n + 2) A :=
   (Algebra.TensorProduct.congr (consAlgEquiv k A n) .refl).trans (snocAlgEquiv k A (n + 1))
 
+/-- The isomorphism $(A \otimes_k A^{\otimes_k n}) \otimes_k A \cong A^{\otimes_k (n + 2)}$ sends
+$(a \otimes (v_1 \otimes \dots \otimes v_n)) \otimes b$ to
+$a \otimes v_1 \otimes \dots \otimes v_n \otimes b$. -/
 @[simp]
 lemma outerAlgEquiv_tmul_tprod_tmul (a b : A) (v : Fin n → A) :
     outerAlgEquiv k A n ((a ⊗ₜ[k] PiTensorProduct.tprod k v) ⊗ₜ[k] b) =
@@ -115,6 +120,8 @@ variable (B C W : Type u) [CommRing B] [CommRing C] [CommRing W]
 def outerInclusion : B ⊗[k] C →ₐ[k] (B ⊗[k] W) ⊗[k] C :=
   Algebra.TensorProduct.map Algebra.TensorProduct.includeLeft (AlgHom.id k C)
 
+/-- The homomorphism $B \otimes_k C \to (B \otimes_k W) \otimes_k C$ given by the two outer factors
+sends $b \otimes c$ to $(b \otimes 1) \otimes c$. -/
 @[simp]
 lemma outerInclusion_tmul (b : B) (c : C) :
     outerInclusion k B C W (b ⊗ₜ[k] c) = (b ⊗ₜ[k] 1) ⊗ₜ[k] c :=
@@ -127,11 +134,16 @@ def rightCommAlgEquiv : (B ⊗[k] C) ⊗[k] W ≃ₐ[k] (B ⊗[k] W) ⊗[k] C :=
     (TensorProduct.rightComm k B C W) (fun _ _ _ _ _ _ ↦ by simp)
     (by simp [Algebra.TensorProduct.one_def])
 
+/-- The isomorphism $(B \otimes_k C) \otimes_k W \cong (B \otimes_k W) \otimes_k C$ sends
+$(b \otimes c) \otimes w$ to $(b \otimes w) \otimes c$. -/
 @[simp]
 lemma rightCommAlgEquiv_tmul (b : B) (c : C) (w : W) :
     rightCommAlgEquiv k B C W ((b ⊗ₜ[k] c) ⊗ₜ[k] w) = (b ⊗ₜ[k] w) ⊗ₜ[k] c :=
   TensorProduct.rightComm_tmul ..
 
+/-- The isomorphism $(B \otimes_k C) \otimes_k W \cong (B \otimes_k W) \otimes_k C$ restricts, along
+$x \mapsto x \otimes 1$, to the homomorphism $B \otimes_k C \to (B \otimes_k W) \otimes_k C$ given
+by the two outer factors. -/
 lemma rightCommAlgEquiv_tmul_one (x : B ⊗[k] C) :
     rightCommAlgEquiv k B C W (x ⊗ₜ[k] 1) = outerInclusion k B C W x := by
   induction x using TensorProduct.inductionOn with
@@ -190,6 +202,10 @@ def mapOuter : ⨂[k]^(n + 2) A →ₐ[k] (B ⊗[k] ⨂[k]^n A) ⊗[k] C :=
   (Algebra.TensorProduct.map (Algebra.TensorProduct.map φ (AlgHom.id k _)) ψ).comp
     (outerAlgEquiv k A n).symm.toAlgHom
 
+/-- The homomorphism $A^{\otimes_k (n + 2)} \to (B \otimes_k A^{\otimes_k n}) \otimes_k C$ given by
+$\varphi \colon A \to B$ and $\psi \colon A \to C$ sends
+$a \otimes v_1 \otimes \dots \otimes v_n \otimes b$ to $(\varphi(a) \otimes (v_1 \otimes \dots
+\otimes v_n)) \otimes \psi(b)$. -/
 @[simp]
 lemma mapOuter_tprod (a b : A) (v : Fin n → A) :
     mapOuter n φ ψ (PiTensorProduct.tprod k

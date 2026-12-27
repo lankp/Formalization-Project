@@ -44,6 +44,12 @@ spaces, is in `FourierMukai/Mates/BaseChange.lean`.
 
 The constant `PullPushData` (`constPullPushData`) has invertible `θ` for every square and right
 adjoints `𝟭`; `FourierMukai.Examples.beta_vert_comp_const` applies the lemma to it.
+
+## References
+
+* [GL26, Lemma 7.21 (2)]
+* [GL26, Remark 7.22 (2)]
+* [Stacks, Tag 0E5E]
 -/
 
 public noncomputable section

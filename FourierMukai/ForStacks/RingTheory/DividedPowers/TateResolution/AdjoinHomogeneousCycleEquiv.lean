@@ -134,6 +134,8 @@ noncomputable def mapAddEquiv (e : A ≃+ A') : EvenVariableAlgebra A ≃+ EvenV
   right_inv x := by ext i; simp
   map_add' x y := by ext i; simp
 
+/-- The isomorphism $A\langle x\rangle\cong A'\langle x\rangle$ given by $e\colon A\cong A'$ is `e`
+on the coefficients. -/
 @[simp]
 theorem coeff_mapAddEquiv (e : A ≃+ A') (x : EvenVariableAlgebra A) (i : ℕ) :
     (mapAddEquiv e x).coeff i = e (x.coeff i) :=
@@ -146,6 +148,8 @@ noncomputable def swapFun (w : EvenVariableAlgebra (EvenVariableAlgebra A)) :
   ⟨(Finsupp.curry ((Finsupp.uncurry (w.coeff.mapRange coeff rfl)).equivMapDomain
     (Equiv.prodComm ℕ ℕ))).mapRange mk rfl⟩
 
+/-- The exchange of the variables preserves the coefficient of $x^{(i)}y^{(j)}$: it exchanges the
+two indices of the coefficients. -/
 theorem coeff_swapFun (w : EvenVariableAlgebra (EvenVariableAlgebra A)) (i j : ℕ) :
     ((swapFun w).coeff i).coeff j = (w.coeff j).coeff i := by
   rw [swapFun]
@@ -163,6 +167,8 @@ noncomputable def swap : EvenVariableAlgebra (EvenVariableAlgebra A) ≃+
     ext i j
     simp only [coeff_swapFun, coeff_add, Finsupp.add_apply]
 
+/-- The isomorphism $A\langle x\rangle\langle y\rangle\cong A\langle y\rangle\langle x\rangle$
+preserves the coefficient of $x^{(i)}y^{(j)}$: it exchanges the two indices of the coefficients. -/
 @[simp]
 theorem coeff_swap (w : EvenVariableAlgebra (EvenVariableAlgebra A)) (i j : ℕ) :
     ((swap w).coeff i).coeff j = (w.coeff j).coeff i :=
@@ -249,6 +255,8 @@ def trans {φ : A.carrier → A'.carrier} {C : A.Under} {C' C'' : A'.Under} (e :
 
 variable {φ : A.carrier → A'.carrier} {C : A.Under} {C' : A'.Under}
 
+/-- An isomorphism $C\cong C'$ preserves the property of having degree $n-k$ if $k\le n$, and of
+being zero otherwise. -/
 theorem map_mem_grade_ite (e : ChainEquiv φ C C') (n k : ℕ) (x : C.algebra.carrier) :
     (e.toAddEquiv x ∈ if k ≤ n then C'.algebra.grade (n - k) else ⊥) ↔
       x ∈ if k ≤ n then C.algebra.grade (n - k) else ⊥ := by
@@ -256,6 +264,8 @@ theorem map_mem_grade_ite (e : ChainEquiv φ C C') (n k : ℕ) (x : C.algebra.ca
   · exact e.mem_grade_iff _ x
   · rw [Submodule.mem_bot, Submodule.mem_bot, EmbeddingLike.map_eq_zero_iff]
 
+/-- An isomorphism $C\cong C'$ commutes with the sign homomorphisms `signRingHom` of the gradings,
+for the same natural number `q`. -/
 theorem map_signRingHom (e : ChainEquiv φ C C') (q : ℕ) (x : C.algebra.carrier) :
     e.toAddEquiv (signRingHom C.algebra.grade q x) =
       signRingHom C'.algebra.grade q (e.toAddEquiv x) :=

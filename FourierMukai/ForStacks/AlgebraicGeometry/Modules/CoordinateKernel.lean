@@ -79,10 +79,13 @@ theorem freeHomOfBasis_app_coordinateBasisSection {G : X.Modules}
   exact PresheafOfModules.naturality_apply (freeHomOfBasis G b).val
     (homOfLE (le_top : U ≤ ⊤)).op (freeBasisSection ⟨l⟩)
 
+/-- Over an open `U` the morphism `𝒪_X^{n+1} ⟶ L` sends the basis section `e_l` to the restriction
+of `s_l`. -/
 theorem coordinateHom_app_basisSection (U : X.Opens) (l : Fin (n + 1)) :
     (coordinateHom s).app U (coordinateBasisSection U l) = resT U (s l) :=
   freeHomOfBasis_app_coordinateBasisSection _ U l
 
+/-- The morphism `𝒪_X^{n+1} ⟶ L` is zero on the sections of its kernel. -/
 theorem coordinateHom_app_coordinateKernelι (U : X.Opens) (m : Γ(coordinateKernel s, U)) :
     (coordinateHom s).app U ((coordinateKernelι s).app U m) = 0 :=
   (mem_kernelSubmodule_iff (coordinateHom s) U _).1 m.2
@@ -116,6 +119,8 @@ def coordinateKernelSection (i l : Fin (n + 1)) : Γ(coordinateKernel s, nvCover
       refine (congrArg (ratio s i l • ·) (coordinateHom_app_basisSection s _ i).symm).trans ?_
       exact (map_smul ((coordinateHom s).val.app (op (nvCover s i))).hom _ _).symm)⟩
 
+/-- The section `coordinateKernelSection s i l` of the kernel is, in `𝒪_X^{n+1}`, the section
+`e_l - (s_l / s_i) e_i` over the nonvanishing open of `s_i`. -/
 theorem coordinateKernelι_app_coordinateKernelSection (i l : Fin (n + 1)) :
     (coordinateKernelι s).app (nvCover s i) (coordinateKernelSection s i l) =
       coordinateBasisSection (nvCover s i) l -

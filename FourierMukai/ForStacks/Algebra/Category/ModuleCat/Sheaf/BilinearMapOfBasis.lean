@@ -59,6 +59,8 @@ theorem resSection_self (M : SheafOfModules.{u} 𝒪) {V : Opens X} (h : V ≤ V
     (x : M.val.obj (op V)) : M.resSection h x = x :=
   congrArg (fun f ↦ f x) (M.val.presheaf.map_id (op V))
 
+/-- For open subsets `V' ≤ V ≤ W`, the restriction of a section from `W` to `V` and then to `V'` is
+its restriction to `V'`. -/
 theorem resSection_resSection (M : SheafOfModules.{u} 𝒪) {V V' W : Opens X} (h : V ≤ W)
     (h' : V' ≤ V) (x : M.val.obj (op W)) :
     M.resSection h' (M.resSection h x) = M.resSection (h'.trans h) x :=
@@ -100,11 +102,15 @@ theorem existsUnique_section_of_isBilinearCompatible {W : Opens X} (x : M.val.ob
 def glueSection {W : Opens X} (x : M.val.obj (op W)) (y : N.val.obj (op W)) : P.val.obj (op W) :=
   (existsUnique_section_of_isBilinearCompatible hU hb x y).choose
 
+/-- The restriction of the glued section of `x` and `y` to a member $U_a$ of the basis contained in
+`W` is the value of the given biadditive map $b_a$ at the restrictions of `x` and `y`. -/
 theorem resSection_glueSection {W : Opens X} (x : M.val.obj (op W)) (y : N.val.obj (op W))
     (a : ι) (h : U a ≤ W) :
     P.resSection h (glueSection hU hb x y) = b a (M.resSection h x) (N.resSection h y) :=
   (existsUnique_section_of_isBilinearCompatible hU hb x y).choose_spec.1 a h
 
+/-- A section `z` over `W` whose restriction to every member $U_a$ of the basis contained in `W` is
+the value of $b_a$ at the restrictions of `x` and `y` is the glued section of `x` and `y`. -/
 theorem glueSection_eq {W : Opens X} (x : M.val.obj (op W)) (y : N.val.obj (op W))
     (z : P.val.obj (op W)) (hz : ∀ (a : ι) (h : U a ≤ W),
       P.resSection h z = b a (M.resSection h x) (N.resSection h y)) :

@@ -32,7 +32,7 @@ namespace MvPolynomial
 variable {R σ : Type*} [CommRing R]
 
 /-- The extension of a prime ideal to a polynomial ring is prime. -/
-theorem isPrime_map_C (p : Ideal R) [p.IsPrime] :
+theorem isPrime_map_C_of_isPrime (p : Ideal R) [p.IsPrime] :
     (p.map (C : R →+* MvPolynomial σ R)).IsPrime := by
   have := (quotientEquivQuotientMvPolynomial (σ := σ) p).symm.toMulEquiv.isDomain
   exact (Ideal.Quotient.isDomain_iff_prime _).1 ‹_›
@@ -54,7 +54,7 @@ theorem flat_quotient_span_singleton [Finite σ] [IsNoetherianRing R] {h : MvPol
   let p := q.comap (algebraMap R (MvPolynomial σ R))
   have hp : p.IsPrime := Ideal.IsPrime.comap _
   let P : Ideal (MvPolynomial σ R) := p.map (C : R →+* MvPolynomial σ R)
-  have hP : P.IsPrime := isPrime_map_C p
+  have hP : P.IsPrime := isPrime_map_C_of_isPrime p
   have hPq : P ≤ q := Ideal.map_le_iff_le_comap.2 le_rfl
   have hdisj : Disjoint (q.primeCompl : Set (MvPolynomial σ R)) P :=
     Set.disjoint_left.2 fun x hx h ↦ hx (hPq h)

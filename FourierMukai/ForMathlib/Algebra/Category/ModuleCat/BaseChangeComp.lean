@@ -62,6 +62,9 @@ variable {he : j.comp e = e'}
   {hsq : IsPushout (CommRingCat.ofHom i) (CommRingCat.ofHom g) (CommRingCat.ofHom j)
     (CommRingCat.ofHom l)}
 
+/-- The isomorphism `R ⊗[A] (A' ⊗[B] X) ≅ S ⊗[B] X` for a pushout square of rings sends `1 ⊗ y`, for
+`y` in `A' ⊗[B] X`, to the image of `1 ⊗ y` under the isomorphism
+`S ⊗[A'] (A' ⊗[B] X) ≅ S ⊗[B] X`. -/
 lemma extendScalarsCompBaseChangeIso_hom_app_mk (X : ModuleCat.{u} B)
     (y : (extendScalars.{u, u, u} e).obj X) :
     (extendScalarsCompBaseChangeIso he hsq).hom.app X (ExtendScalars.mk

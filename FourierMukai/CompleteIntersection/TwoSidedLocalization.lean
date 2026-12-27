@@ -72,16 +72,23 @@ set_option quotPrecheck false in
 local notation "inr" X:arg Y:arg =>
   (Algebra.TensorProduct.includeRight (R := k) (A := X) (B := Y)).toRingHom
 
+/-- The homomorphism `R ⊗[k] R → S ⊗[k] R` that extends the left factor is the identity on the right
+factor. -/
 lemma extendLeft_comp_includeRight :
     (extendLeft k R S R).toRingHom.comp (inr R R) = inr S R := by
   ext
   simp
 
+/-- The homomorphism `S ⊗[k] R → S ⊗[k] S` that extends the right factor is the identity on the left
+factor. -/
 lemma extendRight_comp_includeLeft :
     (extendRight k R S S).toRingHom.comp (inl S R) = inl S S := by
   ext
   simp
 
+/-- The inclusion of the right factor `R → S ⊗[k] R`, followed by the homomorphism
+`S ⊗[k] R → S ⊗[k] S` that extends this factor, is `R → S`, followed by the inclusion of the right
+factor `S`. -/
 lemma extendRight_comp_includeRight :
     (extendRight k R S S).toRingHom.comp (inr S R) = (inr S S).comp (algebraMap R S) := by
   ext
@@ -208,10 +215,14 @@ lemma isPushout_leftAction :
         (Algebra.TensorProduct.lmul' k (S := R)) from ?_))
     ext <;> simp
 
+/-- If `S` is flat over `R`, the homomorphism `R ⊗[k] R → S ⊗[k] R` that extends the left factor is
+flat. -/
 lemma flat_extendLeft [Module.Flat R S] : (extendLeft k R S R).toRingHom.Flat :=
   RingHom.Flat.tensorProductMap (f := IsScalarTower.toAlgHom k R S) (g := AlgHom.id k R)
     (RingHom.flat_algebraMap_iff.mpr inferInstance) (RingHom.Flat.id R)
 
+/-- If `S` is flat over `R`, the homomorphism `S ⊗[k] R → S ⊗[k] S` that extends the right factor is
+flat. -/
 lemma flat_extendRight [Module.Flat R S] : (extendRight k R S S).toRingHom.Flat :=
   RingHom.Flat.tensorProductMap (f := AlgHom.id k S) (g := IsScalarTower.toAlgHom k R S)
     (RingHom.Flat.id S) (RingHom.flat_algebraMap_iff.mpr inferInstance)

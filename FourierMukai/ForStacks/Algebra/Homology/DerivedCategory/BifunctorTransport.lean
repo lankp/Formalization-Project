@@ -54,10 +54,14 @@ morphism `T(Q(-), Q(L)) ⟶ Q(P(-, L))` of functors. -/
 def flipAt (L : K) : Q ⋙ T.flip.obj (Q.obj L) ⟶ P.flip.obj L ⋙ Q :=
   c.flipApp L
 
+/-- The component at `M` of the morphism `T(Q(-), Q(L)) ⟶ Q(P(-, L))` is the component of `c` at
+`(M, L)`. -/
 @[simp]
 lemma flipAt_app (L M : K) : (flipAt c L).app M = (c.app M).app L :=
   rfl
 
+/-- A morphism `c : T(Q(K), Q(L)) ⟶ Q(P(K, L))` of bifunctors is natural in the second variable
+`L`. -/
 lemma flipAt_naturality {L L' : K} (g : L ⟶ L') (M : K) :
     (T.obj (Q.obj M)).map (Q.map g) ≫ (c.app M).app L' =
       (c.app M).app L ≫ Q.map ((P.obj M).map g) :=
@@ -74,6 +78,8 @@ morphism `T(Q(K), Q(-)) ⟶ Q(P(K, -))` of functors. -/
 def appAt (M : K) : Q ⋙ T.obj (Q.obj M) ⟶ P.obj M ⋙ Q :=
   c.app M
 
+/-- The component at `L` of the morphism `T(Q(M), Q(-)) ⟶ Q(P(M, -))` is the component of `c` at
+`(M, L)`. -/
 @[simp]
 lemma appAt_app (M L : K) : (appAt c M).app L = (c.app M).app L :=
   rfl
@@ -112,6 +118,8 @@ def bifunctorTransportSource :
     (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft (P.flip.obj L) e.hom ≫
       (Functor.associator _ _ _).inv
 
+/-- The morphism `Ψ(T(K, L)) ⟶ Φ(P(K, L))` is `Ψ(c)` followed by the comparison `e` of `Ψ` with `Φ`
+at `P(K, L)`. -/
 lemma bifunctorTransportSource_app (K : CochainComplex C ℤ) :
     (bifunctorTransportSource c e L).app K =
       Ψ.map ((c.app K).app L) ≫ e.hom.app ((P.obj K).obj L) := by
@@ -125,6 +133,8 @@ def bifunctorTransportTarget :
     Functor.whiskerLeft (Φ ⋙ Q') (T'.flip.map (e.hom.app L)) ≫ (Functor.associator _ _ _).hom ≫
       Functor.whiskerLeft Φ (NatTrans.flipAt c' (Φ.obj L)) ≫ (Functor.associator _ _ _).inv
 
+/-- The morphism `T'(Ψ(K), Ψ(L)) ⟶ P'(Φ(K), Φ(L))` is the comparison `e` of `Ψ` with `Φ`, first in
+the variable `K`, then in the variable `L`, followed by `c'`. -/
 lemma bifunctorTransportTarget_app (K : CochainComplex C ℤ) :
     (bifunctorTransportTarget c' e L).app K =
       (T'.map (e.hom.app K)).app (Ψ.obj (Q.obj L)) ≫
@@ -136,6 +146,8 @@ def bifunctorTransportComplexIso : P.flip.obj L ⋙ Φ ≅ Φ ⋙ P'.flip.obj (�
   ((flipFunctor _ _ _).mapIso t).app L
 
 omit [HasDerivedCategory C] in
+/-- The component at `K` of the isomorphism `Φ(P(K, L)) ≅ P'(Φ(K), Φ(L))` for a fixed `L` is the
+component of `t` at `(K, L)`. -/
 lemma bifunctorTransportComplexIso_hom_app (K : CochainComplex C ℤ) :
     (bifunctorTransportComplexIso t L).hom.app K = (t.hom.app K).app L :=
   rfl
@@ -158,6 +170,9 @@ def bifunctorTransportQIso :
     Functor.isoWhiskerRight (bifunctorTransportComplexIso t L) Q' ≪≫
       (asIso (bifunctorTransportTarget c' e L)).symm)
 
+/-- For complexes `K` and `L` such that `c` is invertible at `L` and `c'` at `Φ(L)`, the isomorphism
+`Ψ(T(K, L)) ≅ T'(Ψ(K), Ψ(L))` followed by the morphism to `P'(Φ(K), Φ(L))` is the morphism to
+`Φ(P(K, L))` followed by the isomorphism `t : Φ(P(K, L)) ≅ P'(Φ(K), Φ(L))`. -/
 @[reassoc]
 lemma bifunctorTransportQIso_hom_app_comp (K : CochainComplex C ℤ) :
     (bifunctorTransportQIso c c' e t L).hom.app (Q.obj K) ≫

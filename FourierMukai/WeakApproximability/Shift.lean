@@ -29,6 +29,10 @@ The definitions of this subject that the statements of [LP26] use are in
 
 * `FourierMukai.WeakApproximability.shiftImage_envelope`: Lemma 3.1(2), shift formula.
 * `FourierMukai.WeakApproximability.envelope_mono`: Lemma 3.1(2), enlargement of the interval.
+
+## References
+
+* [LP26, Lemma 3.1 (2)]
 -/
 
 @[expose] public section
@@ -50,6 +54,7 @@ instance (P : ObjectProperty C) (s : ℤ) : (shiftImage P s).IsClosedUnderIsomor
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [Preadditive C] in
+/-- The shift of `H[a,b]` by `s` is `H[a-s,b-s]`. -/
 lemma shiftImage_shiftInterval (H : C) (a b s : ℤ) :
     shiftImage (shiftInterval H a b) s = shiftInterval H (a - s) (b - s) := by
   ext X

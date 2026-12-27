@@ -71,6 +71,8 @@ def tensorPowerBimoduleEquiv (n : ℕ) : tensorPowerBimodule k A n ≃+ ⨂[k]^(
   AddEquiv.refl _
 
 variable {k A} in
+/-- An element `x` of `A ⊗[k] A` acts on the tensor power `tensorPowerBimodule k A n` as the
+multiplication by its image under the homomorphism to the first and the last factor. -/
 @[simp]
 lemma tensorPowerBimoduleEquiv_smul {n : ℕ} (x : A ⊗[k] A) (w : tensorPowerBimodule k A n) :
     tensorPowerBimoduleEquiv k A n (x • w) =
@@ -112,6 +114,9 @@ def extendTensorPowerBimoduleIso (n : ℕ) :
     (outerFactors k A n).toRingHom _ rfl (ModuleCat.of _ (⨂[k]^(n + 1) A))).symm ≪≫
       extendScalarsPushoutIso _ _ _ _ (isPushout_outerFactors_tail k A n)
 
+/-- The isomorphism from the extension of scalars of a tensor power of `A` along the second
+inclusion `A → A ⊗[k] A` to the next tensor power sends `x ⊗ w` to the product of `x`, placed in the
+outer factors, and of `w`, placed in all factors but the first. -/
 lemma extendTensorPowerBimoduleIso_hom_mk (n : ℕ) (x : A ⊗[k] A) (w : tensorPowerBimodule k A n) :
     tensorPowerBimoduleEquiv k A (n + 1) ((extendTensorPowerBimoduleIso k A n).hom
       (ExtendScalars.mk (M := (restrictScalars.{u, u, u} ι₂).obj (tensorPowerBimodule k A n))
@@ -136,16 +141,23 @@ def barTermEquiv (n : ℕ) :
     barResolutionObj ι₂ (diagonalModule k A) n ≃+ ⨂[k]^(n + 1) A :=
   (barTermIso k A n).toLinearEquiv.toAddEquiv.trans (tensorPowerBimoduleEquiv k A n)
 
+/-- The identification of the terms of the two-sided bar resolution with tensor powers of `A` is
+linear over `A ⊗[k] A`, which acts on the tensor power through the first and the last factor. -/
 lemma barTermEquiv_smul (n : ℕ) (x : A ⊗[k] A)
     (m : barResolutionObj ι₂ (diagonalModule k A) n) :
     barTermEquiv k A n (x • m) = outerFactors k A n x * barTermEquiv k A n m :=
   (congrArg (tensorPowerBimoduleEquiv k A n) (map_smul (barTermIso k A n).hom.hom x m)).trans
     (tensorPowerBimoduleEquiv_smul x _)
 
+/-- On the term of index zero, the diagonal bimodule, the identification of the terms of the
+augmented bar resolution with tensor powers sends `a` to `a` in the tensor power with one factor. -/
 lemma barTermEquiv_zero (a : A) :
     barTermEquiv k A 0 ((diagonalModuleEquiv k A).symm a) = oneAlgEquiv k A a :=
   rfl
 
+/-- The identification of the terms of the augmented bar resolution with tensor powers sends the
+class of `x ⊗ m` in the term of index `n + 1` to the product of `x`, placed in the outer factors,
+and of the image of `m`, placed in all factors but the first. -/
 lemma barTermEquiv_succ_mk (n : ℕ) (x : A ⊗[k] A)
     (m : barResolutionObj ι₂ (diagonalModule k A) n) :
     barTermEquiv k A (n + 1) (ExtendScalars.mk

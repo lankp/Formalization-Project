@@ -58,7 +58,8 @@ quasi-separated, as a morphism of algebraic spaces. -/
 theorem isQcqsHom_projectiveSpaceSiteHom :
     IsQcqsHom (representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) := by
   have hTN := isNoetherian_yoneda_of_isNoetherian T
-  have hP := isNoetherian_of_isProper' (representedSpaceMap B S hS (projectiveSpaceSiteHom n T))
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom
+    (representedSpaceMap B S hS (projectiveSpaceSiteHom n T))
     hTN (isSmooth_isProper_projectiveSpaceSiteHom n T).2
   exact isQcqsHom_of_qcqs _ hP.1 hP.2.1 hTN.2.1
 

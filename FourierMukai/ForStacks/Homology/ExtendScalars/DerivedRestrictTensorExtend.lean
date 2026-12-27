@@ -73,6 +73,9 @@ set_option quotPrecheck false in
 local notation "ιᶠ" => (kFlatComplexes (curriedTensor (ModuleCat C₂))).ι
 
 include hP in
+/-- If the derived extension of scalars of the complex `P` along `i₁` is computed by `D ⊗_{C₁} P`,
+then the canonical morphism from `P ⊗ᴸ_B M` to the complex `P ⊗_B M` is an isomorphism for all
+K-flat complexes `M`. -/
 lemma isIso_whiskerLeft_derivedBimoduleCompComparison :
     IsIso (Functor.whiskerLeft ιᶠ ((derivedBimoduleCompComparison e i₁ i₂).app P)) := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -80,6 +83,8 @@ lemma isIso_whiskerLeft_derivedBimoduleCompComparison :
     hP (M := M.obj) M.property
 
 variable (g) in
+/-- The canonical morphism from the derived to the termwise extension of scalars along `g : C₂ → S`
+is an isomorphism on K-flat complexes. -/
 lemma isIso_whiskerLeft_extendScalarsComparison :
     IsIso (Functor.whiskerLeft ιᶠ (extendScalarsComparison g)) := by
   rw [NatTrans.isIso_iff_isIso_app]

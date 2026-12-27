@@ -77,6 +77,7 @@ variable {C}
 
 omit [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
   [Pretriangulated C] in
+/-- Every object of the zero subcategory is a zero object. -/
 lemma ZeroSubcategory.isZero (X : ZeroSubcategory C) : IsZero X :=
   IsZero.of_full_of_faithful_of_isZero (zeroObjects C).ι X X.property
 

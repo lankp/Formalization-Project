@@ -173,27 +173,39 @@ ringed topoi, recorded as AxiomMath records them
 
 variable (W : AlgebraicSpaces B S hS)
 
+/-- On the small étale site of an algebraic space, the presheaf of sets underlying a sheaf of rings
+is a sheaf. -/
 theorem smallEtale_hasSheafCompose_forget_ringCat :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget RingCat.{u}) :=
   inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget RingCat.{u}))
 
+/-- On the small étale site of an algebraic space, a sheaf of commutative rings is a sheaf as a
+presheaf of rings. -/
 theorem smallEtale_hasSheafCompose_forget₂_commRingCat :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}) :=
   inferInstanceAs
     ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}))
 
+/-- On the small étale site of an algebraic space, the presheaf of sets underlying a sheaf of
+abelian groups is a sheaf. -/
 theorem smallEtale_hasSheafCompose_forget_addCommGrpCat :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget AddCommGrpCat.{u}) :=
   inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget AddCommGrpCat.{u}))
 
+/-- Every presheaf of abelian groups on the small étale site of an algebraic space has a
+sheafification. -/
 theorem smallEtale_hasWeakSheafify_addCommGrpCat :
     HasWeakSheafify (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u} :=
   inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
 
+/-- Presheaves of abelian groups on the small étale site of an algebraic space have a sheafification
+functor, and it preserves finite limits. -/
 theorem smallEtale_hasSheafify_addCommGrpCat :
     HasSheafify (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u} :=
   inferInstanceAs (HasSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
 
+/-- A morphism of presheaves of abelian groups on the small étale site of an algebraic space becomes
+an isomorphism after sheafification if and only if it is locally bijective. -/
 theorem smallEtale_wEqualsLocallyBijective_addCommGrpCat :
     (smallEtaleRingedTopos B S hS W).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstanceAs ((SmallEtale.topology B S hS W.1).WEqualsLocallyBijective AddCommGrpCat.{u})

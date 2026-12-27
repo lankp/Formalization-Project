@@ -47,6 +47,10 @@ This file, about `Dqc` and `DqcSupported`, uses the instance context of
 instances removed; `HasDerivedCategory.standard`, the sheafification instances of the small étale
 site and `pointTopology`, the topology of `|X|`, as local instances.  Only there does instance
 search find the triangulated structure of that category.
+
+## References
+
+* [Stacks, Tag 0AED], the remark before it
 -/
 
 @[expose] public noncomputable section

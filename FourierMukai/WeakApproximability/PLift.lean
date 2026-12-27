@@ -30,6 +30,10 @@ The structure `PLift` is defined in `FourierMukai/WeakApproximability/Defs.lean`
 
 * `FourierMukai.WeakApproximability.PLift.θ_inv_comp_map_q`: The commuting condition with the
   isomorphism on the other side.
+
+## References
+
+* [LP26, Definition 4.5]
 -/
 
 @[expose] public section

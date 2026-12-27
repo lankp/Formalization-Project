@@ -75,31 +75,44 @@ def extendLeft : R ⊗[k] C →ₐ[k] S ⊗[k] C :=
 def leftActionTriple : S ⊗[k] (R ⊗[k] C) →ₐ[k] S ⊗[k] C :=
   Algebra.TensorProduct.productMap Algebra.TensorProduct.includeLeft (extendLeft k R S C)
 
+/-- The homomorphism `leftAction` from `S ⊗[k] R` to `S` sends `s ⊗ r` to the product of `s` and the
+image of `r`. -/
 @[simp]
 lemma leftAction_tmul (s : S) (r : R) : leftAction k R S (s ⊗ₜ[k] r) = s * algebraMap R S r :=
   rfl
 
+/-- The homomorphism `extendLeft` from `R ⊗[k] C` to `S ⊗[k] C` sends `r ⊗ c` to the tensor product
+of the image of `r` and `c`. -/
 @[simp]
 lemma extendLeft_tmul (r : R) (c : C) :
     extendLeft k R S C (r ⊗ₜ[k] c) = algebraMap R S r ⊗ₜ[k] c :=
   rfl
 
+/-- The homomorphism `leftActionTriple` from `S ⊗[k] R ⊗[k] C` to `S ⊗[k] C` sends `s ⊗ r ⊗ c` to
+`s r' ⊗ c`, with `r'` the image of `r` in `S`. -/
 @[simp]
 lemma leftActionTriple_tmul (s : S) (r : R) (c : C) :
     leftActionTriple k R S C (s ⊗ₜ[k] (r ⊗ₜ[k] c)) = (s * algebraMap R S r) ⊗ₜ[k] c := by
   simp [leftActionTriple]
 
+/-- The homomorphism `x ↦ 1 ⊗ x` from `R ⊗[k] C` to `S ⊗[k] R ⊗[k] C`, followed by the
+multiplication of the first two factors, is the homomorphism `R ⊗[k] C → S ⊗[k] C` that extends the
+left factor. -/
 lemma leftActionTriple_comp_tripleRight :
     (leftActionTriple k R S C).toRingHom.comp (tripleRight k S R C).toRingHom =
       (extendLeft k R S C).toRingHom :=
   congrArg AlgHom.toRingHom (show (leftActionTriple k R S C).comp (tripleRight k S R C) =
     extendLeft k R S C from Algebra.TensorProduct.productMap_right _ _)
 
+/-- The homomorphism `s ⊗ c ↦ s ⊗ 1 ⊗ c` from `S ⊗[k] C` to `S ⊗[k] R ⊗[k] C`, followed by the
+multiplication of the first two factors, is the identity. -/
 lemma leftActionTriple_comp_tripleOuter :
     (leftActionTriple k R S C).toRingHom.comp (tripleOuter k S R C).toRingHom = RingHom.id _ :=
   congrArg AlgHom.toRingHom (show (leftActionTriple k R S C).comp (tripleOuter k S R C) =
     AlgHom.id k _ from by ext <;> simp)
 
+/-- The ring `S ⊗[k] C` is the pushout of `R → S` and of the inclusion of the left factor
+`R → R ⊗[k] C`. -/
 lemma isPushout_extendLeft :
     IsPushout (CommRingCat.ofHom (algebraMap R S)) (CommRingCat.ofHom (inl R C))
       (CommRingCat.ofHom (inl S C)) (CommRingCat.ofHom (extendLeft k R S C).toRingHom) := by
@@ -174,20 +187,29 @@ def extendRight : C ⊗[k] R →ₐ[k] C ⊗[k] S :=
 def rightActionTriple : C ⊗[k] (R ⊗[k] S) →ₐ[k] C ⊗[k] S :=
   Algebra.TensorProduct.map (AlgHom.id k C) (rightAction k R S)
 
+/-- The homomorphism `rightAction` from `R ⊗[k] S` to `S` sends `r ⊗ s` to the product of the image
+of `r` and `s`. -/
 @[simp]
 lemma rightAction_tmul (r : R) (s : S) : rightAction k R S (r ⊗ₜ[k] s) = algebraMap R S r * s :=
   rfl
 
+/-- The homomorphism `extendRight` from `C ⊗[k] R` to `C ⊗[k] S` sends `c ⊗ r` to the tensor product
+of `c` and the image of `r`. -/
 @[simp]
 lemma extendRight_tmul (c : C) (r : R) :
     extendRight k R S C (c ⊗ₜ[k] r) = c ⊗ₜ[k] algebraMap R S r :=
   rfl
 
+/-- The homomorphism `rightActionTriple` from `C ⊗[k] R ⊗[k] S` to `C ⊗[k] S` is the identity on `C`
+and the multiplication `R ⊗[k] S → S` on the last two factors. -/
 @[simp]
 lemma rightActionTriple_tmul (c : C) (x : R ⊗[k] S) :
     rightActionTriple k R S C (c ⊗ₜ[k] x) = c ⊗ₜ[k] rightAction k R S x :=
   rfl
 
+/-- The homomorphism `c ⊗ r ↦ c ⊗ r ⊗ 1` from `C ⊗[k] R` to `C ⊗[k] R ⊗[k] S`, followed by the
+multiplication of the last two factors, is the homomorphism `C ⊗[k] R → C ⊗[k] S` that extends the
+right factor. -/
 lemma rightActionTriple_comp_tripleLeft :
     (rightActionTriple k R S C).toRingHom.comp (tripleLeft k C R S).toRingHom =
       (extendRight k R S C).toRingHom :=
@@ -195,6 +217,8 @@ lemma rightActionTriple_comp_tripleLeft :
     extendRight k R S C from by
       ext <;> simp)
 
+/-- The homomorphism `c ⊗ s ↦ c ⊗ 1 ⊗ s` from `C ⊗[k] S` to `C ⊗[k] R ⊗[k] S`, followed by the
+multiplication of the last two factors, is the identity. -/
 lemma rightActionTriple_comp_tripleOuter :
     (rightActionTriple k R S C).toRingHom.comp (tripleOuter k C R S).toRingHom = RingHom.id _ :=
   congrArg AlgHom.toRingHom (show (rightActionTriple k R S C).comp (tripleOuter k C R S) =
@@ -251,6 +275,8 @@ def twoSidedTensor : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) ⥤
   (bimoduleComposition k S R R).obj (leftBimodule k R S) ⋙
     (bimoduleComposition k S R S).flip.obj (rightBimodule k R S)
 
+/-- The homomorphism `R ⊗[k] R → S ⊗[k] S` is the extension of the left factor to `S`, followed by
+the extension of the right factor to `S`. -/
 lemma extendRight_comp_extendLeft :
     (extendRight k R S S).toRingHom.comp (extendLeft k R S R).toRingHom = tensorSquareMap k R S :=
   congrArg AlgHom.toRingHom (show (extendRight k R S S).comp (extendLeft k R S R) =

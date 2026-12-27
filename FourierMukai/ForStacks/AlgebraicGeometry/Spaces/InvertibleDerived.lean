@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentInternalHom
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedDuality.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
 public import StacksFrontier.CategoryTheory.Monoidal.InvertibleTransport
@@ -51,11 +52,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable (X : AlgebraicSpaces B S hS)
-
-/-- The small étale site of an algebraic space is essentially small. -/
-instance essentiallySmall_smallEtaleRingedSite :
-    EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C :=
-  inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.1))
 
 /-- The equivalence of `D(𝒪_X)` with the derived category of the model of the small étale site
 commutes with the derived tensor products: `Φ(K ⊗^L L) ≅ Φ K ⊗^L Φ L`. -/

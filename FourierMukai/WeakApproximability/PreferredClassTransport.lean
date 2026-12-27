@@ -21,6 +21,11 @@ triangulated equivalences, across Hom universes, for direct sums indexed by a fi
   an equivalence (`transportTStructure`) is in the preferred class.
 * `FourierMukai.WeakApproximability.inPreferredClass_transport_symm`: the same along the inverse
   equivalence.
+
+## References
+
+* [Nee24, Definition 2.9, Reminder 2.11]
+* [LP26, §2.1.3]
 -/
 
 public section

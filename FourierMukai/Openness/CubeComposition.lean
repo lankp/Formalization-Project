@@ -81,12 +81,17 @@ def cubeIso :
   asIso (pullback.map _ _ _ _ (pullbackLeftPullbackSndIso f₁ t s).hom
     (pullbackLeftPullbackSndIso f₂ t s).hom (𝟙 U) (by simp) (by simp))
 
+/-- The isomorphism `((Y₁ ×_{S'} T) ×_T U) ×_U ((Y₂ ×_{S'} T) ×_T U) ≅ (Y₁ ×_{S'} U) ×_U (Y₂ ×_{S'}
+U)` of the top vertices of the two cubes is compatible with the first projections and
+`(Y₁ ×_{S'} T) ×_T U ≅ Y₁ ×_{S'} U`. -/
 @[reassoc (attr := simp)]
 theorem cubeIso_hom_fst :
     (cubeIso f₁ f₂ t s).hom ≫ pullback.fst _ _ =
       pullback.fst _ _ ≫ (pullbackLeftPullbackSndIso f₁ t s).hom := by
   simp [cubeIso]
 
+/-- The isomorphism of the top vertices of the two cubes is compatible with the second projections
+and `(Y₂ ×_{S'} T) ×_T U ≅ Y₂ ×_{S'} U`. -/
 @[reassoc (attr := simp)]
 theorem cubeIso_hom_snd :
     (cubeIso f₁ f₂ t s).hom ≫ pullback.snd _ _ =

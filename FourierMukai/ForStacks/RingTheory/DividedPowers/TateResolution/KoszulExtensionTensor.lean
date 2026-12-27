@@ -99,16 +99,23 @@ noncomputable def koszulAlgebraHom :
 
 variable {r}
 
+/-- Let $y_1, \dots, y_r$ be the variables of degree one adjoined to `B` with $\partial y_j = f_j$.
+The homomorphism from the exterior algebra of $Q^r$ to $B\langle y_1, \dots, y_r\rangle$ sends a
+vector `m` to $\sum_i m_i y_i$. -/
 theorem koszulAlgebraHom_ι (m : Fin r → Q) : B.koszulAlgebraHom r f (ExteriorAlgebra.ι Q m) =
     ∑ i, m i • B.koszulExtensionGenerator r f i :=
   ExteriorAlgebra.lift_ι_apply _ _ _ _
 
+/-- Let $y_1, \dots, y_r$ be the variables of degree one adjoined to `B` with $\partial y_j = f_j$.
+The image of a vector of $Q^r$ in $B\langle y_1, \dots, y_r\rangle$ has degree one. -/
 theorem koszulAlgebraHom_ι_mem_grade (m : Fin r → Q) :
     B.koszulAlgebraHom r f (ExteriorAlgebra.ι Q m) ∈ (B.koszulExtension r f).grade 1 := by
   rw [koszulAlgebraHom_ι]
   exact Submodule.sum_mem _ fun i _ ↦
     Submodule.smul_mem _ _ (B.koszulExtensionGenerator_mem_grade f i)
 
+/-- The homomorphism from the exterior algebra of $Q^r$ to $B\langle y_1, \dots, y_r\rangle$ sends
+$\bigwedge^n Q^r$ into degree `n`. -/
 theorem koszulAlgebraHom_mem_grade {n : ℕ} {a : ExteriorAlgebra Q (Fin r → Q)}
     (ha : a ∈ ⋀[Q]^n (Fin r → Q)) :
     B.koszulAlgebraHom r f a ∈ (B.koszulExtension r f).grade n := by
@@ -126,6 +133,9 @@ theorem koszulAlgebraHom_mem_grade {n : ℕ} {a : ExteriorAlgebra Q (Fin r → Q
     · rw [map_add]
       exact add_mem ha hb
 
+/-- The homomorphism from the exterior algebra of $Q^r$ to
+$B\langle y_1, \dots, y_r \mid \partial y_j = f_j\rangle$ commutes with the differentials, where the
+differential of the exterior algebra is the contraction by $f_1, \dots, f_r$. -/
 theorem differential_koszulAlgebraHom (a : ExteriorAlgebra Q (Fin r → Q)) :
     (B.koszulExtension r f).differential (B.koszulAlgebraHom r f a) =
       B.koszulAlgebraHom r f (Koszul.contraction (Koszul.seqDual f) a) := by
@@ -169,6 +179,9 @@ noncomputable def exteriorSnocEquiv :
     (ExteriorAlgebra.mapAlgEquiv (Fin.snocLinearEquiv Q r)).toLinearEquiv
 
 
+/-- The isomorphism `exteriorSnocEquiv` sends a pair `(a, b)` of elements of $\bigwedge Q^r$ to
+$a + b y_{r+1}$, where $\bigwedge Q^r$ is mapped to $\bigwedge Q^{r+1}$ by the inclusion of the
+first `r` coordinates and $y_{r+1}$ is the last basis vector. -/
 theorem exteriorSnocEquiv_apply (a b : ExteriorAlgebra Q (Fin r → Q)) :
     exteriorSnocEquiv Q r (a, b) =
       ExteriorAlgebra.map ((Fin.snocLinearEquiv Q r).toLinearMap ∘ₗ LinearMap.inl Q _ Q) a +
@@ -184,6 +197,9 @@ theorem exteriorSnocEquiv_apply (a b : ExteriorAlgebra Q (Fin r → Q)) :
   rw [ExteriorOddVariable.gen, ExteriorAlgebra.map_apply_ι, ← Fin.snocLinearEquiv_zero_one]
   rfl
 
+/-- On the exterior algebra of the first `r` coordinates of $Q^{r+1}$, the homomorphism to
+$B\langle y_1, \dots, y_{r+1}\rangle$ is the homomorphism to $B\langle y_1, \dots, y_r\rangle$
+followed by the inclusion. -/
 theorem koszulAlgebraHom_map_inl (f : Fin (r + 1) → Q) (a : ExteriorAlgebra Q (Fin r → Q)) :
     B.koszulAlgebraHom (r + 1) f (ExteriorAlgebra.map
       ((Fin.snocLinearEquiv Q r).toLinearMap ∘ₗ LinearMap.inl Q _ Q) a) =
@@ -249,11 +265,15 @@ noncomputable def koszulExtensionOfExteriorTensor :
 
 variable {r}
 
+/-- The map $B \otimes_Q Q\langle y_1, \dots, y_r\rangle \to B\langle y_1, \dots, y_r\rangle$ sends
+$b \otimes a$ to the product $b a$. -/
 theorem koszulExtensionOfTensor_tmul (b : B.carrier) (a : ExteriorAlgebra Q (Fin r → Q)) :
     B.koszulExtensionOfTensor r f (b ⊗ₜ a) =
       B.koszulExtensionInclusion r f b * B.koszulAlgebraHom r f a :=
   rfl
 
+/-- The map $Q\langle y_1, \dots, y_r\rangle \otimes_Q B \to B\langle y_1, \dots, y_r\rangle$ sends
+$a \otimes b$ to the product $a b$. -/
 theorem koszulExtensionOfExteriorTensor_tmul (a : ExteriorAlgebra Q (Fin r → Q)) (b : B.carrier) :
     B.koszulExtensionOfExteriorTensor r f (a ⊗ₜ b) =
       B.koszulAlgebraHom r f a * B.koszulExtensionInclusion r f b :=
@@ -511,12 +531,16 @@ theorem isGradedComplex_degreeZeroGrade (S : Type w) [CommRing S] [Algebra Q S] 
     IsGradedComplex (degreeZeroGrade Q S) 0 :=
   ⟨fun _ _ _ ↦ zero_mem _, fun _ _ ↦ rfl, fun _ ↦ rfl⟩
 
+/-- The grading of a `Q`-algebra `S` concentrated in degree zero has the same homogeneous elements
+over `S` as over `Q`. -/
 theorem mem_degreeZeroGrade_self_iff {S : Type w} [CommRing S] [Algebra Q S] {n : ℕ} {s : S} :
     s ∈ degreeZeroGrade S S n ↔ s ∈ degreeZeroGrade Q S n := by
   cases n with
   | zero => exact iff_of_true trivial trivial
   | succ n => exact Iff.rfl
 
+/-- The sign automorphism $a \mapsto (-1)^{|a|} a$ of an algebra concentrated in degree zero is the
+identity. -/
 theorem gradeSign_degreeZeroGrade {S : Type w} [CommRing S] [Algebra Q S] (s : S) :
     gradeSign (degreeZeroGrade Q S) s = s := by
   rw [gradeSign_of_mem _ (mem_degreeZeroGrade_zero Q S s), pow_zero, one_smul]

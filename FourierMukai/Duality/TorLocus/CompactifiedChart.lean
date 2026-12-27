@@ -137,12 +137,12 @@ theorem baseChange_of_squares {U W₂ W₁ : AlgebraicSpaces B S hS} {r : U ⟶ 
         ((upperTimes g hg ⋙ pullQc u) ⋙ pullQc (r ≫ p')) := by
   have hPB := isProper_isStableUnderBaseChange B S hS
   have hp'p := hPB.of_isPullback sq₁ hq'p
-  have hXN := isNoetherian_of_isProper' g hZN hgp
-  have hWN := isNoetherian_of_isProper' f hYN (hPB.of_isPullback sq hgp)
-  have hX₁N := isNoetherian_of_isProper' q hZN hqp
-  have hW₁N := isNoetherian_of_isProper' p hYN (hPB.of_isPullback sq₄ hqp)
-  have hX₂N := isNoetherian_of_isProper' q' hXN hq'p
-  have hW₂N := isNoetherian_of_isProper' p' hWN hp'p
+  have hXN := BaseChange.isNoetherianSpace_of_isProperHom g hZN hgp
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN (hPB.of_isPullback sq hgp)
+  have hX₁N := BaseChange.isNoetherianSpace_of_isProperHom q hZN hqp
+  have hW₁N := BaseChange.isNoetherianSpace_of_isProperHom p hYN (hPB.of_isPullback sq₄ hqp)
+  have hX₂N := BaseChange.isNoetherianSpace_of_isProperHom q' hXN hq'p
+  have hW₂N := BaseChange.isNoetherianSpace_of_isProperHom p' hWN hp'p
   have hUN := isNoetherian_of_isOpenImmersion_of_isPullback sq₁ hq'p hWN hr
   have hq₀ := isQcqsHom_of_qcqs q hX₁N.1 hX₁N.2.1 hZN.2.1
   have hq'₀ := isQcqsHom_of_qcqs q' hX₂N.1 hX₂N.2.1 hXN.2.1
@@ -177,7 +177,7 @@ theorem baseChange_of_compactifiedChart {R : AlgebraicSpaces B S hS} (ρ : R ⟶
   obtain ⟨U, W₂, W₁, r, s, u₂, u₁, f', p, p', ⟨sq₁, sq₃, sq₄, hc', sq₂⟩, hsr, hr, hrf', hs, hss⟩ :=
     exists_compactifiedChart_squares sq ι hι hc sqV hi₀ hi₁ hα hαs
   have hfp := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
-  have hWN := isNoetherian_of_isProper' f hYN hfp
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN hfp
   have hW₀N := isNoetherian_of_isOpenImmersion_of_isPullback sq hgp hYN hι
   have hιe := isEtale_of_isOpenImmersion B S hS hι
   have hιft := isLocallyOfFiniteType_comp B S hS W₀.2 W.2 Y.2 ι.hom f.hom

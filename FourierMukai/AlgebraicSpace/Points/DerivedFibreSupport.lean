@@ -176,6 +176,8 @@ variable {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) [IsAffine (cha
 /-- The prime of `Γ(U, 𝒪)` of a point `z` of an affine chart `U`. -/
 def chartPrime : Ideal Γ(chartScheme U, ⊤) := ((chartScheme U).isoSpec.hom z).asIdeal
 
+/-- The prime `𝔮` of a point `z` of an affine chart `U` is the prime ideal of the image of `z` under
+the isomorphism `U ≅ Spec Γ(U, 𝒪)`. -/
 theorem chartPrime_eq : chartPrime U z = ((chartScheme U).isoSpec.hom z).asIdeal :=
   rfl
 
@@ -201,6 +203,8 @@ theorem contains_spec_chartRing : B.Contains (Spec (.of Γ(chartScheme U, ⊤)))
 field structure of a residue field and its algebra structures apply. -/
 abbrev chartResidueField : Type u := (chartPrime U z).ResidueField
 
+/-- The spectrum of the residue field `κ(𝔮)` of a point of an affine chart lies in the big fppf
+site. -/
 theorem contains_spec_chartResidueField : B.Contains (Spec (.of (chartResidueField U z))) :=
   BigFppfSite.contains_spec_residueField_atPrime B (contains_spec_chartRing U) (chartPrime U z)
 

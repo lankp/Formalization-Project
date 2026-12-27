@@ -43,6 +43,10 @@ second claim, only the closure under coproducts uses compactness.
 * `FourierMukai.WeakApproximability.homZeroRight_closed`: Lemma 3.1(4), compactness part, combined:
   If `H` is compact (`IsCompactAb`), then `{Y | Hom(H,Y) = 0}` is closed
   under small coproducts, extensions and direct summands.
+
+## References
+
+* [LP26, Lemma 3.1 (4)]
 -/
 
 @[expose] public section

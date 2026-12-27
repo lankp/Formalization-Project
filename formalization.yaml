@@ -8,10 +8,8 @@ project:
   description: >-
     A Lean 4 formalization of topics in commutative algebra, algebraic geometry,
     singularity theory and derived categories, free for others to use.
-    It formalizes six preprints with what their proofs need from other works
-    (results/LITERATURE.md); FORMALIZATION.md lists them and where each subject is.  It
-    depends on Mathlib and on AxiomMath/Stacks, whose code is in StacksProject/ with the
-    corrections listed in results/AXIOMMATH_EDITS.md, with attribution.
+    FORMALIZATION.md lists the preprints and where each subject is.  It builds on Mathlib and on
+    AxiomMath/Stacks, whose code is in StacksProject/ with attribution.
   responsible_maintainers: [Pat Lank]
   license: "Apache-2.0"
 
@@ -21,50 +19,37 @@ sources:
     id: "arXiv:2609.01298"
     type: "article"
     relationship: "formalizes"
-    note: >-
-      Every numbered result, over algebraic spaces, except the statements of Remark C.5 on
-      enhancements, which are outside the scope.  The text formalized is the authors'
-      current version, manuscripts/GL26/main.tex.  Per-result map: results/COVERAGE.md.
+    note: "Every numbered result except the statements of Remark C.5 on enhancements, from manuscripts/GL26/main.tex."
   - title: "Gluing weak approximability along recollements"
     authors: [Pat Lank, Bregje Pauwels]
     id: "arXiv:2610.22161"
     type: "article"
     relationship: "formalizes"
-    note: >-
-      Every numbered result.  The text formalized is the authors'
-      current version, manuscripts/LP26/main.tex.  Per-result map: results/COVERAGE.md.
+    note: "Every numbered result, from manuscripts/LP26/main.tex."
   - title: "Remarks on Fourier–Mukai invariances"
     authors: [Elías Guisado Villalgordo, Pat Lank]
     id: "arXiv:2611.21703"
     type: "article"
     relationship: "formalizes"
-    note: >-
-      Every numbered result.  The text formalized is the authors'
-      current version, manuscripts/GL26b/main.tex.  Per-result map: results/COVERAGE.md.
+    note: "Every numbered result, from manuscripts/GL26b/main.tex."
   - title: "Germwise singular Fourier–Mukai partnerships"
     authors: [Pat Lank]
     id: "arXiv:2610.29944"
     type: "article"
     relationship: "formalizes"
-    note: >-
-      Every numbered result.  The text formalized is the author's
-      current version, manuscripts/Lan26g/main.tex.  Per-result map: results/COVERAGE.md.
+    note: "Every numbered result, from manuscripts/Lan26g/main.tex."
   - title: "Krull dimension is a Fourier–Mukai invariant"
     authors: [Pat Lank]
     id: "arXiv:2611.41136"
     type: "article"
     relationship: "formalizes"
-    note: >-
-      Every numbered result.  The text formalized is the author's
-      current version, manuscripts/Lan26k/main.tex.  Per-result map: results/COVERAGE.md.
+    note: "Every numbered result, from manuscripts/Lan26k/main.tex."
   - title: "Local complete intersections are derived invariant"
     authors: [Pat Lank]
     id: "arXiv:2612.01393"
     type: "article"
     relationship: "formalizes"
-    note: >-
-      Every numbered result.  The text formalized is the author's
-      current version, manuscripts/Lan26l/main.tex.  Per-result map: results/COVERAGE.md.
+    note: "Every numbered result, from manuscripts/Lan26l/main.tex."
   - title: "The Stacks Project"
     authors: [The Stacks project authors]
     id: "https://stacks.math.columbia.edu"
@@ -79,9 +64,8 @@ classification:
 
 status:
   scope: >-
-    The six preprints, except the statements of Remark C.5 of arXiv:2609.01298 on enhancements,
-    and the parts of other works listed in results/LITERATURE.md.  Remarks with nothing to
-    state are marked in results/COVERAGE.md.
+    The six preprints, except the statements of Remark C.5 of arXiv:2609.01298 on enhancements, with
+    what their proofs need (results/LITERATURE.md).  Per result: results/COVERAGE.md.
   sorry_count: 0
   sorry_in_definitions: 0
   sorry_location: >-
@@ -90,8 +74,7 @@ status:
   axioms: [propext, Classical.choice, Quot.sound]
   build: >-
     `lake exe cache get && lake build` (Lean and Mathlib v4.35.0); the
-    algebraic-space modules: `lake build FourierMukaiSpaces`; the whole library, with the
-    AxiomMath theorems: `lake build FourierMukaiFull` (16 GB of memory and 16 GB of swap).
+    algebraic-space modules: `lake build FourierMukaiSpaces`; the whole library: `lake build FourierMukaiFull` (16 GB of memory and 16 GB of swap).
 
 automation:
   methods:
@@ -110,15 +93,4 @@ review:
     README.md, "How to check this formalization", says how a reader can judge it;
     results/VERIFICATION.md lists the mechanical checks.
 
-assumptions:
-  - name: "AxiomMath/Stacks"
-    used_for: >-
-      a build dependency (Lake path dependency StacksProject/): definitions of algebraic
-      spaces, D(O_X)
-      on the small étale site, D_qc, Perf, Lf^*, Rf_*, the derived tensor, and the
-      Stacks Project theorems the papers cite, each marked with its tag.
-    in_tree: >-
-      StacksProject/ (AxiomMath/Stacks at commit f56a316, merged from upstream);
-      results/AXIOMMATH_TAGS.md
-      (every Stacks tag used, with its AxiomMath declaration); results/AXIOMMATH_MAP.md
-      (fidelity audit of the definitions); results/STACKS_POLICY.md (policy).
+assumptions: []

@@ -130,6 +130,7 @@ noncomputable def gradeSign : M →ₗ[Q] M :=
   DirectSum.toModule Q ℕ M (fun i ↦ (-1 : Q) ^ i • (ℳ i).subtype) ∘ₗ
     (decomposeLinearEquiv ℳ).toLinearMap
 
+/-- On an element `m` of degree `i` the sign map is $m\mapsto(-1)^im$. -/
 theorem gradeSign_of_mem {i : ℕ} {m : M} (hm : m ∈ ℳ i) : gradeSign ℳ m = (-1 : Q) ^ i • m := by
   rw [gradeSign, LinearMap.comp_apply, LinearEquiv.coe_coe, decomposeLinearEquiv_apply,
     decompose_of_mem _ hm]
@@ -162,11 +163,14 @@ def liftGrade (ℳ : ℕ → Submodule Q M) (n : ℤ) : Submodule (ULift.{t} Q) 
 
 variable {ℳ : ℕ → Submodule Q M}
 
+/-- An element of the module in the larger universe has cohomological degree $-k$ if and only if the
+underlying element has degree `k`. -/
 theorem mem_liftGrade_neg {k : ℕ} {x : ULift.{t} M} :
     x ∈ liftGrade.{u, v, t} ℳ (-(k : ℤ)) ↔ x.down ∈ ℳ k := by
   change (x.down ∈ if -(k : ℤ) ≤ 0 then ℳ (-(-(k : ℤ))).toNat else ⊥) ↔ _
   simp
 
+/-- A complex has no nonzero elements of positive cohomological degree. -/
 theorem eq_zero_of_mem_liftGrade {n : ℤ} (hn : 0 < n) {x : ULift.{t} M}
     (hx : x ∈ liftGrade.{u, v, t} ℳ n) : x = 0 := by
   change (x.down ∈ if n ≤ 0 then ℳ (-n).toNat else ⊥) at hx
@@ -184,6 +188,8 @@ noncomputable def liftDecompose : ULift.{t} M →+ ⨁ n : ℤ, liftGrade.{u, v,
       map_add' := fun _ _ ↦ rfl }).comp
     ((decomposeAddEquiv ℳ).toAddMonoidHom.comp AddEquiv.ulift.toAddMonoidHom)
 
+/-- The decomposition into homogeneous components sends an element of degree `k` to itself, in the
+component of cohomological degree $-k$. -/
 theorem liftDecompose_of_mem {k : ℕ} {x : ULift.{t} M} (hx : x.down ∈ ℳ k) :
     liftDecompose ℳ x = DirectSum.of (fun n ↦ liftGrade.{u, v, t} ℳ n) (-(k : ℤ))
       ⟨x, mem_liftGrade_neg.2 hx⟩ := by
@@ -226,10 +232,14 @@ variable (Q : Type u) [CommRing Q]
 noncomputable def degreeZeroAlgebra : DifferentialGradedAlgebra.{u, u} Q :=
   regradedDifferentialGradedAlgebra (degreeZeroGrade Q Q) 0
 
+/-- The component of degree `n` of a commutative ring in degree zero, as a differential graded
+algebra, is that of its grading concentrated in degree zero, regraded cohomologically. -/
 theorem degreeZeroAlgebra_grading (n : ℤ) :
     (degreeZeroAlgebra Q).grading n = cohomologicalGrade (degreeZeroGrade Q Q) n :=
   rfl
 
+/-- A commutative ring in degree zero, as a differential graded algebra, is zero in every nonzero
+degree. -/
 theorem degreeZeroAlgebra_grading_eq_bot {n : ℤ} (hn : n ≠ 0) :
     (degreeZeroAlgebra Q).grading n = ⊥ := by
   refine (degreeZeroAlgebra_grading Q n).trans ?_
@@ -237,12 +247,16 @@ theorem degreeZeroAlgebra_grading_eq_bot {n : ℤ} (hn : n ≠ 0) :
   · exact cohomologicalGrade_of_pos _ h
   · exact (cohomologicalGrade_of_nonpos _ h).trans (degreeZeroGrade_eq_bot _ _ (by lia))
 
+/-- A homogeneous element of degree `m` of a commutative ring in degree zero is zero unless
+`m = 0`. -/
 theorem eq_zero_or_eq_zero_of_mem_degreeZeroAlgebra {m : ℤ} {a : Q}
     (ha : a ∈ (degreeZeroAlgebra Q).grading m) : m = 0 ∨ a = 0 := by
   refine or_iff_not_imp_left.2 fun hm ↦ ?_
   rw [degreeZeroAlgebra_grading_eq_bot Q hm] at ha
   exact (Submodule.mem_bot Q).1 ha
 
+/-- For any family $(\mathcal G_n)_{n\in\mathbb Z}$ of submodules of a `Q`-module, an element of
+degree `m` of the ring `Q` in degree zero maps $\mathcal G_n$ into $\mathcal G_{n+m}$. -/
 theorem smul_mem_of_mem_degreeZeroAlgebra {M : Type w} [AddCommGroup M] [Module Q M]
     (𝒢 : ℤ → Submodule Q M) {m n : ℤ} {a : Q} (ha : a ∈ (degreeZeroAlgebra Q).grading m) {x : M}
     (hx : x ∈ 𝒢 n) : a • x ∈ 𝒢 (n + m) := by
@@ -264,6 +278,8 @@ def liftDifferential : ULift.{t} M →ₗ[ULift.{t} Q] ULift.{t} M where
 variable {ℳ dM}
 
 omit [Decomposition ℳ] in
+/-- The differential of a complex, in the larger universe, maps the elements of cohomological degree
+`n` to elements of degree `n + 1`. -/
 theorem liftDifferential_mem (h : IsGradedComplex ℳ dM) (n : ℤ) (x : ULift.{t} M)
     (hx : x ∈ liftGrade.{u, v, t} ℳ n) :
     liftDifferential dM x ∈ liftGrade.{u, v, t} ℳ (n + 1) := by
@@ -348,6 +364,8 @@ noncomputable def complexCoords (M : Type v) [AddCommGroup M] [Module Q M] (f : 
   map_add' _ _ := Finsupp.ext fun _ ↦ smul_add _ _ _
   map_smul' _ _ := Finsupp.ext fun _ ↦ smul_comm _ _ _
 
+/-- The coordinate of $m\otimes f$ at $e_\lambda$ is $q_\lambda m$, where $q_\lambda$ is the
+coefficient of `f` at $e_\lambda$. -/
 @[simp]
 theorem complexCoords_apply {M : Type v} [AddCommGroup M] [Module Q M] (f : P) (m : M) (l : Λ) :
     complexCoords b M f m l = b.repr f l • m :=
@@ -359,6 +377,8 @@ noncomputable def complexCoordsD {M : Type v} [AddCommGroup M] [Module Q M]
     (ℳ : ℕ → Submodule Q M) [Decomposition ℳ] (dM : M →ₗ[Q] M) : (Λ →₀ M) →ₗ[Q] (Λ →₀ M) :=
   Finsupp.lsum Q fun l ↦ Finsupp.lsingle l ∘ₗ dM + complexCoords b M (dP (b l)) ∘ₗ gradeSign ℳ
 
+/-- The differential of $m\otimes e_\lambda$ is $dm\otimes e_\lambda+(-1)^{|m|}m\otimes de_\lambda$,
+in coordinates; here $(-1)^{|m|}m$ stands for the value at `m` of the sign map `gradeSign`. -/
 theorem complexCoordsD_single {M : Type v} [AddCommGroup M] [Module Q M]
     (ℳ : ℕ → Submodule Q M) [Decomposition ℳ] (dM : M →ₗ[Q] M) (l : Λ) (m : M) :
     complexCoordsD b dP ℳ dM (Finsupp.single l m) =
@@ -371,11 +391,14 @@ noncomputable def liftCoords (Λ : Type x) (M : Type v) [AddCommGroup M] :
     (Λ →₀ M) ≃+ (ULift.{t} Λ →₀ ULift.{t} M) :=
   (Finsupp.mapRange.addEquiv AddEquiv.ulift.symm).trans (Finsupp.domCongr Equiv.ulift.symm)
 
+/-- The coordinates in the larger universe are the given ones, moved to that universe. -/
 @[simp]
 theorem liftCoords_apply {M : Type v} [AddCommGroup M] (c : Λ →₀ M) (l : ULift.{t} Λ) :
     liftCoords.{v, x, t} Λ M c l = ULift.up (c l.down) :=
   rfl
 
+/-- The family with the only entry `m`, at $\lambda$, corresponds in the larger universe to the
+family with the only entry `m`, at $\lambda$. -/
 theorem liftCoords_single {M : Type v} [AddCommGroup M] (l : Λ) (m : M) :
     liftCoords.{v, x, t} Λ M (Finsupp.single l m) = Finsupp.single ⟨l⟩ ⟨m⟩ := by
   classical
@@ -391,10 +414,13 @@ noncomputable def liftBasis : Module.Basis (ULift.{t} Λ) (ULift.{t} Q) (ULift.{
       map_smul' := fun r y ↦ Finsupp.ext fun l ↦ congrArg ULift.up
         (DFunLike.congr_fun (b.repr.map_smul r.down y.down) l.down) }
 
+/-- The coefficients of an element for the basis in the larger universe are those of the underlying
+element for the given basis. -/
 theorem liftBasis_repr_apply (y : ULift.{t} P) (l : ULift.{t} Λ) :
     (liftBasis b).repr y l = ULift.up (b.repr y.down l.down) :=
   rfl
 
+/-- The elements of the basis in the larger universe are those of the given basis. -/
 theorem liftBasis_apply (l : ULift.{t} Λ) : liftBasis b l = ULift.up (b l.down) := by
   classical
   refine (liftBasis b).repr.injective (Finsupp.ext fun l' ↦ ?_)
@@ -435,6 +461,8 @@ noncomputable def rightComplexHom {θ : M →ₗ[Q] N} (hθ : IsGradeQuasiIso �
       exact mem_liftGrade_neg.2 (hθ.map_mem_grade k _ (mem_liftGrade_neg.1 hx))
   map_d := LinearMap.ext fun x ↦ congrArg ULift.up (hθ.map_differential x.down)
 
+/-- A quasi-isomorphism of complexes $\theta\colon M\to N$ is a quasi-isomorphism of right
+differential graded modules over the ground ring in degree zero. -/
 theorem isQuasiIsomorphism_rightComplexHom {θ : M →ₗ[Q] N} (hθ : IsGradeQuasiIso ℳ dM 𝒩 dN θ) :
     DifferentialGradedModule.IsQuasiIsomorphism (rightComplexHom.{u, v, v', t} hℳ h𝒩 hθ) := by
   intro n
@@ -467,6 +495,8 @@ noncomputable def leftComplexBasis :
   (liftBasis b : Module.Basis (ULift.{max u w x t} Λ) (ULift.{max u w x t} Q)
     (ULift.{max u w x t} P))
 
+/-- If $e_\lambda$ has degree `deg λ` in the complex, it has cohomological degree $-\deg\lambda$ in
+the associated left differential graded module. -/
 theorem leftComplexBasis_mem (hb : ∀ l, b l ∈ 𝒢 (deg l)) (l : ULift.{max u w x t} Λ) :
     leftComplexBasis.{u, w, x, t} b h𝒢 l ∈
       (leftComplexModule.{u, w, max x t} h𝒢).grading (-(deg l.down : ℤ)) := by
@@ -475,6 +505,9 @@ theorem leftComplexBasis_mem (hb : ∀ l, b l ∈ 𝒢 (deg l)) (l : ULift.{max 
     exact mem_liftGrade_neg.2 (hb _)
   exact this
 
+/-- A family of coordinates is of degree `n` in $M\otimes_QP$ if and only if the family in the
+larger universe is of cohomological degree $-n$ in the tensor product of the associated differential
+graded modules. -/
 theorem liftCoords_mem_iff (n : ℕ) (c : Λ →₀ M) :
     liftCoords.{v, x, max u v x t} Λ M c ∈ LeftModule.coordsGrading
         (rightComplexModule.{u, v, max u v x t} hℳ)
@@ -492,6 +525,8 @@ theorem liftCoords_mem_iff (n : ℕ) (c : Λ →₀ M) :
   exact LeftModule.mem_coordsGrading_iff.trans
     ⟨fun h l ↦ (key l).1 (h ⟨l⟩), fun h l ↦ (key l.down).2 (h l.down)⟩
 
+/-- The differential of $M\otimes_QP$ in coordinates corresponds in the larger universe to the
+differential of the tensor product of the associated differential graded modules. -/
 theorem liftCoords_complexCoordsD (c : Λ →₀ M) :
     liftCoords.{v, x, max u v w x t} Λ M (complexCoordsD b dP ℳ dM c) =
       LeftModule.coordsD (leftComplexBasis.{u, w, x, max v t} b h𝒢)

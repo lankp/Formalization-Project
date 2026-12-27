@@ -60,6 +60,10 @@ instance
 * Mathlib writes `f ≫ g` for `G ∘ F`: the unit is `η : 𝟙 a ⟶ f ≫ g`, the counit
   `ε : g ≫ f ⟶ 𝟙 b`, `(βF) ∘ η` is `η ≫ f ◁ β`, `ε ∘ (Fβ⁻¹)` is `β⁻¹ ▷ f ≫ ε`, and
   `β = (Gε) ∘ (η'G)` is `(ρ_ g).inv ≫ g ◁ η' ≫ (α_ g f g).inv ≫ ε ▷ g ≫ (λ_ g).hom`.
+
+## References
+
+* [GL26, Lemma C.1, Remarks C.2 and C.5]
 -/
 
 @[expose] public section
@@ -95,6 +99,8 @@ noncomputable def unitsComparisonIso (adj : CategoryTheory.Bicategory.Adjunction
     (adj' : CategoryTheory.Bicategory.Adjunction f g') : g ≅ g' :=
   asIso (unitsComparison adj adj')
 
+/-- The 2-morphism underlying the isomorphism `unitsComparisonIso adj adj'` between two right
+adjoints of `f` is the comparison `unitsComparison adj adj'`. -/
 @[simp]
 theorem unitsComparisonIso_hom (adj : CategoryTheory.Bicategory.Adjunction f g)
     (adj' : CategoryTheory.Bicategory.Adjunction f g') :
@@ -230,6 +236,7 @@ instance instMulActionAutAdjunction :
   one_smul := twist_refl
   mul_smul β γ adj := (twist_twist adj γ.asIso β.asIso).symm
 
+/-- The action of an automorphism `β` of `g` on the adjunctions `f ⊣ g` is the twist by `β`. -/
 theorem aut_smul_eq_twist (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g) :
     β • adj = twist adj β.asIso :=
   rfl
@@ -243,6 +250,8 @@ instance instMulActionAutOpAdjunction :
   one_smul := twistLeft_refl
   mul_smul α α' adj := (twistLeft_twistLeft adj α'.unop.asIso α.unop.asIso).symm
 
+/-- The action of an automorphism `α` of `f`, as an element of the opposite group, on the
+adjunctions `f ⊣ g` is the twist by `α` on the left adjoint. -/
 theorem autOp_smul_eq_twistLeft (α : (Aut f)ᵐᵒᵖ)
     (adj : CategoryTheory.Bicategory.Adjunction f g) :
     α • adj = twistLeft adj α.unop.asIso :=

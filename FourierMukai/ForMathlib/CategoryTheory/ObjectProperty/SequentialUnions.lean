@@ -42,6 +42,8 @@ instance : P.sequentialUnions.IsClosedUnderIsomorphisms where
     exact ⟨S, c, hc, ⟨e' ≪≫ e⟩, H⟩
 
 variable {P} in
+/-- A zero object is a sequential union of objects satisfying `P`, if `P` is closed under
+isomorphisms and holds for some zero object. -/
 theorem sequentialUnions_of_isZero [HasZeroMorphisms C] [P.ContainsZero]
     [P.IsClosedUnderIsomorphisms] (h : IsZero M) : P.sequentialUnions M :=
   ⟨(Functor.const ℕ).obj M, ⟨M, 𝟙 _⟩,

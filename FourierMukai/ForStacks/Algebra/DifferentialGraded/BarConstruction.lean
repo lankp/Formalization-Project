@@ -65,10 +65,13 @@ namespace DifferentialGradedModule
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, u} R}
   {V : DifferentialGradedModule.{u, u, u} A}
 
+/-- On the elements `v` of degree `p` of a differential graded module, the sign map
+$v\mapsto(-1)^{|v|}v$ is the multiplication by $(-1)^p$. -/
 theorem absKoszulSign_of_mem {p : ℤ} {v : V.M} (hv : v ∈ V.grading p) :
     absKoszulSign V v = (p.negOnePow : ℤ) • v :=
   absKoszulSign_apply_coe V p ⟨v, hv⟩
 
+/-- The sign map $v\mapsto(-1)^{|v|}v$ of a differential graded module is an involution. -/
 theorem absKoszulSign_absKoszulSign (v : V.M) : absKoszulSign V (absKoszulSign V v) = v := by
   induction v using DirectSum.Decomposition.inductionOn V.grading with
   | zero => simp
@@ -86,6 +89,9 @@ theorem absKoszulSign_map {V' : DifferentialGradedModule.{u, u, u} A} (β : V �
   | @homogeneous p v =>
     rw [absKoszulSign_of_mem v.2, absKoszulSign_of_mem (β.map_grading p v v.2), map_zsmul]
 
+/-- The sign map of a right differential graded module is compatible with the action:
+$(-1)^{|va|}va=\bigl((-1)^{|v|}v\bigr)\bigl((-1)^{|a|}a\bigr)$, extended additively to all
+elements. -/
 theorem absKoszulSign_op_smul (v : V.M) (a : A.A) :
     absKoszulSign V (MulOpposite.op a • v) =
       MulOpposite.op (signMap A a) • absKoszulSign V v := by
@@ -103,6 +109,8 @@ theorem absKoszulSign_op_smul (v : V.M) (a : A.A) :
         smul_comm (MulOpposite.op a.1) (p.negOnePow : ℤ) v.1, smul_smul, Int.negOnePow_add,
         Units.val_mul, mul_comm (p.negOnePow : ℤ)]
 
+/-- The sign map $v\mapsto(-1)^{|v|}v$ of a differential graded module anticommutes with the
+differential. -/
 theorem absKoszulSign_d (v : V.M) : absKoszulSign V (V.d v) = -V.d (absKoszulSign V v) := by
   induction v using DirectSum.Decomposition.inductionOn V.grading with
   | zero => simp
@@ -139,6 +147,8 @@ v\otimes\partial y$. -/
 noncomputable def tensorD : Module.End R (V.M ⊗[R] Y.M) :=
   absModDifferential V Y.toBase
 
+/-- The tensor differential of $V\otimes_RY$ sends $v\otimes y$ to
+$\partial v\otimes y+(-1)^{|v|}v\otimes\partial y$. -/
 theorem tensorD_tmul (v : V.M) (y : Y.M) :
     tensorD Y V (v ⊗ₜ y) = V.d v ⊗ₜ[R] y + absKoszulSign V v ⊗ₜ[R] Y.d y :=
   rfl
@@ -147,14 +157,19 @@ theorem tensorD_tmul (v : V.M) (y : Y.M) :
 noncomputable def stageMk : A.A →ₗ[R] Y.M →ₗ[R] (barStage Y).M :=
   TensorProduct.mk R (A.A ⧸ unitRange A) Y.M ∘ₗ toUnitCokernel A
 
+/-- The element $\tilde1\otimes y$ of $\Sigma\widetilde A\otimes_RY$ is zero. -/
 theorem stageMk_one (y : Y.M) : stageMk Y 1 y = 0 := by
   have h : toUnitCokernel A 1 = 0 := by simpa using toUnitCokernel_smul_one (A := A) (1 : R)
   exact (congrArg (· ⊗ₜ[R] y) h).trans (TensorProduct.zero_tmul _ _)
 
+/-- The differential of $\Sigma\widetilde A\otimes_RY$ sends $\tilde a\otimes y$ to
+$-\widetilde{\partial a}\otimes y-(-1)^{|a|}\tilde a\otimes\partial y$. -/
 theorem barStage_d_stageMk (a : A.A) (y : Y.M) :
     (barStage Y).d (stageMk Y a y) = -stageMk Y (A.d a) y - stageMk Y (signMap A a) (Y.d y) :=
   barStageBase_d_tmul Y a y
 
+/-- The action of `A` on $\Sigma\widetilde A\otimes_RY$ is $a\cdot(\tilde a'\otimes
+y)=(-1)^{|a|}(\widetilde{aa'}\otimes y-\tilde a\otimes a'y)$. -/
 theorem smul_stageMk (a a' : A.A) (y : Y.M) :
     a • stageMk Y a' y = stageMk Y (signMap A a * a') y - stageMk Y (signMap A a) (a' • y) :=
   barStageAct_tmul Y a a' y
@@ -170,6 +185,8 @@ construction, $v\otimes\tilde a\otimes y\mapsto(-1)^{|v|}(va\otimes y-v\otimes a
 noncomputable def boundary : V.M ⊗[R] (barStage Y).M →ₗ[R] V.M ⊗[R] Y.M :=
   barBoundary Y V
 
+/-- The boundary $V\otimes_R\Sigma\widetilde A\otimes_RY\to V\otimes_RY$ sends
+$v\otimes\tilde a\otimes y$ to $(-1)^{|v|}(va\otimes y-v\otimes ay)$. -/
 theorem boundary_tmul (v : V.M) (a : A.A) (y : Y.M) :
     boundary Y V (v ⊗ₜ stageMk Y a y) =
       (MulOpposite.op a • absKoszulSign V v) ⊗ₜ[R] y - absKoszulSign V v ⊗ₜ[R] (a • y) :=
@@ -234,17 +251,25 @@ noncomputable def stagesMk (p : ℕ) :
     A.A →ₗ[R] (barStages U p).M →ₗ[R] (barStages U (p + 1)).M :=
   stageMk (barStages U p)
 
+/-- For `y` in $(\Sigma\widetilde A)^{\otimes p}\otimes U$, the differential of $\tilde a\otimes y$
+in $(\Sigma\widetilde A)^{\otimes(p+1)}\otimes U$ is $-\widetilde{\partial a}\otimes
+y-(-1)^{|a|}\tilde a\otimes\partial y$. -/
 theorem stages_d_stagesMk (p : ℕ) (a : A.A) (y : (barStages U p).M) :
     (barStages U (p + 1)).d (stagesMk U p a y) =
       -stagesMk U p (A.d a) y - stagesMk U p (signMap A a) ((barStages U p).d y) :=
   barStage_d_stageMk (barStages U p) a y
 
+/-- For `y` in $(\Sigma\widetilde A)^{\otimes p}\otimes U$, the action of `A` on
+$(\Sigma\widetilde A)^{\otimes(p+1)}\otimes U$ is $a\cdot(\tilde a'\otimes
+y)=(-1)^{|a|}(\widetilde{aa'}\otimes y-\tilde a\otimes a'y)$. -/
 theorem smul_stagesMk (p : ℕ) (a a' : A.A) (y : (barStages U p).M) :
     a • stagesMk U p a' y =
       stagesMk U p (signMap A a * a') y - stagesMk U p (signMap A a) (a' • y) :=
   smul_stageMk (barStages U p) a a' y
 
 variable {U} in
+/-- Two linear maps on $(\Sigma\widetilde A)^{\otimes(p+1)}\otimes U$ are equal if they agree on the
+elements $\tilde a\otimes y$ with `y` in $(\Sigma\widetilde A)^{\otimes p}\otimes U$. -/
 theorem stages_ext {p : ℕ} {N : Type*} [AddCommGroup N] [Module R N]
     {f g : (barStages U (p + 1)).M →ₗ[R] N}
     (h : ∀ a y, f (stagesMk U p a y) = g (stagesMk U p a y)) : f = g :=
@@ -256,16 +281,24 @@ noncomputable def stagesBoundary (p : ℕ) :
     V.M ⊗[R] (barStages U (p + 1)).M →ₗ[R] V.M ⊗[R] (barStages U p).M :=
   boundary (barStages U p) V
 
+/-- For `y` in $(\Sigma\widetilde A)^{\otimes p}\otimes U$, the boundary $V\otimes(\Sigma\widetilde
+A)^{\otimes(p+1)}\otimes U\to V\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ sends
+$v\otimes\tilde a\otimes y$ to $(-1)^{|v|}(va\otimes y-v\otimes ay)$. -/
 theorem stagesBoundary_tmul (p : ℕ) (v : V.M) (a : A.A) (y : (barStages U p).M) :
     stagesBoundary V U p (v ⊗ₜ stagesMk U p a y) =
       (MulOpposite.op a • absKoszulSign V v) ⊗ₜ[R] y - absKoszulSign V v ⊗ₜ[R] (a • y) :=
   rfl
 
+/-- The boundary $V\otimes(\Sigma\widetilde A)^{\otimes(p+1)}\otimes U\to V\otimes(\Sigma\widetilde
+A)^{\otimes p}\otimes U$ anticommutes with the tensor differentials. -/
 theorem tensorD_stagesBoundary (p : ℕ) (x : V.M ⊗[R] (barStages U (p + 1)).M) :
     tensorD (barStages U p) V (stagesBoundary V U p x) =
       -stagesBoundary V U p (tensorD (barStages U (p + 1)) V x) :=
   tensorD_boundary (barStages U p) V x
 
+/-- The composite of two consecutive boundaries $V\otimes(\Sigma\widetilde A)^{\otimes(p+2)}\otimes
+U\to V\otimes(\Sigma\widetilde A)^{\otimes(p+1)}\otimes U\to V\otimes(\Sigma\widetilde A)^{\otimes
+p}\otimes U$ is zero. -/
 theorem stagesBoundary_stagesBoundary (p : ℕ) (x : V.M ⊗[R] (barStages U (p + 2)).M) :
     stagesBoundary V U p (stagesBoundary V U (p + 1) x) = 0 :=
   boundary_boundary (barStages U p) V x
@@ -275,10 +308,14 @@ noncomputable def barSummand (p : ULift.{u} ℕ) :
     DifferentialGradedModule.{u, u, u} (degreeZero R R) :=
   absoluteTensorModule V (barStages U p.down).toBase
 
+/-- The elements of degree `n` of the `p`-th summand of the bar construction are those of the tensor
+product $V\otimes_R\bigl((\Sigma\widetilde A)^{\otimes p}\otimes U\bigr)$. -/
 theorem barSummand_grading (p : ULift.{u} ℕ) (n : ℤ) :
     (barSummand V U p).grading n = absModGrading V (barStages U p.down).toBase n :=
   rfl
 
+/-- The differential of the `p`-th summand of the bar construction is the tensor differential of
+$V\otimes_R\bigl((\Sigma\widetilde A)^{\otimes p}\otimes U\bigr)$. -/
 theorem barSummand_d (p : ULift.{u} ℕ) :
     (barSummand V U p).d = absModDifferential V (barStages U p.down).toBase :=
   rfl
@@ -314,22 +351,31 @@ noncomputable def barD' : Module.End R (BarCarrier V U) :=
 noncomputable def barD : Module.End R (BarCarrier V U) :=
   barD' V U + barD'' V U
 
+/-- The part $\partial'$ of the differential of the bar construction maps the `p`-th summand to
+itself, by the tensor differential. -/
 theorem barD'_barMk (p : ℕ) (x : V.M ⊗[R] (barStages U p).M) :
     barD' V U (barMk V U p x) = barMk V U p (tensorD (barStages U p) V x) :=
   DirectSum.toModule_lof R _ _
 
+/-- The part $\partial''$ of the differential of the bar construction is zero on the summand
+$V\otimes U$. -/
 theorem barD''_barMk_zero (x : V.M ⊗[R] (barStages U 0).M) : barD'' V U (barMk V U 0 x) = 0 :=
   DirectSum.toModule_lof R (⟨0⟩ : ULift.{u} ℕ) _
 
+/-- The part $\partial''$ of the differential of the bar construction maps the summand of index
+`p + 1` to that of index `p`, by the boundary of the standard complex. -/
 theorem barD''_barMk_succ (p : ℕ) (x : V.M ⊗[R] (barStages U (p + 1)).M) :
     barD'' V U (barMk V U (p + 1) x) = barMk V U p (stagesBoundary V U p x) :=
   DirectSum.toModule_lof R (⟨p + 1⟩ : ULift.{u} ℕ) _
 
+/-- On the `p`-th summand of the bar construction, the differential is the sum of the tensor
+differential and of $\partial''$. -/
 theorem barD_barMk (p : ℕ) (x : V.M ⊗[R] (barStages U p).M) :
     barD V U (barMk V U p x) =
       barMk V U p (tensorD (barStages U p) V x) + barD'' V U (barMk V U p x) := by
   rw [barD, LinearMap.add_apply, barD'_barMk]
 
+/-- The tensor differential of $V\otimes_RY$ has square zero. -/
 theorem tensorD_tensorD (x : V.M ⊗[R] Y.M) : tensorD Y V (tensorD Y V x) = 0 :=
   LinearMap.congr_fun (absModDifferential_sq V Y.toBase) x
 
@@ -357,6 +403,8 @@ theorem mem_barGrading_iff {n : ℤ} {x : BarCarrier V U} :
     x ∈ barGrading V U n ↔ ∀ p, x p ∈ absModGrading V (barStages U p.down).toBase n :=
   mem_directSumGrading _
 
+/-- The inclusion of the `p`-th summand $V\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ in the
+bar construction preserves degrees. -/
 theorem barMk_mem {p : ℕ} {n : ℤ} {x : V.M ⊗[R] (barStages U p).M}
     (hx : x ∈ absModGrading V (barStages U p).toBase n) : barMk V U p x ∈ barGrading V U n :=
   lof_mem_directSumGrading (barSummand V U) ⟨p⟩ hx
@@ -392,6 +440,8 @@ private theorem boundary_tmul_stageMk_mem {p i j : ℤ} {v : V.M} (hv : v ∈ V.
   refine (boundary_tmul Y V v a y).symm ▸ sub_mem (key ?_ (V.smul_mem _ _ _ a hsv ha) hy)
     (key ?_ hsv (Y.smul_mem _ _ a y ha hy)) <;> lia
 
+/-- The boundary $V\otimes_R\Sigma\widetilde A\otimes_RY\to V\otimes_RY$ raises the degree by
+one. -/
 theorem boundary_mem {n : ℤ} {x : V.M ⊗[R] (barStage Y).M}
     (hx : x ∈ absModGrading V (barStage Y).toBase n) :
     boundary Y V x ∈ absModGrading V Y.toBase (n + 1) := by
@@ -422,6 +472,7 @@ theorem boundary_mem {n : ℤ} {x : V.M ⊗[R] (barStage Y).M}
       obtain ⟨i, j, b, y, ⟨a, ha, rfl⟩, hy, rfl, rfl⟩ := hw
       exact boundary_tmul_stageMk_mem Y hv ha hy
 
+/-- The differential of the bar construction raises the degree by one. -/
 theorem barD_mem {n : ℤ} {x : BarCarrier V U} (hx : x ∈ barGrading V U n) :
     barD V U x ∈ barGrading V U (n + 1) := by
   classical
@@ -469,15 +520,21 @@ theorem barUnit_apply (u : (barStages U 0).M) :
     barUnit U u = barMk (regularModule A) U 0 ((1 : A.A) ⊗ₜ u) :=
   rfl
 
+/-- The homotopy $\sigma$ of the bar construction $B(A,U)$ sends $a\otimes y$ in the `p`-th summand
+to $1\otimes\tilde a\otimes y$ in the summand of index `p + 1`. -/
 theorem barContraction_barMk (p : ℕ) (a : A.A) (y : (barStages U p).M) :
     barContraction U (barMk (regularModule A) U p (a ⊗ₜ y)) =
       barMk (regularModule A) U (p + 1) ((1 : A.A) ⊗ₜ stagesMk U p a y) :=
   DirectSum.toModule_lof R (⟨p⟩ : ULift.{u} ℕ) _
 
+/-- The augmentation $\pi\colon B(A,U)\to U$ sends $a\otimes u$ in the summand $A\otimes U$ to
+`au`. -/
 theorem barAugmentation_barMk_zero (a : A.A) (y : (barStages U 0).M) :
     barAugmentation U (barMk (regularModule A) U 0 (a ⊗ₜ y)) = a • y :=
   DirectSum.toModule_lof R (⟨0⟩ : ULift.{u} ℕ) _
 
+/-- The augmentation $\pi\colon B(A,U)\to U$ is zero on the summands
+$A\otimes(\Sigma\widetilde A)^{\otimes(p+1)}\otimes U$. -/
 theorem barAugmentation_barMk_succ (p : ℕ) (x : A.A ⊗[R] (barStages U (p + 1)).M) :
     barAugmentation U (barMk (regularModule A) U (p + 1) x) = 0 :=
   DirectSum.toModule_lof R (⟨p + 1⟩ : ULift.{u} ℕ) _
@@ -493,10 +550,15 @@ theorem barCarrier_regular_ext {N : Type*} [AddCommGroup N] [Module R N]
     (f := f ∘ₗ barMk (regularModule A) U p) (g := g ∘ₗ barMk (regularModule A) U p)
     (TensorProduct.ext' fun a y ↦ h p a y) x
 
+/-- The tensor differential of $A\otimes_RY$ sends $a\otimes y$ to
+$\partial a\otimes y+(-1)^{|a|}a\otimes\partial y$. -/
 theorem tensorD_regular_tmul (a : A.A) (y : Y.M) :
     tensorD Y (regularModule A) (a ⊗ₜ y) = A.d a ⊗ₜ[R] y + signMap A a ⊗ₜ[R] Y.d y :=
   rfl
 
+/-- For `y` in $(\Sigma\widetilde A)^{\otimes p}\otimes U$, the boundary $A\otimes(\Sigma\widetilde
+A)^{\otimes(p+1)}\otimes U\to A\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ sends
+$a\otimes\tilde b\otimes y$ to $(-1)^{|a|}(ab\otimes y-a\otimes by)$. -/
 theorem stagesBoundary_regular_tmul (p : ℕ) (a b : A.A) (y : (barStages U p).M) :
     stagesBoundary (regularModule A) U p (a ⊗ₜ stagesMk U p b y) =
       (signMap A a * b) ⊗ₜ[R] y - signMap A a ⊗ₜ[R] (b • y) :=
@@ -641,6 +703,8 @@ theorem barD_smul (a : A.A) (x : BarCarrier (regularModule A) U) :
   refine (add_assoc _ _ _).trans (congrArg₂ (· + ·) (smul_barMk U p _ _).symm ?_)
   exact (congrArg (· + _) (smul_barMk U p _ _).symm).trans ((smul_add _ _ _).symm.trans h4.symm)
 
+/-- The action of `A` on the bar construction $B(A,U)$ is graded: the product of an element of `A`
+of degree `m` and an element of degree `n` has degree $m+n$. -/
 theorem smul_mem_barGrading {m n : ℤ} {a : A.A} (ha : a ∈ A.grading m)
     {x : BarCarrier (regularModule A) U} (hx : x ∈ barGrading (regularModule A) U n) :
     a • x ∈ barGrading (regularModule A) U (m + n) := fun p ↦ by

@@ -119,6 +119,6 @@ theorem perf_push_structureObj_of_isPullback
       (torIndependent_of_isFlat_left s x.hom (isFlat_of_isEtale B S hS hs)))
     (IntegralTransform.structureObj x.space) hO.1.2
   exact RingedSite.IsPerfect.of_iso _ (perf_pull s h)
-    (@asIso _ _ _ _ _ hβ ≪≫ (push i).mapIso (RelativelyQuasiPerfect.pullUnitIso b))
+    (@asIso _ _ _ _ _ hβ ≪≫ (push i).mapIso (smallEtaleDerivedPullbackUnitIso B S hS b))
 
 end FourierMukai.Perfectness

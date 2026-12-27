@@ -9,12 +9,12 @@ public import FourierMukai.CategoricalPreliminaries.CompactObjects
 public import FourierMukai.CategoricalPreliminaries.StacksBridges
 public import FourierMukai.WeakApproximability.GeneratorBridge
 public import FourierMukai.WeakApproximability.GluedNormalization
-public import FourierMukai.WeakApproximability.SmallModel
 public import FourierMukai.WeakApproximability.Transport
 public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CellStructure
 public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CompactGenerators
 public import FourierMukai.CategoricalPreliminaries.CompactGeneration
 public import FourierMukai.Tags.Attribute
+public import StacksFrontier.CategoryTheory.Triangulated.ShrinkHomsTriangulated
 
 /-!
 # Compact generators: classical and localizing generation

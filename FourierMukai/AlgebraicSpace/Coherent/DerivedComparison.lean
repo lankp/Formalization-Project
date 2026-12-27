@@ -60,6 +60,8 @@ def cohDerivedMinusι :
       DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) :=
   DerivedCategory.Minus.ι ⋙ (isCoherent.{u, u} B S hS X.1 X.2).ι.mapDerivedCategory
 
+/-- The functor `D⁻(coh(X)) ⥤ D(𝒪_X)` takes its values in `D⁻_coh(X)`: the image of a bounded above
+complex of coherent modules is bounded above and has coherent cohomology. -/
 theorem derivedCategoryBMinus_cohDerivedMinusι_obj
     (K : DerivedCategory.Minus (CoherentModules.{u, u} B S hS X.1 X.2)) :
     DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.1 X.2)
@@ -122,18 +124,23 @@ variable {X} (hX : Space.IsNoetherian B S hS B.contains_terminal X.1)
 
 include hX
 
+/-- Let `X` be a Noetherian algebraic space. The functor `D(Qcoh(X)) ⥤ D(𝒪_X)` induced by the
+inclusion of the quasi-coherent modules is full. -/
 theorem full_mapDerivedCategory_quasicoherentSheavesι :
     (quasicoherentSheavesι B S hS X).mapDerivedCategory.Full :=
   have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
     hX
   Functor.Full.of_iso (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2)
 
+/-- Let `X` be a Noetherian algebraic space. The functor `D(Qcoh(X)) ⥤ D(𝒪_X)` induced by the
+inclusion of the quasi-coherent modules is faithful. -/
 theorem faithful_mapDerivedCategory_quasicoherentSheavesι :
     (quasicoherentSheavesι B S hS X).mapDerivedCategory.Faithful :=
   have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
     hX
   Functor.Faithful.of_iso (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2)
 
+/-- Let `X` be a Noetherian algebraic space. The functor `D⁻(coh(X)) ⥤ D(𝒪_X)` is full. -/
 theorem full_cohDerivedMinusι : (cohDerivedMinusι X).Full :=
   have : Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     ⟨hX.2.2⟩
@@ -141,6 +148,7 @@ theorem full_cohDerivedMinusι : (cohDerivedMinusι X).Full :=
   have := full_mapDerivedCategory_quasicoherentSheavesι hX
   Functor.Full.of_iso (cohDerivedMinusInclusionCompIso X)
 
+/-- Let `X` be a Noetherian algebraic space. The functor `D⁻(coh(X)) ⥤ D(𝒪_X)` is faithful. -/
 theorem faithful_cohDerivedMinusι : (cohDerivedMinusι X).Faithful :=
   have : Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     ⟨hX.2.2⟩

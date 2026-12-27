@@ -45,6 +45,11 @@ Lemma 4.3 (1) and (4) of [LP26] as printed, with Stacks 09SR from AxiomMath, are
 `FourierMukai.WeakApproximability.exists_nonneg_le_jStar_obj_of_isZeroDetecting` and
 `FourierMukai.WeakApproximability.eventually_hom_biprod_shift_jShriek_eq_zero`
 (`FourierMukai/WeakApproximability/Gluing.lean`).
+
+## References
+
+* [LP26, Lemma 4.3 (4)]
+* [Nee96, Theorem 5.1]
 -/
 
 @[expose] public section
@@ -74,10 +79,12 @@ def eventuallyHomZeroTarget (X : C) : ObjectProperty C :=
   fun Y ↦ EventuallyHomZero X Y
 
 omit [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
+/-- `Hom(0, Y⟦n⟧)` vanishes for all sufficiently large `n`. -/
 lemma eventuallyHomZero_zero_source (Y : C) : EventuallyHomZero (0 : C) Y :=
   ⟨0, fun _ _ f ↦ (isZero_zero C).eq_of_src f 0⟩
 
 omit [Pretriangulated C] in
+/-- `Hom(X, 0⟦n⟧)` vanishes for all sufficiently large `n`. -/
 lemma eventuallyHomZero_zero_target (X : C) : EventuallyHomZero X (0 : C) :=
   ⟨0, fun n _ f ↦ ((shiftFunctor C n).map_isZero (isZero_zero C)).eq_of_tgt f 0⟩
 
@@ -96,6 +103,8 @@ instance (X : C) : (eventuallyHomZeroTarget X).IsClosedUnderIsomorphisms where
     exact hN n hn (f ≫ ((shiftFunctor C n).mapIso e).inv)
 
 omit [HasZeroObject C] [Pretriangulated C] in
+/-- If `Hom(X, Y⟦n⟧)` vanishes for all sufficiently large `n`, then so does `Hom(X⟦s⟧, Y⟦n⟧)`, for
+every integer `s`. -/
 lemma eventuallyHomZero_source_shift {X Y : C} (s : ℤ)
     (h : EventuallyHomZero X Y) : EventuallyHomZero (X⟦s⟧) Y := by
   obtain ⟨N, hN⟩ := h
@@ -105,6 +114,8 @@ lemma eventuallyHomZero_source_shift {X Y : C} (s : ℤ)
   exact hN (n - s) (by lia) _
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
+/-- If `Hom(X, Y⟦n⟧)` vanishes for all sufficiently large `n`, then so does `Hom(X, Y⟦s⟧⟦n⟧)`, for
+every integer `s`. -/
 lemma eventuallyHomZero_target_shift {X Y : C} (s : ℤ)
     (h : EventuallyHomZero X Y) : EventuallyHomZero X (Y⟦s⟧) := by
   obtain ⟨N, hN⟩ := h

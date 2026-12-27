@@ -45,6 +45,10 @@ which are in `FourierMukai/WeakApproximability/Defs.lean`: the shift intervals `
 * `IsGenerator G` says that the shifts of `G` separate morphisms.  LP26's formulation
   "`Hom(G[n], E) = 0` for all `n` implies `E ≅ 0`" is `IsZeroDetecting`
   (`FourierMukai/WeakApproximability/Defs.lean`).
+
+## References
+
+* [LP26, §2.1.2, §2.1.5, Definition 2.1]
 -/
 
 @[expose] public section
@@ -61,6 +65,8 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [Preadditive C] in
+/-- An object lies in `H[a,b]` if and only if it is isomorphic to `H⟦-k⟧` for some integer `k` with
+`a ≤ k ≤ b`. -/
 lemma mem_shiftInterval {H X : C} {a b : ℤ} :
     shiftInterval H a b X ↔ ∃ k : ℤ, a ≤ k ∧ k ≤ b ∧ Nonempty (X ≅ H⟦-k⟧) :=
   Iff.rfl
@@ -96,6 +102,8 @@ instance (J : Type w) : (Coprod.{w} P).IsClosedUnderColimitsOfShape (Discrete J)
 instance : (Coprod.{w} P).IsTriangulatedClosed₂ where
   ext₂' T hT h₁ h₃ := (Coprod.{w} P).le_isoClosure _ (.of_extension T hT h₁ h₃)
 
+/-- A class `P` of objects is contained in its closure `Coprod P` under small coproducts and
+extensions. -/
 lemma le_coprod : P ≤ Coprod.{w} P := fun X hX ↦ .of_mem X hX
 
 /-- Monotonicity of the coproduct/extension closure. -/

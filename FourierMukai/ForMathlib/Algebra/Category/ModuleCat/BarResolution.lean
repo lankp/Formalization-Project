@@ -81,14 +81,21 @@ abbreviation, so that the module structure of `Bₙ` is found by unification. -/
 abbrev barResolutionObj (M : ModuleCat.{u} S) (n : ℕ) : ModuleCat.{u} S :=
   Adjunction.barObj (extendScalars.{u, u, u} f) (restrictScalars.{u, u, u} f) M n
 
+/-- The term of degree `n` of the bar resolution of `M` relative to `f` is the term $B_{n+1}$ of the
+augmented bar resolution, where $B_0=M$ and $B_{n+1}=S\otimes_{S_0}B_n$. -/
 lemma barResolution_X (M : ModuleCat.{u} S) (n : ℕ) :
     (barResolution f M).X n = barResolutionObj f M (n + 1) :=
   rfl
 
+/-- The differential of the bar resolution of `M` from degree `n + 1` to degree `n` is the
+differential $B_{n+2}\to B_{n+1}$ of the bar construction of the adjunction between extension and
+restriction of scalars along `f`. -/
 lemma barResolution_d (M : ModuleCat.{u} S) (n : ℕ) :
     (barResolution f M).d (n + 1) n = (extendRestrictScalarsAdj.{u, u, u} f).barD M (n + 1) :=
   (extendRestrictScalarsAdj.{u, u, u} f).barComplex_d M n
 
+/-- In degree `0` the augmentation of the bar resolution of `M` is the differential
+$B_1=S\otimes_{S_0}M\to B_0=M$ of the augmented bar resolution. -/
 lemma barResolutionAugmentation_f_zero (M : ModuleCat.{u} S) :
     (barResolutionAugmentation f M).f 0 = (extendRestrictScalarsAdj.{u, u, u} f).barD M 0 :=
   (extendRestrictScalarsAdj.{u, u, u} f).barAugmentation_f_zero M

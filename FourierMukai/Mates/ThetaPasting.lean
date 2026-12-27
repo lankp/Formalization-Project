@@ -33,6 +33,15 @@ This file draws the objectwise consequences, for any `PullPushData`:
 
 Conventions of `FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` (Mathlib's
 `CommSq.vert_comp` is GL26's horizontal pasting).
+
+## References
+
+* [GL26, Lemma 7.17 (1)]
+* [GL26, Remark 7.18 (2)]
+* [GL26, Lemma 7.20]
+* [Lan26c, Proposition 1.4]
+* [Lip09, (3.7.2) (ii)]
+* [Stacks, Tag 0E46]
 -/
 
 public section

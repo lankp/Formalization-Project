@@ -79,6 +79,10 @@ triadjunction.
 
 * Objects are bundled at fixed universe levels: `TriangCat.{v, u}` has underlying category in
   `Cat.{v, u}`.
+
+## References
+
+* [GL26, Definitions B.6, B.8 and B.9, Lemmas B.7 and B.10]
 -/
 
 @[expose] public section
@@ -98,30 +102,56 @@ theorem Hom₂.isTrinatural {X Y : TriangCat.{v, u}} {f g : Hom X Y} (η : Hom�
 
 /-! ### The bicategory -/
 
+/-- Two 2-morphisms of `Triang` are equal if their underlying natural transformations are. -/
 @[ext]
 lemma hom₂_ext {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} {α β : f ⟶ g} (h : α.τ = β.τ) :
     α = β :=
   Hom₂.ext h
 
+/-- The natural transformation underlying the 2-isomorphism of `Triang` given by a natural
+isomorphism `e` that commutes with the shifts is `e`. -/
 @[simp] lemma isoMk_hom_τ {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     [NatTrans.CommShift e.hom ℤ] : (isoMk e).hom.τ = e.hom := rfl
+
+/-- The natural transformation underlying the inverse of the 2-isomorphism of `Triang` given by a
+natural isomorphism `e` that commutes with the shifts is the inverse of `e`. -/
 @[simp] lemma isoMk_inv_τ {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     [NatTrans.CommShift e.hom ℤ] : (isoMk e).inv.τ = e.inv := rfl
 
+/-- The left whiskering in `Triang` is the left whiskering of the underlying natural
+transformations. -/
 @[simp] lemma whiskerLeft_τ {X Y Z : TriangCat.{v, u}} (f : X ⟶ Y) {g h : Y ⟶ Z}
     (η : g ⟶ h) : (f ◁ η).τ = Functor.whiskerLeft f.F η.τ := rfl
+
+/-- The right whiskering in `Triang` is the right whiskering of the underlying natural
+transformations. -/
 @[simp] lemma whiskerRight_τ {X Y Z : TriangCat.{v, u}} {f g : X ⟶ Y} (η : f ⟶ g)
     (h : Y ⟶ Z) : (η ▷ h).τ = Functor.whiskerRight η.τ h.F := rfl
+
+/-- The associator of `Triang` is the associator of the underlying functors. -/
 @[simp] lemma associator_hom_τ {W X Y Z : TriangCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y)
     (h : Y ⟶ Z) : (α_ f g h).hom.τ = (Functor.associator f.F g.F h.F).hom := rfl
+
+/-- The inverse of the associator of `Triang` is the inverse of the associator of the underlying
+functors. -/
 @[simp] lemma associator_inv_τ {W X Y Z : TriangCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y)
     (h : Y ⟶ Z) : (α_ f g h).inv.τ = (Functor.associator f.F g.F h.F).inv := rfl
+
+/-- The left unitor of `Triang` is the left unitor of the underlying functor. -/
 @[simp] lemma leftUnitor_hom_τ {X Y : TriangCat.{v, u}} (f : X ⟶ Y) :
     (λ_ f).hom.τ = (Functor.leftUnitor f.F).hom := rfl
+
+/-- The inverse of the left unitor of `Triang` is the inverse of the left unitor of the underlying
+functor. -/
 @[simp] lemma leftUnitor_inv_τ {X Y : TriangCat.{v, u}} (f : X ⟶ Y) :
     (λ_ f).inv.τ = (Functor.leftUnitor f.F).inv := rfl
+
+/-- The right unitor of `Triang` is the right unitor of the underlying functor. -/
 @[simp] lemma rightUnitor_hom_τ {X Y : TriangCat.{v, u}} (f : X ⟶ Y) :
     (ρ_ f).hom.τ = (Functor.rightUnitor f.F).hom := rfl
+
+/-- The inverse of the right unitor of `Triang` is the inverse of the right unitor of the underlying
+functor. -/
 @[simp] lemma rightUnitor_inv_τ {X Y : TriangCat.{v, u}} (f : X ⟶ Y) :
     (ρ_ f).inv.τ = (Functor.rightUnitor f.F).inv := rfl
 
@@ -140,6 +170,8 @@ noncomputable def Hom.ofOne {X Y : TriangCat.{v, u}} (F : X.base ⥤ Y.base)
   haveI := (F.isTriangulated_ofOne_iff ξ).2 h
   ⟨F⟩
 
+/-- The 1-morphism of `Triang` given by a pair `(F, ξ)` has the translation isomorphism `ξ` in
+degree one. -/
 @[simp]
 lemma Hom.ofOne_commShiftIso_one {X Y : TriangCat.{v, u}} (F : X.base ⥤ Y.base)
     (ξ : shiftFunctor X.base (1 : ℤ) ⋙ F ≅ F ⋙ shiftFunctor Y.base (1 : ℤ))
@@ -160,6 +192,8 @@ lemma Hom.ext_of_commShiftIso {X Y : TriangCat.{v, u}} (F : X.base ⥤ Y.base)
   subst this
   rfl
 
+/-- The natural transformation underlying the 2-morphism of `Triang` given by an equality of
+1-morphisms is the one given by the equality of the underlying functors. -/
 @[simp] lemma eqToHom_τ {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (h : f = g) :
     (eqToHom h).τ = eqToHom (congrArg Hom.F h) := by
   subst h; rfl
@@ -333,10 +367,17 @@ def toCatWithTranslation :
         simp only [Trans.comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm }
 
+/-- The category with translation given by a triangulated category is the one given by `toTrans`. -/
 @[simp] lemma toCatWithTranslation_obj_toTransCat (X : TriangCat.{v, u}) :
     (toCatWithTranslation.obj X).toTransCat = toTrans.obj X := rfl
+
+/-- The 1-morphism of categories with translation given by a triangulated functor is the one given
+by `toTrans`. -/
 @[simp] lemma toCatWithTranslation_map_hom {X Y : TriangCat.{v, u}} (f : X ⟶ Y) :
     (toCatWithTranslation.map f).hom = toTrans.map f := rfl
+
+/-- The 2-morphism of categories with translation given by a 2-morphism of `Triang` is the one given
+by `toTrans`. -/
 @[simp] lemma toCatWithTranslation_map₂_hom {X Y : TriangCat.{v, u}} {f g : X ⟶ Y}
     (η : f ⟶ g) : (toCatWithTranslation.map₂ η).hom = toTrans.map₂ η := rfl
 
@@ -396,8 +437,13 @@ def adjunctionOfCommShift (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) [adj.C
     ext c
     simp [rightZigzag, bicategoricalComp]
 
+/-- The unit of the adjunction in `Triang` given by an adjunction of functors that commutes with the
+shifts is the unit of that adjunction. -/
 @[simp] lemma adjunctionOfCommShift_unit_τ (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F)
     [adj.CommShift ℤ] : (adjunctionOfCommShift f g adj).unit.τ = adj.unit := rfl
+
+/-- The counit of the adjunction in `Triang` given by an adjunction of functors that commutes with
+the shifts is the counit of that adjunction. -/
 @[simp] lemma adjunctionOfCommShift_counit_τ (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F)
     [adj.CommShift ℤ] : (adjunctionOfCommShift f g adj).counit.τ = adj.counit := rfl
 
@@ -417,8 +463,13 @@ def Adjunction.toCat {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.Adjunction f g)
         have hc := congrArg (fun τ ↦ τ.app c) h
         simpa [rightZigzag, bicategoricalComp] using hc }
 
+/-- The unit of the adjunction of functors underlying an adjunction in `Triang` is the natural
+transformation underlying its unit. -/
 @[simp] lemma Adjunction.toCat_unit {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.Adjunction f g) :
     (Adjunction.toCat A).unit = A.unit.τ := rfl
+
+/-- The counit of the adjunction of functors underlying an adjunction in `Triang` is the natural
+transformation underlying its counit. -/
 @[simp] lemma Adjunction.toCat_counit {f : X ⟶ Y} {g : Y ⟶ X}
     (A : Bicategory.Adjunction f g) : (Adjunction.toCat A).counit = A.counit.τ := rfl
 
@@ -452,9 +503,14 @@ noncomputable def Hom.rightAdjoint (f : X ⟶ Y) {G : Y.base ⥤ X.base} (adj : 
   haveI := (isTriangulated_rightAdjoint_and_isTrinatural adj).1
   ⟨G⟩
 
+/-- The functor underlying the right adjoint 1-morphism of `Triang` given by an adjunction `f.F ⊣ G`
+is `G`. -/
 @[simp] lemma Hom.rightAdjoint_F (f : X ⟶ Y) {G : Y.base ⥤ X.base} (adj : f.F ⊣ G) :
     (f.rightAdjoint adj).F = G := rfl
 
+/-- The right adjoint 1-morphism of `Triang` given by an adjunction `f.F ⊣ G` commutes with the
+shifts by the isomorphisms that the adjunction induces on `G` (Mathlib's
+`Adjunction.rightAdjointCommShift`). -/
 lemma Hom.rightAdjoint_commShift (f : X ⟶ Y) {G : Y.base ⥤ X.base} (adj : f.F ⊣ G) :
     (f.rightAdjoint adj).commShift = adj.rightAdjointCommShift ℤ := rfl
 
@@ -467,9 +523,14 @@ noncomputable def Hom.leftAdjoint (g : Y ⟶ X) {F : X.base ⥤ Y.base} (adj : F
   haveI := (isTriangulated_leftAdjoint_and_isTrinatural adj).1
   ⟨F⟩
 
+/-- The functor underlying the left adjoint 1-morphism of `Triang` given by an adjunction `F ⊣ g.F`
+is `F`. -/
 @[simp] lemma Hom.leftAdjoint_F (g : Y ⟶ X) {F : X.base ⥤ Y.base} (adj : F ⊣ g.F) :
     (g.leftAdjoint adj).F = F := rfl
 
+/-- The left adjoint 1-morphism of `Triang` given by an adjunction `F ⊣ g.F` commutes with the
+shifts by the isomorphisms that the adjunction induces on `F` (Mathlib's
+`Adjunction.leftAdjointCommShift`). -/
 lemma Hom.leftAdjoint_commShift (g : Y ⟶ X) {F : X.base ⥤ Y.base} (adj : F ⊣ g.F) :
     (g.leftAdjoint adj).commShift = adj.leftAdjointCommShift ℤ := rfl
 

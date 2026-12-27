@@ -60,6 +60,15 @@ hence on `Perf`, hence everywhere.  It is applied to Lemma 10.9 in
 The categories are pretriangulated and `LocallySmall.{w}`, with coproducts indexed by `Type w` and a
 compact generator in the sense of [GL26, §2.1] (`IsZeroDetecting`: the shifts of `G` detect zero
 objects); `F` is triangulated.
+
+## References
+
+* [GL26, Lemma 2.5]
+* [GL26, Lemma 10.9]
+* [BDS16, Lemma 2.6 (a)]
+* [Nee96, Theorem 5.1]
+* [Stacks, Tag 09SJ]
+* [Stacks, Tag 09SN]
 -/
 
 public noncomputable section
@@ -453,9 +462,8 @@ theorem isEquivalence_iff_isEquivalenceOn_compactObjectProperty
     have : (adj.toEquivalence).functor.Additive := ‹F.Additive›
     exact (isCompactAb_functor_obj_iff adj.toEquivalence (R.obj Y)).1
       (isCompactAb_of_iso (asIso (adj.counit.app Y)).symm hY)
-  · rintro ⟨hF, hFe⟩
-    have : (FourierMukai.CategoricalPreliminaries.ObjectProperty.restrictFunctor F
-      hF).IsEquivalence := hFe
+  · rw [FourierMukai.CategoricalPreliminaries.isEquivalenceOn_iff_exists_restrictFunctor]
+    rintro ⟨hF, _⟩
     obtain ⟨hR, -⟩ :=
       FourierMukai.CategoricalPreliminaries.Adjunction.exists_restrictFunctor_iso_of_adjunction adj
         hF

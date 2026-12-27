@@ -21,6 +21,13 @@ the argument is the same with a K-flat representative of `K` (Stacks 06Y4) in pl
 bounded-above finite free one: both functors are computed on a K-flat complex termwise (Stacks 064K,
 06Y5), and the two termwise complexes agree after restriction of scalars.  This is one ingredient of
 GL26 **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`).
+
+## References
+
+* [GL26, Lemma 2.9]
+* [Stacks, Tag 064K]
+* [Stacks, Tag 06Y4]
+* [Stacks, Tag 06Y5]
 -/
 
 @[expose] public noncomputable section

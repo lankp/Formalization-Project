@@ -67,6 +67,7 @@ def gradeCycles.ofMem {n : ℕ} (x : A) (hx : x ∈ 𝒜 n) (hd : dA x = 0) : gr
   ⟨⟨x, hx⟩, hd⟩
 
 omit [GradedAlgebra 𝒜] [IsDifferentialGradedAlgebra 𝒜 dA] in
+/-- The element of `A` underlying the cycle `gradeCycles.ofMem x` is `x`. -/
 @[simp]
 theorem gradeCycles.coe_ofMem {n : ℕ} (x : A) (hx : x ∈ 𝒜 n) (hd : dA x = 0) :
     ((gradeCycles.ofMem 𝒜 dA x hx hd : 𝒜 n) : A) = x :=
@@ -124,6 +125,7 @@ def gradeCyclesMapOfLinearMap (g : A →ₗ[R] B) (n m : ℕ)
 
 omit [GradedAlgebra 𝒜] [IsDifferentialGradedAlgebra 𝒜 dA] [GradedAlgebra ℬ]
   [IsDifferentialGradedAlgebra ℬ dB] in
+/-- The map on cycles induced by a linear map `g` sends a cycle `x` to `g x`. -/
 @[simp]
 theorem coe_gradeCyclesMapOfLinearMap (g : A →ₗ[R] B) (n m : ℕ)
     (hg : ∀ x ∈ 𝒜 n, dA x = 0 → g x ∈ ℬ m) (hgd : ∀ x ∈ 𝒜 n, dA x = 0 → dB (g x) = 0)
@@ -145,6 +147,8 @@ def gradeHomologyMap (g : A →ₗ[R] B) (n m : ℕ)
 
 omit [GradedAlgebra 𝒜] [IsDifferentialGradedAlgebra 𝒜 dA] [GradedAlgebra ℬ]
   [IsDifferentialGradedAlgebra ℬ dB] in
+/-- The map on homology induced by a linear map `g` sends the class of a cycle `x` to the class of
+`g x`. -/
 @[simp]
 theorem gradeHomologyMap_mk (g : A →ₗ[R] B) (n m : ℕ)
     (hg : ∀ x ∈ 𝒜 n, dA x = 0 → g x ∈ ℬ m) (hgd : ∀ x ∈ 𝒜 n, dA x = 0 → dB (g x) = 0)

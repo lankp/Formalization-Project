@@ -70,7 +70,7 @@ theorem nonVacuity_isZero_of_isZero_push_of_factorization (X : AlgebraicSpaces B
     IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom ∧ IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom ∧
       IsAffineHom B S hS (𝟙 X : X ⟶ X).hom ∧ Dqc X (0 : D B S hS X) := by
   have : IsIso (𝟙 X : X ⟶ X).hom := (inferInstance : IsIso (𝟙 X.1))
-  exact ⟨Space.isOpenImmersion_of_isIso B S hS _, WeakApproximability.isQuasiCompact_of_isIso' _,
+  exact ⟨Space.isOpenImmersion_of_isIso B S hS _, Space.isQuasiCompact_of_isIso B S hS _,
     isAffineHom_id X.1, Dqc_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in

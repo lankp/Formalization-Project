@@ -143,10 +143,10 @@ theorem pull_mem_dqc_supportedOn_preimage
       CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z)
         ((pull f).obj E) := by
   refine ⟨derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hE, ?_⟩
-  let j := Openness.openSubspaceι Zᶜ hZ.isOpen_compl
-  have hj := Openness.isOpenImmersion_openSubspaceι Zᶜ hZ.isOpen_compl
+  let j := openPointsSubspaceHom B S hS _ Zᶜ hZ.isOpen_compl
+  have hj := Openness.isOpenImmersion_openPointsSubspaceHom Zᶜ hZ.isOpen_compl
   have hr : Set.range (pointsMap B S hS _ j.hom) = Zᶜ :=
-    Openness.range_ptsMap_openSubspaceι Zᶜ hZ.isOpen_compl
+    Openness.range_ptsMap_openPointsSubspaceHom Zᶜ hZ.isOpen_compl
   -- `Lj^*E ≅ 0`, so `L(j ∘ f')^*E ≅ 0`, and `j ∘ f' = f ∘ j'`
   have h₀ : IsZero ((pull (pullback.snd f j ≫ j)).obj E) :=
     ((pull _).map_isZero ((cohomologySupportedOn_iff_isZero_pull j hj hr E).1 hEZ)).of_iso
@@ -175,10 +175,10 @@ theorem push_mem_dqc_supportedOn
     (hEZ : CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z) E) :
     Dqc X ((push f).obj E) ∧ CohomologySupportedOn B S hS X.1 X.2 Z ((push f).obj E) := by
   refine ⟨qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE, ?_⟩
-  let j := Openness.openSubspaceι Zᶜ hZ.isOpen_compl
-  have hj := Openness.isOpenImmersion_openSubspaceι Zᶜ hZ.isOpen_compl
+  let j := openPointsSubspaceHom B S hS _ Zᶜ hZ.isOpen_compl
+  have hj := Openness.isOpenImmersion_openPointsSubspaceHom Zᶜ hZ.isOpen_compl
   have hr : Set.range (pointsMap B S hS _ j.hom) = Zᶜ :=
-    Openness.range_ptsMap_openSubspaceι Zᶜ hZ.isOpen_compl
+    Openness.range_ptsMap_openPointsSubspaceHom Zᶜ hZ.isOpen_compl
   have sq := IsPullback.of_hasPullback f j
   -- `L(j')^*E ≅ 0`
   have h₀ : IsZero ((pull (pullback.fst f j)).obj E) :=
@@ -186,7 +186,8 @@ theorem push_mem_dqc_supportedOn
       (range_pointsMap_fst_eq_compl_preimage f j hr) E).1 hEZ
   -- the square is Tor independent, `j` being flat; Stacks 08IR
   have hTor := TorIndependent.symm B S hS
-    (torIndependent_of_isFlat_left j f (Openness.isFlatHom_openSubspaceι Zᶜ hZ.isOpen_compl))
+    (torIndependent_of_isFlat_left j f
+      (Openness.isFlatHom_openPointsSubspaceHom Zᶜ hZ.isOpen_compl))
   have := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hfqc hfqs hTor
     E hE
   exact (cohomologySupportedOn_iff_isZero_pull j hj hr _).2

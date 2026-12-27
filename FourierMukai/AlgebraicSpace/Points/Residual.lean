@@ -44,6 +44,11 @@ algebraic spaces is turned into the representative `ofHom t` by the Yoneda lemma
   as for every representative (`FourierMukai/Statements/Notions.lean`).
 * "`t(Spec k) = p`" is `p ∈ Set.range (ptsMap t)`, equivalently `Set.range (ptsMap t) = {p}`
   since `|Spec k|` is a point; "`t` represents `p`" is `(ofHom t).Represents p`.
+
+## References
+
+* [GL26, Lemma 2.8]
+* [Stacks, Tag 03BT]
 -/
 
 @[expose] public noncomputable section

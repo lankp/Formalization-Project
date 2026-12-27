@@ -27,6 +27,10 @@ functor is braided, for the braidings of the full subcategories (Mathlib's
 
 The hypotheses are Mathlib type classes; they hold for `D_qc ⊆ D(𝒪)` and `Lf^*`
 (`FourierMukai/Mates/Monoidal/Defs.lean`, `FourierMukai/Mates/BraidedPull.lean`).
+
+## References
+
+* [GL26, Lemma 2.13]
 -/
 
 @[expose] public noncomputable section

@@ -42,6 +42,10 @@ The six items of the lemma are stated for the `envelope` of
 * `FourierMukai.WeakApproximability.shiftInterval_le_envelope`: Lemma 3.1(1): the envelope contains
   `H[a,b]`.
 * `FourierMukai.WeakApproximability.envelope_le_of_shiftInterval_le`: Lemma 3.1(1) , minimality.
+
+## References
+
+* [LP26, Lemma 3.1 (1)]
 -/
 
 @[expose] public section

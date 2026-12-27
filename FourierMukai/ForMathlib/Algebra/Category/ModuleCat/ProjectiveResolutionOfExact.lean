@@ -41,6 +41,8 @@ noncomputable def chainComplexOfLinearMaps : ChainComplex (ModuleCat.{u} R) ℕ 
   ChainComplex.of (fun n ↦ ModuleCat.of R (X n)) (fun n ↦ ModuleCat.ofHom (d n))
     fun n ↦ ModuleCat.hom_ext (hd n)
 
+/-- The differential from degree `n + 1` to degree `n` of the chain complex of a sequence of linear
+maps `d` with $d_n\circ d_{n+1}=0$ is `d n`. -/
 @[simp]
 theorem chainComplexOfLinearMaps_d (n : ℕ) :
     (chainComplexOfLinearMaps X d hd).d (n + 1) n = ModuleCat.ofHom (d n) :=
@@ -59,6 +61,8 @@ noncomputable def augmentationOfLinearMaps :
     fun n _ ↦ ⟨0, (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0
       (ModuleCat.of R Z) (n + 1 + 1) (by lia)).eq_of_tgt _ _⟩
 
+/-- In degree `0` the augmentation of the chain complex of a sequence of linear maps is the given
+map $\varepsilon\colon X_0\to Z$. -/
 @[simp]
 theorem augmentationOfLinearMaps_f_zero :
     (augmentationOfLinearMaps X d hd ε hε).f 0 = ModuleCat.ofHom ε := rfl

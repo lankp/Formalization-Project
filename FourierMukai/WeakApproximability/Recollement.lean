@@ -34,6 +34,10 @@ The definitions of this subject that the statements of [LP26] use are in
   `i^! j_*`.
 * `FourierMukai.WeakApproximability.Recollement.iStar_jShriek_isZero`: Objectwise vanishing of
   `i^* j_!`.
+
+## References
+
+* [LP26, §2.1.4, Setup 4.1]
 -/
 
 @[expose] public section

@@ -98,6 +98,8 @@ def ofIdSumFactors (hP : ∀ X, P.IdSumFactors X) : F ⟶ G where
     rw [← F.map_comp_assoc, (exists_map_comp_eq_of_idSumFactors a ha (hP Y)).choose_spec Z hZ,
       reassoc_of% (exists_map_comp_eq_of_idSumFactors a ha (hP X)).choose_spec Z hZ, G.map_comp]
 
+/-- The natural transformation `F ⟶ G` that extends a family `a` natural on the objects with the
+property `P` has the component `a X` at every object `X` with that property. -/
 @[simp]
 theorem ofIdSumFactors_app (hP : ∀ X, P.IdSumFactors X) (X : C) (hX : P X) :
     (ofIdSumFactors a ha hP).app X = a X hX := by

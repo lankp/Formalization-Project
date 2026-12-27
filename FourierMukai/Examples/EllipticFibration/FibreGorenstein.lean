@@ -36,6 +36,11 @@ base change `Y ×_X Spec k ⟶ Spec k` is Gorenstein at every point, hence so is
 schemes (`Space.isGorensteinAt_yoneda_iff`; every point of `W` comes from a field-valued point,
 `Space.schemePointRepresentative_point`), and a scheme over a field is Gorenstein exactly when its
 structure morphism is (`Scheme.Hom.isGorenstein_iff_isGorenstein_of_field`, Stacks 0C04, 0C05).
+
+## References
+
+* [GL26, Theorem 1.7 and Reminder 11.2]
+* [Stacks, Tags 06G4, 0AWW, 0E14, 0E19]
 -/
 
 public noncomputable section

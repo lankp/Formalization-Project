@@ -47,10 +47,10 @@ theorem isElementaryDistinguishedSquare_of_union_eq_univ {B : BigFppfSite.{u}} {
     {hS : B.Contains S} {X : AlgebraicSpaces B S hS} {V W : Set (Pts X)} (hV : IsOpen V)
     (hW : IsOpen W) (h : V ∪ W = Set.univ) :
     IsElementaryDistinguishedSquare B S hS X.2 (openSubspaceOfPoints B S hS X.1 V)
-      (Openness.openSubspaceι W hW).hom where
-  isAlgebraicSpace := (Openness.openSubspace W hW).2
+      (openPointsSubspaceHom B S hS _ W hW).hom where
+  isAlgebraicSpace := (openPointsSubspace B S hS _ W hW).2
   isOpenSubspace := isOpenSubspace_openSubspaceOfPoints B S hS X.2 V hV
-  isEtale := isEtale_of_isOpenImmersion B S hS (Openness.isOpenImmersion_openSubspaceι W hW)
+  isEtale := isEtale_of_isOpenImmersion B S hS (Openness.isOpenImmersion_openPointsSubspaceHom W hW)
   isClosedComplement := by
     rw [range_pointsMap_ι_openSubspaceOfPoints]
     exact hV.isClosed_compl
@@ -65,7 +65,7 @@ theorem isElementaryDistinguishedSquare_of_union_eq_univ {B : BigFppfSite.{u}} {
       rw [range_pointsMap_ι_openSubspaceOfPoints]
       exact Set.compl_subset_iff_union.2 h
     have hle := Openness.range_le_openSubspaceOfPoints W t hr
-    have : Mono (Openness.openSubspaceι W hW).hom :=
+    have : Mono (openPointsSubspaceHom B S hS _ W hW).hom :=
       inferInstanceAs (Mono (openSubspaceOfPoints B S hS X.1 W).ι)
     refine Subfunctor.isIso_fromPreimage_of_le_range Z _ fun U x hx ↦ ?_
     exact ⟨⟨x, hle U ⟨⟨x, hx⟩, rfl⟩⟩, rfl⟩

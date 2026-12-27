@@ -61,14 +61,22 @@ def pushComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : P.push (f ≫ g) ≅ P.pu
 def pushId (X : S) : P.push (𝟙 X) ≅ 𝟭 (P.obj X) :=
   ((conjugateIsoEquiv Adjunction.id (P.adj (𝟙 X))) (P.pullId X)).symm
 
+/-- The isomorphism from the pushforward along `f ≫ g` to the composite of the pushforwards is the
+conjugate, under the adjunctions, of the inverse of the composition isomorphism of the pullbacks. -/
 lemma pushComp_hom {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (P.pushComp f g).hom =
       conjugateEquiv (P.adj (f ≫ g)) ((P.adj g).comp (P.adj f)) (P.pullComp f g).inv := rfl
 
+/-- The isomorphism from the composite of the pushforwards along `f` and `g` to the pushforward
+along `f ≫ g` is the conjugate, under the adjunctions, of the composition isomorphism of the
+pullbacks. -/
 lemma pushComp_inv {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (P.pushComp f g).inv =
       conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) (P.pullComp f g).hom := rfl
 
+/-- The isomorphism from the pushforward along the identity to the identity functor is the
+conjugate, under the adjunctions, of the inverse of the isomorphism from the pullback along the
+identity to the identity functor. -/
 lemma pushId_hom (X : S) :
     (P.pushId X).hom = conjugateEquiv (P.adj (𝟙 X)) Adjunction.id (P.pullId X).inv := rfl
 
@@ -176,11 +184,24 @@ abbrev toPullPushData : PullPushData.{v, u, v₁, u₁} S where
   conj_comp _ _ := rfl
   conj_id _ := rfl
 
+/-- The pullback functors of the pull-push data of a pseudofunctor are its pullback functors. -/
 @[simp] lemma toPullPushData_pull {X Y : S} (f : X ⟶ Y) : P.toPullPushData.pull f = P.pull f := rfl
+
+/-- The pushforward functors of the pull-push data of a pseudofunctor are its pushforward
+functors. -/
 @[simp] lemma toPullPushData_push {X Y : S} (f : X ⟶ Y) : P.toPullPushData.push f = P.push f := rfl
+
+/-- The adjunctions of the pull-push data of a pseudofunctor are its adjunctions between pullback
+and pushforward. -/
 lemma toPullPushData_adj {X Y : S} (f : X ⟶ Y) : P.toPullPushData.adj f = P.adj f := rfl
+
+/-- The composition isomorphisms of the pullbacks in the pull-push data of a pseudofunctor are those
+of the pseudofunctor. -/
 lemma toPullPushData_pullComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     P.toPullPushData.pullComp f g = P.pullComp f g := rfl
+
+/-- The composition isomorphisms of the pushforwards in the pull-push data of a pseudofunctor are
+those of the pseudofunctor. -/
 lemma toPullPushData_pushComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     P.toPullPushData.pushComp f g = P.pushComp f g := rfl
 

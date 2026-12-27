@@ -84,6 +84,8 @@ section Points
 
 variable [LocallyOfFiniteType A.hom] [QuasiCompact A.hom] {A} (a : 𝟙_ (Over (Spec (.of k))) ⟶ A)
 
+/-- For a scheme `A` of finite type over a field `k`, the morphism of algebraic spaces `Spec k ⟶ A`
+given by a `k`-rational point `a` of `A` is a section of the structure morphism `A ⟶ Spec k`. -/
 theorem pointSpaceHom_comp_structure :
     pointSpaceHom hS hk σ a ≫ schemeSpaceMap (overHom hS hk σ A) = 𝟙 _ := by
   rw [← schemeSpaceMap_comp, ← schemeSpaceMap_id]

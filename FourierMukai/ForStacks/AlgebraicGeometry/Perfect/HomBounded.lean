@@ -77,7 +77,6 @@ theorem isPerfect_iff_forall_hom_shift (f : X ⟶ Spec (.of k)) [IsProper f]
   refine isPerfect_of_forall_hom_pushforward_residueField_shift X E hE fun x hx ↦ h _ ?_
   have : IsClosedImmersion (X.fromSpecResidueField x) :=
     isClosed_singleton_iff_isClosedImmersion.1 hx
-  rw [structureObj_eq]
   exact mem_boundedCoherentDerived_derivedPushforward (X.fromSpecResidueField x) _
     (DerivedCategoryB.derivedCategoryBBounded_singleFunctor_obj _
       (Stacks.AlgebraicGeometry.ProperSupportCoherent.isCoherent_isWeakSerre _) _

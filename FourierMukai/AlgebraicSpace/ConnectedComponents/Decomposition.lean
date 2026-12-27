@@ -96,6 +96,7 @@ theorem finite_and_isClopen_connectedComponent (hX : IsNoetherianSpace X) :
 
 /-! ### Open immersions -/
 
+/-- An open immersion of algebraic spaces is flat. -/
 theorem isFlatHom_of_isOpenImmersion (j : X' ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
     IsFlatHom j :=
   isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hj)
@@ -253,21 +254,27 @@ variable {j} in
 /-- An open and closed subspace of $X$ and its complement, as spaces over $X$. -/
 def clopenCover (hc : IsClosed (Set.range (ptsMap j))) : Bool → Over X
   | true => Over.mk j
-  | false => Over.mk (Openness.openSubspaceι (Set.range (ptsMap j))ᶜ hc.isOpen_compl)
+  | false => Over.mk (openPointsSubspaceHom B S hS _ (Set.range (ptsMap j))ᶜ hc.isOpen_compl)
 
 section ClopenCover
 
 variable {j} (hj : IsOpenImmersion B S hS j.hom) (hc : IsClosed (Set.range (ptsMap j)))
 
 include hj in
+/-- Both members of the cover of $X$ by an open and closed subspace and its complement are open
+immersions. -/
 theorem isOpenImmersion_clopenCover : ∀ b, IsOpenImmersion B S hS (clopenCover hc b).hom.hom
   | true => hj
-  | false => Openness.isOpenImmersion_openSubspaceι _ hc.isOpen_compl
+  | false => Openness.isOpenImmersion_openPointsSubspaceHom _ hc.isOpen_compl
 
+/-- The image of the second member of the cover of $X$ by an open and closed subspace $X'$ and its
+complement is $|X| \setminus |X'|$. -/
 theorem range_clopenCover_false :
     Set.range (ptsMap (clopenCover hc false).hom) = (Set.range (ptsMap j))ᶜ :=
-  Openness.range_ptsMap_openSubspaceι _ hc.isOpen_compl
+  Openness.range_ptsMap_openPointsSubspaceHom _ hc.isOpen_compl
 
+/-- The images of the two members of the cover of $X$ by an open and closed subspace and its
+complement are disjoint. -/
 theorem pairwise_disjoint_clopenCover : Pairwise fun b b' ↦
     Disjoint (Set.range (ptsMap (clopenCover hc b).hom))
       (Set.range (ptsMap (clopenCover hc b').hom)) := by
@@ -277,6 +284,8 @@ theorem pairwise_disjoint_clopenCover : Pairwise fun b b' ↦
   rintro (_ | _) (_ | _) hb
   exacts [(hb rfl).elim, h.symm, h, (hb rfl).elim]
 
+/-- Every point of $X$ lies in the image of an open and closed subspace or in that of its
+complement. -/
 theorem exists_mem_range_clopenCover (x : Pts X) :
     ∃ b, x ∈ Set.range (ptsMap (clopenCover hc b).hom) := by
   by_cases hx : x ∈ Set.range (ptsMap j)
@@ -375,7 +384,8 @@ subspace is zero. -/
 theorem essImage_pushDbCoh_iff (hj : IsOpenImmersion B S hS j.hom)
     (hc : IsClosed (Set.range (ptsMap j))) {W : Set (Pts X)} (hW : IsOpen W)
     (hr : W = (Set.range (ptsMap j))ᶜ) (E : (DbCoh X).FullSubcategory) :
-    (pushDbCoh j hj hc).essImage E ↔ IsZero ((pull (Openness.openSubspaceι W hW)).obj E.obj) := by
+    (pushDbCoh j hj hc).essImage E ↔
+      IsZero ((pull (openPointsSubspaceHom B S hS _ W hW)).obj E.obj) := by
   subst hr
   have hj' := isOpenImmersion_clopenCover hj hc
   have := isEquivalence_pi'_pullDbCoh hj' (pairwise_disjoint_clopenCover hc)
@@ -445,6 +455,8 @@ theorem isOrthogonalDecomposition_of_partition {ι : Type*} [Finite ι]
 abbrev componentSet (c : ConnectedComponents (Pts X)) : Set (Pts X) :=
   ConnectedComponents.mk ⁻¹' {c}
 
+/-- The connected components of the topological space $|X|$ of a Noetherian algebraic space $X$ are
+open and closed. -/
 theorem isClopen_componentSet (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     IsClopen (componentSet c) := by
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
@@ -452,27 +464,29 @@ theorem isClopen_componentSet (hX : IsNoetherianSpace X) (c : ConnectedComponent
   exact (finite_and_isClopen_connectedComponent hX).2 x
 
 /-- The open subspace of a connected component of a Noetherian algebraic space.  An abbreviation, so
-that the results on `Openness.openSubspace` apply. -/
+that the results on `openPointsSubspace` apply. -/
 abbrev componentSpace (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     AlgebraicSpaces B S hS :=
-  Openness.openSubspace (componentSet c) (isClopen_componentSet hX c).2
+  openPointsSubspace B S hS _ (componentSet c) (isClopen_componentSet hX c).2
 
 /-- The inclusion of the open subspace of a connected component.  An abbreviation, so that the
-results on `Openness.openSubspaceι` apply. -/
+results on `openPointsSubspaceHom` apply. -/
 abbrev componentι (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     componentSpace hX c ⟶ X :=
-  Openness.openSubspaceι (componentSet c) (isClopen_componentSet hX c).2
+  openPointsSubspaceHom B S hS _ (componentSet c) (isClopen_componentSet hX c).2
 
+/-- The image in $|X|$ of the open subspace of a connected component of a Noetherian algebraic space
+$X$ is closed. -/
 theorem isClosed_range_componentι (hX : IsNoetherianSpace X)
     (c : ConnectedComponents (Pts X)) : IsClosed (Set.range (ptsMap (componentι hX c))) :=
-  (Openness.range_ptsMap_openSubspaceι _ _).symm ▸ (isClopen_componentSet hX c).1
+  (Openness.range_ptsMap_openPointsSubspaceHom _ _).symm ▸ (isClopen_componentSet hX c).1
 
 /-- The full subcategory of $D^b_{\mathrm{coh}}(X)$ of a connected component: the essential image of
 $\mathbf{R}j_*$, for the inclusion $j$ of the component.  An abbreviation, so that the closure
 properties of an essential image, among them stability under shifts and cones, apply. -/
 abbrev componentSubcategory (hX : IsNoetherianSpace X) (c : ConnectedComponents (Pts X)) :
     ObjectProperty (DbCoh X).FullSubcategory :=
-  (pushDbCoh (componentι hX c) (Openness.isOpenImmersion_openSubspaceι _ _)
+  (pushDbCoh (componentι hX c) (Openness.isOpenImmersion_openPointsSubspaceHom _ _)
     (isClosed_range_componentι hX c)).essImage
 
 /-- **Lemma 6.9** (`lem:connected_components`), (3): the orthogonal decomposition given by the
@@ -491,7 +505,7 @@ theorem isOrthogonalDecomposition_componentSubcategory (hX : IsNoetherianSpace X
   have := (finite_and_isClopen_connectedComponent hX).1
   have hr (c : ConnectedComponents (Pts X)) :
       Set.range (ptsMap (componentι hX c)) = componentSet c :=
-    Openness.range_ptsMap_openSubspaceι _ _
+    Openness.range_ptsMap_openPointsSubspaceHom _ _
   refine isOrthogonalDecomposition_of_partition _ _ _ (fun c c' h ↦ ?_) fun x ↦ ⟨x, ?_⟩
   · beta_reduce
     rw [hr, hr]
@@ -506,9 +520,9 @@ theorem componentSubcategory_eq_of_isOpenImmersion (hX : IsNoetherianSpace X)
     (hr : Set.range (ptsMap j) = ConnectedComponents.mk ⁻¹' {c}) :
     componentSubcategory hX c = fun E ↦ ∃ A, DbCoh X' A ∧ Nonempty (E.obj ≅ (push j).obj A) := by
   have hc : IsClosed (Set.range (ptsMap j)) := hr ▸ (isClopen_componentSet hX c).1
-  refine (essImage_pushDbCoh_eq (Openness.isOpenImmersion_openSubspaceι _ _)
+  refine (essImage_pushDbCoh_eq (Openness.isOpenImmersion_openPointsSubspaceHom _ _)
     (isClosed_range_componentι hX c) hj hc
-    ((Openness.range_ptsMap_openSubspaceι _ _).trans hr.symm)).trans
+    ((Openness.range_ptsMap_openPointsSubspaceHom _ _).trans hr.symm)).trans
       (funext fun E ↦ propext ⟨?_, ?_⟩)
   · rintro ⟨A, ⟨e⟩⟩
     exact ⟨A.obj, A.property, ⟨((DbCoh X).ι.mapIso e).symm⟩⟩

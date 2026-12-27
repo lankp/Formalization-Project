@@ -52,12 +52,16 @@ $i + j = l$. -/
 def mulOfEq (i j l : ℤ) (h : i + j = l) : BilinearMap (A.piece i) (A.piece j) (A.piece l) :=
   h ▸ A.mul i j
 
+/-- The product $\mathcal{A}_i \times \mathcal{A}_j \to \mathcal{A}_l$ for `i + j = l` has the same
+values as the product with target $\mathcal{A}_{i+j}$, as a heterogeneous equality. -/
 theorem mulOfEq_heq (i j l : ℤ) (h : i + j = l) (W : Cᵒᵖ) (x : (A.piece i).val.obj W)
     (y : (A.piece j).val.obj W) :
     HEq ((A.mulOfEq i j l h).app W x y) ((A.mul i j).app W x y) := by
   subst h
   rfl
 
+/-- The products $\mathcal{A}_i \times \mathcal{A}_j \to \mathcal{A}_l$, `i + j = l`, of a graded
+algebra are associative. -/
 theorem mulOfEq_assoc (i j k m n l : ℤ) (h₁ : i + j = m) (h₂ : m + k = l) (h₃ : j + k = n)
     (h₄ : i + n = l) (W : Cᵒᵖ) (x : (A.piece i).val.obj W) (y : (A.piece j).val.obj W)
     (z : (A.piece k).val.obj W) :
@@ -67,10 +71,14 @@ theorem mulOfEq_assoc (i j k m n l : ℤ) (h₁ : i + j = m) (h₂ : m + k = l) 
   exact eq_of_heq ((A.mulOfEq_heq _ _ _ h₂ W _ _).trans
     ((A.mul_assoc i j k W x y z).trans (A.mulOfEq_heq _ _ _ h₄ W _ _).symm))
 
+/-- The unit of a graded algebra is a left unit for the product
+$\mathcal{A}_0 \times \mathcal{A}_i \to \mathcal{A}_i$. -/
 theorem one_mulOfEq (i : ℤ) (W : Cᵒᵖ) (x : (A.piece i).val.obj W) :
     (A.mulOfEq 0 i i (zero_add i)).app W (A.one.eval W) x = x :=
   eq_of_heq ((A.mulOfEq_heq _ _ _ _ W _ _).trans (A.one_mul i W x))
 
+/-- The unit of a graded algebra is a right unit for the product
+$\mathcal{A}_i \times \mathcal{A}_0 \to \mathcal{A}_i$. -/
 theorem mulOfEq_one (i : ℤ) (W : Cᵒᵖ) (x : (A.piece i).val.obj W) :
     (A.mulOfEq i 0 i (add_zero i)).app W x (A.one.eval W) = x :=
   eq_of_heq ((A.mulOfEq_heq _ _ _ _ W _ _).trans (A.mul_one i W x))
@@ -85,9 +93,12 @@ def doubledPiece (n : ℤ) : SheafOfModules.{a} R :=
 def doubledPieceIso (m n : ℤ) (h : 2 * m = n) : A.doubledPiece n ≅ A.piece m :=
   eqToIso ((ite_eq_left (h ▸ even_two_mul m)).trans (congrArg A.piece (by lia)))
 
+/-- The piece of odd degree `n` for the doubled degrees is zero. -/
 theorem isZero_doubledPiece (n : ℤ) (hn : ¬ Even n) : IsZero (A.doubledPiece n) :=
   (isZero_zero _).of_iso (eqToIso (ite_eq_right hn))
 
+/-- The piece of odd degree `n` for the doubled degrees has at most one section over every object
+`W`. -/
 theorem subsingleton_doubledPiece (n : ℤ) (hn : ¬ Even n) (W : Cᵒᵖ) :
     Subsingleton ((A.doubledPiece n).val.obj W) :=
   subsingleton_of_forall_eq 0 fun x ↦
@@ -106,17 +117,24 @@ def doubledMul (i j l : ℤ) (h : i + j = l) :
       (A.doubledPieceIso (l / 2) l (Int.two_mul_ediv_two_of_even (h ▸ hij.1.add hij.2))).inv.val
   else zeroBilinear _ _ _
 
+/-- For `2m = n`, a section of the piece of degree `n` for the doubled degrees is unchanged by the
+isomorphism to $\mathcal{A}_m$ followed by its inverse. -/
 theorem doubledPieceIso_hom_inv_apply (m n : ℤ) (h : 2 * m = n) (W : Cᵒᵖ)
     (x : (A.doubledPiece n).val.obj W) :
     (A.doubledPieceIso m n h).inv.val.app W ((A.doubledPieceIso m n h).hom.val.app W x) = x :=
   congrArg (fun f : A.doubledPiece n ⟶ A.doubledPiece n ↦ f.val.app W x)
     (A.doubledPieceIso m n h).hom_inv_id
 
+/-- For `2m = n`, a section of $\mathcal{A}_m$ is unchanged by the isomorphism to the piece of
+degree `n` for the doubled degrees followed by the isomorphism back. -/
 theorem doubledPieceIso_inv_hom_apply (m n : ℤ) (h : 2 * m = n) (W : Cᵒᵖ)
     (x : (A.piece m).val.obj W) :
     (A.doubledPieceIso m n h).hom.val.app W ((A.doubledPieceIso m n h).inv.val.app W x) = x :=
   congrArg (fun f : A.piece m ⟶ A.piece m ↦ f.val.app W x) (A.doubledPieceIso m n h).inv_hom_id
 
+/-- In even degrees `i = 2i'` and `j = 2j'`, the product for the doubled degrees is the product
+$\mathcal{A}_{i'} \times \mathcal{A}_{j'} \to \mathcal{A}_{l'}$, `2l' = i + j`, under the
+identifications of the pieces. -/
 theorem doubledMul_app (i j l i' j' l' : ℤ) (h : i + j = l) (hi : 2 * i' = i) (hj : 2 * j' = j)
     (hl : 2 * l' = l) (W : Cᵒᵖ) (x : (A.doubledPiece i).val.obj W)
     (y : (A.doubledPiece j).val.obj W) :
@@ -131,11 +149,13 @@ theorem doubledMul_app (i j l i' j' l' : ℤ) (h : i + j = l) (hi : 2 * i' = i) 
     (fun f : BilinearMap (A.doubledPiece i) (A.doubledPiece j) (A.doubledPiece l) ↦ f.app W x y)
     (dite_eq_left ⟨hi ▸ even_two_mul _, hj ▸ even_two_mul _⟩)
 
+/-- The product for the doubled degrees is zero unless both degrees are even. -/
 theorem doubledMul_app_of_not_even (i j l : ℤ) (h : i + j = l) (hij : ¬ (Even i ∧ Even j))
     (W : Cᵒᵖ) (x : (A.doubledPiece i).val.obj W) (y : (A.doubledPiece j).val.obj W) :
     (A.doubledMul i j l h).app W x y = 0 := by
   rw [doubledMul, dite_eq_right hij, zeroBilinear_app]
 
+/-- The product for the doubled degrees is associative. -/
 theorem doubledMul_assoc (i j k m n l : ℤ) (h₁ : i + j = m) (h₂ : m + k = l) (h₃ : j + k = n)
     (h₄ : i + n = l) (W : Cᵒᵖ) (x : (A.doubledPiece i).val.obj W)
     (y : (A.doubledPiece j).val.obj W) (z : (A.doubledPiece k).val.obj W) :
@@ -163,10 +183,13 @@ theorem doubledMul_assoc (i j k m n l : ℤ) (h₁ : i + j = m) (h₂ : m + k = 
 def doubledOne : (A.doubledPiece 0).sections :=
   sectionsMap (A.doubledPieceIso 0 0 rfl).inv A.one
 
+/-- The unit for the doubled degrees corresponds to the unit of $\mathcal{A}$ under the
+identification of the piece of degree zero with $\mathcal{A}_0$. -/
 theorem doubledOne_eval (W : Cᵒᵖ) :
     A.doubledOne.eval W = (A.doubledPieceIso 0 0 rfl).inv.val.app W (A.one.eval W) :=
   rfl
 
+/-- The unit for the doubled degrees is a left unit for the product. -/
 theorem doubledOne_mul (i : ℤ) (W : Cᵒᵖ) (x : (A.doubledPiece i).val.obj W) :
     (A.doubledMul 0 i i (zero_add i)).app W (A.doubledOne.eval W) x = x := by
   by_cases hi : Even i
@@ -175,6 +198,7 @@ theorem doubledOne_mul (i : ℤ) (W : Cᵒᵖ) (x : (A.doubledPiece i).val.obj W
       doubledPieceIso_inv_hom_apply, one_mulOfEq, doubledPieceIso_hom_inv_apply]
   · exact (A.subsingleton_doubledPiece i hi W).elim _ _
 
+/-- The unit for the doubled degrees is a right unit for the product. -/
 theorem doubledMul_one (i : ℤ) (W : Cᵒᵖ) (x : (A.doubledPiece i).val.obj W) :
     (A.doubledMul i 0 i (add_zero i)).app W x (A.doubledOne.eval W) = x := by
   by_cases hi : Even i

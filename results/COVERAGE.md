@@ -1,59 +1,21 @@
-# Coverage: every numbered result of the formalized manuscripts against the tree
+# Coverage
 
-One row for each numbered result of each formalized manuscript: the theorem that proves it, and the files.
+One row for each numbered result: its number in `manuscripts/<KEY>/main.tex`, its TeX label, its status, and
+the theorem that proves it.  The first name in the last column is the result; the others are variants and
+examples.  Names are shortened by their beginning.  [`TAGS.md`](TAGS.md) lists the labels in the code.
 
-**To read a statement**, go to [`Preprints/`](../Preprints): there each result stands as the
-comparator checks it, below its printed text.  Search the files of its preprint for its number;
-[`README.md`](../README.md), "How to check this formalization", says how to read it.
-The main theorems are explained one by one in [`main-theorems/`](main-theorems/README.md).
-
-**To read a row.**  The first column is the number in `manuscripts/<KEY>/main.tex`, the second the
-TeX label (the number, where there is none).  The first theorem or definition named in the last
-column is the result; those after it are variants, the declarations a reader needs to follow the
-proof, and examples.  Names are shortened by their beginning, `FourierMukai.` and mostly the
-subject; to find one, search the named file for the last part of the name.  A theorem may be more
-general than the printed result; its docstring quotes the printed text and says how the two relate.
-
-* *As stated*: the Lean statement has the hypotheses and the conclusion of the printed one, neither
-  more general nor split.
-* *Non-vacuity* names an example that satisfies all hypotheses, so that the theorem is not empty.
-* *Unconditional*: nothing is assumed beyond Mathlib and AxiomMath.
-
-The table [`TAGS.md`](TAGS.md) is generated from the labels attached to the theorems in the code
-(`scripts/tags.py --table results/TAGS.md`, on the full build); [`PROGRESS.md`](PROGRESS.md) counts the
-results of each preprint.
-
-## Status codes
-
-| code | meaning |
+| status | meaning |
 |---|---|
-| **P** | proved, without `sorry` and with no hypotheses beyond the manuscript's (possibly in a categorical form of the statement) |
-| **D** | a definition or setup, rendered as a Lean definition or structure |
-| **N** | nothing to state: a remark that asserts no mathematical statement |
-| — | open: a claim or generalization that is not proved, listed under "Open items" and in [`TODO.md`](TODO.md) |
-| – | an open question of the preprint, not a result |
+| **P** | proved |
+| **D** | a definition or setup |
+| **N** | a remark with nothing to state |
+| — | open, listed in [`TODO.md`](TODO.md) |
+| – | an open question or conjecture |
+
+*As stated*: with the hypotheses and the conclusion of the printed statement.  *Non-vacuity*: an example that
+satisfies all hypotheses.
 
 ## GL26, *Relative Fourier–Mukai theory for algebraic spaces*
-
-### Summary
-
-The rows of the sections below, by status.
-
-| | P | D | N | total |
-|---|---:|---:|---:|---:|
-| theorems, propositions, corollaries, lemmas | 116 | – | – | 116 |
-| remarks and examples (one row per labelled item) | 42 | 3 | 6 | 51 |
-| definitions, setups, lemma-definitions | 2 | 18 | – | 20 |
-
-Every theorem, proposition, corollary and lemma, and every remark and example with a claim, is
-proved, the geometric ones over algebraic spaces on AxiomMath's definitions and the categorical
-ones in the generality of their rows, with nothing assumed beyond Mathlib and AxiomMath.  Outside the
-scope of the formalization are the statements of Remark C.5 on enhancements: that the adjunction of
-Example C.4 does not lift to the enhanced integral transforms ([Ben-Zvi–Francis–Nadler 2010, Theorem
-1.2 (2)]), and that the compatibilities of Proposition 10.5 and Remark 10.7 cannot be determined
-strictly from enhancements.  They need `k`-linear stable ∞-categories, which neither Mathlib nor
-AxiomMath has.  The table does not count GL26's open Questions 1.1 and
-6.4, which are not results.
 
 ### §1 Introduction
 
@@ -297,23 +259,15 @@ AxiomMath has.  The table does not count GL26's open Questions 1.1 and
 | Rmk C.2 | `C.2` | P | In a bicategory (`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean`): `exists_mulAction_aut_existsUnique_smul_eq` (torsor under `Aut(G)`), `exists_mulAction_autOp_existsUnique_smul_eq` (torsor under `Aut(F)`), `exists_mulAction_aut_autOp_smulCommClass` (the actions commute); `exists_mulEquiv_aut_conjugateEquiv` (`AdjointEquivalenceBicategory.lean`; the anti-isomorphism by conjugates); for functors `Adjunction.existsUnique_twist_eq`, `Adjunction.existsUnique_twistLeft_eq`; the actions commute as an equation of adjunctions: `Bicategorical.twist_twistLeft` (`AdjunctionUnits.lean`). |
 | Def C.3 | `cmp:def:induced` | D | As printed (`D_qc`, `f_i` proper flat between Noetherian spaces): `transformOverMapQc` (`FourierMukai/IntegralTransform/Kernels/InducedQc.lean`), a 2-morphism of triangulated functors (`commShift_transformOverMapQc`); variant on `D(𝒪)` for any morphisms: `transformOverMap` (`FourierMukai/IntegralTransform/Kernels/Induced/Defs.lean`). |
 | Ex C.4 | `cmp:ex:unit` | P | `FourierMukai.IntegralTransform.exists_adjunction_unit_ne` (`FourierMukai/IntegralTransform/Kernels/NonInducedUnit.lean`): the adjunction of $\mathbf{Triang}$ whose unit is not induced by a morphism of kernels, for the space of a smooth proper curve over a field.  The kernels: `perf_isRelativelyPerfect_diagSum` (same file; part "(K is perfect)") and `rightAdjointKernelDiagSumIso` (`FourierMukai/BaseChange/Adjoints/DiagonalAdjointKernel.lean`; part "(right-adjoint kernel)").  Non-vacuity: `exists_isCurve_smooth_isProper_over_fieldObject` (`FourierMukai/Examples/NonInducedUnit.lean`). |
-| Rmk C.5 | `cmp:rem:enhanced` | P | The cones of the unit and counit: `Adjunction.nonempty_iso_triangle_unit_and_counit` (`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean`; part "(cones of the unit and counit)").  Item (e), abstract part: `Adjunction.isIso_unit_iff_of_adjunction`, `Adjunction.isIso_counit_iff_of_adjunction` (`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean`; parts "criteria independent, unit" and "criteria independent, counit").  Item (g) is an open question.  On Example C.4 (`FourierMukai.IntegralTransform`, `FourierMukai/IntegralTransform/Kernels/NonInducedCounit.lean`): `exists_adjunction_counit_ne` (part "counit not induced by a morphism of kernels"), `exists_twist_ne` (part "automorphism not induced by a morphism of kernels") and `exists_adjunctions_ne` (part "kernels do not determine units, counits or mates").  Item (e) for Theorem 12.3: `FourierMukai.Openness.image_derivedFibreSupport_cones_eq` (`FourierMukai/Openness/ConeIndependence.lean`; part "Theorem 12.3 independent of the adjunction"): the closed sets `f₁(Supp C₁)`, `f₂(Supp C₂)` of the proof are the same for any two adjunctions `L ⊣ R` on `D_qc`; the library's statement of Theorem 12.3 mentions no adjunction. |
+| Rmk C.5 | `cmp:rem:enhanced` | P | The cones of the unit and counit: `Adjunction.nonempty_iso_triangle_unit_and_counit` (`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean`; part "(cones of the unit and counit)").  Item (e), abstract part: `Adjunction.isIso_unit_iff_of_adjunction`, `Adjunction.isIso_counit_iff_of_adjunction` (`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean`; parts "criteria independent, unit" and "criteria independent, counit").  Item (g) is an open question.  On Example C.4 (`FourierMukai.IntegralTransform`, `FourierMukai/IntegralTransform/Kernels/NonInducedCounit.lean`): `exists_adjunction_counit_ne` (part "counit not induced by a morphism of kernels"), `exists_twist_ne` (part "automorphism not induced by a morphism of kernels") and `exists_adjunctions_ne` (part "kernels do not determine units, counits or mates").  Item (e) for Theorem 12.3: `FourierMukai.Openness.image_derivedFibreSupport_cones_eq` (`FourierMukai/Openness/ConeIndependence.lean`; part "Theorem 12.3 independent of the adjunction"): the closed sets `f₁(Supp C₁)`, `f₂(Supp C₂)` of the proof are the same for any two adjunctions `L ⊣ R` on `D_qc`; the library's statement of Theorem 12.3 mentions no adjunction.  Not formalized: the statements on enhancements, which need `k`-linear stable ∞-categories. |
 
 ### Open items
-
-A generalization of a result proved above; the result itself has its row in the section of its
-number.
 
 | # | label | status | note |
 |---|---|---|---|
 | Lem 2.24 | `lem:neeman189` | — | Open generalizations: [Nee23, Proposition 13.11] for any flat `f`; for Lemma 2.23 (`lem:neeman188`), [Nee23, Proposition 11.13 (i)] for any map into the locus of finite Tor-dimension; both need [Nee23, Corollary 5.15]. |
 
 ## LP26, *Gluing weak approximability along recollements*
-
-§2–§4 and Theorem 1.1 are proved for triangulated categories in
-`FourierMukai/WeakApproximability/`; §5 and Corollary 1.2 for algebraic spaces in
-`FourierMukai/WeakApproximability/AlgebraicSpace/`.  A compact generator is, as in [LP26, §2.1.2], a
-compact object (`IsCompactAb`) whose shifts detect zero objects (`IsZeroDetecting`).
 
 | # | label | status | where / note |
 |---|---|---|---|
@@ -346,9 +300,6 @@ compact object (`IsCompactAb`) whose shifts detect zero objects (`IsZeroDetectin
 
 ## GL26b, *Remarks on Fourier–Mukai invariances*
 
-Every result is proved; Remark 4.2 states nothing to prove.  Lemmas 5.1–5.4 and Remark 5.5 are in the
-second tier, all others in the third.  "Every field" is every field whose spectrum lies in the site.
-
 | # | label | status | where / note |
 |---|---|---|---|
 | Thm 1.1 | `thm:smoothness` | P | **Over algebraic spaces, as stated**: `Invariance.isSmoothHom_tfae_perf` (`FourierMukai/Invariance/KernelSmooth.lean`), third tier; from Propositions 5.7 and 5.10. |
@@ -376,8 +327,6 @@ second tier, all others in the third.  "Every field" is every field whose spectr
 | Prop 5.10 | `prop:kernel_smoothness` | P | `isSmoothHom_iff_perf` (`FourierMukai/Invariance/KernelSmooth.lean`) |
 
 ## GVLMRP25, *Fiberwise criteria for Fourier–Mukai equivalences*
-
-The results of this preprint which the library proves for the others.
 
 | # | label | status | where / note |
 |---|---|---|---|
@@ -718,8 +667,3 @@ The results of this preprint which the library proves for the others.
 | Thm B.8 | `thm:cd2-toric` | — | not formalized yet |
 
 ## Verification of this map
-
-Rows are updated by TeX label (`scripts/coverage_row.py`) after the seven verification steps of
-`AGENTS.md` on the merged tree (for `FourierMukaiFull`, on a session that keeps the full AxiomMath
-build).  The end-to-end verification of the tree is `scripts/verify_all.sh`; with `--full` it
-reports its run, with the commit it ran on, in `results/VERIFICATION_RUN.md`.

@@ -14,6 +14,10 @@ public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 The identity of the identity functor of a pretriangulated category is a trinatural transformation,
 and the triangulated subcategory which [GL26, Lemma 2.3(2)]
 (`lem:subcat_where_trinat_is_iso_is_localizing`) attaches to it is the whole category.
+
+## References
+
+* [GL26, Lemma 2.3(2)]
 -/
 
 public section

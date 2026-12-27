@@ -132,10 +132,13 @@ theorem homologyMap_mk (C : A.Under) {n : ℕ} (x : gradeCycles A.grade A.differ
     C.homologyMap n (Submodule.Quotient.mk x) = Submodule.Quotient.mk y :=
   gradeHomologyMap_mk_eq _ _ _ _ _ _ _ _ _ _ x y hy
 
+/-- The map on homology induced by the algebra `A` over itself is the identity. -/
 @[simp]
 theorem homologyMap_refl (n : ℕ) : (refl A).homologyMap n = LinearMap.id :=
   LinearMap.ext fun x ↦ Submodule.Quotient.induction_on _ x fun _ ↦ rfl
 
+/-- For an algebra `C` over `A` and an algebra `D` over `C`, the map $H_n(A)\to H_n(D)$ is the
+composite $H_n(A)\to H_n(C)\to H_n(D)$. -/
 theorem homologyMap_comp (C : A.Under) (D : C.algebra.Under) (n : ℕ) :
     (C.comp D).homologyMap n = D.homologyMap n ∘ₗ C.homologyMap n :=
   LinearMap.ext fun x ↦ Submodule.Quotient.induction_on _ x fun _ ↦ rfl
@@ -194,11 +197,15 @@ noncomputable def adjoinCycle : A.Under :=
   else A.adjoinDividedPowerVariable z (Nat.not_even_iff_odd.1 h)
 
 variable {A z} in
+/-- If the cycle `z` has even degree, $A\langle x\mid\partial x=z\rangle$ is the algebra with an
+exterior variable `x`. -/
 theorem adjoinCycle_of_even (h : Even z.degree) :
     A.adjoinCycle z = A.adjoinExteriorVariable z h :=
   dite_eq_left h
 
 variable {A z} in
+/-- If the cycle `z` has odd degree, $A\langle x\mid\partial x=z\rangle$ is the algebra with a
+divided power variable `x`. -/
 theorem adjoinCycle_of_odd (h : Odd z.degree) :
     A.adjoinCycle z = A.adjoinDividedPowerVariable z h :=
   dite_eq_right (Nat.not_even_iff_odd.2 h)
@@ -214,6 +221,8 @@ def classAnnihilator (n : ℕ) : Submodule R (A.homology n) :=
   mulClassAnnihilator A.grade A.differential z.val z.mem_grade z.differential_eq_zero n
 
 variable {A z} in
+/-- A class `x` of $H_n(A)$ lies in the annihilator of the class `w` of `z` if and only if
+$wx=0$. -/
 theorem mem_classAnnihilator_iff {n : ℕ} {x : A.homology n} :
     x ∈ A.classAnnihilator z n ↔ gradeHomologyMulLeft A.grade A.differential z.val z.mem_grade
       z.differential_eq_zero n x = 0 :=
@@ -227,10 +236,14 @@ def IsRegularClass : Prop :=
 
 variable {A z}
 
+/-- If the cycle `z` has even degree, its class is regular on $H(A)$ if and only if its annihilator
+is zero in every degree. -/
 theorem isRegularClass_iff_of_even (h : Even z.degree) :
     A.IsRegularClass z ↔ ∀ n, A.classAnnihilator z n = ⊥ := by
   simp [IsRegularClass, h]
 
+/-- If the cycle `z` has odd degree, its class `w` is regular on $H(A)$ if and only if the
+annihilator of `w` is contained in $wH(A)$ in every degree. -/
 theorem isRegularClass_iff_of_odd (h : Odd z.degree) :
     A.IsRegularClass z ↔ ∀ n, A.classAnnihilator z n ≤ A.classRange z n := by
   simp [IsRegularClass, Nat.not_even_iff_odd.2 h]

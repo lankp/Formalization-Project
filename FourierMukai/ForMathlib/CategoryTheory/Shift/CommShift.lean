@@ -116,6 +116,9 @@ noncomputable def isoSub' {A : Type*} [AddMonoid A] [HasShift C A] [HasShift D A
       isoWhiskerRight (shiftFunctorAdd' C _ _ _ h).symm F ≪≫ e ≪≫
         isoWhiskerLeft _ (shiftFunctorAdd' D _ _ _ h) ≪≫ (Functor.associator _ _ _).symm)
 
+/-- Let the shift by `b` on the target be fully faithful and `c = a + b`. The commutation
+isomorphism of degree `c` built from `isoSub' h e e₂` in degree `a` and `e₂` in degree `b` is the
+given isomorphism `e`. -/
 @[simp]
 lemma isoAdd'_isoSub' {A : Type*} [AddMonoid A] [HasShift C A] [HasShift D A] {a b c : A}
     [(shiftFunctor D b).Full] [(shiftFunctor D b).Faithful] (h : a + b = c)
@@ -144,9 +147,13 @@ noncomputable def isoOfOne (ξ : shiftFunctor C (1 : ℤ) ⋙ F ≅ F ⋙ shiftF
 
 variable (ξ : shiftFunctor C (1 : ℤ) ⋙ F ≅ F ⋙ shiftFunctor D (1 : ℤ))
 
+/-- The isomorphism of degree `0` built from an isomorphism `ξ` in degree `1` is the canonical one,
+given by the isomorphisms of the shifts by `0` with the identity functors. -/
 lemma isoOfOne_zero : isoOfOne ξ 0 = isoZero F ℤ :=
   Int.inductionOn'_self
 
+/-- The isomorphism of degree `a + 1` built from an isomorphism `ξ` in degree `1` is composed of the
+one of degree `a` and of `ξ`, for every integer `a`. -/
 lemma isoOfOne_add_one {a b : ℤ} (h : a + 1 = b) :
     isoOfOne ξ b = isoAdd' h (isoOfOne ξ a) ξ := by
   obtain ha | ha := le_or_gt 0 a
@@ -157,9 +164,12 @@ lemma isoOfOne_add_one {a b : ℤ} (h : a + 1 = b) :
       Int.inductionOn'_sub_one (by lia)
     rw [h', isoAdd'_isoSub']
 
+/-- The isomorphism of degree `1` built from an isomorphism `ξ` in degree `1` is `ξ`. -/
 lemma isoOfOne_one : isoOfOne ξ 1 = ξ := by
   rw [isoOfOne_add_one ξ (zero_add 1), isoOfOne_zero, isoZero_isoAdd'_]
 
+/-- The isomorphisms built from an isomorphism `ξ` in degree `1` are additive in the degree: the one
+of degree `a + b` is composed of those of degrees `a` and `b`, for all integers `a` and `b`. -/
 lemma isoOfOne_add {a b c : ℤ} (h : a + b = c) :
     isoOfOne ξ c = isoAdd' h (isoOfOne ξ a) (isoOfOne ξ b) := by
   induction b generalizing c with
@@ -184,6 +194,8 @@ noncomputable def ofOne : F.CommShift ℤ where
   commShiftIso_zero := isoOfOne_zero ξ
   commShiftIso_add _ _ := isoOfOne_add ξ rfl
 
+/-- The commutation of a functor with the shifts by `ℤ` built from an isomorphism `ξ` in degree `1`
+has `ξ` as its isomorphism of degree `1`. -/
 @[simp]
 lemma ofOne_commShiftIso_one : (ofOne ξ).commShiftIso 1 = ξ :=
   isoOfOne_one ξ

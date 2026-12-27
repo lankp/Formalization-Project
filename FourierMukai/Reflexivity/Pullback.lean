@@ -30,15 +30,8 @@ commutes (`pull_map_reflexMap_comp`).  This is the compatibility used in the pro
 (`lem:derived_reflexive_by_covers`): it identifies the pullback of the cone of the canonical
 morphism with the cone of the canonical morphism of the pullbacks.
 
-## Main definitions
-
-* `FourierMukai.Reflexivity.pullTensor`: the comparison `μ : Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` of
-  Stacks 07A4 at `(K, L)`.
-
 ## Main results
 
-* `FourierMukai.Reflexivity.pullTensor_hom`.
-* `FourierMukai.Reflexivity.pullTensor_inv`.
 * `FourierMukai.Reflexivity.transpose_eq_homEquiv_symm`.
 * `FourierMukai.Reflexivity.transpose_sheafHomPullbackMap`: the transpose of `ρ_f(K, L)` is `μ⁻¹`
   followed by the pullback of the evaluation (AxiomMath's
@@ -91,24 +84,13 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- The comparison `μ : Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` of Stacks 07A4 at `(K, L)`. -/
-def pullTensor (f : Y ⟶ X) (K L : D B S hS X) :
-    (pull f).obj (tensorObj K L) ≅ tensorObj ((pull f).obj K) ((pull f).obj L) :=
-  (smallEtaleDerivedPullbackTensorIso f).app (K, L)
-
-lemma pullTensor_hom (f : Y ⟶ X) (K L : D B S hS X) :
-    (pullTensor f K L).hom = (smallEtaleDerivedPullbackTensorIso f).hom.app (K, L) :=
-  rfl
-
-lemma pullTensor_inv (f : Y ⟶ X) (K L : D B S hS X) :
-    (pullTensor f K L).inv = (smallEtaleDerivedPullbackTensorIso f).inv.app (K, L) :=
-  rfl
-
 /-- The transpose of a map into `R𝓗om(P, C)` under Stacks 08J8. -/
 def transpose {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
     (φ : A ⟶ sheafHomObj P C) : tensorObj A P ⟶ C :=
   ((tensorSheafHomAdj P).homEquiv A C).symm φ
 
+/-- The transpose of a morphism `φ : A ⟶ R𝓗om(P, C)` is the morphism that corresponds to `φ` under
+the adjunction between the derived tensor product with `P` and `R𝓗om(P, -)`. -/
 lemma transpose_eq_homEquiv_symm {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
     (φ : A ⟶ sheafHomObj P C) : transpose φ = ((tensorSheafHomAdj P).homEquiv A C).symm φ :=
   rfl
@@ -127,22 +109,22 @@ theorem transpose_id (K L : D B S hS X) : transpose (𝟙 (sheafHomObj K L)) = e
 `smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`). -/
 theorem transpose_sheafHomPullbackMap (f : Y ⟶ X) (K L : D B S hS X) :
     transpose (sheafHomPullbackMap f K L) =
-      (pullTensor f (sheafHomObj K L) K).inv ≫ (pull f).map (evalMap K L) := by
+      (pullTensorIso f (sheafHomObj K L) K).inv ≫ (pull f).map (evalMap K L) := by
   have h := smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap f K L
   rw [smallEtaleTensorHomEquiv_eq, smallEtaleTensorHomEquiv_eq, transpose_id] at h
-  rw [h, pullTensor_inv]
+  rw [h, pullTensorIso_inv]
 
 /-- The transpose of `Lf^*φ ≫ ρ_f(K, L)` is `μ⁻¹` followed by `Lf^*` of the transpose of `φ`. -/
 theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
     (φ : M ⟶ sheafHomObj K L) :
     transpose ((pull f).map φ ≫ sheafHomPullbackMap f K L) =
-      (pullTensor f M K).inv ≫ (pull f).map (transpose φ) := by
+      (pullTensorIso f M K).inv ≫ (pull f).map (transpose φ) := by
   rw [transpose, Adjunction.homEquiv_naturality_left_symm, Functor.flip_obj_map, ← transpose,
     transpose_sheafHomPullbackMap]
   have h1 := Mates.pullTensorIso_naturality_left f φ K
   have h2 : ((tensor Y).map ((pull f).map φ)).app ((pull f).obj K) ≫
-      (pullTensor f (sheafHomObj K L) K).inv =
-      (pullTensor f M K).inv ≫ (pull f).map (((tensor X).map φ).app K) := by
+      (pullTensorIso f (sheafHomObj K L) K).inv =
+      (pullTensorIso f M K).inv ≫ (pull f).map (((tensor X).map φ).app K) := by
     rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
     exact h1
   rw [← Category.assoc, h2, Category.assoc, ← Functor.map_comp]
@@ -151,8 +133,8 @@ theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
 /-- The comparison `μ` of Stacks 07A4 is compatible with the symmetry (AxiomMath's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`). -/
 theorem map_braid_hom_comp_pullTensor_hom (f : Y ⟶ X) (K L : D B S hS X) :
-    (pull f).map (braid K L).hom ≫ (pullTensor f L K).hom =
-      (pullTensor f K L).hom ≫ (braid ((pull f).obj K) ((pull f).obj L)).hom :=
+    (pull f).map (braid K L).hom ≫ (pullTensorIso f L K).hom =
+      (pullTensorIso f K L).hom ≫ (braid ((pull f).obj K) ((pull f).obj L)).hom :=
   smallEtaleDerivedPullbackTensorIso_braiding f K L
 
 /-- **The canonical morphism commutes with derived pullback** (module docstring): for

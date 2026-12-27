@@ -33,6 +33,10 @@ For `F : C ⥤ D` restricting to an equivalence `P → Q` (`CategoricalPrelimina
   `Hom(E[t], X) = 0` for `t ≪ 0` (that is, `Hom(E, X[n]) = 0` for `n ≫ 0`);
 * `homBoundedBelow_iff`, `homologicallyFinite_iff`: these are preserved and reflected by `F` on
   `P`; hence `isEquivalenceOn_homBoundedBelow`, `isEquivalenceOn_homologicallyFinite`.
+
+## References
+
+* [GL26, Remark 2.6]
 -/
 
 @[expose] public noncomputable section

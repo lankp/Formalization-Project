@@ -64,6 +64,8 @@ noncomputable def baseChangeHom : R ⊗[R'] A' →ₐ[R] A :=
   Algebra.TensorProduct.lift (Algebra.ofId R A)
     { θ with commutes' := h.map_algebraMap hρ } fun r _ ↦ Algebra.commutes r _
 
+/-- The homomorphism $R\otimes_{R'}P'\langle X'\rangle\to P\langle X\rangle$ sends $r\otimes a$ to
+$r\,\theta(a)$. -/
 @[simp]
 theorem baseChangeHom_tmul (r : R) (a : A') : h.baseChangeHom hρ (r ⊗ₜ a) = r • θ a := by
   rw [Algebra.smul_def]

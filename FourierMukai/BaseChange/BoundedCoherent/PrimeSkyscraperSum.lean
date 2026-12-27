@@ -369,7 +369,7 @@ def homologyPrimeSkyscraperSummandIso (n : ℕ+) (j : ℤ) :
 theorem isZero_homology_primeSkyscraperSummand (n : ℕ+) (j : ℤ) (h : j ≠ -n) :
     IsZero ((DerivedCategory.homologyFunctor _ j).obj (primeSkyscraperSummand B p n)) := by
   obtain ⟨N, _, ⟨i⟩⟩ := exists_push_primeFieldHom_iso_single B (p n)
-  exact (DerivedCategory.isZero_homology_singleFunctor_obj N (by lia)).of_iso
+  exact (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne N (by lia)).of_iso
     (homologyPrimeSkyscraperSummandIso B p n j ≪≫
       (DerivedCategory.homologyFunctor _ (n + j)).mapIso i)
 
@@ -392,7 +392,8 @@ theorem nonempty_homology_primeSkyscraperSum_iso (n : ℕ+) :
   obtain ⟨i⟩ := (DerivedCategory.homologyFunctor _ (-n : ℤ)).nonempty_obj_biprod_sigma_iso_biprod
     (structureDerived (specIntSpace B)) (primeSkyscraperSummand B p) n
     fun m hm ↦ isZero_homology_primeSkyscraperSummand B p m _ (by simpa using hm.symm)
-  exact ⟨i ≪≫ (isoZeroBiprod (DerivedCategory.isZero_homology_singleFunctor_obj _ (by simp))).symm⟩
+  exact ⟨i ≪≫
+    (isoZeroBiprod (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ (by simp))).symm⟩
 
 /-- The cohomology of `K` in a degree `j` other than the `-n`, `n ≥ 1`, is that of `𝒪`. -/
 theorem nonempty_homology_primeSkyscraperSum_iso_of_forall_ne (j : ℤ) (h : ∀ n : ℕ+, j ≠ -n) :
@@ -406,7 +407,7 @@ theorem nonempty_homology_primeSkyscraperSum_iso_of_forall_ne (j : ℤ) (h : ∀
 theorem isZero_homology_primeSkyscraperSum (j : ℤ) (h : 0 < j) :
     IsZero ((DerivedCategory.homologyFunctor _ j).obj (primeSkyscraperSum B p)) := by
   obtain ⟨i⟩ := nonempty_homology_primeSkyscraperSum_iso_of_forall_ne B p j fun n ↦ by lia
-  exact (DerivedCategory.isZero_homology_singleFunctor_obj _ h.ne).of_iso i
+  exact (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ h.ne).of_iso i
 
 /-- **`K` is not bounded below**: its cohomology in degree `-n` is nonzero for every `n ≥ 1`. -/
 theorem not_isZero_homology_primeSkyscraperSum (n : ℕ+) :

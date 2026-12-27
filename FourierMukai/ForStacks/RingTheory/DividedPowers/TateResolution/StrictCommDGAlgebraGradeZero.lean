@@ -57,12 +57,15 @@ def GradeZero.mk (x : A.carrier) (hx : x ∈ A.grade 0) : A.GradeZero :=
   ⟨x, hx⟩
 
 variable {A} in
+/-- The inclusion $A_0 \to A$ sends an element `x` of degree zero, regarded as an element of $A_0$,
+to `x`. -/
 @[simp]
 theorem gradeZeroHom_mk (x : A.carrier) (hx : x ∈ A.grade 0) :
     A.gradeZeroHom (GradeZero.mk x hx) = x :=
   rfl
 
 variable {A} in
+/-- The image of $A_0$ in `A` lies in degree zero. -/
 theorem gradeZeroHom_mem_grade (a : A.GradeZero) : A.gradeZeroHom a ∈ A.grade 0 :=
   a.2
 
@@ -75,6 +78,7 @@ noncomputable instance instAlgebraGradeZero : Algebra A.GradeZero A.carrier :=
       have := IsStrictlyGradedComm.graded_comm (𝒜 := A.grade) a.2 x.2
       rwa [zero_mul, pow_zero, one_smul] at this
 
+/-- The ring $A_0$ acts on `A` by multiplication from the left. -/
 theorem gradeZero_smul_def (a : A.GradeZero) (x : A.carrier) : a • x = A.gradeZeroHom a * x :=
   rfl
 
@@ -85,6 +89,8 @@ noncomputable def gradeOverGradeZero (n : ℕ) : Submodule A.GradeZero A.carrier
     have := SetLike.mul_mem_graded (A := A.grade) a.2 hx
     rwa [zero_add] at this
 
+/-- The component of degree `n` of `A` as a submodule over $A_0$ has the same elements as the
+component of degree `n` of `A`. -/
 theorem mem_gradeOverGradeZero {n : ℕ} {x : A.carrier} :
     x ∈ A.gradeOverGradeZero n ↔ x ∈ A.grade n :=
   Iff.rfl

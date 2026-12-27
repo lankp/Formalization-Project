@@ -109,7 +109,8 @@ def dualPullIso
       (structureDerived X)
   (pull f).mapIso (sheafHomUnitIsoDual G hG).symm ≪≫
     asIso (sheafHomPullbackMap f G (structureDerived X)) ≪≫
-    ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj G))).mapIso (pullUnitIso f) ≪≫
+    ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj G))).mapIso
+      (smallEtaleDerivedPullbackUnitIso B S hS f) ≪≫
     sheafHomUnitIsoDual ((pull f).obj G)
       (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f G hG)
 
@@ -127,7 +128,7 @@ def sheafHomPullIso
     ((tensor Y).flip.obj E).mapIso
       (((tensorBraiding Y).app ((pull f).obj A)).app (dual ((pull f).obj G)) ≪≫
         ((tensor Y).flip.obj ((pull f).obj A)).mapIso (dualPullIso f G hG).symm ≪≫
-        (RelativelyPerfect.pullTensorIso f (dual G) A).symm)
+        (AlgebraicSpace.pullTensorIso f (dual G) A).symm)
 
 end Dual
 

@@ -82,30 +82,41 @@ def tripleRight : B ⊗[k] C →ₐ[k] A ⊗[k] (B ⊗[k] C) :=
 def tripleOuter : A ⊗[k] C →ₐ[k] A ⊗[k] (B ⊗[k] C) :=
   Algebra.TensorProduct.map (AlgHom.id k A) Algebra.TensorProduct.includeRight
 
+/-- The homomorphism `tripleLeft` from `A ⊗[k] B` to `A ⊗[k] B ⊗[k] C` sends `a ⊗ b` to
+`a ⊗ b ⊗ 1`. -/
 @[simp]
 lemma tripleLeft_tmul (a : A) (b : B) : tripleLeft k A B C (a ⊗ₜ[k] b) = a ⊗ₜ[k] (b ⊗ₜ[k] 1) :=
   rfl
 
+/-- The homomorphism `tripleRight` from `B ⊗[k] C` to `A ⊗[k] B ⊗[k] C` sends `x` to `1 ⊗ x`. -/
 @[simp]
 lemma tripleRight_apply (x : B ⊗[k] C) : tripleRight k A B C x = 1 ⊗ₜ[k] x :=
   rfl
 
+/-- The homomorphism `tripleOuter` from `A ⊗[k] C` to `A ⊗[k] B ⊗[k] C` sends `a ⊗ c` to
+`a ⊗ 1 ⊗ c`. -/
 @[simp]
 lemma tripleOuter_tmul (a : A) (c : C) : tripleOuter k A B C (a ⊗ₜ[k] c) = a ⊗ₜ[k] (1 ⊗ₜ[k] c) :=
   rfl
 
+/-- The homomorphisms from `A` to `A ⊗[k] B ⊗[k] C` through `A ⊗[k] B` and through `A ⊗[k] C`
+agree. -/
 lemma tripleLeft_comp_includeLeft :
     (tripleLeft k A B C).toRingHom.comp (inl A B) =
       (tripleOuter k A B C).toRingHom.comp (inl A C) := by
   ext a
   simp
 
+/-- The homomorphisms from `C` to `A ⊗[k] B ⊗[k] C` through `A ⊗[k] C` and through `B ⊗[k] C`
+agree. -/
 lemma tripleOuter_comp_includeRight :
     (tripleOuter k A B C).toRingHom.comp (inr A C) =
       (tripleRight k A B C).toRingHom.comp (inr B C) := by
   ext c
   simp
 
+/-- The homomorphisms from `B` to `A ⊗[k] B ⊗[k] C` through `B ⊗[k] C` and through `A ⊗[k] B`
+agree. -/
 lemma tripleRight_comp_includeLeft :
     (tripleRight k A B C).toRingHom.comp (inl B C) =
       (tripleLeft k A B C).toRingHom.comp (inr A B) := by
@@ -204,6 +215,8 @@ def algebraTensorAssocIsoLeft [Module.Flat k C] (Q : DerivedCategory (ModuleCat.
       (flat_includeLeft k B C) Q M
 
 variable {B C} in
+/-- For `C` flat over `k` and fixed `Q` and `M`, the isomorphism `algebraTensorAssocIsoLeft` at `P`
+is the associativity isomorphism `P ⊗ᴸ_B (Q ⊗ᴸ_C M) ≅ (P ⊗ᴸ_B Q) ⊗ᴸ_C M`. -/
 lemma algebraTensorAssocIsoLeft_hom_app [Module.Flat k C]
     (P : DerivedCategory (ModuleCat.{u} (A ⊗[k] B)))
     (Q : DerivedCategory (ModuleCat.{u} (B ⊗[k] C))) (M : DerivedCategory (ModuleCat.{u} C)) :

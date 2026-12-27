@@ -177,10 +177,14 @@ def pullQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
   resFunctor ((tensorPullPushData B S hS).pull f) (dqc_pull f)
 
+/-- The object of `D(𝒪_X)` underlying `Lf^*E`, for `E ∈ D_qc(Y)`, is the derived pullback of the
+object underlying `E`. -/
 @[simp] lemma pullQcP_obj_obj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (E : (Dqc Y).FullSubcategory) :
     ((pullQcP f).obj E).obj = ((tensorPullPushData B S hS).pull f).obj E.obj := rfl
 
+/-- The morphism of `D(𝒪_X)` underlying `Lf^*φ`, for a morphism `φ` of `D_qc(Y)`, is the derived
+pullback of the morphism underlying `φ`. -/
 @[simp] lemma pullQcP_map_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     {E F : (Dqc Y).FullSubcategory} (φ : E ⟶ F) :
     ((pullQcP f).map φ).hom = ((tensorPullPushData B S hS).pull f).map φ.hom := rfl
@@ -191,11 +195,15 @@ def pushQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B
     (hqs : IsQuasiSeparated B S hS f.hom) : (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
   resFunctor ((tensorPullPushData B S hS).push f) (dqc_push f hqc hqs)
 
+/-- For `f` quasi-compact and quasi-separated, the object of `D(𝒪_Y)` underlying `Rf_*E`, for
+`E ∈ D_qc(X)`, is the derived pushforward of the object underlying `E`. -/
 @[simp] lemma pushQcP_obj_obj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     (E : (Dqc X).FullSubcategory) :
     ((pushQcP f hqc hqs).obj E).obj = ((tensorPullPushData B S hS).push f).obj E.obj := rfl
 
+/-- For `f` quasi-compact and quasi-separated, the morphism of `D(𝒪_Y)` underlying `Rf_*φ`, for a
+morphism `φ` of `D_qc(X)`, is the derived pushforward of the morphism underlying `φ`. -/
 @[simp] lemma pushQcP_map_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     {E F : (Dqc X).FullSubcategory} (φ : E ⟶ F) :
@@ -206,12 +214,16 @@ def adjQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S
     (hqs : IsQuasiSeparated B S hS f.hom) : pullQcP f ⊣ pushQcP f hqc hqs :=
   resAdj ((tensorPullPushData B S hS).adj f) (dqc_pull f) (dqc_push f hqc hqs)
 
+/-- For `f` quasi-compact and quasi-separated, the unit `E ⟶ Rf_*Lf^*E` of the adjunction on `D_qc`
+is, on underlying objects, the unit of `Lf^* ⊣ Rf_*` on `D(𝒪)`. -/
 @[simp] lemma adjQc_unit_app_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     (E : (Dqc Y).FullSubcategory) :
     ((adjQc f hqc hqs).unit.app E).hom =
       ((tensorPullPushData B S hS).adj f).unit.app E.obj := rfl
 
+/-- For `f` quasi-compact and quasi-separated, the counit `Lf^*Rf_*E ⟶ E` of the adjunction on
+`D_qc` is, on underlying objects, the counit of `Lf^* ⊣ Rf_*` on `D(𝒪)`. -/
 @[simp] lemma adjQc_counit_app_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     (E : (Dqc X).FullSubcategory) :
@@ -236,9 +248,15 @@ of `FMCube.Φ`. -/
 def PhiQc : (Dqc C.Y₁).FullSubcategory ⥤ (Dqc C.Y₂).FullSubcategory :=
   resFunctor (C.Φ (tensorPullPushData B S hS) K) (dqc_phi hC hK)
 
+/-- Let `K` lie in `D_qc`, and let the direct images of the cube be taken along quasi-compact
+quasi-separated morphisms. The object underlying `Φ_K(E)`, for `E ∈ D_qc(Y₁)`, is the integral
+transform on `D(𝒪)` of the object underlying `E`. -/
 @[simp] lemma phiQc_obj_obj (E : (Dqc C.Y₁).FullSubcategory) :
     ((PhiQc hC hK).obj E).obj = (C.Φ (tensorPullPushData B S hS) K).obj E.obj := rfl
 
+/-- Let `K` lie in `D_qc`, and let the direct images of the cube be taken along quasi-compact
+quasi-separated morphisms. The morphism underlying `Φ_K(φ)`, for a morphism `φ` of `D_qc(Y₁)`, is
+the integral transform on `D(𝒪)` of the morphism underlying `φ`. -/
 @[simp] lemma phiQc_map_hom {E F : (Dqc C.Y₁).FullSubcategory} (φ : E ⟶ F) :
     ((PhiQc hC hK).map φ).hom = (C.Φ (tensorPullPushData B S hS) K).map φ.hom := rfl
 
@@ -247,9 +265,15 @@ def PhiQc : (Dqc C.Y₁).FullSubcategory ⥤ (Dqc C.Y₂).FullSubcategory :=
 def PhiTQc : (Dqc C.Y₁T).FullSubcategory ⥤ (Dqc C.Y₂T).FullSubcategory :=
   resFunctor (C.ΦT (tensorPullPushData B S hS) K) (dqc_phiT hC hK)
 
+/-- Let `K` lie in `D_qc`, and let the direct images of the cube be taken along quasi-compact
+quasi-separated morphisms. The object underlying `Φ_{L(t')^*K}(E)`, for `E ∈ D_qc(Y₁ ×_S T)`, is the
+integral transform on `D(𝒪)` of the object underlying `E`. -/
 @[simp] lemma phiTQc_obj_obj (E : (Dqc C.Y₁T).FullSubcategory) :
     ((PhiTQc hC hK).obj E).obj = (C.ΦT (tensorPullPushData B S hS) K).obj E.obj := rfl
 
+/-- Let `K` lie in `D_qc`, and let the direct images of the cube be taken along quasi-compact
+quasi-separated morphisms. The morphism underlying `Φ_{L(t')^*K}(φ)`, for a morphism `φ` of
+`D_qc(Y₁ ×_S T)`, is the integral transform on `D(𝒪)` of the morphism underlying `φ`. -/
 @[simp] lemma phiTQc_map_hom {E F : (Dqc C.Y₁T).FullSubcategory} (φ : E ⟶ F) :
     ((PhiTQc hC hK).map φ).hom = (C.ΦT (tensorPullPushData B S hS) K).map φ.hom := rfl
 

@@ -127,15 +127,19 @@ def perfDual (X : AlgebraicSpaces B S hS) :
     apply ObjectProperty.hom_ext
     exact dualMap_comp g.hom h.hom
 
+/-- The object of `D(𝒪_X)` underlying the dual of a perfect complex `E` is `E^∨ = R𝓗om(E, 𝒪_X)`. -/
 @[simp] theorem perfDual_obj_unop_obj (E : ObjectProperty.FullSubcategory (Perf X)) :
     ((perfDual X).obj E).unop.obj = dual E.obj := rfl
 
+/-- The morphism of `D(𝒪_X)` underlying the dual of a morphism `g` of perfect complexes is `g^∨`. -/
 @[simp] theorem perfDual_map_unop_hom {E E' : ObjectProperty.FullSubcategory (Perf X)}
     (g : E ⟶ E') : ((perfDual X).map g).unop.hom = dualMap g.hom := rfl
 
 /-- The canonical morphism `E ⟶ E^∨∨` (`reflexMap` for `𝒪_X`). -/
 def bidualMap (E : D B S hS X) : E ⟶ dual (dual E) := reflexMap E (IntegralTransform.structureObj X)
 
+/-- The canonical morphism `E ⟶ E^∨∨` is natural in `E`: for `g : E ⟶ E'`, the composite
+`E ⟶ E' ⟶ E'^∨∨` is the composite `E ⟶ E^∨∨ ⟶ E'^∨∨`, whose second morphism is `g^∨∨`. -/
 theorem comp_bidualMap {E E' : D B S hS X} (g : E ⟶ E') :
     g ≫ bidualMap E' = bidualMap E ≫ dualMap (dualMap g) :=
   comp_reflexMap g (IntegralTransform.structureObj X)
@@ -158,6 +162,8 @@ def perfDualAdjunction (X : AlgebraicSpaces B S hS) : perfDual X ⊣ (perfDual X
       simp only [perfDual_obj_unop_obj]
       exact bidualMap_dual_comp_dualMap E.obj
 
+/-- The unit of the self-adjunction of the dual on perfect complexes is, at `E`, the canonical
+morphism `E ⟶ E^∨∨`. -/
 @[simp] theorem perfDualAdjunction_unit_app_hom (E : ObjectProperty.FullSubcategory (Perf X)) :
     ((perfDualAdjunction X).unit.app E).hom = bidualMap E.obj := rfl
 

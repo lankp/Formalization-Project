@@ -51,6 +51,8 @@ noncomputable def residueFieldMapRestrictScalars :
         change ResidueField.map f (residue R (r * x)) = residue S (f r * f x)
         rw [ResidueField.map_residue, map_mul] }
 
+/-- The morphism of $R$-modules $k_R \to k_S$ of a local homomorphism $f \colon R \to S$ is the map
+of residue fields induced by $f$. -/
 @[simp]
 theorem residueFieldMapRestrictScalars_apply (x : ResidueField R) :
     (residueFieldMapRestrictScalars f).hom x = ResidueField.map f x := rfl
@@ -71,6 +73,8 @@ noncomputable def extendScalarsResidueFieldHom :
       ModuleCat.of S (ResidueField S) :=
   ((ModuleCat.extendRestrictScalarsAdj f).homEquiv _ _).symm (residueFieldMapRestrictScalars f)
 
+/-- The morphism $S \otimes_R k_R \to k_S$ of a local homomorphism $f \colon R \to S$ sends
+$1 \otimes x$ to the image of $x$ under the map of residue fields. -/
 theorem extendScalarsResidueFieldHom_one_tmul (x : ResidueField R) :
     (extendScalarsResidueFieldHom f).hom ((1 : S) ⊗ₜ[R,f] x) = ResidueField.map f x := by
   have h := ModuleCat.extendRestrictScalarsAdj_homEquiv_apply (f := f)
@@ -79,6 +83,9 @@ theorem extendScalarsResidueFieldHom_one_tmul (x : ResidueField R) :
   exact h.symm
 
 omit [IsLocalRing S] [IsLocalHom f] in
+/-- For a ring homomorphism $f \colon R \to S$ from a local ring, the element $s \otimes \bar r$ of
+$S \otimes_R k_R$ is $s f(r) \otimes 1$, for $s \in S$ and $r \in R$ with class $\bar r$ in
+$k_R$. -/
 theorem tmul_residue_eq_mul_tmul_one (s : S) (r : R) :
     (s ⊗ₜ[R,f] residue R r : (ModuleCat.extendScalars f).obj (ModuleCat.of R (ResidueField R))) =
       (s * f r) ⊗ₜ[R,f] (1 : ResidueField R) := by
@@ -90,6 +97,9 @@ theorem tmul_residue_eq_mul_tmul_one (s : S) (r : R) :
   rw [mul_comm]
   exact h.symm
 
+/-- The morphism $S \otimes_R k_R \to k_S$ of a local homomorphism $f \colon R \to S$ sends
+$s \otimes x$ to the product of the class of $s$ and the image of $x$ under the map of residue
+fields. -/
 @[simp]
 theorem extendScalarsResidueFieldHom_tmul (s : S) (x : ResidueField R) :
     (extendScalarsResidueFieldHom f).hom (s ⊗ₜ[R,f] x) =
@@ -106,6 +116,7 @@ noncomputable def toExtendScalarsResidueField :
   LinearMap.toSpanSingleton S _ ((1 : S) ⊗ₜ[R,f] (1 : ResidueField R))
 
 omit [IsLocalRing S] [IsLocalHom f] in
+/-- The $S$-linear map $S \to S \otimes_R k_R$ sends $s$ to $s \otimes 1$. -/
 @[simp]
 theorem toExtendScalarsResidueField_apply (s : S) :
     toExtendScalarsResidueField f s = s ⊗ₜ[R,f] (1 : ResidueField R) := by
@@ -131,6 +142,8 @@ noncomputable def residueFieldToExtendScalars
           (h.symm.trans (TensorProduct.tmul_zero _ _))))
 
 omit [IsLocalHom f] in
+/-- If $\mathfrak m_R S = \mathfrak m_S$, the morphism $k_S \to S \otimes_R k_R$ sends the class of
+$s \in S$ to $s \otimes 1$. -/
 @[simp]
 theorem residueFieldToExtendScalars_residue (hm : (maximalIdeal R).map f = maximalIdeal S)
     (s : S) : (residueFieldToExtendScalars f hm).hom (residue S s) =

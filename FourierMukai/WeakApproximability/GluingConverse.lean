@@ -29,6 +29,11 @@ glues the two approximations.
 * `FourierMukai.WeakApproximability.exists_weakApproximationData_of_setup`: Theorem 1.1, reverse
   implication: under Setup 4.4, `G`, the glued `t`-structure and the bound `3A` are weak
   approximation data on `D`.
+
+## References
+
+* [LP26, Theorem 1.1, Lemma 4.6, Proposition 4.8, Remarks 4.9 and 5.1]
+* [BNP23, Lemmas 5.4 and 5.5]
 -/
 
 public section

@@ -63,8 +63,10 @@ variable (Q : Type u) [CommRing Q] (M : Type u) [AddCommGroup M] [Module Q M]
 /-- The grading of a module which puts the whole of it in degree zero. -/
 def zeroGrading (n : ℤ) : Submodule Q M := if n = 0 then ⊤ else ⊥
 
+/-- For a module `M` placed in degree zero, every element has degree zero. -/
 theorem zeroGrading_zero : zeroGrading Q M 0 = ⊤ := ite_eq_left rfl
 
+/-- For a module `M` placed in degree zero, only zero has degree $n≠0$. -/
 theorem zeroGrading_eq_bot {n : ℤ} (hn : n ≠ 0) : zeroGrading Q M n = ⊥ := ite_eq_right hn
 
 /-- The decomposition of a module in degree zero. -/
@@ -90,6 +92,8 @@ variable {Q R : Type u} [CommRing Q] [CommRing R] [Algebra Q R]
   {A : DifferentialGradedAlgebra.{u, u} Q} (ε : A.Hom (degreeZero Q R)) (U : LeftModule A)
   (M : Type u) [AddCommGroup M] [Module Q M] [Module R M] [IsScalarTower Q R M]
 
+/-- An augmentation $\epsilon\colon A\to R$ of a differential graded algebra, with `R` in degree
+zero, vanishes on the elements of degree $n≠0$. -/
 theorem augmentation_eq_zero {n : ℤ} (hn : n ≠ 0) {a : A.A} (ha : a ∈ A.grading n) :
     ε.toAlgebraHom a = 0 := by
   have h : ε.toAlgebraHom a ∈ degreeZeroGrading Q R n := ε.map_grading n a ha
@@ -147,6 +151,7 @@ noncomputable def toBaseHom {Y Y' : LeftModule A} (f : Y ⟶ Y') : Y.toBase ⟶ 
 
 /-! ### The bar construction is quasi-isomorphic to the module -/
 
+/-- The homotopy $\sigma$ of the bar construction $B(A,U)$ lowers the degree by one. -/
 theorem barContraction_mem {n : ℤ} {x : BarCarrier (regularModule A) U}
     (hx : x ∈ barGrading (regularModule A) U (n + 1)) :
     barContraction U x ∈ barGrading (regularModule A) U n := by
@@ -161,6 +166,7 @@ theorem barContraction_mem {n : ℤ} {x : BarCarrier (regularModule A) U}
     SetLike.GradedOne.one_mem hs
   rwa [show 0 + (i - 1 + j) = n by lia] at h
 
+/-- The map $\iota\colon U\to B(A,U)$, $u\mapsto1\otimes u$, preserves degrees. -/
 theorem barUnit_mem {n : ℤ} {u : (barStages U 0).M} (hu : u ∈ (barStages U 0).grading n) :
     barUnit U u ∈ barGrading (regularModule A) U n := by
   refine barUnit_apply U u ▸ barMk_mem _ U ?_
@@ -176,6 +182,7 @@ theorem barD_barUnit (u : (barStages U 0).M) :
     ((tensorD_regular_tmul (barStages U 0) 1 u).trans ?_)
   rw [d_one, TensorProduct.zero_tmul, zero_add, signMap_one]
 
+/-- The augmentation $\pi\colon B(A,U)\to U$ preserves degrees. -/
 theorem barAugmentation_mem {n : ℤ} {x : BarCarrier (regularModule A) U}
     (hx : x ∈ barGrading (regularModule A) U n) :
     barAugmentation U x ∈ (barStages U 0).grading n := by
@@ -219,6 +226,8 @@ instance : IsScalarTower Q R (augmentationModule ε).M :=
 /-- The unit of `R`, as an element of the module `R` in degree zero. -/
 def augmentationOne : (augmentationModule ε).M := (1 : R)
 
+/-- The multiplication by an element of `R` preserves the degrees of the right differential graded
+`A`-module `R`. -/
 theorem augmentationModule_smul_mem (r : R) {n : ℤ} {v : (augmentationModule ε).M}
     (hv : v ∈ (augmentationModule ε).grading n) : r • v ∈ (augmentationModule ε).grading n := by
   by_cases hn : n = 0
@@ -248,18 +257,26 @@ noncomputable def resolutionTerm (n : ℕ) :
       exact Submodule.subset_span ⟨i, j, r • b, y, augmentationModule_smul_mem ε r hb, hy, hij,
         TensorProduct.smul_tmul' r b y⟩
 
+/-- An element belongs to the term $F_n(A,U)$ if and only if it has degree $-n$ in
+$\bigoplus_pR\otimes_Q(\Sigma\widetilde A)^{\otimes p}\otimes_QU$. -/
 theorem mem_resolutionTerm {n : ℕ} {x : BarCarrier (augmentationModule ε) U} :
     x ∈ resolutionTerm ε U n ↔ x ∈ barGrading (augmentationModule ε) U (-n) :=
   Iff.rfl
 
+/-- The inclusion of the `p`-th summand in $\bigoplus_pR\otimes_Q(\Sigma\widetilde A)^{\otimes
+p}\otimes_QU$ is `R`-linear, for the action of `R` on the first factor. -/
 theorem smul_barMk_augmentationModule (p : ℕ) (r : R)
     (x : (augmentationModule ε).M ⊗[Q] (barStages U p).M) :
     r • barMk (augmentationModule ε) U p x = barMk (augmentationModule ε) U p (r • x) :=
   ((DirectSum.lof R (ULift.{u} ℕ) (fun p ↦ (augmentationModule ε).M ⊗[Q] (barStages U p.down).M)
     ⟨p⟩).map_smul r x).symm
 
+/-- The differential of the right differential graded `A`-module `R`, concentrated in degree zero,
+is zero. -/
 theorem augmentationModule_d : (augmentationModule ε).d = 0 := rfl
 
+/-- The sign map $v\mapsto(-1)^{|v|}v$ of the right differential graded `A`-module `R`, concentrated
+in degree zero, is the identity. -/
 theorem absKoszulSign_augmentationModule (v : (augmentationModule ε).M) :
     absKoszulSign (augmentationModule ε) v = v := by
   have h : v ∈ (augmentationModule ε).grading 0 := (degreeZeroGrading_zero Q R).ge trivial
@@ -315,10 +332,14 @@ noncomputable def augmentedMap (η : U ⟶ ofAugmentation ε M) : (barStages U 0
 
 variable {ε U}
 
+/-- For a homomorphism $\eta\colon U\to M$ of differential graded `A`-modules, where `A` acts on `M`
+through $\epsilon\colon A\to R$, one has $\eta(au)=\epsilon(a)\eta(u)$. -/
 theorem augmentedMap_smul (η : U ⟶ ofAugmentation ε M) (a : A.A) (u : (barStages U 0).M) :
     augmentedMap ε U η (a • u) = (show R from ε.toAlgebraHom a) • augmentedMap ε U η u :=
   η.map_smul a u
 
+/-- A homomorphism $\eta$ from a differential graded `A`-module `U` to an `R`-module `M` in degree
+zero vanishes on the boundaries of `U`. -/
 theorem augmentedMap_d (η : U ⟶ ofAugmentation ε M) (u : (barStages U 0).M) :
     augmentedMap ε U η ((barStages U 0).d u) = 0 :=
   LinearMap.congr_fun η.map_d u
@@ -335,12 +356,16 @@ noncomputable def resolutionAugmentation (η : U ⟶ ofAugmentation ε M) :
           (fun _ _ _ ↦ by rw [map_add, smul_add]) fun _ _ _ ↦ by rw [map_smul, smul_comm])
     | ⟨_ + 1⟩ => 0
 
+/-- The augmentation of $F(A,U)$ given by $\eta\colon U\to M$ sends $r\otimes u$ in the summand
+$R\otimes_QU$ to $r\eta(u)$. -/
 theorem resolutionAugmentation_barMk_zero (η : U ⟶ ofAugmentation ε M)
     (r : (augmentationModule ε).M) (u : (barStages U 0).M) :
     resolutionAugmentation η (barMk (augmentationModule ε) U 0 (r ⊗ₜ u)) =
       (show R from r) • augmentedMap ε U η u :=
   DirectSum.toModule_lof R (⟨0⟩ : ULift.{u} ℕ) _
 
+/-- The augmentation of $F(A,U)$ given by $\eta\colon U\to M$ is zero on the summands
+$R\otimes_Q(\Sigma\widetilde A)^{\otimes(p+1)}\otimes_QU$. -/
 theorem resolutionAugmentation_barMk_succ (η : U ⟶ ofAugmentation ε M) (p : ℕ)
     (x : (augmentationModule ε).M ⊗[Q] (barStages U (p + 1)).M) :
     resolutionAugmentation η (barMk (augmentationModule ε) U (p + 1) x) = 0 :=

@@ -43,6 +43,10 @@ The definitions of this subject that the statements of [LP26] use are in
   `i_* D_Z^{≤n} ⊆ D^{≤n}`.
 * `FourierMukai.WeakApproximability.le_jShriek_obj_of_le`: Lemma 4.2, fourth containment:
   `j_! D_U^{≤n} ⊆ D^{≤n}`.
+
+## References
+
+* [LP26, Lemma 4.2]
 -/
 
 public section

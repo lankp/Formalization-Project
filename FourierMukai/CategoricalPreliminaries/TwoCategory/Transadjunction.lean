@@ -112,10 +112,15 @@ namespace Trans
 variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
   [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
 
+/-- The components of the translation isomorphism of the identity 1-morphism are identities. -/
 @[simp] lemma idIso_hom_app (T : C ⥤ C) (c : C) : (idIso T).hom.app c = 𝟙 (T.obj c) := rfl
 
+/-- The components of the inverse of the translation isomorphism of the identity 1-morphism are
+identities. -/
 @[simp] lemma idIso_inv_app (T : C ⥤ C) (c : C) : (idIso T).inv.app c = 𝟙 (T.obj c) := rfl
 
+/-- The translation isomorphism of the composite of `(F, ξ)` and `(G, ζ)` has the component
+$\zeta_{F(c)} \circ G(\xi_c)$ at an object `c`. -/
 @[simp] lemma compIso_hom_app {T : C ⥤ C} {T' : C' ⥤ C'} {T'' : C'' ⥤ C''} {F : C ⥤ C'}
     {G : C' ⥤ C''} (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T'') (c : C) :
     (compIso ξ ζ).hom.app c = G.map (ξ.hom.app c) ≫ ζ.hom.app (F.obj c) := rfl
@@ -320,14 +325,18 @@ An adjunction in $\mathbf{Trans}$ is given by its unit and counit (`IsTransAdjun
 theorem existsUnique_isTransAdjunction_left [T.IsEquivalence] [T'.IsEquivalence] :
     ∃! ξ : T ⋙ F ≅ F ⋙ T', IsTransAdjunction adj ξ ζ := by
   let α : T ⋙ F ⟶ F ⋙ T' := (mateEquiv adj adj).symm ζ.inv
-  have hα : mate adj adj α = ζ.inv := (mateEquiv adj adj).apply_symm_apply ζ.inv
+  have hα : mate adj adj α = ζ.inv := by
+    rw [mate_eq_mateEquiv]
+    exact (mateEquiv adj adj).apply_symm_apply ζ.inv
   have : IsIso (mate adj adj α) := hα ▸ inferInstance
   have : IsIso α := (isIso_mate_iff_of_isEquivalence adj adj α).1 inferInstance
   refine ⟨asIso α, ((areMates_tfae_isTransAdjunction adj (asIso α) ζ).out 1 5).1 hα,
     fun ξ hξ ↦ ?_⟩
   have h : AreMates adj ξ ζ := ((areMates_tfae_isTransAdjunction adj ξ ζ).out 5 1).1 hξ
   ext1
-  exact (mateEquiv adj adj).injective (h.trans hα.symm)
+  exact (mateEquiv adj adj).injective (by
+    rw [← mate_eq_mateEquiv, ← mate_eq_mateEquiv]
+    exact h.trans hα.symm)
 
 /-- **Lemma B.5(1)** (`lem:adj_in_trans`), for left adjoints, first sentence: `G` has a left
 adjoint in `Cat` if and only if `(G, ζ)` has a left adjoint in `Trans`.
@@ -808,7 +817,9 @@ theorem existsUnique_counitTransnatural :
   have h' : Trans.AreMates adj ξ' (G.commShiftIso (1 : ℤ)) :=
     ((Trans.areMates_tfae_isTransAdjunction adj ξ' _).out 2 1).1 hξ'
   ext1
-  exact (mateEquiv adj adj).injective (h'.trans h.symm)
+  exact (mateEquiv adj adj).injective (by
+    rw [← mate_eq_mateEquiv, ← mate_eq_mateEquiv]
+    exact h'.trans h.symm)
 
 /-- Complement to **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement
 for left adjoints", uniqueness in all degrees: any `CommShift ℤ` structure on the left adjoint `F`

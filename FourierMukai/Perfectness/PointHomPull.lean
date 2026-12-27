@@ -143,7 +143,7 @@ private theorem nonempty_pull_sheafHomObj_push_iso
     (dbqc_structureDerived W).2
   let e₁ : (pull s).obj ((push t).obj (structureDerived W)) ≅
       (push (pullback.snd t s)).obj (structureDerived (pullback t s)) :=
-    @asIso _ _ _ _ _ hbc ≪≫ (push _).mapIso (pullUnitIso _)
+    @asIso _ _ _ _ _ hbc ≪≫ (push _).mapIso (smallEtaleDerivedPullbackUnitIso B S hS _)
   -- Lemma 2.16
   have hρ := AlgebraicSpace.isIso_sheafHomPullbackMap_of_hasFiniteTorDimension s
     (HasFiniteTorDimension.of_isFlat hflat) hXqc hXqs hU E hpc _ ⟨hG.1.1, hG.2⟩

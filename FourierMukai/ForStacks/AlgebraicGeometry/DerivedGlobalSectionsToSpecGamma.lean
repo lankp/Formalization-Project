@@ -10,6 +10,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EvaluationConserva
 public import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
 public import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
 public import StacksFrontier.AlgebraicGeometry.DerivedGlobalSections
+public import StacksFrontier.AlgebraicGeometry.ModuleGlobalSections
 
 /-!
 # Right derived functors of global sections on a scheme
@@ -53,13 +54,6 @@ noncomputable section
 namespace AlgebraicGeometry
 
 variable (X : Scheme.{u})
-
-/-- Global sections of $\mathcal{O}_X$-modules on a scheme is an additive functor: the instance
-of AxiomMath for `SheafOfModules.evaluation`, at the spelling `X.Modules` of the category of
-modules, where instance search does not find it. -/
-instance Scheme.Modules.instAdditiveGlobalSections :
-    (Scheme.Modules.globalSections X).Additive :=
-  inferInstanceAs (SheafOfModules.evaluation X.ringCatSheaf (op ⊤)).Additive
 
 /-- Global sections of $\mathcal{O}_X$-modules are the global sections over
 $\operatorname{Spec}(\Gamma(X, \mathcal{O}_X))$ along the canonical morphism: the ring map

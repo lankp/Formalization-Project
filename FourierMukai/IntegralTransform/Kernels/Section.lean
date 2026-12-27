@@ -64,10 +64,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 def sectionFibre : Y₂ ⟶ pullback f₁ f₂ :=
   pullback.lift (f₂ ≫ a) (𝟙 Y₂) (by rw [Category.assoc, ha, Category.comp_id, Category.id_comp])
 
+/-- The morphism `j = (a ∘ f₂, 1) : Y₂ ⟶ Y₁ ×_Z Y₂` attached to a section `a` of `f₁`, followed by
+the first projection, is `f₂ ≫ a`. -/
 @[reassoc (attr := simp)]
 theorem sectionFibre_fst : sectionFibre f₁ f₂ a ha ≫ pullback.fst f₁ f₂ = f₂ ≫ a :=
   pullback.lift_fst _ _ _
 
+/-- The morphism `j = (a ∘ f₂, 1) : Y₂ ⟶ Y₁ ×_Z Y₂` attached to a section `a` of `f₁` is a section
+of the second projection. -/
 @[reassoc (attr := simp)]
 theorem sectionFibre_snd : sectionFibre f₁ f₂ a ha ≫ pullback.snd f₁ f₂ = 𝟙 Y₂ :=
   pullback.lift_snd _ _ _

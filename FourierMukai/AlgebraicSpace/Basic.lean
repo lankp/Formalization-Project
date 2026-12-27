@@ -21,6 +21,10 @@ fixes the base imports.  The notions are in
 `FourierMukai/RelativelyPerfect/Defs.lean` (GL26 Definitions 4.1 and 5.1),
 `FourierMukai/IntegralTransform/Defs.lean` (`Φ_K`) and
 `FourierMukai/AlgebraicSpace/DqcFunctors/Defs.lean` (the functors on `D_qc`).
+
+## References
+
+* [GL26, §2.2]
 -/
 
 public section

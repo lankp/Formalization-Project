@@ -416,6 +416,7 @@ last ([Avr98, Lemma 6.3.3 (3)]). -/
 def iterateDual (ϑ : G.Variable → Module.End R A) (I : G.Variable →₀ ℕ) : Module.End R A :=
   ((I.support.sort.map fun j ↦ ϑ j ^ I j).reverse).prod
 
+/-- The composite $\vartheta^I$ for the zero exponent sequence `I = 0` is the identity. -/
 @[simp]
 theorem iterateDual_zero (ϑ : G.Variable → Module.End R A) : iterateDual ϑ 0 = 1 := by
   simp [iterateDual]

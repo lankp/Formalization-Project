@@ -20,7 +20,7 @@ endomorphism of `E` is a multiple of the identity, and every nonzero one is an i
 * `CategoryTheory.Linear.exists_smul_id_eq_of_finrank_eq_one`: the endomorphisms of `E` are the
   multiples of the identity.
 * `CategoryTheory.Linear.isIso_of_finrank_eq_one`: the nonzero ones are isomorphisms.
-* `CategoryTheory.Functor.map_smul_id_comp`: for a linear functor `F`, composition with
+* `CategoryTheory.Functor.map_smul_id_comp_eq_smul`: for a linear functor `F`, composition with
   `F (c • 𝟙 E)` is multiplication by `c`.
 -/
 
@@ -59,7 +59,7 @@ theorem isIso_of_finrank_eq_one {E : C} (hE : Module.finrank k (E ⟶ E) = 1) {t
 end Linear
 
 /-- For a linear functor `F`, composition with `F (c • 𝟙)` is multiplication by `c`. -/
-theorem Functor.map_smul_id_comp {k : Type*} [Semiring k] {C D : Type*} [Category* C]
+theorem Functor.map_smul_id_comp_eq_smul {k : Type*} [Semiring k] {C D : Type*} [Category* C]
     [Category* D] [Preadditive C] [Preadditive D] [CategoryTheory.Linear k C]
     [CategoryTheory.Linear k D] (F : C ⥤ D) [F.Linear k] {E : C} {Y : D} (c : k)
     (a : F.obj E ⟶ Y) : F.map (c • 𝟙 E) ≫ a = c • a := by

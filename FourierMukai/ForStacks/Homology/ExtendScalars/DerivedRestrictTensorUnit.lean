@@ -81,6 +81,9 @@ lemma isIso_derivedBimoduleCompComparison_app_app_of_isIso {E : Type u} [CommRin
       M)).isIso_hom
 
 include hP in
+/-- If the derived extension of scalars of `P` along `i₁` is computed termwise, the morphism
+`P ⊗ᴸ_B X ⟶ X`, natural in `X` in `D(C₂)`, which is induced by `derivedBimoduleCompUnitComparison`,
+is an isomorphism. -/
 lemma isIso_liftNatTrans_derivedBimoduleCompUnitComparison :
     IsIso (DerivedCategory.liftNatTrans (derivedBimoduleCompUnitComparison hμi hμe θ hδ)) := by
   rw [NatTrans.isIso_iff_isIso_app]

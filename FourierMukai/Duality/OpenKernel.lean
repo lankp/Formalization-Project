@@ -98,12 +98,14 @@ variable {V X : AlgebraicSpaces B S hS} (v : V ⟶ X)
 /-- `T = |X| ∖ |V|`, the closed complement of an open subspace. -/
 def offOpen : Set (points B S hS X.1) := (Set.range (pointsMap B S hS V.1 v.hom))ᶜ
 
+/-- For a morphism `v : V ⟶ X`, the complement of `offOpen v` in `|X|` is the image of `|V|`. -/
 theorem compl_offOpen : (offOpen v)ᶜ = Set.range (pointsMap B S hS V.1 v.hom) :=
   compl_compl _
 
 variable (hv : IsOpenImmersion B S hS v.hom) (hvqc : IsQuasiCompact B S hS v.hom)
 
 include hv in
+/-- For an open immersion `v : V ⟶ X`, the subset `T = |X| ∖ |V|` of `|X|` is closed. -/
 theorem isClosed_offOpen : IsClosed (offOpen v) :=
   (isOpenMap_pointsMap_of_isOpenImmersion B S hS v.hom hv).isOpen_range.isClosed_compl
 

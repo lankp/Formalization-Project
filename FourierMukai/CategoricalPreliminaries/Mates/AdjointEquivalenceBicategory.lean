@@ -52,6 +52,12 @@ This file formalizes, from
 (`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean`) states (1), (2) with Mathlib's
 `Functor.IsEquivalence` and (3) over categories in fixed universes; the statement here is GL26's,
 for any `𝒯`.
+
+## References
+
+* [GL26, Lemma-Definition 7.10, Lemma 7.11, Remark C.2]
+* E. Riehl, *Category Theory in Context*, second edition, Proposition 4.3.1, Corollary 4.3.6 and
+  Remark 4.3.9
 -/
 
 @[expose] public section
@@ -107,10 +113,14 @@ def postcompAdjunction (adj : CategoryTheory.Bicategory.Adjunction f g) (d : B) 
         calc _ = 𝟙 _ ⊗≫ y ◁ rightZigzag adj.unit adj.counit ⊗≫ 𝟙 _ := by bicategory
           _ = 𝟙 (y ≫ g) := by rw [adj.right_triangle]; bicategory }
 
+/-- The unit of the adjunction between postcomposition with `f` and postcomposition with `g`, at a
+1-morphism `x`, is `x` whiskered with the unit of `f ⊣ g`, up to the unitor and the associator. -/
 @[simp] lemma postcompAdjunction_unit_app (adj : CategoryTheory.Bicategory.Adjunction f g)
     (d : B) (x : d ⟶ a) :
     (postcompAdjunction adj d).unit.app x = (ρ_ x).inv ≫ x ◁ adj.unit ≫ (α_ x f g).inv := rfl
 
+/-- The counit of the adjunction between postcomposition with `f` and postcomposition with `g`, at a
+1-morphism `y`, is `y` whiskered with the counit of `f ⊣ g`, up to the associator and the unitor. -/
 @[simp] lemma postcompAdjunction_counit_app (adj : CategoryTheory.Bicategory.Adjunction f g)
     (d : B) (y : d ⟶ b) :
     (postcompAdjunction adj d).counit.app y = (α_ y g f).hom ≫ y ◁ adj.counit ≫ (ρ_ y).hom :=
@@ -333,6 +343,8 @@ def conjugateAutMulEquiv {a b : B} {f : a ⟶ b} {g : b ⟶ a}
     ext : 2
     simp
 
+/-- For an adjunction `f ⊣ g`, the automorphism of `g` that `conjugateAutMulEquiv` assigns to an
+automorphism `α` of `f` is the conjugate of `α` (Mathlib's `Bicategory.conjugateEquiv`). -/
 @[simp]
 theorem conjugateAutMulEquiv_apply_unop_asIso_hom {a b : B} {f : a ⟶ b} {g : b ⟶ a}
     (adj : CategoryTheory.Bicategory.Adjunction f g) (α : Aut f) :

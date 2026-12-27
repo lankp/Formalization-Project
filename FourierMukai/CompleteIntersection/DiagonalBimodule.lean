@@ -68,6 +68,8 @@ def diagonalModuleEquiv : diagonalModule k R ≃+ R :=
   AddEquiv.refl R
 
 variable {k R} in
+/-- An element `x` of `R ⊗[k] R` acts on the diagonal bimodule `R` as the multiplication by its
+image under `R ⊗[k] R → R`. -/
 @[simp]
 lemma diagonalModuleEquiv_smul (x : R ⊗[k] R) (m : diagonalModule k R) :
     diagonalModuleEquiv k R (x • m) =
@@ -75,6 +77,8 @@ lemma diagonalModuleEquiv_smul (x : R ⊗[k] R) (m : diagonalModule k R) :
   rfl
 
 variable {k R} in
+/-- In the diagonal bimodule `R`, the product of `r` with the image of `x` under the multiplication
+`R ⊗[k] R → R` is `x • r`. -/
 lemma diagonalModuleEquiv_symm_mul (x : R ⊗[k] R) (r : R) :
     (diagonalModuleEquiv k R).symm (Algebra.TensorProduct.lmul' k (S := R) x * r) =
       x • (diagonalModuleEquiv k R).symm r :=
@@ -92,6 +96,8 @@ section Map
 
 variable {k} {A B : Type u} [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] (g : A →ₐ[k] B)
 
+/-- A homomorphism `g : A → B` of `k`-algebras is, as a map of diagonal bimodules, semilinear over
+`g ⊗ g : A ⊗[k] A → B ⊗[k] B`. -/
 lemma diagonalModuleEquiv_symm_map_smul (x : A ⊗[k] A) (a : diagonalModule k A) :
     (diagonalModuleEquiv k B).symm (g (diagonalModuleEquiv k A (x • a))) =
       Algebra.TensorProduct.map g g x •
@@ -113,21 +119,30 @@ def diagonalModuleMap :
         g.toRingHom.toAddMonoidHom).comp (diagonalModuleEquiv k A).toAddMonoidHom)
       map_smul' := diagonalModuleEquiv_symm_map_smul g }
 
+/-- The morphism of diagonal bimodules induced by a homomorphism `g : A → B` of `k`-algebras is `g`
+on elements. -/
 lemma diagonalModuleMap_apply (a : diagonalModule k A) :
     diagonalModuleMap g a = (diagonalModuleEquiv k B).symm (g (diagonalModuleEquiv k A a)) :=
   rfl
 
 end Map
 
+/-- The functor `diagonalRestrict k R` sends the `R`-module `R` to the diagonal bimodule in the
+derived category of `R ⊗[k] R`-modules. -/
 lemma diagonalRestrict_obj_of :
     (diagonalRestrict k R).obj (ModuleCat.of R R) = diagonal k R :=
   rfl
 
+/-- The functor `diagonalRestrict k R` sends a homomorphism of `R`-modules to its restriction of
+scalars along the multiplication `R ⊗[k] R → R`, placed in degree zero. -/
 lemma diagonalRestrict_map {M N : ModuleCat.{u} R} (f : M ⟶ N) :
     (diagonalRestrict k R).map f = (DerivedCategory.singleFunctor _ 0).map
       ((ModuleCat.restrictScalars (Algebra.TensorProduct.lmul' k (S := R)).toRingHom).map f) :=
   rfl
 
+/-- For an object `P` of the derived category of `R ⊗[k] R`-modules, the functor `P ⊗ᴸ_R -` is the
+derived tensor product over `R ⊗[k] R` of `P` with the extension of scalars along the second
+inclusion, followed by the restriction of scalars along the first inclusion. -/
 lemma bimoduleTensor_obj (P : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
     (bimoduleTensor k R).obj P = (tensorExtend k R).obj P ⋙
       (ModuleCat.restrictScalars
@@ -135,6 +150,9 @@ lemma bimoduleTensor_obj (P : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
           (B := R)).toRingHom).mapDerivedCategory :=
   rfl
 
+/-- For a morphism `f` of the derived category of `R ⊗[k] R`-modules, the transformation `f ⊗ᴸ_R -`
+is the restriction of scalars along the first inclusion of the derived tensor product of `f` with
+the extension of scalars along the second inclusion. -/
 lemma bimoduleTensor_map {P P' : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))} (f : P ⟶ P') :
     (bimoduleTensor k R).map f = Functor.whiskerRight ((tensorExtend k R).map f)
       (ModuleCat.restrictScalars

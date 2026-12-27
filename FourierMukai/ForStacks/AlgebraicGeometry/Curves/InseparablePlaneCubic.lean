@@ -100,17 +100,24 @@ def planeCubicY : L ⊗[k] planeCubicChart k a := 1 ⊗ₜ Ideal.Quotient.mk _ (
 
 variable (hb : b ^ 3 = algebraMap k L a)
 
+/-- Let `k` have characteristic 3 and let `b³ = a` in the extension `L` of `k`. The parametrization
+sends `l ⊗ p`, for `l ∈ L` and the class of a polynomial `p(x, y)` over `k`, to
+`l · p(s³, s² + b)`. -/
 theorem planeCubicChartParam_tmul_mk (l : L) (p : MvPolynomial (Fin 2) k) :
     planeCubicChartParam k a hb (l ⊗ₜ Ideal.Quotient.mk _ p) =
       Polynomial.C l *
         MvPolynomial.aeval ![Polynomial.X ^ 3, Polynomial.X ^ 2 + Polynomial.C b] p :=
   rfl
 
+/-- Let `k` have characteristic 3 and let `b³ = a` in the extension `L` of `k`. The parametrization
+of the affine curve `x² = y³ - a` over `L` sends the coordinate `x` to `s³`. -/
 theorem planeCubicChartParam_X :
     planeCubicChartParam k a hb (planeCubicX k a) = Polynomial.X ^ 3 := by
   rw [planeCubicX, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
   rfl
 
+/-- Let `k` have characteristic 3 and let `b³ = a` in the extension `L` of `k`. The parametrization
+of the affine curve `x² = y³ - a` over `L` sends the coordinate `y` to `s² + b`. -/
 theorem planeCubicChartParam_Y :
     planeCubicChartParam k a hb (planeCubicY k a) = Polynomial.X ^ 2 + Polynomial.C b := by
   rw [planeCubicY, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
@@ -155,6 +162,9 @@ theorem coeff_one_planeCubicChartParam (w : L ⊗[k] planeCubicChart k a) :
 def planeCubicSingularPoint : Ideal (L ⊗[k] planeCubicChart k a) :=
   RingHom.ker ((Polynomial.constantCoeff (R := L)).comp (planeCubicChartParam k a hb).toRingHom)
 
+/-- Let `k` have characteristic 3 and let `b³ = a` in the extension `L` of `k`. A function on the
+affine curve over `L` vanishes at the point `x = 0`, `y = b` if and only if its image in `L[s]`
+under the parametrization has constant term zero. -/
 theorem mem_planeCubicSingularPoint_iff (w : L ⊗[k] planeCubicChart k a) :
     w ∈ planeCubicSingularPoint k a hb ↔ (planeCubicChartParam k a hb w).coeff 0 = 0 :=
   Iff.rfl
@@ -262,6 +272,7 @@ def negCoordHom : MvPolynomial.homogeneousSubmodule (Fin 3) k →+*ᵍ
         · exact (MvPolynomial.isHomogeneous_X k 2).neg
     exact (MvPolynomial.mem_homogeneousSubmodule i _).2 (one_mul i ▸ h)
 
+/-- The change of coordinates sends a polynomial `p(T₀, T₁, T₂)` to `p(T₀, T₁, -T₂)`. -/
 theorem negCoordHom_apply (p : MvPolynomial (Fin 3) k) : negCoordHom k p =
     MvPolynomial.aeval ![MvPolynomial.X 0, MvPolynomial.X 1, -MvPolynomial.X 2] p := rfl
 
@@ -303,6 +314,8 @@ theorem negCoordQuotientHom_negCoordQuotientHom
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective b
   exact congrArg (Ideal.Quotient.mk _) (negCoordHom_negCoordHom k p)
 
+/-- The change of coordinates `T₂ ↦ -T₂` maps the ideal of the plane cubic `T₁²T₀ - T₂³ - tT₀³ = 0`
+into the ideal of the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0`. -/
 theorem planeCubicIdeal_le_comap : (planeCubicIdeal k (-t)).toIdeal ≤
     (negPlaneCubicIdeal k t).toIdeal.comap (negCoordHom k).toRingHom :=
   Ideal.span_le.2 (Set.singleton_subset_iff.2 (by
@@ -310,6 +323,8 @@ theorem planeCubicIdeal_le_comap : (planeCubicIdeal k (-t)).toIdeal ≤
     rw [negCoordHom_planeCubic]
     exact Ideal.mem_span_singleton_self _))
 
+/-- The change of coordinates `T₂ ↦ -T₂` maps the ideal of the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0`
+into the ideal of the plane cubic `T₁²T₀ - T₂³ - tT₀³ = 0`. -/
 theorem negPlaneCubicIdeal_le_comap : (negPlaneCubicIdeal k t).toIdeal ≤
     (planeCubicIdeal k (-t)).toIdeal.comap (negCoordHom k).toRingHom :=
   Ideal.span_le.2 (Set.singleton_subset_iff.2 (by

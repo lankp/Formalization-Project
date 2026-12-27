@@ -59,14 +59,18 @@ def exteriorGrading (Q : Type u) [CommRing Q] (n : ℤ) : Submodule Q (DualNumbe
   smul_mem' r x hx := ⟨fun h ↦ by rw [TrivSqZeroExt.fst_smul, hx.1 h, smul_zero],
     fun h ↦ by rw [TrivSqZeroExt.snd_smul, hx.2 h, smul_zero]⟩
 
+/-- An element $a+by$ of $Q[y]/(y^2)$ has degree `n` if and only if $a=0$ or $n=0$, and $b=0$ or
+$n=-1$. -/
 theorem mem_exteriorGrading {n : ℤ} {x : DualNumber Q} :
     x ∈ exteriorGrading Q n ↔ (n ≠ 0 → x.fst = 0) ∧ (n ≠ -1 → x.snd = 0) :=
   Iff.rfl
 
+/-- The scalars of $Q[y]/(y^2)$ have degree `0`. -/
 theorem inl_mem_exteriorGrading (q : Q) :
     (TrivSqZeroExt.inl q : DualNumber Q) ∈ exteriorGrading Q 0 :=
   ⟨fun h ↦ absurd rfl h, fun _ ↦ rfl⟩
 
+/-- The multiples of `y` in $Q[y]/(y^2)$ have degree `-1`. -/
 theorem inr_mem_exteriorGrading (q : Q) :
     (TrivSqZeroExt.inr q : DualNumber Q) ∈ exteriorGrading Q (-1) :=
   ⟨fun _ ↦ rfl, fun h ↦ absurd rfl h⟩
@@ -80,6 +84,8 @@ noncomputable def exteriorDecompose : DualNumber Q →ₗ[Q] ⨁ n, exteriorGrad
       (TrivSqZeroExt.inrHom Q Q ∘ₗ TrivSqZeroExt.sndHom Q Q).codRestrict _
         (fun x ↦ inr_mem_exteriorGrading x.snd)
 
+/-- The decomposition into homogeneous elements of an element of degree `n` of $Q[y]/(y^2)$ consists
+of this element alone, in degree `n`. -/
 theorem exteriorDecompose_coe {n : ℤ} (x : exteriorGrading Q n) :
     exteriorDecompose (x : DualNumber Q) = DirectSum.lof Q ℤ (fun n ↦ exteriorGrading Q n) n x := by
   obtain ⟨x, hx⟩ := x
@@ -136,6 +142,7 @@ noncomputable instance : GradedAlgebra (exteriorGrading Q) :=
 noncomputable def hypersurfaceD : DualNumber Q →ₗ[Q] DualNumber Q :=
   (TrivSqZeroExt.inlAlgHom Q Q Q).toLinearMap ∘ₗ LinearMap.mulLeft Q f ∘ₗ TrivSqZeroExt.sndHom Q Q
 
+/-- The differential of $Q[y\mid\partial(y)=f]$ sends $a+by$ to `fb`. -/
 theorem hypersurfaceD_apply (x : DualNumber Q) :
     hypersurfaceD f x = TrivSqZeroExt.inl (f * x.snd) :=
   rfl
@@ -194,13 +201,17 @@ theorem hypersurfaceAlgebra_grading_eq_bot (n : ℤ) (hn : 0 < n) :
 noncomputable def hypersurfaceVariable : (hypersurfaceAlgebra f).A :=
   (DualNumber.eps : DualNumber Q)
 
+/-- The generator `y` of $Q[y\mid\partial(y)=f]$ has degree `-1`, that is, homological degree
+one. -/
 theorem hypersurfaceVariable_mem :
     hypersurfaceVariable f ∈ (hypersurfaceAlgebra f).grading (-1) :=
   inr_mem_exteriorGrading 1
 
+/-- The generator `y` of $Q[y\mid\partial(y)=f]$ has square zero. -/
 theorem hypersurfaceVariable_mul_self : hypersurfaceVariable f * hypersurfaceVariable f = 0 :=
   DualNumber.eps_mul_eps
 
+/-- The differential of the generator `y` of $Q[y\mid\partial(y)=f]$ is $f\cdot1$. -/
 theorem hypersurfaceAlgebra_d_variable :
     (hypersurfaceAlgebra f).d (hypersurfaceVariable f) = f • 1 := by
   change (TrivSqZeroExt.inl (f * 1) : DualNumber Q) = f • 1
@@ -264,6 +275,7 @@ def totalGrading (n : ℤ) : Submodule Q (⨁ j, U j) where
   smul_mem' r x hx j hj := by rw [DirectSum.smul_apply, hx j hj, smul_zero]
 
 variable {U} in
+/-- The elements of the summand $U_j$ of $\bigoplus_jU_j$ have degree `-j`. -/
 theorem lof_mem_totalGrading {j : ℕ} {n : ℤ} (h : (j : ℤ) = -n) (u : U j) :
     DirectSum.lof Q ℕ U j u ∈ totalGrading (Q := Q) U n := fun i hi ↦
   DirectSum.of_eq_of_ne _ _ _ (by rintro rfl; exact hi h)
@@ -311,13 +323,18 @@ noncomputable def totalSig (sig : ∀ j, U j →ₗ[Q] U (j + 1)) : Module.End Q
 
 variable (del : ∀ j, U (j + 1) →ₗ[Q] U j) (sig : ∀ j, U j →ₗ[Q] U (j + 1))
 
+/-- The differential of $\bigoplus_jU_j$ is zero on $U_0$. -/
 theorem totalDel_lof_zero (u : U 0) : totalDel del (DirectSum.lof Q ℕ U 0 u) = 0 :=
   DirectSum.toModule_lof Q 0 _
 
+/-- The differential of $\bigoplus_jU_j$ is the given map $\partial\colon U_{j+1}\to U_j$ on the
+summand $U_{j+1}$. -/
 theorem totalDel_lof_succ (j : ℕ) (u : U (j + 1)) :
     totalDel del (DirectSum.lof Q ℕ U (j + 1) u) = DirectSum.lof Q ℕ U j (del j u) :=
   DirectSum.toModule_lof Q (j + 1) _
 
+/-- The endomorphism $\sigma$ of $\bigoplus_jU_j$ is the given map $\sigma\colon U_j\to U_{j+1}$ on
+the summand $U_j$. -/
 theorem totalSig_lof (j : ℕ) (u : U j) :
     totalSig sig (DirectSum.lof Q ℕ U j u) = DirectSum.lof Q ℕ U (j + 1) (sig j u) :=
   DirectSum.toModule_lof Q j _
@@ -327,6 +344,8 @@ variable {f : Q} (hdd : ∀ j, del j ∘ₗ del (j + 1) = 0) (hss : ∀ j, sig (
   (hds : ∀ j, del (j + 1) ∘ₗ sig (j + 1) + sig j ∘ₗ del j = f • LinearMap.id)
 
 include hdd in
+/-- If the composites $\partial\colon U_{j+2}\to U_{j+1}\to U_j$ are zero, then the differential of
+$\bigoplus_jU_j$ has square zero. -/
 theorem totalDel_totalDel : totalDel del ∘ₗ totalDel del = 0 :=
   DirectSum.linearMap_ext Q fun j ↦ LinearMap.ext fun u ↦ by
     simp only [LinearMap.comp_apply, LinearMap.zero_apply]
@@ -337,6 +356,8 @@ theorem totalDel_totalDel : totalDel del ∘ₗ totalDel del = 0 :=
       exact (congrArg _ (LinearMap.congr_fun (hdd j) u)).trans (map_zero _)
 
 include hss in
+/-- If the composites $\sigma\colon U_j\to U_{j+1}\to U_{j+2}$ are zero, then the endomorphism
+$\sigma$ of $\bigoplus_jU_j$ has square zero. -/
 theorem totalSig_mul_self : totalSig sig * totalSig sig = 0 :=
   DirectSum.linearMap_ext Q fun j ↦ LinearMap.ext fun u ↦ by
     change totalSig sig (totalSig sig (DirectSum.lof Q ℕ U j u)) = 0
@@ -344,6 +365,8 @@ theorem totalSig_mul_self : totalSig sig * totalSig sig = 0 :=
     exact (congrArg _ (LinearMap.congr_fun (hss j) u)).trans (map_zero _)
 
 include hds0 hds in
+/-- If $\partial\sigma=f$ on $U_0$ and $\partial\sigma+\sigma\partial=f$ on each $U_{j+1}$, then
+$\partial\sigma+\sigma\partial$ is the multiplication by `f` on $\bigoplus_jU_j$. -/
 theorem totalDel_totalSig (x : ⨁ j, U j) :
     totalDel del (totalSig sig x) + totalSig sig (totalDel del x) = f • x := by
   refine LinearMap.congr_fun
@@ -362,6 +385,7 @@ noncomputable def hypersurfaceAction : (hypersurfaceAlgebra f).A →ₐ[Q] Modul
   DualNumber.lift ⟨(Algebra.ofId Q _, totalSig sig), totalSig_mul_self sig hss,
     fun a ↦ (Algebra.commutes a (totalSig sig)).symm⟩
 
+/-- The generator `y` of $Q[y\mid\partial(y)=f]$ acts on $\bigoplus_jU_j$ as $\sigma$. -/
 theorem hypersurfaceAction_variable :
     hypersurfaceAction (f := f) sig hss (hypersurfaceVariable f) = totalSig sig :=
   DualNumber.lift_apply_eps _

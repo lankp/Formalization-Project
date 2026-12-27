@@ -52,6 +52,8 @@ def tildeDerivedTensorRightHom :
     (specTildeTensorComplexIso A) (exists_resolution_isIso_flipAt A) X
 
 variable {A X} in
+/-- The component at `Y` of the morphism `(X ⊗ᴸ_A Y)~ ⟶ X~ ⊗ᴸ Y~`, for fixed `X`, is the component
+at `X` of the isomorphism `tildeDerivedTensorIso A Y`. -/
 lemma tildeDerivedTensorRightHom_app (Y : DerivedCategory (ModuleCat.{u} A)) :
     (tildeDerivedTensorRightHom A X).app Y = (tildeDerivedTensorIso A Y).hom.app X :=
   rfl

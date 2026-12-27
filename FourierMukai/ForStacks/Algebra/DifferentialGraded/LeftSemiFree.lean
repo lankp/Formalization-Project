@@ -130,6 +130,8 @@ noncomputable def tensorCoords : V.M →ₗ[R] F.M →ₗ[R] (Λ →₀ V.M) :=
       rw [Finsupp.mapRange_apply, h, Finsupp.smul_apply, MulOpposite.op_smul, smul_assoc,
         Finsupp.smul_apply, Finsupp.mapRange_apply]
 
+/-- The coordinate of $v\otimes f$ at the basis element $e_\lambda$ is $v\,a_\lambda$, where
+$a_\lambda$ is the coefficient of $f$ at $e_\lambda$. -/
 @[simp]
 theorem tensorCoords_apply (v : V.M) (f : F.M) (l : Λ) :
     tensorCoords b V v f l = MulOpposite.op (b.repr f l) • v :=
@@ -156,6 +158,8 @@ noncomputable def coordsD : (Λ →₀ V.M) →ₗ[R] (Λ →₀ V.M) :=
   Finsupp.lsum R fun l ↦ Finsupp.lsingle l ∘ₗ V.d +
     (tensorCoords b V).flip (F.d (b l)) ∘ₗ DifferentialGradedModule.absKoszulSign V
 
+/-- For `v` homogeneous of degree `p`, the differential of $v\otimes e_\lambda$ is
+$dv\otimes e_\lambda+(-1)^pv\otimes de_\lambda$, in coordinates. -/
 theorem coordsD_single (l : Λ) {p : ℤ} {v : V.M} (hv : v ∈ V.grading p) :
     coordsD b V (Finsupp.single l v) = Finsupp.single l (V.d v) +
       (p.negOnePow : ℤ) • tensorCoords b V v (F.d (b l)) := by
@@ -223,6 +227,8 @@ theorem mem_coordsGrading_iff {n : ℤ} {c : Λ →₀ V.M} :
     c ∈ coordsGrading V deg n ↔ ∀ l, c l ∈ V.grading (n - deg l) :=
   Iff.rfl
 
+/-- If each $e_\lambda$ is homogeneous of degree `deg λ`, then $v\otimes f$ has degree $p+q$ in
+coordinates, for `v` homogeneous of degree `p` and `f` homogeneous of degree `q`. -/
 theorem tensorCoords_mem (hb : ∀ l, b l ∈ F.grading (deg l)) {p q : ℤ} {v : V.M}
     (hv : v ∈ V.grading p) {f : F.M} (hf : f ∈ F.grading q) :
     tensorCoords b V v f ∈ coordsGrading V deg (p + q) := fun l ↦ by
@@ -236,6 +242,8 @@ theorem coords_induction {n : ℤ} {p : (Λ →₀ V.M) → Prop} {c : Λ →₀
   rw [← c.sum_single, Finsupp.sum]
   exact Finset.sum_induction _ p hadd h0 fun l hl ↦ hsingle l hl _ (hc l)
 
+/-- If each $e_\lambda$ is homogeneous of degree `deg λ`, the differential of $V\otimes_AF$ in
+coordinates maps the elements of degree `n` to elements of degree `n + 1`. -/
 theorem coordsD_mem (hb : ∀ l, b l ∈ F.grading (deg l)) {n : ℤ} {c : Λ →₀ V.M}
     (hc : c ∈ coordsGrading V deg n) : coordsD b V c ∈ coordsGrading V deg (n + 1) := by
   classical

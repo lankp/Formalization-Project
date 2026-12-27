@@ -57,18 +57,30 @@ def sigmaPart : ∀ j, (∀ i, T i) →ₗ[R] T j
   | 0 => 0
   | j + 1 => sig j ∘ₗ LinearMap.proj j
 
+@[simp]
+theorem sigmaPart_zero : sigmaPart sig 0 = 0 := rfl
+
+@[simp]
+theorem sigmaPart_succ_apply (j : ℕ) (g : ∀ i, T i) : sigmaPart sig (j + 1) g = sig j (g j) := rfl
+
 /-- The total differential $\partial + \sigma$ on $\prod_j T_j$: its component `j` is
 $\partial(g_{j+1}) + \sigma(g_{j-1})$. -/
 def totalD : (∀ i, T i) →ₗ[R] (∀ i, T i) :=
   LinearMap.pi fun j ↦ del j ∘ₗ LinearMap.proj (j + 1) + sigmaPart sig j
 
+/-- The component `j` of the total differential $\partial+\sigma$ on $\prod_jT_j$ is
+$\partial(g_{j+1})$ plus the contribution of $\sigma$ to the component `j`. -/
 theorem totalD_apply (g : ∀ i, T i) (j : ℕ) :
     totalD del sig g j = del j (g (j + 1)) + sigmaPart sig j g := rfl
 
+/-- The component `0` of the total differential $\partial+\sigma$ of a family `g` is
+$\partial(g_1)$. -/
 @[simp]
 theorem totalD_apply_zero (g : ∀ i, T i) : totalD del sig g 0 = del 0 (g 1) := by
   simp [totalD, sigmaPart]
 
+/-- The component `j + 1` of the total differential $\partial+\sigma$ of a family `g` is
+$\partial(g_{j+2})+\sigma(g_j)$. -/
 @[simp]
 theorem totalD_apply_succ (g : ∀ i, T i) (j : ℕ) :
     totalD del sig g (j + 1) = del (j + 1) (g (j + 2)) + sig j (g j) := by
@@ -97,9 +109,13 @@ variable (R T) in
 def truncate (n : ℕ) : (∀ i, T i) →ₗ[R] (∀ i, T i) :=
   LinearMap.pi fun j ↦ if j ≤ n then LinearMap.proj j else 0
 
+/-- The projection of $\prod_jT_j$ onto the components $j\le n$ keeps the component `j` of a family
+if $j\le n$. -/
 theorem truncate_apply_of_le {n j : ℕ} (h : j ≤ n) (g : ∀ i, T i) : truncate R T n g j = g j := by
   simp [truncate, h]
 
+/-- The projection of $\prod_jT_j$ onto the components $j\le n$ replaces the component `j` of a
+family by zero if $j>n$. -/
 theorem truncate_apply_of_lt {n j : ℕ} (h : n < j) (g : ∀ i, T i) : truncate R T n g j = 0 := by
   simp [truncate, Nat.not_le.mpr h]
 
@@ -141,6 +157,8 @@ theorem totalD_single_succ (j : ℕ) (x : T (j + 1)) :
         rw [Pi.single_eq_same, Pi.single_eq_same]
       · rw [Pi.single_eq_of_ne hj, Pi.single_eq_of_ne (by lia), map_zero]
 
+/-- The projection of $\prod_jT_j$ onto the components $j\le n$ fixes the families concentrated in
+one component $j\le n$. -/
 theorem truncate_single_of_le {n j : ℕ} (h : j ≤ n) (x : T j) :
     truncate R T n (Pi.single j x) = Pi.single j x := by
   funext i
@@ -151,6 +169,8 @@ theorem truncate_single_of_le {n j : ℕ} (h : j ≤ n) (x : T j) :
     · exact truncate_apply_of_le hn _
     · rw [truncate_apply_of_lt hn, Pi.single_eq_of_ne hi]
 
+/-- The projection of $\prod_jT_j$ onto the components $j\le n$ kills the families concentrated in
+one component $j>n$. -/
 theorem truncate_single_of_lt {n j : ℕ} (h : n < j) (x : T j) :
     truncate R T n (Pi.single j x) = 0 := by
   funext i
@@ -167,10 +187,14 @@ def grade (n : ℕ) : Submodule R (∀ i, T i) where
   zero_mem' _ _ := rfl
   smul_mem' a g hg j hj := by simp [hg j hj]
 
+/-- A family $(g_j)$ belongs to the term $G_n$ if and only if $g_j=0$ for every `j` that does not
+satisfy $j\le n$ and $j\equiv n\bmod2$. -/
 theorem mem_grade {n : ℕ} {g : ∀ i, T i} :
     g ∈ grade R T n ↔ ∀ j, ¬(j ≤ n ∧ (n + j) % 2 = 0) → g j = 0 := Iff.rfl
 
 variable (del sig) in
+/-- For `g` in $G_{n+1}$, the components $j\le n$ of $(\partial+\sigma)(g)$ form an element of
+$G_n$. -/
 theorem truncate_totalD_mem_grade {n : ℕ} {g : ∀ i, T i} (hg : g ∈ grade R T (n + 1)) :
     truncate R T n (totalD del sig g) ∈ grade R T n := by
   intro j hj
@@ -188,6 +212,8 @@ def d (n : ℕ) : grade R T (n + 1) →ₗ[R] grade R T n :=
   ((truncate R T n ∘ₗ totalD del sig) ∘ₗ (grade R T (n + 1)).subtype).codRestrict (grade R T n)
     fun g ↦ truncate_totalD_mem_grade del sig g.2
 
+/-- The differential $G_{n+1}\to G_n$ sends `g` to the components $j\le n$ of
+$(\partial+\sigma)(g)$. -/
 @[simp]
 theorem coe_d_apply (n : ℕ) (g : grade R T (n + 1)) :
     (d del sig n g : ∀ i, T i) = truncate R T n (totalD del sig g) := rfl

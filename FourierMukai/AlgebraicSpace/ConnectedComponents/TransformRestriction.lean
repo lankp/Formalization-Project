@@ -65,11 +65,15 @@ def prodMap (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : 
     pullback (j₁ ≫ f₁) (j₂ ≫ f₂) ⟶ pullback f₁ f₂ :=
   pullback.map _ _ _ _ j₁ j₂ (𝟙 Z) (Category.comp_id _) (Category.comp_id _)
 
+/-- The morphism $j_1 \times_Z j_2$ followed by the first projection of $Y_1 \times_Z Y_2$ is the
+first projection of $C \times_Z D$ followed by $j_1$. -/
 @[reassoc (attr := simp)]
 theorem prodMap_fst (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂) :
     prodMap f₁ f₂ j₁ j₂ ≫ pullback.fst f₁ f₂ = pullback.fst _ _ ≫ j₁ :=
   pullback.lift_fst _ _ _
 
+/-- The morphism $j_1 \times_Z j_2$ followed by the second projection of $Y_1 \times_Z Y_2$ is the
+second projection of $C \times_Z D$ followed by $j_2$. -/
 @[reassoc (attr := simp)]
 theorem prodMap_snd (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' ⟶ Y₂) :
     prodMap f₁ f₂ j₁ j₂ ≫ pullback.snd f₁ f₂ = pullback.snd _ _ ≫ j₂ :=
@@ -85,16 +89,23 @@ variable (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (j₁ : C ⟶ Y₁) (j₂ : D' 
 def prodMapId : pullback (j₁ ≫ f₁) (j₂ ≫ f₂) ⟶ pullback f₁ (j₂ ≫ f₂) :=
   pullback.lift (pullback.fst _ _ ≫ j₁) (pullback.snd _ _) (by simp [pullback.condition])
 
+/-- The morphism $j_1 \times_Z \operatorname{id}$ followed by the first projection of
+$Y_1 \times_Z D$ is the first projection of $C \times_Z D$ followed by $j_1$. -/
 @[reassoc (attr := simp)]
 theorem prodMapId_fst :
     prodMapId f₁ f₂ j₁ j₂ ≫ pullback.fst f₁ (j₂ ≫ f₂) = pullback.fst (j₁ ≫ f₁) (j₂ ≫ f₂) ≫ j₁ :=
   pullback.lift_fst _ _ _
 
+/-- The morphism $j_1 \times_Z \operatorname{id}$ followed by the second projection of
+$Y_1 \times_Z D$ is the second projection of $C \times_Z D$. -/
 @[reassoc (attr := simp)]
 theorem prodMapId_snd :
     prodMapId f₁ f₂ j₁ j₂ ≫ pullback.snd f₁ (j₂ ≫ f₂) = pullback.snd (j₁ ≫ f₁) (j₂ ≫ f₂) :=
   pullback.lift_snd _ _ _
 
+/-- The morphism $j_1 \times_Z j_2$ is the composite of $j_1 \times_Z \operatorname{id} \colon C
+\times_Z D \to Y_1 \times_Z D$ and the morphism $Y_1 \times_Z D \to Y_1 \times_Z Y_2$ induced by
+$j_2$. -/
 theorem prodMapId_comp_mapOfComp :
     prodMapId f₁ f₂ j₁ j₂ ≫ pullback.mapOfComp f₁ j₂ f₂ = prodMap f₁ f₂ j₁ j₂ := by
   ext <;> simp

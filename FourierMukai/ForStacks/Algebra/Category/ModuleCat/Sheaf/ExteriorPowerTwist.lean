@@ -26,8 +26,8 @@ Let `O` be a sheaf of commutative rings on a site, `F` a sheaf of `O`-modules an
 
 ## Main results
 
-* `PresheafOfModules.isIso_sheafification_map_of_isLocallyBijective`: sheafification sends locally
-  bijective morphisms of presheaves of modules to isomorphisms.
+* `PresheafOfModules.isIso_sheafification_map_of_isLocallyInjective_of_isLocallySurjective`:
+  sheafification sends locally bijective morphisms of presheaves of modules to isomorphisms.
 * `SheafOfModules.nonempty_exteriorPower_sheafTensor_iso`: the isomorphism
   `⋀ⁿ(F ⊗ L) ≅ ⋀ⁿ F ⊗ Symⁿ L`.
 -/
@@ -85,7 +85,7 @@ def extPowTensorApp (X : Cᵒᵖ) :
         (extPowSections n (tensorObj F G) X).toLinearMap
 
 variable {F G} in
-theorem restrictₛₗ_tensorObjSectionsCongr_tmul {X Y : Cᵒᵖ} (f : X ⟶ Y) {A B A' B' : Type w}
+private theorem restrictₛₗ_tensorObjSectionsCongr_tmul {X Y : Cᵒᵖ} (f : X ⟶ Y) {A B A' B' : Type w}
     [AddCommGroup A] [Module ((O ⋙ forget₂ _ RingCat).obj X) A] [AddCommGroup B]
     [Module ((O ⋙ forget₂ _ RingCat).obj X) B] [AddCommGroup A']
     [Module ((O ⋙ forget₂ _ RingCat).obj Y) A'] [AddCommGroup B']
@@ -99,6 +99,8 @@ theorem restrictₛₗ_tensorObjSectionsCongr_tmul {X Y : Cᵒᵖ} (f : X ⟶ Y)
       tensorObjSectionsCongr a' b' (x' ⊗ₜ y') :=
   (tensorObj_restrictₛₗ_tmul f (a x) (b y)).trans (congrArg₂ (fun s t ↦ s ⊗ₜ t) hx hy)
 
+/-- The maps `extPowTensorApp`, from `⋀ⁿ(F ⊗ G)` to `⋀ⁿ F ⊗ Symⁿ G` over the objects of `C`, commute
+with the restriction maps. -/
 theorem extPowTensorApp_restrictₛₗ {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (z : (extPow n (tensorObj F G)).obj X) :
     extPowTensorApp F G n Y ((extPow n (tensorObj F G)).restrictₛₗ f z) =
@@ -161,8 +163,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 
 /-- Sheafification sends a locally bijective morphism of presheaves of modules to an
 isomorphism. -/
-theorem isIso_sheafification_map_of_isLocallyBijective {P Q : PresheafOfModules.{w} R.obj}
-    (f : P ⟶ Q) (h₁ : PresheafOfModules.IsLocallyInjective J f)
+theorem isIso_sheafification_map_of_isLocallyInjective_of_isLocallySurjective
+    {P Q : PresheafOfModules.{w} R.obj} (f : P ⟶ Q) (h₁ : PresheafOfModules.IsLocallyInjective J f)
     (h₂ : PresheafOfModules.IsLocallySurjective J f) :
     IsIso ((PresheafOfModules.sheafification (𝟙 R.obj)).map f) := by
   have h : J.W ((PresheafOfModules.toPresheaf _).map f) :=
@@ -223,7 +225,7 @@ theorem nonempty_exteriorPower_sheafTensor_iso
       obtain ⟨T, hT, h⟩ := hL X
       exact ⟨T, hT, fun Y g hg ↦
         bijective_extPowTensorHom_app (O := O.obj) F.val L.val n (op Y) (h g hg).some⟩
-  have := PresheafOfModules.isIso_sheafification_map_of_isLocallyBijective
+  have := PresheafOfModules.isIso_sheafification_map_of_isLocallyInjective_of_isLocallySurjective
     (R := toRingCat J O) _ hf.1 hf.2
   have hval (M : SheafOfModules.{w} (toRingCat J O)) :
       Nonempty (M ≅ sheafifyModulePresheaf J M.val) :=

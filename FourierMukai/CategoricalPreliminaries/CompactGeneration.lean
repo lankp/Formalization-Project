@@ -52,6 +52,7 @@ namespace ObjectProperty
 
 variable (P : CategoryTheory.ObjectProperty C)
 
+/-- A class `P` of objects is contained in its localizing closure. -/
 lemma le_localizingClosure : P ≤ localizingClosure.{w} P :=
   fun _ hX _ _ _ _ hPQ ↦ hPQ _ hX
 

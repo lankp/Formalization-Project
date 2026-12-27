@@ -67,17 +67,23 @@ def mulPow : (R ⧸ span {t ^ n}) →ₗ[R] R ⧸ span {t ^ (n + 1)} :=
 def quotPow : (R ⧸ span {t ^ (n + 1)}) →ₗ[R] R ⧸ span {t ^ n} :=
   Submodule.factor (span_singleton_le_span_singleton.2 (pow_dvd_pow t n.le_succ))
 
+/-- The map $R/(t^n) \to R/(t^{n+1})$ given by the multiplication by $t$ sends the class of $x$ to
+the class of $t x$. -/
 theorem mulPow_mk (x : R) :
     mulPow t n (Submodule.Quotient.mk x) = Submodule.Quotient.mk (t * x) := rfl
 
+/-- The projection $R/(t^{n+1}) \to R/(t^n)$ sends the class of $x$ to the class of $x$. -/
 theorem quotPow_mk (x : R) :
     quotPow t n (Submodule.Quotient.mk x) = Submodule.Quotient.mk x := rfl
 
+/-- The projection $R/(t^{n+1}) \to R/(t^n)$ is surjective. -/
 theorem quotPow_surjective : Function.Surjective (quotPow t n) :=
   Submodule.factor_surjective (span_singleton_le_span_singleton.2 (pow_dvd_pow t n.le_succ))
 
 variable {t}
 
+/-- If $t$ is a nonzerodivisor of the commutative ring $R$, the map $R/(t^n) \to R/(t^{n+1})$ given
+by the multiplication by $t$ is injective. -/
 theorem mulPow_injective (ht : t ∈ nonZeroDivisors R) : Function.Injective (mulPow t n) := by
   refine (injective_iff_map_eq_zero _).2 fun x hx ↦ ?_
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
@@ -106,6 +112,8 @@ variable [IsDomain R] [IsDiscreteValuationRing R] {t : R} (ht : Irreducible t)
 
 include ht
 
+/-- For an irreducible element $t$ of a discrete valuation ring $R$, the $R$-module $R/(t^n)$ has
+length $n$. -/
 theorem length_quotient_span_pow (n : ℕ) : Module.length R (R ⧸ span {t ^ n}) = n := by
   rw [← span_singleton_pow, ← ht.maximalIdeal_eq]
   exact length_quotient_pow_maximalIdeal R n

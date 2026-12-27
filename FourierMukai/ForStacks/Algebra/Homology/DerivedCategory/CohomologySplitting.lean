@@ -41,10 +41,13 @@ def singleOf (B : ObjectProperty A) : ObjectProperty (DerivedCategory A) :=
 instance (B : ObjectProperty A) : (singleOf B).IsClosedUnderIsomorphisms :=
   inferInstanceAs (B.map (singleFunctor A 0)).IsClosedUnderIsomorphisms
 
+/-- An object of the derived category lies in `singleOf B` if and only if it is isomorphic to an
+object of `B` placed in degree `0`. -/
 lemma singleOf_iff {B : ObjectProperty A} {K : DerivedCategory A} :
     singleOf B K ↔ ∃ F, B F ∧ Nonempty ((singleFunctor A 0).obj F ≅ K) :=
   B.prop_map_iff _ K
 
+/-- An object of `B` placed in degree `0` lies in `singleOf B`. -/
 lemma singleOf_singleFunctor_obj {B : ObjectProperty A} {F : A} (hF : B F) :
     singleOf B ((singleFunctor A 0).obj F) :=
   B.prop_map_obj _ hF

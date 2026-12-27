@@ -58,6 +58,8 @@ abbrev tensorPiece (n : ℕ) : Type v :=
 noncomputable def rankSeries : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ (Module.finrank k (M n) : ℤ)
 
+/-- The coefficient of $t^n$ in the rank series of a family $(M_n)_{n \geq 0}$ of modules over `k`
+is the rank of $M_n$. -/
 @[simp]
 theorem coeff_rankSeries (n : ℕ) :
     PowerSeries.coeff n (rankSeries k M) = Module.finrank k (M n) :=

@@ -47,6 +47,8 @@ def extendScalarsSquareHom (hw : h.comp f = i.comp g) :
       (restrictScalars.{u, u, u} i).obj (ModuleCat.of S S) :=
   ((extendRestrictScalarsAdj.{u, u, u} g).homEquiv _ _).symm (ofSquare f g h i hw)
 
+/-- For a commutative square of commutative rings `R ⟶ A ⟶ S`, `R ⟶ B ⟶ S`, the map `B ⊗[R] A ⟶ S`
+sends `b ⊗ a` to the product of the images of `b` and `a`. -/
 lemma extendScalarsSquareHom_mk (hw : h.comp f = i.comp g) (b : B) (a : A) :
     extendScalarsSquareHom f g h i hw
       (ExtendScalars.mk (M := (restrictScalars.{u, u, u} f).obj (ModuleCat.of A A)) g b a) =
@@ -94,6 +96,8 @@ def extendScalarsPushoutIso :
     (ConcreteCategory.isIso_iff_bijective _).2 (extendScalarsSquareHom_bijective f g h i hsq hw)
   asIso (extendScalarsSquareHom f g h i hw)
 
+/-- For a pushout square of commutative rings `R ⟶ A ⟶ S`, `R ⟶ B ⟶ S`, the isomorphism
+`B ⊗[R] A ≅ S` sends `b ⊗ a` to the product of the images of `b` and `a`. -/
 lemma extendScalarsPushoutIso_hom_mk (b : B) (a : A) :
     (extendScalarsPushoutIso f g h i hsq).hom
       (ExtendScalars.mk (M := (restrictScalars.{u, u, u} f).obj (ModuleCat.of A A)) g b a) =

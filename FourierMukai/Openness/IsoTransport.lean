@@ -135,7 +135,7 @@ def pullTensorFlipIso (ψ : W' ⟶ W) (K : D B S hS W) (K' : D B S hS W')
     pull ψ ⋙ (tensor W').flip.obj K' ≅ (tensor W).flip.obj K ⋙ pull ψ :=
   NatIso.ofComponents
     (fun M ↦ ((tensor W').obj ((pull ψ).obj M)).mapIso κ ≪≫
-      (RelativelyPerfect.pullTensorIso ψ M K).symm)
+      (AlgebraicSpace.pullTensorIso ψ M K).symm)
     (fun {M M'} f ↦ by
       simp only [Functor.comp_map, Functor.flip_obj_map, Iso.trans_hom, Functor.mapIso_hom,
         Iso.symm_hom, Category.assoc]

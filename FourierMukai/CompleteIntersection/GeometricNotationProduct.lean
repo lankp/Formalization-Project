@@ -91,24 +91,34 @@ local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) 
 set_option quotPrecheck false in
 local notation "μ" => (Algebra.TensorProduct.lmul' k (S := R)).toRingHom
 
+/-- For `X = Spec R`, the isomorphism from `X ×_k X` to `Spec (R ⊗[k] R)`, followed by the morphism
+to `X` given by the first inclusion `R → R ⊗[k] R`, is the first projection. -/
 lemma productIsoSpec_hom_fst : (productIsoSpec k R).hom ≫ Spec.map (CommRingCat.ofHom ι₁) =
     pullback.fst (structureMorphism k R) (structureMorphism k R) :=
   pullbackSpecIso_hom_fst k R R
 
+/-- For `X = Spec R`, the isomorphism from `X ×_k X` to `Spec (R ⊗[k] R)`, followed by the morphism
+to `X` given by the second inclusion `R → R ⊗[k] R`, is the second projection. -/
 lemma productIsoSpec_hom_snd : (productIsoSpec k R).hom ≫ Spec.map (CommRingCat.ofHom ι₂) =
     pullback.snd (structureMorphism k R) (structureMorphism k R) :=
   pullbackSpecIso_hom_snd k R R
 
+/-- For `X = Spec R`, the isomorphism from `Spec (R ⊗[k] R)` to `X ×_k X`, followed by the first
+projection, is the morphism given by the first inclusion `R → R ⊗[k] R`. -/
 lemma productIsoSpec_inv_fst : (productIsoSpec k R).inv ≫
     pullback.fst (structureMorphism k R) (structureMorphism k R) =
       Spec.map (CommRingCat.ofHom ι₁) := by
   rw [Iso.inv_comp_eq, productIsoSpec_hom_fst]
 
+/-- For `X = Spec R`, the isomorphism from `Spec (R ⊗[k] R)` to `X ×_k X`, followed by the second
+projection, is the morphism given by the second inclusion `R → R ⊗[k] R`. -/
 lemma productIsoSpec_inv_snd : (productIsoSpec k R).inv ≫
     pullback.snd (structureMorphism k R) (structureMorphism k R) =
       Spec.map (CommRingCat.ofHom ι₂) := by
   rw [Iso.inv_comp_eq, productIsoSpec_hom_snd]
 
+/-- For `X = Spec R`, the diagonal of `X ×_k X`, followed by the isomorphism to `Spec (R ⊗[k] R)`,
+is the morphism given by the multiplication `R ⊗[k] R → R`. -/
 lemma diagonal_productIsoSpec_hom :
     pullback.diagonal (structureMorphism k R) ≫ (productIsoSpec k R).hom =
       Spec.map (CommRingCat.ofHom μ) := by
@@ -168,6 +178,8 @@ instance (N : DerivedCategory (SpecModules (CommRingCat.of R))) :
   instCommShiftDerivedIntegralTransformIsoHom (productIsoSpec k R).hom
     (productIsoSpec_hom_fst k R) (productIsoSpec_hom_snd k R) N
 
+/-- The isomorphism between the integral transforms on `Spec (R ⊗[k] R)` and on `X ×_k X`, for
+`X = Spec R`, is natural in the complex on `X` that is transformed. -/
 lemma affineIntegralTransformIso_naturality
     {N N' : DerivedCategory (SpecModules (CommRingCat.of R))} (g : N ⟶ N') :
     (affineIntegralTransform k R).map g ≫ (affineIntegralTransformIso k R N').hom =
@@ -196,6 +208,9 @@ private lemma trans_isoWhiskerLeft_trans_associator_hom {C D D' E : Type*} [Cate
       a.hom ≫ Functor.whiskerLeft S c.hom ≫ (Functor.associator S L G).inv :=
   rfl
 
+/-- For `M` in `D(R)`, the isomorphism from the complex of sheaves of `P ⊗ᴸ_R M` to the integral
+transform on `X ×_k X`, as an isomorphism of functors of `P`, is the isomorphism to the integral
+transform on `Spec (R ⊗[k] R)`, followed by the comparison of the two integral transforms. -/
 lemma tildeBimoduleTensorProductIso_hom (M : DerivedCategory (ModuleCat.{u} R)) :
     (tildeBimoduleTensorProductIso k R M).hom = (tildeBimoduleTensorIso k R M).hom ≫
       Functor.whiskerLeft (bimoduleSheaf k R)

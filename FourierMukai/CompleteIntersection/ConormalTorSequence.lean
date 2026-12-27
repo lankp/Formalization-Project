@@ -54,10 +54,12 @@ def ringToTensorSelf :
     ModuleCat.of P.Ring R ⟶ (kerShortComplex P).X₃ ⊗ ModuleCat.of P.Ring R :=
   (λ_ (ModuleCat.of P.Ring R)).inv ≫ (kerShortComplex P).g ▷ ModuleCat.of P.Ring R
 
+/-- The map `I ⊗[A] R → R` sends `i ⊗ r` to `i • r`. -/
 lemma kerTensorToRing_tmul (i : P.ker) (r : R) :
     kerTensorToRing P (i ⊗ₜ[P.Ring] r) = (i : P.Ring) • r :=
   rfl
 
+/-- The map `R → R ⊗[A] R` sends `r` to `1 ⊗ r`. -/
 lemma ringToTensorSelf_apply (r : R) : ringToTensorSelf P r = (1 : R) ⊗ₜ[P.Ring] r :=
   congrArg (· ⊗ₜ[P.Ring] r) (map_one (algebraMap P.Ring R))
 

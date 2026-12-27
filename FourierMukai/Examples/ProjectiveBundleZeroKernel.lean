@@ -57,15 +57,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
 
-/-- The spectrum of the residue field of a point of a scheme is a Noetherian algebraic space. -/
-theorem isNoetherianSpace_residueFieldObject (y : (BigFppfOver.toScheme B S hS).obj T) :
-    IsNoetherianSpace
-      (Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject T y)) :=
-  have : _root_.AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.residueFieldObject T y)) :=
-    inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec _))
-  AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian _
-
 /-- The morphism `Spec κ(y) ⟶ T` to a Noetherian scheme `T` is quasi-affine. -/
 theorem isQuasiAffineHom_residueFieldHom
     (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
@@ -150,7 +141,7 @@ theorem not_isEquivalence_and_isEquivalence_fibreTransformSg
       IsRegularSpace (Limits.pullback f (AlgebraicSpace.residueFieldHom T y)) ∧
         (∀ A : Dsg (Limits.pullback f (AlgebraicSpace.residueFieldHom T y)), IsZero A) ∧
         (fibreTransformSg f f (AlgebraicSpace.residueFieldHom T y) hN
-          (isNoetherianSpace_residueFieldObject T y)
+          (isNoetherianSpace_residueFieldObject y)
           (isQuasiAffineHom_residueFieldHom T hN y) hf hfl hf hfl (DbCoh_of_isZero h₀)
           (isRelativelyPerfect_of_isZero _ h₀)
           (isRelativelyPerfect_of_isZero _ h₀)).IsEquivalence := by
@@ -161,7 +152,7 @@ theorem not_isEquivalence_and_isEquivalence_fibreTransformSg
   have hreg := isRegularSpace_pullback_projectiveBundleHom T ℰ hℰ y
   exact ⟨hreg,
     (isRegularSpace_iff_forall_isZero_dsg (BaseChange.isNoetherianSpace_of_isProperHom _
-      (isNoetherianSpace_residueFieldObject T y) (BaseChange.isProperHom_snd hf))).1 hreg,
+      (isNoetherianSpace_residueFieldObject y) (BaseChange.isProperHom_snd hf))).1 hreg,
     (isEquivalence_fibreTransformSg_iff_of_isZero _ _ _ _ _ _ _ _ _ _ _ _ _ h₀).2 ⟨hreg, hreg⟩⟩
 
 end FourierMukai.Examples

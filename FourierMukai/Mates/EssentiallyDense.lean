@@ -116,15 +116,23 @@ def p₂ : AlgebraicSpaces.fiberProduct B S hS s s ⟶ Y :=
 def diag : Y ⟶ AlgebraicSpaces.fiberProduct B S hS s s :=
     ObjectProperty.homMk (pullback.diagonal s.hom)
 
+/-- The morphism of sheaves underlying the first projection `p₁ : Y ×_X Y ⟶ Y` is the first
+projection of the fibre product of sheaves. -/
 @[simp] lemma p₁_hom : (p₁ s).hom = pullback.fst s.hom s.hom := rfl
 
+/-- The morphism of sheaves underlying the second projection `p₂ : Y ×_X Y ⟶ Y` is the second
+projection of the fibre product of sheaves. -/
 @[simp] lemma p₂_hom : (p₂ s).hom = pullback.snd s.hom s.hom := rfl
 
+/-- The morphism of sheaves underlying the diagonal `Δ : Y ⟶ Y ×_X Y` is the diagonal of the fibre
+product of sheaves. -/
 @[simp] lemma diag_hom : (diag s).hom = pullback.diagonal s.hom := rfl
 
+/-- The diagonal `Δ : Y ⟶ Y ×_X Y` is a section of the first projection. -/
 lemma diag_p₁ : diag s ≫ p₁ s = 𝟙 Y :=
   ObjectProperty.hom_ext _ (pullback.diagonal_fst s.hom)
 
+/-- The diagonal `Δ : Y ⟶ Y ×_X Y` is a section of the second projection. -/
 lemma diag_p₂ : diag s ≫ p₂ s = 𝟙 Y :=
   ObjectProperty.hom_ext _ (pullback.diagonal_snd s.hom)
 

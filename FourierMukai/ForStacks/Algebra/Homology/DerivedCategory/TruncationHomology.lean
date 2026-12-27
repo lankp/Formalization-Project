@@ -53,6 +53,8 @@ noncomputable def homologyTruncGEIso (X : DerivedCategory C) (n i : ℤ) (hi : n
   have := isIso_homologyMap_truncGEπ_app n i hi X
   asIso ((homologyFunctor C i).map ((t.truncGEπ n).app X))
 
+/-- For `n ≤ i`, the isomorphism `Hⁱ(X) ≅ Hⁱ(τ^{≥ n} X)` is the map induced on cohomology by the
+truncation morphism `X ⟶ τ^{≥ n} X`. -/
 @[simp]
 lemma homologyTruncGEIso_hom (X : DerivedCategory C) (n i : ℤ) (hi : n ≤ i) :
     (homologyTruncGEIso X n i hi).hom = (homologyFunctor C i).map ((t.truncGEπ n).app X) :=
@@ -64,6 +66,8 @@ noncomputable def homologyTruncLEIso (X : DerivedCategory C) (n i : ℤ) (hi : i
   have := isIso_homologyFunctor_map_truncLEι_app X n i hi
   asIso ((homologyFunctor C i).map ((t.truncLEι n).app X))
 
+/-- For `i ≤ n`, the isomorphism `Hⁱ(τ^{≤ n} X) ≅ Hⁱ(X)` is the map induced on cohomology by the
+truncation morphism `τ^{≤ n} X ⟶ X`. -/
 @[simp]
 lemma homologyTruncLEIso_hom (X : DerivedCategory C) (n i : ℤ) (hi : i ≤ n) :
     (homologyTruncLEIso X n i hi).hom = (homologyFunctor C i).map ((t.truncLEι n).app X) :=

@@ -64,6 +64,10 @@ support are stated (`D_eq_derivedModules` below), the categories of modules bein
   (Stacks 08IK).
 * "Coherent" is `IsQuasicoherentOnSite ∧ IsCoherentOnSite` (Stacks 03DL(6), 03DL(8)), the two
   fields of AxiomMath's class `AlgebraicGeometry.Space.IsCoherent` (Stacks 07UA).
+
+## References
+
+* [GL26, §2.2]
 -/
 
 @[expose] public noncomputable section
@@ -140,9 +144,11 @@ theorem isZero_homology_of_isZero {E : D B S hS X} (hE : IsZero E) (n : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj E) :=
   (DerivedCategory.homologyFunctor _ n).map_isZero hE
 
+/-- A zero object of `D(𝒪_X)` lies in `D_qc(X)`. -/
 theorem Dqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dqc X E :=
   fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n)
 
+/-- A zero object of `D(𝒪_X)` lies in `D^b_qc(X)`. -/
 theorem Dbqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dbqc X E :=
   ⟨DerivedCategoryB.isBounded_of_isZero hE, Dqc_of_isZero hE⟩
 
@@ -184,6 +190,7 @@ theorem IsPseudoCoherent_of_isZero {E : D B S hS X} (hE : IsZero E) : IsPseudoCo
       ⟨fun _ _ ↦ inferInstance, inferInstance⟩⟩⟩,
     ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
 
+/-- A zero object of `D(𝒪_X)` lies in `D^b_coh(X)`. -/
 theorem DbCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DbCoh X E :=
   ⟨Dbqc_of_isZero hE, IsPseudoCoherent_of_isZero hE⟩
 

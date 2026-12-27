@@ -36,7 +36,7 @@ of `L(-)^*` is monoidal (GL26 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`, monoida
   `d_{f,g} : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D is a monoidal natural isomorphism, for the
   monoidal structures `pullMonoidal` (Stacks 07A4).
 * `isMonoidal_pullComp_hom`, `isMonoidal_pullComp_qc`: hence so are the composition isomorphisms of
-  `pullPushData` on `D(𝒪)` (`pullComp_hom_eq`) and of `dqcPullPushData` on `D_qc`.
+  `pullPushData` on `D(𝒪)` (`pullComp_hom`) and of `dqcPullPushData` on `D_qc`.
 * `isMonoidal_lam_qc`: hence so is `λ_□` of `dqcPullPushData`.
 * `isMonoidal_theta_qc`: hence (doctrinal adjunction, `isMonoidal_mateEquiv`) `θ_□` of
   `dqcPullPushData`, the mate of `λ_□`, is monoidal for the lax monoidal structures of `Rf_*`,
@@ -101,15 +101,6 @@ theorem isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom
   rw [OplaxMonoidal.comp_δ, pullMonoidal_δ, pullMonoidal_δ, pullMonoidal_δ, Category.assoc]
   exact h
 
-/-- The composition isomorphism `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of `pullPushData` (AxiomMath's canonical
-0D6D datum) is the inverse of the compositor `smallEtaleDerivedModulePullbackCompIso` (the two
-spellings of 0D6D agree, `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`). -/
-theorem pullComp_hom_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (pullComp B S hS f g).hom = (smallEtaleDerivedModulePullbackCompIso B S hS f g).inv := by
-  rw [pullComp, Iso.symm_hom, canonical_iso_eq_compIso,
-    ← smallEtaleDerivedModulePullbackCompIso_eq]
-  simp
-
 /-- **GL26 Lemma 2.13, monoidal (`d_{f,g}`), on `D(𝒪)`**: the composition isomorphism
 `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of `pullPushData` is monoidal
 (`isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom`). -/
@@ -122,7 +113,7 @@ theorem isMonoidal_pullComp_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (
   let := pullMonoidal f; let := pullMonoidal g
   let := pullMonoidal (f ≫ g)
   have := isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom f g
-  rw [pullComp_hom_eq]
+  rw [pullComp_hom]
   infer_instance
 
 /-- **GL26 Lemma 2.13, monoidal (`d_{f,g}`), on `D_qc`**: the composition isomorphism

@@ -161,6 +161,9 @@ noncomputable def stageMul {V W : Finset G.Variable} {j : G.Variable} (hV : V �
     (fun _ _ _ ↦ Subtype.ext (add_mul _ _ _)) (fun _ _ _ ↦ Subtype.ext (smul_mul_assoc _ _ _))
     (fun _ _ _ ↦ Subtype.ext (mul_add _ _ _)) fun _ _ _ ↦ Subtype.ext (mul_smul_comm _ _ _)
 
+/-- For finite sets $V\subseteq W$ of variables and a variable $x\in W$, the multiplication map
+$\bigoplus_{p+q=n}P\langle V\rangle_p\otimes P\langle x\rangle_q\to P\langle W\rangle_n$ sends
+$a \otimes b$ to the product $a b$ in `P⟨X⟩`. -/
 @[simp]
 theorem coe_stageMul_of_tmul {V W : Finset G.Variable} {j : G.Variable} (hV : V ⊆ W) (hj : j ∈ W)
     (n : ℕ) (p : antidiagonal n) (a : G.stageGrade V p.1.1) (b : G.stageGrade {j} p.1.2) :

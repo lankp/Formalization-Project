@@ -108,6 +108,8 @@ algebraic spaces with these two edges (GL26 §7.2): AxiomMath's `Space.TorIndepe
 def TorIndep {X Z' Z : AlgebraicSpaces B S hS} (p : X ⟶ Z) (q : Z' ⟶ Z) : Prop :=
   TorIndependent X.2 Z'.2 Z.2 p.hom q.hom
 
+/-- Two morphisms `p : X ⟶ Z` and `q : Z' ⟶ Z` of algebraic spaces are Tor independent if and only
+if their underlying morphisms are Tor independent in AxiomMath's sense (Stacks 08IP). -/
 lemma torIndep_iff {X Z' Z : AlgebraicSpaces B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} :
     TorIndep p q ↔ TorIndependent X.2 Z'.2 Z.2 p.hom q.hom :=
   Iff.rfl

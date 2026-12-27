@@ -62,6 +62,9 @@ private lemma diagonalComplexSquareMap_f_zero_diagram {𝒟 : Type*} [Category* 
     (x ≫ f ≫ y.inv) ≫ y.hom ≫ g = x ≫ f ≫ g := by
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
+/-- In degree zero the morphism of complexes `diagonalComplexSquareMap k S R` is, up to the
+identification of a module placed in degree zero with its term, the homomorphism `S → R` of
+`S ⊗[k] S`-modules. -/
 lemma diagonalComplexSquareMap_f_zero :
     (diagonalComplexSquareMap k S R).f 0 =
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (diagonalModule k S)).hom ≫
@@ -90,6 +93,8 @@ lemma diagonalComplexSquareMap_f_zero_singleMk (r : S) :
     (congrArg (fun q ↦ q ((diagonalModuleEquiv k S).symm r))
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (diagonalModule k S)).inv_hom_id)
 
+/-- In degree zero the morphism `diagonalComplexSquareMap k S R` sends the unit of `S` to the unit
+of `R`. -/
 lemma diagonalComplexSquareMap_f_zero_one :
     (diagonalComplexSquareMap k S R).f 0
         (singleMk (ρ := diagonalModule k S) ((diagonalModuleEquiv k S).symm 1)) =
@@ -165,6 +170,9 @@ lemma bimoduleTensorComplexChangeIso_unit (M : CochainComplex (ModuleCat.{u} S) 
     (congrArg (ModuleCat.ExtendScalars.mk (algebraMap S R) 1) h₅).symm))
 
 variable {k R} in
+/-- At the image in the derived category of a complex `K`, and for `M` K-flat, the isomorphism of
+change of rings is the image of the isomorphism of complexes `bimoduleTensorComplexChangeIso M` at
+`K`, between the identifications of its source and its target with these complexes. -/
 lemma bimoduleTensorChangeIso_hom_app_Q {M : CochainComplex (ModuleCat.{u} S) ℤ} (hM : M.KFlat)
     (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ) :
     (bimoduleTensorChangeIso k R hM).hom.app (DerivedCategory.Q.obj K) =
@@ -180,6 +188,9 @@ private lemma id_comp_id_comp_id_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z 
   simp only [Category.id_comp, Category.comp_id]
 
 variable {k R} in
+/-- The identification of the source of the isomorphism of change of rings with a complex, for `M`
+K-flat: the restriction of scalars of `K` to `S ⊗[k] S` is taken on complexes, and its tensor
+product over the right action with `M` is computed by `bimoduleTensorComplexIso`. -/
 lemma bimoduleTensorChangeSourceIso_hom_app {M : CochainComplex (ModuleCat.{u} S) ℤ}
     (hM : M.KFlat) (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ) :
     (bimoduleTensorChangeSourceIso k R hM).hom.app K =
@@ -189,6 +200,10 @@ lemma bimoduleTensorChangeSourceIso_hom_app {M : CochainComplex (ModuleCat.{u} S
 
 omit [Algebra k S] [IsScalarTower k S R] in
 variable {k R} in
+/-- The identification of the target of the isomorphism of change of rings with a complex, for `M`
+K-flat: the tensor product of `K` over the right action with the extension of scalars of `M` is
+computed by `bimoduleTensorComplexIso`, and its restriction of scalars to `S` is taken on
+complexes. -/
 lemma bimoduleTensorChangeTargetIso_hom_app {M : CochainComplex (ModuleCat.{u} S) ℤ}
     (hM : M.KFlat) (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ) :
     (bimoduleTensorChangeTargetIso k R hM).hom.app K =

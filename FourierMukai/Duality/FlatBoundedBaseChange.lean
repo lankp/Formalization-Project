@@ -200,7 +200,8 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale_of_comp (hgp : IsProper B S hS
   have hf : IsQcqsHom f := isQcqsHom_of_isPullback sq hg hYN.1 hYN.2.1
   have ht : IsFlat B S hS t.hom := isFlat_of_isEtale B S hS htét
   have hl := isIso_upperTimesBaseChange_app_of_isEtale sqt hf hfp
-    (isNoetherian_of_isProper' f hYN hfp) hYN hY'N htét htqa ht ((pullQc v).obj E)
+    (BaseChange.isNoetherianSpace_of_isProperHom f hYN hfp) hYN hY'N htét htqa ht
+    ((pullQc v).obj E)
     (dplusQc_pullQc_of_isFlat v hv hE)
   exact isIso_upperTimesBaseChange_app_of_comp sq sqt hg hYN.1 hYN.2.1 hY'N.1 hY'N.2.1 hv ht
     htv (isFlat_of_isPullback_of_isAlgebraicSpace B S hS
@@ -361,7 +362,7 @@ theorem isIso_shriekBaseChange_app_of_isFlat (E : (AlgebraicSpace.Dqc X).FullSub
     (hE : DplusQc X E.obj) : IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=
   isIso_shriekBaseChange_app sq c hXN hX'N hvf E
     (isIso_upperTimesBaseChange_app_of_isFlat (IsPullback.of_hasPullback c.p v) _ c.isProper_p
-      (isNoetherian_of_isProper' c.p hXN c.isProper_p) hXN hX'N hvf E hE)
+      (BaseChange.isNoetherianSpace_of_isProperHom c.p hXN c.isProper_p) hXN hX'N hvf E hE)
 
 end Shriek
 

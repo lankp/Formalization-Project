@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 import FourierMukai
 import FourierMukai.WeakApproximability.GluingNonVacuity
-import FourierMukai.WeakApproximability.SmallModel
 import FourierMukai.WeakApproximability.PreferredClassTransport
 
 /-!
@@ -459,11 +458,9 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms FourierMukai.WeakApproximability.Recollement.gluedTStructure
 #print axioms FourierMukai.WeakApproximability.exists_weakApproximationData_at_compactlyGenerated
 -- Direct sums indexed by a universe `w` independent of the Hom universe
--- (`FourierMukai/WeakApproximability/{Compactness,Transport,PreferredClassTransport}.lean`,
--- `FourierMukai/WeakApproximability/SmallModel.lean`):
+-- (`FourierMukai/WeakApproximability/{Compactness,Transport,PreferredClassTransport}.lean`):
 #print axioms FourierMukai.WeakApproximability.isCompactAb_functor_obj_iff
 #print axioms FourierMukai.WeakApproximability.isCompactAb_iff_preservesColimitsOfShape
-#print axioms FourierMukai.WeakApproximability.exists_triangulatedEquivalence_of_locallySmall
 #print axioms FourierMukai.WeakApproximability.isWeaklyApproximable_iff_of_equivalence
 #print axioms FourierMukai.WeakApproximability.isZeroDetecting_functor_obj_iff
 #print axioms FourierMukai.WeakApproximability.Recollement.transport
@@ -660,7 +657,7 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms CategoryTheory.Adjunction.bijective_comp_unit_app_of_bijective_map
 #print axioms CategoryTheory.Adjunction.bijective_comp_counit_app_of_bijective_map
 #print axioms CategoryTheory.Linear.isIso_of_finrank_eq_one
-#print axioms CategoryTheory.Functor.map_smul_id_comp
+#print axioms CategoryTheory.Functor.map_smul_id_comp_eq_smul
 #print axioms CategoryTheory.Preadditive.exists_sum_comp_eq_comp
 #print axioms CategoryTheory.Adjunction.barComplexMap
 #print axioms ModuleCat.barResolutionMap
@@ -995,7 +992,7 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.toPullPushDataOfPushComp
 #print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.pushIso_assoc
 -- General lemmas on categories and modules
-#print axioms DerivedCategory.isZero_homology_singleFunctor_obj
+#print axioms DerivedCategory.isZero_homology_singleFunctor_obj_of_ne
 #print axioms CochainComplex.truncGEXIsoCokernel
 #print axioms Submodule.bijective_smul_submoduleOf
 #print axioms CategoryTheory.Limits.isIso_map_sigmaDesc_of_isZero

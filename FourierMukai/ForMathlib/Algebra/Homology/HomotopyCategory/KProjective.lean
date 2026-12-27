@@ -45,6 +45,8 @@ instance : (kProjective (C := C)).IsTriangulated := by
   dsimp [kProjective]
   infer_instance
 
+/-- The image of a cochain complex `K` in the homotopy category belongs to the subcategory of
+K-projective objects if and only if `K` is K-projective. -/
 lemma quotient_obj_mem_kProjective_iff (K : CochainComplex C ℤ) :
     kProjective ((HomotopyCategory.quotient C (.up ℤ)).obj K) ↔ K.IsKProjective :=
   (CochainComplex.isKProjective_iff_leftOrthogonal K).symm

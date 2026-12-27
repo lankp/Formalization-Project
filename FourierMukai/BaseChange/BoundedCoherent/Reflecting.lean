@@ -276,7 +276,7 @@ theorem perf_pull_push_tensorObj {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶
     (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y K
     P hK (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y P hP))
   exact RingedSite.IsPerfect.of_iso _ h₁
-    ((push f').mapIso (RelativelyPerfect.pullTensorIso s' K P).symm ≪≫ (@asIso _ _ _ _ _ hbc).symm)
+    ((push f').mapIso (AlgebraicSpace.pullTensorIso s' K P).symm ≪≫ (@asIso _ _ _ _ _ hbc).symm)
 
 /-- For a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces, `K ∈ D^b_coh(Y)` and
 `P ∈ Perf(Y)`, `Rf_*(K ⊗^L P) ∈ D^b_coh(X)`: `K ⊗^L P` is bounded (Proposition 3.12, (1) ⇒ (2))

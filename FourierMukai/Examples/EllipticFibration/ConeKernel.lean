@@ -33,6 +33,10 @@ The short exact sequence `0 ⟶ ker v ⟶ M ⟶ N ⟶ 0` (AxiomMath's
 (Mathlib's `DerivedCategory.triangleOfSES`); its rotation and the given triangle have isomorphic
 first morphisms, hence isomorphic third objects (`Pretriangulated.exists_iso_of_arrow_iso`):
 `C ≅ (ker v)[0][1]`.
+
+## References
+
+* [GL26, Theorem 1.7]
 -/
 
 public noncomputable section

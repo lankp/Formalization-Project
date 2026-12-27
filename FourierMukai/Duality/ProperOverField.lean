@@ -94,9 +94,10 @@ variable {X Y : AlgebraicSpaces B S hS}
 $\operatorname{Hom}(\mathcal{O}_X, K) \to \operatorname{Hom}(\mathcal{O}_Y, \mathbf{R}f_*K)$. -/
 theorem bijective_homEquiv_pullUnitIso_comp_push_map (f : X ⟶ Y) (K : D B S hS X) :
     Function.Bijective fun s : IntegralTransform.structureObj X ⟶ K ↦
-      (pullPushAdj f).homEquiv _ _ (RelativelyQuasiPerfect.pullUnitIso f).hom ≫ (push f).map s := by
+      (pullPushAdj f).homEquiv _ _ (smallEtaleDerivedPullbackUnitIso B S hS f).hom ≫
+        (push f).map s := by
   refine (congrArg Function.Bijective (funext fun s ↦ ?_)).mpr
-    ((RelativelyQuasiPerfect.pullUnitIso f).symm.homFromEquiv.trans
+    ((smallEtaleDerivedPullbackUnitIso B S hS f).symm.homFromEquiv.trans
       ((pullPushAdj f).homEquiv (IntegralTransform.structureObj Y) K)).bijective
   exact ((pullPushAdj f).homEquiv_naturality_right _ _).symm
 
@@ -173,7 +174,7 @@ theorem exists_dual_bijective_upperShriek_fieldSpace {f : X ⟶ AlgebraicSpace.f
     ((Dqc X).ι.mapIso (e.app (structureQcObj Z))).symm
   obtain ⟨t, ht⟩ := exists_dual_bijective_of_isHomDualizing (k := k) (push f)
     (bijective_toSpanSingleton_id_structureObj k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) h)
-    ((pullPushAdj f).homEquiv _ _ (RelativelyQuasiPerfect.pullUnitIso f).hom)
+    ((pullPushAdj f).homEquiv _ _ (smallEtaleDerivedPullbackUnitIso B S hS f).hom)
     ((push f).map i.hom ≫
       ((upperTimesAdj f hfp.isQcqsHom).counit.app (structureQcObj Z)).hom)
   refine ⟨t, fun K hK ↦ ht K (bijective_homEquiv_pullUnitIso_comp_push_map f K) ?_ ?_⟩

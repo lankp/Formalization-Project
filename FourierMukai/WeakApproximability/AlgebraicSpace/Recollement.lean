@@ -15,6 +15,7 @@ public import Mathlib.CategoryTheory.Adjunction.Triple
 public import Mathlib.CategoryTheory.Triangulated.TStructure.TExact
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
 public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModuleEssentialImage
 
 /-!
 # The open–closed recollement of `D_{qc,W}(X)` over an algebraic space (GL26 Lemmas A.4, A.6)
@@ -337,27 +338,13 @@ lemma isZero_iShriek_jUpper (M : DU) : IsZero (R.iShriek.obj (R.jUpper.obj M)) :
   rw [← (R.iLowerAdj.homEquiv _ _).apply_symm_apply (𝟙 _), h, Adjunction.homEquiv_unit,
     Functor.map_zero, comp_zero]
 
-/-- `i^*` inverts the unit of `i^* ⊣ i_*` (`i_*` fully faithful). -/
-lemma isIso_iStar_map_unit (X : D) : IsIso (R.iStar.map (R.iStarAdj.unit.app X)) := by
-  have h := R.iStarAdj.left_triangle_components X
-  have : IsIso (R.iStar.map (R.iStarAdj.unit.app X) ≫
-      R.iStarAdj.counit.app (R.iStar.obj X)) := by rw [h]; exact IsIso.id _
-  exact IsIso.of_isIso_comp_right _ (R.iStarAdj.counit.app (R.iStar.obj X))
-
-/-- `j^*` inverts the unit of `j^* ⊣ j_*` (`j_*` fully faithful). -/
-lemma isIso_jStar_map_unit (X : D) : IsIso (R.jStar.map (R.jStarAdj.unit.app X)) := by
-  have h := R.jStarAdj.left_triangle_components X
-  have : IsIso (R.jStar.map (R.jStarAdj.unit.app X) ≫
-      R.jStarAdj.counit.app (R.jStar.obj X)) := by rw [h]; exact IsIso.id _
-  exact IsIso.of_isIso_comp_right _ (R.jStarAdj.counit.app (R.jStar.obj X))
-
 /-- The first gluing triangle `j_! j^* X ⟶ X ⟶ i_* i^* X ⟶ (j_! j^* X)[1]` exists. -/
 lemma exists_first (X : D) :
     ∃ δ : R.iLower.obj (R.iStar.obj X) ⟶ (R.jShriek.obj (R.jStar.obj X))⟦(1 : ℤ)⟧,
       Triangle.mk (R.jShriekAdj.counit.app X) (R.iStarAdj.unit.app X) δ ∈ distTriang D := by
   obtain ⟨K, u, w, hT⟩ := distinguished_cocone_triangle₁ (R.iStarAdj.unit.app X)
   have hK : IsZero (R.iStar.obj K) := by
-    have := R.isIso_iStar_map_unit X
+    have := Stacks.isIso_leftAdjoint_map_unit_app R.iStarAdj X inferInstance
     exact Triangle.isZero₁_of_isIso₂ _ (R.iStar.map_distinguished _ hT) (by
       dsimp; infer_instance)
   obtain ⟨N, ⟨e⟩⟩ := R.mem_essImage_of_isZero K hK
@@ -367,6 +354,8 @@ lemma exists_first (X : D) :
 def firstConnecting : R.iStar ⋙ R.iLower ⟶ R.jStar ⋙ R.jShriek ⋙ shiftFunctor D (1 : ℤ) :=
   (exists_natural_connecting R.jShriekAdj R.iStarAdj R.exists_first).choose
 
+/-- For every object `X` of `D` the first gluing triangle `j_!j^*X ⟶ X ⟶ i_*i^*X ⟶ (j_!j^*X)[1]`,
+formed by the counit, the unit and the natural connecting map, is distinguished. -/
 lemma first_distinguished (X : D) :
     Triangle.mk (R.jShriekAdj.counit.app X) (R.iStarAdj.unit.app X)
       (R.firstConnecting.app X) ∈ distTriang D :=
@@ -384,7 +373,7 @@ lemma exists_second (X : D) :
       Triangle.mk (R.iLowerAdj.counit.app X) (R.jStarAdj.unit.app X) δ ∈ distTriang D := by
   obtain ⟨K, u, w, hT⟩ := distinguished_cocone_triangle₁ (R.jStarAdj.unit.app X)
   have hK : IsZero (R.jStar.obj K) := by
-    have := R.isIso_jStar_map_unit X
+    have := Stacks.isIso_leftAdjoint_map_unit_app R.jStarAdj X inferInstance
     exact Triangle.isZero₁_of_isIso₂ _ (R.jStar.map_distinguished _ hT) (by
       dsimp; infer_instance)
   have := R.isIso_iStarAdj_unit_of_isZero hK
@@ -395,6 +384,8 @@ lemma exists_second (X : D) :
 def secondConnecting : R.jStar ⋙ R.jUpper ⟶ R.iShriek ⋙ R.iLower ⋙ shiftFunctor D (1 : ℤ) :=
   (exists_natural_connecting R.iLowerAdj R.jStarAdj R.exists_second).choose
 
+/-- For every object `X` of `D` the second gluing triangle `i_*i^!X ⟶ X ⟶ j_*j^*X ⟶ (i_*i^!X)[1]`,
+formed by the counit, the unit and the natural connecting map, is distinguished. -/
 lemma second_distinguished (X : D) :
     Triangle.mk (R.iLowerAdj.counit.app X) (R.jStarAdj.unit.app X)
       (R.secondConnecting.app X) ∈ distTriang D :=

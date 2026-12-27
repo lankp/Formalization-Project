@@ -150,6 +150,9 @@ projection map followed by `G` of the counit tensored with `K`. -/
 def pushPairing (I K : D) : G.obj I ⊗ G.obj K ⟶ G.obj (I ⊗ K) :=
   MonoidalProjectionFormula.projectionFormulaMap adj K (G.obj I) ≫ G.map (adj.counit.app I ▷ K)
 
+/-- Let `g : Z ⟶ G I` be a morphism with adjoint `F Z ⟶ I`. The pairing `G I ⊗ G K ⟶ G (I ⊗ K)`,
+composed with `g` in the first factor, is the projection map `Z ⊗ G K ⟶ G (F Z ⊗ K)` followed by `G`
+of the adjoint of `g` tensored with `K`. -/
 theorem whiskerRight_pushPairing {Z : C} {I : D} (g : Z ⟶ G.obj I) (K : D) :
     g ▷ G.obj K ≫ pushPairing adj I K =
       MonoidalProjectionFormula.projectionFormulaMap adj K Z ≫
@@ -157,6 +160,9 @@ theorem whiskerRight_pushPairing {Z : C} {I : D} (g : Z ⟶ G.obj I) (K : D) :
   rw [pushPairing, MonoidalProjectionFormula.projectionFormulaMap_naturality_left_assoc,
     ← G.map_comp, comp_whiskerRight]
 
+/-- Let `x : L ⟶ G K` be a morphism with adjoint `F L ⟶ K`. The pairing `G I ⊗ G K ⟶ G (I ⊗ K)`,
+composed with `x` in the second factor, is the projection map `G I ⊗ L ⟶ G (I ⊗ F L)` followed by
+`G` of `I` tensored with the adjoint of `x`. -/
 @[reassoc]
 theorem whiskerLeft_pushPairing (I : D) {L : C} {K : D} (x : L ⟶ G.obj K) :
     G.obj I ◁ x ≫ pushPairing adj I K =

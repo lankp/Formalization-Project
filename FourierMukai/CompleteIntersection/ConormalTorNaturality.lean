@@ -68,6 +68,8 @@ variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Ext
 
 /-! ### The isomorphisms -/
 
+/-- The inclusion `I → A` of the kernel of `A → R` becomes zero after tensoring with `R` over
+`A`. -/
 lemma kerShortComplex_f_whiskerRight_of_eq_zero :
     (kerShortComplex P).f ▷ ModuleCat.of P.Ring R = 0 :=
   (cancel_mono (λ_ (ModuleCat.of P.Ring R)).hom).1
@@ -97,6 +99,7 @@ def kerTensorCotangentIso :
   ((TensorProduct.comm P.Ring P.ker R).trans
     (P.cotangentEquiv.restrictScalars P.Ring)).toModuleIso
 
+/-- The isomorphism `I ⊗[A] R ≅ I / I ^ 2` sends `i ⊗ r` to `r` times the class of `i`. -/
 lemma kerTensorCotangentIso_hom_tmul (i : P.ker) (r : R) :
     (kerTensorCotangentIso P).hom (i ⊗ₜ[P.Ring] r) = r • Algebra.Extension.Cotangent.mk i :=
   rfl
@@ -105,10 +108,13 @@ lemma kerTensorCotangentIso_hom_tmul (i : P.ker) (r : R) :
 def kerTensorMul (M : ModuleCat.{u} P.Ring) : P.ker ⊗[P.Ring] M →ₗ[P.Ring] M :=
   TensorProduct.lift ((LinearMap.lsmul P.Ring M).comp P.ker.subtype)
 
+/-- For an `A`-module `M`, the map `I ⊗[A] M → M` sends `i ⊗ m` to `i • m`. -/
 lemma kerTensorMul_tmul (M : ModuleCat.{u} P.Ring) (i : P.ker) (m : M) :
     kerTensorMul P M (i ⊗ₜ[P.Ring] m) = (i : P.Ring) • m :=
   rfl
 
+/-- For an `A`-module `M`, the inclusion `I → A` tensored with `M` sends `x` to `1 ⊗ μ(x)`, where
+`μ : I ⊗[A] M → M` is the multiplication `i ⊗ m ↦ i • m`. -/
 lemma kerShortComplex_f_whiskerRight_apply (M : ModuleCat.{u} P.Ring) (x : P.ker ⊗[P.Ring] M) :
     ((kerShortComplex P).f ▷ M) x = (1 : P.Ring) ⊗ₜ[P.Ring] kerTensorMul P M x := by
   induction x using TensorProduct.inductionOn with
@@ -240,6 +246,8 @@ lemma diagonalBaseChangeHomologyIsoTor_hom_class (i : P.ker) :
       (homologyMap_tensorBarComplexIso_inv_conormalHomologyClass P i)).trans
         (isoLeftDerivedObj_inv_extensionBarResolutionRestrict P _))
 
+/-- For a presentation `A → R` with `A` and `R` projective over `k`, the augmentation of the bar
+resolution of `R` over `A` sends the element `extensionBarZero P` of degree zero to `1`. -/
 lemma extensionBarResolutionOver_π_f_zero_extensionBarZero :
     (extensionBarResolutionOver P).π.f 0 (extensionBarZero P) = (1 : R) :=
   (congrArg (extensionModuleEquiv P)
@@ -370,9 +378,13 @@ def kerSquareMap : P.ker →+ P'.ker where
   map_zero' := Subtype.ext (map_zero g.toAlgHom)
   map_add' i j := Subtype.ext (map_add g.toAlgHom (i : P.Ring) j)
 
+/-- For a morphism `g` of presentations from `A → S` to `A' → R`, the induced map between the
+kernels is the restriction of `A → A'`. -/
 lemma coe_kerSquareMap (i : P.ker) : (kerSquareMap g i : P'.Ring) = g.toAlgHom i :=
   rfl
 
+/-- For a morphism of presentations from `A → S` to `A' → R`, the homomorphism `S → R` is semilinear
+over `A → A'`. -/
 lemma algebraMap_smul_eq (a : P.Ring) (s : S) :
     algebraMap S R (a • s) = g.toRingHom a • algebraMap S R s := by
   rw [Algebra.smul_def, Algebra.smul_def, map_mul]
@@ -400,6 +412,9 @@ def kerTensorMap {M : ModuleCat.{u} P.Ring} {M' : ModuleCat.{u} P'.Ring}
       exact (congrArg (· ⊗ₜ[P'.Ring] (show M' from φ m)) h₁).trans
         ((TensorProduct.smul_tmul _ _ _).trans (congrArg (kerSquareMap g i ⊗ₜ[P'.Ring] ·) h₂.symm))
 
+/-- For a morphism `g` of presentations with kernels `I` and `I'` and a homomorphism `φ : M → M'`
+that is semilinear over `A → A'`, the induced map `I ⊗[A] M → I' ⊗[A'] M'` sends `i ⊗ m` to
+`g i ⊗ φ m`. -/
 lemma kerTensorMap_tmul {M : ModuleCat.{u} P.Ring} {M' : ModuleCat.{u} P'.Ring}
     (φ : M ⟶ (restrictScalars.{u, u, u} g.toRingHom).obj M') (i : P.ker) (m : M) :
     kerTensorMap g φ (i ⊗ₜ[P.Ring] m) = kerSquareMap g i ⊗ₜ[P'.Ring] (show M' from φ m) :=
@@ -413,6 +428,8 @@ def ringSquareHom : ModuleCat.of P.Ring S ⟶
       map_add' := map_add _
       map_smul' := algebraMap_smul_eq g }
 
+/-- The multiplications `I ⊗[A] M → M` and `I' ⊗[A'] M' → M'` are compatible with the maps induced
+by a morphism of presentations and a homomorphism `M → M'` that is semilinear over `A → A'`. -/
 lemma kerTensorMul_kerTensorMap {M : ModuleCat.{u} P.Ring} {M' : ModuleCat.{u} P'.Ring}
     (φ : M ⟶ (restrictScalars.{u, u, u} g.toRingHom).obj M') (x : P.ker ⊗[P.Ring] M) :
     kerTensorMul P' M' (kerTensorMap g φ x) = (show M' from φ (kerTensorMul P M x)) := by
@@ -426,6 +443,9 @@ lemma kerTensorMul_kerTensorMap {M : ModuleCat.{u} P.Ring} {M' : ModuleCat.{u} P
 def kerTensorSquareMap : P.ker ⊗[P.Ring] S →+ P'.ker ⊗[P'.Ring] R :=
   kerTensorMap g (ringSquareHom g)
 
+/-- For a morphism `g` of presentations from `A → S` to `A' → R` with kernels `I` and `I'`, the
+induced map `I ⊗[A] S → I' ⊗[A'] R` sends `i ⊗ s` to the tensor product of `g i` and the image of
+`s`. -/
 lemma kerTensorSquareMap_tmul (i : P.ker) (s : S) :
     kerTensorSquareMap g (i ⊗ₜ[P.Ring] s) = kerSquareMap g i ⊗ₜ[P'.Ring] algebraMap S R s :=
   rfl
@@ -440,12 +460,17 @@ def torOneSquareMap :
   ((torOneKerTensorIso P').inv.hom.toAddMonoidHom.comp (kerTensorSquareMap g)).comp
     (torOneKerTensorIso P).hom.hom.toAddMonoidHom
 
+/-- The isomorphism between `Tor₁` over `A` of `R` with itself and `I ⊗[A] R` is natural in the
+presentation: it is compatible with the maps induced by a morphism of presentations from `A → S` to
+`A' → R`. -/
 lemma torOneKerTensorIso_torOneSquareMap (y : ((Tor (ModuleCat.{u} P.Ring) 1).obj
     (ModuleCat.of P.Ring S)).obj (ModuleCat.of P.Ring S)) :
     (torOneKerTensorIso P').hom (torOneSquareMap g y) =
       kerTensorSquareMap g ((torOneKerTensorIso P).hom y) :=
   ConcreteCategory.congr_hom (torOneKerTensorIso P').inv_hom_id _
 
+/-- The isomorphism `I ⊗[A] R ≅ I / I ^ 2` is natural in the presentation: it is compatible with the
+maps induced by a morphism of presentations from `A → S` to `A' → R`. -/
 lemma kerTensorCotangentIso_kerTensorSquareMap (x : P.ker ⊗[P.Ring] S) :
     (show P'.Cotangent from (kerTensorCotangentIso P').hom (kerTensorSquareMap g x)) =
       Algebra.Extension.Cotangent.map g (kerTensorCotangentIso P |>.hom x) := by

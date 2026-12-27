@@ -70,6 +70,8 @@ theorem ObjectProperty.forall_hom_shift_eq_zero_iff (P : ObjectProperty C) [P.Is
   · exact (cancel_epi e.inv).1 ((h (e.inv ≫ f.hom)).trans comp_zero.symm)
 
 omit [Preadditive C] [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
+/-- If every morphism from a shift of `A` to `Y` is zero, then so is every morphism from a shift of
+`A` to a direct summand `X` of `Y`. -/
 theorem shiftOrthogonal_of_retract [HasZeroMorphisms C] {A X Y : C} (r : Retract X Y)
     (h : ∀ (n : ℤ) (f : A⟦n⟧ ⟶ Y), f = 0) (n : ℤ) (f : A⟦n⟧ ⟶ X) : f = 0 := by
   rw [← Category.comp_id f, ← r.retract, ← Category.assoc, h n (f ≫ r.i), zero_comp]

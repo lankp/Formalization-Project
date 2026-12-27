@@ -208,7 +208,7 @@ private theorem isZero_pull_pull_upperTimes_of_isProper_comp
     (hC : IsZero ((pull D.c₂.j).obj C.obj)) :
     IsZero ((pullQc (D.c₁.j ≫ D.i)).obj ((pullQc (pullback.fst D.c₃.p D.c₂.j)).obj
       ((upperTimes D.c₃.p hp₃).obj C))) := by
-  have hZN := isNoetherian_of_isProper' (f ≫ g) hXN hgf
+  have hZN := BaseChange.isNoetherianSpace_of_isProperHom (f ≫ g) hXN hgf
   have hF := D.facts hXN hYN
   have hkm : (D.c₁.j ≫ D.i) ≫ pullback.fst D.c₃.p D.c₂.j = D.c₁.j ≫ D.c₃.j := by
     simp only [Category.assoc, pullback.lift_fst]
@@ -237,14 +237,14 @@ in $(\operatorname{Sp}/S)_{Noeth,sep,fp}$. Then the morphism $\rho(f,g)\colon (g
 theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
     (E : (AlgebraicSpace.Dqc X).FullSubcategory) : IsIso ((rho D hXN hYN).app E) := by
   have hF := D.facts hXN hYN
-  have hp₂ := pQcqs D.c₂ hXN.1 hXN.2.1
+  have hp₂ := D.c₂.isQcqsHom_p hXN.1 hXN.2.1
   have hp₃ : IsQcqsHom D.c₃.p := isQcqsHom_of_qcqs _ hF.2.2.1.1 hF.2.2.1.2.1 hF.2.1.2.1
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   have hj₂qc : IsQuasiCompact B S hS D.c₂.j.hom :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal D.c₂.space.2 hF.2.1.2.1 hYN.1
       D.c₂.j.hom
-  have hZN := isNoetherian_of_isProper' (f ≫ g) hXN hgf
+  have hZN := BaseChange.isNoetherianSpace_of_isProperHom (f ≫ g) hXN hgf
   have hsq := IsPullback.of_hasPullback D.c₃.p D.c₂.j
   -- `k = i ∘ j₁ : Z ⟶ U'`
   have hk : IsOpenImmersion B S hS (D.c₁.j ≫ D.i).hom :=

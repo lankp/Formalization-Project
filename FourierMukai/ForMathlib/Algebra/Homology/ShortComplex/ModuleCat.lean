@@ -74,6 +74,8 @@ lemma moduleCatHomologyClass_eq_zero_iff (x : LinearMap.ker S.g.hom) :
     exact (S.moduleCatHomologyClass_eq x).trans
       ((congrArg S.moduleCatHomologyIso.inv h₀).trans (map_zero _))
 
+/-- For a short complex `S` of modules, the inclusion of the cycles in the middle term sends the
+cycle given by an element `x` of the kernel of `S.g` to `x`. -/
 lemma iCycles_moduleCatCyclesIso_inv (x : LinearMap.ker S.g.hom) :
     S.iCycles (S.moduleCatCyclesIso.inv x) = x :=
   congrArg (fun φ : S.moduleCatLeftHomologyData.K ⟶ S.X₂ ↦ φ x) S.moduleCatCyclesIso_inv_iCycles

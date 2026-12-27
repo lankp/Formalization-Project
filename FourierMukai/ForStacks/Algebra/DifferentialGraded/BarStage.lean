@@ -89,17 +89,21 @@ noncomputable def signMap : A.A →ₗ[R] A.A :=
 
 variable {A}
 
+/-- On the elements of degree `p` of a differential graded algebra, the sign map
+$a\mapsto(-1)^{|a|}a$ is the multiplication by $(-1)^p$. -/
 theorem signMap_of_mem {p : ℤ} {a : A.A} (ha : a ∈ A.grading p) :
     signMap A a = (p.negOnePow : ℤ) • a := by
   rw [signMap, LinearMap.comp_apply, LinearEquiv.coe_coe, DirectSum.decomposeLinearEquiv_apply,
     DirectSum.decompose_of_mem _ ha]
   exact DirectSum.toModule_lof R p _
 
+/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra fixes the unit. -/
 @[simp]
 theorem signMap_one : signMap A 1 = 1 := by
   rw [signMap_of_mem SetLike.GradedOne.one_mem]
   simp
 
+/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra is multiplicative. -/
 theorem signMap_mul (a b : A.A) : signMap A (a * b) = signMap A a * signMap A b := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
   | zero => simp
@@ -112,6 +116,7 @@ theorem signMap_mul (a b : A.A) : signMap A (a * b) = signMap A a * signMap A b 
       rw [signMap_of_mem (SetLike.mul_mem_graded a.2 b.2), signMap_of_mem a.2, signMap_of_mem b.2,
         smul_mul_smul_comm, Int.negOnePow_add, Units.val_mul]
 
+/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra is an involution. -/
 @[simp]
 theorem signMap_signMap (a : A.A) : signMap A (signMap A a) = a := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
@@ -121,6 +126,8 @@ theorem signMap_signMap (a : A.A) : signMap A (signMap A a) = a := by
     rw [signMap_of_mem a.2, map_zsmul, signMap_of_mem a.2, smul_smul, ← Units.val_mul,
       Int.units_mul_self, Units.val_one, one_smul]
 
+/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra anticommutes with the
+differential. -/
 theorem signMap_d (a : A.A) : signMap A (A.d a) = -A.d (signMap A a) := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
   | zero => simp
@@ -145,10 +152,14 @@ variable (A) in
 def unitRange : Submodule R A.A :=
   LinearMap.range (Algebra.linearMap R A.A)
 
+/-- An element of a differential graded `R`-algebra `A` belongs to the image of `R` if and only if
+it is a multiple $r\cdot1$ of the unit. -/
 theorem mem_unitRange_iff {a : A.A} : a ∈ unitRange A ↔ ∃ r : R, r • (1 : A.A) = a := by
   simp only [unitRange, LinearMap.mem_range, Algebra.linearMap_apply,
     Algebra.algebraMap_eq_smul_one]
 
+/-- The homogeneous components of an element of the image of `R` in a differential graded
+`R`-algebra `A` belong to this image. -/
 theorem decompose_mem_unitRange (i : ℤ) (a : A.A) (ha : a ∈ unitRange A) :
     (decompose A.grading a i : A.A) ∈ unitRange A := by
   obtain ⟨r, rfl⟩ := mem_unitRange_iff.1 ha
@@ -159,6 +170,7 @@ theorem decompose_mem_unitRange (i : ℤ) (a : A.A) (ha : a ∈ unitRange A) :
   · rw [decompose_of_mem_ne _ h hi]
     exact zero_mem _
 
+/-- The differential of a differential graded `R`-algebra `A` vanishes on the image of `R`. -/
 theorem unitRange_le_ker_d : unitRange A ≤ LinearMap.ker A.d := fun a ha ↦ by
   obtain ⟨r, rfl⟩ := mem_unitRange_iff.1 ha
   rw [LinearMap.mem_ker, map_smul, d_one, smul_zero]
@@ -224,10 +236,14 @@ noncomputable def balancingMap : A.A →ₗ[R] Module.End R (V.M ⊗[R] Y.M) :=
       (MulOpposite.opLinearEquiv R).toLinearMap -
     LinearMap.lTensorHom V.M ∘ₗ (Algebra.lsmul R R Y.M).toLinearMap
 
+/-- The endomorphism of $V\otimes_RY$ given by an element `a` of `A` sends $v\otimes y$ to
+$va\otimes y-v\otimes ay$. -/
 theorem balancingMap_tmul (a : A.A) (v : V.M) (y : Y.M) :
     balancingMap Y V a (v ⊗ₜ y) = (MulOpposite.op a • v) ⊗ₜ[R] y - v ⊗ₜ[R] (a • y) :=
   rfl
 
+/-- The endomorphism $v\otimes y\mapsto va\otimes y-v\otimes ay$ of $V\otimes_RY$ is zero for `a` in
+the image of `R`. -/
 theorem unitRange_le_ker_balancingMap : unitRange A ≤ LinearMap.ker (balancingMap Y V) :=
   fun a ha ↦ by
     obtain ⟨r, rfl⟩ := mem_unitRange_iff.1 ha
@@ -244,6 +260,8 @@ noncomputable def barBoundary :
     (TensorProduct.leftComm R V.M (A.A ⧸ unitRange A) Y.M).toLinearMap ∘ₗ
       (absKoszulSign V).rTensor _
 
+/-- The boundary $V\otimes_R(\widetilde A\otimes_RY)\to V\otimes_RY$ sends
+$v\otimes\tilde a\otimes y$ to $(-1)^{|v|}(va\otimes y-v\otimes ay)$. -/
 theorem barBoundary_tmul (v : V.M) (a : A.A) (y : Y.M) :
     barBoundary Y V (v ⊗ₜ (toUnitCokernel A a ⊗ₜ y)) =
       (MulOpposite.op a • absKoszulSign V v) ⊗ₜ[R] y - absKoszulSign V v ⊗ₜ[R] (a • y) :=
@@ -257,10 +275,14 @@ noncomputable def barStageAct : A.A →ₗ[R] Module.End R ((A.A ⧸ unitRange A
   (TensorProduct.mk R A.A _).compr₂
     ((toUnitCokernel A).rTensor Y.M ∘ₗ barBoundary Y (regularModule A))
 
+/-- The sign map of `A` as a right differential graded module over itself is the sign map
+$a\mapsto(-1)^{|a|}a$ of the algebra `A`. -/
 theorem absKoszulSign_regularModule (a : A.A) :
     absKoszulSign (regularModule A) a = signMap A a :=
   rfl
 
+/-- The action of `a` on $\widetilde A\otimes_RY$ sends $\tilde a'\otimes y$ to
+$(-1)^{|a|}(\widetilde{aa'}\otimes y-\tilde a\otimes a'y)$. -/
 theorem barStageAct_tmul (a a' : A.A) (y : Y.M) :
     barStageAct Y a (toUnitCokernel A a' ⊗ₜ y) =
       toUnitCokernel A (signMap A a * a') ⊗ₜ[R] y - toUnitCokernel A (signMap A a) ⊗ₜ[R] (a' • y) :=
@@ -276,12 +298,15 @@ theorem unitCokernel_tensor_ext {N : Type*} [AddCommGroup N] [Module R N]
     obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective _ x
     exact h a y
 
+/-- The unit of `A` acts on $\widetilde A\otimes_RY$ as the identity. -/
 theorem barStageAct_one : barStageAct Y 1 = LinearMap.id :=
   unitCokernel_tensor_ext Y fun a y ↦ by
     have h : toUnitCokernel A 1 = 0 := by simpa using toUnitCokernel_smul_one (A := A) (1 : R)
     rw [barStageAct_tmul, signMap_one, one_mul, h, TensorProduct.zero_tmul, sub_zero,
       LinearMap.id_apply]
 
+/-- The action of a product `ab` on $\widetilde A\otimes_RY$ is the composite of the actions of `b`
+and `a`. -/
 theorem barStageAct_mul (a b : A.A) :
     barStageAct Y (a * b) = barStageAct Y a ∘ₗ barStageAct Y b :=
   unitCokernel_tensor_ext Y fun c y ↦ by
@@ -329,6 +354,8 @@ theorem barStageBase_d_tmul (a : A.A) (y : Y.M) :
     congr 1
     exact (Units.smul_def _ _).trans (by simp; rfl)
 
+/-- The action of `A` on $\Sigma\widetilde A\otimes_RY$ satisfies the Leibniz rule
+$\partial(ax)=\partial(a)x+(-1)^{|a|}a\,\partial(x)$. -/
 theorem barStageBase_d_act (a : A.A) (x : (A.A ⧸ unitRange A) ⊗[R] Y.M) :
     barStageD Y (barStageAct Y a x) =
       barStageAct Y (A.d a) x + barStageAct Y (signMap A a) (barStageD Y x) := by
@@ -343,6 +370,8 @@ theorem barStageBase_d_act (a : A.A) (x : (A.A ⧸ unitRange A) ⊗[R] Y.M) :
     TensorProduct.neg_tmul]
   abel
 
+/-- The action of `A` on $\Sigma\widetilde A\otimes_RY$ is graded: an element of `A` of degree `m`
+sends the elements of degree `n` to elements of degree $m+n$. -/
 theorem barStageAct_mem {m n : ℤ} {a : A.A} (ha : a ∈ A.grading m)
     {x : (A.A ⧸ unitRange A) ⊗[R] Y.M} (hx : x ∈ (barStageBase Y).grading n) :
     barStageAct Y a x ∈ (barStageBase Y).grading (m + n) := by

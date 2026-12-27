@@ -80,34 +80,35 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- For an open subset `V ⊆ |X|` with open subspace `j : U ⟶ X`, the object `Rj_*𝒪_U`. -/
 abbrev partObj (hV : IsOpen V) : D B S hS X :=
-  (push (Openness.openSubspaceι V hV)).obj (IntegralTransform.structureObj
-    (Openness.openSubspace V hV))
+  (push (openPointsSubspaceHom B S hS _ V hV)).obj (IntegralTransform.structureObj
+    (openPointsSubspace B S hS _ V hV))
 
 variable (hV : IsClopen V)
 
 /-- The open subspace of an open and closed subset has closed image. -/
-theorem isClosed_range_openSubspaceι :
-    IsClosed (Set.range (ptsMap (Openness.openSubspaceι V hV.isOpen))) := by
-  rw [Openness.range_ptsMap_openSubspaceι]
+theorem isClosed_range_openPointsSubspaceHom :
+    IsClosed (Set.range (ptsMap (openPointsSubspaceHom B S hS _ V hV.isOpen))) := by
+  rw [Openness.range_ptsMap_openPointsSubspaceHom]
   exact hV.isClosed
 
 /-- For `V ⊆ |X|` open and closed, `Rj_*𝒪_U` lies in `D^b_coh(X)`. -/
 theorem dbCoh_partObj : DbCoh X (partObj hV.isOpen) :=
-  AlgebraicSpace.dbCoh_push _ (Openness.isOpenImmersion_openSubspaceι V hV.isOpen)
-    (isClosed_range_openSubspaceι hV) (Elliptic.dbCoh_structureObj _)
+  AlgebraicSpace.dbCoh_push _ (Openness.isOpenImmersion_openPointsSubspaceHom V hV.isOpen)
+    (isClosed_range_openPointsSubspaceHom hV) (Elliptic.dbCoh_structureObj _)
 
 /-- The derived fibre of `Rj_*𝒪_U` at a point of `V` is the structure sheaf. -/
 theorem nonempty_pull_partObj_iso (x : Representative X) (hx : x.point ∈ V) :
     Nonempty ((pull x.hom).obj (partObj hV.isOpen) ≅ IntegralTransform.structureObj x.space) := by
-  let j := Openness.openSubspaceι V hV.isOpen
+  let j := openPointsSubspaceHom B S hS _ V hV.isOpen
   have hr : Set.range (ptsMap x.hom) ⊆ V := by
     rintro _ ⟨q, rfl⟩
     rwa [BaseChange.ptsMap_hom_eq]
-  let y := Openness.openSubspaceLift V hV.isOpen x.hom hr
-  have hy : y ≫ j = x.hom := Openness.openSubspaceLift_ι V hV.isOpen x.hom hr
+  let y := Openness.openPointsSubspaceLift V hV.isOpen x.hom hr
+  have hy : y ≫ j = x.hom := Openness.openPointsSubspaceLift_ι V hV.isOpen x.hom hr
   have := AlgebraicSpace.isIso_counit_app_of_isOpenImmersion j
-    (Openness.isOpenImmersion_openSubspaceι V hV.isOpen) (isClosed_range_openSubspaceι hV)
-    (IntegralTransform.structureObj (Openness.openSubspace V hV.isOpen))
+    (Openness.isOpenImmersion_openPointsSubspaceHom V hV.isOpen)
+      (isClosed_range_openPointsSubspaceHom hV)
+    (IntegralTransform.structureObj (openPointsSubspace B S hS _ V hV.isOpen))
   let c : (pull j).obj (partObj hV.isOpen) ≅ IntegralTransform.structureObj _ :=
     asIso ((pullPushAdj j).counit.app _)
   exact ⟨eqToIso (congrArg (fun g ↦ (pull g).obj (partObj hV.isOpen)) hy.symm) ≪≫
@@ -115,18 +116,19 @@ theorem nonempty_pull_partObj_iso (x : Representative X) (hx : x.point ∈ V) :
     smallEtaleDerivedModulePullbackUnitIso y⟩
 
 /-- For `V ⊆ |X|` open and closed, the objects `Rj_*A` are supported on `V`. -/
-theorem cohomologySupportedOn_push_openSubspaceι
-    (A : D B S hS (Openness.openSubspace V hV.isOpen)) :
-    CohomologySupportedOn B S hS X.1 X.2 V ((push (Openness.openSubspaceι V hV.isOpen)).obj A) :=
-  WeakApproximability.push_supported V (Openness.openSubspaceι V hV.isOpen) hV.isClosed
+theorem cohomologySupportedOn_push_openPointsSubspaceHom
+    (A : D B S hS (openPointsSubspace B S hS _ V hV.isOpen)) :
+    CohomologySupportedOn B S hS X.1 X.2 V
+      ((push (openPointsSubspaceHom B S hS _ V hV.isOpen)).obj A) :=
+  WeakApproximability.push_supported V (openPointsSubspaceHom B S hS _ V hV.isOpen) hV.isClosed
     ((AlgebraicSpace.cohomologySupportedOn_iff_supp_subset _ _ _).2 fun q _ ↦
-      (Openness.range_ptsMap_openSubspaceι V hV.isOpen).subset ⟨q, rfl⟩)
+      (Openness.range_ptsMap_openPointsSubspaceHom V hV.isOpen).subset ⟨q, rfl⟩)
 
 /-- The derived fibre of `Rj_*𝒪_U` at a point outside `V` is zero. -/
 theorem isZero_pull_partObj (x : Representative X) (hx : x.point ∉ V) :
     IsZero ((pull x.hom).obj (partObj hV.isOpen)) := by
   refine isZero_smallEtaleDerivedModulePullback_of_disjoint x.hom V _
-    (cohomologySupportedOn_push_openSubspaceι hV _) (Set.disjoint_left.2 ?_)
+    (cohomologySupportedOn_push_openPointsSubspaceHom hV _) (Set.disjoint_left.2 ?_)
   rintro _ ⟨q, rfl⟩ h
   exact hx (BaseChange.ptsMap_hom_eq x q ▸ h)
 
@@ -231,9 +233,9 @@ theorem FMLocus_partKernel :
 /-- For `V ⊆ |X|` open with open subspace `j : U ⟶ X`, the integral transform over `X` from `U` to
 `X` with kernel `𝒪` on `U ×_X X ≅ U` is `Rj_*`. -/
 def transformOverStructureObjIso (hV : IsOpen V) :
-    transformOver (Openness.openSubspaceι V hV) (𝟙 X) (IntegralTransform.structureObj _) ≅
-      push (Openness.openSubspaceι V hV) :=
-  let j := Openness.openSubspaceι V hV
+    transformOver (openPointsSubspaceHom B S hS _ V hV) (𝟙 X) (IntegralTransform.structureObj _) ≅
+      push (openPointsSubspaceHom B S hS _ V hV) :=
+  let j := openPointsSubspaceHom B S hS _ V hV
   let p := pullback.fst j (𝟙 X)
   transformOverMapIso j (𝟙 X) (smallEtaleDerivedModulePullbackUnitIso p).symm ≪≫
     eqToIso (congrArg (fun q ↦ spanTransform p q ((pull p).obj (IntegralTransform.structureObj _)))
@@ -253,14 +255,16 @@ equivalence there: a perfect complex supported at a closed point outside `V` is 
 image. -/
 theorem fullyFaithfulOn_and_not_isEquivalenceOn_transformOver_structureObj
     (hX : IsNoetherianSpace X) (hne : Vᶜ.Nonempty) :
-    FullyFaithfulOn (DbCoh _) (DbCoh X) (transformOver (Openness.openSubspaceι V hV.isOpen) (𝟙 X)
+    FullyFaithfulOn (DbCoh _) (DbCoh X)
+      (transformOver (openPointsSubspaceHom B S hS _ V hV.isOpen) (𝟙 X)
         (IntegralTransform.structureObj _)) ∧
-      ¬ IsEquivalenceOn (DbCoh _) (DbCoh X) (transformOver (Openness.openSubspaceι V hV.isOpen)
+      ¬ IsEquivalenceOn (DbCoh _) (DbCoh X)
+        (transformOver (openPointsSubspaceHom B S hS _ V hV.isOpen)
         (𝟙 X)
         (IntegralTransform.structureObj _)) := by
-  let j := Openness.openSubspaceι V hV.isOpen
-  have hj := Openness.isOpenImmersion_openSubspaceι V hV.isOpen
-  have hc := isClosed_range_openSubspaceι hV
+  let j := openPointsSubspaceHom B S hS _ V hV.isOpen
+  have hj := Openness.isOpenImmersion_openPointsSubspaceHom V hV.isOpen
+  have hc := isClosed_range_openPointsSubspaceHom hV
   let e := transformOverStructureObjIso hV.isOpen
   constructor
   · obtain ⟨_, _, -⟩ := AlgebraicSpace.pushDbCoh_full_faithful_isTriangulated j hj hc
@@ -277,7 +281,7 @@ theorem fullyFaithfulOn_and_not_isEquivalenceOn_transformOver_structureObj
       (Perfectness.perf_le_dbCoh hX.1 P hP)
     have hs : CohomologySupportedOn B S hS X.1 X.2 V P :=
       (isClosedUnderIsomorphisms_cohomologySupportedOn X _).of_iso (i ≪≫ e.app A).symm
-        (cohomologySupportedOn_push_openSubspaceι hV A)
+        (cohomologySupportedOn_push_openPointsSubspaceHom hV A)
     exact hxV ((AlgebraicSpace.cohomologySupportedOn_iff_supp_subset _ _ _).1 hs (hPx ▸ rfl))
 
 /-- Let `X` be a Noetherian algebraic space and `V ⊆ |X|` open and closed, not everything, with open
@@ -286,7 +290,7 @@ base change to every closed point of `X` defines a fully faithful functor on `D^
 a closed point at which this functor is not an equivalence, whichever representative of the point
 is taken. -/
 theorem fibreTransform_structureObj (hX : IsNoetherianSpace X) (hne : Vᶜ.Nonempty) :
-    let j := Openness.openSubspaceι V hV.isOpen
+    let j := openPointsSubspaceHom B S hS _ V hV.isOpen
     let K := IntegralTransform.structureObj (pullback j (𝟙 X))
     (IsRelPerfOverFst j (𝟙 X) K ∧ IsRelPerfOverSnd j (𝟙 X) K) ∧
       (∀ x : Representative X, IsClosedPt x.point → IsFiniteTypeHom x.hom →
@@ -295,10 +299,10 @@ theorem fibreTransform_structureObj (hX : IsNoetherianSpace X) (hne : Vᶜ.Nonem
         ¬ IsEquivalenceOn (DbCoh _) (DbCoh _)
           (IntegralTransform.fibreTransform j (𝟙 X) x.hom K) := by
   intro j K
-  have hj := Openness.isOpenImmersion_openSubspaceι V hV.isOpen
-  have hc := isClosed_range_openSubspaceι hV
+  have hj := Openness.isOpenImmersion_openPointsSubspaceHom V hV.isOpen
+  have hc := isClosed_range_openPointsSubspaceHom hV
   have hp : IsProperHom j := isProper_of_isClosedImmersion B S hS
-    (Openness.openSubspace V hV.isOpen).2 X.2 _
+    (openPointsSubspace B S hS _ V hV.isOpen).2 X.2 _
     (isClosedImmersion_of_isOpenImmersion_of_isClosed_range_pointsMap B S hS j.hom hj hc)
   have hfl : IsFlatHom j := isFlatHom_of_isOpenImmersion j hj
   have h₁ : IsRelPerfOverFst j (𝟙 X) K := isRelativelyPerfect_structureObj_of_isFlatHom _

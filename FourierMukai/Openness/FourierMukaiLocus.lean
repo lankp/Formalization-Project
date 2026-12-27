@@ -32,13 +32,13 @@ perfect over each `Y_i`.
 * `isRelPerf_fibre_of_isEquivalenceOn`: at a point of `FM(E)` the fibre kernel is relatively
   perfect over both factors (Remark 2.7, `Invariance.isRelPerfOver_of_isEquivalenceOn`, on the
   fibre).
-* `isRelPerfOverFst_baseChangeKernel_openSubspaceι`,
-  `isRelPerfOverSnd_baseChangeKernel_openSubspaceι`: the restriction of `E` to an open part of its
-  relatively perfect locus is relatively perfect (Theorem 6.16, (3) ⇒ (1)).
+* `isRelPerfOverFst_baseChangeKernel_openPointsSubspaceHom`,
+  `isRelPerfOverSnd_baseChangeKernel_openPointsSubspaceHom`: the restriction of `E` to an open part
+  of its relatively perfect locus is relatively perfect (Theorem 6.16, (3) ⇒ (1)).
 * `exists_isOpen_isRelPerf_baseChangeKernel`: there is an open `U ⊆ |S|` containing `FM(E)` such
   that, for the open subspace `j : U ⟶ S`, `E_j = L(j')^*E` is relatively perfect over each
   `Y_i ×_S U` (Proposition 12.8 and Theorem 6.16).
-* `FMLocus_eq_image_ptsMap_openSubspaceι`: `FM(E) = |j|(FM(E_j))` for such an open subspace.
+* `FMLocus_eq_image_ptsMap_openPointsSubspaceHom`: `FM(E) = |j|(FM(E_j))` for such an open subspace.
 * `isEquivalenceOn_fibreTransform_of_point_eq_of_dbCoh`: whether the fibre transform is an
   equivalence does not depend on the representative of the point.
 * `isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq` and
@@ -57,8 +57,9 @@ open; `FM(E) ⊆ U` by Remark 2.7
 (`Invariance.isRelPerfOver_of_isEquivalenceOn`); `E_j` is relatively perfect over each `Y_i
 ×_S U` by Theorem 6.16, (3) ⇒ (1), on the Noetherian algebraic space `U`, the fibre of `E_j` at `a :
 Spec k ⟶ U` being the fibre of `E` at `j ∘ a` (`isRelPerfOverFst_baseChangeKernel_comp_iff`).  A
-representative of a point of `U` factors through `j` (`exists_representative_openSubspace`), and the
-fibre transforms of `E_j` at `a` and of `E` at `j ∘ a` agree (`mem_locus_baseChangeKernel_iff`).
+representative of a point of `U` factors through `j` (`exists_representative_openPointsSubspace`),
+and the fibre transforms of `E_j` at `a` and of `E` at `j ∘ a` agree
+(`mem_locus_baseChangeKernel_iff`).
 Hence `FM(E) = |j|(FM(E_j))`, which is open by Theorem 12.3 on `U`, `|j|` being open.
 
 For (2): `FM(L(t')^*E) ⊆ |t|⁻¹(FM(E))` holds for every kernel (`FMLocus_baseChangeKernel_subset`);
@@ -103,20 +104,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A representative `x : Spec k ⟶ X` of a point of an open subset `W ⊆ |X|` factors through
 the open subspace with point set `W` (Stacks 03BZ). -/
-theorem exists_representative_openSubspace {X : AlgebraicSpaces B S hS} (W : Set (Pts X))
+theorem exists_representative_openPointsSubspace {X : AlgebraicSpaces B S hS} (W : Set (Pts X))
     (hW : IsOpen W) (x : Representative X) (hx : x.point ∈ W) :
-    ∃ z : Representative (openSubspace W hW),
-      AlgebraicSpace.ofHom (z.hom ≫ openSubspaceι W hW) = x := by
+    ∃ z : Representative (openPointsSubspace B S hS _ W hW),
+      AlgebraicSpace.ofHom (z.hom ≫ openPointsSubspaceHom B S hS _ W hW) = x := by
   have hr : Set.range (ptsMap x.hom) ⊆ W := by
     rintro _ ⟨a, rfl⟩
     have h := (AlgebraicSpace.range_ptsMap x.hom).subset ⟨a, rfl⟩
     rw [AlgebraicSpace.ofHom_hom x] at h
     exact Set.mem_singleton_iff.1 h ▸ hx
-  have h : (AlgebraicSpace.ofHom (openSubspaceLift W hW x.hom hr)).hom ≫ openSubspaceι W hW =
+  have h : (AlgebraicSpace.ofHom (openPointsSubspaceLift W hW x.hom hr)).hom ≫
+    openPointsSubspaceHom B S hS _ W hW =
     x.hom :=
-    (congrArg (fun m ↦ m ≫ openSubspaceι W hW) (AlgebraicSpace.hom_ofHom _)).trans
-      (openSubspaceLift_ι W hW x.hom hr)
-  exact ⟨AlgebraicSpace.ofHom (openSubspaceLift W hW x.hom hr),
+    (congrArg (fun m ↦ m ≫ openPointsSubspaceHom B S hS _ W hW) (AlgebraicSpace.hom_ofHom _)).trans
+      (openPointsSubspaceLift_ι W hW x.hom hr)
+  exact ⟨AlgebraicSpace.ofHom (openPointsSubspaceLift W hW x.hom hr),
     (congrArg (fun m ↦ AlgebraicSpace.ofHom m) h).trans (AlgebraicSpace.ofHom_hom x)⟩
 
 section Theorem
@@ -160,44 +162,50 @@ theorem isFlatHom_cubeMap {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (ht : IsFl
 /-- **Relative perfectness over `Y₁` on an open part of the locus** (Theorem 6.16, (3) ⇒ (1)): if
 `W` is an open subset of `|S'|` in the relatively perfect locus of `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` over
 `Y₁`, then the restriction of `E` to `W` is relatively perfect over `Y₁ ×_{S'} W`. -/
-theorem isRelPerfOverFst_baseChangeKernel_openSubspaceι (hS' : IsNoetherianSpace S')
+theorem isRelPerfOverFst_baseChangeKernel_openPointsSubspaceHom (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E) (W : Set (Pts S')) (hW : IsOpen W)
     (hsub : W ⊆ relPerfLocusFst f₁ f₂ E) :
-    IsRelPerfOverFst (pullback.snd f₁ (openSubspaceι W hW)) (pullback.snd f₂ (openSubspaceι W hW))
-      (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) := by
-  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) :=
-    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openSubspaceι W hW)) hE
+    IsRelPerfOverFst (pullback.snd f₁ (openPointsSubspaceHom B S hS _ W hW))
+      (pullback.snd f₂ (openPointsSubspaceHom B S hS _ W hW))
+      (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW) E) := by
+  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW)
+    E) :=
+    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openPointsSubspaceHom W hW)) hE
   refine ((isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae _ _
-    (isNoetherianSpace_openSubspace W hW hS') (isProperHom_snd hf₁) (isProperHom_snd hf₂)
+    (isNoetherianSpace_openPointsSubspace W hW hS') (isProperHom_snd hf₁) (isProperHom_snd hf₂)
     (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₂ _) hfl₂)
     hEj).out 3 1).1 fun x' ↦ ?_
   refine (isRelPerfOverFst_baseChangeKernel_comp_iff f₁ f₂ _ x'.hom).2 ?_
   have h := (relPerfLocusFst_eq_forall f₁ f₂ hS' hf₁ hf₂ hfl₂ hE).subset
-    (hsub ((range_ptsMap_openSubspaceι W hW).subset ⟨x'.point, rfl⟩))
+    (hsub ((range_ptsMap_openPointsSubspaceHom W hW).subset ⟨x'.point, rfl⟩))
   exact (isRelPerfOver_baseChangeKernel_congr f₁ f₂ (AlgebraicSpace.hom_ofHom _) E).1.1
-    (h (AlgebraicSpace.ofHom (x'.hom ≫ openSubspaceι W hW)) (point_ofHom_comp x' _))
+    (h (AlgebraicSpace.ofHom (x'.hom ≫ openPointsSubspaceHom B S hS _ W hW))
+      (point_ofHom_comp x' _))
 
 /-- **Relative perfectness over `Y₂` on an open part of the locus** (Theorem 6.16, (3) ⇒ (1)): if
 `W` is an open subset of `|S'|` in the relatively perfect locus of `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` over
 `Y₂`, then the restriction of `E` to `W` is relatively perfect over `Y₂ ×_{S'} W`. -/
-theorem isRelPerfOverSnd_baseChangeKernel_openSubspaceι (hS' : IsNoetherianSpace S')
+theorem isRelPerfOverSnd_baseChangeKernel_openPointsSubspaceHom (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E) (W : Set (Pts S')) (hW : IsOpen W)
     (hsub : W ⊆ relPerfLocusSnd f₁ f₂ E) :
-    IsRelPerfOverSnd (pullback.snd f₁ (openSubspaceι W hW)) (pullback.snd f₂ (openSubspaceι W hW))
-      (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) := by
-  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) :=
-    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openSubspaceι W hW)) hE
+    IsRelPerfOverSnd (pullback.snd f₁ (openPointsSubspaceHom B S hS _ W hW))
+      (pullback.snd f₂ (openPointsSubspaceHom B S hS _ W hW))
+      (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW) E) := by
+  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW)
+    E) :=
+    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openPointsSubspaceHom W hW)) hE
   refine ((isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae _ _
-    (isNoetherianSpace_openSubspace W hW hS') (isProperHom_snd hf₁)
+    (isNoetherianSpace_openPointsSubspace W hW hS') (isProperHom_snd hf₁)
     (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ _) hfl₁)
     (isProperHom_snd hf₂) hEj).out 3 1).1 fun x' ↦ ?_
   refine (isRelPerfOverSnd_baseChangeKernel_comp_iff f₁ f₂ _ x'.hom).2 ?_
   have h := (relPerfLocusSnd_eq_forall f₁ f₂ hS' hf₁ hfl₁ hf₂ hE).subset
-    (hsub ((range_ptsMap_openSubspaceι W hW).subset ⟨x'.point, rfl⟩))
+    (hsub ((range_ptsMap_openPointsSubspaceHom W hW).subset ⟨x'.point, rfl⟩))
   exact (isRelPerfOver_baseChangeKernel_congr f₁ f₂ (AlgebraicSpace.hom_ofHom _) E).2.1
-    (h (AlgebraicSpace.ofHom (x'.hom ≫ openSubspaceι W hW)) (point_ofHom_comp x' _))
+    (h (AlgebraicSpace.ofHom (x'.hom ≫ openPointsSubspaceHom B S hS _ W hW))
+      (point_ofHom_comp x' _))
 
 /-- **The open neighbourhood of `FM(E)` on which `E` is relatively perfect** (used for
 Theorem 12.9, `thm:fm_locus_weak_approx`): let `f_i : Y_i ⟶ S'` be proper flat with `S'` Noetherian
@@ -209,18 +217,18 @@ theorem exists_isOpen_isRelPerf_baseChangeKernel (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E) :
     ∃ (W : Set (Pts S')) (hW : IsOpen W), FMLocus f₁ f₂ E ⊆ W ∧
-      IsRelPerfOverFst (pullback.snd f₁ (openSubspaceι W hW))
-          (pullback.snd f₂ (openSubspaceι W hW))
-          (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) ∧
-        IsRelPerfOverSnd (pullback.snd f₁ (openSubspaceι W hW))
-          (pullback.snd f₂ (openSubspaceι W hW))
-          (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) := by
+      IsRelPerfOverFst (pullback.snd f₁ (openPointsSubspaceHom B S hS _ W hW))
+          (pullback.snd f₂ (openPointsSubspaceHom B S hS _ W hW))
+          (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW) E) ∧
+        IsRelPerfOverSnd (pullback.snd f₁ (openPointsSubspaceHom B S hS _ W hW))
+          (pullback.snd f₂ (openPointsSubspaceHom B S hS _ W hW))
+          (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW) E) := by
   obtain ⟨hU₁, hU₂⟩ := isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd f₁ f₂ hS' hf₁ hfl₁
     hf₂ hfl₂ hE
   refine ⟨_, hU₁.inter hU₂, ?_,
-    isRelPerfOverFst_baseChangeKernel_openSubspaceι f₁ f₂ hS' hf₁ hf₂ hfl₂ hE _ _
+    isRelPerfOverFst_baseChangeKernel_openPointsSubspaceHom f₁ f₂ hS' hf₁ hf₂ hfl₂ hE _ _
       Set.inter_subset_left,
-    isRelPerfOverSnd_baseChangeKernel_openSubspaceι f₁ f₂ hS' hf₁ hfl₁ hf₂ hE _ _
+    isRelPerfOverSnd_baseChangeKernel_openPointsSubspaceHom f₁ f₂ hS' hf₁ hfl₁ hf₂ hE _ _
       Set.inter_subset_right⟩
   rintro p ⟨x, hx, hxE⟩
   obtain ⟨h1, h2⟩ := isRelPerf_fibre_of_isEquivalenceOn f₁ f₂ hf₁ hf₂ hE.1.2 hE.2 x hxE
@@ -228,18 +236,20 @@ theorem exists_isOpen_isRelPerf_baseChangeKernel (hS' : IsNoetherianSpace S')
 
 /-- **`FM(E)` is the image of the locus of a restriction**: if `W` is an open subset of `|S'|` with
 `FM(E) ⊆ W` and `j : W ⟶ S'` is the open subspace, then `FM(E) = |j|(FM(L(j')^*E))`. -/
-theorem FMLocus_eq_image_ptsMap_openSubspaceι (E : D B S hS (pullback f₁ f₂)) (W : Set (Pts S'))
+theorem FMLocus_eq_image_ptsMap_openPointsSubspaceHom (E : D B S hS (pullback f₁ f₂))
+    (W : Set (Pts S'))
     (hW : IsOpen W) (hsub : FMLocus f₁ f₂ E ⊆ W) :
-    FMLocus f₁ f₂ E = ptsMap (openSubspaceι W hW) ''
-      FMLocus (pullback.snd f₁ (openSubspaceι W hW)) (pullback.snd f₂ (openSubspaceι W hW))
-        (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) := by
+    FMLocus f₁ f₂ E = ptsMap (openPointsSubspaceHom B S hS _ W hW) ''
+      FMLocus (pullback.snd f₁ (openPointsSubspaceHom B S hS _ W hW))
+        (pullback.snd f₂ (openPointsSubspaceHom B S hS _ W hW))
+        (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW) E) := by
   refine Set.Subset.antisymm ?_ ?_
   · rintro p ⟨x, hx, hxE⟩
-    obtain ⟨z, rfl⟩ := exists_representative_openSubspace W hW x (hsub ⟨x, rfl, hxE⟩)
+    obtain ⟨z, rfl⟩ := exists_representative_openPointsSubspace W hW x (hsub ⟨x, rfl, hxE⟩)
     exact ⟨z.point, ⟨z, rfl, (mem_locus_baseChangeKernel_iff f₁ f₂ _ true E z).2 hxE⟩,
       (point_ofHom_comp z _).symm.trans hx⟩
   · rintro _ ⟨q, hq, rfl⟩
-    exact FMLocus_baseChangeKernel_subset f₁ f₂ (openSubspaceι W hW) E hq
+    exact FMLocus_baseChangeKernel_subset f₁ f₂ (openPointsSubspaceHom B S hS _ W hW) E hq
 
 /-- **Independence of the representative** (used for Theorem 12.9, `thm:fm_locus_weak_approx`): let
 `f_i : Y_i ⟶ S'` be proper flat with `S'` Noetherian and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If the fibre
@@ -254,17 +264,19 @@ theorem isEquivalenceOn_fibreTransform_of_point_eq_of_dbCoh (hS' : IsNoetherianS
     IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ y.hom E) := by
   obtain ⟨W, hW, hsub, hr1, hr2⟩ := exists_isOpen_isRelPerf_baseChangeKernel f₁ f₂ hS' hf₁ hfl₁
     hf₂ hfl₂ hE
-  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) :=
-    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openSubspaceι W hW)) hE
+  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW)
+    E) :=
+    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openPointsSubspaceHom W hW)) hE
   have hxW : x.point ∈ W := hsub ⟨x, rfl, hx⟩
-  obtain ⟨zx, rfl⟩ := exists_representative_openSubspace W hW x hxW
-  obtain ⟨zy, rfl⟩ := exists_representative_openSubspace W hW y (hxy ▸ hxW)
+  obtain ⟨zx, rfl⟩ := exists_representative_openPointsSubspace W hW x hxW
+  obtain ⟨zy, rfl⟩ := exists_representative_openPointsSubspace W hW y (hxy ▸ hxW)
   have hz : zx.point = zy.point :=
-    (isOpenEmbedding_ptsMap_openSubspaceι W hW).injective
+    (isOpenEmbedding_ptsMap_openPointsSubspaceHom W hW).injective
       ((point_ofHom_comp zx _).symm.trans (hxy.trans (point_ofHom_comp zy _)))
   -- the fibre of `L(j')^*E` at `z` is the fibre of `E` at `j ∘ z`
   exact (mem_locus_baseChangeKernel_iff f₁ f₂ _ true E zy).1
-    ((fFOrEquivOn_fibreTransform_iff_of_point_eq _ _ (isNoetherianSpace_openSubspace W hW hS')
+    ((fFOrEquivOn_fibreTransform_iff_of_point_eq _ _
+      (isNoetherianSpace_openPointsSubspace W hW hS')
       (isProperHom_snd hf₁)
       (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ _) hfl₁)
       (isProperHom_snd hf₂)
@@ -296,15 +308,16 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
   obtain ⟨W, hW, hsub, hr1, hr2⟩ := exists_isOpen_isRelPerf_baseChangeKernel
     f₁ f₂ hS' hf₁ hfl₁
     hf₂ hfl₂ hE
-  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) :=
-    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openSubspaceι W hW)) hE
+  have hEj : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ (openPointsSubspaceHom B S hS _ W hW)
+    E) :=
+    dbCoh_pull (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openPointsSubspaceHom W hW)) hE
   have indep := isEquivalenceOn_fibreTransform_of_point_eq_of_dbCoh f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂
     hE
   refine ⟨?_, fun T t ↦ Set.Subset.antisymm ?_
     (FMLocus_baseChangeKernel_subset f₁ f₂ t E), indep⟩
-  · rw [FMLocus_eq_image_ptsMap_openSubspaceι f₁ f₂ E W hW hsub]
-    exact (isOpenEmbedding_ptsMap_openSubspaceι W hW).isOpenMap _
-      (isOpen_FMLocus_and_isOpen_fmLocus _ _ (isNoetherianSpace_openSubspace W hW hS')
+  · rw [FMLocus_eq_image_ptsMap_openPointsSubspaceHom f₁ f₂ E W hW hsub]
+    exact (isOpenEmbedding_ptsMap_openPointsSubspaceHom W hW).isOpenMap _
+      (isOpen_FMLocus_and_isOpen_fmLocus _ _ (isNoetherianSpace_openPointsSubspace W hW hS')
         (isProperHom_snd hf₁)
         (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ _) hfl₁)
         (isProperHom_snd hf₂)

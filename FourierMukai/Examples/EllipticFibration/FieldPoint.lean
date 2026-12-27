@@ -122,9 +122,9 @@ theorem homStructureObj_shift_eq_zero {X : AlgebraicSpaces B S hS} (x : Represen
       exact Subsingleton.elim _ _
     exact e.injective (h0.trans (map_zero e).symm)
   · have h₀ : (structureObj x.space).IsGE 0 := (DerivedCategory.isGE_iff _ 0).2
-      fun i hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj _ (by lia)
+      fun i hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ (by lia)
     have h₁ : (structureObj x.space).IsLE 0 := (DerivedCategory.isLE_iff _ 0).2
-      fun i hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj _ (by lia)
+      fun i hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ (by lia)
     have : ((structureObj x.space)⟦n⟧).IsGE (-n) :=
       (DerivedCategory.TStructure.t).isGE_shift _ 0 n (-n) (by lia)
     exact (DerivedCategory.TStructure.t).zero g 0 (-n) (by lia)

@@ -21,8 +21,8 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
 
 1. **Direct tasks.**  A task names its results, its files, its exact target statements and what counts
    as done.  A blocked task reports the obstacle at once and takes the next item.
-2. **Nothing is assumed except Mathlib and AxiomMath.**  What else a proof needs is formalized here
-   with its source, and listed in `results/LITERATURE.md` when it comes from the literature.
+2. **Nothing is assumed.**  What a proof needs beyond Mathlib is proved in this repository, with its
+   source, and listed in `results/LITERATURE.md` when it comes from the literature.
 3. **Fill and record.**  An unclear step is worked out, not replaced.  What goes beyond the print is
    reported to the orchestrator, who records it for the maintainer; the work does not wait.
 4. **Be direct.**  Formalize the printed proof in the most direct way; report a dead end quickly.
@@ -55,6 +55,9 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
    `rfl`, and a proof replaced by one the kernel checks faster, the statement unchanged.
    The credit to AxiomMath in `README.md`, its licence and its notices are never removed.
 9. **No secrets**: no token, key or password, and nothing about the maintainer's accounts.
+10. **One tone, one style.**  Every file is minimal and crisp and reads like `README.md`: short sentences, a table
+    where it is shorter than text, no commentary, no fact twice.  This holds for Markdown files, docstrings,
+    comments and script heads.
 
 ## Commit Provenance
 
@@ -210,18 +213,22 @@ StacksProject/           AxiomMath/Stacks, with the corrections of hard rule 8
 manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
 ```
 
-- **Planned layout.**  One independent library in `library/`, with only what is needed of AxiomMath taken in,
-  and one folder for each part of the table of contents in `FORMALIZATION.md`, "Table of contents".  A file
-  then imports only from its own or an earlier part.  Nothing moves before version 2 is published.
+- **Planned layout.**  One independent library in `library/`, the package `DerivedCategoriesAndAlgebraicGeometry`, with
+  only what is needed of AxiomMath taken in.  Its parts are those of `FORMALIZATION.md`, "Table of contents"; its
+  chapters are named as in the Stacks Project, except for the subjects of the manuscripts.  Every new file fits it now:
+  1. its place is named when it is written: by the Stacks tag of what it states, else by its subject;
+  2. it imports only from its own or an earlier part, and a general lemma stands in the part of its content;
+  3. it has one subject, so that it moves as a whole.
 - **Tiers.**  Each module is imported by the root of the lowest tier it fits: Mathlib alone; the AxiomMath
   modules of `scripts/axiommath/spaces-imports.txt`; the rest of AxiomMath.
 - **Statements for the comparator.**  Each subject has a `Defs.lean` with the definitions the preprints'
   statements use.  `Preprints/<KEY>.lean` (and `Spaces/`, `Full/` for the higher tiers) states each numbered
   result with `sorry`, importing only Mathlib, AxiomMath and `Defs.lean` files; Lake's comparator checks that
   the library proves each with the three standard axioms (`results/VERIFICATION.md`).  A result is stated in
-  one tier; one not stated yet is a line of `Preprints/<KEY>.todo` with its reason.
+  one tier; one not stated yet is a line of `Preprints/<KEY>.todo` with its reason.  A solution file imports first
+  what its statement file imports, in that order: Lean keeps the first of two theorems with one name.
 - **The trusted base** is every definition a statement reaches, in `Defs.lean` files or in modules these
-  import.  It is read against the mathematics (`results/STACKS_POLICY.md`, "Review"), and so is every change
+  import.  It is read against the mathematics (`artifacts/trusted-base/README.md`), and so is every change
   to it.
 
 ## Verification Before Anything Is Called Proved
@@ -240,8 +247,8 @@ Report the outcome of each step; say which were skipped.
 
 ## Checks
 
-No code has a finding: the baselines are empty and stay so.  The checks run locally and in CI with the same commands.  `/mathlib-review` reviews
-a change against this file; the `improve` skill shortens proofs.
+No code has a finding: the baselines are empty and stay so.  The checks run locally and in CI with the same
+commands.  `/mathlib-review` reviews a change against this file; the `improve` skill shortens proofs.
 
 | Check | Command | Covers | Baseline |
 |---|---|---|---|
@@ -278,6 +285,6 @@ a change against this file; the `improve` skill shortens proofs.
   6. a question is the last paragraph, names each choice and gives a recommendation with its reason;
   7. nothing is repeated unless it changed.
 - Audits give the actual declarations and quote sources.  Audit notes go to `artifacts/`.
-- **Documentation is crisp, simple and lean.**  It describes the current state, in the present tense, without
-  history or dates.  Each fact is written once; what is outdated or repeated is removed after each finished
-  task.  `python3 scripts/check_docs.py` reports no problem.
+- **Documentation** follows hard rule 10 and describes the current state, in the present tense, without history or
+  dates.  What is outdated or repeated is removed after each finished task.  `python3 scripts/check_docs.py`
+  reports no problem.

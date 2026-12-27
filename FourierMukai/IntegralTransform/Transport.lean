@@ -23,6 +23,10 @@ to `Y₁`.
 * `spanTransformPullIso`: the span transform of `(e ≫ p, e ≫ q, Le^*K)` is that of `(p, q, K)`.
 * `spanTransformIsoTransformOverSymm`: `Φ_{σ^*K} ≅ Rp₁_*(Lp₂^*(-) ⊗^L K)` for
   `σ : Y₂ ×_S Y₁ ≅ Y₁ ×_S Y₂`.
+
+## References
+
+* [Stacks, Tags 07A4, 0D6D]
 -/
 
 @[expose] public noncomputable section

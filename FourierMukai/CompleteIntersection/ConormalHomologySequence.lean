@@ -108,11 +108,13 @@ def kerTensorToCotangent :
       (extensionModuleRestrictIso P).toLinearEquiv).trans
         (TensorProduct.comm P.Ring P.ker R)).toLinearMap
 
+/-- The map `I ⊗[A] R → I / I ^ 2` sends `i ⊗ r` to `r` times the class of `i`. -/
 lemma kerTensorToCotangent_tmul (i : P.ker) (n : extensionModuleRestrict P) :
     kerTensorToCotangent P (i ⊗ₜ[P.Ring] n) =
       extensionModuleEquiv P n • Algebra.Extension.Cotangent.mk i :=
   rfl
 
+/-- The map `I ⊗[A] R → I / I ^ 2` sends `i ⊗ 1` to the class of `i`. -/
 lemma kerTensorToCotangent_tmul_one (i : P.ker) :
     kerTensorToCotangent P (i ⊗ₜ[P.Ring] extensionModuleRestrictOne P) =
       Algebra.Extension.Cotangent.mk i :=

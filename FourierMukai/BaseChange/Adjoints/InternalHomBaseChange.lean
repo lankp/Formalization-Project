@@ -43,6 +43,12 @@ bijective on `Hom(T, I)` for every `T`.
 * `isIso_map_of_mates`: the pushed-forward step for `θ = mate(α)` with `α` monoidal and
   `β = mate(θ⁻¹)`: the cup-product and trace compatibilities are then automatic
   (`isMonoidal_mateEquiv`, `mateEquiv_inv_trace`).
+
+## References
+
+* [GL26, Lemma 9.2]
+* [Stacks, Tag 0B6C]
+* [Stacks, Tag 0E5L]
 -/
 
 public noncomputable section

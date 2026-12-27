@@ -181,13 +181,18 @@ theorem X_pow_succ_dvd_productFactor_zpow_sub (h0 : n ≠ 0) (e : ℤ) :
 noncomputable def partialProduct (e : ℕ → ℤ) (n : ℕ) : ℤ⟦X⟧ˣ :=
   ∏ h ∈ Icc 1 n, productFactor h ^ e h
 
+/-- The empty partial product $\prod_{h=1}^{0} p_h(t)^{e_h}$ is $1$. -/
 @[simp]
 theorem partialProduct_zero (e : ℕ → ℤ) : partialProduct e 0 = 1 := by simp [partialProduct]
 
+/-- The partial product $\prod_{h=1}^{n+1} p_h(t)^{e_h}$ is the one up to $n$ multiplied by
+$p_{n+1}(t)^{e_{n+1}}$. -/
 theorem partialProduct_succ (e : ℕ → ℤ) (n : ℕ) :
     partialProduct e (n + 1) = partialProduct e n * productFactor (n + 1) ^ e (n + 1) := by
   rw [partialProduct, prod_Icc_succ_top (by lia), partialProduct]
 
+/-- The partial product $\prod_{h=1}^{n} p_h(t)^{e_h}$ depends only on the exponents
+$e_1, \dots, e_n$. -/
 theorem partialProduct_congr {e e' : ℕ → ℤ} (h : ∀ k, 1 ≤ k → k ≤ n → e k = e' k) :
     partialProduct e n = partialProduct e' n :=
   prod_congr rfl fun k hk ↦ by rw [h k (mem_Icc.1 hk).1 (mem_Icc.1 hk).2]
@@ -208,6 +213,8 @@ theorem partialProduct_add_ite (e : ℕ → ℤ) {m : ℕ} (hm : m ≠ 0) (n : �
       lia
     rw [ite_eq_right hbm, zpow_zero]
 
+/-- The partial product $\prod_{h=1}^{n} p_h(t)^{e_h}$, a power series over $\mathbb Z$, has
+constant coefficient $1$. -/
 theorem constantCoeff_partialProduct (e : ℕ → ℤ) (n : ℕ) :
     constantCoeff (partialProduct e n : ℤ⟦X⟧) = 1 := by
   induction n with
@@ -239,6 +246,7 @@ noncomputable def productExponent (P : ℤ⟦X⟧) : ℕ → ℤ
   | n + 1 => coeff (R := ℤ) (n + 1) P - coeff (R := ℤ) (n + 1)
       ((∏ h : Fin n, productFactor (h + 1) ^ productExponent P (h + 1) : ℤ⟦X⟧ˣ) : ℤ⟦X⟧)
 
+/-- The exponent $e_0$ in the product decomposition of a power series is $0$ by convention. -/
 @[simp]
 theorem productExponent_zero (P : ℤ⟦X⟧) : productExponent P 0 = 0 := by rw [productExponent]
 

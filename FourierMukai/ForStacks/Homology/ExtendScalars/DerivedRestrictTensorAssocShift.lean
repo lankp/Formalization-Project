@@ -98,6 +98,7 @@ def extendScalarsShift (i₁ : C₁ →+* D) (P : CochainComplex (ModuleCat.{u} 
     (mapCochainComplex i₁).obj (P⟦s⟧) ⟶ ((mapCochainComplex i₁).obj P)⟦s⟧ :=
   ((mapCochainComplex i₁).commShiftIso s).hom.app P
 
+/-- The isomorphism `D ⊗_{C₁} P⟦s⟧ ⟶ (D ⊗_{C₁} P)⟦s⟧` sends `1 ⊗ x` to `1 ⊗ x`. -/
 lemma extendScalarsShift_f_mk (i₁ : C₁ →+* D) (P : CochainComplex (ModuleCat.{u} C₁) ℤ) (s p : ℤ)
     (x : P.X (p + s)) :
     (extendScalarsShift i₁ P s).f p (ExtendScalars.mk i₁ 1 (show (P⟦s⟧).X p from x)) =
@@ -197,6 +198,8 @@ instance instCommShiftDerivedRestrictTensorComp₂₃ToComplex :
   dsimp only [derivedRestrictTensorComp₂₃ToComplex]
   infer_instance
 
+/-- The morphism from `P ⊗ᴸ_B (Q ⊗ᴸ_C M)` to `P ⊗_B (Q ⊗_C M)` natural in `P` has the same
+components as the morphism of functors of `P`, `Q` and `M`. -/
 lemma derivedRestrictTensorComp₂₃ToComplex_app :
     (derivedRestrictTensorComp₂₃ToComplex a j a' j' Q M).app P =
       (((derivedRestrictTensorComp₂₃Comparison a j a' j').app P).app Q).app M := by
@@ -230,6 +233,8 @@ private lemma derivedRestrictTensorComp₁₂ToComplex_app_diagram {𝒞 𝒟 : 
   subst hy hz
   simp only [Category.id_comp, Category.comp_id]
 
+/-- The morphism from `(P ⊗ᴸ_B Q) ⊗ᴸ_C M` to `(P ⊗_B Q) ⊗_C M` natural in `P` has the same
+components as the morphism of functors of `P`, `Q` and `M`. -/
 lemma derivedRestrictTensorComp₁₂ToComplex_app :
     (derivedRestrictTensorComp₁₂ToComplex i₁ i₂ a'' j'' e Q M).app P =
       (((derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e).app P).app Q).app M := by
@@ -252,6 +257,9 @@ def derivedRestrictTensorAssocIsoLeft (ha' : a'.Flat) (X : DerivedCategory (Modu
     fun f ↦ NatTrans.congr_app (NatTrans.congr_app
       ((derivedRestrictTensorAssocIso hsq ha hj ha').hom.naturality f) X) Y
 
+/-- For `a'` flat, the associativity isomorphism `P ⊗ᴸ_B (X ⊗ᴸ_C Y) ≅ (P ⊗ᴸ_B X) ⊗ᴸ_C Y` as an
+isomorphism of functors of `P` has the same components as the isomorphism of functors of `P`, `X`
+and `Y`. -/
 lemma derivedRestrictTensorAssocIsoLeft_hom_app (ha' : a'.Flat)
     (P : DerivedCategory (ModuleCat.{u} C₁)) (X : DerivedCategory (ModuleCat.{u} C₂))
     (Y : DerivedCategory (ModuleCat.{u} C)) :
@@ -324,6 +332,9 @@ private lemma whiskerLeft_derivedRestrictTensorAssocIsoLeft_hom_diagram {𝒟 : 
     θ = 𝟙 _ ≫ α ≫ φ ≫ β.inv ≫ 𝟙 _ := by
   rw [Category.id_comp, Category.comp_id, ← reassoc_of% w, Iso.hom_inv_id, Category.comp_id]
 
+/-- For K-flat complexes `Q` and `M` and `a'` flat, the restriction to K-flat complexes `P` of the
+associativity isomorphism `P ⊗ᴸ_B (Q ⊗ᴸ_C M) ≅ (P ⊗ᴸ_B Q) ⊗ᴸ_C M` is the one computed through the
+tensor products of complexes. -/
 lemma whiskerLeft_derivedRestrictTensorAssocIsoLeft_hom (ha' : a'.Flat) :
     Functor.whiskerLeft (KFlatBifunctor.kFlatComplexQ (curriedTensor (ModuleCat.{u} C₁)))
         (derivedRestrictTensorAssocIsoLeft hsq ha hj ha' (DerivedCategory.Q.obj Q)
@@ -366,6 +377,8 @@ private lemma derivedRestrictTensorComp₂₃Map_diagram {𝒟₁ 𝒟₂ 𝒟 :
     CategoryTheory.Functor.map_id, Category.comp_id, ← NatTrans.comp_app, ← Functor.map_comp,
     Iso.inv_hom_id, CategoryTheory.Functor.map_id, NatTrans.id_app]
 
+/-- For isomorphisms `f : X ≅ X'` and `g : Y ≅ Y'`, the endomorphism of `P ⊗ᴸ_B (X' ⊗ᴸ_C Y')`
+induced by the inverses of `f` and `g` followed by `f` and `g` is the identity. -/
 lemma derivedRestrictTensorComp₂₃Map_inv_comp_hom (f : X ≅ X') (g : Y ≅ Y') :
     derivedRestrictTensorComp₂₃Map a j a' j' f.inv g.inv ≫
       derivedRestrictTensorComp₂₃Map a j a' j' f.hom g.hom = 𝟙 _ :=

@@ -87,6 +87,8 @@ local notation "ι₂" =>
 
 /-! ### Homomorphisms of rings -/
 
+/-- For a presentation `A → R` of `k`-algebras, the inclusion of the right factor `R → A ⊗[k] R`
+followed by `A ⊗[k] R → R ⊗[k] R` is the inclusion of the right factor `R → R ⊗[k] R`. -/
 lemma extensionTensorLeft_comp_includeRight : (extensionTensorLeft P).comp j₂ = ι₂ := by
   ext
   simp
@@ -224,6 +226,9 @@ private lemma extendExtensionModuleComplexHom_f_zero_diagram {𝒟 : Type*} [Cat
   rw [Category.assoc, reassoc_of% w]
 
 omit [Module.Projective k P.Ring] in
+/-- In degree zero the morphism of complexes `extendExtensionModuleComplexHom P` is, up to the
+identification of a module placed in degree zero with its term, the counit at the diagonal bimodule
+`R` of the adjunction between extension and restriction of scalars along `A ⊗[k] R → R ⊗[k] R`. -/
 lemma extendExtensionModuleComplexHom_f_zero :
     (extendExtensionModuleComplexHom P).f 0 = (extendScalars.{u, u, u} (extensionTensorLeft P)).map
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (extensionModule P)).hom ≫

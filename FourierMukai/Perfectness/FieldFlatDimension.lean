@@ -189,7 +189,7 @@ theorem HasFiniteFlatDimension.pull_iso {E : D B S hS X} (h : HasFiniteFlatDimen
     (e : Y ≅ X) : HasFiniteFlatDimension Y ((pull e.hom).obj E) := by
   refine ⟨derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.hom E h.1, fun A hA ↦ ?_⟩
   have hA' := RelativelyPerfect.dbqc_pull_of_isFlat e.inv (Openness.isFlatHom_of_iso e.symm) hA
-  exact dbqc_of_iso (RelativelyPerfect.pullTensorIso e.hom E _ ≪≫
+  exact dbqc_of_iso (AlgebraicSpace.pullTensorIso e.hom E _ ≪≫
       ((tensor Y).obj _).mapIso (Openness.pullPullInvIso e A))
     (RelativelyPerfect.dbqc_pull_of_isFlat e.hom (Openness.isFlatHom_of_iso e) (h.2 _ hA'))
 

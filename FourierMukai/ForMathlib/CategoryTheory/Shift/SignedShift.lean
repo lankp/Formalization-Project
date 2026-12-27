@@ -93,6 +93,8 @@ def shiftFunctorSignedCommShift (n : ℤ) : (shiftFunctor C n).CommShift ℤ whe
 
 attribute [local instance] shiftFunctorSignedCommShift
 
+/-- The isomorphism `(X⟦m⟧)⟦n⟧ ≅ (X⟦n⟧)⟦m⟧` through which the shift by `n` commutes with the shift
+by `m` is the canonical one multiplied by the sign `(-1)^(m * n)`. -/
 theorem shiftFunctorSigned_commShiftIso_hom_app (m n : ℤ) (X : C) :
     ((shiftFunctor C n).commShiftIso m).hom.app X =
       (m * n).negOnePow • (shiftFunctorComm C m n).hom.app X :=
@@ -174,6 +176,13 @@ theorem shiftFunctorCompIsoId_inv_app_comp_shift (ζ : 𝟭 C ⟶ shiftFunctor C
 /-- The shift by `n` is left adjoint to the shift by `n' = -n`. -/
 def shiftAdjunction (n n' : ℤ) (h : n + n' = 0) : shiftFunctor C n ⊣ shiftFunctor C n' :=
   (shiftEquiv' C n n' h).toAdjunction
+
+omit [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] in
+/-- The counit of the adjunction between the shifts by `n` and `n'` is the isomorphism
+`X⟦n'⟧⟦n⟧ ≅ X`. -/
+theorem shiftAdjunction_counit_app (n n' : ℤ) (h : n + n' = 0) (X : C) :
+    (shiftAdjunction C n n' h).counit.app X =
+      (shiftFunctorCompIsoId C n' n (by lia)).hom.app X := rfl
 
 /-- **The adjunction between the shifts by `n` and `-n` commutes with the shifts.** -/
 instance commShift_shiftAdjunction (n n' : ℤ) (h : n + n' = 0) :

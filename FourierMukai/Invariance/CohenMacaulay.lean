@@ -60,8 +60,8 @@ theorem isCohenMacaulay_iff_forall_connectedComponent {Y : AlgebraicSpaces B S h
   have hY := isNoetherianSpace_of_isProperHom_fieldSpace hf
   have hN := hY.2.2
   refine ⟨fun h c C j hj _ ↦ h.of_isEtale hN (isEtale_of_isOpenImmersion B S hS hj), fun h y ↦ ?_⟩
-  have hj := Openness.isOpenImmersion_openSubspaceι _ (isClopen_componentSet hY y).2
-  have hc := Openness.range_ptsMap_openSubspaceι _ (isClopen_componentSet hY y).2
+  have hj := Openness.isOpenImmersion_openPointsSubspaceHom _ (isClopen_componentSet hY y).2
+  have hc := Openness.range_ptsMap_openPointsSubspaceHom _ (isClopen_componentSet hY y).2
   obtain ⟨x, hx⟩ : y ∈ Set.range (ptsMap (AlgebraicSpace.componentι hY y)) := hc ▸ rfl
   exact hx ▸ (isCohenMacaulayAt_ptsMap_iff_of_isEtale hN (isEtale_of_isOpenImmersion B S hS hj) x).2
     (h _ _ hj hc x)
@@ -133,12 +133,12 @@ theorem isCohenMacaulay_iff_of_isEquivalenceOn (hf₁ : IsProperHom f₁) (hf₂
     isCohenMacaulay_iff_forall_connectedComponent hf₂]
   refine ⟨fun H c D' j₂ hj₂ h₂ ↦ ?_, fun H c C j₁ hj₁ h₁ ↦ ?_⟩
   · have ho := (isClopen_componentSet hY₁ (e.symm c)).2
-    have hj₁ := Openness.isOpenImmersion_openSubspaceι _ ho
-    have h₁ := Openness.range_ptsMap_openSubspaceι _ ho
+    have hj₁ := Openness.isOpenImmersion_openPointsSubspaceHom _ ho
+    have h₁ := Openness.range_ptsMap_openPointsSubspaceHom _ ho
     exact (key _ _ j₂ hj₁ hj₂ h₁ (by rw [h₂, e.apply_symm_apply])).1 (H _ _ hj₁ h₁)
   · have ho := (isClopen_componentSet hY₂ (e c)).2
-    have hj₂ := Openness.isOpenImmersion_openSubspaceι _ ho
-    have h₂ := Openness.range_ptsMap_openSubspaceι _ ho
+    have hj₂ := Openness.isOpenImmersion_openPointsSubspaceHom _ ho
+    have h₂ := Openness.range_ptsMap_openPointsSubspaceHom _ ho
     exact (key _ j₁ _ hj₁ hj₂ h₁ h₂).2 (H _ _ hj₂ h₂)
 
 end FourierMukai.Invariance

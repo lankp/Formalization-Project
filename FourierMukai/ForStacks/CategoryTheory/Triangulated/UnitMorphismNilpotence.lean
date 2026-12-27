@@ -59,10 +59,13 @@ variable {C : Type*} [Category* C] [MonoidalCategory C] {M : C} (h : M ⟶ 𝟙_
 def unitPowMap (n : ℕ) : tensorPow M n ⟶ 𝟙_ C :=
   tensorPowMap h n ≫ (tensorPowUnitIso n).hom
 
+/-- The tensor power $h^{\otimes 0}$ of a morphism `h : M ⟶ 𝟙` is the identity of the unit. -/
 @[simp]
 theorem unitPowMap_zero : unitPowMap h 0 = 𝟙 _ :=
   Category.comp_id _
 
+/-- The tensor power $h^{\otimes (n+1)}$ of a morphism `h : M ⟶ 𝟙` is $M^{\otimes n} \otimes h$
+followed by $h^{\otimes n}$. -/
 theorem unitPowMap_succ (n : ℕ) :
     unitPowMap h (n + 1) = tensorPow M n ◁ h ≫ (ρ_ _).hom ≫ unitPowMap h n := by
   have : unitPowMap h (n + 1) = (tensorPowMap h n ⊗ₘ h) ≫ (ρ_ _).hom ≫ (tensorPowUnitIso n).hom :=
@@ -162,6 +165,7 @@ variable (e : Q.obj (ModuleCat.of R R) ≅ 𝟙_ T)
 def unitAction (N : ModuleCat.{u} R) : Q.obj (ModuleCat.of R R) ⊗ Q.obj N ⟶ Q.obj N :=
   e.hom ▷ _ ≫ (λ_ _).hom
 
+/-- The action $Q(R) \otimes Q(N) \to Q(N)$ is natural in the module `N`. -/
 @[reassoc]
 theorem unitAction_naturality {N N' : ModuleCat.{u} R} (f : N ⟶ N') :
     _ ◁ Q.map f ≫ unitAction e N' = unitAction e N ≫ Q.map f := by
@@ -212,10 +216,14 @@ theorem mem_powAnnihilator {n : ℕ} {J : Ideal R} {r : R} : r ∈ powAnnihilato
     (unitPowMap h n ≫ e.inv) ≫ Q.map (r • ModuleCat.ofHom J.mkQ) = 0 :=
   Iff.rfl
 
+/-- An element `r` of `R` lies in the annihilator of $h^{\otimes n}$ modulo `J` if and only if the
+composite $M^{\otimes n} \to 𝟙 \cong Q(R) \to Q(R) \to Q(R/J)$ is zero, where the map
+$Q(R) \to Q(R)$ is induced by the multiplication by `r`. -/
 theorem mem_powAnnihilator_iff {n : ℕ} {J : Ideal R} {r : R} : r ∈ powAnnihilator e h n J ↔
     (unitPowMap h n ≫ e.inv) ≫ Q.map (r • 𝟙 _) ≫ Q.map (ModuleCat.ofHom J.mkQ) = 0 := by
   rw [← Q.map_comp, Linear.smul_comp, Category.id_comp, mem_powAnnihilator]
 
+/-- The ideal `J` is contained in the annihilator of $h^{\otimes n}$ modulo `J`. -/
 theorem le_powAnnihilator (n : ℕ) (J : Ideal R) : J ≤ powAnnihilator e h n J := fun r hr ↦ by
   have : r • ModuleCat.ofHom J.mkQ = 0 := by
     ext
@@ -225,6 +233,7 @@ theorem le_powAnnihilator (n : ℕ) (J : Ideal R) : J ≤ powAnnihilator e h n J
     exact this
   rw [mem_powAnnihilator, this, Q.map_zero, comp_zero]
 
+/-- The annihilator of $h^{\otimes n}$ modulo `J` is contained in that of $h^{\otimes (n+1)}$. -/
 theorem powAnnihilator_le_succ (n : ℕ) (J : Ideal R) :
     powAnnihilator e h n J ≤ powAnnihilator e h (n + 1) J := fun r hr ↦ by
   rw [mem_powAnnihilator] at hr ⊢

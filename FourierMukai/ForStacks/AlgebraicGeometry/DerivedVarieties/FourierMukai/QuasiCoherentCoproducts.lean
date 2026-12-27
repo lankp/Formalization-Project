@@ -45,11 +45,15 @@ namespace AlgebraicGeometry
 
 variable {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
 
+/-- For `f : X ⟶ S` and `g : Y ⟶ S`, the first step `Lpr₁^* : D(𝒪_X) ⥤ D(𝒪_{X ×_S Y})` of a
+Fourier–Mukai functor commutes with direct sums. -/
 theorem preservesColimitsOfShape_fourierMukaiPullback (J : Type u) :
     PreservesColimitsOfShape (Discrete J) (fourierMukaiPullback f g) :=
   (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
     (pullback.fst f g).toLRSHom.toShHom).leftAdjoint_preservesColimits.preservesColimitsOfShape
 
+/-- The second step `- ⊗ᴸ K` of the Fourier–Mukai functor with kernel `K` on `X ×_S Y` commutes with
+direct sums. -/
 theorem preservesColimitsOfShape_fourierMukaiTensor
     (K : DerivedCategory (pullback f g).Modules) (J : Type u) :
     PreservesColimitsOfShape (Discrete J) (fourierMukaiTensor f g K) :=

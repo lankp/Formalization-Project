@@ -138,6 +138,7 @@ theorem exists_etale_chart_pullback {X : AlgebraicSpaces B S hS} {U V W : BigFpp
     (f : X ⟶ yonedaSpace B S hS W) (κ : V ⟶ W) (a : yoneda.obj U ⟶ X.1)
     (het : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a) (φ : U ⟶ W) (hφ : a ≫ f.hom = yoneda.map φ) :
+    haveI := hasPullbacks_bigFppfOver B S hS
     ∃ c : yoneda.obj (pullback φ κ) ⟶ (pullback f
         (ObjectProperty.homMk (yoneda.map κ) : yonedaSpace B S hS V ⟶ yonedaSpace B S hS W)).1,
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})

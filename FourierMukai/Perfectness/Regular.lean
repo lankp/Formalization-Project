@@ -135,7 +135,7 @@ theorem dbCoh_le_perf_of_isRegularSpace {X : AlgebraicSpaces B S hS}
     isRegularRing_of_isRegularSpace hreg T c ((isEtale_iff_presheaf_of_yoneda B S hS c).1 het)
   have hs : IsSurjective B S hS (representedChartToSpace X U).hom :=
     (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj
-  exact perf_of_perf_pull_of_isEtale_of_isSurjective _
+  exact perf_of_perf_pull_of_etale_surjective _
     (isEtale_representedChartToSpace X U) hs E
     (perf_pull_of_isPerfect_chartSections U hE.1.2 (isPerfect_chartSections U hE))
 

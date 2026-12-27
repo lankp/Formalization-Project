@@ -47,6 +47,8 @@ def unitQ : G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ Q ⟶ Q ⋙ RG :=
         Functor.whiskerLeft (HomotopyCategory.quotient B₁ (ComplexShape.up ℤ)) α ≫
           (Functor.associator _ _ _).inv ≫ Functor.whiskerRight (quotientCompQhIso B₁).hom RG
 
+/-- If `α` is an isomorphism at a complex `K`, seen in the homotopy category, then the morphism
+`G(K) ⟶ RG(K)` is an isomorphism. -/
 lemma isIso_unitQ_app (K : CochainComplex B₁ ℤ)
     [IsIso (α.app ((HomotopyCategory.quotient B₁ (ComplexShape.up ℤ)).obj K))] :
     IsIso ((unitQ α).app K) := by
@@ -93,6 +95,8 @@ variable (hα : ∀ K : CochainComplex A₁ ℤ,
     ((S₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))))
 
 include hα in
+/-- If `α` is invertible at the complexes `S₁(K)`, the morphism `S₂(H(K)) ⟶ RG(S₁(K))`, natural in
+the complex `K`, is an isomorphism. -/
 lemma isIso_rightDerivedSquareQ : IsIso (rightDerivedSquareQ α i) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro K

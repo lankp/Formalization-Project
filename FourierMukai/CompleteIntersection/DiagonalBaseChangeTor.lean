@@ -88,12 +88,16 @@ instance instProjectiveRestrictScalarsIncludeLeft (A T : Type u) [CommRing A] [C
 def extensionModuleEquiv : extensionModule P ≃+ R :=
   diagonalModuleEquiv k R
 
+/-- An element of `A ⊗[k] R` acts on the module `R` as the multiplication by its image under
+`A ⊗[k] R → R ⊗[k] R → R`. -/
 lemma extensionModuleEquiv_smul (x : P.Ring ⊗[k] R) (m : extensionModule P) :
     extensionModuleEquiv P (x • m) =
       Algebra.TensorProduct.lmul' k (S := R) (extensionTensorLeft P x) *
         extensionModuleEquiv P m :=
   rfl
 
+/-- The action of `A` on the `A ⊗[k] R`-module `R` through the left factor is the action of `A` on
+the algebra `R`. -/
 lemma extensionModuleEquiv_includeLeft_smul (a : P.Ring) (m : extensionModule P) :
     extensionModuleEquiv P
         ((Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) a • m) =
@@ -175,6 +179,8 @@ def diagonalBaseChangeBarComplex : ChainComplex (ModuleCat.{u} (R ⊗[k] R)) ℕ
       (B := P.Ring)).toRingHom (diagonalModule k P.Ring))
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
+/-- The differentials of the tensored bar complex are the extensions of scalars to `R ⊗[k] R` of
+those of the two-sided bar resolution of `A`. -/
 lemma diagonalBaseChangeBarComplex_d (i j : ℕ) :
     (diagonalBaseChangeBarComplex P).d i j =
       (extendScalars.{u, u, u} (extensionTensorMap P)).map
@@ -212,6 +218,10 @@ def diagonalBaseChangeHomologyIsoBarComplex (n : ℕ) :
     HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingDownNat (embeddingDownNat_f n)
 
 omit [Module.Projective k R] in
+/-- For a presentation `A → R` with `A` projective over `k`, the isomorphism from the cohomology of
+`R ⊗ᴸ_A R` in degree `-n` to the homology of the tensored bar complex in degree `n` is induced by
+the isomorphism of the object with this complex, regarded as a cochain complex in nonpositive
+degrees. -/
 lemma diagonalBaseChangeHomologyIsoBarComplex_hom (n : ℕ) :
     (diagonalBaseChangeHomologyIsoBarComplex P n).hom =
       (DerivedCategory.homologyFunctor _ (-(n : ℤ))).map (diagonalBaseChangeIsoBarComplex P).hom ≫
@@ -245,6 +255,10 @@ def diagonalBaseChangeHomologyZeroIso :
     asIso (extendScalarsDiagonalModuleHom P)
 
 omit [Module.Projective k R] in
+/-- For a presentation `A → R` with `A` projective over `k`, the isomorphism from `H⁰` of `R ⊗ᴸ_A R`
+to the diagonal bimodule `R` is the identification with the homology of the tensored bar complex in
+degree zero, followed by the map induced by the augmentation and by the homomorphism from the
+extension of scalars of the diagonal bimodule `A` to `R`. -/
 lemma diagonalBaseChangeHomologyZeroIso_hom :
     (diagonalBaseChangeHomologyZeroIso P).hom =
       (diagonalBaseChangeHomologyIsoBarComplex P 0).hom ≫

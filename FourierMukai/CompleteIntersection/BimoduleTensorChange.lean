@@ -49,6 +49,8 @@ variable {k S R : Type u} [CommRing k] [CommRing S] [CommRing R] [Algebra k S] [
   [Algebra S R] [IsScalarTower k S R]
 
 variable (k S R) in
+/-- For a homomorphism `S → R` of `k`-algebras, the homomorphisms from `S` to `R ⊗[k] R` through the
+left factor of `S ⊗[k] S` and through the left factor `R` agree. -/
 lemma tensorMap_comp_includeLeft :
     (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k S R)
         (IsScalarTower.toAlgHom k S R)).toRingHom.comp
@@ -59,6 +61,8 @@ lemma tensorMap_comp_includeLeft :
   simp
 
 variable (k S R) in
+/-- For a homomorphism `S → R` of `k`-algebras, the homomorphisms from `S` to `R ⊗[k] R` through the
+right factor of `S ⊗[k] S` and through the right factor `R` agree. -/
 lemma tensorMap_comp_includeRight :
     (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k S R)
         (IsScalarTower.toAlgHom k S R)).toRingHom.comp
@@ -89,6 +93,8 @@ instance (M : CochainComplex (ModuleCat.{u} S) ℤ) :
   instCommShiftRestrictTensorChangeNatIsoHom (tensorMap_comp_includeLeft k S R)
     (tensorMap_comp_includeRight k S R) M
 
+/-- The isomorphism `bimoduleTensorComplexChangeIso M` at a complex `K` of `R ⊗[k] R`-modules is the
+isomorphism `restrictTensorChangeIso` for the inclusions of the two factors. -/
 lemma bimoduleTensorComplexChangeIso_hom_app (M : CochainComplex (ModuleCat.{u} S) ℤ)
     (K : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ) :
     (bimoduleTensorComplexChangeIso M).hom.app K =

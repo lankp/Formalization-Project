@@ -13,8 +13,8 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 -/
 
 -- The recollement of an open subspace (`FourierMukaiExamples/Recollement/OpenImmersion.lean`)
-#print axioms FourierMukai.Examples.exists_recollement_openSubspace
-#print axioms FourierMukai.Examples.hasGluingSetupModel_openSubspace
+#print axioms FourierMukai.Examples.exists_recollement_openPointsSubspace
+#print axioms FourierMukai.Examples.hasGluingSetupModel_openPointsSubspace
 #print axioms FourierMukai.Examples.exists_isOpen_nonempty_compl_nonempty_specInt
 #print axioms FourierMukai.Examples.isNoetherianSpace_specInt
 -- Kernels of equivalences (`FourierMukaiExamples/Kernels/Equivalence.lean`)
@@ -122,7 +122,7 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 -- Kernels after extensions of the base field (`FourierMukaiExamples/Kernels/FieldExtension.lean`)
 #print axioms FourierMukai.Examples.extensionTransformSg_projectiveSpaceObject
 -- The arithmetic conic (`FourierMukaiExamples/Kernels/ArithmeticConic.lean`)
-#print axioms FourierMukai.Examples.ArithmeticConic.equivalenceLocus_baseChange_openSubspace
+#print axioms FourierMukai.Examples.ArithmeticConic.equivalenceLocus_baseChange_openPointsSubspace
 #print axioms FourierMukai.Examples.ArithmeticConic.isRegularSpace_and_exists_not_isZero_dsg
 -- Two thickenings of a point (`FourierMukaiExamples/Schemes/SquareZero.lean`)
 #print axioms FourierMukai.Examples.hasPolynomialExtGrowth_dualNumber
@@ -220,7 +220,7 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 -- `FourierMukaiExamples/Openness/Locus.lean`
 #print axioms FourierMukai.Examples.isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd_nonVacuity
 #print axioms FourierMukai.Examples.perfectFibreLocus_of_isZero
-#print axioms FourierMukai.Examples.nonVacuity_openSubspace
+#print axioms FourierMukai.Examples.nonVacuity_openPointsSubspace
 -- `FourierMukaiExamples/Perfectness/Locality.lean`
 #print axioms FourierMukai.Examples.nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull
 #print axioms FourierMukai.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull

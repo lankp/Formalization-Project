@@ -13,47 +13,30 @@ public import FourierMukai.Perfectness.Locality.Representatives
 public import FourierMukai.RelativelyPerfect.Bounded
 
 /-!
-# Locality of perfectness over algebraic spaces: GL26 Lemmas 3.5, 3.7, 3.8
+# Descent of perfectness along flat surjective morphisms
 
-Guisado Villalgordo–Lank (GL26), §3.  **Lemma 3.5** (`lem:perf_pullback_characterize`; its second
-claim is `perf_of_perf_pull_of_etale_surjective`), **Lemma 3.7**
-(`lem:pseudocoherence_affine_faithfully_flat_cover`, pseudo-coherence; its second claim is
-`isPseudoCoherent_of_pull_of_flat_surjective`) and **Lemma 3.8**
-(`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`).
-
-**Proposition 3.12**, (5) ⇒ (1) (`perf_of_fibreBoundedSome`, by Lemma 3.8) and
-the **last claim** (`perf_of_perf_pull_of_flat_surjective`): for `f` flat and surjective between
-Noetherian algebraic spaces, `Lf^*E` perfect implies `E` perfect.  As in GL26, it is proved by
-Lemmas 3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1).
+**Proposition 3.12** of [GL26] (`prop:perfectness`), (5) ⇒ (1) and the last claim: for `f` flat and
+surjective between Noetherian algebraic spaces, `Lf^*E` perfect implies `E` perfect.  As in [GL26],
+it is proved by Lemmas 3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1), which follows from Lemma 3.8.
 
 ## Main results
 
-* `perf_of_perf_pull_of_etale_surjective`: Lemma 3.5, second claim.
-* `perf_pull`: Lemma 3.7, first claim, for perfectness (`Lf^*` preserves perfectness); the
-  claim for pseudo-coherence is `Perfectness.isPseudoCoherent_pull`.
-* `isPseudoCoherent_of_pull_of_flat_surjective`: Lemma 3.7, second claim.
 * `perf_of_fibreBoundedSome`: Proposition 3.12, (5) ⇒ (1).
 * `perf_of_perf_pull_of_flat_surjective`: Proposition 3.12, last claim.
 
 ## Implementation notes
 
-The other statements of Lemmas 3.5, 3.7 and 3.8 are in `Etale.lean`
-(`perf_iff_exists_isEtalePresentation_perf_pull`, `perf_iff_forall_isEtalePresentation_perf_pull`),
-`Descent.lean` (`isPseudoCoherent_iff_isPseudoCoherent_pull`) and `Representatives.lean`
-(`exists_dbCoh_pull_iff_forall_dbCoh_pull`).
-
-Non-vacuity: `FourierMukai.Examples.nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull`,
-`FourierMukai.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`.
+Lemmas 3.5, 3.7 and 3.8 of [GL26] are in `Etale.lean`, `Descent.lean` and `Representatives.lean`.
 
 ## References
 
-* GL26: Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
-  arXiv:2609.01298, §3 (Lemmas 3.5, 3.7, 3.8, Proposition 3.12; Lemma 2.15).
-* Stacks Project, Tags 03MQ, 04LX, 08G5, 08H4, 08JL, 0DL1.
+* [GL26] Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
+  arXiv:2609.01298, Proposition 3.12.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 073B.
 
 ## Tags
 
-perfect complex, pseudo-coherent, étale local, fpqc descent, algebraic spaces
+perfect complex, pseudo-coherent, flat descent, algebraic spaces
 -/
 
 public noncomputable section
@@ -72,53 +55,6 @@ attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### Lemma 3.5 -/
-
-/-- **Lemma 3.5** (`lem:perf_pullback_characterize`), second claim ("Moreover"): for any algebraic
-space `X`, any étale surjective morphism `s : U ⟶ X` and any `E ∈ D(X)`, if `Ls^*E` is perfect then
-`E` is perfect.  The proof uses AxiomMath's `isPerfect_of_isEtaleCovering` (Stacks 08G5, 04LX).
-
-Source statement: Moreover, for any algebraic space $X$, any \'{e}tale surjective morphism $s\colon
-U \to X$ of algebraic spaces and any $E\in D(X)$, if $\mathbf{L}s^\ast E$ is perfect in $D(U)$, then
-$E$ is perfect. -/
-@[paper GL26 "lem:perf_pullback_characterize" "(second claim)"]
-theorem perf_of_perf_pull_of_etale_surjective {U X : AlgebraicSpaces B S hS} (s : U ⟶ X)
-    (hs : IsEtale B S hS s.hom) (hsurj : IsSurjective B S hS s.hom) (E : D B S hS X)
-    (h : AlgebraicSpace.Perf U ((pull s).obj E)) : AlgebraicSpace.Perf X E :=
-  perf_of_perf_pull_of_isEtale_of_isSurjective s hs
-    hsurj E h
-
-/-! ### Lemma 3.7 -/
-
-/-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), first claim, perfectness:
-for every morphism `f : Y ⟶ X` of algebraic spaces and every perfect `E ∈ D(X)`, `Lf^*E` is perfect
-(Stacks 08H6, `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`).
-
-The source statement is quoted at `isPseudoCoherent_pull`. -/
-@[paper GL26 "lem:pseudocoherence_affine_faithfully_flat_cover" "(first claim, perfectness)"]
-theorem perf_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X}
-    (hE : AlgebraicSpace.Perf X E) : AlgebraicSpace.Perf Y ((pull f).obj E) :=
-  AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f E hE
-
-/-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim: for
-`f : Y ⟶ X` flat, surjective and quasi-compact and `E ∈ D_qc(X)`, if `Lf^*E` is pseudo-coherent then
-so is `E` (`Perfectness.isPseudoCoherent_of_isPseudoCoherent_pull`, by Stacks 0DL1 and
-03MQ).
-
-Source statement: Let $f\colon Y \to X$ be a morphism of algebraic spaces and $E\in D(X)$. [...]
-Additionally, if $E\in D_{\operatorname{qc}}(X)$ and $f$ is flat, surjective and quasi-compact, then
-$E$ is pseudocoherent whenever $\mathbf{L}f^\ast E$ is pseudocoherent. -/
-@[paper GL26 "lem:pseudocoherence_affine_faithfully_flat_cover" "(second claim)"]
-theorem isPseudoCoherent_of_pull_of_flat_surjective {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (hqc : IsQuasiCompact B S hS f.hom)
-    (E : D B S hS X) (hE : AlgebraicSpace.Dqc X E)
-    (h : AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E)) :
-    AlgebraicSpace.IsPseudoCoherent X E :=
-  isPseudoCoherent_of_isPseudoCoherent_pull
-    f hf hs hqc E hE h
-
-/-! ### Proposition 3.12, (5) ⇒ (1), and its last claim -/
 
 /-- **Proposition 3.12, (5) ⇒ (1)** (`prop:perfectness4_some` ⇒ `prop:perfectness1`): for `X`
 quasi-compact and `E ∈ D^b_qc(X)` pseudo-coherent, if every point of `X` has a representative `i`

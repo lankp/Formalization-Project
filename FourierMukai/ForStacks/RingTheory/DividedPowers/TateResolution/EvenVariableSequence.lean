@@ -90,6 +90,7 @@ noncomputable def lower : EvenVariableAlgebra A →ₗ[R] EvenVariableAlgebra A 
     ext i
     simp [Finsupp.comapDomain_apply]
 
+/-- The coefficient of $x^{(i)}$ in $\sum a_ix^{(i-1)}$ is $a_{i+1}$. -/
 @[simp]
 theorem coeff_lower (x : EvenVariableAlgebra A) (i : ℕ) :
     (lower (R := R) x).coeff i = x.coeff (i + 1) :=
@@ -105,26 +106,33 @@ noncomputable def raise : EvenVariableAlgebra A →ₗ[R] EvenVariableAlgebra A 
     ext i
     simp [Finsupp.mapDomain_smul]
 
+/-- The coefficient of $x^{(i+1)}$ in $\sum a_ix^{(i+1)}$ is $a_i$. -/
 @[simp]
 theorem coeff_raise_succ (x : EvenVariableAlgebra A) (i : ℕ) :
     (raise (R := R) x).coeff (i + 1) = x.coeff i :=
   Finsupp.mapDomain_apply_of_injective (add_left_injective 1) _ _
 
+/-- The constant coefficient of $\sum a_ix^{(i+1)}$ is zero. -/
 @[simp]
 theorem coeff_raise_zero (x : EvenVariableAlgebra A) : (raise (R := R) x).coeff 0 = 0 :=
   Finsupp.mapDomain_of_notMem_range _ _ (by simp)
 
+/-- The map $\sum a_ix^{(i)}\mapsto\sum a_ix^{(i-1)}$ is a left inverse of
+$\sum a_ix^{(i)}\mapsto\sum a_ix^{(i+1)}$. -/
 @[simp]
 theorem lower_raise (x : EvenVariableAlgebra A) : lower (R := R) (raise (R := R) x) = x := by
   ext i
   simp
 
+/-- The map $\sum a_ix^{(i)}\mapsto\sum a_ix^{(i-1)}$ is zero on `A`. -/
 theorem lower_coeffEmbedding (a : A) : lower (R := R) (coeffEmbedding a) = 0 := by
   ext i
   simp
 
 variable (𝒜 : ℕ → Submodule R A)
 
+/-- For `x` of degree `K`, the map $\sum a_ix^{(i)}\mapsto\sum a_ix^{(i-1)}$ sends elements of
+degree $n+K$ to elements of degree `n`. -/
 theorem lower_mem_grade {K n : ℕ} {x : EvenVariableAlgebra A} (hx : x ∈ grade 𝒜 K (n + K)) :
     lower (R := R) x ∈ grade 𝒜 K n := by
   intro i
@@ -138,6 +146,8 @@ theorem lower_mem_grade {K n : ℕ} {x : EvenVariableAlgebra A} (hx : x ∈ grad
   · rw [ite_eq_right (by lia : ¬ t + K ≤ n + K)] at h
     rwa [ite_eq_right ht]
 
+/-- For `x` of degree `K`, the map $\sum a_ix^{(i)}\mapsto\sum a_ix^{(i+1)}$ sends elements of
+degree `n` to elements of degree $n+K$. -/
 theorem raise_mem_grade {K n : ℕ} {x : EvenVariableAlgebra A} (hx : x ∈ grade 𝒜 K n) :
     raise (R := R) x ∈ grade 𝒜 K (n + K) := by
   intro i

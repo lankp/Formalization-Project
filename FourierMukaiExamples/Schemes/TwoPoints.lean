@@ -75,7 +75,7 @@ theorem isEmpty_pull_partObj_iso (hV : IsClopen V) (s : X ⟶ X) (p : Pts X) (hp
   obtain ⟨i⟩ := nonempty_pull_partObj_iso hV x hp
   have h₀ : IsZero ((pull (x.hom ≫ s)).obj (partObj hV.isOpen)) := by
     refine isZero_smallEtaleDerivedModulePullback_of_disjoint (x.hom ≫ s) V _
-      (cohomologySupportedOn_push_openSubspaceι hV _) (Set.disjoint_left.2 ?_)
+      (cohomologySupportedOn_push_openPointsSubspaceHom hV _) (Set.disjoint_left.2 ?_)
     rintro _ ⟨q, rfl⟩ h
     refine hs ?_
     rw [← BaseChange.ptsMap_hom_eq x q]

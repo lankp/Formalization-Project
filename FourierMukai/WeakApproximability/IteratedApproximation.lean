@@ -40,6 +40,10 @@ the conjunction of envelope membership and aisle membership.
   of `T^{≤n}`, by shifting.
 * `FourierMukai.WeakApproximability.exists_distTriang_envelope_le_neg_one_of_le`: Remark 5.1, the
   stage on `D_U` of the proof of Theorem 1.1: Lemma 3.4 with `m = A + 2`, shifted back.
+
+## References
+
+* [LP26, Lemma 3.4, Remark 5.1]
 -/
 
 public section

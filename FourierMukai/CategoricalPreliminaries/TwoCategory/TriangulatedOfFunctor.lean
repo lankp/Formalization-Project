@@ -48,6 +48,7 @@ def homOf (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] :
 
 variable {F F' : C ⥤ D} [F.CommShift ℤ] [F.IsTriangulated] [F'.CommShift ℤ] [F'.IsTriangulated]
 
+/-- The functor underlying the 1-morphism of `Triang` given by a triangulated functor `F` is `F`. -/
 @[simp]
 theorem homOf_F : (homOf F).F = F :=
   rfl
@@ -57,6 +58,8 @@ def hom₂Of (α : F ⟶ F') [NatTrans.CommShift α ℤ] : homOf F ⟶ homOf F' 
   { τ := α
     commShift := inferInstanceAs (NatTrans.CommShift α ℤ) }
 
+/-- The natural transformation underlying the 2-morphism of `Triang` given by a transformation `α`
+that commutes with the shifts is `α`. -/
 @[simp]
 theorem hom₂Of_τ (α : F ⟶ F') [NatTrans.CommShift α ℤ] : (hom₂Of α).τ = α :=
   rfl
@@ -68,10 +71,14 @@ def isoOf (e : F ≅ F') [NatTrans.CommShift e.hom ℤ] : homOf F ≅ homOf F' w
   hom_inv_id := Hom₂.ext e.hom_inv_id
   inv_hom_id := Hom₂.ext e.inv_hom_id
 
+/-- The natural transformation underlying the isomorphism of `Triang` given by an isomorphism `e` of
+triangulated functors that commutes with the shifts is `e`. -/
 @[simp]
 theorem isoOf_hom_τ (e : F ≅ F') [NatTrans.CommShift e.hom ℤ] : (isoOf e).hom.τ = e.hom :=
   rfl
 
+/-- The natural transformation underlying the inverse of the isomorphism of `Triang` given by an
+isomorphism `e` of triangulated functors that commutes with the shifts is the inverse of `e`. -/
 @[simp]
 theorem isoOf_inv_τ (e : F ≅ F') [NatTrans.CommShift e.hom ℤ] : (isoOf e).inv.τ = e.inv :=
   rfl
@@ -93,6 +100,8 @@ def adjunctionOf {G : D ⥤ C} [G.CommShift ℤ] [G.IsTriangulated] (adj : F ⊣
     ext c
     simp [Bicategory.rightZigzag, bicategoricalComp]
 
+/-- The unit of the adjunction in `Triang` given by an adjunction of triangulated functors that
+commutes with the shifts is the unit of that adjunction. -/
 @[simp]
 theorem adjunctionOf_unit_τ {G : D ⥤ C} [G.CommShift ℤ] [G.IsTriangulated] (adj : F ⊣ G)
     [adj.CommShift ℤ] : (adjunctionOf adj).unit.τ = adj.unit :=

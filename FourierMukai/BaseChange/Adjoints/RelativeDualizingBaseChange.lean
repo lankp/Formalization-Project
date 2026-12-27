@@ -108,11 +108,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 isomorphism of Stacks 07A4. -/
 theorem pullMonoidal_μ {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (K L : D B S hS X) :
     letI := monoidalD X; letI := monoidalD X'; letI := pullMonoidal g
-    μ (pull g) K L = (Reflexivity.pullTensor g K L).inv := by
+    μ (pull g) K L = (AlgebraicSpace.pullTensorIso g K L).inv := by
   let := monoidalD X; let := monoidalD X'; let := pullMonoidal g
   have h := Monoidal.μ_δ (pull g) K L
-  rw [pullMonoidal_δ, ← pullTensor_hom] at h
-  exact (Iso.comp_hom_eq_id (Reflexivity.pullTensor g K L)).1 h
+  rw [pullMonoidal_δ, ← pullTensorIso_hom] at h
+  exact (Iso.comp_hom_eq_id (AlgebraicSpace.pullTensorIso g K L)).1 h
 
 /-- **The pullback–Hom morphism of GL26 Lemma 2.16 (Stacks 08JF) is adjoint to the pullback of the
 evaluation**: under `- ⊗ Lg^*E ⊣ 𝐑𝓗om(Lg^*E, -)` on `D_qc(X')`, `qcHomPullbackMap` is adjoint to
@@ -143,12 +143,12 @@ theorem homEquiv_symm_qcHomPullbackMap {X X' : AlgebraicSpaces B S hS} (g : X' �
     qcHomPullbackMap_comp_counit g adjX adjX' E G
   have h₁ : ((tensor X').map ((pull g).map ε ≫ sheafHomPullbackMap g E.obj G.obj)).app
       ((pull g).obj E.obj) ≫ evalMap ((pull g).obj E.obj) ((pull g).obj G.obj) =
-      (Reflexivity.pullTensor g ((qcHom adjX E).obj G).obj E.obj).inv ≫
+      (AlgebraicSpace.pullTensorIso g ((qcHom adjX E).obj G).obj E.obj).inv ≫
         (pull g).map (((tensor X).map ε).app E.obj ≫ evalMap E.obj G.obj) := by
     rw [← homEquiv_symm_eq, ← homEquiv_symm_eq, ← transpose_eq_homEquiv_symm,
       ← transpose_eq_homEquiv_symm, transpose_pull_map_comp]
   have h₃ : (μ (pullQc g) ((qcHom adjX E).obj G) E).hom =
-      (Reflexivity.pullTensor g ((qcHom adjX E).obj G).obj E.obj).inv :=
+      (AlgebraicSpace.pullTensorIso g ((qcHom adjX E).obj G).obj E.obj).inv :=
     pullMonoidal_μ g _ _
   apply (Dqc X').ι.map_injective
   rw [ι_map_homEquiv_symm, h₂, homEquiv_symm_eq]

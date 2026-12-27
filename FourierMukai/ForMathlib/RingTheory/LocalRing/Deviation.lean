@@ -66,6 +66,8 @@ theorem constantCoeff_poincareSeries_residueField :
     bettiNumber_eq_of_length_eq (m := 1) (length_ext_zero_residueField.trans Nat.cast_one.symm),
     Nat.cast_one]
 
+/-- The deviation $\varepsilon_0(R)$, which does not occur in the product decomposition, is zero by
+convention. -/
 @[simp]
 theorem deviation_zero : deviation R 0 = 0 := productExponent_zero _
 

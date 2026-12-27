@@ -10,6 +10,7 @@ public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackCube
 public import FourierMukai.Mates.BaseChangeMorphisms
 public import FourierMukai.Mates.EssentiallyDense
 public import FourierMukai.Mates.EssentiallyDenseAffine
+public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedHigherDirectImageQuasicoherent
 
 /-!
 # GL26 Lemma 7.20, (1) ⟹ (3)
@@ -35,8 +36,6 @@ It is `Mates.torIndep_of_isIso_theta_of_chartData`, proved here from three steps
 * `isQcqs_pullback`: The fibre product in `AlgebraicSpaces` of two morphisms of `Sp` is
   quasi-compact and quasi-separated (Stacks 073B).
 * `isQcqs_representedSpace`: An affine object of the site represents an object of `Sp`.
-* `isSeparated_of_isPullback`: A base change of a separated morphism of algebraic spaces is
-  separated (Stacks 03KL (1)).
 * `exists_chart`: An affine étale surjective chart of an object of `Sp` (Stacks 03H0), as a morphism
   of `Sp`.
 * `exists_yoneda_map`: A morphism of `Sp` between represented spaces comes from a morphism of the
@@ -105,6 +104,8 @@ theorem isQcqs_pullback {Y₁ Y₂ T : Sp B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y�
 def spPullback {Y₁ Y₂ T : Sp B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T) : Sp B S hS :=
   ⟨pullback f₁.hom f₂.hom, isQcqs_pullback f₁ f₂⟩
 
+/-- The algebraic space underlying the fibre product in the category `Sp` of quasi-compact
+quasi-separated algebraic spaces is the fibre product of the underlying algebraic spaces. -/
 lemma spPullback_obj {Y₁ Y₂ T : Sp B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T) :
     (spPullback f₁ f₂).obj = pullback f₁.hom f₂.hom :=
   rfl
@@ -115,21 +116,6 @@ theorem isQcqs_representedSpace (T₀ : BigFppfOver B S hS)
     IsQcqs (Space.representedSpace T₀) :=
   have h := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   ⟨h.1, h.2.1⟩
-
-/-- A base change of a separated morphism of algebraic spaces is separated (Stacks 03KL (1)):
-for `sq : P = X ×_Z Y` with `f : X ⟶ Z` separated, the projection `b : P ⟶ Y` is separated
-(AxiomMath's `isSeparated_pullback`). -/
-theorem isSeparated_of_isPullback {P X Y Z : AlgebraicSpaces B S hS}
-    {a : P ⟶ X} {b : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z}
-    (sq : IsPullback a b f g) (hf : IsSeparated B S hS f.hom) :
-    IsSeparated B S hS b.hom := by
-  have sq' : IsPullback a.hom b.hom f.hom g.hom := AlgebraicSpaces.isPullback_hom _ _ _ sq
-  have hsnd := sq'.isoIsPullback_hom_snd _ _ (IsPullback.of_hasPullback f.hom g.hom)
-  rw [← hsnd]
-  exact isSeparated_comp B S hS _ _
-    (isSeparated_of_isIso B S hS
-      (sq'.isoIsPullback _ _ (IsPullback.of_hasPullback f.hom g.hom)).hom)
-    (isSeparated_pullback B S hS f.hom g.hom hf)
 
 /-- An affine étale surjective chart of an object of `Sp` (Stacks 03H0), as a morphism of `Sp`. -/
 theorem exists_chart (X : Sp B S hS) :
@@ -170,7 +156,7 @@ theorem exists_chart_baseChange {X Z : Sp B S hS} (p : X ⟶ Z) {W₀ : BigFppfO
   obtain ⟨U₀, hU₀, u, hu, hu'⟩ := exists_chart (spPullback p c)
   obtain ⟨uw, huw⟩ := exists_yoneda_map (u ≫ pW)
   exact ⟨_, s, pW, U₀, _, uw, u, sq, isEtale_of_isPullback B S hS _ _ _ _ sq.flip hc,
-    isSeparated_of_isPullback sq.flip
+    isSeparated_of_isPullback_algebraicSpaces B S hS sq.flip
       (isSeparated_of_scheme_isSeparated B S hS inferInstance c.hom.hom), hU₀, hu, hu', huw⟩
 
 /-- **The charts for Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`): every fibered

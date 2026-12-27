@@ -63,6 +63,12 @@ class.
 
 The proofs use AxiomMath's lemmas on compact objects `CategoryTheory.isCompactObject_shift` and
 `CategoryTheory.isCompactObject_biprod`.
+
+## References
+
+* [GL26, Lemma A.1]
+* [BNP23, Lemma 3.11]
+* [Nee24, Definition 2.9 and Reminder 2.11]
 -/
 
 public noncomputable section

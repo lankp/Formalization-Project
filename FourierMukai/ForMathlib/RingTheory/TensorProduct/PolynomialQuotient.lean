@@ -85,18 +85,24 @@ noncomputable def tensorQuotientToQuotient :
       exact (map_mul _ _ _).trans ((congrArg (_ * ·) h).trans (mul_zero _)))
     fun _ _ ↦ Commute.all _ _
 
+/-- The homomorphism $k[x, y]/(p(x), q(y)) \to k[t]/(p) \otimes_k k[t]/(q)$ sends the class of $x$
+to $t \otimes 1$. -/
 @[simp]
 lemma quotientToTensorQuotient_X_zero :
     quotientToTensorQuotient p q (Ideal.Quotient.mk _ (MvPolynomial.X 0)) =
       Ideal.Quotient.mk _ X ⊗ₜ[k] 1 :=
   MvPolynomial.aeval_X _ _
 
+/-- The homomorphism $k[x, y]/(p(x), q(y)) \to k[t]/(p) \otimes_k k[t]/(q)$ sends the class of $y$
+to $1 \otimes t$. -/
 @[simp]
 lemma quotientToTensorQuotient_X_one :
     quotientToTensorQuotient p q (Ideal.Quotient.mk _ (MvPolynomial.X 1)) =
       1 ⊗ₜ[k] Ideal.Quotient.mk _ X :=
   MvPolynomial.aeval_X _ _
 
+/-- The homomorphism $k[t]/(p) \otimes_k k[t]/(q) \to k[x, y]/(p(x), q(y))$ sends $t \otimes 1$ to
+the class of $x$. -/
 @[simp]
 lemma tensorQuotientToQuotient_tmul_one :
     tensorQuotientToQuotient p q (Ideal.Quotient.mk _ X ⊗ₜ[k] 1) =
@@ -104,6 +110,8 @@ lemma tensorQuotientToQuotient_tmul_one :
   (Algebra.TensorProduct.lift_tmul _ _ _ _ _).trans
     ((congrArg₂ (· * ·) (aeval_X _) (map_one _)).trans (mul_one _))
 
+/-- The homomorphism $k[t]/(p) \otimes_k k[t]/(q) \to k[x, y]/(p(x), q(y))$ sends $1 \otimes t$ to
+the class of $y$. -/
 @[simp]
 lemma tensorQuotientToQuotient_one_tmul :
     tensorQuotientToQuotient p q (1 ⊗ₜ[k] Ideal.Quotient.mk _ X) =
@@ -131,12 +139,16 @@ noncomputable def quotientTensorQuotientEquiv :
       · exact (congrArg (tensorQuotientToQuotient p q) (quotientToTensorQuotient_X_one p q)).trans
           (tensorQuotientToQuotient_one_tmul p q)))
 
+/-- The isomorphism $k[x, y]/(p(x), q(y)) \cong k[t]/(p) \otimes_k k[t]/(q)$ sends the class of $x$
+to $t \otimes 1$. -/
 @[simp]
 lemma quotientTensorQuotientEquiv_X_zero :
     quotientTensorQuotientEquiv p q (Ideal.Quotient.mk _ (MvPolynomial.X 0)) =
       Ideal.Quotient.mk _ X ⊗ₜ[k] 1 :=
   quotientToTensorQuotient_X_zero p q
 
+/-- The isomorphism $k[x, y]/(p(x), q(y)) \cong k[t]/(p) \otimes_k k[t]/(q)$ sends the class of $y$
+to $1 \otimes t$. -/
 @[simp]
 lemma quotientTensorQuotientEquiv_X_one :
     quotientTensorQuotientEquiv p q (Ideal.Quotient.mk _ (MvPolynomial.X 1)) =

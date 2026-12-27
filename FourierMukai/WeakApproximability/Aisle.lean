@@ -25,6 +25,10 @@ of `TStructure.isLE₂` to the inversely rotated triangle `D⟦-1⟧ ⟶ E ⟶ F
 
 * `FourierMukai.WeakApproximability.mem_le_zero_of_distinguished_triangle`: Lemma 3.3: an aisle is
   closed under extensions.
+
+## References
+
+* [LP26, Lemma 3.3]
 -/
 
 public section

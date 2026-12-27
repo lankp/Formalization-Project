@@ -124,6 +124,7 @@ def structureConeMor₃ : structureCone g ⟶ (structureObj Y)⟦(1 : ℤ)⟧ :=
 def structureConeTriangle : Triangle (D B S hS Y) :=
   Triangle.mk (structureUnit g) (structureConeMor₂ g) (structureConeMor₃ g)
 
+/-- The triangle `𝒪_Y ⟶ Rg_*𝒪_X ⟶ structureCone g ⟶ 𝒪_Y[1]` is distinguished. -/
 theorem structureConeTriangle_distinguished :
     structureConeTriangle g ∈ distTriang (D B S hS Y) :=
   (exists_structureCone g).choose_spec.choose_spec.choose_spec

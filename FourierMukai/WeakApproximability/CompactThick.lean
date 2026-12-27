@@ -101,6 +101,9 @@ section TriangleCompactness
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C]
   [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
+/-- For a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧` with first morphism `f`, the sequence
+$\operatorname{Hom}(Y[1], A) \to \operatorname{Hom}(X[1], A) \to \operatorname{Hom}(Z, A)$, whose
+first map is the composition with $-f[1]$, is exact. -/
 lemma exact_precomp_rotate_mor₃_mor₃ (T : Triangle C) (hT : T ∈ distTriang C)
     (A : C) : Function.Exact (Preadditive.leftComp A (-T.mor₁⟦(1 : ℤ)⟧'))
       (Preadditive.leftComp A T.mor₃) := by
@@ -115,6 +118,8 @@ lemma exact_precomp_rotate_mor₃_mor₃ (T : Triangle C) (hT : T ∈ distTriang
       comp_distTriang_mor_zero₂₃ T.rotate (rot_of_distTriang _ hT)
     rw [← Category.assoc, hzero, zero_comp]
 
+/-- For a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧`, the sequence $\operatorname{Hom}(X[1], A) \to
+\operatorname{Hom}(Z, A) \to \operatorname{Hom}(Y, A)$ is exact. -/
 lemma exact_precomp_mor₃_mor₂ (T : Triangle C) (hT : T ∈ distTriang C)
     (A : C) : Function.Exact (Preadditive.leftComp A T.mor₃)
       (Preadditive.leftComp A T.mor₂) := by
@@ -127,6 +132,8 @@ lemma exact_precomp_mor₃_mor₂ (T : Triangle C) (hT : T ∈ distTriang C)
     simp only [leftComp_apply]
     rw [← Category.assoc, comp_distTriang_mor_zero₂₃ _ hT, zero_comp]
 
+/-- For a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧`, the sequence $\operatorname{Hom}(Z, A) \to
+\operatorname{Hom}(Y, A) \to \operatorname{Hom}(X, A)$ is exact. -/
 lemma exact_precomp_mor₂_mor₁ (T : Triangle C) (hT : T ∈ distTriang C)
     (A : C) : Function.Exact (Preadditive.leftComp A T.mor₂)
       (Preadditive.leftComp A T.mor₁) := by
@@ -177,6 +184,9 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C]
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
+/-- For a retract `X` of `Y`, the map $\operatorname{Hom}(X, A) \to \operatorname{Hom}(Y, A)$ given
+by the retraction, followed by the map $\operatorname{Hom}(Y, A) \to \operatorname{Hom}(X, A)$ given
+by the inclusion, is the identity. -/
 lemma leftComp_comp_leftComp_retract {X Y : C} (r : Retract X Y) (A : C) :
     (Preadditive.leftComp A r.i).comp (Preadditive.leftComp A r.r) = AddMonoidHom.id _ := by
   ext f
@@ -185,6 +195,9 @@ lemma leftComp_comp_leftComp_retract {X Y : C} (r : Retract X Y) (A : C) :
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
+/-- For a retract `X` of `Y` and a family of objects $f_j$, the map $\bigoplus_j
+\operatorname{Hom}(X, f_j) \to \bigoplus_j \operatorname{Hom}(Y, f_j)$ given by the retraction,
+followed by the map back given by the inclusion, is the identity. -/
 lemma dfinsupp_precomp_retract {J : Type w} {X Y : C}
     (r : Retract X Y) (f : J → C) :
     (DFinsupp.mapRange.addMonoidHom (fun j ↦ Preadditive.leftComp (f j) r.i)).comp
@@ -198,6 +211,9 @@ lemma dfinsupp_precomp_retract {J : Type w} {X Y : C}
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
+/-- Let `X` be a retract of `Y` and let `c` be a cofan on a family of objects $f_j$. If the map
+$\bigoplus_j \operatorname{Hom}(Y, f_j) \to \operatorname{Hom}(Y, c)$ is bijective, then so is the
+map $\bigoplus_j \operatorname{Hom}(X, f_j) \to \operatorname{Hom}(X, c)$. -/
 lemma bijective_sumMap_of_retract {J : Type w} [DecidableEq J] {X Y : C}
     (r : Retract X Y) {f : J → C} (c : Cofan f)
     (hY : Function.Bijective (sumMap Y c)) :
@@ -235,6 +251,7 @@ lemma bijective_sumMap_of_retract {J : Type w} [DecidableEq J] {X Y : C}
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
+/-- A retract of a compact object is compact. -/
 lemma isCompactAb_of_retract {X Y : C} (r : Retract X Y)
     (hY : IsCompactAb.{w} Y) : IsCompactAb.{w} X := by
   classical
@@ -263,6 +280,7 @@ instance : (compactObjectProperty.{w} C).IsTriangulatedClosed₂ :=
 
 instance : (compactObjectProperty.{w} C).IsTriangulated where
 
+/-- Every object of the triangulated envelope of a compact object is compact. -/
 lemma isCompactAb_of_mem_triangEnvelope {G X : C} (hG : IsCompactAb.{w} G)
     (hX : (ObjectProperty.singleton G).triangEnvelope X) : IsCompactAb.{w} X := by
   have hle : (ObjectProperty.singleton G).triangEnvelope ≤ compactObjectProperty.{w} C :=

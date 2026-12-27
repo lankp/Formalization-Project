@@ -59,10 +59,6 @@ section AdjoinOne
 
 variable (B : StrictCommDGAlgebra.{u, v} Q) (q : Q)
 
-/-- A scalar has degree `0`. -/
-theorem algebraMap_mem_grade_zero : algebraMap Q B.carrier q ∈ B.grade 0 :=
-  SetLike.algebraMap_mem_graded B.grade q
-
 /-- The algebra $B\langle y \mid \partial y = q\rangle$ with an exterior variable of degree $1$
 whose differential is the scalar $q$ ([Avr98, Construction 6.1.1]). -/
 noncomputable def adjoinOne : StrictCommDGAlgebra.{u, v} Q where
@@ -73,7 +69,7 @@ noncomputable def adjoinOne : StrictCommDGAlgebra.{u, v} Q where
     inferInstance
   differential := oddExtensionDifferential B.grade B.differential 1 (algebraMap Q B.carrier q)
   dga := isDifferentialGradedAlgebra_adjoinOne B.grade B.differential
-    (B.algebraMap_mem_grade_zero q)
+    (SetLike.algebraMap_mem_graded B.grade q)
 
 /-- The inclusion $B \to B\langle y\rangle$. -/
 noncomputable def adjoinOneInclusion : B.carrier →ₐ[Q] (B.adjoinOne q).carrier :=

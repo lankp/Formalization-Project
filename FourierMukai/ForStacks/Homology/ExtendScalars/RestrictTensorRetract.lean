@@ -115,6 +115,8 @@ variable {P : CochainComplex (ModuleCat.{u} D) ℤ} (θ : P ≅ retractComplex �
 def restrictTensorUnitIso (M : CochainComplex (ModuleCat.{u} S) ℤ) : restrictTensor i j P M ≅ M :=
   ((restrictTensorBifunctor i j).mapIso θ).app M ≪≫ restrictTensorRetractIso hj hi M
 
+/-- For the complex `S[0]` itself, with the identity, the isomorphism `P ⊗_S M ≅ M` is the
+isomorphism `S ⊗_S M ≅ M` of `restrictTensorRetractIso`. -/
 lemma restrictTensorUnitIso_refl (M : CochainComplex (ModuleCat.{u} S) ℤ) :
     restrictTensorUnitIso hj hi (Iso.refl (retractComplex μ)) M =
       restrictTensorRetractIso hj hi M :=

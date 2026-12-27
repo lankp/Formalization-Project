@@ -1,13 +1,8 @@
 # Changes to AxiomMath's files
 
-`StacksProject/` is AxiomMath/Stacks at commit `f56a316` with the changes below (`AGENTS.md`, hard rule 8):
-corrections where a definition or statement did not say what the Stacks Project says, and the repairs their
-dependents needed.  Two rows, `overPresentation` and
-`toMeromorphicSectionPresheaf_comp_genericPointComparisonPresheaf`, only make a definition and a proof cheap
-to check.  The rows are a record; nothing is offered to AxiomMath.
-
-Each changed file says at its head that it was changed, and each added file that it is not AxiomMath's (Apache
-License 2.0, section 4 (b)).  AxiomMath's `LICENSE` and its own notices are unchanged.
+`StacksProject/` is AxiomMath/Stacks at commit `f56a316` with these changes, which make a definition or statement
+say what the Stacks Project says, or only make it cheaper to check.  Each changed or added file says so at its head;
+AxiomMath's licence and notices are unchanged.
 
 | file | declaration | change | why (Stacks tag) | in upstream |
 |---|---|---|---|---|

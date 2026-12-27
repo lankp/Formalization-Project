@@ -141,6 +141,9 @@ def pullPushDbAdj : pullDb π hpull ⊣ pushDb π hpush :=
   (pullPushAdj π).restrictFullyFaithful (DbCoh P).fullyFaithfulι (DbCoh C).fullyFaithfulι
     (Iso.refl _) (Iso.refl _)
 
+/-- If `Lπ^*` and `Rπ_*` preserve `D^b_coh`, the counit of the adjunction `Lπ^* ⊣ Rπ_*` between
+`D^b_coh(P)` and `D^b_coh(C)` is, on underlying objects, the counit of `Lπ^* ⊣ Rπ_*` between
+`D(𝒪_P)` and `D(𝒪_C)`. -/
 theorem map_pullPushDbAdj_counit_app (F : (DbCoh C).FullSubcategory) :
     (DbCoh C).ι.map ((pullPushDbAdj π hpull hpush).counit.app F) =
       (pullPushAdj π).counit.app F.obj := by

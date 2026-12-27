@@ -69,11 +69,15 @@ theorem homogeneousSpan_le_iff {n : ℤ} {P : Submodule R (N n)} :
     ⟨fun h j m p _ hp hn hz ↦ h ⟨j, m, p, hp, hn, hz⟩, fun h _ ⟨j, m, p, hp, hn, hz⟩ ↦
       h j m p _ hp hn hz⟩
 
+/-- An element of $\bigoplus_n N_n$ lies in `homogeneousSpanSum` if and only if its component of
+each degree $n$ lies in `homogeneousSpan`. -/
 theorem mem_homogeneousSpanSum {v : ⨁ n, N n} :
     v ∈ homogeneousSpanSum (R := R) (V := V) e d y ↔
       ∀ n, v n ∈ homogeneousSpan (R := R) (V := V) e d y n :=
   Submodule.mem_iInf _
 
+/-- An element of $N_n$ that lies in `homogeneousSpan` lies in `homogeneousSpanSum` as an element of
+$\bigoplus_n N_n$. -/
 theorem of_mem_homogeneousSpanSum {n : ℤ} {x : N n}
     (hx : x ∈ homogeneousSpan (R := R) (V := V) e d y n) :
     of N n x ∈ homogeneousSpanSum (R := R) (V := V) e d y :=
@@ -83,6 +87,7 @@ theorem of_mem_homogeneousSpanSum {n : ℤ} {x : N n}
     · rw [of_eq_of_ne _ _ _ h.symm]
       exact zero_mem _
 
+/-- The generators $y_j \in N_{d_j}$ lie in `homogeneousSpanSum`. -/
 theorem of_generator_mem_homogeneousSpanSum (j : J) :
     of N (d j) (y j) ∈ homogeneousSpanSum (R := R) (V := V) e d y :=
   of_mem_homogeneousSpanSum (Submodule.subset_span ⟨j, 0, 1, by simp, by simp, by simp⟩)
@@ -93,6 +98,8 @@ variable (act : ∀ n, V →ₗ[R] N n →ₗ[R] N (n + e))
 
 include act hact
 
+/-- If each $w \in V$ sends $N_n$ to $N_{n+e}$, then `homogeneousSpanSum` is stable under the
+multiplication by the elements of $V$. -/
 theorem ι_smul_mem_homogeneousSpanSum (w : V) {v : ⨁ n, N n}
     (hv : v ∈ homogeneousSpanSum (R := R) (V := V) e d y) :
     ι R V w • v ∈ homogeneousSpanSum (R := R) (V := V) e d y := by
@@ -110,6 +117,8 @@ theorem ι_smul_mem_homogeneousSpanSum (w : V) {v : ⨁ n, N n}
   rw [hact]
   exact of_mem_homogeneousSpanSum (h n _ (mem_homogeneousSpanSum.1 hv n))
 
+/-- If each $w \in V$ sends $N_n$ to $N_{n+e}$, then `homogeneousSpanSum` is stable under the
+multiplication by the elements of $\operatorname{Sym}_R(V)$. -/
 theorem smul_mem_homogeneousSpanSum [IsScalarTower R (SymmetricAlgebra R V) (⨁ n, N n)]
     (p : SymmetricAlgebra R V) {v : ⨁ n, N n}
     (hv : v ∈ homogeneousSpanSum (R := R) (V := V) e d y) :

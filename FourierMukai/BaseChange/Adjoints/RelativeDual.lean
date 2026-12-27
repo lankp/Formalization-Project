@@ -76,7 +76,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- `Lg^*𝒪_X ≅ 𝒪_{X'}` in `D_qc(X')` (AxiomMath's `derivedPullbackUnitIsoGeneral`). -/
 def pullStructureQcIso {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) :
     (pullQc g).obj (structureQcObj X) ≅ structureQcObj X' :=
-  ObjectProperty.isoMk _ (pullUnitIso g)
+  ObjectProperty.isoMk _ (smallEtaleDerivedPullbackUnitIso B S hS g)
 
 variable {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
   (sq : IsPullback g'.hom f'.hom f.hom g.hom)

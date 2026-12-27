@@ -38,6 +38,8 @@ $\operatorname{Hom}(X, K)$: composition with `d n`. -/
 def homSeqD (n : ℕ) : (X n →ₗ[R] K) →ₗ[R] (X (n + 1) →ₗ[R] K) :=
   LinearMap.lcomp R K (d n)
 
+/-- The differential of degree `n` of the complex $\operatorname{Hom}(X, K)$ sends a linear map
+$\varphi \colon X_n \to K$ to $\varphi \circ d_n$. -/
 @[simp]
 theorem homSeqD_apply (n : ℕ) (φ : X n →ₗ[R] K) : homSeqD X d K n φ = φ ∘ₗ d n := rfl
 
@@ -46,9 +48,12 @@ def homSeqCoboundaries : ∀ n : ℕ, Submodule R (X n →ₗ[R] K)
   | 0 => ⊥
   | n + 1 => LinearMap.range (homSeqD X d K n)
 
+/-- The complex $\operatorname{Hom}(X, K)$ has no nonzero coboundary in degree `0`. -/
 @[simp]
 theorem homSeqCoboundaries_zero : homSeqCoboundaries X d K 0 = ⊥ := rfl
 
+/-- The coboundaries of degree `n + 1` of the complex $\operatorname{Hom}(X, K)$ are the image of
+the differential of degree `n`. -/
 @[simp]
 theorem homSeqCoboundaries_succ (n : ℕ) :
     homSeqCoboundaries X d K (n + 1) = LinearMap.range (homSeqD X d K n) := rfl

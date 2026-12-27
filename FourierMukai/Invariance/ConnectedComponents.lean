@@ -107,11 +107,12 @@ theorem exists_equiv_connectedComponents_isEquivalenceOn (hf₁ : IsProperHom f�
     dbCoh_pull (isFlatHom_prodMap f₁ f₂ (isFlatHom_of_isOpenImmersion j₁ hj₁)
       (isFlatHom_of_isOpenImmersion j₂ hj₂)) hE,
     isEquivalenceOn_transformOver_restrict hf₁ hf₂ hE.1.2 hΦ hj₁ hj₂ hc₁ hc₂ ?_⟩
-  rw [essImage_pushDbCoh_eq hj₁ hc₁ (Openness.isOpenImmersion_openSubspaceι _ _)
-      (isClosed_range_componentι hY₁ c) (hr₁.trans (Openness.range_ptsMap_openSubspaceι _ _).symm),
-    essImage_pushDbCoh_eq hj₂ hc₂ (Openness.isOpenImmersion_openSubspaceι _ _)
+  rw [essImage_pushDbCoh_eq hj₁ hc₁ (Openness.isOpenImmersion_openPointsSubspaceHom _ _)
+      (isClosed_range_componentι hY₁ c)
+        (hr₁.trans (Openness.range_ptsMap_openPointsSubspaceHom _ _).symm),
+    essImage_pushDbCoh_eq hj₂ hc₂ (Openness.isOpenImmersion_openPointsSubspaceHom _ _)
       (isClosed_range_componentι hY₂ (e c))
-        (hr₂.trans (Openness.range_ptsMap_openSubspaceι _ _).symm)]
+        (hr₂.trans (Openness.range_ptsMap_openPointsSubspaceHom _ _).symm)]
   exact he c
 
 end FourierMukai.Invariance

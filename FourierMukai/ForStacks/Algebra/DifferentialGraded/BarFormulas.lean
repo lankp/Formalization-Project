@@ -56,6 +56,8 @@ noncomputable def stagesWord : ∀ {p : ℕ}, (Fin p → A.A) → U.M → (barSt
   | 0, _, u => u
   | p + 1, a, u => stagesMk U p (a 0) (stagesWord (Fin.tail a) u)
 
+/-- The element $\tilde a_1\otimes\dots\otimes\tilde a_{p+1}\otimes u$ is $\tilde a_1\otimes y$ for
+$y=\tilde a_2\otimes\dots\otimes\tilde a_{p+1}\otimes u$. -/
 theorem stagesWord_succ {p : ℕ} (a : Fin (p + 1) → A.A) (u : U.M) :
     stagesWord a u = stagesMk U p (a 0) (stagesWord (Fin.tail a) u) :=
   rfl

@@ -62,8 +62,8 @@ abbrev upperShriekQuasicoherent {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c 
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
       Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 :=
-  quasicoherentDerivedRightAdjoint B.contains_terminal c.p (pQcqs c hXqc hXqs).srcQc
-    (pQcqs c hXqc hXqs).srcQs (pQcqs c hXqc hXqs).tgtQs ⋙
+  quasicoherentDerivedRightAdjoint B.contains_terminal c.p (c.isQcqsHom_p hXqc hXqs).srcQc
+    (c.isQcqsHom_p hXqc hXqs).srcQs (c.isQcqsHom_p hXqc hXqs).tgtQs ⋙
     quasicoherentDerivedModulePullback c.j
 
 /-- `σ(f,-,G)` as a natural transformation `Lf^*(-) ⊗^L f^!G ⟶ f^!(- ⊗^L G)` of functors
@@ -96,7 +96,7 @@ theorem preservesCoproducts_tensorQcBi_upperShriek_pullQc {W₀ Y X : AlgebraicS
         upperShriekQuasicoherent c hf.noetherian_target.1 hf.noetherian_target.2.1) ⋙
           quasicoherentDerivedModulePullback ι) := by
   have hXN := hf.noetherian_target
-  have hP := pQcqs c hXN.1 hXN.2.1
+  have hP := c.isQcqsHom_p hXN.1 hXN.2.1
   have h := preservesCoproducts_upperTimes_comp_pullQc_of_isOpenImmersion hP c.isProper_p hXN
     (ι ≫ c.j) (isOpenImmersion_comp B S hS _ _ hι c.isOpenImmersion_j)
     (by rwa [Category.assoc, c.fac]) J
@@ -125,8 +125,8 @@ theorem isIso_pullQc_map_sigma_of_hasFiniteTorDimension {W₀ Y X : AlgebraicSpa
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso ((pullQc ι).map (sigma c hf.noetherian_target.1 hf.noetherian_target.2.1 E G)) := by
   have hXN := hf.noetherian_target
-  have hP := pQcqs c hXN.1 hXN.2.1
-  have hPN := isNoetherian_of_isProper' c.p hXN c.isProper_p
+  have hP := c.isQcqsHom_p hXN.1 hXN.2.1
+  have hPN := BaseChange.isNoetherianSpace_of_isProperHom c.p hXN c.isProper_p
   have hιj := isOpenImmersion_comp B S hS _ _ hι c.isOpenImmersion_j
   have hW₀N := isNoetherian_of_isOpenImmersion_of_isPullback
     (IsPullback.of_horiz_isIso ⟨by simp⟩ : IsPullback (𝟙 _) c.p c.p (𝟙 X)) c.isProper_p hXN hιj

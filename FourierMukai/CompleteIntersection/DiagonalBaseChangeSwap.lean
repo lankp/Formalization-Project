@@ -55,13 +55,16 @@ variable (k R : Type u) [CommRing k] [CommRing R] [Algebra k R]
 def swapHom : R ⊗[k] R →+* R ⊗[k] R :=
   (Algebra.TensorProduct.comm k R R).toAlgHom.toRingHom
 
+/-- The exchange of the two factors of `R ⊗[k] R` sends `r ⊗ s` to `s ⊗ r`. -/
 @[simp]
 lemma swapHom_tmul (r s : R) : swapHom k R (r ⊗ₜ[k] s) = s ⊗ₜ[k] r :=
   rfl
 
+/-- The exchange of the two factors of `R ⊗[k] R` is bijective. -/
 lemma swapHom_bijective : Function.Bijective (swapHom k R) :=
   (Algebra.TensorProduct.comm k R R).bijective
 
+/-- The multiplication `R ⊗[k] R → R` is invariant under the exchange of the two factors. -/
 lemma lmul'_comp_swapHom :
     (Algebra.TensorProduct.lmul' k (S := R)).toRingHom =
       (Algebra.TensorProduct.lmul' k (S := R)).toRingHom.comp (swapHom k R) := by
@@ -93,6 +96,8 @@ end Swap
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
 
+/-- For a presentation `A → R` of `k`-algebras, the square formed by `A ⊗[k] A → R ⊗[k] R`, twice,
+and by the exchanges of the factors of the two tensor squares is a pushout of commutative rings. -/
 lemma isPushout_swapHom :
     IsPushout (CommRingCat.ofHom (swapHom k P.Ring)) (CommRingCat.ofHom (extensionTensorMap P))
       (CommRingCat.ofHom (extensionTensorMap P)) (CommRingCat.ofHom (swapHom k R)) :=

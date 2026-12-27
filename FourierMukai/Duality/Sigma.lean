@@ -75,13 +75,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The proper part `p` of a compactification of `f : Y ⟶ X`, `X` quasi-compact and
-quasi-separated, satisfies the hypotheses of Stacks 0E55. -/
-theorem pQcqs {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (c : Compactification f) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsQuasiSeparatedSpace X) : IsQcqsHom c.p :=
-  c.isQcqsHom_p hXqc hXqs
-
 /-- **`σ` is bifunctorial** (GL26 `lem:neeman189`): natural in `E` and `G` jointly. -/
 theorem sigma_naturality {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
@@ -102,8 +95,8 @@ theorem isIso_sigma_of_perf {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Co
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory) (hE : AlgebraicSpace.Perf X E.obj) :
     IsIso (sigma c hXqc hXqs E G) := by
-  have := isIso_chi_of_perf c.p (pQcqs c hXqc hXqs) E G hE
-  change IsIso (_ ≫ _ ≫ (pullQc c.j).map (chi c.p (pQcqs c hXqc hXqs) E G))
+  have := isIso_chi_of_perf c.p (c.isQcqsHom_p hXqc hXqs) E G hE
+  change IsIso (_ ≫ _ ≫ (pullQc c.j).map (chi c.p (c.isQcqsHom_p hXqc hXqs) E G))
   refine IsIso.comp_isIso' (NatIso.hom_app_isIso _ _)
     (IsIso.comp_isIso' (NatIso.inv_app_isIso _ _) ?_)
   exact Functor.map_isIso _ _

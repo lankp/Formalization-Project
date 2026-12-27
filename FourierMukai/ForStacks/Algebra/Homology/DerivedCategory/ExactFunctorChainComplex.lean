@@ -38,6 +38,9 @@ namespace DerivedCategory
 
 variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w₁} C]
 
+/-- The isomorphism `H⁻ⁿ(K) ≅ Hₙ(K)` for a chain complex `K` is the comparison of the cohomology of
+the derived category with that of complexes, followed by the identification of the cohomology of the
+extended complex with the homology of `K`. -/
 lemma homologyExtendIso_hom (K : ChainComplex C ℕ) (n : ℕ) :
     (homologyExtendIso K n).hom = (homologyFunctorFactors C (-(n : ℤ))).hom.app _ ≫
       (K.extendHomologyIso ComplexShape.embeddingDownNat rfl).hom :=

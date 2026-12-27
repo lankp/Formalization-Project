@@ -79,10 +79,13 @@ def barObj (X : 𝔅) : ℕ → 𝔅
   | 0 => X
   | n + 1 => F.obj (U.obj (barObj X n))
 
+/-- The object of index `0` of the augmented bar resolution of `X` is `X`. -/
 @[simp]
 lemma barObj_zero (X : 𝔅) : barObj F U X 0 = X :=
   rfl
 
+/-- The object of index `n + 1` of the augmented bar resolution of `X` is `F (U Bₙ)`, where `Bₙ` is
+the object of index `n`. -/
 lemma barObj_succ (X : 𝔅) (n : ℕ) : barObj F U X (n + 1) = F.obj (U.obj (barObj F U X n)) :=
   rfl
 
@@ -119,15 +122,21 @@ def barUnit (n : ℕ) : U.obj (barObj F U X n) ⟶ U.obj (barObj F U X (n + 1)) 
 
 variable {X}
 
+/-- The counit is natural for the morphisms `f : Bₘ ⟶ Bₙ` between the objects of the augmented bar
+resolution: `F (U f)` followed by the counit of `Bₙ` is the counit of `Bₘ` followed by `f`. -/
 @[reassoc]
 lemma barMap_comp_barCounit {m n : ℕ} (f : barObj F U X m ⟶ barObj F U X n) :
     barMap f ≫ adj.barCounit X n = adj.barCounit X m ≫ f :=
   adj.counit.naturality f
 
+/-- The map `f ↦ F (U f)` on the morphisms between the objects `Bₙ` of the augmented bar resolution
+is compatible with composition. -/
 lemma barMap_comp {l m n : ℕ} (f : barObj F U X l ⟶ barObj F U X m)
     (g : barObj F U X m ⟶ barObj F U X n) : barMap (f ≫ g) = barMap f ≫ barMap g :=
   (congrArg F.map (U.map_comp f g)).trans (F.map_comp _ _)
 
+/-- The unit is natural for the morphisms `f : Bₘ ⟶ Bₙ` between the objects of the augmented bar
+resolution: the unit at `U Bₘ` followed by `U (F (U f))` is `U f` followed by the unit at `U Bₙ`. -/
 @[reassoc]
 lemma barUnit_comp_map_barMap {m n : ℕ} (f : barObj F U X m ⟶ barObj F U X n) :
     adj.barUnit X m ≫ U.map (barMap f) = U.map f ≫ adj.barUnit X n :=
@@ -135,6 +144,8 @@ lemma barUnit_comp_map_barMap {m n : ℕ} (f : barObj F U X m ⟶ barObj F U X n
 
 variable (X)
 
+/-- The triangle identity at the object `Bₙ` of the augmented bar resolution: the unit at `U Bₙ`
+followed by the image under `U` of the counit at `Bₙ` is the identity of `U Bₙ`. -/
 @[reassoc (attr := simp)]
 lemma barUnit_comp_map_barCounit (n : ℕ) :
     adj.barUnit X n ≫ U.map (adj.barCounit X n) = 𝟙 _ :=
@@ -144,6 +155,8 @@ section Preadditive
 
 variable [Preadditive 𝔅]
 
+/-- If `X ↦ F (U X)` preserves zero morphisms, the map `f ↦ F (U f)` on the morphisms between the
+objects `Bₙ` of the augmented bar resolution sends `0` to `0`. -/
 lemma barMap_zero [(U ⋙ F).PreservesZeroMorphisms] (m n : ℕ) :
     barMap (0 : barObj F U X m ⟶ barObj F U X n) = 0 :=
   (U ⋙ F).map_zero _ _
@@ -154,15 +167,20 @@ def barD : ∀ n : ℕ, barObj F U X (n + 1) ⟶ barObj F U X n
   | 0 => adj.barCounit X 0
   | n + 1 => adj.barCounit X (n + 1) - barMap (barD n)
 
+/-- The differential `B₁ ⟶ B₀` of the augmented bar resolution is the counit `F (U X) ⟶ X`. -/
 lemma barD_zero : adj.barD X 0 = adj.barCounit X 0 :=
   rfl
 
+/-- The recursion for the differentials `dₙ : Bₙ₊₁ ⟶ Bₙ` of the augmented bar resolution: `dₙ₊₁` is
+the counit at `Bₙ₊₁` minus `F (U dₙ)`. -/
 lemma barD_succ (n : ℕ) :
     adj.barD X (n + 1) = adj.barCounit X (n + 1) - barMap (adj.barD X n) :=
   rfl
 
 variable [(U ⋙ F).PreservesZeroMorphisms]
 
+/-- Two successive differentials of the augmented bar resolution compose to zero, if `X ↦ F (U X)`
+preserves zero morphisms. -/
 lemma barD_comp_barD (n : ℕ) : adj.barD X (n + 1) ≫ adj.barD X n = 0 := by
   induction n with
   | zero => rw [barD_succ, barD_zero, Preadditive.sub_comp, barMap_comp_barCounit, sub_self]
@@ -179,9 +197,13 @@ def barComplex : ChainComplex 𝔅 ℕ :=
   ChainComplex.of (fun n ↦ barObj F U X (n + 1)) (fun n ↦ adj.barD X (n + 1))
     fun n ↦ adj.barD_comp_barD X (n + 1)
 
+/-- The term of degree `n` of the bar resolution of `X` is the object `Bₙ₊₁ = (F U)^(n + 1) X` of
+the augmented bar resolution. -/
 lemma barComplex_X (n : ℕ) : (adj.barComplex X).X n = barObj F U X (n + 1) :=
   rfl
 
+/-- The differential of the bar resolution of `X` from degree `n + 1` to degree `n` is the
+differential `Bₙ₊₂ ⟶ Bₙ₊₁` of the augmented bar resolution. -/
 @[simp]
 lemma barComplex_d (n : ℕ) : (adj.barComplex X).d (n + 1) n = adj.barD X (n + 1) :=
   ChainComplex.of_d (fun n ↦ barObj F U X (n + 1)) (fun n ↦ adj.barD X (n + 1)) n
@@ -194,6 +216,8 @@ def barAugmentation : adj.barComplex X ⟶ (ChainComplex.single₀ 𝔅).obj X :
     ⟨adj.barD X 0, (congrArg (· ≫ adj.barD X 0) (adj.barComplex_d X 0)).trans
       (adj.barD_comp_barD X 0)⟩
 
+/-- The augmentation of the bar resolution of `X` is, in degree `0`, the differential `B₁ ⟶ B₀ = X`
+of the augmented bar resolution. -/
 @[simp]
 lemma barAugmentation_f_zero : (adj.barAugmentation X).f 0 = adj.barD X 0 :=
   ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
@@ -225,14 +249,14 @@ def barHomotopyHom (n : ℕ) :
       ((U.mapHomologicalComplex _).obj (adj.barComplex X)).X (n + 1) :=
   adj.barUnit X (n + 1)
 
-lemma barHomotopyHom_comp_d (n : ℕ) :
+private lemma barHomotopyHom_comp_d (n : ℕ) :
     adj.barHomotopyHom X n ≫
         ((U.mapHomologicalComplex _).obj (adj.barComplex X)).d (n + 1) n =
       𝟙 _ - U.map (adj.barD X n) ≫ adj.barUnit X n :=
   (congrArg (adj.barUnit X (n + 1) ≫ ·)
     (congrArg U.map (adj.barComplex_d X n))).trans (adj.barUnit_comp_map_barD_succ X n)
 
-lemma d_comp_barHomotopyHom (n : ℕ) :
+private lemma d_comp_barHomotopyHom (n : ℕ) :
     ((U.mapHomologicalComplex _).obj (adj.barComplex X)).d (n + 1) n ≫ adj.barHomotopyHom X n +
       adj.barHomotopyHom X (n + 1) ≫
         ((U.mapHomologicalComplex _).obj (adj.barComplex X)).d (n + 2) (n + 1) = 𝟙 _ := by
@@ -248,6 +272,8 @@ def barSection :
       (U.mapHomologicalComplex _).obj (adj.barComplex X) :=
   (ChainComplex.fromSingle₀Equiv _ _).symm (adj.barUnit X 0)
 
+/-- The section of the image under `U` of the augmentation of the bar resolution is, in degree `0`,
+the unit `U X ⟶ U (F (U X))`. -/
 lemma barSection_f_zero : (adj.barSection X).f 0 = adj.barUnit X 0 :=
   ChainComplex.fromSingle₀Equiv_symm_apply_f_zero _
 
@@ -261,19 +287,23 @@ def mapBarAugmentation :
   (U.mapHomologicalComplex _).map (adj.barAugmentation X) ≫
     (HomologicalComplex.singleMapHomologicalComplex U (ComplexShape.down ℕ) 0).hom.app X
 
+/-- The image under `U` of the augmentation of the bar resolution of `X`, as a morphism to `U X` in
+degree `0`, is in that degree the image under `U` of the differential `B₁ ⟶ B₀ = X`. -/
 lemma mapBarAugmentation_f_zero : (adj.mapBarAugmentation X).f 0 = U.map (adj.barD X 0) := by
   simp only [mapBarAugmentation, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
     barAugmentation_f_zero, HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
     ChainComplex.single₀ObjXSelf, Iso.refl_hom, Iso.refl_inv]
   exact (congrArg (U.map (adj.barD X 0) ≫ ·) ((comp_id _).trans (U.map_id _))).trans (comp_id _)
 
+/-- The morphism from `U X` in degree `0` to the image under `U` of the bar resolution of `X`, given
+by the unit, is a section of the image under `U` of the augmentation. -/
 lemma barSection_comp_mapBarAugmentation :
     adj.barSection X ≫ adj.mapBarAugmentation X = 𝟙 _ :=
   HomologicalComplex.from_single_hom_ext <| (HomologicalComplex.comp_f _ _ 0).trans <|
     (congrArg₂ (· ≫ ·) (adj.barSection_f_zero X) (adj.mapBarAugmentation_f_zero X)).trans
       (adj.barUnit_comp_map_barD_zero X)
 
-lemma barHomotopyHom_comp_d_zero :
+private lemma barHomotopyHom_comp_d_zero :
     adj.barHomotopyHom X 0 ≫ ((U.mapHomologicalComplex _).obj (adj.barComplex X)).d 1 0 +
       (adj.mapBarAugmentation X ≫ adj.barSection X).f 0 = 𝟙 _ :=
   (congrArg₂ (· + ·) (adj.barHomotopyHom_comp_d X 0)
@@ -281,7 +311,7 @@ lemma barHomotopyHom_comp_d_zero :
       (congrArg₂ (· ≫ ·) (adj.mapBarAugmentation_f_zero X) (adj.barSection_f_zero X)))).trans
     (sub_add_cancel _ _)
 
-lemma mapBarAugmentation_f_succ (n : ℕ) : (adj.mapBarAugmentation X).f (n + 1) = 0 :=
+private lemma mapBarAugmentation_f_succ (n : ℕ) : (adj.mapBarAugmentation X).f (n + 1) = 0 :=
   (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 _ (n + 1)
     (Nat.succ_ne_zero n)).eq_of_tgt _ _
 
@@ -365,6 +395,9 @@ def mapBarUnit (n : ℕ) :
 
 variable [Preadditive 𝔅]
 
+/-- Let `H` be a functor with `H ⋙ V ≅ U ⋙ G`. The morphism `V (H B₀) ⟶ V (H B₁)` given by the unit
+is a section of the image under `V ∘ H` of the differential `B₁ ⟶ B₀` of the augmented bar
+resolution. -/
 lemma mapBarUnit_comp_map_barD_zero :
     adj.mapBarUnit e X 0 ≫ V.map (H.map (adj.barD X 0)) = 𝟙 _ := by
   have h := e.inv.naturality (adj.barD X 0)
@@ -376,6 +409,10 @@ lemma mapBarUnit_comp_map_barD_zero :
 
 variable [Preadditive 𝔄] [Preadditive 𝔄'] [U.Additive] [G.Additive]
 
+/-- Let `H` be a functor with `H ⋙ V ≅ U ⋙ G`, where `U` and `G` are additive. The morphisms
+`sₙ : V (H Bₙ) ⟶ V (H Bₙ₊₁)` given by the unit satisfy the relation of a contracting homotopy for
+the images under `V ∘ H` of the differentials `dₙ : Bₙ₊₁ ⟶ Bₙ` of the augmented bar resolution:
+`sₙ₊₁` followed by the image of `dₙ₊₁` is the identity minus the image of `dₙ` followed by `sₙ`. -/
 lemma mapBarUnit_comp_map_barD_succ (n : ℕ) :
     adj.mapBarUnit e X (n + 1) ≫ V.map (H.map (adj.barD X (n + 1))) =
       𝟙 _ - V.map (H.map (adj.barD X n)) ≫ adj.mapBarUnit e X n := by

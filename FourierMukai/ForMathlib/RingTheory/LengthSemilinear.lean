@@ -42,6 +42,8 @@ def submoduleMapOfAddEquiv (e : E' ≃+ E) (he : ∀ (r : R) (x : E'), e (f r �
       exact ⟨f r • x, p.smul_mem _ hx, he r x⟩ }
 
 variable {f} in
+/-- An element `y` of `E` lies in the image of the submodule `p` of `E'` under the additive
+isomorphism `e` if and only if `y = e x` for some `x` in `p`. -/
 @[simp]
 theorem mem_submoduleMapOfAddEquiv {e : E' ≃+ E} {he : ∀ (r : R) (x : E'), e (f r • x) = r • e x}
     {p : Submodule S E'} {y : E} : y ∈ submoduleMapOfAddEquiv e he p ↔ ∃ x ∈ p, e x = y :=
@@ -66,6 +68,8 @@ def submoduleComapOfAddEquiv (hf : Function.Surjective (Ideal.Quotient.mk I ∘ 
       exact q.smul_mem r hx }
 
 variable {f I} in
+/-- An element `x` of `E'` lies in the preimage of the submodule `q` of `E` under the additive
+isomorphism `e` if and only if `e x` lies in `q`. -/
 @[simp]
 theorem mem_submoduleComapOfAddEquiv {hf : Function.Surjective (Ideal.Quotient.mk I ∘ f)}
     {hI : ∀ s ∈ I, ∀ x : E', s • x = 0} {e : E' ≃+ E}

@@ -54,6 +54,10 @@ vocabulary and lists them.
 * Hypotheses and conclusions are read through the conventions of `Notions.lean` (AxiomMath's model
   of `|X|` and of its representatives; "on `D_qc`" and "on `D^b_coh`" as restriction to full
   subcategories).
+
+## References
+
+* [GL26]
 -/
 
 public section

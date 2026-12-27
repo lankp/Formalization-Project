@@ -52,6 +52,7 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] (M : Type u) [AddCommGroup M]
 noncomputable def poincareSeries : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ (bettiNumber R M n : ℤ)
 
+/-- The coefficient of $t^n$ in the Poincaré series of `M` is the `n`-th Betti number of `M`. -/
 @[simp]
 theorem coeff_poincareSeries (n : ℕ) :
     PowerSeries.coeff n (poincareSeries R M) = bettiNumber R M n :=

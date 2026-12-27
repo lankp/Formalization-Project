@@ -45,20 +45,27 @@ theorem homogeneousEnd_of (d : ι) (χ : ∀ n, V n →ₗ[R] V (n + d)) (n : ι
     homogeneousEnd d χ (of V n v) = of V (n + d) (χ n v) :=
   toModule_lof R n v
 
+/-- The endomorphism of $\bigoplus_n V_n$ with components $\chi_n \colon V_n \to V_{n+d}$ sends an
+element $v$ of $V_n$ to $\chi_n(v)$ in $V_{n+d}$. -/
 @[simp]
 theorem homogeneousEnd_lof (d : ι) (χ : ∀ n, V n →ₗ[R] V (n + d)) (n : ι) (v : V n) :
     homogeneousEnd d χ (lof R ι V n v) = lof R ι V (n + d) (χ n v) :=
   toModule_lof R n v
 
+/-- The endomorphism of $\bigoplus_n V_n$ with components $\chi_n \colon V_n \to V_{n+d}$,
+restricted to the summand $V_n$, is $\chi_n$ followed by the inclusion of $V_{n+d}$. -/
 theorem homogeneousEnd_comp_lof (d : ι) (χ : ∀ n, V n →ₗ[R] V (n + d)) (n : ι) :
     homogeneousEnd d χ ∘ₗ lof R ι V n = lof R ι V (n + d) ∘ₗ χ n :=
   LinearMap.ext <| homogeneousEnd_of d χ n
 
+/-- The endomorphism of $\bigoplus_n V_n$ of degree $d$ with given components is additive in the
+components. -/
 theorem homogeneousEnd_add (d : ι) (χ ψ : ∀ n, V n →ₗ[R] V (n + d)) :
     homogeneousEnd d (χ + ψ) = homogeneousEnd d χ + homogeneousEnd d ψ :=
   linearMap_ext R fun n ↦ LinearMap.ext fun v ↦ by
     simp [homogeneousEnd_lof]
 
+/-- The endomorphism of $\bigoplus_n V_n$ of degree $d$ whose components are all zero is zero. -/
 @[simp]
 theorem homogeneousEnd_zero (d : ι) :
     homogeneousEnd d (0 : ∀ n, V n →ₗ[R] V (n + d)) = 0 :=

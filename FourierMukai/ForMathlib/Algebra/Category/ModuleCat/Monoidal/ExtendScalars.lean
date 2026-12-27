@@ -76,6 +76,9 @@ def tensorLeftIsoExtendRestrictScalarsApp (Y : ModuleCat.{u} A) :
         ((extendScalars.{u, u, u} (algebraMap A R)).obj Y) ≅ ModuleCat.of A R ⊗ Y :=
   LinearEquiv.toModuleIso (X₂ := ModuleCat.of A R ⊗ Y) (ExtendScalars.algebraMapLinearEquiv A R Y)
 
+/-- For an `A`-algebra `R` and an `A`-module `Y`, the isomorphism of `A`-modules from the extension
+of scalars of `Y` to `R` to the tensor product `R ⊗ Y` is the identification
+`ExtendScalars.algebraMapEquiv` of the underlying additive groups. -/
 lemma tensorLeftIsoExtendRestrictScalarsApp_hom_apply (Y : ModuleCat.{u} A)
     (z : (extendScalars.{u, u, u} (algebraMap A R)).obj Y) :
     (tensorLeftIsoExtendRestrictScalarsApp A R Y).hom z = ExtendScalars.algebraMapEquiv Y z :=

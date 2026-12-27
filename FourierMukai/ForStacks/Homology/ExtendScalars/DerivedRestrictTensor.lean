@@ -75,6 +75,8 @@ def derivedRestrictTensorComparisonApp (Y : CochainComplex (ModuleCat.{u} C) ℤ
         ((derivedTensorToTotalBifunctor C).app Y).app ((mapCochainComplex j).obj M)) ≫
     (ModuleCat.restrictScalars.{u, u, u} a).mapDerivedCategoryFactors.hom.app _
 
+/-- The canonical morphism from `Y ⊗ᴸ_C (C ⊗ᴸ_R M)` to the complex `Y ⊗_R M` is natural in the
+complex `M`. -/
 lemma derivedRestrictTensorComparisonApp_naturality_right
     (Y : CochainComplex (ModuleCat.{u} C) ℤ) {M M' : CochainComplex (ModuleCat.{u} R) ℤ}
     (m : M ⟶ M') :
@@ -89,6 +91,8 @@ lemma derivedRestrictTensorComparisonApp_naturality_right
     (((derivedTensorToTotalBifunctor C).app Y).naturality ((mapCochainComplex j).map m))
     ((ModuleCat.restrictScalars.{u, u, u} a).mapDerivedCategoryFactors.hom.naturality _)
 
+/-- The canonical morphism from `Y ⊗ᴸ_C (C ⊗ᴸ_R M)` to the complex `Y ⊗_R M` is natural in the
+complex `Y`. -/
 lemma derivedRestrictTensorComparisonApp_naturality_left
     {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ} (g : Y ⟶ Y')
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :
@@ -115,6 +119,8 @@ def derivedRestrictTensorComparison :
   naturality _ _ g :=
     NatTrans.ext (funext fun M ↦ derivedRestrictTensorComparisonApp_naturality_left a j g M)
 
+/-- The component at `(Y, M)` of the canonical morphism of bifunctors is the canonical morphism from
+`Y ⊗ᴸ_C (C ⊗ᴸ_R M)` to the complex `Y ⊗_R M`. -/
 lemma derivedRestrictTensorComparison_app_app (Y : CochainComplex (ModuleCat.{u} C) ℤ)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     ((derivedRestrictTensorComparison a j).app Y).app M =

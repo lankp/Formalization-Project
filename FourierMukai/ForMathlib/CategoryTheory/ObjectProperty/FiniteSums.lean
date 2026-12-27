@@ -63,6 +63,8 @@ theorem finiteSums_trans (h : Q ≤ P.finiteSums) : Q.finiteSums ≤ P.finiteSum
   | biprod X Y _ _ hX hY => exact .biprod X Y hX hY
   | iso X Y e _ hX => exact .iso X Y e hX
 
+/-- If every object with the property `Q` has the property `P`, then every finite direct sum of
+objects with the property `Q` is one of objects with the property `P`. -/
 theorem finiteSums_mono (h : Q ≤ P) : Q.finiteSums ≤ P.finiteSums :=
   finiteSums_trans fun X hX ↦ .of X (h X hX)
 
@@ -101,6 +103,9 @@ theorem finiteSums_fullSubcategory [Q.IsClosedUnderIsomorphisms]
 /-! ### The identity of a finite direct sum -/
 
 omit [HasBinaryBiproducts C] in
+/-- If the identity of `X` is a sum, indexed by a finite type, of morphisms that factor through
+objects with the property `P`, then `X` satisfies `P.IdSumFactors`, which asks for such a sum
+indexed by some `Fin n`. -/
 theorem idSumFactors_of_fintype {ι : Type*} [Fintype ι] {X : C} (Y : ι → C) (p : ∀ i, X ⟶ Y i)
     (j : ∀ i, Y i ⟶ X) (hY : ∀ i, P (Y i)) (h : ∑ i, p i ≫ j i = 𝟙 X) : P.IdSumFactors X :=
   let e := Fintype.equivFin ι

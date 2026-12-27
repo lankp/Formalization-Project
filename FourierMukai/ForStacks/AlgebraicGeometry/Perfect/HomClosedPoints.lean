@@ -8,6 +8,7 @@ module
 public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPullbackFlat
 public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedFunctors
 public import StacksFrontier.Algebra.Homology.DerivedCategory.HomToSingleInjective
+public import StacksFrontier.AlgebraicGeometry.DerivedGlobalSections
 public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalence
 public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
 public import StacksFrontier.AlgebraicGeometry.Perfect.PerfectOfDerivedFibreWindow
@@ -75,14 +76,6 @@ theorem DerivedCategory.isZero_homology_of_subsingleton_hom_shift {L : Type u} [
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- The structure sheaf of a scheme, as an object of the derived category of modules. -/
-def structureObj (X : Scheme.{u}) : DerivedCategory X.Modules :=
-  (singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf)
-
-theorem structureObj_eq (X : Scheme.{u}) :
-    structureObj X = (singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf) :=
-  rfl
-
 /-- `M ↦ M~` is faithful on derived categories: the unit `M ⟶ RΓ(Spec L, M~)` is an isomorphism
 ([Stacks, Tag 06Z0]). -/
 instance faithful_mapDerivedCategory_tilde (L : CommRingCat.{u}) :
@@ -92,17 +85,17 @@ instance faithful_mapDerivedCategory_tilde (L : CommRingCat.{u}) :
     (derivedTildeGlobalSectionsAdjunction L).val).faithful
 
 /-- For `P` pseudo-coherent on `Spec κ(x)`, if `Hom(P, 𝒪[n]) = 0` then `H^{-n}(P) = 0`. -/
-theorem isZero_homology_of_subsingleton_hom_structureObj_shift (X : Scheme.{u}) (x : X)
+theorem isZero_homology_of_subsingleton_hom_derivedUnitObject_shift (X : Scheme.{u}) (x : X)
     (P : DerivedCategory (Spec (X.residueField x)).Modules)
     (hP : RingedSpace.IsPseudoCoherent (X := (Spec (X.residueField x)).toRingedSpace) P) (n : ℤ)
-    (h : Subsingleton (P ⟶ (structureObj (Spec (X.residueField x)))⟦n⟧)) :
+    (h : Subsingleton (P ⟶ (derivedUnitObject (Spec (X.residueField x)))⟦n⟧)) :
     IsZero ((homologyFunctor (Spec (X.residueField x)).Modules (-n)).obj P) := by
   obtain ⟨M, -, ⟨e⟩⟩ := RingedSpace.exists_isPseudoCoherent_iso_mapDerivedCategory_tilde _ P hP
   let T := tilde.functor (X.residueField x)
   let F := T.mapDerivedCategory
   let S := (singleFunctor (ModuleCat.{u} (X.residueField x)) 0).obj
     (ModuleCat.of (X.residueField x) (X.residueField x))
-  let s : F.obj (S⟦n⟧) ≅ (structureObj (Spec (X.residueField x)))⟦n⟧ :=
+  let s : F.obj (S⟦n⟧) ≅ (derivedUnitObject (Spec (X.residueField x)))⟦n⟧ :=
     (F.commShiftIso n).app S ≪≫ (shiftFunctor _ n).mapIso
       ((T.mapDerivedCategorySingleFunctor 0).app _ ≪≫ (singleFunctor _ 0).mapIso tildeSelf)
   have hM : Subsingleton (M ⟶ S⟦n⟧) := ⟨fun a b ↦ F.map_injective
@@ -116,14 +109,14 @@ theorem isZero_homology_of_subsingleton_hom_structureObj_shift (X : Scheme.{u}) 
 theorem isZero_homology_derivedPullback_fromSpecResidueField (X : Scheme.{u}) (x : X)
     (E : DerivedCategory X.Modules) (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E)
     (n : ℤ) (h : Subsingleton (E ⟶ ((derivedPushforward (X.fromSpecResidueField x)).obj
-      (structureObj (Spec (X.residueField x))))⟦n⟧)) :
+      (derivedUnitObject (Spec (X.residueField x))))⟦n⟧)) :
     IsZero ((homologyFunctor (Spec (X.residueField x)).Modules (-n)).obj
       ((derivedPullback (X.fromSpecResidueField x)).obj E)) := by
   let i := X.fromSpecResidueField x
-  refine isZero_homology_of_subsingleton_hom_structureObj_shift X x _
+  refine isZero_homology_of_subsingleton_hom_derivedUnitObject_shift X x _
     (AlgebraicGeometry.DerivedFibreBetti.isPseudoCoherent_derivedPullback i E hE) n ?_
-  let e : (derivedPushforward i).obj ((structureObj (Spec (X.residueField x)))⟦n⟧) ≅
-      ((derivedPushforward i).obj (structureObj (Spec (X.residueField x))))⟦n⟧ :=
+  let e : (derivedPushforward i).obj ((derivedUnitObject (Spec (X.residueField x)))⟦n⟧) ≅
+      ((derivedPushforward i).obj (derivedUnitObject (Spec (X.residueField x))))⟦n⟧ :=
     ((derivedPushforward i).commShiftIso n).app _
   exact @Equiv.subsingleton _ _
     (((derivedPullbackPushforwardAdjunction i).homEquiv E _).trans e.homToEquiv) h
@@ -216,7 +209,7 @@ theorem isPerfect_of_forall_hom_pushforward_residueField_shift (X : Scheme.{u}) 
     [JacobsonSpace X] (E : DerivedCategory X.Modules) (hE : boundedCoherentDerived X E)
     (h : ∀ x : X, IsClosed {x} → ∃ n₀ : ℤ, ∀ n, n₀ ≤ n → Subsingleton
       (E ⟶ ((derivedPushforward (X.fromSpecResidueField x)).obj
-        (structureObj (Spec (X.residueField x))))⟦n⟧)) :
+        (derivedUnitObject (Spec (X.residueField x))))⟦n⟧)) :
     RingedSpace.IsPerfect (X := X.toRingedSpace) E := by
   have hpc := isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X E hE
   obtain ⟨a, ha⟩ := hE.1.1

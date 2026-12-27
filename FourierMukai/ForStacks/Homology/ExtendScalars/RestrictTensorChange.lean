@@ -31,6 +31,10 @@ followed by the isomorphism `D ⊗_C (C ⊗_{A'} M) ≅ D ⊗_{B'} (B' ⊗_{A'} 
 * `CochainComplex.ExtendScalars.restrictTensorChangeIso_hom_f_mk`: the isomorphism sends `x ⊗ m` to
   `x ⊗ (1 ⊗ m)`.
 * `CochainComplex.ExtendScalars.restrictTensorChangeIso_hom_naturality`: naturality in `K`.
+
+## References
+
+* [Stacks, Tag 06Y6]
 -/
 
 @[expose] public section
@@ -148,6 +152,10 @@ def projectionIso (K : CochainComplex (ModuleCat.{u} D) ℤ)
         (totalComplex (curriedTensor (ModuleCat.{u} D)) K ((mapCochainComplex h).obj L)) :=
   (KFlat.ScalarBaseChange.baseChange_tensor_iso.{u, u, u} h L K).symm
 
+/-- The isomorphism `K ⊗_C L ≅ K ⊗_D (D ⊗_C L)` corresponds, under the adjunction between extension
+and restriction of scalars along `h : C → D`, to the isomorphism
+`D ⊗_C (K ⊗_C L) ≅ (D ⊗_C K) ⊗_D (D ⊗_C L)` followed by the morphism induced by the counit
+`D ⊗_C K ⟶ K`. -/
 lemma projectionIso_hom_eq_homEquiv (K : CochainComplex (ModuleCat.{u} D) ℤ)
     (L : CochainComplex (ModuleCat.{u} C) ℤ) :
     (projectionIso h K L).hom = (extendRestrictScalarsComplexAdj h).homEquiv _ _
@@ -204,6 +212,8 @@ def extendSquareIso :
       ModuleCat.extendScalars.{u, u, u} q' ⋙ ModuleCat.extendScalars.{u, u, u} i :=
   extendScalarsComp' hj ≪≫ (extendScalarsComp' rfl).symm
 
+/-- For a commutative square of rings `h ∘ j = i ∘ q'`, the isomorphism
+`D ⊗_C (C ⊗_{A'} M) ≅ D ⊗_{B'} (B' ⊗_{A'} M)` sends `1 ⊗ (1 ⊗ m)` to `1 ⊗ (1 ⊗ m)`. -/
 lemma extendSquareIso_hom_app_mk_one (M : ModuleCat.{u} A') (m : M) :
     (extendSquareIso hj).hom.app M (ExtendScalars.mk h 1 (ExtendScalars.mk j 1 m)) =
       ExtendScalars.mk i 1 (ExtendScalars.mk q' 1 m) := by

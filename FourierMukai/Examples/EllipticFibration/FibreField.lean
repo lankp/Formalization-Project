@@ -39,6 +39,11 @@ square `Z_K ⟶ Z`, `π_K : Z_K ⟶ Spec K` over `Spec K ⟶ Spec k`:
 The proofs use AxiomMath's `topologicalKrullDim_baseChange` and `genus_baseChange` (Stacks 0BY9),
 `isIso_globalSections_of_isProper` (Stacks 0BUG),
 `isGorensteinLocalRing_stalk_iff_of_locallyOfFiniteType` (Stacks 0C03).
+
+## References
+
+* [GL26, Theorem 1.7 and Reminder 11.2]
+* [Stacks, Tags 0BUG, 0BY9, 0C03]
 -/
 
 public noncomputable section

@@ -221,9 +221,10 @@ square (2)). -/
 theorem isIso_pullQc_map_upperTimesBaseChange_app_of_isPullback_id
     (K : (AlgebraicSpace.Dqc X₁).FullSubcategory) :
     IsIso ((pullQc r).map ((upperTimesBaseChange sq₃ hg' hW₁N.1 hW₁N.2.1 hu₁f).app K)) :=
-  have hX₁N := isNoetherian_of_isProper' q hZN hqp
+  have hX₁N := BaseChange.isNoetherianSpace_of_isProperHom q hZN hqp
   isIso_pullQc_map_upperTimesBaseChange_app sq₃ sq₂ hg' hg'p
-    (isNoetherian_of_isProper' g' hX₁N hg'p) hX₁N hW₁N hUN hu₁f hrf (isPerfect_of_isIso (𝟙 U)) K
+    (BaseChange.isNoetherianSpace_of_isProperHom g' hX₁N hg'p) hX₁N hW₁N hUN hu₁f hrf
+    (isPerfect_of_isIso (𝟙 U)) K
 
 include sq₁ sq₃ sq₄ sq₂ hc hc' hg'p hqp hZN hUN hrf hg' h₁ h₄ hK hf' hu₁f hW₁N in
 /-- **The base change map through compactifications** (the diagram argument of [Nee23,
@@ -233,7 +234,7 @@ r)^*` inverts the base change map `Lu^*g^×E ⟶ f^×Lv^*E` of the square (0). -
 theorem isIso_pullQc_comp_map_upperTimesBaseChange_app
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((pullQc (r ≫ p')).map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E)) := by
-  have hW₂N := isNoetherian_of_isProper' f' hW₁N
+  have hW₂N := BaseChange.isNoetherianSpace_of_isProperHom f' hW₁N
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq₃ hg'p)
   refine (isIso_pullQc_map_upperTimes_map_iff hp'
     (isQcqsHom_of_qcqs r hUN.1 hUN.2.1 hf'.srcQs) hK _).1 ?_
@@ -283,7 +284,7 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_comp (J : Type u)
     PreservesColimitsOfShape (Discrete J)
       ((upperTimes g hg ⋙ pullQc u) ⋙ pullQc (r ≫ p')) := by
   have hf'p := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq₃ hg'p
-  have hW₂N := isNoetherian_of_isProper' f' hW₁N hf'p
+  have hW₂N := BaseChange.isNoetherianSpace_of_isProperHom f' hW₁N hf'p
   have h₁' : IsIso (Functor.whiskerRight (upperTimesBaseChange sq₁ hq' hWN.1 hWN.2.1 huf)
       (pullQc r)) := @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ h₁
   have h₃' : IsIso (Functor.whiskerRight (upperTimesBaseChange sq₃ hg' hW₁N.1 hW₁N.2.1 hu₁f)

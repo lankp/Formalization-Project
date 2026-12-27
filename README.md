@@ -13,7 +13,7 @@ derived categories.  It is AI-assisted and free for others to use.
 
 We start from the TeX of a paper.  Each numbered result becomes a Lean theorem whose statement implies the
 printed one, and whose proof follows the printed proof.  What the proofs need and the libraries lack is
-formalized too.  [`FORMALIZATION.md`](FORMALIZATION.md) lists the papers and what is left out.
+formalized too.
 
 ## How we do it
 
@@ -24,19 +24,18 @@ formalized too.  [`FORMALIZATION.md`](FORMALIZATION.md) lists the papers and wha
 5. Verify: Lean checks the proofs; the statements are read against the paper.
 6. Publish.
 
-Nothing is assumed beyond Mathlib and AxiomMath: no `sorry`, no added axiom, no theorem taken as a hypothesis.
+Nothing is assumed: no `sorry`, no axiom beyond Lean's three standard ones, no theorem taken as a hypothesis.
+Everything beyond Mathlib is proved in this repository.
 
 ## Where to look
 
 | Read | for |
 |---|---|
 | [`FORMALIZATION.md`](FORMALIZATION.md) | the papers, the table of contents, and where each subject is |
-| [`results/main-theorems/`](results/main-theorems/README.md) | how to read a Lean statement |
+| [`results/READING.md`](results/READING.md) | how to read a Lean statement |
 | [`results/COVERAGE.md`](results/COVERAGE.md) | every numbered result and its Lean theorem |
 | [`results/VERIFICATION.md`](results/VERIFICATION.md) | what is checked, and how |
 | [`AGENTS.md`](AGENTS.md) | the rules for contributions |
-
-The Lean package is named `FourierMukai`.
 
 ## Building
 
@@ -52,7 +51,7 @@ lake build                            # first tier
 | Tier | Command | Needs | First build |
 |---|---|---|---|
 | first: Mathlib alone | `lake build` | 15 GB of disk | minutes |
-| second: algebraic spaces | `lake build FourierMukaiSpaces` | about 6 700 AxiomMath modules | more than an hour |
+| second: algebraic spaces | `lake build FourierMukaiSpaces` | about 6 700 more modules | more than an hour |
 | third: everything | `lake build FourierMukaiFull` | 30 GB of disk, 16 GB of memory, 16 GB of swap | about 17 hours |
 
 `scripts/axiommath/resume_build.sh start FourierMukaiFull` builds in the background and can be resumed.
@@ -65,7 +64,7 @@ for each tier: `Preprints/`, `Preprints/Spaces/`, `Preprints/Full/`.  Search for
 "Lemma 3.5"; the printed text stands above the Lean statement.  `Preprints/<KEY>.todo` names what is not
 stated there.  Numbers follow the TeX in
 [`manuscripts/`](manuscripts/), which is newer than arXiv.
-[How to read a statement](results/main-theorems/README.md) needs no knowledge of Lean.
+[How to read a statement](results/READING.md) needs no knowledge of Lean.
 
 **Is it proved?**  The computer checks this.  Lake's comparator confirms that each statement is proved
 from Lean's three standard axioms.  For [LP26], first tier:
@@ -79,7 +78,7 @@ lake comparator --config comparator/LP26.json     # ends with "Your solution is 
 [`results/VERIFICATION.md`](results/VERIFICATION.md) covers the other tiers.
 
 **What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use: about
-1 500 of this library and 3 100 of AxiomMath.  [The list](artifacts/trusted-base/README.md) says how each
+4 600, all in this repository.  [The list](artifacts/trusted-base/README.md) says how each
 was read.
 
 ## Attribution

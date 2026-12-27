@@ -105,6 +105,8 @@ abbrev residueShortComplex : ShortComplex (ModuleCat.{u'} R) where
   g := ModuleCat.ofHom (quotPow t 1)
   zero := ModuleCat.hom_ext (exact_mulPow_quotPow_one (t := t)).linearMap_comp_eq_zero
 
+/-- For a non-zero-divisor `t` of `R`, the sequence $0\to R/(t)\to R/(t^2)\to R/(t)\to0$, whose
+first map is the multiplication by `t` and whose second map is the projection, is exact. -/
 theorem shortExact_residueShortComplex (ht : t ∈ nonZeroDivisors R) :
     (residueShortComplex R t).ShortExact where
   exact := (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).2
@@ -197,11 +199,20 @@ def residueExtension : (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)) ⟶
     ((singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)))⟦(1 : ℤ)⟧ :=
   ((shortExact_residueShortComplex ht).map_of_exact Sk).singleδ
 
+/-- Let `t` be a non-zero-divisor of `R` and $\mathrm{Sk}$ an exact functor on the category of
+`R`-modules. The class of the extension
+$0\to\mathrm{Sk}(R/(t))\to\mathrm{Sk}(R/(t^2))\to\mathrm{Sk}(R/(t))\to0$ becomes zero after
+composition with the projection $\mathrm{Sk}(R/(t^2))\to\mathrm{Sk}(R/(t))$ on its source. -/
 theorem map_comp_residueExtension :
     (singleFunctor A 0).map (Sk.map (residueShortComplex R t).g) ≫ residueExtension Sk ht = 0 :=
   Pretriangulated.comp_distTriang_mor_zero₂₃ _
     ((shortExact_residueShortComplex ht).map_of_exact Sk).singleTriangle_distinguished
 
+/-- Let `t` be a non-zero-divisor of `R` and $\mathrm{Sk}$ an exact functor on the category of
+`R`-modules. The class of the extension
+$0\to\mathrm{Sk}(R/(t))\to\mathrm{Sk}(R/(t^2))\to\mathrm{Sk}(R/(t))\to0$ becomes zero after
+composition with the shift of the inclusion $\mathrm{Sk}(R/(t))\to\mathrm{Sk}(R/(t^2))$ on its
+target. -/
 theorem residueExtension_comp_map :
     residueExtension Sk ht ≫
       ((singleFunctor A 0).map (Sk.map (residueShortComplex R t).f))⟦(1 : ℤ)⟧' = 0 :=

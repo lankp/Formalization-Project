@@ -564,3 +564,6 @@ StacksFrontier.RingTheory.Depth.AlgebraMap
 StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
 StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowNaturalTransformations
 StacksFrontier.Homology.DerivedCategory.IsZero
+# A locally small triangulated category is equivalent to one with small groups of morphisms.
+# 71 modules on their own, free of MilnorPatching.Relative.
+StacksFrontier.CategoryTheory.Triangulated.ShrinkHomsTriangulated

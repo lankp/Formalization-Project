@@ -141,6 +141,8 @@ def Functor.mapShiftedHomLinearMap (E F : C) (n : ℤ) :
     (E ⟶ F⟦n⟧) →ₗ[k] (G.obj E ⟶ (G.obj F)⟦n⟧) :=
   (Linear.rightComp k (G.obj E) ((G.commShiftIso n).hom.app F)).comp (G.mapLinearMap k)
 
+/-- For a faithful linear functor `G` commuting with the shifts, the map $\operatorname{Hom}(E,
+F[n]) \to \operatorname{Hom}(G E, (G F)[n])$ is injective. -/
 theorem Functor.mapShiftedHomLinearMap_injective [G.Faithful] (E F : C) (n : ℤ) :
     Function.Injective (G.mapShiftedHomLinearMap k E F n) := fun _ _ huv ↦
   G.map_injective ((cancel_mono ((G.commShiftIso n).hom.app F)).1 huv)
@@ -161,6 +163,9 @@ noncomputable def Functor.mapShiftedHomLinearEquiv [G.Full] [G.Faithful] (E F : 
     ⟨G.mapShiftedHomLinearMap_injective k E F n,
       fun v ↦ ⟨G.preimage (v ≫ (G.commShiftIso n).inv.app F), by simp⟩⟩
 
+/-- For a fully faithful linear functor `G` commuting with the shifts, the isomorphism
+$\operatorname{Hom}(E, F[n]) \cong \operatorname{Hom}(G E, (G F)[n])$ sends `u` to $G(u)$ followed
+by the isomorphism $G(F[n]) \cong (G F)[n]$. -/
 @[simp]
 theorem Functor.mapShiftedHomLinearEquiv_apply [G.Full] [G.Faithful] (E F : C) (n : ℤ)
     (u : E ⟶ F⟦n⟧) :

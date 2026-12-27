@@ -257,7 +257,7 @@ lemma lam_hom_eq {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ 
   simp only [Iso.trans_hom, Iso.trans_inv, eqToIso.hom, eqToIso.inv, Category.assoc,
     eqToHom_refl, Category.id_comp]
 
-lemma comparison_eq {X Y X' Y' : AlgebraicSpaces B S hS}
+private lemma comparison_eq {X Y X' Y' : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (w : g' ≫ f = f' ≫ g) :
     ((smallEtaleDerivedModulePullbackCompIso B S hS f' g).hom ≫
         (smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
@@ -267,12 +267,17 @@ lemma comparison_eq {X Y X' Y' : AlgebraicSpaces B S hS}
           eqToIso (congrArg (fun f ↦ pull f) w)).inv := by
   rw [smallEtaleDerivedModulePullbackCompIso_eq, smallEtaleDerivedModulePullbackCompIso_eq]
 
+/-- The base change map `θ : Lg^*Rf_* ⟶ Rf'_*L(g')^*` of a commutative square is the mate, with
+respect to `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the isomorphism `L(f')^*Lg^* ≅ L(g')^*Lf^*` of
+the pseudofunctor `L(-)^*`. -/
 lemma theta_eq_mate {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y}
     {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : CommSq f' g' g f) :
     (tensorPullPushData B S hS).toPullPushData.theta sq =
       mateEquiv (pullPushAdj f) (pullPushAdj f')
         ((tensorPullPushData B S hS).toPullPushData.lam sq).hom := rfl
 
+/-- The isomorphism `L(f')^*Lg^* ≅ L(g')^*Lf^*` attached to a commutative square is the composite
+`L(f')^*Lg^* ≅ L(f' ≫ g)^* = L(g' ≫ f)^* ≅ L(g')^*Lf^*` of AxiomMath's composition isomorphisms. -/
 lemma lam_hom_eq_smallEtaleDerivedModulePullbackCompIso
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) :
@@ -282,6 +287,9 @@ lemma lam_hom_eq_smallEtaleDerivedModulePullbackCompIso
           eqToIso (congrArg (fun f ↦ pull f) w)).inv :=
   (lam_hom_eq sq w).trans (comparison_eq w).symm
 
+/-- The mate of the isomorphism `L(f')^*Lg^* ≅ L(g')^*Lf^*` attached to a commutative square is the
+mate of the composite `L(f')^*Lg^* ≅ L(f' ≫ g)^* = L(g' ≫ f)^* ≅ L(g')^*Lf^*` of AxiomMath's
+composition isomorphisms. -/
 lemma mate_lam_eq {X Y X' Y' : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : CommSq f' g' g f)
     (w : g' ≫ f = f' ≫ g) :
@@ -294,6 +302,9 @@ lemma mate_lam_eq {X Y X' Y' : AlgebraicSpaces B S hS}
   congrArg (mateEquiv (pullPushAdj f) (pullPushAdj f'))
     (lam_hom_eq_smallEtaleDerivedModulePullbackCompIso sq w)
 
+/-- AxiomMath's base change map `Lg^*Rf_* ⟶ Rf'_*L(g')^*` of a commutative square is the mate, with
+respect to `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the composite
+`L(f')^*Lg^* ≅ L(f' ≫ g)^* = L(g' ≫ f)^* ≅ L(g')^*Lf^*` of its composition isomorphisms. -/
 lemma twoSquare_eq_mate {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y}
     {f' : X' ⟶ Y'} {g' : X' ⟶ X} (w : g' ≫ f = f' ≫ g) :
     smallEtaleDerivedBaseChangeSquare B S hS f g f' g' w =
@@ -340,6 +351,8 @@ theorem flatBaseChangeRightQc_of_isFlat
   (congrArg IsIso (theta_app_eq_baseChangeMap C.sq₂ C.isPullback₂.w E)).mpr
     (isIso_baseChangeMap_sq₂ C hfl hqc hqs E hE)
 
+/-- The projection map `Rf_*(-) ⊗^L K ⟶ Rf_*(- ⊗^L Lf^*K)` is the mate, with respect to
+`Lf^* ⊣ Rf_*`, of the isomorphism `Lf^*(- ⊗^L K) ≅ Lf^*(-) ⊗^L Lf^*K`. -/
 lemma projMap_eq_mate {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (K : D B S hS Y) :
     (tensorPullPushData B S hS).projMap f K =
       mateEquiv (pullPushAdj f) (pullPushAdj f)
@@ -507,15 +520,15 @@ instance isIso_tensorPullPushData_adj_id_counit :
     IsIso ((tensorPullPushData B S hS).adj (𝟙 X)).counit :=
   isIso_pullPushAdj_id_counit X
 
-lemma isIso_theta_const_sq₂ :
+private lemma isIso_theta_const_sq₂ :
     IsIso ((tensorPullPushData B S hS).theta (constFMCube (AlgebraicSpaces B S hS) X).sq₂) :=
   isIso_theta_of_isIso (p := 𝟙 X) (p' := 𝟙 X) _ _
 
-lemma isIso_theta_const_sq₁ :
+private lemma isIso_theta_const_sq₁ :
     IsIso ((tensorPullPushData B S hS).theta (constFMCube (AlgebraicSpaces B S hS) X).sq₁) :=
   isIso_theta_of_isIso (p := 𝟙 X) (p' := 𝟙 X) _ _
 
-lemma isIso_projMap_id (K : D B S hS X) :
+private lemma isIso_projMap_id (K : D B S hS X) :
     IsIso ((tensorPullPushData B S hS).projMap (𝟙 X) K) :=
   isIso_projMap_of_isIso _ _ _
 
@@ -544,6 +557,7 @@ theorem constFMCube_projectionFormulaQc :
 noncomputable def zeroObj : D B S hS X :=
   Classical.choose (Limits.HasZeroObject.zero (C := D B S hS X))
 
+/-- The object `zeroObj X` of `D(𝒪_X)` is a zero object. -/
 lemma isZero_zeroObj : Limits.IsZero (zeroObj X) :=
   Classical.choose_spec (Limits.HasZeroObject.zero (C := D B S hS X))
 

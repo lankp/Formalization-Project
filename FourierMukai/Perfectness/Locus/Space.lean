@@ -191,6 +191,7 @@ def perfectLocusSubfunctor :
     Subfunctor Z.1 :=
   openSubspaceOfPoints B S hS Z.1 (perfectLocus C)
 
+/-- The perfect locus of an object `C ∈ D(𝒪_Z)` is an open subspace of `Z`. -/
 theorem isOpenSubspace_perfectLocus :
     IsOpenSubspace B S hS (perfectLocusSubfunctor C) :=
   isOpenSubspace_openSubspaceOfPoints B S hS Z.2 _ (isOpen_perfectLocus C)
@@ -206,6 +207,7 @@ def perfectLocusι :
     perfectLocusSpace C ⟶ Z :=
   ObjectProperty.homMk (perfectLocusSubfunctor C).ι
 
+/-- The inclusion of the perfect locus of `C` into `Z` is an open immersion. -/
 theorem isOpenImmersion_perfectLocusι :
     IsOpenImmersion B S hS (perfectLocusι C).hom :=
   (isOpenSubspace_perfectLocus C).2

@@ -329,7 +329,7 @@ include sq hgp hYN hr in
 /-- An open subspace of `W = X ×_Z Y`, for `g : X ⟶ Z` proper and `Y` Noetherian, is Noetherian. -/
 theorem isNoetherian_of_isOpenImmersion_of_isPullback : Space.IsNoetherian B S hS
     B.contains_terminal U.1 :=
-  have hWN := isNoetherian_of_isProper' f hYN
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp)
   isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal U.2 W.2 r.hom hr
     (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal W.2 U.2 hWN r.hom

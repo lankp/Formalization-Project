@@ -86,6 +86,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 def BoundedEnvelope (H : C) : ObjectProperty C := fun X ↦
   ∃ n : ℤ, 0 ≤ n ∧ envelope.{v} H (-n) n X
 
+/-- The zero object lies in the envelope `⟨H⟩^[0,0]`. -/
 lemma zero_mem_envelope_zero (H : C) : envelope.{v} H 0 0 (0 : C) := by
   refine ⟨H⟦-(0 : ℤ)⟧,
     Coprod.of_mem _ ⟨0, le_rfl, le_rfl, ⟨Iso.refl _⟩⟩, ⟨?_⟩⟩

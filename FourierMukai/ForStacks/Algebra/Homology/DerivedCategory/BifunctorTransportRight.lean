@@ -53,6 +53,8 @@ def bifunctorTransportSourceRight (K : CochainComplex C ℤ) :
     (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft (P.obj K) e.hom ≫
       (Functor.associator _ _ _).inv
 
+/-- The morphism `Ψ(T(K, L)) ⟶ Φ(P(K, L))` natural in `L` has the same components as the one natural
+in `K`. -/
 lemma bifunctorTransportSourceRight_app (K L : CochainComplex C ℤ) :
     (bifunctorTransportSourceRight c e K).app L = (bifunctorTransportSource c e L).app K := by
   rw [bifunctorTransportSource_app]
@@ -66,6 +68,8 @@ def bifunctorTransportTargetRight (K : CochainComplex C ℤ) :
     Functor.whiskerRight e.hom _ ≫ (Functor.associator _ _ _).hom ≫
       Functor.whiskerLeft Φ (NatTrans.appAt c' (Φ.obj K)) ≫ (Functor.associator _ _ _).inv
 
+/-- The morphism `T'(Ψ(K), Ψ(L)) ⟶ P'(Φ(K), Φ(L))` natural in `L` has the same components as the one
+natural in `K`. -/
 lemma bifunctorTransportTargetRight_app (K L : CochainComplex C ℤ) :
     (bifunctorTransportTargetRight c' e K).app L = (bifunctorTransportTarget c' e L).app K := by
   rw [bifunctorTransportTarget_app]

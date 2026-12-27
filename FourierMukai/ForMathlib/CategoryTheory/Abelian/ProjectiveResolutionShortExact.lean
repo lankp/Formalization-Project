@@ -48,10 +48,14 @@ def twoTermComplexXOneIso {X₁ X₂ : C} (f : X₁ ⟶ X₂) : (twoTermComplex 
 def twoTermComplexXZeroIso {X₁ X₂ : C} (f : X₁ ⟶ X₂) : (twoTermComplex f).X 0 ≅ X₂ :=
   HomologicalComplex.doubleXIso₁ f rfl (by simp)
 
+/-- The terms of degree at least `2` of the complex $X_1\to X_2$, with $X_2$ in degree `0`, are
+zero. -/
 lemma isZero_twoTermComplex_X {X₁ X₂ : C} (f : X₁ ⟶ X₂) (n : ℕ) :
     IsZero ((twoTermComplex f).X (n + 2)) :=
   HomologicalComplex.isZero_double_X f rfl (n + 2) (by lia) (by lia)
 
+/-- The differential from degree `1` to degree `0` of the complex $X_1\to X_2$ given by `f` is `f`,
+up to the identifications of the terms with $X_1$ and $X_2$. -/
 lemma twoTermComplex_d {X₁ X₂ : C} (f : X₁ ⟶ X₂) :
     (twoTermComplex f).d 1 0 = (twoTermComplexXOneIso f).hom ≫ f ≫
       (twoTermComplexXZeroIso f).inv :=
@@ -63,6 +67,8 @@ def twoTermAugmentation : twoTermComplex S.f ⟶ (ChainComplex.single₀ C).obj 
   (ChainComplex.toSingle₀Equiv _ _).symm
     ⟨(twoTermComplexXZeroIso S.f).hom ≫ S.g, by simp [twoTermComplex_d]⟩
 
+/-- In degree `0` the augmentation of the complex $X_1\to X_2$ to $X_3$ is the given morphism
+$X_2\to X_3$, up to the identification of the term of degree `0` with $X_2$. -/
 lemma twoTermAugmentation_f_zero : (twoTermAugmentation S).f 0 =
     (twoTermComplexXZeroIso S.f).hom ≫ S.g :=
   ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _

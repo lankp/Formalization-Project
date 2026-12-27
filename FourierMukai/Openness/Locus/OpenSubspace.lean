@@ -8,6 +8,7 @@ module
 public import FourierMukai.Statements.Notions
 public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 public import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStalkLocalProperties
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceCorrespondence
@@ -20,7 +21,9 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsMono
 Used in the proof of GL26 Proposition 12.8 (`prop:relatively_perfect_locus`,
 `FourierMukai/Openness/Locus/RelativelyPerfect.lean`), over algebraic spaces.
 
-AxiomMath: `openSubspaceOfPoints`, `isOpenSubspace_openSubspaceOfPoints`,
+The open subspace with set of points `W ⊆ |X|` is AxiomMath's `openPointsSubspace B S hS X W hW`,
+and `openPointsSubspaceHom B S hS X W hW` is its inclusion in `X`, an open immersion, hence flat.
+Also from AxiomMath: `openSubspaceOfPoints`, `isOpenSubspace_openSubspaceOfPoints`,
 `range_pointsMap_ι_openSubspaceOfPoints`,
 `noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian`, `exists_atlas_iff_forall_etale`,
 `isLocallyNoetherian_isLocal_etale`, `isEtale_comp`, `pointsMap_injective_of_mono`,
@@ -28,21 +31,19 @@ AxiomMath: `openSubspaceOfPoints`, `isOpenSubspace_openSubspaceOfPoints`,
 
 ## Main definitions
 
-* `openSubspace W hW`, `openSubspaceι W hW : openSubspace W hW ⟶ X`: the open subspace with
-  `|openSubspace W hW| = W` (`range_ptsMap_openSubspaceι`), an open immersion, hence flat.
-* `openSubspaceLift`: a morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` factors through it.
+* `openPointsSubspaceLift`: a morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` factors through it.
 
 ## Main results
 
 For an algebraic space `X` and an open subset `W ⊆ |X|` (Stacks 03BZ):
 
-* `isQuasiCompactSpace_openSubspace`: for `X` Noetherian it is quasi-compact (Stacks 04ZF: `|X|`
-  is a Noetherian topological space, so `W` is compact;
+* `isQuasiCompactSpace_openPointsSubspace`: for `X` Noetherian it is quasi-compact
+  (Stacks 04ZF: `|X|` is a Noetherian topological space, so `W` is compact;
   `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`).
-* `isAbsolutelyQuasiSeparated_openSubspace`: for `X` quasi-separated it is quasi-separated.
-* `isNoetherianSpace_openSubspace`: for `X` Noetherian it is Noetherian (Stacks 03E8, 0465).
-* `isOpenEmbedding_ptsMap_openSubspaceι`: `|openSubspace W hW| ⟶ |X|` is an open embedding
-  (Stacks 06RV).
+* `isAbsolutelyQuasiSeparated_openPointsSubspace`: for `X` quasi-separated it is quasi-separated.
+* `isNoetherianSpace_openPointsSubspace`: for `X` Noetherian it is Noetherian (Stacks 03E8, 0465).
+* `isOpenEmbedding_ptsMap_openPointsSubspaceHom`: `|openPointsSubspace B S hS X W hW| ⟶ |X|` is an
+  open embedding (Stacks 06RV).
 
 ## References
 
@@ -63,27 +64,19 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} (W : Set (Pts X)) (hW : IsOpen W)
 
-/-- The open subspace of `X` whose points are the open subset `W ⊆ |X|` (Stacks 03BZ). -/
-def openSubspace : AlgebraicSpaces B S hS :=
-  ⟨(openSubspaceOfPoints B S hS X.1 W).toFunctor,
-    (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW).1⟩
-
-/-- The inclusion of the open subspace with point set `W`. -/
-def openSubspaceι : openSubspace W hW ⟶ X :=
-  ObjectProperty.homMk (openSubspaceOfPoints B S hS X.1 W).ι
-
-/-- The inclusion of `openSubspace W hW` is an open immersion. -/
-theorem isOpenImmersion_openSubspaceι :
-    IsOpenImmersion B S hS (openSubspaceι W hW).hom :=
+/-- The inclusion of `openPointsSubspace` is an open immersion. -/
+theorem isOpenImmersion_openPointsSubspaceHom :
+    IsOpenImmersion B S hS (openPointsSubspaceHom B S hS _ W hW).hom :=
   (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW).2
 
-/-- The inclusion of `openSubspace W hW` is flat (an open immersion is étale). -/
-theorem isFlatHom_openSubspaceι : IsFlatHom (openSubspaceι W hW) :=
+/-- The inclusion of `openPointsSubspace` is flat (an open immersion is étale). -/
+theorem isFlatHom_openPointsSubspaceHom : IsFlatHom (openPointsSubspaceHom B S hS _ W hW) :=
   isFlat_of_isEtale B S hS
-    (isEtale_of_isOpenImmersion B S hS (isOpenImmersion_openSubspaceι W hW))
+    (isEtale_of_isOpenImmersion B S hS (isOpenImmersion_openPointsSubspaceHom W hW))
 
-/-- `|openSubspace W hW| = W`. -/
-theorem range_ptsMap_openSubspaceι : Set.range (ptsMap (openSubspaceι W hW)) = W :=
+/-- `|openPointsSubspace B S hS X W hW| = W`. -/
+theorem range_ptsMap_openPointsSubspaceHom :
+    Set.range (ptsMap (openPointsSubspaceHom B S hS _ W hW)) = W :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS W
 
 /-- A morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` has its image in the subfunctor cut out by
@@ -98,21 +91,25 @@ theorem range_le_openSubspaceOfPoints {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
 
 /-- A morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` factors through the open subspace with point set
 `W` (Stacks 03BZ). -/
-def openSubspaceLift {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
-    (h : Set.range (ptsMap t) ⊆ W) : Z ⟶ openSubspace W hW :=
+def openPointsSubspaceLift {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
+    (h : Set.range (ptsMap t) ⊆ W) : Z ⟶ openPointsSubspace B S hS _ W hW :=
   ObjectProperty.homMk (Subfunctor.lift t.hom (range_le_openSubspaceOfPoints W t h))
 
-theorem openSubspaceLift_ι {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
-    (h : Set.range (ptsMap t) ⊆ W) : openSubspaceLift W hW t h ≫ openSubspaceι W hW = t :=
+/-- If the image of `|t|` lies in the open set `W`, the morphism
+`openPointsSubspaceLift W hW t h` to the open subspace of `X` with points `W`, followed by the
+inclusion into `X`, is `t`. -/
+theorem openPointsSubspaceLift_ι {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
+    (h : Set.range (ptsMap t) ⊆ W) : openPointsSubspaceLift W hW t h ≫
+      openPointsSubspaceHom B S hS _ W hW = t :=
   ObjectProperty.hom_ext _
     (Subfunctor.lift_ι t.hom (range_le_openSubspaceOfPoints W t h))
 
 /-- An open subspace of a Noetherian algebraic space is quasi-compact (Stacks 04ZF: `|X|` is a
 Noetherian topological space; Stacks 06RV,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`). -/
-theorem isQuasiCompactSpace_openSubspace
+theorem isQuasiCompactSpace_openPointsSubspace
     (hX : IsNoetherianSpace X) :
-    IsQuasiCompactSpace B S hS (openSubspace W hW).1 := by
+    IsQuasiCompactSpace B S hS (openPointsSubspace B S hS _ W hW).1 := by
   have : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
     noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
   refine (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2
@@ -120,35 +117,36 @@ theorem isQuasiCompactSpace_openSubspace
   exact TopologicalSpace.NoetherianSpace.isCompact _
 
 /-- An open subspace of a quasi-separated algebraic space is quasi-separated. -/
-theorem isAbsolutelyQuasiSeparated_openSubspace
+theorem isAbsolutelyQuasiSeparated_openPointsSubspace
     (hX : IsQuasiSeparatedSpace X) :
-    IsQuasiSeparatedSpace (openSubspace W hW) :=
-  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal (openSubspace W hW).2 hX
-    (WeakApproximability.isQuasiSeparated_of_mono' (openSubspaceOfPoints B S hS X.1 W).ι)
+    IsQuasiSeparatedSpace (openPointsSubspace B S hS _ W hW) :=
+  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
+    (openPointsSubspace B S hS _ W hW).2 hX
+    (isQuasiSeparated_of_mono B S hS (openSubspaceOfPoints B S hS X.1 W).ι inferInstance)
 
 /-- **An open subspace of a Noetherian algebraic space is Noetherian**: it is quasi-compact
-(`isQuasiCompactSpace_openSubspace`), quasi-separated, and locally Noetherian because every
+(`isQuasiCompactSpace_openPointsSubspace`), quasi-separated, and locally Noetherian because every
 scheme étale over it is étale over `X` (Stacks 03E8, 0465; an open immersion is étale). -/
-theorem isNoetherianSpace_openSubspace
+theorem isNoetherianSpace_openPointsSubspace
     (hX : IsNoetherianSpace X) :
-    IsNoetherianSpace (openSubspace W hW) :=
-  ⟨isQuasiCompactSpace_openSubspace W hW hX,
-    isAbsolutelyQuasiSeparated_openSubspace W hW hX.2.1,
+    IsNoetherianSpace (openPointsSubspace B S hS _ W hW) :=
+  ⟨isQuasiCompactSpace_openPointsSubspace W hW hX,
+    isAbsolutelyQuasiSeparated_openPointsSubspace W hW hX.2.1,
     (exists_atlas_iff_forall_etale B S hS _ (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)
-      (openSubspace W hW).2).2 fun V g hg ↦
+      (openPointsSubspace B S hS _ W hW).2).2 fun V g hg ↦
       (exists_atlas_iff_forall_etale B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)
-        X.2).1 hX.2.2 V (g ≫ (openSubspaceι W hW).hom)
+        X.2).1 hX.2.2 V (g ≫ (openPointsSubspaceHom B S hS _ W hW).hom)
         ((isEtale_iff_presheaf_of_yoneda B S hS _).1
           (isEtale_comp B S hS ((isEtale_iff_presheaf_of_yoneda B S hS g).2 hg)
-            (isEtale_of_isOpenImmersion B S hS (isOpenImmersion_openSubspaceι W hW))))⟩
+            (isEtale_of_isOpenImmersion B S hS (isOpenImmersion_openPointsSubspaceHom W hW))))⟩
 
-/-- `|openSubspace W hW| ⟶ |X|` is an open embedding (Stacks 06RV: the inclusion is a
+/-- `|openPointsSubspace B S hS X W hW| ⟶ |X|` is an open embedding (Stacks 06RV: the inclusion is a
 monomorphism, so injective on points; an open immersion is open on points). -/
-theorem isOpenEmbedding_ptsMap_openSubspaceι :
-    Topology.IsOpenEmbedding (ptsMap (openSubspaceι W hW)) :=
+theorem isOpenEmbedding_ptsMap_openPointsSubspaceHom :
+    Topology.IsOpenEmbedding (ptsMap (openPointsSubspaceHom B S hS _ W hW)) :=
   Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
     (continuous_pointsMap B S hS _)
     (pointsMap_injective_of_mono B S hS (openSubspaceOfPoints B S hS X.1 W).ι)
-    (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ (isOpenImmersion_openSubspaceι W hW))
+    (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ (isOpenImmersion_openPointsSubspaceHom W hW))
 
 end FourierMukai.Openness

@@ -29,9 +29,9 @@ The descent of perfectness for `X`, `Y` Noetherian is the last claim of Proposit
 
 What is proved here:
 
-* `isPseudoCoherent_pull`, `perf_pull_of_perf`: the first claim, both readings, for
+* `isPseudoCoherent_pull`, `perf_pull`: the first claim, both readings, for
   every morphism `f` of algebraic spaces and every `E ∈ D(X)` (Stacks 08H4 for spaces, 08H6).
-* `isPseudoCoherent_of_isPseudoCoherent_pull`: the second claim, descent of pseudo-coherence
+* `isPseudoCoherent_of_pull_of_flat_surjective`: the second claim, descent of pseudo-coherence
   for `E ∈ D_qc(X)` and `f` flat, surjective and quasi-compact, as in GL26.
 * `isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace`: its special case for `f` flat
   and surjective between Noetherian spaces; `isPseudoCoherent_iff_isPseudoCoherent_pull`: that case
@@ -103,22 +103,29 @@ theorem isPseudoCoherent_pull
     AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E) :=
   AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E hE
 
-/-- **Lemma 3.7**, first claim, perfect reading
-(`lem:pseudocoherence_affine_faithfully_flat_cover`): `Lf^*` preserves perfectness, for every
-morphism `f : Y ⟶ X` of algebraic spaces (Stacks 08H6). -/
-theorem perf_pull_of_perf
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X} (hE : Perf X E) :
-    Perf Y ((pull f).obj E) :=
+/-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), first claim, perfectness:
+for every morphism `f : Y ⟶ X` of algebraic spaces and every perfect `E ∈ D(X)`, `Lf^*E` is perfect
+(Stacks 08H6, `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`).
+
+The source statement is quoted at `isPseudoCoherent_pull`. -/
+@[paper GL26 "lem:pseudocoherence_affine_faithfully_flat_cover" "(first claim, perfectness)"]
+theorem perf_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X}
+    (hE : AlgebraicSpace.Perf X E) : AlgebraicSpace.Perf Y ((pull f).obj E) :=
   AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f E hE
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim: for
-`f : Y ⟶ X` flat, surjective and quasi-compact, and `E ∈ D_qc(X)`, if `Lf^*E` is
-pseudo-coherent then so is `E`.  The proof is GL26's: `{f}` is an fpqc covering (Stacks 03MQ),
-and `m`-pseudo-coherence (Stacks 08FT, 08FU (2)) descends along it for every `m`
-(Stacks 0DL1). -/
-theorem isPseudoCoherent_of_isPseudoCoherent_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+`f : Y ⟶ X` flat, surjective and quasi-compact and `E ∈ D_qc(X)`, if `Lf^*E` is pseudo-coherent then
+so is `E`.  The proof is that of [GL26]: `{f}` is an fpqc covering (Stacks 03MQ), and
+`m`-pseudo-coherence (Stacks 08FT, 08FU (2)) descends along it for every `m` (Stacks 0DL1).
+
+Source statement: Let $f\colon Y \to X$ be a morphism of algebraic spaces and $E\in D(X)$. [...]
+Additionally, if $E\in D_{\operatorname{qc}}(X)$ and $f$ is flat, surjective and quasi-compact, then
+$E$ is pseudocoherent whenever $\mathbf{L}f^\ast E$ is pseudocoherent. -/
+@[paper GL26 "lem:pseudocoherence_affine_faithfully_flat_cover" "(second claim)"]
+theorem isPseudoCoherent_of_pull_of_flat_surjective {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (hqc : IsQuasiCompact B S hS f.hom)
-    (E : D B S hS X) (hE : Dqc X E) (h : AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E)) :
+    (E : D B S hS X) (hE : AlgebraicSpace.Dqc X E)
+    (h : AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E)) :
     AlgebraicSpace.IsPseudoCoherent X E := by
   have hcov := AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective B
     S hS f (I := Unit) hqc hf hs
@@ -133,13 +140,13 @@ theorem isPseudoCoherent_of_isPseudoCoherent_pull {X Y : AlgebraicSpaces B S hS}
 Noetherian case: for a faithfully flat (flat and surjective) morphism `f : Y ⟶ X` of Noetherian
 algebraic spaces and `E ∈ D_qc(X)`, if `Lf^*E` is pseudo-coherent then so is `E`.  Here `f` is
 quasi-compact because `Y` is quasi-compact and `X` quasi-separated (Stacks 073B), so this is
-`isPseudoCoherent_of_isPseudoCoherent_pull`. -/
+`isPseudoCoherent_of_pull_of_flat_surjective`. -/
 theorem isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace
     {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y)
     (f : Y ⟶ X) (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (E : D B S hS X)
     (hE : Dqc X E) (h : AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E)) :
       AlgebraicSpace.IsPseudoCoherent X E :=
-  isPseudoCoherent_of_isPseudoCoherent_pull f hf hs
+  isPseudoCoherent_of_pull_of_flat_surjective f hf hs
     ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
       hX.2.1 hY.1
       f.hom) E hE h

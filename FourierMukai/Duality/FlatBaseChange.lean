@@ -213,7 +213,7 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace (sq : IsPullbac
           ((quasicoherentDerivedModulePullback u).obj M)
           ((quasicoherentDerivedModulePullback v).obj E))) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
-  have hWN := isNoetherian_of_isProper' f hYN
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp)
   have hsq := AlgebraicSpaces.isPullback_hom B S hS sq
   have hu : IsEtale B S hS u.hom :=
@@ -258,7 +258,7 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u f g v)
     (hE : DplusQc Z E.obj) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
   have hfp : IsProper B S hS f.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
-  have hWN := isNoetherian_of_isProper' f hYN hfp
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN hfp
   refine isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace sq hg hgp hXN hYN hv hvqa hvf E
     (fun M hM ↦ ?_) fun M hM ↦ ?_
   · have hLM := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hXN M).1

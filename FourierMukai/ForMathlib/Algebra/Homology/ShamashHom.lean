@@ -54,10 +54,14 @@ def project (n : ℕ) : (∀ i, T i) →ₗ[R] grade R T n :=
   (LinearMap.pi fun j ↦ if j ≤ n ∧ (n + j) % 2 = 0 then LinearMap.proj j else 0).codRestrict
     (grade R T n) fun g ↦ mem_grade.mpr fun j hj ↦ by simp [hj]
 
+/-- The projection of $\prod_jT_j$ onto $G_n$ keeps the component `j` of a family if $j\le n$ and
+$j\equiv n\bmod2$. -/
 theorem project_apply_of {n j : ℕ} (h : j ≤ n ∧ (n + j) % 2 = 0) (g : ∀ i, T i) :
     (project R T n g : ∀ i, T i) j = g j := by
   rw [project, LinearMap.codRestrict_apply, LinearMap.pi_apply, ite_eq_left h, LinearMap.proj_apply]
 
+/-- The projection of $\prod_jT_j$ onto $G_n$ replaces the component `j` of a family by zero unless
+$j\le n$ and $j\equiv n\bmod2$. -/
 theorem project_apply_of_not {n j : ℕ} (h : ¬(j ≤ n ∧ (n + j) % 2 = 0)) (g : ∀ i, T i) :
     (project R T n g : ∀ i, T i) j = 0 := by
   rw [project, LinearMap.codRestrict_apply, LinearMap.pi_apply, ite_eq_right h,
@@ -69,11 +73,14 @@ $j \equiv n \bmod 2$). -/
 def incl [DecidableEq ℕ] (n j : ℕ) : T j →ₗ[R] grade R T n :=
   project R T n ∘ₗ LinearMap.single R T j
 
+/-- For $j\le n$ with $j\equiv n\bmod2$, the component `j` of the image of $x\in T_j$ in $G_n$ is
+`x`. -/
 theorem incl_apply_same [DecidableEq ℕ] {n j : ℕ} (h : j ≤ n ∧ (n + j) % 2 = 0) (x : T j) :
     (incl R T n j x : ∀ i, T i) j = x := by
   rw [incl, LinearMap.comp_apply, project_apply_of h]
   simp
 
+/-- For $i≠j$, the component `i` of the image of $x\in T_j$ in $G_n$ is zero. -/
 theorem incl_apply_of_ne [DecidableEq ℕ] {n j i : ℕ} (h : i ≠ j) (x : T j) :
     (incl R T n j x : ∀ i, T i) i = 0 := by
   by_cases hi : i ≤ n ∧ (n + i) % 2 = 0
@@ -81,6 +88,7 @@ theorem incl_apply_of_ne [DecidableEq ℕ] {n j i : ℕ} (h : i ≠ j) (x : T j)
     simp [h]
   · exact project_apply_of_not hi _
 
+/-- The map $T_j\to G_n$ is zero unless $j\le n$ and $j\equiv n\bmod2$. -/
 theorem incl_eq_zero [DecidableEq ℕ] {n j : ℕ} (h : ¬(j ≤ n ∧ (n + j) % 2 = 0)) :
     incl R T n j = 0 := by
   refine LinearMap.ext fun x ↦ Subtype.ext (funext fun i ↦ ?_)
@@ -97,7 +105,7 @@ theorem sum_incl [DecidableEq ℕ] (n : ℕ) (h : grade R T n) :
   by_cases hj : j ≤ n ∧ (n + j) % 2 = 0
   · rw [Finset.sum_eq_single j (fun i _ hi ↦ incl_apply_of_ne (Ne.symm hi) _)
       (fun hj' ↦ absurd (mem_range.mpr (by lia)) hj'), incl_apply_same hj]
-  · rw [h.2 j hj]
+  · rw [mem_grade.1 h.2 j hj]
     refine Finset.sum_eq_zero fun i _ ↦ ?_
     by_cases hi : j = i
     · subst hi
@@ -118,10 +126,13 @@ theorem apply_d_eq_sum_apply_incl [DecidableEq ℕ]
   rw [coe_d_apply, truncate_apply_of_le (by simpa [Nat.lt_succ_iff] using hi), totalD_apply,
     map_add, map_add, add_eq_left]
   rcases i with _ | k
-  · change φ (incl R T n 0 0) = 0
-    rw [map_zero, map_zero]
-  · exact LinearMap.congr_fun (hσ k (φ ∘ₗ incl R T n (k + 1))) ((g : ∀ i, T i) k)
+  · rw [sigmaPart_zero, LinearMap.zero_apply, map_zero, map_zero]
+  · rw [sigmaPart_succ_apply]
+    exact LinearMap.congr_fun (hσ k (φ ∘ₗ incl R T n (k + 1))) ((g : ∀ i, T i) k)
 
+/-- Suppose that every linear map $T_{j+1}\to K$ vanishes on the image of $\sigma$. Then every
+linear map $\varphi\colon G_n\to K$ vanishes on the differentials of the elements of the component
+$T_0$ of $G_{n+1}$. -/
 theorem apply_d_incl_zero [DecidableEq ℕ]
     (hσ : ∀ (j : ℕ) (α : T (j + 1) →ₗ[R] K), α ∘ₗ sig j = 0) (n : ℕ)
     (φ : grade R T n →ₗ[R] K) (x : T 0) : φ (d del sig n (incl R T (n + 1) 0 x)) = 0 := by
@@ -129,6 +140,9 @@ theorem apply_d_incl_zero [DecidableEq ℕ]
   refine Finset.sum_eq_zero fun i _ ↦ ?_
   rw [incl_apply_of_ne (Nat.succ_ne_zero i), map_zero, map_zero, map_zero]
 
+/-- Suppose that every linear map $T_{j+1}\to K$ vanishes on the image of $\sigma$. For a linear map
+$\varphi\colon G_n\to K$ and `x` in the component $T_{k+1}$ of $G_{n+1}$, the value of $\varphi$ at
+the differential of `x` is its value at $\partial(x)$ in the component $T_k$ of $G_n$. -/
 theorem apply_d_incl_succ [DecidableEq ℕ]
     (hσ : ∀ (j : ℕ) (α : T (j + 1) →ₗ[R] K), α ∘ₗ sig j = 0) (n : ℕ)
     (φ : grade R T n →ₗ[R] K) (k : ℕ) (x : T (k + 1)) :
@@ -145,6 +159,9 @@ variable (R T K) in
 def components [DecidableEq ℕ] (n : ℕ) :
     (grade R T n →ₗ[R] K) →ₗ[R] (∀ j : Fin (n + 1), T j →ₗ[R] K) :=
   LinearMap.pi fun j ↦ LinearMap.lcomp R K (incl R T n j)
+
+theorem components_apply [DecidableEq ℕ] (n : ℕ) (φ : grade R T n →ₗ[R] K) (j : Fin (n + 1)) :
+    components R T K n φ j = φ ∘ₗ incl R T n j := rfl
 
 /-- A linear map on $G_n$ is determined by its components. -/
 theorem components_injective [DecidableEq ℕ] (n : ℕ) :
@@ -165,6 +182,9 @@ private theorem ofComponents_apply (n : ℕ) (α : ∀ j : Fin (n + 1), T j →�
     ofComponents R T n α g = ∑ j : Fin (n + 1), α j ((g : ∀ i, T i) j) :=
   LinearMap.sum_apply _ _ _
 
+/-- Let $\alpha_j\colon T_j\to K$, $j\le n$, be linear maps with $\alpha_j=0$ unless
+$j\equiv n\bmod2$. The linear map $G_n\to K$ with components $\alpha_j$ restricts to $\alpha_i$ on
+each $T_i$. -/
 theorem ofComponents_incl [DecidableEq ℕ] (n : ℕ) (α : ∀ j : Fin (n + 1), T j →ₗ[R] K)
     (hα : ∀ j : Fin (n + 1), (n + j) % 2 ≠ 0 → α j = 0) (i : Fin (n + 1)) (x : T i) :
     ofComponents R T n α (incl R T n i x) = α i x := by
@@ -195,12 +215,11 @@ theorem map_components_ker_homD (n : ℕ) :
   · rintro ⟨φ, hφ, rfl⟩ j
     split_ifs with hj
     · refine LinearMap.mem_ker.mpr (LinearMap.ext fun x ↦ ?_)
-      change φ (incl R T n j (del j x)) = 0
-      rw [← apply_d_incl_succ hσ]
+      rw [Module.homSeqD_apply] at hφ ⊢
+      rw [components_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← apply_d_incl_succ hσ]
       exact LinearMap.congr_fun hφ _
     · refine (Submodule.mem_bot R).mpr (LinearMap.ext fun x ↦ ?_)
-      change φ (incl R T n j x) = 0
-      rw [incl_eq_zero (fun h ↦ hj h.2)]
+      rw [components_apply, LinearMap.comp_apply, incl_eq_zero (fun h ↦ hj h.2)]
       simp
   · intro hα
     have hα0 : ∀ j : Fin (n + 1), (n + j) % 2 ≠ 0 → α j = 0 := fun j hj ↦ by
@@ -208,13 +227,13 @@ theorem map_components_ker_homD (n : ℕ) :
       rwa [ite_eq_right hj, Submodule.mem_bot] at this
     refine ⟨ofComponents R T n α, LinearMap.ext fun g ↦ ?_, funext fun i ↦
       LinearMap.ext fun x ↦ ofComponents_incl n α hα0 i x⟩
-    change ofComponents R T n α (d del sig n g) = 0
-    rw [apply_d_eq_sum_apply_incl hσ]
+    rw [Module.homSeqD_apply, LinearMap.comp_apply, apply_d_eq_sum_apply_incl hσ]
     refine Finset.sum_eq_zero fun i hi ↦ ?_
     rw [ofComponents_incl n α hα0 ⟨i, mem_range.mp hi⟩]
     have := hα ⟨i, mem_range.mp hi⟩
     split_ifs at this with h
-    · exact LinearMap.congr_fun (LinearMap.mem_ker.mp this) _
+    · rw [LinearMap.mem_ker, Module.homSeqD_apply] at this
+      exact LinearMap.congr_fun this _
     · rw [(Submodule.mem_bot R).mp this, LinearMap.zero_apply]
 
 /-- In degree zero, the coboundaries of $\operatorname{Hom}(G, K)$ are the maps whose components
@@ -227,7 +246,8 @@ theorem map_components_homCoboundaries_zero :
   simp only [Submodule.mem_map, Submodule.mem_pi, Set.mem_univ, forall_true_left]
   constructor
   · rintro ⟨φ, hφ, rfl⟩ j
-    rw [(Submodule.mem_bot R).mp hφ, map_zero]
+    rw [Module.homSeqCoboundaries_zero, Submodule.mem_bot] at hφ
+    rw [hφ, map_zero]
     exact Submodule.zero_mem _
   · intro hα
     refine ⟨0, Submodule.zero_mem _, ?_⟩
@@ -236,7 +256,8 @@ theorem map_components_homCoboundaries_zero :
     have := hα j
     obtain ⟨j, hj⟩ := j
     obtain rfl : j = 0 := by lia
-    split_ifs at this <;> exact ((Submodule.mem_bot R).mp this).symm
+    rw [Module.homSeqCoboundaries_zero, ite_self, Submodule.mem_bot] at this
+    exact this.symm
 
 include hσ in
 /-- The components of a coboundary of $\operatorname{Hom}(G, K)$ of degree `m + 1` are
@@ -248,12 +269,16 @@ theorem components_homSeqD_mem (m : ℕ) (ψ : grade R T m →ₗ[R] K) (j : Fin
   obtain ⟨j, hj⟩ := j
   split_ifs with hpar
   · rcases j with _ | k
-    · refine (Submodule.mem_bot R).mpr (LinearMap.ext fun x ↦ ?_)
+    · rw [Module.homSeqCoboundaries_zero, Submodule.mem_bot]
+      refine LinearMap.ext fun x ↦ ?_
+      rw [components_apply, Module.homSeqD_apply]
       exact apply_d_incl_zero hσ m ψ x
-    · exact ⟨ψ ∘ₗ incl R T m k, LinearMap.ext fun x ↦ (apply_d_incl_succ hσ m ψ k x).symm⟩
+    · rw [Module.homSeqCoboundaries_succ]
+      refine ⟨ψ ∘ₗ incl R T m k, LinearMap.ext fun x ↦ ?_⟩
+      rw [components_apply, Module.homSeqD_apply, Module.homSeqD_apply]
+      exact (apply_d_incl_succ hσ m ψ k x).symm
   · refine (Submodule.mem_bot R).mpr (LinearMap.ext fun x ↦ ?_)
-    change ψ (d del sig m (incl R T (m + 1) j x)) = 0
-    rw [incl_eq_zero (fun h ↦ hpar h.2)]
+    rw [components_apply, LinearMap.comp_apply, incl_eq_zero (fun h ↦ hpar h.2)]
     simp
 
 /-- A family of coboundaries of $\operatorname{Hom}(T, K)$ in the degrees $j + 1 \le m + 1$ of the
@@ -268,7 +293,8 @@ theorem exists_homSeqD_eq_of_mem (m : ℕ) (α : ∀ j : Fin (m + 1 + 1), T j �
       Module.homSeqD T del K i b = α ⟨i + 1, by lia⟩ := fun i ↦ by
     have := hα ⟨i + 1, by lia⟩
     by_cases hi : (m + i) % 2 = 0
-    · rw [ite_eq_left (by simpa using (by lia : (m + 1 + (i + 1)) % 2 = 0))] at this
+    · rw [ite_eq_left (by simpa using (by lia : (m + 1 + (i + 1)) % 2 = 0)),
+        Module.homSeqCoboundaries_succ] at this
       obtain ⟨b, hb⟩ := this
       exact ⟨b, fun h ↦ absurd hi h, hb⟩
     · rw [ite_eq_right (by simpa using (by lia : ¬(m + 1 + (i + 1)) % 2 = 0)),
@@ -289,11 +315,12 @@ theorem exists_components_homSeqD_eq (m : ℕ) (α : ∀ j : Fin (m + 1 + 1), T 
   obtain ⟨β, hβ0, hβ⟩ := exists_homSeqD_eq_of_mem m α hα
   refine ⟨ofComponents R T m β, funext fun j ↦ LinearMap.ext fun x ↦ ?_⟩
   obtain ⟨j, hj⟩ := j
-  change ofComponents R T m β (d del sig m (incl R T (m + 1) j x)) = _
+  rw [components_apply, Module.homSeqD_apply, LinearMap.comp_apply, LinearMap.comp_apply]
   rcases j with _ | k
   · rw [apply_d_incl_zero hσ]
     have := hα ⟨0, hj⟩
-    split_ifs at this <;> exact (LinearMap.congr_fun ((Submodule.mem_bot R).mp this) x).symm
+    rw [Module.homSeqCoboundaries_zero, ite_self, Submodule.mem_bot] at this
+    rw [this, LinearMap.zero_apply]
   · rw [apply_d_incl_succ hσ, ofComponents_incl m β hβ0 ⟨k, by lia⟩, ← hβ ⟨k, by lia⟩,
       Module.homSeqD_apply, LinearMap.comp_apply]
 
@@ -308,6 +335,7 @@ theorem map_components_homCoboundaries (n : ℕ) :
   · exact map_components_homCoboundaries_zero
   · ext α
     simp only [Submodule.mem_map, Submodule.mem_pi, Set.mem_univ, forall_true_left]
+    rw [Module.homSeqCoboundaries_succ]
     constructor
     · rintro ⟨φ, ⟨ψ, rfl⟩, rfl⟩ j
       exact components_homSeqD_mem hσ m ψ j
@@ -340,6 +368,8 @@ $\varepsilon \colon T_0 \to K$, through the identification $G_0 = T_0$. -/
 def augmentation (ε : T 0 →ₗ[R] K) : grade R T 0 →ₗ[R] K :=
   ε ∘ₗ LinearMap.proj 0 ∘ₗ (grade R T 0).subtype
 
+/-- The augmentation $G_0\to K$ given by a linear map $\varepsilon\colon T_0\to K$ sends a family
+`g` to $\varepsilon(g_0)$. -/
 @[simp]
 theorem augmentation_apply (ε : T 0 →ₗ[R] K) (g : grade R T 0) :
     augmentation ε g = ε ((g : ∀ i, T i) 0) := rfl

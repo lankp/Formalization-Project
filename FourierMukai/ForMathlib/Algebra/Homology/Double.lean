@@ -52,6 +52,8 @@ def mapDoubleHom : double (F.map f) hi ⟶ (F.mapHomologicalComplex c).obj (doub
       rw [Functor.mapHomologicalComplex_obj_d, double_d_eq_zero₀ f hi i₁ k h.symm, F.map_zero,
         comp_zero])
 
+/-- For an additive functor `F`, the comparison morphism from the complex `F X₀ ⟶ F X₁` to the image
+under `F` of the complex `X₀ ⟶ X₁` is an isomorphism in each degree. -/
 lemma isIso_mapDoubleHom_f (k : ι) : IsIso ((mapDoubleHom F f hi h).f k) := by
   by_cases h₀ : k = i₀
   · subst h₀
@@ -74,7 +76,7 @@ def mapDoubleIso :
 variable {f} {Y₀ Y₁ : C} {g : Y₀ ⟶ Y₁}
 
 /-- The morphism from `X₀ ⟶ X₁` to `Y₀ ⟶ Y₁` given by a commutative square. -/
-def doubleMap (e₀ : X₀ ⟶ Y₀) (e₁ : X₁ ⟶ Y₁) (w : e₀ ≫ g = f ≫ e₁) : double f hi ⟶ double g hi :=
+def doubleHom (e₀ : X₀ ⟶ Y₀) (e₁ : X₁ ⟶ Y₁) (w : e₀ ≫ g = f ≫ e₁) : double f hi ⟶ double g hi :=
   mkHomFromDouble hi h (e₀ ≫ (doubleXIso₀ g hi).inv) (e₁ ≫ (doubleXIso₁ g hi h).inv)
     (by rw [double_d g hi h, Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% w])
     (fun k _ ↦ by rw [double_d_eq_zero₀ g hi i₁ k h.symm, comp_zero])
@@ -83,11 +85,11 @@ def doubleMap (e₀ : X₀ ⟶ Y₀) (e₁ : X₁ ⟶ Y₁) (w : e₀ ≫ g = f 
 arrows. -/
 def doubleIso (e₀ : X₀ ≅ Y₀) (e₁ : X₁ ≅ Y₁) (w : e₀.hom ≫ g = f ≫ e₁.hom) :
     double f hi ≅ double g hi where
-  hom := doubleMap hi h e₀.hom e₁.hom w
-  inv := doubleMap hi h e₀.inv e₁.inv (by rw [Iso.eq_comp_inv, Category.assoc, ← w,
+  hom := doubleHom hi h e₀.hom e₁.hom w
+  inv := doubleHom hi h e₀.inv e₁.inv (by rw [Iso.eq_comp_inv, Category.assoc, ← w,
     Iso.inv_hom_id_assoc])
-  hom_inv_id := from_double_hom_ext (by simp [doubleMap]) (by simp [doubleMap])
-  inv_hom_id := from_double_hom_ext (by simp [doubleMap]) (by simp [doubleMap])
+  hom_inv_id := from_double_hom_ext (by simp [doubleHom]) (by simp [doubleHom])
+  inv_hom_id := from_double_hom_ext (by simp [doubleHom]) (by simp [doubleHom])
 
 end HomologicalComplex
 
@@ -97,6 +99,8 @@ open HomologicalComplex
 
 variable {C : Type*} [Category* C] [Abelian C] (S : ShortComplex C)
 
+/-- In the shape of cochain complexes indexed by the integers, the degree `0` follows the degree
+`-1`. -/
 lemma rel_neg_one_zero : (ComplexShape.up ℤ).Rel (-1) 0 :=
   rfl
 
@@ -117,12 +121,14 @@ private lemma exactAt_double_neg_one (hS : S.ShortExact) :
     infer_instance
   · exact (isZero_double_X S.f rel_neg_one_zero (-2) (by decide) (by decide)).eq_of_src _ _
 
+/-- In degree `0` the morphism from the complex $X_0\to X_1$, placed in degrees `-1` and `0`, to
+$Z[0]$ is the given morphism $X_1\to Z$, up to the identifications of the terms of degree `0`. -/
 lemma doubleToSingle_f_zero :
     (doubleToSingle S).f 0 = (doubleXIso₁ S.f rel_neg_one_zero (by decide)).hom ≫
       S.g ≫ (singleObjXSelf (ComplexShape.up ℤ) 0 S.X₃).inv :=
   mkHomFromDouble_f₁ _ _ _ _ _ _
 
-lemma double_d_comp_doubleToSingle_f :
+private lemma double_d_comp_doubleToSingle_f :
     (double S.f rel_neg_one_zero).d (-1) 0 ≫ (doubleToSingle S).f 0 = 0 := by
   rw [← (doubleToSingle S).comm, single_obj_d, comp_zero]
 

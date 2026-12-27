@@ -44,6 +44,10 @@ positive-shift properties of an aisle as explicit hypotheses.
 * `FourierMukai.WeakApproximability.coprod_shiftInterval_le_liftableClass`: the last inclusion of
   Proposition 4.8, for a class of liftable objects that contains the shifts `(i^*G)[n]`,
   `-A-1 ≤ n ≤ A`.
+
+## References
+
+* [LP26, Lemma 3.1 (5), Proposition 4.8]
 -/
 
 @[expose] public section
@@ -226,6 +230,8 @@ noncomputable def swindleInv (X X' : C)
     (biprod.inr ≫ Sigma.ι (fun _ : ULift.{w} ℕ ↦ X ⊞ X') n ≫ biprod.inr)
 
 omit [HasZeroObject C] in
+/-- The forward map `X ⊞ ∐ (X ⊞ X') ⟶ ∐ (X ⊞ X')` of the Eilenberg swindle followed by the map back
+is the identity. -/
 lemma swindleHom_swindleInv (X X' : C)
     [HasCoproduct (fun _ : ULift.{w} ℕ ↦ X ⊞ X')] :
     swindleHom X X' ≫ swindleInv X X' = 𝟙 _ := by
@@ -240,6 +246,8 @@ lemma swindleHom_swindleInv (X X' : C)
     · simp [swindleHom, swindleInv]
 
 omit [HasZeroObject C] in
+/-- The map `∐ (X ⊞ X') ⟶ X ⊞ ∐ (X ⊞ X')` of the Eilenberg swindle followed by the forward map is
+the identity. -/
 lemma swindleInv_swindleHom (X X' : C)
     [HasCoproduct (fun _ : ULift.{w} ℕ ↦ X ⊞ X')] :
     swindleInv X X' ≫ swindleHom X X' = 𝟙 _ := by

@@ -49,6 +49,12 @@ fact"; GL26 Lemma 3.2 for `t₁` quasi-affine): for `A = t₁ B₀`, postcomposi
 `bijective_map_of_mates` (the "second fact", Lemma 7.4 (4)) because `Φ` is fully faithful.  For
 equivalences the counit `ε'_Y` is tested on the essential image of `t₂`, which lies in the
 essential image of `Φ'` when `Φ` is essentially surjective (`α` is invertible).
+
+## References
+
+* [GL26, Lemma 7.4]
+* [GL26, Proposition 10.5]
+* [GL26, Proposition 10.12]
 -/
 
 public noncomputable section

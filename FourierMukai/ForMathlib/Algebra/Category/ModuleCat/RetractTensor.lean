@@ -99,6 +99,8 @@ def retractExtendComplexIso {ι : Type*} (c : ComplexShape ι) :
   Functor.isoWhiskerLeft _ (Functor.mapHomologicalComplexCompIso (Iso.refl _) _) ≪≫
     Functor.mapHomologicalComplexCompIso (retractExtendIso hj hi) _
 
+/-- The isomorphism `S ⊗[D] (D ⊗[B] M) ≅ S ⊗[B] M` for a complex `M` of `B`-modules is in degree `n`
+the isomorphism for the module `M_n`. -/
 lemma retractExtendComplexIso_hom_app_f {ι : Type*} (c : ComplexShape ι)
     (M : HomologicalComplex (ModuleCat.{u} B) c) (n : ι) :
     ((retractExtendComplexIso hj hi c).hom.app M).f n =
@@ -136,6 +138,8 @@ def retractTensorComplexIso {ι : Type*} (c : ComplexShape ι) :
     Functor.mapHomologicalComplexCompIso (retractTensorIso hj hi) _ ≪≫
     Functor.mapHomologicalComplexIdIso _ _
 
+/-- The isomorphism `S ⊗[D] (D ⊗[S] M) ≅ M` for a complex `M` of `S`-modules is in degree `n` the
+isomorphism for the module `M_n`. -/
 lemma retractTensorComplexIso_hom_app_f {ι : Type*} (c : ComplexShape ι)
     (M : HomologicalComplex (ModuleCat.{u} S) c) (n : ι) :
     ((retractTensorComplexIso hj hi c).hom.app M).f n =

@@ -84,6 +84,9 @@ def diagonalHom : (Scheme.Modules.pullback (pullback.fst p p)).obj (coordinateKe
   ((Scheme.Modules.pullbackPushforwardAdjunction (pullback.fst p p)).homEquiv _ _).symm
     (coordinateKernelι s ≫ coordinateHomPushforward p s)
 
+/-- The morphism `pr₁^*K ⟶ pr₂^*L` sends the inverse image `pr₁^*m` of a section `m` of `K` over `U`
+to the image of `m`, seen in `𝒪_X^{n+1}`, under the morphism `𝒪_X^{n+1} ⟶ pr₁_* pr₂^*L` defined by
+the sections `pr₂^*s_l`. -/
 theorem diagonalHom_app_pullbackUnitSections (U : X.Opens) (m : Γ(coordinateKernel s, U)) :
     (diagonalHom p s).app (pullback.fst p p ⁻¹ᵁ U)
         (pullbackUnitSections (pullback.fst p p) (coordinateKernel s) U m) =
@@ -98,6 +101,9 @@ def secondSection (W : (pullback p p).Opens) (l : Fin (n + 1)) :
     Γ((Scheme.Modules.pullback (pullback.snd p p)).obj L, W) :=
   resT W (pullbackUnitSections (pullback.snd p p) L ⊤ (s l))
 
+/-- The morphism `𝒪_X^{n+1} ⟶ pr₁_* pr₂^*L` sends the basis section `e_l` over `U` to the section
+`pr₂^*s_l`; here its value is restricted to an open `W` of `X ×_S X` contained in the inverse image
+of `U`. -/
 theorem resM_coordinateHomPushforward_app {U : X.Opens} {W : (pullback p p).Opens}
     (h : W ≤ pullback.fst p p ⁻¹ᵁ U) (l : Fin (n + 1)) :
     resM (L := (Scheme.Modules.pullback (pullback.snd p p)).obj L) h
@@ -137,13 +143,16 @@ def diagonalFunction {W : (pullback p p).Opens} (i j l : Fin (n + 1))
     (pullback.fst p p).appLE (nvCover s i) W h₁ (ratio s i l) *
       (pullback.snd p p).appLE (nvCover s j) W h₂ (ratio s j i)
 
-theorem presheaf_map_diagonalFunction {W W' : (pullback p p).Opens} (h : W' ≤ W)
+private theorem presheaf_map_diagonalFunction {W W' : (pullback p p).Opens} (h : W' ≤ W)
     (i j l : Fin (n + 1)) (h₁ : W ≤ pullback.fst p p ⁻¹ᵁ nvCover s i)
     (h₂ : W ≤ pullback.snd p p ⁻¹ᵁ nvCover s j) :
     (pullback p p).presheaf.map (homOfLE h).op (diagonalFunction p s i j l h₁ h₂) =
       diagonalFunction p s i j l (h.trans h₁) (h.trans h₂) := by
   simp only [diagonalFunction, map_sub, map_mul, ← CommRingCat.comp_apply, Scheme.Hom.appLE_map]
 
+/-- Over an open `W` of `X ×_S X` on which `pr₁^*s_i` and `pr₂^*s_j` do not vanish, the morphism
+`pr₁^*K ⟶ pr₂^*L` sends the section defined by `e_l - (s_l / s_i) e_i` to the multiple of `pr₂^*s_j`
+by the function `pr₂^*(s_l / s_j) - pr₁^*(s_l / s_i) pr₂^*(s_i / s_j)`. -/
 theorem diagonalHom_app_firstKernelSection {W : (pullback p p).Opens} (i j l : Fin (n + 1))
     (h₁ : W ≤ pullback.fst p p ⁻¹ᵁ nvCover s i) (h₂ : W ≤ pullback.snd p p ⁻¹ᵁ nvCover s j) :
     (diagonalHom p s).app W (firstKernelSection p s i l h₁) =

@@ -23,7 +23,7 @@ diagonal.  The loci `fm_sg(𝓘)` and `FM_sg(𝓘)` are the complement of the pr
 
 ## Main results
 
-* `FourierMukai.Examples.ArithmeticConic.equivalenceLocus_baseChange_openSubspace`
+* `FourierMukai.Examples.ArithmeticConic.equivalenceLocus_baseChange_openPointsSubspace`
 * `FourierMukai.Examples.ArithmeticConic.isRegularSpace_and_exists_not_isZero_dsg`
 
 ### Hypotheses shown to hold together
@@ -62,9 +62,9 @@ local notation "hR" => Space.contains_spec_of_countable B BaseRing
 
 /-- Let `V = Spec R ∖ {𝔭₂}`, an open subspace of `Spec R` with inclusion `t`.  The locus
 `FM_sg(𝓘)` is `V`, and after base change along the étale morphism `t` it is all of `V`. -/
-theorem equivalenceLocus_baseChange_openSubspace (hqe : IsQuasiExcellentSpace (base hR))
+theorem equivalenceLocus_baseChange_openPointsSubspace (hqe : IsQuasiExcellentSpace (base hR))
     (hV : IsOpen ({pointTwo B}ᶜ : Set (Pts (base hR)))) :
-    let t := Openness.openSubspaceι _ hV
+    let t := openPointsSubspaceHom B _ hR _ _ hV
     equivalenceLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = {pointTwo B}ᶜ ∧
       equivalenceLocus (pullback.snd (conic hR) t) (pullback.snd (conic hR) t)
         (baseChangeKernel (conic hR) (conic hR) t (idealSheaf (conic hR))) = Set.univ := by
@@ -84,13 +84,13 @@ theorem equivalenceLocus_baseChange_openSubspace (hqe : IsQuasiExcellentSpace (b
   have hr := isRelPerfOver_properRightAdjointKernel_idealSheaf (conic hR) hS' hf adjZ
     (isGorensteinHom_conic B) hIb.1.2
   have ht : IsEtale B _ hR t.hom :=
-    isEtale_of_isOpenImmersion B _ hR (Openness.isOpenImmersion_openSubspaceι _ hV)
+    isEtale_of_isOpenImmersion B _ hR (Openness.isOpenImmersion_openPointsSubspaceHom _ hV)
   have hp := preimage_equivalenceLocus_eq (conic hR) (conic hR) t hS'
-    (Openness.isNoetherianSpace_openSubspace _ hV hS') hf hfl hf hfl
+    (Openness.isNoetherianSpace_openPointsSubspace _ hV hS') hf hfl hf hfl
     ⟨_, hIb.1.2⟩ hIb hI.1 hI.2 adjZ hr.1 hr.2 ht hqe
   refine hp.symm.trans (Set.eq_univ_of_forall fun x ↦ ?_)
   rw [Set.mem_preimage, h]
-  exact (Openness.range_ptsMap_openSubspaceι _ hV).subset ⟨x, rfl⟩
+  exact (Openness.range_ptsMap_openPointsSubspaceHom _ hV).subset ⟨x, rfl⟩
 
 /-- Let `T` be the spectrum of the local ring of an étale germ of `Spec R` at `(5)`, and `g` the
 base change of the conic to `T`.  Then `T` is regular, `g` is proper and Gorenstein, and the

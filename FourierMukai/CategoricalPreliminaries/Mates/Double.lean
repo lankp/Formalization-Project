@@ -73,6 +73,13 @@ Mathlib (v4.35.0) has no double categories.  They are defined here:
 `Cat` is a strict bicategory (Mathlib's `Cat.bicategory.strict`), so `lAdjIsoRAdj` applies to
 `𝒯 = Cat` (`lAdjIsoRAdjCat`); every object has the identity adjunction, so both double categories
 have squares.
+
+## References
+
+* [GL26, Definition 7.7, Lemma 7.8]
+* [KS74, Proposition 2.2]
+* E. Cheng, N. Gurski, E. Riehl, *Cyclic multicategories, multivariable adjunctions and mates*, J.
+  K-Theory 13 (2014), 337–396, Definition 1.1
 -/
 
 @[expose] public noncomputable section
@@ -292,6 +299,7 @@ lemma ext {a b : B} {x y : Adj.Hom a b} (hl : x.l = y.l) (hr : x.r = y.r)
   congr 1
   exact Adjunction.ext hu hc.symm
 
+/-- The identity is a left unit for the composition of 1-morphisms given by adjunctions. -/
 lemma id_comp {a b : B} (x : Adj.Hom a b) : comp (id a) x = x := by
   refine ext (Strict.id_comp _) (Strict.comp_id _) ?_ ?_
   · have key : eqToHom (by rw [Strict.id_comp, Strict.comp_id] :
@@ -307,6 +315,7 @@ lemma id_comp {a b : B} (x : Adj.Hom a b) : comp (id a) x = x := by
     dsimp [Adjunction.comp, Adjunction.id]
     bicategory
 
+/-- The identity is a right unit for the composition of 1-morphisms given by adjunctions. -/
 lemma comp_id {a b : B} (x : Adj.Hom a b) : comp x (id b) = x := by
   refine ext (Strict.comp_id _) (Strict.id_comp _) ?_ ?_
   · have key : eqToHom (by rw [Strict.id_comp, Strict.comp_id] :
@@ -322,6 +331,7 @@ lemma comp_id {a b : B} (x : Adj.Hom a b) : comp x (id b) = x := by
     dsimp [Adjunction.comp, Adjunction.id]
     bicategory
 
+/-- The composition of 1-morphisms given by adjunctions is associative. -/
 lemma comp_assoc {a b c d : B} (x : Adj.Hom a b) (y : Adj.Hom b c) (z : Adj.Hom c d) :
     comp (comp x y) z = comp x (comp y z) := by
   refine ext (Strict.assoc _ _ _) (Strict.assoc _ _ _).symm ?_ ?_

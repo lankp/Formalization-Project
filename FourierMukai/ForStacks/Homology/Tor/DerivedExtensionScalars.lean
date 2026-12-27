@@ -19,6 +19,10 @@ derived extension of scalars `B ⊗ᴸ_A M` to the termwise extension of scalars
 
 * `CochainComplex.DerivedExtensionScalars.isIso_extendScalarsComparison_app`: the comparison is an
   isomorphism on K-flat complexes.
+
+## References
+
+* [Stacks, Tag 06Y5]
 -/
 
 @[expose] public section

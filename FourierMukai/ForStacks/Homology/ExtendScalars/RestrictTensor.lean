@@ -86,6 +86,8 @@ def restrictTensorMap {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ} (y : Y ⟶ Y
   ((restrictScalars.{u, u, u} a).mapHomologicalComplex (ComplexShape.up ℤ)).map
     (((totalBifunctor (curriedTensor (ModuleCat.{u} C))).map y).app ((mapCochainComplex j).obj M))
 
+/-- The morphism `Y ⊗_R M ⟶ Y'' ⊗_R M` induced by a composite `Y ⟶ Y' ⟶ Y''` is the composite of the
+induced morphisms. -/
 lemma restrictTensorMap_comp {Y Y' Y'' : CochainComplex (ModuleCat.{u} C) ℤ} (y : Y ⟶ Y')
     (y' : Y' ⟶ Y'') (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     restrictTensorMap a j (y ≫ y') M = restrictTensorMap a j y M ≫ restrictTensorMap a j y' M :=
@@ -97,12 +99,14 @@ def restrictTensorFunctor (M : CochainComplex (ModuleCat.{u} R) ℤ) :
   (totalBifunctor (curriedTensor (ModuleCat.{u} C))).flip.obj ((mapCochainComplex j).obj M) ⋙
     (restrictScalars.{u, u, u} a).mapHomologicalComplex (ComplexShape.up ℤ)
 
+/-- The value at `Y` of the functor `Y ↦ Y ⊗_R M` is the complex `Y ⊗_R M` of `A`-modules. -/
 @[simp]
 lemma restrictTensorFunctor_obj (M : CochainComplex (ModuleCat.{u} R) ℤ)
     (Y : CochainComplex (ModuleCat.{u} C) ℤ) :
     (restrictTensorFunctor a j M).obj Y = restrictTensor a j Y M :=
   rfl
 
+/-- The functor `Y ↦ Y ⊗_R M` sends `y : Y ⟶ Y'` to the induced morphism `Y ⊗_R M ⟶ Y' ⊗_R M`. -/
 @[simp]
 lemma restrictTensorFunctor_map (M : CochainComplex (ModuleCat.{u} R) ℤ)
     {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ} (y : Y ⟶ Y') :
@@ -123,6 +127,7 @@ def restrictTensorMk (Y : CochainComplex (ModuleCat.{u} C) ℤ)
   HomologicalComplex.ιTensorObj Y ((mapCochainComplex j).obj M) p q n h
     (ExtendScalars.tmulOne j y m)
 
+/-- The morphism `Y ⊗_R M ⟶ Y' ⊗_R M` induced by `y : Y ⟶ Y'` sends `x ⊗ m` to `y(x) ⊗ m`. -/
 lemma restrictTensorMap_f_mk {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ} (y : Y ⟶ Y')
     (M : CochainComplex (ModuleCat.{u} R) ℤ) (p q n : ℤ) (h : p + q = n) (x : Y.X p)
     (m : M.X q) :
@@ -141,6 +146,8 @@ def restrictTensorShiftIso (Y : CochainComplex (ModuleCat.{u} C) ℤ)
     restrictTensor a j (Y⟦s⟧) M ≅ (restrictTensor a j Y M)⟦s⟧ :=
   ((restrictTensorFunctor a j M).commShiftIso s).app Y
 
+/-- In each degree the isomorphism `Y⟦s⟧ ⊗_R M ≅ (Y ⊗_R M)⟦s⟧` is the restriction of scalars of the
+isomorphism `Y⟦s⟧ ⊗_C (C ⊗_R M) ≅ (Y ⊗_C (C ⊗_R M))⟦s⟧` of total tensor products over `C`. -/
 lemma restrictTensorShiftIso_hom_f (Y : CochainComplex (ModuleCat.{u} C) ℤ)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) (s n : ℤ) :
     (restrictTensorShiftIso a j Y M s).hom.f n = (restrictScalars.{u, u, u} a).map
@@ -185,6 +192,8 @@ def extendRestrictIso
         ((mapCochainComplex g).obj T) :=
   (NatIso.mapHomologicalComplex (extendScalarsBaseChangeIso a f g b hsq) (ComplexShape.up ℤ)).app T
 
+/-- For a pushout square of commutative rings, the base change isomorphism `B ⊗_A T ≅ D ⊗_C T` is
+natural in the complex `T` of `C`-modules. -/
 lemma extendRestrictIso_hom_naturality
     (hsq : IsPushout (CommRingCat.ofHom a) (CommRingCat.ofHom f) (CommRingCat.ofHom g)
       (CommRingCat.ofHom b)) {T T' : CochainComplex (ModuleCat.{u} C) ℤ} (t : T ⟶ T') :
@@ -216,6 +225,8 @@ private lemma extendTotalComplexIso_hom_naturality_diagram {𝒟 : Type*} [Categ
     m ≫ e'.inv ≫ s' = (e.inv ≫ s) ≫ q := by
   rw [Category.assoc, w₂, Iso.eq_inv_comp, ← reassoc_of% w₁, Iso.hom_inv_id_assoc]
 
+/-- The isomorphism `D ⊗_C (Y ⊗_C (C ⊗_R M)) ≅ (D ⊗_C Y) ⊗_D (D ⊗_R M)` is natural in the complex
+`Y` of `C`-modules. -/
 lemma extendTotalComplexIso_hom_naturality (h : g.comp j = i)
     {Y Y' : CochainComplex (ModuleCat.{u} C) ℤ} (y : Y ⟶ Y')
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :

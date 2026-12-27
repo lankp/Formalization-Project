@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.BaseChange.Adjoints.UpperTimes
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 public import FourierMukai.Duality.NonVacuity
@@ -53,8 +54,6 @@ Any two compactifications are dominated by a third through such morphisms ([Nee2
 
 ## Main results
 
-* `isNoetherian_of_isProper'`: An algebraic space proper over a Noetherian algebraic space is
-  Noetherian (Stacks 04ZK).
 * `isQcqsHom_of_qcqs`: A morphism between quasi-compact quasi-separated spaces satisfies the
   hypotheses of Stacks 0E55.
 
@@ -62,7 +61,7 @@ Any two compactifications are dominated by a third through such morphisms ([Nee2
 
 * [Nee23] Lemmas 5.20 and 8.5, Construction 9.4.
 * [GL26] Lemma 2.22.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 04ZK, 0D6D, 0E55, 0F4B.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0D6D, 0E55, 0F4B.
 -/
 
 @[expose] public noncomputable section
@@ -79,16 +78,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- An algebraic space proper over a Noetherian algebraic space is Noetherian (Stacks 04ZK;
-AxiomMath's `AlgebraicGeometry.Space.isNoetherian_of_isProper`). -/
-theorem isNoetherian_of_isProper' {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hf : IsProper B S hS f.hom) :
-    IsNoetherian B S hS B.contains_terminal X.1 :=
-  ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS Y.2 hYN.1 hf.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2 hYN.2.1
-      (isQuasiSeparated_of_isSeparated B S hS hf.1),
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hf.2.1.1 hYN.2.2⟩
 
 /-- A morphism between quasi-compact quasi-separated spaces satisfies the hypotheses of
 Stacks 0E55. -/
@@ -121,11 +110,11 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsQuasiSeparatedSpace Y) :
     upperShriek c₃ hXN.1 hXN.2.1 ≅ upperShriek c₁ hXN.1 hXN.2.1 := by
-  have hN₁ := isNoetherian_of_isProper' c₁.p hXN c₁.isProper_p
-  have hN₃ := isNoetherian_of_isProper' c₃.p hXN c₃.isProper_p
+  have hN₁ := BaseChange.isNoetherianSpace_of_isProperHom c₁.p hXN c₁.isProper_p
+  have hN₃ := BaseChange.isNoetherianSpace_of_isProperHom c₃.p hXN c₃.isProper_p
   have hq : IsQcqsHom φ.q := isQcqsHom_of_qcqs φ.q hN₃.1 hN₃.2.1 hN₁.2.1
-  have hp₁ := pQcqs c₁ hXN.1 hXN.2.1
-  have hp₃ := pQcqs c₃ hXN.1 hXN.2.1
+  have hp₁ := c₁.isQcqsHom_p hXN.1 hXN.2.1
+  have hp₃ := c₃.isQcqsHom_p hXN.1 hXN.2.1
   have hqp : IsQcqsHom (φ.q ≫ c₁.p) := isQcqsHom_of_qcqs _ hN₃.1 hN₃.2.1 hXN.2.1
   have hj₁ : IsQuasiCompact B S hS c₁.j.hom :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal c₁.space.2 hN₁.2.1 hYqc
@@ -157,5 +146,4 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 
 end FourierMukai.Duality
 
-#print axioms FourierMukai.Duality.isNoetherian_of_isProper'
 #print axioms FourierMukai.Duality.upperShriekIsoOfHom

@@ -41,29 +41,39 @@ noncomputable def fromSingle (hp : n + 1 = p) (z : M ⟶ K.X n) (hz : z ≫ K.d 
     obtain rfl : p = k := hp.symm.trans hk
     exact hz
 
+/-- The cocycle of the morphism $M[-n]\to K$ given by a cocycle $z\colon M\to K^n$ is `z`. -/
 @[simp]
 theorem toCocycle_fromSingle (hp : n + 1 = p) (z : M ⟶ K.X n) (hz : z ≫ K.d n p = 0) :
     toCocycle (fromSingle hp z hz) = z := by
   simp [toCocycle, fromSingle]
 
+/-- The cocycle of the zero morphism $M[-n]\to K$ is zero. -/
 @[simp]
 theorem toCocycle_zero : toCocycle (0 : (singleFunctor C n).obj M ⟶ K) = 0 := by
   simp [toCocycle]
 
+/-- The morphism $M\to K^n$ given by a morphism of complexes $M[-n]\to K$ is a cocycle: its
+composite with each differential $K^n\to K^p$ is zero. -/
 theorem toCocycle_comp_d (f : (singleFunctor C n).obj M ⟶ K) (p : ℤ) :
     toCocycle f ≫ K.d n p = 0 := by
   rw [toCocycle, Category.assoc, f.comm]
   simp [singleFunctor]
 
+/-- The cocycle of a composite $M[-n]\to K\to L$ is the composite of the cocycle $M\to K^n$ with
+$K^n\to L^n$. -/
 @[simp]
 theorem toCocycle_comp (f : (singleFunctor C n).obj M ⟶ K) (g : K ⟶ L) :
     toCocycle (f ≫ g) = toCocycle f ≫ g.f n := by
   simp [toCocycle]
 
+/-- For $g\colon N\to M$ and $f\colon M[-n]\to K$, the cocycle of the composite
+$N[-n]\to M[-n]\to K$ is the composite of `g` with the cocycle of `f`. -/
 theorem toCocycle_singleFunctor_map_comp (g : N ⟶ M) (f : (singleFunctor C n).obj M ⟶ K) :
     toCocycle ((singleFunctor C n).map g ≫ f) = g ≫ toCocycle f := by
   simp [toCocycle, singleFunctor, single_map_f_self]
 
+/-- As a cochain of degree `0`, a morphism of complexes $f\colon M[-n]\to K$ is the cochain given by
+its cocycle $M\to K^n$. -/
 theorem ofHom_eq_fromSingleMk_toCocycle (f : (singleFunctor C n).obj M ⟶ K) :
     Cochain.ofHom f = Cochain.fromSingleMk (toCocycle f) (add_zero n) :=
   (Cochain.fromSingleEquiv (add_zero n)).injective (by simp [Cochain.fromSingleEquiv, toCocycle])

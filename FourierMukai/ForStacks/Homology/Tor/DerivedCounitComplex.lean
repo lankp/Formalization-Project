@@ -26,6 +26,10 @@ to `w`.
 ## Main results
 
 * `CochainComplex.DerivedExtensionScalars.extensionIsoOfKFlat_hom_comp_counit`: the counit.
+
+## References
+
+* [Stacks, Tag 0GMT]
 -/
 
 @[expose] public section

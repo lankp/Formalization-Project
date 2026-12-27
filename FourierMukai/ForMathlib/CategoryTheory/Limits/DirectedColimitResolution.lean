@@ -51,11 +51,15 @@ def initialSigma : I ⥤ C where
 def initialSigmaι {α β : I} (h : α ≤ β) : F.obj α ⟶ (initialSigma F).obj β :=
   Sigma.ι (fun α : Set.Iic β ↦ F.obj α.1) ⟨α, h⟩
 
+/-- Two morphisms out of `∐_{α ≤ β} F α` are equal if they agree on the summand `F α` for every
+`α ≤ β`. -/
 @[ext]
 theorem initialSigma_hom_ext {β : I} {X : C} {f g : (initialSigma F).obj β ⟶ X}
     (h : ∀ (α : I) (hα : α ≤ β), initialSigmaι F hα ≫ f = initialSigmaι F hα ≫ g) : f = g :=
   Sigma.hom_ext _ _ fun α ↦ h α.1 α.2
 
+/-- For `α ≤ β ≤ γ`, the transition map `∐_{α ≤ β} F α ⟶ ∐_{α ≤ γ} F α` sends the summand `F α`
+identically to the summand `F α`. -/
 @[reassoc (attr := simp)]
 theorem initialSigmaι_map {α β γ : I} (h : α ≤ β) (f : β ⟶ γ) :
     initialSigmaι F h ≫ (initialSigma F).map f = initialSigmaι F (h.trans (leOfHom f)) :=
@@ -66,6 +70,8 @@ def initialSigmaDesc {β : I} {X : C} (f : ∀ α, α ≤ β → (F.obj α ⟶ X
     (initialSigma F).obj β ⟶ X :=
   Sigma.desc fun α ↦ f α.1 α.2
 
+/-- The morphism `∐_{α ≤ β} F α ⟶ X` given by a family of morphisms `F α ⟶ X` restricts to the
+member of index `α` of the family on the summand `F α`. -/
 @[reassoc (attr := simp)]
 theorem initialSigmaι_desc {α β : I} (h : α ≤ β) {X : C} (f : ∀ α, α ≤ β → (F.obj α ⟶ X)) :
     initialSigmaι F h ≫ initialSigmaDesc F f = f α h :=
@@ -78,6 +84,8 @@ def initialSigmaπ : initialSigma F ⟶ F where
     rw [initialSigmaι_map_assoc, initialSigmaι_desc, initialSigmaι_desc_assoc, ← F.map_comp]
     exact congrArg F.map (Subsingleton.elim _ _)
 
+/-- The map `∐_{α ≤ β} F α ⟶ F β` restricts on the summand `F α` to the map `F α ⟶ F β` of the
+functor `F`. -/
 @[reassoc (attr := simp)]
 theorem initialSigmaι_π {α β : I} (h : α ≤ β) :
     initialSigmaι F h ≫ (initialSigmaπ F).app β = F.map (homOfLE h) :=

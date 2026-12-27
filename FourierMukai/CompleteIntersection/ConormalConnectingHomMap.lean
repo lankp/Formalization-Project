@@ -155,6 +155,9 @@ def diagonalBaseChangeTruncGESquareMap :
     (tensorRestrict k S R).mapDerivedCategory.map
       ((t.truncGEπ (-1)).app (diagonalBaseChange P'))) (-1)
 
+/-- For a morphism of presentations from `A → S` to `A' → R`, with `A` and `A'` projective over `k`,
+the projection of `S ⊗ᴸ_A S` to its truncation in degrees at least `-1` is compatible with the
+morphisms to `R ⊗ᴸ_{A'} R` and to the truncation of the latter. -/
 lemma truncGEπ_comp_diagonalBaseChangeTruncGESquareMap :
     (t.truncGEπ (-1)).app (diagonalBaseChange P) ≫ diagonalBaseChangeTruncGESquareMap g =
       diagonalBaseChangeSquareMap g ≫ (tensorRestrict k S R).mapDerivedCategory.map

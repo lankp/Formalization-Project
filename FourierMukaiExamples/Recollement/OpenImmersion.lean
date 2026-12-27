@@ -29,9 +29,9 @@ categories with morphisms in `Type u`.
 
 ## Main results
 
-* `FourierMukai.Examples.exists_recollement_openSubspace`: the recollement.
-* `FourierMukai.Examples.hasGluingSetupModel_openSubspace`: its terms are not zero, and it satisfies
-  the hypotheses of the gluing theorem.
+* `FourierMukai.Examples.exists_recollement_openPointsSubspace`: the recollement.
+* `FourierMukai.Examples.hasGluingSetupModel_openPointsSubspace`: its terms are not zero, and it
+  satisfies the hypotheses of the gluing theorem.
 * `FourierMukai.Examples.exists_isOpen_nonempty_compl_nonempty_specInt`: the open subset `2 ≠ 0`
   of `Spec ℤ`.
 * `FourierMukai.Examples.exists_not_isZero_and_isWeaklyApproximable_and_isCoherent_dqcZ`: the
@@ -113,11 +113,11 @@ theorem hasGluingSetupModel_of_recollement (R : Recollement DZ D DU)
     (hG' : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0) :
     HasGluingSetupModel.{w} DZ D DU := by
   obtain ⟨DZ', _, _, _, _, _, _, eZ, _, _, _, _, _, _, hZ'⟩ :=
-    WeakApproximability.exists_triangulatedEquivalence_of_locallySmall.{w} DZ
+    exists_triangulatedEquivalence_of_locallySmall.{w} DZ
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
-    WeakApproximability.exists_triangulatedEquivalence_of_locallySmall.{w} D
+    exists_triangulatedEquivalence_of_locallySmall.{w} D
   obtain ⟨DU', _, _, _, _, _, _, eU, _, _, _, _, _, _, hU'⟩ :=
-    WeakApproximability.exists_triangulatedEquivalence_of_locallySmall.{w} DU
+    exists_triangulatedEquivalence_of_locallySmall.{w} DU
   have := hZ' inferInstance
   have := hD' inferInstance
   have := hU' inferInstance
@@ -179,21 +179,26 @@ variable {V : Set (Pts X)}
 open, with open subspace `j : U ⟶ X`.  There is a recollement
 `D_qc(U) → D_qc(X) → D_{qc,X∖U}(X)` whose functor `D_qc(X) ⥤ D_qc(U)` is `Lj^*`
 ([GL26, Lemma A.4]). -/
-theorem exists_recollement_openSubspace (hX : IsNoetherianSpace X) (hV : IsOpen V) :
-    ∃ R : Recollement (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ) (DqcZ X Vᶜ),
-      Nonempty (R.iStar ⋙ ιZ _ Set.univ ≅ ιZ X Set.univ ⋙ pull (Openness.openSubspaceι V hV)) := by
-  have hU := Openness.isNoetherianSpace_openSubspace V hV hX
-  have hjqc : IsQuasiCompact B S hS (Openness.openSubspaceι V hV).hom :=
+theorem exists_recollement_openPointsSubspace (hX : IsNoetherianSpace X) (hV : IsOpen V) :
+    ∃ R : Recollement (DqcZ (openPointsSubspace B S hS _ V hV) Set.univ) (DqcZ X Set.univ)
+      (DqcZ X Vᶜ),
+      Nonempty (R.iStar ⋙ ιZ _ Set.univ ≅
+        ιZ X Set.univ ⋙ pull (openPointsSubspaceHom B S hS _ V hV)) := by
+  have hU := Openness.isNoetherianSpace_openPointsSubspace V hV hX
+  have hjqc : IsQuasiCompact B S hS (openPointsSubspaceHom B S hS _ V hV).hom :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU.1 _
   obtain ⟨R, -, hR, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hX.1 hX.2.1
-    (Openness.openSubspaceι V hV) (Openness.isOpenImmersion_openSubspaceι V hV) hjqc Set.univ
+    (openPointsSubspaceHom B S hS _ V hV) (Openness.isOpenImmersion_openPointsSubspaceHom V hV) hjqc
+      Set.univ
     isClosed_univ (by simp)
-  have h₂ : Set.univ ∩ (Set.range (pointsMap B S hS _ (Openness.openSubspaceι V hV).hom))ᶜ = Vᶜ :=
-    (Set.univ_inter _).trans (congrArg _ (Openness.range_ptsMap_openSubspaceι V hV))
+  have h₂ : Set.univ ∩ (Set.range (pointsMap B S hS _ (openPointsSubspaceHom B S hS _ V hV).hom))ᶜ =
+      Vᶜ :=
+    (Set.univ_inter _).trans (congrArg _ (Openness.range_ptsMap_openPointsSubspaceHom V hV))
   have key : ∀ T, Set.univ ∩ (Set.range (pointsMap B S hS _
-      (Openness.openSubspaceι V hV).hom))ᶜ = T → ∃ R : Recollement
-        (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ) (DqcZ X T), Nonempty
-          (R.iStar ⋙ ιZ _ Set.univ ≅ ιZ X Set.univ ⋙ pull (Openness.openSubspaceι V hV)) := by
+      (openPointsSubspaceHom B S hS _ V hV).hom))ᶜ = T → ∃ R : Recollement
+        (DqcZ (openPointsSubspace B S hS _ V hV) Set.univ) (DqcZ X Set.univ) (DqcZ X T), Nonempty
+          (R.iStar ⋙ ιZ _ Set.univ ≅
+            ιZ X Set.univ ⋙ pull (openPointsSubspaceHom B S hS _ V hV)) := by
     rintro T rfl
     exact ⟨R, hR⟩
   exact key _ h₂
@@ -203,18 +208,19 @@ open subspace `U`.  In every recollement `D_qc(U) → D_qc(X) → D_{qc,X∖U}(X
 zero, the outer ones are weakly approximable, and `D_qc(X)` has a compact generator `G` with
 `Hom(G, G[n]) = 0` for `n ≫ 0`.  So the hypotheses of [LP26, Theorem 1.1] and Setup 4.4 of [LP26]
 hold for categories equivalent to the three terms. -/
-theorem hasGluingSetupModel_openSubspace (hX : IsNoetherianSpace X) (hV : IsOpen V)
+theorem hasGluingSetupModel_openPointsSubspace (hX : IsNoetherianSpace X) (hV : IsOpen V)
     (hne : V.Nonempty) (hne' : Vᶜ.Nonempty)
-    (R : Recollement (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ) (DqcZ X Vᶜ)) :
-    (∃ E : DqcZ (Openness.openSubspace V hV) Set.univ, ¬ IsZero E) ∧
+    (R : Recollement (DqcZ (openPointsSubspace B S hS _ V hV) Set.univ) (DqcZ X Set.univ)
+      (DqcZ X Vᶜ)) :
+    (∃ E : DqcZ (openPointsSubspace B S hS _ V hV) Set.univ, ¬ IsZero E) ∧
       (∃ E : DqcZ X Set.univ, ¬ IsZero E) ∧ (∃ E : DqcZ X Vᶜ, ¬ IsZero E) ∧
-      IsWeaklyApproximable.{u} (DqcZ (Openness.openSubspace V hV) Set.univ) ∧
+      IsWeaklyApproximable.{u} (DqcZ (openPointsSubspace B S hS _ V hV) Set.univ) ∧
       IsWeaklyApproximable.{u} (DqcZ X Vᶜ) ∧
       (∃ G : DqcZ X Set.univ, IsCompactObject.{u} G ∧ IsZeroDetecting G ∧
         ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G ⟶ G⟦n⟧, f = 0) ∧
-      HasGluingSetupModel.{u} (DqcZ (Openness.openSubspace V hV) Set.univ) (DqcZ X Set.univ)
+      HasGluingSetupModel.{u} (DqcZ (openPointsSubspace B S hS _ V hV) Set.univ) (DqcZ X Set.univ)
         (DqcZ X Vᶜ) := by
-  have hU := Openness.isNoetherianSpace_openSubspace V hV hX
+  have hU := Openness.isNoetherianSpace_openPointsSubspace V hV hX
   have : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
     noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
   have hWU := satisfiesWA_of_qcqs _ hU.1 hU.2.1 Set.univ isClosed_univ (by simp)
@@ -225,12 +231,12 @@ theorem hasGluingSetupModel_openSubspace (hX : IsNoetherianSpace X) (hV : IsOpen
     dqcZ_compactlyGenerated X hX.1 hX.2.1 Set.univ isClosed_univ (by simp)
   have hG := (exists_hom_shift_eq_zero_of_recollement_dqcZ isClosed_univ isClosed_univ
     hV.isClosed_compl R hWU hWZ G hGc hGg).1 hWX
-  have : HasCoproducts.{u} (DqcZ (Openness.openSubspace V hV) Set.univ) :=
+  have : HasCoproducts.{u} (DqcZ (openPointsSubspace B S hS _ V hV) Set.univ) :=
     hasCoproducts _ _ isClosed_univ
   have : HasCoproducts.{u} (DqcZ X Vᶜ) := hasCoproducts _ _ hV.isClosed_compl
   obtain ⟨v, hv⟩ := hne
-  obtain ⟨y, -⟩ : v ∈ Set.range (ptsMap (Openness.openSubspaceι V hV)) := by
-    rwa [Openness.range_ptsMap_openSubspaceι]
+  obtain ⟨y, -⟩ : v ∈ Set.range (ptsMap (openPointsSubspaceHom B S hS _ V hV)) := by
+    rwa [Openness.range_ptsMap_openPointsSubspaceHom]
   exact ⟨exists_dqcZ_not_isZero hU isClosed_univ ⟨y, trivial⟩,
     exists_dqcZ_not_isZero hX isClosed_univ ⟨v, trivial⟩,
     exists_dqcZ_not_isZero hX hV.isClosed_compl hne', hWU, hWZ, ⟨G, hGc, hGg, hG⟩,
@@ -250,7 +256,8 @@ theorem isNoetherianSpace_specInt (B : BigFppfSite.{0}) (hS : B.Contains (Spec (
 
 /-- The points of the algebraic space `Spec ℤ` at which `2` is invertible form an open subset that
 is neither empty nor everything: the generic point lies in it, and the prime `(2)` does not.  So
-`exists_recollement_openSubspace` and `hasGluingSetupModel_openSubspace` apply to `Spec ℤ` and
+`exists_recollement_openPointsSubspace` and `hasGluingSetupModel_openPointsSubspace` apply to
+`Spec ℤ` and
 `Spec ℤ[1/2]`. -/
 theorem exists_isOpen_nonempty_compl_nonempty_specInt (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :

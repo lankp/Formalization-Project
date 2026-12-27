@@ -18,6 +18,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePul
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
 public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
+public import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
 
 /-!
 # LP26 Lemma 5.7: `Rj_*` along a quasi-compact open immersion, over algebraic spaces
@@ -36,10 +37,6 @@ spaces with `X` quasi-compact,
 
 ## Main results
 
-* `FourierMukai.WeakApproximability.isQuasiCompact_of_isIso'`: an isomorphism of presheaves on the
-  big fppf site is quasi-compact.
-* `FourierMukai.WeakApproximability.isQuasiSeparated_of_mono'`: a monomorphism of presheaves on
-  the big fppf site is quasi-separated: its diagonal is an isomorphism.
 * `FourierMukai.WeakApproximability.isQuasiSeparated_of_isOpenImmersion`: an open immersion of
   algebraic spaces is quasi-separated.
 * `FourierMukai.WeakApproximability.isZero_homology_pull_of_isEtale`: `Lf^*` along an étale `f`
@@ -70,8 +67,8 @@ spaces with `X` quasi-compact,
 
 ### Proof
 
-An open immersion is a monomorphism, hence quasi-separated (`isQuasiSeparated_of_mono'`, AxiomMath's
-two-line proof, reproduced).
+An open immersion is a monomorphism, hence quasi-separated (AxiomMath's
+`AlgebraicGeometry.Space.isQuasiSeparated_of_mono`).
 
 * `Rj_*` maps `D_qc(U)` into `D_qc(X)` (Stacks 08FA,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`) and preserves
@@ -167,27 +164,10 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- An isomorphism of presheaves on the big fppf site is quasi-compact.  This is AxiomMath's
-`AlgebraicGeometry.Space.isQuasiCompact_of_isIso` (`Stacks/QuasiSeparatedDiagonal.lean`), reproduced
-with its proof (Apache 2.0). -/
-theorem isQuasiCompact_of_isIso' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ⟶ G)
-    [IsIso e] : IsQuasiCompact B S hS e := by
-  intro Z _ hqc g
-  have : IsIso (pullback.fst g e) := (IsPullback.of_hasPullback g e).isIso_fst_of_isIso
-  exact hqc.of_iso B S hS (asIso (pullback.fst g e)).symm
-
-/-- A monomorphism of presheaves on the big fppf site is quasi-separated: its diagonal is an
-isomorphism.  AxiomMath's `AlgebraicGeometry.Space.isQuasiSeparated_of_mono`
-(`Stacks/QuasiSeparatedDiagonal.lean`), reproduced with its proof. -/
-theorem isQuasiSeparated_of_mono' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : F ⟶ G)
-    [Mono g] : IsQuasiSeparated B S hS g :=
-  isQuasiCompact_of_isIso' (pullback.diagonal g)
-
 /-- An open immersion of algebraic spaces is quasi-separated. -/
 theorem isQuasiSeparated_of_isOpenImmersion {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
     (hj : IsOpenImmersion B S hS j.hom) : IsQuasiSeparated B S hS j.hom :=
-  have : Mono j.hom := mono_of_presheaf_isOpenImmersion hj
-  isQuasiSeparated_of_mono' j.hom
+  isQuasiSeparated_of_mono B S hS j.hom (mono_of_presheaf_isOpenImmersion hj)
 
 /-- `Lf^*` along an étale `f` commutes with cohomology sheaves: if `Hʲ(E) = 0` then
 `Hʲ(Lf^* E) = 0` (`Lf^* ≅ (f^*)_D`, `smallEtaleDerivedModulePullbackIsoEtale`, and an exact

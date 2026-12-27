@@ -81,7 +81,6 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.RelativelyQuasiPerfect.isQcqs_fst
 #print axioms FourierMukai.RelativelyQuasiPerfect.pullback_isQcqs
 #print axioms FourierMukai.RelativelyQuasiPerfect.perf_boxObj_and_isCompactObject
-#print axioms FourierMukai.RelativelyQuasiPerfect.pullUnitIso
 #print axioms FourierMukai.RelativelyQuasiPerfect.leftUnitIso
 #print axioms FourierMukai.RelativelyQuasiPerfect.subsingleton_hom_of_isZero_push_sheafHom
 #print axioms FourierMukai.RelativelyQuasiPerfect.homEquivPushSheafHom
@@ -140,12 +139,9 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.Perfectness.HasFiniteFlatDimension.pull_iso
 #print axioms FourierMukai.Perfectness.conditions_of_isZero
 #print axioms FourierMukai.Perfectness.exists_isEtalePresentation
-#print axioms FourierMukai.Perfectness.perf_of_perf_pull_of_isEtale_of_isSurjective
 #print axioms FourierMukai.Perfectness.perf_iff_exists_isEtalePresentation_perf_pull
 #print axioms FourierMukai.Perfectness.perf_iff_forall_isEtalePresentation_perf_pull
 #print axioms FourierMukai.Perfectness.isPseudoCoherent_pull
-#print axioms FourierMukai.Perfectness.perf_pull_of_perf
-#print axioms FourierMukai.Perfectness.isPseudoCoherent_of_isPseudoCoherent_pull
 #print axioms
   FourierMukai.Perfectness.isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace
 #print axioms FourierMukai.Perfectness.isPseudoCoherent_iff_isPseudoCoherent_pull
@@ -157,23 +153,17 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.RelativelyPerfect.isGE_of_isGE_obj
 #print axioms FourierMukai.Perfectness.dbqc_iff
 #print axioms FourierMukai.Perfectness.dbqc_of_iso
-#print axioms FourierMukai.RelativelyPerfect.isGE_push
 #print axioms FourierMukai.RelativelyPerfect.dbqc_push_singleFunctor_obj
 #print axioms FourierMukai.RelativelyPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated
 #print axioms FourierMukai.RelativelyPerfect.dbqc_push_of_isQcqsHom
 #print axioms FourierMukai.RelativelyPerfect.dbqc_pull_of_isFlat
 #print axioms FourierMukai.RelativelyPerfect.dbqc_of_dbqc_pull
-#print axioms FourierMukai.RelativelyPerfect.pullTensorIso
 #print axioms FourierMukai.RelativelyPerfect.pullSquareIso
 #print axioms FourierMukai.RelativelyPerfect.pullTensorSquareIso
 #print axioms FourierMukai.Perfectness.dbqc_structureDerived
 #print axioms FourierMukai.RelativelyPerfect.dbqc_of_isRelativelyPerfect
 #print axioms FourierMukai.RelativelyPerfect.PushReflectsBounded
 #print axioms FourierMukai.RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom
-#print axioms FourierMukai.RelativelyPerfect.pushM
-#print axioms FourierMukai.RelativelyPerfect.pushUnit
-#print axioms FourierMukai.RelativelyPerfect.pushUnit_isRightDerivedFunctor
-#print axioms FourierMukai.RelativelyPerfect.isLE_push_of_isAffineHom
 #print axioms FourierMukai.RelativelyPerfect.pushReflectsBounded_of_isAffineHom
 #print axioms FourierMukai.RelativelyPerfect.pushReflectsBounded_of_isOpenImmersion
 #print axioms FourierMukai.RelativelyPerfect.pushReflectsBounded_comp_of_factorization
@@ -323,18 +313,16 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.BaseChange.isRelPerfOver_baseChangeKernel_tfae
 #print axioms FourierMukai.RelativelyQuasiPerfect.isQuasiPerfect_of_compactGenerator
 #print axioms FourierMukai.BaseChange.dbCoh_push_tensorObj
-#print axioms FourierMukai.Openness.openSubspace
-#print axioms FourierMukai.Openness.openSubspaceι
-#print axioms FourierMukai.Openness.isOpenImmersion_openSubspaceι
-#print axioms FourierMukai.Openness.isFlatHom_openSubspaceι
-#print axioms FourierMukai.Openness.range_ptsMap_openSubspaceι
+#print axioms FourierMukai.Openness.isOpenImmersion_openPointsSubspaceHom
+#print axioms FourierMukai.Openness.isFlatHom_openPointsSubspaceHom
+#print axioms FourierMukai.Openness.range_ptsMap_openPointsSubspaceHom
 #print axioms FourierMukai.Openness.range_le_openSubspaceOfPoints
-#print axioms FourierMukai.Openness.openSubspaceLift
-#print axioms FourierMukai.Openness.openSubspaceLift_ι
-#print axioms FourierMukai.Openness.isQuasiCompactSpace_openSubspace
-#print axioms FourierMukai.Openness.isAbsolutelyQuasiSeparated_openSubspace
-#print axioms FourierMukai.Openness.isNoetherianSpace_openSubspace
-#print axioms FourierMukai.Openness.isOpenEmbedding_ptsMap_openSubspaceι
+#print axioms FourierMukai.Openness.openPointsSubspaceLift
+#print axioms FourierMukai.Openness.openPointsSubspaceLift_ι
+#print axioms FourierMukai.Openness.isQuasiCompactSpace_openPointsSubspace
+#print axioms FourierMukai.Openness.isAbsolutelyQuasiSeparated_openPointsSubspace
+#print axioms FourierMukai.Openness.isNoetherianSpace_openPointsSubspace
+#print axioms FourierMukai.Openness.isOpenEmbedding_ptsMap_openPointsSubspaceHom
 #print axioms FourierMukai.Openness.isCompactGeneratorQc_pull
 #print axioms FourierMukai.Openness.relPerfLocusFst
 #print axioms FourierMukai.Openness.relPerfLocusSnd
@@ -402,7 +390,7 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
 #print axioms FourierMukai.Openness.derivedCategoryBMinus_totalRightDerived_modulePushforward
 #print axioms FourierMukai.Openness.isPseudoCoherent_push_of_isProper
-#print axioms FourierMukai.Openness.exists_representative_openSubspace
+#print axioms FourierMukai.Openness.exists_representative_openPointsSubspace
 #print axioms FourierMukai.Openness.isRelPerf_fibre_of_isEquivalenceOn
 #print axioms FourierMukai.Openness.isFlatHom_cubeMap
 #print axioms FourierMukai.Openness.exists_isOpen_isRelPerf_baseChangeKernel
@@ -847,8 +835,6 @@ open FourierMukai.AlgebraicSpace in
     FourierMukai.WeakApproximability.preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj
 #print axioms FourierMukai.WeakApproximability.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
 #print axioms FourierMukai.WeakApproximability.exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
-#print axioms FourierMukai.WeakApproximability.isQuasiCompact_of_isIso'
-#print axioms FourierMukai.WeakApproximability.isQuasiSeparated_of_mono'
 #print axioms FourierMukai.WeakApproximability.isQuasiSeparated_of_isOpenImmersion
 #print axioms FourierMukai.WeakApproximability.exists_nonneg_forall_isLE_push_representedSpaceMap
 #print axioms FourierMukai.WeakApproximability.exists_isPullback_representedSpaceMap
@@ -1072,7 +1058,6 @@ open FourierMukai.AlgebraicSpace in
 #print axioms FourierMukai.Mates.pullMonoidal
 #print axioms FourierMukai.Mates.pullQcMonoidal
 #print axioms FourierMukai.BaseChange.isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom
-#print axioms FourierMukai.BaseChange.pullComp_hom_eq
 #print axioms FourierMukai.BaseChange.isMonoidal_pullComp_hom
 #print axioms FourierMukai.BaseChange.isMonoidal_pullComp_qc
 #print axioms FourierMukai.BaseChange.isMonoidal_eqToHom_pullQc

@@ -61,6 +61,9 @@ def Functor.shiftConj {X : C} (x : F.obj X ⟶ G.obj X) (n : A) : F.obj (X⟦n�
 
 variable {F G}
 
+/-- If `x : F X ⟶ G X` and `y : F Y ⟶ G Y` are compatible with a morphism `f : X ⟶ Y`, then the
+morphisms `F (X⟦n⟧) ⟶ G (X⟦n⟧)` and `F (Y⟦n⟧) ⟶ G (Y⟦n⟧)` that are their shifts are compatible with
+`f⟦n⟧`. -/
 theorem Functor.map_shift_comp_shiftConj {X Y : C} {x : F.obj X ⟶ G.obj X}
     {y : F.obj Y ⟶ G.obj Y} {f : X ⟶ Y} (h : F.map f ≫ y = x ≫ G.map f) (n : A) :
     F.map (f⟦n⟧') ≫ shiftConj F G y n = shiftConj F G x n ≫ G.map (f⟦n⟧') := by
@@ -159,6 +162,9 @@ nonzero degree between objects of `I` impose no condition. -/
 @[no_expose] def ofShiftClosure : F ⟶ G :=
   ofIdSumFactors (shiftClosureApp a) (map_comp_shiftClosureApp ha hn) hP
 
+/-- The transformation `F ⟶ G` that extends a natural family `a` on the class `I` has at the shift
+`X⟦n⟧` of an object `X` of `I` the component `(a X)⟦n⟧`, up to the isomorphisms
+`F (X⟦n⟧) ≅ (F X)⟦n⟧` and `G (X⟦n⟧) ≅ (G X)⟦n⟧`. -/
 theorem ofShiftClosure_app_shift {X : C} (hX : I X) (n : ℤ) :
     (ofShiftClosure ha hn hP).app (X⟦n⟧) = Functor.shiftConj F G (a X hX) n := by
   have h : I.shiftClosure ℤ (X⟦n⟧) := (I.shiftClosure ℤ).le_shift n _ (I.le_shiftClosure _ hX)
@@ -166,6 +172,8 @@ theorem ofShiftClosure_app_shift {X : C} (hX : I X) (n : ℤ) :
     shiftClosureApp_eq ha hn _ hX (Iso.refl _)]
   simp
 
+/-- The transformation `F ⟶ G` that extends a natural family `a` on the class `I` has the component
+`a X` at every object `X` of `I`. -/
 @[simp]
 theorem ofShiftClosure_app {X : C} (hX : I X) : (ofShiftClosure ha hn hP).app X = a X hX := by
   rw [← cancel_mono (G.map ((shiftFunctorZero C ℤ).inv.app X)), ← NatTrans.naturality,

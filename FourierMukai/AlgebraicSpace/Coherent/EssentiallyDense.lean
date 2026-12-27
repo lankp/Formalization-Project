@@ -122,7 +122,8 @@ theorem nonempty_retract_pull_pull_push (p : U ⟶ T) (t : T ⟶ X)
   have := isIso_smallEtaleProjectionFormulaMap B S hS γ hqc hqs O hO K hK
   let e₃ : tensorObj K ((push γ).obj O) ≅ (push γ).obj ((pull γ).obj K) :=
     ((tensorBraiding W).app K).app _ ≪≫ asIso (smallEtaleProjectionFormulaMap B S hS γ O K) ≪≫
-      (push γ).mapIso (((tensor U).mapIso (pullUnitIso γ)).app _ ≪≫ leftUnitIso _)
+      (push γ).mapIso (((tensor U).mapIso (smallEtaleDerivedPullbackUnitIso B S hS γ)).app _ ≪≫
+        leftUnitIso _)
   let e₄ : (push p₁).obj ((push γ).obj ((pull γ).obj K)) ≅ (pull p).obj E :=
     ((pullPushData B S hS).pushComp γ p₁).symm.app _ ≪≫ (eqToIso (by rw [h₁])).app _ ≪≫
       ((pullPushData B S hS).pushId U).app _ ≪≫ (pullComp B S hS γ q).symm.app E ≪≫

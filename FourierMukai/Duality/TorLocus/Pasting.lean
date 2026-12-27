@@ -83,7 +83,7 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app (sq : IsPullback u f g v)
     (he : Space.IsPerfect B S hS e.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((pullQc u').map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E)) := by
   have hfp : IsProper B S hS f.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
-  have hWN := isNoetherian_of_isProper' f hYN hfp
+  have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN hfp
   have hf : IsQcqsHom f := isQcqsHom_of_isPullback sq hg hYN.1 hYN.2.1
   have hvv'f : IsFlat B S hS (v' ≫ v).hom :=
     isFlat_comp B S hS V.2 Y.2 Z.2 v'.hom v.hom hv'f hvf

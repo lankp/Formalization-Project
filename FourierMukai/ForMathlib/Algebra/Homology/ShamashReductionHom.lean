@@ -44,6 +44,8 @@ noncomputable def reductionHom (j : ℕ) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- The `Q`-linear map $U_j\to K$ given by a $Q/(f)$-linear map $\alpha\colon U_j/fU_j\to K$ sends
+`x` to the value of $\alpha$ at the class of `x`. -/
 @[simp]
 theorem reductionHom_apply (j : ℕ) (α : Reduction f U j →ₗ[Q ⧸ Ideal.span {f}] K) (x : U j) :
     reductionHom f U K j α x = α (Submodule.Quotient.mk x) := rfl
@@ -67,17 +69,23 @@ noncomputable def descend (hK : ∀ k : K, f • k = 0) {j : ℕ} (β : U j →�
       rw [map_smul, hK]))
 
 variable {K} in
+/-- For a module `K` killed by `f`, the map $U_j/fU_j\to K$ induced by a `Q`-linear map
+$\beta\colon U_j\to K$ sends the class of `x` to $\beta(x)$. -/
 @[simp]
 theorem descend_mk (hK : ∀ k : K, f • k = 0) {j : ℕ} (β : U j →ₗ[Q] K) (x : U j) :
     descend hK β (Submodule.Quotient.mk x) = β x := rfl
 
 variable {K} in
+/-- For a module `K` killed by `f`, the composite of the projection $U_j\to U_j/fU_j$ with the map
+induced by a `Q`-linear map $\beta\colon U_j\to K$ is $\beta$. -/
 @[simp]
 theorem reductionHom_descend (hK : ∀ k : K, f • k = 0) {j : ℕ} (β : U j →ₗ[Q] K) :
     reductionHom f U K j (descend hK β) = β := rfl
 
 variable (del : ∀ j, U (j + 1) →ₗ[Q] U j)
 
+/-- Composition with the projections $U_j\to U_j/fU_j$ commutes with the differentials of
+$\operatorname{Hom}_{Q/(f)}(U/fU,K)$ and $\operatorname{Hom}_Q(U,K)$. -/
 theorem reductionHom_comp_reduceMap (j : ℕ) (α : Reduction f U j →ₗ[Q ⧸ Ideal.span {f}] K) :
     reductionHom f U K (j + 1) (α ∘ₗ reduceMap f (del j)) = reductionHom f U K j α ∘ₗ del j :=
   rfl
@@ -94,12 +102,13 @@ theorem length_homSeqCohomology_reduceMap (hK : ∀ k : K, f • k = 0) (j : ℕ
       (LinearMap.ker (LinearMap.lcomp (Q ⧸ Ideal.span {f}) K (del j))) := by
     refine Submodule.ext fun β ↦ ⟨?_, fun hβ ↦ ?_⟩
     · rintro ⟨α, hα, rfl⟩
-      have hα' : α ∘ₗ reduceMap f (del j) = 0 := hα
+      have hα' : α ∘ₗ reduceMap f (del j) = 0 := by
+        rwa [SetLike.mem_coe, LinearMap.mem_ker, Module.homSeqD_apply] at hα
       change reductionHom f U K j α ∘ₗ del j = 0
       rw [← reductionHom_comp_reduceMap, hα', map_zero]
     · have hβ' : β ∘ₗ del j = 0 := hβ
       refine ⟨descend hK β, ?_, reductionHom_descend hK β⟩
-      change descend hK β ∘ₗ reduceMap f (del j) = 0
+      rw [SetLike.mem_coe, LinearMap.mem_ker, Module.homSeqD_apply]
       apply reductionHom_injective K (j + 1)
       rw [reductionHom_comp_reduceMap, reductionHom_descend, hβ', map_zero]
   have hN : ∃ N' : Submodule (Q ⧸ Ideal.span {f}) (U j →ₗ[Q] K),

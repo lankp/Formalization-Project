@@ -49,6 +49,8 @@ def homD (n : ℕ) : (P.complex.X n ⟶ Y) →ₗ[R₀] (P.complex.X (n + 1) ⟶
   Linear.leftComp R₀ Y (P.complex.d (n + 1) n)
 
 omit [HasExt.{w} C] in
+/-- The differential of $\operatorname{Hom}(P,Y)$ sends $g\colon P_n\to Y$ to its composite with the
+differential $P_{n+1}\to P_n$. -/
 @[simp]
 theorem homD_apply (n : ℕ) (g : P.complex.X n ⟶ Y) :
     P.homD R₀ Y n g = P.complex.d (n + 1) n ≫ g := rfl
@@ -59,10 +61,13 @@ def homCoboundaries : ∀ n : ℕ, Submodule R₀ (P.complex.X n ⟶ Y)
   | n + 1 => LinearMap.range (P.homD R₀ Y n)
 
 omit [HasExt.{w} C] in
+/-- The complex $\operatorname{Hom}(P,Y)$ has no nonzero coboundaries in degree `0`. -/
 @[simp]
 theorem homCoboundaries_zero : P.homCoboundaries R₀ Y 0 = ⊥ := rfl
 
 omit [HasExt.{w} C] in
+/-- The coboundaries of degree `n + 1` of $\operatorname{Hom}(P,Y)$ are the image of the
+differential $\operatorname{Hom}(P_n,Y)\to\operatorname{Hom}(P_{n+1},Y)$. -/
 @[simp]
 theorem homCoboundaries_succ (n : ℕ) :
     P.homCoboundaries R₀ Y (n + 1) = LinearMap.range (P.homD R₀ Y n) := rfl
@@ -73,6 +78,8 @@ def augmentationZero : P.complex.X 0 ⟶ X := P.π.f 0
 instance : Epi P.augmentationZero := inferInstanceAs (Epi (P.π.f 0))
 
 omit [HasExt.{w} C] in
+/-- For a projective resolution `P` of `X`, the composite $P_1\to P_0\to X$ of the differential and
+the augmentation is zero. -/
 @[reassoc (attr := simp)]
 theorem d_comp_augmentationZero : P.complex.d 1 0 ≫ P.augmentationZero = 0 :=
   P.complex_d_comp_π_f_zero

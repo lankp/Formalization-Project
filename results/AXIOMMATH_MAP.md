@@ -1,43 +1,15 @@
-# Notions of the manuscripts in AxiomMath/Stacks
+# AxiomMath's definitions, read against their sources
 
-For each geometric notion that the formalized manuscripts and the literature they cite use
-(`sources.toml`): the AxiomMath/Stacks
-declaration that the library builds on, its file and Stacks tag, whether it means what the source
-means, and the repository declaration that renders the notion (parts A.0–A.8).  A row names
-the source and the place where the notion is used.  Part B reviews the other
-AxiomMath constants that the library's statements and definitions name, and part B′ the tagged
-constants they unfold to; the untagged constants they unfold to are read in
-[`INTERIOR.md`](../artifacts/trusted-base/INTERIOR.md).  Part C lists what the
-manuscripts need beyond AxiomMath's definitions and where the repository builds it; part D gives the
-build cost of the two libraries that import AxiomMath.
+For each definition of AxiomMath/Stacks that a statement of the library uses: its file, its Stacks tag, and
+whether it means what the source means.  [`INTERIOR.md`](../artifacts/trusted-base/INTERIOR.md) reads the
+untagged ones behind them; [`AXIOMMATH_TAGS.md`](AXIOMMATH_TAGS.md) goes by tag.
 
-The per-tag table is [`AXIOMMATH_TAGS.md`](AXIOMMATH_TAGS.md); the map from numbered results to
-declarations is [`COVERAGE.md`](COVERAGE.md); the policy is
-[`STACKS_POLICY.md`](STACKS_POLICY.md).
-
-## Conventions
-
-* **AxiomMath commit** `f56a316ddf7a930906d88b78d6f9a2668cffd0cf`, the code in
-  `StacksProject/` (`upstream`), Lean/Mathlib `v4.35.0`.
-* Every AxiomMath declaration named here is in **StacksFrontier**, written by AI and not
-  reviewed by AxiomMath: the verdicts below are the reading on which the meaning of the
-  statements over algebraic spaces rests ([`STACKS_POLICY.md`](STACKS_POLICY.md), "Review").  Paths are relative to
+- **Commit** `f56a316ddf7a930906d88b78d6f9a2668cffd0cf`.  Paths are relative to
   `StacksFrontier/AlgebraicGeometry/Spaces/` unless they start with `StacksFrontier/`.
-* **Namespaces.**  AxiomMath: `AlgebraicGeometry` (base, `IsAlgebraicSpace`, `AlgebraicSpaces`)
-  and `AlgebraicGeometry.Space` (everything on spaces).  The base triple
-  `(B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)` is written `B S hS`.
-  `X : AlgebraicSpaces B S hS` is a pair `⟨X.1, X.2⟩` of a presheaf and its `IsAlgebraicSpace`
-  proof; a morphism `f : X ⟶ Y` is a morphism of the full subcategory, and `f.hom` is the
-  underlying natural transformation, to which all morphism properties are applied.  Repository
-  declarations are in `FourierMukai.<Subject>`.
-* **Verdicts.**  *faithful*: means what the source that uses the notion means (the manuscript,
-  or the Stacks Project where the row quotes it); *faithful (variant)*: equivalent to the
-  source's notion by a theorem (the entry says where it is proved); *special case*: narrower
-  than the source's notion; *different*: not the source's notion; *absent*: no AxiomMath
-  declaration.
-* A module that uses an AxiomMath theorem outside the import closure of `FourierMukaiSpaces`
-  (`scripts/axiommath/spaces-imports.txt`) is in `FourierMukaiFull`
-  ([`STACKS_POLICY.md`](STACKS_POLICY.md)).
+- **Names.**  `X : AlgebraicSpaces B S hS` is a presheaf `X.1` with the proof `X.2` that it is an algebraic
+  space; `f.hom` is the natural transformation under a morphism `f`, to which morphism properties are applied.
+- **Verdicts.**  *faithful*: means what the source means; *faithful (variant)*: equivalent to it by a theorem,
+  named in the row; *special case*: narrower; *different*: another notion; *absent*: no AxiomMath declaration.
 
 ## A.0 The model of `D(𝒪_X)`, and universes
 
@@ -1824,10 +1796,6 @@ The untagged constants of the interior are auxiliary and read in
 
 ## C. What the repository builds beyond AxiomMath's definitions
 
-The rows keep their numbers, which docstrings cite.  Each construction uses the AxiomMath
-theorems it needs by name; the numbered results built on
-them are in [`COVERAGE.md`](COVERAGE.md).
-
 | # | notion | needed by | where |
 |---|---|---|---|
 | C.1 | **integral transform** `Φ_K = Rp_{2*}(Lp_1^*(-) ⊗^L K)` and its relative form over `Z` | `sec:prelim_fm_setup` onwards | `transform`, `transformOver` (`FourierMukai/IntegralTransform/Basic.lean`); the base-change cube in `FourierMukai/BaseChange/`, kernels in `FourierMukai/IntegralTransform/Kernels/` |
@@ -1841,22 +1809,3 @@ them are in [`COVERAGE.md`](COVERAGE.md).
 | C.9 | **support and derived fibres** (`lem:support_is_cohomological_for_finite_type_cohomology`), with Iyengar–Lipman–Neeman, Lemma A.1 | §2.2, §3, §11 | `FourierMukai/AlgebraicSpace/Points/Support.lean` (`isZero_pull_iff_of_point_eq`), `FourierMukai/AlgebraicSpace/Points/DerivedFibreSupport.lean` (`supp_eq_derivedFibreSupport`), `isZero_extendScalars_residueField_iff` (`FourierMukai/AlgebraicSpace/Points/DerivedNakayama.lean`), `FourierMukai/AlgebraicSpace/Points/DerivedFibreSupport.lean` |
 | C.10 | **compactness bridge** `IsCompactObject ↔ IsCompactAb` and the generator bridges | every categorical result applied to `D_qc(X)` | `FourierMukai/CategoricalPreliminaries/StacksBridges.lean` (A.5) |
 | C.11 | **faithfully flat `Lf^*` is conservative on `D_qc`** | `lem:faithfully_flat_is_conservative` | `isZero_of_isZero_pull_of_isFlat_of_isSurjective`, `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective` (`FourierMukai/AlgebraicSpace/Conservative/Flat.lean`) |
-
-## D. Build cost
-
-`scripts/axiommath/closure.py <AxiomMath checkout> <Module>...` counts the AxiomMath modules
-(`Stacks*`) in an import closure, Mathlib excluded; `scripts/axiommath/built.py` lists those not
-yet built; the AxiomMath checkout is `StacksProject/`.  The
-figures below are at `f56a316`.  The whole of AxiomMath is about 64 000 modules;
-`StacksFrontier.lean` is never imported as a whole.
-
-| library | AxiomMath modules in the closure | note |
-|---|---:|---|
-| `FourierMukaiSpaces` (the modules of `scripts/axiommath/spaces-imports.txt`) | about 6 700 (2.1 M lines) | free of `StacksFrontier.RingTheory.MilnorPatching.Relative` |
-| `FourierMukaiFull` | about 24 700 (7.4 M lines) | contains `MilnorPatching.Relative`, which peaks near 13.6 GB of memory (`scripts/axiommath/build.sh`) |
-
-Build times and the memory set-up are in `README.md`, "Building", and `AGENTS.md`,
-"Build & Lint Workflow".
-An AxiomMath module is added to `spaces-imports.txt` only
-after its closure is checked with `closure.py`: a module whose closure would contain
-`MilnorPatching.Relative` or enlarge the closure much is used in `FourierMukaiFull` only.

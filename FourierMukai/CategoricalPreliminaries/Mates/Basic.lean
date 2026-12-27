@@ -45,6 +45,10 @@ mate is its inverse `(mateEquiv adj adj').symm`.  `mate` is the function underly
 definition because the base change maps of §7.2 (`CategoricalPreliminaries.PullPushData.theta`, …)
 and their uses for algebraic spaces are written with it.
 
+## References
+
+* [GL26, Lemma 7.2 (2), Definition 7.3, Lemma 7.11 (2)]
+
 ## Tags
 
 mate, adjunction, base change

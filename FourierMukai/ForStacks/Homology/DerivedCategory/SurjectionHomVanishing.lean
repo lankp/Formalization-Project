@@ -56,6 +56,8 @@ noncomputable def algebraObj : DerivedCategory (ModuleCat.{u} R) :=
   (singleFunctor (ModuleCat.{u} R) 0).obj
     ((ModuleCat.restrictScalars φ).obj (ModuleCat.of A A))
 
+/-- The object `algebraObj φ` is the ring `A`, seen as an `R`-module along `φ`, placed in degree
+zero. -/
 theorem algebraObj_eq : algebraObj φ = (singleFunctor (ModuleCat.{u} R) 0).obj
     ((ModuleCat.restrictScalars φ).obj (ModuleCat.of A A)) :=
   rfl

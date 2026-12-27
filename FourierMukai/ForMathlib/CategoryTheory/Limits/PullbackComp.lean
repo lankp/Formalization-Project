@@ -38,10 +38,13 @@ variable {C : Type*} [Category* C] {X Z T T' : C} (f : X ⟶ Z) (g : T' ⟶ T) (
 noncomputable def mapOfComp : pullback f (g ≫ a) ⟶ pullback f a :=
   pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ g) (by simpa using pullback.condition)
 
+/-- The morphism `X ×_Z T' ⟶ X ×_Z T` over `g : T' ⟶ T` commutes with the projections to `X`. -/
 @[reassoc (attr := simp)]
 theorem mapOfComp_fst : mapOfComp f g a ≫ pullback.fst f a = pullback.fst f (g ≫ a) :=
   pullback.lift_fst _ _ _
 
+/-- The morphism `X ×_Z T' ⟶ X ×_Z T` over `g : T' ⟶ T`, followed by the projection to `T`, is the
+projection to `T'` followed by `g`. -/
 @[reassoc (attr := simp)]
 theorem mapOfComp_snd : mapOfComp f g a ≫ pullback.snd f a = pullback.snd f (g ≫ a) ≫ g :=
   pullback.lift_snd _ _ _

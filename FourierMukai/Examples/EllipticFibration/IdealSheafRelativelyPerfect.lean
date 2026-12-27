@@ -147,8 +147,8 @@ theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ 
       ((asIso (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y) ((pull r).obj A))) ≪≫
         (push Δ).mapIso ((tensorLeftUnitor Y).app _)).symm ?_
     obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (Perfectness.dbqc_iff _).1 hA'
-    exact (Perfectness.dbqc_iff _).2 ⟨⟨a, b, isGE_push Δ _ a ha,
-      isLE_push_of_isAffineHom Δ (isAffineHom_diagonal f hf) _ hq b hb⟩,
+    exact (Perfectness.dbqc_iff _).2 ⟨⟨a, b, Perfectness.isGE_push Δ _ a ha,
+      Perfectness.isLE_push_of_isAffineHom Δ (isAffineHom_diagonal f hf) hq b hb⟩,
       AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
         (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ hq⟩
 

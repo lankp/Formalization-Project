@@ -98,7 +98,7 @@ theorem nonempty_schemeModule_tensor_iso
   ⟨(pull c).mapIso (representedModuleSingleMapIso W (modulePullbackSchemeTensorIso w M N)) ≪≫
     (pull c).mapIso (representedModuleSingleTensorIso W _ _
       (Stacks.RingedSpace.modulePullback_isInvertible w.toLRSHom.toShHom N)) ≪≫
-    RelativelyPerfect.pullTensorIso c _ _⟩
+    AlgebraicSpace.pullTensorIso c _ _⟩
 
 /-- The inverse image on `X` of the module `r^*L`, for an invertible module `L` on `T` and
 `r : V ⟶ T`, is the inverse image of `L` under the morphism `X ⟶ T` of algebraic spaces. -/

@@ -234,31 +234,42 @@ section Iso
 
 variable {f₁ f₂ f₃}
 
+/-- If `f₁` is proper, the projection `Y₁ ×_S Y₂ ⟶ Y₂` is quasi-compact. -/
 theorem isQuasiCompact_q₂ (hf₁ : IsProperHom f₁) :
     IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom :=
   isQuasiCompact_hom_of_isPullback (IsPullback.of_hasPullback f₁ f₂)
     (isQuasiCompact_of_isProper hf₁)
 
+/-- If `f₁` is proper, the projection `Y₁ ×_S Y₂ ⟶ Y₂` is quasi-separated. -/
 theorem isQuasiSeparated_q₂ (hf₁ : IsProperHom f₁) :
     IsQuasiSeparated B S hS (pullback.snd f₁ f₂).hom :=
   isQuasiSeparated_hom_of_isPullback (IsPullback.of_hasPullback f₁ f₂)
     (isQuasiSeparated_of_isProper hf₁)
 
+/-- If `f₁` is flat, the projection `Y₁ ×_S Y₂ ⟶ Y₂` is flat. -/
 theorem isFlat_q₂ (hfl₁ : IsFlatHom f₁) : IsFlatHom (pullback.snd f₁ f₂) :=
   isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂) hfl₁
 
+/-- If `f₁` is proper, the projection of the triple fibre product to `Y₂ ×_S Y₃` is
+quasi-compact. -/
 theorem isQuasiCompact_p₂₃ (hf₁ : IsProperHom f₁) :
     IsQuasiCompact B S hS (p₂₃ f₁ f₂ f₃).hom :=
   isQuasiCompact_hom_of_isPullback (isPullback_triple₁ f₁ f₂ f₃) (isQuasiCompact_q₂ hf₁)
 
+/-- If `f₁` is proper, the projection of the triple fibre product to `Y₂ ×_S Y₃` is
+quasi-separated. -/
 theorem isQuasiSeparated_p₂₃ (hf₁ : IsProperHom f₁) :
     IsQuasiSeparated B S hS (p₂₃ f₁ f₂ f₃).hom :=
   isQuasiSeparated_hom_of_isPullback (isPullback_triple₁ f₁ f₂ f₃) (isQuasiSeparated_q₂ hf₁)
 
+/-- If `f₂` is proper, the projection of the triple fibre product to `Y₁ ×_S Y₃` is
+quasi-compact. -/
 theorem isQuasiCompact_p₁₃ (hf₂ : IsProperHom f₂) :
     IsQuasiCompact B S hS (p₁₃ f₁ f₂ f₃).hom :=
   isQuasiCompact_hom_of_isPullback (isPullback_triple f₁ f₂ f₃) (isQuasiCompact_of_isProper hf₂)
 
+/-- If `f₂` is proper, the projection of the triple fibre product to `Y₁ ×_S Y₃` is
+quasi-separated. -/
 theorem isQuasiSeparated_p₁₃ (hf₂ : IsProperHom f₂) :
     IsQuasiSeparated B S hS (p₁₃ f₁ f₂ f₃).hom :=
   isQuasiSeparated_hom_of_isPullback (isPullback_triple f₁ f₂ f₃) (isQuasiSeparated_of_isProper hf₂)

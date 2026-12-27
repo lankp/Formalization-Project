@@ -12,6 +12,7 @@ public import FourierMukai.Mates.MonoidalRestrict
 public import FourierMukai.Tags.Attribute
 public import Mathlib.CategoryTheory.Monoidal.Subcategory
 public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedMonoidal
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackMonoidal
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
@@ -65,7 +66,7 @@ with tensor product `⊗^L` and unit `𝒪_X` (Stacks 0FPT; AxiomMath's
 `DerivedTensorProduct.monoidal` for the small étale ringed site of `X`). -/
 @[instance_reducible]
 def monoidalD : MonoidalCategory (D B S hS X) :=
-  (smallEtaleDerivedTensorProduct B S hS X).monoidal
+  smallEtaleDerivedMonoidal X
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `D(𝒪_X)` is a symmetric monoidal
 category (Stacks 0FPT: the symmetry induced by the Koszul symmetry of complexes, re-seated on

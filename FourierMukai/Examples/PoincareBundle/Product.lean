@@ -57,24 +57,34 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} (hS : B.Contains S) {k : Type u}
   (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S) (A : Over (Spec (.of k)))
   [LocallyOfFiniteType A.hom] [QuasiCompact A.hom]
 
+/-- For a scheme `A` of finite type over a field `k`, the isomorphism from the fibre product in the
+site to the scheme `A ×_k A` is compatible with the first projections. -/
 theorem squareSchemeIso_hom_fst :
     (squareSchemeIso hS hk σ A).hom ≫ (fst A A).left =
       (BigFppfOver.toScheme B S hS).map (pullback.fst (overHom hS hk σ A) (overHom hS hk σ A)) :=
   PreservesPullback.iso_hom_fst (BigFppfOver.toScheme B S hS) (overHom hS hk σ A)
     (overHom hS hk σ A)
 
+/-- For a scheme `A` of finite type over a field `k`, the isomorphism from the fibre product in the
+site to the scheme `A ×_k A` is compatible with the second projections. -/
 theorem squareSchemeIso_hom_snd :
     (squareSchemeIso hS hk σ A).hom ≫ (snd A A).left =
       (BigFppfOver.toScheme B S hS).map (pullback.snd (overHom hS hk σ A) (overHom hS hk σ A)) :=
   PreservesPullback.iso_hom_snd (BigFppfOver.toScheme B S hS) (overHom hS hk σ A)
     (overHom hS hk σ A)
 
+/-- For a scheme `A` of finite type over a field `k`, the isomorphism between the algebraic space of
+the fibre product `A ×_k A` of schemes and the fibre product of the algebraic spaces is compatible
+with the first projections. -/
 @[reassoc]
 theorem squareSpaceIso_hom_fst :
     (squareSpaceIso hS hk σ A).hom ≫ schemeSpaceMap (pullback.fst _ _) =
       pullback.fst (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A)) :=
   IsPullback.isoPullback_inv_fst _
 
+/-- For a scheme `A` of finite type over a field `k`, the isomorphism between the algebraic space of
+the fibre product `A ×_k A` of schemes and the fibre product of the algebraic spaces is compatible
+with the second projections. -/
 @[reassoc]
 theorem squareSpaceIso_hom_snd :
     (squareSpaceIso hS hk σ A).hom ≫ schemeSpaceMap (pullback.snd _ _) =

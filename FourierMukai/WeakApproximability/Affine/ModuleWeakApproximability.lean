@@ -83,12 +83,15 @@ noncomputable def weakApproximationData :
   isWeakApproximationData.hom_vanishing hY f := singleFunctor_regularModule_hom_eq_zero A hY f
   isWeakApproximationData.exists_triangle := exists_approximation_triangle A
 
+/-- The compact generator in the weak approximation data of `D(A)` is the regular module `A` in
+degree `0`. -/
 @[simp]
 lemma weakApproximationData_G :
     (weakApproximationData A).G =
       (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A) :=
   rfl
 
+/-- The `t`-structure in the weak approximation data of `D(A)` is the standard one. -/
 @[simp]
 lemma weakApproximationData_t :
     (weakApproximationData A).t = DerivedCategory.TStructure.t :=

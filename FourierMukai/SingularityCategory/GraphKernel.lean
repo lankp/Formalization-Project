@@ -120,10 +120,14 @@ variable {S' Y W : AlgebraicSpaces B S hS} (f : Y ⟶ S') (g : W ⟶ Y)
 def graphHom : W ⟶ pullback (g ≫ f) f :=
   pullback.lift (𝟙 W) g (Category.id_comp _)
 
+/-- The graph `W ⟶ W ×_{S'} Y` of a morphism `g : W ⟶ Y` over `S'`, followed by the first
+projection, is the identity of `W`. -/
 @[reassoc (attr := simp)]
 lemma graphHom_fst : graphHom f g ≫ pullback.fst (g ≫ f) f = 𝟙 W :=
   pullback.lift_fst _ _ _
 
+/-- The graph `W ⟶ W ×_{S'} Y` of a morphism `g : W ⟶ Y` over `S'`, followed by the second
+projection, is `g`. -/
 @[reassoc (attr := simp)]
 lemma graphHom_snd : graphHom f g ≫ pullback.snd (g ≫ f) f = g :=
   pullback.lift_snd _ _ _
@@ -212,6 +216,9 @@ variable {Q : D B S hS (pullback (g ≫ f) f) ⥤ (Dqc (pullback (g ≫ f) f)).F
 def graphKernelQc : (Dqc (pullback (g ≫ f) f)).FullSubcategory :=
   ⟨graphKernel f g, (isRelPerfOver_graphKernel f g hS' hf hg hgor).1.1.2⟩
 
+/-- Let `S'` be Noetherian, `f : Y ⟶ S'` and `g : W ⟶ Y` proper, and `g` Gorenstein. The complex
+underlying the object `graphKernelQc` of `D_qc(W ×_{S'} Y)` is the kernel `R(Γ_g)_*𝒪_W` of the graph
+of `g`. -/
 lemma graphKernelQc_obj :
     (graphKernelQc f g hS' hf hg hgor).obj = graphKernel f g :=
   rfl
