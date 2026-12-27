@@ -200,21 +200,21 @@ theorem isRelPerfOver_graphKernel :
     (isClosedImmersion_graphHom f g hf)
   obtain ⟨e⟩ := nonempty_transformOver_graphKernel_iso f g hf
   have h := isRelativelyPerfect_iff_transformOver_preserves (g ≫ f) f hS' hgf hf
-    (graphKernel f g) (BaseChange.dminusCoh_of_isPseudoCoherent hP hb.1.2 hb.2)
+    (graphKernel f g) (BaseChange.dminusCoh_of_isPseudoCoherent hP hb.dqc hb.isPseudoCoherent)
   have hq := RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hY hg
     (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom g
       (isFlatHom_of_isGorensteinHom g hgor))
   exact ⟨hb, h.1.2 fun A hA ↦ (DbCoh Y).prop_of_iso (e.app ⟨A, dbCoh_le_dqc _ hA⟩).symm
       (BaseChange.dbCoh_push_of_isProper g hY hg hA),
     h.2.2 fun A hA ↦ (Perf Y).prop_of_iso
-      (e.app ⟨A, qcohDerived_of_isPerfect_derivedCategoryB W A hA⟩).symm (hq A hA)⟩
+      (e.app ⟨A, qcohDerived_of_isPerfect_derivedCategoryB W A hA⟩).symm (hq.perf_push hA)⟩
 
 variable {Q : D B S hS (pullback (g ≫ f) f) ⥤ (Dqc (pullback (g ≫ f) f)).FullSubcategory}
   (adjZ : (Dqc (pullback (g ≫ f) f)).ι ⊣ Q)
 
 /-- The kernel `R(Γ_g)_*𝒪_W` as an object of `D_qc(W ×_{S'} Y)`. -/
 def graphKernelQc : (Dqc (pullback (g ≫ f) f)).FullSubcategory :=
-  ⟨graphKernel f g, (isRelPerfOver_graphKernel f g hS' hf hg hgor).1.1.2⟩
+  ⟨graphKernel f g, (isRelPerfOver_graphKernel f g hS' hf hg hgor).1.dqc⟩
 
 /-- Let `S'` be Noetherian, `f : Y ⟶ S'` and `g : W ⟶ Y` proper, and `g` Gorenstein. The complex
 underlying the object `graphKernelQc` of `D_qc(W ×_{S'} Y)` is the kernel `R(Γ_g)_*𝒪_W` of the graph
@@ -241,7 +241,7 @@ theorem exists_spanTransform_properRightAdjointKernel_graphKernel_iso :
   have hn : IsNoethSepFpHom g :=
     ⟨hW, hY, hg.1, isFinitePresentation_of_isProperHom g hY hg⟩
   obtain ⟨adj⟩ := (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel
-    (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor) hK.1.2 hK.2.2 _ adjZ).1
+    (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor) hK.1.isPseudoCoherent hK.2.2 _ adjZ).1
     (qcTransform (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor))
     (qcSymmTransform (g ≫ f) f hS' hgf hf (properRightAdjointKernel (g ≫ f) f hS' hgf hf adjZ
       (graphKernelQc f g hS' hf hg hgor))) (Iso.refl _) (Iso.refl _)

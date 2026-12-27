@@ -178,6 +178,7 @@ theorem cocycleOfCycle_v_app (c : (sectionsComplex R j (homComplex A I)).cycles 
       (ComplexShape.up ℤ)).map (homComplexRestrictMap j A I)) q) c
   have h3 := j.restrictHomComplexMap_apply A I ⊤ q p p' hp
     ((sectionsComplex R j (homComplex A I)).iCycles q c) (Z := V) (homOfLE le_top) x
+  rw [← homComplexRestrictMap_eq] at h3
   refine Eq.trans ?_ h3
   exact congrArg (fun z ↦ ((AddCommGrpCat.Hom.hom (((RingedSite.sheafHomComplex
     (ringedSite (Spec R).sheaf) (restrictComplex j A) (restrictComplex j I)).sectionsIso
@@ -192,6 +193,20 @@ variable {R} {R' : CommRingCat.{u}} (j' : Spec R' ⟶ X) [IsOpenImmersion j'] (a
 def sectionsChartRestrict (N : X.Modules) : (sectionsChart j).obj N →+ (sectionsChart j').obj N :=
   (N.presheaf.map (homOfLE (show j' ''ᵁ ⊤ ≤ j ''ᵁ ⊤ by
     subst ha; rintro _ ⟨x, -, rfl⟩; exact ⟨Spec.map a x, trivial, by simp⟩)).op).hom
+
+include ha in
+/-- With $j \circ \operatorname{Spec}(a) = j'$, the image $U'$ of $j'$ is contained in the image $U$
+of $j$. -/
+theorem image_top_le_of_specMap_comp_eq : j' ''ᵁ ⊤ ≤ j ''ᵁ ⊤ := by
+  subst ha
+  rintro _ ⟨x, -, rfl⟩
+  exact ⟨Spec.map a x, trivial, by simp⟩
+
+/-- The map `sectionsChartRestrict` is the restriction map of the presheaf $N$. -/
+theorem sectionsChartRestrict_apply (N : X.Modules) (s : (sectionsChart j).obj N) :
+    sectionsChartRestrict j j' a ha N s =
+      (N.presheaf.map (homOfLE (image_top_le_of_specMap_comp_eq j j' a ha)).op).hom s :=
+  rfl
 
 /-- The restriction of sections is natural in the module. -/
 theorem sectionsChartRestrict_naturality {N N' : X.Modules} (f : N ⟶ N')

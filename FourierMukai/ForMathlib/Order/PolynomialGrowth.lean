@@ -31,6 +31,12 @@ polynomial growth
 
 public section
 
+/-- `a` has polynomial growth if and only if $a_n \leq c (n+1)^d$ for all $n$, for some constants
+`c` and `d`. -/
+theorem hasPolynomialGrowth_iff {a : ℕ → ℕ} :
+    HasPolynomialGrowth a ↔ ∃ c d : ℕ, ∀ n, a n ≤ c * (n + 1) ^ d :=
+  Iff.rfl
+
 namespace HasPolynomialGrowth
 
 variable {a b : ℕ → ℕ}

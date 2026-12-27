@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.BaseChange.Adjoints.ProperProjections
 public import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
 public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
@@ -70,9 +71,9 @@ include hS' hT ht hf₁ hf₂ hfl₂ in
 along a quasi-affine morphism `t : T ⟶ S'`, lies in `D^b_coh`. -/
 theorem dbCoh_baseChangeKernel {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K)
     (h₁ : IsRelPerfOverFst f₁ f₂ K) : DbCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
-  ⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
+  dbCoh_iff.2 ⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
     (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁),
-    isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hK.2⟩
+    isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hK.isPseudoCoherent⟩
 
 variable {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) (h₁ : IsRelPerfOverFst f₁ f₂ K)
   (h₂ : IsRelPerfOverSnd f₁ f₂ K)
@@ -116,6 +117,15 @@ def fibreTransformSg : Dsg (pullback f₁ t) ⥤ Dsg (pullback f₂ t) :=
     (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
     (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
 
+/-- The functor `fibreTransformSg` is `Φ^sg` of the kernel pulled back to `T`. -/
+theorem fibreTransformSg_eq :
+    fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ = transformSg
+    (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁) (isProperHom_snd hf₂)
+    (dbCoh_baseChangeKernel f₁ f₂ t hS' hT ht hf₁ hf₂ hfl₂ hK h₁)
+    (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
+    (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂) :=
+  rfl
+
 /-- The functor `D_sg(Y₂ ×_{S'} T) ⥤ D_sg(Y₁ ×_{S'} T)` in the other direction, induced by the
 integral transform with kernel `K_T`. -/
 def symmFibreTransformSg : Dsg (pullback f₂ t) ⥤ Dsg (pullback f₁ t) :=
@@ -124,26 +134,38 @@ def symmFibreTransformSg : Dsg (pullback f₂ t) ⥤ Dsg (pullback f₁ t) :=
     (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
     (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂)
 
+/-- The functor `symmFibreTransformSg` is `symmTransformSg` of the kernel pulled back to `T`. -/
+theorem symmFibreTransformSg_eq :
+    symmFibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ = symmTransformSg
+    (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁) (isProperHom_snd hf₂)
+    (dbCoh_baseChangeKernel f₁ f₂ t hS' hT ht hf₁ hf₂ hfl₂ hK h₁)
+    (isRelPerfOverFst_baseChangeKernel f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h₁)
+    (isRelPerfOverSnd_baseChangeKernel f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h₂) :=
+  rfl
+
 /-- The functor `Φ_{K_T}^sg` is induced by the transform `Φ_{K_T}`. -/
 theorem isInducedOnDsg_fibreTransformSg :
     IsInducedOnDsg (IntegralTransform.fibreTransform f₁ f₂ t K)
-      (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂) :=
-  isInducedOnDsg_transformSg _ _ _ _ _ _ _ _
+      (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂) := by
+  rw [IntegralTransform.fibreTransform_eq]
+  exact isInducedOnDsg_transformSg _ _ _ _ _ _ _ _
 
 /-- The transform `Φ_{K_T}` induces a fully faithful functor on singularity categories if and only
 if `Φ_{K_T}^sg` is fully faithful. -/
 theorem isFullyFaithfulOnDsg_fibreTransform_iff :
     IsFullyFaithfulOnDsg (IntegralTransform.fibreTransform f₁ f₂ t K) ↔
       (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).Full ∧
-        (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).Faithful :=
-  isFullyFaithfulOnDsg_transformOver_iff _ _ _ _ _ _ _ _
+        (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).Faithful := by
+  rw [IntegralTransform.fibreTransform_eq]
+  exact isFullyFaithfulOnDsg_transformOver_iff _ _ _ _ _ _ _ _
 
 /-- The transform `Φ_{K_T}` induces an equivalence of singularity categories if and only if
 `Φ_{K_T}^sg` is an equivalence. -/
 theorem isEquivalenceOnDsg_fibreTransform_iff :
     IsEquivalenceOnDsg (IntegralTransform.fibreTransform f₁ f₂ t K) ↔
-      (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).IsEquivalence :=
-  isEquivalenceOnDsg_transformOver_iff _ _ _ _ _ _ _ _
+      (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).IsEquivalence := by
+  rw [IntegralTransform.fibreTransform_eq]
+  exact isEquivalenceOnDsg_transformOver_iff _ _ _ _ _ _ _ _
 
 section Criterion
 
@@ -170,15 +192,17 @@ theorem full_and_faithful_fibreTransformSg_iff (G₁ : D B S hS Y₁) (hG₁ : D
       (Perf _).trW ((pull (pullback.fst f₁ t)).map
         (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom) := by
   obtain ⟨F, G, eF, eG, adj', hu, -⟩ := exists_adjunction_trW_unit_app_iff f₁ f₂ t hS' hT ht hf₁
-    hfl₁ hf₂ hfl₂ E hE.2 hE₂ adjZ adj
+    hfl₁ hf₂ hfl₂ E hE.isPseudoCoherent hE₂ adjZ adj
   have hR := dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have hR' := dbCoh_le_and_perf_le_inverseImage_symmFibreTransform f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂
     hfl₂ hR hR₁ hR₂
   have hE' := dbCoh_le_and_perf_le_inverseImage_fibreTransform f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂
     hE hE₁ hE₂
-  rw [hu]
-  exact (full_and_faithful_dsgMap_iff hE'.1 hR'.1 eF eG adj' hE'.2 hR'.2).trans
-    ⟨fun h ↦ h _ hG₁T, trW_unit_app_of_triangEnvelope_eq_top hE'.1 hR'.1 eF eG adj' hgen⟩
+  let eF' := eF ≪≫ Functor.isoWhiskerLeft _
+    (eqToIso (IntegralTransform.fibreTransform_eq f₁ f₂ t E.obj))
+  rw [hu, fibreTransformSg_eq, transformSg_eq]
+  exact (full_and_faithful_dsgMap_iff hE'.1 hR'.1 eF' eG adj' hE'.2 hR'.2).trans
+    ⟨fun h ↦ h _ hG₁T, trW_unit_app_of_triangEnvelope_eq_top hE'.1 hR'.1 eF' eG adj' hgen⟩
 
 include hE₁ in
 /-- **The criterion of Lemma 4.10 after base change, for the right adjoint.**  In Setup 4.2 let
@@ -196,15 +220,17 @@ theorem full_and_faithful_symmFibreTransformSg_iff (G₂ : D B S hS Y₂) (hG₂
       (Perf _).trW ((pull (pullback.fst f₂ t)).map
         (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom) := by
   obtain ⟨F, G, eF, eG, adj', -, hc⟩ := exists_adjunction_trW_unit_app_iff f₁ f₂ t hS' hT ht hf₁
-    hfl₁ hf₂ hfl₂ E hE.2 hE₂ adjZ adj
+    hfl₁ hf₂ hfl₂ E hE.isPseudoCoherent hE₂ adjZ adj
   have hR := dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have hR' := dbCoh_le_and_perf_le_inverseImage_symmFibreTransform f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂
     hfl₂ hR hR₁ hR₂
   have hE' := dbCoh_le_and_perf_le_inverseImage_fibreTransform f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂
     hE hE₁ hE₂
-  rw [hc]
-  exact (full_and_faithful_dsgMap_rightAdjoint_iff hE'.1 hR'.1 eF eG adj' hE'.2 hR'.2).trans
-    ⟨fun h ↦ h _ hG₂T, trW_counit_app_of_triangEnvelope_eq_top hE'.1 hR'.1 eF eG adj' hgen⟩
+  let eF' := eF ≪≫ Functor.isoWhiskerLeft _
+    (eqToIso (IntegralTransform.fibreTransform_eq f₁ f₂ t E.obj))
+  rw [hc, symmFibreTransformSg_eq, symmTransformSg_eq]
+  exact (full_and_faithful_dsgMap_rightAdjoint_iff hE'.1 hR'.1 eF' eG adj' hE'.2 hR'.2).trans
+    ⟨fun h ↦ h _ hG₂T, trW_counit_app_of_triangEnvelope_eq_top hE'.1 hR'.1 eF' eG adj' hgen⟩
 
 include hR₁ hR₂ in
 /-- **The criterion of Lemma 4.10 after base change, for equivalences.**  In the situation of
@@ -224,16 +250,19 @@ theorem isEquivalence_fibreTransformSg_iff (G₁ : D B S hS Y₁) (hG₁ : DbCoh
         (Perf _).trW ((pull (pullback.fst f₂ t)).map
           (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom) := by
   obtain ⟨F, G, eF, eG, adj', -, -⟩ := exists_adjunction_trW_unit_app_iff f₁ f₂ t hS' hT ht hf₁
-    hfl₁ hf₂ hfl₂ E hE.2 hE₂ adjZ adj
+    hfl₁ hf₂ hfl₂ E hE.isPseudoCoherent hE₂ adjZ adj
   have hR := dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have hR' := dbCoh_le_and_perf_le_inverseImage_symmFibreTransform f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂
     hfl₂ hR hR₁ hR₂
   have hE' := dbCoh_le_and_perf_le_inverseImage_fibreTransform f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂
     hE hE₁ hE₂
-  let adj'' : fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ ⊣
+  let eF' := eF ≪≫ Functor.isoWhiskerLeft _
+    (eqToIso (IntegralTransform.fibreTransform_eq f₁ f₂ t E.obj))
+  obtain ⟨adj''⟩ : Nonempty (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ ⊣
       symmFibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂
-        hR hR₁ hR₂ :=
-    dsgAdjunction hE'.1 hR'.1 eF eG adj' hE'.2 hR'.2
+        hR hR₁ hR₂) := by
+    rw [fibreTransformSg_eq, symmFibreTransformSg_eq, transformSg_eq, symmTransformSg_eq]
+    exact ⟨dsgAdjunction hE'.1 hR'.1 eF' eG adj' hE'.2 hR'.2⟩
   rw [adj''.isEquivalence_left_iff, full_and_faithful_fibreTransformSg_iff f₁ f₂ t hS' hT ht hf₁
     hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj G₁ hG₁ hG₁T hgen₁,
     full_and_faithful_symmFibreTransformSg_iff f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂

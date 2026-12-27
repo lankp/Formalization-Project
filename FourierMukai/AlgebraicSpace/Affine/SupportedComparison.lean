@@ -160,6 +160,17 @@ def supportedComparison :
     (fun M ↦ ⟨dqc_derivedAssociated U M.obj,
       (cohomologySupportedOn_iff U I hI M.obj).2 M.property⟩)
 
+theorem supportedComparison_obj_obj
+    (M : Dualizing.PowerTorsionDerivedCategory Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI) :
+    ((supportedComparison U I hI).obj M).obj = (derivedAssociated U).obj M.obj :=
+  rfl
+
+theorem supportedComparison_map_hom
+    {M N : Dualizing.PowerTorsionDerivedCategory Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI}
+    (φ : M ⟶ N) :
+    ((supportedComparison U I hI).map φ).hom = (derivedAssociated U).map φ.hom :=
+  rfl
+
 /-- **The comparison functor is an equivalence** `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)`. -/
 theorem isEquivalence_supportedComparison :
     (supportedComparison U I hI).IsEquivalence := by

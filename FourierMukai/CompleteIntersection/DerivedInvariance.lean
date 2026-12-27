@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CompleteIntersection.Basic
 public import FourierMukai.CompleteIntersection.Criterion
 public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.Linear
 public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
@@ -173,7 +174,7 @@ theorem exists_linear_equivalence_fourierMukaiOn (h : AreFourierMukaiPartners f�
           (letI := modulesLinearOverField k f₁
            letI := modulesLinearOverField k f₂
            (fourierMukaiOn f₁ f₂ E _ _ hE).Linear k) := by
-  obtain ⟨E, hE, hΦ, hE'⟩ := h
+  obtain ⟨E, hE, hΦ, hE'⟩ := areFourierMukaiPartners_iff.1 h
   obtain ⟨h₁, h₂⟩ := isTriangulated_and_linear_fourierMukaiOn k f₁ f₂ E hΦ
   exact ⟨E, hE, hΦ, h₁, hE', h₂⟩
 

@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.Examples.EllipticFibration.ConeKernel
 public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.IntegralTransform.Kernels.Characterizations
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSharpInverseImage
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforwardRightExact
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
@@ -245,6 +246,7 @@ theorem epi_structureMap (hg : IsClosedImmersion B S hS g.hom) : Epi
         (smallEtaleRingedTopos B S hS Y).O).moduleSheafFunctor.map
           (smallEtaleRingedToposHom B S hS g).unitStructureMap), ← Functor.map_comp,
       ← Functor.map_comp, hab]
+  rw [IntegralTransform.Elliptic.structureMap_eq]
   exact epi_comp' this (@IsIso.epi_of_iso _ _ _ _ _
     (Iso.isIso_hom ((pushforwardModulesIsoModulePushforward B S hS g).app _)))
 
@@ -301,8 +303,7 @@ theorem nonempty_shift_structureCone_iso (hg : IsClosedImmersion B S hS g.hom) :
     @IsIso.mono_of_iso _ _ _ _ _ (Functor.map_isIso _ s.hom)
   obtain ⟨e⟩ := nonempty_shift_obj₃_iso_single_kernel
     (IntegralTransform.Elliptic.structureMap g ≫ (modulePushforward B S hS g).map s.hom)
-      (structureConeTriangle g)
-    (structureConeTriangle_distinguished g) (Iso.refl _) ((singlePushIso g hg).app _)
+    _ (mk_structureUnit_distinguished g) (Iso.refl _) ((singlePushIso g hg).app _)
     (hs.symm.trans (Category.id_comp _).symm)
   exact ⟨e ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso
     (@kernelCompMono _ _ _ _ _ _ _ _ _ this)⟩
@@ -314,7 +315,8 @@ end ClosedImmersion
 and `diagIdeal f ≅ (ker(Δ_f^♯ : 𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y))[0]`. -/
 theorem nonempty_diagIdeal_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsProperHom f) :
     Nonempty (diagIdeal f ≅ (DerivedCategory.singleFunctor _ 0).obj
-      (kernel (IntegralTransform.Elliptic.structureMap (pullback.diagonal f)))) :=
-  nonempty_shift_structureCone_iso _ (isClosedImmersion_diagonal f hf)
+      (kernel (IntegralTransform.Elliptic.structureMap (pullback.diagonal f)))) := by
+  rw [diagIdeal_eq]
+  exact nonempty_shift_structureCone_iso _ (isClosedImmersion_diagonal f hf)
 
 end FourierMukai.Examples.Elliptic

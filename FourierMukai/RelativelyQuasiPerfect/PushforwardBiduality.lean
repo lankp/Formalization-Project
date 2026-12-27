@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.InternalHom.Characterizations
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 public import FourierMukai.IntegralTransform.Kernels.Basic
 public import FourierMukai.Mates.Monoidal
@@ -89,7 +90,7 @@ theorem braidQc_hom_app {X : AlgebraicSpaces B S hS} (E M : (Dqc X).FullSubcateg
   let _ := monoidalDqc X
   let _ := (symmetricDqc X).toBraidedCategory
   apply ObjectProperty.hom_ext
-  exact (braiding_symmetricDqc E M).symm
+  exact (braidQc_hom_app_hom E M).trans (braiding_symmetricDqc E M).symm
 
 /-! ### The contravariance of internal Homs -/
 
@@ -148,7 +149,7 @@ theorem qcReflexMapOfAdj_evaluation {E : (Dqc X).FullSubcategory}
   let _ := monoidalDqc X
   let _ := (symmetricDqc X).toBraidedCategory
   rw [← braidQc_hom_app]
-  exact (adj₂.homEquiv_counit _ _ _).symm.trans (Equiv.symm_apply_apply _ _)
+  exact (adj₂.homEquiv_counit _ _ _).symm.trans (homEquiv_symm_qcReflexMapOfAdj _ _ _)
 
 variable {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
 

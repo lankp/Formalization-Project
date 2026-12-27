@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.InternalHom.Characterizations
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 public import FourierMukai.Mates.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
@@ -112,9 +113,10 @@ def exactPairingD (E : D B S hS X) (hE : Perf X E) :
 theorem exactPairingD_evaluation (E : D B S hS X) (hE : Perf X E) :
     letI := monoidalD X
     @ExactPairing.evaluation (D B S hS X) _ _ E (dual E) (exactPairingD E hE) =
-      (tensorSheafHomAdj E).counit.app (𝟙_ (D B S hS X)) :=
-  @CategoryTheory.PullbackInternalHom.exactPairingOfIsIsoLeftTensorHomDiagonal_evaluation _ _
-    (monoidalD X) (AlgebraicSpace.sheafHom X) (fun P ↦ tensorSheafHomAdj P) E
+      (tensorSheafHomAdj E).counit.app (𝟙_ (D B S hS X)) := by
+  rw [tensorSheafHomAdj_eq]
+  exact @CategoryTheory.PullbackInternalHom.exactPairingOfIsIsoLeftTensorHomDiagonal_evaluation _ _
+    (monoidalD X) (AlgebraicSpace.sheafHom X) (smallEtaleDerivedTensorSheafHomAdjunction B S hS X) E
     (isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect X E E _ hE)
 
 end D
@@ -124,8 +126,8 @@ end D
 section Dqc
 
 /-- **The dual `E^∨ = R𝓗om(E, 𝒪_X)` of a perfect object of `D_qc(X)`**, as an object of
-`D_qc(X)` (Stacks 0A8A). -/
-def dualQc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) : (Dqc X).FullSubcategory :=
+`D_qc(X)` (Stacks 0A8A).  An abbreviation, so that its underlying object is `dual E.obj`. -/
+abbrev dualQc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) : (Dqc X).FullSubcategory :=
   ⟨dual E.obj, sheafHomObj_mem_Dqc_of_perfect hE (Dqc_structureObj X)⟩
 
 /-- **A perfect object of `D_qc(X)` is dualizable, with dual `E^∨ = R𝓗om(E, 𝒪_X)`**

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Duality.BaseChange
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.Independence
 public import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChangeAffineIso
@@ -229,6 +230,7 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace (sq : IsPullbac
     exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS B.contains_terminal X hg.srcQc
       hg.srcQs
   have hM := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hg.srcQc hg.srcQs M).1 hMc
+  rw [upperTimesBaseChange_eq]
   exact isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects sq hg.srcQc hg.srcQs hg.tgtQs
     hYN.1 hYN.2.1 (torIndependent_of_isFlat g hvf) huqc huqs M hM hMgen E (hTr M hM) (hTr' M hM)
     (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale v hv _ _)

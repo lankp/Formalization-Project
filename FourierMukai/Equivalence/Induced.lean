@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.Equivalence.Generation
 public import FourierMukai.BaseChange.Adjoints.AdjointKernel
 public import FourierMukai.BaseChange.Adjoints.Transform
@@ -14,6 +15,7 @@ public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
 public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
 public import FourierMukai.IntegralTransform.Kernels.Basic
 public import FourierMukai.AlgebraicSpace.Supported.Basic
+public import FourierMukai.CategoricalPreliminaries.Basic
 
 /-!
 # GL26 Lemma 10.9: full faithfulness and equivalences on `D_qc`, `D^b_coh` and `Perf`
@@ -103,7 +105,7 @@ theorem compactObjectProperty_eq
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     compactObjectProperty.{u} (Dqc X).FullSubcategory = fun A ↦ Perf X A.obj := by
   funext A
-  exact propext (isCompactAb_iff_perf hXqc hXqs A)
+  exact propext (compactObjectProperty_iff.trans <| isCompactAb_iff_perf hXqc hXqs A)
 
 /-- A compact generator of `D_qc(X)` (`AlgebraicSpace.IsCompactGeneratorQc`) is compact
 (`IsCompactAb`) and a generator in the sense of `IsZeroDetecting` (GL26 §2.1), as an
@@ -111,7 +113,7 @@ object of the triangulated category `D_qc(X)`. -/
 theorem isCompactAb_and_isZeroDetecting
     {P : (Dqc X).FullSubcategory} (hP : IsCompactGeneratorQc P) :
     IsCompactAb.{u} P ∧ IsZeroDetecting P :=
-  ⟨(CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).1 hP.1,
+  ⟨(CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).1 hP.isCompactObject,
     isZeroDetecting_of_isCompactGeneratorQc hP⟩
 
 /-- **`D_qc(X)` has a compact generator** (Stacks 09IY), in GL26's sense (`IsZeroDetecting`, GL26
@@ -217,7 +219,19 @@ def transformDqcIso :
     BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) hqc hqs
         K ⋙
         (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K.obj :=
-  Iso.refl _
+  BaseChange.transformCompιIso _ _ hqc hqs K
+
+/-- `Φ_K` on `D_qc` commutes with shifts, as the composite of `Lp₁^*`, `- ⊗^L K` and `Rp₂_*`. -/
+instance instCommShiftTransform : (BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
+    hqc hqs K).CommShift ℤ :=
+  inferInstanceAs ((pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight K ⋙
+    pushQc (pullback.snd f₁ f₂) hqc hqs).CommShift ℤ)
+
+/-- `Φ_K` on `D_qc` is exact, as the composite of `Lp₁^*`, `- ⊗^L K` and `Rp₂_*`. -/
+instance isTriangulated_transform : (BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
+    hqc hqs K).IsTriangulated :=
+  inferInstanceAs ((pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight K ⋙
+    pushQc (pullback.snd f₁ f₂) hqc hqs).IsTriangulated)
 
 end Transform
 
@@ -243,6 +257,7 @@ theorem transform_isCompactAb (hY₁ : IsNoetherianSpace Y₁) (hY₂ : IsNoethe
         hqc hqs K).obj A) := by
   rw [isCompactAb_iff_perf hY₁.1 hY₁.2.1] at hA
   rw [isCompactAb_iff_perf hY₂.1 hY₂.2.1]
+  rw [BaseChange.transform_obj_obj]
   exact perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂
       (isQuasiPerfect_of_isRelativelyPerfect
     (pullback.snd f₁ f₂) hY₂ hW
@@ -284,10 +299,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_generator
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hFc := transform_isCompactAb
     f₁ f₂ hY₁ hY₂ hW hf₁ hp₂.qc hp₂.qs K hKpc h2
-  let F := pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight K ⋙
-    pushQc (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
-  let adjF : F ⊣ R := adj
-  exact fullyFaithful_iff_and_isEquivalence_iff_generator adjF hFc hG₁c hG₁ hG₂c hG₂
+  exact fullyFaithful_iff_and_isEquivalence_iff_generator adj hFc hG₁c hG₁ hG₂c hG₂
 
 /-- **Lemma 10.9** (`lem:equivalences_induced`), the three parts proved here (module docstring):
 the fully faithful case; (2) ⇒ (1) for equivalences; and the equivalence case.  The adjunction is
@@ -314,14 +326,14 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace S')
   have hp₁ := isQcqsHom_fst f₁ f₂ hY₁ hW hf₂
   have hp₂ := isQcqsHom_snd f₁ f₂ hY₂ hW hf₁
   let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
-  let F := pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight Kq ⋙
-    pushQc (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
+  let F := BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) hp₂.qc hp₂.qs Kq
   let adjZ := coheratorAdj _ hW.1 hW.2.1
   let R := BaseChange.transform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) hp₁.qc hp₁.qs
     (rightAdjointKernel f₁ f₂ hp₂ adjZ Kq)
   -- `Φ_K ⊣ Φ_{K^r}` (Proposition 9.3 (1))
   obtain ⟨adj⟩ : Nonempty (F ⊣ R) := (exists_adjunction_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ Kq
-    hKpc h2 hp₂ adjZ).1 F R (Iso.refl _) (Iso.refl _)
+    hKpc h2 hp₂ adjZ).1 F R
+    (BaseChange.transformCompιIso _ _ _ _ _) (BaseChange.transformCompιIso _ _ _ _ _)
   have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc
     Y₂
   have hFc := transform_isCompactAb f₁ f₂ hY₁ hY₂ hW hf₁ hp₂.qc hp₂.qs Kq hKpc h2
@@ -368,9 +380,11 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf
         FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
         FFOrEquivOn equiv (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)] := by
   have h := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
-    f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ (dbCoh_le_dqc K hK) hK.2 h1 h2
+    f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ (dbCoh_le_dqc K hK) hK.isPseudoCoherent h1 h2
   cases equiv
-  · exact h.1
-  · exact h.2.2
+  · simp only [fFOrEquivOn_false]
+    exact h.1
+  · simp only [fFOrEquivOn_true]
+    exact h.2.2
 
 end FourierMukai.Equivalence

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.RelativelyQuasiPerfect.Bounded
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
@@ -106,6 +107,7 @@ theorem exists_isGE_upperShriek_obj_uniform {Y X : AlgebraicSpaces B S hS} {f : 
       ((upperShriek c hXqc hXqs).obj E).obj.IsGE (a - N) := by
   obtain ⟨N, hN⟩ := upperTimes_isGE c.p (c.isQcqsHom_p hXqc hXqs) hXqc
   refine ⟨N, fun E a hE ↦ ?_⟩
+  rw [upperShriek_eq c hXqc hXqs (c.isQcqsHom_p hXqc hXqs)]
   exact isGE_pull_of_isFlat c.j
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j)) _ _
     (hN E a hE)

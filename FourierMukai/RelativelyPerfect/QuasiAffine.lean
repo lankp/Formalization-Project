@@ -107,6 +107,13 @@ in `D^b_qc(Y)` (the conclusion of GL26 Lemma 4.4, `lem:quasi_affine_reflects_bou
 def PushReflectsBounded {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) : Prop :=
   ∀ E : D B S hS Y, Dqc Y E → Dbqc X ((push f).obj E) → Dbqc Y E
 
+/-- `Rf_*` reflects boundedness on `D_qc` if and only if every `E ∈ D_qc(Y)` with
+`Rf_*E ∈ D^b_qc(X)` lies in `D^b_qc(Y)`. -/
+theorem pushReflectsBounded_iff {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} :
+    PushReflectsBounded f ↔
+      ∀ E : D B S hS Y, Dqc Y E → Dbqc X ((push f).obj E) → Dbqc Y E :=
+  Iff.rfl
+
 /-! ### Affine morphisms -/
 
 /-- **`Rp_*` reflects boundedness on `D_qc` for `p` affine** (GL26, proof of Lemma 4.4: "`Rf'_*` is

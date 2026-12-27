@@ -69,7 +69,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V : Algebra
 
 /-- The morphism `Spec k ⟶ X` of the residue field of a closed point is a closed immersion with
 image this point. -/
-private theorem isClosedImmersion_hom_and_range {X : AlgebraicSpaces B S hS}
+theorem isClosedImmersion_hom_and_range {X : AlgebraicSpaces B S hS}
     (hX : IsNoetherianSpace X) {x : Pts X} (hx : IsClosedPt x) {r : Representative X}
     (hr : r.Represents x) (hm : Mono r.hom.hom) :
     IsClosedImmersion B S hS r.hom.hom ∧ Set.range (ptsMap r.hom) = {x} :=
@@ -78,7 +78,7 @@ private theorem isClosedImmersion_hom_and_range {X : AlgebraicSpaces B S hS}
     range_pointsMap_of_isResidualSpaceAt B S hS _ h⟩
 
 /-- A closed point of the spectrum of a local ring lies in the zero locus of the maximal ideal. -/
-private theorem singleton_subset_zeroLocusPoints [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
+theorem singleton_subset_zeroLocusPoints [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
     {x : Pts (Affine.space U)} (hx : IsClosedPt x) :
     {x} ⊆ Affine.zeroLocusPoints U (maximalIdeal Γ((toScheme B S hS).obj U, ⊤)) := by
   rintro _ rfl

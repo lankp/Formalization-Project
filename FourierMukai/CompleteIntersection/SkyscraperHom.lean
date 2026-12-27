@@ -16,7 +16,6 @@ public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkLinear
 public import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
 public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberExt
 public import FourierMukai.Tags.Attribute
-public import StacksFrontier.AlgebraicGeometry.Variety.Curve.RamificationAlgebraicClosure
 
 /-!
 # Morphisms between shifts of the skyscraper sheaf at a closed point
@@ -229,7 +228,7 @@ $[\kappa(x) : k]$ times the $n$-th Betti number
 $\beta_n^{\mathcal{O}_{X,x}}(\kappa(x))$: the module
 $\operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x), \kappa(x))$ is isomorphic to
 $\kappa(x)^{\oplus \beta_n}$ (`IsLocalRing.length_ext_residueField_eq_bettiNumber`), $\kappa(x)$
-is a finite extension of $k$ (`AlgebraicGeometry.residueField_finite_of_closed_point`), and
+is a finite extension of $k$ (`AlgebraicGeometry.Scheme.finite_residueField_of_isClosed`), and
 scalars are restricted to $k$ (`Module.finrank_eq_finrank_residueField_mul_of_linearEquiv`).
 
 Source statement: Let $k$ be a field. Suppose $X$ is a finitely presented $k$-scheme. Choose a
@@ -255,7 +254,7 @@ theorem finite_and_finrank_hom_skyscraperObj (n : ℕ) :
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k f
   let e := Scheme.residueFieldAlgEquivResidueFieldStalk k f x
   have : Module.Finite k (IsLocalRing.ResidueField (X.presheaf.stalk x)) :=
-    have : Module.Finite k (X.residueField x) := residueField_finite_of_closed_point k f x hx
+    have : Module.Finite k (X.residueField x) := Scheme.finite_residueField_of_isClosed k f x hx
     Module.Finite.equiv e.toLinearEquiv
   have hlen := (Abelian.Ext.homLinearEquiv (R := X.presheaf.stalk x)).length_eq.symm.trans
     (IsLocalRing.length_ext_residueField_eq_bettiNumber (X.presheaf.stalk x)

@@ -11,6 +11,7 @@ public import FourierMukai.Duality.BaseChangeDirectImage
 public import FourierMukai.Duality.TorLocus.FlatDirectImage
 public import FourierMukai.Duality.TorLocus.ProjectiveFactorizationKernel
 public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackCube
+public import FourierMukai.Mates.PullPush.Basic
 
 /-!
 # The base change map of `(-)^×` when an étale base change has a projective factorization
@@ -166,7 +167,7 @@ theorem isZero_pushQc_obj_iff_of_isQuasiAffineHom {V V' : AlgebraicSpaces B S hS
     (N : (AlgebraicSpace.Dqc V).FullSubcategory) :
     IsZero ((pushQc k hk.qc hk.qs).obj N) ↔ IsZero N := by
   refine ⟨fun h ↦ ?_, fun h ↦ IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _
-    (isZero_push_obj k ((ObjectProperty.ι _).map_isZero h))⟩
+    (isZero_push_obj k ((AlgebraicSpace.Dqc V).ι.map_isZero h))⟩
   have h' : IsZero ((push k).obj N.obj) := (ObjectProperty.ι _).map_isZero h
   exact IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) N
     (AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom k hka hk.srcQc hk.srcQs hk.tgtQs _
@@ -211,8 +212,9 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_pushQc
   have h₁ := isIso_pullQc_map_upperTimesBaseChange_app_of_isSmooth sqt sqb hjq hj hqp hqs hTN
     hY₁N hv₁ hr₁ hrf₁ M
   refine (isIso_map_upperTimesBaseChange_app_pushQc_iff_of_isQcqsHom (pullQc r) sq
-    (sqt.paste_vert sqb) sqθ sqf sqv squ ⟨hWN.1, hWN.2.1⟩ ⟨hYN.1, hYN.2.1⟩ ⟨hZN.1, hZN.2.1⟩
-    ⟨hY₁N.1, hY₁N.2.1⟩ hg hjq hθq hθW hvf hv₁
+    (sqt.paste_vert sqb) sqθ sqf sqv squ (Mates.isQcqs_iff.2 ⟨hWN.1, hWN.2.1⟩)
+    (Mates.isQcqs_iff.2 ⟨hYN.1, hYN.2.1⟩) (Mates.isQcqs_iff.2 ⟨hZN.1, hZN.2.1⟩)
+    (Mates.isQcqs_iff.2 ⟨hY₁N.1, hY₁N.2.1⟩) hg hjq hθq hθW hvf hv₁
     ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip hvf)
     (isFlat_of_isEtale B S hS hθ) hθY M).2 ?_
   exact (NatIso.isIso_map_iff (pushQcPullQcIso sqU.flip hθW.qc hθW.qs hθU.qc hθU.qs

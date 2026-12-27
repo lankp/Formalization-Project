@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.BaseChange.Adjoints.ProperProjections
 public import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
 public import FourierMukai.IntegralTransform.Kernels.Induced
@@ -136,8 +137,9 @@ include hb' hp' eF eG in
 the unit is perfect at each object of `D^b_coh`. -/
 theorem full_and_faithful_dsgMap_iff :
     (dsgMap T hb hp).Full ∧ (dsgMap T hb hp).Faithful ↔ ∀ (A : D B S hS Y₁) (hA : DbCoh Y₁ A),
-      (Perf Y₁).trW (adj.unit.app ⟨A, dbCoh_le_dqc _ hA⟩).hom :=
-  ((dbCohAdjunction hb hb' eF eG adj).full_and_faithful_mapVerdierQuotient_iff
+      (Perf Y₁).trW (adj.unit.app ⟨A, dbCoh_le_dqc _ hA⟩).hom := by
+  rw [dsgMap_eq]
+  exact ((dbCohAdjunction hb hb' eF eG adj).full_and_faithful_mapVerdierQuotient_iff
     (A := perfDbCoh Y₁) (B := perfDbCoh Y₂) (fun _ h ↦ hp _ h) (fun _ h ↦ hp' _ h) _ _).trans
     ⟨fun h A hA ↦ (trW_dbCohAdjunction_unit_app_iff hb hb' eF eG adj ⟨A, hA⟩).1 (h _),
       fun h A ↦ (trW_dbCohAdjunction_unit_app_iff hb hb' eF eG adj A).2 (h _ A.property)⟩
@@ -148,8 +150,9 @@ the counit is perfect at each object of `D^b_coh`. -/
 theorem full_and_faithful_dsgMap_rightAdjoint_iff :
     (dsgMap U hb' hp').Full ∧ (dsgMap U hb' hp').Faithful ↔
       ∀ (A : D B S hS Y₂) (hA : DbCoh Y₂ A),
-        (Perf Y₂).trW (adj.counit.app ⟨A, dbCoh_le_dqc _ hA⟩).hom :=
-  ((dbCohAdjunction hb hb' eF eG adj).full_and_faithful_mapVerdierQuotient_rightAdjoint_iff
+        (Perf Y₂).trW (adj.counit.app ⟨A, dbCoh_le_dqc _ hA⟩).hom := by
+  rw [dsgMap_eq]
+  exact ((dbCohAdjunction hb hb' eF eG adj).full_and_faithful_mapVerdierQuotient_rightAdjoint_iff
     (A := perfDbCoh Y₁) (B := perfDbCoh Y₂) (fun _ h ↦ hp _ h) (fun _ h ↦ hp' _ h) _ _).trans
     ⟨fun h A hA ↦ (trW_dbCohAdjunction_counit_app_iff hb hb' eF eG adj ⟨A, hA⟩).1 (h _),
       fun h A ↦ (trW_dbCohAdjunction_counit_app_iff hb hb' eF eG adj A).2 (h _ A.property)⟩
@@ -165,11 +168,11 @@ theorem trW_unit_app_of_triangEnvelope_eq_top {G₁ : (DbCoh Y₁).FullSubcatego
   let adj' := dbCohAdjunction hb hb' eF eG adj
   obtain ⟨_, _⟩ := adj'.isTriangulated_and_isStableUnderRetracts_coneMem_unit (perfDbCoh Y₁)
   have h' : adj'.unit.coneMem (perfDbCoh Y₁) G₁ :=
-    (trW_dbCohAdjunction_unit_app_iff hb hb' eF eG adj G₁).2 h
+    NatTrans.coneMem_iff.2 <| (trW_dbCohAdjunction_unit_app_iff hb hb' eF eG adj G₁).2 h
   have hle : (ObjectProperty.singleton G₁).triangEnvelope ≤ adj'.unit.coneMem (perfDbCoh Y₁) :=
     (ObjectProperty.triangEnvelope_le_iff _).2 (by simpa using h')
   exact (trW_dbCohAdjunction_unit_app_iff hb hb' eF eG adj ⟨A, hA⟩).1
-    (hle _ (by rw [hG₁]; trivial))
+    (NatTrans.coneMem_iff.1 <| hle _ (by rw [hG₁]; trivial))
 
 omit [U.CommShift ℤ] [U.IsTriangulated] in
 include eF eG hb hb' in
@@ -182,11 +185,11 @@ theorem trW_counit_app_of_triangEnvelope_eq_top {G₂ : (DbCoh Y₂).FullSubcate
   let adj' := dbCohAdjunction hb hb' eF eG adj
   obtain ⟨_, _⟩ := adj'.isTriangulated_and_isStableUnderRetracts_coneMem_counit (perfDbCoh Y₂)
   have h' : adj'.counit.coneMem (perfDbCoh Y₂) G₂ :=
-    (trW_dbCohAdjunction_counit_app_iff hb hb' eF eG adj G₂).2 h
+    NatTrans.coneMem_iff.2 <| (trW_dbCohAdjunction_counit_app_iff hb hb' eF eG adj G₂).2 h
   have hle : (ObjectProperty.singleton G₂).triangEnvelope ≤ adj'.counit.coneMem (perfDbCoh Y₂) :=
     (ObjectProperty.triangEnvelope_le_iff _).2 (by simpa using h')
   exact (trW_dbCohAdjunction_counit_app_iff hb hb' eF eG adj ⟨A, hA⟩).1
-    (hle _ (by rw [hG₂]; trivial))
+    (NatTrans.coneMem_iff.1 <| hle _ (by rw [hG₂]; trivial))
 
 end Adjunction
 
@@ -207,7 +210,7 @@ theorem dbCoh_le_and_perf_le_inverseImage_transformOver {E : D B S hS (pullback 
   have hW := isNoetherianSpace_of_isProperHom _
     (isNoetherianSpace_of_isProperHom f₁ hS' hf₁) (isProperHom_fst (f₁ := f₁) hf₂)
   have h := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect f₁ f₂ hS' hf₁ hf₂
-    (FourierMukai.BaseChange.dminusCoh_of_isPseudoCoherent hW hE.1.2 hE.2)
+    (FourierMukai.BaseChange.dminusCoh_of_isPseudoCoherent hW hE.dqc hE.isPseudoCoherent)
   ⟨h.1 h₁, h.2 h₂⟩
 
 include hS' hf₁ hf₂ in
@@ -239,12 +242,26 @@ def transformSg : Dsg Y₁ ⥤ Dsg Y₂ :=
     (dbCoh_le_and_perf_le_inverseImage_transformOver f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).1
     (dbCoh_le_and_perf_le_inverseImage_transformOver f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).2
 
+/-- The functor `Φ_E^sg` is the one that `Φ_E` induces on `D_sg`. -/
+theorem transformSg_eq : transformSg f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂ = dsgMap (transformOver f₁ f₂ E)
+    (dbCoh_le_and_perf_le_inverseImage_transformOver f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).1
+    (dbCoh_le_and_perf_le_inverseImage_transformOver f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).2 :=
+  rfl
+
 /-- The functor `Φ_E^sg : D_sg(Y₂) ⥤ D_sg(Y₁)` in the other direction, induced by the integral
 transform `Rp₁_*(Lp₂^*(-) ⊗^L E)`. -/
 def symmTransformSg : Dsg Y₂ ⥤ Dsg Y₁ :=
   dsgMap (spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) E)
     (dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).1
     (dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).2
+
+/-- The functor `symmTransformSg` is the one that the integral transform in the other direction
+induces on `D_sg`. -/
+theorem symmTransformSg_eq : symmTransformSg f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂ =
+  dsgMap (spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) E)
+    (dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).1
+    (dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hE h₁ h₂).2 :=
+  rfl
 
 /-- The functor `Φ_E^sg` is induced by the integral transform `Φ_E`. -/
 theorem isInducedOnDsg_transformSg :
@@ -293,7 +310,7 @@ include hS' hf₁ hf₂ hE h₂ in
 theorem dbCoh_rightAdjointKernel :
     DbCoh _ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj :=
   (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS'
-    hf₁ hf₂ E hE.2 h₂ _ adjZ).2
+    hf₁ hf₂ E hE.isPseudoCoherent h₂ _ adjZ).2
 
 variable (hR₁ : IsRelPerfOverFst f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj)
   (hR₂ : IsRelPerfOverSnd f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj)
@@ -315,11 +332,13 @@ theorem nonempty_transformSg_adjunction :
       symmTransformSg f₁ f₂ hS' hf₁ hf₂
         (dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E hE h₂ adjZ) hR₁ hR₂) := by
   obtain ⟨adj⟩ := (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel
-    f₁ f₂ hS' hf₁ hf₂ E hE.2 h₂ _ adjZ).1
+    f₁ f₂ hS' hf₁ hf₂ E hE.isPseudoCoherent h₂ _ adjZ).1
     (qcTransform f₁ f₂ hS' hf₁ hf₂ E)
     (qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
-    (Iso.refl _) (Iso.refl _)
-  exact ⟨dsgAdjunction _ _ (Iso.refl _) (Iso.refl _) adj _ _⟩
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
+  exact ⟨dsgAdjunction _ _ (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _) adj _ _⟩
 
 variable {F : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory}
   {G : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory}

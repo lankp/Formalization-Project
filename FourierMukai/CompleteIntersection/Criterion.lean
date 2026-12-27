@@ -51,7 +51,7 @@ theorem isCompleteIntersectionRing_stalk_of_hasPolynomialExtGrowth [LocallyOfFin
   have := LocallyOfFiniteType.isLocallyNoetherian f
   let := modulesLinearOverField k f
   let := Scheme.residueFieldAlgebraOfStalkStructureMap k f x
-  have : Module.Finite k (X.residueField x) := residueField_finite_of_closed_point k f x hx
+  have : Module.Finite k (X.residueField x) := Scheme.finite_residueField_of_isClosed k f x hx
   refine (LocalCompleteIntersection.isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber
     _).2 (((hasPolynomialExtGrowth_iff_hasPolynomialGrowth_finrank k _ _).1 h).2.mono fun n ↦ ?_)
   rw [(finite_and_finrank_hom_skyscraperObj k f x hx n).2]
@@ -83,7 +83,8 @@ theorem isLocalCompleteIntersection_tfae [IsProper f] :
         HasPolynomialExtGrowth k (skyscraperObj X x) (skyscraperObj X x)] := by
   have := LocallyOfFiniteType.isLocallyNoetherian f
   tfae_have 1 → 2 := fun h E hE ↦
-    hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk k f E E hE hE fun x _ _ ↦ h x
+    hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk k f E E hE hE fun x _ _ ↦
+      Scheme.isLocalCompleteIntersection_iff X |>.1 h x
   tfae_have 2 → 3 := fun h x hx ↦ h _ (derivedCategoryBBounded_isCoherent_skyscraperObj x hx)
   tfae_have 3 → 1 := fun h ↦ (Scheme.isLocalCompleteIntersection_iff_forall_isClosed k f).2
     fun x hx ↦ isCompleteIntersectionRing_stalk_of_hasPolynomialExtGrowth k f hx (h x hx)

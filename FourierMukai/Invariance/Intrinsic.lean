@@ -107,10 +107,22 @@ theorem forall_shift_hom_eq_zero_iff_of_fullyFaithful {C D : Type*} [Category C]
 def homBoundedBelow (P : ObjectProperty C) : ObjectProperty C := fun X ↦
   ∀ G, P G → ∃ i : ℤ, ∀ t : ℤ, i ≤ t → ∀ g : G⟦t⟧ ⟶ X, g = 0
 
+/-- `X` is bounded below relative to `P` if and only if for every `G` in `P` there is `i` with
+`Hom(G[t], X) = 0` for `t ≥ i`. -/
+theorem homBoundedBelow_iff_forall {P : ObjectProperty C} {X : C} :
+    homBoundedBelow P X ↔ ∀ G, P G → ∃ i : ℤ, ∀ t : ℤ, i ≤ t → ∀ g : G⟦t⟧ ⟶ X, g = 0 :=
+  Iff.rfl
+
 /-- **Homologically finite relative to `P`**: the objects `E` such that for every `X` in `P`,
 `Hom(E[t], X) = 0` for `t ≪ 0` (equivalently `Hom(E, X[n]) = 0` for `n ≫ 0`). -/
 def homologicallyFinite (P : ObjectProperty C) : ObjectProperty C := fun E ↦
   ∀ X, P X → ∃ i : ℤ, ∀ t : ℤ, t ≤ i → ∀ g : E⟦t⟧ ⟶ X, g = 0
+
+/-- `E` is homologically finite relative to `P` if and only if for every `X` in `P` there is `i`
+with `Hom(E[t], X) = 0` for `t ≤ i`. -/
+theorem homologicallyFinite_iff_forall {P : ObjectProperty C} {E : C} :
+    homologicallyFinite P E ↔ ∀ X, P X → ∃ i : ℤ, ∀ t : ℤ, t ≤ i → ∀ g : E⟦t⟧ ⟶ X, g = 0 :=
+  Iff.rfl
 
 instance (P : ObjectProperty C) : (homBoundedBelow P).IsClosedUnderIsomorphisms :=
   ⟨fun {X Y} e h G hG ↦ by

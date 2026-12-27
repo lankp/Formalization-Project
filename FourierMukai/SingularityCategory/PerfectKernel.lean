@@ -176,8 +176,9 @@ theorem isRelPerfOverSnd_of_perf (hfl₁ : IsFlatHom f₁) {Q : D B S hS (pullba
     (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom _
       (BaseChange.isFlatHom_snd f₁ f₂ hfl₁))
   exact (isRelativelyPerfect_iff_transformOver_preserves f₁ f₂ hS' hf₁ hf₂ Q
-    (BaseChange.dminusCoh_of_isPseudoCoherent hW hQ'.1.2 hQ'.2)).2.2 fun A hA ↦
-      hp _ (RelativelyQuasiPerfect.perf_tensorObj (FourierMukai.Perfectness.perf_pull _ hA) hQ)
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hQ'.dqc hQ'.isPseudoCoherent)).2.2 fun A hA ↦
+      hp.perf_push
+        (RelativelyQuasiPerfect.perf_tensorObj (FourierMukai.Perfectness.perf_pull _ hA) hQ)
 
 include hS' hf₁ hf₂ in
 /-- **Example 7.2** (`ex:perfect_kernels`), relative perfectness: let `f_i : Y_i ⟶ S'` be proper and
@@ -224,7 +225,7 @@ theorem perf_properRightAdjointKernel (hg₁ : IsGorensteinHom f₁)
   have h : Perf _ (sheafHomObj Q.obj Ω.obj) := (Perf _).prop_of_iso
     ((sheafHomIsoTensorDualRight Q.obj hQ).app Ω.obj).symm
     (RelativelyQuasiPerfect.perf_tensorObj hΩ (perf_dual hQ))
-  have := isIso_counit_app_of_mem adjZ (qcohDerived_of_isPerfect_derivedCategoryB _ _ h)
-  exact (Perf _).prop_of_iso (asIso (adjZ.counit.app (sheafHomObj Q.obj Ω.obj))).symm h
+  exact (Perf _).prop_of_iso
+    (qcHomObjIso adjZ Q Ω (qcohDerived_of_isPerfect_derivedCategoryB _ _ h)).symm h
 
 end FourierMukai.SingularityCategory

@@ -54,6 +54,47 @@ namespace FourierMukai.Examples.Elliptic
 
 universe u
 
+section Conditions
+
+open AlgebraicGeometry.Space FourierMukai.AlgebraicSpace FourierMukai.AlgebraicSpace.Elliptic
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- The fibre at `x` is a scheme with property `P` if and only if it is isomorphic, over `Spec k`,
+to a scheme `W` of the site such that `P` holds for `W ⟶ Spec k`. -/
+theorem fibreIsScheme_iff
+    {P : ∀ {k : Type u} [Field k] {Z : Scheme.{u}}, (Z ⟶ Spec (.of k)) → Prop}
+    {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} {x : Representative X} :
+    FibreIsScheme P f x ↔ ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)
+      (e : yoneda.obj W ≅ (pullback f x.hom).1),
+      e.hom ≫ (pullback.snd f x.hom).hom = yoneda.map π ∧
+        @P x.carrier _ ((BigFppfOver.toScheme B S hS).obj W)
+          ((BigFppfOver.toScheme B S hS).map π) :=
+  Iff.rfl
+
+/-- `π : Z ⟶ Spec k` is a genus one curve if and only if it is geometrically integral, `Z` has
+Krull dimension one and `π` has genus one. -/
+theorem isGenusOneCurve_iff {k : Type u} [Field k] {Z : Scheme.{u}} {π : Z ⟶ Spec (.of k)} :
+    IsGenusOneCurve π ↔ GeometricallyIntegral π ∧ topologicalKrullDim Z = 1 ∧ genus π = 1 :=
+  Iff.rfl
+
+/-- A genus one curve is geometrically integral. -/
+theorem IsGenusOneCurve.geometricallyIntegral {k : Type u} [Field k] {Z : Scheme.{u}}
+    {π : Z ⟶ Spec (.of k)} (h : IsGenusOneCurve π) : GeometricallyIntegral π :=
+  h.1
+
+/-- A genus one curve has Krull dimension one. -/
+theorem IsGenusOneCurve.topologicalKrullDim_eq_one {k : Type u} [Field k] {Z : Scheme.{u}}
+    {π : Z ⟶ Spec (.of k)} (h : IsGenusOneCurve π) : topologicalKrullDim Z = 1 :=
+  h.2.1
+
+/-- A genus one curve has genus one. -/
+theorem IsGenusOneCurve.genus_eq_one {k : Type u} [Field k] {Z : Scheme.{u}}
+    {π : Z ⟶ Spec (.of k)} (h : IsGenusOneCurve π) : genus π = 1 :=
+  h.2.2
+
+end Conditions
+
 variable {k : Type u} [Field k] {Z : Scheme.{u}} (π : Z ⟶ Spec (.of k))
 
 /-- A geometrically irreducible morphism is geometrically connected (an irreducible space is

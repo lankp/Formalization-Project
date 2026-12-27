@@ -118,12 +118,12 @@ theorem isTrivial_dualizingSheafOverField (hf : IsGenusOneCurve f) [IsProper f]
     SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f) := by
   have := hf.isIso_globalSections
-  have hdim : topologicalKrullDim X = 1 := hf.2.1
+  have hdim : topologicalKrullDim X = 1 := hf.topologicalKrullDim_eq_one
   have : IsIntegral X := hf.isIntegral
   have := connectedSpace_of_isIso_globalSections k f
   have hN := isInvertible_dualizingSheafOverField_of_connectedSpace k f hdim
   have hdeg := invertibleCurveDegree_dualizingSheafOverField k f hdim
-  have hg : genus f = 1 := hf.2.2
+  have hg : genus f = 1 := hf.genus_eq_one
   have hsec : Nontrivial Γ(Stacks.Duality.dualizingSheafOverField f, ⊤) := by
     have h : 0 < Module.finrank k (cohomologyOverField k f
         (Stacks.Duality.dualizingSheafOverField f) 0) := by
@@ -149,7 +149,7 @@ theorem isZero_homology_dualizingComplexOverField_of_ne (hf : IsGenusOneCurve f)
     IsZero ((DerivedCategory.homologyFunctor X.Modules j).obj
       (Stacks.Duality.dualizingComplexOverField f).obj) := by
   have := hf.isIso_globalSections
-  have hdim : topologicalKrullDim X = 1 := hf.2.1
+  have hdim : topologicalKrullDim X = 1 := hf.topologicalKrullDim_eq_one
   have hequi := equidimensional_of_isIso_globalSections_of_dimension_one k f hdim
   refine Stacks.Duality.isZero_homology_relativeDualizingComplex_of_ne_of_isProper f
     (isCohenMacaulay_of_isGorenstein X) hequi j ?_

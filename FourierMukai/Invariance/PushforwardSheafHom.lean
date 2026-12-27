@@ -9,6 +9,7 @@ public import FourierMukai.Duality.SerreFunctorIso
 public import FourierMukai.Equivalence.Generation
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Yoneda
 public import FourierMukai.IntegralTransform.BaseLinear
+public import FourierMukai.Reflexivity.Basic
 
 /-!
 # Relative morphisms of perfect objects under fully faithful integral transforms
@@ -81,7 +82,7 @@ theorem homEquivTensorPush_comp_left (f : Y ⟶ X) (E : D B S hS X) {P' P : D B 
       ((tensor Y).obj ((pull f).obj E)).map x ≫ homEquivTensorPush f E P Q g :=
   (congrArg ((tensorSheafHomAdj P').homEquiv ((pull f).obj E) Q).symm
       ((pullPushAdj f).homEquiv_naturality_right_symm g _)).trans
-    (smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural B S hS Y _ _ x _)
+    (Reflexivity.homEquiv_symm_comp_sheafHom_map x _)
 
 section Invariance
 

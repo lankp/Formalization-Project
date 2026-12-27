@@ -124,6 +124,12 @@ def pullComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
     pull (f ≫ g) ≅ pull g ⋙ pull f :=
   ((DerivedPullbackComposition.canonical B S hS).iso f g (f ≫ g) rfl).symm
 
+/-- The inverse of `L(f ≫ g)^* ≅ Lf^* Lg^*` is AxiomMath's canonical identification. -/
+theorem pullComp_symm {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (pullComp B S hS f g).symm =
+      (DerivedPullbackComposition.canonical B S hS).iso f g (f ≫ g) rfl :=
+  Iso.symm_symm_eq _
+
 /-- `L(f ≫ g)^* ≅ Lf^* Lg^*` is the inverse of AxiomMath's composition isomorphism
 `smallEtaleDerivedModulePullbackCompIso`. -/
 theorem pullComp_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :

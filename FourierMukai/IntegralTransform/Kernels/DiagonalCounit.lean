@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 public import FourierMukai.IntegralTransform.Kernels.DiagonalSumCounit
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 
 /-!
 # The comparison `Φ_{RΔ_*𝒪} ⟶ 𝟭` as the counit restricted to the diagonal
@@ -19,9 +19,6 @@ formula for `Δ` and the identifications of `Rp₂_*RΔ_*` and `LΔ^*Lp₁^*` wi
 
 ## Main results
 
-* `FourierMukai.IntegralTransform.diagTransLeft_app`,
-  `FourierMukai.IntegralTransform.diagShiftTrans_app`: the comparisons for the kernels `RΔ_*𝒪` and
-  `RΔ_*𝒪⟦n⟧` are `diagCounit` and `diagShiftCounit`.
 * `FourierMukai.IntegralTransform.isDiagCompositeIso_diagCompositeIso`: `diagCompositeIso` satisfies
   the equations of `IsDiagCompositeIso`.
 * `FourierMukai.IntegralTransform.diagCompositeIso_hom_comp_counit`: the components of the counit of
@@ -56,95 +53,6 @@ attribute [local instance] shiftFunctorSignedCommShift
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {S' Y : AlgebraicSpaces B S hS}
 
-/-! ### The comparison for a section of two morphisms -/
-
-section Section
-
-variable {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p q : W ⟶ Y) (hp : Δ ≫ p = 𝟙 Y)
-  (hq : Δ ≫ q = 𝟙 Y)
-
-/-- The identification `Lp^* ⋙ LΔ^* ≅ 𝟭` is the one of AxiomMath's canonical datum. -/
-theorem sectionPullIso_eq : sectionPullIso Δ p hp = pullCompPullIso Δ p hp := by
-  have h : sectionPullIso Δ p hp = (pullComp B S hS Δ p).symm ≪≫ eqToIso (by rw [hp]) ≪≫
-      (DerivedPullbackComposition.canonical B S hS).idIso Y := rfl
-  have h' : pullCompPullIso Δ p hp =
-      (DerivedPullbackComposition.canonical B S hS).iso Δ p (𝟙 Y) hp ≪≫
-        (DerivedPullbackComposition.canonical B S hS).idIso Y := rfl
-  rw [h, h', canonical_iso_eq Δ p (𝟙 Y) hp, pullComp, Iso.symm_symm_eq, Iso.trans_assoc]
-
-private theorem id_comp₁ {C : Type*} [Category* C] {X Y Z W V : C} (a : X ⟶ Y) (b : Y ⟶ Z)
-    (c : Z ⟶ W) (d : W ⟶ V) :
-    𝟙 X ≫ a ≫ 𝟙 Y ≫ b ≫ c ≫ 𝟙 W ≫ d ≫ 𝟙 V = a ≫ b ≫ c ≫ d := by
-  simp
-
-private theorem app_comp {𝒜 𝒲 : Type*} [Category* 𝒜] [Category* 𝒲] {F : 𝒜 ⥤ 𝒜} {P Rd : 𝒜 ⥤ 𝒲}
-    {K : 𝒲 ⥤ 𝒲} {L Q : 𝒲 ⥤ 𝒜} (i : F ≅ P ⋙ K ⋙ Q) (t : K ⟶ L ⋙ Rd) (s : Rd ⋙ Q ≅ 𝟭 𝒜)
-    (c : P ⋙ L ≅ 𝟭 𝒜) (A : 𝒜) :
-    (i.hom ≫ Functor.whiskerLeft P (Functor.whiskerRight t Q) ≫
-      (Functor.isoWhiskerLeft P (Functor.associator L Rd Q ≪≫ Functor.isoWhiskerLeft L s ≪≫
-        Functor.rightUnitor L) ≪≫ c).hom).app A =
-      i.hom.app A ≫ Q.map (t.app (P.obj A)) ≫ s.hom.app (L.obj (P.obj A)) ≫ c.hom.app A := by
-  simp
-
-/-- The map `LΔ^*(N ⊗^L RΔ_*𝒪) ≅ LΔ^*N ⊗^L LΔ^*RΔ_*𝒪 ⟶ LΔ^*N ⊗^L 𝒪 ≅ LΔ^*N` given by the counit of
-`LΔ^* ⊣ RΔ_*`. -/
-def sectionRestrict (N : D B S hS W) :
-    (pull Δ).obj (tensorObj N ((push Δ).obj (structureObj Y))) ⟶ (pull Δ).obj N :=
-  (smallEtaleDerivedPullbackTensorIso Δ).hom.app (N, (push Δ).obj (structureObj Y)) ≫
-    ((tensor Y).obj ((pull Δ).obj N)).map ((pullPushAdj Δ).counit.app (structureObj Y)) ≫
-      (tensorRightUnitor Y).hom.app ((pull Δ).obj N)
-
-/-- The projection map is adjoint to `sectionRestrict`. -/
-theorem sectionTensor_app (N : D B S hS W) : (sectionTensor Δ).app N =
-    (pullPushAdj Δ).unit.app (tensorObj N ((push Δ).obj (structureObj Y))) ≫
-      (push Δ).map (sectionRestrict Δ N) := by
-  simp only [sectionTensor, projNatLeft, sectionRestrict, NatTrans.comp_app,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.map_comp, Category.assoc]
-  exact id_comp₁ _ _ _ _
-
-/-- **The comparison for a common section `Δ` of `p` and `q` is `sectionCounit`.** -/
-theorem sectionTransLeft_app (A : D B S hS Y) :
-    (sectionTransLeft Δ p q hp hq).app A = sectionCounit Δ p q hp hq A := by
-  have h₁ : (sectionTransLeft Δ p q hp hq).app A = (push q).map ((sectionTensor Δ).app
-      ((pull p).obj A)) ≫ (sectionPushIso Δ q hq).hom.app _ ≫ (sectionPullIso Δ p hp).hom.app A :=
-    (app_comp _ _ _ _ A).trans ((congr_arg (· ≫ _)
-      (spanTransformIsoComp_hom_app p q _ A)).trans (Category.id_comp _))
-  have h₂ := Adjunction.map_unit_comp_hom_app_of_conjugateEquiv (pullPushAdj q) (pullPushAdj Δ)
-    (sectionPullIso Δ q hq) (sectionPushIso Δ q hq) (conjugateEquiv_sectionPullIso_hom Δ q hq) _
-    (sectionRestrict Δ ((pull p).obj A))
-  rw [h₁, sectionTensor_app, (reassoc_of% h₂) _, sectionPullIso_eq, sectionPullIso_eq,
-    sectionRestrict, Category.assoc, Category.assoc]
-  rfl
-
-end Section
-
-/-! ### The comparison for the diagonal -/
-
-section Diagonal
-
-variable (f : Y ⟶ S')
-
-/-- **The comparison `Φ_{RΔ_*𝒪}(A) ⟶ A` is `diagCounit`.** -/
-theorem diagTransLeft_app (A : D B S hS Y) : (diagTransLeft f).app A = diagCounit f A := by
-  have h := sectionTransLeft_app (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
-    (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) A
-  -- `ι` is the identity; comparing the two values at `A` by unfolding is too slow for the kernel
-  let ι : transformOver f f (diagKernel f) ≅
-    spanTransform (pullback.fst f f) (pullback.snd f f) (diagKernel f) := Iso.refl _
-  have e : diagTransLeft f = ι.hom ≫ sectionTransLeft (W := pullback f f) (pullback.diagonal f)
-      (pullback.fst f f) (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) :=
-    (Category.id_comp (diagTransLeft f)).symm
-  rw [e, NatTrans.comp_app]
-  exact (Category.id_comp _).trans h
-
-/-- **The comparison `Φ_{RΔ_*𝒪⟦n⟧}(A) ⟶ A⟦n⟧` is `diagShiftCounit`.** -/
-theorem diagShiftTrans_app (n : ℤ) (A : D B S hS Y) :
-    (diagShiftTrans f n).app A = diagShiftCounit f n A := by
-  rw [diagShiftCounit, ← diagTransLeft_app]
-  exact congr_arg (_ ≫ ·) (Category.comp_id _)
-
-end Diagonal
-
 /-! ### The composite of two transforms -/
 
 section Composite
@@ -167,63 +75,6 @@ theorem diagSumBicone_snd_app_hom (n : ℤ) (A : (DbCoh Y).FullSubcategory) :
   exact congr_arg (· ≫ _) (transformDbMap_app_hom _ _ _ A)
 
 variable {n m : ℤ} (hnm : n + m = 0)
-
-/-- The first projection of `diagCompositeIso`. -/
-theorem diagCompositeIso_hom_fst (A : (DbCoh Y).FullSubcategory) :
-    (diagCompositeIso hf n m hnm).hom.app A ≫
-        (diagSumBicone hf m).fst.app ((transformDb (preservesDbCoh_diagSum hf n)).obj A) =
-      (transformDbMap (preservesDbCoh_diagCompositeKernel hf n m) (preservesDbCoh_diagSum hf n)
-        biprod.fst).app A := by
-  have h := congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_fst
-    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone (preservesDbCoh_diagSum hf n)
-      (preservesDbCoh_shift_biprod_diagKernel hf m)) (Functor.rightUnitor _).symm
-        (diagSumShiftIso hf n m hnm))
-    (BinaryBicone.isBilimitWhiskerLeft (transformDb (preservesDbCoh_diagSum hf n))
-      (isBilimitDiagSumBicone hf m)))
-  exact h.trans (Category.comp_id _)
-
-/-- The second projection of `diagCompositeIso`. -/
-theorem diagCompositeIso_hom_snd (A : (DbCoh Y).FullSubcategory) :
-    (diagCompositeIso hf n m hnm).hom.app A ≫
-        (diagSumBicone hf m).snd.app ((transformDb (preservesDbCoh_diagSum hf n)).obj A) =
-      (transformDbMap (preservesDbCoh_diagCompositeKernel hf n m)
-        (preservesDbCoh_shift_biprod_diagKernel hf m)
-        biprod.snd).app A ≫ (diagSumShiftIso hf n m hnm).hom.app A :=
-  congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_snd
-    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone (preservesDbCoh_diagSum hf n)
-      (preservesDbCoh_shift_biprod_diagKernel hf m)) (Functor.rightUnitor _).symm
-        (diagSumShiftIso hf n m hnm))
-    (BinaryBicone.isBilimitWhiskerLeft (transformDb (preservesDbCoh_diagSum hf n))
-      (isBilimitDiagSumBicone hf m)))
-
-/-- The first projection of `diagSumShiftIso`. -/
-theorem diagSumShiftIso_hom_fst (A : (DbCoh Y).FullSubcategory) :
-    (diagSumShiftIso hf n m hnm).hom.app A ≫ ((diagSumBicone hf n).fst.app A)⟦m⟧' =
-      (transformDbMap (preservesDbCoh_shift_biprod_diagKernel hf m)
-        (preservesDbCoh_diagKernel_shift f hf m)
-        biprod.fst).app A ≫ (diagShiftDbIso hf m).hom.app A := by
-  have h := congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_fst
-    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone
-      (preservesDbCoh_diagKernel_shift f hf m) (preservesDbCoh_diagKernel f hf))
-      (diagShiftDbIso hf m ≪≫ (Functor.leftUnitor _).symm)
-      (diagDbIso hf ≪≫ asIso (shiftAdjunction (DbCoh Y).FullSubcategory n m hnm).unit))
-    (BinaryBicone.isBilimitWhiskerRight (isBilimitDiagSumBicone hf n)
-      (shiftFunctor (DbCoh Y).FullSubcategory m)))
-  exact h.trans (congr_arg (_ ≫ ·) (Category.comp_id _))
-
-/-- The second projection of `diagSumShiftIso`. -/
-theorem diagSumShiftIso_hom_snd (A : (DbCoh Y).FullSubcategory) :
-    (diagSumShiftIso hf n m hnm).hom.app A ≫ ((diagSumBicone hf n).snd.app A)⟦m⟧' =
-      (transformDbMap (preservesDbCoh_shift_biprod_diagKernel hf m) (preservesDbCoh_diagKernel f hf)
-        biprod.snd).app A ≫ (diagDbIso hf).hom.app A ≫
-          (shiftFunctorCompIsoId (DbCoh Y).FullSubcategory n m hnm).inv.app A :=
-  congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_snd
-    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone
-      (preservesDbCoh_diagKernel_shift f hf m) (preservesDbCoh_diagKernel f hf))
-      (diagShiftDbIso hf m ≪≫ (Functor.leftUnitor _).symm)
-      (diagDbIso hf ≪≫ asIso (shiftAdjunction (DbCoh Y).FullSubcategory n m hnm).unit))
-    (BinaryBicone.isBilimitWhiskerRight (isBilimitDiagSumBicone hf n)
-      (shiftFunctor (DbCoh Y).FullSubcategory m)))
 
 section Abstract
 

@@ -123,16 +123,6 @@ theorem IsEquivalenceOn.fullyFaithfulOn {P : ObjectProperty C} {Q : ObjectProper
   obtain ⟨h, _⟩ := hF
   exact ⟨h, inferInstance, inferInstance⟩
 
-/-- For the value `false` of the parameter, `FFOrEquivOn` says that `F` restricts to a fully
-faithful functor from `P` to `Q`. -/
-@[simp] theorem fFOrEquivOn_false (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
-    FFOrEquivOn false P Q F = FullyFaithfulOn P Q F := rfl
-
-/-- For the value `true` of the parameter, `FFOrEquivOn` says that `F` restricts to an equivalence
-from `P` to `Q`. -/
-@[simp] theorem fFOrEquivOn_true (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
-    FFOrEquivOn true P Q F = IsEquivalenceOn P Q F := rfl
-
 end Restriction
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

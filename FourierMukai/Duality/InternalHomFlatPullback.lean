@@ -86,9 +86,11 @@ theorem isIso_qcHomPullbackMap_of_isFlat_of_perf_pull {Y Z : AlgebraicSpaces B S
     (hZqs : IsQuasiSeparatedSpace Z) (P : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hP : pseudoCoherentPlus Z P) (hPv : AlgebraicSpace.Perf Y ((pull v).obj P.obj))
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso (qcHomPullbackMap v adjZ adjY P E) := by
-  obtain ⟨c, hc⟩ := (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).1 hP.2
+  obtain ⟨c, hc⟩ :=
+    (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).1 (pseudoCoherentPlus_iff.1 hP).2
   obtain ⟨V, j, v', hj, hVqc, rfl, hjP⟩ :=
-    Perfectness.exists_isQuasiCompactSpace_lift_isPerfect_of_isFlat P.obj P.property hP.1 c hc v
+    Perfectness.exists_isQuasiCompactSpace_lift_isPerfect_of_isFlat P.obj P.property
+      (pseudoCoherentPlus_iff.1 hP).1 c hc v
       hvf hYqc hPv
   have hVqs : IsQuasiSeparatedSpace V :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal V.2 hZqs
@@ -128,11 +130,12 @@ theorem isIso_qcHomPullbackMap_of_range_subset_perfectLocus {Y Z : AlgebraicSpac
     (hv : Set.range (pointsMap B S hS Y.1 v.hom) ⊆ Perfectness.perfectLocus C''.obj)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso (qcHomPullbackMap v adjZ adjY C' E) := by
   refine isIso_qcHomPullbackMap_of_isFlat_of_perf_pull v adjZ adjY hvf hYqc hZqc hZqs C'
-    ⟨?_, ?_⟩ ?_ E
+    (pseudoCoherentPlus_iff.2 ⟨?_, ?_⟩) ?_ E
   · exact (RingedSite.isPseudoCoherentObject (smallEtaleRingedSite B S hS Z.1 Z.2)).prop_of_iso
-      e.symm (RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hC.1
+      e.symm (RelativelyQuasiPerfect.isPseudoCoherent_tensorObj (pseudoCoherentPlus_iff.1 hC).1
         (RingedSite.isPseudoCoherent_of_isPerfect_general _ hD))
-  · obtain ⟨n, hn⟩ := (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).1 hC.2
+  · obtain ⟨n, hn⟩ :=
+      (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).1 (pseudoCoherentPlus_iff.1 hC).2
     obtain ⟨c, hc⟩ := exists_isGE_smallEtaleDerivedTensor_of_isPerfect hZqc D.obj hD
     exact DerivedCategoryB.isBoundedBelow_of_iso
       (((tensorBraiding Z).app D.obj).app C''.obj ≪≫ e.symm)

@@ -153,7 +153,7 @@ theorem exists_isColimit_cofan_of_dbCoh
     (fun k hk g ↦ homStructureObj_shift_eq_zero x k (by lia) g) V a b
     ((DerivedCategory.isGE_iff V a).2 ha) ((DerivedCategory.isLE_iff V b).2 hb)
     (fun n ↦ isFiniteSumOf_unit_of_coh x _
-      ⟨(hc n).toIsQuasicoherentOnSite, (hc n).toIsCoherentOnSite⟩)
+      (coh_iff.2 ⟨(hc n).toIsQuasicoherentOnSite, (hc n).toIsCoherentOnSite⟩))
 
 end Split
 

@@ -209,6 +209,18 @@ noncomputable def WeakApproximationData.transport
       (Triangle.isoMk _ _ (Iso.refl _) (e.counitIso.app F).symm (Iso.refl _)
         (by simp) (by simp) (by simp))
 
+@[simp] theorem WeakApproximationData.transport_G (W : WeakApproximationData.{w} C) :
+    (W.transport e).G = e.functor.obj W.G :=
+  rfl
+
+@[simp] theorem WeakApproximationData.transport_t (W : WeakApproximationData.{w} C) :
+    (W.transport e).t = transportTStructure e W.t :=
+  rfl
+
+@[simp] theorem WeakApproximationData.transport_A (W : WeakApproximationData.{w} C) :
+    (W.transport e).A = W.A :=
+  rfl
+
 /-- **Weak approximability is invariant under triangulated equivalences**, across Hom
 universes, for a fixed coproduct universe `w`. -/
 theorem isWeaklyApproximable_iff_of_equivalence [e.inverse.IsTriangulated] :

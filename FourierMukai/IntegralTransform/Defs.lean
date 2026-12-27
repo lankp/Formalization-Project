@@ -79,8 +79,10 @@ def transform {Y₁ Y₂ : AlgebraicSpaces B S hS} (K : D B S hS (fibreProduct Y
   spanTransform (proj₁ Y₁ Y₂) (proj₂ Y₁ Y₂) K
 
 /-- The integral transform relative to a base space `Z`: kernel on the fibre product
-`Y₁ ×_Z Y₂` (pullback in `AlgebraicSpaces B S hS`) of `g₁ : Y₁ ⟶ Z` and `g₂ : Y₂ ⟶ Z`. -/
-def transformOver {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
+`Y₁ ×_Z Y₂` (pullback in `AlgebraicSpaces B S hS`) of `g₁ : Y₁ ⟶ Z` and `g₂ : Y₂ ⟶ Z`.  An
+abbreviation: it is the transform of the span of the two projections of `Y₁ ×_Z Y₂`, and what holds
+for `spanTransform` applies to it. -/
+abbrev transformOver {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
     (K : D B S hS (pullback g₁ g₂)) : D B S hS Y₁ ⥤ D B S hS Y₂ :=
   spanTransform (pullback.fst g₁ g₂) (pullback.snd g₁ g₂) K
 
@@ -96,8 +98,10 @@ def cubeMap :
   pullback.map (pullback.snd f₁ t) (pullback.snd f₂ t) f₁ f₂ (pullback.fst f₁ t)
     (pullback.fst f₂ t) t pullback.condition.symm pullback.condition.symm
 
-/-- **The base-changed kernel** `L(t')^*K ∈ D(Y₁ ×_{S'} Y₂ ×_{S'} T)` (GL26 §2.3). -/
-def baseChangeKernel (K : D B S hS (pullback f₁ f₂)) :
+/-- **The base-changed kernel** `L(t')^*K ∈ D(Y₁ ×_{S'} Y₂ ×_{S'} T)` (GL26 §2.3).  An
+abbreviation: it is the pullback of `K` along `cubeMap`, and what holds for a pullback applies to
+it. -/
+abbrev baseChangeKernel (K : D B S hS (pullback f₁ f₂)) :
     D B S hS (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)) :=
   (pull (cubeMap f₁ f₂ t)).obj K
 

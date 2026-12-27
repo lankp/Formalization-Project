@@ -85,6 +85,14 @@ variable {K H : C ⥤ D} (τ : K ⟶ H) (A : ObjectProperty D)
 /-- The objects `X` for which the cone of `τ.app X` lies in `A`. -/
 def NatTrans.coneMem : ObjectProperty C := fun X ↦ A.trW (τ.app X)
 
+variable {τ A} in
+omit [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- The cone of `τ.app X` lies in `A` if and only if `τ.app X` is in the class of morphisms with
+cone in `A`. -/
+theorem NatTrans.coneMem_iff {X : C} : τ.coneMem A X ↔ A.trW (τ.app X) :=
+  Iff.rfl
+
 variable [A.IsTriangulated] [A.IsStableUnderRetracts] [K.CommShift ℤ] [H.CommShift ℤ]
   [K.IsTriangulated] [H.IsTriangulated]
 

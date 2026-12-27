@@ -5,11 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.BaseChange.Adjoints.RelativeDual
 public import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
 public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.AdjointBaseChange
 public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.UnitIso
+public import FourierMukai.Mates.PullPush.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
@@ -136,7 +139,8 @@ def descentKernel (hY₂ : IsNoetherianSpace Y₂) (hW : IsNoetherianSpace (pull
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory) : (Dqc (pullback f₁ f₂)).FullSubcategory :=
   (qcHom (coheratorAdj _ hW.1 hW.2.1) K).obj
     ((upperTimes (ObjectProperty.homMk (pullback.snd f₁ f₂) :
-        (⟨pullback f₁ f₂, hW.1, hW.2.1⟩ : Sp B S hS) ⟶ ⟨Y₂, hY₂.1, hY₂.2.1⟩)).obj
+        (⟨pullback f₁ f₂, isQcqs_iff.2 ⟨hW.1, hW.2.1⟩⟩ : Sp B S hS) ⟶
+          ⟨Y₂, isQcqs_iff.2 ⟨hY₂.1, hY₂.2.1⟩⟩)).obj
       (IntegralTransform.structureQcObj Y₂))
 
 /-- **The adjunction `Φ_K ⊣ Φ_{K'}` of Proposition 9.3 over `S'`** (`prop:right_adjoint_pullback`
@@ -157,7 +161,8 @@ def descentAdj (hY₂ : IsNoetherianSpace Y₂) (hW : IsNoetherianSpace (pullbac
           pushQc (pullback.fst f₁ f₂)
             (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
             (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_fst hf₂)) :=
-  let fsp : (⟨pullback f₁ f₂, hW.1, hW.2.1⟩ : Sp B S hS) ⟶ ⟨Y₂, hY₂.1, hY₂.2.1⟩ :=
+  let fsp : (⟨pullback f₁ f₂, isQcqs_iff.2 ⟨hW.1, hW.2.1⟩⟩ : Sp B S hS) ⟶
+      ⟨Y₂, isQcqs_iff.2 ⟨hY₂.1, hY₂.2.1⟩⟩ :=
     ObjectProperty.homMk (pullback.snd f₁ f₂)
   haveI := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom
     fsp.hom (isQcqsHom fsp) hY₂.1
@@ -167,9 +172,7 @@ def descentAdj (hY₂ : IsNoetherianSpace Y₂) (hW : IsNoetherianSpace (pullbac
     fsp.hom (hp₂ := isQcqsHom fsp) (coheratorAdj _ hW.1 hW.2.1) K
     (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
     (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_fst hf₂))
-    (fun A ↦ NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans
-      fsp.hom (isQcqsHom fsp) (coheratorAdj _ hW.1 hW.2.1) K
-      (IntegralTransform.structureQcObj Y₂)) A)
+    (fun A ↦ by rw [← tensorComparisonQcNatTrans_app]; infer_instance)
     (descentKernel f₁ f₂ hY₂ hW K)
     (Iso.refl _)
 
@@ -202,11 +205,12 @@ def baseChangeDescentAdj (hY₂ : IsNoetherianSpace Y₂)
           (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_fst (isProperHom_snd hf₂)))
           (IntegralTransform.isQuasiSeparated_of_isProper
             (isProperHom_fst (isProperHom_snd hf₂))) :=
-  let Ysp : Sp B S hS := ⟨pullback f₁ f₂, hW.1, hW.2.1⟩
-  let Xsp : Sp B S hS := ⟨Y₂, hY₂.1, hY₂.2.1⟩
-  let X'sp : Sp B S hS := ⟨pullback f₂ t, hY₂T.1, hY₂T.2.1⟩
-  let Y'sp : Sp B S hS := ⟨pullback (pullback.snd f₁ t) (pullback.snd f₂ t), hWT.1, hWT.2.1⟩
-  let Wsp : Sp B S hS := ⟨pullback f₁ t, hY₁T.1, hY₁T.2.1⟩
+  let Ysp : Sp B S hS := ⟨pullback f₁ f₂, isQcqs_iff.2 ⟨hW.1, hW.2.1⟩⟩
+  let Xsp : Sp B S hS := ⟨Y₂, isQcqs_iff.2 ⟨hY₂.1, hY₂.2.1⟩⟩
+  let X'sp : Sp B S hS := ⟨pullback f₂ t, isQcqs_iff.2 ⟨hY₂T.1, hY₂T.2.1⟩⟩
+  let Y'sp : Sp B S hS :=
+    ⟨pullback (pullback.snd f₁ t) (pullback.snd f₂ t), isQcqs_iff.2 ⟨hWT.1, hWT.2.1⟩⟩
+  let Wsp : Sp B S hS := ⟨pullback f₁ t, isQcqs_iff.2 ⟨hY₁T.1, hY₁T.2.1⟩⟩
   let fsp : Ysp ⟶ Xsp := ObjectProperty.homMk (pullback.snd f₁ f₂)
   let gsp : X'sp ⟶ Xsp := ObjectProperty.homMk (pullback.fst f₂ t)
   let f'sp : Y'sp ⟶ X'sp := ObjectProperty.homMk (pullback.snd _ _)
@@ -216,7 +220,7 @@ def baseChangeDescentAdj (hY₂ : IsNoetherianSpace Y₂)
   have hfl' : IsFlatHom (pullback.snd f₁ f₂) :=
     IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂) hfl₁
   have hθ := isIso_theta_of_torIndep sq
-    (Space.torIndependent_of_isFlat_left fsp.hom gsp.hom hfl')
+    (Mates.torIndep_iff.2 <| Space.torIndependent_of_isFlat_left fsp.hom gsp.hom hfl')
   have h92' := BaseChange.isIso_relativeDualBaseChange_of_isFlat sq
     (coheratorAdj _ hW.1 hW.2.1) (coheratorAdj _ hWT.1 hWT.2.1) hY₂ hW (isProperHom_snd hf₁)
     hfl' (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
@@ -227,9 +231,7 @@ def baseChangeDescentAdj (hY₂ : IsNoetherianSpace Y₂)
     ((pullQc g'sp.hom).obj K) hqpT (IntegralTransform.structureQcObj X'sp.obj)
   BaseChange.baseChangeTransformAdjOfIsIso sq hθ
     (coheratorAdj _ hW.1 hW.2.1) (coheratorAdj _ hWT.1 hWT.2.1) qsp K h92'
-    (fun A ↦ NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans
-      f'sp.hom (isQcqsHom f'sp) (coheratorAdj _ hWT.1 hWT.2.1)
-      ((pullQc g'sp.hom).obj K) (IntegralTransform.structureQcObj X'sp.obj)) A)
+    (fun A ↦ by rw [← tensorComparisonQcNatTrans_app]; infer_instance)
 
 /-- The left adjoint of `baseChangeDescentAdj` is `fibreTransform f₁ f₂ t K` restricted to `D_qc`
 (definitionally). -/
@@ -241,7 +243,8 @@ def fibreTransformDqcIso (hqc : IsQuasiCompact B S hS
         (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hqc hqs
         ((pullQc (cubeMap f₁ f₂ t)).obj K) ⋙ (Dqc (pullback f₂ t)).ι ≅
       (Dqc (pullback f₁ t)).ι ⋙ IntegralTransform.fibreTransform f₁ f₂ t K.obj :=
-  Iso.refl _
+  BaseChange.transformCompιIso _ _ hqc hqs _ ≪≫
+    Functor.isoWhiskerLeft _ (eqToIso (IntegralTransform.fibreTransform_eq f₁ f₂ t K.obj).symm)
 
 /-- **`eq:ff_descent1`, `eq:ff_descent2`** (GL26, proof of Proposition 10.11 (`prop:descent`)):
 in Setup 2.20 with `t` quasi-affine (not necessarily flat), for the adjunctions
@@ -458,6 +461,7 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_core (hS' : IsNoetherianSpace S
       (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K hKpc) h1T h2T
   have hdesc := descent_dqc
     f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h2
+  rw [IntegralTransform.fibreTransform_eq] at hdesc ⊢
   exact ⟨fun h ↦ (hbase.1.out 1 2).1 (hdesc.1 ((hTl.1.out 1 2).2 h)),
     fun h ↦ (hbase.2.2.out 1 2).1 (hdesc.2 (hTl.2.1 h))⟩
 
@@ -489,8 +493,10 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat (hS' : IsNoetherianSpace S')
   have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core
     f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2
   cases equiv
-  · exact hc.1 h
-  · exact hc.2 h
+  · simp only [fFOrEquivOn_false] at h ⊢
+    exact hc.1 h
+  · simp only [fFOrEquivOn_true] at h ⊢
+    exact hc.2 h
 
 end Descent
 

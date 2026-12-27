@@ -9,6 +9,7 @@ public import FourierMukai.Duality.Basic
 public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.Duality.Characterizations
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonPerfectDual
@@ -92,15 +93,6 @@ theorem chi_naturality {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqs
           ((tensorQcBi B S hS Y).obj E').map g) :=
   (chiData f hf).compareWithPullbackTensor_naturality (upperTimesAdj f hf) h g
 
-/-- `χ(f,E,G)` is AxiomMath's map of Stacks 0E5P for its right adjoint
-`quasicoherentDerivedRightAdjoint` (the two right adjoints of `Rf_*` coincide by definition). -/
-theorem chi_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f)
-    (E G : (AlgebraicSpace.Dqc Y).FullSubcategory) :
-    chi f hf E G =
-      quasicoherentDerivedCompareWithPullbackTensor B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
-        E G :=
-  rfl
-
 /-- **Lemma 2.24, `χ`** (`lem:neeman189`): for `f : X ⟶ Y` satisfying the hypotheses of Stacks
 0E55 and `E, G ∈ D_qc(Y)` with `E` perfect, `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)` is an
 isomorphism (Stacks 0E5Q).
@@ -117,10 +109,10 @@ D_{\operatorname{qc}}(X)$. There exists a bifunctorial morphism \begin{displayma
 @[paper GL26 "lem:neeman189" "(χ, E perfect)"]
 theorem isIso_chi_of_perf {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f)
     (E G : (AlgebraicSpace.Dqc Y).FullSubcategory) (hE : AlgebraicSpace.Perf Y E.obj) : IsIso
-      (chi f hf E G) :=
-  isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect B.contains_terminal f hf.srcQc
-    hf.srcQs
-    hf.tgtQs E hE G
+      (chi f hf E G) := by
+  rw [chi_eq]
+  exact isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect B.contains_terminal f
+    hf.srcQc hf.srcQs hf.tgtQs E hE G
 
 /-- **Lemma 2.24, `χ`, for 1-morphisms of `(Sp/S)_{Noeth,sep,fp}`** (`lem:neeman189`): for
 `f : Y ⟶ X` a 1-morphism of `(Sp/S)_{Noeth,sep,fp}` and `E, G ∈ D_qc(X)`, the bifunctorial map

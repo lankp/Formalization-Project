@@ -57,17 +57,19 @@ abbrev conicMap : conicOverBase.{u} ⟶ Spec (.of BaseRing.{u}) := conicToSpec (
 
 variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
 
-/-- `Spec R`, as an object of the site over `Spec R`. -/
-def baseObject : BigFppfOver B _ hR := Over.mk (𝟙 (B.obj hR))
+/-- `Spec R`, as an object of the site over `Spec R`.  An abbreviation, so that its scheme is this
+scheme. -/
+abbrev baseObject : BigFppfOver B _ hR := Over.mk (𝟙 (B.obj hR))
 
 /-- The conic, as an object of the site over `Spec R`.  It is in the site because it is of finite
-type over `Spec R`. -/
-def conicObject : BigFppfOver B _ hR :=
+type over `Spec R`.  An abbreviation, so that its scheme is this scheme. -/
+abbrev conicObject : BigFppfOver B _ hR :=
   Over.mk (⟨conicMap⟩ : B.obj (X := conicOverBase)
     (Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact conicMap hR) ⟶ B.obj hR)
 
-/-- The structure morphism of the conic, as a morphism of the site over `Spec R`. -/
-def conicSiteHom : conicObject hR ⟶ baseObject hR := Over.homMk ⟨conicMap⟩ (Category.comp_id _)
+/-- The structure morphism of the conic, as a morphism of the site over `Spec R`.  An abbreviation,
+so that it is this morphism of schemes. -/
+abbrev conicSiteHom : conicObject hR ⟶ baseObject hR := Over.homMk ⟨conicMap⟩ (Category.comp_id _)
 
 /-- `Spec R` as an algebraic space over `Spec R`.  An abbreviation, so that the fibre products of
 schemes, as algebraic spaces, exist for it. -/

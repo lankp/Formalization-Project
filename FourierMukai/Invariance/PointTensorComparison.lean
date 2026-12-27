@@ -9,6 +9,7 @@ public import FourierMukai.AlgebraicSpace.Coherent.FiniteSupport
 public import FourierMukai.AlgebraicSpace.Coherent.Permanence
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.Points.Basic
 public import FourierMukai.AlgebraicSpace.Points.LocalRingSpectrum
 public import FourierMukai.AlgebraicSpace.Points.PointwiseSupTensor
 public import FourierMukai.AlgebraicSpace.Points.ResidualSpaceFinite
@@ -94,7 +95,8 @@ theorem isZero_push_obj_iff_of_isFinite
   have h' : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS T.1 T.2) j).obj
     ((push q).obj C)) := Functor.map_isZero _ h
   exact hj ((isZero_modulePushforward_obj_iff_of_isFinite q p hT hq hp hqp
-    (((dbCoh_iff_of_isNoetherian hV C).1 hC.1).2 j) ((Set.subset_iUnion _ j).trans hC.2)).1
+    (((dbCoh_iff_of_isNoetherian hV C).1 (dbCohSupported_iff.1 hC).1).2 j)
+    ((supportOfSheaf_homology_subset_supp V C j).trans (dbCohSupported_iff.1 hC).2)).1
       (h'.of_iso e.symm))
 
 /-- Let `p : V ⟶ Y` be a flat morphism from a locally Noetherian algebraic space, `C` a nonzero
@@ -122,7 +124,8 @@ theorem supp_and_sup_tensorObj_pull {V Y : AlgebraicSpaces B S hS} {p : V ⟶ Y}
     obtain ⟨i, hi⟩ := (mem_supp_iff_nonempty_cohomologyDegrees _ w).1 (hs'.symm ▸ h)
     have h'' : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS V.1 V.2) i).obj
       (tensorObj C ((pull p).obj M))) := Functor.map_isZero _ h'
-    exact (Set.ext_iff.1 ((supportOfSheaf_eq_empty_iff_isZero B S hS V _).2 h'') w).1 hi
+    exact (Set.ext_iff.1 ((supportOfSheaf_eq_empty_iff_isZero B S hS V _).2 h'') w).1
+      (mem_cohomologyDegrees_iff_mem_supportOfSheaf.1 hi)
   have key (v) (h : v ∈ supp V C) :
       supAt (tensorObj C ((pull p).obj M)) v = supAt C v + supAt M x := by
     rw [hsup v ⟨h, (hw v h).1.2 hx⟩, (hw v h).2]
@@ -182,12 +185,12 @@ theorem not_isZero_and_sup_push_tensorObj_pull
         ((push q).obj C).sup + supAt M x := by
   have hV := isNoetherianSpace_of_isProperHom q hT hq
   obtain ⟨hs, h₀, hsup⟩ := supp_and_sup_tensorObj_pull hp hV.2.2 (dminusCoh_of_dbCoh hV hC) hC₀
-    hCx hM.1.2 (dminusCoh_of_dbCoh hV (dbCoh_pull hp hM)) hx
+    hCx hM.dqc (dminusCoh_of_dbCoh hV (dbCoh_pull hp hM)) hx
   have hCs' : DbCohSupported V (Set.range (ptsMap j)) (tensorObj C ((pull p).obj M)) :=
-    ⟨hC', (hs.trans_subset hCx).trans hjx⟩
+    dbCohSupported_iff.2 ⟨hC', (hs.trans_subset hCx).trans hjx⟩
   refine ⟨fun h ↦ h₀ ((isZero_push_obj_iff_of_isFinite q j hT hq hj hjq hCs').1 h), ?_⟩
   rw [sup_push_of_isFinite q j hT hq hj hjq hCs',
-    sup_push_of_isFinite q j hT hq hj hjq ⟨hC, hCx.trans hjx⟩, hsup]
+    sup_push_of_isFinite q j hT hq hj hjq (dbCohSupported_iff.2 ⟨hC, hCx.trans hjx⟩), hsup]
 
 /-- The case of a tensor product $\mathbf{L}p^*P \otimes^{\mathbf L} F$ of
 `not_isZero_and_sup_push_tensorObj_pull`: let `P` be an object of $D^b_{\operatorname{coh}}(Y)$ with
@@ -212,7 +215,7 @@ theorem not_isZero_and_sup_push_tensorObj_pull_tensorObj
   have hCx : supp V (tensorObj ((pull p).obj P) F) ⊆ ptsMap p ⁻¹' {x} := fun v hv ↦ by
     have hv' := (supp_tensorObj_and_supAt_tensorObj hV.2.2
       (dminusCoh_of_dbCoh hV (dbCoh_pull hp hP)) (dminusCoh_of_dbCoh hV hF)).2.1 ▸ hv
-    exact hPx ▸ (supAt_pull_of_isFlat hp hP.1.2 rfl).1.1 hv'.1
+    exact hPx ▸ (supAt_pull_of_isFlat hp hP.dqc rfl).1.1 hv'.1
   let e := pullTensorSwapIso p P M F
   obtain ⟨h₀, hsup⟩ := not_isZero_and_sup_push_tensorObj_pull hT hq hj hjq hp hjx hC
     (fun h ↦ hC₀ (isZero_push_obj q h)) hCx hM ((DbCoh _).prop_of_iso e hC') hx
@@ -268,7 +271,7 @@ theorem dbCoh_tensorObj_pull_comp_pull {A : D B S hS Y₁} (hA : DbCoh Y₁ A) :
       ((pull (pullback.fst f₁ f₂)).obj A, E) ≪≫
     ((tensor V).mapIso ((BaseChange.pullComp B S hS g (pullback.fst f₁ f₂)).symm.app A)).app _)
     (dbCoh_pull hg
-      (dbCoh_tensorObj_pull f₁ f₂ hE.2 hE₁ hA))
+      (dbCoh_tensorObj_pull f₁ f₂ hE.isPseudoCoherent hE₁ hA))
 
 /-- The support and the pointwise supremum of a transform, on the spectrum of a local ring.  Let
 `(U, u)` be an étale germ of `Y₂` at `y`, `h` the morphism
@@ -289,11 +292,11 @@ theorem mem_supp_transformOver_iff_and_supAt_transformOver_eq {U : BigFppfOver B
       (tensorObj ((pull (g ≫ pullback.fst f₁ f₂)).obj A) ((pull g).obj E))).sup := by
   have hp₂ : IsProperHom (pullback.snd f₁ f₂) := isProperHom_snd hf₁
   obtain ⟨e⟩ := nonempty_pull_spanTransform_iso (p₁ := pullback.fst f₁ f₂) sq hp₂.2.1.2
-    (IntegralTransform.isQuasiSeparated_of_isProper hp₂) (isFlatHom_fromSpecStalkHom ha) hE.1.2
+    (IntegralTransform.isQuasiSeparated_of_isProper hp₂) (isFlatHom_fromSpecStalkHom ha) hE.dqc
       hA.1.2
   obtain ⟨h₁, h₂⟩ := mem_supp_iff_and_supAt_eq_sup_pull_fromSpecStalkHom ha hu
     (transformOver_preserves_dbCoh_of_isRelativelyPerfect f₁ f₂
-      isNoetherianSpace_fieldSpace hf₁ hf₂ hE.1.2 hE.2 hE₁ A
+      isNoetherianSpace_fieldSpace hf₁ hf₂ hE.dqc hE.isPseudoCoherent hE₁ A
         hA).1.2
   exact ⟨h₁.trans (not_congr e.isZero_iff), h₂.trans (DerivedCategory.sup_eq_of_iso e)⟩
 

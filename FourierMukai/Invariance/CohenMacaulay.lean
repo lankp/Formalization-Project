@@ -59,12 +59,13 @@ theorem isCohenMacaulay_iff_forall_connectedComponent {Y : AlgebraicSpaces B S h
           {c} → AlgebraicSpace.IsCohenMacaulay C := by
   have hY := isNoetherianSpace_of_isProperHom_fieldSpace hf
   have hN := hY.2.2
-  refine ⟨fun h c C j hj _ ↦ h.of_isEtale hN (isEtale_of_isOpenImmersion B S hS hj), fun h y ↦ ?_⟩
+  refine ⟨fun h c C j hj _ ↦ h.of_isEtale hN (isEtale_of_isOpenImmersion B S hS hj),
+    fun h ↦ AlgebraicSpace.isCohenMacaulay_iff.2 fun y ↦ ?_⟩
   have hj := Openness.isOpenImmersion_openPointsSubspaceHom _ (isClopen_componentSet hY y).2
   have hc := Openness.range_ptsMap_openPointsSubspaceHom _ (isClopen_componentSet hY y).2
   obtain ⟨x, hx⟩ : y ∈ Set.range (ptsMap (AlgebraicSpace.componentι hY y)) := hc ▸ rfl
   exact hx ▸ (isCohenMacaulayAt_ptsMap_iff_of_isEtale hN (isEtale_of_isOpenImmersion B S hS hj) x).2
-    (h _ _ hj hc x)
+    (AlgebraicSpace.isCohenMacaulay_iff.1 (h _ _ hj hc) x)
 
 variable {Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ AlgebraicSpace.fieldSpace hS hk σ}
   {f₂ : Y₂ ⟶ AlgebraicSpace.fieldSpace hS hk σ}
@@ -86,7 +87,9 @@ theorem isCohenMacaulay_and_isEquidimensional_iff_of_isEquivalenceOn (hf₁ : Is
   cases isEmpty_or_nonempty (Pts Y₁) with
   | inl h₁ =>
     have h₂ : IsEmpty (Pts Y₂) := not_nonempty_iff.1 fun h ↦ not_nonempty_iff.2 h₁ (hn.2 h)
-    exact iff_of_true ⟨isEmptyElim, isEmptyElim⟩ ⟨isEmptyElim, isEmptyElim⟩
+    exact iff_of_true
+      ⟨AlgebraicSpace.isCohenMacaulay_iff.2 isEmptyElim, isEquidimensional_iff.2 isEmptyElim⟩
+      ⟨AlgebraicSpace.isCohenMacaulay_iff.2 isEmptyElim, isEquidimensional_iff.2 isEmptyElim⟩
   | inr h₁ =>
     have h₂ := hn.1 h₁
     obtain ⟨hd₁, -, hl₁⟩ := isDecentSpace_and_isQuasiCompactSpace_and_isLocallyOfFiniteType hf₁

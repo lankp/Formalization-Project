@@ -6,7 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.DescentAscent
 public import FourierMukai.Invariance.RelativelyPerfectFree
 
@@ -69,12 +71,16 @@ theorem dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver
   have hT : IsNoetherianSpace s.space :=
     isNoetherianSpace_fieldSpace (hk := s.contained) (σ := s.toBase) (hS := hS)
   obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hE hΦ
-  refine ⟨⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
+  refine ⟨dbCoh_iff.2 ⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
     (BaseChange.isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ s.hom hS' hT hf₁
       hfl₁
-      hf₂ h₂), isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ s.hom) E hE.2⟩, ?_⟩
-  have h := (Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁
-    hf₂ hfl₂ E hE.1.2 hE.2 h₁ h₂ true).out 1 2
-  exact h.1 hΦ _ s.hom hT (Representative.isQuasiAffineHom_hom hS'.2.1 s)
+      hf₂ h₂), isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ s.hom) E
+        hE.isPseudoCoherent⟩, ?_⟩
+  have h := Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁
+    hf₂ hfl₂ E hE.dqc hE.isPseudoCoherent h₁ h₂ true
+  simp only [fFOrEquivOn_true] at h
+  have hb := (h.out 1 2).1 hΦ
+  rw [← IntegralTransform.fibreTransform_eq]
+  exact hb _ s.hom hT (Representative.isQuasiAffineHom_hom hS'.2.1 s)
 
 end FourierMukai.Invariance

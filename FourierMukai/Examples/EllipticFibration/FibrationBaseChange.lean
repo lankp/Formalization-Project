@@ -64,14 +64,15 @@ theorem fibreIsScheme_iff_exists_isPullback
           @P x.carrier _ ((BigFppfOver.toScheme B S hS).obj W)
             ((BigFppfOver.toScheme B S hS).map π) := by
   constructor
-  · rintro ⟨W, π, e, he, hP⟩
+  · intro h
+    obtain ⟨W, π, e, he, hP⟩ := fibreIsScheme_iff.1 h
     let e' : schemeSpace W ≅ pullback f x.hom := (ObjectProperty.fullyFaithfulι _).preimageIso e
     have he' : e'.hom ≫ pullback.snd f x.hom = schemeSpaceMap π := InducedCategory.hom_ext he
     exact ⟨W, π, e'.hom ≫ pullback.fst f x.hom,
       .of_iso_pullback ⟨(Category.assoc _ _ _).trans ((e'.hom ≫= pullback.condition).trans
         ((Category.assoc _ _ _).symm.trans (he' =≫ x.hom)))⟩ e' rfl he', hP⟩
   · rintro ⟨W, π, q, sq, hP⟩
-    exact ⟨W, π, (ObjectProperty.ι _).mapIso sq.isoPullback,
+    exact fibreIsScheme_iff.2 ⟨W, π, (ObjectProperty.ι _).mapIso sq.isoPullback,
       congrArg (fun t ↦ t.hom) sq.isoPullback_hom_snd, hP⟩
 
 /-- A cartesian square of schemes in the site gives a cartesian square of algebraic spaces. -/

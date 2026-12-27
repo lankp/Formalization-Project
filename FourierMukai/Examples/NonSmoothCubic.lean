@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.ProperOverField
 public import FourierMukai.Examples.Defs
 public import FourierMukai.Examples.EllipticFibration.FibreScheme
 public import FourierMukai.ForMathlib.Algebra.CountableRing
@@ -126,7 +127,7 @@ theorem not_perf_of_not_smooth (hf : ¬ Smooth f) :
     (∀ E, Invariance.IsFourierMukaiKernel (overFieldHom hS hk σ f) (overFieldHom hS hk σ f) E →
       ¬ Perf _ E) ∧ ¬ Perf _ (IntegralTransform.diagKernel (overFieldHom hS hk σ f)) := by
   have hT : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ)
+    isNoetherianSpace_fieldSpace
   have hsm := (isSmoothHom_overFieldHom_iff (hS := hS) hk σ f).not.2 hf
   have key E (hE : Invariance.IsFourierMukaiKernel _ _ E) :=
     Invariance.not_perf_of_not_isSmoothHom hT (isProperHom_overFieldHom hk σ f)

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
 public import FourierMukai.Perfectness.Locality.FlatDescent
 public import FourierMukai.Perfectness.Locus.IsOpen
@@ -100,6 +101,13 @@ def pullHomMapIso {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (z : Representati
 def boundedFibreLocus (C : D B S hS Y) : Set (Pts Y) :=
   {y | ∃ t : Representative Y, t.Represents y ∧ DbCoh t.space ((pull t.hom).obj C)}
 
+/-- A point `y` lies in `boundedFibreLocus C` if and only if `Lt^*C ∈ D^b_coh(Spec k)` for some
+representative `t` of `y`. -/
+theorem mem_boundedFibreLocus_iff_exists {Y : AlgebraicSpaces B S hS} {C : D B S hS Y} {y : Pts Y} :
+    y ∈ boundedFibreLocus C ↔
+      ∃ t : Representative Y, t.Represents y ∧ DbCoh t.space ((pull t.hom).obj C) :=
+  Iff.rfl
+
 /-- For `C` pseudo-coherent, `Lt^*C ∈ D^b_coh(Spec k)` for one representative `t` of a point if and
 only if it is for every one ([GL26, Lemma 3.8]). -/
 theorem mem_boundedFibreLocus_iff_forall {C : D B S hS Y} (hC : AlgebraicSpace.IsPseudoCoherent Y C)
@@ -115,7 +123,7 @@ theorem isOpen_boundedFibreLocus (hY : IsNoetherianSpace Y) {C : D B S hS Y} (hC
   convert FourierMukai.Perfectness.isOpen_setOf_exists_represents_perf_pull hY hC
     using 1
   refine Set.ext fun y ↦ exists_congr fun t ↦ and_congr_right fun _ ↦ ?_
-  have ht := isPseudoCoherent_smallEtaleDerivedModulePullback t.hom C hC.2
+  have ht := isPseudoCoherent_smallEtaleDerivedModulePullback t.hom C hC.isPseudoCoherent
   exact ⟨fun h ↦
       (FourierMukai.Perfectness.perf_iff_dbqc_of_representative t ht).2 h.1,
     fun h ↦
@@ -140,13 +148,14 @@ theorem perf_pull_fst_localHom_iff (hS' : IsNoetherianSpace S') (hf : IsProperHo
     have hz := FourierMukai.Perfectness.perf_pull (Representative.hom z) h
     exact ⟨z.map B S hS _ (pullback.fst f s.localHom).hom, hw',
       dbCoh_of_iso (pullHomMapIso _ z C).symm
-        ⟨Perfectness.dbqc_of_perf (isNoetherianSpace_space z).1 hz,
-          isPseudoCoherent_smallEtaleDerivedModulePullback _ _ (dbCoh_pull_fst_localHom f s hC).2⟩⟩
+        (dbCoh_iff.2 ⟨Perfectness.dbqc_of_perf (isNoetherianSpace_space z).1 hz,
+          isPseudoCoherent_smallEtaleDerivedModulePullback _ _
+            (dbCoh_pull_fst_localHom f s hC).isPseudoCoherent⟩)⟩
   · have hsnd : IsProperHom (pullback.snd f s.localHom) := isProperHom_snd hf
     have hY := isNoetherianSpace_of_isProperHom _ (s.isNoetherianSpace_localSpace hS') hsnd
     have hCs := dbCoh_pull_fst_localHom f s hC
     refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hY.1 hY.2.1 hCs.1
-      hCs.2 fun q hq ↦ ?_
+      hCs.2 (FourierMukai.Perfectness.fibreBoundedSomeClosed_iff.2 fun q hq ↦ ?_)
     -- a closed point `q` lies over the closed point of `Spec 𝒪_{U,u}`, hence over `p`
     have hq' : IsClosedPt (ptsMap (pullback.snd f s.localHom) q) := by
       simpa [IsClosedPt] using isClosedMap_ptsMap_of_isProperHom _ hsnd _ hq
@@ -212,7 +221,8 @@ theorem full_and_faithful_germTransformSg_iff_forall_mem {p : Pts S'} (s : Etale
   (full_and_faithful_germTransformSg_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj
       hG₁ hgen₁ s).trans
     (trW_pull_fst_localHom_iff f₁ hS' hf₁ s hT₁ hG₁
-      ((dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂).1 _ hG₁))
+      ((dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂).1
+        ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁))
 
 include hE₁ hgen₂ hT₂ in
 /-- In Setup 4.2 let `C₂` be the cone of the counit `ε_{G₂}`, for a classical generator `G₂` of
@@ -227,7 +237,8 @@ theorem full_and_faithful_symmGermTransformSg_iff_forall_mem {p : Pts S'} (s : E
   (full_and_faithful_symmGermTransformSg_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
       adj hG₂ hgen₂ s).trans
     (trW_pull_fst_localHom_iff f₂ hS' hf₂ s hT₂
-      ((dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂).2 _ hG₂) hG₂)
+      ((dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂).2
+        ⟨_, dbCoh_le_dqc _ hG₂⟩ hG₂) hG₂)
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ hgen₁ hT₁ in
 /-- **The complement of `fm_sg(E)`.**  In Setup 4.2 let `C₁` be the cone of the unit `η_{G₁}`, for a
@@ -305,8 +316,9 @@ theorem isOpen_fullyFaithfulLocus {G₁ : D B S hS Y₁}
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   obtain ⟨C₁, g₁, k₁, hT₁⟩ := Pretriangulated.distinguished_cocone_triangle
     (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
-  have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-  have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁ (hd.1 _ hG₁)
+  have hd := dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁
+    (hd.1 ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁)
   rw [← isClosed_compl_iff, compl_fullyFaithfulLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂
     adjZ hR₁ hR₂ adj hG₁ hgen₁ hT₁]
   exact isClosedMap_ptsMap_of_isProperHom f₁ hf₁ _
@@ -326,9 +338,11 @@ theorem isOpen_equivalenceLocus {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
     (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
   obtain ⟨C₂, g₂, k₂, hT₂⟩ := Pretriangulated.distinguished_cocone_triangle
     (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom
-  have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-  have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁ (hd.1 _ hG₁)
-  have hC₂ : DbCoh Y₂ C₂ := (DbCoh Y₂).ext_of_isTriangulatedClosed₃ _ hT₂ (hd.2 _ hG₂) hG₂
+  have hd := dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁
+    (hd.1 ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁)
+  have hC₂ : DbCoh Y₂ C₂ := (DbCoh Y₂).ext_of_isTriangulatedClosed₃ _ hT₂
+    (hd.2 ⟨_, dbCoh_le_dqc _ hG₂⟩ hG₂) hG₂
   rw [← isClosed_compl_iff, compl_equivalenceLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ
     hR₁ hR₂ adj hG₁ hgen₁ hT₁ hG₂ hgen₂ hT₂]
   exact (isClosedMap_ptsMap_of_isProperHom f₁ hf₁ _ (isOpen_boundedFibreLocus

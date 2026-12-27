@@ -88,6 +88,11 @@ which sends a local homomorphism to itself
 def homComplexRestrictMap (A I : CochainComplex X.Modules ℤ) : restrictHomComplex j A I ⟶
     homComplex (restrictComplex j A) (restrictComplex j I) := j.restrictHomComplexMap A I
 
+/-- The morphism `homComplexRestrictMap` is that of ringed sites, carried to schemes. -/
+theorem homComplexRestrictMap_eq (A I : CochainComplex X.Modules ℤ) :
+    homComplexRestrictMap j A I = j.restrictHomComplexMap A I :=
+  rfl
+
 /-- For representatives $A$ of $E$ and $I$ of $F$, with $I$ K-injective, the complex
 $\mathcal{H}om^\bullet(A|_U, I|_U)$ represents $R\mathcal{H}om(E|_U, F|_U)$. -/
 def derivedSheafHomRestrictComplexModelIso : ((Stacks.SheafOfModules.derivedSheafHom U.sheaf).obj
@@ -101,8 +106,9 @@ def derivedSheafHomRestrictComplexModelIso : ((Stacks.SheafOfModules.derivedShea
 theorem derivedSheafHomRestrictModelIso_hom_comp :
     (derivedSheafHomRestrictModelIso j eA eI).hom ≫ (derivedSheafHomRestrictIso E F j).hom =
       DerivedCategory.Q.map (homComplexRestrictMap j A I) ≫
-        (derivedSheafHomRestrictComplexModelIso j eA eI).inv :=
-  @Scheme.Hom.restrictHomComplexModelIso_hom_comp X U j _ A I hI E F eA eI
+        (derivedSheafHomRestrictComplexModelIso j eA eI).inv := by
+  rw [derivedSheafHomRestrictIso_eq]
+  exact @Scheme.Hom.restrictHomComplexModelIso_hom_comp X U j _ A I hI E F eA eI
 
 variable (R : CommRingCat.{u}) (j : Spec R ⟶ X) [IsOpenImmersion j] (q : ℤ)
 

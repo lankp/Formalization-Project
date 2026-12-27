@@ -142,7 +142,7 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
       (asIso (upperTimesBaseChange φ.isPullback hq hYqc hYqs hj₁f) ≪≫
         Functor.isoWhiskerLeft (pullQc c₁.j) eId ≪≫
         quasicoherentDerivedModulePullbackCompIso (𝟙 Y) c₁.j ≪≫
-        eqToIso (by rw [Category.id_comp]; rfl))
+        eqToIso (by rw [Category.id_comp]))
 
 end FourierMukai.Duality
 

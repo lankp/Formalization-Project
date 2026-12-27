@@ -262,6 +262,46 @@ theorem isEquivalenceOn_fibreTransform_of_forall_ne
     AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
   exact fFOrEquivOn_of_iso true i (isEquivalenceOn_id _)
 
+/-- The fibres of `Φ_K` at the points of `Spec ℤ`, for the pullback to `S ×_S S` of any complex `K`
+isomorphic to `primeSkyscraperSum B p`: the identity at the points other than the `p_n`, and
+`𝟭 ⊞ [n] ⊞ [n + 1]`, which is not fully faithful, at `p_n`. -/
+theorem fibres_of_iso_primeSkyscraperSum (hp : Function.Injective p)
+    {K : D B _ B.contains_terminal (BaseChange.specIntSpace B)} (e : K ≅ primeSkyscraperSum B p) :
+    ((∀ n, ¬ x.Represents (primeFieldPoint B (p n))) →
+      Nonempty ((pull x.hom).obj K ≅ IntegralTransform.structureObj x.space) ∧
+        Nonempty (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom
+          ((pull (pullback.fst _ _)).obj K) ≅ 𝟭 _)) ∧
+    (∀ n, x.Represents (primeFieldPoint B (p n)) →
+      Nonempty ((pull x.hom).obj K ≅ IntegralTransform.structureObj x.space ⊞
+        ((IntegralTransform.structureObj x.space)⟦(n : ℤ)⟧ ⊞
+          (IntegralTransform.structureObj x.space)⟦(n + 1 : ℤ)⟧)) ∧
+        Nonempty (IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom
+          ((pull (pullback.fst _ _)).obj K) ≅
+            𝟭 _ ⊞ (shiftFunctor _ (n : ℤ) ⊞ shiftFunctor _ (n + 1 : ℤ))) ∧
+        ¬ FullyFaithfulOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform (𝟙 _)
+          (𝟙 _) x.hom ((pull (pullback.fst _ _)).obj K)) ∧
+        ¬ FullyFaithfulOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform
+          (𝟙 _) (𝟙 _) x.hom ((pull (pullback.fst _ _)).obj K))) := by
+  let ex := (pull x.hom).mapIso e
+  let ix : IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _)
+        x.hom ((pull (pullback.fst _ _)).obj K) ≅
+      IntegralTransform.fibreTransform (𝟙 _) (𝟙 _) x.hom
+        (primeSkyscraperKernel B p) :=
+    transformOverMapIso _ _ ((pull (cubeMap (𝟙 _) (𝟙 _) x.hom)).mapIso
+      ((pull (pullback.fst _ _)).mapIso e))
+  refine ⟨fun h ↦
+    ⟨(nonempty_pull_primeSkyscraperSum_iso_of_forall_ne B p x h).map (ex ≪≫ ·),
+      (nonempty_fibreTransform_iso_of_forall_ne B p x h).map (ix ≪≫ ·)⟩, fun n h ↦
+    ⟨(nonempty_pull_primeSkyscraperSum_iso B p x hp n h).map (ex ≪≫ ·),
+      (nonempty_fibreTransform_iso B p x hp n h).map (ix ≪≫ ·), fun hF ↦ ?_, fun hF ↦ ?_⟩⟩
+  · have :
+      (Dqc (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).IsClosedUnderIsomorphisms :=
+      AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
+    exact not_fullyFaithfulOn_dqc_fibreTransform B p x hp n h
+      (fFOrEquivOn_of_iso false ix.symm hF)
+  · exact not_fullyFaithfulOn_fibreTransform B p x hp n h
+      (Elliptic.dbCoh_structureObj _) (fFOrEquivOn_of_iso false ix.symm hF)
+
 end Fibre
 
 /-! ### The loci -/

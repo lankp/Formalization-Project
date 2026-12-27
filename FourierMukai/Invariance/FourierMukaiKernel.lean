@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.Invariance.Defs
 public import FourierMukai.Invariance.RelativelyPerfectFree
+public import FourierMukai.Openness.Basic
 public import FourierMukai.Openness.PartnersEquivalence
 
 /-!
@@ -67,7 +68,7 @@ theorem isFourierMukaiKernel_iff_isEquivalenceOn_dqc
   have key (hE : DbCoh _ E) : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ E) ↔
       IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E) :=
     (isEquivalenceOn_transformOver_tfae f₁ f₂ hY₁ hY₂ hf₁ hf₂
-      (BaseChange.dminusCoh_of_isPseudoCoherent hW hE.1.2 hE.2)).out 1 3
+      (BaseChange.dminusCoh_of_isPseudoCoherent hW hE.dqc hE.isPseudoCoherent)).out 1 3
   exact ⟨fun h ↦ ⟨h.dbCoh, (key h.dbCoh).2 h.isEquivalenceOn⟩, fun h ↦ ⟨h.1, (key h.1).1 h.2⟩⟩
 
 /-- A Fourier–Mukai kernel defines an equivalence on `D_qc`. -/
@@ -82,7 +83,8 @@ morphisms to a Noetherian algebraic space. -/
 theorem exists_isFourierMukaiKernel_iff_areFourierMukaiPartners
     (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
     (∃ E, IsFourierMukaiKernel f₁ f₂ E) ↔ Openness.AreFourierMukaiPartners f₁ f₂ :=
-  exists_congr fun _ ↦ isFourierMukaiKernel_iff_isEquivalenceOn_dqc hS' hf₁ hf₂
+  (exists_congr fun _ ↦ isFourierMukaiKernel_iff_isEquivalenceOn_dqc hS' hf₁ hf₂).trans
+    Openness.areFourierMukaiPartners_iff.symm
 
 /-- **The kernel of the identity functor**: for a proper morphism `f : Y ⟶ S'` to a Noetherian
 algebraic space, the direct image of `𝒪_Y` along the diagonal is a Fourier–Mukai kernel. -/

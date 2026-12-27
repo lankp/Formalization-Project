@@ -162,7 +162,7 @@ theorem restrict_comp_cocycleComponent
       ((A.X p).presheaf.map (eqToHom (image_chart j j' a ha V)).op x) = (I.X p').presheaf.map
         (eqToHom (image_chart j j' a ha V)).op
           ((cocycleComponent q j c p p' hp).app (Spec.map a ''ᵁ V) x) := by
-    rw [h2, h1, h5, ← hc]
+    rw [h2, h1, h5, ← hc, sectionsChartRestrict_apply]
     exact h6.symm
   refine h3.trans (h7.symm.trans ?_)
   exact (congrArg _ h4).symm

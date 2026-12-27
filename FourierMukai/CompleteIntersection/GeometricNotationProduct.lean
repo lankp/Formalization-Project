@@ -327,7 +327,8 @@ theorem productIntegralTransform_map_diagonalExt
         ShiftedHom.map (productDiagonalMorphism (n := 2) ξ.hom)
           ((productIntegralTransform k R).obj ((associatedSheaf R).obj M)) ≫
         (productIntegralTransformDiagonalIso M).hom⟦(2 : ℤ)⟧' =
-      ShiftedHom.map (diagonalExtOperator ξ M) (associatedSheaf R) :=
-  productIntegralTransform_map_productDiagonalMorphism (n := 2) ξ.hom M
+      ShiftedHom.map (diagonalExtOperator ξ M) (associatedSheaf R) := by
+  rw [diagonalExtOperator_eq]
+  exact productIntegralTransform_map_productDiagonalMorphism (n := 2) ξ.hom M
 
 end FourierMukai.CompleteIntersection

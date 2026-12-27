@@ -63,6 +63,18 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (k R : Type u) [CommRing k] [CommRing R] [Algebra k R]
 
+section Operator
+
+variable {k R}
+
+/-- The operator `diagonalExtOperator ξ M` is the diagonal operator of the morphism of `ξ`. -/
+theorem diagonalExtOperator_eq (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
+    (M : DerivedCategory (ModuleCat.{u} R)) :
+    diagonalExtOperator ξ M = diagonalOperator (n := 2) ξ.hom M :=
+  rfl
+
+end Operator
+
 /-- The underlying additive group of the diagonal bimodule is `R`. -/
 def diagonalModuleEquiv : diagonalModule k R ≃+ R :=
   AddEquiv.refl R

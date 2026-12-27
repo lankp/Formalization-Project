@@ -19,7 +19,7 @@ The vocabulary of Example-Claim C.4 and Remark C.5 of [GL26]: the transformation
 morphism of kernels `w`, the restriction of `Φ_K` to `D^b_coh`, and the maps by which the transforms
 with the kernels `RΔ_*𝒪` and `RΔ_*𝒪⟦n⟧` are identified with the identity and with the shift by `n`.
 This file holds definitions only; their API starts in
-`FourierMukai/IntegralTransform/Kernels/Induced.lean`, which imports it.
+`FourierMukai/IntegralTransform/Kernels/Induced/Basic.lean`, which imports it.
 
 ## Main definitions
 

@@ -70,6 +70,14 @@ def flipObjShiftIso (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂Int] (Y : C₂) (n 
   NatIso.ofComponents (fun X ↦ ((G.obj X).commShiftIso n).app Y)
     fun f ↦ (NatTrans.shift_app_comm (G.map f) n Y).symm
 
+theorem flipObjShiftIso_hom_app (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂Int] (Y : C₂) (n : ℤ) (X : C₁) :
+    (flipObjShiftIso G Y n).hom.app X = ((G.obj X).commShiftIso n).hom.app Y :=
+  rfl
+
+theorem flipObjShiftIso_inv_app (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂Int] (Y : C₂) (n : ℤ) (X : C₁) :
+    (flipObjShiftIso G Y n).inv.app X = ((G.obj X).commShiftIso n).inv.app Y :=
+  rfl
+
 /-- **The isomorphism `G (X, Y⟦n⟧) ≅ (G (X, Y))⟦n⟧` commutes with the shifts in `X`**, for the
 structure on the shift by `n` with the sign `(-1)^(m * n)`. -/
 instance commShift_flipObjShiftIso (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂Int] (Y : C₂) (n : ℤ) :

@@ -94,6 +94,28 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+section Definition
+
+variable {X : AlgebraicSpaces B S hS} {E : D B S hS X}
+
+/-- `E` has finite flat dimension if and only if `E ∈ D_qc(X)` and `E ⊗^L A ∈ D^b_qc(X)` for every
+`A ∈ D^b_qc(X)`. -/
+theorem hasFiniteFlatDimension_iff :
+    HasFiniteFlatDimension X E ↔
+      Dqc X E ∧ ∀ A : D B S hS X, Dbqc X A → Dbqc X (tensorObj E A) :=
+  Iff.rfl
+
+/-- A complex of finite flat dimension has quasi-coherent cohomology. -/
+theorem HasFiniteFlatDimension.dqc (h : HasFiniteFlatDimension X E) : Dqc X E :=
+  h.1
+
+/-- If `E` has finite flat dimension and `A ∈ D^b_qc(X)`, then `E ⊗^L A ∈ D^b_qc(X)`. -/
+theorem HasFiniteFlatDimension.dbqc_tensorObj (h : HasFiniteFlatDimension X E) {A : D B S hS X}
+    (hA : Dbqc X A) : Dbqc X (tensorObj E A) :=
+  h.2 A hA
+
+end Definition
+
 /-! ### The conditions -/
 
 section Conditions
@@ -125,6 +147,14 @@ representative `i` with `Li^*E ∈ D^b_qc(Spec k)`. -/
 def FibreBoundedSomeClosed : Prop :=
   ∀ p : Pts X, IsClosedPt p →
     ∃ x : Representative X, x.Represents p ∧ Dbqc x.space ((pull x.hom).obj E)
+
+variable {X E} in
+/-- Condition (7) holds if and only if every closed point has a representative `i` with
+`Li^*E ∈ D^b_qc(Spec k)`. -/
+theorem fibreBoundedSomeClosed_iff :
+    FibreBoundedSomeClosed X E ↔ ∀ p : Pts X, IsClosedPt p →
+      ∃ x : Representative X, x.Represents p ∧ Dbqc x.space ((pull x.hom).obj E) :=
+  Iff.rfl
 
 /-- Condition (8) of Proposition 3.12 (`prop:perfectness5`): `R𝓗om(E, A) ∈ D^b_qc(X)` for every
 `A ∈ D^b_qc(X)`.  `R𝓗om` is the internal Hom of `D(𝒪_X)` (`sheafHomObj`); for `E` pseudo-coherent

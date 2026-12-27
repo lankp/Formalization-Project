@@ -191,16 +191,31 @@ def transformHom {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g
     dbCohTriang Y₁ ⟶ dbCohTriang Y₂ :=
   Triang.homOf (transformDb hK)
 
+theorem transformHom_F {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K) :
+    (transformHom hK).F = transformDb hK :=
+  rfl
+
 /-- The transformation `Φ_w` as a 2-morphism of `Triang` ([GL26, Definition C.3]). -/
 def transformHom₂ {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) (w : K ⟶ L) : transformHom hK ⟶ transformHom hL :=
   Triang.hom₂Of (transformDbMap hK hL w)
+
+theorem transformHom₂_τ {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
+    (hL : preservesDbCoh g₁ g₂ L) (w : K ⟶ L) :
+    (transformHom₂ hK hL w).τ = transformDbMap hK hL w :=
+  rfl
 
 variable {f : Y ⟶ Z} (hf : IsProperHom f)
 
 /-- `Φ_{RΔ_*𝒪_Y} ≅ id` in `Triang` ([GL26, Lemma 2.25]). -/
 def transformHomDiagIso : transformHom (preservesDbCoh_diagKernel f hf) ≅ 𝟙 (dbCohTriang Y) :=
   Triang.isoOf (F' := 𝟭 (DbCoh Y).FullSubcategory) (diagDbIso hf)
+
+theorem transformHomDiagIso_hom_τ : (transformHomDiagIso hf).hom.τ = (diagDbIso hf).hom :=
+  rfl
+
+theorem transformHomDiagIso_inv_τ : (transformHomDiagIso hf).inv.τ = (diagDbIso hf).inv :=
+  rfl
 
 /-- For `n + m = 0`, the composite in `Triang` of the transforms with kernels
 `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧` and `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦m⟧` is the transform with kernel
@@ -210,6 +225,14 @@ def transformHomCompositeIso (n m : ℤ) (hnm : n + m = 0) :
       transformHom (preservesDbCoh_diagSum hf n) ≫ transformHom (preservesDbCoh_diagSum hf m) :=
   Triang.isoOf (F' := transformDb (preservesDbCoh_diagSum hf n) ⋙
     transformDb (preservesDbCoh_diagSum hf m)) (diagCompositeIso hf n m hnm)
+
+theorem transformHomCompositeIso_hom_τ (n m : ℤ) (hnm : n + m = 0) :
+    (transformHomCompositeIso hf n m hnm).hom.τ = (diagCompositeIso hf n m hnm).hom :=
+  rfl
+
+theorem transformHomCompositeIso_inv_τ (n m : ℤ) (hnm : n + m = 0) :
+    (transformHomCompositeIso hf n m hnm).inv.τ = (diagCompositeIso hf n m hnm).inv :=
+  rfl
 
 /-- The adjunction `Φ_K ⊣ Φ_{Kʳ}` in `Triang` that is the direct sum of the adjunctions `𝟭 ⊣ 𝟭` and
 `[1] ⊣ [-1]`, for `K = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦1⟧` and `Kʳ = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦-1⟧`. -/
@@ -230,6 +253,12 @@ def transformHomAut : transformHom (preservesDbCoh_diagSum hf (-1)) ≅
   have : (diagSumBicone hf (-1)).pt.IsTriangulated :=
     isTriangulated_transformDb (preservesDbCoh_diagSum hf (-1))
   (Triang.isoOf (diagSumAut hf ζ) :)
+
+theorem transformHomAut_hom_τ : (transformHomAut hf ζ).hom.τ = (diagSumAut hf ζ).hom :=
+  rfl
+
+theorem transformHomAut_inv_τ : (transformHomAut hf ζ).inv.τ = (diagSumAut hf ζ).inv :=
+  rfl
 
 /-- The adjunction `Φ_K ⊣ Φ_{Kʳ}` in `Triang` twisted by the automorphism `τ` of `Φ_{Kʳ}` defined by
 `ζ`, by Lemma C.1 (1) of [GL26]. -/

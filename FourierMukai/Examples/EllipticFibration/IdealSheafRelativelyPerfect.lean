@@ -121,7 +121,7 @@ theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := b
   have : (Dqc (pullback f f)).IsClosedUnderIsomorphisms :=
     AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
   exact (Dqc (pullback f f)).ext_of_isTriangulatedClosed₃ _
-    (structureConeTriangle_distinguished (pullback.diagonal f)) (Dqc_structureObj _)
+    (mk_structureUnit_distinguished (pullback.diagonal f)) (Dqc_structureObj _)
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
       (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y))
 
@@ -130,11 +130,11 @@ theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := b
 theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ Y)
     (hr : IsFlatHom r) (hΔr : pullback.diagonal f ≫ r = 𝟙 Y) :
     RelativelyPerfect.IsRelativelyPerfect r (diagCone f) := by
-  refine ⟨dqc_diagCone f hf, fun A hA ↦ ?_⟩
+  refine RelativelyPerfect.isRelativelyPerfect_iff.2 ⟨dqc_diagCone f hf, fun A hA ↦ ?_⟩
   set Δ := pullback.diagonal f
   have hK : Dbqc _ ((pull r).obj A) := dbqc_pull_of_isFlat r hr hA
   have hT := ((smallEtaleDerivedTensorProduct B S hS (pullback f f)).exact_left
-    ((pull r).obj A)).map_distinguished _ (structureConeTriangle_distinguished Δ)
+    ((pull r).obj A)).map_distinguished _ (mk_structureUnit_distinguished Δ)
   refine BaseChange.dbqc_obj₃ hT ?_ ?_
   · exact Perfectness.dbqc_of_iso ((tensorLeftUnitor _).app _).symm hK
   · have hpf : IsIso (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y) ((pull r).obj A)) :=

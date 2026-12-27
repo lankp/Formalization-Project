@@ -87,7 +87,7 @@ theorem isClosedImmersion_selfFibreDiag (hsep : IsSeparated B S hS f.hom) :
 def pullQcSelfFibreSndCompDiagIso :
     pullQc (selfFibreSnd B S hS f) ⋙ pullQc (selfFibreDiagonal B S hS f) ≅ pullQc (𝟙 Y) :=
   quasicoherentDerivedModulePullbackCompIso (selfFibreDiagonal B S hS f) (selfFibreSnd B S hS f) ≪≫
-    eqToIso (by rw [selfFibreDiagonal_comp_snd]; rfl)
+    eqToIso (by rw [selfFibreDiagonal_comp_snd])
 
 /-- The Nagata compactification `Y ⟶ Y ×_X Y ⟶ Y ×_X Y` of the diagonal of an étale morphism,
 by the diagonal, an open immersion ([Stacks, Tag 05W1]; AxiomMath's

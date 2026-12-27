@@ -429,6 +429,17 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.constPullPseudofunctor
 #print axioms FourierMukai.Examples.mateUnitCounitSquares_id
 #print axioms FourierMukai.Examples.exists_twoCellData_isBicategory
+-- `FourierMukaiExamples/Schemes/KltType.lean`
+#print axioms FourierMukai.Examples.topologicalKrullDim_spec
+#print axioms FourierMukai.Examples.coheight_spec_ne_one
+#print axioms FourierMukai.Examples.isWeilDivisor_apply_spec
+#print axioms FourierMukai.Examples.isWeilDivisor_zero_spec
+#print axioms FourierMukai.Examples.exists_isDualizingComplex_spec
+#print axioms FourierMukai.Examples.isRatCartier_logCanonicalDivisor_zero_spec
+#print axioms FourierMukai.Examples.isKltPair_zero_spec
+#print axioms FourierMukai.Examples.isCanonicalPair_zero_spec
+#print axioms FourierMukai.Examples.isKltType_spec
+#print axioms FourierMukai.Examples.isLogResolution_id
 -- `FourierMukaiExamples/Schemes/TrivialDivisor.lean`
 #print axioms FourierMukai.Examples.isDivisorEmbedding_ι_zero
 -- `FourierMukaiExamples/TateResolution/GradedComplexes.lean`

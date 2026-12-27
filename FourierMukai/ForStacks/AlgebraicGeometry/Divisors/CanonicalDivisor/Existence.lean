@@ -1,0 +1,89 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RationalSection.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.ProperTrace.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.StalkMaps.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.Defs
+public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Duality.CohenMacaulayDualizingModule
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.CodimensionOne
+import FourierMukai.ForStacks.AlgebraicGeometry.Duality.StalkMaps.Pushforward
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Basic
+import StacksFrontier.AlgebraicGeometry.Duality.ClosedImmersionUpperShriekDualizing
+
+/-!
+# The rational section on a modification: existence
+
+Let $h \colon Y \to W$ be a proper birational morphism of normal Noetherian schemes and $\omega$ a
+dualizing complex of `W`.  Then $h^!\omega$ is a dualizing complex of `Y`
+(`Stacks.Duality.isDualizingComplex_properShriek`), and a rational section `s` of $\omega$
+corresponds to exactly one rational section of $h^!\omega$ under the trace.
+
+## Main results
+
+* `AlgebraicGeometry.existsUnique_rationalSection_properShriek`
+
+## References
+
+* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 9.9 (1).
+-/
+
+public section
+
+open CategoryTheory Order
+open Stacks.Duality Stacks.ModuleSkyscraper
+open AlgebraicGeometry.Scheme AlgebraicGeometry.Scheme.Modules
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+universe u
+
+namespace AlgebraicGeometry
+
+variable {W Y : Scheme.{u}} [IsNoetherian W] [IsNoetherian Y] {G : quasiCoherentDerivedCategory Y}
+  {ω : quasiCoherentDerivedCategory W}
+
+variable [IsNormal W] [IsReduced Y]
+
+/-- The relation $\tau(s') = s$ determines `s'`, for every morphism $t \colon \mathbf{R}h_*G \to
+\omega$ which is an isomorphism on the stalks over $U_h$. -/
+theorem existsUnique_isTraceLift (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
+    (t : (pushforwardQCoh h).obj G ⟶ ω)
+    (ht : ∀ w ∈ h.isoOpen, ∀ m, IsIso ((modulesStalkFunctor W w).map
+      ((DerivedCategory.homologyFunctor W.Modules m).map t.hom)))
+    (s : RationalSection ω.obj) :
+    ∃! s' : RationalSection G.obj, ∀ ζ : genericPoints Y,
+      ∃ e : s'.degree ζ = s.degree ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩,
+        IsTraceLift h t ζ.1 _ (e ▸ s'.val ζ) (s.val ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩) := by
+  have hU (ζ : genericPoints Y) : h ζ.1 ∈ h.isoOpen := mem_isoOpen_of_coheight_le_one h hh
+    (coheight_le_one_of_mem_genericPoints (hh.bijOn.mapsTo ζ.2))
+  choose a ha using fun ζ : genericPoints Y ↦ exists_isTraceLift_iff h t (hU ζ)
+    (s.degree ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩) (ht _ (hU ζ) _)
+  refine ⟨⟨fun ζ ↦ s.degree ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩,
+    fun ζ ↦ (a ζ).hom (s.val ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩), fun ζ h0 ↦ s.ne_zero _
+      ((a ζ).toLinearEquiv.map_eq_zero_iff.1 h0)⟩, fun ζ ↦ ⟨rfl, (ha ζ _ _).2 rfl⟩, ?_⟩
+  rintro ⟨d, v, hv⟩ hs
+  obtain rfl : d = fun ζ ↦ s.degree ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩ := funext fun ζ ↦ (hs ζ).1
+  obtain rfl : v = fun ζ ↦ (a ζ).hom (s.val ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩) :=
+    funext fun ζ ↦ ((ha ζ _ _).1 (hs ζ).2).symm
+  rfl
+
+/-- **Definition 9.9 (1)** (`def:pairs`), the rational section $s_Y = \tau^{-1}(s)$ exists and is
+unique: at a generic point $\zeta$ of `Y` it has the degree of `s` at $h(\zeta)$ and is mapped to
+`s` by $\tau$. -/
+theorem existsUnique_rationalSection_properShriek (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) :
+    ∃! s' : RationalSection ((properShriek h).obj ω).obj, ∀ ζ : genericPoints Y,
+      ∃ e : s'.degree ζ = s.degree ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩,
+        IsTraceLift h ((qcqsTrace h).app ω) ζ.1 _ (e ▸ s'.val ζ)
+          (s.val ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩) :=
+  existsUnique_isTraceLift h hh _
+    (fun _ hw m ↦ isIso_stalk_qcqsTrace h ω (isBoundedBelow_of_isDualizingComplex _ hω) hw m) s
+
+end AlgebraicGeometry

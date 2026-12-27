@@ -115,8 +115,9 @@ Source statement: The pseudofunctoriality isomorphisms \begin{displaymath} \begi
 @[paper GL26 "lem:pseudofunctoriality_isos_are_conjugate"]
 theorem conjugateEquiv_lam_qc (sq : CommSq p' q' q p) :
     conjugateEquiv ((adjQc p).comp (adjQc q')) ((adjQc q).comp (adjQc p')) (lamQc sq).hom =
-      (rhoQc sq).hom :=
-  dqcPullPushData.conjugateEquiv_lam sq
+      (rhoQc sq).hom := by
+  rw [rhoQc_eq, lamQc_eq]
+  exact dqcPullPushData.conjugateEquiv_lam sq
 
 /-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change morphism
@@ -139,8 +140,9 @@ $\mathbf{L}p^\ast\dashv\mathbf{R}p_\ast$. -/
 @[paper GL26 "def:upper_star_lower_star_bc"]
 theorem thetaLeftMate_eq_theta_qc (sq : CommSq p' q' q p) :
     (mateEquiv (adjQc q') (adjQc q)).symm (rhoQc sq).hom =
-      mateEquiv (adjQc p) (adjQc p') (lamQc sq).hom :=
-  dqcPullPushData.thetaLeftMate_eq_theta sq
+      mateEquiv (adjQc p) (adjQc p') (lamQc sq).hom := by
+  rw [rhoQc_eq, lamQc_eq]
+  exact dqcPullPushData.thetaLeftMate_eq_theta sq
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces with invertible `θ_□`, the `^*`-`^×` base change
@@ -163,7 +165,9 @@ $\mathbf{L}(q^\prime)^\ast \dashv \mathbf{R}q^\prime_\ast$. -/
 @[paper GL26 "def:upper_star_upper_cross_bc"]
 theorem betaLeftMate_eq_beta_qc (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :
     ∃ _ : IsIso (xiQc sq), (mateEquiv (adjQc q) (adjQc q')).symm (inv (xiQc sq)) = betaQc sq := by
-  have h : IsIso (dqcPullPushData.theta sq) := ‹_›
+  have h : IsIso (dqcPullPushData.theta sq) := by
+    rw [← thetaQc_eq]
+    infer_instance
   exact ⟨dqcPullPushData.isIso_xi sq _ _, dqcPullPushData.betaLeftMate_eq_beta sq _ _⟩
 
 end Square
@@ -197,8 +201,9 @@ theorem theta_vert_comp_qc (sl : CommSq f'' g' h' f')
       whiskerLeft (pushSp f) (pullCompQc h' h).hom ≫ (Functor.associator _ _ _).inv ≫
         whiskerRight (thetaQc sr) (pullQc h'.hom) ≫ (Functor.associator _ _ _).hom ≫
           whiskerLeft (pullQc g.hom) (thetaQc sl) ≫ (Functor.associator _ _ _).inv ≫
-            whiskerRight (pullCompQc g' g).inv (pushSp f'') :=
-  dqcPullPushData.theta_vert_comp sl sr
+            whiskerRight (pullCompQc g' g).inv (pushSp f'') := by
+  simp only [thetaQc_eq]
+  exact dqcPullPushData.theta_vert_comp sl sr
 
 /-- **Lemma 7.17 (2)** (`lem:lower_star_upper_cross_pastes_horizontally`).  For a horizontal
 pasting of two commutative squares of quasi-compact quasi-separated algebraic spaces, the
@@ -216,8 +221,9 @@ theorem xiQc_vert_comp (sl : CommSq f'' g' h' f')
       whiskerLeft (upperTimes f'') (pushCompQc g' g).hom ≫ (Functor.associator _ _ _).inv ≫
         whiskerRight (xiQc sl) (pushSp g) ≫ (Functor.associator _ _ _).hom ≫
           whiskerLeft (pushSp h') (xiQc sr) ≫ (Functor.associator _ _ _).inv ≫
-            whiskerRight (pushCompQc h' h).inv (upperTimes f) :=
-  dqcPullPushData.xi_vert_comp sl sr _ _ _
+            whiskerRight (pushCompQc h' h).inv (upperTimes f) := by
+  simp only [xiQc_eq]
+  exact dqcPullPushData.xi_vert_comp sl sr _ _ _
 
 end Pasting
 
@@ -245,8 +251,9 @@ theorem theta_horiz_comp_qc (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂
     thetaQc (s.horiz_comp t) =
       whiskerRight (pushCompQc p₁ p₂).hom (pullQc q₂.hom) ≫
         TwoSquare.hComp (thetaQc s) (thetaQc t) ≫
-          whiskerLeft (pullQc q'₁.hom) (pushCompQc p'₁ p'₂).inv :=
-  dqcPullPushData.theta_horiz_comp s t
+          whiskerLeft (pullQc q'₁.hom) (pushCompQc p'₁ p'₂).inv := by
+  simp only [thetaQc_eq]
+  exact dqcPullPushData.theta_horiz_comp s t
 
 end PushPasting
 

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.FlatBaseChange
 public import FourierMukai.Duality.Rho
 
@@ -87,9 +88,8 @@ theorem isIso_shriekBaseChange_app (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (h : IsIso ((upperTimesBaseChange (IsPullback.of_hasPullback c.p v)
       (c.isQcqsHom_p hXN.1 hXN.2.1) hX'N.1 hX'N.2.1 hvf).app E)) :
     IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) := by
-  simp only [shriekBaseChange]
-  refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E) ?_
-  exact @Functor.map_isIso _ _ _ _ _ _ (pullQc (compactificationBaseChangeJ sq c)) _ h
+  exact isIso_map_shriekBaseChange_app sq c hXN hX'N hvf (c.isQcqsHom_p hXN.1 hXN.2.1) (𝟭 _) E
+    ((pullQc (compactificationBaseChangeJ sq c)).map_isIso _)
 
 /-- **GL26 Lemma 2.23, first part, case (2), along an étale quasi-affine morphism**
 (`lem:neeman188`): for `f : Y ⟶ X` with a compactification `c`, `v : X' ⟶ X` étale and

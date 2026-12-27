@@ -48,16 +48,18 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {A B : CommRingCat.{u}} (φ : A ⟶ B)
 
-/-- The direct image of modules along `Spec φ`. -/
-def specPushforward : SpecModules B ⥤ SpecModules A :=
+/-- The direct image of modules along `Spec φ`. An abbreviation, so that AxiomMath's results on it
+apply. -/
+abbrev specPushforward : SpecModules B ⥤ SpecModules A :=
   modulePushforward (Spec.map φ).toLRSHom.toShHom
 
 instance : (specPushforward φ).Additive :=
   inferInstanceAs (modulePushforward (Spec.map φ).toLRSHom.toShHom).Additive
 
 /-- The derived direct image along `Spec φ`, the right derived functor of the direct image
-(AxiomMath, `Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward`). -/
-def specDerivedPushforward : DerivedCategory (SpecModules B) ⥤ DerivedCategory (SpecModules A) :=
+(AxiomMath, `Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward`). An
+abbreviation, so that AxiomMath's results on it apply. -/
+abbrev specDerivedPushforward : DerivedCategory (SpecModules B) ⥤ DerivedCategory (SpecModules A) :=
   derivedPushforward (Spec.map φ).toLRSHom.toShHom
 
 /-- The canonical morphism from the direct image of a complex to its derived direct image. -/

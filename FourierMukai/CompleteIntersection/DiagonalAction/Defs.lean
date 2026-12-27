@@ -92,8 +92,9 @@ def diagonalModule : ModuleCat.{u} (R ⊗[k] R) :=
   (ModuleCat.restrictScalars (Algebra.TensorProduct.lmul' k (S := R)).toRingHom).obj
     (ModuleCat.of R R)
 
-/-- The diagonal bimodule `R` as an object of `D(R ⊗[k] R)`, in degree `0`. -/
-def diagonal : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) :=
+/-- The diagonal bimodule `R` as an object of `D(R ⊗[k] R)`, in degree `0`.  An abbreviation, so
+that extensions of the diagonal bimodule are its morphisms. -/
+abbrev diagonal : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) :=
   (DerivedCategory.singleFunctor _ 0).obj (diagonalModule k R)
 
 /-- The functor `(P, M) ↦ P ⊗ᴸ_{R ⊗[k] R} Lι₂^* M` from `D(R ⊗[k] R) × D(R)` to `D(R ⊗[k] R)`:

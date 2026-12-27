@@ -156,7 +156,8 @@ theorem topologicalKrullDim_projectiveSpaceObject_and_isEquidimensional (r : ℕ
     (((BigFppfOver.toScheme B S hS).obj T).residueField t) r.succ_pos
   refine ⟨?_, (AlgebraicSpace.isEquidimensional_yonedaSpace_iff g).2
     (.of_homeomorph e.symm hd.1)⟩
-  exact (IsHomeomorph.topologicalKrullDim_eq _ e.isHomeomorph).symm.trans (by simpa using hd.2)
+  exact (IsHomeomorph.topologicalKrullDim_eq _ e.isHomeomorph).symm.trans
+    (hd.2.trans (by simp))
 
 end DualNumbers
 

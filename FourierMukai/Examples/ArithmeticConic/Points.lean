@@ -41,6 +41,17 @@ universe u
 
 namespace FourierMukai.Examples.ArithmeticConic
 
+section BasePoints
+
+variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
+
+/-- The bijection `basePointsEquiv` is that of the points of a scheme. -/
+theorem basePointsEquiv_eq :
+    basePointsEquiv hR = pointsEquivScheme B _ hR (baseObject hR) :=
+  rfl
+
+end BasePoints
+
 variable (B : BigFppfSite.{u})
 
 /-- `Spec ℤ[√-3]` lies in every big fppf site. -/
@@ -71,13 +82,15 @@ theorem basePointsEquiv_ptsMap_conic (y : Pts (total hR)) :
     basePointsEquiv hR (ptsMap (conic hR) y) = conicMap (totalPointsEquiv B y) := by
   obtain ⟨y, rfl⟩ := (totalPointsEquiv B).symm.surjective y
   rw [Equiv.apply_symm_apply, ← Equiv.eq_symm_apply]
+  rw [basePointsEquiv_eq]
   exact (pointsEquivScheme_symm_map B _ hR (conicSiteHom hR) y).symm
 
 /-- The base is regular at a point if and only if the scheme `Spec R` is. -/
 theorem mem_regularLocus_base_iff (p : Pts (base hR)) :
     p ∈ FourierMukai.AlgebraicSpace.regularLocus (base hR) ↔
-      basePointsEquiv hR p ∈ AlgebraicGeometry.regularLocus (Spec (.of BaseRing.{u})) :=
-  mem_regularLocus_yonedaSpace_iff (baseObject hR) p
+      basePointsEquiv hR p ∈ AlgebraicGeometry.regularLocus (Spec (.of BaseRing.{u})) := by
+  rw [basePointsEquiv_eq]
+  exact mem_regularLocus_yonedaSpace_iff (baseObject hR) p
 
 /-- The algebraic space `Y` is regular at a point if and only if the scheme `Y` is. -/
 theorem mem_regularLocus_total_iff (y : Pts (total hR)) :
@@ -118,8 +131,7 @@ theorem pointFive_ne_pointTwo : pointFive B ≠ pointTwo B := by
   have h5 : (5 : BaseRing.{u}) ∈ basePrimeTwo.{u} := by
     rw [← (eq_pointTwo_iff B).1 h, (eq_pointFive_iff B).1 rfl]
     exact Ideal.mem_span_singleton_self _
-  have h2 : (2 : BaseRing.{u}) ∈ basePrimeTwo.{u} :=
-    (Ideal.subset_span (Set.mem_insert _ _) : (2 : ℤ√(-3)) ∈ primeTwo)
+  have h2 : (2 : BaseRing.{u}) ∈ basePrimeTwo.{u} := two_mem_basePrimeTwo
   refine (isMaximal_basePrimeTwo.{u}).ne_top ((Ideal.eq_top_iff_one _).2 ?_)
   have h1 := basePrimeTwo.{u}.sub_mem h5 (basePrimeTwo.{u}.mul_mem_left 2 h2)
   norm_num at h1

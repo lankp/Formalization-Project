@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CompleteIntersection.Basic
 public import FourierMukai.IntegralTransform.ProjectiveEquivalence
 public import FourierMukai.Invariance.ProperSpaces
 public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Basic
@@ -62,11 +63,11 @@ theorem exists_isEquivalenceOn_transformOver_of_areFourierMukaiPartners
     ∃ E : D B S hS (pullback (schemeSpaceMap f) (schemeSpaceMap g)), DbCoh _ E ∧
       IsEquivalenceOn (DbCoh (schemeSpace T₁)) (DbCoh (schemeSpace T₂))
         (transformOver (schemeSpaceMap f) (schemeSpaceMap g) E) := by
-  obtain ⟨E, hE, h₁, h₂⟩ := h
+  obtain ⟨E, hE, h₁, h₂⟩ := CompleteIntersection.areFourierMukaiPartners_iff.1 h
   have hE' := boundedCoherentDerived_le_isQuasicoherent _ E hE
   exact ⟨schemeKernel f g E, (dbCoh_schemeKernel_iff f g E hE').2 hE,
     (isEquivalenceOn_transformOver_schemeKernel_iff f g E hE').2
-      ⟨fun M hM ↦ h₁ ⟨M, hM⟩, h₂⟩⟩
+      (isEquivalenceOn_iff_exists.2 ⟨fun M hM ↦ h₁ ⟨M, hM⟩, h₂⟩)⟩
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
 

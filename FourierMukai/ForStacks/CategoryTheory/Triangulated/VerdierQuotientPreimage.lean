@@ -64,9 +64,9 @@ variable [CategoryTheory.IsTriangulated C]
   [Pretriangulated C₁]
 
 /-- Let `F : C ⥤ D` be an exact functor, `q : C ⥤ C₁` the Verdier quotient by a triangulated
-subcategory `A`, and `Φ : C₁ ⥤ D` an exact equivalence with `q ⋙ Φ ≅ F`.  Let `N` be a triangulated
-subcategory of `D` whose preimage `K` in `C` contains `A`.  Then the functor `C/K ⥤ D/N` induced by
-`F` is an equivalence. -/
+subcategory `A`, and `Φ : C₁ ⥤ D` an exact equivalence with `q ⋙ Φ ≅ F`.  Let `N` be a property of
+the objects of `D`, closed under isomorphisms, whose preimage `K` in `C` is a triangulated
+subcategory that contains `A`.  Then the functor `C/K ⥤ D/N` induced by `F` is an equivalence. -/
 theorem isEquivalence_mapVerdierQuotient_of_isEquivalence {A K : ObjectProperty C}
     [A.IsTriangulated] [K.IsTriangulated] {N : ObjectProperty D} [N.IsClosedUnderIsomorphisms]
     (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (hK : K = N.inverseImage F) (hA : A ≤ K)

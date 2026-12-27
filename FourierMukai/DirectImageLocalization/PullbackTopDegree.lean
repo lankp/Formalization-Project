@@ -31,6 +31,8 @@ to `F ⟶ f_* G ⟶ Rf_* G`.
 * `FourierMukai.DirectImageLocalization.pullTopHomologyIso`,
   `homologySmallEtaleDerivedModulePullbackTopDegreeMap_naturality`:
   the isomorphism `H^m(Lf^* E) ≅ f^* H^m(E)`, and that it is natural.
+* `FourierMukai.DirectImageLocalization.exists_toOrdinaryPullbackSingle_comp_eq`: the image under
+  `Lf^*` of a morphism from a module to a complex of flat modules.
 * `FourierMukai.DirectImageLocalization.homEquiv_pullPushAdj_toOrdinary_comp`: the two adjoint
   composites.
 
@@ -140,6 +142,79 @@ private theorem singleComparison_eq [mp.Additive] (M : C) :
     Stacks.DerivedSingleCounit.singleFunctorIsoCompQh_inv_app]
   exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ _) h₂).trans (Category.assoc _ _ _))))
+
+omit [HasDerivedCategory A] [HasDerivedCategory C] in
+/-- Let `c : M ⟶ K⁰` be a morphism with `c ≫ d = 0` and let `mp(c)` factor as `π : mp(M) ⟶ W`
+followed by `μ : W ⟶ mp(K⁰)`, with `π` an epimorphism.  Then `μ ≫ d = 0`, and `mp` maps the
+morphism of complexes `M[0] ⟶ K` to the composite `mp(M[0]) ≅ mp(M)[0] ⟶ W[0] ⟶ mp(K)`. -/
+private theorem exists_mapHomologicalComplex_map_mkHomFromSingle_eq [mp.Additive] {M : C}
+    {K : CochainComplex C ℤ} (c : M ⟶ K.X 0)
+    (hc : ∀ j, (ComplexShape.up ℤ).Rel 0 j → c ≫ K.d 0 j = 0) {W : A} (π : mp.obj M ⟶ W) [Epi π]
+    (μ : W ⟶ mp.obj (K.X 0)) (h : π ≫ μ = mp.map c) :
+    ∃ ν : (HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj W ⟶
+        (mp.mapHomologicalComplex (ComplexShape.up ℤ)).obj K,
+      (mp.mapHomologicalComplex (ComplexShape.up ℤ)).map
+          (HomologicalComplex.mkHomFromSingle c hc) =
+        (HomologicalComplex.singleMapHomologicalComplex mp (ComplexShape.up ℤ) 0).hom.app M ≫
+          (HomologicalComplex.single A (ComplexShape.up ℤ) 0).map π ≫ ν := by
+  have hμ (j : ℤ) (hj : (ComplexShape.up ℤ).Rel 0 j) :
+      μ ≫ ((mp.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).d 0 j = 0 := by
+    refine (cancel_epi π).1 ?_
+    rw [reassoc_of% h, Limits.comp_zero]
+    exact (mp.map_comp _ _).symm.trans ((congrArg mp.map (hc j hj)).trans (mp.map_zero _ _))
+  refine ⟨HomologicalComplex.mkHomFromSingle μ hμ, ?_⟩
+  refine (Iso.inv_comp_eq ((HomologicalComplex.singleMapHomologicalComplex mp
+    (ComplexShape.up ℤ) 0).app M)).1 (HomologicalComplex.from_single_hom_ext ?_)
+  simp [HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
+    HomologicalComplex.single_map_f_self, h, ← Functor.map_comp]
+
+/-- Five commutative squares, of which the lower morphisms are isomorphisms. -/
+private theorem comp_eq_of_squares {D : Type*} [Category* D] {S₀ S₁ S₂ S₃ S₄ K₀ K₁ K₂ K₃ K₄ T W : D}
+    {f : S₀ ⟶ K₀} {f₁ : S₁ ⟶ K₁} {f₂ : S₂ ⟶ K₂} {f₃ : S₃ ⟶ K₃} {f₄ : S₄ ⟶ K₄} {i : S₀ ⟶ S₁}
+    {c : S₁ ⟶ S₂} {q : S₂ ⟶ S₃} {k : S₃ ⟶ S₄} {i' : K₀ ⟶ K₁} {c' : K₁ ⟶ K₂} {q' : K₂ ⟶ K₃}
+    {k' : K₃ ⟶ K₄} {i'' : K₁ ⟶ K₀} {c'' : K₂ ⟶ K₁} {q'' : K₃ ⟶ K₂} {k'' : K₄ ⟶ K₃} {s : S₄ ⟶ T}
+    {p : T ⟶ W} {v : W ⟶ K₄} (h₁ : f ≫ i' = i ≫ f₁) (h₂ : f₁ ≫ c' = c ≫ f₂) (h₃ : f₂ ≫ q' = q ≫ f₃)
+    (h₄ : f₃ ≫ k' = k ≫ f₄) (h₅ : f₄ = s ≫ p ≫ v) (hi : i' ≫ i'' = 𝟙 _) (hc : c' ≫ c'' = 𝟙 _)
+    (hq : q' ≫ q'' = 𝟙 _) (hk : k' ≫ k'' = 𝟙 _) :
+    (i ≫ c ≫ q ≫ k ≫ s) ≫ p ≫ v ≫ k'' ≫ q'' ≫ c'' ≫ i'' = f := by
+  simp only [Category.assoc]
+  rw [← reassoc_of% h₅, ← reassoc_of% h₄, reassoc_of% hk, ← reassoc_of% h₃, reassoc_of% hq,
+    ← reassoc_of% h₂, reassoc_of% hc, ← reassoc_of% h₁, hi, Category.comp_id]
+
+/-- Let `c : M ⟶ K⁰` be a morphism with `c ≫ d = 0`, for a complex `K` at which the comparison `cmp`
+is an isomorphism, and let `mp(c)` factor through an epimorphism `π : mp(M) ⟶ W`.  Then `L` maps the
+morphism `M[0] ⟶ K` to `L(M[0]) ⟶ mp(M)[0] ⟶ W[0]` followed by a morphism `W[0] ⟶ L(K)`. -/
+private theorem exists_singleComparison_comp_eq (hmp : mp.Additive) (hκ : IsIso κ) {M : C}
+    {K : CochainComplex C ℤ}
+    (hK : IsIso (cmp.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj K))) (c : M ⟶ K.X 0)
+    (hc : ∀ j, (ComplexShape.up ℤ).Rel 0 j → c ≫ K.d 0 j = 0) {W : A} (π : mp.obj M ⟶ W)
+    (hπ : Epi π) (μ : W ⟶ mp.obj (K.X 0)) (h : π ≫ μ = mp.map c) :
+    ∃ m : (DerivedCategory.singleFunctor A 0).obj W ⟶ L.obj (DerivedCategory.Q.obj K),
+      singleComparison P mp κ L cmp M 0 ≫ (DerivedCategory.singleFunctor A 0).map π ≫ m =
+        L.map (DerivedCategory.Q.map (HomologicalComplex.mkHomFromSingle c hc)) := by
+  obtain ⟨ν, hν⟩ := exists_mapHomologicalComplex_map_mkHomFromSingle_eq mp c hc π μ h
+  let ψ := HomologicalComplex.mkHomFromSingle c hc
+  let κK := (NatIso.mapHomologicalComplex (asIso κ) (ComplexShape.up ℤ)).app K
+  obtain ⟨c'', hc'', -⟩ := hK.out
+  refine ⟨DerivedCategory.Q.map ν ≫ DerivedCategory.Q.map κK.inv ≫
+    (DerivedCategory.quotientCompQhIso A).inv.app _ ≫ c'' ≫
+      L.map ((DerivedCategory.quotientCompQhIso C).hom.app K), ?_⟩
+  rw [singleComparison_eq]
+  exact comp_eq_of_squares
+    ((L.map_comp _ _).symm.trans ((congrArg L.map
+      ((DerivedCategory.quotientCompQhIso C).inv.naturality ψ)).trans (L.map_comp _ _)))
+    (cmp.naturality ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map ψ))
+    ((DerivedCategory.quotientCompQhIso A).hom.naturality
+      ((P.mapHomologicalComplex (ComplexShape.up ℤ)).map ψ))
+    ((Functor.map_comp _ _ _).symm.trans ((congrArg DerivedCategory.Q.map
+      ((NatTrans.mapHomologicalComplex κ (ComplexShape.up ℤ)).naturality ψ)).trans
+        (Functor.map_comp _ _ _)))
+    ((congrArg DerivedCategory.Q.map hν).trans ((Functor.map_comp _ _ _).trans
+      (congrArg (_ ≫ ·) (Functor.map_comp _ _ _))))
+    ((L.map_comp _ _).symm.trans ((congrArg L.map (Iso.inv_hom_id_app _ _)).trans (L.map_id _)))
+    hc'' (Iso.hom_inv_id_app _ _)
+    ((Functor.map_comp _ _ _).symm.trans ((congrArg DerivedCategory.Q.map κK.hom_inv_id).trans
+      (CategoryTheory.Functor.map_id _ _)))
 
 variable {d : ℤ}
 
@@ -340,6 +415,30 @@ theorem smallEtaleDerivedToOrdinaryPullbackSingle_naturality (f : Y ⟶ X)
         (DerivedCategory.singleFunctor _ d).map ((modulePullback B S hS f).map φ) :=
   singleComparison_naturality _ _ (pullbackModulesIsoModulePullback B S hS f).hom _
     (smallEtaleDerivedModulePullbackComparison B S hS f) φ d
+
+/-- Let `K` be a complex of flat `𝒪_X`-modules concentrated in degrees at most `m`, let `c : M ⟶ K⁰`
+be a morphism with `c ≫ d = 0` and let `f^*(c)` factor as an epimorphism `π : f^*M ⟶ W` followed by
+`μ : W ⟶ f^*(K⁰)`.  Then `μ` is a morphism of complexes `W[0] ⟶ f^*K`, and its composite with
+`Lf^*M ⟶ f^*M ⟶ W` is the image of `c : M[0] ⟶ K` under `Lf^*`.  This is Equation (`eq:ascent-mu`)
+in the proof of [Lan26m, Theorem 6.6]. -/
+theorem exists_toOrdinaryPullbackSingle_comp_eq (f : Y ⟶ X)
+    {M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)}
+    (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) (m : ℤ)
+    [K.IsStrictlyLE m]
+    (hK : ∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
+      (O := (smallEtaleRingedTopos B S hS X).O) (K.X n)) (c : M ⟶ K.X 0)
+    (hc : ∀ j, (ComplexShape.up ℤ).Rel 0 j → c ≫ K.d 0 j = 0)
+    {W : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)}
+    (π : (modulePullback B S hS f).obj M ⟶ W) (hπ : Epi π)
+    (μ : W ⟶ (modulePullback B S hS f).obj (K.X 0)) (h : π ≫ μ = (modulePullback B S hS f).map c) :
+    ∃ k : (DerivedCategory.singleFunctor _ 0).obj W ⟶ (pull f).obj (DerivedCategory.Q.obj K),
+      smallEtaleDerivedToOrdinaryPullbackSingle f M 0 ≫
+          (DerivedCategory.singleFunctor _ 0).map π ≫ k =
+        (pull f).map (DerivedCategory.Q.map (HomologicalComplex.mkHomFromSingle c hc)) :=
+  exists_singleComparison_comp_eq _ _ (pullbackModulesIsoModulePullback B S hS f).hom _
+    (smallEtaleDerivedModulePullbackComparison B S hS f) (modulePullback_additive f)
+    (Iso.isIso_hom _) (isIso_pullbackComparison_app_of_isStrictlyLE f K m hK) c hc
+      π hπ μ h
 
 /-- **Reminder 6.2** (`remind:ascent-truncation`), naturality of Equation (`eq:ascent-top`): the
 isomorphism `H^m(Lf^* E) ≅ f^* H^m(E)` is compatible with the morphisms of `D^{≤ m}(X)`.

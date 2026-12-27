@@ -236,6 +236,13 @@ def Annihilates (P E : D B S hS Z) : Prop :=
   ∀ α : P ⟶ E, ∃ (I : D B S hS Z) (s : I ⟶ structureObj Z), AlgebraicSpace.Perf Z I ∧
     IsIso ((pull v).map s) ∧ ((tensor Z).map s).app P ≫ (tensorLeftUnitor Z).hom.app P ≫ α = 0
 
+/-- `Annihilates v P E` is the condition that defines it. -/
+theorem annihilates_iff {P E : D B S hS Z} :
+    Annihilates v P E ↔ ∀ α : P ⟶ E, ∃ (I : D B S hS Z) (s : I ⟶ structureObj Z),
+      AlgebraicSpace.Perf Z I ∧ IsIso ((pull v).map s) ∧
+        ((tensor Z).map s).app P ≫ (tensorLeftUnitor Z).hom.app P ≫ α = 0 :=
+  .rfl
+
 /-- If every map `P ⟶ E` is annihilated, so is every map `𝒪_Z ⊗^L P ⟶ E`: it is killed by
 `I ⊗^L P ⟶ 𝒪_Z ⊗^L P` for some perfect `s : I ⟶ 𝒪_Z` with `Lv^*s` invertible. -/
 private theorem Annihilates.exists_tensor_map_comp_eq_zero {P E : D B S hS Z}

@@ -53,6 +53,16 @@ def IsProjectiveOverAffine {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F 
     ∃ (P : BigFppfOver B S hS) (π : P ⟶ T) (t : yoneda.obj P ⟶ F),
       IsPullback t (yoneda.map π) f g ∧ IsProjectiveMorphism ((BigFppfOver.toScheme B S hS).map π)
 
+/-- `f` is projective over every affine scheme of the site over `G` if and only if each base change
+of `f` to one is represented by a projective morphism. -/
+theorem isProjectiveOverAffine_iff {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G} :
+    IsProjectiveOverAffine f ↔
+      ∀ (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
+        (g : yoneda.obj T ⟶ G), ∃ (P : BigFppfOver B S hS) (π : P ⟶ T) (t : yoneda.obj P ⟶ F),
+          IsPullback t (yoneda.map π) f g ∧
+            IsProjectiveMorphism ((BigFppfOver.toScheme B S hS).map π) :=
+  .rfl
+
 namespace IsProjectiveOverAffine
 
 variable {F F' G G' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

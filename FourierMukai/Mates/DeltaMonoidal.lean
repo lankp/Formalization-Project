@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Mates.PullPush.Basic
 public import FourierMukai.Tags.Attribute
 public import FourierMukai.Mates.CommShiftTwoRestriction
 public import FourierMukai.Mates.MonoidalClosed
@@ -173,6 +174,7 @@ theorem closedDeltaCategory_dqc (X : Sp B S hS) :
       Nonempty (MonoidalClosed (Dqc X.obj).FullSubcategory) :=
   ⟨⟨symmetricDqc X.obj⟩, fun A ↦ tensorQc_isTriangulated A,
     fun B' ↦ tensorQcRight_isTriangulated B',
-    ⟨monoidalClosedDqcOfQcqs X.obj X.property.1 X.property.2⟩⟩
+    ⟨monoidalClosedDqcOfQcqs X.obj X.property.isQuasiCompactSpace
+      X.property.isQuasiSeparatedSpace⟩⟩
 
 end FourierMukai.Mates

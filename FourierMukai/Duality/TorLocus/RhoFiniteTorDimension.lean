@@ -82,10 +82,6 @@ theorem isIso_rho_app_of_hasFiniteTorDimension (D : RhoData f g)
     D.c₃.isProper_p hF.2.1 hYN hj₂f _ hw (by rwa [hwp])).1 ((upperTimes D.c₂.p hp₂).obj E)
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso D.c₁.j D.i)
     _).2 hγ
-  simp only [rho, rhoOfIso]
-  refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' ?_ (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)))
-  exact hγ'
+  exact isIso_rho_app D hXN hYN hp₂ hp₃ hj₂f E hγ'
 
 end FourierMukai.Duality

@@ -170,6 +170,7 @@ theorem germTransformSg_iff_extensionTransformSg {p : Pts (AlgebraicSpace.fieldS
   have b := fibreTransformSg_iso_comp_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ e
     (AlgebraicSpace.extensionHom hk σ L) isNoetherianSpace_fieldSpace hT
     (isQuasiAffineHom_extensionHom hk σ L) hq'
+  simp only [germTransformSg_eq]
   exact ⟨a.1.trans b.1, a.2.trans b.2⟩
 
 end Kernel

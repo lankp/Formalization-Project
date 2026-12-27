@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.InternalHomFlatPullback
 public import FourierMukai.Duality.PushInternalHom
 
@@ -127,8 +128,8 @@ theorem isIso_upperTimesBaseChange_app_of_perf_pull_push (sq : IsPullback u f g 
       hg.srcQs
   have hM := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hg.srcQc hg.srcQs M).1 hMc
   obtain ⟨a, -, ha, -⟩ := exists_isGE_isLE_of_isPerfect hg.srcQc M.obj hM
-  have hP : pseudoCoherentPlus Z ((pushQc g hg.qc hg.qs).obj M) := ⟨hpc M hMc,
-    (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).2
+  have hP : pseudoCoherentPlus Z ((pushQc g hg.qc hg.qs).obj M) :=
+    pseudoCoherentPlus_iff.2 ⟨hpc M hMc, (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).2
       ⟨a, isGE_derivedModulePushforward_obj_of_isGE B S hS g M.obj a ha⟩⟩
   have huM := isPerfect_smallEtaleDerivedModulePullback u M.obj hM
   have hbc := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS g v f u sq hg.qc hg.qs
@@ -136,6 +137,7 @@ theorem isIso_upperTimesBaseChange_app_of_perf_pull_push (sq : IsPullback u f g 
   refine isIso_of_isIso_push_sheafHom_pull_map sq hg hYqc hYqs _ hMgen (by
     rintro C ⟨_⟩; exact hM) _ fun C hC ↦ ?_
   obtain rfl := (ObjectProperty.singleton_iff _ _).1 hC
+  rw [upperTimesBaseChange_eq]
   exact isIso_push_sheafHom_map_upperTimesBaseChangeMap sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs
     hTor M hM E
     (isIso_pull_smallEtalePushforwardTrace_comp hg (coheratorAdj Z hZqc hg.tgtQs)

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.Equivalence.DescentClosedFibres
 public import FourierMukai.Statements.NonVacuity
 public import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
@@ -132,6 +133,7 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_fieldMap_iff (hS' : IsNoetherianSpace S
   have hKxpc := AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback
     (cubeMap f₁ f₂ x.hom) K hKpc
   have hbqa := AlgebraicSpace.isQuasiAffineHom_fieldMap b
+  rw [IntegralTransform.fibreTransform_eq f₁ f₂ x.hom]
   exact ⟨descent_dbCoh_quasiAffine_faithfullyFlat (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
       (AlgebraicSpace.fieldMap b) hx hr (isProperHom_snd hf₁) hflx₁ (isProperHom_snd hf₂) hflx₂ hbqa
       (AlgebraicSpace.isFlatHom_fieldMap b) (AlgebraicSpace.isSurjective_fieldMap b) _ hKxq hKxpc
@@ -259,7 +261,7 @@ theorem tfae_descentAscent_closedFibres (hS' : IsNoetherianSpace S') (hf₁ : Is
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           FFOrEquivOn equiv (DbCoh _) (DbCoh _)
             (IntegralTransform.fibreTransform f₁ f₂ x.hom K)] := by
-  have h := tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1 h2 equiv
+  have h := tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.dqc hK.isPseudoCoherent h1 h2 equiv
   tfae_have 1 ↔ 2 := h.out 1 3
   tfae_have 1 ↔ 3 := h.out 1 4
   tfae_finish

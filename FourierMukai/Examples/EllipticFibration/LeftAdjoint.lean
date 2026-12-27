@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.Examples.EllipticFibration.TwistRestriction
@@ -83,7 +84,7 @@ theorem nonempty_upperTimes_structureQcObj_iso {W C P P' : AlgebraicSpaces B S h
   let g₁ : spOfNoetherian hW ⟶ spOfNoetherian hC := ObjectProperty.homMk g'
   have sq' : IsPullback g₁.hom f₁.hom f₀.hom g₀.hom := sq
   have hθ := Mates.isIso_theta_of_torIndep sq'
-    (Space.torIndependent_of_isFlat_left f₀.hom g₀.hom hfl)
+    (Mates.torIndep_iff.2 <| Space.torIndependent_of_isFlat_left f₀.hom g₀.hom hfl)
   have := FourierMukai.BaseChange.isIso_upperTimesBeta_app_of_isProper sq' hP hP' hπ hfl
     (isNoethSepFpHom_of_isProperHom hC hP hπ).finitePresentation hθ (structureQcObj P)
   have : IsIso (betaStructure sq' hθ) :=
@@ -136,7 +137,7 @@ theorem isRightAdjoint_resFunctor_transformOver (K : (Dqc (pullback π π)).Full
   let L := BaseChange.transform (pullback.snd π π) (pullback.fst π π) hp₁.qc hp₁.qs Kl
   let F := BaseChange.transform (pullback.fst π π) (pullback.snd π π) hp₂.qc hp₂.qs K
   obtain ⟨adj⟩ := (exists_adjunction_leftAdjointKernel π π hP hπ hπ K hKpc h₁ hp₁ adjZ).1 L F
-    (Iso.refl _) (Iso.refl _)
+    (BaseChange.transformCompιIso _ _ _ _ _) (BaseChange.transformCompιIso _ _ _ _ _)
   obtain ⟨κ⟩ := nonempty_leftAdjointKernel_iso_rightAdjointKernel π hP hπ hfl hq e hp₁ hp₂ adjZ K
   have hL (A : (Dqc C).FullSubcategory) (hA : DbCoh C A.obj) : DbCoh C (L.obj A).obj :=
     dbCoh_obj_of_rightAdjointKernel π π hP hπ hπ K hKpc h₂ hp₂ adjZ L

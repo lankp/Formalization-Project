@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.AlgebraicSpace.Noetherian
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 public import FourierMukai.Reflexivity.Basic
@@ -110,8 +111,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
 theorem coh_iff_isCoherent (X : AlgebraicSpaces B S hS)
     (M : AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2) :
     AlgebraicSpace.coh X M ↔ AlgebraicGeometry.Space.IsCoherent B S hS X.1 X.2 M :=
-  ⟨fun h ↦ { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 },
-    fun h ↦ ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite⟩⟩
+  AlgebraicSpace.coh_iff.trans
+    ⟨fun h ↦ { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 },
+      fun h ↦ ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite⟩⟩
 
 /-- **Coherence under `ε^*`**: for `T₀` locally Noetherian, a quasi-coherent `𝒪_{T₀}`-module `N`
 is coherent if and only if `ε^*N` is coherent on `h_T` (`ε^*` is the associated module transported
@@ -143,8 +145,9 @@ theorem coh_representedZariskiPullback_iff
 theorem coh_of_iso {X : AlgebraicSpaces B S hS}
     {M M' : AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2}
     (e : M ≅ M') (h : AlgebraicSpace.coh X M) : AlgebraicSpace.coh X M' :=
-  ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e h.1,
-    Stacks.SheafOfModules.isCoherentOnSite_of_iso e h.2⟩
+  AlgebraicSpace.coh_iff.2
+    ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e (AlgebraicSpace.coh_iff.1 h).1,
+      Stacks.SheafOfModules.isCoherentOnSite_of_iso e (AlgebraicSpace.coh_iff.1 h).2⟩
 
 /-- The equivalence `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` of Stacks 071Q preserves and reflects the vanishing
 of a cohomology sheaf: the cohomology sheaf of the image of `M` is `ε^*` of that of `M`

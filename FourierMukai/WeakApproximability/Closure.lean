@@ -8,6 +8,7 @@ module
 public import FourierMukai.WeakApproximability.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
 public import FourierMukai.Tags.Attribute
+public import FourierMukai.WeakApproximability.Characterizations
 
 /-!
 # Lemma 3.1(1): `⟨H⟩^[a,b]` and its closure properties
@@ -142,10 +143,6 @@ variable [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 variable (H : C) (a b : ℤ)
-
-/-- `⟨H⟩^[a,b]` is the closure of `Coprod (H[a,b])` under direct summands. -/
-lemma envelope_eq_retractClosure :
-    envelope.{w} H a b = (Coprod.{w} (shiftInterval H a b)).retractClosure := rfl
 
 /-- **Lemma 3.1(1)** (`lem:closures1`), coproduct part.
 

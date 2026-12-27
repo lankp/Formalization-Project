@@ -69,7 +69,7 @@ theorem isRelPerfOver_of_spanTransform_preserves (hS' : IsNoetherianSpace S')
   have hW := isNoetherianSpace_of_isProperHom _
     (isNoetherianSpace_of_isProperHom f₂ hS' hf₂) (isProperHom_fst (f₁ := f₂) hf₁)
   have h := isRelativelyPerfect_iff_transformOver_preserves f₂ f₁ hS' hf₂ hf₁ _
-    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK'.1.2 hK'.2)
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK'.dqc hK'.isPseudoCoherent)
   have h₂ := h.1.2 fun A hA ↦ (DbCoh Y₁).prop_of_iso (e.app A).symm (hb A hA)
   have h₁ := h.2.2 fun A hA ↦ (Perf Y₁).prop_of_iso (e.app A).symm (hp A hA)
   exact ⟨RelativelyPerfect.isRelativelyPerfect_of_iso (pullInvPullIso σ K)

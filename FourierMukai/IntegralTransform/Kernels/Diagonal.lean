@@ -8,6 +8,8 @@ module
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.CategoricalPreliminaries.Mates.Section
 public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
+public import FourierMukai.IntegralTransform.Kernels.Induced.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 public import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
@@ -163,10 +165,26 @@ variable {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p q : W ⟶ Y) (hp : Δ �
 def sectionPullIso : pull p ⋙ pull Δ ≅ 𝟭 (D B S hS Y) :=
   (pullPushData B S hS).sectionPullIso Δ p hp
 
+/-- The identification `Lp^* ⋙ LΔ^* ≅ 𝟭` is the one of AxiomMath's canonical datum. -/
+theorem sectionPullIso_eq : sectionPullIso Δ p hp = pullCompPullIso Δ p hp := by
+  have h : sectionPullIso Δ p hp = (pullComp B S hS Δ p).symm ≪≫ eqToIso (by rw [hp]) ≪≫
+      (DerivedPullbackComposition.canonical B S hS).idIso Y :=
+    PullPushData.sectionPullIso_eq _ Δ p hp
+  have h' : pullCompPullIso Δ p hp =
+      (DerivedPullbackComposition.canonical B S hS).iso Δ p (𝟙 Y) hp ≪≫
+        (DerivedPullbackComposition.canonical B S hS).idIso Y :=
+    pullCompPullIso_eq Δ p hp
+  rw [h, h', canonical_iso_eq Δ p (𝟙 Y) hp, pullComp_symm, Iso.trans_assoc]
+
 /-- `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*` (Stacks 0D6E), `Δ ≫ q = 𝟙` and
 `R(𝟙)_* ≅ 𝟭`. -/
 def sectionPushIso : push Δ ⋙ push q ≅ 𝟭 (D B S hS Y) :=
   (pullPushData B S hS).sectionPushIso Δ q hq
+
+/-- `RΔ_* ⋙ Rq_* ≅ 𝟭` is that of the pullback data of algebraic spaces. -/
+theorem sectionPushIso_eq :
+    sectionPushIso Δ q hq = (pullPushData B S hS).sectionPushIso Δ q hq :=
+  rfl
 
 /-- `Lq^* ⋙ LΔ^* ≅ 𝟭` and `RΔ_* ⋙ Rq_* ≅ 𝟭` are conjugate. -/
 theorem conjugateEquiv_sectionPullIso_hom :
@@ -200,6 +218,11 @@ comparison `Rq_*(Lp^*(-) ⊗^L RΔ_*𝒪_Y) ⟶ 𝟭` on `D(𝒪_Y)`. -/
 def sectionTrans : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ 𝟭 (D B S hS Y) :=
   (sectionStep₁ Δ p q).hom ≫ sectionStep₂ Δ p q ≫ (sectionStep₃ Δ p q hp hq).hom
 
+/-- The comparison for a section as the composite of its three steps. -/
+theorem sectionTrans_eq : sectionTrans Δ p q hp hq =
+    (sectionStep₁ Δ p q).hom ≫ sectionStep₂ Δ p q ≫ (sectionStep₃ Δ p q hp hq).hom :=
+  rfl
+
 /-- The comparison `sectionTrans` is invertible at every `E ∈ D_qc(Y)`, for `Δ` quasi-compact and
 quasi-separated: its only non-invertible constituent, the projection map for `Δ` at
 `(𝒪_Y, Lp^*E)`, is invertible by Stacks 08IN, since `𝒪_Y ∈ D_qc` and `Lp^*E ∈ D_qc`
@@ -223,6 +246,11 @@ diagonal. -/
 def diagTrans : transformOver f f (diagKernel f) ⟶ 𝟭 (D B S hS Y) :=
   sectionTrans (W := pullback f f) (pullback.diagonal f) (pullback.fst f f) (pullback.snd f f)
     (pullback.diagonal_fst f) (pullback.diagonal_snd f)
+
+/-- The comparison for the diagonal is `sectionTrans` of the two projections. -/
+theorem diagTrans_eq : diagTrans f = sectionTrans (W := pullback f f) (pullback.diagonal f)
+    (pullback.fst f f) (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) :=
+  rfl
 
 /-- The comparison is invertible at every `E ∈ D_qc(Y)`, for `f` proper. -/
 theorem isIso_diagTrans_app

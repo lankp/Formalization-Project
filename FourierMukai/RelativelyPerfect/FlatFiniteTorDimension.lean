@@ -48,7 +48,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A flat morphism of algebraic spaces has finite tor-dimension. -/
 theorem hasGlobalFiniteTorDimension_of_isFlatHom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfl : IsFlatHom f) : HasGlobalFiniteTorDimension f :=
-  (isRelativelyPerfect_structureDerived_iff f).1
+  (isRelativelyPerfect_structureDerived_iff f).1 <| isRelativelyPerfect_iff.2
     ⟨qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2), fun _ hA ↦
       Perfectness.dbqc_of_iso (RelativelyQuasiPerfect.leftUnitIso _).symm
         (dbqc_pull_of_isFlat f hfl hA)⟩

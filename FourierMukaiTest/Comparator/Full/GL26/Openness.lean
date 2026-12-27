@@ -234,29 +234,17 @@ theorem ex_fm_locus_counterexample (p : ℕ+ → ℕ)
     biprod.mapIso (Iso.refl _) (hP.coconePointUniqueUpToIso (colimit.isColimit _))
   let e' :=
     (pull (pullback.fst (𝟙 (BaseChange.specIntSpace B)) (𝟙 (BaseChange.specIntSpace B)))).mapIso e
-  obtain ⟨h₁, ⟨⟨h₂⟩, h₃, h₄⟩, h₅, h₆, h₇, h₈⟩ :=
+  obtain ⟨h₁, ⟨⟨h₂⟩, h₃, h₄⟩, -, h₆, h₇, h₈⟩ :=
     Openness.not_isOpen_FMLocus_primeSkyscraperKernel B hp
   let i := transformOverMapIso (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) e'
   refine ⟨Invariance.dminusCoh_of_iso e.symm h₁, ⟨i.app _ ≪≫ h₂ ≪≫ e.symm⟩, ?_,
-    fun h ↦ h₄ fun E hE ↦ (DbCoh _).prop_of_iso (i.app E) (h E hE), fun x ↦ ?_, ?_, ?_, h₈⟩
+    fun h ↦ h₄ fun E hE ↦ (DbCoh _).prop_of_iso (i.app E) (h E hE),
+    fun x ↦ fibres_of_iso_primeSkyscraperSum B p x hp.injective e, ?_, ?_, h₈⟩
   · rintro ⟨a, ha⟩
     obtain ⟨n, hn⟩ := hlt a
     have ha' : (BaseChange.primeSkyscraperSum B p).IsGE a :=
       DerivedCategory.TStructure.t.isGE_of_iso e a
     exact h₃ n ((DerivedCategory.isGE_iff _ _).1 ha' _ hn)
-  · let ex := (pull x.hom).mapIso e
-    let ix := transformOverMapIso (pullback.snd (𝟙 (BaseChange.specIntSpace B)) x.hom)
-      (pullback.snd (𝟙 _) x.hom) ((pull (cubeMap (𝟙 _) (𝟙 _) x.hom)).mapIso e')
-    have :
-      (Dqc (Limits.pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).IsClosedUnderIsomorphisms :=
-      AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
-    refine ⟨fun h ↦ ?_, fun n h ↦ ?_⟩
-    · obtain ⟨g₁, g₂⟩ := (h₅ x).1 h
-      exact ⟨g₁.map (ex ≪≫ ·), g₂.map (ix ≪≫ ·)⟩
-    · obtain ⟨g₁, g₂, g₃, g₄⟩ := (h₅ x).2 n h
-      exact ⟨g₁.map (ex ≪≫ ·), g₂.map (ix ≪≫ ·),
-        fun h ↦ g₃ (Openness.fFOrEquivOn_of_iso false ix.symm h),
-        fun h ↦ g₄ (Openness.fFOrEquivOn_of_iso false ix.symm h)⟩
   · exact (Openness.FMLocus_eq_of_iso _ _ e').trans h₆
   · exact (Openness.fmLocus_eq_of_iso _ _ e').trans h₇
 

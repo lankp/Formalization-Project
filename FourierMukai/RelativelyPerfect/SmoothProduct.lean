@@ -103,12 +103,13 @@ module for a quasi-coherent module `M`, as `f` is flat. -/
 theorem isRelativelyPerfect_of_isFlatHom_of_perf {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f) (hY : IsQuasiCompactSpace B S hS Y.1) {K : D B S hS Y} (hK : Perf Y K) :
     IsRelativelyPerfect f K := by
-  obtain ⟨hKq, hKb⟩ := Perfectness.hasFiniteFlatDimension_of_perf hY hK
+  have hKf := Perfectness.hasFiniteFlatDimension_of_perf hY hK
   let e := smallEtaleDerivedModulePullbackIdIso B S hS Y
-  obtain ⟨a, b, h⟩ := (isRelativelyPerfect_iff_exists_bounds (𝟙 Y) hKq).1
-    ⟨hKq, fun A hA ↦
-      Perfectness.dbqc_of_iso (((tensor Y).obj K).mapIso (e.app A).symm) (hKb A hA)⟩
-  refine (isRelativelyPerfect_iff_exists_bounds f hKq).2 ⟨a, b, fun M hM j hj ↦ ?_⟩
+  obtain ⟨a, b, h⟩ := (isRelativelyPerfect_iff_exists_bounds (𝟙 Y) hKf.dqc).1 <|
+    isRelativelyPerfect_iff.2 ⟨hKf.dqc, fun A hA ↦
+      Perfectness.dbqc_of_iso (((tensor Y).obj K).mapIso (e.app A).symm)
+        (hKf.dbqc_tensorObj hA)⟩
+  refine (isRelativelyPerfect_iff_exists_bounds f hKf.dqc).2 ⟨a, b, fun M hM j hj ↦ ?_⟩
   obtain ⟨N, hN, ⟨i⟩⟩ := exists_iso_single_pull_of_isFlatHom f hf hM
   exact (h N hN j hj).of_iso ((DerivedCategory.homologyFunctor _ j).mapIso
     (((tensor Y).obj K).mapIso (i ≪≫ (e.app _).symm)))

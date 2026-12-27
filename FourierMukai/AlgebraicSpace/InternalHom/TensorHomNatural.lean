@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedBidualNaturality
 public import FourierMukai.Tags.Attribute
 
@@ -212,40 +213,15 @@ theorem tensorRightIso_naturality {P P' : D B S hS X} (p : P ⟶ P') :
             (smallEtaleModelDerivedEquivalence B S hS X).inverse) :=
   abstract_TRI_nat _ _ _ (smallEtaleModelDerivedTensorIso B S hS X) p
 
-/-- The shape of `sheafHomIsoTensorDualRight`, natural in the dualized object as soon as its
-model-level pieces are (`hnat`, `hT`). -/
-theorem abstract_sHITDR_nat {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
-    (H' : C'ᵒᵖ ⥤ C' ⥤ C') (T : C ⥤ C ⥤ C) (T' : C' ⥤ C' ⥤ C')
-    {E' E : C} (g : E' ⟶ E) {dE dE' : C} (m : dE ⟶ dE') {d d' : C'}
-    (nat : T'.flip.obj d ≅ H'.obj (op (e.functor.obj E)))
-    (nat' : T'.flip.obj d' ≅ H'.obj (op (e.functor.obj E')))
-    (dI : e.functor.obj dE ≅ d) (dI' : e.functor.obj dE' ≅ d')
-    (TRI : T.flip.obj dE ≅ e.functor ⋙ T'.flip.obj (e.functor.obj dE) ⋙ e.inverse)
-    (TRI' : T.flip.obj dE' ≅ e.functor ⋙ T'.flip.obj (e.functor.obj dE') ⋙ e.inverse)
-    (hnat : ∀ N', (H'.map (e.functor.map g).op).app N' ≫ nat'.inv.app N' ≫
-        (T'.obj N').map dI'.inv =
-      nat.inv.app N' ≫ (T'.obj N').map dI.inv ≫ (T'.obj N').map (e.functor.map m))
-    (hT : TRI.inv ≫ T.flip.map m =
-      Functor.whiskerLeft e.functor (Functor.whiskerRight (T'.flip.map (e.functor.map m))
-        e.inverse) ≫ TRI'.inv) :
-    Functor.whiskerLeft e.functor (Functor.whiskerRight (H'.map (e.functor.map g).op)
-        e.inverse) ≫
-      ((Iso.refl _ : e.functor ⋙ H'.obj (op (e.functor.obj E')) ⋙ e.inverse ≅ _) ≪≫
-        Functor.isoWhiskerLeft e.functor (Functor.isoWhiskerRight nat'.symm e.inverse) ≪≫
-        Functor.isoWhiskerLeft e.functor (Functor.isoWhiskerRight (T'.flip.mapIso dI'.symm)
-          e.inverse) ≪≫ TRI'.symm).hom =
-    ((Iso.refl _ : e.functor ⋙ H'.obj (op (e.functor.obj E)) ⋙ e.inverse ≅ _) ≪≫
-        Functor.isoWhiskerLeft e.functor (Functor.isoWhiskerRight nat.symm e.inverse) ≪≫
-        Functor.isoWhiskerLeft e.functor (Functor.isoWhiskerRight (T'.flip.mapIso dI.symm)
-          e.inverse) ≪≫ TRI.symm).hom ≫ T.flip.map m := by
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.refl_hom, Category.id_comp, Category.assoc, hT]
-  ext N
-  have := congrArg e.inverse.map (hnat (e.functor.obj N))
-  simp only [Functor.map_comp] at this
-  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Iso.symm_hom, Functor.mapIso_hom,
-    Functor.flip_map_app, ← Category.assoc] at this ⊢
-  rw [this]
+/-- A diagram chase: from `h ≫ n' ≫ d' = n ≫ d ≫ q` and `r ≫ m = G q ≫ r'` follows
+`G h ≫ G (n' ≫ d') ≫ r' = (G (n ≫ d) ≫ r) ≫ m`. -/
+private theorem map_comp_comp_eq_of_comm {C C' : Type*} [Category C] [Category C'] (G : C' ⥤ C)
+    {x x' y y' z z' : C'} {s s' : C} {h : x ⟶ x'} {n : x ⟶ y} {d : y ⟶ z}
+    {n' : x' ⟶ y'} {d' : y' ⟶ z'} {q : z ⟶ z'} {r : G.obj z ⟶ s} {r' : G.obj z' ⟶ s'} {m : s ⟶ s'}
+    (hn : h ≫ n' ≫ d' = n ≫ d ≫ q)
+    (hr : r ≫ m = G.map q ≫ r') :
+    G.map h ≫ G.map (n' ≫ d') ≫ r' = (G.map (n ≫ d) ≫ r) ≫ m := by
+  rw [← G.map_comp_assoc, hn, Category.assoc, hr, ← G.map_comp_assoc, Category.assoc]
 
 /-- **Stacks 08JJ natural in the dualized object**: for `g : E' ⟶ E` between perfect objects,
 `R𝓗om(g, -)` and `- ⊗ g^∨` correspond under `R𝓗om(E, -) ≅ - ⊗ E^∨`. -/
@@ -263,61 +239,61 @@ theorem sheafHomIsoTensorDualRight_naturality {E' E : D B S hS X} (hE' : Perf X 
         (smallEtaleDerivedTensorRightIso B S hS X (dual E')).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← tensorRightIso_naturality, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
-  unfold sheafHomIsoTensorDualRight
-  refine abstract_sHITDR_nat _
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)) _ _ g
-    (dualMap g) _ _ _ _ _ _ ?_ hT
-  intro N'
-  exact derivedDualTensorSheafHomIso_inv_naturality hE' hE g N'
+  ext N
+  have h := map_comp_comp_eq_of_comm (smallEtaleModelDerivedEquivalence B S hS X).inverse
+    (derivedDualTensorSheafHomIso_inv_naturality hE' hE g
+      ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj N)) (NatTrans.congr_app hT N)
+  simp only [NatTrans.comp_app, sheafHomIsoTensorDualRight_hom_app]
+  exact h
 
-/-- The shape of `smallEtaleDerivedBidualIso` (a preimage under an equivalence of a composite of
-duality isomorphisms and an inverted bidual map) is natural, given the naturality of its pieces. -/
+/-- The naturality of an isomorphism `(K^∨)^∨ ≅ K` whose image under an equivalence is a composite
+of duality isomorphisms and an inverted bidual map (`hbK`, `hbK'`), given the naturality of the
+pieces. -/
 theorem abstract_bidual_nat {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
     (H' : C'ᵒᵖ ⥤ C' ⥤ C') (O' : C') {K K' dK dK' ddK ddK' : C} (k : K ⟶ K') (dk : dK' ⟶ dK)
-    (ddk : ddK ⟶ ddK')
+    (ddk : ddK ⟶ ddK') (bK : ddK ⟶ K) (bK' : ddK' ⟶ K')
     (dIK : e.functor.obj dK ≅ (H'.obj (op (e.functor.obj K))).obj O')
     (dIK' : e.functor.obj dK' ≅ (H'.obj (op (e.functor.obj K'))).obj O')
     (dIdK : e.functor.obj ddK ≅ (H'.obj (op (e.functor.obj dK))).obj O')
     (dIdK' : e.functor.obj ddK' ≅ (H'.obj (op (e.functor.obj dK'))).obj O')
     (β : e.functor.obj K ⟶ (H'.obj (op ((H'.obj (op (e.functor.obj K))).obj O'))).obj O')
     (β' : e.functor.obj K' ⟶ (H'.obj (op ((H'.obj (op (e.functor.obj K'))).obj O'))).obj O')
-    (hβi : IsIso β) (hβi' : IsIso β')
+    (hβi' : IsIso β')
+    (hbK : e.functor.map bK ≫ β = dIdK.hom ≫ (H'.map dIK.inv.op).app O')
+    (hbK' : e.functor.map bK' ≫ β' = dIdK'.hom ≫ (H'.map dIK'.inv.op).app O')
     (hβ : e.functor.map k ≫ β' = β ≫ (H'.map ((H'.map (e.functor.map k).op).app O').op).app O')
     (hD1 : e.functor.map ddk ≫ dIdK'.hom = dIdK.hom ≫ (H'.map (e.functor.map dk).op).app O')
     (hD2 : e.functor.map dk ≫ dIK.hom = dIK'.hom ≫ (H'.map (e.functor.map k).op).app O') :
-    ddk ≫ (e.fullyFaithfulFunctor.preimageIso
-        (dIdK' ≪≫ (H'.mapIso dIK'.op.symm).app O' ≪≫ (@asIso _ _ _ _ β' hβi').symm)).hom =
-      (e.fullyFaithfulFunctor.preimageIso
-        (dIdK ≪≫ (H'.mapIso dIK.op.symm).app O' ≪≫ (@asIso _ _ _ _ β hβi).symm)).hom ≫ k := by
+    ddk ≫ bK' = bK ≫ k := by
   apply e.functor.map_injective
   have h2 : dIK'.inv ≫ e.functor.map dk = (H'.map (e.functor.map k).op).app O' ≫ dIK.inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← hD2, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
-  have hβ' : (H'.map ((H'.map (e.functor.map k).op).app O').op).app O' ≫ inv β' =
-      inv β ≫ e.functor.map k := by
-    rw [IsIso.eq_inv_comp, ← Category.assoc, ← hβ, Category.assoc, IsIso.hom_inv_id,
-      Category.comp_id]
-  simp only [Functor.map_comp, Functor.FullyFaithful.preimageIso_hom,
-    Functor.FullyFaithful.map_preimage,
-    Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.op_inv, asIso_inv,
-    Category.assoc]
-  rw [reassoc_of% hD1, ← NatTrans.comp_app_assoc, ← H'.map_comp, ← op_comp, h2, op_comp,
-    H'.map_comp, NatTrans.comp_app_assoc, hβ']
+  rw [← cancel_mono β', Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hbK',
+    hβ, reassoc_of% hbK, reassoc_of% hD1, ← NatTrans.comp_app, ← NatTrans.comp_app,
+    ← H'.map_comp, ← H'.map_comp, ← op_comp, ← op_comp, h2]
 
 /-- **`K^∨∨ ≅ K` is natural** (AxiomMath's `smallEtaleDerivedBidualIso`, from
 `RingedSite.derivedBidual_naturality`): `k^∨∨ ≫ (K'^∨∨ ≅ K') = (K^∨∨ ≅ K) ≫ k`. -/
 theorem bidualIso_naturality {K K' : D B S hS X} (hK : Perf X K) (hK' : Perf X K')
     (k : K ⟶ K') :
     dualMap (dualMap k) ≫ (smallEtaleDerivedBidualIso B S hS X K' hK').hom =
-      (smallEtaleDerivedBidualIso B S hS X K hK).hom ≫ k := by
-  unfold smallEtaleDerivedBidualIso
-  refine abstract_bidual_nat (smallEtaleModelDerivedEquivalence B S hS X)
+      (smallEtaleDerivedBidualIso B S hS X K hK).hom ≫ k :=
+  abstract_bidual_nat (smallEtaleModelDerivedEquivalence B S hS X)
     (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)) _ k
-    (dualMap k) (dualMap (dualMap k)) _ _ _ _ _ _ ?_ ?_ ?_ (modelDualIso_naturality (dualMap k))
-    (modelDualIso_naturality k)
-  exact RingedSite.derivedBidual_naturality (smallEtaleModelRingedSite B S hS X.1 X.2)
-    (Stacks.SheafOfModules.canonicalDerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2))
-    ((smallEtaleModelDerivedEquivalence B S hS X).functor.map k)
+    (dualMap k) (dualMap (dualMap k)) _ _ _ _ _ _ _ _
+    (RingedSite.isIso_derivedBidual_of_isPerfect (smallEtaleModelRingedSite B S hS X.1 X.2)
+      (Stacks.SheafOfModules.canonicalDerivedTensorProduct
+        (smallEtaleModelRingedSite B S hS X.1 X.2))
+      ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K')
+      (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X K' hK'))
+    (smallEtaleModelDerivedEquivalence_functor_map_bidualIso_hom B S hS X K hK)
+    (smallEtaleModelDerivedEquivalence_functor_map_bidualIso_hom B S hS X K' hK')
+    (RingedSite.derivedBidual_naturality (smallEtaleModelRingedSite B S hS X.1 X.2)
+      (Stacks.SheafOfModules.canonicalDerivedTensorProduct
+        (smallEtaleModelRingedSite B S hS X.1 X.2))
+      ((smallEtaleModelDerivedEquivalence B S hS X).functor.map k))
+    (modelDualIso_naturality (dualMap k)) (modelDualIso_naturality k)
 
 /-- `R𝓗om(K^∨, -) ≅ - ⊗ K` (`sheafHomDualIsoTensorRight`) is natural in the perfect object `K`. -/
 theorem sheafHomDualIsoTensorRight_naturality {K K' : D B S hS X} (hK : Perf X K)

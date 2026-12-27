@@ -135,6 +135,13 @@ theorem isIso_counit_app_of_mem {X : AlgebraicSpaces B S hS}
 
 /-! ### The internal Hom of `D_qc(X)` -/
 
+/-- `𝐑𝓗om(E, A) ≅ R𝓗om(E, A)` in `D(X)` when `R𝓗om(E, A)` has quasi-coherent cohomology
+(GL26 Lemma 2.11): the counit of `i ⊣ Q` at `R𝓗om(E, A)`. -/
+def qcHomObjIso {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcategory}
+    (adj : (Dqc X).ι ⊣ Q) (E A : (Dqc X).FullSubcategory) (h : Dqc X (sheafHomObj E.obj A.obj)) :
+    ((qcHom adj E).obj A).obj ≅ sheafHomObj E.obj A.obj :=
+  @asIso _ _ _ _ (adj.counit.app (sheafHomObj E.obj A.obj)) (isIso_counit_app_of_mem adj h)
+
 /-- **`(- ⊗^L E) ⊣ Q ∘ R𝓗om(i E, i -)` on `D_qc(X)`**: the composite adjunction
 `(i ⊣ Q) ∘ (- ⊗^L i E ⊣ R𝓗om(i E, -))`, restricted along the fully faithful `i`
 ([GL26, Lemma 2.11]). -/
@@ -145,6 +152,16 @@ def tensorQcRightQcHomAdj {X : AlgebraicSpaces B S hS}
     (adj.comp (tensorSheafHomAdj E.obj)) (Functor.FullyFaithful.id _)
     (ObjectProperty.fullyFaithfulι _)
     (Functor.leftUnitor _ ≪≫ ((Dqc X).liftCompιIso _ _).symm) (Functor.rightUnitor _).symm
+
+/-- The adjunction on `D_qc` is the restriction of the one on `D(𝒪_X)`. -/
+theorem tensorQcRightQcHomAdj_eq {X : AlgebraicSpaces B S hS}
+    {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
+    (E : (Dqc X).FullSubcategory) : tensorQcRightQcHomAdj adj E =
+      Adjunction.restrictFullyFaithful (iC := 𝟭 _) (iD := (Dqc X).ι)
+        (adj.comp (tensorSheafHomAdj E.obj)) (Functor.FullyFaithful.id _)
+        (ObjectProperty.fullyFaithfulι _)
+        (Functor.leftUnitor _ ≪≫ ((Dqc X).liftCompιIso _ _).symm) (Functor.rightUnitor _).symm :=
+  rfl
 
 /-- **Lemma 2.11** (`lem:internal_hom`), main statement.  Let `X` be an algebraic space with a
 coherator `adj : i ⊣ Q` and `E ∈ D_qc(X)`.  For any right adjoint `R` of `- ⊗^L E` on `D_qc(X)`

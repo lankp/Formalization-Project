@@ -83,18 +83,6 @@ theorem transformOverMap_shiftDiagHom_app (w : (diagKernel f)⟦(-1 : ℤ)⟧ �
     (h.trans ((congr_arg (· ≫ φ) (h' (-1))).trans (Category.assoc _ _ _)))
   exact (congr_arg (_ ≫ ·) (h' 1)).trans this
 
-/-- The comparison `Φ_{RΔ_*𝒪_Y⟦n⟧} ≅ [n]` on `D^b_coh(Y)` is that on `D(Y)`. -/
-theorem diagShiftDbIso_hom_app_hom (n : ℤ) (A : (DbCoh Y).FullSubcategory) :
-    ((diagShiftDbIso hf n).hom.app A).hom =
-      (diagShiftTrans f n).app A.obj ≫ ((DbCoh Y).ι.commShiftIso n).inv.app A :=
-  ObjectProperty.homOfRestrict_app_hom _ _ _ A
-
-/-- The comparison `Φ_{RΔ_*𝒪_Y} ≅ 𝟭` on `D^b_coh(Y)` is that on `D(Y)`. -/
-theorem diagDbIso_hom_app_hom (A : (DbCoh Y).FullSubcategory) :
-    ((diagDbIso hf).hom.app A).hom = (diagTransLeft f).app A.obj :=
-  (ObjectProperty.homOfRestrict_app_hom _ _ _ A).trans
-    ((congr_arg (_ ≫ ·) (Category.comp_id _)).trans (Category.comp_id _))
-
 /-- If a morphism `w : RΔ_*𝒪_Y⟦-1⟧ ⟶ RΔ_*𝒪_Y` induces `ψ : [-1] ⟶ 𝟭` on `D^b_coh(Y)`, the morphism
 `RΔ_*𝒪_Y ⟶ RΔ_*𝒪_Y⟦1⟧` given by its shift induces `𝟭 ≅ [1][-1] ⟶ [1]`. -/
 theorem transformDbMap_shiftDiagHom_app (w : (diagKernel f)⟦(-1 : ℤ)⟧ ⟶ diagKernel f)
@@ -164,6 +152,7 @@ theorem diagSumAut_hom_ne
     (v : diagKernel f ⊞ (diagKernel f)⟦(-1 : ℤ)⟧ ⟶ diagKernel f ⊞ (diagKernel f)⟦(-1 : ℤ)⟧) :
     (diagSumAut hf ζ).hom ≠
       transformDbMap (preservesDbCoh_diagSum hf (-1)) (preservesDbCoh_diagSum hf (-1)) v := by
+  rw [diagSumAut_eq]
   intro h
   refine transformDbMap_comp_ne_shiftMate hf hζ (biprod.inr ≫ v ≫ biprod.fst) ?_
   have h₁ : (diagSumBicone hf (-1)).inr ≫ transformDbMap (preservesDbCoh_diagSum hf (-1))
@@ -193,8 +182,9 @@ theorem diagSumAdjunction_counit_components (A : (DbCoh Y).FullSubcategory) :
       bG.inr.app A ≫ bF.inl.app (bG.pt.obj A) ≫ ε.app A =
         -(ζ.app (A⟦(-1 : ℤ)⟧) ≫ e.hom.app A) ∧
       (bG.inl.app A)⟦(1 : ℤ)⟧' ≫ bF.inr.app (bG.pt.obj A) ≫ ε.app A = 0 ∧
-      (bG.inr.app A)⟦(1 : ℤ)⟧' ≫ bF.inr.app (bG.pt.obj A) ≫ ε.app A = e.hom.app A :=
-  twistedShiftSum_counit_components (isBilimitDiagSumBicone hf 1)
+      (bG.inr.app A)⟦(1 : ℤ)⟧' ≫ bF.inr.app (bG.pt.obj A) ≫ ε.app A = e.hom.app A := by
+  rw [diagSumAdjunction_eq]
+  exact twistedShiftSum_counit_components (isBilimitDiagSumBicone hf 1)
     (isBilimitDiagSumBicone hf (-1)) ζ A
 
 variable {ζ} [NatTrans.CommShift ζ ℤ]
@@ -209,8 +199,10 @@ theorem diagSumAdjunction_counit_ne
     (diagSumAdjunction hf ζ).counit ≠ (diagCompositeIso hf (-1) 1 (by simp)).inv ≫
       transformDbMap (preservesDbCoh_diagCompositeKernel hf (-1) 1) (preservesDbCoh_diagKernel f hf)
         v ≫ (diagDbIso hf).hom := by
+  rw [diagSumAdjunction_eq]
   intro h
-  have h₀ : (diagCompositeIso hf (-1) 1 (by simp)).hom ≫ (diagSumAdjunction hf ζ).counit =
+  have h₀ : (diagCompositeIso hf (-1) 1 (by simp)).hom ≫
+      (twistedShiftSum (isBilimitDiagSumBicone hf 1) (isBilimitDiagSumBicone hf (-1)) ζ).counit =
       transformDbMap (preservesDbCoh_diagCompositeKernel hf (-1) 1) (preservesDbCoh_diagKernel f hf)
         v ≫ (diagDbIso hf).hom := (Iso.eq_inv_comp _).1 h
   have h₁ := transformDbMap_inl_comp_diagCompositeIso_hom hf (-1) 1 (by simp)
@@ -223,7 +215,8 @@ theorem diagSumAdjunction_counit_ne
     Category.assoc, ← h₀, ← diagShiftDbIso_hom_comp_inr hf]
   refine (Category.assoc _ _ _).trans ?_
   exact congr_arg (fun α ↦ (diagShiftDbIso hf (-1)).hom ≫ (diagSumBicone hf (-1)).inr ≫ α)
-    ((Category.assoc _ _ _).symm.trans ((congr_arg (· ≫ (diagSumAdjunction hf ζ).counit) h₁).trans
-      (Category.assoc _ _ _)))
+    ((Category.assoc _ _ _).symm.trans ((congr_arg (· ≫
+      (twistedShiftSum (isBilimitDiagSumBicone hf 1) (isBilimitDiagSumBicone hf (-1)) ζ).counit)
+        h₁).trans (Category.assoc _ _ _)))
 
 end FourierMukai.IntegralTransform

@@ -3,7 +3,7 @@
 version: "v0.4"
 
 project:
-  name: "Derived Categories and Algebraic Geometry in Lean"
+  name: "Formalization Project"
   authors: [Pat Lank, Elías Guisado Villalgordo, Bregje Pauwels]
   description: >-
     A Lean 4 formalization of topics in commutative algebra, algebraic geometry,

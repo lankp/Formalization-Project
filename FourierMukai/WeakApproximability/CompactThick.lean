@@ -262,6 +262,11 @@ lemma isCompactAb_of_retract {X Y : C} (r : Retract X Y)
 def compactObjectProperty (C : Type u) [Category.{v} C] [Preadditive C] : ObjectProperty C :=
   IsCompactAb.{w}
 
+/-- The objects of `compactObjectProperty C` are the compact ones. -/
+theorem compactObjectProperty_iff {C : Type u} [Category.{v} C] [Preadditive C] {X : C} :
+    compactObjectProperty.{w} C X ↔ IsCompactAb.{w} X :=
+  .rfl
+
 instance : (compactObjectProperty.{w} C).IsClosedUnderIsomorphisms where
   of_iso e hX := isCompactAb_of_iso e hX
 

@@ -3,6 +3,9 @@
 Lean's kernel checks proofs.  It does not check what a statement means: that rests on the definitions the
 statement uses.  This page counts them and says where each was read against the mathematics.
 
+The counts and lists do not cover [Lan26m] yet.  Of AxiomMath's definitions that only its statements use, some are
+still to be read.
+
 ## The whole library
 
 The roots are the 941 labelled theorems of the three tiers and the 480 statements of `Preprints/`.  They depend

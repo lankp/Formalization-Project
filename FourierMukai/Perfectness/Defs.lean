@@ -51,4 +51,6 @@ for all $B\in D^b_{\operatorname{qc}}(X)$. -/
 def HasFiniteFlatDimension : Prop :=
   Dqc X E ∧ ∀ A : D B S hS X, Dbqc X A → Dbqc X (tensorObj E A)
 
+variable {X E}
+
 end FourierMukai.Perfectness

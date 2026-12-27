@@ -99,32 +99,35 @@ theorem isDerivedReflexive_dualizingQc {Y X : AlgebraicSpaces B S hS} {f : Y ⟶
   have hX := hf.noetherian_target
   have hY := hf.noetherian_source
   let ωt := RelativelyQuasiPerfect.dualizingQc f hf.isQcqsHom
+  have hω : ωt = _ :=
+    RelativelyQuasiPerfect.dualizingQc_eq_upperTimes_structureSheafQc f hf.isQcqsHom
   -- `E` (Lemma 5.7, Remark 4.2 (1))
   have hqp : IsQuasiPerfect f E := BaseChange.isQuasiPerfect_of_isRelativelyPerfect f hX hY hfp
       hpc hrp
-  have hEb : IsBoundedPseudoCoherent E := ⟨(RelativelyPerfect.dbqc_of_isRelativelyPerfect f hrp).1,
-    hpc⟩
-  have hωqc : DplusQc Y ωt.obj := ⟨hωt.1, fun n ↦ (hωt.2 n).1⟩
+  have hEb : IsBoundedPseudoCoherent E := isBoundedPseudoCoherent_iff.2
+    ⟨(RelativelyPerfect.dbqc_of_isRelativelyPerfect f hrp).1, hpc⟩
+  have hωqc : DplusQc Y ωt.obj := ⟨hωt.1, fun n ↦ (coh_iff.1 (hωt.2 n)).1⟩
   -- `R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)` (Lemma 5.3)
-  have hDb : Dbqc Y (sheafHomObj E ωt.obj) :=
-    RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom hX.1 hqp hpc
-  have hDpc : AlgebraicSpace.IsPseudoCoherent Y (sheafHomObj E ωt.obj) :=
-    RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom
-      hX.1 hqp
-      hpc hY hωt.2
+  have hDb : Dbqc Y (sheafHomObj E ωt.obj) := by
+    rw [hω]
+    exact RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom
+      hX.1 hqp hpc
+  have hDpc : AlgebraicSpace.IsPseudoCoherent Y (sheafHomObj E ωt.obj) := by
+    have h : DplusCoh Y ωt.obj := hωt
+    rw [hω] at h ⊢
+    exact RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f
+      hf.isQcqsHom hX.1 hqp hpc hY h.2
   -- Proposition 5.16 and Lemma 2.11
   let adj := coheratorAdj Y hY.1 hY.2.1
   have hν := RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect f hf.isQcqsHom adj
-    ⟨E, hqp.1⟩ hqp
+    ⟨E, hqp.dqc⟩ hqp
   rw [bidualNu_eq_qcReflexMap] at hν
-  have := isIso_counit_app_of_mem adj hDb.2
-  have hDD : Dqc Y (sheafHomObj ((Dqc Y).ι.obj ((qcHom adj ⟨E, hqp.1⟩).obj ωt)) ωt.obj) :=
+  have hDD : Dqc Y (sheafHomObj ((Dqc Y).ι.obj ((qcHom adj ⟨E, hqp.dqc⟩).obj ωt)) ωt.obj) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent
-      (isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E ωt.obj))).symm
-        hDpc) hωqc
+      (isPseudoCoherent_of_iso (qcHomObjIso adj ⟨E, hqp.dqc⟩ ωt hDb.2).symm hDpc) hωqc
   have hδ : IsIso (reflexMap E ωt.obj) :=
-    (isIso_qcReflexMap_iff adj ⟨E, hqp.1⟩ ωt hDb.2 hDD).1 hν
-  exact ⟨hδ, hEb, ⟨hDb.1, hDpc⟩⟩
+    (isIso_qcReflexMap_iff adj ⟨E, hqp.dqc⟩ ωt hDb.2 hDD).1 hν
+  exact ⟨hδ, hEb, isBoundedPseudoCoherent_iff.2 ⟨hDb.1, hDpc⟩⟩
 
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`).  Let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces, taken separated of finite presentation (`IsNoethSepFpHom`, which

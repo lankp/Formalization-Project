@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.ShriekBaseChange
 public import FourierMukai.Duality.TorLocus.TorDimensionLocus
 
@@ -79,10 +80,8 @@ theorem isIso_pullQc_map_shriekBaseChange_app_of_hasFiniteTorDimension {W₀ : A
     (by rwa [Category.assoc, pullback.lift_snd])).1 E
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso ι
     (compactificationBaseChangeJ sq c)) _).2 hγ
-  simp only [shriekBaseChange]
-  exact (congrArg IsIso ((pullQc ι).map_comp _ _)).mpr (IsIso.comp_isIso'
-    (@Functor.map_isIso _ _ _ _ _ _ (pullQc ι) _
-      (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)) hγ')
+  exact isIso_map_shriekBaseChange_app sq c hXN hX'N hvf (c.isQcqsHom_p hXN.1 hXN.2.1)
+    (pullQc ι) E hγ'
 
 /-- **Lemma 2.23, first part, case (1)** (`lem:neeman188`; [Nee23, Proposition 11.13 (i)]): in a
 cartesian square of Noetherian algebraic spaces with `v` flat and the base change `f'` of `f` of

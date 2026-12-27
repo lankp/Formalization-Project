@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.Generation
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedFourierMukai
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SchemeFibreProduct
@@ -62,8 +63,8 @@ theorem isEquivalenceOn_iff_of_square {C D C' D' : Type*} [Category* C] [Categor
     (hQ : ∀ X, P X → Q' (G₂.obj (F.obj X)) → Q (F.obj X)) :
     IsEquivalenceOn P Q F ↔ IsEquivalenceOn P' Q' F' := by
   have hes := (isEquivalenceOn_iff.1 h₁).2
-  obtain ⟨m₁, _⟩ := h₁
-  obtain ⟨m₂, _⟩ := h₂
+  obtain ⟨m₁, _⟩ := isEquivalenceOn_iff_exists.1 h₁
+  obtain ⟨m₂, _⟩ := isEquivalenceOn_iff_exists.1 h₂
   have hF : (∀ X, P X → Q (F.obj X)) ↔ ∀ X', P' X' → Q' (F'.obj X') := by
     refine ⟨fun h X' hX' ↦ ?_, fun h X hX ↦
       hQ X hX (Q'.prop_of_iso (e.app ⟨X, hX⟩).symm (h _ (m₁ X hX)))⟩
@@ -75,6 +76,7 @@ theorem isEquivalenceOn_iff_of_square {C D C' D' : Type*} [Category* C] [Categor
         P'.lift (P.ι ⋙ G₁) (fun X ↦ m₁ X.obj X.property) ⋙
           Q'.lift (P'.ι ⋙ F') (fun X ↦ h' X.obj X.property) :=
     (Q'.fullyFaithfulι.whiskeringRight _).preimageIso e
+  rw [isEquivalenceOn_iff_exists, isEquivalenceOn_iff_exists]
   refine ⟨fun ⟨h, _⟩ ↦ ⟨hF.1 h, ?_⟩, fun ⟨h', _⟩ ↦ ⟨hF.2 h', ?_⟩⟩
   · have := Functor.isEquivalence_of_iso (i h (hF.1 h))
     exact Functor.isEquivalence_of_comp_left
@@ -98,6 +100,12 @@ def schemeSpaceFibreProductIso :
     schemeSpace (BigFppfOver.fibreProduct f g) ≅ pullback (schemeSpaceMap f) (schemeSpaceMap g) :=
   (isPullback_schemeSpaceMap_fibreProduct f g).isoPullback
 
+/-- The comparison of the two fibre products is the one given by
+`isPullback_schemeSpaceMap_fibreProduct`. -/
+theorem schemeSpaceFibreProductIso_eq : schemeSpaceFibreProductIso f g =
+    (isPullback_schemeSpaceMap_fibreProduct f g).isoPullback :=
+  rfl
+
 /-- The kernel on `h_{T₁} ×_{h_P} h_{T₂}` corresponding to `K ∈ D(T₁ ×_P T₂)`: the complex `ε^*K` on
 the space represented by `T₁ ×_P T₂`, transported along `schemeSpaceFibreProductIso`. -/
 def schemeKernel (K : DerivedCategory
@@ -105,6 +113,14 @@ def schemeKernel (K : DerivedCategory
     D B S hS (pullback (schemeSpaceMap f) (schemeSpaceMap g)) :=
   (pull (schemeSpaceFibreProductIso f g).inv).obj
     ((schemeAssociated (BigFppfOver.fibreProduct f g)).obj K)
+
+/-- The kernel corresponding to `K` is the pullback of `ε^*K` along the inverse of the
+identification of the two fibre products. -/
+theorem schemeKernel_eq (K : DerivedCategory
+    (pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g)).Modules) :
+    schemeKernel f g K = (pull (schemeSpaceFibreProductIso f g).inv).obj
+      ((schemeAssociated (BigFppfOver.fibreProduct f g)).obj K) :=
+  rfl
 
 /-- **The kernel corresponding to `K` is in `D^b_coh` if and only if `K` is**, for `T₁ ×_P T₂`
 Noetherian and `K ∈ D_qc(T₁ ×_P T₂)`. -/

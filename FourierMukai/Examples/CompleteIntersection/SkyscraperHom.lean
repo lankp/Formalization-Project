@@ -110,7 +110,7 @@ theorem not_isZero_derivedSheafExt (x : Spec (.of k[ε])) (n : ℕ) :
   have h1 := finrank_hom_shift_le_sum _ _ k (dualNumberHom k) hS hS 0
     (topologicalKrullDim_spec_le k) n
   have : Module.Finite k ((Spec (.of k[ε])).residueField x) :=
-    residueField_finite_of_closed_point k (dualNumberHom k) x hx
+    Scheme.finite_residueField_of_isClosed k (dualNumberHom k) x hx
   have h2 : 0 < Module.finrank k ((Spec (.of k[ε])).residueField x) := Module.finrank_pos
   rw [finrank_hom, Finset.sum_range_one, Nat.cast_zero, sub_zero] at h1
   have := ModuleCat.subsingleton_of_isZero

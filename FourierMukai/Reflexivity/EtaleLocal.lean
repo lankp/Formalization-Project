@@ -83,8 +83,9 @@ theorem isBounded_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (h
 theorem IsBoundedPseudoCoherent.pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f) {E : D B S hS X} (h : IsBoundedPseudoCoherent E) :
     IsBoundedPseudoCoherent ((pull f).obj E) :=
-  ⟨isBounded_pull_of_isFlat f hf h.1,
-    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E h.2⟩
+  isBoundedPseudoCoherent_iff.2 ⟨isBounded_pull_of_isFlat f hf h.isBounded,
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E
+      h.isPseudoCoherent⟩
 
 /-- **Lemma 8.3, (4) ⇒ (1)**: for an étale surjective `s : Y ⟶ X`, `E ∈ D_qc(X)`,
 `A ∈ D^+_qc(X)`, and `E`, `R𝓗om(E, A)` bounded pseudo-coherent, if `Ls^*E` is derived
@@ -97,7 +98,7 @@ theorem isDerivedReflexive_of_pull {X Y : AlgebraicSpaces B S hS} (s : Y ⟶ X)
   have := h.isIso_reflexMap
   have hpull := (isIso_pull_map_reflexMap_iff s hs E A).2 inferInstance
   have hDD : Dqc X (sheafHomObj (sheafHomObj E A) A) :=
-    sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.2 hA
+    sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.isPseudoCoherent hA
   exact ⟨AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective s
       (isFlat_of_isEtale B S hS hs)
     hsurj (reflexMap E A) hE hDD hpull, hEb, hDb⟩

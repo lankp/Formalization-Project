@@ -134,6 +134,7 @@ lemma sectionsChartRestrict_sectionsChartPushforwardEquiv (sq : IsPullback j' (S
     (x : (sectionsChart j).obj ((Scheme.Modules.pushforward i).obj N)) :
     sectionsChartRestrict j' j₁' b hb N (sectionsChartPushforwardEquiv sq N x) =
       sectionsChartPushforwardEquiv sq₁ N (sectionsChartRestrict j j₁ a ha _ x) := by
+  rw [sectionsChartRestrict_apply, sectionsChartRestrict_apply]
   refine (ConcreteCategory.congr_hom (N.presheaf.map_comp
     (homOfLE (image_top_eq_of_isPullback i j φ j' sq).le).op _).symm x).trans ?_
   exact ConcreteCategory.congr_hom (N.presheaf.map_comp _

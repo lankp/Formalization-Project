@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
 public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
+public import FourierMukai.WeakApproximability.Characterizations
 public import FourierMukai.WeakApproximability.GluedPreferredClass
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.CategoryTheory.Triangulated.LocallySmallClassicalGenerator
@@ -127,7 +128,9 @@ theorem ge_le_ge_of_le_le {t₁ t₂ : TStructure C} {N k : ℤ}
 /-- `𝒯^-_c` grows along `t₁^{≤ k} ⊆ t₂^{≤ k + N}`. -/
 theorem minusC_le_of_le {t₁ t₂ : TStructure C} (P : ObjectProperty C) {N : ℤ} (hN : 0 ≤ N)
     (h : ∀ k : ℤ, t₁.le k ≤ t₂.le (k + N)) : minusC t₁ P ≤ minusC t₂ P := by
-  intro E hE n hn
+  intro E hE
+  rw [minusC_iff] at hE ⊢
+  intro n hn
   obtain ⟨D, F, f, g, k, hT, hD, hF⟩ := hE (n + N) (by lia)
   have hF' := h (-(n + N)) F hF
   rw [show -(n + N) + N = -n by ring] at hF'
@@ -168,8 +171,9 @@ theorem bounded_eq_of_tStructureEquivalent {t₁ t₂ : TStructure C}
 /-- **`𝒯^b_c` depends only on the equivalence class of the `t`-structure.** -/
 theorem boundedC_eq_of_tStructureEquivalent {t₁ t₂ : TStructure C} (P : ObjectProperty C)
     (h : TStructureEquivalent t₁ t₂) : boundedC t₁ P = boundedC t₂ P := by
-  funext E
-  simp only [boundedC, bounded_eq_of_tStructureEquivalent h, minusC_eq_of_tStructureEquivalent P h]
+  ext E
+  simp only [boundedC_iff, bounded_eq_of_tStructureEquivalent h,
+    minusC_eq_of_tStructureEquivalent P h]
 
 end Single
 
@@ -189,7 +193,7 @@ object of `𝒯^{≤ -1}` by a compact object.  Stacks 09SR is AxiomMath's
 theorem minusC_le_minus (W : WeakApproximationData.{w} C) :
     minusC W.t (fun D ↦ IsCompactObject.{w} D) ≤ W.t.minus := by
   intro Y hY
-  obtain ⟨D, F, f, g, h, hT, hD, hF⟩ := hY 1 one_pos
+  obtain ⟨D, F, f, g, h, hT, hD, hF⟩ := minusC_iff.1 hY 1 one_pos
   have : IsCompactObject.{w} W.G :=
     (CategoricalPreliminaries.isCompactObject_iff_isCompactAb W.G).2 W.G_compact
   have hG := ObjectProperty.triangEnvelope_singleton_eq_isCompactObject_of_locallySmall.{w} W.G
@@ -211,7 +215,7 @@ theorem isCoherent_of_restricts (W : WeakApproximationData.{w} C)
       minusC t₀ (fun D ↦ IsCompactObject.{w} D) ((t₀.truncLE n).obj Y) ∧
         minusC t₀ (fun D ↦ IsCompactObject.{w} D) ((t₀.truncGE n).obj Y)) :
     IsCoherent.{w} C := by
-  refine ⟨⟨W⟩, fun t ht ↦ ?_⟩
+  refine ⟨(isWeaklyApproximable_iff C).2 ⟨W⟩, fun t ht ↦ ?_⟩
   have hequiv : TStructureEquivalent t t₀ := hW ▸ tStructureEquivalent_of_inPreferredClass W ht
   obtain ⟨N₀, hN₀, hle⟩ := exists_le_le_of_tStructureEquivalent hequiv
   have hmC := minusC_eq_of_tStructureEquivalent (fun D ↦ IsCompactObject.{w} D) hequiv

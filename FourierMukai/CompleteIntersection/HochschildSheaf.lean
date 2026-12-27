@@ -59,6 +59,15 @@ section ClosedImmersion
 
 variable {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsLocallyNoetherian Y] [IsClosedImmersion i] (q : ℤ)
 
+/-- The sheaf `hochschildSheaf f` is the pullback along the diagonal of the second `Ext` sheaf of
+its structure sheaf. -/
+theorem hochschildSheaf_eq {X S : Scheme.{u}} (f : X ⟶ S) :
+    hochschildSheaf f = (Scheme.Modules.pullback (Limits.pullback.diagonal f)).obj
+      (Stacks.SheafOfModules.derivedSheafExt (Limits.pullback f f).sheaf
+        (derivedPushforwardStructureSheaf (Limits.pullback.diagonal f))
+        (derivedPushforwardStructureSheaf (Limits.pullback.diagonal f)) 2) :=
+  rfl
+
 /-- For a closed immersion $i \colon Z \to Y$ into a locally Noetherian scheme and every $q$, the
 sheaf $\mathcal{E}xt^q(Ri_*\mathcal{O}_Z, Ri_*\mathcal{O}_Z)$ is coherent
 ([Stacks, Tag 0D0C]). -/
@@ -103,6 +112,7 @@ theorem isCoherent_hochschildSheaf : (hochschildSheaf f).IsCoherent := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have := LocallyOfFiniteType.isLocallyNoetherian (pullback.fst f f ≫ f)
   have := isCoherent_derivedSheafExt_derivedPushforwardStructureSheaf (pullback.diagonal f) 2
+  rw [hochschildSheaf_eq]
   exact isCoherent_pullback _ _
 
 /-- Let $f \colon X \to S$ be separated and locally of finite type with $S$ locally Noetherian, and

@@ -152,4 +152,14 @@ def zeroLocusPoints (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B 
   {p | ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom (schemePointsHomeomorph B S hS U p) ∈
     PrimeSpectrum.zeroLocus (I : Set Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))}
 
+/-- A point of `h_U` is in `|V(I)|` if and only if its image in `Spec R` is in the zero locus of
+`I`. -/
+theorem mem_zeroLocusPoints_iff {U : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    {I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)} {p : points B S hS (yoneda.obj U)} :
+    p ∈ zeroLocusPoints U I ↔
+      ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom (schemePointsHomeomorph B S hS U p) ∈
+        PrimeSpectrum.zeroLocus (I : Set Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :=
+  .rfl
+
 end FourierMukai.AlgebraicSpace.Affine

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Mates.MonoidalPseudofunctor
 public import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 public import FourierMukai.AlgebraicSpace.Defs
@@ -508,6 +510,7 @@ theorem ascent_dbCoh_quasiAffine_core (hS' : IsNoetherianSpace S') (hT : IsNoeth
       (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K hKpc) h1T h2T
   have hasc := ascent_dqc
     f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq
+  rw [IntegralTransform.fibreTransform_eq] at hasc ⊢
   exact ⟨fun h ↦ (hTl.1.out 1 2).1 (hasc.1 ((hbase.1.out 1 2).2 h)),
     fun h ↦ (hTl.2.2.out 1 2).1 (hasc.2 (hbase.2.1 h))⟩
 
@@ -540,8 +543,10 @@ theorem ascent_dbCoh_quasiAffine
     FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t K) := by
   have hc := ascent_dbCoh_quasiAffine_core f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq hKpc h1 h2
   cases equiv
-  · exact hc.1 h
-  · exact hc.2 h
+  · simp only [fFOrEquivOn_false] at h ⊢
+    exact hc.1 h
+  · simp only [fFOrEquivOn_true] at h ⊢
+    exact hc.2 h
 
 end Ascent
 

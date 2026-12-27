@@ -5,9 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Examples.ArithmeticConic.SingularityCategory
 public import FourierMukai.Examples.ArithmeticConic.StructureSheaf
 public import FourierMukai.IntegralTransform.MonoKernel
+public import FourierMukai.Openness.Basic
 public import FourierMukai.SingularityCategory.DiagonalIdealLocus
 public import StacksFrontier.AlgebraicGeometry.Groupoids.FiniteFlatQuotient.FieldObjectDivision
 public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
@@ -100,6 +103,7 @@ theorem isZero_fibreTransform_structureObj_conic (x : Representative (base hR)) 
   constructor
   · have h0 := isZero_transformOver_idealSheaf_pull f' (isProperHom_snd (isProperHom_conic B))
       (BaseChange.isFlatHom_snd _ _ (isFlatHom_conic B)) h (Dqc_structureObj x.space)
+    rw [IntegralTransform.fibreTransform_eq]
     exact h0.of_iso ((transformOverMapIso f' f' e).app _ ≪≫
       (transformOver f' f' (idealSheaf f')).mapIso (pullStructureIso f').symm)
   · have := (pullPushAdj f').isRightAdjoint
@@ -134,7 +138,8 @@ theorem not_fullyFaithfulOn_fibreTransform_conic (x : Representative (base hR))
     (hP : P (structureObj (pullback (conic hR) x.hom))) :
     ¬ FullyFaithfulOn P Q
       (IntegralTransform.fibreTransform (conic hR) (conic hR) x.hom (idealSheaf (conic hR))) := by
-  rintro ⟨h, -, _⟩
+  intro hF
+  obtain ⟨h, -, _⟩ := CategoricalPreliminaries.fullyFaithfulOn_iff_exists.1 hF
   exact not_faithful_fibreTransform_conic B x hP (Functor.Faithful.of_iso (Q.liftCompιIso _
     fun X ↦ h X.obj X.property))
 
@@ -148,9 +153,11 @@ $D^b_{\operatorname{coh}}$, are both empty." -/
 theorem fmLocus_eq_empty_and_FMLocus_eq_empty_conic :
     fmLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = ∅ ∧
       FMLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = ∅ :=
-  ⟨Set.eq_empty_of_forall_notMem fun _ ⟨x, _, h⟩ ↦
+  ⟨Set.eq_empty_of_forall_notMem fun _ hp ↦
+      let ⟨x, _, h⟩ := mem_fmLocus_iff.1 hp
       not_fullyFaithfulOn_fibreTransform_conic B x (Dqc_structureObj _) h,
-    Set.eq_empty_of_forall_notMem fun _ ⟨x, _, h⟩ ↦
+    Set.eq_empty_of_forall_notMem fun _ hp ↦
+      let ⟨x, _, h⟩ := mem_FMLocus_iff.1 hp
       not_fullyFaithfulOn_fibreTransform_conic B x (Dqc_structureObj _) h.fullyFaithfulOn⟩
 
 /-! ### The loci of the singularity categories -/

@@ -158,7 +158,7 @@ theorem isRelPerfOverFst_baseChangeKernel_of_cover (hsfl : IsFlatHom s)
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hK)
       ?_
   exact isRelativelyPerfect_of_iso
-    (eqToIso (by rw [hq₁]; rfl) ≪≫ (pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
+    (eqToIso (by rw [hq₁]) ≪≫ (pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
 
 /-- **Relative perfectness over `Y₂ ×_{S'} T` of the base-changed kernel is local on `T` for the
 flat topology**; as `isRelPerfOverFst_baseChangeKernel_of_cover`, for the faces of the cubes over
@@ -189,7 +189,7 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_cover (hsfl : IsFlatHom s)
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hK)
       ?_
   exact isRelativelyPerfect_of_iso
-    (eqToIso (by rw [hq₁]; rfl) ≪≫ (pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
+    (eqToIso (by rw [hq₁]) ≪≫ (pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
 
 end Cover
 

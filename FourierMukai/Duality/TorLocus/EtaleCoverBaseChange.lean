@@ -85,8 +85,8 @@ theorem prop_of_forall_pushQc_of_isEtale {T Z : AlgebraicSpaces B S hS} {θ : T 
   have : (P.inverseImage DQ).IsStableUnderRetracts := ⟨fun r h ↦ P.prop_of_retract (r.map DQ) h⟩
   exact P.prop_of_iso ((asIso adj.unit).app E).symm
     (prop_of_pushMem_of_isEtale (P := P.inverseImage DQ) (w := θ)
-      (fun M hM ↦ P.prop_of_iso ((asIso adj.unit).app ((pushQc θ hθq.qc hθq.qs).obj ⟨M, hM⟩))
-        (h ⟨M, hM⟩))
+      ((pushMem_iff _).2 fun M hM ↦
+        P.prop_of_iso ((asIso adj.unit).app ((pushQc θ hθq.qc hθq.qs).obj ⟨M, hM⟩)) (h ⟨M, hM⟩))
       hθq.tgtQs hθq.srcQs hZqc hθq.srcQc hθ hθs E.obj E.property)
 
 /-- `E ⊗^L - : D_qc(X) ⥤ D_qc(X)` respects coproducts. -/

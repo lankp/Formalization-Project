@@ -64,6 +64,12 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 /-- Objects `X` for which every morphism `X ⟶ Y` is zero. -/
 def homZeroLeft (Y : C) : ObjectProperty C := fun X ↦ ∀ f : X ⟶ Y, f = 0
 
+omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- `X` is in `homZeroLeft Y` if and only if every morphism `X ⟶ Y` is zero. -/
+theorem homZeroLeft_iff {X Y : C} : homZeroLeft Y X ↔ ∀ f : X ⟶ Y, f = 0 :=
+  .rfl
+
 instance homZeroLeft_isClosedUnderIsomorphisms (Y : C) :
     (homZeroLeft Y).IsClosedUnderIsomorphisms where
   of_iso e h := by

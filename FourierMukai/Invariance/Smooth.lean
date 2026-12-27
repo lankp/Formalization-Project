@@ -6,7 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Smooth
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.DescentAscent
 public import FourierMukai.Equivalence.Induced
 public import FourierMukai.Invariance.FourierMukaiKernel
@@ -59,7 +61,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 theorem le_of_isEquivalenceOn {C D : Type*} [Category* C] [Category* D] {P P' : ObjectProperty C}
     {Q Q' : ObjectProperty D} [Q'.IsClosedUnderIsomorphisms] {F : C ⥤ D}
     (hF : IsEquivalenceOn P Q F) (hF' : ∀ X, P' X → Q' (F.obj X)) (h : P ≤ P') : Q ≤ Q' := by
-  obtain ⟨hPQ, _⟩ := hF
+  obtain ⟨hPQ, _⟩ := isEquivalenceOn_iff_exists.1 hF
   intro A hA
   obtain ⟨X, ⟨e⟩⟩ := (inferInstance :
     (Q.lift (P.ι ⋙ F) fun X ↦ hPQ X.obj X.property).EssSurj).mem_essImage ⟨A, hA⟩
@@ -86,9 +88,9 @@ theorem isRelPerfOver_and_dbCoh_baseChangeKernel
   obtain ⟨hc₁, hc₂⟩ :=
     BaseChange.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace
       f₁ f₂ t hS' hT hf₁ hf₂
-  have hT₁ := hc₁ hfl₂ E hE.1.2 h₁
-  exact ⟨⟨hT₁, hc₂ hfl₁ E hE.1.2 h₂⟩, RelativelyPerfect.dbqc_of_isRelativelyPerfect _ hT₁,
-    isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ t) E hE.2⟩
+  have hT₁ := hc₁ hfl₂ E hE.dqc h₁
+  exact ⟨⟨hT₁, hc₂ hfl₁ E hE.dqc h₂⟩, RelativelyPerfect.dbqc_of_isRelativelyPerfect _ hT₁,
+    isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ t) E hE.isPseudoCoherent⟩
 
 /-- In the situation of `isRelPerfOver_and_dbCoh_baseChangeKernel`, if `t : T ⟶ S'` is quasi-affine,
 then the transform of the derived pullback of `E` restricts to equivalences on `D_qc`, on `Dᵇ_coh`
@@ -102,9 +104,11 @@ theorem isEquivalenceOn_fibreTransform
       IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t E) ∧
         IsEquivalenceOn (Perf _) (Perf _) (IntegralTransform.fibreTransform f₁ f₂ t E) := by
   obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hE h
-  have hbT := ((Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁ hf₂
-    hfl₂ E hE.1.2 hE.2 h₁ h₂ true).out 1 2).1 h
-  replace hbT := hbT T t hT ht
+  have hbT := Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁ hf₂
+    hfl₂ E hE.dqc hE.isPseudoCoherent h₁ h₂ true
+  simp only [fFOrEquivOn_true] at hbT
+  have hb := (hbT.out 1 2).1 h
+  replace hbT := hb T t hT ht
   obtain ⟨⟨hT₁, hT₂⟩, hET⟩ :=
     isRelPerfOver_and_dbCoh_baseChangeKernel hS' hf₁ hfl₁ hf₂ hfl₂ hE h hT t
   have hp₁ : IsProperHom (pullback.snd f₁ t) := BaseChange.isProperHom_snd hf₁
@@ -112,6 +116,8 @@ theorem isEquivalenceOn_fibreTransform
   have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf _ _ hT
     (BaseChange.isNoetherianSpace_of_isProperHom _ hT hp₁)
     (BaseChange.isNoetherianSpace_of_isProperHom _ hT hp₂) hp₁ hp₂ _ hET hT₁ hT₂ true
+  simp only [fFOrEquivOn_true] at htfae
+  rw [IntegralTransform.fibreTransform_eq] at hbT ⊢
   exact ⟨(htfae.out 1 2).2 hbT, hbT, (htfae.out 2 3).1 hbT⟩
 
 /-- In the situation of `isEquivalenceOn_fibreTransform`, if `Y₁ ×_{S'} T` is regular, then so is
@@ -131,7 +137,7 @@ theorem isRegularSpace_pullback_of_isRegularSpace_pullback
   exact Perfectness.isRegularSpace_of_dbCoh_le_perf
     (BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₂ t) hT
       (BaseChange.isProperHom_snd hf₂))
-    (le_of_isEquivalenceOn hb hperf.1 h₁.ge)
+    (le_of_isEquivalenceOn hb hperf.prop_obj h₁.ge)
 
 /-- One direction of `isSmoothHom_iff_of_isFourierMukaiKernel`: if `f₁` is smooth, then `f₂` is
 smooth. -/

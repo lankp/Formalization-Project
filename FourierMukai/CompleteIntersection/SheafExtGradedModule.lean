@@ -61,8 +61,9 @@ theorem affineChart_eq_fromSpec {U : X.Opens} (hU : IsAffineOpen U) :
 
 /-- The charts of affine open subsets $U' \subseteq U$ are compatible. -/
 theorem specMap_restrictionHom_comp {U U' : X.Opens} (hU : IsAffineOpen U) (hU' : IsAffineOpen U')
-    (h : U' ≤ U) : Spec.map (restrictionHom h) ≫ affineChart hU = affineChart hU' :=
-  hU.map_fromSpec hU' (homOfLE h).op
+    (h : U' ≤ U) : Spec.map (restrictionHom h) ≫ affineChart hU = affineChart hU' := by
+  rw [affineChart_eq_fromSpec, affineChart_eq_fromSpec]
+  exact hU.map_fromSpec hU' (homOfLE h).op
 
 /-- The chart of an affine open subset is a morphism over $\operatorname{Spec}(k)$. -/
 theorem affineChart_comp {U : X.Opens} (hU : IsAffineOpen U) :
@@ -100,7 +101,7 @@ theorem sectionsChartRestrict_sectionsAffineEquiv {U U' : X.Opens} (hU : IsAffin
         (specMap_restrictionHom_comp hU hU' h) N (sectionsAffineEquiv hU N x) =
       sectionsAffineEquiv hU' N (N.presheaf.map (homOfLE h).op x) := by
   rw [sectionsAffineEquiv_apply, sectionsAffineEquiv_apply]
-  exact presheaf_map_map N _ _ _ _ x
+  exact (sectionsChartRestrict_apply _ _ _ _ N _).trans (presheaf_map_map N _ _ _ _ x)
 
 variable [IsNoetherianRing k] [LocallyOfFiniteType f] [IsSeparated f]
   (E F : DerivedCategory X.Modules)

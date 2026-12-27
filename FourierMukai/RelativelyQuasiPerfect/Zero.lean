@@ -91,7 +91,7 @@ theorem isZero_iff_isZero_push_tensorObj {Y X : AlgebraicSpaces B
   have hP' : Perf Y (qcObj P) := hP.perf hf.srcQc hf.srcQs
   have hPd := isCompactGeneratorQc_dual hf.srcQc hf.srcQs hP
     (qcohDerived_of_isPerfect_derivedCategoryB Y _ (perf_dual hP'))
-  exact hPd.2 E hE fun n g ↦
+  exact hPd.isZero E hE fun n g ↦
     (homPushTensorEquiv f hP' E n).symm.injective (h.eq_of_tgt _ _)
 
 end FourierMukai.RelativelyQuasiPerfect

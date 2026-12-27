@@ -178,6 +178,13 @@ def shiftAdjunction (n n' : ℤ) (h : n + n' = 0) : shiftFunctor C n ⊣ shiftFu
   (shiftEquiv' C n n' h).toAdjunction
 
 omit [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] in
+/-- The adjunction between the shifts by `n` and `n'` is that of Mathlib's equivalence
+`shiftEquiv'`. -/
+theorem shiftAdjunction_eq (n n' : ℤ) (h : n + n' = 0) :
+    shiftAdjunction C n n' h = (shiftEquiv' C n n' h).toAdjunction :=
+  rfl
+
+omit [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] in
 /-- The counit of the adjunction between the shifts by `n` and `n'` is the isomorphism
 `X⟦n'⟧⟦n⟧ ≅ X`. -/
 theorem shiftAdjunction_counit_app (n n' : ℤ) (h : n + n' = 0) (X : C) :

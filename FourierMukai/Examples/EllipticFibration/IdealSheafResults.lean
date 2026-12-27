@@ -75,9 +75,9 @@ theorem isRelativelyPerfect_fst_snd_idealSheaf {X Y : AlgebraicSpaces B S hS} (f
     RelativelyPerfect.IsRelativelyPerfect (pullback.fst f f) (idealSheaf f) ∧
       RelativelyPerfect.IsRelativelyPerfect (pullback.snd f f) (idealSheaf f) := by
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
-  have h := isRelativelyPerfect_fst_snd_diagCone f hf hfl
-  exact ⟨RelativelyPerfect.isRelativelyPerfect_of_iso e (isRelativelyPerfect_shift _ h.1 (-1)),
-    RelativelyPerfect.isRelativelyPerfect_of_iso e (isRelativelyPerfect_shift _ h.2 (-1))⟩
+  have h := isRelativelyPerfect_fst_snd_diagIdeal f hf hfl
+  exact ⟨RelativelyPerfect.isRelativelyPerfect_of_iso e h.1,
+    RelativelyPerfect.isRelativelyPerfect_of_iso e h.2⟩
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`) for the ideal sheaf: for
 `f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}` with

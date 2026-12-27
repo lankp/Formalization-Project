@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Dimension.Charts
+public import FourierMukai.AlgebraicSpace.Points.Basic
 public import FourierMukai.Duality.DualizingSupport
 public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.NormalizedOverField
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.EtaleChartsAtPoints
@@ -213,6 +214,7 @@ theorem exists_localRingDepth_eq_and_supAt_upperShriek_eq (hf : IsProperHom f)
   have hω :=
     ((upperShriek c hk'.1 hk'.2.1).obj
       (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).property
+  rw [supAt_eq_sSup]
   refine Eq.trans (congrArg sSup (Set.ext fun i ↦ ?_)) h.csSup_eq
   exact (mem_cohomologyDegrees_iff ha hu hω i).trans (isZero_cohomologyStalk_iff_of_iso e
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS a _ hω)

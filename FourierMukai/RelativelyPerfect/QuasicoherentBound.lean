@@ -111,7 +111,8 @@ theorem isRelativelyPerfect_iff_exists_bounds (f : Y ⟶ X) {E : D B S hS Y} (hE
   have : ((tensor Y).obj E).IsTriangulated :=
     (smallEtaleDerivedTensorProduct B S hS Y).exact_right E
   have : (pull f).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS f
-  exact (and_iff_right hE).trans (DerivedCategory.forall_derivedCategoryBBounded_map_obj_iff
+  exact isRelativelyPerfect_iff.trans <| (and_iff_right hE).trans
+    (DerivedCategory.forall_derivedCategoryBBounded_map_obj_iff
     (pull f ⋙ (tensor Y).obj E) (isWeakSerre_isQuasicoherentOnSite X)
     (isWeakSerre_isQuasicoherentOnSite Y)
     (isClosedUnderColimitsOfShape_quasicoherentSheaves_of_essentiallySmall B S hS X.1 X.2 _)

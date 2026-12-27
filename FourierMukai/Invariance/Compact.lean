@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.Induced
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 
@@ -121,7 +122,7 @@ theorem isEquivalence_of_isEquivalenceOn_perf_of_adjunction
   have hFc : ∀ A : (Dqc Y₁).FullSubcategory, IsCompactAb.{u} A →
       IsCompactAb.{u} (Φ.obj A) := fun A hA ↦
     (isCompactAb_iff_perf hY₂qc hY₂qs _).2
-      (h.fullyFaithfulOn.choose A
+      ((CategoricalPreliminaries.fullyFaithfulOn_iff_exists.1 h.fullyFaithfulOn).choose A
         ((isCompactAb_iff_perf hY₁qc hY₁qs A).1 hA))
   have h' : IsEquivalenceOn (compactObjectProperty.{u} (Dqc Y₁).FullSubcategory)
       (compactObjectProperty.{u} (Dqc Y₂).FullSubcategory) Φ := by

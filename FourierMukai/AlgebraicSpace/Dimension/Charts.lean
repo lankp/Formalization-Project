@@ -76,6 +76,12 @@ attribute [local instance] pointTopology
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ X.1}
 
+/-- `X` is equidimensional if and only if its dimension at every point is the dimension of `X`. -/
+theorem isEquidimensional_iff {X : AlgebraicSpaces B S hS} :
+    IsEquidimensional X ↔ ∀ x : points B S hS X.1,
+      dimensionAtPoint B S hS X.1 X.2 x = dimension B S hS X.1 X.2 :=
+  Iff.rfl
+
 /-! ### Closed points -/
 
 section ClosedPoints

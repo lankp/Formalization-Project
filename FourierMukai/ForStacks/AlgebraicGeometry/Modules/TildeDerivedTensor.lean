@@ -137,8 +137,9 @@ def specDerivedTildeSingleIso (n : ℤ) :
   (specTilde A).mapDerivedCategorySingleFunctor n
 
 /-- The derived tensor product of modules on `Spec A` (AxiomMath,
-`Stacks.Cohomology.TorAmplitude.derTensor`, Stacks 06YU). -/
-def specDerivedTensor : DerivedCategory (SpecModules A) ⥤ DerivedCategory (SpecModules A) ⥤
+`Stacks.Cohomology.TorAmplitude.derTensor`, Stacks 06YU). An abbreviation, so that AxiomMath's
+results on it apply. -/
+abbrev specDerivedTensor : DerivedCategory (SpecModules A) ⥤ DerivedCategory (SpecModules A) ⥤
     DerivedCategory (SpecModules A) :=
   (Stacks.Cohomology.TorAmplitude.derTensor (Spec A).toRingedSpace).tensor
 

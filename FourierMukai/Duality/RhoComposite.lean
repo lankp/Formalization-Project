@@ -190,10 +190,12 @@ private theorem isProper_comp_j_and_comp_j_comp_p (hgf : IsProper B S hS (f ≫ 
     IsProper B S hS (D.c₁.j ≫ D.c₃.j).hom ∧
       IsProper B S hS ((D.c₁.j ≫ D.c₃.j) ≫ D.c₃.p).hom := by
   have hmfac : (D.c₁.j ≫ D.c₃.j) ≫ (D.c₃.p ≫ D.c₂.p) = f ≫ g := D.comp.fac
+  have hp := D.comp.isProper_p
+  rw [RhoData.comp_p] at hp
   constructor
   · exact AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS Z.2 D.c₃.space.2 X.2
       (D.c₁.j ≫ D.c₃.j).hom (D.c₃.p ≫ D.c₂.p).hom
-      (by rw [← ObjectProperty.FullSubcategory.comp_hom, hmfac]; exact hgf) D.comp.isProper_p.1
+      (by rw [← ObjectProperty.FullSubcategory.comp_hom, hmfac]; exact hgf) hp.1
   · exact AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS Z.2 D.c₂.space.2 X.2
       ((D.c₁.j ≫ D.c₃.j) ≫ D.c₃.p).hom D.c₂.p.hom
       (by rw [← ObjectProperty.FullSubcategory.comp_hom, Category.assoc, hmfac]; exact hgf)
@@ -214,7 +216,8 @@ private theorem isZero_pull_pull_upperTimes_of_isProper_comp
     simp only [Category.assoc, pullback.lift_fst]
   have hhfac : ((D.c₁.j ≫ D.i) ≫ pullback.fst D.c₃.p D.c₂.j) ≫ D.c₃.p = f ≫ D.c₂.j := by
     rw [hkm, Category.assoc, D.c₃.fac, ← Category.assoc, D.c₁.fac]
-  have hmo : IsOpenImmersion B S hS (D.c₁.j ≫ D.c₃.j).hom := D.comp.isOpenImmersion_j
+  have hmo := D.comp.isOpenImmersion_j
+  rw [RhoData.comp_j] at hmo
   obtain ⟨hmp, hhp⟩ := isProper_comp_j_and_comp_j_comp_p D hgf
   rw [← hkm] at hmo hmp hhp
   refine isZero_pull_pull_upperTimes_of_range_subset _ _ _ hp₃
@@ -257,11 +260,7 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
       hYN.1 hYN.2.1 hj₂f _ hk hkqc _ fun C hC _ ↦
         isZero_pull_pull_upperTimes_of_isProper_comp D hXN hYN hgf hp₃ C hC
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso D.c₁.j D.i) _).2 hγ
-  simp only [rho, rhoOfIso]
-  refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' ?_ (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)))
-  exact hγ'
+  exact isIso_rho_app D hXN hYN hp₂ hp₃ hj₂f E hγ'
 
 end Rho
 

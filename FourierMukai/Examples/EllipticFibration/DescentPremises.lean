@@ -69,11 +69,22 @@ are stable under shifts (Stacks 06UQ). -/
 theorem isRelativelyPerfect_shift {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS Y}
     (hE : RelativelyPerfect.IsRelativelyPerfect f E) (n : ℤ) : RelativelyPerfect.IsRelativelyPerfect
       f (E⟦n⟧) := by
-  refine ⟨(Dqc Y).le_shift n _ hE.1, fun A hA ↦ ?_⟩
+  refine RelativelyPerfect.isRelativelyPerfect_iff.2 ⟨(Dqc Y).le_shift n _ hE.dqc,
+    fun A hA ↦ ?_⟩
   let := (smallEtaleDerivedTensorProduct B S hS Y).commShift_left ((pull f).obj A)
   exact Perfectness.dbqc_of_iso
     ((((tensor Y).flip.obj ((pull f).obj A)).commShiftIso n).app E).symm
-    (BaseChange.dbqc_shift (hE.2 A hA) n)
+    (BaseChange.dbqc_shift (hE.dbqc_tensorObj_pull hA) n)
+
+/-- The object `𝓘_{Δ_f}` is relatively perfect over each factor of `Y ×_X Y`, for `f` proper and
+flat. -/
+theorem isRelativelyPerfect_fst_snd_diagIdeal {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsProperHom f) (hfl : IsFlatHom f) :
+    RelativelyPerfect.IsRelativelyPerfect (pullback.fst f f) (diagIdeal f) ∧
+      RelativelyPerfect.IsRelativelyPerfect (pullback.snd f f) (diagIdeal f) := by
+  rw [diagIdeal_eq]
+  have h := isRelativelyPerfect_fst_snd_diagCone f hf hfl
+  exact ⟨isRelativelyPerfect_shift _ h.1 (-1), isRelativelyPerfect_shift _ h.2 (-1)⟩
 
 /-- **The hypotheses of Theorem 10.13 for `𝓘_{Δ_f}`** (GL26, proof of Theorem 1.7,
 `thm:elliptic_fibration_autoequivalence`): for an elliptic `X`-fibration `f : Y ⟶ X`, the data
@@ -88,8 +99,9 @@ theorem IsEllipticFibration.descentAscent_hypotheses_diagIdeal
   have hfl : IsFlatHom f :=
     (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y ↦ (hf.isGorenstein y).1
   have hK := dbCoh_diagIdeal f hf.isNoetherian_base hf.isProper
-  have h11 := isRelativelyPerfect_fst_snd_diagCone f hf.isProper hfl
-  exact ⟨hf.isNoetherian_base, hf.isProper, hfl, ((Perfectness.dbqc_iff _).1 hK.1).2, hK.2,
-    isRelativelyPerfect_shift _ h11.1 (-1), isRelativelyPerfect_shift _ h11.2 (-1)⟩
+  have h11 := isRelativelyPerfect_fst_snd_diagIdeal f hf.isProper hfl
+  exact ⟨hf.isNoetherian_base, hf.isProper, hfl, ((Perfectness.dbqc_iff _).1 hK.dbqc).2,
+    hK.isPseudoCoherent,
+    h11.1, h11.2⟩
 
 end FourierMukai.Examples.Elliptic

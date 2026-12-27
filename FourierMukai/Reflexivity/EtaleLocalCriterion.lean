@@ -201,7 +201,7 @@ theorem isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove
     (hA : DbCoh X A)
     (hb : DerivedCategoryB.IsBoundedAbove (sheafHomObj E A)) :
     IsBoundedPseudoCoherent (sheafHomObj E A) := by
-  obtain ⟨d, hd⟩ := hE.1.1.2
+  obtain ⟨d, hd⟩ := hE.dbqc.1.2
   obtain ⟨b, hb'⟩ := hA.1.1.1
   have hEd : E.IsLE d := (DerivedCategory.isLE_iff E d).2 hd
   have hAb : A.IsGE b := (DerivedCategory.isGE_iff A b).2 hb'
@@ -214,8 +214,9 @@ theorem isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove
       (smallEtaleDerivedSheafHomIsoSmall B S hS X E A).symm (b - d)
       (@RingedSite.isGE_derivedSheafHomSmall (smallEtaleRingedSite B S hS X.1 X.2) _ _ _ _ _ _
         E A d b hEd hAb)
-  exact ⟨⟨⟨b - d, fun n hn ↦ DerivedCategory.isZero_of_isGE _ (b - d) n hn⟩, hb⟩,
-    isPseudoCoherent_smallEtaleDerivedSheafHom X hX E A hE.2 b hAb hAc hb⟩
+  exact isBoundedPseudoCoherent_iff.2
+    ⟨⟨⟨b - d, fun n hn ↦ DerivedCategory.isZero_of_isGE _ (b - d) n hn⟩, hb⟩,
+    isPseudoCoherent_smallEtaleDerivedSheafHom X hX E A hE.isPseudoCoherent b hAb hAc hb⟩
 
 /-- If the biduality morphism `δ_F` is invertible, so is `δ_{F^†}`, `F^† = R𝓗om(F, A)`: the triangle
 identity at `F`. -/
@@ -256,18 +257,18 @@ theorem isDerivedReflexive_yonedaSpace_iff
     {E A : D B S hS (AlgebraicGeometry.yonedaSpace B S hS U)} (hE : DbCoh _ E) (hA : DbCoh _ A) :
     IsDerivedReflexive E A ↔ DerivedCategoryB.IsBoundedAbove (sheafHomObj E A) ∧
       Nonempty (E ≅ sheafHomObj (sheafHomObj E A) A) := by
-  refine ⟨fun h ↦ ⟨h.boundedPseudoCoherent_sheafHom.1.2, h.nonempty_iso⟩, fun ⟨hb, hα⟩ ↦ ?_⟩
-  have hEb : IsBoundedPseudoCoherent E := ⟨hE.1.1, hE.2⟩
+  refine ⟨fun h ↦ ⟨h.boundedPseudoCoherent_sheafHom.isBounded.2, h.nonempty_iso⟩, fun ⟨hb, hα⟩ ↦ ?_⟩
+  have hEb : IsBoundedPseudoCoherent E := isBoundedPseudoCoherent_iff.2
+    ⟨hE.dbqc.1, hE.isPseudoCoherent⟩
   have hDb := isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove hU hE hA hb
   obtain ⟨α⟩ := hα
   -- `F = R𝓗om(E, A)` has quasi-coherent cohomology sheaves of finite type
   have hFqc : AlgebraicSpace.Dqc _ (sheafHomObj E A) :=
-    sheafHomObj_mem_Dqc_of_isPseudoCoherent hEb.2
-      ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩
+    sheafHomObj_mem_Dqc_of_isPseudoCoherent hEb.isPseudoCoherent ⟨hA.dbqc.1.1, hA.dqc⟩
   have hcoh :=
     ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS _
       (AlgebraicGeometry.yonedaSpace B S hS U).2 B.contains_terminal hU (sheafHomObj E A) hFqc).1
-        hDb.2).2
+        hDb.isPseudoCoherent).2
   have hP : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor _ n).obj (sheafHomObj E A)).IsQuasicoherentOnSite ∧
         SheafOfModules.IsFiniteTypeOnSite
@@ -310,14 +311,16 @@ theorem isDerivedReflexive_pull_of_nonempty_iso_bidual
   obtain ⟨α⟩ := hα
   have hfl : AlgebraicSpace.IsFlatHom s := isFlat_of_isEtale B S hS hs
   have hpull {F : D B S hS X} (hF : DbCoh X F) : DbCoh _ ((pull s).obj F) :=
-    ⟨⟨isBounded_pull_of_isFlat s hfl hF.1.1,
-      derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s F fun n ↦ hF.1.2 n⟩,
-      AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback s F hF.2⟩
+    dbCoh_iff.2 ⟨⟨isBounded_pull_of_isFlat s hfl hF.dbqc.1,
+      derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s F hF.dqc⟩,
+      AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback s F
+        hF.isPseudoCoherent⟩
   have (F G : D B S hS X) : IsIso (sheafHomPullbackMap s F G) :=
     Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale s hs _ _
   refine (isDerivedReflexive_yonedaSpace_iff (isNoetherianSpace_of_isEtale hX s hs hqc hqs)
     (hpull hE) (hpull hA)).2
-      ⟨((hDb.pull s hfl).of_iso (asIso (sheafHomPullbackMap s E A))).1.2, ⟨?_⟩⟩
+      ⟨((hDb.pull s hfl).of_iso (asIso (sheafHomPullbackMap s E A))).isBounded.2,
+        ⟨?_⟩⟩
   exact (pull s).mapIso α ≪≫ asIso (sheafHomPullbackMap s (sheafHomObj E A) A) ≪≫
     (((AlgebraicSpace.sheafHom _).mapIso (asIso (sheafHomPullbackMap s E A)).op).app
       ((pull s).obj A)).symm
@@ -354,11 +357,12 @@ theorem isDerivedReflexive_of_nonempty_iso_bidual
       AlgebraicSpace.isClosedUnderIsomorphisms_dqc X
     obtain ⟨α⟩ := hα
     exact (AlgebraicSpace.Dqc X).prop_of_iso α.symm
-      (sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.2 ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩)
+      (sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.isPseudoCoherent
+        ⟨hA.dbqc.1.1, hA.dqc⟩)
   obtain ⟨U, s, hs, hsurj, hqc, hqs⟩ := exists_qcqs_etale_chart hX
-  exact isDerivedReflexive_of_pull s hs hsurj hEqc ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩ hEb hDb
-    (isDerivedReflexive_pull_of_nonempty_iso_bidual hX ⟨⟨hEb.1, fun n ↦ hEqc n⟩, hEb.2⟩ hA hDb
-      hα s hs hqc hqs)
+  exact isDerivedReflexive_of_pull s hs hsurj hEqc ⟨hA.dbqc.1.1, hA.dqc⟩ hEb hDb
+    (isDerivedReflexive_pull_of_nonempty_iso_bidual hX
+      ⟨⟨hEb.isBounded, fun n ↦ hEqc n⟩, hEb.isPseudoCoherent⟩ hA hDb hα s hs hqc hqs)
 
 /-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), all four conditions: for `X` Noetherian and
 `E, A ∈ D^b_coh(X)` with `E`, `R𝓗om(E, A)` bounded pseudo-coherent, the following are equivalent:
@@ -397,7 +401,7 @@ theorem tfae_isDerivedReflexive_nonempty_iso_pull
     exact ⟨U, s, hs, hsurj, h U s hs hqc hqs⟩
   tfae_have 4 → 1 := fun ⟨U, s, hs, hsurj, h⟩ ↦
     isDerivedReflexive_of_pull s hs hsurj
-      (fun n ↦ hE.1.2 n) ⟨hA.1.1.1, fun n ↦ hA.1.2 n⟩ hEb hDb h
+      hE.dqc ⟨hA.dbqc.1.1, hA.dqc⟩ hEb hDb h
   tfae_finish
 
 /-- **Lemma 8.3, last claim** (`lem:derived_reflexive_by_covers`): for `X` Noetherian,
@@ -421,6 +425,8 @@ theorem isDerivedReflexive_iff_of_iso
     exact isDerivedReflexive_of_nonempty_iso_bidual B S hS X hX E A' hA' h.boundedPseudoCoherent
       (h.boundedPseudoCoherent_sheafHom.of_iso (((AlgebraicSpace.sheafHom X).obj (op E)).mapIso α))
       ⟨ε ≪≫ doubleDualIsoOfIso E α⟩
-  exact ⟨key ⟨Perfectness.dbqc_of_iso α hA.1, isPseudoCoherent_of_iso α hA.2⟩ α, key hA α.symm⟩
+  have hA' : DbCoh X A' := dbCoh_iff.2
+    ⟨Perfectness.dbqc_of_iso α hA.dbqc, isPseudoCoherent_of_iso α hA.isPseudoCoherent⟩
+  exact ⟨key hA' α, key hA α.symm⟩
 
 end FourierMukai.Reflexivity

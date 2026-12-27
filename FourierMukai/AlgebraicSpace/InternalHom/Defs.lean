@@ -114,6 +114,7 @@ def braidQc (M : (Dqc X).FullSubcategory) : tensorQc M ≅ tensorQcRight M :=
   NatIso.ofComponents (fun P ↦ ObjectProperty.isoMk _ (((tensorBraiding X).app M.obj).app P.obj))
     (fun p ↦ ObjectProperty.hom_ext _ (((tensorBraiding X).app M.obj).hom.naturality p.hom))
 
+
 end TensorRight
 
 /-- **The internal Hom of `D_qc(X)`** (GL26 `sec:prelim_stacks_internal_homs`, bold `𝐑𝓗om`), in

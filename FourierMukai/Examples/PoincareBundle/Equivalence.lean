@@ -104,7 +104,8 @@ theorem isEllipticFibration_of_isAbelianVariety :
   have : IsProper ((BigFppfOver.toScheme B S hS).map (overHom hS hk σ A)) :=
     inferInstanceAs (IsProper A.hom)
   isEllipticFibration_schemeSpaceMap (overHom hS hk σ A)
-    ⟨inferInstanceAs (GeometricallyIntegral A.hom), hA, genus_eq_one_of_isAbelianVariety A hA⟩
+    (isGenusOneCurve_iff.2 ⟨inferInstanceAs (GeometricallyIntegral A.hom), hA,
+      genus_eq_one_of_isAbelianVariety A hA⟩)
 
 /-- The ideal sheaf of the diagonal of the scheme `A ×_k A` gives the ideal sheaf of the diagonal of
 the algebraic space `A` over `Spec k`. -/
@@ -145,6 +146,7 @@ theorem nonempty_poincareKernel_iso [IsAlgClosed k] :
   obtain ⟨d⟩ := nonempty_squareModule_diagIdeal_iso hS hk σ A
   let r := t' ≪≫ ((tensor _).mapIso d).app _ ≪≫ ((tensor _).obj _).mapIso p ≪≫
     ((tensorBraiding _).app _).app _
+  rw [poincareKernel_eq]
   exact ⟨squareModuleMapIso hS hk σ A e ≪≫ t ≪≫ ((tensor _).mapIso r).app _ ≪≫
     ((tensor _).obj _).mapIso q⟩
 
@@ -154,7 +156,7 @@ theorem dqc_idealSheaf_overHom :
     Dqc _ (idealSheaf (schemeSpaceMap (overHom hS hk σ A))) :=
   have hf := isEllipticFibration_of_isAbelianVariety hS hk σ A hA
   Dqc_of_iso (nonempty_diagIdeal_iso _ hf.isProper).some
-    (dbCoh_diagIdeal _ hf.isNoetherian_base hf.isProper).1.2
+    (dbCoh_diagIdeal _ hf.isNoetherian_base hf.isProper).dqc
 
 include hA in
 /-- The Poincaré kernel has quasi-coherent cohomology. -/

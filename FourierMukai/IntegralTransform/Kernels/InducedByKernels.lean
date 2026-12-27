@@ -119,6 +119,7 @@ theorem commShift_diagSumAdjunction [NatTrans.CommShift ζ ℤ] :
     (commShift_diagSumBaseAdjunction hf).commShift_unit
   have h₂ : NatTrans.CommShift ((diagSumBaseAdjunction hf).unit ≫
       Functor.whiskerLeft _ (diagSumAut hf ζ).hom) ℤ := inferInstance
+  rw [diagSumAdjunction_eq_twist]
   exact Adjunction.CommShift.mk' _ _ h₂
 
 variable (ζ) in
@@ -126,16 +127,16 @@ variable (ζ) in
 `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`, twisted by the automorphism `diagSumAut`. -/
 theorem diagSumAdjunction_unit_eq : (diagSumAdjunction hf ζ).unit =
     (diagSumBaseAdjunction hf).unit ≫
-      Functor.whiskerLeft _ (diagSumAut hf ζ).hom :=
-  rfl
+      Functor.whiskerLeft _ (diagSumAut hf ζ).hom := by
+  rw [diagSumAdjunction_eq_twist, CategoricalPreliminaries.Adjunction.twist_unit]
 
 variable (ζ) in
 /-- The counit of the adjunction defined by `ζ` is the counit of the direct sum of the adjunctions
 `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`, twisted by the inverse of the automorphism `diagSumAut`. -/
 theorem diagSumAdjunction_counit_eq : (diagSumAdjunction hf ζ).counit =
     Functor.whiskerRight (diagSumAut hf ζ).inv _ ≫
-      (diagSumBaseAdjunction hf).counit :=
-  rfl
+      (diagSumBaseAdjunction hf).counit := by
+  rw [diagSumAdjunction_eq_twist, CategoricalPreliminaries.Adjunction.twist_counit]
 
 private theorem comp_hom_eq {N N' : D B S hS (Limits.pullback f f)}
     {hN : preservesDbCoh f f N} {hN' : preservesDbCoh f f N'} {w : N ⟶ N'}

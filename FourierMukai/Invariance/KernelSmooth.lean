@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.IntegralTransform.Characterizations
 public import FourierMukai.Invariance.PerfectKernel
 public import FourierMukai.Perfectness.Fibres
 public import StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
@@ -59,7 +60,9 @@ theorem exists_isAlgClosed_representative
   let x := Openness.residueRepresentative hX p
   have hx := Openness.residueRepresentative_represents hX p
   let K := AlgebraicClosure x.carrier
-  have hK : B.Contains (Spec (.of K)) := B.contains_spec_algebraicClosure x.contained
+  have hK : B.Contains (Spec (.of K)) := by
+    apply B.contains_spec_algebraicClosure
+    exact x.contained
   let a : Spec (.of K) ⟶ Spec (.of x.carrier) :=
     Spec.map (CommRingCat.ofHom (algebraMap x.carrier K))
   let t : AlgebraicSpace.fieldSpace hS hK (a ≫ x.toBase) ⟶ x.space :=
@@ -156,8 +159,9 @@ theorem isSmoothHom_of_perf
       (IntegralTransform.isFlatHom_of_isPullback (.of_hasPullback f₁ x.hom) hfl₁)
         (BaseChange.isProperHom_snd hf₂)
       (isRelPerfOver_and_dbCoh_baseChangeKernel hS' hf₁ hfl₁ hf₂ hfl₂ hE h hT x.hom).2
-      (isEquivalenceOn_fibreTransform hS' hf₁ hfl₁ hf₂ hfl₂ hE h hT x.hom
-        (AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x)).2.1
+      (IntegralTransform.fibreTransform_eq f₁ f₂ x.hom _ ▸
+        (isEquivalenceOn_fibreTransform hS' hf₁ hfl₁ hf₂ hfl₂ hE h hT x.hom
+        (AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x)).2.1)
       (Perfectness.perf_pull (cubeMap f₁ f₂ x.hom) hperf)
   exact AlgebraicSpace.isSmoothHom_of_isRegularSpace (k := x.carrier) (pullback.snd f₁ x.hom)
     ((isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback

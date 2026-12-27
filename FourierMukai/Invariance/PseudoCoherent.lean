@@ -113,8 +113,9 @@ theorem approximable_iff_isPseudoCoherent_univ
   obtain ⟨b, hb⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hGp
   have : (WeakApproximability.standardTStructure X Set.univ).IsLE G b :=
     (WeakApproximability.standardTStructure_isLE_iff X Set.univ G b).2 hb
-  obtain ⟨A, hA⟩ := PreferredEquivalence.detectsBelowUniformly_standardTStructure X hXqc hXqs
-    Set.univ isClosed_univ hT G hGc hGg
+  obtain ⟨A, hA⟩ := detectsBelowUniformly_iff.1 <|
+    PreferredEquivalence.detectsBelowUniformly_standardTStructure X hXqc hXqs Set.univ
+    isClosed_univ hT G hGc hGg
   have hU : ∀ Y : DqcZ X Set.univ, genCoaisle G Y →
       (WeakApproximability.standardTStructure X Set.univ).IsGE Y A := fun Y hY ↦
     (WeakApproximability.standardTStructure_isGE_iff X Set.univ Y A).2
@@ -137,9 +138,9 @@ theorem approximable_iff_isPseudoCoherent
   let E' : DqcZ X Set.univ := ⟨E, fun _ ↦ Set.subset_univ _⟩
   have hGc : IsCompactObject.{u} G' :=
     (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
-      G').2 hG.1
+      G').2 hG.isCompactObject
   have hGg : IsZeroDetecting G' :=
-    isZeroDetecting_of_detects X Set.univ G' fun E _ ↦ hG.2 E.obj E.property
+    isZeroDetecting_of_detects X Set.univ G' fun E _ ↦ hG.isZero E.obj E.property
   have key := approximable_map_iff (quasicoherentDerivedSupportedOn X Set.univ).ι
     (P := fun D : DqcZ X Set.univ ↦ IsCompactObject.{u} D)
     (Q := fun D : (Dqc X).FullSubcategory ↦ IsCompactObject.{u} D)
@@ -172,7 +173,8 @@ variable [Φ.CommShift ℤ] [Φ.PreservesZeroMorphisms]
 `D_qc(Y₁)` to a compact generator of `D_qc(Y₂)`. -/
 theorem isCompactGeneratorQc_map {G : (Dqc Y₁).FullSubcategory} (hG : IsCompactGeneratorQc G) :
     IsCompactGeneratorQc (Φ.obj G) := by
-  refine ⟨(isCompactObject_map_iff Φ G).1 hG.1, fun E hE h ↦ ?_⟩
+  refine isCompactGeneratorQc_iff.2
+    ⟨(isCompactObject_map_iff Φ G).1 hG.isCompactObject, fun E hE h ↦ ?_⟩
   let E₂ : (Dqc Y₂).FullSubcategory := ⟨E, hE⟩
   let e : Φ.obj (Φ.objPreimage E₂) ≅ E₂ := Φ.objObjPreimageIso E₂
   have h₀ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ E₂), g = 0 := fun n ↦
@@ -180,7 +182,7 @@ theorem isCompactGeneratorQc_map {G : (Dqc Y₁).FullSubcategory} (hG : IsCompac
   have h₂ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ Φ.obj (Φ.objPreimage E₂)), g = 0 := fun n g ↦
     calc g = (g ≫ e.hom) ≫ e.inv := by rw [Category.assoc, e.hom_inv_id, Category.comp_id]
       _ = 0 := by rw [h₀ n (g ≫ e.hom), zero_comp]
-  have h₁ : IsZero (Φ.objPreimage E₂).obj := hG.2 _ (Φ.objPreimage E₂).property fun n ↦
+  have h₁ : IsZero (Φ.objPreimage E₂).obj := hG.isZero _ (Φ.objPreimage E₂).property fun n ↦
     (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc Y₁).ι G (Φ.objPreimage E₂) n).1
       ((forall_shift_hom_eq_zero_iff_of_fullyFaithful Φ G (Φ.objPreimage E₂) n).2 (h₂ n))
   have h₁' : IsZero (Φ.objPreimage E₂) :=

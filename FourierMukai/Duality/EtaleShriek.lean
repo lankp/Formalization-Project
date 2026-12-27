@@ -64,7 +64,7 @@ def pullQcIdIso (X : AlgebraicSpaces B S hS) : pullQc (𝟙 X) ≅ 𝟭 _ :=
 def selfFibreFstIso :
     pullQc (selfFibreFst B S hS t) ⋙ pullQc (selfFibreDiagonal B S hS t) ≅ pullQc (𝟙 V) :=
   quasicoherentDerivedModulePullbackCompIso (selfFibreDiagonal B S hS t) (selfFibreFst B S hS t) ≪≫
-    eqToIso (by rw [selfFibreDiagonal_comp_fst]; rfl)
+    eqToIso (by rw [selfFibreDiagonal_comp_fst])
 
 variable {t} in
 /-- `LΔ^*pr₂^! ≅ L𝟙^*` for the base-changed compactification `pr₂ = p' ∘ j'`: `m = j' ∘ Δ` is an

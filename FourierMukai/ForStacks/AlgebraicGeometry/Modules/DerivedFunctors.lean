@@ -68,18 +68,21 @@ abbrev Sheaves (X : Scheme.{u}) : Type (u + 1) :=
   SheafOfModules.{u} (structureSheafRing X.toRingedSpace)
 
 /-- The derived pullback $\mathbf Lf^*$ on the derived categories of modules (AxiomMath,
-`Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback`, Stacks 079W). -/
-def derivedPullback (f : X ⟶ Y) : DerivedCategory (Sheaves Y) ⥤ DerivedCategory (Sheaves X) :=
+`Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback`, Stacks 079W). An abbreviation,
+so that AxiomMath's results on it apply. -/
+abbrev derivedPullback (f : X ⟶ Y) : DerivedCategory (Sheaves Y) ⥤ DerivedCategory (Sheaves X) :=
   Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom
 
 /-- The derived direct image $\mathbf Rf_*$ on the derived categories of modules (AxiomMath,
-`Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward`, Stacks 079W). -/
-def derivedPushforward (f : X ⟶ Y) : DerivedCategory (Sheaves X) ⥤ DerivedCategory (Sheaves Y) :=
+`Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward`, Stacks 079W). An
+abbreviation, so that AxiomMath's results on it apply. -/
+abbrev derivedPushforward (f : X ⟶ Y) : DerivedCategory (Sheaves X) ⥤ DerivedCategory (Sheaves Y) :=
   Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f.toLRSHom.toShHom
 
 /-- The derived tensor product on the derived category of modules (AxiomMath,
-`Stacks.Cohomology.TorAmplitude.derTensor`, Stacks 06YU). -/
-def derivedTensor (X : Scheme.{u}) :
+`Stacks.Cohomology.TorAmplitude.derTensor`, Stacks 06YU). An abbreviation, so that AxiomMath's
+results on it apply. -/
+abbrev derivedTensor (X : Scheme.{u}) :
     DerivedCategory (Sheaves X) ⥤ DerivedCategory (Sheaves X) ⥤ DerivedCategory (Sheaves X) :=
   (Stacks.Cohomology.TorAmplitude.derTensor X.toRingedSpace).tensor
 

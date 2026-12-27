@@ -133,8 +133,8 @@ theorem isCompactAb_iff_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompact
 if every morphism `P[n] ⟶ K` of `D_qc(X)` is zero. -/
 theorem isZeroDetecting_of_isCompactGeneratorQc {X : AlgebraicSpaces B S hS}
     {P : (Dqc X).FullSubcategory} (hP : IsCompactGeneratorQc P) : IsZeroDetecting P := by
-  intro K hK
-  refine IsZero.of_full_of_faithful_of_isZero (Dqc X).ι K (hP.2 K.obj K.property fun n g ↦ ?_)
+  refine isZeroDetecting_iff.2 fun {K} hK ↦ ?_
+  refine IsZero.of_full_of_faithful_of_isZero (Dqc X).ι K (hP.isZero K.obj K.property fun n g ↦ ?_)
   have h := congrArg (fun φ ↦ φ.hom)
     (hK n (ObjectProperty.homMk (((Dqc X).ι.commShiftIso n).hom.app P ≫ g)))
   change ((Dqc X).ι.commShiftIso n).hom.app P ≫ g = 0 at h
@@ -150,9 +150,10 @@ theorem isZero_of_forall_isCompactAb_hom_eq_zero {Y : AlgebraicSpaces B S hS}
     {M : (Dqc Y).FullSubcategory}
     (hM : ∀ A : (Dqc Y).FullSubcategory, IsCompactAb.{u} A → ∀ g : A ⟶ M, g = 0) : IsZero M := by
   obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y hYqc hYqs
-  exact isZeroDetecting_of_isCompactGeneratorQc hG fun n g ↦ hM _ (isCompactAb_shift _ n
+  exact isZeroDetecting_iff.1 (isZeroDetecting_of_isCompactGeneratorQc hG) fun n g ↦
+    hM _ (isCompactAb_shift _ n
     ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb (C := (Dqc Y).FullSubcategory) G).1
-      hG.1)) g
+      hG.isCompactObject)) g
 
 /-! ### Lemma 5.11 -/
 
@@ -185,10 +186,10 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
   · intro hE A hA
     rw [isCompactAb_iff_perf hf.srcQc hf.srcQs] at hA
     rw [isCompactAb_iff_perf hXqc hf.tgtQs]
-    exact RingedSite.IsPerfect.of_iso _ (hE.2 A.obj hA)
+    exact RingedSite.IsPerfect.of_iso _ (hE.perf_push_tensorObj hA)
       ((push f).mapIso (((tensorBraiding Y).app E.obj).app A.obj))
   · intro hF
-    refine ⟨E.property, fun P hP ↦ ?_⟩
+    refine isQuasiPerfect_iff.2 ⟨E.property, fun P hP ↦ ?_⟩
     let P' : (Dqc Y).FullSubcategory := ⟨P,
       AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y P hP⟩
     have h := (isCompactAb_iff_perf hXqc hf.tgtQs _).1

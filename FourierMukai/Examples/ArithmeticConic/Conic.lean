@@ -177,8 +177,9 @@ theorem exists_stalk_conic_over_five :
 /-! ### The fibre over `𝔭₂` -/
 
 /-- The ideal `𝔭₂ = (2, 1 + √-3)` of `BaseRing` is maximal. -/
-instance isMaximal_basePrimeTwo : basePrimeTwo.{u}.IsMaximal :=
-  Ideal.comap_isMaximal_of_surjective _ (RingEquiv.surjective _)
+instance isMaximal_basePrimeTwo : basePrimeTwo.{u}.IsMaximal := by
+  rw [basePrimeTwo_eq]
+  exact Ideal.comap_isMaximal_of_surjective _ (RingEquiv.surjective _)
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the fibre over `𝔭₂` is the conic `xy + z² = 0`
 over the residue field `R/𝔭₂`, which has two elements. It is regular; its charts are the spectra of
@@ -195,12 +196,12 @@ theorem isPullback_conic_primeTwo :
         (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _)))) ∧
     IsRegular (conicScheme (1 : BaseRing.{u} ⧸ basePrimeTwo.{u})) := by
   have h2 : (2 : BaseRing.{u} ⧸ basePrimeTwo.{u}) = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span (Set.mem_insert _ _) :
-      (2 : ℤ√(-3)) ∈ primeTwo)
+    Ideal.Quotient.eq_zero_iff_mem.2 two_mem_basePrimeTwo
   refine ⟨?_, ?_, exists_isPullback_conicMap _ ?_, ?_⟩
   · rw [← natCard_quotient_primeTwo]
     refine Nat.card_congr
       (Ideal.quotientEquiv _ _ (ULift.ringEquiv : BaseRing ≃+* ℤ√(-3)) ?_).toEquiv
+    rw [basePrimeTwo_eq]
     exact (Ideal.map_comap_of_surjective _ (RingEquiv.surjective _) _).symm
   · have h : (2 : MvPolynomial (Fin 3) (BaseRing.{u} ⧸ basePrimeTwo.{u})) = 0 := by
       rw [← map_ofNat C 2, h2, C_0]

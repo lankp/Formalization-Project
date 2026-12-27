@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CompleteIntersection.Basic
 public import FourierMukai.CompleteIntersection.DerivedPushforwardStructureSheaf
 public import StacksFrontier.AlgebraicGeometry.DerivedVarieties.FourierMukai.DiagonalKernelIdentity
 public import StacksFrontier.AlgebraicGeometry.ProperSupportCoherent.DerivedDirectImage
@@ -53,8 +54,9 @@ theorem areFourierMukaiPartners_refl {S Y : Scheme.{u}} (f : Y ⟶ S) [IsSeparat
   have h (M : BoundedCoherentDerived Y) :
       boundedCoherentDerived Y ((fourierMukai f f (diagonalKernel f)).obj M.obj) :=
     (boundedCoherentDerived Y).prop_of_iso (e.app M.obj).symm M.property
-  refine ⟨diagonalKernel f, derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
-    (Limits.pullback.diagonal f), h, ?_⟩
+  refine areFourierMukaiPartners_iff.2 ⟨diagonalKernel f,
+    derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
+      (Limits.pullback.diagonal f), h, ?_⟩
   exact Functor.isEquivalence_of_iso (F := 𝟭 _)
     ((boundedCoherentDerived Y).fullyFaithfulι.whiskeringRight _ |>.preimageIso
       (Functor.isoWhiskerLeft (boundedCoherentDerived Y).ι e.symm))

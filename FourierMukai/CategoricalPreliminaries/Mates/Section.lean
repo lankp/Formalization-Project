@@ -92,9 +92,19 @@ variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
 def sectionPullIso (r : W ⟶ Y) (h : Δ ≫ r = 𝟙 Y) : P.pull r ⋙ P.pull Δ ≅ 𝟭 (P.obj Y) :=
   (P.pullComp Δ r).symm ≪≫ eqToIso (by rw [h]) ≪≫ P.pullId Y
 
+/-- `Lr^* ⋙ LΔ^* ≅ 𝟭` as a composite of the isomorphisms of the pullback data. -/
+theorem sectionPullIso_eq (r : W ⟶ Y) (h : Δ ≫ r = 𝟙 Y) :
+    P.sectionPullIso Δ r h = (P.pullComp Δ r).symm ≪≫ eqToIso (by rw [h]) ≪≫ P.pullId Y :=
+  rfl
+
 /-- `RΔ_* ⋙ Rr_* ≅ 𝟭` for a section `Δ` of `r`. -/
 def sectionPushIso (r : W ⟶ Y) (h : Δ ≫ r = 𝟙 Y) : P.push Δ ⋙ P.push r ≅ 𝟭 (P.obj Y) :=
   (P.pushComp Δ r).symm ≪≫ eqToIso (by rw [h]) ≪≫ P.pushId Y
+
+/-- `RΔ_* ⋙ Rr_* ≅ 𝟭` as a composite of the isomorphisms of the pullback data. -/
+theorem sectionPushIso_eq (r : W ⟶ Y) (h : Δ ≫ r = 𝟙 Y) :
+    P.sectionPushIso Δ r h = (P.pushComp Δ r).symm ≪≫ eqToIso (by rw [h]) ≪≫ P.pushId Y :=
+  rfl
 
 /-- `Lr^* ⋙ LΔ^* ≅ 𝟭` and `RΔ_* ⋙ Rr_* ≅ 𝟭` are conjugate. -/
 theorem conjugateEquiv_sectionPullIso_hom (r : W ⟶ Y) (h : Δ ≫ r = 𝟙 Y) :

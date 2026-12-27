@@ -66,6 +66,11 @@ namespace FourierMukai.CompleteIntersection
 
 variable {X : Scheme.{u}} (x : X)
 
+/-- The object `skyscraperObj X x` is the direct image of the structure sheaf of the point. -/
+theorem skyscraperObj_eq (X : Scheme.{u}) (x : X) :
+    skyscraperObj X x = derivedPushforwardStructureSheaf (X.fromSpecResidueField x) :=
+  rfl
+
 /-- For a closed point $x$ of a scheme $X$ with closed immersion
 $i_x \colon \operatorname{Spec}(\kappa(x)) \to X$, the object
 $R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ is the sheaf
@@ -92,9 +97,11 @@ zero. -/
 theorem derivedCategoryBBounded_isCoherent_skyscraperObj [IsLocallyNoetherian X]
     (hx : IsClosed ({x} : Set X)) :
     DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent)
-      (skyscraperObj X x) :=
+      (skyscraperObj X x) := by
   have := Scheme.isClosedImmersion_fromSpecResidueField hx
-  derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf (X.fromSpecResidueField x)
+  rw [skyscraperObj_eq]
+  exact derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
+    (X.fromSpecResidueField x)
 
 /-- For a closed point $x$, the object $R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$
 is supported on $\{x\}$: its restriction to every open subset not containing $x$ is zero. -/

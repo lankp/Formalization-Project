@@ -7,8 +7,9 @@ module
 
 public import FourierMukai.CompleteIntersection.DiagonalExtAction
 public import FourierMukai.ForMathlib.CategoryTheory.Shift.ShiftedHomMap
-public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullback
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullbackShift
 public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPushforward
+public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensorShift
 
 /-!
 # The tensor product over the right action as an integral transform
@@ -106,6 +107,27 @@ def associatedSheafPullbackIso {A B : Type u} [CommRing A] [CommRing B] (φ : A 
         associatedSheaf B :=
   tildeDerivedPullbackIso (CommRingCat.ofHom φ)
 
+/-- For a homomorphism `φ : A → B`, the isomorphism `associatedSheafPullbackIso φ` commutes with the
+shifts. -/
+instance instCommShiftAssociatedSheafPullbackIsoHom {A B : Type u} [CommRing A] [CommRing B]
+    (φ : A →+* B) : NatTrans.CommShift (associatedSheafPullbackIso φ).hom ℤ :=
+  instCommShiftTildeDerivedPullbackIsoHom (CommRingCat.ofHom φ)
+
+/-- The isomorphism $\widetilde{X \otimes^{\mathbf L}_A Y} \cong
+\widetilde X \otimes^{\mathbf L} \widetilde Y$ on `Spec A`, as a morphism of functors of `Y`. -/
+def associatedSheafTensorRightHom (A : Type u) [CommRing A]
+    (X : DerivedCategory (ModuleCat.{u} A)) :
+    (CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor A).obj X ⋙
+        associatedSheaf A ⟶
+      associatedSheaf A ⋙ (specDerivedTensor (CommRingCat.of A)).obj ((associatedSheaf A).obj X) :=
+  tildeDerivedTensorRightHom (CommRingCat.of A) X
+
+/-- The morphism `associatedSheafTensorRightHom` commutes with the shifts. -/
+instance instCommShiftAssociatedSheafTensorRightHom (A : Type u) [CommRing A]
+    (X : DerivedCategory (ModuleCat.{u} A)) :
+    NatTrans.CommShift (associatedSheafTensorRightHom A X) ℤ :=
+  instCommShiftTildeDerivedTensorRightHom (CommRingCat.of A) X
+
 /-- The isomorphism between the complex of sheaves on `Spec A` associated with a derived tensor
 product `X ⊗ᴸ_A Y` and the derived tensor product of the associated complexes of sheaves is natural
 in `Y`. -/
@@ -165,6 +187,21 @@ def bimoduleSheafTensorIso (Y : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
 instance (Y : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
     NatTrans.CommShift (bimoduleSheafTensorIso k R Y).hom ℤ :=
   inferInstanceAs (NatTrans.CommShift (associatedSheafTensorIso (R ⊗[k] R) Y).hom ℤ)
+
+/-- The isomorphism $\widetilde{X \otimes^{\mathbf L} Y} \cong \widetilde X \otimes^{\mathbf L}
+\widetilde Y$ on `Spec (R ⊗[k] R)`, as a morphism of functors of `Y`. -/
+def bimoduleSheafTensorRightHom (X : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
+    (CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor (R ⊗[k] R)).obj X ⋙
+        bimoduleSheaf k R ⟶
+      bimoduleSheaf k R ⋙ (specDerivedTensor (CommRingCat.of (R ⊗[k] R))).obj
+        ((bimoduleSheaf k R).obj X) :=
+  associatedSheafTensorRightHom (R ⊗[k] R) X
+
+/-- The morphism `bimoduleSheafTensorRightHom` commutes with the shifts. -/
+instance instCommShiftBimoduleSheafTensorRightHom
+    (X : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
+    NatTrans.CommShift (bimoduleSheafTensorRightHom k R X) ℤ :=
+  instCommShiftAssociatedSheafTensorRightHom (R ⊗[k] R) X
 
 /-- The derived pullback of $\widetilde M$ along the second projection is the complex of sheaves of
 the extension of scalars of `M` along the second inclusion. -/
@@ -418,7 +455,8 @@ theorem affineIntegralTransform_map_diagonalExt
         ShiftedHom.map (geometricDiagonalMorphism (n := 2) ξ.hom)
           ((affineIntegralTransform k R).obj ((associatedSheaf R).obj M)) ≫
         (affineIntegralTransformDiagonalIso M).hom⟦(2 : ℤ)⟧' =
-      ShiftedHom.map (diagonalExtOperator ξ M) (associatedSheaf R) :=
-  affineIntegralTransform_map_geometricDiagonalMorphism (n := 2) ξ.hom M
+      ShiftedHom.map (diagonalExtOperator ξ M) (associatedSheaf R) := by
+  rw [diagonalExtOperator_eq]
+  exact affineIntegralTransform_map_geometricDiagonalMorphism (n := 2) ξ.hom M
 
 end FourierMukai.CompleteIntersection

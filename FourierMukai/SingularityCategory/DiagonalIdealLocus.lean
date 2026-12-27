@@ -9,6 +9,7 @@ public import FourierMukai.AlgebraicSpace.Localization.EssSurj
 public import FourierMukai.AlgebraicSpace.RegularLocusFlat
 public import FourierMukai.Examples.EllipticFibration.StructureCone
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 public import FourierMukai.Perfectness.RegularCriterion
 public import FourierMukai.RelativelyPerfect.FlatFiniteTorDimension
 public import FourierMukai.RelativelyPerfect.ProperFiniteTorDimension
@@ -80,8 +81,8 @@ theorem isRegularSpace_localSpace_iff (hX : IsNoetherianSpace X) :
       (IsLocalRing.closedPoint (((BigFppfOver.toScheme B S hS).obj s.U).presheaf.stalk s.point))
       Scheme.fromSpecStalk_closedPoint
     exact hp ▸ (s.ptsMap_localHom_mem_regularLocus_iff _).2
-      ((isRegularSpace_iff_forall_isRegularAt hT.2.2).1 h _)
-  · exact (s.ptsMap_localHom_mem_regularLocus_iff q).1
+      (mem_regularLocus.2 ((isRegularSpace_iff_forall_isRegularAt hT.2.2).1 h _))
+  · exact mem_regularLocus.1 <| (s.ptsMap_localHom_mem_regularLocus_iff q).1
       ((SingularityCategory.ptsMap_localHom_of_isClosedPt s hq).symm ▸ h)
 
 end FourierMukai.AlgebraicSpace.EtaleGerm
@@ -141,16 +142,17 @@ theorem isRegularSpace_of_faithful_transformSg_idealSheaf (h : IsIso (structureU
   have hz : IsZero ((dbCohMap (transformOver f f (idealSheaf f)) hb.1).obj M) :=
     IsZero.of_full_of_faithful_of_isZero (DbCoh Y).ι _
       (isZero_transformOver_idealSheaf_pull f hf hfl h hAq)
-  have hz' : IsZero ((transformSg f f hS' hf hf hI h₁ h₂).obj ((toDsg Y).obj M)) :=
-    ((toDsg Y).map_isZero hz).of_iso ((toDsgCompDsgMapIso _ hb.1 hb.2).app M)
+  have hz' : IsZero ((transformSg f f hS' hf hf hI h₁ h₂).obj ((toDsg Y).obj M)) := by
+    rw [transformSg_eq]
+    exact ((toDsg Y).map_isZero hz).of_iso ((toDsgCompDsgMapIso _ hb.1 hb.2).app M)
   have hM : IsZero ((toDsg Y).obj M) := (IsZero.iff_id_eq_zero _).2
     ((transformSg f f hS' hf hf hI h₁ h₂).map_injective (hz'.eq_of_src _ _))
   have hp : Perf Y ((pull f).obj A) :=
     (ObjectProperty.isZero_trW_Q_obj_iff (perfDbCoh Y) M).1 hM
   have := isIso_pullPushAdj_unit_app f hf.2.1.2 (isQuasiSeparated_of_isProper hf) h hAq
   exact (Perf S').prop_of_iso (asIso ((pullPushAdj f).unit.app A)).symm
-    (RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hS' hf
-      (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom f hfl) _ hp)
+    ((RelativelyPerfect.isQuasiPerfectHom_of_isProperHom hS' hf
+      (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom f hfl)).perf_push hp)
 
 /-- For an étale germ of `(S', p)` with morphism `t : Spec 𝒪_{U,u} ⟶ S'`, the functor of the base
 change `𝓘_t` on singularity categories is the functor of the ideal sheaf of the diagonal of the base
@@ -166,12 +168,14 @@ theorem nonempty_germTransformSg_idealSheaf_iso {p : Pts S'} (s : EtaleGerm S' p
   obtain ⟨e⟩ := nonempty_baseChangeKernel_idealSheaf_iso f s.localHom hf hfl
   have h := isRelativelyPerfect_fst_snd_idealSheaf (pullback.snd f s.localHom)
     (isProperHom_snd hf) (isFlatHom_snd f s.localHom hfl)
-  exact ⟨dbCoh_idealSheaf _ (s.isNoetherianSpace_localSpace hS') (isProperHom_snd hf), h.1, h.2,
-    ⟨transformSgIso _ _ (s.isNoetherianSpace_localSpace hS') _ _ e
+  refine ⟨dbCoh_idealSheaf _ (s.isNoetherianSpace_localSpace hS') (isProperHom_snd hf), h.1,
+    h.2, ?_⟩
+  rw [germTransformSg_eq, fibreTransformSg_eq]
+  exact ⟨transformSgIso _ _ (s.isNoetherianSpace_localSpace hS') _ _ e
       (dbCoh_baseChangeKernel f f s.localHom hS' (s.isNoetherianSpace_localSpace hS')
         (s.isQuasiAffineHom_localHom hS'.2.1) hf hf hfl hI h₁)
       (isRelPerfOver_baseChangeKernel_localHom f f hS' hf hfl hf hfl s h₁ h₂).1
-      (isRelPerfOver_baseChangeKernel_localHom f f hS' hf hfl hf hfl s h₁ h₂).2 _ _ _⟩⟩
+      (isRelPerfOver_baseChangeKernel_localHom f f hS' hf hfl hf hfl s h₁ h₂).2 _ _ _⟩
 
 /-- Let `(U, u)` be an étale germ of `(S', p)` with `𝒪_{U,u}` regular, and `t : Spec 𝒪_{U,u} ⟶ S'`
 its morphism.  Then `Φ_{𝓘_t}^sg ≅ [-1]` on `D_sg(Y ×_{S'} Spec 𝒪_{U,u})`. -/

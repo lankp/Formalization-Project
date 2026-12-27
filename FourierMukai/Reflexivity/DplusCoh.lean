@@ -49,10 +49,10 @@ theorem dplusCoh_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E �
     (h : DplusCoh X E) : DplusCoh X F := by
   obtain ⟨⟨a, ha⟩, hc⟩ := h
   refine ⟨⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
-    fun n ↦ ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.homologyFunctor _ n).mapIso e) (hc n).1,
+    fun n ↦ coh_iff.2 ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso
+      ((DerivedCategory.homologyFunctor _ n).mapIso e) (coh_iff.1 (hc n)).1,
       Stacks.SheafOfModules.isCoherentOnSite_of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e)
-        (hc n).2⟩⟩
+        (coh_iff.1 (hc n)).2⟩⟩
 
 /-- `𝒪_X[0]` lies in `D^+_coh(X)` on a Noetherian algebraic space (AxiomMath's
 `isCoherent_structureSheaf`, Stacks 07UB, for `H⁰`; the other cohomology sheaves vanish). -/
@@ -63,7 +63,7 @@ theorem structureQcObj_mem_dplusCoh
     ⟨hX.2.2⟩
   refine ⟨⟨0, fun n hn ↦ DerivedCategory.isZero_of_isGE _ 0 n hn
     (hX := DerivedCategory.instIsGEObjSingleFunctor _ _)⟩,
-    fun n ↦ ⟨(IntegralTransform.structureQcObj X).property n, ?_⟩⟩
+    fun n ↦ coh_iff.2 ⟨(IntegralTransform.structureQcObj X).property n, ?_⟩⟩
   by_cases hn : n = 0
   · subst hn
     exact Stacks.SheafOfModules.isCoherentOnSite_of_iso

@@ -7,8 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectImage
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullback
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedModulePullback
 
 /-!
 # The definitions of the derived pullback and direct image on `D_qc`
@@ -47,21 +46,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 instance Dqc_isTriangulated (X : AlgebraicSpaces B S hS) : (Dqc X).IsTriangulated :=
   isTriangulated_quasicoherentDerivedCategory B S hS X.1 X.2
 
-/-- The derived pullback `Lf^* : D_qc(X) ⥤ D_qc(Y)` along `f : Y ⟶ X`, which preserves `D_qc` by
-AxiomMath's `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`
-(Stacks 08F4). -/
-def pullQc {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
+/-- The derived pullback `Lf^* : D_qc(X) ⥤ D_qc(Y)` along `f : Y ⟶ X` (Stacks 08F4): AxiomMath's
+`AlgebraicGeometry.Space.quasicoherentDerivedModulePullback`.  An abbreviation, so that AxiomMath's
+results on that functor apply to it as they stand. -/
+abbrev pullQc {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  (Dqc Y).lift ((Dqc X).ι ⋙ pull f) fun E ↦
-    derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E.obj E.property
+  quasicoherentDerivedModulePullback f
 
-/-- The derived pushforward `Rf_* : D_qc(X) ⥤ D_qc(Y)` along a quasi-compact quasi-separated
-`f : X ⟶ Y`, which preserves `D_qc` by AxiomMath's
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (Stacks 08FA, part (1)). -/
-def pushQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+/-- The derived direct image `Rf_* : D_qc(X) ⥤ D_qc(Y)` along a quasi-compact quasi-separated
+`f : X ⟶ Y` (Stacks 08FA, part (1)): AxiomMath's
+`AlgebraicGeometry.Space.quasicoherentDerivedPushforward`.  An abbreviation, so that AxiomMath's
+results on that functor apply to it as they stand. -/
+abbrev pushQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  (Dqc Y).lift ((Dqc X).ι ⋙ push f) fun E ↦
-    qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E.obj E.property
+  quasicoherentDerivedPushforward B S hS f hfqc hfqs
 
 end FourierMukai.AlgebraicSpace

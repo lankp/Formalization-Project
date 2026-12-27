@@ -34,6 +34,7 @@ import FourierMukai.DirectImageLocalization.StructureUnit
 import FourierMukai.Perfectness.Characterization
 import FourierMukai.Perfectness.Locality.Descent
 import FourierMukai.Perfectness.Regular
+import StacksFrontier.AlgebraicGeometry.Quot.CurvesH01
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.AffineElementaryEtaleNeighborhood
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Fibres.DimensionFieldFibre
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Fibres.DimensionUpperSemicontinuity
@@ -120,27 +121,6 @@ theorem fiberDimension_point_eq {f : Y ⟶ X} (hf : IsProperHom f) (r : Represen
       dimension B S hS (pullback f r.hom).1 (pullback f r.hom).2 :=
   (fiberDimension_eq_dimension_pullback B S hS f.hom Y.2 X.2 hf.2.1 r).1.trans
     (dimension_pullback_presheaf_eq hf rfl)
-
-/-- The dimension of the fibre of `Y ×_X X' ⟶ X'` at a point is the dimension of the fibre of
-`Y ⟶ X` at its image (Stacks 0D4N). -/
-theorem fiberDimension_pullback_snd_eq {X' : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hf : IsProperHom f) (g : X' ⟶ X) (t : Pts X') :
-    fiberDimension B S hS (pullback.snd f g).hom t =
-      fiberDimension B S hS f.hom (ptsMap g t) := by
-  obtain ⟨r, rfl⟩ := Quot.exists_rep t
-  let r : Representative X' := r
-  let s := ofHom (hk := r.contained) (σ := r.toBase) (r.hom ≫ g)
-  have hs : s.hom = r.hom ≫ g := hom_ofHom _
-  have hsp : ptsMap g r.point = s.point := by
-    refine Eq.trans ?_ (ptsMap_tautological (r.hom ≫ g))
-    rw [BaseChange.ptsMap_comp_apply, BaseChange.ptsMap_hom_eq]
-  change fiberDimension B S hS (pullback.snd f g).hom r.point =
-    fiberDimension B S hS f.hom (ptsMap g r.point)
-  rw [hsp, fiberDimension_point_eq (BaseChange.isProperHom_snd hf), fiberDimension_point_eq hf]
-  have sq := (IsPullback.of_hasPullback (pullback.snd f g) r.hom).paste_horiz
-    (.of_hasPullback f g)
-  rw [← hs] at sq
-  exact dimension_eq_of_iso B S hS _ _ ((ObjectProperty.ι _).mapIso sq.isoPullback)
 
 /-- If every point of the base specializes to `x`, then the dimension of all fibres of a proper
 morphism is bounded by the dimension of the fibre over `x` (Stacks 0D4Q). -/
@@ -330,8 +310,11 @@ theorem hasFibreIndexOne_of_dimension_le_two {f : Y ⟶ X} (hX : IsNoetherianSpa
     (h.pullback_snd hf s.isFlatHom_localHom) ?_ (isClosed_stalkClosedPoint s.point) hM
   refine fibreDimensionLE_of_forall_specializes hN.2.1 (BaseChange.isProperHom_snd hf)
     (specializes_stalkClosedPoint s.point) ?_
-  rwa [fiberDimension_pullback_snd_eq hf, ptsMap_localHom_stalkClosedPoint s, ← hr,
-    fiberDimension_point_eq hf]
+  have sq := ((IsPullback.of_hasPullback f s.localHom).map (ObjectProperty.ι _)).flip
+  refine (congrFun (fiberDimension_eq_comp_of_isPullback sq Y.2 X.2 s.localSpace.2 hf.2.1)
+    _).trans_le ?_
+  change fiberDimension B S hS f.hom (ptsMap s.localHom _) ≤ _
+  rwa [ptsMap_localHom_stalkClosedPoint s, ← hr, fiberDimension_point_eq hf]
 
 /-- **Proposition A.11 (c)** (`prop:index-tests-regular`): let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces with `𝒪_X ≅ Rf_* 𝒪_Y`, and let `x` be a point of `X`.  If `X` is

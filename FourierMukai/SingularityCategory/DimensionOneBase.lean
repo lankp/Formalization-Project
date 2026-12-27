@@ -253,9 +253,9 @@ theorem genericPt_mem_locus :
     s.localHom (s.isNoetherianSpace_localSpace hS') hU (s.isQuasiAffineHom_localHom hS'.2.1)
     (h ▸ hq)
   exact ⟨fun H ↦ (mem_fullyFaithfulLocus_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).2
-      ⟨s, b.1.1 (a.1.1 H)⟩,
+      ⟨s, by rw [germTransformSg_eq]; exact b.1.1 (a.1.1 H)⟩,
     fun H ↦ (mem_equivalenceLocus_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).2
-      ⟨s, b.2.1 (a.2.1 H)⟩⟩
+      ⟨s, by rw [germTransformSg_eq]; exact b.2.1 (a.2.1 H)⟩⟩
 
 end Kernel
 

@@ -116,7 +116,7 @@ theorem pullDualHom_evaluation (f : Y ⟶ X) (E : D B S hS X) :
         (pull f).map (Reflexivity.evalMap E (structureObj X)) ≫ e := by
     rw [Functor.map_comp, NatTrans.comp_app, Category.assoc,
       Reflexivity.map_sheafHom_map_comp_evalMap, reassoc_of% h₀]
-  rw [whiskerRight_monoidalD, ← Reflexivity.evalMap, ← Reflexivity.evalMap]
+  rw [whiskerRight_monoidalD, ← Reflexivity.evalMap_eq, ← Reflexivity.evalMap_eq]
   exact h₁
 
 /-- The evaluation of the exact pairing `exactPairingDqc` is, in `D(𝒪_X)`, the counit

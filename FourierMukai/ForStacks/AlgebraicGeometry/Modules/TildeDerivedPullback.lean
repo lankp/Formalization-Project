@@ -41,8 +41,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {A B : CommRingCat.{u}} (φ : A ⟶ B)
 
-/-- The derived pullback along `Spec φ` (AxiomMath, Stacks 079W). -/
-def specDerivedPullback : DerivedCategory (SpecModules A) ⥤ DerivedCategory (SpecModules B) :=
+/-- The derived pullback along `Spec φ` (AxiomMath, Stacks 079W). An abbreviation, so that
+AxiomMath's results on it apply. -/
+abbrev specDerivedPullback : DerivedCategory (SpecModules A) ⥤ DerivedCategory (SpecModules B) :=
   StandardModel.specDerivedPullback φ
 
 /-- For `X` in `D(A)`, the isomorphism from the derived pullback of `X~` along `Spec φ` to the

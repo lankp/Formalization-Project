@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.Duality.SerreFunctorHom
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
 public import FourierMukai.Mates.Monoidal
@@ -68,7 +69,7 @@ theorem isIso_of_forall_perf_bijective_comp (hYqc : IsQuasiCompactSpace B S hS Y
   have hGp : Perf Y G.obj := hG.perf hYqc hYqs
   obtain ⟨C, ψ, δ, hT⟩ := distinguished_cocone_triangle φ
   have hC : Dqc Y C := (Dqc Y).ext_of_isTriangulatedClosed₃ _ hT hM hN
-  refine (Triangle.isZero₃_iff_isIso₁ _ hT).1 (hG.2 C hC fun n g ↦ ?_)
+  refine (Triangle.isZero₃_iff_isIso₁ _ hT).1 ((isCompactGeneratorQc_iff.1 hG).2 C hC fun n g ↦ ?_)
   have hQ : ∀ (k : ℤ) (Q : D B S hS Y), Perf Y Q → Perf Y (Q⟦k⟧) := fun k _ hQ ↦
     RingedSite.isPerfect_shift_general (smallEtaleRingedSite B S hS Y.1 Y.2) hQ k
   have h₁ : g ≫ δ = 0 := by

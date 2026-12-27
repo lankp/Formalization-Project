@@ -46,7 +46,6 @@ universe u
 
 namespace FourierMukai.AlgebraicSpace
 
-
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -61,6 +60,7 @@ def cohomologyDegrees (K : D B S hS X) (x : Pts X) : Set ℤ :=
   {i | x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj K))}
+
 
 /-- **Definition 3.6** (`def:pointwise_sup`).  The pointwise supremum
 $\operatorname{sup}_x(K)$ of `K` at `x`: the largest degree `i` with

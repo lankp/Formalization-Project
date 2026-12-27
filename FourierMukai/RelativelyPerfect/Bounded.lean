@@ -295,7 +295,7 @@ theorem dbqc_of_isRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   Perfectness.dbqc_of_iso
     (((tensor Y).obj E).mapIso (smallEtaleDerivedPullbackUnitIso B S hS f) ≪≫
       (smallEtaleDerivedTensorProduct B S hS Y).unitIso E)
-    (hE.2 _ (Perfectness.dbqc_structureDerived X))
+    (hE.dbqc_tensorObj_pull (Perfectness.dbqc_structureDerived X))
 
 /-- **Remark 5.2** (`rmk:quasi-perfect_morphisms`): a morphism `f : Y ⟶ X` is quasi-perfect (`Rf_*`
 sends perfect complexes to perfect complexes) iff `𝒪_Y` is `f`-quasi-perfect (Definition 5.1), since
@@ -307,12 +307,13 @@ if, $\mathcal{O}_Y$ is $f$-quasi-perfect. -/
 @[paper GL26 "rmk:quasi-perfect_morphisms"]
 theorem isQuasiPerfectHom_iff_isQuasiPerfect_structureDerived {Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) : IsQuasiPerfectHom f ↔ IsQuasiPerfect f (structureDerived Y) :=
-  ⟨fun h ↦ ⟨AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule (X := Y.1) (hX :=
-    Y.2), fun P hP ↦
-      RingedSite.IsPerfect.of_iso _ (h P hP)
+  ⟨fun h ↦ isQuasiPerfect_iff.2
+    ⟨AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2),
+    fun P hP ↦
+      RingedSite.IsPerfect.of_iso _ (h.perf_push hP)
         ((push f).mapIso (RelativelyQuasiPerfect.leftUnitIso P).symm)⟩,
-    fun h P hP ↦
-      RingedSite.IsPerfect.of_iso _ (h.2 P hP)
+    fun h ↦ isQuasiPerfectHom_iff.2 fun P hP ↦
+      RingedSite.IsPerfect.of_iso _ (h.perf_push_tensorObj hP)
         ((push f).mapIso (RelativelyQuasiPerfect.leftUnitIso P))⟩
 
 end FourierMukai.RelativelyPerfect

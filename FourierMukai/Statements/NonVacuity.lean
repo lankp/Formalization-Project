@@ -7,6 +7,8 @@ module
 
 public import FourierMukai.AlgebraicSpace.NonVacuity
 public import FourierMukai.AlgebraicSpace.Smooth
+public import FourierMukai.CategoricalPreliminaries.Basic
+public import FourierMukai.Openness.Basic
 public import FourierMukai.Statements.Notions
 public import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypePermanence
@@ -63,7 +65,7 @@ variable {C : Type*} [Category* C] {D : Type*} [Category* D]
 every full subcategory (the induced functor is the identity of `P.FullSubcategory`). -/
 theorem _root_.FourierMukai.CategoricalPreliminaries.isEquivalenceOn_id
     (P : ObjectProperty C) : IsEquivalenceOn P P (𝟭 C) :=
-  ⟨fun _ h ↦ h, (inferInstance : (𝟭 P.FullSubcategory).IsEquivalence)⟩
+  isEquivalenceOn_iff_exists.2 ⟨fun _ h ↦ h, (inferInstance : (𝟭 P.FullSubcategory).IsEquivalence)⟩
 
 end Categorical
 
@@ -99,7 +101,9 @@ theorem _root_.FourierMukai.Openness.FMLocus_subset_fmLocus {S' Y₁ Y₂ : Alge
     (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (K : D B S hS (pullback f₁ f₂)) :
     FMLocus f₁ f₂ K ⊆ fmLocus f₁ f₂ K :=
-  fun _ ⟨x, hx, h⟩ ↦ ⟨x, hx, h.fullyFaithfulOn⟩
+  fun _ hp ↦
+    let ⟨x, hx, h⟩ := mem_FMLocus_iff.1 hp
+    mem_fmLocus_iff.2 ⟨x, hx, h.fullyFaithfulOn⟩
 
 /-! ### Proper, flat, Noetherian -/
 

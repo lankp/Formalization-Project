@@ -1126,6 +1126,9 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 -- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/VerdierQuotientRoof.lean`):
 #print axioms CategoryTheory.ObjectProperty.rightFraction_map_eq_iff
 #print axioms CategoryTheory.ObjectProperty.exists_rightFraction_map_eq
+-- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/UnitCone.lean`):
+#print axioms CategoryTheory.Adjunction.exists_map_eq_of_isIso_map
+#print axioms CategoryTheory.Adjunction.eq_zero_of_distinguished_unit
 -- (`FourierMukai/ForMathlib/AlgebraicGeometry/AffineLimit.lean`):
 #print axioms AlgebraicGeometry.Scheme.nonempty_isLimit_of_isColimit_Γ
 -- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/TStructure/CohomologyDevissage.lean`):
@@ -1246,6 +1249,9 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms FourierMukai.Toric.toricScheme.eq_map
 #print axioms FourierMukai.Toric.toricScheme.map_preimage_opensRange_ι
 #print axioms FourierMukai.Toric.toricScheme.map_comp_map
+#print axioms FourierMukai.Toric.toricScheme.map_toSpec
+#print axioms FourierMukai.Toric.toricScheme.map_baseChange
+#print axioms FourierMukai.Toric.toricScheme.isPullback_baseChange_map
 -- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/SplitUnit.lean`):
 #print axioms CategoryTheory.IsSplitMono.comp
 #print axioms CategoryTheory.NatTrans.isSplitMono_app_of_iso
@@ -1254,3 +1260,24 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms CategoryTheory.Adjunction.map_map_eq_zero
 -- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/Subcategory.lean`):
 #print axioms CategoryTheory.ObjectProperty.prop_iff_of_trW
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/MapSingle.lean`):
+#print axioms CategoryTheory.Functor.comp_eq_map_of_eq
+#print axioms CategoryTheory.Functor.mapDerivedCategory_map_mkHomFromSingle
+-- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/Square.lean`):
+#print axioms CategoryTheory.Adjunction.exists_iso_homEquiv_symm_comp
+#print axioms CategoryTheory.Adjunction.isIso_map_homEquiv_symm
+#print axioms CategoryTheory.Adjunction.exists_iso_map_comp_eq_of_square
+#print axioms CategoryTheory.Adjunction.epi_and_exists_comp_eq_of_isIso_homEquiv_symm
+#print axioms CategoryTheory.Functor.isIso_map_of_comp_eq
+-- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/ShiftFactorization.lean`):
+#print axioms CategoryTheory.Pretriangulated.exists_shift_triangle_and_factorization
+#print axioms CategoryTheory.Triangulated.TStructure.shift_map_comp_eq_zero
+-- (`FourierMukai/Toric/CutAlgebra.lean`):
+#print axioms FourierMukai.Toric.inf_signedHalfSpace_zero_le
+#print axioms FourierMukai.Toric.exists_map_sub_map_eq
+#print axioms FourierMukai.Toric.existsUnique_map_eq_and_map_eq
+#print axioms FourierMukai.Toric.IsRationalCone.finite_eval₂RingHom
+#print axioms DerivedCategory.map_commShiftIso_comp_shiftIso_comp_factors
+#print axioms CategoryTheory.Functor.commShift_leftDerivedCounit
+#print axioms CategoryTheory.Functor.map_shiftIso_comp_of_factors
+#print axioms CategoryTheory.Functor.CommShift.map_ofComp_hom_app_comp

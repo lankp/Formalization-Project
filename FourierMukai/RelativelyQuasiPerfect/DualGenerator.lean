@@ -84,7 +84,7 @@ theorem perf_le_triangEnvelope_of_isCompactGeneratorQc (hYqc : IsQuasiCompactSpa
   have hgen : (ObjectProperty.singleton (C := (Dqc Y).FullSubcategory)
       P).IsWeakTriangulatedGenerator := by
     intro F hF
-    refine Limits.IsZero.of_full_of_faithful_of_isZero ι F (hP.2 _ F.property fun n g ↦ ?_)
+    refine Limits.IsZero.of_full_of_faithful_of_isZero ι F (hP.isZero _ F.property fun n g ↦ ?_)
     let a : ι.obj (P⟦n⟧) ⟶ ι.obj F := (ι.commShiftIso n).hom.app P ≫ g
     have h : hι.preimage a = 0 := hF _
       ⟨_, n, Iso.refl _, (ObjectProperty.singleton_iff _ _).2 rfl⟩
@@ -105,8 +105,9 @@ theorem isCompactGeneratorQc_dual (hYqc : IsQuasiCompactSpace B S hS Y.1)
     IsCompactGeneratorQc
       (⟨dual (qcObj P), hPd⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) := by
   have hP' : Perf Y (qcObj P) := hP.perf hYqc hYqs
-  refine ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs _).2 (perf_dual hP'),
-    fun F hF h ↦ hP.2 F hF fun n g ↦ ?_⟩
+  refine isCompactGeneratorQc_iff.2
+    ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs _).2 (perf_dual hP'),
+      fun F hF h ↦ hP.isZero F hF fun n g ↦ ?_⟩
   let O := (ObjectProperty.singleton (structureDerived Y)).shiftClosure ℤ
   let _ : ((tensor Y).obj F).CommShift ℤ :=
     (smallEtaleDerivedTensorProduct B S hS Y).commShift_right F

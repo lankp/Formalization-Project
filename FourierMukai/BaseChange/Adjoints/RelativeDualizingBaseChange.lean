@@ -179,8 +179,8 @@ theorem homEquiv_symm_relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory) :
         (upperTimes f').map (pullStructureQcIso g.hom).hom := by
   let := monoidalDqc Y.obj; let := monoidalDqc Y'.obj
   let := pullQcMonoidal g'.hom
-  unfold relativeDualBaseChange
-  rw [Adjunction.homEquiv_naturality_right_symm, homEquiv_symm_qcHomPullbackMap]
+  rw [relativeDualBaseChange_eq, betaStructure_eq, Adjunction.homEquiv_naturality_right_symm,
+    homEquiv_symm_qcHomPullbackMap]
   exact Category.assoc _ _ _
 
 /-- `θ_E ⊗ L(g')^*E` followed by the evaluation at `(f')^×𝒪` is the tensorator of `L(g')^*`, the

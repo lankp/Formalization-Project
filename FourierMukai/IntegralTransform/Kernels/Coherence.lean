@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.IntegralTransform.Kernels.Characterizations
 public import FourierMukai.IntegralTransform.Kernels.Convolution
 public import FourierMukai.Openness.ProperPushforward
 
@@ -91,6 +92,7 @@ theorem dminusCoh_convolution (hS' : IsNoetherianSpace S') {f₁ : Y₁ ⟶ S'} 
       (BaseChange.isPseudoCoherent_of_dminusCoh hY₁₂ hK₁))
     (isPseudoCoherent_smallEtaleDerivedModulePullback (p₂₃ f₁ f₂ f₃) _
       (BaseChange.isPseudoCoherent_of_dminusCoh hY₂₃ hK₂))
+  rw [convolution_eq]
   exact BaseChange.dminusCoh_of_isPseudoCoherent hY₁₃
     (qcohDerived_derivedModulePushforward_obj B S hS _ (isQuasiCompact_of_isProper hp)
       (isQuasiSeparated_of_isProper hp) _ hMq)

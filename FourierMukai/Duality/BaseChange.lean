@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.Chi
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangeMap
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChangeAffineTorDimension
@@ -158,8 +159,9 @@ theorem isIso_upperTimesBaseChange_app_of_isAffine {U' U : BigFppfOver B S hS}
     (hv : IsFlat B S hS (representedSpaceMap B S hS v₀).hom)
     (E : (AlgebraicSpace.Dqc ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).FullSubcategory)
     (hE : DerivedCategoryB.IsBoundedBelow E.obj) :
-    IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app E) :=
-  isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorDimension
+    IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app E) := by
+  rw [upperTimesBaseChange_eq]
+  exact isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorDimension
     B.contains_terminal v₀ sq hgp hZN
     (torIndependent_of_isFlat g hv) (HasFiniteTorDimension.of_isFlat hv) E hE
 

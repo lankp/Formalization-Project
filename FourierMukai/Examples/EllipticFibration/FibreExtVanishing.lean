@@ -88,7 +88,7 @@ theorem hom_structureObj_shift_eq_zero_of_isGenusOneCurve (U : BigFppfOver B S h
   obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hpos
   have hm : 1 < m := by lia
   have hdim : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj U) ≤
-      ((1 : ℕ) : WithBot ℕ∞) := le_of_eq (by rw [hπ.2.1]; rfl)
+      ((1 : ℕ) : WithBot ℕ∞) := le_of_eq (by rw [hπ.topologicalKrullDim_eq_one]; rfl)
   have hZ : IsZero (((globalSectionsAb B S hS (schemeSpace U)).rightDerived m).obj
       (SheafOfModules.unit _)) := by
     rw [isZero_rightDerived_globalSectionsAb_iff]

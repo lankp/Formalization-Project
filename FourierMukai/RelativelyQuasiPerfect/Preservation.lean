@@ -206,17 +206,17 @@ theorem isQuasiPerfect_of_compactGenerator {Y X : AlgebraicSpaces B S hS} (f : Y
     {E : D B S hS Y} (hE : Dqc Y E)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hG : IsCompactGeneratorQc G)
     (h : Perf X ((push f).obj (tensorObj E (qcObj G)))) : IsQuasiPerfect f E := by
-  refine ⟨hE, fun P hP ↦ ?_⟩
+  refine isQuasiPerfect_iff.2 ⟨hE, fun P hP ↦ ?_⟩
   have := isStableUnderRetracts_pushTensorPerfZ f E hXqc hXqs hfqc
     hfqs hE
   have hT : IsClosed (Set.univ : Set (points B S hS Y.1)) := isClosed_univ
   have hTc : _root_.IsCompact (Set.univ : Set (points B S hS Y.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
   have hGp : Perf Y (qcObj G) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs
-    G).1 hG.1
+    G).1 hG.isCompactObject
   let G' : DqcZ Y Set.univ := ⟨G, fun _ ↦ Set.subset_univ _⟩
   have hGg : IsZeroDetecting G' :=
-    isZeroDetecting_of_detects Y Set.univ G' fun E _ ↦ hG.2 E.obj E.property
+    isZeroDetecting_of_detects Y Set.univ G' fun E _ ↦ hG.isZero E.obj E.property
   -- the thick envelope of `G` is `Perf(Y)`
   have henv := triangEnvelope_singleton_eq_isCompactObject Y hYqc hYqs
     Set.univ hT hTc G' hGp hGg
@@ -249,7 +249,7 @@ def transformObjIso (E : D B S hS (pullback f₁ f₂)) (A : D B S hS Y₁) :
 theorem perf_transformOver_obj_of_isQuasiPerfect_snd
     {E : D B S hS (pullback f₁ f₂)} (hE : IsQuasiPerfect (pullback.snd f₁ f₂) E)
     (A : D B S hS Y₁) (hA : Perf Y₁ A) : Perf Y₂ ((transformOver f₁ f₂ E).obj A) :=
-  RingedSite.IsPerfect.of_iso _ (hE.2 _
+  RingedSite.IsPerfect.of_iso _ (hE.perf_push_tensorObj
     (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback (pullback.fst f₁ f₂) A hA))
     (transformObjIso f₁ f₂ E A).symm
 
@@ -312,9 +312,9 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
   obtain ⟨hGq, hG⟩ := isCompactGeneratorQc_boxObj f₁ f₂ hS'qc hS'qs hY₁qc hY₁qs
       hY₂qc hY₂qs G₁ G₂ hG₁ hG₂
   have hG₁p : Perf Y₁ (qcObj G₁) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁qc
-    hY₁qs G₁).1 hG₁.1
+    hY₁qs G₁).1 hG₁.isCompactObject
   have hG₂p : Perf Y₂ (qcObj G₂) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂qc
-    hY₂qs G₂).1 hG₂.1
+    hY₂qs G₂).1 hG₂.isCompactObject
   have hbox := perf_push_tensorObj_boxObj f₁ f₂ hp₂qc hp₂qs hE hG₁p hG₂p (h _ hG₁p)
   -- hence every perfect object of `D_qc(Y₁ ×_{S'} Y₂)` (`isQuasiPerfect_of_compactGenerator`)
   exact isQuasiPerfect_of_compactGenerator

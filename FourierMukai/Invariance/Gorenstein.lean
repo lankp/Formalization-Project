@@ -5,8 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Duality.SerreFunctorGorenstein
 public import FourierMukai.Invariance.SerreFunctor
+public import FourierMukai.Openness.Basic
 
 /-!
 # Gorensteinness of Fourier–Mukai partners
@@ -67,7 +69,7 @@ theorem isEquivalenceOn_dbCoh_of_dqc (hS' : IsNoetherianSpace S') (hf₁ : IsPro
   have hW := BaseChange.isNoetherianSpace_of_isProperHom _ hY₂
     (BaseChange.isProperHom_snd (f₂ := f₂) hf₁)
   obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K
-    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2) (.inl h)
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.dqc hK.isPseudoCoherent) (.inl h)
   have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK
     h₁ h₂ true
   simp only [fFOrEquivOn_true] at htfae
@@ -94,8 +96,9 @@ theorem isGorenstein_iff_of_isEquivalenceOn (hS' : IsNoetherianSpace S')
     (h : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ E)) :
     Space.IsGorenstein B S hS f₁.hom ↔ Space.IsGorenstein B S hS f₂.hom := by
   have hp : Openness.AreFourierMukaiPartners f₁ f₂ :=
-    ⟨E, hE, (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hE h).2.1⟩
-  obtain ⟨E', hE', h'⟩ := hp.symm hS' hf₁ hf₂
+    Openness.areFourierMukaiPartners_iff.2 ⟨E, hE,
+      (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hE h).2.1⟩
+  obtain ⟨E', hE', h'⟩ := Openness.areFourierMukaiPartners_iff.1 (hp.symm hS' hf₁ hf₂)
   rw [← Duality.nonempty_serreFunctor_iff_isGorenstein hS' hf₁ hfl₁,
     ← Duality.nonempty_serreFunctor_iff_isGorenstein hS' hf₂ hfl₂]
   exact ⟨nonempty_serreFunctor_of_isEquivalenceOn hS' hf₁ hf₂ hE h,

@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.CompleteIntersection.DerivedInvariance
 public import FourierMukai.CompleteIntersection.FibrePartners
+public import FourierMukai.ForStacks.AlgebraicGeometry.Fiber.Proper
 public import FourierMukai.ForStacks.AlgebraicGeometry.LocalCompleteIntersection
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.FiberCriterion
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Syntomic.QuasiFinite
@@ -44,11 +45,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 namespace FourierMukai.CompleteIntersection
 
 variable {S Y₁ Y₂ : Scheme.{u}}
-
-/-- The fibres of a proper morphism are proper over the residue fields. -/
-instance instIsProperFiberToSpecResidueField {X : Scheme.{u}} (f : X ⟶ S) [IsProper f] (s : S) :
-    IsProper (f.fiberToSpecResidueField s) :=
-  inferInstanceAs (IsProper (Limits.pullback.snd f (S.fromSpecResidueField s)))
 
 /-- A flat morphism $f \colon X \to S$ locally of finite presentation is syntomic if and only
 if every fibre $X_s$ is a local complete intersection (Stacks, Tag 01UF, AxiomMath's

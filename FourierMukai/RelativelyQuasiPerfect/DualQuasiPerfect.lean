@@ -82,6 +82,6 @@ theorem isQuasiPerfect_qcHom_upperTimes
       ((qcHom adjY E).obj ((upperTimes f hf).obj P))) := by
   have h := isQuasiPerfect_sheafHomObj_upperTimes_of_perf f hf hXqc hE hpc P hP
   exact isQuasiPerfect_of_iso
-    (qcHomIsoSheafHomObj adjY E (tensorQcRightQcHomAdj adjY E) _ h.1).symm h
+    (qcHomIsoSheafHomObj adjY E (tensorQcRightQcHomAdj adjY E) _ h.dqc).symm h
 
 end FourierMukai.RelativelyQuasiPerfect

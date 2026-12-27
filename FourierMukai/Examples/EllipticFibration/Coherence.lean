@@ -114,7 +114,7 @@ section DbCoh
 /-- **`𝒪_X ∈ D^b_coh(X)`**: in degree zero, quasi-coherent, and perfect hence pseudo-coherent
 (Stacks 08G8). -/
 theorem dbCoh_structureObj (X : AlgebraicSpaces B S hS) : DbCoh X (structureObj X) :=
-  ⟨(Perfectness.dbqc_iff _).2
+  dbCoh_iff.2 ⟨(Perfectness.dbqc_iff _).2
       ⟨⟨0, 0, inferInstanceAs (DerivedCategory.IsGE (structureDerived X) 0),
         inferInstanceAs (DerivedCategory.IsLE (structureDerived X) 0)⟩,
           Dqc_structureObj X⟩,
@@ -135,7 +135,7 @@ theorem dbCoh_diagCone : DbCoh (pullback f f) (diagCone f) := by
   have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
   have hP := BaseChange.isNoetherianSpace_of_isProperHom (pullback.fst f f) hY
     (BaseChange.isProperHom_fst hf)
-  exact BaseChange.dbCoh_obj₃ (structureConeTriangle_distinguished (pullback.diagonal f))
+  exact BaseChange.dbCoh_obj₃ (mk_structureUnit_distinguished (pullback.diagonal f))
     (dbCoh_structureObj _)
     (BaseChange.dbCoh_push_of_isProper (pullback.diagonal f) hP
       (isProperHom_diagonal f hf) (dbCoh_structureObj Y))
@@ -143,8 +143,9 @@ theorem dbCoh_diagCone : DbCoh (pullback f f) (diagCone f) := by
 include hX hf in
 /-- **`𝓘_{Δ_f} ∈ D^b_coh(Y ×_X Y)`** (bounded, quasi-coherent and pseudo-coherent) for
 `f : Y ⟶ X` proper with `X` Noetherian. -/
-theorem dbCoh_diagIdeal : DbCoh (pullback f f) (diagIdeal f) :=
-  BaseChange.dbCoh_shift (dbCoh_diagCone f hX hf) (-1)
+theorem dbCoh_diagIdeal : DbCoh (pullback f f) (diagIdeal f) := by
+  rw [diagIdeal_eq]
+  exact BaseChange.dbCoh_shift (dbCoh_diagCone f hX hf) (-1)
 
 end Kernel
 

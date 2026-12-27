@@ -9,6 +9,7 @@ public import FourierMukai.BaseChange.Adjoints.Transform
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.LiftShift
 public import FourierMukai.IntegralTransform.Kernels.Induced
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 
 /-!
 # GL26 Definition C.3 as printed: `Φ_w` on `D_qc`

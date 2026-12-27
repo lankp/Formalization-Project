@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
 public import FourierMukai.AlgebraicSpace.Functors
@@ -83,8 +84,8 @@ def pushQcSupported
   (quasicoherentDerivedSupportedOn X _).lift
     ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙
       pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
-    fun E ↦ (push_dqcSupported j hj hjqc V hV
-      ⟨E.obj.property, E.property⟩).2
+    fun E ↦ (dqcSupported_iff.1 (push_dqcSupported j hj hjqc V hV
+      (dqcSupported_iff.2 ⟨E.obj.property, E.property⟩))).2
 
 /-- **Lemma 5.7** (`lem:qcqs_open_pushforward`).  Let `j : U ⟶ X` be a quasi-compact open
 immersion of algebraic spaces with `X` quasi-compact.  Then

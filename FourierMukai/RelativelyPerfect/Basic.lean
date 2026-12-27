@@ -45,3 +45,73 @@ verbatim.  No hypothesis is added or dropped otherwise.  The definitions use onl
 -/
 
 public section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {X Y : AlgebraicSpaces B S hS}
+
+/-- `E` is `f`-perfect if and only if `E ∈ D_qc(Y)` and `E ⊗^L Lf^*A ∈ D^b_qc(Y)` for every
+`A ∈ D^b_qc(X)`. -/
+theorem isRelativelyPerfect_iff {f : Y ⟶ X} {E : D B S hS Y} :
+    IsRelativelyPerfect f E ↔
+      Dqc Y E ∧ ∀ A : D B S hS X, Dbqc X A → Dbqc Y (tensorObj E ((pull f).obj A)) :=
+  Iff.rfl
+
+/-- An `f`-perfect complex has quasi-coherent cohomology. -/
+theorem IsRelativelyPerfect.dqc {f : Y ⟶ X} {E : D B S hS Y} (h : IsRelativelyPerfect f E) :
+    Dqc Y E :=
+  h.1
+
+/-- If `E` is `f`-perfect and `A ∈ D^b_qc(X)`, then `E ⊗^L Lf^*A ∈ D^b_qc(Y)`. -/
+theorem IsRelativelyPerfect.dbqc_tensorObj_pull {f : Y ⟶ X} {E : D B S hS Y}
+    (h : IsRelativelyPerfect f E) {A : D B S hS X} (hA : Dbqc X A) :
+    Dbqc Y (tensorObj E ((pull f).obj A)) :=
+  h.2 A hA
+
+/-- `E` is `f`-quasi-perfect if and only if `E ∈ D_qc(Y)` and `Rf_*(E ⊗^L P) ∈ Perf(X)` for every
+`P ∈ Perf(Y)`. -/
+theorem isQuasiPerfect_iff {f : Y ⟶ X} {E : D B S hS Y} :
+    IsQuasiPerfect f E ↔
+      Dqc Y E ∧ ∀ P : D B S hS Y, Perf Y P → Perf X ((push f).obj (tensorObj E P)) :=
+  Iff.rfl
+
+/-- An `f`-quasi-perfect complex has quasi-coherent cohomology. -/
+theorem IsQuasiPerfect.dqc {f : Y ⟶ X} {E : D B S hS Y} (h : IsQuasiPerfect f E) : Dqc Y E :=
+  h.1
+
+/-- If `E` is `f`-quasi-perfect and `P ∈ Perf(Y)`, then `Rf_*(E ⊗^L P) ∈ Perf(X)`. -/
+theorem IsQuasiPerfect.perf_push_tensorObj {f : Y ⟶ X} {E : D B S hS Y} (h : IsQuasiPerfect f E)
+    {P : D B S hS Y} (hP : Perf Y P) : Perf X ((push f).obj (tensorObj E P)) :=
+  h.2 P hP
+
+/-- `f` is quasi-perfect if and only if `Rf_*P ∈ Perf(X)` for every `P ∈ Perf(Y)`. -/
+theorem isQuasiPerfectHom_iff {f : Y ⟶ X} :
+    IsQuasiPerfectHom f ↔ ∀ P : D B S hS Y, Perf Y P → Perf X ((push f).obj P) :=
+  Iff.rfl
+
+/-- If `f` is quasi-perfect and `P ∈ Perf(Y)`, then `Rf_*P ∈ Perf(X)`. -/
+theorem IsQuasiPerfectHom.perf_push {f : Y ⟶ X} (h : IsQuasiPerfectHom f) {P : D B S hS Y}
+    (hP : Perf Y P) : Perf X ((push f).obj P) :=
+  h P hP
+
+/-- `f` has finite tor-dimension if and only if the complexes `Lf^*M`, for `M` quasi-coherent, have
+their cohomology in one interval. -/
+theorem hasGlobalFiniteTorDimension_iff {f : Y ⟶ X} :
+    HasGlobalFiniteTorDimension f ↔
+      ∃ a b : ℤ, ∀ M : Space.Modules.{u, u} B S hS X.1 X.2, qcoh X M → ∀ j ∉ Set.Icc a b,
+        IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) j).obj
+          ((pull f).obj ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2)
+            0).obj M))) :=
+  Iff.rfl
+
+end FourierMukai.RelativelyPerfect

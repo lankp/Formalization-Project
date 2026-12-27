@@ -138,8 +138,9 @@ already.  No namespace is named after a source, except in `Preprints/` and the c
 - **No theorem as a hypothesis**: a hypothesis is an object, a property or an instance.  Hypotheses are not
   bundled into structures (`…Data`, `…Hypotheses`); a structure is an object with a name in the
   literature, with an example in `FourierMukaiExamples` and no field that could be proved.
-- **API.**  A definition comes with its characterizing lemmas in its own file; other files use them, not
-  its body (no `unfold`, `delta`, `show` or `rfl` on it).  Repeated boilerplate means a missing lemma.
+- **API.**  A definition comes with its characterizing lemmas in its own file or, for a definition in a
+  `Defs.lean`, in the module beside it; other files use them, not its body (no `unfold`, `delta`, `show` or
+  `rfl` on it).  Repeated boilerplate means a missing lemma.
 - Arguments stand left of the colon when the proof would introduce them; binder and return types are
   given.  No conjunctions as hypotheses; `≠` in hypotheses, `<` in conclusions; Mathlib's normal forms.
 - `def` by default; `abbrev` only when unfolding is intended, saying why; `irreducible_def` only with a

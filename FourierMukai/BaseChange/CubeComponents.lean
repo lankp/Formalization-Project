@@ -8,6 +8,7 @@ module
 public import FourierMukai.BaseChange.Cube.Defs
 public import FourierMukai.BaseChange.CubeIsomorphisms
 public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Unique
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 public import
     StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
@@ -63,12 +64,8 @@ lemma lam_hom_eq_pullbackSquareIso {X Y X' Y' : AlgebraicSpaces B S hS} {f : X �
       (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w).hom ≫
         (smallEtaleDerivedModulePullbackCompIso B S hS f' g).inv := by
   refine (lam_hom_eq_smallEtaleDerivedModulePullbackCompIso sq sq.w.symm).trans ?_
-  change (smallEtaleDerivedModulePullbackCompIso B S hS g' f).hom ≫
-    (smallEtaleDerivedModulePullbackCompIso B S hS f' g ≪≫ eqToIso _).inv =
-    (smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
-      eqToIso (congrArg (fun k ↦ pull k) sq.w)).hom ≫
-      (smallEtaleDerivedModulePullbackCompIso B S hS f' g).inv
-  simp only [Iso.trans_hom, Iso.trans_inv, eqToIso.hom, eqToIso.inv, Category.assoc]
+  rw [smallEtaleDerivedModulePullbackSquareIso_hom, Iso.trans_inv, eqToIso.inv]
+  exact (Category.assoc _ _ _).symm
 
 /-- The canonical composition isomorphism of derived pushforwards is AxiomMath's
 `smallEtaleDerivedPushforwardCompIsoToposHom`: both are conjugate to the composition isomorphism of
@@ -97,6 +94,44 @@ lemma rho_hom_eq_pushforwardCompIso {X Y X' Y' : AlgebraicSpaces B S hS} {f : X 
 
 /-! ### The components -/
 
+section Transform
+
+variable {W W' Y₁ Y₁' Y₂ Y₂' : AlgebraicSpaces B S hS} {p₁ : W ⟶ Y₁} {p₂ : W ⟶ Y₂}
+  {q₁ : W' ⟶ Y₁'} {q₂ : W' ⟶ Y₂'} {t' : W' ⟶ W} {t₁ : Y₁' ⟶ Y₁} {t₂ : Y₂' ⟶ Y₂}
+  (h₁ : t' ≫ p₁ = q₁ ≫ t₁) (h₂ : t' ≫ p₂ = q₂ ≫ t₂)
+
+/-- $\alpha^K_E$ is the base change map followed by $\mathbf{R}(q_2)_*$ of the monoidality of
+$\mathbf{L}(t')^*$ and the composition isomorphisms of derived pullbacks. -/
+theorem transformPullMap_eq (K : D B S hS W) (E : D B S hS Y₁) :
+    transformPullMap h₁ h₂ K E =
+      smallEtaleDerivedModuleBaseChangeMap B S hS p₂ t₂ q₂ t' h₂
+          (tensorObj ((pull p₁).obj E) K) ≫
+        (push q₂).map ((smallEtaleDerivedPullbackTensorIso t').hom.app ((pull p₁).obj E, K) ≫
+          ((tensor W').map
+            ((smallEtaleDerivedModulePullbackSquareIso B S hS p₁ t₁ q₁ t' h₁).hom.app E ≫
+              (smallEtaleDerivedModulePullbackCompIso B S hS q₁ t₁).inv.app E)).app
+                ((pull t').obj K)) :=
+  rfl
+
+/-- $\beta^K_E$ is $\mathbf{R}(p_2)_*$ of the base change map and the projection formula map,
+followed by the composition isomorphisms of derived pushforwards. -/
+theorem transformPushMap_eq (K : D B S hS W) (E : D B S hS Y₁') :
+    transformPushMap h₁ h₂ K E =
+      ((push p₂).map
+          (((tensor W).map
+              (smallEtaleDerivedModuleBaseChangeMap B S hS t₁ p₁ t' q₁ h₁.symm E)).app K ≫
+            smallEtaleProjectionFormulaMap B S hS t' ((pull q₁).obj E) K) ≫
+        (smallEtaleDerivedPushforwardCompIsoToposHom B S hS t' p₂ ≪≫
+          eqToIso (congrArg (fun f ↦ push f) h₂) ≪≫
+            (smallEtaleDerivedPushforwardCompIsoToposHom B S hS q₂ t₂).symm).hom.app
+          (tensorObj ((pull q₁).obj E) ((pull t').obj K)) :
+        (spanTransform p₁ p₂ K).obj ((push t₁).obj E) ⟶
+          (push t₂).obj ((spanTransform q₁ q₂ ((pull t').obj K)).obj E)) := by
+  unfold transformPushMap
+  exact congrArg₂ (· ≫ ·) rfl (congrArg (fun τ ↦ NatTrans.app τ _) rfl)
+
+end Transform
+
 variable (C : FMCube (AlgebraicSpaces B S hS)) (K : D B S hS C.Y₁₂)
 
 /-- **The components of $\alpha^K$** ([GL26, proof of Lemma 6.11]): flat base change, monoidality
@@ -120,7 +155,7 @@ theorem alpha_app_eq_transformPullMap (E : D B S hS C.Y₁) :
       smallEtaleDerivedModuleBaseChangeMap B S hS C.f'₁ C.t₂ C.g'₁ C.t' C.isPullback₂.w
         (tensorObj ((pull C.f'₂).obj E) K) :=
     theta_app_eq_baseChangeMap C.sq₂ C.isPullback₂.w _
-  rw [hθ, hl, NatTrans.comp_app]
+  rw [transformPullMap_eq, hθ, hl, NatTrans.comp_app]
   rfl
 
 /-- A component of a natural transformation at two equal objects.  The kernel compares the
@@ -137,7 +172,7 @@ theorem beta_app_eq_transformPushMap (E : D B S hS C.Y₁T) :
     (C.beta (tensorPullPushData B S hS) K).app E =
       transformPushMap C.isPullback₁.w C.isPullback₂.w K E := by
   refine (C.beta_app (tensorPullPushData B S hS) K E).trans ?_
-  unfold transformPushMap
+  rw [transformPushMap_eq]
   exact congrArg₂ (· ≫ ·) (congrArg (push C.f'₁).map (congrArg₂ (· ≫ ·)
       (congrArg ((tensorPullPushData B S hS).tensorRight C.Y₁₂ K).map
         (theta_app_eq_baseChangeMap C.sq₁ C.isPullback₁.w.symm E)) (projMap_app_eq C.t' K _)))

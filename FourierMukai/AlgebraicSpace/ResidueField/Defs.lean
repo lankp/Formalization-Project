@@ -39,14 +39,15 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The spectrum of the residue field at a point `p` of the scheme of an object `T` of the site, as
-an object of the site over `S`. -/
-def residueFieldObject (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
+an object of the site over `S`.  An abbreviation, so that its scheme is this spectrum. -/
+abbrev residueFieldObject (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
     BigFppfOver B S hS :=
   Over.mk (⟨((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField p ≫ T.hom.hom⟩ :
     B.obj (B.residueField_spec_contains T.left.property p) ⟶ B.obj hS)
 
-/-- The canonical morphism `g_p : Spec κ(p) ⟶ Spec 𝒪_{T,p}` of the site. -/
-def residueFieldObjectHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
+/-- The canonical morphism `g_p : Spec κ(p) ⟶ Spec 𝒪_{T,p}` of the site.  An abbreviation, so that
+it is this morphism of schemes. -/
+abbrev residueFieldObjectHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
     residueFieldObject T p ⟶ stalkObject T p :=
   Over.homMk ⟨Spec.map (((BigFppfOver.toScheme B S hS).obj T).residue p)⟩
     (InducedCategory.hom_ext (Category.assoc _ _ _).symm)

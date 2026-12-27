@@ -64,13 +64,14 @@ theorem exists_isCompactGeneratorQc
   obtain ⟨P, hP, -, hgen⟩ := exists_perfect_compact_generator X hXqc hXqs Set.univ
     isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty)
-  refine ⟨P.obj, (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs P.obj).2 hP, fun
-    E hE horth ↦ ?_⟩
+  refine ⟨P.obj, isCompactGeneratorQc_iff.2
+    ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs P.obj).2 hP,
+      fun E hE horth ↦ ?_⟩⟩
   let E' : DqcZ X Set.univ :=
     ⟨⟨E, hE⟩, (AlgebraicSpace.cohomologySupportedOn_iff_supp_subset X Set.univ E).2
       (Set.subset_univ _)⟩
   let F := ιZ X Set.univ
-  have hz : IsZero E' := hgen fun n f ↦ by
+  have hz : IsZero E' := WeakApproximability.isZeroDetecting_iff.1 hgen fun n f ↦ by
     apply F.map_injective
     rw [Functor.map_zero, ← cancel_epi ((F.commShiftIso n).inv.app P), comp_zero]
     exact horth n _

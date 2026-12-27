@@ -141,10 +141,11 @@ theorem finite_sections_sheafExtModule [IsLocallyNoetherian X] {U : X.Opens} (hU
 
 /-- The pieces of the graded module $\bigoplus_q \mathcal{E}xt^q(E, F)$ are quasi-coherent. -/
 theorem isQuasicoherent_sheafExtGradedModule_piece (q : ℤ) :
-    ((sheafExtGradedModule f E F hE hF).piece q).IsQuasicoherent :=
+    ((sheafExtGradedModule f E F hE hF).piece q).IsQuasicoherent := by
   have := LocallyOfFiniteType.isLocallyNoetherian f
   have := isCoherent_derivedSheafExt E F hE hF q
-  isQuasicoherent_of_isCoherent (sheafExtModule E F q)
+  rw [sheafExtGradedModule_piece]
+  exact isQuasicoherent_of_isCoherent (sheafExtModule E F q)
 
 include hE hF in
 /-- The sheaves $\mathcal{E}xt^q(E, F)$ have no nonzero sections over an open subset disjoint from

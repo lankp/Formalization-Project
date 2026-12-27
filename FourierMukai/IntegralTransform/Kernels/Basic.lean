@@ -126,12 +126,22 @@ theorem structureObj_eq_structureDerived : structureObj X = structureDerived X :
 def tensorRightUnitor : (tensor X).flip.obj (structureObj X) ≅ 𝟭 (D B S hS X) :=
   (smallEtaleDerivedTensorProduct B S hS X).unitNatIso
 
+/-- The right unit law of `⊗^L` is AxiomMath's `DerivedTensorProduct.unitNatIso`. -/
+theorem tensorRightUnitor_eq :
+    tensorRightUnitor X = (smallEtaleDerivedTensorProduct B S hS X).unitNatIso :=
+  rfl
+
 /-- **The left unit law of `⊗^L`**: `𝒪_X ⊗^L - ≅ 𝟭`, the symmetry of `⊗^L` followed by the right
 unit law.  AxiomMath also has `DerivedTensorProduct.leftUnitor`, the unit law of the monoidal
 structure of Stacks 0FPT.  The one here is built from `DerivedTensorProduct.unitNatIso` because
 AxiomMath proves the compatibility of that unit law with derived pullback. -/
 def tensorLeftUnitor : (tensor X).obj (structureObj X) ≅ 𝟭 (D B S hS X) :=
   (tensorBraiding X).app (structureObj X) ≪≫ tensorRightUnitor X
+
+/-- The left unitor is the braiding followed by the right unitor. -/
+theorem tensorLeftUnitor_eq : tensorLeftUnitor X =
+    (tensorBraiding X).app (structureObj X) ≪≫ tensorRightUnitor X :=
+  rfl
 
 /-- **`𝒪_X ∈ D_qc(X)`**: its only nonzero cohomology sheaf is `𝒪_X`, which is quasi-coherent
 (Stacks 03DL(6), AxiomMath's instance `SheafOfModules.isQuasicoherentOnSite_unit`). -/

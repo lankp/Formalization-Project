@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.Rho
 
 /-!
@@ -50,9 +51,10 @@ theorem dplusQc_upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Co
       ((upperTimes c.p (c.isQcqsHom_p hXN.1 hXN.2.1)).obj E).obj :=
     (quasicoherentDerivedRightAdjoint_boundedBelow B.contains_terminal c.p hN.1 hN.2.1 hXN.2.1
       hXN.1).1 E hE.1
+  rw [upperShriek_eq c hXN.1 hXN.2.1 (c.isQcqsHom_p hXN.1 hXN.2.1)]
   exact ⟨isBoundedBelow_smallEtaleDerivedModulePullback_of_isEtale c.j
     (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j) _ hb,
-    ((upperShriek c hXN.1 hXN.2.1).obj E).property⟩
+    ObjectProperty.FullSubcategory.property _⟩
 
 end FourierMukai.Duality
 

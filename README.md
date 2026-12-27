@@ -1,4 +1,4 @@
-# Derived Categories and Algebraic Geometry in Lean
+# Formalization Project
 
 A Lean 4 formalization of topics in commutative algebra, algebraic geometry, singularity theory and
 derived categories.  It is AI-assisted and free for others to use.

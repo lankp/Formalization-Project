@@ -45,14 +45,15 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The spectrum of the local ring at a point `p` of the scheme of an object `T` of the site, as an
-object of the site over `S`. -/
-def stalkObject (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
+object of the site over `S`.  An abbreviation, so that its scheme is this spectrum. -/
+abbrev stalkObject (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
     BigFppfOver B S hS :=
   Over.mk (⟨((BigFppfOver.toScheme B S hS).obj T).fromSpecStalk p ≫ T.hom.hom⟩ :
     B.obj (B.contains_spec_stalk_of_contains T.left.property p) ⟶ B.obj hS)
 
-/-- The canonical morphism `Spec 𝒪_{T,p} ⟶ T` of the site. -/
-def stalkObjectHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
+/-- The canonical morphism `Spec 𝒪_{T,p} ⟶ T` of the site.  An abbreviation, so that it is this
+morphism of schemes. -/
+abbrev stalkObjectHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
     stalkObject T p ⟶ T :=
   Over.homMk ⟨((BigFppfOver.toScheme B S hS).obj T).fromSpecStalk p⟩ rfl
 

@@ -10,6 +10,7 @@ public import FourierMukai.Examples.EllipticFibration.FibreExtVanishing
 public import FourierMukai.Examples.EllipticFibration.StructureCone
 public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.UnitIso
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.HigherDirectImageAffineBase
+public import FourierMukai.IntegralTransform.Kernels.Characterizations
 public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorSingleAcyclic
 public import StacksFrontier.AlgebraicGeometry.Cohomology.DerivedSections
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
@@ -99,8 +100,8 @@ theorem isIso_structureUnit_of_isPullback {X Y X' Y' : AlgebraicSpaces B S hS} {
     (hg : IsFlat B S hS g.hom) (h : IsIso (structureUnit f)) : IsIso (structureUnit f') := by
   obtain ⟨e⟩ := nonempty_pull_structureCone_iso sq hqc hqs
     (torIndependent_of_isFlat_left g f hg).symm
-  have hz := (Triangle.isZero₃_iff_isIso₁ _ (structureConeTriangle_distinguished f)).2 h
-  exact (Triangle.isZero₃_iff_isIso₁ _ (structureConeTriangle_distinguished f')).1
+  have hz := (Triangle.isZero₃_iff_isIso₁ _ (mk_structureUnit_distinguished f)).2 h
+  exact (Triangle.isZero₃_iff_isIso₁ _ (mk_structureUnit_distinguished f')).1
     (((pull g).map_isZero hz).of_iso e.symm)
 
 /-- The canonical morphism `g^*𝒪_Y ⟶ 𝒪_X` is an isomorphism. -/
@@ -205,6 +206,7 @@ theorem isIso_structureUnit_of_isZero_rightDerived {X Y : AlgebraicSpaces B S hS
       (RingedToposHom.unitStructureMap (smallEtaleRingedToposHom B S hS g)) ≫
         (smallEtaleToposPushforwardSingleUnit B S hS g).app (SheafOfModules.unit _)) :=
     IsIso.comp_isIso' (Functor.map_isIso _ _) h2
+  rw [IntegralTransform.Elliptic.structureUnit_eq]
   exact (pullPushAdj g).isIso_unit_app_comp_map_of_isIso _
     (IsIso.comp_isIso' (IsIso.id _) (IsIso.comp_isIso' hx (IsIso.id _)))
     (isIso_pull_map_structureMap_comp_counit g) (pullStructureIso g)

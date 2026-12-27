@@ -59,10 +59,21 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
 def genCoaisle (G : C) : ObjectProperty C := fun Y ↦
   ∀ n : ℤ, 0 ≤ n → ∀ f : G⟦n⟧ ⟶ Y, f = 0
 
+omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
+/-- `Y` lies in `tG^{≥ 1}` if and only if `Hom(G[n], Y) = 0` for every `n ≥ 0`. -/
+theorem genCoaisle_iff {G Y : C} : genCoaisle G Y ↔ ∀ n : ℤ, 0 ≤ n → ∀ f : G⟦n⟧ ⟶ Y, f = 0 :=
+  Iff.rfl
+
 /-- `G` *detects boundedness below uniformly* for `t`: there is `A` such that every `Y` with
 `Hom(G[n], Y) = 0` for all `n ≥ 0` lies in `t^{≥ A}`. -/
 def DetectsBelowUniformly (t : TStructure C) (G : C) : Prop :=
   ∃ A : ℤ, ∀ Y : C, genCoaisle G Y → t.IsGE Y A
+
+/-- `G` detects boundedness below uniformly for `t` if and only if some `A` has the property that
+every object of `tG^{≥ 1}` lies in `t^{≥ A}`. -/
+theorem detectsBelowUniformly_iff {t : TStructure C} {G : C} :
+    DetectsBelowUniformly t G ↔ ∃ A : ℤ, ∀ Y : C, genCoaisle G Y → t.IsGE Y A :=
+  Iff.rfl
 
 omit [HasZeroObject C] [Pretriangulated C] in
 /-- A map `G[n] ⟶ Y[k]` vanishes as soon as every map `G[n - k] ⟶ Y` does. -/

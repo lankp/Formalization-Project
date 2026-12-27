@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.EtaleShriek
 public import FourierMukai.Duality.TorLocus.CoproductDescent
 public import FourierMukai.Duality.TorLocus.FlatDirectImage
@@ -106,6 +107,7 @@ theorem isIso_map_upperTimesBaseChange_app_paste_vert_iff {C : Type*} [Category*
     hj.srcQc hj.srcQs
     hq.srcQc hq.srcQs hq.tgtQs hQqc hQqs hYqc hYqs (torIndependent_of_isFlat j hwf)
     (torIndependent_of_isFlat q hvf) E
+  simp only [upperTimesBaseChange_eq]
   exact (iff_of_eq (congrArg (fun φ ↦ IsIso (F.map φ)) h)).trans (isIso_map_comp₄_iff F _ _
     (@Functor.map_isIso _ _ _ _ _ _ (pullQc u) _ (NatIso.inv_app_isIso _ E))
     (NatIso.hom_app_isIso _ _))

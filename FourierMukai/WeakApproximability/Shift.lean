@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.WeakApproximability.Characterizations
 public import FourierMukai.WeakApproximability.Closure
 public import FourierMukai.Tags.Attribute
 

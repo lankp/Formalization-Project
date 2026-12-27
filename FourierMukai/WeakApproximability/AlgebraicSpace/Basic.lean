@@ -5,9 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Characterizations
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Defs
 public import FourierMukai.WeakApproximability.AlgebraicSpace.PerfVanishing
 public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
+public import FourierMukai.WeakApproximability.Characterizations
 public import FourierMukai.WeakApproximability.Gluing
 public import FourierMukai.WeakApproximability.TStructureExt
 public import FourierMukai.WeakApproximability.ZeroSubcategory
@@ -154,6 +156,7 @@ theorem satisfiesStandardWA_iff : SatisfiesStandardWA X ↔
     ∀ T : Set (points B S hS X.1), IsClosed T → _root_.IsCompact Tᶜ →
       ∃ W : WeakApproximationData.{u} (DqcZ X T),
         W.t = standardTStructure X T := by
+  rw [satisfiesStandardWA_iff_exists]
   refine forall₃_congr fun T _ _ ↦ exists_congr fun W ↦ ⟨fun ⟨hle, _⟩ ↦ ?_, fun h ↦ ?_⟩
   · refine TStructure.ext_le_zero (funext fun E ↦ propext ?_)
     rw [hle, Triangulated.TStructure.le_iff_isLE, standardTStructure_isLE_iff]
@@ -168,7 +171,9 @@ Source statement: "It is easy to see that standard W.A.\ implies W.A.\ in the se
 \Cref{def:wa_spaces}." -/
 @[paper LP26 "5.4"]
 theorem satisfiesWA_of_satisfiesStandardWA (h : SatisfiesStandardWA X) : SatisfiesWA X :=
-  fun T hT hTc ↦ ⟨(h T hT hTc).choose⟩
+  (satisfiesWA_iff X).2 fun T hT hTc ↦
+    have ⟨W, _⟩ := (satisfiesStandardWA_iff X).1 h T hT hTc
+    (isWeaklyApproximable_iff _).2 ⟨W⟩
 
 end Definition
 
@@ -292,6 +297,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare
       B.contains_terminal V)
     (hU : SatisfiesWA (edsOpen B S hS hsq)) (hY : SatisfiesWA (edsEtale B S hS hsq)) :
     SatisfiesWA X := by
+  rw [satisfiesWA_iff] at hU hY ⊢
   intro W hW hWc
   let j := edsOpenHom B S hS hsq
   have hj : IsOpenImmersion B S hS j.hom := hsq.isOpenSubspace.2
@@ -341,7 +347,7 @@ theorem isWeaklyApproximable_of_forall_isZero.{w, v', u'} {C : Type u'} [Categor
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] (h : ∀ X : C, IsZero X) : IsWeaklyApproximable.{w} C := by
   let F := (zeroObjects C).ι
-  have : F.EssSurj := ⟨fun X ↦ ⟨⟨X, h X⟩, ⟨Iso.refl _⟩⟩⟩
+  have : F.EssSurj := ⟨fun X ↦ ⟨⟨X, zeroObjects_iff.2 (h X)⟩, ⟨Iso.refl _⟩⟩⟩
   have : F.IsEquivalence := { }
   let e := F.asEquivalence
   let : e.functor.CommShift ℤ := (inferInstance : F.CommShift ℤ)
@@ -356,7 +362,7 @@ theorem isWeaklyApproximable_of_forall_isZero.{w, v', u'} {C : Type u'} [Categor
 /-- **An algebraic space with no points satisfies W.A.** (Definition 5.3): every `D_{qc,T}` is
 zero, its objects having cohomology sheaves with empty support (Stacks 04K5). -/
 theorem satisfiesWA_of_isEmpty (Y : AlgebraicSpaces B S hS)
-    (h : IsEmpty (points B S hS Y.1)) : SatisfiesWA Y := fun T _ _ ↦
+    (h : IsEmpty (points B S hS Y.1)) : SatisfiesWA Y := (satisfiesWA_iff Y).2 fun T _ _ ↦
   isWeaklyApproximable_of_forall_isZero fun E ↦ by
     refine IsZero.of_full_of_faithful_of_isZero (ιZ Y T) E ?_
     have hH : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor
@@ -383,6 +389,11 @@ theorem isEmpty_points_emptySpace (X₀ : AlgebraicSpaces B S hS) :
       ∅ := by
     rw [emptySubspace, ← openSubspacesOrderIso_apply B S hS X₀.1 X₀.2, OrderIso.apply_symm_apply]
   exact ⟨fun p ↦ (Set.eq_empty_iff_forall_notMem.1 h) _ ⟨p, rfl⟩⟩
+
+/-- The open subspace of `∅ ⊆ |X₀|` has no points. -/
+theorem isEmpty_points_emptySubspace (X₀ : AlgebraicSpaces B S hS) :
+    IsEmpty (points B S hS (emptySubspace X₀).1.toFunctor) :=
+  isEmpty_points_emptySpace X₀
 
 /-- The empty open subspace is quasi-compact. -/
 theorem isQuasiCompactSpace_emptySubspace (X₀ : AlgebraicSpaces B S hS) :

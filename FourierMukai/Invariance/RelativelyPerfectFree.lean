@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.BaseChange.Adjoints.Transform
 public import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
 public import FourierMukai.Equivalence.Induced
@@ -106,11 +107,12 @@ theorem isEquivalenceOn_transformOver_tfae
   -- `Φ_K` on `D_qc`: exact, and a left adjoint
   let F := pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight Kq ⋙
     pushQc (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
-  let adj : F ⊣ _ := transformAdj (pullback.fst f₁ f₂)
-    (pullback.snd f₁ f₂) hp₁.qc hp₁.qs hp₂ (coheratorAdj _ hW.1 hW.2.1) Kq
+  let i := eqToIso (BaseChange.transform_eq (pullback.fst f₁ f₂) _ hp₂.qc hp₂.qs Kq)
+  let adj : F ⊣ _ := (transformAdj (pullback.fst f₁ f₂)
+    (pullback.snd f₁ f₂) hp₁.qc hp₁.qs hp₂ (coheratorAdj _ hW.1 hW.2.1) Kq).ofNatIsoLeft i
   have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) F := fun I ↦
     adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
-  let e := transformDqcIso f₁ f₂ hp₂.qc hp₂.qs Kq
+  let e := Functor.isoWhiskerRight i.symm _ ≪≫ transformDqcIso f₁ f₂ hp₂.qc hp₂.qs Kq
   have h26' := isEquivalenceOn_tfae hY₁ hY₂ F hcop
   have e₁ := isEquivalenceOn_dqc_iff e
   have e₂ := (isEquivalenceOn_iff_of_iso e (fun _ h ↦ BaseChange.dqc_of_dminusCoh h)
@@ -157,7 +159,7 @@ theorem isRelPerfOver_of_isEquivalenceOn
   obtain ⟨h14a, h14b⟩ := FourierMukai.BaseChange.isRelativelyPerfect_iff_transformOver_preserves
     f₁ f₂ hS'
       hf₁ hf₂ K hK
-  exact ⟨h14a.2 hb.1, h14b.2 hp.1⟩
+  exact ⟨h14a.2 hb.prop_obj, h14b.2 hp.prop_obj⟩
 
 /-- Let `f_i : Y_i ⟶ S'` be proper morphisms to a Noetherian algebraic space and
 `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If `Φ_K` restricts to an equivalence `D^b_coh(Y₁) ≌ D^b_coh(Y₂)`, then
@@ -171,7 +173,8 @@ theorem isRelPerfOver_of_isEquivalenceOn_dbCoh
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   isRelPerfOver_of_isEquivalenceOn f₁ f₂ hS' (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
-    hY₂ hf₁ hf₂ K (dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2) (.inr (.inr (.inl h)))
+    hY₂ hf₁ hf₂ K (dminusCoh_of_isPseudoCoherent hW hK.dqc hK.isPseudoCoherent)
+    (.inr (.inr (.inl h)))
 
 /-- Let `f_i : Y_i ⟶ S'` be morphisms of Noetherian algebraic spaces, `f₁` proper, and
 `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` is an equivalence, then `K` is
@@ -188,7 +191,7 @@ theorem isRelPerfOverSnd_of_isEquivalenceOn_dqc
     IsRelPerfOverSnd f₁ f₂ K := by
   have hp₂ := isProperHom_snd (f₂ := f₂) hf₁
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ hp₂
-  obtain ⟨hmap, hF⟩ := hΦ
+  obtain ⟨hmap, hF⟩ := isEquivalenceOn_iff_exists.1 hΦ
   obtain ⟨hperf, -⟩ := isEquivalenceOn_perf_of_isEquivalence
     ((Dqc Y₂).lift ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ K)
       fun A ↦ hmap A.obj A.property) hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1
@@ -217,7 +220,7 @@ theorem dbCoh_of_isEquivalenceOn_transformOver
     {K : D B S hS (pullback f₁ f₂)} (hK : DminusCoh _ K)
     (hΦ : IsEquivalenceOn (AlgebraicSpace.Dqc Y₁) (AlgebraicSpace.Dqc Y₂) (transformOver f₁ f₂ K)) :
     DbCoh _ K :=
-  ⟨FourierMukai.RelativelyPerfect.dbqc_of_isRelativelyPerfect _
+  dbCoh_iff.2 ⟨FourierMukai.RelativelyPerfect.dbqc_of_isRelativelyPerfect _
       (isRelPerfOverSnd_of_isEquivalenceOn_dqc f₁ f₂ hS' hY₁ hY₂ hf₁ hK hΦ),
     BaseChange.isPseudoCoherent_of_dminusCoh
       (BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂)

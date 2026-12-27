@@ -81,11 +81,31 @@ def diagDbIso : transformDb (preservesDbCoh_diagKernel f hf) ≅ 𝟭 (DbCoh Y).
   have := isIso_diagDbTrans f hf (preservesDbCoh_diagKernel f hf)
   asIso (diagDbTrans f (preservesDbCoh_diagKernel f hf))
 
+/-- `diagDbIso` is the comparison `diagDbTrans`. -/
+theorem diagDbIso_hom : (diagDbIso hf).hom = diagDbTrans f (preservesDbCoh_diagKernel f hf) :=
+  rfl
+
+/-- The comparison `Φ_{RΔ_*𝒪_Y} ≅ 𝟭` on `D^b_coh(Y)` is that on `D(Y)`. -/
+theorem diagDbIso_hom_app_hom (A : (DbCoh Y).FullSubcategory) :
+    ((diagDbIso hf).hom.app A).hom = (diagTransLeft f).app A.obj :=
+  diagDbTrans_app_hom f _ A
+
 /-- `Φ_{RΔ_*𝒪_Y⟦n⟧} ≅ shiftFunctor n` on `D^b_coh(Y)`. -/
 def diagShiftDbIso (n : ℤ) : transformDb (preservesDbCoh_diagKernel_shift f hf n) ≅
     shiftFunctor (DbCoh Y).FullSubcategory n :=
   have := isIso_diagShiftDbTrans f hf n (preservesDbCoh_diagKernel_shift f hf n)
   asIso (diagShiftDbTrans f n (preservesDbCoh_diagKernel_shift f hf n))
+
+/-- `diagShiftDbIso` is the comparison `diagShiftDbTrans`. -/
+theorem diagShiftDbIso_hom (n : ℤ) :
+    (diagShiftDbIso hf n).hom = diagShiftDbTrans f n (preservesDbCoh_diagKernel_shift f hf n) :=
+  rfl
+
+/-- The comparison `Φ_{RΔ_*𝒪_Y⟦n⟧} ≅ [n]` on `D^b_coh(Y)` is that on `D(Y)`. -/
+theorem diagShiftDbIso_hom_app_hom (n : ℤ) (A : (DbCoh Y).FullSubcategory) :
+    ((diagShiftDbIso hf n).hom.app A).hom =
+      (diagShiftTrans f n).app A.obj ≫ ((DbCoh Y).ι.commShiftIso n).inv.app A :=
+  diagShiftDbTrans_app_hom f n _ A
 
 instance commShift_diagDbIso_hom : NatTrans.CommShift (diagDbIso hf).hom ℤ :=
   commShift_diagDbTrans f _
@@ -112,6 +132,13 @@ def diagSumBaseAdjunction : (diagSumBicone hf 1).pt ⊣ (diagSumBicone hf (-1)).
     (shiftAdjunction (DbCoh Y).FullSubcategory 1 (-1) (by simp))
     (isBilimitDiagSumBicone hf 1) (isBilimitDiagSumBicone hf (-1))
 
+/-- `diagSumBaseAdjunction` is the direct sum of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`. -/
+theorem diagSumBaseAdjunction_eq :
+    diagSumBaseAdjunction hf = Adjunction.biprod CategoryTheory.Adjunction.id
+      (shiftAdjunction (DbCoh Y).FullSubcategory 1 (-1) (by simp))
+      (isBilimitDiagSumBicone hf 1) (isBilimitDiagSumBicone hf (-1)) :=
+  rfl
+
 instance commShift_diagSumBaseAdjunction : (diagSumBaseAdjunction hf).CommShift ℤ :=
   Adjunction.commShift_biprod _ _ _ _
 
@@ -121,6 +148,12 @@ def diagSumAut (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶
     (diagSumBicone hf (-1)).pt ≅ (diagSumBicone hf (-1)).pt :=
   Adjunction.unipotent (diagSumBicone hf (-1)) (Adjunction.shiftMate ζ)
 
+/-- `diagSumAut hf ζ` is the automorphism `(1, ν; 0, 1)` for the mate `ν` of `ζ`. -/
+theorem diagSumAut_eq (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶
+    shiftFunctor (DbCoh Y).FullSubcategory (1 : ℤ)) :
+    diagSumAut hf ζ = Adjunction.unipotent (diagSumBicone hf (-1)) (Adjunction.shiftMate ζ) :=
+  rfl
+
 /-- **The adjunction `Φ_K ⊣ Φ_{Kʳ}` defined by `ζ : 𝟭 ⟶ [1]`**, for `K = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦1⟧` and
 `Kʳ = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦-1⟧`: the direct sum of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`, twisted by
 the automorphism `(1, ζ; 0, 1)` of `𝟭 ⊕ [-1]`. -/
@@ -128,6 +161,20 @@ def diagSumAdjunction (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶
     shiftFunctor (DbCoh Y).FullSubcategory (1 : ℤ)) :
     (diagSumBicone hf 1).pt ⊣ (diagSumBicone hf (-1)).pt :=
   Adjunction.twistedShiftSum (isBilimitDiagSumBicone hf 1) (isBilimitDiagSumBicone hf (-1)) ζ
+
+/-- `diagSumAdjunction hf ζ` is the twisted sum of `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]` for `ζ`. -/
+theorem diagSumAdjunction_eq (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶
+    shiftFunctor (DbCoh Y).FullSubcategory (1 : ℤ)) :
+    diagSumAdjunction hf ζ = Adjunction.twistedShiftSum (isBilimitDiagSumBicone hf 1)
+      (isBilimitDiagSumBicone hf (-1)) ζ :=
+  rfl
+
+/-- The adjunction with component `ζ` is the direct sum of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`,
+twisted by the automorphism of the right adjoint defined by `ζ`. -/
+theorem diagSumAdjunction_eq_twist (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶
+    shiftFunctor (DbCoh Y).FullSubcategory (1 : ℤ)) :
+    diagSumAdjunction hf ζ = Adjunction.twist (diagSumBaseAdjunction hf) (diagSumAut hf ζ) :=
+  rfl
 
 variable (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶ shiftFunctor (DbCoh Y).FullSubcategory (1 : ℤ))
 
@@ -193,6 +240,67 @@ def diagCompositeIso : transformDb (preservesDbCoh_diagCompositeKernel hf n m) �
         (diagSumShiftIso hf n m hnm))
     (BinaryBicone.isBilimitWhiskerLeft (transformDb (preservesDbCoh_diagSum hf n))
       (isBilimitDiagSumBicone hf m))
+
+variable {n m} in
+/-- The first projection of `diagSumShiftIso`. -/
+theorem diagSumShiftIso_hom_fst (A : (DbCoh Y).FullSubcategory) :
+    (diagSumShiftIso hf n m hnm).hom.app A ≫ ((diagSumBicone hf n).fst.app A)⟦m⟧' =
+      (transformDbMap (preservesDbCoh_shift_biprod_diagKernel hf m)
+        (preservesDbCoh_diagKernel_shift f hf m)
+        biprod.fst).app A ≫ (diagShiftDbIso hf m).hom.app A := by
+  have h := congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_fst
+    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone
+      (preservesDbCoh_diagKernel_shift f hf m) (preservesDbCoh_diagKernel f hf))
+      (diagShiftDbIso hf m ≪≫ (Functor.leftUnitor _).symm)
+      (diagDbIso hf ≪≫ asIso (shiftAdjunction (DbCoh Y).FullSubcategory n m hnm).unit))
+    (BinaryBicone.isBilimitWhiskerRight (isBilimitDiagSumBicone hf n)
+      (shiftFunctor (DbCoh Y).FullSubcategory m)))
+  exact h.trans (congr_arg (_ ≫ ·) (Category.comp_id _))
+
+variable {n m} in
+/-- The second projection of `diagSumShiftIso`. -/
+theorem diagSumShiftIso_hom_snd (A : (DbCoh Y).FullSubcategory) :
+    (diagSumShiftIso hf n m hnm).hom.app A ≫ ((diagSumBicone hf n).snd.app A)⟦m⟧' =
+      (transformDbMap (preservesDbCoh_shift_biprod_diagKernel hf m) (preservesDbCoh_diagKernel f hf)
+        biprod.snd).app A ≫ (diagDbIso hf).hom.app A ≫
+          (shiftFunctorCompIsoId (DbCoh Y).FullSubcategory n m hnm).inv.app A :=
+  congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_snd
+    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone
+      (preservesDbCoh_diagKernel_shift f hf m) (preservesDbCoh_diagKernel f hf))
+      (diagShiftDbIso hf m ≪≫ (Functor.leftUnitor _).symm)
+      (diagDbIso hf ≪≫ asIso (shiftAdjunction (DbCoh Y).FullSubcategory n m hnm).unit))
+    (BinaryBicone.isBilimitWhiskerRight (isBilimitDiagSumBicone hf n)
+      (shiftFunctor (DbCoh Y).FullSubcategory m)))
+
+variable {n m} in
+/-- The first projection of `diagCompositeIso`. -/
+theorem diagCompositeIso_hom_fst (A : (DbCoh Y).FullSubcategory) :
+    (diagCompositeIso hf n m hnm).hom.app A ≫
+        (diagSumBicone hf m).fst.app ((transformDb (preservesDbCoh_diagSum hf n)).obj A) =
+      (transformDbMap (preservesDbCoh_diagCompositeKernel hf n m) (preservesDbCoh_diagSum hf n)
+        biprod.fst).app A := by
+  have h := congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_fst
+    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone (preservesDbCoh_diagSum hf n)
+      (preservesDbCoh_shift_biprod_diagKernel hf m)) (Functor.rightUnitor _).symm
+        (diagSumShiftIso hf n m hnm))
+    (BinaryBicone.isBilimitWhiskerLeft (transformDb (preservesDbCoh_diagSum hf n))
+      (isBilimitDiagSumBicone hf m)))
+  exact h.trans (Category.comp_id _)
+
+variable {n m} in
+/-- The second projection of `diagCompositeIso`. -/
+theorem diagCompositeIso_hom_snd (A : (DbCoh Y).FullSubcategory) :
+    (diagCompositeIso hf n m hnm).hom.app A ≫
+        (diagSumBicone hf m).snd.app ((transformDb (preservesDbCoh_diagSum hf n)).obj A) =
+      (transformDbMap (preservesDbCoh_diagCompositeKernel hf n m)
+        (preservesDbCoh_shift_biprod_diagKernel hf m)
+        biprod.snd).app A ≫ (diagSumShiftIso hf n m hnm).hom.app A :=
+  congr_arg (fun t ↦ NatTrans.app t A) (BinaryBicone.isoOfIsBilimit_hom_snd
+    (BinaryBicone.IsBilimit.ofIso (isBilimitTransformDbBicone (preservesDbCoh_diagSum hf n)
+      (preservesDbCoh_shift_biprod_diagKernel hf m)) (Functor.rightUnitor _).symm
+        (diagSumShiftIso hf n m hnm))
+    (BinaryBicone.isBilimitWhiskerLeft (transformDb (preservesDbCoh_diagSum hf n))
+      (isBilimitDiagSumBicone hf m)))
 
 /-- The isomorphism `FourierMukai.IntegralTransform.diagSumShiftIso` commutes with the shifts. -/
 instance commShift_diagSumShiftIso_hom : NatTrans.CommShift (diagSumShiftIso hf n m hnm).hom ℤ :=

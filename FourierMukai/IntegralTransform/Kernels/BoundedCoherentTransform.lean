@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.LiftShift
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 public import FourierMukai.IntegralTransform.Kernels.KernelTriangle
 public import FourierMukai.IntegralTransform.Kernels.Linear
 public import FourierMukai.IntegralTransform.Kernels.ShiftedKernel
@@ -135,6 +136,7 @@ theorem transformDbMap_neg {K L : D B S hS (pullback g₁ g₂)} (hK : preserves
 `K ⊞ L`. -/
 theorem preservesDbCoh_biprod {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) : preservesDbCoh g₁ g₂ (K ⊞ L) := by
+  rw [preservesDbCoh_iff] at hK hL ⊢
   intro A hA
   let F := kernelFunctor (pullback.fst g₁ g₂) (pullback.snd g₁ g₂) A
   have : (push (pullback.snd g₁ g₂)).Additive :=
@@ -213,6 +215,12 @@ def diagShiftDbTrans (n : ℤ) (h : preservesDbCoh f f ((diagKernel f)⟦n⟧)) 
     transformDb h ⟶ shiftFunctor (DbCoh Y).FullSubcategory n :=
   ObjectProperty.homOfRestrict _ (diagShiftTrans f n) ((DbCoh Y).ι.commShiftIso n)
 
+/-- The components of `diagShiftDbTrans` are those of `diagShiftTrans`. -/
+theorem diagShiftDbTrans_app_hom (n : ℤ) (h : preservesDbCoh f f ((diagKernel f)⟦n⟧))
+    (A : (DbCoh Y).FullSubcategory) : ((diagShiftDbTrans f n h).app A).hom =
+      (diagShiftTrans f n).app A.obj ≫ ((DbCoh Y).ι.commShiftIso n).inv.app A :=
+  ObjectProperty.homOfRestrict_app_hom _ _ _ A
+
 /-- The comparison `Φ_{RΔ_*𝒪_Y⟦n⟧} ⟶ shiftFunctor n` on `D^b_coh(Y)` commutes with the shifts. -/
 instance commShift_diagShiftDbTrans (n : ℤ) (h : preservesDbCoh f f ((diagKernel f)⟦n⟧)) :
     NatTrans.CommShift (diagShiftDbTrans f n h) ℤ :=
@@ -233,6 +241,13 @@ def diagDbTrans (h : preservesDbCoh f f (diagKernel f)) :
   ObjectProperty.homOfRestrict _ (diagTransLeft f)
     ((DbCoh Y).ι.leftUnitor ≪≫ (DbCoh Y).ι.rightUnitor.symm)
 
+/-- The components of `diagDbTrans` are those of `diagTransLeft`. -/
+theorem diagDbTrans_app_hom (h : preservesDbCoh f f (diagKernel f))
+    (A : (DbCoh Y).FullSubcategory) :
+    ((diagDbTrans f h).app A).hom = (diagTransLeft f).app A.obj :=
+  (ObjectProperty.homOfRestrict_app_hom _ _ _ A).trans
+    ((congr_arg (_ ≫ ·) (Category.comp_id _)).trans (Category.comp_id _))
+
 /-- The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` on `D^b_coh(Y)` commutes with the shifts. -/
 instance commShift_diagDbTrans (h : preservesDbCoh f f (diagKernel f)) :
     NatTrans.CommShift (diagDbTrans f h) ℤ :=
@@ -252,14 +267,14 @@ theorem isIso_diagDbTrans (hf : IsProperHom f) (h : preservesDbCoh f f (diagKern
 
 /-- `Φ_{RΔ_*𝒪_Y}` maps `D^b_coh(Y)` to itself, if `f` is proper. -/
 theorem preservesDbCoh_diagKernel (hf : IsProperHom f) : preservesDbCoh f f (diagKernel f) := by
-  intro A hA
+  refine preservesDbCoh_iff.2 fun A hA ↦ ?_
   have := isIso_diagTransLeft_app f hf (BaseChange.dbCoh_le_dqc A hA)
   exact (DbCoh Y).prop_of_iso (asIso ((diagTransLeft f).app A)).symm hA
 
 /-- `Φ_{RΔ_*𝒪_Y⟦n⟧}` maps `D^b_coh(Y)` to itself, if `f` is proper. -/
 theorem preservesDbCoh_diagKernel_shift (hf : IsProperHom f) (n : ℤ) :
     preservesDbCoh f f ((diagKernel f)⟦n⟧) := by
-  intro A hA
+  refine preservesDbCoh_iff.2 fun A hA ↦ ?_
   have := isIso_diagShiftTrans_app f hf n (BaseChange.dbCoh_le_dqc A hA)
   exact (DbCoh Y).prop_of_iso (asIso ((diagShiftTrans f n).app A)).symm ((DbCoh Y).le_shift n _ hA)
 

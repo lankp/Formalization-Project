@@ -200,6 +200,33 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.DirectImageLocalization.dbCoh_pullAffine_of_isPerfect
 #print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPushTop_of_exists_triangle
 #print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPushTop_of_isField
+-- (`FourierMukai/DirectImageLocalization/Ascent.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_commShift_isTriangulated_pullAffine
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPushTop_of_isClosedImmersion
+-- (`FourierMukai/DirectImageLocalization/ClosedFibrePoint.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_isClosedImmersion_isField
+#print axioms FourierMukai.DirectImageLocalization.exists_dbCohSupported_push_iso_single
+-- (`FourierMukai/DirectImageLocalization/UnitForced.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isStructureUnitIso_of_full
+-- (`FourierMukai/DirectImageLocalization/ClosedImmersionSquare.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isIso_homologyMap_toOrdinaryPullbackSingle
+#print axioms FourierMukai.DirectImageLocalization.isIso_homologyMap_pull_map
+#print axioms FourierMukai.DirectImageLocalization.isLE_singleFunctor_zero
+#print axioms FourierMukai.DirectImageLocalization.exists_hom_push_of_closedImmersion
+-- (`FourierMukai/DirectImageLocalization/BaseIdeal/ScalarMultiplication.lean`):
+#print axioms FourierMukai.DirectImageLocalization.modulePullback_map_globalSmul
+#print axioms FourierMukai.DirectImageLocalization.associated_map_smul_id
+#print axioms FourierMukai.DirectImageLocalization.pull_associated_map_smul
+#print axioms FourierMukai.DirectImageLocalization.pull_associated_map_add
+-- (`FourierMukai/DirectImageLocalization/BaseIdeal/AnnihilatedModule.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_unit_comp_eq_of_kerIdealSmul_le_ker
+#print axioms FourierMukai.DirectImageLocalization.isIso_unit_associated
+#print axioms FourierMukai.DirectImageLocalization.exists_unit_comp_eq_pull_associated_map
+#print axioms FourierMukai.DirectImageLocalization.mul_eq_bot_of_idealSmul_eq_bot
+#print axioms FourierMukai.DirectImageLocalization.smul_eq_zero_of_range_le
+-- (`FourierMukai/DirectImageLocalization/Fraction.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_isIso_map_and_map_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_push_and_comp_map_eq
 -- (`FourierMukai/DirectImageLocalization/FibreDimension.lean`):
 #print axioms FourierMukai.DirectImageLocalization.dimension_pullback_presheaf_eq
 #print axioms FourierMukai.DirectImageLocalization.fibreDimensionLE_iff_hasRelativeDimensionLE
@@ -261,6 +288,7 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 -- (`FourierMukai/DirectImageLocalization/PullbackTopDegree.lean`):
 #print axioms FourierMukai.DirectImageLocalization.exists_isFlat_isStrictlyLE_representative
 #print axioms FourierMukai.DirectImageLocalization.isIso_pullbackComparison_app_of_isStrictlyLE
+#print axioms FourierMukai.DirectImageLocalization.exists_toOrdinaryPullbackSingle_comp_eq
 #print axioms FourierMukai.DirectImageLocalization.isLE_pull
 #print axioms FourierMukai.DirectImageLocalization.pullTopHomologyIso
 #print axioms
@@ -503,6 +531,15 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms DerivedCategory.Koszul.isSplitMono_map_ι_and_isSplitEpi_map_π
 #print axioms DerivedCategory.Koszul.isZero_map_obj_and_isZero_map_dualObj
 #print axioms DerivedCategory.Koszul.prop_map_obj_and_prop_map_dualObj
+-- (`FourierMukai/ForStacks/RingTheory/Koszul/Tensor/Homology.lean`):
+#print axioms DerivedCategory.Koszul.isLE_obj
+#print axioms DerivedCategory.Koszul.span_le_annihilator_homology_obj
+#print axioms DerivedCategory.Koszul.nonempty_homology_zero_iso
+#print axioms DerivedCategory.Koszul.nonempty_homology_tensorObj_iso
+#print axioms DerivedCategory.Koszul.isZero_of_isZero_tensorObj
+-- (`FourierMukai/ForStacks/Homology/DerivedCategory/ResidueFieldDetection.lean`):
+#print axioms Module.subsingleton_of_forall_linearMap_eq_zero
+#print axioms DerivedCategory.isZero_of_forall_hom_singleFunctor_eq_zero
 -- (`FourierMukai/ForStacks/RingTheory/Koszul/Tensor/Defs.lean`):
 #print axioms DerivedCategory.Koszul.coneTriangle
 #print axioms DerivedCategory.Koszul.cone
@@ -1071,7 +1108,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 -- (`FourierMukai/DirectImageLocalization/IndexTests.lean`):
 #print axioms FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_isAlgClosed
 #print axioms FourierMukai.DirectImageLocalization.fiberDimension_point_eq
-#print axioms FourierMukai.DirectImageLocalization.fiberDimension_pullback_snd_eq
 #print axioms FourierMukai.DirectImageLocalization.fibreDimensionLE_of_forall_specializes
 #print axioms
   FourierMukai.DirectImageLocalization.exists_dbCohSupported_derivedSections_iso_residueField
@@ -1196,3 +1232,172 @@ direct image along a proper morphism; each must report only `propext`, `Classica
   FourierMukai.DirectImageLocalization.IsStructureUnitIso.isIntegral_and_isIntegrallyClosed
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/LocalGlobalSections.lean`):
 #print axioms AlgebraicGeometry.Scheme.isIntegral_of_isNormal_of_isLocalRing_globalSections
+-- The isomorphism locus, the exceptional locus and strict transforms, [Lan26m] Definition 9.4 (1)
+-- and Lemma 9.6 (`FourierMukai/ForStacks/AlgebraicGeometry/Variety/BirationalCodimensionOne.lean`,
+-- `FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/Defs.lean`,
+-- `FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/StrictTransform/`)
+#print axioms AlgebraicGeometry.exists_isIso_restrict_of_coheight_le_one
+#print axioms AlgebraicGeometry.existsUnique_apply_eq_of_isIso_restrict
+#print axioms AlgebraicGeometry.isIso_stalkMap_of_isIso_restrict
+#print axioms AlgebraicGeometry.coheight_apply_of_isIso_restrict
+#print axioms AlgebraicGeometry.two_le_coheight_apply_of_not_isIso_restrict
+#print axioms AlgebraicGeometry.range_algebraMap_stalk_eq_map_of_isIso_stalkMap
+#print axioms AlgebraicGeometry.existsUnique_strictTransform
+#print axioms AlgebraicGeometry.Scheme.Hom.isGreatest_isoOpen
+#print axioms AlgebraicGeometry.Scheme.Hom.mem_isoOpen_iff
+#print axioms AlgebraicGeometry.Scheme.Hom.exceptionalLocus
+#print axioms AlgebraicGeometry.Scheme.Hom.IsExceptionalPoint.closure_subset
+#print axioms AlgebraicGeometry.mem_isoOpen_of_coheight_le_one
+#print axioms AlgebraicGeometry.existsUnique_strictTransform_mem_isoOpen
+#print axioms AlgebraicGeometry.eq_strictTransform
+#print axioms AlgebraicGeometry.isIso_stalkMap_strictTransform
+#print axioms AlgebraicGeometry.isExceptionalPoint_iff_forall_ne_strictTransform
+#print axioms AlgebraicGeometry.strictTransformCycle
+#print axioms AlgebraicGeometry.isWeilDivisor_strictTransformCycle
+#print axioms AlgebraicGeometry.strictTransformCycle_strictTransform
+#print axioms AlgebraicGeometry.Scheme.Hom.IsExceptionalPoint.strictTransformCycle_eq_zero
+
+-- Rational functions, Weil divisors and `ℚ`-Cartier divisors on a normal scheme, [Lan26m]
+-- Definition 9.2, Remark 9.5 (1) and Lemma 9.6
+-- (`FourierMukai/AlgebraicSpace/Birational/BlowupNowhereDense.lean`):
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.dense_blowUpToBase_preimage_compl_support
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.dense_and_dense_and_isIso_blowUpToBase
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.isBirational_blowUpToBase_of_isNowhereDense
+-- (`FourierMukai/AlgebraicSpace/Birational/FunctionField.lean`):
+#print axioms
+  FourierMukai.AlgebraicSpace.isBirationalHom_schemeSpaceMap_of_bijective_functionFieldMap
+-- (`FourierMukai/AlgebraicSpace/Reduced/Basic.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isReducedSpace_iff_forall_etale
+#print axioms FourierMukai.AlgebraicSpace.isNormalSpace_iff_forall_etale
+-- (`FourierMukai/AlgebraicSpace/Reduced/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.IsReducedSpace
+#print axioms FourierMukai.AlgebraicSpace.IsNormalSpace
+-- (`FourierMukai/DirectImageLocalization/RationalSingularities/Defs.lean`):
+#print axioms FourierMukai.DirectImageLocalization.HasRationalSingularitiesScheme
+#print axioms FourierMukai.DirectImageLocalization.HasRationalSingularitiesSpace
+-- (`FourierMukai/DirectImageLocalization/RationalSingularities/LocalRing.lean`):
+#print axioms FourierMukai.DirectImageLocalization.HasRationalSingularitiesScheme.of_iso
+#print axioms FourierMukai.DirectImageLocalization.HasRationalSingularitiesRing
+#print axioms FourierMukai.DirectImageLocalization.hasRationalSingularitiesRing_iff
+-- (`FourierMukai/Perfectness/RegularPullback.lean`):
+#print axioms FourierMukai.AlgebraicSpace.dbCohSupported_pull_of_isRegularSpace
+-- (`FourierMukai/ForMathlib/Topology/NoetherianSpace.lean`):
+#print axioms TopologicalSpace.NoetherianSpace.exists_irreducibleComponents_inter_nonempty
+-- (`FourierMukai/ForStacks/Homology/Perfect/MinimalCover.lean`):
+#print axioms HomologicalComplex.bottomCoverXIsoSelf_inv_comp
+#print axioms HomologicalComplex.comp_bottomCover_d
+-- (`FourierMukai/ForMathlib/RingTheory/Flat/SubmoduleQuotient.lean`):
+#print axioms Submodule.exists_forall_coe_eq_mul
+#print axioms Submodule.span_image_one_div
+-- (`FourierMukai/DirectImageLocalization/AcyclicChain/Equivalence.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_of_isAcyclicChain
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/TwoAffineCharts.lean`):
+#print axioms Stacks.Cohomology.isIso_appTop_of_affine_charts
+#print axioms Stacks.Cohomology.isZero_rightDerived_sections_unit_of_affine_charts
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Scheme/Glueing/ProjectiveLineFinite.lean`):
+#print axioms AlgebraicGeometry.exists_isFinite_hom_projectiveLine
+#print axioms AlgebraicGeometry.isProper_of_isFinite_hom_projectiveLine
+#print axioms AlgebraicGeometry.fiberDimension_le_one_of_isFinite_hom_projectiveLine
+-- (`FourierMukai/Toric/Scheme/CutMap.lean`):
+#print axioms FourierMukai.Toric.toricScheme.isProper_map_cutFan
+#print axioms FourierMukai.Toric.toricScheme.fiberDimension_map_cutFan_le
+#print axioms FourierMukai.Toric.toricScheme.isIso_appTop_pullback_snd
+#print axioms FourierMukai.Toric.toricScheme.isZero_rightDerived_sections_pullback
+#print axioms FourierMukai.Toric.toricScheme.exists_affine_chart
+-- (`FourierMukai/Toric/Space/Basic.lean`):
+#print axioms FourierMukai.Toric.isPullback_toricProduct_snd
+#print axioms FourierMukai.Toric.map_from_toricObject
+#print axioms FourierMukai.Toric.isNoetherianSpace_toricProduct
+#print axioms FourierMukai.Toric.isPullback_map_toricObjectMap
+#print axioms FourierMukai.Toric.toricProductMap_fst
+#print axioms FourierMukai.Toric.toricProductMap_snd
+#print axioms FourierMukai.Toric.toricObjectMap_comp
+#print axioms FourierMukai.Toric.toricProductMap_comp
+#print axioms FourierMukai.Toric.isPullback_toricProductMap
+#print axioms FourierMukai.Toric.isProperHom_toricProductMap_of_isProper
+-- (`FourierMukai/Toric/Space/CutFan.lean`):
+#print axioms FourierMukai.Toric.isProperHom_toricProductMap_cutFan
+#print axioms FourierMukai.Toric.isStructureUnitIso_toricProductMap_cutFan
+#print axioms FourierMukai.Toric.fibreDimensionLE_toricProductMap_cutFan
+-- (`FourierMukai/Toric/Space/Refinement.lean`):
+#print axioms FourierMukai.Toric.isProperHom_toricProductMap
+#print axioms FourierMukai.Toric.isStructureUnitIso_toricProductMap
+#print axioms FourierMukai.Toric.isEquivalence_quotientPush_toricProductMap
+-- (`FourierMukai/Toric/Space/Defs.lean`):
+#print axioms FourierMukai.Toric.toricObject
+#print axioms FourierMukai.Toric.toricSpace
+#print axioms FourierMukai.Toric.toricObjectMap
+#print axioms FourierMukai.Toric.toricSpaceMap
+#print axioms FourierMukai.Toric.toricProduct
+#print axioms FourierMukai.Toric.toricProductMap
+-- (`FourierMukai/DirectImageLocalization/FibreIndex.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isClosedImmersion_hom_and_range
+#print axioms FourierMukai.DirectImageLocalization.singleton_subset_zeroLocusPoints
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/NatTransOfResolutions.lean`):
+#print axioms DerivedCategory.existsUnique_natTrans_of_resolutions
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPullback/Basic.lean`):
+#print axioms Stacks.Duality.cohomologyPullbackMap_app_Q
+#print axioms Stacks.Duality.exists_kFlat_iso
+#print axioms Stacks.Duality.isIso_stalk_homologyMapPullback
+#print axioms Stacks.Duality.isIso_stalk_cohomologyPullbackMap
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPullback/Comparison.lean`):
+#print axioms Stacks.Duality.derivedPullbackCounit
+#print axioms Stacks.Duality.derivedPullbackCounit_app
+#print axioms Stacks.Duality.isIso_derivedPullbackCounit_app
+#print axioms Stacks.Duality.homologyMapPullback
+#print axioms Stacks.Duality.existsUnique_cohomologyPullbackMap
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPullback/Defs.lean`):
+#print axioms Stacks.Duality.cohomologyPullbackMap
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/CohomologySheaf.lean`):
+#print axioms AlgebraicGeometry.cohomologySheaf
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkPullback/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_naturality
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_germ
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_stalkPullbackMap
+#print axioms AlgebraicGeometry.Scheme.Modules.span_stalkPullbackMap_eq_top
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_injective
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_bijective
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkPullback/Defs.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkSpecialization/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_smul
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_map
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_smul_eq_specializationMap
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_smul_eq_zero_of_specializationMap_eq_zero
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_generator_of_isAffineOpen
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkSpecialization/Defs.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap
+-- (`FourierMukai/AlgebraicSpace/Birational/SchemeBaseChange.lean`):
+#print axioms AlgebraicGeometry.dense_preimage_of_flat
+#print axioms AlgebraicGeometry.isIso_morphismRestrict_preimage_of_isPullback
+#print axioms AlgebraicGeometry.IsBirational.of_isPullback_of_flat
+#print axioms AlgebraicGeometry.isRegular_and_isProper_and_isBirational_of_isPullback
+-- (`FourierMukai/AlgebraicSpace/OverRat/Scheme.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isOverRat_yonedaSpace_iff
+-- (`FourierMukai/ForStacks/Algebra/Homology/RightExactHomologyComparison/Shift.lean`):
+#print axioms CategoryTheory.Functor.homologyComparison_shift
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPullback/Composition.lean`):
+#print axioms Stacks.Duality.derivedPullbackCounit_comp
+#print axioms Stacks.Duality.homologyMapPullback_comp
+#print axioms Stacks.Duality.cohomologyPullbackMap_comp_app_Q
+#print axioms Stacks.Duality.map_cohomologyPullbackMap_comp_app_Q
+#print axioms Stacks.Duality.cohomologyPullbackMap_comp
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPullback/Shift.lean`):
+#print axioms Stacks.Duality.commShiftDerivedPullback
+#print axioms Stacks.Duality.commShift_derivedPullbackComparison
+#print axioms Stacks.Duality.derivedPullbackCounit_commShift
+#print axioms Stacks.Duality.cohomologyPullbackMap_shift
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPullback/ShiftQCoh.lean`):
+#print axioms Stacks.Duality.cohomologyShiftIso
+#print axioms Stacks.Duality.cohomologyShiftIso_hom_naturality
+#print axioms Stacks.Duality.commShiftPullbackQCoh
+#print axioms Stacks.Duality.commShiftIso_pullbackQCoh
+#print axioms Stacks.Duality.cohomologyPullbackMap_shiftQCoh
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkPullback/Composition.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_comp
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkSpecialization/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_rfl
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/ExcellentOverRat/Defs.lean`):
+#print axioms AlgebraicGeometry.IsExcellentOverRat
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/ExcellentOverRat/Basic.lean`):
+#print axioms AlgebraicGeometry.IsExcellentOverRat.of_locallyOfFiniteType

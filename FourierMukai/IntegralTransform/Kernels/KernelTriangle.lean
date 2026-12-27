@@ -82,6 +82,16 @@ def spanTransformShiftIso (K : D B S hS W) (n : ℤ) :
   NatIso.ofComponents (fun F ↦ ((kernelFunctor p q F).commShiftIso n).app K)
     (fun a ↦ (NatTrans.shift_app_comm (kernelFunctorMap p q a) n K).symm)
 
+theorem spanTransformShiftIso_hom_app (K : D B S hS W) (n : ℤ) (F : D B S hS Y₁) :
+    (spanTransformShiftIso p q K n).hom.app F =
+      ((kernelFunctor p q F).commShiftIso n).hom.app K :=
+  rfl
+
+theorem spanTransformShiftIso_inv_app (K : D B S hS W) (n : ℤ) (F : D B S hS Y₁) :
+    (spanTransformShiftIso p q K n).inv.app F =
+      ((kernelFunctor p q F).commShiftIso n).inv.app K :=
+  rfl
+
 /-- **A distinguished triangle of kernels gives distinguished triangles of transforms**: for
 `T` distinguished in `D(𝒪_W)` and `F ∈ D(𝒪_{Y₁})`, the triangle
 `Φ_{T₁}F ⟶ Φ_{T₂}F ⟶ Φ_{T₃}F ⟶ (Φ_{T₁}F)[1]` is distinguished. -/

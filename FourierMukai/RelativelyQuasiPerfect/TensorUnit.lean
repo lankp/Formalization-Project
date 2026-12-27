@@ -82,8 +82,11 @@ def qcHomUpperTimesIso
         ((qcHom adjZ K).obj ((Duality.upperTimes p₂ hp₂).obj (structureQcObj Y₂))) ≅
       Duality.upperTimes p₂ hp₂ ⋙ qcHom adjZ K :=
   haveI : IsIso (tensorComparisonQcNatTrans p₂ hp₂
-      adjZ K (structureQcObj Y₂)) :=
-    @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun A ↦ h512 A
+      adjZ K (structureQcObj Y₂)) := by
+    have hA A : IsIso ((tensorComparisonQcNatTrans p₂ hp₂ adjZ K (structureQcObj Y₂)).app A) := by
+      rw [tensorComparisonQcNatTrans_app]
+      exact h512 A
+    exact NatIso.isIso_of_isIso_app _
   asIso (tensorComparisonQcNatTrans p₂ hp₂ adjZ K
       (structureQcObj Y₂)) ≪≫
     isoWhiskerRight (tensorQcStructureIso Y₂) (Duality.upperTimes p₂ hp₂ ⋙ qcHom adjZ K)

@@ -92,7 +92,7 @@ theorem transformHomAut_hom_ne
     (v : diagKernel f ⊞ (diagKernel f)⟦(-1 : ℤ)⟧ ⟶ diagKernel f ⊞ (diagKernel f)⟦(-1 : ℤ)⟧) :
     (transformHomAut hf ζ).hom ≠ transformHom₂ (preservesDbCoh_diagSum hf (-1))
       (preservesDbCoh_diagSum hf (-1)) v :=
-  fun h ↦ diagSumAut_hom_ne hf hζ v (congr_arg Triang.Hom₂.τ h)
+  fun h ↦ diagSumAut_hom_ne hf hζ v (by rw [← transformHomAut_hom_τ, h, transformHom₂_τ])
 
 /-- If `ζ` is not induced by a morphism of kernels, the twisted adjunction has another unit than the
 direct sum of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`. -/

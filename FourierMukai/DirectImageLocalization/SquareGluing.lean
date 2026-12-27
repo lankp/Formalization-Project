@@ -129,7 +129,8 @@ image zero. -/
 theorem exists_trW_supportedPush_map_comp_eq [(quotientPush f hX hf hZ).Full]
     {A D : (DbCohSupported Y (ptsMap f ⁻¹' Z)).FullSubcategory}
     (u : (supportedPush f hX hf hZ).obj A ⟶ (supportedPush f hX hf hZ).obj D) :
-    ∃ (E : _) (σ : E ⟶ A) (γ : E ⟶ D), (supportedKernel f Z).trW σ ∧
+    ∃ (E : (DbCohSupported Y (ptsMap f ⁻¹' Z)).FullSubcategory) (σ : E ⟶ A) (γ : E ⟶ D),
+      (supportedKernel f Z).trW σ ∧
       (supportedPush f hX hf hZ).map σ ≫ u = (supportedPush f hX hf hZ).map γ := by
   let e := quotientPushIso f hX hf hZ
   obtain ⟨w, hw⟩ := (quotientPush f hX hf hZ).map_surjective (e.hom.app A ≫ u ≫ e.inv.app D)

@@ -146,6 +146,11 @@ def derivedSheafHomRestrictIso :
           ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj F) :=
   j.restrictTransportDerivedSheafHomIso E F
 
+/-- The isomorphism `derivedSheafHomRestrictIso` is that of ringed sites, carried to schemes. -/
+theorem derivedSheafHomRestrictIso_eq :
+    derivedSheafHomRestrictIso E F j = j.restrictTransportDerivedSheafHomIso E F :=
+  rfl
+
 end Restriction
 
 end FourierMukai.CompleteIntersection

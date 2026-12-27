@@ -411,12 +411,12 @@ theorem isCompactGeneratorQc_boxObj_of_conservative {T Y₁ Y₂ U : AlgebraicSp
           (pullback f₁ f₂).2) := by
   obtain ⟨hG, -, hGc⟩ := perf_boxObj_and_isCompactObject f₁ f₂
       hTqs
-    hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁.1 hP₂.1
-  refine ⟨hG, hGc, fun E hE horth ↦ ?_⟩
+    hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁.isCompactObject hP₂.isCompactObject
+  refine ⟨hG, isCompactGeneratorQc_iff.2 ⟨hGc, fun E hE horth ↦ ?_⟩⟩
   obtain ⟨hg₁qc, hg₁qs⟩ := isQcqs_fst f₁ f₂ hTqs hY₂qc hY₂qs
   have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback (s ≫ f₁) f₂)
   exact isZero_of_orthogonal_box f₁ f₂ s
-    hP₁.2 hP₂.2 (hP₂.perf hY₂qc hY₂qs) hg₁qc hg₁qs hs hsurj
+    hP₁.isZero hP₂.isZero (hP₂.perf hY₂qc hY₂qs) hg₁qc hg₁qs hs hsurj
     (isQuasiCompact_of_isPullback B S hS sq
       ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal
         T.2 hTqs hUqc (s ≫

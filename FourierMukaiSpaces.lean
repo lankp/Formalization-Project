@@ -16,6 +16,7 @@ import FourierMukai.AlgebraicSpace.CohenMacaulay.Equidimensional
 import FourierMukai.AlgebraicSpace.CohenMacaulay.EtaleLocal
 import FourierMukai.AlgebraicSpace.CohenMacaulay.FlatFibres
 import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 import FourierMukai.AlgebraicSpace.Dimension.Charts
 import FourierMukai.AlgebraicSpace.Dimension.Defs
@@ -181,6 +182,7 @@ import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
 import FourierMukai.ForStacks.RingTheory.LocalRing.InfiniteProjectiveDimension
 import FourierMukai.ForStacks.RingTheory.RegularRing.Localization
 import FourierMukai.IntegralTransform.Basic
+import FourierMukai.IntegralTransform.Characterizations
 import FourierMukai.IntegralTransform.Defs
 import FourierMukai.IntegralTransform.Transport
 import FourierMukai.Invariance.Intrinsic
@@ -191,6 +193,7 @@ import FourierMukai.Mates.MonoidalRestrict
 import FourierMukai.Mates.ShiftLemmas
 import FourierMukai.Mates.ShiftRestrict
 import FourierMukai.Mates.SplitUnit
+import FourierMukai.Openness.Basic
 import FourierMukai.Openness.Defs
 import FourierMukai.Openness.Restriction
 import FourierMukai.Perfectness.Defs

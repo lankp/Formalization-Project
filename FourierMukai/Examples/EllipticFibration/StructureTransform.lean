@@ -12,6 +12,7 @@ public import FourierMukai.BaseChange.ProjectionFormula
 public import FourierMukai.BaseChange.ThetaSquare
 public import FourierMukai.CategoricalPreliminaries.Mates.SectionBaseChange
 public import FourierMukai.Examples.EllipticFibration.StructureCone
+public import FourierMukai.IntegralTransform.Kernels.Characterizations
 public import FourierMukai.IntegralTransform.Kernels.Diagonal
 public import FourierMukai.IntegralTransform.Kernels.Induced
 public import StacksFrontier.AlgebraicGeometry.Quot.SmallEtaleDerivedTensorPairingSheafHom
@@ -80,7 +81,7 @@ variable {C P W : AlgebraicSpaces B S hS}
 theorem pull_structureUnit_counit {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
     (pull g).map (structureUnit g) ≫ (pullPushAdj g).counit.app (structureObj X) =
       (pullStructureIso g).hom := by
-  rw [structureUnit, Functor.map_comp, Category.assoc]
+  rw [IntegralTransform.Elliptic.structureUnit_eq, Functor.map_comp, Category.assoc]
   have h := (pullPushAdj g).counit.naturality (pullStructureIso g).hom
   have h' := (pullPushAdj g).left_triangle_components (structureObj Y)
   exact (congrArg (fun t ↦ (pull g).map ((pullPushAdj g).unit.app (structureObj Y)) ≫ t) h).trans
@@ -143,9 +144,9 @@ theorem map_tensorRightUnitor_inv {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) (
         ((tensorBraiding X).inv.app (structureObj X)).app ((pull g).obj A) := by
   have e (X : AlgebraicSpaces B S hS) (K : D B S hS X) :
       (tensorRightUnitor X).inv.app K ≫ ((tensorBraiding X).inv.app (structureObj X)).app K =
-        (smallEtaleDerivedTensorStructureIso X K).hom :=
-    congrArg (fun t ↦ (tensorRightUnitor X).inv.app K ≫ t)
-      (tensorBraiding_inv_app_app X (structureObj X) K)
+        (smallEtaleDerivedTensorStructureIso X K).hom := by
+    rw [tensorBraiding_inv_app_app, tensorRightUnitor_eq]
+    rfl
   refine ((pull g).map_comp_assoc _ _ _).symm.trans ?_
   rw [e, e]
   exact smallEtaleDerivedPullbackTensorIso_structureIso g A
@@ -308,6 +309,12 @@ variable (π : C ⟶ P)
 def structureEval : transformOver π π (structureObj (pullback π π)) ⟶ 𝟭 (D B S hS C) :=
   sectionEval (W := pullback π π) (pullback.diagonal π) (pullback.fst π π) (pullback.snd π π)
     (pullback.diagonal_fst π) (pullback.diagonal_snd π)
+
+/-- The morphism `structureEval` is that of the unit of the diagonal followed by the transform of
+the diagonal. -/
+theorem structureEval_eq : structureEval π =
+    transformOverMap π π (structureUnit (pullback.diagonal π)) ≫ diagTrans π :=
+  rfl
 
 /-- **The base change map `Lπ^*Rπ_* ⟶ Φ_𝒪`** of the square `p₁ ≫ π = p₂ ≫ π`. -/
 def structureBaseChange : push π ⋙ pull π ⟶ transformOver π π (structureObj (pullback π π)) :=

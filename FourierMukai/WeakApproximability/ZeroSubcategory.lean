@@ -53,6 +53,13 @@ variable (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
 /-- Zero objects. -/
 def zeroObjects : ObjectProperty C := fun X ↦ IsZero X
 
+variable {C} in
+omit [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- The objects of `zeroObjects C` are the zero objects. -/
+theorem zeroObjects_iff {X : C} : zeroObjects C X ↔ IsZero X :=
+  .rfl
+
 instance : (zeroObjects C).IsClosedUnderIsomorphisms where
   of_iso e h := IsZero.of_iso h e.symm
 

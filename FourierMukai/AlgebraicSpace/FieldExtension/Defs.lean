@@ -53,8 +53,9 @@ abbreviation, so that it is AxiomMath's `yonedaSpace`. -/
 abbrev extensionSpace : AlgebraicSpaces B S hS :=
   yonedaSpace B S hS (extensionObject hk σ L)
 
-/-- The morphism `Spec L ⟶ Spec k` of the site, for a finite extension `L` of `k`. -/
-def extensionObjectHom : extensionObject hk σ L ⟶ fieldObject hS hk σ :=
+/-- The morphism `Spec L ⟶ Spec k` of the site, for a finite extension `L` of `k`.  An abbreviation,
+so that it is this morphism of schemes. -/
+abbrev extensionObjectHom : extensionObject hk σ L ⟶ fieldObject hS hk σ :=
   Over.homMk ⟨Spec.map (CommRingCat.ofHom (algebraMap k L))⟩ rfl
 
 /-- The morphism `Spec L ⟶ Spec k` of algebraic spaces, for a finite extension `L` of `k`.  An

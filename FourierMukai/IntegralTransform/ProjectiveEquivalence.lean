@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CategoricalPreliminaries.Basic
+public import FourierMukai.CompleteIntersection.Basic
 public import FourierMukai.CompleteIntersection.Defs
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
 public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedVarieties.BoundedFunctor
@@ -170,8 +172,9 @@ theorem exists_kernel_isEquivalenceOn_boundedCoherentDerived
   have h : FourierMukai.CategoricalPreliminaries.IsEquivalenceOn
       (Stacks.Duality.derivedQuasiCoherent A.left) (Stacks.Duality.derivedQuasiCoherent B.left)
       (fourierMukai A.hom B.hom E) :=
-    ⟨isQuasicoherent_homology_fourierMukai A.hom B.hom E hE',
-      isEquivalence_fourierMukaiQCoh_of_twistPerfect L₁ _ E hE' f hf hL₁⟩
+    FourierMukai.CategoricalPreliminaries.isEquivalenceOn_iff_exists.2
+      ⟨isQuasicoherent_homology_fourierMukai A.hom B.hom E hE',
+        isEquivalence_fourierMukaiQCoh_of_twistPerfect L₁ _ E hE' f hf hL₁⟩
   exact ⟨E, hE, h,
     FourierMukai.IntegralTransform.isEquivalenceOn_boundedCoherentDerived_fourierMukai
     A.hom B.hom E hE h⟩
@@ -212,8 +215,9 @@ theorem areFourierMukaiPartners_of_isEquivalence (k : Type u) [Field k] {Y₁ Y�
   obtain ⟨_, L₂, _, hL₂⟩ := hf₂.isProper_and_exists_isAmple_of_isAffine
   have : IsProper (Over.mk f₁).hom := ‹IsProper f₁›
   have : IsProper (Over.mk f₂).hom := ‹IsProper f₂›
-  obtain ⟨E, hE, -, h₁, h₂⟩ :=
+  obtain ⟨E, hE, -, h⟩ :=
     exists_kernel_isEquivalenceOn_boundedCoherentDerived (.mk f₁) (.mk f₂) hL₁ hL₂ Φ hΦ
-  exact ⟨E, hE, fun M ↦ h₁ M.obj M.property, h₂⟩
+  obtain ⟨h₁, h₂⟩ := FourierMukai.CategoricalPreliminaries.isEquivalenceOn_iff_exists.1 h
+  exact areFourierMukaiPartners_iff.2 ⟨E, hE, fun M ↦ h₁ M.obj M.property, h₂⟩
 
 end FourierMukai.CompleteIntersection

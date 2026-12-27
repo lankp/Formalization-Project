@@ -43,18 +43,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
   [SheafOfModules.IsFiniteLocallyFree.{u, u, u} ℰ]
 
 /-- The projective bundle `P(ℰ)` of a vector bundle `ℰ`, as an object of the site; the site contains
-it because it contains `T`. -/
-def projectiveBundleObject : BigFppfOver B S hS :=
+it because it contains `T`.  An abbreviation, so that its scheme is this scheme. -/
+abbrev projectiveBundleObject : BigFppfOver B S hS :=
   have := isProper_projectiveBundleToBase _ ℰ
   BigFppfOver.siteObjectOver B S hS T (Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact
     (projectiveBundleToBase _ ℰ) T.left.property) (projectiveBundleToBase _ ℰ)
 
-/-- The projection `P(ℰ) ⟶ T`, as a morphism of the site. -/
-def projectiveBundleSiteHom : projectiveBundleObject T ℰ ⟶ T :=
+/-- The projection `P(ℰ) ⟶ T`, as a morphism of the site.  An abbreviation, so that it is this
+morphism of schemes. -/
+abbrev projectiveBundleSiteHom : projectiveBundleObject T ℰ ⟶ T :=
   Over.homMk ⟨projectiveBundleToBase _ ℰ⟩ rfl
 
-/-- The projection `P(ℰ) ⟶ T`, as a morphism of algebraic spaces. -/
-def projectiveBundleHom :
+/-- The projection `P(ℰ) ⟶ T`, as a morphism of algebraic spaces.  An abbreviation, so that it is
+given by a morphism of the site. -/
+abbrev projectiveBundleHom :
     Space.yonedaSpace B S hS (projectiveBundleObject T ℰ) ⟶ Space.yonedaSpace B S hS T :=
   representedSpaceMap B S hS (projectiveBundleSiteHom T ℰ)
 

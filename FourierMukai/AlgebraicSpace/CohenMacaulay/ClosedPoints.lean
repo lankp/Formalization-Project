@@ -61,6 +61,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Cohen–Macaulay local rings of charts -/
 
+/-- `X` is Cohen–Macaulay at `x` if and only if the depth of its local ring at `x` is the dimension
+of that local ring. -/
+theorem isCohenMacaulayAt_iff (x : Pts X) :
+    IsCohenMacaulayAt X x ↔ localRingDepth B S hS x = localRingDimension B S hS x :=
+  Iff.rfl
+
 /-- **Remark 6.2** (no label), first sentence.
 
 Source statement: "By Lemma 3.3, $X$ is Cohen–Macaulay at $x$ if, and only if, $\mathcal{O}_{U,u}$
@@ -76,7 +82,7 @@ theorem isCohenMacaulayAt_iff_of_chartPoint
     IsCohenMacaulayAt X x ↔ Module.IsMaximalCohenMacaulay
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) := by
-  rw [IsCohenMacaulayAt, Module.IsMaximalCohenMacaulay,
+  rw [isCohenMacaulayAt_iff, Module.IsMaximalCohenMacaulay,
     ← localRingDepth_eq_of_chartPoint X.2 hN ha hu,
     ← localRingDimension_eq_of_chartPoint B S hS X.2 U a ha u x hu, WithBot.coe_inj]
 

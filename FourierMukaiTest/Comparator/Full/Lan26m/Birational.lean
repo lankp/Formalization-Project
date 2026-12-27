@@ -21,9 +21,25 @@ import FourierMukai.DirectImageLocalization.Linear.Defs
 import FourierMukai.DirectImageLocalization.LocalReduction.Defs
 import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatAmple.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Pullback.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatLinearEquivalence.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyNef.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.BirationalTransform.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
 import FourierMukai.RelativelyPerfect.Defs
+import StacksFrontier.AlgebraicGeometry.AmplePullback.Affine
+import StacksFrontier.AlgebraicGeometry.Blowup.ReesAlgebra.BlowUp
+import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartierAffineLocal
+import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingComplexOfCharts
+import StacksFrontier.AlgebraicGeometry.FunctionField.DominantMap
+import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RelativeRegularImmersion.Containing
 import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import StacksFrontier.AlgebraicGeometry.Morphisms.Closure.SchemeTheoreticallyDense
+import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealOrderIso
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
@@ -38,16 +54,19 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersection
 import StacksFrontier.CategoryTheory.Triangulated.Quotient
 import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
 import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
 import FourierMukai.DirectImageLocalization.StructureUnitPermanence
+import FourierMukai.Perfectness.RegularPullback
 
 /-!
 # The solution of the third-tier comparator for [Lan26m]: birational morphisms
 
-The statements of `Preprints/Full/Lan26m.lean` on birational morphisms and the permanence of the
-condition on the unit (Section 8), proved from the library's tagged theorems.
+The statements of `Preprints/Full/Lan26m.lean` on birational morphisms, the permanence of
+the condition on the unit and pullbacks from regular spaces (Section 8), proved from the library's
+tagged theorems.
 -/
 
 namespace Lan26m
@@ -113,6 +132,14 @@ theorem lem_unit_permanence_normal (h : V ⟶ T)
       IsDomain Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ∧
       IsIntegrallyClosed Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
   hu.isIntegral_and_isIntegrallyClosed h
+
+/-- **Lemma 8.13**, by
+`FourierMukai.AlgebraicSpace.dbCohSupported_pull_of_isRegularSpace`. -/
+theorem lem_spaces_pullback_regular {V W : AlgebraicSpaces B S hS} (a : V ⟶ W)
+    (hW : IsNoetherianSpace W)
+    (hV : IsNoetherianSpace V) (hreg : IsRegularSpace W) {T : Set (Pts W)} {E : D B S hS W}
+    (hE : DbCohSupported W T E) : DbCohSupported V (ptsMap a ⁻¹' T) ((pull a).obj E) :=
+  dbCohSupported_pull_of_isRegularSpace a hW hV hreg hE
 
 end BirationalMorphisms
 

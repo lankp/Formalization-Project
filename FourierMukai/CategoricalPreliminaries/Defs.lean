@@ -125,6 +125,7 @@ def FullyFaithfulOn (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) 
     (Q.lift (P.ι ⋙ F) fun X ↦ h X.obj X.property).Full ∧
       (Q.lift (P.ι ⋙ F) fun X ↦ h X.obj X.property).Faithful
 
+
 /-- `F` maps `P` into `Q`, and the induced functor `P ⥤ Q` is an equivalence: "`F` restricts
 to an equivalence `P → Q`". -/
 def IsEquivalenceOn (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) : Prop :=

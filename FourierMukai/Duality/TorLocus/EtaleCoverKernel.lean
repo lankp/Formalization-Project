@@ -99,7 +99,7 @@ theorem isZero_obj_of_isZero_obj_of_isEtale {T Z U : AlgebraicSpaces B S hS} {θ
       G.obj E.obj ≅ H₂.obj (((tensorQcBi B S hS Z).obj E).obj F) :=
     ((quasicoherentDerivedTensor B S hS Z).flip.obj F ⋙ H₂).mapIso ((asIso adj.unit).app E).symm
   have hP : G.kernel (structureDerived Z) :=
-    prop_of_pushMem_of_isEtale (P := G.kernel) (w := θ) (fun M hM ↦ by
+    prop_of_pushMem_of_isEtale (P := G.kernel) (w := θ) ((pushMem_iff _).2 fun M hM ↦ by
       let M' : (AlgebraicSpace.Dqc T).FullSubcategory := ⟨M, hM⟩
       let N := ((tensorQcBi B S hS T).obj M').obj ((pullQc θ).obj F)
       refine (e ((pushQc θ hθq.qc hθq.qs).obj M')).isZero_iff.2 ?_

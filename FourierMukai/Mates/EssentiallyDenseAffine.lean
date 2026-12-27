@@ -294,6 +294,7 @@ theorem torIndependent_of_thetaIsoAtStructure :
       Algebra.TorIndependent Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
         Γ((BigFppfOver.toScheme B S hS).obj U₀, ⊤) Γ((BigFppfOver.toScheme B S hS).obj V₀, ⊤) := by
   intro U₀ V₀ W₀ _ _ _ uw vw hU hV hW pu qv hpu hqv X' p' q' sq hθ
+  rw [thetaIsoAtStructure_iff] at hθ
   obtain rfl : pu = ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map uw)) :=
     ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ hpu)
   obtain rfl : qv = ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map vw)) :=

@@ -93,8 +93,8 @@ def squareSpaceIso :
   (isPullback_schemeSpaceMap (IsPullback.of_hasPullback _ _)).isoPullback.symm
 
 /-- The complex on the algebraic space `A ×_k A` given by a module on the scheme `A ×_k A`, in
-degree zero. -/
-def squareModule (M : SheafOfModules.{u} (structureSheafRing (A ⊗ A).left.toRingedSpace)) :
+degree zero.  An abbreviation, so that the results on `schemeModule` apply. -/
+abbrev squareModule (M : SheafOfModules.{u} (structureSheafRing (A ⊗ A).left.toRingedSpace)) :
     D B S hS (pullback (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A))) :=
   schemeModule (squareSpaceIso hS hk σ A).hom (squareSchemeIso hS hk σ A).hom M
 
@@ -102,8 +102,9 @@ def squareModule (M : SheafOfModules.{u} (structureSheafRing (A ⊗ A).left.toRi
 
 variable {A} (a : 𝟙_ (Over (Spec (.of k))) ⟶ A)
 
-/-- A rational point `a` of `A`, as a morphism `Spec k ⟶ A` of the site. -/
-def pointSiteHom : AlgebraicSpace.fieldObject hS hk σ ⟶ overObject hS hk σ A :=
+/-- A rational point `a` of `A`, as a morphism `Spec k ⟶ A` of the site.  An abbreviation, so that
+it is this morphism of schemes. -/
+abbrev pointSiteHom : AlgebraicSpace.fieldObject hS hk σ ⟶ overObject hS hk σ A :=
   Over.homMk ⟨a.left⟩ (by
     have h : a.left ≫ A.hom = 𝟙 _ := Over.w a
     ext1

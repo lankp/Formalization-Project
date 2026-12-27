@@ -43,7 +43,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem isRelativelyPerfect_structureObj_of_isFlatHom {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f) : IsRelativelyPerfect f (IntegralTransform.structureObj Y) := by
   let := Mates.monoidalD Y
-  exact ⟨IntegralTransform.Dqc_structureObj Y, fun A hA ↦
+  exact isRelativelyPerfect_iff.2 ⟨IntegralTransform.Dqc_structureObj Y, fun A hA ↦
     Perfectness.dbqc_of_iso (λ_ ((pull f).obj A)).symm (dbqc_pull_of_isFlat f hf hA)⟩
 
 end FourierMukai.RelativelyPerfect

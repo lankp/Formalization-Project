@@ -82,7 +82,7 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
     (adj : (AlgebraicSpace.Dqc Y).ι ⊣ Q) {E : D B S hS Y}
     (hrp : RelativelyPerfect.IsRelativelyPerfect f E)
     (hpc : AlgebraicSpace.IsPseudoCoherent Y E) :
-    IsIso (qcReflexMap adj ⟨E, hrp.1⟩
+    IsIso (qcReflexMap adj ⟨E, hrp.dqc⟩
         ((upperShriek
           c hX.1 hX.2.1).obj (IntegralTransform.structureQcObj X))) ∧
       IsDerivedReflexive E ((upperShriek
@@ -99,16 +99,15 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
       c _
     (structureQcObj_mem_dplusCoh
       hX)
-  have hAqc : DplusQc Y A.obj := ⟨hA.1, fun n ↦ (hA.2 n).1⟩
+  have hAqc : DplusQc Y A.obj := ⟨hA.1, fun n ↦ (coh_iff.1 (hA.2 n)).1⟩
   have hD : AlgebraicSpace.Dqc Y (sheafHomObj E A.obj) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent hpc hAqc
-  have := isIso_counit_app_of_mem adj hD
   have hDD : AlgebraicSpace.Dqc Y
-    (sheafHomObj ((AlgebraicSpace.Dqc Y).ι.obj ((qcHom adj ⟨E, hrp.1⟩).obj A))
+    (sheafHomObj ((AlgebraicSpace.Dqc Y).ι.obj ((qcHom adj ⟨E, hrp.dqc⟩).obj A))
       A.obj) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent
-      (AlgebraicSpace.isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E A.obj))).symm
-        hrefl.boundedPseudoCoherent_sheafHom.2) hAqc
-  exact (isIso_qcReflexMap_iff adj ⟨E, hrp.1⟩ A hD hDD).2 hδ
+      (AlgebraicSpace.isPseudoCoherent_of_iso (qcHomObjIso adj ⟨E, hrp.dqc⟩ A hD).symm
+        hrefl.boundedPseudoCoherent_sheafHom.isPseudoCoherent) hAqc
+  exact (isIso_qcReflexMap_iff adj ⟨E, hrp.dqc⟩ A hD hDD).2 hδ
 
 end FourierMukai.Reflexivity

@@ -79,7 +79,7 @@ theorem exists_generator_hom_structureObj_shift_one_of_isGenusOneCurve
   have hdim : Module.finrank K ((ModuleCat.restrictScalars (representedBaseRingHom U π)).obj
       ((G.rightDerived 1).obj one)) = 1 := by
     have h1 := finrank_representedCohomology_one_unit_eq_genus U π
-    rw [hπ.2.2] at h1
+    rw [hπ.genus_eq_one] at h1
     exact ((ModuleCat.restrictScalars (representedBaseRingHom U π)).mapIso
       ((G.rightDerived 1).mapIso
         (representedModuleOfUnitIso B S hS U))).toLinearEquiv.finrank_eq.symm.trans h1

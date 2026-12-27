@@ -139,9 +139,23 @@ section Nu
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   (hf : IsQcqsHom f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
 
+/-- The two names of `𝒪_X[0]` as an object of `D_qc(X)` agree. -/
+theorem structureSheafQc_eq (X : AlgebraicSpaces B S hS) :
+    structureSheafQc X = structureQcObj X :=
+  rfl
+
 /-- `ω = f^×𝒪_X ∈ D_qc(Y)`. -/
 def dualizingQc : (Dqc Y).FullSubcategory :=
   (upperTimes f hf).obj (structureQcObj X)
+
+/-- `ω = f^×𝒪_X`, by definition. -/
+theorem dualizingQc_eq : dualizingQc f hf = (upperTimes f hf).obj (structureQcObj X) :=
+  rfl
+
+/-- `ω = f^×𝒪_X`, for `𝒪_X` as the object `structureSheafQc X` of `D_qc(X)`. -/
+theorem dualizingQc_eq_upperTimes_structureSheafQc :
+    dualizingQc f hf = (upperTimes f hf).obj (structureSheafQc X) :=
+  rfl
 
 /-- **The canonical morphism of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`)
 `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)`, `ω = f^×𝒪_X`: the adjunct, for
@@ -266,13 +280,13 @@ theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y �
   have hperf : Perf Y (P : (Dqc Y).FullSubcategory).obj :=
     (isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
       ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb (P : (Dqc Y).FullSubcategory)).1
-        hP.1)
+        hP.isCompactObject)
   obtain ⟨Z, v, w, hT⟩ := distinguished_cocone_triangle (bidualNu f hf adjY E)
   obtain ⟨Z', v', w', hT'⟩ := distinguished_cocone_triangle
     (bidualNu f hf adjY ((tensorQcRight P).obj E))
   obtain ⟨e⟩ := nonempty_tensorQcRight_iso_of_distinguished adjY E (dualizingQc f hf) P hperf hT hT'
   have hν := isIso_pushQc_map_bidualNu_of_perf f hf adjY ((tensorQcRight P).obj E)
-    (hE.2 _ hperf)
+    (hE.perf_push_tensorObj hperf)
   have hZ' : IsZero ((pushQc f hf.qc hf.qs).obj Z') :=
     (Triangle.isZero₃_iff_isIso₁ _ ((pushQc f hf.qc hf.qs).map_distinguished _ hT')).2 hν
   have hZP : IsZero ((push f).obj (tensorObj Z.obj (qcObj P))) :=

@@ -21,9 +21,25 @@ import FourierMukai.DirectImageLocalization.Linear.Defs
 import FourierMukai.DirectImageLocalization.LocalReduction.Defs
 import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatAmple.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Pullback.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatLinearEquivalence.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyNef.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.BirationalTransform.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
 import FourierMukai.RelativelyPerfect.Defs
+import StacksFrontier.AlgebraicGeometry.AmplePullback.Affine
+import StacksFrontier.AlgebraicGeometry.Blowup.ReesAlgebra.BlowUp
+import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartierAffineLocal
+import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingComplexOfCharts
+import StacksFrontier.AlgebraicGeometry.FunctionField.DominantMap
+import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RelativeRegularImmersion.Containing
 import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import StacksFrontier.AlgebraicGeometry.Morphisms.Closure.SchemeTheoreticallyDense
+import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealOrderIso
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
@@ -38,6 +54,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersection
 import StacksFrontier.CategoryTheory.Triangulated.Quotient
 import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
 import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
@@ -4345,7 +4362,488 @@ theorem lem_unit_permanence_normal (h : V ⟶ T)
       IsIntegrallyClosed Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) := by
   sorry
 
+/-- **Lemma 8.13** (`lem:spaces-pullback-regular`): for a morphism `a : V ⟶ W` of Noetherian
+algebraic spaces with `W` regular and a set `T` of points of `W`, the derived pullback `La^*` maps
+`D^b_{coh,T}(W)` into `D^b_{coh,|a|⁻¹(T)}(V)`.
+
+Source statement: "Let $a\colon V \to W$ be a proper morphism of Noetherian algebraic spaces with
+$W$ regular. Suppose that $T \subseteq |W|$ is a closed subset. Then $\mathbf{L}a^\ast$ maps
+$D^b_{\operatorname{coh},T}(W)$ into $D^b_{\operatorname{coh},|a|^{-1}(T)}(V)$."
+
+It is not needed that `a` is proper and that `T` is closed. -/
+theorem lem_spaces_pullback_regular {V W : AlgebraicSpaces B S hS} (a : V ⟶ W)
+    (hW : IsNoetherianSpace W)
+    (hV : IsNoetherianSpace V) (hreg : IsRegularSpace W) {T : Set (Pts W)} {E : D B S hS W}
+    (hE : DbCohSupported W T E) : DbCohSupported V (ptsMap a ⁻¹' T) ((pull a).obj E) := by
+  sorry
+
 end BirationalMorphisms
+
+end
+
+/-! ### Section 8: blow-ups and dualizing complexes of schemes -/
+
+section
+
+open CategoryTheory TopologicalSpace Order AlgebraicGeometry
+
+universe u
+
+section BlowUp
+
+variable {X : Scheme.{u}} (I : X.IdealSheafData)
+
+/-- **Reminder 8.6** (`remind:blow-up`), the first claim: the blow-up of a Noetherian scheme in a
+closed subscheme `C` is projective and an isomorphism over the complement of `C`.
+
+Source statement: "Let $b\colon X^\prime \to X$ be the blow-up of a Noetherian scheme $X$ along a
+closed subscheme $C$. Then $b$ is projective and an isomorphism over $X \setminus C$." -/
+theorem remind_blow_up [IsNoetherian X] :
+    IsProjective (blowUpToBase I) ∧ IsIso (blowUpToBase I ∣_ I.support.compl) := by
+  sorry
+
+/-- **Reminder 8.6** (`remind:blow-up`), the exceptional divisor: the inverse image of `C` in the
+blow-up `X'` is an effective Cartier divisor, and its complement is scheme theoretically dense and
+dense.
+
+Source statement: "Moreover, $C \times_X X^\prime$ is an effective Cartier divisor on $X^\prime$.
+Its complement is scheme theoretically dense, and hence dense."
+
+It is not needed that `X` is Noetherian. -/
+theorem remind_blow_up_exceptional_divisor :
+    Stacks.Divisors.IsEffectiveCartierDivisor (I.comap (blowUpToBase I)) ∧
+      Scheme.Opens.IsSchemeTheoreticallyDense (I.comap (blowUpToBase I)).support.compl ∧
+      Dense (blowUpToBase I ⁻¹ᵁ I.support.compl : Set (blowUp I)) := by
+  sorry
+
+/-- **Reminder 8.6** (`remind:blow-up`), the last claims: the blow-up in a nowhere dense closed
+subscheme `C` is projective and birational.  The complement of `C` is dense in `X`, its inverse
+image is dense in `X'`, and the blow-up is an isomorphism over it.
+
+Source statement: "Hence, if $C$ is nowhere dense, then $b$ is projective and birational. In this
+case, $X \setminus C$ serves as the dense open subset $U$ of \Cref{def:birational-morphism}."
+
+Birational is meant in the sense of [Stacks, Tag 01RO]; for proper morphisms of Noetherian schemes,
+`rem_birational_schemes` compares this with Definition 8.2. -/
+theorem remind_blow_up_birational [IsNoetherian X] (hI : IsNowhereDense (I.support : Set X)) :
+    IsProjective (blowUpToBase I) ∧ IsBirational (blowUpToBase I) ∧
+      Dense (I.support.compl : Set X) ∧
+      Dense (blowUpToBase I ⁻¹ᵁ I.support.compl : Set (blowUp I)) ∧
+      IsIso (blowUpToBase I ∣_ I.support.compl) := by
+  sorry
+
+end BlowUp
+
+section Dualizing
+
+open Stacks.Duality CategoryTheory.Limits
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+attribute [local instance] MvPolynomial.gradedAlgebra
+
+/-- **Lemma 8.10** (`lem:unit-generic-dualizing`), the first claim: let `S` be a Noetherian scheme
+with a dualizing complex `K` and `g : Z ⟶ S` be a proper morphism.  Then `g^!K` is a dualizing
+complex on `Z`.
+
+Source statement: "Let $S$ be a Noetherian scheme with a dualizing complex $\omega^\bullet_S$.
+Consider a proper morphism $g\colon Z \to S$ of schemes with $Z$ regular. Then
+$g^!\omega^\bullet_S$ is a dualizing complex on $Z$."
+
+The functor `g^!` is AxiomMath's `Stacks.Duality.upperShriek`, formed with any compactification `j`
+of `g`.  It is not needed that `Z` is regular. -/
+theorem lem_unit_generic_dualizing {S Z : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] (g : Z ⟶ S)
+    [IsProper g] (j : CompactificationOf (Over.mk (ftsHomToBase g).left))
+    (K : quasiCoherentDerivedCategory S) (hK : IsDualizingComplex K.obj) :
+    IsDualizingComplex ((upperShriek (ftsHomToBase g) j).obj K).obj := by
+  sorry
+
+/-- **Lemma 8.10** (`lem:unit-generic-dualizing`), second claim: let `S` be a Noetherian scheme with
+a dualizing complex `K`, let `g : Z ⟶ S` be a proper morphism with `Z` regular, and let `Z₀` be the
+connected component of `z ∈ Z`.  Then there are an invertible `𝒪_{Z₀}`-module `L` and an integer `m`
+such that the restriction of `g^!K` to `Z₀` is isomorphic to `L[m]`.
+
+Source statement: "Let $S$ be a Noetherian scheme with a dualizing complex $\omega^\bullet_S$.
+Consider a proper morphism $g\colon Z \to S$ of schemes with $Z$ regular. Then
+$g^!\omega^\bullet_S$ is a dualizing complex on $Z$. Moreover, for every connected component $Z_0$
+of $Z$, there exist an invertible $\mathcal{O}_{Z_0}$-module $\omega$ and an integer $m$ such that
+the restriction of $g^!\omega^\bullet_S$ to $Z_0$ is isomorphic to $\omega[m]$."
+
+The first claim is AxiomMath's `Stacks.Duality.isDualizingComplex_upperShriek_obj`
+([Stacks, Tag 0AA3]).  The functor `g^!` is AxiomMath's `Stacks.Duality.upperShriek`, formed with
+any compactification `j` of `g`.  The component `Z₀` is given as the open subset whose underlying
+set is the connected component of `z`; every connected component is open, as `Z` is Noetherian. -/
+theorem lem_unit_generic_dualizing_components {S Z : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian S] (hZ : IsRegular Z) (g : Z ⟶ S) [IsProper g]
+    (j : CompactificationOf (Over.mk (ftsHomToBase g).left))
+    (K : quasiCoherentDerivedCategory S) (hK : IsDualizingComplex K.obj)
+    (Z₀ : Z.Opens) (z : Z) (hZ₀ : (Z₀ : Set Z) = connectedComponent z) :
+    ∃ (L : Z₀.toScheme.Modules) (m : ℤ),
+      SheafOfModules.IsInvertible Z₀.toScheme.sheaf.obj Z₀.toScheme.ringCatSheaf.property L ∧
+      Nonempty ((Scheme.Modules.restrictFunctor Z₀.ι).mapDerivedCategory.obj
+        ((upperShriek (ftsHomToBase g) j).obj K).obj ≅
+          ((DerivedCategory.singleFunctor Z₀.toScheme.Modules 0).obj L)⟦m⟧) := by
+  sorry
+
+end Dualizing
+
+end
+
+/-! ### Section 10: klt models -/
+
+section
+
+open CategoryTheory TopologicalSpace Order AlgebraicGeometry
+
+universe u
+
+/-! ### Remark 10.6: rational linear equivalence, ampleness and degrees -/
+
+section Divisors
+
+variable {W Y : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W]
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), pullbacks: the pullback of `ℚ`-Cartier divisors
+along a morphism of normal schemes which maps generic points to generic points preserves `ℚ`-linear
+equivalence.
+
+Source statement: "Pullbacks of $\mathbb{Q}$-Cartier $\mathbb{Q}$-divisors along morphisms of models
+preserve $\mathbb{Q}$-linear equivalence." -/
+theorem rem_klt_models_divisors_pullbacks [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
+    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {D D' : AlgebraicCycle W ℚ}
+    (hD : IsRatCartier D) (hD' : IsRatCartier D') (hDD' : IsRatLinearlyEquivalent D D') :
+    IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD)
+      (AlgebraicGeometry.ratCartierPullback h hh hD') := by
+  sorry
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), divisors on the base: every `ℚ`-Cartier divisor on
+the spectrum of a local ring is `ℚ`-linearly equivalent to zero.
+
+Source statement: "Since $X$ is local, every $\mathbb{Q}$-Cartier $\mathbb{Q}$-divisor on $X$ is
+$\mathbb{Q}$-linearly equivalent to zero." -/
+theorem rem_klt_models_divisors_base {R : CommRingCat.{u}} [IsLocalRing R]
+    [IsNormal (Spec R)] [IsLocallyNoetherian (Spec R)] {D : AlgebraicCycle (Spec R) ℚ}
+    (hD : IsRatCartier D) : IsRatLinearlyEquivalent D 0 := by
+  sorry
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), pullbacks from the base: the pullback of a
+`ℚ`-Cartier divisor on the spectrum of a local ring is `ℚ`-linearly equivalent to zero.
+
+Source statement: "Hence, so is its pullback to $V$." -/
+theorem rem_klt_models_divisors_pullbacks_from_base {R : CommRingCat.{u}}
+    [IsLocalRing R] [IsNormal (Spec R)] [IsLocallyNoetherian (Spec R)] [IsNormal Y]
+    [IsLocallyNoetherian Y] (h : Y ⟶ Spec R)
+    (hh : Set.MapsTo h (genericPoints Y) (genericPoints (Spec R)))
+    {D : AlgebraicCycle (Spec R) ℚ} (hD : IsRatCartier D) :
+    IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD) 0 := by
+  sorry
+
+end Divisors
+
+section Ample
+
+variable {V X : Scheme.{u}}
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), relative ampleness: over an affine scheme, an
+invertible module is relatively ample if and only if it is ample.
+
+Source statement: "Moreover, an invertible $\mathcal{O}_V$-module is ample if, and only if, it is
+relatively ample for $\rho$ [Stacks, Tag 01VK]."
+
+In the source, `X` is the spectrum of a local ring and $\rho$ is projective; it is only needed that
+`X` is affine.  This is `Stacks.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple` of AxiomMath.
+-/
+theorem rem_klt_models_divisors_relative_ampleness [IsAffine X] (h : V ⟶ X) (L : V.Modules)
+    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    Stacks.RelativeAmple.IsRelativelyAmple h L ↔ Scheme.Modules.IsAmple V L := by
+  sorry
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), the independence of `r`: if $E = rD$ is Cartier for
+an integer $r \geq 1$, then `D` is ample if and only if $\mathcal{O}_V(E)$ is ample.
+
+Source statement: "Whether $D$ is $\rho$-ample does not depend on the integer $r$ of [Definition
+10.5] [Stacks, Tag 01PT]." -/
+theorem rem_klt_models_divisors_independence [IsNormal V] [IsLocallyNoetherian V]
+    {D : AlgebraicCycle V ℚ} {E : AlgebraicCycle V ℤ}
+    {r : ℕ} (hr : 0 < r) (hE : E.toRat = r • D) (hl : E.IsLocallyPrincipal)
+    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
+    IsRatAmple D ↔ Scheme.Modules.IsAmple V (divisorSheaf E) := by
+  sorry
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), intersection numbers: for an invertible module `L`
+on `V` and a curve `C` in a fibre, the degree of the restriction of `L` to `C` is the intersection
+number of `C` with the restriction of `L` to the fibre.
+
+Source statement: "By [Stacks, Tag 0BEY], the degree of an invertible module on a curve $C$ in a
+fiber of $\rho$ equals its intersection number with $C$."
+
+For an invertible module on the fibre this is
+`AlgebraicGeometry.intersectionNumber_one_eq_invertibleCurveDegree` of AxiomMath. -/
+theorem rem_klt_models_divisors_intersection_numbers (h : V ⟶ X) [IsProper h] {w : X}
+    {C : Scheme.{u}} (i : C ⟶ h.fiber w) [IsClosedImmersion i] (hC : topologicalKrullDim C ≤ 1)
+    (L : V.Modules)
+    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    invertibleCurveDegree (X.residueField w) (i ≫ h.fiberToSpecResidueField w) hC
+        ((Scheme.Modules.pullback (i ≫ h.fiberι w)).obj L) =
+      intersectionNumber (X.residueField w) (h.fiberToSpecResidueField w) i 1 hC
+        (fun _ ↦ (Scheme.Modules.pullback (h.fiberι w)).obj L) := by
+  sorry
+
+end Ample
+
+/-! ### Remark 10.6 and Lemma 10.14: nef divisors -/
+
+section Nef
+
+variable {V X : Scheme.{u}} [IsNormal V] [IsLocallyNoetherian V]
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), sums of nef divisors.
+
+Source statement: "Sums of $\rho$-nef divisors are $\rho$-nef." -/
+theorem rem_klt_models_divisors_nef_sums {h : V ⟶ X} [IsProper h] {D D' : AlgebraicCycle V ℚ}
+    (hD : IsRelativelyNef h D) (hD' : IsRelativelyNef h D') :
+    IsRelativelyNef h (D + D') := by
+  sorry
+
+/-- **Remark 10.6** (`rem:klt-models-divisors`), ample divisors are nef: the degree of the
+restriction of an ample invertible module to a curve in a fibre is positive.
+
+Source statement: "Moreover, $\rho$-ample divisors are $\rho$-nef. Indeed, the restriction of an
+ample invertible module to a curve in a fiber is ample. [...] Hence, its degree is positive
+[Stacks, Tag 0BEV]."
+
+In the source, `X` is the spectrum of a local ring and $\rho$ is projective; it is enough that
+`h` is proper. -/
+theorem rem_klt_models_divisors_ample_nef {D : AlgebraicCycle V ℚ} (hD : IsRatAmple D)
+    (h : V ⟶ X) [IsProper h] :
+    IsRelativelyNef h D := by
+  sorry
+
+/-- **Lemma 10.14** (`lem:klt-models-fiber`): let $\pi \colon W \to X$ be a proper birational
+morphism of normal schemes with `X` integral and Noetherian, and let `E` be a nonzero effective
+`ℚ`-Cartier divisor on `W` with support in the fibre of `x`.  If $-E$ is $\pi$-nef, then the support
+of `E` is the fibre of `x`.
+
+Source statement: "Assume \Cref{setup:standing}. Let $\pi\colon W \to X$ be a projective birational
+morphism with $W$ normal. Consider a nonzero effective $\mathbb{Q}$-Cartier $\mathbb{Q}$-divisor $E$
+on $W$ with $\operatorname{Supp}(E) \subseteq |\pi|^{-1}(x)$. If $-E$ is $\pi$-nef, then
+$\operatorname{Supp}(E) = |\pi|^{-1}(x)$."
+
+In Setup 10.1 (`setup:standing`) `X` is the spectrum of a complete normal Noetherian local ring
+which contains `ℚ`, has rational singularities and has dimension at least two, and `x` is its closed
+point.  Of this it is used that `X` is normal, integral and Noetherian; `x` can be any point, and it
+follows that `x` is closed, because the support of `E` is closed and not empty and $\pi$ is proper.
+A projective morphism is proper, and this is what is used of $\pi$. -/
+theorem lem_klt_models_fiber {W X : Scheme.{u}} [IsNormal X]
+    [IsIntegral X] [IsNoetherian X] [IsNormal W] [IsLocallyNoetherian W] (π : W ⟶ X) [IsProper π]
+    (hπ : IsBirational π) {x : X} {E : AlgebraicCycle W ℚ} (hE : 0 ≤ E)
+    (hE0 : E ≠ 0) (hC : IsRatCartier E) (hsupp : (E.closedSupport : Set W) ⊆ π ⁻¹' {x})
+    (hnef : IsRelativelyNef π (-E)) : (E.closedSupport : Set W) = π ⁻¹' {x} := by
+  sorry
+
+end Nef
+
+/-! ### Remark 10.8, Lemma 10.9 (1) and Lemma 10.11: models -/
+
+section Models
+
+open NormalModel
+
+variable {X : Scheme.{u}}
+
+/-- **Remark 10.8** (`rem:klt-models-center`), the first claim: a prime divisor of `V` is not
+exceptional over `X` if and only if it is the strict transform of a prime divisor of `X`.
+
+Source statement: "By \Cref{lem:vanishing-strict}, the prime divisors of $V$ which are not
+exceptional over $X$ are the strict transforms $\rho^{-1}_\ast\Gamma$ of the prime divisors $\Gamma$
+of $X$." -/
+theorem rem_klt_models_center [IsNoetherian X] [IsNormal X] (V : NormalModel X)
+    {y : V.scheme} (hy : coheight y = 1) : ¬ V.IsExceptionalOverBase y ↔
+      ∃ (w : X) (hw : coheight w = 1), y = strictTransform V.ρ V.isBirational hw := by
+  sorry
+
+/-- **Remark 10.8** (`rem:klt-models-center`), the second claim: a prime divisor and its birational
+transform have the same center.
+
+Source statement: "If a prime divisor of a model is the birational transform of a prime divisor $P$
+of $V$, then the two prime divisors have the same center." -/
+theorem rem_klt_models_center_transform [IsIntegral X] [X.IsSeparated] {V V' : NormalModel X}
+    {y : V.scheme} {y' : V'.scheme} (h : IsBirationalTransform y y') :
+    V'.center y' = V.center y := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (1), the first claim: two points of a model with
+the same local ring in the function field of `X` are equal.
+
+Source statement: "Two prime divisors of $V$ with the same local ring in $K$ are equal."
+
+The points need not have codimension one, and `X` is any separated integral scheme. -/
+theorem lem_klt_models_transforms_unique [IsIntegral X] [X.IsSeparated] (V : NormalModel X) :
+    Function.Injective V.localSubring := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (1), the second claim: along a morphism of models
+`ψ : V' ⟶ V`, the prime divisors of `V'` that are birational transforms of prime divisors of `V` are
+the strict transforms.
+
+Source statement: "If $\psi\colon V^\prime \to V$ is a morphism of models, then the prime divisors
+of $V^\prime$ which are birational transforms of prime divisors of $V$ are the strict transforms
+$\psi^{-1}_\ast P$." -/
+theorem lem_klt_models_transforms_unique_strict_transforms [IsIntegral X] [IsNoetherian X]
+    [X.IsSeparated] {V V' : NormalModel X} (ψ : V' ⟶ V) {y' : V'.scheme} :
+    (∃ y : V.scheme, IsBirationalTransform y y') ↔ ∃ (y : V.scheme) (hy : coheight y = 1),
+      y' = strictTransform (Hom.scheme ψ) (isBirational_scheme ψ) hy := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (1), the third claim: along a morphism of models
+`ψ : V' ⟶ V`, the strict transform of a prime divisor of `V` is its birational transform.
+
+Source statement: "In this case, $\psi^{-1}_\ast P$ is the birational transform of $P$ for every
+prime divisor $P$ of $V$." -/
+theorem lem_klt_models_transforms_unique_transform [IsIntegral X] [IsNoetherian X]
+    {V V' : NormalModel X} (ψ : V' ⟶ V) {y : V.scheme} (hy : coheight y = 1) :
+    IsBirationalTransform y (strictTransform (Hom.scheme ψ) (isBirational_scheme ψ) hy) := by
+  sorry
+
+/-- **Lemma 10.11** (`lem:klt-models-push`), (1), the second equality: the pushforward of the
+divisor of a rational function is the divisor of that function.  The rational functions on the
+models are the pullbacks of those on `X`.
+
+Source statement: "Moreover, $\psi_\ast\operatorname{div}_{V^\prime}(f) = \operatorname{div}_V(f)$
+for every nonzero $f \in K$." -/
+theorem lem_klt_models_push_push_functions [IsIntegral X] [IsNoetherian X] [X.IsSeparated]
+    {V' V : NormalModel X} (ψ : V' ⟶ V) (f : X.GenericFunctions) :
+    V'.birationalTransform V
+        (principalCycle (V'.ρ.genericPullback V'.isBirational.bijOn.mapsTo f)) =
+      principalCycle (V.ρ.genericPullback V.isBirational.bijOn.mapsTo f) := by
+  sorry
+
+/-- **Lemma 10.11** (`lem:klt-models-push`), (2): a `ℚ`-divisor on `V'` which is `ℚ`-linearly
+equivalent to zero and has pushforward zero is zero.
+
+Source statement: "Let $\Xi$ be a $\mathbb{Q}$-divisor on $V^\prime$ such that
+$\Xi \sim_{\mathbb{Q}} 0$ and $\psi_\ast\Xi = 0$. Then $\Xi = 0$." -/
+theorem lem_klt_models_push_zero [IsIntegral X] [IsNoetherian X] [X.IsSeparated]
+    {V' V : NormalModel X} (ψ : V' ⟶ V) {Ξ : AlgebraicCycle V'.scheme ℚ}
+    (h : IsRatLinearlyEquivalent Ξ 0) (h0 : V'.birationalTransform V Ξ = 0) : Ξ = 0 := by
+  sorry
+
+end Models
+
+/-! ### Lemma 10.12: birational morphisms and function fields -/
+
+section FunctionFields
+
+/-- **Lemma 10.12** (`lem:klt-models-birational`): a proper morphism of integral Noetherian schemes
+that maps the generic point to the generic point and induces an isomorphism of function fields is
+birational.
+
+Source statement: "Let $\psi\colon V \to T$ be a proper morphism of integral Noetherian schemes.
+Suppose that $\psi$ maps the generic point of $V$ to the generic point of $T$ and induces an
+isomorphism of function fields. Then $\psi$ is birational (see \Cref{def:birational-morphism})."
+
+A morphism of integral schemes is dominant if and only if it maps the generic point to the generic
+point (`AlgebraicGeometry.map_genericPoint_of_isDominant`).  The scheme `V` is Noetherian because it
+is proper over `T`.  That `ψ` is birational in the sense of [Stacks, Tag 01RO] is AxiomMath's
+`AlgebraicGeometry.isBirational_of_bijective_functionFieldMap`. -/
+theorem lem_klt_models_birational {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S} {V T : BigFppfOver B S hS} (ψ : V ⟶ T)
+    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
+    [_root_.AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj V)]
+    [_root_.AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj T)]
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map ψ)]
+    [IsDominant ((BigFppfOver.toScheme B S hS).map ψ)]
+    (h : Function.Bijective (functionFieldMap ((BigFppfOver.toScheme B S hS).map ψ))) :
+    FourierMukai.AlgebraicSpace.IsBirationalHom (schemeSpaceMap ψ) := by
+  sorry
+
+end FunctionFields
+
+/-! ### Lemma 10.13: supports of effective divisors -/
+
+section Support
+
+variable {W Y : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W]
+  {E : AlgebraicCycle W ℚ} {n : ℕ} {Ω : W.Opens} {g : W.GenericFunctions}
+
+/-- **Lemma 10.13** (`lem:klt-models-support`), the first claim: a local equation of an effective
+divisor is regular.
+
+Source statement: "Let $W$ be a normal Noetherian scheme and $E$ an effective $\mathbb{Q}$-Cartier
+$\mathbb{Q}$-divisor on $W$. Suppose that $n \geq 1$ is an integer such that $nE$ is a Cartier
+divisor. Define $g$ to be a rational function on an open subset $\Omega \subseteq W$ with
+$nE|_\Omega = \operatorname{div}(g)$. Then $g$ is regular on $\Omega$." -/
+theorem lem_klt_models_support (hg : IsLocalEquation E n Ω g) (hE : 0 ≤ E) :
+    ∃ s : Γ(W, Ω), ∀ (η : genericPoints W) (hη : η.1 ∈ Ω),
+      W.presheaf.germ Ω η.1 hη s = g η := by
+  sorry
+
+/-- **Lemma 10.13** (`lem:klt-models-support`), the second claim: the local equation `g` is a unit
+in the local ring at a point `w` of `Ω` if and only if `w` is not in the support of `E`.  Here `s`
+is the section of the structure sheaf given by `g`.
+
+Source statement: "Moreover, for a point $w \in \Omega$, the function $g$ is a unit in
+$\mathcal{O}_{W,w}$ if, and only if, $w \not\in \operatorname{Supp}(E)$." -/
+theorem lem_klt_models_support_units (hg : IsLocalEquation E n Ω g) (hn : 0 < n) {s : Γ(W, Ω)}
+    (hs : ∀ (η : genericPoints W) (hη : η.1 ∈ Ω), W.presheaf.germ Ω η.1 hη s = g η) {w : W}
+    (hw : w ∈ Ω) : IsUnit (W.presheaf.germ Ω w hw s) ↔ w ∉ E.closedSupport := by
+  sorry
+
+/-- **Lemma 10.13** (`lem:klt-models-support`), the third claim: the support of the pullback of an
+effective `ℚ`-Cartier divisor is the inverse image of its support.
+
+Source statement: "Furthermore, $\operatorname{Supp}(h^\ast E) = |h|^{-1}(\operatorname{Supp}(E))$
+for every morphism $h\colon Y \to W$ from a normal Noetherian scheme which maps every generic point
+of $Y$ to a generic point of $W$." -/
+theorem lem_klt_models_support_pullbacks [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
+    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) (hC : IsRatCartier E) (hE : 0 ≤ E) :
+    ((ratCartierPullback h hh hC).closedSupport : Set Y) = h ⁻¹' E.closedSupport := by
+  sorry
+
+end Support
+
+/-! ### Remark 10.15: the ideal of a rounded divisor -/
+
+section RoundedIdeal
+
+variable {W Y : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W]
+
+/-- **Remark 10.15** (`rem:klt-models-round`), the first claim: for an effective `ℚ`-divisor `G` on
+a regular scheme `Y`, the ideal $\mathcal{O}_Y(-\lceil G \rceil)$ of $\mathcal{O}_Y$ is invertible.
+In AxiomMath's words, it is the ideal of an effective Cartier divisor.
+
+Source statement: "Let $G$ be an effective $\mathbb{Q}$-divisor on a regular integral Noetherian
+scheme $Y$. The Weil divisors on $Y$ are Cartier [Stacks, Tags 0AG0 and 0AGA]. Hence,
+$\mathcal{O}_Y(-\lceil G \rceil)$ is an invertible ideal of $\mathcal{O}_Y$." -/
+theorem rem_klt_models_round [IsNormal Y] [IsLocallyNoetherian Y] (hY : IsRegular Y)
+    {G : AlgebraicCycle Y ℚ} (hG : G.IsWeilDivisor) (h0 : 0 ≤ G) :
+    Stacks.Divisors.IsEffectiveCartierDivisor (divisorIdeal (-G.roundUp)) := by
+  sorry
+
+/-- **Remark 10.15** (`rem:klt-models-round`), Weil divisors on a regular scheme: they are Cartier.
+
+Source statement: "The Weil divisors on $Y$ are Cartier [Stacks, Tags 0AG0 and 0AGA]." -/
+theorem rem_klt_models_round_cartier [IsNormal Y] [IsLocallyNoetherian Y] (hY : IsRegular Y)
+    {D : AlgebraicCycle Y ℤ} (hD : D.IsWeilDivisor) : D.IsLocallyPrincipal := by
+  sorry
+
+/-- **Remark 10.15** (`rem:klt-models-round`), the local sections: over an affine open subset `U`,
+the sections of the ideal $\mathcal{O}_W(D)$ are the functions `t` on `U` with
+$\operatorname{ord}_F(t) \geq -\operatorname{coeff}_F(D)$ for every prime divisor `F` which meets
+`U`. The function `t` is given by its germs `f` at the generic points, and there is no condition on
+the components on which it is zero.
+
+Source statement: "Its local sections are the functions $t$ with
+$\operatorname{ord}_F(t) \geq \lceil \operatorname{coeff}_F(G) \rceil$ for every prime divisor $F$
+(see [Definition 9.2 (1)])."
+
+This is the case $D = -\lceil G \rceil$. -/
+theorem rem_klt_models_round_sections {D : AlgebraicCycle W ℤ} (h0 : D ≤ 0)
+    (U : W.affineOpens) {t : Γ(W, U)} {f : W.GenericFunctions}
+    (hf : ∀ (η : genericPoints W) (hη : η.1 ∈ U.1), W.presheaf.germ U.1 η.1 hη t = f η) :
+    t ∈ (divisorIdeal D).ideal U ↔ IsDivisorSection D U f := by
+  sorry
+
+end RoundedIdeal
 
 end
 

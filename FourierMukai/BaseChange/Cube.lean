@@ -239,9 +239,23 @@ def tensorPullPushData : TensorPullPushData (AlgebraicSpaces B S hS) where
   tensor X := tensor X
   pullTensor f := pullTensor f
 
+variable (B S hS) in
+/-- The derived categories, pullbacks, pushforwards and composition isomorphisms of
+`tensorPullPushData` are those of `pullPushData`. -/
+lemma tensorPullPushData_toPullPushData :
+    (tensorPullPushData B S hS).toPullPushData = pullPushData B S hS :=
+  rfl
+
 variable (C : FMCube (AlgebraicSpaces B S hS))
 
 /-! ### AxiomMath's base change map and projection map are those of GL26 §7.2 -/
+
+/-- The composition isomorphisms of derived pullbacks of `tensorPullPushData` are AxiomMath's
+canonical ones. -/
+lemma tensorPullPushData_pullComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (tensorPullPushData B S hS).toPullPushData.pullComp f g =
+      ((DerivedPullbackComposition.canonical B S hS).iso f g (f ≫ g) rfl).symm :=
+  rfl
 
 /-- `λ_□` of `pullPushData` through AxiomMath's canonical composition isomorphisms. -/
 lemma lam_hom_eq {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
@@ -250,12 +264,11 @@ lemma lam_hom_eq {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ 
       (smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS f' g).hom ≫
         (smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS g' f ≪≫
           eqToIso (congrArg (fun f ↦ pull f) w)).inv := by
-  change ((DerivedPullbackComposition.canonical B S hS).iso f' g _ rfl).hom ≫
-    eqToHom (by rw [sq.w]) ≫
-    ((DerivedPullbackComposition.canonical B S hS).iso g' f _ rfl).inv = _
-  rw [canonical_iso_eq_compIso, canonical_iso_eq_compIso]
-  simp only [Iso.trans_hom, Iso.trans_inv, eqToIso.hom, eqToIso.inv, Category.assoc,
-    eqToHom_refl, Category.id_comp]
+  rw [PullPushData.lam_hom, tensorPullPushData_pullComp, tensorPullPushData_pullComp,
+    Iso.symm_inv, Iso.symm_hom, canonical_iso_eq_compIso, canonical_iso_eq_compIso]
+  simp only [Iso.trans_hom, Iso.trans_inv, eqToIso.hom, eqToIso.inv, eqToHom_refl,
+    Category.id_comp]
+  exact congrArg (· ≫ _) (Category.comp_id _)
 
 private lemma comparison_eq {X Y X' Y' : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (w : g' ≫ f = f' ≫ g) :

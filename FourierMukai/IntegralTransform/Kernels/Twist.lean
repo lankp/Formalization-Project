@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.Equivalence.Generation
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedPerfect
@@ -106,6 +107,11 @@ variable {Z Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Z) (f₂ : Y₂
 /-- The kernel `(p₁^*M ⊗^L K) ⊗^L p₂^*N` on `Y₁ ×_Z Y₂`. -/
 def twistedKernel : D B S hS (pullback f₁ f₂) :=
   tensorObj (tensorObj ((pull (pullback.fst f₁ f₂)).obj M) K) ((pull (pullback.snd f₁ f₂)).obj N)
+
+/-- The twisted kernel is `Lp₁^*M ⊗^L K ⊗^L Lp₂^*N`. -/
+theorem twistedKernel_eq : twistedKernel f₁ f₂ K M N = tensorObj
+    (tensorObj ((pull (pullback.fst f₁ f₂)).obj M) K) ((pull (pullback.snd f₁ f₂)).obj N) :=
+  rfl
 
 variable {K M N} in
 /-- The twisted kernel has quasi-coherent cohomology if `K`, `M` and `N` have. -/
@@ -213,15 +219,17 @@ theorem isEquivalenceOn_transformOver_twistedKernel (hY₁ : IsQuasiCompactSpace
       ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ (twistedKernel f₁ f₂ K M N)) :=
     Openness.isEquivalenceOn_conj ((Dqc Y₁).ι ⋙ (tensor Y₁).flip.obj M) ((tensor Y₂).flip.obj N) e
       (fun E hE ↦ dbCoh_tensorObj_perf hY₁ hM hE)
-      (fun E hE ↦ ⟨⟨tensorObj E M', (dbCoh_tensorObj_perf hY₁ hM' hE).1.2⟩,
+      (fun E hE ↦ ⟨⟨tensorObj E M',
+          (dbCoh_iff.1 (dbCoh_tensorObj_perf hY₁ hM' hE)).1.2⟩,
         dbCoh_tensorObj_perf hY₁ hM' hE, ⟨((tensorCompIsoId eM').app E).symm⟩⟩)
       (fun E hE ↦ dbCoh_tensorObj_perf hY₂ hN hE)
       (fun E hE ↦ ⟨tensorObj E N', dbCoh_tensorObj_perf hY₂ hN' hE,
         ⟨((tensorCompIsoId eN').app E).symm⟩⟩) h
   rw [isEquivalenceOn_iff, fullyFaithfulOn_iff] at key ⊢
-  refine ⟨⟨fun E hE ↦ key.1.1 ⟨E, hE.1.2⟩ hE, fun E F hE hF ↦ ?_⟩, fun F hF ↦ ?_⟩
-  · exact (key.1.2 ⟨E, hE.1.2⟩ ⟨F, hF.1.2⟩ hE hF).comp
-      ((Dqc Y₁).fullyFaithfulι.homEquiv (X := ⟨E, hE.1.2⟩) (Y := ⟨F, hF.1.2⟩)).symm.bijective
+  have hq {E : D B S hS Y₁} (hE : DbCoh Y₁ E) : Dqc Y₁ E := (dbCoh_iff.1 hE).1.2
+  refine ⟨⟨fun E hE ↦ key.1.1 ⟨E, hq hE⟩ hE, fun E F hE hF ↦ ?_⟩, fun F hF ↦ ?_⟩
+  · exact (key.1.2 ⟨E, hq hE⟩ ⟨F, hq hF⟩ hE hF).comp
+      ((Dqc Y₁).fullyFaithfulι.homEquiv (X := ⟨E, hq hE⟩) (Y := ⟨F, hq hF⟩)).symm.bijective
   · obtain ⟨E, hE, i⟩ := key.2 F hF
     exact ⟨E.obj, hE, i⟩
 

@@ -52,6 +52,9 @@ EXTERNAL = {
     "CategoryTheory.Bicategory.mateEquiv_vcomp", "Functor.CommShift", "List.TFAE",
     "NatTrans.CommShift", "Space.HasFiniteTorDimension",
     "SheafOfModules.GradedModule.IsFiniteType",
+    "exists_canonical_upperShriekCompIso", "exists_isInvertible_tensor_iso_of_isDualizingComplex",
+    "isDualizingComplex_upperShriek_obj",
+    "isIso_pushforwardRightAdjointToDerivedInternalHom_and_comp_evaluationOne",
     "smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp"}
 NAME = r"[^\W\d][\w'!?]*"
 TOKEN = re.compile(r"(?<![\w.'!?])(@?)(" + NAME + r"(?:\." + NAME + r")*)", re.UNICODE)

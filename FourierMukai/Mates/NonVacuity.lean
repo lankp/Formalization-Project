@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Mates.BaseChange
+public import FourierMukai.Mates.PullPush.Basic
 public import FourierMukai.Statements.NonVacuity
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
@@ -66,8 +67,8 @@ a Noetherian algebraic space (`AlgebraicSpace.isNoetherianSpace_baseSpace`), in 
 quasi-compact and quasi-separated. -/
 def baseSp
     [IsAffine S] [IsLocallyNoetherian S] : Sp B S hS :=
-  ⟨AlgebraicSpace.baseSpace B S hS, (isNoetherianSpace_baseSpace B S hS).1,
-    (isNoetherianSpace_baseSpace B S hS).2.1⟩
+  ⟨AlgebraicSpace.baseSpace B S hS, isQcqs_iff.2 ⟨(isNoetherianSpace_baseSpace B S hS).1,
+    (isNoetherianSpace_baseSpace B S hS).2.1⟩⟩
 
 /-- `Sp` is not empty over an affine, locally Noetherian base scheme. -/
 theorem nonempty_sp

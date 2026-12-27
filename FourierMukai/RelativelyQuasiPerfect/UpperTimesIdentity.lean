@@ -89,7 +89,7 @@ theorem upperTimes_id_structureSheaf_coh
   let e : ((upperTimes (𝟙 X) hf).obj O).obj ≅ O.obj :=
     (AlgebraicSpace.Dqc X).ι.mapIso ((upperTimesIdIso X hf).app O)
   intro n
-  refine ⟨((upperTimes (𝟙 X) hf).obj O).property n, ?_⟩
+  refine coh_iff.2 ⟨((upperTimes (𝟙 X) hf).obj O).property n, ?_⟩
   have hc : SheafOfModules.IsCoherentOnSite
       ((DerivedCategory.homologyFunctor _ n).obj O.obj) := by
     by_cases hn : n = 0

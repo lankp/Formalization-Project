@@ -60,7 +60,7 @@ theorem isCohenMacaulayAt_ptsMap_iff_of_isEtale
     (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (hf : Space.IsEtale B S hS f.hom) (x : Pts X) :
     IsCohenMacaulayAt Y (ptsMap f x) ↔ IsCohenMacaulayAt X x := by
-  rw [IsCohenMacaulayAt, IsCohenMacaulayAt, localRingDepth_ptsMap_of_isEtale hY hf,
+  rw [isCohenMacaulayAt_iff, isCohenMacaulayAt_iff, localRingDepth_ptsMap_of_isEtale hY hf,
     localRingDimension_pointsMap_of_etale B S hS X.2 Y.2 f.hom hf]
 
 /-- An algebraic space étale over a locally Noetherian Cohen–Macaulay space is Cohen–Macaulay. -/

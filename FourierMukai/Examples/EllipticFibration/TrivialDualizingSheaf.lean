@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
+public import FourierMukai.AlgebraicSpace.ProperOverField
 public import FourierMukai.Examples.EllipticFibration.FibrationBaseChange
 public import StacksFrontier.AlgebraicGeometry.Curves.GeometricallyReducedCohenMacaulay
 public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.AutomaticProperties
@@ -99,8 +99,8 @@ theorem IsGenusOneCurve.nonempty_dualizingComplex_iso_singleFunctor (hπ : IsGen
       (DerivedCategory.singleFunctor Z.Modules (-1)).obj
         (Stacks.Duality.dualizingSheafOverField π)) := by
   have := hπ.isIso_globalSections
-  have : GeometricallyIntegral π := hπ.1
-  have hdim : topologicalKrullDim Z = 1 := hπ.2.1
+  have : GeometricallyIntegral π := hπ.geometricallyIntegral
+  have hdim : topologicalKrullDim Z = 1 := hπ.topologicalKrullDim_eq_one
   rw [Stacks.Duality.dualizingSheafOverField_eq_relativeDualizingModule π hdim]
   exact ⟨Stacks.Duality.relativeDualizingComplexIsoShiftOfIsProper π
       (isCohenMacaulay_of_geometricallyReduced_of_topologicalKrullDim_le_one π hdim.le)
@@ -165,7 +165,7 @@ theorem IsGenusOneCurve.fibre_pullback_snd (hπ : IsGenusOneCurve π) [IsProper 
   have sqL : IsPullback (q ≫ pullback.fst π π) ρ π
       (Spec.map (CommRingCat.ofHom (algebraMap k L))) :=
     hL ▸ sq.paste_horiz (.of_hasPullback π π)
-  have : GeometricallyIntegral π := hπ.1
+  have : GeometricallyIntegral π := hπ.geometricallyIntegral
   have : GeometricallyIntegral ρ :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @GeometricallyIntegral) sqL ‹_›
   have : IsProper ρ := isProper_of_isPullback π L _ ρ sqL
@@ -176,7 +176,8 @@ theorem IsGenusOneCurve.fibre_pullback_snd (hπ : IsGenusOneCurve π) [IsProper 
     (isIso_globalSections_iff_geometricallyConnected L ρ).2
       (geometricallyConnected_of_geometricallyIrreducible ρ),
     isGorenstein_of_isPullback sqL,
-    isProjectiveMorphism_of_isProper_of_topologicalKrullDim_le_one ρ hρ.2.1.le,
+    isProjectiveMorphism_of_isProper_of_topologicalKrullDim_le_one ρ
+      hρ.topologicalKrullDim_eq_one.le,
     hρ,
     ⟨(Stacks.Duality.dualizingSheafOverFieldBaseChangeIso π _ ρ sqL).symm ≪≫
       (Scheme.Modules.pullback _).mapIso i ≪≫ Scheme.Modules.pullbackUnitIso _⟩⟩
@@ -199,7 +200,7 @@ theorem isEllipticFibration_schemeSpaceMap (p : Y ⟶ AlgebraicSpace.fieldObject
     IsEllipticFibration (schemeSpaceMap p) := by
   have hprop : IsProperHom (schemeSpaceMap p) := (isProper_yoneda_map_iff p).2 ‹_›
   have hN : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space (tautological hS hk σ)
+    isNoetherianSpace_fieldSpace
   have hfib := isLocallyNoetherian_fiber_of_locallyOfFiniteType
     ((BigFppfOver.toScheme B S hS).map p)
   refine ⟨hN, BaseChange.isNoetherianSpace_of_isProperHom _ hN hprop, hprop,

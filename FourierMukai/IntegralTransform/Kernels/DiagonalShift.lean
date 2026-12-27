@@ -5,7 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
+public import FourierMukai.IntegralTransform.Characterizations
 public import FourierMukai.IntegralTransform.Kernels.Diagonal
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 public import FourierMukai.IntegralTransform.Kernels.ProjectionShift
 public import FourierMukai.Mates.Delta
 
@@ -30,6 +33,8 @@ transform is written, and shown to commute with the shifts, so that it is a 2-mo
 * `FourierMukai.IntegralTransform.commShift_diagTransLeft`: it commutes with the shifts.
 * `FourierMukai.IntegralTransform.isIso_diagTransLeft_app`: it is invertible at the objects of
   `D_qc(Y)`.
+* `FourierMukai.IntegralTransform.diagTransLeft_app`: its components are `diagCounit`, the counit of
+  `Lp₂^* ⊣ Rp₂_*` restricted to the diagonal, followed by the counit of `LΔ^* ⊣ RΔ_*`.
 
 ## References
 
@@ -168,6 +173,50 @@ theorem isIso_sectionTransLeft_app (hqc : IsQuasiCompact B S hS Δ.hom)
     (@IsIso.comp_isIso _ _ _ _ _ _ _ h₂ (inferInstanceAs (IsIso ((sectionEnd Δ p q hp hq).hom.app
       E))))
 
+private theorem id_comp₁ {C : Type*} [Category* C] {X Y Z W V : C} (a : X ⟶ Y) (b : Y ⟶ Z)
+    (c : Z ⟶ W) (d : W ⟶ V) :
+    𝟙 X ≫ a ≫ 𝟙 Y ≫ b ≫ c ≫ 𝟙 W ≫ d ≫ 𝟙 V = a ≫ b ≫ c ≫ d := by
+  simp
+
+private theorem app_comp {𝒜 𝒲 : Type*} [Category* 𝒜] [Category* 𝒲] {F : 𝒜 ⥤ 𝒜} {P Rd : 𝒜 ⥤ 𝒲}
+    {K : 𝒲 ⥤ 𝒲} {L Q : 𝒲 ⥤ 𝒜} (i : F ≅ P ⋙ K ⋙ Q) (t : K ⟶ L ⋙ Rd) (s : Rd ⋙ Q ≅ 𝟭 𝒜)
+    (c : P ⋙ L ≅ 𝟭 𝒜) (A : 𝒜) :
+    (i.hom ≫ Functor.whiskerLeft P (Functor.whiskerRight t Q) ≫
+      (Functor.isoWhiskerLeft P (Functor.associator L Rd Q ≪≫ Functor.isoWhiskerLeft L s ≪≫
+        Functor.rightUnitor L) ≪≫ c).hom).app A =
+      i.hom.app A ≫ Q.map (t.app (P.obj A)) ≫ s.hom.app (L.obj (P.obj A)) ≫ c.hom.app A := by
+  simp
+
+/-- The map `LΔ^*(N ⊗^L RΔ_*𝒪) ≅ LΔ^*N ⊗^L LΔ^*RΔ_*𝒪 ⟶ LΔ^*N ⊗^L 𝒪 ≅ LΔ^*N` given by the counit of
+`LΔ^* ⊣ RΔ_*`. -/
+def sectionRestrict (N : D B S hS W) :
+    (pull Δ).obj (tensorObj N ((push Δ).obj (structureObj Y))) ⟶ (pull Δ).obj N :=
+  (smallEtaleDerivedPullbackTensorIso Δ).hom.app (N, (push Δ).obj (structureObj Y)) ≫
+    ((tensor Y).obj ((pull Δ).obj N)).map ((pullPushAdj Δ).counit.app (structureObj Y)) ≫
+      (tensorRightUnitor Y).hom.app ((pull Δ).obj N)
+
+/-- The projection map is adjoint to `sectionRestrict`. -/
+theorem sectionTensor_app (N : D B S hS W) : (sectionTensor Δ).app N =
+    (pullPushAdj Δ).unit.app (tensorObj N ((push Δ).obj (structureObj Y))) ≫
+      (push Δ).map (sectionRestrict Δ N) := by
+  simp only [sectionTensor, projNatLeft, sectionRestrict, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.map_comp, Category.assoc]
+  exact id_comp₁ _ _ _ _
+
+/-- **The comparison for a common section `Δ` of `p` and `q` is `sectionCounit`.** -/
+theorem sectionTransLeft_app (A : D B S hS Y) :
+    (sectionTransLeft Δ p q hp hq).app A = sectionCounit Δ p q hp hq A := by
+  have h₁ : (sectionTransLeft Δ p q hp hq).app A = (push q).map ((sectionTensor Δ).app
+      ((pull p).obj A)) ≫ (sectionPushIso Δ q hq).hom.app _ ≫ (sectionPullIso Δ p hp).hom.app A :=
+    (app_comp _ _ _ _ A).trans ((congr_arg (· ≫ _)
+      (spanTransformIsoComp_hom_app p q _ A)).trans (Category.id_comp _))
+  have h₂ := Adjunction.map_unit_comp_hom_app_of_conjugateEquiv (pullPushAdj q) (pullPushAdj Δ)
+    (sectionPullIso Δ q hq) (sectionPushIso Δ q hq) (conjugateEquiv_sectionPullIso_hom Δ q hq) _
+    (sectionRestrict Δ ((pull p).obj A))
+  rw [h₁, sectionTensor_app, (reassoc_of% h₂) _, sectionPullIso_eq, sectionPullIso_eq,
+    sectionRestrict, Category.assoc, Category.assoc]
+  exact (sectionCounit_eq Δ p q hp hq A).symm
+
 end Section
 
 /-! ### The comparison for the diagonal -/
@@ -200,5 +249,18 @@ theorem isIso_diagTransLeft_app (hf : IsProperHom f) {E : D B S hS Y} (hE : Dqc 
     (Category.id_comp (diagTransLeft f)).symm
   rw [e, NatTrans.comp_app]
   exact IsIso.comp_isIso' inferInstance h
+
+/-- **The comparison `Φ_{RΔ_*𝒪}(A) ⟶ A` is `diagCounit`.** -/
+theorem diagTransLeft_app (A : D B S hS Y) : (diagTransLeft f).app A = diagCounit f A := by
+  have h := sectionTransLeft_app (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
+    (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) A
+  -- `ι` is the identity; comparing the two values at `A` by unfolding is too slow for the kernel
+  let ι : transformOver f f (diagKernel f) ≅
+    spanTransform (pullback.fst f f) (pullback.snd f f) (diagKernel f) := Iso.refl _
+  have e : diagTransLeft f = ι.hom ≫ sectionTransLeft (W := pullback f f) (pullback.diagonal f)
+      (pullback.fst f f) (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) :=
+    (Category.id_comp (diagTransLeft f)).symm
+  rw [e, NatTrans.comp_app]
+  exact (Category.id_comp _).trans h
 
 end FourierMukai.IntegralTransform

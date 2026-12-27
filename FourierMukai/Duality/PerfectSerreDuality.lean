@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.Duality.ProperOverField
 public import FourierMukai.Duality.SerreFunctorHom
 public import FourierMukai.ForMathlib.CategoryTheory.Linear.SerreTrace
@@ -132,8 +133,9 @@ def homLinearEquivSheafHomTensor (P Q M : D B S hS X) (hP : Perf X P) :
 as the bijection `Hom(R𝓗om(P, Q), M) ≃ Hom(Q, P ⊗^L M)` of `homEquivSheafHomTensor`. -/
 theorem homLinearEquivSheafHomTensor_apply (P Q M : D B S hS X) (hP : Perf X P)
     (g : sheafHomObj P Q ⟶ M) :
-    homLinearEquivSheafHomTensor k p h P Q M hP g = homEquivSheafHomTensor P Q M hP g :=
-  congrArg (fun a ↦ (homEquivSheafHom _ _).symm (a ≫ (sheafHomSheafHomIsoApp P Q M hP).hom))
+    homLinearEquivSheafHomTensor k p h P Q M hP g = homEquivSheafHomTensor P Q M hP g := by
+  rw [homEquivSheafHomTensor_apply]
+  exact congrArg (fun a ↦ (homEquivSheafHom _ _).symm (a ≫ (sheafHomSheafHomIsoApp P Q M hP).hom))
     (Category.id_comp (homEquivSheafHom (sheafHomObj P Q) M g))
 
 /-- The value of the inverse of `homLinearEquivSheafHomTensor` at a morphism. -/
@@ -262,7 +264,7 @@ theorem exists_isSerreTrace_perfTensor (hX : IsQuasiCompactSpace B S hS X.1) {ω
       perfTrace_comp_tensor_map P.property P'.property t q.hom.hom g.hom⟩
   exact ((LinearEquiv.ofBijective ((DbCoh X).ι.mapLinearMap k)
     ((DbCoh X).fullyFaithfulι.map_bijective P.obj Q)).dualMap.bijective.comp
-      (bijective_perfTrace_comp P.property Q.property.1.2 t ht)).comp
+      (bijective_perfTrace_comp P.property (dbCoh_iff.1 Q.property).1.2 t ht)).comp
         ((DbCoh X).fullyFaithfulι.map_bijective _ _)
 
 end Trace

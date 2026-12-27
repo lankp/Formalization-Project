@@ -48,6 +48,50 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] BigFppfSite.hasPullbacks_schemes
   Space.preservesLimitsOfShape_walkingCospan_toScheme
 
+section Values
+
+open FourierMukai.IntegralTransform
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} (hS : B.Contains S) {k : Type u} [Field k]
+  (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S) (A : Over (Spec (.of k)))
+
+section FiniteType
+
+variable [LocallyOfFiniteType A.hom] [QuasiCompact A.hom]
+
+/-- `squareSchemeIso` is the comparison of the fibre product with that of the schemes. -/
+theorem squareSchemeIso_eq : squareSchemeIso hS hk σ A =
+    PreservesPullback.iso (BigFppfOver.toScheme B S hS) (overHom hS hk σ A) (overHom hS hk σ A) :=
+  rfl
+
+/-- `squareSpaceIso` is the comparison of the fibre product with that of the site. -/
+theorem squareSpaceIso_eq : squareSpaceIso hS hk σ A =
+    (isPullback_schemeSpaceMap (IsPullback.of_hasPullback _ _)).isoPullback.symm :=
+  rfl
+
+variable {A} (a : 𝟙_ (Over (Spec (.of k))) ⟶ A)
+
+/-- The point `spacePoint a` corresponds to the image of the closed point of `Spec k`. -/
+theorem spacePoint_eq : spacePoint hS hk σ a =
+    (pointsEquivScheme B S hS (overObject hS hk σ A)).symm (a.left (IsLocalRing.closedPoint k)) :=
+  rfl
+
+/-- The sheaf of a rational point is the pushforward of the structure sheaf of `Spec k`. -/
+theorem pointSheaf_eq :
+    pointSheaf hS hk σ a = (push (pointSpaceHom hS hk σ a)).obj (structureObj _) :=
+  rfl
+
+end FiniteType
+
+variable [GrpObj A] [AlgebraicGeometry.IsAbelianVariety k A]
+
+/-- The Poincaré kernel is the complex given by the Poincaré sheaf. -/
+theorem poincareKernel_eq :
+    poincareKernel hS hk σ A = squareModule hS hk σ A (Stacks.Groupoids.poincareSheaf A) :=
+  rfl
+
+end Values
+
 /-- The identity of a scheme of the site represents the identity of its algebraic space. -/
 theorem schemeSpaceMap_id {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (U : BigFppfOver B S hS) : schemeSpaceMap (𝟙 U) = 𝟙 (schemeSpace U) :=
@@ -61,16 +105,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} (hS : B.Contains S) {k : Type u}
 site to the scheme `A ×_k A` is compatible with the first projections. -/
 theorem squareSchemeIso_hom_fst :
     (squareSchemeIso hS hk σ A).hom ≫ (fst A A).left =
-      (BigFppfOver.toScheme B S hS).map (pullback.fst (overHom hS hk σ A) (overHom hS hk σ A)) :=
-  PreservesPullback.iso_hom_fst (BigFppfOver.toScheme B S hS) (overHom hS hk σ A)
+      (BigFppfOver.toScheme B S hS).map (pullback.fst (overHom hS hk σ A) (overHom hS hk σ A)) := by
+  rw [squareSchemeIso_eq]
+  exact PreservesPullback.iso_hom_fst (BigFppfOver.toScheme B S hS) (overHom hS hk σ A)
     (overHom hS hk σ A)
 
 /-- For a scheme `A` of finite type over a field `k`, the isomorphism from the fibre product in the
 site to the scheme `A ×_k A` is compatible with the second projections. -/
 theorem squareSchemeIso_hom_snd :
     (squareSchemeIso hS hk σ A).hom ≫ (snd A A).left =
-      (BigFppfOver.toScheme B S hS).map (pullback.snd (overHom hS hk σ A) (overHom hS hk σ A)) :=
-  PreservesPullback.iso_hom_snd (BigFppfOver.toScheme B S hS) (overHom hS hk σ A)
+      (BigFppfOver.toScheme B S hS).map (pullback.snd (overHom hS hk σ A) (overHom hS hk σ A)) := by
+  rw [squareSchemeIso_eq]
+  exact PreservesPullback.iso_hom_snd (BigFppfOver.toScheme B S hS) (overHom hS hk σ A)
     (overHom hS hk σ A)
 
 /-- For a scheme `A` of finite type over a field `k`, the isomorphism between the algebraic space of
@@ -79,8 +125,9 @@ with the first projections. -/
 @[reassoc]
 theorem squareSpaceIso_hom_fst :
     (squareSpaceIso hS hk σ A).hom ≫ schemeSpaceMap (pullback.fst _ _) =
-      pullback.fst (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A)) :=
-  IsPullback.isoPullback_inv_fst _
+      pullback.fst (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A)) := by
+  rw [squareSpaceIso_eq]
+  exact IsPullback.isoPullback_inv_fst _
 
 /-- For a scheme `A` of finite type over a field `k`, the isomorphism between the algebraic space of
 the fibre product `A ×_k A` of schemes and the fibre product of the algebraic spaces is compatible
@@ -88,8 +135,9 @@ with the second projections. -/
 @[reassoc]
 theorem squareSpaceIso_hom_snd :
     (squareSpaceIso hS hk σ A).hom ≫ schemeSpaceMap (pullback.snd _ _) =
-      pullback.snd (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A)) :=
-  IsPullback.isoPullback_inv_snd _
+      pullback.snd (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A)) := by
+  rw [squareSpaceIso_eq]
+  exact IsPullback.isoPullback_inv_snd _
 
 /-- Isomorphic modules on `A ×_k A` give isomorphic complexes. -/
 def squareModuleMapIso {M N : SheafOfModules.{u} (structureSheafRing (A ⊗ A).left.toRingedSpace)}

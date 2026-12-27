@@ -58,15 +58,16 @@ theorem IsEtaleLocallyProjective.of_isProjectiveOverAffine {X Z : AlgebraicSpace
       Space.IsNoetherian B S hS B.contains_terminal Z.1) :
     IsEtaleLocallyProjective f := by
   obtain ⟨U, hs, _, -, -, -⟩ := exists_noetherian_chart Z hZN
-  obtain ⟨P, π, t, sq, n, i, hi, hiπ⟩ := hf U.1.left U.1.hom
+  obtain ⟨P, π, t, sq, n, i, hi, hiπ⟩ := isProjectiveOverAffine_iff.1 hf U.1.left U.1.hom
   let j : P ⟶ projectiveSpaceSite n U.1.left := Over.homMk (ObjectProperty.homMk i) (by
     refine ObjectProperty.hom_ext _ ((Category.assoc _ _ _).symm.trans ?_)
     exact (congrArg (· ≫ U.1.left.hom.hom) hiπ).trans
       (congrArg InducedCategory.Hom.hom (Over.w π)))
   have hj : j ≫ projectiveSpaceSiteHom n U.1.left = π :=
     Over.OverMorphism.ext (ObjectProperty.hom_ext _ hiπ)
-  refine ⟨n, U.1.left, inferInstance, ObjectProperty.homMk U.1.hom, representedSpace P,
-    ObjectProperty.homMk t, representedSpaceMap B S hS j, isEtale_chartToSpace B S hS Z U, hs, ?_,
+  refine isEtaleLocallyProjective_iff.2 ⟨n, U.1.left, inferInstance,
+    ObjectProperty.homMk U.1.hom, representedSpace P, ObjectProperty.homMk t,
+    representedSpaceMap B S hS j, isEtale_chartToSpace B S hS Z U, hs, ?_,
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
       (@AlgebraicGeometry.IsClosedImmersion.{u}) j).2 hi⟩
   refine IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) ?_

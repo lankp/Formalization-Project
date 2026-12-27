@@ -33,6 +33,7 @@ import FourierMukaiExamples.CategoricalPreliminaries.TwoCategory
 import FourierMukaiExamples.CompleteIntersection.Deviations
 import FourierMukaiExamples.DirectImageLocalization.AcyclicChain
 import FourierMukaiExamples.DirectImageLocalization.ArithmeticConic
+import FourierMukaiExamples.DirectImageLocalization.RationalSingularities
 import FourierMukaiExamples.Duality.BaseChange
 import FourierMukaiExamples.Duality.Compactification
 import FourierMukaiExamples.Duality.EtaleShriek
@@ -80,6 +81,8 @@ import FourierMukaiExamples.RelativelyQuasiPerfect.UpperShriekPullback
 import FourierMukaiExamples.Schemes.CuspidalCubic
 import FourierMukaiExamples.Schemes.DualNumbers
 import FourierMukaiExamples.Schemes.Hypersurfaces
+import FourierMukaiExamples.Schemes.KltType
+import FourierMukaiExamples.Schemes.NormalModel
 import FourierMukaiExamples.Schemes.OpenClosedPushforward
 import FourierMukaiExamples.Schemes.ProjectiveDualNumbers
 import FourierMukaiExamples.Schemes.ProjectiveEquivalence

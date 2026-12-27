@@ -308,8 +308,9 @@ theorem isIso_convRight_app
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ hK₁)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ hK₂)
   have : IsIso ((projNatRight (p₁₃ f₁ f₂ f₃) (convMiddle f₁ f₂ f₃ K₁ K₂)).app
-      ((pull (pullback.fst f₁ f₃)).obj E)) :=
-    isIso_smallEtaleProjectionFormulaMap B S hS _ (isQuasiCompact_p₁₃ hf₂)
+      ((pull (pullback.fst f₁ f₃)).obj E)) := by
+    rw [projNatRight_app]
+    exact isIso_smallEtaleProjectionFormulaMap B S hS _ (isQuasiCompact_p₁₃ hf₂)
       (isQuasiSeparated_p₁₃ hf₂) _ hM _
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ E hE)
   have : IsIso ((convRight₂ f₁ f₂ f₃ K₁ K₂).app E) :=

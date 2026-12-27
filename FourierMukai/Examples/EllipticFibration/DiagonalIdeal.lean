@@ -79,6 +79,10 @@ ideal sheaf of the closed immersion `Δ_f`). -/
 def diagIdeal : D B S hS (pullback f f) :=
   (diagCone f)⟦(-1 : ℤ)⟧
 
+/-- The object `𝓘_{Δ_f}` is `C_f[-1]`. -/
+theorem diagIdeal_eq : diagIdeal f = (diagCone f)⟦(-1 : ℤ)⟧ :=
+  rfl
+
 /-- The triangle `𝓘_{Δ_f} ⟶ 𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y ⟶ 𝓘_{Δ_f}[1]`: the inverse rotation of
 the triangle of `C_f`. -/
 def diagIdealTriangle : Triangle (D B S hS (pullback f f)) :=
@@ -100,5 +104,15 @@ theorem diagIdealTriangle_mor₂ :
 theorem diagIdealTriangle_distinguished :
     diagIdealTriangle f ∈ distTriang (D B S hS (pullback f f)) :=
   inv_rot_of_distTriang _ (structureConeTriangle_distinguished _)
+
+/-- The unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` is the second morphism of a distinguished triangle whose
+first object is `𝓘_{Δ_f}`. -/
+theorem exists_diagIdeal_distinguished :
+    ∃ (a : diagIdeal f ⟶ IntegralTransform.structureObj (pullback f f))
+      (h : (push (pullback.diagonal f)).obj (IntegralTransform.structureObj Y) ⟶
+        (diagIdeal f)⟦(1 : ℤ)⟧),
+      Triangle.mk a (structureUnit (pullback.diagonal f)) h ∈
+        distTriang (D B S hS (pullback f f)) :=
+  ⟨_, _, inv_rot_of_distTriang _ (mk_structureUnit_distinguished (pullback.diagonal f))⟩
 
 end FourierMukai.Examples.Elliptic

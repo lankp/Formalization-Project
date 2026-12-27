@@ -170,3 +170,21 @@ morphisms of integral transforms; each must report only `propext`, `Classical.ch
 #print axioms FourierMukai.BaseChange.exists_iso_app_eq_transformPushMap
 #print axioms FourierMukai.BaseChange.mateEquiv_eq_of_app_eq
 #print axioms FourierMukai.BaseChange.isIso_mateEquiv_symm_of_app_eq
+
+-- Dualizing complexes of local rings and of schemes, [Lan26m] Reminder 9.7
+-- (`FourierMukai/ForStacks/RingTheory/Dualizing/RegularLocal.lean`,
+-- `FourierMukai/ForStacks/AlgebraicGeometry/Duality/DualizingComplexStalk.lean`)
+#print axioms Dualizing.IsDualizingComplex.exists_iso_shift
+#print axioms Dualizing.IsDualizingComplex.exists_iso_single
+#print axioms Dualizing.IsDualizingComplex.exists_iso_single_of_isRegularLocalRing
+#print axioms Stacks.Duality.IsDualizingComplex.stalk
+
+-- The trace map of a proper morphism of schemes, [Lan26m] Reminder 9.7 (2) and Lemma 9.8
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/ProperTrace/Defs.lean`,
+-- `FourierMukai/ForStacks/AlgebraicGeometry/Duality/ProperTrace/Basic.lean`)
+#print axioms Stacks.Duality.bijective_pushforwardQCoh_map_comp_qcqsTrace
+#print axioms Stacks.Duality.existsUnique_iso_qcqsTrace_comp
+#print axioms Stacks.Duality.isIso_baseChangeQCoh
+#print axioms Stacks.Duality.exists_iso_pullbackQCoh_map_qcqsTrace
+#print axioms Stacks.Duality.isIso_qcqsTrace_app
+#print axioms Stacks.Duality.isIso_pullbackQCoh_map_qcqsTrace

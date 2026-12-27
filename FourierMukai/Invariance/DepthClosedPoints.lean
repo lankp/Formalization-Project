@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.Points.PerfectAtPoint
 public import FourierMukai.AlgebraicSpace.Points.PerfectTest
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Duality.DepthAtClosedPoint
 public import FourierMukai.IntegralTransform.Linear
 public import FourierMukai.IntegralTransform.Kernels.Induced
@@ -60,7 +61,7 @@ theorem _root_.FourierMukai.CategoricalPreliminaries.FullyFaithfulOn.map_injecti
     [Category* C] [Category* D] {P : ObjectProperty C} {Q : ObjectProperty D} {F : C ⥤ D}
     (hF : FullyFaithfulOn P Q F) {A A' : C} (hA : P A) (hA' : P A') :
     Function.Injective (F.map : (A ⟶ A') → _) := by
-  obtain ⟨h, -, hf⟩ := hF
+  obtain ⟨h, -, hf⟩ := CategoricalPreliminaries.fullyFaithfulOn_iff_exists.1 hF
   exact fun f g hfg ↦ congrArg (fun a ↦ a.hom) (hf.map_injective (X := ⟨A, hA⟩) (Y := ⟨A', hA'⟩)
     (a₁ := ObjectProperty.homMk f) (a₂ := ObjectProperty.homMk g) (Q.hom_ext hfg))
 
@@ -107,7 +108,7 @@ theorem nonempty_transformOver_tensorObj_upperShriek_iso
           (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj) := by
   have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
   have hperf := (isRelPerfOver_and_perf_transformOver hf₁ hf₂ hE hΦ).2.2
-  obtain ⟨h, hF⟩ := hΦ
+  obtain ⟨h, hF⟩ := isEquivalenceOn_iff_exists.1 hΦ
   let F := (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) fun A ↦ h A.obj A.property
   let _ := modulesLinearOver (X := Y₁) k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f₁
   let _ := modulesLinearOver (X := Y₂) k (P := AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f₂
@@ -156,10 +157,12 @@ theorem localRingDepth_eq_of_isEquivalenceOn {x : Pts Y₁} (hx : IsClosedPt x) 
   obtain ⟨δ₁, hδ₁, hω₁⟩ := Duality.exists_localRingDepth_eq_and_supAt_upperShriek_eq hf₁ c₁ hx
   obtain ⟨δ₂, hδ₂, hω₂⟩ := Duality.exists_localRingDepth_eq_and_supAt_upperShriek_eq hf₂ c₂ hyc
   have h₁ := (supAt_transformOver_tensor_upperShriek hf₁ hf₂ hE hE₁ c₁ hx hP hPx hy).2
-  have h₂ := (supp_tensorObj_and_supAt_tensorObj hY₂.2.2 (dminusCoh_of_dbCoh hY₂ (hΦ.1 P hPc))
+  have h₂ := (supp_tensorObj_and_supAt_tensorObj hY₂.2.2
+    (dminusCoh_of_dbCoh hY₂ (hΦ.prop_obj P hPc))
     (dminusCoh_of_dbCoh hY₂ (Duality.dbCoh_upperShriek_fieldSpace hf₂ c₂).2)).2.2 y
     ⟨hy, (Duality.supp_upperShriek_fieldSpace hf₂.1 hf₂.2.1 c₂).symm ▸ Set.mem_univ y⟩
   have h₃ := congrArg sSup (cohomologyDegrees_eq_of_iso e y)
+  rw [← supAt_eq_sSup, ← supAt_eq_sSup] at h₃
   have h₄ := (h₁.symm.trans h₃).trans h₂
   rw [hω₁, hω₂, add_right_inj, neg_inj, Nat.cast_inj] at h₄
   rw [hδ₁, hδ₂, h₄]
@@ -174,7 +177,7 @@ theorem exists_isClosedPt_mem_supp_transformOver {x : Pts Y₁} {P : D B S hS Y�
   have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
   have hPc := Perfectness.perf_le_dbCoh hY₁.1 _ hP
-  obtain ⟨h, hF⟩ := hΦ
+  obtain ⟨h, hF⟩ := isEquivalenceOn_iff_exists.1 hΦ
   let F := (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) fun A ↦ h A.obj A.property
   have : F.IsEquivalence := hF
   have hne : (supp Y₂ ((transformOver f₁ f₂ E).obj P)).Nonempty := by
@@ -209,8 +212,9 @@ theorem exists_isClosedPt_forall_mem_supp_transformOver (P : Pts Y₁ → D B S 
   have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
   obtain ⟨-, -, hperf⟩ := isRelPerfOver_and_perf_transformOver hf₁ hf₂ hE hΦ
   have hff := hΦ.fullyFaithfulOn
-  obtain ⟨G, ⟨hG, hGy⟩, hG₀⟩ := exists_dbCohSupported_singleton_not_isZero hY₂ hy
-  obtain ⟨h, hF⟩ := hΦ
+  obtain ⟨G, hGs, hG₀⟩ := exists_dbCohSupported_singleton_not_isZero hY₂ hy
+  obtain ⟨hG, hGy⟩ := dbCohSupported_iff.1 hGs
+  obtain ⟨h, hF⟩ := isEquivalenceOn_iff_exists.1 hΦ
   obtain ⟨Q, ⟨e₀⟩⟩ := hF.essSurj.mem_essImage ⟨G, hG⟩
   let e : (transformOver f₁ f₂ E).obj Q.obj ≅ G := (DbCoh Y₂).ι.mapIso e₀
   have hQ₀ : ¬ IsZero Q.obj := fun h₀ ↦

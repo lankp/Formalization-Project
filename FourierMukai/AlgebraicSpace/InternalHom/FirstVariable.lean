@@ -73,10 +73,20 @@ theorem qcHomFlip_obj (E K : (Dqc X).FullSubcategory) :
     (qcHomFlip QX E).obj (op K) = (qcHom adjX K).obj E :=
   rfl
 
+theorem qcHomFlip_map (E : (Dqc X).FullSubcategory) {K K' : (Dqc X).FullSubcategoryᵒᵖ}
+    (φ : K ⟶ K') : (qcHomFlip QX E).map φ =
+      QX.map (((sheafHom X).map ((Dqc X).ι.map φ.unop).op).app E.obj) :=
+  rfl
+
 /-- The map `𝐑𝓗om(K, E) ⟶ 𝐑𝓗om(K', E)` induced by `φ : K' ⟶ K`. -/
 def qcHomMapLeft {K' K : (Dqc X).FullSubcategory} (φ : K' ⟶ K) (E : (Dqc X).FullSubcategory) :
     (qcHom adjX K).obj E ⟶ (qcHom adjX K').obj E :=
   (qcHomFlip QX E).map φ.op
+
+/-- The map induced by `φ` is the image of `φ` under the functor `K ↦ 𝐑𝓗om(K, E)`. -/
+theorem qcHomMapLeft_eq {K' K : (Dqc X).FullSubcategory} (φ : K' ⟶ K)
+    (E : (Dqc X).FullSubcategory) : qcHomMapLeft adjX φ E = (qcHomFlip QX E).map φ.op :=
+  rfl
 
 /-- Pasting of three commutative squares, in the form used for the evaluation. -/
 private theorem comp_eq_of_comm₃ {C : Type*} [Category* C] {A B B' D D' E F : C} {a : A ⟶ B}

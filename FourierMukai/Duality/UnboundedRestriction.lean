@@ -195,7 +195,7 @@ theorem annihilates_of_isPerfect_pull (hVqc : IsQuasiCompactSpace B S hS V.1)
     (hPv : AlgebraicSpace.Perf V ((pull v).obj P.obj))
     (C : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2)
     (hCv : IsZero ((pull v).obj C.obj)) : Annihilates v P.obj C.obj := by
-  intro α
+  refine annihilates_iff.2 fun α ↦ ?_
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
   let L := quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v

@@ -78,7 +78,7 @@ theorem perf_ne_dbCoh_dualNumber :
   (Perfectness.isRegularSpace_iff_perf_eq_dbCoh
     (BaseChange.isNoetherianSpace_of_isProperHom
       (overFieldHom hS hk σ (dualNumberHom k))
-      (BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ))
+      isNoetherianSpace_fieldSpace
       (isProperHom_overFieldHom hk σ _))).not.1 (not_isRegularSpace_dualNumber hk σ)
 
 /-- For `Y = Spec k[ε]`, the kernel of the identity functor of `Dᵇ_coh(Y)` is not perfect: it is a
@@ -86,7 +86,7 @@ Fourier–Mukai kernel over the regular base `Spec k`, and `Y` is not regular. -
 theorem not_perf_diagKernel_dualNumber :
     ¬ Perf _ (IntegralTransform.diagKernel (overFieldHom hS hk σ (dualNumberHom k))) := by
   have hT : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ)
+    isNoetherianSpace_fieldSpace
   have het : IsEtale B S hS (AlgebraicSpace.tautological hS hk σ).hom.hom :=
     isEtale_of_isIso B S hS (𝟙 (AlgebraicSpace.fieldSpace hS hk σ).1)
   have hreg : IsRegularSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
@@ -103,7 +103,7 @@ theorem isSmoothHom_and_perf_diagKernel_id :
     Invariance.IsFourierMukaiKernel f f (IntegralTransform.diagKernel f) ∧ IsSmoothHom f ∧
       Perf _ (IntegralTransform.diagKernel f) := by
   have hT : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
-    BaseChange.isNoetherianSpace_space (AlgebraicSpace.tautological hS hk σ)
+    isNoetherianSpace_fieldSpace
   have hf := isProperHom_overFieldHom (hS := hS) hk σ (𝟙 (Spec (.of k)))
   have hfl := isFlatHom_overFieldHom (hS := hS) hk σ (𝟙 (Spec (.of k)))
   have hK := IsFourierMukaiKernel.diagKernel hT hf

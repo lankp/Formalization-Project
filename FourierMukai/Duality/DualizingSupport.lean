@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.AlgebraicSpace.Points.PointwiseSup
 public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
 public import FourierMukai.AlgebraicSpace.Points.RepresentedStalk
@@ -127,7 +128,7 @@ theorem nonempty_pull_upperShriek_fieldSpace_iso (c' : Compactification (a ≫ f
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ ha,
       isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU'.1 a.hom⟩
   obtain ⟨e₁⟩ := nonempty_upperShriek_comp_iso hU' hX hk' ca c c'
-    (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ)) ⟨hO.1, fun i ↦ (hO.2 i).1⟩
+    (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ)) ⟨hO.1, fun i ↦ (coh_iff.1 (hO.2 i)).1⟩
   obtain ⟨e₂⟩ := nonempty_upperShriek_iso_pullQc_of_isEtale hU' hX hasep ha ca
   exact ⟨((Dqc _).ι.mapIso (e₁ ≪≫ e₂.app _)).symm⟩
 

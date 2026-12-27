@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.FlatPerfectBaseChange
 public import FourierMukai.Duality.ShriekBaseChange
 public import FourierMukai.Duality.ShriekCoherent
@@ -137,6 +138,7 @@ theorem upperTimesBaseChange_paste_app (E : (AlgebraicSpace.Dqc Z).FullSubcatego
             (upperTimes f' (isQcqsHom_of_isPullback (sqt.paste_horiz sq) hg hY'qc hY'qs)).map
               ((quasicoherentDerivedModulePullbackCompIso t v).hom.app E) := by
   have hf := isQcqsHom_of_isPullback sq hg hYqc hYqs
+  simp only [upperTimesBaseChange_eq]
   exact quasicoherentDerivedRightAdjointBaseChangeMap_horizontal B.contains_terminal sq sqt hg.srcQc
     hg.srcQs
     hg.tgtQs hf.srcQc hf.srcQs hYqc hYqs hY'qc hY'qs (torIndependent_of_isFlat g hv)

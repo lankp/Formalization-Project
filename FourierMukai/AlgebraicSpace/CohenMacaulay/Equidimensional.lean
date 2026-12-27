@@ -47,6 +47,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
   {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
   {f : X ⟶ fieldSpace hS hk σ}
 
+/-- `X` is Cohen–Macaulay if and only if it is Cohen–Macaulay at every point. -/
+theorem isCohenMacaulay_iff {X : AlgebraicSpaces B S hS} :
+    IsCohenMacaulay X ↔ ∀ x : points B S hS X.1, IsCohenMacaulayAt X x :=
+  Iff.rfl
+
 /-- **Lemma 6.13** (`lem:equidimensional_closed_points`).
 
 Source statement: "Let $X$ be a nonempty algebraic space finitely presented over a field $k$. If

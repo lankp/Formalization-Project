@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
 public import FourierMukai.SingularityCategory.LocusOpen
 
@@ -67,9 +68,11 @@ bounded coherent, then `C` is perfect ([GL26, Proposition 3.12]). -/
 theorem perf_of_compl_boundedFibreLocus_eq_empty {Y : AlgebraicSpaces B S hS}
     (hY : IsNoetherianSpace Y) {C : D B S hS Y} (hC : DbCoh Y C)
     (h : (boundedFibreLocus C)ᶜ = ∅) : Perf Y C := by
-  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hY.1 hY.2.1 hC.1 hC.2
-    fun y _ ↦ ?_
-  obtain ⟨t, ht, ht'⟩ := (Set.compl_empty_iff.1 h).ge (Set.mem_univ y)
+  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hY.1 hY.2.1 hC.dbqc
+    hC.isPseudoCoherent
+    (FourierMukai.Perfectness.fibreBoundedSomeClosed_iff.2 fun y _ ↦ ?_)
+  obtain ⟨t, ht, ht'⟩ := mem_boundedFibreLocus_iff_exists.1 <|
+    (Set.compl_empty_iff.1 h).ge (Set.mem_univ y)
   exact ⟨t, ht, ht'.1⟩
 
 /-- The pullback of a morphism with perfect cone has perfect cone (Stacks, Tag 08H6). -/
@@ -105,7 +108,8 @@ theorem tfae_full_and_faithful_transformSg {G₁ : D B S hS Y₁}
   have hG₁ : DbCoh Y₁ G₁ := ObjectProperty.prop_of_triangEnvelope_singleton_eq hgen₁
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have crit := full_and_faithful_transformSg_iff_trW_unit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ
-    hR₁ hR₂ (Iso.refl _) (Iso.refl _) adj (G₁ := ⟨G₁, hG₁⟩)
+    hR₁ hR₂ (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _) adj (G₁ := ⟨G₁, hG₁⟩)
     (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₁.ge)
   tfae_have 1 → 2 := fun h p ↦ by
     obtain ⟨s⟩ := EtaleGerm.nonempty S' p
@@ -117,7 +121,8 @@ theorem tfae_full_and_faithful_transformSg {G₁ : D B S hS Y₁}
     obtain ⟨C₁, g₁, k₁, hT₁⟩ := Pretriangulated.distinguished_cocone_triangle
       (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
     have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁
-      ((dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂).1 _ hG₁)
+      ((dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂).1
+        ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁)
     have hU := eq_univ_of_isOpen_of_forall_isClosedPt_mem hS' (isOpen_fullyFaithfulLocus f₁ f₂ hS'
       hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ hgen₁) h
     have hc := compl_fullyFaithfulLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj
@@ -145,10 +150,12 @@ theorem isEquivalence_transformSg_iff_trW_app
   obtain ⟨adjSg⟩ := nonempty_transformSg_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
   exact adjSg.isEquivalence_left_iff.trans (and_congr
     (full_and_faithful_transformSg_iff_trW_unit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-      (Iso.refl _) (Iso.refl _) adj (G₁ := ⟨G₁, hG₁⟩)
+      (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _) adj (G₁ := ⟨G₁, hG₁⟩)
       (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₁.ge))
     (full_and_faithful_symmTransformSg_iff_trW_counit_app f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁
-      hR₂ (Iso.refl _) (Iso.refl _) adj (G₂ := ⟨G₂, hG₂⟩)
+      hR₂ (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _) adj (G₂ := ⟨G₂, hG₂⟩)
       (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₂.ge)))
 
 include hE hE₁ hE₂ hfl₁ hfl₂ hR₁ hR₂ in
@@ -167,9 +174,11 @@ theorem trW_app_of_equivalenceLocus_eq_univ
     (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom
   obtain ⟨C₂, g₂, k₂, hT₂⟩ := Pretriangulated.distinguished_cocone_triangle
     (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom
-  have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-  have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁ (hd.1 _ hG₁)
-  have hC₂ : DbCoh Y₂ C₂ := (DbCoh Y₂).ext_of_isTriangulatedClosed₃ _ hT₂ (hd.2 _ hG₂) hG₂
+  have hd := dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  have hC₁ : DbCoh Y₁ C₁ := (DbCoh Y₁).ext_of_isTriangulatedClosed₃ _ hT₁ hG₁
+    (hd.1 ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁)
+  have hC₂ : DbCoh Y₂ C₂ := (DbCoh Y₂).ext_of_isTriangulatedClosed₃ _ hT₂
+    (hd.2 ⟨_, dbCoh_le_dqc _ hG₂⟩ hG₂) hG₂
   have hc := compl_equivalenceLocus_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj
     hG₁ hgen₁ hT₁ hG₂ hgen₂ hT₂
   rw [hU, Set.compl_univ, eq_comm, Set.union_empty_iff, Set.image_eq_empty,

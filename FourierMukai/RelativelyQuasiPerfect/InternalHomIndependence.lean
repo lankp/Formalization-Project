@@ -224,9 +224,10 @@ theorem exists_qcReflexMapOfAdj_comp_eq {E A : (Dqc X).FullSubcategory}
       (adj'.rightAdjointUniq adj₂).hom.app A) = (braidQc E).hom.app _ ≫ adj.counit.app A := by
     rw [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc,
       Adjunction.rightAdjointUniq_hom_app_counit, ← Adjunction.homEquiv_counit]
-    exact Equiv.symm_apply_apply _ _
+    exact homEquiv_symm_qcReflexMapOfAdj _ _ _
   have h₂ : (adj₁'.homEquiv _ _).symm (qcReflexMapOfAdj adj₁ A adj₁') =
-      (braidQc E).hom.app _ ≫ adj₁.counit.app A := Equiv.symm_apply_apply _ _
+      (braidQc E).hom.app _ ≫ adj₁.counit.app A :=
+    homEquiv_symm_qcReflexMapOfAdj _ _ _
   have h₃ : m.hom.app E ≫ (braidQc E).hom.app _ =
       (braidQc E).hom.app (H.obj A) ≫ (tensorQcRight E).map (r.hom.app A) :=
     (braidQc E).hom.naturality (r.hom.app A)

@@ -10,6 +10,7 @@ public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackCube
 public import FourierMukai.Mates.BaseChangeMorphisms
 public import FourierMukai.Mates.EssentiallyDense
 public import FourierMukai.Mates.EssentiallyDenseAffine
+public import FourierMukai.Mates.PullPush.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedHigherDirectImageQuasicoherent
 
 /-!
@@ -96,9 +97,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 quasi-separated (Stacks 073B, `RelativelyQuasiPerfect.pullback_isQcqs`). -/
 theorem isQcqs_pullback {Y₁ Y₂ T : Sp B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T) :
     IsQcqs (pullback f₁.hom f₂.hom) :=
-  RelativelyQuasiPerfect.pullback_isQcqs f₁.hom f₂.hom
-    T.property.2 Y₁.property.1 Y₁.property.2 Y₂.property.1
-    Y₂.property.2
+  isQcqs_iff.2 <| RelativelyQuasiPerfect.pullback_isQcqs f₁.hom f₂.hom
+    T.property.isQuasiSeparatedSpace Y₁.property.isQuasiCompactSpace
+    Y₁.property.isQuasiSeparatedSpace Y₂.property.isQuasiCompactSpace
+    Y₂.property.isQuasiSeparatedSpace
 
 /-- The fibre product of two morphisms of `Sp`, as an object of `Sp`. -/
 def spPullback {Y₁ Y₂ T : Sp B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T) : Sp B S hS :=
@@ -115,7 +117,7 @@ theorem isQcqs_representedSpace (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQcqs (Space.representedSpace T₀) :=
   have h := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
-  ⟨h.1, h.2.1⟩
+  isQcqs_iff.2 ⟨h.1, h.2.1⟩
 
 /-- An affine étale surjective chart of an object of `Sp` (Stacks 03H0), as a morphism of `Sp`. -/
 theorem exists_chart (X : Sp B S hS) :
@@ -123,7 +125,8 @@ theorem exists_chart (X : Sp B S hS) :
       (u : (⟨Space.representedSpace U₀, isQcqs_representedSpace U₀ hU₀⟩ :
         Sp B S hS) ⟶ X),
       IsEtale B S hS u.hom.hom ∧ IsSurjective B S hS u.hom.hom := by
-  obtain ⟨U₀, u, hU₀, het, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X.obj X.property.1
+  obtain ⟨U₀, u, hU₀, het, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X.obj
+    X.property.isQuasiCompactSpace
   exact ⟨U₀, hU₀, ObjectProperty.homMk u, het, hsurj⟩
 
 /-- A morphism of `Sp` between represented spaces comes from a morphism of the site (Yoneda). -/
@@ -246,7 +249,7 @@ theorem ChartData.isIso_theta_sqD {sq : IsPullback q'.hom p'.hom p.hom q.hom}
     exact NatIso.isIso_of_isIso_app _
   have hT : IsIso (dqcPullPushData.theta (commSq_of_isPullback cd.sqT)) :=
     isIso_theta_of_torIndep cd.sqT
-      (Space.torIndependent_of_isFlat_left cd.u.hom (cd.gV ≫ cd.g₂).hom
+      (torIndep_iff.2 <| Space.torIndependent_of_isFlat_left cd.u.hom (cd.gV ≫ cd.g₂).hom
         (isFlat_of_isEtale B S hS cd.u_etale))
   exact dqcPullPushData.isIso_theta_horiz_comp (commSq_of_isPullback cd.sqT)
     ((commSq_of_isPullback cd.sqV).vert_comp (commSq_of_isPullback cd.sqW))

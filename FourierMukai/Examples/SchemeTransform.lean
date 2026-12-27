@@ -54,7 +54,9 @@ theorem isEquivalenceOn_transformOver_diagKernel {X Z : AlgebraicSpaces B S hS} 
     IsEquivalenceOn (DbCoh X) (DbCoh X) (transformOver f f (diagKernel f)) := by
   obtain ⟨i⟩ := IntegralTransform.nonempty_transformOver_diagKernel_iso f hf
   refine (isEquivalenceOn_iff_of_iso (F' := 𝟭 _) (Functor.leftUnitor _ ≪≫ i.symm) dbCoh_le_dqc
-    dbCoh_le_dqc).2 (isEquivalenceOn_iff.2 ⟨⟨fun _ hE ↦ hE, inferInstance, inferInstance⟩,
+    dbCoh_le_dqc).2 (isEquivalenceOn_iff.2
+    ⟨CategoricalPreliminaries.fullyFaithfulOn_iff_exists.2
+      ⟨fun _ hE ↦ hE, inferInstance, inferInstance⟩,
       fun N hN ↦ ⟨N, hN, ⟨Iso.refl _⟩⟩⟩)
 
 /-- The hypotheses of `exists_linear_equivalence_boundedCoherentDerived` hold for a Noetherian

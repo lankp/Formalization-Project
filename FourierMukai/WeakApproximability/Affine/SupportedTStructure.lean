@@ -86,6 +86,12 @@ def powerTorsionStandardTStructure (A : Type u) [CommRing A] (I : Ideal A) (hI :
     (powerTorsionStandardTStructure A I hI).le n X = (DerivedCategory.TStructure.t).le n X.obj :=
   rfl
 
+/-- An object of `D_{V(I)}(A)` lies in `D^{≥n}` exactly when it does in `D(A)`. -/
+@[simp] lemma powerTorsionStandardTStructure_ge (A : Type u) [CommRing A] (I : Ideal A)
+    (hI : I.FG) (X : Dualizing.PowerTorsionDerivedCategory.{u, u} A I hI) (n : ℤ) :
+    (powerTorsionStandardTStructure A I hI).ge n X = (DerivedCategory.TStructure.t).ge n X.obj :=
+  rfl
+
 /-- An object of `D_{V(I)}(A)` lies in `D^{≤n}` exactly when its cohomology vanishes in the degrees
 above `n`. -/
 lemma powerTorsionStandardTStructure_le_iff_isLE {A : Type u} [CommRing A] {I : Ideal A}

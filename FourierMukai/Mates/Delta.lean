@@ -349,7 +349,7 @@ theorem delta_pushComp :
   have := delta_pullComp f g
   have h := commShift_conjugateEquiv (A := ℤ) (pullPushAdj (f ≫ g))
     ((pullPushAdj g).comp (pullPushAdj f)) (pullComp B S hS f g).inv
-  exact h
+  rwa [CategoricalPreliminaries.PullPseudofunctor.pushComp_hom]
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the unit isomorphism `R(𝟙)_* ≅ 𝟭` of
 the pseudofunctor `R(-)_*` (the conjugate of `L(𝟙)^* ≅ 𝟭`) commutes with the shifts. -/
@@ -360,7 +360,7 @@ theorem delta_pushId (X : AlgebraicSpaces B S hS) :
   have := delta_pullId X
   have h := commShift_conjugateEquiv (A := ℤ) (pullPushAdj (𝟙 X)) Adjunction.id
     ((DerivedPullbackComposition.canonical B S hS).idIso X).inv
-  exact h
+  rwa [CategoricalPreliminaries.PullPseudofunctor.pushId_hom]
 
 end Statements
 

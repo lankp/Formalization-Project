@@ -5,10 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
 public import FourierMukai.Statements.NonVacuity
 public import FourierMukai.Tags.Attribute
+public import FourierMukai.WeakApproximability.Characterizations
 public import StacksFrontier.Homology.DerivedCategory.HomBijectiveOfHomologyIso
 
 /-!
@@ -197,7 +199,7 @@ abbrev standardBoundedC (T : Set (points B S hS X.1)) :
 /-- A compact object of `D_{qc,T}(X)` lies in `𝒯^-_c` (the triangle `D → D → 0 → D[1]`). -/
 theorem standardMinusC_of_isCompactObject
     (T : Set (points B S hS X.1))
-    (D : DqcZ X T) (hD : IsCompactObject.{u} D) : standardMinusC X T D := fun n _ ↦
+    (D : DqcZ X T) (hD : IsCompactObject.{u} D) : standardMinusC X T D := minusC_iff.2 fun n _ ↦
   ⟨D, 0, 𝟙 D, 0, 0, contractible_distinguished D, hD,
     (standardTStructure_le_iff X T 0 (-n)).2 fun j _ ↦ isZero_homology_of_isZero X T
       (isZero_zero _) j⟩
@@ -213,7 +215,8 @@ theorem isPseudoCoherent_of_standardMinusC
     (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj := by
   refine (AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
     (smallEtaleRingedSite B S hS X.1 X.2) _).2 fun m ↦ ?_
-  obtain ⟨D, F, f, g, k, hdist, hD, hF⟩ := hE (max 1 (1 - m)) (lt_max_of_lt_left one_pos)
+  obtain ⟨D, F, f, g, k, hdist, hD, hF⟩ :=
+    minusC_iff.1 hE (max 1 (1 - m)) (lt_max_of_lt_left one_pos)
   have hdist' := (ιZ X T).map_distinguished _ hdist
   have hDpc := (AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
     (smallEtaleRingedSite B S hS X.1 X.2) _).1
@@ -253,7 +256,7 @@ theorem standardMinusC_of_isPseudoCoherent
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) {E : DqcZ X T}
     (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj) :
     standardMinusC X T E := by
-  intro n hn
+  refine minusC_iff.2 fun n hn ↦ ?_
   obtain ⟨r, hr⟩ := (AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs B S hS)
     B.contains_terminal
     X.1 X.2 hqc hqs T hT (isQuasiCompact_ι_compl X hqs T hT hTc)
@@ -343,9 +346,9 @@ theorem standardBoundedC_iff_of_isNoetherian
     hN T hT hTc E
   have hp := standardTStructure_plus_iff X T E
   have hm := standardTStructure_minus_iff X T E
-  change ((standardTStructure X T).plus E ∧ (standardTStructure X T).minus E) ∧
-    standardMinusC X T E ↔ _
-  rw [hp, hm, h]
+  refine boundedC_iff.trans ?_
+  rw [TStructure.bounded, ObjectProperty.prop_inf_iff, hp, hm]
+  refine (and_congr_right' h).trans ?_
   exact ⟨fun ⟨⟨h₁, _⟩, h₂, h₃⟩ ↦ ⟨⟨h₁, h₂⟩, h₃⟩, fun ⟨⟨h₁, h₂⟩, h₃⟩ ↦ ⟨⟨h₁, h₂⟩, h₂, h₃⟩⟩
 
 /-- **Lemma 5.9** (`lem:characterize_T-_c`), `𝒯^-_c = D^-_{coh,T}(X)` as properties of objects of
@@ -364,9 +367,10 @@ theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh
   constructor
   · rintro ⟨E', rfl, hE'⟩
     obtain ⟨hb, hc⟩ := (h E').1 hE'
-    exact ⟨⟨hb, fun i ↦ ⟨E'.obj.property i, hc i⟩⟩, E'.property⟩
+    exact ⟨⟨hb, fun i ↦ coh_iff.2 ⟨E'.obj.property i, hc i⟩⟩, E'.property⟩
   · rintro ⟨⟨hb, hc⟩, hs⟩
-    exact ⟨⟨⟨E, fun i ↦ (hc i).1⟩, hs⟩, rfl, (h _).2 ⟨hb, fun i ↦ (hc i).2⟩⟩
+    exact ⟨⟨⟨E, fun i ↦ (coh_iff.1 (hc i)).1⟩, hs⟩, rfl,
+      (h _).2 ⟨hb, fun i ↦ (coh_iff.1 (hc i)).2⟩⟩
 
 /-- **Lemma 5.9** (`lem:characterize_T-_c`), `𝒯^b_c = D^b_{coh,T}(X)` as properties of objects of
 `D(𝒪_X)`: for `X` Noetherian, `E ∈ D(𝒪_X)` is (the image of) an object of `𝒯^b_c` iff it is
@@ -384,8 +388,9 @@ theorem exists_standardBoundedC_iff_derivedCategoryBBounded_coh
   constructor
   · rintro ⟨E', rfl, hE'⟩
     obtain ⟨hb, hc⟩ := (h E').1 hE'
-    exact ⟨⟨hb, fun i ↦ ⟨E'.obj.property i, hc i⟩⟩, E'.property⟩
+    exact ⟨⟨hb, fun i ↦ coh_iff.2 ⟨E'.obj.property i, hc i⟩⟩, E'.property⟩
   · rintro ⟨⟨hb, hc⟩, hs⟩
-    exact ⟨⟨⟨E, fun i ↦ (hc i).1⟩, hs⟩, rfl, (h _).2 ⟨hb, fun i ↦ (hc i).2⟩⟩
+    exact ⟨⟨⟨E, fun i ↦ (coh_iff.1 (hc i)).1⟩, hs⟩, rfl,
+      (h _).2 ⟨hb, fun i ↦ (coh_iff.1 (hc i)).2⟩⟩
 
 end FourierMukai.WeakApproximability

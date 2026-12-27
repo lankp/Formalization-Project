@@ -57,7 +57,8 @@ namespace LocalCompleteIntersection.GrowthCriterion
 /-- The powers of a natural number at least `2` do not have polynomial growth. -/
 theorem not_hasPolynomialGrowth_pow {a : ℕ} (ha : 2 ≤ a) :
     ¬ HasPolynomialGrowth fun n ↦ a ^ n := by
-  rintro ⟨c, d, h⟩
+  intro hg
+  obtain ⟨c, d, h⟩ := hasPolynomialGrowth_iff.1 hg
   obtain ⟨n, hn⟩ := ((Filter.tendsto_add_atTop_nat 1).eventually
     ((isLittleO_pow_const_const_pow_of_one_lt (R := ℝ) d (r := a) (by exact_mod_cast ha)).def
       (c := (2 * a * (c + 1) : ℝ)⁻¹) (by positivity))).exists

@@ -154,11 +154,7 @@ theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (AlgebraicSp
       (isQcqsHom_of_qcqs _ hF.2.2.2.1.1 hF.2.2.2.1.2.1 hF.2.1.2.1)
       (isClosed_range_pointsMap_of_isProper B S hS D.c₂.space.2 hj₂p)
       (isClosed_range_pointsMap_of_isProper B S hS D.c₃.space.2 hu'p) _
-  simp only [rho, rhoOfIso]
-  refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' ?_ (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)))
-  exact @Functor.map_isIso _ _ _ _ _ _ (pullQc D.i ⋙ pullQc D.c₁.j) _ hγ
+  exact isIso_rho_app D hXN hYN hp₂ hp₃ hj₂f E inferInstance
 
 end Rho
 

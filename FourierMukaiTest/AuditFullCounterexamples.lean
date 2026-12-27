@@ -16,6 +16,10 @@ needs the full AxiomMath build.
 -- Example 2.17 of GL26: the pullback of the internal Hom along a map of infinite tor-dimension
 #print axioms AlgebraicGeometry.Space.tensorUnit_smallEtaleDerivedMonoidal
 #print axioms AlgebraicGeometry.Space.exists_iso_sheafHom_structureDerived
+#print axioms AlgebraicGeometry.Space.smallEtaleModelDerivedEquivalence_functor_map_bidualIso_hom
+#print axioms AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackSquareIso_hom
+#print axioms AlgebraicGeometry.Space.edsOpenHom_hom
+#print axioms AlgebraicGeometry.Space.edsEtaleHom_hom
 #print axioms AlgebraicGeometry.Space.affineDerivedAssociated
 #print axioms AlgebraicGeometry.Space.affineDerivedSections
 #print axioms AlgebraicGeometry.Space.affineDerivedAdjunction

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.Examples.EllipticFibration.IdealSheafResults
 public import FourierMukai.Examples.EllipticFibration.TrivialDualizingSheaf
 public import FourierMukai.ForMathlib.AlgebraicGeometry.Fiber
@@ -13,6 +14,7 @@ public import FourierMukai.ForMathlib.AlgebraicGeometry.SpecInt
 public import FourierMukai.ForMathlib.Topology.KrullDimension
 public import FourierMukai.ForStacks.AlgebraicGeometry.ProperFlatModel
 public import FourierMukai.Invariance.RelativelyPerfectFree
+public import FourierMukai.Openness.Basic
 public import FourierMukai.Openness.FourierMukaiLocus
 public import FourierMukai.Openness.Locus.UnboundedCounterexample
 public import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
@@ -71,7 +73,7 @@ theorem isGenusOneCurve_of_smooth {k : Type u} [Field k] {C : Scheme.{u}} (c : C
     [Smooth c] [IsProper c] [GeometricallyConnected c] (hd : topologicalKrullDim C = 1)
     (hg : genus c = 1) : IsGenusOneCurve c := by
   have := geometricallyIrreducible_of_geometricallyConnected_of_smooth c ‹_›
-  exact ⟨(geometricallyIntegral_and_isGorenstein_of_smooth c).1, hd, hg⟩
+  exact isGenusOneCurve_iff.2 ⟨(geometricallyIntegral_and_isGorenstein_of_smooth c).1, hd, hg⟩
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -120,7 +122,7 @@ theorem isEllipticFibration_pullback_snd_hom
   have : Smooth π := MorphismProperty.of_isPullback (P := @Smooth) sqb ‹_›
   have : IsProper π := isProper_of_isPullback c x.carrier _ _ sqb
   have hπ : IsGenusOneCurve π := hc.of_isPullback c x.carrier _ _ sqb
-  have : GeometricallyIntegral π := hπ.1
+  have : GeometricallyIntegral π := hπ.geometricallyIntegral
   have := (geometricallyIntegral_and_isGorenstein_of_smooth π).2
   have h := isEllipticFibration_schemeSpaceMap (hS := hS) (hk := x.contained)
     (σ := x.toBase) (pullback.snd p ξ) hπ
@@ -154,8 +156,9 @@ theorem isEquivalenceOn_fibreTransform_idealSheaf_iff (x : Representative (schem
     (DbCoh _).prop_of_iso (i ≪≫ e.symm) (dbCoh_diagIdeal _ hx hp')
   have hW := BaseChange.isNoetherianSpace_of_isProperHom _ hY
     (BaseChange.isProperHom_fst (f₁ := pullback.snd (schemeSpaceMap p) x.hom) hp')
+  rw [IntegralTransform.fibreTransform_eq]
   exact (Invariance.isEquivalenceOn_transformOver_tfae _ _ hY hY hp' hp'
-    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2)).out 1 3
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.dqc hK.isPseudoCoherent)).out 1 3
 
 /-- The fibre of `Φ_{𝓘_Δ}` at a point with a smooth genus one fibre is an autoequivalence of
 `D_qc` and of `D^b_coh`. -/
@@ -176,6 +179,7 @@ theorem isEquivalenceOn_fibreTransform_idealSheaf
   obtain ⟨e⟩ := nonempty_baseChangeKernel_idealSheaf_iso (schemeSpaceMap p) x.hom hp hfl
   have h := isEquivalenceOn_transformOver_of_iso _ _ e.symm
     (isEquivalenceOn_transformOver_idealSheaf _ hf)
+  rw [← IntegralTransform.fibreTransform_eq] at h
   exact ⟨(isEquivalenceOn_fibreTransform_idealSheaf_iff p x).2 h, h⟩
 
 end Fibre
@@ -230,7 +234,7 @@ theorem isOpen_FMLocus_idealSheaf_of_genericFibre
     (Openness.isOpen_FMLocus_fmLocus_and_preimage_eq F F hN hF hfl hF hfl _ hK).1.1
   have hη : η ∈ FMLocus F F (idealSheaf F) := by
     obtain ⟨x, hx⟩ := Representative.exists_represents (X := schemeSpace X) η
-    exact ⟨x, hx, (hfib x hx).1⟩
+    exact Openness.mem_FMLocus_iff.2 ⟨x, hx, (hfib x hx).1⟩
   refine ⟨hfib, hopen, hη, ?_⟩
   refine ((TopologicalSpace.NoetherianSpace.finite_setOf_isClosed_singleton_notMem hX
     (h.isOpenMap _ hopen) ⟨_, _, hη, rfl⟩).preimage h.injective.injOn).subset fun s hs ↦ ?_
@@ -346,7 +350,7 @@ theorem finite_setOf_not_isEquivalenceOn_fibreTransform
       B.contains_terminal)
   have hK : DbCoh _ (idealSheaf F) :=
     (DbCoh _).prop_of_iso (nonempty_diagIdeal_iso F hF).some (dbCoh_diagIdeal F hN hF)
-  obtain ⟨x, hx, h⟩ := hmem
+  obtain ⟨x, hx, h⟩ := Openness.mem_FMLocus_iff.1 hmem
   have h' := (isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq F F hN hF
     hfl hF hfl hK).2.2 x (ofHom (BaseChange.primeFieldHom B ℓ)) hx h
   have h'' := (isEquivalenceOn_fibreTransform_idealSheaf_iff p

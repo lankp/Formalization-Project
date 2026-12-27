@@ -5,9 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Basic
 public import FourierMukai.AlgebraicSpace.Affine.SupportedComparison
 public import FourierMukai.Tags.Attribute
+public import FourierMukai.WeakApproximability.Characterizations
 
 /-!
 # Preparations for Corollary 1.2 of [LP26] over algebraic spaces
@@ -163,8 +165,9 @@ theorem coprod_le [LocallySmall.{w} C] [HasCoproducts.{w} C] (P : ObjectProperty
 
 /-- The envelopes descend likewise. -/
 theorem envelope_le [LocallySmall.{w} C] [HasCoproducts.{w} C] (H : C) (a b : ℤ) :
-    envelope.{v'} H a b ≤ envelope.{w} H a b :=
-  ObjectProperty.monotone_retractClosure (coprod_le.{w} _)
+    envelope.{v'} H a b ≤ envelope.{w} H a b := by
+  rw [envelope_eq_retractClosure, envelope_eq_retractClosure]
+  exact ObjectProperty.monotone_retractClosure (coprod_le.{w} _)
 
 end
 
@@ -192,7 +195,15 @@ section Affine
 functor. -/
 def toDqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     DqcZ X T ⥤ (DqcSupported X T).FullSubcategory :=
-  (DqcSupported X T).lift (ιZ X T) fun E ↦ ⟨E.obj.property, E.property⟩
+  (DqcSupported X T).lift (ιZ X T) fun E ↦ dqcSupported_iff.2 ⟨E.obj.property, E.property⟩
+
+theorem toDqcSupported_obj_obj (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
+    (E : DqcZ X T) : ((toDqcSupported X T).obj E).obj = E.obj.obj :=
+  rfl
+
+theorem toDqcSupported_map_hom (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
+    {E F : DqcZ X T} (φ : E ⟶ F) : ((toDqcSupported X T).map φ).hom = (ιZ X T).map φ :=
+  rfl
 
 section
 
@@ -211,7 +222,8 @@ instance : (toDqcSupported X T).IsEquivalence := by
   have : (toDqcSupported X T).Full := ObjectProperty.instFullFullSubcategoryLift _ _ _
   have : (toDqcSupported X T).Faithful := ObjectProperty.instFaithfulFullSubcategoryLift _ _ _
   have : (toDqcSupported X T).EssSurj :=
-    ⟨fun E ↦ ⟨⟨⟨E.obj, E.property.1⟩, E.property.2⟩, ⟨Iso.refl _⟩⟩⟩
+    ⟨fun E ↦ have hE := dqcSupported_iff.1 E.property
+      ⟨⟨⟨E.obj, hE.1⟩, hE.2⟩, ⟨Iso.refl _⟩⟩⟩
   exact { }
 
 end
@@ -238,6 +250,7 @@ theorem exists_fg_eq_zeroLocusPoints (U : BigFppfOver B S hS)
     rw [e]
     exact ⟨fun hp ↦ ⟨p, hp, rfl⟩, fun ⟨q, hq, hqp⟩ ↦ h.injective hqp ▸ hq⟩
   simp only [Set.mem_compl_iff] at hp
+  rw [mem_zeroLocusPoints_iff]
   exact not_iff_not.1 hp
 
 end AffineBase

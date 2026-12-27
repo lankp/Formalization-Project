@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.FiniteTorDimension
 public import FourierMukai.Duality.TorLocus.PerfectCancellation
 public import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
@@ -89,6 +90,7 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_of_paste_vert (sqt : IsPullbac
     hj.srcQc hj.srcQs
     hq.srcQc hq.srcQs hq.tgtQs hQqc hQqs hYqc hYqs (torIndependent_of_isFlat j hwf)
     (torIndependent_of_isFlat q hvf) E
+  simp only [upperTimesBaseChange_eq] at ht hb ⊢
   exact (congrArg (fun φ ↦ IsIso ((pullQc r).map φ)) h).mpr (isIso_map_comp₄ (pullQc r)
     (Functor.isIso_map_of_isIso (pullQc u) _ (NatIso.inv_app_isIso _ E)) (ht _)
     (Functor.isIso_map_of_isIso

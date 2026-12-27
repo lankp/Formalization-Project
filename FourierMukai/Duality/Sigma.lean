@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.Chi
 public import FourierMukai.Mates.Qcqs
 public import FourierMukai.Perfectness.Characterization
@@ -75,6 +76,18 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- `σ` is the composite of the bifunctorial maps
+`Lf^*E ⊗ Lj^*p^×G ≅ Lj^*Lp^*E ⊗ Lj^*p^×G ≅ Lj^*(Lp^*E ⊗ p^×G) ⟶ Lj^*p^×(E ⊗ G)`, the last being
+`Lj^*` of `χ(p,-,-)`. -/
+theorem sigmaNat_eq {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
+    sigmaNat c hXqc hXqs =
+      (Functor.isoWhiskerRight (NatIso.prod (pullQcCompactificationIso c) (Iso.refl _)) _).hom ≫
+        (Functor.isoWhiskerLeft ((pullQc c.p).prod (upperTimes c.p (c.isQcqsHom_p hXqc hXqs)))
+          (pullTensorIso c.j)).inv ≫
+        Functor.whiskerRight (chiNat c.p (c.isQcqsHom_p hXqc hXqs)) (pullQc c.j) :=
+  rfl
+
 /-- **`σ` is bifunctorial** (GL26 `lem:neeman189`): natural in `E` and `G` jointly. -/
 theorem sigma_naturality {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
@@ -85,6 +98,7 @@ theorem sigma_naturality {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compa
       sigma c hXqc hXqs E G ≫
         (upperShriek c hXqc hXqs).map (((tensorQcBi B S hS X).map h).app G ≫
           ((tensorQcBi B S hS X).obj E').map g) :=
+  sigma_eq c hXqc hXqs E' G' ▸ sigma_eq c hXqc hXqs E G ▸
   (Category.assoc _ _ _).symm.trans ((sigmaNat c hXqc hXqs).naturality (X := (E, G)) (Y := (E', G'))
     (h, g))
 
@@ -94,12 +108,9 @@ of `f : Y ⟶ X`, `X` quasi-compact and quasi-separated, and `E, G ∈ D_qc(X)` 
 theorem isIso_sigma_of_perf {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (E G : (AlgebraicSpace.Dqc X).FullSubcategory) (hE : AlgebraicSpace.Perf X E.obj) :
-    IsIso (sigma c hXqc hXqs E G) := by
-  have := isIso_chi_of_perf c.p (c.isQcqsHom_p hXqc hXqs) E G hE
-  change IsIso (_ ≫ _ ≫ (pullQc c.j).map (chi c.p (c.isQcqsHom_p hXqc hXqs) E G))
-  refine IsIso.comp_isIso' (NatIso.hom_app_isIso _ _)
-    (IsIso.comp_isIso' (NatIso.inv_app_isIso _ _) ?_)
-  exact Functor.map_isIso _ _
+    IsIso (sigma c hXqc hXqs E G) :=
+  isIso_sigma_of_isIso_chi c hXqc hXqs (c.isQcqsHom_p hXqc hXqs) E G
+    (isIso_chi_of_perf c.p (c.isQcqsHom_p hXqc hXqs) E G hE)
 
 /-- **Lemma 2.24, the perfect clauses, in GL26's setting** (`lem:neeman189`): let `f : Y ⟶ X` be a
 1-morphism of `(Sp/S)_{Noeth,sep,fp}`, `c : f = p ∘ j` a Nagata compactification defining `f^!`, and

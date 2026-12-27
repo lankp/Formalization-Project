@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Duality.BaseChange
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DualityPullbackComparisonBaseChange
 
 /-!
@@ -55,8 +56,9 @@ theorem isIso_upperTimesBaseChange_app_tensor_iff {U : AlgebraicSpaces B S hS} (
         (((tensorQcBi B S hS Z).obj E).obj F))) ↔
       IsIso ((pullQc r).map (((tensorQcBi B S hS W).obj
         ((pullQc f).obj ((pullQc v).obj E))).map
-          ((upperTimesBaseChange sq hg hYqc hYqs hv).app F))) :=
-  isIso_map_quasicoherentDerivedRightAdjointBaseChangeMap_app_tensor_iff sq hg.srcQc hg.srcQs
+          ((upperTimesBaseChange sq hg hYqc hYqs hv).app F))) := by
+  rw [upperTimesBaseChange_eq]
+  exact isIso_map_quasicoherentDerivedRightAdjointBaseChangeMap_app_tensor_iff sq hg.srcQc hg.srcQs
     hg.tgtQs hYqc hYqs (torIndependent_of_isFlat g hv) (quasicoherentDerivedModulePullback r) E F hE
 
 /-- For `E ∈ D_qc(Z)` perfect, `χ(g, E, -) : Lg^*E ⊗^L g^×(-) ≅ g^×(E ⊗^L -)`. -/

@@ -70,11 +70,6 @@ theorem map_app_comp_braid_hom {E E' : D B S hS X} (g : E ⟶ E') (Q : D B S hS 
     ((tensor X).map g).app Q ≫ (braid E' Q).hom = (braid E Q).hom ≫ ((tensor X).obj Q).map g :=
   congrArg (fun t ↦ t.app Q) ((tensorBraiding X).hom.naturality g)
 
-/-- The transpose of `f : P ⟶ R𝓗om(E, C)` is `f ⊗ E` followed by the evaluation. -/
-theorem homEquiv_symm_eq {E P C : D B S hS X} (f : P ⟶ sheafHomObj E C) :
-    ((tensorSheafHomAdj E).homEquiv P C).symm f = ((tensor X).map f).app E ≫ evalMap E C :=
-  Adjunction.homEquiv_counit _ _ _ _
-
 /-- **The triangle identity of biduality** (Stacks 0A89; cf. AxiomMath's
 `RingedSite.derivedBiduality_comp_map_derivedBiduality`): the canonical morphism of `R𝓗om(E, A)`
 followed by `R𝓗om(-, A)` of the canonical morphism of `E` is the identity. -/
@@ -141,14 +136,16 @@ def bidualMap (E : D B S hS X) : E ⟶ dual (dual E) := reflexMap E (IntegralTra
 /-- The canonical morphism `E ⟶ E^∨∨` is natural in `E`: for `g : E ⟶ E'`, the composite
 `E ⟶ E' ⟶ E'^∨∨` is the composite `E ⟶ E^∨∨ ⟶ E'^∨∨`, whose second morphism is `g^∨∨`. -/
 theorem comp_bidualMap {E E' : D B S hS X} (g : E ⟶ E') :
-    g ≫ bidualMap E' = bidualMap E ≫ dualMap (dualMap g) :=
-  comp_reflexMap g (IntegralTransform.structureObj X)
+    g ≫ bidualMap E' = bidualMap E ≫ dualMap (dualMap g) := by
+  rw [dualMap_eq, dualMap_eq]
+  exact comp_reflexMap g (IntegralTransform.structureObj X)
 
 /-- The canonical morphism of the dual, followed by the dual of the canonical morphism, is the
 identity. -/
 theorem bidualMap_dual_comp_dualMap (E : D B S hS X) :
-    bidualMap (dual E) ≫ dualMap (bidualMap E) = 𝟙 (dual E) :=
-  reflexMap_comp_map_reflexMap E (IntegralTransform.structureObj X)
+    bidualMap (dual E) ≫ dualMap (bidualMap E) = 𝟙 (dual E) := by
+  rw [dualMap_eq]
+  exact reflexMap_comp_map_reflexMap E (IntegralTransform.structureObj X)
 
 /-- **The dual of perfect complexes is adjoint to itself**, with unit and counit the canonical
 morphism `E ⟶ E^∨∨`. -/

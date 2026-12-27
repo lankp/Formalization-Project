@@ -172,9 +172,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- `f`-perfectness is invariant under isomorphism. -/
 theorem isRelativelyPerfect_of_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     {E F : D B S hS Y} (e : E ≅ F) (h : IsRelativelyPerfect f E) : IsRelativelyPerfect f F :=
-  ⟨fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.homologyFunctor _ n).mapIso e) (h.1 n),
-    fun A hA ↦ Perfectness.dbqc_of_iso (((tensor Y).mapIso e).app ((pull f).obj A)) (h.2 A hA)⟩
+  isRelativelyPerfect_iff.2 ⟨fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
+      ((DerivedCategory.homologyFunctor _ n).mapIso e) (h.dqc n),
+    fun A hA ↦ Perfectness.dbqc_of_iso (((tensor Y).mapIso e).app ((pull f).obj A))
+      (h.dbqc_tensorObj_pull hA)⟩
 
 section Descent
 
@@ -184,12 +185,13 @@ section Descent
 theorem isRelativelyPerfect_pull_comp {V W U : AlgebraicSpaces B S hS} (k : V ⟶ W) (g₀ : W ⟶ U)
     (hk : IsFlatHom k) {M : D B S hS W} (hM : IsRelativelyPerfect g₀ M) :
     IsRelativelyPerfect (k ≫ g₀) ((pull k).obj M) :=
-  ⟨AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS k M hM.1, fun
-    A hA ↦
+  isRelativelyPerfect_iff.2
+    ⟨AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS k M hM.dqc,
+    fun A hA ↦
     Perfectness.dbqc_of_iso
       (pullTensorIso k M ((pull g₀).obj A) ≪≫
         ((tensor V).obj ((pull k).obj M)).mapIso ((BaseChange.pullComp B S hS k g₀).app A).symm)
-      (dbqc_pull_of_isFlat k hk (hM.2 A hA))⟩
+      (dbqc_pull_of_isFlat k hk (hM.dbqc_tensorObj_pull hA))⟩
 
 /-- **Descent of relative perfectness along a commutative square** (for GL26 Proposition 4.6 and
 Corollary 4.7): let `q ≫ f = g ≫ p` with `p : U ⟶ X` flat and `q : V ⟶ Y` flat
@@ -198,13 +200,13 @@ theorem isRelativelyPerfect_of_pull {V U Y X : AlgebraicSpaces B S hS} (f : Y �
     (q : V ⟶ Y) (g : V ⟶ U) (w : q ≫ f = g ≫ p) (hp : IsFlatHom p) (hq : IsFlatHom q)
     (hqs : IsSurjective B S hS q.hom) {E : D B S hS Y} (hE : Dqc Y E)
     (h : IsRelativelyPerfect g ((pull q).obj E)) : IsRelativelyPerfect f E := by
-  refine ⟨hE, fun A hA ↦ ?_⟩
+  refine isRelativelyPerfect_iff.2 ⟨hE, fun A hA ↦ ?_⟩
   refine dbqc_of_dbqc_pull q hq hqs
     (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y _ _ hE
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f A hA.2))
     ?_
   exact Perfectness.dbqc_of_iso (pullTensorSquareIso w E A).symm
-    (h.2 _ (dbqc_pull_of_isFlat p hp hA))
+    (h.dbqc_tensorObj_pull (dbqc_pull_of_isFlat p hp hA))
 
 /-- **Proposition 4.6** (`prop:relative_perfect_smooth_locality_descent`): let `f : Y ⟶ X` and
 `s : U ⟶ X` be morphisms of algebraic spaces with `s` flat and surjective, and
@@ -251,16 +253,17 @@ theorem isRelativelyPerfect_pull_of_baseChangeIso {Y X U W : AlgebraicSpaces B S
     (hrefl : PushReflectsBounded s') {E : D B S hS Y} (hE : IsRelativelyPerfect f E) :
     IsRelativelyPerfect f' ((pull s').obj E) := by
   have hE' : Dqc W ((pull s').obj E) :=
-    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s' E hE.1
-  refine ⟨hE', fun A hA ↦ ?_⟩
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s' E
+      hE.dqc
+  refine isRelativelyPerfect_iff.2 ⟨hE', fun A hA ↦ ?_⟩
   have sq' := AlgebraicSpaces.isPullback_hom B S hS sq.flip
   have hs'qc : IsQuasiCompact B S hS s'.hom := isQuasiCompact_of_isPullback B S hS sq' hsqc
   have hs'qs : IsQuasiSeparated B S hS s'.hom := isQuasiSeparated_of_isPullback B S hS sq' hsqs
   have hG : Dqc W ((pull f').obj A) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f' A hA.2
   -- `E ⊗^L Lf^* Rs_* A ∈ D^b_qc(Y)` (Lemma 4.3)
-  have h₁ := hE.2 _ (dbqc_push_of_isQuasiCompact_of_isQuasiSeparated s hsqc hsqs hXqc
-      hA)
+  have h₁ := hE.dbqc_tensorObj_pull
+    (dbqc_push_of_isQuasiCompact_of_isQuasiSeparated s hsqc hsqs hXqc hA)
   -- base change: `Lf^* Rs_* A ≅ R(s')_* L(f')^* A`
   obtain ⟨ebc⟩ := hbc A hA.2
   have h₂ : Dbqc Y (tensorObj E ((push s').obj ((pull f').obj A))) :=
@@ -268,11 +271,12 @@ theorem isRelativelyPerfect_pull_of_baseChangeIso {Y X U W : AlgebraicSpaces B S
   -- the symmetry of `⊗^L` and the projection formula
   have h₃ : Dbqc Y (tensorObj ((push s').obj ((pull f').obj A)) E) :=
     Perfectness.dbqc_of_iso (((tensorBraiding Y).app E).app _) h₂
-  have hpf := isIso_smallEtaleProjectionFormulaMap B S hS s' hs'qc hs'qs _ hG E hE.1
+  have hpf := isIso_smallEtaleProjectionFormulaMap B S hS s' hs'qc hs'qs _ hG E hE.dqc
   have h₄ : Dbqc Y ((push s').obj (tensorObj ((pull f').obj A) ((pull s').obj E))) :=
     Perfectness.dbqc_of_iso (@asIso _ _ _ _ _ hpf) h₃
   -- `R(s')_*` reflects boundedness
-  have h₅ := hrefl _ (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor W _ _ hG hE') h₄
+  have h₅ := pushReflectsBounded_iff.1 hrefl _
+    (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor W _ _ hG hE') h₄
   exact Perfectness.dbqc_of_iso
       (((tensorBraiding W).app ((pull f').obj A)).app ((pull s').obj E)) h₅
 
@@ -344,6 +348,17 @@ def IsQcqsScheme (U : BigFppfOver B S hS) : Prop :=
   CompactSpace ((BigFppfOver.toScheme B S hS).obj U) ∧
     QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U)
 
+/-- The scheme underlying a quasi-compact quasi-separated scheme of the site is quasi-compact. -/
+theorem IsQcqsScheme.compactSpace {U : BigFppfOver B S hS} (h : IsQcqsScheme U) :
+    CompactSpace ((BigFppfOver.toScheme B S hS).obj U) :=
+  h.1
+
+/-- The scheme underlying a quasi-compact quasi-separated scheme of the site is
+quasi-separated. -/
+theorem IsQcqsScheme.quasiSeparatedSpace {U : BigFppfOver B S hS} (h : IsQcqsScheme U) :
+    QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U) :=
+  h.2
+
 /-- An affine scheme of the site is quasi-compact and quasi-separated. -/
 theorem isQcqsScheme_of_isAffine {U : BigFppfOver B S hS}
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) : IsQcqsScheme U :=
@@ -368,6 +383,18 @@ def EtaleLocallyRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (
     (g : yonedaSpace B S hS V ⟶ yonedaSpace B S hS U), q ≫ f = g ≫ p →
     IsQcqsScheme U → IsQcqsScheme V → IsEtale B S hS p.hom → IsSurjective B S hS p.hom →
     IsEtale B S hS q.hom → IsSurjective B S hS q.hom → IsRelativelyPerfect g ((pull q).obj E)
+
+/-- The condition of Theorem 4.8 holds if and only if `Lq^*E` is `g`-perfect for every commutative
+square with étale surjective vertical morphisms from quasi-compact quasi-separated schemes. -/
+theorem etaleLocallyRelativelyPerfect_iff {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    {E : D B S hS Y} :
+    EtaleLocallyRelativelyPerfect f E ↔
+      ∀ (U V : BigFppfOver B S hS) (p : yonedaSpace B S hS U ⟶ X) (q : yonedaSpace B S hS V ⟶ Y)
+        (g : yonedaSpace B S hS V ⟶ yonedaSpace B S hS U), q ≫ f = g ≫ p →
+        IsQcqsScheme U → IsQcqsScheme V → IsEtale B S hS p.hom → IsSurjective B S hS p.hom →
+        IsEtale B S hS q.hom → IsSurjective B S hS q.hom →
+        IsRelativelyPerfect g ((pull q).obj E) :=
+  Iff.rfl
 
 /-- The condition of Corollary 4.7 implies that of Theorem 4.8: étale morphisms are flat. -/
 theorem etaleLocally_of_flatLocally {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -537,7 +564,8 @@ theorem etaleLocally_of_isRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : 
   exact isRelativelyPerfect_of_pull g s (pullback.fst g s)
     (pullback.snd g s) pullback.condition (isFlat_of_isEtale B S hS hs)
     (isFlat_of_isEtale B S hS hv) hvsurj
-      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS q E hE.1)
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS q E
+        hE.dqc)
       h₂
 
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), **from Lemma 4.4 for the étale

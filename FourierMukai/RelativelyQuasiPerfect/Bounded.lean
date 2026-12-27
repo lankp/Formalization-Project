@@ -136,9 +136,9 @@ $Q\in \operatorname{Perf}(Y)$. -/
 theorem isQuasiPerfect_tensorObj_of_perf
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E Q : D B S hS Y}
     (hE : IsQuasiPerfect f E) (hQ : Perf Y Q) : IsQuasiPerfect f (tensorObj E Q) :=
-  ⟨AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y E Q hE.1
+  isQuasiPerfect_iff.2 ⟨AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y E Q hE.dqc
     (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y Q hQ), fun P hP ↦
-    RingedSite.IsPerfect.of_iso _ (hE.2 _ (perf_tensorObj hQ hP))
+    RingedSite.IsPerfect.of_iso _ (hE.perf_push_tensorObj (perf_tensorObj hQ hP))
       ((push f).mapIso (tensorAssocIso E Q P).symm)⟩
 
 /-! ### `f^×` and lower bounds (Stacks 0E56) -/
@@ -256,7 +256,8 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S h
   obtain ⟨G, hG, hgen⟩ := AlgebraicGeometry.Space.exists_isPerfect_generator Y hf.srcQc hf.srcQs
   obtain ⟨G', hG', hgen'⟩ := AlgebraicGeometry.Space.exists_isPerfect_generator X hXqc hf.tgtQs
   have hK : Perf X ((push f).obj (tensorObj G E)) :=
-    RingedSite.IsPerfect.of_iso _ (hE.2 G hG) ((push f).mapIso (((tensorBraiding Y).app E).app G))
+    RingedSite.IsPerfect.of_iso _ (hE.perf_push_tensorObj hG)
+      ((push f).mapIso (((tensorBraiding Y).app E).app G))
   -- `Hom(Rf_*(G ⊗ E)[-i], P) = 0` for `i ≫ 0`, as `P` is bounded above (Stacks 0GFH)
   have hXG := (AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator X hXqc hf.tgtQs G' hG'
     (fun F hF ↦ (hgen' F).2 hF) P).out 1 7
@@ -265,8 +266,9 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S h
   have hYG := (AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator Y hf.srcQc hf.srcQs G hG
     (fun F hF ↦ (hgen F).2 hF) ⟨_, hplus.2⟩).out 1 2
   obtain ⟨c, hc⟩ := hYG.2 ⟨N', fun i hi ↦
-    (homEquivShift f hf hE.1 (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y G
-      hG) (-i) P).subsingleton_congr.2 (hN' i hi)⟩
+    (homEquivShift f hf hE.dqc
+      (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y G hG)
+      (-i) P).subsingleton_congr.2 (hN' i hi)⟩
   exact ⟨⟨hplus.1, ⟨c, (DerivedCategory.isLE_iff _ c).1 hc⟩⟩, hplus.2⟩
 
 /-- **`𝒪_X` as an object of `D_qc(X)`**: `𝒪_X[0]`, from
@@ -319,7 +321,7 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc
   obtain ⟨⟨-, hba⟩, -⟩ := dbqc_sheafHomObj_upperTimes_structureSheafQc f hf hXqc hE
       hpc
   exact isPseudoCoherent_smallEtaleDerivedSheafHom Y hY E _ hpc (0 - N) hge
-    (fun i ↦ (hω i).2) hba
+    (fun i ↦ (coh_iff.1 (hω i)).2) hba
 
 /-- **Lemma 5.3** (`lem:quasi-perfect_bounded`), third claim with its parenthetical: under the
 hypotheses of `isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`,
@@ -342,7 +344,7 @@ theorem dbCoh_sheafHomObj_upperTimes_structureSheafQc
         (structureSheafQc X)).obj) :
     DbCoh Y (sheafHomObj E ((upperTimes f hf).obj
       (structureSheafQc X)).obj) :=
-  ⟨dbqc_sheafHomObj_upperTimes_structureSheafQc f hf hXqc hE hpc,
+  dbCoh_iff.2 ⟨dbqc_sheafHomObj_upperTimes_structureSheafQc f hf hXqc hE hpc,
     isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf hXqc hE hpc hY hω⟩
 
 end FourierMukai.RelativelyQuasiPerfect

@@ -67,20 +67,22 @@ theorem exists_isLE_upperTimes_obj {Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : Duality.IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hpush : IsQuasiPerfectHom f) (F : (Dqc X).FullSubcategory) {b : ℤ} (hF : F.obj.IsLE b) :
     ∃ a : ℤ, ((Duality.upperTimes f hf).obj F).obj.IsLE a := by
-  obtain ⟨G, hGc, hGg⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc Y hf.srcQc hf.srcQs
+  obtain ⟨G, hGcg⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc Y hf.srcQc hf.srcQs
   have hG : Perf Y G.obj :=
-    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc hf.srcQs G).1 hGc
+    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc hf.srcQs G).1
+      hGcg.isCompactObject
   have hGg' (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
       (hE : ∀ n : ℤ, Subsingleton (G.obj⟦n⟧ ⟶ E.obj)) : Limits.IsZero E.obj :=
-    hGg E.obj E.property fun n g ↦ (hE n).elim g 0
-  obtain ⟨P, hPc, hPg⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc X hXqc hf.tgtQs
+    hGcg.isZero E.obj E.property fun n g ↦ (hE n).elim g 0
+  obtain ⟨P, hPcg⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc X hXqc hf.tgtQs
   have hP : Perf X P.obj :=
-    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hf.tgtQs P).1 hPc
+    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hf.tgtQs P).1
+      hPcg.isCompactObject
   have hX := (AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator X hXqc hf.tgtQs P.obj hP
-    (fun E hE ↦ hPg E.obj E.property fun n g ↦ (hE n).elim g 0) F).out 1 7
+    (fun E hE ↦ hPcg.isZero E.obj E.property fun n g ↦ (hE n).elim g 0) F).out 1 7
   have hY := (AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator Y hf.srcQc hf.srcQs G.obj hG
     hGg' ((Duality.upperTimes f hf).obj F)).out 1 2
-  obtain ⟨⟨N, hN⟩, -⟩ := hX.1 ⟨b, hF⟩ ((push f).obj G.obj) (hpush _ hG)
+  obtain ⟨⟨N, hN⟩, -⟩ := hX.1 ⟨b, hF⟩ ((push f).obj G.obj) (hpush.perf_push hG)
   exact hY.2 ⟨N, fun i hi ↦
     (RelativelyQuasiPerfect.homEquivUpperTimesShift f hf G.property (-i)
       F).subsingleton_congr.2 (hN i hi)⟩
@@ -117,17 +119,18 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom
         hY (IntegralTransform.Dqc_structureObj Y) hpc)).1.1
       (RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f hfl)
   -- `Rf_*P ≅ Rf_*(𝒪_Y ⊗^L P)`
-  have hpush : IsQuasiPerfectHom f := fun P hP ↦
+  have hpush : IsQuasiPerfectHom f := RelativelyPerfect.isQuasiPerfectHom_iff.2 fun P hP ↦
     letI := Mates.monoidalD Y
-    RingedSite.IsPerfect.of_iso _ (hqp.2 P hP) ((push f).mapIso (λ_ P))
+    RingedSite.IsPerfect.of_iso _ (hqp.perf_push_tensorObj hP) ((push f).mapIso (λ_ P))
   obtain ⟨a, ha⟩ := exists_isLE_upperTimes_obj f hp hX.1 hpush O (b := 0)
     (DerivedCategory.instIsLEObjSingleFunctor _ _)
   have ha' (i : ℤ) (hi : a < i) := DerivedCategory.isZero_of_isLE _ a i hi (hX := ha)
   have hb : DbCoh Y ((Duality.upperTimes f hp).obj O).obj :=
-    ⟨⟨⟨hω.1, a, ha'⟩, ((Duality.upperTimes f hp).obj O).property⟩,
+    dbCoh_iff.2 ⟨⟨⟨hω.1, a, ha'⟩, ((Duality.upperTimes f hp).obj O).property⟩,
       (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY
         _).2 ⟨⟨a, ha'⟩,
-        fun i ↦ { toIsQuasicoherentOnSite := (hω.2 i).1, toIsCoherentOnSite := (hω.2 i).2 }⟩⟩
+        fun i ↦ { toIsQuasicoherentOnSite := (coh_iff.1 (hω.2 i)).1
+                  toIsCoherentOnSite := (coh_iff.1 (hω.2 i)).2 }⟩⟩
   exact (DbCoh Y).prop_of_iso ((Dqc Y).ι.mapIso (e.app O)) hb
 
 end FourierMukai.Reflexivity

@@ -76,7 +76,8 @@ theorem isEquivalence_transformSg_iff_of_isZero (h : IsZero K) :
       IsRegularSpace Y₁ ∧ IsRegularSpace Y₂ := by
   have hY₁ := isNoetherianSpace_of_isProperHom f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
-  rw [isRegularSpace_iff_forall_isZero_dsg hY₁, isRegularSpace_iff_forall_isZero_dsg hY₂]
+  rw [isRegularSpace_iff_forall_isZero_dsg hY₁, isRegularSpace_iff_forall_isZero_dsg hY₂,
+    transformSg_eq]
   exact Functor.isEquivalence_iff_of_forall_isZero_obj _
     (isZero_dsgMap_obj _ _ _ fun A _ ↦ isZero_spanTransform_obj _ _ h A)
 
@@ -88,7 +89,9 @@ theorem isEquivalence_fibreTransformSg_iff_of_isZero {T : AlgebraicSpaces B S hS
     (hT : IsNoetherianSpace T) (ht : AlgebraicSpace.IsQuasiAffineHom t) (hfl₁ : IsFlatHom f₁)
     (hfl₂ : IsFlatHom f₂) (h : IsZero K) :
     (fibreTransformSg f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂).IsEquivalence ↔
-      IsRegularSpace (pullback f₁ t) ∧ IsRegularSpace (pullback f₂ t) :=
-  isEquivalence_transformSg_iff_of_isZero _ _ _ _ _ _ _ _ ((pull (cubeMap f₁ f₂ t)).map_isZero h)
+      IsRegularSpace (pullback f₁ t) ∧ IsRegularSpace (pullback f₂ t) := by
+  rw [fibreTransformSg_eq]
+  exact isEquivalence_transformSg_iff_of_isZero _ _ _ _ _ _ _ _
+    ((pull (cubeMap f₁ f₂ t)).map_isZero h)
 
 end FourierMukai.SingularityCategory

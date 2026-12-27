@@ -51,9 +51,8 @@ theorem pushPullAdj_counit_app_comp_unit_app (hj : IsOpenImmersion B S hS j.hom)
   have h : (pushPullAdj j hj hcl).counit.app E =
       ((pushPullAdj j hj hcl).homEquiv _ _).symm (𝟙 ((pull j).obj E)) := by
     rw [Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp]
-  rw [h, pushPullAdj, Adjunction.mkOfHomEquiv_homEquiv]
-  exact (Equiv.ofBijective_apply_symm_apply _ (bijective_comp_unit j hj hcl _ E) _).trans
-    ((push j).map_id _)
+  rw [h, pushPullAdj_homEquiv, Equiv.symm_trans_apply, Equiv.symm_symm]
+  exact (compUnitEquiv_symm_apply_comp j hj hcl _).trans ((push j).map_id _)
 
 /-- `Lj^*` of the counit of `Rj_* ⊣ Lj^*` is the counit of `Lj^* ⊣ Rj_*` at `Lj^*E`, for an open
 immersion `j` with closed image. -/
@@ -76,14 +75,9 @@ theorem counit_app_comp_upperTimesIsoPullQc_hom_app (hjq : IsQcqsHom j)
     (pullPushAdj j).counit.app ((upperTimes j hjq).obj G).obj ≫
         ((upperTimesIsoPullQc j hjq hj hcl).hom.app G).hom =
       (pull j).map ((upperTimesAdj j hjq).counit.app G).hom := by
-  have h := congrArg InducedCategory.Hom.hom (Adjunction.rightAdjointUniq_hom_app_counit
-    (upperTimesAdj j hjq) (pushQcPullQcAdj j hj hcl hjq.qc hjq.qs) G)
-  have h' : ((pushQcPullQcAdj j hj hcl hjq.qc hjq.qs).counit.app G).hom =
-      (pushPullAdj j hj hcl).counit.app G.obj :=
-    ((pushPullAdj j hj hcl).map_restrictFullyFaithful_counit_app (Dqc U).fullyFaithfulι
-      (Dqc X).fullyFaithfulι _ _ G).trans ((Category.id_comp _).trans
-        ((congrArg (· ≫ _) ((push j).map_id _)).trans (Category.id_comp _)))
-  rw [← h, ObjectProperty.FullSubcategory.comp_hom, h']
+  have h := congrArg InducedCategory.Hom.hom
+    (map_upperTimesIsoPullQc_hom_app_comp_counit j hjq hj hcl G)
+  rw [← h, ObjectProperty.FullSubcategory.comp_hom, pushQcPullQcAdj_counit_app_hom]
   exact ((pullPushAdj j).counit.naturality ((upperTimesIsoPullQc j hjq hj hcl).hom.app G).hom).symm
     |>.trans ((congrArg (_ ≫ ·) (pull_map_pushPullAdj_counit_app j hj hcl G.obj)).symm.trans
       ((pull j).map_comp _ _).symm)

@@ -125,6 +125,24 @@ def sheafHomIsoTensorDualRight (E : D B S hS X) (hE : Perf X E) :
         (smallEtaleModelDerivedDualIso B S hS X E).symm) e.inverse) ≪≫
     (smallEtaleDerivedTensorRightIso B S hS X (dual E)).symm
 
+/-- The components of `R𝓗om(E, -) ≅ - ⊗^L E^∨`: on the model, Stacks 08JJ and the identification of
+the duals, followed by the identification of the tensor products. -/
+theorem sheafHomIsoTensorDualRight_hom_app (E : D B S hS X) (hE : Perf X E) (N : D B S hS X) :
+    (sheafHomIsoTensorDualRight E hE).hom.app N =
+      (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
+          ((RingedSite.derivedDualTensorSheafHomIso (smallEtaleModelRingedSite B S hS X.1 X.2)
+              ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E)
+              ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj N)
+              (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE)).inv ≫
+            ((Stacks.SheafOfModules.derivedTensorProductFunctor
+              (smallEtaleModelRingedSite B S hS X.1 X.2)).obj
+                ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj N)).map
+              (smallEtaleModelDerivedDualIso B S hS X E).inv) ≫
+        (smallEtaleDerivedTensorRightIso B S hS X (dual E)).inv.app N := by
+  simp only [sheafHomIsoTensorDualRight, Iso.trans_hom, NatTrans.comp_app, Functor.map_comp,
+    Category.assoc]
+  exact Category.id_comp _
+
 /-- `R𝓗om(K^∨, -) ≅ - ⊗^L K` for `K` perfect: `sheafHomIsoTensorDualRight` at `K^∨`, followed by
 `K^∨∨ ≅ K` (AxiomMath's `smallEtaleDerivedBidualIso`). -/
 def sheafHomDualIsoTensorRight (K : D B S hS X) (hK : Perf X K) :

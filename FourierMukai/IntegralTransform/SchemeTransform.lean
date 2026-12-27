@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.IntegralTransform.Kernels.Induced
 public import FourierMukai.IntegralTransform.Linear
 public import FourierMukai.Openness.IsoTransport
@@ -78,7 +79,8 @@ theorem exists_linear_equivalence_boundedCoherentDerived (k : Type u) [CommRing 
          letI : Linear k ((BigFppfOver.toScheme B S hS).obj T₂).Modules :=
           AlgebraicGeometry.modulesLinear k (Over.mk ((BigFppfOver.toScheme B S hS).map q₂ ≫ p))
          Φ.Linear k) := by
-  obtain ⟨hF, _⟩ := isEquivalenceOn_transformOver_of_iso g₁ g₂ e₁ e₂ K hK
+  obtain ⟨hF, _⟩ :=
+    isEquivalenceOn_iff_exists.1 (isEquivalenceOn_transformOver_of_iso g₁ g₂ e₁ e₂ K hK)
   set F := transformOver (e₁.hom ≫ g₁) (e₂.hom ≫ g₂) _
   let Ψ := (DbCoh (schemeSpace T₂)).lift ((DbCoh (schemeSpace T₁)).ι ⋙ F)
     fun E ↦ hF E.obj E.property

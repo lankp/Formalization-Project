@@ -64,9 +64,9 @@ include hS' hT hf₁ hf₂ hfl₂ hK h₁ in
 along a morphism `t : T ⟶ S'` of Noetherian algebraic spaces, lies in `D^b_coh`. -/
 theorem dbCoh_baseChangeKernel_of_isNoetherianSpace : DbCoh _
     (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
-  ⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
+  dbCoh_iff.2 ⟨RelativelyPerfect.dbqc_of_isRelativelyPerfect _
     (isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁),
-    isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hK.2⟩
+    isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hK.isPseudoCoherent⟩
 
 /-- **Germs of `T` and germs of `S'`.**  Let `t : T ⟶ S'` be étale, `s` an étale germ of `(T, p)`,
 and `s ≫ t` the induced étale germ of `(S', |t|(p))`.  The functors on singularity categories of
@@ -107,6 +107,7 @@ theorem germTransformSg_comp_iff (ht : IsEtale B S hS t.hom) {p : Pts T} (s : Et
     (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h₂)
   have b := fibreTransformSg_congr f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ (s.localHom_comp t ht) hU hq
     hq'
+  simp only [germTransformSg_eq]
   exact ⟨a.1.trans b.1.symm, a.2.trans b.2.symm⟩
 
 end Kernel

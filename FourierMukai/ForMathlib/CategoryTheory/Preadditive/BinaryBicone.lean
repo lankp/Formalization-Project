@@ -85,6 +85,35 @@ def whiskerLeft [Preadditive E] (F : C ⥤ D) {G₁ G₂ : D ⥤ E} (b : BinaryB
     BinaryBicone (F ⋙ G₁) (F ⋙ G₂) :=
   ((Functor.whiskeringLeft C D E).obj F).mapBinaryBicone b
 
+@[simp]
+theorem whiskerLeft_pt [Preadditive E] (F : C ⥤ D) {G₁ G₂ : D ⥤ E}
+    (b : BinaryBicone G₁ G₂) : (b.whiskerLeft F).pt = F ⋙ b.pt :=
+  rfl
+
+@[simp]
+theorem whiskerLeft_fst [Preadditive E] (F : C ⥤ D) {G₁ G₂ : D ⥤ E}
+    (b : BinaryBicone G₁ G₂) :
+    (b.whiskerLeft F).fst = Functor.whiskerLeft F b.fst :=
+  rfl
+
+@[simp]
+theorem whiskerLeft_snd [Preadditive E] (F : C ⥤ D) {G₁ G₂ : D ⥤ E}
+    (b : BinaryBicone G₁ G₂) :
+    (b.whiskerLeft F).snd = Functor.whiskerLeft F b.snd :=
+  rfl
+
+@[simp]
+theorem whiskerLeft_inl [Preadditive E] (F : C ⥤ D) {G₁ G₂ : D ⥤ E}
+    (b : BinaryBicone G₁ G₂) :
+    (b.whiskerLeft F).inl = Functor.whiskerLeft F b.inl :=
+  rfl
+
+@[simp]
+theorem whiskerLeft_inr [Preadditive E] (F : C ⥤ D) {G₁ G₂ : D ⥤ E}
+    (b : BinaryBicone G₁ G₂) :
+    (b.whiskerLeft F).inr = Functor.whiskerLeft F b.inr :=
+  rfl
+
 /-- `CategoryTheory.Limits.BinaryBicone.whiskerLeft` is a direct sum if the given bicone is. -/
 def isBilimitWhiskerLeft [Preadditive E] (F : C ⥤ D) {G₁ G₂ : D ⥤ E} {b : BinaryBicone G₁ G₂}
     (hb : b.IsBilimit) : (b.whiskerLeft F).IsBilimit :=
@@ -97,6 +126,35 @@ image of the direct sum under the whiskering functor (Mathlib's
 def whiskerRight [Preadditive D] [Preadditive E] {F₁ F₂ : C ⥤ D} (b : BinaryBicone F₁ F₂)
     (G : D ⥤ E) [G.Additive] : BinaryBicone (F₁ ⋙ G) (F₂ ⋙ G) :=
   ((Functor.whiskeringRight C D E).obj G).mapBinaryBicone b
+
+@[simp]
+theorem whiskerRight_pt [Preadditive D] [Preadditive E] {F₁ F₂ : C ⥤ D}
+    (b : BinaryBicone F₁ F₂) (G : D ⥤ E) [G.Additive] : (b.whiskerRight G).pt = b.pt ⋙ G :=
+  rfl
+
+@[simp]
+theorem whiskerRight_fst [Preadditive D] [Preadditive E] {F₁ F₂ : C ⥤ D}
+    (b : BinaryBicone F₁ F₂) (G : D ⥤ E) [G.Additive] :
+    (b.whiskerRight G).fst = Functor.whiskerRight b.fst G :=
+  rfl
+
+@[simp]
+theorem whiskerRight_snd [Preadditive D] [Preadditive E] {F₁ F₂ : C ⥤ D}
+    (b : BinaryBicone F₁ F₂) (G : D ⥤ E) [G.Additive] :
+    (b.whiskerRight G).snd = Functor.whiskerRight b.snd G :=
+  rfl
+
+@[simp]
+theorem whiskerRight_inl [Preadditive D] [Preadditive E] {F₁ F₂ : C ⥤ D}
+    (b : BinaryBicone F₁ F₂) (G : D ⥤ E) [G.Additive] :
+    (b.whiskerRight G).inl = Functor.whiskerRight b.inl G :=
+  rfl
+
+@[simp]
+theorem whiskerRight_inr [Preadditive D] [Preadditive E] {F₁ F₂ : C ⥤ D}
+    (b : BinaryBicone F₁ F₂) (G : D ⥤ E) [G.Additive] :
+    (b.whiskerRight G).inr = Functor.whiskerRight b.inr G :=
+  rfl
 
 /-- `CategoryTheory.Limits.BinaryBicone.whiskerRight` is a direct sum if the given bicone is. -/
 def isBilimitWhiskerRight [Preadditive D] [Preadditive E] {F₁ F₂ : C ⥤ D}

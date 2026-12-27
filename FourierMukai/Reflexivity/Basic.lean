@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.InternalHom.Characterizations
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 public import FourierMukai.Reflexivity.Defs
 public import FourierMukai.Tags.Attribute
@@ -96,6 +97,47 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X : AlgebraicSpaces B S hS}
 
+/-- The evaluation is the counit of `- ⊗^L E ⊣ R𝓗om(E, -)`. -/
+theorem evalMap_eq (E A : D B S hS X) : evalMap E A = (tensorSheafHomAdj E).counit.app A :=
+  rfl
+
+/-- The transpose of `f : P ⟶ R𝓗om(E, C)` is `f ⊗ E` followed by the evaluation. -/
+theorem homEquiv_symm_eq {E P C : D B S hS X} (f : P ⟶ sheafHomObj E C) :
+    ((tensorSheafHomAdj E).homEquiv P C).symm f = ((tensor X).map f).app E ≫ evalMap E C := by
+  rw [evalMap_eq]
+  exact Adjunction.homEquiv_counit _ _ _ _
+
+/-- The canonical morphism is the transpose of the symmetry followed by the evaluation. -/
+theorem reflexMap_eq (E A : D B S hS X) :
+    reflexMap E A = (tensorSheafHomAdj (sheafHomObj E A)).homEquiv E A
+      ((braid E (sheafHomObj E A)).hom ≫ evalMap E A) :=
+  rfl
+
+/-- `E` is bounded pseudo-coherent if and only if it is bounded and pseudo-coherent. -/
+theorem isBoundedPseudoCoherent_iff {E : D B S hS X} :
+    IsBoundedPseudoCoherent E ↔
+      DerivedCategoryB.IsBounded E ∧ AlgebraicSpace.IsPseudoCoherent X E :=
+  Iff.rfl
+
+/-- A bounded pseudo-coherent complex is bounded. -/
+theorem IsBoundedPseudoCoherent.isBounded {E : D B S hS X} (h : IsBoundedPseudoCoherent E) :
+    DerivedCategoryB.IsBounded E :=
+  (isBoundedPseudoCoherent_iff.1 h).1
+
+/-- A bounded pseudo-coherent complex is pseudo-coherent. -/
+theorem IsBoundedPseudoCoherent.isPseudoCoherent {E : D B S hS X}
+    (h : IsBoundedPseudoCoherent E) : AlgebraicSpace.IsPseudoCoherent X E :=
+  (isBoundedPseudoCoherent_iff.1 h).2
+
+/-- The transpose of the canonical morphism of `D_qc(X)` is the symmetry followed by the
+evaluation. -/
+theorem homEquiv_symm_qcReflexMapOfAdj {E : (Dqc X).FullSubcategory}
+    {H H' : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adj₁ : tensorQcRight E ⊣ H)
+    (A : (Dqc X).FullSubcategory) (adj₂ : tensorQcRight (H.obj A) ⊣ H') :
+    (adj₂.homEquiv E A).symm (qcReflexMapOfAdj adj₁ A adj₂) =
+      (AlgebraicSpace.braidQc E).hom.app _ ≫ adj₁.counit.app A :=
+  Equiv.symm_apply_apply _ _
+
 /-! ### The canonical morphism -/
 
 /-- **Stacks 08J8, dinaturality in the internal-Hom variable** (AxiomMath's
@@ -104,16 +146,18 @@ variable {X : AlgebraicSpaces B S hS}
 theorem homEquiv_symm_comp_sheafHom_map {A C P P' : D B S hS X} (φ : P' ⟶ P)
     (ψ : A ⟶ sheafHomObj P C) :
     ((tensorSheafHomAdj P').homEquiv A C).symm (ψ ≫ ((AlgebraicSpace.sheafHom X).map φ.op).app C) =
-      ((tensor X).obj A).map φ ≫ ((tensorSheafHomAdj P).homEquiv A C).symm ψ :=
-  smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural B S hS X A C φ ψ
+      ((tensor X).obj A).map φ ≫ ((tensorSheafHomAdj P).homEquiv A C).symm ψ := by
+  rw [tensorSheafHomAdj_eq, tensorSheafHomAdj_eq]
+  exact smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural B S hS X A C φ ψ
 
 /-- Naturality of the evaluation in its second variable:
 `(R𝓗om(E, β) ⊗ E) ≫ ev = ev ≫ β`. -/
 @[reassoc]
 theorem map_sheafHom_map_comp_evalMap (E : D B S hS X) {A A' : D B S hS X} (β : A ⟶ A') :
     ((tensor X).map (((AlgebraicSpace.sheafHom X).obj (op E)).map β)).app E ≫ evalMap E A' =
-      evalMap E A ≫ β :=
-  (tensorSheafHomAdj E).counit_naturality β
+      evalMap E A ≫ β := by
+  rw [evalMap_eq, evalMap_eq]
+  exact (tensorSheafHomAdj E).counit_naturality β
 
 /-- Naturality of the symmetry in its second variable:
 `(E ⊗ φ) ≫ braid(E, P') = braid(E, P) ≫ (φ ⊗ E)`. -/
@@ -142,22 +186,23 @@ theorem reflexMap_eq_homEquiv (E A : D B S hS X) :
     reflexMap E A = (tensorSheafHomAdj (sheafHomObj E A)).homEquiv E A
       ((braid E (sheafHomObj E A)).hom ≫
         ((tensorSheafHomAdj E).homEquiv (sheafHomObj E A) A).symm (𝟙 _)) := by
-  simp only [reflexMap, evalMap, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id,
+  simp only [reflexMap_eq, evalMap_eq, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id,
     Category.id_comp]
 
 /-- The transpose of the canonical morphism is the symmetry followed by the evaluation. -/
 theorem homEquiv_symm_reflexMap (E A : D B S hS X) :
     ((tensorSheafHomAdj (sheafHomObj E A)).homEquiv E A).symm (reflexMap E A) =
-      (braid E (sheafHomObj E A)).hom ≫ evalMap E A :=
-  Equiv.symm_apply_apply _ _
+      (braid E (sheafHomObj E A)).hom ≫ evalMap E A := by
+  rw [reflexMap_eq, Equiv.symm_apply_apply]
 
 /-! ### Definition 8.1 -/
 
 /-- Bounded pseudo-coherence is invariant under isomorphism. -/
 theorem IsBoundedPseudoCoherent.of_iso {E F : D B S hS X} (e : E ≅ F)
     (h : IsBoundedPseudoCoherent E) : IsBoundedPseudoCoherent F := by
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hpc⟩ := h
-  exact ⟨⟨⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hpc⟩ := isBoundedPseudoCoherent_iff.1 h
+  exact isBoundedPseudoCoherent_iff.2
+    ⟨⟨⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
     ⟨b, fun i hi ↦ (hb i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩⟩,
     isPseudoCoherent_of_iso e hpc⟩
 

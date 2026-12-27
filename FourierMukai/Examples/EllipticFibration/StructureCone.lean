@@ -5,8 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.IntegralTransform.Kernels.Characterizations
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
@@ -129,6 +131,13 @@ theorem structureConeTriangle_distinguished :
     structureConeTriangle g ∈ distTriang (D B S hS Y) :=
   (exists_structureCone g).choose_spec.choose_spec.choose_spec
 
+/-- The triangle `𝒪_Y ⟶ Rg_*𝒪_X ⟶ C_g ⟶ 𝒪_Y[1]`, given by its three morphisms, is
+distinguished. -/
+theorem mk_structureUnit_distinguished :
+    Triangle.mk (structureUnit g) (structureConeMor₂ g) (structureConeMor₃ g) ∈
+      distTriang (D B S hS Y) :=
+  structureConeTriangle_distinguished g
+
 end Cone
 
 /-! ### Base change of the unit -/
@@ -214,6 +223,7 @@ theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
       Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f') c₁
         (c₂ ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)) (structureObj X) := by
     subst hc₁ hc₂
+    rw [pullPushAdj_eq, pullPushAdj_eq]
     rfl
   -- the unit compatibilities of `L(-)^*𝒪 ≅ 𝒪` with the two composition isomorphisms
   have h₁ : c₁.hom.app (structureObj Y) ≫ (pullStructureIso (f' ≫ g)).hom =
@@ -225,7 +235,8 @@ theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
     subst hc₂
     exact smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp g' f
   rw [hmap]
-  exact map_comp_baseChangeMap_comp (pullPushAdj f) (pullPushAdj f') c₁ _ rfl rfl
+  exact map_comp_baseChangeMap_comp (pullPushAdj f) (pullPushAdj f') c₁ _
+    (IntegralTransform.Elliptic.structureUnit_eq f) (IntegralTransform.Elliptic.structureUnit_eq f')
     (hom_comp_trans_inv_app_comp c₁ c₂ _ h₁ h₂ he)
 
 /-- `Lg^*` maps the triangle of `C_f` to a distinguished triangle (`Lg^*` is exact, AxiomMath's

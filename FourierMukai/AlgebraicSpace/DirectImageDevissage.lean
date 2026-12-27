@@ -67,6 +67,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Z : Algebra
 def PushMem {Y : AlgebraicSpaces B S hS} (m : Y ⟶ Z) : Prop :=
   ∀ M : D B S hS Y, Dqc Y M → P ((push m).obj M)
 
+/-- `Rm_*` sends `D_qc(Y)` into `P` if and only if `Rm_*M` is in `P` for every `M` in `D_qc(Y)`. -/
+theorem pushMem_iff {Y : AlgebraicSpaces B S hS} {m : Y ⟶ Z} :
+    PushMem P m ↔ ∀ M : D B S hS Y, Dqc Y M → P ((push m).obj M) :=
+  .rfl
+
 variable {P}
 
 /-- If `Rm_*` sends `D_qc(Y)` into `P`, so does `R(k ≫ m)_*` for `k : Y' ⟶ Y` quasi-compact and

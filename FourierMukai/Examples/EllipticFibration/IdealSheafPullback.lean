@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.Smooth
 public import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
+public import FourierMukai.IntegralTransform.Characterizations
 public import FourierMukai.IntegralTransform.Kernels.Diagonal
 public import FourierMukai.Statements.NonVacuity
 public import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceFlatBaseChange
@@ -104,17 +105,17 @@ theorem isPullback_diagonal_cubeMap :
     IsPullback (pullback.fst f t) (pullback.diagonal (pullback.snd f t)) (pullback.diagonal f)
       (cubeMap f f t) := by
   refine ⟨⟨?_⟩, ⟨PullbackCone.IsLimit.mk _ (fun c ↦ c.snd ≫ pullback.fst _ _) ?_ ?_ ?_⟩⟩
-  · apply pullback.hom_ext <;> simp [cubeMap]
+  · apply pullback.hom_ext <;> simp [cubeMap_eq]
   · intro c
     have h := c.condition =≫ pullback.fst f f
-    simp only [Category.assoc, pullback.diagonal_fst, Category.comp_id, cubeMap,
+    simp only [Category.assoc, pullback.diagonal_fst, Category.comp_id, cubeMap_eq,
       pullback.lift_fst] at h
     simpa using h.symm
   · intro c
     have h₁ := c.condition =≫ pullback.fst f f
     have h₂ := c.condition =≫ pullback.snd f f
     simp only [Category.assoc, pullback.diagonal_fst, pullback.diagonal_snd, Category.comp_id,
-      cubeMap, pullback.lift_fst, pullback.lift_snd] at h₁ h₂
+      cubeMap_eq, pullback.lift_fst, pullback.lift_snd] at h₁ h₂
     apply pullback.hom_ext
     · simp
     · apply pullback.hom_ext
@@ -138,7 +139,7 @@ theorem torIndependent_diagonal_cubeMap (hfl : IsFlatHom f) :
     (AlgebraicSpaces.isPullback_hom B S hS
       (IsPullback.of_hasPullback (pullback.snd f t) (pullback.snd f t)))
     (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f f))
-    (cubeMap f f t) (by simp [cubeMap]) (by simp [cubeMap])
+    (cubeMap f f t) (by simp [cubeMap_eq]) (by simp [cubeMap_eq])
     (pullback.diagonal f) (by simp) (by simp) hfl (AlgebraicSpace.isFlatHom_id Y))
 
 /-- **Proposition 11.4 for the cone `C_f`**, with only the hypotheses its proof uses (`f` proper
@@ -160,6 +161,7 @@ theorem nonempty_baseChangeKernel_diagIdeal_iso
     Nonempty (IntegralTransform.baseChangeKernel f f t (diagIdeal f) ≅ diagIdeal
       (pullback.snd f t)) := by
   obtain ⟨e⟩ := nonempty_baseChangeKernel_diagCone_iso f t hf hfl
+  rw [diagIdeal_eq f, diagIdeal_eq (pullback.snd f t)]
   exact ⟨((pull (cubeMap f f t)).commShiftIso (-1 : ℤ)).app (diagCone f) ≪≫
     (shiftFunctor _ (-1 : ℤ)).mapIso e⟩
 

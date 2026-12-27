@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Duality.EtaleShriekNatural
+public import FourierMukai.IntegralTransform.Kernels.Characterizations
 public import FourierMukai.SingularityCategory.DiagonalIdealLocus
 public import FourierMukai.SingularityCategory.GermwiseCriterion
 public import FourierMukai.SingularityCategory.KernelPreservation
@@ -105,10 +106,11 @@ theorem nonempty_properRightAdjointKernel_iso_sheafHomObj
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hqp := (BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh _ hY₂ hW
     (isProperHom_snd hf₁) E.obj
-    (BaseChange.dminusCoh_of_isPseudoCoherent hW E.property hE.2)).1.1 h
-  exact ⟨@asIso _ _ _ _ (adjZ.counit.app _) (isIso_counit_app_of_mem adjZ
-    (RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc (pullback.snd f₁ f₂)
-      (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) hY₂.1 hqp hE.2).2)⟩
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW E.property hE.isPseudoCoherent)).1.1 h
+  exact ⟨qcHomObjIso adjZ _ _ <|
+    RelativelyQuasiPerfect.structureSheafQc_eq Y₂ ▸
+      (RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc (pullback.snd f₁ f₂)
+        (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) hY₂.1 hqp hE.isPseudoCoherent).2⟩
 
 /-- **Two out of three for the kernels of the right adjoints.**  Let `f_i : Y_i ⟶ S'` be proper with
 `S'` Noetherian, and let `E₁ ⟶ E₂ ⟶ E₃ ⟶ E₁[1]` be a distinguished triangle of objects of
@@ -168,7 +170,7 @@ theorem isRelPerfOver_diagKernel :
       (congrArg (·.hom) (pullback.diagonal_fst f)))
   let e := diagKernelTransformIso f hf
   have h := isRelativelyPerfect_iff_transformOver_preserves f f hS' hf hf (diagKernel f)
-    (BaseChange.dminusCoh_of_isPseudoCoherent hP hb.1.2 hb.2)
+    (BaseChange.dminusCoh_of_isPseudoCoherent hP hb.dqc hb.isPseudoCoherent)
   exact ⟨hb, h.1.2 fun A hA ↦ (DbCoh Y).prop_of_iso (e.app ⟨A, dbCoh_le_dqc _ hA⟩).symm hA,
     h.2.2 fun A hA ↦ (Perf Y).prop_of_iso
       (e.app ⟨A, qcohDerived_of_isPerfect_derivedCategoryB Y A hA⟩).symm hA⟩
@@ -215,19 +217,20 @@ theorem isRelPerfOver_properRightAdjointKernel_idealSheaf (hg : IsGorensteinHom 
   have hY := isNoetherianSpace_of_isProperHom f hS' hf
   have hP := isNoetherianSpace_of_isProperHom (pullback.snd f f) hY (isProperHom_snd hf)
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
+  obtain ⟨a, b, hab⟩ := exists_diagIdeal_distinguished f
   -- the triangle `𝓘 ⟶ 𝒪 ⟶ R(Δ_f)_*𝒪_Y ⟶ 𝓘[1]`
-  have hT : Triangle.mk (e.inv ≫ (diagIdealTriangle f).mor₁) (diagIdealTriangle f).mor₂
-      ((diagIdealTriangle f).mor₃ ≫ e.hom⟦(1 : ℤ)⟧') ∈ distTriang (D B S hS (pullback f f)) :=
-    isomorphic_distinguished _ (diagIdealTriangle_distinguished f) _
+  have hT : Triangle.mk (e.inv ≫ a) (structureUnit (pullback.diagonal f))
+      (b ≫ e.hom⟦(1 : ℤ)⟧') ∈ distTriang (D B S hS (pullback f f)) :=
+    isomorphic_distinguished _ hab _
       (Triangle.isoMk _ _ e.symm (Iso.refl _) (Iso.refl _) (Category.comp_id _)
         ((Category.comp_id _).trans (Category.id_comp _).symm)
-        ((Category.assoc _ _ _).trans ((congrArg ((diagIdealTriangle f).mor₃ ≫ ·)
+        ((Category.assoc _ _ _).trans ((congrArg (b ≫ ·)
           (((shiftFunctor _ (1 : ℤ)).mapIso e).hom_inv_id)).trans
             ((Category.comp_id _).trans (Category.id_comp _).symm))))
   have hO : Perf _ (structureObj (pullback f f)) := isPerfect_unit (pullback f f)
   have hΔ := isRelPerfOver_diagKernel f hS' hf
   let O : (Dqc (pullback f f)).FullSubcategory := ⟨structureObj (pullback f f), Dqc_structureObj _⟩
-  let K : (Dqc (pullback f f)).FullSubcategory := ⟨diagKernel f, hΔ.1.1.2⟩
+  let K : (Dqc (pullback f f)).FullSubcategory := ⟨diagKernel f, hΔ.1.dqc⟩
   exact isRelPerfOver_properRightAdjointKernel_of_distinguished f f hS' hf hf adjZ
     ⟨idealSheaf f, hIq⟩ O K hT (dbCoh_idealSheaf f hS' hf) (Perfectness.perf_le_dbCoh hP.1 _ hO)
     hΔ.1 (isRelativelyPerfect_fst_snd_idealSheaf f hf hfl).2
@@ -254,6 +257,7 @@ theorem isIso_structureUnit_id (X : AlgebraicSpaces B S hS) : IsIso (structureUn
   have : (pull (𝟙 X)).Full := Functor.Full.of_iso e.symm
   have : (pull (𝟙 X)).Faithful := Functor.Faithful.of_iso e.symm
   have : IsIso ((pullPushAdj (𝟙 X)).unit.app (structureObj X)) := inferInstance
+  rw [IntegralTransform.Elliptic.structureUnit_eq]
   exact IsIso.comp_isIso' this inferInstance
 
 /-- **Corollary 1.11** (`cor:autoequivalence_detects_regularity`): let `S'` be a quasi-compact
@@ -291,12 +295,12 @@ theorem isRegularSpace_iff_exists_isEquivalence_transformSg_idealSheaf
     have hP := isNoetherianSpace_of_isProperHom (pullback.snd f f)
       (isNoetherianSpace_of_isProperHom f hS' hf) (isProperHom_snd hf)
     let adjZ := coheratorAdj (pullback f f) hP.1 hP.2.1
-    have hR := isRelPerfOver_properRightAdjointKernel_idealSheaf f hS' hf adjZ hg hI.1.2
+    have hR := isRelPerfOver_properRightAdjointKernel_idealSheaf f hS' hf adjZ hg hI.dqc
     have hall := ((tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace f f hS' hf hfl hf hfl
-      ⟨idealSheaf f, hI.1.2⟩ hI hrel.1 hrel.2 adjZ hR.1 hR.2 hqe).out 1 2).1 heq
+      ⟨idealSheaf f, hI.dqc⟩ hI hrel.1 hrel.2 adjZ hR.1 hR.2 hqe).out 1 2).1 heq
     refine (AlgebraicSpace.isRegularSpace_iff_forall_isRegularAt hS'.2.2).2 fun p ↦ ?_
     have hp := hall p
     rw [equivalenceLocus_idealSheaf f hS' hf hfl hI hrel.1 hrel.2 hu] at hp
-    exact hp
+    exact AlgebraicSpace.mem_regularLocus.1 hp
 
 end FourierMukai.SingularityCategory

@@ -104,9 +104,9 @@ theorem perf_structureObj (X : AlgebraicSpaces B S hS) : Perf X
 /-- `f`-quasi-perfectness (Definition 5.1) is invariant under isomorphism. -/
 theorem isQuasiPerfect_of_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {E F : D B S hS Y}
     (e : E ≅ F) (h : IsQuasiPerfect f E) : IsQuasiPerfect f F :=
-  ⟨fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.homologyFunctor _ n).mapIso e) (h.1 n),
-    fun P hP ↦ RingedSite.IsPerfect.of_iso _ (h.2 P hP)
+  isQuasiPerfect_iff.2 ⟨fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
+      ((DerivedCategory.homologyFunctor _ n).mapIso e) (h.dqc n),
+    fun P hP ↦ RingedSite.IsPerfect.of_iso _ (h.perf_push_tensorObj hP)
       ((push f).mapIso (((tensor Y).mapIso e).app P))⟩
 
 /-! ### `𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect -/
@@ -126,7 +126,7 @@ theorem isQuasiPerfect_qcHom_dualizing {Y X : AlgebraicSpaces B S hS} (f : Y ⟶
     IsQuasiPerfect f ((qcHom adjY E).obj (dualizingQc f hf)).obj := by
   have hP : Perf X (structureQcObj X).obj := perf_structureObj X
   have hplus : DplusQc Y (dualizingQc f hf).obj :=
-    dplusQc_upperTimes_obj_of_perf f hf hXqc (structureQcObj X) hP
+    dualizingQc_eq f hf ▸ dplusQc_upperTimes_obj_of_perf f hf hXqc (structureQcObj X) hP
   exact isQuasiPerfect_of_iso
     (tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent adjY E
         (tensorQcRightQcHomAdj adjY E) hEpc
@@ -157,7 +157,7 @@ def rhomUpperDualIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHo
   have hν := isIso_bidualNu_of_isQuasiPerfect f hf adjY E hE
   (qcHomUpperTimesIso f adjY
       ((qcHom adjY E).obj (dualizingQc f hf))
-      (fun A ↦ @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ h512 A)).symm ≪≫
+      (fun A ↦ by rw [← tensorComparisonQcNatTrans_app]; infer_instance)).symm ≪≫
     isoWhiskerLeft (pullQc f) (tensorQcMapIso (@asIso _ _ _ _ _ hν).symm)
 
 /-- **Theorem 5.18** (`thm:adjoint_dqc_for_f-quasi-perfect`).  Let `f : Y ⟶ X` be a morphism of

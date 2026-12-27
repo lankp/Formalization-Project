@@ -61,7 +61,7 @@ theorem isQuasiPerfectHom_of_isProperHom
   have hO := (isRelativelyPerfect_structureDerived_iff f).2 h
   have hpc : AlgebraicSpace.IsPseudoCoherent Y (structureDerived Y) :=
     RingedSite.isPseudoCoherent_of_isPerfect_general _ (isPerfect_unit Y)
-  have hO' := (BaseChange.isRelativelyPerfect_tfae f hX hY hf _ hO.1 hpc).out 1 3
+  have hO' := (BaseChange.isRelativelyPerfect_tfae f hX hY hf _ hO.dqc hpc).out 1 3
   (FourierMukai.RelativelyPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_structureDerived f).2
     (hO'.1 hO)
 

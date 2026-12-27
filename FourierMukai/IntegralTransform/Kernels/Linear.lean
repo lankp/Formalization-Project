@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.IntegralTransform.Kernels.Induced
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 public import FourierMukai.IntegralTransform.Linear
 
 /-!
@@ -63,6 +64,7 @@ theorem spanTransformMap_add_app (w w' : M ⟶ N) (A : D B S hS Y₁) :
     (spanTransformMap q₁ q₂ (w + w')).app A =
       (spanTransformMap q₁ q₂ w).app A + (spanTransformMap q₁ q₂ w').app A := by
   have : (push q₂).Additive := (pullPushAdj q₂).right_adjoint_additive
+  simp only [spanTransformMap_app]
   exact (congrArg (push q₂).map (((tensor W).obj ((pull q₁).obj A)).map_add)).trans
     (push q₂).map_add
 
@@ -75,6 +77,7 @@ theorem spanTransformMap_smul_app (h : Y₂ ⟶ schemeSpace P) (a : k) (w : M �
   let _ := modulesLinearOver k p (q₂ ≫ h)
   have := linear_push k p q₂ h rfl
   have := linear_tensor_obj k p (q₂ ≫ h) ((pull q₁).obj A)
+  simp only [spanTransformMap_app]
   exact (congrArg (push q₂).map (((tensor W).obj ((pull q₁).obj A)).map_smul a w)).trans
     ((push q₂).map_smul a _)
 

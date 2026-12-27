@@ -157,16 +157,17 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
   -- `f^× P ∈ D^+_qc(Y)`
   have hLplus : DplusQc Y L :=
     dplusQc_upperTimes_obj_of_perf f hf hXqc P hP
-  refine ⟨sheafHomObj_mem_Dqc_of_isPseudoCoherent hpc hLplus, fun Q hQ ↦ ?_⟩
+  refine isQuasiPerfect_iff.2 ⟨sheafHomObj_mem_Dqc_of_isPseudoCoherent hpc hLplus,
+    fun Q hQ ↦ ?_⟩
   -- `M = Q^∨ ⊗^L E ∈ D_qc(Y)`, pseudo-coherent, with `Rf_* M` perfect
   have hQd : Perf Y (dual Q) := perf_dual hQ
   let M : (Dqc Y).FullSubcategory := ⟨tensorObj (dual Q) E,
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y _ E
-      (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y _ hQd) hE.1⟩
+      (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y _ hQd) hE.dqc⟩
   have hMpc : AlgebraicSpace.IsPseudoCoherent Y M.obj :=
     Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect _ E hQd hpc
   have hK : Perf X ((push f).obj M.obj) :=
-    RingedSite.IsPerfect.of_iso _ (hE.2 _ hQd)
+    RingedSite.IsPerfect.of_iso _ (hE.perf_push_tensorObj hQd)
       ((push f).mapIso (((tensorBraiding Y).app E).app (dual Q)))
   have e : (push f).obj (tensorObj (sheafHomObj E L) Q) ≅ (push f).obj (sheafHomObj M.obj L) :=
     (push f).mapIso (((sheafHomDualIsoTensorRight Q hQ).app _).symm ≪≫

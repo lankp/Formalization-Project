@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.InternalHom.Characterizations
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import FourierMukai.Reflexivity.CanonicalMorphism
 public import FourierMukai.RelativelyQuasiPerfect.Involution
@@ -78,7 +79,7 @@ theorem bidualNu_eq_qcReflexMap
 /-- The symmetry of `D_qc(X)` is that of `D(X)`. -/
 theorem ι_map_braidQc_hom_app (M F : (Dqc X).FullSubcategory) :
     (Dqc X).ι.map ((AlgebraicSpace.braidQc M).hom.app F) = (braid M.obj F.obj).hom :=
-  rfl
+  AlgebraicSpace.braidQc_hom_app_hom M F
 
 /-- The transpose of `qcReflexMap`. -/
 theorem homEquiv_symm_qcReflexMap (E A : (Dqc X).FullSubcategory) :
@@ -86,7 +87,7 @@ theorem homEquiv_symm_qcReflexMap (E A : (Dqc X).FullSubcategory) :
         (qcReflexMap adj E A) =
       (AlgebraicSpace.braidQc E).hom.app _ ≫
         (tensorQcRightQcHomAdj adj E).counit.app A :=
-  Equiv.symm_apply_apply _ _
+  homEquiv_symm_qcReflexMapOfAdj _ _ _
 
 /-- **The evaluation of `D_qc(X)` is the evaluation of `D(X)` after the counit of `i ⊣ Q`**:
 `i(ev_qc) = (ε ⊗ E) ≫ ev`. -/
@@ -101,7 +102,7 @@ theorem ι_map_counit_tensorQcRightQcHomAdj (E A : (Dqc X).FullSubcategory) :
     (ObjectProperty.fullyFaithfulι _)
     (Functor.leftUnitor _ ≪≫ ((Dqc X).liftCompιIso _ hE).symm) (Functor.rightUnitor _).symm
     A).trans ?_
-  simp [evalMap]
+  simp [evalMap_eq]
 
 /-- **Transposes in `D_qc(X)` and in `D(X)`**: for `x : E ⟶ 𝐑𝓗om(P, Z)` in `D_qc(X)`, the
 transpose of `x` under the adjunction of `D_qc(X)` is, after `i`, the transpose under the

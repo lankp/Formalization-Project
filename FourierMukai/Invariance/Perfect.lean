@@ -104,10 +104,10 @@ theorem homologicallyFinite_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsQuasiSeparatedSpace X) (E : (Dqc X).FullSubcategory)
     (hE : Perf X E.obj) :
     homologicallyFinite (fun F : (Dqc X).FullSubcategory ↦ DbCoh X F.obj) E := by
-  intro F hF
+  refine homologicallyFinite_iff_forall.2 fun F hF ↦ ?_
   obtain ⟨N, hN⟩ := AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject X hXqc hXqs E
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs E).2 hE)
-  obtain ⟨⟨a, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 hF.1
+  obtain ⟨⟨a, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 hF.dbqc
   refine ⟨-N - b, fun t ht ↦
     (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι E F t).2 fun g ↦ ?_⟩
   have h₁ : ∀ g : (E.obj)⟦t⟧ ⟶ F.obj, g = 0 := by
@@ -140,7 +140,7 @@ theorem hom_pull_structureDerived_shift_eq_zero (x : Representative X) (E : D B 
     exact left_eq_add.mp h
   have h0 : WeakApproximability.homZeroLeft (structureDerived x.space)
       (((pull x.hom).obj E)⟦-n⟧) := by
-    intro g'
+    refine WeakApproximability.homZeroLeft_iff.2 fun g' ↦ ?_
     let _ := WeakApproximability.instCommShiftPull x.hom
     let c := ((pull x.hom).commShiftIso (-n)).app E
     have h1 : c.hom ≫ g' = 0 := by
@@ -151,7 +151,7 @@ theorem hom_pull_structureDerived_shift_eq_zero (x : Representative X) (E : D B 
       _ = 0 := by rw [h1, comp_zero]
   have h2 := (WeakApproximability.homZeroLeft_shift_iff _ _ (-n)).1 h0
   rw [neg_neg] at h2
-  exact h2 g
+  exact WeakApproximability.homZeroLeft_iff.1 h2 g
 
 /-- **A homologically finite object of `D^b_coh(X)` is perfect**, for `X` Noetherian: if
 `E ∈ D^b_coh(X)` and for every `F ∈ D^b_coh(X)`, `Hom(E, F[n]) = 0` for `n ≫ 0`, then `E` is
@@ -164,8 +164,9 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace X) (E : (Dqc X).Full
     (hE : DbCoh X E.obj)
     (h : homologicallyFinite (fun F : (Dqc X).FullSubcategory ↦ DbCoh X F.obj) E) :
     Perf X E.obj := by
-  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hX.1 hX.2.1 hE.1 hE.2
-    fun p hp ↦ ?_
+  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hX.1 hX.2.1 hE.dbqc
+    hE.isPseudoCoherent
+    (FourierMukai.Perfectness.fibreBoundedSomeClosed_iff.2 fun p hp ↦ ?_)
   obtain ⟨x, hx, hpc⟩ :=
     BaseChange.exists_representative_isPseudoCoherent_push_structureDerived hX p hp
   refine ⟨x, hx, ?_⟩
@@ -173,7 +174,7 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace X) (E : (Dqc X).Full
   have hAb : Dbqc X ((push x.hom).obj (structureDerived x.space)) :=
     dbqc_push_representative_structureDerived hX.2.1 x
   let A : (Dqc X).FullSubcategory := ⟨(push x.hom).obj (structureDerived x.space), hAb.2⟩
-  obtain ⟨i, hi⟩ := h A ⟨hAb, hpc⟩
+  obtain ⟨i, hi⟩ := homologicallyFinite_iff_forall.1 h A ⟨hAb, hpc⟩
   have hi' : ∀ t : ℤ, t ≤ i → ∀ g : (E.obj)⟦t⟧ ⟶ (push x.hom).obj (structureDerived x.space),
       g = 0 :=
     fun t ht ↦ (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι E A t).1 (hi t ht)
@@ -185,7 +186,7 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace X) (E : (Dqc X).Full
   have hq : Dqc x.space ((pull x.hom).obj E.obj) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E.obj
     E.property
-  obtain ⟨⟨a, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 hE.1
+  obtain ⟨⟨a, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 hE.dbqc
   have hle : ((pull x.hom).obj E.obj).IsLE b :=
     isLE_smallEtaleDerivedModulePullback_obj x.hom E.obj b hb
   have hge : ((pull x.hom).obj E.obj).IsGE (i + 1) :=
@@ -219,7 +220,7 @@ theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace Y₁)
   have key := isEquivalenceOn_homologicallyFinite h fun G t hG ↦
     have hs := BaseChange.dbCoh_shift hG t
     have e := (((Dqc Y₁).ι.commShiftIso t).app G).symm
-    ⟨dbqc_of_iso e hs.1, isPseudoCoherent_of_iso e hs.2⟩
+    dbCoh_iff.2 ⟨dbqc_of_iso e hs.dbqc, isPseudoCoherent_of_iso e hs.isPseudoCoherent⟩
   have e : ∀ {X : AlgebraicSpaces B S hS}, IsNoetherianSpace X →
       (fun A : (Dqc X).FullSubcategory ↦ Perf X A.obj) = fun A ↦
         DbCoh X A.obj ∧

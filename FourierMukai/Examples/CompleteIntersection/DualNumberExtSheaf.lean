@@ -82,7 +82,7 @@ theorem not_isZero_stalk_derivedSheafExt (x : Spec (.of k[ε])) (n : ℕ) :
   have := (residueFieldExtLinearEquivExt x (n : ℤ)).symm.injective.subsingleton
   have := (homSkyscraperObjLinearEquiv k (dualNumberHom k) x hx n).injective.subsingleton
   have : Module.Finite k ((Spec (.of k[ε])).residueField x) :=
-    residueField_finite_of_closed_point k (dualNumberHom k) x hx
+    Scheme.finite_residueField_of_isClosed k (dualNumberHom k) x hx
   have h2 : 0 < Module.finrank k ((Spec (.of k[ε])).residueField x) := Module.finrank_pos
   exact h2.ne ((Module.finrank_zero_of_subsingleton (R := k)).symm.trans (finrank_hom k x n))
 

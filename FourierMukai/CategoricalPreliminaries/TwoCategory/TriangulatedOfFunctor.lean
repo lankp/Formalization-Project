@@ -107,4 +107,9 @@ theorem adjunctionOf_unit_τ {G : D ⥤ C} [G.CommShift ℤ] [G.IsTriangulated] 
     [adj.CommShift ℤ] : (adjunctionOf adj).unit.τ = adj.unit :=
   rfl
 
+@[simp]
+theorem adjunctionOf_counit_τ {G : D ⥤ C} [G.CommShift ℤ] [G.IsTriangulated] (adj : F ⊣ G)
+    [adj.CommShift ℤ] : (adjunctionOf adj).counit.τ = adj.counit :=
+  rfl
+
 end FourierMukai.CategoricalPreliminaries.Triang

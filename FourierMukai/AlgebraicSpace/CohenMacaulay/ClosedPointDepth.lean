@@ -58,8 +58,7 @@ theorem isCohenMacaulay_and_isEquidimensional_iff [Nonempty (Pts X)]
       ∀ z : Pts X, IsClosedPt z → AlgebraicGeometry.Space.localRingDepth B S hS z =
         dimension B S hS X.1 X.2 := by
   refine ⟨fun h z hz ↦ ?_, fun h ↦ ?_⟩
-  · rw [show AlgebraicGeometry.Space.localRingDepth B S hS z = localRingDimension B S hS z from h.1
-    z,
+  · rw [(isCohenMacaulayAt_iff z).1 (h.1 z),
       localRingDimension_eq_dimensionAtPoint_of_isClosedPt hX hf hz, h.2 z]
   have hN := hasEtaleLocalProperty_isLocallyNoetherian hf
   have hle (z : Pts X) (hz : IsClosedPt z) :

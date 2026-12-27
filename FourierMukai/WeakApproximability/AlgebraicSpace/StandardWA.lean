@@ -5,8 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Mates.PullPush.Basic
 public import FourierMukai.Tags.Attribute
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Approximable
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Characterizations
+public import FourierMukai.WeakApproximability.Characterizations
 public import FourierMukai.WeakApproximability.Gluing
 public import FourierMukai.WeakApproximability.GluedPreferredClass
 public import FourierMukai.WeakApproximability.PreferredClassTransport
@@ -121,7 +124,9 @@ theorem exists_weakApproximationData_of_equivalence.{w', vC', vD', uC', uD'} {C 
   let : e.symm.inverse.CommShift ℤ := inferInstanceAs (e.functor.CommShift ℤ)
   have : e.symm.functor.Additive := inferInstanceAs e.inverse.Additive
   have : e.symm.functor.IsTriangulated := inferInstanceAs e.inverse.IsTriangulated
-  exact ⟨W.transport e.symm, fun _ _ ↦ Iff.rfl⟩
+  exact ⟨W.transport e.symm, fun n X ↦ by
+    rw [WeakApproximationData.transport_t]
+    exact transportTStructure_le e.symm W.t n X⟩
 
 /-! ### Zero categories -/
 
@@ -132,7 +137,7 @@ theorem exists_weakApproximationData_eq_of_forall_isZero.{w', v', u'} {C : Type 
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] (h : ∀ X : C, IsZero X) (t : TStructure C) :
     ∃ W : WeakApproximationData.{w'} C, W.t = t := by
-  obtain ⟨W₀⟩ := isWeaklyApproximable_of_forall_isZero.{w'} h
+  obtain ⟨W₀⟩ := (isWeaklyApproximable_iff C).1 (isWeaklyApproximable_of_forall_isZero.{w'} h)
   refine ⟨⟨W₀.G, t, W₀.A, { W₀.isWeakApproximationData with
     G_mem_le := (t.le_iff_isLE _ _).2 (t.isLE_of_isZero (h _) _)
     hom_vanishing := fun {Y} _ f ↦ (h Y).eq_of_tgt f 0
@@ -364,9 +369,8 @@ theorem exists_weakApproximationData_dqcZ_standard
   funext Y
   apply propext
   rw [hW₁]
-  change W.t.le 0 ((toDqcSupported X T).obj Y) ↔ _
-  rw [hW, standardTStructure_le_iff_ιZ]
-  all_goals exact Iff.rfl
+  rw [Functor.asEquivalence_functor, hW, toDqcSupported_obj_obj, standardTStructure_le_iff_ιZ]
+  rfl
 
 section AffineBase
 
@@ -467,8 +471,8 @@ theorem satisfiesStandardWA_space :
   -- the transported `t`-structure is the standard one
   refine exists_weakApproximationData_dqcZ_standard (Affine.space U) _ hT (W₀.transport e)
     fun Y ↦ ?_
-  refine (transportTStructure_le e W₀.t 0 Y).trans ?_
-  rw [hW₀]
+  rw [WeakApproximationData.transport_t, transportTStructure_le, hW₀,
+    Affine.powerTorsionStandardTStructure_le]
   exact he Y
 
 end AffineBase
@@ -488,7 +492,7 @@ theorem satisfiesStandardWA_of_iso
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (h : SatisfiesStandardWA X) : SatisfiesStandardWA Y := by
   let U := emptySubspace Y
-  have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySpace Y
+  have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySubspace Y
   have hsq : IsElementaryDistinguishedSquare B S hS Y.2 U.1 e.hom :=
     (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) Y.2 U.1 U.2 X.2
       e.hom (Space.isOpenImmersion_of_isIso B S hS e.hom)
@@ -559,8 +563,7 @@ theorem isWeaklyApproximable_dqc_of_qcqs
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     IsWeaklyApproximable.{u} (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
       by
-  have h := satisfiesWA_of_qcqs
-    X hXqc hXqs Set.univ isClosed_univ
+  have h := (satisfiesWA_iff X).1 (satisfiesWA_of_qcqs X hXqc hXqs) Set.univ isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty)
   let e := (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.asEquivalence
   let : e.functor.CommShift ℤ :=

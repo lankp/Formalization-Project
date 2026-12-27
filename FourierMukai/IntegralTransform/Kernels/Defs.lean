@@ -145,8 +145,9 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- `𝒪_X` as an object of `D_qc(X)`. -/
-def structureQcObj (X : AlgebraicSpaces B S hS) : (Dqc X).FullSubcategory :=
+/-- `𝒪_X` as an object of `D_qc(X)`.  An abbreviation, so that its underlying object is read as
+`structureObj X` in the types of morphisms. -/
+abbrev structureQcObj (X : AlgebraicSpaces B S hS) : (Dqc X).FullSubcategory :=
   ⟨structureObj X, fun i ↦ by
     have key {C : Type (u + 1)} [Category.{u + 1} C] [Abelian C] [HasDerivedCategory.{u + 1} C]
         (M : C) {i : ℤ} (hi : i ≠ 0) : IsZero ((DerivedCategory.homologyFunctor C i).obj

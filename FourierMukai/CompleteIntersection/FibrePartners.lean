@@ -6,10 +6,13 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.CategoricalPreliminaries.Basic
+public import FourierMukai.CompleteIntersection.Basic
 public import FourierMukai.CompleteIntersection.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
 public import FourierMukai.IntegralTransform.SchemeFourierMukai
 public import FourierMukai.Invariance.RelativelyPerfectFree
+public import FourierMukai.Openness.Basic
 public import FourierMukai.Openness.Partners
 public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClopenLiftOverHenselianPair
@@ -85,7 +88,7 @@ theorem areFourierMukaiPartners_schemeSpaceMap
     [AlgebraicGeometry.IsProper ((toScheme B S hS).map f₂)]
     (h : AreFourierMukaiPartners ((toScheme B S hS).map f₁) ((toScheme B S hS).map f₂)) :
     Openness.AreFourierMukaiPartners (schemeSpaceMap f₁) (schemeSpaceMap f₂) := by
-  obtain ⟨E, hE, h, hΦ⟩ := h
+  obtain ⟨E, hE, h, hΦ⟩ := CompleteIntersection.areFourierMukaiPartners_iff.1 h
   have hT₁ : IsNoetherian ((toScheme B S hS).obj T₁) :=
     isNoetherian_of_locallyOfFiniteType ((toScheme B S hS).map f₁)
   have hT₂ : IsNoetherian ((toScheme B S hS).obj T₂) :=
@@ -100,10 +103,11 @@ theorem areFourierMukaiPartners_schemeSpaceMap
   have hf₂ := isProperHom_schemeSpaceMap f₂
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd (schemeSpaceMap f₁)
     (schemeSpaceMap f₂)) hY₂ (isProperHom_snd hf₁)
-  exact ⟨schemeKernel f₁ f₂ E, hK, ((Invariance.isEquivalenceOn_transformOver_tfae _ _ hY₁
-    hY₂ hf₁ hf₂ (dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2)).out 1 3).2
+  exact Openness.areFourierMukaiPartners_iff.2 ⟨schemeKernel f₁ f₂ E, hK,
+    ((Invariance.isEquivalenceOn_transformOver_tfae _ _ hY₁
+    hY₂ hf₁ hf₂ (dminusCoh_of_isPseudoCoherent hW hK.dqc hK.isPseudoCoherent)).out 1 3).2
       ((isEquivalenceOn_transformOver_schemeKernel_iff f₁ f₂ E hEq).2
-        ⟨fun M hM ↦ h ⟨M, hM⟩, hΦ⟩)⟩
+        (CategoricalPreliminaries.isEquivalenceOn_iff_exists.2 ⟨fun M hM ↦ h ⟨M, hM⟩, hΦ⟩))⟩
 
 /-- Let `T₁`, `T₂` be proper and flat over a Noetherian scheme `P` and Fourier–Mukai `P`-partners,
 and let `Q ⟶ P` be a morphism of Noetherian schemes with `Q` a scheme over `Spec k`.  Then there
@@ -132,8 +136,9 @@ theorem exists_linear_equivalence_fibreProduct
   have hQ := isNoetherian_yoneda_of_isNoetherian Q
   have hf₁ := isProperHom_schemeSpaceMap f₁
   have hf₂ := isProperHom_schemeSpaceMap f₂
-  obtain ⟨K, hK, hΦ⟩ := Openness.areFourierMukaiPartners_baseChange
-    (schemeSpaceMap f₁) (schemeSpaceMap f₂) (schemeSpaceMap t)
+  obtain ⟨K, hK, hΦ⟩ := Openness.areFourierMukaiPartners_iff.1 <|
+    Openness.areFourierMukaiPartners_baseChange (schemeSpaceMap f₁) (schemeSpaceMap f₂)
+    (schemeSpaceMap t)
     (isNoetherian_yoneda_of_isNoetherian P) hQ hf₁ (isFlatHom_schemeSpaceMap f₁) hf₂
     (isFlatHom_schemeSpaceMap f₂) (areFourierMukaiPartners_schemeSpaceMap f₁ f₂ h)
   have hq₁ : IsProperHom (pullback.snd (schemeSpaceMap f₁) (schemeSpaceMap t)) :=
@@ -153,10 +158,10 @@ theorem exists_linear_equivalence_fibreProduct
     isNoetherian_pullback ((toScheme B S hS).map f₂) ((toScheme B S hS).map t)
   exact exists_linear_equivalence_boundedCoherentDerived k p _ _ _ _ (𝟙 _)
     (schemeSpaceFibreProductIso f₁ t) (schemeSpaceFibreProductIso f₂ t)
-    ((congrArg _ (Category.comp_id _)).trans (IsPullback.isoPullback_hom_snd _))
-    ((congrArg _ (Category.comp_id _)).trans (IsPullback.isoPullback_hom_snd _)) K
+    (by rw [schemeSpaceFibreProductIso_eq, Category.comp_id, IsPullback.isoPullback_hom_snd])
+    (by rw [schemeSpaceFibreProductIso_eq, Category.comp_id, IsPullback.isoPullback_hom_snd]) K
     (((Invariance.isEquivalenceOn_transformOver_tfae _ _ hY₁ hY₂ hq₁ hq₂
-      (dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2)).out 1 3).1 hΦ)
+      (dminusCoh_of_isPseudoCoherent hW hK.dqc hK.isPseudoCoherent)).out 1 3).1 hΦ)
 
 /-- **The fibres of Fourier–Mukai partners have equivalent derived categories**: let
 $f_i \colon Y_i \to S$, $i = 1, 2$, be proper flat morphisms to a Noetherian scheme that are

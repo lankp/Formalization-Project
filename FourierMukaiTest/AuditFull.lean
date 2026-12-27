@@ -453,6 +453,13 @@ open FourierMukai.BaseChange in
 #print axioms CochainComplex.subsingleton_ext_opcycles
 #print axioms StacksDraft.Perfect.exists_isPerfect_localizationAway_of_subsingleton_hom_residueField
 #print axioms StacksDraft.Perfect.isPerfect_of_forall_subsingleton_hom_residueField
+-- (`FourierMukai/ForStacks/Homology/Perfect/MinimalCover.lean`):
+#print axioms HomologicalComplex.shortExact_bottomCover
+#print axioms StacksDraft.Perfect.exists_triangle_range_le_maximalIdeal_smul
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/SingleFactorization.lean`):
+#print axioms DerivedCategory.eq_zero_of_epi_homologyMap
+#print axioms DerivedCategory.exists_comp_singleFunctor_map_eq
+#print axioms DerivedCategory.comp_eq_and_comp_eq_zero_of_epi
 #print axioms FourierMukai.RelativelyQuasiPerfect.isZero_iff_isZero_push_tensorObj
 #print axioms FourierMukai.RelativelyQuasiPerfect.pushTensorPerf
 #print axioms FourierMukai.RelativelyQuasiPerfect.pushTensorPerfZ

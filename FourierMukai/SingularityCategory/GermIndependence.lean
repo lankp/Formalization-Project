@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.Coherent.EssentiallyDense
 public import FourierMukai.AlgebraicSpace.Localization.EssSurj
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
 public import FourierMukai.Perfectness.ClosedFibre
@@ -229,7 +230,9 @@ theorem nonempty_transform_adjunction :
     Nonempty (qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
       qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E)) :=
   (FourierMukai.BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS'
-    hf₁ hf₂ E hE.2 hE₂ _ adjZ).1 _ _ (Iso.refl _) (Iso.refl _)
+    hf₁ hf₂ E hE.isPseudoCoherent hE₂ _ adjZ).1 _ _
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
+    (FourierMukai.BaseChange.transformCompιIso _ _ _ _ _)
 
 section Criterion
 
@@ -246,8 +249,10 @@ theorem full_and_faithful_germTransformSg_iff {G₁ : D B S hS Y₁} (hG₁ : Db
     (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ s).Full ∧
         (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ s).Faithful ↔
       (Perf _).trW ((pull (pullback.fst f₁ s.localHom)).map
-        (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom) :=
-  full_and_faithful_fibreTransformSg_iff f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
+        (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom) := by
+  rw [germTransformSg_eq]
+  exact full_and_faithful_fibreTransformSg_iff f₁ f₂ s.localHom hS'
+    (s.isNoetherianSpace_localSpace hS')
     (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj G₁
     hG₁ (dbCoh_pull_fst_localHom f₁ s hG₁)
     (triangEnvelope_pull_fst_localHom_eq_top f₁ hS' hf₁ s hG₁ hgen₁)
@@ -283,8 +288,9 @@ theorem isEquivalence_germTransformSg_iff {G₁ : D B S hS Y₁} (hG₁ : DbCoh 
       (Perf _).trW ((pull (pullback.fst f₁ s.localHom)).map
           (adj.unit.app ⟨G₁, dbCoh_le_dqc _ hG₁⟩).hom) ∧
         (Perf _).trW ((pull (pullback.fst f₂ s.localHom)).map
-          (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom) :=
-  isEquivalence_fibreTransformSg_iff f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
+          (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom) := by
+  rw [germTransformSg_eq]
+  exact isEquivalence_fibreTransformSg_iff f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
     (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ adj G₁
     hG₁ (dbCoh_pull_fst_localHom f₁ s hG₁)
     (triangEnvelope_pull_fst_localHom_eq_top f₁ hS' hf₁ s hG₁ hgen₁) G₂ hG₂
@@ -307,6 +313,21 @@ theorem dbCoh_transform_comp :
   have hΨ := (dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hR hR₁ hR₂).1
   ⟨fun _ hA ↦ hΨ _ (hΦ _ hA), fun _ hA ↦ hΦ _ (hΨ _ hA)⟩
 
+include hE hE₁ hE₂ hR₁ hR₂ in
+/-- In Setup 4.2 the composites of `Φ_E` and `Φ_{E_R}`, as functors on `D_qc`, preserve
+`D^b_coh`. -/
+theorem dbCoh_qcTransform_comp :
+    (∀ A : (Dqc Y₁).FullSubcategory, DbCoh Y₁ A.obj →
+      DbCoh Y₁ ((qcSymmTransform f₁ f₂ hS' hf₁ hf₂
+        (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E)).obj
+          ((qcTransform f₁ f₂ hS' hf₁ hf₂ E).obj A)).obj) ∧
+      ∀ A : (Dqc Y₂).FullSubcategory, DbCoh Y₂ A.obj →
+        DbCoh Y₂ ((qcTransform f₁ f₂ hS' hf₁ hf₂ E).obj ((qcSymmTransform f₁ f₂ hS' hf₁ hf₂
+          (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E)).obj A)).obj := by
+  have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  exact ⟨fun A hA ↦ by simpa only [transform_obj_obj] using hd.1 A.obj hA,
+    fun A hA ↦ by simpa only [transform_obj_obj] using hd.2 A.obj hA⟩
+
 include hR₁ hR₂ in
 /-- **Independence of the étale germ, for full faithfulness.**  In Setup 4.2 let `G₁` be a classical
 generator of `D^b_coh(Y₁)`, and let `s`, `t` be étale germs of `(S', p)`.  If `Φ_{E_s}^sg` is fully
@@ -322,8 +343,9 @@ theorem full_and_faithful_germTransformSg_of_germ {G₁ : D B S hS Y₁}
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have crit := full_and_faithful_germTransformSg_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂
     adjZ hR₁ hR₂ adj hG₁ hgen₁ (p := p)
-  have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
-  exact (crit t).2 (trW_pull_fst_localHom f₁ hS' hf₁ s t _ hG₁ (hd.1 _ hG₁) ((crit s).1 h))
+  have hd := dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  exact (crit t).2 (trW_pull_fst_localHom f₁ hS' hf₁ s t _ hG₁
+    (hd.1 ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁) ((crit s).1 h))
 
 include hR₁ hR₂ in
 /-- **Independence of the étale germ, for equivalences.**  In Setup 4.2 let `G_i` be a classical
@@ -340,10 +362,11 @@ theorem isEquivalence_germTransformSg_of_germ {G₁ : D B S hS Y₁} {G₂ : D B
   obtain ⟨adj⟩ := nonempty_transform_adjunction f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ
   have crit := isEquivalence_germTransformSg_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ
     hR₁ hR₂ adj hG₁ hgen₁ hG₂ hgen₂ (p := p)
-  have hd := dbCoh_transform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  have hd := dbCoh_qcTransform_comp f₁ f₂ hS' hf₁ hf₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
   obtain ⟨h₁, h₂⟩ := (crit s).1 h
-  exact (crit t).2 ⟨trW_pull_fst_localHom f₁ hS' hf₁ s t _ hG₁ (hd.1 _ hG₁) h₁,
-    trW_pull_fst_localHom f₂ hS' hf₂ s t _ (hd.2 _ hG₂) hG₂ h₂⟩
+  exact (crit t).2 ⟨trW_pull_fst_localHom f₁ hS' hf₁ s t _ hG₁
+      (hd.1 ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁) h₁,
+    trW_pull_fst_localHom f₂ hS' hf₂ s t _ (hd.2 ⟨_, dbCoh_le_dqc _ hG₂⟩ hG₂) hG₂ h₂⟩
 
 include hR₁ hR₂ in
 /-- **Lemma 5.6** for a given classical generator `G₁` of `D^b_coh(Y₁)`, full faithfulness: a point

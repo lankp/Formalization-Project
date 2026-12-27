@@ -106,6 +106,14 @@ def twistedSum (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (hF : bF.IsBili
     bF.pt ⊣ bG.pt :=
   twist (Adjunction.biprod adj₁ adj₂ hF hG) (unipotent bG (mateOfUnit adj₂ θ))
 
+/-- The twisted sum is the direct sum of the two adjunctions, twisted by the automorphism
+`(1, ν; 0, 1)` for the mate `ν` of `θ`. -/
+theorem twistedSum_eq (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (hF : bF.IsBilimit) (hG : bG.IsBilimit)
+    [F₁.Additive] [F₂.Additive] (θ : 𝟭 C ⟶ F₂ ⋙ G₁) :
+    twistedSum adj₁ adj₂ hF hG θ =
+      twist (Adjunction.biprod adj₁ adj₂ hF hG) (unipotent bG (mateOfUnit adj₂ θ)) :=
+  rfl
+
 /-- **The component `𝟭 ⟶ G₁ F₂` of the unit of the twisted sum is `θ`.** -/
 theorem twistedSum_unit_comp (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) (hF : bF.IsBilimit)
     (hG : bG.IsBilimit) [F₁.Additive] [F₂.Additive] (θ : 𝟭 C ⟶ F₂ ⋙ G₁) :
@@ -224,6 +232,13 @@ def shiftMate (ζ : 𝟭 C ⟶ shiftFunctor C (1 : ℤ)) : shiftFunctor C (-1 : 
   mateOfUnit (shiftAdjunction C 1 (-1) (by simp)) (ζ ≫ (Functor.rightUnitor _).inv)
 
 omit [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] in
+/-- `shiftMate ζ` is the mate of `ζ` for the adjunction `[1] ⊣ [-1]`. -/
+theorem shiftMate_eq (ζ : 𝟭 C ⟶ shiftFunctor C (1 : ℤ)) :
+    shiftMate ζ =
+      mateOfUnit (shiftAdjunction C 1 (-1) (by simp)) (ζ ≫ (Functor.rightUnitor _).inv) :=
+  rfl
+
+omit [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] in
 /-- The components of `FourierMukai.CategoricalPreliminaries.Adjunction.shiftMate` are
 `X⟦-1⟧ ⟶ X⟦-1⟧⟦1⟧ ≅ X`. -/
 theorem shiftMate_app (ζ : 𝟭 C ⟶ shiftFunctor C (1 : ℤ)) (X : C) :
@@ -243,6 +258,13 @@ def twistedShiftSum (hF : bF.IsBilimit) (hG : bG.IsBilimit) (ζ : 𝟭 C ⟶ shi
     bF.pt ⊣ bG.pt :=
   twistedSum CategoryTheory.Adjunction.id (shiftAdjunction C 1 (-1) (by simp)) hF hG
     (ζ ≫ (Functor.rightUnitor _).inv)
+
+/-- `twistedShiftSum hF hG ζ` is the twisted sum of `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`. -/
+theorem twistedShiftSum_eq (hF : bF.IsBilimit) (hG : bG.IsBilimit)
+    (ζ : 𝟭 C ⟶ shiftFunctor C (1 : ℤ)) :
+    twistedShiftSum hF hG ζ = twistedSum CategoryTheory.Adjunction.id
+      (shiftAdjunction C 1 (-1) (by simp)) hF hG (ζ ≫ (Functor.rightUnitor _).inv) :=
+  rfl
 
 /-- **The components of the counit of the twisted sum of `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`** are
 `(1, -ζ, 0, 1)`, where `-ζ` stands for `X⟦-1⟧ ⟶ X⟦-1⟧⟦1⟧ ≅ X` and the last component is the

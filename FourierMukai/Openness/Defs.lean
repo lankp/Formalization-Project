@@ -67,6 +67,8 @@ def FMLocus (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
   {p | ∃ x : Representative S', x.Represents p ∧
     IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)}
 
+variable {f₁ f₂}
+
 end FourierMukai.Openness
 
 namespace FourierMukai.Openness

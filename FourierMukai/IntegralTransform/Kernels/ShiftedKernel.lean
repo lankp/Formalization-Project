@@ -6,7 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.ForMathlib.CategoryTheory.Shift.SignedShiftComparison
+public import FourierMukai.IntegralTransform.Characterizations
 public import FourierMukai.IntegralTransform.Kernels.DiagonalShift
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 public import FourierMukai.IntegralTransform.Kernels.KernelTriangle
 
 /-!
@@ -29,6 +31,7 @@ as triangulated functors.
 * `FourierMukai.IntegralTransform.commShift_diagShiftTrans`,
   `FourierMukai.IntegralTransform.isIso_diagShiftTrans_app`: the comparison for the diagonal
   commutes with the shifts and is invertible at the objects of `D_qc(Y)`.
+* `FourierMukai.IntegralTransform.diagShiftTrans_app`: its components are `diagShiftCounit`.
 
 ## References
 
@@ -117,6 +120,12 @@ theorem isIso_diagShiftTrans_app (hf : IsProperHom f) (n : ℤ) {E : D B S hS Y}
   exact @IsIso.comp_isIso _ _ _ _ _ _ _
     ((spanTransformShiftIso (pullback.fst f f) (pullback.snd f f) (diagKernel f) n).app E).isIso_hom
     (@IsIso.comp_isIso _ _ _ _ _ _ _ h₂ (inferInstanceAs (IsIso (𝟙 _))))
+
+/-- **The comparison `Φ_{RΔ_*𝒪⟦n⟧}(A) ⟶ A⟦n⟧` is `diagShiftCounit`.** -/
+theorem diagShiftTrans_app (n : ℤ) (A : D B S hS Y) :
+    (diagShiftTrans f n).app A = diagShiftCounit f n A := by
+  rw [diagShiftCounit_eq, ← diagTransLeft_app]
+  exact congr_arg (_ ≫ ·) (Category.comp_id _)
 
 end Diagonal
 

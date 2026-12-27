@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Mates.PullPush.Basic
 public import FourierMukai.PreferredEquivalence.Affine
 
 /-!
@@ -103,7 +104,7 @@ object of `D_{qc,T}(Y)` has cohomology sheaves with empty support (Stacks 04K5,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`). -/
 theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
     (h : IsEmpty (points B S hS Y.1)) : PEC Y := by
-  intro U j _ _ G _ _ tG _
+  refine pec_iff.2 fun U j _ _ ↦ stdInPreferredClass_iff.2 fun G _ _ tG _ ↦ ?_
   have hz : ∀ E : DqcZ Y (Set.range (pointsMap B S hS U.1 j.hom))ᶜ, IsZero E := fun E ↦ by
     refine IsZero.of_full_of_faithful_of_isZero (ιZ Y _) E ?_
     have hH : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor
@@ -113,7 +114,7 @@ theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
     have : E.obj.obj.IsLE 0 := (DerivedCategory.isLE_iff _ _).2 fun i _ ↦ hH i
     have : E.obj.obj.IsGE 1 := (DerivedCategory.isGE_iff _ _).2 fun i _ ↦ hH i
     exact DerivedCategory.TStructure.t.isZero E.obj.obj 0 1
-  exact ⟨1, one_pos, fun E _ ↦ (tG.isLE_of_isZero (hz E) 0).le,
+  exact tStructureEquivalent_iff.2 ⟨1, one_pos, fun E _ ↦ (tG.isLE_of_isZero (hz E) 0).le,
     fun E _ ↦ ((WeakApproximability.standardTStructure Y _).isLE_of_isZero (hz E) 1).le⟩
 
 /-! ### Lemma A.9 -/
@@ -193,8 +194,9 @@ theorem detectsBelowUniformly_standardTStructure
   obtain ⟨tG, htG⟩ := exists_tStructure_le_zero_eq_coprod.{u} G
     ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb G).1 hGc)
   exact detectsBelowUniformly_of_tStructureEquivalent (standardTStructure X T) tG G htG
-    ((pec_of_qcqs X hXqc hXqs).stdInPreferredClass hXqs T hT hTc G hGc hGg tG
-      (ge_one_iff_of_le_zero_eq_coprod G tG htG))
+    (stdInPreferredClass_iff.1
+      ((pec_of_qcqs X hXqc hXqs).stdInPreferredClass hXqs T hT hTc) G hGc hGg tG
+      (ge_one_iff_genCoaisle_of_le_zero_eq_coprod G tG htG))
 
 end LemmaA9
 

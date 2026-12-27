@@ -98,7 +98,7 @@ theorem genAisle_of_isLE {A : ℤ} (hU : ∀ Y : C, genCoaisle G Y → t.IsGE Y 
 theorem isLE_of_genAisle {b : ℤ} [t.IsLE G b] {F : C} (hF : genAisle G F) : t.IsLE F b := by
   rw [t.isLE_iff_orthogonal b (b + 1) rfl]
   intro Y f _
-  refine hF Y (fun n hn g ↦ ?_) f
+  refine hF Y (genCoaisle_iff.2 fun n hn g ↦ ?_) f
   have : t.IsLE (G⟦n⟧) (b - n) := t.isLE_shift G b n (b - n) (by lia)
   have : t.IsLE (G⟦n⟧) b := t.isLE_of_le _ (b - n) b (by lia)
   exact t.zero g b (b + 1) (by lia)
@@ -108,6 +108,7 @@ with `G ∈ t^{≤ b}` and `genCoaisle G ⊆ t^{≥ A}`. -/
 theorem approximable_iff_minusC {A b : ℤ} [t.IsLE G b]
     (hU : ∀ Y : C, genCoaisle G Y → t.IsGE Y A) (P : ObjectProperty C) (E : C) :
     approximable G P E ↔ minusC t P E := by
+  rw [minusC_iff]
   constructor
   · intro h n _
     obtain ⟨D, F, f, g, k, hT, hD, hF⟩ := h (n + b)
@@ -135,8 +136,8 @@ omit [HasZeroObject C] [Pretriangulated C] [HasZeroObject D] [Pretriangulated D]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive] in
 /-- A fully faithful functor commuting with shifts preserves and reflects `genCoaisle`. -/
 theorem genCoaisle_map_iff (G Y : C) : genCoaisle (L.obj G) (L.obj Y) ↔ genCoaisle G Y :=
-  forall_congr' fun n ↦ imp_congr Iff.rfl
-    (forall_shift_hom_eq_zero_iff_of_fullyFaithful L G Y n).symm
+  genCoaisle_iff.trans <| (forall_congr' fun n ↦ imp_congr Iff.rfl
+    (forall_shift_hom_eq_zero_iff_of_fullyFaithful L G Y n).symm).trans genCoaisle_iff.symm
 
 omit [HasZeroObject C] [Pretriangulated C] [HasZeroObject D] [Pretriangulated D]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive] in

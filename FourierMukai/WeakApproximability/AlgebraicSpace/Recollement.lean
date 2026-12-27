@@ -605,6 +605,11 @@ def pushZ (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B S hS j
 def pullZ : DqcZ X W ⥤ DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W) :=
   liftZ (pull j) (qcohDerived_pull_ιZ_obj j W) (cohomologySupportedOn_pull_ιZ_obj j W)
 
+/-- `Lj^*` with supports is `Lj^*` restricted by `liftZ`. -/
+theorem pullZ_eq : pullZ j W =
+    liftZ (pull j) (qcohDerived_pull_ιZ_obj j W) (cohomologySupportedOn_pull_ιZ_obj j W) :=
+  rfl
+
 instance instCommShiftPushZ (hjqc : IsQuasiCompact B S hS j.hom)
     (hjqs : IsQuasiSeparated B S hS j.hom) (hW : IsClosed W) :
     (pushZ j W hjqc hjqs hW).CommShift ℤ :=

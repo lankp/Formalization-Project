@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.CompleteIntersection.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
+public import StacksFrontier.AlgebraicGeometry.Variety.Curve.RamificationAlgebraicClosure
 
 /-!
 # The local rings and residue fields of a scheme over a field, as algebras over the field
@@ -26,6 +27,8 @@ $\kappa(x)$ a $k$-algebra,
 
 * `AlgebraicGeometry.Scheme.stalkStructureMap_eq_comp`: the map $k \to \mathcal{O}_{X,x}$ is
   $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at $x$.
+* `AlgebraicGeometry.Scheme.finite_residueField_of_isClosed`: $\kappa(x)$ is finite over $k$ at a
+  closed point of a scheme locally of finite type.
 -/
 
 @[expose] public section
@@ -53,6 +56,14 @@ theorem stalkStructureMap_apply (c : k) :
     stalkStructureMap k f x c =
       (X.presheaf.germ ⊤ x trivial).hom (baseFieldToGlobalFunctions k f c) :=
   rfl
+
+/-- The residue field of a closed point of a scheme locally of finite type over a field $k$ is a
+finite extension of $k$ (AxiomMath's `residueField_finite_of_closed_point`, for the $k$-algebra
+structure `residueFieldAlgebraOfStalkStructureMap`). -/
+theorem finite_residueField_of_isClosed [LocallyOfFiniteType f] (hx : IsClosed {x}) :
+    letI := residueFieldAlgebraOfStalkStructureMap k f x
+    Module.Finite k (X.residueField x) :=
+  residueField_finite_of_closed_point k f x hx
 
 /-- For a point $x$ of a scheme over a field $k$, the residue field $\kappa(x)$ of the scheme
 at $x$ is the residue field of the local ring $\mathcal{O}_{X,x}$, as $k$-algebras, the local

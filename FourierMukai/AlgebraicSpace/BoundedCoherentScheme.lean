@@ -79,6 +79,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
 
 /-! ### The comparison functor -/
 
+/-- `ε^*` is AxiomMath's `representedDerivedAssociatedModule`. -/
+theorem schemeAssociated_eq :
+    schemeAssociated T = representedDerivedAssociatedModule B S hS T :=
+  rfl
+
 /-- The cohomology sheaves of `ε^*E` are the associated modules of those of `E`: AxiomMath's
 `CategoryTheory.Functor.mapDerivedCategoryHomologyIso` for the exact functor `ε^*`. -/
 def schemeAssociatedHomologyIso (n : ℤ) :

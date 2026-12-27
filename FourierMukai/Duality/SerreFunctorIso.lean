@@ -117,8 +117,10 @@ theorem perfSheafHom_obj (P Q : (Perf Y).FullSubcategory) :
 variable (f : Y ⟶ X) (hf : IsQcqsHom f) (hY : IsNoetherianSpace Y)
   (hX : IsNoetherianSpace X) (hfp : IsProperHom f)
 
-/-- The relative dualizing complex `f^× 𝒪_X` of a quasi-compact quasi-separated morphism. -/
-def upperTimesStructure : D B S hS Y :=
+/-- The relative dualizing complex `f^× 𝒪_X` of a quasi-compact quasi-separated morphism.  An
+abbreviation: it is the underlying object of `f^× 𝒪_X`, and the adjunction `Rf_* ⊣ f^×` applies to
+morphisms to it. -/
+abbrev upperTimesStructure : D B S hS Y :=
   ((upperTimes f hf).obj (IntegralTransform.structureQcObj X)).obj
 
 /-- `f^× 𝒪_X` has quasi-coherent cohomology. -/

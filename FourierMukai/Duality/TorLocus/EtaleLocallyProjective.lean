@@ -62,6 +62,17 @@ def IsEtaleLocallyProjective {X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z) : Prop
       IsPullback θX (j ≫ representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) g θ ∧
         Space.IsClosedImmersion B S hS j.hom
 
+/-- `g` is projective over an étale cover if and only if there are data as in the definition. -/
+theorem isEtaleLocallyProjective_iff {X Z : AlgebraicSpaces B S hS} {g : X ⟶ Z} :
+    IsEtaleLocallyProjective g ↔
+      ∃ (n : ℕ) (T : BigFppfOver B S hS) (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
+        (θ : representedSpace T ⟶ Z) (X₁ : AlgebraicSpaces B S hS) (θX : X₁ ⟶ X)
+        (j : X₁ ⟶ representedSpace (projectiveSpaceSite n T)),
+        Space.IsEtale B S hS θ.hom ∧ IsSurjective B S hS θ.hom ∧
+          IsPullback θX (j ≫ representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) g θ ∧
+            Space.IsClosedImmersion B S hS j.hom :=
+  .rfl
+
 /-- The base change of a closed subspace of `ℙⁿ_T` along a morphism `T' ⟶ T` of quasi-compact
 schemes of the site is a closed subspace of `ℙⁿ_{T'}`. -/
 theorem exists_isPullback_projectiveSpace {n : ℕ} {T T' : BigFppfOver B S hS}

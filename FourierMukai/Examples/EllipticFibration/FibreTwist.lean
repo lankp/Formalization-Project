@@ -324,7 +324,7 @@ theorem isIso_structureLiftDb_app
     (hiso : ∀ F : D B S hS C, Dqc C F → IsIso (lam.app F)) (A : (DbCoh C).FullSubcategory) :
     IsIso ((structureLiftDb π hpull hpush hG lam).app A) := by
   have : IsIso ((DbCoh C).ι.map ((structureLiftDb π hpull hpush hG lam).app A)) :=
-    hiso A.obj A.property.1.2
+    hiso A.obj A.property.dqc
   exact (DbCoh C).fullyFaithfulι.isIso_of_isIso_map _
 
 include hpull hpush hG in
@@ -351,9 +351,10 @@ theorem isEquivalence_resFunctor_diagCone
     [(Mates.resFunctor (transformOver π π (diagCone π)) hT).IsLeftAdjoint]
     [(Mates.resFunctor (transformOver π π (diagCone π)) hT).IsRightAdjoint] :
     (Mates.resFunctor (transformOver π π (diagCone π)) hT).IsEquivalence := by
+  rw [structureEval_eq] at hlam
   obtain ⟨θ₀, hθ₀, hθr⟩ := hs.exists_generator
   have hτ : ∀ A, DbCoh C A → IsIso ((diagTrans π).app A) := fun A hA ↦
-    isIso_diagTrans_app π hπ hA.1.2
+    isIso_diagTrans_app π hπ hA.dqc
   have := isIso_structureLiftDb_app π hpull hpush hG lam hiso
   exact isEquivalence_resFunctor_of_twist (DbCoh C) hG hT
     (transformOverMap π π (structureUnit (pullback.diagonal π)))
@@ -363,8 +364,8 @@ theorem isEquivalence_resFunctor_diagCone
         (structureObj (pullback π π)) 1).hom)
     (diagTrans π) hτ
     (fun A _ ↦ spanTransform_distinguished (pullback.fst π π) (pullback.snd π π)
-      (structureConeTriangle (pullback.diagonal π))
-      (structureConeTriangle_distinguished (pullback.diagonal π)) A)
+      _
+      (mk_structureUnit_distinguished (pullback.diagonal π)) A)
     (pullPushDbAdj π hpull hpush) (structureLiftDb π hpull hpush hG lam)
     (fun A ↦ by
       apply (DbCoh C).ι.map_injective

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.CategoricalPreliminaries.StacksBridges
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
 public import FourierMukai.Invariance.Smooth
@@ -63,8 +64,8 @@ theorem le_of_isEquivalenceOn_of_le {C D : Type*} [Category* C] [Category* D]
     {P P' : ObjectProperty C} {Q Q' : ObjectProperty D} [P'.IsClosedUnderIsomorphisms] {F : C ⥤ D}
     (hF : IsEquivalenceOn P Q F) (hF' : IsEquivalenceOn P' Q' F) (hP : P' ≤ P) (hQ : Q ≤ Q') :
     P ≤ P' := by
-  obtain ⟨h, _⟩ := hF
-  obtain ⟨h', _⟩ := hF'
+  obtain ⟨h, _⟩ := isEquivalenceOn_iff_exists.1 hF
+  obtain ⟨h', _⟩ := isEquivalenceOn_iff_exists.1 hF'
   intro X hX
   obtain ⟨X', ⟨e⟩⟩ := (inferInstance :
     (Q'.lift (P'.ι ⋙ F) fun X ↦ h' X.obj X.property).EssSurj).mem_essImage ⟨F.obj X, hQ _ (h X hX)⟩
@@ -111,8 +112,9 @@ theorem isCompactGeneratorQc_of_triangEnvelope_eq_perf
     (hG : (ObjectProperty.singleton G.obj).triangEnvelope = Perf X) : IsCompactGeneratorQc G := by
   obtain ⟨G', hG'⟩ := exists_isCompactGeneratorQc X hXqc hXqs
   have hP : Perf X G.obj := ObjectProperty.prop_of_triangEnvelope_singleton_eq hG
-  refine ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs G).2 hP, fun E hE h ↦
-    hG'.2 E hE fun n g ↦ ?_⟩
+  refine isCompactGeneratorQc_iff.2
+    ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs G).2 hP, fun E hE h ↦
+      hG'.isZero E hE fun n g ↦ ?_⟩
   have : (Perf X).IsTriangulated := perfectProperty_isTriangulated X
   exact eq_zero_of_triangEnvelope_singleton h
     (hG.ge _ ((Perf X).le_shift n _ (hG'.perf hXqc hXqs))) g
@@ -159,10 +161,10 @@ theorem perf_transformOver_boxObj_obj
     Perf Y₂ ((transformOver f₁ f₂ (boxObj f₁ f₂ G₁ G₂)).obj E) := by
   have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁
   have hEG : DbCoh Y₁ (tensorObj E G₁) :=
-    ⟨Perfectness.dbqc_of_iso (((tensorBraiding _).app G₁).app E)
-        ((Perfectness.hasFiniteFlatDimension_of_perf hY₁.1 hP₁).2 E hE.1),
-      RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hE.2
-        (Perfectness.perf_le_dbCoh hY₁.1 _ hP₁).2⟩
+    dbCoh_iff.2 ⟨Perfectness.dbqc_of_iso (((tensorBraiding _).app G₁).app E)
+        ((Perfectness.hasFiniteFlatDimension_of_perf hY₁.1 hP₁).dbqc_tensorObj hE.dbqc),
+      RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hE.isPseudoCoherent
+        (Perfectness.perf_le_dbCoh hY₁.1 _ hP₁).isPseudoCoherent⟩
   obtain ⟨e⟩ := nonempty_transformOver_boxObj_iso f₁ f₂ hf₁.2.1.2
     (IntegralTransform.isQuasiSeparated_of_isProper hf₁) hfl₁ hE.1.2
     (qcohDerived_of_isPerfect_derivedCategoryB Y₁ G₁ hP₁)
@@ -219,10 +221,11 @@ theorem isRegularSpace_of_perf
   have hW := BaseChange.isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂
     (BaseChange.isProperHom_snd hf₁)
   obtain ⟨hK₁, hK₂⟩ := isRelPerfOver_of_isEquivalenceOn f₁ f₂ hS' hY₁ hY₂
-    hf₁ hf₂ K (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.1.2 hK.2)
+    hf₁ hf₂ K (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.dqc hK.isPseudoCoherent)
     (.inr (.inr (.inl h)))
   have hT := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK hK₁
     hK₂ true
+  simp only [fFOrEquivOn_true] at hT
   have hp := (hT.out 2 3).1 h
   have h₂ : DbCoh Y₂ ≤ Perf Y₂ := le_of_isEquivalenceOn h
     (fun _ hE ↦ perf_transformOver_obj_of_perf hS' hreg hf₁ hfl₁ hf₂ hperf hE) le_rfl

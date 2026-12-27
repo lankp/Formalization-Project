@@ -214,6 +214,7 @@ theorem fibreTransformSg_comp_iff :
   have a := full_and_faithful_and_isEquivalence_dsgMap_iff_of_iso φ₁.symm φ₂
     (spanTransformIso _ _ _ _ _ _ φ₁ φ₂ ψ w₁ w₂ κ)
     h.1 h.2 hT'.1 hT'.2
+  simp only [fibreTransformSg_eq, transformSg_eq]
   exact ⟨a.1.symm, a.2.symm⟩
 
 end Iterated
@@ -261,7 +262,7 @@ private theorem fibreTransformSg_iso_comp {T U : AlgebraicSpaces B S hS} (e : U 
       pullback (pullback.snd f₁ t) (pullback.snd f₂ t) :=
     asIso (pullback.map _ _ _ _ (φ f₁).hom (φ f₂).hom e.hom (hφ f₁) (hφ f₂))
   have hψ : cubeMap f₁ f₂ (e.hom ≫ t) = ψ.hom ≫ cubeMap f₁ f₂ t := by
-    apply pullback.hom_ext <;> simp [cubeMap, ψ, φ]
+    apply pullback.hom_ext <;> simp [cubeMap_eq, ψ, φ]
   let κ : IntegralTransform.baseChangeKernel f₁ f₂ (e.hom ≫ t) K ≅
     (pull ψ.hom).obj (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
     eqToIso (congrArg (fun a ↦ (pull a).obj K) hψ) ≪≫
@@ -270,6 +271,7 @@ private theorem fibreTransformSg_iso_comp {T U : AlgebraicSpaces B S hS} (e : U 
     h₁ h₂
   have h' := dbCoh_le_and_perf_le_inverseImage_fibreTransform f₁ f₂ (e.hom ≫ t) hS' hU het hf₁ hfl₁
     hf₂ hfl₂ hK h₁ h₂
+  simp only [fibreTransformSg_eq, transformSg_eq]
   exact full_and_faithful_and_isEquivalence_dsgMap_of_iso (φ f₁).symm (φ f₂)
     (spanTransformIso _ _ _ _ _ _ (φ f₁) (φ f₂) ψ (pullback.lift_fst _ _ _).symm
       (pullback.lift_snd _ _ _).symm κ) h.1 h.2 h'.1 h'.2

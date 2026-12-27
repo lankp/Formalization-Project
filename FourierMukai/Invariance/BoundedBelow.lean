@@ -68,8 +68,8 @@ theorem dminusCoh_of_iso {X : AlgebraicSpaces B S hS}
   have e' := fun i : ℤ ↦
     (DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).mapIso e
   exact ⟨⟨b, fun i hi ↦ (hb i hi).of_iso (e' i).symm⟩, fun i ↦
-    ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso (e' i) (hc i).1,
-      Stacks.SheafOfModules.isCoherentOnSite_of_iso (e' i) (hc i).2⟩⟩
+    coh_iff.2 ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso (e' i) (coh_iff.1 (hc i)).1,
+      Stacks.SheafOfModules.isCoherentOnSite_of_iso (e' i) (coh_iff.1 (hc i)).2⟩⟩
 
 /-- `D^-_coh(X)` is stable under shifts: `H^i(E[n]) ≅ H^{n+i}(E)`, and coherence is invariant
 under isomorphism (`Stacks.SheafOfModules.isCoherentOnSite_of_iso`). -/
@@ -82,8 +82,9 @@ theorem dminusCoh_shift {X : AlgebraicSpaces B S hS}
     fun i ↦ ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).shiftIso
       n i (n + i) rfl).app E
   refine ⟨⟨b - n, fun i hi ↦ (hb (n + i) (by lia)).of_iso (e i)⟩, fun i ↦ ?_⟩
-  exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso (e i).symm (hc (n + i)).1,
-    Stacks.SheafOfModules.isCoherentOnSite_of_iso (e i).symm (hc (n + i)).2⟩
+  have h := coh_iff.1 (hc (n + i))
+  exact coh_iff.2 ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso (e i).symm h.1,
+    Stacks.SheafOfModules.isCoherentOnSite_of_iso (e i).symm h.2⟩
 
 section Noetherian
 
@@ -95,8 +96,8 @@ theorem dbCoh_iff_dminusCoh_and_isGE (hX : IsNoetherianSpace X) (E : D B S hS X)
     DbCoh X E ↔ DminusCoh X E ∧ ∃ a : ℤ, E.IsGE a := by
   constructor
   · intro hE
-    obtain ⟨⟨a, -, ha, -⟩, -⟩ := (Perfectness.dbqc_iff _).1 hE.1
-    exact ⟨BaseChange.dminusCoh_of_isPseudoCoherent hX hE.1.2 hE.2, a, ha⟩
+    obtain ⟨⟨a, -, ha, -⟩, -⟩ := (Perfectness.dbqc_iff _).1 hE.dbqc
+    exact ⟨BaseChange.dminusCoh_of_isPseudoCoherent hX hE.dqc hE.isPseudoCoherent, a, ha⟩
   · rintro ⟨hE, a, ha⟩
     obtain ⟨b, hb⟩ := hE.1
     exact ⟨(Perfectness.dbqc_iff _).2
@@ -115,15 +116,16 @@ theorem homBoundedBelow_dminusCoh_iff (hX : IsNoetherianSpace X)
     obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hX.1 hX.2.1
     let P' : (Dqc X).FullSubcategory := P
     have hPp : Perf X P'.obj := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hX.1 hX.2.1
-      P).1 hP.1
+      P).1 hP.isCompactObject
     have hPd : DbCoh X P'.obj := Perfectness.perf_le_dbCoh hX.1 _ hPp
-    obtain ⟨i, hi⟩ := h P' ((dbCoh_iff_dminusCoh_and_isGE hX _).1 hPd).1
+    obtain ⟨i, hi⟩ := homBoundedBelow_iff_forall.1 h P'
+      ((dbCoh_iff_dminusCoh_and_isGE hX _).1 hPd).1
     refine (FourierMukai.BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero X hX.1 hX.2.1 P hP
         ((Dqc X).ι.obj F) F.property).2
       ⟨max 0 i, le_max_left _ _, fun t ht ↦ ?_⟩
     exact (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι P' F t).1
       (hi t (le_trans (le_max_right _ _) ht))
-  · rintro ⟨a, ha⟩ G hG
+  · refine fun ⟨a, ha⟩ ↦ homBoundedBelow_iff_forall.2 fun G hG ↦ ?_
     obtain ⟨c, hc⟩ := hG.1
     have hGle : G.obj.IsLE c := (DerivedCategory.isLE_iff _ c).2 hc
     refine ⟨c - a + 1, fun t ht ↦ ?_⟩

@@ -103,7 +103,7 @@ theorem smallEtaleTensorHomEquiv_eq {Z : AlgebraicSpaces B S hS} {A P C : D B S 
 /-- The evaluation is the transpose of the identity. -/
 theorem transpose_id (K L : D B S hS X) : transpose (𝟙 (sheafHomObj K L)) = evalMap K L := by
   rw [transpose, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp,
-    evalMap]
+    evalMap_eq]
 
 /-- The transpose of `ρ_f(K, L)` is `μ⁻¹` followed by the pullback of the evaluation (AxiomMath's
 `smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`). -/
@@ -128,7 +128,7 @@ theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
     rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
     exact h1
   rw [← Category.assoc, h2, Category.assoc, ← Functor.map_comp]
-  congr 2
+  rw [transpose, homEquiv_symm_eq]
 
 /-- The comparison `μ` of Stacks 07A4 is compatible with the symmetry (AxiomMath's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`). -/
@@ -151,6 +151,7 @@ theorem pull_map_reflexMap_comp (f : Y ⟶ X) (E A : D B S hS X) :
   -- right-hand side: dinaturality of 08J8 in the internal-Hom variable
   rw [transpose, homEquiv_symm_comp_sheafHom_map, homEquiv_symm_reflexMap]
   rw [map_comp_braid_hom_assoc]
+  rw [← homEquiv_symm_eq]
   change _ = _ ≫ transpose (sheafHomPullbackMap f E A)
   rw [transpose_sheafHomPullbackMap, Functor.map_comp, ← Category.assoc, ← Category.assoc]
   congr 1

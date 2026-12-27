@@ -164,7 +164,8 @@ theorem isIso_qcHomPullbackMap_of_isOpenImmersion (hYqc : IsQuasiCompactSpace B 
     (isIso_qcHomPullbackMap_of_perf v adjZ adjY G E hGp)
   let r : Retract P (P ⊞ P⟦(1 : ℤ)⟧) := ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩
   exact (MorphismProperty.isomorphisms _).of_retract
-    (NatTrans.retractArrowApp (qcHomPullbackNatTrans adjZ adjY v E) r.op) h
+    (NatTrans.retractArrowApp (qcHomPullbackNatTrans adjZ adjY v E) r.op)
+    (by rw [MorphismProperty.isomorphisms.iff, qcHomPullbackNatTrans_app]; exact h)
 
 end Lift
 

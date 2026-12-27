@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.Domination
 public import FourierMukai.Duality.ProperRestriction
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBoundedBelow
@@ -83,6 +84,18 @@ def Compactification.ofProper {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   isProper_p := hf
   fac := Category.id_comp f
 
+@[simp] theorem Compactification.ofProper_space {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsProper B S hS f.hom) : (Compactification.ofProper f hf).space = Y :=
+  rfl
+
+@[simp] theorem Compactification.ofProper_j {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsProper B S hS f.hom) : (Compactification.ofProper f hf).j = 𝟙 Y :=
+  rfl
+
+@[simp] theorem Compactification.ofProper_p {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsProper B S hS f.hom) : (Compactification.ofProper f hf).p = f :=
+  rfl
+
 section Rho
 
 variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoData f g)
@@ -134,6 +147,16 @@ def rho : upperShriek D.comp hXN.1 hXN.2.1 ⟶
   rhoOfIso D hXN hYN (isQcqsHom_of_qcqs _ hF.1.1 hF.1.2.1 hF.2.2.2.1.2.1)
     (FourierMukai.Duality.upperTimesIsoPullQc D.i _ hF.2.2.2.2.2.2.1 hF.2.2.2.2.2.2.2)
 
+/-- `ρ(f,g)_E` is an isomorphism once `Lj₁^* Li^*` of the base change map of `(u', p', p₃, j₂)` at
+`p₂^× E` is one. -/
+theorem isIso_rho_app (hp₂ : IsQcqsHom D.c₂.p) (hp₃ : IsQcqsHom D.c₃.p)
+    (hj₂ : IsFlat B S hS D.c₂.j.hom) (E : (AlgebraicSpace.Dqc X).FullSubcategory)
+    (h : IsIso ((pullQc D.c₁.j).map ((pullQc D.i).map
+      ((upperTimesBaseChange (IsPullback.of_hasPullback D.c₃.p D.c₂.j) hp₃ hYN.1 hYN.2.1 hj₂).app
+        ((upperTimes D.c₂.p hp₂).obj E))))) :
+    IsIso ((rho D hXN hYN).app E) :=
+  isIso_rhoOfIso_app D hXN hYN _ _ hp₂ hp₃ hj₂ E h
+
 include hXN hYN in
 /-- **Lemma 2.21, case (4)** (`lem:neeman186`; [Nee23, Theorem 1.8.6]): `ρ(f,g)` is an
 isomorphism on `D^+_qc(X)`.  The only non-invertible constituent of `ρ` is `Lj₁^*Li^*` of the base
@@ -164,11 +187,7 @@ theorem isIso_rho_app_of_dplusQc (E : (AlgebraicSpace.Dqc X).FullSubcategory)
       hYN.2.1 hj₂f).app ((upperTimes D.c₂.p hp₂).obj E)) :=
     isIso_upperTimesBaseChange_app_of_isOpenImmersion (IsPullback.of_hasPullback _ _) hp₃
       D.c₃.isProper_p hF.2.2.1 hF.2.1 D.c₂.isOpenImmersion_j hj₂qc hYN.1 hYN.2.1 hj₂f _ hE'
-  simp only [rho, rhoOfIso]
-  refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
-    (IsIso.comp_isIso' ?_ (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)))
-  exact @Functor.map_isIso _ _ _ _ _ _ (pullQc D.i ⋙ pullQc D.c₁.j) _ hγ
+  exact isIso_rho_app D hXN hYN hp₂ hp₃ hj₂f E inferInstance
 
 end Rho
 

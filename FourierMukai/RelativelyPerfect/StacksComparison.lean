@@ -121,8 +121,10 @@ theorem isRelativelyPerfect_representedSpaceMap_iff {V U : BigFppfOver B S hS} (
   have htfae := relativePerfectness_tfae ((BigFppfOver.toScheme B S hS).map g) hF
   have hscheme := htfae.out 1 3
   have hF' := isQuasicoherentOnSite_homology_representedZariskiDerivedPullback_obj B S hS V F hF
-  refine Iff.trans ⟨fun h N hN ↦ ?_, fun h ↦ ⟨hF', fun A hA ↦ ?_⟩⟩ hscheme
-  · refine ⟨(isBounded_representedZariskiTensorPullback_iff g F N hF hN.2).2 (h.2 _ ⟨?_, ?_⟩).1,
+  refine Iff.trans ⟨fun h N hN ↦ ?_,
+    fun h ↦ isRelativelyPerfect_iff.2 ⟨hF', fun A hA ↦ ?_⟩⟩ hscheme
+  · refine ⟨(isBounded_representedZariskiTensorPullback_iff g F N hF hN.2).2
+      (h.dbqc_tensorObj_pull ⟨?_, ?_⟩).1,
       isQuasicoherent_homology_representedZariskiTensorPullback g F N hF hN.2⟩
     · exact (isBounded_representedZariskiDerivedPullback_obj_iff N hN.2).2 hN.1
     · exact isQuasicoherentOnSite_homology_representedZariskiDerivedPullback_obj B S hS U N hN.2
@@ -203,12 +205,13 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
   have hforall := htfae.out 1 2
   have hexists := htfae.out 1 3
   refine ⟨fun h ↦ isRelativelyPerfect_of_etaleLocallyRelativelyPerfect f hXqc
-    hXqs hYqc hq fun U V p q g w hU hV hp hps hq' hqs ↦ ?_, fun h ↦ ?_⟩
+    hXqs hYqc hq <| etaleLocallyRelativelyPerfect_iff.2
+      fun U V p q g w hU hV hp hps hq' hqs ↦ ?_, fun h ↦ ?_⟩
   · let d := chartDiagramOfEtaleSquare w hp hq'
     have : CompactSpace ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.1).obj d.U)) := hV.1
+      ((SmallEtale.toOver B S hS Y.1).obj d.U)) := hV.compactSpace
     have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj d.V)) := hU.2
+      ((SmallEtale.toOver B S hS X.1).obj d.V)) := hU.quasiSeparatedSpace
     have hd := (isRelativelyPerfect_pull_chartToSpace_iff hq d).2 (hforall.1 h d).2
     have hg : representedSpaceMap B S hS d.g = g :=
       ObjectProperty.hom_ext _ (yoneda.map_preimage g.hom)
@@ -218,11 +221,12 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
     let d := chartDiagramOfEtaleSquare w hp hq'
     have : CompactSpace ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS Y.1).obj d.U)) :=
-      (isQcqsScheme_of_isAffine hV).1
+      (isQcqsScheme_of_isAffine hV).compactSpace
     have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS X.1).obj d.V)) :=
-      (isQcqsScheme_of_isAffine hU).2
-    have hloc := (isRelativelyPerfect_iff_etaleLocally f hXqc hXqs
+      (isQcqsScheme_of_isAffine hU).quasiSeparatedSpace
+    have hloc := etaleLocallyRelativelyPerfect_iff.1 <|
+      (isRelativelyPerfect_iff_etaleLocally f hXqc hXqs
       (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
         hXqs hYqc f.hom)
       (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYqs
@@ -313,9 +317,9 @@ theorem isPerfectRelativeToCanonical_affineSpaceProj_structureDerived (n : ℕ)
   have hA := BigFppfOver.isAffine_affineSpace B S hS n T hT
   have hqs := isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal
   isPerfectRelativeToCanonical_structureDerived _
-    (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hT).1)
+    (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hT).compactSpace)
     (hqs T hT)
-    (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hA).1)
+    (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hA).compactSpace)
     (hqs _ hA) _ _
 
 end AffineSpace

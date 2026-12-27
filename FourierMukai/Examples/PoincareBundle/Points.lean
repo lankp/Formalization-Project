@@ -100,7 +100,7 @@ theorem range_pointsMap_pointSpaceHom :
   have key (x) : pointsMap B S hS _ (pointSpaceHom hS hk σ a).hom x = spacePoint hS hk σ a := by
     refine (pointsEquivScheme B S hS (overObject hS hk σ A)).injective ?_
     refine (pointsToScheme_pointsMap B S hS (pointSiteHom hS hk σ a) x).trans ?_
-    rw [spacePoint, Equiv.apply_symm_apply]
+    rw [spacePoint_eq, Equiv.apply_symm_apply]
     exact congrArg a.left (Subsingleton.elim (α := PrimeSpectrum k) _ _)
   refine Set.eq_singleton_iff_unique_mem.2 ⟨?_, ?_⟩
   · exact ⟨(pointsEquivScheme B S hS (AlgebraicSpace.fieldObject hS hk σ)).symm
@@ -117,6 +117,7 @@ theorem exists_spacePoint_eq [IsAlgClosed k] {p : Pts (schemeSpace (overObject h
     have := hp.preimage (continuous_pointsEquivScheme_symm (overObject hS hk σ A))
     exact (Set.ext fun x ↦ e.symm_apply_eq : e.symm ⁻¹' {p} = {e p}) ▸ this
   refine ⟨Over.homMk (pointOfClosedPoint A.hom (e p) hx) (pointOfClosedPoint_comp _ _ _), ?_⟩
+  rw [spacePoint_eq]
   exact (congrArg e.symm (pointOfClosedPoint_apply A.hom (e p) hx _)).trans (e.symm_apply_apply p)
 
 variable [IsSeparated A.hom]
@@ -137,12 +138,15 @@ theorem isClosedImmersion_pointSpaceHom :
 
 /-- The point of `|A|` of a rational point of a separated scheme is closed. -/
 theorem isClosedPt_spacePoint : IsClosedPt (spacePoint hS hk σ a) := by
+  rw [spacePoint_eq]
   have := isClosedImmersion_point_left a
   have hc : IsClosed ({IsLocalRing.closedPoint k} : Set (PrimeSpectrum k)) := isClosed_discrete _
   have h := isClosedMap_pointsEquivScheme_symm (overObject hS hk σ A) _
     (a.left.isClosedEmbedding.isClosedMap _ hc)
   have hi : (pointsEquivScheme B S hS (overObject hS hk σ A)).symm ''
-      (a.left '' {IsLocalRing.closedPoint k}) = {spacePoint hS hk σ a} :=
+      (a.left '' {IsLocalRing.closedPoint k}) =
+        {(pointsEquivScheme B S hS (overObject hS hk σ A)).symm
+          (a.left (IsLocalRing.closedPoint k))} :=
     (congrArg _ Set.image_singleton).trans Set.image_singleton
   exact hi.subst (motive := fun Z ↦ IsClosed Z) h
 
@@ -221,6 +225,7 @@ theorem perf_pointSheaf_and_supp_eq :
   have hap : IsProperHom (pointSpaceHom hS hk σ a) :=
     (Examples.Elliptic.isProper_yoneda_map_iff (pointSiteHom hS hk σ a)).2
       (have := isClosedImmersion_point_left a; inferInstanceAs (IsProper a.left))
+  rw [pointSheaf_eq]
   exact ⟨Perfectness.dbCoh_le_perf_of_isRegularSpace hN.1
       (isRegularSpace_of_isAbelianVariety hS hk σ A) _
       (BaseChange.dbCoh_push_of_isProper _ hN hap (dbCoh_structureObj _)),
@@ -264,6 +269,7 @@ theorem nonempty_transformOver_pointSheaf_iso [IsAlgClosed k] :
       (schemeSpaceMap_comp _ _).symm)
     ((sectionFibre_snd _ _ _ _).trans (schemeSpaceMap_id _).symm)
     (Stacks.Groupoids.poincareSheaf A) hP
+  rw [pointSheaf_eq, poincareKernel_eq]
   exact ⟨⟨e ≪≫ e'⟩, Stacks.Groupoids.isInvertible_pullbackOver _ _ hP⟩
 
 include hA in

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Duality.Basic
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.Perfect.MayerVietoris
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
@@ -151,9 +152,8 @@ theorem hom_eq_zero_of_supported {X : AlgebraicSpaces B S hS} (T W₀ : Set (poi
       (by rwa [edsComplementPoints, hrU])
   have h0 : IsZero ((smallEtaleDerivedModulePullback B S hS v).obj A) :=
     AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint v T _ hA (by
-      change Disjoint (Set.range (pointsMap B S hS _ (openSubspaceOfPoints B S hS X.1 Tᶜ).ι)) T
-      rw [hrV]
-      exact disjoint_compl_left)
+      rw [edsEtaleHom_hom]
+      exact disjoint_compl_left.mono_left hrV.le)
   have h0' : IsZero ((etaleModulePullback.{u, u} B S hS v
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.obj A) :=
     h0.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS v _).app _).symm
@@ -238,32 +238,53 @@ theorem bijective_comp_unit (hj : IsOpenImmersion B S hS j.hom)
       (hom_push_eq_zero j hj hcl M hC (ψ ≫ g))
     exact ⟨φ, hφ.symm⟩
 
+/-- The bijection `Hom(Rj_*M, E) ≃ Hom(Rj_*M, Rj_*Lj^*E)`, composition with the unit
+`E ⟶ Rj_*Lj^*E`, for `j` an open immersion with closed image (`bijective_comp_unit`). -/
+def compUnitEquiv (hj : IsOpenImmersion B S hS j.hom)
+    (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) (M : D B S hS U) (E : D B S hS X) :
+    ((push j).obj M ⟶ E) ≃ ((push j).obj M ⟶ (push j).obj ((pull j).obj E)) :=
+  Equiv.ofBijective _ (bijective_comp_unit j hj hcl M E)
+
+theorem compUnitEquiv_apply (hj : IsOpenImmersion B S hS j.hom)
+    (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) {M : D B S hS U} {E : D B S hS X}
+    (φ : (push j).obj M ⟶ E) :
+    compUnitEquiv j hj hcl M E φ = φ ≫ (pullPushAdj j).unit.app E :=
+  rfl
+
+@[simp]
+theorem compUnitEquiv_symm_apply_comp (hj : IsOpenImmersion B S hS j.hom)
+    (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) {M : D B S hS U} {E : D B S hS X}
+    (ψ : (push j).obj M ⟶ (push j).obj ((pull j).obj E)) :
+    (compUnitEquiv j hj hcl M E).symm ψ ≫ (pullPushAdj j).unit.app E = ψ := by
+  rw [← compUnitEquiv_apply j hj hcl, Equiv.apply_symm_apply]
+
 /-- **`Rj_* ⊣ Lj^*` on `D(𝒪)`** for `j : U ⟶ X` an open immersion with closed image: the
 bijection `Hom(Rj_*M, E) ≃ Hom(Rj_*M, Rj_*Lj^*E) ≃ Hom(M, Lj^*E)` (`bijective_comp_unit`, then
 full faithfulness of `Rj_*`). -/
 def pushPullAdj (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) : push j ⊣ pull j :=
   let hff := pushFullyFaithful j hj
-  let e := fun M E ↦ Equiv.ofBijective _
-    (bijective_comp_unit j hj hcl M E)
-  have he : ∀ M E (x : (push j).obj M ⟶ (push j).obj ((pull j).obj E)),
-      (e M E).symm x ≫ (pullPushAdj j).unit.app E = x := fun M E x ↦
-    Equiv.ofBijective_apply_symm_apply _ _ x
   Adjunction.mkOfHomEquiv
-    { homEquiv := fun M E ↦ (e M E).trans hff.homEquiv.symm
+    { homEquiv := fun M E ↦ (compUnitEquiv j hj hcl M E).trans hff.homEquiv.symm
       homEquiv_naturality_left_symm := fun {M' M E} f g ↦ by
-        apply (e M' E).injective
-        simp only [Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
-        change hff.homEquiv (f ≫ g) = ((push j).map f ≫ (e M E).symm (hff.homEquiv g)) ≫ _
-        rw [Category.assoc, he]
-        exact (push j).map_comp f g
+        apply (compUnitEquiv j hj hcl M' E).injective
+        simp only [Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
+          compUnitEquiv_apply, Category.assoc, compUnitEquiv_symm_apply_comp,
+          Functor.FullyFaithful.homEquiv_apply, Functor.map_comp]
       homEquiv_naturality_right := fun {M E E'} f g ↦ by
         apply hff.homEquiv.injective
-        simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
-        change (f ≫ g) ≫ (pullPushAdj j).unit.app E' =
-          (push j).map (hff.preimage (f ≫ (pullPushAdj j).unit.app E) ≫ (pull j).map g)
-        rw [Functor.map_comp, hff.map_preimage, Category.assoc, Category.assoc,
+        simp only [Equiv.trans_apply, compUnitEquiv_apply,
+          Functor.FullyFaithful.homEquiv_apply, Functor.FullyFaithful.homEquiv_symm_apply,
+          Functor.map_comp, Functor.FullyFaithful.map_preimage, Category.assoc,
           Adjunction.unit_naturality] }
+
+/-- The bijection `Hom(Rj_*M, E) ≃ Hom(M, Lj^*E)` of the adjunction `Rj_* ⊣ Lj^*` is composition
+with the unit `E ⟶ Rj_*Lj^*E`, followed by the inverse of `Rj_*` on morphisms. -/
+theorem pushPullAdj_homEquiv (hj : IsOpenImmersion B S hS j.hom)
+    (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) (M : D B S hS U) (E : D B S hS X) :
+    (pushPullAdj j hj hcl).homEquiv M E =
+      (compUnitEquiv j hj hcl M E).trans (pushFullyFaithful j hj).homEquiv.symm := by
+  rw [pushPullAdj, Adjunction.mkOfHomEquiv_homEquiv]
 
 /-- **`Rj_* ⊣ Lj^*` on `D_qc`** for an open immersion with closed image: the restriction of
 `pushPullAdj` to the full subcategories `D_qc` (Mathlib's `Adjunction.restrictFullyFaithful`). -/
@@ -275,6 +296,17 @@ def pushQcPullQcAdj (hj : IsOpenImmersion B S hS j.hom)
     (Dqc U).fullyFaithfulι (Dqc X).fullyFaithfulι
     (ObjectProperty.liftCompιIso _ _ _).symm (ObjectProperty.liftCompιIso _ _ _).symm
 
+/-- The counit of `Rj_* ⊣ Lj^*` on `D_qc` is that on `D(𝒪)`. -/
+theorem pushQcPullQcAdj_counit_app_hom (hj : IsOpenImmersion B S hS j.hom)
+    (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom)))
+    (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B S hS j.hom)
+    (G : (Dqc X).FullSubcategory) :
+    ((pushQcPullQcAdj j hj hcl hjqc hjqs).counit.app G).hom =
+      (pushPullAdj j hj hcl).counit.app G.obj :=
+  ((pushPullAdj j hj hcl).map_restrictFullyFaithful_counit_app (Dqc U).fullyFaithfulι
+    (Dqc X).fullyFaithfulι _ _ G).trans ((Category.id_comp _).trans
+      ((congrArg (· ≫ _) ((push j).map_id _)).trans (Category.id_comp _)))
+
 /-- **`j^× ≅ Lj^*` on `D_qc`** for an open immersion `j` with closed image (uniqueness of right
 adjoints of `Rj_*`). -/
 def upperTimesIsoPullQc (hjq : IsQcqsHom j) (hj : IsOpenImmersion B S hS j.hom)
@@ -282,6 +314,15 @@ def upperTimesIsoPullQc (hjq : IsQcqsHom j) (hj : IsOpenImmersion B S hS j.hom)
     upperTimes j hjq ≅ pullQc j :=
   (upperTimesAdj j hjq).rightAdjointUniq
     (pushQcPullQcAdj j hj hcl hjq.qc hjq.qs)
+
+/-- The isomorphism `j^× ≅ Lj^*` carries the counit of `Rj_* ⊣ Lj^*` to that of `Rj_* ⊣ j^×`. -/
+theorem map_upperTimesIsoPullQc_hom_app_comp_counit (hjq : IsQcqsHom j)
+    (hj : IsOpenImmersion B S hS j.hom) (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom)))
+    (G : (Dqc X).FullSubcategory) :
+    (pushQc j hjq.qc hjq.qs).map ((upperTimesIsoPullQc j hjq hj hcl).hom.app G) ≫
+        (pushQcPullQcAdj j hj hcl hjq.qc hjq.qs).counit.app G =
+      (upperTimesAdj j hjq).counit.app G :=
+  Adjunction.rightAdjointUniq_hom_app_counit _ _ G
 
 end OpenClosed
 

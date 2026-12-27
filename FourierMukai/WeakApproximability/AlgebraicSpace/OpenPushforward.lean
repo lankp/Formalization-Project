@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 public import FourierMukai.Tags.Attribute
@@ -276,6 +277,7 @@ theorem push_dqcSupported
     (V : Set (points B S hS U.1)) (hV : IsOpen V) {E : D B S hS U}
     (hE : DqcSupported U Vᶜ E) :
     DqcSupported X (pointsMap B S hS U.1 j.hom '' V)ᶜ ((push j).obj E) := by
+  rw [dqcSupported_iff] at hE ⊢
   have hjqs := isQuasiSeparated_of_isOpenImmersion j hj
   refine ⟨AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc hjqs E
     hE.1, ?_⟩
@@ -400,7 +402,7 @@ theorem push_of_isOpenImmersion_supported
   obtain ⟨-, hcop, ⟨r, hr, hb⟩, hsupp⟩ :=
     push_of_isOpenImmersion j
       hj hjqc hX
-  exact ⟨hsupp V hV, fun E hE ↦ hcop E fun i ↦ (hE i).1,
-    ⟨r, hr, fun E hE h0 ↦ ⟨hsupp V hV E hE, hb E hE.1 h0⟩⟩⟩
+  exact ⟨hsupp V hV, fun E hE ↦ hcop E fun i ↦ (dqcSupported_iff.1 (hE i)).1,
+    ⟨r, hr, fun E hE h0 ↦ ⟨hsupp V hV E hE, hb E (dqcSupported_iff.1 hE).1 h0⟩⟩⟩
 
 end FourierMukai.WeakApproximability

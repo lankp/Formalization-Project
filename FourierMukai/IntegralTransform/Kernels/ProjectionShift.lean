@@ -55,6 +55,10 @@ def pullTensorFlipIso (L : D B S hS Y) :
     (tensor Y).flip.obj L ⋙ pull f ≅ pull f ⋙ (tensor X).flip.obj ((pull f).obj L) :=
   Functor.flipObjIsoOfUncurryIso (smallEtaleDerivedPullbackTensorIso f) L
 
+theorem pullTensorFlipIso_hom_app (L A : D B S hS Y) :
+    (pullTensorFlipIso f L).hom.app A = (smallEtaleDerivedPullbackTensorIso f).hom.app (A, L) :=
+  rfl
+
 /-- **`Lf^*(A ⊗^𝐋 L) ≅ Lf^*A ⊗^𝐋 Lf^*L` commutes with the shifts in `A`.** This is AxiomMath's
 `Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorFlipObjIso_commShift` on the small
 étale ringed topos. -/

@@ -134,6 +134,8 @@ def equivalenceLocus (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
   {p | ∃ s : EtaleGerm S' p, IsEquivalenceOnDsg (IntegralTransform.fibreTransform f₁ f₂ s.localHom
     K)}
 
+variable {f₁ f₂}
+
 end Loci
 
 end FourierMukai.SingularityCategory

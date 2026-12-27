@@ -49,18 +49,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (hS) in
 /-- A proper scheme `Y` over `k`, as an object of the site over `S`; the site contains `Y` because
-it contains `Spec k`. -/
-def overFieldObject : BigFppfOver B S hS :=
+it contains `Spec k`.  An abbreviation, so that its scheme is this scheme. -/
+abbrev overFieldObject : BigFppfOver B S hS :=
   Over.mk (⟨f ≫ σ⟩ : B.obj (Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact f hk) ⟶ B.obj hS)
 
 variable (hS) in
-/-- The structure morphism `Y ⟶ Spec k`, as a morphism of the site over `S`. -/
-def overFieldSiteHom : overFieldObject hS hk σ f ⟶ AlgebraicSpace.fieldObject hS hk σ :=
+/-- The structure morphism `Y ⟶ Spec k`, as a morphism of the site over `S`.  An abbreviation, so
+that it is this morphism of schemes. -/
+abbrev overFieldSiteHom : overFieldObject hS hk σ f ⟶ AlgebraicSpace.fieldObject hS hk σ :=
   Over.homMk ⟨f⟩ rfl
 
 variable (hS) in
-/-- The structure morphism `Y ⟶ Spec k`, as a morphism of algebraic spaces. -/
-def overFieldHom :
+/-- The structure morphism `Y ⟶ Spec k`, as a morphism of algebraic spaces.  An abbreviation, so
+that it is given by a morphism of the site. -/
+abbrev overFieldHom :
     Space.yonedaSpace B S hS (overFieldObject hS hk σ f) ⟶ AlgebraicSpace.fieldSpace hS hk σ :=
   ObjectProperty.homMk (yoneda.map (overFieldSiteHom hS hk σ f))
 

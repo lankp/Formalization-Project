@@ -106,8 +106,8 @@ theorem isFiniteSumOf_unit_of_coh {X : AlgebraicSpaces B S hS} (x : Representati
     Examples.Elliptic.DerivedSplitting.IsFiniteSumOf (SheafOfModules.unit _) M := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
     isAffine_toScheme_obj_siteObject B S hS x
-  have : SheafOfModules.IsCoherentOnSite M := hM.2
+  have : SheafOfModules.IsCoherentOnSite M := (coh_iff.1 hM).2
   exact isFiniteSumOf_unit_of_isField B S hS (x.siteObject B S hS X.1)
-    (AlgebraicGeometry.isField_sections_of_isoSpecField x.carrier (Iso.refl _)) M hM.1
+    (AlgebraicGeometry.isField_sections_of_isoSpecField x.carrier (Iso.refl _)) M (coh_iff.1 hM).1
 
 end FourierMukai.Examples.Elliptic

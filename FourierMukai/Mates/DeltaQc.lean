@@ -106,13 +106,13 @@ theorem pullComp : NatTrans.CommShift (R.pullComp f g).hom ℤ := by
   have : NatTrans.CommShift ((pullPseudofunctor B S hS).pullComp f.hom g.hom).hom ℤ :=
     delta_pullComp f.hom g.hom
   exact commShift_res_to_comp (R.prop X.obj) (R.prop Y.obj) (R.prop Z.obj) _ _ _
-    ((pullPseudofunctor B S hS).pullComp f.hom g.hom).hom _ fun _ ↦ rfl
+    ((pullPseudofunctor B S hS).pullComp f.hom g.hom).hom _ fun _ ↦ R.pullComp_hom_app_hom f g _
 
 /-- The restriction of `L(𝟙)^* ≅ 𝟭` commutes with the shifts. -/
 theorem pullId (X : W.FullSubcategory) : NatTrans.CommShift (R.pullId X).hom ℤ := by
   have : NatTrans.CommShift ((pullPseudofunctor B S hS).pullId X.obj).hom ℤ := delta_pullId X.obj
   exact commShift_res_to_id (R.prop X.obj) _ ((pullPseudofunctor B S hS).pullId X.obj).hom _
-    fun _ ↦ rfl
+    fun _ ↦ R.pullId_hom_app_hom X _
 
 /-- The restricted adjunction `Lf^* ⊣ Rf_*` is compatible with the shifts. -/
 theorem adj : (R.adj f).CommShift ℤ := by
@@ -121,7 +121,7 @@ theorem adj : (R.adj f).CommShift ℤ := by
     Adjunction.CommShift.commShift_unit
   exact Adjunction.CommShift.mk' _ _
     (commShift_res_unit (R.prop Y.obj) (R.prop X.obj) _ _
-      ((pullPseudofunctor B S hS).adj f.hom).unit _ fun _ ↦ rfl)
+      ((pullPseudofunctor B S hS).adj f.hom).unit _ fun _ ↦ R.adj_unit_app_hom f _)
 
 /-- The restriction of `c_{f,g}` (the conjugate of the restriction of `d_{f,g}`) commutes with
 the shifts. -/
@@ -132,6 +132,7 @@ theorem pushComp :
   have := adj R g
   have := adj R (f ≫ g)
   have := pullComp R f g
+  rw [CategoricalPreliminaries.PullPseudofunctor.pushComp_hom]
   exact commShift_conjugateEquiv (R.adj (f ≫ g)) ((R.adj g).comp (R.adj f)) (R.pullComp f g).inv
 
 /-- The restriction of `R(𝟙)_* ≅ 𝟭` commutes with the shifts. -/
@@ -140,6 +141,7 @@ theorem pushId (X : W.FullSubcategory) :
       R.push (𝟙 X) ⟶ 𝟭 (R.prop X.obj).FullSubcategory) ℤ := by
   have := adj R (𝟙 X)
   have := pullId R X
+  rw [CategoricalPreliminaries.PullPseudofunctor.pushId_hom]
   exact commShift_conjugateEquiv (R.adj (𝟙 X)) Adjunction.id (R.pullId X).inv
 
 end DeltaRes
@@ -169,8 +171,9 @@ end DeltaRes
 restriction data `dqcRestriction`. -/
 theorem dqcRestriction_isTriangulated
     (X : AlgebraicSpaces B S hS) :
-    (dqcRestriction.prop X).IsTriangulated :=
-  Dqc_isTriangulated X
+    (dqcRestriction.prop X).IsTriangulated := by
+  rw [dqcRestriction_prop]
+  exact Dqc_isTriangulated X
 
 section Dqc
 

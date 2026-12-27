@@ -92,6 +92,13 @@ def betaStructure :
   (upperTimesBeta sq hθ).app (structureQcObj X.obj) ≫
     (upperTimes f').map (pullStructureQcIso g.hom).hom
 
+/-- `betaStructure` is `β_{f,g}(𝒪_S)` followed by `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`. -/
+theorem betaStructure_eq :
+    betaStructure sq hθ =
+      (upperTimesBeta sq hθ).app (structureQcObj X.obj) ≫
+        (upperTimes f').map (pullStructureQcIso g.hom).hom :=
+  rfl
+
 /-- **The morphism `θ_E` of Lemma 9.2** (`lem:base_change_relative_dualizing_complex`,
 `eq:base_change_relative_dual`): `L(g')^* 𝐑𝓗om(E, f^×𝒪_S) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{S'})`, the
 pullback–Hom morphism of GL26 Lemma 2.16 (`qcHomPullbackMap`, Stacks 08JF) followed by
@@ -104,5 +111,12 @@ def relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory) :
   qcHomPullbackMap g'.hom adjY adjY' E
       ((upperTimes f).obj (structureQcObj X.obj)) ≫
     (qcHom adjY' ((pullQc g'.hom).obj E)).map (betaStructure sq hθ)
+
+/-- `θ_E` is the pullback–Hom morphism followed by `𝐑𝓗om(L(g')^*E, -)` of `betaStructure`. -/
+theorem relativeDualBaseChange_eq (E : (Dqc Y.obj).FullSubcategory) :
+    relativeDualBaseChange sq hθ adjY adjY' E =
+      qcHomPullbackMap g'.hom adjY adjY' E ((upperTimes f).obj (structureQcObj X.obj)) ≫
+        (qcHom adjY' ((pullQc g'.hom).obj E)).map (betaStructure sq hθ) :=
+  rfl
 
 end FourierMukai.BaseChange

@@ -114,8 +114,9 @@ abbrev DminusCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   DerivedCategoryB.derivedCategoryBMinus (coh X)
 
 /-- **Pseudo-coherence** (Stacks 08FT) of an object of `D(𝒪_X)`, AxiomMath's
-`RingedSite.IsPseudoCoherent` on the small étale ringed site. -/
-def IsPseudoCoherent (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
+`RingedSite.IsPseudoCoherent` on the small étale ringed site.  An abbreviation: it writes
+AxiomMath's property for the space `X` instead of its ringed site. -/
+abbrev IsPseudoCoherent (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   fun E ↦ (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E
 
 /-- **`D^b_coh(X)`** (GL26 §2.2): the bounded pseudo-coherent objects of `D_qc(X)`.  For Noetherian
@@ -137,6 +138,7 @@ def supp (X : AlgebraicSpaces B S hS) (E : D B S hS X) : Set (points B S hS X.1)
     ((SheafOfModules.toSheaf
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E))
+
 
 /-- **`D_{qc,T}(X)`** (GL26 §2.2, `sec:prelim_stacks_perfects`): objects of `D_qc(X)`
 supported on `T ⊆ |X|`.  The property is defined for every `T`; in GL26 `T` is closed with
@@ -188,13 +190,13 @@ namespace FourierMukai.AlgebraicSpace
 
 universe u
 
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`D^b_{coh,Z}(X)`** (GL26 §2.2): the objects of `D^b_coh(X)` supported on `Z ⊆ |X|`. -/
 def DbCohSupported (X : AlgebraicSpaces B S hS) (Z : Set (Pts X)) :
     ObjectProperty (D B S hS X) :=
   fun E ↦ DbCoh X E ∧ supp X E ⊆ Z
+
 
 end FourierMukai.AlgebraicSpace
 

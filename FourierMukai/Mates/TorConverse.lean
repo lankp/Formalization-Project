@@ -112,6 +112,13 @@ def ThetaIsoAtStructure {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p'
   IsIso ((dqcPullPushData.theta (commSq_of_isPullback sq)).app
     (structureQc X))
 
+/-- The condition `ThetaIsoAtStructure sq` says that `θ_□` is invertible at `𝒪_X`. -/
+theorem thetaIsoAtStructure_iff {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
+    {q' : X' ⟶ X} {sq : IsPullback q'.hom p'.hom p.hom q.hom} :
+    ThetaIsoAtStructure sq ↔
+      IsIso ((dqcPullPushData.theta (commSq_of_isPullback sq)).app (structureQc X)) :=
+  Iff.rfl
+
 /-- If `θ_□` is invertible, it is invertible at `𝒪_X`. -/
 theorem thetaIsoAtStructure_of_isIso {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z}
     {p' : X' ⟶ Z'} {q' : X' ⟶ X} (sq : IsPullback q'.hom p'.hom p.hom q.hom)

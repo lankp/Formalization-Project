@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.Induced
 public import FourierMukai.Invariance.RelativelyPerfectFree
 public import FourierMukai.Invariance.SerreFunctorTransfer
@@ -53,6 +54,32 @@ open FourierMukai.Duality
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+
+section PerfTransform
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z)
+  {K : D B S hS (pullback f₁ f₂)} (hperf : ∀ P, Perf Y₁ P → Perf Y₂ ((transformOver f₁ f₂ K).obj P))
+
+/-- `Φ_K` on perfect objects is the restriction of `Φ_K`. -/
+theorem perfTransform_eq : perfTransform f₁ f₂ hperf =
+    (Perf Y₂).lift ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K) fun P ↦ hperf P.obj P.property :=
+  rfl
+
+/-- `Φ_K` on perfect objects, followed by the inclusion of `Perf(Y₂)` in `D(𝒪_{Y₂})`. -/
+def perfTransformCompιIso :
+    perfTransform f₁ f₂ hperf ⋙ (Perf Y₂).ι ≅ (Perf Y₁).ι ⋙ transformOver f₁ f₂ K :=
+  (Perf Y₂).liftCompιIso _ _
+
+/-- The functor `perfTransform` is an equivalence if and only if `Φ_K` restricts to an equivalence
+on perfect objects. -/
+theorem isEquivalence_perfTransform_iff : (perfTransform f₁ f₂ hperf).IsEquivalence ↔
+    IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K) := by
+  rw [perfTransform_eq]
+  exact ⟨fun h ↦ isEquivalenceOn_iff_exists.2 ⟨hperf, h⟩,
+    fun h ↦ (isEquivalenceOn_iff_exists.1 h).choose_spec⟩
+
+end PerfTransform
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -110,14 +137,14 @@ def pushSheafHomTransformIso :
       ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K).op ⋙ pushSheafHom f₂ ⋙
         (Functor.whiskeringLeft _ _ _).obj ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K) :=
   have hE := (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2
-  pushSheafHomIso f₁ f₂ hK.1.2 (IntegralTransform.isQuasiCompact_of_isProper
+  pushSheafHomIso f₁ f₂ hK.dqc (IntegralTransform.isQuasiCompact_of_isProper
     (BaseChange.isProperHom_snd hf₁))
     (IntegralTransform.isQuasiSeparated_of_isProper (BaseChange.isProperHom_snd hf₁))
       hE.1.fullyFaithfulOn
     (IntegralTransform.isQuasiCompact_of_isProper hf₁)
       (IntegralTransform.isQuasiSeparated_of_isProper hf₁)
     (IntegralTransform.isQuasiCompact_of_isProper hf₂)
-      (IntegralTransform.isQuasiSeparated_of_isProper hf₂) hE.2.1
+      (IntegralTransform.isQuasiSeparated_of_isProper hf₂) hE.2.prop_obj
 
 /-- **Lemma 4.5 (2)** (`lem:Gorenstein_alt_proof1`).  In the situation of
 `pushSheafHomTransformIso`, there is an isomorphism
@@ -136,14 +163,14 @@ def dualPushSheafHomTransformIso :
       ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K).op ⋙ dualPushSheafHom f₂ ⋙
         (Functor.whiskeringLeft _ _ _).obj ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K) :=
   have hE := (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2
-  dualPushSheafHomIso f₁ f₂ hK.1.2
+  dualPushSheafHomIso f₁ f₂ hK.dqc
     (IntegralTransform.isQuasiCompact_of_isProper (BaseChange.isProperHom_snd hf₁))
     (IntegralTransform.isQuasiSeparated_of_isProper (BaseChange.isProperHom_snd hf₁))
       hE.1.fullyFaithfulOn
     (IntegralTransform.isQuasiCompact_of_isProper hf₁)
       (IntegralTransform.isQuasiSeparated_of_isProper hf₁)
     (IntegralTransform.isQuasiCompact_of_isProper hf₂)
-      (IntegralTransform.isQuasiSeparated_of_isProper hf₂) hE.2.1
+      (IntegralTransform.isQuasiSeparated_of_isProper hf₂) hE.2.prop_obj
 
 section RightAdjoint
 
@@ -161,11 +188,11 @@ def rightAdjointDqcTransform :
   (Dqc Y₁).lift ((Dqc Y₂).ι ⋙ spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
       (BaseChange.rightAdjointKernel f₁ f₂
         (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
-        ⟨K, hK.1.2⟩).obj) fun E ↦
+        ⟨K, hK.dqc⟩).obj) fun E ↦
     Openness.AreFourierMukaiPartners.dqc_spanTransform_snd_fst hf₂
       (BaseChange.rightAdjointKernel f₁ f₂
         (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
-        ⟨K, hK.1.2⟩).property E.obj E.property
+        ⟨K, hK.dqc⟩).property E.obj E.property
 
 include hS' hf₁ h in
 /-- `Φ_{𝐑𝓗om(K, p₂^! 𝒪_{Y₂})} ∘ Φ_K ≅ 𝟭` on `D_qc(Y₁)`: the two transforms are adjoint
@@ -173,10 +200,12 @@ include hS' hf₁ h in
 theorem nonempty_dqcTransform_comp_rightAdjoint_iso
     (hΦ : ∀ E, Dqc Y₁ E → Dqc Y₂ ((transformOver f₁ f₂ K).obj E)) :
     Nonempty (dqcTransform hΦ ⋙ rightAdjointDqcTransform hS' hf₁ hf₂ hK adjZ ≅ 𝟭 _) := by
-  obtain ⟨hr, ⟨_, hF⟩, -⟩ := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h
+  obtain ⟨hr, hq, -⟩ := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h
+  obtain ⟨_, hF⟩ := isEquivalenceOn_iff_exists.1 hq
   have : (dqcTransform hΦ).IsEquivalence := hF
   obtain ⟨adj⟩ := (BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂
-    ⟨K, hK.1.2⟩ hK.2 hr.2 (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ).1 (dqcTransform hΦ)
+    ⟨K, hK.dqc⟩ hK.isPseudoCoherent hr.2
+    (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ).1 (dqcTransform hΦ)
     (rightAdjointDqcTransform hS' hf₁ hf₂ hK adjZ)
     ((Dqc Y₂).liftCompιIso _ _) ((Dqc Y₁).liftCompιIso _ _)
   exact ⟨(asIso adj.unit).symm⟩
@@ -188,16 +217,18 @@ theorem perf_rightAdjointDqcTransform (P : D B S hS Y₂) (hP : Perf Y₂ P) :
     Perf Y₁ ((spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
       (BaseChange.rightAdjointKernel f₁ f₂
         (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
-        ⟨K, hK.1.2⟩).obj).obj P) := by
-  obtain ⟨-, ⟨hΦ, -⟩, hpf, hF⟩ := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h
-  obtain ⟨e⟩ := nonempty_dqcTransform_comp_rightAdjoint_iso hS' hf₁ hf₂ hK h adjZ hΦ
-  have : (perfTransform f₁ f₂ hpf).IsEquivalence := hF
+        ⟨K, hK.dqc⟩).obj).obj P) := by
+  obtain ⟨-, hq, hP₂⟩ := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h
+  obtain ⟨e⟩ := nonempty_dqcTransform_comp_rightAdjoint_iso hS' hf₁ hf₂ hK h adjZ hq.prop_obj
+  obtain ⟨hpf, -⟩ := isEquivalenceOn_iff_exists.1 hP₂
+  have := (isEquivalence_perfTransform_iff f₁ f₂ hpf).2 hP₂
   let P₁ := (perfTransform f₁ f₂ hpf).objPreimage ⟨P, hP⟩
   let i := (Perf Y₂).ι.mapIso ((perfTransform f₁ f₂ hpf).objObjPreimageIso ⟨P, hP⟩)
   exact RingedSite.IsPerfect.of_iso _ P₁.property
     ((((Dqc Y₁).ι.mapIso (e.app ⟨P₁.obj,
       qcohDerived_of_isPerfect_derivedCategoryB Y₁ _ P₁.property⟩)).symm) ≪≫
-      (spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) _).mapIso i)
+      (spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) _).mapIso
+        ((perfTransformCompιIso f₁ f₂ hpf).symm.app P₁ ≪≫ i))
 
 /-- The integral transform `Perf(Y₂) ⥤ Perf(Y₁)` with kernel `𝐑𝓗om(K, p₂^! 𝒪_{Y₂})`, for a kernel
 `K` whose integral transform is an equivalence.  The kernel is the library's
@@ -206,7 +237,7 @@ def rightAdjointPerfTransform : (Perf Y₂).FullSubcategory ⥤ (Perf Y₁).Full
   (Perf Y₁).lift ((Perf Y₂).ι ⋙ spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
       (BaseChange.rightAdjointKernel f₁ f₂
         (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
-        ⟨K, hK.1.2⟩).obj) fun P ↦
+        ⟨K, hK.dqc⟩).obj) fun P ↦
     perf_rightAdjointDqcTransform hS' hf₁ hf₂ hK h adjZ P.obj P.property
 
 /-- `rightAdjointPerfTransform` is a quasi-inverse of `Φ_K` on perfect objects. -/
@@ -214,8 +245,8 @@ theorem nonempty_perfTransform_comp_rightAdjoint_iso
     (hpf : ∀ P, Perf Y₁ P → Perf Y₂ ((transformOver f₁ f₂ K).obj P)) :
     Nonempty (perfTransform f₁ f₂ hpf ⋙ rightAdjointPerfTransform hS' hf₁ hf₂ hK h adjZ ≅
       𝟭 _) := by
-  obtain ⟨-, ⟨hΦ, -⟩, -⟩ := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h
-  obtain ⟨e⟩ := nonempty_dqcTransform_comp_rightAdjoint_iso hS' hf₁ hf₂ hK h adjZ hΦ
+  obtain ⟨-, hq, -⟩ := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h
+  obtain ⟨e⟩ := nonempty_dqcTransform_comp_rightAdjoint_iso hS' hf₁ hf₂ hK h adjZ hq.prop_obj
   let j : (Perf Y₁).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory :=
     (Dqc Y₁).lift (Perf Y₁).ι fun P ↦
       qcohDerived_of_isPerfect_derivedCategoryB Y₁ _ P.property
@@ -226,12 +257,13 @@ theorem nonempty_perfTransform_comp_rightAdjoint_iso
 /-- `Φ_K : Perf(Y₁) ⥤ Perf(Y₂)` for a kernel `K` whose integral transform restricts to an
 equivalence on `D^b_coh`.  An abbreviation, so that the results on `perfTransform` apply. -/
 abbrev partnersPerfTransform : (Perf Y₁).FullSubcategory ⥤ (Perf Y₂).FullSubcategory :=
-  perfTransform f₁ f₂ (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2.2.choose
+  perfTransform f₁ f₂ (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2.2.prop_obj
 
 /-- `partnersPerfTransform` is an equivalence ([GL26, Lemma 10.9]). -/
 theorem isEquivalence_partnersPerfTransform :
     (partnersPerfTransform hS' hf₁ hf₂ hK h).IsEquivalence :=
-  (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2.2.choose_spec
+  (isEquivalence_perfTransform_iff f₁ f₂ _).2
+    (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2.2
 
 /-- **Lemma 4.6** (`lem:Gorenstein_alt_proof2`).  Let `f_i : Y_i ⟶ S'` be proper morphisms to a
 Noetherian algebraic space, `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)` a kernel such that `Φ_K` restricts to an
@@ -264,7 +296,7 @@ def pushSheafHomSerreTransformIso (𝕊₁ : SerreFunctor f₁) :
           ((rightAdjointPerfTransform hS' hf₁ hf₂ hK h adjZ ⋙ 𝕊₁.equivalence.functor ⋙
             partnersPerfTransform hS' hf₁ hf₂ hK h) ⋙ (Perf Y₂).ι)) ⋙
         (Functor.whiskeringLeft _ _ _).obj (partnersPerfTransform hS' hf₁ hf₂ hK h) :=
-  pushSheafHomSerreIso f₁ f₂ hK.1.2
+  pushSheafHomSerreIso f₁ f₂ hK.dqc
     (IntegralTransform.isQuasiCompact_of_isProper (BaseChange.isProperHom_snd hf₁))
     (IntegralTransform.isQuasiSeparated_of_isProper (BaseChange.isProperHom_snd hf₁))
     (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2.1.fullyFaithfulOn
@@ -279,7 +311,7 @@ def pushSheafHomSerreTransformIso (𝕊₁ : SerreFunctor f₁) :
 `D^b_coh(Y₁) ≌ D^b_coh(Y₂)`. -/
 def partnersSerreFunctor (𝕊₁ : SerreFunctor f₁) : SerreFunctor f₂ :=
   have := isEquivalence_partnersPerfTransform hS' hf₁ hf₂ hK h
-  transferSerreFunctor f₁ f₂ hK.1.2
+  transferSerreFunctor f₁ f₂ hK.dqc
     (IntegralTransform.isQuasiCompact_of_isProper (BaseChange.isProperHom_snd hf₁))
     (IntegralTransform.isQuasiSeparated_of_isProper (BaseChange.isProperHom_snd hf₁))
     (isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h).2.1.fullyFaithfulOn

@@ -107,6 +107,16 @@ theorem eq_map (h : IsRefinement Δ' Δ) {f : toricScheme R Δ' ⟶ toricScheme 
     obtain ⟨σ, hτ, e⟩ := hf τ
     rw [e, ι_map R h hτ]
 
+/-- The morphism of a refinement is a morphism over $\mathrm{Spec}\,R$. -/
+@[reassoc (attr := simp)]
+theorem map_toSpec (h : IsRefinement Δ' Δ) : map R h ≫ toSpec R Δ = toSpec R Δ' :=
+  hom_ext fun τ ↦ by
+    obtain ⟨σ, hσ, hτ⟩ := h.exists_le τ.1 τ.2
+    rw [ι_map_assoc R h (σ := ⟨σ, hσ⟩) hτ, ι_toSpec, ι_toSpec, affineToricMap, ← Spec.map_comp]
+    congr 1
+    ext r
+    simp
+
 /-- **Lemma B.5 (2)** (`lem:cd2-toric-morphism`), the preimage: the preimage of $U_σ$ under the
 morphism of a refinement is the union of the open subschemes $U_τ$ with $τ ⊆ σ$.
 
@@ -169,6 +179,25 @@ theorem map_comp_map (h' : IsRefinement Δ'' Δ') (h : IsRefinement Δ' Δ) :
     refine ⟨⟨σ, hσ⟩, h1.trans h2, ?_⟩
     rw [ι_map_assoc R h' (σ := ⟨τ, hτ⟩) h1, ι_map R h (τ := ⟨τ, hτ⟩) (σ := ⟨σ, hσ⟩) h2,
       affineToricMap_comp_assoc]
+
+/-! ### Change of the ring -/
+
+variable (R' : Type u) [CommRing R'] [Algebra R R']
+
+@[reassoc]
+theorem map_baseChange (h : IsRefinement Δ' Δ) :
+    map R' h ≫ baseChange R Δ R' = baseChange R Δ' R' ≫ map R h :=
+  hom_ext fun τ ↦ by
+    obtain ⟨σ, hσ, hτ⟩ := h.exists_le τ.1 τ.2
+    rw [ι_map_assoc R' h (σ := ⟨σ, hσ⟩) hτ, ι_baseChange, ι_baseChange_assoc,
+      ι_map R h (σ := ⟨σ, hσ⟩) hτ, affineToricMap_affineBaseChange_assoc]
+
+/-- The morphism of a refinement over an `R`-algebra `R'` is the base change of the morphism of the
+refinement over `R`. -/
+theorem isPullback_baseChange_map (h : IsRefinement Δ' Δ) :
+    IsPullback (baseChange R Δ' R') (map R' h) (map R h) (baseChange R Δ R') :=
+  .of_bot (by simpa only [map_toSpec] using isPullback_baseChange R Δ' R')
+    (map_baseChange R R' h).symm (isPullback_baseChange R Δ R')
 
 end toricScheme
 

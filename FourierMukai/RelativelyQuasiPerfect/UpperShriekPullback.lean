@@ -343,13 +343,15 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom
       hf adjY E G).app (P⟦n⟧)) := by
     intro n
     have hc : IsCompactAb.{u} (P⟦n⟧) := isCompactAb_shift _ n
-      ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).1 hP.1)
+      ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).1 hP.isCompactObject)
     have hp : Perf X (P⟦n⟧).obj := (isCompactAb_iff_perf hXqc hf.tgtQs (P⟦n⟧)).1 hc
+    rw [tensorComparisonQcNatTrans_app]
     exact isIso_tensorComparisonQc_of_perf f hf
         adjY E G
       (P⟦n⟧) hp
   exact isIso_tensorComparisonQcNatTrans_of_generator
-    f hf adjY E G P hP.1 ((CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff P).2
+    f hf adjY E G P hP.isCompactObject
+      ((CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff P).2
       (isZeroDetecting_of_isCompactGeneratorQc hP)) hτ
 
 end Main

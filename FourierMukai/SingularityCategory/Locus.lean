@@ -128,6 +128,13 @@ def germTransformSg {p : Pts S'} (s : EtaleGerm S' p) :
   fibreTransformSg f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
     (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂
 
+/-- The functor of a germ is `fibreTransformSg` along `Spec 𝒪_{U,u} ⟶ S'`. -/
+theorem germTransformSg_eq {p : Pts S'} (s : EtaleGerm S' p) :
+    germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ s =
+      fibreTransformSg f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
+        (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ :=
+  rfl
+
 /-- The functor `D_sg(Y₂ ×_{S'} Spec 𝒪_{U,u}) ⥤ D_sg(Y₁ ×_{S'} Spec 𝒪_{U,u})` in the other
 direction, induced by the integral transform with kernel `K_t`, for the morphism `t : Spec 𝒪_{U,u} ⟶
 S'` of an étale germ `(U, u)` of `(S', p)`. -/
@@ -142,9 +149,10 @@ theorem mem_fullyFaithfulLocus_iff {p : Pts S'} :
     p ∈ fullyFaithfulLocus f₁ f₂ K ↔
       ∃ s : EtaleGerm S' p, (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ s).Full ∧
         (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ s).Faithful :=
-  exists_congr fun s ↦ isFullyFaithfulOnDsg_fibreTransform_iff f₁ f₂ s.localHom hS'
-    (s.isNoetherianSpace_localSpace hS') (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK
-    h₁ h₂
+  mem_fullyFaithfulLocus_iff_exists.trans <| exists_congr fun s ↦
+    isFullyFaithfulOnDsg_fibreTransform_iff f₁ f₂ s.localHom hS'
+      (s.isNoetherianSpace_localSpace hS') (s.isQuasiAffineHom_localHom hS'.2.1)
+      hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂
 
 /-- In Setup 4.2 a point `p` lies in `FM_sg(K)` if and only if `Φ_{K_t}^sg` is an equivalence for
 the morphism `t : Spec 𝒪_{U,u} ⟶ S'` of some étale germ `(U, u)` of `(S', p)`. -/
@@ -152,13 +160,15 @@ theorem mem_equivalenceLocus_iff {p : Pts S'} :
     p ∈ equivalenceLocus f₁ f₂ K ↔
       ∃ s : EtaleGerm S' p,
         (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ s).IsEquivalence :=
-  exists_congr fun s ↦ isEquivalenceOnDsg_fibreTransform_iff f₁ f₂ s.localHom hS'
-    (s.isNoetherianSpace_localSpace hS') (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK
-    h₁ h₂
+  mem_equivalenceLocus_iff_exists.trans <| exists_congr fun s ↦
+    isEquivalenceOnDsg_fibreTransform_iff f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
+    (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂
 
 /-- An equivalence is fully faithful: `FM_sg(K) ⊆ fm_sg(K)`. -/
 theorem equivalenceLocus_subset_fullyFaithfulLocus :
     equivalenceLocus f₁ f₂ K ⊆ fullyFaithfulLocus f₁ f₂ K :=
-  fun _ ⟨s, h⟩ ↦ ⟨s, h.isFullyFaithfulOnDsg⟩
+  fun _ hp ↦
+    let ⟨s, h⟩ := mem_equivalenceLocus_iff_exists.1 hp
+    mem_fullyFaithfulLocus_iff_exists.2 ⟨s, h.isFullyFaithfulOnDsg⟩
 
 end FourierMukai.SingularityCategory

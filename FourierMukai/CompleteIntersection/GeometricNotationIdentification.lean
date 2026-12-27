@@ -7,8 +7,6 @@ module
 
 public import FourierMukai.CompleteIntersection.GeometricNotationProduct
 public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedIntegralTransformShift
-public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedPullbackShift
-public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.TildeDerivedTensorShift
 public import StacksFrontier.Algebra.Homology.HomotopyCategory.MapHomotopyCategoryMate
 
 /-!
@@ -76,46 +74,10 @@ local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) 
 
 /-! ### The comparisons as morphisms of functors of `M` -/
 
-/-- For a homomorphism `φ : A → B`, the isomorphism `associatedSheafPullbackIso φ` commutes with the
-shifts. -/
-instance instCommShiftAssociatedSheafPullbackIsoHom {A B : Type u} [CommRing A] [CommRing B]
-    (φ : A →+* B) : NatTrans.CommShift (associatedSheafPullbackIso φ).hom ℤ :=
-  instCommShiftTildeDerivedPullbackIsoHom (CommRingCat.ofHom φ)
-
 /-- The inverse of the isomorphism `associatedSheafPullbackIso` commutes with the shifts. -/
 instance instCommShiftAssociatedSheafPullbackIsoInv {A B : Type u} [CommRing A] [CommRing B]
     (φ : A →+* B) : NatTrans.CommShift (associatedSheafPullbackIso φ).inv ℤ :=
   NatTrans.CommShift.of_iso_inv (associatedSheafPullbackIso φ) ℤ
-
-/-- The isomorphism $\widetilde{X \otimes^{\mathbf L}_A Y} \cong
-\widetilde X \otimes^{\mathbf L} \widetilde Y$ on `Spec A`, as a morphism of functors of `Y`. -/
-def associatedSheafTensorRightHom (A : Type u) [CommRing A]
-    (X : DerivedCategory (ModuleCat.{u} A)) :
-    (CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor A).obj X ⋙
-        associatedSheaf A ⟶
-      associatedSheaf A ⋙ (specDerivedTensor (CommRingCat.of A)).obj ((associatedSheaf A).obj X) :=
-  tildeDerivedTensorRightHom (CommRingCat.of A) X
-
-/-- The morphism `associatedSheafTensorRightHom` commutes with the shifts. -/
-instance instCommShiftAssociatedSheafTensorRightHom (A : Type u) [CommRing A]
-    (X : DerivedCategory (ModuleCat.{u} A)) :
-    NatTrans.CommShift (associatedSheafTensorRightHom A X) ℤ :=
-  instCommShiftTildeDerivedTensorRightHom (CommRingCat.of A) X
-
-/-- The isomorphism $\widetilde{X \otimes^{\mathbf L} Y} \cong \widetilde X \otimes^{\mathbf L}
-\widetilde Y$ on `Spec (R ⊗[k] R)`, as a morphism of functors of `Y`. -/
-def bimoduleSheafTensorRightHom (X : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
-    (CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor (R ⊗[k] R)).obj X ⋙
-        bimoduleSheaf k R ⟶
-      bimoduleSheaf k R ⋙ (specDerivedTensor (CommRingCat.of (R ⊗[k] R))).obj
-        ((bimoduleSheaf k R).obj X) :=
-  associatedSheafTensorRightHom (R ⊗[k] R) X
-
-/-- The morphism `bimoduleSheafTensorRightHom` commutes with the shifts. -/
-instance instCommShiftBimoduleSheafTensorRightHom
-    (X : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
-    NatTrans.CommShift (bimoduleSheafTensorRightHom k R X) ℤ :=
-  instCommShiftAssociatedSheafTensorRightHom (R ⊗[k] R) X
 
 /-- The inverse of the isomorphism `bimoduleSheafPullbackIso` commutes with the shifts. -/
 instance instCommShiftBimoduleSheafPullbackIsoInv :
@@ -507,7 +469,9 @@ theorem productKernelTransform_map_diagonalExt
         ShiftedHom.map (productDiagonalMorphism (n := 2) ξ.hom)
           ((productIntegralTransform k R).obj ((associatedSheaf R).obj M)) ≫
         ((geometricDiagonalIso k R).hom.app M)⟦(2 : ℤ)⟧' =
-      ShiftedHom.map (diagonalExtOperator ξ M) (associatedSheaf R) :=
-  productKernelTransform_map_productDiagonalMorphism (geometricDiagonalIso k R) (n := 2) ξ.hom M
+      ShiftedHom.map (diagonalExtOperator ξ M) (associatedSheaf R) := by
+  rw [diagonalExtOperator_eq]
+  exact productKernelTransform_map_productDiagonalMorphism (geometricDiagonalIso k R) (n := 2)
+    ξ.hom M
 
 end FourierMukai.CompleteIntersection

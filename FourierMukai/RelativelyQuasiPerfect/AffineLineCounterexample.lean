@@ -132,7 +132,7 @@ theorem not_isQuasiPerfect_structureObj_of_not_finite
   have h₁ : Perf (Space.yonedaSpace B S hS U)
     ((push g).obj (IntegralTransform.structureObj _)) := by
     let := Mates.monoidalD (Space.yonedaSpace B S hS U')
-    exact RingedSite.IsPerfect.of_iso _ (hq.2 _ (perf_structureObj _))
+    exact RingedSite.IsPerfect.of_iso _ (hq.perf_push_tensorObj (perf_structureObj _))
       ((push g).mapIso (λ_ (IntegralTransform.structureObj (Space.yonedaSpace B S hS U'))))
   have h₂ := isPerfect_representedAffineDerivedSections_obj B S hS U _
     (RingedSite.IsPerfect.of_iso _ h₁ (pushforwardStructureDerivedIso B S hS g₀))

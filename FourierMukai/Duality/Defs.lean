@@ -113,19 +113,20 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **`f^× : D_qc(Y) ⥤ D_qc(X)`** (GL26 `sec:duality_functors`): the right adjoint of
-`Rf_* : D_qc(X) ⥤ D_qc(Y)`, which exists by Stacks 0E55. -/
-def upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
+`Rf_* : D_qc(X) ⥤ D_qc(Y)` (Stacks 0E55), AxiomMath's
+`AlgebraicGeometry.Space.quasicoherentDerivedRightAdjoint`.  An abbreviation, so that AxiomMath's
+results on that functor apply to it as they stand. -/
+abbrev upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  haveI : (pushQc f hf.qc hf.qs).IsLeftAdjoint :=
-    isLeftAdjoint_quasicoherentDerivedPushforward B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
-  (pushQc f hf.qc hf.qs).rightAdjoint
+  quasicoherentDerivedRightAdjoint B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
 
-/-- The adjunction `Rf_* ⊣ f^×` on `D_qc`; its counit is the trace map (Stacks 0E5K). -/
-def upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
+/-- The adjunction `Rf_* ⊣ f^×` on `D_qc`; its counit is the trace map (Stacks 0E5K).  AxiomMath's
+`AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointAdjunction`, an abbreviation, so that
+AxiomMath's results on that adjunction apply to it as they stand. -/
+abbrev upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     pushQc f hf.qc hf.qs ⊣ upperTimes f hf :=
-  haveI : (pushQc f hf.qc hf.qs).IsLeftAdjoint :=
-    isLeftAdjoint_quasicoherentDerivedPushforward B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
-  Adjunction.ofIsLeftAdjoint _
+  quasicoherentDerivedRightAdjointAdjunction B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
+    hf.qc hf.qs
 
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, [Nee23, Construction 9.4]) for a
 Nagata compactification `c : f = p ∘ j` of `f : Y ⟶ X`, `X` quasi-compact and quasi-separated:
@@ -226,6 +227,7 @@ abbrev compactificationBaseChangeJ : Y' ⟶ pullback c.p v :=
 
 /-- **The base change of a compactification** `c : f = p ∘ j` along `v : X' ⟶ X`:
 `f' = p' ∘ j'` with `Ycpt' = Ycpt ×_X X'`, `p'` the projection and `j' = (j ∘ u, f')`. -/
+@[simps]
 def compactificationBaseChange : Compactification f' where
   space := pullback c.p v
   j := compactificationBaseChangeJ sq c
@@ -320,7 +322,7 @@ def pullTensorIso {X Y : AlgebraicSpaces B S hS} (j : Y ⟶ X) :
 /-- `Lf^* ≅ Lp^* ⋙ Lj^*` on `D_qc` for a compactification `f = p ∘ j` (Stacks 0D6D). -/
 def pullQcCompactificationIso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (c : Compactification f) : pullQc f ≅ pullQc c.p ⋙ pullQc c.j :=
-  eqToIso (by rw [c.fac]; rfl) ≪≫ (quasicoherentDerivedModulePullbackCompIso c.j c.p).symm
+  eqToIso (by rw [c.fac]) ≪≫ (quasicoherentDerivedModulePullbackCompIso c.j c.p).symm
 
 /-- **`σ` as a natural transformation of bifunctors** `D_qc(X) × D_qc(X) ⥤ D_qc(Y)`, for a
 compactification `c : f = p ∘ j`:
@@ -369,6 +371,7 @@ namespace RhoData
 variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoData f g)
 
 /-- The composite compactification `g ∘ f = (p₂ ∘ p₃) ∘ (j₃ ∘ j₁)`. -/
+@[simps]
 def comp : Compactification (f ≫ g) where
   space := D.c₃.space
   j := D.c₁.j ≫ D.c₃.j
@@ -429,7 +432,7 @@ def rhoOfIso {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : R
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   let γ := upperTimesBaseChange (IsPullback.of_hasPullback D.c₃.p D.c₂.j) hp₃ hYN.1 hYN.2.1 hj₂f
   let e₃ : pullQc D.c₃.j ≅ pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i :=
-    eqToIso (by rw [pullback.lift_fst]; rfl) ≪≫
+    eqToIso (by rw [pullback.lift_fst]) ≪≫
       (quasicoherentDerivedModulePullbackCompIso D.i (pullback.fst D.c₃.p D.c₂.j)).symm
   let eJ : pullQc (D.c₁.j ≫ D.c₃.j) ≅
       pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i ⋙ pullQc D.c₁.j :=

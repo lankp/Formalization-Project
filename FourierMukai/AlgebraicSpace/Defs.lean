@@ -11,6 +11,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSepar
 public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 public import StacksFrontier.AlgebraicGeometry.Spaces.Flat
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiAffine
 public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
 public import StacksFrontier.AlgebraicGeometry.Spaces.Points
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
@@ -147,15 +148,10 @@ abbrev IsFiniteTypeHom (f : X ⟶ Y) : Prop :=
   Space.IsFiniteType B S hS f.hom
 
 /-- **Quasi-affine morphism** of algebraic spaces (Stacks 03WL): every base change to an affine
-scheme is represented by a quasi-affine scheme.  This is, verbatim, the body of AxiomMath's
-`AlgebraicGeometry.Space.IsQuasiAffineHom B S hS f.hom`
-(`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/QuasiAffine.lean`). -/
-def IsQuasiAffineHom (f : X ⟶ Y) : Prop :=
-  ∀ (Z : BigAffineFppf B S hS)
-    (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj Z) ⟶ Y.1),
-    ∃ W : BigFppfOver B S hS,
-      Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
-        Nonempty (yoneda.obj W ≅ pullback g f.hom)
+scheme is represented by a quasi-affine scheme; AxiomMath's `IsQuasiAffineHom`.  An abbreviation:
+it writes AxiomMath's property for the morphism `f` of spaces instead of that of sheaves. -/
+abbrev IsQuasiAffineHom (f : X ⟶ Y) : Prop :=
+  Space.IsQuasiAffineHom B S hS f.hom
 
 /-- **Flat morphism** of algebraic spaces (Stacks 03MK, 03ML (1), via 03MJ): AxiomMath's
 `IsFlat`.  An abbreviation, so that AxiomMath's API on `Space.IsFlat` applies to it as it

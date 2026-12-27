@@ -63,7 +63,7 @@ theorem isRelativelyPerfect_structureDerived_iff (f : Y ⟶ X) :
     IsRelativelyPerfect f (structureDerived Y) ↔ HasGlobalFiniteTorDimension f := by
   have hO : Dqc Y (structureDerived Y) :=
     qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2)
-  rw [isRelativelyPerfect_iff_exists_bounds f hO, HasGlobalFiniteTorDimension]
+  rw [isRelativelyPerfect_iff_exists_bounds f hO, hasGlobalFiniteTorDimension_iff]
   refine exists₂_congr fun a b ↦ forall₂_congr fun M _ ↦ forall₂_congr fun j _ ↦ ?_
   exact ((DerivedCategory.homologyFunctor _ j).mapIso
     (RelativelyQuasiPerfect.leftUnitIso _)).isZero_iff
@@ -92,9 +92,9 @@ theorem hasGlobalFiniteTorDimension_tfae (f : Y ⟶ X) (hYqc : IsQuasiCompactSpa
       ∀ P : D B S hS Y, Perf Y P → IsRelativelyPerfect f P].TFAE := by
   tfae_have 1 ↔ 2 := (isRelativelyPerfect_structureDerived_iff f).symm
   tfae_have 2 → 3 := fun h P hP ↦ by
-    obtain ⟨hPq, hPb⟩ := Perfectness.hasFiniteFlatDimension_of_perf hYqc hP
-    refine ⟨hPq, fun A hA ↦ hPb _ ?_⟩
-    exact Perfectness.dbqc_of_iso (RelativelyQuasiPerfect.leftUnitIso _) (h.2 A hA)
+    have hPf := Perfectness.hasFiniteFlatDimension_of_perf hYqc hP
+    refine isRelativelyPerfect_iff.2 ⟨hPf.dqc, fun A hA ↦ hPf.dbqc_tensorObj ?_⟩
+    exact Perfectness.dbqc_of_iso (RelativelyQuasiPerfect.leftUnitIso _) (h.dbqc_tensorObj_pull hA)
   tfae_have 3 → 2 := fun h ↦ h _ (isPerfect_unit Y)
   tfae_finish
 
@@ -102,7 +102,7 @@ theorem hasGlobalFiniteTorDimension_tfae (f : Y ⟶ X) (hYqc : IsQuasiCompactSpa
 degree `0` has its cohomology in degree `0`. -/
 theorem hasGlobalFiniteTorDimension_id (X : AlgebraicSpaces B S hS) :
     HasGlobalFiniteTorDimension (𝟙 X) := by
-  refine ⟨0, 0, fun M _ j hj ↦ ?_⟩
+  refine hasGlobalFiniteTorDimension_iff.2 ⟨0, 0, fun M _ j hj ↦ ?_⟩
   refine ((DerivedCategory.homologyFunctor _ j).mapIso
     ((smallEtaleDerivedModulePullbackIdIso B S hS X).app _)).isZero_iff.2 ?_
   rw [Set.mem_Icc, not_and_or, not_le, not_le] at hj

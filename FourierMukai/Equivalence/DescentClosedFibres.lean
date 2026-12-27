@@ -6,6 +6,8 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.BaseChange.Adjoints.Basic
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.DescentFaithfullyFlat
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.Openness.ConeSupport
@@ -148,10 +150,10 @@ theorem isIso_of_isIso_pull_closedPt (hS' : IsNoetherianSpace S') (hf : IsProper
     have hz : IsZero ((pull (pullback.fst f x.hom)).obj C) :=
       (Triangle.isZero₃_iff_isIso₁ _ hT').2 (h x (by rw [hx]; exact hsc) hxft)
     exact (Openness.isZero_pull_fst_iff f hf
-      hC.1.2 hC.2 x).1 hz (by rw [hx]; exact hs)
+      hC.dqc hC.isPseudoCoherent x).1 hz (by rw [hx]; exact hs)
   have hsuppC : supp Y C = ∅ := by
-    rw [FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport Y hY C hC.1.2
-      (BaseChange.dminusCoh_of_isPseudoCoherent hY hC.1.2 hC.2).2]
+    rw [FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport Y hY C hC.dqc
+      (BaseChange.dminusCoh_of_isPseudoCoherent hY hC.dqc hC.isPseudoCoherent).2]
     exact Set.image_eq_empty.1 him
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 (Openness.isZero_of_supp_eq_empty hsuppC)
 
@@ -199,6 +201,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace 
         IsEquivalenceOn (Perf _) (Perf _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)] := by
   have hT' := isNoetherianSpace_space x
   have hxqa := AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x
+  rw [IntegralTransform.fibreTransform_eq]
   exact tfae_fFOrEquivOn_dqc_dbCoh_perf_core
     (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) hT'
     (isNoetherianSpace_of_isProperHom _ hT' (isProperHom_snd hf₁))
@@ -264,7 +267,9 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace S') (hf₁ : Is
   let e := transformDqcIso f₁ f₂
     (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
     (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq
-  have hDb := transformOver_preserves_dbCoh_of_isRelativelyPerfect f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1
+  have hDb (A : (Dqc Y₁).FullSubcategory) (hA : DbCoh Y₁ A.obj) :=
+    (DbCoh Y₂).prop_of_iso (e.symm.app A)
+      (transformOver_preserves_dbCoh_of_isRelativelyPerfect f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1 A.obj hA)
   have hR := FourierMukai.BaseChange.dbCoh_obj_of_adjunction_transformOver f₁ f₂ hS' hf₁ hf₂ K
     hKq hKpc h2 _ e _ adj
   have hfib := isIso_pull_map_unit_and_counit_representative f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ Kq hKpc
@@ -275,8 +280,8 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace S') (hf₁ : Is
   have hff := fun (H : ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
       FullyFaithfulOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) ↦
     fullyFaithfulOn_of_isIso_unit_app adj (P := fun A ↦ DbCoh Y₁ A.obj)
-    (Q := fun A ↦ DbCoh Y₂ A.obj) (fun A ↦ hDb A.obj) fun A hA ↦
-      isIso_of_isIso_pull_closedPt_dqc f₁ hS' hf₁ (adj.unit.app A) hA (hR _ (hDb A.obj hA))
+    (Q := fun A ↦ DbCoh Y₂ A.obj) hDb fun A hA ↦
+      isIso_of_isIso_pull_closedPt_dqc f₁ hS' hf₁ (adj.unit.app A) hA (hR _ (hDb A hA))
         fun x hx hxft ↦ (hfib x).1 (H x hx hxft) A
   refine ⟨hff, fun H ↦ isEquivalenceOn_of_fullyFaithfulOn
     (hff fun x hx hxft ↦ (H x hx hxft).fullyFaithfulOn) fun B hB ↦ ⟨_, hR B hB, ⟨?_⟩⟩⟩
@@ -312,8 +317,10 @@ theorem descent_dbCoh_closedFibres (hS' : IsNoetherianSpace S') (hf₁ : IsPrope
     FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := by
   have hc := descent_dbCoh_closedFibres_core f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
   cases equiv
-  · exact hc.1 h
-  · exact hc.2 h
+  · simp only [fFOrEquivOn_false] at h ⊢
+    exact hc.1 h
+  · simp only [fFOrEquivOn_true] at h ⊢
+    exact hc.2 h
 
 end Proof
 

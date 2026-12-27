@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.ConnectedComponents.Correspondence
 public import FourierMukai.AlgebraicSpace.ConnectedComponents.TransformRestriction
 public import FourierMukai.AlgebraicSpace.ProperOverField
+public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.IntegralTransform.Kernels.Induced
 
 /-!
@@ -71,7 +72,7 @@ theorem isEquivalenceOn_transformOver_restrict (hf₁ : IsProperHom f₁) (hf₂
   obtain ⟨_, _, _⟩ := pushDbCoh_full_faithful_isTriangulated j₁ hj₁ hc₁
   obtain ⟨_, _, _⟩ := pushDbCoh_full_faithful_isTriangulated j₂ hj₂ hc₂
   have := h.isEquivalence_comp (pullPushDbCohAdj j₂ hj₂ hc₂)
-  have hle : DbCoh C ≤ Dqc C := fun _ hA ↦ hA.1.2
+  have hle : DbCoh C ≤ Dqc C := fun _ hA ↦ hA.dqc
   exact isEquivalenceOn_of_iso (pushDbCoh j₁ hj₁ hc₁ ⋙ (DbCoh Y₂).lift
     ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) (fun A ↦ hΦ A.obj A.property) ⋙
       pullDbCohOfIsOpenImmersion j₂ hj₂)
@@ -93,7 +94,8 @@ theorem exists_equiv_connectedComponents_isEquivalenceOn (hf₁ : IsProperHom f�
           DbCoh _ ((pull (prodMap f₁ f₂ j₁ j₂)).obj E) ∧
           IsEquivalenceOn (DbCoh C) (DbCoh D')
             (transformOver (j₁ ≫ f₁) (j₂ ≫ f₂) ((pull (prodMap f₁ f₂ j₁ j₂)).obj E)) := by
-  obtain ⟨hΦ, _⟩ := h
+  obtain ⟨hΦ, _⟩ :=
+    CategoricalPreliminaries.isEquivalenceOn_iff_exists.1 h
   have hY₁ := isNoetherianSpace_of_isProperHom_fieldSpace hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom_fieldSpace hf₂
   let F := (DbCoh Y₂).lift ((DbCoh Y₁).ι ⋙ transformOver f₁ f₂ E) fun A ↦ hΦ A.obj A.property
@@ -106,7 +108,7 @@ theorem exists_equiv_connectedComponents_isEquivalenceOn (hf₁ : IsProperHom f�
     isProperHom_comp_of_isOpenImmersion hf₂ hj₂ hc₂,
     dbCoh_pull (isFlatHom_prodMap f₁ f₂ (isFlatHom_of_isOpenImmersion j₁ hj₁)
       (isFlatHom_of_isOpenImmersion j₂ hj₂)) hE,
-    isEquivalenceOn_transformOver_restrict hf₁ hf₂ hE.1.2 hΦ hj₁ hj₂ hc₁ hc₂ ?_⟩
+    isEquivalenceOn_transformOver_restrict hf₁ hf₂ hE.dqc hΦ hj₁ hj₂ hc₁ hc₂ ?_⟩
   rw [essImage_pushDbCoh_eq hj₁ hc₁ (Openness.isOpenImmersion_openPointsSubspaceHom _ _)
       (isClosed_range_componentι hY₁ c)
         (hr₁.trans (Openness.range_ptsMap_openPointsSubspaceHom _ _).symm),

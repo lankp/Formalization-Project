@@ -84,7 +84,7 @@ theorem isRegularLocalRing_atPrime_iff (p : Ideal (ℤ√(-3))) [hp : p.IsPrime]
   · subst h0
     refine iff_of_true
       (Stacks.ApproximationProperty.isRegularLocalRing_localization_of_eq_bot _ rfl) fun h ↦ ?_
-    have h2 : (2 : ℤ√(-3)) ∈ (⊥ : Ideal (ℤ√(-3))) := h ▸ Ideal.subset_span (by simp)
+    have h2 : (2 : ℤ√(-3)) ∈ (⊥ : Ideal (ℤ√(-3))) := h ▸ two_mem_primeTwo
     exact two_ne_zero ((Zsqrtd.ext_iff.1 ((Submodule.mem_bot _).1 h2)).1 : (2 : ℤ) = 0)
   obtain ⟨hmax, ℓ, hℓ, hℓp⟩ := isMaximal_and_exists_prime_mem h0
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -92,7 +92,7 @@ theorem isRegularLocalRing_atPrime_iff (p : Ideal (ℤ√(-3))) [hp : p.IsPrime]
   · refine not_congr ⟨fun h ↦ eq_primeTwo_of_two_mem ?_, fun h ↦ ?_⟩
     · rwa [Ideal.mem_comap, map_ofNat] at h
     · rw [Ideal.mem_comap, map_ofNat, h]
-      exact Ideal.subset_span (by simp)
+      exact two_mem_primeTwo
   · rwa [Ideal.mem_comap, map_natCast]
   · rw [Ideal.mem_comap, toZsqrtd_eqn]
     exact p.zero_mem
@@ -153,9 +153,9 @@ theorem mem_regularLocus_spec_iff (x : AlgebraicGeometry.Spec (.of BaseRing.{u})
     ext a
     simp [p, Ideal.mem_comap]
   have hpx : p = primeTwo ↔ x.asIdeal = basePrimeTwo := by
-    refine ⟨fun h ↦ hxp.trans (congrArg _ h), fun h ↦ ?_⟩
+    refine ⟨fun h ↦ by rw [hxp, h, basePrimeTwo_eq], fun h ↦ ?_⟩
     ext a
-    rw [Ideal.mem_comap, h, basePrimeTwo, Ideal.mem_comap]
+    rw [Ideal.mem_comap, h, basePrimeTwo_eq, Ideal.mem_comap]
     simp [e]
   let E := Localization.localRingEquiv x.asIdeal p e hxp
   let F := (AlgebraicGeometry.Spec.stalkIso (.of BaseRing.{u}) x).commRingCatIsoToRingEquiv

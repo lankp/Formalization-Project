@@ -100,6 +100,7 @@ theorem exists_natTrans_distinguished_counit_idealSheaf (hf : IsProperHom f) (hf
         ∃ a : (transformOver f f (idealSheaf f)).obj A.obj ⟶ (pull f).obj ((push f).obj A.obj),
           Triangle.mk a ((pullPushAdj f).counit.app A.obj) (h.app A) ∈ distTriang (D B S hS Y) := by
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
+  obtain ⟨a, b, hab⟩ := exists_diagIdeal_distinguished f
   have hd (A : (Dqc Y).FullSubcategory) :
       IsIso ((Functor.whiskerLeft (Dqc Y).ι (diagTrans f)).app A) :=
     isIso_diagTrans_app f hf A.property
@@ -107,7 +108,7 @@ theorem exists_natTrans_distinguished_counit_idealSheaf (hf : IsProperHom f) (hf
   let d := asIso (Functor.whiskerLeft (Dqc Y).ι (diagTrans f))
   let δ : transformOver f f (diagKernel f) ⟶
       transformOver f f (idealSheaf f) ⋙ shiftFunctor (D B S hS Y) (1 : ℤ) :=
-    (spanTransformMap _ _ (diagIdealTriangle f).mor₃ ≫
+    (spanTransformMap _ _ b ≫
       (spanTransformShiftIso _ _ (diagIdeal f) 1).hom) ≫
         Functor.whiskerRight (transformOverMap f f e.hom) _
   refine ⟨d.inv ≫ Functor.whiskerLeft (Dqc Y).ι δ, fun A ↦ ?_⟩
@@ -115,15 +116,16 @@ theorem exists_natTrans_distinguished_counit_idealSheaf (hf : IsProperHom f) (hf
       (transformOver f f (idealSheaf f)).obj A.obj :=
     (kernelFunctor (pullback.fst f f) (pullback.snd f f) A.obj).mapIso e
   have := isIso_structureBaseChange_app f hf.2.1.2 (isQuasiSeparated_of_isProper hf) hfl A.property
-  let T := spanTransform_distinguished (pullback.fst f f) (pullback.snd f f) (diagIdealTriangle f)
-    (diagIdealTriangle_distinguished f) A.obj
+  let T := spanTransform_distinguished (pullback.fst f f) (pullback.snd f f) _ hab A.obj
   let e₂ := asIso ((structureBaseChange f).app A.obj)
   let e₃ : (transformOver f f (diagKernel f)).obj A.obj ≅ A.obj := d.app A
+  have hs := structureBaseChange_comp_structureEval f
+  rw [structureEval_eq, transformOverMap_eq] at hs
   have hc : (pullPushAdj f).counit.app A.obj =
       e₂.hom ≫ (spanTransformMap (pullback.fst f f) (pullback.snd f f)
         (structureUnit (pullback.diagonal f))).app A.obj ≫ e₃.hom :=
-    (congrArg (·.app A.obj) (structureBaseChange_comp_structureEval f)).symm
-  refine ⟨(e₁.inv ≫ (spanTransformMap _ _ (diagIdealTriangle f).mor₁).app A.obj) ≫ e₂.inv, ?_⟩
+    (congrArg (·.app A.obj) hs).symm
+  refine ⟨(e₁.inv ≫ (spanTransformMap _ _ a).app A.obj) ≫ e₂.inv, ?_⟩
   exact distTriang_of_iso_obj₂ (conj_distinguished _ T e₁ e₃) e₂.symm _ _ _
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) e₂.inv_hom_id).trans (Category.comp_id _)))
     hc rfl
@@ -193,6 +195,7 @@ its diagonal.  Then `Φ_𝓘^sg ≅ [-1]` on `D_sg(Y)`. -/
 theorem nonempty_transformSg_idealSheaf_iso (hfl : IsFlatHom f) (hreg : IsRegularSpace S') :
     Nonempty (transformSg f f hS' hf hf hI h₁ h₂ ≅ shiftFunctor (Dsg Y) (-1 : ℤ)) := by
   obtain ⟨h, hT⟩ := exists_natTrans_distinguished_counit_idealSheaf f hf hfl
+  rw [transformSg_eq]
   refine nonempty_dsgMap_iso_shiftFunctor _ _ _
     (Functor.whiskerLeft (ObjectProperty.ιOfLE dbCoh_le_dqc) h) fun A ↦ ?_
   obtain ⟨a, ha⟩ := hT ⟨A.obj, dbCoh_le_dqc _ A.property⟩

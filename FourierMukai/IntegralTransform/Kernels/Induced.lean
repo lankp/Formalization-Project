@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.IntegralTransform.Basic
+public import FourierMukai.IntegralTransform.Kernels.Induced.Basic
 public import FourierMukai.IntegralTransform.Kernels.Induced.Defs
 public import FourierMukai.Mates.Qcqs
 public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
@@ -68,56 +69,9 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-section Span
-
-variable {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
-
-/-- For a morphism of kernels `w : M ⟶ N` on a span `Y₁ ⟵ W ⟶ Y₂` with legs `p` and `q`, the
-component of `Φ_w` at `A` is `Rq_*(Lp^*A ⊗ᴸ w)`. -/
-theorem spanTransformMap_app {M N : D B S hS W} (w : M ⟶ N) (A : D B S hS Y₁) :
-    (spanTransformMap p q w).app A = (push q).map (((tensor W).obj ((pull p).obj A)).map w) :=
-  rfl
-
-/-- The identity of a kernel on a span induces the identity of its transform. -/
-@[simp]
-theorem spanTransformMap_id (M : D B S hS W) : spanTransformMap p q (𝟙 M) = 𝟙 _ := by
-  ext A
-  simp [spanTransformMap_app]; rfl
-
-/-- The transformation of span transforms induced by a morphism of kernels is compatible with
-composition: `Φ_{w ≫ w'} = Φ_w ≫ Φ_{w'}`. -/
-@[simp]
-theorem spanTransformMap_comp {M N P : D B S hS W} (w : M ⟶ N) (w' : N ⟶ P) :
-    spanTransformMap p q (w ≫ w') = spanTransformMap p q w ≫ spanTransformMap p q w' := by
-  ext A
-  simp [spanTransformMap_app]; rfl
-
-end Span
-
 section Over
 
 variable {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
-
-/-- For a morphism `w : M ⟶ N` of kernels on `Y₁ ×_Z Y₂` with projections `p₁`, `p₂`, the component
-of `Φ_w` at `A` is `R(p₂)_*(L(p₁)^*A ⊗ᴸ w)`. -/
-theorem transformOverMap_app {M N : D B S hS (pullback g₁ g₂)} (w : M ⟶ N) (A : D B S hS Y₁) :
-    (transformOverMap g₁ g₂ w).app A =
-      (push (pullback.snd g₁ g₂)).map
-        (((tensor _).obj ((pull (pullback.fst g₁ g₂)).obj A)).map w) :=
-  rfl
-
-/-- The identity of a kernel on `Y₁ ×_Z Y₂` induces the identity of its transform. -/
-@[simp]
-theorem transformOverMap_id (M : D B S hS (pullback g₁ g₂)) :
-    transformOverMap g₁ g₂ (𝟙 M) = 𝟙 _ :=
-  spanTransformMap_id _ _ M
-
-/-- The transformation induced by a morphism of kernels on `Y₁ ×_Z Y₂` is compatible with
-composition: `Φ_{w ≫ w'} = Φ_w ≫ Φ_{w'}`. -/
-@[simp]
-theorem transformOverMap_comp {M N P : D B S hS (pullback g₁ g₂)} (w : M ⟶ N) (w' : N ⟶ P) :
-    transformOverMap g₁ g₂ (w ≫ w') = transformOverMap g₁ g₂ w ≫ transformOverMap g₁ g₂ w' :=
-  spanTransformMap_comp _ _ w w'
 
 /-- **Definition C.3** (`cmp:def:induced`): a 2-morphism `Φ_M ⇒ Φ_N` is **induced by a morphism
 of kernels** if it is `Φ_w` for some `w : M ⟶ N`. -/

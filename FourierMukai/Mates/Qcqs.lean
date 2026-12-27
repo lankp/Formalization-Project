@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.AlgebraicSpace.PushforwardShift
 public import FourierMukai.BaseChange.PullPush
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
@@ -13,6 +14,7 @@ public import FourierMukai.Duality.Basic
 public import FourierMukai.Mates.Defs
 public import FourierMukai.Mates.PullPush.Defs
 public import FourierMukai.CategoricalPreliminaries.Mates.Restrict
+public import FourierMukai.Mates.PullPush.Basic
 
 /-!
 # GL26 Lemma 2.13: `Lf^* ⊣ Rf_*` on `D_qc` of quasi-compact quasi-separated algebraic spaces
@@ -141,12 +143,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 (Stacks 073B (1), AxiomMath's `isQuasiCompact_of_isQuasiCompactSpace`) and quasi-separated
 (Stacks 03KR, AxiomMath's `isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`). -/
 theorem isQcqsHom {X Y : Sp B S hS} (f : X ⟶ Y) : Duality.IsQcqsHom f.hom :=
-  ⟨X.property.1, X.property.2, Y.property.2,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2 Y.property.2
-      X.property.1 f.hom.hom,
+  ⟨X.property.isQuasiCompactSpace, X.property.isQuasiSeparatedSpace,
+    Y.property.isQuasiSeparatedSpace,
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2
+      Y.property.isQuasiSeparatedSpace X.property.isQuasiCompactSpace f.hom.hom,
     isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.obj.2
-      X.property.2
-      f.hom.hom⟩
+      X.property.isQuasiSeparatedSpace f.hom.hom⟩
 
 /-! ### The adjoint pair of pseudofunctors on `D_qc` -/
 
@@ -158,6 +160,11 @@ def dqcRestriction : (pullPseudofunctor B S hS).Restriction IsQcqs where
     S hS f.hom E hE
   push_mem f E hE := AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f.hom
     (isQcqsHom f).qc (isQcqsHom f).qs E hE
+
+/-- The objects of `dqcRestriction` over `X` are those of `D_qc(X)`. -/
+theorem dqcRestriction_prop (X : AlgebraicSpaces B S hS) :
+    (dqcRestriction (S := S) (hS := hS)).prop X = Dqc X :=
+  rfl
 
 /-- The pullback pseudofunctor with adjunctions `X ↦ D_qc(X)`, `f ↦ Lf^* ⊣ Rf_*` on `Sp`, with the
 adjunctions `adjQc` and the isomorphisms `pullIdQc` and `pullCompQc`.  Its axioms are those of the
@@ -278,8 +285,9 @@ theorem delta_pull : (pull f).IsTriangulated :=
 /-- Lemma 2.13, `Δ`: the adjunction `Lf^* ⊣ Rf_*` is compatible with the shifts of `D(𝒪_Y)` and
 `D(𝒪_X)`, i.e. its unit and counit are morphisms of `Δ`-functors (AxiomMath's
 `smallEtaleDerivedModuleAdjunction_commShift`). -/
-theorem delta_adj : (pullPushAdj f).CommShift ℤ :=
-  smallEtaleDerivedModuleAdjunction_commShift B S hS f
+theorem delta_adj : (pullPushAdj f).CommShift ℤ := by
+  rw [pullPushAdj_eq]
+  exact smallEtaleDerivedModuleAdjunction_commShift B S hS f
 
 /-- Lemma 2.13, `Δ`: `Rf_* : D(𝒪_X) ⥤ D(𝒪_Y)` is a triangulated functor: it is the right adjoint
 of the triangulated functor `Lf^*`, the adjunction being compatible with the shifts. -/
