@@ -30,6 +30,7 @@ import FourierMukaiExamples.CategoricalPreliminaries.LocalizingGenerator
 import FourierMukaiExamples.CategoricalPreliminaries.SerreTrace
 import FourierMukaiExamples.CategoricalPreliminaries.TwoCategory
 import FourierMukaiExamples.CompleteIntersection.Deviations
+import FourierMukaiExamples.DirectImageLocalization.ArithmeticConic
 import FourierMukaiExamples.Duality.BaseChange
 import FourierMukaiExamples.Duality.Compactification
 import FourierMukaiExamples.Duality.EtaleShriek

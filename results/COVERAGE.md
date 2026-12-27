@@ -516,6 +516,207 @@ The results of this preprint which the library proves for the others.
 | Thm 5.5 | `thm:global_growth` | P | `hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk` (`FourierMukai/CompleteIntersection/HomGrowth.lean`) |
 | Rmk 6.1 | `rmk:general` | P | `isLocalCompleteIntersection_iff_of_areFourierMukaiPartners`; the functor induced by the kernel is exact and `k`-linear: `isTriangulated_and_linear_fourierMukaiOn` (`FourierMukai/CompleteIntersection/DerivedInvariance.lean`) |
 
+## Lan26m, *Bondal–Orlov localization for klt type singularities*
+
+| # | label | status | where / note |
+|---|---|---|---|
+| Conj 1.1 | `conj:intro-bondal-orlov` | – | A conjecture, not a result. |
+| Thm 1.2 | `thm:intro-spaces` | — | not formalized yet |
+| Cor 1.3 | `cor:intro-varieties` | — | not formalized yet |
+| Thm 1.4 | `thm:intro-cd2` | P | `isEquivalence_quotientPush` (`FourierMukai/DirectImageLocalization/Equivalence.lean`) |
+| Ex 1.5 | `ex:intro-klt-type` | — | not formalized yet |
+| Lem 2.1 | `lem:preliminaries-verdier` | P | (1) `CategoryTheory.ObjectProperty.map_eq_zero_iff_exists_fac` (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientLift.lean`); (2) `CategoryTheory.ObjectProperty.isZero_trW_Q_obj_iff` (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientZero.lean`); (3) `CategoryTheory.Functor.existsUnique_iso_liftVerdierQuotient`, `CategoryTheory.Functor.existsUnique_trW_Q_comp_eq`, `CategoryTheory.Functor.isTriangulated_liftVerdierQuotient` (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientLift.lean`); (4) `CategoryTheory.ObjectProperty.bijective_whiskerLeft` (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientLift.lean`) |
+| Lem 2.2 | `lem:thick` | P | (1) `CategoryTheory.Functor.reflectsIsomorphisms_of_kernel_le_isZero` (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/ConservativeFunctor.lean`); (2) `CategoryTheory.Functor.isThick_fullFrom`, `CategoryTheory.Functor.isThick_fullTo` (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/ConservativeFunctor.lean`); (3) `CategoryTheory.Functor.faithful_and_isTriangulated_essImage` (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/ConservativeFunctor.lean`) |
+| Lem 2.3 | `lem:preliminaries-mates` | — | not formalized yet |
+| Lem 2.4 | `lem:sites-local` | — | not formalized yet |
+| Lem 2.5 | `lem:sites-comparison` | — | not formalized yet |
+| Lem 2.6 | `lem:sites-affine` | — | not formalized yet |
+| Def 2.7 | `def:unit-condition` | D | `IsStructureUnitIso` (`FourierMukai/DirectImageLocalization/Defs.lean`), `isStructureUnitIso_iff` (`FourierMukai/DirectImageLocalization/StructureUnit.lean`) |
+| Rmk 2.8 | 2.8 | P | `isStructureUnitIso_of_iso` (`FourierMukai/DirectImageLocalization/StructureUnit.lean`) |
+| Lem 2.9 | `lem:basic` | P | (1) `exists_isLE_push` (`FourierMukai/DirectImageLocalization/ProperDirectImage.lean`); (2) `dminusCoh_push`, `dbCoh_push`, `supp_push_subset`, `dbCohSupported_push` (`FourierMukai/DirectImageLocalization/ProperDirectImage.lean`); (3) `dminusCoh_pull`, `supp_pull_subset` (`FourierMukai/DirectImageLocalization/ProperDirectImage.lean`); (4) `isIso_projectionFormulaMap` (`FourierMukai/DirectImageLocalization/ProperDirectImage.lean`); (5) `IsStructureUnitIso.isIso_unit_app`, `IsStructureUnitIso.surjective_ptsMap` (`FourierMukai/DirectImageLocalization/StructureUnit.lean`); (6) `IsStructureUnitIso.dminusCoh_and_isZero_push_cone_counit`, `supp_cone_counit_subset`, `exists_comp_eq_of_push_map_eq_zero` (`FourierMukai/DirectImageLocalization/StructureUnit.lean`) |
+| Lem 2.10 | `lem:preliminaries-flat-pullback` | — | not formalized yet |
+| Lem 2.11 | `lem:preliminaries-flat-base-change` | P | (1) `baseChangeMap_naturality`, `isIso_baseChangeMap` (`FourierMukai/DirectImageLocalization/FlatBaseChange.lean`); (2) `pull_map_unit_comp_baseChangeMap`, `structureUnit_snd_eq` (`FourierMukai/DirectImageLocalization/FlatBaseChange.lean`); (3) `isProperHom_snd_and_isNoetherianSpace`, `IsStructureUnitIso.pullback_snd` (`FourierMukai/DirectImageLocalization/FlatBaseChange.lean`) |
+| Def 2.12 | `def:supported-functor` | D | (1) `supportedKernel`, `SupportedQuotient` (`FourierMukai/DirectImageLocalization/Defs.lean`); (2) `quotientPush`, `quotientPushTop` (`FourierMukai/DirectImageLocalization/Defs.lean`); (3) `quotientPushEtaleLocal`, `IsStructureUnitIso.pullback_snd_strictHenselizationSpaceHom`, `quotientPushLocal`, `IsStructureUnitIso.pullback_snd_stalkHom` (`FourierMukai/DirectImageLocalization/LocalFunctor.lean`) |
+| Lem 2.13 | `lem:preliminaries-phi-conservative` | P | `kernel_quotientPush_le_isZero`, `reflectsIsomorphisms_quotientPush`, `faithful_quotientPush_of_full` (`FourierMukai/DirectImageLocalization/Basic.lean`) |
+| Lem 2.14 | `lem:spaces-unit-sites` | — | not formalized yet |
+| Lem 2.15 | `lem:limits` | — | not formalized yet |
+| Lem 2.16 | `lem:koszul` | — | not formalized yet |
+| Lem 2.17 | `lem:sh-completion` | — | not formalized yet |
+| Lem 2.18 | `lem:preliminaries-etale-local-ring` | — | not formalized yet |
+| Lem 2.19 | `lem:regular-completion` | — | not formalized yet |
+| Def 2.20 | `def:qe-space` | — | not formalized yet |
+| Lem 2.21 | `lem:spaces-qe` | — | not formalized yet |
+| Def 3.1 | `def:triangulated-roof` | — | not formalized yet |
+| Def 3.2 | `def:dense` | — | not formalized yet |
+| Lem 3.3 | `lem:summand` | — | not formalized yet |
+| Lem 3.4 | `lem:glue` | — | not formalized yet |
+| Def 3.5 | `def:triangulated-integral` | — | not formalized yet |
+| Lem 3.6 | `lem:triangulated-integral` | — | not formalized yet |
+| Def 3.7 | `def:euler-index` | — | not formalized yet |
+| Lem 3.8 | `lem:triangulated-index-point` | — | not formalized yet |
+| Not 3.9 | `not:triangulated-closed-immersion` | — | not formalized yet |
+| Lem 3.10 | `lem:triangulated-generic-pushforward` | — | not formalized yet |
+| Thm 3.11 | `thm:index` | — | not formalized yet |
+| Cor 3.12 | `cor:image` | — | not formalized yet |
+| Def 3.13 | `def:triangulated-tor` | — | not formalized yet |
+| Lem 3.14 | `lem:triangulated-tor-regular` | — | not formalized yet |
+| Lem 3.15 | `lem:composition-tor` | — | not formalized yet |
+| Lem 3.16 | `lem:composition-full` | — | not formalized yet |
+| Setup 4.1 | `setup:pointwise` | — | not formalized yet |
+| Rmk 4.2 | `rem:pointwise-setup` | — | not formalized yet |
+| Rem 4.3 | `remind:pointwise-etale-noetherian` | — | not formalized yet |
+| Rem 4.4 | `remind:pointwise-ed-square` | — | not formalized yet |
+| Lem 4.5 | `lem:phantom-criterion` | — | not formalized yet |
+| Lem 4.6 | `lem:regular-base` | — | not formalized yet |
+| Lem 4.7 | `lem:excision` | — | not formalized yet |
+| Lem 4.8 | `lem:spaces-base-quotient` | — | not formalized yet |
+| Setup 4.9 | `setup:pointwise-square` | — | not formalized yet |
+| Rmk 4.10 | `rem:pointwise-square` | — | not formalized yet |
+| Not 4.11 | `not:pointwise-koszul` | — | not formalized yet |
+| Lem 4.12 | `lem:cross` | — | not formalized yet |
+| Thm 4.13 | `thm:affine-pointwise` | — | not formalized yet |
+| Thm 4.14 | `thm:ed-gluing` | — | not formalized yet |
+| Thm 4.15 | `thm:spaces-induction` | — | not formalized yet |
+| Thm 4.16 | `thm:pointwise` | — | not formalized yet |
+| Lem 5.1 | `lem:completion-unit-tensor` | — | not formalized yet |
+| Lem 5.2 | `lem:completion-flat-local` | — | not formalized yet |
+| Rem 5.3 | `remind:completion-completion` | — | not formalized yet |
+| Prop 5.4 | `prop:completion` | — | not formalized yet |
+| Lem 5.5 | `lem:completion-henselian` | — | not formalized yet |
+| Thm 5.6 | `thm:residue` | — | not formalized yet |
+| Def 5.7 | `def:ff-supported` | — | not formalized yet |
+| Rmk 5.8 | `rem:ff-supported-isomorphism` | — | not formalized yet |
+| Prop 5.9 | `prop:local-reduction` | — | not formalized yet |
+| Thm 5.10 | `thm:global-from-complete` | — | not formalized yet |
+| Not 6.1 | `not:ascent` | — | not formalized yet |
+| Rem 6.2 | `remind:ascent-truncation` | P | `exists_isFlat_isStrictlyLE_representative`, `isIso_pullbackComparison_app_of_isStrictlyLE`, `isLE_pull`, `pullTopHomologyIso`, `homologySmallEtaleDerivedModulePullbackTopDegreeMap_naturality`, `homEquiv_pullPushAdj_toOrdinary_comp` (`FourierMukai/DirectImageLocalization/PullbackTopDegree.lean`) |
+| Lem 6.3 | `lem:ascent-global` | — | not formalized yet |
+| Lem 6.4 | `lem:ascent-factor` | — | not formalized yet |
+| Lem 6.5 | `lem:ascent-criterion` | — | not formalized yet |
+| Thm 6.6 | `thm:ascent` | — | not formalized yet |
+| Rmk 6.7 | `rem:ascent-strategy` | — | not formalized yet |
+| Lem 6.8 | `lem:unit-forced` | — | not formalized yet |
+| Lem 7.1 | `lem:towers-representatives` | — | not formalized yet |
+| Prop 7.2 | `prop:cofinal` | — | not formalized yet |
+| Def 7.3 | `def:acyclic-chain` | — | not formalized yet |
+| Thm 7.4 | `thm:tower` | — | not formalized yet |
+| Not 8.1 | `not:birational-conventions` | — | not formalized yet |
+| Def 8.2 | `def:birational-morphism` | D | `IsBirationalHom` (`FourierMukai/AlgebraicSpace/Birational/Defs.lean`) |
+| Rmk 8.3 | `rem:birational-schemes` | P | `isBirationalHom_schemeSpaceMap_iff` (`FourierMukai/AlgebraicSpace/Birational/Schemes.lean`) |
+| Lem 8.4 | `lem:birational-basic` | P | (1) `IsBirationalHom.surjective_ptsMap`, `IsBirationalHom.pullback_snd_of_isOpenImmersion` (`FourierMukai/AlgebraicSpace/Birational/Basic.lean`), `IsBirationalHom.pullback_snd_stalkHom`, `isReduced_pullback_stalkHom`, `isNormal_pullback_stalkHom`, `isRegularSpace_pullback_stalkHom`, `exists_iso_yonedaSpace_pullback_stalkHom` (`FourierMukai/AlgebraicSpace/Birational/LocalRing.lean`); (2) `IsBirationalHom.isIntegralSpace`, `IsBirationalHom.ptsMap_eq_iff` (`FourierMukai/AlgebraicSpace/Birational/Basic.lean`); (3) `IsBirationalHom.comp`, `IsBirationalHom.of_comp` (`FourierMukai/AlgebraicSpace/Birational/Basic.lean`); (4) `IsBirationalHom.pullback_snd` (`FourierMukai/AlgebraicSpace/Birational/Basic.lean`) |
+| Def 8.5 | `def:snc` | — | not formalized yet |
+| Rem 8.6 | `remind:blow-up` | — | not formalized yet |
+| Thm 8.7 | `thm:resolution` | — | not formalized yet |
+| Lem 8.8 | `lem:birational-dominate` | — | not formalized yet |
+| Lem 8.9 | `lem:unit-permanence` | — | not formalized yet |
+| Lem 8.10 | `lem:unit-generic-dualizing` | — | not formalized yet |
+| Lem 8.11 | `lem:unit-generic` | — | not formalized yet |
+| Lem 8.12 | `lem:birational-unit` | — | not formalized yet |
+| Lem 8.13 | `lem:spaces-pullback-regular` | — | not formalized yet |
+| Prop 8.14 | `prop:spaces-affine-reduction` | — | not formalized yet |
+| Thm 8.15 | `thm:graph` | — | not formalized yet |
+| Def 8.16 | `def:rational` | — | not formalized yet |
+| Rmk 8.17 | `rem:rational-definition` | — | not formalized yet |
+| Prop 8.18 | `prop:rational-well-defined` | — | not formalized yet |
+| Rmk 8.19 | `rem:birational-definitions` | — | not formalized yet |
+| Cor 8.20 | `cor:rational-forced` | — | not formalized yet |
+| Not 9.1 | `not:vanishing-conventions` | — | not formalized yet |
+| Def 9.2 | `def:vanishing-divisors` | — | not formalized yet |
+| Def 9.3 | `def:vanishing-snc` | — | not formalized yet |
+| Def 9.4 | `def:vanishing-morphisms` | — | not formalized yet |
+| Rmk 9.5 | `rem:vanishing-divisors` | — | not formalized yet |
+| Lem 9.6 | `lem:vanishing-strict` | — | not formalized yet |
+| Rem 9.7 | `remind:vanishing-dualizing` | — | not formalized yet |
+| Lem 9.8 | `lem:vanishing-trace` | — | not formalized yet |
+| Def 9.9 | `def:pairs` | — | not formalized yet |
+| Lem 9.10 | `lem:vanishing-same-section` | — | not formalized yet |
+| Rmk 9.11 | `rem:vanishing-pairs-choices` | — | not formalized yet |
+| Rmk 9.12 | `rem:vanishing-comparison` | — | not formalized yet |
+| Lem 9.13 | `lem:vanishing-discrepancies` | — | not formalized yet |
+| Lem 9.14 | `lem:vanishing-log-resolution` | — | not formalized yet |
+| Setup 9.15 | `setup:vanishing-finite` | — | not formalized yet |
+| Lem 9.16 | `lem:vanishing-hurwitz` | — | not formalized yet |
+| Lem 9.17 | `lem:vanishing-finite-models` | — | not formalized yet |
+| Prop 9.18 | `prop:vanishing-finite-discrepancy` | — | not formalized yet |
+| Rmk 9.19 | `rem:vanishing-finite-literature` | — | not formalized yet |
+| Lem 9.20 | `lem:vanishing-kummer` | — | not formalized yet |
+| Def 9.21 | `def:maximally-dominating` | — | not formalized yet |
+| Thm 9.22 | `thm:murayama` | — | not formalized yet |
+| Lem 9.23 | `lem:vanishing-round-up` | — | not formalized yet |
+| Lem 9.24 | `lem:weil-vanishing` | — | not formalized yet |
+| Def 9.25 | `def:vanishing-regular` | — | not formalized yet |
+| Rem 9.26 | `remind:vanishing-regular` | — | not formalized yet |
+| Lem 9.27 | `lem:vanishing-snc-base-change` | — | not formalized yet |
+| Def 9.28 | `def:vanishing-regular-pullback` | — | not formalized yet |
+| Rmk 9.29 | `rem:vanishing-regular-pullback` | — | not formalized yet |
+| Lem 9.30 | `lem:vanishing-divisorial-base-change` | — | not formalized yet |
+| Lem 9.31 | `lem:vanishing-canonical-base-change` | — | not formalized yet |
+| Lem 9.32 | `lem:vanishing-klt-base-change` | — | not formalized yet |
+| Lem 9.33 | `lem:regular-klt` | — | not formalized yet |
+| Lem 9.34 | `lem:rational-gorenstein` | — | not formalized yet |
+| Setup 9.35 | `setup:cyclic` | — | not formalized yet |
+| Lem 9.36 | `lem:vanishing-invariants` | — | not formalized yet |
+| Lem 9.37 | `lem:vanishing-quotient-rational` | — | not formalized yet |
+| Lem 9.38 | `lem:vanishing-cyclic-klt` | — | not formalized yet |
+| Prop 9.39 | `prop:cyclic-klt` | — | not formalized yet |
+| Setup 10.1 | `setup:standing` | — | not formalized yet |
+| Not 10.2 | `not:klt-models-standing` | — | not formalized yet |
+| Def 10.3 | `def:klt-models-model` | — | not formalized yet |
+| Rmk 10.4 | `rem:klt-models-model` | — | not formalized yet |
+| Def 10.5 | `def:klt-models-divisors` | — | not formalized yet |
+| Rmk 10.6 | `rem:klt-models-divisors` | — | not formalized yet |
+| Def 10.7 | `def:klt-models-transforms` | — | not formalized yet |
+| Rmk 10.8 | `rem:klt-models-center` | — | not formalized yet |
+| Lem 10.9 | `lem:klt-models-transforms` | — | not formalized yet |
+| Not 10.10 | `not:klt-models-push` | — | not formalized yet |
+| Lem 10.11 | `lem:klt-models-push` | — | not formalized yet |
+| Lem 10.12 | `lem:klt-models-birational` | — | not formalized yet |
+| Lem 10.13 | `lem:klt-models-support` | — | not formalized yet |
+| Lem 10.14 | `lem:klt-models-fiber` | — | not formalized yet |
+| Rmk 10.15 | `rem:klt-models-round` | — | not formalized yet |
+| Lem 10.16 | `lem:klt-models-resolution` | — | not formalized yet |
+| Thm 10.17 | `thm:klt-weighted-chain` | — | not formalized yet |
+| Thm 10.18 | `thm:klt-models-lm` | — | not formalized yet |
+| Thm 10.19 | `thm:klt-extraction` | — | not formalized yet |
+| Rmk 10.20 | `rem:klt-models-xu` | — | not formalized yet |
+| Cor 10.21 | `cor:klt-local` | — | not formalized yet |
+| Rem 11.1 | `remind:spaces-local` | — | not formalized yet |
+| Def 11.2 | `def:spaces-classes` | — | not formalized yet |
+| Prop 11.3 | `prop:klt-type-local` | — | not formalized yet |
+| Lem 11.4 | `lem:index-eq` | — | not formalized yet |
+| Lem 11.5 | `lem:klt-localize` | — | not formalized yet |
+| Prop 11.6 | `prop:klt-descent` | — | not formalized yet |
+| Rmk 11.7 | `rem:klt-descent-literature` | — | not formalized yet |
+| Thm 11.8 | `thm:spaces-main` | — | not formalized yet |
+| Thm 11.9 | `thm:spaces-classes` | — | not formalized yet |
+| Cor 11.10 | `cor:spaces-resolutions` | — | not formalized yet |
+| Cor 11.11 | `cor:spaces-klt-atlas` | — | not formalized yet |
+| Thm 11.12 | `thm:klt-global` | — | not formalized yet |
+| Cor 11.13 | `cor:klt-global-equivalence` | — | not formalized yet |
+| Thm 11.14 | `thm:spaces-singular` | — | not formalized yet |
+| Rmk 11.15 | `rem:spaces-unit` | — | not formalized yet |
+| Cor 11.16 | `cor:varieties` | — | not formalized yet |
+| Rmk 11.17 | `rem:varieties-gorenstein` | — | not formalized yet |
+| Setup A.1 | `setup:appendix` | — | not formalized yet |
+| Lem A.2 | `lem:appendix-generation-amplitude` | P | `isZero_moduleHigherPushforward_of_lt`, `isLE_push_of_fibreDimensionLE` (`FourierMukai/DirectImageLocalization/FibreDimension.lean`) |
+| Lem A.3 | `lem:appendix-generation-acyclic` | P | (1) `isZero_moduleHigherPushforward_modulePullback` (`FourierMukai/DirectImageLocalization/AcyclicCover.lean`); (2) `exists_acyclic_hom` (`FourierMukai/DirectImageLocalization/AcyclicCover.lean`) |
+| Lem A.4 | `lem:cd2-surjective` | P | `exists_hom_isIso_push_map`, `exists_nonempty_iso_push` (`FourierMukai/DirectImageLocalization/Lift.lean`) |
+| Thm A.5 | `thm:cd2-localization` | P | `isEquivalence_quotientPush` (`FourierMukai/DirectImageLocalization/Equivalence.lean`) |
+| Lem A.6 | `lem:appendix-generation-dimension` | P | `exists_ptsMap_eq_topologicalKrullDim_closure_eq` (`FourierMukai/AlgebraicSpace/Dimension/FibreClosure.lean`) |
+| Cor A.7 | `cor:appendix-generation-threefold` | P | `IsBirationalHom.fibreDimensionLE_two` (`FourierMukai/DirectImageLocalization/Threefold.lean`) |
+| Rmk A.8 | `rem:cd2-shen-sun` | — | not formalized yet |
+| Lem A.9 | `lem:appendix-generation-nilpotent` | — | not formalized yet |
+| Lem A.10 | `lem:length` | — | not formalized yet |
+| Prop A.11 | `prop:index-tests` | — | not formalized yet |
+| Rem B.1 | `remind:cd2-toric` | — | not formalized yet |
+| Lem B.2 | `lem:cd2-toric-cones` | — | not formalized yet |
+| Lem B.3 | `lem:cd2-toric-cut` | — | not formalized yet |
+| Lem B.4 | `lem:cd2-toric-refinement` | — | not formalized yet |
+| Lem B.5 | `lem:cd2-toric-morphism` | — | not formalized yet |
+| Lem B.6 | `lem:cd2-toric-step` | — | not formalized yet |
+| Lem B.7 | `lem:cd2-composition` | — | not formalized yet |
+| Thm B.8 | `thm:cd2-toric` | — | not formalized yet |
+
 ## Verification of this map
 
 Rows are updated by TeX label (`scripts/coverage_row.py`) after the seven verification steps of

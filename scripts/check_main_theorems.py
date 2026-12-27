@@ -18,7 +18,12 @@ quotation, `> …`), the Lean statement (a block `lean`) and the meaning of its 
 * a Lean theorem in `README.md`, the page on what the others share, that is in no file of
   `Preprints/`;
 * no page, a source with a file in `Preprints/` and without a page, a page for no manuscript, and a
-  page without a section or a Lean theorem.
+  page without a section or a Lean theorem;
+* a result of the introduction that `Preprints/<KEY>.todo` lists as open, itself or item by item, and
+  that has a statement in `Preprints/` or a declaration tagged with the statement as printed
+  (`scripts/tags.py`): the line is out of date.
+A result of the introduction that is listed as open, and has neither, needs no section, and a source
+with no other result in its introduction needs no page; each is printed.
 Exit 1 if anything is reported.  The self-test plants a defect of each kind.
 """
 import os
@@ -27,9 +32,10 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_preprints import lean_files, lean_name  # noqa: E402
+from check_preprints import TIERS, lean_files, lean_name, unit_name  # noqa: E402
 from check_quotes import differences, tokens  # noqa: E402
 from source_table import strip_comment, tex_results  # noqa: E402
+from verify_sources import strip  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = 'results/main-theorems'
@@ -87,6 +93,59 @@ def introduction(root, key):
     return results, [name for name, (r, _) in results.items() if r.title in KINDS and r.start < end]
 
 
+def owners(results, theorems):
+    """Each theorem named after a result: the theorem -> the result with the longest label that
+    begins its name."""
+    labels = {lean_name(label): name for name, (r, _) in results.items()
+              for label in [r.label, *r.items] if label}
+    labels |= {unit_name(r.number, r): name for name, (r, _) in results.items() if not r.label}
+    out = {}
+    for theorem in theorems:
+        found = [label for label in labels if re.fullmatch(re.escape(label) + r'(\d.*|_.*)?', theorem)]
+        if found:
+            out[theorem] = labels[max(found, key=len)]
+    return out
+
+
+def tagged(root, key):
+    """The labels of `key` with a tag `@[paper KEY "label"]` of the statement as printed: without a
+    third string, or with one in parentheses."""
+    out = set()
+    for path in lean_files(root, 'FourierMukai'):
+        text = read(root, path)
+        tags = list(re.finditer(rf'\bpaper\s+{key}\s+"([^"]*)"(?:\s+"([^"]*)")?', text))
+        code = strip(text) if tags else ''
+        out |= {m[1] for m in tags if code.startswith('paper', m.start())
+                and (m[2] is None or re.fullmatch(r'\(.*\)', m[2], re.S))}
+    return out
+
+
+def open_results(root, key):
+    """The results of the introduction that `Preprints/<KEY>.todo` lists as open and that are neither
+    stated nor tagged, and the problems: those listed that are."""
+    path = f'Preprints/{key}.todo'
+    if not all(os.path.exists(os.path.join(root, p)) for p in (path, f'manuscripts/{key}/main.tex')):
+        return [], []
+    lines = [line.split('\t') for line in read(root, path).split('\n') if not line.startswith('#')]
+    listed = {fields[0] for fields in lines if fields[1:2] == ['open']}
+    results, intro = introduction(root, key)
+    names = [name for name in intro for r in [results[name][0]]
+             if (r.label or r.number) in listed or r.items and set(r.items) <= listed]
+    if not names:
+        return [], []
+    files = [f'Preprints/{tier}{key}.lean' for tier in TIERS]
+    stated = owners(results, [theorem for name in files if os.path.exists(os.path.join(root, name))
+                              for theorem in lean_theorems(without_comments(read(root, name)))])
+    tags, good, problems = tagged(root, key), [], []
+    for name in names:
+        r = results[name][0]
+        found = [f'the theorem {theorem}' for theorem, owner in stated.items() if owner == name] + \
+            [f'the tag "{label}"' for label in [r.label or r.number, *r.items] if label in tags]
+        problems += [f'{path}: {name} is listed as open, but there is {x}' for x in found]
+        good += [] if found else [name]
+    return good, problems
+
+
 def sections(page):
     """The parts of a page: (name of the result or None, text)."""
     out = [(None, '')]
@@ -121,7 +180,7 @@ def misquoted(quotation, tex, results):
     return out
 
 
-def check_page(root, key):
+def check_page(root, key, still_open):
     path = f'{PAGES}/{key}.md'
     if not os.path.exists(os.path.join(root, f'manuscripts/{key}/main.tex')):
         return [f'{path}: no manuscript manuscripts/{key}/main.tex']
@@ -133,13 +192,7 @@ def check_page(root, key):
     lean = '\n\n'.join(without_comments(read(root, name)) for name in named)
     stated, declared = lean_theorems(lean), variables(lean)
     results, intro = introduction(root, key)
-    labels = {lean_name(label): name for name, (r, _) in results.items()
-              for label in [r.label, *r.items] if label}
-    of_result = {}  # the theorem -> the result with the longest label that begins its name
-    for theorem in stated:
-        found = [label for label in labels if re.fullmatch(re.escape(label) + r'(\d.*|_.*)?', theorem)]
-        if found:
-            of_result[theorem] = labels[max(found, key=len)]
+    of_result = owners(results, stated)
     parts, seen, shown = sections(page), set(), 0
     for name, text in parts:
         for block in blocks(text):
@@ -167,7 +220,8 @@ def check_page(root, key):
                 problems.append(f'{path}: {name}: the theorem {theorem} is missing')
         if not here:
             problems.append(f'{path}: {name}: no Lean statement')
-    problems += [f'{path}: no section for {name}' for name in intro if name not in seen]
+    problems += [f'{path}: no section for {name}' for name in intro
+                 if name not in seen and name not in still_open]
     if not seen or not shown:
         problems.append(f'{path}: {len(seen)} sections and {shown} Lean theorems read')
     return problems
@@ -188,15 +242,23 @@ def check_readme(root):
 
 
 def check(root):
+    """The pages, the results passed because they are open, and the problems."""
     folder = os.path.join(root, PAGES)
     pages = sorted(f[:-3] for f in os.listdir(folder)
                    if f.endswith('.md') and f != 'README.md') if os.path.isdir(folder) else []
     if not pages:
-        return [], [f'no page in {PAGES}/']
-    problems = [problem for key in pages for problem in check_page(root, key)]
+        return [], [], [f'no page in {PAGES}/']
     keys = {os.path.basename(path)[:-5] for path in lean_files(root, 'Preprints')}
-    problems += [f'{PAGES}/{key}.md: missing' for key in sorted(keys - set(pages))]
-    return pages, problems + check_readme(root)
+    passed, problems = [], []
+    for key in sorted(keys | set(pages)):
+        still_open, stale = open_results(root, key)
+        passed += [f'[{key}] {name}: open in Preprints/{key}.todo' for name in still_open]
+        problems += stale
+        if key in pages:
+            problems += check_page(root, key, still_open)
+        elif not still_open or set(introduction(root, key)[1]) - set(still_open):
+            problems.append(f'{PAGES}/{key}.md: missing')
+    return pages, passed, problems + check_readme(root)
 
 
 TEX = r"""\newtheorem{theorem}{Theorem}[section]
@@ -282,6 +344,16 @@ def self_test():
     page, readme, lean = f'{PAGES}/K.md', f'{PAGES}/README.md', 'Preprints/K.lean'
     good = {page: PAGE, readme: README, lean: LEAN, 'manuscripts/K/main.tex': TEX}
     corollary = PAGE[PAGE.index('## Corollary'):]
+    alone = PAGE.replace(corollary, '')
+    first = LEAN[:LEAN.index('/-- Two')] + 'end K\n'
+    todo, tag = 'Preprints/K.todo', 'FourierMukai/A.lean'
+    is_open = {page: alone, lean: first, readme: None, todo: '# c\ncor:two\topen\tCorollary 1.2\n'}
+    passing = [
+        ({}, []), ({readme: None}, []), (is_open, ['Corollary 1.2']),
+        ({**is_open, tag: '/-! @[paper K "cor:two"] -/\n@[paper K "cor:two"\n  "general form"]\n'
+                          '@[paper L "cor:two"]\n@[paper K "thm:one"]\n'}, ['Corollary 1.2']),
+        ({'Preprints/L.lean': 'import A\n', 'manuscripts/L/main.tex': TEX,
+          'Preprints/L.todo': 'cor:two\topen\nthm:one\topen\n'}, ['Theorem 1.1', 'Corollary 1.2'])]
     quote = PAGE[PAGE.index('> Let'):PAGE.index('```lean\ntheorem thm_one')]
     planted = [
         ('no page in', {page: None, readme: None}),
@@ -308,22 +380,35 @@ def self_test():
         ('BRACKET', {page: PAGE.replace('Let $X$ be a scheme.', '[...]')}),
         ('does not cite Theorem 2.1', {page: PAGE.replace('of Theorem 1.1', 'of Theorem 2.1')}),
         ('0 sections and 0 Lean theorems', {page: 'The statements of `Preprints/K.lean`.\n'}),
+        ('there is the theorem cor_two_affine', {todo: is_open[todo]}),
+        ('there is the theorem cor_two_x',
+         {**is_open, 'Preprints/Full/K.lean': 'theorem cor_two_x : C X := by\n  sorry\n'}),
+        ('there is the tag "cor:two"', {**is_open, tag: '@[simp, paper K\n  "cor:two"]\n'}),
+        ('there is the tag "cor:two"', {**is_open, tag: '@[paper K "cor:two" "(1)"]\n'}),
+        ('no section for Corollary 1.2', {**is_open, todo: None}),
+        ('no section for Corollary 1.2', {**is_open, todo: 'cor:two\tready\n'}),
+        ('L.md: missing', {'Preprints/L.lean': 'import A\n', 'manuscripts/L/main.tex': TEX,
+                           'Preprints/L.todo': 'cor:two\topen\n'}),
         ('README.md: thm_one is not', {readme: README.replace('↔', '→')}),
     ]
     bad = 0
-    for words, change in [(None, {}), (None, {readme: None})] + planted:
+    for change, want in passing + [(change, words) for words, change in planted]:
         with tempfile.TemporaryDirectory() as root:
             for path, text in {**good, **change}.items():
                 if text is not None:
                     os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
                     with open(os.path.join(root, path), 'w', encoding='utf8') as handle:
                         handle.write(text)
-            problems = check(root)[1]
-        if problems if words is None else not any(words in p for p in problems):
+            _, passed, problems = check(root)
+        if isinstance(want, str):
+            right = any(want in p for p in problems)
+        else:
+            right = not problems and [re.sub(r'\[.\] |:.*', '', p) for p in passed] == want
+        if not right:
             bad += 1
-            print(f'self-test: expected {words or "no problem"}, got {problems}')
+            print(f'self-test: expected {want}, got {problems} and passed {passed}')
     print(f'check_main_theorems self-test: {"FAIL" if bad else "OK"} '
-          f'({len(planted)} planted defects)')
+          f'({len(planted)} planted defects, {len(passing)} correct states)')
     return 1 if bad else 0
 
 
@@ -333,10 +418,13 @@ def main(argv):
         return 2
     if argv:
         return self_test()
-    pages, problems = check(ROOT)
+    pages, passed, problems = check(ROOT)
+    for result in passed:
+        print(f'needs no page: {result}')
     for problem in problems:
         print(problem)
-    print(f'check_main_theorems: {len(problems)} problem(s) on {len(pages)} page(s)')
+    print(f'check_main_theorems: {len(problems)} problem(s) on {len(pages)} page(s)'
+          + (f'; {len(passed)} open result(s) need no page' if passed else ''))
     return 1 if problems else 0
 
 

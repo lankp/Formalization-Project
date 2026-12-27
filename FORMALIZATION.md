@@ -10,6 +10,7 @@
 | Lan26g | Pat Lank, *Germwise singular Fourier–Mukai partnerships*, [arXiv:2610.29944](https://arxiv.org/abs/2610.29944) | formalized; [main theorems](results/main-theorems/Lan26g.md) |
 | Lan26k | Pat Lank, *Krull dimension is a Fourier–Mukai invariant*, [arXiv:2611.41136](https://arxiv.org/abs/2611.41136) | formalized; [main theorems](results/main-theorems/Lan26k.md) |
 | Lan26l | Pat Lank, *Local complete intersections are derived invariant*, [arXiv:2612.01393](https://arxiv.org/abs/2612.01393) | formalized; [main theorems](results/main-theorems/Lan26l.md) |
+| Lan26m | Pat Lank, *Bondal–Orlov localization for klt type singularities*, [arXiv:2612.37725](https://arxiv.org/abs/2612.37725) | in progress; formalized: Theorem 1.4 (= Theorem A.5) with what it rests on, Lemma 8.4, Corollary A.7; open: the other results, see [`results/TODO.md`](results/TODO.md); [main theorems](results/main-theorems/Lan26m.md) |
 | GVLMRP25 | Elías Guisado Villalgordo, Pat Lank, Kabeer Manali Rahul and Nebojsa Pavic, *Fiberwise criteria for Fourier–Mukai equivalences*, [arXiv:2512.16503](https://arxiv.org/abs/2512.16503) | cited by the others; the two results they need are proved |
 
 **Formalized** means: every numbered result is proved, by a Lean theorem that carries its label and whose

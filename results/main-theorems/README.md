@@ -13,6 +13,7 @@ Project.  "File" is relative to [`FourierMukai/`](../../FourierMukai).
 | `Lan26g.md` | [Lan26g], Examples 1.2 and 1.3, Theorem 1.5, Proposition 1.6, Corollary 1.7, Propositions 1.8 to 1.10, Corollary 1.11 |
 | `Lan26k.md` | [Lan26k], Theorem 1.2, Corollaries 1.3 and 1.4 |
 | `Lan26l.md` | [Lan26l], Theorem 1.2, Proposition 1.3, Corollaries 1.4 and 1.5 |
+| `Lan26m.md` | [Lan26m], Theorem 1.4 |
 
 ## The shape of a statement
 

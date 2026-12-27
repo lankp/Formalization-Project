@@ -38,7 +38,8 @@ instead: `Preprints/Spaces/<KEY>.lean` (the modules of `FourierMukaiSpaces`), wi
    in `Preprints/<KEY>.todo`, and not both.  A result with labelled items counts item by item; a
    result is stated when a theorem is named by its label (or an item's label) with `:` and `-`
    written `_`, or, for a result without a label, by its kind and number with `.` written `_`
-   (`remark_4_9`), possibly followed by `_` and the name of a part; a result without a label is
+   (`remark_4_9`), possibly followed by `_` and the name of a part; where the names of several
+   labels begin that of a theorem, it counts for the longest; a result without a label is
    listed by its number.  Definitions, setups, notation, numbered equations and questions are not
    counted.  Every theorem of a challenge of `KEY` is named after a label of the source;
 5. a line of `Preprints/<KEY>.todo` (`#` starts a comment) is a label or number of the source, or
@@ -289,12 +290,12 @@ def check_coverage(root):
                 stated.append(name)
         named = {lean_name(x) for r in results for x in [r.label, *r.items] if x} | \
             {unit_name(r.number, r) for r in results if not r.label}
+        stated_units = set()  # each theorem counts for the longest name that begins its own
         for name in stated:
-            if not any(name == n or name.startswith(n + '_') for n in named):
+            unit = max((n for n in named if name == n or name.startswith(n + '_')), key=len, default=None)
+            stated_units.add(unit)
+            if unit is None:
                 problems.append(f'{lean}: the theorem `{name}` is not named after a label of [{key}]')
-
-        def is_stated(name):
-            return name is not None and any(s == name or s.startswith(name + '_') for s in stated)
         unit_names = {unit_name(unit, r) for unit, r in units(results)}
         todo_path = f'Preprints/{key}.todo'
         todo = {}
@@ -317,7 +318,8 @@ def check_coverage(root):
                     problems.append(f'{todo_path}:{k}: `{fields[0]}` is listed twice')
                 todo[fields[0]] = k
         for unit, r in units(results):
-            done = is_stated(unit_name(unit, r)) or (r.label is not None and is_stated(lean_name(r.label)))
+            done = unit_name(unit, r) in stated_units or \
+                (r.label is not None and lean_name(r.label) in stated_units)
             listed = unit in todo or (r.label in todo and r.label != unit)
             if done and listed:
                 problems.append(f'{todo_path}: {r.name()} (`{unit}`) is stated in {lean} and listed')
@@ -531,6 +533,14 @@ def self_test():
         dict(spaces, **{'lakefile.toml': lakefile + pair['Spaces'].replace('"Preprints.Spaces.+"',
                                                                          '"Preprints.Spaces.P"')}), 1)
     run('lakefile has a pair without its folder', {'lakefile.toml': lakefile + pair['Full']}, 2)
+    # The labels of the items begin with that of their result: one item stated is not all of them.
+    longer = {'manuscripts/P/main.tex': SELF_TEX.replace('{lem:b1}', '{lem:b-1}').replace('{lem:b2}', '{lem:b-2}'),
+              **{f: SELF_FILES[f].replace('lem_b1', 'lem_b_1') for f in (
+                  'Preprints/P.lean', 'FourierMukaiTest/Comparator/P.lean', 'comparator/P.json')}}
+    run('item listed whose label begins with that of its result',
+        dict(longer, **{'Preprints/P.todo': todo.replace('lem:b2', 'lem:b-2')}), 0)
+    run('item neither stated nor listed whose label begins with that of its result',
+        dict(longer, **{'Preprints/P.todo': todo.replace('lem:b2\tdefinition\tnote\n', '')}), 1)
     run('whole result listed', {'Preprints/P.todo': '# c\nlem:b\topen\n1.4\topen\n'}, 1)
     run_notes('Defs importing Mathlib and a Defs',
               {'FourierMukai/Other/Defs.lean': 'import FourierMukai.Sub.Defs\nimport Mathlib.Tactic\n'}, 0)

@@ -1075,3 +1075,31 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms FourierMukai.WeakApproximability.coprod_shiftTail_biprod_eq_of_mem
 -- `FourierMukai/WeakApproximability/GluingNonVacuity.lean`
 #print axioms FourierMukai.WeakApproximability.NonVacuity.trivialRecollement
+
+-- [Lan26m] direct images along a proper morphism
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/NoetherianFromSpecStalk.lean`):
+#print axioms AlgebraicGeometry.Scheme.isAffine_and_isNoetherianRing_of_isPullback_fromSpecStalk
+#print axioms AlgebraicGeometry.Scheme.exists_isPullback_fromSpecStalk_of_isOpenImmersion
+#print axioms AlgebraicGeometry.Scheme.isLocallyNoetherian_of_isPullback_fromSpecStalk
+-- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/CounitQuotient.lean`):
+#print axioms CategoryTheory.exists_mono_forall_hom_cokernel_eq_zero
+#print axioms CategoryTheory.Adjunction.exists_cokernel_hom_isIso_map
+-- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/ConservativeFunctor.lean`):
+#print axioms CategoryTheory.Functor.fullFrom
+#print axioms CategoryTheory.Functor.fullTo
+#print axioms CategoryTheory.Functor.fullFrom_iff
+#print axioms CategoryTheory.Functor.fullTo_iff
+#print axioms CategoryTheory.Functor.unop_fullFrom_op
+#print axioms CategoryTheory.Functor.reflectsIsomorphisms_op
+#print axioms CategoryTheory.Functor.isStableUnderRetracts_fullFrom
+#print axioms CategoryTheory.Functor.isStableUnderRetracts_fullTo
+#print axioms CategoryTheory.Functor.isStableUnderShift_fullFrom
+#print axioms CategoryTheory.Functor.reflectsIsomorphisms_of_kernel_le_isZero
+#print axioms CategoryTheory.Functor.map_bijective_of_fullFrom
+#print axioms CategoryTheory.Functor.isTriangulated_fullFrom
+#print axioms CategoryTheory.Functor.map_bijective_of_fullTo
+#print axioms CategoryTheory.Functor.isTriangulated_fullTo
+#print axioms CategoryTheory.Functor.isThick_fullFrom
+#print axioms CategoryTheory.Functor.isThick_fullTo
+#print axioms CategoryTheory.Functor.faithful_of_full_of_reflectsIsomorphisms
+#print axioms CategoryTheory.Functor.faithful_and_isTriangulated_essImage

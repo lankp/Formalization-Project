@@ -93,6 +93,16 @@ zbmath = ""
 version = "the author's current version"
 tex = "manuscripts/Lan26l/main.tex"
 
+[Lan26m]
+authors = ["Pat Lank"]
+title = "Bondal–Orlov localization for klt type singularities"
+arxiv = "2612.37725"
+doi = ""
+zbmath = ""
+version = "the author's current version"
+tex = "manuscripts/Lan26m/main.tex"
+formalization = "in progress"
+
 [Nee96]
 authors = ["Amnon Neeman"]
 title = "The Grothendieck duality theorem via Bousfield's techniques and Brown representability"

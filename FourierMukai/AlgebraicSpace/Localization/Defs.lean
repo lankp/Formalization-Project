@@ -24,6 +24,7 @@ scheme with a point `u` of `U` over `p`; it defines the morphism `Spec 𝒪_{U,u
 * `FourierMukai.AlgebraicSpace.stalkObject`: the object `Spec 𝒪_{T,p}` of the site over `S`.
 * `FourierMukai.AlgebraicSpace.stalkHom`: the canonical morphism `l_p : Spec 𝒪_{T,p} ⟶ T` of the
   represented algebraic spaces.
+* `FourierMukai.AlgebraicSpace.stalkClosedPoint`: the closed point of `Spec 𝒪_{T,p}`.
 * `FourierMukai.AlgebraicSpace.EtaleGerm X p`: the étale germs of `(X, p)`.
 * `FourierMukai.AlgebraicSpace.EtaleGerm.localSpace`, `…localHom`: the spectrum of the local ring of
   `U` at `u`, and its morphism to `X`.
@@ -60,6 +61,12 @@ abbreviation, so that lemmas on represented morphisms apply. -/
 abbrev stalkHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
     Space.yonedaSpace B S hS (stalkObject T p) ⟶ Space.yonedaSpace B S hS T :=
   ObjectProperty.homMk (yoneda.map (stalkObjectHom T p))
+
+/-- The closed point of `Spec 𝒪_{T,p}`, as a point of the algebraic space. -/
+def stalkClosedPoint {T : BigFppfOver B S hS} (p : (BigFppfOver.toScheme B S hS).obj T) :
+    Pts (Space.yonedaSpace B S hS (stalkObject T p)) :=
+  (Space.pointsEquivScheme B S hS (stalkObject T p)).symm
+    (IsLocalRing.closedPoint (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p))
 
 end FourierMukai.AlgebraicSpace
 

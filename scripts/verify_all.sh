@@ -171,7 +171,7 @@ done
 ROW4=("$S" "$N")
 
 # 3. Axioms of the audits and of the statement checks.
-AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(FourierMukaiTest/AuditFull.lean FourierMukaiTest/AuditFullCoherent.lean FourierMukaiTest/AuditFullCompleteIntersection.lean FourierMukaiTest/AuditFullCounterexamples.lean FourierMukaiTest/AuditFullDerivedEquivalence.lean FourierMukaiTest/AuditFullDuality.lean FourierMukaiTest/AuditFullExamples.lean FourierMukaiTest/AuditFullInvariants.lean FourierMukaiTest/AuditFullLocalAlgebra.lean FourierMukaiTest/AuditFullSingularity.lean FourierMukaiTest/AuditExamples.lean)
+AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(FourierMukaiTest/AuditFull.lean FourierMukaiTest/AuditFullCoherent.lean FourierMukaiTest/AuditFullCompleteIntersection.lean FourierMukaiTest/AuditFullCounterexamples.lean FourierMukaiTest/AuditFullDerivedEquivalence.lean FourierMukaiTest/AuditFullDirectImage.lean FourierMukaiTest/AuditFullDuality.lean FourierMukaiTest/AuditFullExamples.lean FourierMukaiTest/AuditFullInvariants.lean FourierMukaiTest/AuditFullLocalAlgebra.lean FourierMukaiTest/AuditFullSingularity.lean FourierMukaiTest/AuditExamples.lean)
 S=PASS; N=""; TOTAL=0
 for f in "${AUDITS[@]}"; do
   out="$LOGDIR/audit-$(basename "$f" .lean).out"; LOGS+=("$out")

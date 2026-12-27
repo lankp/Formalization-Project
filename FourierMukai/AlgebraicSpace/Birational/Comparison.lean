@@ -1,0 +1,83 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import FourierMukai.AlgebraicSpace.Birational.Basic
+public import StacksFrontier.AlgebraicGeometry.Spaces.BirationalIsoOverDenseOpen
+public import StacksFrontier.AlgebraicGeometry.Spaces.BirationalOfIsoOverOpen
+public import StacksFrontier.AlgebraicGeometry.Spaces.GenericPointsFiniteComponents
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FinitePresentation
+
+/-!
+# The two notions of a birational morphism
+
+The Stacks Project calls a morphism of decent algebraic spaces with finitely many irreducible
+components birational if it induces a bijection between the generic points of the irreducible
+components and isomorphisms of the local rings at these points (Tag 0ACV).  For a proper morphism of
+Noetherian algebraic spaces this is equivalent to being an isomorphism over a dense open subspace
+whose inverse image is dense.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.isBirationalHom_iff_isBirational`: the equivalence.
+
+## References
+
+* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 8.2 and the
+  remark after it.
+* [Stacks] The Stacks Project, Tags 0ACV and 0BBF.
+
+## Tags
+
+algebraic space, birational morphism, generic point
+-/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space TopologicalSpace
+
+universe u
+
+namespace FourierMukai.AlgebraicSpace
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
+
+/-- A proper morphism of Noetherian algebraic spaces is birational (an isomorphism over a dense open
+subspace whose inverse image is dense) if and only if it is birational in the sense of the Stacks
+Project, Tag 0ACV.
+
+The definition through a dense open subspace is the one used here, since the open subspace occurs in
+the proofs.  That the morphism is an isomorphism over a dense open subspace is Stacks, Tag 0BBF; the
+inverse image is dense because it contains the generic points of the irreducible components of
+$|Y|$. -/
+theorem isBirationalHom_iff_isBirational (f : Y ⟶ X) (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) (hdY : IsDecentSpace B S hS Y.1) (hdX : IsDecentSpace B S hS X.1)
+    (hfY : (irreducibleComponents (Pts Y)).Finite) (hfX : (irreducibleComponents (Pts X)).Finite) :
+    IsBirationalHom f ↔ IsBirational B S hS Y.2 X.2 hdY hdX hfY hfX f.hom := by
+  constructor
+  · rintro ⟨U, hU, hUX, hUY, hfU⟩
+    have hUo := isOpen_range_pointsMap_of_isOpenImmersion B S hS U.ι hU.2
+    have : IsIso (U.fromPreimage f.hom) := by
+      rw [← (Subfunctor.isPullback_fromPreimage U f.hom).flip.isoPullback_hom_snd]
+      infer_instance
+    refine isBirational_of_isIso_fromPreimage Y.2 X.2 hdY hdX hfY hfX f.hom U hU ?_ ?_
+    · rw [range_pointsMap_preimage_ι]
+      exact fun y hy ↦ mem_of_mem_genericPoints_of_dense
+        (hUo.preimage (continuous_pointsMap B S hS f.hom)) hUY hfY hy
+    · exact fun x hx ↦ mem_of_mem_genericPoints_of_dense hUo hUX hfX hx
+  · intro h
+    obtain ⟨U, hU, hUX, hfU⟩ := exists_isDenseOpenSubspace_isIso_pullback_snd_of_isBirational B S hS
+      Y.2 X.2 hdY hdX hfY hfX f.hom h (.inr hf.1)
+      (.inr (isLocallyOfFinitePresentation_of_isLocallyOfFiniteType B S hS Y.2 X.2 f.hom hX.2.2
+        hf.2.1.1))
+    refine ⟨U, hU, hUX, ?_, hfU⟩
+    have hUo := isOpen_range_pointsMap_of_isOpenImmersion B S hS U.ι hU.2
+    have : QuasiSober (Pts Y) := quasiSober_points_of_isDecentSpace B S hS Y.2 hdY
+    refine Dense.mono (fun y hy ↦ ?_) (dense_iff_closure_eq.2 (genericPoints.closure (α := Pts Y)))
+    exact mem_of_mem_genericPoints_of_dense hUo hUX hfX
+      ((IsBirational.bijOn B S hS Y.2 X.2 hdY hdX hfY hfX h).mapsTo hy)
+
+end FourierMukai.AlgebraicSpace

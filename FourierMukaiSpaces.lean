@@ -7,6 +7,7 @@ Authors: Pat Lank
 import FourierMukai
 import FourierMukai.AlgebraicSpace.Affine.Basic
 import FourierMukai.AlgebraicSpace.Basic
+import FourierMukai.AlgebraicSpace.Birational.Defs
 import FourierMukai.AlgebraicSpace.Categories
 import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPointDepth
 import FourierMukai.AlgebraicSpace.CohenMacaulay.ClosedPoints
@@ -134,6 +135,7 @@ import FourierMukai.ForStacks.CategoryTheory.Shift.CommShiftAdd
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientLift
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
 import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedExtendRestrictTensor
 import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensor

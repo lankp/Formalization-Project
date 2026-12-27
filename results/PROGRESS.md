@@ -15,6 +15,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 | Lan26g | 47 | 0 | 0 | 0 | 5 | 1 | 0 | 53 |
 | Lan26k | 33 | 0 | 0 | 0 | 6 | 2 | 0 | 41 |
 | Lan26l | 17 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
+| Lan26m | 16 | 0 | 0 | 0 | 3 | 0 | 169 | 188 |
 
 | code | meaning |
 |---|---|
@@ -65,7 +66,7 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | definitions `…Input`, `…Inputs` and `…Statement` | 0 |
 | declarations `…_unconditional` | 0 |
 | `erw` | 0 |
-| `abbrev` | 326 |
+| `abbrev` | 332 |
 | `scripts/nolints.json`: findings of `runLinter` | 0 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 0 |
 
@@ -75,4 +76,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-1488 Lean modules, 278,771 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+1513 Lean modules, 283,709 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

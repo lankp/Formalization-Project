@@ -1,0 +1,620 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Birational.LocalRing
+import FourierMukai.AlgebraicSpace.Birational.Schemes
+import FourierMukai.AlgebraicSpace.Dimension.FibreClosure
+import FourierMukai.DirectImageLocalization.AcyclicCover
+import FourierMukai.DirectImageLocalization.Basic
+import FourierMukai.DirectImageLocalization.Equivalence
+import FourierMukai.DirectImageLocalization.FibreDimension
+import FourierMukai.DirectImageLocalization.FlatBaseChange
+import FourierMukai.DirectImageLocalization.Lift
+import FourierMukai.DirectImageLocalization.ProperDirectImage
+import FourierMukai.DirectImageLocalization.PullbackTopDegree
+import FourierMukai.DirectImageLocalization.StructureUnit
+import FourierMukai.DirectImageLocalization.Threefold
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.ConservativeFunctor
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
+
+/-!
+# The solution of the third-tier comparator for [Lan26m]
+
+Each statement of `Preprints/Full/Lan26m.lean`, proved from the library's tagged theorem: the
+solution module of `comparator/Full/Lan26m.json`.
+-/
+
+namespace Lan26m
+
+section
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open AlgebraicGeometry AlgebraicGeometry.Space DerivedCategory
+open FourierMukai FourierMukai.AlgebraicSpace FourierMukai.DirectImageLocalization
+open FourierMukai.IntegralTransform FourierMukai.IntegralTransform.Elliptic
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
+
+/-- **Definition 2.7**, by
+`FourierMukai.DirectImageLocalization.isStructureUnitIso_iff`. -/
+theorem def_unit_condition (f : Y ⟶ X) : IsStructureUnitIso f ↔
+    IsIso (structureMap f) ∧ ∀ i : ℕ, 0 < i →
+      IsZero (moduleHigherPushforward B S hS f (SheafOfModules.unit _) i) :=
+  isStructureUnitIso_iff f
+
+/-- **Remark 2.8**, by
+`FourierMukai.DirectImageLocalization.isStructureUnitIso_of_iso`. -/
+theorem remark_2_8 (f : Y ⟶ X) (e : structureObj X ≅ (push f).obj (structureObj Y)) :
+    IsStructureUnitIso f :=
+  isStructureUnitIso_of_iso f e
+
+/-- **Lemma 2.9 (1)**, by
+`FourierMukai.DirectImageLocalization.exists_isLE_push`. -/
+theorem lem_basic_r (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
+    ∃ r : ℕ, ∀ E : D B S hS Y, Dqc Y E → ∀ m : ℤ, E.IsLE m →
+      Dqc X ((push f).obj E) ∧ ((push f).obj E).IsLE (m + r) :=
+  exists_isLE_push f hX hf
+
+/-- **Lemma 2.9 (2)**, by
+`FourierMukai.DirectImageLocalization.dminusCoh_push`. -/
+theorem lem_basic_coh_bounded_above (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
+    DminusCoh Y ≤ (DminusCoh X).inverseImage (push f) :=
+  dminusCoh_push f hX hf
+
+/-- **Lemma 2.9 (2)**, by
+`FourierMukai.DirectImageLocalization.dbCoh_push`. -/
+theorem lem_basic_coh_bounded (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
+    DbCoh Y ≤ (DbCoh X).inverseImage (push f) :=
+  dbCoh_push f hX hf
+
+/-- **Lemma 2.9 (2)**, by
+`FourierMukai.DirectImageLocalization.supp_push_subset`. -/
+theorem lem_basic_coh_supports (f : Y ⟶ X) {T : Set (Pts X)} (hT : IsClosed T) {E : D B S hS Y}
+    (hs : supp Y E ⊆ ptsMap f ⁻¹' T) : supp X ((push f).obj E) ⊆ T :=
+  supp_push_subset f hT hs
+
+/-- **Lemma 2.9 (2)**, by
+`FourierMukai.DirectImageLocalization.dbCohSupported_push`. -/
+theorem lem_basic_coh_bounded_with_supports (f : Y ⟶ X) (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) {T : Set (Pts X)} (hT : IsClosed T) :
+    DbCohSupported Y (ptsMap f ⁻¹' T) ≤ (DbCohSupported X T).inverseImage (push f) :=
+  dbCohSupported_push f hX hf hT
+
+/-- **Lemma 2.9 (3)**, by
+`FourierMukai.DirectImageLocalization.dminusCoh_pull`. -/
+theorem lem_basic_pullback_bounded_above (f : Y ⟶ X) (hY : IsNoetherianSpace Y)
+    (hX : IsNoetherianSpace X) :
+    DminusCoh X ≤ (DminusCoh Y).inverseImage (pull f) :=
+  dminusCoh_pull f hY hX
+
+/-- **Lemma 2.9 (3)**, by
+`FourierMukai.DirectImageLocalization.supp_pull_subset`. -/
+theorem lem_basic_pullback_supports (f : Y ⟶ X) {T : Set (Pts X)} {E : D B S hS X}
+    (hs : supp X E ⊆ T) :
+    supp Y ((pull f).obj E) ⊆ ptsMap f ⁻¹' T :=
+  supp_pull_subset f hs
+
+/-- **Lemma 2.9 (4)**, by
+`FourierMukai.DirectImageLocalization.isIso_projectionFormulaMap`. -/
+theorem lem_basic_projection (f : Y ⟶ X) (hf : IsProperHom f) {F : D B S hS Y} (hF : Dqc Y F)
+    {E : D B S hS X} (hE : Dqc X E) : IsIso (smallEtaleProjectionFormulaMap B S hS f F E) :=
+  isIso_projectionFormulaMap f hf hF hE
+
+/-- **Lemma 2.9 (5)**, by
+`FourierMukai.DirectImageLocalization.IsStructureUnitIso.isIso_unit_app`. -/
+theorem lem_basic_unit {f : Y ⟶ X} (h : IsStructureUnitIso f) (hf : IsProperHom f)
+    {E : D B S hS X} (hE : Dqc X E) : IsIso ((pullPushAdj f).unit.app E) :=
+  IsStructureUnitIso.isIso_unit_app h hf hE
+
+/-- **Lemma 2.9 (5)**, by
+`FourierMukai.DirectImageLocalization.IsStructureUnitIso.surjective_ptsMap`. -/
+theorem lem_basic_unit_surjectivity {f : Y ⟶ X} (h : IsStructureUnitIso f) (hf : IsProperHom f) :
+    Function.Surjective (ptsMap f) :=
+  IsStructureUnitIso.surjective_ptsMap h hf
+
+/-- **Lemma 2.9 (6)**, by
+`FourierMukai.DirectImageLocalization.IsStructureUnitIso.dminusCoh_and_isZero_push_cone_counit`. -/
+theorem lem_basic_factor {f : Y ⟶ X} {E C : D B S hS Y} {p : E ⟶ C}
+    {d : C ⟶ ((pull f).obj ((push f).obj E))⟦(1 : ℤ)⟧} (h : IsStructureUnitIso f)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hE : DminusCoh Y E)
+    (hC : Triangle.mk ((pullPushAdj f).counit.app E) p d ∈ distTriang _) :
+    DminusCoh Y C ∧ IsZero ((push f).obj C) :=
+  IsStructureUnitIso.dminusCoh_and_isZero_push_cone_counit h hX hf hE hC
+
+/-- **Lemma 2.9 (6)**, by
+`FourierMukai.DirectImageLocalization.supp_cone_counit_subset`. -/
+theorem lem_basic_factor_supports {f : Y ⟶ X} {E C : D B S hS Y} {p : E ⟶ C}
+    {d : C ⟶ ((pull f).obj ((push f).obj E))⟦(1 : ℤ)⟧}
+    (hC : Triangle.mk ((pullPushAdj f).counit.app E) p d ∈ distTriang _)
+    {T : Set (Pts X)} (hT : IsClosed T) (hs : supp Y E ⊆ ptsMap f ⁻¹' T) :
+    supp Y C ⊆ ptsMap f ⁻¹' T :=
+  supp_cone_counit_subset hC hT hs
+
+/-- **Lemma 2.9 (6)**, by
+`FourierMukai.DirectImageLocalization.exists_comp_eq_of_push_map_eq_zero`. -/
+theorem lem_basic_factor_factorization {f : Y ⟶ X} {E C : D B S hS Y} {p : E ⟶ C}
+    {d : C ⟶ ((pull f).obj ((push f).obj E))⟦(1 : ℤ)⟧}
+    (hC : Triangle.mk ((pullPushAdj f).counit.app E) p d ∈ distTriang _) {E' : D B S hS Y}
+    (α : E ⟶ E') (hα : (push f).map α = 0) : ∃ β : C ⟶ E', p ≫ β = α :=
+  exists_comp_eq_of_push_map_eq_zero hC α hα
+
+/-- **Lemma A.2**, by
+`FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_of_lt`. -/
+theorem lem_appendix_generation_amplitude {f : Y ⟶ X} (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) {e : ℕ} (he : FibreDimensionLE f hX.2.1 e)
+    {G : Space.Modules.{u, u} B S hS Y.1 Y.2} (hG : coh Y G)
+    {j : ℕ} (hj : e < j) : IsZero (moduleHigherPushforward B S hS f G j) :=
+  isZero_moduleHigherPushforward_of_lt hX hf he hG hj
+
+/-- **Lemma A.2**, by
+`FourierMukai.DirectImageLocalization.isLE_push_of_fibreDimensionLE`. -/
+theorem lem_appendix_generation_amplitude_complexes {f : Y ⟶ X} (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) {e : ℕ} (he : FibreDimensionLE f hX.2.1 e)
+    {E : D B S hS Y} (hE : DminusCoh Y E) {m : ℤ}
+    (hm : E.IsLE m) : ((push f).obj E).IsLE (m + e) :=
+  isLE_push_of_fibreDimensionLE hX hf he hE hm
+
+/-! ### Birational morphisms -/
+
+section
+
+variable {f : Y ⟶ X} {V : AlgebraicSpaces B S hS} {a : V ⟶ Y}
+
+/-- **Lemma 8.4 (1), first claim**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.surjective_ptsMap`. -/
+theorem lem_birational_basic_restrict_surjectivity (h : IsBirationalHom f) (hf : IsProperHom f) :
+    Function.Surjective (ptsMap f) :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.surjective_ptsMap h hf
+
+/-- **Lemma 8.4 (1), second claim**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd_of_isOpenImmersion`. -/
+theorem lem_birational_basic_restrict_open_subspaces {X' : AlgebraicSpaces B S hS}
+    (h : IsBirationalHom f) (hf : IsProperHom f) (hX : IsNoetherianSpace X) (c : X' ⟶ X)
+    (hc : IsOpenImmersion B S hS c.hom) :
+    IsProperHom (pullback.snd f c) ∧ IsBirationalHom (pullback.snd f c) :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd_of_isOpenImmersion h hf hX c hc
+
+/-- **Lemma 8.4 (2), first claim**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.isIntegralSpace`. -/
+theorem lem_birational_basic_integral (h : IsBirationalHom f) (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) (hXi : IsIntegralSpace B S hS X.1)
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsReduced T)) :
+    IsIntegralSpace B S hS Y.1 :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.isIntegralSpace h hX hf hXi hY
+
+/-- **Lemma 8.4 (2), second and third claims**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.ptsMap_eq_iff`. -/
+theorem lem_birational_basic_integral_generic_points (h : IsBirationalHom f)
+    (hX : IsNoetherianSpace X) {x : Pts X}
+    (hx : IsGenericPoint x Set.univ) {y₀ : Pts Y} (hy₀ : IsGenericPoint y₀ Set.univ) (y : Pts Y) :
+    ptsMap f y = x ↔ y = y₀ :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.ptsMap_eq_iff h hX hx hy₀ y
+
+/-- **Lemma 8.4 (3), first claim**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.comp`. -/
+theorem lem_birational_basic_composite (ha : IsBirationalHom a)
+    (h : IsBirationalHom f) : IsBirationalHom (a ≫ f) :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.comp ha h
+
+/-- **Lemma 8.4 (3), second claim**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.of_comp`. -/
+theorem lem_birational_basic_composite_cancellation (h : IsBirationalHom f) (hc : IsBirationalHom
+    (a ≫ f)) : IsBirationalHom a :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.of_comp h hc
+
+/-- **Lemma 8.4 (4)**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd`. -/
+theorem lem_birational_basic_flat {X' : AlgebraicSpaces B S hS} (h : IsBirationalHom f)
+    (hf : IsProperHom f) (hX : IsNoetherianSpace X) (c : X' ⟶ X) (hc : IsFlatHom c) :
+    IsProperHom (pullback.snd f c) ∧ IsBirationalHom (pullback.snd f c) :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd h hf hX c hc
+
+/-- **Remark 8.3**, by
+`FourierMukai.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff`. -/
+theorem rem_birational_schemes {V T : BigFppfOver B S hS} (h : V ⟶ T)
+    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)] :
+    IsBirationalHom (schemeSpaceMap h) ↔
+      _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map h) :=
+  FourierMukai.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff h
+
+end
+
+/-! ### Birational morphisms at the local rings of a scheme -/
+
+section
+
+variable {T : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS}
+  (f : Y ⟶ Space.yonedaSpace B S hS T) (p : (BigFppfOver.toScheme B S hS).obj T)
+
+/-- **Lemma 8.4 (1), third claim**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd_stalkHom`. -/
+theorem lem_birational_basic_restrict_local_rings {T : BigFppfOver B S hS}
+    {Y : AlgebraicSpaces B S hS}
+    {f : Y ⟶ Space.yonedaSpace B S hS T} (h : IsBirationalHom f) (hf : IsProperHom f)
+    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    (p : (BigFppfOver.toScheme B S hS).obj T) :
+    IsProperHom (pullback.snd f (stalkHom T p)) ∧
+      IsBirationalHom (pullback.snd f (stalkHom T p)) :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd_stalkHom h hf hT p
+
+/-- **Lemma 8.4 (1), fourth claim**, by
+`FourierMukai.AlgebraicSpace.isReduced_pullback_stalkHom`. -/
+theorem lem_birational_basic_restrict_reduced
+    (h : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsReduced V)) :
+    HasEtaleLocalProperty B S hS (pullback f (stalkHom T p)).1
+      (fun V : Scheme.{u} ↦ IsReduced V) :=
+  FourierMukai.AlgebraicSpace.isReduced_pullback_stalkHom f p h
+
+/-- **Lemma 8.4 (1), fourth claim**, by
+`FourierMukai.AlgebraicSpace.isNormal_pullback_stalkHom`. -/
+theorem lem_birational_basic_restrict_normal
+    (h : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsNormal V)) :
+    HasEtaleLocalProperty B S hS (pullback f (stalkHom T p)).1
+      (fun V : Scheme.{u} ↦ IsNormal V) :=
+  FourierMukai.AlgebraicSpace.isNormal_pullback_stalkHom f p h
+
+/-- **Lemma 8.4 (1), fourth claim**, by
+`FourierMukai.AlgebraicSpace.isRegularSpace_pullback_stalkHom`. -/
+theorem lem_birational_basic_restrict_regular (h : IsRegularSpace Y) :
+    IsRegularSpace (pullback f (stalkHom T p)) :=
+  FourierMukai.AlgebraicSpace.isRegularSpace_pullback_stalkHom f p h
+
+/-- **Lemma 8.4 (1), fifth claim**, by
+`FourierMukai.AlgebraicSpace.exists_iso_yonedaSpace_pullback_stalkHom`. -/
+theorem lem_birational_basic_restrict_schemes {V : BigFppfOver B S hS}
+    (f : Space.yonedaSpace B S hS V ⟶ Space.yonedaSpace B S hS T) :
+    ∃ W : BigFppfOver B S hS, Nonempty (pullback f (stalkHom T p) ≅ Space.yonedaSpace B S hS W) ∧
+      ∀ w : (BigFppfOver.toScheme B S hS).obj W, ∃ v : (BigFppfOver.toScheme B S hS).obj V,
+        Nonempty (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w ≅
+          ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) :=
+  FourierMukai.AlgebraicSpace.exists_iso_yonedaSpace_pullback_stalkHom p f
+
+end
+
+/-! ### Morphisms with fibres of dimension at most two -/
+
+section
+
+variable {f : Y ⟶ X}
+
+/-- **Lemma A.3 (1)**, by
+`FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_modulePullback`. -/
+theorem lem_appendix_generation_acyclic_pullback (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2)
+    (N : Space.Modules.{u, u} B S hS X.1 X.2) (hN : coh X N) {j : ℕ} (hj : 0 < j) :
+    IsZero (moduleHigherPushforward B S hS f ((modulePullback B S hS f).obj N) j) :=
+  FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_modulePullback
+    hX hf h h2 N hN hj
+
+/-- **Lemma A.3 (2)**, by
+`FourierMukai.DirectImageLocalization.exists_acyclic_hom`. -/
+theorem lem_appendix_generation_acyclic_cover (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2)
+    (F : Space.Modules.{u, u} B S hS Y.1 Y.2) (hF : coh Y F) :
+    ∃ (G : Space.Modules.{u, u} B S hS Y.1 Y.2) (c : G ⟶ F), coh Y G ∧
+      (∀ j : ℕ, 0 < j → IsZero (moduleHigherPushforward B S hS f G j)) ∧
+      IsIso ((modulePushforward B S hS f).map c) ∧
+      ∀ Z : Set (Pts X), IsClosed Z → supp Y ((singleFunctor _ 0).obj F) ⊆ ptsMap f ⁻¹' Z →
+        supp Y ((singleFunctor _ 0).obj G) ⊆ ptsMap f ⁻¹' Z :=
+  FourierMukai.DirectImageLocalization.exists_acyclic_hom hX hf h h2 F hF
+
+/-- **Lemma A.4**, by
+`FourierMukai.DirectImageLocalization.exists_hom_isIso_push_map`. -/
+theorem lem_cd2_surjective (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2) {Z : Set (Pts X)}
+    (hZ : IsClosed Z) {M : D B S hS X} (hM : DbCohSupported X Z M) (n : ℤ) :
+    ∃ (Q C : D B S hS Y) (q : (pull f).obj M ⟶ Q) (p : Q ⟶ C)
+      (d : C ⟶ ((pull f).obj M)⟦(1 : ℤ)⟧), DbCohSupported Y (ptsMap f ⁻¹' Z) Q ∧
+        IsIso ((push f).map q) ∧ Triangle.mk q p d ∈ distTriang _ ∧ C.IsLE n :=
+  FourierMukai.DirectImageLocalization.exists_hom_isIso_push_map hX hf h h2 hZ hM n
+
+/-- **Lemma A.4**, by
+`FourierMukai.DirectImageLocalization.exists_nonempty_iso_push`. -/
+theorem lem_cd2_surjective_in_particular (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2) {Z : Set (Pts X)}
+    (hZ : IsClosed Z) {M : D B S hS X} (hM : DbCohSupported X Z M) :
+    ∃ Q : D B S hS Y, DbCohSupported Y (ptsMap f ⁻¹' Z) Q ∧ Nonempty (M ≅ (push f).obj Q) :=
+  FourierMukai.DirectImageLocalization.exists_nonempty_iso_push hX hf h h2 hZ hM
+
+end
+
+/-! ### The dimension of the fibres -/
+
+section
+
+variable {f : Y ⟶ X}
+
+/-- **Lemma A.6**, by
+`FourierMukai.AlgebraicSpace.exists_ptsMap_eq_topologicalKrullDim_closure_eq`. -/
+theorem lem_appendix_generation_dimension (f : Y ⟶ X) (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) {x : Pts X} (hx : x ∈ Set.range (ptsMap f)) :
+    ∃ y : Pts Y, ptsMap f y = x ∧ topologicalKrullDim (closure ({y} : Set (Pts Y))) =
+      dimension B S hS (pullback f (Openness.residueRepresentative hX.2.1 x).hom).1
+        (pullback f (Openness.residueRepresentative hX.2.1 x).hom).2 +
+      topologicalKrullDim (closure ({x} : Set (Pts X))) :=
+  FourierMukai.AlgebraicSpace.exists_ptsMap_eq_topologicalKrullDim_closure_eq f hX hf hx
+
+/-- **Corollary A.7**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.fibreDimensionLE_two`. -/
+theorem cor_appendix_generation_threefold (h : IsBirationalHom f) (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) (hXi : IsIntegralSpace B S hS X.1) (hYi : IsIntegralSpace B S hS Y.1)
+    (hd : dimension B S hS Y.1 Y.2 ≤ 3) :
+    FibreDimensionLE f hX.2.1 2 :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.fibreDimensionLE_two h hX hf hXi hYi hd
+
+end
+
+/-! ### Verdier quotients and exact functors -/
+
+section
+
+open Functor
+
+variable {C D C' E : Type*} [Category* C] [Category* D] [Category* C'] [Category* E]
+  [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C] [Preadditive D]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
+  [Pretriangulated C] [Pretriangulated D]
+
+/-- **Lemma 2.1 (1)**, by
+`CategoryTheory.ObjectProperty.map_eq_zero_iff_exists_fac`. -/
+theorem lem_preliminaries_verdier_morphism [CategoryTheory.IsTriangulated C] (A : ObjectProperty C)
+    [A.IsTriangulated] {M N : C} (φ : M ⟶ N) :
+    A.trW.Q.map φ = 0 ↔ ∃ (K : C) (_ : A K) (a : M ⟶ K) (b : K ⟶ N), a ≫ b = φ :=
+  CategoryTheory.ObjectProperty.map_eq_zero_iff_exists_fac A A.trW.Q φ
+
+/-- **Lemma 2.1 (2)**, by
+`CategoryTheory.ObjectProperty.isZero_trW_Q_obj_iff`. -/
+theorem lem_preliminaries_verdier_object [CategoryTheory.IsTriangulated C] (A : ObjectProperty C)
+    [A.IsTriangulated] [A.IsStableUnderRetracts] (M : C) : IsZero (A.trW.Q.obj M) ↔ A M :=
+  CategoryTheory.ObjectProperty.isZero_trW_Q_obj_iff A M
+
+/-- **Lemma 2.1 (3)**, by
+`CategoryTheory.Functor.existsUnique_trW_Q_comp_eq`. -/
+theorem lem_preliminaries_verdier_universal {A : ObjectProperty C} (F : C ⥤ D) [F.CommShift ℤ]
+    [F.IsTriangulated] (hF : A ≤ F.kernel) : ∃! G : A.trW.Localization ⥤ D, A.trW.Q ⋙ G = F :=
+  CategoryTheory.Functor.existsUnique_trW_Q_comp_eq F hF
+
+/-- **Lemma 2.1 (3)**, by
+`CategoryTheory.Functor.existsUnique_iso_liftVerdierQuotient`. -/
+theorem lem_preliminaries_verdier_universal_uniqueness {A : ObjectProperty C} (F : C ⥤ D)
+    [F.CommShift ℤ] [F.IsTriangulated] (hF : A ≤ F.kernel) (q : C ⥤ C') [q.IsLocalization A.trW]
+    (G : C' ⥤ D) (α : q ⋙ G ≅ F) : ∃! e : G ≅ F.liftVerdierQuotient hF q,
+      whiskerLeft q e.hom ≫ (F.liftVerdierQuotientIso hF q).hom = α.hom :=
+  CategoryTheory.Functor.existsUnique_iso_liftVerdierQuotient F hF q G α
+
+/-- **Lemma 2.1 (3)**, by
+`CategoryTheory.Functor.isTriangulated_liftVerdierQuotient`. -/
+theorem lem_preliminaries_verdier_universal_exactness [CategoryTheory.IsTriangulated C]
+    {A : ObjectProperty C} [A.IsTriangulated] (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
+    (hF : A ≤ F.kernel) : (F.liftVerdierQuotient hF A.trW.Q).IsTriangulated :=
+  CategoryTheory.Functor.isTriangulated_liftVerdierQuotient F hF A.trW.Q
+
+/-- **Lemma 2.1 (4)**, by
+`CategoryTheory.ObjectProperty.bijective_whiskerLeft`. -/
+theorem lem_preliminaries_verdier_natural (A : ObjectProperty C) (F G : A.trW.Localization ⥤ E) :
+    Function.Bijective (fun τ : F ⟶ G ↦ whiskerLeft A.trW.Q τ) :=
+  CategoryTheory.ObjectProperty.bijective_whiskerLeft A A.trW.Q F G
+
+/-- **Lemma 2.2 (1)**, by
+`CategoryTheory.Functor.reflectsIsomorphisms_of_kernel_le_isZero`. -/
+theorem lem_thick_conservative (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
+    (hF : F.kernel ≤ IsZero) : F.ReflectsIsomorphisms :=
+  CategoryTheory.Functor.reflectsIsomorphisms_of_kernel_le_isZero F hF
+
+/-- **Lemma 2.2 (2)**, by
+`CategoryTheory.Functor.isThick_fullFrom`. -/
+theorem lem_thick_good (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (hF : F.kernel ≤ IsZero)
+    (P : ObjectProperty C)
+    (hP : ∀ M, P M ↔ ∀ N, Function.Surjective (F.map : (M ⟶ N) → (F.obj M ⟶ F.obj N))) :
+    (∀ M, P M → ∀ N, Function.Bijective (F.map : (M ⟶ N) → (F.obj M ⟶ F.obj N))) ∧
+      P.IsTriangulated ∧ P.IsStableUnderRetracts := by
+  have := F.reflectsIsomorphisms_of_kernel_le_isZero hF
+  obtain rfl : P = F.fullFrom := by
+    ext M
+    exact hP M
+  exact F.isThick_fullFrom
+
+/-- **Lemma 2.2 (2)**, by
+`CategoryTheory.Functor.isThick_fullTo`. -/
+theorem lem_thick_good_dual (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
+    (hF : F.kernel ≤ IsZero) (P : ObjectProperty C)
+    (hP : ∀ N, P N ↔ ∀ M, Function.Surjective (F.map : (M ⟶ N) → (F.obj M ⟶ F.obj N))) :
+    (∀ N, P N → ∀ M, Function.Bijective (F.map : (M ⟶ N) → (F.obj M ⟶ F.obj N))) ∧
+      P.IsTriangulated ∧ P.IsStableUnderRetracts := by
+  have := F.reflectsIsomorphisms_of_kernel_le_isZero hF
+  obtain rfl : P = F.fullTo := by
+    ext N
+    exact hP N
+  exact F.isThick_fullTo
+
+/-- **Lemma 2.2 (3)**, by
+`CategoryTheory.Functor.faithful_and_isTriangulated_essImage`. -/
+theorem lem_thick_full (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (hF : F.kernel ≤ IsZero)
+    [F.Full] : F.Faithful ∧ F.essImage.IsTriangulated := by
+  have := F.reflectsIsomorphisms_of_kernel_le_isZero hF
+  exact F.faithful_and_isTriangulated_essImage
+
+end
+
+/-! ### The functor on the Verdier quotient by the kernel -/
+
+section
+
+variable (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) {T : Set (Pts X)}
+  (hT : IsClosed T)
+
+/-- **Lemma 2.13**, by
+`FourierMukai.DirectImageLocalization.kernel_quotientPush_le_isZero`. -/
+theorem lem_preliminaries_phi_conservative : (quotientPush f hX hf hT).kernel ≤ IsZero :=
+  FourierMukai.DirectImageLocalization.kernel_quotientPush_le_isZero f hX hf hT
+
+/-- **Lemma 2.13**, by
+`FourierMukai.DirectImageLocalization.reflectsIsomorphisms_quotientPush`. -/
+theorem lem_preliminaries_phi_conservative_isomorphisms :
+    (quotientPush f hX hf hT).ReflectsIsomorphisms :=
+  FourierMukai.DirectImageLocalization.reflectsIsomorphisms_quotientPush f hX hf hT
+
+/-- **Lemma 2.13**, by
+`FourierMukai.DirectImageLocalization.faithful_quotientPush_of_full`. -/
+theorem lem_preliminaries_phi_conservative_full [(quotientPush f hX hf hT).Full] :
+    (quotientPush f hX hf hT).Faithful :=
+  FourierMukai.DirectImageLocalization.faithful_quotientPush_of_full f hX hf hT
+
+/-- **Theorem 1.4**, by
+`FourierMukai.DirectImageLocalization.isEquivalence_quotientPush`. -/
+theorem thm_intro_cd2 (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2) :
+    (quotientPush f hX hf hT).IsEquivalence :=
+  FourierMukai.DirectImageLocalization.isEquivalence_quotientPush f hX hf h h2 hT
+
+/-- **Theorem A.5**, by
+`FourierMukai.DirectImageLocalization.isEquivalence_quotientPush`. -/
+theorem thm_cd2_localization (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2) :
+    (quotientPush f hX hf hT).IsEquivalence :=
+  FourierMukai.DirectImageLocalization.isEquivalence_quotientPush f hX hf h h2 hT
+
+end
+
+/-! ### The derived pullback and truncations -/
+
+section
+
+attribute [-instance] modules_abelian
+
+/-- **Reminder 6.2**, by
+`FourierMukai.DirectImageLocalization.exists_isFlat_isStrictlyLE_representative`. -/
+theorem remind_ascent_truncation (E : D B S hS X) (m : ℤ) (hE : E.IsLE m) :
+    ∃ K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ,
+      (∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
+        (O := (smallEtaleRingedTopos B S hS X).O) (K.X n)) ∧
+      K.IsStrictlyLE m ∧ Nonempty (DerivedCategory.Q.obj K ≅ E) :=
+  FourierMukai.DirectImageLocalization.exists_isFlat_isStrictlyLE_representative E m hE
+
+/-- **Reminder 6.2**, by
+`FourierMukai.DirectImageLocalization.isIso_pullbackComparison_app_of_isStrictlyLE`. -/
+theorem remind_ascent_truncation_termwise (f : Y ⟶ X)
+    (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) (m : ℤ)
+    [K.IsStrictlyLE m]
+    (hK : ∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
+      (O := (smallEtaleRingedTopos B S hS X).O) (K.X n)) :
+    IsIso ((smallEtaleDerivedModulePullbackComparison B S hS f).app
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) :=
+  FourierMukai.DirectImageLocalization.isIso_pullbackComparison_app_of_isStrictlyLE f K m hK
+
+/-- **Reminder 6.2**, by
+`FourierMukai.DirectImageLocalization.isLE_pull`. -/
+theorem remind_ascent_truncation_bound (f : Y ⟶ X) {E : D B S hS X} {m : ℤ} (hE : E.IsLE m) :
+    ((pull f).obj E).IsLE m :=
+  FourierMukai.DirectImageLocalization.isLE_pull f hE
+
+/-- **Reminder 6.2**, by
+`AlgebraicGeometry.Space.isIso_homologySmallEtaleDerivedModulePullbackTopDegreeMap`. -/
+theorem remind_ascent_truncation_top_cohomology (f : Y ⟶ X) (E : D B S hS X) (m : ℤ)
+    (hE : E.IsLE m) : IsIso (homologySmallEtaleDerivedModulePullbackTopDegreeMap f E m hE) :=
+  AlgebraicGeometry.Space.isIso_homologySmallEtaleDerivedModulePullbackTopDegreeMap f E m hE
+
+/-- **Reminder 6.2**, by
+`homologySmallEtaleDerivedModulePullbackTopDegreeMap_naturality`. -/
+theorem remind_ascent_truncation_naturality (f : Y ⟶ X) {E E' : D B S hS X} (φ : E ⟶ E') (m : ℤ)
+    (hE : E.IsLE m) (hE' : E'.IsLE m) :
+    (DerivedCategory.homologyFunctor _ m).map ((pull f).map φ) ≫
+        homologySmallEtaleDerivedModulePullbackTopDegreeMap f E' m hE' =
+      homologySmallEtaleDerivedModulePullbackTopDegreeMap f E m hE ≫
+        (modulePullback B S hS f).map ((DerivedCategory.homologyFunctor
+          (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) m).map φ) :=
+  homologySmallEtaleDerivedModulePullbackTopDegreeMap_naturality f φ m hE hE'
+
+/-- **Reminder 6.2**, by
+`FourierMukai.DirectImageLocalization.homEquiv_pullPushAdj_toOrdinary_comp`. -/
+theorem remind_ascent_truncation_adjoint (f : Y ⟶ X)
+    (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
+    (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
+    (g : (modulePullback B S hS f).obj F ⟶ G) :
+    (pullPushAdj f).homEquiv ((DerivedCategory.singleFunctor _ 0).obj F)
+        ((DerivedCategory.singleFunctor _ 0).obj G)
+        (smallEtaleDerivedToOrdinaryPullbackSingle f F 0 ≫
+          (DerivedCategory.singleFunctor _ 0).map g) =
+      (DerivedCategory.singleFunctor _ 0).map
+          ((modulePullbackAdjunction B S hS f).homEquiv F G g) ≫
+        (modulePushforwardSingleToDerived B S hS f).app G :=
+  FourierMukai.DirectImageLocalization.homEquiv_pullPushAdj_toOrdinary_comp f F G g
+
+section FlatBaseChange
+
+variable {X' : AlgebraicSpaces B S hS}
+
+/-- **Lemma 2.11 (1)**, by
+`FourierMukai.DirectImageLocalization.baseChangeMap_naturality`. -/
+theorem lem_preliminaries_flat_base_change_iso_naturality (f : Y ⟶ X) (g : X' ⟶ X)
+    {E E' : D B S hS Y} (a : E ⟶ E') :
+    (pull g).map ((push f).map a) ≫
+        smallEtaleDerivedModuleBaseChangeMap B S hS f g (pullback.snd f g) (pullback.fst f g)
+          pullback.condition E' =
+      smallEtaleDerivedModuleBaseChangeMap B S hS f g (pullback.snd f g) (pullback.fst f g)
+          pullback.condition E ≫
+        (push (pullback.snd f g)).map ((pull (pullback.fst f g)).map a) :=
+  FourierMukai.DirectImageLocalization.baseChangeMap_naturality f g a
+
+/-- **Lemma 2.11 (1)**, by
+`FourierMukai.DirectImageLocalization.isIso_baseChangeMap`. -/
+theorem lem_preliminaries_flat_base_change_iso (f : Y ⟶ X) (g : X' ⟶ X)
+    (hqc : IsQuasiCompact B S hS f.hom)
+    (hqs : IsQuasiSeparated B S hS f.hom) (h : IsFlatHom f ∨ IsFlatHom g) {E : D B S hS Y}
+    (hE : Dqc Y E) :
+    IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g (pullback.snd f g) (pullback.fst f g)
+      pullback.condition E) :=
+  FourierMukai.DirectImageLocalization.isIso_baseChangeMap f g hqc hqs h hE
+
+/-- **Lemma 2.11 (2)**, by
+`FourierMukai.DirectImageLocalization.pull_map_unit_comp_baseChangeMap`. -/
+theorem lem_preliminaries_flat_base_change_unit (f : Y ⟶ X) (g : X' ⟶ X) (M : D B S hS X) :
+    (pull g).map ((pullPushAdj f).unit.app M) ≫
+        smallEtaleDerivedModuleBaseChangeMap B S hS f g (pullback.snd f g) (pullback.fst f g)
+          pullback.condition ((pull f).obj M) =
+      (pullPushAdj (pullback.snd f g)).unit.app ((pull g).obj M) ≫
+        (push (pullback.snd f g)).map
+          (((smallEtaleDerivedModulePullbackCompIso B S hS (pullback.snd f g) g).hom ≫
+            (smallEtaleDerivedModulePullbackSquareIso B S hS f g (pullback.snd f g)
+              (pullback.fst f g) pullback.condition).inv).app M) :=
+  FourierMukai.DirectImageLocalization.pull_map_unit_comp_baseChangeMap f g M
+
+/-- **Lemma 2.11 (2)**, by
+`FourierMukai.DirectImageLocalization.structureUnit_snd_eq`. -/
+theorem lem_preliminaries_flat_base_change_unit_structure_sheaves (f : Y ⟶ X) (g : X' ⟶ X) :
+    structureUnit (pullback.snd f g) =
+      (pullStructureIso g).inv ≫ (pull g).map (structureUnit f) ≫
+        smallEtaleDerivedModuleBaseChangeMap B S hS f g (pullback.snd f g) (pullback.fst f g)
+          pullback.condition (structureObj Y) ≫
+        (push (pullback.snd f g)).map (pullStructureIso (pullback.fst f g)).hom :=
+  FourierMukai.DirectImageLocalization.structureUnit_snd_eq f g
+
+/-- **Lemma 2.11 (3)**, by
+`FourierMukai.DirectImageLocalization.isProperHom_snd_and_isNoetherianSpace`. -/
+theorem lem_preliminaries_flat_base_change_proper {f : Y ⟶ X} {g : X' ⟶ X} (hf : IsProperHom f)
+    (hX' : IsNoetherianSpace X') :
+    IsProperHom (pullback.snd f g) ∧ IsNoetherianSpace (pullback f g) :=
+  FourierMukai.DirectImageLocalization.isProperHom_snd_and_isNoetherianSpace hf hX'
+
+/-- **Lemma 2.11 (3)**, by
+`FourierMukai.DirectImageLocalization.IsStructureUnitIso.pullback_snd`. -/
+theorem lem_preliminaries_flat_base_change_proper_unit {f : Y ⟶ X} {g : X' ⟶ X}
+    (h : IsStructureUnitIso f) (hf : IsProperHom f)
+    (hg : IsFlatHom g) : IsStructureUnitIso (pullback.snd f g) :=
+  h.pullback_snd hf hg
+
+end FlatBaseChange
+
+end
+
+end
+
+end Lan26m

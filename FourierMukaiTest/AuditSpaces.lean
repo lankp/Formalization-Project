@@ -707,3 +707,21 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- [GL26, Lemma 2.13]: the canonical isomorphism of Stacks 0D6E
 -- (`FourierMukai/BaseChange/PushComp.lean`,
 -- `PullPush.lean`)
+
+-- [Lan26m] direct images along a proper morphism
+-- (`FourierMukai/AlgebraicSpace/Birational/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientLift.lean`):
+#print axioms CategoryTheory.ObjectProperty.isZero_obj_of_isLocalization_trW
+#print axioms CategoryTheory.ObjectProperty.map_eq_zero_iff_exists_fac
+#print axioms CategoryTheory.ObjectProperty.bijective_whiskerLeft
+#print axioms CategoryTheory.Functor.isInvertedBy_trW_of_le_kernel
+#print axioms CategoryTheory.Functor.liftVerdierQuotient
+#print axioms CategoryTheory.Functor.liftVerdierQuotientIso
+#print axioms CategoryTheory.Functor.existsUnique_iso_liftVerdierQuotient
+#print axioms CategoryTheory.Functor.existsUnique_trW_Q_comp_eq
+#print axioms CategoryTheory.Functor.instCommShiftLiftVerdierQuotient
+#print axioms CategoryTheory.Functor.commShift_liftVerdierQuotientIso_hom
+#print axioms CategoryTheory.Functor.isTriangulated_liftVerdierQuotient
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientZero.lean`):
+#print axioms CategoryTheory.ObjectProperty.isZero_trW_Q_obj_iff

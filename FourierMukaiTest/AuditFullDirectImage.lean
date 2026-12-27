@@ -1,0 +1,201 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukaiFull
+
+/-!
+# Axiom audit of the modules of `FourierMukaiFull` on direct images along a proper morphism
+
+The `#print axioms` lines of the declarations of the modules of `FourierMukaiFull.lean` for
+[Lan26m]: birational morphisms, the dimension of the fibres, and the localization given by the
+direct image along a proper morphism; each must report only `propext`, `Classical.choice` and
+`Quot.sound`.  It needs the full AxiomMath build.
+-/
+
+-- (`FourierMukai/AlgebraicSpace/Birational/Basic.lean`):
+#print axioms FourierMukai.AlgebraicSpace.dense_preimage_ptsMap_of_isFlatHom
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.dense_preimage
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.surjective_ptsMap
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd_of_isOpenImmersion
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.irreducibleSpace_pts
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.isIntegralSpace
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.ptsMap_eq_iff
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.exists_isOpen_dense_preimage_subset
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.comp
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.of_comp
+-- (`FourierMukai/AlgebraicSpace/Birational/Comparison.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isBirationalHom_iff_isBirational
+-- (`FourierMukai/AlgebraicSpace/Birational/IsoOverOpen.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isIso_pullback_snd_iff
+#print axioms FourierMukai.AlgebraicSpace.isIso_pullback_snd_of_le
+#print axioms FourierMukai.AlgebraicSpace.isIso_pullback_snd_of_isPullback
+#print axioms FourierMukai.AlgebraicSpace.isIso_pullback_snd_comp
+#print axioms FourierMukai.AlgebraicSpace.isIso_pullback_snd_of_comp
+#print axioms FourierMukai.AlgebraicSpace.range_pointsMap_pullback_fst_ι
+#print axioms FourierMukai.AlgebraicSpace.range_pointsMap_preimage_ι
+#print axioms FourierMukai.AlgebraicSpace.isOpenEmbedding_pointsMap_pullback_fst_comp
+#print axioms FourierMukai.AlgebraicSpace.injOn_ptsMap_preimage
+#print axioms FourierMukai.AlgebraicSpace.range_pointsMap_ι_subset_range_ptsMap
+#print axioms FourierMukai.AlgebraicSpace.isOpen_image_ptsMap
+#print axioms FourierMukai.AlgebraicSpace.isPreirreducible_preimage_ptsMap
+-- (`FourierMukai/AlgebraicSpace/Birational/LocalRing.lean`):
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.pullback_snd_stalkHom
+#print axioms FourierMukai.AlgebraicSpace.hasEtaleLocalProperty_pullback_of_forall_isPullback
+#print axioms FourierMukai.AlgebraicSpace.isIso_stalkMap_of_isPullback_fromSpecStalk
+#print axioms FourierMukai.AlgebraicSpace.hasEtaleLocalProperty_pullback_stalkHom
+#print axioms FourierMukai.AlgebraicSpace.isReduced_pullback_stalkHom
+#print axioms FourierMukai.AlgebraicSpace.isNormal_pullback_stalkHom
+#print axioms FourierMukai.AlgebraicSpace.isRegularSpace_pullback_stalkHom
+#print axioms FourierMukai.AlgebraicSpace.exists_iso_yonedaSpace_pullback_stalkHom
+-- (`FourierMukai/AlgebraicSpace/Birational/Schemes.lean`):
+#print axioms AlgebraicGeometry.isBirational_of_dense_of_isIso
+#print axioms AlgebraicGeometry.isBirational_iff_exists_dense_opens
+#print axioms FourierMukai.AlgebraicSpace.isIso_snd_iff_of_isPullback
+#print axioms FourierMukai.AlgebraicSpace.isIso_pullback_snd_range_iff
+#print axioms FourierMukai.AlgebraicSpace.isIso_pullback_snd_subspaceOfOpens_iff
+#print axioms FourierMukai.AlgebraicSpace.dense_range_subspaceOfOpens_iff
+#print axioms FourierMukai.AlgebraicSpace.dense_preimage_range_subspaceOfOpens_iff
+#print axioms FourierMukai.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff
+-- (`FourierMukai/AlgebraicSpace/Dimension/FibreClosure.lean`):
+#print axioms FourierMukai.AlgebraicSpace.subsingleton_pts_space
+#print axioms FourierMukai.AlgebraicSpace.hasTranscendenceDegreeAt_zero_of_isLocallyQuasiFinite
+#print axioms FourierMukai.AlgebraicSpace.topologicalKrullDim_closure_singleton_eq_add
+#print axioms FourierMukai.AlgebraicSpace.exists_hasTranscendenceDegreeAt_dimension
+#print axioms FourierMukai.AlgebraicSpace.hasTranscendenceDegreeAt_ptsMap_fst
+#print axioms FourierMukai.AlgebraicSpace.exists_ptsMap_eq_topologicalKrullDim_closure_eq
+-- (`FourierMukai/DirectImageLocalization/AcyclicCover.lean`):
+#print axioms FourierMukai.DirectImageLocalization.singleAt
+#print axioms FourierMukai.DirectImageLocalization.dminusCoh_singleAt
+#print axioms FourierMukai.DirectImageLocalization.homologyPushSingleIso
+#print axioms FourierMukai.DirectImageLocalization.singlePushHomologyZeroIso
+#print axioms FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_X₂
+#print axioms FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_X₃
+#print axioms FourierMukai.DirectImageLocalization.supp_singleAt_subset_iff
+#print axioms FourierMukai.DirectImageLocalization.isIso_homologyMap_toOrdinary
+#print axioms FourierMukai.DirectImageLocalization.coh_modulePullback
+#print axioms FourierMukai.DirectImageLocalization.coh_modulePushforward
+#print axioms
+  FourierMukai.DirectImageLocalization.supportedModules_modulePullback_modulePushforward
+#print axioms FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_modulePullback
+#print axioms FourierMukai.DirectImageLocalization.cohSecondAcyclic
+#print axioms FourierMukai.DirectImageLocalization.cohSecondAcyclic_of_epi
+#print axioms
+  FourierMukai.DirectImageLocalization.cohSecondAcyclic_modulePullback_modulePushforward
+#print axioms FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_cokernel
+#print axioms FourierMukai.DirectImageLocalization.exists_acyclic_hom
+-- (`FourierMukai/DirectImageLocalization/Basic.lean`):
+#print axioms FourierMukai.DirectImageLocalization.kernel_supportedPush
+#print axioms FourierMukai.DirectImageLocalization.kernel_quotientPush_le_isZero
+#print axioms FourierMukai.DirectImageLocalization.reflectsIsomorphisms_quotientPush
+#print axioms FourierMukai.DirectImageLocalization.faithful_quotientPush_of_full
+-- (`FourierMukai/DirectImageLocalization/Defs.lean`):
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso
+#print axioms FourierMukai.DirectImageLocalization.FibreDimensionLE
+#print axioms FourierMukai.DirectImageLocalization.supportedKernel
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_supportedKernel
+#print axioms FourierMukai.DirectImageLocalization.isStableUnderRetracts_supportedKernel
+#print axioms FourierMukai.DirectImageLocalization.SupportedQuotient
+#print axioms FourierMukai.DirectImageLocalization.toSupportedQuotient
+#print axioms FourierMukai.DirectImageLocalization.supportedPush
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftSupportedPush
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_supportedPush
+#print axioms FourierMukai.DirectImageLocalization.quotientPush
+#print axioms FourierMukai.DirectImageLocalization.quotientPushIso
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftQuotientPush
+#print axioms FourierMukai.DirectImageLocalization.commShift_quotientPushIso_hom
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_quotientPush
+#print axioms FourierMukai.DirectImageLocalization.quotientPushTop
+-- (`FourierMukai/DirectImageLocalization/Equivalence.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush
+-- (`FourierMukai/DirectImageLocalization/FibreDimension.lean`):
+#print axioms FourierMukai.DirectImageLocalization.dimension_pullback_presheaf_eq
+#print axioms FourierMukai.DirectImageLocalization.fibreDimensionLE_iff_hasRelativeDimensionLE
+#print axioms FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_of_lt
+#print axioms FourierMukai.DirectImageLocalization.isLE_push_singleFunctor
+#print axioms FourierMukai.DirectImageLocalization.isLE_push_truncGE
+#print axioms FourierMukai.DirectImageLocalization.isLE_push_of_fibreDimensionLE
+-- (`FourierMukai/DirectImageLocalization/FlatBaseChange.lean`):
+#print axioms FourierMukai.DirectImageLocalization.baseChangeMap_naturality
+#print axioms FourierMukai.DirectImageLocalization.isIso_baseChangeMap
+#print axioms FourierMukai.DirectImageLocalization.pull_map_unit_comp_baseChangeMap
+#print axioms FourierMukai.DirectImageLocalization.structureUnit_snd_eq
+#print axioms FourierMukai.DirectImageLocalization.isProperHom_snd_and_isNoetherianSpace
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.pullback_snd
+-- (`FourierMukai/DirectImageLocalization/Lift.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isIso_map_comp
+#print axioms FourierMukai.DirectImageLocalization.singleAtPushHomologyIso
+#print axioms FourierMukai.DirectImageLocalization.isIso_homologyMap_push_singleAt
+#print axioms FourierMukai.DirectImageLocalization.dbCohSupported_singleAt
+#print axioms FourierMukai.DirectImageLocalization.isZero_homology_push_singleAt
+#print axioms FourierMukai.DirectImageLocalization.exists_hom_truncGE_isIso
+#print axioms FourierMukai.DirectImageLocalization.isIso_push_map_truncGEπ_comp
+#print axioms FourierMukai.DirectImageLocalization.exists_hom_isIso_push_map
+#print axioms FourierMukai.DirectImageLocalization.exists_nonempty_iso_push
+-- (`FourierMukai/DirectImageLocalization/LocalFunctor.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isClosed_singleton_pointsEquivScheme_symm
+#print axioms FourierMukai.DirectImageLocalization.isNoetherianSpace_strictHenselizationSpace
+#print axioms FourierMukai.DirectImageLocalization.isFlatHom_strictHenselizationSpaceHom
+#print axioms FourierMukai.DirectImageLocalization.isClosed_strictHenselizationClosedPoint
+#print axioms FourierMukai.DirectImageLocalization.quotientPushEtaleLocal
+#print axioms
+  FourierMukai.DirectImageLocalization.IsStructureUnitIso.pullback_snd_strictHenselizationSpaceHom
+#print axioms FourierMukai.DirectImageLocalization.isNoetherianSpace_stalkObject
+#print axioms FourierMukai.DirectImageLocalization.isClosed_stalkClosedPoint
+#print axioms FourierMukai.DirectImageLocalization.quotientPushLocal
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.pullback_snd_stalkHom
+-- (`FourierMukai/DirectImageLocalization/ProperDirectImage.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_isLE_push
+#print axioms FourierMukai.DirectImageLocalization.dminusCoh_push
+#print axioms FourierMukai.DirectImageLocalization.dbCoh_push
+#print axioms FourierMukai.DirectImageLocalization.supp_push_subset
+#print axioms FourierMukai.DirectImageLocalization.dbCohSupported_push
+#print axioms FourierMukai.DirectImageLocalization.dminusCoh_pull
+#print axioms FourierMukai.DirectImageLocalization.supp_pull_subset
+#print axioms FourierMukai.DirectImageLocalization.isIso_projectionFormulaMap
+#print axioms FourierMukai.DirectImageLocalization.coh_eq_isCoherent
+#print axioms FourierMukai.DirectImageLocalization.isWeakSerre_coh
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_dminusCoh
+#print axioms FourierMukai.DirectImageLocalization.isClosedUnderIsomorphisms_dminusCoh
+#print axioms FourierMukai.DirectImageLocalization.dminusCoh_truncLT
+#print axioms FourierMukai.DirectImageLocalization.dminusCoh_truncGE
+#print axioms FourierMukai.DirectImageLocalization.dbCoh_truncGE_of_dminusCoh
+#print axioms FourierMukai.DirectImageLocalization.dbCoh_truncGE
+#print axioms FourierMukai.DirectImageLocalization.dbCoh_truncLT
+#print axioms FourierMukai.DirectImageLocalization.supp_truncLT_subset
+#print axioms FourierMukai.DirectImageLocalization.supp_truncGE_subset
+#print axioms FourierMukai.DirectImageLocalization.dbCohSupported_truncLT
+#print axioms FourierMukai.DirectImageLocalization.dbCohSupported_truncGE
+-- (`FourierMukai/DirectImageLocalization/PullbackTopDegree.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_isFlat_isStrictlyLE_representative
+#print axioms FourierMukai.DirectImageLocalization.isIso_pullbackComparison_app_of_isStrictlyLE
+#print axioms FourierMukai.DirectImageLocalization.isLE_pull
+#print axioms FourierMukai.DirectImageLocalization.pullTopHomologyIso
+#print axioms
+  FourierMukai.DirectImageLocalization.smallEtaleDerivedToOrdinaryPullbackSingle_naturality
+#print axioms
+  FourierMukai.DirectImageLocalization.homologySmallEtaleDerivedModulePullbackTopDegreeMap_naturality
+#print axioms
+  FourierMukai.DirectImageLocalization.pull_map_modulePushforwardSingleToDerived_comp_counit
+#print axioms FourierMukai.DirectImageLocalization.homEquiv_pullPushAdj_toOrdinary_comp
+-- (`FourierMukai/DirectImageLocalization/StructureUnit.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isStructureUnitIso_iff
+#print axioms FourierMukai.DirectImageLocalization.isStructureUnitIso_of_iso
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.isIso_unit_app
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.surjective_ptsMap
+#print axioms
+  FourierMukai.DirectImageLocalization.IsStructureUnitIso.dminusCoh_and_isZero_push_cone_counit
+#print axioms FourierMukai.DirectImageLocalization.supp_cone_counit_subset
+#print axioms FourierMukai.DirectImageLocalization.exists_comp_eq_of_push_map_eq_zero
+-- (`FourierMukai/DirectImageLocalization/Threefold.lean`):
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.isIso_of_topologicalKrullDim_lt_one
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.fibreDimensionLE_two
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/TruncationCorrection.lean`):
+#print axioms DerivedCategory.isLE_obj₃_of_isIso_homologyMap
+#print axioms DerivedCategory.isZero_homologyFunctor_obj₃_of_isZero
+#print axioms DerivedCategory.isIso_comp_of_isIso_homologyMap
+#print axioms DerivedCategory.isLE_cone_truncGEπ_comp
+-- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/RingedToposUnitStructureMap.lean`):
+#print axioms AlgebraicGeometry.RingedToposHom.isIso_unitStructureMap_of_iso

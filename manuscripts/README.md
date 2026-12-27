@@ -1,6 +1,6 @@
 # Manuscripts
 
-The TeX of the preprints, newer than arXiv.  [`FORMALIZATION.md`](../FORMALIZATION.md) gives their state.
+The TeX of the preprints, newer than arXiv unless the table says otherwise.  [`FORMALIZATION.md`](../FORMALIZATION.md) gives their state.
 `scripts/source_table.py <KEY>/main.tex` lists the numbered results; `scripts/tags.py` checks the library's
 labels against them.
 
@@ -12,6 +12,7 @@ labels against them.
 | **Lan26g**: P. Lank, *Germwise singular Fourier–Mukai partnerships* (arXiv:2610.29944) | [`Lan26g/`](Lan26g/) |
 | **Lan26k**: P. Lank, *Krull dimension is a Fourier–Mukai invariant* (arXiv:2611.41136) | [`Lan26k/`](Lan26k/) |
 | **Lan26l**: P. Lank, *Local complete intersections are derived invariant* (arXiv:2612.01393) | [`Lan26l/`](Lan26l/) |
+| **Lan26m**: P. Lank, *Bondal–Orlov localization for klt type singularities* (arXiv:2612.37725); the text is arXiv's | [`Lan26m/`](Lan26m/) |
 | **GVLMRP25**: E. Guisado Villalgordo, P. Lank, K. Manali Rahul and N. Pavic, *Fiberwise criteria for Fourier–Mukai equivalences* (arXiv:2512.16503); cited, not formalized | [`GVLMRP25/`](GVLMRP25/) |
 
 The maintainer supplies each version.  LaTeX written for the papers follows
