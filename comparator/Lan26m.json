@@ -1,0 +1,30 @@
+{
+  "challenge_module": "Preprints.Lan26m",
+  "solution_module": "FourierMukaiTest.Comparator.Lan26m",
+  "theorem_names": [
+    "Lan26m.remind_cd2_toric_second_description",
+    "Lan26m.remind_cd2_toric_monoid",
+    "Lan26m.remind_cd2_toric_face",
+    "Lan26m.remind_cd2_toric_faces_are_cones",
+    "Lan26m.remind_cd2_toric_base_change",
+    "Lan26m.remind_cd2_toric_open_immersion",
+    "Lan26m.remind_cd2_toric_separated",
+    "Lan26m.remind_cd2_toric_finite_type",
+    "Lan26m.remind_cd2_toric_open_subscheme",
+    "Lan26m.remind_cd2_toric_intersections",
+    "Lan26m.lem_cd2_toric_cones_face_monoid",
+    "Lan26m.lem_cd2_toric_cones_face_open_subscheme",
+    "Lan26m.lem_cd2_toric_cones_integral",
+    "Lan26m.lem_cd2_toric_cones_cover",
+    "Lan26m.lem_cd2_toric_cut",
+    "Lan26m.lem_cd2_toric_refinement",
+    "Lan26m.lem_cd2_toric_morphism_glue",
+    "Lan26m.lem_cd2_toric_morphism_preimage",
+    "Lan26m.lem_cd2_toric_morphism_composite"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

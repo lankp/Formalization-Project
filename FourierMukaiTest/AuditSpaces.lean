@@ -544,6 +544,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms FourierMukai.CompleteIntersection.map_diagonalExtOperator_conormalExtClass
 #print axioms IsRegularRing.exists_forall_hasProjectiveDimensionLE
 #print axioms StacksDraft.Perfect.isPerfect_of_isRegularRing
+#print axioms StacksDraft.Perfect.exists_iso_Q_obj_of_isField
 #print axioms StacksDraft.Perfect.finite_directSum_hom_of_isRegularRing
 #print axioms DerivedCategory.isIso_homologyFunctor_map_truncLEι_app
 #print axioms DerivedCategory.twoStepTriangle_distinguished
@@ -688,6 +689,10 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms CategoryTheory.Adjunction.mapVerdierQuotient_counit_app
 #print axioms CategoryTheory.Adjunction.full_and_faithful_mapVerdierQuotient_iff
 #print axioms CategoryTheory.Adjunction.full_and_faithful_mapVerdierQuotient_rightAdjoint_iff
+
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientFullyFaithful.lean`)
+#print axioms CategoryTheory.Functor.exists_trW_map_comp_eq
+#print axioms CategoryTheory.Functor.full_and_faithful_of_exists_fac
 #print axioms CategoryTheory.Adjunction.isTriangulated_and_isStableUnderRetracts_coneMem_unit
 #print axioms CategoryTheory.Adjunction.isTriangulated_and_isStableUnderRetracts_coneMem_counit
 

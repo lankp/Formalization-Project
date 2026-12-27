@@ -1,0 +1,219 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import FourierMukai.AlgebraicSpace.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
+import FourierMukai.AlgebraicSpace.Coherent.OpenExtension
+import FourierMukai.AlgebraicSpace.GenericPointChart
+import FourierMukai.AlgebraicSpace.ProperOverField
+import FourierMukai.BaseChange.BoundedCoherent.Coherent
+import FourierMukai.Openness.Deformation
+import StacksFrontier.AlgebraicGeometry.Quot.CoherentStackIsoInvariance
+import StacksFrontier.AlgebraicGeometry.Quot.CoherentStackLimitModules
+import StacksFrontier.AlgebraicGeometry.Quot.CoherentStackStageSystem
+import StacksFrontier.AlgebraicGeometry.Spaces.Chow.AffineSpaceFibresSpreadOut
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentFinitePresentation
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
+import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.MonomorphismPoints
+
+/-!
+# Extension of coherent modules from the generic fibre
+
+Let `f : P ⟶ W` be a proper morphism to an integral Noetherian algebraic space with generic point
+`η`.  The fibre of `f` over `η` is the limit of the preimages of the affine open neighbourhoods of
+`η`, so that a coherent module on the fibre comes from one of these preimages, by AxiomMath's
+`Space.CoherentSituation.finitePresentationModule_isColimit_baseChange` (Stacks 07V7), and extends
+from there to `P`.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.exists_iso_hom_comp_eq_of_mono`: two monomorphisms from spectra of
+  fields representing the same point are isomorphic.
+* `FourierMukai.AlgebraicSpace.exists_isCoherent_nonempty_modulePullback_iso`: every coherent module
+  on the fibre over the generic point is the inverse image of a coherent module.
+
+## References
+
+* [Lan26m], proof of Lemma 3.10 (`lem:triangulated-generic-pushforward`)
+* [Stacks] The Stacks Project, Tag 07V7.
+
+## Tags
+
+coherent module, generic fibre, limit of algebraic spaces
+-/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits Opposite
+open AlgebraicGeometry AlgebraicGeometry.Space
+
+universe u
+
+namespace FourierMukai.AlgebraicSpace
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Two monomorphisms from spectra of fields to an algebraic space which represent the same point
+are isomorphic over the space. -/
+theorem exists_iso_hom_comp_eq_of_mono {X : AlgebraicSpaces B S hS} (r : Representative X)
+    [Mono r.hom.hom] {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))}
+    {σ : Spec (.of k) ⟶ S}
+    (t : fieldSpace hS hk σ ⟶ X) [Mono t.hom] (h : (ofHom t).point = r.point) :
+    ∃ e : r.space ≅ fieldSpace hS hk σ, e.hom ≫ t = r.hom := by
+  have h₁ : Mono (yonedaEquiv.symm (ofHom t).value) := by
+    change Mono (yonedaEquiv.symm (yonedaEquiv t.hom))
+    rwa [Equiv.symm_apply_apply]
+  have h₂ : Mono (yonedaEquiv.symm r.value) := ‹Mono r.hom.hom›
+  obtain ⟨e, he⟩ := iso_of_mono_of_point_eq B S hS X.1 X.2 r (ofHom t) h.symm
+  refine ⟨ObjectProperty.isoMk _ (yoneda.mapIso e), ObjectProperty.hom_ext _
+    (yonedaEquiv.injective ?_)⟩
+  rw [Representative.hom_hom, Equiv.apply_symm_apply, ← he]
+  exact (yonedaEquiv_naturality t.hom e.hom).symm
+
+section Stage
+
+variable {T : BigFppfOver B S hS} (t : (BigFppfOver.toScheme B S hS).obj T)
+
+/-- The affine open neighbourhoods of a point of a scheme, as affine objects of the site. -/
+private noncomputable abbrev affineNhds :
+    AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t ⥤ BigAffineFppf B S hS :=
+  ObjectProperty.lift _ (affineNhdsSystem B S hS T t) fun V ↦ V.property
+
+/-- The spectrum of the residue field of a point as a cone over its affine open neighbourhoods. -/
+private noncomputable def affineResidueCone : Cone (affineNhds (hS := hS) t) where
+  pt := ⟨(residueCone B S hS T t).pt, inferInstanceAs (IsAffine (Spec _))⟩
+  π :=
+    { app V := ObjectProperty.homMk ((residueCone B S hS T t).π.app V)
+      naturality _ _ m := ObjectProperty.hom_ext _ ((residueCone B S hS T t).π.naturality m) }
+
+variable {t}
+
+/-- Let `T` be an open subscheme of the target of a morphism `X ⟶ Y` of finite presentation, `X`
+Noetherian, and `t` a point of `T` whose local ring is a field.  Every coherent module on the fibre
+of `X` over `t` is the inverse image of a coherent module on `X`. -/
+private theorem exists_isCoherent_nonempty_modulePullback_sourceProjection_iso
+    (D : CoherentSituation B S hS) (hX : IsNoetherianSpace D.X) (ht : IsField
+      (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk t))
+    {j : AlgebraicGeometry.yonedaSpace B S hS T ⟶ D.Y} (hj : IsOpenImmersion B S hS j.hom)
+    (V : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t) {A : SchemesOver D.Y}
+    (hA : A = CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map
+      (residueToAffineNhds B S hS T t V) ≫ (schemeSpaceFunctor B S hS).map
+        (opensObjectι B S hS T V.obj.1) ≫ j))
+    (hN : IsNoetherianSpace (D.space A))
+    {F : Space.Modules.{u, u} B S hS (D.space A).1 (D.space A).2}
+    (hF : IsCoherent B S hS (D.space A).1 (D.space A).2 F) :
+    ∃ G : Space.Modules.{u, u} B S hS D.X.1 D.X.2, IsCoherent B S hS D.X.1 D.X.2 G ∧
+      Nonempty ((modulePullback B S hS (baseChangeProjection D.f A)).obj G ≅ F) := by
+  subst hA
+  let E := affineNhds (hS := hS) t
+  let c := affineResidueCone (hS := hS) t
+  let g : (schemeSpaceFunctor B S hS).obj ((BigAffineFppf.inclusion B S hS).obj (E.obj V)) ⟶ D.Y :=
+    (schemeSpaceFunctor B S hS).map (opensObjectι B S hS T V.obj.1) ≫ j
+  have hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c) :=
+    isLimitToSchemeResidueCone B S hS T t ht
+  have : Fact _ := ⟨hN.2.2⟩
+  obtain ⟨k, Q, hQ, ⟨e⟩⟩ := (D.finitePresentationModule_isColimit_baseChange
+    (D.stageTestSystem E g) (D.stageTestCone E c g) B.contains_terminal
+    (D.isAffineHom_stageSpaceSystem_map E g) (D.isQuasiCompactSpace_stageSpaceSystem E g)
+    (D.isAbsolutelyQuasiSeparated_stageSpaceSystem E g B.contains_terminal)
+    (D.isLimit_stageSpaceCone E c g hc)
+    (D.siteContainsBaseChangeLimits_stageSpaceSystem E c g hc)).2.2 F
+      ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ F).1 hF)
+  -- the preimage of the neighbourhood is an open subspace
+  have hk : IsOpenImmersion B S hS
+      (baseChangeProjection D.f ((D.stageTestSystem E g).obj k)).hom := by
+    have h₁ : IsOpenImmersion B S hS (yoneda.map (opensObjectι B S hS T V.obj.1)) :=
+      isOpenImmersion_yoneda_map B S hS _
+        (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι V.obj.1)))
+    have h₂ : IsOpenImmersion B S hS (yoneda.map ((affineNhdsSystem B S hS T t).map k.hom)) :=
+      isOpenImmersion_yoneda_map B S hS _ (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion
+        (Scheme.homOfLE _ (leOfHom ((affineOpenNhds _ t).ι.map k.hom)))))
+    exact isOpenImmersion_of_isPullback B S hS (isPullback_baseChangeSpace D.f _).flip
+      (isOpenImmersion_comp B S hS _ _ h₂ (isOpenImmersion_comp B S hS _ _ h₁ hj))
+  have hk' := isEtale_of_isOpenImmersion B S hS hk
+  have : Fact _ := ⟨hasEtaleLocalProperty_of_isEtale B S hS (D.space
+    ((D.stageTestSystem E g).obj k)).2 D.X.2 hk' hX.2.2⟩
+  obtain ⟨G, hG, ⟨e'⟩⟩ := exists_isCoherent_nonempty_etaleModulePullback_iso hX _ hk
+    ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ Q).2 hQ)
+  refine ⟨G, hG, ⟨(eqToIso (congrArg (modulePullback B S hS)
+    (baseChangeMap_comp_projection D.f ((D.stageTestCone E c g).π.app k)))).symm.app G ≪≫
+      (modulePullbackCompIso B S hS _ _).symm.app G ≪≫
+      (modulePullback B S hS (D.relativeMap ((D.stageTestCone E c g).π.app k))).mapIso
+        ((modulePullbackIsoEtaleModulePullback B S hS _ hk').app G ≪≫ e') ≪≫ e.symm⟩⟩
+
+end Stage
+
+variable {W P Q : AlgebraicSpaces B S hS}
+
+/-- Let `f : P ⟶ W` be a proper morphism to an integral Noetherian algebraic space and `Q` its fibre
+over a monomorphism `r` representing the generic point of `W`.  Every coherent module on `Q` is the
+inverse image of a coherent module on `P`. -/
+theorem exists_isCoherent_nonempty_modulePullback_iso (hW : IsNoetherianSpace W)
+    (hWi : IsIntegralSpace B S hS W.1) {η : Pts W} (hη : IsGenericPoint η Set.univ)
+    {r : Representative W} (hr : r.Represents η) [Mono r.hom.hom] {f : P ⟶ W} (hf : IsProperHom f)
+    {a : Q ⟶ P} {b : Q ⟶ r.space} (sq : IsPullback a b f r.hom)
+    {F : Space.Modules.{u, u} B S hS Q.1 Q.2} (hF : IsCoherent B S hS Q.1 Q.2 F) :
+    ∃ G : Space.Modules.{u, u} B S hS P.1 P.2, IsCoherent B S hS P.1 P.2 G ∧
+      Nonempty ((modulePullback B S hS a).obj G ≅ F) := by
+  obtain ⟨T, j, _, hj, hηj, -⟩ :=
+    exists_isAffine_isOpenImmersion_mem_range hW hη isOpen_univ (Set.mem_univ η)
+  have := isIntegral_of_isOpenImmersion_of_mem_range hWi hj hηj
+  let t := genericPoint ((BigFppfOver.toScheme B S hS).obj T)
+  have ht : IsField (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk t) :=
+    Field.toIsField ((BigFppfOver.toScheme B S hS).obj T).functionField
+  let D : CoherentSituation B S hS := ⟨P, W, f, isFinitePresentation_of_isFiniteType B S hS P.2 W.2
+    f.hom hW.2.2 hf.2.1 (IntegralTransform.isQuasiSeparated_of_isProper hf)⟩
+  let V : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t := Classical.arbitrary _
+  let A : SchemesOver W := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map
+    (residueToAffineNhds B S hS T t V) ≫ (schemeSpaceFunctor B S hS).map
+      (opensObjectι B S hS T V.obj.1) ≫ j)
+  -- the spectrum of the residue field of `T` at `t` is isomorphic to the source of `r`
+  obtain ⟨e, he⟩ : ∃ e : r.space ≅ (schemeSpaceFunctor B S hS).obj A.left,
+      e.hom ≫ A.hom = r.hom := by
+    let z : Representative (AlgebraicGeometry.yonedaSpace B S hS T) :=
+      schemePointRepresentative B S hS T t
+    have hz : z.hom ≫ j = A.hom := by
+      have h : residueToAffineNhds B S hS T t V ≫ opensObjectι B S hS T V.obj.1 =
+          (schemePointRepresentative B S hS T t).siteHom :=
+        BigFppfOver.map_toScheme_injective B S hS ((Functor.map_comp _ _ _).trans
+          ((residueFieldToOpen_ι B S hS T t V).trans
+            (toScheme_map_siteHom_schemePointRepresentative B S hS T t).symm))
+      exact (congrArg ((schemeSpaceFunctor B S hS).map · ≫ j) h).symm.trans
+        ((congrArg (· ≫ j) (Functor.map_comp _ _ _)).trans (Category.assoc _ _ _))
+    have h₁ : (ofHom (z.hom ≫ j)).point = r.point := by
+      obtain ⟨p, hp, hpη⟩ := chartPoint_genericPoint hW hWi hη hj
+      refine (Openness.point_ofHom_comp z j).trans (.trans ?_ (hpη.trans hr.symm))
+      exact congrArg (ptsMap j) ((congrArg (fun x ↦ FieldValuedPoint.class B S hS (yoneda.obj T)
+        (schemePointRepresentative B S hS T x)) hp.symm).trans
+          (schemePointRepresentative_class B S hS T p))
+    have h₂ : Mono (z.hom ≫ j).hom := by
+      have := mono_fieldMorphism_schemePointRepresentative B S hS T t
+      have := mono_of_isOpenImmersion B S hS j.hom hj
+      exact mono_comp (fieldMorphism B S hS (yoneda.obj T) z) j.hom
+    obtain ⟨e, he⟩ :=
+      exists_iso_hom_comp_eq_of_mono (hk := z.contained) (σ := z.toBase) r (z.hom ≫ j) h₁
+    exact ⟨e, hz ▸ he⟩
+  have sqA := isPullback_baseChangeSpace D.f A
+  let φ : Q ⟶ D.space A := sqA.lift a (b ≫ e.hom) (by rw [Category.assoc, he, sq.w])
+  have sqφ : IsPullback φ b (baseChangeInclusion D.f A) e.hom :=
+    .of_right (by rwa [he, sqA.lift_fst]) (sqA.lift_snd _ _ _) sqA
+  have : IsIso φ := sqφ.isIso_fst_of_isIso
+  let ψ := inv φ
+  have sqψ : IsPullback ψ (ψ ≫ b) b (𝟙 _) := .of_horiz_isIso ⟨(Category.comp_id _).symm⟩
+  have hN : IsNoetherianSpace (D.space A) := isNoetherianSpace_of_isProperHom_fieldSpace
+    ((isProper_isStableUnderBaseChange B S hS).of_isPullback (sqψ.paste_horiz sq) hf)
+  have : Fact _ := ⟨hN.2.2⟩
+  obtain ⟨G, hG, ⟨e'⟩⟩ := exists_isCoherent_nonempty_modulePullback_sourceProjection_iso D
+    (BaseChange.isNoetherianSpace_of_isProperHom f hW hf) ht hj V (A := A) rfl hN
+    (isCoherent_modulePullback B S hS ψ F hF)
+  exact ⟨G, hG, ⟨(eqToIso (congrArg (modulePullback B S hS) (sqA.lift_fst _ _ _))).symm.app G ≪≫
+    (modulePullbackCompIso B S hS _ _).symm.app G ≪≫ (modulePullback B S hS φ).mapIso e' ≪≫
+    (modulePullbackCompIso B S hS _ _).app F ≪≫
+    (eqToIso (congrArg (modulePullback B S hS) (IsIso.hom_inv_id φ))).app F ≪≫
+    (modulePullbackIdIso B S hS Q).app F⟩⟩
+
+end FourierMukai.AlgebraicSpace

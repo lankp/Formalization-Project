@@ -21,15 +21,6 @@ quasi-inverse `(ε_X)_*`; the value of `ε_X^*F` on an étale morphism `φ : U �
 For `X` locally Noetherian, `ε_X^*` preserves and reflects coherence, and `Lε_X^*` restricts to
 equivalences between the categories `D^-_coh` and between the categories `D^b_coh`.
 
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.schemeRestrictionModule`: the functor `(ε_X)_*`.
-* `FourierMukai.AlgebraicSpace.schemeAssociatedModuleAdjunction`: the adjunction
-  `ε_X^* ⊣ (ε_X)_*`.
-* `FourierMukai.AlgebraicSpace.etaleSiteObject`, `FourierMukai.AlgebraicSpace.etaleSiteHom`: an
-  étale morphism `U ⟶ X`, and a morphism `U' ⟶ U` over `X`, in the small étale site of `X`.
-* `FourierMukai.AlgebraicSpace.etaleSiteObjectFunctions`: the functions on `U ⟶ X` are `Γ(U, 𝒪_U)`.
-
 ## Main results
 
 * `FourierMukai.AlgebraicSpace.isEquivalenceOn_qcoh_and_isIso_unit_and_isIso_counit`: the
@@ -76,17 +67,6 @@ private theorem nonempty_iso_and_isIso_counit_app {C D : Type*} [Category* C] [C
 
 /-! ### Quasi-coherent modules -/
 
-/-- The functor `(ε_X)_*` from the modules on the small étale site of a scheme `X` to the
-`𝒪_X`-modules: AxiomMath's `representedZariskiDirectImageSchemeModules`. -/
-def schemeRestrictionModule :
-    SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (schemeSpace T)) ⥤
-      ((toScheme B S hS).obj T).Modules :=
-  representedZariskiDirectImageSchemeModules B S hS T
-
-/-- The adjunction `ε_X^* ⊣ (ε_X)_*`, AxiomMath's `representedAssociatedModuleZariskiAdjunction`. -/
-def schemeAssociatedModuleAdjunction : schemeAssociatedModule T ⊣ schemeRestrictionModule T :=
-  representedAssociatedModuleZariskiAdjunction B S hS T
-
 /-- The functor `ε_X^*` restricts to an equivalence from the quasi-coherent modules on `X_Zar` to
 the quasi-coherent modules on `X`: AxiomMath's `representedQuasicoherentSchemeEquivalence`
 ([Stacks, Tag 03DX]). -/
@@ -130,38 +110,6 @@ theorem isEquivalenceOn_qcoh_and_isIso_unit_and_isIso_counit :
   · obtain ⟨F, hF, ⟨e⟩⟩ := h.exists_iso hM
     exact (nonempty_iso_and_isIso_counit_app (schemeAssociatedModuleAdjunction T) e (hu F hF)).2
 
-/-- The object of the small étale site of a scheme `X` given by an étale morphism `φ : U ⟶ X` of
-schemes. -/
-def etaleSiteObject {T V : BigFppfOver B S hS} (φ : V ⟶ T)
-    (hφ : Etale ((toScheme B S hS).map φ)) : SmallEtale B S hS (schemeSpace T).1 :=
-  ⟨CostructuredArrow.mk (yoneda.map φ),
-    (isEtale_iff_presheaf_of_yoneda B S hS _).1 (etale_yoneda B S hS φ hφ)⟩
-
-/-- The morphism of the small étale site of `X` given by a morphism `U' ⟶ U` over `X`. -/
-def etaleSiteHom {T V V' : BigFppfOver B S hS} {φ : V ⟶ T} {φ' : V' ⟶ T}
-    (hφ : Etale ((toScheme B S hS).map φ)) (hφ' : Etale ((toScheme B S hS).map φ')) (g : V' ⟶ V)
-    (hg : g ≫ φ = φ') : etaleSiteObject φ' hφ' ⟶ etaleSiteObject φ hφ :=
-  ObjectProperty.homMk (CostructuredArrow.homMk g (by
-    change yoneda.map g ≫ yoneda.map φ = yoneda.map φ'
-    rw [← Functor.map_comp, hg]))
-
-/-- The morphism of schemes over `X` underlying a morphism `U' ⟶ U` over `X`. -/
-def schemeOverHom {T V V' : BigFppfOver B S hS} {φ : V ⟶ T} {φ' : V' ⟶ T} (g : V' ⟶ V)
-    (hg : g ≫ φ = φ') :
-    Over.mk ((toScheme B S hS).map φ') ⟶ Over.mk ((toScheme B S hS).map φ) :=
-  Over.homMk ((toScheme B S hS).map g) (by simp [← hg])
-
-/-- The restriction `Γ(U, φ^*F) ⟶ Γ(U', φ'^*F)` along a morphism `g : U' ⟶ U` over `X`, the
-pullback of sections along `g` and the isomorphism `g^*φ^*F ≅ φ'^*F`: AxiomMath's
-`pullbackSectionsMap`. -/
-def pullbackSectionsRestriction {T V V' : BigFppfOver B S hS}
-    (F : ((toScheme B S hS).obj T).Modules) {φ : V ⟶ T} {φ' : V' ⟶ T} (g : V' ⟶ V)
-    (hg : g ≫ φ = φ') :
-    Γ((Scheme.Modules.pullback ((toScheme B S hS).map φ)).obj F, ⊤) ⟶
-      Γ((Scheme.Modules.pullback ((toScheme B S hS).map φ')).obj F, ⊤) :=
-  pullbackSectionsMap (X := Over.mk ((toScheme B S hS).map φ'))
-    (Y := Over.mk ((toScheme B S hS).map φ)) F (schemeOverHom g hg)
-
 /-- The functor from the small étale site of `h_X` to the schemes over `X`. -/
 private abbrev siteToOver :
     SmallEtale B S hS (schemeSpace T).1 ⥤ Over ((toScheme B S hS).obj T) :=
@@ -186,13 +134,6 @@ private theorem inv_comp_siteToOver_map {T V V' : BigFppfOver B S hS} {φ : V �
   apply Over.OverMorphism.ext
   change 𝟙 _ ≫ (toScheme B S hS).map g = (toScheme B S hS).map g ≫ 𝟙 _
   rw [Category.comp_id, Category.id_comp]
-
-/-- The functions on the object `φ : U ⟶ X` of the small étale site of `X` are `Γ(U, 𝒪_U)`. -/
-def etaleSiteObjectFunctions {T V : BigFppfOver B S hS} (φ : V ⟶ T)
-    (hφ : Etale ((toScheme B S hS).map φ)) :
-    Γ((toScheme B S hS).obj V, ⊤) ≃+*
-      (ringedToposStructureRingSheaf B S hS (schemeSpace T)).obj.obj (op (etaleSiteObject φ hφ)) :=
-  RingEquiv.refl _
 
 /-- A presheaf on the small étale site of `X` isomorphic to the restriction of the presheaf
 `(φ : U ⟶ X) ↦ Γ(U, φ^*F)` has the values `Γ(U, φ^*F)`. -/

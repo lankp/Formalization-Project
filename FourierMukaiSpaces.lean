@@ -138,6 +138,7 @@ import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.RetractClosure
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientEquivalence
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientFullyFaithful
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientLift
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
 import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedExtendRestrictTensor
@@ -160,6 +161,7 @@ import FourierMukai.ForStacks.Homology.ExtendScalars.RestrictTensorTranspose
 import FourierMukai.ForStacks.Homology.ExtendScalars.RetractBaseChange
 import FourierMukai.ForStacks.Homology.ExtendScalars.TensorOver
 import FourierMukai.ForStacks.Homology.KFlat.NatTransCommShift
+import FourierMukai.ForStacks.Homology.Perfect.Field
 import FourierMukai.ForStacks.Homology.Perfect.FiniteTotalHom
 import FourierMukai.ForStacks.Homology.Perfect.ProjectiveDimension
 import FourierMukai.ForStacks.Homology.Tor.DerivedCounitComplex

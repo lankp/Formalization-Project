@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationExactFunctor
 public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedProjectionFormula
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDerivedTensor
@@ -19,12 +20,6 @@ Let `X` be a scheme, `X_Zar` its Zariski site, and `ε_X` the morphism of ringed
 The functor `Lε_X^*` restricts to an equivalence `D_qc(X_Zar) ⥤ D_qc(X)` with quasi-inverse
 `R(ε_X)_*`, and it commutes with cohomology sheaves, truncations, derived tensor products and
 cohomology groups.
-
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.schemeRestriction`: the functor `R(ε_X)_*`.
-* `FourierMukai.AlgebraicSpace.schemeAssociatedAdjunction`: the adjunction `Lε_X^* ⊣ R(ε_X)_*`.
-* `FourierMukai.AlgebraicSpace.schemeAssociatedStructureIso`: `Lε_X^*𝒪_{X_Zar} ≅ 𝒪_X`.
 
 ## Main results
 
@@ -90,27 +85,6 @@ private theorem nonempty_linearEquiv_hom_shift (R : Type*) [CommRing R] [Preaddi
 end Adjunction
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
-
-/-- The functor `R(ε_X)_* : D(X) ⥤ D(X_Zar)`, for a scheme `X`: AxiomMath's
-`representedZariskiDerivedPushforward`, with values in the derived category of `𝒪_X`-modules. -/
-def schemeRestriction :
-    D B S hS (schemeSpace T) ⥤ DerivedCategory ((toScheme B S hS).obj T).Modules :=
-  representedZariskiDerivedPushforward B S hS T
-
-/-- The adjunction `Lε_X^* ⊣ R(ε_X)_*` ([Stacks, Tag 07A6]), AxiomMath's
-`representedZariskiDerivedAdjunction`. -/
-def schemeAssociatedAdjunction : schemeAssociated T ⊣ schemeRestriction T :=
-  (representedZariskiDerivedAdjunction B S hS T).ofNatIsoLeft
-    (representedZariskiDerivedPullbackIsoAssociatedModule T)
-
-/-- The isomorphism `Lε_X^*𝒪_{X_Zar} ≅ 𝒪_X`. -/
-def schemeAssociatedStructureIso :
-    (schemeAssociated T).obj (Scheme.Modules.structureSheaf ((toScheme B S hS).obj T)) ≅
-      structureObj (schemeSpace T) :=
-  ((schemeAssociatedModule T).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor
-      (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (schemeSpace T))) 0).mapIso
-      (representedAssociatedModuleObjUnitIso B S hS T (schemeSpace T).property)
 
 /-- **Lemma 2.5** (`lem:sites-comparison`), (1), the equivalence: the functor `Lε_X^*` restricts to
 an equivalence `D_qc(X_Zar) ⥤ D_qc(X)`, and `R(ε_X)_*` is a quasi-inverse: it maps `D_qc(X)` into

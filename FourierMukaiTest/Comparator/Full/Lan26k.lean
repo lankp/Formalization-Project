@@ -3,6 +3,36 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
+import FourierMukai.AlgebraicSpace.Dimension.Defs
+import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.AlgebraicSpace.Points.Defs
+import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.Examples.PoincareBundle.Defs
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup.Defs
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle.Defs
+import FourierMukai.IntegralTransform.Defs
+import FourierMukai.IntegralTransform.Kernels.Defs
+import FourierMukai.Invariance.Defs
+import FourierMukai.RelativelyPerfect.Defs
+import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
+import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceChartEq
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModules
+import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
+import StacksFrontier.AlgebraicGeometry.Spaces.Finite
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Fibres.ConnectedNeighborhoods
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.RelativeDimension
+import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
+import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.InfinitesimalNeighbourhoodImmersion
+import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
+import StacksFrontier.Homology.Tor.Products
 import FourierMukai.AlgebraicSpace.Coherent.FiniteSupport
 import FourierMukai.AlgebraicSpace.ConnectedComponents.Correspondence
 import FourierMukai.AlgebraicSpace.ConnectedComponents.TransformRestriction
@@ -11,7 +41,6 @@ import FourierMukai.AlgebraicSpace.Points.PerfectTest
 import FourierMukai.Duality.RightAdjoint
 import FourierMukai.Examples.PoincareBundle.Points
 import FourierMukai.ForStacks.Homology.Tor.DerivedTensorSup
-import FourierMukai.Invariance.Defs
 import FourierMukai.Invariance.Fibres
 import FourierMukai.Invariance.PointTensorComparison
 import FourierMukai.Invariance.ProjectiveSchemes

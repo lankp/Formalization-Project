@@ -33,8 +33,6 @@ it is multiplication by the image of `r`.
   `Lf^*A ⊗^L C`.
 * `FourierMukai.DirectImageLocalization.mulNatTrans_app_derivedAssociated`: the case of an affine
   scheme.
-* `FourierMukai.DirectImageLocalization.pull_map_mulNatTrans_app_eq_zero_iff`: the compatibility
-  with pullback.
 
 ## References
 
@@ -150,17 +148,6 @@ private theorem conj_app_eq_zero_iff {𝒞 𝒟 : Type*} [Category 𝒞] [Catego
 private theorem isIso_conj_app_iff {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] {F G : 𝒞 ⥤ 𝒟}
     (α : F ≅ G) (τ : F ⟶ F) (C : 𝒞) : IsIso ((α.inv ≫ τ ≫ α.hom).app C) ↔ IsIso (τ.app C) := by
   rw [NatTrans.comp_app, NatTrans.comp_app, isIso_comp_left_iff, isIso_comp_right_iff]
-
-/-- The images under a functor of natural transformations conjugate to each other. -/
-private theorem map_conj_app {𝒞 𝒟 ℰ : Type*} [Category 𝒞] [Category 𝒟] [Category ℰ]
-    [Preadditive ℰ] {F G : 𝒞 ⥤ 𝒟} (H : 𝒟 ⥤ ℰ) (α : F ≅ G) (τ : F ⟶ F) (C : 𝒞) :
-    (H.map ((α.inv ≫ τ ≫ α.hom).app C) = 0 ↔ H.map (τ.app C) = 0) ∧
-      (IsIso (H.map ((α.inv ≫ τ ≫ α.hom).app C)) ↔ IsIso (H.map (τ.app C))) := by
-  rw [NatTrans.comp_app, NatTrans.comp_app, H.map_comp, H.map_comp, isIso_comp_left_iff,
-    isIso_comp_right_iff]
-  refine ⟨⟨fun h ↦ ?_, fun h ↦ by rw [h, zero_comp, comp_zero]⟩, Iff.rfl⟩
-  rwa [← cancel_mono (H.map (α.hom.app C)), ← cancel_epi (H.map (α.inv.app C)), zero_comp,
-    comp_zero]
 
 /-- Of two conjugate morphisms, one is zero or invertible if and only if the other is. -/
 private theorem square_iff {𝒞 : Type*} [Category 𝒞] [Preadditive 𝒞] {X X' Y Y' : 𝒞} {a : X ⟶ X'}
@@ -346,21 +333,5 @@ theorem mulNatTrans_app_derivedAssociated {U' : BigFppfOver B S hS}
     fun h ↦ (isIso_mulNatTrans_app_iff _ _ _).2 ((square_iff e e (he r).1).2.2 ?_)⟩
   · exact (congrArg _ ((he r).2 h)).trans (Functor.map_zero _ _ _)
   · exact @Functor.map_isIso _ _ _ _ _ _ _ _ (isIso_smul_id P h)
-
-/-- Multiplication by `r` on `C ∈ D(Y)` pulls back to multiplication by `r` on `Lφ^*C`: the one is
-zero or invertible on `Lφ^*C` if and only if the pullback of the other is. -/
-theorem pull_map_mulNatTrans_app_eq_zero_iff {V : AlgebraicSpaces B S hS} (φ : V ⟶ Y)
-    (C : D B S hS Y) (r : Γ((toScheme B S hS).obj U, ⊤)) :
-    ((pull φ).map ((mulNatTrans f r).app C) = 0 ↔
-      (mulNatTrans (φ ≫ f) r).app ((pull φ).obj C) = 0) ∧
-    (IsIso ((pull φ).map ((mulNatTrans f r).app C)) ↔
-      IsIso ((mulNatTrans (φ ≫ f) r).app ((pull φ).obj C))) := by
-  obtain ⟨e, he⟩ := exists_iso_pull_tensor_pullAffine f φ C
-  let a : 𝟙_ (DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))) ⟶ 𝟙_ _ := r • 𝟙 _
-  have h := square_iff (e _) (e _) (he a)
-  have h₁ := map_conj_app (pull φ) (tensorPullAffineUnitIso f) ((tensor Y).map
-    ((pullAffine f).map a)) C
-  exact ⟨h₁.1.trans (h.1.trans (mulNatTrans_app_eq_zero_iff _ _ _).symm),
-    h₁.2.trans (h.2.trans (isIso_mulNatTrans_app_iff _ _ _).symm)⟩
 
 end FourierMukai.DirectImageLocalization

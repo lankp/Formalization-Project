@@ -3,6 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.Decent
+import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
 import FourierMukai.AlgebraicSpace.Regular
 import FourierMukai.AlgebraicSpace.Smooth
 

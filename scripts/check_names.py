@@ -12,7 +12,7 @@ declaration of the file or of a module it imports, or a member of one (`S.mk`, `
 a use of the old name is found before the build.
 
 Without arguments it reads `results/COVERAGE.md` and `results/TAGS.md` too: a name of a declaration
-there in backticks has to end the full name of a declaration of the library, or to be one of
+there in backticks has to end the full name of a declaration or field of the library, or to be one of
 `EXTERNAL`, the names of Mathlib and AxiomMath that these tables cite.  A name without a dot is
 taken for one of a declaration if it has an underscore after its second character (`D_qc` is
 mathematics).
@@ -232,15 +232,17 @@ def undeclared_in_tables(texts, tables):
     """`(path, line, name)` for the names of declarations in the tables that no file declares."""
     known = {path[:-5].replace("/", ".") for path in texts}
     for text in texts.values():
-        code, fields = mask_comments(text), False
-        for _, full, _, _ in declarations(code):
+        code, fields = mask_comments(text), None
+        names = {number: full for number, full, _, _ in declarations(code)}
+        for full in names.values():
             known.update(prefixes(full))
-        for line in code.split("\n"):
+        for number, line in enumerate(code.split("\n")):
             if line[:1].strip():
                 m = DECLARATION.match(line)
-                fields = bool(m) and m.group(2) in ("structure", "class", "class inductive")
+                fields = (names.get(number) if m and m.group(2) in
+                          ("structure", "class", "class inductive") else None)
             elif fields and (m := FIELD.match(line)):
-                known.update(m.group(1).split())
+                known.update(f"{fields}.{field}" for field in m.group(1).split())
     ends = {name[k:] for name in known for k in [0, *(m.end() for m in re.finditer(r"\.", name))]}
     result = []
     for path, text in tables.items():
@@ -283,12 +285,12 @@ SELF_TEST_RESULT = [("FourierMukai/B.lean", 2, "FourierMukai.Gone", False),
                     ("FourierMukai/B.lean", 6, "FourierMukai.C.late", True)]
 
 
-SELF_TEST_TABLES = {"results/COVERAGE.md": """| `S.ext'`, `field_eq`, `C.late`, `FourierMukai.A.S`, `FourierMukai.A` |
+SELF_TEST_TABLES = {"results/COVERAGE.md": """| `S.ext'`, `field_eq`, `FourierMukai.A.S.field_eq`, `C.late`, `FourierMukai.A.S`, `FourierMukai.A` |
 | `D_qc`, `lem:a_b`, `FourierMukai/A.lean`, `A.lean`, `List.TFAE`, `_t` |
-| `S.ext`, `FourierMukai.A.gone`, `isIso_gone`, `C.late.x` |
+| `S.ext`, `FourierMukai.A.gone`, `isIso_gone`, `C.late.x`, `S.gone_eq` |
 """}
 SELF_TEST_TABLES_RESULT = [("results/COVERAGE.md", 3, name) for name in
-                           ("S.ext", "FourierMukai.A.gone", "isIso_gone", "C.late.x")]
+                           ("S.ext", "FourierMukai.A.gone", "isIso_gone", "C.late.x", "S.gone_eq")]
 
 
 SELF_TEST_LIBRARY = """/- theorem FourierMukai.C.late in a comment -/

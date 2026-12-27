@@ -3,6 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.Examples.EllipticFibration.Defs
+import FourierMukai.WeakApproximability.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.Separated
 import FourierMukai.AlgebraicSpace.Points.ClosedPoints
 import FourierMukai.AlgebraicSpace.Points.Residual
 import FourierMukai.CategoricalPreliminaries.ClassicalGenerators

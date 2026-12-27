@@ -43,6 +43,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {k : Type u}
   {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} {P : AlgebraicSpaces B S hS}
   (f : P ⟶ fieldSpace hS hk σ)
 
+/-- Isomorphic modules have cohomology of the same dimension. -/
+theorem finrank_fieldCohomology_congr {F G : Space.Modules.{u, u} B S hS P.1 P.2} (e : F ≅ G)
+    (q : ℕ) : Module.finrank k (fieldCohomology f F q) = Module.finrank k (fieldCohomology f G q) :=
+  ((ModuleCat.restrictScalars _).mapIso
+    ((Stacks.Cohomology.SiteModules.globalModuleCohomology.{u + 1, u, u, u + 1} _ q).mapIso
+      (uliftForPresentationMapIso.{u, 0} B S hS _ _ e))).toLinearEquiv.finrank_eq
+
 /-- The Euler characteristic is the alternating sum of the dimensions of the cohomology. -/
 theorem eulerChar_eq_finsum (F : Space.Modules.{u, u} B S hS P.1 P.2) :
     eulerChar f F = ∑ᶠ q : ℕ, (-1 : ℤ) ^ q * (Module.finrank k (fieldCohomology f F q) : ℤ) :=

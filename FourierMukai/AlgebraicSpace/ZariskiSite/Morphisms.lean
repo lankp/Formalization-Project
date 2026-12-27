@@ -24,15 +24,6 @@ mate `ρ : Lε_X^* ∘ Rf_{Zar,*} ⟶ Rf_* ∘ Lε_Y^*` is compatible with the u
 quasi-coherent cohomology if `f` is quasi-compact and quasi-separated. So such a unit is an
 isomorphism on one of the two sites if and only if it is one on the other.
 
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.schemeAssociatedPullIso`: the isomorphism `θ`.
-* `FourierMukai.AlgebraicSpace.schemeAssociatedPushMap`: the morphism `ρ`, the mate of `θ`.
-* `FourierMukai.AlgebraicSpace.schemePullStructureIso`: the isomorphism `Lf^*𝒪_X ≅ 𝒪_Y` on the
-  Zariski sites.
-* `FourierMukai.AlgebraicSpace.schemeStructureUnit`: the morphism `𝒪_X ⟶ Rf_*𝒪_Y` on the Zariski
-  sites.
-
 ## Main results
 
 * `FourierMukai.AlgebraicSpace.isIso_schemeAssociatedPushMap_app_and_unit`: `ρ` is an isomorphism,
@@ -71,12 +62,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y X : BigFp
 
 /-! ### The comparison of the derived pullbacks -/
 
-/-- The isomorphism `θ : Lf^* ∘ Lε_X^* ≅ Lε_Y^* ∘ Lf_Zar^*` for a morphism of schemes `f : Y ⟶ X`:
-AxiomMath's `representedDerivedPullbackComparisonIso`. -/
-def schemeAssociatedPullIso : schemeAssociated X ⋙ pull (schemeSpaceMap f) ≅
-    Scheme.Modules.derivedPullback ((toScheme B S hS).map f) ⋙ schemeAssociated Y :=
-  representedDerivedPullbackComparisonIso f
-
 /-- **Lemma 2.5** (`lem:sites-comparison`), (3), derived pullbacks: for a morphism of schemes
 `f : Y ⟶ X`, there is an isomorphism `θ : Lf^* ∘ Lε_X^* ≅ Lε_Y^* ∘ Lf_Zar^*` of functors on
 `D(X_Zar)`.
@@ -92,14 +77,6 @@ theorem nonempty_schemeAssociated_comp_pull_iso :
   ⟨schemeAssociatedPullIso f⟩
 
 /-! ### The comparison of the derived direct images -/
-
-/-- The morphism `ρ : Lε_X^* ∘ Rf_{Zar,*} ⟶ Rf_* ∘ Lε_Y^*`, the mate of `θ` with respect to the
-adjunctions `Lf_Zar^* ⊣ Rf_{Zar,*}` and `Lf^* ⊣ Rf_*`. -/
-def schemeAssociatedPushMap :
-    Scheme.Modules.derivedPushforward ((toScheme B S hS).map f) ⋙ schemeAssociated X ⟶
-      schemeAssociated Y ⋙ push (schemeSpaceMap f) :=
-  mate (Scheme.Modules.derivedPullbackPushforwardAdjunction ((toScheme B S hS).map f))
-    (pullPushAdj (schemeSpaceMap f)) (schemeAssociatedPullIso f).hom
 
 /-- For `f` quasi-compact and quasi-separated, `ρ` is an isomorphism at every object of
 `D_qc(Y_Zar)`: the adjunctions restrict to the categories `D_qc`, on which `Lε_X^*` and `Lε_Y^*`
@@ -168,22 +145,6 @@ theorem isIso_unit_app_iff_isIso_unit_app_schemeAssociated
       ((isQuasiSeparated_yoneda_map_iff B S hS f).2 inferInstance)) E hE
 
 /-! ### The structure sheaves -/
-
-/-- The isomorphism `Lf^*𝒪_X ≅ 𝒪_Y` on the Zariski sites for a morphism of schemes `f : Y ⟶ X`:
-AxiomMath's `derivedPullbackUnitIso`. -/
-def schemePullStructureIso {Y X : Scheme.{u}} (f : Y ⟶ X) :
-    (Scheme.Modules.derivedPullback f).obj (Scheme.Modules.structureSheaf X) ≅
-      Scheme.Modules.structureSheaf Y :=
-  Stacks.Cohomology.DerivedPullbackUnit.derivedPullbackUnitIso f.toLRSHom.toShHom
-
-/-- The morphism `𝒪_X ⟶ Rf_*𝒪_Y` in `D(X_Zar)` for a morphism of schemes `f : Y ⟶ X`: the unit of
-`Lf^* ⊣ Rf_*` at `𝒪_X` followed by `Rf_*` of the isomorphism `Lf^*𝒪_X ≅ 𝒪_Y`. -/
-def schemeStructureUnit {Y X : Scheme.{u}} (f : Y ⟶ X) :
-    Scheme.Modules.structureSheaf X ⟶
-      (Scheme.Modules.derivedPushforward f).obj (Scheme.Modules.structureSheaf Y) :=
-  (Scheme.Modules.derivedPullbackPushforwardAdjunction f).unit.app
-      (Scheme.Modules.structureSheaf X) ≫
-    (Scheme.Modules.derivedPushforward f).map (schemePullStructureIso f).hom
 
 /-- **Lemma 2.5** (`lem:sites-comparison`), (3), structure sheaves: for `f : Y ⟶ X` quasi-compact
 and quasi-separated, `𝒪_X ⟶ Rf_*𝒪_Y` is an isomorphism on the Zariski sites if and only if it is

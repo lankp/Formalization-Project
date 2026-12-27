@@ -32,6 +32,10 @@ instead: `Preprints/Spaces/<KEY>.lean` (the modules of `FourierMukaiSpaces`), wi
    solution module declares the same theorems, itself or in the modules of the folder
    `FourierMukaiTest/Comparator/T<KEY>/` that it imports, each once; every file of that folder is
    imported by the solution module;
+   the solution module imports first what the challenge imports, in the same order: a name that two
+   modules declare, with one statement and two proofs, then stands for the same one on both sides
+   (Lean keeps the one it loads first, and the comparator compares the proofs on which a statement
+   rests);
 4. there is a challenge and a source, and every numbered result of a source of `sources.toml` with its TeX in the repository, whose
    formalization is not `"planned"`, is stated in exactly one of the challenges of `KEY`
    (`Preprints/<KEY>.lean`, `Preprints/Spaces/<KEY>.lean`, `Preprints/Full/<KEY>.lean`) or listed
@@ -244,6 +248,9 @@ def check_comparator_tier(root, tier):
         for part in [solution] + sorted(lean_files(root, solution[:-len('.lean')])):
             if os.path.exists(os.path.join(root, part)) and not imports(root, part):
                 problems.append(f'{part}: no import was found')
+        first, loaded = imports(root, challenge), imports(root, solution)
+        if loaded and loaded[:len(first)] != first:
+            problems.append(f'{solution}: does not begin with the imports of {challenge}, in their order')
         parts, unimported = solution_parts(root, solution)
         for part in unimported:
             problems.append(f'{part}: is not imported by {solution}')
@@ -385,7 +392,8 @@ SELF_FILES = {
     'Preprints/P.lean': 'import FourierMukai.Sub.Defs\nimport Mathlib.Tactic\nnamespace P\n'
                         '/-- t -/\ntheorem thm_a : True := by\n  sorry\n'
                         'theorem lem_b1_first : True := by\n  sorry\nend P\n',
-    'FourierMukaiTest/Comparator/P.lean': 'import FourierMukai.Sub.Basic\nnamespace P\n'
+    'FourierMukaiTest/Comparator/P.lean': 'import FourierMukai.Sub.Defs\nimport Mathlib.Tactic\n'
+                                          'import FourierMukai.Sub.Basic\nnamespace P\n'
                                           'theorem thm_a : True := trivial\n'
                                           'theorem lem_b1_first : True := trivial\nend P\n',
     'comparator/P.json': json.dumps({'challenge_module': 'Preprints.P',
@@ -422,8 +430,17 @@ def self_test():
 
     lean, todo = SELF_FILES['Preprints/P.lean'], SELF_FILES['Preprints/P.todo']
     basic = 'import FourierMukai.Sub.Basic\n'
+    first = 'import FourierMukai.Sub.Defs\nimport Mathlib.Tactic\n'
+    solution = SELF_FILES['FourierMukaiTest/Comparator/P.lean']
     run('clean tree', {}, 0)
-    run('import of the library', {'Preprints/P.lean': 'import FourierMukai.Sub.Basic\n' + lean}, 1)
+    # The solution does not begin with this import either.
+    run('import of the library', {'Preprints/P.lean': basic + lean}, 2)
+    run('import of the library, in the solution too',
+        {'Preprints/P.lean': basic + lean, 'FourierMukaiTest/Comparator/P.lean': basic + solution}, 1)
+    for name, order in (('after another', basic + first), ('in another order', '\n'.join(
+            reversed(first.split('\n'))).lstrip() + '\n' + basic), ('lacking', basic)):
+        run(f'imports of the challenge {name} in the solution', {
+            'FourierMukaiTest/Comparator/P.lean': solution.replace(first + basic, order)}, 1)
     def as_module(text, word='public import'):
         """The file `text` in the module system, its imports with `word`."""
         text = 'module\n\n' + re.sub(r'^import', word, text, flags=re.M)
@@ -432,7 +449,7 @@ def self_test():
     modules = {f: as_module(SELF_FILES[f]) for f in SELF_FILES if f.endswith('.lean')}
     run('tree of modules', modules, 0)
     for word in ('public import', 'meta import', 'public meta import', 'import all'):
-        run(f'`{word}` of the library', dict(modules, **{'Preprints/P.lean': as_module(basic + lean, word)}), 1)
+        run(f'`{word}` of the library', dict(modules, **{'Preprints/P.lean': as_module(basic + lean, word)}), 2)
     run('challenge without an import', {'Preprints/P.lean': re.sub('^import.*\n', '', lean, flags=re.M)}, 1)
     run('no source', {'sources.toml': '[Q]\ntex = "manuscripts/P/main.tex"\nformalization = "planned"\n'}, 1)
     run('nothing at all', {f: None if f.startswith(('Preprints/', 'comparator/')) else ''
@@ -449,9 +466,8 @@ def self_test():
         ', "Quot.sound"', '')}, 1)
     run('no configuration', {'comparator/P.json': None}, 1)
     run('solution lacks a theorem', {'FourierMukaiTest/Comparator/P.lean':
-                                     basic + 'namespace P\ntheorem thm_a : True := trivial\nend P\n'}, 1)
-    solution = SELF_FILES['FourierMukaiTest/Comparator/P.lean']
-    folder = {'FourierMukaiTest/Comparator/P.lean': 'import FourierMukaiTest.Comparator.P.First\n'
+                                     first + 'namespace P\ntheorem thm_a : True := trivial\nend P\n'}, 1)
+    folder = {'FourierMukaiTest/Comparator/P.lean': first + 'import FourierMukaiTest.Comparator.P.First\n'
                                                     'import FourierMukaiTest.Comparator.P.Second\n',
               'FourierMukaiTest/Comparator/P/First.lean':
                   basic + 'namespace P\ntheorem thm_a : True := trivial\nend P\n',
@@ -492,7 +508,8 @@ def self_test():
     spaces = {'Preprints/Spaces/P.lean': 'import Mathlib.Tactic\nnamespace P\n'
                                          'theorem lem_b2_second : True := by\n  sorry\nend P\n',
               'FourierMukaiTest/Comparator/Spaces/P.lean':
-                  basic + 'namespace P\ntheorem lem_b2_second : True := trivial\nend P\n',
+                  'import Mathlib.Tactic\n' + basic +
+                  'namespace P\ntheorem lem_b2_second : True := trivial\nend P\n',
               'comparator/Spaces/P.json': json.dumps({
                   'challenge_module': 'Preprints.Spaces.P',
                   'solution_module': 'FourierMukaiTest.Comparator.Spaces.P',
@@ -515,10 +532,13 @@ def self_test():
     run('Spaces challenge without configuration', dict(spaces, **{'comparator/Spaces/P.json': None}), 1)
     space = 'import FourierMukai.Space.Defs\n'
     run('Spaces challenge importing a Spaces-tier Defs',
-        dict(spaces, **{'Preprints/Spaces/P.lean': space + spaces['Preprints/Spaces/P.lean']}), 0)
+        dict(spaces, **{f: space + spaces[f] for f in ('Preprints/Spaces/P.lean',
+                                                       'FourierMukaiTest/Comparator/Spaces/P.lean')}), 0)
     run('Mathlib-tier challenge importing a Spaces-tier Defs',
-        {'Preprints/P.lean': space + lean}, 1)
-    run('challenge importing a Defs of no root', {'Preprints/P.lean': 'import FourierMukai.Other.Defs\n' + lean}, 1)
+        {'Preprints/P.lean': space + lean, 'FourierMukaiTest/Comparator/P.lean': space + solution}, 1)
+    other = 'import FourierMukai.Other.Defs\n'
+    run('challenge importing a Defs of no root',
+        {'Preprints/P.lean': other + lean, 'FourierMukaiTest/Comparator/P.lean': other + solution}, 1)
     lakefile = ('[[lean_lib]]\nname = "Preprints"\nglobs = ["Preprints.P"]\n'
                 '[[lean_lib]]\nname = "FourierMukaiComparator"\nglobs = ["FourierMukaiTest.Comparator.P"]\n')
     pair = {t: (f'[[lean_lib]]\nname = "Preprints{t}"\nglobs = ["Preprints.{t}.+"]\n'

@@ -3,6 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.Duality.Defs
+import FourierMukai.Duality.SerreFunctor.Defs
+import FourierMukai.Examples.Defs
+import FourierMukai.Invariance.Defs
+import FourierMukai.Mates.Monoidal.Defs
+import StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleHigherDirectImageRestriction
+import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompactImageFlatBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmpleOpenLocus
+import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.Regular
+import StacksFrontier.CategoryTheory.Monoidal.InvertibleObject
 import FourierMukai.AlgebraicSpace.Invertible
 import FourierMukai.Duality.DualizingComplex
 import FourierMukai.Duality.EtaleShriekNatural

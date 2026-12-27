@@ -444,3 +444,5 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 -- `FourierMukaiExamples/WeakApproximability/KillingStep.lean`
 #print axioms FourierMukai.Examples.nonempty_killStep_regularModule
 #print axioms FourierMukai.Examples.finiteSums_biprod_regularModule
+-- The powers of the maximal ideal (`FourierMukaiExamples/DirectImageLocalization/AcyclicChain.lean`)
+#print axioms FourierMukai.DirectImageLocalization.isAcyclicChain_pow_maximalIdeal

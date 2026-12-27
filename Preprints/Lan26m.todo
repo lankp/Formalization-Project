@@ -1,6 +1,7 @@
-# The numbered results of [Lan26m] not stated in `Preprints/Full/Lan26m.lean`, with the reason
-# (AGENTS.md, "Architecture"; checked by `scripts/check_preprints.py`).  One line per result, or per
-# labelled item or part of one: its label (its number when it has none), a tab, the reason, a tab, a
+# The numbered results of [Lan26m] not stated in `Preprints/Lan26m.lean` or
+# `Preprints/Full/Lan26m.lean`, with the reason (AGENTS.md, "Architecture"; checked by
+# `scripts/check_preprints.py`).  One line per result, or per labelled item or part of one: its
+# label (its number when it has none), a tab, the reason, a tab, a
 # note.  The reasons are "open": no declaration of the library carries the statement as printed;
 # "ready": a declaration carries it, and its statement is not written here yet; "nothing to
 # state": a remark, or a part of one, that asserts no mathematical statement; "definition": an
@@ -49,22 +50,22 @@ lem:triangulated-integral-ideal	ready	Lemma 3.6 (2)
 lem:triangulated-index-point-closed	ready	Lemma 3.8 (1)
 lem:triangulated-index-point-nonempty	ready	Lemma 3.8 (2)
 lem:triangulated-index-point-rational	ready	Lemma 3.8 (3)
-lem:triangulated-generic-pushforward	open	Lemma 3.10
-thm:index-dense	open	Theorem 3.11 (1)
-cor:image	open	Corollary 3.12
-lem:triangulated-tor-regular-bounded	open	Lemma 3.14 (1)
+lem:triangulated-generic-pushforward	ready	Lemma 3.10
+thm:index-dense	ready	Theorem 3.11 (1); (2), which has no label, is ready as well
+cor:image	ready	Corollary 3.12
+lem:triangulated-tor-regular-bounded	ready	Lemma 3.14 (1)
 lem:triangulated-tor-regular-regular	open	Lemma 3.14 (2)
-lem:composition-tor	open	Lemma 3.15
-lem:composition-full-functor	open	Lemma 3.16 (1)
-lem:composition-full-full	open	Lemma 3.16 (2)
-lem:composition-full-image	open	Lemma 3.16 (3)
+lem:composition-tor	ready	Lemma 3.15
+lem:composition-full-functor	ready	Lemma 3.16 (1)
+lem:composition-full-full	ready	Lemma 3.16 (2)
+lem:composition-full-image	ready	Lemma 3.16 (3)
 rem:pointwise-setup-quotients	open	Remark 4.2 (1)
 rem:pointwise-setup-base-change	open	Remark 4.2 (2)
 remind:pointwise-etale-noetherian	open	Reminder 4.3
 remind:pointwise-ed-square-covering	open	Reminder 4.4 (1)
 remind:pointwise-ed-square-base-change	open	Reminder 4.4 (2)
 remind:pointwise-ed-square-open	open	Reminder 4.4 (3)
-lem:phantom-criterion	open	Lemma 4.5
+lem:phantom-criterion	ready	Lemma 4.5
 lem:regular-base	open	Lemma 4.6
 lem:excision-hom	open	Lemma 4.7 (1)
 lem:excision-equivalence	open	Lemma 4.7 (2)
@@ -81,34 +82,34 @@ thm:ed-gluing	open	Theorem 4.14
 thm:spaces-induction	open	Theorem 4.15
 thm:pointwise-etale	open	Theorem 4.16 (1)
 thm:pointwise-zariski	open	Theorem 4.16 (2)
-lem:completion-unit-tensor	open	Lemma 5.1
-lem:completion-flat-local-proper	open	Lemma 5.2 (1)
-lem:completion-flat-local-pullback	open	Lemma 5.2 (2)
-lem:completion-flat-local-descent	open	Lemma 5.2 (3)
-remind:completion-completion	open	Reminder 5.3
-prop:completion-equivalence	open	Proposition 5.4 (1)
-prop:completion-ff	open	Proposition 5.4 (2)
-lem:completion-henselian	open	Lemma 5.5
-thm:residue-proper	open	Theorem 5.6 (1)
-thm:residue-ff	open	Theorem 5.6 (2)
+lem:completion-unit-tensor	ready	Lemma 5.1
+lem:completion-flat-local-proper	ready	Lemma 5.2 (1)
+lem:completion-flat-local-pullback	ready	Lemma 5.2 (2)
+lem:completion-flat-local-descent	ready	Lemma 5.2 (3)
+remind:completion-completion	ready	Reminder 5.3
+prop:completion-equivalence	ready	Proposition 5.4 (1)
+prop:completion-ff	ready	Proposition 5.4 (2)
+lem:completion-henselian	ready	Lemma 5.5
+thm:residue-proper	ready	Theorem 5.6 (1)
+thm:residue-ff	ready	Theorem 5.6 (2)
 rem:ff-supported-isomorphism	open	Remark 5.8
 prop:local-reduction-regular	open	Proposition 5.9 (1)
-prop:local-reduction-complete	open	Proposition 5.9 (2)
+prop:local-reduction-complete	ready	Proposition 5.9 (2)
 thm:global-from-complete	open	Theorem 5.10
-lem:ascent-global	open	Lemma 6.3
-lem:ascent-factor-exists	open	Lemma 6.4 (1)
-lem:ascent-factor-fibre	open	Lemma 6.4 (2)
-lem:ascent-criterion-factor	open	Lemma 6.5 (1)
-lem:ascent-criterion-iso	open	Lemma 6.5 (2)
-lem:ascent-criterion-zero	open	Lemma 6.5 (3)
+lem:ascent-global	ready	Lemma 6.3
+lem:ascent-factor-exists	ready	Lemma 6.4 (1)
+lem:ascent-factor-fibre	ready	Lemma 6.4 (2)
+lem:ascent-criterion-factor	ready	Lemma 6.5 (1)
+lem:ascent-criterion-iso	ready	Lemma 6.5 (2)
+lem:ascent-criterion-zero	ready	Lemma 6.5 (3)
 thm:ascent	open	Theorem 6.6
 rem:ascent-strategy	open	Remark 6.7
 lem:unit-forced	open	Lemma 6.8
-lem:towers-representatives-equivalence	open	Lemma 7.1 (1)
-lem:towers-representatives-morphisms	open	Lemma 7.1 (2)
-lem:towers-representatives-zero	open	Lemma 7.1 (3)
-prop:cofinal-i	open	Proposition 7.2 (1)
-prop:cofinal-ii	open	Proposition 7.2 (2)
+lem:towers-representatives-equivalence	ready	Lemma 7.1 (1)
+lem:towers-representatives-morphisms	ready	Lemma 7.1 (2)
+lem:towers-representatives-zero	ready	Lemma 7.1 (3)
+prop:cofinal-i	ready	Proposition 7.2, assumption (i)
+prop:cofinal-ii	ready	Proposition 7.2, assumption (ii)
 thm:tower	open	Theorem 7.4
 remind:blow-up	open	Reminder 8.6
 thm:resolution-resolve	open	Theorem 8.7 (1)
@@ -239,20 +240,12 @@ rem:spaces-unit	open	Remark 11.15
 cor:varieties	open	Corollary 11.16
 rem:varieties-gorenstein	open	Remark 11.17
 rem:cd2-shen-sun	open	Remark A.8
-lem:appendix-generation-nilpotent	open	Lemma A.9
+lem:appendix-generation-nilpotent	ready	Lemma A.9
 lem:length	open	Lemma A.10
 prop:index-tests-closed	open	Proposition A.11 (1)
 prop:index-tests-dim	open	Proposition A.11 (2)
 prop:index-tests-regular	open	Proposition A.11 (3)
-remind:cd2-toric	open	Reminder B.1
-lem:cd2-toric-cones-face	open	Lemma B.2 (1)
-lem:cd2-toric-cones-integral	open	Lemma B.2 (2)
-lem:cd2-toric-cones-cover	open	Lemma B.2 (3)
-lem:cd2-toric-cut	open	Lemma B.3
-lem:cd2-toric-refinement	open	Lemma B.4
-lem:cd2-toric-morphism-glue	open	Lemma B.5 (1)
-lem:cd2-toric-morphism-preimage	open	Lemma B.5 (2)
-lem:cd2-toric-morphism-composite	open	Lemma B.5 (3)
+remind_cd2_toric_noetherian	open	Reminder B.1, the base change to a Noetherian algebraic space
 lem:cd2-toric-step	open	Lemma B.6
 lem:cd2-composition	open	Lemma B.7
 thm:cd2-toric	open	Theorem B.8

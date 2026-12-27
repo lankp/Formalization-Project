@@ -19,13 +19,6 @@ let `A ⟶ A'` be the corresponding homomorphism. Under the equivalences `D(A) �
 `D(A') ≌ D_qc(X')`, the functor `Lg^*` corresponds to `- ⊗^L_A A'` and `Rg_*` to the restriction of
 scalars, and the units and the counits of the two adjunctions correspond to each other.
 
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.Affine.derivedAssociatedPullIso`: the isomorphism
-  `Lg^* ∘ Φ ≅ Φ' ∘ (- ⊗^L_A A')`.
-* `FourierMukai.AlgebraicSpace.Affine.derivedAssociatedPushMap`: its mate
-  `Φ ∘ res ⟶ Rg_* ∘ Φ'`.
-
 ## Main results
 
 * `FourierMukai.AlgebraicSpace.Affine.isIso_derivedAssociatedPushMap_and_unit_and_counit`: the mate
@@ -55,37 +48,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U' U : BigFppfOver B S hS}
   [IsAffine ((toScheme B S hS).obj U)] [IsAffine ((toScheme B S hS).obj U')] (g : U' ⟶ U)
-
-/-- The functor `- ⊗^L_A A' : D(A) ⥤ D(A')` for a morphism `g : X' ⟶ X` of affine schemes with rings
-of global functions `A'` and `A`: AxiomMath's `representedAffineDerivedExtension`. -/
-def derivedExtendScalars : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) ⥤
-    DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U', ⊤)) :=
-  (representedAffineDerivedExtension B S hS g).functor
-
-/-- The restriction of scalars `D(A') ⥤ D(A)` for a morphism `g : X' ⟶ X` of affine schemes with
-rings of global functions `A'` and `A`. -/
-def derivedRestrictScalars : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U', ⊤)) ⥤
-    DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) :=
-  (ModuleCat.restrictScalars (representedAffineCommRingCatHom B S hS g).hom).mapDerivedCategory
-
-/-- The adjunction between `- ⊗^L_A A'` and the restriction of scalars: AxiomMath's
-`totalDerivedExtensionScalarsAdjunction` ([Stacks, Tag 0GMT]). -/
-def derivedExtendRestrictScalarsAdj : derivedExtendScalars g ⊣ derivedRestrictScalars g :=
-  RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction
-    (representedAffineCommRingCatHom B S hS g).hom
-
-/-- The isomorphism `Lg^* ∘ Φ ≅ Φ' ∘ (- ⊗^L_A A')` for a morphism `g : X' ⟶ X` of affine schemes:
-AxiomMath's `representedAffineDerivedBaseChangeIso`. -/
-def derivedAssociatedPullIso : derivedAssociated U ⋙ pull (schemeSpaceMap g) ≅
-    derivedExtendScalars g ⋙ derivedAssociated U' :=
-  representedAffineDerivedBaseChangeIso B S hS g
-
-/-- The morphism `Φ ∘ res ⟶ Rg_* ∘ Φ'`, the mate of `Lg^* ∘ Φ ≅ Φ' ∘ (- ⊗^L_A A')` with respect to
-the adjunctions `- ⊗^L_A A' ⊣ res` and `Lg^* ⊣ Rg_*`. -/
-def derivedAssociatedPushMap : derivedRestrictScalars g ⋙ derivedAssociated U ⟶
-    derivedAssociated U' ⋙ push (schemeSpaceMap g) :=
-  mate (derivedExtendRestrictScalarsAdj g) (pullPushAdj (schemeSpaceMap g))
-    (derivedAssociatedPullIso g).hom
 
 /-- The mate `Φ ∘ res ⟶ Rg_* ∘ Φ'` is an isomorphism: the adjunction `Lg^* ⊣ Rg_*` restricts to the
 categories `D_qc`, on which `Φ` and `Φ'` are equivalences. -/

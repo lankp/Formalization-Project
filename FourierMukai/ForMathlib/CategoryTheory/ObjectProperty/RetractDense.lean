@@ -5,20 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Tags.Attribute
-public import Mathlib.CategoryTheory.ObjectProperty.Retract
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 
 /-!
 # Dense subcategories and functors with dense image
 
 A full subcategory of a category is dense if every object is a direct summand of one of its objects.
-A functor has dense image if its essential image is dense.
-
-## Main definitions
-
-* `CategoryTheory.ObjectProperty.IsRetractDense`: dense full subcategories.
-* `CategoryTheory.Functor.HasRetractDenseImage`: functors with dense image.
+A functor has dense image if its essential image is dense.  This file characterizes the two notions.
 
 ## Main results
 
@@ -28,6 +22,8 @@ A functor has dense image if its essential image is dense.
   `CategoryTheory.ObjectProperty.isRetractDense_iff_exists_biprod_iso`: density in terms of
   retracts and, in a pretriangulated category, of direct summands.
 * `CategoryTheory.Functor.hasRetractDenseImage_iff`: the condition in terms of the functor.
+* `CategoryTheory.Functor.HasRetractDenseImage.full_of_comp`: if `F ⋙ G` is full and `F` has dense
+  image, then `G` is full.
 * `CategoryTheory.Functor.full_and_faithful_and_essSurj_and_hasRetractDenseImage_iff`: these
   properties are invariant under equivalences.
 
@@ -45,19 +41,6 @@ dense subcategory, direct summand, essential image
 namespace CategoryTheory
 
 variable {C D C' D' : Type*} [Category* C] [Category* D] [Category* C'] [Category* D']
-
-/-- **Definition 3.2** (`def:dense`), subcategories: the full subcategory of the objects with
-property `P` is dense if every object of the category is a direct summand of an object with
-property `P`.
-
-Source statement: "A full subcategory $\mathcal{E}$ of a triangulated category $\mathcal{B}$ is
-\textbf{dense} if every object of $\mathcal{B}$ is a direct summand of an object of $\mathcal{E}$."
-It is defined in every category, with retracts as the direct summands: the closure of `P` under
-retracts is everything.  In a triangulated category these are the same
-(`isRetractDense_iff_exists_biprod_iso`). -/
-@[paper Lan26m "def:dense"]
-def ObjectProperty.IsRetractDense (P : ObjectProperty C) : Prop :=
-  P.retractClosure = ⊤
 
 open Limits Pretriangulated in
 /-- In a pretriangulated category, a retract is a direct summand. -/
@@ -93,15 +76,6 @@ end ObjectProperty
 
 namespace Functor
 
-/-- **Definition 3.2** (`def:dense`), functors: the essential image of the functor is dense. An
-exact functor is fully faithful with dense image if it is full, faithful and has this property.
-
-Source statement: "An exact functor is \textbf{fully faithful with dense image} if it is fully
-faithful and its essential image is dense." -/
-@[paper Lan26m "def:dense" "(functors)"]
-def HasRetractDenseImage (F : C ⥤ D) : Prop :=
-  F.essImage.IsRetractDense
-
 /-- A functor `F` has dense image if and only if every object is a retract of some `F(X)`. -/
 theorem hasRetractDenseImage_iff (F : C ⥤ D) :
     F.HasRetractDenseImage ↔ ∀ Y, ∃ X, Nonempty (Retract Y (F.obj X)) :=
@@ -112,6 +86,25 @@ theorem hasRetractDenseImage_iff (F : C ⥤ D) :
 /-- An essentially surjective functor has dense image. -/
 theorem HasRetractDenseImage.of_essSurj (F : C ⥤ D) [F.EssSurj] : F.HasRetractDenseImage :=
   F.hasRetractDenseImage_iff.2 fun Y ↦ ⟨_, ⟨.ofIso (F.objObjPreimageIso Y).symm⟩⟩
+
+/-- A functor has dense image if its essential image contains that of a functor with dense image. -/
+theorem HasRetractDenseImage.of_essImage_le {F : C ⥤ D} {G : C' ⥤ D} (hF : F.HasRetractDenseImage)
+    (h : F.essImage ≤ G.essImage) : G.HasRetractDenseImage :=
+  G.essImage.isRetractDense_iff.2 fun Y ↦
+    (F.essImage.isRetractDense_iff.1 hF Y).imp fun _ hX ↦ ⟨h _ hX.1, hX.2⟩
+
+/-- If the composite `F ⋙ G` is full and `F` has dense image, then `G` is full: for a morphism
+`u : G(X) ⟶ G(Y)` and retracts `X` of `F(X')` and `Y` of `F(Y')`, the induced morphism
+`G(F(X')) ⟶ G(F(Y'))` comes from a morphism `X' ⟶ Y'`. -/
+theorem HasRetractDenseImage.full_of_comp {F : C ⥤ D} {G : D ⥤ D'} (hF : F.HasRetractDenseImage)
+    [(F ⋙ G).Full] : G.Full where
+  map_surjective {X Y} u := by
+    obtain ⟨X', ⟨r⟩⟩ := F.hasRetractDenseImage_iff.1 hF X
+    obtain ⟨Y', ⟨s⟩⟩ := F.hasRetractDenseImage_iff.1 hF Y
+    obtain ⟨v, hv⟩ := (F ⋙ G).map_surjective (G.map r.r ≫ u ≫ G.map s.i)
+    refine ⟨r.i ≫ F.map v ≫ s.r, ?_⟩
+    rw [G.map_comp, G.map_comp, ← F.comp_map G, hv]
+    simp [← G.map_comp, ← G.map_comp_assoc]
 
 variable {F : C ⥤ D} {F' : C' ⥤ D'} (E : C ⥤ C') [E.IsEquivalence] (H : D ⥤ D') [H.IsEquivalence]
   (α : F ⋙ H ≅ E ⋙ F')

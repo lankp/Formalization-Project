@@ -21,11 +21,6 @@ functor `Φ : M ↦ Lε_X^*(M^~)` is an equivalence `D(A) ≌ D_qc(X)` with quas
 is compatible with derived tensor products, and it determines the cohomology of an object of
 `D_qc(X)`. If `A` is Noetherian, it relates finitely generated and coherent modules.
 
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.Affine.derivedSections`: the functor `RΓ(X, -) : D(X) ⥤ D(A)`.
-* `FourierMukai.AlgebraicSpace.Affine.derivedAssociatedAdjunction`: the adjunction `Φ ⊣ RΓ(X, -)`.
-
 ## Main results
 
 * `FourierMukai.AlgebraicSpace.Affine.isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit`: the
@@ -66,22 +61,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppfOver B S hS)
   [IsAffine ((toScheme B S hS).obj U)]
 
-/-- The associated-module functor `M ↦ ε_X^*(M^~)` preserves finite limits: AxiomMath's
-`preservesFiniteLimits_representedAffineAssociated`. -/
-instance preservesFiniteLimits_associated : PreservesFiniteLimits (associated U) :=
-  preservesFiniteLimits_representedAffineAssociated B S hS U
-
 /-! ### The equivalence -/
-
-/-- The functor `RΓ(X, -) : D(X) ⥤ D(A)` of an affine scheme `X` with ring of global functions `A`:
-AxiomMath's `representedAffineDerivedSections`, the right derived functor of `Γ(X, -)`. -/
-def derivedSections :
-    D B S hS (space U) ⥤ DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) :=
-  representedAffineDerivedSections B S hS U
-
-/-- The adjunction `Φ ⊣ RΓ(X, -)`: AxiomMath's `representedAffineDerivedAdjunction`. -/
-def derivedAssociatedAdjunction : derivedAssociated U ⊣ derivedSections U :=
-  representedAffineDerivedAdjunction B S hS U
 
 /-- **Lemma 2.6** (`lem:sites-affine`), (1), the equivalence: the functor `Φ : M ↦ Lε_X^*(M^~)`
 induces an equivalence `D(A) ⥤ D_qc(X)` with quasi-inverse `RΓ(X, -)`: the unit of

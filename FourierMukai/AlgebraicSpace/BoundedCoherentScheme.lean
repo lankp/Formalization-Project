@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.Equivalence.Generation
@@ -33,7 +34,6 @@ commutative ring `k` when `T` is a scheme over `Spec k`.
 
 ## Main definitions
 
-* `FourierMukai.AlgebraicSpace.schemeAssociated`: the functor `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})`.
 * `FourierMukai.AlgebraicSpace.boundedCoherentAssociated`: the induced functor
   `D^b_coh(T) ⥤ D^b_coh(h_T)`.
 
@@ -78,35 +78,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
 
 /-! ### The comparison functor -/
-
-/-- The associated-module functor `ε^*` from the `𝒪_T`-modules to the modules on the small étale
-site of `h_T`: AxiomMath's `representedAssociatedModule`, with values in the category whose derived
-category is the library's `D`. -/
-def schemeAssociatedModule : ((BigFppfOver.toScheme B S hS).obj T).Modules ⥤
-    SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (schemeSpace T)) :=
-  representedAssociatedModule B S hS T (schemeSpace T).property
-
-instance : PreservesFiniteLimits (schemeAssociatedModule T) :=
-  preservesFiniteLimits_representedAssociatedModule B S hS T (schemeSpace T).property
-
-instance : PreservesFiniteColimits (schemeAssociatedModule T) :=
-  preservesFiniteColimits_representedAssociatedModule B S hS T (schemeSpace T).property
-
-instance : (schemeAssociatedModule T).Additive :=
-  additive_representedAssociatedModule B S hS T (schemeSpace T).property
-
-/-- The derived associated-module functor `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})` of the algebraic space
-represented by a scheme `T`: AxiomMath's `representedDerivedAssociatedModule`, with values in the
-library's `D`. -/
-def schemeAssociated : DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Modules ⥤
-    D B S hS (schemeSpace T) :=
-  representedDerivedAssociatedModule B S hS T
-
-instance : (schemeAssociated T).CommShift ℤ :=
-  commShift_representedDerivedAssociatedModule B S hS T
-
-instance : (schemeAssociated T).IsTriangulated :=
-  isTriangulated_representedDerivedAssociatedModule B S hS T
 
 /-- The cohomology sheaves of `ε^*E` are the associated modules of those of `E`: AxiomMath's
 `CategoryTheory.Functor.mapDerivedCategoryHomologyIso` for the exact functor `ε^*`. -/

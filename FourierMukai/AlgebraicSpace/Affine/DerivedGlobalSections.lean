@@ -21,9 +21,6 @@ the equivalence `D(A) ≌ D_qc(X)`, and `H^i(Y, E) ≅ Γ(X, R^i f_*E)`.
 
 ## Main definitions
 
-* `FourierMukai.AlgebraicSpace.Affine.globalSections`: the functor `Γ(Y, -)`, with values in the
-  `A`-modules.
-* `FourierMukai.AlgebraicSpace.Affine.derivedGlobalSections`: the functor `RΓ(Y, -) : D(Y) ⥤ D(A)`.
 * `FourierMukai.AlgebraicSpace.Affine.pushCompDerivedSectionsIso`: the isomorphism
   `RΓ(X, Rf_*(-)) ≅ RΓ(Y, -)`.
 
@@ -81,25 +78,6 @@ def coyonedaUnitSectionsIso :
       ULift.up.{u + 1} (g.hom 1)) <|
         (congrArg ((associatedAdjunction U).homEquiv _ _) (Category.assoc _ _ _).symm).trans
           ((associatedAdjunction U).homEquiv_naturality_right _ _)
-
-/-- The functor `Γ(Y, -)` for a morphism `f : Y ⟶ X` to an affine scheme with ring of global
-functions `A`: the functor `M ↦ Γ(X, f_*M) = Γ(Y, M)`, an `A`-module through `f`. -/
-def globalSections :
-    SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y) ⥤
-      ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤) :=
-  modulePushforward B S hS f ⋙ sections U
-
-/-- The functor `Γ(Y, -)` is additive. -/
-instance additive_globalSections : (globalSections U f).Additive where
-  map_add :=
-    (congrArg (sections U).map (modulePushforward_additive B S hS f).map_add).trans
-      (additive_sections U).map_add
-
-/-- The functor `RΓ(Y, -) : D(Y) ⥤ D(A)` for a morphism `f : Y ⟶ X` to an affine scheme with ring of
-global functions `A`: the right derived functor of `Γ(Y, -)`. -/
-def derivedGlobalSections :
-    D B S hS Y ⥤ DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) :=
-  Stacks.DerivedFunctor.totalRightDerived (globalSections U f)
 
 /-- The isomorphism `RΓ(X, Rf_*(-)) ≅ RΓ(Y, -)` ([Stacks, Tag 0D6H]). -/
 def pushCompDerivedSectionsIso : push f ⋙ derivedSections U ≅ derivedGlobalSections U f :=

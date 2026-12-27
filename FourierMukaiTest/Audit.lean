@@ -1114,6 +1114,8 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms CategoryTheory.Functor.HasRetractDenseImage
 #print axioms CategoryTheory.Functor.hasRetractDenseImage_iff
 #print axioms CategoryTheory.Functor.HasRetractDenseImage.of_essSurj
+#print axioms CategoryTheory.Functor.HasRetractDenseImage.of_essImage_le
+#print axioms CategoryTheory.Functor.HasRetractDenseImage.full_of_comp
 #print axioms CategoryTheory.Functor.full_and_faithful_and_essSurj_and_hasRetractDenseImage_iff
 -- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/RestrictScalarsLinear.lean`):
 #print axioms ModuleCat.mapDerivedCategory_restrictScalars_map_smul_id
@@ -1126,3 +1128,129 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms CategoryTheory.ObjectProperty.exists_rightFraction_map_eq
 -- (`FourierMukai/ForMathlib/AlgebraicGeometry/AffineLimit.lean`):
 #print axioms AlgebraicGeometry.Scheme.nonempty_isLimit_of_isColimit_Γ
+-- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/TStructure/CohomologyDevissage.lean`):
+#print axioms CategoryTheory.Triangulated.TStructure.prop_of_bounded_of_forall_cohomology
+#print axioms CategoryTheory.Triangulated.TStructure.prop_cohomology_of_bounded_of_forall_ne
+-- (`FourierMukai/ForMathlib/CategoryTheory/Comma/ArrowZero.lean`):
+#print axioms CategoryTheory.Arrow.eq_zero_of_iso
+-- (`FourierMukai/ForMathlib/Algebra/MonoidAlgebra/Localization.lean`):
+#print axioms AddMonoidAlgebra.isLocalization_away_mapDomainRingHom
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/Morphisms/SeparatedOpenCover.lean`):
+#print axioms AlgebraicGeometry.IsSeparated.of_isClosedImmersion_mapDesc
+-- (`FourierMukai/ForMathlib/Geometry/Convex/Cone/DoubleDescription.lean`):
+#print axioms PointedCone.halfSpaceGenerators
+#print axioms PointedCone.nonneg_of_mem_hull_halfSpaceGenerators
+#print axioms PointedCone.mem_hull_and_nonneg_iff
+#print axioms AddSubmonoid.exists_finset_dual_forall_nonneg_iff
+-- (`FourierMukai/ForMathlib/Geometry/Convex/Cone/ExposedFace.lean`):
+#print axioms PointedCone.IsFaceOf.of_forall_mem_iff
+#print axioms PointedCone.IsFaceOf.exists_subset_forall_mem_iff
+#print axioms PointedCone.IsFaceOf.finite_setOf
+-- (`FourierMukai/ForMathlib/Geometry/Convex/Cone/FiniteUnion.lean`):
+#print axioms PointedCone.exists_forall_mem_of_forall_exists_mem
+-- (`FourierMukai/Toric/Basic.lean`):
+#print axioms FourierMukai.Toric.characterPairing_tmul
+#print axioms FourierMukai.Toric.mem_dualMonoid
+#print axioms FourierMukai.Toric.dualMonoid_anti
+#print axioms FourierMukai.Toric.mem_signedHalfSpace
+#print axioms FourierMukai.Toric.mem_signedHalfSpace_one
+#print axioms FourierMukai.Toric.mem_signedHalfSpace_neg_one
+#print axioms FourierMukai.Toric.mem_signedHalfSpace_zero
+#print axioms FourierMukai.Toric.mem_cutFan
+-- (`FourierMukai/Toric/Cone.lean`):
+#print axioms FourierMukai.Toric.IsRationalCone.exists_finset_mem_dualMonoid_iff
+#print axioms FourierMukai.Toric.ext_characterPairing
+#print axioms FourierMukai.Toric.exists_finset_mem_hull_iff_forall_nonneg
+#print axioms FourierMukai.Toric.exists_finset_mem_hull_iff_forall_nonneg'
+#print axioms FourierMukai.Toric.isRationalCone_iff
+#print axioms FourierMukai.Toric.IsRationalCone.inf_signedHalfSpace
+#print axioms FourierMukai.Toric.IsRationalCone.isFaceOf_iff
+#print axioms FourierMukai.Toric.IsRationalCone.of_isFaceOf
+#print axioms FourierMukai.Toric.IsRationalCone.fg_dualMonoid
+#print axioms FourierMukai.Toric.IsFan.inf_mem
+#print axioms FourierMukai.Toric.IsFan.isFaceOf_of_le
+#print axioms FourierMukai.Toric.IsRationalCone.isFan_setOf_isFaceOf
+#print axioms FourierMukai.Toric.IsRationalCone.mem_dualMonoid_inf_iff
+#print axioms FourierMukai.Toric.IsRationalCone.isLocalization_away_dualMonoid
+#print axioms FourierMukai.Toric.IsRationalCone.exists_nsmul_sub_nsmul_mem_dualMonoid
+#print axioms FourierMukai.Toric.coe_dualMonoid_inf_signedHalfSpace_zero
+#print axioms FourierMukai.Toric.dualMonoid_eq_inf
+#print axioms FourierMukai.Toric.IsRationalCone.exists_mem_dualMonoid_neg_mem
+#print axioms FourierMukai.Toric.IsRationalCone.dualMonoid_inf
+-- (`FourierMukai/Toric/CutFan.lean`):
+#print axioms FourierMukai.Toric.signedHalfSpace_neg
+#print axioms FourierMukai.Toric.cutFan_neg
+#print axioms FourierMukai.Toric.IsRefinement.trans
+#print axioms FourierMukai.Toric.IsFan.exists_inf_signedHalfSpace_eq
+#print axioms FourierMukai.Toric.isFan_cutFan
+#print axioms FourierMukai.Toric.isRefinement_cutFan
+#print axioms FourierMukai.Toric.mem_foldl_cutFan
+#print axioms FourierMukai.Toric.IsRefinement.exists_mem_le
+#print axioms FourierMukai.Toric.IsRefinement.exists_foldl_cutFan_eq
+-- (`FourierMukai/Toric/Defs.lean`):
+#print axioms FourierMukai.Toric.characterPairing
+#print axioms FourierMukai.Toric.IsRationalCone
+#print axioms FourierMukai.Toric.IsFan
+#print axioms FourierMukai.Toric.IsRefinement
+#print axioms FourierMukai.Toric.dualMonoid
+#print axioms FourierMukai.Toric.signedHalfSpace
+#print axioms FourierMukai.Toric.cutFan
+#print axioms FourierMukai.Toric.affineToricScheme
+#print axioms FourierMukai.Toric.affineToricMap
+-- (`FourierMukai/Toric/Scheme/Affine.lean`):
+#print axioms FourierMukai.Toric.affineToricMap_refl
+#print axioms FourierMukai.Toric.affineToricMap_comp
+#print axioms FourierMukai.Toric.affineToricMap_mem_basicOpen_iff
+#print axioms FourierMukai.Toric.IsRationalCone.isOpenImmersion_affineToricMap
+#print axioms FourierMukai.Toric.IsRationalCone.opensRange_affineToricMap
+#print axioms FourierMukai.Toric.IsRationalCone.exists_affineToricMap_eq
+-- (`FourierMukai/Toric/Scheme/Basic.lean`):
+#print axioms FourierMukai.Toric.isPullback_affineToricScheme
+#print axioms FourierMukai.Toric.toricScheme.affineToricMap_ι
+#print axioms FourierMukai.Toric.toricScheme.ι_affineToricMap_apply
+#print axioms FourierMukai.Toric.toricScheme.hom_ext
+#print axioms FourierMukai.Toric.toricScheme.ι_desc
+#print axioms FourierMukai.Toric.toricScheme.ι_toSpec
+#print axioms FourierMukai.Toric.toricScheme.opensRange_ι_mono
+#print axioms FourierMukai.Toric.toricScheme.opensRange_ι_inf
+#print axioms FourierMukai.Toric.affineBaseChange
+#print axioms FourierMukai.Toric.affineToricMap_affineBaseChange
+#print axioms FourierMukai.Toric.isPullback_affineToricMap_affineBaseChange
+#print axioms FourierMukai.Toric.toricScheme.baseChange
+#print axioms FourierMukai.Toric.toricScheme.ι_baseChange
+#print axioms FourierMukai.Toric.toricScheme.isPullback_affineBaseChange_ι
+#print axioms FourierMukai.Toric.toricScheme.isPullback_baseChange
+#print axioms FourierMukai.Toric.toricScheme.exists_ι_eq
+#print axioms FourierMukai.Toric.toricScheme.iSup_opensRange_ι
+#print axioms FourierMukai.Toric.toricScheme.openCover
+#print axioms FourierMukai.Toric.toricScheme.isPullback_affineToricMap_ι
+#print axioms FourierMukai.Toric.toricScheme.isSeparated_toSpec
+#print axioms FourierMukai.Toric.toricScheme.locallyOfFiniteType_toSpec
+#print axioms FourierMukai.Toric.toricScheme.compactSpace
+#print axioms FourierMukai.Toric.toricScheme.quasiCompact_toSpec
+-- (`FourierMukai/Toric/Scheme/Defs.lean`):
+#print axioms FourierMukai.Toric.affineToricFunctor
+#print axioms FourierMukai.Toric.isOpenImmersion_affineToricFunctor_map
+#print axioms FourierMukai.Toric.isLocallyDirected_affineToricFunctor
+#print axioms FourierMukai.Toric.small_of_isFan
+#print axioms FourierMukai.Toric.toricScheme
+#print axioms FourierMukai.Toric.toricScheme.ι
+#print axioms FourierMukai.Toric.toricScheme.isOpenImmersion_ι
+#print axioms FourierMukai.Toric.toricScheme.desc
+#print axioms FourierMukai.Toric.toricScheme.toSpec
+-- (`FourierMukai/Toric/Scheme/Refinement.lean`):
+#print axioms FourierMukai.Toric.affineToricMap_comp_ι_eq
+#print axioms FourierMukai.Toric.IsRefinement.existsUnique_hom
+#print axioms FourierMukai.Toric.toricScheme.map
+#print axioms FourierMukai.Toric.toricScheme.ι_map
+#print axioms FourierMukai.Toric.toricScheme.eq_map
+#print axioms FourierMukai.Toric.toricScheme.map_preimage_opensRange_ι
+#print axioms FourierMukai.Toric.toricScheme.map_comp_map
+-- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/SplitUnit.lean`):
+#print axioms CategoryTheory.IsSplitMono.comp
+#print axioms CategoryTheory.NatTrans.isSplitMono_app_of_iso
+#print axioms CategoryTheory.Adjunction.isSplitMono_unit_app_of_isSplitMono
+#print axioms CategoryTheory.Adjunction.exists_comp_eq_of_isSplitMono_unit_app
+#print axioms CategoryTheory.Adjunction.map_map_eq_zero
+-- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/Subcategory.lean`):
+#print axioms CategoryTheory.ObjectProperty.prop_iff_of_trW

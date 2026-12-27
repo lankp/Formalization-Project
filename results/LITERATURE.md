@@ -33,5 +33,6 @@ to [`FourierMukai/`](../FourierMukai/).
 | Neeman, *Bounded t-structures on the category of perfect complexes* | Theorem 3.2 (iii), Lemma 6.9, affine schemes | `PreferredEquivalence/Affine.lean` |
 | Seidel, Thomas, *Braid group actions on derived categories of coherent sheaves* | Definition 2.9, Proposition 2.10 | `Examples/SphericalTwist/` |
 | Stacks Project, for algebraic spaces | 042S with 069D, 0686, 0687, 068D, 068W, 069C, 07UB, 08J9, 0A9C, 0A9P, 0E9U, 0EMV, 0FWI | the declarations with these tags |
+| Thomason, *The classification of triangulated subcategories* | Theorem 2.1, the subgroup of the Grothendieck group of a dense triangulated subcategory | `ForStacks/CategoryTheory/Triangulated/DenseSubcategory.lean` |
 
 [`COVERAGE.md`](COVERAGE.md) says which results use them.

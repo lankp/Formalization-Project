@@ -45,7 +45,7 @@ Euler characteristic, index, proper algebraic space
 
 @[expose] public noncomputable section
 
-open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
@@ -92,5 +92,13 @@ $\mathcal{F}$." -/
 @[paper Lan26m "def:euler-index" "(index)"]
 def eulerIndex : ℕ :=
   (eulerSubgroup f).index
+
+/-- The condition `d(Y ×_X Spec κ(x)) = 1` of [Lan26m, Theorem 3.11 (2)] for a morphism `f : Y ⟶ X`
+of algebraic spaces and a point `x` of `X`: some monomorphism `Spec κ ⟶ X` represents `x`, and the
+fibre of `f` over it has index `1`.  Such a monomorphism is the canonical morphism
+`Spec κ(x) ⟶ X` of the residue field, unique up to a unique isomorphism; on a decent space, in
+particular on a Noetherian one, it exists for every point. -/
+def HasFibreIndexOne {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (x : Pts X) : Prop :=
+  ∃ r : Representative X, r.Represents x ∧ Mono r.hom.hom ∧ eulerIndex (pullback.snd f r.hom) = 1
 
 end FourierMukai.AlgebraicSpace

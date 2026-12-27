@@ -361,6 +361,14 @@ doi = ""
 zbmath = ""
 version = "Springer Studium Mathematik – Master, Springer Spektrum, 2023"
 
+[Tho97]
+authors = ["Robert W. Thomason"]
+title = "The classification of triangulated subcategories"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Compositio Math. 105 (1997), 1–27"
+
 [Gul68]
 authors = ["Tor H. Gulliksen"]
 title = "A proof of the existence of minimal R-algebra resolutions"

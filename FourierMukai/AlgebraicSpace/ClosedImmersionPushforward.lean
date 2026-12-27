@@ -27,7 +27,8 @@ $D^b_{coh,S}(X)$.
 
 * `FourierMukai.AlgebraicSpace.isClosedEmbedding_ptsMap_of_isClosedImmersion`: `|i|` is a closed
   embedding.
-* `FourierMukai.AlgebraicSpace.nonempty_push_single_iso_of_isClosedImmersion`: `Ri_* F = i_* F`.
+* `FourierMukai.AlgebraicSpace.nonempty_singleFunctor_comp_push_iso_of_isClosedImmersion`:
+  `Ri_* F = i_* F`.
 * `FourierMukai.AlgebraicSpace.shortExact_modulePushforward_of_isClosedImmersion`: `i_*` is exact.
 * `FourierMukai.AlgebraicSpace.dbCohSupported_push_single_of_isClosedImmersion`: `Ri_* F` lies in
   $D^b_{coh,S}(X)$ for a coherent module `F` supported in `S`.
@@ -69,16 +70,16 @@ theorem isClosedEmbedding_ptsMap_of_isClosedImmersion : Topology.IsClosedEmbeddi
 include hi in
 /-- **Notation 3.9** (`not:triangulated-closed-immersion`), the derived direct image: for a closed
 immersion `i : W ⟶ X` of algebraic spaces and an `𝒪_W`-module `F`, the complex `Ri_* F` is the
-module `i_* F` in degree `0`.
+module `i_* F` in degree `0`, naturally in `F`.
 
 Source statement: "For every quasi-coherent $\mathcal{O}_W$-module $\mathcal{F}$, we have
 $\mathbf{R}i_\ast\mathcal{F} = i_\ast\mathcal{F}$ [Tag 073H]."  The statement implies the printed
 one: `F` is any module. -/
 @[paper Lan26m "not:triangulated-closed-immersion" "(derived direct image)"]
-theorem nonempty_push_single_iso_of_isClosedImmersion (F : Space.Modules.{u, u} B S hS W.1 W.2) :
-    Nonempty ((push i).obj ((DerivedCategory.singleFunctor _ 0).obj F) ≅
-      (DerivedCategory.singleFunctor _ 0).obj ((modulePushforward B S hS i).obj F)) :=
-  ⟨(Examples.Elliptic.singlePushIso i hi).app F⟩
+theorem nonempty_singleFunctor_comp_push_iso_of_isClosedImmersion :
+    Nonempty (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS W.1 W.2) 0 ⋙ push i ≅
+      modulePushforward B S hS i ⋙ DerivedCategory.singleFunctor _ 0) :=
+  ⟨Examples.Elliptic.singlePushIso i hi⟩
 
 include hi in
 /-- **Notation 3.9** (`not:triangulated-closed-immersion`), exactness: the direct image of modules

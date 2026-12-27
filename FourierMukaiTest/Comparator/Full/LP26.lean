@@ -3,10 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
-import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforwardQc
+import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.WeakApproximability.AlgebraicSpace.Defs
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparison
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompactImageFlatBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietoris
+import StacksFrontier.AlgebraicGeometry.Spaces.Properness.ProperClosedSubsetUnion
+import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
+import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforwardQc
 
 /-!
 # The solution of the third-tier comparator for [LP26]

@@ -3,6 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.Dimension.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.Decent
+import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
+import StacksFrontier.AlgebraicGeometry.Spaces.GermPropertyAtPoint
+import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
 import FourierMukai.AlgebraicSpace.CohenMacaulay.Equidimensional
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
 

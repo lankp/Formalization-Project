@@ -7,8 +7,8 @@ module
 
 public import FourierMukai.AlgebraicSpace.EtaleLocality
 public import FourierMukai.AlgebraicSpace.FlatPullback
-public import FourierMukai.DirectImageLocalization.Koszul.ScalarMultiplication
 public import FourierMukai.DirectImageLocalization.Lift
+public import FourierMukai.DirectImageLocalization.Linear.Basic
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.NilpotentOnCohomology
 
 /-!
@@ -171,7 +171,7 @@ theorem exists_mulNatTrans_pow_app_single_eq_zero (hY : IsNoetherianSpace Y)
     exact (congrArg (· ∈ Affine.zeroLocusPoints U I) (ptsMap_comp_apply φ f p)).mpr hp
   obtain ⟨e, he⟩ := Affine.exists_pow_smul_id_eq_zero N i _ (Ideal.mem_map_of_mem _ hr) hs'
   refine ⟨e, eq_zero_of_pull_map_eq_zero_of_single hφ hφ' i _
-    ((pull_map_mulNatTrans_app_eq_zero_iff f φ _ _).1.2 ?_)⟩
+    ((pull_map_mulNatTrans_app f φ _ _).trans ?_)⟩
   rw [hg]
   refine app_eq_zero_of_iso _ k ((mulNatTrans_app_derivedAssociated g _ _).1 ?_)
   rw [map_pow, ← CategoryTheory.Functor.map_id, ← Functor.map_smul, he, Functor.map_zero]

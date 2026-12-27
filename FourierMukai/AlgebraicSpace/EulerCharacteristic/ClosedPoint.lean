@@ -101,13 +101,13 @@ theorem nonempty_fieldCohomology_fieldSpace_zero [Algebra k L]
 
 /-! ### Lemma 3.8 (1) -/
 
-/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point`), the finiteness: let `P` be a proper
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the finiteness: let `P` be a proper
 algebraic space over a field `k`, given by `f : P ⟶ Spec k`, and let `p : Spec L ⟶ P` be a closed
 immersion, where `L` is a field.  Then `L` is finite over `k` (Stacks, Tag 00FV).
 
 Source statement: "Let $L$ be a field and $p\colon \operatorname{Spec}(L) \to P$ a closed immersion.
 Then $L$ is finite over $\kappa$ [...]." -/
-@[paper Lan26m "lem:triangulated-index-point" "(1, finite)"]
+@[paper Lan26m "lem:triangulated-index-point-closed" "(finite)"]
 theorem finite_of_isClosedImmersion_fieldSpace (hf : IsProperHom f)
     (hp : IsClosedImmersion B S hS p.hom) : (fieldSpaceRingHom (p ≫ f)).Finite := by
   have h : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (fieldSpaceRingHom (p ≫ f)))) := by
@@ -119,12 +119,13 @@ theorem finite_of_isClosedImmersion_fieldSpace (hf : IsProperHom f)
       (isProper_of_isClosedImmersion B S hS (fieldSpace hS hL τ).2 P.2 p.hom hp).2.1.1 hf.2.1.1
   exact (IsFinite.SpecMap_iff _).1 (isFinite_iff_locallyOfFiniteType_of_jacobsonSpace.2 h)
 
-/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point`), the higher cohomology: for a closed
-immersion `p : Spec L ⟶ P` the cohomology of `p_* L` vanishes in all degrees `q ≠ 0`.
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the higher cohomology: for a closed
+immersion `p : Spec L ⟶ P` the cohomology of `p_* L` vanishes in all degrees `q ≠ 0`.  It is the
+cohomology of `L` on `Spec L`, since `p` is affine (Stacks, Tag 0D2U).
 
 Source statement: "[...] $\mathbf{R}\Gamma(P, p_\ast L)$ is the $\kappa$-vector space $L$ placed in
 degree $0$." -/
-@[paper Lan26m "lem:triangulated-index-point" "(1, higher cohomology)"]
+@[paper Lan26m "lem:triangulated-index-point-closed" "(higher cohomology)"]
 theorem isZero_fieldCohomology_structureSheafPushforward (hp : IsClosedImmersion B S hS p.hom)
     {q : ℕ} (hq : q ≠ 0) : IsZero (fieldCohomology f (structureSheafPushforward B S hS p) q) :=
   have hu : (SheafOfModules.unit
@@ -133,13 +134,15 @@ theorem isZero_fieldCohomology_structureSheafPushforward (hp : IsClosedImmersion
     (nonempty_fieldCohomology_modulePushforward_iso p
       (isFinite_of_isClosedImmersion B S hS p.hom hp).isAffineHom hu q).some
 
-/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point`), degree `0`: for a closed immersion
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), degree `0`: for a closed immersion
 `p : Spec L ⟶ P` the `k`-vector space `H^0(P, p_* L)` is `L`, on which `k` acts by the homomorphism
-of the morphism `Spec L ⟶ P ⟶ Spec k`.
+of the morphism `Spec L ⟶ P ⟶ Spec k`.  A complex of vector spaces is determined up to isomorphism
+in the derived category by its cohomology, so this and the vanishing in the other degrees are
+together the printed statement.
 
 Source statement: "[...] $\mathbf{R}\Gamma(P, p_\ast L)$ is the $\kappa$-vector space $L$ placed in
 degree $0$." -/
-@[paper Lan26m "lem:triangulated-index-point" "(1, degree zero)"]
+@[paper Lan26m "lem:triangulated-index-point-closed" "(degree zero)"]
 theorem nonempty_fieldCohomology_structureSheafPushforward_zero [Algebra k L]
     (hp : IsClosedImmersion B S hS p.hom) (h : fieldSpaceRingHom (p ≫ f) = algebraMap k L) :
     Nonempty (fieldCohomology f (structureSheafPushforward B S hS p) 0 ≃ₗ[k] L) :=
@@ -149,11 +152,11 @@ theorem nonempty_fieldCohomology_structureSheafPushforward_zero [Algebra k L]
     (isFinite_of_isClosedImmersion B S hS p.hom hp).isAffineHom hu 0).some.toLinearEquiv.trans
       (nonempty_fieldCohomology_fieldSpace_zero (p ≫ f) h).some⟩
 
-/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point`), the Euler characteristic: for a closed
-immersion `p : Spec L ⟶ P` the Euler characteristic of `p_* L` is the degree of `L` over `k`.
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the Euler characteristic: for a
+closed immersion `p : Spec L ⟶ P` the Euler characteristic of `p_* L` is the degree of `L` over `k`.
 
 Source statement: "In particular, $\chi(P, p_\ast L) = [L : \kappa]$." -/
-@[paper Lan26m "lem:triangulated-index-point" "(1, Euler characteristic)"]
+@[paper Lan26m "lem:triangulated-index-point-closed" "(Euler characteristic)"]
 theorem eulerChar_structureSheafPushforward [Algebra k L]
     (hp : IsClosedImmersion B S hS p.hom) (h : fieldSpaceRingHom (p ≫ f) = algebraMap k L) :
     eulerChar f (structureSheafPushforward B S hS p) = Module.finrank k L := by
@@ -191,25 +194,25 @@ theorem eulerIndex_dvd_finrank [Algebra k L] (hf : IsProperHom f)
   have := eulerIndex_dvd_eulerChar f _ hc
   rwa [eulerChar_structureSheafPushforward hp h, Int.natCast_dvd_natCast] at this
 
-/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point`), the closed point: a nonempty proper
+/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point-nonempty`), the closed point: a nonempty proper
 algebraic space `P` over a field has a closed point (Stacks, Tag 005E).
 
 Source statement: "Suppose that $P$ is nonempty. Then $P$ has a closed point $y$." -/
-@[paper Lan26m "lem:triangulated-index-point" "(2, closed point)"]
+@[paper Lan26m "lem:triangulated-index-point-nonempty" "(closed point)"]
 theorem exists_isClosedPt_of_isProperHom [Nonempty (Pts P)] (hf : IsProperHom f) :
     ∃ y : Pts P, IsClosedPt y :=
   have ⟨y, _, hy⟩ := exists_isClosedPt_of_isClosed
     (isNoetherianSpace_of_isProperHom_fieldSpace hf) isClosed_univ Set.univ_nonempty
   ⟨y, hy⟩
 
-/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point`), the residue field: let `y` be a closed point
-of a proper algebraic space `P` over a field `k`, and let `Spec κ ⟶ P` be a monomorphism that
-represents `y`, so that `κ` is the residue field of `P` at `y`.  Then `Spec κ ⟶ P` is a closed
-immersion (Stacks, Tag 0AHB), and `κ` is finite over `k`.
+/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point-nonempty`), the residue field: let `y` be a
+closed point of a proper algebraic space `P` over a field `k`, and let `Spec κ ⟶ P` be a
+monomorphism that represents `y`, so that `κ` is the residue field of `P` at `y`.  Then `Spec κ ⟶ P`
+is a closed immersion (Stacks, Tag 0AHB), and `κ` is finite over `k`.
 
 Source statement: "The morphism $\operatorname{Spec}(\kappa(y)) \to P$ is a closed immersion and
 $\kappa(y)$ is finite over $\kappa$." -/
-@[paper Lan26m "lem:triangulated-index-point" "(2, residue field)"]
+@[paper Lan26m "lem:triangulated-index-point-nonempty" "(residue field)"]
 theorem isClosedImmersion_and_finite_of_isClosedPt (hf : IsProperHom f) {y : Pts P}
     (hy : IsClosedPt y) {x : Representative P} (hx : x.Represents y) [hm : Mono x.hom.hom] :
     IsClosedImmersion B S hS x.hom.hom ∧
@@ -220,11 +223,11 @@ theorem isClosedImmersion_and_finite_of_isClosedPt (hf : IsProperHom f) {y : Pts
       (isNoetherianSpace_of_isProperHom_fieldSpace hf).2.2).1 hy
   exact ⟨h, finite_of_isClosedImmersion_fieldSpace (hL := x.contained) (τ := x.toBase) hf h⟩
 
-/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point`), the index: the index of a nonempty proper
-algebraic space over a field is at least `1`.
+/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point-nonempty`), the index: the index of a nonempty
+proper algebraic space over a field is at least `1`.
 
 Source statement: "Moreover, $d(P) \geq 1$." -/
-@[paper Lan26m "lem:triangulated-index-point" "(2, index)"]
+@[paper Lan26m "lem:triangulated-index-point-nonempty" "(index)"]
 theorem one_le_eulerIndex [Nonempty (Pts P)] (hf : IsProperHom f) : 1 ≤ eulerIndex f := by
   obtain ⟨y, hy⟩ := exists_isClosedPt_of_isProperHom hf
   obtain ⟨x, hx, hm⟩ : ∃ x : Representative P, x.Represents y ∧ Mono x.hom.hom :=
@@ -237,11 +240,12 @@ theorem one_le_eulerIndex [Nonempty (Pts P)] (hf : IsProperHom f) : 1 ≤ eulerI
   exact Nat.pos_of_dvd_of_pos
     (eulerIndex_dvd_finrank (hL := x.contained) (τ := x.toBase) hf hp rfl) Module.finrank_pos
 
-/-- **Lemma 3.8 (3)** (`lem:triangulated-index-point`): the index of a proper algebraic space `P`
-over a field `k` with a `k`-rational point, that is with a section of `P ⟶ Spec k`, is `1`.
+/-- **Lemma 3.8 (3)** (`lem:triangulated-index-point-rational`): the index of a proper algebraic
+space `P` over a field `k` with a `k`-rational point, that is with a section of `P ⟶ Spec k`, is
+`1`.
 
 Source statement: "If $P$ has a $\kappa$-rational point, then $d(P) = 1$." -/
-@[paper Lan26m "lem:triangulated-index-point" "(3)"]
+@[paper Lan26m "lem:triangulated-index-point-rational"]
 theorem eulerIndex_eq_one_of_section (hf : IsProperHom f) (s : fieldSpace hS hk σ ⟶ P)
     (hs : s ≫ f = 𝟙 _) : eulerIndex f = 1 := by
   have h := eulerIndex_dvd_finrank hf

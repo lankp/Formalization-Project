@@ -55,13 +55,13 @@ namespace FourierMukai.AlgebraicSpace
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W : AlgebraicSpaces B S hS}
   {η : Pts W} {T : BigFppfOver B S hS} {j : yonedaSpace B S hS T ⟶ W}
 
-/-- **Lemma 3.6 (1)** (`lem:triangulated-integral`), the affine neighbourhoods: every open set `U`
-of points of an integral Noetherian algebraic space `W` which contains the generic point `η`
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), the affine neighbourhoods: every open
+set `U` of points of an integral Noetherian algebraic space `W` which contains the generic point `η`
 contains the points of an open subspace of `W` which is an affine scheme and contains `η`.
 
 Source statement: "An open subspace of $W$ containing $\eta$ always contains an open subspace
 $W_0 = \operatorname{Spec}(A)$ of $W$ which is an affine scheme and contains $\eta$." -/
-@[paper Lan26m "lem:triangulated-integral" "(1)"]
+@[paper Lan26m "lem:triangulated-integral-affine" "(neighbourhood)"]
 theorem exists_isAffine_isOpenImmersion_mem_range (hW : IsNoetherianSpace W)
     (hη : IsGenericPoint η Set.univ) {U : Set (Pts W)} (hU : IsOpen U) (hηU : η ∈ U) :
     ∃ (T : BigFppfOver B S hS) (j : yonedaSpace B S hS T ⟶ W),
@@ -72,7 +72,7 @@ theorem exists_isAffine_isOpenImmersion_mem_range (hW : IsNoetherianSpace W)
       (show IsIrreducible Set.univ from hη.def ▸ isIrreducible_singleton.closure)
     change closure {η} ∈ irreducibleComponents (Pts W)
     rw [hη.def, irreducibleComponents_eq_singleton]
-    rfl
+    exact Set.mem_singleton _
   obtain ⟨G, hG, _, ⟨y, hy⟩⟩ := exists_isRepresentable_isOpenSubspace_mem_range_of_mem_genericPoints
     B S hS B.contains_terminal W.1 W.2 hW.2.1 η hgen
   let e := G.toFunctor.reprW
@@ -128,13 +128,13 @@ theorem isIntegral_of_isOpenImmersion_of_mem_range :
   exact isIntegral_toScheme_obj_of_isOpenImmersion B S hS W.2 j.hom hj hWi
 
 include hW hWi hj hηj in
-/-- **Lemma 3.6 (1)** (`lem:triangulated-integral`), the rings: the ring of an open subspace of an
-integral Noetherian algebraic space `W` which is an affine scheme and contains the generic point of
-`W` is a Noetherian domain.
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), the rings: the ring of an open subspace
+of an integral Noetherian algebraic space `W` which is an affine scheme and contains the generic
+point of `W` is a Noetherian domain.
 
 Source statement: "For every such $W_0$, the ring $A$ is a Noetherian domain with fraction field
 $\kappa(\eta)$." -/
-@[paper Lan26m "lem:triangulated-integral" "(1, ring)"]
+@[paper Lan26m "lem:triangulated-integral-affine" "(ring)"]
 theorem isNoetherianRing_and_isDomain_of_isOpenImmersion
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] :
     IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ∧
@@ -151,6 +151,12 @@ theorem chartPoint_genericPoint [IsIntegral ((BigFppfOver.toScheme B S hS).obj T
   rw [hη.eq (isGenericPoint_genericPoint B S hS W.2 hWi),
     ← pointsMap_pointsEquivScheme_symm_genericPoint B S hS W.2 j.hom hj hWi]
   exact chartPoint_pointsMap_symm T j.hom _
+
+/-- The morphism of presheaves of $\operatorname{Spec}(\mathcal{O}_{T,t}) \to T \to W$. -/
+private theorem fromSpecStalkHom_hom (j : yonedaSpace B S hS T ⟶ W)
+    (t : (BigFppfOver.toScheme B S hS).obj T) :
+    (fromSpecStalkHom j t).hom = yoneda.map (BigFppfOver.specStalkTo B S hS T t) ≫ j.hom :=
+  rfl
 
 include hW hWi hη hj in
 /-- A monomorphism `Spec κ ⟶ W` representing the generic point `η` is isomorphic over `W` to
@@ -205,14 +211,14 @@ private theorem exists_isFractionRing_of_iso_functionField {X : Scheme.{u}} [IsI
     exact IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors _) ε
 
 include hW hWi hη hj hηj in
-/-- **Lemma 3.6 (1)** (`lem:triangulated-integral`), the fraction field: let `W` be an integral
-Noetherian algebraic space, `T` an affine scheme and an open subspace of `W` which contains the
-generic point `η`, and `Spec κ ⟶ W` a monomorphism representing `η`. Then `Spec κ ⟶ W` factors
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), the fraction field: let `W` be an
+integral Noetherian algebraic space, `T` an affine scheme and an open subspace of `W` which contains
+the generic point `η`, and `Spec κ ⟶ W` a monomorphism representing `η`. Then `Spec κ ⟶ W` factors
 through `T`, and `κ` is by this factorization the fraction field of the ring of `T`.
 
 Source statement: "For every such $W_0$, the ring $A$ is a Noetherian domain with fraction field
 $\kappa(\eta)$." -/
-@[paper Lan26m "lem:triangulated-integral" "(1, fraction field)"]
+@[paper Lan26m "lem:triangulated-integral-affine" "(fraction field)"]
 theorem exists_isFractionRing_of_isOpenImmersion [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     {x : Representative W} (hx : x.Represents η) [Mono x.hom.hom] :
     ∃ (g : x.siteObject B S hS W.1 ⟶ T)
@@ -226,17 +232,16 @@ theorem exists_isFractionRing_of_isOpenImmersion [IsAffine ((BigFppfOver.toSchem
   obtain ⟨φ, hφ, h⟩ := exists_isFractionRing_of_iso_functionField
     ((BigFppfOver.toScheme B S hS).mapIso e : Spec (.of x.carrier) ≅ _)
   refine ⟨e.hom ≫ BigFppfOver.specStalkTo B S hS T _, φ, ?_, ?_, h⟩
-  · rw [← he, Functor.map_comp, Category.assoc]
-    rfl
+  · rw [← he, Functor.map_comp, Category.assoc, fromSpecStalkHom_hom]
   · rw [Functor.map_comp, BigFppfOver.toScheme_map_specStalkTo]
     exact hφ
 
 include hW hWi hη in
-/-- **Lemma 3.6 (1)** (`lem:triangulated-integral`), flatness: a monomorphism `Spec κ ⟶ W`
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), flatness: a monomorphism `Spec κ ⟶ W`
 representing the generic point of an integral Noetherian algebraic space `W` is flat.
 
 Source statement: "Moreover, the morphism $\operatorname{Spec}(\kappa(\eta)) \to W$ is flat." -/
-@[paper Lan26m "lem:triangulated-integral" "(1, flat)"]
+@[paper Lan26m "lem:triangulated-integral-affine" "(flat)"]
 theorem isFlatHom_of_isGenericPoint {x : Representative W} (hx : x.Represents η)
     [Mono x.hom.hom] : IsFlatHom x.hom := by
   obtain ⟨T, j, _, hj, hηj, -⟩ :=

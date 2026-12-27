@@ -20,7 +20,6 @@ along a morphism `b' ⟶ b`, and the system of the stages above a stage `i`, rea
 * `CategoryTheory.PullbackData.LimitSystem.map`: the image under a functor.
 * `CategoryTheory.PullbackData.LimitSystem.baseChange`: the base change.
 * `CategoryTheory.PullbackData.LimitSystem.above`: the stages above a stage.
-
 * `CategoryTheory.PullbackData.LimitSystem.functor`: the system as a functor on `Jᵒᵖ`.
 * `CategoryTheory.PullbackData.LimitSystem.cone`: its cone.
 

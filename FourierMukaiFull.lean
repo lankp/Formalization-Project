@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 
 import FourierMukai
+import FourierMukai.AlgebraicSpace.Affine.Defs
 import FourierMukai.AlgebraicSpace.Affine.DerivedEquivalence
 import FourierMukai.AlgebraicSpace.Affine.DerivedGlobalSections
 import FourierMukai.AlgebraicSpace.Affine.DerivedRestrictScalars
@@ -25,6 +26,7 @@ import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 import FourierMukai.AlgebraicSpace.Coherent.AffineSupport
 import FourierMukai.AlgebraicSpace.Coherent.ClosedCover
+import FourierMukai.AlgebraicSpace.Coherent.ClosedImmersionPush
 import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
 import FourierMukai.AlgebraicSpace.Coherent.DbCoh
 import FourierMukai.AlgebraicSpace.Coherent.Defs
@@ -32,7 +34,12 @@ import FourierMukai.AlgebraicSpace.Coherent.DerivedComparison
 import FourierMukai.AlgebraicSpace.Coherent.DerivedMinus
 import FourierMukai.AlgebraicSpace.Coherent.EssentiallyDense
 import FourierMukai.AlgebraicSpace.Coherent.FiniteSupport
+import FourierMukai.AlgebraicSpace.Coherent.GenericFibreExtension
+import FourierMukai.AlgebraicSpace.Coherent.GenericFree
 import FourierMukai.AlgebraicSpace.Coherent.InfinitesimalNeighbourhood
+import FourierMukai.AlgebraicSpace.Coherent.InfinitesimalNeighbourhoodMorphisms
+import FourierMukai.AlgebraicSpace.Coherent.IntegralDevissage
+import FourierMukai.AlgebraicSpace.Coherent.NilpotentFiltration
 import FourierMukai.AlgebraicSpace.Coherent.OpenExtension
 import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
 import FourierMukai.AlgebraicSpace.Coherent.Permanence
@@ -40,6 +47,7 @@ import FourierMukai.AlgebraicSpace.Coherent.SequentialColimit
 import FourierMukai.AlgebraicSpace.Coherent.SerreClass
 import FourierMukai.AlgebraicSpace.Coherent.Subcomplex
 import FourierMukai.AlgebraicSpace.Coherent.Supported
+import FourierMukai.AlgebraicSpace.Coherent.SupportedDerived
 import FourierMukai.AlgebraicSpace.ConnectedComponents.Correspondence
 import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
 import FourierMukai.AlgebraicSpace.ConnectedComponents.Indecomposable
@@ -64,6 +72,8 @@ import FourierMukai.AlgebraicSpace.EulerCharacteristic.Basic
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.ClosedPoint
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.Finiteness
+import FourierMukai.AlgebraicSpace.EulerCharacteristic.GenericPushforward
+import FourierMukai.AlgebraicSpace.EulerCharacteristic.GenericRank
 import FourierMukai.AlgebraicSpace.FieldExtension
 import FourierMukai.AlgebraicSpace.FieldExtension.Defs
 import FourierMukai.AlgebraicSpace.FieldSpaceRingHom
@@ -135,6 +145,7 @@ import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 import FourierMukai.AlgebraicSpace.Supported.SchemeCompactGeneration
 import FourierMukai.AlgebraicSpace.Supported.SchemeComparison
 import FourierMukai.AlgebraicSpace.Supported.SchemeComparisonTriangulated
+import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
 import FourierMukai.AlgebraicSpace.ZariskiSite.Equivalence
 import FourierMukai.AlgebraicSpace.ZariskiSite.Modules
 import FourierMukai.AlgebraicSpace.ZariskiSite.Morphisms
@@ -221,12 +232,34 @@ import FourierMukai.CompleteIntersection.SkyscraperStalk
 import FourierMukai.CompleteIntersection.SkyscraperStalkValue
 import FourierMukai.CompleteIntersection.StructureSheafChart
 import FourierMukai.CompleteIntersection.Syntomic
+import FourierMukai.DirectImageLocalization.AcyclicChain.Defs
 import FourierMukai.DirectImageLocalization.AcyclicCover
+import FourierMukai.DirectImageLocalization.AffineBase
+import FourierMukai.DirectImageLocalization.AlgebraSpectra
+import FourierMukai.DirectImageLocalization.AscentCriterion
+import FourierMukai.DirectImageLocalization.BaseIdeal.Cofinal
+import FourierMukai.DirectImageLocalization.BaseIdeal.Defs
+import FourierMukai.DirectImageLocalization.BaseIdeal.Factorization
+import FourierMukai.DirectImageLocalization.BaseIdeal.Product
 import FourierMukai.DirectImageLocalization.Basic
+import FourierMukai.DirectImageLocalization.CofinalNeighbourhoods
+import FourierMukai.DirectImageLocalization.CompletedHenselization
+import FourierMukai.DirectImageLocalization.Completion
+import FourierMukai.DirectImageLocalization.Composition
 import FourierMukai.DirectImageLocalization.Defs
+import FourierMukai.DirectImageLocalization.DenseImage
 import FourierMukai.DirectImageLocalization.Equivalence
+import FourierMukai.DirectImageLocalization.EquivalenceCriterion
+import FourierMukai.DirectImageLocalization.FactorizationDescent
 import FourierMukai.DirectImageLocalization.FibreDimension
+import FourierMukai.DirectImageLocalization.FiniteFlatBase
+import FourierMukai.DirectImageLocalization.FiniteFlatUnit
+import FourierMukai.DirectImageLocalization.FiniteTorDimension
 import FourierMukai.DirectImageLocalization.FlatBaseChange
+import FourierMukai.DirectImageLocalization.FlatLocalBaseChange
+import FourierMukai.DirectImageLocalization.FlatPullbackEquivalence
+import FourierMukai.DirectImageLocalization.GenericDirectImage
+import FourierMukai.DirectImageLocalization.HenselianBase
 import FourierMukai.DirectImageLocalization.Koszul.Annihilation
 import FourierMukai.DirectImageLocalization.Koszul.Defs
 import FourierMukai.DirectImageLocalization.Koszul.Projection
@@ -235,6 +268,7 @@ import FourierMukai.DirectImageLocalization.Koszul.Splitting
 import FourierMukai.DirectImageLocalization.Lift
 import FourierMukai.DirectImageLocalization.Limits.Basic
 import FourierMukai.DirectImageLocalization.Limits.Defs
+import FourierMukai.DirectImageLocalization.Limits.Factorization
 import FourierMukai.DirectImageLocalization.Limits.Hom
 import FourierMukai.DirectImageLocalization.Limits.Module
 import FourierMukai.DirectImageLocalization.Limits.Object
@@ -243,11 +277,20 @@ import FourierMukai.DirectImageLocalization.Linear.Defs
 import FourierMukai.DirectImageLocalization.Linear.HomBaseChange
 import FourierMukai.DirectImageLocalization.Linear.Localization
 import FourierMukai.DirectImageLocalization.LocalFunctor
+import FourierMukai.DirectImageLocalization.LocalReduction.Basic
+import FourierMukai.DirectImageLocalization.LocalReduction.Defs
+import FourierMukai.DirectImageLocalization.LocalReduction.EtaleChart
+import FourierMukai.DirectImageLocalization.PhantomCriterion
 import FourierMukai.DirectImageLocalization.ProperDirectImage
 import FourierMukai.DirectImageLocalization.PullbackTopDegree
+import FourierMukai.DirectImageLocalization.SplitUnit
 import FourierMukai.DirectImageLocalization.StructureUnit
+import FourierMukai.DirectImageLocalization.SupportDevissage
 import FourierMukai.DirectImageLocalization.Threefold
+import FourierMukai.DirectImageLocalization.UnitTensor
 import FourierMukai.DirectImageLocalization.ZariskiSite
+import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
+import FourierMukai.DirectImageLocalization.ZariskiSite.Supported
 import FourierMukai.Duality.Annihilator
 import FourierMukai.Duality.BaseChange
 import FourierMukai.Duality.BaseChangeDirectImage
@@ -443,6 +486,7 @@ import FourierMukai.ForStacks.Algebra.DifferentialGraded.SemiFreeOrthogonal
 import FourierMukai.ForStacks.Algebra.DifferentialGraded.SurjectiveQuasiIso
 import FourierMukai.ForStacks.Algebra.Homology.AdicQuotientComplex
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.AdicRestrictScalars
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedExhaustion
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.BoundedOnWeakSerre
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.CohomologySplitting
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.CompatibleLifts
@@ -462,6 +506,7 @@ import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedPlusA
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedScalars
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SequentialColimit
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SequentialCone
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SerreSubcategoryPlus
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SingleFunctorExactFunctor
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TopCohomology
 import FourierMukai.ForStacks.Algebra.Homology.MappingConeColimit
@@ -653,6 +698,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SymmetricAlgebraEmbedding
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SymmetricSpecPoints
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.UncoheratedTrace
 import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
+import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.HenselizationSize
 import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.SpecGlobalSections
 import FourierMukai.ForStacks.AlgebraicGeometry.TorsionFreeCoherent
 import FourierMukai.ForStacks.AlgebraicGeometry.Variety.Smooth.GeometricallyRegular
@@ -660,6 +706,7 @@ import FourierMukai.ForStacks.CategoryTheory.Adjunction.HomBaseChange
 import FourierMukai.ForStacks.CategoryTheory.Limits.ZeroCoproduct
 import FourierMukai.ForStacks.CategoryTheory.Linear.BiprodEndomorphism
 import FourierMukai.ForStacks.CategoryTheory.Monoidal.InvertibleObjectFunctor
+import FourierMukai.ForStacks.CategoryTheory.PullbackData.ColimitFactorization
 import FourierMukai.ForStacks.CategoryTheory.PullbackData.FactorHom
 import FourierMukai.ForStacks.CategoryTheory.PullbackData.LimitSystem
 import FourierMukai.ForStacks.CategoryTheory.PullbackData.LimitTriangle
@@ -675,9 +722,11 @@ import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactlyGeneratedEqui
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductComparison
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductLocus
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.CoproductsRetracts
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.DenseSubcategory
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.EquivalenceGenerators
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.HomotopyColimitCompact
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.InvertibleGenerators
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.KGroup
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelEnvelope
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.SequentialPostnikovComparison
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.TStructure.CohomologyCoproduct
@@ -706,6 +755,7 @@ import FourierMukai.ForStacks.Homology.Perfect.BottomCokernel
 import FourierMukai.ForStacks.Homology.Perfect.ResidueFieldHom
 import FourierMukai.ForStacks.Homology.Tor.DerivedFibreKernel
 import FourierMukai.ForStacks.Homology.Tor.DerivedTensorSup
+import FourierMukai.ForStacks.Homology.Tor.GlobalDimension
 import FourierMukai.ForStacks.Homology.Tor.HomUnitBaseChange
 import FourierMukai.ForStacks.LinearAlgebra.ExteriorPower.TensorSymmetricPower
 import FourierMukai.ForStacks.LinearAlgebra.SymmetricAlgebra.Operators
@@ -794,6 +844,7 @@ import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.TowerPrese
 import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.VariableTensor
 import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolutionHomotopy
 import FourierMukai.ForStacks.RingTheory.Dualizing.NormalizedDepth
+import FourierMukai.ForStacks.RingTheory.Flat.FiniteSplit
 import FourierMukai.ForStacks.RingTheory.Flat.Hypersurface
 import FourierMukai.ForStacks.RingTheory.Henselian.CompletionStrictHenselization
 import FourierMukai.ForStacks.RingTheory.Koszul.Contraction

@@ -82,7 +82,8 @@ theorem isIso_mulNatTrans_app_of_forall_notMem (hY : IsQuasiCompactSpace B S hS 
     (hC : Dqc Y C) : IsIso ((mulNatTrans f y).app C) := by
   obtain ⟨V, φ, hV, hφ, hφ'⟩ := exists_isAffine_isEtale_isSurjective hY
   refine isIso_of_forall_isIso_pull_map (φ := fun _ : Unit ↦ φ) (fun _ ↦ hφ) (fun x ↦ ⟨(), hφ' x⟩)
-    _ fun _ ↦ (pull_map_mulNatTrans_app_eq_zero_iff f φ _ _).2.2 ?_
+    _ fun _ ↦ ?_
+  rw [pull_map_mulNatTrans_app]
   obtain ⟨g, hg⟩ : ∃ g : V ⟶ U, φ ≫ f = schemeSpaceMap g :=
     ⟨yoneda.preimage (φ ≫ f).hom, ObjectProperty.hom_ext _ (yoneda.map_preimage _).symm⟩
   obtain ⟨_, h⟩ := (Affine.isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit V).1

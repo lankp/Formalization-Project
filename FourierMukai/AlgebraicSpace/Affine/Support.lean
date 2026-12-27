@@ -6,10 +6,11 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Affine.Basic
+public import FourierMukai.AlgebraicSpace.Affine.Defs
+public import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
-public import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 
 /-!
 # Supports on the affine algebraic space `Spec R` and supports of `R`-modules
@@ -128,22 +129,6 @@ theorem mem_supportOfSheaf_associated_iff
 section Derived
 
 variable [PreservesFiniteLimits (associated U)]
-
-/-- **`Φ : D(R) ⥤ D(𝒪_{h_U})`**, the functor induced on derived categories by the exact functor
-`M ↦ M^~` (AxiomMath's `representedAffineDerivedAssociated`, by its body). -/
-def derivedAssociated :
-    DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ⥤
-      D B S hS (space U) :=
-  (associated U).mapDerivedCategory
-
-/-- `Φ` commutes with shifts (Mathlib's instance for `mapDerivedCategory`, read in the spelling
-`D B S hS (space U)` of the target). -/
-noncomputable instance instCommShiftDerivedAssociated : (derivedAssociated U).CommShift ℤ :=
-  inferInstanceAs ((associated U).mapDerivedCategory.CommShift ℤ)
-
-/-- `Φ` is triangulated (Mathlib's instance for `mapDerivedCategory`). -/
-instance isTriangulated_derivedAssociated : (derivedAssociated U).IsTriangulated :=
-  inferInstanceAs (associated U).mapDerivedCategory.IsTriangulated
 
 /-- `Hⁿ(Φ(M)) ≅ Hⁿ(M)^~` (AxiomMath's `mapDerivedCategoryHomologyIso`). -/
 def homologyIso (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)))
