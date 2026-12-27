@@ -147,6 +147,11 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity
 #print axioms FourierMukai.Examples.isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso_nonVacuity
 #print axioms FourierMukai.Examples.nonVacuity_isIso_qcHomPullbackMap_of_isPseudoCoherent
+-- `FourierMukaiExamples/AlgebraicSpace/OverRat.lean`
+#print axioms FourierMukai.Examples.isOverRat_spec_rat
+#print axioms FourierMukai.Examples.not_isOverRat_fieldSpace
+#print axioms FourierMukai.Examples.not_isOverRat_spec_zmod
+
 -- `FourierMukaiExamples/AlgebraicSpace/Points.lean`
 #print axioms FourierMukai.Examples.specSpace
 #print axioms FourierMukai.Examples.isAbsolutelyQuasiSeparated_specSpace

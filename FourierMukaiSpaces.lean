@@ -28,7 +28,6 @@ import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
 import FourierMukai.AlgebraicSpace.Points.OpenImmersion
 import FourierMukai.AlgebraicSpace.Points.Residual
 import FourierMukai.AlgebraicSpace.QuasiAffineSeparated
-import FourierMukai.AlgebraicSpace.QuasiExcellent
 import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
 import FourierMukai.AlgebraicSpace.Regular
 import FourierMukai.AlgebraicSpace.Smooth
@@ -114,6 +113,7 @@ import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorProje
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.LiftNatTrans
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RestrictScalarsExt
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedSquare
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationExactFunctor
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationHomology
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle.Defs
@@ -132,9 +132,12 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.GorensteinCharts
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RingedToposModules
 import FourierMukai.ForStacks.CategoryTheory.Shift.CommShiftAdd
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.FullOfQuotient
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.RetractClosure
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientEquivalence
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientLift
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
 import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedExtendRestrictTensor
@@ -178,6 +181,7 @@ import FourierMukai.IntegralTransform.Defs
 import FourierMukai.IntegralTransform.Transport
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Mates.CommShiftTwoRestriction
+import FourierMukai.Mates.EquivalenceOn
 import FourierMukai.Mates.MateRestrict
 import FourierMukai.Mates.MonoidalRestrict
 import FourierMukai.Mates.ShiftLemmas

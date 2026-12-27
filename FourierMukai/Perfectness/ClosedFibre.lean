@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
 public import FourierMukai.AlgebraicSpace.Noetherian
 public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
 public import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
@@ -94,13 +95,7 @@ theorem mem_range_ptsMap_of_isClosedPt {R : Type u} [CommRing R] [IsLocalRing R]
     (s : Pts (Space.yonedaSpace B S hS T)) (hs : IsClosedPt s) :
     s ∈ Set.range (ptsMap (representedSpaceMap B S hS i)) := by
   -- the image of `s` in `Spec R` is the closed point
-  have hs' : IsClosed {pointsToScheme B S hS T s} := by
-    simpa using isClosed_image_pointsToScheme B S hS T hs
-  have hs'' : IsClosed {e.hom (pointsToScheme B S hS T s)} := by
-    have h := e.schemeIsoToHomeo.isClosedMap _ hs'
-    rwa [Set.image_singleton] at h
-  have hc : IsLocalRing.closedPoint R = e.hom (pointsToScheme B S hS T s) :=
-    (IsLocalRing.specializes_closedPoint (e.hom (pointsToScheme B S hS T s))).mem_closed hs'' rfl
+  have hc := (AlgebraicSpace.pointsToScheme_eq_closedPoint_of_isClosedPt e hs).symm
   -- so is the image of the point of `Spec k`
   let t₀ := e₀.inv (IsLocalRing.closedPoint (IsLocalRing.ResidueField R))
   obtain ⟨t, ht⟩ := surjective_pointsToScheme B S hS T₀ t₀

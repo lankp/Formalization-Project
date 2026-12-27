@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.EtaleLocalRing.CanonicalMorphism
 public import FourierMukai.AlgebraicSpace.Localization.Defs
 public import FourierMukai.DirectImageLocalization.FlatBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageStalkStrictHenselization
@@ -33,7 +34,6 @@ AxiomMath's `AlgebraicGeometry.Space.strictHenselizationSpace X x` is `Spec 𝒪
 ## Main results
 
 * `FourierMukai.DirectImageLocalization.isNoetherianSpace_strictHenselizationSpace`,
-  `FourierMukai.DirectImageLocalization.isFlatHom_strictHenselizationSpaceHom`,
   `FourierMukai.DirectImageLocalization.isClosed_strictHenselizationClosedPoint`: the spectrum of
   `𝒪_{X,x}`.
 * `IsStructureUnitIso.pullback_snd_strictHenselizationSpaceHom`,
@@ -99,10 +99,6 @@ theorem isNoetherianSpace_strictHenselizationSpace :
       ((BigFppfOver.toScheme B S hS).obj (strictHenselizationObj X.2 x)) :=
     inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec _))
   exact isNoetherian_yoneda_of_isNoetherian _
-
-/-- The morphism `Spec 𝒪_{X,x} ⟶ X` is flat. -/
-theorem isFlatHom_strictHenselizationSpaceHom : IsFlatHom (strictHenselizationSpaceHom X x) :=
-  isFlat_strictHenselizationToSpace X.2 x
 
 /-- The closed point of `Spec 𝒪_{X,x}` is a closed subset. -/
 theorem isClosed_strictHenselizationClosedPoint :

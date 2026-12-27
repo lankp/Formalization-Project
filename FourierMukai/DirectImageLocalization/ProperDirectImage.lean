@@ -73,124 +73,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
-/-! ### The derived direct image -/
-
-/-- **Lemma 2.9 (1)** (`lem:basic-r`): for a proper morphism `f : Y ⟶ X` to a Noetherian algebraic
-space there is `r ≥ 0` such that `Rf_*` maps the objects of `D_qc(Y)` in degrees `≤ m` to objects of
-`D_qc(X)` in degrees `≤ m + r`, for every `m`.  This is Stacks 08FA, AxiomMath's
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`.
-
-Source statement: There exists an integer $r \geq 0$ such that $\mathbf{R}f_\ast$ maps
-$D^{\leq 0}_{\operatorname{qc}}(Y)$ into $D^{\leq r}_{\operatorname{qc}}(X)$.
-
-The printed statement is the case `m = 0`; the others follow by shifting. -/
-@[paper Lan26m "lem:basic-r"]
-theorem exists_isLE_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
-    ∃ r : ℕ, ∀ E : D B S hS Y, Dqc Y E → ∀ m : ℤ, E.IsLE m →
-      Dqc X ((push f).obj E) ∧ ((push f).obj E).IsLE (m + r) := by
-  have hqc := isQuasiCompact_of_isProper hf
-  have hqs := isQuasiSeparated_of_isProper hf
-  obtain ⟨N, hN⟩ := exists_isLE_derivedModulePushforward_obj f hqc hqs hX.1
-  refine ⟨N.toNat, fun E hE m hm ↦
-    ⟨qcohDerived_derivedModulePushforward_obj B S hS f hqc hqs E hE, ?_⟩⟩
-  have : ((push f).obj E).IsLE (m + N) := hN E hE m hm
-  exact TStructure.t.isLE_of_le ((push f).obj E) (m + N) (m + N.toNat) (by lia)
-
-/-- **Lemma 2.9 (2)** (`lem:basic-coh`), first claim: for a proper morphism `f : Y ⟶ X` to a
-Noetherian algebraic space, `Rf_*` maps `D^-_coh(Y)` into `D^-_coh(X)`.  The objects of `D^-_coh`
-are the pseudo-coherent ones (Stacks 08IK), and `Rf_*` preserves these by
-`FourierMukai.Openness.isPseudoCoherent_push_of_isProper`.
-
-Source statement: The functor $\mathbf{R}f_\ast$ maps $D^-_{\operatorname{coh}}(Y)$ into
-$D^-_{\operatorname{coh}}(X)$. -/
-@[paper Lan26m "lem:basic-coh" "(bounded above)"]
-theorem dminusCoh_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
-    DminusCoh Y ≤ (DminusCoh X).inverseImage (push f) := by
-  intro E hE
-  have hq := BaseChange.dqc_of_dminusCoh hE
-  exact BaseChange.dminusCoh_of_isPseudoCoherent hX
-    (qcohDerived_derivedModulePushforward_obj B S hS f (isQuasiCompact_of_isProper hf)
-      (isQuasiSeparated_of_isProper hf) E hq)
-    (Openness.isPseudoCoherent_push_of_isProper f hX hf hq
-      (BaseChange.isPseudoCoherent_of_dminusCoh
-        (BaseChange.isNoetherianSpace_of_isProperHom f hX hf) hE))
-
-/-- **Lemma 2.9 (2)** (`lem:basic-coh`), second claim: for a proper morphism `f : Y ⟶ X` to a
-Noetherian algebraic space, `Rf_*` maps `D^b_coh(Y)` into `D^b_coh(X)` (Stacks 08GK).
-
-Source statement: The functor $\mathbf{R}f_\ast$ maps [...] $D^b_{\operatorname{coh}}(Y)$ into
-$D^b_{\operatorname{coh}}(X)$. -/
-@[paper Lan26m "lem:basic-coh" "(bounded)"]
-theorem dbCoh_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
-    DbCoh Y ≤ (DbCoh X).inverseImage (push f) :=
-  fun _ hE ↦ BaseChange.dbCoh_push_of_isProper f hX hf hE
-
-/-- **Lemma 2.9 (2)** (`lem:basic-coh`), third claim: `Rf_*` maps objects supported in `|f|⁻¹(T)` to
-objects supported in the closed subset `T`.  It holds for every morphism of algebraic spaces.
-
-Source statement: It maps objects supported in $|f|^{-1}(T)$ to objects supported in $T$. -/
-@[paper Lan26m "lem:basic-coh" "(supports)"]
-theorem supp_push_subset (f : Y ⟶ X) {T : Set (Pts X)} (hT : IsClosed T) {E : D B S hS Y}
-    (hs : supp Y E ⊆ ptsMap f ⁻¹' T) : supp X ((push f).obj E) ⊆ T :=
-  (cohomologySupportedOn_iff_supp_subset X _ _).1
-    (WeakApproximability.push_supported T f hT
-      ((cohomologySupportedOn_iff_supp_subset Y _ _).2 hs))
-
-/-- **Lemma 2.9 (2)** (`lem:basic-coh`), last claim: `Rf_*` maps `D^b_{coh,|f|⁻¹(T)}(Y)` into
-`D^b_{coh,T}(X)`.
-
-Source statement: In particular, $D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ is mapped into
-$D^b_{\operatorname{coh},T}(X)$. -/
-@[paper Lan26m "lem:basic-coh" "(bounded with supports)"]
-theorem dbCohSupported_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f)
-    {T : Set (Pts X)} (hT : IsClosed T) :
-    DbCohSupported Y (ptsMap f ⁻¹' T) ≤ (DbCohSupported X T).inverseImage (push f) :=
-  fun E hE ↦ ⟨dbCoh_push f hX hf E hE.1, supp_push_subset f hT hE.2⟩
-
-/-! ### The derived inverse image -/
-
-/-- **Lemma 2.9 (3)** (`lem:basic-pullback`), first claim: `Lf^*` maps `D^-_coh(X)` into
-`D^-_coh(Y)`, for every morphism `f : Y ⟶ X` of Noetherian algebraic spaces: the objects of
-`D^-_coh` are the pseudo-coherent ones (Stacks 08IK), and `Lf^*` preserves these (Stacks 08H4).
-
-Source statement: The functor $\mathbf{L}f^\ast$ maps $D^-_{\operatorname{coh}}(X)$ into
-$D^-_{\operatorname{coh}}(Y)$. -/
-@[paper Lan26m "lem:basic-pullback" "(bounded above)"]
-theorem dminusCoh_pull (f : Y ⟶ X) (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) :
-    DminusCoh X ≤ (DminusCoh Y).inverseImage (pull f) := fun E hE ↦
-  BaseChange.dminusCoh_of_isPseudoCoherent hY
-    (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E
-      (BaseChange.dqc_of_dminusCoh hE))
-    (isPseudoCoherent_smallEtaleDerivedModulePullback f E
-      (BaseChange.isPseudoCoherent_of_dminusCoh hX hE))
-
-/-- **Lemma 2.9 (3)** (`lem:basic-pullback`), second claim: `Lf^*` maps objects supported in `T` to
-objects supported in `|f|⁻¹(T)`.  It holds for every morphism of algebraic spaces and every subset
-`T`.
-
-Source statement: The functor $\mathbf{L}f^\ast$ maps [...] objects supported in $T$ to objects
-supported in $|f|^{-1}(T)$. -/
-@[paper Lan26m "lem:basic-pullback" "(supports)"]
-theorem supp_pull_subset (f : Y ⟶ X) {T : Set (Pts X)} {E : D B S hS X} (hs : supp X E ⊆ T) :
-    supp Y ((pull f).obj E) ⊆ ptsMap f ⁻¹' T :=
-  (Perfectness.supp_pull_subset f E).trans (Set.preimage_mono hs)
-
-/-! ### The projection formula -/
-
-/-- **Lemma 2.9 (4)** (`lem:basic-projection`), the projection formula: for a proper morphism
-`f : Y ⟶ X`, `F ∈ D_qc(Y)` and `E ∈ D_qc(X)`, the projection morphism
-`Rf_*F ⊗^L E ⟶ Rf_*(F ⊗^L Lf^*E)` is an isomorphism.  This is Stacks 08IN, AxiomMath's
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`.
-
-Source statement: For $F \in D_{\operatorname{qc}}(Y)$ and $E \in D_{\operatorname{qc}}(X)$, the
-projection morphism $\mathbf{R}f_\ast F \otimes^{\mathbf{L}} E \to
-\mathbf{R}f_\ast(F \otimes^{\mathbf{L}} \mathbf{L}f^\ast E)$ is an isomorphism. -/
-@[paper Lan26m "lem:basic-projection"]
-theorem isIso_projectionFormulaMap (f : Y ⟶ X) (hf : IsProperHom f) {F : D B S hS Y} (hF : Dqc Y F)
-    {E : D B S hS X} (hE : Dqc X E) : IsIso (smallEtaleProjectionFormulaMap B S hS f F E) :=
-  isIso_smallEtaleProjectionFormulaMap B S hS f (isQuasiCompact_of_isProper hf)
-    (isQuasiSeparated_of_isProper hf) F hF E hE
-
 /-! ### Truncations -/
 
 section Truncation
@@ -283,5 +165,132 @@ theorem dbCohSupported_truncGE (hX : IsNoetherianSpace X) {T : Set (Pts X)}
   ⟨dbCoh_truncGE n hX hE.1, (supp_truncGE_subset n E).trans hE.2⟩
 
 end Truncation
+
+/-! ### The derived direct image -/
+
+/-- **Lemma 2.9 (1)** (`lem:basic-r`): for a proper morphism `f : Y ⟶ X` to a Noetherian algebraic
+space there is `r ≥ 0` such that `Rf_*` maps the objects of `D_qc(Y)` in degrees `≤ m` to objects of
+`D_qc(X)` in degrees `≤ m + r`, for every `m`.  This is Stacks 08FA, AxiomMath's
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`.
+
+Source statement: There exists an integer $r \geq 0$ such that $\mathbf{R}f_\ast$ maps
+$D^{\leq 0}_{\operatorname{qc}}(Y)$ into $D^{\leq r}_{\operatorname{qc}}(X)$.
+
+The printed statement is the case `m = 0`; the others follow by shifting. -/
+@[paper Lan26m "lem:basic-r"]
+theorem exists_isLE_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
+    ∃ r : ℕ, ∀ E : D B S hS Y, Dqc Y E → ∀ m : ℤ, E.IsLE m →
+      Dqc X ((push f).obj E) ∧ ((push f).obj E).IsLE (m + r) := by
+  have hqc := isQuasiCompact_of_isProper hf
+  have hqs := isQuasiSeparated_of_isProper hf
+  obtain ⟨N, hN⟩ := exists_isLE_derivedModulePushforward_obj f hqc hqs hX.1
+  refine ⟨N.toNat, fun E hE m hm ↦
+    ⟨qcohDerived_derivedModulePushforward_obj B S hS f hqc hqs E hE, ?_⟩⟩
+  have : ((push f).obj E).IsLE (m + N) := hN E hE m hm
+  exact TStructure.t.isLE_of_le ((push f).obj E) (m + N) (m + N.toNat) (by lia)
+
+/-- **Lemma 2.9 (2)** (`lem:basic-coh`), second claim: for a proper morphism `f : Y ⟶ X` to a
+Noetherian algebraic space, `Rf_*` maps `D^b_coh(Y)` into `D^b_coh(X)` (Stacks 08GK).
+
+Source statement: The functor $\mathbf{R}f_\ast$ maps [...] $D^b_{\operatorname{coh}}(Y)$ into
+$D^b_{\operatorname{coh}}(X)$. -/
+@[paper Lan26m "lem:basic-coh" "(bounded)"]
+theorem dbCoh_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
+    DbCoh Y ≤ (DbCoh X).inverseImage (push f) :=
+  fun _ hE ↦ BaseChange.dbCoh_push_of_isProper f hX hf hE
+
+/-- **Lemma 2.9 (2)** (`lem:basic-coh`), first claim: for a proper morphism `f : Y ⟶ X` to a
+Noetherian algebraic space, `Rf_*` maps `D^-_coh(Y)` into `D^-_coh(X)`.  With `r` as in
+`exists_isLE_push`, the cohomology sheaf `H^i(Rf_*E)` is that of `Rf_*τ^{≥ i - r}E`, which lies in
+`D^b_coh(X)`.
+
+Source statement: The functor $\mathbf{R}f_\ast$ maps $D^-_{\operatorname{coh}}(Y)$ into
+$D^-_{\operatorname{coh}}(X)$. -/
+@[paper Lan26m "lem:basic-coh" "(bounded above)"]
+theorem dminusCoh_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
+    DminusCoh Y ≤ (DminusCoh X).inverseImage (push f) := by
+  intro E hE
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
+  have := (isWeakSerre_coh X).isClosedUnderIsomorphisms
+  obtain ⟨r, hr⟩ := exists_isLE_push f hX hf
+  obtain ⟨b, hb⟩ := hE.1
+  have hEb := (hr E (BaseChange.dqc_of_dminusCoh hE) b ((isLE_iff _ _).2 hb)).2
+  refine ⟨⟨b + r, fun i hi ↦ isZero_of_isLE _ (b + r) i hi⟩, fun i ↦ ?_⟩
+  have hT := (push f).map_distinguished _ (TStructure.t.triangleLTGE_distinguished (i - r) E)
+  have h₁ := (hr _ (BaseChange.dqc_of_dminusCoh (dminusCoh_truncLT (i - r) hE)) (i - r - 1)
+    (inferInstanceAs (((TStructure.t.truncLT (i - r)).obj E).IsLE (i - r - 1)))).2
+  have hz (j : ℤ) (hj : i ≤ j) :=
+    isZero_of_isLE ((push f).obj ((TStructure.t.truncLT (i - r)).obj E)) (i - r - 1 + r) j (by lia)
+  have := Stacks.TruncationLevel.isIso_homologyMap_mor₂ _ hT i (hz i le_rfl) (hz _ (by lia))
+  have h₂ := dbCoh_push f hX hf _ (dbCoh_truncGE_of_dminusCoh (i - r) hY hE)
+  exact (coh X).prop_of_iso (asIso ((homologyFunctor _ i).map
+    (((push f).mapTriangle.obj ((TStructure.t.triangleLTGE (i - r)).obj E)).mor₂))).symm
+      ((dminusCoh_of_dbCoh hX h₂).2 i)
+
+/-- **Lemma 2.9 (2)** (`lem:basic-coh`), third claim: `Rf_*` maps objects supported in `|f|⁻¹(T)` to
+objects supported in the closed subset `T`.  It holds for every morphism of algebraic spaces.
+
+Source statement: It maps objects supported in $|f|^{-1}(T)$ to objects supported in $T$. -/
+@[paper Lan26m "lem:basic-coh" "(supports)"]
+theorem supp_push_subset (f : Y ⟶ X) {T : Set (Pts X)} (hT : IsClosed T) {E : D B S hS Y}
+    (hs : supp Y E ⊆ ptsMap f ⁻¹' T) : supp X ((push f).obj E) ⊆ T :=
+  (cohomologySupportedOn_iff_supp_subset X _ _).1
+    (WeakApproximability.push_supported T f hT
+      ((cohomologySupportedOn_iff_supp_subset Y _ _).2 hs))
+
+/-- **Lemma 2.9 (2)** (`lem:basic-coh`), last claim: `Rf_*` maps `D^b_{coh,|f|⁻¹(T)}(Y)` into
+`D^b_{coh,T}(X)`.
+
+Source statement: In particular, $D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ is mapped into
+$D^b_{\operatorname{coh},T}(X)$. -/
+@[paper Lan26m "lem:basic-coh" "(bounded with supports)"]
+theorem dbCohSupported_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    {T : Set (Pts X)} (hT : IsClosed T) :
+    DbCohSupported Y (ptsMap f ⁻¹' T) ≤ (DbCohSupported X T).inverseImage (push f) :=
+  fun E hE ↦ ⟨dbCoh_push f hX hf E hE.1, supp_push_subset f hT hE.2⟩
+
+/-! ### The derived inverse image -/
+
+/-- **Lemma 2.9 (3)** (`lem:basic-pullback`), first claim: `Lf^*` maps `D^-_coh(X)` into
+`D^-_coh(Y)`, for every morphism `f : Y ⟶ X` of Noetherian algebraic spaces: the objects of
+`D^-_coh` are the pseudo-coherent ones (Stacks 08IK), and `Lf^*` preserves these (Stacks 08H4).
+
+Source statement: The functor $\mathbf{L}f^\ast$ maps $D^-_{\operatorname{coh}}(X)$ into
+$D^-_{\operatorname{coh}}(Y)$. -/
+@[paper Lan26m "lem:basic-pullback" "(bounded above)"]
+theorem dminusCoh_pull (f : Y ⟶ X) (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) :
+    DminusCoh X ≤ (DminusCoh Y).inverseImage (pull f) := fun E hE ↦
+  BaseChange.dminusCoh_of_isPseudoCoherent hY
+    (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E
+      (BaseChange.dqc_of_dminusCoh hE))
+    (isPseudoCoherent_smallEtaleDerivedModulePullback f E
+      (BaseChange.isPseudoCoherent_of_dminusCoh hX hE))
+
+/-- **Lemma 2.9 (3)** (`lem:basic-pullback`), second claim: `Lf^*` maps objects supported in `T` to
+objects supported in `|f|⁻¹(T)`.  It holds for every morphism of algebraic spaces and every subset
+`T`.
+
+Source statement: The functor $\mathbf{L}f^\ast$ maps [...] objects supported in $T$ to objects
+supported in $|f|^{-1}(T)$. -/
+@[paper Lan26m "lem:basic-pullback" "(supports)"]
+theorem supp_pull_subset (f : Y ⟶ X) {T : Set (Pts X)} {E : D B S hS X} (hs : supp X E ⊆ T) :
+    supp Y ((pull f).obj E) ⊆ ptsMap f ⁻¹' T :=
+  (Perfectness.supp_pull_subset f E).trans (Set.preimage_mono hs)
+
+/-! ### The projection formula -/
+
+/-- **Lemma 2.9 (4)** (`lem:basic-projection`), the projection formula: for a proper morphism
+`f : Y ⟶ X`, `F ∈ D_qc(Y)` and `E ∈ D_qc(X)`, the projection morphism
+`Rf_*F ⊗^L E ⟶ Rf_*(F ⊗^L Lf^*E)` is an isomorphism.  This is Stacks 08IN, AxiomMath's
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`.
+
+Source statement: For $F \in D_{\operatorname{qc}}(Y)$ and $E \in D_{\operatorname{qc}}(X)$, the
+projection morphism $\mathbf{R}f_\ast F \otimes^{\mathbf{L}} E \to
+\mathbf{R}f_\ast(F \otimes^{\mathbf{L}} \mathbf{L}f^\ast E)$ is an isomorphism. -/
+@[paper Lan26m "lem:basic-projection"]
+theorem isIso_projectionFormulaMap (f : Y ⟶ X) (hf : IsProperHom f) {F : D B S hS Y} (hF : Dqc Y F)
+    {E : D B S hS X} (hE : Dqc X E) : IsIso (smallEtaleProjectionFormulaMap B S hS f F E) :=
+  isIso_smallEtaleProjectionFormulaMap B S hS f (isQuasiCompact_of_isProper hf)
+    (isQuasiSeparated_of_isProper hf) F hF E hE
 
 end FourierMukai.DirectImageLocalization

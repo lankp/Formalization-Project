@@ -23,6 +23,7 @@ import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
 import FourierMukai.CategoricalPreliminaries.Mates.Basic
 import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+import FourierMukai.CategoricalPreliminaries.Mates.Components
 import FourierMukai.CategoricalPreliminaries.Mates.Double
 import FourierMukai.CategoricalPreliminaries.Mates.NonInvertibleMate
 import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
@@ -81,6 +82,7 @@ import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Annihilator
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ConeHomology
 import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousPolynomial
 import FourierMukai.ForMathlib.Algebra.Homology.CyclesModuleCat
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.RestrictScalarsLinear
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.NatCastQuotient
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
@@ -94,12 +96,14 @@ import FourierMukai.ForMathlib.Algebra.Homology.Double
 import FourierMukai.ForMathlib.Algebra.Homology.FromSingle
 import FourierMukai.ForMathlib.Algebra.Homology.Embedding.TruncGECokernel
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.MappingConeInvRotate
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.ShiftInvariant
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.Telescope
 import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.Exact
 import FourierMukai.ForMathlib.Algebra.Homology.Subcomplex
 import FourierMukai.ForMathlib.Algebra.MvPolynomial.Commute
 import FourierMukai.ForMathlib.AlgebraicGeometry.NoetherianFromSpecStalk
+import FourierMukai.ForMathlib.AlgebraicGeometry.AffineLimit
 import FourierMukai.ForMathlib.AlgebraicGeometry.PullbackFromSpecStalk
 import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 import FourierMukai.ForMathlib.Algebra.Module.SpanRank
@@ -166,6 +170,7 @@ import FourierMukai.ForMathlib.CategoryTheory.Linear.NatCastSMul
 import FourierMukai.ForMathlib.CategoryTheory.Monoidal.Closed.RetractTensor
 import FourierMukai.ForMathlib.CategoryTheory.Monoidal.LinearVanishing
 import FourierMukai.ForMathlib.CategoryTheory.Monoidal.RigidZero
+import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.SequentialUnions
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.ConservativeFunctor
@@ -207,6 +212,7 @@ import FourierMukai.ForMathlib.CategoryTheory.Shift.ShiftedHomMap
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.CounitTriangle
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.FiniteTotalHom
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TriangleConj
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.VerdierQuotientRoof
 import FourierMukai.ForMathlib.LinearAlgebra.FiniteDimensional.Exact
 import FourierMukai.ForMathlib.CategoryTheory.Subobject.Colimit
 import FourierMukai.ForMathlib.Data.Fin.Tuple.Basic

@@ -9,6 +9,7 @@ import FourierMukaiExamples.AlgebraicSpace.CountablyGenerated
 import FourierMukaiExamples.AlgebraicSpace.DerivedFibre
 import FourierMukaiExamples.AlgebraicSpace.InternalHom
 import FourierMukaiExamples.AlgebraicSpace.Invertible
+import FourierMukaiExamples.AlgebraicSpace.OverRat
 import FourierMukaiExamples.AlgebraicSpace.Points
 import FourierMukaiExamples.AlgebraicSpace.PointwiseSup
 import FourierMukaiExamples.AlgebraicSpace.Regular

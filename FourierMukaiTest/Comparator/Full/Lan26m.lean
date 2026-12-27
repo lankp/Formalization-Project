@@ -3,9 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Birational.Defs
+import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
+import FourierMukai.AlgebraicSpace.Localization.Defs
+import FourierMukai.AlgebraicSpace.OverRat.Defs
+import FourierMukai.DirectImageLocalization.Defs
+import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.FormalFunctionsGeometricStalk
+import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
+import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
+import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
 import FourierMukai.AlgebraicSpace.Birational.LocalRing
 import FourierMukai.AlgebraicSpace.Birational.Schemes
 import FourierMukai.AlgebraicSpace.Dimension.FibreClosure
+import FourierMukai.AlgebraicSpace.EtaleLocalRing.CanonicalMorphism
+import FourierMukai.AlgebraicSpace.EtaleLocalRing.Completion
 import FourierMukai.DirectImageLocalization.AcyclicCover
 import FourierMukai.DirectImageLocalization.Basic
 import FourierMukai.DirectImageLocalization.Equivalence
@@ -24,6 +40,13 @@ import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
 
 Each statement of `Preprints/Full/Lan26m.lean`, proved from the library's tagged theorem: the
 solution module of `comparator/Full/Lan26m.json`.
+
+## Implementation notes
+
+The imports of the statement file come first, in its order.  AxiomMath declares some theorems in two
+modules, with one statement and two proofs, for example
+`AlgebraicGeometry.Space.isSeparated_of_mono`; Lean keeps the one it loads first, and the comparator
+compares the proofs on which a statement rests.
 -/
 
 namespace Lan26m
@@ -612,6 +635,333 @@ theorem lem_preliminaries_flat_base_change_proper_unit {f : Y ⟶ X} {g : X' ⟶
   h.pullback_snd hf hg
 
 end FlatBaseChange
+
+section StrictHenselization
+
+open IsLocalRing
+
+universe v
+
+/-- **Lemma 2.17 (1)**, by
+`IsLocalRing.IsHenselization.isNoetherianRing_and_ringKrullDim`. -/
+theorem lem_sh_completion_basic
+    {R : Type*} {A : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [CommRing A]
+    [IsLocalRing A] [Algebra R A] {K : Type*} [Field K] [Algebra (ResidueField R) K]
+    [IsSepClosure (ResidueField R) K] [IsHenselization R K A] :
+    IsNoetherianRing A ∧ (maximalIdeal R).map (algebraMap R A) = maximalIdeal A ∧
+      (∃ e : K ≃+* ResidueField A, ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
+        residue A (algebraMap R A r)) ∧
+      (algebraMap R A).FaithfullyFlat ∧ ringKrullDim A = ringKrullDim R :=
+  IsLocalRing.IsHenselization.isNoetherianRing_and_ringKrullDim
+
+/-- **Lemma 2.17 (1)**, by
+`IsLocalRing.IsHenselization.exists_iUnion_finiteEtale_of_henselianLocalRing`. -/
+theorem lem_sh_completion_basic_colimit {R K : Type u} {A : Type v} [CommRing R]
+    [HenselianLocalRing R] [CommRing A] [IsLocalRing A] [Algebra R A] [Field K]
+    [Algebra (ResidueField R) K] [IsSepClosure (ResidueField R) K] [IsHenselization R K A] :
+    ∃ (F : ∀ L, FiniteEtaleLocalResidueLift.{u, u, u} R R K (RingEquiv.refl _) L)
+      (map : ∀ {L L'}, L ≤ L' → F L →ₐ[R] F L') (ι : ∀ L, F L →ₐ[R] A),
+      (∀ L L' (h : L ≤ L'), (map h).toRingHom.Etale) ∧
+      (∀ L L' (h : L ≤ L') a, residue _ (map h a) = FiniteEtaleLocalResidueLift.residueMap
+        (F L) (F L') (IntermediateField.inclusion h) (residue _ a)) ∧
+      (∀ L, map (le_refl L) = AlgHom.id R (F L)) ∧
+      (∀ L₁ L₂ L₃ (h₁₂ : L₁ ≤ L₂) (h₂₃ : L₂ ≤ L₃),
+        (map h₂₃).comp (map h₁₂) = map (h₁₂.trans h₂₃)) ∧
+      (∀ L L' (h : L ≤ L') a, ι L' (map h a) = ι L a) ∧
+      (∀ L, Function.Injective (ι L)) ∧ ∀ x, ∃ L a, ι L a = x :=
+  IsLocalRing.IsHenselization.exists_iUnion_finiteEtale_of_henselianLocalRing
+
+/-- **Lemma 2.17 (2)**, by
+`IsLocalRing.IsHenselization.exists_adicCompletion_ringEquiv_adicCompletion`. -/
+theorem lem_sh_completion_iso
+    {R : Type*} {A : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [CommRing A]
+    [IsLocalRing A] [Algebra R A] {K : Type*} [Field K] [Algebra (ResidueField R) K]
+    [IsSepClosure (ResidueField R) K] [IsHenselization R K A]
+    {A' : Type*} [CommRing A'] [IsLocalRing A']
+    [Algebra (AdicCompletion (maximalIdeal R) R) A']
+    [Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsHenselization (AdicCompletion (maximalIdeal R) R) K A']
+    (hK : ∀ x, algebraMap (ResidueField (AdicCompletion (maximalIdeal R) R)) K
+      (ResidueField.map (algebraMap R (AdicCompletion (maximalIdeal R) R)) x) =
+        algebraMap (ResidueField R) K x)
+    (e : K ≃+* ResidueField A) (he : ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
+      residue A (algebraMap R A r))
+    (e' : K ≃+* ResidueField A')
+    (he' : ∀ r, e' (algebraMap (ResidueField (AdicCompletion (maximalIdeal R) R)) K (residue _ r)) =
+      residue A' (algebraMap _ A' r)) :
+    ∃! ψ : A →+* A', IsLocalHom ψ ∧
+      ψ.comp (algebraMap R A) = (algebraMap _ A').comp
+        (algebraMap R (AdicCompletion (maximalIdeal R) R)) ∧
+      (∀ a, residue A' (ψ a) = e' (e.symm (residue A a))) ∧
+      ∃ E : AdicCompletion (maximalIdeal A) A ≃+* AdicCompletion (maximalIdeal A') A',
+        ∀ a, E (algebraMap A _ a) = algebraMap A' _ (ψ a) :=
+  IsLocalRing.IsHenselization.exists_adicCompletion_ringEquiv_adicCompletion hK e he e' he'
+
+/-- **Lemma 2.17 (2)**, by
+`IsLocalRing.IsHenselization.isNoetherianRing_and_isAdicComplete_adicCompletion`. -/
+theorem lem_sh_completion_iso_properties
+    (R : Type*) (A : Type*) [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [CommRing A]
+    [IsLocalRing A] [Algebra R A] (K : Type*) [Field K] [Algebra (ResidueField R) K]
+    [IsSepClosure (ResidueField R) K] [IsHenselization R K A] :
+    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A),
+      IsNoetherianRing (AdicCompletion (maximalIdeal A) A) ∧
+      IsAdicComplete (maximalIdeal (AdicCompletion (maximalIdeal A) A))
+        (AdicCompletion (maximalIdeal A) A) ∧
+      ringKrullDim (AdicCompletion (maximalIdeal A) A) = ringKrullDim R ∧
+      (maximalIdeal R).map ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
+        (algebraMap R A)) = maximalIdeal (AdicCompletion (maximalIdeal A) A) ∧
+      (∃ e : K ≃+* ResidueField (AdicCompletion (maximalIdeal A) A),
+        ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
+          residue _ (algebraMap A _ (algebraMap R A r))) ∧
+      ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp (algebraMap R A)).Flat :=
+  IsLocalRing.IsHenselization.isNoetherianRing_and_isAdicComplete_adicCompletion R A K
+
+end StrictHenselization
+
+section EtaleLocalRing
+
+open IsLocalRing
+
+universe v w
+
+/-- **Lemma 2.18 (1)**, by
+`FourierMukai.AlgebraicSpace.exists_isHenselization_etaleLocalRing`. -/
+theorem lem_preliminaries_etale_local_ring_sh
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x,
+      letI := φ.toAlgebra
+      IsCanonicalStalkHom ha x φ ∧
+        IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+          (etaleLocalRing B S hS X.1 x) :=
+  FourierMukai.AlgebraicSpace.exists_isHenselization_etaleLocalRing ha x hu k
+
+/-- **Lemma 2.18 (1)**, by
+`FourierMukai.AlgebraicSpace.isNoetherianRing_and_ringKrullDim_etaleLocalRing`. -/
+theorem lem_preliminaries_etale_local_ring_sh_dimension
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    (hX : IsNoetherianSpace X) :
+    IsNoetherianRing (etaleLocalRing B S hS X.1 x) ∧
+      ringKrullDim (etaleLocalRing B S hS X.1 x) =
+        ringKrullDim (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) ∧
+      ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+          etaleLocalRing B S hS X.1 x, IsCanonicalStalkHom ha x φ ∧
+        ∃ e : k ≃+* ResidueField (etaleLocalRing B S hS X.1 x),
+          ∀ r, e (algebraMap _ k (residue _ r)) = residue _ (φ r) :=
+  FourierMukai.AlgebraicSpace.isNoetherianRing_and_ringKrullDim_etaleLocalRing ha x hu k hX
+
+/-- **Lemma 2.18 (1)**, by
+`FourierMukai.AlgebraicSpace.exists_isHenselization_and_faithfullyFlat_etaleLocalRing`. -/
+theorem lem_preliminaries_etale_local_ring_sh_homomorphism
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x,
+      letI := φ.toAlgebra
+      IsCanonicalStalkHom ha x φ ∧
+        IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+          (etaleLocalRing B S hS X.1 x) ∧
+        φ.FaithfullyFlat ∧ IsLocalHom φ ∧
+        (maximalIdeal _).map φ = maximalIdeal (etaleLocalRing B S hS X.1 x) :=
+  FourierMukai.AlgebraicSpace.exists_isHenselization_and_faithfullyFlat_etaleLocalRing ha x hu k
+
+/-- **Lemma 2.18 (1)**, by
+`FourierMukai.AlgebraicSpace.isAlgClosed_of_isOverRat`. -/
+theorem lem_preliminaries_etale_local_ring_sh_characteristic_zero
+    {U : BigFppfOver B S hS} {u : (BigFppfOver.toScheme B S hS).obj U}
+    (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    (hX : IsOverRat X) (a : Space.yonedaSpace B S hS U ⟶ X) :
+    IsAlgClosed k :=
+  FourierMukai.AlgebraicSpace.isAlgClosed_of_isOverRat (u := u) k hX a
+
+/-- **Lemma 2.18 (1)**, by
+`FourierMukai.AlgebraicSpace.exists_isHenselization_etaleLocalRing_of_isIso`. -/
+theorem lem_preliminaries_etale_local_ring_sh_schemes
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
+    (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [IsIso a]
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) :
+    ∃ ha : Space.IsEtale B S hS a.hom,
+    (∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x,
+      letI := φ.toAlgebra
+      IsCanonicalStalkHom ha x φ ∧
+        IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+          (etaleLocalRing B S hS X.1 x) ∧
+        φ.FaithfullyFlat ∧ IsLocalHom φ ∧
+        (maximalIdeal _).map φ = maximalIdeal (etaleLocalRing B S hS X.1 x)) ∧
+    (IsNoetherianSpace X → IsNoetherianRing (etaleLocalRing B S hS X.1 x) ∧
+      ringKrullDim (etaleLocalRing B S hS X.1 x) =
+        ringKrullDim (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) ∧
+      ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+          etaleLocalRing B S hS X.1 x, IsCanonicalStalkHom ha x φ ∧
+        ∃ e : k ≃+* ResidueField (etaleLocalRing B S hS X.1 x),
+          ∀ r, e (algebraMap _ k (residue _ r)) = residue _ (φ r)) :=
+  FourierMukai.AlgebraicSpace.exists_isHenselization_etaleLocalRing_of_isIso x k hu
+
+/-- **Lemma 2.18 (2)**, by
+`FourierMukai.AlgebraicSpace.exists_isHenselization_strictHenselizationSpaceHom_eq`. -/
+theorem lem_preliminaries_etale_local_ring_flat_construction {U : BigFppfOver B S hS}
+    {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+    {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ (φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+* etaleLocalRing B S hS X.1 x)
+      (e : etaleLocalRing B S hS X.1 x ≃+* strictHenselizationRing X x)
+      (j : strictHenselizationObj X.2 x ⟶ U),
+      IsCanonicalStalkHom ha x φ ∧
+      (letI := φ.toAlgebra
+       IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+        (etaleLocalRing B S hS X.1 x)) ∧
+      (BigFppfOver.toScheme B S hS).map j = Spec.map (CommRingCat.ofHom (e.toRingHom.comp φ)) ≫
+        ((BigFppfOver.toScheme B S hS).obj U).fromSpecStalk u ∧
+      strictHenselizationSpaceHom X x = (ObjectProperty.homMk (yoneda.map j) :
+        strictHenselizationSpace X x ⟶ Space.yonedaSpace B S hS U) ≫ a :=
+  FourierMukai.AlgebraicSpace.exists_isHenselization_strictHenselizationSpaceHom_eq ha x hu k
+
+/-- **Lemma 2.18 (2)**, by
+`FourierMukai.AlgebraicSpace.isFlatHom_and_ptsMap_strictHenselizationSpaceHom`. -/
+theorem lem_preliminaries_etale_local_ring_flat (x : GeometricPoint B S hS X.1) :
+    IsFlatHom (strictHenselizationSpaceHom X x) ∧
+      ptsMap (strictHenselizationSpaceHom X x) (strictHenselizationClosedPoint X.2 x) =
+        x.image :=
+  FourierMukai.AlgebraicSpace.isFlatHom_and_ptsMap_strictHenselizationSpaceHom x
+
+/-- **Lemma 2.18 (2)**, by
+`FourierMukai.AlgebraicSpace.isFlatHom_and_ptsMap_stalkHom`. -/
+theorem lem_preliminaries_etale_local_ring_flat_schemes (T : BigFppfOver B S hS)
+    (p : (BigFppfOver.toScheme B S hS).obj T) :
+    IsFlatHom (stalkHom T p) ∧
+      ptsMap (stalkHom T p) (stalkClosedPoint p) = (pointsEquivScheme B S hS T).symm p :=
+  FourierMukai.AlgebraicSpace.isFlatHom_and_ptsMap_stalkHom T p
+
+/-- **Lemma 2.18 (3)**, by
+`FourierMukai.AlgebraicSpace.exists_ringEquiv_addEquiv_geometricModuleStalk`. -/
+theorem lem_preliminaries_etale_local_ring_stalk (x : GeometricPoint B S hS X.1)
+    (F : Space.Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    ∃ (σ : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
+          (strictHenselizationSpace X x).1 (strictHenselizationSpace X x).2).O)).obj.obj
+            (.op (idChart B S hS (strictHenselizationObj X.2 x))) ≃+* etaleLocalRing B S hS X.1 x)
+      (e : ((modulePullback B S hS (strictHenselizationSpaceHom X x)).obj F).val.obj
+          (.op (idChart B S hS (strictHenselizationObj X.2 x))) ≃+
+        geometricModuleStalk B S hS X x F), ∀ r m, e (r • m) = σ r • e m :=
+  FourierMukai.AlgebraicSpace.exists_ringEquiv_addEquiv_geometricModuleStalk x F hF
+
+/-- **Lemma 2.18 (4)**, by
+`FourierMukai.AlgebraicSpace.supp_subset_tfae`. -/
+theorem lem_preliminaries_etale_local_ring_support
+    {E : D B S hS X} (hE : Dqc X E) (T : Set (Pts X)) :
+    List.TFAE [supp X E ⊆ T,
+      ∀ x : GeometricPoint B S hS X.1, x.image ∉ T → ∀ i : ℤ,
+        Limits.IsZero (geometricModuleStalk B S hS X x
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj E)),
+      ∀ p ∉ T, ∃ x : GeometricPoint B S hS X.1, x.image = p ∧ ∀ i : ℤ,
+        Limits.IsZero (geometricModuleStalk B S hS X x
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj E)),
+      ∀ x : GeometricPoint B S hS X.1, x.image ∉ T →
+        Limits.IsZero ((pull (strictHenselizationSpaceHom X x)).obj E),
+      ∀ p ∉ T, ∃ x : GeometricPoint B S hS X.1, x.image = p ∧
+        Limits.IsZero ((pull (strictHenselizationSpaceHom X x)).obj E)] :=
+  FourierMukai.AlgebraicSpace.supp_subset_tfae hE T
+
+/-- **Lemma 2.18 (5)**, by
+`FourierMukai.AlgebraicSpace.exists_adicCompletion_etaleLocalRing_ringEquiv`. -/
+theorem lem_preliminaries_etale_local_ring_completion
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
+    (hX : IsNoetherianSpace X) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ (φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x)
+      (_ : IsNoetherianRing (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)),
+      letI := φ.toAlgebra
+      letI R := ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u
+      IsCanonicalStalkHom ha x φ ∧ IsHenselization R k (etaleLocalRing B S hS X.1 x) ∧
+      ∀ (T : Type w) [CommRing T] [IsLocalRing T] [Algebra (AdicCompletion (maximalIdeal R) R) T]
+        [Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) k]
+        [IsHenselization (AdicCompletion (maximalIdeal R) R) k T],
+        (∀ z, algebraMap (ResidueField (AdicCompletion (maximalIdeal R) R)) k
+          (ResidueField.map (algebraMap R (AdicCompletion (maximalIdeal R) R)) z) =
+            algebraMap (ResidueField R) k z) →
+        ∃ E : AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+            (etaleLocalRing B S hS X.1 x) ≃+* AdicCompletion (maximalIdeal T) T,
+          ∀ r : R, E (algebraMap _ _ (φ r)) =
+            algebraMap T _
+              (algebraMap _ T (algebraMap R (AdicCompletion (maximalIdeal R) R) r)) :=
+  FourierMukai.AlgebraicSpace.exists_adicCompletion_etaleLocalRing_ringEquiv ha x hu hX k
+
+/-- **Lemma 2.18 (5)**, by
+`FourierMukai.AlgebraicSpace.isNoetherianRing_and_isAdicComplete_adicCompletion_etaleLocalRing`. -/
+theorem lem_preliminaries_etale_local_ring_completion_properties
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
+    (hX : IsNoetherianSpace X) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ (φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x)
+      (_ : IsLocalRing (AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+        (etaleLocalRing B S hS X.1 x))),
+      letI := φ.toAlgebra
+      letI R := ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u
+      letI A := etaleLocalRing B S hS X.1 x
+      letI c := (algebraMap A (AdicCompletion (maximalIdeal A) A)).comp φ
+      IsCanonicalStalkHom ha x φ ∧ IsHenselization R k A ∧
+      IsNoetherianRing (AdicCompletion (maximalIdeal A) A) ∧
+      IsAdicComplete (maximalIdeal (AdicCompletion (maximalIdeal A) A))
+        (AdicCompletion (maximalIdeal A) A) ∧
+      ringKrullDim (AdicCompletion (maximalIdeal A) A) = ringKrullDim R ∧
+      (∃ e : k ≃+* ResidueField (AdicCompletion (maximalIdeal A) A),
+        ∀ r, e (algebraMap (ResidueField R) k (residue R r)) = residue _ (c r)) ∧
+      c.Flat ∧ IsLocalHom c ∧
+      (maximalIdeal R).map c = maximalIdeal (AdicCompletion (maximalIdeal A) A) :=
+  FourierMukai.AlgebraicSpace.isNoetherianRing_and_isAdicComplete_adicCompletion_etaleLocalRing
+    ha x hu hX k
+
+/-- **Lemma 2.18 (5)**, by
+`FourierMukai.AlgebraicSpace.nonempty_adicCompletion_etaleLocalRing_ringEquiv_of_image_eq`. -/
+theorem lem_preliminaries_etale_local_ring_completion_uniqueness
+    {x x' : GeometricPoint B S hS X.1} (h : x.image = x'.image) :
+    Nonempty (AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+      (etaleLocalRing B S hS X.1 x) ≃+*
+        AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x'))
+          (etaleLocalRing B S hS X.1 x')) :=
+  FourierMukai.AlgebraicSpace.nonempty_adicCompletion_etaleLocalRing_ringEquiv_of_image_eq h
+
+end EtaleLocalRing
 
 end
 

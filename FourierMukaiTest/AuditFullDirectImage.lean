@@ -66,6 +66,60 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.AlgebraicSpace.exists_hasTranscendenceDegreeAt_dimension
 #print axioms FourierMukai.AlgebraicSpace.hasTranscendenceDegreeAt_ptsMap_fst
 #print axioms FourierMukai.AlgebraicSpace.exists_ptsMap_eq_topologicalKrullDim_closure_eq
+-- (`FourierMukai/AlgebraicSpace/EtaleLocalRing/CanonicalMorphism.lean`):
+#print axioms FourierMukai.AlgebraicSpace.nonempty_ringEquiv_strictHenselizationRing
+#print axioms FourierMukai.AlgebraicSpace.exists_strictHenselizationToSpace_eq
+#print axioms FourierMukai.AlgebraicSpace.exists_ringEquiv_eq_specMap_comp_fromSpecStalk
+#print axioms
+  FourierMukai.AlgebraicSpace.bijective_chartLocalRingToEtaleLocalRing_strictHenselization
+#print axioms FourierMukai.AlgebraicSpace.chartPoint_strictHenselizationIdNeighborhood
+#print axioms FourierMukai.AlgebraicSpace.exists_isCanonicalStalkHom_of_eq
+#print axioms FourierMukai.AlgebraicSpace.exists_isCanonicalStalkHom_map_eq
+#print axioms FourierMukai.AlgebraicSpace.exists_isHenselization_strictHenselizationSpaceHom_eq
+#print axioms FourierMukai.AlgebraicSpace.isFlatHom_strictHenselizationSpaceHom
+#print axioms FourierMukai.AlgebraicSpace.isFlatHom_and_ptsMap_strictHenselizationSpaceHom
+#print axioms FourierMukai.AlgebraicSpace.isFlatHom_and_ptsMap_stalkHom
+#print axioms FourierMukai.AlgebraicSpace.exists_addEquiv_tensorProduct
+#print axioms FourierMukai.AlgebraicSpace.exists_chartDiagram_strictHenselizationSpaceHom
+#print axioms FourierMukai.AlgebraicSpace.exists_ringEquiv_addEquiv_geometricModuleStalk_of_eq
+#print axioms FourierMukai.AlgebraicSpace.exists_ringEquiv_addEquiv_geometricModuleStalk
+#print axioms FourierMukai.AlgebraicSpace.forall_isZero_geometricModuleStalk_iff
+#print axioms FourierMukai.AlgebraicSpace.isZero_modulePullback_strictHenselizationSpaceHom_iff
+#print axioms FourierMukai.AlgebraicSpace.isZero_pull_strictHenselizationSpaceHom_iff
+#print axioms FourierMukai.AlgebraicSpace.supp_subset_tfae
+-- (`FourierMukai/AlgebraicSpace/EtaleLocalRing/Completion.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isNoetherianRing_stalk_of_isEtale
+#print axioms FourierMukai.AlgebraicSpace.exists_adicCompletion_etaleLocalRing_ringEquiv
+#print axioms
+  FourierMukai.AlgebraicSpace.isNoetherianRing_and_isAdicComplete_adicCompletion_etaleLocalRing
+#print axioms
+  FourierMukai.AlgebraicSpace.nonempty_adicCompletion_etaleLocalRing_ringEquiv_of_image_eq
+-- (`FourierMukai/AlgebraicSpace/EtaleLocalRing/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.instIsLocalRingEtaleLocalRing
+#print axioms FourierMukai.AlgebraicSpace.strictHenselizationRing
+#print axioms FourierMukai.AlgebraicSpace.etaleNeighborhood
+#print axioms FourierMukai.AlgebraicSpace.IsCanonicalStalkHom
+-- (`FourierMukai/AlgebraicSpace/EtaleLocalRing/StrictHenselization.lean`):
+#print axioms FourierMukai.AlgebraicSpace.exists_hom_app_eq_and_map_closedPoint_eq
+#print axioms FourierMukai.AlgebraicSpace.IsCanonicalStalkHom.isHenselization
+#print axioms FourierMukai.AlgebraicSpace.exists_isHenselization_etaleLocalRing
+#print axioms FourierMukai.AlgebraicSpace.isNoetherianRing_and_ringKrullDim_etaleLocalRing
+#print axioms FourierMukai.AlgebraicSpace.exists_isHenselization_and_faithfullyFlat_etaleLocalRing
+#print axioms FourierMukai.AlgebraicSpace.isAlgClosed_of_isSepClosure_residueField
+#print axioms FourierMukai.AlgebraicSpace.isAlgClosed_of_isOverRat
+#print axioms FourierMukai.AlgebraicSpace.isEtale_hom_of_isIso
+#print axioms FourierMukai.AlgebraicSpace.exists_isHenselization_etaleLocalRing_of_isIso
+-- (`FourierMukai/AlgebraicSpace/OverRat/Basic.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isUnit_natCast_stalk_of_hom
+#print axioms FourierMukai.AlgebraicSpace.IsOverRat.isUnit_natCast_geometricPoint
+#print axioms FourierMukai.AlgebraicSpace.IsOverRat.isUnit_natCast
+#print axioms FourierMukai.AlgebraicSpace.nonempty_ringHom_rat
+#print axioms FourierMukai.AlgebraicSpace.IsOverRat.nonempty_hom
+#print axioms FourierMukai.AlgebraicSpace.IsOverRat.of_hom
+#print axioms FourierMukai.AlgebraicSpace.isOverRat_fieldSpace
+#print axioms FourierMukai.AlgebraicSpace.isOverRat_of_hom_fieldSpace
+-- (`FourierMukai/AlgebraicSpace/OverRat/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.IsOverRat
 -- (`FourierMukai/DirectImageLocalization/AcyclicCover.lean`):
 #print axioms FourierMukai.DirectImageLocalization.singleAt
 #print axioms FourierMukai.DirectImageLocalization.dminusCoh_singleAt
@@ -137,7 +191,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 -- (`FourierMukai/DirectImageLocalization/LocalFunctor.lean`):
 #print axioms FourierMukai.DirectImageLocalization.isClosed_singleton_pointsEquivScheme_symm
 #print axioms FourierMukai.DirectImageLocalization.isNoetherianSpace_strictHenselizationSpace
-#print axioms FourierMukai.DirectImageLocalization.isFlatHom_strictHenselizationSpaceHom
 #print axioms FourierMukai.DirectImageLocalization.isClosed_strictHenselizationClosedPoint
 #print axioms FourierMukai.DirectImageLocalization.quotientPushEtaleLocal
 #print axioms
@@ -199,3 +252,389 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms DerivedCategory.isLE_cone_truncGEπ_comp
 -- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/RingedToposUnitStructureMap.lean`):
 #print axioms AlgebraicGeometry.RingedToposHom.isIso_unitStructureMap_of_iso
+-- (`FourierMukai/ForStacks/RingTheory/Henselian/CompletionStrictHenselization.lean`):
+#print axioms IsLocalRing.IsHenselization.flat_of_flat
+#print axioms IsLocalRing.IsHenselization.bijective_residueFieldMap
+#print axioms IsLocalRing.IsHenselization.bijective_adicCompletionMap
+#print axioms IsLocalRing.IsHenselization.existsUnique_ringHom
+#print axioms IsLocalRing.IsHenselization.nonempty_algEquiv_strictHenselization
+#print axioms IsLocalRing.IsHenselization.isNoetherianRing
+#print axioms IsLocalRing.IsHenselization.nonempty_adicCompletion_ringEquiv
+#print axioms IsLocalRing.IsHenselization.isNoetherianRing_and_ringKrullDim
+#print axioms IsLocalRing.IsHenselization.exists_adicCompletion_ringEquiv_adicCompletion
+#print axioms IsLocalRing.IsHenselization.exists_adicCompletion_ringEquiv_over_adicCompletion
+#print axioms IsLocalRing.IsHenselization.isNoetherianRing_and_isAdicComplete_adicCompletion
+#print axioms IsLocalRing.IsHenselization.exists_iUnion_finiteEtale_of_henselianLocalRing
+-- (`FourierMukai/AlgebraicSpace/Affine/DerivedEquivalence.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.preservesFiniteLimits_associated
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedSections
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedAssociatedAdjunction
+#print axioms FourierMukai.AlgebraicSpace.Affine.isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit
+#print axioms FourierMukai.AlgebraicSpace.Affine.nonempty_derivedAssociated_iso
+#print axioms FourierMukai.AlgebraicSpace.Affine.nonempty_tensor_comp_derivedAssociated_iso
+#print axioms FourierMukai.AlgebraicSpace.Affine.nonempty_cohomology_addEquiv_homology
+#print axioms FourierMukai.AlgebraicSpace.Affine.nonempty_homology_iso
+#print axioms FourierMukai.AlgebraicSpace.Affine.subsingleton_cohomology_of_pos
+#print axioms FourierMukai.AlgebraicSpace.Affine.coh_associated_iff
+#print axioms FourierMukai.AlgebraicSpace.Affine.isEquivalenceOn_boundedCoh_and_dminusCoh
+-- (`FourierMukai/AlgebraicSpace/Affine/DerivedGlobalSections.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.coyonedaUnitSectionsIso
+#print axioms FourierMukai.AlgebraicSpace.Affine.globalSections
+#print axioms FourierMukai.AlgebraicSpace.Affine.additive_globalSections
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedGlobalSections
+#print axioms FourierMukai.AlgebraicSpace.Affine.pushCompDerivedSectionsIso
+#print axioms FourierMukai.AlgebraicSpace.Affine.nonempty_push_iso_and_cohomology_iso
+-- (`FourierMukai/AlgebraicSpace/Affine/DerivedRestrictScalars.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedExtendScalars
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedRestrictScalars
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedExtendRestrictScalarsAdj
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedAssociatedPullIso
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedAssociatedPushMap
+#print axioms FourierMukai.AlgebraicSpace.Affine.isIso_derivedAssociatedPushMap
+#print axioms
+  FourierMukai.AlgebraicSpace.Affine.nonempty_derivedAssociated_comp_pull_iso_and_comp_push_iso
+#print axioms FourierMukai.AlgebraicSpace.Affine.isIso_derivedAssociatedPushMap_and_unit_and_counit
+-- (`FourierMukai/AlgebraicSpace/ClosedPointLocalRing.lean`):
+#print axioms FourierMukai.AlgebraicSpace.pointsToScheme_eq_closedPoint_of_isClosedPt
+-- (`FourierMukai/AlgebraicSpace/Conservative/Flat.lean`):
+#print axioms FourierMukai.AlgebraicSpace.pullIsoMapDerivedCategory
+-- (`FourierMukai/AlgebraicSpace/EtaleLocality.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isZero_homology_of_forall_isZero_homology_pull
+#print axioms FourierMukai.AlgebraicSpace.isZero_of_forall_isZero_pull
+#print axioms FourierMukai.AlgebraicSpace.isIso_of_forall_isIso_pull_map
+#print axioms FourierMukai.AlgebraicSpace.dqc_iff_and_isLE_iff_and_isGE_iff_forall_pull
+#print axioms FourierMukai.AlgebraicSpace.forall_coh_homology_iff_forall_pull
+#print axioms FourierMukai.AlgebraicSpace.supp_subset_iff_forall_supp_pull_subset
+#print axioms FourierMukai.AlgebraicSpace.nonempty_push_comp_pull_iso_of_isEtale
+#print axioms FourierMukai.AlgebraicSpace.nonempty_pull_comp_pull_iso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_uncurry_tensor_comp_pull_iso
+#print axioms FourierMukai.AlgebraicSpace.exists_isAffine_isEtale_isSurjective
+#print axioms FourierMukai.AlgebraicSpace.isNoetherianRing_of_isEtale
+#print axioms FourierMukai.AlgebraicSpace.isNoetherianSpace_of_isEtale_of_isQuasiCompactSpace
+-- (`FourierMukai/AlgebraicSpace/FlatPullback.lean`):
+#print axioms FourierMukai.AlgebraicSpace.preservesFiniteColimits_modulePullback
+#print axioms FourierMukai.AlgebraicSpace.shortExact_map_modulePullback
+#print axioms FourierMukai.AlgebraicSpace.nonempty_singleFunctor_comp_pull_iso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_pull_comp_homologyFunctor_iso
+#print axioms FourierMukai.AlgebraicSpace.isLE_and_isGE_pull_of_isFlatHom
+#print axioms FourierMukai.AlgebraicSpace.isCoherent_modulePullback_of_isLocallyNoetherian
+#print axioms FourierMukai.AlgebraicSpace.dminusCoh_pull_of_isFlatHom
+#print axioms FourierMukai.AlgebraicSpace.boundedCoh_and_supp_pull_of_isFlatHom
+-- (`FourierMukai/AlgebraicSpace/RegularBaseChange.lean`):
+#print axioms AlgebraicGeometry.isRegularLocalRing_stalk_of_isPullback_spec
+#print axioms FourierMukai.AlgebraicSpace.isRegularSpace_and_isNoetherianSpace_of_isPullback
+-- (`FourierMukai/AlgebraicSpace/RegularLocusFlat.lean`):
+#print axioms FourierMukai.AlgebraicSpace.exists_isEtale_presentation_of_isPullback
+-- (`FourierMukai/AlgebraicSpace/ZariskiSite/Equivalence.lean`):
+#print axioms FourierMukai.AlgebraicSpace.schemeRestriction
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociatedAdjunction
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociatedStructureIso
+#print axioms FourierMukai.AlgebraicSpace.isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit
+#print axioms FourierMukai.AlgebraicSpace.nonempty_schemeAssociated_comp_homologyFunctor_iso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_uncurry_tensor_comp_schemeAssociated_iso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_truncation_comp_schemeAssociated_iso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_cohomology_schemeAssociated_linearEquiv
+-- (`FourierMukai/AlgebraicSpace/ZariskiSite/Modules.lean`):
+#print axioms FourierMukai.AlgebraicSpace.schemeRestrictionModule
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociatedModuleAdjunction
+#print axioms FourierMukai.AlgebraicSpace.isEquivalenceOn_qcoh_schemeAssociatedModule
+#print axioms FourierMukai.AlgebraicSpace.isEquivalenceOn_qcoh_and_isIso_unit_and_isIso_counit
+#print axioms FourierMukai.AlgebraicSpace.etaleSiteObject
+#print axioms FourierMukai.AlgebraicSpace.etaleSiteHom
+#print axioms FourierMukai.AlgebraicSpace.schemeOverHom
+#print axioms FourierMukai.AlgebraicSpace.pullbackSectionsRestriction
+#print axioms FourierMukai.AlgebraicSpace.exists_schemeAssociatedModule_sections_iso
+#print axioms FourierMukai.AlgebraicSpace.isCoherent_iff_coh_schemeAssociatedModule
+#print axioms FourierMukai.AlgebraicSpace.isEquivalenceOn_dminusCoh_and_boundedCoh
+-- (`FourierMukai/AlgebraicSpace/ZariskiSite/Morphisms.lean`):
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociatedPullIso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_schemeAssociated_comp_pull_iso
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociatedPushMap
+#print axioms FourierMukai.AlgebraicSpace.isIso_schemeAssociatedPushMap_app
+#print axioms FourierMukai.AlgebraicSpace.isIso_schemeAssociatedPushMap_app_and_unit
+#print axioms FourierMukai.AlgebraicSpace.isIso_unit_app_iff_isIso_unit_app_schemeAssociated
+#print axioms FourierMukai.AlgebraicSpace.schemePullStructureIso
+#print axioms FourierMukai.AlgebraicSpace.schemeStructureUnit
+#print axioms FourierMukai.AlgebraicSpace.isIso_schemeStructureUnit_iff
+#print axioms FourierMukai.AlgebraicSpace.isZero_schemeAssociated_obj_iff
+#print axioms FourierMukai.AlgebraicSpace.isZero_derivedPullback_iff_supp_subset
+-- (`FourierMukai/DirectImageLocalization/ZariskiSite.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_schemeDerivedPullback
+#print axioms FourierMukai.DirectImageLocalization.schemePush
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftSchemePush
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_schemePush
+#print axioms FourierMukai.DirectImageLocalization.SchemeDbCohSupported
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_schemeDbCohSupported
+#print axioms FourierMukai.DirectImageLocalization.isClosedUnderIsomorphisms_schemeDbCohSupported
+#print axioms FourierMukai.DirectImageLocalization.closedPts
+#print axioms FourierMukai.DirectImageLocalization.isClosed_closedPts
+#print axioms FourierMukai.DirectImageLocalization.closedPts_preimage
+#print axioms FourierMukai.DirectImageLocalization.isEquivalenceOn_schemeDbCohSupported
+#print axioms FourierMukai.DirectImageLocalization.schemeDbCohSupported_derivedPushforward
+#print axioms FourierMukai.DirectImageLocalization.schemeSupportedPush
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftSchemeSupportedPush
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_schemeSupportedPush
+#print axioms FourierMukai.DirectImageLocalization.schemeSupportedKernel
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_schemeSupportedKernel
+#print axioms FourierMukai.DirectImageLocalization.schemeQuotientPush
+#print axioms FourierMukai.DirectImageLocalization.schemeQuotientPushIso
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftSchemeQuotientPush
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_schemeQuotientPush
+#print axioms FourierMukai.DirectImageLocalization.schemeQuotientPush_iff_quotientPush
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/BoundedCoherent.lean`):
+#print axioms AlgebraicGeometry.derivedCategoryB_isCoherent_le_isQuasicoherent
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/EtaleCoveringFamily.lean`):
+#print axioms AlgebraicGeometry.Space.coversTop_affineCharts_of_forall_mem_range
+#print axioms AlgebraicGeometry.Space.isZero_of_forall_isZero_etaleModulePullback_of_forall_mem_range
+#print axioms AlgebraicGeometry.Space.isQuasicoherentOnSite_of_forall_etaleModulePullback
+#print axioms AlgebraicGeometry.Space.isCoherent_of_forall_isCoherent_etaleModulePullback
+-- (`FourierMukai/ForStacks/CategoryTheory/Sites/Cohomology/DerivedPushforward/LerayCorepresented.lean`):
+#print axioms AlgebraicGeometry.RingedToposHom.quasiIso_map_of_corepresented
+#print axioms AlgebraicGeometry.RingedToposHom.computesSecond_of_corepresented
+-- (`FourierMukai/ForStacks/RingTheory/RegularLocalRing/SeparableBaseChange.lean`):
+#print axioms IsLocalRing.map_maximalIdeal_eq_of_isLocalization_tensorProduct
+#print axioms IsRegularLocalRing.of_isLocalization_tensorProduct
+-- (`FourierMukai/AlgebraicSpace/Affine/ScalarMultiplication.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedExtendScalars_map_smul_id
+#print axioms FourierMukai.AlgebraicSpace.Affine.exists_pow_smul_id_eq_zero
+-- (`FourierMukai/DirectImageLocalization/Koszul/Annihilation.lean`):
+#print axioms FourierMukai.AlgebraicSpace.eq_zero_of_pull_map_eq_zero_of_single
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans_pow_app_eq_zero_of_le
+#print axioms FourierMukai.DirectImageLocalization.exists_mulNatTrans_pow_app_single_eq_zero
+#print axioms FourierMukai.DirectImageLocalization.exists_forall_mulNatTrans_pow_app_eq_zero
+-- (`FourierMukai/DirectImageLocalization/Koszul/Defs.lean`):
+#print axioms FourierMukai.DirectImageLocalization.pullAffine
+#print axioms FourierMukai.DirectImageLocalization.pullAffineUnitIso
+#print axioms FourierMukai.DirectImageLocalization.tensorPullAffineUnitIso
+#print axioms FourierMukai.DirectImageLocalization.koszulι
+#print axioms FourierMukai.DirectImageLocalization.koszulπ
+-- (`FourierMukai/DirectImageLocalization/Koszul/Projection.lean`):
+#print axioms FourierMukai.IntegralTransform.projectionFormulaMapSnd_eq_homEquiv
+#print axioms FourierMukai.IntegralTransform.smallEtaleDerivedTensorStructureIso_hom_comp
+#print axioms FourierMukai.IntegralTransform.pullTensorIso_comp_tensorLeftUnitor
+#print axioms FourierMukai.IntegralTransform.projectionFormulaMapSnd_structureObj_comp
+#print axioms FourierMukai.DirectImageLocalization.pullAffineCompIso
+#print axioms FourierMukai.DirectImageLocalization.pullAffineCompIso_hom_app_comp
+#print axioms FourierMukai.DirectImageLocalization.pullAffineProjection
+#print axioms FourierMukai.DirectImageLocalization.pullAffineProjection_naturality_left
+#print axioms FourierMukai.DirectImageLocalization.pullAffineProjection_naturality_right
+#print axioms FourierMukai.DirectImageLocalization.pullAffineProjection_unit_comp
+#print axioms FourierMukai.DirectImageLocalization.pullAffineProjectionNatTrans
+#print axioms FourierMukai.DirectImageLocalization.isIso_pullAffineProjectionNatTrans
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_push_koszul
+-- (`FourierMukai/DirectImageLocalization/Koszul/ScalarMultiplication.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_tensor_map_pullAffine_smul_id
+#print axioms FourierMukai.DirectImageLocalization.tensor_map_pullAffine_smul_id_eq_zero_and_isIso
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_pull_tensor_pullAffine
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans_mul
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans_one
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans_pow
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans_app_eq_zero_iff
+#print axioms FourierMukai.DirectImageLocalization.isIso_mulNatTrans_app_iff
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans_app_derivedAssociated
+#print axioms FourierMukai.DirectImageLocalization.pull_map_mulNatTrans_app_eq_zero_iff
+-- (`FourierMukai/DirectImageLocalization/Koszul/Splitting.lean`):
+#print axioms FourierMukai.DirectImageLocalization.pullAffineTensor
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftPullAffineTensor
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_pullAffineTensor
+#print axioms FourierMukai.DirectImageLocalization.isIso_mulNatTrans_app_of_forall_notMem
+#print axioms FourierMukai.DirectImageLocalization.dbCohSupported_koszul
+#print axioms
+  FourierMukai.DirectImageLocalization.isSplitMono_koszulι_app_and_isSplitEpi_koszulπ_app
+#print axioms
+  FourierMukai.DirectImageLocalization.exists_forall_isSplitMono_koszulι_and_isSplitEpi_koszulπ
+#print axioms FourierMukai.DirectImageLocalization.exists_eq_comp_koszulπ_and_exists_eq_koszulι_comp
+#print axioms FourierMukai.DirectImageLocalization.exists_forall_splittings_and_factorizations
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/NilpotentOnCohomology.lean`):
+#print axioms DerivedCategory.pow_app_eq_zero_of_app_homology_eq_zero
+-- (`FourierMukai/ForStacks/RingTheory/Koszul/Tensor/Basic.lean`):
+#print axioms DerivedCategory.Koszul.obj_nil
+#print axioms DerivedCategory.Koszul.obj_cons
+#print axioms DerivedCategory.Koszul.dualObj_nil
+#print axioms DerivedCategory.Koszul.dualObj_cons
+#print axioms DerivedCategory.Koszul.ι_nil
+#print axioms DerivedCategory.Koszul.π_nil
+#print axioms DerivedCategory.Koszul.ι_cons
+#print axioms DerivedCategory.Koszul.π_cons
+#print axioms DerivedCategory.Koszul.coneTriangle_distinguished
+#print axioms DerivedCategory.Koszul.coneπ_eq
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneι
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneπ
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneι_whiskerRight
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneπ_whiskerRight
+#print axioms DerivedCategory.Koszul.exists_obj_iso_and_dualObj_iso
+#print axioms DerivedCategory.Koszul.isSplitMono_map_ι_and_isSplitEpi_map_π
+#print axioms DerivedCategory.Koszul.isZero_map_obj_and_isZero_map_dualObj
+#print axioms DerivedCategory.Koszul.prop_map_obj_and_prop_map_dualObj
+-- (`FourierMukai/ForStacks/RingTheory/Koszul/Tensor/Defs.lean`):
+#print axioms DerivedCategory.Koszul.coneTriangle
+#print axioms DerivedCategory.Koszul.cone
+#print axioms DerivedCategory.Koszul.coneι
+#print axioms DerivedCategory.Koszul.coneπ
+#print axioms DerivedCategory.Koszul.obj
+#print axioms DerivedCategory.Koszul.dualObj
+#print axioms DerivedCategory.Koszul.ι
+#print axioms DerivedCategory.Koszul.π
+-- (`FourierMukai/AlgebraicSpace/ClosedImmersionPushforward.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isClosedEmbedding_ptsMap_of_isClosedImmersion
+#print axioms FourierMukai.AlgebraicSpace.nonempty_push_single_iso_of_isClosedImmersion
+#print axioms FourierMukai.AlgebraicSpace.shortExact_modulePushforward_of_isClosedImmersion
+#print axioms FourierMukai.AlgebraicSpace.dbCohSupported_push_single_of_isClosedImmersion
+-- (`FourierMukai/AlgebraicSpace/Coherent/OpenExtension.lean`):
+#print axioms FourierMukai.AlgebraicSpace.exists_isCoherent_subobject_etaleModulePullback_iso
+#print axioms FourierMukai.AlgebraicSpace.exists_isCoherent_nonempty_etaleModulePullback_iso
+#print axioms FourierMukai.AlgebraicSpace.supportedModules_kernel_and_cokernel_of_isIso
+#print axioms FourierMukai.AlgebraicSpace.exists_isCoherent_hom_hom_of_etaleModulePullback_iso
+-- (`FourierMukai/AlgebraicSpace/EulerCharacteristic/ClosedPoint.lean`):
+#print axioms FourierMukai.AlgebraicSpace.nonempty_fieldCohomology_modulePushforward_iso
+#print axioms FourierMukai.AlgebraicSpace.isZero_fieldCohomology_fieldSpace
+#print axioms FourierMukai.AlgebraicSpace.nonempty_fieldCohomology_fieldSpace_zero
+#print axioms FourierMukai.AlgebraicSpace.finite_of_isClosedImmersion_fieldSpace
+#print axioms FourierMukai.AlgebraicSpace.isZero_fieldCohomology_structureSheafPushforward
+#print axioms FourierMukai.AlgebraicSpace.nonempty_fieldCohomology_structureSheafPushforward_zero
+#print axioms FourierMukai.AlgebraicSpace.eulerChar_structureSheafPushforward
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_eq_zero_of_isEmpty
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_dvd_finrank
+#print axioms FourierMukai.AlgebraicSpace.exists_isClosedPt_of_isProperHom
+#print axioms FourierMukai.AlgebraicSpace.isClosedImmersion_and_finite_of_isClosedPt
+#print axioms FourierMukai.AlgebraicSpace.one_le_eulerIndex
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_eq_one_of_section
+-- (`FourierMukai/AlgebraicSpace/EulerCharacteristic/Basic.lean`):
+#print axioms FourierMukai.AlgebraicSpace.eulerChar_eq_finsum
+#print axioms FourierMukai.AlgebraicSpace.eulerChar_congr
+#print axioms FourierMukai.AlgebraicSpace.eulerChar_mem_eulerSubgroup
+#print axioms FourierMukai.AlgebraicSpace.eulerSubgroup_eq_zmultiples
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_eq_iff
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_eq_zero_iff
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_dvd_eulerChar
+-- (`FourierMukai/AlgebraicSpace/EulerCharacteristic/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.fieldCohomology
+#print axioms FourierMukai.AlgebraicSpace.eulerChar
+#print axioms FourierMukai.AlgebraicSpace.eulerSubgroup
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex
+-- (`FourierMukai/AlgebraicSpace/EulerCharacteristic/Finiteness.lean`):
+#print axioms FourierMukai.AlgebraicSpace.finite_fieldCohomology
+#print axioms FourierMukai.AlgebraicSpace.exists_forall_isZero_fieldCohomology
+#print axioms FourierMukai.AlgebraicSpace.exists_eulerChar_eq_sum
+-- (`FourierMukai/AlgebraicSpace/FieldSpaceRingHom.lean`):
+#print axioms FourierMukai.AlgebraicSpace.fieldSpaceRingHom
+#print axioms FourierMukai.AlgebraicSpace.specMap_fieldSpaceRingHom
+#print axioms FourierMukai.AlgebraicSpace.fieldSpaceRingHom_id
+#print axioms FourierMukai.AlgebraicSpace.nonempty_globalSections_fieldSpace_linearEquiv
+-- (`FourierMukai/AlgebraicSpace/GenericPointChart.lean`):
+#print axioms FourierMukai.AlgebraicSpace.exists_isAffine_isOpenImmersion_mem_range
+#print axioms FourierMukai.AlgebraicSpace.chartPoint_pointsMap_symm
+#print axioms FourierMukai.AlgebraicSpace.isIntegral_of_isOpenImmersion_of_mem_range
+#print axioms FourierMukai.AlgebraicSpace.isNoetherianRing_and_isDomain_of_isOpenImmersion
+#print axioms FourierMukai.AlgebraicSpace.chartPoint_genericPoint
+#print axioms FourierMukai.AlgebraicSpace.exists_iso_specStalk_genericPoint
+#print axioms FourierMukai.AlgebraicSpace.exists_isFractionRing_of_isOpenImmersion
+#print axioms FourierMukai.AlgebraicSpace.isFlatHom_of_isGenericPoint
+-- (`FourierMukai/AlgebraicSpace/IdealSupport.lean`):
+#print axioms FourierMukai.AlgebraicSpace.moduleSupportSet_ideal_eq_univ
+#print axioms FourierMukai.AlgebraicSpace.notMem_moduleSupportSet_cokernel_ideal
+-- (`FourierMukai/AlgebraicSpace/IntegralNoetherian.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isIntegralSpace_iff
+#print axioms FourierMukai.AlgebraicSpace.stacksSober_pts
+#print axioms FourierMukai.AlgebraicSpace.existsUnique_isGenericPoint
+-- (`FourierMukai/AlgebraicSpace/ZariskiSite/Modules.lean`):
+#print axioms FourierMukai.AlgebraicSpace.etaleSiteObjectFunctions
+-- (`FourierMukai/DirectImageLocalization/Koszul/ScalarMultiplication.lean`):
+#print axioms FourierMukai.DirectImageLocalization.mulNatTrans_add
+-- (`FourierMukai/DirectImageLocalization/Limits/Basic.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isPullback_baseChangeSystem_toBase
+#print axioms FourierMukai.DirectImageLocalization.isPullback_baseChangeSystem_limitToBase
+#print axioms FourierMukai.DirectImageLocalization.isPullback_baseChangeSystem_transition
+#print axioms FourierMukai.DirectImageLocalization.isPullback_baseChangeSystem_proj
+#print axioms FourierMukai.DirectImageLocalization.baseChangeSystem_transition_self
+-- (`FourierMukai/DirectImageLocalization/Limits/Defs.lean`):
+#print axioms FourierMukai.DirectImageLocalization.baseChangeSystem
+#print axioms FourierMukai.DirectImageLocalization.baseChangeSystemSnd
+#print axioms FourierMukai.DirectImageLocalization.baseChangeSystemLimitSnd
+-- (`FourierMukai/DirectImageLocalization/Limits/Hom.lean`):
+#print axioms FourierMukai.DirectImageLocalization.factorHom_map
+#print axioms FourierMukai.DirectImageLocalization.factorHom_smul
+#print axioms FourierMukai.DirectImageLocalization.representedAffineCommRingCatHom_id_apply
+#print axioms FourierMukai.DirectImageLocalization.representedAffineCommRingCatHom_comp_apply
+#print axioms FourierMukai.DirectImageLocalization.isColim_of_isPullback
+#print axioms FourierMukai.DirectImageLocalization.isNoetherianSpace_of_isPullback_of_isFiniteType
+#print axioms FourierMukai.DirectImageLocalization.isColim_above_baseChangeSystem
+-- (`FourierMukai/DirectImageLocalization/Limits/Module.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_modulePullback_baseChangeSystem_proj
+-- (`FourierMukai/DirectImageLocalization/Limits/Object.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_pull_baseChangeSystem_proj
+-- (`FourierMukai/DirectImageLocalization/Linear/Basic.lean`):
+#print axioms FourierMukai.DirectImageLocalization.linear_smul_eq
+#print axioms FourierMukai.DirectImageLocalization.tensor_map_pullAffine_smul_id_comp
+#print axioms FourierMukai.DirectImageLocalization.pull_map_mulNatTrans_app_of_iso
+#print axioms FourierMukai.DirectImageLocalization.pull_map_mulNatTrans_app
+-- (`FourierMukai/DirectImageLocalization/Linear/Defs.lean`):
+#print axioms FourierMukai.DirectImageLocalization.mulRingHom
+#print axioms FourierMukai.DirectImageLocalization.linear
+-- (`FourierMukai/DirectImageLocalization/Linear/HomBaseChange.lean`):
+#print axioms FourierMukai.DirectImageLocalization.pull_map_mulNatTrans_app_of_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.exists_linearEquiv_tensor_hom_pull
+-- (`FourierMukai/DirectImageLocalization/Linear/Localization.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_isLocalizedModule_pull
+#print axioms FourierMukai.DirectImageLocalization.exists_smul_eq_pull_map
+#print axioms FourierMukai.DirectImageLocalization.exists_smul_eq_zero_of_pull_map_eq_zero
+#print axioms FourierMukai.DirectImageLocalization.isOpenImmersion_and_range_of_isLocalizationAway
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/BoundedInduction.lean`):
+#print axioms DerivedCategory.prop_of_prop_homology
+-- (`FourierMukai/ForStacks/Algebra/StagesColimitAbove.lean`):
+#print axioms Stacks.isDirectedOrder_above
+#print axioms Stacks.IsStagesColimit.above
+-- (`FourierMukai/ForStacks/Algebra/StagesColimitTensor.lean`):
+#print axioms Stacks.IsStagesColimit.exists_linearEquiv_directLimit
+#print axioms Stacks.IsStagesColimit.flat
+#print axioms Stacks.IsStagesColimit.rTensor
+#print axioms Stacks.IsStagesColimit.of_linearEquiv_tensor
+#print axioms Stacks.IsStagesColimit.flat_ringHom
+#print axioms Stacks.IsStagesColimit.of_exists_linearEquiv_tensor
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/EtaleCoveringFamily.lean`):
+#print axioms AlgebraicGeometry.Space.isIso_of_forall_isIso_etaleModulePullback_map
+-- (`FourierMukai/ForStacks/CategoryTheory/Adjunction/HomBaseChange.lean`):
+#print axioms Stacks.CategoryTheory.BaseChange.exists_linearEquiv_tensor_hom
+-- (`FourierMukai/ForStacks/CategoryTheory/PullbackData/FactorHom.lean`):
+#print axioms CategoryTheory.PullbackData.factorHom_pull_map
+#print axioms CategoryTheory.PullbackData.factorHom_app_comp
+-- (`FourierMukai/ForStacks/CategoryTheory/PullbackData/LimitSystem.lean`):
+#print axioms CategoryTheory.PullbackData.LimitSystem.map
+#print axioms CategoryTheory.PullbackData.LimitSystem.above
+#print axioms CategoryTheory.PullbackData.LimitSystem.functor
+#print axioms CategoryTheory.PullbackData.LimitSystem.cone
+#print axioms CategoryTheory.PullbackData.LimitSystem.IsColim.exists_pull_map_eq
+#print axioms CategoryTheory.PullbackData.LimitSystem.baseChange
+#print axioms CategoryTheory.PullbackData.LimitSystem.baseChange_transition_self
+#print axioms CategoryTheory.PullbackData.LimitSystem.isPullback_baseChange_transition
+#print axioms CategoryTheory.PullbackData.LimitSystem.isPullback_baseChange_proj
+-- (`FourierMukai/ForStacks/CategoryTheory/PullbackData/LimitTriangle.lean`):
+#print axioms CategoryTheory.PullbackData.LimitSystem.IsColim.exists_distTriang
+-- (`FourierMukai/ForStacks/Homology/Tor/HomUnitBaseChange.lean`):
+#print axioms CochainComplex.DerivedExtensionScalars.exists_linearEquiv_tensor_hom_unit
+-- (`FourierMukai/ForStacks/RingTheory/AdicCompletion/ResidueField.lean`):
+#print axioms AdicCompletion.isSeparable_residueField
+#print axioms AdicCompletion.isNoetherianRing_and_flat_and_map_maximalIdeal_eq
+-- (`FourierMukai/ForStacks/RingTheory/Koszul/Tensor/Complex.lean`):
+#print axioms DerivedCategory.Koszul.nonempty_derivedKoszul_iso_obj
+-- (`FourierMukai/AlgebraicSpace/QuasiExcellent.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isQuasiExcellentSpace_iff_forall_etale
+#print axioms FourierMukai.AlgebraicSpace.isQuasiExcellentSpace_yonedaSpace_iff
+#print axioms
+  FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace.hasEtaleLocalProperty_isLocallyNoetherian
+#print axioms FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace.isNoetherianSpace
+#print axioms FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace.of_isEtale
+#print axioms FourierMukai.AlgebraicSpace.isQuasiExcellentSpace_iff_forall_isAffine
+#print axioms FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace.isQuasiExcellentScheme_and_stalk
+-- (`FourierMukai/AlgebraicSpace/Affine/PowerTorsion.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.supp_subset_zeroLocusPoints_iff
+#print axioms FourierMukai.AlgebraicSpace.Affine.supp_subset_zeroLocusPoints_maximalIdeal_iff
+-- (`FourierMukai/AlgebraicSpace/Affine/ZeroLocus.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.isoSpec_hom_schemePointsHomeomorph_ptsMap
+#print axioms FourierMukai.AlgebraicSpace.Affine.preimage_zeroLocusPoints
+#print axioms FourierMukai.AlgebraicSpace.Affine.range_ptsMap_schemeSpaceMap_of_isLocalizationAway
+#print axioms FourierMukai.AlgebraicSpace.Affine.isUnit_of_zeroLocusPoints_eq_empty
+#print axioms FourierMukai.AlgebraicSpace.Affine.mem_zeroLocusPoints_span_iff
+#print axioms FourierMukai.AlgebraicSpace.Affine.zeroLocusPoints_span_pow
+#print axioms FourierMukai.AlgebraicSpace.Affine.isClosed_zeroLocusPoints

@@ -1100,3 +1100,29 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms CategoryTheory.Functor.isThick_fullTo
 #print axioms CategoryTheory.Functor.faithful_of_full_of_reflectsIsomorphisms
 #print axioms CategoryTheory.Functor.faithful_and_isTriangulated_essImage
+-- (`FourierMukai/CategoricalPreliminaries/Mates/Components.lean`):
+#print axioms FourierMukai.CategoricalPreliminaries.mate_app_eq_homEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.existsUnique_app_eq_homEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.map_mate_app_comp_counit
+#print axioms FourierMukai.CategoricalPreliminaries.map_unit_comp_mate_app
+#print axioms FourierMukai.CategoricalPreliminaries.isIso_mate_of_isEquivalence
+-- (`FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/RetractDense.lean`):
+#print axioms CategoryTheory.Retract.exists_biprod_iso
+#print axioms CategoryTheory.ObjectProperty.IsRetractDense
+#print axioms CategoryTheory.ObjectProperty.isRetractDense_iff
+#print axioms CategoryTheory.ObjectProperty.isRetractDense_iff_exists_biprod_iso
+#print axioms CategoryTheory.Functor.HasRetractDenseImage
+#print axioms CategoryTheory.Functor.hasRetractDenseImage_iff
+#print axioms CategoryTheory.Functor.HasRetractDenseImage.of_essSurj
+#print axioms CategoryTheory.Functor.full_and_faithful_and_essSurj_and_hasRetractDenseImage_iff
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/RestrictScalarsLinear.lean`):
+#print axioms ModuleCat.mapDerivedCategory_restrictScalars_map_smul_id
+#print axioms ModuleCat.map_smul_id_of_adjunction_restrictScalars
+-- (`FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/MappingConeInvRotate.lean`):
+#print axioms CochainComplex.mappingCone.triangle_invRotate_mor₁_f
+#print axioms DerivedCategory.mapTriangle_invRotate_mor₁
+-- (`FourierMukai/ForMathlib/CategoryTheory/Triangulated/VerdierQuotientRoof.lean`):
+#print axioms CategoryTheory.ObjectProperty.rightFraction_map_eq_iff
+#print axioms CategoryTheory.ObjectProperty.exists_rightFraction_map_eq
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/AffineLimit.lean`):
+#print axioms AlgebraicGeometry.Scheme.nonempty_isLimit_of_isColimit_Γ

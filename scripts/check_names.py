@@ -27,6 +27,9 @@ only in those the library imports: the build shows such a clash only when one fi
 both declarations.  It does not see names that an attribute (`to_additive`, `reassoc`, `simps`, ...)
 or a structure makes.
 
+A folder that a sparse checkout leaves out, as CI does with AxiomMath's, is not compared; the last
+line says so.
+
 Exit status: 0 every name is declared, or no name clashes; 1 some are not, or some do, or there is
 no Lean file to read; 2 usage error.
 """
@@ -302,6 +305,13 @@ end FourierMukai
 SELF_TEST_LIBRARY_RESULT = [(8, "FourierMukai.C.late")]
 
 
+def is_left_out(folder):
+    """Whether git tracks files in `folder` and this sparse checkout leaves all out."""
+    lines = subprocess.run(["git", "ls-files", "-t", "--", folder],
+                           capture_output=True, text=True, check=True).stdout.splitlines()
+    return bool(lines) and all(line.startswith("S ") for line in lines)
+
+
 def main(argv):
     if argv[1:] == ["--self-test"]:
         names = {"late": {"FourierMukai.C.late"}, "ext'": {"FourierMukai.A.S.ext'"},
@@ -331,15 +341,17 @@ def main(argv):
     if clash:
         libraries = {top: [os.path.join(folder, name) for folder, _, files in os.walk(top)
                            for name in files if name.endswith(".lean")] for top in LIBRARIES}
-        empty = [top for top in LIBRARIES if not libraries[top]]
+        left_out = [top for top in LIBRARIES if not libraries[top] and is_left_out(top)]
+        empty = [top for top in LIBRARIES if not libraries[top] and top not in left_out]
         if empty:
             print("check_names: no Lean file in " + " ".join(empty))
             return 1
         found = clashes(texts, sorted(sum(libraries.values(), [])))
         for path, number, name, other, line in found:
             print(f"{path}:{number}: {name} is declared in {other}:{line} too")
+        note = f"; not compared, left out of this checkout: {' '.join(left_out)}" if left_out else ""
         print(f"check_names: {len(found)} name(s) of Mathlib or AxiomMath declared again, "
-              f"{sum(map(len, libraries.values()))} files of the two")
+              f"{sum(map(len, libraries.values()))} files read{note}")
         return 1 if found else 0
     result = undeclared(texts, argv[1:])
     for path, number, name, elsewhere in result:

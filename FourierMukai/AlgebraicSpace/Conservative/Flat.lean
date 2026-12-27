@@ -139,33 +139,41 @@ instance additive_modulePullback (f : X ⟶ Y) : (modulePullback B S hS f).Addit
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   Functor.additive_of_preservesBinaryBiproducts _
 
-/-- **`Hⁱ(Lf^*M) ≅ f^*Hⁱ(M)` for flat `f`** (AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`,
-`Spaces/Perfect/DerivedFibreBettiFieldSpaceInputs.lean`; here from
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`).  For flat `f`, `Lf^*`
-is the functor that the exact functor `f^*` induces on derived categories (AxiomMath's argument for
-`smallEtaleDerivedModulePullbackIsoEtale`, at a flat morphism), and that functor commutes with
-cohomology. -/
-def homologyPullIsoOfIsFlat (f : X ⟶ Y) (hf : IsFlat B S hS f.hom) (i : ℤ) (M : D B S hS Y) :
-    (DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
-        ((pull f).obj M) ≅
-      (modulePullback B S hS f).obj
-        ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj M) :=
+/-- For a flat morphism `f`, the functor `Lf^*` is the one that the exact functor `f^*` induces on
+the derived categories (AxiomMath's argument for `smallEtaleDerivedModulePullbackIsoEtale`, at a
+flat morphism).  The exactness of `f^*` is
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`. -/
+def pullIsoMapDerivedCategory (f : X ⟶ Y) [PreservesFiniteLimits (modulePullback B S hS f)]
+    [PreservesFiniteColimits (modulePullback B S hS f)] :
+    pull f ≅ (modulePullback B S hS f).mapDerivedCategory :=
   let F := Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f).toModulesHom
   let G : type_of% F := modulePullback B S hS f
   haveI : G.Additive := additive_modulePullback f
-  haveI : PreservesFiniteLimits G :=
-    AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS f hf
-  haveI : G.IsLeftAdjoint := (modulePullbackAdjunction B S hS f).isLeftAdjoint
-  haveI : PreservesFiniteColimits G := inferInstance
-  let e : pull f ≅ G.mapDerivedCategory :=
-    Stacks.Homology.leftDerivedIsoMapDerivedCategoryOfIso F G
-      (smallEtaleDerivedModulePullback B S hS f)
-      (smallEtaleDerivedModulePullbackComparison B S hS f)
-      (pullbackModulesIsoModulePullback B S hS f)
-  (DerivedCategory.homologyFunctor _ i).mapIso (e.app M) ≪≫
-    (G.mapDerivedCategoryHomologyIso i).app M
+  haveI : PreservesFiniteLimits G := ‹PreservesFiniteLimits (modulePullback B S hS f)›
+  haveI : PreservesFiniteColimits G := ‹PreservesFiniteColimits (modulePullback B S hS f)›
+  Stacks.Homology.leftDerivedIsoMapDerivedCategoryOfIso F G
+    (smallEtaleDerivedModulePullback B S hS f)
+    (smallEtaleDerivedModulePullbackComparison B S hS f)
+    (pullbackModulesIsoModulePullback B S hS f)
+
+/-- **`Hⁱ(Lf^*M) ≅ f^*Hⁱ(M)` for flat `f`** (AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`,
+`Spaces/Perfect/DerivedFibreBettiFieldSpaceInputs.lean`): `Lf^*` is the functor that the exact
+functor `f^*` induces on derived categories (`pullIsoMapDerivedCategory`), and that functor commutes
+with cohomology. -/
+def homologyPullIsoOfIsFlat (f : X ⟶ Y) (hf : IsFlat B S hS f.hom) (i : ℤ) (M : D B S hS Y) :
+    (DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
+        ((pull f).obj M) ≅
+      (modulePullback B S hS f).obj
+        ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj M) :=
+  haveI : PreservesFiniteLimits (modulePullback B S hS f) :=
+    preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS f hf
+  haveI : (modulePullback B S hS f).IsLeftAdjoint :=
+    (modulePullbackAdjunction B S hS f).isLeftAdjoint
+  haveI : PreservesFiniteColimits (modulePullback B S hS f) := inferInstance
+  (DerivedCategory.homologyFunctor _ i).mapIso ((pullIsoMapDerivedCategory f).app M) ≪≫
+    ((modulePullback B S hS f).mapDerivedCategoryHomologyIso i).app M
 
 end FlatHomology
 

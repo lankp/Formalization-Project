@@ -46,6 +46,7 @@ Until the move, each subject is a folder of [`FourierMukai/`](FourierMukai/); it
 | `RelativelyPerfect/` | 6 | relatively perfect complexes | GL26 §4, §5; Lan26g §5 |
 | `RelativelyQuasiPerfect/` | 6 | relatively quasi-perfect complexes, $f^!$ and its base change | GL26 §5 |
 | `BaseChange/` | 5, 6 | properness and base change, bounded coherent preservation, base change for adjoints | GL26 §6, §9, §10 |
+| `DirectImageLocalization/` | 6 | the direct image as a localization of bounded coherent categories | Lan26m §2, §3, App. A |
 | `Mates/` | 5 | base change morphisms in geometry | GL26 §7.2 |
 | `Reflexivity/` | 6 | derived reflexivity | GL26 §8 |
 | `Equivalence/` | 6 | full faithfulness and equivalences, descent and ascent along base change | GL26 §10 |

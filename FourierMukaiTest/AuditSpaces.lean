@@ -691,16 +691,11 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms CategoryTheory.Adjunction.isTriangulated_and_isStableUnderRetracts_coneMem_unit
 #print axioms CategoryTheory.Adjunction.isTriangulated_and_isStableUnderRetracts_coneMem_counit
 
--- Quasi-excellent schemes and algebraic spaces
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/QuasiExcellentEtale.lean`,
--- `FourierMukai/AlgebraicSpace/QuasiExcellent.lean`)
+-- Quasi-excellent schemes
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/QuasiExcellentEtale.lean`)
 #print axioms IsGRing.of_faithfullyFlat_of_etale
 #print axioms AlgebraicGeometry.Scheme.IsJ2.of_etale_of_surjective
 #print axioms AlgebraicGeometry.isLocal_isQuasiExcellentScheme_etale
-#print axioms FourierMukai.AlgebraicSpace.isQuasiExcellentSpace_iff_forall_etale
-#print axioms FourierMukai.AlgebraicSpace.isQuasiExcellentSpace_yonedaSpace_iff
-#print axioms FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace.isNoetherianSpace
-#print axioms FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace.of_isEtale
 #print axioms CategoryTheory.ObjectProperty.isZero_trW_Q_obj_iff
 -- Cohen–Macaulay spaces and depths at closed points, étale locality, open immersions on points
 -- ([Lan26k, Proposition 6.15, proof])
@@ -723,5 +718,33 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms CategoryTheory.Functor.instCommShiftLiftVerdierQuotient
 #print axioms CategoryTheory.Functor.commShift_liftVerdierQuotientIso_hom
 #print axioms CategoryTheory.Functor.isTriangulated_liftVerdierQuotient
--- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientZero.lean`):
-#print axioms CategoryTheory.ObjectProperty.isZero_trW_Q_obj_iff
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/TruncationExactFunctor.lean`):
+#print axioms CategoryTheory.Functor.isZero_homologyFunctor_obj_mapDerivedCategory_obj
+#print axioms CategoryTheory.Functor.isIso_truncLE_map_mapDerivedCategory_map_truncLEι
+#print axioms CategoryTheory.Functor.isIso_truncGE_map_mapDerivedCategory_map_truncGEπ
+#print axioms CategoryTheory.Functor.mapDerivedCategoryTruncLEIso
+#print axioms CategoryTheory.Functor.mapDerivedCategoryTruncGEIso
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientEquivalence.lean`):
+#print axioms CategoryTheory.Functor.isLocalization_comp_trW
+#print axioms CategoryTheory.Functor.kernel_eq_inverseImage_kernel_of_iso
+#print axioms CategoryTheory.Functor.exists_isEquivalence_liftVerdierQuotient_iso
+-- (`FourierMukai/Mates/EquivalenceOn.lean`):
+#print axioms FourierMukai.Mates.isEquivalenceOn_of_le
+#print axioms FourierMukai.Mates.isIso_map_iff_of_isEquivalenceOn
+#print axioms FourierMukai.Mates.isZero_obj_iff_of_bijective_map
+#print axioms FourierMukai.Mates.isZero_obj_iff_of_isEquivalenceOn
+#print axioms FourierMukai.Mates.prop_iff_of_isEquivalenceOn
+#print axioms FourierMukai.Mates.isIso_mate_app_of_isEquivalenceOn
+#print axioms FourierMukai.Mates.isIso_unit_app_iff_of_isEquivalenceOn
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/RetractClosure.lean`):
+#print axioms CategoryTheory.Pretriangulated.nonempty_iso_biprod_shift_of_distTriang_zero
+#print axioms CategoryTheory.Pretriangulated.nonempty_iso_biprod_shift_of_distTriang_map
+#print axioms CategoryTheory.ObjectProperty.retractClosure_iff_exists_isoClosure_biprod
+#print axioms CategoryTheory.ObjectProperty.isLeast_retractClosure
+#print axioms CategoryTheory.ObjectProperty.isRetractDense_iff_eq_top_of_isLeast
+#print axioms CategoryTheory.ObjectProperty.prop_biprod_shift_of_prop_biprod
+#print axioms CategoryTheory.ObjectProperty.IsRetractDense.prop_biprod_shift
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/FullOfQuotient.lean`):
+#print axioms CategoryTheory.Functor.exists_map_eq_of_map_comp_eq
+#print axioms CategoryTheory.Functor.full_of_full_of_isLocalization_trW
+#print axioms CategoryTheory.Functor.full_and_faithful_of_full_of_isLocalization_trW

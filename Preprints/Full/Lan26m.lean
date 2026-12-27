@@ -5,7 +5,9 @@ Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Birational.Defs
 import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
 import FourierMukai.AlgebraicSpace.Localization.Defs
+import FourierMukai.AlgebraicSpace.OverRat.Defs
 import FourierMukai.DirectImageLocalization.Defs
 import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.FormalFunctionsGeometricStalk
@@ -13,6 +15,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
+import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
+import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
 
 /-!
 # The numbered results of [Lan26m] proved in the third tier
@@ -883,6 +887,452 @@ theorem lem_preliminaries_flat_base_change_proper_unit {f : Y ⟶ X} {g : X' ⟶
   sorry
 
 end FlatBaseChange
+
+section StrictHenselization
+
+open IsLocalRing
+
+universe v
+
+/-- **Lemma 2.17** (`lem:sh-completion`), (1), the first two assertions: let `A` be a strict
+henselization of a Noetherian local ring `R` with residue field `K`.
+
+Source statement: "The ring $R^{\textrm{sh}}$ is a Noetherian local ring with maximal ideal
+$\mathfrak{m}R^{\textrm{sh}}$ and residue field $k^s$. Moreover, $R \to R^{\textrm{sh}}$ is
+faithfully flat and $\dim R^{\textrm{sh}} = \dim R$." -/
+theorem lem_sh_completion_basic
+    {R : Type*} {A : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [CommRing A]
+    [IsLocalRing A] [Algebra R A] {K : Type*} [Field K] [Algebra (ResidueField R) K]
+    [IsSepClosure (ResidueField R) K] [IsHenselization R K A] :
+    IsNoetherianRing A ∧ (maximalIdeal R).map (algebraMap R A) = maximalIdeal A ∧
+      (∃ e : K ≃+* ResidueField A, ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
+        residue A (algebraMap R A r)) ∧
+      (algebraMap R A).FaithfullyFlat ∧ ringKrullDim A = ringKrullDim R := by
+  sorry
+
+/-- **Lemma 2.17** (`lem:sh-completion`), (1), the third assertion: let `A` be a strict
+henselization of a henselian local ring `R` with residue field `K`. For every finite extension `L`
+of the residue field of `R` in `K`, which is separable since `K` is, there is a finite étale local
+`R`-algebra `F L` with residue field `L`; for `L ⊆ L'` there is an étale homomorphism `F L ⟶ F L'`
+over `R` which induces the inclusion `L ⊆ L'` on the residue fields, functorially; and `A` is the
+union of the images of injective homomorphisms `F L ⟶ A` compatible with these. The finite
+extensions `L` are a directed set, so that `A` is the filtered colimit of the algebras `F L`. The
+ring `R` need not be Noetherian.
+
+Source statement: "If $R$ is henselian, then $R^{\textrm{sh}}$ is the filtered colimit of finite
+\'{e}tale local $R$-algebras $R(k^\prime)$ with residue field $k^\prime$ and \'{e}tale transition
+maps. This colimit is indexed by the finite separable extensions
+$k \subseteq k^\prime \subseteq k^s$." -/
+theorem lem_sh_completion_basic_colimit {R K : Type u} {A : Type v} [CommRing R]
+    [HenselianLocalRing R] [CommRing A] [IsLocalRing A] [Algebra R A] [Field K]
+    [Algebra (ResidueField R) K] [IsSepClosure (ResidueField R) K] [IsHenselization R K A] :
+    ∃ (F : ∀ L, FiniteEtaleLocalResidueLift.{u, u, u} R R K (RingEquiv.refl _) L)
+      (map : ∀ {L L'}, L ≤ L' → F L →ₐ[R] F L') (ι : ∀ L, F L →ₐ[R] A),
+      (∀ L L' (h : L ≤ L'), (map h).toRingHom.Etale) ∧
+      (∀ L L' (h : L ≤ L') a, residue _ (map h a) = FiniteEtaleLocalResidueLift.residueMap
+        (F L) (F L') (IntermediateField.inclusion h) (residue _ a)) ∧
+      (∀ L, map (le_refl L) = AlgHom.id R (F L)) ∧
+      (∀ L₁ L₂ L₃ (h₁₂ : L₁ ≤ L₂) (h₂₃ : L₂ ≤ L₃),
+        (map h₂₃).comp (map h₁₂) = map (h₁₂.trans h₂₃)) ∧
+      (∀ L L' (h : L ≤ L') a, ι L' (map h a) = ι L a) ∧
+      (∀ L, Function.Injective (ι L)) ∧ ∀ x, ∃ L a, ι L a = x := by
+  sorry
+
+/-- **Lemma 2.17** (`lem:sh-completion`), (2), the isomorphism: let `A` be a strict henselization of
+`R` and `A'` one of the completion of `R`, with respect to the same extension `K` of the residue
+field, and let identifications `e` and `e'` of `K` with their residue fields be given. The canonical
+homomorphism `ψ : A ⟶ A'`, that is, the only local homomorphism over `R` which is the identity of
+`K` on the residue fields, induces an isomorphism of the completions.
+
+Source statement: "The canonical maps induce an isomorphism
+$\widehat{R^{\textrm{sh}}} \cong \widehat{(\widehat{R})^{\textrm{sh}}}$. Here the strict
+Henselization of $\widehat{R}$ is taken with respect to the same $k \subseteq k^s$."
+
+This is [Stacks, Tag 06LJ].  AxiomMath's
+`isNoetherianRing_iff_henselizations_and_completion_properties`, with the same tag, compares the
+completion of `R^{sh}` with that of a tensor product; here the isomorphism is the one induced by the
+canonical homomorphism, by flatness and the bijection on residue fields. -/
+theorem lem_sh_completion_iso
+    {R : Type*} {A : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [CommRing A]
+    [IsLocalRing A] [Algebra R A] {K : Type*} [Field K] [Algebra (ResidueField R) K]
+    [IsSepClosure (ResidueField R) K] [IsHenselization R K A]
+    {A' : Type*} [CommRing A'] [IsLocalRing A']
+    [Algebra (AdicCompletion (maximalIdeal R) R) A']
+    [Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsHenselization (AdicCompletion (maximalIdeal R) R) K A']
+    (hK : ∀ x, algebraMap (ResidueField (AdicCompletion (maximalIdeal R) R)) K
+      (ResidueField.map (algebraMap R (AdicCompletion (maximalIdeal R) R)) x) =
+        algebraMap (ResidueField R) K x)
+    (e : K ≃+* ResidueField A) (he : ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
+      residue A (algebraMap R A r))
+    (e' : K ≃+* ResidueField A')
+    (he' : ∀ r, e' (algebraMap (ResidueField (AdicCompletion (maximalIdeal R) R)) K (residue _ r)) =
+      residue A' (algebraMap _ A' r)) :
+    ∃! ψ : A →+* A', IsLocalHom ψ ∧
+      ψ.comp (algebraMap R A) = (algebraMap _ A').comp
+        (algebraMap R (AdicCompletion (maximalIdeal R) R)) ∧
+      (∀ a, residue A' (ψ a) = e' (e.symm (residue A a))) ∧
+      ∃ E : AdicCompletion (maximalIdeal A) A ≃+* AdicCompletion (maximalIdeal A') A',
+        ∀ a, E (algebraMap A _ a) = algebraMap A' _ (ψ a) := by
+  sorry
+
+/-- **Lemma 2.17** (`lem:sh-completion`), (2), the properties of the completion of the strict
+henselization `A` of `R`.
+
+Source statement: "This ring is a complete Noetherian local ring of dimension $\dim R$ with maximal
+ideal $\mathfrak{m}\widehat{R^{\textrm{sh}}}$ and residue field $k^s$. Moreover, it is flat over
+$R$." -/
+theorem lem_sh_completion_iso_properties
+    (R : Type*) (A : Type*) [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [CommRing A]
+    [IsLocalRing A] [Algebra R A] (K : Type*) [Field K] [Algebra (ResidueField R) K]
+    [IsSepClosure (ResidueField R) K] [IsHenselization R K A] :
+    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A),
+      IsNoetherianRing (AdicCompletion (maximalIdeal A) A) ∧
+      IsAdicComplete (maximalIdeal (AdicCompletion (maximalIdeal A) A))
+        (AdicCompletion (maximalIdeal A) A) ∧
+      ringKrullDim (AdicCompletion (maximalIdeal A) A) = ringKrullDim R ∧
+      (maximalIdeal R).map ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
+        (algebraMap R A)) = maximalIdeal (AdicCompletion (maximalIdeal A) A) ∧
+      (∃ e : K ≃+* ResidueField (AdicCompletion (maximalIdeal A) A),
+        ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
+          residue _ (algebraMap A _ (algebraMap R A r))) ∧
+      ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp (algebraMap R A)).Flat := by
+  sorry
+
+end StrictHenselization
+
+section EtaleLocalRing
+
+open IsLocalRing
+
+universe v w
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (1), the first assertion: let `a : U ⟶ X`
+be an étale morphism from a scheme to an algebraic space, `u` a point of `U`, and `x` a geometric
+point of `X` over the image of `u`. For every separable closure `k` of `κ(u)`, the étale local ring
+`𝒪_{X,x}` is a strict henselization of `𝒪_{U,u}` with residue field `k`, by the canonical
+homomorphism, which sends the germ of a section of `𝒪_U` to its germ at `x`.
+
+Source statement: "There exists an isomorphism
+$\mathcal{O}_{X,\overline{x}} \cong \mathcal{O}_{U,u}^{\textrm{sh}}$. Here the strict Henselization
+is taken with respect to a separable closure $k$ of $\kappa(u)$." -/
+theorem lem_preliminaries_etale_local_ring_sh
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x,
+      letI := φ.toAlgebra
+      IsCanonicalStalkHom ha x φ ∧
+        IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+          (etaleLocalRing B S hS X.1 x) := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (1), the second assertion: in the
+situation of `exists_isHenselization_etaleLocalRing`, if `X` is Noetherian, then `𝒪_{X,x}` is a
+Noetherian local ring (`instIsLocalRingEtaleLocalRing`) of the dimension of `𝒪_{U,u}`, and its
+residue field is isomorphic to `k` over `κ(u)`.  This is Lemma 2.17 (1), that is, Stacks Tags 06LJ
+and 06LK.
+
+Source statement: "In particular, $\mathcal{O}_{X,\overline{x}}$ is a Noetherian local ring of
+dimension $\dim \mathcal{O}_{U,u}$, and its residue field is isomorphic to $k$." -/
+theorem lem_preliminaries_etale_local_ring_sh_dimension
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    (hX : IsNoetherianSpace X) :
+    IsNoetherianRing (etaleLocalRing B S hS X.1 x) ∧
+      ringKrullDim (etaleLocalRing B S hS X.1 x) =
+        ringKrullDim (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) ∧
+      ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+          etaleLocalRing B S hS X.1 x, IsCanonicalStalkHom ha x φ ∧
+        ∃ e : k ≃+* ResidueField (etaleLocalRing B S hS X.1 x),
+          ∀ r, e (algebraMap _ k (residue _ r)) = residue _ (φ r) := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (1), the third assertion: in the
+situation of `exists_isHenselization_etaleLocalRing`, the canonical homomorphism `𝒪_{U,u} ⟶ 𝒪_{X,x}`
+is local and faithfully flat, and the maximal ideal of `𝒪_{U,u}` generates that of `𝒪_{X,x}`. This
+is Lemma 2.17 (1), that is, Stacks Tag 07QM.
+
+Source statement: "Moreover, $\mathcal{O}_{U,u} \to \mathcal{O}_{X,\overline{x}}$ is a faithfully
+flat local homomorphism which maps the maximal ideal to a set of generators of the maximal
+ideal." -/
+theorem lem_preliminaries_etale_local_ring_sh_homomorphism
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x,
+      letI := φ.toAlgebra
+      IsCanonicalStalkHom ha x φ ∧
+        IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+          (etaleLocalRing B S hS X.1 x) ∧
+        φ.FaithfullyFlat ∧ IsLocalHom φ ∧
+        (maximalIdeal _).map φ = maximalIdeal (etaleLocalRing B S hS X.1 x) := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (1), the fourth assertion: let `X` be an
+algebraic space over `ℚ` (`IsOverRat`), `U ⟶ X` a morphism from a scheme and `u` a point of `U`.
+Then every separable closure `k` of `κ(u)` is algebraically closed.
+
+Source statement: "If $X$ is over $\mathbb{Q}$, then $k$ is algebraically closed."
+
+It holds for every morphism `U ⟶ X`, étale or not. -/
+theorem lem_preliminaries_etale_local_ring_sh_characteristic_zero
+    {U : BigFppfOver B S hS} {u : (BigFppfOver.toScheme B S hS).obj U}
+    (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    (hX : IsOverRat X) (a : Space.yonedaSpace B S hS U ⟶ X) :
+    IsAlgClosed k := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (1), the last assertion: let `X` be a
+scheme, that is, let `a : U ⟶ X` be an isomorphism from a scheme, let `u` be a point of `U`, `x` a
+geometric point of `X` over `u`, and `k` a separable closure of `κ(u)`. Then `a` is étale, and the
+canonical homomorphism `𝒪_{U,u} ⟶ 𝒪_{X,x}` is a strict henselization with residue field `k`; it is
+local and faithfully flat, and the maximal ideal of `𝒪_{U,u}` generates that of `𝒪_{X,x}`. If `X` is
+Noetherian, then `𝒪_{X,x}` is a Noetherian local ring of the dimension of `𝒪_{U,u}`, with residue
+field `k`.
+
+Source statement: "Finally, if $X$ is a scheme, this applies to $U = X$ and $\mathcal{O}_{X,x}$." -/
+theorem lem_preliminaries_etale_local_ring_sh_schemes
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
+    (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [IsIso a]
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) :
+    ∃ ha : Space.IsEtale B S hS a.hom,
+    (∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x,
+      letI := φ.toAlgebra
+      IsCanonicalStalkHom ha x φ ∧
+        IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+          (etaleLocalRing B S hS X.1 x) ∧
+        φ.FaithfullyFlat ∧ IsLocalHom φ ∧
+        (maximalIdeal _).map φ = maximalIdeal (etaleLocalRing B S hS X.1 x)) ∧
+    (IsNoetherianSpace X → IsNoetherianRing (etaleLocalRing B S hS X.1 x) ∧
+      ringKrullDim (etaleLocalRing B S hS X.1 x) =
+        ringKrullDim (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) ∧
+      ∃ φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+          etaleLocalRing B S hS X.1 x, IsCanonicalStalkHom ha x φ ∧
+        ∃ e : k ≃+* ResidueField (etaleLocalRing B S hS X.1 x),
+          ∀ r, e (algebraMap _ k (residue _ r)) = residue _ (φ r)) := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (2), the morphism `c`: let `a : U ⟶ X` be
+an étale morphism from a scheme, `u` a point of `U`, `x` a geometric point of `X` over the image of
+`u`, and `k` a separable closure of `κ(u)`. The canonical morphism `c : Spec 𝒪_{X,x} ⟶ X` is the
+composite of `Spec 𝒪_{X,x} ⟶ Spec 𝒪_{U,u} ⟶ U` and `a`, where the first morphism is that of the
+canonical homomorphism `φ : 𝒪_{U,u} ⟶ 𝒪_{X,x}`, a strict henselization with residue field `k`. The
+isomorphism `e` identifies `𝒪_{X,x}` with the ring whose spectrum is the source of `c`, a ring in
+the universe of the schemes. In particular `c` does not depend on `U` and `u`.
+
+Source statement: "Denote by $c\colon \operatorname{Spec}(\mathcal{O}_{X,\overline{x}}) \to X$ the
+composite of the isomorphism of [(1)] with the morphisms
+$$\operatorname{Spec}(\mathcal{O}_{U,u}^{\textrm{sh}}) \to \operatorname{Spec}(\mathcal{O}_{U,u})
+\to U \xrightarrow{a} X.$$" -/
+theorem lem_preliminaries_etale_local_ring_flat_construction {U : BigFppfOver B S hS}
+    {a : Space.yonedaSpace B S hS U ⟶ X} (ha : Space.IsEtale B S hS a.hom)
+    {u : (BigFppfOver.toScheme B S hS).obj U} (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ (φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+* etaleLocalRing B S hS X.1 x)
+      (e : etaleLocalRing B S hS X.1 x ≃+* strictHenselizationRing X x)
+      (j : strictHenselizationObj X.2 x ⟶ U),
+      IsCanonicalStalkHom ha x φ ∧
+      (letI := φ.toAlgebra
+       IsHenselization (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) k
+        (etaleLocalRing B S hS X.1 x)) ∧
+      (BigFppfOver.toScheme B S hS).map j = Spec.map (CommRingCat.ofHom (e.toRingHom.comp φ)) ≫
+        ((BigFppfOver.toScheme B S hS).obj U).fromSpecStalk u ∧
+      strictHenselizationSpaceHom X x = (ObjectProperty.homMk (yoneda.map j) :
+        strictHenselizationSpace X x ⟶ Space.yonedaSpace B S hS U) ≫ a := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (2): the canonical morphism
+`c : Spec 𝒪_{X,x} ⟶ X` is flat and maps the closed point to the image of the geometric point `x`.
+
+Source statement: "Then $c$ is flat and maps the closed point to $x$." -/
+theorem lem_preliminaries_etale_local_ring_flat (x : GeometricPoint B S hS X.1) :
+    IsFlatHom (strictHenselizationSpaceHom X x) ∧
+      ptsMap (strictHenselizationSpaceHom X x) (strictHenselizationClosedPoint X.2 x) =
+        x.image := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (2), for a scheme `T` and a point `p`:
+the canonical morphism `Spec 𝒪_{T,p} ⟶ T` is flat and maps the closed point to `p`.
+
+Source statement: "If $X$ is a scheme, the same holds for the canonical morphism
+$\operatorname{Spec}(\mathcal{O}_{X,x}) \to X$." -/
+theorem lem_preliminaries_etale_local_ring_flat_schemes (T : BigFppfOver B S hS)
+    (p : (BigFppfOver.toScheme B S hS).obj T) :
+    IsFlatHom (stalkHom T p) ∧
+      ptsMap (stalkHom T p) (stalkClosedPoint p) = (pointsEquivScheme B S hS T).symm p := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (3): let `F` be a quasi-coherent
+`𝒪_X`-module, `x` a geometric point of `X` and `c : Spec 𝒪_{X,x} ⟶ X` the canonical morphism. The
+sections of `c^*F` over `Spec 𝒪_{X,x}` are the stalk of `F` at `x`: there are an isomorphism of the
+ring of functions on `Spec 𝒪_{X,x}` with `𝒪_{X,x}` and an additive isomorphism of the sections with
+the stalk which is semilinear along it.
+
+Source statement: "For a quasi-coherent $\mathcal{O}_X$-module $\mathcal{F}$, we have
+$\Gamma(\operatorname{Spec}(\mathcal{O}_{X,\overline{x}}), c^\ast\mathcal{F}) \cong
+\mathcal{F}_{\overline{x}}$."
+
+For an affine étale neighborhood `Spec B` of `x` and `M = F(Spec B)`, both sides are
+`M ⊗_B 𝒪_{X,x}`: the stalk by [Stacks, Tag 05VP]
+(`AlgebraicGeometry.Space.geometricModuleStalkTensorEquiv`), the sections because `c` factors
+through `Spec B`
+(`AlgebraicGeometry.Space.isCartesianOnAffineChartDiagrams_of_isQuasicoherentOnSite`). -/
+theorem lem_preliminaries_etale_local_ring_stalk (x : GeometricPoint B S hS X.1)
+    (F : Space.Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    ∃ (σ : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
+          (strictHenselizationSpace X x).1 (strictHenselizationSpace X x).2).O)).obj.obj
+            (.op (idChart B S hS (strictHenselizationObj X.2 x))) ≃+* etaleLocalRing B S hS X.1 x)
+      (e : ((modulePullback B S hS (strictHenselizationSpaceHom X x)).obj F).val.obj
+          (.op (idChart B S hS (strictHenselizationObj X.2 x))) ≃+
+        geometricModuleStalk B S hS X x F), ∀ r m, e (r • m) = σ r • e m := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (4): let `E` be an object of `D_qc(X)`
+and `T` a set of points of `X`, closed or not. The following are equivalent: `E` is supported in
+`T`; the stalks of all cohomology sheaves of `E` vanish at every geometric point over a point
+outside `T`; they vanish at one geometric point over each such point; the pullback of `E` along the
+canonical morphism `Spec 𝒪_{X,x} ⟶ X` is zero for every such geometric point `x`; it is zero for one
+geometric point over each such point.
+
+Source statement: "Let $T \subseteq |X|$ be a closed subset and $E \in D_{\operatorname{qc}}(X)$.
+Then $E$ is supported in $T$ if, and only if, the following condition holds: for every point
+$x^\prime \in |X| \setminus T$ and one, equivalently every, geometric point $\overline{x}^\prime$
+lying over $x^\prime$, the stalks $\mathcal{H}^i(E)_{\overline{x}^\prime}$ vanish for all $i$. This
+holds if, and only if, for all these $x^\prime$, the pullback of $E$ along the morphism $c$ of [(2)]
+for $\overline{x}^\prime$ is zero." -/
+theorem lem_preliminaries_etale_local_ring_support
+    {E : D B S hS X} (hE : Dqc X E) (T : Set (Pts X)) :
+    List.TFAE [supp X E ⊆ T,
+      ∀ x : GeometricPoint B S hS X.1, x.image ∉ T → ∀ i : ℤ,
+        Limits.IsZero (geometricModuleStalk B S hS X x
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj E)),
+      ∀ p ∉ T, ∃ x : GeometricPoint B S hS X.1, x.image = p ∧ ∀ i : ℤ,
+        Limits.IsZero (geometricModuleStalk B S hS X x
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj E)),
+      ∀ x : GeometricPoint B S hS X.1, x.image ∉ T →
+        Limits.IsZero ((pull (strictHenselizationSpaceHom X x)).obj E),
+      ∀ p ∉ T, ∃ x : GeometricPoint B S hS X.1, x.image = p ∧
+        Limits.IsZero ((pull (strictHenselizationSpaceHom X x)).obj E)] := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (5), the isomorphism: let `a : U ⟶ X` be
+an étale morphism from a scheme to a Noetherian algebraic space, `u` a point of `U`, `x` a geometric
+point of `X` over the image of `u`, and `k` a separable closure of `κ(u)`. The ring `𝒪_{U,u}` is
+Noetherian, and the canonical homomorphism `φ : 𝒪_{U,u} ⟶ 𝒪_{X,x}` is a strict henselization with
+residue field `k` with the following property. Let `T` be a strict henselization of the
+completion of `𝒪_{U,u}` with respect to the same `κ(u) ⊆ k`. Then the completions of `𝒪_{X,x}` and
+`T` are isomorphic over `𝒪_{U,u}`.
+
+Source statement: "There exists an isomorphism $\widehat{\mathcal{O}_{X,\overline{x}}} \cong
+\widehat{(\widehat{\mathcal{O}_{U,u}})^{\textrm{sh}}}$." -/
+theorem lem_preliminaries_etale_local_ring_completion
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
+    (hX : IsNoetherianSpace X) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ (φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x)
+      (_ : IsNoetherianRing (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)),
+      letI := φ.toAlgebra
+      letI R := ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u
+      IsCanonicalStalkHom ha x φ ∧ IsHenselization R k (etaleLocalRing B S hS X.1 x) ∧
+      ∀ (T : Type w) [CommRing T] [IsLocalRing T] [Algebra (AdicCompletion (maximalIdeal R) R) T]
+        [Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) k]
+        [IsHenselization (AdicCompletion (maximalIdeal R) R) k T],
+        (∀ z, algebraMap (ResidueField (AdicCompletion (maximalIdeal R) R)) k
+          (ResidueField.map (algebraMap R (AdicCompletion (maximalIdeal R) R)) z) =
+            algebraMap (ResidueField R) k z) →
+        ∃ E : AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+            (etaleLocalRing B S hS X.1 x) ≃+* AdicCompletion (maximalIdeal T) T,
+          ∀ r : R, E (algebraMap _ _ (φ r)) =
+            algebraMap T _
+              (algebraMap _ T (algebraMap R (AdicCompletion (maximalIdeal R) R) r)) := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (5), the second and third assertions: in
+the situation of `exists_adicCompletion_etaleLocalRing_ringEquiv`, the completion of `𝒪_{X,x}` is a
+complete Noetherian local ring of the dimension of `𝒪_{U,u}` with residue field `k`, and the
+canonical homomorphism from `𝒪_{U,u}` is flat and local, and the maximal ideal of `𝒪_{U,u}`
+generates that of the completion.
+
+Source statement: "This ring is a complete Noetherian local ring of dimension $\dim
+\mathcal{O}_{U,u}$, and its residue field is a separable closure of $\kappa(u)$. Moreover, the
+canonical homomorphism $\mathcal{O}_{U,u} \to \widehat{\mathcal{O}_{X,\overline{x}}}$ is a flat
+local homomorphism which maps the maximal ideal to a set of generators of the maximal ideal." -/
+theorem lem_preliminaries_etale_local_ring_completion_properties
+    {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
+    (ha : Space.IsEtale B S hS a.hom) {u : (BigFppfOver.toScheme B S hS).obj U}
+    (x : GeometricPoint B S hS X.1)
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image)
+    (hX : IsNoetherianSpace X) (k : Type v) [Field k]
+    [algk : Algebra (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k]
+    [sepk : IsSepClosure
+      (ResidueField (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) k] :
+    ∃ (φ : ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u →+*
+        etaleLocalRing B S hS X.1 x)
+      (_ : IsLocalRing (AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+        (etaleLocalRing B S hS X.1 x))),
+      letI := φ.toAlgebra
+      letI R := ((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u
+      letI A := etaleLocalRing B S hS X.1 x
+      letI c := (algebraMap A (AdicCompletion (maximalIdeal A) A)).comp φ
+      IsCanonicalStalkHom ha x φ ∧ IsHenselization R k A ∧
+      IsNoetherianRing (AdicCompletion (maximalIdeal A) A) ∧
+      IsAdicComplete (maximalIdeal (AdicCompletion (maximalIdeal A) A))
+        (AdicCompletion (maximalIdeal A) A) ∧
+      ringKrullDim (AdicCompletion (maximalIdeal A) A) = ringKrullDim R ∧
+      (∃ e : k ≃+* ResidueField (AdicCompletion (maximalIdeal A) A),
+        ∀ r, e (algebraMap (ResidueField R) k (residue R r)) = residue _ (c r)) ∧
+      c.Flat ∧ IsLocalHom c ∧
+      (maximalIdeal R).map c = maximalIdeal (AdicCompletion (maximalIdeal A) A) := by
+  sorry
+
+/-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (5), the last assertion: the completions
+of the étale local rings of an algebraic space at two geometric points over the same point are
+isomorphic.  The space need not be Noetherian.
+
+Source statement: "This ring depends only on $x$ up to isomorphism." -/
+theorem lem_preliminaries_etale_local_ring_completion_uniqueness
+    {x x' : GeometricPoint B S hS X.1} (h : x.image = x'.image) :
+    Nonempty (AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+      (etaleLocalRing B S hS X.1 x) ≃+*
+        AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x'))
+          (etaleLocalRing B S hS X.1 x')) := by
+  sorry
+
+end EtaleLocalRing
 
 end
 
