@@ -45,11 +45,11 @@ variable {W Y : Scheme.{u}} {n : ℕ} {Ω : W.Opens} {g : W.GenericFunctions}
 /-- The pullback of the section given by a rational function is given by the pullback of the
 function. -/
 theorem Scheme.Hom.germ_app_eq_genericPullback (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {s : Γ(W, Ω)}
+    (hh : IsMaximallyDominating h) {s : Γ(W, Ω)}
     (hs : ∀ (η : genericPoints W) (hη : η.1 ∈ Ω), W.presheaf.germ Ω η.1 hη s = g η)
     (η : genericPoints Y) (hη : η.1 ∈ h ⁻¹ᵁ Ω) :
     Y.presheaf.germ (h ⁻¹ᵁ Ω) η.1 hη (h.app Ω s) = h.genericPullback hh g η := by
-  rw [Scheme.Hom.genericPullback_apply, ← hs ⟨h η.1, hh η.2⟩ hη]
+  rw [Scheme.Hom.genericPullback_apply, ← hs ⟨h η.1, hh.mapsTo η.2⟩ hη]
   exact (Scheme.Hom.germ_stalkMap_apply h Ω η.1 hη s).symm
 
 variable [IsNormal W] [IsLocallyNoetherian W] {E : AlgebraicCycle W ℚ}
@@ -113,7 +113,7 @@ theorem IsLocalEquation.isUnit_germ_iff (hg : IsLocalEquation E n Ω g) (hn : 0 
     exact congrFun u.mul_inv η
 
 variable [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-  (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+  (hh : IsMaximallyDominating h)
 
 /-- **Lemma 10.13** (`lem:klt-models-support`), the third claim: the support of the pullback of an
 effective `ℚ`-Cartier divisor is the inverse image of its support.

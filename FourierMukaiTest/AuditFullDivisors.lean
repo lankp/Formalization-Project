@@ -19,7 +19,6 @@ build.
 -- `FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RatCartier/`)
 #print axioms AlgebraicGeometry.Scheme.componentGenericPoint_specializes
 #print axioms AlgebraicGeometry.Scheme.exists_isIntegral_opens_mem
-#print axioms AlgebraicGeometry.Scheme.Hom.mapsTo_genericPoints_of_isOpenImmersion
 #print axioms AlgebraicGeometry.Scheme.genericPoint_mem_genericPoints
 #print axioms AlgebraicGeometry.Scheme.genericPoint_opens_mem_genericPoints
 #print axioms AlgebraicGeometry.Scheme.eq_genericPoint_of_specializes
@@ -609,6 +608,7 @@ build.
 #print axioms AlgebraicGeometry.strictTransform
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/Domination.lean`):
 #print axioms AlgebraicGeometry.exists_isNormal_isBirational_comp_eq
+#print axioms AlgebraicGeometry.exists_isNormal_isFinite_isIso_morphismRestrict
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/LocalRing.lean`):
 #print axioms AlgebraicGeometry.localRingInFunctionField
 #print axioms AlgebraicGeometry.mem_localRingInFunctionField_iff
@@ -618,6 +618,10 @@ build.
 #print axioms AlgebraicGeometry.eq_of_localRing_eq
 #print axioms AlgebraicGeometry.localRingInFunctionField_comp
 #print axioms AlgebraicGeometry.strictTransform_eq_of_localRing_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalCompactification.lean`):
+#print axioms AlgebraicGeometry.isBirational_of_isOpenImmersion
+#print axioms AlgebraicGeometry.IsBirational.of_isOpenImmersion_comp
+#print axioms AlgebraicGeometry.exists_isNormal_isProper_isBirational_comp_eq
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/Basic.lean`):
 #print axioms AlgebraicGeometry.divisor_apply_of_isTraceLift
 #print axioms AlgebraicGeometry.canonicalDivisor_apply
@@ -702,8 +706,10 @@ build.
 #print axioms AlgebraicGeometry.exists_isTraceLift_iff
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/MaximallyDominating.lean`):
 #print axioms AlgebraicGeometry.isDominant_of_isMaximallyDominating
+#print axioms AlgebraicGeometry.IsMaximallyDominating.comp
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/RegularNormal.lean`):
 #print axioms AlgebraicGeometry.Scheme.Hom.IsRegular.isNormal_source
+#print axioms AlgebraicGeometry.isNormal_spec_of_isRegularRingHom
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/BaseChange.lean`):
 #print axioms AlgebraicGeometry.RationalSection.exists_specializationMap_val
 #print axioms AlgebraicGeometry.isDualizingComplex_pullbackQCoh_properShriek
@@ -716,12 +722,25 @@ build.
 #print axioms AlgebraicGeometry.canonicalDivisor_smul
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/Composition.lean`):
 #print axioms AlgebraicGeometry.canonicalDivisor_comp
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/RegularBaseChange.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.IsRegular.orderAt_genericPullback_of_ne_zero
+#print axioms AlgebraicGeometry.RationalSection.divisor_pullback_apply_eq_orderAt
+#print axioms AlgebraicGeometry.RationalSection.divisor_pullback_apply_eq_zero
+#print axioms AlgebraicGeometry.RationalSection.divisor_pullback
+#print axioms AlgebraicGeometry.regularPullback_canonicalDivisor_strictTransform
+#print axioms AlgebraicGeometry.principalCycle_genericPullback_eq_zero
+#print axioms AlgebraicGeometry.canonicalDivisor_pullback_eq_regularPullback
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Pairs/RegularPullback.lean`):
+#print axioms AlgebraicGeometry.IsRatCartier.regularPullback
+#print axioms AlgebraicGeometry.logCanonicalDivisor_regularPullback
+#print axioms AlgebraicGeometry.IsPair.regularPullback
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/LocalComparison.lean`):
 #print axioms AlgebraicGeometry.isNoetherian_opens
 #print axioms AlgebraicGeometry.exists_mem_pullback_eq_smul
 #print axioms AlgebraicGeometry.divisor_apply_eq_of_pullback_eq_smul
 #print axioms AlgebraicGeometry.canonicalDivisor_apply_eq_of_pullback_eq_smul
 #print axioms AlgebraicGeometry.exists_mem_divisor_eq_orderAt_add
+#print axioms AlgebraicGeometry.isLocallyPrincipal_divisor_sub_divisor
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/Basic.lean`):
 #print axioms AlgebraicGeometry.logCanonicalDivisor_apply
 #print axioms AlgebraicGeometry.discrepancy_of_mem_isoOpen
@@ -732,6 +751,37 @@ build.
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/Defs.lean`):
 #print axioms AlgebraicGeometry.logCanonicalDivisor
 #print axioms AlgebraicGeometry.discrepancy
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/FiniteType.lean`):
+#print axioms AlgebraicGeometry.discrepancy_apply_of_isOpenImmersion
+#print axioms AlgebraicGeometry.localRingInFunctionField_apply_of_isOpenImmersion
+#print axioms AlgebraicGeometry.discrepancy_eq_of_isOpenImmersion
+#print axioms AlgebraicGeometry.exists_isNormal_isProper_discrepancy_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/LocalRing.lean`):
+#print axioms AlgebraicGeometry.discrepancy_comp_of_mem_isoOpen
+#print axioms AlgebraicGeometry.discrepancy_comp_strictTransform
+#print axioms AlgebraicGeometry.discrepancy_eq_of_localRing_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Pairs/FiniteType.lean`):
+#print axioms AlgebraicGeometry.isExceptionalPoint_iff_two_le_coheight
+#print axioms AlgebraicGeometry.isKltPair_iff_of_locallyOfFiniteType
+#print axioms AlgebraicGeometry.isCanonicalPair_iff_of_locallyOfFiniteType
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/DimensionOne.lean`):
+#print axioms AlgebraicGeometry.IsBirational.isIso_of_topologicalKrullDim_le_one
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CrepantDivisor/Basic.lean`):
+#print axioms AlgebraicGeometry.crepantDivisor_apply
+#print axioms AlgebraicGeometry.isWeilDivisor_crepantDivisor
+#print axioms AlgebraicGeometry.logCanonicalDivisor_crepantDivisor
+#print axioms AlgebraicGeometry.isRatCartier_logCanonicalDivisor_crepantDivisor
+#print axioms AlgebraicGeometry.discrepancy_comp
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CrepantDivisor/Defs.lean`):
+#print axioms AlgebraicGeometry.crepantDivisor
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/Restrict.lean`):
+#print axioms AlgebraicGeometry.logCanonicalDivisor_pullback
+#print axioms AlgebraicGeometry.isRatCartier_logCanonicalDivisor_pullback
+#print axioms AlgebraicGeometry.discrepancy_morphismRestrict
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Pairs/Crepant.lean`):
+#print axioms AlgebraicGeometry.isKltPair_of_forall_neg_one_lt_discrepancy
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RatCartier/Composition.lean`):
+#print axioms AlgebraicGeometry.ratCartierPullback_comp
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/GenericFunctions/Pullback.lean`):
 #print axioms AlgebraicGeometry.Scheme.Hom.genericPullback_comp
 #print axioms AlgebraicGeometry.Scheme.Hom.genericPullback_congr
@@ -782,3 +832,81 @@ build.
 #print axioms AlgebraicGeometry.IsTraceLift.shift
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/LogResolution/Defs.lean`):
 #print axioms AlgebraicGeometry.IsLogResolution
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/DualizingComplexCompleteLocalRing.lean`):
+#print axioms AlgebraicGeometry.exists_isDualizingComplex_spec_of_isAdicComplete
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/LocalSubring.lean`):
+#print axioms AlgebraicGeometry.localRingInFunctionField_eq_localSubring
+#print axioms AlgebraicGeometry.discrepancy_eq_of_localSubring_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/GenericFunctions/LocalSubring.lean`):
+#print axioms AlgebraicGeometry.Scheme.genericFunctionsEquiv_genericPullback
+#print axioms AlgebraicGeometry.Scheme.orderAt_genericPullback_eq_of_localSubring_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalModel/CanonicalDivisor.lean`):
+#print axioms AlgebraicGeometry.NormalModel.canonicalDivisor_apply_eq_zero
+#print axioms AlgebraicGeometry.NormalModel.canonicalDivisor_eq_canonicalDivisor_scheme
+#print axioms AlgebraicGeometry.NormalModel.canonicalDivisor_apply_strictTransform
+#print axioms AlgebraicGeometry.NormalModel.canonicalDivisor_sub_ratCartierPullback_apply
+#print axioms AlgebraicGeometry.NormalModel.pushforward_canonicalDivisor
+#print axioms AlgebraicGeometry.NormalModel.exists_hom_hom
+#print axioms AlgebraicGeometry.NormalModel.IsBirationalTransform.strictTransform_eq
+#print axioms AlgebraicGeometry.NormalModel.IsBirationalTransform.canonicalDivisor_apply_eq
+#print axioms AlgebraicGeometry.NormalModel.birationalTransform_canonicalDivisor
+#print axioms AlgebraicGeometry.NormalModel.IsBirationalTransform.principalCycle_apply_eq
+#print axioms AlgebraicGeometry.NormalModel.birationalTransform_principalCycle_of_forall
+#print axioms AlgebraicGeometry.NormalModel.isRatLinearlyEquivalent_birationalTransform
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalModel/Discrepancy/Basic.lean`):
+#print axioms AlgebraicGeometry.NormalModel.coeff_eq_discrepancy
+#print axioms AlgebraicGeometry.NormalModel.discrepancy_strictTransform_eq
+#print axioms AlgebraicGeometry.NormalModel.discrepancy_eq_of_localSubring_eq
+#print axioms AlgebraicGeometry.NormalModel.IsBirationalTransform.discrepancy_eq_neg
+#print axioms AlgebraicGeometry.NormalModel.isKltPair_iff_forall_neg_one_lt_discrepancy
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalModel/Discrepancy/Defs.lean`):
+#print axioms AlgebraicGeometry.NormalModel.discrepancy
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalModel/Discrepancy/Existence.lean`):
+#print axioms AlgebraicGeometry.NormalModel.localSubring_scheme_eq
+#print axioms AlgebraicGeometry.NormalModel.coeff_eq_of_localSubring_eq
+#print axioms AlgebraicGeometry.NormalModel.existsUnique_coeff_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CyclicCover/Basic.lean`):
+#print axioms AlgebraicGeometry.CyclicChart.functionFieldHom_algebraMap
+#print axioms AlgebraicGeometry.CyclicChart.natCast_w_ne_zero
+#print axioms AlgebraicGeometry.CyclicChart.isReduced_coverRing_and_finite
+#print axioms AlgebraicGeometry.CyclicChart.finite_functionFieldHom
+#print axioms AlgebraicGeometry.CyclicChart.exists_iso_normalizationIn
+#print axioms AlgebraicGeometry.CyclicChart.isFinite_and_surjective_coverHom
+#print axioms AlgebraicGeometry.CyclicChart.isNormal_and_isExcellentScheme_cover
+#print axioms AlgebraicGeometry.CyclicChart.coverAction_comp_coverHom
+#print axioms AlgebraicGeometry.CyclicChart.coverAction_one
+#print axioms AlgebraicGeometry.CyclicChart.coverAction_mul
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CyclicCover/Defs.lean`):
+#print axioms AlgebraicGeometry.CyclicChart
+#print axioms AlgebraicGeometry.CyclicChart.fractionField
+#print axioms AlgebraicGeometry.CyclicChart.coverRing
+#print axioms AlgebraicGeometry.CyclicChart.functionFieldHom
+#print axioms AlgebraicGeometry.CyclicChart.cover
+#print axioms AlgebraicGeometry.CyclicChart.coverHom
+#print axioms AlgebraicGeometry.CyclicChart.coverAut
+#print axioms AlgebraicGeometry.CyclicChart.coverAction
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CyclicCover/Invariants.lean`):
+#print axioms AlgebraicGeometry.algebraMap_mem_cyclicModule_iff_isDivisorSection
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/GenericFunctions/Affine.lean`):
+#print axioms AlgebraicGeometry.specGenericFunctionsEquiv
+#print axioms AlgebraicGeometry.specGenericFunctionsEquiv_algebraMap
+#print axioms AlgebraicGeometry.specGenericFunctionsEquiv_apply_ne_zero
+#print axioms AlgebraicGeometry.exists_algebraMap_eq_iff_forall_orderAt_nonneg
+#print axioms AlgebraicGeometry.orderAt_specGenericFunctionsEquiv_zpow
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/ProperTrace/Dualizing.lean`):
+#print axioms Stacks.Duality.isDualizingComplex_upperShriek_ftsHomToBase
+#print axioms Stacks.Duality.nonempty_upperShriek_iso_pullback_of_etale
+#print axioms Stacks.Duality.nonempty_upperShriek_comp_iso
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/DualizingComplexUniqueness.lean`):
+#print axioms Stacks.Duality.exists_isInvertibleModule_tensor_iso_of_isDualizingComplex
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/NormalizationIn/Affine.lean`):
+#print axioms AlgebraicGeometry.Scheme.exists_iso_normalizationIn_spec
+-- (`FourierMukai/ForStacks/RingTheory/Dualizing/RegularBaseChange.lean`):
+#print axioms Dualizing.finite_homology_derivedExtensionScalars_of_flat
+#print axioms Dualizing.IsDualizingComplex.exists_isGE
+#print axioms Dualizing.isRegularLocalRing_closedFiber_of_isRegularRingHom
+-- (`FourierMukai/ForStacks/RingTheory/KummerAlgebra/Regular.lean`):
+#print axioms KummerAlgebra.map_under_eq_maximalIdeal_of_forall_notMem
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalModel/Basic.lean`):
+#print axioms AlgebraicGeometry.NormalModel.instIsProperScheme
+#print axioms AlgebraicGeometry.NormalModel.subsingleton_hom

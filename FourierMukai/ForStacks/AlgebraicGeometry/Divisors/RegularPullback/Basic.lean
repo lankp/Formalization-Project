@@ -114,7 +114,7 @@ theorem Scheme.Hom.IsRegular.mapsTo_genericPoints (hp : p.IsRegular) :
 namespace Scheme
 
 variable [IsNormal X] [IsNormal Y] [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
-  (hh : Set.MapsTo p (genericPoints X) (genericPoints Y))
+  (hh : IsMaximallyDominating p)
 
 include hh
 
@@ -123,7 +123,7 @@ omit [IsNormal X] [IsNormal Y] [IsLocallyNoetherian X] [IsLocallyNoetherian Y] i
 image in the local ring at `x` is the germ of the pullback of `ψ`. -/
 theorem stalkSpecializes_stalkMap_eq_genericPullback {ψ : Y.GenericFunctions} {x : X}
     {η : genericPoints X} (h : (η : X) ⤳ x) {a : Y.presheaf.stalk (p x)}
-    (h' : Y.presheaf.stalkSpecializes (h.map p.continuous) a = ψ ⟨p η, hh η.2⟩) :
+    (h' : Y.presheaf.stalkSpecializes (h.map p.continuous) a = ψ ⟨p η, hh.mapsTo η.2⟩) :
     X.presheaf.stalkSpecializes h (p.stalkMap x a) = p.genericPullback hh ψ η := by
   rw [Hom.genericPullback_apply, ← h']
   exact (p.stalkSpecializes_stalkMap_apply _ x h a).symm
@@ -136,7 +136,7 @@ theorem orderAt_genericPullback_eq_zero_of_coheight_eq_zero {ψ : Y.GenericFunct
   have hξ : p x ∈ genericPoints Y := mem_genericPoints_iff_coheight_eq_zero.2 hx
   have h := X.componentGenericPoint_specializes x
   have hu := p.isUnit_stalkMap_of_coheight_eq_zero x hx (hψ ⟨p x, hξ⟩)
-  have h' := stalkSpecializes_apply_eq ψ (η := ⟨_, hh (X.componentGenericPoint x).2⟩)
+  have h' := stalkSpecializes_apply_eq ψ (η := ⟨_, hh.mapsTo (X.componentGenericPoint x).2⟩)
     (ξ := ⟨p x, hξ⟩) (h.map p.continuous)
   exact orderAt_eq_zero_of_isUnit_of_specializes h hu
     (stalkSpecializes_stalkMap_eq_genericPullback hh h h')
@@ -148,7 +148,7 @@ theorem Hom.IsRegular.orderAt_genericPullback (hp : p.IsRegular) (ψ : Y.Generic
     X.orderAt (p.genericPullback hh ψ) x = Y.orderAt ψ (p x) := by
   have h := X.componentGenericPoint_specializes x
   obtain ⟨θ, ϖ, hϖ, hθ⟩ := exists_units_irreducible_stalkSpecializes_eq
-    (η := ⟨_, hh (X.componentGenericPoint x).2⟩) (h.map p.continuous) hx'
+    (η := ⟨_, hh.mapsTo (X.componentGenericPoint x).2⟩) (h.map p.continuous) hx'
   have hθ₁ : Y.orderAt θ (p x) = 1 := orderAt_eq_one_of_irreducible _ hx' hϖ hθ
   have hθ₂ : X.orderAt (p.genericPullback hh θ) x = 1 :=
     orderAt_eq_one_of_irreducible h hx (hp.irreducible_stalkMap hx hx' hϖ)
@@ -157,7 +157,7 @@ theorem Hom.IsRegular.orderAt_genericPullback (hp : p.IsRegular) (ψ : Y.Generic
   have hφ : Y.orderAt ↑(ψ * θ ^ (-k)) (p x) = 0 := by
     rw [orderAt_units_mul, orderAt_units_zpow, hθ₁, mul_one, add_neg_cancel]
   obtain ⟨a, ha, h₁⟩ := exists_isUnit_stalkSpecializes_eq
-    (η := ⟨_, hh (X.componentGenericPoint x).2⟩) (h.map p.continuous) hx' _ hφ
+    (η := ⟨_, hh.mapsTo (X.componentGenericPoint x).2⟩) (h.map p.continuous) hx' _ hφ
   let P := Units.map (p.genericPullback hh : Y.GenericFunctions →* X.GenericFunctions)
   have h₂ : X.orderAt ↑(P (ψ * θ ^ (-k))) x = 0 :=
     orderAt_eq_zero_of_isUnit_of_specializes h (ha.map _)
@@ -175,11 +175,11 @@ Source statement: "Hence, for a $\mathbb{Q}$-Cartier divisor $D$ on $W$, the div
 \Cref{def:vanishing-regular-pullback} is the pullback of
 \Cref{def:vanishing-divisors}\eqref{def:vanishing-divisors-cartier}."
 
-The hypothesis `hh` holds by `AlgebraicGeometry.Scheme.Hom.IsRegular.mapsTo_genericPoints`. -/
+The hypothesis `hh` holds by `AlgebraicGeometry.isMaximallyDominating_of_flat`. -/
 @[paper Lan26m "rem:vanishing-regular-pullback" "(Q-Cartier divisors)"]
 theorem ratCartierPullback_eq_regularPullback [IsNormal X] [IsNormal Y] [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (hp : p.IsRegular)
-    (hh : Set.MapsTo p (genericPoints X) (genericPoints Y)) {D : AlgebraicCycle Y ℚ}
+    (hh : IsMaximallyDominating p) {D : AlgebraicCycle Y ℚ}
     (hD : IsRatCartier D) : ratCartierPullback p hh hD = D.regularPullback hp := by
   classical
   ext x
@@ -203,7 +203,7 @@ theorem ratCartierPullback_eq_regularPullback [IsNormal X] [IsNormal Y] [IsLocal
 section Regular
 
 variable [IsNormal X] [IsNormal Y] [IsLocallyNoetherian X] [IsNoetherian Y] (hp : p.IsRegular)
-  (hh : Set.MapsTo p (genericPoints X) (genericPoints Y)) (hY : IsRegular Y)
+  (hh : IsMaximallyDominating p) (hY : IsRegular Y)
   {D : AlgebraicCycle Y ℚ} (hD : D.IsWeilDivisor)
 
 include hp
@@ -222,7 +222,7 @@ is `ℚ`-Cartier is `AlgebraicGeometry.isRatCartier_of_isRegular`.  Strict norma
 needed. The scheme $Y^\prime$ is regular, by
 `AlgebraicGeometry.Scheme.Hom.IsRegular.isRegular_source`, so that it is normal by AxiomMath's
 `AlgebraicGeometry.isNormal_of_isRegular`; and `hh` holds by
-`AlgebraicGeometry.Scheme.Hom.IsRegular.mapsTo_genericPoints`. -/
+`AlgebraicGeometry.isMaximallyDominating_of_flat`. -/
 @[paper Lan26m "lem:vanishing-snc-base-change" "(pullback)"]
 theorem ratCartierPullback_apply_of_isRegular {T : Set Y} (hDT : D.support ⊆ T) (x : X) :
     ratCartierPullback p hh (isRatCartier_of_isRegular hY hD) x =

@@ -47,15 +47,15 @@ private theorem stalkCongr_genericFunctions {W : Scheme.{u}} (f : W.GenericFunct
   simp
 
 variable {X X' : Scheme.{u}} [IsIntegral X] [IsIntegral X']
-  (p : X' ⟶ X) [IsMaximallyDominating p]
+  (p : X' ⟶ X) [hp : IsMaximallyDominating p]
 
 /-- The extension of the function fields is the pullback of rational functions. -/
 theorem functionFieldMap_genericFunctionsEquiv (f : X.GenericFunctions) :
-    functionFieldMap p (X.genericFunctionsEquiv f) = X'.genericFunctionsEquiv
-      (p.genericPullback (IsMaximallyDominating.mapsTo_genericPoints p) f) :=
+    functionFieldMap p (X.genericFunctionsEquiv f) =
+      X'.genericFunctionsEquiv (p.genericPullback hp f) :=
   congrArg (p.stalkMap (genericPoint X')) (stalkCongr_genericFunctions f
     (η := ⟨_, X.genericPoint_mem_genericPoints⟩)
-    (η' := ⟨_, IsMaximallyDominating.mapsTo_genericPoints p X'.genericPoint_mem_genericPoints⟩) _)
+    (η' := ⟨_, IsMaximallyDominating.mapsTo p X'.genericPoint_mem_genericPoints⟩) _)
 
 /-- The extension of the function fields is compatible with the map of global functions. -/
 theorem functionFieldMap_germToFunctionField (a : Γ(X, ⊤)) :

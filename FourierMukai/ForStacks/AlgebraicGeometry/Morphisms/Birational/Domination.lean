@@ -5,7 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+public import StacksFrontier.AlgebraicGeometry.Nagata
 public import StacksFrontier.AlgebraicGeometry.Properties.Excellent
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.RegularCodimensionOne
@@ -32,6 +34,8 @@ product over `W`, of an open subscheme of `W` over which both are isomorphisms.
 
 ## Main results
 
+* `AlgebraicGeometry.exists_isNormal_isFinite_isIso_morphismRestrict`: the normalization of the
+  closure of a normal open subscheme.
 * `AlgebraicGeometry.exists_isNormal_isBirational_comp_eq`: the third normal scheme.
 
 ## References
@@ -101,7 +105,7 @@ private theorem isBirational_of_comp {W Y Z : Scheme.{u}} {g : Z ⟶ Y} {h : Y �
 /-- The normalization of the scheme-theoretic closure of a normal open subscheme `V` of a Noetherian
 Nagata scheme `X` is finite over `X`, it is an isomorphism over `V`, and its generic points lie over
 `V`. -/
-private theorem exists_isNormal_isFinite_isIso_morphismRestrict {X : Scheme.{u}} [IsNoetherian X]
+theorem exists_isNormal_isFinite_isIso_morphismRestrict {X : Scheme.{u}} [IsNoetherian X]
     (hX : IsNagataScheme X) (V : X.Opens) [IsNormal V.toScheme] :
     ∃ (Y : Scheme.{u}) (_ : IsNormal Y) (r : Y ⟶ X), IsFinite r ∧ IsIso (r ∣_ V) ∧
       ∀ y ∈ genericPoints Y, r y ∈ V := by

@@ -7,10 +7,11 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.RegularMorphism
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
+public import StacksFrontier.RingTheory.Regular.RegularRingHom
 public import FourierMukai.Tags.Attribute
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Regular
 import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RegularMorphism.Characterization
 import StacksFrontier.RingTheory.Regular.AscentAlongRegularRingHom
-import StacksFrontier.RingTheory.Regular.RegularRingHom
 
 /-!
 # Regular morphisms to normal schemes
@@ -21,10 +22,12 @@ scheme is normal ([Stacks, Tag 0BFK]).
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Hom.IsRegular.isNormal_source`
+* `AlgebraicGeometry.isNormal_spec_of_isRegularRingHom`: the case of a homomorphism of rings.
 
 ## References
 
-* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Lemma 9.31.
+* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Lemmas 9.31, 9.32
+  and 9.33.
 * [Stacks Project, Tag 0BFK](https://stacks.math.columbia.edu/tag/0BFK)
 -/
 
@@ -38,14 +41,17 @@ namespace AlgebraicGeometry
 
 variable {X Y : Scheme.{u}} {p : X ⟶ Y}
 
-/-- **Lemma 9.31 (1)** (`lem:vanishing-canonical-base-change-base`), normality.
+/-- **Lemma 9.31 (1)** (`lem:vanishing-canonical-base-change-base`), normality; also the first claim
+of **Lemma 9.32** (`lem:vanishing-klt-base-change`), "Then $W^\prime$ is normal", under the same
+assumptions.
 
 Source statement: "Let $W$ be a normal excellent Noetherian scheme over $\mathbb{Q}$ with a
 dualizing complex $\omega^\bullet_W$.  Consider a regular morphism $p\colon W^\prime \to W$ with
 $W^\prime$ Noetherian and excellent.  [...]  The scheme $W^\prime$ is normal."
 
 Both schemes only have to be locally Noetherian. -/
-@[paper Lan26m "lem:vanishing-canonical-base-change-base" "(normality)"]
+@[paper Lan26m "lem:vanishing-canonical-base-change-base" "(normality)",
+  paper Lan26m "lem:vanishing-klt-base-change" "(normality)"]
 theorem Scheme.Hom.IsRegular.isNormal_source [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
     [IsNormal Y] (hp : p.IsRegular) : IsNormal X := by
   have hreg := ((p.regular_tfae fun y ↦ isLocallyNoetherian_fiber p y).out 1 3).1 hp
@@ -71,5 +77,18 @@ theorem Scheme.Hom.IsRegular.isNormal_source [IsLocallyNoetherian X] [IsLocallyN
   have : Module.Flat ↑Γ(Y, V x) ↑Γ(X, U x) := h'.1
   exact isNormalRing_of_flat_of_isGeometricallyRegular_fiber _ _ (hY.1 ‹_› (V x))
     fun q _ ↦ (h'.2 q).2
+
+/-- **Lemma 9.33 (2)** (`lem:regular-klt-pair`), normality.
+
+Source statement: "Suppose that $S$ is normal [...].  Let $S \to S^\prime$ be [a regular local
+homomorphism to an excellent Noetherian local ring].  [...]  Then $S^\prime$ is normal".
+
+The rings only have to be Noetherian, and the homomorphism need not be local.  The second claim of
+the lemma, that $(\operatorname{Spec}(S^\prime), p^\ast\Delta_S)$ is klt, is not stated here. -/
+@[paper Lan26m "lem:regular-klt-pair" "(normality)"]
+theorem isNormal_spec_of_isRegularRingHom {S S' : CommRingCat.{u}} [IsNoetherianRing S]
+    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : IsRegularRingHom φ.hom) :
+    IsNormal (Spec S') :=
+  ((isRegular_specMap_iff φ).2 hφ).isNormal_source
 
 end AlgebraicGeometry

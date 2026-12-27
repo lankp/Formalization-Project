@@ -95,7 +95,7 @@ Source statement: "Pullbacks of $\mathbb{Q}$-Cartier $\mathbb{Q}$-divisors along
 preserve $\mathbb{Q}$-linear equivalence." -/
 @[paper Lan26m "rem:klt-models-divisors" "(pullbacks)"]
 theorem IsRatLinearlyEquivalent.ratCartierPullback [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {D D' : AlgebraicCycle W ℚ}
+    (hh : IsMaximallyDominating h) {D D' : AlgebraicCycle W ℚ}
     (hD : IsRatCartier D) (hD' : IsRatCartier D') (hDD' : IsRatLinearlyEquivalent D D') :
     IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD)
       (AlgebraicGeometry.ratCartierPullback h hh hD') := by
@@ -139,7 +139,7 @@ Source statement: "Hence, so is its pullback to $V$." -/
 theorem IsRatCartier.isRatLinearlyEquivalent_ratCartierPullback_zero {R : CommRingCat.{u}}
     [IsLocalRing R] [IsNormal (Spec R)] [IsLocallyNoetherian (Spec R)] [IsNormal Y]
     [IsLocallyNoetherian Y] (h : Y ⟶ Spec R)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints (Spec R)))
+    (hh : IsMaximallyDominating h)
     {D : AlgebraicCycle (Spec R) ℚ} (hD : IsRatCartier D) :
     IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD) 0 := by
   have h0 := hD.nsmul 0

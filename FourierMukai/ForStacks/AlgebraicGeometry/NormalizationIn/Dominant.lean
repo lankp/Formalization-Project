@@ -111,8 +111,8 @@ theorem exists_iso_normalizationIn_dominantFunctionFieldMap [IsNoetherian W] [Is
     (g : V ⟶ W) [IsFinite g] [IsDominant g] :
     ∃ e : V ≅ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap g)),
       e.hom ≫ fromNormalizationIn _ = g := by
-  have hg : Set.MapsTo g (genericPoints V) (genericPoints W) := by
-    intro η hη
+  have hg : IsMaximallyDominating g := by
+    refine ⟨fun η hη ↦ ?_⟩
     rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hη ⊢
     exact hη ▸ apply_genericPoint_of_isDominant g
   have : Finite (genericPoints V) := by rw [genericPoints_eq_singleton]; infer_instance

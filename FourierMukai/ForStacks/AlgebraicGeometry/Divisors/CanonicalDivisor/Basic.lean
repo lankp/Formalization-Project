@@ -65,7 +65,7 @@ theorem divisor_apply_of_isTraceLift (h : Y ⟶ W) (hh : IsBirational h)
     (ht _ hy _)
   obtain ⟨b, hb⟩ := exists_isTraceLift_iff h t hU
     (s.degree ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩) (ht _ hU _)
-  refine RationalSection.divisor_apply_eq_divisor_apply h hω hG s s' hh.bijOn.mapsTo hζ e
+  refine RationalSection.divisor_apply_eq_divisor_apply h hω hG s s' hh.isMaximallyDominating hζ e
     a.hom b.hom a.toLinearEquiv.surjective (fun g ↦ ?_) ((hb _ _).1 he).symm
   obtain ⟨u, hu, hu'⟩ := (ha _ g).2 rfl
   refine ((hb _ _).1 ⟨specializationMap _ (hζ.map h.continuous) u, ?_, ?_⟩).symm

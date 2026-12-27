@@ -82,11 +82,11 @@ abbrev toNormalizationIn : Spec L ⟶ normalizationIn φ := (specOfFunctionField
 `g : V ⟶ W` which maps generic points to generic points: at a generic point `η` of `V` it is the map
 of local rings $K = \mathcal{O}_{W, g(\eta)} \to \mathcal{O}_{V, \eta}$. -/
 def Hom.functionFieldPullback {V : Scheme.{u}} (g : V ⟶ W)
-    (hg : Set.MapsTo g (genericPoints V) (genericPoints W)) :
+    (hg : IsMaximallyDominating g) :
     W.functionField ⟶ .of V.GenericFunctions :=
   CommRingCat.ofHom (RingHom.pi fun η : genericPoints V ↦
     (W.presheaf.stalkSpecializes (x := g η.1) (y := genericPoint W)
-      (specializes_of_eq (by simpa [genericPoints_eq_singleton] using hg η.2)) ≫
+      (specializes_of_eq (by simpa [genericPoints_eq_singleton] using hg.mapsTo η.2)) ≫
         g.stalkMap η.1).hom)
 
 open Limits in

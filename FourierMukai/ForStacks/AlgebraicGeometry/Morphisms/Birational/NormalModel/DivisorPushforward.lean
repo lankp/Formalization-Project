@@ -49,7 +49,7 @@ namespace AlgebraicGeometry
 
 /-- A birational morphism induces a surjection on rational functions. -/
 theorem Scheme.Hom.surjective_genericPullback_of_isBirational {V W : Scheme.{u}} (h : V ⟶ W)
-    (hh : IsBirational h) : Function.Surjective (h.genericPullback hh.bijOn.mapsTo) := by
+    (hh : IsBirational h) : Function.Surjective (h.genericPullback hh.isMaximallyDominating) := by
   intro f
   have key (ξ : genericPoints W) : ∃ a : W.presheaf.stalk ξ.1, ∀ (η : genericPoints V)
       (e : h η.1 = ξ.1), h.stalkMap η.1 (W.presheaf.stalkSpecializes (specializes_of_eq e) a) =
@@ -67,9 +67,8 @@ theorem Scheme.Hom.surjective_genericPullback_of_isBirational {V W : Scheme.{u}}
 
 /-- The pullback of rational functions along a composition. -/
 theorem Scheme.Hom.genericPullback_comp_apply {Y V W : Scheme.{u}} {h : Y ⟶ V} {k : V ⟶ W}
-    {l : Y ⟶ W} (e : h ≫ k = l) (hh : Set.MapsTo h (genericPoints Y) (genericPoints V))
-    (hk : Set.MapsTo k (genericPoints V) (genericPoints W))
-    (hl : Set.MapsTo l (genericPoints Y) (genericPoints W)) (f : W.GenericFunctions) :
+    {l : Y ⟶ W} (e : h ≫ k = l) (hh : IsMaximallyDominating h) (hk : IsMaximallyDominating k)
+    (hl : IsMaximallyDominating l) (f : W.GenericFunctions) :
     h.genericPullback hh (k.genericPullback hk f) = l.genericPullback hl f := by
   subst e
   funext η
@@ -80,7 +79,7 @@ theorem Scheme.Hom.genericPullback_comp_apply {Y V W : Scheme.{u}} {h : Y ⟶ V}
 and its inverse are regular, so the function is a unit. -/
 theorem Scheme.orderAt_genericPullback_eq_zero {Y W : Scheme.{u}} [IsNormal W]
     [IsLocallyNoetherian W] [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {f : W.GenericFunctions}
+    (hh : IsMaximallyDominating h) {f : W.GenericFunctions}
     (hf : ∀ η, f η ≠ 0) (h0 : ∀ x, W.orderAt f x = 0) (y : Y) :
     Y.orderAt (h.genericPullback hh f) y = 0 := by
   obtain ⟨u, rfl⟩ := Scheme.isUnit_iff_forall_ne_zero.2 hf
@@ -158,7 +157,7 @@ theorem birationalTransform_apply_eq_strictTransform {R : Type*} [Zero R] (ψ : 
 theorem birationalTransform_principalCycle_genericPullback (ψ : V' ⟶ V)
     (f : V.scheme.GenericFunctions) :
     V'.birationalTransform V (principalCycle
-      ((Hom.scheme ψ).genericPullback (isBirational_scheme ψ).bijOn.mapsTo f)) =
+      ((Hom.scheme ψ).genericPullback (isBirational_scheme ψ).isMaximallyDominating f)) =
         principalCycle f := by
   ext y
   by_cases hy : coheight y = 1
@@ -177,8 +176,8 @@ for every nonzero $f \in K$." -/
 @[paper Lan26m "lem:klt-models-push-push" "(divisors of functions)"]
 theorem birationalTransform_principalCycle (ψ : V' ⟶ V) (f : X.GenericFunctions) :
     V'.birationalTransform V
-        (principalCycle (V'.ρ.genericPullback V'.isBirational.bijOn.mapsTo f)) =
-      principalCycle (V.ρ.genericPullback V.isBirational.bijOn.mapsTo f) := by
+        (principalCycle (V'.ρ.genericPullback V'.isBirational.isMaximallyDominating f)) =
+      principalCycle (V.ρ.genericPullback V.isBirational.isMaximallyDominating f) := by
   rw [← birationalTransform_principalCycle_genericPullback ψ]
   rw [Scheme.Hom.genericPullback_comp_apply (Hom.scheme_ρ ψ)]
 

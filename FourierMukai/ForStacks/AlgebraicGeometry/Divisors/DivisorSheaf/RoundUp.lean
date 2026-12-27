@@ -44,7 +44,7 @@ variable {W Y : Scheme.{u}}
 
 /-- A birational morphism identifies the rational functions of its source and target. -/
 theorem IsBirational.bijective_genericPullback {h : Y ⟶ W} (hh : IsBirational h) :
-    Function.Bijective (h.genericPullback hh.bijOn.mapsTo) := by
+    Function.Bijective (h.genericPullback hh.isMaximallyDominating) := by
   have hb (η : genericPoints Y) : Function.Bijective (h.stalkMap η.1) :=
     have := hh.isIso_stalkMap η.1 η.2
     ConcreteCategory.bijective_of_isIso (h.stalkMap η.1)
@@ -54,7 +54,7 @@ theorem IsBirational.bijective_genericPullback {h : Y ⟶ W} (hh : IsBirational 
     exact (hb ⟨η, hη⟩).1 (congrFun hfg ⟨η, hη⟩)
   · have key (ξ : genericPoints W) : ∃ c : W.presheaf.stalk ξ.1, ∀ g : W.GenericFunctions, g ξ = c →
         ∀ η : genericPoints Y, ⟨h η.1, hh.bijOn.mapsTo η.2⟩ = ξ →
-          h.genericPullback hh.bijOn.mapsTo g η = f η := by
+          h.genericPullback hh.isMaximallyDominating g η = f η := by
       obtain ⟨η, hη, hξ⟩ := hh.bijOn.surjOn ξ.2
       obtain rfl : ⟨h η, hh.bijOn.mapsTo hη⟩ = ξ := Subtype.ext hξ
       obtain ⟨c, hc⟩ := (hb ⟨η, hη⟩).2 (f ⟨η, hη⟩)
@@ -67,12 +67,12 @@ theorem IsBirational.bijective_genericPullback {h : Y ⟶ W} (hh : IsBirational 
 section Orders
 
 variable [IsNormal W] [IsLocallyNoetherian W] [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-  (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+  (hh : IsMaximallyDominating h)
 
 omit [IsLocallyNoetherian Y] [IsNormal Y] in
 /-- The generic point of the component of `y` is mapped to that of the component of `h y`. -/
 theorem Scheme.Hom.apply_componentGenericPoint (y : Y) :
-    (⟨h (Y.componentGenericPoint y), hh (Y.componentGenericPoint y).2⟩ : genericPoints W) =
+    (⟨h (Y.componentGenericPoint y), hh.mapsTo (Y.componentGenericPoint y).2⟩ : genericPoints W) =
       W.componentGenericPoint (h y) :=
   Scheme.eq_componentGenericPoint ((Y.componentGenericPoint_specializes y).map h.continuous)
 
@@ -83,7 +83,8 @@ theorem Scheme.Hom.genericPullback_componentGenericPoint_eq_zero_iff (f : W.Gene
     (y : Y) : h.genericPullback hh f (Y.componentGenericPoint y) = 0 ↔
       f (W.componentGenericPoint (h y)) = 0 := by
   rw [← h.apply_componentGenericPoint hh y, genericPullback_apply]
-  let := (Scheme.isField_stalk_of_mem_genericPoints (hh (Y.componentGenericPoint y).2)).toField
+  let := (Scheme.isField_stalk_of_mem_genericPoints
+    (hh.mapsTo (Y.componentGenericPoint y).2)).toField
   exact map_eq_zero_iff _ (h.stalkMap (Y.componentGenericPoint y).1).hom.injective
 
 /-- The pullback of a rational function which has no poles near `h y` has no pole at `y`. -/
@@ -97,7 +98,7 @@ theorem Scheme.orderAt_genericPullback_nonneg {g : W.GenericFunctions} {y : Y}
   by_cases h0 : h.genericPullback hh g (Y.componentGenericPoint y) = 0
   · exact (orderAt_eq_zero_of_apply_eq_zero h0).ge
   obtain ⟨a, ha⟩ := mem_range_stalkSpecializes_of_forall_orderAt_nonneg
-    (η := ⟨_, hh (Y.componentGenericPoint y).2⟩) (s.map h.continuous) hg
+    (η := ⟨_, hh.mapsTo (Y.componentGenericPoint y).2⟩) (s.map h.continuous) hg
   refine (orderAt_nonneg_iff hy s h0).2 ⟨h.stalkMap y a, ?_⟩
   rw [Hom.genericPullback_apply, ← ha]
   exact (h.stalkSpecializes_stalkMap_apply _ y s a).symm
@@ -156,8 +157,8 @@ This is the equality of the subsheaves; the isomorphism of the sheaves of module
 `AlgebraicGeometry.existsUnique_divisorSheaf_iso_pushforward_roundUp`. -/
 @[paper Lan26m "lem:vanishing-round-up" "(sections)"]
 theorem isDivisorSection_roundUp_iff (U : W.Opens) (f : W.GenericFunctions) :
-    IsDivisorSection (ratCartierPullback h hh.bijOn.mapsTo hN + A).roundUp (h ⁻¹ᵁ U)
-      (h.genericPullback hh.bijOn.mapsTo f) ↔ IsDivisorSection N U f := by
+    IsDivisorSection (ratCartierPullback h hh.isMaximallyDominating hN + A).roundUp (h ⁻¹ᵁ U)
+      (h.genericPullback hh.isMaximallyDominating f) ↔ IsDivisorSection N U f := by
   constructor
   · intro hf w hw h1 h0
     have hy := apply_strictTransform h hh h1
@@ -171,16 +172,16 @@ theorem isDivisorSection_roundUp_iff (U : W.Opens) (f : W.GenericFunctions) :
       · linarith [hA _ (coheight_strictTransform h hh h1)]
       · linarith [hA' w h1]
     rw [Scheme.orderAt_genericPullback, hy, AlgebraicCycle.roundUp_apply] at h₁
-    have h₃ : (ratCartierPullback h hh.bijOn.mapsTo hN + A) (strictTransform h hh h1) =
+    have h₃ : (ratCartierPullback h hh.isMaximallyDominating hN + A) (strictTransform h hh h1) =
         (N w : ℚ) + A (strictTransform h hh h1) :=
       congrArg (· + A (strictTransform h hh h1)) (ratCartierPullback_strictTransform h hh hN h1)
     rwa [h₃, h₂] at h₁
   · intro hf y hy h1 h0
-    have h₁ := orderAt_genericPullback_add_ratCartierPullback_nonneg h hh.bijOn.mapsTo hN hf hy
-      fun e ↦ h0 ((h.genericPullback_componentGenericPoint_eq_zero_iff _ f y).2 e)
+    have h₁ := orderAt_genericPullback_add_ratCartierPullback_nonneg h hh.isMaximallyDominating hN
+      hf hy fun e ↦ h0 ((h.genericPullback_componentGenericPoint_eq_zero_iff _ f y).2 e)
     have h₂ := hA y h1
     rw [AlgebraicCycle.roundUp_apply, ← neg_le_iff_add_nonneg', Int.le_ceil_iff]
-    change _ < ratCartierPullback h hh.bijOn.mapsTo hN y + A y
+    change _ < ratCartierPullback h hh.isMaximallyDominating hN y + A y
     push_cast
     linarith
 
@@ -189,9 +190,9 @@ include hA hA' in
 $\mathcal{O}_Y(\lceil h^*N + A \rceil)$ over $h^{-1}(U)$. -/
 theorem existsUnique_divisorSheafValues_eq_genericPullback (U : W.Opens)
     (s : Γ(divisorSheaf N, U)) :
-    ∃! t : Γ(divisorSheaf (ratCartierPullback h hh.bijOn.mapsTo hN + A).roundUp, h ⁻¹ᵁ U),
+    ∃! t : Γ(divisorSheaf (ratCartierPullback h hh.isMaximallyDominating hN + A).roundUp, h ⁻¹ᵁ U),
       divisorSheafValues _ (h ⁻¹ᵁ U) t =
-        h.genericPullback hh.bijOn.mapsTo (divisorSheafValues N U s) := by
+        h.genericPullback hh.isMaximallyDominating (divisorSheafValues N U s) := by
   obtain ⟨t, ht⟩ := exists_divisorSheafValues_eq
     ((isDivisorSection_roundUp_iff h hh hN hA hA' U _).2 (isDivisorSection_divisorSheafValues s))
   refine ⟨t, funext fun η ↦ ?_, fun t' ht' ↦ divisorSheaf_section_ext fun η hη ↦
@@ -211,15 +212,15 @@ subsheaves of the constant sheaf of rational functions." -/
 @[paper Lan26m "lem:vanishing-round-up"]
 theorem existsUnique_divisorSheaf_iso_pushforward_roundUp :
     ∃! e : divisorSheaf N ≅ (Scheme.Modules.pushforward h).obj
-        (divisorSheaf (ratCartierPullback h hh.bijOn.mapsTo hN + A).roundUp),
+        (divisorSheaf (ratCartierPullback h hh.isMaximallyDominating hN + A).roundUp),
       ∀ (U : W.Opens) (s : Γ(divisorSheaf N, U)),
         divisorSheafValues _ (h ⁻¹ᵁ U) (e.hom.app U s) =
-          h.genericPullback hh.bijOn.mapsTo (divisorSheafValues N U s) := by
-  let E := (ratCartierPullback h hh.bijOn.mapsTo hN + A).roundUp
+          h.genericPullback hh.isMaximallyDominating (divisorSheafValues N U s) := by
+  let E := (ratCartierPullback h hh.isMaximallyDominating hN + A).roundUp
   have key := existsUnique_divisorSheafValues_eq_genericPullback h hh hN hA hA'
   choose g hg hg' using key
   replace hg (U : W.Opens) (s : Γ(divisorSheaf N, U)) : divisorSheafValues E (h ⁻¹ᵁ U) (g U s) =
-    h.genericPullback hh.bijOn.mapsTo (divisorSheafValues N U s) := hg U s
+    h.genericPullback hh.isMaximallyDominating (divisorSheafValues N U s) := hg U s
   let φ : divisorSheaf N ⟶ (Scheme.Modules.pushforward h).obj (divisorSheaf E) :=
     Stacks.AlgebraicGeometry.ModuleLimits.homOfSections g
       (fun U s t ↦ divisorSheaf_section_ext fun η _ ↦ by

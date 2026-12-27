@@ -56,6 +56,6 @@ The number $a(F, W, \Delta)$ is the coefficient of $K_Y - h^*(K_W + \Delta)$ at 
 def discrepancy [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
     (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) {Δ : AlgebraicCycle W ℚ}
     (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) (y : Y) : ℚ :=
-  canonicalDivisor h hh hω s y - ratCartierPullback h hh.bijOn.mapsTo hΔ y
+  canonicalDivisor h hh hω s y - ratCartierPullback h hh.isMaximallyDominating hΔ y
 
 end AlgebraicGeometry

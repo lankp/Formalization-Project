@@ -51,7 +51,6 @@ rem:vanishing-divisors-regular	ready	Remark 9.5 (1)
 rem:vanishing-divisors-snc	ready	Remark 9.5 (2)
 rem:vanishing-divisors-nef	open	Remark 9.5 (3)
 lem:vanishing-strict	ready	Lemma 9.6
-remind:vanishing-dualizing-complexes	ready	Reminder 9.7 (1)
 remind:vanishing-dualizing-trace	ready	Reminder 9.7 (2)
 lem:vanishing-trace-composition	ready	Lemma 9.8 (1)
 lem:vanishing-trace-flat	ready	Lemma 9.8 (2)
@@ -61,11 +60,11 @@ lem:vanishing-same-section-open	ready	Lemma 9.10 (2)
 lem:vanishing-same-section-choices	ready	Lemma 9.10 (3)
 rem:vanishing-pairs-choices	ready	Remark 9.11
 rem:vanishing-comparison	open	Remark 9.12
-lem:vanishing-discrepancies-model	open	Lemma 9.13 (1)
 lem:vanishing-discrepancies-snc	open	Lemma 9.13 (2)
-lem:vanishing-discrepancies-one	open	Lemma 9.13 (3)
+lem_vanishing_discrepancies_one_normal_crossings	open	Lemma 9.13 (3): the example of the parenthesis, `Y` regular and `B` with strict normal crossings support
+lem_vanishing_discrepancies_one_log_resolution	open	Lemma 9.13 (3): the criterion on one log resolution
+lem_vanishing_discrepancies_one_open	open	Lemma 9.13 (3): the restriction of a klt pair to an open subscheme
 lem:vanishing-discrepancies-model-regular	open	Lemma 9.13 (4)
-lem:vanishing-discrepancies-local	open	Lemma 9.13 (5)
 lem:vanishing-log-resolution	open	Lemma 9.14
 lem:vanishing-hurwitz-finite	ready	Lemma 9.16 (1)
 lem:vanishing-hurwitz-divisors	ready	Lemma 9.16 (2)
@@ -74,9 +73,6 @@ lem:vanishing-finite-models	ready	Lemma 9.17
 prop:vanishing-finite-discrepancy-pullback	open	Proposition 9.18 (1)
 prop:vanishing-finite-discrepancy-formula	open	Proposition 9.18 (2)
 rem:vanishing-finite-literature	open	Remark 9.19
-lem:vanishing-kummer-regular	open	Lemma 9.20 (1)
-lem:vanishing-kummer-normalization	open	Lemma 9.20 (2)
-lem:vanishing-kummer-ramification	open	Lemma 9.20 (3)
 thm:murayama-kv	open	Theorem 9.22 (1)
 thm:murayama-rational	open	Theorem 9.22 (2)
 thm:murayama-splinter	open	Theorem 9.22 (3)
@@ -88,26 +84,16 @@ rem:vanishing-regular-pullback	ready	Remark 9.29
 lem:vanishing-divisorial-base-change-finite	ready	Lemma 9.30 (1)
 lem:vanishing-divisorial-base-change-stalk	ready	Lemma 9.30 (2)
 lem:vanishing-divisorial-base-change-regular	ready	Lemma 9.30 (3)
-lem:vanishing-canonical-base-change-base	open	Lemma 9.31 (1)
-lem:vanishing-canonical-base-change-model	open	Lemma 9.31 (2)
-lem:vanishing-klt-base-change	open	Lemma 9.32
-lem:regular-klt-base-change	open	Lemma 9.33 (1)
-lem:regular-klt-pair	open	Lemma 9.33 (2)
-lem:regular-klt-cases	open	Lemma 9.33 (3)
+lem_vanishing_klt_base_change_klt	open	Lemma 9.32: the pair $(W^\prime, p^\ast\Delta)$ is klt
+lem_regular_klt_pair_klt	open	Lemma 9.33 (2): the pair on $\operatorname{Spec}(S^\prime)$ is klt
 lem:rational-gorenstein	open	Lemma 9.34
-lem:vanishing-invariants	open	Lemma 9.36
 lem:vanishing-quotient-rational-chart	open	Lemma 9.37 (1)
 lem:vanishing-quotient-rational-rational	open	Lemma 9.37 (2)
 lem:vanishing-cyclic-klt	open	Lemma 9.38
 prop:cyclic-klt-cover	open	Proposition 9.39 (1)
 prop:cyclic-klt-rounding	open	Proposition 9.39 (2)
-subsec:klt-models-conventions-unique	open	Remark 10.4 (1)
-subsec:klt-models-conventions-dominate	open	Remark 10.4 (2)
-subsec:klt-models-conventions-canonical	open	Remark 10.4 (3)
+subsec_klt_models_conventions_dominate_regular	open	Remark 10.4 (2), the third model is regular (needs Lemma 8.8)
 rem_klt_models_divisors_literature	nothing to state	Remark 10.6, the notion of nefness is that of the literature
-lem:klt-models-transforms-canonical	open	Lemma 10.9 (2)
-lem:klt-models-transforms-discrepancy	open	Lemma 10.9 (3)
-lem_klt_models_push_push_canonical	open	Lemma 10.11 (1), the first equality
 lem:klt-models-resolution-regular	open	Lemma 10.16 (1)
 lem:klt-models-resolution-snc	open	Lemma 10.16 (2)
 lem:klt-models-resolution-principal	open	Lemma 10.16 (3)
@@ -123,6 +109,7 @@ thm:klt-extraction-support	open	Theorem 10.19 (3)
 rem:klt-models-xu	open	Remark 10.20
 cor:klt-local	open	Corollary 10.21
 remind_spaces_local_excellent	open	Reminder 11.1, spaces over the rational numbers
+remind_spaces_local_rational	ready	Reminder 11.1, the completed étale local rings over ℚ
 prop:klt-type-local	open	Proposition 11.3
 lem:klt-localize-klt	open	Lemma 11.5 (1)
 lem:klt-localize-pair	open	Lemma 11.5 (2)

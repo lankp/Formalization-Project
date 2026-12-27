@@ -58,11 +58,8 @@ theorem IsKltPair.lt_one (h : IsKltPair Δ) (w : W) : Δ w < 1 := by
 Source statement: "Finally, suppose that $\dim W = 1$. […] Hence, $(W,\Delta)$ is klt if, and only
 if, all coefficients of $\Delta$ are $< 1$."
 
-Here the dimension is at most one.  The other paragraphs of the remark compare the definitions with
-those of Lyu–Murayama and Kollár and are not stated here, among them the claim that every prime
-divisor on a normal scheme which is separated, birational and of finite type over `W` is the
-birational transform of one, with the same discrepancy, on a normal scheme proper and birational
-over `W`. -/
+Here the dimension is at most one.  The sentences left out are
+`AlgebraicGeometry.IsBirational.isIso_of_topologicalKrullDim_le_one`. -/
 @[paper Lan26m "rem:vanishing-comparison" "(dimension one)"]
 theorem isKltPair_iff_of_topologicalKrullDim_le_one (hW : topologicalKrullDim W ≤ 1)
     (hΔ : IsPair Δ) : IsKltPair Δ ↔ ∀ w, Δ w < 1 := by

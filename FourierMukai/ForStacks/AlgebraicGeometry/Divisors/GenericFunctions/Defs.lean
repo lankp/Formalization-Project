@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.OrderOfVanishing
 public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.GenericPoints
+public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.MaximallyDominating
 import StacksFrontier.AlgebraicGeometry.Properties.Dimension
 
 /-!
@@ -74,11 +75,10 @@ noncomputable def orderAt [IsNormal W] [IsLocallyNoetherian W] (f : W.GenericFun
 /-- The pullback of rational functions along a morphism which maps generic points to generic
 points: at a generic point $\eta$ of the source it is the map of local rings
 $\mathcal{O}_{W, h(\eta)} \to \mathcal{O}_{Y, \eta}$. -/
-noncomputable def Hom.genericPullback (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) :
+noncomputable def Hom.genericPullback (h : Y ⟶ W) (hh : IsMaximallyDominating h) :
     W.GenericFunctions →+* Y.GenericFunctions :=
   RingHom.pi fun η ↦ (h.stalkMap η.1).hom.comp
-    (Pi.evalRingHom (fun ξ : genericPoints W ↦ W.presheaf.stalk ξ.1) ⟨h η.1, hh η.2⟩)
+    (Pi.evalRingHom (fun ξ : genericPoints W ↦ W.presheaf.stalk ξ.1) ⟨h η.1, hh.mapsTo η.2⟩)
 
 end Scheme
 

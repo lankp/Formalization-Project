@@ -31,7 +31,7 @@ universe u
 namespace AlgebraicGeometry
 
 variable {W Y : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W] [IsNormal Y]
-  [IsLocallyNoetherian Y] (h : Y ⟶ W) (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+  [IsLocallyNoetherian Y] (h : Y ⟶ W) (hh : IsMaximallyDominating h)
 
 /-- The pullback $h^*D$ of a `ℚ`-Cartier divisor along a morphism of normal schemes which maps
 generic points to generic points ([Lan26m, Definition 9.2 (2)]).  Its defining property is

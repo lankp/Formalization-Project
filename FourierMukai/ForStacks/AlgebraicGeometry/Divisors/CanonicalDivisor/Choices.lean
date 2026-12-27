@@ -110,10 +110,11 @@ theorem canonicalDivisor_smul (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
     (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (f : W.GenericFunctions)
     (hf : ∀ η, f η ≠ 0) :
     canonicalDivisor h hh hω (s.smul f hf) =
-      principalCycle (h.genericPullback hh.bijOn.mapsTo f) + canonicalDivisor h hh hω s := by
+      principalCycle (h.genericPullback hh.isMaximallyDominating f) +
+        canonicalDivisor h hh hω s := by
   have hY := isDualizingComplex_properShriek h ω hω
   have hs := (existsUnique_rationalSection_properShriek h hh hω s).choose_spec.1
-  have hf' := h.genericPullback_ne_zero hh.bijOn.mapsTo hf
+  have hf' := h.genericPullback_ne_zero hh.isMaximallyDominating hf
   refine Eq.trans ?_ (RationalSection.divisor_smul hY _ hf' (s.properShriek h hh hω))
   refine congrArg (RationalSection.divisor hY) (Eq.symm ?_)
   refine (existsUnique_rationalSection_properShriek h hh hω (s.smul f hf)).choose_spec.2 _

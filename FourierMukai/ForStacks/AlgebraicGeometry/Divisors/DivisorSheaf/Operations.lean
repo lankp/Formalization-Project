@@ -153,7 +153,7 @@ theorem nonempty_tensor_divisorSheaf_iso {D D' : AlgebraicCycle W ℤ} (hD : D.I
 /-! ### Pullbacks -/
 
 variable [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-  (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+  (hh : IsMaximallyDominating h)
 
 /-- The pullback of a Cartier divisor is Cartier. -/
 theorem AlgebraicCycle.IsLocallyPrincipal.of_eq_ratCartierPullback {D : AlgebraicCycle W ℤ}
@@ -194,10 +194,10 @@ theorem nonempty_pullback_divisorSheaf_iso {D : AlgebraicCycle W ℤ} {E : Algeb
         (Stacks.Divisors.generatorRatioUnit_restrict_pullbackGenerator h (divisorSheaf D) hL hA
           _ _)))
   have hη' : h η.1 ∈ V := hA hη
-  have h₁ : W.presheaf.germ V (h η.1) hη' r' * ψ (h x) ⟨h η.1, hh η.2⟩ =
-      ψ (h y) ⟨h η.1, hh η.2⟩ :=
-    germ_mul_eq_of_divisorSheafValues_mul_eq_one (η := ⟨h η.1, hh η.2⟩) _ _ hη' (ha _ _ hη'.1)
-      (ha _ _ hη'.2) rfl
+  have h₁ : W.presheaf.germ V (h η.1) hη' r' * ψ (h x) ⟨h η.1, hh.mapsTo η.2⟩ =
+      ψ (h y) ⟨h η.1, hh.mapsTo η.2⟩ :=
+    germ_mul_eq_of_divisorSheafValues_mul_eq_one (η := ⟨h η.1, hh.mapsTo η.2⟩) _ _ hη'
+      (ha _ _ hη'.1) (ha _ _ hη'.2) rfl
   have h₂ : Y.presheaf.germ A η.1 hη r = h.stalkMap η.1 (W.presheaf.germ V (h η.1) hη' r') := by
     rw [e, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, h.germ_stalkMap,
       Scheme.Hom.appLE, Category.assoc, Y.presheaf.germ_res]

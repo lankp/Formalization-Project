@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.GenericPoints
 public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Basic
+public import FourierMukai.Tags.Attribute
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.Sections
 
@@ -213,6 +214,7 @@ Source statement: "If $W$ is separated, then the condition on the image is autom
 
 The condition that both points lie over the same component of `W` is the common generic point `η`;
 the subring of the stalk at `η` is the local ring inside the function field. -/
+@[paper Lan26m "lem:vanishing-discrepancies" "(1, separated base)"]
 theorem apply_eq_of_localRing_eq [IsNormal W] [W.IsSeparated] (h₁ : Y₁ ⟶ W) (h₂ : Y₂ ⟶ W)
     (hh₁ : IsBirational h₁) (hh₂ : IsBirational h₂) {y₁ : Y₁} {y₂ : Y₂} {η : W}
     (hη₁ : h₁ (Y₁.componentGenericPoint y₁) = η) (hη₂ : h₂ (Y₂.componentGenericPoint y₂) = η)

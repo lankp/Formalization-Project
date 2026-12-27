@@ -94,7 +94,7 @@ theorem IsRatCartier.nsmul (hD : IsRatCartier D) (k : ℕ) : IsRatCartier (k •
   exact ⟨U, _, hU, hψ.nsmul k⟩
 
 variable [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-  (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+  (hh : IsMaximallyDominating h)
 
 /-- $h^*(D + D') = h^*D + h^*D'$. -/
 theorem ratCartierPullback_add (hD : IsRatCartier D) (hD' : IsRatCartier D')

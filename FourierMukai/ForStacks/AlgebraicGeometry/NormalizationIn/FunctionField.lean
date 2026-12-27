@@ -82,7 +82,7 @@ theorem SpecMap_eval_fromSpecGenericFunctions (η : genericPoints V) :
     Sigma.ι_comp_desc]
 
 variable {W : Scheme.{u}} [AlgebraicGeometry.IsIntegral W] (g : V ⟶ W)
-  (hg : Set.MapsTo g (genericPoints V) (genericPoints W))
+  (hg : IsMaximallyDominating g)
 
 /-- The morphism from the spectrum of the ring of rational functions of `V` to `W`. -/
 theorem fromSpecGenericFunctions_comp :
@@ -95,7 +95,7 @@ theorem fromSpecGenericFunctions_comp :
   have h : g.functionFieldPullback hg ≫ CommRingCat.ofHom
       (Pi.evalRingHom (fun η : genericPoints V ↦ V.presheaf.stalk η.1) η) =
       W.presheaf.stalkSpecializes (x := g η.1) (y := genericPoint W)
-        (specializes_of_eq (by simpa [genericPoints_eq_singleton] using hg η.2)) ≫
+        (specializes_of_eq (by simpa [genericPoints_eq_singleton] using hg.mapsTo η.2)) ≫
           g.stalkMap η.1 := rfl
   rw [h, Spec.map_comp, Category.assoc, SpecMap_stalkSpecializes_fromSpecStalk,
     SpecMap_stalkMap_fromSpecStalk]
@@ -194,7 +194,7 @@ private theorem fromSpecGenericFunctions_app {j : Spec (.of V.GenericFunctions) 
 end
 
 variable {W : Scheme.{u}} [AlgebraicGeometry.IsIntegral W] (g : V ⟶ W)
-  (hg : Set.MapsTo g (genericPoints V) (genericPoints W))
+  (hg : IsMaximallyDominating g)
 
 /-- **Over an affine open subset the coordinate ring is the integral closure.**  Let `V` be a normal
 scheme and `n : X ⟶ V` be an integral morphism from a reduced scheme such that the morphism from the
@@ -265,7 +265,7 @@ theorem exists_iso_normalizationIn [IsNoetherian W] [IsNormal V] [IsFinite g] :
     refine (isIso_morphismRestrict_iff_isIso_app n (U.1.2.preimage g)).2 ?_
     exact isIso_app_normalizationDesc (t := toNormalizationIn _)
       (Scheme.Hom.toNormalization_normalizationDesc ..) (U.1.2.preimage g) fun η ↦ by
-        have h : g η.1 = genericPoint W := by simpa [genericPoints_eq_singleton] using hg η.2
+        have h : g η.1 = genericPoint W := by simpa [genericPoints_eq_singleton] using hg.mapsTo η.2
         exact show g η.1 ∈ U.1.1 from h.symm ▸ U.2
   exact ⟨(asIso n).symm, (IsIso.inv_comp_eq n).2 (Scheme.Hom.normalizationDesc_comp ..).symm⟩
 

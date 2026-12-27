@@ -48,9 +48,9 @@ variable {W Y : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W]
 omit [IsNormal W] [IsLocallyNoetherian W] in
 @[simp]
 theorem Hom.genericPullback_apply (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) (f : W.GenericFunctions)
+    (hh : IsMaximallyDominating h) (f : W.GenericFunctions)
     (η : genericPoints Y) :
-    h.genericPullback hh f η = h.stalkMap η.1 (f ⟨h η.1, hh η.2⟩) := rfl
+    h.genericPullback hh f η = h.stalkMap η.1 (f ⟨h η.1, hh.mapsTo η.2⟩) := rfl
 
 theorem orderAt_of_coheight_ne_one (f : W.GenericFunctions) {x : W} (hx : coheight x ≠ 1) :
     W.orderAt f x = 0 := dite_eq_right hx
@@ -206,15 +206,15 @@ theorem genericOrdHom_stalkMap {η y : Y} [IsIso (h.stalkMap y)] (hη : η ∈ g
   exact Stacks.Chow.ordFrac_ringEquiv e _ (IsFractionRing.ringEquivOfRingEquiv_algebraMap e) g
 
 /-- **Orders are unchanged** by a morphism which induces an isomorphism of the local rings. -/
-theorem orderAt_genericPullback (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+theorem orderAt_genericPullback (hh : IsMaximallyDominating h)
     (f : W.GenericFunctions) (y : Y) [IsIso (h.stalkMap y)] :
     Y.orderAt (h.genericPullback hh f) y = W.orderAt f (h y) := by
   have e := coheight_apply_of_isIso_stalkMap h y
   by_cases hy : coheight y = 1
   · have s := Y.componentGenericPoint_specializes y
-    rw [orderAt_eq _ hy _ s, orderAt_eq f (e.trans hy) ⟨_, hh (Y.componentGenericPoint y).2⟩
+    rw [orderAt_eq _ hy _ s, orderAt_eq f (e.trans hy) ⟨_, hh.mapsTo (Y.componentGenericPoint y).2⟩
       (s.map h.continuous), Hom.genericPullback_apply, genericOrdHom_stalkMap h _
-      (hh (Y.componentGenericPoint y).2) s hy (e.trans hy)]
+      (hh.mapsTo (Y.componentGenericPoint y).2) s hy (e.trans hy)]
   · rw [orderAt_of_coheight_ne_one _ hy, orderAt_of_coheight_ne_one _ (e ▸ hy)]
 
 end Transfer
@@ -246,7 +246,7 @@ theorem orderAt_opens (f : W.GenericFunctions) (x : V.toScheme) :
     V.toScheme.ord (V.ι.stalkMap (genericPoint V)
       (f ⟨_, genericPoint_opens_mem_genericPoints V⟩)) x = W.orderAt f (V.ι x) := by
   have := isLocallyNoetherian_of_isOpenImmersion V.ι
-  rw [← orderAt_genericPullback V.ι V.ι.mapsTo_genericPoints_of_isOpenImmersion f x, orderAt_eq_ord]
+  rw [← orderAt_genericPullback V.ι (isMaximallyDominating_of_flat V.ι) f x, orderAt_eq_ord]
   rfl
 
 end Integral
@@ -352,7 +352,7 @@ theorem mem_range_stalkSpecializes_of_forall_orderAt_nonneg {f : W.GenericFuncti
 codimension one which specialize to `h y`, then the order of the pullback of `f` at `y` is at most
 that of the pullback of `g`. -/
 theorem orderAt_genericPullback_mono [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {f g : W.GenericFunctions}
+    (hh : IsMaximallyDominating h) {f g : W.GenericFunctions}
     (hf : ∀ η, f η ≠ 0) (hg : ∀ η, g η ≠ 0) (y : Y)
     (hfg : ∀ x : W, coheight x = 1 → x ⤳ h y → W.orderAt f x ≤ W.orderAt g x) :
     Y.orderAt (h.genericPullback hh f) y ≤ Y.orderAt (h.genericPullback hh g) y := by
@@ -367,7 +367,7 @@ theorem orderAt_genericPullback_mono [IsNormal Y] [IsLocallyNoetherian Y] (h : Y
     isUnit_iff_forall_ne_zero.1 ((isUnit_iff_forall_ne_zero.2 hg).mul f⁻¹.isUnit)
   have s := Y.componentGenericPoint_specializes y
   obtain ⟨a, ha⟩ := mem_range_stalkSpecializes_of_forall_orderAt_nonneg (f := q)
-    (η := ⟨_, hh (Y.componentGenericPoint y).2⟩) (s.map h.continuous) fun x hx hxy ↦ by
+    (η := ⟨_, hh.mapsTo (Y.componentGenericPoint y).2⟩) (s.map h.continuous) fun x hx hxy ↦ by
       rw [orderAt_mul (hg _) (isUnit_iff_forall_ne_zero.1 f⁻¹.isUnit _), orderAt_units_inv]
       linarith [hfg x hx hxy]
   have h0 : 0 ≤ Y.orderAt (h.genericPullback hh q) y := by

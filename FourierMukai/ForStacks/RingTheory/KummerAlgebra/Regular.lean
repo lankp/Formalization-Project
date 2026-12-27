@@ -27,6 +27,7 @@ in `FourierMukai.ForStacks.RingTheory.KummerAlgebra.Local`.
   regular, and the roots form part of regular systems of parameters.
 * `KummerAlgebra.isRegularSystemOfParameters_of_forall_notMem`: outside the zero loci of the $a_i$ a
   regular system of parameters stays one.
+* `KummerAlgebra.map_under_eq_maximalIdeal_of_forall_notMem`: the algebra is unramified there.
 
 ## References
 
@@ -176,6 +177,35 @@ theorem isRegularSystemOfParameters_of_forall_notMem [IsNoetherianRing B]
   · rw [← hdim, Fintype.card_congr (Equiv.emptySum _ _)]
 
 end Local
+
+/-- If no $a_i$ vanishes at the preimage `p` of the prime ideal `q`, then `p` generates the maximal
+ideal of the local ring at `q`. -/
+theorem map_under_eq_maximalIdeal_of_forall_notMem [Finite ι] [NeZero w] [IsRegularRing B]
+    (hw : IsUnit (w : B)) (q : Ideal (KummerAlgebra a w)) [q.IsPrime]
+    (hq : ∀ i, a i ∉ q.under B) :
+    (q.under B).map (algebraMap B (Localization.AtPrime q)) =
+      maximalIdeal (Localization.AtPrime q) := by
+  let p := q.under B
+  let := Localization.AtPrime.algebraOfLiesOver p q
+  have : IsLocalHom (algebraMap (Localization.AtPrime p) (Localization.AtPrime q)) := by
+    rw [Localization.AtPrime.algebraMap_eq]
+    infer_instance
+  let b := Module.finBasis (ResidueField (Localization.AtPrime p))
+    (CotangentSpace (Localization.AtPrime p))
+  choose y hy using fun i ↦ (maximalIdeal (Localization.AtPrime p)).toCotangent_surjective (b i)
+  have h := isRegularSystemOfParameters_of_forall_notMem a w p q hw hq (y := y)
+    ⟨by simpa only [hy] using b.linearIndependent, by simpa only [hy] using b.span_eq⟩
+    (y' := fun i ↦ ⟨algebraMap (Localization.AtPrime p) _ (y i), map_nonunit _ _ (y i).2⟩)
+    fun i ↦ rfl
+  have hm : Ideal.span (Set.range fun i ↦ (y i : Localization.AtPrime p)) =
+      maximalIdeal (Localization.AtPrime p) :=
+    span_range_toCotangent_eq_top_iff.1 (by simpa only [hy] using b.span_eq)
+  refine Eq.trans ?_ (span_range_toCotangent_eq_top_iff.1 h.span_eq_top)
+  rw [IsScalarTower.algebraMap_eq B (Localization.AtPrime p) (Localization.AtPrime q),
+    ← Ideal.map_map, IsLocalization.AtPrime.map_eq_maximalIdeal p]
+  refine (congrArg (Ideal.map _) hm.symm).trans ((Ideal.map_span _ _).trans ?_)
+  rw [← Set.range_comp]
+  rfl
 
 section Regular
 

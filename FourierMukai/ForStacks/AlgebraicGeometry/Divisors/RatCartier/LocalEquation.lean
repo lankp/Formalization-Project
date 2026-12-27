@@ -76,7 +76,7 @@ theorem isRatCartier_principalCycle {f : W.GenericFunctions} (hf : ∀ η, f η 
   ⟨1, one_pos, fun _ ↦ ⟨⊤, f, trivial, hf, fun x _ ↦ by simp⟩⟩
 
 variable [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-  (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+  (hh : IsMaximallyDominating h)
 
 omit [IsLocallyNoetherian W] [IsLocallyNoetherian Y] in
 theorem Scheme.Hom.genericPullback_ne_zero {ψ : W.GenericFunctions} (hψ : ∀ η, ψ η ≠ 0)

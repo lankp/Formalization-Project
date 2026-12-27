@@ -34,6 +34,8 @@ import FourierMukaiExamples.CompleteIntersection.Deviations
 import FourierMukaiExamples.DirectImageLocalization.AcyclicChain
 import FourierMukaiExamples.DirectImageLocalization.ArithmeticConic
 import FourierMukaiExamples.DirectImageLocalization.RationalSingularities
+import FourierMukaiExamples.Divisors.CyclicChart
+import FourierMukaiExamples.Divisors.KummerCover
 import FourierMukaiExamples.Duality.BaseChange
 import FourierMukaiExamples.Duality.Compactification
 import FourierMukaiExamples.Duality.EtaleShriek

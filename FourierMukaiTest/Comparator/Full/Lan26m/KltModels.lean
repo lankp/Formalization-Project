@@ -89,7 +89,7 @@ variable {W Y : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W]
 /-- **Remark 10.6**, by
 `AlgebraicGeometry.IsRatLinearlyEquivalent.ratCartierPullback`. -/
 theorem rem_klt_models_divisors_pullbacks [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {D D' : AlgebraicCycle W ℚ}
+    (hh : IsMaximallyDominating h) {D D' : AlgebraicCycle W ℚ}
     (hD : IsRatCartier D) (hD' : IsRatCartier D') (hDD' : IsRatLinearlyEquivalent D D') :
     IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD)
       (AlgebraicGeometry.ratCartierPullback h hh hD') :=
@@ -107,7 +107,7 @@ theorem rem_klt_models_divisors_base {R : CommRingCat.{u}} [IsLocalRing R]
 theorem rem_klt_models_divisors_pullbacks_from_base {R : CommRingCat.{u}}
     [IsLocalRing R] [IsNormal (Spec R)] [IsLocallyNoetherian (Spec R)] [IsNormal Y]
     [IsLocallyNoetherian Y] (h : Y ⟶ Spec R)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints (Spec R)))
+    (hh : IsMaximallyDominating h)
     {D : AlgebraicCycle (Spec R) ℚ} (hD : IsRatCartier D) :
     IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD) 0 :=
   hD.isRatLinearlyEquivalent_ratCartierPullback_zero h hh
@@ -227,8 +227,8 @@ theorem lem_klt_models_transforms_unique_transform [IsIntegral X] [IsNoetherian 
 theorem lem_klt_models_push_push_functions [IsIntegral X] [IsNoetherian X] [X.IsSeparated]
     {V' V : NormalModel X} (ψ : V' ⟶ V) (f : X.GenericFunctions) :
     V'.birationalTransform V
-        (principalCycle (V'.ρ.genericPullback V'.isBirational.bijOn.mapsTo f)) =
-      principalCycle (V.ρ.genericPullback V.isBirational.bijOn.mapsTo f) :=
+        (principalCycle (V'.ρ.genericPullback V'.isBirational.isMaximallyDominating f)) =
+      principalCycle (V.ρ.genericPullback V.isBirational.isMaximallyDominating f) :=
   NormalModel.birationalTransform_principalCycle ψ f
 
 /-- **Lemma 10.11 (2)**, by
@@ -283,7 +283,7 @@ theorem lem_klt_models_support_units (hg : IsLocalEquation E n Ω g) (hn : 0 < n
 /-- **Lemma 10.13**, by
 `AlgebraicGeometry.closedSupport_ratCartierPullback`. -/
 theorem lem_klt_models_support_pullbacks [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) (hC : IsRatCartier E) (hE : 0 ≤ E) :
+    (hh : IsMaximallyDominating h) (hC : IsRatCartier E) (hE : 0 ≤ E) :
     ((ratCartierPullback h hh hC).closedSupport : Set Y) = h ⁻¹' E.closedSupport :=
   closedSupport_ratCartierPullback h hh hC hE
 

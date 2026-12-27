@@ -46,7 +46,7 @@ Noetherian. -/
 @[mk_iff, paper Lan26m "def:maximally-dominating"]
 class IsMaximallyDominating (f : X ⟶ Y) : Prop where
   /-- Generic points are mapped to generic points. -/
-  mapsTo_genericPoints (f) : Set.MapsTo f (genericPoints X) (genericPoints Y)
+  mapsTo (f) : Set.MapsTo f (genericPoints X) (genericPoints Y)
 
 /-- A flat morphism is maximally dominating, by AxiomMath's
 `AlgebraicGeometry.mem_genericPoints_of_flat` ([Stacks, Tag 0GMC]). -/
@@ -61,17 +61,20 @@ theorem IsBirational.isMaximallyDominating {f : X ⟶ Y} (hf : IsBirational f) :
 instance (priority := low) isDominant_of_isMaximallyDominating (f : X ⟶ Y) [IsIntegral X]
     [IsIntegral Y] [IsMaximallyDominating f] : IsDominant f := by
   have h : f (genericPoint X) = genericPoint Y := by
-    have := IsMaximallyDominating.mapsTo_genericPoints f (x := genericPoint X)
+    have := IsMaximallyDominating.mapsTo f (x := genericPoint X)
     simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff, forall_const] using this
   refine ⟨dense_iff_closure_eq.2 (Set.eq_univ_of_univ_subset ?_)⟩
   rw [← genericPoint_closure (α := Y), ← h]
   exact closure_mono (Set.singleton_subset_iff.2 ⟨_, rfl⟩)
 
-instance (f : X ⟶ Y) (g : Y ⟶ Z) [IsMaximallyDominating f] [IsMaximallyDominating g] :
-    IsMaximallyDominating (f ≫ g) :=
+/-- The composition of maximally dominating morphisms is maximally dominating. -/
+theorem IsMaximallyDominating.comp {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsMaximallyDominating f)
+    (hg : IsMaximallyDominating g) : IsMaximallyDominating (f ≫ g) :=
   ⟨by
     rw [Scheme.Hom.comp_base]
-    exact (IsMaximallyDominating.mapsTo_genericPoints g).comp
-      (IsMaximallyDominating.mapsTo_genericPoints f)⟩
+    exact hg.mapsTo.comp hf.mapsTo⟩
+
+instance (f : X ⟶ Y) (g : Y ⟶ Z) [hf : IsMaximallyDominating f] [hg : IsMaximallyDominating g] :
+    IsMaximallyDominating (f ≫ g) := hf.comp hg
 
 end AlgebraicGeometry

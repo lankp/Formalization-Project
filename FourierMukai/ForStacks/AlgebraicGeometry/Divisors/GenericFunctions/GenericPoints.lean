@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicGeometry.Noetherian
 public import StacksFrontier.AlgebraicGeometry.InvertiblePullbackFlat.Stalks
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
 import StacksFrontier.AlgebraicGeometry.GenericPointGluing.GenericPoints
+import StacksFrontier.AlgebraicGeometry.Morphisms.Normalization.FlatCodimensionZero
 import StacksFrontier.AlgebraicGeometry.Properties.Dimension
 import StacksFrontier.AlgebraicGeometry.Properties.NormalCoproduct
 import StacksFrontier.AlgebraicGeometry.Scheme.Points.StalkSpecialization
@@ -73,16 +74,6 @@ theorem exists_isIntegral_opens_mem [IsLocallyNoetherian W] [IsNormal W] (x : W)
   have : Nonempty j.opensRange := ⟨⟨x, z, hx⟩⟩
   exact ⟨j.opensRange, ⟨z, hx⟩, isIntegral_of_isOpenImmersion j.isoOpensRange.inv⟩
 
-/-- An open immersion maps generic points to generic points. -/
-theorem Hom.mapsTo_genericPoints_of_isOpenImmersion (j : Y ⟶ W) [IsOpenImmersion j] :
-    Set.MapsTo j (genericPoints Y) (genericPoints W) := by
-  intro η hη
-  rw [mem_genericPoints_iff_isMax]
-  intro z hz
-  rw [Scheme.le_iff_specializes] at hz ⊢
-  obtain ⟨z, rfl⟩ := hz.mem_open j.isOpenEmbedding.isOpen_range ⟨η, rfl⟩
-  rw [eq_of_specializes_genericPoint hη (j.isOpenEmbedding.isInducing.specializes_iff.1 hz)]
-
 /-- The generic point of an irreducible scheme is a generic point. -/
 theorem genericPoint_mem_genericPoints (W : Scheme.{u}) [IrreducibleSpace W] :
     genericPoint W ∈ genericPoints W := by
@@ -91,7 +82,7 @@ theorem genericPoint_mem_genericPoints (W : Scheme.{u}) [IrreducibleSpace W] :
 /-- The generic point of an integral open subscheme is a generic point of the scheme. -/
 theorem genericPoint_opens_mem_genericPoints (V : W.Opens) [IsIntegral V] :
     V.ι (genericPoint V) ∈ genericPoints W :=
-  V.ι.mapsTo_genericPoints_of_isOpenImmersion (genericPoint_mem_genericPoints V)
+  mem_genericPoints_of_flat V.ι (genericPoint_mem_genericPoints V)
 
 /-- A generic point which specializes to a point of an integral open subscheme is the generic point
 of that subscheme. -/

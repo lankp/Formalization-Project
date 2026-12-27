@@ -37,9 +37,8 @@ variable {W Y Z : Scheme.{u}}
 
 /-- $(h \circ g)^*f = g^*(h^*f)$ for rational functions. -/
 theorem Scheme.Hom.genericPullback_comp (g : Z ⟶ Y) (h : Y ⟶ W)
-    (hg : Set.MapsTo g (genericPoints Z) (genericPoints Y))
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
-    (hgh : Set.MapsTo (g ≫ h) (genericPoints Z) (genericPoints W))
+    (hg : IsMaximallyDominating g) (hh : IsMaximallyDominating h)
+    (hgh : IsMaximallyDominating (g ≫ h))
     (f : W.GenericFunctions) :
     (g ≫ h).genericPullback hgh f = g.genericPullback hg (h.genericPullback hh f) := by
   funext ζ
@@ -47,8 +46,7 @@ theorem Scheme.Hom.genericPullback_comp (g : Z ⟶ Y) (h : Y ⟶ W)
   exact ConcreteCategory.congr_hom (Scheme.Hom.stalkMap_comp g h ζ.1) _
 
 theorem Scheme.Hom.genericPullback_congr {g h : Y ⟶ W} (e : g = h)
-    (hg : Set.MapsTo g (genericPoints Y) (genericPoints W))
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) (f : W.GenericFunctions) :
+    (hg : IsMaximallyDominating g) (hh : IsMaximallyDominating h) (f : W.GenericFunctions) :
     g.genericPullback hg f = h.genericPullback hh f := by
   subst e
   rfl
@@ -58,7 +56,7 @@ of such a function on the whole scheme. -/
 theorem Scheme.Hom.exists_genericPullback_eq (j : Y ⟶ W) [IsOpenImmersion j]
     {f : Y.GenericFunctions} (hf : ∀ η, f η ≠ 0) [IsNormal W] :
     ∃ g : W.GenericFunctions, (∀ η, g η ≠ 0) ∧
-      j.genericPullback j.mapsTo_genericPoints_of_isOpenImmersion g = f := by
+      j.genericPullback (isMaximallyDominating_of_flat j) g = f := by
   classical
   have key (η : genericPoints W) : ∃ v : W.presheaf.stalk η.1, v ≠ 0 ∧
       ∀ (ζ : genericPoints Y) (e : j ζ.1 = η.1), j.stalkMap ζ.1 (e ▸ v) = f ζ := by

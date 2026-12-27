@@ -126,16 +126,17 @@ theorem discrepancy_eq [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h]
   obtain ⟨U, ψ, hU, hψ⟩ := hloc (h y)
   obtain ⟨V, f, hV, hf, e, eY⟩ := exists_mem_divisor_eq_orderAt_add hω hω' s s' (h y)
   have h1 := isLocalEquation_logCanonicalDivisor hω hω' hf e hψ
-  have h2 := (isLocalEquation_ratCartierPullback h hh.bijOn.mapsTo hΔ' h1).mul_apply_eq y ⟨hU, hV⟩
-  have h3 := (isLocalEquation_ratCartierPullback h hh.bijOn.mapsTo hΔ hψ).mul_apply_eq y hU
-  have hf' := h.genericPullback_ne_zero hh.bijOn.mapsTo hf
-  have hfn : ∀ η, (h.genericPullback hh.bijOn.mapsTo f ^ n) η ≠ 0 :=
+  have hm := hh.isMaximallyDominating
+  have h2 := (isLocalEquation_ratCartierPullback h hm hΔ' h1).mul_apply_eq y ⟨hU, hV⟩
+  have h3 := (isLocalEquation_ratCartierPullback h hm hΔ hψ).mul_apply_eq y hU
+  have hf' := h.genericPullback_ne_zero hm hf
+  have hfn : ∀ η, (h.genericPullback hm f ^ n) η ≠ 0 :=
     isUnit_iff_forall_ne_zero.1 ((isUnit_iff_forall_ne_zero.2 hf').pow n)
-  rw [map_mul, map_pow, orderAt_mul (h.genericPullback_ne_zero hh.bijOn.mapsTo hψ.ne_zero _)
+  rw [map_mul, map_pow, orderAt_mul (h.genericPullback_ne_zero hm hψ.ne_zero _)
     (hfn _), orderAt_pow (hf' _)] at h2
   push_cast at h2
-  have h4 : ratCartierPullback h hh.bijOn.mapsTo hΔ' y = ratCartierPullback h hh.bijOn.mapsTo hΔ y +
-      Y.orderAt (h.genericPullback hh.bijOn.mapsTo f) y :=
+  have h4 : ratCartierPullback h hm hΔ' y = ratCartierPullback h hm hΔ y +
+      Y.orderAt (h.genericPullback hm f) y :=
     mul_left_cancel₀ (by exact_mod_cast hn.ne' : (n : ℚ) ≠ 0) (by rw [h2, ← h3]; ring)
   rw [discrepancy, discrepancy, h4, eY Y h hh y hV]
   push_cast

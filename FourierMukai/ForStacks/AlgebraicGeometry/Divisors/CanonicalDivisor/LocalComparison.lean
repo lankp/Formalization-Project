@@ -26,6 +26,8 @@ differ by $\operatorname{div}(f)$ and $\operatorname{div}(h^*f)$ for a rational 
 ## Main results
 
 * `AlgebraicGeometry.exists_mem_divisor_eq_orderAt_add`.
+* `AlgebraicGeometry.isLocallyPrincipal_divisor_sub_divisor`: the two canonical divisors differ by a
+  Cartier divisor.
 
 ## References
 
@@ -53,13 +55,13 @@ theorem isNoetherian_opens {W : Scheme.{u}} [IsNoetherian W] (V : W.Opens) :
 
 /-- The restriction of $h^*f$ to $h^{-1}(V)$ is the pullback of $f|_V$. -/
 private theorem genericPullback_morphismRestrict (h : Y ⟶ W) (hh : IsBirational h) (V : W.Opens)
-    (f : W.GenericFunctions) : (h ∣_ V).genericPullback (hh.restrict V).bijOn.mapsTo
-      (V.ι.genericPullback V.ι.mapsTo_genericPoints_of_isOpenImmersion f) =
-    (h ⁻¹ᵁ V).ι.genericPullback (h ⁻¹ᵁ V).ι.mapsTo_genericPoints_of_isOpenImmersion
-      (h.genericPullback hh.bijOn.mapsTo f) := by
-  have h5 := hh.bijOn.mapsTo.comp (h ⁻¹ᵁ V).ι.mapsTo_genericPoints_of_isOpenImmersion
+    (f : W.GenericFunctions) : (h ∣_ V).genericPullback (hh.restrict V).isMaximallyDominating
+      (V.ι.genericPullback (isMaximallyDominating_of_flat V.ι) f) =
+    (h ⁻¹ᵁ V).ι.genericPullback (isMaximallyDominating_of_flat (h ⁻¹ᵁ V).ι)
+      (h.genericPullback hh.isMaximallyDominating f) := by
+  have h5 := (isMaximallyDominating_of_flat (h ⁻¹ᵁ V).ι).comp hh.isMaximallyDominating
   exact (((h ∣_ V).genericPullback_comp V.ι _ _
-    (morphismRestrict_ι h V ▸ h5 : Set.MapsTo (h ∣_ V ≫ V.ι) _ _) f).symm.trans
+    (morphismRestrict_ι h V ▸ h5 : IsMaximallyDominating (h ∣_ V ≫ V.ι)) f).symm.trans
     (Scheme.Hom.genericPullback_congr (morphismRestrict_ι h V) _ h5 f)).trans
     ((h ⁻¹ᵁ V).ι.genericPullback_comp h _ _ h5 f)
 
@@ -74,7 +76,7 @@ theorem exists_mem_pullback_eq_smul (hω : IsDualizingComplex ω.obj)
       (φ : (pullbackQCoh V.ι).obj ω' ≅ ((pullbackQCoh V.ι).obj ω)⟦n⟧) (f : W.GenericFunctions)
       (hf : ∀ η, f η ≠ 0), (s'.pullback V.ι).map ((ObjectProperty.ι _).mapIso φ) =
         ((s.pullback V.ι).shift n).smul
-          (V.ι.genericPullback V.ι.mapsTo_genericPoints_of_isOpenImmersion f)
+          (V.ι.genericPullback (isMaximallyDominating_of_flat V.ι) f)
           (V.ι.genericPullback_ne_zero _ hf) := by
   have hN (V : W.Opens) : IsNoetherian V.toScheme := isNoetherian_opens V
   obtain ⟨V, hx, n, ⟨φ⟩⟩ := exists_mem_pullbackQCoh_iso_shift hω hω' x
@@ -92,7 +94,7 @@ theorem divisor_apply_eq_of_pullback_eq_smul (hω : IsDualizingComplex ω.obj)
     {f : W.GenericFunctions} {hf : ∀ η, f η ≠ 0}
     (e : (s'.pullback V.ι).map ((ObjectProperty.ι _).mapIso φ) =
         ((s.pullback V.ι).shift n).smul
-          (V.ι.genericPullback V.ι.mapsTo_genericPoints_of_isOpenImmersion f)
+          (V.ι.genericPullback (isMaximallyDominating_of_flat V.ι) f)
           (V.ι.genericPullback_ne_zero _ hf)) {w : W} (hw : w ∈ V) :
     s'.divisor hω' w = W.orderAt f w + s.divisor hω w := by
   have := isNoetherian_opens V
@@ -118,10 +120,11 @@ theorem canonicalDivisor_apply_eq_of_pullback_eq_smul [IsNoetherian Y] [IsNormal
     {f : W.GenericFunctions} {hf : ∀ η, f η ≠ 0}
     (e : (s'.pullback V.ι).map ((ObjectProperty.ι _).mapIso φ) =
         ((s.pullback V.ι).shift n).smul
-          (V.ι.genericPullback V.ι.mapsTo_genericPoints_of_isOpenImmersion f)
+          (V.ι.genericPullback (isMaximallyDominating_of_flat V.ι) f)
           (V.ι.genericPullback_ne_zero _ hf)) {y : Y} (hy : h y ∈ V) :
     canonicalDivisor h hh hω' s' y =
-      Y.orderAt (h.genericPullback hh.bijOn.mapsTo f) y + canonicalDivisor h hh hω s y := by
+      Y.orderAt (h.genericPullback hh.isMaximallyDominating f) y +
+            canonicalDivisor h hh hω s y := by
   have := isNoetherian_opens V
   have h0 := isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω
   have h0' := isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω'
@@ -149,10 +152,34 @@ theorem exists_mem_divisor_eq_orderAt_add (hω : IsDualizingComplex ω.obj)
       (∀ w ∈ V, s'.divisor hω' w = W.orderAt f w + s.divisor hω w) ∧
       ∀ (Y : Scheme.{u}) [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h]
         (hh : IsBirational h) (y : Y), h y ∈ V → canonicalDivisor h hh hω' s' y =
-          Y.orderAt (h.genericPullback hh.bijOn.mapsTo f) y + canonicalDivisor h hh hω s y := by
+          Y.orderAt (h.genericPullback hh.isMaximallyDominating f) y +
+            canonicalDivisor h hh hω s y := by
   obtain ⟨V, hV, _, _, f, hf, e⟩ := exists_mem_pullback_eq_smul hω hω' s s' x
   exact ⟨V, f, hV, hf, fun w hw ↦ divisor_apply_eq_of_pullback_eq_smul hω hω' (hf := hf) e hw,
     fun Y _ _ h _ hh y hy ↦
       canonicalDivisor_apply_eq_of_pullback_eq_smul h hh hω hω' (hf := hf) e hy⟩
+
+/-- **Remark 9.12** (`rem:vanishing-comparison`), the canonical divisors for two dualizing
+complexes.
+
+Source statement: "Near the points of codimension at most one, such a complex differs from
+$\omega^\bullet_W$ by an invertible sheaf and a shift.  Hence, the canonical divisors agree up to a
+Cartier divisor."
+
+The first sentence is `Stacks.Duality.exists_mem_pullbackQCoh_iso_shift`, for the neighbourhoods of
+all points.  By `AlgebraicGeometry.isRatCartier_logCanonicalDivisor` and
+`AlgebraicGeometry.discrepancy_eq` the Cartier divisor changes neither the condition that
+$K_W + \Delta$ is `ℚ`-Cartier nor the discrepancies.  Two sentences of the remark before
+these are not stated: that a regular `W` is itself a regular base scheme in the sense of Kollár, and
+that his canonical sheaf is the lowest cohomology sheaf of a dualizing complex. -/
+@[paper Lan26m "rem:vanishing-comparison" "(canonical divisors)"]
+theorem isLocallyPrincipal_divisor_sub_divisor (hω : IsDualizingComplex ω.obj)
+    (hω' : IsDualizingComplex ω'.obj) (s : RationalSection ω.obj) (s' : RationalSection ω'.obj) :
+    (s'.divisor hω' - s.divisor hω).IsLocallyPrincipal := fun x ↦ by
+  obtain ⟨V, f, hx, hf, e, -⟩ := exists_mem_divisor_eq_orderAt_add hω hω' s s' x
+  refine ⟨V, f, hx, hf, fun w hw ↦ ?_⟩
+  have h1 : (s'.divisor hω' - s.divisor hω) w = W.orderAt f w :=
+    sub_eq_iff_eq_add.2 (e w hw)
+  simp [h1]
 
 end AlgebraicGeometry

@@ -91,7 +91,7 @@ theorem exists_specializes_apply_eq_of_isFinite [IsFinite g] {η : V} {w : W} (h
 section Finite
 
 variable [IsNormal W] [IsLocallyNoetherian W] [IsNormal V] [IsLocallyNoetherian V]
-  (hg : Set.MapsTo g (genericPoints V) (genericPoints W))
+  (hg : IsMaximallyDominating g)
 
 include hg in
 /-- **Lemma 9.16 (2)** (`lem:vanishing-hurwitz`), images of prime divisors.
@@ -105,7 +105,7 @@ normalization of the print is a finite morphism which maps generic points to gen
 @[paper Lan26m "lem:vanishing-hurwitz" "(2, images of prime divisors)"]
 theorem coheight_apply_of_isFinite [IsFinite g] (x : V) : coheight (g x) = coheight x :=
   le_antisymm (coheight_apply_le_of_generalizingMap g
-      (generalizingMap_base_of_isIntegralHom_of_isNormal g hg) x)
+      (generalizingMap_base_of_isIntegralHom_of_isNormal g hg.mapsTo) x)
     (coheight_le_coheight_apply_of_strictMono g (strictMono_of_isFinite g) x)
 
 include hg in
@@ -155,7 +155,7 @@ rings. -/
 theorem injective_stalkMap_of_mapsTo_genericPoints (x : V) :
     Function.Injective (g.stalkMap x) := by
   have s := V.componentGenericPoint_specializes x
-  have hη := hg (V.componentGenericPoint x).2
+  have hη := hg.mapsTo (V.componentGenericPoint x).2
   let : Field (W.presheaf.stalk (g (V.componentGenericPoint x).1)) :=
     (Scheme.isField_stalk_of_mem_genericPoints hη).toField
   have h1 : Function.Injective (g.stalkMap (V.componentGenericPoint x).1) :=
@@ -221,7 +221,7 @@ theorem orderAt_genericPullback_eq_ramificationIndex_mul {x : V} (hx : coheight 
     (hgx : coheight (g x) = 1) (f : W.GenericFunctions) :
     V.orderAt (g.genericPullback hg f) x = g.ramificationIndex x * W.orderAt f (g x) := by
   have s := V.componentGenericPoint_specializes x
-  have hη := hg (V.componentGenericPoint x).2
+  have hη := hg.mapsTo (V.componentGenericPoint x).2
   rw [Scheme.orderAt_eq _ hx _ s, Scheme.orderAt_eq f hgx ⟨_, hη⟩ (s.map g.continuous),
     Scheme.Hom.genericPullback_apply]
   by_cases h0 : f ⟨_, hη⟩ = 0

@@ -76,18 +76,18 @@ rings at `y`, and let `a` and `b` be semilinear maps from the stalks of $H^m(\om
 at `h y`. -/
 theorem divisor_apply_eq_divisor_apply (h : Y ⟶ W) (hω : IsDualizingComplex ω)
     (hω' : IsDualizingComplex ω') (s : RationalSection ω) (s' : RationalSection ω') {y : Y}
-    [IsIso (h.stalkMap y)] (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+    [IsIso (h.stalkMap y)] (hh : IsMaximallyDominating h)
     {ζ : genericPoints Y} (hζ : ζ.1 ⤳ y)
-    (hm' : s'.degree ζ = s.degree ⟨h ζ.1, hh ζ.2⟩)
-    (a : (modulesStalkFunctor W (h y)).obj (cohomologySheaf ω (s.degree ⟨h ζ.1, hh ζ.2⟩)) ⟶
+    (hm' : s'.degree ζ = s.degree ⟨h ζ.1, hh.mapsTo ζ.2⟩)
+    (a : (modulesStalkFunctor W (h y)).obj (cohomologySheaf ω (s.degree ⟨h ζ.1, hh.mapsTo ζ.2⟩)) ⟶
       (ModuleCat.restrictScalars (h.stalkMap y).hom).obj
-        ((modulesStalkFunctor Y y).obj (cohomologySheaf ω' (s.degree ⟨h ζ.1, hh ζ.2⟩))))
-    (b : (modulesStalkFunctor W (h ζ.1)).obj (cohomologySheaf ω (s.degree ⟨h ζ.1, hh ζ.2⟩)) ⟶
+        ((modulesStalkFunctor Y y).obj (cohomologySheaf ω' (s.degree ⟨h ζ.1, hh.mapsTo ζ.2⟩))))
+    (b : (modulesStalkFunctor W (h ζ.1)).obj (cohomologySheaf ω (s.degree ⟨h ζ.1, hh.mapsTo ζ.2⟩)) ⟶
       (ModuleCat.restrictScalars (h.stalkMap ζ.1).hom).obj
-        ((modulesStalkFunctor Y ζ.1).obj (cohomologySheaf ω' (s.degree ⟨h ζ.1, hh ζ.2⟩))))
+        ((modulesStalkFunctor Y ζ.1).obj (cohomologySheaf ω' (s.degree ⟨h ζ.1, hh.mapsTo ζ.2⟩))))
     (ha : Function.Surjective a)
     (hab : ∀ g, specializationMap _ hζ (a g) = b (specializationMap _ (hζ.map h.continuous) g))
-    (hs : hm' ▸ s'.val ζ = b (s.val ⟨h ζ.1, hh ζ.2⟩)) :
+    (hs : hm' ▸ s'.val ζ = b (s.val ⟨h ζ.1, hh.mapsTo ζ.2⟩)) :
     s'.divisor hω' y = s.divisor hω (h y) := by
   by_cases hy : coheight y = 1
   swap
@@ -95,7 +95,7 @@ theorem divisor_apply_eq_divisor_apply (h : Y ⟶ W) (hω : IsDualizingComplex �
       not_not.1 fun h0 ↦ hy ((coheight_apply_of_isIso_stalkMap h y).symm.trans
         (s.isWeilDivisor_divisor hω h0))]
   obtain ⟨g, f, hg, hf, hsf, hn⟩ := s.exists_eq_smul_specializationMap hω
-    ((coheight_apply_of_isIso_stalkMap h y).trans hy) (η := ⟨h ζ.1, hh ζ.2⟩)
+    ((coheight_apply_of_isIso_stalkMap h y).trans hy) (η := ⟨h ζ.1, hh.mapsTo ζ.2⟩)
       (hζ.map h.continuous)
   rw [← hn, ← orderAt_genericPullback h hh f y]
   refine s'.divisor_apply_eq_orderAt hω' hy hζ hm' (g := a g) ?_ ?_ ?_
@@ -103,10 +103,10 @@ theorem divisor_apply_eq_divisor_apply (h : Y ⟶ W) (hω : IsDualizingComplex �
     obtain ⟨c, rfl⟩ := ha c
     obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.1 (hg ▸ Submodule.mem_top : c ∈ _)
     exact Submodule.mem_span_singleton.2 ⟨h.stalkMap y r, (a.hom.map_smul r g).symm⟩
-  · obtain ⟨b, hb⟩ := (isField_stalk_of_mem_genericPoints (hh ζ.2)).mul_inv_cancel hf
+  · obtain ⟨b, hb⟩ := (isField_stalk_of_mem_genericPoints (hh.mapsTo ζ.2)).mul_inv_cancel hf
     refine left_ne_zero_of_mul_eq_one (b := h.stalkMap ζ.1 b) ?_
     exact (map_mul (h.stalkMap ζ.1).hom _ _).symm.trans ((congrArg _ hb).trans (map_one _))
   · exact hs.trans ((congrArg b hsf).trans ((b.hom.map_smul _ _).trans
-      (congrArg (fun c ↦ h.stalkMap ζ.1 (f ⟨h ζ.1, hh ζ.2⟩) • c) (hab g).symm)))
+      (congrArg (fun c ↦ h.stalkMap ζ.1 (f ⟨h ζ.1, hh.mapsTo ζ.2⟩) • c) (hab g).symm)))
 
 end AlgebraicGeometry.RationalSection

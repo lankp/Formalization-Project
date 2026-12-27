@@ -7,12 +7,13 @@ module
 
 public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.Defs
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Dominant.ModificationCancellation
+import Mathlib.AlgebraicGeometry.Morphisms.Separated
 
 /-!
 # Morphisms of normal models
 
-A morphism of models of a scheme `X` is proper, and birational if `X` is integral.  A
-normal integral scheme is a model of itself.
+A morphism of models of a scheme `X` is proper.  If `X` is integral, then it is birational, and it
+is the only one between the two models.  A normal integral scheme is a model of itself.
 
 ## Main definitions
 
@@ -21,6 +22,8 @@ normal integral scheme is a model of itself.
 ## Main results
 
 * `AlgebraicGeometry.NormalModel.isBirational_scheme`: a morphism of models is birational.
+* `AlgebraicGeometry.NormalModel.subsingleton_hom`: there is at most one morphism between two
+  models.
 * `AlgebraicGeometry.NormalModel.IsBirationalTransform.symm`: being a birational transform is a
   symmetric relation.
 * `AlgebraicGeometry.NormalModel.localSubring_injective`: over a separated integral scheme, a point
@@ -31,7 +34,7 @@ normal integral scheme is a model of itself.
 ## References
 
 * [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definitions 10.3
-  and 10.7 and Lemma 10.9 (1).
+  and 10.7, Remark 10.4 (1) and Lemma 10.9 (1).
 
 ## Tags
 
@@ -55,8 +58,13 @@ theorem isBirational (V : NormalModel X) : IsBirational V.ρ := V.property.2.2.2
 theorem Hom.scheme_ρ {V' V : NormalModel X} (ψ : V' ⟶ V) : Hom.scheme ψ ≫ V.ρ = V'.ρ :=
   Over.w ψ.hom
 
-/-- A morphism of models is proper. -/
-instance {V' V : NormalModel X} (ψ : V' ⟶ V) : IsProper (Hom.scheme ψ) := by
+/-- **Remark 10.4 (1)** (`subsec:klt-models-conventions-unique`), the second claim: a morphism of
+models is proper.
+
+Source statement: "Such a morphism is proper because $V^\prime$ is proper and $V$ is separated over
+$X$." -/
+@[paper Lan26m "subsec:klt-models-conventions-unique" "(proper)"]
+instance instIsProperScheme {V' V : NormalModel X} (ψ : V' ⟶ V) : IsProper (Hom.scheme ψ) := by
   have : IsProper (Hom.scheme ψ ≫ V.ρ) := by
     rw [Hom.scheme_ρ]
     infer_instance
@@ -78,7 +86,11 @@ section Integral
 
 variable [IsIntegral X]
 
-/-- A morphism of models is birational. -/
+/-- **Remark 10.4 (1)** (`subsec:klt-models-conventions-unique`), the third claim: a morphism of
+models is birational.
+
+Source statement: "By [Lemma 8.4 (3)], it is birational." -/
+@[paper Lan26m "subsec:klt-models-conventions-unique" "(birational)"]
 theorem isBirational_scheme {V' V : NormalModel X} (ψ : V' ⟶ V) : IsBirational (Hom.scheme ψ) :=
   isBirational_of_comp_of_isIntegral _ V.ρ (by rw [Hom.scheme_ρ]; exact V'.isBirational)
     V.isBirational
@@ -86,6 +98,36 @@ theorem isBirational_scheme {V' V : NormalModel X} (ψ : V' ⟶ V) : IsBirationa
 /-- A morphism of models is dominant. -/
 instance {V' V : NormalModel X} (ψ : V' ⟶ V) : IsDominant (Hom.scheme ψ) :=
   (isBirational_scheme ψ).isDominant
+
+/-- **Remark 10.4 (1)** (`subsec:klt-models-conventions-unique`): there is at most one morphism
+between two models.
+
+Source statement: "There exists at most one morphism between two models." -/
+@[paper Lan26m "subsec:klt-models-conventions-unique"]
+theorem subsingleton_hom (V' V : NormalModel X) : Subsingleton (V' ⟶ V) := by
+  refine ⟨fun ψ φ ↦ ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)⟩
+  let ξ := genericPoint V.scheme
+  have : IsIso (V.ρ.stalkMap ξ) := V.isBirational.2 ξ (by simp [ξ, genericPoints_eq_singleton])
+  have : Mono (V.scheme.fromSpecStalk ξ ≫ V.ρ) := by
+    rw [← Scheme.SpecMap_stalkMap_fromSpecStalk]
+    infer_instance
+  have key (χ : V' ⟶ V) : ∃ g, V'.scheme.fromSpecStalk (genericPoint V'.scheme) ≫ Hom.scheme χ =
+      g ≫ V.scheme.fromSpecStalk ξ := by
+    have e : Hom.scheme χ (genericPoint V'.scheme) = ξ :=
+      ((tfae_isDominant_of_isIntegral (Hom.scheme χ)).out 1 2).1
+        (isBirational_scheme χ).isDominant
+    rw [← e]
+    exact ⟨_, (Scheme.SpecMap_stalkMap_fromSpecStalk _).symm⟩
+  obtain ⟨g, hg⟩ := key ψ
+  obtain ⟨g', hg'⟩ := key φ
+  have h : Hom.scheme ψ ≫ V.ρ = Hom.scheme φ ≫ V.ρ := by rw [Hom.scheme_ρ, Hom.scheme_ρ]
+  have : IsDominant (V'.scheme.fromSpecStalk (genericPoint V'.scheme)) :=
+    ⟨dense_iff_closure_eq.2 (Set.univ_subset_iff.1 ((genericPoint_spec V'.scheme).symm.subset.trans
+      (closure_mono (Set.singleton_subset_iff.2 ⟨_, V'.scheme.fromSpecStalk_closedPoint⟩))))⟩
+  have hgg : g = g' := by
+    rw [← cancel_mono (V.scheme.fromSpecStalk ξ ≫ V.ρ), ← reassoc_of% hg, h, reassoc_of% hg']
+  exact ext_of_isDominant_of_isSeparated V.ρ h (V'.scheme.fromSpecStalk (genericPoint V'.scheme))
+    (hg.trans (hgg ▸ hg'.symm))
 
 /-- Being a birational transform is a symmetric relation. -/
 theorem IsBirationalTransform.symm {V V' : NormalModel X} {y : V.scheme} {y' : V'.scheme}

@@ -59,9 +59,11 @@ is a morphism over `X`.
 
 Source statement: "A \textbf{model} is a normal integral scheme $V$ together with a proper
 birational morphism $\rho\colon V \to X$. By a \textbf{morphism of models} we mean a morphism over
-$X$. [...]"
+$X$. [...] The symbol $K_V$ always denotes the canonical divisor associated with
+$\rho^!\omega^\bullet_X$ and $s$."
 
-The rest of the definition is the notation $K_V$ for the canonical divisor of a model.
+For a dualizing complex `ω` with `hω : IsDualizingComplex ω.obj` and a rational section `s` of it,
+the divisor $K_V$ is `AlgebraicGeometry.canonicalDivisor V.ρ V.isBirational hω s`.
 
 Here `X` is an arbitrary scheme.  `NormalModel` is an abbreviation so that its category structure is
 that of the full subcategory of the schemes over `X`. -/

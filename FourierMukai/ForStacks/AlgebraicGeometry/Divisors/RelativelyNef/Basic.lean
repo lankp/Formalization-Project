@@ -60,7 +60,7 @@ variable [IsNormal W] [IsLocallyNoetherian W]
 
 /-- The pullback of a Cartier divisor has integral coefficients. -/
 theorem exists_toRat_eq_ratCartierPullback (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {D : AlgebraicCycle W ℤ}
+    (hh : IsMaximallyDominating h) {D : AlgebraicCycle W ℤ}
     (hD : D.IsLocallyPrincipal) (hD' : IsRatCartier D.toRat) :
     ∃ E : AlgebraicCycle Y ℤ, E.toRat = ratCartierPullback h hh hD' := by
   refine ⟨(ratCartierPullback h hh hD').roundDown, ?_⟩
@@ -73,7 +73,7 @@ theorem exists_toRat_eq_ratCartierPullback (h : Y ⟶ W)
 /-- For a `ℚ`-Cartier divisor `M` on `W` there are $r > 0$, the Cartier divisor $E = rM$ and the
 Cartier divisor $E' = r h^*M$, and $\mathcal{O}_Y(E') \cong h^*\mathcal{O}_W(E)$. -/
 theorem IsRatCartier.exists_pullback_divisorSheaf_iso (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {M : AlgebraicCycle W ℚ}
+    (hh : IsMaximallyDominating h) {M : AlgebraicCycle W ℚ}
     (hM : IsRatCartier M) :
     ∃ (r : ℕ) (E : AlgebraicCycle W ℤ) (E' : AlgebraicCycle Y ℤ), 0 < r ∧ E.toRat = r • M ∧
       E.IsLocallyPrincipal ∧ E'.toRat = r • ratCartierPullback h hh hM ∧ E'.IsLocallyPrincipal ∧
@@ -96,7 +96,7 @@ $\mathbb{Q}$-Cartier divisor on $W$. Then $h^\ast M$ is $(\pi \circ h)$-nef".
 
 It is enough that `h` maps generic points to generic points, so that the pullback is defined. -/
 theorem IsRelativelyNef.ratCartierPullback_comp (h : Y ⟶ W) (π : W ⟶ X) [IsProper h] [IsProper π]
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {M : AlgebraicCycle W ℚ}
+    (hh : IsMaximallyDominating h) {M : AlgebraicCycle W ℚ}
     (hM : IsRelativelyNef π M) : IsRelativelyNef (h ≫ π) (ratCartierPullback h hh hM.1) := by
   obtain ⟨r, E, E', hr, hE, hl, hE', hl', ⟨e⟩⟩ := hM.1.exists_pullback_divisorSheaf_iso h hh
   have := hl.isInvertible_divisorSheaf
@@ -140,7 +140,7 @@ $h^\ast M$ on $C$ is zero. Thus, $h^\ast M$ is also $h$-nef."
 It is enough that `h` maps generic points to generic points, so that the pullback is defined, and
 `M` can be any `ℚ`-Cartier divisor. -/
 theorem isRelativelyNef_ratCartierPullback (h : Y ⟶ W) [IsProper h]
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {M : AlgebraicCycle W ℚ}
+    (hh : IsMaximallyDominating h) {M : AlgebraicCycle W ℚ}
     (hM : IsRatCartier M) : IsRelativelyNef h (ratCartierPullback h hh hM) := by
   obtain ⟨r, E, E', hr, hE, hl, hE', hl', ⟨e⟩⟩ := hM.exists_pullback_divisorSheaf_iso h hh
   have := hl.isInvertible_divisorSheaf
@@ -169,8 +169,8 @@ $\mathbb{Q}$-Cartier divisor on $W$. Then $h^\ast M$ is $(\pi \circ h)$-nef and 
 @[paper Lan26m "rem:vanishing-divisors" "(3, nef)"]
 theorem IsRelativelyNef.ratCartierPullback (h : Y ⟶ W) (π : W ⟶ X) [IsProper h] [IsProper π]
     (hh : IsBirational h) {M : AlgebraicCycle W ℚ} (hM : IsRelativelyNef π M) :
-    IsRelativelyNef (h ≫ π) (ratCartierPullback h hh.bijOn.mapsTo hM.1) ∧
-      IsRelativelyNef h (ratCartierPullback h hh.bijOn.mapsTo hM.1) :=
+    IsRelativelyNef (h ≫ π) (ratCartierPullback h hh.isMaximallyDominating hM.1) ∧
+      IsRelativelyNef h (ratCartierPullback h hh.isMaximallyDominating hM.1) :=
   ⟨hM.ratCartierPullback_comp h π _, isRelativelyNef_ratCartierPullback h _ hM.1⟩
 
 end AlgebraicGeometry

@@ -36,7 +36,7 @@ universe u
 namespace AlgebraicGeometry
 
 variable {W Y : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W] [IsNormal Y]
-  [IsLocallyNoetherian Y] (h : Y ⟶ W) (hh : Set.MapsTo h (genericPoints Y) (genericPoints W))
+  [IsLocallyNoetherian Y] (h : Y ⟶ W) (hh : IsMaximallyDominating h)
   {D : AlgebraicCycle W ℚ} (hD : IsRatCartier D)
 
 /-- If $nD|_U = \operatorname{div}(\psi)$, then $n h^*D = \operatorname{div}(h^*\psi)$ on
@@ -125,7 +125,7 @@ $D$ on $W$." -/
 theorem ratCartierPullback_strictTransform {W Y : Scheme.{u}} [IsNoetherian W] [IsNormal W]
     [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
     {D : AlgebraicCycle W ℚ} (hD : IsRatCartier D) {w : W} (hw : coheight w = 1) :
-    ratCartierPullback h hh.bijOn.mapsTo hD (strictTransform h hh hw) = D w := by
+    ratCartierPullback h hh.isMaximallyDominating hD (strictTransform h hh hw) = D w := by
   have := isIso_stalkMap_strictTransform h hh hw
   rw [ratCartierPullback_apply_of_isIso_stalkMap, apply_strictTransform]
 

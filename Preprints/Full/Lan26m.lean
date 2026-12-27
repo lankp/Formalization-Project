@@ -21,20 +21,36 @@ import FourierMukai.DirectImageLocalization.Linear.Defs
 import FourierMukai.DirectImageLocalization.LocalReduction.Defs
 import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
+import FourierMukai.ForMathlib.FieldTheory.KummerExtension.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.CrepantDivisor.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Pairs.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Ramification.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatAmple.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Pullback.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatLinearEquivalence.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RationalSection.Pullback.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RegularPullback.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyNef.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.StrictNormalCrossings.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.WeilDivisor.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.KummerCover.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.BirationalTransform.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.Discrepancy.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
+import FourierMukai.ForStacks.RingTheory.KummerAlgebra.Defs
 import FourierMukai.RelativelyPerfect.Defs
+import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingSheafProductFactor
 import StacksFrontier.AlgebraicGeometry.AmplePullback.Affine
 import StacksFrontier.AlgebraicGeometry.Blowup.ReesAlgebra.BlowUp
 import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartierAffineLocal
+import StacksFrontier.AlgebraicGeometry.Duality.Compactification.ShriekComposition
+import StacksFrontier.AlgebraicGeometry.Duality.DualizingComplexUniqueness
+import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DerivedStalkModel
 import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingComplexOfCharts
+import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekEtale
 import StacksFrontier.AlgebraicGeometry.FunctionField.DominantMap
 import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RelativeRegularImmersion.Containing
 import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
@@ -56,8 +72,13 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersection
 import StacksFrontier.CategoryTheory.Triangulated.Quotient
+import StacksFrontier.Homology.Tor.DerivedExtensionScalars
+import StacksFrontier.RingTheory.Dualizing.Complex
+import StacksFrontier.RingTheory.Excellent.Basic
 import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
 import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
+import StacksFrontier.RingTheory.Regular.RegularRingHom
+import StacksFrontier.RingTheory.RegularLocalRing.SystemOfParameters
 
 /-!
 # The numbered results of [Lan26m] proved in the third tier
@@ -4488,6 +4509,640 @@ end Dualizing
 
 end
 
+/-! ### Section 9: dualizing complexes -/
+
+section
+
+open CategoryTheory TopologicalSpace Order AlgebraicGeometry
+
+universe w u
+
+section DualizingComplexes
+
+open Stacks.Duality
+
+section
+
+attribute [local instance] HasDerivedCategory.standard
+
+/-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), uniqueness of dualizing complexes
+on a connected scheme.
+
+Source statement: "On a connected Noetherian scheme, a dualizing complex is unique up to tensoring
+with an invertible sheaf and shifting".
+
+The scheme is only locally Noetherian; the invertible sheaf is placed in degree `m`, so the shift is
+by `-m`. -/
+theorem remind_vanishing_dualizing_complexes_uniqueness {W : Scheme.{u}} [IsLocallyNoetherian W]
+    [ConnectedSpace W] (K K' : DerivedCategory W.Modules)
+    (hK : Stacks.Duality.IsDualizingComplex K) (hK' : Stacks.Duality.IsDualizingComplex K') :
+    letI := Scheme.Modules.derivedMonoidal W
+    ∃ (m : ℤ) (ℒ : W.Modules), Stacks.SheafOfModules.Tensor.IsInvertibleModule W.sheaf ℒ ∧
+      Nonempty (K' ≅ MonoidalCategory.tensorObj K
+        ((DerivedCategory.singleFunctor W.Modules m).obj ℒ)) := by
+  sorry
+
+/-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), stalks: the stalk of a dualizing
+complex at a point is a dualizing complex of the local ring.
+
+Source statement: "The stalk of a dualizing complex at a point is a dualizing complex of the local
+ring." -/
+theorem remind_vanishing_dualizing_complexes_stalks {X : Scheme.{u}} [IsLocallyNoetherian X]
+    [HasDerivedCategory.{w} X.Modules] {K : DerivedCategory X.Modules}
+    (hK : Stacks.Duality.IsDualizingComplex K) (x : X) :
+    Dualizing.IsDualizingComplex ((modulesStalkFunctor x).mapDerivedCategory.obj K) := by
+  sorry
+
+/-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), regular local rings: a dualizing
+complex of a regular local ring `A` is isomorphic to `A`, placed in one degree.
+
+Source statement: "A dualizing complex of a regular local ring $A$ is isomorphic to $A[n]$ for an
+integer $n$."
+
+The integer of the print is the negative of the degree here. -/
+theorem remind_vanishing_dualizing_complexes_regular_local_rings {A : Type u} [CommRing A]
+    [IsRegularLocalRing A] {K : DerivedCategory (ModuleCat.{u} A)}
+    (hK : Dualizing.IsDualizingComplex K) :
+    ∃ n : ℤ, Nonempty (K ≅ (DerivedCategory.singleFunctor (ModuleCat.{u} A) n).obj
+      (ModuleCat.of A A)) := by
+  sorry
+
+end
+
+section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+variable {Y W : Scheme.{u}} [AlgebraicGeometry.IsNoetherian W]
+
+/-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), the twisted inverse image of a
+dualizing complex is a dualizing complex.
+
+Source statement: "Let $W$ be a Noetherian scheme with a dualizing complex $\omega^\bullet_W$ and
+$g\colon Y \to W$ be a separated morphism of finite type.  Then $g^!\omega^\bullet_W$ is a dualizing
+complex on $Y$."
+
+The functor `g^!` is AxiomMath's `Stacks.Duality.upperShriek` ([Stacks, Tag 0A9Y]), formed with any
+compactification `j` of `g`. -/
+theorem remind_vanishing_dualizing_complexes_shriek (g : Y ⟶ W) [IsSeparated g]
+    [LocallyOfFiniteType g] [QuasiCompact g] (j : CompactificationOf (Over.mk g))
+    (K : quasiCoherentDerivedCategory W) (hK : IsDualizingComplex K.obj) :
+    IsDualizingComplex ((upperShriek (ftsHomToBase g) j).obj K).obj := by
+  sorry
+
+/-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), the twisted inverse image of a
+dualizing complex along a proper morphism `g`, where `g^!` is the right adjoint of the derived
+direct image.
+
+Source statement: "Then $g^!\omega^\bullet_W$ is a dualizing complex on $Y$."
+
+The scheme `Y` is Noetherian since `g` is of finite type; it is an assumption because `g^!` is
+formed for quasi-compact, quasi-separated schemes. -/
+theorem remind_vanishing_dualizing_complexes_shriek_proper [AlgebraicGeometry.IsNoetherian Y]
+    (g : Y ⟶ W) [IsProper g] (K : quasiCoherentDerivedCategory W)
+    (hK : IsDualizingComplex K.obj) : IsDualizingComplex ((properShriek g).obj K).obj := by
+  sorry
+
+/-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), the twisted inverse image
+along an étale morphism `g`.
+
+Source statement: "If $g$ is étale, then $g^! \cong \mathbf{L}g^\ast$".
+
+The isomorphism is one of functors on the bounded below complexes with quasi-coherent cohomology,
+for each compactification `j` of `g`. -/
+theorem remind_vanishing_dualizing_complexes_etale (g : Y ⟶ W) [IsSeparated g]
+    [LocallyOfFiniteType g] [QuasiCompact g] [Etale g] (j : CompactificationOf (Over.mk g)) :
+    Nonempty ((ObjectProperty.ι _ : quasiCoherentDerivedCategoryPlusOfModel W ⥤ _) ⋙
+        upperShriek (ftsHomToBase g) j ≅
+      (ObjectProperty.ι _ : quasiCoherentDerivedCategoryPlusOfModel W ⥤ _) ⋙
+        quasiCoherentDerivedPullback' g) := by
+  sorry
+
+/-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), the twisted inverse image along a
+composition.
+
+Source statement: "For a separated morphism of finite type $f\colon Y^\prime \to Y$, we have
+$(g \circ f)^! \cong f^! \circ g^!$".
+
+The morphisms `f` and `g` are any morphisms of schemes separated and of finite type over a
+Noetherian scheme `S`; the source has `S = W`, the target of `g`.  The isomorphism is one of
+functors on the bounded below complexes with quasi-coherent cohomology, for all compactifications
+of $g \circ f$, `f` and `g`. -/
+theorem remind_vanishing_dualizing_complexes_composition {S : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian S] {Y' Y Z : FTS S} (f : Y' ⟶ Y) (g : Y ⟶ Z)
+    (k : CompactificationOf (Over.mk (f ≫ g).left)) (j : CompactificationOf (Over.mk f.left))
+    (i : CompactificationOf (Over.mk g.left)) :
+    Nonempty (compactificationUpperShriek (f ≫ g) k ≅
+      upperShriekPlusAtModel i ⋙ compactificationUpperShriek f j) := by
+  sorry
+
+end
+
+end DualizingComplexes
+
+/-! ### Section 9: discrepancies -/
+
+section Discrepancies
+
+open Stacks.Duality AlgebraicGeometry.Scheme
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+variable {W Y Y' Y₁ Y₂ : Scheme.{u}} [IsNoetherian W] [IsNormal W] [IsNoetherian Y] [IsNormal Y]
+  [IsNoetherian Y'] [IsNormal Y'] [IsNoetherian Y₁] [IsNormal Y₁] [IsNoetherian Y₂] [IsNormal Y₂]
+  {ω : quasiCoherentDerivedCategory W} {Δ : AlgebraicCycle W ℚ}
+
+/-- **Lemma 9.13 (1)** (`lem:vanishing-discrepancies-model`), the first claim: a prime divisor and
+its strict transform have the same discrepancy.
+
+Source statement: "Let $g\colon Y^\prime \to Y$ be a proper birational morphism with $Y^\prime$
+normal and $F$ be a prime divisor of $Y$. [...] Then $a(g^{-1}_\ast F, W,\Delta) = a(F, W,\Delta)$."
+
+The prime divisor `F` is given by its generic point `y`. -/
+theorem lem_vanishing_discrepancies_model_strict_transforms (g : Y' ⟶ Y) (h : Y ⟶ W) [IsProper g]
+    [IsProper h] (hg : IsBirational g) (hh : IsBirational h) (hgh : IsBirational (g ≫ h))
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) {y : Y} (hy : coheight y = 1) :
+    discrepancy (g ≫ h) hgh hω s hΔ (strictTransform g hg hy) = discrepancy h hh hω s hΔ y := by
+  sorry
+
+/-- **Lemma 9.13 (1)** (`lem:vanishing-discrepancies-model`), the second claim: the discrepancy
+depends only on the image of the generic point of the prime divisor in `W` and on its local ring
+inside the function field.
+
+Source statement: "For $k = 1, 2$, let $h_k\colon Y_k \to W$ be a proper birational morphism with
+$Y_k$ normal and $F_k \subseteq Y_k$ be a prime divisor. [...] More generally, if the generic points
+of $F_1$ and $F_2$ have the same image $w$ in $W$ and the same local ring inside the function field
+of the component of $W$ containing $w$, then $a(F_1, W,\Delta) = a(F_2, W,\Delta)$."
+
+The prime divisors are given by their generic points $y_1$ and $y_2$, and `η` is the generic point
+of the component of `W`.  An element `f` of the function field $\mathcal{O}_{W,\eta}$ lies in the
+local ring of $Y_k$ at $y_k$ if its pullback to the generic point of the component of $y_k$ comes
+from an element `a` of that local ring; the hypothesis `hR` says that these are the same `f` for
+$k = 1, 2$. -/
+theorem lem_vanishing_discrepancies_model_local_rings (hW : IsExcellentScheme W) (h₁ : Y₁ ⟶ W)
+    (h₂ : Y₂ ⟶ W) [IsProper h₁] [IsProper h₂] (hh₁ : IsBirational h₁) (hh₂ : IsBirational h₂)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) {y₁ : Y₁} {y₂ : Y₂} (hy₁ : coheight y₁ = 1)
+    (hy₂ : coheight y₂ = 1) (hy : h₁ y₁ = h₂ y₂) {η : W}
+    (hη₁ : h₁ (Y₁.componentGenericPoint y₁) = η) (hη₂ : h₂ (Y₂.componentGenericPoint y₂) = η)
+    (hR : ∀ f : W.presheaf.stalk η,
+      (∃ a, Y₁.presheaf.stalkSpecializes (Y₁.componentGenericPoint_specializes y₁) a =
+        h₁.stalkMap _ (W.presheaf.stalkSpecializes (specializes_of_eq hη₁) f)) ↔
+      ∃ a, Y₂.presheaf.stalkSpecializes (Y₂.componentGenericPoint_specializes y₂) a =
+        h₂.stalkMap _ (W.presheaf.stalkSpecializes (specializes_of_eq hη₂) f)) :
+    discrepancy h₁ hh₁ hω s hΔ y₁ = discrepancy h₂ hh₂ hω s hΔ y₂ := by
+  sorry
+
+omit [AlgebraicGeometry.IsNoetherian W] [AlgebraicGeometry.IsNoetherian Y₁]
+  [AlgebraicGeometry.IsNoetherian Y₂] in
+/-- **Lemma 9.13 (1)** (`lem:vanishing-discrepancies-model`), the last claim: if `W` is separated,
+two points with the same local ring inside the function field have the same image in `W`.
+
+Source statement: "If $W$ is separated, then the condition on the image is automatic."
+
+The local rings are compared as in `lem_vanishing_discrepancies_model_local_rings`. -/
+theorem lem_vanishing_discrepancies_model_separated [W.IsSeparated] (h₁ : Y₁ ⟶ W) (h₂ : Y₂ ⟶ W)
+    (hh₁ : IsBirational h₁) (hh₂ : IsBirational h₂) {y₁ : Y₁} {y₂ : Y₂} {η : W}
+    (hη₁ : h₁ (Y₁.componentGenericPoint y₁) = η) (hη₂ : h₂ (Y₂.componentGenericPoint y₂) = η)
+    (hR : ∀ f : W.presheaf.stalk η,
+      (∃ a, Y₁.presheaf.stalkSpecializes (Y₁.componentGenericPoint_specializes y₁) a =
+        h₁.stalkMap _ (W.presheaf.stalkSpecializes (specializes_of_eq hη₁) f)) ↔
+      ∃ a, Y₂.presheaf.stalkSpecializes (Y₂.componentGenericPoint_specializes y₂) a =
+        h₂.stalkMap _ (W.presheaf.stalkSpecializes (specializes_of_eq hη₂) f)) :
+    h₁ y₁ = h₂ y₂ := by
+  sorry
+
+/-- **Lemma 9.13 (3)** (`lem:vanishing-discrepancies-one`), the first claim: if the discrepancies
+with respect to $(Y, B)$ are greater than $-1$, for $B = h^*(K_W + \Delta) - K_Y$, then
+$(W, \Delta)$ is klt.
+
+Source statement: "Assume that $\Delta$ is effective.  Set $B := h^\ast(K_W+\Delta) - K_Y$. Suppose
+that $a(G, Y,B) > -1$ for every prime divisor $G$ of every normal scheme proper and birational over
+$Y$ [...]. Then $(W,\Delta)$ is klt."
+
+The discrepancies with respect to $(Y, B)$ are taken for the dualizing complex $h^!\omega$ and the
+rational section which defines $K_Y$; that $K_Y + B$ is `ℚ`-Cartier is not a condition, and `hB`
+may use it. -/
+theorem lem_vanishing_discrepancies_one_first_claim (hW : IsExcellentScheme W)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (hw : Δ.IsWeilDivisor) (h0 : 0 ≤ Δ)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) (h : Y ⟶ W) [IsProper h]
+    (hh : IsBirational h)
+    (hB : ∀ (hK : IsRatCartier (logCanonicalDivisor (isDualizingComplex_properShriek h ω hω)
+        (s.properShriek h hh hω) (crepantDivisor h hh hω s hΔ)))
+      (Z : Scheme.{u}) [IsNoetherian Z] [IsNormal Z] (g : Z ⟶ Y) [IsProper g]
+      (hg : IsBirational g) (z : Z), coheight z = 1 →
+        -1 < discrepancy g hg (isDualizingComplex_properShriek h ω hω)
+          (s.properShriek h hh hω) hK z) :
+    IsKltPair Δ := by
+  sorry
+
+/-- **Lemma 9.13 (5)** (`lem:vanishing-discrepancies-local`): discrepancies are unchanged by
+restriction to an open subscheme $W_1$ of `W`.
+
+Source statement: "Let $W_1 \subseteq W$ be open and $F$ be a prime divisor of $Y$ meeting
+$|h|^{-1}(|W_1|)$. Consider the restriction $Y \times_W W_1 \to W_1$ of $h$. Then the discrepancy of
+$F \cap |h|^{-1}(|W_1|)$ with respect to $(W_1,\Delta|_{W_1})$ and this restriction equals $a(F,
+W,\Delta)$."
+
+The restriction of `Δ` is the divisor $\Delta_1$ on $W_1$ with the same coefficients.  The
+discrepancies on $W_1$ are taken for any dualizing complex $\omega_1$ and any rational section
+$s_1$ of it; that the restriction of `h` is birational and that $K_{W_1} + \Delta_1$ is
+`ℚ`-Cartier is part of the statement.  The equality holds at every point of $h^{-1}(W_1)$, and the
+prime divisor `F` meets $h^{-1}(W_1)$ if and only if its generic point lies in it. -/
+theorem lem_vanishing_discrepancies_local (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
+    (W₁ : W.Opens) [IsNoetherian W₁.toScheme] [IsNoetherian (h ⁻¹ᵁ W₁).toScheme]
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
+    {Δ₁ : AlgebraicCycle W₁.toScheme ℚ} (hΔ₁ : ∀ x, Δ₁ x = Δ (W₁.ι x))
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ))
+    {ω₁ : quasiCoherentDerivedCategory W₁.toScheme} (hω₁ : IsDualizingComplex ω₁.obj)
+    (s₁ : RationalSection ω₁.obj) :
+    ∃ (hh₁ : IsBirational (h ∣_ W₁)) (hK : IsRatCartier (logCanonicalDivisor hω₁ s₁ Δ₁)),
+      ∀ y : (h ⁻¹ᵁ W₁).toScheme,
+        discrepancy (h ∣_ W₁) hh₁ hω₁ s₁ hK y = discrepancy h hh hω s hΔ ((h ⁻¹ᵁ W₁).ι y) := by
+  sorry
+
+end Discrepancies
+
+/-! ### Section 9: Kummer covers -/
+
+section KummerCovers
+
+open TensorProduct IsLocalRing
+
+variable {B ι : Type u} [CommRing B] (a : ι → B) (w : ℕ)
+
+/-- **Lemma 9.20 (1)** (`lem:vanishing-kummer-regular`), the module structure: the ring
+$B_3 = B[t_i : i \in \iota]/(t_i^w - a_i)$ is finite and free over `B`.
+
+Source statement: "Pick a unit $u$ of $B_1$, an integer $w \geq 1$, and elements $z_1, \ldots, z_c
+\in B_1$ with $c \geq 0$. [...] Set $B_3 := B_1[T,s_1,\dots,s_c]/(T^w - u, s_1^w - z_1,\dots,s_c^w -
+z_c)$ [...]. The ring $B_3$ is finite and free over $B_1$".
+
+The unit $u$ and the elements $z_1, \dots, z_c$ are the members of the family `a`; a unit vanishes
+at no point, so that $u$ is not treated separately, here and below. -/
+theorem lem_vanishing_kummer_regular_free [Finite ι] [NeZero w] :
+    Module.Free B (KummerAlgebra a w) ∧ Module.Finite B (KummerAlgebra a w) := by
+  sorry
+
+/-- **Lemma 9.20 (1)** (`lem:vanishing-kummer-regular`), regularity.
+
+Source statement: "Suppose that, for every point $y^\prime \in Y_1$, those $z_j$ which vanish at
+$y^\prime$ form part of a regular system of parameters of $\mathcal{O}_{Y_1,y^\prime}$. [...] $U$ is
+regular."
+
+The integer `w` is a unit of `B` since the print assumes $\mathbb{Q} \subseteq B$.  It is not needed
+that `B` is a domain. -/
+theorem lem_vanishing_kummer_regular [Finite ι] [NeZero w] [IsRegularRing B]
+    (ha : ∀ (p : Ideal B) [p.IsPrime], IsPartOfRegularParametersAt a p) (hw : IsUnit (w : B)) :
+    IsRegularRing (KummerAlgebra a w) := by
+  sorry
+
+/-- **Lemma 9.20 (1) (a)** (`lem:vanishing-kummer-regular`).
+
+Source statement: "the element $s_j$ vanishes at $u^\prime$ if, and only if, $z_j$ vanishes at
+$y^\prime$". -/
+theorem lem_vanishing_kummer_regular_vanishing [NeZero w] (q : Ideal (KummerAlgebra a w))
+    [q.IsPrime] (i : ι) :
+    KummerAlgebra.root a w i ∈ q ↔ a i ∈ q.comap (algebraMap B _) := by
+  sorry
+
+/-- **Lemma 9.20 (1) (b)** (`lem:vanishing-kummer-regular`).
+
+Source statement: "those $s_j$ which vanish at $u^\prime$ form part of a regular system of
+parameters of $\mathcal{O}_{U,u^\prime}$". -/
+theorem lem_vanishing_kummer_regular_parameters [Finite ι] [NeZero w] [IsRegularRing B]
+    (ha : ∀ (p : Ideal B) [p.IsPrime], IsPartOfRegularParametersAt a p) (hw : IsUnit (w : B))
+    (q : Ideal (KummerAlgebra a w)) [q.IsPrime] :
+    IsPartOfRegularParametersAt (KummerAlgebra.root a w) q := by
+  sorry
+
+/-- **Lemma 9.20 (1) (c)** (`lem:vanishing-kummer-regular`).
+
+Source statement: "if no $z_j$ vanishes at $y^\prime$, then a regular system of parameters of
+$\mathcal{O}_{Y_1,y^\prime}$ is a regular system of parameters of $\mathcal{O}_{U,u^\prime}$."
+
+A regular system of parameters is AxiomMath's `IsLocalRing.IsRegularSystemOfParameters`. -/
+theorem lem_vanishing_kummer_regular_parameters_of_base [Finite ι] [NeZero w] [IsNoetherianRing B]
+    (p : Ideal B) [p.IsPrime] (q : Ideal (KummerAlgebra a w)) [q.IsPrime] [q.LiesOver p]
+    [Algebra (Localization.AtPrime p) (Localization.AtPrime q)]
+    [IsScalarTower B (Localization.AtPrime p) (Localization.AtPrime q)]
+    [IsRegularLocalRing (Localization.AtPrime p)] (hw : IsUnit (w : B)) (hp : ∀ i, a i ∉ p) {n : ℕ}
+    {y : Fin n → maximalIdeal (Localization.AtPrime p)} (hy : IsRegularSystemOfParameters y)
+    {y' : Fin n → maximalIdeal (Localization.AtPrime q)}
+    (h : ∀ i, (y' i : Localization.AtPrime q) =
+      algebraMap (Localization.AtPrime p) (Localization.AtPrime q) (y i)) :
+    IsRegularSystemOfParameters y' := by
+  sorry
+
+/-- **Lemma 9.20 (1)** (`lem:vanishing-kummer-regular`), the zero locus of the roots.
+
+Source statement: "Finally, the reduced closed subscheme of $U$ with support the zero locus of
+$s_1 \cdots s_c$ is empty or a strict normal crossings divisor."
+
+The root of the unit $u$ is one more factor of the product here; it is a unit, so that the zero
+locus is that of the print.  The condition on a closed subset includes that it is empty. -/
+theorem lem_vanishing_kummer_regular_normal_crossings [Fintype ι] [NeZero w] [IsRegularRing B]
+    (ha : ∀ (p : Ideal B) [p.IsPrime], IsPartOfRegularParametersAt a p) (hw : IsUnit (w : B)) :
+    HasStrictNormalCrossingsSupport (Y := Spec (.of (KummerAlgebra a w)))
+      ⟨PrimeSpectrum.zeroLocus {∏ i, KummerAlgebra.root a w i},
+        PrimeSpectrum.isClosed_zeroLocus _⟩ := by
+  sorry
+
+/-- **Lemma 9.20 (2)** (`lem:vanishing-kummer-normalization`): the ring $L' = B_3 \otimes_B K$ is a
+finite product of finite field extensions of the fraction field `K`, and $B_3$ is the integral
+closure of `B` in it.
+
+Source statement: "The ring $L^\prime := B_3 \otimes_{B_1} K$ is a finite product of finite field
+extensions of $K$. Moreover, $U$ is the normalization of $Y_1$ in $L^\prime$."
+
+A finite `K`-algebra is a finite product of finite field extensions if and only if it is reduced
+(Mathlib's `IsArtinianRing.equivPi`).  The normalization of $\operatorname{Spec}(B)$ in an algebra
+is the spectrum of the integral closure of `B`. -/
+theorem lem_vanishing_kummer_normalization [Finite ι] [NeZero w] [IsRegularRing B] [IsDomain B]
+    (ha : ∀ (p : Ideal B) [p.IsPrime], IsPartOfRegularParametersAt a p) (hw : IsUnit (w : B))
+    (K : Type u) [Field K] [Algebra B K] [IsFractionRing B K] :
+    letI : Algebra (KummerAlgebra a w) (K ⊗[B] KummerAlgebra a w) :=
+      Algebra.TensorProduct.rightAlgebra
+    IsReduced (K ⊗[B] KummerAlgebra a w) ∧ Module.Finite K (K ⊗[B] KummerAlgebra a w) ∧
+      IsIntegralClosure (KummerAlgebra a w) B (K ⊗[B] KummerAlgebra a w) := by
+  sorry
+
+variable [Finite ι] [NeZero w]
+
+/-- **Lemma 9.20 (3)** (`lem:vanishing-kummer-ramification`), images of prime divisors.
+
+Source statement: "Let $P^\prime$ be a prime divisor of $U$.  Then its image $P$ is a prime divisor
+of $Y_1$."
+
+A finite morphism is closed, so that the image is the closure of the image of the generic point;
+every point has the codimension of its image. -/
+theorem lem_vanishing_kummer_ramification_images (x : Spec (.of (KummerAlgebra a w))) :
+    coheight (kummerCover a w x) = coheight x := by
+  sorry
+
+variable [IsRegularRing B]
+  (ha : ∀ (p : Ideal B) [p.IsPrime], IsPartOfRegularParametersAt a p) (hw : IsUnit (w : B))
+
+include ha hw
+
+/-- **Lemma 9.20 (3)** (`lem:vanishing-kummer-ramification`), the ramification index over the zero
+loci.
+
+Source statement: "If $P$ is contained in the zero locus of some $z_j$, then the ramification index
+of $U \to Y_1$ at $P^\prime$ is $w$." -/
+theorem lem_vanishing_kummer_ramification {x : Spec (.of (KummerAlgebra a w))}
+    (hx : coheight x = 1) {i : ι} (hi : a i ∈ (kummerCover a w x).asIdeal) :
+    (kummerCover a w).ramificationIndex x = w := by
+  sorry
+
+/-- **Lemma 9.20 (3)** (`lem:vanishing-kummer-ramification`), the ramification index elsewhere.
+
+Source statement: "Otherwise, it is $1$." -/
+theorem lem_vanishing_kummer_ramification_unramified {x : Spec (.of (KummerAlgebra a w))}
+    (hx : coheight x = 1) (hi : ∀ i, a i ∉ (kummerCover a w x).asIdeal) :
+    (kummerCover a w).ramificationIndex x = 1 := by
+  sorry
+
+end KummerCovers
+
+/-! ### Section 9: regular base change -/
+
+section RegularBaseChange
+
+open CategoryTheory.Limits Stacks.Duality AlgebraicGeometry.Scheme
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+/-- **Lemma 9.31 (1)** (`lem:vanishing-canonical-base-change-base`), normality.
+
+Source statement: "Let $W$ be a normal excellent Noetherian scheme over $\mathbb{Q}$ with a
+dualizing complex $\omega^\bullet_W$.  Consider a regular morphism $p\colon W^\prime \to W$ with
+$W^\prime$ Noetherian and excellent.  [...]  The scheme $W^\prime$ is normal."
+
+Both schemes only have to be locally Noetherian, here and in the next statement. -/
+theorem lem_vanishing_canonical_base_change_base_normal {W W' : Scheme.{u}} [IsLocallyNoetherian W']
+    [IsLocallyNoetherian W] [IsNormal W] {p : W' ⟶ W} (hp : p.IsRegular) : IsNormal W' := by
+  sorry
+
+/-- **Lemma 9.31 (1)** (`lem:vanishing-canonical-base-change-base`), the canonical divisor.
+
+Source statement: "Suppose that $\mathbf{L}p^\ast\omega^\bullet_W$ is a dualizing complex on
+$W^\prime$.  [...]  Moreover, the canonical divisor $K_{W^\prime}$ associated with
+$\mathbf{L}p^\ast\omega^\bullet_W$ and the pullback of the rational sections defining $K_W$ is
+$p^\ast K_W$."
+
+That $W'$ is normal is no further assumption, by the statement before; a regular morphism is flat by
+definition.  The pullback of divisors is that of Definition 9.28. -/
+theorem lem_vanishing_canonical_base_change_base {W W' : Scheme.{u}} [IsNormal W]
+    [IsLocallyNoetherian W] [IsNormal W'] [IsLocallyNoetherian W'] {p : W' ⟶ W} [Flat p]
+    (hp : p.IsRegular) {ω : quasiCoherentDerivedCategory W} (hω : IsDualizingComplex ω.obj)
+    (hω' : IsDualizingComplex ((pullbackQCoh p).obj ω).obj) (s : RationalSection ω.obj) :
+    (s.pullback p).divisor hω' = (s.divisor hω).regularPullback hp := by
+  sorry
+
+variable {W W' Y Y' : Scheme.{u}} [IsNoetherian W] [IsNoetherian W'] {p : W' ⟶ W} {p' : Y' ⟶ Y}
+  {h' : Y' ⟶ W'} {h : Y ⟶ W}
+
+/-- **Lemma 9.31 (2)** (`lem:vanishing-canonical-base-change-model`), the base change of a
+resolution.
+
+Source statement: "Let $h\colon Y \to W$ be a proper birational morphism with $Y$ regular.  Denote
+by $p^\prime\colon Y \times_W W^\prime \to Y$ and
+$h^\prime\colon Y \times_W W^\prime \to W^\prime$ the projections.  Then $Y \times_W W^\prime$ is
+regular, and $h^\prime$ is proper and birational."
+
+The fibre product $Y'$ is given by a cartesian square. -/
+theorem lem_vanishing_canonical_base_change_model_regular [IsProper h] (hp : p.IsRegular)
+    (sq : IsPullback p' h' h p) (hh : IsBirational h) (hY : AlgebraicGeometry.IsRegular Y) :
+    AlgebraicGeometry.IsRegular Y' ∧ IsProper h' ∧ IsBirational h' := by
+  sorry
+
+/-- **Lemma 9.32** (`lem:vanishing-klt-base-change`), normality.
+
+Source statement: "Let $W$ be a normal excellent Noetherian scheme over $\mathbb{Q}$ with a
+dualizing complex $\omega^\bullet_W$ and $(W,\Delta)$ a klt pair.  Consider a regular morphism
+$p\colon W^\prime \to W$ with $W^\prime$ Noetherian and excellent.  [...]  Then $W^\prime$ is
+normal." -/
+theorem lem_vanishing_klt_base_change_normal [IsNormal W] (hp : p.IsRegular) : IsNormal W' := by
+  sorry
+
+variable [IsNormal W] [IsNormal W'] {ω : quasiCoherentDerivedCategory W}
+
+/-- **Lemma 9.31 (2)** (`lem:vanishing-canonical-base-change-model`), the canonical divisor.
+
+Source statement: "Moreover, the canonical divisor $K_{Y \times_W W^\prime}$ defined through
+$h^\prime$ by $\mathbf{L}p^\ast\omega^\bullet_W$ and the rational sections defining $K_{W^\prime}$
+is $(p^\prime)^\ast K_Y$."
+
+The scheme `Y` only has to be normal, which regular schemes are.  That $h'$ is proper and birational
+is no further assumption, by the statement before; that $p'$ is regular is part of the statement. -/
+theorem lem_vanishing_canonical_base_change_model [IsNoetherian Y] [IsNoetherian Y'] [IsNormal Y]
+    [IsNormal Y'] [Flat p] [IsProper h] [IsProper h'] (hp : p.IsRegular)
+    (sq : IsPullback p' h' h p) (hh : IsBirational h) (hh' : IsBirational h')
+    (hω : IsDualizingComplex ω.obj) (hω' : IsDualizingComplex ((pullbackQCoh p).obj ω).obj)
+    (s : RationalSection ω.obj) :
+    ∃ hp' : p'.IsRegular, canonicalDivisor h' hh' hω' (s.pullback p) =
+      (canonicalDivisor h hh hω s).regularPullback hp' := by
+  sorry
+
+/-- **Lemma 9.32** (`lem:vanishing-klt-base-change`), the canonical divisor.
+
+Source statement: "Suppose that $\mathbf{L}p^\ast\omega^\bullet_W$ is a dualizing complex on
+$W^\prime$.  [...]  The canonical divisor $K_{W^\prime}$ associated with
+$\mathbf{L}p^\ast\omega^\bullet_W$ and the pullback of the rational sections defining $K_W$
+satisfies $K_{W^\prime} + p^\ast\Delta = p^\ast(K_W + \Delta)$."
+
+It holds for every `ℚ`-divisor $\Delta$, and that $W'$ is normal is no further assumption, by
+`lem_vanishing_klt_base_change_normal`. -/
+theorem lem_vanishing_klt_base_change_canonical_divisor [Flat p] (hp : p.IsRegular)
+    (hω : IsDualizingComplex ω.obj) (hω' : IsDualizingComplex ((pullbackQCoh p).obj ω).obj)
+    (s : RationalSection ω.obj) (Δ : AlgebraicCycle W ℚ) :
+    logCanonicalDivisor hω' (s.pullback p) (Δ.regularPullback hp) =
+      (logCanonicalDivisor hω s Δ).regularPullback hp := by
+  sorry
+
+end RegularBaseChange
+
+/-! ### Section 9: regular homomorphisms of local rings -/
+
+section RegularHomomorphisms
+
+open IsLocalRing CochainComplex.DerivedExtensionScalars
+
+attribute [local instance] HasDerivedCategory.standard
+
+/-- **Lemma 9.33 (1)** (`lem:regular-klt-base-change`): the base change of a dualizing complex along
+a regular local homomorphism is a dualizing complex.
+
+Source statement: "Let $(S,\mathfrak{m},k)$ be an excellent local $\mathbb{Q}$-algebra with a
+dualizing complex $\omega^\bullet_S$. [...] Let $S \to S^\prime$ be a regular local homomorphism to
+an excellent Noetherian local ring.  Then $\omega^\bullet_S \otimes^{\mathbf{L}}_S S^\prime$ is a
+dualizing complex for $S^\prime$."
+
+It holds for all Noetherian local rings: it is not needed that the two rings are excellent or
+contain $\mathbb{Q}$. -/
+theorem lem_regular_klt_base_change {S S' : Type u} [CommRing S] [CommRing S'] [IsLocalRing S]
+    [IsLocalRing S'] [IsNoetherianRing S] [IsNoetherianRing S'] {f : S →+* S'} [IsLocalHom f]
+    (hf : IsRegularRingHom f) {ω : DerivedCategory (ModuleCat.{u} S)}
+    (hω : Dualizing.IsDualizingComplex ω) :
+    Dualizing.IsDualizingComplex
+      ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj ω) := by
+  sorry
+
+/-- **Lemma 9.33 (2)** (`lem:regular-klt-pair`), normality.
+
+Source statement: "Suppose that $S$ is normal [...].  Let $S \to S^\prime$ be [a regular local
+homomorphism to an excellent Noetherian local ring].  [...]  Then $S^\prime$ is normal".
+
+The rings only have to be Noetherian, and the homomorphism need not be local. -/
+theorem lem_regular_klt_pair_normal {S S' : CommRingCat.{u}} [IsNoetherianRing S]
+    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : IsRegularRingHom φ.hom) :
+    IsNormal (Spec S') := by
+  sorry
+
+variable {S : Type u} [CommRing S] [IsLocalRing S] [IsNoetherianRing S]
+
+/-- **Lemma 9.33 (3)** (`lem:regular-klt-cases`), the completion: for a Noetherian local G-ring `S`,
+the homomorphism $S \to \widehat{S}$ is a regular local homomorphism to an excellent local ring.
+
+Source statement: "Let $(S,\mathfrak{m},k)$ be an excellent local $\mathbb{Q}$-algebra with a
+dualizing complex $\omega^\bullet_S$. [...] The homomorphisms $S \to \widehat{S}$ and [...] are
+regular local homomorphisms to excellent Noetherian local rings".
+
+An excellent ring is a G-ring by definition, and it is Noetherian.  Neither a dualizing complex nor
+$\mathbb{Q} \subseteq S$ is needed. -/
+theorem lem_regular_klt_cases_completion (hS : IsGRing S) :
+    IsRegularRingHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
+      IsLocalHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
+      IsExcellent (AdicCompletion (maximalIdeal S) S) := by
+  sorry
+
+/-- **Lemma 9.33 (3)** (`lem:regular-klt-cases`), the completion of the strict henselization: let
+`S` be a Noetherian local G-ring and `A` a strict henselization of its completion $\widehat{S}$.
+Then the homomorphism $S \to \widehat{A}$ is a regular local homomorphism to an excellent local
+ring.
+
+Source statement: "The homomorphisms [...] and $S \to \widehat{(\widehat{S})^{\textrm{sh}}}$ are
+regular local homomorphisms to excellent Noetherian local rings".
+
+An excellent ring is a G-ring by definition, and it is Noetherian.  A strict henselization is
+AxiomMath's `IsLocalRing.IsHenselization` for a separable closure `K` of the residue field. -/
+theorem lem_regular_klt_cases_strict_henselization (hS : IsGRing S) {A : Type u}
+    [CommRing A] [IsLocalRing A] [Algebra (AdicCompletion (maximalIdeal S) S) A] (K : Type u)
+    [Field K] [Algebra (ResidueField (AdicCompletion (maximalIdeal S) S)) K]
+    [IsSepClosure (ResidueField (AdicCompletion (maximalIdeal S) S)) K]
+    [IsHenselization (AdicCompletion (maximalIdeal S) S) K A] :
+    let f := ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
+      (algebraMap (AdicCompletion (maximalIdeal S) S) A)).comp
+        (algebraMap S (AdicCompletion (maximalIdeal S) S))
+    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A), IsRegularRingHom f ∧ IsLocalHom f ∧
+      IsExcellent (AdicCompletion (maximalIdeal A) A) := by
+  sorry
+
+end RegularHomomorphisms
+
+/-! ### Section 9: invariants of cyclic covers -/
+
+section CyclicCovers
+
+section
+
+variable {K : Type u} [Field K] {w : ℕ} {x : K} (hw : w ≠ 0) (hx : x ≠ 0) (B : Type u) [CommRing B]
+  [Algebra B K] (a : ℤ)
+
+/-- **Lemma 9.36** (`lem:vanishing-invariants`), stability: the submodule $t^a C$ of
+$L = K[t]/(t^w - x)$, for the integral closure `C` of `B` in `L`, is stable under the
+automorphisms $\sigma_\theta$ with $\sigma_\theta(t) = \theta t$ of Setup 9.35.
+
+Source statement: "Then, for every integer $a$, the $B$-submodule $t^aC$ of $L$ is stable under
+$\mu_w$".
+
+It holds for every ring `B` with a homomorphism to `K`. -/
+theorem lem_vanishing_invariants_stable (θ : rootsOfUnity w K)
+    {f : AdjoinRoot (Polynomial.X ^ w - Polynomial.C x)}
+    (hf : f ∈ AdjoinRoot.cyclicModule B hw hx a) :
+    autAdjoinRootXPowSubC w x θ f ∈ AdjoinRoot.cyclicModule B hw hx a := by
+  sorry
+
+/-- **Lemma 9.36** (`lem:vanishing-invariants`), the first equality.
+
+Source statement: "$(t^aC)^{\mu_w} = t^aC \cap K$". -/
+theorem lem_vanishing_invariants {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ w)
+    (f : AdjoinRoot (Polynomial.X ^ w - Polynomial.C x)) :
+    (f ∈ AdjoinRoot.cyclicModule B hw hx a ∧ ∀ θ, autAdjoinRootXPowSubC w x θ f = f) ↔
+      f ∈ AdjoinRoot.cyclicModule B hw hx a ∧ ∃ k, algebraMap K _ k = f := by
+  sorry
+
+end
+
+/-- **Lemma 9.36** (`lem:vanishing-invariants`), the second equality: an element `k` of `K` lies in
+$t^a C$ if and only if it is a section of the sheaf of the divisor $-\lceil aD \rceil$.
+
+Source statement: "Set $D := \frac{1}{w}\operatorname{div}(x)$. Then, for every integer $a$, [...]
+$t^aC \cap K = \Gamma(\operatorname{Spec}(B),\mathcal{O}_{\operatorname{Spec}(B)}(-\lceil aD
+\rceil))$."
+
+The fraction field `K` of `B` is taken to be the function field of $\operatorname{Spec}(B)$, whose
+elements are the rational functions by `AlgebraicGeometry.Scheme.genericFunctionsEquiv`.  A section
+of the sheaf of a divisor is a rational function with `AlgebraicGeometry.IsDivisorSection`.  The
+statement holds for every nonzero `x` in `K`, and it needs neither a root of unity nor that `B`
+contains $\mathbb{Q}$. -/
+theorem lem_vanishing_invariants_sections {B : CommRingCat.{u}} [IsDomain B] [IsNormal (Spec B)]
+    [IsLocallyNoetherian (Spec B)] {w : ℕ} {x : (Spec B).functionField} (hw : w ≠ 0) (hx : x ≠ 0)
+    (a : ℤ) (k : (Spec B).functionField) :
+    algebraMap (Spec B).functionField (AdjoinRoot (Polynomial.X ^ w - Polynomial.C x)) k ∈
+        AdjoinRoot.cyclicModule B hw hx a ↔
+      IsDivisorSection (-AlgebraicCycle.roundUp
+        (((principalCycle ((Spec B).genericFunctionsEquiv.symm x)).toRat.mapRange
+          ((1 / w : ℚ) * ·) (mul_zero _)).mapRange ((a : ℚ) * ·) (mul_zero _))) ⊤
+            ((Spec B).genericFunctionsEquiv.symm k) := by
+  sorry
+
+end CyclicCovers
+
+end
+
 /-! ### Section 10: klt models -/
 
 section
@@ -4509,7 +5164,7 @@ equivalence.
 Source statement: "Pullbacks of $\mathbb{Q}$-Cartier $\mathbb{Q}$-divisors along morphisms of models
 preserve $\mathbb{Q}$-linear equivalence." -/
 theorem rem_klt_models_divisors_pullbacks [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) {D D' : AlgebraicCycle W ℚ}
+    (hh : IsMaximallyDominating h) {D D' : AlgebraicCycle W ℚ}
     (hD : IsRatCartier D) (hD' : IsRatCartier D') (hDD' : IsRatLinearlyEquivalent D D') :
     IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD)
       (AlgebraicGeometry.ratCartierPullback h hh hD') := by
@@ -4532,7 +5187,7 @@ Source statement: "Hence, so is its pullback to $V$." -/
 theorem rem_klt_models_divisors_pullbacks_from_base {R : CommRingCat.{u}}
     [IsLocalRing R] [IsNormal (Spec R)] [IsLocallyNoetherian (Spec R)] [IsNormal Y]
     [IsLocallyNoetherian Y] (h : Y ⟶ Spec R)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints (Spec R)))
+    (hh : IsMaximallyDominating h)
     {D : AlgebraicCycle (Spec R) ℚ} (hD : IsRatCartier D) :
     IsRatLinearlyEquivalent (AlgebraicGeometry.ratCartierPullback h hh hD) 0 := by
   sorry
@@ -4713,8 +5368,8 @@ for every nonzero $f \in K$." -/
 theorem lem_klt_models_push_push_functions [IsIntegral X] [IsNoetherian X] [X.IsSeparated]
     {V' V : NormalModel X} (ψ : V' ⟶ V) (f : X.GenericFunctions) :
     V'.birationalTransform V
-        (principalCycle (V'.ρ.genericPullback V'.isBirational.bijOn.mapsTo f)) =
-      principalCycle (V.ρ.genericPullback V.isBirational.bijOn.mapsTo f) := by
+        (principalCycle (V'.ρ.genericPullback V'.isBirational.isMaximallyDominating f)) =
+      principalCycle (V.ρ.genericPullback V.isBirational.isMaximallyDominating f) := by
   sorry
 
 /-- **Lemma 10.11** (`lem:klt-models-push`), (2): a `ℚ`-divisor on `V'` which is `ℚ`-linearly
@@ -4728,6 +5383,227 @@ theorem lem_klt_models_push_zero [IsIntegral X] [IsNoetherian X] [X.IsSeparated]
   sorry
 
 end Models
+
+/-! ### Remark 10.4, Lemma 10.9 (2) and (3) and Lemma 10.11 (1): canonical divisors -/
+
+section CanonicalDivisors
+
+open NormalModel Stacks.Duality
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+variable {X : Scheme.{u}}
+
+/-- **Remark 10.4 (1)** (`subsec:klt-models-conventions-unique`): there is at most one morphism
+between two models.
+
+Source statement: "There exists at most one morphism between two models." -/
+theorem subsec_klt_models_conventions_unique [IsIntegral X] (V' V : NormalModel X) :
+    Subsingleton (V' ⟶ V) := by
+  sorry
+
+/-- **Remark 10.4 (1)** (`subsec:klt-models-conventions-unique`), the second claim: a morphism of
+models is proper.
+
+Source statement: "Such a morphism is proper because $V^\prime$ is proper and $V$ is separated over
+$X$." -/
+theorem subsec_klt_models_conventions_unique_proper {V V' : NormalModel X} (ψ : V' ⟶ V) :
+    IsProper (Hom.scheme ψ) := by
+  sorry
+
+/-- **Remark 10.4 (1)** (`subsec:klt-models-conventions-unique`), the third claim: a morphism of
+models is birational.
+
+Source statement: "By [Lemma 8.4 (3)], it is birational." -/
+theorem subsec_klt_models_conventions_unique_birational [IsIntegral X] {V' V : NormalModel X}
+    (ψ : V' ⟶ V) : IsBirational (Hom.scheme ψ) := by
+  sorry
+
+/-- **Remark 10.4 (2)** (`subsec:klt-models-conventions-dominate`), for normal models: any two
+models are dominated by a third one.
+
+Source statement: "For two models $V$ and $V^\prime$, there exist a regular model
+$V^{\prime\prime}$ and morphisms of models $V^{\prime\prime} \to V$ and
+$V^{\prime\prime} \to V^\prime$."
+
+The model $V^{\prime\prime}$ is normal, and proper and birational over `X`; the print has regular,
+which needs Lemma 8.8. -/
+theorem subsec_klt_models_conventions_dominate_normal [IsNoetherian X] [IsNormal X]
+    (hX : IsExcellentScheme X) (V V' : NormalModel X) :
+    ∃ V'' : NormalModel X, Nonempty (V'' ⟶ V) ∧ Nonempty (V'' ⟶ V') := by
+  sorry
+
+variable [IsIntegral X] [IsNoetherian X] [IsNormal X] {ω : quasiCoherentDerivedCategory X}
+  (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) {V V' V'' : NormalModel X}
+
+/-- **Remark 10.4 (3)** (`subsec:klt-models-conventions-canonical`), the canonical divisor of `V'`.
+
+Source statement: "Let $\psi\colon V^\prime \to V$ be a morphism of models. By [Lemma 9.10 (1)],
+$K_{V^\prime}$ is the canonical divisor associated with $\psi$, the dualizing complex
+$\rho^!\omega^\bullet_X$ of $V$, and the rational section which defines $K_V$." -/
+theorem subsec_klt_models_conventions_canonical_divisor (ψ : V' ⟶ V) :
+    canonicalDivisor V'.ρ V'.isBirational hω s =
+      canonicalDivisor (Hom.scheme ψ) (isBirational_scheme ψ)
+        (isDualizingComplex_properShriek V.ρ ω hω) (s.properShriek V.ρ V.isBirational hω) := by
+  sorry
+
+/-- **Remark 10.4 (3)** (`subsec:klt-models-conventions-canonical`), strict transforms.
+
+Source statement: "In particular, $\operatorname{coeff}_{\psi^{-1}_\ast P}(K_{V^\prime}) =
+\operatorname{coeff}_P(K_V)$ for every prime divisor $P$ of $V$." -/
+theorem subsec_klt_models_conventions_canonical_strict_transforms (ψ : V' ⟶ V) {y : V.scheme}
+    (hy : coheight y = 1) :
+    canonicalDivisor V'.ρ V'.isBirational hω s
+        (strictTransform (Hom.scheme ψ) (isBirational_scheme ψ) hy) =
+      canonicalDivisor V.ρ V.isBirational hω s y := by
+  sorry
+
+/-- **Remark 10.4 (3)** (`subsec:klt-models-conventions-canonical`), discrepancies: the coefficients
+of $K_{V'} - \psi^*(K_V + B)$ are the discrepancies of $(V, B)$, computed with the dualizing complex
+$\rho^!\omega$ of `V` and the rational section which defines $K_V$.
+
+Source statement: "Moreover, let $B$ be a $\mathbb{Q}$-divisor on $V$ such that $K_V + B$ is
+$\mathbb{Q}$-Cartier. Then $K_{V^\prime} - \psi^\ast(K_V + B) = \sum_F a(F,V,B)F$, where the sum
+runs over all prime divisors $F$ of $V^\prime$." -/
+theorem subsec_klt_models_conventions_canonical_discrepancies (ψ : V' ⟶ V)
+    {B : AlgebraicCycle V.scheme ℚ}
+    (hB : IsRatCartier ((canonicalDivisor V.ρ V.isBirational hω s).toRat + B)) (y : V'.scheme) :
+    canonicalDivisor V'.ρ V'.isBirational hω s y -
+        ratCartierPullback (Hom.scheme ψ) (isBirational_scheme ψ).isMaximallyDominating hB y =
+      discrepancy (Hom.scheme ψ) (isBirational_scheme ψ) (isDualizingComplex_properShriek V.ρ ω hω)
+        (s.properShriek V.ρ V.isBirational hω) hB y := by
+  sorry
+
+/-- **Lemma 10.11** (`lem:klt-models-push`), (1), the first equality: the pushforward of the
+canonical divisor is the canonical divisor.
+
+Source statement: "We have $\psi_\ast K_{V^\prime} = K_V$."
+
+The pushforward $\psi_*D$ is the birational transform of `D`. -/
+theorem lem_klt_models_push_push_canonical [X.IsSeparated] (ψ : V' ⟶ V) :
+    V'.birationalTransform V (canonicalDivisor V'.ρ V'.isBirational hω s) =
+      canonicalDivisor V.ρ V.isBirational hω s := by
+  sorry
+
+variable [X.IsSeparated] {B : AlgebraicCycle V.scheme ℚ}
+  (hB : IsRatCartier ((canonicalDivisor V.ρ V.isBirational hω s).toRat + B))
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (2), the first claim: a prime divisor and its
+birational transform have the same coefficient in the canonical divisors.
+
+Source statement: "If a prime divisor $P^\prime$ of $V^\prime$ is the birational transform of a
+prime divisor $P$ of $V$, then $\operatorname{coeff}_{P^\prime}(K_{V^\prime}) =
+\operatorname{coeff}_P(K_V)$." -/
+theorem lem_klt_models_transforms_canonical_coefficients (hX : IsExcellentScheme X) {y : V.scheme}
+    {y' : V'.scheme} (h : IsBirationalTransform y y') :
+    canonicalDivisor V'.ρ V'.isBirational hω s y' =
+      canonicalDivisor V.ρ V.isBirational hω s y := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (2), the second claim: the birational transform of
+the canonical divisor to a model without new prime divisors is the canonical divisor.
+
+Source statement: "If each prime divisor of $V^\prime$ is the birational transform of a prime
+divisor of $V$, then the birational transform of $K_V$ is $K_{V^\prime}$." -/
+theorem lem_klt_models_transforms_canonical_divisors (hX : IsExcellentScheme X)
+    (H : ∀ y' : V'.scheme, coheight y' = 1 → ∃ y : V.scheme, IsBirationalTransform y y') :
+    V.birationalTransform V' (canonicalDivisor V.ρ V.isBirational hω s) =
+      canonicalDivisor V'.ρ V'.isBirational hω s := by
+  sorry
+
+omit [IsNormal X] in
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (2), the third claim: the birational transform of
+the divisor of a rational function to a model without new prime divisors is the divisor of that
+function.  The rational functions on the models are the pullbacks of those on `X`.
+
+Source statement: "In this case, the birational transform of $\operatorname{div}_V(f)$ is
+$\operatorname{div}_{V^\prime}(f)$ for every nonzero $f \in K$."
+
+It is not needed that `X` is normal. -/
+theorem lem_klt_models_transforms_canonical_functions
+    (H : ∀ y' : V'.scheme, coheight y' = 1 → ∃ y : V.scheme, IsBirationalTransform y y')
+    (f : X.GenericFunctions) :
+    V.birationalTransform V'
+        (principalCycle (V.ρ.genericPullback V.isBirational.isMaximallyDominating f)) =
+      principalCycle (V'.ρ.genericPullback V'.isBirational.isMaximallyDominating f) := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (2), the last claim: birational transforms to a
+model without new prime divisors preserve `ℚ`-linear equivalence.
+
+Source statement: "Moreover, birational transforms from $V$ to $V^\prime$ then preserve
+$\mathbb{Q}$-linear equivalence." -/
+theorem lem_klt_models_transforms_canonical_equivalence
+    (H : ∀ y' : V'.scheme, coheight y' = 1 → ∃ y : V.scheme, IsBirationalTransform y y')
+    {D D' : AlgebraicCycle V.scheme ℚ} (h : IsRatLinearlyEquivalent D D') :
+    IsRatLinearlyEquivalent (V.birationalTransform V' D) (V.birationalTransform V' D') := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (3), the first claim: the coefficient of
+$K_{V''} - p^*(K_V + B)$ at the strict transform of a prime divisor `F` of `V'` depends only on the
+local ring at the generic point of `F`.
+
+Source statement: "Let $F$ be a prime divisor of $V^\prime$ and $B$ an effective
+$\mathbb{Q}$-divisor on $V$ such that $K_V + B$ is $\mathbb{Q}$-Cartier. For morphisms
+$p\colon V^{\prime\prime} \to V$ and $p^\prime\colon V^{\prime\prime} \to V^\prime$ from a model
+$V^{\prime\prime}$, the coefficient of $K_{V^{\prime\prime}} - p^\ast(K_V + B)$ at
+$(p^\prime)^{-1}_\ast F$ depends only on the local ring of $V^\prime$ at the generic point of $F$."
+
+Two prime divisors $F_1$ and $F_2$ of models $V_1$ and $V_2$ are compared, with models $V'_1$ and
+$V'_2$ which dominate them and `V`.  It is not needed that `B` is effective. -/
+theorem lem_klt_models_transforms_discrepancy_independence (hX : IsExcellentScheme X)
+    {V₁ V₂ V₁' V₂' : NormalModel X} (p₁ : V₁' ⟶ V) (p₁' : V₁' ⟶ V₁) (p₂ : V₂' ⟶ V)
+    (p₂' : V₂' ⟶ V₂) {y₁ : V₁.scheme} {y₂ : V₂.scheme} (hy₁ : coheight y₁ = 1)
+    (hy₂ : coheight y₂ = 1) (h : V₁.localSubring y₁ = V₂.localSubring y₂) :
+    canonicalDivisor V₁'.ρ V₁'.isBirational hω s
+          (strictTransform (Hom.scheme p₁') (isBirational_scheme p₁') hy₁) -
+        ratCartierPullback (Hom.scheme p₁) (isBirational_scheme p₁).isMaximallyDominating hB
+          (strictTransform (Hom.scheme p₁') (isBirational_scheme p₁') hy₁) =
+      canonicalDivisor V₂'.ρ V₂'.isBirational hω s
+          (strictTransform (Hom.scheme p₂') (isBirational_scheme p₂') hy₂) -
+        ratCartierPullback (Hom.scheme p₂) (isBirational_scheme p₂).isMaximallyDominating hB
+          (strictTransform (Hom.scheme p₂') (isBirational_scheme p₂') hy₂) := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (3), the number $a(F, V, B)$: it is the
+coefficient of $K_{V''} - p^*(K_V + B)$ at the strict transform of `F`, for all morphisms `p` and
+`p'` from a model `V''` to `V` and `V'`.
+
+Source statement: "Denote it by $a(F,V,B)$." -/
+theorem lem_klt_models_transforms_discrepancy_value (hX : IsExcellentScheme X) (p : V'' ⟶ V)
+    (p' : V'' ⟶ V') {y : V'.scheme} (hy : coheight y = 1) :
+    canonicalDivisor V''.ρ V''.isBirational hω s
+          (strictTransform (Hom.scheme p') (isBirational_scheme p') hy) -
+        ratCartierPullback (Hom.scheme p) (isBirational_scheme p).isMaximallyDominating hB
+          (strictTransform (Hom.scheme p') (isBirational_scheme p') hy) =
+      NormalModel.discrepancy hX hω s hB hy := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (3), the second claim: the discrepancy of the
+birational transform of a prime divisor `P` of `V` is minus the coefficient of `B` at `P`.
+
+Source statement: "If $F$ is the birational transform of a prime divisor $P$ of $V$, then
+$a(F,V,B) = -\operatorname{coeff}_P(B)$."
+
+It is not needed that `B` is effective. -/
+theorem lem_klt_models_transforms_discrepancy_transforms (hX : IsExcellentScheme X) {y : V.scheme}
+    {y' : V'.scheme} (h : IsBirationalTransform y y') :
+    NormalModel.discrepancy hX hω s hB h.coheight_eq_one' = -B y := by
+  sorry
+
+/-- **Lemma 10.9** (`lem:klt-models-transforms`), (3), the last claim: for an effective `ℚ`-divisor
+`B`, the pair `(V, B)` is klt if and only if $a(F, V, B) > -1$ for every prime divisor `F` of every
+model.
+
+Source statement: "Moreover, the pair $(V,B)$ is klt if, and only if, $a(F,V,B) > -1$ for every
+prime divisor $F$ of every model." -/
+theorem lem_klt_models_transforms_discrepancy_klt (hX : IsExcellentScheme X) (hw : B.IsWeilDivisor)
+    (h0 : 0 ≤ B) :
+    IsKltPair B ↔ ∀ (V' : NormalModel X) (y : V'.scheme) (hy : coheight y = 1),
+      -1 < NormalModel.discrepancy hX hω s hB hy := by
+  sorry
+
+end CanonicalDivisors
 
 /-! ### Lemma 10.12: birational morphisms and function fields -/
 
@@ -4795,7 +5671,7 @@ Source statement: "Furthermore, $\operatorname{Supp}(h^\ast E) = |h|^{-1}(\opera
 for every morphism $h\colon Y \to W$ from a normal Noetherian scheme which maps every generic point
 of $Y$ to a generic point of $W$." -/
 theorem lem_klt_models_support_pullbacks [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
-    (hh : Set.MapsTo h (genericPoints Y) (genericPoints W)) (hC : IsRatCartier E) (hE : 0 ≤ E) :
+    (hh : IsMaximallyDominating h) (hC : IsRatCartier E) (hE : 0 ≤ E) :
     ((ratCartierPullback h hh hC).closedSupport : Set Y) = h ⁻¹' E.closedSupport := by
   sorry
 

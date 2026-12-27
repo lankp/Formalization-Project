@@ -1401,3 +1401,53 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms AlgebraicGeometry.IsExcellentOverRat
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/ExcellentOverRat/Basic.lean`):
 #print axioms AlgebraicGeometry.IsExcellentOverRat.of_locallyOfFiniteType
+-- (`FourierMukai/AlgebraicSpace/EtaleLocalRing/OverRat.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isExcellent_adicCompletion_etaleLocalRing_of_isOverRat
+-- (`FourierMukai/ForStacks/RingTheory/RegularLocalRing/PrimeOfParameter.lean`):
+#print axioms Ideal.exists_isPrime_map_eq_span_singleton
+-- (`FourierMukai/ForStacks/RingTheory/IntegralClosure/NormalTensorProduct.lean`):
+#print axioms IsNormalRing.isReduced_tensorProduct
+#print axioms IsNormalRing.isIntegralClosure_tensorProduct
+#print axioms isField_and_isFractionRing_tensorProduct
+#print axioms IsNormalRing.exists_algEquiv_pi
+-- (`FourierMukai/ForStacks/RingTheory/KummerAlgebra/Normal.lean`):
+#print axioms KummerAlgebra.isReduced_tensorProduct
+#print axioms KummerAlgebra.isIntegralClosure
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/SpecStalk.lean`):
+#print axioms AlgebraicGeometry.coheight_eq_height_asIdeal
+#print axioms AlgebraicGeometry.specGermRingHom_apply
+#print axioms AlgebraicGeometry.specGermRingHom_mem_maximalIdeal_iff
+#print axioms AlgebraicGeometry.map_specGermRingHom_asIdeal
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/StrictNormalCrossings/Affine.lean`):
+#print axioms AlgebraicGeometry.hasStrictNormalCrossingsSupport_zeroLocus
+#print axioms AlgebraicGeometry.stalk_vanishingIdeal_closure_eq_map
+#print axioms AlgebraicGeometry.isRegularLocalRing_stalk_spec_of_isRegularRing
+#print axioms AlgebraicGeometry.exists_embedding_of_isPartOfRegularParametersAt
+#print axioms AlgebraicGeometry.maximalIdeal_stalk_eq_span_singleton
+#print axioms AlgebraicGeometry.exists_specializes_map_eq_span_singleton
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/KummerCover/Defs.lean`):
+#print axioms AlgebraicGeometry.kummerCover
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/KummerCover/Basic.lean`):
+#print axioms AlgebraicGeometry.hasStrictNormalCrossingsSupport_zeroLocus_root
+#print axioms AlgebraicGeometry.ramificationIndex_kummerCover_of_mem
+#print axioms AlgebraicGeometry.ramificationIndex_kummerCover_of_notMem
+#print axioms Stacks.DiscreteValuationRing.Ramification.ramificationIdx_eq_of_map_eq_pow
+#print axioms AlgebraicGeometry.mem_asIdeal_kummerCover_iff
+#print axioms AlgebraicGeometry.isFinite_kummerCover
+#print axioms AlgebraicGeometry.flat_kummerCover
+#print axioms AlgebraicGeometry.coheight_kummerCover
+-- (`FourierMukai/ForMathlib/FieldTheory/KummerExtension/Basic.lean`):
+#print axioms AdjoinRoot.isUnit_root_X_pow_sub_C
+#print axioms AdjoinRoot.isReduced_and_finite_X_pow_sub_C
+#print axioms AdjoinRoot.autAdjoinRootXPowSubC_eq_smul_iff
+#print axioms AdjoinRoot.forall_autAdjoinRootXPowSubC_eq_iff
+-- (`FourierMukai/ForMathlib/FieldTheory/KummerExtension/Defs.lean`):
+#print axioms AdjoinRoot.unitRoot
+#print axioms AdjoinRoot.cyclicModule
+-- (`FourierMukai/ForMathlib/FieldTheory/KummerExtension/Invariants.lean`):
+#print axioms AdjoinRoot.val_unitRoot
+#print axioms AdjoinRoot.unitRoot_pow
+#print axioms AdjoinRoot.mem_cyclicModule_iff
+#print axioms AdjoinRoot.autAdjoinRootXPowSubC_mem_cyclicModule
+#print axioms AdjoinRoot.mem_cyclicModule_and_forall_autAdjoinRootXPowSubC_eq_iff
+#print axioms AdjoinRoot.algebraMap_mem_cyclicModule_iff

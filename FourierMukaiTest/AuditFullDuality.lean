@@ -179,6 +179,22 @@ morphisms of integral transforms; each must report only `propext`, `Classical.ch
 #print axioms Dualizing.IsDualizingComplex.exists_iso_single_of_isRegularLocalRing
 #print axioms Stacks.Duality.IsDualizingComplex.stalk
 
+-- The base change of a dualizing complex along a regular local homomorphism, [Lan26m] Lemma 9.33 (1)
+-- (`FourierMukai/ForStacks/RingTheory/Dualizing/RegularBaseChange.lean`,
+-- `FourierMukai/ForStacks/AlgebraicGeometry/Duality/DualizingComplexRegularPullback.lean`)
+#print axioms Dualizing.homShiftDerivedExtensionScalarsEquiv
+#print axioms Dualizing.IsDualizingComplex.isDerivedHomothetyQuasiIso_derivedExtensionScalars
+#print axioms Dualizing.IsDualizingComplex.exists_derivedHom_closedFiber_iso_single
+#print axioms Dualizing.IsDualizingComplex.derivedExtensionScalars_of_isGorensteinLocalRing
+#print axioms Dualizing.IsDualizingComplex.derivedExtensionScalars_of_isRegularRingHom
+#print axioms Stacks.Duality.isDualizingComplex_pullbackQCoh_specMap_of_isRegularRingHom
+
+-- Completions and strict henselizations of local G-rings, [Lan26m] Lemma 9.33 (3)
+-- (`FourierMukai/ForStacks/RingTheory/GRing/StrictHenselizationCompletion.lean`)
+#print axioms IsLocalRing.IsHenselization.isRegularRingHom
+#print axioms IsGRing.isRegularRingHom_adicCompletion
+#print axioms IsGRing.isRegularRingHom_adicCompletion_strictHenselization
+
 -- The trace map of a proper morphism of schemes, [Lan26m] Reminder 9.7 (2) and Lemma 9.8
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/ProperTrace/Defs.lean`,
 -- `FourierMukai/ForStacks/AlgebraicGeometry/Duality/ProperTrace/Basic.lean`)
