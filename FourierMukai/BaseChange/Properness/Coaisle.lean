@@ -26,15 +26,13 @@ generator of `D_{qc,Z}(X)`.  For `E ∈ D_{qc,Z}(X)` the following are equivalen
 1. `E ∈ D^+_{qc,Z}(X)`;
 2. there is `i ≥ 0` with `Hom(G[t], E) = 0` for all `t ≥ i`.
 
-"A similar argument holds for objects in `D^-_qc(X)` where we take `[-t]`": `E ∈ D^-_qc(X)` iff
-there is `i ≥ 0` with `Hom(G[-t], E) = 0` for all `t ≥ i`.
+For `Z = |X|`: `E ∈ D^-_qc(X)` iff there is `i ≥ 0` with `Hom(G[-t], E) = 0` for all `t ≥ i`.
 
 ## Main results
 
 * `exists_isGE_iff_hom_shift_eq_zero`: the equivalence (1) ⇔ (2), for **every** closed `Z` with
   quasi-compact complement, as stated.
-* `exists_isLE_iff_hom_shift_neg_eq_zero`: the `D^-` clause, for `Z = |X|` (GL26 writes
-  `D^-_qc(X)`).
+* `exists_isLE_iff_hom_shift_neg_eq_zero`: the `D^-` clause, for `Z = |X|`.
 
 ## Implementation notes
 
@@ -190,8 +188,9 @@ Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space. C
 subset $Z\subseteq |X|$ with quasi-compact complement. Fix a compact generator $G$ for
 $D_{\operatorname{qc},Z}(X)$. For any $E\in D_{\operatorname{qc},Z}(X)$, the following are
 equivalent: (1) $E\in D^+_{\operatorname{qc},Z}(X)$ (2) there exists $i\geq 0$ such that
-$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$. A similar argument holds for objects in
-$D^-_{\operatorname{qc}}(X)$ where we take $[-t]$."  "$\operatorname{Hom}(G[t],E)\cong 0$" is
+$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$. Moreover, if $Z=|X|$, then $E\in
+D^-_{\operatorname{qc}}(X)$ if, and only if, there exists $i\geq 0$ such that
+$\operatorname{Hom}(G[-t],E)\cong 0$ if $t\geq i$."  "$\operatorname{Hom}(G[t],E)\cong 0$" is
 rendered as: every morphism `G[t] ⟶ E` is zero; `E ∈ D^+` as `E` bounded below for the standard
 t-structure of `D_{qc,Z}(X)`. -/
 @[paper GL26 "lem:boundedness_via_coaisle" "(main claim)"]
@@ -272,10 +271,9 @@ Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space. C
 subset $Z\subseteq |X|$ with quasi-compact complement. Fix a compact generator $G$ for
 $D_{\operatorname{qc},Z}(X)$. For any $E\in D_{\operatorname{qc},Z}(X)$, the following are
 equivalent: (1) $E\in D^+_{\operatorname{qc},Z}(X)$ (2) there exists $i\geq 0$ such that
-$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$. A similar argument holds for objects in
-$D^-_{\operatorname{qc}}(X)$ where we take $[-t]$."  The last sentence is rendered for `Z = |X|`,
-`G` a compact generator of `D_qc(X)`, as the equivalence of `E ∈ D^-_qc(X)` with the vanishing of
-`Hom(G[-t], E)` for `t ≫ 0`. -/
+$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$. Moreover, if $Z=|X|$, then $E\in
+D^-_{\operatorname{qc}}(X)$ if, and only if, there exists $i\geq 0$ such that
+$\operatorname{Hom}(G[-t],E)\cong 0$ if $t\geq i$."  The last sentence is the statement here. -/
 @[paper GL26 "lem:boundedness_via_coaisle" "(last claim)"]
 theorem exists_isLE_iff_hom_shift_neg_eq_zero
     (hXqc : IsQuasiCompactSpace B S hS X.1)

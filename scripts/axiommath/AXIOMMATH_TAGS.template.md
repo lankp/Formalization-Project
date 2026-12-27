@@ -84,8 +84,8 @@ repository, over algebraic spaces: `results/COVERAGE.md`):
 * **0B6C, 0FPK–0FPN, 0H9A**: the relative cup product and its properties exist only for
   `RingedTopos.{u,u,u}`; no space-level cup product is recorded.
 * **07A5, 0D6G, 0735**: site-level; the space-level statement behind Lemma 7.19 is 08GE (above).
-* **0BUG, 0FW1**: scheme statements.  The proof of GL26 Theorem 1.7 applies them to the fibre
-  `C = Y ×_X Spec(k)` of a morphism of spaces, a scheme by Stacks
+* **0B40, 0BUG, 0C19, 0FVV**: scheme statements.  The proof of GL26 Theorem 1.7 applies them to the
+  fibre `C = Y ×_X Spec(k)` of a morphism of spaces, a scheme by Stacks
   0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`).
   Applied to schemes (Example 11.3) they are covered.
 * **03KL**: the fact used is in the proof of 03KL (the diagonal square), a categorical

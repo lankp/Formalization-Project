@@ -96,9 +96,8 @@ theorem exists_nonempty_retract_push {a : V ⟶ W} (hW : IsNoetherianSpace W) (h
 section Quotient
 
 variable {a : V ⟶ W} {b : W ⟶ X} (hX : IsNoetherianSpace X) (ha : IsProperHom a)
-  (hb : IsProperHom b) (hab : IsProperHom (a ≫ b)) {T : Set (Pts X)} (hT : IsClosed T)
+  (hb : IsProperHom b) {T : Set (Pts X)} (hT : IsClosed T)
 
-include hX ha hb in
 /-- **Lemma 3.16 (1)** (`lem:composition-full-functor`): for proper morphisms `a : V ⟶ W` and
 `b : W ⟶ X` of Noetherian algebraic spaces and a closed subset `T ⊆ |X|`, the functor `Ra_*` induces
 an exact functor `Ψ` on the quotients, with `Φ^T_b ∘ Ψ ≅ Φ^T_{b ∘ a}`.  It is `quotientPushComp`.
@@ -115,10 +114,11 @@ theorem exists_isTriangulated_nonempty_comp_quotientPush_iso (hW : IsNoetherianS
       Nonempty (toSupportedQuotient (a ≫ b) T ⋙ Ψ ≅
         supportedPushComp a b hW ha (hT.preimage (continuous_pointsMap B S hS b.hom)) ⋙
           toSupportedQuotient b T) ∧
-      Nonempty (Ψ ⋙ quotientPush b hX hb hT ≅ quotientPush (a ≫ b) hX hab hT) :=
+      Nonempty (Ψ ⋙ quotientPush b hX hb hT ≅
+        quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT) :=
   have hT' := hT.preimage (continuous_pointsMap B S hS b.hom)
   ⟨quotientPushComp a b hW ha hT', inferInstance, inferInstance,
-    ⟨Functor.mapVerdierQuotientIso _ _ _ _⟩, ⟨quotientPushCompIso a b hW ha hT' hX hb hT hab⟩⟩
+    ⟨Functor.mapVerdierQuotientIso _ _ _ _⟩, ⟨quotientPushCompIso a b hW ha hT' hX hb hT⟩⟩
 
 /-- The functor `Ψ` has dense image if the unit `𝒪_W ⟶ Ra_*𝒪_V` has a left inverse. -/
 theorem hasRetractDenseImage_quotientPushComp (hW : IsNoetherianSpace W)
@@ -140,7 +140,6 @@ theorem hasRetractDenseImage_quotientPushComp (hW : IsNoetherianSpace W)
     ⟨(Retract.ofIso ((toSupportedQuotient b T).objObjPreimageIso K).symm).trans
       ((r'.map (toSupportedQuotient b T)).trans (.ofIso (e.symm.app A)))⟩⟩
 
-include ha in
 /-- **Lemma 3.16 (2)** (`lem:composition-full-full`): let `a : V ⟶ W` and `b : W ⟶ X` be proper
 morphisms of Noetherian algebraic spaces such that the unit `𝒪_W ⟶ Ra_*𝒪_V` has a left inverse, and
 let `T ⊆ |X|` be a closed subset.  If `Φ^T_{b ∘ a}` is full, then `Φ^T_b` is fully faithful.
@@ -151,17 +150,16 @@ inverse in $D(W)$ [...]. Consider a closed subset $T \subseteq |X|$. [...] If
 $\Phi^T_{b \circ a}$ is full, then $\Phi^T_b$ is fully faithful." -/
 @[paper Lan26m "lem:composition-full-full"]
 theorem full_and_faithful_quotientPush_of_comp (h : IsSplitMono (structureUnit a))
-    [(quotientPush (a ≫ b) hX hab hT).Full] :
+    [(quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT).Full] :
     (quotientPush b hX hb hT).Full ∧ (quotientPush b hX hb hT).Faithful := by
   have hW := BaseChange.isNoetherianSpace_of_isProperHom b hX hb
   have hT' := hT.preimage (continuous_pointsMap B S hS b.hom)
   have : (quotientPushComp a b hW ha hT' ⋙ quotientPush b hX hb hT).Full :=
-    .of_iso (quotientPushCompIso a b hW ha hT' hX hb hT hab).symm
+    .of_iso (quotientPushCompIso a b hW ha hT' hX hb hT).symm
   have : (quotientPush b hX hb hT).Full :=
     (hasRetractDenseImage_quotientPushComp ha hW h hT').full_of_comp
   exact ⟨this, faithful_quotientPush_of_full b hX hb hT⟩
 
-include ha in
 /-- **Lemma 3.16 (3)** (`lem:composition-full-image`): the essential image of `Φ^T_b` contains the
 essential image of `Φ^T_{b ∘ a}`.
 
@@ -169,14 +167,14 @@ Source statement: "The essential image of $\Phi^T_b$ contains the essential imag
 $\Phi^T_{b \circ a}$."  The hypothesis on the unit `𝒪_W ⟶ Ra_*𝒪_V` is not used. -/
 @[paper Lan26m "lem:composition-full-image"]
 theorem essImage_quotientPush_comp_le :
-    (quotientPush (a ≫ b) hX hab hT).essImage ≤ (quotientPush b hX hb hT).essImage := by
+    (quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT).essImage ≤
+      (quotientPush b hX hb hT).essImage := by
   rintro K ⟨A, ⟨e⟩⟩
   have hW := BaseChange.isNoetherianSpace_of_isProperHom b hX hb
   have hT' := hT.preimage (continuous_pointsMap B S hS b.hom)
   exact ⟨(quotientPushComp a b hW ha hT').obj A,
-    ⟨(quotientPushCompIso a b hW ha hT' hX hb hT hab).app A ≪≫ e⟩⟩
+    ⟨(quotientPushCompIso a b hW ha hT' hX hb hT).app A ≪≫ e⟩⟩
 
-include ha in
 /-- **Lemma 3.16** (`lem:composition-full`), the last claim for equivalences: if the unit
 `𝒪_W ⟶ Ra_*𝒪_V` has a left inverse and `Φ^T_{b ∘ a}` is an equivalence, then so is `Φ^T_b`.
 
@@ -184,13 +182,12 @@ Source statement: "In particular, if $\Phi^T_{b \circ a}$ is an equivalence (res
 with dense image), then so is $\Phi^T_b$." -/
 @[paper Lan26m "lem:composition-full" "(equivalence)"]
 theorem isEquivalence_quotientPush_of_comp (h : IsSplitMono (structureUnit a))
-    [(quotientPush (a ≫ b) hX hab hT).IsEquivalence] :
+    [(quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT).IsEquivalence] :
     (quotientPush b hX hb hT).IsEquivalence := by
-  obtain ⟨_, _⟩ := full_and_faithful_quotientPush_of_comp hX ha hb hab hT h
-  exact { essSurj := ⟨fun K ↦ essImage_quotientPush_comp_le hX ha hb hab hT _
-    (Functor.EssSurj.mem_essImage (quotientPush (a ≫ b) hX hab hT) K)⟩ }
+  obtain ⟨_, _⟩ := full_and_faithful_quotientPush_of_comp hX ha hb hT h
+  exact { essSurj := ⟨fun K ↦ essImage_quotientPush_comp_le hX ha hb hT _
+    (Functor.EssSurj.mem_essImage (quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT) K)⟩ }
 
-include ha in
 /-- **Lemma 3.16** (`lem:composition-full`), the last claim for dense images: if `Φ^T_{b ∘ a}` has
 dense image, then so has `Φ^T_b`.  With `full_and_faithful_quotientPush_of_comp`, if the unit
 `𝒪_W ⟶ Ra_*𝒪_V` has a left inverse and `Φ^T_{b ∘ a}` is fully faithful with dense image, then so is
@@ -200,9 +197,9 @@ Source statement: "In particular, if $\Phi^T_{b \circ a}$ is an equivalence (res
 with dense image), then so is $\Phi^T_b$." -/
 @[paper Lan26m "lem:composition-full" "(dense image)"]
 theorem hasRetractDenseImage_quotientPush_of_comp
-    (h : (quotientPush (a ≫ b) hX hab hT).HasRetractDenseImage) :
+    (h : (quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT).HasRetractDenseImage) :
     (quotientPush b hX hb hT).HasRetractDenseImage :=
-  h.of_essImage_le (essImage_quotientPush_comp_le hX ha hb hab hT)
+  h.of_essImage_le (essImage_quotientPush_comp_le hX ha hb hT)
 
 end Quotient
 

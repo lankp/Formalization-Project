@@ -42,8 +42,6 @@ module on the fibre to which the proof of [Lan26m, Theorem 3.11 (1)] applies it.
 
 ## Main results
 
-* `FourierMukai.DirectImageLocalization.nonempty_pts_pullback_iff_mem_range`: the points over which
-  the fibre is nonempty.
 * `FourierMukai.DirectImageLocalization.exists_isCoherent_finrank_fieldCohomology`: a coherent
   module on a proper algebraic space over a field with cohomology in degree `0` only.
 * `FourierMukai.DirectImageLocalization.exists_isCoherent_forall_trW`: Lemma 3.10 in `D(X)`.
@@ -51,7 +49,6 @@ module on the fibre to which the proof of [Lan26m, Theorem 3.11 (1)] applies it.
 ## References
 
 * [Lan26m] P. Lank, Lemma 3.10 and the proof of Theorem 3.11.
-* [Stacks] The Stacks Project, Tag 03H4.
 
 ## Tags
 
@@ -75,20 +72,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W X Y : AlgebraicSpaces B S hS}
-
-/-! ### The fibre over a point -/
-
-/-- The fibre of a morphism `f : Y ⟶ X` over a point `x` of `X`, represented by `Spec κ ⟶ X`, is
-nonempty if and only if `x` lies in the image of `|Y|` ([Stacks, Tag 03H4]). -/
-theorem nonempty_pts_pullback_iff_mem_range (f : Y ⟶ X) {x : Pts X} {r : Representative X}
-    (hr : r.Represents x) : Nonempty (Pts (pullback f r.hom)) ↔ x ∈ Set.range (ptsMap f) := by
-  refine ⟨fun ⟨z⟩ ↦ ⟨ptsMap (pullback.fst f r.hom) z, ?_⟩, fun ⟨y, hy⟩ ↦ ?_⟩
-  · rw [← BaseChange.ptsMap_comp_apply, pullback.condition, BaseChange.ptsMap_comp_apply,
-      BaseChange.ptsMap_hom_eq, hr]
-  · obtain ⟨z, -⟩ := exists_point_of_isPullback B S hS (IsPullback.of_hasPullback f r.hom) y
-      (AlgebraicSpace.tautological hS r.contained r.toBase).point
-      (hy.trans (hr.symm.trans (BaseChange.ptsMap_hom_eq r _).symm))
-    exact ⟨z⟩
 
 /-- A nonempty proper algebraic space over a field has a coherent module whose cohomology vanishes
 in the degrees `q ≠ 0` and is not zero in degree `0`: the structure sheaf of a closed point. -/

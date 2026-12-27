@@ -352,15 +352,15 @@ theorem conjugateAutMulEquiv_apply_unop_asIso_hom {a b : B} {f : a ⟶ b} {g : b
   rfl
 
 /-- **Remark C.2**, last claim (the remark after Lemma C.1, `cmp:lem:units`), in an arbitrary
-bicategory: for an adjunction `f ⊣ g`, taking conjugates is an anti-isomorphism
-`Aut(F) ≅ Aut(G)^op`, the multiplicative equivalence `conjugateAutMulEquiv adj`.
+bicategory: for an adjunction `f ⊣ g`, taking conjugates is an isomorphism `Aut(F) ≅ Aut(G)^op`, the
+multiplicative equivalence `conjugateAutMulEquiv adj`.
 
 Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
 $1$-morphisms in a $2$-category $\mathcal{T}$. [...] In particular, taking conjugates gives an
-anti-isomorphism $\operatorname{Aut}_\mathcal{T}(F)\cong
+isomorphism $\operatorname{Aut}_\mathcal{T}(F)\cong
 \operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$
 (\Cref{lem:when_mate_correspondence_preserves_isos1}). -/
-@[paper GL26 "C.2" "(anti-isomorphism by conjugates)"]
+@[paper GL26 "C.2" "(isomorphism by conjugates)"]
 theorem exists_mulEquiv_aut_conjugateEquiv {a b : B} {f : a ⟶ b} {g : b ⟶ a}
     (adj : CategoryTheory.Bicategory.Adjunction f g) :
     ∃ e : Aut f ≃* (Aut g)ᵐᵒᵖ, ∀ α : Aut f,

@@ -103,12 +103,13 @@ theorem nonempty_fieldCohomology_fieldSpace_zero [Algebra k L]
 
 /-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the finiteness: let `P` be a proper
 algebraic space over a field `k`, given by `f : P ⟶ Spec k`, and let `p : Spec L ⟶ P` be a closed
-immersion, where `L` is a field.  Then `L` is finite over `k` (Stacks, Tag 00FV).
+immersion, where `L` is a field.  Then `L` is finite over `k` (Stacks, Tag 00FV).  It suffices that
+`P` is locally of finite type over `k`.
 
 Source statement: "Let $L$ be a field and $p\colon \operatorname{Spec}(L) \to P$ a closed immersion.
 Then $L$ is finite over $\kappa$ [...]." -/
 @[paper Lan26m "lem:triangulated-index-point-closed" "(finite)"]
-theorem finite_of_isClosedImmersion_fieldSpace (hf : IsProperHom f)
+theorem finite_of_isClosedImmersion_fieldSpace (hf : IsLocallyOfFiniteType B S hS f.hom)
     (hp : IsClosedImmersion B S hS p.hom) : (fieldSpaceRingHom (p ≫ f)).Finite := by
   have h : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (fieldSpaceRingHom (p ≫ f)))) := by
     rw [specMap_fieldSpaceRingHom]
@@ -116,7 +117,7 @@ theorem finite_of_isClosedImmersion_fieldSpace (hf : IsProperHom f)
       isEtaleLocalOnSourceAndTarget_locallyOfFiniteType _).1 ?_
     rw [Yoneda.fullyFaithful.map_preimage]
     exact isLocallyOfFiniteType_comp B S hS (fieldSpace hS hL τ).2 P.2 (fieldSpace hS hk σ).2 _ _
-      (isProper_of_isClosedImmersion B S hS (fieldSpace hS hL τ).2 P.2 p.hom hp).2.1.1 hf.2.1.1
+      (isProper_of_isClosedImmersion B S hS (fieldSpace hS hL τ).2 P.2 p.hom hp).2.1.1 hf
   exact (IsFinite.SpecMap_iff _).1 (isFinite_iff_locallyOfFiniteType_of_jacobsonSpace.2 h)
 
 /-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the higher cohomology: for a closed
@@ -221,7 +222,7 @@ theorem isClosedImmersion_and_finite_of_isClosedPt (hf : IsProperHom f) {y : Pts
     have hr := isResidualSpaceAt_fieldMorphism_of_mono B S hS y x hx hm
     (hr.isClosed_singleton_iff_isClosedImmersion B S hS P.2
       (isNoetherianSpace_of_isProperHom_fieldSpace hf).2.2).1 hy
-  exact ⟨h, finite_of_isClosedImmersion_fieldSpace (hL := x.contained) (τ := x.toBase) hf h⟩
+  exact ⟨h, finite_of_isClosedImmersion_fieldSpace (hL := x.contained) (τ := x.toBase) hf.2.1.1 h⟩
 
 /-- **Lemma 3.8 (2)** (`lem:triangulated-index-point-nonempty`), the index: the index of a nonempty
 proper algebraic space over a field is at least `1`.

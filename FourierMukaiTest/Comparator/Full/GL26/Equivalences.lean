@@ -40,10 +40,11 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Remark 10.8**, by
+/-- **Remark 10.8** (`rem:closed_point_finite_type`), by
 `FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`. -/
-theorem remark_10_8 {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (p : Pts X)
-    (hp : IsClosedPt p) : ∃ t : Representative X, t.Represents p ∧ IsFiniteTypeHom t.hom :=
+theorem rem_closed_point_finite_type {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
+    (p : Pts X) (hp : IsClosedPt p) :
+    ∃ t : Representative X, t.Represents p ∧ IsFiniteTypeHom t.hom :=
   BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt B S hS hX p hp
 
 section Descent

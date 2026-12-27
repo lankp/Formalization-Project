@@ -1389,10 +1389,9 @@ such that $\mathcal{H}^j(E \otimes^{\mathbf{L}} \mathbf{L}f^*M) = 0$ for every `
 every quasi-coherent module `M` on `X`.  The statement has no hypothesis on `X` and `Y`.
 
 Source statement: Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-separated algebraic
-spaces.  We claim that for any $E$ is $f$-perfect if, and only if, there exists
-$[a,b]\subseteq \mathbb{Z}$ such that
-$\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and
-$M\in \operatorname{Qcoh}(X)$. -/
+spaces.  We claim that any $E\in D_{\operatorname{qc}}(Y)$ is $f$-perfect if, and only if, there
+exists $[a,b]\subseteq \mathbb{Z}$ such that $\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast
+M)\cong 0$ for all $j\not\in [a,b]$ and $M\in \operatorname{Qcoh}(X)$. -/
 theorem rmk_relative_perfects3 {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (E : D B S hS Y)
     (hE : Dqc Y E) :
     FourierMukai.RelativelyPerfect.IsRelativelyPerfect f E ↔
@@ -1408,9 +1407,9 @@ is `f`-perfect; every perfect complex on `Y` is `f`-perfect.
 
 Source statement: Recall that a morphism $f\colon Y\to X$ of quasi-compact quasi-separated algebraic
 spaces has finite tor-dimension if there exists $[a,b]\subseteq \mathbb{Z}$ such that
-$\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and
-$M\in \operatorname{Qcoh}(X)$.  Hence, by \eqref{rmk:relative_perfects3}, $\mathcal{O}_Y$ is
-$f$-perfect if, and only if, $f$ has finite tor-dimension.  In such a case, it follows from
+$\mathcal{H}^j (\mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and $M\in
+\operatorname{Qcoh}(X)$. Hence, by \eqref{rmk:relative_perfects3}, $\mathcal{O}_Y$ is $f$-perfect
+if, and only if, $f$ has finite tor-dimension.  In such a case, it follows from
 \Cref{prop:perfectness} that every perfect complex on $Y$ is $f$-perfect.  Conversely, if every
 perfect complex on $Y$ is $f$-perfect, then so is $\mathcal{O}_Y$, and hence $f$ is of finite
 tor-dimension. -/
@@ -1904,8 +1903,9 @@ Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space.  C
 subset $Z\subseteq |X|$ with quasi-compact complement.  Fix a compact generator $G$ for
 $D_{\operatorname{qc},Z}(X)$.  For any $E\in D_{\operatorname{qc},Z}(X)$, the following are
 equivalent: (1) $E\in D^+_{\operatorname{qc},Z}(X)$ (2) there exists $i\geq 0$ such that
-$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$.  A similar argument holds for objects in
-$D^-_{\operatorname{qc}}(X)$ where we take $[-t]$. -/
+$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$.  Moreover, if $Z=|X|$, then $E\in
+D^-_{\operatorname{qc}}(X)$ if, and only if, there exists $i\geq 0$ such that
+$\operatorname{Hom}(G[-t],E)\cong 0$ if $t\geq i$. -/
 theorem lem_boundedness_via_coaisle {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     (∀ Z : Set (Pts X), IsClosed Z → _root_.IsCompact Zᶜ →
@@ -3497,13 +3497,14 @@ theorem rem_ff_descent (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
 
 end Cube
 
-/-- **Remark 10.8**: every closed point of a Noetherian algebraic space has a representative of
-finite type.
+/-- **Remark 10.8** (`rem:closed_point_finite_type`): every closed point of a Noetherian algebraic
+space has a representative of finite type.
 
 Source statement: On a Noetherian algebraic space, any closed point can be represented by a morphism
 of finite type. -/
-theorem remark_10_8 {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (p : Pts X)
-    (hp : IsClosedPt p) : ∃ t : Representative X, t.Represents p ∧ IsFiniteTypeHom t.hom := by
+theorem rem_closed_point_finite_type {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
+    (p : Pts X) (hp : IsClosedPt p) :
+    ∃ t : Representative X, t.Represents p ∧ IsFiniteTypeHom t.hom := by
   sorry
 
 section Descent
@@ -3731,16 +3732,15 @@ theorem lem_ideal_sheaf_relatively_perfect {X Y : AlgebraicSpaces B S hS} (f : Y
       FourierMukai.RelativelyPerfect.IsRelativelyPerfect (pullback.snd f f) C := by
   sorry
 
-/-- **Example 11.3** (`ex:elliptic_fibrations`), over a field: let `Y` be a geometrically integral
-`1`-dimensional scheme of genus one over a field `k`, with trivial dualizing sheaf.  Then the second
-projection $Y \times_k Y \to Y$ is an elliptic fibration.
+/-- **Example 11.3** (`ex:elliptic_fibrations`), over a field: let `Y` be a proper geometrically
+integral `1`-dimensional scheme of genus one over a field `k`, with trivial dualizing sheaf.  Then
+the second projection $Y \times_k Y \to Y$ is an elliptic fibration.
 
-That `Y` is proper over `k` is contained in "genus one": the genus of Stacks 0BY7 is that of a
-proper scheme.  `Spec k` is a scheme over the base scheme `S` of the site by any morphism `σ`.
+`Spec k` is a scheme over the base scheme `S` of the site by any morphism `σ`.
 
-Source statement: Let $k$ be a field.  Consider a geometrically integral $1$-dimensional $k$-scheme
-$Y$ of genus one with trivial dualizing sheaf.  Then the canonical morphism $Y\times_k Y \to Y$ is
-an elliptic fibration. -/
+Source statement: Let $k$ be a field.  Consider a proper geometrically integral $1$-dimensional
+$k$-scheme $Y$ of genus one with trivial dualizing sheaf.  Then the canonical morphism $Y\times_k Y
+\to Y$ is an elliptic fibration. -/
 theorem ex_elliptic_fibrations {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
     (σ : Spec (.of k) ⟶ S) {Y : Scheme.{u}} (f : Y ⟶ Spec (.of k)) [IsProper f]
     (hf : IsGenusOneCurve f)
@@ -3758,9 +3758,9 @@ genus one, and has trivial dualizing sheaf.
 
 Source statement: As $Y \times_k \operatorname{Spec}(L)$ is geometrically integral [...]
 $H^0(Y \times_k \operatorname{Spec}(L), \mathcal{O}_{Y \times_k \operatorname{Spec}(L)}) = L$.
-From base change, we see that $Y \times_k \operatorname{Spec}(L)$ is proper and Gorenstein over
-$L$.  [...]  Consequently, the base change of $Y\times_k Y$ over $\operatorname{Spec}(L)\to Y$ is
-projective, geometrically integral, of Krull dimension one, genus one, and with trivial dualizing
+[...] From base change, we see that $Y \times_k \operatorname{Spec}(L)$ is proper and Gorenstein
+over $L$.  [...]  Consequently, the base change of $Y\times_k Y$ over $\operatorname{Spec}(L)\to Y$
+is projective, geometrically integral, of Krull dimension one, genus one, and with trivial dualizing
 sheaf. -/
 theorem ex_elliptic_fibrations_fibres {k : Type u} [Field k] {Y : Scheme.{u}}
     (f : Y ⟶ Spec (.of k)) [IsProper f] (hf : IsGenusOneCurve f)
@@ -4468,7 +4468,8 @@ the triangulated functor $[1]$.
 Source statement: Additionally, the counit $\epsilon^\prime$ cannot be induced by a morphism of
 kernels.  Under $\Phi_K\Phi_{K^r}\cong\operatorname{id}\oplus[-1]\oplus[1]\oplus\operatorname{id}$,
 its components are $\epsilon^\prime_A=(1_A,-(\zeta_p)_{A[-1]},0,1_A)$.  A morphism of kernels
-inducing $\epsilon^\prime$ would also induce $\zeta_p$, and hence this contradicts the choice of
+inducing $\epsilon^\prime$ would also induce the $2$-morphism with components $-(\zeta_p)_{A[-1]}$.
+Applying $[1]$, it would induce $\zeta_p$ up to a sign, and hence this contradicts the choice of
 $p$. -/
 theorem cmp_rem_enhanced_counit_not_from_kernels {k : Type u} [Field k]
     {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} {X : BigFppfOver B S hS}

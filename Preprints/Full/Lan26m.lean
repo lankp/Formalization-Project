@@ -3,18 +3,42 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Affine.Defs
 import FourierMukai.AlgebraicSpace.Birational.Defs
 import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
+import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
+import FourierMukai.AlgebraicSpace.FieldSpaceRingHom.Defs
 import FourierMukai.AlgebraicSpace.Localization.Defs
 import FourierMukai.AlgebraicSpace.OverRat.Defs
+import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
+import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
+import FourierMukai.CategoricalPreliminaries.Defs
 import FourierMukai.DirectImageLocalization.Defs
+import FourierMukai.DirectImageLocalization.Koszul.Defs
+import FourierMukai.DirectImageLocalization.Limits.Defs
+import FourierMukai.DirectImageLocalization.Linear.Defs
+import FourierMukai.DirectImageLocalization.LocalReduction.Defs
+import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
+import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
+import FourierMukai.RelativelyPerfect.Defs
 import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealOrderIso
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
+import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
+import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
 import StacksFrontier.AlgebraicGeometry.Spaces.FormalFunctionsGeometricStalk
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Proper
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackCompositionPullbackData
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedOnComplement
 import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import StacksFrontier.CategoryTheory.Triangulated.Quotient
 import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
 import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
 
@@ -38,7 +62,8 @@ section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space DerivedCategory
-open FourierMukai FourierMukai.AlgebraicSpace FourierMukai.DirectImageLocalization
+open FourierMukai FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
+open FourierMukai.DirectImageLocalization
 open FourierMukai.IntegralTransform FourierMukai.IntegralTransform.Elliptic
 
 universe u
@@ -1334,7 +1359,2993 @@ theorem lem_preliminaries_etale_local_ring_completion_uniqueness
 
 end EtaleLocalRing
 
+section Mates
+
+universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
+
+variable {C : Type u₁} {D : Type u₂} {C' : Type u₃} {D' : Type u₄}
+  [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} C'] [Category.{v₄} D']
+  {F : C ⥤ D} {G : D ⥤ C} {F' : C' ⥤ D'} {G' : D' ⥤ C'} {H : C ⥤ C'} {K : D ⥤ D'}
+
+/-- **Lemma 2.3** (`lem:preliminaries-mates`), (1): the adjoints
+`β_B : H(G(B)) ⟶ G'(K(B))` of the morphisms `K(ε_B) ∘ α_{G(B)}` form a natural transformation, the
+mate of `α`.
+
+Source statement: "The morphisms $\beta_B$ form a natural transformation
+$\beta\colon H \circ G \to G^\prime \circ K$." -/
+theorem lem_preliminaries_mates_natural (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) :
+    ∃! β : G ⋙ H ⟶ K ⋙ G', ∀ B : D,
+      β.app B = adj'.homEquiv _ _ (α.app (G.obj B) ≫ K.map (adj.counit.app B)) := by
+  sorry
+
+/-- **Lemma 2.3** (`lem:preliminaries-mates`), (2): the counits and the mate `β` of `α`, the natural
+transformation of `lem_preliminaries_mates_natural`.
+
+Source statement: "For every object $B$ of $\mathcal{D}$, we have
+$$\epsilon^\prime_{K(B)} \circ F^\prime(\beta_B) = K(\epsilon_B) \circ \alpha_{G(B)}.$$" -/
+theorem lem_preliminaries_mates_counit (adj : F ⊣ G) (adj' : F' ⊣ G')
+    (α : H ⋙ F' ⟶ F ⋙ K) {β : G ⋙ H ⟶ K ⋙ G'}
+    (hβ : ∀ B, β.app B = adj'.homEquiv _ _ (α.app (G.obj B) ≫ K.map (adj.counit.app B)))
+    (B : D) :
+    F'.map (β.app B) ≫ adj'.counit.app (K.obj B) =
+      α.app (G.obj B) ≫ K.map (adj.counit.app B) := by
+  sorry
+
+/-- **Lemma 2.3** (`lem:preliminaries-mates`), (3): the units and the mate `β` of `α`.
+
+Source statement: "For every object $A$ of $\mathcal{C}$, we have
+$$\beta_{F(A)} \circ H(\eta_A) = G^\prime(\alpha_A) \circ \eta^\prime_{H(A)}.$$" -/
+theorem lem_preliminaries_mates_unit (adj : F ⊣ G) (adj' : F' ⊣ G')
+    (α : H ⋙ F' ⟶ F ⋙ K) {β : G ⋙ H ⟶ K ⋙ G'}
+    (hβ : ∀ B, β.app B = adj'.homEquiv _ _ (α.app (G.obj B) ≫ K.map (adj.counit.app B)))
+    (A : C) :
+    H.map (adj.unit.app A) ≫ β.app (F.obj A) =
+      adj'.unit.app (H.obj A) ≫ G'.map (α.app A) := by
+  sorry
+
+/-- **Lemma 2.3** (`lem:preliminaries-mates`), (4): if `H` and `K` are equivalences, then the mate
+of an isomorphism is an isomorphism.
+
+Source statement: "If $H$ and $K$ are equivalences and $\alpha$ is an isomorphism, then $\beta$ is
+an isomorphism." -/
+theorem lem_preliminaries_mates_equivalence (adj : F ⊣ G) (adj' : F' ⊣ G')
+    (α : H ⋙ F' ⟶ F ⋙ K) {β : G ⋙ H ⟶ K ⋙ G'}
+    (hβ : ∀ B, β.app B = adj'.homEquiv _ _ (α.app (G.obj B) ≫ K.map (adj.counit.app B)))
+    [H.IsEquivalence] [K.IsEquivalence] [IsIso α] : IsIso β := by
+  sorry
+
+end Mates
+
+section EtaleLocality
+
+universe v
+
+variable {ι : Type v} {U : ι → AlgebraicSpaces B S hS} {φ : ∀ i, U i ⟶ X}
+
+/-- **Lemma 2.4** (`lem:sites-local`), (1), objects: an object of `D(X)` is zero if its restrictions
+along étale morphisms that cover `|X|` are zero.
+
+Source statement: "If an object $E$ of $D(X)$ satisfies $E|_{U_i} = 0$ for all $i$, then $E$ is
+zero." -/
+theorem lem_sites_local_zero_objects (hφ : ∀ i, IsEtale B S hS (φ i).hom)
+    (hcov : ∀ x : Pts X, ∃ i, x ∈ Set.range (ptsMap (φ i))) (E : D B S hS X)
+    (h : ∀ i, IsZero ((pull (φ i)).obj E)) : IsZero E := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (1), morphisms: a morphism of `D(X)` is an isomorphism if its
+restrictions along étale morphisms that cover `|X|` are isomorphisms.
+
+Source statement: "If a morphism of $D(X)$ restricts to an isomorphism on every $U_i$, then it is an
+isomorphism." -/
+theorem lem_sites_local_zero_morphisms (hφ : ∀ i, IsEtale B S hS (φ i).hom)
+    (hcov : ∀ x : Pts X, ∃ i, x ∈ Set.range (ptsMap (φ i))) {E F : D B S hS X} (f : E ⟶ F)
+    (h : ∀ i, IsIso ((pull (φ i)).map f)) : IsIso f := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (1): for étale morphisms `U i ⟶ X` that cover `|X|`, an
+object `E` of `D(X)` lies in `D_qc(X)`, in `D^{≤n}(X)`, in `D^{≥n}(X)` if and only if every
+`E|_{U i}` lies in the corresponding subcategory.
+
+Source statement: "An object $E$ of $D(X)$ lies in $D_{\operatorname{qc}}(X)$ (resp.\
+$D^{\leq n}(X)$, $D^{\geq n}(X)$) if, and only if, every $E|_{U_i}$ lies in the corresponding
+subcategory of $D(U_i)$." -/
+theorem lem_sites_local_zero (hφ : ∀ i, IsEtale B S hS (φ i).hom)
+    (hcov : ∀ x : Pts X, ∃ i, x ∈ Set.range (ptsMap (φ i))) (E : D B S hS X) (n : ℤ) :
+    (Dqc X E ↔ ∀ i, Dqc (U i) ((pull (φ i)).obj E)) ∧
+      (E.IsLE n ↔ ∀ i, ((pull (φ i)).obj E).IsLE n) ∧
+      (E.IsGE n ↔ ∀ i, ((pull (φ i)).obj E).IsGE n) := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (2): for étale morphisms `U i ⟶ X` that cover `|X|` and `X`
+locally Noetherian, an object `E` of `D_qc(X)` has coherent cohomology sheaves if and only if every
+`E|_{U i}` does.
+
+Source statement: "If $X$ is locally Noetherian, then an object $E$ of $D_{\operatorname{qc}}(X)$
+has coherent cohomology sheaves if, and only if, every $E|_{U_i}$ does." -/
+theorem lem_sites_local_coherent
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (hφ : ∀ i, IsEtale B S hS (φ i).hom)
+    (hcov : ∀ x : Pts X, ∃ i, x ∈ Set.range (ptsMap (φ i))) {E : D B S hS X} (hE : Dqc X E) :
+    (∀ n, coh X ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj E)) ↔
+      ∀ i n, coh (U i) ((DerivedCategory.homologyFunctor
+        (Space.Modules.{u, u} B S hS (U i).1 (U i).2) n).obj ((pull (φ i)).obj E)) := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (3): for étale morphisms `φ i : U i ⟶ X` that cover `|X|` and
+a closed subset `T` of `|X|`, an object `E` of `D(X)` is supported in `T` if and only if every
+`E|_{U i}` is supported in `|φ i|⁻¹(T)`.
+
+Source statement: "Let $T \subseteq |X|$ be closed. An object $E$ of $D(X)$ is supported in $T$ if,
+and only if, $E|_{U_i}$ is supported in $|\varphi_i|^{-1}(T)$ for every $i$." -/
+theorem lem_sites_local_support (hφ : ∀ i, IsEtale B S hS (φ i).hom)
+    (hcov : ∀ x : Pts X, ∃ i, x ∈ Set.range (ptsMap (φ i))) {T : Set (Pts X)} (hT : IsClosed T)
+    (E : D B S hS X) :
+    supp X E ⊆ T ↔ ∀ i, supp (U i) ((pull (φ i)).obj E) ⊆ ptsMap (φ i) ⁻¹' T := by
+  sorry
+
+end EtaleLocality
+
+section EtaleFunctors
+
+variable {Y' U : AlgebraicSpaces B S hS} {f : Y ⟶ X} {φ : U ⟶ X} {q : Y' ⟶ Y} {p : Y' ⟶ U}
+
+/-- **Lemma 2.4** (`lem:sites-local`), (4), derived direct image: for a cartesian square
+`Y' = Y ×_X U` with `φ : U ⟶ X` étale and projections `q` and `p`, there is an isomorphism
+`(Rf_*M)|_U ≅ Rp_*(M|_{Y'})`, natural in `M ∈ D(Y)` (Stacks, Tag 08GE).
+
+Source statement: "Let $f\colon Y \to X$ be a morphism of algebraic spaces,
+$\varphi\colon U \to X$ an \'{e}tale morphism, and $p\colon Y \times_X U \to U$ the projection. For
+$M \in D(Y)$ [...], there are natural isomorphisms: [...]
+$(\mathbf{R}f_\ast M)|_U \cong \mathbf{R}p_\ast(M|_{Y \times_X U})$ [...]." -/
+theorem lem_sites_local_functors (sq : IsPullback q p f φ)
+    (hφ : IsEtale B S hS φ.hom) : Nonempty (push f ⋙ pull φ ≅ pull q ⋙ push p) := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (4), derived pullback: for a commutative square
+`φ ∘ p = f ∘ q`, there is an isomorphism `(Lf^*E)|_{Y'} ≅ Lp^*(E|_U)`, natural in `E ∈ D(X)`.  The
+printed statement is for the fiber product `Y' = Y ×_X U` with `φ` étale.
+
+Source statement: "[...] $(\mathbf{L}f^\ast E)|_{Y \times_X U} \cong \mathbf{L}p^\ast(E|_U)$
+[...]." -/
+theorem lem_sites_local_functors_derived_pullback (sq : CommSq q p f φ) :
+    Nonempty (pull f ⋙ pull q ≅ pull φ ⋙ pull p) := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (4), derived tensor product: there is an isomorphism
+`(E ⊗^L F)|_U ≅ E|_U ⊗^L F|_U`, natural in `E` and `F` in `D(X)` (Stacks, Tag 07A4).  The printed
+statement is for an étale morphism `φ : U ⟶ X`.
+
+Source statement: "[...] $(E \otimes^{\mathbf{L}} F)|_U \cong E|_U \otimes^{\mathbf{L}} F|_U$." -/
+theorem lem_sites_local_functors_derived_tensor_product (φ : U ⟶ X) :
+    Nonempty (Functor.uncurry.obj (tensor X) ⋙ pull φ ≅
+      (pull φ).prod (pull φ) ⋙ Functor.uncurry.obj (tensor U)) := by
+  sorry
+
+end EtaleFunctors
+
+/-- **Lemma 2.4** (`lem:sites-local`), (5), existence: a quasi-compact algebraic space has a
+surjective étale morphism from an affine scheme (Stacks, Tag 03H6).
+
+Source statement: "If $X$ is quasi-compact, then there exists a surjective \'{e}tale morphism
+$\operatorname{Spec}(A) \to X$." -/
+theorem lem_sites_local_affine_existence (hX : IsQuasiCompactSpace B S hS X.1) :
+    ∃ (U : BigFppfOver B S hS) (f : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧ IsEtale B S hS f.hom ∧
+        IsSurjective B S hS f.hom := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (5), rings: if `Spec(A)` has an étale morphism to a locally
+Noetherian algebraic space, then the ring `A` is Noetherian.  The printed statement is for a
+surjective étale morphism to a Noetherian algebraic space.
+
+Source statement: "If $X$ is Noetherian, then the ring $A$ of every such morphism is
+Noetherian." -/
+theorem lem_sites_local_affine_noetherian_ring
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    {U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    (f : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X) (hf : IsEtale B S hS f.hom) :
+    IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) := by
+  sorry
+
+/-- **Lemma 2.4** (`lem:sites-local`), (5): a quasi-compact and quasi-separated algebraic space
+which is étale over a Noetherian algebraic space is Noetherian (Stacks, Tags 06LT and 04ZK).
+
+Source statement: "In this case, every quasi-compact quasi-separated algebraic space \'{e}tale over
+$X$ is Noetherian." -/
+theorem lem_sites_local_affine (hX : IsNoetherianSpace X)
+    {Y : AlgebraicSpaces B S hS} (hY : IsQuasiCompactSpace B S hS Y.1)
+    (hY' : IsQuasiSeparatedSpace Y) (s : Y ⟶ X) (hs : IsEtale B S hS s.hom) :
+    IsNoetherianSpace Y := by
+  sorry
+
+section FlatPullback
+
+variable {X' : AlgebraicSpaces B S hS}
+
+/-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (1), exactness: for a flat morphism `g` the
+functor `g^*` maps short exact sequences of modules to short exact sequences.  The printed statement
+is for quasi-coherent modules.
+
+Source statement: "The functor $g^\ast$ is exact on quasi-coherent modules [...]." -/
+theorem lem_preliminaries_flat_pullback_exact_exactness {g : X' ⟶ X} (hg : IsFlatHom g)
+    {E : ShortComplex (Space.Modules.{u, u} B S hS X.1 X.2)} (hE : E.ShortExact) :
+    (E.map (modulePullback B S hS g)).ShortExact := by
+  sorry
+
+/-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (1), modules: for a flat morphism `g` and a
+module `F`, the object `Lg^*F` is the module `g^*F`, naturally in `F`.  The printed statement is for
+quasi-coherent modules.
+
+Source statement: "[...] $\mathbf{L}g^\ast\mathcal{F} = g^\ast\mathcal{F}$ for a quasi-coherent
+$\mathcal{O}_X$-module $\mathcal{F}$." -/
+theorem lem_preliminaries_flat_pullback_exact_modules {g : X' ⟶ X} (hg : IsFlatHom g) (n : ℤ) :
+    Nonempty (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n ⋙ pull g ≅
+      modulePullback B S hS g ⋙
+        DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.1 X'.2) n) := by
+  sorry
+
+/-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (1), cohomology sheaves: for a flat morphism
+`g`, there is an isomorphism `H^i(Lg^*E) ≅ g^*H^i(E)`, natural in `E`.  The printed statement is for
+`E ∈ D_qc(X)`.
+
+Source statement: "For $E \in D_{\operatorname{qc}}(X)$, we have
+$\mathcal{H}^i(\mathbf{L}g^\ast E) \cong g^\ast\mathcal{H}^i(E)$ for all $i$." -/
+theorem lem_preliminaries_flat_pullback_exact_cohomology_sheaves {g : X' ⟶ X} (hg : IsFlatHom g)
+    (i : ℤ) :
+    Nonempty (pull g ⋙ DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X'.1 X'.2) i ≅
+      DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i ⋙
+        modulePullback B S hS g) := by
+  sorry
+
+/-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (1), bounds: for a flat morphism `g`, the
+functor `Lg^*` maps `D^{≤n}_qc(X)` into `D^{≤n}_qc(X')` and `D^{≥n}_qc(X)` into `D^{≥n}_qc(X')`.
+
+Source statement: "In particular, $\mathbf{L}g^\ast$ maps $D^{\leq n}_{\operatorname{qc}}(X)$ into
+$D^{\leq n}_{\operatorname{qc}}(X^\prime)$ and $D^{\geq n}_{\operatorname{qc}}(X)$ into
+$D^{\geq n}_{\operatorname{qc}}(X^\prime)$ for every $n$." -/
+theorem lem_preliminaries_flat_pullback_exact {g : X' ⟶ X} (hg : IsFlatHom g) {E : D B S hS X}
+    (hE : Dqc X E) (n : ℤ) :
+    Dqc X' ((pull g).obj E) ∧ (E.IsLE n → ((pull g).obj E).IsLE n) ∧
+      (E.IsGE n → ((pull g).obj E).IsGE n) := by
+  sorry
+
+/-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (2), modules: for a morphism `g : X' ⟶ X`
+with `X'` locally Noetherian, the functor `g^*` maps coherent modules to coherent modules (Stacks,
+Tag 07UB).  The printed statement is for a flat morphism of locally Noetherian algebraic spaces.
+
+Source statement: "If $X$ and $X^\prime$ are locally Noetherian, then $g^\ast$ maps coherent modules
+to coherent modules." -/
+theorem lem_preliminaries_flat_pullback_coh_modules (g : X' ⟶ X)
+    (hX' : HasEtaleLocalProperty B S hS X'.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    {F : Space.Modules.{u, u} B S hS X.1 X.2} (hF : IsCoherent B S hS X.1 X.2 F) :
+    IsCoherent B S hS X'.1 X'.2 ((modulePullback B S hS g).obj F) := by
+  sorry
+
+/-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (2), complexes bounded above: for a flat
+morphism `g : X' ⟶ X` with `X'` locally Noetherian, the functor `Lg^*` maps `D^-_coh(X)` into
+`D^-_coh(X')`.
+
+Source statement: "In particular, $\mathbf{L}g^\ast$ maps $D^-_{\operatorname{coh}}(X)$ into
+$D^-_{\operatorname{coh}}(X^\prime)$ [...]." -/
+theorem lem_preliminaries_flat_pullback_coh_bounded_above {g : X' ⟶ X} (hg : IsFlatHom g)
+    (hX' : HasEtaleLocalProperty B S hS X'.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    DminusCoh X ≤ (DminusCoh X').inverseImage (pull g) := by
+  sorry
+
+/-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (2), bounded complexes with supports: for a
+flat morphism `g : X' ⟶ X` with `X'` locally Noetherian and a subset `T` of `|X|`, the functor
+`Lg^*` maps a bounded complex with coherent cohomology sheaves which is supported in `T` to a
+bounded complex with coherent cohomology sheaves which is supported in `|g|⁻¹(T)`.
+
+Source statement: "[...] $\mathbf{L}g^\ast$ maps [...] $D^b_{\operatorname{coh},T}(X)$ into
+$D^b_{\operatorname{coh},|g|^{-1}(T)}(X^\prime)$ for every closed subset $T \subseteq |X|$." -/
+theorem lem_preliminaries_flat_pullback_coh {g : X' ⟶ X} (hg : IsFlatHom g)
+    (hX' : HasEtaleLocalProperty B S hS X'.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    {T : Set (Pts X)} {E : D B S hS X} (hE : DerivedCategoryB.derivedCategoryBBounded (coh X) E)
+    (hT : supp X E ⊆ T) :
+    (DerivedCategoryB.derivedCategoryBBounded (coh X')).inverseImage (pull g) E ∧
+      supp X' ((pull g).obj E) ⊆ ptsMap g ⁻¹' T := by
+  sorry
+
+end FlatPullback
+
+section RegularCompletion
+
+open IsLocalRing
+
+/-- **Lemma 2.19** (`lem:regular-completion`): let `(R, 𝔪, k) → (R', 𝔪', k')` be a flat local
+homomorphism of Noetherian local rings such that `𝔪R' = 𝔪'` and `k'/k` is separable algebraic, and
+`f : Y ⟶ Spec R` a proper morphism from a regular algebraic space.  Then `Y' = Y ×_R Spec R'` is
+regular and Noetherian.  Here `T` and `T'` are the schemes `Spec R` and `Spec R'` over the base `S`.
+
+Source statement: "Let $(R,\mathfrak{m},k) \to (R^\prime,\mathfrak{m}^\prime,k^\prime)$ be a flat
+local homomorphism of Noetherian local rings. Suppose that $\mathfrak{m}R^\prime =
+\mathfrak{m}^\prime$ and that $k^\prime$ is a separable algebraic extension of $k$ [...]. Consider a
+proper morphism $Y \to \operatorname{Spec}(R)$ from a regular Noetherian algebraic space $Y$. Then
+$Y \times_{\operatorname{Spec}(R)} \operatorname{Spec}(R^\prime)$ is regular and Noetherian."
+
+The space `Y` is Noetherian because it is proper over `Spec R`. -/
+theorem lem_regular_completion
+    {R R' : Type u} [CommRing R] [CommRing R'] [IsLocalRing R] [IsLocalRing R'] [Algebra R R']
+    [IsLocalHom (algebraMap R R')] [Module.Flat R R']
+    [Algebra.IsSeparable (ResidueField R) (ResidueField R')] [IsNoetherianRing R]
+    [IsNoetherianRing R'] (h : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R')
+    {T T' : BigFppfOver B S hS} (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R))
+    (e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')) (i : T' ⟶ T)
+    (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
+    {Y Y' : AlgebraicSpaces B S hS} {f : Y ⟶ Space.yonedaSpace B S hS T} {g : Y' ⟶ Y}
+    {f' : Y' ⟶ Space.yonedaSpace B S hS T'} (sq : IsPullback g f' f (representedSpaceMap B S hS i))
+    (hf : IsProperHom f) (hY : IsRegularSpace Y) :
+    IsRegularSpace Y' ∧ IsNoetherianSpace Y' := by
+  sorry
+
+/-- **Lemma 2.19** (`lem:regular-completion`), (the example): the residue field of the completion
+`R^` of a Noetherian local ring `R` is separable over that of `R`, as the two are equal.  The
+other hypotheses on `R → R^` hold by Reminder 5.3.
+
+Source statement: "(e.g. $R^\prime = \widehat{R}$ [Tags 00MB and 031C])" -/
+theorem lem_regular_completion_example (R : Type*) [CommRing R] [IsLocalRing R]
+    [IsNoetherianRing R] :
+    Algebra.IsSeparable (ResidueField R) (ResidueField (AdicCompletion (maximalIdeal R) R)) := by
+  sorry
+
+end RegularCompletion
+
+/-- **Lemma 2.21** (`lem:spaces-qe`), (1): a scheme is quasi-excellent as an algebraic space if and
+only if it is a quasi-excellent scheme (Stacks, Tag 0HA7).  The printed statement is for a
+Noetherian scheme.
+
+Source statement: "Suppose that $X$ is a scheme. Then $X$ is quasi-excellent in the sense of
+[Definition 2.20] if, and only if, it is a quasi-excellent scheme [...]." -/
+theorem lem_spaces_qe_scheme (T : BigFppfOver B S hS) :
+    IsQuasiExcellentSpace (AlgebraicGeometry.yonedaSpace B S hS T) ↔
+      IsQuasiExcellentScheme ((BigFppfOver.toScheme B S hS).obj T) := by
+  sorry
+
+/-- **Lemma 2.21** (`lem:spaces-qe`), (2): a scheme `U` with an étale morphism to a quasi-excellent
+algebraic space is quasi-excellent, and its local rings are quasi-excellent Noetherian local rings.
+The printed statement is for Noetherian `X` and `U`.
+
+Source statement: "Suppose that $X$ is quasi-excellent. Then every Noetherian scheme $U$ with an
+\'{e}tale morphism $U \to X$ is a quasi-excellent scheme. Moreover, every local ring of such a $U$
+is a quasi-excellent Noetherian local ring." -/
+theorem lem_spaces_qe_etale {X : AlgebraicSpaces B S hS}
+    (h : IsQuasiExcellentSpace X) {U : BigFppfOver B S hS}
+    (a : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X)
+    (ha : IsEtale B S hS a.hom) :
+    IsQuasiExcellentScheme ((BigFppfOver.toScheme B S hS).obj U) ∧
+      ∀ u : (BigFppfOver.toScheme B S hS).obj U,
+        IsNoetherianRing (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) ∧
+          IsQuasiExcellent (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) := by
+  sorry
+
+section ZariskiSite
+
+open AlgebraicGeometry.BigFppfOver Stacks.DerivedTensor.RingedSite DerivedCategory.TStructure
+open Opposite
+
+variable (T : BigFppfOver B S hS)
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (1), the equivalence: the functor `Lε_X^*` restricts to
+an equivalence `D_qc(X_Zar) ⥤ D_qc(X)`, and `R(ε_X)_*` is a quasi-inverse: it maps `D_qc(X)` into
+`D_qc(X_Zar)`, and the unit and the counit of `Lε_X^* ⊣ R(ε_X)_*` are isomorphisms on `D_qc`.
+This is AxiomMath's `representedZariskiQuasicoherentDerivedEquivalence` ([Stacks, Tag 071Q]).
+
+Source statement: "The functor $\mathbf{L}\varepsilon_X^\ast$ restricts to an equivalence
+$D_{\operatorname{qc}}(X_{\textrm{Zar}}) \to D_{\operatorname{qc}}(X)$ with quasi-inverse
+$\mathbf{R}(\varepsilon_X)_\ast$. [...]" -/
+theorem lem_sites_comparison_equivalence :
+    IsEquivalenceOn (Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T))
+        (Dqc (schemeSpace T)) (schemeAssociated T) ∧
+      (∀ E, Dqc (schemeSpace T) E → Stacks.Duality.derivedQuasiCoherent
+        ((toScheme B S hS).obj T) ((schemeRestriction T).obj E)) ∧
+      (∀ E, Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E →
+        IsIso ((schemeAssociatedAdjunction T).unit.app E)) ∧
+      ∀ E, Dqc (schemeSpace T) E → IsIso ((schemeAssociatedAdjunction T).counit.app E) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (1), cohomology sheaves: there are isomorphisms
+`H^i(Lε_X^*E) ≅ ε_X^*H^i(E)`, natural in `E ∈ D(X_Zar)`.
+
+Source statement: "For $E, F \in D(X_{\textrm{Zar}})$, there exist natural isomorphisms
+$$\mathcal{H}^i(\mathbf{L}\varepsilon_X^\ast E) \cong \varepsilon_X^\ast\mathcal{H}^i(E),$$
+[...]" -/
+theorem lem_sites_comparison_equivalence_cohomology_sheaves (i : ℤ) :
+    Nonempty (schemeAssociated T ⋙ DerivedCategory.homologyFunctor
+        (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (schemeSpace T))) i ≅
+      DerivedCategory.homologyFunctor ((toScheme B S hS).obj T).Modules i ⋙
+        schemeAssociatedModule T) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (1), derived tensor products: there are isomorphisms
+`Lε_X^*(E ⊗^L F) ≅ Lε_X^*E ⊗^L Lε_X^*F`, natural in `E, F ∈ D(X_Zar)` ([Stacks, Tag 07A4]).
+
+Source statement: "For $E, F \in D(X_{\textrm{Zar}})$, there exist natural isomorphisms [...]
+$$\mathbf{L}\varepsilon_X^\ast(E \otimes^{\mathbf{L}} F) \cong
+\mathbf{L}\varepsilon_X^\ast E \otimes^{\mathbf{L}} \mathbf{L}\varepsilon_X^\ast F.$$" -/
+theorem lem_sites_comparison_equivalence_derived_tensor_products :
+    Nonempty (Functor.uncurry.obj (derivedTensorProductFunctor
+          ((toScheme B S hS).obj T).toRingedSpace.sheaf) ⋙ schemeAssociated T ≅
+      (schemeAssociated T).prod (schemeAssociated T) ⋙
+        Functor.uncurry.obj (tensor (schemeSpace T))) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (1), truncations: the functor `Lε_X^*` commutes with
+the truncations `τ^{≤ n}` and `τ^{≥ n}`, naturally.
+
+Source statement: "In particular, $\mathbf{L}\varepsilon_X^\ast$ commutes with the
+truncations." -/
+theorem lem_sites_comparison_equivalence_truncations (n : ℤ) :
+    Nonempty (t.truncLE n ⋙ schemeAssociated T ≅ schemeAssociated T ⋙ t.truncLE n) ∧
+      Nonempty (t.truncGE n ⋙ schemeAssociated T ≅ schemeAssociated T ⋙ t.truncGE n) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (1), cohomology groups: for `E ∈ D_qc(X_Zar)` the
+functor `Lε_X^*` and the isomorphism `Lε_X^*𝒪_{X_Zar} ≅ 𝒪_X` induce an isomorphism
+of `Γ(X, 𝒪_X)`-modules from `H^i(X_Zar, E) = Hom(𝒪_{X_Zar}, E[i])` to
+`H^i(X, Lε_X^*E) = Hom(𝒪_X, (Lε_X^*E)[i])`.  A function acts by multiplication, by the linear
+structures of `X` as a scheme over `Spec Γ(X, 𝒪_X)`.
+
+Source statement: "Moreover, for $E \in D_{\operatorname{qc}}(X_{\textrm{Zar}})$, we have
+$$H^i(X_{\textrm{Zar}}, E) \cong H^i(X, \mathbf{L}\varepsilon_X^\ast E).$$" -/
+theorem lem_sites_comparison_equivalence_cohomology_groups
+    (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
+    (hE : Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (i : ℤ) :
+    letI : Linear Γ((toScheme B S hS).obj T, ⊤)
+        (Scheme.Modules.Sheaves ((toScheme B S hS).obj T)) :=
+      modulesLinear _ (Over.mk ((toScheme B S hS).map (𝟙 T) ≫ ((toScheme B S hS).obj T).toSpecΓ))
+    letI := modulesLinearOver Γ((toScheme B S hS).obj T, ⊤) ((toScheme B S hS).obj T).toSpecΓ
+      (schemeSpaceMap (𝟙 T))
+    Nonempty ((Scheme.Modules.structureSheaf ((toScheme B S hS).obj T) ⟶ E⟦i⟧)
+      ≃ₗ[Γ((toScheme B S hS).obj T, ⊤)]
+        (structureObj (schemeSpace T) ⟶ ((schemeAssociated T).obj E)⟦i⟧)) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (2), the equivalence: the functor `ε_X^*` restricts to
+an equivalence from the quasi-coherent modules on `X_Zar` to those on `X`, and `(ε_X)_*` is a
+quasi-inverse: it preserves quasi-coherence, and the unit and the counit of `ε_X^* ⊣ (ε_X)_*` are
+isomorphisms on quasi-coherent modules.
+
+Source statement: "The functor $\varepsilon_X^\ast$ is an equivalence from the quasi-coherent
+modules on $X_{\textrm{Zar}}$ to the quasi-coherent modules on $X$. Its quasi-inverse is
+$(\varepsilon_X)_\ast$. [...]" -/
+theorem lem_sites_comparison_modules :
+    IsEquivalenceOn (SheafOfModules.isQuasicoherent ((toScheme B S hS).obj T).ringCatSheaf)
+        (qcoh (schemeSpace T)) (schemeAssociatedModule T) ∧
+      (∀ M, qcoh (schemeSpace T) M → ((schemeRestrictionModule T).obj M).IsQuasicoherent) ∧
+      (∀ F : ((toScheme B S hS).obj T).Modules, F.IsQuasicoherent →
+        IsIso ((schemeAssociatedModuleAdjunction T).unit.app F)) ∧
+      ∀ M, qcoh (schemeSpace T) M → IsIso ((schemeAssociatedModuleAdjunction T).counit.app M) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (2), sections: for a quasi-coherent module `F` on
+`X_Zar`, the value of `ε_X^*F` on an étale morphism `φ : U ⟶ X` is `Γ(U, φ_Zar^*F)`, compatibly with
+the restriction along the morphisms `U' ⟶ U` over `X` and with the multiplication by functions on
+`U`.
+
+Source statement: "For a quasi-coherent module $\mathcal{F}$ on $X_{\textrm{Zar}}$, the value of
+$\varepsilon_X^\ast\mathcal{F}$ on an étale morphism $\varphi\colon U \to X$ from a scheme is
+$\Gamma(U, \varphi_{\textrm{Zar}}^\ast\mathcal{F})$." -/
+theorem lem_sites_comparison_modules_sections (F : ((toScheme B S hS).obj T).Modules)
+    [F.IsQuasicoherent] :
+    ∃ e : ∀ (V : BigFppfOver B S hS) (φ : V ⟶ T) (hφ : Etale ((toScheme B S hS).map φ)),
+      ((schemeAssociatedModule T).obj F).val.presheaf.obj (op (etaleSiteObject φ hφ)) ≅
+        Γ((Scheme.Modules.pullback ((toScheme B S hS).map φ)).obj F, ⊤),
+      (∀ (V V' : BigFppfOver B S hS) (φ : V ⟶ T) (φ' : V' ⟶ T)
+        (hφ : Etale ((toScheme B S hS).map φ)) (hφ' : Etale ((toScheme B S hS).map φ'))
+        (g : V' ⟶ V) (hg : g ≫ φ = φ'),
+        ((schemeAssociatedModule T).obj F).val.presheaf.map (etaleSiteHom hφ hφ' g hg).op ≫
+            (e V' φ' hφ').hom =
+          (e V φ hφ).hom ≫ pullbackSectionsRestriction F g hg) ∧
+      ∀ (V : BigFppfOver B S hS) (φ : V ⟶ T) (hφ : Etale ((toScheme B S hS).map φ))
+        (r : Γ((toScheme B S hS).obj V, ⊤))
+        (x : ((schemeAssociatedModule T).obj F).val.obj (op (etaleSiteObject φ hφ))),
+        (e V φ hφ).hom (etaleSiteObjectFunctions φ hφ r • x) = r • (e V φ hφ).hom x := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (2), complexes: for `X` locally Noetherian, `Lε_X^*`
+restricts to equivalences `D^-_coh(X_Zar) ⥤ D^-_coh(X)` and `D^b_coh(X_Zar) ⥤ D^b_coh(X)`, for the
+complexes with coherent cohomology sheaves that are bounded above, respectively bounded.
+
+Source statement: "If $X$ is locally Noetherian, then $\mathbf{L}\varepsilon_X^\ast$ restricts to
+equivalences between the categories $D^-_{\operatorname{coh}}$ and between the categories
+$D^b_{\operatorname{coh}}$, [...]" -/
+theorem lem_sites_comparison_modules_complexes [IsLocallyNoetherian ((toScheme B S hS).obj T)] :
+    IsEquivalenceOn (DerivedCategoryB.derivedCategoryBMinus
+        fun F : ((toScheme B S hS).obj T).Modules ↦ F.IsCoherent)
+      (DminusCoh (schemeSpace T)) (schemeAssociated T) ∧
+    IsEquivalenceOn (DerivedCategoryB.derivedCategoryBBounded
+        fun F : ((toScheme B S hS).obj T).Modules ↦ F.IsCoherent)
+      (DerivedCategoryB.derivedCategoryBBounded (coh (schemeSpace T))) (schemeAssociated T) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (2), coherence: for `X` locally Noetherian, a
+quasi-coherent module `F` on `X_Zar` is coherent if and only if `ε_X^*F` is coherent. This is
+AxiomMath's `isCoherent_representedQuasicoherentSchemeEquivalence_iff` ([Stacks, Tag 05VG]).
+
+Source statement: "If $X$ is locally Noetherian, then [...] $\mathcal{F}$ is coherent if, and only
+if, $\varepsilon_X^\ast\mathcal{F}$ is coherent." -/
+theorem lem_sites_comparison_modules_coherence [IsLocallyNoetherian ((toScheme B S hS).obj T)]
+    (F : ((toScheme B S hS).obj T).Modules)
+    (hF : F.IsQuasicoherent) :
+    F.IsCoherent ↔ coh (schemeSpace T) ((schemeAssociatedModule T).obj F) := by
+  sorry
+
+variable {Y X : BigFppfOver B S hS} (f : Y ⟶ X)
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (3), derived pullbacks: for a morphism of schemes
+`f : Y ⟶ X`, there is an isomorphism `θ : Lf^* ∘ Lε_X^* ≅ Lε_Y^* ∘ Lf_Zar^*` of functors on
+`D(X_Zar)`.
+
+Source statement: "Let $f\colon Y \to X$ be a morphism of schemes. On $D(X_{\textrm{Zar}})$, there
+exists an isomorphism of functors
+$$\theta\colon \mathbf{L}f^\ast \circ \mathbf{L}\varepsilon_X^\ast \to
+\mathbf{L}\varepsilon_Y^\ast \circ \mathbf{L}f_{\textrm{Zar}}^\ast.$$" -/
+theorem lem_sites_comparison_morphisms_derived_pullbacks :
+    Nonempty (schemeAssociated X ⋙ pull (schemeSpaceMap f) ≅
+      Scheme.Modules.derivedPullback ((toScheme B S hS).map f) ⋙ schemeAssociated Y) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (3), supports: let `Z ⊆ |X|` be closed, with open
+complement `U`. An object `E` of `D_qc(X_Zar)` vanishes on `U` if and only if `Lε_X^*E` is
+supported in `Z`. The points of the scheme and of the algebraic space are identified by AxiomMath's
+`schemePointsHomeomorph`.
+
+Source statement: "In particular, for a closed subset $T \subseteq |X|$, an object $E$ of
+$D_{\operatorname{qc}}(X_{\textrm{Zar}})$ vanishes on $X \setminus T$ if, and only if,
+$\mathbf{L}\varepsilon_X^\ast E$ is supported in $T$." -/
+theorem lem_sites_comparison_morphisms_supports (U : ((toScheme B S hS).obj X).Opens)
+    (E : DerivedCategory ((toScheme B S hS).obj X).Modules)
+    (hE : Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj X) E) :
+    IsZero ((Scheme.Modules.derivedPullback U.ι).obj E) ↔
+      supp (schemeSpace X) ((schemeAssociated X).obj E) ⊆
+        schemePointsHomeomorph B S hS X ⁻¹' (U : Set ((toScheme B S hS).obj X))ᶜ := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (3), derived direct images: for `f : Y ⟶ X`
+quasi-compact and quasi-separated, the mate `ρ : Lε_X^* ∘ Rf_{Zar,*} ⟶ Rf_* ∘ Lε_Y^*` of `θ` is an
+isomorphism on `D_qc(Y_Zar)`, and `ρ_{Lf_Zar^*E} ∘ Lε_X^*(η^Zar_E) = Rf_*(θ_E) ∘ η_{Lε_X^*E}` for
+the units `η^Zar` and `η` of the two adjunctions. The identity holds for every `E` in `D(X_Zar)`.
+
+Source statement: "If $f$ is quasi-compact quasi-separated, then there exists an isomorphism of
+functors $$\rho\colon \mathbf{L}\varepsilon_X^\ast \circ \mathbf{R}f_{\textrm{Zar},\ast} \to
+\mathbf{R}f_\ast \circ \mathbf{L}\varepsilon_Y^\ast$$ on $D_{\operatorname{qc}}(Y_{\textrm{Zar}})$
+with the following property. For every $E \in D_{\operatorname{qc}}(X_{\textrm{Zar}})$, the units
+[...] satisfy $$\rho_{\mathbf{L}f_{\textrm{Zar}}^\ast E} \circ
+\mathbf{L}\varepsilon_X^\ast(\eta^{\textrm{Zar}}_E) = \mathbf{R}f_\ast(\theta_E) \circ
+\eta_{\mathbf{L}\varepsilon_X^\ast E}.$$" -/
+theorem lem_sites_comparison_morphisms [QuasiCompact ((toScheme B S hS).map f)]
+    [QuasiSeparated ((toScheme B S hS).map f)] :
+    (∀ E, Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj Y) E →
+      IsIso ((schemeAssociatedPushMap f).app E)) ∧
+    ∀ E, (schemeAssociated X).map ((Scheme.Modules.derivedPullbackPushforwardAdjunction
+          ((toScheme B S hS).map f)).unit.app E) ≫ (schemeAssociatedPushMap f).app
+            ((Scheme.Modules.derivedPullback ((toScheme B S hS).map f)).obj E) =
+      (pullPushAdj (schemeSpaceMap f)).unit.app ((schemeAssociated X).obj E) ≫
+        (push (schemeSpaceMap f)).map ((schemeAssociatedPullIso f).hom.app E) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (3), units: for `f : Y ⟶ X` quasi-compact and
+quasi-separated and `E ∈ D_qc(X_Zar)`, the unit `E ⟶ Rf_{Zar,*}Lf_Zar^*E` is an isomorphism if and
+only if the unit `Lε_X^*E ⟶ Rf_*Lf^*Lε_X^*E` is.
+
+Source statement: "In particular, $\eta^{\textrm{Zar}}_E$ is an isomorphism if, and only if,
+$\eta_{\mathbf{L}\varepsilon_X^\ast E}$ is." -/
+theorem lem_sites_comparison_morphisms_units
+    [QuasiCompact ((toScheme B S hS).map f)] [QuasiSeparated ((toScheme B S hS).map f)]
+    (E : DerivedCategory ((toScheme B S hS).obj X).Modules)
+    (hE : Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj X) E) :
+    IsIso ((Scheme.Modules.derivedPullbackPushforwardAdjunction
+        ((toScheme B S hS).map f)).unit.app E) ↔
+      IsIso ((pullPushAdj (schemeSpaceMap f)).unit.app ((schemeAssociated X).obj E)) := by
+  sorry
+
+/-- **Lemma 2.5** (`lem:sites-comparison`), (3), structure sheaves: for `f : Y ⟶ X` quasi-compact
+and quasi-separated, `𝒪_X ⟶ Rf_*𝒪_Y` is an isomorphism on the Zariski sites if and only if it is
+one on the small étale sites.
+
+Source statement: "Consequently, $\mathcal{O}_{X_{\textrm{Zar}}} \to
+\mathbf{R}f_{\textrm{Zar},\ast}\mathcal{O}_{Y_{\textrm{Zar}}}$ is an isomorphism if, and only if,
+$\mathcal{O}_X \to \mathbf{R}f_\ast\mathcal{O}_Y$ is." -/
+theorem lem_sites_comparison_morphisms_structure_sheaves
+    [QuasiCompact ((toScheme B S hS).map f)] [QuasiSeparated ((toScheme B S hS).map f)] :
+    IsIso (schemeStructureUnit ((toScheme B S hS).map f)) ↔
+      IsIso (structureUnit (schemeSpaceMap f)) := by
+  sorry
+
+end ZariskiSite
+
+section AffineScheme
+
+open AlgebraicGeometry.BigFppfOver FourierMukai.AlgebraicSpace.Affine
+
+variable (U : BigFppfOver B S hS) [IsAffine ((toScheme B S hS).obj U)]
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (1), the equivalence: the functor `Φ : M ↦ Lε_X^*(M^~)`
+induces an equivalence `D(A) ⥤ D_qc(X)` with quasi-inverse `RΓ(X, -)`: the unit of
+`Φ ⊣ RΓ(X, -)` is an isomorphism, and the counit is one on `D_qc(X)`. This is AxiomMath's
+`representedAffineDerivedEquivalence` ([Stacks, Tag 06Z0]). The ring `A` is the ring of global
+functions of the affine scheme `X`.
+
+Source statement: "The functor $M \mapsto \mathbf{L}\varepsilon_X^\ast\widetilde{M}$ induces an
+equivalence $D(A) \to D_{\operatorname{qc}}(X)$ with quasi-inverse
+$\mathbf{R}\Gamma(X, -)$. [...]" -/
+theorem lem_sites_affine_equivalence :
+    IsEquivalenceOn ⊤ (Dqc (space U)) (derivedAssociated U) ∧
+      (∀ M, IsIso ((derivedAssociatedAdjunction U).unit.app M)) ∧
+      ∀ E, Dqc (space U) E → IsIso ((derivedAssociatedAdjunction U).counit.app E) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (1), the functor: the functor `Φ` is the composite of
+`M ↦ M^~`, from `D(A)` to the derived category of modules on `(Spec A)_Zar`, of the derived pullback
+along the isomorphism `X ≅ Spec A`, and of `Lε_X^*`.
+
+Source statement: "The functor $M \mapsto \mathbf{L}\varepsilon_X^\ast\widetilde{M}$ [...]" -/
+theorem lem_sites_affine_equivalence_functor :
+    Nonempty (derivedAssociated U ≅
+      (tilde.functor Γ((toScheme B S hS).obj U, ⊤)).mapDerivedCategory ⋙
+        Scheme.Modules.derivedPullback ((toScheme B S hS).obj U).isoSpec.hom ⋙
+          schemeAssociated U) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (1), derived tensor products: there are isomorphisms
+`Φ(M ⊗^L_A N) ≅ Φ(M) ⊗^L Φ(N)`, natural in `M, N ∈ D(A)`. This is AxiomMath's
+`representedAffineDerivedTensorBifunctorIso` ([Stacks, Tag 08DX]).
+
+Source statement: "Moreover, it is compatible with derived tensor products." -/
+theorem lem_sites_affine_equivalence_derived_tensor_products :
+    Nonempty ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
+          Γ((toScheme B S hS).obj U, ⊤)).tensor ⋙
+        (Functor.whiskeringRight _ _ _).obj (derivedAssociated U) ≅
+      derivedAssociated U ⋙ tensor (space U) ⋙
+        (Functor.whiskeringLeft _ _ _).obj (derivedAssociated U)) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (1), cohomology: let `E ∈ D_qc(X)` correspond to `M ∈ D(A)`.
+Then `H^i(M) ≅ H^i(RΓ(X, E)) ≅ Γ(X, ℋ^i(E))` as `A`-modules, `H^i(X, E) = Hom(𝒪_X, E[i])` is
+isomorphic to `H^i(M)`, and `ℋ^i(E) ≅ ε_X^*(H^i(M)^~)`.
+
+Source statement: "If $E \in D_{\operatorname{qc}}(X)$ corresponds to $M \in D(A)$, then
+$$H^i(M) \cong H^i(X, E) \cong \Gamma(X, \mathcal{H}^i(E))
+\textrm{ and } \mathcal{H}^i(E) \cong \varepsilon_X^\ast\widetilde{H^i(M)}.$$" -/
+theorem lem_sites_affine_equivalence_cohomology
+    {M : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))} {E : D B S hS (space U)}
+    (e : (derivedAssociated U).obj M ≅ E) (i : ℤ) :
+    Nonempty ((DerivedCategory.homologyFunctor _ i).obj M ≅
+        (DerivedCategory.homologyFunctor _ i).obj ((derivedSections U).obj E)) ∧
+      Nonempty ((structureObj (space U) ⟶ E⟦i⟧) ≃+
+        (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) i).obj
+          M) ∧
+      Nonempty ((DerivedCategory.homologyFunctor _ i).obj ((derivedSections U).obj E) ≅
+        (sections U).obj ((DerivedCategory.homologyFunctor
+          (Space.Modules.{u, u} B S hS (space U).1 (space U).2) i).obj E)) ∧
+      Nonempty ((DerivedCategory.homologyFunctor
+          (Space.Modules.{u, u} B S hS (space U).1 (space U).2) i).obj E ≅
+        (associated U).obj ((DerivedCategory.homologyFunctor _ i).obj M)) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (1), vanishing: `H^i(X, F) = 0` for `i > 0` and every
+quasi-coherent module `F` on `X`.
+
+Source statement: "In particular, $H^i(X, \mathcal{F}) = 0$ for $i > 0$ and every quasi-coherent
+$\mathcal{O}_X$-module $\mathcal{F}$." -/
+theorem lem_sites_affine_equivalence_vanishing (F : Space.Modules.{u, u} B S hS (space U).1
+    (space U).2)
+    (hF : F.IsQuasicoherentOnSite) {i : ℤ} (hi : 0 < i) :
+    Subsingleton (structureObj (space U) ⟶
+      ((DerivedCategory.singleFunctor
+        (Space.Modules.{u, u} B S hS (space U).1 (space U).2) 0).obj F)⟦i⟧) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (2): for `A` Noetherian, the equivalence `D(A) ≌ D_qc(X)`
+restricts to equivalences from `D^b_coh(A)`, the bounded complexes with finitely generated
+cohomology modules, to `D^b_coh(X)`, and from the pseudocoherent complexes to `D^-_coh(X)`.
+
+Source statement: "If $A$ is Noetherian, then under this equivalence
+$D^b_{\operatorname{coh}}(X)$ corresponds to $D^b_{\operatorname{coh}}(A)$, and
+$D^-_{\operatorname{coh}}(X)$ to the pseudocoherent complexes." -/
+theorem lem_sites_affine_coherent
+    [IsNoetherianRing Γ((toScheme B S hS).obj U, ⊤)] :
+    IsEquivalenceOn (DerivedCategoryB.derivedCategoryBBounded
+        fun N : ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤) ↦
+          Module.Finite Γ((toScheme B S hS).obj U, ⊤) N)
+      (DerivedCategoryB.derivedCategoryBBounded (coh (space U))) (derivedAssociated U) ∧
+    IsEquivalenceOn (fun M : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) ↦
+        StacksDraft.PseudoCoherence.IsPseudoCoherent M)
+      (DminusCoh (space U)) (derivedAssociated U) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (3): let `I ⊆ A` be a finitely generated ideal, and let
+`E ∈ D_qc(X)` correspond to `M ∈ D(A)`. Then `supp(E) ⊆ V(I)` if and only if every element of every
+`H^i(M)` is annihilated by a power of `I`.
+
+Source statement: "Let $I \subseteq A$ be a finitely generated ideal. Suppose that
+$E \in D_{\operatorname{qc}}(X)$ corresponds to $M$. Then $E$ is supported in $V(I)$ if, and only
+if, every element of every $H^i(M)$ is annihilated by a power of $I$. [...]" -/
+theorem lem_sites_affine_support (I : Ideal Γ((toScheme B S hS).obj U, ⊤)) (hI : I.FG)
+    {M : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))} {E : D B S hS (space U)}
+    (e : (derivedAssociated U).obj M ≅ E) :
+    supp (space U) E ⊆ zeroLocusPoints U I ↔
+      ∀ (i : ℤ) (x : (DerivedCategory.homologyFunctor
+        (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) i).obj M),
+        ∃ n : ℕ, ∀ a ∈ I ^ n, a • x = 0 := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (3), finite length: let `A` be a Noetherian local ring with
+maximal ideal `𝔪`, and let `E ∈ D^b_coh(X)` correspond to `M ∈ D(A)`. Then `supp(E) ⊆ V(𝔪)` if and
+only if the modules `H^i(M)` have finite length.
+
+Source statement: "If $A$ is a Noetherian local ring with maximal ideal $I$ and
+$E \in D^b_{\operatorname{coh}}(X)$, then this holds if, and only if, the modules $H^i(M)$ have
+finite length." -/
+theorem lem_sites_affine_support_finite_length
+    [IsNoetherianRing Γ((toScheme B S hS).obj U, ⊤)] [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
+    {M : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))} {E : D B S hS (space U)}
+    (e : (derivedAssociated U).obj M ≅ E)
+    (hE : DerivedCategoryB.derivedCategoryBBounded (coh (space U)) E) :
+    supp (space U) E ⊆
+        zeroLocusPoints U (IsLocalRing.maximalIdeal Γ((toScheme B S hS).obj U, ⊤)) ↔
+      ∀ i : ℤ, IsFiniteLength Γ((toScheme B S hS).obj U, ⊤) ((DerivedCategory.homologyFunctor
+        (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) i).obj M) := by
+  sorry
+
+variable {U' U : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)]
+  [IsAffine ((toScheme B S hS).obj U')] (g : U' ⟶ U)
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (4), the functors: for a morphism `g : X' ⟶ X` of affine
+schemes with rings of global functions `A'` and `A`, there are isomorphisms
+`Lg^* ∘ Φ ≅ Φ' ∘ (- ⊗^L_A A')` and `Φ ∘ res ≅ Rg_* ∘ Φ'`.
+
+Source statement: "Let $A \to A^\prime$ be a ring homomorphism. Denote by
+$g\colon \operatorname{Spec}(A^\prime) \to \operatorname{Spec}(A)$ the corresponding morphism. Under
+the equivalences of [(1)], $\mathbf{L}g^\ast$ corresponds to $- \otimes^{\mathbf{L}}_A A^\prime$ and
+$\mathbf{R}g_\ast$ to the restriction of scalars $D(A^\prime) \to D(A)$. [...]" -/
+theorem lem_sites_affine_morphism_functors :
+    Nonempty (derivedAssociated U ⋙ pull (schemeSpaceMap g) ≅
+        derivedExtendScalars g ⋙ derivedAssociated U') ∧
+      Nonempty (derivedRestrictScalars g ⋙ derivedAssociated U ≅
+        derivedAssociated U' ⋙ push (schemeSpaceMap g)) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (4): let `θ : Lg^* ∘ Φ ≅ Φ' ∘ (- ⊗^L_A A')` be the
+isomorphism of `derivedAssociatedPullIso`. Its mate `ρ : Φ ∘ res ⟶ Rg_* ∘ Φ'` is an isomorphism, and
+these two isomorphisms identify the units and the counits:
+`ρ_{M ⊗^L A'} ∘ Φ(η_M) = Rg_*(θ_M) ∘ η_{Φ(M)}` for `M ∈ D(A)`, and
+`Φ'(ε_N) ∘ θ_{res N} = ε_{Φ'(N)} ∘ Lg^*(ρ_N)` for `N ∈ D(A')`. Every object of `D_qc(X)` and of
+`D_qc(X')` is isomorphic to some `Φ(M)` and some `Φ'(N)`, by (1).
+
+Source statement: "[...] Moreover, these correspondences identify the unit and the counit of the
+adjunction between $\mathbf{L}g^\ast$ and $\mathbf{R}g_\ast$ on $D_{\operatorname{qc}}$ with those
+of the adjunction between $- \otimes^{\mathbf{L}}_A A^\prime$ and the restriction of scalars." -/
+theorem lem_sites_affine_morphism :
+    IsIso (derivedAssociatedPushMap g) ∧
+      (∀ M, (derivedAssociated U).map ((derivedExtendRestrictScalarsAdj g).unit.app M) ≫
+          (derivedAssociatedPushMap g).app ((derivedExtendScalars g).obj M) =
+        (pullPushAdj (schemeSpaceMap g)).unit.app ((derivedAssociated U).obj M) ≫
+          (push (schemeSpaceMap g)).map ((derivedAssociatedPullIso g).hom.app M)) ∧
+      ∀ N, (derivedAssociatedPullIso g).hom.app ((derivedRestrictScalars g).obj N) ≫
+          (derivedAssociated U').map ((derivedExtendRestrictScalarsAdj g).counit.app N) =
+        (pull (schemeSpaceMap g)).map ((derivedAssociatedPushMap g).app N) ≫
+          (pullPushAdj (schemeSpaceMap g)).counit.app ((derivedAssociated U').obj N) := by
+  sorry
+
+/-- **Lemma 2.6** (`lem:sites-affine`), (5): let `f : Y ⟶ X` be a quasi-compact and quasi-separated
+morphism from an algebraic space `Y` to the affine scheme `X`, and let `E ∈ D_qc(Y)`. Then `Rf_*E`
+corresponds to `RΓ(Y, E)`, that is, `Φ(RΓ(Y, E)) ≅ Rf_*E`; and `H^i(Y, E) = Hom(𝒪_Y, E[i])` is
+isomorphic to `Γ(X, R^i f_*E)`, as is the `A`-module `H^i(RΓ(Y, E))`.
+
+Source statement: "Let $f\colon Y \to X$ be a quasi-compact quasi-separated morphism from an
+algebraic space $Y$. Pick $E \in D_{\operatorname{qc}}(Y)$. Then $\mathbf{R}f_\ast E$ corresponds to
+$\mathbf{R}\Gamma(Y, E)$, and $H^i(Y, E) \cong \Gamma(X, \mathbf{R}^if_\ast E)$." -/
+theorem lem_sites_affine_global
+    (U : BigFppfOver B S hS)
+    [IsAffine ((toScheme B S hS).obj U)] {Y : AlgebraicSpaces B S hS} (f : Y ⟶ space U)
+    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
+    (E : D B S hS Y) (hE : Dqc Y E) :
+    Nonempty ((derivedAssociated U).obj ((derivedGlobalSections U f).obj E) ≅ (push f).obj E) ∧
+      ∀ i : ℤ,
+        Nonempty ((structureObj Y ⟶ E⟦i⟧) ≃+ (sections U).obj ((DerivedCategory.homologyFunctor
+          (Space.Modules.{u, u} B S hS (space U).1 (space U).2) i).obj ((push f).obj E))) ∧
+        Nonempty ((DerivedCategory.homologyFunctor _ i).obj ((derivedGlobalSections U f).obj E) ≅
+          (sections U).obj ((DerivedCategory.homologyFunctor
+            (Space.Modules.{u, u} B S hS (space U).1 (space U).2) i).obj ((push f).obj E))) := by
+  sorry
+
+end AffineScheme
+
+section ZariskiQuotient
+
+open AlgebraicGeometry.BigFppfOver
+
+variable {Y X : BigFppfOver B S hS} (f : Y ⟶ X)
+  [AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj Y)]
+  [AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj X)]
+  [AlgebraicGeometry.IsProper ((toScheme B S hS).map f)]
+  (T : TopologicalSpace.Closeds ((toScheme B S hS).obj X))
+
+/-- **Lemma 2.14** (`lem:spaces-unit-sites`), the functor: for a proper morphism `f : Y ⟶ X` of
+Noetherian schemes and a closed subset `T`, the functor `schemeQuotientPush f T` from the Verdier
+quotient of `𝒜_Zar` by the kernel of `Rf_{Zar,*}` to `ℬ_Zar` is exact, and its composite with the
+quotient functor is `Rf_{Zar,*}`.
+
+Source statement: "Let $p\colon S^\prime \to S$ be a proper morphism of Noetherian schemes and
+$T \subseteq |S|$ a closed subset. Denote by $\mathcal{A}_{\textrm{Zar}}$ the full subcategory of
+$D_{\operatorname{qc}}(S^\prime_{\textrm{Zar}})$ of bounded complexes with coherent cohomology
+sheaves which vanish on $S^\prime \setminus |p|^{-1}(T)$. Likewise, denote by
+$\mathcal{B}_{\textrm{Zar}}$ the full subcategory of $D_{\operatorname{qc}}(S_{\textrm{Zar}})$ of
+bounded complexes with coherent cohomology sheaves which vanish on $S \setminus T$. Then
+$\mathbf{R}p_{\textrm{Zar},\ast}$ induces an exact functor from the Verdier quotient of
+$\mathcal{A}_{\textrm{Zar}}$ by its objects $B$ with $\mathbf{R}p_{\textrm{Zar},\ast}B = 0$ to
+$\mathcal{B}_{\textrm{Zar}}$." -/
+theorem lem_spaces_unit_sites_functor : (schemeQuotientPush f T).IsTriangulated ∧
+    Nonempty ((schemeSupportedKernel f T).trW.Q ⋙ schemeQuotientPush f T ≅
+      schemeSupportedPush f T) := by
+  sorry
+
+/-- **Lemma 2.14** (`lem:spaces-unit-sites`): for a proper morphism `f : Y ⟶ X` of Noetherian
+schemes and a closed subset `T`, the functor induced by `Rf_{Zar,*}` on the Verdier quotient is
+full, faithful, essentially surjective, or has dense image, if and only if `Φ^T_f` has the same
+property.
+The space `X` is Noetherian, the morphism of spaces proper, and `T` closed in `|X|`, so that `Φ^T_f`
+is defined.
+
+Source statement: "This functor is full, faithful, essentially surjective, or has dense image (see
+[Definition 3.2]) if, and only if, $\Phi^T_p$ has the same property." -/
+theorem lem_spaces_unit_sites :
+    ∃ (hX : IsNoetherianSpace (schemeSpace X)) (hf : IsProperHom (schemeSpaceMap f))
+      (hT : IsClosed (closedPts X T)),
+    let Φ := quotientPush (schemeSpaceMap f) hX hf hT
+    ((schemeQuotientPush f T).Full ↔ Φ.Full) ∧ ((schemeQuotientPush f T).Faithful ↔ Φ.Faithful) ∧
+      ((schemeQuotientPush f T).EssSurj ↔ Φ.EssSurj) ∧
+      ((schemeQuotientPush f T).HasRetractDenseImage ↔ Φ.HasRetractDenseImage) := by
+  sorry
+
+end ZariskiQuotient
+
+section HomBaseChange
+
+open AlgebraicGeometry.BigFppfOver
+open TensorProduct
+
+variable {U U' : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)]
+  [IsAffine ((toScheme B S hS).obj U')] {Y Y' : AlgebraicSpaces B S hS} (g : U' ⟶ U)
+  (f : Y ⟶ Affine.space U) (f' : Y' ⟶ Affine.space U') (q : Y' ⟶ Y)
+
+/-- **Lemma 2.15** (`lem:limits-flat`): let `f : Y ⟶ Spec R` be a morphism from a Noetherian
+algebraic space, `R → R'` a flat ring homomorphism and `q : Y' ⟶ Y` the projection from the fibre
+product with `Spec R'`.  For `A ∈ D^-_coh(Y)` and a bounded below object `C` of `D_qc(Y)`, the rule
+`r ⊗ φ ↦ r • Lq^*φ` is an isomorphism `R' ⊗_R Hom(A, C) ≅ Hom(Lq^*A, Lq^*C)` of `R'`-modules.
+
+Source statement: Let $R$ be a Noetherian ring and $f\colon Y \to \operatorname{Spec}(R)$ a
+morphism from a Noetherian algebraic space. [...] Pick $B \in D^-_{\operatorname{coh}}(Y)$ and a
+bounded below object $D$ of $D_{\operatorname{qc}}(Y)$. Let $R \to R^\prime$ be a flat ring
+homomorphism and
+$q\colon Y \times_{\operatorname{Spec}(R)} \operatorname{Spec}(R^\prime) \to Y$ the projection. Then
+the map $\operatorname{Hom}_{D(Y)}(B,D) \otimes_R R^\prime \to
+\operatorname{Hom}(\mathbf{L}q^\ast B, \mathbf{L}q^\ast D)$, given by the rule
+$\varphi \otimes r \mapsto r \cdot \mathbf{L}q^\ast\varphi$, is an isomorphism of
+$R^\prime$-modules.
+
+The ring `R` need not be Noetherian here, and the two factors of the tensor product are written in
+the other order. -/
+theorem lem_limits_flat (hY : IsNoetherianSpace Y)
+    (hρ : (representedAffineCommRingCatHom B S hS g).hom.Flat)
+    (sq : IsPullback q f' f (representedSpaceMap B S hS g)) {A C : D B S hS Y} (hA : DminusCoh Y A)
+    (hC : Dqc Y C) (hC' : DerivedCategoryB.IsBoundedBelow C) :
+    letI := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
+    letI := linear f
+    letI := linear f'
+    ∃ e : Γ((toScheme B S hS).obj U', ⊤) ⊗[Γ((toScheme B S hS).obj U, ⊤)] (A ⟶ C)
+        ≃ₗ[Γ((toScheme B S hS).obj U', ⊤)] ((pull q).obj A ⟶ (pull q).obj C),
+      ∀ r φ, e (r ⊗ₜ φ) = r • (pull q).map φ := by
+  sorry
+
+variable {g f f' q}
+
+/-- **Lemma 2.15** (`lem:limits-hom`): let `f : Y ⟶ Spec R` be a morphism from a Noetherian
+algebraic space, `M ⊆ R` a multiplicative subset and `q : Y' ⟶ Y` the projection from the fibre
+product with `Spec M⁻¹R`.  For `A ∈ D^-_coh(Y)` and a bounded below object `C` of `D_qc(Y)`, the map
+`φ ↦ Lq^*φ` from `Hom(A, C)` to `Hom(Lq^*A, Lq^*C)` is a localization at `M`.
+
+Source statement: Let $B$ and $D$ be as in \eqref{lem:limits-flat}, $S \subseteq R$ a multiplicative
+subset, and $q\colon Y \times_{\operatorname{Spec}(R)} \operatorname{Spec}(S^{-1}R) \to Y$ the
+projection. Then the pullback along $q$ induces an isomorphism
+$S^{-1}\operatorname{Hom}_{D(Y)}(B,D) \cong
+\operatorname{Hom}(\mathbf{L}q^\ast B, \mathbf{L}q^\ast D)$. [...]
+
+Mathlib's `IsLocalizedModule` says that the induced map from the localized module is bijective.  The
+ring `M⁻¹R` is any localization of `R` at `M`.  The other claims of this part are
+stated below. -/
+theorem lem_limits_hom (hY : IsNoetherianSpace Y)
+    (M : Submonoid Γ((toScheme B S hS).obj U, ⊤))
+    (hM : letI := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
+      IsLocalization M Γ((toScheme B S hS).obj U', ⊤))
+    (sq : IsPullback q f' f (representedSpaceMap B S hS g)) {A C : D B S hS Y} (hA : DminusCoh Y A)
+    (hC : Dqc Y C) (hC' : DerivedCategoryB.IsBoundedBelow C) :
+    letI := linear f
+    letI := linear f'
+    letI := Module.compHom ((pull q).obj A ⟶ (pull q).obj C)
+      (representedAffineCommRingCatHom B S hS g).hom
+    ∃ ℓ : (A ⟶ C) →ₗ[Γ((toScheme B S hS).obj U, ⊤)] ((pull q).obj A ⟶ (pull q).obj C),
+      (∀ φ, ℓ φ = (pull q).map φ) ∧ IsLocalizedModule M ℓ := by
+  sorry
+
+/-- **Lemma 2.15** (`lem:limits-hom`), (surjectivity): for every morphism `ψ : Lq^*A ⟶ Lq^*C` there
+are `u ∈ M` and `φ : A ⟶ C` with `u • ψ = Lq^*φ`.
+
+Source statement: Let $B$ and $D$ be as in \eqref{lem:limits-flat}, $S \subseteq R$ a multiplicative
+subset, and $q\colon Y \times_{\operatorname{Spec}(R)} \operatorname{Spec}(S^{-1}R) \to Y$ the
+projection. [...] In particular, for every morphism
+$\psi\colon \mathbf{L}q^\ast B \to \mathbf{L}q^\ast D$, there exist $u \in S$ and
+$\varphi\colon B \to D$ with $u \cdot \psi = \mathbf{L}q^\ast\varphi$. -/
+theorem lem_limits_hom_surjectivity (hY : IsNoetherianSpace Y)
+    (M : Submonoid Γ((toScheme B S hS).obj U, ⊤))
+    (hM : letI := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
+      IsLocalization M Γ((toScheme B S hS).obj U', ⊤))
+    (sq : IsPullback q f' f (representedSpaceMap B S hS g)) {A C : D B S hS Y} (hA : DminusCoh Y A)
+    (hC : Dqc Y C) (hC' : DerivedCategoryB.IsBoundedBelow C)
+    (ψ : (pull q).obj A ⟶ (pull q).obj C) :
+    letI := linear f'
+    ∃ u ∈ M, ∃ φ : A ⟶ C,
+      (representedAffineCommRingCatHom B S hS g).hom u • ψ = (pull q).map φ := by
+  sorry
+
+/-- **Lemma 2.15** (`lem:limits-hom`), (injectivity): if `φ : A ⟶ C` satisfies `Lq^*φ = 0`, then
+`s • φ = 0` for some `s ∈ M`.
+
+Source statement: Let $B$ and $D$ be as in \eqref{lem:limits-flat}, $S \subseteq R$ a multiplicative
+subset, and $q\colon Y \times_{\operatorname{Spec}(R)} \operatorname{Spec}(S^{-1}R) \to Y$ the
+projection. [...] Moreover, if $\varphi\colon B \to D$ satisfies
+$\mathbf{L}q^\ast\varphi = 0$, then $s \cdot \varphi = 0$ for some $s \in S$. -/
+theorem lem_limits_hom_injectivity (hY : IsNoetherianSpace Y)
+    (M : Submonoid Γ((toScheme B S hS).obj U, ⊤))
+    (hM : letI := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
+      IsLocalization M Γ((toScheme B S hS).obj U', ⊤))
+    (sq : IsPullback q f' f (representedSpaceMap B S hS g)) {A C : D B S hS Y} (hA : DminusCoh Y A)
+    (hC : Dqc Y C) (hC' : DerivedCategoryB.IsBoundedBelow C) {φ : A ⟶ C}
+    (hφ : (pull q).map φ = 0) :
+    letI := linear f
+    ∃ s ∈ M, s • φ = 0 := by
+  sorry
+
+/-- **Lemma 2.15** (`lem:limits-hom`), (open subspace): if `R'` is the localization of `R` at the
+powers of `s`, then the projection `q : Y' ⟶ Y` is an open immersion with image `|f|⁻¹(D(s))`, where
+`D(s)` is the complement of `V(s)`.
+
+Source statement: [...] If $S = \{ s^n : n \geq 0 \}$ for some $s \in R$, then $q$ is the inclusion
+of the open subspace $Y \times_{\operatorname{Spec}(R)} D(s)$ of $Y$. In this case,
+$\mathbf{L}q^\ast$ is the restriction to it. The underlying set of this open subspace is
+$|f|^{-1}(D(s))$.
+
+The restriction to an open subspace is by definition the derived pullback along its inclusion. -/
+theorem lem_limits_hom_open_subspace (s : Γ((toScheme B S hS).obj U, ⊤))
+    (h : letI := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
+      IsLocalization.Away s Γ((toScheme B S hS).obj U', ⊤))
+    (sq : IsPullback q f' f (representedSpaceMap B S hS g)) :
+    IsOpenImmersion B S hS q.hom ∧
+      Set.range (ptsMap q) = ptsMap f ⁻¹' (Affine.zeroLocusPoints U (Ideal.span {s}))ᶜ := by
+  sorry
+
+end HomBaseChange
+
+section Limits
+
+open AlgebraicGeometry.BigFppfOver CategoryTheory.PullbackData
+
+variable {U : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS}
+
+/-- **Lemma 2.15** (`lem:limits-descent`), (a): let `f : Y ⟶ Spec R` be a morphism of finite type
+from a Noetherian algebraic space to a Noetherian affine scheme, and `T` a directed system of
+Noetherian affine schemes `Spec R_j` over `Spec R` with flat transition maps, whose vertex is the
+spectrum of `R_∞ = colim R_j`.  For `A, C ∈ D^b_coh(Y_i)`, the pullbacks exhibit the morphisms
+between the pullbacks of `A` and `C` to `Y_∞` as the filtered colimit, over `j ≥ i`, of the
+morphisms between their pullbacks to `Y_j`.
+
+Source statement: Suppose that $f$ is of finite type. Let $(R_\lambda)_{\lambda \in \Lambda}$ be a
+system of Noetherian $R$-algebras with flat transition maps, indexed by a directed preordered set
+$\Lambda$, such that $R_\infty := \operatorname{colim}_\lambda R_\lambda$ is Noetherian. [...]
+For $\lambda \in \Lambda$ and $B, D \in D^b_{\operatorname{coh}}(Y_\lambda)$, the pullbacks induce a
+bijection $\operatorname{colim}_{\mu \geq \lambda} \operatorname{Hom}_{D(Y_\mu)}(\mathbf{L}
+p_{\lambda\mu}^\ast B, \mathbf{L}p_{\lambda\mu}^\ast D) \to \operatorname{Hom}_{D(Y_\infty)}
+(\mathbf{L}p_{\lambda\infty}^\ast B, \mathbf{L}p_{\lambda\infty}^\ast D)$.
+
+The assumption that `R_∞` is Noetherian is not needed.  The hypothesis `hT₀` says that `T` is a
+functor, and `hT` that `R_∞` is the colimit of the `R_j`. -/
+theorem lem_limits_descent_hom [IsAffine ((toScheme B S hS).obj U)]
+    [IsLocallyNoetherian ((toScheme B S hS).obj U)] {J : Type*} [Preorder J]
+    [IsDirectedOrder J] (T : LimitSystem U J)
+    (hT₀ : ∀ j, T.transition (le_refl j) = 𝟙 _)
+    [∀ j, IsAffine ((toScheme B S hS).obj (T.stage j))]
+    [∀ j, IsLocallyNoetherian ((toScheme B S hS).obj (T.stage j))]
+    [IsAffine ((toScheme B S hS).obj T.limit)]
+    (hT : Stacks.IsStagesColimit
+      (fun _ _ h x ↦ (representedAffineCommRingCatHom B S hS (T.transition h)).hom x)
+      (fun j x ↦ (representedAffineCommRingCatHom B S hS (T.proj j)).hom x))
+    (hflat : ∀ i j (h : i ≤ j), (representedAffineCommRingCatHom B S hS (T.transition h)).hom.Flat)
+    (hY : IsNoetherianSpace Y) (f : Y ⟶ Affine.space U) (hf : IsFiniteType B S hS f.hom) (i : J)
+    {A C : D B S hS ((baseChangeSystem f T).stage i)} (hA : DbCoh _ A) (hC : DbCoh _ C) :
+    ((baseChangeSystem f T).above i).IsColim
+      (DerivedPullbackComposition.canonical B S hS).toPullbackData A C := by
+  sorry
+
+/-- **Lemma 2.15** (`lem:limits-descent`), (b): let `f : Y ⟶ Spec R` be a morphism of finite type
+from a Noetherian algebraic space to a Noetherian affine scheme, and `T` a directed system of
+Noetherian affine schemes `Spec R_j` over `Spec R`, whose vertex is the spectrum of the Noetherian
+ring `R_∞ = colim R_j`.  Every coherent module on `Y_∞` is isomorphic to the pullback of a coherent
+module on some `Y_j`.
+
+Source statement: For every coherent $\mathcal{O}_{Y_\infty}$-module $\mathcal{F}$, there exist
+$\mu \in \Lambda$ and a coherent $\mathcal{O}_{Y_\mu}$-module $\mathcal{G}$ with
+$\mathcal{F} \cong p_{\mu\infty}^\ast\mathcal{G}$.
+
+The transition maps need not be flat.  This is part of Tag 07V7
+(`AlgebraicGeometry.Space.finitePresentationModule_isColimit_of_isLimit`). -/
+theorem lem_limits_descent_module {J : Type u} [Preorder J] [IsDirectedOrder J] [Nonempty J]
+    (T : LimitSystem U J) (hT₀ : ∀ j, T.transition (le_refl j) = 𝟙 _)
+    [∀ j, IsAffine ((toScheme B S hS).obj (T.stage j))] [IsAffine ((toScheme B S hS).obj T.limit)]
+    (f : Y ⟶ Affine.space U) [IsAffine ((toScheme B S hS).obj U)]
+    [IsLocallyNoetherian ((toScheme B S hS).obj U)]
+    [∀ j, IsLocallyNoetherian ((toScheme B S hS).obj (T.stage j))]
+    [IsLocallyNoetherian ((toScheme B S hS).obj T.limit)]
+    (hT : Stacks.IsStagesColimit
+      (fun _ _ h x ↦ (representedAffineCommRingCatHom B S hS (T.transition h)).hom x)
+      (fun j x ↦ (representedAffineCommRingCatHom B S hS (T.proj j)).hom x))
+    (hY : IsNoetherianSpace Y) (hf : IsFiniteType B S hS f.hom)
+    {F : Space.Modules.{u, u} B S hS (baseChangeSystem f T).limit.1 (baseChangeSystem f T).limit.2}
+    (hF : coh _ F) :
+    ∃ (j : J) (G : Space.Modules.{u, u} B S hS ((baseChangeSystem f T).stage j).1
+      ((baseChangeSystem f T).stage j).2), coh _ G ∧
+        Nonempty (F ≅ (modulePullback B S hS ((baseChangeSystem f T).proj j)).obj G) := by
+  sorry
+
+/-- **Lemma 2.15** (`lem:limits-descent`), (c): let `f : Y ⟶ Spec R` be a morphism of
+finite type from a Noetherian algebraic space to a Noetherian affine scheme, and `T` a directed
+system of Noetherian affine schemes `Spec R_j` over `Spec R` with flat transition maps, whose vertex
+is the spectrum of the Noetherian ring `R_∞ = colim R_j`.  Every object of `D^b_coh(Y_∞)` is
+isomorphic to the derived pullback of an object of `D^b_coh(Y_j)` for some `j`.
+
+Source statement: "For every $E \in D^b_{\operatorname{coh}}(Y_\infty)$, there exist
+$\mu \in \Lambda$ and $C \in D^b_{\operatorname{coh}}(Y_\mu)$ with
+$E \cong \mathbf{L}p_{\mu\infty}^\ast C$." -/
+theorem lem_limits_descent_object {J : Type u} [Preorder J] [Nonempty J] [IsDirectedOrder J]
+    [IsAffine ((toScheme B S hS).obj U)] [IsLocallyNoetherian ((toScheme B S hS).obj U)]
+    (f : Y ⟶ Affine.space U) (T : LimitSystem U J) (hT₀ : ∀ j, T.transition (le_refl j) = 𝟙 _)
+    [∀ j, IsAffine ((toScheme B S hS).obj (T.stage j))]
+    [∀ j, IsLocallyNoetherian ((toScheme B S hS).obj (T.stage j))]
+    [IsAffine ((toScheme B S hS).obj T.limit)]
+    (hT : Stacks.IsStagesColimit
+      (fun _ _ h x ↦ (representedAffineCommRingCatHom B S hS (T.transition h)).hom x)
+      (fun j x ↦ (representedAffineCommRingCatHom B S hS (T.proj j)).hom x))
+    (hflat : ∀ i j (h : i ≤ j), (representedAffineCommRingCatHom B S hS (T.transition h)).hom.Flat)
+    (hY : IsNoetherianSpace Y) (hf : IsFiniteType B S hS f.hom)
+    [IsLocallyNoetherian ((toScheme B S hS).obj T.limit)]
+    {E : D B S hS (baseChangeSystem f T).limit} (hE : DbCoh _ E) :
+    ∃ (j : J) (C : D B S hS ((baseChangeSystem f T).stage j)), DbCoh _ C ∧
+      Nonempty (E ≅ (pull ((baseChangeSystem f T).proj j)).obj C) := by
+  sorry
+
+end Limits
+
+section Koszul
+
+open AlgebraicGeometry.BigFppfOver
+
+variable {U : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)]
+  {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f : Y ⟶ Affine.space U)
+
+/-- **Lemma 2.16** (`lem:koszul`), (1), first assertion: for `C ∈ D^b_coh(Y)` and `n ≥ 1` the
+complexes `Lf^*K_n ⊗^L C` and `Lf^*K_n^∨ ⊗^L C` are bounded coherent and supported in the preimage
+of `V(x₁, …, x_q)`.
+
+Source statement: "Let $R$ be a Noetherian ring and $x_1, \ldots, x_q \in R$. Set
+$T := V(x_1, \ldots, x_q) \subseteq \operatorname{Spec}(R)$. Suppose
+$f\colon Y \to \operatorname{Spec}(R)$ is a morphism from a Noetherian algebraic space. [...] Pick
+$B \in D^b_{\operatorname{coh}}(Y)$. Then the objects
+$\mathbf{L}f^\ast K_n \otimes^{\mathbf{L}} B$ and
+$\mathbf{L}f^\ast K_n^\vee \otimes^{\mathbf{L}} B$ lie in
+$D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ for every $n \geq 1$."
+
+Here `K_n = K(x₁ⁿ) ⊗^L ⋯ ⊗^L K(x_qⁿ)` and `K_n^∨ = K(x₁ⁿ)[-1] ⊗^L ⋯ ⊗^L K(x_qⁿ)[-1]` are formed with
+the derived tensor product of `D(R)`; `K_n` is represented by the Koszul complex of `x₁ⁿ, …, x_qⁿ`
+(`DerivedCategory.Koszul.nonempty_derivedKoszul_iso_obj`).  The ring `R` need not be Noetherian. -/
+theorem lem_koszul_split_coherence_and_supports (hY : IsNoetherianSpace Y) {C : D B S hS Y}
+    (hC : DbCoh Y C)
+    (x : List Γ((toScheme B S hS).obj U, ⊤)) {n : ℕ} (hn : 1 ≤ n) :
+    DbCohSupported Y (ptsMap f ⁻¹' Affine.zeroLocusPoints U (Ideal.span {y | y ∈ x}))
+        (((tensor Y).obj ((pullAffine f).obj
+          (DerivedCategory.Koszul.obj (x.map (· ^ n))))).obj C) ∧
+      DbCohSupported Y (ptsMap f ⁻¹' Affine.zeroLocusPoints U (Ideal.span {y | y ∈ x}))
+        (((tensor Y).obj ((pullAffine f).obj
+          (DerivedCategory.Koszul.dualObj (x.map (· ^ n))))).obj C) := by
+  sorry
+
+/-- **Lemma 2.16** (`lem:koszul`), (1), second assertion: if `C ∈ D^b_coh(Y)` is supported in the
+preimage of `V(x₁, …, x_q)`, then for all large `n` the morphism `ι_C : C ⟶ Lf^*K_n ⊗^L C` is a
+split monomorphism and `π_C : Lf^*K_n^∨ ⊗^L C ⟶ C` is a split epimorphism.
+
+Source statement: "Moreover, if $B$ is supported in $|f|^{-1}(T)$, then there exists an integer
+$n_0$ such that, for all $n \geq n_0$, the morphism $\iota_B\colon B \to \mathbf{L}f^\ast K_n
+\otimes^{\mathbf{L}} B$ is a split monomorphism and $\pi_B\colon \mathbf{L}f^\ast K_n^\vee
+\otimes^{\mathbf{L}} B \to B$ is a split epimorphism."
+
+Here `K_n` and `K_n^∨` are formed with the derived tensor product of `D(R)`; `K_n` is represented by
+the Koszul complex (`DerivedCategory.Koszul.nonempty_derivedKoszul_iso_obj`).  The ring `R`
+need not be Noetherian. -/
+theorem lem_koszul_split (hY : IsNoetherianSpace Y)
+    (x : List Γ((toScheme B S hS).obj U, ⊤)) {C : D B S hS Y}
+    (hC : DbCohSupported Y (ptsMap f ⁻¹' Affine.zeroLocusPoints U (Ideal.span {y | y ∈ x})) C) :
+    ∃ n₀ : ℕ, ∀ n ≥ n₀, IsSplitMono ((koszulι f (x.map (· ^ n))).app C) ∧
+      IsSplitEpi ((koszulπ f (x.map (· ^ n))).app C) := by
+  sorry
+
+/-- **Lemma 2.16** (`lem:koszul`), (2): let `C ∈ D^b_coh(Y)` be supported in the preimage of
+`V(x₁, …, x_q)`.  There is `n₀` such that for all `n ≥ n₀` the splittings of (1) hold, and for every
+`E ∈ D(Y)` each morphism `C ⟶ E` factors through `π_E` and each morphism `E ⟶ C` through `ι_E`.
+
+Source statement: "Let $B \in D^b_{\operatorname{coh}}(Y)$ be supported in $|f|^{-1}(T)$ and $n_0$
+as in \eqref{lem:koszul-split}. Pick $C \in D(Y)$ and $n \geq n_0$. Then every morphism $B \to C$
+factors through $\pi_C$, and every morphism $C \to B$ factors through $\iota_C$."
+
+Here `K_n` and `K_n^∨` are formed with the derived tensor product of `D(R)`; `K_n` is represented by
+the Koszul complex (`DerivedCategory.Koszul.nonempty_derivedKoszul_iso_obj`).  The
+factorizations hold for each `n` for which the splittings hold
+(`FourierMukai.DirectImageLocalization.exists_eq_comp_koszulπ_and_exists_eq_koszulι_comp`).  The
+ring `R` need not be Noetherian. -/
+theorem lem_koszul_factor (hY : IsNoetherianSpace Y)
+    (x : List Γ((toScheme B S hS).obj U, ⊤)) {C : D B S hS Y}
+    (hC : DbCohSupported Y (ptsMap f ⁻¹' Affine.zeroLocusPoints U (Ideal.span {y | y ∈ x})) C) :
+    ∃ n₀ : ℕ, ∀ n ≥ n₀, (IsSplitMono ((koszulι f (x.map (· ^ n))).app C) ∧
+        IsSplitEpi ((koszulπ f (x.map (· ^ n))).app C)) ∧
+      ∀ E : D B S hS Y, (∀ u : C ⟶ E, ∃ v, u = v ≫ (koszulπ f (x.map (· ^ n))).app E) ∧
+        ∀ u : E ⟶ C, ∃ v, u = (koszulι f (x.map (· ^ n))).app E ≫ v := by
+  sorry
+
+/-- **Lemma 2.16** (`lem:koszul`), (3): let `g : Y' ⟶ Y` be quasi-compact and quasi-separated.  For
+`P` one of `K_n` and `K_n^∨` there is an isomorphism `Rg_*(L(f ∘ g)^*P ⊗^L M) ≅ Lf^*P ⊗^L Rg_*M`,
+natural in `M ∈ D_qc(Y')`.  These isomorphisms identify `Rg_*(ι_M)` with `ι_{Rg_*M}` and `Rg_*(π_M)`
+with `π_{Rg_*M}`.
+
+Source statement: "Let $g\colon Y^\prime \to Y$ be a quasi-compact quasi-separated morphism of
+algebraic spaces and $P$ one of $K_n$ and $K_n^\vee$. We form $\iota$ and $\pi$ on $Y^\prime$ with
+respect to $f \circ g$. Pick $M \in D_{\operatorname{qc}}(Y^\prime)$. Then there exists an
+isomorphism $\mathbf{R}g_\ast(\mathbf{L}(f \circ g)^\ast P \otimes^{\mathbf{L}} M) \cong
+\mathbf{L}f^\ast P \otimes^{\mathbf{L}} \mathbf{R}g_\ast M$ that is natural in $M$. These
+isomorphisms identify $\mathbf{R}g_\ast(\iota_M)$ with $\iota_{\mathbf{R}g_\ast M}$ and
+$\mathbf{R}g_\ast(\pi_M)$ with $\pi_{\mathbf{R}g_\ast M}$."
+
+Here `K_n` and `K_n^∨` are formed with the derived tensor product of `D(R)`; `K_n` is represented by
+the Koszul complex (`DerivedCategory.Koszul.nonempty_derivedKoszul_iso_obj`).  The statement is
+for any sequence `x`; the printed one is that for `x₁ⁿ, …, x_qⁿ`.  Neither `R` nor `Y` need be
+Noetherian. -/
+theorem lem_koszul_projection (hg : IsQuasiCompact B S hS g.hom)
+    (hg' : IsQuasiSeparated B S hS g.hom) (x : List Γ((toScheme B S hS).obj U, ⊤)) :
+    (∃ e : (Dqc Y').ι ⋙ (tensor Y').obj ((pullAffine (g ≫ f)).obj
+          (DerivedCategory.Koszul.obj x)) ⋙ push g ≅
+        (Dqc Y').ι ⋙ push g ⋙ (tensor Y).obj ((pullAffine f).obj (DerivedCategory.Koszul.obj x)),
+      ∀ M, (push g).map ((koszulι (g ≫ f) x).app M.obj) ≫ e.hom.app M =
+        (koszulι f x).app ((push g).obj M.obj)) ∧
+    ∃ e : (Dqc Y').ι ⋙ (tensor Y').obj ((pullAffine (g ≫ f)).obj
+          (DerivedCategory.Koszul.dualObj x)) ⋙ push g ≅
+        (Dqc Y').ι ⋙ push g ⋙
+          (tensor Y).obj ((pullAffine f).obj (DerivedCategory.Koszul.dualObj x)),
+      ∀ M, e.hom.app M ≫ (koszulπ f x).app ((push g).obj M.obj) =
+        (push g).map ((koszulπ (g ≫ f) x).app M.obj) := by
+  sorry
+
+end Koszul
+
+section RetractClosure
+
+/-- **Lemma 3.3** (`lem:summand`), (1): the direct summands of the objects of a triangulated
+subcategory `P` form the smallest thick subcategory containing `P` ([Stacks, Tag 05RK],
+AxiomMath's
+`CategoryTheory.ObjectProperty.kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel`).
+
+Source statement: "Let $\mathcal{E}$ be a triangulated subcategory of a triangulated category
+$\mathcal{B}$. [...] The direct summands of the objects of $\mathcal{E}$ form the smallest thick
+subcategory of $\mathcal{B}$ containing $\mathcal{E}$." -/
+theorem lem_summand_thick
+    {C : Type*} [Category* C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] (P : ObjectProperty C)
+    [IsTriangulated C] [P.IsTriangulated] :
+    IsLeast {T : ObjectProperty C | T.IsTriangulated ∧ T.IsStableUnderRetracts ∧ P ≤ T}
+      P.retractClosure := by
+  sorry
+
+/-- **Lemma 3.3** (`lem:summand`), the last claim of (1): a triangulated subcategory `P` is dense if
+and only if the smallest thick subcategory `T` containing `P` is everything.
+
+Source statement: "In particular, $\mathcal{E}$ is dense if, and only if, this thick subcategory is
+$\mathcal{B}$." -/
+theorem lem_summand_thick_density
+    {C : Type*} [Category* C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] (P : ObjectProperty C)
+    [IsTriangulated C] [P.IsTriangulated]
+    {T : ObjectProperty C}
+    (hT : IsLeast {T : ObjectProperty C | T.IsTriangulated ∧ T.IsStableUnderRetracts ∧ P ≤ T} T) :
+    P.IsRetractDense ↔ T = ⊤ := by
+  sorry
+
+/-- **Lemma 3.3** (`lem:summand`), (2): if `X ⊞ Y` lies in a triangulated subcategory `P`, then so
+does `X ⊞ X⟦1⟧`, the cone of the endomorphism `0 ⊞ 𝟙` of `X ⊞ Y`.
+
+Source statement: "Let $b$ and $b^\prime$ be objects of $\mathcal{B}$ with $b \oplus b^\prime \in
+\mathcal{E}$. Then $b \oplus b[1] \in \mathcal{E}$." -/
+theorem lem_summand_dense
+    {C : Type*} [Category* C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+    {P : ObjectProperty C} [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
+    {X Y : C} (h : P (X ⊞ Y)) : P (X ⊞ X⟦(1 : ℤ)⟧) := by
+  sorry
+
+/-- **Lemma 3.3** (`lem:summand`), the last claim of (2): if a triangulated subcategory `P` is
+dense, then it contains `X ⊞ X⟦1⟧` for every object `X`.
+
+Source statement: "In particular, if $\mathcal{E}$ is dense, then $b \oplus b[1] \in \mathcal{E}$
+for every object $b$ of $\mathcal{B}$." -/
+theorem lem_summand_dense_density
+    {C : Type*} [Category* C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+    {P : ObjectProperty C} [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
+    (hP : P.IsRetractDense) (X : C) :
+    P (X ⊞ X⟦(1 : ℤ)⟧) := by
+  sorry
+
+end RetractClosure
+
+section Glue
+
+variable {C D C' D' : Type*} [Category* C] [Category* D] [Category* C'] [Category* D']
+  [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C] [Preadditive D]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
+  [Pretriangulated C] [Pretriangulated D] {F : C ⥤ D} [F.CommShift ℤ] [F.IsTriangulated]
+  {A : ObjectProperty C} [A.IsTriangulated]
+
+/-- **Lemma 3.4** (`lem:glue`): let `F : C ⥤ D` be an exact functor, and let `A` and `A'` be
+triangulated subcategories of `C` and `D`.  Suppose that `F` is bijective on the morphisms from and
+to the objects of `A` (i), that a functor `G : C/A ⥤ D/A'` induced by `F` is full (ii), and that the
+objects of `A'` are direct summands of objects `F(T)` with `T` in `A` (iii).  Then `F` is full.
+
+Source statement: "Let $\Psi\colon \mathcal{Q} \to \mathcal{D}$ be an exact functor of triangulated
+categories. Consider strictly full triangulated subcategories $\mathcal{Q}_0 \subseteq \mathcal{Q}$
+and $\mathcal{D}_0 \subseteq \mathcal{D}$ such that $\Psi(\mathcal{Q}_0) \subseteq \mathcal{D}_0$.
+Suppose that the following conditions hold: (i) for all $t \in \mathcal{Q}_0$ and $q \in
+\mathcal{Q}$, the maps $\operatorname{Hom}(t, q) \to \operatorname{Hom}(\Psi t, \Psi q)$ and
+$\operatorname{Hom}(q, t) \to \operatorname{Hom}(\Psi q, \Psi t)$ are bijective; (ii) the functor
+$\mathcal{Q}/\mathcal{Q}_0 \to \mathcal{D}/\mathcal{D}_0$ induced by $\Psi$ is full; (iii) the
+objects of $\mathcal{D}_0$ are direct summands of objects $\Psi(t)$ with $t \in \mathcal{Q}_0$. Then
+$\Psi$ is full."
+The induced functor is any `G` with `q ⋙ G ≅ F ⋙ q'`.  The inclusion $\Psi(\mathcal{Q}_0) \subseteq
+\mathcal{D}_0$ follows, up to direct summands, from the existence of `G`. -/
+theorem lem_glue
+    [CategoryTheory.IsTriangulated C] [CategoryTheory.IsTriangulated D] {A' : ObjectProperty D}
+    [A'.IsTriangulated] (q : C ⥤ C') [q.IsLocalization A.trW] (q' : D ⥤ D')
+    [q'.IsLocalization A'.trW] [Preadditive D'] [q'.Additive] (G : C' ⥤ D') (α : q ⋙ G ≅ F ⋙ q')
+    [G.Full]
+    (hA : ∀ T, A T → ∀ Y, Function.Bijective (F.map : (T ⟶ Y) → (F.obj T ⟶ F.obj Y)))
+    (hA' : ∀ T, A T → ∀ X, Function.Bijective (F.map : (X ⟶ T) → (F.obj X ⟶ F.obj T)))
+    (h : A' ≤ (A.map F).retractClosure) : F.Full := by
+  sorry
+
+/-- **Lemma 3.4** (`lem:glue`), the last claim: if in addition `F` sends no nonzero object to zero,
+then it is fully faithful.
+
+Source statement: "Moreover, if $\Psi$ kills no nonzero object, then $\Psi$ is fully faithful." -/
+theorem lem_glue_faithful
+    [CategoryTheory.IsTriangulated C] [CategoryTheory.IsTriangulated D] {A' : ObjectProperty D}
+    [A'.IsTriangulated] (q : C ⥤ C') [q.IsLocalization A.trW] (q' : D ⥤ D')
+    [q'.IsLocalization A'.trW] [Preadditive D'] [q'.Additive] (G : C' ⥤ D') (α : q ⋙ G ≅ F ⋙ q')
+    [G.Full]
+    (hA : ∀ T, A T → ∀ Y, Function.Bijective (F.map : (T ⟶ Y) → (F.obj T ⟶ F.obj Y)))
+    (hA' : ∀ T, A T → ∀ X, Function.Bijective (F.map : (X ⟶ T) → (F.obj X ⟶ F.obj T)))
+    (h : A' ≤ (A.map F).retractClosure) (hF : F.kernel ≤ IsZero) : F.Full ∧ F.Faithful := by
+  sorry
+
+end Glue
+
+section IntegralSpace
+
+variable {W : AlgebraicSpaces B S hS} {η : Pts W} {T : BigFppfOver B S hS}
+  {j : AlgebraicGeometry.yonedaSpace B S hS T ⟶ W}
+
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), the affine neighbourhoods: every open
+set `U` of points of an integral Noetherian algebraic space `W` which contains the generic point `η`
+contains the points of an open subspace of `W` which is an affine scheme and contains `η`.
+
+Source statement: "An open subspace of $W$ containing $\eta$ always contains an open subspace
+$W_0 = \operatorname{Spec}(A)$ of $W$ which is an affine scheme and contains $\eta$." -/
+theorem lem_triangulated_integral_affine_neighbourhood (hW : IsNoetherianSpace W)
+    (hη : IsGenericPoint η Set.univ) {U : Set (Pts W)} (hU : IsOpen U) (hηU : η ∈ U) :
+    ∃ (T : BigFppfOver B S hS) (j : AlgebraicGeometry.yonedaSpace B S hS T ⟶ W),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj T) ∧ IsOpenImmersion B S hS j.hom ∧
+        η ∈ Set.range (ptsMap j) ∧ Set.range (ptsMap j) ⊆ U := by
+  sorry
+
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), the rings: the ring of an open subspace
+of an integral Noetherian algebraic space `W` which is an affine scheme and contains the generic
+point of `W` is a Noetherian domain.
+
+Source statement: "For every such $W_0$, the ring $A$ is a Noetherian domain with fraction field
+$\kappa(\eta)$." -/
+theorem lem_triangulated_integral_affine (hW : IsNoetherianSpace W)
+    (hWi : IsIntegralSpace B S hS W.1)
+    (hj : IsOpenImmersion B S hS j.hom) (hηj : η ∈ Set.range (ptsMap j))
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] :
+    IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ∧
+      IsDomain Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) := by
+  sorry
+
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), the fraction field: let `W` be an
+integral Noetherian algebraic space, `T` an affine scheme and an open subspace of `W` which contains
+the generic point `η`, and `Spec κ ⟶ W` a monomorphism representing `η`. Then `Spec κ ⟶ W` factors
+through `T`, and `κ` is by this factorization the fraction field of the ring of `T`.
+
+Source statement: "For every such $W_0$, the ring $A$ is a Noetherian domain with fraction field
+$\kappa(\eta)$." -/
+theorem lem_triangulated_integral_affine_fraction_field (hW : IsNoetherianSpace W)
+    (hWi : IsIntegralSpace B S hS W.1)
+    (hη : IsGenericPoint η Set.univ) (hj : IsOpenImmersion B S hS j.hom)
+    (hηj : η ∈ Set.range (ptsMap j))
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
+    {x : Representative W} (hx : x.Represents η) [Mono x.hom.hom] :
+    ∃ (g : x.siteObject B S hS W.1 ⟶ T)
+      (φ : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) →+* x.carrier),
+      yoneda.map g ≫ j.hom = x.hom.hom ∧
+      (BigFppfOver.toScheme B S hS).map g ≫ ((BigFppfOver.toScheme B S hS).obj T).isoSpec.hom =
+        Spec.map (CommRingCat.ofHom φ) ∧
+      @IsFractionRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) _ x.carrier _ φ.toAlgebra := by
+  sorry
+
+/-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), flatness: a monomorphism `Spec κ ⟶ W`
+representing the generic point of an integral Noetherian algebraic space `W` is flat.
+
+Source statement: "Moreover, the morphism $\operatorname{Spec}(\kappa(\eta)) \to W$ is flat." -/
+theorem lem_triangulated_integral_affine_flat (hW : IsNoetherianSpace W)
+    (hWi : IsIntegralSpace B S hS W.1)
+    (hη : IsGenericPoint η Set.univ)
+    {x : Representative W} (hx : x.Represents η)
+    [Mono x.hom.hom] : IsFlatHom x.hom := by
+  sorry
+
+/-- **Lemma 3.6 (2)** (`lem:triangulated-integral-ideal`), the support of the ideal: a nonzero
+quasi-coherent sheaf of ideals on an integral Noetherian algebraic space `W` has support `|W|`
+(AxiomMath's `AlgebraicGeometry.Space.supportOfSheaf_quasicoherentIdeal_eq_univ`).
+
+Source statement: "Let $\mathcal{I} \subseteq \mathcal{O}_W$ be a nonzero ideal. Then
+$\operatorname{Supp}(\mathcal{I}) = |W|$ [...]." -/
+theorem lem_triangulated_integral_ideal (hWi : IsIntegralSpace B S hS W.1)
+    {I : QuasicoherentIdeals B S hS W} (hI : I.1 ≠ ⊥) (hW : IsNoetherianSpace W) :
+    moduleSupportSet B S hS W I.1.toSheafOfModules = Set.univ := by
+  sorry
+
+/-- **Lemma 3.6 (2)** (`lem:triangulated-integral-ideal`), the support of the quotient: for a
+nonzero quasi-coherent sheaf of ideals `I` on an integral Noetherian algebraic space `W`, the
+support of `𝒪_W / I` does not contain the generic point.  On an affine open neighbourhood `Spec A`
+of the generic point `I` has a nonzero section `s`, and `𝒪_W / I` vanishes on `D(s)`.
+
+Source statement: "Let $\mathcal{I} \subseteq \mathcal{O}_W$ be a nonzero ideal. Then [...]
+$\eta \not\in \operatorname{Supp}(\mathcal{O}_W/\mathcal{I})$." -/
+theorem lem_triangulated_integral_ideal_quotient (hWi : IsIntegralSpace B S hS W.1)
+    {I : QuasicoherentIdeals B S hS W} (hI : I.1 ≠ ⊥) (hW : IsNoetherianSpace W) {η : Pts W}
+    (hη : IsGenericPoint η Set.univ) : η ∉ moduleSupportSet B S hS W
+      (cokernel (C := Space.Modules.{u, u} B S hS W.1 W.2) I.1.ι) := by
+  sorry
+
+end IntegralSpace
+
+section ClosedPoint
+
+variable {k L : Type u} [Field k] [Field L] {hk : B.Contains (Spec (.of k))}
+  {hL : B.Contains (Spec (.of L))} {σ : Spec (.of k) ⟶ S} {τ : Spec (.of L) ⟶ S}
+  {P : AlgebraicSpaces B S hS} {f : P ⟶ fieldSpace hS hk σ} {p : fieldSpace hS hL τ ⟶ P}
+
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the finiteness: let `P` be a proper
+algebraic space over a field `k`, given by `f : P ⟶ Spec k`, and let `p : Spec L ⟶ P` be a closed
+immersion, where `L` is a field.  Then `L` is finite over `k` (Stacks, Tag 00FV).  It suffices that
+`P` is locally of finite type over `k`.
+
+Source statement: "Let $L$ be a field and $p\colon \operatorname{Spec}(L) \to P$ a closed immersion.
+Then $L$ is finite over $\kappa$ [...]." -/
+theorem lem_triangulated_index_point_closed_finite (hf : IsLocallyOfFiniteType B S hS f.hom)
+    (hp : IsClosedImmersion B S hS p.hom) : (fieldSpaceRingHom (p ≫ f)).Finite := by
+  sorry
+
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the higher cohomology: for a closed
+immersion `p : Spec L ⟶ P` the cohomology of `p_* L` vanishes in all degrees `q ≠ 0`.  It is the
+cohomology of `L` on `Spec L`, since `p` is affine (Stacks, Tag 0D2U).
+
+Source statement: "[...] $\mathbf{R}\Gamma(P, p_\ast L)$ is the $\kappa$-vector space $L$ placed in
+degree $0$." -/
+theorem lem_triangulated_index_point_closed_higher_cohomology (hp : IsClosedImmersion B S hS p.hom)
+    {q : ℕ} (hq : q ≠ 0) : IsZero (fieldCohomology f (structureSheafPushforward B S hS p) q) := by
+  sorry
+
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), degree `0`: for a closed immersion
+`p : Spec L ⟶ P` the `k`-vector space `H^0(P, p_* L)` is `L`, on which `k` acts by the homomorphism
+of the morphism `Spec L ⟶ P ⟶ Spec k`.  A complex of vector spaces is determined up to isomorphism
+in the derived category by its cohomology, so this and the vanishing in the other degrees are
+together the printed statement.
+
+Source statement: "[...] $\mathbf{R}\Gamma(P, p_\ast L)$ is the $\kappa$-vector space $L$ placed in
+degree $0$." -/
+theorem lem_triangulated_index_point_closed [Algebra k L]
+    (hp : IsClosedImmersion B S hS p.hom) (h : fieldSpaceRingHom (p ≫ f) = algebraMap k L) :
+    Nonempty (fieldCohomology f (structureSheafPushforward B S hS p) 0 ≃ₗ[k] L) := by
+  sorry
+
+/-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the Euler characteristic: for a
+closed immersion `p : Spec L ⟶ P` the Euler characteristic of `p_* L` is the degree of `L` over `k`.
+
+Source statement: "In particular, $\chi(P, p_\ast L) = [L : \kappa]$." -/
+theorem lem_triangulated_index_point_closed_euler_characteristic [Algebra k L]
+    (hp : IsClosedImmersion B S hS p.hom) (h : fieldSpaceRingHom (p ≫ f) = algebraMap k L) :
+    eulerChar f (structureSheafPushforward B S hS p) = Module.finrank k L := by
+  sorry
+
+/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point-nonempty`), the closed point: a nonempty proper
+algebraic space `P` over a field has a closed point (Stacks, Tag 005E).
+
+Source statement: "Suppose that $P$ is nonempty. Then $P$ has a closed point $y$." -/
+theorem lem_triangulated_index_point_nonempty_closed_point [Nonempty (Pts P)] (hf : IsProperHom f) :
+    ∃ y : Pts P, IsClosedPt y := by
+  sorry
+
+/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point-nonempty`), the residue field: let `y` be a
+closed point of a proper algebraic space `P` over a field `k`, and let `Spec κ ⟶ P` be a
+monomorphism that represents `y`, so that `κ` is the residue field of `P` at `y`.  Then `Spec κ ⟶ P`
+is a closed immersion (Stacks, Tag 0AHB), and `κ` is finite over `k`.
+
+Source statement: "The morphism $\operatorname{Spec}(\kappa(y)) \to P$ is a closed immersion and
+$\kappa(y)$ is finite over $\kappa$." -/
+theorem lem_triangulated_index_point_nonempty_residue_field (hf : IsProperHom f) {y : Pts P}
+    (hy : IsClosedPt y) {x : Representative P} (hx : x.Represents y) [hm : Mono x.hom.hom] :
+    IsClosedImmersion B S hS x.hom.hom ∧
+      (fieldSpaceRingHom (hL := x.contained) (τ := x.toBase) (x.hom ≫ f)).Finite := by
+  sorry
+
+/-- **Lemma 3.8 (2)** (`lem:triangulated-index-point-nonempty`), the index: the index of a nonempty
+proper algebraic space over a field is at least `1`.
+
+Source statement: "Moreover, $d(P) \geq 1$." -/
+theorem lem_triangulated_index_point_nonempty [Nonempty (Pts P)]
+    (hf : IsProperHom f) : 1 ≤ eulerIndex f := by
+  sorry
+
+/-- **Lemma 3.8 (3)** (`lem:triangulated-index-point-rational`): the index of a proper algebraic
+space `P` over a field `k` with a `k`-rational point, that is with a section of `P ⟶ Spec k`, is
+`1`.
+
+Source statement: "If $P$ has a $\kappa$-rational point, then $d(P) = 1$." -/
+theorem lem_triangulated_index_point_rational (hf : IsProperHom f) (s : fieldSpace hS hk σ ⟶ P)
+    (hs : s ≫ f = 𝟙 _) : eulerIndex f = 1 := by
+  sorry
+
+end ClosedPoint
+
+/-- **Lemma 3.10** (`lem:triangulated-generic-pushforward`): let `f : Y ⟶ X` be a proper morphism of
+Noetherian algebraic spaces and `i : W ⟶ X` an integral closed subspace with generic point `η`,
+whose image in `X` is represented by a monomorphism `r : Spec κ ⟶ X`.  Let `F` be a coherent module
+on the fibre `Y ×_X Spec κ`, with `n_q` the dimension of its `q`-th cohomology.  Then there are a
+coherent module `G` on `Y` supported in the preimage of `W` and a closed subset `T ≠ |W|` of `|W|`
+such that for every `q` the module `H^q(Rf_* G)` is the direct image of a coherent module `N` on `W`
+and there are a coherent module `M` and morphisms `M ⟶ N` and `M ⟶ 𝒪_W^{n_q}` whose kernels and
+cokernels are supported in `T`.  That the higher direct images are free on an open subspace is
+AxiomMath's theorem on generic freeness, `AlgebraicGeometry.Space.exists_generic_basis` (Stacks,
+Tag 07UQ).
+
+Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces.
+Suppose $i\colon W \to X$ is an integral closed subspace with generic point $\eta$. Set
+$x := |i|(\eta)$. Consider a coherent module $\mathcal{F}$ on
+$Y \times_X \operatorname{Spec}(\kappa(x))$. For every integer $q$, set
+$n_q := \dim_{\kappa(x)} H^q(Y \times_X \operatorname{Spec}(\kappa(x)), \mathcal{F})$. Then there
+exist a coherent $\mathcal{O}_Y$-module $\mathcal{G}$ supported in $|f|^{-1}(|W|)$ and a closed
+subset $S \subsetneq |W|$ with the following property. For every integer $q$, there exist coherent
+$\mathcal{O}_W$-modules $\mathcal{N}_q$ and $\mathcal{M}_q$ and morphisms
+$u_q\colon \mathcal{M}_q \to \mathcal{N}_q$ and
+$v_q\colon \mathcal{M}_q \to \mathcal{O}_W^{\oplus n_q}$ such that
+$\mathcal{H}^q(\mathbf{R}f_\ast\mathcal{G}) \cong i_\ast\mathcal{N}_q$ and the kernels and cokernels
+of $u_q$ and $v_q$ are supported in $S$."
+The cohomology `H^q` of modules is indexed by the natural numbers here; the last assertion is the
+printed one for `q < 0`, where `n_q = 0` and all modules are zero. -/
+theorem lem_triangulated_generic_pushforward {W : AlgebraicSpaces B S hS}
+    (hX : IsNoetherianSpace X) {f : Y ⟶ X}
+    (hf : IsProperHom f) {i : W ⟶ X} (hi : IsClosedImmersion B S hS i.hom)
+    (hWi : IsIntegralSpace B S hS W.1) {η : Pts W} (hη : IsGenericPoint η Set.univ)
+    {r : Representative X} (hr : r.Represents (ptsMap i η)) [Mono r.hom.hom]
+    {F : Space.Modules.{u, u} B S hS (pullback f r.hom).1 (pullback f r.hom).2}
+    (hF : IsCoherent B S hS (pullback f r.hom).1 (pullback f r.hom).2 F) :
+    ∃ (G : Space.Modules.{u, u} B S hS Y.1 Y.2) (T : Set (Pts W)), IsCoherent B S hS Y.1 Y.2 G ∧
+      supportedModules B S hS Y (ptsMap f ⁻¹' Set.range (ptsMap i)) G ∧
+      IsClosed T ∧ T ≠ Set.univ ∧
+      (∀ q : ℕ, ∃ (N M : Space.Modules.{u, u} B S hS W.1 W.2) (a : M ⟶ N)
+        (b : M ⟶ ⨁ fun _ : Fin (Module.finrank r.carrier
+          (fieldCohomology (pullback.snd f r.hom) F q)) ↦ SheafOfModules.unit _),
+        IsCoherent B S hS W.1 W.2 N ∧ IsCoherent B S hS W.1 W.2 M ∧
+        Nonempty ((DerivedCategory.homologyFunctor _ (q : ℤ)).obj
+          ((push f).obj ((DerivedCategory.singleFunctor _ 0).obj G)) ≅
+            (modulePushforward B S hS i).obj N) ∧
+        supportedModules B S hS W T (kernel a) ∧ supportedModules B S hS W T (cokernel a) ∧
+        supportedModules B S hS W T (kernel b) ∧ supportedModules B S hS W T (cokernel b)) ∧
+      ∀ q : ℤ, q < 0 → IsZero ((DerivedCategory.homologyFunctor _ q).obj
+        ((push f).obj ((DerivedCategory.singleFunctor _ 0).obj G))) := by
+  sorry
+
+section DenseImage
+
+attribute [local instance] pointTopology
+
+/-- **Theorem 3.11** (`thm:index-dense`), (1): let `f : Y ⟶ X` be a proper morphism to a Noetherian
+algebraic space and `Z` a closed subset of `|X|` in the image of `|Y|`.  Every triangulated
+subcategory `P` of `D^b_{coh,Z}(X)` which contains `Rf_* A` for all `A` in `D^b_{coh,|f|⁻¹(Z)}(Y)`
+is dense.
+
+Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces.
+Suppose $Z \subseteq |X|$ is a closed subset such that the fiber $Y \times_X
+\operatorname{Spec}(\kappa(x))$ is nonempty for every $x \in Z$ (e.g. if $f$ is surjective). Denote
+by $\mathcal{E}$ the smallest triangulated subcategory of $D^b_{\operatorname{coh},Z}(X)$ containing
+$\mathbf{R}f_\ast B$ for every $B \in D^b_{\operatorname{coh},|f|^{-1}(Z)}(Y)$. [...] The
+subcategory $\mathcal{E}$ is dense in $D^b_{\operatorname{coh},Z}(X)$."
+
+The smallest such subcategory is one of the `P`.  The fibre over `x` is nonempty if and only if `x`
+lies in the image of `|Y|` (`nonempty_pts_pullback_iff_mem_range`).  The equivalent formulation with
+thick subcategories is `eq_top_of_forall_supportedPush_of_isStableUnderRetracts`. -/
+theorem thm_index_dense
+    {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f) {Z : Set (Pts X)} (hZ : IsClosed Z)
+    (P : ObjectProperty (DbCohSupported X Z).FullSubcategory) [P.IsTriangulated]
+    (hP : ∀ A, P ((supportedPush f hX hf hZ).obj A)) (hZf : Z ⊆ Set.range (ptsMap f)) :
+    P.IsRetractDense := by
+  sorry
+
+/-- **Theorem 3.11** (`thm:index-dense`), (1), the equivalent formulation: in the situation of
+(1), a thick subcategory `P` of `D^b_{coh,Z}(X)` which contains
+`Rf_* A` for all `A` in `D^b_{coh,|f|⁻¹(Z)}(Y)` is everything.  The two formulations are equivalent
+by Lemma 3.3 (1) (`lem_summand_thick_density`).
+
+Source statement: "Equivalently, the smallest thick subcategory of $D^b_{\operatorname{coh},Z}(X)$
+containing $\mathbf{R}f_\ast D^b_{\operatorname{coh},|f|^{-1}(Z)}(Y)$ is
+$D^b_{\operatorname{coh},Z}(X)$." -/
+theorem thm_index_dense_thick_subcategories
+    {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f) {Z : Set (Pts X)} (hZ : IsClosed Z)
+    (P : ObjectProperty (DbCohSupported X Z).FullSubcategory) [P.IsTriangulated]
+    (hP : ∀ A, P ((supportedPush f hX hf hZ).obj A))
+    [P.IsStableUnderRetracts]
+    (hZf : Z ⊆ Set.range (ptsMap f)) : P = ⊤ := by
+  sorry
+
+/-- **Theorem 3.11** (`thm:index`), (2): let `f : Y ⟶ X` be a proper morphism to a Noetherian
+algebraic space and `Z` a closed subset of `|X|` such that the fibre of `f` over every point of `Z`
+has index `1`.  Every triangulated subcategory `P` of `D^b_{coh,Z}(X)`, closed under isomorphisms,
+which contains `Rf_* A` for all `A` in `D^b_{coh,|f|⁻¹(Z)}(Y)` is everything.
+
+Source statement: "If $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every $x \in Z$, then
+$\mathcal{E} = D^b_{\operatorname{coh},Z}(X)$."
+
+The smallest such subcategory is one of the `P`.  The assumption that the fibres are nonempty
+follows from the one on the index, as the empty space has index `0`.  The subgroup of the
+Grothendieck group attached to a dense subcategory is that of Thomason's Theorem 2.1
+(`CategoryTheory.ObjectProperty.IsRetractDense.exists_addSubgroup`), and the formula for the class
+of a complex is AxiomMath's theorem on Tag 0FCS. -/
+theorem thm_index_part2
+    {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f) {Z : Set (Pts X)} (hZ : IsClosed Z)
+    (P : ObjectProperty (DbCohSupported X Z).FullSubcategory) [P.IsTriangulated]
+    (hP : ∀ A, P ((supportedPush f hX hf hZ).obj A))
+    [P.IsClosedUnderIsomorphisms]
+    (h : ∀ x ∈ Z, HasFibreIndexOne f x) : P = ⊤ := by
+  sorry
+
+/-- **Corollary 3.12** (`cor:image`), the essential image: let `f : Y ⟶ X` be a proper morphism of
+Noetherian algebraic spaces with `𝒪_X ≅ Rf_* 𝒪_Y` and `Z` a closed subset of `|X|` such that `Φ^Z_f`
+is full.  Then its essential image is a dense triangulated subcategory of `D^b_{coh,Z}(X)`.
+
+Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces
+satisfying $\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Suppose that $Z \subseteq |X|$ is a
+closed subset such that $\Phi^Z_f$ is fully faithful. Then its essential image is a dense
+triangulated subcategory of $D^b_{\operatorname{coh},Z}(X)$."
+
+If `Φ^Z_f` is full, it is faithful by Lemma 2.13 (`faithful_quotientPush_of_full`). -/
+theorem cor_image_essential_image
+    {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f) (h : IsStructureUnitIso f)
+    {Z : Set (Pts X)} (hZ : IsClosed Z) [(quotientPush f hX hf hZ).Full] :
+    (quotientPush f hX hf hZ).essImage.IsTriangulated ∧
+      (quotientPush f hX hf hZ).HasRetractDenseImage := by
+  sorry
+
+/-- **Corollary 3.12** (`cor:image`), the equivalence: let `f : Y ⟶ X` be a proper morphism to a
+Noetherian algebraic space and `Z` a closed subset of `|X|` such that `Φ^Z_f` is full.  If the fibre
+of `f` over every point of `Z` has index `1`, then `Φ^Z_f` is an equivalence.
+
+Source statement: "If $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every $x \in Z$, then
+$\Phi^Z_f$ is an equivalence."
+
+The assumption `𝒪_X ≅ Rf_* 𝒪_Y` of the source is not needed, and a full `Φ^Z_f` is faithful by
+Lemma 2.13. -/
+theorem cor_image
+    {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    {Z : Set (Pts X)} (hZ : IsClosed Z) [(quotientPush f hX hf hZ).Full]
+    (hd : ∀ x ∈ Z, HasFibreIndexOne f x) : (quotientPush f hX hf hZ).IsEquivalence := by
+  sorry
+
+/-- **Corollary 3.12** (`cor:image`), the rational point: let `f : Y ⟶ X` be a proper morphism to a
+Noetherian algebraic space and `x` a closed point of `X`, represented by a monomorphism
+`r : Spec κ ⟶ X`, such that `Φ^{x}_f` is full.  If the fibre `Y ×_X Spec κ` has a `κ`-rational point
+`s`, then `Φ^{x}_f` is an equivalence.
+
+Source statement: "In particular, if $X = \operatorname{Spec}(S)$ for a Noetherian local ring $S$,
+$Z = \{x\}$ for the closed point $x$ of $X$, and $Y \times_X \operatorname{Spec}(\kappa(x))$ has a
+$\kappa(x)$-rational point, then $\Phi^Z_f$ is an equivalence."
+
+Two printed hypotheses are not needed: that `X` is the spectrum of a local ring, and that
+`𝒪_X ≅ Rf_* 𝒪_Y`. -/
+theorem cor_image_rational_point {f : Y ⟶ X} (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) {x : Pts X} (hx : IsClosedPt x) [(quotientPush f hX hf hx).Full]
+    {r : Representative X} (hr : r.Represents x) [Mono r.hom.hom] {s : r.space ⟶ pullback f r.hom}
+    (hs : s ≫ pullback.snd f r.hom = 𝟙 _) : (quotientPush f hX hf hx).IsEquivalence := by
+  sorry
+
+end DenseImage
+
+/-- **Lemma 3.14 (1)** (`lem:triangulated-tor-regular-bounded`): let `a : V ⟶ W` be a morphism of
+Noetherian algebraic spaces of finite Tor dimension.  Then `La^*` maps `D^b_{coh,T}(W)` into
+`D^b_{coh,|a|⁻¹(T)}(V)`: an object `E` of the former is obtained from the objects `H^q(E)[-q]` by
+finitely many cones, so `La^*E` is bounded below.
+
+Source statement: "Suppose that $a$ has finite Tor dimension. Then $\mathbf{L}a^\ast$ maps
+$D^b_{\operatorname{coh},T}(W)$ into $D^b_{\operatorname{coh},|a|^{-1}(T)}(V)$ for every closed
+subset $T \subseteq |W|$."  The morphism need not be proper, nor `T` closed. -/
+theorem lem_triangulated_tor_regular_bounded {V W : AlgebraicSpaces B S hS} {a : V ⟶ W}
+    (h : RelativelyPerfect.HasGlobalFiniteTorDimension a)
+    (hV : IsNoetherianSpace V) (hW : IsNoetherianSpace W) (T : Set (Pts W)) :
+    DbCohSupported W T ≤ (DbCohSupported V (ptsMap a ⁻¹' T)).inverseImage (pull a) := by
+  sorry
+
+/-- **Lemma 3.14 (2)** (`lem:triangulated-tor-regular-regular`), the bound: let `a : V ⟶ W` be a
+morphism of algebraic spaces with `W` regular of dimension at most `e`.  Then `ℋ^q(La^*F) = 0` for
+every quasi-coherent module `F` on `W` and every `q < -e`.
+
+Source statement: "Let $a\colon V \to W$ be a proper morphism of Noetherian algebraic spaces. [...]
+Suppose that $W$ is regular of finite dimension $e$ [Tag 04N6]. Then $a$ has finite Tor dimension,
+and one can take $n = e$."
+
+Neither that `a` is proper nor that `V` and `W` are Noetherian is needed; a regular algebraic space
+is locally Noetherian. -/
+theorem lem_triangulated_tor_regular_regular_bound {V W : AlgebraicSpaces B S hS} (a : V ⟶ W)
+    (hW : IsRegularSpace W) {e : ℕ}
+    (he : dimension B S hS W.1 W.2 ≤ e) {F : Space.Modules.{u, u} B S hS W.1 W.2}
+    (hF : qcoh W F) {q : ℤ} (hq : q < -e) :
+    IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS V.1 V.2) q).obj
+      ((pull a).obj ((DerivedCategory.singleFunctor
+        (Space.Modules.{u, u} B S hS W.1 W.2) 0).obj F))) := by
+  sorry
+
+/-- **Lemma 3.14 (2)** (`lem:triangulated-tor-regular-regular`): a morphism `a : V ⟶ W` to a
+regular algebraic space of finite dimension has finite Tor dimension.
+
+Source statement: "Let $a\colon V \to W$ be a proper morphism of Noetherian algebraic spaces. [...]
+Suppose that $W$ is regular of finite dimension $e$ [Tag 04N6]. Then $a$ has finite Tor dimension,
+and one can take $n = e$."
+
+The value `n = e` is `isZero_homology_pull_of_isRegularSpace`. -/
+theorem lem_triangulated_tor_regular_regular {V W : AlgebraicSpaces B S hS} (a : V ⟶ W)
+    (hW : IsRegularSpace W) {e : ℕ}
+    (he : dimension B S hS W.1 W.2 ≤ e) : RelativelyPerfect.HasGlobalFiniteTorDimension a := by
+  sorry
+
+section Composition
+
+attribute [local instance] pointTopology
+
+variable {V W : AlgebraicSpaces B S hS}
+
+/-- **Lemma 3.15** (`lem:composition-tor`): let `a : V ⟶ W` and `b : W ⟶ X` be proper morphisms of
+Noetherian algebraic spaces such that `a` satisfies `𝒪_W ≅ Ra_*𝒪_V`, and let `T ⊆ |X|` be a closed
+subset such that `La^*` maps `D^b_{coh,|b|⁻¹(T)}(W)` into `D^b_coh(V)`.  Then `Ra_*` induces an
+exact equivalence of the quotients, whose composite with `Φ^T_b` is isomorphic to `Φ^T_{b ∘ a}`.
+
+Source statement: "Then $\mathbf{R}a_\ast$ induces an exact equivalence
+$D^b_{\operatorname{coh},|b \circ a|^{-1}(T)}(V)/\ker(\mathbf{R}(b \circ a)_\ast) \to
+D^b_{\operatorname{coh},|b|^{-1}(T)}(W)/\ker(\mathbf{R}b_\ast)$. Its composite with $\Phi^T_b$ is
+isomorphic to $\Phi^T_{b \circ a}$."
+
+The functor is that induced by `Ra_*`: it is determined up to isomorphism by the compatibility with
+the quotient functors, by the universal property of the Verdier quotient. -/
+theorem lem_composition_tor {a : V ⟶ W} {b : W ⟶ X} (hX : IsNoetherianSpace X)
+    (hW : IsNoetherianSpace W) (ha : IsProperHom a) (hb : IsProperHom b)
+    (h : IsStructureUnitIso a) {T : Set (Pts X)} (hT : IsClosed T)
+    (H : DbCohSupported W (ptsMap b ⁻¹' T) ≤ (DbCoh V).inverseImage (pull a)) :
+    ∃ (Ψ : SupportedQuotient (a ≫ b) T ⥤ SupportedQuotient b T) (_ : Ψ.CommShift ℤ),
+      Ψ.IsTriangulated ∧ Ψ.IsEquivalence ∧
+      Nonempty (toSupportedQuotient (a ≫ b) T ⋙ Ψ ≅
+        supportedPushComp a b hW ha (hT.preimage (continuous_pointsMap B S hS b.hom)) ⋙
+          toSupportedQuotient b T) ∧
+      Nonempty (Ψ ⋙ quotientPush b hX hb hT ≅
+        quotientPush (a ≫ b) hX (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT) := by
+  sorry
+
+/-- **Lemma 3.15** (`lem:composition-tor`), the last claim: `Φ^T_{b ∘ a}` is fully faithful, or an
+equivalence, if and only if `Φ^T_b` is.
+
+Source statement: "Hence, $\Phi^T_{b \circ a}$ is fully faithful (resp.\ an equivalence) if, and
+only if, $\Phi^T_b$ is such." -/
+theorem lem_composition_tor_full_faithfulness {a : V ⟶ W} {b : W ⟶ X}
+    (hW : IsNoetherianSpace W) (ha : IsProperHom a) (h : IsStructureUnitIso a) {T : Set (Pts X)}
+    (H : DbCohSupported W (ptsMap b ⁻¹' T) ≤ (DbCoh V).inverseImage (pull a))
+    (hX : IsNoetherianSpace X) (hb : IsProperHom b)
+    (hT' : IsClosed T) :
+    let Φ := quotientPush b hX hb hT'
+    let Φ' := quotientPush (a ≫ b) hX (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT'
+    ((Φ'.Full ∧ Φ'.Faithful) ↔ Φ.Full ∧ Φ.Faithful) ∧ (Φ'.IsEquivalence ↔ Φ.IsEquivalence) := by
+  sorry
+
+/-- **Lemma 3.16 (1)** (`lem:composition-full-functor`): for proper morphisms `a : V ⟶ W` and
+`b : W ⟶ X` of Noetherian algebraic spaces and a closed subset `T ⊆ |X|`, the functor `Ra_*` induces
+an exact functor `Ψ` on the quotients, with `Φ^T_b ∘ Ψ ≅ Φ^T_{b ∘ a}`.  The
+functor is determined up to isomorphism by the compatibility with the quotient functors, by the
+universal property of the Verdier quotient.
+
+Source statement: "The functor $\mathbf{R}a_\ast$ induces an exact functor
+$\Psi\colon D^b_{\operatorname{coh},|b \circ a|^{-1}(T)}(V)/\ker(\mathbf{R}(b \circ a)_\ast) \to
+D^b_{\operatorname{coh},|b|^{-1}(T)}(W)/\ker(\mathbf{R}b_\ast)$. Moreover,
+$\Phi^T_b \circ \Psi \cong \Phi^T_{b \circ a}$."  The hypothesis on the unit
+`𝒪_W ⟶ Ra_*𝒪_V` is not used. -/
+theorem lem_composition_full_functor {a : V ⟶ W} {b : W ⟶ X}
+    (hX : IsNoetherianSpace X) (ha : IsProperHom a) (hb : IsProperHom b)
+    {T : Set (Pts X)} (hT : IsClosed T) (hW : IsNoetherianSpace W) :
+    ∃ (Ψ : SupportedQuotient (a ≫ b) T ⥤ SupportedQuotient b T) (_ : Ψ.CommShift ℤ),
+      Ψ.IsTriangulated ∧
+      Nonempty (toSupportedQuotient (a ≫ b) T ⋙ Ψ ≅
+        supportedPushComp a b hW ha (hT.preimage (continuous_pointsMap B S hS b.hom)) ⋙
+          toSupportedQuotient b T) ∧
+      Nonempty (Ψ ⋙ quotientPush b hX hb hT ≅
+        quotientPush (a ≫ b) hX (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT) := by
+  sorry
+
+/-- **Lemma 3.16 (2)** (`lem:composition-full-full`): let `a : V ⟶ W` and `b : W ⟶ X` be proper
+morphisms of Noetherian algebraic spaces such that the unit `𝒪_W ⟶ Ra_*𝒪_V` has a left inverse, and
+let `T ⊆ |X|` be a closed subset.  If `Φ^T_{b ∘ a}` is full, then `Φ^T_b` is fully faithful.
+
+Source statement: "Let $a\colon V \to W$ and $b\colon W \to X$ be proper morphisms of Noetherian
+algebraic spaces. Suppose that the unit $\mathcal{O}_W \to \mathbf{R}a_\ast\mathcal{O}_V$ has a left
+inverse in $D(W)$ [...]. Consider a closed subset $T \subseteq |X|$. [...] If
+$\Phi^T_{b \circ a}$ is full, then $\Phi^T_b$ is fully faithful." -/
+theorem lem_composition_full_full {a : V ⟶ W} {b : W ⟶ X}
+    (hX : IsNoetherianSpace X) (ha : IsProperHom a) (hb : IsProperHom b)
+    {T : Set (Pts X)} (hT : IsClosed T)
+    (h : IsSplitMono (structureUnit a))
+    [(quotientPush (a ≫ b) hX (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT).Full] :
+    (quotientPush b hX hb hT).Full ∧ (quotientPush b hX hb hT).Faithful := by
+  sorry
+
+/-- **Lemma 3.16 (3)** (`lem:composition-full-image`): the essential image of `Φ^T_b` contains the
+essential image of `Φ^T_{b ∘ a}`.
+
+Source statement: "The essential image of $\Phi^T_b$ contains the essential image of
+$\Phi^T_{b \circ a}$."  The hypothesis on the unit `𝒪_W ⟶ Ra_*𝒪_V` is not used. -/
+theorem lem_composition_full_image {a : V ⟶ W} {b : W ⟶ X}
+    (hX : IsNoetherianSpace X) (ha : IsProperHom a) (hb : IsProperHom b)
+    {T : Set (Pts X)} (hT : IsClosed T) :
+    (quotientPush (a ≫ b) hX (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT).essImage ≤
+      (quotientPush b hX hb hT).essImage := by
+  sorry
+
+/-- **Lemma 3.16** (`lem:composition-full`), the last claim for equivalences: if the unit
+`𝒪_W ⟶ Ra_*𝒪_V` has a left inverse and `Φ^T_{b ∘ a}` is an equivalence, then so is `Φ^T_b`.
+
+Source statement: "In particular, if $\Phi^T_{b \circ a}$ is an equivalence (resp.\ fully faithful
+with dense image), then so is $\Phi^T_b$." -/
+theorem lem_composition_full_equivalence {a : V ⟶ W} {b : W ⟶ X}
+    (hX : IsNoetherianSpace X) (ha : IsProperHom a) (hb : IsProperHom b)
+    {T : Set (Pts X)} (hT : IsClosed T)
+    (h : IsSplitMono (structureUnit a))
+    [(quotientPush (a ≫ b) hX (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT).IsEquivalence] :
+    (quotientPush b hX hb hT).IsEquivalence := by
+  sorry
+
+/-- **Lemma 3.16** (`lem:composition-full`), the last claim for dense images: if `Φ^T_{b ∘ a}` has
+dense image, then so has `Φ^T_b`.  With (2), if the unit
+`𝒪_W ⟶ Ra_*𝒪_V` has a left inverse and `Φ^T_{b ∘ a}` is fully faithful with dense image, then so is
+`Φ^T_b`.
+
+Source statement: "In particular, if $\Phi^T_{b \circ a}$ is an equivalence (resp.\ fully faithful
+with dense image), then so is $\Phi^T_b$." -/
+theorem lem_composition_full_dense_image {a : V ⟶ W} {b : W ⟶ X}
+    (hX : IsNoetherianSpace X) (ha : IsProperHom a) (hb : IsProperHom b)
+    {T : Set (Pts X)} (hT : IsClosed T)
+    (h : (quotientPush (a ≫ b) hX
+      (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT).HasRetractDenseImage) :
+    (quotientPush b hX hb hT).HasRetractDenseImage := by
+  sorry
+
+end Composition
+
+section Pointwise
+
+attribute [local instance] pointTopology
+
+/-- **Remark 4.2** (`rem:pointwise-setup`), (1), the criterion: a morphism of
+`D^b_{coh,|f|⁻¹(T)}(Y)` is zero in the Verdier quotient by the kernel of `Rf_*` if and only if it
+factors through an object of the kernel.  It is Lemma 2.1 (1)
+(`CategoryTheory.ObjectProperty.map_eq_zero_iff_exists_fac`) for this kernel.
+
+Source statement: "A morphism of $D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ is zero in
+$\mathcal{Q}_T$ if, and only if, it factors through an object of $\mathcal{K}_T$ [...]." -/
+theorem rem_pointwise_setup_quotients_morphisms (f : Y ⟶ X) {T : Set (Pts X)}
+    {A A' : (DbCohSupported Y (ptsMap f ⁻¹' T)).FullSubcategory} (φ : A ⟶ A') :
+    (toSupportedQuotient f T).map φ = 0 ↔
+      ∃ (K : (DbCohSupported Y (ptsMap f ⁻¹' T)).FullSubcategory) (_ : supportedKernel f T K)
+        (a : A ⟶ K) (b : K ⟶ A'), a ≫ b = φ := by
+  sorry
+
+/-- **Remark 4.2** (`rem:pointwise-setup`), (1), the functor: for closed subsets `T' ⊆ T` of `|X|`,
+the inclusion induces an exact functor from the Verdier quotient of `D^b_{coh,|f|⁻¹(T')}(Y)` by the
+kernel of `Rf_*` to that of `D^b_{coh,|f|⁻¹(T)}(Y)`.  Its composite with `Φ^T_f` is `Φ^{T'}_f`
+followed by the inclusion of `D^b_{coh,T'}(X)` into `D^b_{coh,T}(X)`.
+
+Source statement: "Let $T^\prime \subseteq T \subseteq |X|$ be closed subsets. [...] Since
+$\mathcal{K}_{T^\prime} \subseteq \mathcal{K}_T$, the inclusion induces an exact functor
+$\mathcal{Q}_{T^\prime} \to \mathcal{Q}_T$ [...]. Its composite with $\Phi^T_f$ is
+$\Phi^{T^\prime}_f$ followed by the inclusion of $D^b_{\operatorname{coh},T^\prime}(X)$ into
+$D^b_{\operatorname{coh},T}(X)$."
+
+The functor is determined up to isomorphism by the compatibility with the quotient functors, by the
+universal property of the Verdier quotient. -/
+theorem rem_pointwise_setup_quotients (f : Y ⟶ X) (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) {T' T : Set (Pts X)} (hT' : IsClosed T') (hT : IsClosed T) (h : T' ⊆ T) :
+    ∃ (Ψ : SupportedQuotient f T' ⥤ SupportedQuotient f T) (_ : Ψ.CommShift ℤ),
+      Ψ.IsTriangulated ∧
+      Nonempty (toSupportedQuotient f T' ⋙ Ψ ≅
+        supportedInclusion (Set.preimage_mono h) ⋙ toSupportedQuotient f T) ∧
+      Nonempty (Ψ ⋙ quotientPush f hX hf hT ≅ quotientPush f hX hf hT' ⋙ supportedInclusion h) := by
+  sorry
+
+/-- **Remark 4.2** (`rem:pointwise-setup`), (2), morphisms: for a flat morphism `g : X' ⟶ X` and a
+proper morphism `f : Y ⟶ X`, the functor `Lq^*` of the projection `q : Y ×_X X' ⟶ Y` sends a
+morphism `α` of `D_qc(Y)` with `Rf_*α = 0` to a morphism with direct image zero under the
+projection to `X'`.
+
+Source statement: "By [the isomorphism above], [$\mathbf{L}(q^\prime)^\ast$] maps objects and
+morphisms killed by $\mathbf{R}f_\ast$ to objects and morphisms killed by
+$\mathbf{R}(p^\prime)_\ast$."  The claim on objects is `supportedKernel_le_inverseImage`. -/
+theorem rem_pointwise_setup_base_change_morphisms {X' : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    {g : X' ⟶ X} (hf : IsProperHom f) (hg : IsFlatHom g) {E E' : D B S hS Y}
+    (hE : Dqc Y E) {α : E ⟶ E'} (hα : (push f).map α = 0) :
+    (push (pullback.snd f g)).map ((pull (pullback.fst f g)).map α) = 0 := by
+  sorry
+
+/-- **Remark 4.2** (`rem:pointwise-setup`), (2), the natural isomorphism and the objects: let
+`f : Y ⟶ X` be proper and `g : X' ⟶ X` flat, for Noetherian algebraic spaces, with projections
+`p : Y ×_X X' ⟶ X'` and `q : Y ×_X X' ⟶ Y`, and let `T ⊆ |X|` be closed.  Then `p` is proper, `q` is
+flat, and the two preimages of `T` in `|Y ×_X X'|` agree.  There is an isomorphism
+`Lg^* Rf_* M ≅ Rp_* Lq^* M`, natural in `M` in `D^b_{coh,|f|⁻¹(T)}(Y)`, where `Lq^*` takes values in
+`D^b_{coh,|p|⁻¹(|g|⁻¹(T))}(Y ×_X X')`, and `Lq^*` sends the objects killed by `Rf_*` to objects
+killed by `Rp_*`.
+
+Source statement: "Since $f \circ q^\prime = g \circ p^\prime$, the preimages of $T$ in
+$|Y \times_X X^\prime|$ under these two morphisms agree. As $q^\prime$ is flat,
+$\mathbf{L}(q^\prime)^\ast$ maps $D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ into
+$D^b_{\operatorname{coh},|p^\prime|^{-1}(|g|^{-1}(T))}(Y \times_X X^\prime)$ [...]."
+
+The isomorphism for all `M` in `D_qc(Y)`, and that `p` satisfies the condition of [Lan26m,
+Definition 2.7], are Lemma 2.11 (1). -/
+theorem rem_pointwise_setup_base_change {X' : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    {g : X' ⟶ X} (hX : IsNoetherianSpace X) (hX' : IsNoetherianSpace X') (hf : IsProperHom f)
+    (hg : IsFlatHom g) {T : Set (Pts X)} (hT : IsClosed T) :
+    ∃ (hp : IsProperHom (pullback.snd f g)) (hq : IsFlatHom (pullback.fst f g))
+      (hs : ptsMap (pullback.fst f g) ⁻¹' (ptsMap f ⁻¹' T) =
+        ptsMap (pullback.snd f g) ⁻¹' (ptsMap g ⁻¹' T)),
+      Nonempty (supportedPush f hX hf hT ⋙ supportedPull g hg subset_rfl ≅
+        supportedPull (pullback.fst f g) hq hs.subset ⋙ supportedPush (pullback.snd f g) hX' hp
+          (hT.preimage (continuous_pointsMap B S hS g.hom))) ∧
+      supportedKernel f T ≤ (supportedKernel (pullback.snd f g) (ptsMap g ⁻¹' T)).inverseImage
+        (supportedPull (pullback.fst f g) hq hs.subset) := by
+  sorry
+
+/-- **Reminder 4.3** (`remind:pointwise-etale-noetherian`): an open subspace of a Noetherian
+algebraic space is Noetherian.
+
+Source statement: "Let $X$ be a Noetherian algebraic space. Note that every quasi-compact
+quasi-separated algebraic space \'{e}tale over $X$ is Noetherian. Moreover, every open subspace of
+$X$ is such a space."  The first sentence is Lemma 2.4 (5),
+`isNoetherianSpace_of_isEtale_of_isQuasiCompactSpace`. -/
+theorem remind_pointwise_etale_noetherian {U : AlgebraicSpaces B S hS}
+    (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
+    IsNoetherianSpace U := by
+  sorry
+
+variable {W V : AlgebraicSpaces B S hS} {j : V ⟶ W} {U : Subfunctor W.1}
+
+/-- **Reminder 4.4** (`remind:pointwise-ed-square`), (1): for an elementary distinguished square
+`(U ⊆ W, j : V ⟶ W)`, every point of `W` lies in `|U|` or in the image of `|j|`.  The two morphisms
+are étale (AxiomMath's `isEtale_edsOpenHom` and `isEtale_edsEtaleHom`).  It is AxiomMath's
+`mem_range_edsOpenHom_or_mem_range_edsEtaleHom`.
+
+Source statement: "Let $(U \subseteq W, j\colon V \to W)$ be an elementary distinguished square.
+Since $|T|$ lies in the image of $|j|$, the morphisms $U \to W$ and $V \to W$ form an \'{e}tale
+covering." -/
+theorem remind_pointwise_ed_square_covering
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U j.hom) (x : Pts W) :
+    x ∈ Set.range (pointsMap B S hS U.toFunctor U.ι) ∨ x ∈ Set.range (ptsMap j) := by
+  sorry
+
+/-- **Reminder 4.4** (`remind:pointwise-ed-square`), (2): for an elementary distinguished square
+`(U ⊆ W, j : V ⟶ W)` and a morphism `h : W' ⟶ W`, the preimage of `U` in `W'` and the projection
+`W' ×_W V ⟶ W'` form an elementary distinguished square (Stacks, Tag 08GN, AxiomMath's
+`isElementaryDistinguishedSquare_preimage`).  Its closed complement is
+`edsComplementPoints_preimage`.
+
+Source statement: "Let $(U \subseteq W, j\colon V \to W)$ be an elementary distinguished square and
+$h\colon W^\prime \to W$ a morphism of algebraic spaces. By [Tag 08GN], the open subspace of
+$W^\prime$ with underlying set $|h|^{-1}(|U|)$ and the projection $V \times_W W^\prime \to W^\prime$
+form an elementary distinguished square." -/
+theorem remind_pointwise_ed_square_base_change
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U j.hom)
+    {W' : AlgebraicSpaces B S hS} (h : W' ⟶ W) :
+    IsElementaryDistinguishedSquare B S hS W'.2 (U.preimage h.hom) (pullback.fst h j).hom := by
+  sorry
+
+/-- **Reminder 4.4** (`remind:pointwise-ed-square`), (2), the closed complement: the points of `W'`
+outside the preimage of `U` under `h : W' ⟶ W` are the preimage of `|W| ∖ |U|`.
+
+Source statement: "Its closed complement is $|h|^{-1}(|W| \setminus |U|)$." -/
+theorem remind_pointwise_ed_square_base_change_complement {W' : AlgebraicSpaces B S hS} (h : W' ⟶ W)
+    (U : Subfunctor W.1) :
+    edsComplementPoints B S hS (U.preimage h.hom) = ptsMap h ⁻¹' edsComplementPoints B S hS U := by
+  sorry
+
+/-- **Reminder 4.4** (`remind:pointwise-ed-square`), (3): an open subspace `U` of `W` and an open
+immersion `j : V ⟶ W` with `|U| ∪ |V| = |W|` form an elementary distinguished square (AxiomMath's
+`isElementaryDistinguishedSquare_of_compl_subset`).
+
+Source statement: "Let $V$ be an open subspace of $W$ with $|U| \cup |V| = |W|$. Then $U$ and the
+inclusion $V \to W$ form an elementary distinguished square because $V \times_W T \to T$ is a
+surjective open immersion." -/
+theorem remind_pointwise_ed_square_open (hU : IsOpenSubspace B S hS U)
+    (hj : IsOpenImmersion B S hS j.hom)
+    (h : Set.range (pointsMap B S hS U.toFunctor U.ι) ∪ Set.range (ptsMap j) = Set.univ) :
+    IsElementaryDistinguishedSquare B S hS W.2 U j.hom := by
+  sorry
+
+/-- **Lemma 4.5** (`lem:phantom-criterion`), the last claim: let `f : Y ⟶ X` be a proper morphism
+of Noetherian algebraic spaces with `𝒪_X ≅ Rf_*𝒪_Y`, and `T ⊆ |X|` closed.  Every morphism of
+`D^b_{coh,|f|⁻¹(T)}(Y)` killed by `Rf_*` is the composite of two such morphisms.
+
+Source statement: "Moreover, every morphism of $D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ killed by
+$\mathbf{R}f_\ast$ is the composite of two morphisms of
+$D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ killed by $\mathbf{R}f_\ast$." -/
+theorem lem_phantom_criterion_composites {f : Y ⟶ X} {T : Set (Pts X)}
+    (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) (h : IsStructureUnitIso f) (hT : IsClosed T)
+    {E F : (DbCohSupported Y (ptsMap f ⁻¹' T)).FullSubcategory} (α : E ⟶ F)
+    (hα : (push f).map α.hom = 0) :
+    ∃ (K : _) (a : E ⟶ K) (b : K ⟶ F),
+      a ≫ b = α ∧ (push f).map a.hom = 0 ∧ (push f).map b.hom = 0 := by
+  sorry
+
+/-- **Lemma 4.5** (`lem:phantom-criterion`), the criterion: let `f : Y ⟶ X` be a proper morphism of
+Noetherian algebraic spaces with `𝒪_X ≅ Rf_*𝒪_Y`, and `T ⊆ |X|` closed.  The functor `Φ^T_f` is
+fully faithful if and only if every morphism of `D^b_{coh,|f|⁻¹(T)}(Y)` killed by `Rf_*` factors
+through an object of `D^b_{coh,|f|⁻¹(T)}(Y)` killed by `Rf_*`.
+
+Source statement: "In [Setup 4.1], let $T \subseteq |X|$ be closed. Then $\Phi^T_f$ is fully
+faithful if, and only if, every morphism of $D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$ killed by
+$\mathbf{R}f_\ast$ factors through an object of
+$\ker(\mathbf{R}f_\ast) \cap D^b_{\operatorname{coh},|f|^{-1}(T)}(Y)$." -/
+theorem lem_phantom_criterion {f : Y ⟶ X} {T : Set (Pts X)}
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) (hT : IsClosed T) :
+    (quotientPush f hX hf hT).Full ∧ (quotientPush f hX hf hT).Faithful ↔
+      ∀ (E F : (DbCohSupported Y (ptsMap f ⁻¹' T)).FullSubcategory) (α : E ⟶ F),
+        (push f).map α.hom = 0 →
+          ∃ (K : _) (_ : supportedKernel f T K) (a : E ⟶ K) (b : K ⟶ F), a ≫ b = α := by
+  sorry
+
+/-- **Lemma 4.6** (`lem:regular-base`): let `S` be a regular local ring and `p : Z ⟶ Spec S` a
+proper morphism from an algebraic space with `𝒪_{Spec S} ≅ Rp_*𝒪_Z`.  Then `Φ^T_p` is an
+equivalence for every closed subset `T` of `Spec S`.
+
+Source statement: "Let $S$ be a regular Noetherian local ring. Suppose
+$p\colon Z \to \operatorname{Spec}(S)$ is a proper morphism of algebraic spaces satisfying
+$\mathcal{O}_{\operatorname{Spec}(S)} \cong \mathbf{R}p_\ast\mathcal{O}_Z$. Then $\Phi^T_p$ is an
+equivalence for every closed subset $T \subseteq \operatorname{Spec}(S)$."
+
+The spectrum of `S` is an affine scheme `U` of the site whose ring of sections is `S`. -/
+theorem lem_regular_base {V : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    [IsRegularLocalRing Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)]
+    {p : V ⟶ Affine.space U} (hU : IsNoetherianSpace (Affine.space U)) (hp : IsProperHom p)
+    (h : IsStructureUnitIso p) {T : Set (Pts (Affine.space U))} (hT : IsClosed T) :
+    (quotientPush p hU hp hT).IsEquivalence := by
+  sorry
+
+/-- **Lemma 4.7** (`lem:excision`), (1), the first bijection: for an elementary distinguished square
+`(U ⊆ W, j : V ⟶ W)` and `E` in `D(W)` supported in `|W| ∖ |U|`, the restriction to `V` is bijective
+on the morphisms from `E`.  It rests on the counit `j_!(E|_V) ⟶ E` (Stacks, Tag 08GG, AxiomMath's
+`isIso_counit_derivedRestrict_of_cohomologySupportedOn`).
+
+Source statement: "Let $W$ be a Noetherian algebraic space. Suppose $(U \subseteq W, j\colon V \to
+W)$ is an elementary distinguished square with $V$ quasi-compact quasi-separated. Set $T := |W|
+\setminus |U|$. [...] Let $E, A \in D(W)$ with $E$ supported in $T$. Then the restriction to $V$
+gives bijections $\operatorname{Hom}_{D(W)}(E, A) \to \operatorname{Hom}_{D(V)}(E|_V, A|_V)$ [...]."
+The finiteness conditions on `W` and `V` are not needed. -/
+theorem lem_excision_hom_source
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U j.hom) {E : D B S hS W}
+    (hE : supp W E ⊆ edsComplementPoints B S hS U) (A : D B S hS W) :
+    Function.Bijective fun φ : E ⟶ A ↦ (pull j).map φ := by
+  sorry
+
+/-- **Lemma 4.7** (`lem:excision`), (1), the second bijection: for an elementary distinguished
+square `(U ⊆ W, j : V ⟶ W)` and `E` in `D(W)` supported in `|W| ∖ |U|`, the restriction to `V` is
+bijective on the morphisms to `E`.
+
+Source statement: "Let $E, A \in D(W)$ with $E$ supported in $T$. Then the restriction to $V$ gives
+bijections [...] $\operatorname{Hom}_{D(W)}(A, E) \to \operatorname{Hom}_{D(V)}(A|_V, E|_V)$."  The
+finiteness conditions on `W` and `V` are not needed. -/
+theorem lem_excision_hom_target
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U j.hom) {E : D B S hS W}
+    (hE : supp W E ⊆ edsComplementPoints B S hS U) (A : D B S hS W) :
+    Function.Bijective fun φ : A ⟶ E ↦ (pull j).map φ := by
+  sorry
+
+/-- **Lemma 4.7** (`lem:excision`), (2): for an elementary distinguished square `(U ⊆ W, j : V ⟶ W)`
+of Noetherian algebraic spaces and a closed subset `Z` of `|W| ∖ |U|`, the restriction to `V` is an
+equivalence from `D^b_{coh,Z}(W)` to `D^b_{coh,|j|⁻¹(Z)}(V)` with quasi-inverse `Rj_*`.
+
+Source statement: "Let $Z \subseteq T$ be a closed subset. Then the restriction to $V$ is an
+equivalence $D^b_{\operatorname{coh},Z}(W) \to D^b_{\operatorname{coh},|j|^{-1}(Z)}(V)$ with
+quasi-inverse $\mathbf{R}j_\ast$."
+
+A quasi-compact quasi-separated algebraic space étale over a Noetherian one is Noetherian (Lemma 2.4
+(5)), so that the condition on `V` is the printed one. -/
+theorem lem_excision_equivalence
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U j.hom)
+    (hW : IsNoetherianSpace W) (hV : IsNoetherianSpace V) {Z : Set (Pts W)} (hZ : IsClosed Z)
+    (hZT : Z ⊆ edsComplementPoints B S hS U) :
+    ∃ e : (DbCohSupported W Z).FullSubcategory ≌ (DbCohSupported V
+    (ptsMap j ⁻¹' Z)).FullSubcategory,
+      Nonempty (e.functor ≅ supportedPull j (isFlat_of_isEtale B S hS hsq.isEtale) subset_rfl) ∧
+      Nonempty (e.inverse ⋙ (DbCohSupported W Z).ι ≅
+        (DbCohSupported V (ptsMap j ⁻¹' Z)).ι ⋙ push j) := by
+  sorry
+
+/-- **Lemma 4.7** (`lem:excision`), (3), the equivalences: let `(U ⊆ W, j : V ⟶ W)` be an elementary
+distinguished square of Noetherian algebraic spaces, `f : Y ⟶ W` a proper morphism with projections
+`p : Y ×_W V ⟶ V` and `q : Y ×_W V ⟶ Y`, and `Z` a closed subset of `|W| ∖ |U|`.  The restriction to
+`Y ×_W V` is an equivalence from `D^b_{coh,|f|⁻¹(Z)}(Y)` to `D^b_{coh,|p|⁻¹(|j|⁻¹(Z))}(Y ×_W V)`,
+under which the objects killed by `Rf_*` correspond to those killed by `Rp_*`.  It induces an
+equivalence of the Verdier quotients, and the composite of this equivalence with the functor `Φ` of
+`p` is isomorphic to `Φ^Z_f` followed by the restriction to `V`.
+
+Source statement: "Moreover, the restriction to $Y \times_X V$ is an equivalence
+$D^b_{\operatorname{coh},|f|^{-1}(Z)}(Y) \to
+D^b_{\operatorname{coh},|p|^{-1}(|j|^{-1}(Z))}(Y \times_X V)$. Under this equivalence, the objects
+killed by $\mathbf{R}f_\ast$ correspond to the objects killed by $\mathbf{R}p_\ast$. The restriction
+induces an equivalence $\mathcal{Q}_Z \to
+D^b_{\operatorname{coh},|p|^{-1}(|j|^{-1}(Z))}(Y \times_X V)/\ker(\mathbf{R}p_\ast)$. The
+isomorphism [...] for $g = j$ induces an isomorphism between the composite of this equivalence with
+$\Phi^{|j|^{-1}(Z)}_p$ and the composite of $\Phi^Z_f$ with the restriction to $V$."
+
+The functor on the quotients is determined up to isomorphism by the compatibility with the quotient
+functors, by the universal property of the Verdier quotient.  That (1) and (2) hold for the
+square on `Y`, with the closed complement `|f|⁻¹(|W| ∖ |U|)`, is Reminder 4.4 (2). -/
+theorem lem_excision_source_equivalences
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U j.hom)
+    {f : Y ⟶ W} (hf : IsProperHom f) (hW : IsNoetherianSpace W) (hV : IsNoetherianSpace V)
+    {Z : Set (Pts W)} (hZ : IsClosed Z) (hZT : Z ⊆ edsComplementPoints B S hS U) :
+    ∃ (hp : IsProperHom (pullback.snd f j)) (hq : IsFlatHom (pullback.fst f j))
+      (hs : ptsMap (pullback.fst f j) ⁻¹' (ptsMap f ⁻¹' Z) =
+        ptsMap (pullback.snd f j) ⁻¹' (ptsMap j ⁻¹' Z)),
+      (supportedPull (pullback.fst f j) hq hs.subset).IsEquivalence ∧
+      supportedKernel f Z = (supportedKernel (pullback.snd f j) (ptsMap j ⁻¹' Z)).inverseImage
+        (supportedPull (pullback.fst f j) hq hs.subset) ∧
+      ∃ Ψ : SupportedQuotient f Z ⥤ SupportedQuotient (pullback.snd f j) (ptsMap j ⁻¹' Z),
+        Ψ.IsEquivalence ∧
+        Nonempty (toSupportedQuotient f Z ⋙ Ψ ≅ supportedPull (pullback.fst f j) hq hs.subset ⋙
+          toSupportedQuotient (pullback.snd f j) (ptsMap j ⁻¹' Z)) ∧
+        Nonempty (quotientPush f hW hf hZ ⋙
+            supportedPull j (isFlat_of_isEtale B S hS hsq.isEtale) subset_rfl ≅
+          Ψ ⋙ quotientPush (pullback.snd f j) hV hp
+            (hZ.preimage (continuous_pointsMap B S hS j.hom))) := by
+  sorry
+
+/-- **Lemma 4.7** (`lem:excision`), (3), the functors: in the situation of (3), the projection
+`p : Y ×_W V ⟶ V` is proper, and `Φ^Z_f` is full, faithful, essentially surjective, or has dense
+image, if and only if the functor `Φ` of `p` for `|j|⁻¹(Z)` has the same property.
+
+Source statement: "In particular, $\Phi^Z_f$ is fully faithful (resp.\ an equivalence) if, and only
+if, $\Phi^{|j|^{-1}(Z)}_p$ is such." -/
+theorem lem_excision_source
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U j.hom)
+    {f : Y ⟶ W} (hf : IsProperHom f) (hW : IsNoetherianSpace W) (hV : IsNoetherianSpace V)
+    {Z : Set (Pts W)} (hZ : IsClosed Z) (hZT : Z ⊆ edsComplementPoints B S hS U) :
+    ∃ hp : IsProperHom (pullback.snd f j),
+      let Φ := quotientPush f hW hf hZ
+      let Φ' := quotientPush (pullback.snd f j) hV hp
+        (hZ.preimage (continuous_pointsMap B S hS j.hom))
+      (Φ.Full ↔ Φ'.Full) ∧ (Φ.Faithful ↔ Φ'.Faithful) ∧ (Φ.EssSurj ↔ Φ'.EssSurj) ∧
+        (Φ.HasRetractDenseImage ↔ Φ'.HasRetractDenseImage) := by
+  sorry
+
+/-- **Lemma 4.8** (`lem:spaces-base-quotient`): for an open immersion `i : V ⟶ W` to a Noetherian
+algebraic space and a closed subset `Z` of `|W|`, the restriction to `V` induces an equivalence from
+the Verdier quotient of `D^b_{coh,Z}(W)` by `D^b_{coh,Z ∩
+    (|W| ∖ |V|)}(W)` to `D^b_{coh,|i|⁻¹(Z)}(V)`.
+
+Source statement: "Let $W$ be a Noetherian algebraic space and $U \subseteq W$ an open subspace. Set
+$T := |W| \setminus |U|$. Suppose that $Z \subseteq |W|$ is a closed subset. Then the restriction to
+$U$ induces an equivalence $D^b_{\operatorname{coh},Z}(W)/D^b_{\operatorname{coh},Z \cap T}(W) \to
+D^b_{\operatorname{coh},Z \cap |U|}(U)$."
+
+The functor is determined up to isomorphism by its composite with the quotient functor, by the
+universal property of the Verdier quotient. -/
+theorem lem_spaces_base_quotient (hW : IsNoetherianSpace W) (i : V ⟶ W)
+    (hi : IsOpenImmersion B S hS i.hom) {Z : Set (Pts W)} (hZ : IsClosed Z) :
+    let K := (DbCohSupported W (Z ∩ (Set.range (ptsMap i))ᶜ)).inverseImage (DbCohSupported W Z).ι
+    ∃ Ψ : K.trW.Localization ⥤ (DbCohSupported V (ptsMap i ⁻¹' Z)).FullSubcategory,
+      Ψ.IsEquivalence ∧ Nonempty (K.trW.Q ⋙ Ψ ≅ supportedPull i
+        (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hi)) subset_rfl) := by
+  sorry
+
+section SmallerSupport
+
+variable {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+  {j : Affine.space V ⟶ X} {U : Subfunctor X.1} {f : Y ⟶ X} {T' Z : Set (Pts X)}
+
+/-- **Remark 4.10** (`rem:pointwise-square`): let `(U ⊆ X, j : V ⟶ X)` be an elementary
+distinguished square with `V = Spec A` affine, `f : Y ⟶ X` a proper morphism to a Noetherian
+algebraic space with `𝒪_X ≅ Rf_*𝒪_Y`, and `p : Y ×_X V ⟶ V` the projection.  Then `A` is Noetherian,
+`p` is a proper morphism to a Noetherian algebraic space with `𝒪_V ≅ Rp_*𝒪`, and Lemma 4.7 applies:
+for every closed subset `T'` of `|X| ∖ |U|`, the restrictions to `V` and to `Y ×_X V` are
+equivalences on the complexes supported over `T'` and on the Verdier quotients.
+
+Source statement: "In [Setup 4.9], $A$ is Noetherian (see [Lemma 2.4 (5)]). Moreover, $p$ satisfies
+[Setup 4.1] (see [Remark 4.2 (2)]) and [Lemma 4.7] applies." -/
+theorem rem_pointwise_square
+    (hsq : IsElementaryDistinguishedSquare B S hS X.2 U j.hom) (hX : IsNoetherianSpace X)
+    (hf : IsProperHom f) (h : IsStructureUnitIso f) :
+    IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) ∧
+      (IsNoetherianSpace (Affine.space V) ∧ IsProperHom (pullback.snd f j) ∧
+        IsStructureUnitIso (pullback.snd f j)) ∧
+      ∀ {T' : Set (Pts X)}, IsClosed T' → T' ⊆ edsComplementPoints B S hS U →
+        (supportedPull j (isFlat_of_isEtale B S hS hsq.isEtale)
+          (subset_refl (ptsMap j ⁻¹' T'))).IsEquivalence ∧
+        ∃ (hq : IsFlatHom (pullback.fst f j))
+          (hs : ptsMap (pullback.fst f j) ⁻¹' (ptsMap f ⁻¹' T') =
+            ptsMap (pullback.snd f j) ⁻¹' (ptsMap j ⁻¹' T')),
+          (supportedPull (pullback.fst f j) hq hs.subset).IsEquivalence ∧
+          ∃ Ψ : SupportedQuotient f T' ⥤ SupportedQuotient (pullback.snd f j) (ptsMap j ⁻¹' T'),
+            Ψ.IsEquivalence ∧
+            Nonempty (toSupportedQuotient f T' ⋙ Ψ ≅
+              supportedPull (pullback.fst f j) hq hs.subset ⋙
+                toSupportedQuotient (pullback.snd f j) (ptsMap j ⁻¹' T')) := by
+  sorry
+
+/-- **Lemma 4.12** (`lem:cross`), (1): let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished
+square with `V` affine, `f : Y ⟶ X` a proper morphism to a Noetherian algebraic space, and
+`T' ⊆ |X| ∖ |U|` a closed subset.  Every morphism `A ⟶ K` of bounded coherent complexes on `Y` with
+`A` supported over `T'` and `Rf_*K = 0` factors through a bounded coherent complex supported over
+`T'` with direct image zero.
+
+Source statement: "In [Setup 4.9], let $Z \subseteq |X|$ be closed. [...] Let
+$B \in D^b_{\operatorname{coh},|f|^{-1}(Z \cap T)}(Y)$. Suppose that
+$\kappa \in D^b_{\operatorname{coh}}(Y)$ satisfies $\mathbf{R}f_\ast\kappa = 0$. Then every morphism
+$B \to \kappa$ factors through an object of $\mathcal{K}_{Z \cap T}$."  It is the case
+`T' = Z ∩ (|X| ∖ |U|)`.  The isomorphism $\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$ of the
+setup is not needed in this lemma. -/
+theorem lem_cross_factor (hsq : IsElementaryDistinguishedSquare B S hS X.2 U j.hom)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hT' : IsClosed T')
+    (hT'U : T' ⊆ edsComplementPoints B S hS U) {A K : D B S hS Y}
+    (hA : DbCohSupported Y (ptsMap f ⁻¹' T') A) (hK : DbCoh Y K) (hK' : IsZero ((push f).obj K))
+    (φ : A ⟶ K) :
+    ∃ (E : (DbCohSupported Y (ptsMap f ⁻¹' T')).FullSubcategory) (_ : supportedKernel f T' E)
+      (a : A ⟶ E.obj) (b : E.obj ⟶ K), a ≫ b = φ := by
+  sorry
+
+/-- **Lemma 4.12** (`lem:cross`), (2): in the situation of (1), let `Z` be a subset of `|X|` that
+contains `T'`.  Every morphism `w : A ⟶ D` of the Verdier quotient of `D^b_{coh,|f|⁻¹(Z)}(Y)` by the
+kernel of `Rf_*`, with `A` supported over `T'`, is represented by a roof `A ⟵ A' ⟶ D` whose first
+leg is a morphism of `D^b_{coh,|f|⁻¹(T')}(Y)` with cone in the kernel of `Rf_*`.
+
+Source statement: "Let $B \in D^b_{\operatorname{coh},|f|^{-1}(Z \cap T)}(Y)$ and
+$D \in D^b_{\operatorname{coh},|f|^{-1}(Z)}(Y)$. Then every morphism $B \to D$ of $\mathcal{Q}_Z$ is
+represented by a roof $B \xleftarrow{\sigma} B^\prime \xrightarrow{v} D$ with
+$B^\prime \in D^b_{\operatorname{coh},|f|^{-1}(Z \cap T)}(Y)$ and
+$\operatorname{cone}(\sigma) \in \mathcal{K}_{Z \cap T}$." -/
+theorem lem_cross_roof (hsq : IsElementaryDistinguishedSquare B S hS X.2 U j.hom)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hT' : IsClosed T')
+    (hT'U : T' ⊆ edsComplementPoints B S hS U)
+    (h : T' ⊆ Z)
+    (A : (DbCohSupported Y (ptsMap f ⁻¹' T')).FullSubcategory)
+    (D : (DbCohSupported Y (ptsMap f ⁻¹' Z)).FullSubcategory)
+    (w : (toSupportedQuotient f Z).obj ((supportedInclusion (Set.preimage_mono h)).obj A) ⟶
+      (toSupportedQuotient f Z).obj D) :
+    ∃ (A' : (DbCohSupported Y (ptsMap f ⁻¹' T')).FullSubcategory) (σ : A' ⟶ A)
+      (v : (supportedInclusion (Set.preimage_mono h)).obj A' ⟶ D), (supportedKernel f T').trW σ ∧
+        (toSupportedQuotient f Z).map ((supportedInclusion (Set.preimage_mono h)).map σ) ≫ w =
+          (toSupportedQuotient f Z).map v := by
+  sorry
+
+/-- **Lemma 4.12** (`lem:cross`), (3): in the situation of (1), let `Z` be a subset of `|X|` that
+contains `T'`.  The functor from the Verdier quotient of `D^b_{coh,|f|⁻¹(T')}(Y)` by the kernel of
+`Rf_*` to that of `D^b_{coh,|f|⁻¹(Z)}(Y)` induced by the inclusion is fully faithful.
+
+Source statement: "The functor $\mathcal{Q}_{Z \cap T} \to \mathcal{Q}_Z$ induced by the inclusion
+is fully faithful."
+
+The functor is determined up to isomorphism by the compatibility with the quotient functors, by the
+universal property of the Verdier quotient. -/
+theorem lem_cross_ff (hsq : IsElementaryDistinguishedSquare B S hS X.2 U j.hom)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hT' : IsClosed T')
+    (hT'U : T' ⊆ edsComplementPoints B S hS U) (h : T' ⊆ Z) :
+    ∃ (Ψ : SupportedQuotient f T' ⥤ SupportedQuotient f Z) (_ : Ψ.CommShift ℤ),
+      Ψ.IsTriangulated ∧
+      Nonempty (toSupportedQuotient f T' ⋙ Ψ ≅
+        supportedInclusion (Set.preimage_mono h) ⋙ toSupportedQuotient f Z) ∧
+      Ψ.Full ∧ Ψ.Faithful := by
+  sorry
+
+/-- **Lemma 4.12** (`lem:cross`), (4): in the situation of (1), let `Z` be a closed subset of `|X|`
+that contains `T'`, and let `p : Y ×_X V ⟶ V` be the projection.  If the functor `Φ` of `p` for
+`|j|⁻¹(Z)` is fully faithful, then so are the functor `Φ` of `p` for `|j|⁻¹(T')` and `Φ^{T'}_f`.
+
+Source statement: "Suppose that $\Phi^{|j|^{-1}(Z)}_p$ is fully faithful. Then
+$\Phi^{|j|^{-1}(Z \cap T)}_p$ and $\Phi^{Z \cap T}_f$ are fully faithful."
+
+That `V` is Noetherian follows from `hX`; that `p` is proper does as well; the
+hypotheses `hV` and `hp` only name it. -/
+theorem lem_cross_restrict (hsq : IsElementaryDistinguishedSquare B S hS X.2 U j.hom)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hT' : IsClosed T')
+    (hT'U : T' ⊆ edsComplementPoints B S hS U)
+    (hZ : IsClosed Z) (h : T' ⊆ Z) (hV : IsNoetherianSpace (Affine.space V))
+    (hp : IsProperHom (pullback.snd f j))
+    (H : (quotientPush (pullback.snd f j) hV hp
+        (hZ.preimage (continuous_pointsMap B S hS j.hom))).Full ∧
+      (quotientPush (pullback.snd f j) hV hp
+        (hZ.preimage (continuous_pointsMap B S hS j.hom))).Faithful) :
+    ((quotientPush (pullback.snd f j) hV hp
+        (hT'.preimage (continuous_pointsMap B S hS j.hom))).Full ∧
+      (quotientPush (pullback.snd f j) hV hp
+        (hT'.preimage (continuous_pointsMap B S hS j.hom))).Faithful) ∧
+      (quotientPush f hX hf hT').Full ∧ (quotientPush f hX hf hT').Faithful := by
+  sorry
+
+/-- **Lemma 4.12** (`lem:cross`), (5): in the situation of (1), let `Z` be a closed subset of `|X|`
+that contains `T'`, and suppose that `Φ^{T'}_f` is fully faithful.  Let `A` and `D` be bounded
+coherent complexes on `Y` supported over `Z`, one of them supported over `T'`.  Then `Φ^Z_f` is
+bijective on the morphisms from `A` to `D`.
+
+Source statement: "Suppose that $\Phi^{Z \cap T}_f$ is fully faithful. Let
+$B, D \in D^b_{\operatorname{coh},|f|^{-1}(Z)}(Y)$ be such that $B$ or $D$ is supported in
+$|f|^{-1}(Z \cap T)$. Then the map
+$\operatorname{Hom}_{\mathcal{Q}_Z}(B, D) \to \operatorname{Hom}_{D(X)}(\mathbf{R}f_\ast B,
+\mathbf{R}f_\ast D)$ induced by $\Phi^Z_f$ is bijective."  Only the fullness of `Φ^{T'}_f` is
+used. -/
+theorem lem_cross_bij (hsq : IsElementaryDistinguishedSquare B S hS X.2 U j.hom)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hT' : IsClosed T')
+    (hT'U : T' ⊆ edsComplementPoints B S hS U)
+    (hZ : IsClosed Z) (h : T' ⊆ Z)
+    [(quotientPush f hX hf hT').Full]
+    (A D : (DbCohSupported Y (ptsMap f ⁻¹' Z)).FullSubcategory)
+    (hAD : supp Y A.obj ⊆ ptsMap f ⁻¹' T' ∨ supp Y D.obj ⊆ ptsMap f ⁻¹' T') :
+    Function.Bijective ((quotientPush f hX hf hZ).map :
+      ((toSupportedQuotient f Z).obj A ⟶ (toSupportedQuotient f Z).obj D) → _) := by
+  sorry
+
+end SmallerSupport
+
+/-- **Theorem 4.13** (`thm:affine-pointwise`): let `R` be a Noetherian ring, `X = Spec R`,
+`f : Y ⟶ X` a proper morphism from an algebraic space with `𝒪_X ≅ Rf_*𝒪_Y`, and `T` a closed subset
+of `X`.  If the functor `Φ^{𝔭}` of the projection `Y ×_X Spec R_𝔭 ⟶ Spec R_𝔭` is fully faithful for
+every `𝔭 ∈ T`, then `Φ^T_f` is fully faithful.
+
+Source statement: "Let $R$ be a Noetherian ring. Set $X := \operatorname{Spec}(R)$. Suppose
+$f\colon Y \to X$ is a proper morphism from an algebraic space $Y$ satisfying
+$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Pick a closed subset $T \subseteq X$. For a
+prime ideal $\mathfrak{p}$ of $R$, denote also by $\mathfrak{p}$ the closed point of
+$\operatorname{Spec}(R_{\mathfrak{p}})$. Set $p^\prime\colon Y \times_X
+\operatorname{Spec}(R_{\mathfrak{p}}) \to \operatorname{Spec}(R_{\mathfrak{p}})$ to be the
+projection. Assume that $\Phi^{\{\mathfrak{p}\}}_{p^\prime}$ is fully faithful for every
+$\mathfrak{p} \in T$. Then $\Phi^T_f$ is fully faithful."
+
+The scheme `X` is an affine Noetherian scheme `U` of the site; `R_𝔭` is its local ring at `p`.
+
+The premises that the spectrum of the local ring is Noetherian, that the projection is proper and
+that the closed point is closed hold; they only name what the functor depends on. -/
+theorem thm_affine_pointwise {U : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    {f : Y ⟶ Affine.space U} (hX : IsNoetherianSpace (Affine.space U)) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) {T : Set (Pts (Affine.space U))} (hT : IsClosed T)
+    (H : ∀ x : (BigFppfOver.toScheme B S hS).obj U, (pointsEquivScheme B S hS U).symm x ∈ T →
+      ∀ (hx : IsNoetherianSpace (Affine.space (stalkObject U x)))
+        (hp : IsProperHom (pullback.snd f (stalkHom U x)))
+        (hc : IsClosed ({stalkClosedPoint x} : Set (Pts (Affine.space (stalkObject U x))))),
+        (quotientPush (pullback.snd f (stalkHom U x)) hx hp hc).Full ∧
+          (quotientPush (pullback.snd f (stalkHom U x)) hx hp hc).Faithful) :
+    (quotientPush f hX hf hT).Full ∧ (quotientPush f hX hf hT).Faithful := by
+  sorry
+
+/-- **Theorem 4.14** (`thm:ed-gluing`): let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished
+square with `V` affine, `f : Y ⟶ X` a proper morphism of Noetherian algebraic spaces with
+`𝒪_X ≅ Rf_*𝒪_Y`, and `Z` a closed subset of `|X|`.  If the functors `Φ` of the projections
+`Y ×_X U ⟶ U` and `Y ×_X V ⟶ V`, for the preimages of `Z`, are fully faithful, then `Φ^Z_f` is fully
+faithful.
+
+Source statement: "In [Setup 4.9], let $Z \subseteq |X|$ be closed. Denote by
+$p^\prime\colon Y \times_X U \to U$ the projection. Suppose that $\Phi^{Z \cap |U|}_{p^\prime}$ and
+$\Phi^{|j|^{-1}(Z)}_p$ are fully faithful. Then $\Phi^Z_f$ is fully faithful."
+
+For `Y ×_X U ⟶ U` only fullness is used.  That `U` and `V` are Noetherian and that the
+projections are proper follows; the hypotheses `hU`, `hV`, `hp` and `hq` only name it. -/
+theorem thm_ed_gluing {V : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {j : Affine.space V ⟶ X} {U : Subfunctor X.1}
+    {f : Y ⟶ X} (hsq : IsElementaryDistinguishedSquare B S hS X.2 U j.hom)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (h : IsStructureUnitIso f) {Z : Set (Pts X)}
+    (hZ : IsClosed Z) (hU : IsNoetherianSpace (edsOpen B S hS hsq))
+    (hV : IsNoetherianSpace (Affine.space V))
+    (hq : IsProperHom (pullback.snd f (edsOpenHom B S hS hsq)))
+    (hp : IsProperHom (pullback.snd f j))
+    (HU : (quotientPush (pullback.snd f (edsOpenHom B S hS hsq)) hU hq
+        (hZ.preimage (continuous_pointsMap B S hS (edsOpenHom B S hS hsq).hom))).Full)
+    (HV : (quotientPush (pullback.snd f j) hV hp
+        (hZ.preimage (continuous_pointsMap B S hS j.hom))).Full ∧
+      (quotientPush (pullback.snd f j) hV hp
+        (hZ.preimage (continuous_pointsMap B S hS j.hom))).Faithful) :
+    (quotientPush f hX hf hZ).Full ∧ (quotientPush f hX hf hZ).Faithful := by
+  sorry
+
+/-- **Theorem 4.15** (`thm:spaces-induction`): let `f : Y ⟶ X` be a proper morphism of Noetherian
+algebraic spaces with `𝒪_X ≅ Rf_*𝒪_Y` and `Z` a closed subset of `|X|`.  Suppose that for every
+étale morphism `a : W ⟶ X` from an affine scheme the functor `Φ` of the projection `Y ×_X W ⟶ W` for
+`|a|⁻¹(Z)` is fully faithful.  Then `Φ^Z_f` is fully faithful with dense image, and it is an
+equivalence if the fibre of `f` over every point of `Z` has index `1`.
+
+Source statement: "In [Setup 4.1], let $Z \subseteq |X|$ be closed. For an affine scheme $W$ with an
+\'{e}tale morphism $a\colon W \to X$, denote by $p\colon Y \times_X W \to W$ the projection. Assume
+that $\Phi^{|a|^{-1}(Z)}_p$ is fully faithful for every such $W$ and $a$. Then $\Phi^Z_f$ is fully
+faithful with dense image. Moreover, if $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every
+$x \in Z$, then $\Phi^Z_f$ is an equivalence."
+
+The premises that `W` is Noetherian and that the projection is proper hold; they only name what the
+functor depends on. -/
+theorem thm_spaces_induction {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) {Z : Set (Pts X)} (hZ : IsClosed Z)
+    (H : ∀ (W : BigFppfOver B S hS) (a : Affine.space W ⟶ X),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W) → IsEtale B S hS a.hom →
+      ∀ (hW : IsNoetherianSpace (Affine.space W)) (hp : IsProperHom (pullback.snd f a)),
+        (quotientPush (pullback.snd f a) hW hp
+          (hZ.preimage (continuous_pointsMap B S hS a.hom))).Full ∧
+        (quotientPush (pullback.snd f a) hW hp
+          (hZ.preimage (continuous_pointsMap B S hS a.hom))).Faithful) :
+    ((quotientPush f hX hf hZ).Full ∧ (quotientPush f hX hf hZ).Faithful ∧
+      (quotientPush f hX hf hZ).HasRetractDenseImage) ∧
+      ((∀ x ∈ Z, HasFibreIndexOne f x) → (quotientPush f hX hf hZ).IsEquivalence) := by
+  sorry
+
+/-- **Theorem 4.16 (1)** (`thm:pointwise-etale`): let `f : Y ⟶ X` be a proper morphism of Noetherian
+algebraic spaces with `𝒪_X ≅ Rf_*𝒪_Y` and `T` a closed subset of `|X|`.  Suppose that for every
+étale morphism `a : W ⟶ X` from an affine scheme and every point `w` of `W` over `T` such that
+`𝒪_{W,w}` is not regular, the functor `Φ^{w}` of the projection `Y ×_X Spec 𝒪_{W,w} ⟶ Spec 𝒪_{W,w}`
+is fully faithful.  Then `Φ^T_f` is fully faithful with dense image, and it is an equivalence if the
+fibre of `f` over every point of `T` has index `1`.
+
+Source statement: "In [Setup 4.1], let $T \subseteq |X|$ be closed. Below, a point of a scheme also
+denotes the closed point of the spectrum of its local ring. Assume that one of the following
+conditions holds: (1) For every affine scheme $W$, every \'{e}tale morphism $a\colon W \to X$, and
+every point $w \in W$ with $|a|(w) \in T$ such that $\mathcal{O}_{W,w}$ is not regular,
+$\Phi^{\{w\}}_p$ is fully faithful. Here $p\colon Y \times_X \operatorname{Spec}(\mathcal{O}_{W,w})
+\to \operatorname{Spec}(\mathcal{O}_{W,w})$ is the projection. [...] Then $\Phi^T_f$ is fully
+faithful with dense image. Moreover, if $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every
+$x \in T$, then $\Phi^T_f$ is an equivalence."
+
+The premises that the spectrum of the local ring is Noetherian, that the projection is proper and
+that the closed point is closed hold; they only name what the functor depends on. -/
+theorem thm_pointwise_etale {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) {Z : Set (Pts X)} (hZ : IsClosed Z)
+    (H : ∀ (W : BigFppfOver B S hS) (a : Affine.space W ⟶ X),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W) → IsEtale B S hS a.hom →
+      ∀ w : (BigFppfOver.toScheme B S hS).obj W,
+        ptsMap a ((pointsEquivScheme B S hS W).symm w) ∈ Z →
+        ¬ IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w) →
+      ∀ (hw : IsNoetherianSpace (Affine.space (stalkObject W w)))
+        (hp : IsProperHom (pullback.snd f (stalkHom W w ≫ a)))
+        (hc : IsClosed ({stalkClosedPoint w} : Set (Pts (Affine.space (stalkObject W w))))),
+        (quotientPush (pullback.snd f (stalkHom W w ≫ a)) hw hp hc).Full ∧
+          (quotientPush (pullback.snd f (stalkHom W w ≫ a)) hw hp hc).Faithful) :
+    ((quotientPush f hX hf hZ).Full ∧ (quotientPush f hX hf hZ).Faithful ∧
+      (quotientPush f hX hf hZ).HasRetractDenseImage) ∧
+      ((∀ x ∈ Z, HasFibreIndexOne f x) → (quotientPush f hX hf hZ).IsEquivalence) := by
+  sorry
+
+/-- **Theorem 4.16 (2)** (`thm:pointwise-zariski`): let `X` be a Noetherian scheme, `f : Y ⟶ X` a
+proper morphism from an algebraic space with `𝒪_X ≅ Rf_*𝒪_Y` and `T` a closed subset of `X`.
+Suppose that for every `x ∈ T` such that `𝒪_{X,x}` is not regular, the functor `Φ^{x}` of the
+projection `Y ×_X Spec 𝒪_{X,x} ⟶ Spec 𝒪_{X,x}` is fully faithful.  Then `Φ^T_f` is fully faithful
+with dense image, and it is an equivalence if the fibre of `f` over every point of `T` has index
+`1`.
+
+Source statement: "In [Setup 4.1], let $T \subseteq |X|$ be closed. Below, a point of a scheme also
+denotes the closed point of the spectrum of its local ring. Assume that one of the following
+conditions holds: [...] (2) The algebraic space $X$ is a scheme. Moreover, for every $x \in T$ such
+that $\mathcal{O}_{X,x}$ is not regular, $\Phi^{\{x\}}_p$ is fully faithful. Here
+$p\colon Y \times_X \operatorname{Spec}(\mathcal{O}_{X,x}) \to
+\operatorname{Spec}(\mathcal{O}_{X,x})$ is the projection. Then $\Phi^T_f$ is fully faithful with
+dense image. Moreover, if $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every $x \in T$,
+then $\Phi^T_f$ is an equivalence."
+
+The scheme `X` is an object `U` of the site.
+
+The premises that the spectrum of the local ring is Noetherian, that the projection is proper and
+that the closed point is closed hold; they only name what the functor depends on. -/
+theorem thm_pointwise_zariski {U : BigFppfOver B S hS}
+    {f : Y ⟶ Affine.space U} (hX : IsNoetherianSpace (Affine.space U)) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) {T : Set (Pts (Affine.space U))} (hT : IsClosed T)
+    (H : ∀ x : (BigFppfOver.toScheme B S hS).obj U, (pointsEquivScheme B S hS U).symm x ∈ T →
+      ¬ IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk x) →
+      ∀ (hx : IsNoetherianSpace (Affine.space (stalkObject U x)))
+        (hp : IsProperHom (pullback.snd f (stalkHom U x)))
+        (hc : IsClosed ({stalkClosedPoint x} : Set (Pts (Affine.space (stalkObject U x))))),
+        (quotientPush (pullback.snd f (stalkHom U x)) hx hp hc).Full ∧
+          (quotientPush (pullback.snd f (stalkHom U x)) hx hp hc).Faithful) :
+    ((quotientPush f hX hf hT).Full ∧ (quotientPush f hX hf hT).Faithful ∧
+      (quotientPush f hX hf hT).HasRetractDenseImage) ∧
+      ((∀ x ∈ T, HasFibreIndexOne f x) → (quotientPush f hX hf hT).IsEquivalence) := by
+  sorry
+
+end Pointwise
+
 end
+
+/-! ### Section 5: completion and henselizations -/
+
+section Completion
+
+open IsLocalRing FourierMukai.CategoricalPreliminaries
+
+variable {Y' : AlgebraicSpaces B S hS} {R R' : Type u} [CommRing R] [CommRing R'] [Algebra R R']
+  {T T' : BigFppfOver B S hS} {e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R)}
+  {e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')} {c : T' ⟶ T}
+  {f : Y ⟶ Space.yonedaSpace B S hS T} {x : Pts (Space.yonedaSpace B S hS T)}
+  {x' : Pts (Space.yonedaSpace B S hS T')}
+
+/-- **Lemma 5.1** (`lem:completion-unit-tensor`), the first assertion; `η_{𝒪_Y}` is
+`structureUnit g` and `η_E` is the unit of the adjunction of `Lg^*` and `Rg_*`.
+
+Source statement: "Let $g\colon Y^\prime \to Y$ be a quasi-compact quasi-separated morphism of
+Noetherian algebraic spaces. Pick $E \in D_{\operatorname{qc}}(Y)$. Then there exists an isomorphism
+$\sigma_E\colon \mathbf{R}g_\ast\mathcal{O}_{Y^\prime} \otimes^{\mathbf{L}} E \to
+\mathbf{R}g_\ast\mathbf{L}g^\ast E$ such that the unit $\eta_E$ is the composite of
+$E \cong \mathcal{O}_Y \otimes^{\mathbf{L}} E$, $\eta_{\mathcal{O}_Y} \otimes^{\mathbf{L}}
+\operatorname{id}_E$, and $\sigma_E$." -/
+theorem lem_completion_unit_tensor (g : Y' ⟶ Y) (hqc : IsQuasiCompact B S hS g.hom)
+    (hqs : IsQuasiSeparated B S hS g.hom) {E : D B S hS Y} (hE : Dqc Y E) :
+    ∃ σ : tensorObj ((push g).obj (structureObj Y')) E ≅ (push g).obj ((pull g).obj E),
+      (pullPushAdj g).unit.app E = (tensorLeftUnitor Y).inv.app E ≫
+        ((tensor Y).map (structureUnit g)).app E ≫ σ.hom := by
+  sorry
+
+/-- **Lemma 5.1** (`lem:completion-unit-tensor`), the second assertion.
+
+Source statement: "In particular, if $K$ is a cone of $\eta_{\mathcal{O}_Y}$, then
+$K \otimes^{\mathbf{L}} E$ is a cone of $\eta_E$." -/
+theorem lem_completion_unit_tensor_cones (g : Y' ⟶ Y) (hqc : IsQuasiCompact B S hS g.hom)
+    (hqs : IsQuasiSeparated B S hS g.hom) {K : D B S hS Y}
+    {k : (push g).obj (structureObj Y') ⟶ K} {d : K ⟶ (structureObj Y)⟦(1 : ℤ)⟧}
+    (hK : Triangle.mk (structureUnit g) k d ∈ distTriang _) {E : D B S hS Y} (hE : Dqc Y E) :
+    ∃ (b : (push g).obj ((pull g).obj E) ⟶ tensorObj K E) (c : tensorObj K E ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk ((pullPushAdj g).unit.app E) b c ∈ distTriang _ := by
+  sorry
+
+/-- **Lemma 5.1** (`lem:completion-unit-tensor`), the last assertion.
+
+Source statement: "Moreover, if $\eta_{\mathcal{O}_Y}$ has a left inverse, then so does
+$\eta_E$." -/
+theorem lem_completion_unit_tensor_left_inverses (g : Y' ⟶ Y) (hqc : IsQuasiCompact B S hS g.hom)
+    (hqs : IsQuasiSeparated B S hS g.hom) (h : IsSplitMono (structureUnit g)) {E : D B S hS Y}
+    (hE : Dqc Y E) : IsSplitMono ((pullPushAdj g).unit.app E) := by
+  sorry
+
+/-- **Lemma 5.2** (`lem:completion-flat-local`), (1), the first assertion.  The spectra of `R` and
+`R'` are the objects `T` and `T'` of the site, by `e` and `e'`, and `x` and `x'` are their closed
+points.
+
+Source statement: "Let $(A,\mathfrak{m}) \to (A^\prime,\mathfrak{m}^\prime)$ be a flat homomorphism
+of Noetherian local rings. Suppose that $\mathfrak{m}A^\prime = \mathfrak{m}^\prime$. Denote by
+$c\colon \operatorname{Spec}(A^\prime) \to \operatorname{Spec}(A)$ the corresponding morphism.
+Consider a proper morphism $f\colon Y \to \operatorname{Spec}(A)$ of Noetherian algebraic spaces.
+Set $p$ [...] and $q$ [...] to be the projections. Define respectively $W \subseteq |Y|$ and
+$W^\prime \subseteq |Y \times_{\operatorname{Spec}(A)} \operatorname{Spec}(A^\prime)|$ to be the
+sets of points lying over the closed points of $\operatorname{Spec}(A)$ and of
+$\operatorname{Spec}(A^\prime)$. Then [...] The morphism $p$ is a proper morphism of Noetherian
+algebraic spaces and $W^\prime = |q|^{-1}(W)$." -/
+theorem lem_completion_flat_local_proper [IsLocalRing R] [IsLocalRing R'] [IsNoetherianRing R']
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
+    (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R') (hf : IsProperHom f)
+    (hx : IsClosedPt x) (hx' : IsClosedPt x') :
+    IsProperHom (pullback.snd f (representedSpaceMap B S hS c)) ∧
+      IsNoetherianSpace (pullback f (representedSpaceMap B S hS c)) ∧
+      ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'} =
+        ptsMap (pullback.fst f (representedSpaceMap B S hS c)) ⁻¹' (ptsMap f ⁻¹' {x}) := by
+  sorry
+
+/-- **Lemma 5.2** (`lem:completion-flat-local`), (1), the second assertion.
+
+Source statement: "If $f$ satisfies $\mathcal{O}_{\operatorname{Spec}(A)} \cong
+\mathbf{R}f_\ast\mathcal{O}_Y$, then $p$ satisfies the same condition." -/
+theorem lem_completion_flat_local_proper_unit [Module.Flat R R'] (h : IsStructureUnitIso f)
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R'))) (hf : IsProperHom f) :
+    IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) := by
+  sorry
+
+/-- **Lemma 5.2** (`lem:completion-flat-local`), (2), the first assertion.
+
+Source statement: "The functor $\mathbf{L}q^\ast$ maps $D^b_{\operatorname{coh},W}(Y)$ into
+$D^b_{\operatorname{coh},W^\prime}(Y \times_{\operatorname{Spec}(A)}
+\operatorname{Spec}(A^\prime))$." -/
+theorem lem_completion_flat_local_pullback_supports [IsLocalRing R] [IsLocalRing R']
+    [IsNoetherianRing R] [IsNoetherianRing R'] [Module.Flat R R']
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
+    (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R') (hf : IsProperHom f)
+    (hx : IsClosedPt x) (hx' : IsClosedPt x') :
+    DbCohSupported Y (ptsMap f ⁻¹' {x}) ≤
+      (DbCohSupported (pullback f (representedSpaceMap B S hS c))
+        (ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'})).inverseImage
+          (pull (pullback.fst f (representedSpaceMap B S hS c))) := by
+  sorry
+
+/-- **Lemma 5.2** (`lem:completion-flat-local`), (2), the second assertion: the isomorphism is
+that of the base change morphisms.
+
+Source statement: "Moreover, there exists an isomorphism $\mathbf{L}c^\ast\mathbf{R}f_\ast E \cong
+\mathbf{R}p_\ast\mathbf{L}q^\ast E$, natural in $E \in D_{\operatorname{qc}}(Y)$." -/
+theorem lem_completion_flat_local_pullback [Module.Flat R R']
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R'))) (hf : IsProperHom f) :
+    ∃ φ : (Dqc Y).ι ⋙ push f ⋙ pull (representedSpaceMap B S hS c) ≅
+        (Dqc Y).ι ⋙ pull (pullback.fst f (representedSpaceMap B S hS c)) ⋙
+          push (pullback.snd f (representedSpaceMap B S hS c)),
+      ∀ E, φ.hom.app E = smallEtaleDerivedModuleBaseChangeMap B S hS f
+        (representedSpaceMap B S hS c) _ _ pullback.condition E.obj := by
+  sorry
+
+/-- **Lemma 5.2** (`lem:completion-flat-local`), (2), the last assertion.
+
+Source statement: "In particular, $\mathbf{L}q^\ast$ maps objects and morphisms of
+$D_{\operatorname{qc}}(Y)$ killed by $\mathbf{R}f_\ast$ to objects and morphisms killed by
+$\mathbf{R}p_\ast$." -/
+theorem lem_completion_flat_local_pullback_kernel [Module.Flat R R']
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R'))) (hf : IsProperHom f) :
+    (∀ E : D B S hS Y, Dqc Y E → IsZero ((push f).obj E) →
+      IsZero ((push (pullback.snd f (representedSpaceMap B S hS c))).obj
+        ((pull (pullback.fst f (representedSpaceMap B S hS c))).obj E))) ∧
+    ∀ (E F : D B S hS Y) (α : E ⟶ F), Dqc Y E → Dqc Y F → (push f).map α = 0 →
+      (push (pullback.snd f (representedSpaceMap B S hS c))).map
+        ((pull (pullback.fst f (representedSpaceMap B S hS c))).map α) = 0 := by
+  sorry
+
+/-- **Lemma 5.2** (`lem:completion-flat-local`), (3), for every `C` in `D_qc(Y)`.
+
+Source statement: "Pick $C \in D^b_{\operatorname{coh}}(Y)$. Suppose that $\mathbf{L}q^\ast C$ is
+supported in $W^\prime$ and that $\mathbf{R}p_\ast\mathbf{L}q^\ast C = 0$. Then $C$ is supported in
+$W$ and $\mathbf{R}f_\ast C = 0$." -/
+theorem lem_completion_flat_local_descent [IsLocalRing R] [IsLocalRing R'] [IsNoetherianRing R']
+    [Module.Flat R R']
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R R')))
+    (hR : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R') (hf : IsProperHom f)
+    (hx : IsClosedPt x) (hx' : IsClosedPt x') {C : D B S hS Y} (hC : Dqc Y C)
+    (hs : supp _ ((pull (pullback.fst f (representedSpaceMap B S hS c))).obj C) ⊆
+      ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'})
+    (h : IsZero ((push (pullback.snd f (representedSpaceMap B S hS c))).obj
+      ((pull (pullback.fst f (representedSpaceMap B S hS c))).obj C))) :
+    supp Y C ⊆ ptsMap f ⁻¹' {x} ∧ IsZero ((push f).obj C) := by
+  sorry
+
+/-- **Reminder 5.3** (`remind:completion-completion`): the completion is a Noetherian local ring,
+flat over the ring, with maximal ideal generated by that of the ring and the same residue field.
+
+Source statement: "Let $(R,\mathfrak{m},k)$ be a Noetherian local ring. Denote by $\widehat{R}$ its
+$\mathfrak{m}$-adic completion. [...] $\widehat{R}$ is a Noetherian ring, $R \to \widehat{R}$ is
+flat, and $\widehat{R}/\mathfrak{m}\widehat{R} = k$. [...] Hence, $\widehat{R}$ is local with
+maximal ideal $\mathfrak{m}\widehat{R}$." -/
+theorem remind_completion_completion (R : Type u) [CommRing R] [IsLocalRing R]
+    [IsNoetherianRing R] :
+    IsNoetherianRing (AdicCompletion (maximalIdeal R) R) ∧
+      Module.Flat R (AdicCompletion (maximalIdeal R) R) ∧
+      (maximalIdeal R).map (algebraMap R (AdicCompletion (maximalIdeal R) R)) =
+        maximalIdeal (AdicCompletion (maximalIdeal R) R) ∧
+      Function.Bijective (ResidueField.map (algebraMap R (AdicCompletion (maximalIdeal R) R))) := by
+  sorry
+
+/-- **Proposition 5.4** (`prop:completion`), (1).
+
+Source statement: "Let $(R,\mathfrak{m},k)$ be a Noetherian local ring. Denote by $x$ and
+$\widehat{x}$ the closed points of $\operatorname{Spec}(R)$ and $\operatorname{Spec}(\widehat{R})$.
+Set $c\colon \operatorname{Spec}(\widehat{R}) \to \operatorname{Spec}(R)$ to be the canonical
+morphism. Consider a proper morphism $f\colon Y \to \operatorname{Spec}(R)$ of Noetherian algebraic
+spaces. Denote by $p$ [...] and $q$ [...] the projections. Define respectively $W \subseteq |Y|$ and
+$\widehat{W}$ [...] to be the sets of points lying over $x$ and over $\widehat{x}$. Then [...] The
+functors $\mathbf{L}q^\ast$ and $\mathbf{L}c^\ast$ restrict to equivalences
+$D^b_{\operatorname{coh},W}(Y) \to D^b_{\operatorname{coh},\widehat{W}}(Y
+\times_{\operatorname{Spec}(R)} \operatorname{Spec}(\widehat{R}))$, $D^b_{\operatorname{coh},\{x\}}
+(\operatorname{Spec}(R)) \to D^b_{\operatorname{coh},\{\widehat{x}\}}
+(\operatorname{Spec}(\widehat{R}))$.
+Moreover, $\mathbf{L}c^\ast \circ \mathbf{R}f_\ast \cong \mathbf{R}p_\ast \circ
+\mathbf{L}q^\ast$ on $D^b_{\operatorname{coh},W}(Y)$." -/
+theorem prop_completion_equivalence [IsLocalRing R] [IsNoetherianRing R]
+    {eR : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of (AdicCompletion (maximalIdeal R) R))}
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      eR.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (AdicCompletion (maximalIdeal R) R))))
+    (hf : IsProperHom f) (hx : IsClosedPt x) (hx' : IsClosedPt x') :
+    IsEquivalenceOn (DbCohSupported Y (ptsMap f ⁻¹' {x}))
+        (DbCohSupported (pullback f (representedSpaceMap B S hS c))
+          (ptsMap (pullback.snd f (representedSpaceMap B S hS c)) ⁻¹' {x'}))
+        (pull (pullback.fst f (representedSpaceMap B S hS c))) ∧
+      IsEquivalenceOn (DbCohSupported (Space.yonedaSpace B S hS T) {x})
+        (DbCohSupported (Space.yonedaSpace B S hS T') {x'})
+        (pull (representedSpaceMap B S hS c)) ∧
+      Nonempty ((DbCohSupported Y (ptsMap f ⁻¹' {x})).ι ⋙ push f ⋙
+          pull (representedSpaceMap B S hS c) ≅
+        (DbCohSupported Y (ptsMap f ⁻¹' {x})).ι ⋙
+          pull (pullback.fst f (representedSpaceMap B S hS c)) ⋙
+            push (pullback.snd f (representedSpaceMap B S hS c))) := by
+  sorry
+
+/-- **Proposition 5.4** (`prop:completion`), (2).  That `Spec R` and `Spec R̂` are Noetherian and
+`p` is proper is Lemma 5.2 (1).
+
+Source statement: "Suppose that $f$ satisfies $\mathcal{O}_{\operatorname{Spec}(R)} \cong
+\mathbf{R}f_\ast\mathcal{O}_Y$. Then so does $p$. Moreover, $\Phi^{\{x\}}_f$ is fully faithful if,
+and only if, $\Phi^{\{\widehat{x}\}}_p$ is fully faithful." -/
+theorem prop_completion_ff [IsLocalRing R] [IsNoetherianRing R]
+    {eR : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of (AdicCompletion (maximalIdeal R) R))}
+    (h : IsStructureUnitIso f)
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      eR.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R (AdicCompletion (maximalIdeal R) R))))
+    (hf : IsProperHom f) (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
+    (hx : IsClosedPt x) (hx' : IsClosedPt x') :
+    IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
+      ((quotientPush f hT hf hx).Full ∧ (quotientPush f hT hf hx).Faithful ↔
+        (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) := by
+  sorry
+
+/-- **Lemma 5.5** (`lem:completion-henselian`).  The space `Y` is Noetherian because it is proper
+over the spectrum.
+
+Source statement: "Let $(S,\mathfrak{n},k)$ be a henselian Noetherian local ring with closed point
+$s$ and $S^{\textrm{sh}}$ be a strict Henselization of $S$ with closed point $s^{\textrm{sh}}$.
+Suppose $f\colon Y \to \operatorname{Spec}(S)$ is a proper morphism of Noetherian algebraic spaces
+satisfying $\mathcal{O}_{\operatorname{Spec}(S)} \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Denote by $p$
+[...] the projection. If $\Phi^{\{s^{\textrm{sh}}\}}_p$ is fully faithful, then $\Phi^{\{s\}}_f$ is
+fully faithful." -/
+theorem lem_completion_henselian {A H : Type u} [CommRing A] [HenselianLocalRing A]
+    [IsNoetherianRing A] [CommRing H] [IsLocalRing H] [Algebra A H]
+    (K : Type u) [Field K] [Algebra (ResidueField A) K] [IsSepClosure (ResidueField A) K]
+    [IsHenselization A K H] {e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of A)}
+    {e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of H)}
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      e'.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap A H)))
+    (hf : IsProperHom f) (h : IsStructureUnitIso f)
+    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
+    (hx : IsClosedPt x) (hx' : IsClosedPt x')
+    (hΦ : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :
+    (quotientPush f hT hf hx).Full ∧ (quotientPush f hT hf hx).Faithful := by
+  sorry
+
+/-- **Theorem 5.6 (1)** (`thm:residue-proper`).  The ring `A` is a strict henselization of the
+completion of `R`, and `T'` is the spectrum of its completion.
+
+Source statement: "Let $(R,\mathfrak{m},k)$ be a Noetherian local ring with closed point $x$.
+Suppose $f\colon Y \to \operatorname{Spec}(R)$ is a proper morphism of Noetherian algebraic spaces
+satisfying $\mathcal{O}_{\operatorname{Spec}(R)} \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Define $k^s$
+to be a separable closure of $k$. Denote by $R^{\prime\prime} :=
+\widehat{(\widehat{R})^{\textrm{sh}}}$ the completion of the strict Henselization of $\widehat{R}$
+with respect to $k \subseteq k^s$. Set $x^{\prime\prime}$ to be its closed point and $p\colon Y
+\times_{\operatorname{Spec}(R)} \operatorname{Spec}(R^{\prime\prime}) \to
+\operatorname{Spec}(R^{\prime\prime})$ to be the projection. Then the following hold: (1) The
+morphism $p$ is a proper morphism of Noetherian algebraic spaces satisfying the condition of
+[Definition 2.7]. If $Y$ is regular, then so is $Y \times_{\operatorname{Spec}(R)}
+\operatorname{Spec}(R^{\prime\prime})$." -/
+theorem thm_residue_proper [IsLocalRing R] [IsNoetherianRing R] {A : Type u} [CommRing A]
+    [IsLocalRing A] [Algebra (AdicCompletion (maximalIdeal R) R) A]
+    (K : Type u) [Field K] [Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsSepClosure (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsHenselization (AdicCompletion (maximalIdeal R) R) K A]
+    {eA : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of (AdicCompletion (maximalIdeal A) A))}
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      eA.hom ≫ Spec.map (CommRingCat.ofHom
+        ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
+          ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
+            (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
+    (hf : IsProperHom f) (h : IsStructureUnitIso f) :
+    IsNoetherianSpace (Space.yonedaSpace B S hS T') ∧
+      IsNoetherianSpace (pullback f (representedSpaceMap B S hS c)) ∧
+      IsProperHom (pullback.snd f (representedSpaceMap B S hS c)) ∧
+      IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
+      (IsRegularSpace Y → IsRegularSpace (pullback f (representedSpaceMap B S hS c))) := by
+  sorry
+
+/-- **Theorem 5.6 (2)** (`thm:residue-ff`).
+
+Source statement: [in the setting quoted at (1)] "If $\Phi^{\{x^{\prime\prime}\}}_p$ is fully
+faithful, then so is $\Phi^{\{x\}}_f$." -/
+theorem thm_residue_ff [IsLocalRing R] [IsNoetherianRing R] {A : Type u} [CommRing A]
+    [IsLocalRing A] [Algebra (AdicCompletion (maximalIdeal R) R) A]
+    (K : Type u) [Field K] [Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsSepClosure (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsHenselization (AdicCompletion (maximalIdeal R) R) K A]
+    {eA : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of (AdicCompletion (maximalIdeal A) A))}
+    (hc : (BigFppfOver.toScheme B S hS).map c ≫ e.hom =
+      eA.hom ≫ Spec.map (CommRingCat.ofHom
+        ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
+          ((algebraMap (AdicCompletion (maximalIdeal R) R) A).comp
+            (algebraMap R (AdicCompletion (maximalIdeal R) R))))))
+    (hf : IsProperHom f) (h : IsStructureUnitIso f)
+    (hT : IsNoetherianSpace (Space.yonedaSpace B S hS T))
+    (hT' : IsNoetherianSpace (Space.yonedaSpace B S hS T'))
+    (hp : IsProperHom (pullback.snd f (representedSpaceMap B S hS c)))
+    (hx : IsClosedPt x) (hx' : IsClosedPt x')
+    (hΦ : (quotientPush _ hT' hp hx').Full ∧ (quotientPush _ hT' hp hx').Faithful) :
+    (quotientPush f hT hf hx).Full ∧ (quotientPush f hT hf hx).Faithful := by
+  sorry
+
+/-- **Remark 5.8** (`rem:ff-supported-isomorphism`), property (FF).
+
+Source statement: "Let $A$ be a Noetherian local ring. Properties $(\textrm{FF})$ and
+$(\textrm{EQ})$ depend only on the isomorphism class of $A$." -/
+theorem rem_ff_supported_isomorphism_ff {A A' : Type u} [CommRing A] [CommRing A']
+    (E : A ≃+* A') (h : HasFullyFaithfulDirectImages B S hS A) :
+    HasFullyFaithfulDirectImages B S hS A' := by
+  sorry
+
+/-- **Remark 5.8** (`rem:ff-supported-isomorphism`), property (EQ).
+
+Source statement: "Let $A$ be a Noetherian local ring. Properties $(\textrm{FF})$ and
+$(\textrm{EQ})$ depend only on the isomorphism class of $A$." -/
+theorem rem_ff_supported_isomorphism_eq {A A' : Type u} [CommRing A] [CommRing A']
+    (E : A ≃+* A') (h : HasEquivalenceDirectImages B S hS A) :
+    HasEquivalenceDirectImages B S hS A' := by
+  sorry
+
+/-- **Proposition 5.9 (1)** (`prop:local-reduction-regular`).
+
+Source statement: "Let $A$ be a Noetherian local ring. Then [...] if $A$ is regular, then $A$ has
+property $(\textrm{EQ})$." -/
+theorem prop_local_reduction_regular (A : Type u) [CommRing A] [IsRegularLocalRing A] :
+    HasEquivalenceDirectImages B S hS A := by
+  sorry
+
+/-- **Proposition 5.9 (2)** (`prop:local-reduction-complete`).
+
+Source statement: "Let $A$ be a Noetherian local ring. Then [...] if
+$\widehat{(\widehat{A})^{\textrm{sh}}}$ has property $(\textrm{FF})$, then so does $A$." -/
+theorem prop_local_reduction_complete [IsLocalRing R] [IsNoetherianRing R] {A : Type u} [CommRing A]
+    [IsLocalRing A] [Algebra (AdicCompletion (maximalIdeal R) R) A]
+    (K : Type u) [Field K] [Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsSepClosure (ResidueField (AdicCompletion (maximalIdeal R) R)) K]
+    [IsHenselization (AdicCompletion (maximalIdeal R) R) K A]
+    (h : HasFullyFaithfulDirectImages B S hS (AdicCompletion (maximalIdeal A) A)) :
+    HasFullyFaithfulDirectImages B S hS R := by
+  sorry
+
+end Completion
+
+section CompleteLocalRings
+
+open IsLocalRing
+
+attribute [local instance] pointTopology
+
+variable {f : Y ⟶ X} {Z : Set (Pts X)}
+
+/-- **Theorem 5.10** (`thm:global-from-complete`); the closed subset `T` of the source is `Z`.
+
+Source statement: "Let $X$ be a Noetherian algebraic space and $T \subseteq |X|$ be a closed subset.
+Consider a proper morphism $f\colon Y \to X$ such that $Y$ is a regular Noetherian algebraic space
+and $f$ satisfies $\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Suppose that, for every
+$x \in T$ at which $X$ is not regular, there exist a scheme $U$, an étale morphism
+$b\colon U \to X$, and a point $u \in U$ with $|b|(u) = x$ such that the ring
+$\widehat{(\widehat{\mathcal{O}_{U,u}})^{\textrm{sh}}}$ has property $(\textrm{FF})$. Then
+$\Phi^T_f$ is fully faithful with dense image. Moreover, if
+$d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every point $x \in T$, then $\Phi^T_f$ is an
+equivalence."
+
+The space `Y` is Noetherian because `f` is proper, and the property is asked for one strict
+henselization, which is weaker than asking for all. -/
+theorem thm_global_from_complete (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (hY : IsRegularSpace Y) (h : IsStructureUnitIso f) (hZ : IsClosed Z)
+    (H : ∀ z ∈ Z, ¬ IsRegularAt B S hS X.1 z →
+      ∃ (U : BigFppfOver B S hS) (b : Space.yonedaSpace B S hS U ⟶ X)
+        (_ : Space.IsEtale B S hS b.hom) (u : (BigFppfOver.toScheme B S hS).obj U),
+        ptsMap b ((pointsEquivScheme B S hS U).symm u) = z ∧
+          HasFullyFaithfulDirectImagesAfterCompletion B S hS
+            (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)) :
+    ((quotientPush f hX hf hZ).Full ∧ (quotientPush f hX hf hZ).Faithful ∧
+      (quotientPush f hX hf hZ).HasRetractDenseImage) ∧
+      ((∀ z ∈ Z, HasFibreIndexOne f z) → (quotientPush f hX hf hZ).IsEquivalence) := by
+  sorry
+
+/-! ### Section 11: algebraic spaces -/
+
+/-- **Reminder 11.1** (`remind:spaces-local`), regularity.  The assertions before it are those of
+Lemma 2.18 (5), stated above.
+
+Source statement: "Let $X$ be a Noetherian algebraic space. Pick $x \in |X|$ and a geometric point
+$\overline{x}$ of $X$ lying over $x$. [...] Hence, $X$ is regular at $x$ if, and only if,
+$\widehat{\mathcal{O}_{X,\overline{x}}}$ is." -/
+theorem remind_spaces_local_regularity (hX : IsNoetherianSpace X)
+    (x : GeometricPoint B S hS X.1) :
+    IsRegularAt B S hS X.1 x.image ↔ IsRegularLocalRing (AdicCompletion
+      (maximalIdeal (Space.etaleLocalRing B S hS X.1 x)) (Space.etaleLocalRing B S hS X.1 x)) := by
+  sorry
+
+/-- **Lemma 11.4** (`lem:index-eq`); the spectrum of `A` is the object `T` of the site, and `s` is
+its closed point.
+
+Source statement: "Let $(A,\mathfrak{m},k)$ be a Noetherian local ring such that $\widehat{A}$ has
+property $(\textrm{EQ})$. Consider a proper morphism $g\colon Y \to \operatorname{Spec}(A)$ such
+that $Y$ is a regular Noetherian algebraic space and $g$ satisfies
+$\mathcal{O}_{\operatorname{Spec}(A)} \cong \mathbf{R}g_\ast\mathcal{O}_Y$. Then
+$d(Y \times_{\operatorname{Spec}(A)} \operatorname{Spec}(k)) = 1$." -/
+theorem lem_index_eq {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A]
+    {T : BigFppfOver B S hS} {g : Y ⟶ Space.yonedaSpace B S hS T}
+    {s : Pts (Space.yonedaSpace B S hS T)}
+    (H : HasEquivalenceDirectImages B S hS (AdicCompletion (maximalIdeal A) A))
+    (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of A)) (hg : IsProperHom g)
+    (hY : IsRegularSpace Y) (h : IsStructureUnitIso g) (hs : IsClosedPt s) :
+    HasFibreIndexOne g s := by
+  sorry
+
+/-- **Theorem 11.8** (`thm:spaces-main`).  The hypothesis is that, for every point `z` of `Z` at
+which `X` is not regular, the completed étale local ring at some geometric point `x` over `z` has
+property (FF); that the choice of `x` does not matter is the next statement.  The space `Y` is
+Noetherian because `f` is proper.
+
+Source statement: "Let $X$ be a Noetherian algebraic space. Consider a proper morphism
+$f\colon Y \to X$ with $Y$ a regular Noetherian algebraic space and
+$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Suppose that $Z \subseteq |X|$ is a closed
+subset. Assume further that, for every point $x \in Z$ at which $X$ is not regular,
+$\widehat{\mathcal{O}_{X,\overline{x}}}$ has property $(\textrm{FF})$ for some, equivalently every,
+geometric point $\overline{x}$ lying over $x$. Then $\Phi^Z_f$ is fully faithful with dense image.
+Moreover, if $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every $x \in Z$ (e.g. if every
+$x \in Z$ satisfies one of the conditions of [Proposition A.11]), then $\Phi^Z_f$ is an
+equivalence." -/
+theorem thm_spaces_main (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hY : IsRegularSpace Y)
+    (h : IsStructureUnitIso f) (hZ : IsClosed Z)
+    (H : ∀ z ∈ Z, ¬ IsRegularAt B S hS X.1 z →
+      ∃ x : GeometricPoint B S hS X.1, x.image = z ∧ HasFullyFaithfulDirectImagesAt x) :
+    ((quotientPush f hX hf hZ).Full ∧ (quotientPush f hX hf hZ).Faithful ∧
+      (quotientPush f hX hf hZ).HasRetractDenseImage) ∧
+      ((∀ z ∈ Z, HasFibreIndexOne f z) → (quotientPush f hX hf hZ).IsEquivalence) := by
+  sorry
+
+/-- **Theorem 11.8** (`thm:spaces-main`), the words "for some, equivalently every, geometric point
+$\overline{x}$ lying over $x$": property (FF) for the completed étale local ring at a geometric
+point depends only on the point of `X` under it. -/
+theorem thm_spaces_main_geometric_points {x x' : GeometricPoint B S hS X.1}
+    (h : x.image = x'.image) :
+    HasFullyFaithfulDirectImagesAt x ↔ HasFullyFaithfulDirectImagesAt x' := by
+  sorry
+
+/-- **Theorem 11.14 (1)** (`thm:spaces-singular-ff`); the morphism `h` of the source is `g`.  This
+statement is part (1) of the theorem.
+
+Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces with
+$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Suppose that there exist a regular Noetherian
+algebraic space $Y^\prime$ and a proper morphism $h\colon Y^\prime \to Y$ with
+$\mathcal{O}_Y \cong \mathbf{R}h_\ast\mathcal{O}_{Y^\prime}$ (e.g. if $Y$ is regular or a scheme
+covered by open subschemes of klt type [...]). Consider a closed subset $Z \subseteq |X|$. [...]
+Suppose that, for every point $x \in Z$ at which $X$ is not regular,
+$\widehat{\mathcal{O}_{X,\overline{x}}}$ has property $(\textrm{FF})$ for some, equivalently every,
+geometric point $\overline{x}$ lying over $x$. Then $\Phi^Z_f$ is fully faithful with dense image.
+Moreover, if $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$ for every $x \in Z$, then $\Phi^Z_f$
+is an equivalence." -/
+theorem thm_spaces_singular_ff (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) {Y' : AlgebraicSpaces B S hS} {g : Y' ⟶ Y} (hg : IsProperHom g)
+    (hY' : IsRegularSpace Y') (hg' : IsStructureUnitIso g) (hZ : IsClosed Z)
+    (H : ∀ z ∈ Z, ¬ IsRegularAt B S hS X.1 z →
+      ∃ x : GeometricPoint B S hS X.1, x.image = z ∧ HasFullyFaithfulDirectImagesAt x) :
+    ((quotientPush f hX hf hZ).Full ∧ (quotientPush f hX hf hZ).Faithful ∧
+      (quotientPush f hX hf hZ).HasRetractDenseImage) ∧
+      ((∀ z ∈ Z, HasFibreIndexOne f z) → (quotientPush f hX hf hZ).IsEquivalence) := by
+  sorry
+
+end CompleteLocalRings
+
+/-! ### Section 8: birational morphisms and the condition on the unit -/
+
+section BirationalMorphisms
+
+variable {Z X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {c : X' ⟶ X} {f' : Y' ⟶ X'} {c' : Y' ⟶ Y}
+  {T V : BigFppfOver B S hS}
+
+/-- **Lemma 8.9** (`lem:unit-permanence`), (1): if `b : Z ⟶ Y` satisfies `𝒪_Y ≅ Rb_*𝒪_Z`, then
+`f : Y ⟶ X` satisfies `𝒪_X ≅ Rf_*𝒪_Y` if and only if `f ∘ b` satisfies `𝒪_X ≅ R(f ∘ b)_*𝒪_Z`.
+
+Source statement: "Let $b\colon Z \to Y$ be a proper morphism of Noetherian algebraic spaces such
+that $\mathcal{O}_Y \cong \mathbf{R}b_\ast\mathcal{O}_Z$. Then $f$ satisfies
+$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$ if, and only if, $f \circ b$ satisfies
+$\mathcal{O}_X \cong \mathbf{R}(f \circ b)_\ast\mathcal{O}_Z$."
+
+It is not needed that `f` and `b` are proper and that the algebraic spaces are Noetherian. -/
+theorem lem_unit_permanence_composite {b : Z ⟶ Y} (hb : IsStructureUnitIso b) (f : Y ⟶ X) :
+    IsStructureUnitIso (b ≫ f) ↔ IsStructureUnitIso f := by
+  sorry
+
+/-- **Lemma 8.9** (`lem:unit-permanence`), (2), the first assertion: for a cartesian square with `f`
+proper and `c : X' ⟶ X` flat, if `f` satisfies `𝒪_X ≅ Rf_*𝒪_Y`, then the base change `f'` satisfies
+`𝒪_{X'} ≅ Rf'_*𝒪_{Y'}`.
+
+Source statement: "Let $c\colon X^\prime \to X$ be a flat morphism of Noetherian algebraic spaces.
+Denote by $f^\prime\colon Y \times_X X^\prime \to X^\prime$ the base change of $f$ along $c$. If $f$
+satisfies $\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$, then $f^\prime$ satisfies
+$\mathcal{O}_{X^\prime} \cong \mathbf{R}(f^\prime)_\ast\mathcal{O}_{Y \times_X X^\prime}$."
+
+It is not needed that the algebraic spaces are Noetherian. -/
+theorem lem_unit_permanence_flat (sq : IsPullback c' f' f c) (hf : IsProperHom f)
+    (hc : IsFlatHom c) (h : IsStructureUnitIso f) : IsStructureUnitIso f' := by
+  sorry
+
+/-- **Lemma 8.9** (`lem:unit-permanence`), (2), the converses: for a cartesian square with `f`
+proper and `c : X' ⟶ X` flat and surjective, `f` satisfies `𝒪_X ≅ Rf_*𝒪_Y` if and only if the base
+change `f'` satisfies `𝒪_{X'} ≅ Rf'_*𝒪_{Y'}`.
+
+Source statement: "If $c$ is surjective and \'{e}tale, then the converse holds. If $c$ is the
+morphism $\operatorname{Spec}(B^\prime) \to \operatorname{Spec}(B)$ induced by a faithfully flat
+ring homomorphism $B \to B^\prime$, then the converse also holds."
+
+Both are flat and surjective morphisms.  It is not needed that the algebraic spaces are
+Noetherian. -/
+theorem lem_unit_permanence_flat_converses (sq : IsPullback c' f' f c)
+    (hf : IsProperHom f) (hc : IsFlatHom c) (hs : Space.IsSurjective B S hS c.hom) :
+    IsStructureUnitIso f' ↔ IsStructureUnitIso f := by
+  sorry
+
+/-- **Lemma 8.9** (`lem:unit-permanence`), (3): a proper morphism `f : Y ⟶ X` to a scheme satisfies
+`𝒪_X ≅ Rf_*𝒪_Y` if and only if for every point `p` of `X` the projection
+`Y ×_X Spec 𝒪_{X,p} ⟶ Spec 𝒪_{X,p}` satisfies the same condition.
+
+Source statement: "Suppose that $X$ is a scheme. Then $f$ satisfies
+$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$ if, and only if, for every $x \in X$, the unit
+of the projection
+$Y \times_X \operatorname{Spec}(\mathcal{O}_{X,x}) \to \operatorname{Spec}(\mathcal{O}_{X,x})$ is an
+isomorphism."
+
+It is not needed that `X` and `Y` are Noetherian. -/
+theorem lem_unit_permanence_points {T : BigFppfOver B S hS}
+    (f : Y ⟶ Space.yonedaSpace B S hS T) (hf : IsProperHom f) :
+    IsStructureUnitIso f ↔ ∀ p : (BigFppfOver.toScheme B S hS).obj T,
+      IsStructureUnitIso (pullback.snd f (stalkHom T p)) := by
+  sorry
+
+/-- **Lemma 8.9** (`lem:unit-permanence`), (4): let `h : V ⟶ T` be a morphism from a Noetherian
+normal scheme to the spectrum of a local ring `R = Γ(T, 𝒪_T)` that satisfies `𝒪_T ≅ Rh_*𝒪_V`.  Then
+`V` is integral and `R` is a normal domain.
+
+Source statement: "Suppose that $X = \operatorname{Spec}(R)$ for a local ring $R$. Moreover, suppose
+that $Y$ is a normal scheme and that $f$ satisfies
+$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Then $Y$ is integral and $R$ is a normal
+domain."
+
+It is not needed that `f` is proper and that `X` is Noetherian. -/
+theorem lem_unit_permanence_normal (h : V ⟶ T)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
+    [IsLocalRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
+    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
+    [_root_.AlgebraicGeometry.IsNormal ((BigFppfOver.toScheme B S hS).obj V)]
+    (hu : IsStructureUnitIso (schemeSpaceMap h)) :
+    IsIntegral ((BigFppfOver.toScheme B S hS).obj V) ∧
+      IsDomain Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ∧
+      IsIntegrallyClosed Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) := by
+  sorry
+
+end BirationalMorphisms
 
 end
 

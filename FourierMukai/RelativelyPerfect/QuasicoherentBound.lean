@@ -92,15 +92,13 @@ only if there is an interval `[a, b]` such that `𝓗^j(E ⊗^L Lf^*M) = 0` for 
 every quasi-coherent `𝒪_X`-module `M`.
 
 Source statement: "Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-separated
-algebraic spaces. We claim that for any $E$ is $f$-perfect if, and only if, there exists
-$[a,b]\subseteq \mathbb{Z}$ such that
-$\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$
-and $M\in \operatorname{Qcoh}(X)$."
+algebraic spaces. We claim that any $E\in D_{\operatorname{qc}}(Y)$ is $f$-perfect if, and only if,
+there exists $[a,b]\subseteq \mathbb{Z}$ such that $\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L}
+f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and $M\in \operatorname{Qcoh}(X)$."
 
-The statement is read for `E ∈ D_qc(Y)`, the setting of Definition 4.1; `M` is placed in degree
-`0`.  It holds for any morphism `f` of algebraic spaces: neither direction of the argument uses
-that `X` and `Y` are quasi-compact and quasi-separated, so the printed statement is the special
-case of a morphism of quasi-compact quasi-separated algebraic spaces. -/
+`M` is placed in degree `0`.  It holds for any morphism `f` of algebraic spaces: neither direction
+of the argument uses that `X` and `Y` are quasi-compact and quasi-separated, so the printed
+statement is the special case of a morphism of quasi-compact quasi-separated algebraic spaces. -/
 @[paper GL26 "rmk:relative_perfects3"]
 theorem isRelativelyPerfect_iff_exists_bounds (f : Y ⟶ X) {E : D B S hS Y} (hE : Dqc Y E) :
     IsRelativelyPerfect f E ↔ ∃ a b : ℤ, ∀ M : Space.Modules.{u, u} B S hS X.1 X.2, qcoh X M →

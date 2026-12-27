@@ -3,18 +3,42 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Affine.Defs
 import FourierMukai.AlgebraicSpace.Birational.Defs
 import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
+import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
+import FourierMukai.AlgebraicSpace.FieldSpaceRingHom.Defs
 import FourierMukai.AlgebraicSpace.Localization.Defs
 import FourierMukai.AlgebraicSpace.OverRat.Defs
+import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
+import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
+import FourierMukai.CategoricalPreliminaries.Defs
 import FourierMukai.DirectImageLocalization.Defs
+import FourierMukai.DirectImageLocalization.Koszul.Defs
+import FourierMukai.DirectImageLocalization.Limits.Defs
+import FourierMukai.DirectImageLocalization.Linear.Defs
+import FourierMukai.DirectImageLocalization.LocalReduction.Defs
+import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
+import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
+import FourierMukai.RelativelyPerfect.Defs
 import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealOrderIso
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
+import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
+import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
 import StacksFrontier.AlgebraicGeometry.Spaces.FormalFunctionsGeometricStalk
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Proper
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackCompositionPullbackData
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedOnComplement
 import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import StacksFrontier.CategoryTheory.Triangulated.Quotient
 import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
 import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
 import FourierMukai.AlgebraicSpace.Birational.LocalRing
@@ -34,12 +58,19 @@ import FourierMukai.DirectImageLocalization.StructureUnit
 import FourierMukai.DirectImageLocalization.Threefold
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.ConservativeFunctor
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
+import FourierMukaiTest.Comparator.Full.Lan26m.Birational
+import FourierMukaiTest.Comparator.Full.Lan26m.CompleteLocalRings
+import FourierMukaiTest.Comparator.Full.Lan26m.Completion
+import FourierMukaiTest.Comparator.Full.Lan26m.Localization
+import FourierMukaiTest.Comparator.Full.Lan26m.Pointwise
+import FourierMukaiTest.Comparator.Full.Lan26m.Preliminaries
 
 /-!
 # The solution of the third-tier comparator for [Lan26m]
 
 Each statement of `Preprints/Full/Lan26m.lean`, proved from the library's tagged theorem: the
-solution module of `comparator/Full/Lan26m.json`.
+solution module of `comparator/Full/Lan26m.json`.  Most are in the modules of the folder
+`FourierMukaiTest/Comparator/Full/Lan26m/`, one per subject, which this module imports.
 
 ## Implementation notes
 

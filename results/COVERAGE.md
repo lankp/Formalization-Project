@@ -205,7 +205,7 @@ satisfies all hypotheses.
 | Prop 10.5 | `prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms` | P | **Over algebraic spaces**: `Equivalence.isIso_leftMate_alphaQc_rightAdjointKernel` (Setup 2.20, for every `K ∈ D_qc` and any adjunctions `Φ_K ⊣ Φ_{K^r}`, `Φ_{K_T} ⊣ Φ_{(K^r)_T}`; Proposition 9.3 provides them under the printed hypotheses; `FourierMukai/Equivalence/Cube.lean`); for a cube with flat `f'₁`, `f'₂` and qcqs edges: `Equivalence.isIso_mateEquiv_symm_alphaQc` (`FourierMukai/Equivalence/AdjointBaseChange.lean`). |
 | Rmk 10.6 | `10.6` | P | A mate of an isomorphism need not be an isomorphism: `exists_isIso_not_isIso_mate` (`FourierMukai/CategoricalPreliminaries/Mates/NonInvertibleMate.lean`), the declaration of Remark 7.5 (2); the comparison with [Bergh–Schnürer 2020, Proposition 4.9] is commentary, not stated. |
 | Rmk 10.7 | `rem:ff_descent` | P | `Equivalence.mateUnitCounitSquares_alphaQc` (`FourierMukai/Equivalence/AdjointBaseChange.lean`): the two squares for any `K, K' ∈ D_qc` and any pair of adjunctions (the printed case is `K' = K^r` with the adjunctions of Proposition 9.3), stated as `Adjunction.MateUnitCounitSquares` (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/Mates.lean`), whose fields `unit_comp`, `counit_comp` are the two equations. |
-| Rmk 10.8 | `10.8` | P | `BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt` (`FourierMukai/BaseChange/Properness/CoherentTestObjects.lean`), for Noetherian algebraic spaces. |
+| Rmk 10.8 | `rem:closed_point_finite_type` | P | `BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt` (`FourierMukai/BaseChange/Properness/CoherentTestObjects.lean`), for Noetherian algebraic spaces. |
 | Lem 10.9 | `lem:equivalences_induced` | P | **Over algebraic spaces, without flatness of the `f_i`** (implies the printed statement): `Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf`, from `tfae_fFOrEquivOn_dqc_dbCoh_perf_core` (needs only `K ∈ D_qc` pseudo-coherent) and `tfae_fFOrEquivOn_dqc_dbCoh_perf_generator` (the "in particular" clause) (`FourierMukai/Equivalence/Induced.lean`). |
 | Rmk 10.10 | `10.10` | P | `Invariance.isEquivalenceOn_transformOver_tfae` (`FourierMukai/Invariance/RelativelyPerfectFree.lean`): for `f_i` proper between Noetherian spaces and `K ∈ D^-_coh`, `Φ_K` is an equivalence on `D_qc` iff on `D^-_coh` iff on `D^b_coh` iff on `Perf`. |
 | Prop 10.11 | `prop:descent` | P | **Over algebraic spaces, in two parts**: (1) `Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat` (`FourierMukai/Equivalence/DescentFaithfullyFlat.lean`, with `eq_ff_descent`); (2) `Equivalence.descent_dbCoh_closedFibres` (`FourierMukai/Equivalence/DescentClosedFibres.lean`: closed finite-type fibres detect isomorphisms of `D^b_coh`, `isIso_of_isIso_pull_closedPt`).  Faithfully flat is flat and surjective.  Non-vacuity: `Examples.descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity` (`FourierMukaiExamples/Openness/FibreTransform.lean`). |
@@ -511,22 +511,22 @@ satisfies all hypotheses.
 | Lem 3.14 | `lem:triangulated-tor-regular` | P | `dbCohSupported_pull` (`FourierMukai/DirectImageLocalization/FiniteTorDimension.lean`): (1) of the lemma; (2) is not formalized yet |
 | Lem 3.15 | `lem:composition-tor` | P | `quotientPushComp` (functor) (`FourierMukai/DirectImageLocalization/Composition.lean`); `quotientPushCompIso` (compatibility) (`FourierMukai/DirectImageLocalization/Composition.lean`); `isEquivalence_quotientPushComp` (`FourierMukai/DirectImageLocalization/Composition.lean`); `quotientPush_comp_iff` (full faithfulness) (`FourierMukai/DirectImageLocalization/Composition.lean`) |
 | Lem 3.16 | `lem:composition-full` | P | `isEquivalence_quotientPush_of_comp` (equivalence) (`FourierMukai/DirectImageLocalization/SplitUnit.lean`); `hasRetractDenseImage_quotientPush_of_comp` (dense image) (`FourierMukai/DirectImageLocalization/SplitUnit.lean`); (1) `exists_isTriangulated_nonempty_comp_quotientPush_iso` (`FourierMukai/DirectImageLocalization/SplitUnit.lean`); (2) `full_and_faithful_quotientPush_of_comp` (`FourierMukai/DirectImageLocalization/SplitUnit.lean`); (3) `essImage_quotientPush_comp_le` (`FourierMukai/DirectImageLocalization/SplitUnit.lean`) |
-| Setup 4.1 | `setup:pointwise` | — | not formalized yet |
-| Rmk 4.2 | `rem:pointwise-setup` | — | not formalized yet |
-| Rem 4.3 | `remind:pointwise-etale-noetherian` | — | not formalized yet |
-| Rem 4.4 | `remind:pointwise-ed-square` | — | not formalized yet |
+| Setup 4.1 | `setup:pointwise` | D | The kernel $\mathcal{K}_T$, the quotient $\mathcal{Q}_T$ and $\Phi^T_f$: `supportedKernel`, `SupportedQuotient` and `quotientPush` (`FourierMukai/DirectImageLocalization/Defs.lean`); the assumptions on $f$ are hypotheses of the statements. |
+| Rmk 4.2 | `rem:pointwise-setup` | P | (1) `toSupportedQuotient_map_eq_zero_iff` (morphisms) (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`); (1) `quotientInclusion` (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`); (1) `quotientInclusionCompQuotientPushIso` (compatibility) (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`); (2) `preimage_ptsMap_fst_eq` (supports) (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`); (2) `push_map_pull_map_eq_zero` (morphisms) (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`); (2) `supportedPushCompSupportedPullIso` (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`); (2) `supportedKernel_le_inverseImage` (objects) (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`) |
+| Rem 4.3 | `remind:pointwise-etale-noetherian` | P | `isNoetherianSpace_of_isOpenImmersion` (`FourierMukai/AlgebraicSpace/Coherent/OpenRestriction.lean`) |
+| Rem 4.4 | `remind:pointwise-ed-square` | P | (1) `mem_range_or_mem_range` (`FourierMukai/DirectImageLocalization/Excision.lean`); (2) `isElementaryDistinguishedSquare_pullback_fst` (`FourierMukai/DirectImageLocalization/Excision.lean`); (2) `edsComplementPoints_preimage` (complement) (`FourierMukai/DirectImageLocalization/Excision.lean`); (3) `isElementaryDistinguishedSquare_of_isOpenImmersion` (`FourierMukai/DirectImageLocalization/Excision.lean`) |
 | Lem 4.5 | `lem:phantom-criterion` | P | `exists_comp_eq_of_push_map_eq_zero_of_dbCohSupported` (composites) (`FourierMukai/DirectImageLocalization/PhantomCriterion.lean`); `full_and_faithful_quotientPush_iff` (`FourierMukai/DirectImageLocalization/PhantomCriterion.lean`) |
-| Lem 4.6 | `lem:regular-base` | — | not formalized yet |
-| Lem 4.7 | `lem:excision` | — | not formalized yet |
-| Lem 4.8 | `lem:spaces-base-quotient` | — | not formalized yet |
-| Setup 4.9 | `setup:pointwise-square` | — | not formalized yet |
-| Rmk 4.10 | `rem:pointwise-square` | — | not formalized yet |
-| Not 4.11 | `not:pointwise-koszul` | — | not formalized yet |
-| Lem 4.12 | `lem:cross` | — | not formalized yet |
-| Thm 4.13 | `thm:affine-pointwise` | — | not formalized yet |
-| Thm 4.14 | `thm:ed-gluing` | — | not formalized yet |
-| Thm 4.15 | `thm:spaces-induction` | — | not formalized yet |
-| Thm 4.16 | `thm:pointwise` | — | not formalized yet |
+| Lem 4.6 | `lem:regular-base` | P | `isEquivalence_quotientPush_of_isRegularLocalRing` (`FourierMukai/DirectImageLocalization/RegularBase.lean`) |
+| Lem 4.7 | `lem:excision` | P | (1) `bijective_pull_map_of_supp_subset_source` (source) (`FourierMukai/DirectImageLocalization/Excision.lean`); (1) `bijective_pull_map_of_supp_subset_target` (target) (`FourierMukai/DirectImageLocalization/Excision.lean`); (2) `excisionEquivalence` (`FourierMukai/DirectImageLocalization/Excision.lean`); (3) `isEquivalence_supportedPull_pullback_fst` (complexes) (`FourierMukai/DirectImageLocalization/Excision.lean`); (3) `supportedKernel_eq_inverseImage` (kernels) (`FourierMukai/DirectImageLocalization/Excision.lean`); (3) `isEquivalence_quotientPull` (quotients) (`FourierMukai/DirectImageLocalization/Excision.lean`); (3) `quotientPush_iff_quotientPush_pullback_snd` (`FourierMukai/DirectImageLocalization/Excision.lean`) |
+| Lem 4.8 | `lem:spaces-base-quotient` | P | `isEquivalence_liftVerdierQuotient_supportedPull` (`FourierMukai/DirectImageLocalization/OpenQuotient.lean`) |
+| Setup 4.9 | `setup:pointwise-square` | D | The square is AxiomMath's `IsElementaryDistinguishedSquare`, and $T$ is its `edsComplementPoints`; both are hypotheses or arguments of the statements. |
+| Rmk 4.10 | `rem:pointwise-square` | P | `isNoetherianRing_and_isProperHom_pullback_snd` (`FourierMukai/DirectImageLocalization/SmallerSupport.lean`) |
+| Not 4.11 | `not:pointwise-koszul` | D | The two morphisms $\iota_C$ and $\pi_C$, with the complexes $K_n \otimes C$ and $K_n^\vee \otimes C$ as target and source: `koszulι` and `koszulπ` (`FourierMukai/DirectImageLocalization/Koszul/Defs.lean`). |
+| Lem 4.12 | `lem:cross` | P | (1) `exists_supportedKernel_fac` (`FourierMukai/DirectImageLocalization/SmallerSupport.lean`); (2) `exists_trW_supportedKernel_map_comp_eq` (`FourierMukai/DirectImageLocalization/SmallerSupport.lean`); (3) `full_and_faithful_quotientInclusion` (`FourierMukai/DirectImageLocalization/SmallerSupport.lean`); (4) `full_and_faithful_quotientPush_of_subset` (`FourierMukai/DirectImageLocalization/SmallerSupport.lean`); (5) `bijective_quotientPush_map` (`FourierMukai/DirectImageLocalization/SmallerSupport.lean`) |
+| Thm 4.13 | `thm:affine-pointwise` | P | `full_and_faithful_quotientPush_of_forall_quotientPushLocal` (`FourierMukai/DirectImageLocalization/PointwiseAffine.lean`) |
+| Thm 4.14 | `thm:ed-gluing` | P | `full_and_faithful_quotientPush_of_square` (`FourierMukai/DirectImageLocalization/SquareGluing.lean`) |
+| Thm 4.15 | `thm:spaces-induction` | P | `full_and_faithful_quotientPush_of_forall_isEtale` (`FourierMukai/DirectImageLocalization/PointwiseCriterion.lean`) |
+| Thm 4.16 | `thm:pointwise` | P | (1) `full_and_faithful_quotientPush_of_forall_isEtale_stalk` (`FourierMukai/DirectImageLocalization/PointwiseCriterion.lean`); (2) `full_and_faithful_quotientPush_of_forall_stalk` (`FourierMukai/DirectImageLocalization/PointwiseCriterion.lean`) |
 | Lem 5.1 | `lem:completion-unit-tensor` | P | `exists_iso_unit_app_eq` (`FourierMukai/DirectImageLocalization/UnitTensor.lean`); `exists_distinguished_unit_app_tensorObj` (cones) (`FourierMukai/DirectImageLocalization/UnitTensor.lean`); `isSplitMono_unit_app` (left inverses) (`FourierMukai/DirectImageLocalization/UnitTensor.lean`) |
 | Lem 5.2 | `lem:completion-flat-local` | P | (1) `isProperHom_snd_and_preimage_eq` (`FourierMukai/DirectImageLocalization/FlatLocalBaseChange.lean`); (1) `IsStructureUnitIso.pullback_snd_of_flat` (unit) (`FourierMukai/DirectImageLocalization/FlatLocalBaseChange.lean`); (2) `dbCohSupported_le_inverseImage_pull_fst` (supports) (`FourierMukai/DirectImageLocalization/FlatLocalBaseChange.lean`); (2) `exists_push_comp_pull_iso` (`FourierMukai/DirectImageLocalization/FlatLocalBaseChange.lean`); (2) `isZero_push_pull_and_map_eq_zero` (kernel) (`FourierMukai/DirectImageLocalization/FlatLocalBaseChange.lean`); (3) `supp_subset_and_isZero_push_of_pull` (`FourierMukai/DirectImageLocalization/FlatLocalBaseChange.lean`) |
 | Rem 5.3 | `remind:completion-completion` | P | `AdicCompletion.isNoetherianRing_and_flat_and_map_maximalIdeal_eq` (`FourierMukai/ForStacks/RingTheory/AdicCompletion/ResidueField.lean`) |
@@ -535,8 +535,8 @@ satisfies all hypotheses.
 | Thm 5.6 | `thm:residue` | P | (1) `isProperHom_and_isStructureUnitIso_pullback_snd_completion_strictHenselization` (`FourierMukai/DirectImageLocalization/CompletedHenselization.lean`); (2) `full_and_faithful_quotientPush_of_completion_strictHenselization` (`FourierMukai/DirectImageLocalization/CompletedHenselization.lean`) |
 | Def 5.7 | `def:ff-supported` | P | `HasFullyFaithfulDirectImages` (FF) (`FourierMukai/DirectImageLocalization/LocalReduction/Defs.lean`); `HasEquivalenceDirectImages` (EQ) (`FourierMukai/DirectImageLocalization/LocalReduction/Defs.lean`) |
 | Rmk 5.8 | `rem:ff-supported-isomorphism` | P | `of_ringEquiv` (FF), (EQ) (`FourierMukai/DirectImageLocalization/LocalReduction/Basic.lean`) |
-| Prop 5.9 | `prop:local-reduction` | P | `of_completion_strictHenselization` (`FourierMukai/DirectImageLocalization/LocalReduction/Basic.lean`): (2) of the proposition; (1) is not formalized yet |
-| Thm 5.10 | `thm:global-from-complete` | — | not formalized yet |
+| Prop 5.9 | `prop:local-reduction` | P | (1) `hasEquivalenceDirectImages_of_isRegularLocalRing` (`FourierMukai/DirectImageLocalization/LocalReduction/Basic.lean`); (2) `of_completion_strictHenselization` (same file) |
+| Thm 5.10 | `thm:global-from-complete` | P | `full_and_faithful_quotientPush_of_afterCompletion` (`FourierMukai/DirectImageLocalization/LocalReduction/Criterion.lean`) |
 | Not 6.1 | `not:ascent` | — | not formalized yet |
 | Rem 6.2 | `remind:ascent-truncation` | P | `exists_isFlat_isStrictlyLE_representative`, `isIso_pullbackComparison_app_of_isStrictlyLE`, `isLE_pull`, `pullTopHomologyIso`, `homologySmallEtaleDerivedModulePullbackTopDegreeMap_naturality`, `homEquiv_pullPushAdj_toOrdinary_comp` (`FourierMukai/DirectImageLocalization/PullbackTopDegree.lean`) |
 | Lem 6.3 | `lem:ascent-global` | P | `isStructureUnitIso_iff_bijective_globalFunctionsOfMap` (`FourierMukai/DirectImageLocalization/AffineBase.lean`) |
@@ -557,7 +557,7 @@ satisfies all hypotheses.
 | Rem 8.6 | `remind:blow-up` | — | not formalized yet |
 | Thm 8.7 | `thm:resolution` | — | not formalized yet |
 | Lem 8.8 | `lem:birational-dominate` | — | not formalized yet |
-| Lem 8.9 | `lem:unit-permanence` | — | not formalized yet |
+| Lem 8.9 | `lem:unit-permanence` | P | (1) `comp_iff` (`FourierMukai/DirectImageLocalization/StructureUnitPermanence.lean`); (2) `of_isPullback` (base change) (`FourierMukai/DirectImageLocalization/StructureUnitPermanence.lean`); (2) `isStructureUnitIso_iff_of_isPullback_of_isSurjective` (converses) (`FourierMukai/DirectImageLocalization/StructureUnitPermanence.lean`); (3) `isStructureUnitIso_iff_forall_stalkHom` (`FourierMukai/DirectImageLocalization/StructureUnitPermanence.lean`); (4) `isIntegral_and_isIntegrallyClosed` (`FourierMukai/DirectImageLocalization/StructureUnitPermanence.lean`) |
 | Lem 8.10 | `lem:unit-generic-dualizing` | — | not formalized yet |
 | Lem 8.11 | `lem:unit-generic` | — | not formalized yet |
 | Lem 8.12 | `lem:birational-unit` | — | not formalized yet |
@@ -629,20 +629,20 @@ satisfies all hypotheses.
 | Thm 10.19 | `thm:klt-extraction` | — | not formalized yet |
 | Rmk 10.20 | `rem:klt-models-xu` | — | not formalized yet |
 | Cor 10.21 | `cor:klt-local` | — | not formalized yet |
-| Rem 11.1 | `remind:spaces-local` | — | not formalized yet |
+| Rem 11.1 | `remind:spaces-local` | P | `isRegularAt_iff_isRegularLocalRing_adicCompletion` (regularity) (`FourierMukai/AlgebraicSpace/EtaleLocalRing/Regular.lean`) |
 | Def 11.2 | `def:spaces-classes` | — | not formalized yet |
 | Prop 11.3 | `prop:klt-type-local` | — | not formalized yet |
-| Lem 11.4 | `lem:index-eq` | — | not formalized yet |
+| Lem 11.4 | `lem:index-eq` | P | `hasFibreIndexOne` (`FourierMukai/DirectImageLocalization/LocalReduction/FibreIndex.lean`) |
 | Lem 11.5 | `lem:klt-localize` | — | not formalized yet |
 | Prop 11.6 | `prop:klt-descent` | — | not formalized yet |
 | Rmk 11.7 | `rem:klt-descent-literature` | — | not formalized yet |
-| Thm 11.8 | `thm:spaces-main` | — | not formalized yet |
+| Thm 11.8 | `thm:spaces-main` | P | `full_and_faithful_quotientPush_of_etaleLocalRing` (`FourierMukai/DirectImageLocalization/LocalReduction/Criterion.lean`) |
 | Thm 11.9 | `thm:spaces-classes` | — | not formalized yet |
 | Cor 11.10 | `cor:spaces-resolutions` | — | not formalized yet |
 | Cor 11.11 | `cor:spaces-klt-atlas` | — | not formalized yet |
 | Thm 11.12 | `thm:klt-global` | — | not formalized yet |
 | Cor 11.13 | `cor:klt-global-equivalence` | — | not formalized yet |
-| Thm 11.14 | `thm:spaces-singular` | — | not formalized yet |
+| Thm 11.14 | `thm:spaces-singular` | — | In part: (1) `full_and_faithful_quotientPush_of_etaleLocalRing_of_comp` (`FourierMukai/DirectImageLocalization/LocalReduction/Criterion.lean`) |
 | Rmk 11.15 | `rem:spaces-unit` | — | not formalized yet |
 | Cor 11.16 | `cor:varieties` | — | not formalized yet |
 | Rmk 11.17 | `rem:varieties-gorenstein` | — | not formalized yet |
@@ -655,15 +655,15 @@ satisfies all hypotheses.
 | Cor A.7 | `cor:appendix-generation-threefold` | P | `IsBirationalHom.fibreDimensionLE_two` (`FourierMukai/DirectImageLocalization/Threefold.lean`) |
 | Rmk A.8 | `rem:cd2-shen-sun` | — | not formalized yet |
 | Lem A.9 | `lem:appendix-generation-nilpotent` | P | `exists_filtration_of_supportOfSheaf_subset` (`FourierMukai/AlgebraicSpace/Coherent/NilpotentFiltration.lean`) |
-| Lem A.10 | `lem:length` | — | not formalized yet |
-| Prop A.11 | `prop:index-tests` | — | not formalized yet |
+| Lem A.10 | `lem:length` | P | `hasFibreIndexOne_of_iso_residueField` (`FourierMukai/DirectImageLocalization/FibreIndex.lean`) |
+| Prop A.11 | `prop:index-tests` | P | (1) `isAlgClosed_carrier_of_isClosedPt` (example) (`FourierMukai/AlgebraicSpace/EulerCharacteristic/IndexOne.lean`); (1) `hasFibreIndexOne_of_isAlgClosed` (`FourierMukai/DirectImageLocalization/IndexTests.lean`); (2) `hasFibreIndexOne_of_dimension_le_two` (`FourierMukai/DirectImageLocalization/IndexTests.lean`); (3) `hasFibreIndexOne_of_isRegularAt` (`FourierMukai/DirectImageLocalization/IndexTests.lean`) |
 | Rem B.1 | `remind:cd2-toric` | P | `isRationalCone_iff` (second description) (`FourierMukai/Toric/Cone.lean`); `isFaceOf_iff` (face) (`FourierMukai/Toric/Cone.lean`); `of_isFaceOf` (faces are cones) (`FourierMukai/Toric/Cone.lean`); `fg_dualMonoid` (monoid) (`FourierMukai/Toric/Cone.lean`); `IsRationalCone` (cone) (`FourierMukai/Toric/Defs.lean`); `IsFan` (fan) (`FourierMukai/Toric/Defs.lean`); `IsRefinement` (refinement) (`FourierMukai/Toric/Defs.lean`); `isOpenImmersion_affineToricMap` (open immersion) (`FourierMukai/Toric/Scheme/Affine.lean`); `isPullback_affineToricScheme` (base change) (`FourierMukai/Toric/Scheme/Basic.lean`); `opensRange_ι_inf` (intersections) (`FourierMukai/Toric/Scheme/Basic.lean`); `isSeparated_toSpec` (separated) (`FourierMukai/Toric/Scheme/Basic.lean`); `locallyOfFiniteType_toSpec` (finite type) (`FourierMukai/Toric/Scheme/Basic.lean`); `toricScheme` (toric scheme) (`FourierMukai/Toric/Scheme/Defs.lean`) |
 | Lem B.2 | `lem:cd2-toric-cones` | P | (1) `mem_dualMonoid_inf_iff` (monoid) (`FourierMukai/Toric/Cone.lean`); (1) `opensRange_affineToricMap` (open subscheme) (`FourierMukai/Toric/Scheme/Affine.lean`); (2) `exists_nsmul_sub_nsmul_mem_dualMonoid` (`FourierMukai/Toric/Cone.lean`); (3) `coe_dualMonoid_inf_signedHalfSpace_zero` (union) (`FourierMukai/Toric/Cone.lean`); (3) `dualMonoid_eq_inf` (intersection) (`FourierMukai/Toric/Cone.lean`) |
 | Lem B.3 | `lem:cd2-toric-cut` | P | `isFan_cutFan` (fan) (`FourierMukai/Toric/CutFan.lean`); `isRefinement_cutFan` (refinement) (`FourierMukai/Toric/CutFan.lean`) |
 | Lem B.4 | `lem:cd2-toric-refinement` | P | `exists_foldl_cutFan_eq` (`FourierMukai/Toric/CutFan.lean`) |
 | Lem B.5 | `lem:cd2-toric-morphism` | P | `existsUnique_hom` (1) (`FourierMukai/Toric/Scheme/Refinement.lean`); `map_preimage_opensRange_ι` (2) (`FourierMukai/Toric/Scheme/Refinement.lean`); `map_comp_map` (3) (`FourierMukai/Toric/Scheme/Refinement.lean`) |
 | Lem B.6 | `lem:cd2-toric-step` | — | not formalized yet |
-| Lem B.7 | `lem:cd2-composition` | — | not formalized yet |
+| Lem B.7 | `lem:cd2-composition` | P | `isEquivalence_quotientPush_comp_iff` (`FourierMukai/DirectImageLocalization/CompositionEquivalence.lean`) |
 | Thm B.8 | `thm:cd2-toric` | — | not formalized yet |
 
 ## Verification of this map

@@ -8,11 +8,11 @@ module
 public import FourierMukai.AlgebraicSpace.EtaleLocalRing.Completion
 public import FourierMukai.AlgebraicSpace.Localization.Defs
 public import FourierMukai.DirectImageLocalization.LocalReduction.Defs
-public import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
 import FourierMukai.AlgebraicSpace.Birational.LocalRing
 import FourierMukai.AlgebraicSpace.Localization.Counit
 import FourierMukai.DirectImageLocalization.FlatBaseChange
 import FourierMukai.DirectImageLocalization.LocalReduction.Basic
+import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.HenselizationSize
 import StacksFrontier.AlgebraicGeometry.Spaces.GeometricRepresentative
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SchemeTheoreticImage
 import StacksFrontier.RingTheory.Branches.Completion.BranchCounts
@@ -36,6 +36,10 @@ In the namespace `FourierMukai.DirectImageLocalization`:
 
 * `nonempty_adicCompletion_etaleLocalRing_ringEquiv`: the comparison with the étale local ring.
 * `HasFullyFaithfulDirectImagesAfterCompletion.stalk_of_isEtale`: independence of the chart.
+* `hasFullyFaithfulDirectImagesAt_iff_afterCompletion`: property (FF) for the completed étale local
+  ring, compared with the hypothesis of Theorem 5.10 for a chart.
+* `exists_ringEquiv_adicCompletion_etaleLocalRing`: the completed étale local ring has a copy in the
+  universe of the schemes, whose spectrum lies in the site.
 * `isRegularSpace_pullback_stalkHom_comp`: regularity of `Y ×_X Spec 𝒪_{U,u}`.
 * `HasFullyFaithfulDirectImages.full_and_faithful_quotientPush_stalkHom_comp`: full faithfulness
   over the local ring of a chart.
@@ -88,6 +92,20 @@ private theorem exists_isHenselization_adicCompletion (R : Type u) [CommRing R] 
   obtain ⟨-, -, -, A, h₁, h₂, h₃, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h⟩ :=
     IsHenselization.exists_strictHenselization_iUnion_finiteEtale.{u, u} Rc Rc K
   exact ⟨A, h₁, h₂, h₃, h⟩
+
+/-- The completion of a Noetherian local ring has a strict henselization whose completion has its
+spectrum in the site, if the site contains the spectrum of the ring. -/
+private theorem exists_isHenselization_and_contains (R : Type u) [CommRing R] [IsLocalRing R]
+    [IsNoetherianRing R] (hR : B.Contains (Spec (.of R))) :
+    ∃ (K : Type u) (_ : Field K) (_ : Algebra (ResidueField (AdicCompletion (maximalIdeal R) R)) K)
+      (_ : IsSepClosure (ResidueField (AdicCompletion (maximalIdeal R) R)) K) (A : Type u)
+      (_ : CommRing A) (_ : IsLocalRing A) (_ : Algebra (AdicCompletion (maximalIdeal R) R) A),
+      IsHenselization (AdicCompletion (maximalIdeal R) R) K A ∧
+        B.Contains (Spec (.of (AdicCompletion (maximalIdeal A) A))) := by
+  let K := SeparableClosure (ResidueField (AdicCompletion (maximalIdeal R) R))
+  obtain ⟨A, _, _, _, h⟩ := exists_isHenselization_adicCompletion R K
+  exact ⟨K, _, _, inferInstance, A, _, _, _, h,
+    B.contains_spec_adicCompletion_of_isHenselization hR K A⟩
 
 variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {a : Space.yonedaSpace B S hS U ⟶ X}
 
@@ -144,15 +162,61 @@ theorem HasFullyFaithfulDirectImagesAfterCompletion.stalk_of_isEtale (hX : IsNoe
   obtain ⟨E'⟩ := nonempty_adicCompletion_etaleLocalRing_ringEquiv hX hb x hx.symm K' A'
   exact .of_completion_strictHenselization K' (H.of_ringEquiv (E.symm.trans E'))
 
-/-- Let `a : U ⟶ X` be an étale morphism from a scheme to an algebraic space.  If `X` is regular at
-the image of `u`, then the ring `𝒪_{U,u}` is regular. -/
-theorem isRegularLocalRing_stalk_of_isRegularAt (ha : Space.IsEtale B S hS a.hom)
-    {u : (toScheme B S hS).obj U}
-    (h : IsRegularAt B S hS X.1 (ptsMap a ((pointsEquivScheme B S hS U).symm u))) :
-    IsRegularLocalRing 𝒪[U, u] := by
-  obtain ⟨q, hq⟩ := Quot.exists_rep ((pointsEquivScheme B S hS U).symm u)
-  obtain rfl : schemePoint B S hS U q = u := (Equiv.eq_symm_apply _).1 hq
-  exact h U a.hom ((isEtale_iff_presheaf_of_yoneda B S hS _).1 ha) q (congrArg _ hq)
+/-! ### Property (FF) for the completed étale local ring -/
+
+/-- Property (FF) for the completion of `𝒪_{X,x}` does not depend on the copy `A` of the completion
+in the universe of the schemes. -/
+theorem hasFullyFaithfulDirectImagesAt_iff {x : GeometricPoint B S hS X.1} {A : Type u} [CommRing A]
+    (E : AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+      (etaleLocalRing B S hS X.1 x) ≃+* A) :
+    HasFullyFaithfulDirectImagesAt x ↔ HasFullyFaithfulDirectImages B S hS A :=
+  ⟨fun ⟨_, _, h, ⟨e⟩⟩ ↦ h.of_ringEquiv (e.symm.trans E), fun h ↦ ⟨A, _, h, ⟨E⟩⟩⟩
+
+/-- Property (FF) for the completion of `𝒪_{X,x}` depends only on the point of `X` under the
+geometric point `x`. -/
+theorem hasFullyFaithfulDirectImagesAt_iff_of_image_eq {x x' : GeometricPoint B S hS X.1}
+    (h : x.image = x'.image) :
+    HasFullyFaithfulDirectImagesAt x ↔ HasFullyFaithfulDirectImagesAt x' :=
+  have ⟨E⟩ := nonempty_adicCompletion_etaleLocalRing_ringEquiv_of_image_eq h
+  exists₂_congr fun _ _ ↦ and_congr_right fun _ ↦ ⟨fun ⟨e⟩ ↦ ⟨E.symm.trans e⟩, fun ⟨e⟩ ↦
+    ⟨E.trans e⟩⟩
+
+/-- Let `a : U ⟶ X` be an étale morphism from a scheme to a Noetherian algebraic space, `u` a point
+of `U` and `x` a geometric point of `X` over the image of `u`.  The completion of `𝒪_{X,x}` has
+property (FF) if and only if the completed strict henselization of the completion of `𝒪_{U,u}` has
+it, which is the hypothesis of [Lan26m, Theorem 5.10]. -/
+theorem hasFullyFaithfulDirectImagesAt_iff_afterCompletion (hX : IsNoetherianSpace X)
+    (ha : Space.IsEtale B S hS a.hom) {u : (toScheme B S hS).obj U} {x : GeometricPoint B S hS X.1}
+    (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) :
+    HasFullyFaithfulDirectImagesAt x ↔
+      HasFullyFaithfulDirectImagesAfterCompletion B S hS 𝒪[U, u] := by
+  have hR := isNoetherianRing_stalk_of_isEtale hX ha u
+  refine ⟨fun H ↦ ?_, fun ⟨_, K, _, _, _, A, _, _, _, _, H⟩ ↦ ?_⟩
+  · let K := SeparableClosure (ResidueField (AdicCompletion (maximalIdeal 𝒪[U, u]) 𝒪[U, u]))
+    obtain ⟨A, _, _, _, _⟩ := exists_isHenselization_adicCompletion 𝒪[U, u] K
+    obtain ⟨E⟩ := nonempty_adicCompletion_etaleLocalRing_ringEquiv hX ha x hu K A
+    exact ⟨hR, K, _, _, inferInstance, A, _, _, _, ‹_›, (hasFullyFaithfulDirectImagesAt_iff E).1 H⟩
+  · obtain ⟨E⟩ := nonempty_adicCompletion_etaleLocalRing_ringEquiv hX ha x hu K A
+    exact (hasFullyFaithfulDirectImagesAt_iff E).2 H
+
+/-- Let `x` be a geometric point of a Noetherian algebraic space `X`.  The completion of `𝒪_{X,x}`
+is isomorphic to a ring in the universe of the schemes whose spectrum lies in the site. -/
+theorem exists_ringEquiv_adicCompletion_etaleLocalRing (hX : IsNoetherianSpace X)
+    (x : GeometricPoint B S hS X.1) :
+    ∃ (A : Type u) (_ : CommRing A), B.Contains (Spec (.of A)) ∧
+      Nonempty (AdicCompletion (maximalIdeal (etaleLocalRing B S hS X.1 x))
+        (etaleLocalRing B S hS X.1 x) ≃+* A) := by
+  obtain ⟨U, b, -, hb, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x.image
+  let a : Space.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk b
+  have ha : Space.IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS _).2 hb
+  obtain ⟨u, hu⟩ : ∃ u, ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image :=
+    ⟨pointsEquivScheme B S hS U w, (congrArg _ (Equiv.symm_apply_apply _ _)).trans hw⟩
+  have := isNoetherianRing_stalk_of_isEtale hX ha u
+  obtain ⟨K, _, _, _, A, _, _, _, _, hA⟩ := exists_isHenselization_and_contains 𝒪[U, u]
+    (B.contains_spec_stalk_of_contains U.left.property u)
+  exact ⟨_, _, hA, nonempty_adicCompletion_etaleLocalRing_ringEquiv hX ha x hu K A⟩
+
+/-! ### The base change to the local ring of a chart -/
 
 /-- Let `a : U ⟶ X` be an étale morphism from a scheme to an algebraic space, and `Y ⟶ X` a morphism
 from a regular algebraic space.  Then `Y ×_X Spec 𝒪_{U,u}` is regular. -/

@@ -143,8 +143,7 @@ theorem specAlgLift_comp_specAlgLift {φ' : C' →ₐ[R] A} (ψ : C →ₐ[R] C'
   apply specAlg_hom_ext
   rw [Functor.map_comp, Category.assoc, toScheme_map_specAlgLift, toScheme_map_specAlgLift,
     ← Category.assoc, toScheme_map_specAlgLift, Category.assoc, ← Spec.map_comp,
-    ← CommRingCat.ofHom_comp, ← h]
-  rfl
+    ← CommRingCat.ofHom_comp, ← h, AlgHom.comp_toRingHom]
 
 end Lift
 

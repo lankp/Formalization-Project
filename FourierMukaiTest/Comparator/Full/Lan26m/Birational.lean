@@ -1,0 +1,121 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Affine.Defs
+import FourierMukai.AlgebraicSpace.Birational.Defs
+import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
+import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
+import FourierMukai.AlgebraicSpace.FieldSpaceRingHom.Defs
+import FourierMukai.AlgebraicSpace.Localization.Defs
+import FourierMukai.AlgebraicSpace.OverRat.Defs
+import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
+import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
+import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.DirectImageLocalization.Defs
+import FourierMukai.DirectImageLocalization.Koszul.Defs
+import FourierMukai.DirectImageLocalization.Limits.Defs
+import FourierMukai.DirectImageLocalization.Linear.Defs
+import FourierMukai.DirectImageLocalization.LocalReduction.Defs
+import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
+import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
+import FourierMukai.RelativelyPerfect.Defs
+import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealOrderIso
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
+import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
+import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
+import StacksFrontier.AlgebraicGeometry.Spaces.FormalFunctionsGeometricStalk
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Proper
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackCompositionPullbackData
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedOnComplement
+import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import StacksFrontier.CategoryTheory.Triangulated.Quotient
+import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
+import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
+import FourierMukai.DirectImageLocalization.StructureUnitPermanence
+
+/-!
+# The solution of the third-tier comparator for [Lan26m]: birational morphisms
+
+The statements of `Preprints/Full/Lan26m.lean` on birational morphisms and the permanence of the
+condition on the unit (Section 8), proved from the library's tagged theorems.
+-/
+
+namespace Lan26m
+
+section
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open AlgebraicGeometry AlgebraicGeometry.Space DerivedCategory
+open FourierMukai FourierMukai.AlgebraicSpace FourierMukai.DirectImageLocalization
+open FourierMukai.CategoricalPreliminaries FourierMukai.IntegralTransform
+open FourierMukai.IntegralTransform.Elliptic
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
+
+section BirationalMorphisms
+
+variable {Z X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {c : X' ⟶ X} {f' : Y' ⟶ X'} {c' : Y' ⟶ Y}
+  {T V : BigFppfOver B S hS}
+
+/-- **Lemma 8.9 (1)**, by
+`FourierMukai.DirectImageLocalization.IsStructureUnitIso.comp_iff`. -/
+theorem lem_unit_permanence_composite {b : Z ⟶ Y} (hb : IsStructureUnitIso b) (f : Y ⟶ X) :
+    IsStructureUnitIso (b ≫ f) ↔ IsStructureUnitIso f :=
+  hb.comp_iff f
+
+/-- **Lemma 8.9 (2)**, by
+`FourierMukai.DirectImageLocalization.IsStructureUnitIso.of_isPullback`. -/
+theorem lem_unit_permanence_flat (sq : IsPullback c' f' f c) (hf : IsProperHom f)
+    (hc : IsFlatHom c) (h : IsStructureUnitIso f) : IsStructureUnitIso f' :=
+  h.of_isPullback sq hf hc
+
+/-- **Lemma 8.9 (2)**, by
+`FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_of_isPullback_of_isSurjective`. -/
+theorem lem_unit_permanence_flat_converses (sq : IsPullback c' f' f c)
+    (hf : IsProperHom f) (hc : IsFlatHom c) (hs : Space.IsSurjective B S hS c.hom) :
+    IsStructureUnitIso f' ↔ IsStructureUnitIso f :=
+  isStructureUnitIso_iff_of_isPullback_of_isSurjective sq hf hc hs
+
+/-- **Lemma 8.9 (3)**, by
+`FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_forall_stalkHom`. -/
+theorem lem_unit_permanence_points {T : BigFppfOver B S hS}
+    (f : Y ⟶ Space.yonedaSpace B S hS T) (hf : IsProperHom f) :
+    IsStructureUnitIso f ↔ ∀ p : (BigFppfOver.toScheme B S hS).obj T,
+      IsStructureUnitIso (pullback.snd f (stalkHom T p)) :=
+  isStructureUnitIso_iff_forall_stalkHom f hf
+
+/-- **Lemma 8.9 (4)**, by
+`FourierMukai.DirectImageLocalization.IsStructureUnitIso.isIntegral_and_isIntegrallyClosed`. -/
+theorem lem_unit_permanence_normal (h : V ⟶ T)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
+    [IsLocalRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
+    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
+    [_root_.AlgebraicGeometry.IsNormal ((BigFppfOver.toScheme B S hS).obj V)]
+    (hu : IsStructureUnitIso (schemeSpaceMap h)) :
+    IsIntegral ((BigFppfOver.toScheme B S hS).obj V) ∧
+      IsDomain Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ∧
+      IsIntegrallyClosed Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
+  hu.isIntegral_and_isIntegrallyClosed h
+
+end BirationalMorphisms
+
+end
+
+end Lan26m

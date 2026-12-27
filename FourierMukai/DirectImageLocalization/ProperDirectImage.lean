@@ -9,6 +9,7 @@ public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 import FourierMukai.AlgebraicSpace.Coherent.Permanence
+import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.BaseChange.Properness.PreservesPerfect
 import FourierMukai.Duality.RepresentedCoherent
 import FourierMukai.IntegralTransform.Kernels.Basic
@@ -248,6 +249,12 @@ theorem dbCohSupported_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsPro
     {T : Set (Pts X)} (hT : IsClosed T) :
     DbCohSupported Y (ptsMap f ⁻¹' T) ≤ (DbCohSupported X T).inverseImage (push f) :=
   fun E hE ↦ ⟨dbCoh_push f hX hf E hE.1, supp_push_subset f hT hE.2⟩
+
+/-- The preimage of `T` under `b ∘ a` is the preimage under `a` of the preimage under `b`. -/
+theorem ptsMap_comp_preimage {V W : AlgebraicSpaces B S hS} (a : V ⟶ W) (b : W ⟶ X)
+    (T : Set (Pts X)) :
+    ptsMap (a ≫ b) ⁻¹' T = ptsMap a ⁻¹' (ptsMap b ⁻¹' T) :=
+  Set.ext fun q ↦ iff_of_eq (congrArg (· ∈ T) (BaseChange.ptsMap_comp_apply a b q))
 
 /-! ### The derived inverse image -/
 

@@ -10,6 +10,7 @@ public import FourierMukai.DirectImageLocalization.Defs
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
 import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Proper
 
 /-!
 # The localization of the direct image along a composite
@@ -58,28 +59,15 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V W X : AlgebraicSpaces B S hS}
 
+/-- A composite of proper morphisms is proper. -/
+theorem isProperHom_comp {a : V ⟶ W} {b : W ⟶ X} (ha : IsProperHom a) (hb : IsProperHom b) :
+    IsProperHom (a ≫ b) :=
+  isProper_comp B S hS V.2 W.2 X.2 a.hom b.hom ha hb
+
 section Functor
 
 variable (a : V ⟶ W) (b : W ⟶ X) (hW : IsNoetherianSpace W) (ha : IsProperHom a)
   {T : Set (Pts X)} (hT : IsClosed (ptsMap b ⁻¹' T))
-
-/-- The preimage of `T` under `b ∘ a` is the preimage under `a` of the preimage under `b`. -/
-theorem ptsMap_comp_preimage (T : Set (Pts X)) :
-    ptsMap (a ≫ b) ⁻¹' T = ptsMap a ⁻¹' (ptsMap b ⁻¹' T) :=
-  Set.ext fun q ↦ iff_of_eq (congrArg (· ∈ T) (BaseChange.ptsMap_comp_apply a b q))
-
-/-- The direct image `Ra_* : D^b_{coh,|b ∘ a|⁻¹(T)}(V) ⥤ D^b_{coh,|b|⁻¹(T)}(W)`.  An abbreviation,
-so that what holds for the restriction of a functor to full subcategories applies. -/
-abbrev supportedPushComp : (DbCohSupported V (ptsMap (a ≫ b) ⁻¹' T)).FullSubcategory ⥤
-    (DbCohSupported W (ptsMap b ⁻¹' T)).FullSubcategory :=
-  (DbCohSupported W (ptsMap b ⁻¹' T)).lift ((DbCohSupported V (ptsMap (a ≫ b) ⁻¹' T)).ι ⋙ push a)
-    fun A ↦ dbCohSupported_push a hW ha hT _ (ptsMap_comp_preimage a b T ▸ A.property)
-
-instance instCommShiftSupportedPushComp : (supportedPushComp a b hW ha hT).CommShift ℤ :=
-  ObjectProperty.commShiftLift _ _ _
-
-instance isTriangulated_supportedPushComp : (supportedPushComp a b hW ha hT).IsTriangulated :=
-  ObjectProperty.isTriangulated_lift _ _ _
 
 /-- An object of `D^b_{coh,|b ∘ a|⁻¹(T)}(V)` is sent to zero by `R(b ∘ a)_*` if and only if its
 direct image `Ra_*` is sent to zero by `Rb_*`. -/
@@ -113,9 +101,9 @@ instance isTriangulated_quotientPushComp : (quotientPushComp a b hW ha hT).IsTri
 variable (hX : IsNoetherianSpace X) (hb : IsProperHom b) (hT' : IsClosed T)
 
 /-- The composite `Rb_* ∘ Ra_*` is `R(b ∘ a)_*` on the supported categories. -/
-def supportedPushCompIso (hab : IsProperHom (a ≫ b)) :
+def supportedPushCompIso :
     supportedPushComp a b hW ha hT ⋙ supportedPush b hX hb hT' ≅
-      supportedPush (a ≫ b) hX hab hT' :=
+      supportedPush (a ≫ b) hX (isProperHom_comp ha hb) hT' :=
   NatIso.ofComponents
     (fun A ↦ ObjectProperty.isoMk _
       (((BaseChange.pullPseudofunctor B S hS).pushComp a b).symm.app A.obj))
@@ -127,14 +115,16 @@ by `Ra_*` with `Φ^T_b` is isomorphic to `Φ^T_{b ∘ a}`.
 
 Source statement: "Its composite with $\Phi^T_b$ is isomorphic to $\Phi^T_{b \circ a}$." -/
 @[paper Lan26m "lem:composition-tor" "(compatibility)"]
-def quotientPushCompIso (hab : IsProperHom (a ≫ b)) :
-    quotientPushComp a b hW ha hT ⋙ quotientPush b hX hb hT' ≅ quotientPush (a ≫ b) hX hab hT' :=
+def quotientPushCompIso :
+    quotientPushComp a b hW ha hT ⋙ quotientPush b hX hb hT' ≅
+      quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT' :=
   Localization.liftNatIso (toSupportedQuotient (a ≫ b) T) (supportedKernel (a ≫ b) T).trW
     (toSupportedQuotient (a ≫ b) T ⋙ quotientPushComp a b hW ha hT ⋙ quotientPush b hX hb hT')
-    (toSupportedQuotient (a ≫ b) T ⋙ quotientPush (a ≫ b) hX hab hT') _ _ <|
+    (toSupportedQuotient (a ≫ b) T ⋙ quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT') _ _ <|
     Functor.isoWhiskerRight (Functor.mapVerdierQuotientIso _ _ _ _) (quotientPush b hX hb hT') ≪≫
       Functor.isoWhiskerLeft (supportedPushComp a b hW ha hT) (quotientPushIso b hX hb hT') ≪≫
-      supportedPushCompIso a b hW ha hT hX hb hT' hab ≪≫ (quotientPushIso (a ≫ b) hX hab hT').symm
+      supportedPushCompIso a b hW ha hT hX hb hT' ≪≫
+        (quotientPushIso (a ≫ b) hX (isProperHom_comp ha hb) hT').symm
 
 end Functor
 
@@ -242,16 +232,16 @@ Source statement: "Hence, $\Phi^T_{b \circ a}$ is fully faithful (resp.\ an equi
 only if, $\Phi^T_b$ is such." -/
 @[paper Lan26m "lem:composition-tor" "(full faithfulness)"]
 theorem IsStructureUnitIso.quotientPush_comp_iff (hX : IsNoetherianSpace X) (hb : IsProperHom b)
-    (hab : IsProperHom (a ≫ b)) (hT' : IsClosed T) :
-    (((quotientPush (a ≫ b) hX hab hT').Full ∧ (quotientPush (a ≫ b) hX hab hT').Faithful) ↔
-        (quotientPush b hX hb hT').Full ∧ (quotientPush b hX hb hT').Faithful) ∧
-      ((quotientPush (a ≫ b) hX hab hT').IsEquivalence ↔
-        (quotientPush b hX hb hT').IsEquivalence) := by
+    (hT' : IsClosed T) :
+    let Φ := quotientPush b hX hb hT'
+    let Φ' := quotientPush (a ≫ b) hX (isProperHom_comp ha hb) hT'
+    ((Φ'.Full ∧ Φ'.Faithful) ↔ Φ.Full ∧ Φ.Faithful) ∧ (Φ'.IsEquivalence ↔ Φ.IsEquivalence) := by
+  intro Φ Φ'
   have hT := hT'.preimage (continuous_pointsMap B S hS b.hom)
   have := h.isEquivalence_quotientPushComp hW ha hT H
   obtain ⟨h₁, h₂, h₃, -⟩ := Functor.full_and_faithful_and_essSurj_and_hasRetractDenseImage_iff
     (quotientPushComp a b hW ha hT) (𝟭 _)
-    (Functor.rightUnitor _ ≪≫ (quotientPushCompIso a b hW ha hT hX hb hT' hab).symm)
+    (Functor.rightUnitor _ ≪≫ (quotientPushCompIso a b hW ha hT hX hb hT').symm)
   refine ⟨and_congr h₁ h₂, fun _ ↦ ?_, fun _ ↦ ?_⟩
   · have := h₁.1 inferInstance
     have := h₂.1 inferInstance

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
+public import FourierMukai.AlgebraicSpace.Localization.EssSurj
 public import FourierMukai.DirectImageLocalization.ProperDirectImage
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Kernel
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientLift
@@ -36,6 +37,12 @@ an exact functor `Φ^T_f` from the Verdier quotient by it to `D^b_{coh,T}(X)`.  
 * `FourierMukai.DirectImageLocalization.quotientPush`: the functor `Φ^T_f`.
 * `FourierMukai.DirectImageLocalization.quotientPushIso`: its composite with the quotient functor is
   the direct image.
+* `FourierMukai.DirectImageLocalization.supportedInclusion`: the inclusion of
+  `D^b_{coh,T'}(X)` into `D^b_{coh,T}(X)`.
+* `FourierMukai.DirectImageLocalization.supportedPull`: the functor `Lg^*` of a flat morphism `g`
+  between the categories with supports.
+* `FourierMukai.DirectImageLocalization.supportedPushComp`: the direct image `Ra_*` for a composite
+  `b ∘ a`, from `D^b_{coh,|b ∘ a|⁻¹(T)}(V)` to `D^b_{coh,|b|⁻¹(T)}(W)`.
 
 ## References
 
@@ -202,5 +209,67 @@ abbrev quotientPushTop : SupportedQuotient f Set.univ ⥤
   quotientPush f hX hf isClosed_univ
 
 end Functor
+
+/-! ### Change of the support and flat inverse image -/
+
+section Pull
+
+/-- The inclusion of `D^b_{coh,T'}(X)` into `D^b_{coh,T}(X)` for `T' ⊆ T`.  An abbreviation, so that
+what holds for the restriction of a functor to full subcategories applies. -/
+abbrev supportedInclusion {T' T : Set (Pts X)} (h : T' ⊆ T) :
+    (DbCohSupported X T').FullSubcategory ⥤ (DbCohSupported X T).FullSubcategory :=
+  (DbCohSupported X T).lift (DbCohSupported X T').ι fun E ↦ ⟨E.property.1, E.property.2.trans h⟩
+
+instance instCommShiftSupportedInclusion {T' T : Set (Pts X)} (h : T' ⊆ T) :
+    (supportedInclusion h).CommShift ℤ :=
+  ObjectProperty.commShiftLift _ _ _
+
+instance isTriangulated_supportedInclusion {T' T : Set (Pts X)} (h : T' ⊆ T) :
+    (supportedInclusion h).IsTriangulated :=
+  ObjectProperty.isTriangulated_lift _ _ _
+
+variable {X' : AlgebraicSpaces B S hS}
+
+/-- The functor `Lg^* : D^b_{coh,T}(X) ⥤ D^b_{coh,T'}(X')` of a flat morphism `g : X' ⟶ X`, for a
+subset `T'` of `|X'|` that contains `|g|⁻¹(T)`.  An abbreviation, so that what holds for the
+restriction of a functor to full subcategories applies. -/
+abbrev supportedPull (g : X' ⟶ X) (hg : IsFlatHom g) {T : Set (Pts X)} {T' : Set (Pts X')}
+    (h : ptsMap g ⁻¹' T ⊆ T') :
+    (DbCohSupported X T).FullSubcategory ⥤ (DbCohSupported X' T').FullSubcategory :=
+  (DbCohSupported X' T').lift ((DbCohSupported X T).ι ⋙ pull g) fun E ↦
+    ⟨dbCoh_pull_of_isFlat g hg E.property.1,
+      (supp_pull_subset g E.property.2).trans h⟩
+
+instance instCommShiftSupportedPull (g : X' ⟶ X) (hg : IsFlatHom g) {T : Set (Pts X)}
+    {T' : Set (Pts X')} (h : ptsMap g ⁻¹' T ⊆ T') : (supportedPull g hg h).CommShift ℤ :=
+  ObjectProperty.commShiftLift _ _ _
+
+instance isTriangulated_supportedPull (g : X' ⟶ X) (hg : IsFlatHom g) {T : Set (Pts X)}
+    {T' : Set (Pts X')} (h : ptsMap g ⁻¹' T ⊆ T') : (supportedPull g hg h).IsTriangulated :=
+  ObjectProperty.isTriangulated_lift _ _ _
+
+end Pull
+
+/-! ### The direct image along the first factor of a composite -/
+
+section Composite
+
+variable {V W : AlgebraicSpaces B S hS} (a : V ⟶ W) (b : W ⟶ X) (hW : IsNoetherianSpace W)
+  (ha : IsProperHom a) {T : Set (Pts X)} (hT : IsClosed (ptsMap b ⁻¹' T))
+
+/-- The direct image `Ra_* : D^b_{coh,|b ∘ a|⁻¹(T)}(V) ⥤ D^b_{coh,|b|⁻¹(T)}(W)`.  An abbreviation,
+so that what holds for the restriction of a functor to full subcategories applies. -/
+abbrev supportedPushComp : (DbCohSupported V (ptsMap (a ≫ b) ⁻¹' T)).FullSubcategory ⥤
+    (DbCohSupported W (ptsMap b ⁻¹' T)).FullSubcategory :=
+  (DbCohSupported W (ptsMap b ⁻¹' T)).lift ((DbCohSupported V (ptsMap (a ≫ b) ⁻¹' T)).ι ⋙ push a)
+    fun A ↦ dbCohSupported_push a hW ha hT _ (ptsMap_comp_preimage a b T ▸ A.property)
+
+instance instCommShiftSupportedPushComp : (supportedPushComp a b hW ha hT).CommShift ℤ :=
+  ObjectProperty.commShiftLift _ _ _
+
+instance isTriangulated_supportedPushComp : (supportedPushComp a b hW ha hT).IsTriangulated :=
+  ObjectProperty.isTriangulated_lift _ _ _
+
+end Composite
 
 end FourierMukai.DirectImageLocalization

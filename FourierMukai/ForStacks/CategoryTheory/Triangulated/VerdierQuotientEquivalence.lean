@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientLift
 public import Mathlib.CategoryTheory.Localization.Equivalence
 public import Mathlib.CategoryTheory.Triangulated.LocalizingSubcategory
@@ -22,6 +23,9 @@ induce on the quotients.
 
 * `CategoryTheory.Functor.isLocalization_comp_trW`: the composite of `G` and a quotient functor of
   `C'` is a quotient functor of `C`.
+* `CategoryTheory.Functor.isEquivalence_mapVerdierQuotient`: the functor induced by `G` on the
+  quotients is an equivalence.
+* `CategoryTheory.Functor.isEquivalence_liftVerdierQuotient`: the functor induced by a localization.
 * `CategoryTheory.Functor.kernel_eq_inverseImage_kernel_of_iso`: the kernels.
 * `CategoryTheory.Functor.exists_isEquivalence_liftVerdierQuotient_iso`: the functors on the
   quotients.
@@ -70,6 +74,15 @@ theorem isLocalization_comp_trW (q' : C' ⥤ Q') [q'.IsLocalization A'.trW] :
       (G.asEquivalence.counitIso.app Y) (G.asEquivalence.counitIso.hom.naturality f).symm)).2 hf
   · exact Localization.inverts q' A'.trW _ ((ObjectProperty.inverseImage_trW_iff A' G _).1 hf)
 
+include hG in
+/-- If `G : C ⥤ C'` is an exact equivalence and `A` is the preimage of `A'`, then the functor
+`C/A ⥤ C'/A'` induced by `G` is an equivalence. -/
+theorem isEquivalence_mapVerdierQuotient (q : C ⥤ Q) [q.IsLocalization A.trW] (q' : C' ⥤ Q')
+    [q'.IsLocalization A'.trW] : (G.mapVerdierQuotient hG.le q q').IsEquivalence := by
+  have := G.isLocalization_comp_trW hG q'
+  exact isEquivalence_of_iso (Localization.liftNatIso q A.trW (G ⋙ q') (G ⋙ q')
+    (Localization.uniq q (G ⋙ q') A.trW).functor (G.mapVerdierQuotient hG.le q q') (Iso.refl _))
+
 /-- If `F` and `F'` correspond to each other under a functor `G` and a fully faithful functor `H`,
 then the kernel of `F` is the preimage of that of `F'`. -/
 theorem kernel_eq_inverseImage_kernel_of_iso {C C' D D' : Type*} [Category* C] [Category* C']
@@ -99,5 +112,15 @@ theorem exists_isEquivalence_liftVerdierQuotient_iso :
   exact (associator _ _ _).symm ≪≫ isoWhiskerRight (F.liftVerdierQuotientIso hF q) H ≪≫ α ≪≫
     isoWhiskerLeft G (F'.liftVerdierQuotientIso hF' q').symm ≪≫ (associator _ _ _).symm ≪≫
     isoWhiskerRight e.symm _ ≪≫ associator _ _ _
+
+omit [HasZeroObject C'] [HasShift C' ℤ] [Preadditive C'] [∀ n : ℤ, (shiftFunctor C' n).Additive]
+  [Pretriangulated C'] [HasZeroObject D'] [HasShift D' ℤ] [Preadditive D']
+  [∀ n : ℤ, (shiftFunctor D' n).Additive] [Pretriangulated D'] in
+/-- If an exact functor `F` that kills `A` is itself a Verdier localization at `A`, then the functor
+that it induces on every Verdier quotient by `A` is an equivalence. -/
+theorem isEquivalence_liftVerdierQuotient [F.IsLocalization A.trW] :
+    (F.liftVerdierQuotient hF q).IsEquivalence :=
+  isEquivalence_of_iso (Localization.liftNatIso q A.trW F F (Localization.uniq q F A.trW).functor
+    (F.liftVerdierQuotient hF q) (Iso.refl _))
 
 end CategoryTheory.Functor

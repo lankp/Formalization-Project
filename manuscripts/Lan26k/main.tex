@@ -199,8 +199,8 @@ $E$, the functor $\Phi_E$ restricts to an equivalence
 integral transforms, rather than arbitrary equivalences of triangulated
 categories.
 
-For projective $k$-schemes, every exact $k$-linear equivalence is naturally isomorphic to a functor of the form $\Phi_E$ \cite[Corollary 1.3]{Ballard:2009}.
-Hence, for projective $k$-schemes, our results apply to arbitrary exact $k$-linear equivalences.
+If there exists an exact $k$-linear equivalence $D^b_{\operatorname{coh}}(Y_1)\to D^b_{\operatorname{coh}}(Y_2)$ for projective $k$-schemes, then there exists one of the form $\Phi_E$ \cite[Theorem 7.13]{Ballard:2009}.
+Hence, for projective $k$-schemes, our results apply whenever there exists an exact $k$-linear equivalence.
 See \Cref{cor:intro_projective}. 
 Our main result concerns Krull dimension and requires none of smoothness, projectivity, or equidimensionality.
 
@@ -263,7 +263,8 @@ Our main theorem is as follows.
 \end{corollary}
 
 \begin{proof}
-	By \cite[Corollary 1.3]{Ballard:2009}, the equivalence is naturally isomorphic to the restriction of $\Phi_E$ for some $E\in D^b_{\operatorname{coh}}(Y_1\times_k Y_2)$.
+	By \cite[Theorem 7.13]{Ballard:2009}, there exists $E\in D^b_{\operatorname{coh}}(Y_1\times_k Y_2)$ such that $\Phi_E\colon D_{\operatorname{qc}}(Y_1)\to D_{\operatorname{qc}}(Y_2)$ is an equivalence.
+	It restricts to an equivalence on $D^b_{\operatorname{coh}}$ by \cite[Remark 2.7 and Lemma 10.9]{GuisadoVillalgordo/Lank:2026}.
 	Hence, $Y_1$ and $Y_2$ are Fourier--Mukai partners, and so \Cref{introthm:main} applies.
 \end{proof}
 

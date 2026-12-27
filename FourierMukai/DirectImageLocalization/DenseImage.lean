@@ -20,6 +20,7 @@ import FourierMukai.AlgebraicSpace.Regular
 import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.BaseChange.Properness.PreservesPerfect
 import FourierMukai.DirectImageLocalization.Basic
+import FourierMukai.DirectImageLocalization.FibrePoints
 import FourierMukai.DirectImageLocalization.GenericDirectImage
 import FourierMukai.DirectImageLocalization.Lift
 import FourierMukai.Duality.RepresentedCoherent

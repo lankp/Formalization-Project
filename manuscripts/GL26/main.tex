@@ -1907,7 +1907,7 @@ where $p_{ij}\colon Y_1\times_S Y_2\times_S Y_3 \to Y_i\times_S Y_j$ is the proj
 		Indeed, the results of this section hold without this extra hypothesis.
 		Later on we will only consider relatively perfect complexes that are also pseudocoherent.
 		\item \label[remark]{rmk:relative_perfects3} Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-separated algebraic spaces.
-		We claim that for any $E$ is $f$-perfect if, and only if, there exists $[a,b]\subseteq \mathbb{Z}$ such that $\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and $M\in \operatorname{Qcoh}(X)$.
+		We claim that any $E\in D_{\operatorname{qc}}(Y)$ is $f$-perfect if, and only if, there exists $[a,b]\subseteq \mathbb{Z}$ such that $\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and $M\in \operatorname{Qcoh}(X)$.
 		This is akin to \cite[Lemma 3.1]{GuisadoVillalgordo/Lank/ManaliRahul/Pavic:2025}. 
 		First, suppose that $E\otimes^{\mathbf{L}} \mathbf{L}f^\ast  D^b_{\operatorname{qc}}(X) \subseteq D^b_{\operatorname{qc}}(Y)$.
 		Assume the contrary.
@@ -1927,7 +1927,7 @@ where $p_{ij}\colon Y_1\times_S Y_2\times_S Y_3 \to Y_i\times_S Y_j$ is the proj
 			E\otimes^{\mathbf{L}} \mathbf{L} f^\ast B\in \langle \{ E\otimes^{\mathbf{L}} \mathbf{L} f^\ast \mathcal{H}^i (B) \}_{i\in \mathbb{Z}} \rangle\subseteq D^b_{\operatorname{qc}}(Y).
 		\end{displaymath}
 		This completes the proof.
-		\item \label[remark]{rmk:relative_perfects4} Recall that a morphism $f\colon Y\to X$ of quasi-compact quasi-separated algebraic spaces has \textbf{finite tor-dimension} if there exists $[a,b]\subseteq \mathbb{Z}$ such that $\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and $M\in \operatorname{Qcoh}(X)$.
+		\item \label[remark]{rmk:relative_perfects4} Recall that a morphism $f\colon Y\to X$ of quasi-compact quasi-separated algebraic spaces has \textbf{finite tor-dimension} if there exists $[a,b]\subseteq \mathbb{Z}$ such that $\mathcal{H}^j (\mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and $M\in \operatorname{Qcoh}(X)$.
 		Hence, by \eqref{rmk:relative_perfects3}, $\mathcal{O}_Y$ is $f$-perfect if, and only if, $f$ has finite tor-dimension. 
 		In such a case, it follows from \Cref{prop:perfectness} that every perfect complex on $Y$ is $f$-perfect.
 		Conversely, if every perfect complex on $Y$ is $f$-perfect, then so is $\mathcal{O}_Y$, and hence $f$ is of finite tor-dimension.
@@ -2543,6 +2543,9 @@ where $p_{ij}\colon Y_1\times_S Y_2\times_S Y_3 \to Y_i\times_S Y_j$ is the proj
 		\end{aligned}
 	\end{displaymath}
 	However, $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(P,\mathcal{O}_{Y})$ is a compact generator, and so the claim follows.
+	Indeed, consider the collection of $Q\in \operatorname{Perf}(Y)$ such that $\operatorname{Hom}(\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(Q,\mathcal{O}_{Y}), E[n])\cong 0$ for all $n\in \mathbb{Z}$.
+	It is a thick subcategory of $\operatorname{Perf}(Y)$ which contains $P$, and so it is $\operatorname{Perf}(Y)$ \cite[\href{https://stacks.math.columbia.edu/tag/09SR}{Tag 09SR}]{StacksProject}.
+	Taking $Q=\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(P,\mathcal{O}_{Y})$ yields $\operatorname{Hom}(P, E[n])\cong 0$ for all $n\in \mathbb{Z}$, and hence $E\cong 0$.
 \end{proof}
 
 \begin{lemma}
@@ -2586,7 +2589,7 @@ where $p_{ij}\colon Y_1\times_S Y_2\times_S Y_3 \to Y_i\times_S Y_j$ is the proj
 	By \Cref{lem:neeman188},
 	%%NOTE: Use D^+_{qc}
 	$\mathbf{L}(s^\prime)^\ast f^! E \cong (f^\prime)^! \mathbf{L}s^\ast E$.
-	Note that $\mathbf{L}s^\ast E\in D^+_{\operatorname{qc}}(U)$.
+	Note that $\mathbf{L}s^\ast E\in D^+_{\operatorname{coh}}(U)$ because $s$ is flat and $E\in D^+_{\operatorname{coh}}(X)$.
 
 	Choose an \'{e}tale surjective morphism $t\colon V \to Y\times_{X} U$ from an affine scheme.
 	Consider the fibered square
@@ -2782,11 +2785,11 @@ where $p_{ij}\colon Y_1\times_S Y_2\times_S Y_3 \to Y_i\times_S Y_j$ is the proj
 		\item \label{lem:boundedness_via_coaisle1} $E\in D^+_{\operatorname{qc},Z}(X)$
 		\item \label{lem:boundedness_via_coaisle2} there exists $i\geq 0$ such that $\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$.
 	\end{enumerate}
-	A similar argument holds for objects in $D^-_{\operatorname{qc}}(X)$ where we take $[-t]$.
+	Moreover, if $Z=|X|$, then $E\in D^-_{\operatorname{qc}}(X)$ if, and only if, there exists $i\geq 0$ such that $\operatorname{Hom}(G[-t],E)\cong 0$ if $t\geq i$.
 \end{lemma}
 
 \begin{proof}
-	We prove the case for $Z=|X|$.
+	We first prove the equivalence in the case $Z=|X|$.
 	The general case can be argued analogously.
 	It is possible to argue directly from \cite[\href{https://stacks.math.columbia.edu/tag/0GFH}{Tags 0GFH} and \href{https://stacks.math.columbia.edu/tag/0GFI}{0GFI}]{StacksProject} but we provide an alternate proof.
 
@@ -2812,7 +2815,7 @@ where $p_{ij}\colon Y_1\times_S Y_2\times_S Y_3 \to Y_i\times_S Y_j$ is the proj
 	This implies that $E \in D^{\geq - N}_{\operatorname{qc}}(X)$ for some $N \gg 1$.
 	Consequently, $E\in D^+_{\operatorname{qc}}(X)$.
 
-	The last claim is argued similarly the argument above.
+	The last claim is \cite[\href{https://stacks.math.columbia.edu/tag/0GFH}{Tag 0GFH}]{StacksProject}.
 \end{proof}
 
 \begin{proposition}
@@ -3952,17 +3955,30 @@ Any equivalence can be upgraded to an adjoint equivalence \cite[Corollary 4.3.6,
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 Mates arise naturally within the operations of the six functor formalism.
-For instance \cite[Example 4.5]{Bergh/Schnurer:2020},
-if $f\colon X\to Y$ is a morphism of algebraic spaces and given $E\in D_{\operatorname{qc}}(Y)$, the natural transformations
-\begin{displaymath}
-	\begin{gathered}
-		\mathbf{L}f^\ast E\otimes^{\mathbf{L}}f^\ast(-)\to
-		f^\ast(E\otimes^{\mathbf{L}}-),\\
-		f^\ast\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)\to
-		\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(\mathbf{L}f^\ast E,\mathbf{L}f^\ast(-)),
-	\end{gathered}
-\end{displaymath}
-are mates with respect to the adjunctions $E\otimes^{\mathbf{L}}(-)\dashv\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)$ and $\mathbf{L}f^\ast E\otimes^{\mathbf{L}}(-)\dashv\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(\mathbf{L}f^\ast E,-)$.
+For instance, if $f\colon X\to Y$ is a morphism of algebraic spaces and given $E\in D_{\operatorname{qc}}(Y)$:
+
+\begin{enumerate}
+	\item \cite[Example 4.5]{Bergh/Schnurer:2020}
+	The natural transformations
+	\begin{displaymath}
+		\begin{gathered}
+			\mathbf{L}f^\ast E\otimes^{\mathbf{L}}\mathbf{L}f^\ast(-)\to
+			\mathbf{L}f^\ast(E\otimes^{\mathbf{L}}-),\\
+			\mathbf{L}f^\ast\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)\to
+			\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(\mathbf{L}f^\ast E,\mathbf{L}f^\ast(-)),
+		\end{gathered}
+	\end{displaymath}
+	are mates with respect to the adjunctions $E\otimes^{\mathbf{L}}(-)\dashv\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)$ and $\mathbf{L}f^\ast E\otimes^{\mathbf{L}}(-)\dashv\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(\mathbf{L}f^\ast E,-)$.
+	\item The natural transformations
+	\begin{displaymath}
+		\begin{gathered}
+			\mathbf{L}f^\ast(E\otimes^{\mathbf{L}}-)\to\mathbf{L}f^\ast E\otimes^{\mathbf{L}}\mathbf{L}f^\ast(-),\\
+			E\otimes^{\mathbf{L}}\mathbf{R}f_\ast(-)\to \mathbf{R}f_\ast(\mathbf{L}f^\ast E\otimes^{\mathbf{L}}-),
+		\end{gathered}
+	\end{displaymath}
+	are mates with respect to the adjunctions $\mathbf{L}f^\ast\dashv \mathbf{R}f_\ast$ and $\mathbf{L}f^\ast\dashv \mathbf{R}f_\ast$.
+	See \cite[Lemma 3.4.7 (i)]{Lipman:2009} against \Cref{lem:morph_adj3}.
+\end{enumerate}
 
 There are three different canonical maps regarded as `base change morphisms' in the theory of algebraic spaces, named as $^\ast$-$_\ast$, $_\ast$-$^\times$, and $^\ast$-$^\times$ base change morphism.\footnote{We read
 $^\ast$-$_\ast$, $_\ast$-$^\times$, and $^\ast$-$^\times$ as `upper star-lower star,' `lower star-upper cross,' and `upper star-upper cross.'}
@@ -4316,7 +4332,7 @@ Vertical pasting is obtained by a dual argument, see \Cref{rem:hor_pasting_bc2,r
 	The resulting pasted left mate in
 	\eqref{eq:pseudofunct_of_lower_star_and_upper_star_upper_cross_vert_paste} is \eqref{eq:upper_star_lower_star_hor_paste}.
 	Hence, by \Cref{lem:mates_double_cat_iso}, it suffices to show that the pasted right mate in \eqref{eq:pseudofunct_of_lower_star_and_upper_star_upper_cross_vert_paste}
-	identifies with the pseudofunctoriality isomorphism $\mathbf{R}f_\ast\mathbf{R}(g\circ g)_\ast\cong\mathbf{R}(h\circ h^\prime)_\ast\mathbf{R}f^{\prime\prime}_\ast$ of the outer rectangle of \eqref{eq:horizontal_cart_rect}.
+	identifies with the pseudofunctoriality isomorphism $\mathbf{R}f_\ast\mathbf{R}(g\circ g^\prime)_\ast\cong\mathbf{R}(h\circ h^\prime)_\ast\mathbf{R}f^{\prime\prime}_\ast$ of the outer rectangle of \eqref{eq:horizontal_cart_rect}.
 	This follows from the fact that $\mathbf{R}(-)_\ast$ is a pseudofunctor (this is one of the numerous claims contained in \Cref{lem:spacey_Lipman_Hashimoto}), so in particular,
 	the pseudofunctoriality isomorphism is associative, i.e.\ \cite[(3.6.5.1)]{Lipman:2009} holds for $\mathbf{R}(-)_\ast$.
 	This finishes the proof of the claim for $^\ast$-$_\ast$ base change morphism.
@@ -4364,7 +4380,7 @@ Vertical pasting is obtained by a dual argument, see \Cref{rem:hor_pasting_bc2,r
 		\vartheta_{\textrm{rect}}\colon
 		\mathbf{L}(h\circ h^\prime)^\ast
 		\mathbf{R}f_\ast
-		\xrightarrow{\cong}
+		\to
 		\mathbf{R}f^{\prime\prime}_\ast
 		\mathbf{L}(g\circ g^\prime)^\ast,
 	\end{displaymath}
@@ -4504,7 +4520,7 @@ Vertical pasting is obtained by a dual argument, see \Cref{rem:hor_pasting_bc2,r
 
 	\eqref{lem:characterize_tor-independence1} $\iff$ \eqref{lem:characterize_tor-independence3}.
 	See \cite[\href{https://stacks.math.columbia.edu/tag/08IR}{Tag 08IR}]{StacksProject} for the backwards direction.
-	We give a different proof by showing we can reduce to the situation when \eqref{diag:abstract_base_change} is a fibered square of affine schemes,
+	We prove the forward direction by showing we can reduce to the situation when \eqref{diag:abstract_base_change} is a fibered square of affine schemes,
 	in which case the result is \cite[Lemma 3.10.3.1]{Lipman:2009}, or \cite[proof of Theorem 22.99]{Gortz/Wedhorn:2023}.
 	First, we reduce to the case when $Z$ is an affine scheme.
 	Choose an \'{e}tale presentation $t\colon V\to Z$ with $V$ an affine scheme.
@@ -4608,11 +4624,15 @@ Vertical pasting is obtained by a dual argument, see \Cref{rem:hor_pasting_bc2,r
 	since $\vartheta_l$ is an isomorphism by \Cref{lem:etale_presen_bc}, from \Cref{lem:upper_star_lower_star_pastes_horizontally} we deduce that the $^\ast$-$_\ast$ base change morphism for the outer rectangle is an isomorphism if, and only if, so is $\mathbf{L}(h^\prime)^\ast\vartheta_\square$, which in turn happens if, and only if, $\vartheta_\square$ is an isomorphism (\Cref{lem:faithfully_flat_is_conservative}).
 	On the other hand, by \cite[\href{https://stacks.math.columbia.edu/tag/08IQ}{Tag 08IQ}]{StacksProject} the outer rectangle is tor-independent if, and only if, the right square is tor-independent.
 	This shows we may assume both $Z^\prime$ and $Z$ are affine schemes.
-	The reduction to $X$ an affine scheme is the flipped argument.
-	Namely, one takes an \'{e}tale presentation $U\to X$ with $U$ an affine scheme.
-	Then one performs the flipped argument as before by invoking the vertical analogue to
+	Next, we reduce to the case $X$ is an affine scheme, which is the flipped argument.
+	Suppose $\vartheta_\square$ is an isomorphism.
+	Choose an \'{e}tale presentation $u\colon U\to X$ with $U$ an affine scheme.
+	As $u$ is flat, the $^\ast$-$_\ast$ base change morphism for the fibered square obtained from $u$ and $q^\prime$ is an isomorphism \cite[\href{https://stacks.math.columbia.edu/tag/08IR}{Tag 08IR}]{StacksProject}.
+	Then the vertical analogue to
 	\Cref{lem:upper_star_lower_star_pastes_horizontally}
-	(see \Cref{rem:hor_pasting_bc2}).
+	(see \Cref{rem:hor_pasting_bc2})
+	shows that the $^\ast$-$_\ast$ base change morphism for the fibered square obtained from $p\circ u$ and $q$ is an isomorphism.
+	By \cite[\href{https://stacks.math.columbia.edu/tag/08IQ}{Tag 08IQ}]{StacksProject}, if this square is tor-independent, then so is \eqref{diag:abstract_base_change}.
 	This shows we may assume that \eqref{diag:abstract_base_change} is a diagram of affine schemes and thus the claim is \cite[Lemma 3.10.3.1]{Lipman:2009}, or \cite[proof of Theorem 22.99]{Gortz/Wedhorn:2023}.
 \end{proof}
 
@@ -4957,7 +4977,7 @@ The following result is used extensively in the proof of \Cref{lem:base_change_r
 	\begin{displaymath}
 		\alpha\colon E\to \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}} ( \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(E, A) , A).
 	\end{displaymath}
-	Choose an \'{e}tale presentation $s\colon U \to X$.
+	Choose an \'{e}tale presentation $s\colon U \to X$ from an affine scheme.
 	Then it follows that $\mathbf{L}s^\ast E$ is isomorphic to $\operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}} ( \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(\mathbf{L}s^\ast E, \mathbf{L}s^\ast A) , \mathbf{L}s^\ast A)$ \cite[\href{https://stacks.math.columbia.edu/tag/04LX}{Tags 04LX} and \href{https://stacks.math.columbia.edu/tag/08JB}{08JB}]{StacksProject}.
 	By \cite[Proposition 1.3.3]{Avramov/Iyengar/Lipman:2011}, the canonical morphism
 	\begin{displaymath}
@@ -4967,6 +4987,7 @@ The following result is used extensively in the proof of \Cref{lem:base_change_r
 	\begin{displaymath}
 		\mathbf{L} s^\ast \operatorname{cone}(E\xrightarrow{ntrl.} \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}} ( \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(E, A) , A)) \cong 0.
 	\end{displaymath}
+	By \cite[\href{https://stacks.math.columbia.edu/tag/0A8A}{Tag 0A8A}]{StacksProject}, this cone is the derived pullback of an object of $D_{\operatorname{qc}}(X)$.
 	Hence, \Cref{lem:faithfully_flat_is_conservative} implies
 	\begin{displaymath}
 		\operatorname{cone}(E\xrightarrow{ntrl.} \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}} ( \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(E, A) , A)) \cong 0,
@@ -4995,7 +5016,7 @@ The following result is used extensively in the proof of \Cref{lem:base_change_r
 	\begin{displaymath}
 		E \to \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}} ( \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(E, B) , B).
 	\end{displaymath}
-	By \eqref{lem:derived_reflexive_by_covers1}, $E$ is derived $B$-reflexive. The same argument gives the converse.
+	By \eqref{lem:derived_reflexive_by_covers2}, $E$ is derived $B$-reflexive. The same argument gives the converse.
 \end{proof}
 
 \begin{example}
@@ -5479,7 +5500,7 @@ Then $K_T: = \mathbf{L}(t^\prime)^\ast K\in D_{\operatorname{qc}}(Y_{1,T}\times_
 \begin{proof}
 	We prove \ref{prop:right_adjoint_pullback1}.
 	By \Cref{lem:neeman187}, we have $b^\times \cong b^!$ on $D_{\operatorname{qc}}$ for any proper morphism $b$ of Noetherian algebraic spaces.
-	Note that $K^r$ is bounded pseudocoherent by \Cref{lem:quasi-perfect_bounded}.
+	Note that $K^r$ is bounded pseudocoherent by \Cref{lem:upper_shriek_coherent_cohomology,lem:quasi-perfect_bounded}.
 	Let $E \in D_{\operatorname{qc}}(Y_1)$ and $A \in D_{\operatorname{qc}}(Y_2)$.
 	We have:
 	\begin{displaymath}
@@ -5553,7 +5574,7 @@ Then $K_T: = \mathbf{L}(t^\prime)^\ast K\in D_{\operatorname{qc}}(Y_{1,T}\times_
 
 \begin{proof}
 	By \Cref{lem:neeman187}, $(p_i)^\times \cong (p_i)^!$ for each $i$.
-	Also, from \Cref{cor:preservation}, $K$ is $p_1$-quasi-perfect.
+	Also, from \Cref{prop:stacky_all_coincide}, $K$ is $p_1$-quasi-perfect.
 	Hence, $K^\ell$ is bounded pseudocoherent by \Cref{lem:upper_shriek_coherent_cohomology,lem:quasi-perfect_bounded}.
 	For $E\in D_{\operatorname{qc}}(Y_2)$ and $G\in D_{\operatorname{qc}}(Y_1)$, we have:
 	\begin{displaymath}
@@ -5703,7 +5724,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 		\begin{tikzcd}
 			& {t_2^\ast (t_2)_\ast \Phi_{(t^\prime)^\ast K}} & \\
 			{t_2^\ast \Phi_K (t_1)_\ast} && {\Phi_{(t^\prime)^\ast K}.} \\
-			& {\Phi_{(t^\prime)^\ast K}t_1^\ast (t_1)^\ast}
+			& {\Phi_{(t^\prime)^\ast K}t_1^\ast (t_1)_\ast}
 			\arrow["{\xi^2_{\Phi_{(t^\prime)^\ast K}}}", from=1-2, to=2-3]
 			\arrow["{t_2^\ast(\beta^K)}", from=2-1, to=1-2]
 			\arrow["{\alpha^K_{(t_1)_\ast}}"', from=2-1, to=3-2]
@@ -5731,7 +5752,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 		\label{eq:big_boyA}
 		% https://q.uiver.app/#q=WzAsNCxbMCwwLCJ0XzJeXFxhc3QgKHBfMilfXFxhc3QgKChwXzEpX1xcYXN0ICAodF8xKV9cXGFzdCBFXFxvdGltZXMgSykiXSxbMiwwLCJ0XzJeXFxhc3QgKHBfMilfXFxhc3QgKCh0XlxccHJpbWUpX1xcYXN0IChxXzEpXlxcYXN0IEVcXG90aW1lcyBLKSJdLFswLDIsIihxXzIpX1xcYXN0ICh0XlxccHJpbWUpXlxcYXN0ICgocF8xKV5cXGFzdCAgICh0XzEpX1xcYXN0IEVcXG90aW1lcyBLKSJdLFsyLDIsIihxXzIpX1xcYXN0ICh0XlxccHJpbWUpXlxcYXN0ICh0X1xcYXN0IF5cXHByaW1lIChxXzEpXlxcYXN0IEVcXG90aW1lcyBLKSJdLFswLDEsIlxcb3BlcmF0b3JuYW1le0JDfV8xIiwxXSxbMCwyLCJcXG9wZXJhdG9ybmFtZXtCQ31fMiIsMV0sWzEsMywiXFxvcGVyYXRvcm5hbWV7QkN9XzIiLDFdLFsyLDMsIlxcb3BlcmF0b3JuYW1le0JDfV8xIiwxXV0=
 		\begin{tikzcd}
-			{t_2^\ast (p_2)_\ast ((p_1)_\ast  (t_1)_\ast E\otimes K)} && {t_2^\ast (p_2)_\ast ((t^\prime)_\ast (q_1)^\ast E\otimes K)} \\
+			{t_2^\ast (p_2)_\ast ((p_1)^\ast  (t_1)_\ast E\otimes K)} && {t_2^\ast (p_2)_\ast ((t^\prime)_\ast (q_1)^\ast E\otimes K)} \\
 			\\
 			{(q_2)_\ast (t^\prime)^\ast ((p_1)^\ast   (t_1)_\ast E\otimes K)} && {(q_2)_\ast (t^\prime)^\ast (t_\ast ^\prime (q_1)^\ast E\otimes K)}
 			\arrow["{\operatorname{BC}_1}"{description}, from=1-1, to=1-3]
@@ -5791,7 +5812,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 			{t_2^\ast (p_2)_\ast (t^\prime)_\ast ((q_1)^\ast E\otimes (t^\prime)^\ast K)} && {t_2^\ast (t_2)_\ast (q_2)_\ast ((q_1)^\ast E\otimes (t^\prime)^\ast K)} \\
 			\\
 			{(q_2)_\ast (t^\prime)^\ast t_\ast ^\prime ((q_1)^\ast E\otimes (t^\prime)^\ast K)} && {(q_2)_\ast ((q_1)^\ast E\otimes (t^\prime)^\ast K)}
-			\arrow["{F_{(-)^\ast}}"{description}, from=1-1, to=1-3]
+			\arrow["{F_{(-)_\ast}}"{description}, from=1-1, to=1-3]
 			\arrow["{\operatorname{BC}_2}"{description}, from=1-1, to=3-1]
 			\arrow["{\xi^2}"{description}, from=1-3, to=3-3]
 			\arrow["{\xi^\prime}"{description}, from=3-1, to=3-3]
@@ -5815,7 +5836,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 	\begin{displaymath}
 		% https://q.uiver.app/#q=WzAsMixbMCwwLCJ0XzJeXFxhc3QgKHBfMilfXFxhc3QgKChwXzEpX1xcYXN0ICAodF8xKV9cXGFzdCBFXFxvdGltZXMgSykiXSxbMiwwLCIocV8yKV9cXGFzdCAoKHFfMSleXFxhc3QgRVxcb3RpbWVzICh0XlxccHJpbWUpXlxcYXN0IEspLiJdLFswLDFdXQ==
 		\begin{tikzcd}
-			{t_2^\ast (p_2)_\ast ((p_1)_\ast  (t_1)_\ast E\otimes K)} && {(q_2)_\ast ((q_1)^\ast E\otimes (t^\prime)^\ast K).}
+			{t_2^\ast (p_2)_\ast ((p_1)^\ast  (t_1)_\ast E\otimes K)} && {(q_2)_\ast ((q_1)^\ast E\otimes (t^\prime)^\ast K).}
 			\arrow[from=1-1, to=1-3]
 		\end{tikzcd}
 	\end{displaymath}
@@ -5848,7 +5869,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 			\arrow["{\xi^\prime}"', from=2-1, to=2-2]
 		\end{tikzcd}
 	\end{displaymath}
-	which commutes by definition of the base change morphism.
+	which commutes by the description of the base change morphism in \Cref{def:left_upper_star_lower_star_bc}.
 
 	Lastly, we check \eqref{eq:big_boyF}. However, it is the functor $(q_2)_\ast (-\otimes (t^\prime)^\ast K)$ applied to the following diagram evaluated at $E$:
 	\begin{displaymath}
@@ -5862,7 +5883,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 			\arrow["{\xi^1}"', from=2-2, to=1-2]
 		\end{tikzcd}
 	\end{displaymath}
-	which commutes by definition of the base change morphism.
+	which commutes by the description of the base change morphism in \Cref{def:right_upper_star_lower_star_bc}.
 \end{proof}
 
 \begin{remark}
@@ -6087,6 +6108,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 \end{remark}
 
 \begin{remark}
+	\label{rem:closed_point_finite_type}
 	On a Noetherian algebraic space, any closed point can be represented by a morphism of finite type.
 	See \cite[\href{https://stacks.math.columbia.edu/tag/0H1U}{Tags 0H1U} and \href{https://stacks.math.columbia.edu/tag/06QX}{06QX}]{StacksProject}.
 \end{remark}
@@ -6292,8 +6314,8 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 	By \Cref{lem:equivalences_induced}, $\Phi$ is an equivalence on $D_{\operatorname{qc}}$, and by the above $\Phi^\prime$ is fully faithful on $D_{\operatorname{qc}}$.
 	Let $C\in D_{\operatorname{qc}}(Y_2\times_S T)$ and $A\cong \mathbf{L}t_2^\ast B_1$ in the essential image of $\mathbf{L}t_2^\ast$.
 	As $\Phi$ is essentially surjective, $B_1 \cong \Phi A_0$ for some $A_0\in D_{\operatorname{qc}}(Y_1)$, and so $A \cong \mathbf{L}t_2^\ast \Phi A_0 \cong \Phi^\prime \mathbf{L}t_1^\ast A_0$ via $\alpha^K_{A_0}$.
-	Hence, $A\cong \Phi^\prime A^\prime$ with $A^\prime := \mathbf{L}t_1^\ast A_0$, and the map $\epsilon^\prime_Y\circ -\colon \operatorname{Hom}(\Phi^\prime A^\prime, \Phi^\prime R^\prime C) \to \operatorname{Hom}(\Phi^\prime A^\prime, C)$ is the composite of the inverse of $\Phi^\prime\colon \operatorname{Hom}(A^\prime, R^\prime C) \to \operatorname{Hom}(\Phi^\prime A^\prime, \Phi^\prime R^\prime C)$, which is bijective, with the adjunction bijection $\operatorname{Hom}(A^\prime, R^\prime C)\cong \operatorname{Hom}(\Phi^\prime A^\prime, C)$.
-	By the first fact, $\epsilon^\prime_Y$ is an isomorphism.
+	Hence, $A\cong \Phi^\prime A^\prime$ with $A^\prime := \mathbf{L}t_1^\ast A_0$, and the map $\epsilon^\prime_C\circ -\colon \operatorname{Hom}(\Phi^\prime A^\prime, \Phi^\prime R^\prime C) \to \operatorname{Hom}(\Phi^\prime A^\prime, C)$ is the composite of the inverse of $\Phi^\prime\colon \operatorname{Hom}(A^\prime, R^\prime C) \to \operatorname{Hom}(\Phi^\prime A^\prime, \Phi^\prime R^\prime C)$, which is bijective, with the adjunction bijection $\operatorname{Hom}(A^\prime, R^\prime C)\cong \operatorname{Hom}(\Phi^\prime A^\prime, C)$.
+	By the first fact, $\epsilon^\prime_C$ is an isomorphism.
 	Thus, $\epsilon^\prime$ and $\eta^\prime$ are isomorphisms, and $\Phi^\prime$ is an equivalence on $D_{\operatorname{qc}}$.
 	Hence, \Cref{lem:equivalences_induced} implies that $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is an equivalence on $D^b_{\operatorname{coh}}$.
 \end{proof}
@@ -6315,7 +6337,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 \begin{proof}
 	By \Cref{prop:ascending}, $\eqref{thm:descent_ascent1}\implies \eqref{thm:descent_ascent2}$.
 	By \cite[\href{https://stacks.math.columbia.edu/tag/09TF}{Tag 09TF}]{StacksProject}, $\eqref{thm:descent_ascent2}\implies \eqref{thm:descent_ascent3}$.
-	It is obvious that $\eqref{thm:descent_ascent3}\implies \eqref{thm:descent_ascent4}$.
+	By \Cref{rem:closed_point_finite_type}, $\eqref{thm:descent_ascent3}\implies \eqref{thm:descent_ascent4}$.
 	By \Cref{prop:descent}, $\eqref{thm:descent_ascent3} \implies \eqref{thm:descent_ascent1}$.
 	We prove that $\eqref{thm:descent_ascent4}\implies \eqref{thm:descent_ascent3}$.
 
@@ -6405,7 +6427,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 \begin{example}
 	\label{ex:elliptic_fibrations}
 	Let $k$ be a field.
-	Consider a geometrically integral $1$-dimensional $k$-scheme $Y$ of genus one with trivial dualizing sheaf.
+	Consider a proper geometrically integral $1$-dimensional $k$-scheme $Y$ of genus one with trivial dualizing sheaf.
 	Then the canonical morphism $Y\times_k Y \to Y$ is an elliptic fibration.
 
 	To see, consider a morphism $\operatorname{Spec}(L)\to Y$ from a field. Note that the base change of $Y\times_k Y$ along $\operatorname{Spec}(L)\to Y$ is the base change $Y$ along $L/k$.
@@ -6413,7 +6435,8 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 	\begin{displaymath}
 		H^0(Y \times_k \operatorname{Spec}(L), \mathcal{O}_{Y \times_k  \operatorname{Spec}(L) }) = L.
 	\end{displaymath}
-	From base change, we see that $Y \times_k \operatorname{Spec}(L)$ is proper and Gorenstein over $L$.
+	As $Y$ is Cohen--Macaulay of dimension one with trivial dualizing sheaf, $\mathcal{O}_Y[1]$ is a dualizing complex on $Y$, and so $Y$ is Gorenstein \cite[\href{https://stacks.math.columbia.edu/tag/0BFQ}{Tag 0BFQ}]{StacksProject}.
+	From base change, we see that $Y \times_k \operatorname{Spec}(L)$ is proper and Gorenstein over $L$ \cite[\href{https://stacks.math.columbia.edu/tag/0C03}{Tag 0C03}]{StacksProject}.
 	Hence, by \cite[\href{https://stacks.math.columbia.edu/tag/0A26}{Tag 0A26}]{StacksProject}, $Y \times_k \operatorname{Spec}(L)$ is projective over $L$.
 	Moreover, \cite[\href{https://stacks.math.columbia.edu/tag/0BY9}{Tag 0BY9}]{StacksProject} tells us that $Y \times_k \operatorname{Spec}(L)$ has genus one.
 	Applying \cite[\href{https://stacks.math.columbia.edu/tag/0FW1}{Tag 0FW1}]{StacksProject}, it follows that $Y \times_k \operatorname{Spec}(L)$ has trivial dualizing sheaf.
@@ -6527,17 +6550,20 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 	Next, we record the properties of $C$ that are used.
 	By base change, $C$ is a proper Gorenstein scheme over $k$, and it is geometrically integral, of Krull dimension one, and of genus one.
 	Hence, $H^0(C,\mathcal{O}_C)=k$ \cite[\href{https://stacks.math.columbia.edu/tag/0BUG}{Tag 0BUG}]{StacksProject}, $H^1(C,\mathcal{O}_C)$ is one-dimensional over $k$, and $H^n(C,\mathcal{O}_C)=0$ for $n\not\in\{0,1\}$ because $C$ has Krull dimension one.
-	Moreover, $C$ has trivial dualizing sheaf \cite[\href{https://stacks.math.columbia.edu/tag/0FW1}{Tag 0FW1}]{StacksProject}; that is, $\pi^! \mathcal{O}_{\operatorname{Spec}(k)}\cong \mathcal{O}_C[1]$.
+	Moreover, $C$ has trivial dualizing sheaf; that is, $\pi^! \mathcal{O}_{\operatorname{Spec}(k)}\cong \mathcal{O}_C[1]$.
+	Indeed, the dualizing sheaf $\omega_C$ is invertible because $C$ is Gorenstein, and it has degree zero because $C$ has genus one \cite[\href{https://stacks.math.columbia.edu/tag/0C19}{Tag 0C19}]{StacksProject}.
+	By duality, $H^0(C,\omega_C)$ is dual to $H^1(C,\mathcal{O}_C)$ \cite[\href{https://stacks.math.columbia.edu/tag/0FVV}{Tag 0FVV}]{StacksProject}, and so $\omega_C$ has a nonzero section.
+	Hence, $\omega_C\cong \mathcal{O}_C$ \cite[\href{https://stacks.math.columbia.edu/tag/0B40}{Tag 0B40}]{StacksProject}.
 	In other words:
 	\begin{enumerate}[label=(\roman*)]
 		\item $\operatorname{Hom}(\mathcal{O}_C,\mathcal{O}_C[n])$ is $k$ for $n\in\{0,1\}$ and zero otherwise.
 		\item For $F\in D^b_{\operatorname{coh}}(C)$, the groups $\operatorname{Hom}(\mathcal{O}_C[n],F)\cong \mathcal{H}^{-n}(\mathbf{R}\pi_\ast F)$ are finite-dimensional over $k$ and vanish for all but finitely many $n$, because $\mathbf{R}\pi_\ast F\in D^b_{\operatorname{coh}}(\operatorname{Spec}(k))$.
-		\item For $F\in D^b_{\operatorname{coh}}(C)$, if $\operatorname{Hom}(\mathcal{O}_C[n],F)=0$ for all $n$, then $\operatorname{Hom}(F,\mathcal{O}_C[n])=0$ for all $n$.
+		\item For $F\in D^b_{\operatorname{coh}}(C)$, $\operatorname{Hom}(\mathcal{O}_C[n],F)=0$ for all $n$ if, and only if, $\operatorname{Hom}(F,\mathcal{O}_C[n])=0$ for all $n$.
 		Indeed, \Cref{lem:neeman187} and adjunction give
 		\begin{displaymath}
 			\operatorname{Hom}(F,\mathcal{O}_C[n]) \cong \operatorname{Hom}(F,\pi^!\mathcal{O}_{\operatorname{Spec}(k)}[n-1]) \cong \operatorname{Hom}(\mathbf{R}\pi_\ast F,\mathcal{O}_{\operatorname{Spec}(k)}[n-1]),
 		\end{displaymath}
-		and the hypothesis says $\mathbf{R}\pi_\ast F\cong 0$.
+		and each of the two conditions says $\mathbf{R}\pi_\ast F\cong 0$.
 	\end{enumerate}
 	Thus, $\mathcal{O}_C$ is a $1$-spherical object of $D^b_{\operatorname{coh}}(C)$ in the sense of \cite[Definition 2.9]{Siedel/Thomas:2001}.
 
@@ -6555,7 +6581,10 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 	\end{displaymath}
 	and the counit is the evaluation morphism.
 	Hence, $\Phi_{C_\pi}$ is the twist functor along $\mathcal{O}_C$ of \cite[Definition 2.5]{Siedel/Thomas:2001}.
-	Moreover, $C_\pi$ is a bounded pseudocoherent complex which is relatively perfect over each factor $C$ (\Cref{lem:ideal_sheaf_relatively_perfect}), and so $\Phi_{C_\pi}$ has a left and a right adjoint on $D^b_{\operatorname{coh}}(C)$ by \Cref{lem:left_adjoint,cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh}.
+	Moreover, $C_\pi$ is a bounded pseudocoherent complex which is relatively perfect over each factor $C$ (\Cref{lem:ideal_sheaf_relatively_perfect}), and so $\Phi_{C_\pi}$ has a right adjoint on $D^b_{\operatorname{coh}}(C)$ by \Cref{cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh}.
+	It also has a left adjoint on $D_{\operatorname{qc}}(C)$ by \Cref{lem:left_adjoint}.
+	As $\pi^! \mathcal{O}_{\operatorname{Spec}(k)}\cong \mathcal{O}_C[1]$, \Cref{lem:base_change_relative_formula} gives $(p_1)^!\mathcal{O}_C\cong \mathcal{O}_{C\times_k C}[1]\cong (p_2)^!\mathcal{O}_C$.
+	Hence, the kernels of the left and the right adjoint are isomorphic, and so the left adjoint restricts to $D^b_{\operatorname{coh}}(C)$ as well.
 
 	Finally, we show that $T:=\Phi_{C_\pi}$ is an equivalence on $D^b_{\operatorname{coh}}(C)$, following \cite[Proposition 2.10]{Siedel/Thomas:2001} in the form of \cite[Proposition 8.6]{Huybrechts:2006}.
 	Let $\Omega$ consist of the objects $\mathcal{O}_C[n]$, $n\in\mathbb{Z}$, and of the objects $F$ with $\operatorname{Hom}(\mathcal{O}_C[n],F)=0$ for all $n$.
@@ -6653,6 +6682,8 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 	By \Cref{lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine}, the derived pullback of $\mathbf{L}(t^\prime)^\ast K^r$ along natural base change obtained from $b$ is relatively perfect over $Y_1 \times_S \operatorname{Spec}(\ell)$.
 	Applying \Cref{prop:reflecting_bounded_pseudocoherence_perfectness1}, the derived pullback of $K^r$ along the canonical morphism obtained by base change along $h$ is relatively perfect over $Y_1 \times_S \operatorname{Spec}(k^\prime)$.
 	This shows the derived pullback of $K^r$ is relatively $Y_1\times_S \operatorname{Spec}(k^\prime)$-perfect for all representatives $\operatorname{Spec}(k^\prime) \to S$ of $p$.
+	It is also relatively $Y_2\times_S \operatorname{Spec}(k^\prime)$-perfect.
+	Indeed, $K^r$ is relatively perfect over $Y_2$ by \Cref{lem:Ballard_relative_perf_implies_dual_is_such,prop:stacky_all_coincide}, and so \Cref{cor:noetherian_base_change_for_relative_perfectness} applies.
 	Applying \Cref{lem:equivalences_induced}, we can argue like fully faithful case above to finish the proof.
 \end{proof}
 
@@ -6759,7 +6790,7 @@ We redirect the reader to \Cref{sec:mates} for definitions.
 \begin{proof}
 	We prove the claims for full faithfulness.
 	The case of equivalences is similar.
-	By \Cref{cor:noetherian_base_change_for_relative_perfectness}, $\mathbf{L}(t^\prime)^\ast K$ is pseudocoherent and relatively perfect over each $Y_i\times_S T$.
+	By \Cref{lem:pseudocoherence_affine_faithfully_flat_cover,cor:noetherian_base_change_for_relative_perfectness}, $\mathbf{L}(t^\prime)^\ast K$ is pseudocoherent and relatively perfect over each $Y_i\times_S T$.
 	We first show that $\Phi_K$ is fully faithful on $D^b_{\operatorname{coh}}$ if, and only if, $\operatorname{fm}(K)=|S|$.
 	Suppose $\Phi_K$ is fully faithful on $D^b_{\operatorname{coh}}$.
 	Pick $p\in |S|$.
@@ -6865,7 +6896,8 @@ Given $E\in D_{\operatorname{qc}}(Y_1\times_S Y_2)$, let $E_p:= \mathbf{L}(t^\pr
 			\arrow["{f_1}"', from=3-1, to=3-4]
 		\end{tikzcd}
 	\end{displaymath}
-	Since $\mathbf{L}(t^p_1 \circ g^p_1)^\ast G_1 \otimes^{\mathbf{L}} \mathbf{L}(t^p_2 \circ g^p_2)^\ast G_2$ is a compact generator (see \Cref{lem:neeman2023cor5_10}), \Cref{thm:stacky_all_coincide} implies $\mathbf{L}(t^\prime_p)^\ast K$ is relatively perfect over $Y^p_1$ if, and only if,
+	By base change, each $t^p_i$ is affine \cite[\href{https://stacks.math.columbia.edu/tag/09TF}{Tag 09TF}]{StacksProject}.
+	Since $\mathbf{L}(t^p_1 \circ g^p_1)^\ast G_1 \otimes^{\mathbf{L}} \mathbf{L}(t^p_2 \circ g^p_2)^\ast G_2$ is a compact generator (see \Cref{lem:pullback_compact_generator,lem:neeman2023cor5_10}), \Cref{thm:stacky_all_coincide} implies $\mathbf{L}(t^\prime_p)^\ast K$ is relatively perfect over $Y^p_1$ if, and only if,
 	\begin{displaymath}
 		\mathbf{R}(g^p_1)_\ast  \mathbf{L} (t^\prime_p)^\ast (K\otimes^{\mathbf{L}} \mathbf{L} (g_1)^\ast G_1 \otimes^{\mathbf{L}} \mathbf{L}(g_2)^\ast G_2)
 	\end{displaymath}
@@ -6932,7 +6964,9 @@ Given $E\in D_{\operatorname{qc}}(Y_1\times_S Y_2)$, let $E_p:= \mathbf{L}(t^\pr
 	Set $U:=U_1\cap U_2$.
 	Denote by $j\colon U\to S$ the associated open immersion.
 
-	If $p\in \operatorname{FM}(E)$, then by \Cref{rem:rel_perfect_is_free} we have $E_p$ is relatively perfect over each $Y_i^p$, and so $p\in U$.
+	If $p\in \operatorname{FM}(E)$, then there exists a representative $t\colon \operatorname{Spec}(k)\to S$ of $p$ such that $\Phi_{\mathbf{L}(t^\prime)^\ast E}$ is an equivalence.
+	By \Cref{rem:rel_perfect_is_free}, $\mathbf{L}(t^\prime)^\ast E$ is relatively perfect over each $Y_i\times_S \operatorname{Spec}(k)$.
+	As $t$ factors through a faithfully flat morphism $\operatorname{Spec}(k)\to \operatorname{Spec}(\kappa(p))$, \Cref{prop:reflecting_bounded_pseudocoherence_perfectness1} implies $\mathbf{L}(t^\prime_p)^\ast E$ is relatively perfect over each $Y_i^p$, and so $p\in U$.
 	Therefore, $\operatorname{FM}(E)\subseteq U$.
 
 	There exists a fibered cube
@@ -7872,13 +7906,13 @@ The following is straightforward.
 		\beta\cdot(\eta,\epsilon)=(\beta F\circ\eta,\epsilon\circ(F\beta^{-1})),
 		\qquad\beta\in\operatorname{Aut}_\mathcal{T}(G).
 	\end{displaymath}
-	By duality, \eqref{eq:torsor_adj} is also a torsor over $\operatorname{Aut}_\mathcal{T}(F)$, with action given by
+	By duality, \eqref{eq:torsor_adj} is also a torsor over $\operatorname{Aut}_\mathcal{T}(F)^{\operatorname{op}}$, with action given by
 	\begin{displaymath}
 		\alpha\cdot(\eta,\epsilon)=((G\alpha^{-1})\circ\eta,\epsilon\circ\alpha G),
 		\qquad\alpha\in\operatorname{Aut}_\mathcal{T}(F).
 	\end{displaymath}
 	These two actions commute, by the interchange law.
-	In particular, taking conjugates gives an anti-isomorphism $\operatorname{Aut}_\mathcal{T}(F)\cong \operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$ (\Cref{lem:when_mate_correspondence_preserves_isos1}).
+	In particular, taking conjugates gives an isomorphism $\operatorname{Aut}_\mathcal{T}(F)\cong \operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$ (\Cref{lem:when_mate_correspondence_preserves_isos1}).
 \end{remark}
 
 \begin{definition}
@@ -7933,13 +7967,16 @@ The following is straightforward.
 	\begin{displaymath}
 		\Phi_\# \colon D^b_{\operatorname{coh}}(X\times_k X) \to \mathbf{Triang}(D^b_{\operatorname{coh}}(X),D^b_{\operatorname{coh}}(X)) , \quad E\mapsto \Phi_E
 	\end{displaymath}
-	is neither full or faithful.
+	is neither full nor faithful.
 	Here each $\zeta_p$ satisfies $(\zeta_p)_{\mathcal{O}_p}\neq0$ and $(\zeta_p)_F=0$ for every indecomposable coherent sheaf $F$ not isomorphic to $\mathcal{O}_p$.
 	The construction uses that every object of $D^b_{\operatorname{coh}}(X)$ is a finite direct sum of shifts of indecomposable coherent sheaves.
+	Recall that $[n]$ is a triangulated functor via the isomorphism $(-1)^n\colon [n]\circ[1]\Rightarrow [1]\circ[n]$.
+	For $\zeta_p$ to be a $2$-morphism in $\mathbf{Triang}$, its component at $F[n]$ is $(-1)^n (\zeta_p)_F[n]$ for every coherent sheaf $F$.
 	We bootstrap the dimension argument of \cite[Proposition 2.3]{Canonaco/Stellari:2012}.
 
-	By the projection formula, $\Phi_{\mathbf{R}\Delta_\ast\mathcal{O}_X[n]}$ is naturally isomorphic to the shift $[n]$ for every integer $n$.
-	Hence, one the one hand, we have that
+	By the projection formula and the counit of $\mathbf{L}\Delta^\ast\dashv \mathbf{R}\Delta_\ast$, $\Phi_{\mathbf{R}\Delta_\ast\mathcal{O}_X[n]}$ is naturally isomorphic to the shift $[n]$ for every integer $n$.
+	This isomorphism is compatible with shifts, and so it is a $2$-morphism in $\mathbf{Triang}$.
+	Hence, on the one hand, we have that
 	\begin{equation}
 		\label{cmp:eq:composite}
 		\begin{aligned}
@@ -7962,9 +7999,9 @@ The following is straightforward.
 			w&\mapsto\Phi_w.
 		\end{aligned}
 	\end{displaymath}
-	Its image are the $2$-morphisms $\operatorname{id}\Rightarrow[1]$ induced by morphisms between these diagonal kernels.
+	Its image consists of the $2$-morphisms $\operatorname{id}\Rightarrow[1]$ induced by morphisms between these diagonal kernels.
 	As $\Theta$ is $k$-linear, its image is finite-dimensional.
-	Indeed,	apply \cite[Lemma 2.7]{Lank/Venkatesh:2026} with the rank-nullity theorem.
+	Indeed, the source of $\Theta$ is finite-dimensional because $\mathbf{R}\Delta_\ast\mathcal{O}_X$ is perfect and $X\times_k X$ is proper over $k$ \cite[\href{https://stacks.math.columbia.edu/tag/0FYC}{Tag 0FYC}]{StacksProject}.
 
 	We show that the $\zeta_p$ are linearly independent over $k$.
 	It is indexed by the closed points $p\in |X|$.
@@ -8031,7 +8068,8 @@ The following is straightforward.
 
 	Additionally, the counit $\epsilon^\prime$ cannot be induced by a morphism of kernels.
 	Under $\Phi_K\Phi_{K^r}\cong\operatorname{id}\oplus[-1]\oplus[1]\oplus\operatorname{id}$, its components are $\epsilon^\prime_A=(1_A,-(\zeta_p)_{A[-1]},0,1_A)$. 
-	A morphism of kernels inducing $\epsilon^\prime$ would also induce $\zeta_p$, and hence this contradicts the choice of $p$.
+	A morphism of kernels inducing $\epsilon^\prime$ would also induce the $2$-morphism with components $-(\zeta_p)_{A[-1]}$.
+	Applying $[1]$, it would induce $\zeta_p$ up to a sign, and hence this contradicts the choice of $p$.
 	However, this does not contradict \cite[Theorems 3.1 and 3.2]{Anno/Logvinenko:2012}.
 	Loc.\ cit.\ construct morphisms of kernels inducing the counits.
 	In $\mathbf{Triang}$, the adjunctions defined by $(\eta,\epsilon)$ and $(\eta^\prime,\epsilon^\prime)$ are isomorphic.

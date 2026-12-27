@@ -183,6 +183,15 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.DirectImageLocalization.commShift_quotientPushIso_hom
 #print axioms FourierMukai.DirectImageLocalization.isTriangulated_quotientPush
 #print axioms FourierMukai.DirectImageLocalization.quotientPushTop
+#print axioms FourierMukai.DirectImageLocalization.supportedPushComp
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftSupportedPushComp
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_supportedPushComp
+#print axioms FourierMukai.DirectImageLocalization.supportedInclusion
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftSupportedInclusion
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_supportedInclusion
+#print axioms FourierMukai.DirectImageLocalization.supportedPull
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftSupportedPull
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_supportedPull
 -- (`FourierMukai/DirectImageLocalization/Equivalence.lean`):
 #print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_of_exists_hom
 #print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush
@@ -232,6 +241,7 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.DirectImageLocalization.dbCoh_push
 #print axioms FourierMukai.DirectImageLocalization.supp_push_subset
 #print axioms FourierMukai.DirectImageLocalization.dbCohSupported_push
+#print axioms FourierMukai.DirectImageLocalization.ptsMap_comp_preimage
 #print axioms FourierMukai.DirectImageLocalization.dminusCoh_pull
 #print axioms FourierMukai.DirectImageLocalization.supp_pull_subset
 #print axioms FourierMukai.DirectImageLocalization.isIso_projectionFormulaMap
@@ -555,8 +565,9 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.AlgebraicSpace.finrank_fieldCohomology_eq_of_iso
 #print axioms FourierMukai.AlgebraicSpace.nonempty_modulePullback_biproduct_unit_iso
 #print axioms FourierMukai.AlgebraicSpace.exists_moduleHigherPushforward_iso_biproduct
--- (`FourierMukai/AlgebraicSpace/FieldSpaceRingHom.lean`):
+-- (`FourierMukai/AlgebraicSpace/FieldSpaceRingHom/Defs.lean`):
 #print axioms FourierMukai.AlgebraicSpace.fieldSpaceRingHom
+-- (`FourierMukai/AlgebraicSpace/FieldSpaceRingHom.lean`):
 #print axioms FourierMukai.AlgebraicSpace.specMap_fieldSpaceRingHom
 #print axioms FourierMukai.AlgebraicSpace.fieldSpaceRingHom_id
 #print axioms FourierMukai.AlgebraicSpace.nonempty_globalSections_fieldSpace_linearEquiv
@@ -693,7 +704,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
   FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_of_forall_hasFibreIndexOne
 #print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_of_section
 -- (`FourierMukai/DirectImageLocalization/GenericDirectImage.lean`):
-#print axioms FourierMukai.DirectImageLocalization.nonempty_pts_pullback_iff_mem_range
 #print axioms FourierMukai.DirectImageLocalization.exists_isCoherent_finrank_fieldCohomology
 #print axioms FourierMukai.DirectImageLocalization.freePush
 #print axioms FourierMukai.DirectImageLocalization.isZero_freePush_zero
@@ -786,12 +796,9 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms
   FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_iff_adicCompletion
 -- (`FourierMukai/DirectImageLocalization/Composition.lean`):
-#print axioms FourierMukai.DirectImageLocalization.ptsMap_comp_preimage
-#print axioms FourierMukai.DirectImageLocalization.supportedPushComp
-#print axioms FourierMukai.DirectImageLocalization.instCommShiftSupportedPushComp
-#print axioms FourierMukai.DirectImageLocalization.isTriangulated_supportedPushComp
 #print axioms FourierMukai.DirectImageLocalization.supportedKernel_comp_eq
 #print axioms FourierMukai.DirectImageLocalization.instCommShiftQuotientPushComp
+#print axioms FourierMukai.DirectImageLocalization.isProperHom_comp
 #print axioms FourierMukai.DirectImageLocalization.supportedPushCompIso
 #print axioms FourierMukai.DirectImageLocalization.supportedPullComp
 #print axioms FourierMukai.DirectImageLocalization.instCommShiftSupportedPullComp
@@ -913,7 +920,279 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.DirectImageLocalization.nonempty_adicCompletion_etaleLocalRing_ringEquiv
 #print axioms
   FourierMukai.DirectImageLocalization.HasFullyFaithfulDirectImagesAfterCompletion.stalk_of_isEtale
-#print axioms FourierMukai.DirectImageLocalization.isRegularLocalRing_stalk_of_isRegularAt
 #print axioms FourierMukai.DirectImageLocalization.isRegularSpace_pullback_stalkHom_comp
 #print axioms
   FourierMukai.DirectImageLocalization.HasFullyFaithfulDirectImages.full_and_faithful_quotientPush_stalkHom_comp
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/HomologyLength.lean`):
+#print axioms DerivedCategory.homologyLength
+#print axioms DerivedCategory.homologyLengthDvd
+#print axioms DerivedCategory.homologyLength_eq_add_of_distTriang
+#print axioms DerivedCategory.homologyLength_singleFunctor
+#print axioms DerivedCategory.isTriangulated_homologyLengthDvd
+#print axioms DerivedCategory.homologyLength_congr
+#print axioms DerivedCategory.homologyLength_shift
+#print axioms DerivedCategory.isClosedUnderIsomorphisms_homologyLengthDvd
+-- (`FourierMukai/AlgebraicSpace/Affine/SectionsLength.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.moduleFinite_homology_derivedSections
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedSections_mem_isFiniteLength
+#print axioms FourierMukai.AlgebraicSpace.Affine.nonempty_derivedSections_push_iso
+#print axioms FourierMukai.AlgebraicSpace.Affine.length_homology_derivedSections_push
+#print axioms FourierMukai.AlgebraicSpace.Affine.nonempty_derivedAssociated_derivedSections_iso
+-- (`FourierMukai/AlgebraicSpace/EulerCharacteristic/AffinePoint.lean`):
+#print axioms FourierMukai.AlgebraicSpace.finrank_homology_derivedSections_push_single
+#print axioms FourierMukai.AlgebraicSpace.homologyLength_derivedSections_push_push_single
+#print axioms FourierMukai.AlgebraicSpace.instIsAffineFieldObject
+#print axioms FourierMukai.AlgebraicSpace.isField_globalFunctions_fieldObject
+-- (`FourierMukai/DirectImageLocalization/FibreIndex.lean`):
+#print axioms FourierMukai.DirectImageLocalization.homologyLengthDvd_eulerIndex
+#print axioms FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_iso_residueField
+#print axioms FourierMukai.DirectImageLocalization.eulerIndex_pullback_eq_one_of_iso_residueField
+-- (`FourierMukai/AlgebraicSpace/Affine/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.derivedAssociated
+#print axioms FourierMukai.AlgebraicSpace.Affine.instCommShiftDerivedAssociated
+#print axioms FourierMukai.AlgebraicSpace.Affine.isTriangulated_derivedAssociated
+-- (`FourierMukai/AlgebraicSpace/Affine/Support.lean`):
+#print axioms FourierMukai.AlgebraicSpace.Affine.isZero_stalk_pullback_tilde_iff
+#print axioms FourierMukai.AlgebraicSpace.Affine.isQuasicoherent_pullback_tilde
+#print axioms FourierMukai.AlgebraicSpace.Affine.homologyIso
+#print axioms FourierMukai.AlgebraicSpace.Affine.singleFunctorDerivedAssociatedIso
+#print axioms FourierMukai.AlgebraicSpace.Affine.dqc_derivedAssociated
+#print axioms FourierMukai.AlgebraicSpace.Affine.supportOfSheaf_eq_of_iso
+-- (`FourierMukai/AlgebraicSpace/BoundedCoherentScheme.lean`):
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociatedHomologyIso
+#print axioms FourierMukai.AlgebraicSpace.representedQuasicoherentEquivalenceFunctorCompιIso
+#print axioms FourierMukai.AlgebraicSpace.boundedCoherentAssociated
+#print axioms FourierMukai.AlgebraicSpace.instCommShiftBoundedCoherentAssociated
+-- (`FourierMukai/AlgebraicSpace/ZariskiSite/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociatedModule
+#print axioms FourierMukai.AlgebraicSpace.schemeAssociated
+-- (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`):
+#print axioms FourierMukai.DirectImageLocalization.toSupportedQuotient_map_eq_zero_iff
+#print axioms FourierMukai.DirectImageLocalization.quotientInclusion
+#print axioms FourierMukai.DirectImageLocalization.quotientInclusionIso
+#print axioms FourierMukai.DirectImageLocalization.quotientInclusionCompQuotientPushIso
+#print axioms FourierMukai.DirectImageLocalization.quotientInclusionCompQuotientPushIso_hom_app
+#print axioms FourierMukai.DirectImageLocalization.quotientInclusionCompQuotientPushIso_inv_app
+#print axioms FourierMukai.DirectImageLocalization.preimage_ptsMap_fst_eq
+#print axioms FourierMukai.DirectImageLocalization.isFlatHom_fst
+#print axioms FourierMukai.DirectImageLocalization.push_map_pull_map_eq_zero
+#print axioms FourierMukai.DirectImageLocalization.supportedPushCompSupportedPullIso
+#print axioms FourierMukai.DirectImageLocalization.supportedKernel_le_inverseImage
+#print axioms FourierMukai.DirectImageLocalization.quotientPull
+#print axioms FourierMukai.DirectImageLocalization.quotientPullIso
+#print axioms FourierMukai.DirectImageLocalization.quotientPushCompSupportedPullIso
+-- (`FourierMukai/DirectImageLocalization/Excision.lean`):
+#print axioms FourierMukai.DirectImageLocalization.mem_range_or_mem_range
+#print axioms FourierMukai.DirectImageLocalization.isElementaryDistinguishedSquare_pullback_fst
+#print axioms FourierMukai.DirectImageLocalization.edsComplementPoints_preimage
+#print axioms
+  FourierMukai.DirectImageLocalization.isElementaryDistinguishedSquare_of_isOpenImmersion
+#print axioms FourierMukai.DirectImageLocalization.isIso_unit_app_of_supp_subset
+#print axioms FourierMukai.DirectImageLocalization.isIso_counit_app_of_supp_subset
+#print axioms FourierMukai.DirectImageLocalization.bijective_pull_map_of_supp_subset_source
+#print axioms FourierMukai.DirectImageLocalization.bijective_pull_map_of_supp_subset_target
+#print axioms FourierMukai.DirectImageLocalization.isZero_edsDerivedRestrictSnd_of_supp_subset
+#print axioms FourierMukai.DirectImageLocalization.dbCohSupported_push_obj
+#print axioms FourierMukai.DirectImageLocalization.excisionPush
+#print axioms FourierMukai.DirectImageLocalization.excisionEquivalence
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_supportedPull
+#print axioms FourierMukai.DirectImageLocalization.preimage_subset_edsComplementPoints_preimage
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_supportedPull_pullback_fst
+#print axioms FourierMukai.DirectImageLocalization.supportedKernel_eq_inverseImage
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPull
+#print axioms FourierMukai.DirectImageLocalization.quotientPush_iff_quotientPush_pullback_snd
+-- (`FourierMukai/DirectImageLocalization/OpenQuotient.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_dbCohSupported_inter_fac
+#print axioms
+  FourierMukai.DirectImageLocalization.isElementaryDistinguishedSquare_openSubspaceOfPoints_compl
+#print axioms FourierMukai.DirectImageLocalization.supp_subset_iff_isZero_pull_openPointsSubspaceHom
+#print axioms FourierMukai.DirectImageLocalization.exists_dbCohSupported_nonempty_pull_iso
+#print axioms FourierMukai.DirectImageLocalization.inverseImage_kernel_pull_eq
+#print axioms FourierMukai.DirectImageLocalization.le_kernel_supportedPull
+#print axioms FourierMukai.DirectImageLocalization.isLocalization_supportedPull
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_liftVerdierQuotient_supportedPull
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/SubspacePreimage.lean`):
+#print axioms CategoryTheory.Subfunctor.isIso_fromPreimage_comp
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/AdjunctionLocalization.lean`):
+#print axioms CategoryTheory.Functor.isLocalization_lift_ι_comp_of_le
+-- (`FourierMukai/AlgebraicSpace/Coherent/OpenRestriction.lean`):
+#print axioms FourierMukai.AlgebraicSpace.pullCompHomologyFunctorIso
+#print axioms FourierMukai.AlgebraicSpace.mono_homologyFunctor_map_pull_map
+#print axioms FourierMukai.AlgebraicSpace.isBounded_pull_obj
+#print axioms FourierMukai.AlgebraicSpace.derivedCategoryBBounded_isCountablyGenerated_pull
+#print axioms FourierMukai.AlgebraicSpace.isZero_pull_obj_iff_cohomologySupportedOn
+#print axioms FourierMukai.AlgebraicSpace.isHomotopyColimitWith_pull
+#print axioms FourierMukai.AlgebraicSpace.isNoetherianSpace_of_isOpenImmersion
+#print axioms FourierMukai.AlgebraicSpace.derivedCategoryBBounded_isCountablyGenerated_of_dbCoh
+#print axioms FourierMukai.AlgebraicSpace.dbCoh_pull_obj_of_isEtale
+#print axioms FourierMukai.AlgebraicSpace.dbCoh_ι_comp_pull_obj
+#print axioms FourierMukai.AlgebraicSpace.derivedCategoryBBounded_isCountablyGenerated_push
+#print axioms FourierMukai.AlgebraicSpace.isIso_counit_app_pullPushAdj
+#print axioms FourierMukai.AlgebraicSpace.exists_isHomotopyColimitWith_dbCoh
+#print axioms FourierMukai.AlgebraicSpace.exists_dbCoh_kernel_pull_fac
+#print axioms FourierMukai.AlgebraicSpace.exists_isIso_of_isHomotopyColimitWith
+#print axioms FourierMukai.AlgebraicSpace.supp_subset_of_mono_homologyFunctor_map
+#print axioms FourierMukai.AlgebraicSpace.supp_push_subset_closure
+#print axioms FourierMukai.AlgebraicSpace.supp_pull_subset_of_isOpenImmersion
+#print axioms FourierMukai.AlgebraicSpace.isClosedUnderIsomorphisms_dbCohSupported
+#print axioms FourierMukai.AlgebraicSpace.dbCohSupported_ι_comp_pull_obj
+-- (`FourierMukai/DirectImageLocalization/SupportedRestriction.lean`):
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftQuotientInclusion
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_quotientInclusion
+#print axioms FourierMukai.DirectImageLocalization.instCommShiftQuotientPull
+#print axioms FourierMukai.DirectImageLocalization.isTriangulated_quotientPull
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/AdjunctionLocalization.lean`):
+#print axioms CategoryTheory.Adjunction.isLocalization_lift_ι_comp
+-- (`FourierMukai/DirectImageLocalization/BaseIdeal/ArtinRees.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_le_pow_of_baseIdealSheaf_le
+-- (`FourierMukai/DirectImageLocalization/BaseIdeal/ClosedSubspace.lean`):
+#print axioms FourierMukai.DirectImageLocalization.surjective_globalFunctionsOfMap_comp
+#print axioms FourierMukai.DirectImageLocalization.subsingleton_structureObj_hom_shift
+-- (`FourierMukai/DirectImageLocalization/BaseIdeal/Annihilation.lean`):
+#print axioms FourierMukai.DirectImageLocalization.idealSmul_kernelIdealSheaf_baseIdealSheaf_eq_bot
+#print axioms FourierMukai.DirectImageLocalization.baseIdealSheaf_comp_schemeSpaceMap
+-- (`FourierMukai/DirectImageLocalization/AcyclicChain/Subspaces.lean`):
+#print axioms FourierMukai.DirectImageLocalization.IsAcyclicChain.exists_kernelIdealSheaf_eq
+#print axioms FourierMukai.DirectImageLocalization.IsAcyclicChain.pow_le_ker
+#print axioms FourierMukai.DirectImageLocalization.IsAcyclicChain.ker_eq_maximalIdeal
+#print axioms FourierMukai.DirectImageLocalization.IsAcyclicChain.isStructureUnitIso
+#print axioms FourierMukai.DirectImageLocalization.globalFunctionsOfMap_apply_eq
+#print axioms FourierMukai.DirectImageLocalization.IsAcyclicChain.baseIdealSheaf_pow_le
+#print axioms FourierMukai.DirectImageLocalization.IsAcyclicChain.ker_le_maximalIdeal
+-- (`FourierMukai/DirectImageLocalization/AcyclicChain/GlobalSections.lean`):
+#print axioms
+  FourierMukai.DirectImageLocalization.nonempty_derivedGlobalSections_push_structureObj_iso
+-- (`FourierMukai/AlgebraicSpace/EulerCharacteristic/IndexOne.lean`):
+#print axioms FourierMukai.AlgebraicSpace.hasFibreIndexOne_of_eulerIndex_pullback_snd
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_eq_one_of_isAlgClosed
+#print axioms FourierMukai.AlgebraicSpace.isAlgClosed_carrier_of_isClosedPt
+-- (`FourierMukai/DirectImageLocalization/FibrePoints.lean`):
+#print axioms FourierMukai.DirectImageLocalization.nonempty_pts_pullback_iff_mem_range
+-- (`FourierMukai/DirectImageLocalization/IndexTests.lean`):
+#print axioms FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_isAlgClosed
+#print axioms FourierMukai.DirectImageLocalization.fiberDimension_point_eq
+#print axioms FourierMukai.DirectImageLocalization.fiberDimension_pullback_snd_eq
+#print axioms FourierMukai.DirectImageLocalization.fibreDimensionLE_of_forall_specializes
+#print axioms
+  FourierMukai.DirectImageLocalization.exists_dbCohSupported_derivedSections_iso_residueField
+#print axioms FourierMukai.DirectImageLocalization.nonempty_derivedGlobalSections_iso
+#print axioms
+  FourierMukai.DirectImageLocalization.eulerIndex_pullback_eq_one_of_forall_exists_iso_push
+#print axioms FourierMukai.DirectImageLocalization.exists_etaleGerm_mono
+#print axioms FourierMukai.DirectImageLocalization.ptsMap_localHom_stalkClosedPoint
+#print axioms FourierMukai.DirectImageLocalization.specializes_stalkClosedPoint
+#print axioms FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_forall_etaleGerm
+#print axioms FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_dimension_le_two
+#print axioms FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_isRegularAt
+-- (`FourierMukai/AlgebraicSpace/EulerCharacteristic/Isomorphism.lean`):
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_comp_of_isIso
+#print axioms FourierMukai.AlgebraicSpace.eulerIndex_pullback_snd_pullback_snd
+-- (`FourierMukai/AlgebraicSpace/EtaleLocalRing/Regular.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isRegularAt_iff_isRegularLocalRing_stalk
+#print axioms FourierMukai.AlgebraicSpace.isRegularAt_iff_isRegularLocalRing_adicCompletion
+-- (`FourierMukai/DirectImageLocalization/CompositionEquivalence.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_comp_iff
+-- (`FourierMukai/DirectImageLocalization/BaseIdeal/ClosedSubspace.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isMulCommutative_structureRingSheaf
+-- (`FourierMukai/DirectImageLocalization/LocalReduction/Defs.lean`):
+#print axioms FourierMukai.DirectImageLocalization.HasFullyFaithfulDirectImagesAt
+-- (`FourierMukai/DirectImageLocalization/LocalReduction/EtaleChart.lean`):
+#print axioms FourierMukai.DirectImageLocalization.hasFullyFaithfulDirectImagesAt_iff
+#print axioms FourierMukai.DirectImageLocalization.hasFullyFaithfulDirectImagesAt_iff_of_image_eq
+#print axioms
+  FourierMukai.DirectImageLocalization.hasFullyFaithfulDirectImagesAt_iff_afterCompletion
+#print axioms FourierMukai.DirectImageLocalization.exists_ringEquiv_adicCompletion_etaleLocalRing
+-- (`FourierMukai/DirectImageLocalization/LocalReduction/FibreIndex.lean`):
+#print axioms
+  FourierMukai.DirectImageLocalization.eulerIndex_pullback_eq_one_of_essSurj_quotientPush
+#print axioms FourierMukai.DirectImageLocalization.HasEquivalenceDirectImages.hasFibreIndexOne
+-- (`FourierMukai/DirectImageLocalization/Isomorphism.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_supportedPush_id
+#print axioms FourierMukai.DirectImageLocalization.isZero_of_supportedKernel_id
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_id
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.isEquivalence_quotientPush
+#print axioms FourierMukai.DirectImageLocalization.isStructureUnitIso_of_isomorphism
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_congr
+-- (`FourierMukai/DirectImageLocalization/RegularBase.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_derivedAssociated_single_iso
+#print axioms FourierMukai.DirectImageLocalization.isGE_pull_schemeSpaceMap
+#print axioms FourierMukai.DirectImageLocalization.isZero_homology_pull_of_isRegularSpace
+#print axioms FourierMukai.DirectImageLocalization.hasGlobalFiniteTorDimension_of_isRegularSpace
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_of_isRegularSpace
+#print axioms FourierMukai.DirectImageLocalization.isRegularSpace_of_isRegularLocalRing
+#print axioms FourierMukai.DirectImageLocalization.exists_dimension_le_of_isLocalRing
+#print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_of_isRegularLocalRing
+-- (`FourierMukai/DirectImageLocalization/Koszul/Factorization.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_list_eq_zeroLocusPoints
+#print axioms FourierMukai.DirectImageLocalization.exists_dbCohSupported_and_forall_exists_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.exists_dbCohSupported_and_forall_exists_eq_comp
+-- (`FourierMukai/DirectImageLocalization/PointwiseCriterion.lean`):
+#print axioms AlgebraicGeometry.Space.IsElementaryDistinguishedSquare.iso_comp
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_isEtale
+#print axioms
+  FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_isEtale_stalk
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_stalk
+-- (`FourierMukai/DirectImageLocalization/SmallerSupport.lean`):
+#print axioms FourierMukai.DirectImageLocalization.exists_isElementaryDistinguishedSquare_id
+#print axioms FourierMukai.DirectImageLocalization.isNoetherianRing_and_isProperHom_pullback_snd
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_supportedInclusion
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_pull_fst
+#print axioms FourierMukai.DirectImageLocalization.exists_supported_and_forall_exists_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.exists_supported_and_forall_exists_eq_comp
+#print axioms FourierMukai.DirectImageLocalization.exists_supportedKernel_fac
+#print axioms FourierMukai.DirectImageLocalization.exists_supportedKernel_map_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.exists_trW_supportedKernel_map_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientInclusion
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_mono
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_mono_of_isAffine
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_subset
+#print axioms FourierMukai.DirectImageLocalization.exists_quotientPush_map_eq
+#print axioms FourierMukai.DirectImageLocalization.fullFrom_quotientPush
+#print axioms FourierMukai.DirectImageLocalization.fullTo_quotientPush
+#print axioms FourierMukai.DirectImageLocalization.bijective_quotientPush_map
+-- (`FourierMukai/DirectImageLocalization/SquareGluing.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isLocalization_supportedPull_of_eq
+#print axioms FourierMukai.DirectImageLocalization.supportedKernel_supportedPull_iff
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_of_essImage_quotientInclusion
+#print axioms FourierMukai.DirectImageLocalization.exists_iso_biprod_shift
+#print axioms FourierMukai.DirectImageLocalization.exists_trW_supportedPush_map_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_isOpenImmersion
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_square
+-- (`FourierMukai/DirectImageLocalization/PointwiseAffine.lean`):
+#print axioms FourierMukai.DirectImageLocalization.ptsMap_stalkHom_stalkClosedPoint
+#print axioms FourierMukai.DirectImageLocalization.exists_preimage_stalkHom_eq_singleton
+#print axioms FourierMukai.DirectImageLocalization.isAffine_stalkObject
+#print axioms FourierMukai.DirectImageLocalization.exists_isLocalization_stalkObjectHom
+#print axioms FourierMukai.DirectImageLocalization.exists_isLocalizationAway_isOpenImmersion
+#print axioms FourierMukai.DirectImageLocalization.isIso_mulNatTrans_app_of_isUnit
+#print axioms FourierMukai.DirectImageLocalization.pull_map_smul
+#print axioms FourierMukai.DirectImageLocalization.exists_comp_eq_smul
+#print axioms FourierMukai.DirectImageLocalization.exists_comp_eq_smul_of_quotientPushLocal
+#print axioms FourierMukai.DirectImageLocalization.exists_supported_pull_comp_eq
+#print axioms FourierMukai.DirectImageLocalization.exists_isIso_supportedPush_map
+#print axioms FourierMukai.DirectImageLocalization.exists_supportedKernel_and_retraction
+#print axioms FourierMukai.DirectImageLocalization.exists_supportedKernel_fac_comp
+#print axioms FourierMukai.DirectImageLocalization.exists_supportedKernel_fac_comp_of_forall_ssubset
+#print axioms
+  FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_quotientPushLocal
+-- (`FourierMukai/DirectImageLocalization/LocalReduction/Basic.lean`):
+#print axioms FourierMukai.DirectImageLocalization.hasEquivalenceDirectImages_of_isRegularLocalRing
+-- (`FourierMukai/DirectImageLocalization/LocalReduction/Criterion.lean`):
+#print axioms
+  FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_afterCompletion
+#print axioms FourierMukai.DirectImageLocalization.HasFullyFaithfulDirectImagesAt.exists_isEtale
+#print axioms FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_etaleLocalRing
+#print axioms
+  FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_etaleLocalRing_of_comp
+-- (`FourierMukai/DirectImageLocalization/StructureUnitPermanence.lean`):
+#print axioms FourierMukai.DirectImageLocalization.structureUnit_comp
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.comp_iff
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.of_isPullback
+#print axioms
+  FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_of_isPullback_of_isSurjective
+#print axioms FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_forall_stalkHom
+#print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.bijective_appTop
+#print axioms
+  FourierMukai.DirectImageLocalization.IsStructureUnitIso.isIntegral_and_isIntegrallyClosed
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/LocalGlobalSections.lean`):
+#print axioms AlgebraicGeometry.Scheme.isIntegral_of_isNormal_of_isLocalRing_globalSections

@@ -200,7 +200,8 @@ faithful."
 
 The hypothesis asks for faithfulness only for one pair for each `b`, so the printed statement
 follows.  The pair is given by the morphism `p` over `f`, which exists if and only if `J 𝒪_Z = 0`
-(`exists_comp_specQuotientHom_iff`), and `J ≠ R` because `J ⊆ 𝔪ᵇ` with `b ≥ 1`. -/
+(`exists_comp_specQuotientHom_iff`) and is then proper (`isProperHom_of_comp_specQuotientHom`).  As
+`J ⊆ 𝔪ᵇ` with `b ≥ 1`, the ring `R / J` is nonzero, so it is Noetherian and local. -/
 @[paper Lan26m "prop:cofinal"]
 theorem full_and_faithful_quotientPush_of_cofinal
     (f : Y ⟶ Affine.space U) (hU : IsNoetherianSpace (Affine.space U)) (hf : IsProperHom f)

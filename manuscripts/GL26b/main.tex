@@ -440,6 +440,8 @@ In both cases, any such $E$ is bounded.
 	By \cite[Lemma 2.19]{GuisadoVillalgordo/Lank:2026}, $t$, $s$, and $f\circ t$ are quasi-affine.
 	Base change implies $s^\prime$, $s^{\prime\prime}$, and $t^\prime$ are quasi-affine, finitely presented, and \'{e}tale.
 	In particular, $V\times_X U$ is a Noetherian scheme.
+	Note that $\mathbf{L}s^\ast K$ is a dualizing complex on a Noetherian affine scheme, and so it is bounded.
+	As $s$ is faithfully flat, $K\in D^+_{\operatorname{qc}}(X)$.
 	There is a direct computation,
 	\begin{displaymath}
 		\begin{aligned}
@@ -449,7 +451,6 @@ In both cases, any such $E$ is bounded.
 			\\&\cong (f^\prime \circ t^\prime)^! \mathbf{L}s^\ast K && (\textrm{\cite[Lemma 2.23]{GuisadoVillalgordo/Lank:2026}}).
 		\end{aligned}
 	\end{displaymath}
-	Note that $\mathbf{L}s^\ast K$ is a dualizing complex.
 	As $f^\prime \circ t^\prime$ is a separated finite type morphism of Noetherian schemes, \cite[\href{https://stacks.math.columbia.edu/tag/0AA3}{Tag 0AA3}]{StacksProject} says that $(f^\prime \circ t^\prime)^! \mathbf{L}s^\ast K$ is a dualizing complex.
 	Since $t\circ s^{\prime\prime}$ is an \'{e}tale presentation of $Y$,  $f^! K$ is a dualizing complex \cite[\href{https://stacks.math.columbia.edu/tag/0E4Y}{Tag 0E4Y}]{StacksProject}.
 \end{proof}
@@ -748,7 +749,7 @@ In both cases, any such $E$ is bounded.
 \begin{proof}
 	[Proof of \Cref{thm:gorensteinness}]
 	\label{proof:prop:Gorenstein_derived_invariance2}
-	By symmetry, it suffices to show that if $f_1$ is Gorenstein, then so is $f_2$.
+	By \cite[Remark 2.27]{GuisadoVillalgordo/Lank:2026}, $Y_2$ and $Y_1$ are also Fourier--Mukai $S$-partners, and so it suffices to show that if $f_1$ is Gorenstein, then so is $f_2$.
 	By \cite[Remark 2.7]{GuisadoVillalgordo/Lank:2026}, $E$ is relatively perfect over each $Y_i$.
 	As $f_1$ is Gorenstein, \Cref{lem:Gorenstein_iff_serre_functor_relative} gives an $f_1$-Serre functor $\mathbb{S}_1$.
 	Define $\mathbb{S}_2 := \Phi_E \circ \mathbb{S}_1 \circ \Phi_{\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,p_2^! \mathcal{O}_{Y_2})}$ as in \Cref{lem:Gorenstein_alt_proof2}.
@@ -1034,7 +1035,7 @@ In both cases, any such $E$ is bounded.
 
 \begin{proof}
 	By \cite[Remark 2.7]{GuisadoVillalgordo/Lank:2026}, $E$ is relatively perfect over each $Y_i$.
-	By symmetry, it suffices to prove the case where $f_1$ is smooth.
+	By \cite[Remark 2.27]{GuisadoVillalgordo/Lank:2026}, it suffices to prove the case where $f_1$ is smooth.
 	Fix a morphism $\operatorname{Spec}(k) \to S$ from a field.
 	Let $L/k$ be a field extension.
 	The composition $\operatorname{Spec}(L) \to S$ is affine \cite[\href{https://stacks.math.columbia.edu/tag/09TF}{Tag 09TF}]{StacksProject}.

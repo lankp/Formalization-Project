@@ -66,7 +66,10 @@ $\mathcal{F} = \mathcal{F}_0 \supseteq \mathcal{F}_1 \supseteq \cdots \supseteq 
 by coherent submodules such that $\mathcal{F}_j/\mathcal{F}_{j+1} \cong \iota_\ast\mathcal{G}_j$ for
 coherent $\mathcal{O}_W$-modules $\mathcal{G}_j$."
 
-The filtration is indexed by all `j : ℕ`; it is zero from the index `n` on. -/
+The filtration is indexed by all `j : ℕ`; it is zero from the index `n` on.  The proof rests on
+AxiomMath's `exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus`
+([Stacks, Tag 07UK]) and `exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal`
+([Stacks, Tag 04CJ]). -/
 @[paper Lan26m "lem:appendix-generation-nilpotent"]
 theorem exists_filtration_of_supportOfSheaf_subset (hV : IsNoetherianSpace V) (ι : W ⟶ V)
     (hι : IsClosedImmersion B S hS ι.hom) {F : Space.Modules.{u, u} B S hS V.1 V.2}

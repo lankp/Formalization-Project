@@ -7,7 +7,9 @@ module
 
 public import FourierMukai.AlgebraicSpace.Coherent.InfinitesimalNeighbourhoodMorphisms
 public import FourierMukai.DirectImageLocalization.Defs
+import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.BaseChange.PushComp
+import FourierMukai.DirectImageLocalization.Composition
 import FourierMukai.DirectImageLocalization.PhantomCriterion
 import FourierMukai.DirectImageLocalization.ProperDirectImage
 import FourierMukai.ForMathlib.CategoryTheory.Comma.ArrowZero
@@ -91,11 +93,6 @@ private theorem exists_fac_of_faithful (hX : IsNoetherianSpace X) (hf : IsProper
     ((quotientPush f hX hf hT).map_injective
       (h₁.trans ((quotientPush f hX hf hT).map_zero _ _).symm))
 
-/-- The map on points of a composite, at a point. -/
-private theorem ptsMap_comp_apply' {V W : AlgebraicSpaces B S hS} (a : V ⟶ W) (b : W ⟶ X)
-    (v : Pts V) : ptsMap (a ≫ b) v = ptsMap b (ptsMap a v) :=
-  pointsMap_comp_apply B S hS a.hom b.hom v
-
 /-- The infinitesimal neighbourhoods of `X₀` have the same points as `X₀`. -/
 private theorem ptsMap_nthOrderNeighbourhoodInclusion_mem (X₀ : ClosedSubspaces B S hS X.1) (n : ℕ)
     (v : Pts (closedSubspaceSpace B S hS X (nthOrderNeighbourhood B S hS X X₀ n))) :
@@ -109,11 +106,6 @@ private theorem ptsMap_nthOrderNeighbourhoodInclusion_mem (X₀ : ClosedSubspace
 private theorem isProperHom_of_isClosedImmersion {V W : AlgebraicSpaces B S hS} {i : V ⟶ W}
     (hi : IsClosedImmersion B S hS i.hom) : IsProperHom i :=
   isProper_of_isClosedImmersion B S hS V.2 W.2 _ hi
-
-/-- A composite of proper morphisms is proper. -/
-private theorem isProperHom_comp {V W : AlgebraicSpaces B S hS} {a : V ⟶ W} {b : W ⟶ X}
-    (ha : IsProperHom a) (hb : IsProperHom b) : IsProperHom (a ≫ b) :=
-  isProper_comp B S hS V.2 W.2 X.2 a.hom b.hom ha hb
 
 /-- If `a ≫ b` is proper and `b` is a closed immersion, then `a` is proper. -/
 private theorem isProperHom_of_comp {V W : AlgebraicSpaces B S hS} {a : V ⟶ W} {b : W ⟶ X}
@@ -185,7 +177,7 @@ private theorem exists_fac_of_arrow_iso {Z X' : AlgebraicSpaces B S hS} {i : Z �
   obtain ⟨K, hK, a, b, hab⟩ := exists_fac_of_faithful hX' hp hT' ψ hψ
   have hpre : ptsMap p ⁻¹' (ptsMap ι ⁻¹' T) = ptsMap i ⁻¹' (ptsMap f ⁻¹' T) := by
     ext z
-    simp only [Set.mem_preimage, ← ptsMap_comp_apply', w]
+    simp only [Set.mem_preimage, ← BaseChange.ptsMap_comp_apply, w]
   refine ⟨⟨(push i).obj K.obj, dbCohSupported_push i hY hi
     (hT.preimage (continuous_pointsMap B S hS f.hom)) _ (hpre ▸ K.property)⟩, ?_,
     ObjectProperty.homMk (e.inv.left ≫ (push i).map a.hom),
@@ -246,8 +238,8 @@ theorem full_and_faithful_quotientPush_of_forall_exists (hX : IsNoetherianSpace 
       DbCohSupported Z (ptsMap p ⁻¹' (ptsMap ι ⁻¹' T)) ((push a).obj G) := by
     refine dbCohSupported_push a hZ ha' (hT'.preimage (continuous_pointsMap B S hS p.hom)) _
       ⟨hG, fun y _ ↦ ?_⟩
-    rw [Set.mem_preimage, Set.mem_preimage, Set.mem_preimage, ← ptsMap_comp_apply',
-      ← ptsMap_comp_apply', reassoc_of% w', he, ptsMap_comp_apply']
+    rw [Set.mem_preimage, Set.mem_preimage, Set.mem_preimage, ← BaseChange.ptsMap_comp_apply,
+      ← BaseChange.ptsMap_comp_apply, reassoc_of% w', he, BaseChange.ptsMap_comp_apply]
     exact hX₀ ▸ ptsMap_nthOrderNeighbourhoodInclusion_mem X₀ n _
   exact exists_fac_of_arrow_iso hY hX' hp hT hT' hi' w
     (ψ := ObjectProperty.homMk (X := ⟨_, hs hC⟩) (Y := ⟨_, hs hC'⟩) ((push a).map ψ))

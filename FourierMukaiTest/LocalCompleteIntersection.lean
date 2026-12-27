@@ -5,8 +5,6 @@ Authors: Pat Lank
 -/
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedCohomologyGrowth
 import FourierMukai.ForStacks.AlgebraicGeometry.LocalCompleteIntersection
-import Mathlib.Algebra.TrivSqZeroExt.Basic
-import Mathlib.RingTheory.MvPolynomial.Ideal
 import StacksFrontier.AlgebraicGeometry.CurveUnitDegree.Basic
 import StacksFrontier.AlgebraicGeometry.TwistInvertibleOverBase.Basic
 import StacksFrontier.RingTheory.CompleteIntersection.RingMap.Criteria

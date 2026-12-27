@@ -1599,7 +1599,7 @@ composes as a right action, so the torsor is one under `Aut(F)ᵐᵒᵖ`.
 
 Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
 $1$-morphisms in a $2$-category $\mathcal{T}$. [...] By duality, \eqref{eq:torsor_adj} is also a
-torsor over $\operatorname{Aut}_\mathcal{T}(F)$, with action given by
+torsor over $\operatorname{Aut}_\mathcal{T}(F)^{\operatorname{op}}$, with action given by
 $\alpha\cdot(\eta,\epsilon)=((G\alpha^{-1})\circ\eta,\epsilon\circ\alpha G)$,
 $\alpha\in\operatorname{Aut}_\mathcal{T}(F)$. -/
 theorem remark_C_2_torsor_aut_left_adjoint :
@@ -1629,11 +1629,11 @@ theorem remark_C_2_actions_commute :
   sorry
 
 /-- **Remark C.2**, last claim, in an arbitrary bicategory: for an adjunction `f ⊣ g`, taking
-conjugates is an anti-isomorphism `Aut(F) ≅ Aut(G)^op`.
+conjugates is an isomorphism `Aut(F) ≅ Aut(G)^op`.
 
 Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
 $1$-morphisms in a $2$-category $\mathcal{T}$. [...] In particular, taking conjugates gives an
-anti-isomorphism $\operatorname{Aut}_\mathcal{T}(F)\cong
+isomorphism $\operatorname{Aut}_\mathcal{T}(F)\cong
 \operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$
 (\Cref{lem:when_mate_correspondence_preserves_isos1}). -/
 theorem remark_C_2_conjugates (adj : CategoryTheory.Bicategory.Adjunction f g) :

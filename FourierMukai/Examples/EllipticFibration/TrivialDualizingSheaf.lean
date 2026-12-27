@@ -215,9 +215,9 @@ theorem isEllipticFibration_schemeSpaceMap (p : Y ⟶ AlgebraicSpace.fieldObject
 geometrically integral curve of genus one over a field `k` with trivial dualizing sheaf.  Then
 the projection `Y ×_k Y ⟶ Y` is an elliptic fibration.
 
-Source statement: "Let $k$ be a field. Consider a geometrically integral $1$-dimensional
-$k$-scheme $Y$ of genus one with trivial dualizing sheaf. Then the canonical morphism
-$Y\times_k Y \to Y$ is an elliptic fibration." -/
+Source statement: "Let $k$ be a field. Consider a proper geometrically integral $1$-dimensional
+$k$-scheme $Y$ of genus one with trivial dualizing sheaf. Then the canonical morphism $Y\times_k Y
+\to Y$ is an elliptic fibration." -/
 @[paper GL26 "ex:elliptic_fibrations" "field"]
 theorem isEllipticFibration_pullback_snd_schemeSpaceMap (p : Y ⟶ AlgebraicSpace.fieldObject hS hk σ)
     [IsProper (Y := Spec (.of k)) ((BigFppfOver.toScheme B S hS).map p)]

@@ -15,6 +15,7 @@ public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGenerated
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteTypeQuotient
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.AdjunctionLocalization
 public import FourierMukai.Mates.ClopenSplit
+public import FourierMukai.Tags.Attribute
 public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
 public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceGeneralizations
@@ -139,7 +140,14 @@ theorem isHomotopyColimitWith_pull (j : U ⟶ X)
 
 /-! ### Open subspaces of a Noetherian space -/
 
-/-- An open subspace of a Noetherian algebraic space is Noetherian. -/
+/-- **Reminder 4.3** (`remind:pointwise-etale-noetherian`): an open subspace of a Noetherian
+algebraic space is Noetherian.
+
+Source statement: "Let $X$ be a Noetherian algebraic space. Note that every quasi-compact
+quasi-separated algebraic space \'{e}tale over $X$ is Noetherian. Moreover, every open subspace of
+$X$ is such a space."  The first sentence is Lemma 2.4 (5),
+`isNoetherianSpace_of_isEtale_of_isQuasiCompactSpace`. -/
+@[paper Lan26m "remind:pointwise-etale-noetherian"]
 theorem isNoetherianSpace_of_isOpenImmersion
     (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
     IsNoetherianSpace U :=

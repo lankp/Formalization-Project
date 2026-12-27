@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
 public import FourierMukai.DirectImageLocalization.Defs
 public import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
 import FourierMukai.Tags.Attribute
@@ -22,10 +23,13 @@ from a regular algebraic space with `𝒪 ≅ Rg_*𝒪_Y`.
 * `FourierMukai.DirectImageLocalization.HasEquivalenceDirectImages`: property (EQ).
 * `FourierMukai.DirectImageLocalization.HasFullyFaithfulDirectImagesAfterCompletion`: property (FF)
   for the completed strict henselization of the completion.
+* `FourierMukai.DirectImageLocalization.HasFullyFaithfulDirectImagesAt`: property (FF) for the
+  completion of the étale local ring at a geometric point of an algebraic space.
 
 ## References
 
-* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 5.7.
+* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 5.7 and
+  Theorem 11.8.
 
 ## Tags
 
@@ -111,5 +115,20 @@ def HasFullyFaithfulDirectImagesAfterCompletion (R : Type u) [CommRing R] [IsLoc
     (_ : Algebra (AdicCompletion (maximalIdeal R) R) A)
     (_ : IsHenselization (AdicCompletion (maximalIdeal R) R) K A),
     HasFullyFaithfulDirectImages B S hS (AdicCompletion (maximalIdeal A) A)
+
+/-- The hypothesis of [Lan26m, Theorem 11.8] at one geometric point `x` of an algebraic space `X`:
+the completion of the étale local ring `𝒪_{X,x}` has property (FF).
+
+The ring `𝒪_{X,x}` lies one universe above the schemes of the site, and property (FF) is stated for
+rings in the universe of the schemes.  So the property is required of a copy `A` of the completion
+in that universe.  For `X` Noetherian there is such an `A`, and the site contains its spectrum
+(`exists_ringEquiv_adicCompletion_etaleLocalRing`), so the property is not empty of content.  It
+holds for some `A` if and only if it holds for every `A` (`hasFullyFaithfulDirectImagesAt_iff`), and
+it depends only on the point of `X` under `x` (`hasFullyFaithfulDirectImagesAt_iff_of_image_eq`). -/
+def HasFullyFaithfulDirectImagesAt {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.1) :
+    Prop :=
+  ∃ (A : Type u) (_ : CommRing A), HasFullyFaithfulDirectImages B S hS A ∧
+    Nonempty (AdicCompletion (maximalIdeal (Space.etaleLocalRing B S hS X.1 x))
+      (Space.etaleLocalRing B S hS X.1 x) ≃+* A)
 
 end FourierMukai.DirectImageLocalization

@@ -140,9 +140,10 @@ $s \otimes s$, [Stacks, Tag 0A6A] applies, and $s \otimes s$ acts as $s^2$.
 Source statement: As $R\otimes_k R$ is Noetherian and $R$ is a finite module over it, Tag 0A6A shows
 that localization at $s\otimes s$ yields $\operatorname{Ext}_{R\otimes_k
 R}^2(R,R)\otimes_{R\otimes_k R}(R_s\otimes_k R_s)\cong\operatorname{Ext}_{R_s\otimes_k
-R_s}^2(R_s,R_s)$. Since the kernel of $R\otimes_k R\to R$ annihilates the Ext module on the left,
-$s\otimes s$ acts on it as $s^2$. Thus, the left-hand side is $\operatorname{Ext}_{R\otimes_k
-R}^2(R,R)\otimes_R R_s$. -/
+R_s}^2(R_s,R_s)$. This isomorphism is the canonical one; that is, it sends the class of a morphism
+to the class of its localization. Since the kernel of $R\otimes_k R\to R$ annihilates the Ext module
+on the left, $s\otimes s$ acts on it as $s^2$. Thus, the left-hand side is
+$\operatorname{Ext}_{R\otimes_k R}^2(R,R)\otimes_R R_s$. -/
 @[paper Lan26l "lem:global_hoch" "(localization of Ext)"]
 theorem isLocalizedModule_localizedExt (s : R) [IsLocalization.Away s S] (n : ℕ) :
     IsLocalizedModule (Submonoid.powers s) (localizedExt k (R := R) S n) := by

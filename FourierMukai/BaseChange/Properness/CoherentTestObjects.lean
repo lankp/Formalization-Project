@@ -158,19 +158,19 @@ theorem exists_fieldObject_iso (T : BigFppfOver B S hS) {k : Type u} [Field k]
   exact ⟨hk, B.inclusion.map (e'.hom ≫ T.hom), ⟨Over.isoMk e' rfl⟩⟩
 
 variable (B S hS) in
-/-- **Remark 10.8**: on a Noetherian algebraic space, any closed point can be represented by a
-morphism of finite type.  The residual space `Z` at a closed point `p` is a closed subspace of `X`
-(Stacks 0H1U, AxiomMath's `isClosed_singleton_iff_exists_isResidualSpaceAt_isClosedImmersion`), and
-it has a surjective flat morphism locally of finite presentation `Spec k ⟶ Z` from the spectrum of
-a field (Stacks 06QX, AxiomMath's
-`isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover`); the composite
+/-- **Remark 10.8** (`rem:closed_point_finite_type`): on a Noetherian algebraic space, any closed
+point can be represented by a morphism of finite type.  The residual space `Z` at a closed point `p`
+is a closed subspace of `X` (Stacks 0H1U, AxiomMath's
+`isClosed_singleton_iff_exists_isResidualSpaceAt_isClosedImmersion`), and it has a surjective flat
+morphism locally of finite presentation `Spec k ⟶ Z` from the spectrum of a field (Stacks 06QX,
+AxiomMath's `isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover`); the composite
 `Spec k ⟶ X` represents `p`.
 
 Source statement: On a Noetherian algebraic space, any closed point can be represented by a
 morphism of finite type. See
 \cite[\href{https://stacks.math.columbia.edu/tag/0H1U}{Tags 0H1U} and
 \href{https://stacks.math.columbia.edu/tag/06QX}{06QX}]{StacksProject}. -/
-@[paper GL26 "10.8"]
+@[paper GL26 "rem:closed_point_finite_type"]
 theorem exists_representative_isFiniteTypeHom_of_isClosedPt
     {X : AlgebraicSpaces B S hS} (hN : IsNoetherianSpace X) (p : Pts X) (hp : IsClosedPt p) :
     ∃ x : Representative X, x.Represents p ∧ IsFiniteTypeHom x.hom := by

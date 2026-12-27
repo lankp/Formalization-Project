@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.AlgebraicSpace.Defs
+public import FourierMukai.AlgebraicSpace.FieldSpaceRingHom.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallerBaseCohomology
 import StacksFrontier.AlgebraicGeometry.Quot.TwistedEulerFlatBaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.GlobalSectionsTerminalChart
@@ -15,12 +15,9 @@ import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedSectionsF
 # Morphisms between spectra of fields as algebraic spaces
 
 A morphism `Spec L ⟶ Spec k` of algebraic spaces over a base, for fields `k` and `L`, is the same as
-a homomorphism `k →+* L` compatible with the morphisms to the base.  By this homomorphism the global
+a homomorphism `k →+* L` compatible with the morphisms to the base
+(`FourierMukai.AlgebraicSpace.fieldSpaceRingHom`).  By this homomorphism the global
 sections of the structure sheaf of `Spec L` are the `k`-vector space `L`.
-
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.fieldSpaceRingHom`: the homomorphism of fields.
 
 ## Main results
 
@@ -40,10 +37,6 @@ namespace FourierMukai.AlgebraicSpace
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {k L : Type u} [Field k]
   [Field L] {hk : B.Contains (Spec (.of k))} {hL : B.Contains (Spec (.of L))}
   {σ : Spec (.of k) ⟶ S} {τ : Spec (.of L) ⟶ S}
-
-/-- The homomorphism of fields `k →+* L` of a morphism `Spec L ⟶ Spec k` of algebraic spaces. -/
-noncomputable def fieldSpaceRingHom (g : fieldSpace hS hL τ ⟶ fieldSpace hS hk σ) : k →+* L :=
-  (Spec.preimage ((BigFppfOver.toScheme B S hS).map (Yoneda.fullyFaithful.preimage g.hom))).hom
 
 /-- The homomorphism of fields of a morphism `Spec L ⟶ Spec k` induces this morphism. -/
 theorem specMap_fieldSpaceRingHom (g : fieldSpace hS hL τ ⟶ fieldSpace hS hk σ) :

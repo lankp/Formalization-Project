@@ -671,6 +671,8 @@ We prove an auxiliary lemma.
 	Hence, the local-to-global spectral sequence \eqref{eq:local_to_global} has only its $p=0$ column nonzero.
 	Note that every differential on the second or a later page has its source or its target outside this column.
 	This implies the spectral sequence degenerates at $E_2$.
+	Recall that the edge morphism is the canonical morphism from $\operatorname{Hom}(\mathbf{R}(i_x)_\ast\mathcal{O}_{\operatorname{Spec}(\kappa(x))},\mathbf{R}(i_x)_\ast\mathcal{O}_{\operatorname{Spec}(\kappa(x))}[n])$ to the global sections of the $n$-th Ext sheaf.
+	Its kernel and cokernel vanish because the terms with $p>0$ do.
 	Consequently, the edge morphism gives a natural isomorphism from the left-hand side of \eqref{eq:skyscraper} to $E_2^{0,n}$, which is $\operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x),\kappa(x))$ for $n\geq 0$ and zero for $n<0$.
 	This yields the first claim.
 
@@ -1217,6 +1219,7 @@ Let $k$ be a field.
 		\operatorname{Ext}_{R\otimes_k R}^2(R,R)\otimes_{R\otimes_k R}(R_s\otimes_k R_s)
 		\cong\operatorname{Ext}_{R_s\otimes_k R_s}^2(R_s,R_s).
 	\end{displaymath}
+	This isomorphism is the canonical one; that is, it sends the class of a morphism to the class of its localization.
 	Since the kernel of $R\otimes_k R\to R$ annihilates the Ext module on the left, $s\otimes s$ acts on it as $s^2$.
 	Thus, the left-hand side is $\operatorname{Ext}_{R\otimes_k R}^2(R,R)\otimes_R R_s$.
 	Consequently, the isomorphism \eqref{eq:local_hoch} for $D(s)$ agrees with the restriction of the one for $U$.
@@ -1509,6 +1512,8 @@ Let $k$ be a field.
 	Since $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners, there exists
 	$E\in D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$
 	inducing an equivalence $\Phi_E\colon D^b_{\operatorname{coh}}(Y_1) \to D^b_{\operatorname{coh}}(Y_2)$.
+	We apply the results of \cite{GuisadoVillalgordo/Lank:2026} to the algebraic spaces represented by these schemes.
+	The integral transforms agree, and \cite[Remark 10.10]{GuisadoVillalgordo/Lank:2026} compares the notions of Fourier--Mukai partners.
 	By \cite[Remark 2.7]{GuisadoVillalgordo/Lank:2026}, the kernel $E$ is relatively perfect over both factors.
 	By the base change result of \cite[Corollary 12.5 (1)]{GuisadoVillalgordo/Lank:2026}, for every $s\in S$, the induced integral transform gives a Fourier--Mukai partnership $D^b_{\operatorname{coh}}(Y_{1,s}) \to D^b_{\operatorname{coh}}(Y_{2,s})$ where $Y_{i,s}:=Y_i\times_S\operatorname{Spec}(\kappa(s))$.
 	Here $Y_{1,s}$ and $Y_{2,s}$ are proper over the field $\kappa(s)$.

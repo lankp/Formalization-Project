@@ -11,91 +11,6 @@ conj:intro-bondal-orlov	nothing to state	Conjecture 1.1: a conjecture, not a res
 thm:intro-spaces	open	Theorem 1.2
 cor:intro-varieties	open	Corollary 1.3
 ex:intro-klt-type	open	Example 1.5
-lem:preliminaries-mates-natural	ready	Lemma 2.3 (1)
-lem:preliminaries-mates-counit	ready	Lemma 2.3 (2)
-lem:preliminaries-mates-unit	ready	Lemma 2.3 (3)
-lem:preliminaries-mates-equivalence	ready	Lemma 2.3 (4)
-lem:sites-local-zero	ready	Lemma 2.4 (1)
-lem:sites-local-coherent	ready	Lemma 2.4 (2)
-lem:sites-local-support	ready	Lemma 2.4 (3)
-lem:sites-local-functors	ready	Lemma 2.4 (4)
-lem:sites-local-affine	ready	Lemma 2.4 (5)
-lem:sites-comparison-equivalence	ready	Lemma 2.5 (1)
-lem:sites-comparison-modules	ready	Lemma 2.5 (2)
-lem:sites-comparison-morphisms	ready	Lemma 2.5 (3)
-lem:sites-affine-equivalence	ready	Lemma 2.6 (1)
-lem:sites-affine-coherent	ready	Lemma 2.6 (2)
-lem:sites-affine-support	ready	Lemma 2.6 (3)
-lem:sites-affine-morphism	ready	Lemma 2.6 (4)
-lem:sites-affine-global	ready	Lemma 2.6 (5)
-lem:preliminaries-flat-pullback-exact	ready	Lemma 2.10 (1)
-lem:preliminaries-flat-pullback-coh	ready	Lemma 2.10 (2)
-lem:spaces-unit-sites	ready	Lemma 2.14
-lem:limits-flat	ready	Lemma 2.15 (1)
-lem:limits-hom	ready	Lemma 2.15 (2)
-lem:limits-descent	ready	Lemma 2.15 (3)
-lem:koszul-split	ready	Lemma 2.16 (1)
-lem:koszul-factor	ready	Lemma 2.16 (2)
-lem:koszul-projection	ready	Lemma 2.16 (3)
-lem:regular-completion	ready	Lemma 2.19
-lem:spaces-qe-scheme	ready	Lemma 2.21 (1)
-lem:spaces-qe-etale	ready	Lemma 2.21 (2)
-lem:summand-thick	ready	Lemma 3.3 (1)
-lem:summand-dense	ready	Lemma 3.3 (2)
-lem:glue-i	ready	Lemma 3.4 (1)
-lem:glue-ii	ready	Lemma 3.4 (2)
-lem:glue-iii	ready	Lemma 3.4 (3)
-lem:triangulated-integral-affine	ready	Lemma 3.6 (1)
-lem:triangulated-integral-ideal	ready	Lemma 3.6 (2)
-lem:triangulated-index-point-closed	ready	Lemma 3.8 (1)
-lem:triangulated-index-point-nonempty	ready	Lemma 3.8 (2)
-lem:triangulated-index-point-rational	ready	Lemma 3.8 (3)
-lem:triangulated-generic-pushforward	ready	Lemma 3.10
-thm:index-dense	ready	Theorem 3.11 (1); (2), which has no label, is ready as well
-cor:image	ready	Corollary 3.12
-lem:triangulated-tor-regular-bounded	ready	Lemma 3.14 (1)
-lem:triangulated-tor-regular-regular	open	Lemma 3.14 (2)
-lem:composition-tor	ready	Lemma 3.15
-lem:composition-full-functor	ready	Lemma 3.16 (1)
-lem:composition-full-full	ready	Lemma 3.16 (2)
-lem:composition-full-image	ready	Lemma 3.16 (3)
-rem:pointwise-setup-quotients	open	Remark 4.2 (1)
-rem:pointwise-setup-base-change	open	Remark 4.2 (2)
-remind:pointwise-etale-noetherian	open	Reminder 4.3
-remind:pointwise-ed-square-covering	open	Reminder 4.4 (1)
-remind:pointwise-ed-square-base-change	open	Reminder 4.4 (2)
-remind:pointwise-ed-square-open	open	Reminder 4.4 (3)
-lem:phantom-criterion	ready	Lemma 4.5
-lem:regular-base	open	Lemma 4.6
-lem:excision-hom	open	Lemma 4.7 (1)
-lem:excision-equivalence	open	Lemma 4.7 (2)
-lem:excision-source	open	Lemma 4.7 (3)
-lem:spaces-base-quotient	open	Lemma 4.8
-rem:pointwise-square	open	Remark 4.10
-lem:cross-factor	open	Lemma 4.12 (1)
-lem:cross-roof	open	Lemma 4.12 (2)
-lem:cross-ff	open	Lemma 4.12 (3)
-lem:cross-restrict	open	Lemma 4.12 (4)
-lem:cross-bij	open	Lemma 4.12 (5)
-thm:affine-pointwise	open	Theorem 4.13
-thm:ed-gluing	open	Theorem 4.14
-thm:spaces-induction	open	Theorem 4.15
-thm:pointwise-etale	open	Theorem 4.16 (1)
-thm:pointwise-zariski	open	Theorem 4.16 (2)
-lem:completion-unit-tensor	ready	Lemma 5.1
-lem:completion-flat-local-proper	ready	Lemma 5.2 (1)
-lem:completion-flat-local-pullback	ready	Lemma 5.2 (2)
-lem:completion-flat-local-descent	ready	Lemma 5.2 (3)
-remind:completion-completion	ready	Reminder 5.3
-prop:completion-equivalence	ready	Proposition 5.4 (1)
-prop:completion-ff	ready	Proposition 5.4 (2)
-lem:completion-henselian	ready	Lemma 5.5
-thm:residue-proper	ready	Theorem 5.6 (1)
-thm:residue-ff	ready	Theorem 5.6 (2)
-rem:ff-supported-isomorphism	open	Remark 5.8
-prop:local-reduction-regular	open	Proposition 5.9 (1)
-prop:local-reduction-complete	ready	Proposition 5.9 (2)
-thm:global-from-complete	open	Theorem 5.10
 lem:ascent-global	ready	Lemma 6.3
 lem:ascent-factor-exists	ready	Lemma 6.4 (1)
 lem:ascent-factor-fibre	ready	Lemma 6.4 (2)
@@ -116,10 +31,6 @@ thm:resolution-resolve	open	Theorem 8.7 (1)
 thm:resolution-principal	open	Theorem 8.7 (2)
 thm:resolution-log	open	Theorem 8.7 (3)
 lem:birational-dominate	open	Lemma 8.8
-lem:unit-permanence-composite	open	Lemma 8.9 (1)
-lem:unit-permanence-flat	open	Lemma 8.9 (2)
-lem:unit-permanence-points	open	Lemma 8.9 (3)
-lem:unit-permanence-normal	open	Lemma 8.9 (4)
 lem:unit-generic-dualizing	open	Lemma 8.10
 lem:unit-generic	open	Lemma 8.11
 lem:birational-unit	open	Lemma 8.12
@@ -221,31 +132,28 @@ thm:klt-extraction-nef	open	Theorem 10.19 (2)
 thm:klt-extraction-support	open	Theorem 10.19 (3)
 rem:klt-models-xu	open	Remark 10.20
 cor:klt-local	open	Corollary 10.21
-remind:spaces-local	open	Reminder 11.1
+remind_spaces_local_excellent	open	Reminder 11.1, spaces over the rational numbers
 prop:klt-type-local	open	Proposition 11.3
-lem:index-eq	open	Lemma 11.4
 lem:klt-localize-klt	open	Lemma 11.5 (1)
 lem:klt-localize-pair	open	Lemma 11.5 (2)
 prop:klt-descent	open	Proposition 11.6
 rem:klt-descent-literature	open	Remark 11.7
-thm:spaces-main	open	Theorem 11.8
 thm:spaces-classes	open	Theorem 11.9
 cor:spaces-resolutions	open	Corollary 11.10
 cor:spaces-klt-atlas	open	Corollary 11.11
 thm:klt-global	open	Theorem 11.12
 cor:klt-global-equivalence	open	Corollary 11.13
-thm:spaces-singular-ff	open	Theorem 11.14 (1)
 thm:spaces-singular-klt	open	Theorem 11.14 (2)
 rem:spaces-unit	open	Remark 11.15
 cor:varieties	open	Corollary 11.16
 rem:varieties-gorenstein	open	Remark 11.17
 rem:cd2-shen-sun	open	Remark A.8
 lem:appendix-generation-nilpotent	ready	Lemma A.9
-lem:length	open	Lemma A.10
-prop:index-tests-closed	open	Proposition A.11 (1)
-prop:index-tests-dim	open	Proposition A.11 (2)
-prop:index-tests-regular	open	Proposition A.11 (3)
+lem:length	ready	Lemma A.10
+prop:index-tests-closed	ready	Proposition A.11 (1)
+prop:index-tests-dim	ready	Proposition A.11 (2)
+prop:index-tests-regular	ready	Proposition A.11 (3)
 remind_cd2_toric_noetherian	open	Reminder B.1, the base change to a Noetherian algebraic space
 lem:cd2-toric-step	open	Lemma B.6
-lem:cd2-composition	open	Lemma B.7
+lem:cd2-composition	ready	Lemma B.7
 thm:cd2-toric	open	Theorem B.8

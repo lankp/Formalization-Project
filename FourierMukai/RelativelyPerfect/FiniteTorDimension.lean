@@ -74,18 +74,18 @@ is `f`-perfect; (3) every perfect complex on `Y` is `f`-perfect.
 
 Source statement: "Recall that a morphism $f\colon Y\to X$ of quasi-compact quasi-separated
 algebraic spaces has \textbf{finite tor-dimension} if there exists $[a,b]\subseteq \mathbb{Z}$ such
-that $\mathcal{H}^j (E\otimes^{\mathbf{L}} \mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$
-and $M\in \operatorname{Qcoh}(X)$. Hence, by \eqref{rmk:relative_perfects3}, $\mathcal{O}_Y$ is
-$f$-perfect if, and only if, $f$ has finite tor-dimension. In such a case, it follows from
+that $\mathcal{H}^j (\mathbf{L} f^\ast M)\cong 0$ for all $j\not\in [a,b]$ and $M\in
+\operatorname{Qcoh}(X)$. Hence, by \eqref{rmk:relative_perfects3}, $\mathcal{O}_Y$ is $f$-perfect
+if, and only if, $f$ has finite tor-dimension. In such a case, it follows from
 \Cref{prop:perfectness} that every perfect complex on $Y$ is $f$-perfect. Conversely, if every
 perfect complex on $Y$ is $f$-perfect, then so is $\mathcal{O}_Y$, and hence $f$ is of finite
 tor-dimension."
 
-The definition is read with `𝓗^j(Lf^*M)` (`HasGlobalFiniteTorDimension`).  (1) ⇔ (2) is Remark
-4.2 (3) for `E = 𝒪_Y` and holds for any `f`; (2) ⇒ (3) uses that a perfect complex has finite flat
-dimension, Proposition 3.12 (1) ⇒ (2) (`Perfectness.hasFiniteFlatDimension_of_perf`), which
-needs `Y` quasi-compact; (3) ⇒ (2) because `𝒪_Y` is perfect (AxiomMath's `isPerfect_unit`).  No
-other hypothesis of the printed statement is used. -/
+(1) ⇔ (2) is Remark 4.2 (3) for `E = 𝒪_Y` and holds for any `f`; (2) ⇒ (3) uses that a perfect
+complex has finite flat dimension, Proposition 3.12 (1) ⇒ (2)
+(`Perfectness.hasFiniteFlatDimension_of_perf`), which needs `Y` quasi-compact; (3) ⇒ (2) because
+`𝒪_Y` is perfect (AxiomMath's `isPerfect_unit`).  No other hypothesis of the printed statement is
+used. -/
 @[paper GL26 "rmk:relative_perfects4"]
 theorem hasGlobalFiniteTorDimension_tfae (f : Y ⟶ X) (hYqc : IsQuasiCompactSpace B S hS Y.1) :
     [HasGlobalFiniteTorDimension f, IsRelativelyPerfect f (structureDerived Y),

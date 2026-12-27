@@ -7,14 +7,18 @@ module
 
 public import FourierMukai.DirectImageLocalization.LocalReduction.Defs
 public import FourierMukai.ForStacks.RingTheory.Henselian.CompletionStrictHenselization
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+import FourierMukai.DirectImageLocalization.AlgebraSpectra
 import FourierMukai.DirectImageLocalization.CompletedHenselization
+import FourierMukai.DirectImageLocalization.RegularBase
 import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.HenselizationSize
 import FourierMukai.Tags.Attribute
 
 /-!
 # Reduction of property (FF) to complete local rings
 
-Property (EQ) implies property (FF), and both depend only on the ring up to isomorphism.  A
+Property (EQ) implies property (FF), and both depend only on the ring up to isomorphism.  A regular
+local ring has property (EQ).  A
 Noetherian local ring has property (FF) if the completion of the strict henselization of its
 completion has it.
 
@@ -22,6 +26,7 @@ completion has it.
 
 * `HasFullyFaithfulDirectImages.of_ringEquiv`, `HasEquivalenceDirectImages.of_ringEquiv`: invariance
   under isomorphisms of rings.
+* `hasEquivalenceDirectImages_of_isRegularLocalRing`: regular local rings.
 * `HasFullyFaithfulDirectImages.of_completion_strictHenselization`: the reduction, in the namespace
   `FourierMukai.DirectImageLocalization`.
 
@@ -78,6 +83,22 @@ theorem HasEquivalenceDirectImages.of_ringEquiv {A A' : Type u} [CommRing A] [Co
     (E : A ≃+* A') (h : HasEquivalenceDirectImages B S hS A) :
     HasEquivalenceDirectImages B S hS A' :=
   fun _ e ↦ h (e ≪≫ Scheme.Spec.mapIso E.toCommRingCatIso.op)
+
+/-- **Proposition 5.9 (1)** (`prop:local-reduction-regular`): a regular local ring has property
+(EQ).
+
+Source statement: "Let $A$ be a Noetherian local ring. Then [...] if $A$ is regular, then $A$ has
+property $(\textrm{EQ})$."
+
+This is Lemma 4.6 for the closed subset consisting of the closed point. -/
+@[paper Lan26m "prop:local-reduction-regular"]
+theorem hasEquivalenceDirectImages_of_isRegularLocalRing (A : Type u) [CommRing A]
+    [IsRegularLocalRing A] : HasEquivalenceDirectImages B S hS A := by
+  intro T e Y g hT hg x hx _ hu
+  have : IsAffine ((toScheme B S hS).obj T) := .of_isIso e.hom
+  have : IsRegularLocalRing Γ((toScheme B S hS).obj T, ⊤) :=
+    .of_ringEquiv (functionsEquiv e)
+  exact isEquivalence_quotientPush_of_isRegularLocalRing hT hg hu hx
 
 /-- **Proposition 5.9 (2)** (`prop:local-reduction-complete`): a Noetherian local ring `R` has
 property (FF) if the completion of the strict henselization `A` of its completion has it.

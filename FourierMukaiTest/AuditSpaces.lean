@@ -731,8 +731,10 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms CategoryTheory.Functor.mapDerivedCategoryTruncGEIso
 -- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientEquivalence.lean`):
 #print axioms CategoryTheory.Functor.isLocalization_comp_trW
+#print axioms CategoryTheory.Functor.isEquivalence_mapVerdierQuotient
 #print axioms CategoryTheory.Functor.kernel_eq_inverseImage_kernel_of_iso
 #print axioms CategoryTheory.Functor.exists_isEquivalence_liftVerdierQuotient_iso
+#print axioms CategoryTheory.Functor.isEquivalence_liftVerdierQuotient
 -- (`FourierMukai/Mates/EquivalenceOn.lean`):
 #print axioms FourierMukai.Mates.isEquivalenceOn_of_le
 #print axioms FourierMukai.Mates.isIso_map_iff_of_isEquivalenceOn
@@ -753,3 +755,10 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms CategoryTheory.Functor.exists_map_eq_of_map_comp_eq
 #print axioms CategoryTheory.Functor.full_of_full_of_isLocalization_trW
 #print axioms CategoryTheory.Functor.full_and_faithful_of_full_of_isLocalization_trW
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientPreimage.lean`):
+#print axioms CategoryTheory.Functor.isEquivalence_mapVerdierQuotient_of_isEquivalence
+-- (`FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientRoofs.lean`):
+#print axioms CategoryTheory.Functor.exists_map_eq_and_map_eq
+#print axioms CategoryTheory.Functor.full_of_forall_exists_roof
+#print axioms CategoryTheory.Functor.isInvertedBy_trW_comp_Q
+#print axioms CategoryTheory.Functor.isZero_obj_of_prop_obj

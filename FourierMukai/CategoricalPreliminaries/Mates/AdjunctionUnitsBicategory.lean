@@ -349,7 +349,7 @@ one under `Aut(F)ᵐᵒᵖ`; Mathlib writes `η ≫ α⁻¹ ▷ g` for `(Gα⁻�
 
 Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
 $1$-morphisms in a $2$-category $\mathcal{T}$. [...] By duality, \eqref{eq:torsor_adj} is also a
-torsor over $\operatorname{Aut}_\mathcal{T}(F)$, with action given by
+torsor over $\operatorname{Aut}_\mathcal{T}(F)^{\operatorname{op}}$, with action given by
 $\alpha\cdot(\eta,\epsilon)=((G\alpha^{-1})\circ\eta,\epsilon\circ\alpha G)$,
 $\alpha\in\operatorname{Aut}_\mathcal{T}(F)$. -/
 @[paper GL26 "C.2" "(torsor under Aut(F))"]
