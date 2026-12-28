@@ -55,7 +55,8 @@
 #                 one is NOT RUN, and then the whole run does not pass.  The last line names the
 #                 preprints checked in pieces and those not run
 #   4  pieces     the --self-test of scripts/comparator_pieces.py, which runs Lake's comparator in pieces:
-#                 a small export is accepted, and a false proof in it is rejected
+#                 a small export is accepted, and a false proof in it is rejected; and of
+#                 scripts/comparator_statements.py: a changed statement is found
 #   4  vocabulary scripts/check_preprints.py and its --self-test: Preprints/ imports only Mathlib,
 #                 AxiomMath and Defs.lean files of its tier or below, which hold no theorem;
 #                 lakefile.toml has the libraries of each tier present; comparator/ names the
@@ -278,7 +279,8 @@ if [ -n "$PIECES" ]; then
   RESULT="; third tier of the comparator: checked in pieces:${DONE:- none}${OPEN:+; NOT RUN:$OPEN}"
 fi
 S=PASS
-python3 -I -B scripts/comparator_pieces.py --self-test > "$LOGDIR/pieces.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/comparator_statements.py --self-test > "$LOGDIR/pieces.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/comparator_pieces.py --self-test >> "$LOGDIR/pieces.txt" 2>&1 || S=FAIL
 row 4 pieces $S "$(tail -1 "$LOGDIR/pieces.txt")"
 S=PASS
 python3 -I -B scripts/check_preprints.py --self-test > "$LOGDIR/preprints.txt" 2>&1 || S=FAIL

@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Biprod
 public import FourierMukai.Mates.DeltaMonoidal
-public import FourierMukai.RelativelyQuasiPerfect.TensorUnit
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.Triangulated
 
 /-!
 # The internal Hom of `D_qc(X)` in its first variable
@@ -97,14 +98,18 @@ def qcHomShiftIso (E : (Dqc X).FullSubcategory) (n : ℤ) :
       (tensorQcRightQcHomAdj adj E)).ofNatIsoLeft
         (tensorQcRightShiftIso E n ≪≫ ((tensorQcRight E).commShiftIso n).symm).symm)
 
+/-- `- ⊗^L E` is additive on `D_qc(X)`, as a triangulated functor. -/
+theorem additive_tensorQcRight (E : (Dqc X).FullSubcategory) : (tensorQcRight E).Additive :=
+  Functor.IsTriangulated.instAdditive (tensorQcRight E)
+
 /-- `𝐑𝓗om(E ⊕ E', N) ≅ 𝐑𝓗om(E, N) ⊕ 𝐑𝓗om(E', N)`. -/
 def qcHomBiprodIso (E E' N : (Dqc X).FullSubcategory) :
     (qcHom adj (E ⊞ E')).obj N ≅ (qcHom adj E).obj N ⊞ (qcHom adj E').obj N :=
   letI := monoidalDqc X
   let T := (curriedTensor (Dqc X).FullSubcategory).flip
   have : T.Additive := additive_flip_curriedTensor_dqc
-  have : (T.obj E).Additive := inferInstanceAs (tensorQcRight E).Additive
-  have : (T.obj E').Additive := inferInstanceAs (tensorQcRight E').Additive
+  have : (T.obj E).Additive := additive_tensorQcRight E
+  have : (T.obj E').Additive := additive_tensorQcRight E'
   have := preservesBinaryBiproducts_of_preservesBiproducts T
   Adjunction.rightAdjointObjIsoBiprod (bF := T.mapBinaryBicone (BinaryBiproduct.bicone E E'))
     (tensorQcRightQcHomAdj adj E) (tensorQcRightQcHomAdj adj E')

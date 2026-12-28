@@ -108,9 +108,8 @@ theorem nonempty_properRightAdjointKernel_iso_sheafHomObj
     (isProperHom_snd hf₁) E.obj
     (BaseChange.dminusCoh_of_isPseudoCoherent hW E.property hE.isPseudoCoherent)).1.1 h
   exact ⟨qcHomObjIso adjZ _ _ <|
-    RelativelyQuasiPerfect.structureSheafQc_eq Y₂ ▸
-      (RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc (pullback.snd f₁ f₂)
-        (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) hY₂.1 hqp hE.isPseudoCoherent).2⟩
+    (RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureQcObj (pullback.snd f₁ f₂)
+      (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) hY₂.1 hqp hE.isPseudoCoherent).2⟩
 
 /-- **Two out of three for the kernels of the right adjoints.**  Let `f_i : Y_i ⟶ S'` be proper with
 `S'` Noetherian, and let `E₁ ⟶ E₂ ⟶ E₃ ⟶ E₁[1]` be a distinguished triangle of objects of

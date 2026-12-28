@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
 public import FourierMukai.AlgebraicSpace.Points.Support
 public import FourierMukai.Mates.DeltaQc
@@ -29,7 +30,6 @@ For `f : Y ⟶ S'` proper with `S'` Noetherian:
 
 * `isClosed_supp_of_dbCoh`: the support of an object of `D^b_coh` of a Noetherian algebraic
   space is closed (Stacks 07TZ);
-* `isZero_of_supp_eq_empty`: an object with empty support is zero (Stacks 04K5);
 * `isZero_pull_fst_iff`: for `C ∈ D_qc(Y)` pseudo-coherent and `x : Spec k ⟶ S'`, with
   `t₁ : Y ×_{S'} Spec k ⟶ Y`, `Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))` (Lemma 2.9,
   `lem:support_is_cohomological_for_finite_type_cohomology`, on `Y` and on `Y ×_{S'} Spec k`);
@@ -83,13 +83,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-! ### Supports -/
 
 section Supports
-
-/-- An object of `D(𝒪_X)` with empty support is zero (Stacks 04K5). -/
-theorem isZero_of_supp_eq_empty {X : AlgebraicSpaces B S hS} {E : D B S hS X}
-    (h : supp X E = ∅) : IsZero E :=
-  AlgebraicSpace.isZero_of_isZero_homology E fun j ↦
-    ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) X _).1
-    (Set.iUnion_eq_empty.1 h j)
 
 /-- **The support of an object of `D^b_coh(X)` is closed**, for `X` a Noetherian algebraic space:
 its cohomology sheaves are coherent (Stacks 08IK), hence of finite type, with closed supports

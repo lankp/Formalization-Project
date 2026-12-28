@@ -5,15 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.BaseChange.CubeIsomorphisms
 public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-public import FourierMukai.Duality.NonVacuity
-public import FourierMukai.Mates.Qcqs
-public import FourierMukai.Perfectness.Characterization
-public import FourierMukai.Statements.NonVacuity
 public import FourierMukai.Mates.DeltaQc
 public import FourierMukai.Mates.NonVacuity
+public import FourierMukai.Mates.Qcqs
 
 /-!
 # A fibered square with a flat morphism to its corner is Tor independent

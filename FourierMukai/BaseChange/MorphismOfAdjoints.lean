@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.BaseChange.Cube
 public import FourierMukai.Mates.BaseChange
@@ -102,21 +103,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-! ### `D_qc` is preserved -/
 
 section Preserve
-
-/-- `Lf^*` preserves `D_qc` (Stacks 08F4), for the functor of `tensorPullPushData`. -/
-lemma dqc_pull {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    ∀ E : (tensorPullPushData B S hS).obj Y, Dqc Y E →
-      Dqc X (((tensorPullPushData B S hS).pull f).obj E) :=
-  fun E hE ↦ AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f
-    E hE
-
-/-- `Rf_*` preserves `D_qc` for `f` quasi-compact and quasi-separated (Stacks 08FA (1)), for the
-functor of `tensorPullPushData`. -/
-lemma dqc_push {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
-    (hqs : IsQuasiSeparated B S hS f.hom) :
-    ∀ E : (tensorPullPushData B S hS).obj X, Dqc X E →
-      Dqc Y (((tensorPullPushData B S hS).push f).obj E) :=
-  fun E hE ↦ AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hqc hqs E hE
 
 /-- The integral transform `Φ_K = R(p₂)_*(L(p₁)^*(-) ⊗^L K)` preserves `D_qc` for `K ∈ D_qc` and
 `p₂` quasi-compact and quasi-separated (Stacks 08F4, 08F5, 08FA (1)). -/

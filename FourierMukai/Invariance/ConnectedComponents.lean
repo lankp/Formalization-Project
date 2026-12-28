@@ -10,6 +10,8 @@ public import FourierMukai.AlgebraicSpace.ConnectedComponents.TransformRestricti
 public import FourierMukai.AlgebraicSpace.ProperOverField
 public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.IntegralTransform.Kernels.Induced
+import FourierMukai.AlgebraicSpace.OpenSubspace
+import FourierMukai.Equivalence.Generation
 
 /-!
 # Fourier–Mukai partners and their connected components

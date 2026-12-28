@@ -7,24 +7,22 @@ module
 
 public import StacksFrontier.Algebra.Homology.DerivedCategory.CanonicalDeltaFunctor
 public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
+public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncationLevelHomology
 
 /-!
 # Cohomology of the truncations of the canonical t-structure
 
 For the canonical t-structure on the derived category of an abelian category, the truncation
 morphisms `X ⟶ τ^{≥ n} X` and `τ^{≤ n} X ⟶ X` induce isomorphisms on cohomology in the degrees
-`≥ n` and `≤ n` respectively.  For `τ^{≥ n}` this is AxiomMath's
-`DerivedCategory.isIso_homologyMap_truncGEπ_app`; this file has the case of `τ^{≤ n}` and the
-isomorphisms, with their naturality.
+`≥ n` and `≤ n` respectively: these are AxiomMath's
+`DerivedCategory.isIso_homologyMap_truncGEπ_app` and
+`Stacks.TruncationLevel.isIso_homologyMap_truncLEι_app`.  This file has the isomorphisms, with their
+naturality.
 
 ## Main definitions
 
 * `DerivedCategory.homologyTruncGEIso`, `DerivedCategory.homologyTruncLEIso`: the isomorphisms
   on cohomology induced by the truncation morphisms.
-
-## Main results
-
-* `DerivedCategory.isIso_homologyFunctor_map_truncLEι_app`: the cohomology of `τ^{≤ n} X`.
 -/
 
 @[expose] public section
@@ -38,14 +36,6 @@ namespace DerivedCategory
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
 open TStructure (t)
-
-/-- The truncation morphism `τ^{≤ n} X ⟶ X` induces an isomorphism on `Hⁱ` for `i ≤ n`. -/
-lemma isIso_homologyFunctor_map_truncLEι_app (X : DerivedCategory C) (n i : ℤ) (hi : i ≤ n) :
-    IsIso ((homologyFunctor C i).map ((t.truncLEι n).app X)) :=
-  have : ((t.triangleLEGE n (n + 1) rfl).obj X).obj₃.IsGE (n + 1) :=
-    inferInstanceAs (t.IsGE ((t.truncGE (n + 1)).obj X) (n + 1))
-  isIso_homology_mor₁ _ (t.triangleLEGE_distinguished n (n + 1) rfl X) i
-    (isZero_of_isGE _ (n + 1) i (by lia)) (isZero_of_isGE _ (n + 1) (i - 1) (by lia))
 
 /-- The isomorphism `Hⁱ(X) ≅ Hⁱ(τ^{≥ n} X)` for `n ≤ i`, induced by the truncation morphism. -/
 noncomputable def homologyTruncGEIso (X : DerivedCategory C) (n i : ℤ) (hi : n ≤ i) :
@@ -63,7 +53,7 @@ lemma homologyTruncGEIso_hom (X : DerivedCategory C) (n i : ℤ) (hi : n ≤ i) 
 /-- The isomorphism `Hⁱ(τ^{≤ n} X) ≅ Hⁱ(X)` for `i ≤ n`, induced by the truncation morphism. -/
 noncomputable def homologyTruncLEIso (X : DerivedCategory C) (n i : ℤ) (hi : i ≤ n) :
     (homologyFunctor C i).obj ((t.truncLE n).obj X) ≅ (homologyFunctor C i).obj X :=
-  have := isIso_homologyFunctor_map_truncLEι_app X n i hi
+  have := Stacks.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi X
   asIso ((homologyFunctor C i).map ((t.truncLEι n).app X))
 
 /-- For `i ≤ n`, the isomorphism `Hⁱ(τ^{≤ n} X) ≅ Hⁱ(X)` is the map induced on cohomology by the

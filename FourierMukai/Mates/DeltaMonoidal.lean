@@ -5,12 +5,12 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Mates.PullPush.Basic
-public import FourierMukai.Tags.Attribute
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorShift
 public import FourierMukai.Mates.CommShiftTwoRestriction
 public import FourierMukai.Mates.MonoidalClosed
+public import FourierMukai.Mates.PullPush.Basic
 public import FourierMukai.Mates.Qcqs
-public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+public import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 2.13: `D_qc(X)` is a closed `Δ`-category

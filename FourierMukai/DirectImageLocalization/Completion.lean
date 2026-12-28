@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.CategoricalPreliminaries.Defs
 public import FourierMukai.DirectImageLocalization.FlatLocalBaseChange
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SiteObjectOfFiniteType
 import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
 import FourierMukai.AlgebraicSpace.Noetherian
 import FourierMukai.DirectImageLocalization.Basic
@@ -111,16 +112,6 @@ private theorem isPullback_lift {C : Type*} [Category* C] {Y T T' V P Z : C} {f 
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- A compact closed subscheme of an object of the site is an object of the site. -/
-private theorem exists_toScheme_map_eq {T' : BigFppfOver B S hS} {V : Scheme.{u}}
-    (g : V ⟶ (BigFppfOver.toScheme B S hS).obj T') [CompactSpace V]
-    [IsClosedImmersion g] :
-    ∃ (V' : BigFppfOver B S hS) (t' : V' ⟶ T') (ε : (BigFppfOver.toScheme B S hS).obj V' ≅ V),
-      (BigFppfOver.toScheme B S hS).map t' = ε.hom ≫ g :=
-  have h : B.Contains V := (Scheme.size_le_of_locallyOfFiniteType g).trans_lt T'.left.2
-  ⟨Over.mk (ObjectProperty.homMk (g ≫ B.inclusion.map T'.hom) : B.obj h ⟶ B.obj hS),
-    Over.homMk (ObjectProperty.homMk g) rfl, Iso.refl _, (Category.id_comp g).symm⟩
-
 variable {R R' : Type u} [CommRing R] [CommRing R'] [Algebra R R']
   {T T' : BigFppfOver B S hS}
   {e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R)}
@@ -149,7 +140,7 @@ private theorem exists_isPullback_residueField
   let a := CommRingCat.ofHom (algebraMap R R')
   let π := CommRingCat.ofHom (residue R')
   have : IsClosedImmersion (Spec.map π) := .spec_of_surjective _ residue_surjective
-  obtain ⟨V, t', ε, ht⟩ := exists_toScheme_map_eq (T' := T') (Spec.map π ≫ e'.inv)
+  obtain ⟨V, t', ε, ht⟩ := Space.exists_siteObject_iso_of_isProper (T := T') (Spec.map π ≫ e'.inv)
   have ht' : (BigFppfOver.toScheme B S hS).map t' ≫ e'.hom = ε.hom ≫ Spec.map π :=
     (congrArg (· ≫ e'.hom) ht).trans (by simp)
   have hloc := isLocalHom_algebraMap_of_map_maximalIdeal_eq hR

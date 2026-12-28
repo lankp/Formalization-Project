@@ -6,6 +6,8 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
+public import FourierMukai.AlgebraicSpace.MorphismProperties
 public import FourierMukai.AlgebraicSpace.Supported.Basic
 public import FourierMukai.BaseChange.PullPush
 public import FourierMukai.IntegralTransform.Basic
@@ -69,20 +71,6 @@ section Iso
 
 variable {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
 
-/-- **`Le^*` is an equivalence for an isomorphism `e`**, with inverse `L(e⁻¹)^*` (Stacks 0D6D). -/
-def pullEquivalence : D B S hS Y ≌ D B S hS X :=
-  CategoryTheory.Equivalence.mk (pull e.hom) (pull e.inv)
-    (((BaseChange.pullPseudofunctor B S hS).pullId Y).symm ≪≫
-      eqToIso (congrArg (fun f ↦ pull f) e.inv_hom_id.symm) ≪≫
-        BaseChange.pullComp B S hS e.inv e.hom)
-    ((BaseChange.pullComp B S hS e.hom e.inv).symm ≪≫
-      eqToIso (congrArg (fun f ↦ pull f) e.hom_inv_id) ≪≫
-        (BaseChange.pullPseudofunctor B S hS).pullId X)
-
-instance : (pull e.hom).IsEquivalence := (pullEquivalence e).isEquivalence_functor
-
-instance : (pull e.inv).IsEquivalence := (pullEquivalence e).isEquivalence_inverse
-
 /-- `Re_* ≅ L(e⁻¹)^*` for an isomorphism `e` (both are right adjoint to `Le^*`). -/
 def pushIsoPull : push e.hom ≅ pull e.inv :=
   (pullPushAdj e.hom).rightAdjointUniq (pullEquivalence e).toAdjunction
@@ -94,11 +82,6 @@ def pullInvPullIso (E : D B S hS Y) : (pull e.inv).obj ((pull e.hom).obj E) ≅ 
 /-- `Le^* L(e⁻¹)^* E ≅ E`. -/
 def pullPullInvIso (E : D B S hS X) : (pull e.hom).obj ((pull e.inv).obj E) ≅ E :=
   (pullEquivalence e).counitIso.app E
-
-/-- An isomorphism of algebraic spaces is flat. -/
-theorem isFlatHom_of_iso : IsFlatHom e.hom :=
-  have : IsIso e.hom.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map e.hom))
-  isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS e.hom.hom)
 
 /-- An isomorphism of algebraic spaces is surjective on points (AxiomMath's
 `AlgebraicGeometry.Space.isSurjective_of_isIso`). -/
@@ -113,13 +96,6 @@ theorem dqc_pull_iso_iff (E : D B S hS Y) :
   ⟨fun h ↦ (Dqc Y).prop_of_iso (pullInvPullIso e E)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.inv _ h),
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.hom E⟩
-
-/-- `Le^*` preserves `D^b_coh` (it is flat; Stacks 08H4). -/
-theorem dbCoh_pull_iso
-    {E : D B S hS Y}
-    (h : DbCoh Y E) : DbCoh X ((pull e.hom).obj E) :=
-  ⟨RelativelyPerfect.dbqc_pull_of_isFlat e.hom (isFlatHom_of_iso e) h.1,
-    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback e.hom E h.2⟩
 
 end Iso
 

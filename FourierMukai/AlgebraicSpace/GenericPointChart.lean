@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.IntegralNoetherian
-public import FourierMukai.AlgebraicSpace.Points.LocalRingSpectrum
+public import FourierMukai.AlgebraicSpace.Localization.Flat
 public import FourierMukai.AlgebraicSpace.Points.Residual
 import FourierMukai.AlgebraicSpace.Points.OpenImmersion
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineOpenSubspaceOfRepr
@@ -46,7 +46,8 @@ integral, generic point, residue field, fraction field, algebraic space
 
 public section
 
-open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space Opposite
+open CategoryTheory AlgebraicGeometry Opposite
+open AlgebraicGeometry.Space hiding yonedaSpace
 
 universe u
 

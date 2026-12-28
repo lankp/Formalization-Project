@@ -279,15 +279,15 @@ def dualPushSheafHomIso :
   NatIso.ofComponents
     (fun Q ↦ NatIso.ofComponents (fun P ↦ H.mapIso (φ P Q.unop).symm.op) fun {P P'} p ↦ by
       refine (H.map_comp _ _).symm.trans (Eq.trans (congrArg H.map ?_) (H.map_comp _ _))
-      exact congrArg Quiver.Hom.op (inv_square (φ P' Q.unop) (φ P Q.unop) _ _
-        (pushSheafHomIsoApp_hom_naturality_left f₁ f₂ hK hqc hqs hΦ hf₁qc hf₁qs hf₂qc hf₂qs hperf
-          p Q.unop)).symm)
+      exact congrArg Quiver.Hom.op (CommSq.vert_inv (g := φ P' Q.unop) (h := φ P Q.unop)
+        ⟨pushSheafHomIsoApp_hom_naturality_left f₁ f₂ hK hqc hqs hΦ hf₁qc hf₁qs hf₂qc hf₂qs hperf
+          p Q.unop⟩).w.symm)
     fun {Q Q'} q ↦ by
       ext P
       refine (H.map_comp _ _).symm.trans (Eq.trans (congrArg H.map ?_) (H.map_comp _ _))
-      exact congrArg Quiver.Hom.op (inv_square (φ P Q'.unop) (φ P Q.unop) _ _
-        (pushSheafHomIsoApp_hom_naturality_right f₁ f₂ hK hqc hqs hΦ hf₁qc hf₁qs hf₂qc hf₂qs hperf
-          P q.unop)).symm
+      exact congrArg Quiver.Hom.op (CommSq.vert_inv (g := φ P Q'.unop) (h := φ P Q.unop)
+        ⟨pushSheafHomIsoApp_hom_naturality_right f₁ f₂ hK hqc hqs hΦ hf₁qc hf₁qs hf₂qc hf₂qs hperf
+          P q.unop⟩).w.symm
 
 end Invariance
 

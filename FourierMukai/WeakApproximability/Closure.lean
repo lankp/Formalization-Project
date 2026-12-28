@@ -189,7 +189,7 @@ H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summ
 the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(strictly full)"]
-theorem envelope_isClosedUnderIsomorphisms : (envelope.{v} H a b).IsClosedUnderIsomorphisms := by
+instance envelope_isClosedUnderIsomorphisms : (envelope.{v} H a b).IsClosedUnderIsomorphisms := by
   rw [envelope_eq_retractClosure]
   infer_instance
 

@@ -12,9 +12,8 @@ public import FourierMukai.AlgebraicSpace.NonVacuity
 public import FourierMukai.BaseChange.IntegralTransformCube
 public import FourierMukai.BaseChange.ProjectionFormula
 public import FourierMukai.BaseChange.PullPush
+public import FourierMukai.BaseChange.TensorPullPush
 public import FourierMukai.CategoricalPreliminaries.Mates.Basic
-public import
-    StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
@@ -39,22 +38,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 The 2-cells are literally `FMCube.alpha`, `FMCube.beta` (the pastings of Lemmas 6.11 and 10.1) for
 `P = tensorPullPushData B S hS`.
 
-## Main definitions
-
-* `FourierMukai.BaseChange.pullTensor`: Stacks 07A4: curried: `Lf^*(A ⊗^L K) ≅ Lf^*A ⊗^L Lf^*K`,
-  natural in `A` and `K`; the components are those of AxiomMath's
-  `smallEtaleDerivedPullbackTensorIso f`.
-* `FourierMukai.BaseChange.tensorPullPushData`: the six-functor data of GL26 Setup 2.20 for
-  algebraic spaces: `pullPushData` (derived categories, `Lf^*`, `Rf_*`, pseudofunctoriality) with
-  `⊗^L` and Stacks 07A4.
-
 ## Main results
 
-* `FourierMukai.BaseChange.theta_app_eq_baseChangeMap`: AxiomMath's base change map is `θ_□` (GL26
-  Lemma-Definition 7.13, `PullPushData.theta`): for a commutative square `g' ≫ f = f' ≫ g` of
-  algebraic spaces (Mathlib's `CommSq f' g' g f`), the component at `E` of the base change map of
-  `tensorPullPushData` is AxiomMath's `smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E`
-  (Stacks 07A7).
 * `FourierMukai.BaseChange.flatBaseChangeRightQc_of_isFlat`: flat base change on `D_qc` for the
   face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`, from AxiomMath: if `f'₁ : Y₁₂ ⟶ Y₂` is flat, quasi-compact and
   quasi-separated, then `θ₂ : L t₂^* R(f'₁)_* E ⟶ R(g'₁)_* L t'^* E` is invertible for every `E ∈
@@ -152,15 +137,6 @@ section Generic
 variable {C₁ C₂ C₃ C₄ C₅ C₆ : Type*} [Category C₁] [Category C₂] [Category C₃] [Category C₄]
   [Category C₅] [Category C₆]
 
-/-- The components of a mate (Mathlib's `mateEquiv`), through `mate_app` of
-`FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`. -/
-lemma mateEquiv_app_eq {L₁ : C₁ ⥤ C₂} {R₁ : C₂ ⥤ C₁} {L₂ : C₃ ⥤ C₄} {R₂ : C₄ ⥤ C₃}
-    {G : C₁ ⥤ C₃} {H : C₂ ⥤ C₄} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : G ⋙ L₂ ⟶ L₁ ⋙ H)
-    (d : C₂) :
-    (mateEquiv adj₁ adj₂ α).app d = adj₂.unit.app (G.obj (R₁.obj d)) ≫
-      R₂.map (α.app (R₁.obj d)) ≫ R₂.map (H.map (adj₁.counit.app d)) :=
-  mate_app adj₁ adj₂ α d
-
 /-- A component of a horizontal pasting of 2-squares is invertible when the two relevant
 components are. -/
 lemma isIso_hComp_app {T : C₁ ⥤ C₂} {L : C₁ ⥤ C₃} {R : C₂ ⥤ C₄} {B : C₃ ⥤ C₄}
@@ -197,39 +173,6 @@ end Generic
 
 /-! ### The tensor product and Stacks 07A4 -/
 
-/-- **Stacks 07A4**, curried: `Lf^*(A ⊗^L K) ≅ Lf^*A ⊗^L Lf^*K`, natural in `A` and `K`; the
-components are those of AxiomMath's `smallEtaleDerivedPullbackTensorIso f`. -/
-def pullTensor {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    tensor Y ⋙ (whiskeringRight _ _ _).obj (pull f) ≅
-      pull f ⋙ tensor X ⋙ (whiskeringLeft _ _ _).obj (pull f) :=
-  NatIso.ofComponents
-    (fun A ↦ NatIso.ofComponents
-      (fun K ↦ (smallEtaleDerivedPullbackTensorIso f).app (A, K))
-      (fun {K K'} k ↦ by
-        have h := (smallEtaleDerivedPullbackTensorIso f).hom.naturality
-          ((𝟙 A, k) : (A, K) ⟶ (A, K'))
-        simpa only [comp_obj, whiskeringRight_obj_obj, whiskeringLeft_obj_obj, Functor.comp_map,
-          Iso.app_hom, uncurry_obj_obj, prod_obj, uncurry_obj_map, map_id, NatTrans.id_app,
-          Category.id_comp, prod_map] using h))
-    (fun {A A'} a ↦ by
-      ext K
-      have h := (smallEtaleDerivedPullbackTensorIso f).hom.naturality
-        ((a, 𝟙 K) : (A, K) ⟶ (A', K))
-      simpa only [comp_obj, whiskeringRight_obj_obj, whiskeringLeft_obj_obj, Functor.comp_map,
-        whiskeringRight_obj_map, NatTrans.comp_app, whiskerRight_app, NatIso.ofComponents_hom_app,
-        Iso.app_hom, whiskeringLeft_obj_map, whiskerLeft_app, uncurry_obj_obj, prod_obj,
-        uncurry_obj_map, map_id, Category.comp_id, prod_map] using h)
-
-variable (B S hS) in
-/-- **The six-functor data of GL26 Setup 2.20 for algebraic spaces**: `pullPushData` (derived
-categories, `Lf^*`, `Rf_*`, pseudofunctoriality) with `⊗^L` and Stacks 07A4.
-
-A `def`, not an `abbrev`, for the same reason as `pullPseudofunctor`. -/
-def tensorPullPushData : TensorPullPushData (AlgebraicSpaces B S hS) where
-  toPullPushData := pullPushData B S hS
-  tensor X := tensor X
-  pullTensor f := pullTensor f
-
 variable (B S hS) in
 /-- The derived categories, pullbacks, pushforwards and composition isomorphisms of
 `tensorPullPushData` are those of `pullPushData`. -/
@@ -240,98 +183,6 @@ lemma tensorPullPushData_toPullPushData :
 variable (C : FMCube (AlgebraicSpaces B S hS))
 
 /-! ### AxiomMath's base change map and projection map are those of GL26 §7.2 -/
-
-/-- The composition isomorphisms of derived pullbacks of `tensorPullPushData` are AxiomMath's
-canonical ones. -/
-lemma tensorPullPushData_pullComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (tensorPullPushData B S hS).toPullPushData.pullComp f g =
-      ((DerivedPullbackComposition.canonical B S hS).iso f g (f ≫ g) rfl).symm :=
-  rfl
-
-/-- `λ_□` of `pullPushData` through AxiomMath's canonical composition isomorphisms. -/
-lemma lam_hom_eq {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
-    {g' : X' ⟶ X} (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) :
-    ((tensorPullPushData B S hS).toPullPushData.lam sq).hom =
-      (smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS f' g).hom ≫
-        (smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS g' f ≪≫
-          eqToIso (congrArg (fun f ↦ pull f) w)).inv := by
-  rw [PullPushData.lam_hom, tensorPullPushData_pullComp, tensorPullPushData_pullComp,
-    Iso.symm_inv, Iso.symm_hom, canonical_iso_eq_compIso, canonical_iso_eq_compIso]
-  simp only [Iso.trans_hom, Iso.trans_inv, eqToIso.hom, eqToIso.inv, eqToHom_refl,
-    Category.id_comp]
-  exact congrArg (· ≫ _) (Category.comp_id _)
-
-private lemma comparison_eq {X Y X' Y' : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (w : g' ≫ f = f' ≫ g) :
-    ((smallEtaleDerivedModulePullbackCompIso B S hS f' g).hom ≫
-        (smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
-          eqToIso (congrArg (fun f ↦ pull f) w)).inv) =
-      (smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS f' g).hom ≫
-        (smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS g' f ≪≫
-          eqToIso (congrArg (fun f ↦ pull f) w)).inv := by
-  rw [smallEtaleDerivedModulePullbackCompIso_eq, smallEtaleDerivedModulePullbackCompIso_eq]
-
-/-- The base change map `θ : Lg^*Rf_* ⟶ Rf'_*L(g')^*` of a commutative square is the mate, with
-respect to `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the isomorphism `L(f')^*Lg^* ≅ L(g')^*Lf^*` of
-the pseudofunctor `L(-)^*`. -/
-lemma theta_eq_mate {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : CommSq f' g' g f) :
-    (tensorPullPushData B S hS).toPullPushData.theta sq =
-      mateEquiv (pullPushAdj f) (pullPushAdj f')
-        ((tensorPullPushData B S hS).toPullPushData.lam sq).hom := rfl
-
-/-- The isomorphism `L(f')^*Lg^* ≅ L(g')^*Lf^*` attached to a commutative square is the composite
-`L(f')^*Lg^* ≅ L(f' ≫ g)^* = L(g' ≫ f)^* ≅ L(g')^*Lf^*` of AxiomMath's composition isomorphisms. -/
-lemma lam_hom_eq_smallEtaleDerivedModulePullbackCompIso
-    {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
-    {g' : X' ⟶ X} (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) :
-    ((tensorPullPushData B S hS).toPullPushData.lam sq).hom =
-      (smallEtaleDerivedModulePullbackCompIso B S hS f' g).hom ≫
-        (smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
-          eqToIso (congrArg (fun f ↦ pull f) w)).inv :=
-  (lam_hom_eq sq w).trans (comparison_eq w).symm
-
-/-- The mate of the isomorphism `L(f')^*Lg^* ≅ L(g')^*Lf^*` attached to a commutative square is the
-mate of the composite `L(f')^*Lg^* ≅ L(f' ≫ g)^* = L(g' ≫ f)^* ≅ L(g')^*Lf^*` of AxiomMath's
-composition isomorphisms. -/
-lemma mate_lam_eq {X Y X' Y' : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : CommSq f' g' g f)
-    (w : g' ≫ f = f' ≫ g) :
-    mateEquiv (pullPushAdj f) (pullPushAdj f')
-        ((tensorPullPushData B S hS).toPullPushData.lam sq).hom =
-      mateEquiv (pullPushAdj f) (pullPushAdj f')
-        ((smallEtaleDerivedModulePullbackCompIso B S hS f' g).hom ≫
-        (smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
-          eqToIso (congrArg (fun f ↦ pull f) w)).inv) :=
-  congrArg (mateEquiv (pullPushAdj f) (pullPushAdj f'))
-    (lam_hom_eq_smallEtaleDerivedModulePullbackCompIso sq w)
-
-/-- AxiomMath's base change map `Lg^*Rf_* ⟶ Rf'_*L(g')^*` of a commutative square is the mate, with
-respect to `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the composite
-`L(f')^*Lg^* ≅ L(f' ≫ g)^* = L(g' ≫ f)^* ≅ L(g')^*Lf^*` of its composition isomorphisms. -/
-lemma twoSquare_eq_mate {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    {f' : X' ⟶ Y'} {g' : X' ⟶ X} (w : g' ≫ f = f' ≫ g) :
-    smallEtaleDerivedBaseChangeSquare B S hS f g f' g' w =
-      mateEquiv (pullPushAdj f) (pullPushAdj f')
-        ((smallEtaleDerivedModulePullbackCompIso B S hS f' g).hom ≫
-        (smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
-          eqToIso (congrArg (fun f ↦ pull f) w)).inv) := rfl
-
-/-- **AxiomMath's base change map is `θ_□`** (GL26 Lemma-Definition 7.13, `PullPushData.theta`):
-for a commutative square `g' ≫ f = f' ≫ g` of algebraic spaces (Mathlib's `CommSq f' g' g f`),
-the component at `E` of the base change map of `tensorPullPushData` is AxiomMath's
-`smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E` (Stacks 07A7).  The proof uses that
-AxiomMath's two spellings of Stacks 0D6D agree
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`).  (Proved through equalities
-of natural transformations: comparing the components directly makes the kernel unfold AxiomMath's
-derived categories.) -/
-theorem theta_app_eq_baseChangeMap
-    {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
-    {g' : X' ⟶ X} (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) (E : D B S hS X) :
-    ((tensorPullPushData B S hS).toPullPushData.theta sq).app E =
-      smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E :=
-  congrArg (fun t ↦ NatTrans.app t E)
-    ((theta_eq_mate sq).trans ((mate_lam_eq sq w).trans (twoSquare_eq_mate w).symm))
 
 /-- AxiomMath's flat base change
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`), for the face `Y₁₂T = Y₁₂
@@ -377,7 +228,7 @@ theorem projMap_app_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (K : D B S h
     rw [smallEtaleProjectionFormulaMap_eq_homEquiv, Adjunction.homEquiv_unit, Functor.map_comp]
     simp
   rw [projMap_eq_mate]
-  exact (mateEquiv_app_eq (pullPushAdj f) (pullPushAdj f)
+  exact (mate_app (pullPushAdj f) (pullPushAdj f)
     ((tensorPullPushData B S hS).pullTensorRight f K).hom E).trans h.symm
 
 /-- **The projection formula on `D_qc` for `t'`, from AxiomMath**: if `t' : Y₁₂T ⟶ Y₁₂` is
@@ -393,11 +244,18 @@ theorem projectionFormulaQc_of (hqc : IsQuasiCompact B S hS C.t'.hom)
 
 /-! ### Lemmas 6.11 and 10.1 -/
 
-/-- The components of `α^K` at objects of `D_qc(Y₁)` are invertible, for `K ∈ D_qc(Y₁₂)`. -/
-theorem isIso_alpha_app (h : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
+/-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`) for algebraic spaces: in the
+situation of Setup 2.20, for `K ∈ D_qc(Y₁ ×_S Y₂)` the natural transformation
+`α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*` (`FMCube.alpha`, of functors `D(Y₁) ⥤ D(Y₂ ×_S T)`) is
+invertible at every object of `D_qc(Y₁)`; i.e. it restricts to a natural isomorphism of functors on
+`D_qc(Y₁)`, which is GL26's statement.  Hypotheses: flat base change on `D_qc` for the face
+`Y₁₂T = Y₁₂ ×_{Y₂} Y₂T` (`flatBaseChangeRightQc_of_isFlat`, used by `isIso_alpha_app_of_isFlat`),
+Stacks 08F4 and 08F5. -/
+theorem isIso_alpha_app_of_flatBaseChangeRightQc (h : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
       IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E))
-    {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) {E : D B S hS C.Y₁}
-    (hE : Dqc C.Y₁ E) : IsIso ((C.alpha (tensorPullPushData B S hS) K).app E) := by
+    {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
+    ∀ E : D B S hS C.Y₁, Dqc C.Y₁ E → IsIso ((C.alpha (tensorPullPushData B S hS) K).app E) := by
+  intro E hE
   have : IsIso (((tensorPullPushData B S hS).theta C.sq₂).app
       (((tensorPullPushData B S hS).tensorRight C.Y₁₂ K).obj
         (((tensorPullPushData B S hS).pull C.f'₂).obj E))) :=
@@ -410,19 +268,6 @@ theorem isIso_alpha_app (h : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
   have : IsIso (((tensorPullPushData B S hS).lam C.sq₁).hom.app E) :=
     (((tensorPullPushData B S hS).lam C.sq₁).app E).isIso_hom
   exact isIso_hComp_app _ _ _
-
-/-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`) for algebraic spaces: in the
-situation of Setup 2.20, for `K ∈ D_qc(Y₁ ×_S Y₂)` the natural transformation
-`α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*` (`FMCube.alpha`, of functors `D(Y₁) ⥤ D(Y₂ ×_S T)`) is
-invertible at every object of `D_qc(Y₁)`; i.e. it restricts to a natural isomorphism of functors on
-`D_qc(Y₁)`, which is GL26's statement.  Hypotheses: flat base change on `D_qc` for the face
-`Y₁₂T = Y₁₂ ×_{Y₂} Y₂T` (`flatBaseChangeRightQc_of_isFlat`, used by `isIso_alpha_app_of_isFlat`),
-Stacks 08F4 and 08F5. -/
-theorem isIso_alpha_app_of_flatBaseChangeRightQc (h : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
-      IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E))
-    {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
-    ∀ E : D B S hS C.Y₁, Dqc C.Y₁ E → IsIso ((C.alpha (tensorPullPushData B S hS) K).app E) :=
-  fun _ hE ↦ isIso_alpha_app C h hK hE
 
 /-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`) for algebraic spaces: for
 the cube obtained by base change along `t` (`FMCube`) with `p₂ = f'₁ : Y₁ ×_S Y₂ ⟶ Y₂` flat,

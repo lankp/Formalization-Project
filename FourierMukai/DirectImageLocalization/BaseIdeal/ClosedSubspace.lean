@@ -13,6 +13,7 @@ import FourierMukai.AlgebraicSpace.PushforwardShift
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforward
 import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardBaseScalars
 import StacksFrontier.AlgebraicGeometry.Spaces.MorphismKernelIdealShortExact
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectDirectImageChart
 import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.UnitEndGlobalSmul
 
 /-!

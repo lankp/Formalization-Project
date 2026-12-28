@@ -107,15 +107,6 @@ theorem exists_isCoherent_nonempty_etaleModulePullback_iso
       hG.toIsQuasicoherentOnSite) hG g
   exact ⟨M, hM, ⟨e⟩⟩
 
-/-- An exact functor that maps `a` to an isomorphism maps the kernel and the cokernel of `a` to
-zero. -/
-private theorem isZero_obj_kernel_and_cokernel_of_isIso_map {C D : Type*} [Category* C]
-    [Category* D] [Abelian C] [Abelian D] (P : C ⥤ D) [P.Additive] [PreservesFiniteLimits P]
-    [PreservesFiniteColimits P] {M N : C} (a : M ⟶ N) (ha : IsIso (P.map a)) :
-    IsZero (P.obj (kernel a)) ∧ IsZero (P.obj (cokernel a)) :=
-  ⟨(isZero_kernel_of_mono (P.map a)).of_iso (PreservesKernel.iso P a),
-    (isZero_cokernel_of_epi (P.map a)).of_iso (PreservesCokernel.iso P a)⟩
-
 /-- Let `j : U ⟶ X` be an étale morphism of algebraic spaces.  If the restriction to `U` of a
 morphism of modules on `X` is an isomorphism, its kernel and its cokernel are supported in the
 complement of the image of `|U|`. -/
@@ -134,7 +125,8 @@ theorem supportedModules_kernel_and_cokernel_of_isIso (j : U ⟶ X) (hj : IsEtal
   have : P.Additive := etaleModulePullback_additive B S hS j hj
   have : PreservesFiniteLimits P := preservesFiniteLimits_etaleModulePullback B S hS j hj
   have : PreservesFiniteColimits P := preservesFiniteColimits_etaleModulePullback B S hS j hj
-  have h := isZero_obj_kernel_and_cokernel_of_isIso_map P a ha
+  have : IsIso (P.map a) := ha
+  have h := Stacks.DerivedQCoh.isZero_map_kernel_cokernel_of_isIso P a
   exact ⟨key _ h.1, key _ h.2⟩
 
 include hX in

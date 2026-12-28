@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.Mates.MonoidalPull
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
+public import StacksFrontier.CategoryTheory.Monoidal.ReseatConstraints
 
 /-!
 # Lemma 2.13, monoidal: `Lf^*` is a symmetric monoidal functor
@@ -71,10 +72,14 @@ symmetric monoidal structure of Stacks 0FPT conjugated by `monoidalTensorIso`. -
 theorem braiding_symmetricD (A A' : D B S hS X) :
     (@BraidedCategory.braiding (D B S hS X) _ (monoidalD X) (symmetricD X).toBraidedCategory
       A A').hom = ((smallEtaleDerivedTensorProduct B S hS X).braiding A A').hom :=
-  (𝟭 (D B S hS X)).map_injective (by
-    unfold symmetricD reseatSymmetric SymmetricCategory.ofFullyFaithful
-      BraidedCategory.ofFullyFaithful BraidedCategory.ofFaithful
-    exact Functor.map_preimage (𝟭 (D B S hS X)) _)
+  @reseatSymmetric_braiding (D B S hS X) _
+    (Stacks.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal
+      (smallEtaleRingedSite B S hS X.1 X.2).O) _ _
+    (Stacks.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric
+      (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso
+    (Stacks.SheafOfModules.DerivedMonoidalGeneral.canonicalUnitIso
+      (smallEtaleRingedSite B S hS X.1 X.2).O) A A'
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D(𝒪_X) ⥤ D(𝒪_X')` is a
 symmetric monoidal functor (`monoidalD`, `symmetricD`): the monoidal functor `pullMonoidal` is

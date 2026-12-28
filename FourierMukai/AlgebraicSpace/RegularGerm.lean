@@ -5,9 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Localization.Defs
 public import FourierMukai.AlgebraicSpace.RegularLocusFlat
 public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackComp
-public import FourierMukai.SingularityCategory.LocusOpen
+import FourierMukai.AlgebraicSpace.EtaleGerm
+import FourierMukai.AlgebraicSpace.ResidueField.ClosedPoint
 
 /-!
 # Regularity of a proper morphism over an étale germ

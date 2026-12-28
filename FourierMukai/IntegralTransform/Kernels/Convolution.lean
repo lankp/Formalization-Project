@@ -227,10 +227,6 @@ theorem isQuasiSeparated_q₂ (hf₁ : IsProperHom f₁) :
   isQuasiSeparated_hom_of_isPullback (IsPullback.of_hasPullback f₁ f₂)
     (isQuasiSeparated_of_isProper hf₁)
 
-/-- If `f₁` is flat, the projection `Y₁ ×_S Y₂ ⟶ Y₂` is flat. -/
-theorem isFlat_q₂ (hfl₁ : IsFlatHom f₁) : IsFlatHom (pullback.snd f₁ f₂) :=
-  isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂) hfl₁
-
 /-- If `f₁` is proper, the projection of the triple fibre product to `Y₂ ×_S Y₃` is
 quasi-compact. -/
 theorem isQuasiCompact_p₂₃ (hf₁ : IsProperHom f₁) :
@@ -315,7 +311,8 @@ theorem isIso_whiskered_theta_app (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom
         ((tensorPullPushData B S hS).theta (isPullback_triple₁ f₁ f₂ f₃).flip.toCommSq)
         ((tensor (pullback f₂ f₃)).flip.obj K₂ ⋙ push (pullback.snd f₂ f₃)))).app E) := by
   have := isIso_theta_app (isPullback_triple₁ f₁ f₂ f₃) (isQuasiCompact_q₂ hf₁)
-    (isQuasiSeparated_q₂ hf₁) (isFlat_q₂ hfl₁) _ (dqc_tensor_pull_fst_obj (f₂ := f₂) hK₁ hE)
+    (isQuasiSeparated_q₂ hf₁) (isFlatHom_of_isPullback (.of_hasPullback f₁ f₂) hfl₁) _
+    (dqc_tensor_pull_fst_obj (f₂ := f₂) hK₁ hE)
   exact isIso_whiskerLeft_whiskerRight_app _ _ _ _
 
 /-- The projection step of the left comparison is invertible at `E ∈ D_qc(Y₁)` (Stacks 08IN for

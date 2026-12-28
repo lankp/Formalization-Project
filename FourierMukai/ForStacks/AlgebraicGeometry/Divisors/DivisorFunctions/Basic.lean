@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorFunctions.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorSheaf.Basic
+public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.SpecOrder
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Regular
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.WeilDivisor.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.RegularCodimensionOne
@@ -51,11 +52,6 @@ namespace Scheme
 
 /-! ### Orders on integral schemes -/
 
-theorem ord_inv {f : X.functionField} (hf : f ≠ 0) (x : X) : X.ord f⁻¹ x = -X.ord f x := by
-  have h := ord_mul (x := x) hf (inv_ne_zero hf)
-  rw [mul_inv_cancel₀ hf, ord_one] at h
-  lia
-
 variable [IsNormal X]
 
 /-- An element of the local ring at a point of codimension one has nonnegative order. -/
@@ -82,7 +78,7 @@ theorem ord_algebraMap_stalk_pos {x : X} (hx : coheight x = 1) {a : X.presheaf.s
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 ha
   refine lt_of_le_of_ne (ord_algebraMap_stalk_nonneg a) fun h ↦ hu ?_
   obtain ⟨b, hb⟩ := (mem_range_algebraMap_stalk_iff_zero_le_ord hx (inv_ne_zero h0)).2
-    (by rw [ord_inv h0, ← h, neg_zero])
+    (by rw [Stacks.Chow.ord_inv_functionField h0, ← h, neg_zero])
   refine IsUnit.of_mul_eq_one b (IsFractionRing.injective (X.presheaf.stalk x) X.functionField ?_)
   rw [map_mul, hb, mul_inv_cancel₀ h0, map_one]
 

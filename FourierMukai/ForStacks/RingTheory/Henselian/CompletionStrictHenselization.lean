@@ -203,15 +203,6 @@ theorem nonempty_algEquiv_strictHenselization :
         RingEquiv.symm_apply_apply]
   exact ⟨e'⟩
 
-/-- A strict henselization of a Noetherian local ring is Noetherian. -/
-theorem isNoetherianRing [IsNoetherianRing R] : IsNoetherianRing A := by
-  let T := henselizationTower R K
-  obtain ⟨e⟩ := nonempty_algEquiv_strictHenselization (R := R) (A := A) K
-  have : IsNoetherianRing T.strictHenselization :=
-    (isNoetherianRing_iff_henselizations_and_completion_properties.{_, _, 0} R T.henselization
-      T.strictHenselization K).1.2.1 inferInstance
-  exact isNoetherianRing_of_ringEquiv _ e.toRingEquiv
-
 /-- The completions of two strict henselizations of a local ring are isomorphic. -/
 theorem nonempty_adicCompletion_ringEquiv (A' : Type*) [CommRing A'] [IsLocalRing A']
     [Algebra R A'] [IsHenselization R K A'] :
@@ -244,8 +235,8 @@ theorem isNoetherianRing_and_ringKrullDim :
       (∃ e : K ≃+* ResidueField A, ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
         residue A (algebraMap R A r)) ∧
       (algebraMap R A).FaithfullyFlat ∧ ringKrullDim A = ringKrullDim R :=
-  ⟨isNoetherianRing (R := R) K, map_maximalIdeal (L := K), exists_residueFieldEquiv,
-    RingHom.faithfullyFlat_algebraMap_iff.2 (faithfullyFlat (L := K)),
+  ⟨isNoetherianRing_of_isHenselization (A := R) K, map_maximalIdeal (L := K),
+    exists_residueFieldEquiv, RingHom.faithfullyFlat_algebraMap_iff.2 (faithfullyFlat (L := K)),
     strictHenselization_ringKrullDim K⟩
 
 /-- **Lemma 2.17** (`lem:sh-completion`), (2), the isomorphism: let `A` be a strict henselization of
@@ -333,7 +324,7 @@ theorem isNoetherianRing_and_isAdicComplete_adicCompletion :
         ∀ r, e (algebraMap (ResidueField R) K (residue R r)) =
           residue _ (algebraMap A _ (algebraMap R A r))) ∧
       ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp (algebraMap R A)).Flat := by
-  have : IsNoetherianRing A := isNoetherianRing (R := R) K
+  have : IsNoetherianRing A := isNoetherianRing_of_isHenselization (A := R) K
   obtain ⟨e, he⟩ := exists_residueFieldEquiv (R := R) (L := K) (Rh := A)
   refine ⟨inferInstance, isNoetherianRing_adicCompletion A, inferInstance,
     ringKrullDim_adicCompletion_maximalIdeal.symm.trans (strictHenselization_ringKrullDim K), ?_,

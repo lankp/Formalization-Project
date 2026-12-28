@@ -32,10 +32,11 @@ instead: `Preprints/Spaces/<KEY>.lean` (the modules of `FourierMukaiSpaces`), wi
    solution module declares the same theorems, itself or in the modules of the folder
    `FourierMukaiTest/Comparator/T<KEY>/` that it imports, each once; every file of that folder is
    imported by the solution module;
-   the solution module imports first what the challenge imports, in the same order: a name that two
-   modules declare, with one statement and two proofs, then stands for the same one on both sides
-   (Lean keeps the one it loads first, and the comparator compares the proofs on which a statement
-   rests);
+   the solution module and each file of the folder import first what the challenge imports, in the same
+   order, so that instance search finds the same instances and a name that two modules declare, with one
+   statement and two proofs, stands for the same one on both sides (Lean keeps the last one imported, and
+   the comparator compares the proofs on which a statement rests); what a further import of the solution
+   still changes, `scripts/check_challenge_terms.py` finds on a built tree;
 4. there is a challenge and a source, and every numbered result of a source of `sources.toml` with its TeX in the repository, whose
    formalization is not `"planned"`, is stated in exactly one of the challenges of `KEY`
    (`Preprints/<KEY>.lean`, `Preprints/Spaces/<KEY>.lean`, `Preprints/Full/<KEY>.lean`) or listed
@@ -248,10 +249,12 @@ def check_comparator_tier(root, tier):
         for part in [solution] + sorted(lean_files(root, solution[:-len('.lean')])):
             if os.path.exists(os.path.join(root, part)) and not imports(root, part):
                 problems.append(f'{part}: no import was found')
-        first, loaded = imports(root, challenge), imports(root, solution)
-        if loaded and loaded[:len(first)] != first:
-            problems.append(f'{solution}: does not begin with the imports of {challenge}, in their order')
         parts, unimported = solution_parts(root, solution)
+        first = imports(root, challenge)
+        for part in [solution, *parts]:
+            loaded = imports(root, part)
+            if loaded and loaded[:len(first)] != first:
+                problems.append(f'{part}: does not begin with the imports of {challenge}, in their order')
         for part in unimported:
             problems.append(f'{part}: is not imported by {solution}')
         declared = [name for part in [solution, *parts] for name in theorems(strip(read(root, part)))]
@@ -470,12 +473,15 @@ def self_test():
     folder = {'FourierMukaiTest/Comparator/P.lean': first + 'import FourierMukaiTest.Comparator.P.First\n'
                                                     'import FourierMukaiTest.Comparator.P.Second\n',
               'FourierMukaiTest/Comparator/P/First.lean':
-                  basic + 'namespace P\ntheorem thm_a : True := trivial\nend P\n',
+                  first + basic + 'namespace P\ntheorem thm_a : True := trivial\nend P\n',
               'FourierMukaiTest/Comparator/P/Second.lean':
-                  basic + 'namespace P\ntheorem lem_b1_first : True := trivial\nend P\n'}
+                  first + basic + 'namespace P\ntheorem lem_b1_first : True := trivial\nend P\n'}
     run('solution in modules of its folder', folder, 0)
+    run('imports of the challenge lacking in a file of the folder', dict(folder, **{
+        'FourierMukaiTest/Comparator/P/Second.lean':
+            folder['FourierMukaiTest/Comparator/P/Second.lean'].replace(first, '')}), 1)
     run('solution folder lacks a theorem',
-        dict(folder, **{'FourierMukaiTest/Comparator/P/Second.lean': basic + 'namespace P\nend P\n'}), 1)
+        dict(folder, **{'FourierMukaiTest/Comparator/P/Second.lean': first + basic + 'namespace P\nend P\n'}), 1)
     run('theorem declared twice in a solution', dict(folder, **{
         'FourierMukaiTest/Comparator/P/Second.lean': solution}), 1)
     run('file of a solution folder not imported', dict(folder, **{

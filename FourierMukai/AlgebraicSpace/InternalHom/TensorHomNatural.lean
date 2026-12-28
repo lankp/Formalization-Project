@@ -297,19 +297,14 @@ theorem sheafHomIsoTensorDualLeft_naturality {K K' : D B S hS X} (hK : Perf X K)
   rw [reassoc_of% (sheafHomIsoTensorDualRight_naturality hK hK' k), Category.assoc,
     (tensorBraiding X).inv.naturality (dualMap k)]
 
-/-- Inverting the horizontal isomorphisms of a commutative square. -/
-theorem inv_square {C : Type*} [Category C] {a b c d : C} (α : a ≅ b) (β : c ≅ d) (x : a ⟶ c)
-    (y : b ⟶ d) (h : x ≫ β.hom = α.hom ≫ y) : y ≫ β.inv = α.inv ≫ x := by
-  rw [Iso.comp_inv_eq, Category.assoc, h, Iso.inv_hom_id_assoc]
-
 /-- The associator is natural in the third variable (AxiomMath's
 `associatorGeneral_naturality_right`), read on `tensorAssoc`. -/
 theorem tensorAssoc_inv_naturality_right (P : D B S hS X) {M' M : D B S hS X} (m : M' ⟶ M)
     (A : D B S hS X) :
     ((tensor X).obj A).map (((tensor X).obj P).map m) ≫ (tensorAssoc P M).inv.app A =
       (tensorAssoc P M').inv.app A ≫ ((tensor X).obj (tensorObj A P)).map m := by
-  exact inv_square _ _ _ _
-    ((smallEtaleDerivedTensorProduct B S hS X).associatorGeneral_naturality_right A P m)
+  exact (CommSq.mk ((smallEtaleDerivedTensorProduct B S hS
+    X).associatorGeneral_naturality_right A P m)).vert_inv.w
 
 /-- The associator is natural in the middle variable (AxiomMath's
 `associatorGeneral_naturality_middle`), read on `tensorAssoc`. -/
@@ -317,8 +312,8 @@ theorem tensorAssoc_inv_naturality_middle {P' P : D B S hS X} (a : P' ⟶ P) (M 
     (A : D B S hS X) :
     ((tensor X).obj A).map (((tensor X).map a).app M) ≫ (tensorAssoc P M).inv.app A =
       (tensorAssoc P' M).inv.app A ≫ ((tensor X).map (((tensor X).obj A).map a)).app M := by
-  exact inv_square _ _ _ _
-    ((smallEtaleDerivedTensorProduct B S hS X).associatorGeneral_naturality_middle A a M)
+  exact (CommSq.mk ((smallEtaleDerivedTensorProduct B S hS
+    X).associatorGeneral_naturality_middle A a M)).vert_inv.w
 
 /-- **`R𝓗om(φ, -)` is the conjugate of `- ⊗^L φ`** under the adjunctions `- ⊗ P ⊣ R𝓗om(P, -)`
 (Stacks 08J8): a reformulation of AxiomMath's dinaturality
@@ -336,14 +331,6 @@ theorem conjugateEquiv_tensorSheafHomAdj {P' P : D B S hS X} (φ : P' ⟶ P) :
     CategoryTheory.Functor.map_id, Category.id_comp]
   rfl
 
-/-- The interchange law for whiskerings. -/
-theorem whiskerRight_comp_whiskerLeft {A B C : Type*} [Category A] [Category B] [Category C]
-    {F G : A ⥤ B} {H K : B ⥤ C} (f : F ⟶ G) (τ : H ⟶ K) :
-    Functor.whiskerRight f H ≫ Functor.whiskerLeft G τ =
-      Functor.whiskerLeft F τ ≫ Functor.whiskerRight f K := by
-  ext a
-  exact τ.naturality (f.app a)
-
 /-- **Lemma 2.10** (`lem:rhom_tensor_morphism`), **naturality in `M`**, as an equation of natural
 transformations of functors of `L`: for `m : M' ⟶ M`,
 `(K ⊗ R𝓗om(m, -)) ≫ φ_{K,M'} = φ_{K,M} ≫ R𝓗om(R𝓗om(K, m), -)`. -/
@@ -354,7 +341,7 @@ theorem tensorSheafHomIso_hom_naturality_M (K : D B S hS X) (hK : Perf X K) {M' 
       (tensorSheafHomIso K M hK).hom ≫ (sheafHom X).map (((sheafHom X).obj (op K)).map m).op := by
   simp only [tensorSheafHomIso, Iso.trans_hom, Functor.isoWhiskerLeft_hom,
       conjugateIsoEquiv_apply_hom]
-  rw [← Category.assoc, whiskerRight_comp_whiskerLeft]
+  rw [← Category.assoc, ← Functor.whiskerLeft_comp_whiskerRight]
   simp only [Category.assoc]
   congr 1
   rw [← conjugateEquiv_tensorSheafHomAdj m, ← conjugateEquiv_whiskerLeft, conjugateEquiv_comp,
@@ -406,7 +393,7 @@ theorem tensorSheafHomIso_hom_naturality_K {K K' : D B S hS X} (hK : Perf X K) (
         (sheafHom X).map (dualMap k).op := by
     rw [Iso.app_hom, Iso.app_hom, ← Category.assoc, (tensorBraiding X).hom.naturality k,
       Category.assoc, Category.assoc, Iso.symm_hom, Iso.symm_hom,
-      inv_square _ _ _ _ (sheafHomDualIsoTensorRight_naturality hK hK' k)]
+      (CommSq.mk (sheafHomDualIsoTensorRight_naturality hK hK' k)).vert_inv.w]
   refine whiskerLeft_comp_conjugateEquiv_naturality (tensorSheafHomAdj M)
     (conjugateEquiv_tensorSheafHomAdj (dualMap k))
     (conjugateEquiv_tensorSheafHomAdj (((sheafHom X).map k.op).app M)) hα ?_

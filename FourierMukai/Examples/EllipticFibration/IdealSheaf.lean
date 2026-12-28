@@ -5,14 +5,15 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Examples.EllipticFibration.ConeKernel
+public import FourierMukai.AlgebraicSpace.Coherent.SingleModule
 public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.Examples.EllipticFibration.ConeKernel
 public import FourierMukai.IntegralTransform.Kernels.Characterizations
-public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSharpInverseImage
-public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforwardRightExact
-public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposPullbackUnitValue
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedOfExactFunctor
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionModulePushforwardRightExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSharpInverseImage
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
 
 /-!
 # `C_g[-1]` is the ideal sheaf of a closed immersion
@@ -30,12 +31,6 @@ small étale ringed topoi, read in the model `modulePushforward` of `g_*`).  Thi
 `nonempty_shift_structureCone_iso`.  For the diagonal of a proper `f : Y ⟶ X`, this identifies
 `diagIdeal f = C_f[-1]` with the ideal sheaf of `Δ_f`, placed in degree zero
 (`nonempty_diagIdeal_iso`).
-
-## Main definitions
-
-* `FourierMukai.Examples.Elliptic.singlePushIso`: `Rg_*(M[0]) ≅ (g_*M)[0]` for a closed immersion,
-  naturally in the module `M`: `g_*` is exact (Stacks 08KS for spaces), so its total right derived
-  functor `Rg_*` is the functor it induces on derived categories.
 
 ## Main results
 
@@ -215,8 +210,7 @@ theorem epi_structureMap (hg : IsClosedImmersion B S hS g.hom) : Epi
   have h := RingedToposHom.moduleSheafFunctor_map_unitStructureMap
     (smallEtaleRingedToposHom B S hS g)
   have h2 := epi_structureSharpSet B S hS g hg
-  unfold structureSharpSet at h2
-  rw [← map_structureSharpCommRing] at h2
+  rw [structureSharpSet, ← map_structureSharpCommRing] at h2
   have h3 : Epi ((Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS Y).O).moduleSheafFunctor.map
         (smallEtaleRingedToposHom B S hS g).unitStructureMap) := by
@@ -234,21 +228,6 @@ theorem epi_structureMap (hg : IsClosedImmersion B S hS g.hom) : Epi
   rw [IntegralTransform.Elliptic.structureMap_eq]
   exact epi_comp' this (@IsIso.epi_of_iso _ _ _ _ _
     (Iso.isIso_hom ((pushforwardModulesIsoModulePushforward B S hS g).app _)))
-
-/-- **`Rg_*(M[0]) ≅ (g_*M)[0]` for a closed immersion**, naturally in the module `M`: `g_*` is
-exact (Stacks 08KS for spaces), so its total right derived functor `Rg_*` is the functor it
-induces on derived categories. -/
-def singlePushIso (hg : IsClosedImmersion B S hS g.hom) :
-    DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0 ⋙ push g ≅
-      modulePushforward B S hS g ⋙ DerivedCategory.singleFunctor _ 0 := by
-  have := preservesFiniteColimits_modulePushforward_of_isClosedImmersion B S hS g hg
-  have := modulePushforward_additive B S hS g
-  have := isRightAdjoint_modulePushforward B S hS g
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  exact Functor.isoWhiskerLeft _ (smallEtaleDerivedModulePushforwardIso B S hS g ≪≫
-    Stacks.Homology.rightDerivedIsoMapDerivedCategory (modulePushforward B S hS g) _
-      (Functor.totalRightDerivedUnit _ _ _)) ≪≫
-    (modulePushforward B S hS g).mapDerivedCategorySingleFunctor 0
 
 /-- **The unit `𝒪_Y ⟶ Rg_*𝒪_X` is `g^♯[0]` up to an automorphism of `𝒪_X`**: through
 `singlePushIso`, it is `(g^♯ ≫ g_*(s))[0]` for an automorphism `s` of `𝒪_X`. -/

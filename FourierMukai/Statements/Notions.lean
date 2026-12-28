@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.CategoricalPreliminaries.Defs
+public import FourierMukai.CategoricalPreliminaries.EquivalenceOn
 public import FourierMukai.IntegralTransform.Basic
 public import FourierMukai.Openness.Defs
 public import FourierMukai.RelativelyPerfect.Basic
@@ -116,12 +117,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 section Restriction
 
 variable {C : Type*} [Category* C] {D : Type*} [Category* D]
-
-/-- An equivalence `P → Q` induced by `F` is in particular fully faithful. -/
-theorem IsEquivalenceOn.fullyFaithfulOn {P : ObjectProperty C} {Q : ObjectProperty D}
-    {F : C ⥤ D} (hF : IsEquivalenceOn P Q F) : FullyFaithfulOn P Q F := by
-  obtain ⟨h, _⟩ := hF
-  exact ⟨h, inferInstance, inferInstance⟩
 
 end Restriction
 

@@ -44,8 +44,6 @@ spaces with `X` quasi-compact,
   commutes with cohomology sheaves: if `Hʲ(E) = 0` then `Hʲ(Lf^* E) = 0` (`Lf^* ≅ (f^*)_D`,
   `smallEtaleDerivedModulePullbackIsoEtale`, and an exact functor commutes with cohomology,
   `Functor.mapDerivedCategoryHomologyIso`).
-* `FourierMukai.WeakApproximability.isOpenImmersion_id`: the identity of an algebraic space is an
-  open immersion.
 * `FourierMukai.WeakApproximability.cohomologySupportedOn_compl_range_of_isZero_pull`: an object
   of `D(𝒪_X)` whose restriction along an étale `v : V ⟶ X` vanishes is supported off the image of
   `|V|` (Stacks 04K5).
@@ -197,12 +195,6 @@ theorem exists_isPullback_representedSpaceMap {U X : AlgebraicSpaces B S hS} (j 
       (𝟙 (yoneda.obj W))).of_iso B S hS (asIso (pullback.snd (𝟙 _) (yoneda.map g)))
   have := compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hW'
   exact quasiCompact_of_compactSpace _
-
-/-- The identity of an algebraic space is an open immersion (AxiomMath's
-`AlgebraicGeometry.Space.isOpenImmersion_of_isIso`). -/
-theorem isOpenImmersion_id (X : AlgebraicSpaces B S hS) :
-    IsOpenImmersion B S hS (𝟙 X.1) :=
-  isOpenImmersion_of_isIso B S hS (𝟙 X.1)
 
 /-- **Étale base change for `Rj_*`** (Stacks 08IR): in a fibered square with `s` étale and `j`
 quasi-compact and quasi-separated, `Ls^* Rj_* E ≅ Rj'_* L(s')^* E` for `E` in `D_qc`, the square

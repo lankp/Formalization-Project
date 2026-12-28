@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Coherent.SingleModule
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 public import FourierMukai.DirectImageLocalization.FibreDimension
 public import FourierMukai.DirectImageLocalization.StructureUnit
@@ -87,34 +88,6 @@ instance : (coh X).IsClosedUnderExtensions := by
   rw [coh_eq_isCoherent]
   infer_instance
 
-/-- The complex `M[-a]` of a module `M`, placed in degree `a`.  An abbreviation, so that the lemmas
-on `DerivedCategory.singleFunctor` apply. -/
-abbrev singleAt (X : AlgebraicSpaces B S hS) (a : ℤ) :
-    Space.Modules.{u, u} B S hS X.1 X.2 ⥤ D B S hS X :=
-  DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) a
-
-/-- A coherent module, placed in one degree, lies in $D^-_{coh}(X)$. -/
-lemma dminusCoh_singleAt (a : ℤ) {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : coh X M) :
-    DminusCoh X ((singleAt X a).obj M) :=
-  ⟨(DerivedCategoryB.isBounded_singleFunctor_obj a M).2,
-    DerivedCategoryB.derivedCategoryB_singleFunctor_obj _ (isWeakSerre_coh X) a hM⟩
-
-instance (a : ℤ) (M : Space.Modules.{u, u} B S hS X.1 X.2) : ((singleAt X a).obj M).IsLE a :=
-  inferInstanceAs (((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) a).obj
-    M).IsLE a)
-
-instance (a : ℤ) (M : Space.Modules.{u, u} B S hS X.1 X.2) : ((singleAt X a).obj M).IsGE a :=
-  inferInstanceAs (((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) a).obj
-    M).IsGE a)
-
-/-- `H^n(Rf_* G) = R^n f_* G`. -/
-def homologyPushSingleIso (f : Y ⟶ X) (G : Space.Modules.{u, u} B S hS Y.1 Y.2) (n : ℕ) :
-    (DerivedCategory.homologyFunctor _ (n : ℤ)).obj ((push f).obj ((singleAt Y 0).obj G)) ≅
-      moduleHigherPushforward B S hS f G n :=
-  (DerivedCategory.homologyFunctor _ (n : ℤ)).mapIso
-      ((smallEtaleDerivedModulePushforwardIso B S hS f).app _) ≪≫
-    homologyDerivedModulePushforwardSingleIso B S hS f G 0 n n (by lia)
-
 /-- `H⁰(Rf_* G) ≅ f_* G`, naturally in the module `G`. -/
 def singlePushHomologyZeroIso (f : Y ⟶ X) :
     singleAt Y 0 ⋙ push f ⋙
@@ -158,20 +131,6 @@ lemma isZero_moduleHigherPushforward_X₃ (f : Y ⟶ X)
       (by push_cast; rfl)).isZero_of_both_isZero
     (h₂.of_iso (homologyPushSingleIso f _ n))
     (h₁.of_iso (homologyPushSingleIso f _ (n + 1)))).of_iso (homologyPushSingleIso f _ n).symm
-
-/-- The support of a module placed in one degree is the support of the module. -/
-lemma supp_singleAt_subset_iff (a : ℤ) {M : Space.Modules.{u, u} B S hS X.1 X.2}
-    {T : Set (Pts X)} : supp X ((singleAt X a).obj M) ⊆ T ↔ supportedModules B S hS X T M := by
-  let e := (DerivedCategory.singleFunctorCompHomologyFunctorIso
-    (Space.Modules.{u, u} B S hS X.1 X.2) a).app M
-  refine ⟨fun h ↦ WeakApproximability.supportOfSheaf_subset_of_iso _ T e
-    ((Set.subset_iUnion _ a).trans h), fun h ↦ Set.iUnion_subset fun j ↦ ?_⟩
-  obtain rfl | hj := eq_or_ne j a
-  · exact WeakApproximability.supportOfSheaf_subset_of_iso _ T e.symm h
-  · refine WeakApproximability.supportOfSheaf_subset_of_isZero _ T ?_
-    obtain h | h := hj.lt_or_gt
-    · exact DerivedCategory.isZero_of_isGE _ a j h
-    · exact DerivedCategory.isZero_of_isLE _ a j h
 
 /-- The morphism `Lf^* N ⟶ f^* N` is an isomorphism on the cohomology in degree `0`. -/
 lemma isIso_homologyMap_toOrdinary (f : Y ⟶ X) (N : Space.Modules.{u, u} B S hS X.1 X.2) :

@@ -8,7 +8,9 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
 public import StacksFrontier.AlgebraicGeometry.Nagata
+public import StacksFrontier.AlgebraicGeometry.NormalProperModel.Basic
 public import StacksFrontier.AlgebraicGeometry.Properties.Excellent
+public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.DenseOpen
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.RegularCodimensionOne
 import StacksFrontier.AlgebraicGeometry.ChowQcqs.Basic
@@ -55,28 +57,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The normalization is an isomorphism over every normal open subscheme. -/
-private theorem isIso_normalization_morphismRestrict {X : Scheme.{u}}
-    (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) (U : X.Opens)
-    [IsNormal U.toScheme] : IsIso (X.normalization hX ∣_ U) := by
-  have hU := finite_irreducibleComponents_of_smooth U.ι hX
-  have := (U.toScheme.isIso_normalization_iff_isNormal hU).2 inferInstance
-  have h := isPullback_normalizationSchemeMap_of_etale U.ι hX
-  have : IsIso (pullback.snd (X.normalization hX) U.ι) :=
-    IsIso.of_isIso_fac_left (f := h.isoPullback.hom) h.isoPullback_hom_snd
-  exact inferInstanceAs (IsIso ((pullbackRestrictIsoRestrict _ U).inv ≫ pullback.snd _ U.ι))
-
-/-- The scheme-theoretic closure of an open subscheme `U` agrees with `U` over `U`. -/
-private theorem isIso_imageι_morphismRestrict {P : Scheme.{u}} (U : P.Opens) [QuasiCompact U.ι] :
-    IsIso (U.ι.imageι ∣_ U) := by
-  have : IsSplitEpi (U.ι ∣_ U) :=
-    ⟨⟨_, (isPullback_morphismRestrict U.ι U).lift_fst (𝟙 _) (𝟙 _) rfl⟩⟩
-  have : IsIso (U.ι ∣_ U) := isIso_of_mono_of_isSplitEpi _
-  refine IsClosedImmersion.isIso_iff_ker_eq_bot.2 ?_
-  rw [ker_morphismRestrict_eq_comap, Scheme.Hom.imageι, Scheme.IdealSheafData.ker_subschemeι,
-    ← ker_morphismRestrict_eq_comap]
-  exact (U.ι ∣_ U).ker_eq_bot_of_isIso
-
 /-- If `h₁` and `h₂` are isomorphisms over the open subscheme `U`, so is the morphism from their
 fibre product. -/
 private theorem isIso_pullback_morphismRestrict {W Y₁ Y₂ : Scheme.{u}} (h₁ : Y₁ ⟶ W) (h₂ : Y₂ ⟶ W)
@@ -110,7 +90,7 @@ theorem exists_isNormal_isFinite_isIso_morphismRestrict {X : Scheme.{u}} [IsNoet
     ∃ (Y : Scheme.{u}) (_ : IsNormal Y) (r : Y ⟶ X), IsFinite r ∧ IsIso (r ∣_ V) ∧
       ∀ y ∈ genericPoints Y, r y ∈ V := by
   let i := V.ι.imageι
-  have hi : IsIso (i ∣_ V) := isIso_imageι_morphismRestrict V
+  have hi : IsIso (i ∣_ V) := Stacks.SchemeTheoreticImage.isIso_imageι_restrict V
   have : IsNormal (i ⁻¹ᵁ V).toScheme := isNormal_of_isOpenImmersion (i ∣_ V)
   have : IsLocallyNoetherian V.ι.image := LocallyOfFiniteType.isLocallyNoetherian i
   let hZ := finite_irreducibleComponents_of_isCompact V.ι.image
@@ -120,7 +100,8 @@ theorem exists_isNormal_isFinite_isIso_morphismRestrict {X : Scheme.{u}} [IsNoet
   refine ⟨_, V.ι.image.isNormal_normalizationScheme hZ, V.ι.image.normalization hZ ≫ i,
     inferInstance, ?_, fun y hy ↦ ?_⟩
   · rw [morphismRestrict_comp]
-    exact IsIso.comp_isIso' (isIso_normalization_morphismRestrict hZ _) hi
+    exact IsIso.comp_isIso'
+      (Scheme.isIso_normalization_restrict_of_isNormal _ hZ _ inferInstance) hi
   · have hd : Dense ((i ⁻¹ᵁ V : V.ι.image.Opens) : Set V.ι.image) :=
       V.ι.toImage.denseRange.mono (by
         rintro _ ⟨x, rfl⟩

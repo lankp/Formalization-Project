@@ -488,6 +488,7 @@ build.
 #print axioms AlgebraicGeometry.Scheme.isIso_app_normalizationDesc
 #print axioms AlgebraicGeometry.Scheme.exists_iso_normalizationIn
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/NormalizationIn/GenericFibre.lean`):
+#print axioms AlgebraicGeometry.Scheme.specOfFunctionField_eq
 #print axioms integralClosure.isLocalization_of_isIntegral
 #print axioms AlgebraicGeometry.Scheme.Hom.isPreimmersion_and_flat_toNormalization
 #print axioms AlgebraicGeometry.Scheme.specOfFunctionField_apply
@@ -499,7 +500,6 @@ build.
 #print axioms AlgebraicGeometry.Scheme.isIso_stalkMap_toNormalizationIn
 #print axioms AlgebraicGeometry.Scheme.bijOn_toNormalizationIn
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/DivisorFunctions/Basic.lean`):
-#print axioms AlgebraicGeometry.Scheme.ord_inv
 #print axioms AlgebraicGeometry.Scheme.ord_algebraMap_stalk_nonneg
 #print axioms AlgebraicGeometry.Scheme.ord_germToFunctionField_nonneg
 #print axioms AlgebraicGeometry.Scheme.ord_algebraMap_stalk_pos
@@ -753,7 +753,6 @@ build.
 #print axioms AlgebraicGeometry.logCanonicalDivisor_regularPullback
 #print axioms AlgebraicGeometry.IsPair.regularPullback
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/LocalComparison.lean`):
-#print axioms AlgebraicGeometry.isNoetherian_opens
 #print axioms AlgebraicGeometry.exists_mem_pullback_eq_smul
 #print axioms AlgebraicGeometry.divisor_apply_eq_of_pullback_eq_smul
 #print axioms AlgebraicGeometry.canonicalDivisor_apply_eq_of_pullback_eq_smul

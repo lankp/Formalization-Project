@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.AffineCharts
 public import FourierMukai.AlgebraicSpace.Coherent.Permanence
 public import FourierMukai.AlgebraicSpace.Points.Residual
 public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
@@ -34,9 +35,8 @@ are equivalent:
 
 ## Main results
 
-* `exists_representative_isClosedImmersion`, `exists_representative_isFiniteTypeHom_of_isClosedPt`
-  (**Remark 10.8**): a closed point of a Noetherian algebraic space has a representative that is a
-  closed immersion, hence of finite type.
+* `exists_representative_isFiniteTypeHom_of_isClosedPt` (**Remark 10.8**): a closed point of a
+  Noetherian algebraic space has a representative of finite type.
 * `exists_representative_isPseudoCoherent_push_structureDerived`: the residual-space step (below).
 * `isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent`,
   `dbCoh_tensorObj_pull_of_isRelativelyPerfect`: (1) ⇔ (3) and (1) ⇒ (2), from Proposition 6.2
@@ -93,24 +93,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section ClosedPoints
 
 attribute [local instance] pointTopology
-
-variable (B S hS) in
-/-- **A closed point has a closed-immersion representative** (Stacks 06QZ, 0H1R, 0H1U): for `X`
-Noetherian and `p ∈ |X|` closed, there is a representative `x : Spec k ⟶ X` of `p` (the residual
-space) that is a closed immersion.  `X` is decent (Stacks 03I8; AxiomMath's
-`isDecentSpace_of_isAbsolutelyQuasiSeparated`), so `p` has a monomorphic field-valued
-representative, the residual space at `p` (AxiomMath's `isResidualSpaceAt_fieldMorphism_of_mono`),
-which is a closed immersion as `p` is closed (AxiomMath's
-`IsResidualSpaceAt.isClosed_singleton_iff_isClosedImmersion`). -/
-theorem exists_representative_isClosedImmersion
-    {X : AlgebraicSpaces B S hS} (hN : IsNoetherianSpace X) (p : Pts X) (hp : IsClosedPt p) :
-    ∃ x : Representative X, x.Represents p ∧
-      IsClosedImmersion B S hS (fieldMorphism B S hS X.1 x) := by
-  obtain ⟨x₀, hpx, hmono, -⟩ :=
-    isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hN.2.1 p
-  let x : Representative X := x₀
-  have hres := isResidualSpaceAt_fieldMorphism_of_mono B S hS p x hpx hmono
-  exact ⟨x, hpx, (hres.isClosed_singleton_iff_isClosedImmersion B S hS X.2 hN.2.2).1 hp⟩
 
 /-- **The residual-space step of Theorem 1.3** (`thm:stacky_all_coincide`, (2) ⇒ (3)): every
 closed point `p` of a Noetherian algebraic space `X` has a representative `i : Spec k ⟶ X` such that

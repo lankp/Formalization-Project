@@ -10,6 +10,7 @@ public import FourierMukai.ForMathlib.CategoryTheory.Functor.IsZero
 public import FourierMukai.Perfectness.RegularLocus
 public import FourierMukai.SingularityCategory.Generators
 public import FourierMukai.SingularityCategory.Regular
+import FourierMukai.SingularityCategory.Locus
 
 /-!
 # The singular Fourier–Mukai locus and the regular loci of the total spaces

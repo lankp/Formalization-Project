@@ -160,11 +160,6 @@ end Mumford
 
 /-! ### The ideal of the unit -/
 
-/-- The unit of a group scheme over a field is a closed immersion: AxiomMath's
-`Stacks.Groupoids.isClosedImmersion_unit_left`. -/
-instance isClosedImmersion_one_left : IsClosedImmersion (η[A]).left :=
-  Stacks.Groupoids.isClosedImmersion_unit_left A
-
 variable [AlgebraicGeometry.IsAbelianVariety k A]
 
 variable (hA : topologicalKrullDim A.left = 1)

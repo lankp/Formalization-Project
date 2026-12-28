@@ -6,10 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Affine.DerivedEquivalence
-public import FourierMukai.BaseChange.MorphismOfAdjoints
-public import FourierMukai.Duality.ProperOverField
 public import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.DerivedPushforward.LerayCorepresented
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Derived direct image to an affine scheme and derived global sections

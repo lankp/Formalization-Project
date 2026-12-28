@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Statements.Notions
-public import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
+public import FourierMukai.AlgebraicSpace.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
+public import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
+import FourierMukai.Tags.Attribute
 
 /-!
 # Closed points and field-valued points of algebraic spaces

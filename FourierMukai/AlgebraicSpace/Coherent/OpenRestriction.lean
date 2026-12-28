@@ -7,9 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
 public import FourierMukai.AlgebraicSpace.Coherent.SequentialColimit
-public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-public import FourierMukai.BaseChange.Properness.PreservesPerfect
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomotopyColimitHomology
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGeneratedPushforward
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteTypeQuotient
@@ -22,6 +20,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceGeneralization
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedEquivalence
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactOpenSubspace
 public import StacksFrontier.AlgebraicGeometry.Topologies.ModuleTypesOnSite
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Restriction of bounded coherent complexes to an open subspace

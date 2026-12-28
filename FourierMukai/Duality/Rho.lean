@@ -80,7 +80,7 @@ def Compactification.ofProper {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   space := Y
   j := 𝟙 Y
   p := f
-  isOpenImmersion_j := WeakApproximability.isOpenImmersion_id Y
+  isOpenImmersion_j := isOpenImmersion_of_isIso B S hS (𝟙 Y.1)
   isProper_p := hf
   fac := Category.id_comp f
 

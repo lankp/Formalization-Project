@@ -99,24 +99,6 @@ private theorem isIso_whiskerRight_whiskerRight {𝒞 : Type*} [Category 𝒞] [
   rw [← isIso_comp_right_iff _ (α_ A' X C).hom, associator_naturality_left]
   infer_instance
 
-/-- The composite of two commutative squares. -/
-private theorem comp_square {𝒞 : Type*} [Category 𝒞] {X X' Y Y' Z Z' : 𝒞} {a : X ⟶ X'} {b : Y ⟶ Y'}
-    {c : Z ⟶ Z'} {k : X ⟶ Y} {k' : X' ⟶ Y'} {l : Y ⟶ Z} {l' : Y' ⟶ Z'} (h₁ : a ≫ k' = k ≫ b)
-    (h₂ : b ≫ l' = l ≫ c) : a ≫ k' ≫ l' = (k ≫ l) ≫ c := by
-  rw [reassoc_of% h₁, h₂, Category.assoc]
-
-/-- The image of a commutative square under a functor. -/
-private theorem map_square {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (F : 𝒞 ⥤ 𝒟) {X X' Y Y' : 𝒞}
-    {a : X ⟶ X'} {b : Y ⟶ Y'} {k : X ⟶ Y} {k' : X' ⟶ Y'} (h : a ≫ k' = k ≫ b) :
-    F.map a ≫ F.map k' = F.map k ≫ F.map b := by
-  rw [← F.map_comp, h, F.map_comp]
-
-/-- Naturality of a transformation of bifunctors in the first variable. -/
-private theorem app_app_naturality {𝒞 𝒟 ℰ : Type*} [Category 𝒞] [Category 𝒟] [Category ℰ]
-    {F G : 𝒞 ⥤ 𝒟 ⥤ ℰ} (τ : F ⟶ G) {X X' : 𝒞} (a : X ⟶ X') (Y : 𝒟) :
-    (F.map a).app Y ≫ (τ.app X').app Y = (τ.app X).app Y ≫ (G.map a).app Y := by
-  rw [← NatTrans.comp_app, τ.naturality, NatTrans.comp_app]
-
 /-- Multiplication by a scalar commutes with an isomorphism. -/
 private theorem smul_id_comp_hom {R 𝒞 : Type*} [Semiring R] [Category 𝒞] [Preadditive 𝒞]
     [Linear R 𝒞] {X Y : 𝒞} (e : X ≅ Y) (r : R) : (r • 𝟙 X) ≫ e.hom = e.hom ≫ (r • 𝟙 Y) := by
@@ -134,7 +116,8 @@ private theorem exists_iso_map_square {R 𝒞 𝒟 : Type*} [Category 𝒞] [Cat
       ∀ r, (t'.map (Φ.map (a r))).app (Φ.obj A) ≫ j.hom = j.hom ≫ Φ.map (b r) := by
   obtain ⟨j, hj⟩ := h
   exact ⟨((T.app I).app A).symm ≪≫ Φ.mapIso j, fun r ↦
-    comp_square (app_app_naturality T.inv (a r) A) (map_square Φ (hj r))⟩
+    Stacks.SheafOfModules.square_horiz_paste (NatTrans.naturality_app T.inv A (a r))
+      (map_comp_naturality Φ (hj r))⟩
 
 /-- A natural transformation conjugate to `τ` vanishes where `τ` does. -/
 private theorem conj_app_eq_zero_iff {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] [Preadditive 𝒟]
@@ -199,7 +182,7 @@ theorem tensor_map_pullAffine_smul_id_eq_zero_and_isIso (C : D B S hS Y)
   have h₁ : (pullAffine f).map (r • 𝟙 A) ≫ k.inv = k.inv ≫
       ((tensor Y).map ((pullAffine f).map (r • 𝟙 (𝟙_ _)))).app ((pullAffine f).obj A) := by
     rw [Iso.comp_inv_eq, Category.assoc, hk, Iso.inv_hom_id_assoc]
-  have h₂ := congrArg (fun m ↦ NatTrans.app m C) (map_square (tensor Y) h₁)
+  have h₂ := congrArg (fun m ↦ NatTrans.app m C) (map_comp_naturality (tensor Y) h₁)
   have h₃ := square_iff (((tensor Y).mapIso k.symm).app C) (((tensor Y).mapIso k.symm).app C) h₂
   exact ⟨fun h ↦ h₃.1.2
       (whiskerRight_whiskerRight_eq_zero ((pullAffine f).map (r • 𝟙 (𝟙_ _))) h _),
@@ -217,9 +200,9 @@ theorem exists_iso_pull_tensor_pullAffine {V : AlgebraicSpaces B S hS} (φ : V �
   let c (A) := ((pullComp B S hS φ f).app ((Affine.derivedAssociated U).obj A)).symm
   let k (A) := ((pullTensor φ).app ((pullAffine f).obj A)).app C
   refine ⟨fun A ↦ k A ≪≫ ((tensor V).mapIso (c A)).app _, fun {A A'} a ↦ ?_⟩
-  exact comp_square (congrArg (fun τ ↦ NatTrans.app τ C)
+  exact Stacks.SheafOfModules.square_horiz_paste (congrArg (fun τ ↦ NatTrans.app τ C)
     ((pullTensor φ).hom.naturality ((pullAffine f).map a)))
-    (congrArg (fun τ ↦ NatTrans.app τ ((pull φ).obj C)) (map_square (tensor V)
+    (congrArg (fun τ ↦ NatTrans.app τ ((pull φ).obj C)) (map_comp_naturality (tensor V)
       ((pullComp B S hS φ f).inv.naturality ((Affine.derivedAssociated U).map a))))
 
 /-! ### Multiplication by `r` as an endomorphism of the identity functor -/
@@ -307,13 +290,14 @@ private theorem exists_iso_tensor_derivedAssociated {U' : BigFppfOver B S hS}
   · let a : 𝟙_ (DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))) ⟶ 𝟙_ _ :=
       r • 𝟙 _
     have h₁ := congrArg (fun τ ↦ NatTrans.app τ ((Affine.derivedAssociated U').obj N))
-      (map_square (AlgebraicSpace.tensor (Affine.space U')) (c.hom.naturality a))
-    have h₂ := app_app_naturality T.inv ((Affine.derivedExtendScalars g).map a) N
+      (map_comp_naturality (AlgebraicSpace.tensor (Affine.space U')) (c.hom.naturality a))
+    have h₂ := NatTrans.naturality_app T.inv N ((Affine.derivedExtendScalars g).map a)
     have h₃ : (t.map ((Affine.derivedExtendScalars g).map a)).app N =
         (representedAffineCommRingCatHom B S hS g).hom r • 𝟙 _ := by
       rw [Affine.derivedExtendScalars_map_smul_id]
       exact Stacks.DerivedTensor.map_smul_id_left _ M N _
-    exact (comp_square h₁ h₂).trans (congrArg (fun m ↦ _ ≫ (Affine.derivedAssociated U').map m) h₃)
+    exact (Stacks.SheafOfModules.square_horiz_paste h₁ h₂).trans
+      (congrArg (fun m ↦ _ ≫ (Affine.derivedAssociated U').map m) h₃)
   · exact (Stacks.DerivedTensor.map_smul_id_right _ M N _).symm.trans
       ((congrArg (t.obj M).map h).trans ((t.obj M).map_zero _ _))
 

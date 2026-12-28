@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.ResidueField.Defs
-public import FourierMukai.Statements.Notions
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.QuasiSeparated
 
 /-!

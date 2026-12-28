@@ -289,7 +289,6 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 -- (`FourierMukai/CategoricalPreliminaries/Mates/{AdjointEquivalenceBicategory,Calculus}.lean`):
 #print axioms
     FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
-#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂
 #print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.leftInverse_rightInverse_mateEquiv
 #print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_id_eq_unit
 #print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_counit_eq_id
@@ -752,7 +751,6 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms ChainComplex.Shamash.length_homSeqCohomology
 #print axioms ChainComplex.Shamash.length_homSeqCohomology_reduceMap
 #print axioms Module.length_subquotient_restrictScalars
-#print axioms Nat.add_choose_le_succ_pow
 #print axioms Nat.pow_le_factorial_mul_add_choose
 #print axioms PowerSeries.mul_one_sub_pow_eq_of_mul_one_sub_sq_pow_eq
 #print axioms PowerSeries.coeff_one_add_X_pow
@@ -835,16 +833,6 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 -- (`FourierMukai/ForMathlib/Algebra/Category/ModuleCat/RestrictScalars.lean`):
 #print axioms ModuleCat.restrictScalarsSelfIsoQuotientKer
 #print axioms ModuleCat.finite_restrictScalars_of_ringEquiv
--- (`FourierMukai/ForMathlib/Algebra/Homology/ProjectiveResolutionOfQuasiIso.lean`):
-#print axioms CochainComplex.restrictionToSingle₀
-#print axioms CochainComplex.restrictionToSingle₀_f_zero
-#print axioms CochainComplex.exactAt_restriction_embeddingDownNat_succ
-#print axioms CochainComplex.exact_of_quasiIso_single
-#print axioms CochainComplex.epi_f_zero_of_quasiIso_single
-#print axioms CochainComplex.quasiIsoAt_restrictionToSingle₀_zero
-#print axioms CochainComplex.quasiIso_restrictionToSingle₀
-#print axioms CochainComplex.projectiveResolutionOfQuasiIso
-#print axioms CochainComplex.projectiveResolutionOfQuasiIso_complex
 -- (`FourierMukai/ForMathlib/Algebra/Homology/ShortComplex/ModuleCatHomology.lean`):
 #print axioms CategoryTheory.ShortComplex.annihilator_X₂_le_annihilator_homology
 -- (`FourierMukai/ForMathlib/AlgebraicGeometry/Modules/Sheaf.lean`):

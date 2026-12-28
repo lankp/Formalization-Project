@@ -9,6 +9,7 @@ public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientAdjunction
 public import FourierMukai.SingularityCategory.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+public import StacksFrontier.Homology.DerivedCategory.Bridge.Basic
 
 /-!
 # The singularity category of an algebraic space

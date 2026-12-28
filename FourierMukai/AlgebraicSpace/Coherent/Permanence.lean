@@ -5,11 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-public import FourierMukai.Perfectness.Characterization
-public import FourierMukai.RelativelyPerfect.Bounded
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtalePerfectTensorPseudoCoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
+import FourierMukai.Perfectness.FlatDimension.Perfect
 
 /-!
 # Permanence of bounded coherent complexes

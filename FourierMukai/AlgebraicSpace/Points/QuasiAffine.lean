@@ -5,14 +5,16 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactDiagonalQuasiAffine
-public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.ChangeOfBaseScheme
-public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSmallerBase
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineRepresentable
-public import StacksFrontier.CategoryTheory.Sites.Localization.RelocalizeRepresentable
-public import StacksFrontier.AlgebraicGeometry.Morphisms.Affine.QuasiAffineStability
+public import FourierMukai.AlgebraicSpace.NoetherianPermanence
 public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Affine.QuasiAffineStability
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSmallerBase
+public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.ChangeOfBaseScheme
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineRepresentable
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactDiagonalQuasiAffine
+public import StacksFrontier.CategoryTheory.Sites.Localization.RelocalizeRepresentable
+import FourierMukai.AlgebraicSpace.MorphismProperties
+import StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationDescent
 
 /-!
 # GL26 Lemma 2.19: morphisms from quasi-affine schemes are quasi-affine
@@ -60,7 +62,7 @@ Stacks 03WN, used through Lemma 2.18, is AxiomMath's `IsQuasiAffineHom.comp`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry CategoryTheory.OverShriek
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace FourierMukai.AlgebraicSpace
 

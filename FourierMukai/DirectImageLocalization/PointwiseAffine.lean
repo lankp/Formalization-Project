@@ -8,6 +8,7 @@ module
 public import FourierMukai.DirectImageLocalization.LocalFunctor
 public import FourierMukai.DirectImageLocalization.Linear.Defs
 public import FourierMukai.DirectImageLocalization.SupportedRestriction
+import FourierMukai.AlgebraicSpace.Points.DualSupport
 import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.DirectImageLocalization.DenseImage
 import FourierMukai.DirectImageLocalization.Koszul.Factorization
@@ -388,14 +389,6 @@ end Affine
 
 /-! ### Complexes whose direct image is supported in a smaller subset -/
 
-/-- For an étale morphism `j`, the restriction of `E` along `j` is zero if and only if `E` is
-supported in the complement of the image of `j`. -/
-private theorem isZero_pull_obj_iff_supp_subset {X W : AlgebraicSpaces B S hS} (j : W ⟶ X)
-    (hj : IsEtale B S hS j.hom) (E : D B S hS X) :
-    IsZero ((pull j).obj E) ↔ supp X E ⊆ (Set.range (ptsMap j))ᶜ :=
-  (isZero_pull_obj_iff_cohomologySupportedOn j hj E).trans
-    (cohomologySupportedOn_iff_supp_subset _ _ _)
-
 section Smaller
 
 variable {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} {V : BigFppfOver B S hS}
@@ -469,7 +462,7 @@ theorem exists_supportedKernel_and_retraction {W : AlgebraicSpaces B S hS} {i : 
     (Triangle.isZero₃_iff_isIso₁ _ ((supportedPush f hX hf hT).map_distinguished _ hE)).2 he
   have hA' : IsZero (L.obj ((supportedInclusion (Set.preimage_mono hT'T)).obj A')) := by
     refine IsZero.of_full_of_faithful_of_isZero (DbCohSupported _ _).ι _ ?_
-    refine (isZero_pull_obj_iff_supp_subset (pullback.fst f i) ?_ _).2 ?_
+    refine (isZero_pull_iff_supp_subset_compl_range (pullback.fst f i) ?_ _).2 ?_
     · exact isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback f i).flip hi
     · refine A'.property.2.trans ?_
       rintro y hy ⟨z, rfl⟩
@@ -509,7 +502,7 @@ theorem exists_supportedKernel_fac_comp {W : AlgebraicSpaces B S hS} {i : W ⟶ 
   have hG₀ : IsZero (L.obj G) :=
     (Triangle.isZero₃_iff_isIso₁ _ (L.map_distinguished _ hG)).2 hL
   have hGs : supp Y G.obj ⊆ ptsMap f ⁻¹' T' := by
-    have := (isZero_pull_obj_iff_supp_subset (pullback.fst f i)
+    have := (isZero_pull_iff_supp_subset_compl_range (pullback.fst f i)
       (isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback f i).flip hi) _).1
         ((ObjectProperty.ι _).map_isZero hG₀)
     intro y hy

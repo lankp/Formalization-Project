@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.ForMathlib.RingTheory.LocalRing.MinimalResolution
 public import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberMinimal
-public import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalResolution
 
 /-!
 # Betti numbers and the length of Ext into the residue field
@@ -41,16 +41,16 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 /-- For a finite module $M$ over a Noetherian local ring $R$ with residue field $\kappa$, the
 $R$-module $\operatorname{Ext}^n_R(M, \kappa)$ has length $\beta_n^R(M)$, that is, it is
 isomorphic to $\kappa^{\oplus \beta_n^R(M)}$: a minimal free resolution $P$ of $M$
-(`IsLocalRing.exists_projectiveResolution_range_d_le_smul_top`) has $P_n$ free of rank
+(`IsLocalRing.exists_projectiveResolution_range_le_smul_top`) has $P_n$ free of rank
 $\beta_n^R(M)$ (`IsLocalRing.bettiNumber_eq_finrank_of_range_le_smul_top`), and the complex
 $\operatorname{Hom}_R(P, \kappa)$ has zero differentials
 (`IsLocalRing.length_ext_residueField_eq_length_hom`). -/
 theorem length_ext_residueField_eq_bettiNumber (n : ℕ) :
     Module.length R (Ext.{u} (ModuleCat.of R M) (ModuleCat.of R (ResidueField R)) n) =
       bettiNumber R M n := by
-  obtain ⟨P, hfree, hfin, hmin⟩ := exists_projectiveResolution_range_d_le_smul_top R M
-  have := hfree n
-  have := hfin n
+  obtain ⟨P, hP, hmin⟩ := exists_projectiveResolution_range_le_smul_top (R := R) M
+  have := (hP n).1
+  have := (hP n).2
   rw [bettiNumber_eq_finrank_of_range_le_smul_top P hmin n,
     length_ext_residueField_eq_length_hom P
       (fun n g ↦ comp_eq_zero_of_range_le_smul_top _ (hmin n) g) n,

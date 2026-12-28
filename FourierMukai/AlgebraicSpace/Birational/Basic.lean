@@ -8,13 +8,15 @@ module
 public import FourierMukai.AlgebraicSpace.Birational.Defs
 public import FourierMukai.AlgebraicSpace.Birational.IsoOverOpen
 public import FourierMukai.AlgebraicSpace.Regular
-public import FourierMukai.BaseChange.BoundedCoherent.Coherent
-public import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.FlatPreimageDominance
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Sober
 public import StacksFrontier.AlgebraicGeometry.Spaces.FpqcOpenSubspaceDescent
+public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralBirationalOverNormal
 public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSpace
 public import StacksFrontier.Topology.Noetherian.GenericPointsDenseOpen
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
+import FourierMukai.AlgebraicSpace.Points.Maps
+import StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationDescent
 
 /-!
 # Properties of birational morphisms

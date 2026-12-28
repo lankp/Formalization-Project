@@ -5,8 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.AlgebraicSpace.MorphismProperties
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.BaseChange.Cube
 public import FourierMukai.BaseChange.ProjectionFormula
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
@@ -39,34 +42,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   cartesian square exhibiting its projection to `Y₁ ×_S Y₃` as a base change of `Y₂ ⟶ S`
   (`isPullback_triple`).
 
-## Main definitions
-
-* `FourierMukai.IntegralTransform.tensorRightUnitor`: the right unit law of `⊗^L`: `- ⊗^L 𝒪_X ≅
-  𝟭`, AxiomMath's `DerivedTensorProduct.unitNatIso` for the small étale site of `X`.
-* `FourierMukai.IntegralTransform.tensorLeftUnitor`: the left unit law of `⊗^L`: `𝒪_X ⊗^L - ≅ 𝟭`,
-  the symmetry of `⊗^L` followed by the right unit law.
-
 ## Main results
 
 * `FourierMukai.IntegralTransform.structureObj_eq_structureDerived`: `structureObj X`, the
   structure sheaf over the small étale site of `X`, is AxiomMath's `structureDerived X`, the
   structure sheaf over the small étale ringed topos.
-* `FourierMukai.IntegralTransform.Dqc_structureObj`: `𝒪_X ∈ D_qc(X)`: its only nonzero cohomology
-  sheaf is `𝒪_X`, which is quasi-coherent (Stacks 03DL(6), AxiomMath's instance
-  `SheafOfModules.isQuasicoherentOnSite_unit`).
-* `FourierMukai.IntegralTransform.Dqc_of_iso`: `D_qc(X)` is closed under isomorphisms (as
-  AxiomMath's instance for `QcohDerived`).
-* `FourierMukai.IntegralTransform.isQuasiCompact_of_isProper`: a proper morphism is quasi-compact
-  (finite type includes quasi-compact, Stacks 03XF).
-* `FourierMukai.IntegralTransform.isQuasiSeparated_of_isProper`: a proper morphism is
-  quasi-separated: its diagonal is a closed immersion (separated), hence quasi-compact (Stacks
-  04CG, AxiomMath's `isQuasiCompact_of_isClosedImmersion'`).
-* `FourierMukai.IntegralTransform.isQuasiCompact_hom_of_isPullback`: quasi-compactness is stable
-  under base change in `AlgebraicSpaces B S hS`: in a cartesian square, `snd` is quasi-compact if
-  `a` is (AxiomMath's `IsQuasiCompact.of_isPullback`, with `AlgebraicSpaces.isPullback_hom`,
-  Stacks 02X2).
-* `FourierMukai.IntegralTransform.isQuasiSeparated_hom_of_isPullback`: quasi-separatedness is
-  stable under base change (Stacks 03HF, AxiomMath's `isQuasiSeparated_of_isPullback`).
 
 ## Implementation notes
 
@@ -113,45 +93,15 @@ variable (X : AlgebraicSpaces B S hS)
 `structureDerived X`, the structure sheaf over the small étale ringed topos. -/
 theorem structureObj_eq_structureDerived : structureObj X = structureDerived X := rfl
 
-/-- **The right unit law of `⊗^L`**: `- ⊗^L 𝒪_X ≅ 𝟭`, AxiomMath's
-`DerivedTensorProduct.unitNatIso` for the small étale site of `X`. -/
-def tensorRightUnitor : (tensor X).flip.obj (structureObj X) ≅ 𝟭 (D B S hS X) :=
-  (smallEtaleDerivedTensorProduct B S hS X).unitNatIso
-
 /-- The right unit law of `⊗^L` is AxiomMath's `DerivedTensorProduct.unitNatIso`. -/
 theorem tensorRightUnitor_eq :
     tensorRightUnitor X = (smallEtaleDerivedTensorProduct B S hS X).unitNatIso :=
   rfl
 
-/-- **The left unit law of `⊗^L`**: `𝒪_X ⊗^L - ≅ 𝟭`, the symmetry of `⊗^L` followed by the right
-unit law.  AxiomMath also has `DerivedTensorProduct.leftUnitor`, the unit law of the monoidal
-structure of Stacks 0FPT.  The one here is built from `DerivedTensorProduct.unitNatIso` because
-AxiomMath proves the compatibility of that unit law with derived pullback. -/
-def tensorLeftUnitor : (tensor X).obj (structureObj X) ≅ 𝟭 (D B S hS X) :=
-  (tensorBraiding X).app (structureObj X) ≪≫ tensorRightUnitor X
-
 /-- The left unitor is the braiding followed by the right unitor. -/
 theorem tensorLeftUnitor_eq : tensorLeftUnitor X =
     (tensorBraiding X).app (structureObj X) ≪≫ tensorRightUnitor X :=
   rfl
-
-/-- **`𝒪_X ∈ D_qc(X)`**: its only nonzero cohomology sheaf is `𝒪_X`, which is quasi-coherent
-(Stacks 03DL(6), AxiomMath's instance `SheafOfModules.isQuasicoherentOnSite_unit`). -/
-theorem Dqc_structureObj : Dqc X (structureObj X) := by
-  intro i
-  by_cases hi : i = 0
-  · subst hi
-    exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
-      (SheafOfModules.isQuasicoherentOnSite_unit _)
-  · exact SheafOfModules.IsQuasicoherentOnSite.of_isZero
-      (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ (Ne.symm hi))
-
-/-- `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance for `QcohDerived`). -/
-theorem Dqc_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X} (e : E ≅ E')
-    (h : Dqc X E) : Dqc X E' := fun n ↦
-  SheafOfModules.IsQuasicoherentOnSite.of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e)
-    (h n)
 
 end Structure
 
@@ -161,32 +111,8 @@ section Morphisms
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- A proper morphism is quasi-compact (finite type includes quasi-compact, Stacks 03XF). -/
-theorem isQuasiCompact_of_isProper {f : X ⟶ Y} (hf : IsProperHom f) :
-    IsQuasiCompact B S hS f.hom :=
-  hf.2.1.2
-
-/-- A proper morphism is quasi-separated: its diagonal is a closed immersion (separated), hence
-quasi-compact (Stacks 04CG, AxiomMath's `isQuasiCompact_of_isClosedImmersion'`). -/
-theorem isQuasiSeparated_of_isProper {f : X ⟶ Y} (hf : IsProperHom f) :
-    IsQuasiSeparated B S hS f.hom :=
-  isQuasiCompact_of_isClosedImmersion' B S hS hf.1
-
 variable {P X' Y' Z' : AlgebraicSpaces B S hS} {fst : P ⟶ X'} {snd : P ⟶ Y'} {a : X' ⟶ Z'}
   {b : Y' ⟶ Z'}
-
-/-- Quasi-compactness is stable under base change in `AlgebraicSpaces B S hS`: in a cartesian
-square, `snd` is quasi-compact if `a` is (AxiomMath's `IsQuasiCompact.of_isPullback`, with
-`AlgebraicSpaces.isPullback_hom`, Stacks 02X2). -/
-theorem isQuasiCompact_hom_of_isPullback (sq : IsPullback fst snd a b)
-    (ha : IsQuasiCompact B S hS a.hom) : IsQuasiCompact B S hS snd.hom :=
-  IsQuasiCompact.of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) ha
-
-/-- Quasi-separatedness is stable under base change (Stacks 03HF, AxiomMath's
-`isQuasiSeparated_of_isPullback`). -/
-theorem isQuasiSeparated_hom_of_isPullback (sq : IsPullback fst snd a b)
-    (ha : IsQuasiSeparated B S hS a.hom) : IsQuasiSeparated B S hS snd.hom :=
-  isQuasiSeparated_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) ha
 
 /-- Flatness is stable under base change (Stacks 03MO, AxiomMath's
 `isFlat_isStableUnderBaseChange`). -/
@@ -199,12 +125,6 @@ end Morphisms
 /-! ### The projection map, natural in the pulled-back variable -/
 
 section Projection
-
-/-- `(uncurry F).map (c, 𝟙) = (F.map c).app _`. -/
-lemma uncurry_map_prod_id {C₁ C₂ C₃ : Type*} [Category* C₁] [Category* C₂] [Category* C₃]
-    (F : C₁ ⥤ C₂ ⥤ C₃) {Z Z' : C₁} (c : Z ⟶ Z') (W : C₂) :
-    (Functor.uncurry.obj F).map (c ×ₘ 𝟙 W) = (F.map c).app W := by
-  simp
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 

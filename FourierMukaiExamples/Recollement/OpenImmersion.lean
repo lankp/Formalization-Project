@@ -150,7 +150,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 attribute [local instance] pointTopology
-attribute [local instance] isTriangulated_qcohDerived isTriangulated_support
+attribute [local instance] isTriangulated_qcohDerived
 
 section NotIsZero
 

@@ -143,9 +143,10 @@ theorem pushSheafHomTraceIso_inv_naturality {P P' Q Q' : (Perf Y).FullSubcategor
         (pushSheafHomTraceIso f hf hY hX hfp P' Q').inv =
       (pushSheafHomTraceIso f hf hY hX hfp P Q).inv ≫
         (push f).map (((AlgebraicSpace.sheafHom Y).map e.op).app (upperTimesStructure f hf)) :=
-  inv_square (pushSheafHomTraceIso f hf hY hX hfp P Q) (pushSheafHomTraceIso f hf hY hX hfp P' Q')
-    _ _ (pushSheafHomTrace_naturality f hf (E' := perfSheafHom P' Q') (E := perfSheafHom P Q)
-      (ObjectProperty.homMk e) (IntegralTransform.structureQcObj X))
+  (CommSq.vert_inv (g := pushSheafHomTraceIso f hf hY hX hfp P Q)
+    (h := pushSheafHomTraceIso f hf hY hX hfp P' Q')
+    ⟨pushSheafHomTrace_naturality f hf (E' := perfSheafHom P' Q') (E := perfSheafHom P Q)
+      (ObjectProperty.homMk e) (IntegralTransform.structureQcObj X)⟩).w
 
 /-- `R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X) ≅ Rf_* R𝓗om(Q, P ⊗^L f^× 𝒪_X)` for `f : Y ⟶ X` a proper morphism
 of Noetherian algebraic spaces and `P`, `Q` perfect: the composite of the inverse of the trace map

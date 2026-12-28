@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.CompleteIntersection.Defs
-public import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
+public import FourierMukai.CompleteIntersection.Local.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.GlobalFunctionsOverField.Defs
 public import StacksFrontier.AlgebraicGeometry.Variety.Curve.RamificationAlgebraicClosure
 
 /-!

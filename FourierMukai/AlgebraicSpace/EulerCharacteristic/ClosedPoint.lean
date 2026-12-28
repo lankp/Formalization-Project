@@ -51,6 +51,8 @@ universe u
 
 namespace FourierMukai.AlgebraicSpace
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {k L : Type u} [Field k]
   [Field L] {hk : B.Contains (Spec (.of k))} {hL : B.Contains (Spec (.of L))}
   {σ : Spec (.of k) ⟶ S} {τ : Spec (.of L) ⟶ S} {P : AlgebraicSpaces B S hS}

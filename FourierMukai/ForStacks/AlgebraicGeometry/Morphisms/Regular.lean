@@ -61,10 +61,6 @@ theorem IsGeometricallyRegularAt.isRegularLocalRing_stalk {k : Type u} [Field k]
   have := h k x' rfl
   exact .of_ringEquiv (asIso ((pullback.fst f g).stalkMap x')).commRingCatIsoToRingEquiv.symm
 
-private theorem isRegular_iff_forall_isRegularLocalRing_stalk {X : Scheme.{u}} :
-    IsRegular X ↔ IsLocallyNoetherian X ∧ ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x) :=
-  (isRegular_tfae X).out 1 2
-
 variable {X Y : Scheme.{u}} {p : X ⟶ Y}
 
 /-- **Reminder 9.26** (`remind:vanishing-regular`), the dimension formula
@@ -123,8 +119,8 @@ Source statement: "If $Y$ is regular, then so is $Y^\prime$." -/
 @[paper Lan26m "remind:vanishing-regular" "(ascent of regularity)"]
 theorem isRegular_source [IsLocallyNoetherian X] (hp : p.IsRegular)
     (hY : AlgebraicGeometry.IsRegular Y) : AlgebraicGeometry.IsRegular X :=
-  isRegular_iff_forall_isRegularLocalRing_stalk.2 ⟨inferInstance, fun x ↦
-    hp.isRegularLocalRing_stalk x ((isRegular_iff_forall_isRegularLocalRing_stalk.1 hY).2 _)⟩
+  (isRegular_iff_regular_stalks _).2 ⟨inferInstance, fun x ↦
+    hp.isRegularLocalRing_stalk x (((isRegular_iff_regular_stalks _).1 hY).2 _)⟩
 
 /-- **Reminder 9.26** (`remind:vanishing-regular`), base change.
 

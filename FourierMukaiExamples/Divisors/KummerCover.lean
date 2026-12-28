@@ -99,7 +99,7 @@ theorem exists_ramificationIndex_kummerCover_eq_two :
     rw [← map_natCast (C : ℚ →+* ℚ[X])]
     exact isUnit_C.2 (isUnit_iff_ne_zero.2 (by norm_num))
   have hc : coheight x = 1 := by
-    rw [← coheight_kummerCover oneX 2 x, coheight_eq_height_asIdeal, hx']
+    rw [← coheight_kummerCover oneX 2 x, ← idealHeight_eq_coheight, hx']
     refine le_antisymm (Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes
       (Ideal.span {(X : ℚ[X])}) _ ?_) (one_le_iff_ne_zero.2 ?_)
     · rw [Ideal.minimalPrimes_eq_subsingleton_self]

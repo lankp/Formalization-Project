@@ -6,6 +6,7 @@ Authors: Pat Lank
 
 import FourierMukai
 import FourierMukai.AlgebraicSpace.Affine.Basic
+import FourierMukai.AlgebraicSpace.BaseSpace.Defs
 import FourierMukai.AlgebraicSpace.Basic
 import FourierMukai.AlgebraicSpace.Birational.Defs
 import FourierMukai.AlgebraicSpace.Categories
@@ -29,6 +30,7 @@ import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
 import FourierMukai.AlgebraicSpace.Points.OpenImmersion
 import FourierMukai.AlgebraicSpace.Points.Residual
 import FourierMukai.AlgebraicSpace.QuasiAffineSeparated
+import FourierMukai.AlgebraicSpace.QuasiCompactQuasiSeparated.Defs
 import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
 import FourierMukai.AlgebraicSpace.Regular
 import FourierMukai.AlgebraicSpace.Smooth
@@ -39,6 +41,7 @@ import FourierMukai.BaseChange.Defs
 import FourierMukai.BaseChange.PullComp
 import FourierMukai.BaseChange.PullPush
 import FourierMukai.BaseChange.PushComp
+import FourierMukai.BaseChange.TensorPullPush
 import FourierMukai.CategoricalPreliminaries.ClassicalGenerators
 import FourierMukai.CategoricalPreliminaries.StacksBridges
 import FourierMukai.CompleteIntersection.BarComplexTensor
@@ -197,6 +200,7 @@ import FourierMukai.Openness.Basic
 import FourierMukai.Openness.Defs
 import FourierMukai.Openness.Restriction
 import FourierMukai.Perfectness.Defs
+import FourierMukai.Perfectness.FlatDimension.Defs
 import FourierMukai.PreferredEquivalence.CompactTStructure
 import FourierMukai.PreferredEquivalence.Gluing
 import FourierMukai.PreferredEquivalence.GluingStandard

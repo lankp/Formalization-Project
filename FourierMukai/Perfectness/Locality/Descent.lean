@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.BaseChange.PullPush
 public import StacksFrontier.AlgebraicGeometry.Spaces.FlatSurjectiveMonomorphism
 public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
@@ -29,8 +30,8 @@ The descent of perfectness for `X`, `Y` Noetherian is the last claim of Proposit
 
 What is proved here:
 
-* `isPseudoCoherent_pull`, `perf_pull`: the first claim, both readings, for
-  every morphism `f` of algebraic spaces and every `E ∈ D(X)` (Stacks 08H4 for spaces, 08H6).
+* `perf_pull`: the first claim for perfect complexes, for every morphism `f` of algebraic spaces and
+  every `E ∈ D(X)` (Stacks 08H6).
 * `isPseudoCoherent_of_pull_of_flat_surjective`: the second claim, descent of pseudo-coherence
   for `E ∈ D_qc(X)` and `f` flat, surjective and quasi-compact, as in GL26.
 * `isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace`: its special case for `f` flat
@@ -74,21 +75,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- **Lemma 3.7**, first claim, pseudo-coherent reading
-(`lem:pseudocoherence_affine_faithfully_flat_cover`): `Lf^*` preserves pseudo-coherence, for
-every morphism `f : Y ⟶ X` of algebraic spaces (Stacks 08H4 for spaces).
-
-Source statement: Let $f\colon Y \to X$ be a morphism of algebraic spaces and $E\in D(X)$. If $E$ is
-pseudocoherent (resp.\ $\operatorname{Perf}(X)$), then $\mathbf{L}f^\ast E$ is pseudocoherent
-(resp.\ $\mathbf{L}f^\ast E\in \operatorname{Perf}(Y)$). -/
-@[paper GL26
-  "lem:pseudocoherence_affine_faithfully_flat_cover" "(first claim, pseudo-coherence)"]
-theorem isPseudoCoherent_pull
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X}
-    (hE : AlgebraicSpace.IsPseudoCoherent X E) :
-    AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E) :=
-  AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E hE
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), first claim, perfectness:
 for every morphism `f : Y ⟶ X` of algebraic spaces and every perfect `E ∈ D(X)`, `Lf^*E` is perfect

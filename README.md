@@ -77,8 +77,8 @@ lake comparator --config comparator/LP26.json     # ends with "Your solution is 
 
 [`results/VERIFICATION.md`](results/VERIFICATION.md) covers the other tiers.
 
-**What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use: about
-4 600, all in this repository.  [The list](artifacts/trusted-base/README.md) says how each
+**What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use: at most
+4 500, all in this repository.  [The list](artifacts/trusted-base/README.md) says how each
 was read.
 
 ## Attribution

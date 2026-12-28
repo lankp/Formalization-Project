@@ -92,7 +92,6 @@ morphisms of integral transforms; each must report only `propext`, `Classical.ch
 #print axioms FourierMukai.Invariance.dualPushSheafHomIso
 #print axioms FourierMukai.Invariance.transferSerreFunctor
 #print axioms FourierMukai.Invariance.isEquivalenceOn_dqc_and_perf
-#print axioms FourierMukai.Invariance.isQcqsHom_snd_of_isNoetherianSpace
 #print axioms FourierMukai.Invariance.pushSheafHomTransformIso
 #print axioms FourierMukai.Invariance.dualPushSheafHomTransformIso
 #print axioms FourierMukai.Invariance.pushSheafHomSerreTransformIso

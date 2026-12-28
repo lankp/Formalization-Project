@@ -5,10 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.AlgebraicSpace.Points.Residual
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
-public import FourierMukai.Statements.NonVacuity
+public import FourierMukai.AlgebraicSpace.Points.Residual
 public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
+import FourierMukai.AlgebraicSpace.Points.Maps
 
 /-!
 # GL26 Lemma 2.9: derived fibres and support (independence of the representative)

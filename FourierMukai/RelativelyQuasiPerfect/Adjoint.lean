@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.RelativelyQuasiPerfect.DualRelativelyPerfect
 public import FourierMukai.RelativelyQuasiPerfect.Involution
 public import FourierMukai.RelativelyQuasiPerfect.TensorUnit
@@ -33,8 +34,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 * `isQuasiPerfect_qcHom_dualizing`: `𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect (Lemma 5.10,
   `lem:Ballard_relative_perf_implies_dual_is_such`, at `P = 𝒪_X`, read through Lemma 2.11).
-* `perf_structureObj`: `𝒪_X` is a perfect object of `D(𝒪_X)` (AxiomMath's
-  `isPerfect_derivedStructureSheaf`); `isQuasiPerfect_of_iso`.
 
 ## Implementation notes
 
@@ -83,13 +82,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Preliminaries -/
-
-/-- **`𝒪_X` is a perfect object of `D(𝒪_X)`** (Stacks 08G5; AxiomMath's
-`RingedSite.isPerfect_derivedStructureSheaf` on the small étale site of `X`). -/
-theorem perf_structureObj (X : AlgebraicSpaces B S hS) : Perf X
-    (IntegralTransform.structureObj X) := by
-  have h := RingedSite.isPerfect_derivedStructureSheaf (smallEtaleRingedSite B S hS X.1 X.2)
-  rwa [RingedSite.derivedStructureSheaf_eq_singleFunctor_obj] at h
 
 /-- `f`-quasi-perfectness (Definition 5.1) is invariant under isomorphism. -/
 theorem isQuasiPerfect_of_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {E F : D B S hS Y}

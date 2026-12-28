@@ -709,16 +709,16 @@ FourierMukai.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
               DerivedCategory.IsLE P.obj b →
                 FourierMukai.AlgebraicSpace.Dbqc Y
                   (FourierMukai.AlgebraicSpace.sheafHomObj E ((FourierMukai.Duality.upperTimes f hf).obj P).obj)
-@FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc : ∀
-  {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
-  {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : FourierMukai.Duality.IsQcqsHom f),
+@FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureQcObj : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X)
+  (hf : FourierMukai.Duality.IsQcqsHom f),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
     ∀ {E : FourierMukai.AlgebraicSpace.D B S hS Y},
       FourierMukai.RelativelyPerfect.IsQuasiPerfect f E →
         FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E →
           FourierMukai.AlgebraicSpace.Dbqc Y
             (FourierMukai.AlgebraicSpace.sheafHomObj E
-              ((FourierMukai.Duality.upperTimes f hf).obj (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X)).obj)
+              ((FourierMukai.Duality.upperTimes f hf).obj (FourierMukai.IntegralTransform.structureQcObj X)).obj)
 @FourierMukai.AlgebraicSpace.isCoherentOnSite_homology_smallEtaleDerivedSheafHom : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
   (AlgebraicGeometry.Space.HasEtaleLocalProperty B S hS X.obj fun V => AlgebraicGeometry.IsLocallyNoetherian V) →
@@ -749,7 +749,7 @@ FourierMukai.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
                   (((AlgebraicGeometry.Space.smallEtaleDerivedSheafHom B S hS X).obj (Opposite.op K)).obj L) →
                 (AlgebraicGeometry.Space.smallEtaleRingedSite B S hS X.obj ⋯).IsPseudoCoherent
                   (((AlgebraicGeometry.Space.smallEtaleDerivedSheafHom B S hS X).obj (Opposite.op K)).obj L)
-@FourierMukai.RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc : ∀
+@FourierMukai.RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : FourierMukai.Duality.IsQcqsHom f),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
@@ -758,27 +758,23 @@ FourierMukai.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
         FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E →
           FourierMukai.AlgebraicSpace.IsNoetherianSpace Y →
             DerivedCategoryB.derivedCategoryB (FourierMukai.AlgebraicSpace.coh Y)
-                ((FourierMukai.Duality.upperTimes f hf).obj
-                    (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X)).obj →
+                ((FourierMukai.Duality.upperTimes f hf).obj (FourierMukai.IntegralTransform.structureQcObj X)).obj →
               FourierMukai.AlgebraicSpace.IsPseudoCoherent Y
                 (FourierMukai.AlgebraicSpace.sheafHomObj E
-                  ((FourierMukai.Duality.upperTimes f hf).obj
-                      (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X)).obj)
-@FourierMukai.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureSheafQc : ∀
-  {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
-  {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : FourierMukai.Duality.IsQcqsHom f),
+                  ((FourierMukai.Duality.upperTimes f hf).obj (FourierMukai.IntegralTransform.structureQcObj X)).obj)
+@FourierMukai.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureQcObj : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X)
+  (hf : FourierMukai.Duality.IsQcqsHom f),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
     ∀ {E : FourierMukai.AlgebraicSpace.D B S hS Y},
       FourierMukai.RelativelyPerfect.IsQuasiPerfect f E →
         FourierMukai.AlgebraicSpace.IsPseudoCoherent Y E →
           FourierMukai.AlgebraicSpace.IsNoetherianSpace Y →
             DerivedCategoryB.derivedCategoryB (FourierMukai.AlgebraicSpace.coh Y)
-                ((FourierMukai.Duality.upperTimes f hf).obj
-                    (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X)).obj →
+                ((FourierMukai.Duality.upperTimes f hf).obj (FourierMukai.IntegralTransform.structureQcObj X)).obj →
               FourierMukai.AlgebraicSpace.DbCoh Y
                 (FourierMukai.AlgebraicSpace.sheafHomObj E
-                  ((FourierMukai.Duality.upperTimes f hf).obj
-                      (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X)).obj)
+                  ((FourierMukai.Duality.upperTimes f hf).obj (FourierMukai.IntegralTransform.structureQcObj X)).obj)
 @FourierMukai.RelativelyQuasiPerfect.isZero_iff_isZero_push_tensorObj : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
   FourierMukai.Duality.IsQcqsHom f →
@@ -831,7 +827,7 @@ FourierMukai.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   FourierMukai.AlgebraicSpace.IsNoetherianSpace X →
     DerivedCategoryB.derivedCategoryB (FourierMukai.AlgebraicSpace.coh X)
       ((FourierMukai.Duality.upperTimes (CategoryTheory.CategoryStruct.id X) hf).obj
-          (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X)).obj
+          (FourierMukai.IntegralTransform.structureQcObj X)).obj
 @FourierMukai.BaseChange.isQuasiPerfect_of_isRelativelyPerfect : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
   FourierMukai.AlgebraicSpace.IsNoetherianSpace X →
@@ -5399,7 +5395,7 @@ FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierM
 'FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc' depends on axioms: [propext,
+'FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureQcObj' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 'FourierMukai.AlgebraicSpace.isCoherentOnSite_homology_smallEtaleDerivedSheafHom' depends on axioms: [propext,
@@ -5408,10 +5404,10 @@ FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierM
 'FourierMukai.AlgebraicSpace.isPseudoCoherent_smallEtaleDerivedSheafHom' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc' depends on axioms: [propext,
+'FourierMukai.RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureSheafQc' depends on axioms: [propext,
+'FourierMukai.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureQcObj' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 'FourierMukai.RelativelyQuasiPerfect.isZero_iff_isZero_push_tensorObj' depends on axioms: [propext,

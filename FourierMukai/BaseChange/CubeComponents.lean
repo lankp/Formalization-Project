@@ -126,9 +126,8 @@ theorem transformPushMap_eq (K : D B S hS W) (E : D B S hS Y₁') :
             (smallEtaleDerivedPushforwardCompIsoToposHom B S hS q₂ t₂).symm).hom.app
           (tensorObj ((pull q₁).obj E) ((pull t').obj K)) :
         (spanTransform p₁ p₂ K).obj ((push t₁).obj E) ⟶
-          (push t₂).obj ((spanTransform q₁ q₂ ((pull t').obj K)).obj E)) := by
-  unfold transformPushMap
-  exact congrArg₂ (· ≫ ·) rfl (congrArg (fun τ ↦ NatTrans.app τ _) rfl)
+          (push t₂).obj ((spanTransform q₁ q₂ ((pull t').obj K)).obj E)) :=
+  congrArg₂ (· ≫ ·) rfl (congrArg (fun τ ↦ NatTrans.app τ _) rfl)
 
 end Transform
 

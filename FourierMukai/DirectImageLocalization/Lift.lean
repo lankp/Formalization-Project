@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Coherent.SingleModule
 public import FourierMukai.DirectImageLocalization.AcyclicCover
 import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
 import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
@@ -62,12 +63,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ X}
 
-/-- A functor maps a composite to an isomorphism if it does so for both morphisms. -/
-lemma isIso_map_comp {C D : Type*} [Category* C] [Category* D] (H : C ⥤ D) {a b c : C}
-    (s : a ⟶ b) (t : b ⟶ c) (hs : IsIso (H.map s)) (ht : IsIso (H.map t)) :
-    IsIso (H.map (s ≫ t)) := by
-  rw [H.map_comp]; infer_instance
-
 /-- `Hᵐ(Rf_*(G[-m])) ≅ H⁰(Rf_* G)`, naturally in the module `G`. -/
 def singleAtPushHomologyIso (f : Y ⟶ X) (m : ℤ) :
     singleAt Y m ⋙ push f ⋙
@@ -90,17 +85,6 @@ lemma isIso_homologyMap_push_singleAt (f : Y ⟶ X) (m : ℤ)
     IsIso ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) m).map
       ((push f).map ((singleAt Y m).map c))) :=
   (NatIso.isIso_map_iff (singleAtPushHomologyIso f m ≪≫ singlePushHomologyZeroIso f) c).2 hc
-
-/-- A coherent module supported on `T`, placed in one degree, lies in $D^b_{coh,T}(X)$. -/
-lemma dbCohSupported_singleAt (hX : IsNoetherianSpace X)
-    {M : Space.Modules.{u, u} B S hS X.1 X.2} {T : Set (Pts X)} (a : ℤ) (hM : coh X M)
-    (h : supportedModules B S hS X T M) : DbCohSupported X T ((singleAt X a).obj M) := by
-  refine ⟨(BaseChange.dbCoh_iff_of_isNoetherian hX _).2
-    ⟨DerivedCategoryB.isBounded_singleFunctor_obj a M, ?_⟩,
-    (supp_singleAt_subset_iff a).2 h⟩
-  rw [coh_eq_isCoherent] at hM
-  exact DerivedCategoryB.derivedCategoryB_singleFunctor_obj _
-    (isWeakSerre_isCoherent B S hS X.1 X.2) a hM
 
 open DerivedCategory in
 /-- If a module `G` has no higher direct images, then `Rf_*(G[-m])` has cohomology in degree `m`
@@ -142,7 +126,7 @@ lemma exists_hom_truncGE_isIso (f : Y ⟶ X) (P : D B S hS Y) (m : ℤ)
   let ι' : (singleAt Y m).obj _ ⟶ (TStructure.t.truncGE m).obj P := ι
   have h1' : IsIso (H.map c') := h1
   have h2' : IsIso (H.map ι') := h2
-  exact ⟨c' ≫ ι', isIso_map_comp H c' ι' h1' h2'⟩
+  exact ⟨c' ≫ ι', Functor.isIso_map_comp H c' ι' h1' h2'⟩
 
 open DerivedCategory in
 /-- Let `P` lie in $D^-_{coh}(Y)$ with `Rf_* P` without cohomology in degrees up to `m + 1`, and let

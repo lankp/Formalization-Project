@@ -6,9 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Linear
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import FourierMukai.ForMathlib.CategoryTheory.Linear.HomDualizing
 public import FourierMukai.ForStacks.CategoryTheory.Sites.Modules.UnitEndomorphisms
-public import FourierMukai.IntegralTransform.Kernels.Basic
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceGammaFullyFaithful
 

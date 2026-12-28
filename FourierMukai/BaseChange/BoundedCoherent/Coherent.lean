@@ -5,14 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.NoetherianPermanence
 public import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
-public import FourierMukai.BaseChange.Properness.PreservesPerfect
-public import FourierMukai.IntegralTransform.Kernels.Basic
 public import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-public import FourierMukai.RelativelyPerfect.Bounded
 public import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
 
 /-!
 # `D^b_coh` on Noetherian algebraic spaces: proper `Rf_*`, supports (GL26 Lemma 6.12)
@@ -28,8 +27,7 @@ pseudo-coherent objects of `D_qc(X)` (GL26 §2.2).  The case without supports,
 * **Lemma 6.12** (`lem:pushforward_coherent_support_is_image`), `dbCohSupported_push_of_isProper`:
   for `f : Y ⟶ X` proper with `X` Noetherian and `Z ⊆ |Y|` closed,
   `Rf_* D^b_{coh,Z}(Y) ⊆ D^b_{coh,f(Z)}(X)`.
-* `isProperHom_fst`, `isProperHom_snd`, `isNoetherianSpace_of_isProperHom`: permanence;
-  `isClosedMap_ptsMap_of_isProperHom`: a proper morphism is closed on points.
+* `isProperHom_fst`: a base change of a proper morphism is proper.
 
 ## Implementation notes
 
@@ -85,22 +83,6 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ S'} {f₂ : Y�
 theorem isProperHom_fst (hf₂ : IsProperHom f₂) : IsProperHom (pullback.fst f₁ f₂) :=
   (isProper_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback f₁ f₂).flip
     hf₂
-
-/-- The second projection `Y₁ ×_S Y₂ ⟶ Y₂` is proper when `f₁` is (Stacks 04WP). -/
-theorem isProperHom_snd (hf₁ : IsProperHom f₁) : IsProperHom (pullback.snd f₁ f₂) :=
-  (isProper_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback f₁ f₂) hf₁
-
-/-- An algebraic space proper over a Noetherian algebraic space is Noetherian. -/
-theorem isNoetherianSpace_of_isProperHom
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace X) (hf : IsProperHom f) : IsNoetherianSpace Y :=
-  AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal Y.2 X.2 hX f.hom hf
-
-/-- A proper morphism of algebraic spaces is closed on points (it is universally closed;
-AxiomMath's `isClosedMap_pointsMap_of_pullback_fst_id`). -/
-theorem isClosedMap_ptsMap_of_isProperHom {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsProperHom f) : IsClosedMap (ptsMap f) :=
-  isClosedMap_pointsMap_of_pullback_fst_id B S hS f.hom (hf.2.2 X.1 X.2 (𝟙 X.1))
 
 end Permanence
 

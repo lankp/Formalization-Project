@@ -112,15 +112,15 @@ theorem exists_window_hom_eq_zero
   obtain ⟨N₀, hN₀⟩ := AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject X hqc hqs G hG
   refine ⟨1 - N₀, max m (1 - N₀), le_max_right _ _, fun L hL hab f ↦ ?_⟩
   let t := DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)
-  have hT := t.triangleLEGE_distinguished (-N₀) (1 - N₀) (by lia) L
+  have hT := t.triangleLEGE_distinguished (-N₀) (1 - N₀) (by linarith) L
   have hge : ((t.truncGE (1 - N₀)).obj L).IsGE (m + 1) := by
     rw [DerivedCategory.isGE_iff]
     intro i hi
     by_cases hi' : 1 - N₀ ≤ i
-    · exact (hab i hi' (by lia)).of_iso
+    · exact (hab i hi' (le_max_of_le_left (Int.lt_add_one_iff.1 hi))).of_iso
         ((DerivedCategory.truncGECompHomologyFunctorIso (1 - N₀) i hi').app L).symm
-    · exact DerivedCategory.isZero_of_isGE _ (1 - N₀) i (by lia)
-  have h₂ : f ≫ (t.truncGEπ (1 - N₀)).app L = 0 := t.zero _ m (m + 1) (by lia)
+    · exact DerivedCategory.isZero_of_isGE _ (1 - N₀) i (by linarith)
+  have h₂ : f ≫ (t.truncGEπ (1 - N₀)).app L = 0 := t.zero _ m (m + 1) (by linarith)
   obtain ⟨g, rfl⟩ := Pretriangulated.Triangle.coyoneda_exact₂ _ hT f h₂
   have hqcA : QcohDerived B S hS X ((t.truncLE (-N₀)).obj L) :=
     (forall_homology_truncLE_truncGE
@@ -149,8 +149,8 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hqc hqs G).1 hG)
   obtain ⟨a, b, -, hab⟩ := exists_window_hom_eq_zero X hqc hqs G hG
   refine ⟨m - a, fun n hn f ↦ hab _ (qcohDerived_shift X G.property n) (fun i hai _ ↦ ?_) f⟩
-  have := DerivedCategory.TStructure.t.isLE_shift G.obj m n (m - n) (by lia)
-  exact DerivedCategory.isZero_of_isLE _ (m - n) i (by lia)
+  have := DerivedCategory.TStructure.t.isLE_shift G.obj m n (m - n) (by linarith)
+  exact DerivedCategory.isZero_of_isLE _ (m - n) i (by linarith)
 
 /-- Let `F : C ⥤ D` be a faithful additive functor which commutes with the shifts.  If every
 morphism `F(G) ⟶ F(G)[n]` is zero, so is every morphism `G ⟶ G[n]`. -/

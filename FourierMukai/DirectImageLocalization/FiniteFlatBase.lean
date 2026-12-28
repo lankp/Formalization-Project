@@ -9,6 +9,7 @@ public import FourierMukai.DirectImageLocalization.FactorizationDescent
 public import FourierMukai.DirectImageLocalization.FlatLocalBaseChange
 import FourierMukai.DirectImageLocalization.FiniteFlatUnit
 import FourierMukai.DirectImageLocalization.UnitTensor
+import FourierMukai.Examples.EllipticFibration.StructureCone
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
 
 /-!

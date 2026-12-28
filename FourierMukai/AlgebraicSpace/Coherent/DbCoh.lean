@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Coherent.Bounded
 public import FourierMukai.AlgebraicSpace.Coherent.DerivedComparison
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 

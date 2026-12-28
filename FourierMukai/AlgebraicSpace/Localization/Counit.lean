@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.AffineCounit
 public import FourierMukai.AlgebraicSpace.Localization.Defs
+public import FourierMukai.AlgebraicSpace.Localization.Flat
 public import FourierMukai.AlgebraicSpace.Localization.ModuleCounit
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Properties
@@ -15,6 +16,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+import FourierMukai.AlgebraicSpace.MorphismProperties
 
 /-!
 # The counit along the base change of the spectrum of a local ring
@@ -25,8 +27,8 @@ and `Lg^*Rg_* ⟶ 1` is an isomorphism on `D_qc` ([Lan26g, Lemma 4.8]).
 
 ## Main results
 
-* `FourierMukai.AlgebraicSpace.isFlat_stalkHom`, `FourierMukai.AlgebraicSpace.isAffineHom_stalkHom`:
-  the morphism `Spec 𝒪_{T,p} ⟶ T` is flat, and affine for `T` affine.
+* `FourierMukai.AlgebraicSpace.isAffineHom_stalkHom`: the morphism `Spec 𝒪_{T,p} ⟶ T` is affine for
+  `T` affine.
 * `FourierMukai.AlgebraicSpace.isIso_pullPushAdj_counit_app_of_isPullback_stalkHom`: [Lan26g, Lemma
   4.8], first assertion.
 
@@ -57,12 +59,6 @@ theorem toScheme_map_stalkObjectHom (T : BigFppfOver B S hS)
     (p : (BigFppfOver.toScheme B S hS).obj T) :
     (BigFppfOver.toScheme B S hS).map (stalkObjectHom T p) =
       ((BigFppfOver.toScheme B S hS).obj T).fromSpecStalk p := rfl
-
-/-- The morphism `l_p : Spec 𝒪_{T,p} ⟶ T` is flat. -/
-theorem isFlat_stalkHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
-    IsFlat B S hS (stalkHom T p).hom :=
-  (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
-    AlgebraicGeometry.isEtaleLocalOnSourceAndTarget_flat _).2 (flat_fromSpecStalk _ p)
 
 /-- The morphism `l_p : Spec 𝒪_{T,p} ⟶ T` is affine for `T` affine (Stacks 01SG). -/
 theorem isAffineHom_stalkHom (T : BigFppfOver B S hS)
@@ -111,8 +107,8 @@ theorem isIso_pullPushAdj_counit_app_of_isPullback_stalkHom (T : BigFppfOver B S
   have sq' : IsPullback (pullback.fst g s) (pullback.snd g s) g s := IsPullback.of_hasPullback g s
   have hhaff := IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom _ _ _ sq') hgaff
   refine isIso_pullPushAdj_counit_app_of_isPullback sq'
-    (Perfectness.isQuasiCompact_of_isAffineHom g hgaff)
-    (Perfectness.isQuasiSeparated_of_isAffineHom g hgaff) hgfl
+    (isQuasiCompact_of_isAffineHom_hom g hgaff)
+    (isQuasiSeparated_of_isAffineHom_hom g hgaff) hgfl
     ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq'.flip (isFlat_of_isEtale B S hS hce))
     (isSurjective_of_isPullback B S hS sq'.flip (isSurjective_of_presheafSurjective B S hS c hcs))
     (fun F hF ↦ isIso_pullPushAdj_counit_app_of_forall_isQuasicoherentOnSite _

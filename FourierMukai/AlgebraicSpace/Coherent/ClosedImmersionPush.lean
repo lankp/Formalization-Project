@@ -76,13 +76,6 @@ def cohPushCompιIso : cohPush hX i hi ⋙ (isCoherent.{u, u} B S hS X.1 X.2).ι
     (isCoherent.{u, u} B S hS Z.1 Z.2).ι ⋙ modulePushforward B S hS i :=
   Iso.refl _
 
-/-- The direct image along a closed immersion is an exact functor on modules. -/
-theorem preservesFiniteColimits_modulePushforward_of_isClosedImmersion {i : Z ⟶ X}
-    (hi : IsClosedImmersion B S hS i.hom) :
-    PreservesFiniteColimits (modulePushforward B S hS i) :=
-  preservesFiniteColimits_modulePushforward_of_isFinite B S hS i
-    (isFinite_of_isClosedImmersion B S hS i.hom hi)
-
 instance additive_cohPush : (cohPush hX i hi).Additive :=
   have := modulePushforward_additive B S hS i
   have : (cohPush hX i hi ⋙ (isCoherent.{u, u} B S hS X.1 X.2).ι).Additive :=
@@ -104,7 +97,7 @@ instance preservesFiniteLimits_cohPush : PreservesFiniteLimits (cohPush hX i hi)
   preservesFiniteLimits_of_reflects_of_preserves _ (isCoherent.{u, u} B S hS X.1 X.2).ι
 
 instance preservesFiniteColimits_cohPush : PreservesFiniteColimits (cohPush hX i hi) :=
-  have := preservesFiniteColimits_modulePushforward_of_isClosedImmersion hi
+  have := preservesFiniteColimits_modulePushforward_of_isClosedImmersion B S hS i hi
   have : PreservesFiniteColimits (cohPush hX i hi ⋙ (isCoherent.{u, u} B S hS X.1 X.2).ι) :=
     inferInstanceAs (PreservesFiniteColimits
       ((isCoherent.{u, u} B S hS Z.1 Z.2).ι ⋙ modulePushforward B S hS i))
@@ -115,7 +108,7 @@ instance preservesFiniteColimits_cohPush : PreservesFiniteColimits (cohPush hX i
 def cohPushDerivedIso :
     (cohPush hX i hi).mapDerivedCategory ⋙ (isCoherent.{u, u} B S hS X.1 X.2).ι.mapDerivedCategory ≅
       (isCoherent.{u, u} B S hS Z.1 Z.2).ι.mapDerivedCategory ⋙ push i :=
-  haveI := preservesFiniteColimits_modulePushforward_of_isClosedImmersion hi
+  haveI := preservesFiniteColimits_modulePushforward_of_isClosedImmersion B S hS i hi
   haveI := modulePushforward_additive B S hS i
   (Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso _ _).symm ≪≫
     Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ (cohPushCompιIso hX i hi) ≪≫

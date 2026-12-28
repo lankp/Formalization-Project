@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.AlgebraicSpace.ProperOverField
 public import FourierMukai.AlgebraicSpace.StructureSheafEndomorphisms
 public import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
@@ -12,9 +13,9 @@ public import FourierMukai.Duality.ProperShriek
 public import FourierMukai.Duality.SerreFunctorIso
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomDualizing
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CohomologyZero
+public import FourierMukai.IntegralTransform.Kernels.Basic
 public import FourierMukai.Mates.Qcqs
 public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-public import FourierMukai.IntegralTransform.Kernels.Basic
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
@@ -82,11 +83,6 @@ theorem isHomDualizing_structureObj_yonedaSpace (U : BigFppfOver B S hS)
   exact ((isHomDualizing_singleFunctor _ ((representedAffineDerivedSections B S hS U).obj K)).map
     F).of_iso (representedAffineDerivedAssociatedSingleUnitIso B S hS U 0)
       (asIso ((representedAffineDerivedAdjunction B S hS U).counit.app K))
-
-/-- $\mathbf{R}f_*$ is additive. -/
-theorem additive_push {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : (push f).Additive :=
-  have : (push f).IsTriangulated := Mates.delta_push f
-  Functor.IsTriangulated.instAdditive _
 
 variable {X Y : AlgebraicSpaces B S hS}
 

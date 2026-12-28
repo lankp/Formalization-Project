@@ -56,7 +56,7 @@ variable [IsRegularLocalRing R] {x y : R}
 private theorem coheight_eq_one_of_prime {t : Spec R} {a : R} (ha : Prime a)
     (h : t.asIdeal = Ideal.span {a}) : coheight t = 1 := by
   have := IsRegularLocalRing.isDomain R
-  rw [coheight_eq_height_asIdeal, h, Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors
+  rw [← idealHeight_eq_coheight, h, Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors
     (mem_nonZeroDivisors_of_ne_zero ha.ne_zero) ha.not_isUnit]
 
 omit [IsRegularLocalRing R] in
@@ -117,7 +117,7 @@ theorem hasStrictNormalCrossingsSupport_pair (hR : IsRegular (Spec R))
       · obtain rfl := hs.resolve_left hsp
         simp [hq, hsp, Ideal.map_span]
   have hz1 : coheight z ≤ 1 := by
-    rw [coheight_eq_height_asIdeal, ← ENat.lt_add_one_iff ENat.one_ne_top, one_add_one_eq_two, ← hm]
+    rw [← idealHeight_eq_coheight, ← ENat.lt_add_one_iff ENat.one_ne_top, one_add_one_eq_two, ← hm]
     refine Ideal.height_strict_mono_of_isPrime ((le_maximalIdeal z.isPrime.ne_top).lt_of_ne ?_)
     intro hz
     have H {t : Spec R} : t ⤳ z := (PrimeSpectrum.le_iff_specializes t z).1
@@ -133,7 +133,7 @@ theorem hasStrictNormalCrossingsSupport_pair (hR : IsRegular (Spec R))
       exacts [⟨x, hp⟩, ⟨y, hq⟩]
     refine ⟨_, ⟨fun _ ↦ ⟨0, by simp⟩, fun s s' _ ↦ Subtype.ext (Subtype.ext
       ((H s.1.2 s.2).trans (H s'.1.2 s'.2).symm))⟩, isRegularSystemOfParametersList_map t
-        (as := [a]) (by simp [ha]) ((coheight_eq_height_asIdeal t).symm.trans (h1 t ht)), ?_⟩
+        (as := [a]) (by simp [ha]) ((idealHeight_eq_coheight _ t).trans (h1 t ht)), ?_⟩
     rintro ⟨⟨s, hs⟩, hsz⟩
     obtain rfl := H hs hsz
     rw [stalk_vanishingIdeal_closure_eq_map]

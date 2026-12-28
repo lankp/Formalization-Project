@@ -37,9 +37,8 @@ The mate bijection of **Lemma 7.2(2)** (`lem:mates_bijection`) and the mates and
 ## Main results
 
 * `FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂`:
-  **Lemma 7.2(1)** (`lem:mates_bijection`), the square of Hom-bijections commutes;
-  `FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂`: its
-  diagonal is the mate bijection.
+  **Lemma 7.2(1)** (`lem:mates_bijection`), the square of Hom-bijections commutes; its
+  diagonal is the mate bijection by Mathlib's `Bicategory.mateEquiv_apply`.
 * `FourierMukai.CategoricalPreliminaries.Bicategorical.leftInverse_rightInverse_mateEquiv`: **Lemma
   7.2(2)** (`lem:mates_bijection`), the two formulas of the mate bijection are inverse to each
   other.
@@ -129,13 +128,6 @@ theorem homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r�
   rw [Adjunction.homEquiv₂_apply, Adjunction.homEquiv₁_apply, Adjunction.homEquiv₂_apply,
     Adjunction.homEquiv₁_apply]
   bicategory
-
-/-- The diagonal of the square of Lemma 7.2(1) is the mate bijection `α ↦ \overline{α}`, Mathlib's
-`Bicategory.mateEquiv`. -/
-theorem mateEquiv_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
-    (α : g ≫ l₂ ⟶ l₁ ≫ h) :
-    mateEquiv adj₁ adj₂ α = adj₁.homEquiv₁ (adj₂.homEquiv₂ α ≫ (α_ l₁ h r₂).hom) := by
-  simp [Bicategory.mateEquiv_apply]
 
 /-- **Lemma 7.2(2)** (`lem:mates_bijection2`) in a bicategory: the maps
 `α ↦ (G'Kε) ∘ (G'αG) ∘ (η'HG)` and `β ↦ (ε'KF) ∘ (F'βF) ∘ (F'Hη)` are inverse to each other; they
@@ -350,8 +342,8 @@ theorem mateEquiv_trans_mateEquiv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r�
     (mateEquiv adj₁ adj₂).trans (mateEquiv adj₄ adj₃) =
       conjugateEquiv (adj₁.comp adj₄) (adj₃.comp adj₂) := by
   ext α : 1
-  rw [conjugateEquiv_comp_eq, Equiv.trans_apply, mateEquiv_eq_homEquiv₁_homEquiv₂,
-    mateEquiv_eq_homEquiv₁_homEquiv₂, homEquiv₂_homEquiv₁, Category.assoc]
+  rw [conjugateEquiv_comp_eq, Equiv.trans_apply, Bicategory.mateEquiv_apply,
+    Bicategory.mateEquiv_apply, homEquiv₂_homEquiv₁, Category.assoc]
 
 end ConjugatesTwice
 

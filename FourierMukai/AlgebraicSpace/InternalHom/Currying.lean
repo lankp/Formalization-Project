@@ -114,11 +114,11 @@ theorem sheafHomSheafHomIso_hom_naturality_right (P : D B S hS X) (hP : Perf X P
       ((sheafHomIsoTensorDualRight P hP).app Q).symm.op.hom ≫
         (((tensor X).map q).app (dual P)).op :=
     congrArg Quiver.Hom.op ((sheafHomIsoTensorDualRight P hP).inv.naturality q).symm
-  have h₂ := inv_square _ _ _ _ (sheafHomCurryIso_hom_naturality_left q (dual P))
+  have h₂ := (CommSq.mk (sheafHomCurryIso_hom_naturality_left q (dual P))).vert_inv.w
   simp only [sheafHomSheafHomIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
     Functor.isoWhiskerRight_hom, Category.assoc]
   rw [← Functor.map_comp_assoc, h₁, Functor.map_comp_assoc, reassoc_of% h₂,
-    whiskerRight_comp_whiskerLeft]
+    ← Functor.whiskerLeft_comp_whiskerRight]
 
 /-- `sheafHomSheafHomIso` is natural in the perfect object `P`. -/
 theorem sheafHomSheafHomIso_hom_naturality_left {P P' : D B S hS X} (hP : Perf X P)
@@ -131,9 +131,9 @@ theorem sheafHomSheafHomIso_hom_naturality_left {P P' : D B S hS X} (hP : Perf X
         ((sheafHomIsoTensorDualRight P' hP').app Q).symm.op.hom =
       ((sheafHomIsoTensorDualRight P hP).app Q).symm.op.hom ≫
         (((tensor X).obj Q).map (dualMap p)).op :=
-    congrArg Quiver.Hom.op (inv_square ((sheafHomIsoTensorDualRight P' hP').app Q)
-      ((sheafHomIsoTensorDualRight P hP).app Q) _ _ h₀).symm
-  have h₂ := inv_square _ _ _ _ (sheafHomCurryIso_hom_naturality_right Q (dualMap p))
+    congrArg Quiver.Hom.op (CommSq.vert_inv (g := (sheafHomIsoTensorDualRight P' hP').app Q)
+      (h := (sheafHomIsoTensorDualRight P hP).app Q) ⟨h₀⟩).w.symm
+  have h₂ := (CommSq.mk (sheafHomCurryIso_hom_naturality_right Q (dualMap p))).vert_inv.w
   simp only [sheafHomSheafHomIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
     Functor.isoWhiskerRight_hom, Category.assoc]
   rw [← Functor.map_comp_assoc, h₁, Functor.map_comp_assoc, reassoc_of% h₂,

@@ -8,9 +8,9 @@ module
 public import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
 public import FourierMukai.AlgebraicSpace.Linear
 public import FourierMukai.ForStacks.AlgebraicGeometry.ProperFiniteHom
-public import FourierMukai.Openness.IsoTransport
 public import StacksFrontier.AlgebraicGeometry.Quot.PicardDescent.BaseChange
 public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Finite-dimensional spaces of morphisms on a smooth proper space

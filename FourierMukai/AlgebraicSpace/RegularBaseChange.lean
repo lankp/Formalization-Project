@@ -11,9 +11,9 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
 import FourierMukai.AlgebraicSpace.Noetherian
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
 import FourierMukai.AlgebraicSpace.Regular
 import FourierMukai.AlgebraicSpace.RegularLocusFlat
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
 import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
 import FourierMukai.ForStacks.RingTheory.RegularLocalRing.SeparableBaseChange
 import FourierMukai.Tags.Attribute

@@ -82,7 +82,7 @@ theorem exists_iso_single_pull_of_isFlatHom {X Y : AlgebraicSpaces B S hS} (f : 
         (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) 0).obj N) := by
   let S₀ := (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj M
   let E := (pull f).obj S₀
-  have := AlgebraicSpace.additive_modulePullback f
+  have := modulePullback_additive f
   have hz (i : ℤ) (hi : IsZero ((DerivedCategory.homologyFunctor _ i).obj S₀)) :
       IsZero ((DerivedCategory.homologyFunctor _ i).obj E) :=
     ((modulePullback B S hS f).map_isZero hi).of_iso

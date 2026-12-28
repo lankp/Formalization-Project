@@ -6,8 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.ConnectedComponents.Indecomposable
-public import FourierMukai.Equivalence.Generation
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
+import FourierMukai.AlgebraicSpace.OpenSubspace
+import FourierMukai.CategoricalPreliminaries.EquivalenceOn
 
 /-!
 # Derived equivalences and connected components

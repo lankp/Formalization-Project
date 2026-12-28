@@ -5,9 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Properties.QuasiExcellentEtale
-public import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
 

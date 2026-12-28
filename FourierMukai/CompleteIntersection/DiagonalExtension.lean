@@ -51,6 +51,7 @@ noncomputable section
 namespace FourierMukai.CompleteIntersection
 
 open CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -78,7 +79,7 @@ abbrev derivedExtend : DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (Mo
 bimodule `R` to the diagonal bimodule `S`, adjoint to `R → S`. -/
 def diagonalExtendHom : (bimoduleExtend k R S).obj (diagonal k R) ⟶ diagonal k S :=
   (bimoduleExtend k R S).map (diagonalSquareMap k R S) ≫
-    (restrictAdjunction (tensorSquareMap k R S)).counit.app (diagonal k S)
+    (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).counit.app (diagonal k S)
 
 /-! ### Flat epimorphisms -/
 
@@ -185,9 +186,10 @@ lemma diagonalExtendHom_eq :
     diagonalExtendHom k R S = (totalDerivedExtensionScalars.{u, u, u}
         (tensorSquareMap k R S)).comparison.app (diagonalComplex k R) ≫
       DerivedCategory.Q.map (diagonalComplexExtendIso k R S).hom := by
-  let adj := restrictAdjunction (tensorSquareMap k R S)
+  let adj := totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)
   let H := tensorRestrict k R S
-  have h₁ := restrictAdjunction_unit_app_Q (tensorSquareMap k R S) (diagonalComplex k R)
+  have h₁ := totalDerivedExtensionScalarsAdjunction_unit_app_Q (tensorSquareMap k R S)
+    (diagonalComplex k R)
   have h₂ := H.mapDerivedCategoryFactors.inv.naturality (diagonalComplexExtendIso k R S).hom
   have h₃ := diagonalSquareMap_comp_mapDerivedCategoryFactors k R S
   have h₄ := (DerivedCategory.Q.map_comp _ _).symm.trans

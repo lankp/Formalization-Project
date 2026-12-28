@@ -5,9 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.NoetherianPermanence
 public import FourierMukai.Mates.BaseChange
 public import FourierMukai.Mates.PullPush.Basic
-public import FourierMukai.Statements.NonVacuity
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
 /-!

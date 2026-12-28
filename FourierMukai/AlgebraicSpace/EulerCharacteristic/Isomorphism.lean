@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.Basic
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.ClosedPoint
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
 import FourierMukai.AlgebraicSpace.ProperOverField
 
 /-!

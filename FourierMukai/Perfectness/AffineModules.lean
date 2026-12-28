@@ -8,6 +8,7 @@ module
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.UnitMorphismNilpotence
 public import FourierMukai.Mates.Monoidal
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+import FourierMukai.AlgebraicSpace.Functors
 
 /-!
 # The derived category of an affine space and the modules over its ring

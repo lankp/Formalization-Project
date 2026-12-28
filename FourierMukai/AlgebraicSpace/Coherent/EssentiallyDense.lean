@@ -7,13 +7,14 @@ module
 
 public import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
 public import FourierMukai.Mates.EssentiallyDense
-public import FourierMukai.Perfectness.Affine
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
 public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSchemeCoverGraphSplitting
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 public import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremFiniteFactorization
+import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SeparatedElementarySquarePushout
 
 /-!
 # Bounded coherent complexes along a separated étale morphism

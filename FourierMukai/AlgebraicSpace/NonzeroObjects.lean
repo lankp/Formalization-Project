@@ -5,11 +5,12 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Examples.EllipticFibration.Coherence
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import FourierMukai.CategoricalPreliminaries.Defs
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
-public import FourierMukai.Statements.Notions
 public import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
 public import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
+import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 
 /-!
 # An algebraic space is empty if and only if its bounded coherent derived category is zero

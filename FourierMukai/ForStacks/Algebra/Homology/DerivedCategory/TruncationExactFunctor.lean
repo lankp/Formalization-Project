@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationHomology
 public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
+public import StacksFrontier.Algebra.Homology.DerivedCategory.SingleDegree
 
 /-!
 # Exact functors commute with the canonical truncations
@@ -38,21 +39,16 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
   {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
   (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- If `Hⁱ(X) = 0`, then `Hⁱ(F(X)) = 0`. -/
-theorem isZero_homologyFunctor_obj_mapDerivedCategory_obj {X : DerivedCategory C} (i : ℤ)
-    (h : IsZero ((homologyFunctor C i).obj X)) :
-    IsZero ((homologyFunctor D i).obj (F.mapDerivedCategory.obj X)) :=
-  (F.map_isZero h).of_iso ((F.mapDerivedCategoryHomologyIso i).app X)
-
 /-- The truncation `τ^{≤ n}` of the image of `τ^{≤ n} X ⟶ X` is an isomorphism. -/
 theorem isIso_truncLE_map_mapDerivedCategory_map_truncLEι (X : DerivedCategory C) (n : ℤ) :
     IsIso ((t.truncLE n).map (F.mapDerivedCategory.map ((t.truncLEι n).app X))) := by
   refine (DerivedCategory.isIso_iff _ _).2 fun i ↦ ?_
   by_cases hi : i ≤ n
-  · have := isIso_homologyFunctor_map_truncLEι_app (F.mapDerivedCategory.obj X) n i hi
-    have := isIso_homologyFunctor_map_truncLEι_app
-      (F.mapDerivedCategory.obj ((t.truncLE n).obj X)) n i hi
-    have := isIso_homologyFunctor_map_truncLEι_app X n i hi
+  · have :=
+      Stacks.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi (F.mapDerivedCategory.obj X)
+    have := Stacks.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi
+      (F.mapDerivedCategory.obj ((t.truncLE n).obj X))
+    have := Stacks.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi X
     have := (F.isIso_homologyFunctor_map_mapDerivedCategory_map_iff _ i).2
       (F.map_isIso ((homologyFunctor C i).map ((t.truncLEι n).app X)))
     exact IsIso.of_isIso_fac_right (homologyTruncLEIso_hom_naturality
@@ -87,7 +83,7 @@ def mapDerivedCategoryTruncLEIso (n : ℤ) :
     have : ((t.truncLE n).obj X).IsLE n := inferInstanceAs (t.IsLE ((t.truncLE n).obj X) n)
     have : t.IsLE (F.mapDerivedCategory.obj ((t.truncLE n).obj X)) n :=
       (DerivedCategory.isLE_iff _ _).2 fun i hi ↦
-        F.isZero_homologyFunctor_obj_mapDerivedCategory_obj i (isZero_of_isLE _ n i hi)
+        isZero_homologyFunctor_mapDerivedCategory_obj F _ i (isZero_of_isLE _ n i hi)
     inferInstance
   have h₂ := F.isIso_truncLE_map_mapDerivedCategory_map_truncLEι
   NatIso.ofComponents
@@ -111,7 +107,7 @@ def mapDerivedCategoryTruncGEIso (n : ℤ) :
     have : ((t.truncGE n).obj X).IsGE n := inferInstanceAs (t.IsGE ((t.truncGE n).obj X) n)
     have : t.IsGE (F.mapDerivedCategory.obj ((t.truncGE n).obj X)) n :=
       (DerivedCategory.isGE_iff _ _).2 fun i hi ↦
-        F.isZero_homologyFunctor_obj_mapDerivedCategory_obj i (isZero_of_isGE _ n i hi)
+        isZero_homologyFunctor_mapDerivedCategory_obj F _ i (isZero_of_isGE _ n i hi)
     inferInstance
   have h₂ := F.isIso_truncGE_map_mapDerivedCategory_map_truncGEπ
   Iso.symm <| NatIso.ofComponents

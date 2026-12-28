@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.CompleteIntersection.Defs
+public import FourierMukai.CompleteIntersection.Local.Defs
 public import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
 public import FourierMukai.ForStacks.RingTheory.RegularPresentation
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType

@@ -170,12 +170,6 @@ def derivedExtendRestrictTensorKFlatIso (ha : a.Flat) :
     (asIso (Functor.whiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
       (derivedBimoduleCompToComplex b g i M)) :).symm
 
-/-- The diagram chase in the proof of `derivedExtendRestrictTensorIso_comparison`. -/
-private lemma derivedExtendRestrictTensorKFlatIso_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z W : 𝒟}
-    (α : X ≅ Y) (φ : Y ≅ Z) (β : W ≅ Z) :
-    (α ≪≫ φ ≪≫ β.symm).hom ≫ β.hom = α.hom ≫ φ.hom := by
-  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
 /-- **Associativity of the derived tensor product with an extension of scalars.**  For `a` flat and
 a K-flat complex `M` of `R`-modules, the isomorphism `B ⊗ᴸ_A (Y ⊗ᴸ_R M) ≅ (B ⊗ᴸ_A Y) ⊗ᴸ_R M` in
 `D(B)`, natural in the object `Y` of `D(C)`. -/
@@ -203,7 +197,7 @@ theorem derivedExtendRestrictTensorIso_comparison (ha : a.Flat)
   have := isIso_whiskerLeft_derivedExtendRestrictTensorToComplex f j hM ha
   have := isIso_whiskerLeft_derivedBimoduleCompToComplex g b i hM
   rw [h₁]
-  exact congrArg (fun τ ↦ NatTrans.app τ ⟨Y, hY⟩) (derivedExtendRestrictTensorKFlatIso_diagram
+  exact congrArg (fun τ ↦ NatTrans.app τ ⟨Y, hY⟩) (iso_trans_trans_symm_hom_comp
     (asIso (Functor.whiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι
       (derivedExtendRestrictTensorToComplex f a j M)) :)
     (Functor.isoWhiskerLeft (kFlatComplexes (curriedTensor (ModuleCat.{u} C))).ι

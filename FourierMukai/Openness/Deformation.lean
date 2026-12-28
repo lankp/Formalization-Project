@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Points.Maps
 public import FourierMukai.AlgebraicSpace.Points.Residual
 public import FourierMukai.IntegralTransform.MonoKernel
 public import FourierMukai.Openness.CubeComposition
@@ -61,20 +62,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- The composite of a representative `z : Spec k ⟶ T` with `t : T ⟶ S'` represents `t([z])`
-(GL26 Lemma 2.8, `lem:factor_residual_gerbes`). -/
-theorem point_ofHom_comp {T S' : AlgebraicSpaces B S hS} (z : Representative T) (t : T ⟶ S') :
-    (AlgebraicSpace.ofHom (z.hom ≫ t)).point = ptsMap t z.point := by
-  have h := AlgebraicSpace.ptsMap_tautological (z.hom ≫ t)
-  have h' : ptsMap (z.hom ≫ t) (AlgebraicSpace.tautological hS z.contained z.toBase).point =
-      ptsMap t (ptsMap z.hom (AlgebraicSpace.tautological hS z.contained z.toBase).point) := by
-    simp only [ptsMap, ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp,
-      Function.comp_apply]
-  have h₂ : ptsMap z.hom (AlgebraicSpace.tautological hS z.contained z.toBase).point = z.point :=
-    (AlgebraicSpace.ptsMap_tautological z.hom).trans
-      (congrArg (fun r : Representative T ↦ r.point) (AlgebraicSpace.ofHom_hom z))
-  exact h.symm.trans (h'.trans (congrArg (ptsMap t) h₂))
 
 section Corollary
 

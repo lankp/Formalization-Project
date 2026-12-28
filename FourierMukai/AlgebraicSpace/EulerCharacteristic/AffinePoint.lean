@@ -9,11 +9,11 @@ public import FourierMukai.AlgebraicSpace.Affine.DerivedEquivalence
 public import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomologyLength
 import FourierMukai.AlgebraicSpace.Affine.SectionsLength
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.Basic
 import FourierMukai.AlgebraicSpace.FieldSpaceRingHom
 import FourierMukai.AlgebraicSpace.ProperOverField
 import FourierMukai.BaseChange.BoundedCoherent.SingleModule
-import FourierMukai.DirectImageLocalization.ProperDirectImage
 import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardFieldSections
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedSectionsFinrank
 

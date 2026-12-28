@@ -9,11 +9,10 @@ public import FourierMukai.AlgebraicSpace.Coherent.DbCoh
 public import FourierMukai.AlgebraicSpace.Coherent.Subcomplex
 public import FourierMukai.AlgebraicSpace.Localization.Counit
 public import FourierMukai.AlgebraicSpace.Noetherian
-public import FourierMukai.Perfectness.Locality.Descent
-public import FourierMukai.Reflexivity.EtaleLocal
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineFinitePresentationFibreProduct
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparison
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.FinitePresentation
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Essential surjectivity of the pullback to a localization

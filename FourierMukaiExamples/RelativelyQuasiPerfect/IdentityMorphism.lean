@@ -21,7 +21,7 @@ quasi-separated) space `X = h_{T₀}` of an affine object `T₀` of the site:
 * `𝒪_X[0]` is bounded (degree `0`).
 
 So **Lemma 5.9** (`pushQcQcHomUpperTimesIso`) and **Lemma 5.3** (`isQuasiPerfect_tensorObj_of_perf`,
-`dbqc_sheafHomObj_upperTimes_structureSheafQc`) apply (`pushQcQcHomUpperTimesIso_nonVacuity`,
+`dbqc_sheafHomObj_upperTimes_structureQcObj`) apply (`pushQcQcHomUpperTimesIso_nonVacuity`,
 `isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity`).  They use AxiomMath's
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine` (affine schemes are
 quasi-separated), `isQuasiCompact_of_isIso` (isomorphisms are quasi-compact) and
@@ -38,11 +38,11 @@ quasi-separated), `isQuasiCompact_of_isIso` (isomorphisms are quasi-compact) and
   Lemma 5.3 (`lem:quasi-perfect_bounded`): first two claims: on the affine space `X = h_{T₀}`,
   with `f = 𝟙` and `E = Q = 0`, `E` is `𝟙`-quasi-perfect and pseudo-coherent, `Q` is perfect, and
   the conclusions of `isQuasiPerfect_tensorObj_of_perf` and
-  `dbqc_sheafHomObj_upperTimes_structureSheafQc` hold.
-* `FourierMukai.Examples.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity`:
+  `dbqc_sheafHomObj_upperTimes_structureQcObj` hold.
+* `FourierMukai.Examples.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj_nonVacuity`:
   non-vacuity of Lemma 5.3, claim (3) (`lem:quasi-perfect_bounded`): on every Noetherian algebraic
   space `X`, `f = 𝟙 X` and `E = 0` satisfy every hypothesis of
-  `isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`: `f` is a morphism of quasi-compact
+  `isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`: `f` is a morphism of quasi-compact
   quasi-separated spaces (`isQcqsHom_id`), `E` is `f`-quasi-perfect and pseudo-coherent, and `f^×
   𝒪_X` has coherent cohomology.
 
@@ -63,6 +63,7 @@ open FourierMukai.RelativelyQuasiPerfect
 open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
 
 open FourierMukai.Duality
+open FourierMukai.IntegralTransform (structureQcObj)
 
 universe u
 
@@ -100,7 +101,7 @@ theorem pushQcQcHomUpperTimesIso_nonVacuity (T₀ : BigFppfOver B S
 /-- **Non-vacuity of Lemma 5.3** (`lem:quasi-perfect_bounded`), first two claims: on the affine
 space `X = h_{T₀}`, with `f = 𝟙` and `E = Q = 0`, `E` is `𝟙`-quasi-perfect and pseudo-coherent, `Q`
 is perfect, and the conclusions of `isQuasiPerfect_tensorObj_of_perf` and
-`dbqc_sheafHomObj_upperTimes_structureSheafQc` hold. -/
+`dbqc_sheafHomObj_upperTimes_structureQcObj` hold. -/
 theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity
     (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
@@ -112,29 +113,29 @@ theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity
         IsQuasiPerfect (𝟙 (Space.representedSpace T₀)) (tensorObj 0 0) ∧
         Dbqc (Space.representedSpace T₀)
           (sheafHomObj 0 ((upperTimes _ (isQcqsHom_id hqc hqs)).obj
-            (structureSheafQc _)).obj) := by
+            (structureQcObj _)).obj) := by
   obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   have hE := isQuasiPerfect_of_isZero (𝟙 (Space.representedSpace T₀)) (isZero_zero _)
   have hpc := IsPseudoCoherent_of_isZero (X := Space.representedSpace T₀) (isZero_zero _)
   exact ⟨hqc, hqs, hE, hpc, Perf_of_isZero (isZero_zero _),
     isQuasiPerfect_tensorObj_of_perf _ hE (Perf_of_isZero (isZero_zero _)),
-    dbqc_sheafHomObj_upperTimes_structureSheafQc _
+    dbqc_sheafHomObj_upperTimes_structureQcObj _
       (isQcqsHom_id hqc hqs) hqc hE hpc⟩
 
 /-- **Non-vacuity of Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`): on every Noetherian
 algebraic space `X`, `f = 𝟙 X` and `E = 0` satisfy every hypothesis of
-`isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`: `f` is a morphism of quasi-compact
+`isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`: `f` is a morphism of quasi-compact
 quasi-separated
 spaces (`isQcqsHom_id`), `E` is `f`-quasi-perfect and pseudo-coherent, and
 `f^× 𝒪_X` has coherent cohomology.  A Noetherian algebraic space exists: the base space of an
 affine Noetherian `S` (`nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`). -/
-theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity
+theorem isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj_nonVacuity
     (X : AlgebraicSpaces B S hS) (hN : AlgebraicSpace.IsNoetherianSpace X) :
     IsQcqsHom (𝟙 X) ∧ IsQuasiPerfect (𝟙 X) (0 : D B S hS X) ∧
       AlgebraicSpace.IsPseudoCoherent X (0 : D B S hS X) ∧
       ∀ hf : IsQcqsHom (𝟙 X), DerivedCategoryB.derivedCategoryB (coh X)
         ((upperTimes (𝟙 X) hf).obj
-          (structureSheafQc X)).obj :=
+          (structureQcObj X)).obj :=
   ⟨isQcqsHom_id hN.1 hN.2.1,
     isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
     fun hf ↦ upperTimes_id_structureSheaf_coh X hf hN⟩

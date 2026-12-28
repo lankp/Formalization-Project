@@ -47,12 +47,6 @@ namespace AlgebraicGeometry
 
 variable {W Y : Scheme.{u}}
 
-/-- An open subscheme of a Noetherian scheme is Noetherian. -/
-theorem isNoetherian_opens {W : Scheme.{u}} [IsNoetherian W] (V : W.Opens) :
-    IsNoetherian V.toScheme where
-  isCompact_univ := isCompact_iff_isCompact_univ.1
-    (TopologicalSpace.NoetherianSpace.isCompact (V : Set W))
-
 /-- The restriction of $h^*f$ to $h^{-1}(V)$ is the pullback of $f|_V$. -/
 private theorem genericPullback_morphismRestrict (h : Y ⟶ W) (hh : IsBirational h) (V : W.Opens)
     (f : W.GenericFunctions) : (h ∣_ V).genericPullback (hh.restrict V).isMaximallyDominating
@@ -78,7 +72,7 @@ theorem exists_mem_pullback_eq_smul (hω : IsDualizingComplex ω.obj)
         ((s.pullback V.ι).shift n).smul
           (V.ι.genericPullback (isMaximallyDominating_of_flat V.ι) f)
           (V.ι.genericPullback_ne_zero _ hf) := by
-  have hN (V : W.Opens) : IsNoetherian V.toScheme := isNoetherian_opens V
+  have hN (V : W.Opens) : IsNoetherian V.toScheme := Scheme.Opens.isNoetherian V
   obtain ⟨V, hx, n, ⟨φ⟩⟩ := exists_mem_pullbackQCoh_iso_shift hω hω' x
   have h1 := isDualizingComplex_shiftQCoh
     (isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω) n
@@ -97,7 +91,7 @@ theorem divisor_apply_eq_of_pullback_eq_smul (hω : IsDualizingComplex ω.obj)
           (V.ι.genericPullback (isMaximallyDominating_of_flat V.ι) f)
           (V.ι.genericPullback_ne_zero _ hf)) {w : W} (hw : w ∈ V) :
     s'.divisor hω' w = W.orderAt f w + s.divisor hω w := by
-  have := isNoetherian_opens V
+  have := Scheme.Opens.isNoetherian V
   have h0 := isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω
   have h0' := isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω'
   have h1 := isDualizingComplex_shiftQCoh h0 n
@@ -125,11 +119,11 @@ theorem canonicalDivisor_apply_eq_of_pullback_eq_smul [IsNoetherian Y] [IsNormal
     canonicalDivisor h hh hω' s' y =
       Y.orderAt (h.genericPullback hh.isMaximallyDominating f) y +
             canonicalDivisor h hh hω s y := by
-  have := isNoetherian_opens V
+  have := Scheme.Opens.isNoetherian V
   have h0 := isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω
   have h0' := isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω'
   have h1 := isDualizingComplex_shiftQCoh h0 n
-  have := isNoetherian_opens (h ⁻¹ᵁ V)
+  have := Scheme.Opens.isNoetherian (h ⁻¹ᵁ V)
   have h2 := (canonicalDivisor_map (h ∣_ V) (hh.restrict V) h0' h1 (s'.pullback V.ι) φ).symm.trans
     ((congrArg (canonicalDivisor (h ∣_ V) (hh.restrict V) h1) e).trans
       ((canonicalDivisor_smul (h ∣_ V) (hh.restrict V) h1 _ _ _).trans

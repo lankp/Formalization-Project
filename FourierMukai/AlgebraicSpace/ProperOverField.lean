@@ -6,9 +6,8 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Dimension.Charts
-public import FourierMukai.BaseChange.BoundedCoherent.Coherent
-public import FourierMukai.Statements.Notions
 public import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageUniformBound
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
 
 /-!
 # Proper algebraic spaces over a field

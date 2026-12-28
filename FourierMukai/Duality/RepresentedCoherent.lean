@@ -5,18 +5,19 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Coherent.Bounded
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.AlgebraicSpace.Noetherian
-public import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
+public import FourierMukai.Duality.EtaleShriek
 public import FourierMukai.Reflexivity.Basic
 public import FourierMukai.Reflexivity.DplusCoh
-public import FourierMukai.Duality.EtaleShriek
+public import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 public import FourierMukai.WeakApproximability.AlgebraicSpace.RepresentedPushforward
 public import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.LowerShriekAdjunction
-public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedRightAdjointDuality
 public import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
-public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
 public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedRightAdjointDuality
 
 /-!
 # `p^×` preserves `D^+_coh` for a proper morphism of represented spaces (a step of GL26 Lemma 5.15)
@@ -34,8 +35,6 @@ The proofs use AxiomMath's `derivedCategoryBPlus_upperShriek`, `upperShriekPrope
 * `derivedCategoryBPlus_twistedInverseImage_of_isProper`: for a proper morphism `f` of Noetherian
   schemes, the right adjoint `f^×` of `Rf_*` on `D_QCoh` (Stacks 0A9E) preserves `D^+_Coh`
   (Stacks 0AU1).
-* `coh_iff_isCoherent`: `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's
-  `IsCoherent`.
 * `coh_representedZariskiPullback_iff`: `ε^*` preserves and reflects coherence of quasi-coherent
   modules.
 * `coh_of_iso`: `coh X` is closed under isomorphisms.
@@ -101,14 +100,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 open AlgebraicGeometry.Space AlgebraicGeometry.C1764Prereq
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
-
-/-- `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's `IsCoherent`. -/
-theorem coh_iff_isCoherent (X : AlgebraicSpaces B S hS)
-    (M : AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2) :
-    AlgebraicSpace.coh X M ↔ AlgebraicGeometry.Space.IsCoherent B S hS X.1 X.2 M :=
-  AlgebraicSpace.coh_iff.trans
-    ⟨fun h ↦ { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 },
-      fun h ↦ ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite⟩⟩
 
 /-- **Coherence under `ε^*`**: for `T₀` locally Noetherian, a quasi-coherent `𝒪_{T₀}`-module `N`
 is coherent if and only if `ε^*N` is coherent on `h_T` (`ε^*` is the associated module transported

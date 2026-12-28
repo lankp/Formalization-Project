@@ -5,8 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.BaseChange.Cube
+public import FourierMukai.BaseChange.PullPush
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+import FourierMukai.BaseChange.TensorPullPush
 
 /-!
 # `θ_□` on `D(𝒪)` is AxiomMath's base change map of Stacks 07A7

@@ -653,7 +653,6 @@ end VariableHomologySequence
 #print axioms FourierMukai.Perfectness.supp_subset_of_triangEnvelope
 #print axioms FourierMukai.Perfectness.pointsMap_hom_pointsMap_inv
 #print axioms FourierMukai.AlgebraicSpace.supp_eq_of_iso
-#print axioms FourierMukai.Perfectness.supp_pull_subset
 #print axioms FourierMukai.Perfectness.triangEnvelope_of_supp_subset_of_isAffineSpace
 #print axioms FourierMukai.Perfectness.triangEnvelope_singleton_eq_perf_inf_dbCohSupported
 #print axioms

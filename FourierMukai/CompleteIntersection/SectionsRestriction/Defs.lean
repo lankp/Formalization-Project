@@ -30,6 +30,7 @@ $R\Gamma(U, E|_U) \to R\Gamma(U', E|_{U'})$, on which the statements of [Lan26l,
 @[expose] public section
 
 open CochainComplex.DerivedExtensionScalars
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 open CategoryTheory AlgebraicGeometry
 
 universe u
@@ -50,6 +51,7 @@ def derivedSectionsChartRestrict (E : DerivedCategory X.Modules) :
     (derivedSectionsChart j).obj E ⟶
       (ModuleCat.restrictScalars.{u, u, u} a.hom).mapDerivedCategory.obj
         ((derivedSectionsChart j').obj E) :=
-  (restrictAdjunction a.hom).homEquiv _ _ ((derivedSectionsChartBaseChange j j' a ha).app E)
+  (totalDerivedExtensionScalarsAdjunction a.hom).homEquiv _ _
+    ((derivedSectionsChartBaseChange j j' a ha).app E)
 
 end FourierMukai.CompleteIntersection

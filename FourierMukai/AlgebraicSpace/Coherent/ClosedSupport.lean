@@ -18,6 +18,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerModuleCoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerSupport
 public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerTwist
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoherentProperSupport
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Bounded coherent objects supported on a closed subspace

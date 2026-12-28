@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Coherent.Bounded
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
@@ -34,12 +35,10 @@ cohomology have coherent cohomology and no larger support.
 
 * `FourierMukai.DirectImageLocalization.exists_isLE_push`: the bound on `Rf_*`.
 * `FourierMukai.DirectImageLocalization.dminusCoh_push`,
-  `FourierMukai.DirectImageLocalization.dbCoh_push`,
   `FourierMukai.DirectImageLocalization.supp_push_subset`,
   `FourierMukai.DirectImageLocalization.dbCohSupported_push`: `Rf_*` on coherent complexes and
   their supports.
-* `FourierMukai.DirectImageLocalization.dminusCoh_pull`,
-  `FourierMukai.DirectImageLocalization.supp_pull_subset`: the same for `Lf^*`.
+* `FourierMukai.DirectImageLocalization.dminusCoh_pull`: `Lf^*` on coherent complexes.
 * `FourierMukai.DirectImageLocalization.isIso_projectionFormulaMap`: the projection formula.
 * `FourierMukai.DirectImageLocalization.dminusCoh_truncLT`,
   `FourierMukai.DirectImageLocalization.dbCoh_truncGE_of_dminusCoh`,
@@ -78,25 +77,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 
 section Truncation
 
-/-- The class `coh X` is AxiomMath's class of coherent modules. -/
-theorem coh_eq_isCoherent (X : AlgebraicSpaces B S hS) :
-    coh X = isCoherent.{u, u} B S hS X.1 X.2 := by
-  ext M
-  exact Duality.coh_iff_isCoherent X M
-
-/-- The coherent modules on an algebraic space are a weak Serre class. -/
-theorem isWeakSerre_coh (X : AlgebraicSpaces B S hS) : WeakSerre.IsWeakSerre (coh X) := by
-  rw [coh_eq_isCoherent]
-  exact isWeakSerre_isCoherent B S hS X.1 X.2
-
 /-- `D^-_coh(X)` is a triangulated subcategory of `D(X)`. -/
 instance isTriangulated_dminusCoh (X : AlgebraicSpaces B S hS) : (DminusCoh X).IsTriangulated :=
   DerivedCategoryB.derivedCategoryBMinus_isTriangulated (coh X) (isWeakSerre_coh X)
-
-/-- `D^-_coh(X)` is closed under isomorphisms in `D(X)`. -/
-instance isClosedUnderIsomorphisms_dminusCoh (X : AlgebraicSpaces B S hS) :
-    (DminusCoh X).IsClosedUnderIsomorphisms :=
-  DerivedCategoryB.derivedCategoryBMinus_isClosedUnderIsomorphisms (coh X) (isWeakSerre_coh X)
 
 variable {E : D B S hS X} (n : ℤ)
 
@@ -190,16 +173,6 @@ theorem exists_isLE_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProper
   have : ((push f).obj E).IsLE (m + N) := hN E hE m hm
   exact TStructure.t.isLE_of_le ((push f).obj E) (m + N) (m + N.toNat) (by lia)
 
-/-- **Lemma 2.9 (2)** (`lem:basic-coh`), second claim: for a proper morphism `f : Y ⟶ X` to a
-Noetherian algebraic space, `Rf_*` maps `D^b_coh(Y)` into `D^b_coh(X)` (Stacks 08GK).
-
-Source statement: The functor $\mathbf{R}f_\ast$ maps [...] $D^b_{\operatorname{coh}}(Y)$ into
-$D^b_{\operatorname{coh}}(X)$. -/
-@[paper Lan26m "lem:basic-coh" "(bounded)"]
-theorem dbCoh_push (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f) :
-    DbCoh Y ≤ (DbCoh X).inverseImage (push f) :=
-  fun _ hE ↦ BaseChange.dbCoh_push_of_isProper f hX hf hE
-
 /-- **Lemma 2.9 (2)** (`lem:basic-coh`), first claim: for a proper morphism `f : Y ⟶ X` to a
 Noetherian algebraic space, `Rf_*` maps `D^-_coh(Y)` into `D^-_coh(X)`.  With `r` as in
 `exists_isLE_push`, the cohomology sheaf `H^i(Rf_*E)` is that of `Rf_*τ^{≥ i - r}E`, which lies in
@@ -272,17 +245,6 @@ theorem dminusCoh_pull (f : Y ⟶ X) (hY : IsNoetherianSpace Y) (hX : IsNoetheri
       (BaseChange.dqc_of_dminusCoh hE))
     (isPseudoCoherent_smallEtaleDerivedModulePullback f E
       (BaseChange.isPseudoCoherent_of_dminusCoh hX hE))
-
-/-- **Lemma 2.9 (3)** (`lem:basic-pullback`), second claim: `Lf^*` maps objects supported in `T` to
-objects supported in `|f|⁻¹(T)`.  It holds for every morphism of algebraic spaces and every subset
-`T`.
-
-Source statement: The functor $\mathbf{L}f^\ast$ maps [...] objects supported in $T$ to objects
-supported in $|f|^{-1}(T)$. -/
-@[paper Lan26m "lem:basic-pullback" "(supports)"]
-theorem supp_pull_subset (f : Y ⟶ X) {T : Set (Pts X)} {E : D B S hS X} (hs : supp X E ⊆ T) :
-    supp Y ((pull f).obj E) ⊆ ptsMap f ⁻¹' T :=
-  (Perfectness.supp_pull_subset f E).trans (Set.preimage_mono hs)
 
 /-! ### The projection formula -/
 

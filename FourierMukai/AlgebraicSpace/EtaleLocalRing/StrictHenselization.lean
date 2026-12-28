@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
 public import FourierMukai.AlgebraicSpace.OverRat.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleModulePullbackEquivalenceOfIso
 public import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
 import FourierMukai.AlgebraicSpace.OverRat.Basic
 import FourierMukai.ForStacks.RingTheory.Henselian.CompletionStrictHenselization
@@ -197,12 +198,6 @@ theorem isAlgClosed_of_isOverRat (hX : IsOverRat X) (a : Space.yonedaSpace B S h
   obtain ⟨q⟩ := hX.nonempty_hom a
   exact isAlgClosed_of_isSepClosure_residueField q u k
 
-/-- A morphism of algebraic spaces which is an isomorphism is étale. -/
-theorem isEtale_hom_of_isIso {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z) [IsIso f] :
-    Space.IsEtale B S hS f.hom :=
-  have : IsIso f.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map f))
-  isEtale_of_isIso B S hS f.hom
-
 /-- **Lemma 2.18** (`lem:preliminaries-etale-local-ring`), (1), the last assertion: let `X` be a
 scheme, that is, let `a : U ⟶ X` be an isomorphism from a scheme, let `u` be a point of `U`, `x` a
 geometric point of `X` over `u`, and `k` a separable closure of `κ(u)`. Then `a` is étale, and the
@@ -231,8 +226,9 @@ theorem exists_isHenselization_etaleLocalRing_of_isIso [IsIso a]
           etaleLocalRing B S hS X.1 x, IsCanonicalStalkHom ha x φ ∧
         ∃ e : k ≃+* ResidueField (etaleLocalRing B S hS X.1 x),
           ∀ r, e (algebraMap _ k (residue _ r)) = residue _ (φ r)) :=
-  ⟨isEtale_hom_of_isIso a,
-    exists_isHenselization_and_faithfullyFlat_etaleLocalRing (isEtale_hom_of_isIso a) x hu k,
-    isNoetherianRing_and_ringKrullDim_etaleLocalRing (isEtale_hom_of_isIso a) x hu k⟩
+  ⟨Space.isEtale_hom_of_isIso B S hS a,
+    exists_isHenselization_and_faithfullyFlat_etaleLocalRing
+      (Space.isEtale_hom_of_isIso B S hS a) x hu k,
+    isNoetherianRing_and_ringKrullDim_etaleLocalRing (Space.isEtale_hom_of_isIso B S hS a) x hu k⟩
 
 end FourierMukai.AlgebraicSpace

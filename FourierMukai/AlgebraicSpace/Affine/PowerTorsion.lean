@@ -38,7 +38,7 @@ public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
-open FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence FourierMukai.Mates
+open FourierMukai.CategoricalPreliminaries FourierMukai.Mates
 open FourierMukai.IntegralTransform Stacks.DerivedCategoryComparisons
 
 namespace FourierMukai.AlgebraicSpace.Affine

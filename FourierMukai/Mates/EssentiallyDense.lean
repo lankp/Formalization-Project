@@ -6,12 +6,13 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.Mates.ClopenSplit
-public import FourierMukai.Mates.TorConverse
 public import FourierMukai.Mates.DeltaQc
+public import FourierMukai.Mates.TorConverse
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClopenPointSetDecomposition
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionPoints
-public import StacksFrontier.AlgebraicGeometry.Spaces.UnramifiedDiagonal
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.UnramifiedDiagonal
+import FourierMukai.AlgebraicSpace.MorphismProperties
 
 /-!
 # `Ls^*` is essentially dense on `D_qc` for `s` separated étale

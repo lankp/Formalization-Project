@@ -8,7 +8,6 @@ module
 public import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
 public import FourierMukai.AlgebraicSpace.Points.PointwiseSup
 public import FourierMukai.ForStacks.Homology.Tor.DerivedTensorSup
-public import FourierMukai.Invariance.PseudoCoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedTensor
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.DerivedTensorProduct
 public import StacksFrontier.Homology.Tor.DerivedObjectProduct

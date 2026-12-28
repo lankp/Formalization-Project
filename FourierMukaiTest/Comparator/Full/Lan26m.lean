@@ -101,6 +101,7 @@ import FourierMukai.AlgebraicSpace.Birational.Schemes
 import FourierMukai.AlgebraicSpace.Dimension.FibreClosure
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.CanonicalMorphism
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.Completion
+import FourierMukai.AlgebraicSpace.Points.StrictHenselizationStalk
 import FourierMukai.DirectImageLocalization.AcyclicCover
 import FourierMukai.DirectImageLocalization.Basic
 import FourierMukai.DirectImageLocalization.BirationalUnit
@@ -154,7 +155,7 @@ solution module of `comparator/Full/Lan26m.json`.  Most are in the modules of th
 
 The imports of the statement file come first, in its order.  AxiomMath declares some theorems in two
 modules, with one statement and two proofs, for example
-`AlgebraicGeometry.Space.isSeparated_of_mono`; Lean keeps the one it loads first, and the comparator
+`AlgebraicGeometry.Space.isSeparated_of_mono`; Lean keeps the last one imported, and the comparator
 compares the proofs on which a statement rests.
 -/
 

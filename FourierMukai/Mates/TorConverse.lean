@@ -5,10 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Mates.TorCharts
-public import FourierMukai.Mates.ThetaPasting
-public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+public import FourierMukai.Mates.ThetaPasting
+public import FourierMukai.Mates.TorCharts
 
 /-!
 # GL26 Lemma 7.20, (1) ⟹ (3): the chart data
@@ -42,7 +43,6 @@ The charts exist by `Mates.nonempty_chartData`, and `torIndep_of_isIso_theta_of_
 * `FourierMukai.Mates.structureQc_obj`.
 * `FourierMukai.Mates.thetaIsoAtStructure_of_isIso`: if `θ_□` is invertible, it is invertible at
   `𝒪_X`.
-* `FourierMukai.Mates.isPullback_id_sp`: the identity square on an object of `Sp` is fibered.
 
 ## References
 
@@ -219,11 +219,6 @@ structure ChartData (sq : IsPullback q'.hom p'.hom p.hom q.hom) where
   sqT : IsPullback q₀.hom pU.hom u.hom (gV ≫ g₂).hom
   /-- The fibered square `U' = U ×_W V`. -/
   sqD : IsPullback q₀.hom (pU ≫ pV).hom (u ≫ pW).hom (v ≫ qW).hom
-
-/-- The identity square on an object of `Sp` is fibered. -/
-theorem isPullback_id_sp (X : Sp B S hS) :
-    IsPullback (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom :=
-  IsPullback.id_vert (𝟙 X.obj)
 
 end Assembly
 

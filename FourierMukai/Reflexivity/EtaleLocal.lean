@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.BaseChange.PullPush
 public import FourierMukai.Reflexivity.Pullback
 public import FourierMukai.RelativelyPerfect.Locality
@@ -56,17 +57,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-! ### Flat pullback and bounded pseudo-coherence -/
 
 section Pull
-
-/-- Flat pullback preserves boundedness of cohomology (`Hⁱ(Lf^*E) ≅ f^*Hⁱ(E)`). -/
-theorem isBounded_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsFlatHom f)
-    {E : D B S hS X} (h : DerivedCategoryB.IsBounded E) :
-    DerivedCategoryB.IsBounded ((pull f).obj E) := by
-  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := h
-  have := AlgebraicSpace.additive_modulePullback f
-  exact ⟨⟨a, fun i hi ↦ ((modulePullback B S hS f).map_isZero (ha i hi)).of_iso
-      (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩,
-    ⟨b, fun i hi ↦ ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
-      (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩⟩
 
 /-- Flat pullback preserves bounded pseudo-coherence (Stacks 08H4 for pseudo-coherence). -/
 theorem IsBoundedPseudoCoherent.pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)

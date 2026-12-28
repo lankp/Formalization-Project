@@ -8,10 +8,10 @@ module
 public import FourierMukai.AlgebraicSpace.Affine.Basic
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 public import FourierMukai.CategoricalPreliminaries.Defs
-public import FourierMukai.IntegralTransform.Kernels.Defs
 public import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.RingCohomologyMapLocal
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
 
 /-!
 # The derived categories of an affine scheme and of its ring: the functors
@@ -52,7 +52,7 @@ affine scheme, derived category, derived global sections, restriction of scalars
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
-open FourierMukai.CategoricalPreliminaries FourierMukai.IntegralTransform
+open FourierMukai.CategoricalPreliminaries
 
 namespace FourierMukai.AlgebraicSpace.Affine
 

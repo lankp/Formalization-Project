@@ -8,11 +8,10 @@ module
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedDescent
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SurjectiveEtaleCharts
 public import FourierMukai.Mates.MonoidalPull
-public import FourierMukai.RelativelyPerfect.Locality
-public import FourierMukai.Statements.NonVacuity
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleEquivalence
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
 public import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
+import FourierMukai.AlgebraicSpace.AffineCharts
 
 /-!
 # Invertible objects of `D(X)` and étale presentations
@@ -49,7 +48,7 @@ for the monoidal structure `FourierMukai.Mates.monoidalD` of `D(X)` ([Stacks, Ta
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace FourierMukai.AlgebraicSpace
 

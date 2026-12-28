@@ -96,7 +96,7 @@ def selfFibreSndIso (hét : IsEtale B S hS t.hom) :
     exact isClosed_univ
   let eM : upperTimes m hm ≅ pullQc m := upperTimesIsoPullQc m hm hmo hmcl
   let eId : upperTimes (𝟙 V) hidq ≅ pullQc (𝟙 V) :=
-    upperTimesIsoPullQc (𝟙 V) hidq (WeakApproximability.isOpenImmersion_id V) hcl1
+    upperTimesIsoPullQc (𝟙 V) hidq (isOpenImmersion_of_isIso B S hS (𝟙 V.1)) hcl1
   exact Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (upperTimes cB.p hp')
       (quasicoherentDerivedModulePullbackCompIso (selfFibreDiagonal B S hS t) cB.j ≪≫ eM.symm) ≪≫

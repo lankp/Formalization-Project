@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Affine.Basic
 public import FourierMukai.DirectImageLocalization.Excision
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.ConservativeFunctor
 import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction

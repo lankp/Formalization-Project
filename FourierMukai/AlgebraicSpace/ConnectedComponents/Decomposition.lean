@@ -6,13 +6,13 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Coherent.Permanence
+public import FourierMukai.AlgebraicSpace.OpenSubspace
 public import FourierMukai.AlgebraicSpace.Points.OpenImmersion
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Pi
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Adjunction
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DisjointUnion
-public import FourierMukai.Openness.Locus.OpenSubspace
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClopenPointSetDecomposition
 public import StacksFrontier.AlgebraicGeometry.Spaces.DisjointUnion.Derived
 public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianPointSpaceSober
@@ -20,6 +20,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.NoetherianDerivedE
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PseudoCoherentEtaleLocal
 public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 public import StacksFrontier.Topology.Noetherian.LocallyConnected
+import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # The derived category of a Noetherian algebraic space and its connected components
@@ -196,7 +198,7 @@ theorem dqc_iff_forall_pull (E : D B S hS X) : Dqc X E ↔ ∀ i, Dqc (U i) ((pu
     (e.forall_congr fun {k} ↦ ?_)
   let α := (smallEtaleDerivedModulePullbackIsoEtale B S hS (j (e k))
     (isEtale_of_isOpenImmersion B S hS (hj (e k)))).app E
-  exact ⟨Perfectness.dqc_of_iso α.symm, Perfectness.dqc_of_iso α⟩
+  exact ⟨(Dqc _).prop_of_iso α.symm, (Dqc _).prop_of_iso α⟩
 
 /-- An object of $D(X)$ lies in $D^b_{\mathrm{coh}}(X)$ if and only if its restrictions to the
 members of a finite disjoint open covering lie in $D^b_{\mathrm{coh}}$. -/

@@ -7,8 +7,6 @@ module
 
 public import FourierMukai.AlgebraicSpace.ConnectedComponents.Decomposition
 public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-public import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-public import FourierMukai.BaseChange.Properness.CoherentTestObjects
 public import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LinearForm
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Indecomposable
@@ -25,6 +23,11 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackSupportEqual
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
 public import StacksFrontier.AlgebraicGeometry.Spaces.ProperGeometricallyConnectedGlobalFunctions
 public import StacksFrontier.AlgebraicGeometry.Spaces.SupportClosedFiniteType
+import FourierMukai.AlgebraicSpace.AffineCharts
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
+import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.AlgebraicSpace.Points.Maps
+import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 
 /-!
 # The derived category of a connected Noetherian algebraic space is indecomposable
@@ -207,7 +210,7 @@ theorem exists_hom_singleFunctor_ne_zero (hX : IsNoetherianSpace X) {F : D B S h
   obtain ⟨g, hg⟩ := exists_ne_zero_of_isQuasicoherentOnSite x _
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS x.hom H (hF.1.2 F.sup)) hN
   have := DerivedCategory.isLE_sup h0 hm
-  have := additive_modulePullback x.hom
+  have := modulePullback_additive x.hom
   let g' : H ⟶ (modulePushforward B S hS x.hom).obj (structureModule x.space) :=
     (modulePullbackAdjunction B S hS x.hom).homEquiv _ _ g
   have hg' : g' ≠ 0 := fun h ↦ hg <|
@@ -242,7 +245,7 @@ theorem indecomposable_modulePushforward {Z : AlgebraicSpaces B S hS} (i : Z ⟶
   obtain ⟨z⟩ := hZc.toNonempty
   have := (fullyFaithfulModulePushforward B S hS i hi).full
   have := (fullyFaithfulModulePushforward B S hS i hi).faithful
-  have := additive_modulePullback i
+  have := modulePullback_additive i
   have := (modulePullbackAdjunction B S hS i).right_adjoint_additive
   exact indecomposable_singleFunctor _ h
     (fun h0 ↦ not_isZero_unit_of_nonempty_points B S hS Z ⟨z⟩

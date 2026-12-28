@@ -15,6 +15,7 @@ import FourierMukai.AlgebraicSpace.Affine.SectionsLength
 import FourierMukai.AlgebraicSpace.Affine.Support
 import FourierMukai.AlgebraicSpace.Affine.SupportedComparison
 import FourierMukai.AlgebraicSpace.Affine.ZeroLocus
+import FourierMukai.AlgebraicSpace.AffineCharts
 import FourierMukai.AlgebraicSpace.AffineCounit
 import FourierMukai.AlgebraicSpace.Birational.Basic
 import FourierMukai.AlgebraicSpace.Birational.BlowupNowhereDense
@@ -29,6 +30,7 @@ import FourierMukai.AlgebraicSpace.ClosedImmersionPushforward
 import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 import FourierMukai.AlgebraicSpace.Coherent.AffineSupport
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
 import FourierMukai.AlgebraicSpace.Coherent.ClosedCover
 import FourierMukai.AlgebraicSpace.Coherent.ClosedImmersionPush
 import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
@@ -49,6 +51,7 @@ import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
 import FourierMukai.AlgebraicSpace.Coherent.Permanence
 import FourierMukai.AlgebraicSpace.Coherent.SequentialColimit
 import FourierMukai.AlgebraicSpace.Coherent.SerreClass
+import FourierMukai.AlgebraicSpace.Coherent.SingleModule
 import FourierMukai.AlgebraicSpace.Coherent.Subcomplex
 import FourierMukai.AlgebraicSpace.Coherent.Supported
 import FourierMukai.AlgebraicSpace.Coherent.Supported.Defs
@@ -60,12 +63,14 @@ import FourierMukai.AlgebraicSpace.ConnectedComponents.TransformRestriction
 import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
 import FourierMukai.AlgebraicSpace.Dimension.FibreClosure
 import FourierMukai.AlgebraicSpace.Dimension.Relative
 import FourierMukai.AlgebraicSpace.DirectImageDevissage
 import FourierMukai.AlgebraicSpace.DqcFunctors.Basic
 import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.AlgebraicSpace.DqcFunctors.RightAdjoint.Defs
 import FourierMukai.AlgebraicSpace.EtaleGeneration
 import FourierMukai.AlgebraicSpace.EtaleGerm
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.CanonicalMorphism
@@ -108,15 +113,20 @@ import FourierMukai.AlgebraicSpace.InternalHom.PullbackVanishing
 import FourierMukai.AlgebraicSpace.InternalHom.PushforwardTrace
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
+import FourierMukai.AlgebraicSpace.InternalHom.TensorShift
 import FourierMukai.AlgebraicSpace.Invertible
 import FourierMukai.AlgebraicSpace.JConditions
 import FourierMukai.AlgebraicSpace.Linear
 import FourierMukai.AlgebraicSpace.Localization.Counit
 import FourierMukai.AlgebraicSpace.Localization.Defs
 import FourierMukai.AlgebraicSpace.Localization.EssSurj
+import FourierMukai.AlgebraicSpace.Localization.Flat
 import FourierMukai.AlgebraicSpace.Localization.ModuleCounit
+import FourierMukai.AlgebraicSpace.MorphismProperties
 import FourierMukai.AlgebraicSpace.Noetherian
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
 import FourierMukai.AlgebraicSpace.NonzeroObjects
+import FourierMukai.AlgebraicSpace.OpenSubspace
 import FourierMukai.AlgebraicSpace.OverRat.Basic
 import FourierMukai.AlgebraicSpace.OverRat.Defs
 import FourierMukai.AlgebraicSpace.OverRat.Scheme
@@ -127,6 +137,7 @@ import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
 import FourierMukai.AlgebraicSpace.Points.DualSupport
 import FourierMukai.AlgebraicSpace.Points.InvertibleSupport
 import FourierMukai.AlgebraicSpace.Points.LocalRingSpectrum
+import FourierMukai.AlgebraicSpace.Points.Maps
 import FourierMukai.AlgebraicSpace.Points.PerfectAtPoint
 import FourierMukai.AlgebraicSpace.Points.PerfectTest
 import FourierMukai.AlgebraicSpace.Points.PointwiseSup
@@ -136,6 +147,7 @@ import FourierMukai.AlgebraicSpace.Points.RepresentedStalk
 import FourierMukai.AlgebraicSpace.Points.ResidualSpace
 import FourierMukai.AlgebraicSpace.Points.ResidualSpaceFinite
 import FourierMukai.AlgebraicSpace.Points.SectionsAtPoint
+import FourierMukai.AlgebraicSpace.Points.StrictHenselizationStalk
 import FourierMukai.AlgebraicSpace.Points.Support
 import FourierMukai.AlgebraicSpace.ProperOverField
 import FourierMukai.AlgebraicSpace.PushforwardShift
@@ -150,9 +162,13 @@ import FourierMukai.AlgebraicSpace.RegularLocus
 import FourierMukai.AlgebraicSpace.RegularLocus.Defs
 import FourierMukai.AlgebraicSpace.RegularLocusFlat
 import FourierMukai.AlgebraicSpace.RepresentedInvertible
+import FourierMukai.AlgebraicSpace.ResidueField.ClosedPoint
 import FourierMukai.AlgebraicSpace.ResidueField.Defs
 import FourierMukai.AlgebraicSpace.SchemeModule
 import FourierMukai.AlgebraicSpace.SchemeModule.Defs
+import FourierMukai.AlgebraicSpace.SchemeModule.QuasiCoherentEquivalence
+import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
+import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 import FourierMukai.AlgebraicSpace.StructureSheafEndomorphisms
 import FourierMukai.AlgebraicSpace.Supported.Basic
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
@@ -229,6 +245,7 @@ import FourierMukai.CompleteIntersection.HochschildSheaf
 import FourierMukai.CompleteIntersection.HochschildSheafSections
 import FourierMukai.CompleteIntersection.HomDimensionBound
 import FourierMukai.CompleteIntersection.HomGrowth
+import FourierMukai.CompleteIntersection.Local.Defs
 import FourierMukai.CompleteIntersection.LocalToGlobal
 import FourierMukai.CompleteIntersection.SectionsRestriction
 import FourierMukai.CompleteIntersection.SectionsRestriction.Defs
@@ -622,6 +639,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPushforwardAffine
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomCocycle
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSheafHomOverRing
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport
+import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChange
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChangeSections
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.DerivedHom
@@ -793,6 +811,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Duality.StalkMaps.Pushforward
 import FourierMukai.ForStacks.AlgebraicGeometry.Duality.StalkMaps.Shift
 import FourierMukai.ForStacks.AlgebraicGeometry.Fiber.Proper
 import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
+import FourierMukai.ForStacks.AlgebraicGeometry.GlobalFunctionsOverField.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.GlobalSectionsOverField.HomUnit
 import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.GenusOne
 import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf
@@ -1170,7 +1189,6 @@ import FourierMukai.ForStacks.RingTheory.LocalRing.DeviationQuotient
 import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurface
 import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurfaceResidueField
 import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalGenerators
-import FourierMukai.ForStacks.RingTheory.LocalRing.MinimalResolution
 import FourierMukai.ForStacks.RingTheory.Module.CountablyGenerated
 import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.Annihilator
 import FourierMukai.ForStacks.RingTheory.ProjectiveDimension.AssociatedPrime
@@ -1310,6 +1328,7 @@ import FourierMukai.Perfectness.ClosedPoints
 import FourierMukai.Perfectness.FibreBounds
 import FourierMukai.Perfectness.Fibres
 import FourierMukai.Perfectness.FieldFlatDimension
+import FourierMukai.Perfectness.FlatDimension.Perfect
 import FourierMukai.Perfectness.Locality.Descent
 import FourierMukai.Perfectness.Locality.Etale
 import FourierMukai.Perfectness.Locality.FlatDescent

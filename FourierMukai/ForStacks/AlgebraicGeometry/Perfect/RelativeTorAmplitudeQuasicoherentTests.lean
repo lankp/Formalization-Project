@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.ForStacks.AlgebraicGeometry.Perfect.RelativeTorAmplitudeTests
 public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceBoundedBelow
 public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDualizingPair
 public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffinePullbackComparison
 public import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.QuasiCoherentDerivedPullback
@@ -100,15 +101,6 @@ def derivedPullbackTildeOfKFlatIso {R A : CommRingCat.{u}} (φ : R ⟶ A)
     DerivedCategory.Q.mapIso ((tildePullbackComplexIso R A φ).app P) ≪≫
     ((tilde.functor A).mapDerivedCategoryFactors.app _).symm
 
-/-- The cohomology sheaf in degree `j` of the complex associated with `K ∈ D(R)` is zero if and only
-if `H^j(K)` is. -/
-theorem isZero_homology_mapDerivedCategory_tilde_iff (R : CommRingCat.{u})
-    (K : DerivedCategory (ModuleCat.{u} R)) (j : ℤ) :
-    IsZero ((DerivedCategory.homologyFunctor (Spec R).Modules j).obj
-      ((tilde.functor R).mapDerivedCategory.obj K)) ↔
-      IsZero ((DerivedCategory.homologyFunctor _ j).obj K) :=
-  KoszulLiftReflectionAudit.isZero_homology_mapDerivedCategory_iff (tilde.functor R) K j
-
 /-- For a ring map `φ : R ⟶ A`, `M ∈ D(A)` and an `R`-module `N`, with associated complex `M^~` and
 module `N^~`, the cohomology sheaf `H^j(M^~ ⊗^L L(Spec φ)^*N^~)` is zero if and only if
 `H^j(M ⊗^L_R N)` is. -/
@@ -143,7 +135,7 @@ theorem isZero_homology_tensorPullbackSingle_tilde_iff {R A : CommRingCat.{u}} (
       ((ModuleCat.restrictScalars φ.hom).mapDerivedCategory.mapIso eL)).app _ ≪≫
     ((canonicalDerivedTensorProduct (R : Type u)).tensor.obj _).mapIso eP
   refine (((DerivedCategory.homologyFunctor _ j).mapIso e₁).isZero_iff.trans
-    (isZero_homology_mapDerivedCategory_tilde_iff A _ j)).trans
+    (StandardModel.isZero_homology_mapDerivedCategory_obj_iff A _ j)).trans
       (Iff.trans ?_ ((DerivedCategory.homologyFunctor _ j).mapIso e₂).isZero_iff)
   exact (KoszulLiftReflectionAudit.isZero_homology_mapDerivedCategory_iff
     (ModuleCat.restrictScalars φ.hom) _ j).symm

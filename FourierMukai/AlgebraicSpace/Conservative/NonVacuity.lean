@@ -8,8 +8,6 @@ module
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
 public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Approximable
-public import FourierMukai.AlgebraicSpace.NonVacuity
-public import FourierMukai.Statements.NonVacuity
 
 /-!
 # Isomorphisms of algebraic spaces are quasi-affine

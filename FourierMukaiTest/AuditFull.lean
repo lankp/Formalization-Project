@@ -226,7 +226,6 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms FourierMukai.BaseChange.dbCoh_push_of_isProper
 #print axioms FourierMukai.BaseChange.dbCoh_push_tensorObj_and_tensorPointBounded
 #print axioms FourierMukai.BaseChange.isQuasiPerfect_of_isRelativelyPerfect
-#print axioms FourierMukai.BaseChange.highHomVanishing
 #print axioms FourierMukai.BaseChange.triangEnvelope_le_highHomVanishing
 #print axioms FourierMukai.BaseChange.homShift_eq_zero_of_isGE
 #print axioms FourierMukai.BaseChange.exists_isGE_iff_hom_shift_eq_zero
@@ -789,7 +788,6 @@ open FourierMukai.BaseChange in
 #print axioms FourierMukai.AlgebraicSpace.dqcSupported_iff_exists
 #print axioms FourierMukai.AlgebraicSpace.perf_iff
 #print axioms FourierMukai.AlgebraicSpace.isTriangulated_qcohDerived
-#print axioms FourierMukai.AlgebraicSpace.isTriangulated_support
 #print axioms FourierMukai.AlgebraicSpace.hasCoproducts
 #print axioms FourierMukai.AlgebraicSpace.isZeroDetecting_of_detects
 #print axioms FourierMukai.AlgebraicSpace.exists_perfect_compact_generator
@@ -850,10 +848,8 @@ open FourierMukai.AlgebraicSpace in
 #print axioms FourierMukai.WeakApproximability.push_of_isOpenImmersion_supported
 #print axioms
     FourierMukai.WeakApproximability.preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
-#print axioms FourierMukai.WeakApproximability.isOpenImmersion_id
 #print axioms FourierMukai.WeakApproximability.hasInducedTStructure_inverseImage
 #print axioms FourierMukai.WeakApproximability.forall_homology_truncLE_truncGE
-#print axioms FourierMukai.WeakApproximability.isQuasicoherentOnSite_of_isZero
 #print axioms FourierMukai.WeakApproximability.supportOfSheaf_subset_of_isZero
 #print axioms FourierMukai.WeakApproximability.supportOfSheaf_subset_of_iso
 #print axioms FourierMukai.WeakApproximability.hasInducedTStructure_qcohDerived
@@ -956,8 +952,7 @@ open FourierMukai.AlgebraicSpace in
 #print axioms FourierMukai.RelativelyQuasiPerfect.homEquivShift
 #print axioms FourierMukai.RelativelyQuasiPerfect.dplusQc_sheafHomObj_of_isPseudoCoherent
 #print axioms FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE
-#print axioms FourierMukai.RelativelyQuasiPerfect.structureSheafQc
-#print axioms FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc
+#print axioms FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureQcObj
 #print axioms FourierMukai.IntegralTransform.tensorLeftUnitor
 #print axioms FourierMukai.IntegralTransform.Dqc_structureObj
 #print axioms FourierMukai.IntegralTransform.projNatRight
@@ -1023,7 +1018,6 @@ open FourierMukai.AlgebraicSpace in
 #print axioms FourierMukai.Mates.Delta.commShift_compTwoIso
 #print axioms FourierMukai.Mates.Delta.commShift_compIso
 #print axioms FourierMukai.Mates.Delta.commShift_canonical_iso
-#print axioms FourierMukai.Mates.Delta.commShift_canonical_idIso
 #print axioms FourierMukai.Mates.delta_pullComp
 #print axioms FourierMukai.Mates.delta_pullId
 #print axioms FourierMukai.Mates.delta_pushComp

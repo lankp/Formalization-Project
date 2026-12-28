@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Statements.Notions
+public import FourierMukai.AlgebraicSpace.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
 
 /-!

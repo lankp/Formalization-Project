@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense
 public import FourierMukai.WeakApproximability.LiftableClosure
 public import FourierMukai.WeakApproximability.AisleVanishing
 
@@ -40,7 +41,7 @@ theorem mem_coprod_shiftTail_of_retract {G X Y : C}
     (hcop : ∀ Z : C, HasCoproduct (fun _ : ULift.{w} ℕ ↦ Z))
     (h : Retract X Y) (hY : Coprod.{w} (shiftTail G 0) Y) :
     Coprod.{w} (shiftTail G 0) X := by
-  obtain ⟨X', ⟨e⟩⟩ := retract_exists_biprod_complement h
+  obtain ⟨X', ⟨e⟩⟩ := h.exists_biprod_iso
   let _ := hcop (X ⊞ X')
   have hY' : Coprod.{w} (shiftTail G 0) (X ⊞ X') := .of_isoClosure e hY
   let Z : C := ∐ fun _ : ULift.{w} ℕ ↦ X ⊞ X'

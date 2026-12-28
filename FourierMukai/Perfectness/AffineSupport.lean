@@ -62,7 +62,7 @@ theorem not_isZero_extendScalars_of_homologyAnnihilator_le {R : Type u} [CommRin
   have hmem : (⟨p, inferInstance⟩ : PrimeSpectrum R) ∈ Module.support R
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj N) :=
     Module.mem_support_iff_of_finite.2 hi
-  obtain ⟨y, hy⟩ := (mem_support_iff_exists_forall_notMem _).1 hmem
+  obtain ⟨y, hy⟩ := Module.mem_support_iff'.1 hmem
   obtain ⟨s, hs, hs0⟩ := hz i y
   exact hy s hs hs0
 

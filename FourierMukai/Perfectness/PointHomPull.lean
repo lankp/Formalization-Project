@@ -139,7 +139,7 @@ private theorem nonempty_pull_sheafHomObj_push_iso
   -- flat base change
   have hbc := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _
     (IsPullback.of_hasPullback t s)
-    (isQuasiCompact_of_isAffineHom t ht) (isQuasiSeparated_of_isAffineHom t ht)
+    (isQuasiCompact_of_isAffineHom_hom t ht) (isQuasiSeparated_of_isAffineHom_hom t ht)
     (TorIndependent.symm B S hS (torIndependent_of_isFlat_left s t hflat)) (structureDerived W)
     (dbqc_structureDerived W).2
   let e₁ : (pull s).obj ((push t).obj (structureDerived W)) ≅

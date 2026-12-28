@@ -43,6 +43,7 @@ $D(s)$.
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open scoped TensorProduct
 open CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 open ModuleCat.Algebra Stacks.DerivedHom.BaseChangeIso
 
 universe u
@@ -175,12 +176,13 @@ theorem eq_localizedMorphism {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n�
   have h' := h.symm.trans (comp_diagonalSquareMap_shift k S x)
   rw [← Category.assoc, ← Category.assoc, cancel_mono] at h'
   have key (z : diagonal k S ⟶ (diagonal k S)⟦n⟧) :
-      (restrictAdjunction (tensorSquareMap k R S)).homEquiv _ _ (diagonalExtendHom k R S ≫ z) =
+      (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).homEquiv _ _
+        (diagonalExtendHom k R S ≫ z) =
         diagonalSquareMap k R S ≫ (tensorRestrict k R S).mapDerivedCategory.map z := by
     rw [Adjunction.homEquiv_naturality_right]
     exact congrArg (· ≫ _) ((Equiv.eq_symm_apply _).1 (Adjunction.homEquiv_counit ..).symm)
   rw [← cancel_epi (diagonalExtendHom k R S)]
-  exact ((restrictAdjunction (tensorSquareMap k R S)).homEquiv _ _).injective
+  exact ((totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).homEquiv _ _).injective
     ((key y).trans (h'.trans (key _).symm))
 
 end Classes

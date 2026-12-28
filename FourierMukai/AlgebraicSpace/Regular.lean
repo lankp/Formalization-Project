@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.Points.StalkSpecialization
-public import FourierMukai.Statements.Notions
 public import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Sober
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Specializations
@@ -16,6 +16,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.GenericPointsFiniteCompone
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactPointSpace
 public import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
+import FourierMukai.Tags.Attribute
 
 /-!
 # The regular locus of an algebraic space

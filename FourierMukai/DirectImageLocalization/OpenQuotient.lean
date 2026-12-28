@@ -177,7 +177,7 @@ theorem exists_dbCohSupported_nonempty_pull_iso (hW : IsNoetherianSpace W) (j : 
     have hlm : l ≫ m = k := Openness.openPointsSubspaceLift_ι _ _ k hkV
     have hz : IsZero ((pull l).obj ((push i).obj E)) := by
       refine Openness.isZero_of_supp_eq_empty (Set.subset_empty_iff.1 fun x hx ↦ ?_)
-      have h₁ : ptsMap m (ptsMap l x) ∈ Z := hP.2 (Perfectness.supp_pull_subset l _ hx)
+      have h₁ : ptsMap m (ptsMap l x) ∈ Z := hP.2 (supp_pull_subset l subset_rfl hx)
       rw [← BaseChange.ptsMap_comp_apply, hlm] at h₁
       exact hk.subset ⟨x, rfl⟩ h₁
     exact hlm ▸ (hz.of_iso ((pull l).mapIso e)).of_iso ((BaseChange.pullComp B S hS l m).app G)

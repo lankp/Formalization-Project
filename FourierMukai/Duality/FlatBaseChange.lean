@@ -5,19 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 public import FourierMukai.Duality.BaseChange
 public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.Independence
-public import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
-public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChangeAffineIso
-public import StacksFrontier.AlgebraicGeometry.Spaces.SectionSpaceFinitePart
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineTfae
-public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
-public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
-public import
-    StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChangeAffineIso
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineTfae
+public import StacksFrontier.AlgebraicGeometry.Spaces.SectionSpaceFinitePart
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 
 /-!
 # The base change map of `g^×` along a flat morphism, tested on a perfect generator

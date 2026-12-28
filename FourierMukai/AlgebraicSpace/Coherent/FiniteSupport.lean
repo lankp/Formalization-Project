@@ -11,6 +11,7 @@ public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteThickening
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardReflectsIsomorphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
 
 /-!
 # Direct images of complexes with support finite over the base

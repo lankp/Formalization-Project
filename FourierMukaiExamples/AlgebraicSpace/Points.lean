@@ -7,6 +7,7 @@ import FourierMukai.AlgebraicSpace.NonVacuity
 import FourierMukai.AlgebraicSpace.Points.QuasiAffine
 import FourierMukai.AlgebraicSpace.Points.Support
 import FourierMukai.Statements.NonVacuity
+import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
 import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
 
 /-!
@@ -39,7 +40,7 @@ An affine algebraic space is quasi-separated by AxiomMath's
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 open ZeroObject
 
 namespace FourierMukai.Examples

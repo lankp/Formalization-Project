@@ -13,6 +13,7 @@ import FourierMukai.CategoricalPreliminaries.CompactObjects
 import FourierMukai.CategoricalPreliminaries.CompactnessRefutation
 import FourierMukai.CategoricalPreliminaries.Coproduct
 import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.CategoricalPreliminaries.EquivalenceOn
 import FourierMukai.CategoricalPreliminaries.EssentiallyDense
 import FourierMukai.CategoricalPreliminaries.Mates.AdjPseudofunctor
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointEquivalenceBicategory
@@ -30,6 +31,7 @@ import FourierMukai.CategoricalPreliminaries.Mates.NonInvertibleMate
 import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
 import FourierMukai.CategoricalPreliminaries.Mates.Restrict
 import FourierMukai.CategoricalPreliminaries.Mates.RestrictTheta
+import FourierMukai.CategoricalPreliminaries.Mates.TensorPullPush
 import FourierMukai.CategoricalPreliminaries.Mates.TwistedSum
 import FourierMukai.CategoricalPreliminaries.Mates.Section
 import FourierMukai.CategoricalPreliminaries.Mates.SectionBaseChange
@@ -113,7 +115,6 @@ import FourierMukai.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 import FourierMukai.ForMathlib.Algebra.Module.SpanRank
 import FourierMukai.ForMathlib.Algebra.Homology.ModuleCatSurjectiveQuasiIso
 import FourierMukai.ForMathlib.Algebra.Homology.SerreClass
-import FourierMukai.ForMathlib.Algebra.Homology.ProjectiveResolutionOfQuasiIso
 import FourierMukai.ForMathlib.Algebra.Homology.ShamashComplex
 import FourierMukai.ForMathlib.Algebra.Homology.ShamashHom
 import FourierMukai.ForMathlib.Algebra.Homology.ShamashReduction

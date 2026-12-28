@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Functors
+public import FourierMukai.AlgebraicSpace.NoetherianPermanence
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 public import FourierMukai.BaseChange.Properness.Converse
@@ -200,21 +201,6 @@ theorem exists_representative_over {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, ← hb]
     exact congr($(f.hom.naturality b.op) y₀.value)
   exact ObjectProperty.hom_ext _ (h₂.trans h₁.symm)
-
-/-- The spectrum of a field is a Noetherian algebraic space (affine, hence quasi-compact and
-quasi-separated, `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`; locally
-Noetherian). -/
-theorem isNoetherianSpace_space
-    {X : AlgebraicSpaces B S hS} (x : Representative X) :
-    IsNoetherianSpace x.space :=
-  ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _
-      (isAffine_toScheme_obj_siteObject B S hS x),
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS)
-      B.contains_terminal _
-      (isAffine_toScheme_obj_siteObject B S hS x),
-    hasEtaleLocalProperty_of_representable B S hS _
-      (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) _ (Iso.refl _)
-      (inferInstanceAs (IsLocallyNoetherian (Spec (.of x.carrier))))⟩
 
 /-! #### The criterion for one proper flat morphism -/
 

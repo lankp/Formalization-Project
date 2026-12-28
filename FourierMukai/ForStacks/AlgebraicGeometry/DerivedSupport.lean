@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.CompleteIntersection.Defs
+public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedSupport.Defs
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import StacksFrontier.AlgebraicGeometry.DevissageNoetherian.EmptySupportVanishing

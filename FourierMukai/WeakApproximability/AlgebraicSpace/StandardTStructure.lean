@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 public import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
+public import StacksFrontier.AlgebraicGeometry.Spaces.SymmetricAlgebraSheafQuasicoherence
 
 /-!
 # The standard `t`-structure on `D_{qc,S}(X)` (LP26, remark before Definition 5.3)
@@ -132,14 +133,6 @@ end Truncation
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- A zero `𝒪_X`-module is quasi-coherent (from the zero object of the triangulated subcategory
-`D_qc(X)`). -/
-theorem isQuasicoherentOnSite_of_isZero
-    {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) : M.IsQuasicoherentOnSite := by
-  obtain ⟨Z, hZ, hZq⟩ := ObjectProperty.ContainsZero.exists_zero (P := QcohDerived B S hS X)
-  exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-    (((DerivedCategory.homologyFunctor _ 0).map_isZero hZ).iso hM) (hZq 0)
-
 /-- A zero `𝒪_X`-module is supported on every `T` (from the zero object of the triangulated
 subcategory `D_T(𝒪_X)`). -/
 theorem supportOfSheaf_subset_of_isZero (T : Set (points B S hS X.1))
@@ -167,7 +160,7 @@ instance hasInducedTStructure_qcohDerived :
       (DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)) :=
   .mk' fun K hK n ↦
     forall_homology_truncLE_truncGE _ (fun e h ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso e h)
-      (fun _ h ↦ isQuasicoherentOnSite_of_isZero X h) K hK n
+      (fun _ h ↦ isQuasicoherentOnSite_of_isZero B S hS X.1 X.2 h) K hK n
 
 /-- **The standard `t`-structure on `D_qc(X)`**, induced by the canonical `t`-structure of
 `D(𝒪_X)`. -/

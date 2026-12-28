@@ -5,15 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Supported.Basic
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulePullbackFaithfullyFlat
 public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-public import FourierMukai.Statements.Notions
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatExact
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeNormalization
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothFlat
-public import FourierMukai.AlgebraicSpace.Supported.Basic
 
 /-!
 # Faithfully flat pullback is conservative on `D_qc`
@@ -87,7 +86,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Algebra
 
 namespace FourierMukai.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -104,16 +102,6 @@ section FlatHomology
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- `f^*` on modules is additive (a left adjoint), for every morphism `f`. -/
-instance additive_modulePullback (f : X ⟶ Y) : (modulePullback B S hS f).Additive :=
-  haveI : (modulePullback B S hS f).IsLeftAdjoint :=
-    (modulePullbackAdjunction B S hS f).isLeftAdjoint
-  haveI : (modulePullback B S hS f).PreservesZeroMorphisms :=
-    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
-  haveI : PreservesBinaryBiproducts (modulePullback B S hS f) :=
-    preservesBinaryBiproducts_of_preservesBinaryCoproducts _
-  Functor.additive_of_preservesBinaryBiproducts _
-
 /-- For a flat morphism `f`, the functor `Lf^*` is the one that the exact functor `f^*` induces on
 the derived categories (AxiomMath's argument for `smallEtaleDerivedModulePullbackIsoEtale`, at a
 flat morphism).  The exactness of `f^*` is
@@ -125,7 +113,7 @@ def pullIsoMapDerivedCategory (f : X ⟶ Y) [PreservesFiniteLimits (modulePullba
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f).toModulesHom
   let G : type_of% F := modulePullback B S hS f
-  haveI : G.Additive := additive_modulePullback f
+  haveI : G.Additive := modulePullback_additive f
   haveI : PreservesFiniteLimits G := ‹PreservesFiniteLimits (modulePullback B S hS f)›
   haveI : PreservesFiniteColimits G := ‹PreservesFiniteColimits (modulePullback B S hS f)›
   Stacks.Homology.leftDerivedIsoMapDerivedCategoryOfIso F G

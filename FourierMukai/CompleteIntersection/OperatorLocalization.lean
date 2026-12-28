@@ -37,6 +37,7 @@ isomorphism for `P = R` and `P = R[n]` ([Lan26l, proof of Lemma 5.2]).
 
 open CategoryTheory CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
 
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 open scoped TensorProduct
 
 universe u
@@ -86,10 +87,11 @@ lemma comp_diagonalSquareMap_shift (x : diagonal k R ⟶ (diagonal k R)⟦n⟧) 
       diagonalSquareMap k R S ≫
         (tensorRestrict k R S).mapDerivedCategory.map (localizedMorphism k S x) ≫
           ((tensorRestrict k R S).mapDerivedCategory.commShiftIso n).hom.app _ := by
-  have h₁ := NatTrans.shift_app_comm (restrictAdjunction (tensorSquareMap k R S)).counit n
+  have h₁ := NatTrans.shift_app_comm
+    (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).counit n
     (diagonal k S)
   rw [Functor.commShiftIso_comp_hom_app, Category.assoc] at h₁
-  refine comp_shift_diagram (restrictAdjunction (tensorSquareMap k R S)) x _ _
+  refine comp_shift_diagram (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)) x _ _
     (((tensorRestrict k R S).mapDerivedCategory.commShiftIso n).app _)
     (fun X ↦ ((bimoduleExtend k R S).commShiftIso n).hom.app X)
     (((bimoduleExtend k R S).commShiftIso n).hom.naturality (diagonalSquareMap k R S))

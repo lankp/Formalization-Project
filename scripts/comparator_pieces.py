@@ -10,7 +10,7 @@
     comparator_pieces.py report  CONFIG DIR [CONFIG...]  whether every constant has been checked
     comparator_pieces.py joint   JOINT CONFIG...         one configuration JOINT for all statements of several
     comparator_pieces.py paper   JOINT DIR CONFIG D      the same for the modules of CONFIG alone
-    comparator_pieces.py since   CONFIG DIR OLD OLDDIR [CONFIG...]
+    comparator_pieces.py since   CONFIG DIR OLD OLDDIR [CONFIG...] [--renamed TABLE]
                                                          what a complete record of an earlier text has checked is skipped
     comparator_pieces.py content CONFIG DIR              the hash of what the solution export says, for `gather`
     comparator_pieces.py gather  CONFIG DIR OTHER...     the records of other machines put into DIR; what is missing
@@ -48,6 +48,10 @@ name.  `run` passes over a piece as long as no other accepted piece has the clos
 where it stands with its body, and `report` counts the piece only then; the closed names are in the piece's line of the
 record.  A piece that needs a body it has not is rejected, which says nothing against the proof: take the name out of
 closed.txt.
+
+scripts/comparator-closed.tsv lists the theorems known to need this, each with the definitions to close.  `plan` makes
+each of them that is to be checked a piece of its own, beyond the N, and writes DIR/closed.txt anew with their lines.  A
+definition that the export has not, or that the theorem does not use there, is left out.
 
 `compare` runs `lake comparator` on the two exports and stops it at the line "Running Lean default kernel on
 solution", which it prints after it has compared the statements, with all they rest on, and the axioms.  Once it
@@ -97,6 +101,32 @@ verifies that each constant is skipped or among the own constants of an accepted
 itself rest on an earlier record in this way.  Each interval of skipped.txt ends with a number: 0 if the constants were
 checked in the record OLD, 1 if OLD has skipped them and they were checked in the one before it, and so on.  `since`
 prints these records with their numbers of constants, and the verdict names them.
+
+With `--renamed TABLE` the old export is read with other names, for a text whose declarations or modules were renamed.  A
+line of TABLE has its fields separated by tabs, `#` begins a comment:
+
+    OLD NEW                 the name OLD, and each name below it: OLD.x becomes NEW.x; the longest OLD counts
+    module OLD NEW          the module's name in the names that carry one: `_private.OLD.0.x`, `x._@.OLD.1.y`; what follows
+                            `_private.OLD.0` is renamed by the other lines
+    suffix _OLD _NEW...     the end of a component, which Lean gives to an instance without a name from the first name of
+                            its module; of the _NEW the one that gives a name of the new export.  With an empty first field: an ending that `inst…`
+                            has not had, for Lean adds it only if the instance names nothing from its own first name
+
+Why this is sound.  Let r be the map of names.  `since` verifies on all constants of the old export that r is injective, which
+excludes that a new name is that of one that stays; that it moves no universe parameter; that it neither moves nor hits a constant
+that the kernel knows by name or a permitted axiom; and that the recursor I.rec, whose name the kernel makes from that
+of I, becomes r(I).rec.  The kernel uses names for nothing else than to find a constant and to tell two apart.  So
+the old export with r applied to it is type-correct as the old one is, constant by constant, and it takes the place of
+the old export above: a constant is skipped if its name, universe parameters, type, value and all it uses are those of
+an old one after r.  Nothing is trusted of TABLE: a wrong line leads to a refusal or to more constants to check.
+
+What it does not cover; such a constant is checked again, with what uses it.  A private name whose module TABLE does not
+have.  A name that Lean numbers or makes in another way after the move (`_proof_3`, `match_1`, an instance without a
+name).  Another order of constructors, of the types of a mutual definition or of universe parameters, or other names of these:
+they are compared as they stand.  Another reducibility hint: it changes no verdict, but is part of the entry.
+A name inside a string or a quoted syntax, as in the default value of an argument.  Not compared, as before: the
+names of bound variables, with those that Lean makes for instance arguments from the module's name, and the kind of
+their brackets.  DIR/renaming.tsv is a copy of TABLE, and the record has its hash.
 
 `recorded` is for `scripts/verify_all.sh --full --pieces`.  The record of comparator/Full/KEY.json is the folder
 ROOT/KEY; or ROOT/joint is the record of the joint configuration ROOT/joint.json, with the line that `paper` wrote for
@@ -158,6 +188,9 @@ PRIMITIVE = """Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq N
 Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam
 semiOutParam outParam""".split()
 QUOT = ["Quot", "Quot.mk", "Quot.lift", "Quot.ind"]
+# What the kernel knows by its name.
+KNOWN = PRIMITIVE + QUOT + """Eq Eq.refl Bool Bool.true Bool.false Nat.zero Nat.succ List.nil List.cons Lean.reduceBool
+Lean.reduceNat""".split()
 
 
 def config(path):
@@ -586,11 +619,99 @@ NUMBERS = {"idx", "i", "numParams", "numIndices", "numMotives", "numMinors", "nu
            "bvar", "regular"}
 
 
-def entries(path, expected):
+def written(parts):
+    """A name as it is written, from its components."""
+    return ".".join(map(str, parts))
+
+
+class Renaming:
+    """The map of names that a table gives, for the names of an old export; `new` has the names of the new one, as tuples
+    of components (numbers are `int`)."""
+
+    def __init__(self, path, new):
+        self.path, self.names, self.modules, self.suffixes, self.new = path, {}, {}, [], new
+        self.image = {}       # the names met -> their images
+        self.constants = set()
+        self.fixed = set()    # what has to stay: the universe parameters
+        self.recursors = set()
+        split = lambda x: tuple(int(y) if y.isdigit() else y.strip("«»") for y in re.findall(r"«[^»]*»|[^.]+", x))
+        for line in lines(path):
+            row = line.split("\t")
+            if row[0] == "suffix" and len(row) > 2:
+                self.suffixes.append((row[1], row[2:]))
+                continue
+            table = self.modules if row[0] == "module" and len(row) == 3 else self.names
+            if len(row) != (3 if table is self.modules else 2) or not all(map(split, row[-2:])):
+                sys.exit(f"{path}: not a line of a table: {line}")
+            if table.setdefault(split(row[-2]), split(row[-1])) != split(row[-1]):
+                sys.exit(f"{path}: two new names for {row[-2]}")
+
+    def below(self, parts):
+        """The image by the lines OLD NEW and `suffix`."""
+        for n in range(len(parts), 0, -1):
+            if parts[:n] in self.names:
+                parts = self.names[parts[:n]] + parts[n:]
+                break
+        for i, x in enumerate(parts):
+            for old, others in self.suffixes:
+                if isinstance(x, str) and x.endswith(old) and (old or x.startswith("inst") and parts[:i + 1] not in self.new):
+                    good = [y for y in (parts[:i] + (x[:len(x) - len(old)] + o,) for o in others) if y in self.new]
+                    if len(good) == 1:
+                        parts = good[0] + parts[i + 1:]
+        return parts
+
+    def __call__(self, parts):
+        if parts in self.image:
+            return self.image[parts]
+        head, rest = (), parts
+        if parts[:1] == ("_private",):
+            end = next((i for i, x in enumerate(parts) if isinstance(x, int)), None)
+            if end is None:
+                rest = ()
+                head = parts
+            else:
+                head, rest = parts[:1] + self.modules.get(parts[1:end], parts[1:end]) + parts[end:end + 1], parts[end + 1:]
+        tail = ()
+        if "_@" in rest:
+            i = rest.index("_@")
+            end = next((j for j in range(i + 1, len(rest)) if isinstance(rest[j], int)), len(rest))
+            rest, tail = rest[:i], ("_@",) + self.modules.get(rest[i + 1:end], rest[i + 1:end]) + rest[end:]
+        self.image[parts] = found = head + self.below(rest) + tail
+        return found
+
+    def verify(self, known):
+        """Ends the program unless the map is injective on the constants and leaves alone what it has to; `known`: the
+        constants that the kernel knows by name, and the permitted axioms.  How many constants it moves."""
+        known = {tuple(n.split(".")) for n in known}
+        moved = {a: self(a) for a in self.constants if self(a) != a}
+        say = lambda why, a: sys.exit(f"{self.path}: {why}: {written(a)} becomes {written(self(a))}")
+        for a in sorted(known, key=written):
+            if self(a) != a:
+                say("the kernel knows this constant by its name, or it is a permitted axiom", a)
+        for a, b in moved.items():
+            if b in known:
+                say("the kernel knows the new name, or it is a permitted axiom", a)
+        for a in self.fixed:
+            if self(a) != a:
+                say("a universe parameter", a)
+        for a in self.recursors:
+            if self(a) != self(a[:-1]) + a[-1:]:
+                say("a recursor does not keep its place below its type", a)
+        first = {}
+        for a in self.constants:
+            if first.setdefault(self(a), a) != a:
+                sys.exit(f"{self.path} is not injective: {' and '.join(sorted(map(written, (first[self(a)], a))))} become "
+                         + written(self(a)))
+        return len(moved)
+
+
+def entries(path, expected, renaming=None, seen=None):
     """The constants of an export, as name -> hashes of the entry without its numbering: of the whole, and for a
-    theorem also of its universe parameters and type (else None)."""
+    theorem also of its universe parameters and type (else None).  With a `renaming`: after it.  The set `seen` gets all
+    names, as tuples of components."""
     h16 = lambda b: hashlib.blake2b(b, digest_size=16).digest()
     names, levels, exprs, text, found = {0: h16(b"anonymous")}, {0: h16(b"zero")}, bytearray(), {0: ""}, {}
+    parts, hashed = {0: ()}, {(): names[0]}     # for a renaming: the old names, and the hashes of the new ones
     whole = hashlib.sha256()
 
     def plain(x, k):
@@ -607,6 +728,14 @@ def entries(path, expected):
         if k in EXPRESSIONS and 16 * x < len(exprs):
             return exprs[16 * x:16 * x + 16].hex()
         sys.exit(f"{path}: unknown number {k}")
+
+    def of_name(x):
+        """The hash that a name with the components x has as a line of an export."""
+        if x not in hashed:
+            pre, last = of_name(x[:-1]).hex(), x[-1]
+            d = {"num": {"i": last, "pre": pre}} if isinstance(last, int) else {"str": {"pre": pre, "str": last}}
+            hashed[x] = h16(json.dumps(d, sort_keys=True).encode())
+        return hashed[x]
 
     with opened(path) as f:
         for line in f:
@@ -628,9 +757,22 @@ def entries(path, expected):
             number = next(((d.pop(k), k) for k in ("in", "il", "ie") if k in d), None)
             if "letE" in d:
                 del d["letE"]["name"]
+            if number and number[1] == "in" and (renaming or seen is not None):
+                x = d.get("str") or d["num"]
+                n = parts[number[0]] = parts[x["pre"]] + (x["str"] if "str" in x else x["i"],)
+                if seen is not None:
+                    seen.add(n)
+                if renaming:
+                    names[number[0]], text[number[0]] = of_name(renaming(n)), written(renaming(n))
+                    continue
             value = h16(json.dumps(plain(d, ""), sort_keys=True).encode())
             if number is None:
                 (kind, c), = d.items()
+                if renaming:
+                    renaming.constants.update(parts[x["name"]] for x in (c["types"] + c["ctors"] + c["recs"] if "types" in c
+                                                                         else [c]))
+                    renaming.fixed.update(parts[u] for x in c.get("types", [c]) + c.get("recs", []) for u in x["levelParams"])
+                    renaming.recursors.update(parts[x["name"]] for x in c.get("recs", []))
                 typed = kind == "thm" and h16(json.dumps(
                     plain({"levelParams": c["levelParams"], "type": c["type"]}, "")).encode()) or None
                 for n in ([p["name"] for p in c["types"] + c["ctors"] + c["recs"]] if "types" in c else [c["name"]]):
@@ -749,7 +891,7 @@ def intervals(numbers):
     return found
 
 
-def since(conf, d, old, olddir, confs):
+def since(conf, d, old, olddir, confs, table=None):
     k, before = key(conf, d), key(old, olddir)
     if before[4] != k[4]:
         sys.exit(f"the record of {old} is of another checker")
@@ -757,20 +899,34 @@ def since(conf, d, old, olddir, confs):
         sys.exit(f"`compare` has not accepted {conf}")
     if report(old, olddir, confs):
         sys.exit(f"the record of {old} is not complete")
-    mine, theirs = entries(f"{d}/solution.ndjson", k[3]), entries(f"{olddir}/solution.ndjson", before[3])
+    seen = set() if table else None
+    mine = entries(f"{d}/solution.ndjson", k[3], seen=seen)
+    renaming, note = table and Renaming(table, seen), ""
+    theirs = entries(f"{olddir}/solution.ndjson", before[3], renaming)
+    if table:
+        moved = renaming.verify(KNOWN + config(conf)["permitted_axioms"] + config(old)["permitted_axioms"])
+        if os.path.abspath(table) != os.path.abspath(f"{d}/renaming.tsv"):
+            shutil.copyfile(table, f"{d}/renaming.tsv")
+        note = f", names changed by renaming.tsv {sha(table)[:16]}"
+        print(f"{moved} of {len(renaming.constants)} constants of the old export are moved, injectively")
     other = {n for n, h in mine.items() if n not in theirs or theirs[n] != h}
-    missing = len(other - theirs.keys())
+    absent = other - theirs.keys()
+    missing = len(absent)
+    for n in sorted(other)[:50]:
+        print(f"  {'not there' if n in absent else 'another entry'}: {n}")
     del mine, theirs
     ex = load(d, k)
     allowed = set(config(conf)["permitted_axioms"])
     if axioms := [ex.names[n] for kind, own, *_ in ex.decls if kind == "axiom" for n in own if ex.names[n] not in allowed]:
         sys.exit("axioms that are not permitted: " + " ".join(axioms[:5]))
     rest = ex.affected({ex.position(n) for n in other}, proofs=True) if other else set()
-    if basic := [n for n in PRIMITIVE + QUOT + ["Eq", "Bool"] if n in other or ex.position(n) in rest]:
+    if basic := [n for n in KNOWN if n in other or ex.position(n) in rest]:
         sys.exit("differ, and the kernel uses them without naming them: " + " ".join(sorted(basic)))
-    chain = [f"{os.path.basename(old)} (solution export {before[3]}, commit {before[0]})"] + [
+    chain = [f"{os.path.basename(old)} (solution export {before[3]}, commit {before[0]}{note})"] + [
         what for what, _ in earlier(olddir, before)]
     older = origins(olddir, before, load(olddir, before)) if len(chain) > 1 else {}
+    if table:
+        older = {written(b): older[written(a)] for a, b in renaming.image.items() if written(a) in older}
     count, skip = len(ex.decls), [(p, older.get(ex.names[ex.decls[p][1][0]], -1) + 1) for p in range(len(ex.decls))
                                   if p not in rest]
     with open(f"{d}/skipped.txt", "w", encoding="utf-8") as h:
@@ -872,18 +1028,57 @@ def run_piece(conf, d, k, lo, hi):
     return outcome == "accepted"
 
 
+def known_closed(ex, conf, skip, path=None):
+    """For each theorem of the list `path` (scripts/comparator-closed.tsv) that is in the export and not in `skip`: its
+    position and those of the listed definitions that can be closed for it and that it uses."""
+    path, found = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "comparator-closed.tsv"), {}
+    for theorem, names in (l.split("\t") for l in lines(path)):
+        p = ex.position(theorem)
+        if p is None or p in skip:
+            continue
+        at = {n: q for n in names.split() if (q := ex.position(n)) is not None and q < p and ex.decls[q][0] == "def"
+              and q not in base(ex, conf)}
+        seen = ex.reach({p}, base(ex, conf), set(at.values()))[1]
+        if used := [n for n, q in at.items() if q in seen]:
+            found[p] = used
+    return found
+
+
+def set_apart(parts, single, skip):
+    """The intervals `parts` with each position of `single` in an interval of its own.  Neighbours that are all in `skip`
+    stay with it if they come after it, and go to the interval before it, if there is one, if they come before it."""
+    found = []
+    for lo, hi in parts:
+        for p in sorted(p for p in single if lo <= p < hi):
+            if found and all(q in skip for q in range(lo, p)):
+                found[-1] = (found[-1][0], p)
+            elif lo < p:
+                found.append((lo, p))
+            lo = p
+            end = next((q for q in range(p + 1, hi) if q not in skip), hi)
+            found.append((p, end))
+            lo = end
+        if lo < hi:
+            found.append((lo, hi))
+    return found
+
+
 def plan(conf, d, n, cost):
     k = key(conf, d)
     ex = load(d, k)
     skip = skipped(d, k)[1]
     w = [0 if p in skip else x for p, x in enumerate(weights(ex, cost))]
     n = min(n, len(w) - len(skip))      # of no weight: the constants that are not checked here
-    parts = cut(w, n) if n else [(0, len(w))]
+    known = known_closed(ex, conf, skip)
+    parts = set_apart(cut(w, n) if n else [(0, len(w))], known, skip)
+    with open(f"{d}/closed.txt", "w", encoding="utf-8") as h:
+        h.writelines(f"{lo} {hi} {name}\n" for lo, hi in parts for name in known.get(lo, []))
     with open(f"{d}/pieces.txt", "w", encoding="utf-8") as h:
         h.write(f"# {conf}, solution export {k[3]}: {len(ex.decls)} constants\n")
         h.writelines(f"{lo} {hi}\n" for lo, hi in parts)
     for lo, hi in parts:
-        print(lo, hi, f"{100 * sum(w[lo:hi]) / max(1, sum(w)):.1f} %", ex.names[ex.decls[hi - 1][1][0]], flush=True)
+        print(lo, hi, f"{100 * sum(w[lo:hi]) / max(1, sum(w)):.1f} %", ex.names[ex.decls[hi - 1][1][0]],
+              *(["closed:", *known[lo]] if lo in known else []), flush=True)
 
 
 def run(conf, d, chosen):
@@ -1440,6 +1635,17 @@ def self_test_closed():
                 bad = report(conf, d, [])
             return bad, out.getvalue()
 
+        # the list of known theorems: an unknown one, one that is skipped, names that cannot be closed or are not used
+        ex = begin([])
+        with open(f"{t}/list", "w", encoding="utf-8") as h:
+            h.write("# a line\nC.no\tC.two\nC.same\tC.two C.lem Nat.add C.no\nC.all\tC.two\nC.two\tC.two\n")
+        same, last = ex.position("C.same"), ex.position("C.all")
+        assert known_closed(ex, conf, frozenset(), f"{t}/list") == {same: ["C.two"], last: ["C.two"]}
+        assert known_closed(ex, conf, {last}, f"{t}/list") == {same: ["C.two"]}
+        assert set_apart([(0, 5), (5, 9)], {2, 3, 8}, set()) == [(0, 2), (2, 3), (3, 4), (4, 5), (5, 8), (8, 9)]
+        assert set_apart([(0, 5), (5, 9)], {6}, {5, 7, 8}) == [(0, 6), (6, 9)]
+        assert set_apart([(0, 5)], {2}, {0, 1, 3}) == [(0, 2), (2, 4), (4, 5)]
+        assert set_apart([(0, 5)], {}, {0}) == [(0, 5)]
         # accepted without the body, but only after the definition is accepted; the report names it
         ex = begin([("C.same", "C.two")])
         assert refused(ex, "C.same")
@@ -1534,19 +1740,19 @@ def self_test_since():
                 json.dump(hashes, h)
             record(f"{t}/{name}", key(f"{t}/{name}.json", f"{t}/{name}") + ["compare", "accepted"])
 
-        def folder(name, lean, edit=None):
+        def folder(name, lean, edit=None, goal="S.s"):
             """The exports of `lean`; `edit` changes the entry of the constant that it names."""
             os.makedirs(f"{t}/{name}")
             with open(f"{t}/{name}.lean", "w", encoding="utf-8") as h:
                 h.write(lean)
             subprocess.run([f"{prefix}/bin/lean", "-o", f"{name}.olean", f"{name}.lean"], check=True, cwd=t, env=env)
             with open(f"{t}/{name}.json", "w", encoding="utf-8") as h:
-                json.dump({"challenge_module": name, "solution_module": name, "theorem_names": ["S.s"],
+                json.dump({"challenge_module": name, "solution_module": name, "theorem_names": [goal],
                            "permitted_axioms": ["propext"]}, h)
             path = f"{t}/{name}/solution.ndjson"
             for m in ("challenge", "solution"):
                 with open(f"{t}/{name}/{m}.ndjson", "wb") as o:
-                    subprocess.run([f"{prefix}/bin/leanexport", name, "--", "S.s", "propext"], stdout=o, check=True, env=env)
+                    subprocess.run([f"{prefix}/bin/leanexport", name, "--", goal, "propext"], stdout=o, check=True, env=env)
             if edit:
                 ex, (target, change) = Export(path), edit
                 with open(path, encoding="utf-8") as h:
@@ -1568,9 +1774,13 @@ def self_test_since():
                 bad = f(*a)
             return bad, out.getvalue()
 
-        def refused(name, old="old"):
+        def refused(name, old="old", table=None):
+            if table:
+                with open(f"{t}/table.tsv", "w", encoding="utf-8") as h:
+                    h.write(table)
             try:
-                said(since, f"{t}/{name}.json", f"{t}/{name}", f"{t}/{old}.json", f"{t}/{old}", [])
+                said(since, f"{t}/{name}.json", f"{t}/{name}", f"{t}/{old}.json", f"{t}/{old}", [],
+                     *[f"{t}/table.tsv"] * bool(table))
             except SystemExit as e:
                 return str(e.code)
             return ""
@@ -1688,8 +1898,83 @@ def self_test_since():
             with open(f"{d}/verdicts.tsv", "w", encoding="utf-8") as h:
                 h.writelines(less)
             assert verdict()[0]
+        renamed(folder, refused, finish, t)
     print("self-test of `since` passed")
     return 0
+
+
+def renamed(folder, refused, finish, t):
+    """The part of `self_test_since` on `--renamed`: the same text in another module and namespace leaves nothing to check;
+    each line that the table lacks, and each change of the text, is found; what the head says is refused is refused."""
+    def text(n):
+        return (f"def {n}.c : Nat := 2\ninductive {n}.I : Nat → Prop | mk : {n}.I 1\ntheorem {n}.w : {n}.I 1 := {n}.I.mk\n"
+                f"private theorem {n}.p : {n}.c = 2 := rfl\ninstance : Inhabited (Fin 3) := ⟨2⟩\n"
+                f"theorem {n}.q : (default : Fin 3) = 2 := rfl\ntheorem {n}.id.{{v}} (a : Sort v) (x : a) : x = x := rfl\n"
+                f"theorem {n}.s : {n}.c = 2 ∧ {n}.I 1 ∧ (default : Fin 3) = 2 := {n}.id _ {n}.c ▸ ⟨{n}.p, {n}.w, {n}.q⟩\n")
+
+    def left(name):
+        """The constants to check, without the part of the name that the module and the namespace give."""
+        conf, d = f"{t}/{name}.json", f"{t}/{name}"
+        ex, skip = Export(f"{d}/solution.ndjson"), skipped(d, key(conf, d))[1]
+        return {re.sub(r"^_private.*\.0\.|\bT\.U\.|_after\b.*", "", ex.names[own[0]])
+                for p, (_, own, *_) in enumerate(ex.decls) if p not in skip}
+
+    space, module, suffix = "S\tT.U\n", "module\tbefore\tafter\n", "suffix\t_before\t_other\t_after\n"
+    table, instance = "# a comment\n" + space + module + suffix, "instInhabitedFinOfNatNat"
+    folder("before", text("S"))
+    assert finish("before")[:2] == (0, 0)
+    folder("after", text("T.U"), goal="T.U.s")
+    assert left_after(refused, left, "after", table) == set()
+    bad, open_, said = finish("after")
+    assert not bad and not open_ and "; 0 checked here" in said and "names changed by renaming.tsv" in said
+    # without a line
+    for less, found in ((module, {"p", "s"}), (suffix, {instance, "q", "s"}), (space, {"c", "I", "w", "p", "q", "id", "s"})):
+        assert left_after(refused, left, "after", table.replace(less, "")) == found, (less, left("after"))
+    # a change on purpose; the module has the name `after` for all of them, so that only the text differs
+    for a, b, found in (("U.c : Nat := 2", "U.c : Nat := Nat.succ 1", {"c", "p", "s"}),
+                        ("U.w : T.U.I 1 := T.U.I.mk", "U.w : T.U.I 1 := id T.U.I.mk", {"w", "s"}),
+                        ("| mk : T.U.I 1", "| mk : T.U.I 1 | other : T.U.I 2", {"I", "w", "s"}),
+                        ("⟨2⟩", "⟨Nat.succ 1, by decide⟩⟩", {instance, "q", "s"}),
+                        ("T.U.c = 2 := rfl", "T.U.c = 2 := Eq.refl 2", {"p", "s"})):
+        assert a in text("T.U")
+        shutil.rmtree(f"{t}/after")
+        folder("after", text("T.U").replace(a, b.replace("⟨Nat.succ 1, by decide⟩⟩", "⟨⟨Nat.succ 1, by decide⟩⟩")), goal="T.U.s")
+        got = left_after(refused, left, "after", table)
+        assert found <= got and not got & {"c", "I", "w", "p", "q", "id", "s", instance} - found, (b, got)
+        assert not finish("after")[1]
+    # a wrong proof is found, by the comparison and by the kernel
+    shutil.rmtree(f"{t}/after")
+    folder("after", text("T.U"), ("T.U.q", lambda c, entry: c.__setitem__("value", entry["T.U.w"][3][0])), goal="T.U.s")
+    assert left_after(refused, left, "after", table) == {"q", "s"} and finish("after")[1]
+    # refused
+    for lines_, why in (("S.c\tT.U.w\n", "is not injective: S.c and S.w become T.U.w"), ("S.c\tEq.symm\nS.w\tEq.symm\n", "is not"),
+                        ("S.c\tNat.add\n", "the kernel knows the new name"), ("Nat.add\tT.add\n", "the kernel knows this"),
+                        ("S.c\tpropext\n", "or it is a permitted axiom"), ("v\tw\n", "a universe parameter: v becomes w"),
+                        ("S.I.rec\tT.U.J\n", "a recursor does not keep its place"), ("S.c\n", "not a line of a table"),
+                        ("S\tV\n", "two new names for S")):
+        assert why in refused("after", "before", table + lines_), (lines_, refused("after", "before", table + lines_))
+    assert "is not injective" in refused("after", "before", "S.c\tS.w\n")      # the new name is one that stays
+    # an ending that an instance has only after the move; none where the name without it is there, or the new one is not
+    with open(f"{t}/table.tsv", "w", encoding="utf-8") as h:
+        h.write("S\tT\nsuffix\t\t_one\t_two\n")
+    r = Renaming(f"{t}/table.tsv", {("T", "instA_two"), ("T", "instB"), ("T", "instB_two"), ("T", "c_two")})
+    assert [written(r(("S", x, "_proof_1"))) for x in ("instA", "instB", "instC", "c")] == [
+        "T.instA_two._proof_1", "T.instB._proof_1", "T.instC._proof_1", "T.c._proof_1"]
+    # a record made in this way serves the next text, which has other names again
+    shutil.rmtree(f"{t}/after")
+    folder("after", text("T.U").replace("U.c : Nat := 2", "U.c : Nat := Nat.succ 1"), goal="T.U.s")
+    n = len(left_after(refused, left, "after", table))
+    assert not finish("after")[1]
+    folder("last", text("V").replace("V.c : Nat := 2", "V.c : Nat := Nat.succ 1"), goal="V.s")
+    assert not refused("last", "after", "T.U\tV\nmodule\tafter\tlast\nsuffix\t_after\t_last\n") and not finish("last")[1]
+    size = len(Export(f"{t}/last/solution.ndjson").decls)
+    assert [m for _, m in earlier(f"{t}/last", key(f"{t}/last.json", f"{t}/last"))] == [n, size - n]
+
+
+def left_after(refused, left, name, table):
+    """What is left to check in `name` after `since` against `before` with the table."""
+    assert not (why := refused(name, "before", table)), why
+    return left(name)
 
 
 def self_test_gather():
@@ -1834,7 +2119,8 @@ def main(a):
     if command == "report":
         return report(conf, d, a[3:])
     if command == "since":
-        return since(conf, d, a[3], a[4], a[5:])
+        at = a.index("--renamed") if "--renamed" in a else len(a)
+        return since(conf, d, a[3], a[4], a[5:at] + a[at + 2:], *a[at + 1:at + 2])
     if command == "paper":
         return paper(conf, d, *a[3:5])
     if command == "plan":

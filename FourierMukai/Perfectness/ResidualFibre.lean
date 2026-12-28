@@ -14,6 +14,7 @@ public import FourierMukai.RelativelyQuasiPerfect.Adjoint
 public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
+public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.ClosedImmersions
 public import StacksFrontier.AlgebraicGeometry.Spaces.ProperClosedImmersion
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
@@ -58,12 +59,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X U Z : AlgebraicSpaces B S hS} {s : U ⟶ X} {x : Representative X} {i : Z ⟶ U}
   {b : Z ⟶ x.space}
 
-/-- The base change `i : Z ⟶ U` of a closed immersion `Spec κ ⟶ X` is a closed immersion. -/
-theorem isClosedImmersion_of_isPullback (sq : IsPullback i b s x.hom)
-    (hx : IsClosedImmersion B S hS x.hom.hom) : IsClosedImmersion B S hS i.hom :=
-  (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback
-    (AlgebraicSpaces.isPullback_hom _ _ _ sq.flip) hx
-
 /-- Let `s : U ⟶ X` be an étale morphism from an affine scheme to a quasi-separated algebraic space
 and `Spec κ ⟶ X` a morphism from the spectrum of a field.  Then `U ×_X Spec κ` is affine and
 regular.  The morphism `s` is quasi-affine ([GL26, Lemma 2.19]), so the fibre is a quasi-compact
@@ -90,7 +85,7 @@ theorem isAffineSpace_and_isRegularSpace_of_isPullback
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj W) := inferInstance
   exact ⟨⟨W, isAffine_of_etale_of_field x.carrier ((BigFppfOver.toScheme B S hS).map φ), ⟨e'.symm⟩⟩,
     hasEtaleLocalProperty_of_representable B S hS _ _ W e'.symm
-      (isRegular_of_etale_of_field x.carrier ((BigFppfOver.toScheme B S hS).map φ))⟩
+      (isRegular_of_smooth_over_field ((BigFppfOver.toScheme B S hS).map φ))⟩
 
 /-- The fibre `U ×_X Spec κ` of a surjective morphism `U ⟶ X` has a point. -/
 theorem nonempty_pts_of_isPullback (sq : IsPullback i b s x.hom)
@@ -114,7 +109,7 @@ theorem perf_push_structureObj_of_isPullback
   have h := hperf _ (BaseChange.dbCoh_push_of_isProper x.hom hX hp hO)
   have haff := isAffineHom_of_isClosedImmersion B S hS x.hom.hom hx
   have hβ := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq.flip
-    (isQuasiCompact_of_isAffineHom x.hom haff) (isQuasiSeparated_of_isAffineHom x.hom haff)
+    (isQuasiCompact_of_isAffineHom_hom x.hom haff) (isQuasiSeparated_of_isAffineHom_hom x.hom haff)
     (TorIndependent.symm B S hS
       (torIndependent_of_isFlat_left s x.hom (isFlat_of_isEtale B S hS hs)))
     (IntegralTransform.structureObj x.space) hO.1.2

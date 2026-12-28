@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.OpenSubspace
 public import FourierMukai.Statements.Notions
 public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 public import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Noetherian
@@ -63,21 +64,6 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} (W : Set (Pts X)) (hW : IsOpen W)
-
-/-- The inclusion of `openPointsSubspace` is an open immersion. -/
-theorem isOpenImmersion_openPointsSubspaceHom :
-    IsOpenImmersion B S hS (openPointsSubspaceHom B S hS _ W hW).hom :=
-  (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW).2
-
-/-- The inclusion of `openPointsSubspace` is flat (an open immersion is étale). -/
-theorem isFlatHom_openPointsSubspaceHom : IsFlatHom (openPointsSubspaceHom B S hS _ W hW) :=
-  isFlat_of_isEtale B S hS
-    (isEtale_of_isOpenImmersion B S hS (isOpenImmersion_openPointsSubspaceHom W hW))
-
-/-- `|openPointsSubspace B S hS X W hW| = W`. -/
-theorem range_ptsMap_openPointsSubspaceHom :
-    Set.range (ptsMap (openPointsSubspaceHom B S hS _ W hW)) = W :=
-  range_pointsMap_ι_openSubspaceOfPoints B S hS W
 
 /-- A morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` has its image in the subfunctor cut out by
 `W`. -/

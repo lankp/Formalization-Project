@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.BaseChange.PullPush
 public import FourierMukai.Perfectness.Affine
@@ -204,18 +205,6 @@ theorem dbqc_push_of_isQcqsHom
 /-! ### Flat pullback and boundedness -/
 
 section Flat
-
-/-- **Flat pullback preserves `D^b_qc`**: for `f : Y ⟶ X` flat, `Lf^* D^b_qc(X) ⊆ D^b_qc(Y)`
-(Stacks 08F4, and `Hⁱ(Lf^*E) ≅ f^*Hⁱ(E)`). -/
-theorem dbqc_pull_of_isFlat {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsFlatHom f)
-    {E : D B S hS X} (hE : Dbqc X E) : Dbqc Y ((pull f).obj E) := by
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := hE
-  have := AlgebraicSpace.additive_modulePullback f
-  exact ⟨⟨⟨a, fun i hi ↦ ((modulePullback B S hS f).map_isZero (ha i hi)).of_iso
-      (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩,
-    ⟨b, fun i hi ↦ ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
-      (AlgebraicSpace.homologyPullIsoOfIsFlat f hf i E)⟩⟩,
-        AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hq⟩
 
 /-- **Faithfully flat pullback reflects boundedness on `D_qc`** (GL26 Lemma 2.15,
 `lem:zero_object_via_covers`, last clause): for `f : Y ⟶ X` flat and surjective and

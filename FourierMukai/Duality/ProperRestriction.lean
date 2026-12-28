@@ -5,18 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Duality.Annihilator
+public import FourierMukai.Duality.BaseChange
+public import FourierMukai.Duality.Chi
 public import FourierMukai.Mates.Qcqs
 public import FourierMukai.Reflexivity.Basic
-public import FourierMukai.Duality.Annihilator
-public import FourierMukai.Duality.Chi
-public import FourierMukai.Duality.BaseChange
 public import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImage.ProperRestriction
-public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackStructureSheaf
-public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
-public import
-    StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLeftTExact
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackStructureSheaf
+public import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 
 /-!
 # Stacks 0A9P (2) for algebraic spaces: `g^×` commutes with restriction to opens on `D^+_qc`

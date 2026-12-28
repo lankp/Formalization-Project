@@ -71,15 +71,6 @@ theorem additive_tensor_flip_obj (Q : D B S hS X) : ((tensor X).flip.obj Q).Addi
   have := preservesBinaryBiproducts_of_preservesBinaryCoproducts ((tensor X).flip.obj Q)
   exact Functor.additive_of_preservesBinaryBiproducts _
 
-/-- $\mathbf{R}\mathcal{H}om(P, Q)$ is in $D_{qc}(X)$ for `P` perfect and $Q \in D_{qc}(X)$: it is
-$Q \otimes^{\mathbf{L}} P^\vee$ (Stacks 08JJ). -/
-theorem Dqc_sheafHomObj_of_perf {P Q : D B S hS X} (hP : Perf X P) (hQ : Dqc X Q) :
-    Dqc X (sheafHomObj P Q) :=
-  fun i ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
-    ((DerivedCategory.homologyFunctor _ i).mapIso ((sheafHomIsoTensorDualRight P hP).app Q)).symm
-    (qcohDerived_smallEtaleDerivedTensor X _ _ hQ
-      (qcohDerived_of_isPerfect_derivedCategoryB X _ (perf_dual hP)) i)
-
 /-- `homEquivSheafHomTensor` is natural in the perfect object `P`. -/
 theorem homEquivSheafHomTensor_map {P P' : D B S hS X} (hP : Perf X P) (hP' : Perf X P')
     (p : P ⟶ P') (Q M : D B S hS X) (g : sheafHomObj P Q ⟶ M) :
@@ -241,7 +232,7 @@ theorem bijective_perfTrace_comp (hQ : Dqc X Q) :
   intro t ht
   refine (congrArg Function.Bijective (funext fun g ↦ LinearMap.ext fun s ↦ ?_)).mpr
     ((homLinearEquivSheafHom k p h P Q).dualMap.bijective.comp
-      ((ht _ (Dqc_sheafHomObj_of_perf hP hQ)).comp
+      ((ht _ (sheafHomObj_mem_Dqc_of_perfect hP hQ)).comp
         (homEquivSheafHomTensor P Q ω hP).symm.bijective))
   exact perfTrace_comp hP t s g
 

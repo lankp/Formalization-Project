@@ -7,7 +7,6 @@ module
 
 public import FourierMukai.AlgebraicSpace.Coherent.ClosedSupport
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
-public import FourierMukai.Perfectness.Affine
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionPointsInjective
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceChartEq
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSupportSeparation

@@ -6,10 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
+public import FourierMukai.Tags.Attribute
 public import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
-public import FourierMukai.Statements.NonVacuity
-public import FourierMukai.Tags.Attribute
 public import FourierMukai.WeakApproximability.Characterizations
 public import StacksFrontier.Homology.DerivedCategory.HomBijectiveOfHomologyIso
 

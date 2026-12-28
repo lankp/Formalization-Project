@@ -18,6 +18,7 @@ public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.Del
 public import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohomologyComparison
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExactSingleRight
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.UnboundedDerivedFunctor.LeftTExactness
+public import StacksFrontier.CategoryTheory.Sites.Modules.GrothendieckAbelian
 public import StacksFrontier.Topology.Dimension.Krull
 public import StacksFrontier.Topology.Sheaves.Cohomology.KFlat.OnARingedSpace
 

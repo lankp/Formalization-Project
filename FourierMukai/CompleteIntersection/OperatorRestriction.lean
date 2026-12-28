@@ -42,6 +42,7 @@ noncomputable section
 namespace FourierMukai.CompleteIntersection
 
 open CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -155,10 +156,12 @@ lemma bimoduleTensorUnit_comp_map_diagonalOperator {n : ℤ}
 restriction of scalars along `S → R`. -/
 lemma bimoduleTensorUnit_eq_unit :
     bimoduleTensorUnit k R hM =
-      (restrictAdjunction (algebraMap S R)).unit.app (DerivedCategory.Q.obj M) ≫
+      (totalDerivedExtensionScalarsAdjunction (algebraMap S R)).unit.app
+          (DerivedCategory.Q.obj M) ≫
         (ModuleCat.restrictScalars.{u, u, u} (algebraMap S R)).mapDerivedCategory.map
           ((totalDerivedExtensionScalars.{u, u, u} (algebraMap S R)).comparison.app M) :=
-  (bimoduleTensorChange_unit k R hM).trans (restrictAdjunction_unit_app_Q (algebraMap S R) M).symm
+  (bimoduleTensorChange_unit k R hM).trans
+    (totalDerivedExtensionScalarsAdjunction_unit_app_Q (algebraMap S R) M).symm
 
 variable (k) in
 /-- For `M` in `D(R)`, there is a K-flat complex `K` of `S`-modules representing its restriction to
@@ -174,7 +177,7 @@ lemma exists_kFlat_bimoduleTensorUnit_comp_map (M : DerivedCategory (ModuleCat.{
           i.hom := by
   let D := (ModuleCat.restrictScalars.{u, u, u} (algebraMap S R)).mapDerivedCategory
   let L := (totalDerivedExtensionScalars.{u, u, u} (algebraMap S R)).functor
-  let adj := restrictAdjunction (algebraMap S R)
+  let adj := totalDerivedExtensionScalarsAdjunction (algebraMap S R)
   obtain ⟨K, hK, ⟨i⟩⟩ := CochainComplex.KFlat.exists_kFlat_representative (D.obj M)
   let c := (totalDerivedExtensionScalars.{u, u, u} (algebraMap S R)).comparison.app K
   have : IsIso c := isIso_comparison_app (algebraMap S R) hK

@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.ResidueField.ClosedPoint
 public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
 public import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
 public import FourierMukai.ForMathlib.CategoryTheory.Limits.PullbackComp
@@ -84,30 +85,6 @@ theorem perf_iff_perf_pull_of_isClosedMap
     (BaseChange.pullComp B S hS (Representative.hom z) i').app E).symm ?_⟩
   exact dbqc_of_perf (BaseChange.isNoetherianSpace_space z).1
     (FourierMukai.Perfectness.perf_pull _ h)
-
-/-- Let `T` be the spectrum of a local ring `R` and `i : T₀ ⟶ T` the inclusion of the spectrum of
-the residue field.  Every closed point of the algebraic space `T` lies in the image of `i`. -/
-theorem mem_range_ptsMap_of_isClosedPt {R : Type u} [CommRing R] [IsLocalRing R]
-    {T T₀ : BigFppfOver B S hS} (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R))
-    (e₀ : (BigFppfOver.toScheme B S hS).obj T₀ ≅ Spec (.of (IsLocalRing.ResidueField R)))
-    (i : T₀ ⟶ T) (hi : (BigFppfOver.toScheme B S hS).map i ≫ e.hom =
-      e₀.hom ≫ Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))
-    (s : Pts (Space.yonedaSpace B S hS T)) (hs : IsClosedPt s) :
-    s ∈ Set.range (ptsMap (representedSpaceMap B S hS i)) := by
-  -- the image of `s` in `Spec R` is the closed point
-  have hc := (AlgebraicSpace.pointsToScheme_eq_closedPoint_of_isClosedPt e hs).symm
-  -- so is the image of the point of `Spec k`
-  let t₀ := e₀.inv (IsLocalRing.closedPoint (IsLocalRing.ResidueField R))
-  obtain ⟨t, ht⟩ := surjective_pointsToScheme B S hS T₀ t₀
-  refine ⟨t, injective_pointsToScheme B S hS T ?_⟩
-  refine (pointsToScheme_pointsMap B S hS i t).trans (e.schemeIsoToHomeo.injective ?_)
-  have h₁ : e.hom ((BigFppfOver.toScheme B S hS).map i t₀) =
-      Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)) (e₀.hom t₀) := congr($hi t₀)
-  have h₂ : e₀.hom t₀ = IsLocalRing.closedPoint (IsLocalRing.ResidueField R) :=
-    e₀.schemeIsoToHomeo.apply_symm_apply _
-  rw [ht]
-  refine h₁.trans ((congrArg _ h₂).trans (Eq.trans ?_ hc))
-  exact IsLocalRing.comap_closedPoint (IsLocalRing.residue R)
 
 /-- **Lemma 4.9** (`lem:perfect_over_local_ring_iff_perfect_over_closed_fiber`): let `R` be a
 Noetherian local ring with residue field `k`, `f : Y ⟶ Spec R` a proper morphism from an algebraic

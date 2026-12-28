@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Statements.Notions
+public import FourierMukai.AlgebraicSpace.Defs
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FiniteType
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper

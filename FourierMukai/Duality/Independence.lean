@@ -133,7 +133,7 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     NatIso.isIso_of_isIso_app _
   let eId : upperTimes (𝟙 Y) hid ≅ pullQc (𝟙 Y) :=
     FourierMukai.Duality.upperTimesIsoPullQc (𝟙 Y)
-      hid (WeakApproximability.isOpenImmersion_id Y) hcl
+      hid (isOpenImmersion_of_isIso B S hS (𝟙 Y.1)) hcl
   exact Functor.isoWhiskerRight (upperTimesCongr φ.comm_p.symm hp₃ hqp ≪≫
       FourierMukai.Duality.upperTimesCompIso φ.q c₁.p hq hp₁ hqp)
       (pullQc c₃.j) ≪≫

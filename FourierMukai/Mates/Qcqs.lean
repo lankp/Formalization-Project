@@ -8,13 +8,13 @@ module
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Basic
 public import FourierMukai.AlgebraicSpace.PushforwardShift
 public import FourierMukai.BaseChange.PullPush
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
-public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
-public import FourierMukai.Duality.Basic
-public import FourierMukai.Mates.Defs
-public import FourierMukai.Mates.PullPush.Defs
 public import FourierMukai.CategoricalPreliminaries.Mates.Restrict
+public import FourierMukai.Mates.Defs
 public import FourierMukai.Mates.PullPush.Basic
+public import FourierMukai.Mates.PullPush.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
+public import StacksFrontier.Homology.DerivedCategory.Bridge.Basic
 
 /-!
 # GL26 Lemma 2.13: `Lf^* ⊣ Rf_*` on `D_qc` of quasi-compact quasi-separated algebraic spaces

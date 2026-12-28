@@ -99,8 +99,7 @@ theorem isFinite_fromNormalizationIn (hW : IsQuasiExcellentScheme W) :
     exact IntermediateField.fg_top _ _
   have : LocallyOfFiniteType (Spec.map φ) :=
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).2 hφ.finiteType
-  unfold specOfFunctionField
-  rw [Scheme.residueFieldMap_comp]
+  rw [specOfFunctionField_eq, Scheme.residueFieldMap_comp]
   refine RingHom.EssFiniteType.comp ?_ (RingHom.EssFiniteType.residueFieldMap
     (LocallyOfFiniteType.stalkMap (Spec.map φ) x.1))
   exact (RingHom.FiniteType.of_surjective _

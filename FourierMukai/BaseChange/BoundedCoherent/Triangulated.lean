@@ -6,9 +6,11 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
-public import FourierMukai.Perfectness.Affine
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
+import FourierMukai.AlgebraicSpace.Supported.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleStructureSheafPerfect
 
 /-!
 # `D^b_qc` and `D^b_coh` are triangulated

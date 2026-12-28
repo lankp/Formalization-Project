@@ -261,7 +261,7 @@ The `#print axioms` lines of the main results of `FourierMukaiExamples/`; each m
 #print axioms FourierMukai.Examples.pushQcQcHomUpperTimesIso_nonVacuity
 #print axioms FourierMukai.Examples.isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity
 #print axioms
-  FourierMukai.Examples.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity
+  FourierMukai.Examples.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj_nonVacuity
 -- `FourierMukaiExamples/RelativelyQuasiPerfect/Preservation.lean`
 #print axioms FourierMukai.Examples.isZero_iff_isZero_push_tensorObj_nonVacuity
 #print axioms FourierMukai.Examples.exists_isGE_upperShriek_obj_nonVacuity

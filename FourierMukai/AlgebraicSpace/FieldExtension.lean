@@ -8,10 +8,9 @@ module
 public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.FieldExtension.Defs
 public import FourierMukai.AlgebraicSpace.QuasiExcellent
-public import FourierMukai.Statements.Notions
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.StalkEquivalence.FieldFiber
-public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSplitQuasiFiniteReduction
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtalePermanence
+public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSplitQuasiFiniteReduction
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
 
 /-!

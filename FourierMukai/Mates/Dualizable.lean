@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.AlgebraicSpace.InternalHom.Characterizations
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.Mates.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing

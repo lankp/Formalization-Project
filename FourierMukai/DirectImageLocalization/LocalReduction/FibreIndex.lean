@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Affine.Basic
 public import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
 public import FourierMukai.DirectImageLocalization.LocalReduction.Defs
 import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
@@ -19,6 +20,7 @@ import FourierMukai.DirectImageLocalization.IndexTests
 import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
 import FourierMukai.ForStacks.RingTheory.AdicCompletion.ResidueField
 import FourierMukai.Tags.Attribute
+import StacksFrontier.AlgebraicGeometry.Topologies.FppfAdicCompletion
 
 /-!
 # The index of the closed fibre over a local ring with property (EQ)

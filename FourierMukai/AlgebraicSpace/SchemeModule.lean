@@ -8,7 +8,6 @@ module
 public import FourierMukai.AlgebraicSpace.SchemeModule.Defs
 public import FourierMukai.BaseChange.PullPush
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle
-public import FourierMukai.RelativelyPerfect.Bounded
 
 /-!
 # Modules of a scheme on an algebraic space that maps to it

@@ -10,19 +10,20 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSh
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
 public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSpace
 import FourierMukai.AlgebraicSpace.ClosedImmersionPushforward
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
+import FourierMukai.AlgebraicSpace.Coherent.SingleModule
 import FourierMukai.AlgebraicSpace.IdealSupport
 import FourierMukai.AlgebraicSpace.IntegralNoetherian
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
 import FourierMukai.AlgebraicSpace.Regular
-import FourierMukai.DirectImageLocalization.Lift
-import FourierMukai.Duality.RepresentedCoherent
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.CohomologyDevissage
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
-import FourierMukai.Perfectness.ClassicalGenerators
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionCoherentEquivalence
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageHigherRank
 import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerModuleCoherent
 import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardSupport
+import StacksFrontier.Homology.DerivedCategory.Bridge.Basic
 
 /-!
 # Dévissage by structure sheaves of integral closed subspaces

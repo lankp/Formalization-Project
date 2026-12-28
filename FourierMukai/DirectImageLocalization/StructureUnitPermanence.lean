@@ -11,6 +11,7 @@ import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.CanonicalMorphism
 import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.AlgebraicSpace.Localization.Counit
+import FourierMukai.AlgebraicSpace.Points.StrictHenselizationStalk
 import FourierMukai.BaseChange.PushComp
 import FourierMukai.DirectImageLocalization.AffineBase
 import FourierMukai.DirectImageLocalization.StructureUnit

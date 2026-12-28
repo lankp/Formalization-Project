@@ -6,16 +6,17 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Defs
+public import StacksFrontier.AlgebraicGeometry.Quot.CoherentStack
+public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.AffineSpaceFibresSpreadOut
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
 import FourierMukai.AlgebraicSpace.Coherent.OpenExtension
 import FourierMukai.AlgebraicSpace.GenericPointChart
+import FourierMukai.AlgebraicSpace.Points.Maps
 import FourierMukai.AlgebraicSpace.ProperOverField
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.Openness.Deformation
 import StacksFrontier.AlgebraicGeometry.Quot.CoherentStackIsoInvariance
 import StacksFrontier.AlgebraicGeometry.Quot.CoherentStackLimitModules
 import StacksFrontier.AlgebraicGeometry.Quot.CoherentStackStageSystem
-import StacksFrontier.AlgebraicGeometry.Spaces.Chow.AffineSpaceFibresSpreadOut
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentFinitePresentation
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.MonomorphismPoints

@@ -149,9 +149,9 @@ theorem exists_specializes_map_eq_span_singleton [IsRegularRing R]
   obtain ⟨q, hq, hiq, hqy, hh, hm, hu⟩ := Ideal.exists_isPrime_map_eq_span_singleton
     (A := (Spec R).presheaf.stalk y) y.asIdeal (x := s i) (he ⟨i, hi⟩ ▸ hrs.prime_get _)
   exact ⟨⟨q, hq⟩, hiq, (PrimeSpectrum.le_iff_specializes _ _).1 hqy,
-    (coheight_eq_height_asIdeal _).trans hh, hm, fun t' ht' hty h1 ↦ PrimeSpectrum.ext
+    (idealHeight_eq_coheight _ _).symm.trans hh, hm, fun t' ht' hty h1 ↦ PrimeSpectrum.ext
       (hu _ t'.isPrime ht' ((PrimeSpectrum.le_iff_specializes _ _).2 hty)
-        ((coheight_eq_height_asIdeal _).symm.trans h1))⟩
+        ((idealHeight_eq_coheight _ _).trans h1))⟩
 
 /-- **The zero locus of a product of parameters**: let $(s_i)$ be a finite family of elements of a
 regular ring such that at every prime ideal the members which vanish there form part of a regular

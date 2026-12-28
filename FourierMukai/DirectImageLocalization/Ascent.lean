@@ -235,7 +235,7 @@ private theorem exists_triangle_of_isGE_zero (hU : IsNoetherianSpace (Affine.spa
   have key := DerivedCategory.comp_eq_and_comp_eq_zero_of_epi _
     (isIso_homologyMap_toOrdinaryPullbackSingle p _ 0) π hπ hg σ hk
   refine ⟨M, A, ⟨0, b₀, hA₀, hb₀⟩, hA, _, a, b, hT, G, hG, σ.hom ≫ t, g ≫ k, key.1,
-    isIso_map_comp (push p) σ.hom t inferInstance ht, fun E hE f ↦ ?_⟩
+    Functor.isIso_map_comp (push p) σ.hom t inferInstance ht, fun E hE f ↦ ?_⟩
   exact (Category.assoc _ _ _).trans (key.2 E hE _
     ((((pullAffine p).map_comp_assoc _ _ _).symm.trans
       (congrArg (fun x ↦ (pullAffine p).map x ≫ f) (comp_distTriang_mor_zero₁₂ _ hT))).trans
@@ -271,7 +271,7 @@ private theorem exists_shift_data (p : Z ⟶ Affine.space U) (n : ℤ)
     exists_shift_triangle_and_factorization (pullAffine p) hT hc n
       ((DerivedCategory.Q.commShiftIso n).symm.app A) (shiftNegShift N n)
   refine ⟨c₁, a₁, b₁, hT₁, G⟦n⟧, BaseChange.dbCoh_shift hG n, _, cZ₁, hc₁, ?_, ?_⟩
-  · exact isIso_map_comp (push p) _ _ inferInstance ((NatIso.isIso_map_iff
+  · exact Functor.isIso_map_comp (push p) _ _ inferInstance ((NatIso.isIso_map_iff
       ((push p).commShiftIso n) t).2 ((shiftFunctor _ n).map_isIso _))
   · have h₁ := DerivedCategory.TStructure.t.shift_map_comp_eq_zero hz n
       (E := (DerivedCategory.TStructure.t.truncGE (-n)).obj ((pullAffine p).obj N)) inferInstance

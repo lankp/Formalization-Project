@@ -11,9 +11,10 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.ClosedPoint
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.Isomorphism
 import FourierMukai.AlgebraicSpace.FieldSpaceRingHom
+import FourierMukai.AlgebraicSpace.Points.Maps
+import FourierMukai.AlgebraicSpace.Points.Residual
 import FourierMukai.AlgebraicSpace.ProperOverField
 import FourierMukai.AlgebraicSpace.Regular
-import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionCoherentEquivalence
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFactorization

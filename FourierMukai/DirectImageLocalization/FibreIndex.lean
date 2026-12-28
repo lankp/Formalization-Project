@@ -12,9 +12,9 @@ public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.HomologyLe
 public import FourierMukai.Tags.Attribute
 import FourierMukai.AlgebraicSpace.Affine.SectionsLength
 import FourierMukai.AlgebraicSpace.ClosedPointLocalRing
+import FourierMukai.AlgebraicSpace.EtaleLocality
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.AffinePoint
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.Basic
-import FourierMukai.AlgebraicSpace.EtaleLocality
 import FourierMukai.AlgebraicSpace.ProperOverField
 import FourierMukai.AlgebraicSpace.Regular
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
@@ -23,6 +23,7 @@ import FourierMukai.BaseChange.PushComp
 import FourierMukai.DirectImageLocalization.ProperDirectImage
 import FourierMukai.DirectImageLocalization.SupportDevissage
 import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedSquareCommShift
+import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFactorization
 
 /-!

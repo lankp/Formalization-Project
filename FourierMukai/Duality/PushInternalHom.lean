@@ -50,17 +50,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- If `Rf_*𝐑𝓗om(A, E) = 0`, there are no non-zero maps `A⟦a⟧ ⟶ E`. -/
-theorem subsingleton_hom_of_isZero_push_sheafHomObj {W Y : AlgebraicSpaces B S hS} (f : W ⟶ Y)
-    (A E : D B S hS W) (h : IsZero ((push f).obj (sheafHomObj A E))) (a : ℤ) :
-    Subsingleton (A⟦a⟧ ⟶ E) :=
-  let adj := (smallEtaleDerivedModuleAdjunction B S hS f).comp
-    (smallEtaleDerivedTensorSheafHomAdjunction B S hS W A)
-  have : Subsingleton ((structureDerived Y)⟦a⟧ ⟶ (push f).obj (sheafHomObj A E)) :=
-    ⟨fun _ _ ↦ h.eq_of_tgt _ _⟩
-  ((pullbackStructureShiftTensorIso f A a).homCongr (Iso.refl E)).symm.subsingleton_congr.2
-    ((adj.homEquiv _ E).subsingleton_congr.2 this)
-
 /-- **Flat base change for `Rf_*𝐑𝓗om(A, E)`**: for `t` flat and `A` perfect, the vanishing of
 `Rf_*𝐑𝓗om(A, E)` passes to the base change along `t`. -/
 theorem isZero_push_sheafHomObj_pull {W Y W' Y' : AlgebraicSpaces B S hS} {f : W ⟶ Y} {t : Y' ⟶ Y}
@@ -105,7 +94,7 @@ theorem isZero_of_isZero_push_sheafHomObj_pull_of_isQuasiAffineHom
     hg.srcQs E.obj E.property ((QcohDerived B S hS X).ι.map_isZero (X := (pushQc u huqc huqs).obj E)
       (hP _ fun C' φ hC' ↦ ?_))
   obtain ⟨C, a, e, hC⟩ := hC'
-  have := subsingleton_hom_of_isZero_push_sheafHomObj f _ E.obj (h C hC) a
+  have := RelativelyQuasiPerfect.subsingleton_hom_of_isZero_push_sheafHom f _ E.obj (h C hC) a
   let e' : (pull u).obj C'.obj ≅ ((pull u).obj C.obj)⟦a⟧ :=
     (pull u).mapIso ((QcohDerived B S hS X).ι.mapIso e ≪≫
       ((QcohDerived B S hS X).ι.commShiftIso a).app C) ≪≫ ((pull u).commShiftIso a).app C.obj

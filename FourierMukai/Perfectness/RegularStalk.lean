@@ -193,7 +193,7 @@ theorem isRegularLocalRing_stalk_of_perf_push
   have hfp : IsFinitePresentation B S hS i.hom :=
     isFinitePresentation_of_isFiniteType B S hS Z.2 (Space.yonedaSpace B S hS T).2 i.hom hT.2.2
       (isFiniteType_of_isClosedImmersion B S hS i.hom hi)
-      (isQuasiSeparated_of_isAffineHom i (isAffineHom_of_isClosedImmersion B S hS i.hom hi))
+      (isQuasiSeparated_of_isAffineHom_hom i (isAffineHom_of_isClosedImmersion B S hS i.hom hi))
   have sq : IsPullback (pullback.fst i (stalkHom T p)) (pullback.snd i (stalkHom T p)) i
       (stalkHom T p) := .of_hasPullback _ _
   let t := pullback.snd i (stalkHom T p)

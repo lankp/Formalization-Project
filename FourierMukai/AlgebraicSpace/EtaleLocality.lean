@@ -8,8 +8,9 @@ module
 public import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
 public import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.EtaleCoveringFamily
-public import FourierMukai.Reflexivity.EtaleLocalCriterion
 public import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
+import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
+import FourierMukai.AlgebraicSpace.OpenSubspace
 
 /-!
 # Properties of complexes that are local for the étale topology

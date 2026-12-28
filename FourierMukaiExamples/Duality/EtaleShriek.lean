@@ -57,7 +57,7 @@ theorem nonempty_upperShriek_iso_pullQc_of_isEtale_nonVacuity (B : BigFppfSite.{
     (AlgebraicSpace.isProperHom_id _).1
   have hét : IsEtale B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
     _).hom :=
-    isEtale_of_isOpenImmersion B S hS (WeakApproximability.isOpenImmersion_id _)
+    isEtale_of_isOpenImmersion B S hS (isOpenImmersion_of_isIso B S hS _)
   exact ⟨hN, Compactification.ofProper _ (AlgebraicSpace.isProperHom_id _), hsep, hét,
     nonempty_upperShriek_iso_pullQc_of_isEtale hN hN hsep hét _⟩
 

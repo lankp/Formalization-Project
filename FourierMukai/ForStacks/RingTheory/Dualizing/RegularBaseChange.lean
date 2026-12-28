@@ -339,11 +339,6 @@ theorem IsDualizingComplex.derivedExtensionScalars_of_isGorensteinLocalRing [Alg
         (Ideal.map_le_iff_le_comap.2 (maximalIdeal_comap (algebraMap A B)).ge) hB e), hfin,
     hω.isDerivedHomothetyQuasiIso_derivedExtensionScalars⟩
 
-/-- A geometrically regular algebra over a field is a regular ring. -/
-private theorem isRegularRing_of_isGeometricallyRegular (K R : Type*) [Field K] [CommRing R]
-    [Algebra K R] [Algebra.IsGeometricallyRegular K R] : IsRegularRing R :=
-  .of_ringEquiv (Algebra.TensorProduct.lid K R).toRingEquiv
-
 omit [IsNoetherianRing A] [IsNoetherianRing B] in
 /-- The closed fibre of a regular local homomorphism is a regular local ring. -/
 theorem isRegularLocalRing_closedFiber_of_isRegularRingHom {f : A →+* B} [IsLocalHom f]
@@ -351,8 +346,7 @@ theorem isRegularLocalRing_closedFiber_of_isRegularRingHom {f : A →+* B} [IsLo
   algebraize [f]
   have : Algebra.IsGeometricallyRegular (maximalIdeal A).ResidueField ((maximalIdeal A).Fiber B) :=
     (hf.2 (maximalIdeal A)).2
-  have := isRegularRing_of_isGeometricallyRegular (maximalIdeal A).ResidueField
-    ((maximalIdeal A).Fiber B)
+  have : IsRegularRing ((maximalIdeal A).Fiber B) := isRegularRing_of_isGeometricallyRegular this
   have : IsRegularRing (B ⧸ (maximalIdeal A).map (algebraMap A B)) :=
     .of_ringEquiv (maximalIdeal A).quotientMapRingEquivFiber.symm
   have : Nontrivial (B ⧸ (maximalIdeal A).map (algebraMap A B)) := Ideal.Quotient.nontrivial_iff.2

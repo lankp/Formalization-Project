@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposUnitStructureMap
 public import StacksFrontier.AlgebraicGeometry.Spaces.Limits
@@ -30,13 +31,9 @@ kernels.  It holds definitions only; their API is in
 
 ## Main definitions
 
-* `FourierMukai.IntegralTransform.structureObj`: the structure sheaf as an object of `D(X)`.
-* `FourierMukai.IntegralTransform.structureQcObj`: the same object, in `D_qc(X)`.
 * `FourierMukai.IntegralTransform.diagKernel`: its direct image along the diagonal.
 * `FourierMukai.IntegralTransform.triple` with `p₁₂`, `p₂₃`, `p₁₃`, and
   `FourierMukai.IntegralTransform.convolution`: the convolution `K₂ ⋆ K₁`.
-* `FourierMukai.IntegralTransform.Elliptic.structureUnit`: the canonical morphism `𝒪_Y ⟶ Rg_*𝒪_X` of
-  a morphism `g : X ⟶ Y`.
 * `FourierMukai.IntegralTransform.Elliptic.structureMap`: the map `𝒪_Y ⟶ g_*𝒪_X` of a morphism
   `g : X ⟶ Y`.
 * `FourierMukai.IntegralTransform.Elliptic.idealSheaf`: the ideal sheaf of the diagonal, in degree
@@ -75,14 +72,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Structure
 
 variable (X : AlgebraicSpaces B S hS)
-
-/-- **`𝒪_X ∈ D(𝒪_X)`**: the structure sheaf of the small étale site of `X`, in degree zero.  It is
-AxiomMath's `AlgebraicGeometry.Space.structureDerived X` in the spelling of the small étale site
-(`structureObj_eq_structureDerived`).  An abbreviation, so that a morphism induced by an isomorphism
-of modules is an isomorphism. -/
-abbrev structureObj : D B S hS X :=
-  (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj
-  (SheafOfModules.unit _)
 
 end Structure
 
@@ -145,23 +134,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- `𝒪_X` as an object of `D_qc(X)`.  An abbreviation, so that its underlying object is read as
-`structureObj X` in the types of morphisms. -/
-abbrev structureQcObj (X : AlgebraicSpaces B S hS) : (Dqc X).FullSubcategory :=
-  ⟨structureObj X, fun i ↦ by
-    have key {C : Type (u + 1)} [Category.{u + 1} C] [Abelian C] [HasDerivedCategory.{u + 1} C]
-        (M : C) {i : ℤ} (hi : i ≠ 0) : IsZero ((DerivedCategory.homologyFunctor C i).obj
-          ((DerivedCategory.singleFunctor C 0).obj M)) := by
-      rcases lt_or_gt_of_ne hi with hi | hi
-      · exact DerivedCategory.isZero_of_isGE _ 0 i hi
-      · exact DerivedCategory.isZero_of_isLE _ 0 i hi
-    by_cases hi : i = 0
-    · subst hi
-      exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-        ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
-        (SheafOfModules.isQuasicoherentOnSite_unit _)
-    · exact SheafOfModules.IsQuasicoherentOnSite.of_isZero (key _ hi)⟩
-
 end FourierMukai.IntegralTransform
 
 namespace FourierMukai.IntegralTransform.Elliptic
@@ -180,18 +152,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section StructureMap
 
 variable {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-
-/-- `Lg^*𝒪_Y ≅ 𝒪_X`: AxiomMath's `smallEtaleDerivedModulePullbackUnitIso`.  An abbreviation: it is
-the notation of the statements for AxiomMath's isomorphism. -/
-abbrev pullStructureIso : (pull g).obj (structureObj Y) ≅ structureObj X :=
-  smallEtaleDerivedModulePullbackUnitIso g
-
-/-- **The unit `𝒪_Y ⟶ Rg_*𝒪_X`**: the unit of `Lg^* ⊣ Rg_*` at `𝒪_Y`, followed by `Rg_*` of
-`Lg^*𝒪_Y ≅ 𝒪_X`.  For `g` the diagonal of `f`, this is the unit
-`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` of
-[GL26, Lemma 11.1 (`lem:ideal_sheaf_relatively_perfect`)]. -/
-def structureUnit : structureObj Y ⟶ (push g).obj (structureObj X) :=
-  (pullPushAdj g).unit.app (structureObj Y) ≫ (push g).map (pullStructureIso g).hom
 
 /-- **The structure map `g^♯ : 𝒪_Y ⟶ g_*𝒪_X`** of modules: AxiomMath's
 `RingedToposHom.unitStructureMap` of the morphism of small étale ringed topoi of `g` (on sections,

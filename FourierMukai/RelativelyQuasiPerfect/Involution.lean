@@ -5,11 +5,12 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
-public import FourierMukai.IntegralTransform.Kernels.Basic
-public import FourierMukai.RelativelyQuasiPerfect.Zero
-public import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
 public import FourierMukai.BaseChange.CubeIsomorphisms
+public import FourierMukai.IntegralTransform.Kernels.Basic
+public import FourierMukai.RelativelyQuasiPerfect.Bounded
+public import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
+public import FourierMukai.RelativelyQuasiPerfect.Zero
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
 
 /-!
@@ -114,22 +115,12 @@ section Nu
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   (hf : IsQcqsHom f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
 
-/-- The two names of `𝒪_X[0]` as an object of `D_qc(X)` agree. -/
-theorem structureSheafQc_eq (X : AlgebraicSpaces B S hS) :
-    structureSheafQc X = structureQcObj X :=
-  rfl
-
 /-- `ω = f^×𝒪_X ∈ D_qc(Y)`. -/
 def dualizingQc : (Dqc Y).FullSubcategory :=
   (upperTimes f hf).obj (structureQcObj X)
 
 /-- `ω = f^×𝒪_X`, by definition. -/
 theorem dualizingQc_eq : dualizingQc f hf = (upperTimes f hf).obj (structureQcObj X) :=
-  rfl
-
-/-- `ω = f^×𝒪_X`, for `𝒪_X` as the object `structureSheafQc X` of `D_qc(X)`. -/
-theorem dualizingQc_eq_upperTimes_structureSheafQc :
-    dualizingQc f hf = (upperTimes f hf).obj (structureSheafQc X) :=
   rfl
 
 /-- **The canonical morphism of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`)

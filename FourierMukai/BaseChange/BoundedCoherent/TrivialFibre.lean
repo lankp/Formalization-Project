@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Points.Maps
 public import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 
 /-!
@@ -22,8 +23,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Main results
 
-* `ptsMap_hom_eq`: a representative `x : Spec(k) ⟶ X` of a point sends every point of `Spec(k)` to
-  `[x] ∈ |X|` (a field-valued point of `Spec(k)` composed with `x` dominates `x`; Stacks 03BT).
 * `isZero_baseChangeKernel`: the claim "`L(t')^*K ≅ 0`": the image of `|t'|` is disjoint from
   `Supp(K)`, since `f₁ ∘ p₁ ∘ t'` factors through `t`, whose image is `{p}`; then Stacks 08GF and
   04K5 (AxiomMath's `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`).
@@ -58,20 +57,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Points -/
-
-/-- `|g ∘ f| = |g| ∘ |f|` (AxiomMath's `pointsMap_comp`). -/
-theorem ptsMap_comp_apply {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (q : Pts X) :
-    ptsMap (f ≫ g) q = ptsMap g (ptsMap f q) :=
-  congrFun (pointsMap_comp B S hS X.1 f.hom g.hom) q
-
-/-- **A representative `x : Spec(k) ⟶ X` sends every point of `Spec(k)` to `[x]`** (Stacks 03BT):
-a field-valued point `y : Spec(ℓ) ⟶ Spec(k)` composed with `x` is dominated by `x` through `y`,
-so it has the same class. -/
-theorem ptsMap_hom_eq {X : AlgebraicSpaces B S hS} (x : Representative X) (q : Pts x.space) :
-    ptsMap x.hom q = x.point := by
-  obtain ⟨y, rfl⟩ := Quot.exists_rep q
-  refine Quot.sound ⟨_, FieldValuedPoint.dominates_refl B S hS X.1 _, ⟨y.value, ?_⟩⟩
-  exact (yonedaEquiv_symm_app_apply x.value _ y.value).symm
 
 /-! ### Lemma 6.13 -/
 

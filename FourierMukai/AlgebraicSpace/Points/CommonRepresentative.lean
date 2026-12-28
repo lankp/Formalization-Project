@@ -5,11 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.AlgebraicSpace.Points.Residual
 public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-public import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
+public import FourierMukai.AlgebraicSpace.Points.Residual
 public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
+public import StacksFrontier.AlgebraicGeometry.Spaces.FlatFieldCover
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
 
 /-!
 # Two representatives of one point

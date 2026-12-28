@@ -38,13 +38,6 @@ universe u
 
 namespace Stacks.Duality
 
-/-- The local rings of the spectrum of a field are fields. -/
-theorem isField_stalk_spec (k : Type u) [Field k] (s : Spec (.of k)) :
-    IsField ((Spec (.of k)).presheaf.stalk s) := by
-  have : Subsingleton (Spec (.of k)) := inferInstanceAs (Subsingleton (PrimeSpectrum k))
-  rw [Subsingleton.elim s (genericPoint (Spec (.of k)))]
-  exact Field.toIsField (Spec (.of k)).functionField
-
 section Standard
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -64,7 +57,7 @@ theorem isNormalizedDualizingComplex_derivedStalkOfComplex_single_unit (k : Type
       restrictScalarsStalkFunctorIso s).app L ≪≫
       (Stacks.InvertibleStalk.nonempty_linearEquiv_stalk L s).some.toModuleIso
   refine (Dualizing.isNormalizedDualizingComplex_congr.{u, u} ?_).2
-    (Dualizing.isNormalizedDualizingComplex_single_self_of_isField (isField_stalk_spec k s))
+    (Dualizing.isNormalizedDualizingComplex_single_self_of_isField (isField_stalk_Spec_field k s))
   exact DerivedCategory.Q.mapIso
       ((HomologicalComplex.singleMapHomologicalComplex (schemeStalkModuleFunctor s)
         (ComplexShape.up ℤ) 0).app L) ≪≫

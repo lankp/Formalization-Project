@@ -6,12 +6,12 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Coherent.InfinitesimalNeighbourhood
-public import FourierMukai.Examples.EllipticFibration.ExtUnit
 public import StacksFrontier.Algebra.Homology.RightDerivedDeltaEpi
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceQuasicoherentCohomology
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentCompletionAlgebraization
 public import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageVanishingOnCoveringChart
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardGlobalSections
+import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 
 /-!
 # Cohomology of coherent modules supported on an affine closed subspace

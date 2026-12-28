@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.Affine.Support
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
 public import FourierMukai.AlgebraicSpace.Points.Defs
+public import FourierMukai.AlgebraicSpace.Points.Maps
 public import FourierMukai.BaseChange.PullPush
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
 public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
@@ -158,14 +159,6 @@ theorem cohomologyDegrees_pull_eq_of_isFlat {X V V' : AlgebraicSpaces B S hS} {a
     (Eq.trans (cohomologyDegrees_eq_of_iso ?_ w) (cohomologyDegrees_pull_of_isFlat _ hq hV' w))
   exact ((BaseChange.pullComp B S hS _ a).app K).symm ≪≫
     eqToIso (by rw [pullback.condition]) ≪≫ (BaseChange.pullComp B S hS _ b).app K
-
-/-- A chart point over `x` is a point of the represented algebraic space with image `x`. -/
-theorem ptsMap_symm_eq_of_chartPoint {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    {a : yonedaSpace B S hS U ⟶ X} {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts X}
-    (hu : ChartPoint B S hS U a.hom u x) :
-    ptsMap a ((pointsEquivScheme B S hS U).symm u) = x := by
-  obtain ⟨p, rfl, hp⟩ := hu
-  exact (congrArg (ptsMap a) ((pointsEquivScheme B S hS U).symm_apply_apply _)).trans hp
 
 /-- **Lemma 3.5** (`lem:local-sup-space`).  Let `g : X' ⟶ X` be a flat morphism of algebraic
 spaces, and let `x'` be a point of `X'` with image `x`.  For étale morphisms `a : U ⟶ X` and

@@ -20,8 +20,6 @@ language of `FourierMukai/RelativelyQuasiPerfect/BidualityPush.lean`: an *intern
 
 ## Main results
 
-* `isIso_of_whiskerRight_comp_eq`: a morphism between two internal Homs from `K` to `L` commuting
-  with the evaluations is an isomorphism.
 * `bijective_map_evaluation`: a monoidal functor `F` carries an internal Hom from a dualizable `K`
   into `𝟙` to an internal Hom from `F K` into `𝟙`, with evaluation
   `F I ⊗ F K ⟶ F(I ⊗ K) ⟶ F 𝟙 ⟶ 𝟙` (duals are preserved: AxiomMath's `ExactPairing.map`).
@@ -59,18 +57,6 @@ universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 section InternalHom
 
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
-
-/-- **A morphism between internal Homs commuting with the evaluations is an isomorphism.**  If
-`e₁ : I₁ ⊗ K ⟶ L` and `e₂ : I₂ ⊗ K ⟶ L` exhibit `I₁`, `I₂` as internal Homs from `K` to `L` and
-`φ ▷ K ≫ e₂ = e₁`, then `φ : I₁ ⟶ I₂` is an isomorphism. -/
-theorem isIso_of_whiskerRight_comp_eq {K L I₁ I₂ : C} {e₁ : I₁ ⊗ K ⟶ L} {e₂ : I₂ ⊗ K ⟶ L}
-    (h₁ : ∀ T : C, Function.Bijective fun g : T ⟶ I₁ ↦ g ▷ K ≫ e₁)
-    (h₂ : ∀ T : C, Function.Bijective fun g : T ⟶ I₂ ↦ g ▷ K ≫ e₂)
-    (φ : I₁ ⟶ I₂) (hφ : φ ▷ K ≫ e₂ = e₁) : IsIso φ := by
-  obtain ⟨e, he⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective e₁ e₂ h₁ h₂
-  have : φ = e.hom := (h₂ I₁).injective (hφ.trans he.symm)
-  rw [this]
-  infer_instance
 
 variable {D : Type u₂} [Category.{v₂} D] [MonoidalCategory D]
 
@@ -191,7 +177,7 @@ theorem isIso_map_whiskerRight_of_isIso_map {K I L : C} {e : I ⊗ K ⟶ L}
   obtain ⟨ψ, hψ⟩ := (hI₂ J).2 eJ
   obtain ⟨ψ', hψ'⟩ := (hI'₂ J').2 eJ'
   dsimp only at hψ hψ'
-  have : IsIso ψ := isIso_of_whiskerRight_comp_eq hJ hI₂ ψ hψ
+  have : IsIso ψ := MonoidalCategory.isIso_of_whiskerRight_comp_of_tensorHomBijective hJ hI₂ ψ hψ
   have key : v.map ψ ≫ δ v I P' ≫ φ ▷ v.obj P' = φJ ≫ ψ' := by
     apply (hI'₂ (v.obj J)).1
     dsimp only
@@ -202,7 +188,8 @@ theorem isIso_map_whiskerRight_of_isIso_map {K I L : C} {e : I ⊗ K ⟶ L}
   simp only [Functor.map_comp] at h
   have : IsIso (H.map (v.map ψ) ≫ H.map (δ v I P') ≫ H.map (φ ▷ v.obj P')) := by
     rw [h]
-    have : IsIso ψ' := isIso_of_whiskerRight_comp_eq hJ' hI'₂ ψ' hψ'
+    have : IsIso ψ' := MonoidalCategory.isIso_of_whiskerRight_comp_of_tensorHomBijective
+      hJ' hI'₂ ψ' hψ'
     infer_instance
   have := IsIso.of_isIso_comp_left (H.map (v.map ψ)) (H.map (δ v I P') ≫ H.map (φ ▷ v.obj P'))
   exact IsIso.of_isIso_comp_left (H.map (δ v I P')) (H.map (φ ▷ v.obj P'))
@@ -286,7 +273,8 @@ By the diagram `diag:relative_dual_base_change_compatibility`: `u(G I)` and
 `G'(I')` are both internal Homs from `u(G K) ≅ G'(v K)` to `𝟙` (Stacks 0GG5 as
 `RelativelyQuasiPerfect.bijective_pushEvaluation`, transported along `u` by
 `bijective_map_evaluation`), and `θ_I ≫ G' φ` commutes with the two evaluations (the cup product,
-the naturality of `θ`, the trace), so it is invertible (`isIso_of_whiskerRight_comp_eq`). -/
+the naturality of `θ`, the trace), so it is invertible (AxiomMath's
+`CategoryTheory.MonoidalCategory.isIso_of_whiskerRight_comp_of_tensorHomBijective`). -/
 theorem isIso_map_of_evaluation
     (htensor : ∀ A A' : CY,
       letI := adj.rightAdjointLaxMonoidal
@@ -312,7 +300,8 @@ theorem isIso_map_of_evaluation
   -- `G' I'` is an internal Hom from `u (G K)` to `𝟙`, through `θ_K`
   have h₂ := bijective_whiskerRight_whiskerLeft_comp
     (RelativelyQuasiPerfect.bijective_pushEvaluation adj₂ adj₂' hI') (θ.app K)
-  have hψ := isIso_of_whiskerRight_comp_eq h₁ h₂ (θ.app I ≫ G'.map φ) ?_
+  have hψ := MonoidalCategory.isIso_of_whiskerRight_comp_of_tensorHomBijective h₁ h₂
+    (θ.app I ≫ G'.map φ) ?_
   · exact IsIso.of_isIso_comp_left (θ.app I) (G'.map φ)
   simp only [pushPairing_eq_μ, IsIso.hom_inv_id_assoc, Category.assoc]
   have hn := θ.naturality e

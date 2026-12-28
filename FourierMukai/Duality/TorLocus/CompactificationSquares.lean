@@ -143,7 +143,7 @@ def upperTimesCompPullQcIsoOfIsPullback {U W Q : AlgebraicSpaces B S hS} {r : U 
   have : IsIso (upperTimesBaseChange sq hf hUN.1 hUN.2.1 hε) := NatIso.isIso_of_isIso_app _
   asIso (upperTimesBaseChange sq hf hUN.1 hUN.2.1 hε) ≪≫
     Functor.isoWhiskerLeft _ (FourierMukai.Duality.upperTimesIsoPullQc (𝟙 U) _
-      (WeakApproximability.isOpenImmersion_id U)
+      (isOpenImmersion_of_isIso B S hS (𝟙 U.1))
       (by rw [ObjectProperty.FullSubcategory.id_hom, pointsMap_id, Set.range_id]
           exact isClosed_univ) ≪≫ pullQcIdIso U) ≪≫ Functor.rightUnitor _
 

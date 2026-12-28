@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Regular
 public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorSheaf.Operations
 public import StacksFrontier.AlgebraicGeometry.Blowup.ProjectiveSpaceEmbeddingTwist
 public import StacksFrontier.AlgebraicGeometry.Properties.Regular
@@ -41,14 +42,6 @@ namespace Stacks.Blowup
 
 variable {R : Type u} [CommRing R] (I : Ideal R)
 
-/-- On a regular scheme every Weil divisor is locally principal. -/
-private theorem isLocallyPrincipal_of_isRegular {X : Scheme.{u}} [IsNormal X]
-    [IsLocallyNoetherian X] (hX : AlgebraicGeometry.IsRegular X) {D : AlgebraicCycle X ℤ}
-    (hD : D.IsWeilDivisor) : D.IsLocallyPrincipal := fun x ↦ by
-  have := (((isRegular_tfae X).out 1 2 rfl rfl).1 hX).2 x
-  have := IsRegularLocalRing.uniqueFactorizationMonoid (X.presheaf.stalk x)
-  exact hD.exists_isLocalEquation_one x
-
 /-- The classes of the sheaves of the multiples of a divisor on a regular scheme are the multiples
 of the class of its sheaf. -/
 private theorem nonempty_divisorSheaf_zsmul_iso_of_additive {X : Scheme.{u}} [IsNormal X]
@@ -59,7 +52,7 @@ private theorem nonempty_divisorSheaf_zsmul_iso_of_additive {X : Scheme.{u}} [Is
       X.picardClass (T m) (hT m) + X.picardClass (T m') (hT m'))
     (h1 : Nonempty (divisorSheaf D ≅ T 1)) (m : ℤ) : Nonempty (divisorSheaf (m • D) ≅ T m) := by
   have hw (k : ℤ) : (k • D).IsWeilDivisor := fun x hx ↦ hD fun h ↦ hx (by simp [h])
-  have hp (k : ℤ) := isLocallyPrincipal_of_isRegular hX (hw k)
+  have hp (k : ℤ) := (hw k).isLocallyPrincipal_of_isRegular hX
   have hinv (k : ℤ) : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf
       (divisorSheaf (k • D)) :=
     (hp k).isInvertible_divisorSheaf

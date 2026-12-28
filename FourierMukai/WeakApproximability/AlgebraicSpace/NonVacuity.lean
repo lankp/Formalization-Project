@@ -53,11 +53,12 @@ attribute [local instance] pointTopology
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-attribute [local instance] isTriangulated_qcohDerived isTriangulated_support
+attribute [local instance] isTriangulated_qcohDerived
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! The instances `isTriangulated_qcohDerived` and `isTriangulated_support` at the space of an
+/-! The instances `isTriangulated_qcohDerived` and
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn` at the space of an
 object of the site (instance search does not see through its reducible definition). -/
 
 /-- `D_qc` of the space represented by an object of the site is a triangulated subcategory. -/
@@ -70,6 +71,6 @@ theorem isTriangulated_support_represented (T₀ : BigFppfOver B S hS)
     (T : Set (points B S hS (Space.representedSpace T₀).1)) :
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS
       (Space.representedSpace T₀).1 (Space.representedSpace T₀).2 T) :=
-  isTriangulated_support _ T
+  isTriangulated_cohomologySupportedOn _ T
 
 end FourierMukai.WeakApproximability

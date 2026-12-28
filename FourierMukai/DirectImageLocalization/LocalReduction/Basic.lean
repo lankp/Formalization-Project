@@ -13,6 +13,7 @@ import FourierMukai.DirectImageLocalization.CompletedHenselization
 import FourierMukai.DirectImageLocalization.RegularBase
 import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.HenselizationSize
 import FourierMukai.Tags.Attribute
+import StacksFrontier.RingTheory.Henselian.HenselizationMinimalPrimes
 
 /-!
 # Reduction of property (FF) to complete local rings
@@ -124,7 +125,7 @@ theorem HasFullyFaithfulDirectImages.of_completion_strictHenselization {R A : Ty
     have := IsSepClosure.separable (k := ResidueField Rc) (K := K); inferInstance
   have hR : B.Contains (Spec (.of R)) := (Scheme.size_congr e).symm.trans_lt T.left.property
   have hA := B.contains_spec_adicCompletion_of_isHenselization hR K A
-  have : IsNoetherianRing A := IsHenselization.isNoetherianRing (R := Rc) K
+  have : IsNoetherianRing A := isNoetherianRing_of_isHenselization (A := Rc) K
   let := ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
     ((algebraMap Rc A).comp (algebraMap R Rc))).toAlgebra
   have hc := toScheme_map_specAlgHom e hA

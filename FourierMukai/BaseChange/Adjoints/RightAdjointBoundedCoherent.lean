@@ -141,9 +141,9 @@ theorem dbCoh_qcHom_upperTimes_structure
         (dminusCoh_of_isPseudoCoherent hW E.property hEpc)).1.1 hErp
   -- `R𝓗om(E, p^×𝒪) ∈ D^b_coh` (Lemma 5.3 (2), (3))
   have hDb : Dbqc _ (sheafHomObj E.obj ω.obj) :=
-    RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc p hp hX.1 hqp hEpc
+    RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureQcObj p hp hX.1 hqp hEpc
   have hDpc : AlgebraicSpace.IsPseudoCoherent _ (sheafHomObj E.obj ω.obj) :=
-    RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc p hp hX.1 hqp
+    RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj p hp hX.1 hqp
       hEpc hW
       hω.2
   -- Lemma 2.11: `i𝐑𝓗om(E, p^×𝒪) ≅ R𝓗om(E, p^×𝒪)`

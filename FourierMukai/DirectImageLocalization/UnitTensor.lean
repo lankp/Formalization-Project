@@ -66,8 +66,8 @@ private theorem homEquiv_symm_structureUnit_comp_projection (E : D B S hS Y) :
     Equiv.symm_apply_apply, ← Category.assoc,
     ← Mates.pullTensorIso_naturality_left g (structureUnit g) E, Category.assoc]
   congr 1
-  rw [uncurry_map_prod_id, ← NatTrans.comp_app, ← Functor.map_comp,
-    Examples.Elliptic.pull_structureUnit_counit]
+  rw [Stacks.Cohomology.DerivedProjectionFormula.uncurry_map_id_right, ← NatTrans.comp_app,
+    ← Functor.map_comp, Examples.Elliptic.pull_structureUnit_counit]
 
 /-- The composite of `E ≅ 𝒪_Y ⊗^L E`, `η_{𝒪_Y} ⊗^L E`, the projection morphism and
 `𝒪_{Y'} ⊗^L Lg^*E ≅ Lg^*E` is the unit of `E`: its adjoint is the identity of `Lg^*E`. -/

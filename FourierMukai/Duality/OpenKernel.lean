@@ -9,7 +9,10 @@ public import FourierMukai.Duality.Kill
 public import FourierMukai.IntegralTransform.Kernels.Basic
 public import FourierMukai.Reflexivity.Basic
 public import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.Triangulated
 public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonCanonical
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
+import FourierMukai.Duality.ProperShriek
 
 /-!
 # Restriction to an open subspace on `D_qc`: the kernel is detected by a compact object

@@ -94,7 +94,8 @@ scripts/verify_all.sh                   # the mechanical checks end to end (--fu
 
 ## Tactic Selection
 
-- `lia` for linear arithmetic over `ℕ`, `ℤ`, `Fin`, not `omega`; `linarith` over ordered fields.
+- `lia` for linear arithmetic over `ℕ`, `ℤ`, `Fin`, not `omega`, except where it searches through hypotheses on
+  derived categories: `linarith` there; `linarith` over ordered fields.
 - `grind` not in category-theoretic contexts, where it is expensive, nor for arithmetic.
 - `push Not`, not `push_neg` (deprecated) or `by_contra!`, which calls it.
 - A terminal `simp` is not squeezed; a non-terminal one is `simp only [...]`.
@@ -227,7 +228,8 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
   result with `sorry`, importing only Mathlib, AxiomMath and `Defs.lean` files; Lake's comparator checks that
   the library proves each with the three standard axioms (`results/VERIFICATION.md`).  A result is stated in
   one tier; one not stated yet is a line of `Preprints/<KEY>.todo` with its reason.  A solution file imports first
-  what its statement file imports, in that order: Lean keeps the first of two theorems with one name.
+  what its statement file imports, in that order, and so does each file of its folder: Lean keeps the last imported
+  of two theorems with one name, and finds instances in the same way.
 - **The trusted base** is every definition a statement reaches, in `Defs.lean` files or in modules these
   import.  It is read against the mathematics (`artifacts/trusted-base/README.md`), and so is every change
   to it.

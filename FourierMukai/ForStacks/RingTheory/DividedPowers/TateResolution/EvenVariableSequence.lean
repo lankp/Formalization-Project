@@ -66,14 +66,6 @@ Tate resolution, divided power variable, homology exact sequence
 
 namespace DividedPowers.TateResolution
 
-/-- A homogeneous element of odd degree of a strictly graded-commutative algebra has square
-zero. -/
-theorem IsStrictlyGradedComm.mul_self_eq_zero_of_odd {R A : Type*} [CommRing R] [Ring A]
-    [Algebra R A] {𝒜 : ℕ → Submodule R A} [IsStrictlyGradedComm 𝒜] {z : A} {d : ℕ}
-    (hz : z ∈ 𝒜 d) (hd : Odd d) : z * z = 0 := by
-  obtain ⟨k, rfl⟩ := hd
-  simpa [sq] using IsStrictlyGradedComm.odd_sq_zero (𝒜 := 𝒜) hz
-
 /-! ### Lowering and raising the divided powers of the variable -/
 
 namespace EvenVariableAlgebra
@@ -310,7 +302,7 @@ noncomputable def homologyConnecting (n : ℕ) :
         IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := dA) hw0 hz, hdz, mul_zero,
         smul_zero, add_zero]
       rw [eq_neg_of_add_eq_zero_left h0, neg_mul, mul_assoc,
-        IsStrictlyGradedComm.mul_self_eq_zero_of_odd hz hd, mul_zero, neg_zero, smul_zero])
+        mul_self_eq_zero_of_mem_odd 𝒜 d hd hz, mul_zero, neg_zero, smul_zero])
     (fun y hy ↦ by
       have hy0 : y.coeff 0 ∈ 𝒜 (n + 1) := by simpa using hy 0
       refine ⟨(-1 : R) ^ n • (y.coeff 0 * z), Submodule.smul_mem _ _ (by
@@ -320,7 +312,7 @@ noncomputable def homologyConnecting (n : ℕ) :
         coeffLinearMap_apply, LinearMap.mulRight_apply, map_smul,
         IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := dA) hy0 hz, hdz, mul_zero,
         smul_zero, add_zero, evenPolynomialDifferential_coeff, add_mul]
-      rw [mul_assoc, IsStrictlyGradedComm.mul_self_eq_zero_of_odd hz hd, mul_zero, add_zero])
+      rw [mul_assoc, mul_self_eq_zero_of_mem_odd 𝒜 d hd hz, mul_zero, add_zero])
 
 /-- The connecting map sends the class of a cycle $\sum a_i x^{(i)}$ of degree `n` to the class
 of $(-1)^n a_0 z$. -/

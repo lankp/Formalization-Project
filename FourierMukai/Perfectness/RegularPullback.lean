@@ -64,6 +64,6 @@ theorem dbCohSupported_pull_of_isRegularSpace (a : V ⟶ W) (hW : IsNoetherianSp
     (hV : IsNoetherianSpace V) (hreg : IsRegularSpace W) {T : Set (Pts W)} {E : D B S hS W}
     (hE : DbCohSupported W T E) : DbCohSupported V (ptsMap a ⁻¹' T) ((pull a).obj E) :=
   ⟨perf_le_dbCoh hV.1 _ (perf_pull a (dbCoh_le_perf_of_isRegularSpace hW.1 hreg _ hE.1)),
-    (supp_pull_subset a E).trans (Set.preimage_mono hE.2)⟩
+    DirectImageLocalization.supp_pull_subset a hE.2⟩
 
 end FourierMukai.AlgebraicSpace

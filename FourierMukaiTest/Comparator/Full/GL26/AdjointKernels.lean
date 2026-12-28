@@ -3,6 +3,55 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
+import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.AlgebraicSpace.InternalHom.Defs
+import FourierMukai.BaseChange.Adjoints.Defs
+import FourierMukai.BaseChange.Cube.Defs
+import FourierMukai.BaseChange.Defs
+import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.Duality.Defs
+import FourierMukai.Examples.Defs
+import FourierMukai.Examples.EllipticFibration.Defs
+import FourierMukai.IntegralTransform.Defs
+import FourierMukai.IntegralTransform.Kernels.Defs
+import FourierMukai.IntegralTransform.Kernels.Induced.Defs
+import FourierMukai.Mates.Defs
+import FourierMukai.Mates.Monoidal.Defs
+import FourierMukai.Mates.PullPush.Defs
+import FourierMukai.Openness.Defs
+import FourierMukai.Perfectness.Defs
+import FourierMukai.Reflexivity.Defs
+import FourierMukai.RelativelyPerfect.Defs
+import FourierMukai.WeakApproximability.Defs
+import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingSheafDuality
+import StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleHigherDirectImageRestriction
+import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.Basic
+import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImageFTS.Composition
+import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.Projective
+import StacksFrontier.AlgebraicGeometry.Perfect.SupportedClassicalGenerator
+import StacksFrontier.AlgebraicGeometry.Properties.Regular
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineLineDirectImageFree
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangeMap
+import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
+import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSubmodulePushforward
+import StacksFrontier.AlgebraicGeometry.Spaces.FieldExtensionDescent.AlgebraicClosureSite
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompactImageFlatBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InverseImageSliceTensor
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativeSubcategory
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedQuasicoherentDerived
+import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
+import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmpleOpenLocus
+import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorCoherence
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+import StacksFrontier.AlgebraicGeometry.Variety.Curve.Defs
+import StacksFrontier.Homology.DerivedCategory.ZeroDifferentialCoproduct
 import FourierMukai.BaseChange.Adjoints.AdjointKernel
 import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
 import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
@@ -86,8 +135,8 @@ theorem lem_base_change_relative_dualizing_complex {X Y X' Y' : AlgebraicSpaces 
     (f := (ObjectProperty.homMk f : Y₀ ⟶ X₀)) (g := (ObjectProperty.homMk g : X₀' ⟶ X₀))
     (f' := (ObjectProperty.homMk f' : Y₀' ⟶ X₀')) (g' := (ObjectProperty.homMk g' : Y₀' ⟶ Y₀))
     sq adj adj' hX hY hf hfl hg E hE hE'
-  unfold BaseChange.relativeDualBaseChange at h
-  rw [betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap _ _ hT] at h
+  rw [BaseChange.relativeDualBaseChange_eq,
+    betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap _ _ hT] at h
   exact h
 
 section Adjoints

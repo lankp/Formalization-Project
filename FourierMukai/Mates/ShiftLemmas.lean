@@ -9,18 +9,17 @@ public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 public import Mathlib.CategoryTheory.Shift.Adjunction
 public import Mathlib.CategoryTheory.Adjunction.Mates
 public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
+public import StacksFrontier.Algebra.Homology.HomotopyCategory.InducedCommShift
+public import StacksFrontier.CategoryTheory.Shift.DetectingCommShift
 
 /-!
-# Natural transformations that commute with shifts: three criteria
+# Natural transformations that commute with shifts: two criteria
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), Lemma 2.13
 (`lem:spacey_Lipman_Hashimoto`), the `Δ` part: the categorical lemmas used in
 `FourierMukai/Mates/Delta.lean` to show that the isomorphisms `d_{f,g}` (Stacks 0D6D) and `c_{f,g}`
 (Stacks 0D6E) are morphisms of `Δ`-functors.
 
-* `commShift_of_whiskerLeft_essSurj`: a natural transformation `τ : G₁ ⟶ G₂` commutes with the
-  shifts as soon as its restriction `L ◁ τ` along an essentially surjective functor `L` that
-  commutes with the shifts does.
 * `commShift_of_isLeftDerivedFunctor`: the dual of Mathlib's
   `NatTrans.CommShift.of_isRightDerivedFunctor`.  If `LF₂` is a left derived functor of `F₂`
   with counit `α₂`, and `τ' : LF₁ ⟶ LF₂` lies over `τ : F₁ ⟶ F₂` (i.e.
@@ -30,9 +29,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `commShift_conjugateEquiv`: the conjugate (Mathlib's `conjugateEquiv`) of a natural
   transformation that commutes with the shifts, with respect to adjunctions that are compatible
   with the shifts (`Adjunction.CommShift`), commutes with the shifts.
-* `commShift_mapHomotopyCategory`, `commShift_mapHomotopyCategoryCompIso`: the natural
-  transformations induced on homotopy categories of cochain complexes commute with the shifts
-  (Mathlib has the statements for categories of cochain complexes).
+* `commShift_mapHomotopyCategoryId`: a natural transformation `K(𝟭) ⟶ 𝟭` on the homotopy category
+  of cochain complexes that is the identity on complexes commutes with the shifts.
+
+AxiomMath has the criterion for the restriction along an essentially surjective functor
+(`CategoryTheory.NatTrans.commShift_of_whiskerLeft`) and the compatibility with the shifts of the
+natural transformations induced on homotopy categories
+(`CategoryTheory.commShift_mapHomotopyCategory`).
 
 ## Non-vacuity
 
@@ -49,38 +52,6 @@ public noncomputable section
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Category
 
 namespace FourierMukai.Mates
-
-section EssSurj
-
-variable {C D E : Type*} [Category C] [Category D] [Category E]
-  {A : Type*} [AddMonoid A] [HasShift C A] [HasShift D A] [HasShift E A]
-  (L : C ⥤ D) [L.CommShift A] [L.EssSurj]
-  {G₁ G₂ : D ⥤ E} [G₁.CommShift A] [G₂.CommShift A] (τ : G₁ ⟶ G₂)
-
-/-- A natural transformation commutes with the shifts if its restriction along an essentially
-surjective functor that commutes with the shifts does. -/
-theorem commShift_of_whiskerLeft_essSurj [NatTrans.CommShift (whiskerLeft L τ) A] :
-    NatTrans.CommShift τ A where
-  shift_comm a := by
-    have key : ∀ Y : C, (G₁.commShiftIso a).hom.app (L.obj Y) ≫ (τ.app (L.obj Y))⟦a⟧' =
-        τ.app ((L.obj Y)⟦a⟧) ≫ (G₂.commShiftIso a).hom.app (L.obj Y) := by
-      intro Y
-      have h := NatTrans.shift_app_comm (whiskerLeft L τ) a Y
-      simp only [Functor.commShiftIso_comp_hom_app, whiskerLeft_app, comp_obj, assoc] at h
-      rw [← cancel_epi (G₁.map ((L.commShiftIso a).hom.app Y)), h]
-      exact (τ.naturality_assoc ((L.commShiftIso a).hom.app Y) _).symm
-    ext X
-    let e := L.objObjPreimageIso X
-    have n₁ := (G₁.commShiftIso a).hom.naturality e.hom
-    have n₂ := (G₂.commShiftIso a).hom.naturality e.hom
-    have n₃ := τ.naturality (e.hom⟦a⟧')
-    have n₄ := τ.naturality e.hom
-    simp only [comp_obj, Functor.comp_map] at n₁ n₂
-    simp only [NatTrans.comp_app, whiskerRight_app, whiskerLeft_app, comp_obj]
-    rw [← cancel_epi (G₁.map (e.hom⟦a⟧')), reassoc_of% n₁, ← Functor.map_comp, n₄,
-      Functor.map_comp, reassoc_of% (key _), reassoc_of% n₃, n₂]
-
-end EssSurj
 
 section LeftDerived
 
@@ -185,26 +156,6 @@ section Homotopy
 
 variable {V W : Type*} [Category V] [Preadditive V] [Category W] [Preadditive W]
 
-/-- The natural transformation induced on the homotopy categories of cochain complexes by a
-natural transformation of additive functors commutes with the shifts. -/
-theorem commShift_mapHomotopyCategory {F G : V ⥤ W} {_ : F.Additive} {_ : G.Additive}
-    (τ : F ⟶ G) :
-    NatTrans.CommShift (NatTrans.mapHomotopyCategory τ (ComplexShape.up ℤ)) ℤ := by
-  have e : whiskerLeft (HomotopyCategory.quotient V (ComplexShape.up ℤ))
-        (NatTrans.mapHomotopyCategory τ (ComplexShape.up ℤ)) =
-      (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom ≫
-        whiskerRight (NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ))
-          (HomotopyCategory.quotient W (ComplexShape.up ℤ)) ≫
-        (G.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv := by
-    ext K
-    simp only [NatTrans.comp_app, whiskerLeft_app, whiskerRight_app, comp_obj]
-    exact ((id_comp _).trans (comp_id _)).symm
-  have : NatTrans.CommShift (whiskerLeft (HomotopyCategory.quotient V (ComplexShape.up ℤ))
-      (NatTrans.mapHomotopyCategory τ (ComplexShape.up ℤ))) ℤ := by
-    rw [e]
-    infer_instance
-  exact commShift_of_whiskerLeft_essSurj (HomotopyCategory.quotient V (ComplexShape.up ℤ)) _
-
 /-- A natural transformation `K(𝟭) ⟶ 𝟭` of the homotopy category of cochain complexes whose
 components at complexes are identities commutes with the shifts. -/
 theorem commShift_mapHomotopyCategoryId {_ : (𝟭 V).Additive}
@@ -229,7 +180,7 @@ theorem commShift_mapHomotopyCategoryId {_ : (𝟭 V).Additive}
       ℤ := by
     rw [e]
     infer_instance
-  exact commShift_of_whiskerLeft_essSurj (HomotopyCategory.quotient V (ComplexShape.up ℤ)) _
+  exact NatTrans.commShift_of_whiskerLeft (HomotopyCategory.quotient V (ComplexShape.up ℤ)) _ this
 
 variable {W' : Type*} [Category W'] [Preadditive W']
 
@@ -264,17 +215,6 @@ theorem whiskerLeft_quotient_mapHomotopyCategoryCompIso_hom {F : V ⥤ W} {G : W
   refine Eq.trans ?_ (id_comp _).symm
   refine Eq.trans ?_ (id_comp _).symm
   exact (comp_id _).symm
-
-/-- Mathlib's isomorphism `K(F) ⋙ K(G) ≅ K(H)` induced by `F ⋙ G ≅ H` commutes with the
-shifts. -/
-theorem commShift_mapHomotopyCategoryCompIso {F : V ⥤ W} {G : W ⥤ W'} {H : V ⥤ W'}
-    {_ : F.Additive} {_ : G.Additive} {_ : H.Additive} (e : F ⋙ G ≅ H) :
-    NatTrans.CommShift (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom ℤ := by
-  have : NatTrans.CommShift (whiskerLeft (HomotopyCategory.quotient V (ComplexShape.up ℤ))
-      (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom) ℤ := by
-    rw [whiskerLeft_quotient_mapHomotopyCategoryCompIso_hom e]
-    infer_instance
-  exact commShift_of_whiskerLeft_essSurj (HomotopyCategory.quotient V (ComplexShape.up ℤ)) _
 
 end Homotopy
 

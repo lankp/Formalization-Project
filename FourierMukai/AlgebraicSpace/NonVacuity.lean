@@ -62,17 +62,6 @@ theorem coversTop_self (J : GrothendieckTopology C) : J.CoversTop (fun Y : C ↦
   Sieve.id_mem_iff_eq_top.1
     ((Sieve.mem_ofObjects_iff (fun Y : C ↦ Y) (𝟙 Y)).2 ⟨Y, ⟨𝟙 Y⟩⟩) ▸ J.top_mem Y
 
-/-- Every section of a zero sheaf of modules vanishes (AxiomMath's
-`Stacks.SheafOfModules.eq_zero_of_isZero`, reproduced). -/
-theorem eq_zero_of_isZero {Z : SheafOfModules.{u} R} (hZ : IsZero Z) (X : Cᵒᵖ)
-    (x : Z.val.obj X) : x = 0 := by
-  have h : (𝟙 Z : Z ⟶ Z).val.app X x = (0 : Z ⟶ Z).val.app X x := by
-    rw [hZ.eq_of_src (𝟙 Z) 0]
-  have h0 : (0 : Z ⟶ Z).val.app X x = 0 := by
-    change (0 : Z.val ⟶ Z.val).app X x = 0
-    simp
-  simpa [h0] using h
-
 /-- A zero sheaf of modules is of finite type (AxiomMath's
 `PresheafOfModules.isFiniteType_of_isZero`, reproduced). -/
 theorem isFiniteType_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
@@ -80,7 +69,7 @@ theorem isFiniteType_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
   refine ⟨C, fun Y ↦ Y, coversTop_self J, fun _ ↦ ⟨0, fun j ↦ j.elim0, ?_⟩⟩
   intro V f t
   refine ⟨⊤, J.top_mem V, fun W g _ ↦ ⟨fun j ↦ j.elim0, ?_⟩⟩
-  rw [Fin.sum_univ_zero, eq_zero_of_isZero hM _ t, map_zero]
+  rw [Fin.sum_univ_zero, SheafOfModules.eq_zero_of_isZero hM _ t, map_zero]
 
 /-- **Stacks 03DL(8) for a zero module**: a zero sheaf of modules is coherent (AxiomMath's
 `SheafOfModules.IsCoherentOnSite.of_isZero`, reproduced). -/
@@ -96,7 +85,7 @@ theorem isCoherentOnSite_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
         (((PresheafOfModules.relations M.val s).restrictₛₗ h.op) y).val k
           = R.obj.map h.left.op (y.val k) := fun _ _ _ ↦ rfl
     refine ⟨Over U, fun Z ↦ Z, coversTop_self (J.over U), fun Z ↦ ⟨n, fun j ↦
-      ⟨Pi.single j 1, LinearMap.mem_ker.2 (eq_zero_of_isZero hM _ _)⟩, ?_⟩⟩
+      ⟨Pi.single j 1, LinearMap.mem_ker.2 (SheafOfModules.eq_zero_of_isZero hM _ _)⟩, ?_⟩⟩
     intro V f t
     refine ⟨⊤, (J.over U).top_mem V, fun W g _ ↦
       ⟨fun j ↦ R.obj.map g.left.op (t.val j), ?_⟩⟩
@@ -107,7 +96,7 @@ theorem isCoherentOnSite_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
     rw [hres g t j]
     have hδ : ∀ i : Fin n,
         (((PresheafOfModules.relations M.val s).restrictₛₗ (g ≫ f).op)
-          ⟨Pi.single i 1, LinearMap.mem_ker.2 (eq_zero_of_isZero hM _ _)⟩).val j
+          ⟨Pi.single i 1, LinearMap.mem_ker.2 (SheafOfModules.eq_zero_of_isZero hM _ _)⟩).val j
           = if i = j then (1 : R.obj.obj (op W.left)) else 0 := by
       intro i
       refine Eq.trans (hres (g ≫ f) _ j) ?_

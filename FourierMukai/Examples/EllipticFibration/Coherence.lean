@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 public import FourierMukai.Examples.EllipticFibration.IdealSheafRelativelyPerfect
@@ -14,6 +15,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.DiagonalProper
 public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
 
 /-!
 # `C_f` and `𝓘_{Δ_f}` are bounded with coherent cohomology
@@ -28,7 +30,6 @@ the cone of the unit; its cohomology is the coherent ideal sheaf).
 * `isClosedImmersion_diagonal`, `isProperHom_diagonal`: for `f` proper, the
   diagonal `Δ_f : Y ⟶ Y ×_X Y` of `AlgebraicSpaces` is a closed immersion and proper (Stacks
   04XZ; transported from the presheaf diagonal by `IntegralTransform.isPullback_diagonal_hom`).
-* `dbCoh_structureObj`: `𝒪_X ∈ D^b_coh(X)` (perfect, hence pseudo-coherent: Stacks 08G8).
 * `dbCoh_diagCone`, `dbCoh_diagIdeal`: for `f : Y ⟶ X` proper with `X` Noetherian, `C_f` and
   `𝓘_{Δ_f} = C_f[-1]` lie in `D^b_coh(Y ×_X Y)`.
 
@@ -99,15 +100,6 @@ end Diagonal
 /-! ### `D^b_coh` -/
 
 section DbCoh
-
-/-- **`𝒪_X ∈ D^b_coh(X)`**: in degree zero, quasi-coherent, and perfect hence pseudo-coherent
-(Stacks 08G8). -/
-theorem dbCoh_structureObj (X : AlgebraicSpaces B S hS) : DbCoh X (structureObj X) :=
-  dbCoh_iff.2 ⟨(Perfectness.dbqc_iff _).2
-      ⟨⟨0, 0, inferInstanceAs (DerivedCategory.IsGE (structureDerived X) 0),
-        inferInstanceAs (DerivedCategory.IsLE (structureDerived X) 0)⟩,
-          Dqc_structureObj X⟩,
-    RingedSite.isPseudoCoherent_of_isPerfect_general _ (RelativelyQuasiPerfect.perf_structureObj X)⟩
 
 end DbCoh
 

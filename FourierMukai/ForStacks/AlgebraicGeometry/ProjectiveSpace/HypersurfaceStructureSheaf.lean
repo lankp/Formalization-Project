@@ -10,6 +10,7 @@ public import StacksFrontier.AlgebraicGeometry.Chow.Degrees.DimensionLayerStruct
 public import StacksFrontier.AlgebraicGeometry.Cohomology.ClosedImmersionSections
 public import StacksFrontier.AlgebraicGeometry.DeRham.ProjectiveSpaceHodgeCohomology
 public import StacksFrontier.AlgebraicGeometry.Divisors.RegularSectionIdealSequence
+public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.CanonicalTwist
 public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.GlobalFunctions
 public import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.HypersurfaceCohomology
 public import StacksFrontier.Homology.TorAmplitude.FaithfullyFlat
@@ -29,8 +30,6 @@ of the cohomology groups when `R` is a field.
   with inverse `M`.
 * `Stacks.ProjectiveSpace.Cohomology.exists_shortExact_twistingSheaf_neg`: the sequence
   `0 ⟶ 𝒪(-d) ⟶ 𝒪 ⟶ 𝒪_Z ⟶ 0` of a hypersurface of degree `d`.
-* `Stacks.ProjectiveSpace.Cohomology.isZero_twistCohomology_of_neg_of_le`: the cohomology of
-  `𝒪(d)` on `ℙⁿ_R` vanishes for `-n ≤ d < 0`.
 * `Stacks.ProjectiveSpace.Cohomology.isZero_rightDerived_sections_of_ker_eq_zeroScheme`: the
   higher cohomology of `𝒪_Z` vanishes.
 * `Stacks.ProjectiveSpace.Cohomology.bijective_appTop_of_ker_eq_zeroScheme`: restriction of
@@ -146,16 +145,6 @@ theorem exists_shortExact_twistingSheaf_neg [IsDomain R] {d : ℕ} (F : polyGrad
     i (hi.trans (congrArg _ ht).symm)
   exact ⟨s, f, g, w, ht, hf, hg, hse⟩
 
-/-- **The cohomology of `𝒪(d)` on `ℙⁿ_R` vanishes for `-n ≤ d < 0`** [Stacks, Tag 01XT]: AxiomMath's
-`Stacks.AlgebraicGeometry.ProjectiveSpaceHodge.isZero_twistCohomology_of_neg`, for `n` instead of
-`m + 1`. -/
-theorem isZero_twistCohomology_of_neg_of_le {d : ℤ} (hd : d < 0) (hn : -(n : ℤ) ≤ d) (q : ℕ) :
-    IsZero (twistCohomology R n d q) := by
-  obtain _ | m := n
-  · lia
-  · exact Stacks.AlgebraicGeometry.ProjectiveSpaceHodge.isZero_twistCohomology_of_neg
-      (by push_cast at hn; exact hn) hd q
-
 open StacksDraft.TorAmplitude.FaithfullyFlat (isZero_restrictScalars_iff)
 
 variable [IsDomain R] {d : ℤ} (hd : 0 < d) (hn : d ≤ n)
@@ -181,7 +170,7 @@ theorem exists_forall_isIso_rightDerived_map :
       (twistingSheafModule (polyGrading R n) d) s hs)
     (twistingSheafModule (polyGrading R n) (-d)) (twistNegTensorIsoUnit (polyGrading R n) hgen d)
   have hz (q : ℕ) := (isZero_restrictScalars_iff (coeffScalar R n) _).1
-    (isZero_twistCohomology_of_neg_of_le R n (d := -d) (by lia) (by lia) q)
+    (isZero_twistCohomology_of_neg_le R n (-d) (by lia) (by lia) q)
   exact ⟨g, fun q ↦ Stacks.Cohomology.RightDerivedDelta.isIso_rightDerived_map_g hse
     (Stacks.Cohomology.sectionsFunctor (AlgebraicGeometry.Proj (polyGrading R n)) ⊤) q (hz q)
     (hz (q + 1))⟩

@@ -10,6 +10,7 @@ public import FourierMukai.AlgebraicSpace.ZariskiSite.Morphisms
 public import FourierMukai.Mates.EquivalenceOn
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.GlobalDerivedHomBaseChange
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Derived pullback and direct image for a homomorphism of rings
@@ -35,7 +36,7 @@ scalars, and the units and the counits of the two adjunctions correspond to each
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
-open FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence FourierMukai.Mates
+open FourierMukai.CategoricalPreliminaries FourierMukai.Mates
 
 namespace FourierMukai.AlgebraicSpace.Affine
 

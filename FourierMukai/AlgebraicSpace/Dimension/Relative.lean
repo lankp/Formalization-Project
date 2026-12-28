@@ -5,12 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.Dimension.Defs
-public import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 public import StacksFrontier.AlgebraicGeometry.Spaces.DimensionZeroOverField
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.RelativeDimension
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeDimensionBaseChange
+import FourierMukai.AlgebraicSpace.Points.Maps
+import StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationDescent
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativelyPerfectClosedFibre
 
 /-!
 # Relative dimension and the dimensions of the fibres

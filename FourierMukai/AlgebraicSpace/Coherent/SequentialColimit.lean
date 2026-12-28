@@ -8,7 +8,10 @@ module
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.SequentialColimit
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.CountablyGenerated
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.HomotopyColimitCompact
-public import FourierMukai.Invariance.PseudoCoherent
+public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PushforwardSheafHomHomotopyColimit
+public import StacksFrontier.AlgebraicGeometry.Spaces.SpaceDerivedCategory
+import FourierMukai.WeakApproximability.AlgebraicSpace.PerfVanishing
 
 /-!
 # Bounded complexes with countably generated cohomology
@@ -47,13 +50,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- The modules on an algebraic space form a Grothendieck abelian category. -/
-theorem isGrothendieckAbelian_modules (X : AlgebraicSpaces B S hS) :
-    IsGrothendieckAbelian.{u} (Space.Modules.{u, u} B S hS X.1 X.2) :=
-  have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C :=
-    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.1))
-  SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
 
 attribute [local instance] isGrothendieckAbelian_modules
 

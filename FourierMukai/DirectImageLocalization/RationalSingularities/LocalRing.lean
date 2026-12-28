@@ -11,6 +11,7 @@ import FourierMukai.AlgebraicSpace.ZariskiSite.Morphisms
 import FourierMukai.DirectImageLocalization.Isomorphism
 import FourierMukai.DirectImageLocalization.StructureUnitPermanence
 import StacksFrontier.AlgebraicGeometry.Spaces.Flat.SpecStalkAffineNhdsSystem
+import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpaceYoneda
 
 /-!
 # Rings with rational singularities

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
+import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
 
 /-!
 # `D(𝒪_X)` is locally `u`-small; LP26 Theorem 1.1 on algebraic spaces
@@ -75,7 +76,7 @@ attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheaf
 
 attribute [local instance] pointTopology
 
-attribute [local instance] isTriangulated_qcohDerived isTriangulated_support
+attribute [local instance] isTriangulated_qcohDerived
 
 attribute [local instance] isTriangulated_qcohDerived_represented
   isTriangulated_support_represented

@@ -25,6 +25,7 @@ the unit `B → D ⊗ᴸ_A B` of the adjunction between derived extension and re
 public section
 
 open CategoryTheory CochainComplex.ExtendScalars
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 universe u
 
@@ -77,26 +78,20 @@ lemma isIso_extendRestrictScalarsAdj_unit_app_retractComplex :
           ((ModuleCat.extendScalars.{u, u, u} i).map_isZero hX)).isoZero)
   exact HomologicalComplex.Hom.isIso_of_components η
 
-/-- The diagram chase in the proof of `isIso_unit_app_retractComplex`. -/
-private lemma isIso_of_comp_eq {𝒟 : Type*} [Category* 𝒟] {X Y Z W : 𝒟} (η : X ⟶ Y) (c : Y ⟶ Z)
-    (u : X ⟶ W) (s : W ⟶ Z) (hc : IsIso c) (hu : IsIso u) (hs : IsIso s) (w : η ≫ c = u ≫ s) :
-    IsIso η := by
-  have h : η = (u ≫ s) ≫ inv c := by rw [← w, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-  rw [h]
-  infer_instance
-
 include hsq hg in
 /-- **The unit at a ring.**  If `i : A → D` is flat and `D ⊗_A B = B`, the unit
 `B ⟶ D ⊗ᴸ_A B` of derived extension and restriction of scalars along `i` is an isomorphism of
 `D(A)`. -/
 theorem isIso_unit_app_retractComplex (hi : i.Flat) :
-    IsIso ((restrictAdjunction i).unit.app (DerivedCategory.Q.obj (retractComplex ρ))) := by
+    IsIso ((totalDerivedExtensionScalarsAdjunction i).unit.app
+      (DerivedCategory.Q.obj (retractComplex ρ))) := by
   have h₁ := (totalDerivedExtensionScalars.{u, u, u} i).isIso_comparison_app_of_flat hi
     (retractComplex ρ)
   have h₂ := isIso_extendRestrictScalarsAdj_unit_app_retractComplex hsq hg
-  refine isIso_of_comp_eq _ _ _ _ ?_ ?_ ?_ (restrictAdjunction_unit_app_Q i (retractComplex ρ))
-  · exact Functor.map_isIso _ _
-  · exact Functor.map_isIso _ _
-  · exact ((ModuleCat.restrictScalars.{u, u, u} i).mapDerivedCategoryFactors.app _).isIso_inv
+  refine (isIso_comp_right_iff _ ((ModuleCat.restrictScalars.{u, u, u} i).mapDerivedCategory.map
+    ((totalDerivedExtensionScalars.{u, u, u} i).comparison.app (retractComplex ρ)))).1 ?_
+  rw [totalDerivedExtensionScalarsAdjunction_unit_app_Q]
+  exact IsIso.comp_isIso' (Functor.map_isIso _ _)
+    ((ModuleCat.restrictScalars.{u, u, u} i).mapDerivedCategoryFactors.app _).isIso_inv
 
 end CochainComplex.DerivedExtensionScalars

@@ -54,13 +54,31 @@ namespace AlgebraicGeometry
 variable (R : CommRingCat.{u})
 
 /-- The comparison $\Gamma(X, M) \to R\Gamma(X, M)$ for complexes of modules on a scheme over $A$
+is induced by the unit of the right derived functor $R\Gamma(X, -)$. -/
+theorem globalSectionsComplexComparisonNatTrans_eq {A : Type u} [CommRing A] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of A)) :
+    globalSectionsComplexComparisonNatTrans f =
+      Functor.whiskerLeft _ (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)).inv ≫
+        (Functor.associator _ _ _).inv ≫
+        Functor.whiskerRight
+          (((globalSectionsOver f).mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv)
+          DerivedCategory.Qh ≫
+        (Functor.associator _ _ _).hom ≫
+        Functor.whiskerLeft (HomotopyCategory.quotient X.Modules (ComplexShape.up ℤ))
+          (derivedGlobalSectionsOverUnit f) ≫
+        (Functor.associator _ _ _).inv ≫
+        Functor.whiskerRight (DerivedCategory.quotientCompQhIso X.Modules).hom
+          (derivedGlobalSectionsOver f) :=
+  rfl
+
+/-- The comparison $\Gamma(X, M) \to R\Gamma(X, M)$ for complexes of modules on a scheme over $A$
 commutes with the shifts. -/
 instance instCommShiftGlobalSectionsComplexComparison {A : Type u} [CommRing A] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of A)) : NatTrans.CommShift (globalSectionsComplexComparisonNatTrans f) ℤ := by
   have := Functor.IsRightDerivedFunctor.natTrans_commShift (derivedGlobalSectionsOver f)
     (derivedGlobalSectionsOverUnit f)
     (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) ℤ
-  unfold globalSectionsComplexComparisonNatTrans
+  rw [globalSectionsComplexComparisonNatTrans_eq]
   infer_instance
 
 /-- The adjunction between $M \mapsto \widetilde{M}$ and $R\Gamma(\operatorname{Spec} R, -)$ on

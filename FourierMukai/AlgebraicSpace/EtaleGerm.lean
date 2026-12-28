@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.AlgebraicSpace.Localization.Counit
 public import FourierMukai.AlgebraicSpace.Noetherian
 public import FourierMukai.AlgebraicSpace.Points.QuasiAffine
 public import FourierMukai.AlgebraicSpace.QuasiExcellent
@@ -16,6 +15,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactPointSpace
 public import StacksFrontier.AlgebraicGeometry.Spaces.ReducedClosedSubspace
 public import StacksFrontier.AlgebraicGeometry.Spaces.Representability
+import FourierMukai.AlgebraicSpace.Localization.Flat
 
 /-!
 # Étale germs of an algebraic space

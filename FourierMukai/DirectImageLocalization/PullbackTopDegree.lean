@@ -57,17 +57,6 @@ section Abstract
 variable {A C : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
   [Category C] [Abelian C] [HasDerivedCategory C]
 
-/-- The canonical isomorphism `H^d(N[-d]) ≅ N` is natural in `N`. -/
-private theorem homologySingleIso_hom_naturality {N N' : A} (φ : N ⟶ N') (d : ℤ) :
-    (DerivedCategory.homologyFunctor A d).map ((DerivedCategory.singleFunctor A d).map φ) ≫
-        (Stacks.AlgebraicGeometry.TopDegreeBaseChange.homologySingleIso N' d).hom =
-      (Stacks.AlgebraicGeometry.TopDegreeBaseChange.homologySingleIso N d).hom ≫ φ := by
-  have h₁ := (DerivedCategory.homologyFunctorFactors A d).hom.naturality
-    ((CochainComplex.singleFunctor A d).map φ)
-  have h₂ := HomologicalComplex.singleObjHomologySelfIso_hom_naturality (ComplexShape.up ℤ) d φ
-  exact (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _) h₁).trans <|
-    (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·) h₂).trans (Category.assoc _ _ _).symm
-
 variable (P mp : C ⥤ A) [P.Additive] (κ : P ⟶ mp) (L : DerivedCategory C ⥤ DerivedCategory A)
   (cmp : DerivedCategory.Qh ⋙ L ⟶ P.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
 
@@ -253,7 +242,8 @@ private theorem homology_map_comp_naturality (T : C ⥤ A)
     rw [Category.assoc, ← h₂]
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁).trans (Category.assoc _ _ _))
   simp only [topDegreeComparison, Category.assoc]
-  rw [← homologySingleIso_hom_naturality, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc,
+  rw [← Stacks.AlgebraicGeometry.TopDegreeBaseChange.homologySingleIso_hom_naturality,
+    ← Functor.map_comp_assoc, ← Functor.map_comp_assoc,
     ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, ← L.map_comp, h, L.map_comp,
     Category.assoc, hc, Category.assoc]
 

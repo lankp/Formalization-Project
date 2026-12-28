@@ -5,10 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.RelativelyQuasiPerfect.Preservation
-public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
-public import FourierMukai.CategoricalPreliminaries.StacksBridges
+public import FourierMukai.AlgebraicSpace.DqcFunctors.RightAdjoint.Defs
 public import FourierMukai.CategoricalPreliminaries.CompactAdjunction
+public import FourierMukai.CategoricalPreliminaries.StacksBridges
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+public import FourierMukai.RelativelyQuasiPerfect.Preservation
 
 /-!
 # GL26 Lemma 5.11: `f`-quasi-perfectness via small coproducts

@@ -12,6 +12,7 @@ public import FourierMukai.ForStacks.CategoryTheory.Adjunction.HomBaseChange
 public import FourierMukai.ForStacks.Homology.Tor.HomUnitBaseChange
 public import FourierMukai.Mates.TorIndependentOfFlat
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.GlobalDerivedHomBaseChangeIso
+import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
 
 /-!
 # Flat base change of groups of morphisms
@@ -110,11 +111,6 @@ private theorem trans_square {𝒞 : Type*} [Category* 𝒞] {X X' X'' : 𝒞} {
     (h' : b ≫ e'.hom = e'.hom ≫ c) : a ≫ (e ≪≫ e').hom = (e ≪≫ e').hom ≫ c := by
   rw [Iso.trans_hom, reassoc_of% h, h', Category.assoc]
 
-private theorem map_square {𝒞 𝒟 : Type*} [Category* 𝒞] [Category* 𝒟] (F : 𝒞 ⥤ 𝒟) {X X' : 𝒞}
-    {a : X ⟶ X} {b : X' ⟶ X'} {k : X ⟶ X'} (h : a ≫ k = k ≫ b) :
-    F.map a ≫ F.map k = F.map k ≫ F.map b := by
-  rw [← F.map_comp, h, F.map_comp]
-
 /-- For a commutative square over `Spec R' ⟶ Spec R`, the derived pullback `Lq^*` sends
 multiplication by `r ∈ R` on `C ∈ D(Y)` to multiplication by the image of `r` in `R'` on
 `Lq^*C`. -/
@@ -129,7 +125,7 @@ theorem pull_map_mulNatTrans_app_of_comp_eq (w : q ≫ f = f' ≫ representedSpa
   have h₁ := congrArg (fun τ ↦ NatTrans.app τ C)
     ((pullTensor q).hom.naturality ((pullAffine f).map (r • 𝟙 I)))
   have h₂ := congrArg (fun τ ↦ NatTrans.app τ ((pull q).obj C))
-    (map_square (tensor Y') (σ.inv.naturality (r • 𝟙 I)))
+    (map_comp_naturality (tensor Y') (σ.inv.naturality (r • 𝟙 I)))
   have h₃ := congrArg (fun a ↦ (k ≪≫ c).hom ≫ ((tensor Y').map ((pullAffine f').map a)).app _)
     (Affine.derivedExtendScalars_map_smul_id g r I)
   exact pull_map_mulNatTrans_app_of_iso f f' q C (k ≪≫ c) ((trans_square k c h₁ h₂).trans h₃)

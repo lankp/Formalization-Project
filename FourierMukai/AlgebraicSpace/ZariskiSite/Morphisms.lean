@@ -7,12 +7,12 @@ module
 
 public import FourierMukai.AlgebraicSpace.EtaleLocality
 public import FourierMukai.AlgebraicSpace.ZariskiSite.Equivalence
-public import FourierMukai.BaseChange.MorphismOfAdjoints
 public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedProjectionFormula
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedFourierMukai
 public import FourierMukai.Mates.EquivalenceOn
 public import StacksFrontier.AlgebraicGeometry.Spaces.LocallyPrincipalComplement
 public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.UnitComparison
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Derived pullbacks and direct images on the Zariski site and on the small étale site

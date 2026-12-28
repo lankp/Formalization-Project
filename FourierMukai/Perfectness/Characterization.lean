@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.Perfectness.Affine
 public import FourierMukai.Perfectness.Defs
+public import FourierMukai.Perfectness.FlatDimension.Perfect
 public import FourierMukai.Statements.NonVacuity
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
@@ -178,21 +179,6 @@ end Conditions
 section Implications
 
 variable {X : AlgebraicSpaces B S hS} {E : D B S hS X}
-
-/-- **Proposition 3.12, (1) ⇒ (2)** (`prop:perfectness1` ⇒ `prop:perfectness2`): on a
-quasi-compact algebraic space a perfect object has finite flat dimension.  The two bounds are
-AxiomMath's uniform bounds for `P ⊗^L -`, `P` perfect. -/
-theorem hasFiniteFlatDimension_of_perf
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HasFiniteFlatDimension X E := by
-  have hEq : Dqc X E := AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X E hE
-  refine ⟨hEq, fun A hA ↦ ?_⟩
-  obtain ⟨⟨a, b, ha, hb⟩, hAq⟩ := (dbqc_iff A).1 hA
-  obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect hXqc E
-    hE
-  obtain ⟨m, hm⟩ := AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE
-    hXqc E hE A b hb
-  exact (dbqc_iff _).2 ⟨⟨a + c, m, hc A a ha, hm⟩,
-    AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X E A hEq hAq⟩
 
 /-- On a quasi-compact algebraic space a perfect object lies in `D^b_qc` (Proposition 3.12,
 (1) ⇒ (2), applied to `𝒪_X`). -/

@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-public import FourierMukai.IntegralTransform.Kernels.Defs
 public import FourierMukai.Mates.CommShiftTwoRestriction
 public import FourierMukai.Mates.MonoidalRestrict
 public import FourierMukai.Tags.Attribute
@@ -15,6 +14,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUn
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedMonoidal
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackMonoidal
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 
 /-!
 # The definitions of the monoidal structures on the derived categories

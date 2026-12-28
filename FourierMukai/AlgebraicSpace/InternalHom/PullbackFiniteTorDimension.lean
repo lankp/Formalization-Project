@@ -6,8 +6,13 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.InternalHom.CoheratorIndependence
-public import FourierMukai.RelativelyPerfect.Locality
-public import FourierMukai.Statements.NonVacuity
+public import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleStructureSheafPerfect
+import FourierMukai.AlgebraicSpace.AffineCharts
+import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.AlgebraicSpace.InternalHom.Pullback
+import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafHom
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 public import
     StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 
@@ -56,7 +61,7 @@ derived pullback, internal hom, pseudo-coherent, finite Tor dimension, algebraic
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 
 namespace FourierMukai.AlgebraicSpace
 

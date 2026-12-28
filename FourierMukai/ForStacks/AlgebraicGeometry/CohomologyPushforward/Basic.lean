@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyPushforward.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.StalkMaps.Defs
+public import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.HypercohomologyEdge
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.EdgeMorphismOnARingedSite
 import FourierMukai.ForStacks.AlgebraicGeometry.CohomologyPullback.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkPullback.Basic
@@ -40,27 +41,6 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
 
 universe u
-
-namespace Stacks.Cohomology.HypercohomologyEdge.HomologyComparison
-
-variable {A B : Type*} [Category A] [Abelian A] [Category B] [Abelian B] (F : A ⥤ B) [F.Additive]
-  [Limits.PreservesFiniteLimits F]
-
-/-- For a left exact functor `F` and a complex `K` with $K^i = 0$ for $i < m$, the map
-$H^m(F(K)) \to F(H^m(K))$ is an isomorphism. -/
-theorem isIso_homologyComparison_of_isStrictlyGE (K : CochainComplex A ℤ) (m : ℤ)
-    [K.IsStrictlyGE m] : IsIso (homologyComparison F K m) := by
-  have h0 : Limits.IsZero (K.X (m - 1)) := K.isZero_of_isStrictlyGE m _ (by lia)
-  have h1 : IsIso (K.homologyπ m) :=
-    K.isIso_homologyπ (m - 1) m (by simp) (h0.eq_of_src _ _)
-  have h2 : IsIso (((F.mapHomologicalComplex (.up ℤ)).obj K).homologyπ m) :=
-    HomologicalComplex.isIso_homologyπ _ (m - 1) m (by simp) ((F.map_isZero h0).eq_of_src _ _)
-  have h3 := homologyπ_comp_homologyComparison F K m
-  have h4 := isIso_cyclesComparison F K m
-  rw [← isIso_comp_left_iff (((F.mapHomologicalComplex (.up ℤ)).obj K).homologyπ m), h3]
-  infer_instance
-
-end Stacks.Cohomology.HypercohomologyEdge.HomologyComparison
 
 namespace Stacks.Duality
 
@@ -192,7 +172,7 @@ theorem isIso_cohomologyPushforwardMap_app_of_isGE (L : DerivedCategory X.Module
   let e' : Q.obj R.cocomplex ≅ L := (asIso (Q.map R.ι)).symm ≪≫ e
   rw [← NatTrans.isIso_app_iff_of_iso _ e']
   have h1 := isIso_complexPushforwardUnit g R.cocomplex
-  have h2 := HomologyComparison.isIso_homologyComparison_of_isStrictlyGE
+  have h2 := HomologyComparison.isIso_homologyComparison_of_isStrictlyGE_self
     (Scheme.Modules.pushforward g) R.cocomplex m
   have h3 := homologyFunctor_map_complexPushforwardUnit_comp g R.cocomplex m
   have h4 : IsIso ((homologyFunctorFactors Y.Modules m).hom.app _ ≫

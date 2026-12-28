@@ -5,10 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.DerivedCohomologyGrowth
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
-public import FourierMukai.IntegralTransform.Kernels.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
+import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 
 /-!
 # Tensoring with an invertible module, on the small étale site of a scheme

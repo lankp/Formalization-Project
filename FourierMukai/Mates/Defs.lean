@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Duality.Defs
+public import FourierMukai.AlgebraicSpace.DqcFunctors.RightAdjoint.Defs
 public import FourierMukai.Mates.PullPush.Defs
 public import FourierMukai.Tags.Attribute
 

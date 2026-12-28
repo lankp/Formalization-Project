@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Affine.Basic
 public import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
 public import FourierMukai.DirectImageLocalization.LocalFunctor
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense

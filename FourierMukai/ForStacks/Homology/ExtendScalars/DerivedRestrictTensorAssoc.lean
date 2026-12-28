@@ -286,8 +286,9 @@ def derivedRestrictTensorAssocKFlatIso (ha' : a'.Flat) :
       (restrictTensorAssocNatIso hsq ha hj)) ≪≫
     (asIso (resᶠ.map (derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e)) :).symm
 
-/-- The diagram chase in the proof of `derivedRestrictTensorAssocKFlatIso_hom_app_comp`. -/
-private lemma derivedRestrictTensorAssocKFlatIso_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z W : 𝒟}
+/-- If an isomorphism is `α` followed by `φ` and the inverse of `β`, its composite with `β` is `α`
+followed by `φ`. -/
+lemma iso_trans_trans_symm_hom_comp {𝒟 : Type*} [Category* 𝒟] {X Y Z W : 𝒟}
     (α : X ≅ Y) (φ : Y ≅ Z) (β : W ≅ Z) :
     (α ≪≫ φ ≪≫ β.symm).hom ≫ β.hom = α.hom ≫ φ.hom := by
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -307,7 +308,7 @@ lemma derivedRestrictTensorAssocKFlatIso_hom_app_comp (ha' : a'.Flat)
   have := isIso_derivedRestrictTensorKFlat_comp₁₂Comparison (i₁ := i₁) (i₂ := i₂) (a'' := a'')
     (j'' := j'') (e := e)
   exact congrArg (fun τ ↦ ((NatTrans.app τ P).app Q).app M)
-    (derivedRestrictTensorAssocKFlatIso_diagram
+    (iso_trans_trans_symm_hom_comp
       (asIso (resᶠ.map (derivedRestrictTensorComp₂₃Comparison a j a' j')) :) _
       (asIso (resᶠ.map (derivedRestrictTensorComp₁₂Comparison i₁ i₂ a'' j'' e)) :))
 

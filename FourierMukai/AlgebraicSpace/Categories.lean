@@ -5,14 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.BaseSpace.Defs
 public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
+public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupport
+public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
+public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.LimitPerfectObjects
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedCategory
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
-public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.LimitPerfectObjects
-public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupport
-public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
 
 /-!
 # The categories of GL26 §2.2 over an algebraic space
@@ -110,22 +111,10 @@ theorem cohomologySupportedOn_iff_supp_subset (X : AlgebraicSpaces B S hS)
 
 /-! ### An algebraic space exists -/
 
-/-- The base scheme `S` as an object of the big fppf site over itself: the terminal object
-`Over.mk (𝟙 _)`.  An abbreviation, so that the lemmas on that terminal object apply to it. -/
-abbrev baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    BigFppfOver B S hS :=
-  Over.mk (𝟙 (B.obj hS))
-
 /-- The scheme underlying `baseObject B S hS` is `S`, hence affine when `S` is. -/
 instance isAffine_baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (baseObject B S hS)) :=
   inferInstanceAs (IsAffine S)
-
-/-- The base scheme `S` as an algebraic space over itself: the representable presheaf of the
-identity of `S` in `(Sch/S)_fppf` (AxiomMath's `yonedaSpace`, Stacks 025Z). -/
-abbrev baseSpace (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    AlgebraicSpaces B S hS :=
-  yonedaSpace B S hS (baseObject B S hS)
 
 instance (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     Nonempty (AlgebraicSpaces B S hS) :=

@@ -60,6 +60,7 @@ noncomputable section
 namespace FourierMukai.CompleteIntersection
 
 open CochainComplex.DerivedExtensionScalars CochainComplex.ExtendScalars ModuleCat
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -280,7 +281,8 @@ private lemma diagonalBaseChangeTensorIso_counit_diagram {𝒟 : Type*} [Categor
 $R \otimes^{\mathbf L}_A M \to M$ is induced by the augmentation $\mathcal T_{R/A} \to R$. -/
 lemma diagonalBaseChangeTensorIso_hom_comp_counit :
     (diagonalBaseChangeTensorIso P hM).hom ≫
-        (restrictAdjunction (algebraMap P.Ring R)).counit.app (DerivedCategory.Q.obj M) =
+        (totalDerivedExtensionScalarsAdjunction (algebraMap P.Ring R)).counit.app
+          (DerivedCategory.Q.obj M) =
       ((bimoduleTensor k R).map (diagonalBaseChangeAugmentation P)).app (DerivedCategory.Q.obj M) ≫
         (bimoduleTensorDiagonalIso k R).hom.app (DerivedCategory.Q.obj M) := by
   have := quasiIso_extensionBarTensorAugmentation P hM
@@ -324,11 +326,11 @@ theorem exists_iso_diagonalBaseChange_tensor (M : DerivedCategory (ModuleCat.{u}
     ∃ e : ((bimoduleTensor k R).obj (diagonalBaseChange P)).obj M ≅
         (totalDerivedExtensionScalars.{u, u, u} (algebraMap P.Ring R)).functor.obj
           ((restrictScalars.{u, u, u} (algebraMap P.Ring R)).mapDerivedCategory.obj M),
-      e.hom ≫ (restrictAdjunction (algebraMap P.Ring R)).counit.app M =
+      e.hom ≫ (totalDerivedExtensionScalarsAdjunction (algebraMap P.Ring R)).counit.app M =
         ((bimoduleTensor k R).map (diagonalBaseChangeAugmentation P)).app M ≫
           (bimoduleTensorDiagonalIso k R).hom.app M := by
   obtain ⟨K, hK, ⟨i⟩⟩ := CochainComplex.KFlat.exists_kFlat_representative M
-  let adj := restrictAdjunction (algebraMap P.Ring R)
+  let adj := totalDerivedExtensionScalarsAdjunction (algebraMap P.Ring R)
   let T := (restrictScalars.{u, u, u} (algebraMap P.Ring R)).mapDerivedCategory ⋙
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap P.Ring R)).functor
   let B := (bimoduleTensor k R).obj (diagonalBaseChange P)

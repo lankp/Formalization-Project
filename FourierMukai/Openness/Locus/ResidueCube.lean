@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Points.Maps
 public import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
@@ -20,12 +21,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 morphism.  If `f₁` and `f₂` are flat, then each face of the cube of `t_p` is a tor-independent
 square.  The same holds for the cube obtained by base change along any representative
 `Spec(k) ⟶ S` of `p`.
-
-## Main definitions
-
-* `residueRepresentative`: the residue field morphism `t_p : Spec κ(p) ⟶ X` of a point of a
-  quasi-separated algebraic space (Stacks 0EMV), a representative of `p` by a quasi-compact
-  monomorphism (`residueRepresentative_represents`, `mono_fieldMorphism_residueRepresentative`).
 
 ## Main results
 
@@ -80,21 +75,6 @@ theorem isTorIndependentSquare_representativeCube
   isTorIndependentSquare_cube_faces_of_isFlatHom hf₁ hf₂ x.hom
 
 /-! ### The residue field morphism `t_p` -/
-
-/-- **The residue field morphism** `t_p : Spec κ(p) ⟶ X` of a point `p` of a quasi-separated
-algebraic space (Stacks 0EMV): a representative of `p` whose morphism `Spec κ(p) ⟶ X` is a
-quasi-compact monomorphism.  It exists because quasi-separated algebraic spaces are decent
-(AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX, condition (4) of 03JV);
-it is unique up to unique isomorphism (Stacks 0EMV), which is not used here. -/
-def residueRepresentative {X : AlgebraicSpaces B S hS}
-    (hX : IsQuasiSeparatedSpace X) (p : Pts X) : Representative X :=
-  (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX p).choose
-
-/-- `t_p` represents `p`. -/
-theorem residueRepresentative_represents
-    {X : AlgebraicSpaces B S hS} (hX : IsQuasiSeparatedSpace X) (p : Pts X) :
-    (residueRepresentative hX p).Represents p :=
-  (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX p).choose_spec.1
 
 /-- `t_p : Spec κ(p) ⟶ X` is a monomorphism. -/
 theorem mono_fieldMorphism_residueRepresentative

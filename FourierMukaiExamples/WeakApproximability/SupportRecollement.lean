@@ -90,7 +90,7 @@ theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity
     (Space.representedSpace T₀).1 :=
     asIso (⊤ : Subfunctor (Space.representedSpace T₀).1).ι
   refine ⟨hsq, isTriangulated_qcohDerived _, isTriangulated_qcohDerived _,
-    isTriangulated_support _, isTriangulated_support _, hqs',
+    isTriangulated_cohomologySupportedOn _, isTriangulated_cohomologySupportedOn _, hqs',
     IsQuasiCompactSpace.of_iso B S hS hqc e.symm, ?_, isClosed_empty, Set.empty_subset _⟩
   exact isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
     hsq.isAlgebraicSpace hqs'
@@ -138,7 +138,7 @@ theorem exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity
       _root_.IsCompact (Set.univ : Set (points B S hS (Space.representedSpace T₀).1))ᶜ := by
   obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ T₀ hT₀
   exact ⟨hqc, hqs',
-    isOpenImmersion_id _, isQuasiCompact_of_isIso B S hS (𝟙 _), hcl, hco⟩
+    isOpenImmersion_of_isIso B S hS _, isQuasiCompact_of_isIso B S hS (𝟙 _), hcl, hco⟩
 
 end
 
@@ -158,7 +158,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 attribute [local instance] pointTopology
-attribute [local instance] isTriangulated_qcohDerived isTriangulated_support
+attribute [local instance] isTriangulated_qcohDerived
 attribute [local instance] isTriangulated_qcohDerived_represented
   isTriangulated_support_represented
 
@@ -184,7 +184,7 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity
   have hcl : IsClosed (Set.univ : Set (points B S hS X.1)) := isClosed_univ
   have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
-  have hoi : IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom := isOpenImmersion_id X
+  have hoi : IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom := isOpenImmersion_of_isIso B S hS (𝟙 X.1)
   have hjqc : IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom := isQuasiCompact_of_isIso B S hS (𝟙 X.1)
   obtain ⟨R, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hqc hqs (𝟙 X) hoi
       hjqc Set.univ hcl hco

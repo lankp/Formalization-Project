@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.BaseChange.Adjoints.AdjointKernel
+public import FourierMukai.BaseChange.Adjoints.ProperProjections
 public import FourierMukai.CategoricalPreliminaries.Basic
 public import FourierMukai.Equivalence.Induced
 public import FourierMukai.Invariance.RelativelyPerfectFree
@@ -102,15 +103,6 @@ theorem isEquivalenceOn_dqc_and_perf (hS' : IsNoetherianSpace S') (hf₁ : IsPro
   simp only [fFOrEquivOn_true] at htfae
   exact ⟨⟨h₁, h₂⟩, (htfae.out 1 2).2 h, (htfae.out 2 3).1 h⟩
 
-variable {f₁ f₂} in
-/-- For `f₁` and `f₂` proper over a Noetherian `S'`, the projection `p₂ : Y₁ ×_{S'} Y₂ ⟶ Y₂` is a
-quasi-compact quasi-separated morphism of quasi-compact quasi-separated spaces. -/
-theorem isQcqsHom_snd_of_isNoetherianSpace (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
-    (hf₂ : IsProperHom f₂) : IsQcqsHom (pullback.snd f₁ f₂) :=
-  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂
-  BaseChange.isQcqsHom_snd f₁ f₂ hY₂
-    (BaseChange.isNoetherianSpace_of_isProperHom _ hY₂ (BaseChange.isProperHom_snd hf₁)) hf₁
-
 variable {f₁ f₂}
 variable (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
   {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K)
@@ -187,11 +179,11 @@ def rightAdjointDqcTransform :
     (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory :=
   (Dqc Y₁).lift ((Dqc Y₂).ι ⋙ spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
       (BaseChange.rightAdjointKernel f₁ f₂
-        (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
+        (BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) adjZ
         ⟨K, hK.dqc⟩).obj) fun E ↦
     Openness.AreFourierMukaiPartners.dqc_spanTransform_snd_fst hf₂
       (BaseChange.rightAdjointKernel f₁ f₂
-        (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
+        (BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) adjZ
         ⟨K, hK.dqc⟩).property E.obj E.property
 
 include hS' hf₁ h in
@@ -205,7 +197,7 @@ theorem nonempty_dqcTransform_comp_rightAdjoint_iso
   have : (dqcTransform hΦ).IsEquivalence := hF
   obtain ⟨adj⟩ := (BaseChange.exists_adjunction_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂
     ⟨K, hK.dqc⟩ hK.isPseudoCoherent hr.2
-    (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ).1 (dqcTransform hΦ)
+    (BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) adjZ).1 (dqcTransform hΦ)
     (rightAdjointDqcTransform hS' hf₁ hf₂ hK adjZ)
     ((Dqc Y₂).liftCompιIso _ _) ((Dqc Y₁).liftCompιIso _ _)
   exact ⟨(asIso adj.unit).symm⟩
@@ -216,7 +208,7 @@ quasi-inverse to `Φ_K`, which restricts to an equivalence on perfect objects. -
 theorem perf_rightAdjointDqcTransform (P : D B S hS Y₂) (hP : Perf Y₂ P) :
     Perf Y₁ ((spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
       (BaseChange.rightAdjointKernel f₁ f₂
-        (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
+        (BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) adjZ
         ⟨K, hK.dqc⟩).obj).obj P) := by
   obtain ⟨-, hq, hP₂⟩ := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK h
   obtain ⟨e⟩ := nonempty_dqcTransform_comp_rightAdjoint_iso hS' hf₁ hf₂ hK h adjZ hq.prop_obj
@@ -236,7 +228,7 @@ theorem perf_rightAdjointDqcTransform (P : D B S hS Y₂) (hP : Perf Y₂ P) :
 def rightAdjointPerfTransform : (Perf Y₂).FullSubcategory ⥤ (Perf Y₁).FullSubcategory :=
   (Perf Y₁).lift ((Perf Y₂).ι ⋙ spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
       (BaseChange.rightAdjointKernel f₁ f₂
-        (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂) adjZ
+        (BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) adjZ
         ⟨K, hK.dqc⟩).obj) fun P ↦
     perf_rightAdjointDqcTransform hS' hf₁ hf₂ hK h adjZ P.obj P.property
 

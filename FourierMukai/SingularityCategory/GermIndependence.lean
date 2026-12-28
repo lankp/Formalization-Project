@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.Coherent.EssentiallyDense
 public import FourierMukai.AlgebraicSpace.Localization.EssSurj
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.ResidueField.ClosedPoint
 public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
@@ -144,21 +145,6 @@ theorem triangEnvelope_pull_fst_localHom_eq_top (hS' : IsNoetherianSpace S')
   ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _
     (ObjectProperty.le_triangEnvelope_singleton_obj (pull (pullback.fst f s.localHom)) hgen.ge
       fun _ hM ↦ exists_dbCoh_nonempty_retract_pull_fst_localHom f hS' hf s hM)
-
-/-- Let `(U, u)` be an étale germ of `(S', p)`.  Every point of `Spec κ(u)` lies over `p`. -/
-theorem ptsMap_residueFieldObjectHom_comp_localHom {p : Pts S'} (s : EtaleGerm S' p)
-    (q : Pts (Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject s.U s.point))) :
-    ptsMap (representedSpaceMap B S hS (residueFieldObjectHom s.U s.point) ≫ s.localHom) q = p := by
-  let c : AlgebraicSpace.residueFieldObject s.U s.point ⟶ s.U :=
-    residueFieldObjectHom s.U s.point ≫ stalkObjectHom s.U s.point
-  have hb : representedSpaceMap B S hS (residueFieldObjectHom s.U s.point) ≫ s.localHom =
-      representedSpaceMap B S hS c ≫ s.hom :=
-    (Category.assoc _ _ _).symm.trans (congrArg (· ≫ s.hom)
-      (ObjectProperty.hom_ext _ (yoneda.map_comp _ _).symm))
-  obtain ⟨y, rfl⟩ :=
-    (pointsEquivScheme B S hS (AlgebraicSpace.residueFieldObject s.U s.point)).symm.surjective q
-  rw [hb]
-  exact s.ptsMap_representedSpaceMap_comp_hom c y (Scheme.fromSpecResidueField_apply s.point y)
 
 /-- **A common Noetherian cover of two étale germs.**  For étale germs `(U, u)` and `(V, v)` of
 `(S', p)` there is a Noetherian algebraic space `Z` with morphisms to `Spec 𝒪_{U,u}` and to

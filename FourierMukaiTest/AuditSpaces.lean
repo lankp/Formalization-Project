@@ -171,7 +171,6 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- compactly generated `t`-structures for the coproduct universe of `D_qc`
 -- (`FourierMukai/PreferredEquivalence/CompactTStructure.lean`):
 #print axioms FourierMukai.PreferredEquivalence.exists_tStructure_le_zero_eq_coprod
-#print axioms FourierMukai.PreferredEquivalence.ge_one_iff_of_le_zero_eq_coprod
 -- GL26 Proposition 5.6, Lemmas 5.13, 5.14 (`FourierMukai/RelativelyQuasiPerfect/`)
 -- GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over algebraic spaces (`FourierMukai/Mates/`)
 -- GL26 Lemma 7.20 (1) ⟹ (3), pieces (`FourierMukai/Mates/`)
@@ -250,7 +249,6 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- `FourierMukai/AlgebraicSpace/Coherence/`)
 
 -- GL26 §9: Lemma 9.2 statement, Propositions 9.3, 9.6 from it
-#print axioms FourierMukai.BaseChange.isIso_of_whiskerRight_comp_eq
 #print axioms FourierMukai.BaseChange.map_rightAdjointLaxMonoidal_μ_comp_counit
 #print axioms FourierMukai.BaseChange.map_rightAdjointLaxMonoidal_ε_comp_counit
 #print axioms FourierMukai.BaseChange.isMonoidal_mateEquiv
@@ -317,13 +315,10 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms FourierMukai.Mates.resAdj
 #print axioms FourierMukai.Mates.isIso_resTwoCell_iff
 #print axioms FourierMukai.Mates.mateEquiv_resTwoCell
-#print axioms FourierMukai.Mates.commShift_of_whiskerLeft_essSurj
 #print axioms FourierMukai.Mates.commShift_of_isLeftDerivedFunctor
 #print axioms FourierMukai.Mates.commShift_whiskerRight_comp_whiskerLeft_comp_whiskerRight
 #print axioms FourierMukai.Mates.commShift_conjugateEquiv
-#print axioms FourierMukai.Mates.commShift_mapHomotopyCategory
 #print axioms FourierMukai.Mates.commShift_mapHomotopyCategoryId
-#print axioms FourierMukai.Mates.commShift_mapHomotopyCategoryCompIso
 #print axioms FourierMukai.Mates.commShift_res_to_comp
 #print axioms FourierMukai.Mates.commShift_res_to_id
 #print axioms FourierMukai.Mates.commShift_res_unit
@@ -518,7 +513,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms FourierMukai.CompleteIntersection.bimoduleCompositionUnitIso
 #print axioms FourierMukai.CompleteIntersection.algebraTensorAssocIso_hom_comp_unit
 #print axioms CochainComplex.ExtendScalars.extendRetractComplexIso_hom_f_mk
-#print axioms CochainComplex.DerivedExtensionScalars.instCommShiftRestrictAdjunction
+#print axioms CochainComplex.DerivedExtensionScalars.instCommShiftTotalDerivedExtensionScalarsAdjunction
 #print axioms FourierMukai.CompleteIntersection.isPushout_tensorSquareMap
 #print axioms FourierMukai.CompleteIntersection.instIsIsoDiagonalExtendHom
 #print axioms CochainComplex.ExtendScalars.derivedBimoduleCompExtendIso_hom_app_comp_comparison
@@ -546,7 +541,6 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms StacksDraft.Perfect.isPerfect_of_isRegularRing
 #print axioms StacksDraft.Perfect.exists_iso_Q_obj_of_isField
 #print axioms StacksDraft.Perfect.finite_directSum_hom_of_isRegularRing
-#print axioms DerivedCategory.isIso_homologyFunctor_map_truncLEι_app
 #print axioms DerivedCategory.twoStepTriangle_distinguished
 #print axioms DerivedCategory.homologyTruncGEIso_inv_naturality
 #print axioms DerivedCategory.twoStepConnectingHom_naturality
@@ -724,7 +718,6 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms CategoryTheory.Functor.commShift_liftVerdierQuotientIso_hom
 #print axioms CategoryTheory.Functor.isTriangulated_liftVerdierQuotient
 -- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/TruncationExactFunctor.lean`):
-#print axioms CategoryTheory.Functor.isZero_homologyFunctor_obj_mapDerivedCategory_obj
 #print axioms CategoryTheory.Functor.isIso_truncLE_map_mapDerivedCategory_map_truncLEι
 #print axioms CategoryTheory.Functor.isIso_truncGE_map_mapDerivedCategory_map_truncGEπ
 #print axioms CategoryTheory.Functor.mapDerivedCategoryTruncLEIso

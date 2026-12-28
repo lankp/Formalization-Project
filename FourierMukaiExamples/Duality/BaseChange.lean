@@ -220,7 +220,7 @@ theorem upperTimesBaseChange_open_nonVacuity [IsAffine S]
   have hoi : IsOpenImmersion B S hS
       (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom :=
-    WeakApproximability.isOpenImmersion_id (AlgebraicSpace.baseSpace B S hS)
+    isOpenImmersion_of_isIso B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS).1)
   have hqc : IsQuasiCompact B S hS
       (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom :=
@@ -358,8 +358,7 @@ theorem upperTimesBaseChange_etale_nonVacuity [IsAffine S]
     rw [hid]; exact isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2
   have hét : IsEtale B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
     rw [hid]
-    exact isEtale_of_isOpenImmersion B S hS (WeakApproximability.isOpenImmersion_id
-      (AlgebraicSpace.baseSpace B S hS))
+    exact isEtale_of_isOpenImmersion B S hS (isOpenImmersion_of_isIso B S hS _)
   have hqa : AlgebraicSpace.IsQuasiAffineHom (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) :=
     AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hN.2.1 (baseObj B S hS) inferInstance _
   have hp : IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) :=

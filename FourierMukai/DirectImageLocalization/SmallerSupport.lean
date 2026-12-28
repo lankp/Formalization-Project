@@ -5,9 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Affine.Basic
 public import FourierMukai.DirectImageLocalization.Excision
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.ConservativeFunctor
 import FourierMukai.AlgebraicSpace.EtaleLocality
+import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
 import FourierMukai.DirectImageLocalization.Basic
 import FourierMukai.DirectImageLocalization.Koszul.Factorization
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientFullyFaithful

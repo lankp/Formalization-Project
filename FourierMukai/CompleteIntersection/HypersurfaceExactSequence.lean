@@ -46,6 +46,7 @@ noncomputable section
 namespace FourierMukai.CompleteIntersection
 
 open CochainComplex.DerivedExtensionScalars
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -65,13 +66,14 @@ is $\chi \otimes^{\mathbf L}_R M$ for $\chi = \nu[2] \circ \theta_{R/A}$, up to 
 theorem exists_distinguished_counit :
     ∃ α : M⟦(1 : ℤ)⟧ ⟶ (totalDerivedExtensionScalars.{u, u, u} (algebraMap P.Ring R)).functor.obj
         ((ModuleCat.restrictScalars.{u, u, u} (algebraMap P.Ring R)).mapDerivedCategory.obj M),
-      Triangle.mk α ((restrictAdjunction (algebraMap P.Ring R)).counit.app M)
+      Triangle.mk α ((totalDerivedExtensionScalarsAdjunction (algebraMap P.Ring R)).counit.app M)
         (diagonalExtOperator (conormalExtClass P ν.toLinearMap) M ≫
           (shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} R)) (1 : ℤ) 1 2 (by lia)).hom.app M) ∈
         distTriang _ := by
   obtain ⟨e, he⟩ := exists_iso_diagonalBaseChange_tensor P M
   let T := hypersurfaceTensorTriangle P ν M
-  have h₂ : T.mor₂ = e.hom ≫ (restrictAdjunction (algebraMap P.Ring R)).counit.app M :=
+  have h₂ : T.mor₂ = e.hom ≫
+      (totalDerivedExtensionScalarsAdjunction (algebraMap P.Ring R)).counit.app M :=
     (congrArg (fun m ↦ ((bimoduleTensor k R).map m).app M ≫
       (bimoduleTensorDiagonalIso k R).hom.app M) (hypersurfaceTriangle_mor₂ P ν)).trans he.symm
   have h₃ : T.mor₃ = diagonalExtOperator (conormalExtClass P ν.toLinearMap) M ≫
@@ -125,7 +127,8 @@ theorem exact_diagonalExtSMul_shiftedHomMap {f : P.Ring} (hf : f ∈ P.Ring⁰)
   let s : M⟦(2 : ℤ)⟧ ≅ M⟦(1 : ℤ)⟧⟦(1 : ℤ)⟧ := (shiftFunctorAdd' _ (1 : ℤ) 1 2 (by lia)).app M
   let t : N⟦n⟧⟦(2 : ℤ)⟧ ≅ N⟦n + 2⟧ := ((shiftFunctorAdd' _ n 2 (n + 2) rfl).app N).symm
   obtain ⟨α, hα⟩ := exists_distinguished_counit P ν' M
-  have h := exact_comp_mor₃_map_of_counit (restrictAdjunction (algebraMap P.Ring R)) _ hα
+  have h := exact_comp_mor₃_map_of_counit
+    (totalDerivedExtensionScalarsAdjunction (algebraMap P.Ring R)) _ hα
     (Iso.refl _) (Category.id_comp _) (N⟦n + 2⟧)
   have h' : ∀ u : M ⟶ N⟦n + 2⟧, G.map u = 0 ↔ ∃ v : M⟦(1 : ℤ)⟧⟦(1 : ℤ)⟧ ⟶ N⟦n + 2⟧,
       (χ ≫ s.hom) ≫ v = u := h

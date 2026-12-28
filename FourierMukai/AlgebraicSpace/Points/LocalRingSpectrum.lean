@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Localization.Flat
 public import FourierMukai.AlgebraicSpace.Points.PointwiseSup
 public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.AffineFiber
@@ -16,10 +17,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Flat.PurityAffineLocalBase
 Let `Y` be an algebraic space, `a : U ⟶ Y` an étale morphism from a scheme and `u` a point of `U`
 with image `y`.  The morphism $h \colon \operatorname{Spec}(\mathcal{O}_{U,u}) \to Y$ is flat, and
 the cohomology at `y` of an object of $D_{\mathrm{qc}}(Y)$ is read on its pullback along `h`.
-
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.fromSpecStalkHom`: the morphism `h`.
 
 ## Main results
 
@@ -34,7 +31,8 @@ the cohomology at `y` of an object of $D_{\mathrm{qc}}(Y)$ is read on its pullba
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open AlgebraicGeometry.Space hiding yonedaSpace
 
 namespace FourierMukai.AlgebraicSpace
 
@@ -81,30 +79,7 @@ theorem mem_cohomologyDegrees_iff_of_forall_specializes {T : BigFppfOver B S hS}
 variable {Y : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} (a : yonedaSpace B S hS U ⟶ Y)
   (u : (BigFppfOver.toScheme B S hS).obj U)
 
-/-- For a morphism `a : U ⟶ Y` from a scheme and a point `u` of `U`, the composite
-$\operatorname{Spec}(\mathcal{O}_{U,u}) \to U \to Y$. -/
-def fromSpecStalkHom : yonedaSpace B S hS (BigFppfOver.specStalk B S hS U u) ⟶ Y :=
-  (ObjectProperty.homMk (yoneda.map (BigFppfOver.specStalkTo B S hS U u)) :
-    _ ⟶ yonedaSpace B S hS U) ≫ a
-
 variable {a u} (ha : Space.IsEtale B S hS a.hom) {y : Pts Y} (hu : ChartPoint B S hS U a.hom u y)
-
-include ha in
-/-- The morphism $\operatorname{Spec}(\mathcal{O}_{U,u}) \to Y$ is flat for `a` étale. -/
-theorem isFlatHom_fromSpecStalkHom : IsFlatHom (fromSpecStalkHom a u) := by
-  refine isFlat_comp B S hS (yonedaSpace B S hS _).2 (yonedaSpace B S hS U).2 Y.2 _ _
-    (isFlat_yoneda_map B S hS _ ?_) (isFlat_of_isEtale B S hS ha)
-  rw [BigFppfOver.toScheme_map_specStalkTo]
-  exact flat_fromSpecStalk _ u
-
-include hu in
-/-- The closed point of $\operatorname{Spec}(\mathcal{O}_{U,u})$ lies above the image of `u`. -/
-theorem ptsMap_fromSpecStalkHom_closedPoint :
-    ptsMap (fromSpecStalkHom a u) (BigFppfOver.specStalkClosedPoint B S hS U u) = y := by
-  refine (pointsMap_comp_apply B S hS _ a.hom _).trans ?_
-  rw [← ptsMap_symm_eq_of_chartPoint hu]
-  exact congrArg (ptsMap a) ((pointsEquivScheme B S hS U).eq_symm_apply.2
-    (BigFppfOver.pointsToScheme_pointsMap_specStalkTo B S hS U u))
 
 include ha hu in
 /-- **The cohomology at a point is read on the local ring.**  Let `a : U ⟶ Y` be étale, `u` a point

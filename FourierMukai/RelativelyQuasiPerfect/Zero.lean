@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.QuasiCompactQuasiSeparated.Defs
 public import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
 public import FourierMukai.BaseChange.BoundedCoherent.Preservation
 public import FourierMukai.Perfectness.Affine

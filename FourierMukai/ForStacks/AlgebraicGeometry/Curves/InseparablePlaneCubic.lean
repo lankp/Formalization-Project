@@ -363,6 +363,11 @@ theorem map_negCoordHom_comp_projToSpecCoeff :
   rw [← Category.assoc _ _ (projToSpecCoeff k 2), ← Category.assoc,
     Stacks.AlgebraicGeometry.RelativeProj.topIso_inv_isoOfEq_hom_ι _ _ _ hdom, Category.id_comp]
 
+/-- The closed immersion `Proj (k[T]/I) ⟶ ℙ²_k` is induced by the quotient homomorphism. -/
+theorem projQuotientHom_eq_map
+    (I : HomogeneousIdeal (MvPolynomial.homogeneousSubmodule (Fin 3) k)) :
+    projQuotientHom _ I = Proj.map (quotientMk _ I) (irrelevant_le_map_quotientMk _ I) := rfl
+
 /-- The morphism `Proj (k[T]/J) ⟶ Proj (k[T]/I)` induced by `T₂ ↦ -T₂` is the restriction of the
 automorphism `T₂ ↦ -T₂` of `ℙ²_k`. -/
 theorem map_negCoordQuotientHom_comp
@@ -374,8 +379,7 @@ theorem map_negCoordQuotientHom_comp
       projQuotientHom _ J ≫ Proj.map (negCoordHom k) (irrelevant_le_map_negCoordHom k) := by
   have hq : (negCoordQuotientHom k h).comp (quotientMk _ I) =
       (quotientMk _ J).comp (negCoordHom k) := GradedRingHom.ext fun _ ↦ rfl
-  unfold projQuotientHom
-  rw [← Proj.map_comp, ← Proj.map_comp]
+  rw [projQuotientHom_eq_map, projQuotientHom_eq_map, ← Proj.map_comp, ← Proj.map_comp]
   simp only [hq]
 
 /-- The isomorphism of the two plane cubics is an isomorphism over `k`. -/

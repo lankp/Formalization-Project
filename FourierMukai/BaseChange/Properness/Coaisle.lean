@@ -75,53 +75,7 @@ section Abstract
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- For a fixed `E`, the objects `H` with `Hom(H[-t], E) = 0` for all `t ≫ 0`. -/
-def highHomVanishing (E : C) : ObjectProperty C := fun H ↦
-  ∃ N : ℤ, ∀ t : ℤ, N ≤ t → ∀ f : H⟦-t⟧ ⟶ E, f = 0
-
 variable (E : C)
-
-instance : (highHomVanishing E).IsClosedUnderIsomorphisms where
-  of_iso e := by
-    rintro ⟨N, hN⟩
-    refine ⟨N, fun t ht f ↦ ?_⟩
-    rw [← cancel_epi ((shiftFunctor C (-t)).mapIso e).hom, comp_zero]
-    exact hN t ht _
-
-instance : (highHomVanishing E).ContainsZero where
-  exists_zero := by
-    obtain ⟨Z, hZ⟩ := HasZeroObject.zero (C := C)
-    exact ⟨Z, hZ, 0, fun t _ f ↦ ((shiftFunctor C (-t)).map_isZero hZ).eq_of_src f 0⟩
-
-instance : (highHomVanishing E).IsStableUnderShift ℤ where
-  isStableUnderShiftBy a := ⟨fun H ↦ by
-    rintro ⟨N, hN⟩
-    refine ⟨N + a, fun t ht f ↦ ?_⟩
-    let e : H⟦-(t - a)⟧ ≅ H⟦a⟧⟦-t⟧ :=
-      (shiftFunctorAdd' C a (-t) (-(t - a)) (by lia)).app H
-    rw [← cancel_epi e.hom, comp_zero]
-    exact hN (t - a) (by lia) _⟩
-
-instance : (highHomVanishing E).IsTriangulatedClosed₂ :=
-  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT ⟨N₁, h₁⟩ ⟨N₃, h₃⟩ ↦ by
-    refine ⟨max N₁ N₃, fun t ht f ↦ ?_⟩
-    have hT' := Triangle.shift_distinguished T hT (-t)
-    obtain ⟨w, rfl⟩ := Triangle.yoneda_exact₂ _ hT' f
-      (h₁ t (le_trans (le_max_left _ _) ht) _)
-    have hw : w = 0 := h₃ t (le_trans (le_max_right _ _) ht) _
-    rw [hw]
-    exact comp_zero)
-
-instance : (highHomVanishing E).IsStableUnderRetracts where
-  of_retract {X Y} r := by
-    rintro ⟨N, hN⟩
-    refine ⟨N, fun t ht f ↦ ?_⟩
-    have key : f = (r.i⟦-t⟧') ≫ (r.r⟦-t⟧' ≫ f) := by
-      rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, r.retract,
-        CategoryTheory.Functor.map_id, Category.id_comp]
-    rw [key, hN t ht (r.r⟦-t⟧' ≫ f), comp_zero]
-
-instance : (highHomVanishing E).IsTriangulated where
 
 /-- If `Hom(G[-t], E) = 0` for `t ≫ 0`, the same holds for every `H` in the triangulated envelope
 of `G`. -/
@@ -194,7 +148,7 @@ theorem exists_isGE_iff_hom_shift_eq_zero
     tG :=
     (PreferredEquivalence.pec_of_qcqs X hXqc hXqs).stdInPreferredClass hXqs T hT hTc G hGc hGg
       tG
-      (PreferredEquivalence.ge_one_iff_of_le_zero_eq_coprod G tG htG)
+      (WeakApproximability.ge_one_iff_of_compactlyGenerated G tG htG)
   constructor
   · rintro ⟨a, ha⟩
     obtain ⟨N, -, -, hN⟩ := hstd
@@ -276,7 +230,8 @@ theorem exists_isLE_iff_hom_shift_neg_eq_zero
   · rintro ⟨i, -, hi⟩
     have henv := triangEnvelope_singleton_eq_isCompactObject X hXqc hXqs
       Set.univ hT hTc G hGp hGg
-    have hle := triangEnvelope_le_highHomVanishing E (G := G) ⟨i, hi⟩
+    have hle := triangEnvelope_le_highHomVanishing E (G := G)
+      ⟨i, fun t ht ↦ ⟨fun f g ↦ (hi t ht f).trans (hi t ht g).symm⟩⟩
     let ι := quasicoherentDerivedSupportedOnι X Set.univ
     have hι := Functor.FullyFaithful.ofFullyFaithful ι
     obtain ⟨b, hb⟩ := Space.exists_isLE_of_highHomVanishingOnCompact X hXqc hXqs E.obj fun P hP ↦
@@ -289,7 +244,7 @@ theorem exists_isLE_iff_hom_shift_neg_eq_zero
       obtain ⟨N, hN⟩ := hle P' hPenv
       refine ⟨N, fun t ht ↦ ⟨fun x y ↦ ?_⟩⟩
       have key : ∀ z : P.obj⟦-t⟧ ⟶ E.obj.obj, z = 0 := fun z ↦ by
-        have h0 := hN t ht (hι.preimage ((ι.commShiftIso (-t)).hom.app P' ≫ z))
+        have h0 := (hN t ht).elim (hι.preimage ((ι.commShiftIso (-t)).hom.app P' ≫ z)) 0
         have h1 := congrArg ι.map h0
         rw [hι.map_preimage, Functor.map_zero] at h1
         rw [← cancel_epi ((ι.commShiftIso (-t)).hom.app P'), h1, comp_zero]

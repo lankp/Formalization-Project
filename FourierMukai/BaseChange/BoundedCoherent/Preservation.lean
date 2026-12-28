@@ -5,10 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.BaseChange.BoundedCoherent.Coherent
+public import FourierMukai.IntegralTransform.Defs
 public import FourierMukai.Perfectness.Locality.Descent
+public import FourierMukai.RelativelyPerfect.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
+import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
 
 /-!
 # GL26 Proposition 6.8: integral transforms preserving `D^b_coh`

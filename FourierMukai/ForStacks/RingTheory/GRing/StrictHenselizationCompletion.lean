@@ -8,6 +8,7 @@ module
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.RingTheory.Excellent.Basic
 public import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
+public import StacksFrontier.RingTheory.Henselian.HenselizationMinimalPrimes
 import FourierMukai.ForStacks.RingTheory.Henselian.CompletionStrictHenselization
 import StacksFrontier.RingTheory.GRing.Henselization
 
@@ -21,7 +22,7 @@ $\widehat{S}$ are regular local homomorphisms to excellent local rings.
 ## Main results
 
 * `IsLocalRing.IsHenselization.isRegularRingHom`: the homomorphism from a Noetherian local ring to
-  its strict henselization is regular.
+  a henselization of it, for instance the strict one, is regular.
 * `IsGRing.isRegularRingHom_adicCompletion`: the completion of `S`.
 * `IsGRing.isRegularRingHom_adicCompletion_strictHenselization`: the completion of the strict
   henselization of the completion of `S`.
@@ -43,14 +44,15 @@ open CategoryTheory IsLocalRing
 
 universe u
 
-/-- The homomorphism from a Noetherian local ring `R` to its strict henselization `A` is regular:
+/-- The homomorphism from a Noetherian local ring `R` to its henselization `A` with respect to an
+extension `K` of the residue field, for instance the strict henselization, is regular:
 `A` is a Noetherian ring and a filtered colimit of étale `R`-algebras.  By AxiomMath's
 `isRegularRingHom_of_filteredColimit_smooth` ([Stacks, Tag 07EP]). -/
 theorem IsLocalRing.IsHenselization.isRegularRingHom {R A : Type u} [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] [CommRing A] [IsLocalRing A] [Algebra R A] (K : Type u) [Field K]
-    [Algebra (ResidueField R) K] [IsSepClosure (ResidueField R) K] [IsHenselization R K A] :
+    [Algebra (ResidueField R) K] [IsHenselization R K A] :
     IsRegularRingHom (algebraMap R A) := by
-  have : IsNoetherianRing A := isNoetherianRing (R := R) K
+  have : IsNoetherianRing A := isNoetherianRing_of_isHenselization (A := R) K
   obtain ⟨J, _, _, pres, hpres⟩ :=
     ind_etale_of_universe_le.{u, u, u} (R := R) K (Rh := A)
   obtain ⟨ι, _, _, _, F, _⟩ := IsFiltered.exists_directed J
@@ -117,8 +119,8 @@ theorem isRegularRingHom_adicCompletion_strictHenselization (hS : IsGRing S) {A 
       IsExcellent (AdicCompletion (maximalIdeal A) A) := by
   intro f
   obtain ⟨hreg, hloc, hexc⟩ := isRegularRingHom_adicCompletion hS
-  have : IsNoetherianRing A := IsHenselization.isNoetherianRing
-    (R := AdicCompletion (maximalIdeal S) S) K
+  have : IsNoetherianRing A := isNoetherianRing_of_isHenselization
+    (A := AdicCompletion (maximalIdeal S) S) K
   obtain ⟨Rh, _, _, _, _⟩ := exists_isHenselization_residueField (AdicCompletion (maximalIdeal S) S)
   have hA : IsGRing A := (isGRing_henselization_and_strictHenselization
     (AdicCompletion (maximalIdeal S) S) Rh A K hexc.1.2.1).2

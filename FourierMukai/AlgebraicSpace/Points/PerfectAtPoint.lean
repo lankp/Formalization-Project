@@ -7,15 +7,14 @@ module
 
 public import FourierMukai.AlgebraicSpace.Coherent.FiniteSupport
 public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-public import FourierMukai.BaseChange.BoundedCoherent.Converse
 public import FourierMukai.BaseChange.BoundedCoherent.SingleModule
-public import FourierMukai.Openness.ConeSupport
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
 public import StacksFrontier.AlgebraicGeometry.Spaces.EffectiveCartierDivisorSection
 public import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectGenerator
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Perfect complexes supported at a closed point

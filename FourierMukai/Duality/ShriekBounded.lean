@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.Duality.Characterizations
 public import FourierMukai.Duality.Rho
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 
 /-!
 # `f^!` preserves `D^+_qc`

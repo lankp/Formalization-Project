@@ -20,6 +20,7 @@ AxiomMath's `CategoryTheory.Adjunction.commShift_of_isLeftDerivedFunctor`.
 @[expose] public section
 
 open CategoryTheory
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 universe u
 
@@ -42,7 +43,8 @@ instance instCommShiftMapHomologicalComplexExtendRestrict :
   simp [Adjunction.mapHomologicalComplex, Functor.commShiftIso_comp_hom_app]
 
 /-- The adjunction between derived extension and restriction of scalars commutes with the shifts. -/
-instance instCommShiftRestrictAdjunction : (restrictAdjunction f).CommShift ℤ :=
+instance instCommShiftTotalDerivedExtensionScalarsAdjunction :
+    (totalDerivedExtensionScalarsAdjunction f).CommShift ℤ :=
   let c : DerivedCategory.Q ⋙ (totalDerivedExtensionScalars.{u, u, u} f).functor ⟶
       (ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q := (totalDerivedExtensionScalars.{u, u, u} f).comparison
@@ -51,8 +53,9 @@ instance instCommShiftRestrictAdjunction : (restrictAdjunction f).CommShift ℤ 
     (totalDerivedExtensionScalars.{u, u, u} f).isLeftDerived
   Adjunction.commShift_of_isLeftDerivedFunctor
     ((ModuleCat.extendRestrictScalarsAdj.{u, u, u} f).mapHomologicalComplex (ComplexShape.up ℤ))
-    (restrictAdjunction f) c (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategoryFactors.inv
-    (restrictAdjunction_unit_app_Q f) ℤ
+    (totalDerivedExtensionScalarsAdjunction f) c
+    (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategoryFactors.inv
+    (totalDerivedExtensionScalarsAdjunction_unit_app_Q f) ℤ
     (HomologicalComplex.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ))
     (instCommShiftExtendScalarsComparison f)
 

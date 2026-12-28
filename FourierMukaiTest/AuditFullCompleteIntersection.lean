@@ -146,10 +146,6 @@ It needs the full AxiomMath build.
 #print axioms IsLocalRing.length_ext_residueField_eq_bettiNumber
 #print axioms IsLocalRing.isFiniteLength_ext_residueField
 #print axioms IsLocalRing.finite_and_finrank_ext_residueField
--- (`FourierMukai/ForStacks/RingTheory/LocalRing/MinimalResolution.lean`):
-#print axioms IsLocalRing.range_d_le_smul_top_of_finrank_eq
-#print axioms IsLocalRing.exists_cochainComplex_range_d_le_smul_top
-#print axioms IsLocalRing.exists_projectiveResolution_range_d_le_smul_top
 -- (`FourierMukai/ForStacks/Topology/Sheaves/Cohomology/GlobalDerivedHomLinear.lean`):
 #print axioms DerivedCategory.smul_eq_smul_of_forall
 #print axioms AlgebraicGeometry.RingedSite.smul_id_eq_terminalSectionRingHom_smul_id
@@ -330,6 +326,7 @@ It needs the full AxiomMath build.
 #print axioms AlgebraicGeometry.homOfHomologyGlobalSections
 #print axioms AlgebraicGeometry.RingedSite.homOfHomologySections_bijective
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/BaseChange.lean`):
+#print axioms AlgebraicGeometry.globalSectionsComplexComparisonNatTrans_eq
 #print axioms AlgebraicGeometry.instCommShiftGlobalSectionsComplexComparison
 #print axioms AlgebraicGeometry.tildeSectionsAdjunction
 #print axioms AlgebraicGeometry.tildeGlobalSectionsOverAdjunction

@@ -113,14 +113,18 @@ theorem fromNormalizationIn_toNormalizationIn_apply (p : Spec L) :
   rw [← specOfFunctionField_apply φ p]
   exact congr($((specOfFunctionField φ).toNormalization_fromNormalization) p)
 
+/-- $\operatorname{Spec}(L) \to W$ is the composite of $\operatorname{Spec}(L) \to
+\operatorname{Spec}(K)$ and the inclusion of the generic point. -/
+theorem specOfFunctionField_eq :
+    specOfFunctionField φ = Spec.map φ ≫ W.fromSpecStalk (genericPoint W) := rfl
+
 /-- The morphism $\operatorname{Spec}(L) \to W$ on sections over an open subset with the generic
 point: a section goes to the image in `L` of its germ at the generic point. -/
 theorem specOfFunctionField_app {U : W.Opens} (hU : genericPoint W ∈ U) :
     (specOfFunctionField φ).app U =
       W.presheaf.germ U (genericPoint W) hU ≫ φ ≫ (Scheme.ΓSpecIso L).inv ≫
         (Spec L).presheaf.map (homOfLE le_top).op := by
-  unfold specOfFunctionField
-  rw [Scheme.Hom.comp_app, fromSpecStalk_app hU]
+  rw [specOfFunctionField_eq, Scheme.Hom.comp_app, fromSpecStalk_app hU]
   simp only [Category.assoc, Scheme.Hom.naturality, Scheme.ΓSpecIso_inv_naturality_assoc]
   rfl
 

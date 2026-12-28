@@ -5,13 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.Tags.Attribute
+public import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
 public import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
 public import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 public import FourierMukai.WeakApproximability.Characterizations
 public import FourierMukai.WeakApproximability.GluedPreferredClass
-public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
 public import StacksFrontier.CategoryTheory.Triangulated.LocallySmallClassicalGenerator
-public import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
 
 /-!
 # LP26 Corollary 1.2, last clause: `D_{qc,S}(X)` is coherent for `X` Noetherian
@@ -514,7 +516,7 @@ attribute [local instance] pointTopology
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-attribute [local instance] isTriangulated_qcohDerived isTriangulated_support
+attribute [local instance] isTriangulated_qcohDerived
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

@@ -84,14 +84,6 @@ theorem IsDualizingComplex.exists_isInvertible_iso_singleFunctor {X : Scheme.{u}
 
 end Standard
 
-/-- The cohomology of `L[-m]` vanishes in every degree `k ≠ m`. -/
-private theorem isZero_homologyFunctor_obj_singleFunctor_obj {D : Type*} [Category* D] [Abelian D]
-    (_ : HasDerivedCategory D) (L : D) {m k : ℤ} (hk : k ≠ m) :
-    IsZero ((DerivedCategory.homologyFunctor D k).obj
-      ((DerivedCategory.singleFunctor D m).obj L)) :=
-  hk.lt_or_gt.elim (fun h ↦ DerivedCategory.isZero_of_isGE _ m k h)
-    fun h ↦ DerivedCategory.isZero_of_isLE _ m k h
-
 /-- Let `F : C ⥤ D` be an exact functor and `E` a complex in `C` such that `F(E)` is isomorphic to
 `L[-m]` in one model of the derived category of `D`.  Then this holds in every model. -/
 private theorem nonempty_mapDerivedCategory_obj_iso_singleFunctor {C D : Type*} [Category* C]
@@ -113,7 +105,8 @@ private theorem nonempty_mapDerivedCategory_obj_iso_singleFunctor {C D : Type*} 
         (((@Functor.mapDerivedCategoryFactors _ _ _ h₁' _ _ _ h₂' F _ _ _).app E).symm ≪≫ e)
   have hz (k : ℤ) (hk : k ≠ m) : IsZero ((DerivedCategory.homologyFunctor D k).obj
       (DerivedCategory.Q.obj E')) :=
-    (isZero_homologyFunctor_obj_singleFunctor_obj h₂' L hk).of_iso
+    IsZero.of_iso
+      (let _ := h₂'; Scheme.Modules.isZero_homologyFunctor_singleFunctor_obj L hk)
       ((DerivedCategory.homologyFunctorFactors D k).app E' ≪≫ hE k)
   have : (DerivedCategory.Q.obj E').IsGE m :=
     (DerivedCategory.isGE_iff _ m).2 fun k hk ↦ hz k hk.ne

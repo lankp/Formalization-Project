@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.ForStacks.AlgebraicGeometry.GlobalFunctionsOverField.Defs
 public import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.GlobalDerivedHomLinear
 public import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
 
@@ -19,8 +20,6 @@ structure `AlgebraicGeometry.modulesLinearOverField` of $D(\mathcal O_X)$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions`: the ring map
-  $k \to \Gamma(X, \mathcal O_X)$ of a scheme over $k$.
 * `AlgebraicGeometry.Scheme.homologyRightDerivedSectionsDerivedSheafHomLinearEquivOverField`:
   $H^n(R\Gamma(X, R\mathcal{H}om(E, F))) \simeq_k \operatorname{Hom}(E, F[n])$.
 
@@ -51,13 +50,6 @@ namespace AlgebraicGeometry.Scheme
 attribute [local instance] RingedSpace.linearGlobalFunctions
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
-
-/-- The ring map $k \to \Gamma(X, \mathcal O_X)$ of a scheme $f : X \to \operatorname{Spec} k$
-over a field: the map on global functions of $f$ after $k = \Gamma(\operatorname{Spec} k,
-\mathcal O)$. -/
-def baseFieldToGlobalFunctions :
-    k →+* (structureSheafRing X.toRingedSpace).obj.obj (op ⊤) :=
-  ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom
 
 /-- The image of $c \in k$ in $\Gamma(X, \mathcal O_X)$ is the image under $f$ of the global
 function $c$ of $\operatorname{Spec} k$. -/

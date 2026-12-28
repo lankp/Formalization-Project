@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
-public import FourierMukai.IntegralTransform.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
 public import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.Completion
@@ -44,8 +43,6 @@ open IsLocalRing
 universe u
 
 namespace FourierMukai.AlgebraicSpace
-
-open FourierMukai.IntegralTransform
 
 attribute [local instance] pointTopology
 

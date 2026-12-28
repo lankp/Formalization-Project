@@ -66,16 +66,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y : Algebra
 variable [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)] {f : Y ⟶ Affine.space U}
   {I : ℕ → (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule}
 
-/-- A surjective ring map of local rings maps the maximal ideal onto the maximal ideal. -/
-private theorem map_maximalIdeal_of_surjective {R R' : Type*} [CommRing R] [CommRing R']
-    [IsLocalRing R] [IsLocalRing R'] {φ : R →+* R'} (hφ : Function.Surjective φ) :
-    (maximalIdeal R).map φ = maximalIdeal R' := by
-  refine eq_maximalIdeal ((Ideal.map_eq_top_or_isMaximal_of_surjective φ hφ
-    (maximalIdeal.isMaximal R)).resolve_left fun ht ↦ ?_)
-  obtain ⟨a, ha, h1⟩ := (Ideal.mem_map_iff_of_surjective φ hφ).1 ((Ideal.eq_top_iff_one _).1 ht)
-  have : IsLocalHom φ := .of_surjective φ hφ
-  exact (mem_maximalIdeal a).1 ha (isUnit_of_map_unit φ a (h1 ▸ isUnit_one))
-
 omit [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)] [IsAffine ((toScheme B S hS).obj U)] in
 /-- The map of global functions of the composite `Spec (A' / J) ⟶ Spec A' ⟶ Spec A`, for
 `A ⟶ A'` surjective: it is surjective, and its kernel is the preimage of `J`. -/
@@ -116,7 +106,7 @@ private theorem idealSmul_kernelIdealSheaf_eq_bot (hI : IsAcyclicChain f I) {n :
     Stacks.Sites.idealSmul (M := SheafOfModules.unit (structureRingSheaf B S hS Z))
       (kernelIdealSheaf B S hS j)
       (baseIdealSheaf p (maximalIdeal Γ((toScheme B S hS).obj U', ⊤))) = ⊥ := by
-  have hm := map_maximalIdeal_of_surjective hs
+  have hm := IsLocalRing.map_maximalIdeal_of_surjective _ hs
   have h₁ := idealSmul_kernelIdealSheaf_baseIdealSheaf_eq_bot f h hc j
     (maximalIdeal Γ((toScheme B S hS).obj U, ⊤)) (by
       rw [hj, hh]

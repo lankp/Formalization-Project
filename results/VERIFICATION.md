@@ -62,7 +62,8 @@ The same command resumes.  It ends with `every constant is checked, all accepted
 
 - **Method.**  The constants are listed, each after those it uses.  The kernel checks one interval of the list
   at a time, with the theorems outside it as axioms of the same type.  A definition may stand with its type
-  only, if another piece accepts it with its body.  When the intervals cover the list, every constant is checked.
+  only, if another piece accepts it with its body; `scripts/comparator-closed.tsv` lists the theorems that
+  need this, and `plan` gives each a piece of its own.  When the intervals cover the list, every constant is checked.
 - **Trust.**  Beyond one run, the script: the order, the replacements and the cover.
 - **`gather`** joins the records of several machines, made from the same sources and the same export.
 - **`joint`** checks several preprints together; `paper` then compares each preprint's own export with the

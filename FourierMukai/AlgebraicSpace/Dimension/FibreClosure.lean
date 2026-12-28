@@ -6,14 +6,14 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Dimension.Relative
+public import FourierMukai.AlgebraicSpace.Points.Maps
 public import FourierMukai.AlgebraicSpace.Regular
-public import FourierMukai.BaseChange.BoundedCoherent.Coherent
-public import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-public import FourierMukai.Openness.Locus.ResidueCube
 public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.InverseImageDeltaDimension
 public import StacksFrontier.AlgebraicGeometry.Spaces.IntegralClosedImageGenericLength
 public import StacksFrontier.AlgebraicGeometry.Spaces.IntersectionNumberComponents
 public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Trdeg
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
+import StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationDescent
 
 /-!
 # Fibres of proper morphisms and closures of points

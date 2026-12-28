@@ -107,7 +107,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.AlgebraicSpace.exists_isHenselization_and_faithfullyFlat_etaleLocalRing
 #print axioms FourierMukai.AlgebraicSpace.isAlgClosed_of_isSepClosure_residueField
 #print axioms FourierMukai.AlgebraicSpace.isAlgClosed_of_isOverRat
-#print axioms FourierMukai.AlgebraicSpace.isEtale_hom_of_isIso
 #print axioms FourierMukai.AlgebraicSpace.exists_isHenselization_etaleLocalRing_of_isIso
 -- (`FourierMukai/AlgebraicSpace/OverRat/Basic.lean`):
 #print axioms FourierMukai.AlgebraicSpace.isUnit_natCast_stalk_of_hom
@@ -243,7 +242,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.DirectImageLocalization.isProperHom_snd_and_isNoetherianSpace
 #print axioms FourierMukai.DirectImageLocalization.IsStructureUnitIso.pullback_snd
 -- (`FourierMukai/DirectImageLocalization/Lift.lean`):
-#print axioms FourierMukai.DirectImageLocalization.isIso_map_comp
 #print axioms FourierMukai.DirectImageLocalization.singleAtPushHomologyIso
 #print axioms FourierMukai.DirectImageLocalization.isIso_homologyMap_push_singleAt
 #print axioms FourierMukai.DirectImageLocalization.dbCohSupported_singleAt
@@ -337,7 +335,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms IsLocalRing.IsHenselization.bijective_adicCompletionMap
 #print axioms IsLocalRing.IsHenselization.existsUnique_ringHom
 #print axioms IsLocalRing.IsHenselization.nonempty_algEquiv_strictHenselization
-#print axioms IsLocalRing.IsHenselization.isNoetherianRing
 #print axioms IsLocalRing.IsHenselization.nonempty_adicCompletion_ringEquiv
 #print axioms IsLocalRing.IsHenselization.isNoetherianRing_and_ringKrullDim
 #print axioms IsLocalRing.IsHenselization.exists_adicCompletion_ringEquiv_adicCompletion
@@ -391,7 +388,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.AlgebraicSpace.isNoetherianRing_of_isEtale
 #print axioms FourierMukai.AlgebraicSpace.isNoetherianSpace_of_isEtale_of_isQuasiCompactSpace
 -- (`FourierMukai/AlgebraicSpace/FlatPullback.lean`):
-#print axioms FourierMukai.AlgebraicSpace.preservesFiniteColimits_modulePullback
 #print axioms FourierMukai.AlgebraicSpace.shortExact_map_modulePullback
 #print axioms FourierMukai.AlgebraicSpace.nonempty_singleFunctor_comp_pull_iso
 #print axioms FourierMukai.AlgebraicSpace.nonempty_pull_comp_homologyFunctor_iso
@@ -788,8 +784,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.AlgebraicSpace.cohPushDerivedIso
 #print axioms FourierMukai.AlgebraicSpace.cohPushCompIso
 #print axioms FourierMukai.AlgebraicSpace.cohPushCompιIso
-#print axioms
-  FourierMukai.AlgebraicSpace.preservesFiniteColimits_modulePushforward_of_isClosedImmersion
 #print axioms FourierMukai.AlgebraicSpace.additive_cohPush
 #print axioms FourierMukai.AlgebraicSpace.full_cohPush
 #print axioms FourierMukai.AlgebraicSpace.faithful_cohPush
@@ -1430,7 +1424,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms KummerAlgebra.isReduced_tensorProduct
 #print axioms KummerAlgebra.isIntegralClosure
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/SpecStalk.lean`):
-#print axioms AlgebraicGeometry.coheight_eq_height_asIdeal
 #print axioms AlgebraicGeometry.specGermRingHom_apply
 #print axioms AlgebraicGeometry.specGermRingHom_mem_maximalIdeal_iff
 #print axioms AlgebraicGeometry.map_specGermRingHom_asIdeal
@@ -1468,8 +1461,6 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms AdjoinRoot.mem_cyclicModule_and_forall_autAdjoinRootXPowSubC_eq_iff
 #print axioms AdjoinRoot.algebraMap_mem_cyclicModule_iff
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPushforward/Basic.lean`):
-#print axioms
-  Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyComparison_of_isStrictlyGE
 #print axioms Stacks.Duality.complexPushforwardUnit
 #print axioms Stacks.Duality.derivedPullback_map_complexPushforwardUnit
 #print axioms Stacks.Duality.cohomologyPullbackMap_complexPushforwardUnit

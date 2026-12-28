@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Invertible
+import FourierMukai.AlgebraicSpace.NoetherianPermanence
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
 
 /-!
 # Invertible objects: the space of an affine Noetherian scheme
@@ -28,7 +30,7 @@ universe u
 namespace FourierMukai.Examples
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
-open AlgebraicGeometry.Space hiding yonedaSpace
+open AlgebraicGeometry.Space
 open FourierMukai.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard

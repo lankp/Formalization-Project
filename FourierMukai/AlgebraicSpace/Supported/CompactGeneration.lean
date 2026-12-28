@@ -162,13 +162,6 @@ theorem isTriangulated_qcohDerived (X : AlgebraicSpaces B S hS) :
     (QcohDerived B S hS X).IsTriangulated :=
   AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory B S hS X.1 X.2
 
-/-- `D_T(X)` is a triangulated subcategory
-(`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`). -/
-theorem isTriangulated_support
-    (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
-    ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
-  AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn X T
-
 /-! ### Direct sums -/
 
 /-- **Direct sums in `D_{qc,Z}(X)`** (Stacks 08F3 and the remark preceding 0AED): for `T`

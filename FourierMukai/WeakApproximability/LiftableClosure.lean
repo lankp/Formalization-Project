@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Pretriangulated
 public import FourierMukai.WeakApproximability.Basic
 public import FourierMukai.WeakApproximability.PLift
@@ -274,15 +275,6 @@ end Swindle
 variable [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- A retract has a biproduct complement in a pretriangulated category. -/
-lemma retract_exists_biprod_complement {X Y : C} (r : Retract X Y) :
-    ∃ (X' : C), Nonempty (Y ≅ X ⊞ X') := by
-  obtain ⟨X', f, g, hT⟩ := distinguished_cocone_triangle r.i
-  have hmono : Mono r.i := inferInstance
-  obtain ⟨e, _⟩ := exists_iso_binaryBiproduct_of_distTriang _ hT
-    (Triangle.mor₃_eq_zero_of_mono₁ _ hT hmono)
-  exact ⟨X', ⟨e⟩⟩
-
 /-- **Lemma 3.1(5)** (`lem:closures5`): every direct summand of an
 object of `Coprod(H[a,b])` belongs to `Coprod(H[a,b+1])`.  The swindle is
 indexed by `ULift ℕ : Type v`, so it uses exactly the small coproducts in the
@@ -295,7 +287,7 @@ $\operatorname{smd}(\operatorname{Coprod}(H[a,b])) \subseteq \operatorname{Copro
 theorem envelope_le_coprod_shiftInterval_succ [HasCoproducts.{vD} C] (H : C) (a b : ℤ) :
     envelope.{vD} H a b ≤ Coprod.{vD} (shiftInterval H a (b + 1)) := by
   rintro X ⟨Y, hY, ⟨r⟩⟩
-  obtain ⟨X', ⟨e⟩⟩ := retract_exists_biprod_complement r
+  obtain ⟨X', ⟨e⟩⟩ := r.exists_biprod_iso
   have hY' : Coprod.{vD} (shiftInterval H a b) (X ⊞ X') := .of_isoClosure e hY
   let Z : C := ∐ fun _ : ULift.{vD} ℕ ↦ X ⊞ X'
   have hZ : Coprod.{vD} (shiftInterval H a b) Z :=

@@ -9,10 +9,11 @@ public import FourierMukai.AlgebraicSpace.Noetherian
 public import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-public import FourierMukai.Equivalence.Generation
+public import FourierMukai.CategoricalPreliminaries.EquivalenceOn
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
 public import FourierMukai.ForStacks.AlgebraicGeometry.Duality.BoundedCoherent
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleLinear
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafHom
 public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.SupportedQuasiCoherent
 public import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
@@ -21,6 +22,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectGe
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedQuasicoherentDerived
 public import StacksFrontier.AlgebraicGeometry.Spaces.SheafOfDifferentialsRepresented
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
 
 /-!
 # `D^b_coh` of a Noetherian scheme and of the algebraic space it represents

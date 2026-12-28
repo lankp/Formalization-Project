@@ -25,7 +25,7 @@ canonical isomorphism `E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)`; in fact
 of Proposition 6.2, ⇒, that GL26's proof uses), **Lemma 5.15**
 (`lem:upper_shriek_coherent_cohomology`, `Duality.dplusCoh_upperShriek_obj`),
 **Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`,
-`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`) and **Proposition
+`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`) and **Proposition
 5.16** (`prop:ballard_quasi_perfect_involution`,
 `RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`).
 
@@ -86,7 +86,7 @@ theorem isDerivedReflexive_dualizingQc {Y X : AlgebraicSpaces B S hS} {f : Y ⟶
   have hY := hf.noetherian_source
   let ωt := RelativelyQuasiPerfect.dualizingQc f hf.isQcqsHom
   have hω : ωt = _ :=
-    RelativelyQuasiPerfect.dualizingQc_eq_upperTimes_structureSheafQc f hf.isQcqsHom
+    RelativelyQuasiPerfect.dualizingQc_eq f hf.isQcqsHom
   -- `E` (Lemma 5.7, Remark 4.2 (1))
   have hqp : IsQuasiPerfect f E := BaseChange.isQuasiPerfect_of_isRelativelyPerfect f hX hY hfp
       hpc hrp
@@ -96,12 +96,12 @@ theorem isDerivedReflexive_dualizingQc {Y X : AlgebraicSpaces B S hS} {f : Y ⟶
   -- `R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)` (Lemma 5.3)
   have hDb : Dbqc Y (sheafHomObj E ωt.obj) := by
     rw [hω]
-    exact RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom
+    exact RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureQcObj f hf.isQcqsHom
       hX.1 hqp hpc
   have hDpc : AlgebraicSpace.IsPseudoCoherent Y (sheafHomObj E ωt.obj) := by
     have h : DplusCoh Y ωt.obj := hωt
     rw [hω] at h ⊢
-    exact RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f
+    exact RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj f
       hf.isQcqsHom hX.1 hqp hpc hY h.2
   -- Proposition 5.16 and Lemma 2.11
   let adj := coheratorAdj Y hY.1 hY.2.1

@@ -6,11 +6,13 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Birational.Basic
-public import FourierMukai.AlgebraicSpace.Localization.Counit
+public import FourierMukai.AlgebraicSpace.Localization.Defs
 public import FourierMukai.ForMathlib.AlgebraicGeometry.NoetherianFromSpecStalk
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.GenericFibreStalk
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
 public import StacksFrontier.AlgebraicGeometry.Spaces.RegularSpaceStalkBaseChange
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import FourierMukai.AlgebraicSpace.Localization.Flat
 
 /-!
 # Birational morphisms over the spectrum of a local ring

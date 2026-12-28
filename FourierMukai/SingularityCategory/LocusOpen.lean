@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+public import FourierMukai.AlgebraicSpace.ResidueField.ClosedPoint
 public import FourierMukai.BaseChange.Adjoints.Basic
 public import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Generators
 public import FourierMukai.Perfectness.Locality.FlatDescent
@@ -70,16 +71,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Fibres
 
 variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
-
-/-- Let `(U, u)` be an étale germ of `(S', p)`.  Every closed point of `Spec 𝒪_{U,u}` lies over
-`p`. -/
-theorem ptsMap_localHom_of_isClosedPt {p : Pts S'} (s : EtaleGerm S' p) {q : Pts s.localSpace}
-    (hq : IsClosedPt q) : ptsMap s.localHom q = p := by
-  obtain ⟨q, rfl⟩ := Perfectness.mem_range_ptsMap_of_isClosedPt
-    (R := ((BigFppfOver.toScheme B S hS).obj s.U).presheaf.stalk s.point) (Iso.refl _) (Iso.refl _)
-    (residueFieldObjectHom s.U s.point) ((Category.comp_id _).trans (Category.id_comp _).symm) q hq
-  exact (congrFun (pointsMap_comp B S hS _ _ _) q).symm.trans
-    (ptsMap_residueFieldObjectHom_comp_localHom s q)
 
 /-- `D^b_coh(X)` is closed under isomorphisms, for an algebraic space `X` to be found by
 unification. -/

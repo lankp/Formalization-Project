@@ -100,7 +100,7 @@ private theorem isStructureUnitIso_iff_isIso_single :
 private theorem isZero_moduleHigherPushforward_unit_of_iso
     (e : structureObj X ≅ (push f).obj (structureObj Y)) {i : ℕ} (hi : 0 < i) :
     IsZero (moduleHigherPushforward B S hS f (SheafOfModules.unit _) i) :=
-  (isZero_of_isLE ((singleFunctor _ 0).obj (SheafOfModules.unit _)) 0 i
+  (isZero_of_isLE ((singleFunctor (Space.Modules B S hS X.1 X.2) 0).obj (SheafOfModules.unit _)) 0 i
     (by exact_mod_cast hi)).of_iso
     ((homologyDerivedModulePushforwardSingleIso B S hS f (SheafOfModules.unit _) 0 i i
       (sub_zero _)).symm ≪≫ ((homologyFunctor _ _).mapIso (e ≪≫

@@ -12,11 +12,11 @@ public import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 # The right adjoint `𝟙^×` for the identity of an algebraic space
 
 Guisado Villalgordo–Lank (GL26), **Lemma 5.3** (`lem:quasi-perfect_bounded`), claim (3)
-(`isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`,
+(`isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`,
 `FourierMukai/RelativelyQuasiPerfect/Bounded.lean`) assumes that `Y`
 is Noetherian and that `f^× 𝒪_X` has coherent cohomology.  This file proves the second hypothesis
 for `f = 𝟙` on a Noetherian algebraic space; with `E = 0` all hypotheses hold at once
-(`FourierMukai.Examples.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity`).
+(`FourierMukai.Examples.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj_nonVacuity`).
 
 ## Main definitions
 
@@ -53,6 +53,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 namespace FourierMukai.RelativelyQuasiPerfect
 
 open ZeroObject FourierMukai.AlgebraicSpace FourierMukai.Duality FourierMukai.RelativelyPerfect
+open FourierMukai.IntegralTransform (structureQcObj)
 
 universe u
 
@@ -82,10 +83,10 @@ theorem upperTimes_id_structureSheaf_coh
     (hN : AlgebraicSpace.IsNoetherianSpace X) :
     DerivedCategoryB.derivedCategoryB (coh X)
       ((upperTimes (𝟙 X) hf).obj
-        (structureSheafQc X)).obj := by
+        (structureQcObj X)).obj := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
-  let O := structureSheafQc X
+  let O := structureQcObj X
   let e : ((upperTimes (𝟙 X) hf).obj O).obj ≅ O.obj :=
     (AlgebraicSpace.Dqc X).ι.mapIso ((upperTimesIdIso X hf).app O)
   intro n

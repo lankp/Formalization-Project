@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.Coherent.ClosedCover
 public import FourierMukai.AlgebraicSpace.Coherent.OpenRestriction
 public import FourierMukai.AlgebraicSpace.JConditions
+public import FourierMukai.AlgebraicSpace.NoetherianPermanence
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientGeneration
 public import FourierMukai.Invariance.PerfectKernel
@@ -75,12 +76,6 @@ theorem exists_isClosedImmersion_isReduced (X : AlgebraicSpaces B S hS) {T : Set
     (isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 T hT).2,
     hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.1 X.2 T hT,
     range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 T hT⟩
-
-/-- A closed subspace of a Noetherian algebraic space is Noetherian. -/
-theorem isNoetherianSpace_of_isClosedImmersion
-    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) : IsNoetherianSpace Z :=
-  isNoetherianSpace_of_isProperHom i hX (isProper_of_isClosedImmersion B S hS Z.2 X.2 i.hom hi)
 
 /-- Every irreducible closed subset of `|X|`, for `X` Noetherian, is the image of an integral closed
 subspace. -/

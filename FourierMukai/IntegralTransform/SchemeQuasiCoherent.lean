@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Noetherian
+public import FourierMukai.AlgebraicSpace.SchemeModule.QuasiCoherentEquivalence
 public import FourierMukai.IntegralTransform.SchemeFourierMukai
 public import FourierMukai.Invariance.Gorenstein
 public import StacksFrontier.AlgebraicGeometry.SchemeTheoreticImage.Basic
@@ -51,16 +52,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 section Site
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T₁ T₂ P : BigFppfOver B S hS}
-
-/-- The functor `ε^* : D(T) ⥤ D(h_T)` restricts to an equivalence `D_qc(T) ⥤ D_qc(h_T)`. -/
-theorem isEquivalenceOn_dqc_schemeAssociated (T : BigFppfOver B S hS) :
-    IsEquivalenceOn (Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T))
-      (Dqc (schemeSpace T)) (schemeAssociated T) :=
-  have : (Dqc (schemeSpace T)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc (schemeSpace T)
-  let e : (Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T)).FullSubcategory ≌
-      (Dqc (schemeSpace T)).FullSubcategory := representedQuasicoherentDerivedEquivalence B S hS T
-  isEquivalenceOn_of_iso e.functor (representedQuasicoherentEquivalenceFunctorCompιIso T)
 
 variable (f : T₁ ⟶ P) (g : T₂ ⟶ P)
 

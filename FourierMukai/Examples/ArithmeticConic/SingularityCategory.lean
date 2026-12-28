@@ -8,6 +8,7 @@ module
 public import FourierMukai.AlgebraicSpace.Noetherian
 public import FourierMukai.Examples.ArithmeticConic.Points
 public import FourierMukai.SingularityCategory.RegularTotalSpaces
+import FourierMukai.AlgebraicSpace.EtaleGerm
 
 /-!
 # The singularity category of the conic `xy = 25z²` over `ℤ[√-3]`

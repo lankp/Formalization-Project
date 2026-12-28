@@ -10,6 +10,9 @@ public import FourierMukai.AlgebraicSpace.FlatPullback
 public import FourierMukai.DirectImageLocalization.Lift
 public import FourierMukai.DirectImageLocalization.Linear.Basic
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.NilpotentOnCohomology
+import FourierMukai.AlgebraicSpace.Points.Support
+import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PseudoCoherentThree.DerivedChowFourierMukai
+import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
 
 /-!
 # A power of a function annihilates a bounded coherent complex supported in its zero locus
@@ -87,7 +90,7 @@ theorem eq_zero_of_pull_map_eq_zero_of_single (hφ : IsEtale B S hS φ.hom)
     (ha : (pull φ).map a = 0) : a = 0 := by
   have hflat : IsFlatHom φ := isFlat_of_isEtale B S hS hφ
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS φ hflat
-  have := preservesFiniteColimits_modulePullback φ
+  have := preservesFiniteColimits_modulePullback B S hS φ
   obtain ⟨e⟩ := nonempty_singleFunctor_comp_pull_iso hflat n
   obtain ⟨b, rfl⟩ := (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2)
     n).map_surjective a
@@ -167,7 +170,7 @@ theorem exists_mulNatTrans_pow_app_single_eq_zero (hY : IsNoetherianSpace Y)
   have hs' : supp _ ((Affine.derivedAssociated V).obj ((DerivedCategory.singleFunctor _ i).obj N)) ⊆
       Affine.zeroLocusPoints V (I.map (representedAffineCommRingCatHom B S hS g).hom) := by
     rw [← Affine.preimage_zeroLocusPoints, ← hg, ← supp_eq_of_iso k]
-    refine ((Perfectness.supp_pull_subset φ _).trans (Set.preimage_mono hs)).trans fun p hp ↦ ?_
+    refine (supp_pull_subset φ hs).trans fun p hp ↦ ?_
     exact (congrArg (· ∈ Affine.zeroLocusPoints U I) (ptsMap_comp_apply φ f p)).mpr hp
   obtain ⟨e, he⟩ := Affine.exists_pow_smul_id_eq_zero N i _ (Ideal.mem_map_of_mem _ hr) hs'
   refine ⟨e, eq_zero_of_pull_map_eq_zero_of_single hφ hφ' i _

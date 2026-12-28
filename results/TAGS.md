@@ -60,7 +60,7 @@
 | GL26 | Theorem 4.8 | `GL26:thm:relative_perf_iff_smooth_locally` | `FourierMukai.RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally` (main claim); `FourierMukai.RelativelyPerfect.isRelativelyPerfect_of_etaleLocallyRelativelyPerfect` (moreover) |
 | GL26 | Definition 5.1 | `GL26:def:quasi_perf` | `FourierMukai.RelativelyPerfect.IsQuasiPerfect` |
 | GL26 | Remark 5.2 | `GL26:rmk:quasi-perfect_morphisms` | `FourierMukai.RelativelyPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_structureDerived` |
-| GL26 | Lemma 5.3 | `GL26:lem:quasi-perfect_bounded` | `FourierMukai.RelativelyQuasiPerfect.isQuasiPerfect_tensorObj_of_perf` (first claim); `FourierMukai.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureSheafQc` (last claim); `FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE` (second claim) |
+| GL26 | Lemma 5.3 | `GL26:lem:quasi-perfect_bounded` | `FourierMukai.RelativelyQuasiPerfect.isQuasiPerfect_tensorObj_of_perf` (first claim); `FourierMukai.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureQcObj` (last claim); `FourierMukai.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE` (second claim) |
 | GL26 | Lemma 5.4 | `GL26:lem:neeman2023cor5_10` | `FourierMukai.RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj` |
 | GL26 | Proposition 5.6 | `GL26:prop:preservation_of_perfect` | `FourierMukai.RelativelyQuasiPerfect.isQuasiPerfect_snd_iff_perf_transformOver_obj` |
 | GL26 | Lemma 5.7 | `GL26:lem:f_perf_implies_perf_preserved` | `FourierMukai.BaseChange.isQuasiPerfect_of_isRelativelyPerfect` |

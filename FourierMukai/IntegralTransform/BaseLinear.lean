@@ -141,9 +141,9 @@ theorem pullTensorKernelIso_hom_naturality_left {E E' : D B S hS Z} (e : E ⟶ E
         (smallEtaleDerivedPullbackTensorIso p).inv.app ((pull f₁).obj E', P) =
       (smallEtaleDerivedPullbackTensorIso p).inv.app ((pull f₁).obj E, P) ≫
         (pull p).map (((tensor Y₁).map ((pull f₁).map e)).app P) :=
-    inv_square ((smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E, P))
-      ((smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E', P)) _ _
-      (Mates.pullTensorIso_naturality_left p ((pull f₁).map e) P).symm
+    (CommSq.vert_inv (g := (smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E, P))
+      (h := (smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E', P))
+      ⟨(Mates.pullTensorIso_naturality_left p ((pull f₁).map e) P).symm⟩).w
   refine Functor.comp_map_eq_of_squares ((tensor W).flip.obj K)
     ((tensorAssoc ((pull p).obj P) K).inv.naturality ((pull q).map ((pull f₂).map e))) ?_
   have h₂ := congrArg ((tensor W).flip.obj ((pull p).obj P)).map
@@ -164,9 +164,9 @@ theorem pullTensorKernelIso_hom_naturality_right (E : D B S hS Z) {P P' : D B S 
         (smallEtaleDerivedPullbackTensorIso p).inv.app ((pull f₁).obj E, P') =
       (smallEtaleDerivedPullbackTensorIso p).inv.app ((pull f₁).obj E, P) ≫
         (pull p).map (((tensor Y₁).obj ((pull f₁).obj E)).map x) :=
-    inv_square ((smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E, P))
-      ((smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E, P')) _ _
-      (Mates.pullTensorIso_naturality_right p ((pull f₁).obj E) x).symm
+    (CommSq.vert_inv (g := (smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E, P))
+      (h := (smallEtaleDerivedPullbackTensorIso p).app ((pull f₁).obj E, P'))
+      ⟨(Mates.pullTensorIso_naturality_right p ((pull f₁).obj E) x).symm⟩).w
   refine Functor.comp_map_eq_of_squares ((tensor W).flip.obj K)
     (tensorAssoc_inv_naturality_middle ((pull p).map x) K _) ?_
   have h₂ := ((tensor W).map (RelativelyPerfect.pullSquareIso w E).hom).naturality ((pull p).map x)

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.RelativelyQuasiPerfect.Involution
 
 /-!
@@ -20,8 +21,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 ## Main definitions
 
 * `tensorQcStructureIso`: `𝒪_X ⊗^L - ≅ id` on `D_qc(X)` (the left unitor of `Mates.monoidalDqc`).
-* `tensorQcMapIso`, `tensorQcRightMapIso`: `K ⊗^L - ≅ K' ⊗^L -` and `- ⊗^L K ≅ - ⊗^L K'` for an
-  isomorphism `K ≅ K'`.
+* `tensorQcMapIso`: `K ⊗^L - ≅ K' ⊗^L -` for an isomorphism `K ≅ K'`.
 * `qcHomUpperTimesIso`: `𝐑𝓗om(K, f^×𝒪_X) ⊗^L Lf^*A ≅ 𝐑𝓗om(K, f^×A)`, naturally in `A`, when the
   canonical morphism of Proposition 5.12 for `(f, K)` at `G = 𝒪_X` is invertible at every `A`.
 
@@ -61,12 +61,6 @@ def tensorQcMapIso {X : AlgebraicSpaces B S hS} {K K' : (Dqc X).FullSubcategory}
     tensorQc K ≅ tensorQc K' :=
   letI := monoidalDqc X
   (curriedTensor (Dqc X).FullSubcategory).mapIso e
-
-/-- `- ⊗^L K ≅ - ⊗^L K'` on `D_qc(X)` for an isomorphism `K ≅ K'`. -/
-def tensorQcRightMapIso {X : AlgebraicSpaces B S hS} {K K' : (Dqc X).FullSubcategory}
-    (e : K ≅ K') : tensorQcRight K ≅ tensorQcRight K' :=
-  letI := monoidalDqc X
-  (curriedTensor (Dqc X).FullSubcategory).flip.mapIso e
 
 variable {Z Y₂ : AlgebraicSpaces B S hS} (p₂ : Z ⟶ Y₂) {hp₂ : IsQcqsHom p₂}
   {Q : D B S hS Z ⥤ (Dqc Z).FullSubcategory} (adjZ : (Dqc Z).ι ⊣ Q) (K : (Dqc Z).FullSubcategory)

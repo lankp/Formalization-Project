@@ -5,15 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.MorphismProperties
 public import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
-public import FourierMukai.Statements.Notions
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffineConservative
-public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
 public import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
 public import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
+public import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffineConservative
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
 
 /-!
@@ -23,10 +23,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Main results
 
-* `FourierMukai.AlgebraicSpace.isQuasiAffineHom_of_comp_of_diagonal`: Lemma 2.18
-  (`lem:quasi-affine_via_diagonal`): given `g : Z ⟶ Y`, `f : Y ⟶ X` and `h : Z ⟶ X` of algebraic
-  spaces with `g ≫ f = h`, if `h` and `Δ_f : Y ⟶ Y ×_X Y` are quasi-affine then `g` is
-  quasi-affine.
 * `FourierMukai.AlgebraicSpace.isZero_of_fullyFaithful`: a fully faithful functor between
   categories with zero morphisms reflects zero objects.
 * `FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_factorization`: Lemma 3.2
@@ -87,35 +83,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Lemma 2.18 -/
-
-/-- **Lemma 2.18** (`lem:quasi-affine_via_diagonal`): given `g : Z ⟶ Y`, `f : Y ⟶ X` and
-`h : Z ⟶ X` of algebraic spaces with `g ≫ f = h`, if `h` and `Δ_f : Y ⟶ Y ×_X Y` are
-quasi-affine then `g` is quasi-affine.
-
-Source statement: Consider a commutative diagram of algebraic spaces \begin{displaymath}
-\begin{tikzcd} {Z} & {Y} \\ & {X.} \arrow["g", from=1-1, to=1-2] \arrow["h"', from=1-1, to=2-2]
-\arrow["f", from=1-2, to=2-2] \end{tikzcd} \end{displaymath} If both $h$ and $\Delta_f$ are
-quasi-affine, then $g$ is quasi-affine. -/
-@[paper GL26 "lem:quasi-affine_via_diagonal"]
-theorem isQuasiAffineHom_of_comp_of_diagonal {X Y Z : AlgebraicSpaces B S hS}
-    (g : Z ⟶ Y) (h : Z ⟶ X) (f : Y ⟶ X) (w : g ≫ f = h)
-    (hh : IsQuasiAffineHom h)
-    (hΔ : IsQuasiAffineHom (pullback.diagonal f)) :
-    IsQuasiAffineHom g := by
-  subst w
-  -- `p₂ : Z ×_X Y ⟶ Y` is the base change of `h = g ≫ f` along `f`.
-  have hp₂ : Space.IsQuasiAffineHom B S hS (pullback.snd (g ≫ f) f).hom :=
-    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
-      (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback (g ≫ f) f)) hh
-  -- the graph `(1, g)` is the base change of `Δ_f`.
-  have hγ : Space.IsQuasiAffineHom B S hS
-      (pullback.lift (𝟙 Z) g (by simp) : Z ⟶ pullback (g ≫ f) f).hom :=
-    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
-      (AlgebraicSpaces.isPullback_hom B S hS (pullback_lift_diagonal_isPullback g f)) hΔ
-  have e : g = (pullback.lift (𝟙 Z) g (by simp) : Z ⟶ pullback (g ≫ f) f) ≫
-      pullback.snd (g ≫ f) f := by simp
-  rw [e]
-  exact AlgebraicGeometry.Space.IsQuasiAffineHom.comp Z.2 (pullback (g ≫ f) f).2 Y.2 hγ hp₂
 
 /-! ### Lemma 3.2 -/
 

@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicGeometry.Noetherian
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Dominant.FunctionFieldMap
 public import StacksFrontier.AlgebraicGeometry.Properties.Excellent
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.SeparableGoUpTrace
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.NormalizationIn.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.NormalizationIn.FunctionField
@@ -80,11 +81,6 @@ private theorem exists_iso_of_comp_eq {φ : W.functionField ⟶ L} {g : V ⟶ W}
 
 variable [AlgebraicGeometry.IsIntegral V]
 
-/-- A dominant morphism of integral schemes maps the generic point to the generic point. -/
-private theorem apply_genericPoint_of_isDominant (h : V ⟶ W) [hd : IsDominant h] :
-    h (genericPoint V) = genericPoint W :=
-  ((tfae_isDominant_of_isIntegral h).out 1 2).1 hd
-
 /-- The morphism $\operatorname{Spec}(L) \to V \to W$ is the one given by $K \to K(V) \to L$. -/
 theorem specOfFunctionField_comp (h : V ⟶ W) [IsDominant h] (ψ : V.functionField ⟶ L) :
     specOfFunctionField ψ ≫ h =
@@ -94,7 +90,7 @@ theorem specOfFunctionField_comp (h : V ⟶ W) [IsDominant h] (ψ : V.functionFi
         V.fromSpecStalk (genericPoint V) ≫ h := by
     rintro _ rfl
     exact SpecMap_stalkMap_fromSpecStalk h
-  have hz := apply_genericPoint_of_isDominant h
+  have hz := SeparableGoUp.map_genericPoint h
   exact (Category.assoc _ _ _).trans <| (congrArg (Spec.map ψ ≫ ·) (key _ hz).symm).trans <|
     (Category.assoc _ _ _).symm.trans
       (congrArg (· ≫ W.fromSpecStalk (genericPoint W)) (Spec.map_comp _ ψ).symm)
@@ -114,7 +110,7 @@ theorem exists_iso_normalizationIn_dominantFunctionFieldMap [IsNoetherian W] [Is
   have hg : IsMaximallyDominating g := by
     refine ⟨fun η hη ↦ ?_⟩
     rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hη ⊢
-    exact hη ▸ apply_genericPoint_of_isDominant g
+    exact hη ▸ SeparableGoUp.map_genericPoint g
   have : Finite (genericPoints V) := by rw [genericPoints_eq_singleton]; infer_instance
   let θ : CommRingCat.of V.GenericFunctions ≅ V.functionField :=
     V.genericFunctionsEquiv.toCommRingCatIso

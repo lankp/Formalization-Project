@@ -8,9 +8,8 @@ module
 public import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 public import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
 public import FourierMukai.AlgebraicSpace.Points.Support
-public import FourierMukai.Reflexivity.Basic
-public import FourierMukai.RelativelyQuasiPerfect.Bounded
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
+import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafHom
 
 /-!
 # GL26 Lemma 2.9 over algebraic spaces
@@ -414,17 +413,6 @@ theorem chartRepresentative_represents (z : chartScheme U) :
   rw [← h, pointsMap_class]
   rfl
 
-/-- **The prime of a support point.**  `𝔮 ∈ Supp_R(M)` iff some element of `M` is killed by no
-element outside `𝔮`. -/
-theorem mem_support_iff_exists_forall_notMem {R M : Type u} [CommRing R] [AddCommGroup M]
-    [Module R M] (q : PrimeSpectrum R) :
-    q ∈ Module.support R M ↔ ∃ m : M, ∀ s : R, s ∉ q.asIdeal → s • m ≠ 0 := by
-  rw [Module.mem_support_iff_exists_annihilator]
-  refine exists_congr fun m ↦ ⟨fun h s hs hsm ↦ hs (h ?_), fun h r hr ↦ ?_⟩
-  · rwa [Submodule.mem_annihilator_span_singleton]
-  · by_contra hq
-    exact h r hq ((Submodule.mem_annihilator_span_singleton _ _).1 hr)
-
 end Lemma29
 
 section Main
@@ -445,7 +433,7 @@ private lemma not_isZero_pull_chartRepresentative_iff [IsNoetherianRing Γ(chart
   rw [isZero_pull_chartRepresentative_iff U z E hE,
     isZero_extendScalars_residueField_iff (R := Γ(chartScheme U, ⊤)) (chartPrime U z) hfg]
   simp only [not_forall, not_exists, not_and]
-  exact exists_congr fun i ↦ (mem_support_iff_exists_forall_notMem _).symm
+  exact exists_congr fun i ↦ Module.mem_support_iff'.symm
 
 /-- **The support on a chart.**  The image in `|X|` of `z ∈ U` lies in `Supp(E)` iff `z` lies in
 the support of some `Hⁱ(RΓ(U, u^*E))`. -/

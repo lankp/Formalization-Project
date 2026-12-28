@@ -17,6 +17,7 @@ import FourierMukai.DirectImageLocalization.StructureUnitPermanence
 import FourierMukai.Toric.CutFan
 import FourierMukai.Toric.Space.CutFan
 import StacksFrontier.AlgebraicGeometry.Quot.CurveFamilies
+import StacksFrontier.AlgebraicGeometry.Quot.PolarizedFamiliesForget
 import StacksFrontier.AlgebraicGeometry.Spaces.ClopenLiftOverHenselianPair
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
 

@@ -192,7 +192,7 @@ theorem bijective_comp_unit (hj : IsOpenImmersion B S hS j.hom)
   obtain ⟨C, g, h, hT, hC⟩ := exists_triangle_unit j hj E
   have hC' : CohomologySupportedOn B S hS X.1 X.2 (Set.range (pointsMap B S hS U.1 j.hom))ᶜ
       (C⟦(-1 : ℤ)⟧) :=
-    ((isTriangulated_support X
+    ((isTriangulated_cohomologySupportedOn X
       (Set.range (pointsMap B S hS U.1 j.hom))ᶜ).toIsStableUnderShift.isStableUnderShiftBy
         (-1 : ℤ)).le_shift C hC
   constructor

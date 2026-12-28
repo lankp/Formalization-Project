@@ -10,6 +10,8 @@ public import FourierMukai.AlgebraicSpace.ZariskiSite.Morphisms
 public import FourierMukai.DirectImageLocalization.ProperDirectImage
 public import FourierMukai.Examples.EllipticFibration.FibreScheme
 public import StacksFrontier.AlgebraicGeometry.Spaces.ConstructiblePoints
+import FourierMukai.AlgebraicSpace.Noetherian
+import FourierMukai.ForStacks.AlgebraicGeometry.Duality.BoundedCoherent
 
 /-!
 # Bounded coherent complexes with supports on the Zariski site

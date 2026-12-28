@@ -249,17 +249,20 @@ private def TwistGrowthBound (d : ℕ) : Prop :=
     [N.IsCoherent], natDimSupp N ≤ d → ∀ p : ℕ,
       (fun m : ℕ ↦ (finrankCohomologyTwist k g M N p m : ℝ)) =O[atTop] fun m : ℕ ↦ (m : ℝ) ^ d
 
+/-- The value of `AlgebraicGeometry.natDimSupp`: the Krull dimension of the support, with the value
+$0$ for the empty support. -/
+private theorem natDimSupp_eq_toNat (F : X.Modules) :
+    natDimSupp F = ((topologicalKrullDim (SheafOfModules.supp F)).unbotD 0).toNat := rfl
+
 /-- `AlgebraicGeometry.natDimSupp` depends only on the support. -/
 private theorem natDimSupp_eq_of_supp_eq {F G : X.Modules}
     (h : SheafOfModules.supp F = SheafOfModules.supp G) : natDimSupp F = natDimSupp G := by
-  unfold natDimSupp
-  rw [h]
+  rw [natDimSupp_eq_toNat, natDimSupp_eq_toNat, h]
 
 /-- `AlgebraicGeometry.natDimSupp` vanishes on a module with empty support. -/
 private theorem natDimSupp_eq_zero_of_supp_eq_empty {F : X.Modules}
     (h : SheafOfModules.supp F = ∅) : natDimSupp F = 0 := by
-  unfold natDimSupp
-  rw [(topologicalKrullDim_supp_eq_bot_iff F).2 h]
+  rw [natDimSupp_eq_toNat, (topologicalKrullDim_supp_eq_bot_iff F).2 h]
   simp
 
 include k f in

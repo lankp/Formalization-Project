@@ -117,7 +117,8 @@ theorem structureUnit_projectionFormulaMap {X Y : AlgebraicSpaces B S hS} (g : X
   rw [← Category.assoc, ← Mates.pullTensorIso_naturality_left g (structureUnit g) A,
     Category.assoc]
   congr 1
-  rw [uncurry_map_prod_id, ← NatTrans.comp_app, ← Functor.map_comp, pull_structureUnit_counit]
+  rw [Stacks.Cohomology.DerivedProjectionFormula.uncurry_map_id_right, ← NatTrans.comp_app,
+    ← Functor.map_comp, pull_structureUnit_counit]
 
 /-- The symmetry of `⊗^L` is AxiomMath's `DerivedTensorProduct.braiding`. -/
 theorem tensorBraiding_inv_app_app (X : AlgebraicSpaces B S hS) (K A : D B S hS X) :

@@ -241,8 +241,8 @@ theorem isEquivalence_quotientPushTop_of_exists_triangle
       ⟨Iso.refl _⟩⟩ hT hG hc ht hτ
   -- the comparison `Lp^*N ≅ Lp^*N'`
   let σ : (pull p).obj N ≅ (pullAffine p).obj N' := (pull p).mapIso e.symm
-  refine ⟨Q, ⟨hQ, Set.subset_univ _⟩, σ.hom ≫ s, isIso_map_comp (push p) σ.hom s inferInstance hs,
-    fun E hE g ↦ ?_⟩
+  refine ⟨Q, ⟨hQ, Set.subset_univ _⟩, σ.hom ≫ s,
+    Functor.isIso_map_comp (push p) σ.hom s inferInstance hs, fun E hE g ↦ ?_⟩
   obtain ⟨α, hα⟩ := hfac E (DerivedCategory.TStructure.t.isGE_of_ge E (-n) a₀ (by lia))
     (σ.inv ≫ g)
   exact ⟨α, by rw [Category.assoc, hα, σ.hom_inv_id_assoc]⟩

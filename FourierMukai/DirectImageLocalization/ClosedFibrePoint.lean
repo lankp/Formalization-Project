@@ -5,10 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Affine.Basic
+public import FourierMukai.AlgebraicSpace.Affine.Defs
 public import FourierMukai.DirectImageLocalization.Defs
 import FourierMukai.AlgebraicSpace.Affine.DerivedRestrictScalars
 import FourierMukai.AlgebraicSpace.Affine.ZeroLocus
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.ClosedPoint
+import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+import FourierMukai.AlgebraicSpace.ProperOverField
 import FourierMukai.BaseChange.PushComp
 import FourierMukai.DirectImageLocalization.Composition
 import FourierMukai.DirectImageLocalization.FibreIndex

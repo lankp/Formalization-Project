@@ -77,7 +77,7 @@ theorem isZero_pull_iff_isZero_tensorObj_push {U V Q : AlgebraicSpaces B S hS} (
     exact AlgebraicSpace.isZero_of_isZero_push_of_factorization s (𝟙 Q) hs hsq
       (isAffineHom_id Q.1) _ ((pushQc i hiq.qc hiq.qs).obj N).property h₁
   exact AlgebraicSpace.isZero_of_isZero_push_of_factorization (𝟙 U) i
-    (WeakApproximability.isOpenImmersion_id U)
+    (isOpenImmersion_of_isIso B S hS (𝟙 U.1))
     (isQuasiCompact_of_isIso B S hS (𝟙 U.1)) (isAffineHom_of_isClosedImmersion B S hS i.hom hi) _
       N.property h₂
 

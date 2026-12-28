@@ -6,7 +6,8 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
-public import FourierMukai.Perfectness.AffineThickSubcategory
+public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAdicPullback
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 
 /-!
 # Pullback along a flat morphism of algebraic spaces
@@ -52,13 +53,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
 
-/-- The functor `g^*` preserves finite colimits, for every morphism `g`. -/
-theorem preservesFiniteColimits_modulePullback (g : X' ⟶ X) :
-    PreservesFiniteColimits (modulePullback B S hS g) :=
-  have : (modulePullback B S hS g).IsLeftAdjoint :=
-    (modulePullbackAdjunction B S hS g).isLeftAdjoint
-  inferInstance
-
 /-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (1), exactness: for a flat morphism `g` the
 functor `g^*` maps short exact sequences of modules to short exact sequences.  The printed statement
 is for quasi-coherent modules.
@@ -69,7 +63,7 @@ theorem shortExact_map_modulePullback {g : X' ⟶ X} (hg : IsFlatHom g)
     {E : ShortComplex (Space.Modules.{u, u} B S hS X.1 X.2)} (hE : E.ShortExact) :
     (E.map (modulePullback B S hS g)).ShortExact :=
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g hg
-  have := preservesFiniteColimits_modulePullback g
+  have := preservesFiniteColimits_modulePullback B S hS g
   hE.map_of_exact _
 
 /-- **Lemma 2.10** (`lem:preliminaries-flat-pullback`), (1), modules: for a flat morphism `g` and a
@@ -84,7 +78,7 @@ theorem nonempty_singleFunctor_comp_pull_iso {g : X' ⟶ X} (hg : IsFlatHom g) (
       modulePullback B S hS g ⋙
         DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X'.1 X'.2) n) :=
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g hg
-  have := preservesFiniteColimits_modulePullback g
+  have := preservesFiniteColimits_modulePullback B S hS g
   ⟨Functor.isoWhiskerLeft _ (pullIsoMapDerivedCategory g) ≪≫
     (modulePullback B S hS g).mapDerivedCategorySingleFunctor n⟩
 
@@ -100,7 +94,7 @@ theorem nonempty_pull_comp_homologyFunctor_iso {g : X' ⟶ X} (hg : IsFlatHom g)
       DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i ⋙
         modulePullback B S hS g) :=
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g hg
-  have := preservesFiniteColimits_modulePullback g
+  have := preservesFiniteColimits_modulePullback B S hS g
   ⟨Functor.isoWhiskerRight (pullIsoMapDerivedCategory g) _ ≪≫
     (modulePullback B S hS g).mapDerivedCategoryHomologyIso i⟩
 
@@ -164,6 +158,6 @@ theorem boundedCoh_and_supp_pull_of_isFlatHom {g : X' ⟶ X} (hg : IsFlatHom g)
     (DerivedCategoryB.derivedCategoryBBounded (coh X')).inverseImage (pull g) E ∧
       supp X' ((pull g).obj E) ⊆ ptsMap g ⁻¹' T :=
   ⟨derivedCategoryBBounded_coh_pull_of_isFlat g hg hX' hE,
-    (Perfectness.supp_pull_subset g E).trans (Set.preimage_mono hT)⟩
+    DirectImageLocalization.supp_pull_subset g hT⟩
 
 end FourierMukai.AlgebraicSpace

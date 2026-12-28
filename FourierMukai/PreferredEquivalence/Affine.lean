@@ -106,7 +106,7 @@ theorem powerTorsionStandardTStructure_le_zero_eq_coprod
       (t.le_monotone (by lia) _ (t.le_shift 0 1 (-1) (by lia) _ (hle _ hX)))
   have hYz : IsZero Y := isZero_of_forall_supportedKoszul_shift_hom_eq_zero f hY₀
     fun n hn ↦ homZeroLeft_iff.2
-      ((FourierMukai.PreferredEquivalence.ge_one_iff_of_le_zero_eq_coprod _ tK htK Y).1 hY n hn)
+      ((WeakApproximability.ge_one_iff_of_compactlyGenerated _ tK htK Y).1 hY n hn)
   have : IsIso g := (Triangle.isZero₃_iff_isIso₁ _ hT).1 hYz
   exact (tK.le 0).prop_of_iso (asIso g) hX
 

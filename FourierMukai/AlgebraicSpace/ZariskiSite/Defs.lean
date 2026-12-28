@@ -5,10 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import FourierMukai.CategoricalPreliminaries.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedProjectionFormula
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDerivedTensor
-public import FourierMukai.IntegralTransform.Kernels.Defs
 public import FourierMukai.WeakApproximability.AlgebraicSpace.RepresentedPushforward
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RepresentedDerivedPullbackComparisonConstruction
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffineLiftStep

@@ -48,6 +48,7 @@ isomorphism for `P = R` and for `P = R[n]`, because $S \otimes_R S \cong S$
 open CategoryTheory CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
   StacksDraft.DerivedExtensionScalarsComp
 
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 open scoped TensorProduct
 
 universe u
@@ -166,7 +167,7 @@ abbrev extendRightUnit :
     𝟭 (DerivedCategory (ModuleCat.{u} (S ⊗[k] R))) ⟶
       (totalDerivedExtensionScalars.{u, u, u} (extendRight k R S S).toRingHom).functor ⋙
         (ModuleCat.restrictScalars.{u, u, u} (extendRight k R S S).toRingHom).mapDerivedCategory :=
-  (restrictAdjunction (extendRight k R S S).toRingHom).unit
+  (totalDerivedExtensionScalarsAdjunction (extendRight k R S S).toRingHom).unit
 
 /-- **The localization morphism**, natural in `P`, from
 $S \otimes^{\mathbf L}_R (P \otimes^{\mathbf L}_R M)$ to $P_S \otimes^{\mathbf L}_R M$ in `D(S)`,

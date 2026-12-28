@@ -6,10 +6,11 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
-public import FourierMukai.BaseChange.BoundedCoherent.Preservation
-public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 public import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
+public import FourierMukai.BaseChange.BoundedCoherent.Preservation
 public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
 
 /-!
 # Lemma A.7 at `W = |X|`: pulled-back compact generators of `D_qc`

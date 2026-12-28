@@ -69,9 +69,6 @@ lemma shiftImage_shiftInterval (H : C) (a b s : ℤ) :
     refine ⟨H⟦-(k + s)⟧, ⟨k + s, by lia, by lia, ⟨Iso.refl _⟩⟩, ⟨?_⟩⟩
     exact eX.trans ((shiftFunctorAdd' C (-(k + s)) s (-k) (by lia)).app H)
 
-instance (H : C) (a b : ℤ) : (envelope.{v} H a b).IsClosedUnderIsomorphisms :=
-  envelope_isClosedUnderIsomorphisms H a b
-
 /-- Shifting a member of `Coprod P` gives a member of `Coprod (P⟦s⟧)`: the objects `X` with `X⟦s⟧`
 in `Coprod (P⟦s⟧)` contain `P` and are closed under small coproducts and extensions, since `⟦s⟧` is
 an autoequivalence preserving both, and `Coprod P` is the smallest such subcategory. -/

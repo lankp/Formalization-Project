@@ -5,9 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.Statements.Notions
-public import StacksFrontier.AlgebraicGeometry.Spaces.Decent
+public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.Tags.Attribute
+public import StacksFrontier.AlgebraicGeometry.Spaces.Decent
 
 /-!
 # GL26 Lemma 2.8: a morphism from a field represents its image point

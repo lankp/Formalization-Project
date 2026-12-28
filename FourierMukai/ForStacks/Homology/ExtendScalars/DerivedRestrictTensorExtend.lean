@@ -112,12 +112,6 @@ def derivedBimoduleCompExtendIso :
     (KFlatBifunctor.kFlatComplexQ (curriedTensor (ModuleCat.{u} C₂)))
       (kFlatComplexQuasiIso _) _).preimageIso (derivedBimoduleCompExtendKFlatIso hμi hμe θ hδ hP)
 
-/-- The diagram chase in the proof of `derivedBimoduleCompExtendIso_hom_app_comp_comparison`. -/
-private lemma derivedBimoduleCompExtend_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z W : 𝒟}
-    (α : X ≅ Y) (φ : Y ≅ Z) (β : W ≅ Z) :
-    (α ≪≫ φ ≪≫ β.symm).hom ≫ β.hom = α.hom ≫ φ.hom := by
-  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
 /-- On a K-flat complex `M`, the isomorphism `P ⊗ᴸ_B M ≅ S ⊗ᴸ_{C₂} M` is the one of complexes. -/
 lemma derivedBimoduleCompExtendIso_hom_app_comp_comparison
     {M : CochainComplex (ModuleCat.{u} C₂) ℤ} (hM : M.KFlat) :
@@ -134,7 +128,7 @@ lemma derivedBimoduleCompExtendIso_hom_app_comp_comparison
   have := isIso_whiskerLeft_derivedBimoduleCompComparison (e := e) (i₂ := i₂) hP
   have := isIso_whiskerLeft_extendScalarsComparison g
   rw [h₁]
-  exact congrArg (fun τ ↦ NatTrans.app τ ⟨M, hM⟩) (derivedBimoduleCompExtend_diagram
+  exact congrArg (fun τ ↦ NatTrans.app τ ⟨M, hM⟩) (iso_trans_trans_symm_hom_comp
     (asIso (Functor.whiskerLeft ιᶠ ((derivedBimoduleCompComparison e i₁ i₂).app P)))
     (Functor.isoWhiskerLeft ιᶠ (Functor.isoWhiskerRight
       (restrictTensorExtendNatIso hμi hμe θ hδ) DerivedCategory.Q))

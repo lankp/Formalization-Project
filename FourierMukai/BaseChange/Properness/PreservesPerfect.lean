@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Coherent.Bounded
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.Perfectness.Characterization
 public import FourierMukai.Perfectness.FibreBounds
@@ -79,59 +80,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Pseudo-coherence and `D^b_Coh` -/
 
-/-- **`D^b_Coh(X)`** in AxiomMath's sense: the bounded objects of `D(𝒪_X)` all of whose cohomology
-sheaves are coherent (`derivedCategoryBBounded` of its `isCoherent`, the form in which Stacks 08GK
-is stated).  On a Noetherian space it is `DbCoh X` (`dbCoh_iff_of_isNoetherian`, Stacks 08IK).  An
-abbreviation that fixes the type `D B S hS X`, in which instances are found. -/
-abbrev DbCohC (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2)
-
-/-- **Stacks 08IK, bounded form**: on a Noetherian algebraic space, `D^b_coh(X)` (`DbCoh X`, the
-bounded pseudo-coherent objects of `D_qc(X)`) is the bounded objects of `D(𝒪_X)` all of whose
-cohomology sheaves are coherent. -/
-theorem dbCoh_iff_of_isNoetherian {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherianSpace X) (E : D B S hS X) :
-    DbCoh X E ↔ DbCohC X E := by
-  constructor
-  · rintro ⟨hb, hpc⟩
-    exact ⟨hb.1, ((Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX
-      ⟨E, hb.2⟩).1 hpc).2⟩
-  · intro h
-    have hq : Dqc X E := fun i ↦ (h.2 i).toIsQuasicoherentOnSite
-    exact ⟨⟨h.1, hq⟩,
-      (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX ⟨E, hq⟩).2
-        ⟨h.1.2, h.2⟩⟩
-
 section Pushforward
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 attribute [local instance 5000] modulePushforward_additive
-
-/-- **`Rf_*` preserves `D^b_Coh` along a proper morphism to a Noetherian space** (Stacks 08GK,
-with 08IK on both sides): for `f : Y ⟶ X` proper, `X` Noetherian and `M ∈ D^b_qc(Y)`
-pseudo-coherent, `Rf_*M ∈ D^b_qc(X)` is pseudo-coherent.  The cohomology sheaves of `M` are
-coherent (08IK), hence of finite type, hence have support proper over `X` (`f` proper). -/
-theorem dbCoh_push_of_isProper
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hX : IsNoetherianSpace X) (hf : IsProperHom f)
-    {M : D B S hS Y} (hM : DbCoh Y M) : DbCoh X ((push f).obj M) := by
-  have hY : IsNoetherianSpace Y :=
-    AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal Y.2 X.2 hX f.hom hf
-  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have hMc := (dbCoh_iff_of_isNoetherian hY M).1 hM
-  have hR := Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS
-    B.contains_terminal f
-    hf.2.1.1 hX M hMc fun i ↦ by
-    have : SheafOfModules.IsCoherentOnSite
-        ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj M) :=
-      (hMc.2 i).toIsCoherentOnSite
-    have := Space.isFiniteTypeOnSite_of_isCoherentOnSite B S hS Y
-      ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj M)
-    exact Space.hasProperSupport_toSheaf_of_isProper B S hS Y.2 X.2 f.hom hf.2.1.1 hf _
-  have hD := (dbCoh_iff_of_isNoetherian hX _).2 hR
-  have e := ((smallEtaleDerivedModulePushforwardIso B S hS f).app M).symm
-  exact ⟨Perfectness.dbqc_of_iso e hD.1, isPseudoCoherent_of_iso e hD.2⟩
 
 end Pushforward
 

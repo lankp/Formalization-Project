@@ -10,11 +10,11 @@ public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 public import FourierMukai.BaseChange.PullPush
-public import FourierMukai.Openness.Locus.OpenSubspace
 public import FourierMukai.Tags.Attribute
 public import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 public import FourierMukai.WeakApproximability.ZeroDetectingGenerator
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+import FourierMukai.AlgebraicSpace.OpenSubspace
 
 /-!
 # Supports along `Lf^*` and `Rf_*`; pulling back compact generators
@@ -259,7 +259,6 @@ theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_factorization
     W hW hWc G hGc hGg
 
 attribute [local instance] isTriangulated_qcohDerived
-  isTriangulated_support
 
 /-- **Lemma A.7** (`lem:pullback_compact_generator`).  Let `f : Y ⟶ X` be a quasi-affine morphism
 of quasi-compact quasi-separated algebraic spaces and `W ⊆ |X|` closed with quasi-compact

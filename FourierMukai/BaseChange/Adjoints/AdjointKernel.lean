@@ -67,7 +67,7 @@ The proofs use Lemma 9.2 (`isIso_relativeDualBaseChange`), Proposition 6.2
 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 4.4
 (`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`), Lemma 5.15
 (`Duality.dplusCoh_upperShriek_obj`), Lemma 5.3 (3)
-(`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`) and Stacks 0GFI,
+(`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`) and Stacks 0GFI,
 through Lemma 5.3 (2).
 
 ### Non-vacuity

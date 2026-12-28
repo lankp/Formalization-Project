@@ -8,9 +8,11 @@ module
 public import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TruncationExactFunctor
 public import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DerivedProjectionFormula
+public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDerivedTensor
-public import FourierMukai.IntegralTransform.Kernels.Defs
-public import FourierMukai.IntegralTransform.SchemeQuasiCoherent
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafHom
+import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
+import FourierMukai.AlgebraicSpace.SchemeModule.QuasiCoherentEquivalence
 
 /-!
 # The Zariski site and the small étale site of a scheme

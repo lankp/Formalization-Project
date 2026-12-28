@@ -10,6 +10,7 @@ public import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 public import FourierMukai.RelativelyQuasiPerfect.Zero
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DistinguishedTrianglesGeneral
+import FourierMukai.RelativelyQuasiPerfect.Bounded
 
 /-!
 # GL26 Proposition 5.6: `p₂`-quasi-perfect kernels are those preserving perfect objects

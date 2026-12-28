@@ -161,13 +161,13 @@ affine object `T₀` carries chart data (all charts identities).  With
 theorem chartData_id (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (hT : IsQcqs (Space.representedSpace T₀)) :
-    Nonempty (ChartData (isPullback_id_sp ⟨Space.representedSpace T₀, hT⟩)) := by
+    Nonempty (ChartData (isPullback_id ⟨Space.representedSpace T₀, hT⟩)) := by
   let T : Sp B S hS := ⟨Space.representedSpace T₀, hT⟩
   have het : IsEtale B S hS (𝟙 T : T ⟶ T).hom.hom := isEtale_of_isIso B S hS (𝟙 T.obj.1)
   have hsurj : IsSurjective B S hS (𝟙 T : T ⟶ T).hom.hom := AlgebraicSpace.isSurjective_id T.obj
   have hid : (𝟙 T : T ⟶ T).hom.hom = yoneda.map (𝟙 T₀) := (yoneda.map_id T₀).symm
   have hpb : IsPullback (𝟙 T : T ⟶ T).hom (𝟙 T : T ⟶ T).hom (𝟙 T : T ⟶ T).hom
-      (𝟙 T : T ⟶ T).hom := isPullback_id_sp T
+      (𝟙 T : T ⟶ T).hom := isPullback_id T
   exact ⟨
     { W₀ := T₀, affW := hT₀, hW := hT, c := 𝟙 T, c_etale := het, c_surj := hsurj,
       PX := T, s := 𝟙 T, pW := 𝟙 T, sqX := hpb, s_etale := het,
@@ -190,7 +190,7 @@ theorem chartData_id (T₀ : BigFppfOver B S hS)
 theorem chartData_id_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ hT : IsQcqs (Space.representedSpace T₀),
-      Nonempty (ChartData (isPullback_id_sp ⟨Space.representedSpace T₀, hT⟩)) :=
+      Nonempty (ChartData (isPullback_id ⟨Space.representedSpace T₀, hT⟩)) :=
   have h := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   ⟨⟨h.1, h.2.1⟩, chartData_id T₀ hT₀ _⟩
 

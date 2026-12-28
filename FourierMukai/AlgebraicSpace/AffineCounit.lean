@@ -7,13 +7,13 @@ module
 
 public import FourierMukai.AlgebraicSpace.Conservative.Flat
 public import FourierMukai.AlgebraicSpace.Functors
-public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
-public import FourierMukai.Equivalence.Generation
 public import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCounit
-public import FourierMukai.Perfectness.Affine
 public import StacksFrontier.Algebra.Homology.DerivedCategory.AdjunctionCounitTruncations
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
+import FourierMukai.CategoricalPreliminaries.EquivalenceOn
 
 /-!
 # The counit `Lg^*Rg_* ⟶ 1` of a flat affine morphism
@@ -78,7 +78,7 @@ theorem isIso_homologyFunctor_map_pull_map_of_isFlat (hfl : IsFlat B S hS g.hom)
     (X := smallEtaleRingedTopos B S hS Y') (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS g).toModulesHom
   let G : type_of% F := modulePullback B S hS g
-  have : G.Additive := additive_modulePullback g
+  have : G.Additive := modulePullback_additive g
   have : PreservesFiniteLimits G :=
     preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g hfl
   have : G.IsLeftAdjoint := (modulePullbackAdjunction B S hS g).isLeftAdjoint

@@ -308,7 +308,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare
   have : HasCoproducts.{u} (DqcZ X (W ∩ T)) := hasCoproducts X (W ∩ T) hWT
   exact (isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ.{u} R hUW hTW G'
     ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb G').1 hG'c) hG'g).2
-    ⟨N + 1, fun n hn f ↦ hN n (by lia) f⟩
+    ⟨N + 1, fun n hn f ↦ hN n (by linarith) f⟩
 
 end Proposition
 

@@ -7,6 +7,8 @@ module
 
 public import FourierMukai.AlgebraicSpace.Defs
 public import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+public import FourierMukai.AlgebraicSpace.DqcFunctors.RightAdjoint.Defs
+public import FourierMukai.AlgebraicSpace.QuasiCompactQuasiSeparated.Defs
 public import FourierMukai.Tags.Attribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
@@ -37,11 +39,7 @@ Nagata compactifications of a morphism, the right adjoint `f^×` of `Rf_*` on `D
 
 ## Main definitions
 
-* `FourierMukai.Duality.IsQcqsHom`: the hypotheses under which `Rf_*` on `D_qc` has a right
-  adjoint.
 * `FourierMukai.Duality.Compactification`: Nagata compactifications.
-* `FourierMukai.Duality.upperTimes`, `FourierMukai.Duality.upperTimesAdj`: the right
-  adjoint `f^×` of `Rf_*` on `D_qc`, and the adjunction.
 * `FourierMukai.Duality.upperShriek`: the functor `f^!` of a compactification of `f`.
 * `FourierMukai.Duality.upperTimesCompIso`: `δ(f,g) : (g ∘ f)^× ≅ f^× ∘ g^×`.
 * `FourierMukai.Duality.upperTimesBaseChange`,
@@ -72,22 +70,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section
 
-/-- The hypotheses of Stacks 0E55 on a morphism `f : X ⟶ Y`: `X` quasi-compact and
-quasi-separated, `Y` quasi-separated, and `f` quasi-compact and quasi-separated (the last two
-follow from the first three, Stacks 073B; they are recorded so that `Rf_*` on `D_qc` can be
-written). -/
-structure IsQcqsHom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop where
-  /-- The source is quasi-compact. -/
-  srcQc : IsQuasiCompactSpace B S hS X.1
-  /-- The source is quasi-separated. -/
-  srcQs : IsQuasiSeparatedSpace X
-  /-- The target is quasi-separated. -/
-  tgtQs : IsQuasiSeparatedSpace Y
-  /-- The morphism is quasi-compact. -/
-  qc : IsQuasiCompact B S hS f.hom
-  /-- The morphism is quasi-separated. -/
-  qs : IsQuasiSeparated B S hS f.hom
-
 end
 
 /-- **A Nagata compactification** of `f : Y ⟶ X` (GL26 `sec:duality_2cats`; Stacks 0F44):
@@ -111,22 +93,6 @@ section Functors
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-
-/-- **`f^× : D_qc(Y) ⥤ D_qc(X)`** (GL26 `sec:duality_functors`): the right adjoint of
-`Rf_* : D_qc(X) ⥤ D_qc(Y)` (Stacks 0E55), AxiomMath's
-`AlgebraicGeometry.Space.quasicoherentDerivedRightAdjoint`.  An abbreviation, so that AxiomMath's
-results on that functor apply to it as they stand. -/
-abbrev upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
-    (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  quasicoherentDerivedRightAdjoint B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
-
-/-- The adjunction `Rf_* ⊣ f^×` on `D_qc`; its counit is the trace map (Stacks 0E5K).  AxiomMath's
-`AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointAdjunction`, an abbreviation, so that
-AxiomMath's results on that adjunction apply to it as they stand. -/
-abbrev upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
-    pushQc f hf.qc hf.qs ⊣ upperTimes f hf :=
-  quasicoherentDerivedRightAdjointAdjunction B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
-    hf.qc hf.qs
 
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, [Nee23, Construction 9.4]) for a
 Nagata compactification `c : f = p ∘ j` of `f : Y ⟶ X`, `X` quasi-compact and quasi-separated:

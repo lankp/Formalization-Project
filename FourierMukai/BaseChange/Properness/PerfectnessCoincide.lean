@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.BaseChange.Properness.PreservesPerfect
 
 /-!
@@ -25,9 +26,8 @@ is `f`-perfect.  Both parts are proved in `FourierMukai/BaseChange/Properness/Co
   (`Perfectness.perf_of_tensorPointBounded`) through Lemma 5.7: `E ∈ D^-_coh(Y)` is
   pseudo-coherent (Stacks 08IK), and an `f`-perfect object lies in `D^b_qc(Y)`
   (Remark 4.2 (1)).
-* `isPseudoCoherent_of_dminusCoh`, `dqc_of_dminusCoh`: on a Noetherian space, `D^-_coh ⊆ D_qc` and
-  every object of `D^-_coh` is pseudo-coherent (Stacks 08IK); `dminusCoh_of_isPseudoCoherent`:
-  the converse.
+* `isPseudoCoherent_of_dminusCoh`: on a Noetherian space every object of `D^-_coh` is
+  pseudo-coherent (Stacks 08IK).
 
 ## Implementation notes
 
@@ -67,10 +67,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- `D^-_coh(Y) ⊆ D_qc(Y)`: coherent modules are quasi-coherent. -/
-theorem dqc_of_dminusCoh {Y : AlgebraicSpaces B S hS} {E : D B S hS Y} (hE : DminusCoh Y E) :
-    Dqc Y E := fun i ↦ (hE.2 i).1
-
 /-- **Stacks 08IK**: on a Noetherian algebraic space every object of `D^-_coh` is
 pseudo-coherent. -/
 theorem isPseudoCoherent_of_dminusCoh
@@ -80,15 +76,6 @@ theorem isPseudoCoherent_of_dminusCoh
     ⟨E, dqc_of_dminusCoh hE⟩).2
     ⟨hE.1, fun i ↦
       { toIsQuasicoherentOnSite := (hE.2 i).1, toIsCoherentOnSite := (hE.2 i).2 }⟩
-
-/-- **Stacks 08IK**, the converse: on a Noetherian algebraic space a pseudo-coherent object of
-`D_qc` lies in `D^-_coh`. -/
-theorem dminusCoh_of_isPseudoCoherent
-    {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace Y)
-    {E : D B S hS Y} (hEq : Dqc Y E) (hE : AlgebraicSpace.IsPseudoCoherent Y E) : DminusCoh Y E :=
-  have h := (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y
-    hY ⟨E, hEq⟩).1 hE
-  ⟨h.1, fun i ↦ ⟨(h.2 i).toIsQuasicoherentOnSite, (h.2 i).toIsCoherentOnSite⟩⟩
 
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), **forward implication and boundedness**, from
 Proposition 3.12, (3) ⇒ (1): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and an

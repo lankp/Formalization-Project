@@ -247,8 +247,8 @@ theorem lem_Gorenstein_alt_proof2 (hS' : IsNoetherianSpace S') (hf₁ : IsProper
           (Functor.whiskeringLeft _ _ _).obj (perfTransform f₁ f₂ hΦ)) := by
   have hE := isEquivalenceOn_dqc_and_perf f₁ f₂ hS' hf₁ hf₂ hK.dbCoh hK.isEquivalenceOn
   let j := (qcHom adjQ ⟨K, hK.dbCoh.1.2⟩).mapIso
-    ((adj.rightAdjointUniq (upperTimesAdj _ (isQcqsHom_snd_of_isNoetherianSpace hS' hf₁ hf₂))).app
-      (structureQcObj Y₂))
+    ((adj.rightAdjointUniq (upperTimesAdj _
+      (BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂))).app (structureQcObj Y₂))
   let w : spanTransform (Limits.pullback.snd f₁ f₂) (Limits.pullback.fst f₁ f₂) _ ≅
       spanTransform (Limits.pullback.snd f₁ f₂) (Limits.pullback.fst f₁ f₂) _ :=
     Functor.isoWhiskerLeft (pull _)

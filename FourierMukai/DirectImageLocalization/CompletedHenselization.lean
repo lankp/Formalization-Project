@@ -15,6 +15,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Topologies.HenselizationSize
 import FourierMukai.ForStacks.RingTheory.AdicCompletion.ResidueField
 import FourierMukai.Tags.Attribute
 import StacksFrontier.RingTheory.Henselian.Criteria
+import StacksFrontier.RingTheory.Henselian.HenselizationMinimalPrimes
 
 /-!
 # Reduction to the completed strict henselization
@@ -167,7 +168,7 @@ private theorem full_and_faithful_quotientPush_of_henselianLocalRing {R A : Type
     (quotientPush f hT hf hx).Full ∧ (quotientPush f hT hf hx).Faithful := by
   have : Algebra.IsAlgebraic (ResidueField R) K :=
     have := IsSepClosure.separable (k := ResidueField R) (K := K); inferInstance
-  have : IsNoetherianRing A := IsHenselization.isNoetherianRing (R := R) K
+  have : IsNoetherianRing A := isNoetherianRing_of_isHenselization (A := R) K
   have : Module.Flat R A := IsHenselization.flat (L := K)
   have hR : B.Contains (Spec (.of R)) := (Scheme.size_congr e).symm.trans_lt T.left.property
   have hA : B.Contains (Spec (.of A)) := B.contains_spec_of_isHenselization hR K A
@@ -254,7 +255,7 @@ theorem isProperHom_and_isStructureUnitIso_pullback_snd_completion_strictHenseli
       IsStructureUnitIso (pullback.snd f (representedSpaceMap B S hS c)) ∧
       (IsRegularSpace Y → IsRegularSpace (pullback f (representedSpaceMap B S hS c))) := by
   let Rc := AdicCompletion (maximalIdeal R) R
-  have : IsNoetherianRing A := IsHenselization.isNoetherianRing (R := Rc) K
+  have : IsNoetherianRing A := isNoetherianRing_of_isHenselization (A := Rc) K
   obtain ⟨-, hR, hm₁, -⟩ := AdicCompletion.isNoetherianRing_and_flat_and_map_maximalIdeal_eq R
   obtain ⟨hA, hm₂⟩ := flat_and_map_maximalIdeal_eq (R := Rc) (A := A) K
   let ψ := (algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
@@ -273,6 +274,7 @@ theorem isProperHom_and_isStructureUnitIso_pullback_snd_completion_strictHenseli
     h.pullback_snd hf (isFlatHom_representedSpaceMap_of_flat hψ hc),
     isRegularSpace_pullback hψ hm (isSeparable_residueField_adicCompletion K rfl) hc hf⟩
 
+omit [IsSepClosure (ResidueField (AdicCompletion (maximalIdeal R) R)) K] in
 include K in
 /-- The morphism from the spectrum of the completion of a strict henselization `A` of the completion
 `Rc` of `R` to the spectrum of `Rc` is flat. -/
@@ -284,7 +286,7 @@ private theorem isFlatHom_representedSpaceMap_of_isHenselization
         (algebraMap (AdicCompletion (maximalIdeal R) R) A)))) :
     IsFlatHom (representedSpaceMap B S hS d) :=
   have : IsNoetherianRing A :=
-    IsHenselization.isNoetherianRing (R := AdicCompletion (maximalIdeal R) R) K
+    isNoetherianRing_of_isHenselization (A := AdicCompletion (maximalIdeal R) R) K
   isFlatHom_representedSpaceMap_of_flat (flat_and_map_maximalIdeal_eq K).1 hd
 
 include K in

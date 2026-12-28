@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Functors
-public import FourierMukai.BaseChange.Cube
+public import FourierMukai.BaseChange.TensorPullPush
 public import FourierMukai.Mates.BetaPasting
 public import FourierMukai.Mates.Qcqs
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus

@@ -5,8 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.InternalHom.Defs
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import FourierMukai.Mates.Monoidal.Defs
-public import FourierMukai.IntegralTransform.Kernels.Basic
 
 /-!
 # Lemma 2.13, monoidal: `D(𝒪_X)` and `D_qc(X)` are symmetric monoidal categories under `⊗^L`

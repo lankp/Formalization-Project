@@ -1,0 +1,4 @@
+# Theorems that `comparator_pieces.py plan` checks each in a piece of its own, with definitions closed there.
+# A line: the theorem, a tab, the definitions with a space between them.
+# Without it the first theorem needs over 20 GB and has no verdict after 22 minutes; with it, 145 s and 5.7 GB.
+_private.StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportSheafHomComplex.0.RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomComplexIso_natural	AlgebraicGeometry.RingedSite.sheafHomComplex

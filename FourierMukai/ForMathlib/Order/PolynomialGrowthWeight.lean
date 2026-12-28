@@ -12,6 +12,8 @@ public import Mathlib.Algebra.GCDMonoid.Nat
 public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 public import Mathlib.Data.Pi.Interval
 public import Mathlib.Data.Set.Card
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Polynomial growth bounds the number of weighted variables

@@ -7,11 +7,12 @@ module
 
 public import FourierMukai.AlgebraicSpace.Coherent.AffineSupport
 public import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-public import FourierMukai.BaseChange.BoundedCoherent.Converse
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.HomAcyclic
 public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreResidueFieldSquare
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFieldSpectrum
+import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 
 /-!
 # Sections of complexes supported at a closed point

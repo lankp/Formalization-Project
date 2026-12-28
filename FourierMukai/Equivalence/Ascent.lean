@@ -7,6 +7,7 @@ module
 
 public import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 public import FourierMukai.Equivalence.Generation
+public import StacksFrontier.AlgebraicGeometry.AffineBaseChangeLocality.GlobalSectionsAffineCase
 
 /-!
 # Base change of full faithfulness along adjoint squares (GL26 §10, categorical part)
@@ -105,14 +106,6 @@ variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
   {Φ : A ⥤ B} {R : B ⥤ A} {Φ' : A' ⥤ B'} {R' : B' ⥤ A'} {t₁ : A ⥤ A'} {u₁ : A' ⥤ A}
   {t₂ : B ⥤ B'} {u₂ : B' ⥤ B}
 
-/-- The component of the left mate `λ` at `E` (GL26 Lemma 7.2, `lem:mates_bijection`): the composite
-`Φ' t₁ E ⟶ Φ' t₁ R Φ E ⟶ Φ' R' t₂ Φ E ⟶ t₂ Φ E` of the unit of `Φ ⊣ R`, `α` and the counit of
-`Φ' ⊣ R'`. -/
-theorem mateEquiv_symm_app (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (α : TwoSquare R t₂ t₁ R') (E : A) :
-    ((mateEquiv adj adj').symm α).app E = Φ'.map (t₁.map (adj.unit.app E)) ≫
-      Φ'.map (α.app (Φ.obj E)) ≫ adj'.counit.app (t₂.obj (Φ.obj E)) := by
-  simp [mateEquiv]
-
 /-- **Precomposition with `λ_E`** (GL26, proof of Proposition 10.5, `eq:adjunctions`): for
 `h : t₂ Φ E ⟶ X`, the morphism `λ_E ≫ h` is the image of `h` under
 `Hom(t₂ Φ E, X) ≅ Hom(Φ E, u₂ X) ≅ Hom(E, R u₂ X) ⟶ Hom(E, u₁ R' X) ≅ Hom(t₁ E, R' X)
@@ -127,7 +120,8 @@ theorem mateEquiv_symm_app_comp (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (pp₁ : t�
   -- the adjunct of `λ_E ≫ h` under `Φ' ⊣ R'`
   have h₁ : adj'.homEquiv _ _ (((mateEquiv adj adj').symm α).app E ≫ h) =
       t₁.map (adj.unit.app E) ≫ α.app (Φ.obj E) ≫ R'.map h := by
-    rw [← Equiv.eq_symm_apply, Adjunction.homEquiv_counit, mateEquiv_symm_app]
+    rw [← Equiv.eq_symm_apply, Adjunction.homEquiv_counit,
+      Stacks.AlgebraicGeometry.AffineBaseChangeLocality.mateEquiv_symm_natTrans_app]
     simp
   -- Lemma 7.4 on Hom sets, for the mates `α` and `β`
   have h₂ : HomLadder pp₂ pp₁ α (mateEquiv pp₂ pp₁ α) :=
@@ -202,12 +196,6 @@ theorem isZero_of_forall_essImage [Preadditive A] [t₁.Additive]
     rw [Adjunction.homEquiv_unit, pp₁.right_triangle_components]
   rw [this, h0, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
 
-omit [HasZeroObject A'] [∀ n : ℤ, (shiftFunctor A' n).Additive] [Pretriangulated A'] in
-/-- Precomposition with an isomorphism is bijective. -/
-theorem bijective_precomp_iso {C : Type*} [Category C] {X Y : C} (e : X ≅ Y) (Z : C) :
-    Function.Bijective (fun a : Y ⟶ Z ↦ e.hom ≫ a) :=
-  ⟨fun a b h ↦ (cancel_epi e.hom).1 h, fun k ↦ ⟨e.inv ≫ k, by simp⟩⟩
-
 omit [Preadditive B'] [HasZeroObject B'] [HasShift B' ℤ] [∀ n : ℤ, (shiftFunctor B' n).Additive]
   [Pretriangulated B'] [HasShift B ℤ] [t₂.CommShift ℤ] in
 include pp₁ pp₂ in
@@ -231,8 +219,8 @@ theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
       funext a
       simp [Adjunction.homEquiv_unit, ← Φ'.map_comp_assoc]
     exact (congrArg Function.Bijective key).mpr ((adj'.homEquiv _ _).bijective.comp
-      ((bijective_precomp_iso (Φ'.mapIso e.symm) _).comp
-        (hb.comp (bijective_precomp_iso e X))))
+      ((Φ'.mapIso e).homFromEquiv.bijective.comp
+        (hb.comp e.symm.homFromEquiv.bijective)))
   have : IsIso adj'.unit := NatIso.isIso_of_isIso_app _
   exact ⟨adj'.fullyFaithfulLOfIsIsoUnit.full, adj'.fullyFaithfulLOfIsIsoUnit.faithful⟩
 
@@ -262,9 +250,9 @@ theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [
       funext a
       simp [Adjunction.homEquiv_counit]
     exact (congrArg Function.Bijective key).mpr
-      ((bijective_precomp_iso e'.symm _).comp ((adj'.homEquiv _ _).symm.bijective.comp
+      (e'.homFromEquiv.bijective.comp ((adj'.homEquiv _ _).symm.bijective.comp
         ((Functor.FullyFaithful.ofFullyFaithful Φ').homEquiv.symm.bijective.comp
-          (bijective_precomp_iso e' _))))
+          e'.symm.homFromEquiv.bijective)))
   exact adj'.toEquivalence.isEquivalence_functor
 
 end Ascent

@@ -7,6 +7,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.AmplePullbackPart1.TensorPowerTensor
 public import StacksFrontier.AlgebraicGeometry.AmpleTwistAcyclicity.Basic
+public import StacksFrontier.AlgebraicGeometry.FiniteTypeSubmodule.KernelGlue
 public import StacksFrontier.AlgebraicGeometry.Modules.RestrictLocality
 
 /-!
@@ -38,14 +39,6 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- A zero module has no nonzero section. -/
-theorem subsingleton_sections_of_isZero {X : Scheme.{u}} {M : X.Modules} (hM : IsZero M)
-    (U : X.Opens) : Subsingleton Γ(M, U) := by
-  refine subsingleton_of_forall_eq 0 fun x ↦ ?_
-  have h : (𝟙 M : M ⟶ M) = 0 := hM.eq_of_src _ _
-  have := congrArg (fun φ : M ⟶ M ↦ Scheme.Modules.Hom.app φ U x) h
-  simpa using this
-
 /-- Having no nonzero section over an open is invariant under isomorphism. -/
 theorem subsingleton_sections_of_iso {X : Scheme.{u}} {M N : X.Modules} (e : M ≅ N) (U : X.Opens)
     (h : Subsingleton Γ(M, U)) : Subsingleton Γ(N, U) := by
@@ -60,7 +53,7 @@ open subset of `Y` has no nonzero global section. -/
 theorem subsingleton_sections_restrict_of_isZero_pushforward {X Y : Scheme.{u}} {q : X ⟶ Y}
     {M : X.Modules} (hM : IsZero ((Scheme.Modules.pushforward q).obj M)) (V : Y.Opens) :
     Subsingleton Γ((Scheme.Modules.restrictFunctor (q ⁻¹ᵁ V).ι).obj M, ⊤) := by
-  have := subsingleton_sections_of_isZero hM V
+  have := Stacks.AlgebraicGeometry.FiniteTypeSubmodule.subsingleton_sections_of_isZero hM V
   have h : (q ⁻¹ᵁ V).ι ''ᵁ ⊤ = q ⁻¹ᵁ V := Scheme.Opens.ι_image_top _
   change Subsingleton Γ(M, (q ⁻¹ᵁ V).ι ''ᵁ ⊤)
   rw [h]

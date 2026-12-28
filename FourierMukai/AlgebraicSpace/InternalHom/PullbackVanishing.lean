@@ -10,6 +10,7 @@ public import FourierMukai.ForMathlib.CategoryTheory.Monoidal.Closed.RetractTens
 public import FourierMukai.Mates.MonoidalClosed
 public import FourierMukai.Mates.MonoidalPull
 public import FourierMukai.Tags.Attribute
+import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 
 /-!
 # Internal Homs out of an object with zero pullback

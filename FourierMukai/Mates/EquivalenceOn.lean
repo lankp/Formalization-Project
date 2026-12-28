@@ -6,8 +6,9 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.CategoricalPreliminaries.Mates.Components
-public import FourierMukai.Equivalence.Generation
 public import FourierMukai.Mates.MateRestrict
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+import FourierMukai.CategoricalPreliminaries.EquivalenceOn
 
 /-!
 # Mates of adjunctions that restrict to equivalent subcategories

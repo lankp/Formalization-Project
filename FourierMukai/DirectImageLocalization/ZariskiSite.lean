@@ -9,6 +9,7 @@ public import FourierMukai.DirectImageLocalization.Basic
 public import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
 public import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientEquivalence
+import FourierMukai.ForStacks.AlgebraicGeometry.Duality.BoundedCoherent
 
 /-!
 # The direct image on a Verdier quotient, on the Zariski sites

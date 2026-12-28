@@ -141,14 +141,6 @@ instance instCommShiftDerivedPullbackComp :
   derivedPullback_commShift (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Z) (tpComp B S hS f g)
 
-/-- Pullback of modules along the morphism of small étale ringed topoi of a morphism of algebraic
-spaces is additive (AxiomMath's `RingedToposHom.pullbackModules_additive`, with the two ringed
-topoi given explicitly: instance search does not find it for the small étale topoi). -/
-theorem additive_pullbackModules :
-    (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.Additive :=
-  RingedToposHom.pullbackModules_additive (X := smallEtaleRingedTopos B S hS X)
-    (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
-
 /-- The same for the composite of two morphisms of small étale ringed topoi. -/
 theorem additive_tpComp : (tpComp B S hS f g).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (X := smallEtaleRingedTopos B S hS X)
@@ -170,7 +162,8 @@ shifts. -/
 theorem commShift_pullbackMapHomotopyCompIso :
     NatTrans.CommShift (pullbackMapHomotopyCompIso (smallEtaleRingedToposHom B S hS f)
       (smallEtaleRingedToposHom B S hS g)).hom ℤ :=
-  commShift_mapHomotopyCategoryCompIso _
+  have := additive_tpComp f g
+  CategoryTheory.commShift_mapHomotopyCategoryCompIso _
 
 /-- AxiomMath's `derivedPullbackCompCounit` commutes with the shifts. -/
 theorem commShift_compCounit :
@@ -207,7 +200,7 @@ theorem commShift_compComparison :
 theorem commShift_mapHomotopyCategoryIso {V W : Type*} [Category V] [Preadditive V] [Category W]
     [Preadditive W] {F G : V ⥤ W} [F.Additive] [G.Additive] (e : F ≅ G) :
     NatTrans.CommShift (Stacks.Homology.mapHomotopyCategoryIso e (ComplexShape.up ℤ)).hom ℤ :=
-  commShift_mapHomotopyCategory e.hom
+  CategoryTheory.commShift_mapHomotopyCategory e.hom
 
 attribute [local instance] commShift_mapHomotopyCategoryIso
 
@@ -221,7 +214,7 @@ theorem commShift_compTwoIso :
   have := commShift_comparison_comp f g
   have := commShift_comparison (f ≫ g)
   have := additive_tpComp f g
-  have := additive_pullbackModules (f ≫ g)
+  have := Space.pullbackModules_smallEtale_additive (f ≫ g)
   refine commShift_of_isLeftDerivedFunctor_of_commShift
     (derivedPullbackComparison (tpComp B S hS f g))
     (derivedPullbackComparison (smallEtaleRingedToposHom B S hS (f ≫ g)))
@@ -270,7 +263,7 @@ left derived functors of the localization functor) commutes with the shifts. -/
 theorem commShift_modulePullbackIdIso (X : AlgebraicSpaces B S hS) :
     NatTrans.CommShift (smallEtaleDerivedModulePullbackIdIso B S hS X).hom ℤ := by
   have := commShift_comparison (𝟙 X)
-  have := additive_pullbackModules (𝟙 X)
+  have := Space.pullbackModules_smallEtale_additive (𝟙 X)
   have := Functor.isLeftDerivedFunctor_of_inverts (smallEtaleModuleQuasiIso B S hS X)
     (𝟭 (D B S hS X)) (Functor.rightUnitor DerivedCategory.Qh)
   refine commShift_of_isLeftDerivedFunctor_of_commShift
@@ -280,18 +273,6 @@ theorem commShift_modulePullbackIdIso (X : AlgebraicSpaces B S hS) :
       (derivedPullbackComparison (smallEtaleRingedToposHom B S hS (𝟙 X)))
       (Functor.rightUnitor DerivedCategory.Qh).hom (smallEtaleModuleQuasiIso B S hS X) _) ?_
   simp only [Iso.trans_hom, Functor.isoWhiskerRight_hom]
-  infer_instance
-
-/-- AxiomMath's normalised `L(𝟙 X)^* ≅ 𝟭` (`DerivedPullbackComposition.canonical.idIso`)
-commutes with the shifts. -/
-theorem commShift_canonical_idIso (X : AlgebraicSpaces B S hS) :
-    NatTrans.CommShift ((DerivedPullbackComposition.canonical B S hS).idIso X).hom ℤ := by
-  have := commShift_modulePullbackIdIso X
-  have := commShift_canonical_iso (𝟙 X) (𝟙 X) (𝟙 X) (Category.id_comp _)
-  change NatTrans.CommShift ((Functor.leftUnitor (pull (𝟙 X))).inv ≫
-    whiskerRight (smallEtaleDerivedModulePullbackIdIso B S hS X).inv (pull (𝟙 X)) ≫
-    ((DerivedPullbackComposition.canonical B S hS).iso (𝟙 X) (𝟙 X) (𝟙 X) (Category.id_comp _)).hom ≫
-    (smallEtaleDerivedModulePullbackIdIso B S hS X).hom) ℤ
   infer_instance
 
 end Delta
@@ -313,8 +294,14 @@ theorem delta_pullComp : NatTrans.CommShift (pullComp B S hS f g).hom ℤ := by
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the unit isomorphism `L(𝟙)^* ≅ 𝟭` of
 the pseudofunctor `L(-)^*` commutes with the shifts. -/
 theorem delta_pullId (X : AlgebraicSpaces B S hS) :
-    NatTrans.CommShift ((DerivedPullbackComposition.canonical B S hS).idIso X).hom ℤ :=
-  Delta.commShift_canonical_idIso X
+    NatTrans.CommShift ((DerivedPullbackComposition.canonical B S hS).idIso X).hom ℤ := by
+  have := Delta.commShift_modulePullbackIdIso X
+  have := Delta.commShift_canonical_iso (𝟙 X) (𝟙 X) (𝟙 X) (Category.id_comp _)
+  change NatTrans.CommShift ((Functor.leftUnitor (pull (𝟙 X))).inv ≫
+    whiskerRight (smallEtaleDerivedModulePullbackIdIso B S hS X).inv (pull (𝟙 X)) ≫
+    ((DerivedPullbackComposition.canonical B S hS).iso (𝟙 X) (𝟙 X) (𝟙 X) (Category.id_comp _)).hom ≫
+    (smallEtaleDerivedModulePullbackIdIso B S hS X).hom) ℤ
+  infer_instance
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the composition isomorphism
 `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*` of Stacks 0D6E (the conjugate of `d_{f,g}`,

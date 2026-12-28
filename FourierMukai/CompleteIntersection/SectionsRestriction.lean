@@ -44,6 +44,7 @@ $\mathcal{E}xt^q(E, F)$ ([Lan26l, §2.6]).
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars AlgebraicGeometry
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 universe u
 
@@ -58,7 +59,8 @@ variable {X : Scheme.{u}} {R R' : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImm
 
 /-- The restriction is the transpose of the base change morphism. -/
 theorem derivedSectionsChartRestrict_eq (E : DerivedCategory X.Modules) :
-    derivedSectionsChartRestrict j j' a ha E = (restrictAdjunction a.hom).homEquiv _ _
+    derivedSectionsChartRestrict j j' a ha E =
+      (totalDerivedExtensionScalarsAdjunction a.hom).homEquiv _ _
       ((derivedSectionsChartBaseChange j j' a ha).app E) :=
   rfl
 
@@ -154,9 +156,9 @@ theorem derivedSectionsChartRestrict_naturality {E F : DerivedCategory X.Modules
         (ModuleCat.restrictScalars.{u, u, u} a.hom).mapDerivedCategory.map
           ((derivedSectionsChart j').map f) := by
   rw [derivedSectionsChartRestrict_eq, derivedSectionsChartRestrict_eq]
-  exact ((restrictAdjunction a.hom).homEquiv_naturality_left _ _).symm.trans
+  exact ((totalDerivedExtensionScalarsAdjunction a.hom).homEquiv_naturality_left _ _).symm.trans
     ((congrArg _ ((derivedSectionsChartBaseChange j j' a ha).naturality f)).trans
-      ((restrictAdjunction a.hom).homEquiv_naturality_right _ _))
+      ((totalDerivedExtensionScalarsAdjunction a.hom).homEquiv_naturality_right _ _))
 
 /-- Let $X$ be locally Noetherian and $E, F \in D^b_{\mathrm{coh}}(X)$.  If $\sigma \in \Gamma(U,
 \mathcal{E}xt^q(E, F))$ corresponds to $u \colon E_U \to F_U[q]$, and its restriction to $U'$ to $u'
@@ -175,7 +177,7 @@ theorem derivedSectionsChartRestrict_comp_map_sheafExt [IsLocallyNoetherian X]
       globalSectionsDerivedSheafExtLinearEquiv E F hE hF R j q σ ≫
         (derivedSectionsChartRestrict j j' a ha F)⟦q⟧' := by
   rw [derivedSectionsChartRestrict_eq, derivedSectionsChartRestrict_eq]
-  exact (restrictAdjunction a.hom).homEquiv_comp_map_comp_commShiftIso q _ _ _ _
+  exact (totalDerivedExtensionScalarsAdjunction a.hom).homEquiv_comp_map_comp_commShiftIso q _ _ _ _
     (globalSectionsDerivedSheafExtLinearEquiv_restrict j j' a ha E F hE hF q σ)
 
 /-- The restriction of sections $\Gamma(U, N) \to \Gamma(U', N)$ as a map of $R$-modules
@@ -223,12 +225,12 @@ theorem derivedSectionsChartComparison_comp_restrict (K : CochainComplex X.Modul
         (ModuleCat.restrictScalars.{u, u, u} a.hom).mapDerivedCategoryFactors.inv.app _) ≫
           (ModuleCat.restrictScalars.{u, u, u} a.hom).mapDerivedCategory.map
             (derivedSectionsChartComparison j' K) := by
-  have h := congrArg ((restrictAdjunction a.hom).homEquiv _ _)
+  have h := congrArg ((totalDerivedExtensionScalarsAdjunction a.hom).homEquiv _ _)
     (map_derivedSectionsChartComparison_comp_baseChange j j' a ha K)
   rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right] at h
   rw [derivedSectionsChartRestrict_eq]
   refine h.trans (eq_whisker ?_ _)
-  have h1 := restrictAdjunction_unit_app_Q a.hom (sectionsComplex R j K)
+  have h1 := totalDerivedExtensionScalarsAdjunction_unit_app_Q a.hom (sectionsComplex R j K)
   have h2 := (ModuleCat.restrictScalars.{u, u, u} a.hom).mapDerivedCategoryFactors.inv.naturality
     (sectionsChartComplexBaseChange j j' a ha K)
   have h3 : sectionsComplexRestrict j j' a ha K =

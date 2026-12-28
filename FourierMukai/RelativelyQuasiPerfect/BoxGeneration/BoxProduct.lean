@@ -10,6 +10,7 @@ public import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 public import FourierMukai.AlgebraicSpace.Functors
 public import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 public import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProjectionFormulaUnitHom
@@ -191,12 +192,6 @@ end Box
 section HomComputations
 
 variable {X Y : AlgebraicSpaces B S hS}
-
-/-- `𝒪_X ⊗^L K ≅ K`: the braiding (`tensorBraiding`, Stacks 0FPT) followed by AxiomMath's right
-unit `DerivedTensorProduct.unitIso`. -/
-def leftUnitIso (K : D B S hS X) : tensorObj (structureDerived X) K ≅ K :=
-  ((tensorBraiding X).app (structureDerived X)).app K ≪≫
-    (smallEtaleDerivedTensorProduct B S hS X).unitIso K
 
 /-- If `Rh_* R𝓗om(K, N) ≅ 0` for some `h : X ⟶ Y`, then every morphism `K[m] ⟶ N` vanishes. -/
 theorem subsingleton_hom_of_isZero_push_sheafHom (h : X ⟶ Y) (K N : D B S hS X)

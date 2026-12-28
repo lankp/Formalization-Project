@@ -6,8 +6,10 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
-public import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackStalkMateComp
+public import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk
+public import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
+import FourierMukai.ForStacks.Topology.Sheaves.Cohomology.GlobalDerivedHomLinear
 
 /-!
 # The stalk functor of a scheme over a field is linear

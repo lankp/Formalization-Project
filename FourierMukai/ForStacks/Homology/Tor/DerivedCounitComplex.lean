@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.RingCohomologyMapLocal
 public import StacksFrontier.Homology.HomComplex.RHom.HomModuleBaseChange
 
 /-!
@@ -18,13 +19,14 @@ to `w`.
 
 ## Main definitions
 
-* `CochainComplex.DerivedExtensionScalars.restrictAdjunction`: AxiomMath's adjunction between
-  derived extension and derived restriction of scalars (Stacks 0GMT), for the chosen model.
 * `CochainComplex.DerivedExtensionScalars.extensionIsoOfKFlat`: the isomorphism of `B ⊗[A] W`
   with `B ⊗ᴸ_A N`.
 
 ## Main results
 
+* `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsAdjunction_unit_app_Q`: the
+  unit of AxiomMath's adjunction `RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction`
+  between derived extension and derived restriction of scalars (Stacks 0GMT), on a complex.
 * `CochainComplex.DerivedExtensionScalars.extensionIsoOfKFlat_hom_comp_counit`: the counit.
 
 ## References
@@ -35,6 +37,7 @@ to `w`.
 @[expose] public section
 
 open CategoryTheory
+open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 universe u
 
@@ -47,23 +50,10 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
 
-/-- Derived extension of scalars along `f` is left adjoint to derived restriction of scalars
-(AxiomMath's `derivedExtensionScalarsAdjunction`, Stacks 0GMT, for the chosen model). -/
-def restrictAdjunction :
-    (totalDerivedExtensionScalars.{u, u, u} f).functor ⊣
-      (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategory :=
-  letI c : DerivedCategory.Q ⋙ (totalDerivedExtensionScalars.{u, u, u} f).functor ⟶
-      (ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q := (totalDerivedExtensionScalars.{u, u, u} f).comparison
-  haveI : (totalDerivedExtensionScalars.{u, u, u} f).functor.IsLeftDerivedFunctor c
-      (HomologicalComplex.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)) :=
-    (totalDerivedExtensionScalars.{u, u, u} f).isLeftDerived
-  derivedExtensionScalarsAdjunction.{u, u, u} f (totalDerivedExtensionScalars.{u, u, u} f).functor c
-
 /-- On a complex, the unit of derived extension and restriction of scalars is the termwise unit
 (AxiomMath's `unit_app_Q_comp_map_comparison`). -/
-lemma restrictAdjunction_unit_app_Q (W : CochainComplex (ModuleCat.{u} A) ℤ) :
-    (restrictAdjunction f).unit.app (DerivedCategory.Q.obj W) ≫
+lemma totalDerivedExtensionScalarsAdjunction_unit_app_Q (W : CochainComplex (ModuleCat.{u} A) ℤ) :
+    (totalDerivedExtensionScalarsAdjunction f).unit.app (DerivedCategory.Q.obj W) ≫
         (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategory.map
           ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app W) =
       DerivedCategory.Q.map (((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
@@ -124,12 +114,12 @@ private lemma extensionIsoOfKFlat_hom_comp_counit_diagram {𝒟 : Type*} [Catego
 `w : W ⟶ N`. -/
 lemma extensionIsoOfKFlat_hom_comp_counit :
     (extensionIsoOfKFlat f hW w).hom ≫
-        (restrictAdjunction f).counit.app (DerivedCategory.Q.obj N) =
+        (totalDerivedExtensionScalarsAdjunction f).counit.app (DerivedCategory.Q.obj N) =
       DerivedCategory.Q.map ((((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
         f).mapHomologicalComplex (ComplexShape.up ℤ)).homEquiv W N).symm w) := by
   have := isIso_comparison_app f hW
   let G := (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategory
-  let adj := restrictAdjunction f
+  let adj := totalDerivedExtensionScalarsAdjunction f
   let adj₀ := (ModuleCat.extendRestrictScalarsAdj.{u, u, u} f).mapHomologicalComplex
     (ComplexShape.up ℤ)
   let c := (totalDerivedExtensionScalars.{u, u, u} f).comparison.app W
@@ -138,7 +128,7 @@ lemma extensionIsoOfKFlat_hom_comp_counit :
   have ha : adj₀.unit.app W ≫ ((ModuleCat.restrictScalars.{u, u, u} f).mapHomologicalComplex
       (ComplexShape.up ℤ)).map a = w :=
     (adj₀.homEquiv_unit _ _ _).symm.trans (Equiv.apply_symm_apply _ _)
-  have hu := restrictAdjunction_unit_app_Q f W
+  have hu := totalDerivedExtensionScalarsAdjunction_unit_app_Q f W
   have nat := (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategoryFactors.inv.naturality a
   have h₁ : adj.homEquiv _ _ (c ≫ DerivedCategory.Q.map a) = v :=
     (adj.homEquiv_unit _ _ _).trans ((congrArg (_ ≫ ·) (G.map_comp _ _)).trans

@@ -9,6 +9,8 @@ public import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
 public import FourierMukai.DirectImageLocalization.Koszul.Annihilation
 public import FourierMukai.ForStacks.RingTheory.Koszul.Tensor.Basic
 public import FourierMukai.Perfectness.AffineModules
+import FourierMukai.AlgebraicSpace.OpenSubspace
+import FourierMukai.Openness.Locus.OpenSubspace
 
 /-!
 # Koszul objects and complexes supported in a closed subset

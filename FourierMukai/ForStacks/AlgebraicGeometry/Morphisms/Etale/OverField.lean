@@ -14,13 +14,14 @@ public import StacksFrontier.RingTheory.NodalChart.Regularity
 # Quasi-compact étale schemes over a field
 
 A quasi-compact scheme étale over a field `k` is a finite disjoint union of spectra of finite
-separable field extensions of `k`.  In particular it is affine and regular.
+separable field extensions of `k`.  In particular it is affine.  (It is regular by AxiomMath's
+`AlgebraicGeometry.isRegular_of_smooth_over_field`.)
 
 ## Main results
 
 * `AlgebraicGeometry.exists_finite_iso_coproduct_spectra_of_etale`: the finite decomposition.
-* `AlgebraicGeometry.isAffine_of_etale_of_field`, `AlgebraicGeometry.isRegular_of_etale_of_field`: a
-  quasi-compact étale scheme over a field is affine and regular.
+* `AlgebraicGeometry.isAffine_of_etale_of_field`: a quasi-compact étale scheme over a field is
+  affine.
 
 ## References
 
@@ -64,13 +65,5 @@ include f in
 theorem isAffine_of_etale_of_field : IsAffine U := by
   obtain ⟨I, _, K, _, _, -, -, ⟨e⟩⟩ := exists_finite_iso_coproduct_spectra_of_etale k f
   exact .of_isIso e.hom
-
-include f in
-/-- A quasi-compact scheme étale over a field is regular: it is a disjoint union of spectra of
-fields. -/
-theorem isRegular_of_etale_of_field : IsRegular U := by
-  obtain ⟨I, _, K, _, _, -, -, ⟨e⟩⟩ := exists_finite_iso_coproduct_spectra_of_etale k f
-  exact IsRegular.of_iso e (Stacks.ResolutionOfSurfaces.isRegular_sigma _ fun i ↦
-    Stacks.isRegular_spec_of_isRegularRing (K i))
 
 end AlgebraicGeometry

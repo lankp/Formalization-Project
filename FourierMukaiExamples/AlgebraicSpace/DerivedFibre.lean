@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
+import FourierMukai.RelativelyQuasiPerfect.Bounded
 
 /-!
 # Derived fibres: the structure sheaf of a Noetherian algebraic space
@@ -59,13 +60,13 @@ algebraic space exists: the base space of an affine Noetherian `S`
 theorem nonVacuity_supp_eq_derivedFibreSupport (X :
     AlgebraicSpaces B S hS)
     (hN : FourierMukai.AlgebraicSpace.IsNoetherianSpace X) :
-    Dqc X (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X).obj ∧
+    Dqc X (FourierMukai.IntegralTransform.structureQcObj X).obj ∧
       ∀ j : ℤ, coh X ((DerivedCategory.homologyFunctor
         (Space.Modules.{u, u} B S hS X.1 X.2) j).obj
-          (FourierMukai.RelativelyQuasiPerfect.structureSheafQc X).obj) := by
+          (FourierMukai.IntegralTransform.structureQcObj X).obj) := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
-  let O := FourierMukai.RelativelyQuasiPerfect.structureSheafQc X
+  let O := FourierMukai.IntegralTransform.structureQcObj X
   refine ⟨O.property, fun n ↦ ⟨O.property n, ?_⟩⟩
   by_cases hn : n = 0
   · subst hn

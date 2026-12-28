@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.Coherent.Bounded
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Defs
 public import FourierMukai.BaseChange.BoundedCoherent.Coherent
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
-public import FourierMukai.IntegralTransform.Kernels.Basic
 public import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
 public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent

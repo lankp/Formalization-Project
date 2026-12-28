@@ -8,6 +8,7 @@ module
 public import FourierMukai.ForMathlib.Data.Nat.Choose.AddChoose
 public import FourierMukai.ForMathlib.RingTheory.LocalRing.Complexity
 public import FourierMukai.ForMathlib.RingTheory.PowerSeries.OneSubPow
+public import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Betti numbers and complexity from a rational Poincaré series
@@ -68,7 +69,7 @@ private theorem bettiNumber_le_two_pow_mul {c m : ℕ}
       ≤ ∑ i ∈ Finset.range (m + 1), m.choose i * (n + 1) ^ c :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (by lia))
           (fun _ _ _ ↦ Nat.zero_le _) |>.trans' <| Finset.sum_le_sum fun i _ ↦
-            Nat.mul_le_mul_left _ <| (Nat.add_choose_le_succ_pow _ c).trans <|
+            Nat.mul_le_mul_left _ <| (Nat.choose_add_le_add_one_pow _ c).trans <|
               Nat.pow_le_pow_left (by lia) c
     _ = 2 ^ m * (n + 1) ^ c := by rw [← Finset.sum_mul, Nat.sum_range_choose]
 

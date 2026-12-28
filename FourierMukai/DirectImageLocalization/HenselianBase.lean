@@ -13,6 +13,7 @@ import FourierMukai.DirectImageLocalization.Limits.Factorization
 import FourierMukai.ForStacks.Algebra.StagesColimitAbove
 import FourierMukai.ForStacks.Algebra.StagesColimitTensor
 import FourierMukai.Tags.Attribute
+import StacksFrontier.RingTheory.Henselian.HenselizationMinimalPrimes
 
 /-!
 # Descent of full faithfulness along the strict henselization
@@ -232,7 +233,7 @@ theorem full_and_faithful_quotientPush_of_isHenselization {R A : Type u} [CommRi
     (quotientPush f hT hf hx).Full ∧ (quotientPush f hT hf hx).Faithful := by
   obtain ⟨F, map, ι, hét, -, hid, hcomp, hι, hinj, hsurj⟩ :=
     IsHenselization.exists_iUnion_finiteEtale_of_henselianLocalRing (R := R) (K := K) (A := A)
-  have := IsHenselization.isNoetherianRing (R := R) (A := A) K
+  have := isNoetherianRing_of_isHenselization (A := R) (B := A) K
   have : Module.Flat R A := IsHenselization.flat (L := K)
   have hR : B.Contains (Spec (.of R)) := (Scheme.size_congr e).symm.trans_lt T.left.property
   refine full_and_faithful_quotientPush_of_isStagesColimit (C := fun L ↦ F L)

@@ -8,6 +8,7 @@ module
 public import FourierMukai.Duality.Defs
 public import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
 public import FourierMukai.WeakApproximability.Transport
+public import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
 
 /-!
 # The recollement of `D_qc(X)` along a quasi-compact open immersion

@@ -5,15 +5,16 @@ Authors: Pat Lank
 -/
 module
 
-public import FourierMukai.RelativelyQuasiPerfect.SmallCoproducts
-public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
-public import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
+public import FourierMukai.AlgebraicSpace.InternalHom.TensorShift
+public import FourierMukai.CategoricalPreliminaries.StacksBridges
 public import FourierMukai.Mates.Monoidal
 public import FourierMukai.Mates.PullPush.Defs
-public import FourierMukai.CategoricalPreliminaries.StacksBridges
-public import StacksFrontier.Homology.Devissage.CompactGeneratedNatTransLocallySmall
-public import StacksFrontier.Homology.DerivedCategory.LocallySmall
 public import FourierMukai.Perfectness.Affine
+public import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
+public import FourierMukai.RelativelyQuasiPerfect.SmallCoproducts
+public import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
+public import StacksFrontier.Homology.DerivedCategory.LocallySmall
+public import StacksFrontier.Homology.Devissage.CompactGeneratedNatTransLocallySmall
 
 /-!
 # GL26 Proposition 5.12
@@ -116,52 +117,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Shifts
 
 variable {X : AlgebraicSpaces B S hS}
-
-/-- `M ⊗^L -` on `D(𝒪_X)` commutes with the shifts (AxiomMath's `commShift_right`). -/
-instance instCommShiftTensorObj (M : D B S hS X) : ((AlgebraicSpace.tensor X).obj M).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_right M
-
-/-- `M ⊗^L -` on `D(𝒪_X)` is triangulated (AxiomMath's `exact_right`). -/
-instance tensorObj_isTriangulated
-    (M : D B S hS X) : ((AlgebraicSpace.tensor X).obj M).IsTriangulated :=
-  (smallEtaleDerivedTensorProduct B S hS X).exact_right M
-
-/-- `M ⊗^L -` on `D_qc(X)` commutes with the shifts. -/
-instance instCommShiftTensorQc (M : (Dqc X).FullSubcategory) : (tensorQc M).CommShift ℤ :=
-  ObjectProperty.commShiftLift (Dqc X) ((Dqc X).ι ⋙ (AlgebraicSpace.tensor X).obj M.obj)
-    fun F ↦ AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X M.obj F.obj M.property
-      F.property
-
-/-- `M ⊗^L -` on `D_qc(X)` is triangulated. -/
-instance tensorQc_isTriangulated (M : (Dqc X).FullSubcategory) :
-    (tensorQc M).IsTriangulated :=
-  ObjectProperty.isTriangulated_lift (Dqc X) ((Dqc X).ι ⋙ (AlgebraicSpace.tensor X).obj M.obj)
-    fun F ↦ AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X M.obj F.obj M.property
-      F.property
-
-/-- `- ⊗^L E` on `D(𝒪_X)` commutes with the shifts (AxiomMath's `commShift_left`). -/
-instance instCommShiftTensorFlipObj
-    (E : D B S hS X) : ((AlgebraicSpace.tensor X).flip.obj E).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_left E
-
-/-- `- ⊗^L E` on `D(𝒪_X)` is triangulated (AxiomMath's `exact_left`). -/
-instance tensorFlipObj_isTriangulated (E : D B S hS X) :
-    ((AlgebraicSpace.tensor X).flip.obj E).IsTriangulated :=
-  (smallEtaleDerivedTensorProduct B S hS X).exact_left E
-
-/-- `- ⊗^L E` on `D_qc(X)` commutes with the shifts. -/
-instance instCommShiftTensorQcRight (E : (Dqc X).FullSubcategory) :
-    (tensorQcRight E).CommShift ℤ :=
-  ObjectProperty.commShiftLift (Dqc X) ((Dqc X).ι ⋙ (AlgebraicSpace.tensor X).flip.obj E.obj)
-    fun F ↦ AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X F.obj E.obj F.property
-      E.property
-
-/-- `- ⊗^L E` on `D_qc(X)` is triangulated. -/
-instance tensorQcRight_isTriangulated (E : (Dqc X).FullSubcategory) :
-    (tensorQcRight E).IsTriangulated :=
-  ObjectProperty.isTriangulated_lift (Dqc X) ((Dqc X).ι ⋙ (AlgebraicSpace.tensor X).flip.obj E.obj)
-    fun F ↦ AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X F.obj E.obj F.property
-      E.property
 
 variable {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 

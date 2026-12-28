@@ -6,11 +6,13 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.ZariskiSite.Equivalence
-public import FourierMukai.DirectImageLocalization.ProperDirectImage
 public import FourierMukai.Mates.EquivalenceOn
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleExt
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleFullyFaithful
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleChartCechVanishingUnconditional
+import FourierMukai.AlgebraicSpace.BoundedCoherentScheme
+import FourierMukai.AlgebraicSpace.Coherent.Bounded
+import FourierMukai.CategoricalPreliminaries.EquivalenceOn
 
 /-!
 # Quasi-coherent and coherent modules on the Zariski site and on the small étale site

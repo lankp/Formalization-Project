@@ -5,11 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.StructureSheaf.Basic
 public import FourierMukai.IntegralTransform.Kernels.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardGlobalSections
-public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparisonDef
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.GlobalSectionsCorepresentable
+public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparisonDef
 
 /-!
 # Maps out of the structure sheaf compute cohomology
@@ -26,9 +27,6 @@ right derived functor of global sections on the small étale site, read in abeli
 
 ## Main definitions
 
-* `FourierMukai.Examples.Elliptic.homStructureObjAddEquiv`: `Hom(𝒪_X, F[n]) = Hⁿ(X, F)`: maps in
-  `D(𝒪_X)` from the structure sheaf to the `n`-th shift of an `𝒪_X`-module `F` (in degree zero)
-  are the `n`-th cohomology of `F` on the small étale site, as abelian groups.
 * `FourierMukai.Examples.Elliptic.homExtIsoClass`: the class in `R(F)` of a map `U[0] ⟶ F[0][n]`,
   for a natural isomorphism `Ext^n(U, -) ≅ R`.
 
@@ -68,26 +66,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 6000] hasInjectiveResolutions_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
-
-/-- Global sections, read in abelian groups, are left exact. -/
-instance preservesFiniteLimits_globalSectionsAb :
-    PreservesFiniteLimits (globalSectionsAb B S hS X) := by
-  have := Stacks.Cohomology.SiteModules.preservesFiniteLimits_globalSectionsFunctor_ringUniverse
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
-  exact comp_preservesFiniteLimits _ _
-
-/-- **`Hom(𝒪_X, F[n]) = Hⁿ(X, F)`**: maps in `D(𝒪_X)` from the structure sheaf to the `n`-th shift
-of an `𝒪_X`-module `F` (in degree zero) are the `n`-th cohomology of `F` on the small étale site,
-as abelian groups. -/
-def homStructureObjAddEquiv (F : Space.Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
-    (structureObj X ⟶ ((DerivedCategory.singleFunctor _ 0).obj F)⟦(n : ℤ)⟧) ≃+
-      (((globalSectionsAb B S hS X).rightDerived n).obj F) :=
-  letI := hasExt_of_hasDerivedCategory.{u + 1} (Space.Modules.{u, u} B S hS X.1 X.2)
-  (Abelian.Ext.homAddEquiv (X := SheafOfModules.unit _) (Y := F) (n := n)).symm.trans
-    ((ModuleSheafCohomology.extFunctorObjIsoRightDerived (globalSectionsAb B S hS X)
-      (SheafOfModules.unit _)
-      (Stacks.Cohomology.SiteModules.coyonedaUnitGlobalSectionsIso _).symm n).app
-        F).addCommGroupIsoToAddEquiv
 
 section Abstract
 

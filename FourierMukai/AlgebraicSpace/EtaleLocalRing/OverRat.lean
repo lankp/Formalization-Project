@@ -8,7 +8,6 @@ module
 public import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
 public import FourierMukai.AlgebraicSpace.OverRat.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Properties.ExcellentOverRat.Defs
-public import FourierMukai.IntegralTransform.Defs
 public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DualizingComplexCoverCriterion
 public import StacksFrontier.RingTheory.Excellent.Basic
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.Completion
@@ -48,8 +47,6 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 universe u
 
 namespace FourierMukai.AlgebraicSpace
-
-open FourierMukai.IntegralTransform
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import FourierMukai.AlgebraicSpace.DerivedCategory.Bounded
 public import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.AdicRestrictScalars
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelEnvelope
 public import FourierMukai.ForStacks.CategoryTheory.Triangulated.ThickTensor
@@ -240,8 +241,8 @@ theorem triangEnvelope_of_supp_subset
           (perf_le_dbCoh hXqc P hP) hKP p (hp.le_of_pow_le (hI ▸ hJp))) h
         (comp_distTriang_mor_zero₁₂ _ hT))
   have hi := isAffineHom_representedSpaceMap (quotientHom T I)
-  have h₁ := tensor_push_map_eq_zero _ (isQuasiCompact_of_isAffineHom _ hi)
-    (isQuasiSeparated_of_isAffineHom _ hi) (Dqc_structureObj _) _
+  have h₁ := tensor_push_map_eq_zero _ (isQuasiCompact_of_isAffineHom_hom _ hi)
+    (isQuasiSeparated_of_isAffineHom_hom _ hi) (Dqc_structureObj _) _
     (comp_unit_app_eq_zero_of_comp_moduleObj_mkQ T I (unitPowMap h m) hm) hK'
   exact triangEnvelope_of_whiskerLeft_unitPowMap_coevaluation_eq_zero hX hP hK hT m
     (whiskerLeft_eq_zero_of_iso e h₁)
@@ -285,13 +286,6 @@ theorem pointsMap_hom_pointsMap_inv {Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
   simpa only [ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp, Function.comp_apply,
     ObjectProperty.FullSubcategory.id_hom, pointsMap_id, id] using h
 
-/-- The support of an inverse image lies in the inverse image of the support. -/
-theorem supp_pull_subset {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (E : D B S hS X) :
-    supp Y ((pull f).obj E) ⊆ pointsMap B S hS Y.1 f.hom ⁻¹' supp X E :=
-  (AlgebraicSpace.cohomologySupportedOn_iff_supp_subset _ _ _).1
-    (cohomologySupportedOn_smallEtaleDerivedModulePullback f E
-      ((AlgebraicSpace.cohomologySupportedOn_iff_supp_subset _ _ _).2 subset_rfl))
-
 /-- **[Nee92, Lemma 1.2]**: let `X` be an affine Noetherian space and let `P` and `K` be perfect
 with `Supp(K) ⊆ Supp(P)`.  Then `K` is finitely built from `P`. -/
 theorem triangEnvelope_of_supp_subset_of_isAffineSpace
@@ -308,11 +302,12 @@ theorem triangEnvelope_of_supp_subset_of_isAffineSpace
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
   have hsub : supp _ ((pull e.inv).obj K) ⊆ supp _ ((pull e.inv).obj P) := by
     intro q hq
-    have h₁ := supp_pull_subset e.hom ((pull e.inv).obj P)
+    have h₁ := DirectImageLocalization.supp_pull_subset e.hom
+      (subset_rfl (a := supp _ ((pull e.inv).obj P)))
     rw [AlgebraicSpace.supp_eq_of_iso (Openness.pullPullInvIso e P)] at h₁
     have h₂ : pointsMap B S hS X.1 e.hom.hom (pointsMap B S hS _ e.inv.hom q) = q :=
       pointsMap_hom_pointsMap_inv e q
-    exact h₂ ▸ h₁ (hKP (supp_pull_subset e.inv K hq))
+    exact h₂ ▸ h₁ (hKP (DirectImageLocalization.supp_pull_subset e.inv subset_rfl hq))
   have h := triangEnvelope_of_supp_subset T
     (isPerfect_smallEtaleDerivedModulePullback e.inv P hP)
     (isPerfect_smallEtaleDerivedModulePullback e.inv K hK) hsub

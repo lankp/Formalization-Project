@@ -21,8 +21,8 @@ satisfiable.
 
 * `FourierMukai.Examples.exists_isCurve_smooth_isProper_over_fieldObject`: a smooth proper curve
   over `Spec k` in the big fppf site: a smooth plane cubic (AxiomMath's
-  `AlgebraicGeometry.GenusOne.exists_smooth_projective_curve_genus_one`), which lies in the site
-  as it is of finite type over `Spec k`.
+  `AlgebraicGeometry.ModuliEllipticCurves.Weierstrass.isCurve_projectionOf`), which lies in the
+  site as it is of finite type over `Spec k`.
 
 ## References
 
@@ -32,15 +32,16 @@ satisfiable.
 public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
-open FourierMukai.AlgebraicSpace
+open AlgebraicGeometry.ModuliEllipticCurves.Weierstrass FourierMukai.AlgebraicSpace
 
 namespace FourierMukai.Examples
 
 universe u
 
-/-- **A smooth proper curve over `Spec k` in the big fppf site**: a smooth plane cubic (AxiomMath's
-`AlgebraicGeometry.GenusOne.exists_smooth_projective_curve_genus_one`), which lies in the site as it
-is of finite type over `Spec k`. -/
+/-- **A smooth proper curve over `Spec k` in the big fppf site**: the plane cubic of an elliptic
+curve over `k` (AxiomMath's `isCurve_projectionOf`,
+`smoothOfRelativeDimension_projectionOf_of_isElliptic` and `isProper_projectionOf`), which lies in
+the site as it is of finite type over `Spec k`. -/
 theorem exists_isCurve_smooth_isProper_over_fieldObject {B : BigFppfSite.{u}} {S : Scheme.{u}}
     (hS : B.Contains S) {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
     (σ : Spec (.of k) ⟶ S) :
@@ -49,9 +50,15 @@ theorem exists_isCurve_smooth_isProper_over_fieldObject {B : BigFppfSite.{u}} {S
         Smooth ((BigFppfOver.toScheme B S hS).map q ≫ 𝟙 (Spec (.of k))) ∧
           _root_.AlgebraicGeometry.IsProper
             ((BigFppfOver.toScheme B S hS).map q ≫ 𝟙 (Spec (.of k))) := by
-  obtain ⟨Z, f, hf, hp, hs, -⟩ := GenusOne.exists_smooth_projective_curve_genus_one k
-  have : _root_.AlgebraicGeometry.IsProper f := inferInstance
-  have hZ : B.Contains Z :=
+  classical
+  let C := WeierstrassCurve.ofJ (0 : k)
+  let f := projectionOf C
+  have hf : IsCurve k f := isCurve_projectionOf C
+  have hs : Smooth f :=
+    have := smoothOfRelativeDimension_projectionOf_of_isElliptic C
+    SmoothOfRelativeDimension.smooth 1 _
+  have : _root_.AlgebraicGeometry.IsProper f := inferInstanceAs (IsProper (projectionOf C))
+  have hZ : B.Contains (projOf C) :=
     contains_of_locallyOfFiniteType_of_quasiCompact B S hS
       (Y₀ := AlgebraicSpace.fieldObject hS hk σ) f
   obtain ⟨T, q, e, he⟩ :=

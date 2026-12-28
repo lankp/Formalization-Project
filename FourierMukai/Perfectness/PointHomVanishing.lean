@@ -75,7 +75,7 @@ theorem exists_subsingleton_hom_shift_of_dbqc_sheafHomObj
     (h : Dbqc X (sheafHomObj E G)) :
     ∃ c : ℤ, ∀ m : ℤ, c ≤ m → Subsingleton (E ⟶ G⟦m⟧) := by
   let O := structureDerived X
-  have hOq : AlgebraicSpace.Dqc X O := (RelativelyQuasiPerfect.structureSheafQc X).property
+  have hOq : AlgebraicSpace.Dqc X O := (IntegralTransform.structureQcObj X).property
   obtain ⟨⟨-, b, -, hb⟩, hMq⟩ := (dbqc_iff _).1 h
   have hOc : IsCompactObject.{u} (⟨O, hOq⟩ : (AlgebraicSpace.Dqc X).FullSubcategory) :=
     (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs ⟨O, hOq⟩).2
