@@ -12,9 +12,8 @@ import StacksFrontier.RingTheory.UniversallyExact
 /-!
 # Finite faithfully flat algebras over a Noetherian ring are split
 
-A faithfully flat ring homomorphism `R → A` is universally injective, and a universally injective
-linear map with finitely presented cokernel has a left inverse.  Hence `R → A` has an `R`-linear
-left inverse if `R` is Noetherian and `A` is finite and faithfully flat over `R`.
+A faithfully flat ring homomorphism `R → A` has an `R`-linear left inverse if `R` is Noetherian and
+`A` is finite and faithfully flat over `R`.
 
 ## Main results
 

@@ -145,28 +145,19 @@ theorem span_image_divisorFunctions_eq [IsAffine X'] (hp : p.IsRegular) (D : Alg
   rw [divisorFunctions_eq_one_div D]
   refine (Submodule.span_image_one_div (S' := Γ(X', ⊤)) (L' := X'.functionField) hJ h₀).trans ?_
   ext f
-  rw [Submodule.mem_div_iff_forall_mul_mem]
-  constructor
-  · intro h hf x _ hx
-    obtain ⟨g, hg, hg0, e⟩ := (le_ord_functionFieldMap_and_exists_eq hp D hx).2
-    have h' := Scheme.mem_one_iff_forall_ord_nonneg.1
-      (h (functionFieldMap p g) (Submodule.subset_span ⟨g, hg, rfl⟩)) x hx
+  refine Submodule.mem_div_span_iff.trans ⟨fun h hf x _ hx ↦ ?_, ?_⟩
+  · obtain ⟨g, hg, hg0, e⟩ := (le_ord_functionFieldMap_and_exists_eq hp D hx).2
+    have h' := Scheme.mem_one_iff_forall_ord_nonneg.1 (h (functionFieldMap p g) ⟨g, hg, rfl⟩) x hx
     rwa [Scheme.ord_mul hf ((map_ne_zero _).2 hg0), e] at h'
-  · intro hf y hy
-    induction hy using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨g, hg, rfl⟩ := hy
-      refine Scheme.mem_one_iff_forall_ord_nonneg.2 fun x hx ↦ ?_
-      change 0 ≤ X'.ord (f * functionFieldMap p g) x
-      by_cases h : f * functionFieldMap p g = 0
-      · simp [h]
-      rw [Scheme.ord_mul (left_ne_zero_of_mul h) (right_ne_zero_of_mul h)]
-      have h₁ := hf (left_ne_zero_of_mul h) x trivial hx
-      have h₂ := (le_ord_functionFieldMap_and_exists_eq hp D hx).1 g hg fun h' ↦
-        right_ne_zero_of_mul h (h' ▸ map_zero _)
-      linarith
-    | zero => exact (mul_zero f).symm ▸ zero_mem _
-    | add y z _ _ hy hz => exact (mul_add f y z).symm ▸ add_mem hy hz
-    | smul a y _ hy => exact (mul_smul_comm a f y).symm ▸ Submodule.smul_mem _ a hy
+  · rintro hf _ ⟨g, hg, rfl⟩
+    refine Scheme.mem_one_iff_forall_ord_nonneg.2 fun x hx ↦ ?_
+    change 0 ≤ X'.ord (f * functionFieldMap p g) x
+    by_cases h : f * functionFieldMap p g = 0
+    · simp [h]
+    rw [Scheme.ord_mul (left_ne_zero_of_mul h) (right_ne_zero_of_mul h)]
+    have h₁ := hf (left_ne_zero_of_mul h) x trivial hx
+    have h₂ := (le_ord_functionFieldMap_and_exists_eq hp D hx).1 g hg fun h' ↦
+      right_ne_zero_of_mul h (h' ▸ map_zero _)
+    linarith
 
 end AlgebraicGeometry

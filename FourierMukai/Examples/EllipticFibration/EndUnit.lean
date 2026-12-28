@@ -41,15 +41,6 @@ structure sheaf of the small étale site) is a field, in `D(𝒪_X)` (`isIso_of_
 * `FourierMukai.Examples.Elliptic.not_isZero_structureObj`: `𝒪_X` is nonzero in `D(𝒪_X)` when `Γ(X,
   𝒪_X)` is a field.
 
-## Implementation notes
-
-### Proof
-
-An endomorphism `f` of the unit module `𝒪` is multiplication by the global section `f(1)`, so
-`(f ≫ g)(1) = f(1) g(1)` (`endUnitSection_comp`).  If `f ≠ 0` then `f(1) ≠ 0` has an inverse `b`
-in the field of global sections, and multiplication by `b` inverts `f`.  In `D(𝒪_X)` the functor
-`M ↦ M[0]` is fully faithful (Mathlib).
-
 ## References
 
 * [GL26] Theorem 1.7.

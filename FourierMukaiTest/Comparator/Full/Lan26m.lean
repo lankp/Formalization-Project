@@ -103,6 +103,7 @@ import FourierMukai.AlgebraicSpace.EtaleLocalRing.CanonicalMorphism
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.Completion
 import FourierMukai.DirectImageLocalization.AcyclicCover
 import FourierMukai.DirectImageLocalization.Basic
+import FourierMukai.DirectImageLocalization.BirationalUnit
 import FourierMukai.DirectImageLocalization.Equivalence
 import FourierMukai.DirectImageLocalization.FibreDimension
 import FourierMukai.DirectImageLocalization.FlatBaseChange
@@ -111,6 +112,7 @@ import FourierMukai.DirectImageLocalization.ProperDirectImage
 import FourierMukai.DirectImageLocalization.PullbackTopDegree
 import FourierMukai.DirectImageLocalization.StructureUnit
 import FourierMukai.DirectImageLocalization.Threefold
+import FourierMukai.DirectImageLocalization.ThreefoldEquivalence
 import FourierMukai.ForMathlib.CategoryTheory.Triangulated.ConservativeFunctor
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.VerdierQuotientZero
 import FourierMukaiTest.Comparator.Full.Lan26m.Ascent
@@ -356,6 +358,19 @@ theorem rem_birational_schemes {V T : BigFppfOver B S hS} (h : V ⟶ T)
     IsBirationalHom (schemeSpaceMap h) ↔
       _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map h) :=
   FourierMukai.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff h
+
+/-- **Remark 8.19**, by
+`FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_of_isBirational`. -/
+theorem rem_birational_definitions_vanishing {V T : BigFppfOver B S hS} {h : V ⟶ T}
+    (hb : _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map h))
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)]
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
+    [_root_.AlgebraicGeometry.IsNormal ((BigFppfOver.toScheme B S hS).obj T)]
+    [IsReduced ((BigFppfOver.toScheme B S hS).obj V)] :
+    IsStructureUnitIso (schemeSpaceMap h) ↔ ∀ i : ℕ, 0 < i →
+      IsZero (((Scheme.Modules.pushforward ((BigFppfOver.toScheme B S hS).map h)).rightDerived
+        i).obj (SheafOfModules.unit _)) :=
+  FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_of_isBirational hb
 
 end
 
@@ -611,6 +626,31 @@ theorem thm_intro_cd2 (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1
 theorem thm_cd2_localization (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2) :
     (quotientPush f hX hf hT).IsEquivalence :=
   FourierMukai.DirectImageLocalization.isEquivalence_quotientPush f hX hf h h2 hT
+
+/-- **Remark A.8**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush`. -/
+theorem rem_cd2_shen_sun_threefolds (h : IsBirationalHom f)
+    (hXi : IsIntegralSpace B S hS X.1) (hYi : IsIntegralSpace B S hS Y.1)
+    (hd : dimension B S hS Y.1 Y.2 ≤ 3) (hu : IsStructureUnitIso f) :
+    (quotientPush f hX hf hT).IsEquivalence :=
+  FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush h hX hf hXi hYi hd hu hT
+
+/-- **Remark A.8**, by
+`FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush_schemeSpaceMap`. -/
+theorem rem_cd2_shen_sun_resolutions {V W : BigFppfOver B S hS} {h : V ⟶ W}
+    (hb : IsBirationalHom (schemeSpaceMap h))
+    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
+    [_root_.AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj W)]
+    [IsReduced ((BigFppfOver.toScheme B S hS).obj V)]
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)]
+    (hd : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj W) ≤ 3)
+    (hu : IsStructureUnitIso (schemeSpaceMap h)) {Z : Set (Pts (schemeSpace W))}
+    (hZ : IsClosed Z) :
+    ∃ (hW : IsNoetherianSpace (schemeSpace W)) (hp : IsProperHom (schemeSpaceMap h)),
+      (quotientPush (schemeSpaceMap h) hW hp hZ).IsEquivalence :=
+  ⟨_, _,
+    FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush_schemeSpaceMap
+      hb hd hu hZ⟩
 
 end
 

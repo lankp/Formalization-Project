@@ -21,28 +21,14 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLe
 /-!
 # Stacks 0A9P (2) for algebraic spaces: `g^×` commutes with restriction to opens on `D^+_qc`
 
-GL26 `lem:neeman188` (Lemma 2.23), second part, case (2), for an open immersion `v`: in a cartesian
-square `W = X ×_Z Y` with `g : X ⟶ Z` proper between Noetherian algebraic spaces and `v : Y ⟶ Z` a
-quasi-compact open immersion, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` of Stacks 0E5D is an
-isomorphism for `E ∈ D^+_qc(Z)`.  This is the open-immersion case of [Nee23, Lemma 5.20 (ii)]
-(`isIso_upperTimesBaseChange_app_of_isOpenImmersion`); the proof is the one of Stacks 0A9N and 0A9P,
-on the small étale site:
+Let `W = X ×_Z Y` be a cartesian square with `g : X ⟶ Z` proper between Noetherian algebraic spaces
+and `v : Y ⟶ Z` a quasi-compact open immersion. The base change map `Lu^*g^×E ⟶ f^×Lv^*E` of
+Stacks 0E5D is an isomorphism for `E ∈ D^+_qc(Z)`: GL26 Lemma 2.23 (`lem:neeman188`), second part,
+case (2), for an open immersion, which is the open-immersion case of [Nee23, Lemma 5.20 (ii)] and
+Stacks 0A9N, 0A9P on the small étale site. For unbounded `E` the map need not be invertible unless
+`f` has finite tor-dimension ([Nee23, Remark 5.21]).
 
-* `isZero_pull_of_forall_exists_comp_eq_zero`: for a quasi-compact open immersion `v : V ⟶ X`
-  of a quasi-compact quasi-separated space, `E ∈ D_qc(X)` vanishes on `V` as soon as every map
-  `c ⟶ E` out of a compact object is killed by some `φ : M ⟶ c` invertible on `V` (a perfect
-  generator of `D_qc(X)` and the roofs of AxiomMath's `exists_roof_of_locallySmall`);
-* `exists_comp_eq_zero_upperTimes`: a map `c ⟶ g^×Q`, with `Q ∈ D^+_qc(Z)` vanishing on `Y` and
-  `Rg_*c` pseudo-coherent, is killed by some `φ : M ⟶ c` invertible on `W` (Stacks 0A9C,
-  `exists_annihilator`, moved up by the projection formula, Stacks 08IN);
-* `isZero_pull_upperTimes_of_isProper`: for `g` proper between Noetherian spaces, `g^×Q`
-  vanishes on `W` (`Rg_*` of a perfect object is pseudo-coherent, Stacks 08E8, 08IK);
-* `isIso_upperTimesBaseChange_app_of_isOpenImmersion`: the base change map is `Lu^*g^×` of the
-  unit `E ⟶ Rv_*Lv^*E` followed by isomorphisms (Stacks 0E5C), and the fibre of the unit lies in
-  `D^+_qc(Z)` and vanishes on `Y`.
-
-  Not covered here: a flat `v` that is not an open immersion, and unbounded `E` (where the map need
-not be invertible unless `f` has finite tor-dimension: [Nee23, Remark 5.21]).
+The proofs use AxiomMath's `exists_roof_of_locallySmall`.
 
 ## Main definitions
 
@@ -54,19 +40,19 @@ not be invertible unless `f` has finite tor-dimension: [Nee23, Remark 5.21]).
 
 ## Main results
 
-* `isZero_pull_of_forall_exists_comp_eq_zero`: Vanishing on an open, tested on compact objects (the
-  restriction criterion of the proof of Stacks 0A9P).
+* `isZero_pull_of_forall_exists_comp_eq_zero`: for a quasi-compact open immersion `v : V ⟶ X` of a
+  quasi-compact quasi-separated space, `E ∈ D_qc(X)` vanishes on `V` as soon as every map `c ⟶ E`
+  out of a compact object is killed by some `φ : M ⟶ c` invertible on `V`.
 * `isIso_pull_tensor_pull_map`: `Lu^*` inverts `Lu^*(Lg^*s ⊗^L c)` when `Lv^*s` is invertible, for a
   commutative square `u ≫ g = f ≫ v`.
-* `exists_comp_eq_zero_upperTimes_of_annihilator`: A map out of `c` into `g^×Q` is killed on a
-  neighbourhood, given an annihilator on the base (the formal half of the proof of Stacks 0A9P for
-  algebraic spaces).
-* `exists_comp_eq_zero_upperTimes`: A map out of `c` into `g^×Q` is killed on a neighbourhood (the
-  core of the proof of Stacks 0A9P for algebraic spaces).
-* `isPseudoCoherent_pushQc_of_isCompactObject`: For `g : X ⟶ Z` proper with `X`, `Z` Noetherian,
-  `Rg_*` carries compact (= perfect) objects of `D_qc(X)` to pseudo-coherent ones.
-* `isZero_pull_upperTimes_of_isProper`: Stacks 0A9P (2), support form, for algebraic spaces ([Nee23,
-  Lemma 5.20 (ii)], for an open immersion).
+* `exists_comp_eq_zero_upperTimes_of_annihilator`: the same, given an annihilator on the base.
+* `exists_comp_eq_zero_upperTimes`: a map `c ⟶ g^×Q`, with `Q ∈ D^+_qc(Z)` vanishing on `Y` and
+  `Rg_*c` pseudo-coherent, is killed by some `φ : M ⟶ c` invertible on `W` (Stacks 0A9C, 08IN).
+* `isPseudoCoherent_pushQc_of_isCompactObject`: for `g : X ⟶ Z` proper with `X`, `Z` Noetherian,
+  `Rg_*` carries compact (= perfect) objects of `D_qc(X)` to pseudo-coherent ones (Stacks 08E8,
+  08IK).
+* `isZero_pull_upperTimes_of_isProper`: for `g` proper between Noetherian spaces and `Q ∈ D^+_qc(Z)`
+  vanishing on `Y`, `g^×Q` vanishes on `W` ([Nee23, Lemma 5.20 (ii)], for an open immersion).
 * `isIso_map_upperTimesBaseChange_app_of_isIso_map_unit`: A functor that inverts `Lu^*g^×` of the
   unit `E ⟶ Rv_*Lv^*E` inverts the base change map at `E` (Stacks 0E5C).
 * `exists_distinguished_unit`: The unit `E ⟶ Rv_*Lv^*E` has a fibre in `D_qc(Z)` that vanishes on

@@ -12,8 +12,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.IdealSmulOfAffineCharts
 /-!
 # Products and inclusions of ideals of an affine base
 
-For a morphism `q : W ⟶ Spec A` and ideals `I, J ⊆ A`, we show `(IJ) 𝒪_W = (I 𝒪_W) (J 𝒪_W)`, and
-that `I 𝒪_W` grows with `I`.
+For a morphism `q : W ⟶ Spec A` and ideals `I, J ⊆ A`, `(IJ) 𝒪_W = (I 𝒪_W) (J 𝒪_W)`, and
+`I 𝒪_W ⊆ J 𝒪_W` if `I ⊆ J`.
 
 ## Main results
 

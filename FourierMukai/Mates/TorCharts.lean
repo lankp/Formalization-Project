@@ -39,16 +39,6 @@ X  ⟶  Z  ⟵ Z'
   ⟶ W₀` of affine schemes, if `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for `i > 0` then `X` and `Z'` are
   Tor independent over `Z`.
 
-## Implementation notes
-
-### Proof
-
-Stacks 0FXV (AxiomMath's `AlgebraicGeometry.torIndependent_tfae`, (3) ⟹ (1), on the one-element
-affine covers) turns the ring condition into Tor independence of the morphisms of schemes
-`U₀ ⟶ W₀ ⟵ V₀` (Stacks 08IA), and Stacks 08IQ, (4) ⟹ (1) (AxiomMath's
-`AlgebraicGeometry.Space.torIndependent_of_torIndependent_scheme_diagram`) carries it to the
-algebraic spaces.
-
 ## References
 
 * [GL26] Lemma 7.20.

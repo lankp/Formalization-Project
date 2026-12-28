@@ -31,38 +31,6 @@ proper and `E ∈ D_qc(Y₁ ×_S Y₂)` pseudo-coherent, if `Φ_E(D^b_coh(Y₁))
 * `isRelativelyPerfect_of_transformOver_preserves_dbCoh`: Proposition 6.8, (2) ⇒ (1).
 * `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`: Proposition 6.8.
 
-## Implementation notes
-
-### Results used
-
-`isRelativelyPerfect_of_transformOver_preserves_dbCoh` is proved from two results of GL26:
-
-* Theorem 1.3 (`thm:stacky_all_coincide`, `BaseChange.isRelativelyPerfect_tfae`), used for
-  (2) ⇒ (1): `p₁`-perfectness may be tested on `A ∈ D^b_coh(Y₁)`;
-* Lemma 5.4 (`lem:neeman2023cor5_10`, `RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`): the box
-  product of compact generators is a compact generator.
-
-Lemma 6.1 (`lem:boundedness_via_coaisle`) for `Z = |X|`, used on `Y₂` and on `Y₁ ×_S Y₂`, is
-`exists_isGE_iff_forall_shift_hom_eq_zero`
-(`FourierMukai/BaseChange/BoundedCoherent/GeneratorBoundedBelow.lean`), from
-`BaseChange.exists_isGE_iff_hom_shift_eq_zero`.
-`isRelativelyPerfect_iff_transformOver_preserves_dbCoh` is Proposition 6.8 as stated, from
-`transformOver_preserves_dbCoh_of_isRelativelyPerfect` ((1) ⇒ (2)) and
-`isRelativelyPerfect_of_transformOver_preserves_dbCoh` ((2) ⇒ (1)).
-
-### Proof
-
-Let `G_i` be compact generators of `D_qc(Y_i)` and `A ∈ D^b_coh(Y₁)`; put `K = Lp₁^*G₁` and
-`M = E ⊗^L Lp₁^*A`, which is pseudo-coherent (Stacks 09J9), hence bounded above.
-For every `t`,
-`Hom((Lp₁^*G₁ ⊗^L Lp₂^*G₂)[t], M) ≅ Hom(G₂[t], R(p₂)_* R𝓗om(K, M))` (`boxHomEquiv`: symmetry of
-`⊗^L`, tensor/hom, `Lp₂^* ⊣ R(p₂)_*`), and
-`R𝓗om(K, M) ≅ M ⊗^L K^∨ ≅ Lp₁^*(G₁^∨ ⊗^L A) ⊗^L E` (`sheafHomPullIso`: Stacks 08JJ, Lemma 2.16
-(1) in the form `Lp₁^*(G₁^∨) ≅ (Lp₁^*G₁)^∨`, `dualPullIso`, and 07A4), so that
-`R(p₂)_* R𝓗om(K, M) ≅ Φ_E(G₁^∨ ⊗^L A)`.  As `G₁^∨ ⊗^L A ∈ D^b_coh(Y₁)`, the right side is in
-`D^b_coh(Y₂) ⊆ D^+`; Lemma 6.1 on `Y₂` gives the vanishing of `Hom(G₂[t], -)` for `t ≫ 0`, and
-Lemma 6.1 on `Y₁ ×_S Y₂` for the generator `Lp₁^*G₁ ⊗^L Lp₂^*G₂` (Lemma 5.4) gives `M ∈ D^+`.
-
 ## References
 
 * [GL26] Proposition 6.8.

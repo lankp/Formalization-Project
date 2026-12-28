@@ -54,20 +54,8 @@ base change along `t`.  Let `K ∈ D^b_coh(Y₁ ×_S Y₂)`.  The following are 
 
 ## Implementation notes
 
-### Proof
-
-* (1) ⇒ (2): `isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`
-  (Proposition 4.5 for the tor-independent face of the cube,
-  `FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.lean`).
-* (2) ⇒ (3): `Spec k` is a Noetherian algebraic space and `t` is quasi-affine, `S` being
-  quasi-separated (Stacks 09TF).
-* (3) ⇒ (4) ⇒ (5): clear (every point has a representative).
-* (5) ⇒ (1): Proposition 6.15 (3).
-* (1) ⇒ (6): `t = 𝟙_S`, which is quasi-affine, flat and surjective, and (1) ⇒ (2).
-* (6) ⇒ (1): Proposition 6.15 (1).
-
 "Faithfully flat" is "flat and surjective on points" (AxiomMath's `IsFlat`, `IsSurjective`); a
-morphism from a field is a `AlgebraicSpace.Representative`.
+morphism from a field is an `AlgebraicSpace.Representative`.
 
 ### Formal statements
 

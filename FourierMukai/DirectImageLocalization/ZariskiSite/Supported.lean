@@ -17,9 +17,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ConstructiblePoints
 Let `X` be a scheme and `T` a closed subset.  This file defines the category of the bounded
 complexes with coherent cohomology sheaves on the Zariski site of `X` that vanish on `X ∖ T`.  For
 `X` Noetherian, `Lε_X^*` identifies it with `D^b_{coh,T}(X)`, and the derived direct image along a
-proper morphism preserves these categories.  The definition of the functor on the Verdier quotient,
-in `FourierMukai/DirectImageLocalization/ZariskiSite/Defs.lean`, uses this last theorem, so that the
-present file stands below it.
+proper morphism preserves these categories.
 
 ## Main definitions
 

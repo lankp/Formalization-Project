@@ -201,9 +201,7 @@ theorem nonempty_exteriorPower_tensor_dualSheaf_iso (k : Type u) [Field k] (n : 
 
 /-- **Beilinson's resolution of the diagonal.** The structure sheaf of the diagonal of
 `ℙⁿ_k ×_k ℙⁿ_k` is represented by a complex in degrees `-n, …, 0` whose term in degree `-i` is
-`G_i ⊠ 𝒪(-i)` with `G_i` locally free of finite rank.  The proof takes for `G_i` the sheaf `Ωⁱ(i)`,
-the `i`-th exterior power of the kernel of the morphism `𝒪^{n+1} ⟶ 𝒪(1)` defined by the
-coordinates; the statement does not record this. -/
+`G_i ⊠ 𝒪(-i)` with `G_i` locally free of finite rank. -/
 theorem exists_beilinsonResolution (k : Type u) [Field k] (n : ℕ) :
     ∃ (L : CochainComplex (projectiveSpaceSquare k n).Modules ℤ)
       (G : ℕ → (projectiveSpaceOver n (Spec (.of k))).Modules),

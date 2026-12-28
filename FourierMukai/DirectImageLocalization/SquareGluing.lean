@@ -147,6 +147,54 @@ theorem exists_trW_supportedPush_map_comp_eq [(quotientPush f hX hf hZ).Full]
   simp
 
 include hi in
+/-- Let `𝒜` be a triangulated subcategory of the quotient for `Z` such that `Φ^Z_f` is surjective on
+the morphisms from its objects and that `n ⊞ n⟦1⟧` is the image of one of its objects for every `n`
+supported in `Z ∩ (|X| ∖ |U|)`.  If the functor `Φ` of the projection `Y ×_X U ⟶ U` is full, then so
+is every functor from the quotient by `𝒜` to `D^b_{coh,|i|⁻¹(Z)}(U)` induced by `Φ^Z_f` and the
+restriction. -/
+private theorem full_of_comp_iso_quotientPush_comp_supportedPull (hU : IsNoetherianSpace U)
+    (HU : (quotientPush (pullback.snd f i) hU (BaseChange.isProperHom_snd hf)
+        (hZ.preimage (continuous_pointsMap B S hS i.hom))).Full)
+    (hi' : IsFlatHom i) (A : ObjectProperty (SupportedQuotient f Z)) [A.IsTriangulated]
+    [A.IsClosedUnderIsomorphisms]
+    (hA : ∀ T, A T → (quotientPush f hX hf hZ).fullFrom T)
+    (hn : ∀ n, (DbCohSupported X (Z ∩ (Set.range (ptsMap i))ᶜ)).inverseImage
+      (DbCohSupported X Z).ι n →
+        ∃ T, A T ∧ Nonempty ((quotientPush f hX hf hZ).obj T ≅ n ⊞ n⟦(1 : ℤ)⟧))
+    {G : A.trW.Localization ⥤ (DbCohSupported U (ptsMap i ⁻¹' Z)).FullSubcategory}
+    (α : A.trW.Q ⋙ G ≅
+      quotientPush f hX hf hZ ⋙ supportedPull i hi' (subset_refl (ptsMap i ⁻¹' Z))) :
+    G.Full := by
+  let q := toSupportedQuotient f Z
+  let p := pullback.snd f i
+  let L₁ := supportedPull (pullback.fst f i) (isFlatHom_fst (f := f) hi')
+    (preimage_ptsMap_fst_eq f i Z).subset
+  let K := supportedKernel p (ptsMap i ⁻¹' Z)
+  let N := (DbCohSupported Y (ptsMap f ⁻¹' Z ∩
+    (Set.range (ptsMap (pullback.fst f i)))ᶜ)).inverseImage (DbCohSupported Y (ptsMap f ⁻¹' Z)).ι
+  have ho : IsOpenImmersion B S hS (pullback.fst f i).hom :=
+    isOpenImmersion_of_isPullback B S hS (IsPullback.of_hasPullback f i).flip hi
+  have : L₁.IsLocalization N.trW := isLocalization_supportedPull_of_eq
+    (BaseChange.isNoetherianSpace_of_isProperHom f hX hf) ho
+      (hZ.preimage (continuous_pointsMap B S hS f.hom)) _ (preimage_ptsMap_fst_eq f i Z)
+  have hH : K.inverseImage L₁ ≤ (q ⋙ A.trW.Q).kernel := fun C hC ↦ by
+    obtain ⟨T, hT, ⟨e⟩⟩ := hn _ ((supportedKernel_supportedPull_iff hX hf hi hZ C).1 hC)
+    let e' := (quotientPushIso f hX hf hZ).app C
+    exact Functor.isZero_obj_of_prop_obj A.trW.Q hA hT
+      (e ≪≫ (biprod.mapIso e' ((shiftFunctor _ (1 : ℤ)).mapIso e')).symm)
+  have := Localization.essSurj q (supportedKernel f Z).trW
+  have := Localization.essSurj A.trW.Q A.trW
+  exact Functor.full_of_forall_exists_roof L₁ N.trW (H := q ⋙ A.trW.Q)
+    (P := supportedPush p hU (BaseChange.isProperHom_snd hf)
+      (hZ.preimage (continuous_pointsMap B S hS i.hom)))
+    (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft q α ≪≫ (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight (quotientPushIso f hX hf hZ) _ ≪≫
+      supportedPushCompSupportedPullIso hX hU hf hi' hZ)
+    K.trW (fun _ _ σ hσ ↦ Functor.isInvertedBy_trW_comp_Q q A hH _
+      ((ObjectProperty.inverseImage_trW_iff K L₁ σ).2 hσ))
+    fun _ _ u ↦ exists_trW_supportedPush_map_comp_eq hU _ _ u
+
+include hi in
 /-- **The gluing step of the proof of Theorem 4.14.**  Let `i : U ⟶ X` be an open immersion, and set
 `T' = Z ∩ (|X| ∖ |U|)`.  Suppose that the functor `Φ` of the projection `Y ×_X U ⟶ U` for `|i|⁻¹(Z)`
 and `Φ^{T'}_f` are full, that the quotient for `T'` is a full subcategory of that for `Z`, and that
@@ -175,7 +223,6 @@ theorem full_and_faithful_quotientPush_of_isOpenImmersion (h : IsStructureUnitIs
   have hi' : IsFlatHom i := isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hi)
   let I := quotientInclusion f hT'Z
   let c := quotientInclusionCompQuotientPushIso f hX hf hT' hZ hT'Z
-  let q := toSupportedQuotient f Z
   let Φ := quotientPush f hX hf hZ
   let A' := (DbCohSupported X T').inverseImage (DbCohSupported X Z).ι
   let A := I.essImage
@@ -201,34 +248,8 @@ theorem full_and_faithful_quotientPush_of_isOpenImmersion (h : IsStructureUnitIs
     le_kernel_supportedPull i (isEtale_of_isOpenImmersion B S hS hi) Z _ (hA₃ T hT)
   let G := (Φ ⋙ r).liftVerdierQuotient hAr A.trW.Q
   let α : A.trW.Q ⋙ G ≅ Φ ⋙ r := (Φ ⋙ r).liftVerdierQuotientIso hAr A.trW.Q
-  have : G.Full := by
-    let p := pullback.snd f i
-    let L₁ := supportedPull (pullback.fst f i) (isFlatHom_fst (f := f) hi')
-      (preimage_ptsMap_fst_eq f i Z).subset
-    let K := supportedKernel p (ptsMap i ⁻¹' Z)
-    let N := (DbCohSupported Y (ptsMap f ⁻¹' Z ∩
-      (Set.range (ptsMap (pullback.fst f i)))ᶜ)).inverseImage (DbCohSupported Y (ptsMap f ⁻¹' Z)).ι
-    have ho : IsOpenImmersion B S hS (pullback.fst f i).hom :=
-      isOpenImmersion_of_isPullback B S hS (IsPullback.of_hasPullback f i).flip hi
-    have : L₁.IsLocalization N.trW := isLocalization_supportedPull_of_eq
-      (BaseChange.isNoetherianSpace_of_isProperHom f hX hf) ho
-        (hZ.preimage (continuous_pointsMap B S hS f.hom)) _ (preimage_ptsMap_fst_eq f i Z)
-    have hH : K.inverseImage L₁ ≤ (q ⋙ A.trW.Q).kernel := fun C hC ↦ by
-      obtain ⟨T, hT, ⟨e⟩⟩ := hn _ ((supportedKernel_supportedPull_iff hX hf hi hZ C).1 hC)
-      let e' := (quotientPushIso f hX hf hZ).app C
-      exact Functor.isZero_obj_of_prop_obj A.trW.Q hA₁ hT
-        (e ≪≫ (biprod.mapIso e' ((shiftFunctor _ (1 : ℤ)).mapIso e')).symm)
-    have := Localization.essSurj q (supportedKernel f Z).trW
-    have := Localization.essSurj A.trW.Q A.trW
-    exact Functor.full_of_forall_exists_roof L₁ N.trW (H := q ⋙ A.trW.Q)
-      (P := supportedPush p hU (BaseChange.isProperHom_snd hf)
-        (hZ.preimage (continuous_pointsMap B S hS i.hom)))
-      (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft q α ≪≫ (Functor.associator _ _ _).symm ≪≫
-        Functor.isoWhiskerRight (quotientPushIso f hX hf hZ) r ≪≫
-        supportedPushCompSupportedPullIso hX hU hf hi' hZ)
-      K.trW (fun _ _ σ hσ ↦ Functor.isInvertedBy_trW_comp_Q q A hH _
-        ((ObjectProperty.inverseImage_trW_iff K L₁ σ).2 hσ))
-      fun _ _ u ↦ exists_trW_supportedPush_map_comp_eq hU _ _ u
+  have : G.Full :=
+    full_of_comp_iso_quotientPush_comp_supportedPull hX hf hi hZ hU HU hi' A hA₁ hn α
   exact Functor.full_and_faithful_of_full_of_isLocalization_trW A.trW.Q r G α
     (fun T hT ↦ Functor.map_bijective_of_fullFrom (hA₁ T hT))
     (fun T hT ↦ Functor.map_bijective_of_fullTo (hA₂ T hT)) hd

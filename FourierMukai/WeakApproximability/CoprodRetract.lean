@@ -11,9 +11,7 @@ public import FourierMukai.WeakApproximability.AisleVanishing
 /-!
 # Retract closure of a nonnegative `Coprod` class
 
-The class `Coprod({G[n] : n ≥ 0})` is closed under direct summands.  The proof is the
-`ULift ℕ` Eilenberg swindle of `FourierMukai/WeakApproximability/LiftableClosure.lean`, with the
-split triangle in the opposite order, so that only a positive shift is needed.
+The class `Coprod({G[n] : n ≥ 0})` is closed under direct summands.
 
 ## Main results
 

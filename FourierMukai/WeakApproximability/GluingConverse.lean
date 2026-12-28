@@ -14,11 +14,10 @@ public import Mathlib.Tactic
 /-!
 # The reverse implication in Theorem 1.1
 
-This file proves Lemma 4.6 and Proposition 4.8 of Lank--Pauwels under Setup 4.4 and assembles the
-closing argument of their §4.  Starting with an approximation of `i^*F`, Proposition 4.8 lifts its
-first morphism to `D`.  After taking the cone, Lemma 3.4, shifted, approximates its
-`j^*`-component.  Remark 3.2(1) and Lemma 4.2 give the required aisle bound, and Remark 3.2(2)
-glues the two approximations.
+Lemma 4.6 and Proposition 4.8 of Lank--Pauwels under Setup 4.4, and Theorem 1.1.  Starting with an
+approximation of `i^*F`, Proposition 4.8 lifts its first morphism to `D`.  After taking the cone,
+Lemma 3.4, shifted, approximates its `j^*`-component.  Remark 3.2(1) and Lemma 4.2 give the required
+aisle bound, and Remark 3.2(2) glues the two approximations.
 
 ## Main results
 

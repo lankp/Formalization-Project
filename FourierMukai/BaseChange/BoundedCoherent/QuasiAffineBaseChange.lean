@@ -56,35 +56,11 @@ on `D^b_coh` (resp. on `Perf`).
 
 ## Implementation notes
 
-### Proof
+Over `Y₁` only `f₂` flat is used, over `Y₂` only `f₁` flat;
+`fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom` is stated in Setup 2.20.
 
-1. the face of the cube over `Y_i` is cartesian (`isPullback_cubeMap_fst`,
-   `isPullback_cubeMap_snd`) and tor-independent, the projection `Y₁ ×_S Y₂ ⟶ Y_i` being flat
-   (base change of the flat `f_j`); `t_i` is quasi-affine (base change of `t`, Stacks 03WO); so
-   `L(t')^*K` is relatively perfect over `Y_i ×_S T` by Proposition 4.5 for a tor-independent
-   square;
-2. over `Y₁`: `Φ_{L(t')^*K}(D^b_coh) ⊆ D^b_coh` by GL26 Proposition 6.8, (1) ⇒ (2)
-   (`transformOver_preserves_dbCoh_of_isRelativelyPerfect`), `L(t')^*K` being
-   pseudo-coherent (Stacks 08H4);
-3. over `Y₂`: `L(t')^*K` is `q₂`-quasi-perfect by GL26 Lemma 5.7
-   (`BaseChange.isQuasiPerfect_of_isRelativelyPerfect`), so
-   `Φ_{L(t')^*K}(Perf) ⊆ Perf` by GL26 Proposition 5.6, (1) ⇒ (2)
-   (`RelativelyQuasiPerfect.perf_transformOver_obj_of_isQuasiPerfect_snd`).
-
-The restricted functors are exact because `Φ_{L(t')^*K}` is
-(`IntegralTransform.isTriangulated_transformOver`) and `D^b_coh`, `Perf` are triangulated
-subcategories (Mathlib's `ObjectProperty.isTriangulated_lift`).
-
-* Lemma 5.7 rests on Proposition 3.12, (3) ⇒ (1) (`Perfectness.perf_of_tensorPointBounded`).
-  Lemma 4.4 for quasi-affine morphisms is
-  `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`.
-* Over `Y₁` only `f₂` flat is used, over `Y₂` only `f₁` flat;
-  `fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom` is stated in Setup 2.20.
-* The argument is that of `RelativelyPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom`, with
-  Stacks 08IR in general (AxiomMath's
-  `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
-  `AlgebraicGeometry.Space.torIndependent_of_isFlat_left` and
-  `AlgebraicGeometry.Space.TorIndependent.symm`) in place of flat base change.
+The proof uses AxiomMath's `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR)
+and `torIndependent_of_isFlat_left`.
 
 ### Non-vacuity
 

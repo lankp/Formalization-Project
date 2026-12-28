@@ -65,9 +65,7 @@ variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [G.CommShift ℤ]
 include adj
 
 /-- Let `F ⊣ G` with `G` exact, `s : Z ⟶ F(E)` a morphism such that `G(s)` is an isomorphism, and
-`g : Z ⟶ Y`.  Then `G(g) ∘ G(s)⁻¹` is the image under `G` of a morphism `F(E) ⟶ Y`: there is no
-nonzero morphism from `F(E)` to the cone of `s`, which is killed by `G`, so that `s` has a
-section. -/
+`g : Z ⟶ Y`.  Then `G(g) ∘ G(s)⁻¹` is the image under `G` of a morphism `F(E) ⟶ Y`. -/
 theorem exists_map_eq_of_isIso_map [HasZeroObject D] [∀ n : ℤ, (shiftFunctor D n).Additive]
     [Pretriangulated D] [G.IsTriangulated] {E : C} {Y Z : D} (s : Z ⟶ F.obj E) (g : Z ⟶ Y)
     (hs : IsIso (G.map s)) {v : G.obj (F.obj E) ⟶ G.obj Y} (hv : G.map s ≫ v = G.map g) :

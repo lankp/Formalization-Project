@@ -37,37 +37,15 @@ some `E ∈ D_qc(X)`.  It is used by `torIndep_of_isIso_theta_of_chartData`
 
 ## Implementation notes
 
-### Proof
-
-Let `W = Y ×_X Y` with projections `p₁, p₂` and diagonal `Δ`.
-
-1. *Geometry* (`SepEtale.exists_complement`): `Δ` is an open immersion (`s` is unramified, Stacks
-   05W1, AxiomMath's `isOpenImmersion_diagonal_of_isUnramified`) and a closed immersion (`s` is
-   separated), so its image in `|W|` is open and closed, and its complement is the image of an open
-   and closed subspace `j : V ⟶ W` (AxiomMath's `exists_clopen_subspace_decomposition_of_isClopen`;
-   compare AxiomMath's `exists_diagonalComplement_decomposition`).
-   `Δ` and `j` are flat, quasi-compact, quasi-separated monomorphisms.
-2. *Splitting* (`FourierMukai/Mates/ClopenSplit.lean`): the unit `G ⟶ RΔ_* LΔ^* G` has a section for
-   `G ∈ D_qc(W)`.
-3. *Base change*: `Ls^* Rs_* F ≅ Rp₂_* Lp₁^* F` (flat base change, Stacks 08IR), and
-   `Rp₂_* RΔ_* LΔ^* Lp₁^* F ≅ F` (`diagIso`: `Δ ≫ p₁ = 𝟙 = Δ ≫ p₂`).  With `G = Lp₁^*F`, the
-   section of step 2 exhibits `F` as a retract of `Ls^* Rs_* F` (`exists_retract_of_section`),
-   and the decomposition `G ≅ RΔ_*LΔ^*G ⊕ Rj_*Lj^*G` gives the summand form
-   (`nonempty_iso_biprod_of_isIso`), with `G' = Rp₂_* Rj_* Lj^* Lp₁^* F`.
-
 The underived statement for modules is Stacks 0HAP, AxiomMath's `counitSplitEpiOfSeparatedEtale`.
 
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
-`AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
-`AlgebraicGeometry.Space.TorIndependent.symm`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
+The proof uses AxiomMath's `isOpenImmersion_diagonal_of_isUnramified` (Stacks 05W1),
+`exists_clopen_subspace_decomposition_of_isClopen`, `exists_diagonalComplement_decomposition`,
+`isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR),
+`smallEtaleDerivedModulePullbackCompIso_eq`, `torIndependent_of_isFlat_left`,
+`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
+`qcohDerived_derivedModulePushforward_obj`, `preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`supportOfSheaf_modulePullback_eq_of_isFlat` and `supportOfSheaf_eq_empty_iff_isZero`.
 
 ### Non-vacuity
 

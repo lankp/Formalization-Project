@@ -75,8 +75,7 @@ theorem preimage_closure_singleton_of_flat [IsLocallyNoetherian X] [IsLocallyNoe
   exact this.trans h₁
 
 /-- If the reduced subscheme on the closure of `t` is regular, then the closures of the points of
-codimension one over `t` are pairwise disjoint, for they are the irreducible components of the
-regular scheme $\overline{\{t\}} \times_Y X$. -/
+codimension one over `t` are pairwise disjoint. -/
 theorem pairwiseDisjoint_closure_singleton_of_isRegular [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (hp : p.IsRegular) {t : Y} (ht : coheight t = 1)
     (h : IsRegular (vanishingIdeal ⟨closure {t}, isClosed_closure⟩).subscheme) :

@@ -29,24 +29,9 @@ isomorphism on all of `D_qc(X)`.
 
 ## Implementation notes
 
-### Proof
-
-* `isZero_upperTimes_of_range_subset`: for `h : Z ⟶ X` with closed image contained in the image of
-  an open immersion `j : Y ⟶ X`, `h^×C = 0` whenever `Lj^*C = 0`: the counit `Rh_*h^×C ⟶ C` goes
-  from an object supported on `h(|Z|)` (0AFJ) to one supported off `j(|Y|)` (08GF), so it vanishes
-  (`hom_eq_zero_of_supported`),
-  and then so does `𝟙_{h^×C}` (a triangle identity).
-* `ρ` (`Rho.lean`) is invertible as soon as `Lk^*` of the base change map `γ` of the square
-  `(u', p', p₃, j₂)` is, `k = i ∘ j₁ : Z ⟶ U'`.  By the reduction of Stacks 0A9N applied after
-  `Lk^*` (`isIso_pull_upperTimesBaseChange_app_of_isZero`), it suffices that
-  `Lk^*Lu'^*p₃^×C = 0` whenever `Lj₂^*C = 0`.  Now `u' ∘ k = j₃ ∘ j₁ =: m` is an open immersion
-  which is proper (`g ∘ f = (p₂ ∘ p₃) ∘ m` is proper; Stacks 04NX), so
-  `Lm^* ≅ m^×` (`upperTimesIsoPullQc`) and `Lm^*p₃^×C ≅ (p₃ ∘ m)^×C`, with
-  `p₃ ∘ m = j₂ ∘ f` proper and its image inside `j₂(|Y|)`: the previous point applies.
-
-  As for the other cases, the statement is for any datum `RhoData`; such a datum exists for
-composable separated morphisms of finite type between quasi-compact quasi-separated spaces (Nagata,
-Stacks 0F4D: `nonempty_rhoData`, `Duality/Nagata.lean`).
+The statement is for any datum `RhoData`; such a datum exists for composable separated morphisms of
+finite type between quasi-compact quasi-separated spaces (Nagata, Stacks 0F4D: `nonempty_rhoData`,
+`FourierMukai/Duality/Nagata.lean`).
 
 ## References
 

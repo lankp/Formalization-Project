@@ -53,14 +53,6 @@ $T$ acts as the central element `Stacks.SheafOfModules.terminalSectionRingHom`. 
 space the terminal object is the whole space, and the structure
 `AlgebraicGeometry.RingedSpace.linearGlobalFunctions` is a local instance of this file.
 
-The argument: the identification is natural in $L$
-(`AlgebraicGeometry.RingedSite.globalDerivedHomDegreeEquiv_naturality`), and the functor
-$L \mapsto H^n(R\Gamma(R\mathcal{H}om(K, L)))$ carries multiplication by $a$ to multiplication
-by $a$, since $R\mathcal{H}om(K, -)$ does
-(`AlgebraicGeometry.RingedSite.derivedSheafHom_map_globalSectionToEnd`), a right derived functor
-of a linear functor is linear (`CategoryTheory.Functor.IsRightDerivedFunctor.linear`) and the
-homology functors are linear.
-
 ## References
 
 * [Stacks, Tags 0B6A, 0B6E]

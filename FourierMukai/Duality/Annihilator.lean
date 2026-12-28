@@ -21,13 +21,8 @@ morphism of `D(𝒪_X)` with `P` pseudo-coherent and `E ∈ D^+_qc(X)` vanishing
 a perfect `I` and `s : I ⟶ 𝒪_X`, invertible on `V`, with `I ⊗^L P ⟶ 𝒪_X ⊗^L P ≅ P ⟶ E` zero
 (`exists_annihilator`).
 
-The proof is the source's.  `R = R𝓗om(P, E)` has quasi-coherent cohomology (Stacks 0A8A) and
-vanishes on `V` (`Lv^*R ≅ R𝓗om(Lv^*P, Lv^*E) = 0`, `v` étale: AxiomMath's
-`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`).  The transpose `α' : 𝒪_X ⟶ R` of
-`𝒪_X ⊗ P ≅ P ⟶ E` under `- ⊗ P ⊣ R𝓗om(P, -)` (Stacks 08J8, `AlgebraicSpace.tensorSheafHomAdj`) goes
-out of the compact object `𝒪_X` (Stacks 09M8; `isPerfect_unit`), so it is killed by a compact
-`s : I ⟶ 𝒪_X` invertible on `V` (`exists_kill_open`, the core of 0A9C); naturality of the adjunction
-turns `s ≫ α' = 0` into the vanishing of `I ⊗ P ⟶ P ⟶ E`.
+The proof uses AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale` and Stacks 08J8,
+09M8, 0A8A.
 
 ## Main results
 

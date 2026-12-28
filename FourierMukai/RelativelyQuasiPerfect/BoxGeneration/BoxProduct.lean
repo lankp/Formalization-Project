@@ -47,39 +47,14 @@ quasi-compact quasi-separated algebraic spaces and `P_i` a compact generator of 
 
 ## Implementation notes
 
+The proof uses AxiomMath's `isAbsolutelyQuasiSeparated_of_isQuasiSeparated`.
+
 ### Lemma 5.4 as stated
 
-Take an étale surjection `v : V ⟶ S'` from an affine `V`, quasi-affine by Zariski's main theorem
-(Stacks 082J), and `U` an affine étale cover of `Y₁ ×_{S'} V`, so that `U ⟶ S'` is quasi-affine
-(Stacks 03WN) and so is its base change `h₂` (Stacks 03WO); conclude with Lemma 3.2
-(`lem:quasi-affine_is_conservative`: `Rh₂_*` is conservative,
-`AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`).  This is `isCompactGeneratorQc_boxObj`
+Lemma 5.4 is `isCompactGeneratorQc_boxObj`
 (`FourierMukai/RelativelyQuasiPerfect/BoxGeneration/CompactGenerator.lean`);
-`isCompactGeneratorQc_boxObj_of_factorization` is Lemma 5.4 for a cover given with the factorization
+`isCompactGeneratorQc_boxObj_of_factorization` is the case of a cover given with the factorization
 of Stacks 081X.
-
-### Proof of `isCompactGeneratorQc_boxObj_of_conservative`
-
-Let `E ∈ D_qc(W)` with `Hom(G[n], E) = 0` for all `n`, and `M = R𝓗om(Lg₂^*P₂, E)`, in `D_qc(W)`
-(Stacks 0A8A, `Lg₂^*P₂` perfect).
-1. Tensor/hom (Stacks 08J8), `Lg₁^* ⊣ Rg₁_*` and the shift compatibilities give
-   `Hom(P₁[n], Rg₁_*M) ≅ Hom(G[n], E) = 0`; `Rg₁_*M ∈ D_qc(Y₁)` (Stacks 08FA), so `Rg₁_*M ≅ 0`.
-2. `t : W' = U ×_{S'} Y₂ ⟶ W` is the base change of `s` along `g₁`; étale base change (Stacks 08GE,
-   `AlgebraicGeometry.Space.isIso_smallEtaleDerivedModuleBaseChangeMap`) gives `Rh₁_*(Lt^*M) ≅
-   Ls^*(Rg₁_*M) ≅ 0`, and `Lt^*M ≅ R𝓗om(Lh₂^*P₂, Lt^*E)` (Stacks 08I3 out of a perfect object,
-   `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`, and `Lt^*Lg₂^*
-   ≅ Lh₂^*`, Stacks 0D6D).
-3. `Hom(Lh₂^*P₂[m], Lt^*E) ≅ Hom(𝒪_U[m], Rh₁_*R𝓗om(Lh₂^*P₂, Lt^*E)) = 0` (unit of `⊗^L`,
-   Stacks 0FPT, `Lh₁^*𝒪_U ≅ 𝒪_{W'}`, tensor/hom, adjunction). `U` need not be affine.
-4. So `Hom(P₂[m], Rh₂_*Lt^*E) = 0` for all `m`, `Rh₂_*Lt^*E ∈ D_qc(Y₂)`, and `Rh₂_*Lt^*E ≅ 0`.
-5. Conservativity of `Rh₂_*` (the hypothesis) gives `Lt^*E ≅ 0`; `t` is étale and surjective (base
-   change of `s`), and Lemma 2.14 (`AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective`)
-   gives `E ≅ 0`.
-
-Compactness: `G` is perfect (Stacks 08H6, 09JB), so in `D_qc(W)` (AxiomMath's
-`qcohDerived_of_isPerfect_derivedCategoryB`) and compact there (Stacks 09M8); `W` is qcqs by
-Stacks 073B, base change of quasi-compact and quasi-separated morphisms, and AxiomMath's
-`isAbsolutelyQuasiSeparated_of_isQuasiSeparated`.
 
 ### Formal statements
 
@@ -223,9 +198,7 @@ def leftUnitIso (K : D B S hS X) : tensorObj (structureDerived X) K ≅ K :=
   ((tensorBraiding X).app (structureDerived X)).app K ≪≫
     (smallEtaleDerivedTensorProduct B S hS X).unitIso K
 
-/-- **Step 3 of the proof**: if `Rh_* R𝓗om(K, N) ≅ 0` for some `h : X ⟶ Y`, then every morphism
-`K[m] ⟶ N` vanishes: `Hom(K[m], N) ≅ Hom(𝒪_X[m], R𝓗om(K, N)) ≅ Hom(𝒪_Y[m], Rh_*R𝓗om(K, N))`
-(the unit of `⊗^L`, tensor/hom, `Lh^*𝒪_Y ≅ 𝒪_X`, `Lh^* ⊣ Rh_*`). -/
+/-- If `Rh_* R𝓗om(K, N) ≅ 0` for some `h : X ⟶ Y`, then every morphism `K[m] ⟶ N` vanishes. -/
 theorem subsingleton_hom_of_isZero_push_sheafHom (h : X ⟶ Y) (K N : D B S hS X)
     (hz : IsZero ((push h).obj (sheafHomObj K N))) (m : ℤ) : Subsingleton (K⟦m⟧ ⟶ N) := by
   let _ : ((tensor X).flip.obj K).CommShift ℤ :=
@@ -244,8 +217,8 @@ theorem subsingleton_hom_of_isZero_push_sheafHom (h : X ⟶ Y) (K N : D B S hS X
     ⟨fun a b ↦ hz.eq_of_tgt a b⟩
   exact e.subsingleton
 
-/-- `Hom((Lf^*A)[n] ⊗^L K, E) ≅ Hom(A[n], Rf_*R𝓗om(K, E))`, for `f : X ⟶ Y` (step 1 of the
-proof): tensor/hom (Stacks 08J8), `Lf^* ⊣ Rf_*` and the shift compatibilities. -/
+/-- `Hom((Lf^*A)[n] ⊗^L K, E) ≅ Hom(A[n], Rf_*R𝓗om(K, E))`, for `f : X ⟶ Y` (from Stacks 08J8 and
+`Lf^* ⊣ Rf_*`). -/
 def homEquivPushSheafHom (f : X ⟶ Y) (A : D B S hS Y) (K E : D B S hS X) (n : ℤ) :
     (A⟦n⟧ ⟶ (push f).obj (sheafHomObj K E)) ≃ ((tensorObj ((pull f).obj A) K)⟦n⟧ ⟶ E) :=
   letI : ((tensor X).flip.obj K).CommShift ℤ :=
@@ -257,7 +230,7 @@ def homEquivPushSheafHom (f : X ⟶ Y) (A : D B S hS Y) (K E : D B S hS X) (n : 
           (((tensor X).flip.obj K).commShiftIso n).app ((pull f).obj A))
         (Iso.refl E)
 
-/-- `Hom(A[m], Rf_*N) ≅ Hom((Lf^*A)[m], N)` (step 4 of the proof). -/
+/-- `Hom(A[m], Rf_*N) ≅ Hom((Lf^*A)[m], N)`. -/
 def homEquivPushShift (f : X ⟶ Y) (A : D B S hS Y) (N : D B S hS X) (m : ℤ) :
     (A⟦m⟧ ⟶ (push f).obj N) ≃ (((pull f).obj A)⟦m⟧ ⟶ N) :=
   ((pullPushAdj f).homEquiv _ _).symm.trans
@@ -295,9 +268,9 @@ theorem isPullback_coverMap :
   rw [coverMap_snd]
   exact (IsPullback.of_hasPullback (s ≫ f₁) f₂).flip
 
-/-- **Steps 1–4 of the proof of Lemma 5.4**: for `E ∈ D_qc(Y₁ ×_T Y₂)` receiving only zero maps
-from the shifts of `G = Lg₁^*P₁ ⊗^L Lg₂^*P₂`, with `P₁` generating `D_qc(Y₁)` and `P₂` perfect, and
-an étale `s : U ⟶ Y₁`, every map `(Lh₂^*P₂)[m] ⟶ Lt^*E` vanishes. -/
+/-- For `E ∈ D_qc(Y₁ ×_T Y₂)` receiving only zero maps from the shifts of `G = Lg₁^*P₁ ⊗^L Lg₂^*P₂`,
+with `P₁` generating `D_qc(Y₁)` and `P₂` perfect, and an étale `s : U ⟶ Y₁`, every map
+`(Lh₂^*P₂)[m] ⟶ Lt^*E` vanishes. -/
 theorem subsingleton_hom_coverMap {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
     (hP₁ : ∀ E : D B S hS Y₁, Dqc Y₁ E → (∀ (n : ℤ) (g : P₁⟦n⟧ ⟶ E), g = 0) → IsZero E)
     (hP₂ : Perf Y₂ P₂) (hg₁qc : IsQuasiCompact B S hS (pullback.fst f₁ f₂).hom)

@@ -28,25 +28,8 @@ public import StacksFrontier.Homology.Tor.DerivedExtensionLocalizationComp
 /-!
 # GL26 Lemma 3.9 over algebraic spaces, and the closed-point variants of Proposition 3.12
 
-Guisado Villalgordo–Lank (GL26), §3:
-
-* **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`): for `X` quasi-compact
-  quasi-separated, `p ∈ |X|` and `E ∈ D^b_qc(X)` pseudo-coherent, `Li^*E ∈ D^b_coh(k)` for
-  some representative `i` of `p` iff `Lt^*E ∈ D^b_coh(L)` for every representative `t` of every
-  generalization of `p` (`exists_dbCoh_pull_iff_forall_generalization`; the proof is steps 1–7 in
-  its docstring);
-* **Proposition 3.12** (`prop:perfectness`), the closed-point variants ⇒ (1)
-  (`prop:perfectness4_some_closed`, `prop:perfectness4_any_closed` ⇒ `prop:perfectness1`):
-  `perf_of_fibreBoundedSomeClosed`, `perf_of_fibreBoundedClosed`,
-  through GL26 Remark 3.11 (`rmk:topological_fact_for_stacks`,
-  `FourierMukai.AlgebraicSpace.exists_isClosedPt_mem_closure`,
-  `FourierMukai/AlgebraicSpace/Points/ClosedPoints.lean`);
-* non-vacuity: `FourierMukai.Examples.exists_dbCoh_pull_iff_forall_generalization_nonVacuity`.
-
-The algebra of steps 4–6 (Stacks 068W at a prime, base change of perfect complexes) is in the
-section `Algebra`; the comparison of derived fibres with the derived sections of an affine chart is
-`AlgebraicSpace.isZero_pull_chartRepresentative_iff`, read degree by degree
-(`isZero_homology_pull_chartRepresentative_iff`).
+Guisado Villalgordo–Lank (GL26), §3. The hypotheses of Lemma 3.9 are satisfiable:
+`FourierMukai.Examples.exists_dbCoh_pull_iff_forall_generalization_nonVacuity`.
 
 ## Main results
 
@@ -71,7 +54,9 @@ section `Algebra`; the comparison of derived fibres with the derived sections of
 * `isZero_homology_chartSections`: `Hⁿ(RΓ(U, u^*E)) = 0` where `Hⁿ(E) = 0`.
 * `exists_chart_generalization`: Points of a chart over a generalization (Stacks 03JX, 03K2).
 * `exists_dbCoh_pull_iff_forall_generalization`: Lemma 3.9
-  (`lem:pullback_is_perfect_iff_closed_pt`).
+  (`lem:pullback_is_perfect_iff_closed_pt`): for `X` quasi-compact quasi-separated, `p ∈ |X|` and
+  `E ∈ D^b_qc(X)` pseudo-coherent, `Li^*E ∈ D^b_coh(k)` for some representative `i` of `p` if and
+  only if `Lt^*E ∈ D^b_coh(L)` for every representative `t` of every generalization of `p`.
 * `perf_of_fibreBoundedSomeClosed`: Proposition 3.12, closed-point variant ⇒ (1)
   (`prop:perfectness4_some_closed` ⇒ `prop:perfectness1`).
 * `perf_of_fibreBoundedClosed`: Proposition 3.12, the other closed-point variant ⇒ (1)
@@ -440,23 +425,8 @@ are equivalent:
 2. `Lt^*E ∈ D^b_coh(L)` for every representative `t : Spec L ⟶ X` of every generalization `q`
    of `p` (`p ∈ closure {q}`).
 
-Proof (steps 1–7):
-1. an étale presentation `s : U = Spec R ⟶ X` (AxiomMath's
-   `exists_specFppfOver_surjective_etale_chart`, `X` quasi-compact) and `u ∈ U` over `p`;
-2. `v ∈ U` over `q` with `v` a generalization of `u` (`exists_chart_generalization`, Stacks
-   03JX, 03K2, `X` decent);
-3. by Lemma 3.8, `Lx_u^*E ∈ D^b_coh(κ(u))` at the residue field point `x_u` of `u` (GL26's
-   `s ∘ s_u ∘ i_u`, which is the canonical `Spec κ(u) ⟶ U ⟶ X`), so the fibre
-   `K ⊗ᴸ_R κ(u)` of `K = RΓ(U, s^*E)` is bounded (`isZero_homology_pull_chartRepresentative_iff`);
-4. `K ⊗ᴸ_R R_u = L(s ∘ s_u)^*E` on `Spec 𝒪_{U,u}` is perfect (Stacks 068W:
-   `isPerfect_localization_of_fibre`; `K` is pseudo-coherent and bounded below);
-5. so is `K ⊗ᴸ_R R_v`, the pullback along `σ : Spec 𝒪_{U,v} ⟶ Spec 𝒪_{U,u}`;
-6. so its fibre `K ⊗ᴸ_R κ(v)`, i.e. `Lx_v^*E` at the residue field point of `v`, is perfect,
-   hence bounded (`isBounded_fibre_of_isPerfect_localization`), and `Lx_v^*E ∈ D^b_coh(κ(v))`;
-7. `x_v` represents `q`, so Lemma 3.8 gives (2) for every representative of `q`.
-
-In steps 4–6 the derived pullbacks to `Spec 𝒪_{U,u}`, `Spec 𝒪_{U,v}` and `Spec κ(v)` are the derived
-base changes along the rings `R → R_u → R_v → κ(v)` of the chart.
+The proof uses Lemma 3.8, Stacks 03JX, 03K2, 068W and AxiomMath's
+`exists_specFppfOver_surjective_etale_chart`.
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Let $p\in |X|$. For
 any $E\in D^b_{\operatorname{qc}}(X)$ pseudocoherent, the following are equivalent: (1)

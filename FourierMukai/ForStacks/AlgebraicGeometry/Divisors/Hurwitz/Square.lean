@@ -77,7 +77,7 @@ theorem apply_apply_strictTransform {x : V} (hx : coheight x = 1) :
 
 include hsq hg hh hhL in
 /-- The ramification index of `gY` at the strict transform of a prime divisor $P'$ of `V` is the
-ramification index of `g` at $P'$, since `h` and `hL` are isomorphisms near these points. -/
+ramification index of `g` at $P'$. -/
 theorem ramificationIndex_strictTransform {x : V} (hx : coheight x = 1) :
     gY.ramificationIndex (strictTransform hL hhL hx) = g.ramificationIndex x := by
   let z := strictTransform hL hhL hx

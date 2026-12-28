@@ -18,18 +18,7 @@ public import FourierMukai.AlgebraicSpace.Supported.Basic
 /-!
 # Faithfully flat pullback is conservative on `D_qc`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26):
-
-* **Lemma 2.14** (`lem:faithfully_flat_is_conservative`): for a faithfully flat morphism `f : Y ⟶ X`
-  of algebraic spaces, `Lf^* : D_qc(X) → D_qc(Y)` is conservative
-  (`isZero_of_isZero_pull_of_isFlat_of_isSurjective`: an object of `D_qc(X)` killed by `Lf^*` is
-  zero; `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`: `Lf^*` reflects isomorphisms between
-  objects of `D_qc(X)`).
-* **Lemma 2.15** (`lem:zero_object_via_covers`): for `E ∈ D_qc(X)` the four conditions (1) `E ≅ 0`,
-  (2) `Lf^*E ≅ 0` for all flat `f`, (3) `Lf^*E ≅ 0` for some smooth surjective `f`, (4) `Lf^*E ≅ 0`
-  for some flat surjective `f`, are equivalent (`tfae_isZero_pull`), and `Hʲ(Lf^*E) ≅ 0` implies
-  `Hʲ(E) ≅ 0` for faithfully flat `f`
-  (`isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`).
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.
 
 ## Main definitions
 
@@ -58,30 +47,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   (`lem:faithfully_flat_is_conservative`): as reflection of isomorphisms: for `f : Y ⟶ X`
   faithfully flat and `φ : E ⟶ F` a morphism of `D_qc(X)`, if `Lf^*φ` is an isomorphism then so is
   `φ`.
-* `FourierMukai.AlgebraicSpace.tfae_isZero_pull`: Lemma 2.15 (`lem:zero_object_via_covers`): for `E
-  ∈ D_qc(X)` the conditions `E ≅ 0`, `Lf^*E ≅ 0` for all flat `f`, for some smooth surjective `f`,
-  and for some flat surjective `f` are equivalent.
+* `FourierMukai.AlgebraicSpace.tfae_isZero_pull`: Lemma 2.15 (`lem:zero_object_via_covers`): for
+  `E ∈ D_qc(X)` the conditions (1) `E ≅ 0`, (2) `Lf^*E ≅ 0` for all flat `f`, (3) `Lf^*E ≅ 0` for
+  some smooth surjective `f`, (4) `Lf^*E ≅ 0` for some flat surjective `f`, are equivalent.
 
 ## Implementation notes
 
-### Proof
+"Faithfully flat" is "flat and surjective" (Stacks 03ME, 03MK, AxiomMath's `IsFlat` and
+`IsSurjective`).
 
-For flat `f`, `f^*` on modules is exact
-(`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`), so `Lf^*` is the
-functor `f^*` induces on derived categories (the argument of AxiomMath's
-`smallEtaleDerivedModulePullbackIsoEtale`, at a flat `f`) and `Hʲ(Lf^*E) ≅ f^*Hʲ(E)`
-(`homologyPullIsoOfIsFlat`; this is AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`, reproduced
-here).  It remains to see that `f^*F ≅ 0` implies `F ≅ 0` for `F` quasi-coherent
-(`isZero_of_isZero_modulePullback`).  Étale presentations of `X` and of `Y ×_X U` reduce this to a
-faithfully flat morphism of schemes
-(`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/ModulePullbackFaithfullyFlat.lean`), where it is
-[GW20, Proposition 14.11].  An object of `D(𝒪_X)` with vanishing cohomology is zero.
-
-Here "faithfully flat" is "flat and surjective" (Stacks 03ME, 03MK, AxiomMath's `IsFlat` and
-`IsSurjective`), so (4) ⇒ (1) of Lemma 2.15 is Lemma 2.14 itself.  (1) ⇒ (2) is trivial;
-(2) ⇒ (3) takes `f = 𝟙 X`, smooth by AxiomMath's `isSmooth_id` and surjective since `|𝟙 X| = id`
-(`isSurjective_id`); (3) ⇒ (4) is "smooth ⇒ flat"
-(`AlgebraicGeometry.Space.isFlat_of_isSmooth`).
+The proof uses AxiomMath's `isSmooth_id`.
 
 ### Formal statements
 

@@ -28,16 +28,9 @@ category `𝒜`:
   `O`, then `V` is a finite coproduct, in `D(𝒜)`, of shifts `O[0]⟦n⟧`
   (`exists_isColimit_cofan_shift`, in the form of the twist interface).
 
-## Proof
+## Implementation notes
 
-Induction on the amplitude.  For `V ∈ D^{[a, b]}`, the truncation triangle
-`τ^{<b} V ⟶ V ⟶ τ^{≥b} V ⟶ (τ^{<b} V)[1]` has `τ^{<b} V ∈ D^{[a, b-1]}` with the same cohomology as
-`V` in degrees `< b`, and `τ^{≥b} V ≅ Hᵇ(V)[-b]` (AxiomMath's
-`DerivedCategory.isIso_homologyMap_truncLTι_app` and
-`DerivedCategory.isIso_homologyMap_truncGEπ_app`).  By induction
-`τ^{<b} V` is a sum of `O[0]⟦n⟧` with `-n ≤ b - 1`, and `Hᵇ(V)[-b]` is a sum of `O[0]⟦-b⟧`; so the
-connecting morphism is a matrix of elements of `Hom(O[0], O[0][k])` with `k ≥ 2`, hence zero, and
-the triangle splits (`Pretriangulated.exists_iso_binaryBiproduct_of_distTriang`).
+The proof uses AxiomMath's `isIso_homologyMap_truncLTι_app` and `isIso_homologyMap_truncGEπ_app`.
 
 ## References
 

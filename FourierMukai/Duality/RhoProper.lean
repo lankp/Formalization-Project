@@ -25,24 +25,9 @@ Guisado Villalgordo–Lank (GL26), **Lemma 2.21** (`lem:neeman186`; [Nee23, Theo
 
 ## Implementation notes
 
-### Proof
-
-The only constituent of `ρ` (`Rho.lean`) that is not an isomorphism by construction is
-`Lj₁^*Li^*` of the base change map of the cartesian square `(u', p', p₃, j₂)` (Stacks 0E5D).  When
-`g = p₂ ∘ j₂` is proper, the open immersion `j₂` is proper (Stacks 04NX), so it has closed image,
-and so has its base change `u'`.  The base change map of a cartesian square whose open immersion
-`v` and its base change `u` both have closed image is invertible on all of `D_qc`
-(`isIso_upperTimesBaseChange_app_of_isClosed`): by the reduction of Stacks 0A9N
-(`isIso_upperTimesBaseChange_app_of_isZero`) it suffices that `Lu^*g^×C = 0` whenever
-`Lv^*C = 0`, and for such `u`, `v` one has `u^× ≅ Lu^*`, `v^× ≅ Lv^*` (`upperTimesIsoPullQc`,
-the step of GL26 Lemma 2.22), so that
-
-`Lu^*g^×C ≅ u^×g^×C ≅ (g ∘ u)^×C = (v ∘ f)^×C ≅ f^×v^×C ≅ f^×Lv^*C = 0`.
-
-  As for `isIso_rho_app_of_dplusQc`, the statement is for any datum `RhoData` (the compactifications
-defining `ρ(f,g)`); such a datum exists for composable separated morphisms of finite type between
-quasi-compact quasi-separated spaces (Nagata, Stacks 0F4D: `nonempty_rhoData`,
-`Duality/Nagata.lean`).
+The statement is for any datum `RhoData`; such a datum exists for composable separated morphisms of
+finite type between quasi-compact quasi-separated spaces (Nagata, Stacks 0F4D: `nonempty_rhoData`,
+`FourierMukai/Duality/Nagata.lean`).
 
 ## References
 

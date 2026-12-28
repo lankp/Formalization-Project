@@ -43,13 +43,8 @@ right derived functor of global sections on the small étale site, read in abeli
 
 ## Implementation notes
 
-### Proof
-
-`Hom_{D(𝒪_X)}(𝒪_X, F[n]) ≃ Ext^n(𝒪_X, F)` (Mathlib's `Abelian.Ext.homAddEquiv`), and
-`Ext^n(𝒪_X, -) ≅ Rⁿ Γ` because `𝒪_X` corepresents `Γ` (AxiomMath's
-`ModuleSheafCohomology.extFunctorObjIsoRightDerived` with
-`SiteModules.coyonedaUnitGlobalSectionsIso`; global sections are left exact,
-`SiteModules.preservesFiniteLimits_globalSectionsFunctor_ringUniverse`).
+The proof uses AxiomMath's `homAddEquiv`, `extFunctorObjIsoRightDerived`,
+`coyonedaUnitGlobalSectionsIso` and `preservesFiniteLimits_globalSectionsFunctor_ringUniverse`.
 
 ## References
 

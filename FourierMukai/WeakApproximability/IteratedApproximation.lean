@@ -22,14 +22,10 @@ For weak approximation data `(H, T^{≤0}, A)`, this file constructs, for every
 `E_m ⟶ F ⟶ D_m ⟶ E_m⟦1⟧` with
 `E_m ∈ ⟨H⟩^[1-m-A,A] ∩ T^{≤0}` and `D_m ∈ T^{≤-m}`.
 
-The proof is by induction.  Mathlib's rotated octahedron `Octahedron'` directly supplies the cocone
-triangle needed in the induction step; no separate octahedral hypothesis is introduced.
-
-**Ambient hypothesis.** `WeakApproximationData` is defined in
-`FourierMukai.WeakApproximability` using only `Pretriangulated`.  The theorem additionally assumes
-`IsTriangulated C`, as does LP26's standing notion of a triangulated category.  This supplies
-precisely the octahedron axiom used in the proof.  The intersection in the conclusion is written as
-the conjunction of envelope membership and aisle membership.
+**Ambient hypothesis.** `WeakApproximationData` is defined in `FourierMukai.WeakApproximability`
+using only `Pretriangulated`.  The theorem additionally assumes `IsTriangulated C`, as does LP26's
+standing notion of a triangulated category.  The intersection in the conclusion is written as the
+conjunction of envelope membership and aisle membership.
 
 ## Main results
 

@@ -52,43 +52,7 @@ the collection of `p ∈ |S|` such that `L(t'_p)^*K` is relatively perfect over 
 
 ## Implementation notes
 
-### Proof
-
-Let `g : W ⟶ Y` be `Y₁ ×_S Y₂ ⟶ Y₁` (proper and flat), `G_i` compact generators of `D_qc(Y_i)`,
-`G = Lg₁^*G₁ ⊗^L Lg₂^*G₂` (perfect), `M = Rg_*(K ⊗^L G) ∈ D^b_coh(Y)` and `U ⊆ |Y|` the set of
-points at which the derived fibre of `M` is perfect, open by Lemma 6.7 (`lem:perfect_locus_open`).
-For a representative `t : Spec k ⟶ S` of `p`, with `t₁ : Y ×_S Spec k ⟶ Y` and
-`γ : W ×_S Spec k ⟶ Y ×_S Spec k`, the fibre `L(t')^*G` is a compact generator (Lemma 5.4 over
-`Spec k`, `isCompactGeneratorQc_pull_cubeMap_boxObj`), and
-
-  `L(t')^*K` is `γ`-perfect  ⇔  every point of `|Y|` over `p` lies in `U`
-
-(`mem_perfectFibreLocus_of_isRelativelyPerfect`,
-`isRelativelyPerfect_of_forall_mem_perfectFibreLocus`), so the locus is the complement of
-`|f|(|Y| ∖ U)`, which is closed because `f` is proper (`isRelativelyPerfect_baseChange_iff`).
-
-* "⇒": `L(t')^*K` is `γ`-quasi-perfect (Theorem 1.3, `thm:stacky_all_coincide`), so
-  `Lt₁^*M ≅ Rγ_*L(t')^*(K ⊗^L G)` (tor-independent base change, Stacks 08IR) is perfect, and every
-  point of `|Y|` over `p` has a representative factoring through `t₁`
-  (`BaseChange.exists_representative_over`; Lemma 2.8 and Stacks 03H4).
-* "⇐": if every point of `|Y|` over `p` lies in `U`, then `t₁` factors through the open subspace
-  `j : U' ⟶ Y` with underlying set `U` (`openPointsSubspace`, Stacks 03BZ); `Lj^*M` is perfect by
-  Proposition 3.12, hence so is `Lt₁^*M ≅ Rγ_*(L(t')^*K ⊗^L L(t')^*G)`; `L(t')^*G` being a compact
-  generator, `L(t')^*K` is `γ`-quasi-perfect
-  (`RelativelyQuasiPerfect.isQuasiPerfect_of_compactGenerator`), hence `γ`-perfect by Theorem 1.3.
-
-### Results used
-
-Lemma 6.7 (`lem:perfect_locus_open`, `Perfectness.isOpen_setOf_exists_represents_perf_pull`,
-`FourierMukai/Perfectness/Locus/IsOpen.lean`), GL26 Lemma 3.2
-(`FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`) and Proposition 3.12,
-closed-point variant (`Perfectness.perf_of_fibreBoundedSomeClosed`), are used directly.
-GL26 Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) enters through
-Theorem 1.3, (1) ⇔ (3) (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent`).
-The proof uses the theorems used for `FourierMukai/BaseChange/BoundedCoherent/Reflecting.lean`, of
-`RelativelyQuasiPerfect.isQuasiPerfect_of_compactGenerator`, of
-`RelativelyQuasiPerfect.exists_isCompactGeneratorQc` and `RelativelyQuasiPerfect.perf_boxObj`
-(Stacks 09JB), `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
+The proof uses AxiomMath's `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range` and
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`.
 
 ### Non-vacuity
@@ -270,11 +234,7 @@ representative and `c' : W' ⟶ W`, `γ : W' ⟶ Y ×_{S'} Spec k` the base chan
 `t₁ : Y ×_{S'} Spec k ⟶ Y`, such that `L(c')^*G` is a compact generator of `D_qc(W')`.  If every
 point of `|Y|` over `[x]` lies in `U`, then `L(c')^*K` is `γ`-perfect.
 
-Proof: `t₁` factors through the open subspace `j : U' ⟶ Y` with `|U'| = U`, on which
-`Lj^*M` is perfect by Proposition 3.12 (`Perfectness.perf_of_fibreBoundedSomeClosed`);
-so `Lt₁^*M ≅ Rγ_*(L(c')^*K ⊗^L L(c')^*G)` is perfect (tor-independent base change), `L(c')^*K` is
-`γ`-quasi-perfect (`L(c')^*G` is a compact generator) and `γ`-perfect by Theorem 1.3
-(`thm:stacky_all_coincide`, (3) ⇒ (1)). -/
+The proof uses Proposition 3.12 and Theorem 1.3. -/
 theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianSpace S')
     (hf : IsProperHom f) (hg : IsProperHom g) (hgfl : IsFlatHom g) {K : D B S hS W}
     (hK : DbCoh W K) {G : D B S hS W} (hGp : Perf W G)

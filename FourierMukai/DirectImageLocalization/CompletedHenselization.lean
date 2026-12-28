@@ -25,9 +25,6 @@ completion of `R`: a complete Noetherian local ring with separably closed residu
 the same properties, its source is regular if `Y` is regular, and the functor `Φ` of `f` over the
 closed point is fully faithful if that of `p` is.
 
-The descent has three steps, along the completion of `R`, along its strict henselization, and along
-the completion of the latter.
-
 ## Main results
 
 * `isProperHom_and_isStructureUnitIso_pullback_snd_completion_strictHenselization`: the properties

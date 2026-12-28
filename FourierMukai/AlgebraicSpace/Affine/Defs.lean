@@ -20,9 +20,7 @@ Let `X` be an affine scheme with ring of global functions `A`, regarded as an al
 file defines the functor `Φ : D(A) ⥤ D(X)`, `M ↦ Lε_X^*(M^~)`, its right adjoint `RΓ(X, -)`, the
 functor `RΓ(Y, -)` for a morphism `Y ⟶ X`, and, for a morphism of affine schemes, the comparison of
 the derived pullback and direct image with the extension and the restriction of scalars.  The
-functors on modules are in `FourierMukai/AlgebraicSpace/Affine/Basic.lean`, and the properties in
-the other files of that folder; the two files of definitions are separate because the derived
-functors need modules of AxiomMath that only the whole library imports.
+functors on modules are in `FourierMukai/AlgebraicSpace/Affine/Basic.lean`.
 
 ## Main definitions
 

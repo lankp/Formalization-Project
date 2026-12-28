@@ -29,11 +29,6 @@ Let `(A, 𝔞, κ)` be a Noetherian local ring and `q : W ⟶ Spec A` a proper m
 spaces with `W` nonempty.  If one of the functors `Φ_q` and `Φ_q^{𝔞}` on the Verdier quotients of
 `D^b_coh(W)` and `D^b_{coh,|q|⁻¹(𝔞)}(W)` is full, then `𝒪 ⟶ Rq_*𝒪_W` is an isomorphism.
 
-Let `K` be `A`, or the Koszul complex of generators of `𝔞`, and let `C` be a cone of the unit
-`K ⟶ Rq_*Lq^*K`.  As the functor is full, `Hom(C, Rq_*B) = 0` for every `B` of the source.  For `B`
-a shift of the residue field of a closed point of the closed fibre this gives `C = 0`.  Now `C` is
-`C₀ ⊗^L K` for a cone `C₀` of `𝒪 ⟶ Rq_*𝒪_W`, and `C₀ = 0` follows from Nakayama's lemma.
-
 ## Main results
 
 * `FourierMukai.DirectImageLocalization.isStructureUnitIso_of_full`: Lemma 6.8.
@@ -160,7 +155,7 @@ private theorem isZero_of_forall_eq_zero [IsLocalRing Γ((toScheme B S hS).obj U
   exact (Affine.derivedAssociated U).map_eq_zero_iff.1 h₂
 
 /-- Let `K` be the Koszul object of elements of `𝔞`, and let `C₀` be in `D^b_coh(Spec A)`.  If
-`C₀ ⊗^L K = 0`, then `C₀ = 0`, by Nakayama's lemma. -/
+`C₀ ⊗^L K = 0`, then `C₀ = 0`. -/
 private theorem isZero_of_isZero_tensorObj_koszul [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
     (hU : IsNoetherianSpace (Affine.space U)) {x : List Γ((toScheme B S hS).obj U, ⊤)}
     (hx : ∀ y ∈ x, y ∈ maximalIdeal Γ((toScheme B S hS).obj U, ⊤))
@@ -225,8 +220,8 @@ $\mathcal{O}_{\operatorname{Spec}(A)} \cong \mathbf{R}q_\ast\mathcal{O}_W$."
 
 The ring `A` is the ring of functions of an affine scheme `U` with `Spec A` Noetherian, and the
 closed point is `V(𝔞)`.  Only fullness is assumed, which a fully faithful functor has; so this
-implies the printed statement. -/
-@[paper Lan26m "lem:unit-forced"]
+implies the printed statement.  **Remark 11.15** (`rem:spaces-unit`) is the same statement. -/
+@[paper Lan26m "lem:unit-forced", paper Lan26m "rem:spaces-unit"]
 theorem isStructureUnitIso_of_full [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
     (hU : IsNoetherianSpace (Affine.space U)) (q : W ⟶ Affine.space U) (hq : IsProperHom q)
     [Nonempty (Pts W)]

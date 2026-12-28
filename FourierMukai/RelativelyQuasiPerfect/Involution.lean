@@ -53,6 +53,20 @@ is an isomorphism.  **Proved** (`isIso_bidualNu_of_isQuasiPerfect`).
 
 ## Implementation notes
 
+The hypothesis is `IsQcqsHom f` (`Y` quasi-compact quasi-separated, `X` quasi-separated, `f`
+quasi-compact quasi-separated); `X` need not be quasi-compact.
+
+The proof uses AxiomMath's `isCompactObject_iff_isPerfect_of_supported` (Stacks 0AED),
+`triangEnvelope_singleton_eq_isPerfect_of_supported` (Stacks 0GFD),
+`qcohDerived_of_isPerfect_derivedCategoryB` (Stacks 09IY), `exists_isPerfect_generator_of_supported`
+(Stacks 0AEC), `smallEtaleDerivedPullbackTensorIso_associativity`,
+`smallEtaleDerivedPullbackTensorIso_braiding`, `isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
+`qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A),
+`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
+`isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN), `qcohDerived_smallEtaleDerivedTensor`
+(Stacks 08F5), `qcohDerived_derivedModulePushforward_obj` and
+`isLeftAdjoint_quasicoherentDerivedPushforward`.
+
 ### The canonical morphism
 
 `bidualNu`: with `ω = f^×𝒪_X` and `M = 𝐑𝓗om(E, ω)`, the morphism corresponding to the identity of
@@ -61,45 +75,6 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
 (`qcHom adjY`, a coherator `adjY` of `Y`, Lemma 2.11), with the adjunction
 `- ⊗^L K ⊣ 𝐑𝓗om(K, -)` (`tensorQcRightQcHomAdj`); the switch is the symmetry of Stacks 0FPT
 (`braidQc_hom_app`).
-
-### Proof
-
-* For `P` perfect, `ν_E ⊗^L P` is `ν_{E ⊗^L P}` up to an isomorphism of the targets
-  (`exists_iso_tensorQcRight_map_qcReflexMap`), `P` being dualizable (Stacks 08JJ, 0A8A).  So
-  `cone(ν_E) ⊗^L P ≅ cone(ν_{E ⊗^L P})` (`nonempty_tensorQcRight_iso_of_distinguished`).
-* `Rf_*(ν_{E ⊗^L P})`, followed by the isomorphisms of Lemma 5.9 for `E ⊗^L P` and for
-  `𝐑𝓗om(E ⊗^L P, ω)`, is the canonical biduality morphism of `Rf_*(E ⊗^L P)`
-  (`pushQc_map_qcReflexMapOfAdj`): both have the same adjunct.
-* `Rf_*(E ⊗^L P)` is perfect because `E` is `f`-quasi-perfect, so its biduality morphism is an
-  isomorphism (`isIso_qcReflexMapOfAdj_of_perf`), and so is `Rf_*(ν_{E ⊗^L P})`
-  (`isIso_pushQc_map_bidualNu_of_perf`).
-* Hence `Rf_*(cone(ν_E) ⊗^L P) ≅ 0`.  For `P` a compact generator, which is perfect, Lemma 5.13
-  (`isZero_iff_isZero_push_tensorObj`) gives `cone(ν_E) ≅ 0`.
-
-The morphism `f` satisfies `IsQcqsHom` (`Y` quasi-compact quasi-separated, `X` quasi-separated, `f`
-quasi-compact quasi-separated), so `X` need not be quasi-compact, nor have a coherator.  The proof
-uses compact generators of `D_qc(Y)` only, and Lemma 5.9 for arbitrary right adjoints
-(`RelativelyQuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj`): the first arguments of the internal Homs
-of `D_qc(X)` that occur are perfect, so `𝐑𝓗om(K, -) = - ⊗^L K^∨` (`tensorQcRightAdjOfPerf`).
-
-The proofs use the theorems used for Lemma 5.13
-(`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
-`AlgebraicGeometry.Space.triangEnvelope_singleton_eq_isPerfect_of_supported`,
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`), Stacks 09IY through
-`exists_isCompactGeneratorQc` (`AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`),
-those of the duality of perfect objects and of Lemma 5.9
-(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
-`AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`),
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`.
 
 ### Non-vacuity
 
@@ -270,7 +245,7 @@ $\nu\colon E \to \mathbf{R}\mathcal{H}om(\mathbf{R}\mathcal{H}om(E,f^\times \mat
 f^\times \mathcal{O}_{X})$ is an isomorphism.
 
 The printed statement is the case of a morphism of quasi-compact quasi-separated spaces, for which
-`hf` is `Duality.isQcqsHom_of_qcqs`; `X` need not be quasi-compact (module docstring). -/
+`hf` is `Duality.isQcqsHom_of_qcqs`; `X` need not be quasi-compact. -/
 @[paper GL26 "prop:ballard_quasi_perfect_involution"]
 theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)

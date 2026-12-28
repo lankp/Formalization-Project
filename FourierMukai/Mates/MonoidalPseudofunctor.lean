@@ -43,11 +43,6 @@ projection maps of `Lf^* ⊣ Rf_*` invertible (Stacks 08IN,
 
 ## Implementation notes
 
-### Elsewhere
-
-"`D_qc(X)` is a closed `Δ`-category" (Lipman (3.6.7)(c), Definition 3.5.1: `⊗` a `Δ`-functor of
-two variables, (2.4.3)) is `closedDeltaCategory_dqc` (`FourierMukai/Mates/DeltaMonoidal.lean`).
-
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`,

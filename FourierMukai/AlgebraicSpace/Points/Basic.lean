@@ -12,7 +12,7 @@ public import FourierMukai.AlgebraicSpace.Points.Defs
 
 Lemmas on the definitions of `FourierMukai/AlgebraicSpace/Points/Defs.lean`: the largest
 cohomological degree at a point as a supremum, and the degrees at a point by the supports of the
-cohomology sheaves.  Other files use them, and not the bodies of the definitions.
+cohomology sheaves.
 -/
 
 @[expose] public noncomputable section

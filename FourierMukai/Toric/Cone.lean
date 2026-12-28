@@ -381,11 +381,10 @@ $p \geq 0$ with $qm - pu \in S_\sigma$." -/
 theorem IsRationalCone.exists_nsmul_sub_nsmul_mem_dualMonoid (hσ : IsRationalCone σ) {m : M}
     (hm : m ∈ dualMonoid (σ ⊓ signedHalfSpace u 1)) :
     ∃ q p : ℕ, 1 ≤ q ∧ q • m - p • u ∈ dualMonoid σ := by
-  classical
   obtain ⟨t, htσ, ht⟩ := hσ.exists_finset_mem_dualMonoid_iff
   have hpos (w) (hw : w ∈ t) (h : 0 ≤ w u) : 0 ≤ w m := by
     simpa using hm (1 ⊗ₜ w) ⟨htσ w hw, by simpa using h⟩
-  have hcross (v w) (hv : v ∈ t) (hw : w ∈ t) (h1 : 0 < v u) (h2 : w u < 0) :
+  have hcross (v) (hv : v ∈ t) (w) (hw : w ∈ t) (h1 : 0 < v u) (h2 : w u < 0) :
       0 ≤ v u * w m - w u * v m := by
     have h : (1 : K) ⊗ₜ[ℤ] (v u • w - w u • v) ∈ σ ⊓ signedHalfSpace u 1 := by
       refine ⟨?_, by simp [mul_comm]⟩
@@ -395,40 +394,8 @@ theorem IsRationalCone.exists_nsmul_sub_nsmul_mem_dualMonoid (hσ : IsRationalCo
     have h3 := hm _ h
     rw [characterPairing_tmul, zsmul_one] at h3
     simpa using (by exact_mod_cast h3 : 0 ≤ (v u • w - w u • v) m)
-  let T : Finset ℚ := insert 0 ((t.filter (· u < 0)).image fun w ↦ (w m : ℚ) / w u)
-  have hT : T.Nonempty := Finset.insert_nonempty _ _
-  set r := T.max' hT with hr
-  have hr0 : 0 ≤ r := T.le_max' _ (Finset.mem_insert_self _ _)
-  have hneg (w) (hw : w ∈ t) (h : w u < 0) : (w m : ℚ) / w u ≤ r :=
-    T.le_max' _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hw, h⟩)))
-  have hle (w) (hw : w ∈ t) (h : 0 < w u) : r ≤ (w m : ℚ) / w u := by
-    have hwu : (0 : ℚ) < w u := by exact_mod_cast h
-    obtain h1 | h1 := Finset.mem_insert.1 (T.max'_mem hT)
-    · rw [hr, h1]
-      exact div_nonneg (by exact_mod_cast hpos w hw h.le) hwu.le
-    · obtain ⟨w', hw', h2⟩ := Finset.mem_image.1 h1
-      obtain ⟨hw', h3⟩ := Finset.mem_filter.1 hw'
-      rw [hr, ← h2, div_le_iff_of_neg (by exact_mod_cast h3), div_mul_eq_mul_div,
-        div_le_iff₀ hwu]
-      have h4 := hcross w w' hw hw' h h3
-      have h5 : w m * w' u ≤ w' m * w u := by linarith
-      exact_mod_cast h5
-  have key (w) (hw : w ∈ t) : 0 ≤ (w m : ℚ) - r * w u := by
-    obtain h | h | h := lt_trichotomy (w u) 0
-    · have := (div_le_iff_of_neg (by exact_mod_cast h)).1 (hneg w hw h)
-      linarith
-    · simpa [h] using hpos w hw h.ge
-    · have := (le_div_iff₀ (by exact_mod_cast h)).1 (hle w hw h)
-      linarith
-  refine ⟨r.den, r.num.toNat, r.den_pos, (ht _).2 fun w hw ↦ ?_⟩
-  have h1 : ((r.num.toNat : ℤ) : ℚ) = r * r.den := by
-    rw [Int.toNat_of_nonneg (Rat.num_nonneg.2 hr0), Rat.mul_den_eq_num]
-  have h2 : (0 : ℚ) ≤ ((r.den • w m - r.num.toNat • w u : ℤ) : ℚ) := by
-    have h3 := mul_nonneg (Nat.cast_nonneg (α := ℚ) r.den) (key w hw)
-    rw [nsmul_eq_mul, nsmul_eq_mul, Int.cast_sub, Int.cast_mul, Int.cast_mul, h1, Int.cast_natCast]
-    linarith
-  rw [map_sub, map_nsmul, map_nsmul]
-  exact_mod_cast h2
+  obtain ⟨q, p, hq, h⟩ := Module.Dual.exists_forall_mul_le_mul hpos hcross
+  exact ⟨q, p, hq, (ht _).2 fun w hw ↦ by simpa using h w hw⟩
 
 /-- **Lemma B.2 (3)** (`lem:cd2-toric-cones-cover`), first equality:
 $S_{σ ∩ H_u^0} = S_{σ ∩ H_u^+} ∪ S_{σ ∩ H_u^-}$.

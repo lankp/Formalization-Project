@@ -36,11 +36,10 @@ square.  The same holds for the cube obtained by base change along any represent
 
 ## Implementation notes
 
-Proof: this is a special case of Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`,
-`BaseChange.isTorIndependentSquare_cube_faces_of_isFlatHom`), for the cube of a representative of
-`p`; so is the Lean proof.  The residue field morphism exists because quasi-separated (here:
-Noetherian) algebraic spaces are decent (AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`,
-Stacks 03JX, condition (4) of 03JV).
+This is a special case of Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`,
+`BaseChange.isTorIndependentSquare_cube_faces_of_isFlatHom`). The residue field morphism exists
+because quasi-separated (here: Noetherian) algebraic spaces are decent (AxiomMath's
+`isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX, condition (4) of 03JV).
 
 The proof uses `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`, as for Lemma 6.10.
 

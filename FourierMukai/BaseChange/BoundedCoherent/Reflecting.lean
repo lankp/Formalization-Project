@@ -57,48 +57,15 @@ The cube, `t' = cubeMap f₁ f₂ t` and `L(t')^*K = baseChangeKernel f₁ f₂ 
 
 ## Implementation notes
 
-### Results used
-
-Parts (2), (3) are from GL26 Proposition 6.2 (`prop:stacky_all_coincide`,
-`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`,
-`FourierMukai/BaseChange/Properness/Converse.lean`; of which "`f`-quasi-perfect ⇒ `f`-perfect" is
-used), and from GL26 Proposition 3.12, used directly: `Perfectness.perf_of_tensorPointBounded` ((3)
-⇒ (1)) and `Perfectness.perf_of_fibreBoundedSomeClosed` (closed-point variant).
-
-### Proofs
-
-*Part (1).*  GL26 Proposition 4.6 (`prop:relative_perfect_smooth_locality_descent`,
-`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`) for the face of the cube over `Y_i`,
-which is cartesian (`isPullback_cubeMap_fst`, `isPullback_cubeMap_snd`), the base change `t_i` of
-`t` being flat and surjective: for `A ∈ D^b_qc(Y₁)`,
-`L(t')^*(K ⊗^L L(p₁)^*A) ≅ L(t')^*K ⊗^L L(q₁)^*Lt₁^*A` is bounded, and `L(t')^*` reflects
-boundedness on `D_qc` (GL26 Lemma 2.15).
-
-*Parts (2), (3)*, over `Y₁`, following GL26.  For `P ∈ Perf(Y₁ ×_S Y₂)` put
-`M = R(p₁)_*(K ⊗^L P) ∈ D^b_coh(Y₁)` (Stacks 08GK).  For a representative `y : Spec ℓ ⟶ Y₁`
-that factors through `t₁ : Y₁ ×_S Spec k ⟶ Y₁` for a `t` as in the hypothesis,
-`Lt₁^*M ≅ R(q₁)_*(L(t')^*K ⊗^L L(t')^*P)` (flat base change, `p₁` being flat) is perfect,
-because `L(t')^*K` is `q₁`-perfect, hence `q₁`-quasi-perfect (GL26 Lemma 5.7); so `Ly^*M` is
-perfect, hence bounded.  Every closed point of `|Y₁|` has such a representative (its image in
-`|S|` is closed, `f₁` being proper; `exists_representative_over`), so `M` is perfect by
-Proposition 3.12 (closed-point variant ⇒ (1)).  Hence `K` is `p₁`-quasi-perfect, and
-`p₁`-perfect by Proposition 6.2.
-
 Here `p₁ = pullback.fst f₁ f₂`, `p₂ = pullback.snd f₁ f₂`, and `q₁`, `q₂` are the projections of
 `Y₁ ×_S Y₂ ×_S T` to `Y₁ ×_S T`, `Y₂ ×_S T` (GL26's names in `diag:fm_cube_pullback`).
 
-The proof of (1) uses AxiomMath's
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat` and
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.  Those of (2) and (3) use Lemma 5.7
-(`FourierMukai/BaseChange/Properness/PreservesPerfect.lean`) and AxiomMath's
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat` (Stacks 08IR),
-`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback` (08H6),
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` (08H4),
-`AlgebraicGeometry.Space.isNoetherian_of_isProper` and
-`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`.
+The proof uses AxiomMath's `derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
+`qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5),
+`preservesFiniteLimits_modulePullback_of_isFlat_hom`, `supportOfSheaf_modulePullback_eq_of_isFlat`,
+`supportOfSheaf_eq_empty_iff_isZero`, `isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`
+(Stacks 08IR), `isPerfect_smallEtaleDerivedModulePullback` (Stacks 08H6),
+`isPseudoCoherent_smallEtaleDerivedModulePullback` (Stacks 08H4) and `isNoetherian_of_isProper`.
 
 ### Non-vacuity
 
@@ -300,10 +267,7 @@ Suppose every closed point `p ∈ |X|` has a representative `y : Spec k ⟶ X` t
 `y = g ≫ s` through a morphism `s : X' ⟶ X` whose base change `s' : Y' ⟶ Y`, `f' : Y' ⟶ X'` of `f`
 has `X'`, `Y'` Noetherian and `L(s')^*K` `f'`-perfect.  Then `K` is `f`-perfect.
 
-Proof: for `P ∈ Perf(Y)`, `M = Rf_*(K ⊗^L P) ∈ D^b_coh(X)` (Stacks 08GK), and
-`Ly^*M ≅ Lg^*Ls^*M` is perfect (`perf_pull_push_tensorObj`), hence bounded; so `M` is perfect
-(Proposition 3.12, closed-point variant ⇒ (1)).  Thus `K` is `f`-quasi-perfect, hence `f`-perfect
-by Proposition 6.2. -/
+The proof uses Proposition 3.12, Proposition 6.2 and Stacks 08GK. -/
 theorem isRelativelyPerfect_of_closedFibres {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
     (hfl : IsFlatHom f) {K : D B S hS Y} (hK : DbCoh Y K)
@@ -349,13 +313,6 @@ Proposition 3.12, closed-point variant.  Let `S'` be a Noetherian algebraic spac
 every closed point `p ∈ |S'|` has a representative
 `t : Spec k ⟶ S'` such that `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} Spec k`, then `K` is
 relatively perfect over `Y₁`.  As stated in GL26.
-
-Proof: `isRelativelyPerfect_of_closedFibres` for `p₁ = pullback.fst f₁ f₂`, the
-projection `Y₁ ×_{S'} Y₂ ⟶ Y₁`.  A closed point `q ∈ |Y₁|` has closed image `f₁(q)` (`f₁` is
-proper), which has a representative `t` as in the hypothesis; `q` has a representative
-`y : Spec ℓ ⟶ Y₁` with `f₁ ∘ y = t ∘ g` (`exists_representative_over`), so `y` factors through
-`t₁ : Y₁ ×_{S'} Spec k ⟶ Y₁`, over which the base change of `p₁` is `q₁` (the face of the cube
-over `Y₁`).
 
 Source statement: "Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
 spaces. For a morphism $t\colon T \to S$ of algebraic spaces, consider the commutative diagram
@@ -403,9 +360,7 @@ from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbC
 be a Noetherian algebraic space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper, and
 `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If every closed point
 `p ∈ |S'|` has a representative `t : Spec k ⟶ S'` such that `L(t')^*K` is relatively perfect over
-`Y₂ ×_{S'} Spec k`, then `K` is relatively perfect over `Y₂`.  As stated in GL26.  Proof as
-`isRelPerfOverFst_of_closedFibres`, for `p₂ = pullback.snd f₁ f₂ : Y₁ ×_{S'} Y₂ ⟶ Y₂` and the face
-of the cube over `Y₂`.
+`Y₂ ×_{S'} Spec k`, then `K` is relatively perfect over `Y₂`.  As stated in GL26.
 
 Source statement: "Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
 spaces. For a morphism $t\colon T \to S$ of algebraic spaces, consider the commutative diagram

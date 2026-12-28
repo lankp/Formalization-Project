@@ -20,9 +20,9 @@ import StacksFrontier.Topology.Sheaves.Cohomology.InvertibleDerivedConnected
 /-!
 # The dualizing complex of a regular scheme
 
-A dualizing complex of a regular scheme is invertible, because the structure sheaf is a dualizing
-complex as well.  Hence on a connected component it is a shifted invertible module.  This applies to
-`g^!ω` for a proper morphism `g : Z ⟶ S` from a regular scheme and a dualizing complex `ω` of `S`.
+A dualizing complex of a regular scheme is, on a connected component, a shifted invertible module.
+This applies to `g^!ω` for a proper morphism `g : Z ⟶ S` from a regular scheme and a dualizing
+complex `ω` of `S`.
 
 ## Main results
 

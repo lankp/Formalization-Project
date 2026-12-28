@@ -29,26 +29,20 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Separated
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §4
 (`sec:relative_perfect`).
 
-* **Lemma 4.3** (`lem:finite_coh_dim_implies_restriction_to_bounded`): for a quasi-compact
-  quasi-separated morphism `f : Y ⟶ X` of algebraic spaces with `X` quasi-compact,
-  `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` (`dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`;
-  `dbqc_push_of_isQcqsHom` is the special case of a morphism of quasi-compact quasi-separated
-  algebraic spaces).
-* **Remark 4.2 (1)** (`rmk:relative_perfects1`): an `f`-perfect object lies in `D^b_qc(Y)`
-  (`dbqc_of_isRelativelyPerfect`).
-* The tools the rest of §4 uses: `D^b_qc` as "`D_qc`, in `D^{≥ a} ∩ D^{≤ b}` for some `a`, `b`"
-  (`Perfectness.dbqc_iff`), its invariance under isomorphism (`Perfectness.dbqc_of_iso`), flat
-  pullback preserves
-  `D^b_qc` (`dbqc_pull_of_isFlat`), faithfully flat pullback reflects it on `D_qc`
-  (`dbqc_of_dbqc_pull`, GL26 Lemma 2.15), the compatibility of `⊗^L` and `Lf^*` with a commutative
-  square (`pullTensorSquareIso`), and an abstract criterion for a triangulated functor to reflect
-  the `t`-structure (`isLE_of_isLE_obj`, `isGE_of_isGE_obj`).
+* `D^b_qc` consists of the objects of `D_qc` in `D^{≥ a} ∩ D^{≤ b}` for some `a`, `b`
+  (`Perfectness.dbqc_iff`) and is invariant under isomorphism (`Perfectness.dbqc_of_iso`).
+* Flat pullback preserves `D^b_qc` (`dbqc_pull_of_isFlat`), and faithfully flat pullback reflects it
+  on `D_qc` (`dbqc_of_dbqc_pull`, GL26 Lemma 2.15).
+* `⊗^L` and `Lf^*` are compatible with a commutative square (`pullTensorSquareIso`).
+* `isLE_of_isLE_obj` and `isGE_of_isGE_obj` are a criterion for a triangulated functor to reflect
+  the `t`-structure.
 
 ## Main results
 
 * `FourierMukai.RelativelyPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`: Lemma 4.3
-  (`lem:finite_coh_dim_implies_restriction_to_bounded`): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for `f : Y ⟶
-  X` quasi-compact and quasi-separated with `X` quasi-compact.
+  (`lem:finite_coh_dim_implies_restriction_to_bounded`): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for
+  `f : Y ⟶ X` quasi-compact and quasi-separated with `X` quasi-compact. `dbqc_push_of_isQcqsHom` is
+  the case of quasi-compact quasi-separated algebraic spaces.
 * `FourierMukai.RelativelyPerfect.dbqc_of_isRelativelyPerfect`: Remark 4.2 (1)
   (`rmk:relative_perfects1`): an `f`-perfect object of `D_qc(Y)` lies in `D^b_qc(Y)` (take `A =
   𝒪_X`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`).
@@ -59,36 +53,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proofs
-
-*Lemma 4.3.*  An object of `D^b_qc(Y)` is finitely built by its cohomology sheaves, by the
-truncation triangles (`CategoryTheory.ObjectProperty.prop_of_isGE_of_isLE`), so it suffices to
-treat a quasi-coherent module `M` (`dbqc_push_singleFunctor_obj`).  Stacks 08FA gives `N` with
-`R^if_*M = 0` for `i > N`, independent of `M`
-(`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`; this is where `f` quasi-compact
-quasi-separated and `X` quasi-compact are used), and `Rf_* D_qc ⊆ D_qc`
-(`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`).
-
-*Remark 4.2 (1).*  Take `A = 𝒪_X ∈ D^b_qc(X)`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`.
-
-*Flat pullback.*  For flat `f`, `Hⁱ(Lf^*M) ≅ f^*Hⁱ(M)` (`AlgebraicSpace.homologyPullIsoOfIsFlat`),
-so `Lf^*` preserves the vanishing of cohomology sheaves; for `f` flat and surjective it reflects it
-on quasi-coherent cohomology
-(`AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`, GL26 Lemma
-2.15).
-
-### Scope
-
-Remark 4.2 (2) is a comment; (3) and (4) (the characterization by quasi-coherent modules, and
-finite Tor dimension) are not used in §4 and are not proved here.
-
 The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj` (4.3);
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj` (Lemma 4.3);
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (flat pullback);
-`AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule` (4.2 (1)).
+`AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule` (Remark 4.2 (1)).
 
 ## References
 

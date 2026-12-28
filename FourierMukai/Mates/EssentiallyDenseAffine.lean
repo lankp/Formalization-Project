@@ -52,20 +52,9 @@ spaces, if `θ` is invertible at `𝒪_U` then `Tor_i^R(A, C) = 0` for `i > 0`.
 
 ## Implementation notes
 
-### Proof
-
-1. The source: `R(uw)_*𝒪_U ≅ Φ_R(A[0])` (`pushStructureIso`: the affine pushforward, AxiomMath's
-   `isIso_representedAffineTransportUnit`, `representedAffineDerivedAssociatedSingleUnitIso`), and
-   `L(vw)^*Φ_R(A[0]) ≅ Φ_C(A[0] ⊗ᴸ_R C)` (AxiomMath's `representedAffineDerivedBaseChangeIso`).
-2. The target: `Rp'_* L(q')^*𝒪_U ≅ Rp'_*𝒪_{X'}` lies in `D^{≥ 0}` (`Rp'_*` is left t-exact,
-   AxiomMath's `isGE_derivedModulePushforward_obj_of_isGE`).  Only the vanishing in negative degrees
-   is used.
-3. So `Φ_C(A[0] ⊗ᴸ_R C)` has no cohomology in negative degrees, hence neither has `A[0] ⊗ᴸ_R C`
-   (`isZero_representedAffineAssociated_obj_iff`), i.e. `Tor_i^R(C, A) = 0` for `i > 0`
-   (AxiomMath's `RingTheory.TorIndependence.derivedExtensionSingleIsoTor`), and Tor is symmetric
-   (`Algebra.TorIndependent.symm`, Stacks 00M3): `torIndependent_of_isZero_homology`.
-
 The algebras of the statement are given by `appLE ⊤ ⊤`, which is `appTop` (`appLE_top_top`).
+
+The proof uses AxiomMath's `isZero_representedAffineAssociated_obj_iff`.
 
 ## References
 

@@ -13,25 +13,14 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndepe
 /-!
 # GL26 Lemmas 6.11 and 10.1 over algebraic spaces
 
-The base change and projection formula statements of AxiomMath (Stacks 0D6D:
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`; 0A1K, 08IR:
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`; 08IN:
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) are used by name.
+The statements are those of `FourierMukai/BaseChange/Cube.lean`. GL26 Lemma 6.11 is
+`BaseChange.isIso_alpha_app_of_isFlat`, in that file.
 
-Consequences:
-
-* **GL26 Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`) over algebraic spaces:
-  `isIso_beta_app_of_isFlat`, and `isIso_beta_app_of_qcqs` as stated.  The flat base change it needs
-  for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T` (Stacks 08IR for a flat *pulled* morphism `f'₂`, the
-  hypothesis `h` of `BaseChange.isIso_beta_app_of_flatBaseChangeLeftQc`) is
-  `flatBaseChangeLeftQc_of_isFlat`, from AxiomMath's
-  `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR) and the Tor-independence of a
-  square with a flat side (`torIndependent_of_isFlat_left`, `TorIndependent.symm`)
-  (`flatBaseChangePulled`).
-
-GL26 Lemma 6.11 is `BaseChange.isIso_alpha_app_of_isFlat` (`Cube.lean`).
-Setup 2.20 (`setup:fm_cube_pullback`) is `IsFMCubeSetup`; the statements of Lemmas 6.11 and 10.1
-are those of `FourierMukai/BaseChange/Cube.lean`.
+The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`
+(Stacks 0D6D), `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`
+(Stacks 0A1K, 08IR), `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR),
+`torIndependent_of_isFlat_left`, `TorIndependent.symm` and
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN).
 
 ## Main definitions
 
@@ -43,7 +32,7 @@ are those of `FourierMukai/BaseChange/Cube.lean`.
 * `flatBaseChangeLeftQc_of_isFlat`: Flat base change on `D_qc` for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`.
 * `isIso_beta_app_of_isFlat`: `β^K` is invertible on `D_qc` for `f'₂` flat and `t₁`, `t'`
   quasi-compact and quasi-separated (the general form of GL26 Lemma 10.1).
-* `isIso_beta_app_of_qcqs`: GL26 Lemma 10.1 as printed.
+* `isIso_beta_app_of_qcqs`: GL26 Lemma 10.1 (`lem:fm_cube_pullback_natural_isomorphism`) as printed.
 
 ## References
 

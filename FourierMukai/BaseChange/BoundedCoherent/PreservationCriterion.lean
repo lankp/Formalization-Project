@@ -31,18 +31,8 @@ projections.  For `E ∈ D^-_coh(Y₁ ×_S Y₂)` the following are equivalent:
 
 ## Implementation notes
 
-### Proof
-
-* `p₁`: Proposition 6.8 (`prop:preservation_of_dbcoh`,
-  `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`).
-* `p₂`: `E` is `p₂`-perfect if and only if it is `p₂`-quasi-perfect (Proposition 6.2,
-  `BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), and this holds if and only if
-  `Φ_E(Perf) ⊆ Perf` (Proposition 5.6,
-  `RelativelyQuasiPerfect.isQuasiPerfect_snd_iff_perf_transformOver_obj`).
-
-`E ∈ D^-_coh` enters as "`E ∈ D_qc` and pseudo-coherent" (Stacks 08IK on the Noetherian space
-`Y₁ ×_S Y₂`).  "`Φ_E(𝒫) ⊆ 𝒬`" is `∀ A, 𝒫 A → 𝒬 (Φ_E A)`, as in
-`isRelativelyPerfect_iff_transformOver_preserves_dbCoh`.
+"`E ∈ D^-_coh`" is "`E ∈ D_qc` and pseudo-coherent" (Stacks 08IK on the Noetherian space
+`Y₁ ×_S Y₂`), and "`Φ_E(𝒫) ⊆ 𝒬`" is `∀ A, 𝒫 A → 𝒬 (Φ_E A)`.
 
 ### Non-vacuity
 

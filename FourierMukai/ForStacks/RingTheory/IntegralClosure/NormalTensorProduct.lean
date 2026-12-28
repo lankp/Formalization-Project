@@ -95,7 +95,7 @@ variable (hC : IsNormalRing C)
 
 include hC
 
-/-- The ring $K \otimes_B C$ is reduced, for it is a finite product of fields. -/
+/-- The ring $K \otimes_B C$ is reduced. -/
 theorem isReduced_tensorProduct : IsReduced (K ⊗[B] C) := by
   obtain ⟨n, A, _, _, hA, ⟨e⟩⟩ := hC.exists_algEquiv_pi (B := B)
   have h (i) : IsReduced (K ⊗[B] A i) := by

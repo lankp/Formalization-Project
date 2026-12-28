@@ -169,9 +169,8 @@ lemma rho_horiz_comp_app (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q�
 vertical pasting.  For squares `s` (`X₁' ⟶ X₁` over `Z₁' ⟶ Z₁`) and `t` (`Z₁' ⟶ Z₁` over
 `Z₂' ⟶ Z₂`) composed along `p₁ ≫ p₂` and `p'₁ ≫ p'₂`, under `R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*` and
 `R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*` the `^*`-`_*` base change map of the composite is
-`(Rp'₂_* θ_s) ∘ (θ_t Rp₁_*)`.  Proof: description 7.13(1) (left mates of `ρ`), Mathlib's
-`mateEquiv_vcomp`, naturality of mates (`mateEquiv_whisker`) and `rho_horiz_comp_app`.  The
-geometric statement is this one for `D_qc` of quasi-compact quasi-separated algebraic spaces.
+`(Rp'₂_* θ_s) ∘ (θ_t Rp₁_*)`. The proof uses Lemma-Definition 7.13 (1) and Mathlib's
+`mateEquiv_vcomp`.
 
 Source statement: The analogous statement to
 \Cref{lem:upper_star_lower_star_pastes_horizontally} for vertical pasting of fibered squares

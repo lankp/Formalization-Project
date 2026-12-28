@@ -54,7 +54,7 @@ hold for identity morphisms and for the zero kernel.
   hold for it (`nonVacuity_isRelPerfOver_of_baseChangeKernel`, `isFlatHom_and_isSurjective_id`;
   every point has a representative, and a morphism from a field to a quasi-separated space is
   quasi-affine, `AlgebraicSpace.Representative.isQuasiAffineHom_hom`).  The proofs use
-  `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom` by name.
+  `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`.
 * **Corollary 1.4** (`isRelativelyPerfect_iff_transformOver_preserves`,
   `FourierMukai/BaseChange/BoundedCoherent/PreservationCriterion.lean`): the base space is
   Noetherian and its identity proper

@@ -31,18 +31,10 @@ of Proposition 6.2, ⇒, that GL26's proof uses), **Lemma 5.15**
 
 ## Implementation notes
 
-### Proof
+The proof uses AxiomMath's `isCoherent_structureSheaf` (Stacks 07UB).
 
-GL26's.  `E` is `f`-quasi-perfect (Lemma 5.7, the forward implication of Proposition 6.2) and
-bounded (Remark 4.2 (1)).  By Lemma 2.22 there is an isomorphism `f^×𝒪_X ≅ f^!𝒪_X`; by Lemma 5.15,
-`f^!𝒪_X`, hence `f^×𝒪_X`, lies in `D^+_coh(Y)` (`𝒪_X` is coherent on a Noetherian space: AxiomMath's
-`isCoherent_structureSheaf`, Stacks 07UB).  Lemma 5.3 (claims (2) and (3)) gives
-`R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)`, and Stacks 0A8A gives quasi-coherent cohomology for
-`R𝓗om(R𝓗om(E, f^×𝒪_X), f^×𝒪_X)`.  Proposition 5.16 makes the canonical morphism `ν` of `D_qc(Y)`
-invertible; under Lemma 2.11 it corresponds to the canonical morphism of `D(Y)`
-(`isIso_qcReflexMap_iff`, `bidualNu_eq_qcReflexMap`, `FourierMukai/Reflexivity/QcBridge.lean`).  So
-`E` is derived `f^×𝒪_X`-reflexive, hence derived `f^!𝒪_X`-reflexive (Lemma 8.3, last claim,
-`isDerivedReflexive_iff_of_iso`).
+The proof uses AxiomMath's `Stacks.SheafOfModules.isCoherentOnSite_of_iso` and
+`Stacks.SheafOfModules.isCoherentOnSite_zero`.
 
 ### Formal statements
 
@@ -54,12 +46,6 @@ invertible; under Lemma 2.11 it corresponds to the canonical morphism of `D(Y)`
   finite type to a Noetherian space is of finite presentation.
 * `𝒪_X` is `QuasiPerfectRest.structureQcObj X` (`𝒪_X[0]` in `D_qc(X)`).
 * `D^+_coh` is `AlgebraicSpace.DplusCoh`.
-
-### Results used
-
-The proofs use the results named above and AxiomMath's theorems (those of Lemmas 2.11, 2.22, 5.3,
-5.16, of Stacks 0A8A and 0CR4, and `Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
-`Stacks.SheafOfModules.isCoherentOnSite_zero`).
 
 ## References
 

@@ -56,28 +56,8 @@ diagonal `Δ : Y → Y ×_S Y`,
 
 ## Implementation notes
 
-### Proof
-
-With `p₁, p₂ : Y ×_S Y ⟶ Y` the projections,
-`Φ_{RΔ_*𝒪_Y}(E) = Rp₂_*(Lp₁^*E ⊗^L RΔ_*𝒪_Y) ≅ Rp₂_*RΔ_*(LΔ^*Lp₁^*E ⊗^L 𝒪_Y)` (projection formula,
-Stacks 08IN, for `Δ`) `≅ R(p₂Δ)_* L(p₁Δ)^* E = E`.  Here the natural transformation
-`diagTrans : Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` is built on all of `D(𝒪_Y)` from
-
-* the symmetry of `⊗^L` (`tensorBraiding`), to put the kernel on the left as in AxiomMath's
-  projection map;
-* the projection map for `Δ` at `𝒪_Y`, natural in the pulled-back variable (`projNatRight`);
-* the unit law `𝒪_Y ⊗^L - ≅ -` (`tensorLeftUnitor`);
-* the pseudofunctoriality of `L(-)^*` and `R(-)_*` (`pullComp`, `pushComp`, Stacks 0D6D, 0D6E) and
-  `Δ ≫ p₁ = Δ ≫ p₂ = 𝟙`;
-
-and only the projection map is not invertible in general.  It is invertible at `E ∈ D_qc(Y)`
-(`isIso_diagTrans_app`): `𝒪_Y ∈ D_qc(Y)` (`Dqc_structureObj`), `Lp₁^*E ∈ D_qc` (Stacks 08F4), and
-`Δ` is quasi-compact (its presheaf diagonal is a closed immersion since `f` is separated, Stacks
-04CG) and quasi-separated (a monomorphism).
-
-The proof uses AxiomMath's `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (Stacks
-08IN) and `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks
-08F4).
+The proof uses AxiomMath's `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN) and
+`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4).
 
 ### Formal statements
 

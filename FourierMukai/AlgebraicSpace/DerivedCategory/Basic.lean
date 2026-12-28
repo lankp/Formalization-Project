@@ -12,7 +12,7 @@ public import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 
 Lemmas on the definitions of `FourierMukai/AlgebraicSpace/DerivedCategory/Defs.lean`: the conditions
 that define `coh X`, `D^b_coh(X)`, `D_{qc,T}(X)` and the compact generators of `D_qc(X)`, and the
-value of the adjunction `Lf^* ⊣ Rf_*`.  Other files use them, and not the bodies of the definitions.
+value of the adjunction `Lf^* ⊣ Rf_*`.
 -/
 
 @[expose] public noncomputable section

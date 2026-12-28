@@ -24,9 +24,6 @@ $h \colon Y \to \operatorname{Spec} R$ be proper and birational with `Y` normal,
 codimension one of `Y` over the closed point, with valuation `v`.  If $K = 0$ on
 $\operatorname{Spec} R$, then $K_Y$ has at `y` at least the coefficient $\sum_i v(x_i) - 1$.
 
-The proof is the induction over the tower of blowups of the centres of `y`, which ends by
-[Kol13, Lemma 2.22].
-
 ## Main results
 
 * `AlgebraicGeometry.sum_sub_one_le_canonicalDivisor_of_isRegularLocalRing`.
@@ -187,10 +184,7 @@ private theorem sum_sub_one_le_of_hasDenominator (N : ℕ) : ∀ {R : Type u} [C
 regular system of parameters $x_1, \dots, x_n$, and `s` a rational section of a dualizing complex
 with divisor $0$.  Let $h \colon Y \to \operatorname{Spec} R$ be proper and birational, `Y` normal
 Noetherian, and `y` a point of codimension one over the closed point, with valuation `v`.  Then the
-canonical divisor of `Y` defined by `s` has at `y` at least the coefficient $\sum_i v(x_i) - 1$.
-
-As in [Kol13, 2.10] the centre of `y` is blown up repeatedly, which ends by [Kol13, Lemma 2.22]: at
-each step $K = b^*K + (\operatorname{codim} - 1)E$. -/
+canonical divisor of `Y` defined by `s` has at `y` at least the coefficient $\sum_i v(x_i) - 1$. -/
 theorem sum_sub_one_le_canonicalDivisor_of_isRegularLocalRing {R : Type u} [CommRing R]
     [IsRegularLocalRing R] [IsNormal (Spec (CommRingCat.of R))] (hR : IsExcellent R)
     {Y : Scheme.{u}} [IsNoetherian Y] [IsNormal Y]

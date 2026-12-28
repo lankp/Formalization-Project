@@ -31,11 +31,6 @@ $F = B/\mathfrak{m}_AB$ is Gorenstein, and let $\omega$ be a dualizing complex o
 $\omega' = \omega \otimes^{\mathbf{L}}_A B$ is a dualizing complex of `B`.  The closed fibre is
 regular, and hence Gorenstein, if the homomorphism is regular.
 
-Flat base change gives $B \cong \mathbf{R}\operatorname{Hom}_B(\omega',\omega')$ and
-$\mathbf{R}\operatorname{Hom}_B(F,\omega') \cong F[-d]$.  Hence
-$\operatorname{Ext}^i_B(k',\omega') \cong \operatorname{Ext}^{i-d}_F(k',F)$ for the residue field
-$k'$ of `B`, which vanishes for large `i`.
-
 ## Main definitions
 
 * `Dualizing.homShiftDerivedExtensionScalarsEquiv`: flat base change of

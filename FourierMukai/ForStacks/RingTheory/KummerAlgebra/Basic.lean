@@ -70,7 +70,7 @@ theorem algHom_ext {S : Type*} [CommRing S] [Algebra B S] {f g : KummerAlgebra a
     (h : ∀ i, f (root a w i) = g (root a w i)) : f = g :=
   Ideal.Quotient.algHom_ext _ (MvPolynomial.algHom_ext h)
 
-/-- Induction on the elements: constants, sums, and products with a root. -/
+/-- An induction principle for the elements: constants, sums, and products with a root. -/
 theorem induction_on {P : KummerAlgebra a w → Prop} (x : KummerAlgebra a w)
     (h1 : ∀ b, P (algebraMap B _ b)) (h2 : ∀ x y, P x → P y → P (x + y))
     (h3 : ∀ x i, P x → P (x * root a w i)) : P x := by
@@ -157,8 +157,7 @@ theorem root_mem_iff [NeZero w] (q : Ideal (KummerAlgebra a w)) [q.IsPrime] (i :
     root a w i ∈ q ↔ a i ∈ q.comap (algebraMap B _) := by
   rw [Ideal.mem_comap, ← root_pow, Ideal.IsPrime.pow_mem_iff_mem ‹_› w (NeZero.pos w)]
 
-/-- If `w` and the $a_i$ are units, the algebra is obtained by adjoining roots of separable
-polynomials, one after the other, and hence it is étale. -/
+/-- If `w` and the $a_i$ are units, the algebra is étale. -/
 theorem etale [Finite ι] [NeZero w] (hw : IsUnit (w : B)) (ha : ∀ i, IsUnit (a i)) :
     Algebra.Etale B (KummerAlgebra a w) := by
   induction ι using Finite.induction_empty_option with

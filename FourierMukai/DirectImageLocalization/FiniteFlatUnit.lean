@@ -13,9 +13,8 @@ import FourierMukai.ForStacks.RingTheory.Flat.FiniteSplit
 /-!
 # The unit of a finite flat morphism of affine schemes
 
-Let `g : Spec A' ⟶ Spec A` be finite, flat and surjective, with `A` Noetherian.  Under the
-equivalence between quasi-coherent modules and `A`-modules, the unit `𝒪 ⟶ Rg_*𝒪` corresponds to the
-homomorphism `A ⟶ A'`, which has an `A`-linear left inverse.  Hence the unit has a left inverse.
+Let `g : Spec A' ⟶ Spec A` be finite, flat and surjective, with `A` Noetherian.  Then the unit
+`𝒪 ⟶ Rg_*𝒪` has a left inverse.
 
 ## Main results
 

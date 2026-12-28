@@ -136,8 +136,7 @@ theorem pushforward_canonicalDivisor [X.IsSeparated] (ψ : V' ⟶ V) :
 end Morphisms
 
 omit [IsIntegral X] in
-/-- Any two models of an excellent scheme are dominated by a third.  It is not needed below that the
-third is regular. -/
+/-- Any two models of an excellent scheme are dominated by a third. -/
 theorem exists_hom_hom [IsNormal X] (hX : IsExcellentScheme X) (V V' : NormalModel X) :
     ∃ V'' : NormalModel X, Nonempty (V'' ⟶ V) ∧ Nonempty (V'' ⟶ V') := by
   obtain ⟨Y, _, _, g, g', _, _, hg, -, e⟩ :=

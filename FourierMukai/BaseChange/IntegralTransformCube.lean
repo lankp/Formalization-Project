@@ -41,12 +41,8 @@ projection formula; this is proved in `FourierMukai/BaseChange/Cube.lean` and
 
 ## Lemma 10.2
 
-Lemma 10.2 uses neither flat base change nor the projection formula: it holds
-for the underlying natural transformations.  Condition (2) of Lemma 7.4, a square with the
-counits of `L t_i^* ⊣ R(t_i)_*`, is the pasting of six faces at each object (`pasting_faces`):
-`face_A`, `face_B`, naturality of the base change map `θ₂`; `face_C`, naturality of monoidality;
-`face_D`, the definition of the projection map; `face_E`, `face_F`, the definition of the base
-change maps `θ₂`, `θ₁` (Lemma-Definition 7.13).
+Lemma 10.2 uses neither flat base change nor the projection formula: it holds for the underlying
+natural transformations.
 
 ## Rendering
 

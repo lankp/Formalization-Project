@@ -53,8 +53,7 @@ theorem functionFieldHom_algebraMap (b : Γ(W, c.opens)) :
   (congrArg (algebraMap c.fractionField c.coverRing) (AlgEquiv.commutes _ b)).trans
     (IsScalarTower.algebraMap_apply _ _ _ b).symm
 
-/-- The integer `w` is not zero in `K`, since $B_0$ contains a primitive root of unity of order
-`w`. -/
+/-- The integer `w` is not zero in `K`. -/
 theorem natCast_w_ne_zero : (c.w : c.fractionField) ≠ 0 := by
   have : NeZero c.w := ⟨(zero_lt_one.trans_le c.one_le).ne'⟩
   exact (c.isPrimitiveRoot.map_of_injective

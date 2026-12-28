@@ -38,17 +38,9 @@ its shifts") is equivalent to it by Stacks 09SN
 (`FourierMukai/Equivalence/Generation.lean`) states the lemma with GL26's definition; every other
 hypothesis is GL26's.
 
-**Proof**: `F` preserves compacts by Neeman 1996 Thm 5.1
-(`FourierMukai.WeakApproximability.isCompactAb_leftAdjoint_obj`, the additive adjunction
-computation); an equivalence restricts to compacts; conversely, if `F` restricts to an
-equivalence of compacts, this restriction has a right adjoint, so `G` preserves compacts
-([BDS16, Lemma 2.6 (a)], `Adjunction.exists_restrictFunctor_iso_of_adjunction`) and
-`F ⊣ G` restricts to compacts (`Adjunction.restrict`); the unit and counit are
-trinatural (`Trinatural.ofNatTrans`), isomorphisms on compacts, and their iso-loci are localizing
-(`Trinatural.isoLocus_isClosedUnderColimitsOfShape`), hence everything.
+The proof uses [Nee96, Theorem 5.1] and [BDS16, Lemma 2.6 (a)].
 
-Besides the main theorem the file provides, and these are used elsewhere in the
-development: `Trinatural.ofNatTrans` and the criterion
+Besides the main theorem: `Trinatural.ofNatTrans` and the criterion
 `ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective`.
 
 **Compactness and the size of the index type.**  `FactorsFinitely H c` says that every map from `H`

@@ -20,8 +20,7 @@ import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.UnitEndGlobalSmul
 
 Let `f : Y ⟶ Spec A` be a morphism of algebraic spaces such that `A ⟶ Γ(Y, 𝒪_Y)` is surjective and
 `Hⁱ(Y, 𝒪_Y) = 0` for `i > 0`, and let `h : Z ⟶ Y` be a closed immersion whose ideal `I` satisfies
-`Hⁱ(Y, I) = 0` for `i > 0`.  The long exact cohomology sequence of `0 ⟶ I ⟶ 𝒪_Y ⟶ h_*𝒪_Z ⟶ 0` shows
-that `A ⟶ Γ(Z, 𝒪_Z)` is surjective and that `Hⁱ(Z, 𝒪_Z) = 0` for `i > 0`.
+`Hⁱ(Y, I) = 0` for `i > 0`.  Then `A ⟶ Γ(Z, 𝒪_Z)` is surjective and `Hⁱ(Z, 𝒪_Z) = 0` for `i > 0`.
 
 ## Main results
 

@@ -20,14 +20,8 @@ Let `L ⊣ G` be an adjunction of triangulated categories with `L` exact and `G`
 Then (`exists_kill`) every morphism `α : c₁ ⟶ E` from a compact object to an object killed by `L`
 is killed by some `s : c ⟶ c₁` with `c` compact and `L s` invertible.
 
-The proof: let `i : F ⟶ c₁` be the fibre of `α`.  As `L E = 0`, `L i` is invertible, and AxiomMath's
-`CategoryTheory.Pretriangulated.exists_roof` (Stacks 08EH in Neeman's form) for `(L i)⁻¹` gives a
-compact `c` and `s₀ : c ⟶ c₁`, `g : c ⟶ F` with `L s₀` invertible and `L g = L s₀ ≫ (L i)⁻¹`.  Then
-`s = g ≫ i` satisfies `L s = L s₀` and `s ≫ α = 0`.
-
-`exists_kill_of_locallySmall` is the same statement for categories whose morphisms are only
-`w`-small (such as the standard model of `D_qc` of an algebraic space), with AxiomMath's
-`exists_roof_of_locallySmall` in place of `exists_roof`.
+The proofs use AxiomMath's `CategoryTheory.Pretriangulated.exists_roof` (Stacks 08EH in Neeman's
+form) and `exists_roof_of_locallySmall`.
 
 ## Main results
 

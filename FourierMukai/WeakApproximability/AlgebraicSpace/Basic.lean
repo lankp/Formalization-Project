@@ -18,19 +18,11 @@ public import FourierMukai.Tags.Attribute
 /-!
 # LP26 Definition 5.3 and Proposition 5.8 over algebraic spaces
 
-Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), §5:
-
-* **Definition 5.3** (`def:wa_spaces`): a quasi-compact quasi-separated algebraic space `X`
-  satisfies **W.A.** if `D_{qc,S}(X)` is weakly approximable for every closed `S ⊆ |X|` with
-  quasi-compact complement, and **standard W.A.** if for every such `S` there are weak
-  approximation data `(G, D^{≤ 0}_{qc,S}(X), A)` for the standard `t`-structure.
-  `SatisfiesWA`, `SatisfiesStandardWA`; `satisfiesWA_of_satisfiesStandardWA` is Remark 5.4
-  (unlabelled), which follows the definition.
-* **Proposition 5.8** (`prop:A8`), W.A. part: for an elementary distinguished square
-  `(U ⊆ X, f : Y ⟶ X)` of quasi-compact quasi-separated algebraic spaces, if `U` and `Y` satisfy
-  W.A., so does `X` (`satisfiesWA_of_isElementaryDistinguishedSquare`).  The standard W.A. part is
-  `satisfiesStandardWA_of_isElementaryDistinguishedSquare`
-  (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`).
+Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), §5, **Definition 5.3**
+(`def:wa_spaces`): a quasi-compact quasi-separated algebraic space `X` satisfies **W.A.**
+(`SatisfiesWA`) if `D_{qc,S}(X)` is weakly approximable for every closed `S ⊆ |X|` with
+quasi-compact complement, and **standard W.A.** (`SatisfiesStandardWA`) if for every such `S` there
+are weak approximation data `(G, D^{≤ 0}_{qc,S}(X), A)` for the standard `t`-structure.
 
 ## Main results
 
@@ -64,19 +56,7 @@ Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), §5:
 
 ## Implementation notes
 
-### Proof
-
-Fix `S`.  The open–closed recollement `D_{qc,|U| ∩ S}(U) → D_{qc,S}(X) → D_{qc,S ∩ T}(X)`,
-`T = |X| ∖ |U|` (GL26 Lemma A.4, `exists_recollement_dqcZ_of_isOpenImmersion`).  The left term is
-weakly approximable because `U` satisfies W.A. (`|U| ∖ (|U| ∩ S)` is quasi-compact,
-`AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact`); the right term is equivalent
-to `D_{qc,f⁻¹(S ∩ T)}(Y)` (GL26 Lemma A.6, `exists_triangulatedEquivalence_edsW`), which is weakly
-approximable because `Y` does, and weak approximability is invariant under triangulated equivalences
-(`isWeaklyApproximable_iff_of_equivalence`).  `D_{qc,S}(X)` has a compact generator `G'`
-(Stacks 0AEC, 0AED) with `Hom(G', G'[n]) = 0` for `n ≫ 0` (LP26 Lemma 5.6,
-`exists_hom_shift_eq_zero_of_isCompactObject_dqcZ`), so LP26 Theorem 1.1
-(`WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ`, for the
-coproduct universe `u` of AxiomMath's `D(𝒪_X)`) gives that `D_{qc,S}(X)` is weakly approximable.
+The proof uses AxiomMath's `isCompact_compl_preimage_of_isQuasiCompact`.
 
 ### Non-vacuity
 
@@ -99,15 +79,11 @@ satisfying W.A. are given by LP26 Corollary 1.2
 
 ### The standard W.A. part of Proposition 5.8
 
-"If `U` and `Y` satisfy standard W.A., so does `X`", by comparing the standard `t`-structure on
-`D_{qc,S}(X)` with the `t`-structure glued from the standard ones on the outer terms.  This is
+"If `U` and `Y` satisfy standard W.A., so does `X`" is
 `satisfiesStandardWA_of_isElementaryDistinguishedSquare`
-(`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`), proved through the aisles of
-the glued `t`-structure.
+(`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`).
 
-The proofs use `exists_recollement_dqcZ_of_isOpenImmersion`, `exists_triangulatedEquivalence_edsW`,
-`exists_hom_shift_eq_zero_of_isCompactObject_dqcZ` and AxiomMath's
-`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
 `AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported` and
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`; non-vacuity also uses
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,

@@ -32,20 +32,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proof
-
-`f^× P ∈ D^+_qc(Y)` (Stacks 0E56; `P` is bounded below, a perfect object on a quasi-compact space),
-so `R𝓗om(E, f^× P) ∈ D_qc(Y)` (Stacks 0A8A).  For `Q ∈ Perf(Y)`:
-
-`R𝓗om(E, f^× P) ⊗^L Q ≅ R𝓗om(Q^∨, R𝓗om(E, f^× P))` (08JJ, `Q^∨∨ ≅ Q`)
-`≅ R𝓗om(Q^∨ ⊗^L E, f^× P)` (08J9, `sheafHomCurryIso`),
-
-and `Q^∨ ⊗^L E` is pseudo-coherent (Stacks 09J9), so this is the `D_qc` internal Hom
-`𝐑𝓗om(Q^∨ ⊗^L E, f^× P)` (Lemma 2.11).  By Lemma 5.9,
-`Rf_* 𝐑𝓗om(Q^∨ ⊗^L E, f^× P) ≅ 𝐑𝓗om(Rf_*(Q^∨ ⊗^L E), P)`, and `Rf_*(Q^∨ ⊗^L E)` is perfect
-(`E` is `f`-quasi-perfect, `Q^∨` perfect), so the right side is `R𝓗om` of two perfect objects
-(Lemma 2.11 again), `≅ P ⊗^L Rf_*(Q^∨ ⊗^L E)^∨` (08JJ), perfect (09JB).
-
 ### Formal statements
 
 `R𝓗om(E, f^× P)` is the derived sheaf Hom `sheafHomObj E (f^× P)` (GL26 identifies it with the

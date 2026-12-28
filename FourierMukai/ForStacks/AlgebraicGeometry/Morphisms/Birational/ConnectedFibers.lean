@@ -78,8 +78,7 @@ theorem IsBirational.isIntegral [IsIntegral X] [IsReduced W] {f : W ⟶ X} (hf :
 
 /-- The fibres of a proper birational morphism from a reduced scheme to a normal integral Noetherian
 scheme are connected.  This is [Stacks, Tag 0AY8], in AxiomMath
-`Stacks.SteinFactorization.geometricallyConnected_of_isNormal`: the generic fibre is the spectrum of
-the function field. -/
+`Stacks.SteinFactorization.geometricallyConnected_of_isNormal`. -/
 theorem IsBirational.connectedSpace_fiber [IsIntegral X] [IsNormal X] [IsNoetherian X]
     [IsReduced W] {f : W ⟶ X} [IsProper f] (hf : IsBirational f) (x : X) :
     ConnectedSpace (f.fiber x) := by

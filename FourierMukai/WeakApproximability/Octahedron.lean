@@ -19,8 +19,7 @@ Given chosen cone triangles for composable morphisms `f`, `g`, and `f ≫ g`, th
 axiom supplies a distinguished triangle on their cones (Remark 3.2(1)); given chosen cocone
 triangles, it supplies one on their cocones (Remark 3.2(2)).
 
-The proofs use Mathlib's rotated octahedron `Octahedron'`, whose
-three input triangles have precisely the cocone orientation used in [LP26].
+The proofs use Mathlib's rotated octahedron `Octahedron'`.
 
 ## Main results
 

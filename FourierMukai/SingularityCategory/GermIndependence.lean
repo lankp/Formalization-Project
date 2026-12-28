@@ -162,8 +162,7 @@ theorem ptsMap_residueFieldObjectHom_comp_localHom {p : Pts S'} (s : EtaleGerm S
 
 /-- **A common Noetherian cover of two étale germs.**  For étale germs `(U, u)` and `(V, v)` of
 `(S', p)` there is a Noetherian algebraic space `Z` with morphisms to `Spec 𝒪_{U,u}` and to
-`Spec κ(v)` that agree over `S'`; the second is flat and surjective (Stacks, Tag 06QV).  The proof
-takes for `Z` the spectrum of a field (Stacks, Tag 03BT). -/
+`Spec κ(v)` that agree over `S'`; the second is flat and surjective (Stacks, Tag 06QV). -/
 theorem exists_commonPoint {p : Pts S'} (s t : EtaleGerm S' p) :
     ∃ (Z : AlgebraicSpaces B S hS) (z₁ : Z ⟶ s.localSpace)
       (z₂ : Z ⟶ Space.yonedaSpace B S hS (AlgebraicSpace.residueFieldObject t.U t.point)),

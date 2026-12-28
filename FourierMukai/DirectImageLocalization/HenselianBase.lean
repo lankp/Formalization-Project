@@ -21,11 +21,6 @@ Let `R` be a henselian Noetherian local ring with strict henselization `A`, and 
 proper morphism with `𝒪 ≅ Rf_*𝒪_Y`.  If the functor `Φ` of the base change of `f` to `A` is fully
 faithful over the closed point, then so is the functor of `f`.
 
-The ring `A` is the colimit of finite étale local `R`-algebras `C j`.  A morphism `α` killed by
-`Rf_*` factors on the base change to `A` through an object killed by the direct image, hence it does
-so on the base change to some `C j`.  As `C j` is finite and flat over `R`, the factorization
-descends to `Y`.
-
 ## Main results
 
 * `FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_isStagesColimit`: the

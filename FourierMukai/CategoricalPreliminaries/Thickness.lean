@@ -20,9 +20,7 @@ the full subcategory of objects at which a trinatural transformation is an
 isomorphism is closed under direct summands, hence thick (being already
 triangulated, `Trinatural.isoLocus_isTriangulated`).
 
-The key observation is that no triangulated or additive structure is needed for
-this part: naturality exhibits the component at a retract of `Y` as a retract of
-the arrow `η.app Y`, and isomorphisms are stable under retracts of arrows.
+No triangulated or additive structure is needed for this part.
 
 The generator corollary at the end is a consequence used repeatedly in [GL26] (an isomorphism only
 has to be checked on a classical generator).

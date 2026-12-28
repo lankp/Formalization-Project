@@ -25,11 +25,7 @@ restriction is that of `FourierMukai/WeakApproximability/Functoriality.lean`: th
 have a common hom universe.  The source of the morphism is transported along the canonical shift
 commutation isomorphism; this is the identification made in [LP26].
 
-The approximation triangle is unshifted explicitly.  The proof is LP26's: the homological
-functor `Hom(G[n], -)` applied to the shift by `[1]` of `j_!W → j_!M → j_!V → j_!W[1]`, whose
-first morphism is `-j_!(w)[1]`, gives `ζ : G[n] ⟶ j_!W[1]` (`z` below) with
-`ξ = -j_!(w)[1] ∘ ζ`, by the vanishing `Hom(G[n], j_!V[1]) = 0`; then `ξ' := -ζ` satisfies
-`ξ = j_!(w)[1] ∘ ξ'`, and completing `ξ'` gives the triangle `j_!W → Q → G[n] → j_!W[1]`.
+The approximation triangle is unshifted explicitly.
 
 ## Main definitions
 
@@ -119,8 +115,7 @@ theorem eq_zero_of_shift_to_jShriek_obj_shift (R : Recollement DZ D DU)
   exact (homZeroLeft_shift_iff _ _ _).2 (hvan htarget) f
 
 /-- The envelope bound for `j_!W`: if `j_!G_U ∈ ⟨G⟩^[0,0]` and `W ∈ ⟨G_U⟩^[a,b]`, then
-`j_!W ∈ ⟨G⟩^[a,b]`.  Coproduct preservation is proved from the adjunction `j_! ⊣ j^*`; it is not
-added as a hypothesis. -/
+`j_!W ∈ ⟨G⟩^[a,b]`. -/
 theorem envelope_jShriek_obj [HasCoproducts.{v} D]
     (R : Recollement DZ D DU) (GU : DU) (G : D)
     (hGU : envelope.{v} G 0 0 (R.jShriek.obj GU)) {a b : ℤ} {W : DU}

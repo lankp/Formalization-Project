@@ -24,10 +24,9 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.MonomorphismPo
 # Extension of coherent modules from the generic fibre
 
 Let `f : P ⟶ W` be a proper morphism to an integral Noetherian algebraic space with generic point
-`η`.  The fibre of `f` over `η` is the limit of the preimages of the affine open neighbourhoods of
-`η`, so that a coherent module on the fibre comes from one of these preimages, by AxiomMath's
-`Space.CoherentSituation.finitePresentationModule_isColimit_baseChange` (Stacks 07V7), and extends
-from there to `P`.
+`η`.  Every coherent module on the fibre of `f` over `η` is the restriction of a coherent module on
+`P`.  The proof uses AxiomMath's
+`Space.CoherentSituation.finitePresentationModule_isColimit_baseChange` ([Stacks, Tag 07V7]).
 
 ## Main results
 
@@ -149,6 +148,46 @@ end Stage
 
 variable {W P Q : AlgebraicSpaces B S hS}
 
+/-- Let `T` be an open subscheme of an integral Noetherian algebraic space `W` and `r` a
+monomorphism representing the generic point of `W`.  Over `W`, the source of `r` is isomorphic to
+the spectrum of the residue field of `T` at its generic point. -/
+private theorem exists_iso_residueToAffineNhds_comp_eq (hW : IsNoetherianSpace W)
+    (hWi : IsIntegralSpace B S hS W.1) {η : Pts W} (hη : IsGenericPoint η Set.univ)
+    {r : Representative W} (hr : r.Represents η) [Mono r.hom.hom] {T : BigFppfOver B S hS}
+    [IsIntegral ((BigFppfOver.toScheme B S hS).obj T)]
+    {j : AlgebraicGeometry.yonedaSpace B S hS T ⟶ W} (hj : IsOpenImmersion B S hS j.hom)
+    (V : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T)
+      (genericPoint ((BigFppfOver.toScheme B S hS).obj T))) :
+    ∃ e : r.space ≅ (schemeSpaceFunctor B S hS).obj
+        ((schemePointRepresentative B S hS T _).siteObject B S hS (yoneda.obj T)),
+      e.hom ≫ (schemeSpaceFunctor B S hS).map (residueToAffineNhds B S hS T _ V) ≫
+        (schemeSpaceFunctor B S hS).map (opensObjectι B S hS T V.obj.1) ≫ j = r.hom := by
+  let t := genericPoint ((BigFppfOver.toScheme B S hS).obj T)
+  let z : Representative (AlgebraicGeometry.yonedaSpace B S hS T) :=
+    schemePointRepresentative B S hS T t
+  have hz : z.hom ≫ j = (schemeSpaceFunctor B S hS).map (residueToAffineNhds B S hS T t V) ≫
+      (schemeSpaceFunctor B S hS).map (opensObjectι B S hS T V.obj.1) ≫ j := by
+    have h : residueToAffineNhds B S hS T t V ≫ opensObjectι B S hS T V.obj.1 =
+        (schemePointRepresentative B S hS T t).siteHom :=
+      BigFppfOver.map_toScheme_injective B S hS ((Functor.map_comp _ _ _).trans
+        ((residueFieldToOpen_ι B S hS T t V).trans
+          (toScheme_map_siteHom_schemePointRepresentative B S hS T t).symm))
+    exact (congrArg ((schemeSpaceFunctor B S hS).map · ≫ j) h).symm.trans
+      ((congrArg (· ≫ j) (Functor.map_comp _ _ _)).trans (Category.assoc _ _ _))
+  have h₁ : (ofHom (z.hom ≫ j)).point = r.point := by
+    obtain ⟨p, hp, hpη⟩ := chartPoint_genericPoint hW hWi hη hj
+    refine (Openness.point_ofHom_comp z j).trans (.trans ?_ (hpη.trans hr.symm))
+    exact congrArg (ptsMap j) ((congrArg (fun x ↦ FieldValuedPoint.class B S hS (yoneda.obj T)
+      (schemePointRepresentative B S hS T x)) hp.symm).trans
+        (schemePointRepresentative_class B S hS T p))
+  have h₂ : Mono (z.hom ≫ j).hom := by
+    have := mono_fieldMorphism_schemePointRepresentative B S hS T t
+    have := mono_of_isOpenImmersion B S hS j.hom hj
+    exact mono_comp (fieldMorphism B S hS (yoneda.obj T) z) j.hom
+  obtain ⟨e, he⟩ :=
+    exists_iso_hom_comp_eq_of_mono (hk := z.contained) (σ := z.toBase) r (z.hom ≫ j) h₁
+  exact ⟨e, hz ▸ he⟩
+
 /-- Let `f : P ⟶ W` be a proper morphism to an integral Noetherian algebraic space and `Q` its fibre
 over a monomorphism `r` representing the generic point of `W`.  Every coherent module on `Q` is the
 inverse image of a coherent module on `P`. -/
@@ -171,32 +210,8 @@ theorem exists_isCoherent_nonempty_modulePullback_iso (hW : IsNoetherianSpace W)
   let A : SchemesOver W := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map
     (residueToAffineNhds B S hS T t V) ≫ (schemeSpaceFunctor B S hS).map
       (opensObjectι B S hS T V.obj.1) ≫ j)
-  -- the spectrum of the residue field of `T` at `t` is isomorphic to the source of `r`
   obtain ⟨e, he⟩ : ∃ e : r.space ≅ (schemeSpaceFunctor B S hS).obj A.left,
-      e.hom ≫ A.hom = r.hom := by
-    let z : Representative (AlgebraicGeometry.yonedaSpace B S hS T) :=
-      schemePointRepresentative B S hS T t
-    have hz : z.hom ≫ j = A.hom := by
-      have h : residueToAffineNhds B S hS T t V ≫ opensObjectι B S hS T V.obj.1 =
-          (schemePointRepresentative B S hS T t).siteHom :=
-        BigFppfOver.map_toScheme_injective B S hS ((Functor.map_comp _ _ _).trans
-          ((residueFieldToOpen_ι B S hS T t V).trans
-            (toScheme_map_siteHom_schemePointRepresentative B S hS T t).symm))
-      exact (congrArg ((schemeSpaceFunctor B S hS).map · ≫ j) h).symm.trans
-        ((congrArg (· ≫ j) (Functor.map_comp _ _ _)).trans (Category.assoc _ _ _))
-    have h₁ : (ofHom (z.hom ≫ j)).point = r.point := by
-      obtain ⟨p, hp, hpη⟩ := chartPoint_genericPoint hW hWi hη hj
-      refine (Openness.point_ofHom_comp z j).trans (.trans ?_ (hpη.trans hr.symm))
-      exact congrArg (ptsMap j) ((congrArg (fun x ↦ FieldValuedPoint.class B S hS (yoneda.obj T)
-        (schemePointRepresentative B S hS T x)) hp.symm).trans
-          (schemePointRepresentative_class B S hS T p))
-    have h₂ : Mono (z.hom ≫ j).hom := by
-      have := mono_fieldMorphism_schemePointRepresentative B S hS T t
-      have := mono_of_isOpenImmersion B S hS j.hom hj
-      exact mono_comp (fieldMorphism B S hS (yoneda.obj T) z) j.hom
-    obtain ⟨e, he⟩ :=
-      exists_iso_hom_comp_eq_of_mono (hk := z.contained) (σ := z.toBase) r (z.hom ≫ j) h₁
-    exact ⟨e, hz ▸ he⟩
+      e.hom ≫ A.hom = r.hom := exists_iso_residueToAffineNhds_comp_eq hW hWi hη hr hj V
   have sqA := isPullback_baseChangeSpace D.f A
   let φ : Q ⟶ D.space A := sqA.lift a (b ≫ e.hom) (by rw [Category.assoc, he, sq.w])
   have sqφ : IsPullback φ b (baseChangeInclusion D.f A) e.hom :=

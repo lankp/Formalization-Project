@@ -14,7 +14,7 @@ import StacksFrontier.RingTheory.Henselian.Henselization.Cardinality
 # Strict henselizations and their completions in the site
 
 A big fppf site contains, with the spectrum of a local ring `R`, the spectra of its strict
-henselizations and of their completions: these rings are not larger than the site allows.
+henselizations and of their completions.
 
 ## Main results
 

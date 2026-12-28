@@ -38,9 +38,7 @@ quasi-coherent cohomology supported on `S` (Stacks 0118).  This is the `t`-struc
 
 ## Implementation notes
 
-`D_qc(X)` and `D_{qc,T}(X)` are triangulated by AxiomMath's instances.  The truncation statements
-are proved from Mathlib's `DerivedCategory.truncLTCompHomologyFunctorIso` and
-`truncGECompHomologyFunctorIso`, as AxiomMath's `DerivedCategoryB.derivedCategoryB_truncLT_obj`.
+`D_qc(X)` and `D_{qc,T}(X)` are triangulated by AxiomMath's instances.
 
 ## References
 

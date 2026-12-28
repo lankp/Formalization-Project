@@ -61,19 +61,9 @@ It is `Mates.torIndep_of_isIso_theta_of_chartData`, proved here from three steps
 
 ### Construction
 
-1. An affine étale surjective chart `c : W = h_{W₀} ⟶ Z` (Stacks 03H0, `Z` quasi-compact;
-   `RelativelyPerfect.exists_affine_etale_chart`).
-2. `PX = X ×_Z W`, `PY = Z' ×_Z W`, `XW = X' ×_{Z'} PY`, with `XW = PX ×_W PY` by pasting
-   (`IsPullback.exists_isPullback_baseChange`).  Fibre products of quasi-compact
-   quasi-separated spaces over a quasi-separated one are quasi-compact quasi-separated
-   (`RelativelyQuasiPerfect.pullback_isQcqs`: Stacks 073B).
-3. Étale and surjective are stable under base change (AxiomMath's `isEtale_of_isPullback`,
-   `isSurjective_of_isPullback`); `c` is separated because `W` is an affine scheme (AxiomMath's
-   `isSeparated_of_scheme_isSeparated`), hence so is its base change `s : PX ⟶ X` (Stacks 03KL,
-   AxiomMath's `isSeparated_pullback`).
-4. Affine étale surjective charts `u : U ⟶ PX`, `v : V ⟶ PY`; `uw`, `vw` are the morphisms of the
-   site with `yoneda.map uw = u ≫ pW` (Yoneda).
-5. `XV = XW ×_{PY} V`, `U' = U ×_{PX} XV`, and `U' = U ×_W V` by pasting.
+The charts are affine étale charts of `Z` (Stacks 03H0) and of its fibre products with `X` and `Z'`.
+The proof uses AxiomMath's `isEtale_of_isPullback`, `isSurjective_of_isPullback`,
+`isSeparated_of_scheme_isSeparated` and `isSeparated_pullback` (Stacks 03KL).
 
 ## References
 
@@ -257,19 +247,8 @@ theorem ChartData.isIso_theta_sqD {sq : IsPullback q'.hom p'.hom p.hom q.hom}
 /-- **Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`), for a fibered square carrying
 chart data (`ChartData`, which exists by `Mates.nonempty_chartData`): if the `^*`-`_*`
 base change map `θ_□` of functors `D_qc(X) ⥤ D_qc(Z')` is invertible, then `X` and `Z'` are Tor
-independent over `Z`.  Proof:
-
-1. (`ChartData.isIso_theta_sqW`) base change along `c : W ⟶ Z` by the cube with two decompositions
-   (`isIso_theta_left_app_of_two_decompositions`, Lemma 7.19 for the étale faces): `θ_{XW}` is
-   invertible at every `Ls^*E`;
-2. Prop 1.4 and Lemma 2.3 (3) (retracts): `θ_{XW}` is invertible;
-3. (`ChartData.isIso_theta_sqD`) base change along `v : V ⟶ PY` (Lemma 7.17, Lemma 7.19);
-4. base change along `u : U ⟶ PX` (Remark `rem:hor_pasting_bc2`, `isIso_theta_horiz_comp`, with
-   Stacks 08IR for the flat `u`);
-5. the affine case on `U ×_W V`, then Stacks 0FXV and 08IQ (4) ⟹ (1)
-   (`torIndep_of_affine_chart_diagram`).
-
-The proof uses 08F4, 08FA (1), 08IR, 0D6D, "flat ⟹ Tor independent" and its symmetry. -/
+independent over `Z`. The proof uses [Lan26c, Proposition 1.4], Lemmas 2.3 (3), 7.17 and 7.19, and
+Stacks 08F4, 08FA, 08IQ, 08IR, 0D6D, 0FXV. -/
 theorem torIndep_of_isIso_theta_of_chartData
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (cd : ChartData sq)
     (hθ : IsIso (dqcPullPushData.theta (commSq_of_isPullback sq))) :
@@ -372,11 +351,8 @@ X'' --g'--> X' --g--> X
  v           v         v
 Y'' --h'--> Y' --h--> Y
 ```
-are fibered and Tor independent, the outer rectangle is fibered and Tor independent.  Proof: `θ_l`
-and `θ_r` are invertible (Lemma 7.20, (3) ⟹ (1)), hence so is `θ_rect`, the pasting of `θ_l` and
-`θ_r` (Lemma 7.17 (1), `PullPushData.isIso_theta_vert_comp`), and the rectangle is Tor independent
-by Lemma 7.20, (1) ⟹ (3) (`Mates.torIndep_of_isIso_theta`).  The proof uses
-08F4, 08FA (1), 08IR, 0D6D.
+are fibered and Tor independent, the outer rectangle is fibered and Tor independent. The proof uses
+Lemma 7.20, Lemma 7.17 (1) and Stacks 08F4, 08FA, 08IR, 0D6D.
 
 Source statement: More precisely, consider a commutative diagram of quasi-compact quasi-separated
 algebraic spaces \begin{equation} \begin{tikzcd} X^{\prime\prime} \arrow[r,"{g^\prime}"]

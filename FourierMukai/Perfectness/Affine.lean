@@ -30,14 +30,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormul
 # GL26 Lemmas 3.1 and 3.3 over algebraic spaces
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §3
-(`sec:perfectness`), for a representative `i : Spec k ⟶ X` of a point of a quasi-separated
-algebraic space `X` (`AlgebraicSpace.Representative`):
-
-* **Lemma 3.1** (`lem:23`): `Ri_*E ∈ D^b_qc(X)` for every `E ∈ D^b_qc(Spec k)`
-  (`dbqc_push_representative`); in particular `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`
-  (`dbqc_push_representative_structureDerived`).
-* **Lemma 3.3** (`lem:34`): if `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)` then `Li^*E ∈ D^b_qc(Spec k)`
-  (`dbqc_pull_representative_of_dbqc_tensorObj_push`).
+(`sec:perfectness`), for a representative `i : Spec k ⟶ X` of a point of a quasi-separated algebraic
+space `X` (`AlgebraicSpace.Representative`).
 
 ## Main results
 
@@ -55,35 +49,14 @@ algebraic space `X` (`AlgebraicSpace.Representative`):
   for `f` affine (Stacks 08D5 (2), 073H).
 * `FourierMukai.Perfectness.dbqc_push_representative`: Lemma 3.1 (`lem:23`): let `X` be a
   quasi-separated algebraic space and `i : Spec k ⟶ X` a representative of a point of `X`; then
-  `Ri_*E ∈ D^b_qc(X)` for every `E ∈ D^b_qc(Spec k)`.
+  `Ri_*E ∈ D^b_qc(X)` for every `E ∈ D^b_qc(Spec k)`. The case `E = 𝒪_{Spec k}` is
+  `dbqc_push_representative_structureDerived`.
 * `FourierMukai.Perfectness.dbqc_pull_representative_of_dbqc_tensorObj_push`: Lemma 3.3
   (`lem:34`): let `X` be a quasi-separated algebraic space and `i : Spec k ⟶ X` a representative
   of a point of `X`; if `E ∈ D_qc(X)` and `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`, then `Li^*E ∈
   D^b_qc(Spec k)`.
 
 ## Implementation notes
-
-### Proofs
-
-`i` is affine because `X` is quasi-separated (Stacks 09TF, AxiomMath's
-`isAffineHom_of_isArtinianRing`, imported).  For an affine `f`, `Rf_*` maps `D_qc` into `D_qc`
-(Stacks 08FA, an affine morphism being quasi-compact and separated), preserves upper bounds on
-`D_qc` (Stacks 08D5 (2), 073H:
-`AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`) and lower bounds
-(`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`); so
-`Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`.  Lemma 3.1 follows, because an object of `D^b_qc(Spec k)` is a finite
-direct sum of shifts of direct sums of copies of `𝒪_{Spec k}`
-(`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/DerivedCategoryOverField.lean`), and `Ri_*`
-commutes with direct sums on `D_qc` (Stacks 08FB).
-
-Lemma 3.3 combines the projection formula `Ri_*Li^*E ≅ E ⊗^L Ri_*𝒪_{Spec k}` (Stacks 08IN,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) with the fact that `Ri_*` *reflects*
-boundedness on `D_qc`.  The reflection is `isLE_of_isLE_push` / `isGE_of_isGE_push`: for `F ∈ D_qc`
-and `Rf_*F ∈ D^{≤ b}`, the truncation triangle `τ^{≤ b}F → F → τ^{≥ b+1}F →` is sent by the exact
-functor `Rf_*` to a triangle whose third term lies in `D^{≤ b} ∩ D^{≥ b+1}`, hence vanishes, so
-`τ^{≥ b+1}F = 0` by the conservativity of `Rf_*` on `D_qc` for affine `f`
-(`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, which is GL26
-Lemma 3.2 for an affine morphism); dually for lower bounds.
 
 ### Formal statements
 
@@ -480,10 +453,6 @@ def projectionIso
 /-- **Lemma 3.3** (`lem:34`): let `X` be a quasi-separated algebraic space and
 `i : Spec k ⟶ X` a representative of a point of `X`.  If `E ∈ D_qc(X)` and
 `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`, then `Li^*E ∈ D^b_qc(Spec k)`.
-
-The proof is GL26's: the
-projection formula gives `Ri_*Li^*E ∈ D^b_qc(X)`, and `Ri_*` reflects boundedness on `D_qc` since
-`i` is affine.
 
 Source statement: Let $X$ be a quasi-separated algebraic space. Suppose $i\colon
 \operatorname{Spec}(k) \to X$ represents some $p\in |X|$. If $E\in D_{\operatorname{qc}}(X)$

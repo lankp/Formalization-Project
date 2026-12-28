@@ -53,7 +53,7 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A morphism of the site is proper iff the morphism of schemes is** (AxiomMath's
-`isProper_yoneda_map_iff`, reproved from in-closure results, see the module docstring). -/
+`isProper_yoneda_map_iff`, proved here from modules of the import list). -/
 theorem isProper_yoneda_map_iff {U V : BigFppfOver B S hS} (φ : U ⟶ V) :
     Space.IsProper B S hS (yoneda.map φ) ↔
       _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map φ) :=

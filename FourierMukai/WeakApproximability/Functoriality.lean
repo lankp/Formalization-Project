@@ -18,11 +18,6 @@ Lemma 3.1(3) of
 if `F : T ⥤ T'` is exact, preserves small coproducts and `F(H) ∈ ⟨H'⟩^[c,d]`, then
 `F(⟨H⟩^[a,b]) ⊆ ⟨H'⟩^[a+c,b+d]`.
 
-Proof: for `a ≤ k ≤ b`, commutation of `F` with the shift and Lemma 3.1(2) give
-`F(H⟦-k⟧) ≅ F(H)⟦-k⟧ ∈ ⟨H'⟩^[c+k,d+k] ⊆ ⟨H'⟩^[a+c,b+d]`.  The objects `E` with
-`F(E) ∈ ⟨H'⟩^[a+c,b+d]` are closed under small coproducts, extensions and direct summands, so they
-contain `⟨H⟩^[a,b]` by minimality, Lemma 3.1(1).
-
 ## Main results
 
 * `FourierMukai.WeakApproximability.envelope_add_map_obj`: Lemma 3.1(3).

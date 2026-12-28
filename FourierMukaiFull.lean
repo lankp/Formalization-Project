@@ -269,6 +269,7 @@ import FourierMukai.DirectImageLocalization.BaseIdeal.Factorization
 import FourierMukai.DirectImageLocalization.BaseIdeal.Product
 import FourierMukai.DirectImageLocalization.BaseIdeal.ScalarMultiplication
 import FourierMukai.DirectImageLocalization.Basic
+import FourierMukai.DirectImageLocalization.BirationalUnit
 import FourierMukai.DirectImageLocalization.ClosedFibrePoint
 import FourierMukai.DirectImageLocalization.ClosedImmersionSquare
 import FourierMukai.DirectImageLocalization.CofinalNeighbourhoods
@@ -336,6 +337,7 @@ import FourierMukai.DirectImageLocalization.StructureUnitPermanence
 import FourierMukai.DirectImageLocalization.SupportDevissage
 import FourierMukai.DirectImageLocalization.SupportedRestriction
 import FourierMukai.DirectImageLocalization.Threefold
+import FourierMukai.DirectImageLocalization.ThreefoldEquivalence
 import FourierMukai.DirectImageLocalization.UnitForced
 import FourierMukai.DirectImageLocalization.UnitTensor
 import FourierMukai.DirectImageLocalization.ZariskiSite
@@ -584,6 +586,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Blowup.ExceptionalDivisorSheaf
 import FourierMukai.ForStacks.AlgebraicGeometry.CartierDivisorSheaf
 import FourierMukai.ForStacks.AlgebraicGeometry.CartierDivisorTensor
 import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.EdgeMorphism
+import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.FibreDimension
 import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.KrullDimension
 import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.LerayDegeneration
 import FourierMukai.ForStacks.AlgebraicGeometry.Cohomology.PushforwardResidueField
@@ -810,6 +813,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Modules.DiagonalKoszul
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfAffineOpens
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Modules.HigherDirectImage
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.KoszulOfZeroScheme
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.PullbackTensorSecondVariable
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.PushforwardRestrict
@@ -837,6 +841,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.ConnectedFi
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.Denominator
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.DimensionOne
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.DirectImage
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.Domination
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.LocalRing
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.LocalSubring

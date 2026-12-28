@@ -41,20 +41,6 @@ In particular these conditions can be tested on a single compact generator.
 
 ## Implementation notes
 
-### Proof
-
-The categorical part is `FourierMukai/Equivalence/Generation.lean` (`fullyFaithful_tfae`,
-`isEquivalence_tfae`), applied to `Φ_K` on `D_qc` (`BaseChange.transform`, which is
-`transformOver` restricted to `D_qc`, `transformDqcIso`) and its right adjoint `Φ_{K^r}`
-(Proposition 9.3 (1), `BaseChange.exists_adjunction_rightAdjointKernel`):
-* `Φ_K` restricts to `D^b_coh` and to `Perf`, `K` being relatively perfect over `Y₁` and `Y₂`
-  (Lemma 6.14 for the identity of `S'`);
-* compact objects of `D_qc(Y_i)` are the perfect ones (Stacks 09M8), and `D_qc(Y_i)` has a compact
-  generator (Stacks 09IY, `RelativelyQuasiPerfect.exists_isCompactGeneratorQc`);
-* `Perf ⊆ D^b_coh` (Proposition 3.12 (1) ⇒ (2) and Stacks 08G8);
-* for equivalences, "on `D_qc`" and "on `Perf`" agree by Lemma 2.5, and `Φ_{K^r}` maps `D^b_coh`
-  into `D^b_coh` (Corollary 9.4, `BaseChange.dbCoh_obj_of_rightAdjointKernel`).
-
 The statements hold without flatness of `f₁`, `f₂`.
 
 ### Non-vacuity
@@ -301,12 +287,11 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_generator
     f₁ f₂ hY₁ hY₂ hW hf₁ hp₂.qc hp₂.qs K hKpc h2
   exact fullyFaithful_iff_and_isEquivalence_iff_generator adj hFc hG₁c hG₁ hG₂c hG₂
 
-/-- **Lemma 10.9** (`lem:equivalences_induced`), the three parts proved here (module docstring):
-the fully faithful case; (2) ⇒ (1) for equivalences; and the equivalence case.  The adjunction is
-`Φ_K ⊣ Φ_{K^r}` of Proposition 9.3 (1); `Φ_K` restricts to `D^b_coh` and to `Perf` (Lemma 6.14 for
-the identity of `S'`), and `Φ_{K^r}` to `D^b_coh` (Corollary 9.4).  `K` is only assumed in `D_qc`
-and pseudo-coherent (GL26: `K ∈ D^b_coh`; boundedness is not used), and `f₁`, `f₂` are not
-assumed flat. -/
+/-- **Lemma 10.9** (`lem:equivalences_induced`), three parts: the fully faithful case; (2) ⇒ (1) for
+equivalences; and the equivalence case.  The adjunction is `Φ_K ⊣ Φ_{K^r}` of Proposition 9.3 (1);
+`Φ_K` restricts to `D^b_coh` and to `Perf` (Lemma 6.14 for the identity of `S'`), and `Φ_{K^r}` to
+`D^b_coh` (Corollary 9.4).  `K` is only assumed in `D_qc` and pseudo-coherent (GL26: `K ∈ D^b_coh`;
+boundedness is not used), and `f₁`, `f₂` are not assumed flat. -/
 theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace S')
     (hY₁ : IsNoetherianSpace Y₁) (hY₂ : IsNoetherianSpace Y₂) (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)}
@@ -351,14 +336,14 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace S')
 end Main
 
 /-- **Lemma 10.9** (`lem:equivalences_induced`).  Let `S'` be a Noetherian algebraic space,
-`f_i : Y_i ⟶ S'` proper morphisms from Noetherian algebraic spaces and
-`K ∈ D^b_coh(Y₁ ×_{S'} Y₂)` relatively perfect over each `Y_i`.  The following are equivalent, for
-"fully faithful" (`equiv = false`) and for "an equivalence" (`equiv = true`): `Φ_K` is so on
-`D_qc`; `Φ_K` restricts to such a functor on `D^b_coh`; `Φ_K` restricts to such a functor on
-`Perf`.  The "in particular" clause is `tfae_fFOrEquivOn_dqc_dbCoh_perf_generator`.  Lemma 2.5
+`f_i : Y_i ⟶ S'` proper morphisms from Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`
+relatively perfect over each `Y_i`.  The following are equivalent, for "fully faithful"
+(`equiv = false`) and for "an equivalence" (`equiv = true`): `Φ_K` is so on `D_qc`; `Φ_K` restricts
+to such a functor on `D^b_coh`; `Φ_K` restricts to such a functor on `Perf`.  The "in particular"
+clause is `tfae_fFOrEquivOn_dqc_dbCoh_perf_generator`.  Lemma 2.5
 (`isEquivalence_iff_isEquivalenceOn_compactObjectProperty`), Proposition 9.3 (1) and Corollary 9.4
-(`BaseChange.exists_adjunction_rightAdjointKernel`,
-`BaseChange.dbCoh_obj_of_rightAdjointKernel`) are used by name.
+(`BaseChange.exists_adjunction_rightAdjointKernel`, `BaseChange.dbCoh_obj_of_rightAdjointKernel`)
+are used.
 
 Source statement: "Let $f_1\colon Y_1\to S$ and $f_2\colon Y_2\to S$ be proper flat morphisms of
 Noetherian algebraic spaces.  Suppose $K\in D^b_{coh}(Y_1\times_S Y_2)$ is relatively perfect over

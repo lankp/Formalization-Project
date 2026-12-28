@@ -19,16 +19,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
 /-!
 # GL26 Lemmas 2.18 and 3.2: quasi-affine morphisms
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26):
-
-* **Lemma 2.18** (`lem:quasi-affine_via_diagonal`): for morphisms `g : Z ⟶ Y`, `f : Y ⟶ X`,
-  `h : Z ⟶ X` of algebraic spaces with `g ≫ f = h`, if `h` and the diagonal `Δ_f` are quasi-affine
-  then so is `g` (`isQuasiAffineHom_of_comp_of_diagonal`).
-* **Lemma 3.2** (`lem:quasi-affine_is_conservative`): for a quasi-affine morphism `f : Y ⟶ X` with
-  `Y` quasi-compact quasi-separated and `X` quasi-separated, `Rf_*` is conservative on `D_qc(Y)`
-  (`Rf_*E ≅ 0 ⇒ E ≅ 0`) (`isZero_of_isZero_push_of_isQuasiAffineHom`), from the case of a
-  morphism given with a factorization `f = j ≫ p`, `j` a quasi-compact open immersion and `p`
-  affine (`isZero_of_isZero_push_of_factorization`).
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2 and §3.
 
 ## Main results
 
@@ -49,34 +40,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proofs
-
-*Lemma 2.18*, as in GL26: `p₂ : Z ×_X Y ⟶ Y` is the base change of `h` along `f`, quasi-affine by
-Stacks 03WO (AxiomMath's `IsQuasiAffineHom.of_isPullback`); the graph `(1, g) : Z ⟶ Z ×_X Y` is the
-base change of `Δ_f` along `Z ×_X Y ⟶ Y ×_X Y` (Mathlib's `pullback_lift_diagonal_isPullback`),
-hence quasi-affine; and `g = (1, g) ≫ p₂` is quasi-affine by Stacks 03WN (AxiomMath's
-`IsQuasiAffineHom.comp`).  Pullbacks in `AlgebraicSpaces` are presheaf pullbacks (AxiomMath's
-`AlgebraicSpaces.isPullback_hom`), which is where AxiomMath's quasi-affineness lives.
-
-*Lemma 3.2*, after the factorization: `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E); `Rj_*E ∈ D_qc` (Stacks
-08FA, `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`; `j` is quasi-compact, and
-quasi-separated as a monomorphism); `Rp_*` is conservative on `D_qc` for affine `p` (Stacks 0E4R,
-`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`); and `Rj_*` is
-fully faithful for an open immersion (`Lj^* Rj_* ≅ id`, `WeakApproximability.pushFullyFaithful` from
-`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`), so it reflects zero
-objects.
+The proof uses AxiomMath's `isPullback_hom`.
 
 ### Lemma 3.2 as stated
 
-The canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a quasi-compact quasi-separated
-`f` (Stacks 081X, AxiomMath's `directImageSpec`, `toDirectImageSpec`,
-`Spaces/DirectImageSpecFactorization.lean`), and Stacks 086S (`toDirectImageSpec` is an open
-immersion iff `f` is quasi-affine, AxiomMath's
-`isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`,
-`Spaces/QuasiAffineCanonicalFactorization.lean`): for `f` quasi-affine and qcqs, take `j =
-(toDirectImageSpec f).left`, `p` the structure morphism of `directImageSpec f`; `j` is an open
-immersion by 086S, quasi-compact because `f = j ≫ p` is and `p` is separated, and `p` is affine;
-then apply `isZero_of_isZero_push_of_factorization` (`isZero_of_isZero_push_of_isQuasiAffineHom`).
+The factorization of a quasi-compact quasi-separated quasi-affine morphism into a quasi-compact open
+immersion and an affine morphism, through `\underline{Spec}_X(f_*𝒪_Y)`, is Stacks 081X and 086S:
+AxiomMath's `directImageSpec` and `isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`.
 
 ### Formal statements
 
@@ -160,7 +130,7 @@ theorem isZero_of_fullyFaithful {C : Type*} [Category* C] [Preadditive C] {D : T
 factorization** `f = j ≫ p` through a quasi-compact open immersion `j : Y ⟶ P` and an affine
 morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ≅ 0` implies `E ≅ 0`.  By Stacks 081X and 086S
 every quasi-affine morphism of qcqs spaces has such a factorization, which gives GL26's Lemma 3.2 as
-printed (`isZero_of_isZero_push_of_isQuasiAffineHom`; module docstring, "Lemma 3.2 as stated"). -/
+printed (`isZero_of_isZero_push_of_isQuasiAffineHom`). -/
 theorem isZero_of_isZero_push_of_factorization
     {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
@@ -181,9 +151,7 @@ morphism of algebraic spaces with `Y` quasi-compact quasi-separated and `X` quas
 `Rf_*` is conservative on
 `D_qc(Y)`: for `E ∈ D_qc(Y)`, `Rf_*E ≅ 0` implies `E ≅ 0`.
 
-Proof: the canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` (Stacks 081X),
-whose first map is an open immersion (Stacks 086S) and quasi-compact (Stacks 03KS), and whose
-second map is affine; then `isZero_of_isZero_push_of_factorization`.
+The proof uses Stacks 081X, 086S, 03KS.
 
 Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of algebraic spaces with $Y$
 quasi-compact quasi-separated and $X$ quasi-separated. Then $\mathbf{R}f_\ast\colon

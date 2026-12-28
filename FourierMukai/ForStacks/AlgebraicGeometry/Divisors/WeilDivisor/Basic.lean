@@ -65,8 +65,7 @@ theorem IsWeilDivisor.roundUp {D : AlgebraicCycle W ℚ} (hD : D.IsWeilDivisor) 
 theorem IsWeilDivisor.roundDown {D : AlgebraicCycle W ℚ} (hD : D.IsWeilDivisor) :
     D.roundDown.IsWeilDivisor := hD.mapRange _
 
-/-- **The support is the union of the prime divisors with nonzero coefficient**, since the family of
-the coefficients is locally finite. -/
+/-- **The support is the union of the prime divisors with nonzero coefficient**. -/
 theorem coe_closedSupport (D : AlgebraicCycle W R) :
     (D.closedSupport : Set W) = ⋃ x ∈ D.support, closure {x} := by
   have h : LocallyFinite fun x : D.support ↦ ({x.1} : Set W) := fun z ↦ by

@@ -28,8 +28,6 @@ Non-vacuity for GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over algebraic space
   (`isIso_theta_of_isEtale_id`, `torIndep_and_isIso_theta_and_isIso_upperTimesXi_id`,
   and, in `FourierMukai/Mates/EssentiallyDenseCharts.lean`, `isPullback_and_torIndep_vert_comp_id`).
 
-The facts on algebraic spaces used are AxiomMath theorems, used by name.
-
 ## Main results
 
 * `FourierMukai.Mates.isPullback_id`: the identity square on an object of `Sp` is fibered.

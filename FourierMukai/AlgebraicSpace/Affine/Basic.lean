@@ -42,13 +42,11 @@ This file only makes definitions.
   `|V(I)| ⊆ |h_U|` of points whose image in `Spec R` (under `|h_U| ≃ₜ X_U ≅ Spec R`,
   Stacks 03BX) lies in `V(I)`.
 
-## The exactness instances
+## Implementation notes
 
-`associated U` is left adjoint to the sections functor `sections U` (`associatedAdjunction`, the
-composite of four adjunctions, as AxiomMath's `representedAffineAssociatedAdjunction`), hence
-additive and preserving finite colimits; both are proved here.  That it preserves finite limits
-(flatness of the étale structure sheaf over the Zariski one) is AxiomMath's
-`AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated` (Stacks 06Z0).
+That `associated U` preserves finite limits (flatness of the étale structure sheaf over the Zariski
+one) is AxiomMath's `AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated`
+(Stacks 06Z0).
 
 ## References
 

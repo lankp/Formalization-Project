@@ -12,7 +12,6 @@ public import FourierMukai.WeakApproximability.AlgebraicSpace.Defs
 
 Lemmas on the definitions of `FourierMukai/WeakApproximability/AlgebraicSpace/Defs.lean`: the
 conditions that define W.A. and standard W.A., and the weak approximability of a coherent category.
-Other files use them, and not the bodies of the definitions.
 -/
 
 @[expose] public section

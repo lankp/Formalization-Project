@@ -91,8 +91,7 @@ private theorem exists_isClosedImmersion_isField_of_fieldSpace {k : Type u} [Fie
 
 /-- Let `q : W ⟶ Spec A` be proper with `W` nonempty, for a Noetherian local ring `(A, 𝔞)`.  Then
 there is a closed immersion `e : Spec κ(z) ⟶ W` of the spectrum of a field whose image under `q` is
-the closed point: the image of `W` is closed and nonempty, hence contains the closed point, and
-`Spec κ(z)` is a closed point of the closed fibre. -/
+the closed point. -/
 theorem exists_isClosedImmersion_isField [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
     (hU : IsNoetherianSpace (Affine.space U)) (q : W ⟶ Affine.space U) (hq : IsProperHom q)
     [Nonempty (Pts W)] :

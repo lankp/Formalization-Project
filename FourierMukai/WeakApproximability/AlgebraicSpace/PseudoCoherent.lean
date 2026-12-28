@@ -44,19 +44,7 @@ pseudo-coherent in `D(X)`; if `X` is Noetherian, `𝒯^-_c = D^-_{coh,S}(X)` and
 
 ## Implementation notes
 
-### Proof
-
-As in LP26.  If `E ∈ 𝒯^-_c` and `n > 0`, take `D → E → F → D[1]` with `D` compact and
-`F ∈ 𝒯^{≤ -n}`: `D` is perfect (Stacks 0AED), hence pseudo-coherent (08G8); `F` is
-`(1 - n)`-pseudo-coherent (`H^j(F) = 0` for `j ≥ 1 - n`); so `E` is `(1 - n)`-pseudo-coherent
-(08FV (2)), and pseudo-coherent (08FU (2), with the monotonicity `isPseudoCoherentFrom_of_le`
-proved here).  Conversely, if `E` is pseudo-coherent and `n > 0`, the open immersion with image
-`|X| ∖ T` is quasi-compact (Stacks 073B (1), 03E4; the compactness of `|X| ∖ T` is the
-hypothesis), so Stacks 08HP gives a perfect `P` supported on `T` and `α : P → E` which is an
-isomorphism on `Hⁱ` for `i > 1 - n` and onto on `H^{1-n}`; `P ∈ D_qc` and is compact in `𝒯`
-(0AED), and the cone of `α` in `𝒯` lies in `𝒯^{≤ -n}` by the long exact cohomology sequence
-(AxiomMath's `DerivedCategory.isZero_homology_cone_of_isIso_of_epi`).  For `X`
-Noetherian, Stacks 08IK identifies the pseudo-coherent objects of `D_qc(X)` with `D^-_coh(X)`.
+The proof uses AxiomMath's `isZero_homology_cone_of_isIso_of_epi`.
 
 ### Formal statements
 

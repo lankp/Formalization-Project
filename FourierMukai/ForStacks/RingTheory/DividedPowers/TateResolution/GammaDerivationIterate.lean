@@ -38,9 +38,7 @@ sequences are compared first by degree and then by the largest index at which th
 ## Implementation notes
 
 The printed order on the exponent sequences is `toLex (G.weight I, toColex I)`, with Mathlib's
-colexicographic order on finitely supported functions.  The induction is on the sum of the
-exponents: for `l` the smallest index in `I`, the derivation $\vartheta_l$ maps `lowerTerms I` into
-`lowerTerms (I - e_l)` and $x^{(I)}$ to $x^{(I-e_l)}$ up to such terms.
+colexicographic order on finitely supported functions.
 
 ## References
 

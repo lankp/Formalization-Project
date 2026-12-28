@@ -15,12 +15,10 @@ For a commutative ring `R`, a commutative `R`-algebra `S` (for instance a residu
 **any** `K ∈ D(R)` (no boundedness), the degree-`i` cohomology of the derived base change
 `K ⊗ᴸ_R S`, computed in `D(S)` by AxiomMath's `totalDerivedExtensionScalars`, vanishes iff that of
 the canonical derived tensor product `K ⊗ᴸ_R S[0]` in `D(R)` does
-(`isZero_homology_extendScalars_iff`).  AxiomMath proves this for pseudo-coherent `K` and `S = κ(p)`
-(`nonempty_restrictScalars_homology_fibre_iso_homology_derivedTensor_residueField`);
-the argument is the same with a K-flat representative of `K` (Stacks 06Y4) in place of a
-bounded-above finite free one: both functors are computed on a K-flat complex termwise (Stacks 064K,
-06Y5), and the two termwise complexes agree after restriction of scalars.  This is one ingredient of
-GL26 **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`).
+(`isZero_homology_extendScalars_iff`).  AxiomMath's
+`nonempty_restrictScalars_homology_fibre_iso_homology_derivedTensor_residueField` is the case of
+pseudo-coherent `K` and `S = κ(p)`.  The proof uses Stacks 06Y4, 064K and 06Y5.  This is one
+ingredient of GL26 **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`).
 
 ## References
 

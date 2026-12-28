@@ -18,7 +18,7 @@ import StacksFrontier.RingTheory.Dualizing.MapDerivedCategory
 Let `P` be a Serre class of an abelian category `C`, with full subcategory `B`.  If every
 monomorphism from an object of `B` stays a monomorphism after composition with a morphism to an
 object of `B`, then $D^+(B) \to D^+_B(C)$ is an equivalence.  This is the dual of
-[Stacks, Tag 0FCL], and it is proved by applying that theorem to the opposite categories.
+[Stacks, Tag 0FCL].
 
 ## Main results
 

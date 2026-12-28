@@ -39,14 +39,7 @@ first cohomology `H¹(X, 𝒪_X)` of the module-valued global sections functor
 
 ## Implementation notes
 
-### Proof
-
-`Hom(𝒪_X, 𝒪_X[1]) ≃+ H¹_Ab(X, 𝒪_X)` is `homStructureObjAddEquiv`; `H¹_Ab = H¹ ⋙ forget₂` because the
-forgetful functor from `Γ`-modules is exact (AxiomMath's `ModuleComparison.rightDerivedCompIso`).
-Multiplication by `a` commutes with every map of `D(𝒪_X)` from `𝒪_X` (`comp_eq_comp_shift`), so
-precomposition with it is postcomposition with its shift, which `homStructureObjAddEquiv` carries to
-`H¹(a·)` (`homStructureObjAddEquiv_naturality`); `H¹` is `Γ`-linear (AxiomMath's
-`globalModuleCohomology_linear`), and multiplication by `a` is `a • 𝟙` (`globalSmul_eq_smul_id`).
+The proof uses AxiomMath's `rightDerivedCompIso` and `globalSmul_eq_smul_id`.
 
 ## References
 

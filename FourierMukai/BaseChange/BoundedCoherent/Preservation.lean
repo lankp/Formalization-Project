@@ -83,7 +83,7 @@ theorem dbCoh_tensorObj_pull {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y�
 
 /-- **Proposition 6.8, (1) ⇒ (2)** (`prop:preservation_of_dbcoh`).  Let `S'` be a Noetherian
 algebraic space, `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent.  If `E` is
-`p₁`-perfect, then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.  From theorems of AxiomMath (module docstring).
+`p₁`-perfect, then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.
 -/
 theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS}

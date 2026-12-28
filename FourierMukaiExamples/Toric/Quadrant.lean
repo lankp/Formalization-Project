@@ -10,9 +10,7 @@ import FourierMukai.Toric.Scheme.Refinement
 
 The faces of the first quadrant `σ` of the plane form a fan `Δ`.  The character $u = x - y$ cuts it
 along the diagonal.  The fan $Δ_u$ is a refinement of `Δ` different from `Δ`, and it gives a
-morphism $X_{Δ_u} → X_Δ$ of toric schemes; here $X_Δ$ is the affine plane.  The hypotheses of the
-results of `FourierMukai/Toric/` ([Lan26m, Appendix B]) are thus satisfied in a case where the
-refinement is not the fan itself.
+morphism $X_{Δ_u} → X_Δ$ of toric schemes; here $X_Δ$ is the affine plane.
 
 ## Main results
 

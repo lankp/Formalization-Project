@@ -32,11 +32,6 @@ Let `(R, 𝔪)` be a Noetherian local ring with closed point `x`, and let `f : Y
 morphism of algebraic spaces with `𝒪 ≅ Rf_*𝒪_Y`.  If `𝒪_Y` has an acyclic chain of ideals, then
 `Φ^{x}_f` is an equivalence.
 
-Let `Zⱼ` be the closed subspaces of the chain and `pⱼ : Zⱼ ⟶ Spec (R / Jⱼ)` the morphisms induced by
-`f`.  By induction on `j`, each `Φ_{pⱼ}` is an equivalence: `R / J₁` is a field, and the step is the
-ascent along the closed immersion `Zⱼ₋₁ ⟶ Zⱼ`.  Hence `Φ^{x}_f` is fully faithful, and it is
-essentially surjective because `RΓ(Z₁, 𝒪) ≅ k`.
-
 ## Main results
 
 * `FourierMukai.DirectImageLocalization.isEquivalence_quotientPush_of_isAcyclicChain`

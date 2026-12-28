@@ -21,12 +21,11 @@ import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.CoverSeparated
 /-!
 # Permanence of the condition on the unit
 
-A morphism `f : Y ⟶ X` of algebraic spaces satisfies `𝒪_X ≅ Rf_*𝒪_Y` if the unit
-`𝒪_X ⟶ Rf_*𝒪_Y` is an isomorphism.  The unit of a composite is the composite of the units, so the
-condition can be tested on `f ∘ b` when `b` satisfies it.  The cone of the unit commutes with flat
-base change, so the condition is stable under flat base change, it descends along faithfully flat
-morphisms, and over a scheme it can be tested on the spectra of the local rings.  If a normal
-scheme satisfies it over the spectrum of a local ring, then both are integral and normal.
+A morphism `f : Y ⟶ X` of algebraic spaces satisfies `𝒪_X ≅ Rf_*𝒪_Y` if the unit `𝒪_X ⟶ Rf_*𝒪_Y` is
+an isomorphism.  The condition can be tested on `f ∘ b` when `b` satisfies it.  It is stable under
+flat base change, it descends along faithfully flat morphisms, and over a scheme it can be tested on
+the spectra of the local rings.  If a normal scheme satisfies it over the spectrum of a local ring,
+then both are integral and normal.
 
 ## Main results
 

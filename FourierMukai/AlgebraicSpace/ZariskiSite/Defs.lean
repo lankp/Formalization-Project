@@ -24,9 +24,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.UnitCom
 Let `X` be a scheme and `ε_X` the morphism of ringed topoi from its small étale site to its Zariski
 site, whose direct image restricts a sheaf to the open subschemes of `X`.  This file defines the
 functors `ε_X^*`, `(ε_X)_*`, `Lε_X^*` and `R(ε_X)_*` with their adjunctions, and compares the
-derived pullback and the derived direct image along a morphism of schemes on the two sites.  Their
-properties are in the other files of `FourierMukai/AlgebraicSpace/ZariskiSite/` and in
-`FourierMukai/AlgebraicSpace/BoundedCoherentScheme.lean`.
+derived pullback and the derived direct image along a morphism of schemes on the two sites.
 
 ## Main definitions
 

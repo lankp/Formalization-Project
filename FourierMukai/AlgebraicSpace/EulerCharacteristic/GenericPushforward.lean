@@ -175,6 +175,48 @@ private theorem exists_isCoherent_hom_hom_of_isZero {N : Space.Modules.{u, u} B 
     ObjectProperty.prop_of_isZero _ (hN.of_mono (kernel.ι _)),
     ObjectProperty.prop_of_isZero _ (hU.of_epi (cokernel.π _))⟩
 
+/-- Let `W`, `r`, `f : P ⟶ W` and the fibre `Q` be as in
+`exists_isCoherent_hom_hom_moduleHigherPushforward`.  Every coherent module `F` on `Q` comes from a
+coherent module `G` on `P` such that for all `q`, with one proper closed subset of `|W|`,
+`R^q f_* G` and the power of `𝒪_W` whose exponent is the dimension of `H^q(Q, F)` receive such
+morphisms. -/
+private theorem exists_isCoherent_forall_exists_hom_hom {P Q : AlgebraicSpaces B S hS}
+    (hW : IsNoetherianSpace W) (hWi : IsIntegralSpace B S hS W.1) {η : Pts W}
+    (hη : IsGenericPoint η Set.univ) {r : Representative W} (hr : r.Represents η) [Mono r.hom.hom]
+    {f : P ⟶ W} (hf : IsProperHom f) {a : Q ⟶ P} {b : Q ⟶ fieldSpace hS r.contained r.toBase}
+    (sq : IsPullback a b f r.hom) {F : Space.Modules.{u, u} B S hS Q.1 Q.2}
+    (hF : IsCoherent B S hS Q.1 Q.2 F) :
+    ∃ (G : Space.Modules.{u, u} B S hS P.1 P.2) (T : Set (Pts W)), IsCoherent B S hS P.1 P.2 G ∧
+      IsClosed T ∧ T ≠ Set.univ ∧ ∀ q : ℕ, ∃ (M : Space.Modules.{u, u} B S hS W.1 W.2)
+        (c : M ⟶ moduleHigherPushforward B S hS f G q)
+        (d : M ⟶ ⨁ fun _ : Fin (Module.finrank r.carrier (fieldCohomology b F q)) ↦
+          SheafOfModules.unit _), IsCoherent B S hS W.1 W.2 M ∧
+        supportedModules B S hS W T (kernel c) ∧ supportedModules B S hS W T (cokernel c) ∧
+        supportedModules B S hS W T (kernel d) ∧ supportedModules B S hS W T (cokernel d) := by
+  obtain ⟨G, hG, ⟨e⟩⟩ := exists_isCoherent_nonempty_modulePullback_iso hW hWi hη hr hf sq hF
+  choose T M c d hT hηT hM hc hc' hd hd' using
+    exists_isCoherent_hom_hom_moduleHigherPushforward hW hWi hη hr hf sq hG e
+  obtain ⟨n₁, h₁⟩ := exists_forall_isZero_rightDerived_modulePushforward_of_qcqs B S hS f
+    (isQuasiCompact_of_isProper hf) (isQuasiSeparated_of_isProper hf) hW.1
+  obtain ⟨n₂, h₂⟩ := exists_forall_isZero_fieldCohomology
+    ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf)
+  refine ⟨G, ⋃ q ∈ Finset.range (max n₁ n₂), T q, hG, isClosed_biUnion_finset fun q _ ↦ hT q,
+    fun h ↦ ?_, fun q ↦ ?_⟩
+  · obtain ⟨q, _, hq⟩ := Set.mem_iUnion₂.1 (h ▸ Set.mem_univ η)
+    exact hηT q hq
+  by_cases hq : q < max n₁ n₂
+  · have hTq : T q ⊆ ⋃ q ∈ Finset.range (max n₁ n₂), T q :=
+      Set.subset_biUnion_of_mem (u := T) (Finset.mem_range.2 hq)
+    exact ⟨M q, c q, d q, hM q, (hc q).trans hTq, (hc' q).trans hTq, (hd q).trans hTq,
+      (hd' q).trans hTq⟩
+  -- for large `q` both modules are zero
+  · have hq' := max_le_iff.1 (not_lt.1 hq)
+    have := ModuleCat.subsingleton_of_isZero (h₂ F hF.toIsQuasicoherentOnSite q hq'.2)
+    exact exists_isCoherent_hom_hom_of_isZero
+      (h₁ _ _ (𝟙 _) (𝟙 _) _ (IsPullback.id_horiz _) G hG.toIsQuasicoherentOnSite q hq'.1)
+      (isCoherent_higherDirectImage_of_isProper B S hS _ hf hW.2.2 G hG q)
+      (Module.finrank_zero_of_subsingleton (R := r.carrier) (M := fieldCohomology b F q)) _
+
 /-- **Lemma 3.10** (`lem:triangulated-generic-pushforward`): let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces and `i : W ⟶ X` an integral closed subspace with generic point `η`,
 whose image in `X` is represented by a monomorphism `r : Spec κ ⟶ X`.  Let `F` be a coherent module
@@ -235,44 +277,21 @@ theorem exists_isCoherent_forall_homology_push_iso (hX : IsNoetherianSpace X) {f
       (AlgebraicSpaces.isPullback_hom _ _ _ (IsPullback.of_hasPullback f i).flip) hi
   have hf' : IsProperHom (pullback.snd f i) := BaseChange.isProperHom_snd hf
   have sq := isPullback_lift_pullback_fst_snd_comp f i s.hom (hst ▸ ht)
-  obtain ⟨G, hG, ⟨e⟩⟩ := exists_isCoherent_nonempty_modulePullback_iso hW hWi hη hs hf' sq hF
-  have hGc : coh _ G := (Duality.coh_iff_isCoherent _ G).2 hG
-  choose T M c d hT hηT hM hc hc' hd hd' using
-    exists_isCoherent_hom_hom_moduleHigherPushforward hW hWi hη hs hf' sq hG e
-  obtain ⟨n₁, h₁⟩ := exists_forall_isZero_rightDerived_modulePushforward_of_qcqs B S hS
-    (pullback.snd f i) (isQuasiCompact_of_isProper hf') (isQuasiSeparated_of_isProper hf') hW.1
-  obtain ⟨n₂, h₂⟩ := exists_forall_isZero_fieldCohomology
-    (BaseChange.isProperHom_snd (f₂ := r.hom) hf)
+  obtain ⟨G, T, hG, hT, hTu, h⟩ :=
+    exists_isCoherent_forall_exists_hom_hom hW hWi hη hs hf' sq hF
   have hiso (q : ℤ) := nonempty_homology_push_iso (pullback.condition (f := f) (g := i)) hi' hi hf'
-    hGc q
-  refine ⟨(modulePushforward B S hS (pullback.fst f i)).obj G,
-    ⋃ q ∈ Finset.range (max n₁ n₂), T q, ?_, ?_, isClosed_biUnion_finset fun q _ ↦ hT q, ?_,
-    fun q ↦ ?_, fun q hq ↦ ?_⟩
+    ((Duality.coh_iff_isCoherent _ G).2 hG) q
+  refine ⟨(modulePushforward B S hS (pullback.fst f i)).obj G, T, ?_, ?_, hT, hTu, fun q ↦ ?_,
+    fun q hq ↦ ?_⟩
   · exact isCoherent_modulePushforward_of_isClosedImmersion B S hS hY.2.2 _ hi' _ hG
   · refine supportOfSheaf_modulePushforward_subset_of_isClosed B S hS _ G _
       ((isClosedEmbedding_ptsMap_of_isClosedImmersion i hi).isClosed_range.preimage
         (continuous_pointsMap B S hS _)) fun z _ ↦ ⟨ptsMap (pullback.snd f i) z, ?_⟩
     rw [← ptsMap_comp_apply, ← pullback.condition, ptsMap_comp_apply]
-  · intro h
-    obtain ⟨q, _, hq⟩ := Set.mem_iUnion₂.1 (h ▸ Set.mem_univ η)
-    exact hηT q hq
-  · have hN := isCoherent_higherDirectImage_of_isProper B S hS _ hf' hW.2.2 G hG q
-    have hNi := (hiso q).map (· ≪≫ (modulePushforward B S hS i).mapIso
-      (homologyPushSingleIso (pullback.snd f i) G q))
-    by_cases hq : q < max n₁ n₂
-    · have hTq : T q ⊆ ⋃ q ∈ Finset.range (max n₁ n₂), T q :=
-        Set.subset_biUnion_of_mem (u := T) (Finset.mem_range.2 hq)
-      exact ⟨_, M q, c q, d q, hN, hM q, hNi, (hc q).trans hTq, (hc' q).trans hTq,
-        (hd q).trans hTq, (hd' q).trans hTq⟩
-    -- for large `q` both modules are zero
-    · have hq' := max_le_iff.1 (not_lt.1 hq)
-      have := ModuleCat.subsingleton_of_isZero (h₂ F hF.toIsQuasicoherentOnSite q hq'.2)
-      obtain ⟨M', c', d', h⟩ := exists_isCoherent_hom_hom_of_isZero
-        (h₁ _ _ (𝟙 _) (𝟙 _) _ (IsPullback.id_horiz _) G hG.toIsQuasicoherentOnSite q hq'.1) hN
-        (Module.finrank_zero_of_subsingleton (R := r.carrier)
-          (M := fieldCohomology (pullback.snd f r.hom) F q))
-        (⋃ q ∈ Finset.range (max n₁ n₂), T q)
-      exact ⟨_, M', c', d', hN, h.1, hNi, h.2⟩
+  · obtain ⟨M, c, d, hM, h⟩ := h q
+    exact ⟨_, M, c, d, isCoherent_higherDirectImage_of_isProper B S hS _ hf' hW.2.2 G hG q, hM,
+      (hiso q).map (· ≪≫ (modulePushforward B S hS i).mapIso
+        (homologyPushSingleIso (pullback.snd f i) G q)), h⟩
   · have := Perfectness.isGE_push f
       ((singleAt Y 0).obj ((modulePushforward B S hS (pullback.fst f i)).obj G)) 0 inferInstance
     exact DerivedCategory.isZero_of_isGE

@@ -36,22 +36,7 @@ For `Z = |X|`: `E ∈ D^-_qc(X)` iff there is `i ≥ 0` with `Hom(G[-t], E) = 0`
 
 ## Implementation notes
 
-### Proofs
-
-By [GL26, Lemma A.9] the standard `t`-structure of `D_{qc,Z}(X)` is equivalent to the one generated
-by `G`: the aisle `𝒰` of the latter satisfies `D^{≤ -N} ⊆ 𝒰 ⊆ D^{≤ N}` for some `N`.
-
-*(1) ⇒ (2)*, `D^+`: `G ∈ 𝒰 ⊆ D^{≤ N}`, and `Hom(D^{≤ a - 1}, D^{≥ a}) = 0`.  `D^-`:
-`Hom(G[-t], E) ≅ Hom(G, E[t])` and `E[t] ∈ D^{≤ b - t}`; a compact `G` admits no nonzero map to
-`D_qc ∩ D^{≤ -N}` for some `N` (Stacks 09MB).
-
-*(2) ⇒ (1)*, `D^+`: `E[-i]` lies in the coaisle `{Y | Hom(G[n], Y) = 0, n ≥ 0}` of `𝒰`, so it is
-right orthogonal to `D^{≤ -N}`, that is, it lies in `D^{≥ 1 - N}`.
-
-*(2) ⇒ (1)*, `D^-`: the objects `H` with `Hom(H[-t], E) = 0` for `t ≫ 0` form a triangulated
-subcategory (`highHomVanishing`), so it contains the thick envelope of `G`, which is every compact
-object (Stacks 0GFD with 0AED); then Stacks 0GFH ((7) ⇒ (1),
-`AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact`) gives `E ∈ D^-`.
+The proof uses AxiomMath's `exists_isLE_of_highHomVanishingOnCompact`.
 
 ### Formal statements
 
@@ -178,11 +163,10 @@ theorem homShift_eq_zero_of_isGE (G E : DqcZ X T) (a b : ℤ)
       (by have := le_max_right 0 (b - a + 1); lia)
   exact (WeakApproximability.standardTStructure X T).zero f (a - 1) a (by lia)
 
-/-- **Lemma 6.1** (`lem:boundedness_via_coaisle`; cf. Stacks 0GFH, 0GFI): let `X` be a
-quasi-compact quasi-separated algebraic space, `Z ⊆ |X|` closed with quasi-compact complement and
-`G` a compact generator of `D_{qc,Z}(X)`.  For `E ∈ D_{qc,Z}(X)`: `E ∈ D^+_{qc,Z}(X)` iff there is
-`i ≥ 0` with `Hom(G[t], E) = 0` for every `t ≥ i`.  It holds for
-every such `Z`; the proof is through Lemma A.9.
+/-- **Lemma 6.1** (`lem:boundedness_via_coaisle`; cf. Stacks 0GFH, 0GFI): let `X` be a quasi-compact
+quasi-separated algebraic space, `Z ⊆ |X|` closed with quasi-compact complement and `G` a compact
+generator of `D_{qc,Z}(X)`.  For `E ∈ D_{qc,Z}(X)`: `E ∈ D^+_{qc,Z}(X)` iff there is `i ≥ 0` with
+`Hom(G[t], E) = 0` for every `t ≥ i`.
 
 Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space. Consider a closed
 subset $Z\subseteq |X|$ with quasi-compact complement. Fix a compact generator $G$ for
@@ -265,7 +249,7 @@ theorem homShiftNeg_eq_zero_of_isLE
 /-- **Lemma 6.1, the `D^-` clause** (`lem:boundedness_via_coaisle`, last sentence; cf. Stacks
 0GFH): for `X` quasi-compact quasi-separated, `G` a compact generator of `D_qc(X)` (as
 `D_{qc,|X|}(X)`) and `E ∈ D_qc(X)`: `E ∈ D^-_qc(X)` iff there is `i ≥ 0` with `Hom(G[-t], E) = 0`
-for every `t ≥ i`.  Proof: module docstring (Stacks 09MB, and 0GFH for the converse).
+for every `t ≥ i`. The proof uses Stacks 09MB, 0GFH.
 
 Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space. Consider a closed
 subset $Z\subseteq |X|$ with quasi-compact complement. Fix a compact generator $G$ for

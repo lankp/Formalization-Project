@@ -178,6 +178,37 @@ private theorem isPullback_lift_toricProduct {U Z : BigFppfOver B S hS} (g : sch
   exact (IsPullback.of_right (h₁₂ := prod.fst) (h₂₂ := x) (by rw [prod.lift_fst]; exact h)
     (prod.lift_snd _ _) hx).flip
 
+/-- In the situation of `isPullback_liftObject_of_isPullback`, let `g : U ⟶ X` be a morphism from
+the scheme `U`.  Then `W` is a fibre product over
+$X_{Δ'} ×_{\mathrm{Spec}\,R} X → X_Δ ×_{\mathrm{Spec}\,R} X$. -/
+private theorem isPullback_lift_toricProductMap (h : IsRefinement Δ' Δ)
+    {U P Z W : BigFppfOver B S hS} (g : schemeSpace U ⟶ X) (c : P ⟶ U)
+    {a : (BigFppfOver.toScheme B S hS).obj P ⟶ toricScheme R Δ}
+    (ha : a ≫ toricScheme.toSpec R Δ = (BigFppfOver.toScheme B S hS).map c ≫ U.hom.hom ≫ b)
+    (j : Z ⟶ P) (π : W ⟶ Z) {k : (BigFppfOver.toScheme B S hS).obj W ⟶ toricScheme R Δ'}
+    (hk : k ≫ toricScheme.toSpec R Δ' =
+      (BigFppfOver.toScheme B S hS).map (π ≫ j ≫ c) ≫ U.hom.hom ≫ b)
+    (sq : IsPullback k ((BigFppfOver.toScheme B S hS).map π) (toricScheme.map R h)
+      ((BigFppfOver.toScheme B S hS).map j ≫ a))
+    {φ : schemeSpace Z ⟶ toricProduct b Δ X} (hφ : φ = schemeSpaceMap j ≫
+      prod.lift (schemeSpaceMap (liftObject b c a ha)) (schemeSpaceMap c ≫ g)) :
+    IsPullback (prod.lift (schemeSpaceMap (liftObject b (π ≫ j ≫ c) k hk))
+      (schemeSpaceMap π ≫ φ ≫ prod.snd) : schemeSpace W ⟶ toricProduct b Δ' X) (schemeSpaceMap π)
+        (toricProductMap b h X) φ := by
+  have sqS := Examples.Elliptic.isPullback_schemeSpaceMap
+    (isPullback_liftObject_of_isPullback b h c ha j π hk sq)
+  have e : schemeSpaceMap (j ≫ liftObject b c a ha) = φ ≫ prod.fst := by
+    rw [hφ, Category.assoc, prod.lift_fst]
+    exact ObjectProperty.hom_ext _ (yoneda.map_comp _ _)
+  rw [e] at sqS
+  refine IsPullback.of_right (h₁₂ := prod.fst) (h₂₂ := prod.fst) (by rwa [prod.lift_fst]) ?_
+    (isPullback_toricProductMap b X _)
+  refine Limits.prod.hom_ext ?_ ?_
+  · rw [Category.assoc, toricProductMap_fst, prod.lift_fst_assoc, sqS.w]
+    exact (Category.assoc _ _ _).symm
+  · rw [Category.assoc, toricProductMap_snd, prod.lift_snd]
+    exact (Category.assoc _ _ _).symm
+
 /-- **Lemma B.6** (`lem:cd2-toric-step`), the charts: every point of $X_Δ ×_{\mathrm{Spec}\,R} X$ is
 in the image of an étale morphism from an affine scheme `Z` over which the morphism
 $X_{Δ_u} ×_{\mathrm{Spec}\,R} X → X_Δ ×_{\mathrm{Spec}\,R} X$ is a morphism of schemes `W ⟶ Z` such
@@ -190,8 +221,7 @@ private theorem exists_chart (u : M) (hX : IsQuasiCompactSpace B S hS X.1)
         IsPullback ψ π (toricProductMap b (isRefinement_cutFan Δ u) X) φ ∧
         IsStructureUnitIso π := by
   obtain ⟨U, g, hU, hg, hgs⟩ := exists_isAffine_isEtale_isSurjective hX
-  let U' : Scheme.{u} := (BigFppfOver.toScheme B S hS).obj U
-  let t : U' ⟶ Spec (.of R) := U.hom.hom ≫ b
+  let t : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of R) := U.hom.hom ≫ b
   have hP : B.Contains (pullback (toricScheme.toSpec R Δ) t) :=
     Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (pullback.snd _ t) U.left.property
   let P : BigFppfOver B S hS := Over.mk (⟨pullback.snd _ t⟩ ≫ U.hom : B.obj hP ⟶ B.obj hS)
@@ -219,28 +249,15 @@ private theorem exists_chart (u : M) (hX : IsQuasiCompactSpace B S hS X.1)
     rw [← toricScheme.map_toSpec R (isRefinement_cutFan Δ u), reassoc_of% sqW.w,
       pullback.condition]
     rfl
-  have sqO := isPullback_liftObject_of_isPullback b (isRefinement_cutFan Δ u) c sq.w j' π' hw sqW
-  have sqS := Examples.Elliptic.isPullback_schemeSpaceMap sqO
-  have e : schemeSpaceMap (j' ≫ liftObject b c _ sq.w) = φ ≫ prod.fst := by
-    rw [Category.assoc, prod.lift_fst]
-    exact ObjectProperty.hom_ext _ (yoneda.map_comp _ _)
-  rw [e] at sqS
   refine ⟨schemeSpace Z, schemeSpace W, φ, prod.lift (schemeSpaceMap (liftObject b _ k hw))
-    (schemeSpaceMap π' ≫ φ ≫ prod.snd), schemeSpaceMap π', ?_, ?_, ?_, ?_⟩
+    (schemeSpaceMap π' ≫ φ ≫ prod.snd), schemeSpaceMap π', ?_, ?_,
+    isPullback_lift_toricProductMap b (isRefinement_cutFan Δ u) g c sq.w j' π' hw sqW rfl, ?_⟩
   · refine isEtale_comp B S hS (isEtale_of_isOpenImmersion B S hS
       (isOpenImmersion_yoneda_map B S hS j' hj)) (isEtale_of_isPullback B S hS _ _ _ _ sqP hg)
   · refine ⟨(schemePointsHomeomorph B S hS Z).symm z, ?_⟩
     refine (BaseChange.ptsMap_comp_apply _ _ _).trans (congrArg _ ?_)
     exact ((schemePointsHomeomorph_symm_naturality B S hS j' z).trans
       ((congrArg _ hz).trans (Homeomorph.symm_apply_apply _ _)))
-  · refine IsPullback.of_right (h₁₂ := prod.fst) (h₂₂ := prod.fst) ?_ ?_
-      (isPullback_toricProductMap b X _)
-    · rwa [prod.lift_fst]
-    · refine Limits.prod.hom_ext ?_ ?_
-      · rw [Category.assoc, toricProductMap_fst, prod.lift_fst_assoc, sqS.w]
-        exact (Category.assoc _ _ _).symm
-      · rw [Category.assoc, toricProductMap_snd, prod.lift_snd]
-        exact (Category.assoc _ _ _).symm
   · exact Examples.isIso_structureUnit_schemeSpaceMap π' hZ (isQuasiCompact_of_isProper hp)
       (isQuasiSeparated_of_isProper hp) h0 h
 

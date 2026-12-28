@@ -34,32 +34,10 @@ For a quasi-compact quasi-separated algebraic space `X` and a compact generator 
 
 ## Implementation notes
 
-### Proof
+`Φ` need not preserve coproducts.
 
-The first statement is LP26 Lemma 5.9 (`lem:characterize_T-_c`,
-`WeakApproximability.standardMinusC_iff_isPseudoCoherent`: the pseudo-coherent objects of `D_qc(X)`
-are Neeman's `𝒯^-_c` for the standard `t`-structure) with "`F ∈ D^{≤ -n}`" replaced by a condition
-on `Hom` groups (`approximable_iff_minusC`).  The replacement uses two bounds for the standard
-`t`-structure:
-
-* `G ∈ D^{≤ b}` for some `b`: `G` is perfect (Stacks 0AED) and a perfect object of `D(𝒪_X)`, `X`
-  quasi-compact, is bounded above (`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`);
-* there is `A` such that every `Y ∈ D_qc(X)` with `Hom(G[i], Y) = 0` for all `i ≥ 0` lies in
-  `D^{≥ A}`: GL26 Lemma A.9 (`lem:preferred_eq_class`), in the uniform form
-  `PreferredEquivalence.detectsBelowUniformly_standardTStructure`.
-
-`WeakApproximability.standardMinusC_iff_isPseudoCoherent` rests on Stacks 08HP (approximation by
-perfect complexes).  The statement is then transported along `D_{qc,|X|}(X) ≃ D_qc(X)` and along `Φ`
-(`approximable_map_iff`).
-
-`Φ` need not preserve coproducts for this implication.
-
-The proof uses `WeakApproximability.standardMinusC_iff_isPseudoCoherent`,
-`PreferredEquivalence.detectsBelowUniformly_standardTStructure`,
-`RelativelyQuasiPerfect.exists_isCompactGeneratorQc`, and AxiomMath's
-`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`,
-`AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology` (Stacks 08IK) and
-`Stacks.SheafOfModules.isCoherentOnSite_of_iso`.
+The proof uses AxiomMath's `exists_isLE_of_isPerfect`, `isPseudoCoherent_iff_isCoherent_homology`
+(Stacks 08IK) and `isCoherentOnSite_of_iso`.
 
 ## References
 

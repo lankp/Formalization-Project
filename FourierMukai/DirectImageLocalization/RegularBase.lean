@@ -35,10 +35,8 @@ import StacksFrontier.RingTheory.RegularRing.GlobalDimension
 
 Let `a : V ⟶ W` be a morphism of algebraic spaces with `W` regular of dimension at most `e`.  Then
 `a` has Tor dimension at most `e`: for a quasi-coherent module `F` on `W`, the complex `La^*F` has
-no cohomology in degrees below `-e`.  Étale locally, this is the vanishing of `Tor_q^A(M, B)` for
-`q > e` over a regular ring `A` of dimension at most `e`.  Consequently, if `a` is proper with
-`𝒪_W ≅ Ra_*𝒪_V` and `W` is Noetherian, then the functor `Φ^T_a` is an equivalence for every closed
-subset `T` of `|W|`.
+no cohomology in degrees below `-e`.  Consequently, if `a` is proper with `𝒪_W ≅ Ra_*𝒪_V` and `W` is
+Noetherian, then the functor `Φ^T_a` is an equivalence for every closed subset `T` of `|W|`.
 
 ## Main results
 

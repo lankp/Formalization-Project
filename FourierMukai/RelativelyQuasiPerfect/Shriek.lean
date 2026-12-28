@@ -15,14 +15,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
 # GL26 Lemma 5.14: `f^!` preserves `D^+_qc`
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
-(`sec:quasi-perfect`):
-
-* **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`): for `f : Y ⟶ X` a separated morphism of
-  finite presentation between Noetherian algebraic spaces, `f^!(D^+_qc(X)) ⊆ D^+_qc(Y)`
-  (`exists_isGE_upperShriek_obj`).  Proved, as stated, for `f^! = Lj^* ∘ p^×` defined by **every**
-  Nagata compactification `f = p ∘ j`, and with a bound uniform in the object
-  (`exists_isGE_upperShriek_obj_uniform`: there is `N` with `f^!(D^{≥ c}) ⊆ D^{≥ c - N}` for every
-  `c`).
+(`sec:quasi-perfect`), Lemma 5.14 (`lem:upper_shriek_preserves_Dplusqc`).
 
 ## Main results
 
@@ -38,13 +31,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proof
-
-`p^×(D^{≥ c}_qc) ⊆ D^{≥ c - N}` for one `N` (Stacks 0E56; `RelativelyQuasiPerfect.upperTimes_isGE`,
-from 08FA (2) and the truncations of 06UQ), and `Lj^*` is exact for the open immersion `j`: `j` is
-étale, hence flat (AxiomMath's `isEtale_of_isOpenImmersion`, `isFlat_of_isEtale`), so
-`Hⁱ(Lj^*M) ≅ j^*Hⁱ(M)` (`AlgebraicSpace.homologyPullIsoOfIsFlat`, from
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`).
+The proof uses AxiomMath's `isEtale_of_isOpenImmersion` (Stacks 0CIP) and `isFlat_of_isEtale`
+(Stacks 0467).
 
 ### Formal statements
 

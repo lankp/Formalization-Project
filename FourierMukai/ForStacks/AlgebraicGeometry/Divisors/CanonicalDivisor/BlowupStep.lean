@@ -143,7 +143,7 @@ $\mathfrak{m}_S$ a part of a regular system of parameters.  If `s` has divisor $
 a section $s_1$ over `S` with divisor $0$, and $K_Y$ has at `y` the coefficient of $K_{Y_1}$ at
 $y_1$ plus $n v(x_{\sigma(0)})$.
 
-This is one step of the tower of blowups in [Kol13, 2.10 and Lemma 2.22]. -/
+See [Kol13, 2.10 and Lemma 2.22]. -/
 theorem exists_canonicalDivisor_eq_add_blowup [IsNormal (Spec (CommRingCat.of R))]
     (hR : IsExcellent R) {n : ℕ} (hn : 0 < n)
     (hd : ringKrullDim R = n + 1) {x : Fin (n + 1) → R}

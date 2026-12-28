@@ -40,43 +40,22 @@ the Stacks Project (07A7) as AxiomMath defines it.
 
 ## Implementation notes
 
+As in `FourierMukai/BaseChange/ThetaSquare.lean`, the identifications are equalities of natural
+transformations, and the componentwise statements their images under `fun t ↦ (t.app E).hom`.  In
+`dqcPullPushData_theta_app_hom` the object of `D(𝒪_X)` under `E` is written with the property
+`(dqcRestriction …).prop X.obj`, which is `Dqc X.obj` by `rfl`: with the latter the kernel does not
+check the statement in reasonable time.
+
+The proofs use Stacks 08F4 and 08FA (1) (in `dqcPullPushData`) and AxiomMath's
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (Stacks 0D6D).
+
 ### Use
 
-`θ_□` is the 2-cell from which `β_□` (`BaseChange.upperTimesBeta`, GL26 Lemma-Definition
-7.15) is built, as the mate of `θ_□⁻¹`; AxiomMath's base change map of Stacks 0E5D
-(`quasicoherentDerivedRightAdjointBaseChangeMap`, the map of GL26 Lemma 9.1,
-`lem:base_change_relative_formula`) is built in the same way from `quasicoherentDerivedBaseChange`.
-With the present file the two 2-cells are identified by `dqcPullPushData_theta_eq_dqcBaseChange`
-and
-
-```
-example: dqcBaseChange w =
-    quasicoherentDerivedBaseChange p.hom q.hom p'.hom q'.hom w hpqc hpqs hp'qc hp'qs := rfl
-```
-
-(both sides are the structure with components `ObjectProperty.homMk
-(smallEtaleDerivedModuleBaseChangeMap B S hS p.hom q.hom p'.hom q'.hom w K.obj)`; `pullQc` and
-`pushQc` are the bodies of AxiomMath's `quasicoherentDerivedModulePullback` and
-`quasicoherentDerivedPushforward`).
-
-### Why the statements are spelled this way
-
-See `FourierMukai/BaseChange/ThetaSquare.lean`: the kernel compares applications of structure
-projections with arguments that are not syntactically equal by reducing the structures, which
-does not terminate in practice for AxiomMath's derived categories.  Hence:
-
-* the identifications are equalities of natural transformations whose two sides have syntactically
-  the same type (the functors of `dqcPullPushData`), proved by instantiating lemmas about an
-  abstract `PullPseudofunctor` (`FourierMukai/CategoricalPreliminaries/Mates/RestrictTheta.lean`);
-* the componentwise statements are their images under `fun t ↦ (t.app E).hom`, and their
-  right-hand sides are closed AxiomMath terms applied to `E.obj`;
-* in `dqcPullPushData_theta_app_hom` the object of `D(𝒪_X)` under `E` is written with the property
-  `(dqcRestriction …).prop X.obj` (which is `Dqc X.obj` by `rfl`) and not with `Dqc X.obj`: with
-  the latter the statement is not checked by the kernel in reasonable time.
-
-The proofs use Stacks 08F4 and 08FA (1) (in `dqcPullPushData`) and, for the identification with
-AxiomMath's map, the agreement of AxiomMath's two spellings of Stacks 0D6D
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`).
+`θ_□` is the 2-cell from which `β_□` (`BaseChange.upperTimesBeta`, GL26 Lemma-Definition 7.15) is
+built, as the mate of `θ_□⁻¹`.  `dqcPullPushData_theta_eq_dqcBaseChange` identifies it with
+AxiomMath's `quasicoherentDerivedBaseChange`, from which the base change map of Stacks 0E5D
+(`quasicoherentDerivedRightAdjointBaseChangeMap`, GL26 Lemma 9.1,
+`lem:base_change_relative_formula`) is built in the same way.
 
 ### Non-vacuity
 
@@ -124,8 +103,7 @@ theorem dqcPullPushData_theta_eq_thetaLift (sq : CommSq p' q' q p) :
 /-- **`θ_□` on `D_qc` is, componentwise, `θ_□` on `D(𝒪)`** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`): `PullPseudofunctor.Restriction.theta_app_hom` for `dqcPullPushData`
 and `E : (Dqc X.obj).FullSubcategory`.  On the right, the object of `D(𝒪_X)` under `E` is written
-with the property `(dqcRestriction).prop X.obj`, which is `Dqc X.obj` by `rfl`
-(module docstring). -/
+with the property `(dqcRestriction).prop X.obj`, which is `Dqc X.obj` by `rfl`. -/
 theorem dqcPullPushData_theta_app_hom (sq : CommSq p' q' q p) (E : (Dqc X.obj).FullSubcategory) :
     ((dqcPullPushData.theta sq).app E).hom =
       ((pullPseudofunctor B S hS).toPullPushData.theta (Restriction.commSq_hom sq)).app

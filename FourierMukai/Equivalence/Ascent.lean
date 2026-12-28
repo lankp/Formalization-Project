@@ -23,32 +23,20 @@ A' --Φ'--> B'
 with adjunctions `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and a 2-cell `α : t₂ ∘ Φ ⟶ Φ' ∘ t₁` whose mate is
 `β : Φ ∘ u₁ ⟶ u₂ ∘ Φ'` (GL26: `α^K` of Lemma 6.11 and `β^K` of Lemma 10.1, mates by Lemma 10.2).
 
-## What is proved
+## Main results
 
 * `app_comp_map_eq`: the Hom-set form of the mate relation (Lemma 7.4, `lem:morph_adj`): for
   `g : t₁ B₀ ⟶ X`, `α_{B₀} ≫ Φ'(g)` is the adjunct of `Φ(g^♭) ≫ β_X`.
 * `bijective_map_of_mates`: if `α_{B₀}` and `β_X` are invertible and `Φ` is bijective on
   `Hom(B₀, u₁ X)`, then `Φ'` is bijective on `Hom(t₁ B₀, X)`.
-* `isIso_mateEquiv_symm_of_isIso`: **the categorical content of Proposition 10.5**
+* `isIso_mateEquiv_symm_of_isIso`: the categorical content of Proposition 10.5
   (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`): for adjunctions `Φ ⊣ R`,
-  `Φ' ⊣ R'` and a 2-cell `α : t₁ ∘ R ⟶ R' ∘ t₂` whose mate `β` under `t_i ⊣ u_i` is invertible,
-  the left mate `λ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible: precomposition with
-  `λ_E` is a composite of adjunction bijections and composition with `β` (`mateEquiv_symm_app_comp`,
-  by Lemma 7.4 on Hom sets), so `λ_E` is invertible by the Yoneda lemma.
-* `fullyFaithful_of_mates`, `isEquivalence_of_mates`: **the ascent step of Proposition 10.12**
-  (`prop:ascending`): in pretriangulated categories, with `u₁` (resp. `u₁` and `u₂`) reflecting
-  zero objects and `t_i` commuting with the shift, if `α` and `β` are invertible and `Φ` is fully
+  `Φ' ⊣ R'` and a 2-cell `α : t₁ ∘ R ⟶ R' ∘ t₂` whose mate `β` under `t_i ⊣ u_i` is invertible, the
+  left mate `λ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible.
+* `fullyFaithful_of_mates`, `isEquivalence_of_mates`: the ascent step of Proposition 10.12
+  (`prop:ascending`): in pretriangulated categories, with `u₁` (resp. `u₁` and `u₂`) reflecting zero
+  objects and `t_i` commuting with the shift, if `α` and `β` are invertible and `Φ` is fully
   faithful (resp. an equivalence), then so is `Φ'`.
-
-## Proof of the ascent
-
-Proof of Proposition 10.12.  The unit `η'` of any right adjoint `R'` of `Φ'` is tested on
-the essential image of `t₁`, which detects zero because `u₁` reflects zero objects (the "first
-fact"; GL26 Lemma 3.2 for `t₁` quasi-affine): for `A = t₁ B₀`, postcomposition with `η'_X` on
-`Hom(A, X)` is `Φ'` on `Hom(t₁ B₀, X)` followed by the adjunction, and `Φ'` is bijective there by
-`bijective_map_of_mates` (the "second fact", Lemma 7.4 (4)) because `Φ` is fully faithful.  For
-equivalences the counit `ε'_Y` is tested on the essential image of `t₂`, which lies in the
-essential image of `Φ'` when `Φ` is essentially surjective (`α` is invertible).
 
 ## References
 
@@ -224,10 +212,8 @@ omit [Preadditive B'] [HasZeroObject B'] [HasShift B' ℤ] [∀ n : ℤ, (shiftF
   [Pretriangulated B'] [HasShift B ℤ] [t₂.CommShift ℤ] in
 include pp₁ pp₂ in
 /-- **Ascent of full faithfulness** (the ascent step of GL26 Proposition 10.12, `prop:ascending`,
-for "fully faithful"; module docstring).  If `α` and its mate `β` are invertible, `u₁` reflects
-zero objects and `Φ` is fully faithful, then `Φ'` is fully faithful, for any right adjoint `R'` of
-`Φ'`: its unit is invertible, by the criterion
-`ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero` on the essential image of `t₁`. -/
+for "fully faithful").  If `α` and its mate `β` are invertible, `u₁` reflects zero objects and `Φ`
+is fully faithful, then `Φ'` is fully faithful, for any right adjoint `R'` of `Φ'`. -/
 theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
     (hα : ∀ B₀, IsIso (α.app B₀)) (hβ : ∀ X, IsIso ((mateEquiv pp₁ pp₂ α).app X))
     (hcons : ∀ Y : A', IsZero (u₁.obj Y) → IsZero Y) {R' : B' ⥤ A'} (adj' : Φ' ⊣ R')
@@ -251,12 +237,9 @@ theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
   exact ⟨adj'.fullyFaithfulLOfIsIsoUnit.full, adj'.fullyFaithfulLOfIsIsoUnit.faithful⟩
 
 include pp₁ pp₂ in
-/-- **Ascent of equivalences** (the ascent step of GL26 Proposition 10.12, `prop:ascending`, for
-"an equivalence"; module docstring).  If `α` and its mate `β` are invertible, `u₁` and `u₂`
-reflect zero objects and `Φ` is an equivalence, then `Φ'` is an equivalence: it is fully faithful
-(`fullyFaithful_of_mates`), and the counit of `Φ' ⊣ R'` is invertible by the criterion
-`ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero` on the essential image of `t₂`, which
-lies in the essential image of `Φ'` (`t₂ Φ ≅ Φ' t₁` through `α`). -/
+/-- **Ascent of equivalences** (the ascent step of GL26 Proposition 10.12, `prop:ascending`, for "an
+equivalence").  If `α` and its mate `β` are invertible, `u₁` and `u₂` reflect zero objects and `Φ`
+is an equivalence, then `Φ'` is an equivalence. -/
 theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [t₂.Additive]
     (hα : ∀ B₀, IsIso (α.app B₀)) (hβ : ∀ X, IsIso ((mateEquiv pp₁ pp₂ α).app X))
     (hcons₁ : ∀ Y : A', IsZero (u₁.obj Y) → IsZero Y)

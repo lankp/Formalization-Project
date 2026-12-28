@@ -15,8 +15,7 @@ For a morphism `f : X ⟶ Y` of quasi-compact and quasi-separated schemes, the d
 $\mathbf{R}f_* \colon D_{qc}(X) \to D_{qc}(Y)$ has a right adjoint, which is $f^!$ for a proper
 morphism `f` of Noetherian schemes, and the counit is the trace map (AxiomMath's
 `Stacks.Duality.twistedInverseImage` and `Stacks.Duality.qcqsTrace`, [Stacks, Tags 0A9E and 0AWG]).
-AxiomMath's functors take a proof that cohomology stays quasi-coherent; this file names them with
-that proof filled in.
+AxiomMath's functors take a proof that cohomology stays quasi-coherent; here it is filled in.
 
 ## Main definitions
 

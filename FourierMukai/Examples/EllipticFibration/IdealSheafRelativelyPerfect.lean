@@ -45,19 +45,6 @@ perfect for `p` and for `q`.  This is `isRelativelyPerfect_fst_snd_diagCone`.
 
 ## Implementation notes
 
-### Proof
-
-Let `r` be either projection; `r` is flat (base change of `f`) and `Δ_f ≫ r = 𝟙_Y`.
-* `C_f ∈ D_qc`: `𝒪 ∈ D_qc`, `R(Δ_f)_*𝒪_Y ∈ D_qc` (Stacks 08FA; `Δ_f` is quasi-compact and
-  quasi-separated, `f` being separated) and `D_qc` is triangulated (Stacks 06UQ).
-* For `A ∈ D^b_qc(Y)`, `Lr^*A ∈ D^b_qc` (`r` flat).  Tensoring the triangle
-  `𝒪 ⟶ R(Δ_f)_*𝒪_Y ⟶ C_f ⟶` with `Lr^*A` gives a distinguished triangle (`⊗^L` is exact in each
-  variable) with first term `𝒪 ⊗^L Lr^*A ≅ Lr^*A ∈ D^b_qc` and second term
-  `R(Δ_f)_*𝒪_Y ⊗^L Lr^*A ≅ R(Δ_f)_*(𝒪_Y ⊗^L LΔ_f^*Lr^*A) ≅ R(Δ_f)_*A` (projection formula,
-  Stacks 08IN; `Δ_f ≫ r = 𝟙`), which lies in `D^b_qc` because `Δ_f` is affine (a closed
-  immersion, Stacks 07U2), so `R(Δ_f)_*` is `t`-exact on `D_qc` (Stacks 08F7, 073H).  The third
-  term `C_f ⊗^L Lr^*A` is then in `D^b_qc` (two out of three), which is Definition 4.1.
-
 ### Formal statements
 
 * The proof checks Definition 4.1 (`def:relative_perf_stacks`) directly.
@@ -125,8 +112,8 @@ theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := b
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
       (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y))
 
-/-- **`C_f` is relatively perfect over `r`** for a flat `r : Y ×_X Y ⟶ Y` with `Δ_f ≫ r = 𝟙`
-(either projection), `f` separated (e.g. proper).  The proof of Lemma 11.1 (module docstring). -/
+/-- **`C_f` is relatively perfect over `r`** for a flat `r : Y ×_X Y ⟶ Y` with `Δ_f ≫ r = 𝟙` (either
+projection), `f` separated (e.g. proper): a step of Lemma 11.1. -/
 theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ Y)
     (hr : IsFlatHom r) (hΔr : pullback.diagonal f ≫ r = 𝟙 Y) :
     RelativelyPerfect.IsRelativelyPerfect r (diagCone f) := by

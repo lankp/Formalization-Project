@@ -38,13 +38,6 @@ compact object of `D_{qc,S}(X)`, `Hom(G', G'[n]) = 0` for `n ≫ 0`.
 
 ## Implementation notes
 
-### Proof
-
-LP26's: `G'` is compact in `D_qc(X)` (GL26 Remark A.5,
-`isCompactObject_obj_of_isCompactObject_dqcZ`), so Lemma 5.5 (`lem:compact_ext_vanishing`,
-`exists_hom_obj_shift_eq_zero_of_isCompactObject`) applies; Stacks 09M8 enters through the proof of
-Lemma 5.5.
-
 ### Formal statements
 
 The closed subset is written `T` in Lean, `S` being the base scheme.  As in
@@ -212,9 +205,8 @@ theorem preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj
 /-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a
 quasi-compact quasi-separated algebraic space, `T ⊆ |X|` closed with quasi-compact complement
 (LP26's `S`) and `G'` a compact object of `D_{qc,T}(X)`, there is an integer `N` such that every
-morphism `G' ⟶ G'[n]` with `n > N` is zero.  Proof: `G'` is compact in `D_qc(X)` (GL26
-Remark A.5, `isCompactObject_obj_of_isCompactObject_dqcZ`), and Lemma 5.5
-(`exists_hom_obj_shift_eq_zero_of_isCompactObject`, which uses Stacks 09M8) applies.
+morphism `G' ⟶ G'[n]` with `n > N` is zero. The proof uses GL26 Remark A.5, Lemma 5.5 and
+Stacks 09M8.
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Choose $S\subseteq
 |X|$ closed with quasi-compact complement. If $G^\prime$ is a compact object of

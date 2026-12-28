@@ -49,9 +49,9 @@ The steps, all in the namespace `FourierMukai.Examples.SphericalTwist.Evaluation
 
 ## Implementation notes
 
-The proof goes through the spanning class `{X n} ∪ X^⊥` (Bridgeland's criterion in the form
-`isEquivalence_of_spanning`; Huybrechts, Proposition 8.6).  Neither `G` nor `T` is assumed to be
-additive, exact, or compatible with the shift.
+The criterion is that of Huybrechts, Proposition 8.6 (`isEquivalence_of_spanning`), for the spanning
+class `{X n} ∪ X^⊥`.  Neither `G` nor `T` is assumed to be additive, exact, or compatible with the
+shift.
 
 ## References
 

@@ -14,11 +14,9 @@ public import Mathlib.CategoryTheory.Triangulated.Generators
 /-!
 # The compact objects form a thick subcategory
 
-This file proves that `IsCompactAb` is closed under retracts and distinguished
-triangles, and hence under taking the thick triangulated envelope of a compact
-object.  The triangle argument uses the contravariant Hom long exact sequence,
-finite-support direct sums in `AddCommGrpCat`, and the additive five lemma.
-No coproduct-exactness assumption on the pretriangulated category is needed.
+This file proves that `IsCompactAb` is closed under retracts and distinguished triangles, and hence
+under taking the thick triangulated envelope of a compact object.  No coproduct-exactness assumption
+on the pretriangulated category is needed.
 
 ## Main definitions
 

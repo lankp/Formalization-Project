@@ -58,10 +58,8 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 
 /-- Let `X` be the blowup of $\operatorname{Spec} R$ in an ideal `I` with $n + 1$ generators, where
 $n > 0$ and $R/I$ is a domain, and let $\rho \colon E \cong \mathbb{P}^n_{R/I}$ be the comparison of
-the exceptional divisor with projective space.  If $\mathcal{O}_X(E)|_E \otimes \mathcal{O}_X(d)|_E
-\cong \rho^*\mathcal{O}(-n - 1)$, then $d = -n$, since $\mathcal{O}_X(E) = \mathcal{O}_X(-1)$ and
-the invertible sheaves $\mathcal{O}(m)$ on the projective space are pairwise not isomorphic for
-$n > 0$. -/
+the exceptional divisor with projective space.  If
+$\mathcal{O}_X(E)|_E \otimes \mathcal{O}_X(d)|_E \cong \rho^*\mathcal{O}(-n - 1)$, then $d = -n$. -/
 theorem eq_neg_of_normal_tensor_iso [IsDomain (R ⧸ I)] {n : ℕ} (hn : 0 < n)
     (x : Fin (n + 1) → R) (hx : ∀ i, x i ∈ I) (hspan : I = Ideal.span (Set.range x))
     (ρ : (exceptionalIdealData I).subscheme ≅

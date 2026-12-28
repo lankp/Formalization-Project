@@ -48,25 +48,6 @@ The "in particular" clause of part 1 (Fourier–Mukai partners) rests on Remark 
 
 ## Implementation notes
 
-### Proof
-
-`Φ_K` fully faithful on `D^b_coh` ⇒ `fm(K) = |S|`: Proposition 10.12 (`prop:ascending`) for a
-representative `s : Spec k ⟶ S` (quasi-affine, Stacks 09TF) and Lemma 10.9 over `Spec k`
-(`Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`).  Conversely Lemma 10.9 over
-`Spec k` and Theorem 10.13
-(`thm:descent_ascent`),
-(4) ⇒ (1).  The same for `L(t')^*K` over `T`, which is pseudo-coherent and relatively perfect
-over each `Y_i ×_S T` (Corollary 6.18); and `t⁻¹(fm(K)) = fm(L(t')^*K)` (Corollary 12.4).
-
-### Results used
-
-Corollary 12.4 (`Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq`), GL26 Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`, for "an equivalence" only,
-through Lemma 10.9), Proposition 3.12 (`Perfectness.perf_of_tensorPointBounded`), Proposition
-10.12 (`Equivalence.ascent_dbCoh_quasiAffine`) and Theorem 10.13
-(`Equivalence.tfae_descentAscent`) are used by name; the theorems of AxiomMath of Lemma 10.9 and
-of Corollary 6.18.
-
 ### Non-vacuity
 
 `FourierMukaiExamples/Openness/FibreTransform.lean`.
@@ -240,11 +221,10 @@ morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` proper flat), let
 2. If `t` is surjective and `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on `D^b_coh`,
    then so is `Φ_K`.
 
-From Proposition 10.12 (`ascent_dbCoh_quasiAffine`), Theorem 10.13 (`tfae_descentAscent`),
-Corollary 12.4 (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`) and, for "an
-equivalence", Corollary 9.4 (`dbCoh_obj_of_adjunction_transformOver`, used by name).  The "in
-particular" clause of part 1 is `areFourierMukaiPartners_baseChange`
-(`FourierMukai/Openness/Partners.lean`).
+From Proposition 10.12 (`ascent_dbCoh_quasiAffine`), Theorem 10.13 (`tfae_descentAscent`), Corollary
+12.4 (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`) and, for "an equivalence", Corollary 9.4
+(`dbCoh_obj_of_adjunction_transformOver`).  The "in particular" clause of part 1 is
+`areFourierMukaiPartners_baseChange` (`FourierMukai/Openness/Partners.lean`).
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.

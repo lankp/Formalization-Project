@@ -14,10 +14,7 @@ Let `k` be a field, `X` a proper `k`-scheme and `Y` a `k`-scheme. For finite loc
 `𝒪_X`-modules `ℰ`, `ℰ'` and objects `B`, `B'` of `D(𝒪_Y)` with `B'` quasi-coherent, if
 `Hom(B[s], B') = 0` for all `s > 0`, then `Hom((ℰ ⊠ B)[t], ℰ' ⊠ B') = 0` for all `t > 0`.
 
-AxiomMath's `AlgebraicGeometry.subsingleton_hom_shift_derivedBox` is the case of a smooth `X`. The
-argument is the same: duality for the perfect complex `ℰ` and the adjunction between `L pr_2^*` and
-`R pr_{2,*}` identify the group with `Hom(B[t], L g^*W ⊗ B')`, where `W = Rf_*(ℰ^∨ ⊗ ℰ')` is a
-finite sum of shifts `𝒪[-p]` with `p ≥ 0`.
+AxiomMath's `AlgebraicGeometry.subsingleton_hom_shift_derivedBox` is the case of a smooth `X`.
 
 This is the part of [Bal09, Lemma 7.5] which the construction of kernels uses, the vanishing; the
 decomposition of the groups of morphisms between external products in that lemma is not proved here.

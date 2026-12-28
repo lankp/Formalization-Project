@@ -14,12 +14,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUn
 /-!
 # GL26 Lemma 3.8: the derived fibre is bounded at one representative iff at all
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26):
-
-* **Lemma 3.8** (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`): let `X` be an
-  algebraic space, `p ∈ |X|` and `E` a pseudo-coherent complex on `X`.  Then `Li^*E ∈ D^b_coh(k)`
-  for *some* `i : Spec(k) ⟶ X` representing `p` iff `Lt^*E ∈ D^b_coh(L)` for *every*
-  `t : Spec(L) ⟶ X` representing `p` (`exists_dbCoh_pull_iff_forall_dbCoh_pull`).
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §3.
 
 ## Main results
 
@@ -39,21 +34,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proof
-
-Two representatives of the same point have a common extension (Stacks 03BU, AxiomMath's
-`FieldValuedPoint.class_eq_class_iff`): a representative `r : Spec(ℓ) ⟶ X` with `r = i ∘ c` and
-`r = t ∘ c'` for morphisms `c : Spec(ℓ) ⟶ Spec(k)`, `c' : Spec(ℓ) ⟶ Spec(L)`
-(`hom_eq_fieldMap_comp`).  So it suffices to compare a representative `x` with one `r = x ∘ c`
-dominating it (`isBounded_pull_iff_of_dominates`).  A morphism of field spectra is flat and
-surjective (`AlgebraicSpace.isFlatHom_fieldMap`, `AlgebraicSpace.isSurjective_fieldMap`).  Then
-`Lr^*E ≅ Lc^*(Lx^*E)` (Stacks 0D6D, `BaseChange.pullComp`), `Hⁿ(Lc^*M) ≅ c^*Hⁿ(M)` for flat `c`
-(`AlgebraicSpace.homologyPullIsoOfIsFlat`), and `c^*` detects zero on quasi-coherent modules because
-`c` is faithfully flat (GL26 Lemma 2.15,
-`AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`): `Lx^*E` is
-bounded iff `Lr^*E` is.  Pseudo-coherence and quasi-coherence of `Lx^*E` hold for every
-representative (Stacks 08H4 for spaces, 08JL, 08F4), so `D^b_coh` membership is boundedness.
-Compare Lemmas 2.15 and 3.7.
+The proof uses AxiomMath's `class_eq_class_iff` (Stacks 03BU).
 
 ### Formal statements
 

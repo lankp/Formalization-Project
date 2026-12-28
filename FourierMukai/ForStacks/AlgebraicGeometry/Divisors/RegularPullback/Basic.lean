@@ -142,7 +142,7 @@ theorem orderAt_genericPullback_eq_zero_of_coheight_eq_zero {ψ : Y.GenericFunct
     (stalkSpecializes_stalkMap_eq_genericPullback hh h h')
 
 /-- **Orders are unchanged by a regular morphism** at a point of codimension one over a point of
-codimension one, since uniformizers pull back to uniformizers and units to units. -/
+codimension one. -/
 theorem Hom.IsRegular.orderAt_genericPullback (hp : p.IsRegular) (ψ : Y.GenericFunctionsˣ) {x : X}
     (hx : coheight x = 1) (hx' : coheight (p x) = 1) :
     X.orderAt (p.genericPullback hh ψ) x = Y.orderAt ψ (p x) := by

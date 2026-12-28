@@ -18,8 +18,7 @@ import StacksFrontier.Topology.Dimension.MaximalPointDrop
 # The crepant divisor of a log resolution
 
 Let $h \colon Y \to W$ be a log resolution of $(W, \Delta)$.  The divisor `B` with
-$K_Y + B = h^*(K_W + \Delta)$ has strict normal crossings support, since its support is contained in
-the union of the exceptional locus and the strict transform of the support of $\Delta$.
+$K_Y + B = h^*(K_W + \Delta)$ has strict normal crossings support.
 
 ## Main results
 

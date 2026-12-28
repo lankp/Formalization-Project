@@ -25,37 +25,11 @@ isomorphism (`isIso_unitPair_of_clopen_pair`).
 
 ## Implementation notes
 
-### Proof
-
-All in `D(𝒪)` and `D_qc`, with no computation on sheaves:
-
-1. `isIso_counit_app_of_mono`: for a flat quasi-compact quasi-separated monomorphism `i`, the
-   counit `Li^* Ri_* E ⟶ E` is invertible on `D_qc(U)`: the square `𝟙 ≫ i = 𝟙 ≫ i` is cartesian,
-   flat base change (Stacks 08IR) makes its base change map invertible, and that map is the
-   counit up to isomorphisms (`PullPushData.isIso_counit_app_of_isIso_theta_app`).
-2. `isZero_pull_push_of_disjoint`: `Li^* Rj_* N = 0` for `N ∈ D_qc(V)`: by flat base change it is
-   `Rp_* Lq^* N` for the projections of `U ×_W V`, an algebraic space without points, on which
-   every object of `D(𝒪)` is zero (`isZero_of_isEmpty_points`: cohomology sheaves have empty
-   support, Stacks 04K5).
-3. `isIso_of_isIso_pull_pair`: `(Li^*, Lj^*)` jointly reflect isomorphisms of `D_qc(W)`
-   (`isZero_of_isZero_pull_pair`; for one surjective morphism this is GL26 Lemma 2.14,
-   `FourierMukai/AlgebraicSpace/Conservative/Flat.lean`).
-4. The cone `C` of the unit `G ⟶ Ri_* Li^* G` vanishes on `U`, so `C ≅ Rj_* Lj^* C`; by 2 there is
-   no nonzero morphism `Ri_* Li^* G ⟶ C`, and the unit has a section.
-5. The pair of units `G ⟶ Ri_*Li^*G ⊞ Rj_*Lj^*G` is invertible on both pieces
-   (`isIso_map_unitPair`), hence invertible.
-
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
-`AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
-`AlgebraicGeometry.Space.TorIndependent.symm` (flat base change, as in `isIso_theta_app_of_isFlat`),
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
+The proof uses AxiomMath's `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR),
+`smallEtaleDerivedModulePullbackCompIso_eq`, `torIndependent_of_isFlat_left`,
+`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
+`qcohDerived_derivedModulePushforward_obj`, `preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`supportOfSheaf_modulePullback_eq_of_isFlat` and `supportOfSheaf_eq_empty_iff_isZero`.
 
 ### Non-vacuity
 

@@ -58,42 +58,14 @@ more generally for `f : Y ⟶ X` proper with `Y` and `X` quasi-compact and quasi
 
 ## Implementation notes
 
-### Proof
-
-Let `f = p ∘ j`, `j : Y ⟶ Y'` an open immersion and `p : Y' ⟶ X` proper.
-
-1. `j` is proper (Stacks 04NX (2): `p ∘ j = f` is proper and `p` is separated), so its image
-   `|j|(|Y|)` is open (`j` is an open immersion) and closed (`j` is universally closed).
-2. **`Rj_* ⊣ Lj^*` on `D(𝒪)`** for an open immersion `j : U ⟶ X` with closed image `W`
-   (`pushPullAdj`).  Let `V ⊆ X` be the open subspace with `|V| = |X| ∖ W`.
-   * For `M ∈ D(𝒪_U)` and `N` supported on `|X| ∖ W`, every `Rj_*M ⟶ N` is zero
-     (`hom_push_eq_zero`), because `Rj_*M` is supported on the closed set `W` (Stacks 0AFJ).  This
-     holds for every morphism from an object supported on a closed `T` to an object supported off an
-     open `W₀ ⊇ T` (`hom_eq_zero_of_supported`): with `v : V ⟶ X` the open complement of `T`, the
-     unit `N ⟶ Rv_*(N|_V)` is invertible (Stacks 08GG (1)(a), for the elementary distinguished
-     square `(W₀ ⊆ X, v)`), and the source restricts to zero on `V` (Stacks 08GF, 04K5).
-   * For `E ∈ D(𝒪_X)`, the cone `C` of the unit `E ⟶ Rj_*Lj^*E` restricts to zero on `U`
-     (the counit `Lj^*Rj_* ⟶ 1` is invertible: `Rj_*` is fully faithful), so `C` is supported on
-     `|X| ∖ W` (Stacks 08GF), and so are its shifts.  Hence composing with the unit is a
-     bijection `Hom(Rj_*M, E) ≃ Hom(Rj_*M, Rj_*Lj^*E)` (`bijective_comp_unit`), and
-     `Hom(Rj_*M, Rj_*Lj^*E) ≃ Hom(M, Lj^*E)` by full faithfulness of `Rj_*`.
-3. Restricting to `D_qc` (Stacks 08FA, 08F4), `Lj^*` is a right adjoint of `Rj_*`, hence
-   `j^× ≅ Lj^*` on `D_qc` (`upperTimesIsoPullQc`, uniqueness of adjoints).
-4. `f^× ≅ (p ∘ j)^× ≅ j^× ∘ p^× ≅ Lj^* ∘ p^× = f^!` by `δ(j, p)` (`upperTimesCompIso`).
-
-The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
-`AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated`, and
-`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`,
-`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
-`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
-`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset`,
-`AlgebraicGeometry.Space.isIso_unit_derivedRestrict_of_cohomologySupportedOn`,
-`AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`,
-`AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward`,
-`AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback`, and
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`.
+The proof uses AxiomMath's `qcohDerived_derivedModulePushforward_obj`,
+`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
+`isLeftAdjoint_quasicoherentDerivedPushforward`, `isProper_of_comp_of_isSeparated`,
+`isQuasiCompactSpace_of_isQuasiCompact`, `isQuasiCompact_of_isQuasiCompactSpace` (Stacks 073B),
+`isElementaryDistinguishedSquare_of_compl_subset`,
+`isIso_unit_derivedRestrict_of_cohomologySupportedOn` (Stacks 08GG),
+`isZero_smallEtaleDerivedModulePullback_of_disjoint` and
+`derivedCategoryB_supportedModules_derivedPushforward`.
 
 ## References
 

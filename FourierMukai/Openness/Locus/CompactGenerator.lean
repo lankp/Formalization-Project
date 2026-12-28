@@ -22,11 +22,6 @@ Used in the proof of GL26 Proposition 12.8 (`prop:relatively_perfect_locus`,
 quasi-separated algebraic spaces.  If `G` compactly generates `D_qc(X)`, then `Lf^*G` compactly
 generates `D_qc(Y)`.
 
-Proof: `Lf^*G` is perfect (Stacks 09UA), hence compact (Stacks 09M8).  If `E ∈ D_qc(Y)` receives
-only zero maps from the shifts of `Lf^*G`, then by `Lf^* ⊣ Rf_*` the object `Rf_*E ∈ D_qc(X)`
-receives only zero maps from the shifts of `G`, so `Rf_*E ≅ 0`, and `E ≅ 0` by GL26 Lemma 3.2
-(`lem:quasi-affine_is_conservative`).
-
 Lemma 3.2 is `FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`.  The proof
 uses `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,

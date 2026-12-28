@@ -52,36 +52,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * **`ascent_dbCoh_quasiAffine`: Proposition 10.12** (`prop:ascending`): the fully faithful case
   from Proposition 3.12 (3) ⇒ (1)
   (`Perfectness.perf_of_tensorPointBounded`) and Lemma 3.2, and both cases from
-  Corollary 9.4 in addition (used only for equivalences, by name:
+  Corollary 9.4 in addition (only for equivalences:
   `BaseChange.dbCoh_obj_of_adjunction_transformOver`).
 
 ## Implementation notes
 
-### Proof of Proposition 10.12
-
-Proof.  `L(t')^*K` is pseudo-coherent (Stacks 08H4, the first claim of
-`lem:pseudocoherence_affine_faithfully_flat_cover`) and relatively perfect over each
-`Y_i ×_{S'} T` (Theorem 6.16, (1) ⇒ (2): `isRelPerfOverFst_baseChangeKernel`,
-`isRelPerfOverSnd_baseChangeKernel`), so Lemma 10.9 applies to `K` over `S'` and to `L(t')^*K` over
-`T`.  On `D_qc` (`ascent_dqc`, `FourierMukai/Equivalence/Ascent.lean`): the essential image of
-`Lt_i^*` detects zero (Lemma 3.2 for the quasi-affine `t_i`), and `α^K`, `β^K` are isomorphisms and
-mates (Lemmas 6.11, 10.1, 10.2), so by Lemma 7.4 (4) the unit (resp. the unit and the counit) of a
-right adjoint of `Φ_{L(t')^*K}` is invertible when `Φ_K` is fully faithful (resp. an equivalence) on
-`D_qc` (Stacks 07RB).  For equivalences, Lemma 10.9 over `T` uses Corollary 9.4, as in GL26.
-
-* Proposition 10.5 is proved here for every `K, K' ∈ D_qc` and every pair of adjunctions (a
-  variant); flatness of `f'₁`, `f'₂` and quasi-compactness/quasi-separatedness of the cube's
-  morphisms are what Lemma 10.2 uses (`PushQcqs`; in Setup 2.20 they hold,
-  `pushQcqs_setupCube`).  The statement as printed is `isIso_leftMate_alphaQc_rightAdjointKernel`
-  (`FourierMukai/Equivalence/Cube.lean`).
-* Proposition 10.12 takes GL26's hypotheses (`K ∈ D_qc` pseudo-coherent, relatively perfect over
-  each `Y_i`, `t` quasi-affine, Setup 2.20).
-* Lemma 3.2 is `FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`, stated
-  without quasi-compactness of `X`.
-* The proofs also use Lemma 10.9 (`Induced.lean`),
-  `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`, `BaseChange.isRelPerfOverFst_baseChangeKernel`,
-  Proposition 3.12, (3) ⇒ (1) (`Perfectness.perf_of_tensorPointBounded`) and, for equivalences,
-  Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`).
+Proposition 10.5 is proved for all `K, K' ∈ D_qc` and every pair of adjunctions; the statement as
+printed is `isIso_leftMate_alphaQc_rightAdjointKernel` (`FourierMukai/Equivalence/Cube.lean`).
 
 ### Non-vacuity
 
@@ -309,8 +286,7 @@ adjunctions `Φ_K ⊣ Φ_{K'}` on `D_qc` and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` 
 isomorphism.
 
 The proof (`isIso_mateEquiv_symm_of_isIso`, Lemma 10.2 for `K'`) uses only that `β^{K'}` (Lemma 10.1
-for `K'`) is invertible and is the mate of `α^{K'}`.  The proof uses the theorems used for
-`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`.
+for `K'`) is invertible and is the mate of `α^{K'}`.
 
 General form: it holds for every `K, K' ∈ D_qc` and every pair of adjunctions `Φ_K ⊣ Φ_{K'}`,
 `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (Proposition 9.3 provides them:
@@ -435,12 +411,9 @@ theorem isLeftAdjoint_phiTQc (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f�
     (coheratorAdj _ hWT.1 hWT.2.1) KT
   exact adj'.isLeftAdjoint
 
-/-- **The ascent step of Proposition 10.12 on `D_qc`** (module docstring of
-`FourierMukai/Equivalence/Ascent.lean`): in Setup 2.20 with `t` quasi-affine, if `Φ_K` is fully
-faithful (resp. an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.  From Lemmas 6.11, 10.1, 10.2
-for `K` (`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`), Lemma 3.2 for `t₁`, `t₂`
-(`AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`) and the categorical
-`fullyFaithful_of_mates`, `isEquivalence_of_mates`; no hypothesis on `K` beyond `K ∈ D_qc`. -/
+/-- **The ascent step of Proposition 10.12 on `D_qc`**: in Setup 2.20 with `t` quasi-affine, if
+`Φ_K` is fully faithful (resp. an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.  No hypothesis on
+`K` beyond `K ∈ D_qc`. -/
 theorem ascent_dqc (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) :
@@ -479,11 +452,8 @@ theorem ascent_dqc (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     fun _ ↦ isEquivalence_of_mates _ _ (alphaQc hC hKq) hα hβ hcons₁ hcons₂ adj'⟩
 
 /-- **Proposition 10.12** (`prop:ascending`), both cases: the fully faithful case, and the
-equivalence case from Corollary 9.4.  Proof: Lemma 10.9 over `S'` (`D^b_coh` ⇒ `D_qc`, which
-needs no Corollary 9.4), the ascent on `D_qc` (`ascent_dqc`), and Lemma 10.9 over `T` for
-`L(t')^*K` (`D_qc` ⇒ `D^b_coh`; for equivalences this is where Corollary 9.4 enters), `L(t')^*K`
-being pseudo-coherent (Stacks 08H4) and relatively perfect over each `Y_i ×_{S'} T`
-(`isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`). -/
+equivalence case from Corollary 9.4. The proof uses Lemma 10.9 and Stacks 08H4, and for equivalences
+Corollary 9.4. -/
 theorem ascent_dbCoh_quasiAffine_core (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K)
@@ -521,11 +491,11 @@ section Ascent
 /-- **Proposition 10.12** (`prop:ascending`).  In Setup 2.20 with `t` quasi-affine (`S'`, `T`
 Noetherian, `f_i` proper flat), let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively
 perfect over each `Y_i`.  If `Φ_K` is fully faithful (`equiv = false`), resp. an equivalence
-(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`.  Proof: the unit of any right
-adjoint of `Φ_{L(t')^*K}` is tested on the essential image of `Lt₁^*`, which detects zero by
-Lemma 3.2 (`lem:quasi-affine_is_conservative`), using `α^K`, `β^K` (Lemmas 6.11, 10.1, 10.2).
-Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used by
-name, only for "an equivalence".
+(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`. The proof uses Lemmas 3.2, 6.11, 10.1 and
+10.2.
+
+Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for "an
+equivalence".
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback} where $t$ is quasi-affine.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If

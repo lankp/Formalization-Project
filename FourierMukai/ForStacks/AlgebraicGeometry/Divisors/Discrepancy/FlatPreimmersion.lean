@@ -51,7 +51,7 @@ variable {W W' Y Y' : Scheme.{u}} [IsNoetherian W] [IsNormal W] [IsNoetherian W'
 
 omit [IsNoetherian W] [IsNormal W] [IsNoetherian W'] [IsNormal W'] in
 /-- **The pullback of a divisor along a preimmersion** `p`, which has at `x` the coefficient at
-`p x`: it exists, since `p` is injective. -/
+`p x`. -/
 theorem AlgebraicCycle.exists_forall_apply_eq {R : Type*} [Zero R] (p : W' ⟶ W) [IsPreimmersion p]
     (D : AlgebraicCycle W R) : ∃ D' : AlgebraicCycle W' R, ∀ x, D' x = D (p x) :=
   ⟨{  toFun x := D (p x)

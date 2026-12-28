@@ -311,6 +311,19 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 -- (`FourierMukai/DirectImageLocalization/Threefold.lean`):
 #print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.isIso_of_topologicalKrullDim_lt_one
 #print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.fibreDimensionLE_two
+-- (`FourierMukai/DirectImageLocalization/BirationalUnit.lean`):
+#print axioms FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_of_isIso_app
+#print axioms FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_of_isBirational
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/HigherDirectImage.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_homology_derivedPushforward_iso
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_structureSheaf_iso_derivedPushforward_iff
+-- (`FourierMukai/DirectImageLocalization/ThreefoldEquivalence.lean`):
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush
+#print axioms FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush_schemeSpaceMap
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/FibreDimension.lean`):
+#print axioms AlgebraicGeometry.exists_isCoherent_not_isZero_rightDerived
+#print axioms AlgebraicGeometry.isZero_rightDerived_moduleGlobalSections_of_comp
+#print axioms AlgebraicGeometry.fiberDimension_le_of_isZero_rightDerived_pushforward
 -- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/TruncationCorrection.lean`):
 #print axioms DerivedCategory.isLE_obj₃_of_isIso_homologyMap
 #print axioms DerivedCategory.isZero_homologyFunctor_obj₃_of_isZero

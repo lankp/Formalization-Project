@@ -13,15 +13,8 @@ public import FourierMukai.Tags.Attribute
 /-!
 # LP26 Lemma 5.5: `Hom(G, G[n]) = 0` for `n ≫ 0`, over algebraic spaces
 
-Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), §5
-(`sec:proof_of_results`):
-
-* **Lemma 5.5** (`lem:compact_ext_vanishing`): for `X` a quasi-compact quasi-separated algebraic
-  space and `G` a compact object of `D_qc(X)`, there is `N` with `Hom(G, G[n]) = 0` for all
-  `n > N` (`exists_hom_obj_shift_eq_zero_of_isCompactObject`, and
-  `exists_hom_shift_eq_zero_of_isCompactObject` with the morphisms taken in `D_qc(X)`).
-
-Lemma 5.6 (`lem:perf_vanishing`), which needs GL26 Lemma A.4, is in
+Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), §5 (`sec:proof_of_results`).
+Lemma 5.6 (`lem:perf_vanishing`) is in
 `FourierMukai/WeakApproximability/AlgebraicSpace/PerfVanishing.lean`.
 
 ## Main results
@@ -45,21 +38,6 @@ Lemma 5.6 (`lem:perf_vanishing`), which needs GL26 Lemma A.4, is in
   `Hom_{D_qc(X)}(G, G[n]) = 0` for all `n > N`.
 
 ## Implementation notes
-
-### Proof
-
-LP26's: `G` is perfect (Stacks 09M8, `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`), so it
-has bounded cohomology, and `G ∈ D^{≤ m}_qc(X)` for some `m`
-(`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`).  By Stacks 09MB (1) there are integers `a ≤ b`
-such that `Hom(G, L) = 0` for every `L ∈ D_qc(X)` whose cohomology sheaves vanish in degrees `a, …,
-b` (`exists_window_hom_eq_zero`).  With `N := m - a` and `n > N`, the cohomology sheaves of `G[n] ∈
-D^{≤ m - n}` vanish in all degrees `≥ a`, so `Hom(G, G[n]) = 0`.
-
-Stacks 09MB (1) is proved here from the half that AxiomMath states as a lemma
-(`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`: `Hom(G, L) = 0` for `L ∈ D_qc(X) ∩
-D^{≤ -N₀}`) and the boundedness of `G`: an `L` whose cohomology vanishes in degrees `1 - N₀, …,
-max(m, 1 - N₀)` is an extension of `τ^{≥ 1 - N₀} L ∈ D^{≥ m + 1}`, which receives no nonzero
-morphism from `G ∈ D^{≤ m}`, by `τ^{≤ -N₀} L ∈ D_qc(X) ∩ D^{≤ -N₀}`.
 
 ### Formal statements
 
@@ -155,9 +133,8 @@ theorem exists_window_hom_eq_zero
 
 /-- **Lemma 5.5** (`lem:compact_ext_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a
 quasi-compact quasi-separated algebraic space and `G` a compact object of `D_qc(X)`, there is an
-integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero.  Proof: `G` is
-perfect (Stacks 09M8) with bounded cohomology, `G ∈ D^{≤ m}`; Stacks 09MB (1) gives `a ≤ b`
-(`exists_window_hom_eq_zero`); `N := m - a`.
+integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero. The proof uses Stacks 09M8,
+09MB.
 
 Source statement: Let $X$ be a quasi-compact and quasi-separated algebraic space. If $G$ is a
 compact object of $D_{\operatorname{qc}}(X)$, then there exists an integer $N$ such that

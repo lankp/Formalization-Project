@@ -63,7 +63,7 @@ attribute [local instance 6000] hasInjectiveResolutions_modules
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A coherent module on an affine `U` with `Γ(U, 𝒪)` a field is a finite sum of copies of
-`𝒪`** (module docstring). -/
+`𝒪`**. -/
 theorem isFiniteSumOf_unit_of_isField (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     (hU : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))

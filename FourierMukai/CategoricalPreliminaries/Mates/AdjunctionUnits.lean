@@ -80,15 +80,6 @@ For Lemma-Definition 7.10:
 * In 7.10 "representably fully faithful" quantifies over categories `D` in one pair of
   universes `(w, w')`; the equivalence with full faithfulness holds for every choice.
 
-## Mathlib
-
-`Adjunction.ext` (an adjunction is determined by its unit),
-`conjugateEquiv`/`conjugateEquiv_apply_app`/`conjugateEquiv_iso`,
-`Functor.FullyFaithful.whiskeringRight`, `Adjunction.fullyFaithfulLOfIsIsoUnit`,
-`Adjunction.fullyFaithfulROfIsIsoCounit`, `Adjunction.unit_isIso_of_L_fully_faithful`,
-`Adjunction.counit_isIso_of_R_fully_faithful`, `Adjunction.toEquivalence`,
-`Adjunction.isEquivalence_left_of_isEquivalence_right` and its dual.  No assumption is made.
-
 ## References
 
 * [GL26, Lemma-Definition 7.10, Lemma C.1, Remarks C.2 and C.5]

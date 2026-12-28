@@ -21,8 +21,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardBaseScalars
 Let `q : Y ⟶ Spec A` be a morphism of algebraic spaces and `J ⊆ A` an ideal.  For closed immersions
 `j : Z' ⟶ Z` and `h : Z ⟶ Y` with ideals `I' ⊇ I` of `Z'` and `Z` in `𝒪_Y`, the direct image along
 `h` of the ideal `𝓘` of `Z'` in `𝒪_Z` is `I' / I` (AxiomMath's `kernelIdealSheafPushforwardMap`).
-As `h_*` is faithful and commutes with the multiplication by elements of `A`, the inclusion
-`J I' ⊆ I` gives `𝓘 · J 𝒪_Z = 0`.
+If `J I' ⊆ I`, then `𝓘 · J 𝒪_Z = 0`.
 
 ## Main results
 

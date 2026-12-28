@@ -58,20 +58,6 @@ closed with quasi-compact complement, then `D_{qc,S}(X)` is **coherent** in the 
 
 ## Implementation notes
 
-### Proof
-
-By Corollary 1.2 (standard W.A., `satisfiesStandardWA_of_qcqs`) there are weak approximation
-data on `𝒯 = D_{qc,T}(X)` with the standard `t`-structure; by Lemma 5.9 (Noetherian clauses,
-`standardMinusC_iff_of_isNoetherian`) `𝒯^-_c = D^-_{coh,T}(X)` for it, and the standard truncations
-of an object of `D^-_{coh,T}(X)` lie in `D^-_{coh,T}(X)` (their cohomology sheaves are those of the
-object or zero).  The criterion (CHNS, Example 10.1.2) is proved here: let `t` be in the preferred
-class, so `t ∼ t₀ := W.t` (Neeman's equivalence, with constant `N₀ ≥ 0`); `𝒯^-_c` and `𝒯^b_c` are
-the same for `t` and `t₀`.  For `Y ∈ 𝒯^-_c` take the `t₀`-truncation triangle
-`τ₀^{≤ N₀ - 1} Y → Y → τ₀^{≥ N₀} Y → ⋯`.  Then `τ₀^{≥ N₀} Y ∈ t₀^{≥ N₀} ⊆ t^{≥ 0}` (the coaisles are
-the right orthogonals of the aisles, and `t^{≤ -1} ⊆ t₀^{≤ N₀ - 1}`), it is `t₀`-bounded (`Y` is
-bounded above) and in `𝒯^-_c` (the restriction), so in `𝒯^b_c`; and
-`τ₀^{≤ N₀ - 1} Y ∈ t₀^{≤ N₀ - 1} ⊆ t^{≤ 2 N₀ - 1} ⊆ t^{≤ N}` with `N = 2 N₀ + 1`, and in `𝒯^-_c`.
-
 ### Formal statements
 
 * **Coherence** is rendered from LP26's text after Definition 2.1 (which cites CHNS, Definition
@@ -206,9 +192,9 @@ theorem minusC_le_minus (W : WeakApproximationData.{w} C) :
 
 /-- **The coherence criterion** (CHNS, Example 10.1.2, in the form LP26 uses in the proof of
 Corollary 1.2: "a weakly approximable category is coherent if some `t`-structure in the preferred
-class restricts to `𝒯^-_c`").  Let `W` be weak approximation data with `t`-structure `t₀` such
-that `𝒯^-_c` (for `t₀`) is stable under the truncations `τ^{≤ n}`, `τ^{≥ n}` of `t₀` (`hres`: `t₀`
-restricts to `𝒯^-_c`).  Then `C` is coherent.  Proof in the module docstring. -/
+class restricts to `𝒯^-_c`").  Let `W` be weak approximation data with `t`-structure `t₀` such that
+`𝒯^-_c` (for `t₀`) is stable under the truncations `τ^{≤ n}`, `τ^{≥ n}` of `t₀` (`hres`: `t₀`
+restricts to `𝒯^-_c`).  Then `C` is coherent. -/
 theorem isCoherent_of_restricts (W : WeakApproximationData.{w} C)
     {t₀ : TStructure C} (hW : W.t = t₀)
     (hres : ∀ Y : C, minusC t₀ (fun D ↦ IsCompactObject.{w} D) Y → ∀ n : ℤ,
@@ -444,11 +430,8 @@ Noetherian algebraic space and `T ⊆ |X|` is closed with quasi-compact compleme
 `D_{qc,T}(X)` is **coherent** (`IsCoherent.{u}`, LP26 §2 and CHNS, Definition 10.1.1).
 
 Noetherian
-(AxiomMath's `IsNoetherian`, Stacks 03EA) includes quasi-compact and quasi-separated.  Proof:
-standard W.A. (`satisfiesStandardWA_of_qcqs`), Lemma 5.9
-(`standardMinusC_iff_of_isNoetherian`), the restriction of the standard `t`-structure to `𝒯^-_c`
-(`standardMinusC_trunc`) and the criterion of CHNS, Example 10.1.2 (`isCoherent_of_restricts`),
-proved here.
+(AxiomMath's `IsNoetherian`, Stacks 03EA) includes quasi-compact and quasi-separated. The proof uses
+Lemma 5.9 and the criterion of CHNS, Example 10.1.2 (`isCoherent_of_restricts`).
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Suppose $S\subseteq
 |X|$ is a closed subset with quasi-compact complement. […] If $X$ is Noetherian, then
@@ -564,9 +547,7 @@ theorem minusC_boundedC_eq_standard_of_qcqs
 
 /-- **A concrete instance of `isCoherent_dqcZ_of_isNoetherianSpace`**: some big fppf site contains
 `Spec ℤ` (`exists_site_intObject_isAffine_nonempty`), and over the base `S = Spec ℤ` (affine,
-locally Noetherian) there is a Noetherian algebraic space `X` with `D_qc(X)` coherent.  The proof
-takes the base space `X = S`, as in `isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity`, whose
-statement names it. -/
+locally Noetherian) there is a Noetherian algebraic space `X` with `D_qc(X)` coherent. -/
 theorem exists_isCoherent_dqcZ_int :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) (X : AlgebraicSpaces B _ hS),
       IsNoetherian B _ hS B.contains_terminal X.1 ∧ IsCoherent.{0} (DqcZ X Set.univ) := by

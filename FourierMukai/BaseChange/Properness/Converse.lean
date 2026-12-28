@@ -36,21 +36,7 @@ Everything is from theorems of AxiomMath, and, for "⇒", GL26 Proposition 3.12 
 
 ## Implementation notes
 
-### Proof of the last claim
-
-Let `A ∈ D^b_qc(X)` and `M = E ⊗^L Lf^*A ∈ D_qc(Y)`.
-
-* `M` is bounded above: `E` is, `Lf^*` is right `t`-exact and so is `⊗^L` (Stacks 06YU).
-* `M` is bounded below, by GL26 Lemma 6.1 (`lem:boundedness_via_coaisle`) for a compact generator
-  `G` of `D_qc(Y)`: by Theorem 5.18
-  (`RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`), with `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`,
-  `Hom(G[t], E ⊗^L Lf^*A) ≅ Hom(Rf_*(G[t] ⊗^L K₀), A) ≅ Hom(Rf_*(G ⊗^L K₀)[t], A)`, and
-  `Rf_*(G ⊗^L K₀)` is perfect (`K₀` is `f`-quasi-perfect, Lemma 5.10), hence in `D^{≤ c}` for some
-  `c`, while `A ∈ D^{≥ a}`: the group vanishes for `t > c - a`.
-
-The "⇐" of the first part is the special case `E ∈ D^-_coh(Y)`
-(`isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`): `D^-_coh` enters as "pseudo-coherent and
-bounded above" (Stacks 08IK).
+"`D^-_coh`" is "pseudo-coherent and bounded above" (Stacks 08IK).
 
 ### Non-vacuity
 
@@ -128,9 +114,7 @@ quasi-separated; and `X` quasi-compact), and let
 `E ∈ D_qc(Y)` be pseudo-coherent, bounded above and `f`-quasi-perfect.  Then `E` is `f`-perfect:
 `E ⊗^L Lf^*A ∈ D^b_qc(Y)` for every `A ∈ D^b_qc(X)`.
 
-Proof (module docstring): bounded above directly; bounded below by Lemma 6.1 for a compact
-generator `G` of `D_qc(Y)`, since `Hom(G[t], E ⊗^L Lf^*A) ≅ Hom(Rf_*(G ⊗^L K₀)[t], A)`
-(Theorem 5.18) vanishes for `t ≫ 0`, `Rf_*(G ⊗^L K₀)` being perfect (Lemma 5.10). -/
+The proof uses Lemma 6.1, Theorem 5.18 and Lemma 5.10. -/
 theorem isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom {Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X)
     (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}

@@ -66,17 +66,6 @@ subsection `sec:prelim_stacks_internal_homs`, over an algebraic space `X`:
 
 ## Implementation notes
 
-### Lemma 2.11 (`lem:internal_hom`)
-
-GL26 defines `𝐑𝓗om(E, -)` as *the* right adjoint of `- ⊗^L E` on `D_qc(X)` and proves
-`𝐑𝓗om(E, L) ≅ Q(R𝓗om(i E, i L))` by uniqueness of adjoints.  Here: `tensorQcRightAdjointIsoQcHom`
-gives, for every right adjoint `R` of `- ⊗^L E` on `D_qc(X)`, the canonical natural isomorphism
-`R ≅ Q ∘ R𝓗om(i E, i -)`; `tensorQcRightAdjointObjIsoSheafHomObjOfDqc` gives
-`i(R L) ≅ R𝓗om(i E, i L)` when `R𝓗om(i E, i L)` has quasi-coherent cohomology (the counit of `i ⊣ Q`
-is invertible there); `sheafHomObj_mem_Dqc_of_isPseudoCoherent` is the last sentence of the lemma
-(Stacks 0A8A, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`), and
-`sheafHomObj_mem_Dqc_of_perfect` its perfect variant.
-
 ### Formal statements
 
 The coherator `Q` (a right adjoint of the inclusion `i : D_qc(X) ⟶ D(𝒪_X)`) is data, so the

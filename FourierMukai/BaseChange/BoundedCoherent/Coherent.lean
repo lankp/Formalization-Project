@@ -120,12 +120,7 @@ include hX hf in
 morphism of algebraic spaces with `X` Noetherian and `Z ⊆ |Y|` a closed subset.  Then
 `Rf_* D^b_{coh,Z}(Y) ⊆ D^b_{coh,f(Z)}(X)`.
 
-Proof: `Rf_*E ∈ D^b_coh(X)` by Stacks 08GK (`BaseChange.dbCoh_push_of_isProper`); `f(Z)` is closed
-since `f` is proper; `Supp(E) ⊆ Z ⊆ f⁻¹(f(Z))`, so Lemma A.3 (`lem:support_for_pushforward`,
-`AlgebraicSpace.push_mem_dqc_supportedOn`, for the quasi-compact quasi-separated `f`) gives
-`Rf_*E ∈ D_{qc,f(Z)}(X)`.  `Y` is Noetherian since `X` is (module docstring, "Rendering").  The
-proof uses Stacks 08GK, 08IK, 08FA, 0AFJ and the theorems used in
-`BaseChange.dbCoh_push_of_isProper`.
+The proof uses Lemma A.3 and Stacks 08GK, 08IK, 08FA, 0AFJ.
 
 Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces. Choose
 a closed subset $Z\subseteq |Y|$. Then $\mathbf{R}f_\ast D^b_{\operatorname{coh},Z}(Y) \subseteq

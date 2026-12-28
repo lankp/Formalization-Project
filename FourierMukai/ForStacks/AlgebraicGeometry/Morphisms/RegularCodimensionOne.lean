@@ -139,8 +139,7 @@ theorem finite_setOf_coheight_eq_one_and_mem [IsNoetherian X] (K : TopologicalSp
   exact ⟨z, mem_genericPoints_of_isClosedImmersion j (fun z ↦ hK _ (hj.le ⟨z, rfl⟩)) hx, rfl⟩
 
 /-- For a flat morphism from a Noetherian scheme, only finitely many points of codimension one lie
-over a given finite set `T` of points of codimension one, since the preimage of the closure of `T`
-contains no generic point. -/
+over a given finite set `T` of points of codimension one. -/
 theorem finite_setOf_coheight_eq_one_and_apply_mem [IsNoetherian X] [IsLocallyNoetherian Y] [Flat p]
     {T : Set Y} (hT : T.Finite) (hT' : ∀ t ∈ T, coheight t = 1) :
     {x : X | coheight x = 1 ∧ p x ∈ T}.Finite := by

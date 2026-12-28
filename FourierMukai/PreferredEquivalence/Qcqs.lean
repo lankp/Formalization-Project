@@ -35,22 +35,6 @@ objects `Y` with `Hom(G[n], Y) = 0` for all `n ≥ 0` lie in one `D^{≥ A}`.
 
 ## Implementation notes
 
-### The proof
-
-By the induction principle Stacks 09IT (`AlgebraicGeometry.Space.qcqs_induction_on_enlargement`),
-starting from the empty open subspace.
-
-* The empty algebraic space satisfies P.E.C., as its derived category is zero (`pec_of_isEmpty`).
-* For an elementary distinguished square `(U ⊆ W, f : V → W)` with `U`, `W` quasi-compact open
-  subspaces, `V` affine and `U` satisfying P.E.C.: the affine `V` satisfies P.E.C. ([Nee24,
-  Theorem 3.2(iii)]; `pec_of_isAffineSpace`), hence so does `W` by GL26 Lemma A.8
-  (`pec_of_isElementaryDistinguishedSquare`).
-
-The induction is `WeakApproximability.qcqs_induction_of_isElementaryDistinguishedSquare`, for a
-property invariant under isomorphisms, as for LP26 Corollary 1.2.  P.E.C. passes along an
-isomorphism `X ≅ Y` (`pec_of_iso`) by Lemma A.8 for the square formed by the empty open subspace
-of `Y` and the isomorphism.
-
 ### The affine case
 
 [Nee24, Theorem 3.2(iii)] states that for a quasi-compact quasi-separated scheme `X` and a closed

@@ -186,7 +186,7 @@ private theorem exists_isFinite_hom :
       (inf_signedHalfSpace_zero_le σ.1 u (-1)))
 
 /-- **Lemma B.6** (`lem:cd2-toric-step`), properness for toric schemes over a ring: the morphism
-$X_{Δ_u} → X_Δ$ is proper, because over $U_σ$ its source is finite over the projective line. -/
+$X_{Δ_u} → X_Δ$ is proper. -/
 theorem isProper_map_cutFan : IsProper (map R (isRefinement_cutFan Δ u)) := by
   refine (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsProper) (openCover R Δ)).2 fun σ ↦ ?_
   obtain ⟨h, _, e⟩ := exists_isFinite_hom R u σ

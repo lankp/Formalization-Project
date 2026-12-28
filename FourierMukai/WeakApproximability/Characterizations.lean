@@ -12,8 +12,7 @@ public import FourierMukai.WeakApproximability.Defs
 
 Lemmas on the definitions of `FourierMukai/WeakApproximability/Defs.lean`: the conditions that
 define `H[n₀, ∞)`, zero detecting objects, equivalent t-structures, the preferred equivalence class,
-`𝒯^-_c`, `𝒯^b_c` and weak approximability, and the value of `envelope`.  Other files use them, and
-not the bodies of the definitions.
+`𝒯^-_c`, `𝒯^b_c` and weak approximability, and the value of `envelope`.
 -/
 
 @[expose] public section

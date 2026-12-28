@@ -48,12 +48,6 @@ which AxiomMath's derived tensor product and `AlgebraicGeometry.boundedCoherentD
 the derived global sections `AlgebraicGeometry.derivedGlobalSectionsOver` are defined for every
 model.
 
-The statement for complexes follows from the one for coherent modules
-(`AlgebraicGeometry.isBigO_finrank_cohomologyOverField_tensorPow`) by induction on the number of
-nonzero cohomology sheaves, with the truncation triangles: since `L^{⊗ m}` is invertible,
-$E \otimes^{\mathbf{L}} L^{\otimes m}$ is the exact functor $- \otimes L^{\otimes m}$ applied
-to `E`, and $H^i(X, - \otimes L^{\otimes m})$ is a homological functor.
-
 ## References
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.4.
@@ -361,11 +355,7 @@ This is the printed statement: $D^b_{\mathrm{coh}}(X)$ is AxiomMath's
 `Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor`, $L^{\otimes m}$ is
 `Stacks.Ample.tensorPowModule` placed in degree zero, and $H^i(X, -)$ is the cohomology of
 `AlgebraicGeometry.derivedGlobalSectionsOver`; the derived category of `X` is taken in its
-standard model.
-
-The proof passes from coherent modules
-(`AlgebraicGeometry.isBigO_finrank_cohomologyOverField_tensorPow`) to complexes by the truncation
-triangles. -/
+standard model. -/
 @[paper Lan26l "lem:proper_field_estimates_cohomology"]
 theorem finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow [IsProper f]
     (E : DerivedCategory X.Modules) (hE : boundedCoherentDerived X E)

@@ -32,26 +32,11 @@ exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves coproducts, the fo
 
 ## Implementation notes
 
-### Proof
-
-(1) ⇒ (2) ⇒ (3) ⇒ (4) are proved directly: each of `D^-_coh`, `D^b_coh`, `Perf` has a description
-inside `D_qc`, `D^-_coh`, `D^b_coh` preserved by any equivalence (LP26 Lemma 5.9 with Lemma A.9,
-`lem:preferred_eq_class`; Lemma 6.1, `lem:boundedness_via_coaisle`; Stacks 09M8 and 09MB with
-Proposition 3.12, `prop:perfectness`).  (4) ⇒ (1) is by Neeman 1996, Theorem 5.1, and Lemma 2.5,
-`lem:equivalence_or_fully_faithful_via_compacts`.
-
 ### Generality
 
 The implications (1) ⇒ (2) ⇒ (3) ⇒ (4) hold for every exact `Φ`, not necessarily preserving
 coproducts (`isEquivalenceOn_dminusCoh_of_isEquivalence`, `isEquivalenceOn_dbCoh_of_dminusCoh`,
 `isEquivalenceOn_perf_of_dbCoh`); coproducts are used only for (4) ⇒ (1).
-
-[GL26, Lemma 6.1] (`BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`) enters in (2) ⇒ (3).
-Duality over a field (`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`,
-`FieldDual.lean`), the step at closed points of [GL26, Theorem 1.3]
-(`BaseChange.exists_representative_isPseudoCoherent_push_structureDerived`) and [GL26, Proposition
-3.12] in the form for closed points (`Perfectness.perf_of_fibreBoundedSomeClosed`) enter in
-(3) ⇒ (4).
 
 ## References
 

@@ -42,11 +42,11 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 # Full faithfulness of `Φ^T_f` from the local rings of étale neighbourhoods
 
 Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces with `𝒪_X ≅ Rf_*𝒪_Y` and `T` a
-closed subset of `|X|`.  By induction along elementary distinguished squares, `Φ^T_f` is fully
-faithful if it is so after base change to every affine scheme that is étale over `X`; and for an
-affine scheme it is enough to know this for the local rings at the points over `T` that are not
-regular.  If `X` is a scheme, its own local rings suffice.  In all cases `Φ^T_f` has dense image,
-and it is an equivalence if the fibres of `f` over the points of `T` have index `1`.
+closed subset of `|X|`.  The functor `Φ^T_f` is fully faithful if it is so after base change to
+every affine scheme that is étale over `X`; and for an affine scheme it is enough to know this for
+the local rings at the points over `T` that are not regular.  If `X` is a scheme, its own local
+rings suffice.  In all cases `Φ^T_f` has dense image, and it is an equivalence if the fibres of `f`
+over the points of `T` have index `1`.
 
 ## Main results
 
@@ -205,8 +205,8 @@ variable {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f) (h : IsSt
   {Z : Set (Pts X)} (hZ : IsClosed Z)
 
 include hX h in
-/-- The induction of the proof of Theorem 4.15, on the algebraic spaces étale over `X`: by
-AxiomMath's induction principle `qcqs_induction_on_self` ([Stacks, Tag 08GP]) and Theorem 4.14. -/
+/-- The induction of the proof of Theorem 4.15, on the algebraic spaces étale over `X`.  The proof
+uses AxiomMath's `qcqs_induction_on_self` ([Stacks, Tag 08GP]). -/
 private theorem isFF_of_forall_isEtale (hf : IsProperHom f)
     (H : ∀ (W : BigFppfOver B S hS) (a : Affine.space W ⟶ X),
       IsAffine ((toScheme B S hS).obj W) → IsEtale B S hS a.hom →

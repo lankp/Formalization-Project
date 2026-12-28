@@ -32,23 +32,6 @@ over algebraic spaces.
 
 ## Implementation notes
 
-### Proof
-
-Let `K ∈ D^b_coh` with `Φ_K` an equivalence on `D_qc`.  By Remark 2.7
-(`Invariance.isRelPerfOver_of_isEquivalenceOn`), `K` is relatively perfect over each
-`Y_i`; so `Φ_K` is an equivalence on `D^b_coh` (Lemma 10.9, with Corollary 9.4), hence so is
-`Φ_{L(t')^*K}` (Corollary
-12.5 (1)), hence `Φ_{L(t')^*K}` is an equivalence on `D_qc` (Lemma 10.9 over `T`, `L(t')^*K` being
-pseudo-coherent and relatively perfect over each `Y_i ×_S T` by Corollary 6.18), and
-`L(t')^*K ∈ D^b_coh` (Remark 4.2 (1)).
-
-### Results used
-
-Those of `fFOrEquivOn_dbCoh_baseChange_and_surjective_descent` (Proposition 10.12, Theorem 10.13,
-Corollary 12.4) and Remark 2.7 (`Invariance.isRelPerfOver_of_isEquivalenceOn`).
-Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is
-used by name.
-
 ### Non-vacuity
 
 `FourierMukaiExamples/Openness/FibreTransform.lean`.
@@ -119,9 +102,9 @@ flat), if `Y₁` and `Y₂` are Fourier–Mukai `S'`-partners, then `Y₁ ×_{S'
 Fourier–Mukai `T`-partners; the kernel is `L(t')^*K`.
 
 From Remark 2.7 (`Invariance.isRelPerfOver_of_isEquivalenceOn`), Proposition 10.12
-(`ascent_dbCoh_quasiAffine`), Theorem 10.13 (`tfae_descentAscent`),
-Corollary 12.4 (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`) and
-Corollary 9.4 (`dbCoh_obj_of_adjunction_transformOver`, used by name); module docstring.
+(`ascent_dbCoh_quasiAffine`), Theorem 10.13 (`tfae_descentAscent`), Corollary 12.4
+(`preimage_fmLocus_eq_and_preimage_FMLocus_eq`) and Corollary 9.4
+(`dbCoh_obj_of_adjunction_transformOver`).
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.

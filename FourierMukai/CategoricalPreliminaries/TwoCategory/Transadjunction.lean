@@ -622,10 +622,7 @@ omit [HasZeroObject C] [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additi
   [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D] [F.IsTriangulated] in
 /-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), uniqueness: for an adjunction `F ⊣ G` in `Cat`
 with unit `η`, where `(F, ξ)` is a functor of categories with translation, there is a unique natural
-isomorphism `ζ : G T ≅ T G` such that `η` is transnatural.  The proof is that of [GL26]: `ζ` is the
-isomorphism of Lemma B.5(1) (`Trans.existsUnique_isTransAdjunction`), and if `η` is transnatural for
-`ζ'`, then by Lemma B.4 (`Trans.areMates_tfae_isTransAdjunction`) both `(ξ, ζ'⁻¹)` and `(ξ, ζ⁻¹)`
-are mates, so `ζ' = ζ`.  By `unitTransnatural_commShiftIso` and
+isomorphism `ζ : G T ≅ T G` such that `η` is transnatural.  By `unitTransnatural_commShiftIso` and
 `isTriangulated_rightAdjoint_and_isTrinatural`, this `ζ` is the translation isomorphism of the
 triangulated structure of `G`.
 

@@ -43,22 +43,9 @@ As GL26 Remark 5.5 says, it is a version of [Nee23, Corollary 5.10] for the smal
 
 ## Implementation notes
 
-The proof, from `isCompactGeneratorQc_boxObj_of_conservative`
-(`FourierMukai/RelativelyQuasiPerfect/BoxGeneration/BoxProduct.lean`):
-
-1. `T` is quasi-compact, so there is an étale surjection `v : V ⟶ T` from an affine `V`
-   (AxiomMath's `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`).  `v` is
-   separated (étale out of an affine, `isSeparated_of_isEtale_of_isAffine`), locally
-   quasi-finite (étale) and quasi-compact (Stacks 073B), hence quasi-affine by Zariski's main
-   theorem (Stacks 082J, `isQuasiAffineHom_of_isQuasiFinite_isSeparated`).
-2. `W = Y₁ ×_T V ⟶ Y₁` is étale, surjective and quasi-compact (base change of `v`), so `W` is
-   quasi-compact; take an étale surjection `u : U ⟶ W` from an affine `U`, and `s = u ≫ pr₁`.
-3. `s ≫ f₁ = (u ≫ pr₂) ≫ v`; `u ≫ pr₂ : U ⟶ V` is a morphism of affine spaces, hence affine and
-   quasi-affine, so `s ≫ f₁` is quasi-affine (Stacks 03WN).
-4. the base change `h₂ : U ×_T Y₂ ⟶ Y₂` of `s ≫ f₁` is quasi-affine (Stacks 03WO), with
-   `U ×_T Y₂` quasi-compact and quasi-separated, so `Rh₂_*` is conservative on `D_qc` (Lemma 3.2,
-   `AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`); apply
-   `isCompactGeneratorQc_boxObj_of_conservative`.
+The proof uses GL26 Lemma 3.2, Stacks 03WN, 03WO, 073B, 082J and AxiomMath's
+`isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover` and
+`isQuasiAffineHom_of_isQuasiFinite_isSeparated`.
 
 Non-vacuity: every quasi-compact quasi-separated space has a compact generator of `D_qc`
 (`exists_isCompactGeneratorQc`).
@@ -169,9 +156,8 @@ theorem isZero_of_isZero_push_pullback_snd
       (isQuasiSeparated_of_isPullback B S hS sq hgqs)) hYqs N hN h
 
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`): for morphisms `f_i : Y_i ⟶ T` of quasi-compact
-quasi-separated algebraic spaces and compact generators `P_i` of `D_qc(Y_i)`,
-`Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact generator of it.  As stated in
-GL26; proof in the module docstring.
+quasi-separated algebraic spaces and compact generators `P_i` of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂`
+lies in `D_qc(Y₁ ×_T Y₂)` and is a compact generator of it.
 
 Source statement: Let $f_i\colon Y_i \to S$ be morphisms of quasi-compact quasi-separated algebraic
 spaces. If $P_i$ compactly generates $D_{\operatorname{qc}}(Y_i)$ for each $i$, then

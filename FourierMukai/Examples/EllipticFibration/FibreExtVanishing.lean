@@ -76,8 +76,7 @@ theorem structureObj_hom_shift_eq_zero_of_neg (X : AlgebraicSpaces B S hS) {n : 
 
 /-- **`H^n(C, 𝒪_C) = 0` for `n ≠ 0, 1`** on a proper `K`-curve of genus one `π : C ⟶ Spec K` (the
 scheme underlying `U`), seen as an algebraic space: every morphism `𝒪_C ⟶ 𝒪_C[n]` in `D(𝒪_C)` is
-zero.  For the fibres in GL26 Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`); proof in the
-module docstring. -/
+zero.  For the fibres in GL26 Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`). -/
 theorem hom_structureObj_shift_eq_zero_of_isGenusOneCurve (U : BigFppfOver B S hS)
     {K : Type u} [Field K]
     (π : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of K)) (hπ : IsGenusOneCurve π)

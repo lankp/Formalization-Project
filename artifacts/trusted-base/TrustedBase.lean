@@ -9,6 +9,7 @@ import Mathlib.Tactic.CrossRefAttribute
 import Preprints.GL26
 import Preprints.LP26
 import Preprints.Lan26k
+import Preprints.Lan26m
 import Preprints.Spaces.GL26
 import Preprints.Spaces.GL26b
 import Preprints.Spaces.LP26
@@ -62,7 +63,7 @@ namespace TrustedBase
 /-- The module of a constant of `env`, or `.anonymous`. -/
 def moduleOf (env : Environment) (n : Name) : Name :=
   match env.getModuleIdxFor? n with
-  | some i => env.header.moduleNames[i.toNat]!
+  | some i => env.header.modules[i.toNat]!.module
   | none => .anonymous
 
 /-- Whether a constant is the library's or one of `Preprints/`, by the root of its module. -/
@@ -76,8 +77,9 @@ def isAxiomMath (env : Environment) (n : Name) : Bool :=
 /-- The theorems of the modules of `Preprints/`: the statements the comparator checks. -/
 def comparatorStatements (env : Environment) : Array Name := Id.run do
   let mut out : Array Name := #[]
-  for i in [:env.header.moduleNames.size] do
-    if env.header.moduleNames[i]!.getRoot == `Preprints then
+  let modules := env.header.moduleNames
+  for i in [:modules.size] do
+    if modules[i]!.getRoot == `Preprints then
       for ci in env.header.moduleData[i]!.constants do
         if ci matches .thmInfo _ then
           unless ci.name.isInternalDetail do out := out.push ci.name
@@ -228,7 +230,7 @@ def writeTrustedBase : CoreM Unit := do
   let roots := tagged ++ statements
   let (base, interface) := walk env roots
   let mut stacksOf : NameMap (Array String) := {}
-  for i in [:env.header.moduleNames.size] do
+  for i in [:env.header.modules.size] do
     for t in Mathlib.CrossRef.tagExt.getModuleEntries env i do
       if t.database == .stacks then
         stacksOf := stacksOf.insert t.declName ((stacksOf.getD t.declName #[]).push t.tag)

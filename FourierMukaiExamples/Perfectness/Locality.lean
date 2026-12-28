@@ -29,8 +29,6 @@ The hypothesis-carrying notions of GL26 Lemmas 3.5 (`lem:perf_pullback_character
   (`AlgebraicSpace.Representative.exists_represents`) and `0` is pseudo-coherent
   (`nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull`).
 
-The facts on algebraic spaces used are AxiomMath theorems, used by name.
-
 ## Main results
 
 * `FourierMukai.Examples.nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull`: non-vacuity of

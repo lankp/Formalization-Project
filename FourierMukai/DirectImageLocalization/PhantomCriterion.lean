@@ -20,12 +20,8 @@ import FourierMukai.Perfectness.Affine
 Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces with `𝒪_X ≅ Rf_*𝒪_Y`, and
 `T ⊆ |X|` a closed subset.  The functor `Φ^T_f` on the quotient of `D^b_{coh,|f|⁻¹(T)}(Y)` by the
 kernel of `Rf_*` is fully faithful if and only if every morphism of `D^b_{coh,|f|⁻¹(T)}(Y)` that is
-killed by `Rf_*` factors through an object that is killed by `Rf_*`.  In any case such a morphism is
-the composite of two morphisms that are killed by `Rf_*`.
-
-The objects `Lf^*M` need not be bounded.  They are replaced by their truncations `τ^{≥ c-r}`, where
-`r` bounds the cohomological dimension of `Rf_*`: the direct image of the cone of
-`L ⟶ τ^{≥ c-r}L` has no cohomology in degrees above `c - 2`.
+killed by `Rf_*` factors through an object that is killed by `Rf_*`.  Every morphism that is killed
+by `Rf_*` is the composite of two such morphisms.
 
 ## Main results
 
@@ -187,9 +183,8 @@ theorem exists_comp_eq_of_push_map_eq_zero_of_dbCohSupported (hX : IsNoetherianS
       (Perfectness.isGE_push f _ c hc)
     exact hγ.trans ((congrArg (_ ≫ ·) h₀).trans comp_zero)
 
-/-- The fibre `A` of `a` in the proof of Lemma 4.5: as `Rf_*(a)` has a section, `Rf_*A` is a direct
-summand of `Rf_*(cone(π)) ∈ D^{≤c-2}(X)`.  Hence `Rf_*` kills every morphism from `A` to an object
-of `D^{≥c}(Y)`. -/
+/-- The fibre `A` of `a` in the proof of Lemma 4.5: `Rf_*` kills every morphism from `A` to an
+object of `D^{≥c}(Y)`. -/
 private theorem push_map_comp_eq_zero {A' M E F N L : D B S hS Y} {c : ℤ}
     {j : N ⟶ L} {π : L ⟶ M} {δ : M ⟶ N⟦(1 : ℤ)⟧} (hM : Triangle.mk j π δ ∈ distTriang _)
     (hN : (((push f).obj N)⟦(1 : ℤ)⟧).IsLE (c - 2)) {k : A' ⟶ M} {a : M ⟶ E}

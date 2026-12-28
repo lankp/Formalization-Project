@@ -41,17 +41,6 @@ global function is a natural endomorphism of the identity of `D(𝒪_X)` commuti
   theorem for `E = 𝒪_X`): if every `g : 𝒪_X ⟶ 𝒪_X[n]` is `t ≫ θ` for some endomorphism `t` of
   `𝒪_X`, then every `g` is `θ ≫ t[n]` for some `t`.
 
-## Implementation notes
-
-### Proof
-
-Multiplication by a global section `a` is a natural endomorphism of the identity of `𝒪_X`-modules,
-the structure ring being commutative (AxiomMath's `globalSectionToEnd`, with value `globalSmul` on
-a module).  Mathlib's `NatTrans.mapDerivedCategory` turns it into a natural endomorphism of the
-identity of `D(𝒪_X)` commuting with the shift; naturality on `θ` and the shift compatibility give
-the claim, and every endomorphism of `𝒪_X` in `D(𝒪_X)` is multiplication by its value at `1`
-(`endUnitSection_injective` and `endUnitSection_globalSmul`, the functor `M ↦ M[0]` being full).
-
 ## References
 
 * [GL26] Theorem 1.7.

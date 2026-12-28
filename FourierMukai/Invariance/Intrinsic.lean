@@ -19,7 +19,7 @@ subcategories of weakly approximable triangulated categories*, Theorem B.  For N
 spaces each of these subcategories is cut out of the previous one by a condition on `Hom` groups and
 shifts (`FourierMukai/Invariance/`).  This file holds the part that is pure category theory.
 
-## What is proved
+## Main results
 
 For `F : C ⥤ D` restricting to an equivalence `P → Q` (`CategoricalPreliminaries.IsEquivalenceOn`):
 

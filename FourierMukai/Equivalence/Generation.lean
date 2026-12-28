@@ -22,7 +22,7 @@ an adjunction `F ⊣ R` of pretriangulated categories with a compact generator, 
 against `Type w`-indexed direct sums (`IsCompactAb.{w}`, Stacks 07LS; for `D_qc` of an
 algebraic space, `w = u` while the Hom universe is `u + 1`).
 
-## What is proved
+## Main results
 
 * `isIso_of_bijective_postcomp`: a morphism `f` such that postcomposition with `f` is bijective on
   morphisms out of every compact object is an isomorphism (Stacks 09SJ).
@@ -43,17 +43,6 @@ algebraic space, `w = u` while the Hom universe is `u + 1`).
 * `fullyFaithful_iff_and_isEquivalence_iff_generator`: `F` is fully faithful iff the unit is
   invertible at `G₁`, and an equivalence iff moreover the counit is at `G₂`: GL26's "in
   particular" clause.
-
-## Proof
-
-"Fully faithful on `Perf` ⇒ fully faithful" uses the right adjoint: for `P, A` compact, `Hom(A, P) →
-Hom(A, RFP)` is `Hom(A, P) → Hom(FA, FP)` followed by adjunction, so the unit at `P` is invertible
-by the criterion above.  The right adjoint preserves coproducts because `F` preserves compact
-objects (Neeman 1996, Theorem 5.1: `Adjunction.preservesColimitsOfShape_iff`), so the iso-locus of
-the unit is all of the category (dévissage).  For equivalences, "on `D_qc`" and "on `Perf`" agree by
-Lemma 2.5; from "on `D^b_coh`" one has full faithfulness, and the counit is invertible on `D^b_coh`,
-hence on `Perf`, hence everywhere.  It is applied to Lemma 10.9 in
-`FourierMukai/Equivalence/Induced.lean`.
 
 ## Implementation notes
 

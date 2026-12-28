@@ -14,23 +14,9 @@ public import FourierMukai.Tags.Attribute
 # GL26 Definition 8.1 (`def:homologically_reflexive`): derived reflexivity
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §8
-(`sec:derived_reflexive`), over an algebraic space `X`:
-
-* **the canonical morphism** `E ⟶ R𝓗om(R𝓗om(E, A), A)` of GL26's Remark after Definition 8.1
-  (`reflexMap`): the morphism corresponding to the identity of `R𝓗om(E, A)` under
-
-  `Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅ Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E ⊗^L R𝓗om(E, A), A)
-    ≅ Hom(E, R𝓗om(R𝓗om(E, A), A))`,
-
-  i.e. the transpose, under `- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` (Stacks 08J8), of the
-  symmetry `E ⊗^L R𝓗om(E, A) ≅ R𝓗om(E, A) ⊗^L E` (Stacks 0FPT, `tensorBraiding`) followed by the
-  evaluation `R𝓗om(E, A) ⊗^L E ⟶ A` (the counit of `- ⊗^L E ⊣ R𝓗om(E, -)`, `evalMap`);
-* **Definition 8.1** (`IsDerivedReflexive`): `E` is *derived `A`-reflexive* if the canonical
-  morphism is an isomorphism and `E`, `R𝓗om(E, A)` are bounded pseudo-coherent complexes;
-* **the change of `A`**: an isomorphism `A ≅ A'` induces an isomorphism
-  `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A'), A')` (`doubleDualIsoOfIso`), compatible with the
-  canonical morphisms (`reflexMap_comp_doubleDualIsoOfIso`), so derived `A`-reflexive objects are
-  derived `A'`-reflexive (`IsDerivedReflexive.of_iso`).
+(`sec:derived_reflexive`), over an algebraic space `X`. `E` is *derived `A`-reflexive*
+(`IsDerivedReflexive`) if the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` (`reflexMap`) is an
+isomorphism and `E`, `R𝓗om(E, A)` are bounded pseudo-coherent complexes.
 
 ## Main definitions
 
@@ -51,8 +37,10 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅ Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E ⊗^L R𝓗om(E, A), A) ≅ Hom(E,
   R𝓗om(R𝓗om(E, A), A))` given by the adjunctions `- ⊗^L E ⊣ R𝓗om(E, -)` and `- ⊗^L R𝓗om(E, A) ⊣
   R𝓗om(R𝓗om(E, A), -)` and the symmetry of `⊗^L`.
-* `FourierMukai.Reflexivity.homEquiv_symm_reflexMap`: the transpose of the canonical morphism is
-  the symmetry followed by the evaluation.
+* `FourierMukai.Reflexivity.homEquiv_symm_reflexMap`: the transpose of the canonical morphism under
+  `- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` (Stacks 08J8) is the symmetry
+  `E ⊗^L R𝓗om(E, A) ≅ R𝓗om(E, A) ⊗^L E` (Stacks 0FPT, `tensorBraiding`) followed by the evaluation
+  `R𝓗om(E, A) ⊗^L E ⟶ A` (`evalMap`).
 * `FourierMukai.Reflexivity.IsBoundedPseudoCoherent.of_iso`: bounded pseudo-coherence is invariant
   under isomorphism.
 * `FourierMukai.Reflexivity.IsDerivedReflexive.of_iso`: for `α : A ≅ A'`, a derived `A`-reflexive
@@ -71,8 +59,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * "Bounded pseudo-coherent complex" (`IsBoundedPseudoCoherent`): pseudo-coherent (Stacks 08FT,
   `AlgebraicSpace.IsPseudoCoherent`) with cohomology sheaves vanishing outside a bounded range
   (AxiomMath's `DerivedCategoryB.IsBounded`).
-* Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*, Definition 1.3.1 is the
-  model; nothing of it is used.
+* Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*, Definition 1.3.1.
 
 ## References
 
@@ -219,9 +206,8 @@ def doubleDualIsoOfIso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
 
 /-- **The canonical morphism commutes with a change of `A` along an isomorphism**: for
 `α : A ≅ A'`, the canonical morphism for `A` followed by `doubleDualIsoOfIso E α` is the
-canonical morphism for `A'`.  Proof on transposes: dinaturality of Stacks 08J8 in the internal-Hom
-variable (AxiomMath's `smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`),
-naturality of the symmetry, and naturality of the evaluation. -/
+canonical morphism for `A'`. The proof uses Stacks 08J8 and AxiomMath's
+`smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`. -/
 theorem reflexMap_comp_doubleDualIsoOfIso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
     reflexMap E A ≫ (doubleDualIsoOfIso E α).hom = reflexMap E A' := by
   apply ((tensorSheafHomAdj (sheafHomObj E A')).homEquiv E A').symm.injective

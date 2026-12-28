@@ -47,30 +47,10 @@ quasi-separated étale `s : Y ⟶ X` from a scheme; this holds for some étale p
 
 ### The proposition of Avramov, Iyengar and Lipman
 
-[AIL11, Proposition 1.3.3], (ii) ⇒ (i), is proved by the argument of [AIL10, 2.2 and
-Proposition 2.3] (due to Foxby), on a Noetherian scheme `U` regarded as an algebraic space, with
-`(-)^† = R𝓗om(-, A)` and `δ` the canonical morphism (`Reflexivity.reflexMap`):
-
-* **Triangle identity** (Stacks 0A89; `reflexMap_comp_map_reflexMap`): `δ_{E^†} ≫ (δ_E)^† = 𝟙`.
-  Proved on transposes under `- ⊗^L E ⊣ R𝓗om(E, -)` from the dinaturality of the evaluation
-  (`Reflexivity.homEquiv_symm_comp_sheafHom_map`), the naturality of the symmetry and its
-  involutivity (`braid_hom_braid_hom`, from the symmetric monoidal structure `Mates.symmetricD`).
-* **Naturality** (`comp_reflexMap`): `g ≫ δ_{E'} = δ_E ≫ (g^†)^†`.
-* Let `F = E^†`.  By the triangle identity `δ_F` is a split monomorphism, and `F^{††} ≅ F`
-  (`(α^†)` for the given `α : E ≅ E^{††}`).  The cohomology sheaves of `F` are coherent (`F` is
-  pseudo-coherent with quasi-coherent cohomology, Stacks 0A8A and 08IK), so `δ_F` is an
-  isomorphism (`isIso_of_isSplitMono_of_iso`, below).  The triangle identity at `F` makes
-  `δ_{F^†} = δ_{E^{††}}` invertible, and naturality along `α` makes `δ_E` invertible.
-* **A split monomorphism `i : P ⟶ Q` with `Q ≅ P` is invertible when `P` has coherent
-  cohomology** (`isIso_of_isSplitMono_of_iso`): `Q ≅ P ⊕ C` for the cone `C` of `i`, so
-  `H^n(P) ≅ H^n(P) ⊕ H^n(C)`, and **cancellation** (`isZero_of_iso_biprod`) gives `H^n(C) = 0`:
-  over an affine étale chart `W` the sections `M(W)` of a quasi-coherent module of finite type
-  form a finite `Γ(W, 𝒪)`-module (AxiomMath's `module_finite_sections_of_isFiniteTypeOnSite`), a
-  surjective endomorphism of a finite module over a commutative ring is injective (Vasconcelos;
-  Mathlib's `OrzechProperty.injective_of_surjective_endomorphism`), so `N(W) = 0`, and a module
-  vanishing on the affine charts is zero (`isZero_of_forall_isAffineChart_subsingleton`).
-
-The finiteness used is that of `H^n(R𝓗om(E, A))` on `U`.
+[AIL11, Proposition 1.3.3], (ii) ⇒ (i), is proved on a Noetherian scheme regarded as an algebraic
+space, by the argument of [AIL10, 2.2 and Proposition 2.3].  The proof uses AxiomMath's
+`module_finite_sections_of_isFiniteTypeOnSite` and Mathlib's
+`OrzechProperty.injective_of_surjective_endomorphism`.
 
 ### Non-vacuity
 
@@ -241,10 +221,10 @@ theorem isIso_reflexMap_of_iso {E F : D B S hS X} (α : E ≅ F) (A : D B S hS X
   exact IsIso.of_isIso_comp_right _
     (((AlgebraicSpace.sheafHom _).map (((AlgebraicSpace.sheafHom _).map α.hom.op).app A).op).app A)
 
-/-- **[AIL11, Proposition 1.3.3], (i) ⇔ (ii)**: for a Noetherian scheme `U` and
-`F, A ∈ D^b_coh(U)`, `F` is derived `A`-reflexive if and only if `R𝓗om(F, A)` is bounded above and
-there is an isomorphism `F ≅ R𝓗om(R𝓗om(F, A), A)`.  The argument is [AIL10, 2.2 and
-Proposition 2.3]; see the module docstring.  The scheme is regarded as an algebraic space.
+/-- **[AIL11, Proposition 1.3.3], (i) ⇔ (ii)**: for a Noetherian scheme `U` and `F, A ∈ D^b_coh(U)`,
+`F` is derived `A`-reflexive if and only if `R𝓗om(F, A)` is bounded above and there is an
+isomorphism `F ≅ R𝓗om(R𝓗om(F, A), A)`.  The proof is that of [AIL10, 2.2 and Proposition 2.3].  The
+scheme is regarded as an algebraic space.
 
 Source statement: "Let $X$ be a noetherian scheme, and $A, F \in D^b_c(X)$.  Then the following
 conditions are equivalent.  (i) $F$ is derived $A$-reflexive.  (ii) $\mathbf{R}\mathcal{H}om_X(F, A)

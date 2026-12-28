@@ -61,28 +61,14 @@ adjoint of `Rf_* : D_qc(Y) ⥤ D_qc(X)` (`upperTimes`, Stacks 0E55).
 
 ## Implementation notes
 
-### Proof of (2)
-
-* `f^×` lowers lower bounds by a fixed amount (`upperTimes_isGE`, Stacks 0E56, proved here from the
-  uniform bound of Stacks 08FA (2) exactly as AxiomMath proves it for its own right adjoint), so
-  `f^× P ∈ D^+_qc(Y)`.
-* `ℝ𝓗om(E, f^× P) ∈ D^+_qc(Y)` (`dplusQc_sheafHomObj_of_isPseudoCoherent`): Stacks 0A8A, étale
-  locality of `ℝ𝓗om` (Stacks 04LX, 08JB) and Stacks 0A6H.
-* For a compact generator `G` of `D_qc(Y)` and `n ∈ ℤ`, tensor/hom, `Rf_* ⊣ f^×` and the
-  compatibility of `⊗^L` and `Rf_*` with shifts give
-  `Hom(G[n], ℝ𝓗om(E, f^× P)) ≃ Hom((Rf_*(G ⊗^L E))[n], P)` (`homEquivShift`).
-* `Rf_*(G ⊗^L E)` is perfect because `E` is `f`-quasi-perfect, and `P` is bounded above, so the
-  right-hand side vanishes for `n ≪ 0` (Stacks 0GFH, AxiomMath's
-  `AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator`).  By Stacks 0GFH again,
-  `ℝ𝓗om(E, f^× P)` is bounded above.
+The proof uses AxiomMath's `tfae_isLE_of_isPerfect_generator` (Stacks 0GFH).
 
 ### Claim (3)
 
-This is Stacks 0D0S (`ℝ𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian space).  AxiomMath
-proves 0D0S only for the internal Hom *complex* of chosen models, in a raised module universe
-(`AlgebraicGeometry.Space.derivedCategoryBPlus_isCoherentOnSite_sheafHomComplex`); its comparison
-with `smallEtaleDerivedSheafHom` (`ℝ𝓗om` here) is
-`FourierMukai/AlgebraicSpace/InternalHom/Coherence.lean`. Claim (3) is
+This is Stacks 0D0S (`ℝ𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian space).  AxiomMath's
+form, for the internal Hom *complex*
+(`AlgebraicGeometry.Space.derivedCategoryBPlus_isCoherentOnSite_sheafHomComplex`), is compared with
+`ℝ𝓗om` in `FourierMukai/AlgebraicSpace/InternalHom/Coherence.lean`.  Claim (3) is
 `isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`, and
 `dbCoh_sheafHomObj_upperTimes_structureSheafQc` for the parenthetical
 `ℝ𝓗om(E, f^× 𝒪_X) ∈ D^b_coh(Y)`.
@@ -144,10 +130,8 @@ theorem isQuasiPerfect_tensorObj_of_perf
 /-! ### `f^×` and lower bounds (Stacks 0E56) -/
 
 /-- **Stacks 0E56** for `f^×`: for `f` as in Stacks 0E55 with quasi-compact target, there is `N`
-such that `f^×` sends `D_qc(X) ∩ D^{≥ c}` into `D^{≥ c - N}`.  The proof is AxiomMath's
-(`isGE_quasicoherentDerivedRightAdjoint_obj`, for its own right adjoint), run for `upperTimes`:
-for `d = c - N - 1`, `Rf_*(τ_{≤ d} f^× K) ∈ D^{≤ c - 1}` (Stacks 08FA (2)), so the truncation map
-`τ_{≤ d} f^× K ⟶ f^× K` is adjoint to a morphism into `K ∈ D^{≥ c}`, hence zero. -/
+such that `f^×` sends `D_qc(X) ∩ D^{≥ c}` into `D^{≥ c - N}`.  AxiomMath's
+`isGE_quasicoherentDerivedRightAdjoint_obj` is the statement for its own right adjoint. -/
 theorem upperTimes_isGE {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
     ∃ N : ℤ, ∀ (K : (Dqc X).FullSubcategory) (c : ℤ), K.obj.IsGE c →
@@ -301,10 +285,7 @@ quasi-compact quasi-separated algebraic spaces (`IsQcqsHom f`, `X` quasi-compact
 `f`-quasi-perfect pseudo-coherent object.  If `f^× 𝒪_X` has coherent cohomology and `Y` is
 Noetherian, then `ℝ𝓗om(E, f^× 𝒪_X)` is pseudo-coherent.
 
-Proof: `f^× 𝒪_X` is bounded below (Stacks 0E56, `RelativelyQuasiPerfect.upperTimes_isGE`) and
-`ℝ𝓗om(E, f^× 𝒪_X)` is bounded (claim (2)); Stacks 0D0S for `ℝ𝓗om` and Stacks 08IK
-(`isPseudoCoherent_smallEtaleDerivedSheafHom`,
-`FourierMukai/AlgebraicSpace/InternalHom/Coherence.lean`) then give pseudo-coherence. -/
+The proof uses Stacks 0E56, 0D0S, 08IK. -/
 theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)

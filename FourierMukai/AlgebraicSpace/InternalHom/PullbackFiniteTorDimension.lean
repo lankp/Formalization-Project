@@ -32,14 +32,10 @@ spaces, `E` pseudo-coherent on `X` and `G ∈ D^+_{qc}(X)`.  The canonical morph
 
 ## Implementation notes
 
-By Stacks 0A8A it suffices that `ρ_f` is an isomorphism.  Let `p : U ⟶ X` be an étale presentation
-and `q : V ⟶ Y` one that factors through `Y ×_X U`, with `g : V ⟶ U` over `f`.  The composition law
-of `ρ` writes `ρ_{f ∘ q}` through `Lq^*ρ_f` and `ρ_q`, and `ρ_{p ∘ g}` through `Lg^*ρ_p` and `ρ_g`.
-Now `ρ_p` and `ρ_q` are isomorphisms because `p` and `q` are étale (Stacks 04LX, 08JB), and `ρ_g` is
-one by the affine case ([GW23, Proposition 22.70]), which is AxiomMath's
+The statement for `D_{qc}` is that `ρ_f` is an isomorphism, by Stacks 0A8A. The affine case
+([GW23, Proposition 22.70]) is AxiomMath's
 `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent` (Stacks 0E4Q (3),
-0E4R).  Hence `Lq^*ρ_f` is an isomorphism, and so is `ρ_f`, since `q` is faithfully flat
-([GL26, Lemmas 2.14 and 2.15]).
+0E4R).
 
 "`f` of finite Tor dimension" is AxiomMath's `AlgebraicGeometry.Space.HasFiniteTorDimension f`:
 for every square of affine étale charts over `f`, the ring map has finite Tor dimension (the

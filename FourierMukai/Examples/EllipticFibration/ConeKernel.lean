@@ -26,13 +26,9 @@ The geometric half (for a closed immersion `g`, the unit `𝒪 ⟶ Rg_*𝒪` is 
 epimorphism `w` with the kernel of the structure map) is
 `FourierMukai/Examples/EllipticFibration/IdealSheaf.lean`.
 
-## Proof
+## Implementation notes
 
-The short exact sequence `0 ⟶ ker v ⟶ M ⟶ N ⟶ 0` (AxiomMath's
-`Stacks.Homology.kernelSequence_shortExact`) gives a distinguished triangle of `D(A)`
-(Mathlib's `DerivedCategory.triangleOfSES`); its rotation and the given triangle have isomorphic
-first morphisms, hence isomorphic third objects (`Pretriangulated.exists_iso_of_arrow_iso`):
-`C ≅ (ker v)[0][1]`.
+The proof uses AxiomMath's `kernelSequence_shortExact`.
 
 ## References
 

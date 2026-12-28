@@ -199,11 +199,8 @@ theorem isIso_theta_of_torIndep
 quasi-compact quasi-separated algebraic spaces with `q` étale, the `^*`-`_*` base change map
 `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an isomorphism.
 
-Proof: `q` étale is flat (AxiomMath's `isFlat_of_isEtale`), so the fibered square is tor-independent
-by Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`, first claim: a fibered square with a flat
-leg; AxiomMath's `torIndependent_of_isFlat_left` and the symmetry of Tor independence), and `θ_□` is
-invertible by Stacks 08IR.  The same holds for `q` flat (`isIso_theta_of_isFlat`).  The proof uses
-08F4, 08FA (1), 08IR, 0D6D, "flat ⟹ Tor independent" and its symmetry.
+The proof uses Lemma 6.10, Stacks 08IR, 08F4, 08FA, 0D6D and AxiomMath's `isFlat_of_isEtale` and
+`torIndependent_of_isFlat_left`.
 
 Source statement: Assume \eqref{diag:abstract_base_change} is fibered. The base change morphism
 \eqref{eq:upper_star_lower_star} is an isomorphism if $q$ is \'{e}tale. -/

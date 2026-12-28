@@ -12,12 +12,10 @@ public import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
 /-!
 # GL26 Theorem 1.7: spherical fibres
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), proved in §11.  The proof reduces,
-by Theorem 10.13 (`thm:descent_ascent`) and Proposition 11.4
-(`prop:derived_pullback_ideal_sheaf`), to the fibres of the fibration over field-valued points.  The
-fibre statement is that the twist along the structure sheaf of the fibre is an equivalence
-(`isEquivalence_resFunctor_diagCone`, `FourierMukai/Examples/EllipticFibration/FibreTwist.lean`, by
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), **Theorem
+1.7** (`thm:elliptic_fibration_autoequivalence`), proved in §11.  The fibre statement is that the
+twist along the structure sheaf of the fibre is an equivalence (`isEquivalence_resFunctor_diagCone`,
+`FourierMukai/Examples/EllipticFibration/FibreTwist.lean`, by
 `SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily_of_isRightAdjoint`).
 
 For a morphism `π : C ⟶ P` of algebraic spaces (`P = Spec K` a field-valued point of the base, `C`

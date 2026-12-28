@@ -93,10 +93,7 @@ theorem dminusCoh_of_isPseudoCoherent
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), **forward implication and boundedness**, from
 Proposition 3.12, (3) ⇒ (1): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and an
 `f`-perfect `E ∈ D^-_coh(Y)`, `E` is `f`-quasi-perfect and has bounded cohomology
-(`E ∈ D^b_coh(Y)`).  Proof: `E` is pseudo-coherent (Stacks 08IK) and Lemma 5.7 applies; an
-`f`-perfect object is bounded (Remark 4.2 (1)).  The converse is
-`isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`
-(`FourierMukai/BaseChange/Properness/Converse.lean`). -/
+(`E ∈ D^b_coh(Y)`). The proof uses Lemma 5.7, Remark 4.2 (1) and Stacks 08IK. -/
 theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace X)
     (hY : IsNoetherianSpace Y) (hf : IsProperHom f) {E : D B S hS Y} (hE : DminusCoh Y E)

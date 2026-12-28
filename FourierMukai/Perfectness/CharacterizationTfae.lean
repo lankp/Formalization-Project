@@ -21,20 +21,6 @@ the last claim (descent of perfectness) is `perf_of_perf_pull_of_flat_surjective
 
 * `perf_tfae`: **Proposition 3.12**, the nine conditions are equivalent.
 
-## Implementation notes
-
-### Proof
-
-(1) ⇒ (2) ⇒ (3) ⇒ (4) ⇒ (8) ⇒ (9) ⇒ (1), the steps being
-`Perfectness.hasFiniteFlatDimension_of_perf`,
-Lemma 3.1 (`Perfectness.tensorPointBounded_of_hasFiniteFlatDimension`), Lemma 3.3
-(`fibreBounded_of_tensorPointBounded`),
-Lemma 3.4 (`homBounded_of_fibreBounded`), (8) ⇒ (9)
-(`Perfectness.homPointBounded_of_homBounded`) and
-Lemma 3.6 (`perf_of_homPointBounded`); (4) ⇒ (5), (6) ⇒ (7) are immediate, and (5) ⇒ (1),
-(7) ⇒ (1) are Lemma 3.8 and Lemma 3.9 with (4) ⇒ (1) (`perf_of_fibreBoundedSome`,
-`Perfectness.perf_of_fibreBoundedSomeClosed`).
-
 ## References
 
 * GL26 §3, Proposition 3.12, Lemmas 3.1, 3.3, 3.4, 3.6, 3.8, 3.9.
@@ -66,8 +52,7 @@ finite flat dimension; (3) `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)` for every r
 point; (4) `Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point; (5) every point has
 a representative `i` with `Li^*E ∈ D^b_qc(Spec k)`; (6) as (4), for the closed points; (7) as (5),
 for the closed points; (8) `R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`; (9)
-`R𝓗om(E, Ri_*𝒪_{Spec k}) ∈ D^b_qc(X)` for every representative `i` of every point.  Proof: module
-docstring.
+`R𝓗om(E, Ri_*𝒪_{Spec k}) ∈ D^b_qc(X)` for every representative `i` of every point.
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. For any $E\in
 D^b_{\operatorname{qc}}(X)$ pseudocoherent, the following are equivalent: (1) $E$ is perfect (2) $E$

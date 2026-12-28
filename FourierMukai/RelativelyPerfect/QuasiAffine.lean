@@ -39,29 +39,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ### Lemma 4.4 as stated
 
-The canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a quasi-affine morphism
-(Stacks 081X, 086S; AxiomMath's `directImageSpec`, `toDirectImageSpec`,
-`isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`): for `f` quasi-affine and qcqs take
-`j = (toDirectImageSpec f).left` and `p` the structure morphism of `directImageSpec f`, and apply
-`pushReflectsBounded_comp_of_factorization` (`pushReflectsBounded_of_isQuasiAffineHom`).
-
-### Proof
-
-*Affine `p`.*  On `D_qc(P)`, `Rp_*` preserves `D^{≤ n}` (Stacks 08F7/073H,
-`Perfectness.isLE_push_of_isAffineHom`) and `D^{≥ n}` (`Perfectness.isGE_push`), and it reflects
-zero objects (Stacks 0E4R,
-`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`); `D_qc(P)` is
-stable under the truncations (Stacks 06UQ: `AlgebraicGeometry.Space.qcohDerived_truncLE`,
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).  By `isLE_of_isLE_obj` and
-`isGE_of_isGE_obj` (`FourierMukai/RelativelyPerfect/Bounded.lean`), `Rp_*` reflects `D^{≤ n}` and
-`D^{≥ n}` on `D_qc(P)`.  So `Rf'_*` is conservative and `t`-exact.
-
-*Open immersion `j`.*  The counit `Lj^* Rj_* E ⟶ E` is invertible
-(`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`) and `Lj^*` commutes
-with cohomology sheaves (`j` is étale), so `Rj_*E ∈ D^b_qc` gives `E ≅ Lj^*Rj_*E ∈ D^b_qc` (Stacks
-08F4).  No hypothesis on `E`.
-
-*Factorization.*  `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E) and `Rj_*E ∈ D_qc(P)` (Stacks 08FA).
+The factorization of a quasi-compact quasi-separated quasi-affine morphism into a quasi-compact open
+immersion and an affine morphism is Stacks 081X and 086S: AxiomMath's `directImageSpec` and
+`isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`.
 
 ### Formal statements
 
@@ -187,9 +167,7 @@ theorem pushReflectsBounded_comp_of_factorization {Y P X : AlgebraicSpaces B S h
 
 /-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`), as stated in GL26: for a quasi-affine
 morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, `Rf_*` reflects boundedness
-on `D_qc(Y)`.  Proof: the canonical factorization of Stacks 081X, the first map an open immersion
-(086S) and quasi-compact (03KS), the second affine; then
-`pushReflectsBounded_comp_of_factorization`.
+on `D_qc(Y)`. The proof uses Stacks 081X, 086S, 03KS.
 
 Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of quasi-compact quasi-separated
 algebraic spaces. If $E\in D_{\operatorname{qc}}(Y)$ satisfies $\mathbf{R}f_\ast E \in

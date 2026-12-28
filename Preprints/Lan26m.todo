@@ -6,7 +6,7 @@
 # "ready": a declaration carries it, and its statement is not written here yet; "nothing to
 # state": a remark, or a part of one, that asserts no mathematical statement; "definition": an
 # environment that only recalls a definition.  Definitions, setups, notation, numbered equations
-# and questions are not listed.
+# and questions are not listed.  `results/TODO.md` says what the open results wait for.
 conj:intro-bondal-orlov	nothing to state	Conjecture 1.1: a conjecture, not a result
 thm:intro-spaces	open	Theorem 1.2
 cor:intro-varieties	open	Corollary 1.3
@@ -29,15 +29,15 @@ prop:rational-well-defined-indep	open	Proposition 8.18 (1)
 prop:rational-well-defined-local	open	Proposition 8.18 (2)
 prop:rational-well-defined-points	open	Proposition 8.18 (3)
 prop:rational-well-defined-etale	open	Proposition 8.18 (4)
-rem:birational-definitions	open	Remark 8.19
+rem_birational_definitions_comparison	open	Remark 8.19, the comparison of the definitions
 cor:rational-forced-property	open	Corollary 8.20 (1)
 cor:rational-forced-one	open	Corollary 8.20 (2)
 cor:rational-forced-all	open	Corollary 8.20 (3)
-rem:vanishing-comparison	open	Remark 9.12
+rem:vanishing-comparison	ready	Remark 9.12
 lem_vanishing_discrepancies_one_open	open	Lemma 9.13 (3): the restriction of a klt pair to an open subscheme
 lem:vanishing-discrepancies-model-regular	open	Lemma 9.13 (4)
 lem:vanishing-log-resolution	open	Lemma 9.14
-rem:vanishing-finite-literature	open	Remark 9.19
+rem:vanishing-finite-literature	nothing to state	Remark 9.19
 thm:murayama-kv	open	Theorem 9.22 (1)
 thm:murayama-rational	open	Theorem 9.22 (2)
 thm:murayama-splinter	open	Theorem 9.22 (3)
@@ -64,20 +64,20 @@ thm:klt-models-lm-bpf	open	Theorem 10.18 (3)
 thm:klt-extraction-klt	open	Theorem 10.19 (1)
 thm:klt-extraction-nef	open	Theorem 10.19 (2)
 thm:klt-extraction-support	open	Theorem 10.19 (3)
-rem:klt-models-xu	open	Remark 10.20
+rem:klt-models-xu	nothing to state	Remark 10.20
 cor:klt-local	open	Corollary 10.21
 prop:klt-type-local	open	Proposition 11.3
 lem:klt-localize-klt	open	Lemma 11.5 (1)
 lem:klt-localize-pair	open	Lemma 11.5 (2)
 prop:klt-descent	open	Proposition 11.6
-rem:klt-descent-literature	open	Remark 11.7
+rem:klt-descent-literature	nothing to state	Remark 11.7
 thm:spaces-classes	open	Theorem 11.9
 cor:spaces-resolutions	open	Corollary 11.10
 cor:spaces-klt-atlas	open	Corollary 11.11
 thm:klt-global	open	Theorem 11.12
 cor:klt-global-equivalence	open	Corollary 11.13
 thm:spaces-singular-klt	open	Theorem 11.14 (2)
-rem:spaces-unit	open	Remark 11.15
+rem:spaces-unit	ready	Remark 11.15
 cor:varieties	open	Corollary 11.16
 rem:varieties-gorenstein	open	Remark 11.17
-rem:cd2-shen-sun	open	Remark A.8
+rem_cd2_shen_sun_literature	nothing to state	Remark A.8, the comparison with [Shen/Sun 2026] is a citation

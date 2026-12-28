@@ -68,8 +68,8 @@ end Cast
 variable {W Y : Scheme.{u}} [IsNoetherian W] [IsNoetherian Y] [IsNormal W] [IsNormal Y]
   {ω ω' : quasiCoherentDerivedCategory W}
 
-/-- The naturality of the trace: an isomorphism $\varphi \colon \omega \to \omega'$ and
-$h^!\varphi$ transport the data which define $K_W$ and $K_Y$.  Hence, $K_Y$ does not change. -/
+/-- The naturality of the trace: an isomorphism $\varphi \colon \omega \to \omega'$ and $h^!\varphi$
+transport the data which define $K_W$ and $K_Y$, and $K_Y$ does not change. -/
 theorem canonicalDivisor_map (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
     (hω : IsDualizingComplex ω.obj) (hω' : IsDualizingComplex ω'.obj) (s : RationalSection ω.obj)
     (φ : ω ≅ ω') :
@@ -104,8 +104,8 @@ theorem canonicalDivisor_shift (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
   have := hd.shift h (add_sub_cancel n _)
   rwa [map_cohomologyShiftIso_inv_cast _ d (add_sub_cancel n _)] at this
 
-/-- Since the isomorphism $\tau$ of the stalks at a generic point is linear, the section `f s` gives
-the section $(h^*f) s_Y$ on `Y`.  Thus, $K_Y$ changes by $\operatorname{div}(h^*f)$. -/
+/-- The section `f s` gives the section $(h^*f) s_Y$ on `Y`, and $K_Y$ changes by
+$\operatorname{div}(h^*f)$. -/
 theorem canonicalDivisor_smul (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
     (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (f : W.GenericFunctions)
     (hf : ∀ η, f η ≠ 0) :

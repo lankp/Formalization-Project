@@ -39,19 +39,6 @@ What is proved here:
 
 ## Implementation notes
 
-### Proof
-
-The first claim is AxiomMath's Stacks 08H4 for algebraic spaces
-(`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`) and 08H6
-(`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`).  For the second claim, a flat
-surjective quasi-compact `f` is a one-member fpqc covering
-(`AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective`, Stacks 03MQ);
-`m`-pseudo-coherence descends along fpqc coverings for objects of `D_QCoh`
-(`AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`, Stacks
-0DL1), and pseudo-coherence is `m`-pseudo-coherence for every `m` (Stacks 08FU (2)).  For Noetherian
-`X`, `Y`, the morphism `f` is quasi-compact because `Y` is quasi-compact and `X` quasi-separated
-(Stacks 073B, `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`).
-
 ### Formal statements
 
 * "Faithfully flat" is flat and surjective (`IsFlatHom f ∧ IsSurjective B S hS f.hom`, Stacks
@@ -115,8 +102,7 @@ theorem perf_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X}
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim: for
 `f : Y ⟶ X` flat, surjective and quasi-compact and `E ∈ D_qc(X)`, if `Lf^*E` is pseudo-coherent then
-so is `E`.  The proof is that of [GL26]: `{f}` is an fpqc covering (Stacks 03MQ), and
-`m`-pseudo-coherence (Stacks 08FT, 08FU (2)) descends along it for every `m` (Stacks 0DL1).
+so is `E`.  From Stacks 03MQ, 08FU (2) and 0DL1.
 
 Source statement: Let $f\colon Y \to X$ be a morphism of algebraic spaces and $E\in D(X)$. [...]
 Additionally, if $E\in D_{\operatorname{qc}}(X)$ and $f$ is flat, surjective and quasi-compact, then

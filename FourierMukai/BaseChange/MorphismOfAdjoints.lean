@@ -61,34 +61,12 @@ Here the statement is made **on `D_qc`**, as in [GL26].
 
 ## Implementation notes
 
-### Proof
+`PushQcqs C` says that the morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube, along which `R(-)_*` is
+taken, are quasi-compact and quasi-separated.  In Setup 2.20 all spaces are Noetherian and this
+holds (`pushQcqs_setupCube`).
 
-The abstract `FMCube.counitSquare_alpha_beta` is condition (2) of Lemma 7.4 on `D(𝒪)`, the pasting
-of the six faces of the diagram; it gives the mate equation there
-(`FMCube.mateEquiv_alpha_eq_beta`), and mates commute with restriction to full subcategories
-(`Mates.mateEquiv_resTwoCell`).
-
-* `PushQcqs C`: the four morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube along which `R(-)_*` is
-  taken are quasi-compact and quasi-separated, so that `Φ_K`, `Φ_{L(t')^*K}`, `R(t_i)_*` preserve
-  `D_qc` (Stacks 08FA (1)).  In Setup 2.20 all spaces are Noetherian and this holds
-  (`pushQcqs_setupCube`).
-* Invertibility: `isIso_alphaQc_betaQc_and_mateEquiv_eq` takes the hypotheses of
-  `isIso_alpha_app_of_flatBaseChangeRightQc` and `isIso_beta_app_of_projectionFormulaQc` of
-  `Cube.lean` (flat base change on `D_qc` for the two faces, projection formula on `D_qc` for `t'`).
-  `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` derives them from `f'₁`, `f'₂` flat and `t'`
-  quasi-compact quasi-separated: `flatBaseChangeRightQc_of_isFlat`,
-  AxiomMath's `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR) and
-  `projectionFormulaQc_of` (Stacks 08IN).
-* The functors on `D_qc` are restrictions (`ObjectProperty.lift`) of those of
-  `tensorPullPushData B S hS`; `pullQcP f` and `pushQcP f hqc hqs` are `AlgebraicSpace.pullQc f` and
-  `AlgebraicSpace.pushQc f hqc hqs` up to the spelling `(tensorPullPushData B S hS).pull f` of
-  `AlgebraicSpace.pull f`.
-* Mathlib conventions as in `FourierMukai/BaseChange/IntegralTransformCube.lean`.
-
-The proofs use Stacks 08F4, 08F5 and 08FA (1); `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`
-also uses 0A1K/08IR, 0D6D, 08IN, that a flat
-morphism is Tor independent of every morphism, and the symmetry of Tor independence
-(AxiomMath's `TorIndependent.symm`).
+The functors on `D_qc` are restrictions (`ObjectProperty.lift`) of those of
+`tensorPullPushData B S hS`.
 
 ### Non-vacuity
 

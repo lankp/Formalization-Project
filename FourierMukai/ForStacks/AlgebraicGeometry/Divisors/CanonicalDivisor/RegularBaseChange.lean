@@ -108,8 +108,7 @@ theorem RationalSection.divisor_pullback_apply_eq_orderAt [Flat p]
       (congrArg _ (specializationMap_pullbackStalkMap p hζ g).symm))
 
 /-- The canonical divisor of the pullback of a rational section along a flat morphism has
-coefficient zero at a point of codimension one over a generic point, since the section generates the
-stalk there. -/
+coefficient zero at a point of codimension one over a generic point. -/
 theorem RationalSection.divisor_pullback_apply_eq_zero [Flat p] (hω : IsDualizingComplex ω.obj)
     (hω' : IsDualizingComplex ((pullbackQCoh p).obj ω).obj) (s : RationalSection ω.obj) {x : W'}
     (hx : coheight x = 1) (hx' : coheight (p x) = 0) : (s.pullback p).divisor hω' x = 0 := by
@@ -185,7 +184,7 @@ theorem regularPullback_canonicalDivisor_strictTransform [IsProper h] [IsProper 
     simp [hξ, h0]
 
 /-- The divisor of the pullback of a rational function which has order zero along every prime
-divisor is zero, since the function is a unit. -/
+divisor is zero. -/
 theorem principalCycle_genericPullback_eq_zero {X Z : Scheme.{u}} [IsNormal X]
     [IsLocallyNoetherian X] [IsNormal Z] [IsLocallyNoetherian Z] (g : Z ⟶ X)
     (hg : IsMaximallyDominating g) {f : X.GenericFunctions} (hf : ∀ η, f η ≠ 0)

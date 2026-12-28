@@ -47,20 +47,15 @@ as $m \to \infty$, for every $p$: the coherent case of [Lan26l, Lemma 5.4].
 
 ## Implementation notes
 
-The proof is an induction on $d$ over all proper $k$-schemes.  A coherent module has a finite
-filtration whose quotients are pushforwards $i_*\mathcal{I}$ of nonzero ideal sheaves on
-integral closed subschemes $i \colon Z \to X$ (Stacks, Tag 01YF), and by the projection formula
-the cohomology of the twists of $i_*\mathcal{I}$ is that of the twists of $\mathcal{I}$ by
-$i^*L$ on $Z$.  As $Z$ is integral, $i^*L \cong \mathcal{O}_Z(D)$ for a Cartier divisor $D$
-([GW20, Proposition 11.27]), and the twists are $\mathcal{I} \otimes \mathcal{O}_Z(mD)$.  On the
-integral proper scheme $Z$ the bound for them is [Deb01, Proposition 1.31 (a)], in the following
-steps.
+The filtration of a coherent module with quotients $i_*\mathcal{I}$, for nonzero ideal sheaves on
+integral closed subschemes, is Stacks, Tag 01YF. On an integral proper scheme $Z$ the bound is
+[Deb01, Proposition 1.31 (a)], in two steps.
 
 * Let $F$ be a torsion-free coherent module, for instance $\mathcal{I}$.  It is free of some rank
   $r$ over a dense open subset, hence embeds in $\mathcal{K}_Z^r$, and $G = F \cap \mathcal{O}_Z^r$
   has exact sequences $0 \to G \to F \to G_1 \to 0$ and $0 \to G \to \mathcal{O}_Z^r \to G_2 \to 0$,
   where $G_1$ and $G_2$ have support of smaller dimension
-  (`AlgebraicGeometry.exists_mono_mono_free_of_isTorsionFree`).  This reduces to $\mathcal{O}_Z$.
+  (`AlgebraicGeometry.exists_mono_mono_free_of_isTorsionFree`).
 * A regular meromorphic section of the invertible module (Tag 02OZ) gives ideals $\mathcal{I}_1$,
   $\mathcal{I}_2$ with $\mathcal{I}_1 \otimes L \cong \mathcal{I}_2$ and the two exact sequences of
   Tag 02P2, whose cokernels have support of smaller dimension, whence
@@ -68,9 +63,7 @@ steps.
 
 For $d = 0$ the twists of a module are isomorphic to it (Tag 0AYT).
 
-The induction is applied to the base change of $X$ to an algebraic closure of $k$, before the
-filtration is chosen: by flat base change (Tag 02KH) the dimensions of the cohomology groups are
-unchanged, and the dimension of the support does not increase.
+The statement for $X$ is that for its base change to an algebraic closure of $k$ (Tag 02KH).
 
 ## References
 

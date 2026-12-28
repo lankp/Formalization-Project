@@ -48,9 +48,9 @@ Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces with `𝒪
 `x` be a point of `X`.  The fibre of `f` over `x` has index `1` if the residue field of `x` is
 algebraically closed, if the dimension of the fibre is at most two, and if `X` is regular at `x`.
 
-The last two cases follow from a statement on the local ring `𝒪_{U,u}` of an étale neighbourhood
-`(U, u)` of `x` with the residue field of `x`: it suffices that the residue field of `u` is the
-derived direct image of an object of `D^b_coh` supported on the closed fibre.
+More generally, let `(U, u)` be an étale neighbourhood of `x` with the residue field of `x`.  The
+index is `1` if, over the local ring `𝒪_{U,u}`, the residue field of `u` is the derived direct image
+of an object of `D^b_coh` supported on the closed fibre.
 
 ## Main results
 

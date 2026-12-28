@@ -89,8 +89,7 @@ $K_V = g^\ast K_W + \sum_{P^\prime}(r_{P^\prime} - 1)P^\prime$, where the sum ru
 divisors of $V$."
 
 Here `g` is any maximally dominating finite morphism of normal Noetherian schemes, as the
-normalization in `L` is, and `s'` is $\operatorname{Tr}_{L/K} \otimes s$.  The duality for `g` is
-used on the sections over affine open subsets, which are then localized. -/
+normalization in `L` is, and `s'` is $\operatorname{Tr}_{L/K} \otimes s$. -/
 @[paper Lan26m "lem:vanishing-hurwitz" "(3, the canonical divisor)"]
 theorem toRat_divisor_eq_finitePullback_add :
     (s'.divisor (isDualizingComplex_properShriek g ω hω)).toRat =

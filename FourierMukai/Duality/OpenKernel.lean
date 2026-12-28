@@ -14,21 +14,13 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonC
 /-!
 # Restriction to an open subspace on `D_qc`: the kernel is detected by a compact object
 
-A step of GL26 §2.4 (`sec:duality`) over algebraic spaces, towards the open locality of `p^×`
-([Nee23, Lemma 5.20]; Stacks 0A9N, 0A9P): for an open immersion `v : V ⟶ X` of algebraic
-spaces, `X` quasi-compact and quasi-separated and `v` quasi-compact, with `T = |X| ∖ |V|`,
+Let `v : V ⟶ X` be a quasi-compact open immersion of algebraic spaces, `X` quasi-compact and
+quasi-separated, and `T = |X| ∖ |V|`. The results are used in GL26 §2.4 (`sec:duality`) for the open
+locality of `p^×` ([Nee23, Lemma 5.20]; Stacks 0A9N, 0A9P).
 
-* `isIso_openAdj_counit`: the counit of `Lv^* ⊣ Rv_*` on `D_qc` is invertible (`Rv_*` is fully
-  faithful: Stacks 08GE, AxiomMath's `isIso_etaleDerivedModuleAdjunction_counit_of_mono`);
-* `openKernel`: the kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by a single compact object
-  `K` killed by `Lv^*`: if every map `K⟦n⟧ ⟶ E` vanishes, the unit `E ⟶ Rv_*Lv^*E` is invertible.
-  `K` is the perfect generator of `D_{qc,T}(X)` of Stacks 0AEC (AxiomMath's
-  `exists_isPerfect_generator_of_supported`), compact by Stacks 09M8 (AxiomMath's
-  `isCompactObject_iff_isPerfect`); the cone of the unit is supported on `T` (Stacks 08GF,
-  `Duality.exists_triangle_unit`) and right orthogonal to the shifts of `K`;
-* `exists_kill_open`: the core of **Stacks 0A9C** for spaces: a map `α : c ⟶ E` in `D_qc(X)`
-  from a compact (= perfect) `c` to an `E` vanishing on `V` is killed by some `s : c' ⟶ c` with
-  `c'` compact and `Lv^*s` invertible (`exists_kill_of_locallySmall`).
+The proofs use AxiomMath's `isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
+`exists_isPerfect_generator_of_supported` (Stacks 0AEC), `isCompactObject_iff_isPerfect`
+(Stacks 09M8) and `exists_kill_of_locallySmall`.
 
 ## Main definitions
 
@@ -39,14 +31,17 @@ spaces, `X` quasi-compact and quasi-separated and `v` quasi-compact, with `T = |
 
 * `isZero_iff_isZero_obj`: An object of a full subcategory of a preadditive category is zero iff its
   underlying object is.
-* `isIso_openAdj_counit`: The counit of `Lv^* ⊣ Rv_*` on `D_qc` is invertible.
+* `isIso_openAdj_counit`: the counit of `Lv^* ⊣ Rv_*` on `D_qc` is invertible: `Rv_*` is fully
+  faithful (Stacks 08GE).
 * `isCompact_compl_offOpen`: `|X| ∖ T = |V|` is quasi-compact (`V` is quasi-compact, `v` being
   quasi-compact).
 * `hom_shift_eq_zero_of_distTriang_unit`: if `Lv^*P = 0` and every `P[n] ⟶ E` is zero, so is every
   morphism from `P[n]` to the cone of `E ⟶ Rv_*Lv^*E`.
-* `openKernel`: The kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by one compact object killed by
-  `Lv^*`.
-* `exists_kill_open`: The core of Stacks 0A9C for algebraic spaces.
+* `openKernel`: the kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by a compact object `K` killed
+  by `Lv^*`: if every map `K⟦n⟧ ⟶ E` vanishes, the unit `E ⟶ Rv_*Lv^*E` is invertible.
+* `exists_kill_open`: a map `α : c ⟶ E` in `D_qc(X)` from a compact `c` to an `E` vanishing on `V`
+  is killed by some `s : c' ⟶ c` with `c'` compact and `Lv^*s` invertible (the core of Stacks 0A9C
+  for algebraic spaces).
 * `exists_isCompactObject_hom_biprod_shift`: if `P` has compact restriction to `V`, there is
   a compact object with a map to `P ⊕ P[1]` that is an isomorphism on `V`.
 

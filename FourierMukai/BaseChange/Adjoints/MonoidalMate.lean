@@ -90,9 +90,8 @@ section StrongMonoidal
 variable {F₁ F₂ : C ⥤ D} [F₁.Monoidal] [F₂.Monoidal]
 
 /-- **The unit axiom follows from the tensor axiom**: between strong monoidal functors, a natural
-transformation `σ` invertible at `𝟙` and compatible with the comparison morphisms `δ` at
-`(𝟙, 𝟙)` is compatible with the counits `η`.  (Both `σ_𝟙 ≫ η F₂` and `η F₁` satisfy the left
-unit law of `F₁` at `𝟙`, which determines a morphism `F₁ 𝟙 ⟶ 𝟙` since `F₁ 𝟙 ≅ 𝟙`.) -/
+transformation `σ` invertible at `𝟙` and compatible with the comparison morphisms `δ` at `(𝟙, 𝟙)` is
+compatible with the counits `η`. -/
 theorem app_unit_comp_η_of_δ (σ : F₁ ⟶ F₂) [IsIso (σ.app (𝟙_ C))]
     (hδ : σ.app (𝟙_ C ⊗ 𝟙_ C) ≫ δ F₂ (𝟙_ C) (𝟙_ C) =
       δ F₁ (𝟙_ C) (𝟙_ C) ≫ (σ.app (𝟙_ C) ⊗ₘ σ.app (𝟙_ C))) :

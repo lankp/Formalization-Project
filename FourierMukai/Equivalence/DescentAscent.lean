@@ -77,8 +77,7 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `Φ_K` is fully
 faithful (`equiv = false`), resp. an equivalence (`equiv = true`), on `D^b_coh` iff `Φ_{L(t')^*K}`
 is so for every quasi-affine `t : T ⟶ S'` with `T` Noetherian.  Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used by name, only for
-equivalences.
+(`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for equivalences.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}. Let $K\in D_{\operatorname{qc}}(Y_1
 \times_{S} Y_2 )$ be pseudocoherent and relatively perfect over each $Y_i$. [...] (1) $\Phi_{K}$ is
@@ -145,15 +144,11 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_fieldMap_iff (hS' : IsNoetherianSpace S
 /-- **Theorem 10.13** (`thm:descent_ascent`), **the step (4) ⇒ (3)**: in Setup 2.20, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i` and two
 representatives `t : Spec k ⟶ S'`, `h : Spec k' ⟶ S'` of one point of `|S'|`, if `Φ_{L(t')^*K}` is
-fully faithful (resp. an equivalence) on `D^b_coh`, so is `Φ_{L(h')^*K}`.  Proof: choose a
-field `ℓ` with `b : Spec ℓ ⟶ Spec k`, `a : Spec ℓ ⟶ Spec k'` and `t ∘ b = h ∘ a`
-(`AlgebraicSpace.exists_common_representative`); ascend from `Spec k` to `Spec ℓ` along `b` by
-Proposition 10.12 (`prop:ascending`); identify the base change along `t` and then `b` with the
-base change along `h ∘ a` (`Openness.fFOrEquivOn_dbCoh_fibreTransform_comp_iff`); descend from
-`Spec ℓ` to `Spec k'` along the affine faithfully flat `a` by Proposition 10.11 (1)
-(`prop:descent`).  Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for
-"an equivalence". -/
+fully faithful (resp. an equivalence) on `D^b_coh`, so is `Φ_{L(h')^*K}`. The proof uses
+Propositions 10.11 (1) and 10.12.
+
+Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for "an
+equivalence". -/
 theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
     (hS' : IsNoetherianSpace
         S')
@@ -183,11 +178,10 @@ faithful" (`equiv = false`) and for "an equivalence" (`equiv = true`):
 4. every closed point `p ∈ |S'|` has a representative `t : Spec k ⟶ S'` with `Φ_{L(t')^*K}`
    so on `D^b_coh`.
 
-`Φ_K` itself is `fibreTransform` along `𝟙 S'` up to the canonical identification of
-`Y_i ×_{S'} S'` with `Y_i`; item 1 is stated for `transformOver f₁ f₂ K` directly.  Corollary 9.4
+`Φ_K` itself is `fibreTransform` along `𝟙 S'` up to the canonical identification of `Y_i ×_{S'} S'`
+with `Y_i`; item 1 is stated for `transformOver f₁ f₂ K` directly.  Corollary 9.4
 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) and
-`FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt` are used by
-name.
+`FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt` are used.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  Then

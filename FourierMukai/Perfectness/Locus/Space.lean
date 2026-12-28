@@ -69,14 +69,7 @@ site with `Le^*C` perfect.
 perfectness descends along the jointly surjective étale family of the witnesses, AxiomMath's
 `isPerfect_of_forall_isPerfect_etaleRestrict`.
 
-Proof of Lemma 5.14: for `y ∈ |Y|` choose an affine étale chart `s : h_U ⟶ Z` through `v(y)`
-(`U` affine Noetherian, Stacks 03FX), an affine étale chart `h_W ⟶ Y ×_Z h_U` through a point
-over `(y, u)` (Stacks 03H4 for the point), and let `g : W ⟶ U` be the second projection.  Then
-`Lg^*(Ls^*C)` is a pullback of `Lv^*C`, hence perfect (Stacks 08H6); `RΓ(U, Ls^*C)` is
-pseudo-coherent and bounded below (Stacks 066E, `isPseudoCoherent_sections_and_isGE`); so for
-the prime of `Γ(W)` at the chosen point there is a basic open `D(t) ⊂ U` through `g(w)` on which
-`Ls^*C` is perfect (Stacks 0BYP, `exists_basicOpen_isPerfect`), and `D(t) ⟶ U ⟶ Z` is the
-étale witness.
+The proof of Lemma 5.14 uses Stacks 03FX, 03H4, 066E, 08H6 and 0BYP.
 
 **The statement and [Nee23, Lemma 5.14].**  The locus is defined by étale neighbourhoods on which
 `C` is perfect, the form used for [Nee23, Lemma 5.20 (i)]; in [Nee23] it is the union of the sets

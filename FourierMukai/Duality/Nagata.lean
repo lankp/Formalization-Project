@@ -15,25 +15,22 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
 # Compactifications exist (Nagata, Stacks 0F4D), and so do the data defining `ρ`
 
 GL26 `sec:duality_functors` defines `f^! := Lj^* ∘ p^×` for a compactification `f = p ∘ j` of a
-separated morphism of finite type ([Nee23, Construction 9.4]), which exists by Nagata's theorem for
-algebraic spaces (Stacks 0F4D; Conrad–Lieblich–Olsson).  This file brings AxiomMath's theorem
-(`AlgebraicGeometry.Space.hasCompactification_of_isSeparated_of_isFiniteType`) to the structure
-`Duality.Compactification`:
+separated morphism of finite type ([Nee23, Construction 9.4]), here a `Duality.Compactification`.
 
-* `nonempty_compactification`: a separated morphism of finite type `f : Y ⟶ X` with `X`
-  quasi-compact and quasi-separated has a compactification;
-* `nonempty_rhoData`: for composable separated morphisms of finite type `f : Z ⟶ Y`,
-  `g : Y ⟶ X` with `X`, `Y` quasi-compact and quasi-separated, the data `RhoData f g` defining
-  `ρ(f,g)` (GL26 Lemma 2.21, `lem:neeman186`) exist: compactifications of `f`, `g` and of
-  `j₂ ∘ p₁`, which is separated (Stacks 03KR) and of finite type.
+The proofs use AxiomMath's
+`AlgebraicGeometry.Space.hasCompactification_of_isSeparated_of_isFiniteType` (Stacks 0F4D;
+Conrad–Lieblich–Olsson).
 
 ## Main results
 
-* `nonempty_compactification`: Nagata's compactification theorem for algebraic spaces (Stacks 0F4D).
+* `nonempty_compactification`: a separated morphism of finite type `f : Y ⟶ X` with `X`
+  quasi-compact and quasi-separated has a compactification (Nagata's theorem for algebraic spaces,
+  Stacks 0F4D).
 * `qcqs_compactification_space`: The compactifying space of a compactification over a quasi-compact
   and quasi-separated space is quasi-compact and quasi-separated.
-* `nonempty_rhoData`: The data defining `ρ(f,g)` exist (GL26 `lem:neeman186`; [Nee23, Theorem
-  1.8.6]).
+* `nonempty_rhoData`: for composable separated morphisms of finite type `f : Z ⟶ Y`, `g : Y ⟶ X`
+  with `X`, `Y` quasi-compact and quasi-separated, the data `RhoData f g` defining `ρ(f,g)` exist
+  (GL26 Lemma 2.21, `lem:neeman186`; [Nee23, Theorem 1.8.6]).
 * `isFiniteType_of_isNoethSepFpHom`: A 1-morphism of `(Sp/S)_{Noeth,sep,fp}` is of finite type.
 * `nonempty_rhoData_of_isNoethSepFpHom`: The data defining `ρ(f,g)` exist for every composable pair
   of 1-morphisms of `(Sp/S)_{Noeth,sep,fp}`.

@@ -22,10 +22,6 @@ finite cohomology.  Then there is a distinguished triangle `M[-n] ⟶ A ⟶ N �
 a bounded complex of finite free modules in degrees at least `n` and `M` is a submodule of `𝔫 Aⁿ`
 which the differential kills.
 
-The complex `N` is represented by a bounded above complex `P` of finite free modules.  In its
-canonical truncation the lowest term `C = coker(Pⁿ⁻¹ ⟶ Pⁿ)` is replaced by a finite free module `F`
-with `F / 𝔫F ≅ C / 𝔫C`, and `M` is the kernel of `F ⟶ C`.
-
 ## Main results
 
 * `HomologicalComplex.shortExact_bottomCover`: the complex `F ⟶ Kⁿ⁺¹ ⟶ Kⁿ⁺² ⟶ ⋯` for a surjection

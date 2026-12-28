@@ -48,9 +48,6 @@ Non-vacuity: `constPullPushData S C` (every space ↦ a fixed category `C`, `pul
 identity adjunctions) satisfies all axioms, for an arbitrary `S`, and has invertible `θ_□` for every
 square (`constPullPushData_isIso_theta`); `Adjunction.id` supplies the right adjoints `f^×`.
 
-Everything is proved from Mathlib and `FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`,
-`FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean`.
-
 ## Implementation notes
 * Abstract setting: the derived categories, the functors and Lemma 2.13 are replaced by the data
   and the axiom `conj_comp` of `PullPushData`; the results are the categorical content of §7.2.
@@ -310,10 +307,7 @@ theorem rho_hom (sq : CommSq p' q' q p) :
 /-- **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`).  `λ_□` and `ρ_□` are conjugate
 with respect to the composite adjunctions `L(q')^*Lp^* ⊣ Rp_*Rq'_*` and `L(p')^*Lq^* ⊣ Rq_*Rp'_*`.
 
-Proof: `λ_□` is the composite `L(p')^*Lq^* ≅ L(p' ≫ q)^* = L(q' ≫ p)^* ≅
-L(q')^*Lp^*`; the outer factors are conjugate to the corresponding factors of `ρ_□` by `conj_comp`
-(Lipman (3.6.2)) and its inverse form (Lemma 7.11(1)), the middle `eqToHom` is self-conjugate, and
-conjugates of composites compose (Lemma 7.9, Mathlib `conjugateEquiv_comp`). -/
+The proof uses Lemma 7.11(1), Lemma 7.9 and Mathlib's `conjugateEquiv_comp`. -/
 @[paper GL26 "lem:pseudofunctoriality_isos_are_conjugate" "abstract setting"]
 theorem conjugateEquiv_lam (sq : CommSq p' q' q p) :
     conjugateEquiv ((P.adj p).comp (P.adj q')) ((P.adj q).comp (P.adj p')) (P.lam sq).hom =
@@ -332,7 +326,7 @@ def thetaLeftMate (sq : CommSq p' q' q p) : P.push p ⋙ P.pull q ⟶ P.pull q' 
   (mateEquiv (P.adj q') (P.adj q)).symm (P.rho sq).hom
 
 /-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`): the two descriptions of `θ_□` agree.
-Proof: Lemma 7.12 and Lemma 7.6 (Mathlib `iterated_mateEquiv_conjugateEquiv`). -/
+The proof uses Lemma 7.12, Lemma 7.6 and Mathlib's `iterated_mateEquiv_conjugateEquiv`. -/
 @[paper GL26 "def:upper_star_lower_star_bc" "abstract setting"]
 theorem thetaLeftMate_eq_theta (sq : CommSq p' q' q p) : P.thetaLeftMate sq = P.theta sq := by
   have h := iterated_mateEquiv_conjugateEquiv (P.adj p) (P.adj p') (P.adj q) (P.adj q')
@@ -395,8 +389,7 @@ noncomputable def betaLeftMate (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`): the two descriptions of `β_□`
 agree.
-Proof: Lemma 7.11(1) (`conjugateEquiv_inv_eq_inv`) and Lemma 7.6 (Mathlib
-`iterated_mateEquiv_conjugateEquiv`) for the square with sides `Rq_*`, `(p')^×`, `p^×`, `Rq'_*`. -/
+The proof uses Lemma 7.11(1), Lemma 7.6 and Mathlib's `iterated_mateEquiv_conjugateEquiv`. -/
 @[paper GL26 "def:upper_star_upper_cross_bc" "abstract setting"]
 theorem betaLeftMate_eq_beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] : P.betaLeftMate sq cp cp' = P.beta sq cp cp' := by
@@ -497,14 +490,7 @@ being drawn transposed), the base change morphism of the rectangle is, under
 `L(h' ≫ h)^* ≅ L(h')^*Lh^*` and `L(g' ≫ g)^* ≅ L(g')^*Lg^*`, the composite
 `(θ_l Lg^*) ∘ (L(h')^* θ_r)`.
 
-Proof: by description (1) of Lemma-Definition 7.13 (`def:left_upper_star_lower_star_bc`), `θ_r` and
-`θ_l` are the left mates of the pseudofunctoriality isomorphisms `ρ` of `R(-)_*` of the two squares.
-The right mate of the pasting of the left mates is the pasting of the right mates (Lemma 7.8,
-`lem:mates_double_cat_iso`; for functors, Mathlib's `mateEquiv_hcomp`, with
-`conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp` for the identifications
-`L(g' ≫ g)^* ≅ L(g')^*Lg^*`, conjugate to those of `R(-)_*` by `conj_comp`), and the pasting of
-the `ρ`s is the `ρ` of the rectangle because the pseudofunctoriality isomorphisms of `R(-)_*`
-are associative (`rho_vert_comp_app`). -/
+The proof uses Lemma-Definition 7.13 (1), Lemma 7.8 and Mathlib's `mateEquiv_hcomp`. -/
 @[paper GL26 "lem:upper_star_lower_star_pastes_horizontally" "abstract setting"]
 theorem theta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
     P.theta (sl.vert_comp sr) =
@@ -539,11 +525,7 @@ With right adjoints `Rf_* ⊣ f^×`, `Rf'_* ⊣ (f')^×`, `Rf''_* ⊣ (f'')^×`,
 of the outer rectangle is, under `R(g' ≫ g)_* ≅ Rg_*Rg'_*` and `R(h' ≫ h)_* ≅ Rh_*Rh'_*`, the
 composite `(ξ_r Rh'_*) ∘ (Rg_* ξ_l)`.
 
-Proof: `ξ` is the conjugate of `θ` (Definition 7.14).  By (1), `θ` of the rectangle is the pasting
-of `θ_r` and `θ_l`.  Taking mates, `ξ` of the rectangle is a pasting of `ξ_r` and `ξ_l` with the
-unit and the counit of `Rf'_* ⊣ (f')^×`, whose central 2-cell is the identity by the triangle
-identity (`conjugateEquiv_whiskerRight_comp_whiskerLeft`).  The pseudofunctoriality isomorphisms
-are conjugate by `conj_comp`. -/
+The proof uses Definition 7.14 and part (1). -/
 @[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally" "abstract setting"]
 theorem xi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     {Cf : P.obj Y ⥤ P.obj X} {Cf' : P.obj Y' ⥤ P.obj X'} {Cf'' : P.obj Y'' ⥤ P.obj X''}

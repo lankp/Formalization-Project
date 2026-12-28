@@ -40,28 +40,7 @@ with the translation isomorphisms).
 
 ## Implementation notes
 
-### Proof
-
-AxiomMath's canonical isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`
-(`smallEtaleDerivedPullbackCompIsoOfTwoIso`) is the composite of
-
-1. the comparison `Lg^* ⋙ Lf^* ⟶ L(g ∘ f)^*` of morphisms of ringed topoi
-   (`derivedPullbackCompComparison`), obtained from the universal property of the left derived
-   functor `L(g ∘ f)^*`, and
-2. the isomorphism `L(g ∘ f)^* ≅ L(f ≫ g)^*` induced by the 2-isomorphism of Stacks 03G8
-   (`derivedPullbackIsoOfTwoIso`), again obtained from the universal property.
-
-Both are natural transformations into a left derived functor lying over a natural transformation
-of the underived functors that commutes with the shifts (the identity, resp. the transformation
-induced on homotopy categories by an isomorphism of additive functors), and the counits commute
-with the shifts (AxiomMath's `leftDerivedCommShift_compatibility`).  So they commute with the
-shifts by `commShift_of_isLeftDerivedFunctor` (`FourierMukai/Mates/ShiftLemmas.lean`), the dual of
-Mathlib's `NatTrans.CommShift.of_isRightDerivedFunctor`.  The unit isomorphism is treated in the
-same way (AxiomMath's `smallEtaleDerivedModulePullbackIdIso` is a comparison of two left derived
-functors of the localization functor, then normalised against `d_{𝟙,𝟙}`).  The isomorphisms of
-`R(-)_*` are the conjugates of those of `L(-)^*` (`PullPseudofunctor.pushComp`, `pushId`), and the
-conjugate of a transformation commuting with the shifts, for adjunctions compatible with the
-shifts (`delta_adj`), commutes with the shifts (`commShift_conjugateEquiv`).
+The proof uses AxiomMath's `derivedPullbackIsoOfTwoIso`.
 
 ### Non-vacuity
 

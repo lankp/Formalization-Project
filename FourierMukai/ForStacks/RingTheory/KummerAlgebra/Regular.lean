@@ -18,9 +18,6 @@ Let `B` be a regular ring in which `w` is a unit, and let $(a_i)$ be a finite fa
 every prime ideal the members which vanish there form part of a regular system of parameters.  Then
 the algebra $B[t_i]/(t_i^w - a_i)$ is regular, and the $t_i$ have the same property.
 
-Localization at a prime ideal `p` of `B` reduces this to the case of a regular local ring, which is
-in `FourierMukai.ForStacks.RingTheory.KummerAlgebra.Local`.
-
 ## Main results
 
 * `KummerAlgebra.isRegularRing`, `KummerAlgebra.isPartOfRegularParametersAt_root`: the algebra is

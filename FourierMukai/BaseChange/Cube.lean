@@ -81,30 +81,21 @@ The 2-cells are literally `FMCube.alpha`, `FMCube.beta` (the pastings of Lemmas 
 
 ### Flat base change and the projection formula
 
-Over spaces, flat base change and the projection formula hold on `D_qc`, not on all of `D(𝒪)`,
-and Lemmas 6.11 and 10.1 are stated objectwise on `D_qc`: `α^K` and `β^K` are invertible at
-the objects of `D_qc` if the base change maps and the projection map are (`∀ E, Dqc E → IsIso …`).
+Over spaces, flat base change and the projection formula hold on `D_qc`, not on all of `D(𝒪)`, and
+Lemmas 6.11 and 10.1 are stated objectwise: `α^K` and `β^K` are invertible at the objects of `D_qc`
+if the base change maps and the projection map are (`∀ E, Dqc E → IsIso …`).
 
-* Flat base change for the face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T` (used by 6.11) is proved from AxiomMath's
-  `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`
-  (Stacks 0A1K/08IR, pushed morphism flat) and
-  `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (the two AxiomMath spellings
-  of Stacks 0D6D agree), for `f'₁` flat, quasi-compact and quasi-separated:
-  `flatBaseChangeRightQc_of_isFlat`.  It rests on `theta_app_eq_baseChangeMap`: AxiomMath's base
-  change map is the `θ_□` of GL26 Lemma-Definition 7.13 built here.
-* The projection formula for `t'` (used by 10.1) is proved from AxiomMath's
-  `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN) for `t'`
-  quasi-compact and quasi-separated: `projectionFormulaQc_of`, through `projMap_app_eq` (the
-  projection map of `FMCube`, the mate of Stacks 07A4, is AxiomMath's).
-* Flat base change for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T` (used by 10.1) is a hypothesis of the
-  declarations here: it is Stacks 08IR for a square whose *pulled* morphism `f'₂` is flat while
-  the pushed morphism `t₁` is not.  It is `flatBaseChangeLeftQc_of_isFlat`, from AxiomMath's
-  `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR), `torIndependent_of_isFlat_left`
-  and `TorIndependent.symm`, which gives Lemma 10.1 (`BaseChange.isIso_beta_app_of_qcqs`).
-* The objects at which flat base change and the projection formula are applied lie in `D_qc` by
-  Stacks 08F4 and 08F5
-  (`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-  `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).
+* `flatBaseChangeRightQc_of_isFlat`: flat base change for the face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T` (Lemma
+  6.11), for `f'₁` flat, quasi-compact and quasi-separated; from AxiomMath's
+  `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat` (Stacks 0A1K/08IR), whose
+  base change map is the `θ_□` of GL26 Lemma-Definition 7.13 (`theta_app_eq_baseChangeMap`, by
+  `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`).
+* `projectionFormulaQc_of`: the projection formula for `t'` (Lemma 10.1), quasi-compact and
+  quasi-separated; from AxiomMath's `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`
+  (Stacks 08IN), whose projection map is that of `FMCube` (`projMap_app_eq`).
+* Flat base change for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T` (Lemma 10.1) is a hypothesis here: the
+  *pulled* morphism `f'₂` is flat, the pushed morphism `t₁` is not.  It is
+  `flatBaseChangeLeftQc_of_isFlat`, which gives Lemma 10.1 (`BaseChange.isIso_beta_app_of_qcqs`).
 
 ### Formal statements
 

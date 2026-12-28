@@ -38,16 +38,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proof
-
-The natural isomorphisms `Hom(A, E ⊗^L Lf^*G) ≅ Hom(Rf_*(A ⊗^L K₀), G)`, in four steps, are written
-as isomorphisms of right adjoints: with `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`,
-
-`Rf_*(- ⊗^L K₀) ⊣ 𝐑𝓗om(K₀, f^×(-))`           (tensor/hom and `Rf_* ⊣ f^×`, `pushTensorQcHomAdj`)
-`𝐑𝓗om(K₀, f^×G) ≅ 𝐑𝓗om(K₀, f^×𝒪_X) ⊗^L Lf^*G`  (Proposition 5.12 for `K₀`, which is
-                                                `f`-quasi-perfect by Lemma 5.10)
-`≅ E ⊗^L Lf^*G`                                 (Proposition 5.16: `ν : E ≅ 𝐑𝓗om(K₀, f^×𝒪_X)`).
-
 ### Formal statements
 
 "Morphism of quasi-compact quasi-separated algebraic spaces" is `IsQcqsHom f` (the hypotheses
@@ -167,9 +157,7 @@ quasi-compact quasi-separated algebraic spaces (`IsQcqsHom`, `X` quasi-compact) 
 `Rf_*((-) ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) ⊣ E ⊗^L Lf^*(-)`
 
 as functors `D_qc(Y) ⇄ D_qc(X)`.  `𝐑𝓗om` is the internal Hom of `D_qc(Y)` for a coherator `adjY`
-of `Y`.  Proof: `pushTensorQcHomAdj` for `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`, with its right adjoint
-`𝐑𝓗om(K₀, f^×(-))` replaced by `E ⊗^L Lf^*(-)` (`rhomUpperDualIso`: Propositions 5.12, 5.16,
-Lemma 5.10).
+of `Y`. The proof uses Propositions 5.12 and 5.16 and Lemma 5.10.
 
 Source statement: Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
 spaces. If $E\in D_{\operatorname{qc}}(Y)$ is $f$-quasi-perfect and pseudocoherent, then there

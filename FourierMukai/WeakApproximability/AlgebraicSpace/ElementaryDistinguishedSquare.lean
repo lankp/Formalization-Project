@@ -45,16 +45,15 @@ public import StacksFrontier.CategoryTheory.Triangulated.RightAdjointCoproducts
 # Elementary distinguished squares of algebraic spaces
 
 The AxiomMath modules used by the LP26 files over algebraic spaces
-(`FourierMukai/WeakApproximability/AlgebraicSpace/`: Lemmas 5.5 to 5.9, Proposition 5.8,
-Corollary 1.2, and GL26 Lemmas A.4, A.6) for elementary distinguished squares
-`(U ⊆ W, fV : V ⟶ W)` (Stacks 08GM), whose parts as objects and morphisms of
-`AlgebraicSpaces B S hS` are AxiomMath's `edsEtale`, `edsEtaleHom`, `isEtale_edsEtaleHom`,
-`edsOpen` and `edsOpenHom` (`Spaces/Perfect/MayerVietoris.lean`), and the AxiomMath modules whose
-theorems these files use by name: among others Stacks 09M8
-(`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`), 09MB
+(`FourierMukai/WeakApproximability/AlgebraicSpace/`: Lemmas 5.5 to 5.9, Proposition 5.8, Corollary
+1.2, and GL26 Lemmas A.4, A.6) for elementary distinguished squares `(U ⊆ W, fV : V ⟶ W)` (Stacks
+08GM), whose parts as objects and morphisms of `AlgebraicSpaces B S hS` are AxiomMath's `edsEtale`,
+`edsEtaleHom`, `isEtale_edsEtaleHom`, `edsOpen` and `edsOpenHom`
+(`Spaces/Perfect/MayerVietoris.lean`), and the AxiomMath modules whose theorems these files use:
+among others Stacks 09M8 (`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`), 09MB
 (`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`), 08FB, 08FA, 0AFJ, 08HP
-(`AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs`), 073B, 08IK, 079Q, 0A8G,
-08GF, 08H6, 08GG, 09IT and 03DL.
+(`AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs`), 073B, 08IK, 079Q, 0A8G, 08GF,
+08H6, 08GG, 09IT and 03DL.
 
 ## References
 

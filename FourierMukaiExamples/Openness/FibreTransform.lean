@@ -43,9 +43,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
   lies in `D^-_coh` (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`),
   and "`Φ_K` induces an equivalence on
   `D_qc`" is satisfiable for a functor (`CategoricalPreliminaries.isEquivalenceOn_id`); no kernel
-  inducing an equivalence is constructed here.  GL26 Corollary 1.4
-  (`BaseChange.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
-  (`BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`) are used by name.
+  inducing an equivalence is constructed here.
 * **Fourier–Mukai partners** (`AreFourierMukaiPartners`, `areFourierMukaiPartners_baseChange`):
   the definition asks for a kernel in `D^b_coh` (the zero kernel is one) inducing an equivalence
   on `D_qc` (`CategoricalPreliminaries.isEquivalenceOn_id` for the notion); the hypotheses of the
@@ -55,8 +53,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
   pseudo-coherent objects of `D_qc`; `FullyFaithfulOn`, `IsEquivalenceOn` are satisfiable
   (`CategoricalPreliminaries.isEquivalenceOn_id`).  The two hypotheses of `loci_eq_compl_of_cones`
   on the fibre transforms hold in Theorem 12.3 for the cones of the unit and the counit; no instance
-  of them is constructed here.  GL26 Lemma 2.9
-  (`FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport`) is used by name.
+  of them is constructed here.
 * **Theorem 12.3** (`isOpen_FMLocus_and_isOpen_fmLocus`, `fibre_iff_isIso_pull_unit`): Setup 2.20 is
   satisfiable; the
   zero kernel lies in `D_qc`, is pseudo-coherent, relatively perfect over each `Y_i`
@@ -65,8 +62,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
   (`DbCoh_of_isZero`); compact generators of `D_qc(Y_i)` exist
   (`RelativelyQuasiPerfect.exists_isCompactGeneratorQc`); a quasi-affine `t` from a Noetherian `T`
   exists (an identity, or a representative `Spec k ⟶ S'`:
-  `AlgebraicSpace.Representative.isQuasiAffineHom_hom`, `BaseChange.isNoetherianSpace_space`).  GL26
-  Lemmas 2.9, 3.2, 4.4, 9.2, Corollary 9.4 and Propositions 3.12, 6.2 are used by name.
+  `AlgebraicSpace.Representative.isQuasiAffineHom_hom`, `BaseChange.isNoetherianSpace_space`).
 * **Proposition 10.11 (1)** (`Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat`):
   an identity
   morphism is quasi-affine, flat and surjective
@@ -75,9 +71,6 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
 * `pullEquivalence`, `spanTransformIso`, `cubeIso`: isomorphisms of algebraic spaces exist
   (identities), and `cubeIso` is defined for every pair of composable morphisms.
 * `fFOrEquivOn_conj`: identity functors and `𝟭 ⋙ F ⋙ 𝟭 ≅ F`.
-
-The GL26 results `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom` and
-`FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom` are used by name.
 
 ## Main results
 

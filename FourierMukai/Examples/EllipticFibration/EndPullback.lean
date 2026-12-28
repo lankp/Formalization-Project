@@ -48,13 +48,7 @@ For a morphism `g : X ⟶ Y` of algebraic spaces, the derived pullback `Lg^*`, r
 
 ## Implementation notes
 
-### Proof
-
-`pullStructureIso g` is AxiomMath's `derivedPullbackUnitIsoGeneral`: the identification of
-`Lg^*(𝒪[0])` with `(g^*𝒪)[0]` through the K-flat complex `𝒪[0]` (`flatPullbackIso`, Stacks 06YY),
-followed by `(g^*𝒪)[0] ≅ 𝒪[0]`.  The first part is natural in the K-flat complex
-(`flatPullbackIso_naturality`) and in the single functors, so `Lg^*(s₀[0])` is `(g^*s₀)[0]` across
-it (`conj_map_eq`).
+The proof uses AxiomMath's `derivedPullbackUnitIsoGeneral` and `flatPullbackIso_naturality`.
 
 ## References
 

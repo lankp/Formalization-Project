@@ -12,7 +12,7 @@ public import FourierMukai.Tags.Attribute
 /-!
 # Log canonical divisors and discrepancies
 
-The scheme `W` need not be excellent or over the rational numbers, as the print assumes.
+The scheme `W` need not be excellent or over the rational numbers.
 
 ## Main definitions
 

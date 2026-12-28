@@ -22,9 +22,9 @@ import StacksFrontier.AlgebraicGeometry.Spaces.MapDescSeparated
 /-!
 # Spaces of index one over an algebraically closed field
 
-A nonempty proper algebraic space over an algebraically closed field has index `1`, because the
-residue field of a closed point is the ground field.  The residue fields of the closed points of an
-algebraic space locally of finite type over an algebraically closed field are algebraically closed.
+A nonempty proper algebraic space over an algebraically closed field has index `1`.  The residue
+fields of the closed points of an algebraic space locally of finite type over an algebraically
+closed field are algebraically closed.
 
 ## Main results
 

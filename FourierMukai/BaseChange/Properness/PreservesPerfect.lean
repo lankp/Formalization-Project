@@ -35,44 +35,20 @@ is `f`-perfect then `E` is `f`-quasi-perfect.
 
 ## Implementation notes
 
-### Proof
+The order `E ⊗^L P` is that of GL26's Definition 5.1.  `f` proper is `IsProperHom`, `X`, `Y`
+Noetherian is `IsNoetherianSpace` (Stacks 03EA); `IsRelativelyPerfect` and `IsQuasiPerfect` include
+`E ∈ D_qc(Y)`.
 
-Let `P ∈ Perf(Y)` and `M = E ⊗^L P`.
-
-1. `E ∈ D^b_qc(Y)` (Remark 4.2 (1), `E` is `f`-perfect), so `M ∈ D^b_qc(Y)` (Proposition 3.12,
-   (1) ⇒ (2), for `P`), and `M` is pseudo-coherent (Stacks 09J9 (2)).
-2. `f` is proper and `X` Noetherian: `Rf_*M` is bounded with coherent cohomology (Stacks 08GK; the
-   cohomology sheaves of `M` are coherent (08IK), hence of finite type, hence have support proper
-   over `X`), so `Rf_*M ∈ D^b_qc(X)` and pseudo-coherent (08IK).
-3. For every representative `i : Spec k ⟶ X` of a point, with `A = Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`
-   (Lemma 3.1): the projection formula (Stacks 08IN) gives
-   `Rf_*M ⊗^L A ≅ Rf_*(M ⊗^L Lf^*A)`, and `M ⊗^L Lf^*A ≅ P ⊗^L (E ⊗^L Lf^*A)` is bounded (`E` is
-   `f`-perfect; Proposition 3.12, (1) ⇒ (2), for `P`), so `Rf_*M ⊗^L A ∈ D^b_qc(X)` by Lemma 4.3.
-   This is condition (3) of Proposition 3.12 for `Rf_*M`.
-4. Proposition 3.12, (3) ⇒ (1): `Rf_*M` is perfect.
-
-The order `E ⊗^L P` of GL26's Definition 5.1 is kept.
-
-* `f` proper is `IsProperHom`, `X`, `Y` Noetherian is `IsNoetherianSpace` (Stacks 03EA);
-  `IsRelativelyPerfect` and `IsQuasiPerfect` include `E ∈ D_qc(Y)`.
-* The proof uses Proposition 3.12, (3) ⇒ (1) (`Perfectness.perf_of_tensorPointBounded`).
-* The AxiomMath theorems used are `AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology`
-  (Stacks 08IK),
-  `AlgebraicGeometry.Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`
-  (08GK), `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`,
-  `AlgebraicGeometry.Space.isFiniteTypeOnSite_of_isCoherentOnSite`,
-  `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`,
-  `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-  `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-  `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
-  `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-  `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
-  `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`, and, for Lemma 3.1 and
-  Proposition 3.12, (1) ⇒ (2),
-  `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`,
-  `AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`,
-  `AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect` and
-  `AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE`.
+The proof uses AxiomMath's `isPseudoCoherent_iff_isCoherent_homology` (Stacks 08IK),
+`derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport` (Stacks 08GK),
+`hasProperSupport_toSheaf_of_isProper`, `isFiniteTypeOnSite_of_isCoherentOnSite`,
+`isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`, `qcohDerived_derivedModulePushforward_obj`,
+`qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5), `exists_isLE_derivedModulePushforward_obj`,
+`qcohDerived_of_isPerfect_derivedCategoryB`, `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN),
+`qcohDerived_singleFunctor_structureModule`, `isLE_derivedModulePushforward_obj_of_isAffineHom`,
+`isGE_obj_of_isRightDerivedFunctor_modulePushforward`,
+`exists_isGE_smallEtaleDerivedTensor_of_isPerfect` and
+`exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE`.
 
 ## References
 
@@ -203,8 +179,7 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded {Y X :
 /-- **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`): for a proper morphism `f : Y ⟶ X` of
 Noetherian algebraic spaces and a pseudo-coherent `E ∈ D_qc(Y)`, if `E` is `f`-perfect then `E` is
 `f`-quasi-perfect.  From GL26 Proposition 3.12, (3) ⇒ (1)
-(`Perfectness.perf_of_tensorPointBounded`) and AxiomMath theorems; the proof is in the module
-docstring.
+(`Perfectness.perf_of_tensorPointBounded`).
 
 Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Let
 $E\in D_{\operatorname{qc}}(Y)$ be pseudocoherent. If $E$ is $f$-perfect, then $E$ is

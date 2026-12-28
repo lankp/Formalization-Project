@@ -183,8 +183,7 @@ theorem eventuallyHomZero_source_of_mem_triangEnvelope {G X : C}
       exact hG)
   exact hle X hX
 
-/-- Eventual vanishing for every pair of objects in the finite thick envelope
-of `G`. This is the thick-subcategory argument in Lemma 4.3. -/
+/-- Eventual vanishing for every pair of objects in the finite thick envelope of `G`. -/
 theorem eventuallyHomZero_of_mem_triangEnvelope {G X Y : C}
     (hG : EventuallyHomZero G G)
     (hX : (ObjectProperty.singleton G).triangEnvelope X)

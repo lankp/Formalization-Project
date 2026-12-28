@@ -23,10 +23,8 @@ functorialities of $\theta_{R/A} : R \to (I / I^2)[2]$ of [Lan26l, Lemma 4.4].
   natural map $\iota : I' / (I')^2 \to I / I^2$, one has
   $\theta_{R/A} \circ q = \iota[2] \circ \theta_{A'/A}$ in `D(A' ⊗[k] A')`.
 
-Each follows from a morphism of tensored bar complexes, which is the identity, respectively `q`, on
-the two outer factors, from its effect on $H^0$ and $H^{-1}$, and from the functoriality of the
-truncation triangles.  The second equality holds for every morphism of extensions over a
-homomorphism `S → R` of `k`-algebras.
+The second equality holds for every morphism of extensions over a homomorphism `S → R` of
+`k`-algebras.
 
 ## Main results
 

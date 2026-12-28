@@ -31,9 +31,8 @@ a closed immersion `i' : Z ⟶ Y'` and `Z = Y' ×_Y Z`.  Then `Lq^*` restricts t
 between the bounded coherent complexes supported in the image of `i` and those supported in the
 image of `i'`.
 
-The cone `K` of the unit `𝒪_Y ⟶ Rq_*𝒪_{Y'}` satisfies `Li^*K = 0`, so `K ⊗^L i_*G = 0` for coherent
-modules `G` on `Z`, and by dévissage the unit is an isomorphism at the complexes supported in the
-image of `i`.
+The cone `K` of the unit `𝒪_Y ⟶ Rq_*𝒪_{Y'}` satisfies `Li^*K = 0`, and the unit is an isomorphism at
+the complexes supported in the image of `i`.
 
 ## Main results
 

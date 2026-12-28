@@ -42,6 +42,12 @@ spaces.  Then `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`, where
 
 ## Implementation notes
 
+The statement as printed is `nonempty_baseChangeKernel_idealSheaf_iso` (for the ideal sheaf in
+degree zero); `nonempty_baseChangeKernel_diagIdeal_iso` is the same for `𝓘_{Δ_f} = C_f[-1]`.
+
+The proof uses AxiomMath's `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR)
+and `smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (Stacks 0D6D).
+
 ### Formal statements
 
 `Y ×_X Y ×_X T` is `(Y ×_X T) ×_T (Y ×_X T)` = `pullback (pullback.snd f t) (pullback.snd f t)`,
@@ -52,26 +58,6 @@ ideal sheaf of `Δ_f` in degree zero (`nonempty_diagIdeal_iso`);
 `nonempty_baseChangeKernel_idealSheaf_iso` is the statement for the
 ideal sheaf itself.  The statement is an isomorphism `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`
 (`Nonempty`); `nonempty_baseChangeKernel_diagCone_iso` is the same for `C_f`.
-
-### Proof
-
-`Δ_f` is a closed immersion (`f` proper), and `Δ_{f'}` is the base change of `Δ_f` along `t'`
-(`isPullback_diagonal_cubeMap`, Stacks 03KL).  As `f` is flat, `Y` and `Y ×_X Y ×_X T` are Tor
-independent over `Y ×_X Y` (Stacks 0CTQ, AxiomMath's
-`Space.torIndependent_baseChange_product_of_isFlat`, for the square with sides `1_Y`, `1_Y`, `f`,
-`f` and the base change along `t`), and `Δ_f` is quasi-compact and quasi-separated (`f` is
-separated); so the base change morphism `L(t')^*R(Δ_f)_*𝒪_Y ⟶ R(Δ_{f'})_*𝒪` is an isomorphism
-(Stacks 08IR).  Comparing the triangles `𝓘 ⟶ 𝒪 ⟶ RΔ_*𝒪 ⟶` before and after `L(t')^*`
-(`nonempty_pull_structureCone_iso`), the two inner morphisms are isomorphisms, hence so is
-`L(t')^*𝓘_{Δ_f} ⟶ 𝓘_{Δ_{f'}}`.
-
-The statement as printed is `nonempty_baseChangeKernel_idealSheaf_iso` (for the ideal sheaf in
-degree zero); `nonempty_baseChangeKernel_diagIdeal_iso` is the same for `𝓘_{Δ_f} = C_f[-1]`.
-
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR),
-`AlgebraicGeometry.Space.TorIndependent.symm` (08IP is symmetric),
-`smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (0D6D at `𝒪`).
 
 ## References
 

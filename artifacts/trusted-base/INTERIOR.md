@@ -3,14 +3,12 @@
 AxiomMath constants of the trusted base of the whole library
 ([`trusted-base-full.tsv`](trusted-base-full.tsv)) that no row of
 [`results/AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md) names, most of them in the interior.
-These are 2385 constants in 1704 rows, all *as stated*.  They carry no Stacks tag, except the two
-with 08CM.  They are the auxiliary definitions through which the reviewed constants of parts A, B
-and B′ are defined: structures and their constructors, functors, natural isomorphisms, instances,
-and five opaque constants.
+These are 2872 constants in 1909 rows, all *as stated*; 48 carry a Stacks tag.  They are structures
+and their constructors, functors, natural isomorphisms, instances, and five opaque constants.
 
 Each row gives the constant and its file (paths from `StacksFrontier/`), what its body constructs
 (read from the body, not from the docstring, down to reviewed constants or Mathlib's), a reviewed
-constant of parts A, B or B′ that unfolds to it, and a verdict:
+constant that unfolds to it, and a verdict:
 
 * **as stated**: the body constructs what the name and the docstring say, and it is the canonical
   construction where the mathematics has one; a choice on which the reviewed constant does not
@@ -20,13 +18,12 @@ constant of parts A, B or B′ that unfolds to it, and a verdict:
   depends on, a body that differs from its docstring, a hypothesis or universe restriction that
   narrows the reviewed constant, or an `opaque` constant or `irreducible_def` whose value matters.
 
-A structure and its constructor share a row, and so do the constants Lean generates for one
-declaration (`_aux_N`, `match_N`, `proof_N`).  The sections are the directories of AxiomMath, in the
-order of the list.
+Constants of one construction share a row, and so do those Lean generates for one declaration
+(`_aux_N`, `match_N`, `proof_N`).  The sections are the directories of AxiomMath.
 
 ## `Algebra/Category`
 
-562 constants.
+622 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -541,6 +538,16 @@ order of the list.
 | `Stacks.SheafOfModules.sheafTensorStruct`, `Stacks.SheafOfModules.sheafTensorMonoidal` | `Algebra/Category/ModuleCat/Sheaf/MonoidalInduced.lean` | On sheaves of modules over a sheaf of commutative rings $\mathcal{O}$: the tensor product (the sheafified tensor product of presheaves), the unit $\mathcal{O}$ and the constraints of `Invertible.tensorProductAssociator` and the two unit isomorphisms; and the monoidal category they form. | `Stacks.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal` | **as stated**. |
 | `Stacks.SheafOfModules.sheafifyTensorHom`, `Stacks.SheafOfModules.sheafifyWhiskerLeft`, `Stacks.SheafOfModules.sheafifyWhiskerRight` | `Algebra/Category/ModuleCat/Sheaf/MonoidalInduced.lean` | $f \otimes g$, $M \otimes g$ and $f \otimes N$ for morphisms of sheaves of modules: the maps of presheaves, sheafified. | `Stacks.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal` | **as stated**. |
 | `Stacks.SheafOfModules.SheafLocalizedMonoidal`, `Stacks.SheafOfModules.toSheafLocalized`, `Stacks.SheafOfModules.sheafTensorInducingData` | `Algebra/Category/ModuleCat/Sheaf/MonoidalInduced.lean` | Sheaves of modules with the monoidal structure that Mathlib gives a localization, the identity functor to them, and the comparison of the two tensor products. | `Stacks.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal` | **as stated**: used only to prove the axioms of `sheafTensorMonoidal`. |
+| `Stacks.ModuleSkyscraper.pullbackStalkIso` | `Algebra/Category/ModuleCat/Sheaf/PullbackStalkColimit.lean` | The isomorphism of $\mathcal{O}_{X,x}$-modules $(f^*N)_x \cong \mathcal{O}_{X,x} \otimes_{\mathcal{O}_{Y,f(x)}} N_{f(x)}$, by uniqueness of the left adjoint of the skyscraper functor. | named by the library | **as stated**. |
+| `Stacks.SheafOfModules.Tensor.IsInvertibleModule` | `Algebra/Category/ModuleCat/Sheaf/RingSheafProductFactor.lean` | Tensoring with $L$ is an equivalence of the category of modules over the sheaf of commutative rings $S$. | named by the library | **as stated**. |
+| `ModuleCat.ExtendScalars.objSelfIso` | `Algebra/Category/ModuleCat/ExtendScalarsBaseRing.lean` | $S \otimes_R R \cong S$. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+| `Stacks.PresheafOfModules.CoextendScalars.O'asOModule`, `Stacks.PresheafOfModules.CoextendScalars.baseRingIso`, `Stacks.PresheafOfModules.CoextendScalars.coextFunMap`, `Stacks.PresheafOfModules.CoextendScalars.coextFunMapFun`, `Stacks.PresheafOfModules.CoextendScalars.coextFunMapLinear`, `Stacks.PresheafOfModules.CoextendScalars.coextMap`, `Stacks.PresheafOfModules.CoextendScalars.coextModule`, `Stacks.PresheafOfModules.CoextendScalars.coextObj`, `Stacks.PresheafOfModules.CoextendScalars.coextObjModule`, `Stacks.PresheafOfModules.CoextendScalars.coextRestrFun`, `Stacks.PresheafOfModules.CoextendScalars.coextRestrSemilinear`, `Stacks.PresheafOfModules.CoextendScalars.coextSMul`, `Stacks.PresheafOfModules.CoextendScalars.coextSec`, `Stacks.PresheafOfModules.CoextendScalars.fwdAppLinear`, `Stacks.PresheafOfModules.CoextendScalars.fwdSec`, `Stacks.PresheafOfModules.CoextendScalars.fwdSecApp`, `Stacks.PresheafOfModules.CoextendScalars.fwdSecPresheaf`, `Stacks.PresheafOfModules.CoextendScalars.homEquiv`, `Stacks.PresheafOfModules.CoextendScalars.homEquivForward`, `Stacks.PresheafOfModules.CoextendScalars.homEquivInverse`, `Stacks.PresheafOfModules.CoextendScalars.invSecPresheaf`, `Stacks.PresheafOfModules.CoextendScalars.invSecPresheafApp`, `Stacks.PresheafOfModules.CoextendScalars.invSecVal`, `Stacks.PresheafOfModules.CoextendScalars.overRestrictFunctor`, `Stacks.PresheafOfModules.CoextendScalars.overRestrictIso`, `Stacks.PresheafOfModules.CoextendScalars.restrictToOver`, `Stacks.PresheafOfModules.CoextendScalars.rightMulComp`, `Stacks.PresheafOfModules.CoextendScalars.rightMulEndo`, `Stacks.PresheafOfModules.CoextendScalars.rightMulPresheaf` | `Algebra/Category/ModuleCat/Presheaf/RestrictScalarsCoextension.lean` | The presheaf $\mathcal{H}om_O(O', F)$: at $X$ the maps $O'\vert_X \to F\vert_X$, with $a'\psi = \psi(- \cdot a')$ and restriction to slices; the bijection $\operatorname{Hom}_O(G, F) \cong \operatorname{Hom}_{O'}(G, \mathcal{H}om_O(O', F))$, $\alpha \mapsto (g \mapsto (a' \mapsto \alpha(a'g)))$, with inverse the value at $1$. | `AlgebraicGeometry.derivedHomSheaf` | **as stated**. |
+| `Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule`, `Stacks.SheafOfModules.ImageSubsheaf.localImage`, `Stacks.SheafOfModules.ImageSubsheaf.localImageObj`, `Stacks.SheafOfModules.ImageSubsheaf.rangeSubmodule` | `Algebra/Category/ModuleCat/Sheaf/EpiImageSubsheaf.lean` | The range of a morphism of sheaves of modules, on each object; the sections which lie in it locally; these as a submodule. | `AlgebraicGeometry.Space.ringHomIdealSheaf` | **as stated**. |
+| `Stacks.SheafOfModules.nonvanishingLocus`, `Stacks.SheafOfModules.nonvanishingOpen` | `Algebra/Category/ModuleCat/Sheaf/FinitePresentationStalk.lean` | The points at which the germ of $s$ does not lie in $\mathfrak{m}_xL_x$; this set as an open subset for $L$ invertible. | `AlgebraicGeometry.Scheme.Modules.IsAmple` | **as stated**. |
+| `Stacks.ModuleSkyscraper.homEquivSky`, `Stacks.ModuleSkyscraper.modulesStalkSkyAdjunction`, `Stacks.ModuleSkyscraper.pushSkyAbHom`, `Stacks.ModuleSkyscraper.pushSkyAbInv`, `Stacks.ModuleSkyscraper.pushSkyHom`, `Stacks.ModuleSkyscraper.pushSkyInv`, `Stacks.ModuleSkyscraper.pushSkyIso`, `Stacks.ModuleSkyscraper.pushSkyObjIso`, `Stacks.ModuleSkyscraper.skyModules`, `Stacks.ModuleSkyscraper.skyModulesFunctor`, `Stacks.ModuleSkyscraper.skyPresheaf`, `Stacks.ModuleSkyscraper.skyPresheafFunctor`, `Stacks.ModuleSkyscraper.stalkObj` | `Algebra/Category/ModuleCat/Sheaf/PullbackStalkColimit.lean` | The stalk of a presheaf of modules at $x$; the skyscraper at $x$, whose sections over $U$ are the functions from the proofs of $x \in U$; the adjunction of the two; $f_*$ of a skyscraper at $x$ is the skyscraper at $f(x)$. | `Stacks.ModuleSkyscraper.pullbackStalkIso` | **as stated**. |
+| `SymmetricAlgebra.GradedAlgebra.liftι`, `SymmetricAlgebra.GradedAlgebra.ι`, `SymmetricAlgebra.gradedAlgebra` | `Algebra/Category/ModuleCat/Sheaf/SymmetricAlgebraGrading.lean` | The grading of $\operatorname{Sym}_R(M)$ by the powers of the image of $M$. | `AlgebraicGeometry.projectiveSpaceOfModule` | **as stated**. |
+| `Stacks.commRingSheafToRingSheaf` | `Algebra/Category/ModuleCat/Sheaf/TensorExactness.lean` | A sheaf of commutative rings as a sheaf of rings. | `AlgebraicGeometry.Space.geometricModuleStalk` | **as stated**. |
+| `Stacks.SheafOfModules.TensorStalkRingedSpace.O`, `Stacks.SheafOfModules.TensorStalkRingedSpace.grpGerm`, `Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk`, `Stacks.SheafOfModules.TensorStalkRingedSpace.ringStalk`, `Stacks.SheafOfModules.TensorStalkRingedSpace.stalkModule` | `Algebra/Category/ModuleCat/Sheaf/TensorStalkRingedSpace.lean` | The stalk of a module on a ringed space, a filtered colimit, with its germs and its module structure over $\mathcal{O}_{X,x}$. | `AlgebraicGeometry.Scheme.Modules.IsAmple` | **as stated**. |
 
 ## `Algebra/DGA`
 
@@ -574,7 +581,7 @@ order of the list.
 
 ## `Algebra/Homology`
 
-68 constants.
+78 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -618,14 +625,37 @@ order of the list.
 | `FilteredComplexSpectralSequence.spectralSequence` | `Algebra/Homology/SpectralSequence/FilteredComplex/Basic/StablePage.lean` | The Mathlib `CohomologicalSpectralSequence` from $r = 0$ with these pages and identifications. | `CochainComplex.filteredSpectralSequence` | **as stated**: the spectral sequence of the filtered complex. |
 | `FilteredComplexSpectralSequence.cycles`, `FilteredComplexSpectralSequence.boundaries`, `FilteredComplexSpectralSequence.kernelNumerator`, `CochainComplex.filtrationSubobject` | `Algebra/Homology/SpectralSequence/FilteredComplex/Cycles.lean`, `Algebra/Homology/SpectralSequence/FilteredComplex/Functoriality.lean` | For a filtered complex: $F^pK^n \subset K^n$; $Z_r^{p,n} = F^pK^n \cap \mathrm{d}^{-1}(F^{p+r}K^{n+1})$; $B_r^{p,n} = Z_{r-1}^{p+1,n} + \mathrm{d}(Z_{r-1}^{p-r+1,n-1})$; and the elements of $Z_r^{p,n}$ whose differential is in $B_r^{p+r,n+1}$. | `CochainComplex.filteredSpectralSequence` | **as stated**: the usual cycles and boundaries. Stacks adds $F^{p+1}$ to both and gets the same quotient $E_r^{p,q}$. |
 | `CategoryTheory.Functor.mapDerivedCategoryHomologyIsoAux` | `Algebra/Homology/DerivedCategory/MapDerivedCategoryHomology.lean` | For an exact functor `F`: $H^n(F(K)) \cong F(H^n(K))$ for complexes $K$, as an isomorphism of functors on complexes that pass through the derived categories. | `CategoryTheory.Functor.mapDerivedCategoryHomologyIso` | **as stated**: `mapHomologicalComplexHomologyIso` with the identification of the cohomology of the derived category with that of complexes. |
+| `Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso` | `Algebra/Homology/DerivedCategory/MapDerivedCategoryComparisons.lean` | The isomorphism of the functors on derived categories which an isomorphism of exact functors induces, by the lifts through the localization. | named by the library | **as stated**. |
+| `CategoryTheory.Functor.homologyComparisonRightExactHomologyComparison` | `Algebra/Homology/RightExactHomologyComparison.lean` | For $G$ right exact: $G(H^n(X)) \to H^n(G(X))$, induced by the comparison on cycles, with $H^n$ as a cokernel. | named by the library | **as stated**. |
+| `Stacks.DerivedFunctor.mapSingleQhIso` | `Algebra/Homology/DerivedCategory/DerivedFunctorDegreeZero.lean` | $w(X[n]) \cong w(X)[n]$ in the derived category. | `AlgebraicGeometry.Space.modulePushforwardSingleToDerived` | **as stated**. |
+| `CategoryTheory.Functor.mapHomotopyCategorySingleFunctor` | `Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Exactness.lean` | The same in the homotopy category. | `AlgebraicGeometry.Space.smallEtaleDerivedToOrdinaryPullbackSingle` | **as stated**. |
+| `DerivedCategory.truncGECompHomologyFunctorIso`, `DerivedCategory.truncGELTCompHomologyFunctorIso`, `DerivedCategory.truncGELTIsoHomologyFunctorCompSingleFunctor`, `DerivedCategory.truncLTCompHomologyFunctorIso` | `Algebra/Homology/DerivedCategory/TruncGELTSingle.lean` | $H^i(\tau^{\geq c}K) \cong H^i(K)$ for $c \leq i$, $H^i(\tau^{<c}K) \cong H^i(K)$ for $i < c$, and $\tau^{\geq q}\tau^{<q+1}K \cong H^q(K)[-q]$. | `AlgebraicGeometry.Space.homologySmallEtaleDerivedModulePullbackTopDegreeMap` | **as stated**. |
+| `CategoryTheory.Functor.cyclesComparisonRightExactHomologyComparison`, `CategoryTheory.Functor.homologyIsCokernelMapRightExactHomologyComparison` | `Algebra/Homology/RightExactHomologyComparison.lean` | $G(Z^n(X)) \to Z^n(G(X))$; $G(H^n(X))$ as the cokernel of $G(X^{n-1}) \to G(Z^n(X))$ for $G$ right exact. | `CategoryTheory.Functor.homologyComparisonRightExactHomologyComparison` | **as stated**. |
 
 ## `AlgebraicGeometry`
+
+2 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.homotopyGlobalSectionsOver` | `AlgebraicGeometry/DerivedGlobalSections.lean` | The functor from the homotopy category of complexes of $\mathcal O_X$-modules to $D(A)$ given by $A$-linear global sections, for $X$ over $\mathrm{Spec}\,A$. | `AlgebraicGeometry.derivedGlobalSectionsOver` | **as stated**: the functor whose right derived functor is $R\Gamma(X, -)$. |
+| `IsNagataScheme` | `AlgebraicGeometry/Nagata.lean` | Every point has an affine open neighbourhood whose ring is a Nagata ring. | named by the library | **as stated**. |
+
+## `AlgebraicGeometry/AffineQcohPushforward`
+
+2 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.AffineQcohPushforward.pushforwardRing`, `Stacks.AlgebraicGeometry.AffineQcohPushforward.pushforwardModules` | `AlgebraicGeometry/AffineQcohPushforward/Basic.lean` | $f_*R$ for a sheaf of rings $R$ and a continuous map $f$; the direct image of $R$-modules as $f_*R$-modules. | named by the library | **as stated**. |
+
+## `AlgebraicGeometry/Ample`
 
 1 constant.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
-| `AlgebraicGeometry.homotopyGlobalSectionsOver` | `AlgebraicGeometry/DerivedGlobalSections.lean` | The functor from the homotopy category of complexes of $\mathcal O_X$-modules to $D(A)$ given by $A$-linear global sections, for $X$ over $\mathrm{Spec}\,A$. | `AlgebraicGeometry.derivedGlobalSectionsOver` | **as stated**: the functor whose right derived functor is $R\Gamma(X, -)$. |
+| `AlgebraicGeometry.Scheme.Modules.IsAmple` | `AlgebraicGeometry/Ample/Defs.lean` | The invertible module $L$ is ample: $X$ is quasi-compact, and every point has a section $s$ of some $L^{\otimes n}$, $n \geq 1$, with $X_s$ affine and containing the point. | named by the library | **as stated**. |
 
 ## `AlgebraicGeometry/AmplePowers`
 
@@ -638,9 +668,25 @@ order of the list.
 | `Stacks.ModuleStalk.maximalSmul` | `AlgebraicGeometry/AmplePowers/ModuleStalk.lean` | $\mathfrak m_x M_x \subseteq M_x$: the maximal ideal of $\mathcal O_{X,x}$ times the whole stalk. | `Stacks.Ample.nonvanishingLocus` | **as stated**: the usual submodule. |
 | `Stacks.ModuleStalk.stalkModule` | `AlgebraicGeometry/AmplePowers/ModuleStalk.lean` | The $\mathcal O_{X,x}$-module structure on the stalk of $M$: Mathlib's instance for presheaves of modules over a presheaf of commutative rings, applied to `X.presheaf`. | `Stacks.Ample.nonvanishingLocus` | **as stated**: Mathlib's structure, not a new one. |
 
+## `AlgebraicGeometry/AmpleProjectiveImmersion`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AmpleProjectiveImmersion.liftOver` | `AlgebraicGeometry/AmpleProjectiveImmersion/Basic.lean` | $(f, g) \colon X \to \mathbf{P}^n_S = S \times \mathbf{P}^n_{\mathbb{Z}}$. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
+
+## `AlgebraicGeometry/BaseChange`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction` | `AlgebraicGeometry/BaseChange/TorIndependence/RingCohomologyMapLocal.lean` | The adjunction of a chosen derived extension of scalars with restriction of scalars. | named by the library | **as stated**. |
+
 ## `AlgebraicGeometry/Blowup`
 
-11 constants.
+19 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -649,6 +695,9 @@ order of the list.
 | `Stacks.RelativeProj.Data.gluingData`, `Stacks.RelativeProj.Data.natTrans` | `AlgebraicGeometry/Blowup/RelativeProjGluing.lean` | The charts over the cover of $S$ by all its affine opens, with their structure morphisms (`natTrans`), as Mathlib's relative gluing data; the squares over inclusions are cartesian. | `Stacks.RelativeProj.Data.toBase` | **as stated**: the cartesian squares are the fields `isOpenImmersion_map` and `opensRange_map`. |
 | `Stacks.RelativeProj.Data.relativeProj`, `Stacks.RelativeProj.Data.toBase` | `AlgebraicGeometry/Blowup/RelativeProjGluing.lean` | The glued scheme and its morphism to $S$. | `Stacks.RelativeProj.Situation.relativeProj` | **as stated**: Mathlib's gluing of the data above. |
 | `Stacks.RelativeProj.chartToOpen` | `AlgebraicGeometry/Blowup/RelativeProjGluing.lean` | $\mathrm{Proj}\,\mathcal A_U \to \mathrm{Spec}\,(\mathcal A_U)_0 \to \mathrm{Spec}\,\Gamma(U, \mathcal O) \cong U$, for a ring map $b$ to the degree-zero part. | `Stacks.RelativeProj.Data` | **as stated**: the structure morphism. |
+| `AlgebraicGeometry.blowUp`, `AlgebraicGeometry.blowUpToBase`, `AlgebraicGeometry.reesSituation` | `AlgebraicGeometry/Blowup/ReesAlgebra/BlowUp.lean` | The relative situation of the Rees algebra of $I$; its relative $\operatorname{Proj}$; the structure morphism to $X$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.ReesAlgebraData`, `AlgebraicGeometry.reesAlgebraData` | `AlgebraicGeometry/Blowup/ReesAlgebra/Basic.lean` | The graded algebra $\bigoplus_n I^n$ with its sections on affine opens. | `AlgebraicGeometry.blowUp` | **as stated**: chosen by `Classical.choice` among isomorphic data. |
+| `Stacks.Blowup.ReesAlgebraData.mk`, `Stacks.Blowup.ReesAlgebraData.algebra`, `Stacks.Blowup.ReesAlgebraData` | `AlgebraicGeometry/Blowup/ReesAlgebraSheaf.lean` | A graded quasi-coherent algebra with compatible isomorphisms of its sections on affine opens $U$ with $\bigoplus_n I(U)^n$. | `AlgebraicGeometry.blowUp` | **as stated**. |
 
 ## `AlgebraicGeometry/ClosedImmersion`
 
@@ -676,7 +725,7 @@ order of the list.
 
 ## `AlgebraicGeometry/Constructions`
 
-32 constants.
+41 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -692,6 +741,9 @@ order of the list.
 | `AlgebraicGeometry.ProjectiveSpectrum.Proj.homogeneousSubmodule`, `AlgebraicGeometry.ProjectiveSpectrum.Proj.integerGrading`, `AlgebraicGeometry.ProjectiveSpectrum.Proj.twistGrading` | `AlgebraicGeometry/Constructions/ProjTwist.lean` | The piece $S_i$ as a subgroup of $S$; the grading by $\mathbf Z$ with $S_i = 0$ for $i < 0$; and $S(n)_i = S_{i+n}$. | `AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf` | **as stated**. |
 | `AlgebraicGeometry.ProjectiveSpectrum.Proj.twistGlobalSections` | `AlgebraicGeometry/Constructions/ProjTwistSectionRing.lean` | `abbrev`: the global sections of $\mathcal{O}(n)$ on $\mathrm{Proj}(S)$, $n \geq 0$. | `AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection` | **as stated**. |
 | `AlgebraicGeometry.ProjectiveSpectrum.Proj.instVAddNatInt_stacksFrontier`, `AlgebraicGeometry.ProjectiveSpectrum.Proj.moduleFunctionModule`, `AlgebraicGeometry.ProjectiveSpectrum.Proj.modulePresheafModule._aux_1` | `AlgebraicGeometry/Constructions/ProjStructureSheaf.lean` | The action $n + i$ of $n \in \mathbf N$ on $i \in \mathbf Z$, for the degrees; the families $(a_x)_{x \in U}$, $a_x \in M_{\mathfrak p_x}$, as a module over the functions on $U$, point by point; and an auxiliary step of `modulePresheafModule`. | `AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheaf` | **as stated**. |
+| `AlgebraicGeometry.toProjectiveSpaceOfModule`, `AlgebraicGeometry.basisProjectiveSpaceIso`, `AlgebraicGeometry.basisProjectiveSpaceOfModuleIso`, `AlgebraicGeometry.projectiveSpaceOfModuleIsoProjMvPolynomial` | `AlgebraicGeometry/Constructions/ProjectiveSpaceCoordinates.lean` | For a basis of $V$: $\mathbf{P}(V) \cong \operatorname{Proj} k[T_0, \dots, T_n] \cong \mathbf{P}^n_k$ over $k$; the morphism $X \to \mathbf{P}(V)$ of the sections $\psi(v_i)$ which generate $\mathcal{L}$. | named by the library | **as stated**: the sections $s_i$ and the basis $v_i$ are separate arguments; for $s_i = \psi(v_i)$, as in our definition of a big module, the morphism does not depend on the basis. |
+| `AlgebraicGeometry.projectiveSpaceOfModule`, `AlgebraicGeometry.instOverProjectiveSpaceOfModuleSpecOf`, `AlgebraicGeometry.projectiveSpaceOfModuleToSpec` | `AlgebraicGeometry/Constructions/ProjectiveSpaceOfModule.lean` | $\operatorname{Proj}(\operatorname{Sym}_k V)$, its morphism to $\operatorname{Spec}(k)$, and this as an instance. | named by the library | **as stated**. |
+| `AlgebraicGeometry.projectiveSpaceOver.toIntegralAtUniverse`, `AlgebraicGeometry.projectiveSpaceOverRing` | `AlgebraicGeometry/Constructions/ProjectiveSpace.lean` | $\mathbf{P}^n_S \to \mathbf{P}^n_{\mathbb{Z}}$; $\mathbf{P}^n_R$. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
 
 ## `AlgebraicGeometry/Curves`
 
@@ -703,9 +755,17 @@ order of the list.
 | `Stacks.Models.PlaneCurveModel.embedding`, `Stacks.Models.PlaneCurveModel.equationIdeal`, `Stacks.Models.PlaneCurveModel.grading`, `Stacks.Models.PlaneCurveModel.scheme`, `Stacks.Models.PlaneCurveModel.toSpec` | `AlgebraicGeometry/Curves/Models/PlaneCurveModel.lean` | For $F$ homogeneous of degree $d$ in $R[T_0, T_1, T_2]$: the homogeneous ideal $(F)$, the grading of the quotient by degree, the scheme $V(F) = \mathrm{Proj}(R[T_0,T_1,T_2]/(F))$, its morphism to $\mathbf P^2_R$ induced by the quotient map, and its structure morphism through $\mathbf P^2_R$. | `Stacks.Models.GenusZero.conicScheme` | **as stated**: the plane curve of $F$; nothing about smoothness or $F \neq 0$ is asked. |
 | `Stacks.Duality.dualizingModuleOverField` | `AlgebraicGeometry/Curves/VanishingResults/DualizingSheafDuality.lean` | $H^{-m}(f^\times \mathcal O_{\mathrm{Spec}\,k})$, for $f$ proper over a field $k$ and any integer $m$. | `Stacks.Duality.dualizingSheafOverField` | **as stated**: the dualizing module $\omega_X$ of Stacks 0AWI when $m = \dim X$; the definition takes $m$ as an argument and does not ask that. |
 
+## `AlgebraicGeometry/DerivedAffineMorphism`
+
+8 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardOverRing`, `Stacks.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardOverRingCompRestrictScalarsIso`, `Stacks.AlgebraicGeometry.DerivedAffinePushforward.scalarRestriction`, `Stacks.AlgebraicGeometry.DerivedAffinePushforward.derivedFactorisationComparison`, `Stacks.AlgebraicGeometry.DerivedAffinePushforward.derivedFactorisationUnit`, `Stacks.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardOverRingUnit`, `Stacks.AlgebraicGeometry.DerivedAffinePushforward.pushforwardModulesCompScalarRestrictionIso`, `Stacks.AlgebraicGeometry.DerivedAffinePushforward.pushforwardOverRingToDerivedCategory` | `AlgebraicGeometry/DerivedAffineMorphism/DerivedPushforwardOverPushforwardRing.lean` | $\Phi$, the total right derived functor of the direct image with values in $f_*\mathcal{O}_X$-modules, with its unit; restriction of scalars along $\mathcal{O}_S \to f_*\mathcal{O}_X$; the isomorphism of $\mathbf{R}f_*$ with $\Phi$ followed by it, from the factorization of $f_*$ and its comparison maps. | named by the library | **as stated**. |
+
 ## `AlgebraicGeometry/DerivedQCoh`
 
-10 constants.
+13 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -715,6 +775,7 @@ order of the list.
 | `AlgebraicGeometry.derivedTildeQuasicoherentAdjunction` | `AlgebraicGeometry/DerivedQCoh/AffineDerivedEquivalence.lean` | The adjunction $\widetilde{(-)} \dashv R\Gamma$ between $D(R)$ and $D_{QCoh}(\mathcal O_{\mathrm{Spec}\,R})$, restricted from the one with $D(\mathcal O_{\mathrm{Spec}\,R})$ along the full subcategory. | `AlgebraicGeometry.derivedGlobalSectionsQuasicoherentCompHomologyIso` | **as stated**: the two functors of Stacks 06Z0. |
 | `AlgebraicGeometry.derivedGlobalSectionsQuasicoherentCompHomologyIso` | `AlgebraicGeometry/DerivedQCoh/DegreeZeroCohomology.lean` | $H^n(R\Gamma(\mathrm{Spec}\,R, E)) \cong \Gamma(\mathrm{Spec}\,R, H^n(E))$, natural in $E \in D_{QCoh}$: the isomorphism for $\widetilde M$ at $M = R\Gamma(E)$, followed by the counit $\widetilde{R\Gamma(E)} \cong E$. | `AlgebraicGeometry.homologyDerivedGlobalSectionsQuasicoherentObjIso` | **as stated**: the counit is invertible, the functor being an equivalence. |
 | `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIso`, `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIsoAux`, `AlgebraicGeometry.tildeCompGlobalSectionsOverIso`, `AlgebraicGeometry.tildeHomologyGlobalSectionsIso`, `AlgebraicGeometry.tildeHomologyIso` | `AlgebraicGeometry/DerivedQCoh/DegreeZeroCohomology.lean` | The isomorphisms $\widetilde{(-)}$ commutes with cohomology of complexes, $\Gamma(\mathrm{Spec}\,R, \widetilde M) \cong M$ (inverse of the unit), hence $\Gamma(\mathrm{Spec}\,R, H^n(\widetilde{M^\bullet})) \cong H^n(M^\bullet)$, and their descent from complexes to $D(R)$ (with the composite with the localization as an auxiliary). | `AlgebraicGeometry.derivedGlobalSectionsQuasicoherentCompHomologyIso` | **as stated**: the canonical isomorphisms; exactness of $\widetilde{(-)}$ is what makes the first one invertible. |
+| `Stacks.DerivedQCoh.liftObjectPropertyEquivalence`, `Stacks.DerivedQCoh.modulesRestrictAlong`, `Stacks.DerivedQCoh.modulesRestrictionEquivalence` | `AlgebraicGeometry/DerivedQCoh/AffineComparisonTransport.lean` | Restriction of modules along an isomorphism of schemes as an equivalence; an equivalence which respects two properties restricts to the full subcategories. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
 
 ## `AlgebraicGeometry/DerivedTildeEquivalence`
 
@@ -747,7 +808,7 @@ order of the list.
 
 ## `AlgebraicGeometry/Descent`
 
-26 constants.
+56 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -772,19 +833,38 @@ order of the list.
 | `AlgebraicGeometry.HasGorensteinFiberLocalRing` | `AlgebraicGeometry/Descent/Germs/GorensteinFiber.lean` | `abbrev`: `∃ g : Representative X S, mk g = f ∧ ∃ h : IsNoetherianRing R, Dualizing.IsGorensteinLocalRing R` for `R = (g.hom.fiber (g.hom x)).presheaf.stalk (g.hom.asFiber x)`, the local ring at `x` of the fibre of `g.hom` over its image. | `IsGorensteinAt` | **as stated**: the property of Stacks 0E13, $\mathcal{O}_{X_s, x}$ Noetherian and Gorenstein, read on a representative (independent of it by `hasGorensteinFiberLocalRing_iff_rep`). |
 | `AlgebraicGeometry.SmallEtale.baseChangeOpensObjIso`, `AlgebraicGeometry.SmallEtale.openPullbackIso`, `AlgebraicGeometry.SmallEtale.openPullbackSchemeIso`, `AlgebraicGeometry.SmallEtale.opensSchemeι`, `AlgebraicGeometry.SmallEtale.preimageSchemeObj`, `AlgebraicGeometry.SmallEtale.schemeHom` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleMorphismBaseChange.lean` | For $a : X \to Y$ in a big étale site and $V \subseteq Y$ open: the underlying morphism of schemes, the inclusion of $V$ and the open $a^{-1}(V)$ as objects and morphisms of the site, and the isomorphism of $a^{-1}(V)$ with $V \times_Y X$ in schemes, in the site and in the small étale site of $X$. | `AlgebraicGeometry.Space.baseChangeSelfOpensIso` | **as stated**: the cartesian square of the restriction of $a$ to $V$; the inclusion of the site preserves the pullback. |
 | `AlgebraicGeometry.HasFiberDimensionAt` | `AlgebraicGeometry/Descent/Germs/FiberDimension.lean` | For a morphism of germs $(X, x) \to (S, s)$ and $d \in \{0, 1, \ldots, \infty\}$: some representative $g : U \to S$ has $\dim_x$ of its fibre through $x$ equal to $d$. | `AlgebraicGeometry.Space.HasRelativeDimensionAt` | **as stated**: the property $\dim_x(X_s) = d$ of Stacks' Descent, 35.33.8; the local dimension at $x$ is the same for all representatives. |
+| `AlgebraicGeometry.Scheme.zariskiRingedTopos`, `AlgebraicGeometry.Scheme.zariskiRingedSite` | `AlgebraicGeometry/Descent/AssociatedModule/BaseRingedSite.lean` | The small Zariski site of $S$, the opens of its space, with $\mathcal{O}_S$: as a ringed topos and as a ringed site. | named by the library | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.restrictModule`, `AlgebraicGeometry.SmallEtale.associatedModuleAdjunction` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleRingedSite.lean` | Restriction of modules from the small étale to the small Zariski site; its adjunction with the associated module. | named by the library | **as stated**. |
+| `AlgebraicGeometry.pullbackGlobalSections` | `AlgebraicGeometry/Descent/EffectiveEpi/QuasicoherentSections.lean` | $\Gamma(Y, M) \to \Gamma(X, f^*M)$, the unit of $f^* \dashv f_*$ on global sections. | named by the library | **as stated**. |
+| `AlgebraicGeometry.pullbackSectionsMap` | `AlgebraicGeometry/Descent/QuasiCoherent/PullbackSections.lean` | The same map for a morphism over $S$, with the identification of the pullbacks. | named by the library | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.associatedModuleEquivalence'` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleCounit.lean` | $QCoh(\mathcal{O}_S) \cong QCoh(S_{\text{étale}}, \mathcal{O})$, by the associated module. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.QuasicoherentIsEssImageAssociatedModule`, `AlgebraicGeometry.SmallEtale.associatedModuleEquivalence`, `AlgebraicGeometry.SmallEtale.associatedModuleQcohOnSite` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleEssentialImage.lean` | The same with essential surjectivity, a proposition, as an argument; the functor on quasi-coherent modules. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**: the proposition is proved, in the row above. |
+| `AlgebraicGeometry.SmallEtale.associatedModuleBaseChangeIso`, `AlgebraicGeometry.SmallEtale.baseChangeOpensIso`, `AlgebraicGeometry.SmallEtale.smallEtaleStructureMapRing` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleMorphismBaseChange.lean` | $\varepsilon_X^*r^*\mathcal{F} \cong a^*\varepsilon_Y^*\mathcal{F}$, from the square of ringed sites; the map $\mathcal{O}_Y \to a_*\mathcal{O}_X$, the pullback of functions along $X \times_Y W \to W$. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.toZariskiModulePullback` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtalePullbackExact.lean` | $\varepsilon^*$ on modules, along the morphism of ringed topoi. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.toZariskiRingedSiteHom` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleRingedSiteHomGeneral.lean` | The inclusion of the small Zariski in the small étale site as a morphism of ringed sites. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.commRingStructureMap` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleRingedToposHom.lean` | $\mathcal{O}_S \to \varepsilon_*\mathcal{O}$, over an open $U$ the identification of the functions. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.assocIso` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleSmallModelPullbackExact.lean` | The two forms of $\varepsilon^*$ are isomorphic, as left adjoints of one functor. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.toZariskiMorphismOfTopoi`, `AlgebraicGeometry.SmallEtale.toposAdjunction`, `AlgebraicGeometry.SmallEtale.toposHom`, `AlgebraicGeometry.SmallEtale.toposInverseImage` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleToposMorphism.lean` | $\varepsilon^{-1} \dashv \varepsilon_*$ on sheaves of sets, with $\varepsilon^{-1}$ exact on finite limits. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.pushCommRingIso`, `AlgebraicGeometry.SmallEtale.pushforwardStructureIso`, `AlgebraicGeometry.SmallEtale.toZariskiAbstractRingedToposHom` | `AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleToposRingedHom.lean` | $\varepsilon$ as a morphism of ringed topoi; its direct image on sheaves of rings is restriction to the opens. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `SheafOfModules.comparisonComp`, `SheafOfModules.pullbackSquareIso`, `SheafOfModules.pushforwardSquareIso` | `AlgebraicGeometry/Descent/AssociatedModulePullback.lean` | For a square of morphisms of ringed sites which commutes: the isomorphisms of the composite direct images and, by adjunction, of the composite pullbacks. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso`, `AlgebraicGeometry.Scheme.unitModule` | `AlgebraicGeometry/Descent/PullbackSectionsSheaf/UnitComparison.lean` | $\mathcal{O}_S$ as a module; $f^*\mathcal{O}_Y \cong \mathcal{O}_X$. | `AlgebraicGeometry.Space.representedAffineDerivedAssociatedSingleUnitIso` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.ringedTopos` | `AlgebraicGeometry/Descent/SmallAffineRingedTopos.lean` | The small étale site of $S$ with $T \mapsto \Gamma(T, \mathcal{O}_T)$. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
 
 ## `AlgebraicGeometry/Divisors`
 
-5 constants.
+9 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `Stacks.SheafOfModules.Invertible.structureSheafification`, `Stacks.SheafOfModules.Invertible.structureSheafificationAdjunction` | `AlgebraicGeometry/Divisors/TensorPower.lean` | Sheafification of presheaves of modules over a structure sheaf of commutative rings, and its adjunction with the inclusion, for the structure sheaf given as a presheaf with a sheaf condition on its underlying rings. | `Stacks.SheafOfModules.TensorPower.mulBilinear` | **as stated**: the sheafification of the sheaf tensor product. |
 | `Stacks.SheafOfModules.Invertible.tensorProductAssociator`, `Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor`, `Stacks.SheafOfModules.Invertible.tensorProductRightUnitor` | `AlgebraicGeometry/Divisors/TensorPower.lean` | The associativity and the unit isomorphisms of the tensor product of sheaves of modules: those of presheaves, sheafified, composed with the unit and the counit of sheafification. | `Stacks.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal` | **as stated**. |
+| `Stacks.Divisors.IsEffectiveCartierDivisor` | `AlgebraicGeometry/Divisors/EffectiveCartier.lean` | The ideal sheaf of the closed subscheme is an invertible module. | named by the library | **as stated**. |
+| `AlgebraicGeometry.IdealSheafData.stalk` | `AlgebraicGeometry/Divisors/FittingIdeals/Basic.lean` | The ideal of $\mathcal{O}_{X,x}$ generated by the germs of the sections of the ideal sheaf. | named by the library | **as stated**. |
+| `Stacks.SheafOfModules.Invertible.tensorPower`, `Stacks.SheafOfModules.Invertible.tensorPowerEquivalence` | `AlgebraicGeometry/Divisors/TensorPower.lean` | The $n$-th power, $n \in \mathbb{Z}$, of the autoequivalence $- \otimes L$; its value at $\mathcal{O}$. | named by the library | **as stated**. |
 
 ## `AlgebraicGeometry/Duality`
 
-48 constants.
+77 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -808,6 +888,63 @@ order of the list.
 | `Stacks.Duality.DerivedPushforward.quasiCoherentDerivedPushforwardCompιIso` | `AlgebraicGeometry/Duality/DerivedPushforward/Exactness.lean` | The compatibility of the restricted $Rf_*$ with the inclusions of $D_{\mathit{QCoh}}$ into $D(\mathcal{O})$ (the identity on objects). | `Stacks.Duality.quasiCoherentDerivedAdjunction` | **as stated**. |
 | `Stacks.Duality.derivedPullbackCompIso`, `Stacks.Duality.derivedPullbackMapDerivedIso` | `AlgebraicGeometry/Duality/DerivedTilde/QuasiCoherentDerivedPullback.lean` | For morphisms of schemes: $Lf_1^* \circ Lf_2^* \cong L(f_2 \circ f_1)^*$, which is `derivedPullbackCompIsoCanonical` for ringed spaces; and, for $f^*$ exact, that $Lf^*$ is $f^*$ applied termwise. | `Stacks.Duality.quasiCoherentDerivedPullbackCompIso` | **as stated**. |
 | `Stacks.Duality.derivedPullbackIdIso` | `AlgebraicGeometry/Duality/TwistedInverseImageFTS/Basic.lean` | $L(1_Y)^* \cong 1$ on $D(\mathcal{O}_Y)$: termwise $1_Y^*$, and $1_Y^* \cong 1$. | `Stacks.Duality.quasiCoherentDerivedPullbackIdIso` | **as stated**. |
+| `Stacks.Duality.isBoundedBelowQuasiCoherentAtModel`, `Stacks.Duality.quasiCoherentDerivedCategoryPlusAtModel` | `AlgebraicGeometry/Duality/ClosedImmersionRightAdjointPredicateSupplement.lean` | The property of an object of $D_{QCoh}(\mathcal{O}_Z)$ to be bounded below; the full subcategory $D^+_{QCoh}(\mathcal{O}_Z)$. | named by the library | **as stated**. |
+| `Stacks.Duality.upperShriekPlusAtModel` | `AlgebraicGeometry/Duality/Compactification/ShriekComposition.lean` | $g^!$ of a compactification of $g$ as a functor $D^+_{QCoh}(\mathcal{O}_Z) \to D^+_{QCoh}(\mathcal{O}_Y)$. | named by the library | **as stated**. |
+| `Stacks.Duality.compactificationUpperShriek` | `AlgebraicGeometry/Duality/Compactification/ShriekOfCompactification.lean` | `Stacks.Duality.upperShriek` of a compactification; its hypotheses are proved. | named by the library | **as stated**. |
+| `Stacks.Duality.modulesStalkFunctor` | `AlgebraicGeometry/Duality/RelativeDualizing/DerivedStalkModel.lean` | The stalk functor `schemeStalkModuleFunctor` with source `X.Modules`. | named by the library | **as stated**. |
+| `AlgebraicGeometry.derivedHomSheaf`, `AlgebraicGeometry.derivedHomSheafUnit`, `AlgebraicGeometry.derivedRestrictionOfScalars` | `AlgebraicGeometry/Duality/RightAdjointPushforward/ConstructedDerivedAdjunction.lean` | $R\mathcal{H}om(f_*\mathcal{O}_Y, -)$, the total right derived functor of the internal Hom, with its unit; the functor which the exact restriction of scalars induces on derived categories. | named by the library | **as stated**. |
+| `AlgebraicGeometry.pushforwardRingCatSheaf` | `AlgebraicGeometry/Duality/RightAdjointPushforward/DerivedAdjunction.lean` | $f_*\mathcal{O}_Y$ as a sheaf of rings on $X$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.pushforwardRingModelEquiv`, `AlgebraicGeometry.scalarRestrictionAdjunctionLS`, `AlgebraicGeometry.structureSheafModelEquiv`, `AlgebraicGeometry.derivedRestrictionOfScalarsModelCompIso`, `AlgebraicGeometry.derivedRestrictionOfScalarsModelIso` | `AlgebraicGeometry/Duality/RightAdjointPushforward/FiniteTwistedInverseImage.lean` | The equivalences of the standard and the locally small model of $D(f_*\mathcal{O}_Y)$ and $D(\mathcal{O}_X)$; restriction of scalars and the adjunction of 0BV0 read through them. | named by the library | **as stated**. |
+| `AlgebraicGeometry.FTS`, `AlgebraicGeometry.FTS.mk`, `AlgebraicGeometry.isSeparatedFiniteType` | `AlgebraicGeometry/Duality/SeparatedFiniteTypeCategory.lean` | Schemes separated and of finite type over $S$, with the morphisms over $S$. | named by the library | **as stated**. |
+| `Stacks.Duality.quasiCoherentDerivedPushforwardCompIso` | `AlgebraicGeometry/Duality/TwistedInverseImage/Composition.lean` | $\mathbf{R}g_* \mathbin{⋙} \mathbf{R}f_* \cong \mathbf{R}(g ≫ f)_*$ on $D_{QCoh}$. | named by the library | **as stated**. |
+| `Stacks.Duality.qcqsTrace` | `AlgebraicGeometry/Duality/TwistedInverseImage/QcqsTrace.lean` | The counit $\mathbf{R}f_* a \to \operatorname{id}$ of the right adjoint $a$ of $\mathbf{R}f_*$ on $D_{QCoh}$. | named by the library | **as stated**. |
+| `Stacks.Duality.quasiCoherentDerivedBaseChange` | `AlgebraicGeometry/Duality/TwistedInverseImage/TorIndependentBaseChange.lean` | The mate $\mathbf{L}g^* \mathbf{R}f_* \to \mathbf{R}f'_* \mathbf{L}g'^*$ of the isomorphism of the two composite direct images of the square. | named by the library | **as stated**. |
+| `Stacks.Duality.upperShriek` | `AlgebraicGeometry/Duality/TwistedInverseImageFTS/Basic.lean` | $\mathbf{L}j^* \circ a_{\bar{f}}$ for a compactification $f = \bar{f} \circ j$, with $a_{\bar{f}}$ the right adjoint of $\mathbf{R}\bar{f}_*$. | named by the library | **as stated**: $S$ is only quasi-compact and quasi-separated.  The source has $D^+_{QCoh}$, where the functor does not depend on the compactification; this one is defined on $D_{QCoh}$.  Our statements apply it to dualizing complexes or restrict it to $D^+$. |
+| `Stacks.Duality.ftsHomToBase` | `AlgebraicGeometry/Duality/UpperShriekDualizingComplexOfCharts.lean` | The structure morphism to $S$ as a morphism to the terminal object. | named by the library | **as stated**. |
+| `Stacks.Duality.schemeStalkModuleFunctor` | `AlgebraicGeometry/Duality/RelativeDualizing/AssociatedShiftFunction.lean` | The stalk of a module on a scheme as a module over the local ring. | `Stacks.Duality.modulesStalkFunctor` | **as stated**. |
+| `Stacks.DerivedFunctor.derivedAdjunction` | `AlgebraicGeometry/Duality/RightAdjointLemmas/DerivedAdjunction.lean` | $LG \dashv RF$ for $G \dashv F$ with $G$ exact. | `AlgebraicGeometry.Space.representedAffineDerivedAdjunction` | **as stated**. |
+| `AlgebraicGeometry.derivedRestrictScalarsHomAdjunction` | `AlgebraicGeometry/Duality/RightAdjointPushforward/ConstructedDerivedAdjunctionRestrictScalars.lean` | $D(f_*\mathcal{O}_Y) \to D(\mathcal{O}_X)$, restriction of scalars, is left adjoint to $R\mathcal{H}om(f_*\mathcal{O}_Y, -)$. | `AlgebraicGeometry.scalarRestrictionAdjunctionLS` | **as stated**. |
+| `AlgebraicGeometry.derivedRestrictionSheafHomAdjunction` | `AlgebraicGeometry/Duality/RightAdjointPushforward/DerivedRestrictionSheafHomAdjunction.lean` | The same for a right derived functor of any internal Hom which is right adjoint to restriction of scalars. | `AlgebraicGeometry.scalarRestrictionAdjunctionLS` | **as stated**. |
+| `Stacks.Duality.derivedPushforwardCompIso`, `Stacks.Duality.derivedPushforwardSquareIso`, `Stacks.Duality.quasiCoherentDerivedPushforwardSquareIso` | `AlgebraicGeometry/Duality/TwistedInverseImage/BaseChange.lean` | $\mathbf{R}f_* \mathbin{⋙} \mathbf{R}g_* \cong \mathbf{R}(f ≫ g)_*$, by uniqueness of the right adjoint of $\mathbf{L}(f ≫ g)^*$; the isomorphism of the two composites of a commutative square, also on $D_{QCoh}$. | `Stacks.Duality.quasiCoherentDerivedPushforwardCompIso` | **as stated**. |
+
+## `AlgebraicGeometry/Etale`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.Divisors.IsStrictNormalCrossingsDivisor` | `AlgebraicGeometry/Etale/NormalCrossings/Defs.lean` | An effective Cartier divisor $D$ such that at every $p \in D$ the ring $\mathcal{O}_{S,p}$ is regular and $D$ is cut out by $x_1 \cdots x_r$, $r \geq 1$, for a regular system of parameters $x_1, \dots, x_d$. | named by the library | **as stated**: $D = \emptyset$ is allowed, and $S$ is regular only along $D$. |
+
+## `AlgebraicGeometry/EtaleCohomology`
+
+23 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.etaleLocalRing` | `AlgebraicGeometry/EtaleCohomology/HenselianRings/SchemeLocalRings.lean` | The stalk at the geometric point of the structure sheaf of the small étale site. | named by the library | **as stated**. |
+| `AlgebraicGeometry.etaleLocalRingCommRing`, `AlgebraicGeometry.strictHenselization`, `AlgebraicGeometry.strictHenselizationToBase` | `AlgebraicGeometry/EtaleCohomology/HenselianRings/StrictHenselization.lean` | The étale local ring is commutative; its spectrum; the canonical morphism of this to $S$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.etaleStalk`, `AlgebraicGeometry.geometricPointFiber` | `AlgebraicGeometry/EtaleCohomology/GeometricPointFiber.lean` | $U \mapsto \operatorname{Hom}_S(\bar{s}, U)$ on the small étale site; the colimit of a presheaf over the étale neighbourhoods. | `AlgebraicGeometry.etaleLocalRing` | **as stated**. |
+| `AlgebraicGeometry.structureSheafStalkFromLocalRing`, `AlgebraicGeometry.zariskiGermCocone`, `AlgebraicGeometry.zariskiNeighborhood`, `AlgebraicGeometry.zariskiNeighborhoodMap` | `AlgebraicGeometry/EtaleCohomology/HenselianRings/EtaleLocalRing.lean` | $\mathcal{O}_{S,s} \to \mathcal{O}_{S,\bar{s}}$, from the Zariski neighbourhoods as étale neighbourhoods. | `AlgebraicGeometry.Space.strictHenselizationObj` | **as stated**. |
+| `AlgebraicGeometry.GeometricPoint.mk`, `AlgebraicGeometry.GeometricPoint.field_residueField`, `AlgebraicGeometry.GeometricPoint.hom`, `AlgebraicGeometry.GeometricPoint.residueField`, `AlgebraicGeometry.GeometricPoint.source`, `AlgebraicGeometry.GeometricPoint` | `AlgebraicGeometry/EtaleCohomology/NeighborhoodsStalksPoints/Basic.lean` | An algebraically closed field $k$ and a morphism $\operatorname{Spec}(k) \to S$. | `AlgebraicGeometry.Space.chartPoint` | **as stated**. |
+| `AlgebraicGeometry.baseChangeProjection`, `AlgebraicGeometry.smallEtaleProjection`, `AlgebraicGeometry.structureSharp` | `AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/Faithful.lean` | The projection $X \times_Y V \to V$ on the small étale site of $Y$; $\mathcal{O}_Y \to a_*\mathcal{O}_X$, the pullback of functions along it. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.smallEtaleRingedSiteHom` | `AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/RingedSiteHom.lean` | The morphism of ringed sites $X_{\text{étale}} \to Y_{\text{étale}}$: base change with this map. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.SmallEtale.commRingStructurePresheaf`, `AlgebraicGeometry.SmallEtale.commRingStructureSheaf`, `AlgebraicGeometry.smallEtaleRingedSite` | `AlgebraicGeometry/EtaleCohomology/SmallEtaleRingedSite.lean` | $T \mapsto \Gamma(T, \mathcal{O}_T)$ on the small étale site as a sheaf of commutative rings, and the ringed site. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+
+## `AlgebraicGeometry/Flatness`
+
+5 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.CompactificationOf`, `AlgebraicGeometry.CompactificationOf.immersion`, `AlgebraicGeometry.CompactificationOf.space`, `AlgebraicGeometry.CompactificationOf.toBase`, `AlgebraicGeometry.IsCompactificationOf` | `AlgebraicGeometry/Flatness/Flattening/Compactifications.lean` | The full subcategory of the arrows from $X$, over $S$, which are open immersions into a scheme proper over $S$; the immersion, the scheme and its structure morphism. | named by the library | **as stated**. |
+
+## `AlgebraicGeometry/FunctionField`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.functionFieldMap` | `AlgebraicGeometry/FunctionField/DominantMap.lean` | The stalk map at the generic point for a dominant morphism of integral schemes. | named by the library | **as stated**: the same map as `dominantFunctionFieldMap`. |
 
 ## `AlgebraicGeometry/FunctorsAndMorphisms`
 
@@ -824,6 +961,22 @@ order of the list.
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `Stacks.Cohomology.FlatSingleDerivedPullback.derivedPullbackSingleIso` | `AlgebraicGeometry/GenericFlatness/FlatSingleDerivedPullback.lean` | $Lf^*(F[0]) \cong (f^*F)[0]$ for $F$ flat: the comparison $Lf^* \to f^*$ at $F[0]$. | `Stacks.Cohomology.DerivedPullbackUnit.derivedPullbackSingleUnitIso` | **as stated**: invertible because $F[0]$ is K-flat. |
+
+## `AlgebraicGeometry/GenericPointDecomposition`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.GenericPointDecomposition.genericPointStalkModule` | `AlgebraicGeometry/GenericPointDecomposition/Defs.lean` | $j_*\mathcal{O}$ for $j \colon \operatorname{Spec}(\mathcal{O}_{X,\eta}) \to X$. | named by the library | **as stated**. |
+
+## `AlgebraicGeometry/GenericPointSheaf`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.GenericPointSheaf.genericPointStalkModuleSectionsIso` | `AlgebraicGeometry/GenericPointSheaf/Sections.lean` | Its sections over an open set which contains $\eta$ are $\mathcal{O}_{X,\eta}$. | named by the library | **as stated**. |
 
 ## `AlgebraicGeometry/GradedLocalization`
 
@@ -866,13 +1019,23 @@ order of the list.
 | `AlgebraicGeometry.fullyFaithfulOverFunctorTop`, `AlgebraicGeometry.fullyFaithfulTildeOverTop` | `AlgebraicGeometry/InternalHomTilde/Basic.lean` | Restriction of $\mathcal O_X$-modules to the largest open, and $\widetilde{(-)}$ followed by it on $\mathrm{Spec}\,R$: the full faithfulness, with the inverse on morphisms. | `AlgebraicGeometry.sheafHomTildeΓEquiv` | **as stated**: the first functor is, up to the equivalence with modules on the open subscheme $X$, the pullback along an isomorphism. |
 | `AlgebraicGeometry.sheafHomTildeΓEquiv`, `AlgebraicGeometry.sheafHomTildeΓLinearEquiv` | `AlgebraicGeometry/InternalHomTilde/Basic.lean` | $\Gamma(\mathrm{Spec}\,R, \mathcal Hom(\widetilde M, \widetilde N)) \cong \mathrm{Hom}_R(M, N)$ for an internal Hom sheaf given with its description of sections; additive, and then $R$-linear. | `AlgebraicGeometry.affineHomSectionsLinearMap` | **as stated**: Stacks 01I8 (3) on global sections. |
 
+## `AlgebraicGeometry/ModuleLimits`
+
+2 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.AffineTilde.tildeOf`, `Stacks.AlgebraicGeometry.AffineTilde.tildeOfPullbackIso` | `AlgebraicGeometry/ModuleLimits/AffineTilde.lean` | $\widetilde{M}$ on an affine scheme, through $X \cong \operatorname{Spec}\Gamma(X, \mathcal{O}_X)$; $f^*\widetilde{M} \cong (B \otimes_A M)^\sim$. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+
 ## `AlgebraicGeometry/Modules`
 
-1 constant.
+4 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso` | `AlgebraicGeometry/Modules/SpecFieldDerivedPullback.lean` | For a morphism $f$ of ringed spaces with $f^*$ exact: $Lf^* \cong f^*$ applied termwise, by the uniqueness of left derived functors. | `Stacks.Duality.quasiCoherentDerivedPullbackIdIso` | **as stated**: the isomorphism compatible with the two comparison maps. |
+| `AlgebraicGeometry.Scheme.Modules.derivedMonoidal` | `AlgebraicGeometry/Modules/DerivedMonoidal.lean` | The monoidal structure of $\otimes^{\mathbf{L}}$ on $D(\mathcal{O}_X)$, that of the ringed site. | named by the library | **as stated**. |
+| `AlgebraicGeometry.SheafOfModules.Submodule.asModules`, `AlgebraicGeometry.SheafOfModules.Submodule.ιModules` | `AlgebraicGeometry/Modules/SubmoduleKernel.lean` | A submodule of a module on $X$ as a module, and its inclusion. | named by the library | **as stated**. |
 
 ## `AlgebraicGeometry/MoreMorphisms`
 
@@ -884,11 +1047,25 @@ order of the list.
 
 ## `AlgebraicGeometry/Morphisms`
 
-1 constant.
+8 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `AlgebraicGeometry.inverseImageStructureMap` | `AlgebraicGeometry/Morphisms/Affine/Over.lean` | $g^{-1}\mathcal O_S \to \mathcal O_T$, the map adjoint to $g^\sharp : \mathcal O_S \to g_*\mathcal O_T$, as a map of sheaves of rings. | `AlgebraicGeometry.Scheme.Hom.inverseImageRingToStructure` | **as stated**. |
+| `AlgebraicGeometry.IsBirational` | `AlgebraicGeometry/Morphisms/Birational/Basic.lean` | A bijection on the generic points of the irreducible components, with isomorphisms of local rings there. | named by the library | **as stated**: no finiteness of the number of components is required. |
+| `AlgebraicGeometry.Scheme.Opens.IsSchemeTheoreticallyDense` | `AlgebraicGeometry/Morphisms/Closure/SchemeTheoreticallyDense.lean` | For every open $V$ the scheme-theoretic image of $U \cap V$ in $V$ is $V$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Scheme.Hom.IsRegular`, `AlgebraicGeometry.Scheme.Hom.IsRegularAt` | `AlgebraicGeometry/Morphisms/CohenMacaulay/RegularMorphism.lean` | $f$ is flat at $x$ and its fibre is geometrically regular at $x$; the same at every point. | named by the library | **as stated**. |
+| `AlgebraicGeometry.dominantFunctionFieldMap` | `AlgebraicGeometry/Morphisms/Dominant/FunctionFieldMap.lean` | The map of `functionFieldMap`, transported along the equality of the generic points. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Scheme.Hom.fiberDimension` | `AlgebraicGeometry/Morphisms/FibreDimension/Basic.lean` | $y \mapsto \dim X_y$, for the scheme-theoretic fibre $X_y$ of $f \colon X \to Y$. | named by the library | **as stated**: the empty fibre has dimension $-\infty$. |
+| `Stacks.Bertini.globalSections`, `Stacks.Bertini.baseRingHom` | `AlgebraicGeometry/Morphisms/Fibres/BertiniFamilyDivisors.lean` | $k \to \Gamma(X, \mathcal{O}_X)$; $\Gamma(X, L)$ as a $k$-module through it. | named by the library | **as stated**. |
+
+## `AlgebraicGeometry/NonvanishingOpen`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.NonvanishingOpen.nonvanishingOpen` | `AlgebraicGeometry/NonvanishingOpen/Basic.lean` | $X_s$ as an open subset. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
 
 ## `AlgebraicGeometry/Perfect`
 
@@ -899,6 +1076,14 @@ order of the list.
 | `AlgebraicGeometry.Perfect.mk` | `AlgebraicGeometry/Perfect/Morphism.lean` | Constructor of the class `Perfect f` (Stacks 0687): `LocallyOfFiniteType f` and `perfect_appLE` (every compatible pair of affine opens gives a perfect ring map for every `CertifiedDerivedTensoring`). | `IsPerfect B S hS f` (A.2, perfect morphism) | **as stated**: the constructor of the class; its meaning is that of the class. |
 | `AlgebraicGeometry.DiagonalResolution.mk`, `AlgebraicGeometry.DiagonalResolution.complex`, `AlgebraicGeometry.DiagonalResolution.right`, `AlgebraicGeometry.DiagonalResolution.termIso` | `AlgebraicGeometry/Perfect/DiagonalResolution.lean` | The constructor and fields of a resolution of the diagonal of $X/R$: an exact chain complex on $X \times_R X$ (`complex`) whose term of degree 0 is $\Delta_*\mathcal O_X$ and whose term of degree $i + 1$ is isomorphic (`termIso`) to $\mathcal E_i \boxtimes \mathcal G_i$, with $\mathcal E_i$ and $\mathcal G_i$ (`right`) finite locally free. | `AlgebraicGeometry.DiagonalResolution.boxDifferential` | **as stated**: an augmented resolution, possibly infinite, by external products of finite locally free modules. |
 | `AlgebraicGeometry.StandardModel.derivedPullbackComplexComparison`, `AlgebraicGeometry.StandardModel.extendScalarsTildeComparison`, `AlgebraicGeometry.StandardModel.extendScalarsTildeComplex`, `AlgebraicGeometry.StandardModel.extendScalarsTildeFactor`, `AlgebraicGeometry.StandardModel.tildeDerivedPullbackComparison`, `AlgebraicGeometry.StandardModel.tildeDerivedPullbackFactor`, `AlgebraicGeometry.StandardModel.tildePullbackComplex`, `AlgebraicGeometry.StandardModel.tildePullbackComplexCompQIso` | `AlgebraicGeometry/Perfect/RelativeDescentStandardModel.lean` | For $f : R \to S$ and a complex $M^\bullet$ of $R$-modules: the functors $M^\bullet \mapsto \widetilde{S \otimes_R M^\bullet}$ and $M^\bullet \mapsto f^*\widetilde{M^\bullet}$ to $D(\mathcal O_{\mathrm{Spec}\,S})$, the isomorphism between them, and the comparison maps to them from $\widetilde{S \otimes^{\mathbf L}_R M^\bullet}$ and from $Lf^*\widetilde{M^\bullet}$. | `AlgebraicGeometry.StandardModel.affinePullbackComparison` | **as stated**: the comparison of the derived functor with the functor on complexes, composed with the identifications of $\widetilde{(-)}$ on derived categories. |
+
+## `AlgebraicGeometry/ProjBaseChange`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.ProjBaseChange.polynomialComparison` | `AlgebraicGeometry/ProjBaseChange/IsIso.lean` | `polynomialComparisonOfIsIso`, with the proof that `projCompare` is an isomorphism. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
 
 ## `AlgebraicGeometry/ProjClosedImmersion`
 
@@ -927,22 +1112,23 @@ order of the list.
 
 ## `AlgebraicGeometry/ProjPolyChart`
 
-1 constant.
+10 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `Stacks.AlgebraicGeometry.ProjPolyChart.polyGrading` | `AlgebraicGeometry/ProjPolyChart/Away.lean` | The grading of $R[T_0, \ldots, T_n]$ by total degree. | `Stacks.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff` | **as stated**. |
+| `Stacks.AlgebraicGeometry.ProjPolyChart.PolynomialComparison.mk`, `Stacks.AlgebraicGeometry.ProjPolyChart.PolynomialComparison.iso`, `Stacks.AlgebraicGeometry.ProjPolyChart.coordinateProjMap`, `Stacks.AlgebraicGeometry.ProjPolyChart.polynomialComparisonOfIsIso`, `Stacks.AlgebraicGeometry.ProjPolyChart.projCompare`, `Stacks.AlgebraicGeometry.ProjPolyChart.PolynomialComparison` | `AlgebraicGeometry/ProjPolyChart/Comparison.lean` | $\operatorname{Proj} R[T_0, \dots, T_n] \to \operatorname{Spec}(R) \times \mathbf{P}^n_{\mathbb{Z}}$; the structure of an isomorphism of the two which respects the coordinates and both projections; the one which this morphism gives. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
+| `Stacks.AlgebraicGeometry.ProjPolyChart.coeffGradedHom`, `Stacks.AlgebraicGeometry.ProjPolyChart.integralCoeffHom`, `Stacks.AlgebraicGeometry.ProjPolyChart.integralGradedHom` | `AlgebraicGeometry/ProjPolyChart/MapDomain.lean` | The graded map $\mathbb{Z}[T] \to R[T]$ of the map $\mathbb{Z} \to R$. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
 
 ## `AlgebraicGeometry/ProjSheafFunctoriality`
 
-16 constants.
+8 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafMap` | `AlgebraicGeometry/ProjSheafFunctoriality/Basic.lean` | The morphism $\widetilde M \to \widetilde N$ of a linear map $M \to N$ that preserves degrees: at each point its localization. | `AlgebraicGeometry.ProjectiveSpectrum.Proj.twistNegTensorIsoUnit` | **as stated**. |
-| `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGradingPair`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGradingPairMap`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGradingPairCollapse`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGradingPairValue`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGradingPairBilin`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGradingDecomposeAddHom`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_decomposition` | `AlgebraicGeometry/ProjSheafFunctoriality/Tensor.lean` | The decomposition of $M \otimes_S N$ into its pieces: $M_i \otimes_{\mathbf Z} N_j$, its map to $(M \otimes_S N)_{i+j}$, the sum of these maps over all $i, j$, the pieces of $m \otimes n$, and the resulting map $M \otimes_S N \to \bigoplus_k (M \otimes_S N)_k$, inverse to the sum. | `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafTensorMap` | **as stated**: a decomposition into given subgroups is unique. |
 | `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorLocalizationEquiv`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorLocalizationEquivOverLocalization` | `AlgebraicGeometry/ProjSheafFunctoriality/Tensor.lean` | $P^{-1}M \otimes_S P^{-1}N \cong P^{-1}(M \otimes_S N)$, $m/s \otimes n/t \mapsto (m \otimes n)/st$, linear over $S$ and over $P^{-1}S$. | `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafTensorMap` | **as stated**. |
-| `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsPair`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsBilinear`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsAddHom`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsLinearMap`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsNat`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsPresheafMap` | `AlgebraicGeometry/ProjSheafFunctoriality/Tensor.lean` | For sections $a$ of $\widetilde M$ and $b$ of $\widetilde N$ over $U$: the section $(a_x \otimes b_x)_x$ of $\widetilde{M \otimes_S N}$; as a bilinear map, an additive and a linear map on the tensor product, and a morphism of presheaves of groups and of modules. | `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafTensorMap` | **as stated**. |
+| `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsPair`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsBilinear`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsAddHom`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsNat`, `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorModuleSectionsPresheafMap` | `AlgebraicGeometry/ProjSheafFunctoriality/Tensor.lean` | For sections $a$ of $\widetilde M$ and $b$ of $\widetilde N$ over $U$: the section $(a_x \otimes b_x)_x$ of $\widetilde{M \otimes_S N}$; as a bilinear map, an additive and a linear map on the tensor product, and a morphism of presheaves of groups and of modules. | `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafTensorMap` | **as stated**. |
 
 ## `AlgebraicGeometry/ProjStalkGlobalSections`
 
@@ -985,6 +1171,14 @@ order of the list.
 |---|---|---|---|---|
 | `Stacks.GradedModule.tensorGrading` | `AlgebraicGeometry/ProjTwists/Basic.lean` | $(M \otimes_S N)_k$: the subgroup generated by the $m \otimes n$ with $m \in M_i$, $n \in N_j$, $i + j = k$. | `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafTensorMap` | **as stated**. |
 
+## `AlgebraicGeometry/ProjectiveBundleQuotients`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.ProjectiveBundleQuotients.pullbackIso` | `AlgebraicGeometry/ProjectiveBundleQuotients/Basic.lean` | The two forms of $g^*$ on modules are isomorphic, as left adjoints of $g_*$. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+
 ## `AlgebraicGeometry/ProjectiveChart`
 
 1 constant.
@@ -992,6 +1186,25 @@ order of the list.
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `Stacks.ProjectiveChart.subschemeChart` | `AlgebraicGeometry/ProjectiveChart/HypersurfaceChart.lean` | The open $i^{-1}(D_+(T_j))$ of $Z$, for a morphism $i : Z \to \mathbf P^n_R$. | `Stacks.Models.PlaneCurveModel.chart` | **as stated**: for any morphism, not only an immersion. |
+
+## `AlgebraicGeometry/ProjectiveFromSections`
+
+11 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.ProjectiveFromSections.GeneratesStalks`, `Stacks.ProjectiveFromSections.div`, `Stacks.ProjectiveFromSections.nvCover`, `Stacks.ProjectiveFromSections.nvOpen`, `Stacks.ProjectiveFromSections.ratio`, `Stacks.ProjectiveFromSections.resM`, `Stacks.ProjectiveFromSections.resT` | `AlgebraicGeometry/ProjectiveFromSections/Ratio.lean` | The germs of the $s_i$ generate every stalk of $L$; $X_s$; restriction of sections; the only section $t/s$ of $\mathcal{O}_X$ over $W \subseteq X_s$ with $(t/s)s = t$; the ratios $s_k/s_i$ on $X_{s_i}$. | named by the library | **as stated**. |
+| `Stacks.ProjectiveFromSections.chartRatio` | `AlgebraicGeometry/ProjectiveFromSections/Basic.lean` | $s_k/s_i$ as global functions of the open subscheme $X_{s_i}$. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
+| `Stacks.ProjectiveFromSections.chartHom`, `Stacks.ProjectiveFromSections.toProjectiveSpaceAtUniverse`, `Stacks.ProjectiveFromSections.toProjectiveSpaceOver` | `AlgebraicGeometry/ProjectiveFromSections/Morphism.lean` | The morphisms $X_{s_i} \to \mathbf{P}^n_{\mathbb{Z}}$ of the ratios $s_k/s_i$, glued to $X \to \mathbf{P}^n_{\mathbb{Z}}$; with $f \colon X \to S$ the morphism $X \to \mathbf{P}^n_S$. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
+
+## `AlgebraicGeometry/Properties`
+
+3 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.IsExcellentScheme` | `AlgebraicGeometry/Properties/Excellent.lean` | Every point has an affine open neighbourhood whose ring is excellent. | named by the library | **as stated**. |
+| `AlgebraicGeometry.IsNormal`, `AlgebraicGeometry.IsNormal.mk` | `AlgebraicGeometry/Properties/Normal.lean` | Every stalk of the structure sheaf is an integrally closed domain. | named by the library | **as stated**. |
 
 ## `AlgebraicGeometry/PseudoCoherent`
 
@@ -1014,6 +1227,27 @@ order of the list.
 | `Stacks.RingedSpace.pullbackGradedAlgebra`, `Stacks.RingedSpace.pullbackSectionsUnit`, `Stacks.RingedSpace.pullbackUnitTop` | `AlgebraicGeometry/PullbackTensor/GradedAlgebra.lean` | $f^*\mathcal A$ for a sheaf of graded algebras: the pieces $f^*\mathcal A_n$, the pulled back multiplication, and the unit $f^*1$, the image of the global section 1 under $M \to f_*f^*M$ over the whole space, restricted to all opens. | `Stacks.RingedSpace.pullbackGradedAlgebraMap` | **as stated**: the pullback algebra; the laws are proved on stalks. |
 | `Stacks.AlgebraicGeometry.GradedAlgebraPullbackComp.pullbackGradedAlgebraCompIso`, `Stacks.AlgebraicGeometry.GradedAlgebraPullbackComp.pullbackGradedAlgebraCongrIso` | `AlgebraicGeometry/PullbackTensor/GradedAlgebraPullbackComp.lean` | $k^*h^*G \cong (k \circ h)^*G$ (composite in the order $X \to Y \to Z$) and $f^*G \cong f'^*G$ for $f = f'$, as graded algebras. | `Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.baseAlgebraCompHom` | **as stated**: degreewise the canonical isomorphisms. |
 | `Stacks.RingedSpace.pullbackGradedAlgebraMap` | `AlgebraicGeometry/PullbackTensor/PullbackAlgebraMap.lean` | $f^*\varphi$ for a map $\varphi$ of graded algebras, degreewise $f^*\varphi_n$. | `Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.baseAlgebraMapHom` | **as stated**. |
+
+## `AlgebraicGeometry/QuasiCoherent`
+
+7 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.AnyModel.derivedPushforward`, `AlgebraicGeometry.AnyModel.derivedPushforwardUnit`, `AlgebraicGeometry.AnyModel.pushforwardToDerivedCategory` | `AlgebraicGeometry/QuasiCoherent/Coherator/AffinePushforwardAnyModel.lean` | $\mathbf{R}f_*$ as the total right derived functor of $f_*$ on complexes, for any model of the derived categories, with its unit. | named by the library | **as stated**. |
+| `AlgebraicGeometry.affineQuasicoherentModulesEquiv`, `AlgebraicGeometry.affineQuasicoherentModulesEquivCompι` | `AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean` | $\operatorname{Mod}(\Gamma(X, \mathcal{O}_X)) \cong QCoh(\mathcal{O}_X)$ for $X$ affine, by $\widetilde{M}$. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+| `AlgebraicGeometry.pushforwardSheafOfModules` | `AlgebraicGeometry/QuasiCoherent/Coherator/AffinePushforwardAnyModel.lean` | $f_*$ of the morphism of ringed spaces, on `SheafOfModules`. | `AlgebraicGeometry.AnyModel.derivedPushforward` | **as stated**. |
+| `AlgebraicGeometry.quasicoherentModulesEquivOfSchemeIso` | `AlgebraicGeometry/QuasiCoherent/EquivalenceOfIso.lean` | $QCoh(\mathcal{O}_X) \cong QCoh(\mathcal{O}_Y)$ for an isomorphism $X \cong Y$, by restriction. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+
+## `AlgebraicGeometry/Quot`
+
+9 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.Space.structureModule` | `AlgebraicGeometry/Quot/PicardStackSection.lean` | The structure sheaf of an algebraic space as a module on its small étale site. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.eulerCharacteristicAlong`, `AlgebraicGeometry.Space.chartToScheme`, `AlgebraicGeometry.Space.globalSectionsRingHom` | `AlgebraicGeometry/Quot/TwistedEulerCharacteristic.lean` | $\sum_i (-1)^i \dim_k H^i(F, M)$, with $k \to \Gamma(V, \mathcal{O}_V) \to \Gamma(F, \mathcal{O}_F)$ given by the pullback to the étale charts. | named by the library | **as stated**: an infinite dimension, and a sum with infinitely many nonzero terms, count as zero.  In Lemma 3.8 (1) of [Lan26m], for $L$ infinite over $k$, both sides are 0. |
+| `CategoryTheory.PullbackData.mk`, `CategoryTheory.PullbackData.compIso`, `CategoryTheory.PullbackData.pull`, `CategoryTheory.PullbackData.triangle`, `CategoryTheory.PullbackData` | `AlgebraicGeometry/Quot/DerivedPullbackSectionFunctor.lean` | Functors $f^* \colon D_b \to D_a$ for the morphisms $a \to b$, with isomorphisms for identities and composites. | `AlgebraicGeometry.Space.DerivedPullbackComposition.toPullbackData` | **as stated**: the structure asks for no coherence of these isomorphisms; the library uses it for $\mathbf{L}f^*$. |
 
 ## `AlgebraicGeometry/RelativeProj`
 
@@ -1090,20 +1324,22 @@ order of the list.
 
 ## `AlgebraicGeometry/RingedSpace`
 
-3 constants.
+4 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `AlgebraicGeometry.RingedSpace.derivedPushforward`, `AlgebraicGeometry.RingedSpace.derivedPushforwardUnit`, `AlgebraicGeometry.RingedSpace.pushforwardToDerivedCategory` | `AlgebraicGeometry/RingedSpace/DerivedPushforward.lean` | $Rf_*$ on unbounded derived categories for a morphism of ringed spaces, as the total right derived functor of $f_*$ on homotopy categories, and its comparison map. | `AlgebraicGeometry.derivedPushforwardModules` | **as stated**: the functor of Stacks 079V; the total right derived functor is Mathlib's; it is meaningful because complexes have K-injective resolutions. |
+| `AlgebraicGeometry.IsFlatAt` | `AlgebraicGeometry/RingedSpace/Flat.lean` | The stalk map at $x$ is flat. | `AlgebraicGeometry.Scheme.Hom.IsRegular` | **as stated**. |
 
 ## `AlgebraicGeometry/Scheme`
 
-5 constants.
+6 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `AlgebraicGeometry.pushforwardTildeNatTrans`, `AlgebraicGeometry.pushforwardTildeΓIso`, `AlgebraicGeometry.pushforwardΓIso`, `AlgebraicGeometry.pushforwardΓLinearEquiv` | `AlgebraicGeometry/Scheme/QuasiCoherent/AffineTilde.lean` | For $\varphi : R \to S$: $\Gamma((\mathrm{Spec}\,\varphi)_*N) = \Gamma(N)$ with scalars restricted to $R$ (identity on elements), hence $N_R \cong \Gamma((\mathrm{Spec}\,\varphi)_*\widetilde N)$, and the map $\widetilde{N_R} \to (\mathrm{Spec}\,\varphi)_*\widetilde N$ adjoint to it. | `AlgebraicGeometry.pushforwardTildeIso` | **as stated**: the comparison of Stacks 01I9 (2); that it is an isomorphism is not part of the definition. |
 | `AlgebraicGeometry.tildePullbackComplexIso` | `AlgebraicGeometry/Scheme/QuasiCoherent/AffineTildeComplexes.lean` | $(\mathrm{Spec}\,f)^*\widetilde{M^\bullet} \cong \widetilde{S \otimes_R M^\bullet}$ for complexes, degreewise `pullbackTildeIso`. | `AlgebraicGeometry.StandardModel.tildePullbackComplexCompQIso` | **as stated**. |
+| `AlgebraicGeometry.specQuotientMk` | `AlgebraicGeometry/Scheme/SpecQuotientInSite.lean` | $\operatorname{Spec}(R/I) \to \operatorname{Spec}(R)$. | `AlgebraicGeometry.Space.specQuotientOverSite` | **as stated**. |
 
 ## `AlgebraicGeometry/Schemes`
 
@@ -1113,6 +1349,22 @@ order of the list.
 |---|---|---|---|---|
 | `AlgebraicGeometry.specRingSheaf`, `AlgebraicGeometry.specTensorPresheaf`, `AlgebraicGeometry.specTensorSheaf` | `AlgebraicGeometry/Schemes/ZariskiAndSeparation/AffineTensor.lean` | The structure sheaf of $\mathrm{Spec}\,R$ as a sheaf of commutative rings, the sectionwise tensor product of two modules on $\mathrm{Spec}\,R$, and its sheafification. | `AlgebraicGeometry.tildeTensorIso` | **as stated**: the tensor product of sheaves of modules. |
 | `AlgebraicGeometry.tildeTensorIso._private_1` | `AlgebraicGeometry/Schemes/ZariskiAndSeparation/AffineTensor.lean` | The isomorphism $\widetilde{M \otimes_R N} \cong \widetilde M \otimes \widetilde N$, chosen by `Classical.choose` among those that send $m \otimes n$ to the image of the tensor of the global sections of $m$ and $n$. | `AlgebraicGeometry.tildeTensorIso` | **as stated**: there is only one such isomorphism (`tildeTensorIso_eq_of_hom_tmul`), so nothing depends on the choice; Stacks 01I8. |
+
+## `AlgebraicGeometry/SectionsColimit`
+
+7 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.SectionsColimit.extendScalarsTildeAdjunction`, `Stacks.AlgebraicGeometry.SectionsColimit.pullbackSections`, `Stacks.AlgebraicGeometry.SectionsColimit.pullbackSectionsEquiv`, `Stacks.AlgebraicGeometry.SectionsColimit.pullbackSectionsIso`, `Stacks.AlgebraicGeometry.SectionsColimit.sectionsRestrictScalars`, `Stacks.AlgebraicGeometry.SectionsColimit.tildePullbackAdjunction`, `Stacks.AlgebraicGeometry.SectionsColimit.tildePullbackIso` | `AlgebraicGeometry/SectionsColimit/Basic.lean` | For $\varphi \colon R \to T$: $\Gamma$ of the direct image is $\Gamma$ with scalars restricted; both $\varphi^*\widetilde{M}$ and $(T \otimes_R M)^\sim$ are left adjoint to it, hence isomorphic. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+
+## `AlgebraicGeometry/SectionsToProjectiveSpace`
+
+5 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.SectionsToProjectiveSpace.coeffHom`, `Stacks.SectionsToProjectiveSpace.coordGrading`, `Stacks.SectionsToProjectiveSpace.coordRing`, `Stacks.SectionsToProjectiveSpace.sectionsHom`, `Stacks.SectionsToProjectiveSpace.toProjectiveSpaceAtUniverse` | `AlgebraicGeometry/SectionsToProjectiveSpace/Basic.lean` | $\mathbb{Z}[T_0, \dots, T_n]$ with its grading; $T_i \mapsto s_i$; the morphism $X \to \mathbf{P}^n_{\mathbb{Z}}$ of functions $s_i$ which generate the unit ideal. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
 
 ## `AlgebraicGeometry/SheafInternalHom`
 
@@ -1142,14 +1394,13 @@ order of the list.
 
 ## `AlgebraicGeometry/Spaces`
 
-318 constants.
+457 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `AlgebraicGeometry.Space.modulesAbelianSmallEtale` | `AlgebraicGeometry/Spaces/AffineDerivedCoheratorGlobalSections.lean` | `abbrev`: `SheafOfModules.instAbelian _` at `Modules.{u, u} B S hS F hF`. | `Space.pretriangulated_spaceDerivedCategory` | **as stated**: Mathlib's abelian structure on $\mathcal{O}_X$-modules, written as a term so that it can be passed at the universe of the schemes. |
 | `AlgebraicGeometry.Space.representedAffineRingCatHom` | `AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedBaseChangeSupplement.lean` | `abbrev`: `Scheme.Hom.appTop (toScheme.map g)`, the ring map $\Gamma(U, \mathcal{O}) \to \Gamma(U', \mathcal{O})$ of global sections induced by `g : U' ⟶ U`. | `HasFiniteTorDimension` | **as stated**: the canonical map on global sections, the ring map of an affine chart square in `HasFiniteTorDimension`. |
 | `AlgebraicGeometry.IsAlgebraicSpace.mk` | `AlgebraicGeometry/Spaces/Basic.lean` | Constructor of the `Prop` structure `IsAlgebraicSpace` from its three fields `isSheaf` (fppf sheaf), `diagonal_representable`, `exists_atlas` (a chart `yoneda.obj U ⟶ F` surjective and étale after every representable base change). | `IsAlgebraicSpace` | **as stated**: proof-irrelevant constructor of the reviewed structure (025Y), whose fields are exactly the three clauses. |
-| `AlgebraicGeometry.AlgebraicSpaces.fiberProduct` | `AlgebraicGeometry/Spaces/Category.lean` | `⟨pullback f.hom g.hom, isAlgebraicSpace_pullback …⟩ : AlgebraicSpaces B S hS`: the presheaf fibre product $F \times_H G$ (Mathlib's chosen pullback of presheaves) with its algebraic-space structure; `isPullback_fiberProduct` shows it is a pullback among algebraic spaces (02X2). | `edsInter` | **as stated**: the fibre product of 02X2; Mathlib's chosen pullback is unique up to unique isomorphism, and `edsInter` only uses it with its projections as a pullback square. |
 | `AlgebraicGeometry.Space.chartRing` | `AlgebraicGeometry/Spaces/ChartSections.lean` | `abbrev`: `(ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj.obj (op U)`, the ring $\mathcal{O}_F(U) = \Gamma(U, \mathcal{O}_U)$ of sections of the structure sheaf over an étale chart `U`. | `chartRing_commRing` | **as stated**: the sections over `U` of the structure sheaf of 03G7, no data added. |
 | `AlgebraicGeometry.Space.squareAdjF` | `AlgebraicGeometry/Spaces/DualityBaseChangeMap.lean` | `abbrev`: `quasicoherentDerivedRightAdjointAdjunction hZ f …`, the adjunction $Rf_* \dashv a$ of the square, with qc/qs of `f` derived from those of the spaces. | `quasicoherentDerivedRightAdjointBaseChangeMap` | **as stated**: a specialisation of the adjunction `Rf_* ⊣ a`; only the proofs of the hypotheses are filled in. |
 | `AlgebraicGeometry.Space.squareAdjF'` | `AlgebraicGeometry/Spaces/DualityBaseChangeMap.lean` | `abbrev`: `quasicoherentDerivedRightAdjointAdjunction hZ f' …`, the adjunction $Rf'_* \dashv a'$, with qc/qs of `X'` from the pullback square. | `quasicoherentDerivedRightAdjointBaseChangeMap` | **as stated**: the same adjunction for `f'`; hypotheses supplied by proofs. |
@@ -1213,7 +1464,6 @@ order of the list.
 | `AlgebraicGeometry.Space.smallEtaleDerivedPullbackIdIso` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/DerivedPullbackCompositionCanonical.lean` | `Functor.idIsoOfCompIso (smallEtaleDerivedPullbackFactorIso (𝟙 X) (𝟙 X) (𝟙 X) _) (smallEtaleDerivedModulePullbackIdIso X)`, i.e. `(leftUnitor P).symm ≪≫ (isoWhiskerRight v P).symm ≪≫ m ≪≫ v`: $L(\mathrm{id})^* \cong \mathrm{id}$ normalised against the compositor at $(\mathrm{id}, \mathrm{id})$. | `DerivedPullbackComposition.idIso` | **as stated**: the unitor determined by the compositor (`smallEtaleDerivedPullbackFactorIso_id`), as the reviewed row says. |
 | `AlgebraicGeometry.Space.smallEtalePullbackModulesIdIso` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/DerivedPullbackCompositionCanonical.lean` | `Adjunction.leftAdjointIdIso` of `pullbackAdjPushforwardModules (smallEtaleRingedToposHom (𝟙 X))` and `pushforwardModulesIsoId` (from `smallEtaleDirectImageIdIso` and $f^\sharp = \mathrm{id}$): the module pullback along `𝟙 X` is the identity. | `DerivedPullbackComposition.canonical` (via `smallEtaleDerivedModulePullbackIdIso`) | **as stated**: the unique isomorphism of left adjoints of the identity direct image. |
 | `AlgebraicGeometry.Space.DerivedPullbackComposition.mk` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativelyPerfectHomDescent.lean` | Constructor of the structure `DerivedPullbackComposition` from `iso`, `idIso`, `iso_assoc`, `iso_id`. | `DerivedPullbackComposition` | **as stated**: the constructor of the reviewed structure; the library only uses its value `DerivedPullbackComposition.canonical`. |
-| `AlgebraicGeometry.Space.pointsOpensOfOpenSubspace` | `AlgebraicGeometry/Spaces/OpenSubspaceCorrespondence.lean` | `⟨Set.range (pointsMap G.1.toFunctor G.1.ι), isOpen_range_pointsMap_of_isOpenImmersion …⟩ : Opens (points F)`: the image of the points of an open subspace. | `openSubspacesOrderIso` | **as stated**: $\vert U\vert \subset \vert X\vert$ of 03BZ (1); `existsUnique_openSubspacesOrderIso` pins the order isomorphism to this map. |
 | `AlgebraicGeometry.Space.IsElementaryDistinguishedSquare.mk` | `AlgebraicGeometry/Spaces/Perfect/ElementaryDistinguishedSquare.lean` | Constructor of the `Prop` structure from `isAlgebraicSpace`, `isOpenSubspace`, `isEtale`, `isClosedComplement`, `isIsoOverComplement`. | `IsElementaryDistinguishedSquare` | **as stated**: proof-irrelevant constructor of the reviewed structure. |
 | `AlgebraicGeometry.Space.smallEtaleTensorHomEquiv` | `AlgebraicGeometry/Spaces/Perfect/SmallEtaleDerivedPullbackSheafHomMap.lean` | `((smallEtaleDerivedTensorSheafHomAdjunction X P).homEquiv A C).symm : (A ⟶ R𝓗om(P, C)) ≃ (A ⊗^L P ⟶ C)`. | `smallEtaleDerivedPullbackSheafHomMap` | **as stated**: the inverse hom-bijection of the reviewed 08J8 adjunction $- \otimes^{\mathbf L} P \dashv R\mathcal{H}om(P, -)$. |
 | `AlgebraicGeometry.Space.edsComplementPoints` | `AlgebraicGeometry/Spaces/Perfect/SupportedOnComplement.lean` | `(Set.range (pointsMap Uo.toFunctor Uo.ι))ᶜ : Set (points X)`: the points outside the image of the subfunctor `Uo`. | `edsEtalePreimageComplementPoints` | **as stated**: $T = \vert X\vert \setminus \vert U\vert$ of 08GG/08GM. |
@@ -1377,6 +1627,76 @@ order of the list.
 | `AlgebraicGeometry.Space.representedSmallEtaleBaseChangeComponent`, `AlgebraicGeometry.Space.representedSmallEtaleBaseChangeIso` | `AlgebraicGeometry/Spaces/SmallEtaleRepresentableBaseChange.lean` | For $g : T' \to T$ in the site: the base change of étale charts along $h_{T'} \to h_T$ agrees with the base change of étale schemes along $g$. | `AlgebraicGeometry.Space.baseChangeSelfOpensIso` | **as stated**: both are fibre products of schemes; natural in the chart. |
 | `AlgebraicGeometry.Space.chartScheme` | `AlgebraicGeometry/Spaces/SmallEtaleSite.lean` | The scheme of an étale chart of a presheaf. | `AlgebraicGeometry.Space.selfOpensFunctor` | **as stated**. |
 | `AlgebraicGeometry.Space.ClosedSubspaces` | `AlgebraicGeometry/Spaces/ZeroScheme.lean` | The closed subspaces of $F$, as subfunctors. | `AlgebraicGeometry.Space.closedSubspaceSpace` | **as stated**: the subtype of `IsClosedSubspace`. |
+| `AlgebraicGeometry.Space.modulePushforwardSingleToDerived` | `AlgebraicGeometry/Spaces/AffineDerivedModulePushforwardSingle.lean` | $(f_*M)[0] \to \mathbf{R}f_*(M[0])$, the unit at $M[0]$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedAffineCommRingCatHom`, `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso`, `AlgebraicGeometry.Space.representedAffineDerivedExtension` | `AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedBaseChange.lean` | For $g \colon U' \to U$ of affine objects and $R \to R'$: the map of rings; a chosen $- \otimes^{\mathbf{L}}_R R'$; the isomorphism $\mathbf{L}g^*\Phi_R \cong \Phi_{R'}(- \otimes^{\mathbf{L}}_R R')$. | named by the library | **as stated**: it is the morphism `representedAffineDerivedBaseChangeHom`. |
+| `AlgebraicGeometry.Space.representedAffineDerivedAdjunction`, `AlgebraicGeometry.Space.representedAffineDerivedAssociatedSingleUnitIso`, `AlgebraicGeometry.Space.representedAffineDerivedSections` | `AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedEquivalence.lean` | $\mathbf{R}\Gamma$ on an affine object, right adjoint to the functor $\Phi$ of the associated module; $\Phi(R[q]) \cong \mathcal{O}[q]$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.baseRing`, `AlgebraicGeometry.Space.globalFunctionsOfMap` | `AlgebraicGeometry/Spaces/BaseRingTensorModuleFlat.lean` | $\Gamma(T, \mathcal{O}_T)$; its map to $\Gamma(X, \mathcal{O}_X)$ for $f \colon X \to T$, on every étale chart the pullback of functions. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.chartOpenNeighborhood` | `AlgebraicGeometry/Spaces/ChartOpenNeighborhood.lean` | A Zariski open of the chart which contains the point, with the restricted lift of the geometric point. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.structureSheafPushforward` | `AlgebraicGeometry/Spaces/ClosedImmersionStructureSheafCoherent.lean` | $i_*\mathcal{O}_Z$ as a module on the small étale site. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.QuasicoherentIdeals` | `AlgebraicGeometry/Spaces/ClosedSubspaceIdealOrderIso.lean` | The submodules of $\mathcal{O}_X$ which are quasi-coherent, ordered by inclusion. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.moduleSupportSet` | `AlgebraicGeometry/Spaces/CoherentDevissageFiltration.lean` | The set of points of $X$ in the support of the module. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.openPointsSubspace`, `AlgebraicGeometry.Space.openPointsSubspaceHom` | `AlgebraicGeometry/Spaces/CoherentStalkLocalProperties.lean` | The open subspace of an open set of points, and its inclusion. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.supportedModules` | `AlgebraicGeometry/Spaces/DerivedSupportTriangulated.lean` | The property of a module that its support lies in $T$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.strictHenselizationSpace`, `AlgebraicGeometry.Space.strictHenselizationSpaceHom` | `AlgebraicGeometry/Spaces/DirectImageStalkStrictHenselization.lean` | The strict henselization of $X$ at $\bar{x}$ as an algebraic space, and its morphism to $X$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.strictHenselizationChart`, `AlgebraicGeometry.Space.strictHenselizationChartPoint`, `AlgebraicGeometry.Space.strictHenselizationClosedPoint`, `AlgebraicGeometry.Space.strictHenselizationObj`, `AlgebraicGeometry.Space.strictHenselizationSite` | `AlgebraicGeometry/Spaces/Flat/StrictHenselizationConditions.lean` | A chosen étale chart with a lift of $\bar{y}$, and a big étale site which contains it; the strict henselization of the chart at the lift as an object of the site, with its closed point. | named by the library | **as stated**: the strict henselization does not depend on the chart, up to isomorphism. |
+| `AlgebraicGeometry.Space.moduleHigherPushforward` | `AlgebraicGeometry/Spaces/FormalFunctionsGeometricStalk.lean` | $R^pf_*$, the $p$-th right derived functor of $f_*$ on modules. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.geometricModuleStalk` | `AlgebraicGeometry/Spaces/GeometricModuleStalk.lean` | The stalk of a module at the point of the small étale site, as a module over $\mathcal{O}_{X,\bar{x}}$. | named by the library | **as stated**. |
+| `Stacks.IsStagesColimit`, `Stacks.IsStagesColimit.mk` | `AlgebraicGeometry/Spaces/Limits/SectionsColimitDescent.lean` | Every element of $T$ comes from a stage, and two elements of a stage with the same image in $T$ agree at a later one. | named by the library | **as stated** for a directed index set, which the statements assume. |
+| `AlgebraicGeometry.Space.kernelIdealSheaf` | `AlgebraicGeometry/Spaces/MorphismKernelIdeal.lean` | The submodule of $\mathcal{O}_Y$ whose sections on a chart are the kernel of $\mathcal{O}_Y \to f_*\mathcal{O}_X$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RepresentedDerivedPullbackComparisonConstruction.lean` | $\varepsilon_T^* \mathbin{⋙} \mathbf{L}h_g^* \cong \mathbf{L}r^* \mathbin{⋙} \varepsilon_{T'}^*$ for a morphism $g$ with underlying morphism of schemes $r$. | named by the library | **as stated**: it is the morphism `representedDerivedPullbackComparisonHom`. |
+| `AlgebraicGeometry.Space.DerivedPullbackComposition.toPullbackData`, `AlgebraicGeometry.Space.derivedToposModules` | `AlgebraicGeometry/Spaces/Perfect/DerivedPullbackCompositionPullbackData.lean` | The family $X \mapsto D(\mathcal{O}_X)$ with $\mathbf{L}f^*$ and its isomorphisms for identities and composites. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.smallEtaleDerivedPullbackUnitIso` | `AlgebraicGeometry/Spaces/Perfect/ProjectionFormulaUnitHom.lean` | $\mathbf{L}f^*(\mathcal{O}_Y[0]) \cong \mathcal{O}_X[0]$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.chartPoint` | `AlgebraicGeometry/Spaces/RegularSections.lean` | The image of the closed point under the lift of the geometric point to the chart. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedAssociatedModuleZariskiAdjunction` | `AlgebraicGeometry/Spaces/RepresentedHigherDirectImageComparison.lean` | The adjunction of the associated module on a represented space with the direct image to the Zariski site. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedZariskiDerivedAdjunction`, `AlgebraicGeometry.Space.representedZariskiDerivedPullback`, `AlgebraicGeometry.Space.representedZariskiDerivedPullbackIso`, `AlgebraicGeometry.Space.representedZariskiDerivedPushforward` | `AlgebraicGeometry/Spaces/RepresentedZariskiDerivedEquivalence.lean` | $\mathbf{L}\varepsilon^* \dashv \mathbf{R}\varepsilon_*$ for $\varepsilon$ from the étale to the Zariski site; $\mathbf{L}\varepsilon^*$ is the functor which the exact $\varepsilon^*$ induces. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedZariskiDirectImageSchemeModules` | `AlgebraicGeometry/Spaces/RepresentedZariskiDirectImageAcyclicity.lean` | Transport to the small étale site of the scheme, then restriction to its Zariski site. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction`, `AlgebraicGeometry.Space.representedSmallEtalePushforwardModulesIsoRepresentedZariskiModuleAdjunction`, `AlgebraicGeometry.Space.representedSmallEtaleRingedSiteHomRepresentedZariskiModuleAdjunction` | `AlgebraicGeometry/Spaces/RepresentedZariskiModuleAdjunction.lean` | The equivalence of the small étale sites of $U$ and of its scheme as a morphism of ringed sites; its direct image; $\varepsilon^*$ is the associated module followed by the transport. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedZariskiModulePullbackRepresentedZariskiPullbackExact` | `AlgebraicGeometry/Spaces/RepresentedZariskiPullbackExact.lean` | $\varepsilon^*$ on modules, along the morphism of ringed topoi `representedZariskiRingedToposHomRepresentedZariskiRingedToposHom`. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedSchemeRepresentedZariskiRingedToposHom`, `AlgebraicGeometry.Space.representedCommRingStructureMapRepresentedZariskiRingedToposHom`, `AlgebraicGeometry.Space.representedSmallEtaleRingedToposHomRepresentedZariskiRingedToposHom`, `AlgebraicGeometry.Space.representedSmallEtaleToposMorphismRepresentedZariskiRingedToposHom`, `AlgebraicGeometry.Space.representedZariskiRingedToposHomRepresentedZariskiRingedToposHom` | `AlgebraicGeometry/Spaces/RepresentedZariskiRingedToposHom.lean` | The scheme of $U$; the equivalence of the small étale sites as a morphism of topoi and of ringed topoi, the identity on functions; its composite $\varepsilon$ with the morphism to the Zariski topos. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.ringHomIdealSheaf` | `AlgebraicGeometry/Spaces/RingHomIdealSheaf.lean` | The image of the multiplication by the elements of $I$ on $\mathcal{O}_X$, that is $I\mathcal{O}_X$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.schemeSpaceFunctor` | `AlgebraicGeometry/Spaces/SchemeAsSpace.lean` | The Yoneda embedding of schemes over $S$, with values in algebraic spaces. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.homologySmallEtaleDerivedModulePullbackTopDegreeMap`, `AlgebraicGeometry.Space.homologySmallEtaleDerivedModulePullbackSingleMap` | `AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackTopDegree.lean` | For $K$ without cohomology above $d$: $H^d(\mathbf{L}f^*K) \to f^*H^d(K)$, through $K \to H^d(K)[-d]$; the case $K = M[-d]$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.smallEtaleDerivedToOrdinaryPullbackSingle` | `AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackTopDegree.lean` | $\mathbf{L}f^*(M[-d]) \to (f^*M)[-d]$, from $\mathbf{L}f^* \to f^*$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.idChart` | `AlgebraicGeometry/Spaces/SmallEtaleStalkAsPullback.lean` | The identity as an étale chart of a represented space. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.smallerBaseRingHom` | `AlgebraicGeometry/Spaces/SmallerBaseCohomology.lean` | $A \to \Gamma(Y, \mathcal{O}_Y)$ for $Y \to \operatorname{Spec}(A)$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.specQuotientOverSite`, `AlgebraicGeometry.Space.specQuotientSiteHom` | `AlgebraicGeometry/Spaces/SpecQuotientOverAffineBase.lean` | $\operatorname{Spec}(\Gamma(V, \mathcal{O}_V)/I)$ as an object of the site, and its closed immersion into $V$. | named by the library | **as stated**. |
+| `AlgebraicGeometry.Space.representedModuleEquivalence` | `AlgebraicGeometry/Spaces/AffineChartSchemeModuleComparison.lean` | Modules on the small étale site of the scheme $U$ and of the space which $U$ represents: an equivalence, from that of the sites. | `AlgebraicGeometry.Space.representedAssociatedModuleZariskiAdjunction` | **as stated**. |
+| `AlgebraicGeometry.Space.modulePushforwardSingleToRightDerived` | `AlgebraicGeometry/Spaces/AffineDerivedModulePushforwardSingle.lean` | $(f_*M)[0] \to RF(M[0])$ for a right derived functor $RF$ of $f_*$ with its unit. | `AlgebraicGeometry.Space.modulePushforwardSingleToDerived` | **as stated**. |
+| `AlgebraicGeometry.Space.extendScalarsUnitIso`, `AlgebraicGeometry.Space.normalizationIso`, `AlgebraicGeometry.Space.normalizationUnit`, `AlgebraicGeometry.Space.normalizedIso`, `AlgebraicGeometry.Space.representedAffineAssociatedPullbackIso`, `AlgebraicGeometry.Space.representedAffineBaseChangeComparison`, `AlgebraicGeometry.Space.representedAffineComplexPullbackIso`, `AlgebraicGeometry.Space.representedAffineDerivedAssociatedFactors`, `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeHom`, `AlgebraicGeometry.Space.representedAffineHomotopyAssociated`, `AlgebraicGeometry.Space.representedAffineHomotopyPullbackIso`, `AlgebraicGeometry.Space.representedAffinePullbackUnitIso` | `AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedBaseChange.lean` | For $g \colon U' \to U$ affine and $R \to R'$: $g^*\widetilde{M} \cong (R' \otimes_R M)^\sim$, changed by a unit of $R'$ so that at $M = R$ it is $g^*\mathcal{O}_U \cong \mathcal{O}_{U'}$; the same on complexes; the morphism $\mathbf{L}g^*\Phi_R \to \Phi_{R'}(- \otimes^{\mathbf{L}}_R R')$ which it induces by the universal property of $- \otimes^{\mathbf{L}}_R R'$. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**: the normalization makes the isomorphism the canonical one. |
+| `AlgebraicGeometry.Space.representedAffineAssoc`, `AlgebraicGeometry.Space.representedAffineAssociatedAdjunction`, `AlgebraicGeometry.Space.representedAffineAssociatedFullyFaithful`, `AlgebraicGeometry.Space.representedAffineAssociatedIso`, `AlgebraicGeometry.Space.representedAffineAssociatedObjUnitIso`, `AlgebraicGeometry.Space.representedAffineSections` | `AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedEquivalence.lean` | $\operatorname{Mod}(R) \cong QCoh(\mathcal{O}_U)$ for $U$ affine, on the small étale site of the space; the associated module is fully faithful, left adjoint to the sections, and takes $R$ to $\mathcal{O}$. | `AlgebraicGeometry.Space.representedAffineDerivedAdjunction` | **as stated**. |
+| `AlgebraicGeometry.Space.chartToBaseOfMap` | `AlgebraicGeometry/Spaces/BaseRingTensorModuleFlat.lean` | The morphism $U \to X \to T$ of an étale chart $U$ of $X$. | `AlgebraicGeometry.Space.globalFunctionsOfMap` | **as stated**. |
+| `AlgebraicGeometry.Space.chartOpenLift`, `AlgebraicGeometry.Space.chartOpenPoint` | `AlgebraicGeometry/Spaces/ChartOpenNeighborhood.lean` | The lift of the geometric point to the Zariski open $W$ of the chart, as a morphism of schemes and in the site. | `AlgebraicGeometry.Space.chartOpenNeighborhood` | **as stated**. |
+| `AlgebraicGeometry.Space.presheafPoint`, `AlgebraicGeometry.Space.residueFieldMap`, `AlgebraicGeometry.Space.residueFieldObject` | `AlgebraicGeometry/Spaces/Decent/ElementaryEtaleNeighborhood.lean` | $\operatorname{Spec}\kappa(u) \to U$ as a morphism of the site, and the point of $\lvert U \rvert$ which it defines. | `AlgebraicGeometry.Space.strictHenselizationClosedPoint` | **as stated**. |
+| `AlgebraicGeometry.Space.chartGeometricPoint`, `AlgebraicGeometry.Space.neighborhoodChartScheme` | `AlgebraicGeometry/Spaces/EtaleLocalRingChart.lean` | The scheme of the chart, and the geometric point of it which the neighbourhood selects. | `AlgebraicGeometry.Space.chartPoint` | **as stated**. |
+| `AlgebraicGeometry.Space.siteHomMk` | `AlgebraicGeometry/Spaces/Flat/SpecStalkAffineNhdsSystem.lean` | A morphism of schemes over $S$ as a morphism of the site. | `AlgebraicGeometry.Space.strictHenselizationSpaceHom` | **as stated**. |
+| `AlgebraicGeometry.Space.strictHenselizationNbhd`, `AlgebraicGeometry.Space.strictHenselizationScheme`, `AlgebraicGeometry.Space.strictHenselizationSchemeToChart`, `AlgebraicGeometry.Space.strictHenselizationToChart`, `AlgebraicGeometry.Space.strictHenselizationToSpace` | `AlgebraicGeometry/Spaces/Flat/StrictHenselizationConditions.lean` | A chosen étale neighbourhood $V$ of $\bar{y}$; the strict henselization of $V$ at the lift; its morphisms to $V$ and to $Y$. | `AlgebraicGeometry.Space.strictHenselizationChart` | **as stated**: another choice gives an isomorphic scheme over $Y$. |
+| `AlgebraicGeometry.Space.pointStalkRingEquiv`, `AlgebraicGeometry.Space.pointStalkRingEquivData` | `AlgebraicGeometry/Spaces/GeometricModuleStalk.lean` | The stalk of $\mathcal{O}_X$ at the point of the small étale site is $\mathcal{O}_{X,\bar{x}}$, by the isomorphism which respects the germs. | `AlgebraicGeometry.Space.geometricModuleStalk` | **as stated**: the condition on germs determines it. |
+| `Stacks.moduleStalkLarge` | `AlgebraicGeometry/Spaces/GeometricModuleStalk.lean` | The stalk of a module at a point of a site, a filtered colimit, in a larger universe. | `AlgebraicGeometry.Space.geometricModuleStalk` | **as stated**. |
+| `AlgebraicGeometry.Space.GeometricFiber`, `AlgebraicGeometry.Space.geometricFiber` | `AlgebraicGeometry/Spaces/GeometricPoints.lean` | $U \mapsto$ the lifts of $\bar{x}$ to the chart $U$. | `AlgebraicGeometry.Space.geometricModuleStalk` | **as stated**. |
+| `AlgebraicGeometry.Space.idealMultiple`, `AlgebraicGeometry.Space.idealMultipleHom`, `AlgebraicGeometry.Space.idealMultipleι` | `AlgebraicGeometry/Spaces/IdealMultipleModule.lean` | $\bigoplus_{a \in J} F \to F$, multiplication by $a$; its image $JF$, with the inclusion. | `AlgebraicGeometry.Space.ringHomIdealSheaf` | **as stated**. |
+| `AlgebraicGeometry.Space.chartRingSheafMap`, `AlgebraicGeometry.Space.modulePushforwardChartIso` | `AlgebraicGeometry/Spaces/ModulePushforwardChartComparison.lean` | $f_*$ on modules is, for $f$ representable, restriction along the base change of charts, compatibly with the rings. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackComparison'`, `AlgebraicGeometry.Space.smallEtaleModulePullbackMapHomotopy` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/ExtensionByZeroBaseChangeComparison.lean` | $f^*$ on complexes of modules up to homotopy; $\mathbf{L}f^* \to f^*$ with this as its target. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Space.zariskiEtaleDerived` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativeDescentHomDescentZariski.lean` | $\varepsilon^* \colon D(\mathcal{O}_T) \to D(\mathcal{O}_{h_T})$, the functor which the exact associated module induces. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Space.representedAssociatedModuleHomotopy`, `AlgebraicGeometry.Space.representedAssociatedModulePullbackHomotopyIso`, `AlgebraicGeometry.Space.representedAssociatedModulePullbackModulesIso`, `AlgebraicGeometry.Space.representedDerivedPullbackComparisonHom`, `AlgebraicGeometry.Space.representedPullbackModules`, `AlgebraicGeometry.Space.zariskiEtaleDerivedFactors`, `AlgebraicGeometry.Space.zariskiModulePullback`, `AlgebraicGeometry.Space.zariskiRepresentedAssociatedModule` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RepresentedDerivedPullbackComparisonConstruction.lean` | $h_g^*\varepsilon_T^* \cong \varepsilon_{T'}^*r^*$ on modules and on complexes up to homotopy, and the morphism $\varepsilon_T^* \mathbin{⋙} \mathbf{L}h_g^* \to \mathbf{L}r^* \mathbin{⋙} \varepsilon_{T'}^*$ which it induces; the functors in it. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Space.schemeDerivedPullbackComparison`, `AlgebraicGeometry.Space.schemeModulePullbackHomotopy` | `AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RepresentedDerivedPullbackComparisonFac.lean` | $g^*$ on complexes of modules on schemes up to homotopy; $\mathbf{L}g^* \to g^*$. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Space.derivedModulePushforwardUnit` | `AlgebraicGeometry/Spaces/QuasicoherentDerivedDirectImage.lean` | The unit $f_* \to \mathbf{R}f_*$ of the total right derived functor. | `AlgebraicGeometry.Space.modulePushforwardSingleToDerived` | **as stated**. |
+| `AlgebraicGeometry.Space.representedModuleEquivalencePullbackSquare`, `AlgebraicGeometry.Space.representedAssociatedModulePullbackFunctorIso`, `AlgebraicGeometry.Space.representedSchemeRingedTopos` | `AlgebraicGeometry/Spaces/RepresentedAssociatedModuleEtalePullback.lean`, `AlgebraicGeometry/Spaces/RepresentedDerivedPullbackQuasicoherent.lean` | The small étale ringed topos of the scheme $T$; the pullbacks of modules along $g$ on the space and on the scheme agree through the equivalence of sites; $h^*\varepsilon^*\mathcal{F} \cong \varepsilon^*r^*\mathcal{F}$. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `AlgebraicGeometry.Space.representedAssociatedModuleObjUnitIso`, `AlgebraicGeometry.Space.representedModulePushforwardObjUnitIso`, `AlgebraicGeometry.Space.representedModuleRestriction`, `AlgebraicGeometry.Space.representedStructureMapInverse` | `AlgebraicGeometry/Spaces/RepresentedModuleComparison.lean` | The transport of modules back to the small étale site of the scheme; the structure sheaf goes to the structure sheaf, by the identity on functions. | `AlgebraicGeometry.Space.representedAssociatedModuleZariskiAdjunction` | **as stated**. |
+| `AlgebraicGeometry.Space.representedEquivSharp`, `AlgebraicGeometry.Space.representedModulePullbackIso`, `AlgebraicGeometry.Space.representedModulePushforwardSquareIso`, `AlgebraicGeometry.Space.representedSchemeBaseChange`, `AlgebraicGeometry.Space.representedSchemeRouteAdjunction`, `AlgebraicGeometry.Space.representedSchemeStructureMapRing`, `AlgebraicGeometry.Space.representedSpaceRouteAdjunction` | `AlgebraicGeometry/Spaces/RepresentedModulePullbackBaseChange.lean` | The square of the equivalences of sites of $T$ and $T'$ with base change along $g$: the two composite direct images are isomorphic, hence the composite pullbacks, as their left adjoints. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalencePullbackIso` | `AlgebraicGeometry/Spaces/RepresentedModulePullbackBaseChangeEquivalence.lean` | The same isomorphism of pullbacks for the equivalences in the other direction. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+| `AlgebraicGeometry.Space.representedQuasicoherentEquivalence`, `AlgebraicGeometry.Space.representedQuasicoherentSchemeEquivalence`, `AlgebraicGeometry.Space.representedQuasicoherentSheavesEquivalence` | `AlgebraicGeometry/Spaces/RepresentedQuasicoherent.lean` | $QCoh$ of the scheme $U$, of its small étale site and of the space which it represents are equivalent. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+| `AlgebraicGeometry.Space.smallBaseChangeModulePushforward`, `AlgebraicGeometry.Space.smallBaseChangeProjection`, `AlgebraicGeometry.Space.smallBaseChangeSharp`, `AlgebraicGeometry.Space.smallBaseChangeSharpCommRingCat`, `AlgebraicGeometry.Space.smallEtaleRingSheaf` | `AlgebraicGeometry/Spaces/SmallEtaleBaseChangeRestriction.lean` | $V \times_Y X \to V$ on charts; $\mathcal{O}_Y \to f_*\mathcal{O}_X$, the pullback of functions along it; $f_*$ on modules as restriction along the base change of charts. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.Space.smallEtalePullbackMapHomotopy` | `AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeUnderived.lean` | $f^*$ on complexes of modules up to homotopy. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
+| `AlgebraicGeometry.Space.etaleSitePoint` | `AlgebraicGeometry/Spaces/SmallEtaleSitePoint.lean` | The point of the small étale site whose fibre functor is $U \mapsto$ the lifts of $\bar{x}$ to $U$. | `AlgebraicGeometry.Space.geometricModuleStalk` | **as stated**. |
+| `AlgebraicGeometry.specQuotientToBase` | `AlgebraicGeometry/Spaces/SpecQuotientOverAffineBase.lean` | $\operatorname{Spec}(\Gamma(S, \mathcal{O}_S)/I) \to S$ for $S$ affine. | `AlgebraicGeometry.Space.specQuotientOverSite` | **as stated**. |
+
+## `AlgebraicGeometry/Stacks`
+
+2 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `AlgebraicGeometry.SmallEtale.associatedModuleOfSheaf`, `AlgebraicGeometry.SmallEtale.associatedModuleQcoh` | `AlgebraicGeometry/Stacks/Quasicoherent/Descent/SmallEtaleAssociatedModuleColimits.lean` | The associated module, with source `SheafOfModules`, and its restriction to quasi-coherent modules. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
 
 ## `AlgebraicGeometry/SymmetricFree`
 
@@ -1411,9 +1731,17 @@ order of the list.
 | `AlgebraicGeometry.SheafOfModules.tensorInv`, `AlgebraicGeometry.SheafOfModules.tensorInverse`, `AlgebraicGeometry.SheafOfModules.tensorPow` | `AlgebraicGeometry/TensorPowers/Basic.lean` | For an invertible module $\mathcal L$: a tensor inverse, and $\mathcal L^{\otimes n}$, $n \in \mathbf Z$, formed with it. | `Stacks.Ample.tensorPowModule` | **as stated**: the inverse is the image of $\mathcal O$ under the inverse of the equivalence $\mathcal L \otimes -$, unique up to isomorphism, so the powers are determined up to isomorphism. |
 | `Stacks.TensorPowers.TensorInverse.mk`, `Stacks.TensorPowers.TensorInverse`, `Stacks.TensorPowers.TensorInverse.inv`, `Stacks.TensorPowers.intTensorPow`, `Stacks.TensorPowers.intTensorPow.match_1`, `Stacks.TensorPowers.natTensorPow`, `Stacks.TensorPowers.natTensorPow._f`, `Stacks.TensorPowers.natTensorPow.match_1`, `Stacks.TensorPowers.tensorInverseOfTensorLeft` | `AlgebraicGeometry/TensorPowers/Monoidal.lean` | In a monoidal category: a two-sided tensor inverse of $L$ with its isomorphisms, $L^{\otimes n} = L^{\otimes (n-1)} \otimes L$ for $n \geq 0$, the powers of the inverse for $n < 0$, and the inverse obtained when $L \otimes -$ is an equivalence. | `AlgebraicGeometry.SheafOfModules.tensorInv` | **as stated**: the two isomorphisms of an inverse are not asked to satisfy the triangle identities. |
 
+## `AlgebraicGeometry/TopDegreeBaseChange`
+
+2 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.AlgebraicGeometry.TopDegreeBaseChange.homologySingleIso`, `Stacks.AlgebraicGeometry.TopDegreeBaseChange.truncGEIsoSingleHomology` | `AlgebraicGeometry/TopDegreeBaseChange/DerivedPullbackTopDegree.lean` | $H^d(N[-d]) \cong N$; $\tau^{\geq d}K \cong H^d(K)[-d]$ for $K$ without cohomology above $d$. | `AlgebraicGeometry.Space.homologySmallEtaleDerivedModulePullbackTopDegreeMap` | **as stated**. |
+
 ## `AlgebraicGeometry/Topologies`
 
-35 constants.
+41 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -1451,14 +1779,27 @@ order of the list.
 | `Stacks.Sites.structurePresheaf` | `AlgebraicGeometry/Topologies/SmallEtaleStructureSheaf.lean` | `abbrev`: `(toOver ⋙ Over.forget S).op ⋙ Scheme.Γ ⋙ forget₂ CommRingCat RingCat`, $T/S \mapsto \Gamma(T, \mathcal{O}_T)$. | `AlgebraicGeometry.SmallEtale.structureSheaf` | **as stated**: the presheaf of global functions of 03DU (2). |
 | `AlgebraicGeometry.smallEtaleBaseChange` | `AlgebraicGeometry/Topologies/Etale/SmallEtaleBaseChange.lean` | $X \mapsto X \times_S T$ from the small étale site of $S$ to that of $T$. | `AlgebraicGeometry.SmallEtale.baseChangeOpensObjIso` | **as stated**: base change of étale morphisms. |
 | `SheafOfModules.IsFinitePresentationOnSite.mk` | `AlgebraicGeometry/Topologies/ModuleTypesOnSite.lean` | The constructor of the class of modules of finite presentation on a site: every object has a covering on whose members the module has a finite global presentation. | `SheafOfModules.IsFinitePresentationOnSite` | **as stated**: Stacks 03DL. |
+| `AlgebraicGeometry.BigEtaleSite.boundedCoverings`, `AlgebraicGeometry.BigEtaleSite.ofCutoff`, `AlgebraicGeometry.BigEtaleSite.ofSet` | `AlgebraicGeometry/Topologies/Etale/Existence.lean` | A big étale site which contains a given small set of schemes, with a cardinal bound for its schemes and one for its coverings. | `AlgebraicGeometry.Space.strictHenselizationSite` | **as stated**: the bounds are chosen by `Classical.choice`. |
+| `AlgebraicGeometry.BigEtaleOver.forget`, `AlgebraicGeometry.BigEtaleOver.toScheme`, `AlgebraicGeometry.SmallEtale.toScheme` | `AlgebraicGeometry/Topologies/Etale/Sites.lean` | The forgetful functors from the big and the small étale site over $S$ to schemes. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
 
-## `AlgebraicGeometry/Variety`
+## `AlgebraicGeometry/TwistedSheaf`
 
 1 constant.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
+| `AlgebraicGeometry.twistedSheaf` | `AlgebraicGeometry/TwistedSheaf/Basic.lean` | $F \otimes L_1^{\otimes n_1} \otimes \cdots \otimes L_r^{\otimes n_r}$, with the parentheses from the left. | `AlgebraicGeometry.intersectionNumber` | **as stated**. |
+
+## `AlgebraicGeometry/Variety`
+
+4 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
 | `AlgebraicGeometry.IsCurve.mk` | `AlgebraicGeometry/Variety/Curve/Defs.lean` | The constructor of the class of curves over a field: a variety of Krull dimension 1. | `AlgebraicGeometry.IsCurve` | **as stated**: Stacks 0A23. |
+| `AlgebraicGeometry.invertibleCurveDegree` | `AlgebraicGeometry/Variety/Curve/Degree.lean` | $\chi(L) - \chi(\mathcal{O})$. | named by the library | **as stated**: the hypothesis on the dimension is not used by the value. |
+| `AlgebraicGeometry.intersectionNumber` | `AlgebraicGeometry/Variety/NumericalIntersection.lean` | The coefficient of $n_1 \cdots n_d$ in $\chi(Z, \mathcal{L}_1^{\otimes n_1} \otimes \cdots \otimes \mathcal{L}_d^{\otimes n_d})$, as the alternating sum over the subsets of the factors. | named by the library | **as stated**: the polynomial has degree at most $d$; the dimensions are finite because $X$ is proper. |
+| `AlgebraicGeometry.cohomologyOverField` | `AlgebraicGeometry/Variety/EulerChar/Cohomology.lean` | $H^n(X, F)$, the right derived functors of $\Gamma$, as a $k$-module through $k \to \Gamma(X, \mathcal{O}_X)$. | `AlgebraicGeometry.intersectionNumber` | **as stated**. |
 
 ## `CategoryTheory/Abelian`
 
@@ -1495,11 +1836,13 @@ order of the list.
 
 ## `CategoryTheory/Functor`
 
-1 constant.
+3 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `CategoryTheory.Functor.flipObjIsoOfUncurryIso` | `CategoryTheory/Functor/FlipObjOfUncurryIso.lean` | `NatIso.ofComponents (fun K => τ.app (K, P)) _ : T.flip.obj P ⋙ G ≅ F ⋙ T'.flip.obj (F.obj P)`. | `smallEtaleDerivedTensorRightIso` | **as stated**: evaluation of `τ` with fixed second argument. |
+| `CategoryTheory.Functor.conjHom` | `CategoryTheory/Functor/ConjugateHom.lean` | $L(\alpha)$ read through $P_2 \cong P_1 \mathbin{⋙} L$ at source and target. | `CategoryTheory.PullbackData.LimitSystem.IsColim` | **as stated**. |
+| `Stacks.CategoryTheory.BaseChange.edgeComparison` | `CategoryTheory/Functor/Derived/BaseChangePathComparison.lean` | The composite of a comparison map of $L_1$ with an underived morphism, read through the localization isomorphisms. | `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` | **as stated**. |
 
 ## `CategoryTheory/Linear`
 
@@ -1513,7 +1856,7 @@ order of the list.
 
 ## `CategoryTheory/Localization`
 
-15 constants.
+17 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -1532,6 +1875,7 @@ order of the list.
 | `CategoryTheory.Localization.symmetricCategory` | `CategoryTheory/Localization/Monoidal.lean` | `{ toBraidedCategory := braidedCategory …, symmetry := SymmetricCategory.symmetry (C := LocalizedMonoidal …) }`. | `CategoryTheory.MonoidalCategory.reseatSymmetric` | **as stated**: the induced symmetric structure. |
 | `CategoryTheory.Adjunction.mapHomologicalComplexAdjunction` | `CategoryTheory/Localization/DerivingAdjoints.lean` | For an adjunction `G ⊣ F` of additive functors and a complex shape `c`: the adjunction `G.mapHomologicalComplex c ⊣ F.mapHomologicalComplex c` with unit and counit those of `adj` in each degree. | `Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction` | **as stated**: the adjunction applied degreewise. |
 | `CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction` | `CategoryTheory/Localization/DerivingAdjoints.lean` | The adjunction `G.mapHomotopyCategory c ⊣ F.mapHomotopyCategory c`, with unit and counit the homotopy classes of those of `mapHomologicalComplexAdjunction` (`Quotient.natTransLift`). | `Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction` | **as stated**: the degreewise adjunction on homotopy categories. |
+| `CategoryTheory.Functor.exactDerivedCompCounit`, `CategoryTheory.Functor.exactDerivedComparison` | `CategoryTheory/Localization/ExactDerivedComparison.lean` | For exact $\varepsilon$ and an underived isomorphism $\varepsilon_K h \cong g\,\varepsilon'_K$: the induced morphism $\varepsilon_D \mathbin{⋙} M_g \to L_g \mathbin{⋙} \varepsilon'_D$, by the universal property of the left derived functor. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
 
 ## `CategoryTheory/Monoidal`
 
@@ -1552,6 +1896,15 @@ order of the list.
 | `CategoryTheory.MonoidalCategory.reseatStruct` | `CategoryTheory/Monoidal/Reseat.lean` | `MonoidalCategoryStruct` with tensor `T`, unit `U`, associator and unitors the given ones conjugated by `reseatIso e` and `ε`. | `CategoryTheory.MonoidalCategory.reseatSymmetric` | **as stated**: the conjugated constraints (`reseat_associator`). |
 | `CategoryTheory.MonoidalCategory.reseatClosed` | `CategoryTheory/Monoidal/Reseat.lean` | `MonoidalClosed` for the monoidal structure `reseat e ε`, whose tensor product is `T ≅ curriedTensor C` and whose unit is `U ≅ 𝟙_ C`: the internal hom `ihom X` of the given structure, with its adjunction transported along `e.app X` (`Adjunction.ofNatIsoLeft`). | `SheafOfModules.monoidalClosedSheafTensor` | **as stated**: the same internal hom, right adjoint to $T(X, -)$ through $e$. |
 
+## `CategoryTheory/PullbackData`
+
+12 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `CategoryTheory.PullbackData.LimitSystem.mk`, `CategoryTheory.PullbackData.LimitSystem.IsColim`, `CategoryTheory.PullbackData.LimitSystem.limit`, `CategoryTheory.PullbackData.LimitSystem.limitToBase`, `CategoryTheory.PullbackData.LimitSystem.proj`, `CategoryTheory.PullbackData.LimitSystem.stage`, `CategoryTheory.PullbackData.LimitSystem.toBase`, `CategoryTheory.PullbackData.LimitSystem.transition`, `CategoryTheory.PullbackData.LimitSystem`, `CategoryTheory.PullbackData.LimitSystem.projHom`, `CategoryTheory.PullbackData.LimitSystem.trans` | `CategoryTheory/PullbackData/LimitHomSystem.lean` | A directed system $T_j$ over $b$ with a cone; the transition maps of $\operatorname{Hom}(k_j^*X, k_j^*Y)$ and the maps to the vertex; the property that the vertex is the filtered colimit. | named by the library | **as stated**, except that $t_{jj} = \mathrm{id}$ is not a field; the statements of Lemma 2.15 of [Lan26m] assume it. |
+| `CategoryTheory.PullbackData.factorHom` | `CategoryTheory/PullbackData/LimitHomSystem.lean` | For $f ≫ g = k$: $\operatorname{Hom}(g^*X, g^*Y) \to \operatorname{Hom}(k^*X, k^*Y)$, $\varphi \mapsto f^*\varphi$. | `CategoryTheory.PullbackData.LimitSystem.IsColim` | **as stated**. |
+
 ## `CategoryTheory/Shift`
 
 5 constants.
@@ -1566,7 +1919,7 @@ order of the list.
 
 ## `CategoryTheory/Sites`
 
-406 constants.
+419 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -1965,6 +2318,14 @@ order of the list.
 | `Stacks.Sites.SheafSection.sectionEquivSmall` | `CategoryTheory/Sites/SheafSectionEssentiallySmall.lean` | For a sheaf of sets `M` with values in `Type m`: the bijection from `M(U)` to the morphisms from the sheafification of `smallYoneda U` to `M`: `smallYonedaEquiv` and the adjunction of sheafification. | `Stacks.Sheaves.GradedAlgebraEssentiallySmall.transposedSectionEquiv` | **as stated**: $M(U) = \mathrm{Hom}(h_U^{\#}, M)$. |
 | `Stacks.Sites.SheafSection.smallYoneda` | `CategoryTheory/Sites/SheafSectionEssentiallySmall.lean` | For a locally `m`-small category: the presheaf $Y \mapsto$ `Shrink (Y ⟶ U)` in `Type m`, with precomposition as restriction. | `Stacks.Sheaves.GradedAlgebraEssentiallySmall.transposedMultiplicationAt` | **as stated**: the representable presheaf $h_U$ in a chosen universe, up to the bijections `equivShrink`. |
 | `Stacks.Sites.SheafSection.smallYonedaEquiv` | `CategoryTheory/Sites/SheafSectionEssentiallySmall.lean` | The bijection from the morphisms `smallYoneda U ⟶ F` to `F(U)`, $\eta \mapsto \eta_U(\mathrm{id}_U)$. | `Stacks.Sites.SheafSection.sectionEquivSmall` | **as stated**: the Yoneda lemma for `smallYoneda`. |
+| `Stacks.Cohomology.SiteModules.globalModuleCohomology` | `CategoryTheory/Sites/Cohomology/Modules/CohomologyOfModules.lean` | $H^n(\mathcal{C}, F)$ as the right derived functors of $\Gamma$ with values in $\Gamma(\mathcal{C}, \mathcal{O})$-modules. | named by the library | **as stated**. |
+| `Stacks.DerivedFunctor.totalRightDerived`, `Stacks.DerivedFunctor.homotopyMap` | `CategoryTheory/Sites/Cohomology/UnboundedDerivedFunctor/LeftTExactness.lean` | The total right derived functor of an additive functor on $D(A)$, for $A$ Grothendieck abelian. | named by the library | **as stated**. |
+| `Stacks.SheafOfModules.Submodule.homOfLE` | `CategoryTheory/Sites/Modules/AdicQuotientModuleTower.lean` | The inclusion of a submodule in a larger one. | named by the library | **as stated**. |
+| `Stacks.Cohomology.SiteModules.GlobalFunctionRing`, `Stacks.Cohomology.SiteModules.globalFunctionRingCommRing`, `Stacks.Cohomology.SiteModules.ringSheafOfSite` | `CategoryTheory/Sites/Modules/GlobalSectionsTensor.lean` | The commutative ring of the compatible families of sections; the sheaf of commutative rings as a sheaf of rings. | named by the library | **as stated**. |
+| `Stacks.Cohomology.DerivedPullbackCompositionOfToposHom.derivedPullbackComparison'` | `CategoryTheory/Sites/Cohomology/DerivedPullback/CompositionOfToposHomAssoc.lean` | $\mathbf{L}t^* \to t^*$, with its target written as a composite. | `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso` | **as stated**. |
+| `AlgebraicGeometry.RingedSite.HomGeneral.pullbackModulesToposIsoGeneral`, `AlgebraicGeometry.RingedSite.HomGeneral.pushforwardModulesToposIsoGeneral` | `CategoryTheory/Sites/Modules/RingedToposModulesPullbackToposGeneral.lean` | The two forms of the direct image along a morphism of ringed sites are isomorphic, hence those of the pullback. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `AlgebraicGeometry.RingedToposSiteHom.pullbackPushforwardAdjunctionToposGeneral`, `AlgebraicGeometry.RingedToposSiteHom.pullbackToposGeneral` | `CategoryTheory/Sites/Modules/RingedToposPullbackEssentiallySmall.lean` | The pullback of modules along a morphism of ringed topoi which a morphism of sites presents, left adjoint to the direct image; Mathlib's `SheafOfModules.pullback`. | `AlgebraicGeometry.Space.representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction` | **as stated**. |
+| `CategoryTheory.GrothendieckTopology.Point.ofPrecoverage` | `CategoryTheory/Sites/Point/OfPrecoverage.lean` | A functor to sets with cofiltered category of elements which is jointly surjective on the generating coverings, as a point of the topology. | `AlgebraicGeometry.Space.geometricModuleStalk` | **as stated**. |
 
 ## `CategoryTheory/Triangulated`
 
@@ -2004,7 +2365,7 @@ order of the list.
 
 ## `Homology/DerivedCategory`
 
-34 constants.
+37 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -2022,6 +2383,16 @@ order of the list.
 | `StacksDraft.DerivedCategoryHomology.mapHomologicalComplexHomologyIso` | `Homology/DerivedCategory/MapHomologyIso.lean` | For an exact functor `F`: $H^i(F(K)) \cong F(H^i(K))$ on complexes, by Mathlib's `ShortComplex.mapHomologyIso`. | `StacksDraft.DerivedCategoryHomology.mapDerivedCategoryHomologyIso` | **as stated**: the canonical isomorphism. |
 | `CochainComplex.KFlatMonoidal.derivedTensorSource`, `CochainComplex.KFlatMonoidal.derivedLocalizedTensor`, `CochainComplex.KFlatMonoidal.derivedLocalizedTensorLifting`, `CochainComplex.KFlatMonoidal.derivedLocalizedTensorLifting._aux_1`, `CochainComplex.KFlatMonoidal.derivedBifunctorLiftingKFlatQ`, `CochainComplex.KFlatMonoidal.derivedLocalizedTensorIso`, `CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso` | `Homology/DerivedCategory/Monoidal/KFlatDerivedBifunctor.lean` | The tensor product of K-flat complexes read in $D(A)$; Mathlib's tensor product on the localization of the monoidal category of K-flat objects; the two descents of the first functor (this one and `derivedBifunctor`) and the isomorphism between them induced by the identity. | `AlgebraicGeometry.Scheme.Modules.canonicalDerivedMonoidal` | **as stated**: the canonical isomorphism of two descents of one functor along a localization. |
 | `SheafOfModules.hasDerivedCategory` | `Homology/DerivedCategory/LocallySmall.lean` | A model of the derived category of sheaves of modules with morphisms in the universe of the ring. | `Stacks.Duality.quasiCoherentDerivedPullbackIdIso` | **as stated**: the choice of a model, as `ModuleCat.hasDerivedCategory`. |
+| `Stacks.Injectives.grothendieckModelEquiv`, `Stacks.Injectives.mapDerivedCategoryModelIso` | `Homology/DerivedCategory/GrothendieckModel.lean` | The standard and the locally small model of $D(C)$ are equivalent; the functor of an exact functor does not depend on the model of the source. | `AlgebraicGeometry.pushforwardRingModelEquiv` | **as stated**. |
+| `Stacks.Injectives.mapDerivedCategoryTargetModelIso` | `Homology/DerivedCategory/GrothendieckModelTargetIso.lean` | It does not depend on the model of the target. | `AlgebraicGeometry.scalarRestrictionAdjunctionLS` | **as stated**. |
+
+## `Homology/DerivedComplete`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `NoetherianKoszulProIso.instHasDerivedCategoryModuleCat_stacksFrontier` | `Homology/DerivedComplete/NoetherianKoszulProIso.lean` | A choice of the derived category of modules, as an instance. | named by the library | **as stated**. |
 
 ## `Homology/DerivedIndexing`
 
@@ -2150,7 +2521,7 @@ order of the list.
 
 ## `Homology/Tor`
 
-57 constants.
+58 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -2198,6 +2569,7 @@ order of the list.
 | `CochainComplex.DerivedTensor.DerivedTensorChangeOfRings`, `CochainComplex.DerivedTensor.DerivedTensorChangeOfRings.B`, `CochainComplex.DerivedTensor.DerivedTensorChangeOfRings.alphaB`, `CochainComplex.DerivedTensor.DerivedTensorChangeOfRings.mk`, `_private.StacksFrontier.Homology.Tor.DerivedChangeOfRings.0.CochainComplex.DerivedTensor.derivedTensorChangeOfRingsOfKFlatResolution` | `Homology/Tor/DerivedChangeOfRings.lean` | The structure of such data: functors `F`, `B`, `G` with comparisons that make them left derived functors of $- \otimes_R N$, $- \otimes_R A$ and $- \otimes_A N$, the shift and exactness of `F`, and an isomorphism `F ≅ B ⋙ G` compatible with the comparisons; its fields; and a value of it, by choice from the existence proved with K-flat resolutions. | `CochainComplex.DerivedTensor.canonicalDerivedTensorChangeOfRings` | **as stated**: derived functors with their comparisons, unique up to a unique isomorphism. |
 | `RingTheory.TorIndependence.mapHomologicalComplexIsoOfExtendScalars`, `RingTheory.TorIndependence.totalDerivedExtensionScalarsIsoMapDerivedCategory` | `Homology/Tor/FlatDerivedExtensionScalars.lean` | For $f : R \to S$ and an exact functor $G$ isomorphic to $- \otimes_R S$: the isomorphism of the two functors on complexes, read in $D(S)$, and the isomorphism $- \otimes^{\mathbf L}_R S \cong G$ on $D(R)$ it induces. | `RingTheory.TorIndependence.flatDerivedExtensionScalarsIso` | **as stated**: the unique isomorphism of left derived functors over the isomorphism of the functors on complexes; an exact functor is its own left derived functor. |
 | `RingTheory.TorProducts.CohomologyTensorProduct`, `RingTheory.TorProducts.CohomologyTensorProduct.mk`, `_private.StacksFrontier.Homology.Tor.Products.0.RingTheory.TorProducts.tensorCycles`, `_private.StacksFrontier.Homology.Tor.Products.0.RingTheory.TorProducts.tensorHomology` | `Homology/Tor/Products.lean` | The structure of a map $H^i(K) \otimes H^j(L) \to H^{i+j}(K \otimes^{\mathbf{L}} L)$ given on cocycles of some K-flat representatives by $k \otimes l$, and the maps $Z^i(P) \otimes Z^j(Q) \to Z^{i+j}(P \otimes Q)$ and $H^i(P) \otimes H^j(Q) \to H^{i+j}(P \otimes Q)$. | `RingTheory.TorProducts.cohomologyTensorProduct` | **as stated**: the product map of Stacks 068G on representatives. |
+| `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsGeneral` | `Homology/Tor/DerivedExtensionScalars.lean` | $- \otimes^{\mathbf{L}}_R R'$ on unbounded complexes, by K-flat resolutions, for rings in any universes. | named by the library | **as stated**. |
 
 ## `Homology/TorAmplitude`
 
@@ -2224,11 +2596,12 @@ order of the list.
 
 ## `LinearAlgebra/SymmetricPower`
 
-1 constant.
+2 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `SymPow.symmetricPower` | `LinearAlgebra/SymmetricPower/Presentation.lean` | The `n`th power of the image of `M` in Mathlib's `SymmetricAlgebra R M`. | `SymPow.symmetricPowerInt` | **as stated**: the part $\mathrm{Sym}^n_R(M)$ of degree $n$ of the quotient of the tensor algebra by the elements $x \otimes y - y \otimes x$, as in Stacks 00DM. |
+| `SymPow.gradedMvPolynomialInv` | `LinearAlgebra/SymmetricPower/FreePresentation.lean` | The graded map $R[T_i] \to \operatorname{Sym}_R(M)$ of a basis of $M$. | `AlgebraicGeometry.toProjectiveSpaceOfModule` | **as stated**. |
 
 ## `RingTheory/Catenary`
 
@@ -2237,6 +2610,14 @@ order of the list.
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `Ring.IsUniversallyCatenary` | `RingTheory/Catenary/Basic.lean` | Every `R`-algebra of finite type, in the universe of `R`, is catenary. Stacks 00NL: "A Noetherian ring $R$ is said to be universally catenary if every $R$-algebra of finite type is catenary." | `IsExcellent` | **as stated**: Stacks' condition without the hypothesis that `R` is Noetherian; in `IsExcellent` the ring is Noetherian, so the notion there is Stacks'. |
+
+## `RingTheory/DiscreteValuationRing`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `Stacks.DiscreteValuationRing.Ramification.ramificationIdx` | `RingTheory/DiscreteValuationRing/RamificationIndex.lean` | The ramification index of the maximal ideal of $B$ over that of $A$. | named by the library | **as stated**: it is 0 if $\mathfrak{m}_A B$ lies in every power of $\mathfrak{m}_B$, which the statements exclude. |
 
 ## `RingTheory/DividedPowers`
 
@@ -2278,6 +2659,15 @@ order of the list.
 |---|---|---|---|---|
 | `Algebra.IsGeometricallyRegular.mk` | `RingTheory/GeometricallyRegular/Defs.lean` | Constructor of the class `Algebra.IsGeometricallyRegular k R` from its field `isRegularRing_tensorProduct`: `K ⊗[k] R` is regular for every field extension `K` of `k` that is finitely generated as a field. | `Algebra.IsGeometricallyRegular` | **as stated**: the constructor of the reviewed class. |
 
+## `RingTheory/Henselian`
+
+13 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `IsLocalRing.IsHenselization`, `IsLocalRing.IsHenselization.mk` | `RingTheory/Henselian/Henselization/Defs.lean` | $R^h$ is henselian, a filtered colimit of étale $R$-algebras, and has the residue field $L$. | named by the library | **as stated**: for $L$ the residue field: the henselization; for a separable closure: the strict henselization. |
+| `IsLocalRing.FiniteEtaleLocalResidueLift.algebra`, `IsLocalRing.FiniteEtaleLocalResidueLift.carrier`, `IsLocalRing.FiniteEtaleLocalResidueLift.commRing`, `IsLocalRing.FiniteEtaleLocalResidueLift.residueMap`, `IsLocalRing.FiniteIntermediateField.instPreorder`, `IsLocalRing.FiniteIntermediateField.toIntermediateField`, `IsLocalRing.FiniteEtaleLocalResidueLift`, `IsLocalRing.FiniteIntermediateField`, `IsLocalRing.FiniteEtaleLocalResidueLift.mk`, `IsLocalRing.FiniteIntermediateField.mk`, `IsLocalRing.FiniteEtaleLocalResidueLift.residueEquiv` | `RingTheory/Henselian/StrictHenselization/OfHenselization.lean` | The finite subextensions of $\kappa \subseteq \Omega$, ordered by inclusion; a finite étale henselian local $R^h$-algebra with such a residue field, and the maps of residue fields. | named by the library | **as stated**. |
+
 ## `RingTheory/Koszul`
 
 1 constant.
@@ -2285,6 +2675,23 @@ order of the list.
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
 | `Koszul.trivRel` | `RingTheory/Koszul/Relations.lean` | $f_ie_j - f_je_i$ in $A^r$. | `Koszul.relSpan` | **as stated**: the trivial relation. |
+
+## `RingTheory/KrullDimension`
+
+2 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `IsLocalRing.IsRegularSystemOfParametersList` | `RingTheory/KrullDimension/SystemOfParameters/Regular.lean` | The list generates the maximal ideal and its length is the dimension of the ring. | named by the library | **as stated**. |
+| `IsLocalRing.IsSystemOfParameters` | `RingTheory/KrullDimension/SystemOfParameters/Defs.lean` | $R$ local: the radical of the ideal of the list is the maximal ideal, and its length is the dimension of $R$. | `Stacks.Divisors.IsStrictNormalCrossingsDivisor` | **as stated**. |
+
+## `RingTheory/Nagata`
+
+4 constants.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `IsJapaneseRing.mk`, `IsNagataRing.mk`, `IsJapaneseRing`, `IsNagataRing` | `RingTheory/Nagata/Defs.lean` | $R$ is Japanese: a domain with finite integral closure in every finite extension of its fraction field; $R$ is Nagata: Noetherian with all $R/p$ Japanese. | `IsNagataScheme` | **as stated**: the extensions are taken in the universe of $R$, which has a copy of each. |
 
 ## `RingTheory/PseudoCoherentMap`
 
@@ -2296,6 +2703,14 @@ order of the list.
 | `RingHom.IsPerfectRingMap` | `RingTheory/PseudoCoherentMap/Defs.lean` | `Algebra.PseudoCoherent A B ∧ StacksDraft.TorAmplitude.ModuleHasFiniteTorDimension derivedTensor comparison isLeftDerived (ModuleCat.of A B)`, for a certified derived tensor product on `D(A)`. | `IsPerfect B S hS f` | **as stated**: Stacks 067H (2) as worded (pseudo-coherent and $B$ of finite Tor dimension over $A$), over the reviewed `Algebra.PseudoCoherent` and `ModuleHasFiniteTorDimension`; the certificate does not change it. |
 | `RingHom.PseudoCoherent` | `RingTheory/PseudoCoherentMap/Defs.lean` | `Algebra.PseudoCoherent` for the algebra structure of a ring homomorphism. | `Algebra.PseudoCoherent` | **as stated**: the reviewed condition. |
 
+## `RingTheory/RegularLocalRing`
+
+1 constant.
+
+| constant | file | what it constructs | reviewed constant | verdict |
+|---|---|---|---|---|
+| `IsRegularSystemOfParameters` | `RingTheory/RegularLocalRing/SystemOfParameters.lean` | The images of the $y_i$ form a basis of $\mathfrak{m}/\mathfrak{m}^2$. | named by the library | **as stated**: for $R$ regular this is the usual notion. |
+
 ## `RingTheory/Syntomic`
 
 3 constants.
@@ -2306,7 +2721,7 @@ order of the list.
 
 ## `Topology/Sheaves`
 
-64 constants.
+82 constants.
 
 | constant | file | what it constructs | reviewed constant | verdict |
 |---|---|---|---|---|
@@ -2371,3 +2786,7 @@ order of the list.
 | `AlgebraicGeometry.SheafOfModules.IsInvertible` | `Topology/Sheaves/Modules/Invertible.lean` | `abbrev`: the class `Stacks.SheafOfModules.IsInvertible O hO L`: some equivalence of the category of modules represents $L \otimes -$. | `Stacks.RelativeAmple.IsRelativelyAmple` | **as stated**: the reviewed definition of an invertible module under another name. |
 | `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk` | `Topology/Sheaves/Modules/LocallyFree.lean` | Constructor of the class `IsFiniteLocallyFree`: from a family of local generators `q` with `q.IsLocallyFreeData` and `q.IsFiniteType`. | `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree` | **as stated**: the class is a proposition with this one field. |
 | `Stacks.Modules.stalkLinearMap`, `Stacks.Modules.stalkPresheafFunctor` | `Topology/Sheaves/Skyscraper/Modules.lean` | For a presheaf of commutative rings $\mathcal O$ on a topological space and a point $z$: the functor $G \mapsto G_z$ from presheaves of modules to $\mathcal O_z$-modules, and its value on a map, the induced map of the colimits of sections, linear over $\mathcal O_z$. | `Stacks.ModuleSkyscraper.modulesStalkFunctor` | **as stated**: the stalk functor. |
+| `RingedSpaceModuleAdjunction.homSheaf`, `RingedSpaceModuleAdjunction.homSheafObj`, `RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction` | `Topology/Sheaves/Functors/Module/HomSheaf.lean` | $\mathcal{H}om_{\mathcal{O}_1}(\mathcal{O}_2, -)$ on sheaves of modules, right adjoint to restriction of scalars. | `AlgebraicGeometry.derivedHomSheaf` | **as stated**. |
+| `SemilinearStalk.commStalkIso` | `Topology/Sheaves/Functors/Module/SemilinearStalk.lean` | The stalk of $\mathcal{O}$ as a sheaf of rings is that as a sheaf of commutative rings. | `Stacks.Duality.modulesStalkFunctor` | **as stated**. |
+| `AlgebraicGeometry.SheafOfModules.stalkFunctor`, `AlgebraicGeometry.SheafOfModules.stalkMap`, `AlgebraicGeometry.SheafOfModules.stalkObj` | `Topology/Sheaves/Modules/Colimits.lean` | The stalk at $x$ as a functor to modules over the stalk of the rings. | `Stacks.Duality.modulesStalkFunctor` | **as stated**. |
+| `Stacks.Modules.skyscraperAbPresheaf`, `Stacks.Modules.skyscraperAbStalkCocone`, `Stacks.Modules.skyscraperAbStalkEval`, `Stacks.Modules.skyscraperModuleSections`, `Stacks.Modules.skyscraperPresheaf`, `Stacks.Modules.skyscraperPresheafFunctor`, `Stacks.Modules.skyscraperPresheafHom`, `Stacks.Modules.skyscraperPresheafHomEquiv`, `Stacks.Modules.skyscraperPresheafMap`, `Stacks.Modules.skyscraperStalkMapAux`, `Stacks.Modules.stalkMapOfSkyscraperPresheafHom` | `Topology/Sheaves/Skyscraper/Modules.lean` | The skyscraper at $z$ with value $V$, whose sections over $U$ are the functions from the proofs of $z \in U$ to $V$; its stalk at $z$ is $V$; $\operatorname{Hom}(\mathcal{F}, i_{z,*}V) \cong \operatorname{Hom}(\mathcal{F}_z, V)$. | `Stacks.ModuleSkyscraper.pullbackStalkIso` | **as stated**. |

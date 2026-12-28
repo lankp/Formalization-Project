@@ -32,38 +32,10 @@ For a Noetherian algebraic space `X`:
 
 ## Implementation notes
 
-### Proof
+`Φ` need not preserve coproducts.
 
-"⇒".  `E` is compact in `D_qc(X)` (Stacks 09M8), so there is `N` with `Hom(E, L) = 0` for every
-`L ∈ D_qc(X) ∩ D^{≤ -N}` (Stacks 09MB (1),
-`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`).  It is applied to `L = F[n]`,
-which lies in `D^{≤ b - n}` because `F ∈ D^b_coh(X)` is bounded above by some `b` (Stacks 09MB (2)).
-
-"⇐".  By GL26 Proposition 3.12, (7) ⇒ (1) (`prop:perfectness4_some_closed`,
-`Perfectness.perf_of_fibreBoundedSomeClosed`), applied to `E ∈ D^b_qc(X)`
-pseudo-coherent, it is enough to find, for every closed point `p`, a representative
-`i : Spec k ⟶ X` with `Li^*E ∈ D^b_qc(Spec k)`.  Take `i` with `Ri_*𝒪_{Spec k}` pseudo-coherent
-(`BaseChange.exists_representative_isPseudoCoherent_push_structureDerived`: the residual space at a
-closed point is a closed immersion); `Ri_*𝒪_{Spec k}` is bounded (GL26 Lemma 3.1, `lem:23`), so it
-lies in `D^b_coh(X)` and `Hom(Li^*E, 𝒪[n]) = Hom(E, Ri_*𝒪[n]) = 0` for `n ≫ 0`.  Now
-
-* `Li^*E` is bounded above because `E` is (`Li^*` is right `t`-exact, AxiomMath's
-  `isLE_smallEtaleDerivedModulePullback_obj`);
-* `Li^*E` is bounded below because `H^{-n}(Li^*E) = 0` for `n ≫ 0`: over a field,
-  `Hom(N, 𝒪[n])` is the dual of `H^{-n}(N)`
-  (`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`,
-  `FourierMukai/Invariance/FieldDual.lean`).
-
-`Φ` need not preserve coproducts for this implication.
-
-The proof uses duality over a field
-(`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`), the step at closed points of
-[GL26, Theorem 1.3] (`BaseChange.exists_representative_isPseudoCoherent_push_structureDerived`),
-[GL26, Proposition 3.12] in the form for closed points
-(`Perfectness.perf_of_fibreBoundedSomeClosed`),
-`Perfectness.dbqc_push_representative_structureDerived`, `Perfectness.perf_le_dbCoh`,
-`BaseChange.dbCoh_shift`, and AxiomMath's `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`
-and `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`.
+The proof uses AxiomMath's `exists_hom_eq_zero_of_isCompactObject` and
+`isLE_smallEtaleDerivedModulePullback_obj`.
 
 ## References
 

@@ -16,9 +16,6 @@ are, up to an isomorphism `L(E') ≅ E`, the images of two morphisms `X ⟵ E' �
 on a quotient of `C` is full if every morphism between its values is represented by a roof in `C'`
 whose lift has its first leg invertible in the quotient.
 
-These are the steps which verify the condition of the gluing lemma [Lan26m, Lemma 3.4] that the
-functor on the Verdier quotients is full.
-
 ## Main results
 
 * `CategoryTheory.Functor.exists_map_eq_and_map_eq`: the lift of a roof.

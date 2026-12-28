@@ -46,18 +46,6 @@ consequences.
 `theta_eq_squareBaseChange` (`θ` is AxiomMath's `squareBaseChange`) is proved from
 `Mates.dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback`.
 
-### Proof
-
-By Lemma-Definition 7.15 (`PullPushData.betaLeftMate_eq_beta`), `β` is also the left mate of `ξ⁻¹`.
-Written out, this is the composite of the unit of `Lq^* ⊣ Rq_*`, `ξ⁻¹` and the counit of
-`L(q')^* ⊣ Rq'_*`, which is AxiomMath's `RightAdjointBaseChange.map`
-(`betaLeftMate_eq_rightAdjointBaseChange_map`).  The adjunctions `Rf_* ⊣ f^×` of this library and of
-AxiomMath are both `Adjunction.ofIsLeftAdjoint` of the same functor (equal by definition), and the
-two `θ` agree by `theta_eq_squareBaseChange`.  The statements are equalities of natural
-transformations whose two sides are compared by the kernel through their definitions, and components
-are taken by `congrArg` (see `FourierMukai/BaseChange/ThetaSquare.lean`, "Why the statements are
-spelled this way").
-
 ### Non-vacuity
 
 `FourierMukai.Examples.isIso_upperTimesBeta_app_of_isProper_nonVacuity`: over an affine, locally

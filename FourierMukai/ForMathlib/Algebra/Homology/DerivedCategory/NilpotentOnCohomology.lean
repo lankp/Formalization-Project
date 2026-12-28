@@ -45,9 +45,8 @@ private theorem app_eq_zero_of_iso (θ : 𝟭 (DerivedCategory A) ⟶ 𝟭 _) {X
     ((congrArg (e.hom ≫ ·) h).trans (comp_zero.trans zero_comp.symm)))
 
 /-- Let `θ` be an endomorphism of the identity functor of `D(𝒜)` and let `K` be an object whose
-cohomology is concentrated in the `m` degrees `a, …, a + m - 1`. If `θ` vanishes on every cohomology
-object `H^i(K)[-i]`, then `θ ^ m` vanishes on `K`.  The proof is by induction on `m`, with the
-truncation triangle of the largest degree. -/
+cohomology is concentrated in the `m` degrees `a, …, a + m - 1`.  If `θ` vanishes on every
+cohomology object `H^i(K)[-i]`, then `θ ^ m` vanishes on `K`. -/
 theorem pow_app_eq_zero_of_app_homology_eq_zero (θ : 𝟭 (DerivedCategory A) ⟶ 𝟭 _) (a : ℤ) (m : ℕ)
     (K : DerivedCategory A) (hKa : K.IsGE a) (hK : K.IsLE (a + m - 1))
     (h : ∀ i, θ.app ((singleFunctor A i).obj ((homologyFunctor A i).obj K)) = 0) :

@@ -43,15 +43,6 @@ morphism with the cone of the canonical morphism of the pullbacks.
 
 ## Implementation notes
 
-### Proof
-
-On transposes under `- ⊗^L Lf^*D ⊣ R𝓗om(Lf^*D, -)` (Stacks 08J8): the transpose of `ρ_f` is the
-comparison `μ` of Stacks 07A4 followed by the pullback of the evaluation (AxiomMath's
-`smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`); the dinaturality of 08J8 in the
-internal-Hom variable, the naturality of `μ` (`Mates.pullTensorIso_naturality_left`) and of the
-symmetry reduce the claim to the compatibility of `μ` with the symmetries (AxiomMath's
-`smallEtaleDerivedPullbackTensorIso_braiding`).
-
 ### Consequence
 
 For `f` étale, `ρ_f` is invertible
@@ -137,8 +128,7 @@ theorem map_braid_hom_comp_pullTensor_hom (f : Y ⟶ X) (K L : D B S hS X) :
       (pullTensorIso f K L).hom ≫ (braid ((pull f).obj K) ((pull f).obj L)).hom :=
   smallEtaleDerivedPullbackTensorIso_braiding f K L
 
-/-- **The canonical morphism commutes with derived pullback** (module docstring): for
-`f : Y ⟶ X` and `E, A ∈ D(X)`,
+/-- **The canonical morphism commutes with derived pullback**: for `f : Y ⟶ X` and `E, A ∈ D(X)`,
 `Lf^*δ_E ≫ ρ_f(R𝓗om(E, A), A) = δ_{Lf^*E} ≫ R𝓗om(ρ_f(E, A), Lf^*A)`. -/
 theorem pull_map_reflexMap_comp (f : Y ⟶ X) (E A : D B S hS X) :
     (pull f).map (reflexMap E A) ≫ sheafHomPullbackMap f (sheafHomObj E A) A =

@@ -42,26 +42,8 @@ over each `Y_i`.  The condition that `Φ_K` is fully faithful (resp. an equivale
 
 ## Implementation notes
 
-### Proof
-
-Let `t : Spec k ⟶ S`, `h : Spec k' ⟶ S` represent `p`, and let `b : Spec ℓ ⟶ Spec k`,
-`a : Spec ℓ ⟶ Spec k'` with `t ∘ b = h ∘ a`.
-
-*Full faithfulness.*  It ascends along `b` (Proposition 10.12 on `D_qc`,
-`Equivalence.ascent_dqc`) and descends along the faithfully flat `a` (Proposition 10.11 (1),
-`Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat`); Lemma 10.9 passes between
-`D_qc` and `D^b_coh`.
-
-*Equivalences.*  By Proposition 9.3, `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K^r}` with `K^r ∈ D^b_coh`.  If
-`Φ_{L(t')^*K}` is an equivalence, so is `Φ_{L(t')^*K^r}`; it restricts to the compact objects, that
-is, to `Perf`, so `L(t')^*K^r` is relatively perfect over `Y₁ ×_S Spec k` (Corollary 1.4).  By
-Lemma 6.14 and Proposition 6.15 (1), `L(h')^*K^r` is relatively perfect over `Y₁ ×_S Spec k'`.
-The case of full faithfulness applies to `K` and to `K^r`: the adjoint functors `Φ_{L(h')^*K}` and
-`Φ_{L(h')^*K^r}` are both fully faithful, hence inverse equivalences.
-
 `Φ_{K^r}` goes from `Y₂` to `Y₁`.  It is written as the transform over `S` from `Y₂` to `Y₁` with
-kernel `σ^*K^r`, for the symmetry `σ : Y₂ ×_S Y₁ ≅ Y₁ ×_S Y₂` (`fibreTransformSymmIso`), so that
-the results on transforms apply to it with `f₁` and `f₂` exchanged.
+kernel `σ^*K^r`, for the symmetry `σ : Y₂ ×_S Y₁ ≅ Y₁ ×_S Y₂` (`fibreTransformSymmIso`).
 
 The hypotheses are satisfiable: `FourierMukaiExamples/Openness/FibreTransform.lean`.
 

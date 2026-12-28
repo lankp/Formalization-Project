@@ -16,9 +16,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
 
 Let `R → R'` be a finite flat homomorphism of Noetherian local rings with `𝔪R' = 𝔪'`, and
 `f : Y ⟶ Spec R` proper.  The projection `q : Y ×_R Spec R' ⟶ Y` is finite, and its unit has a left
-inverse, because the homomorphism `R ⟶ R'` has an `R`-linear one.  Hence a morphism on `Y` factors
-through an object killed by `Rf_*` if its inverse image under `q` factors through one killed by the
-direct image to `Spec R'`.
+inverse.  A morphism on `Y` factors through an object killed by `Rf_*` if its inverse image under
+`q` factors through one killed by the direct image to `Spec R'`.
 
 ## Main results
 

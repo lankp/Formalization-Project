@@ -23,8 +23,7 @@ import StacksFrontier.Homology.DerivedCategory.Bridge.Pullback
 Let $S \to S'$ be a regular local homomorphism of Noetherian local rings and
 $p \colon \operatorname{Spec}(S') \to \operatorname{Spec}(S)$ the corresponding morphism.  If
 $\omega$ is a dualizing complex on $\operatorname{Spec}(S)$, then $\mathbf{L}p^*\omega$ is a
-dualizing complex on $\operatorname{Spec}(S')$: this is the statement about rings, read on the
-associated sheaves.
+dualizing complex on $\operatorname{Spec}(S')$.
 
 ## Main results
 
@@ -72,7 +71,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 /-- Let $S \to S'$ be a regular local homomorphism of Noetherian local rings.  The derived pullback
 to $\operatorname{Spec}(S')$ of a dualizing complex on $\operatorname{Spec}(S)$ is a dualizing
-complex.  This is the first step in the proof of [Lan26m, Lemma 9.33 (2)]. -/
+complex.  See [Lan26m, the proof of Lemma 9.33 (2)]. -/
 theorem isDualizingComplex_pullbackQCoh_specMap_of_isRegularRingHom {S S' : CommRingCat.{u}}
     [IsNoetherianRing S] [IsNoetherianRing S'] [IsLocalRing S] [IsLocalRing S'] (φ : S ⟶ S')
     [IsLocalHom φ.hom] (hφ : IsRegularRingHom φ.hom) {ω : quasiCoherentDerivedCategory (Spec S)}

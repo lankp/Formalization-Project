@@ -58,14 +58,11 @@ The following are equivalent:
 ### Related files
 
 (4) ⇒ (1) as stated (pointwise bounds that may depend on the point), hence also (3) ⇒ (1), Lemma 3.4
-(`lem:45`) and (9) ⇒ (1) (Lemma 3.6, `lem:61`), are proved in
-`FourierMukai/Perfectness/FibreBounds.lean` (`perf_of_fibreBounded`): the uniformity step is the
-quasi-compactness argument of Stacks 068W carried to `X` through an affine étale chart.  The
-closed-point variants, through Lemma 3.9 and Remark 3.11 (`rmk:topological_fact_for_stacks`), are in
-`FourierMukai/Perfectness/ClosedPoints.lean`.
+(`lem:45`) and (9) ⇒ (1) (Lemma 3.6, `lem:61`), are in `FourierMukai/Perfectness/FibreBounds.lean`
+(`perf_of_fibreBounded`).  The closed-point variants, through Lemma 3.9 and Remark 3.11
+(`rmk:topological_fact_for_stacks`), are in `FourierMukai/Perfectness/ClosedPoints.lean`.
 
-The proofs use the results of `FourierMukai/Perfectness/Affine.lean` and AxiomMath's
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
 `AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE` and
@@ -315,11 +312,9 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow
     perf_of_fibreUniformlyBoundedBelow hXqc hE hpc⟩
 
 /-- **Lemma 3.4** (`lem:45`) **with a uniform bound**: on a quasi-compact `X`, a pseudo-coherent
-`E ∈ D^b_qc(X)` whose derived fibres `Li^*E` are bounded below uniformly in the representative
-`i` satisfies `R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.  Lemma 3.4 itself, whose
-hypothesis is `Li^*E ∈ D^b_qc(Spec k)` for each `i`, is
-`Perfectness.homBounded_of_fibreBounded`.  The proof goes through perfectness, with
-Stacks 068V (uniform bound). -/
+`E ∈ D^b_qc(X)` whose derived fibres `Li^*E` are bounded below uniformly in the representative `i`
+satisfies `R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.  Lemma 3.4 itself, whose hypothesis is
+`Li^*E ∈ D^b_qc(Spec k)` for each `i`, is `Perfectness.homBounded_of_fibreBounded`. -/
 theorem homBounded_of_fibreUniformlyBoundedBelow
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E)
     (hpc : AlgebraicSpace.IsPseudoCoherent X E)

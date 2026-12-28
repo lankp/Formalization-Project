@@ -13,30 +13,19 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCohomologyAlong
 # The fibre of an elliptic fibration: global functions
 
 Guisado Villalgordo–Lank (GL26), §11, proof of **Theorem 1.7**
-(`thm:elliptic_fibration_autoequivalence`): the spherical-twist theorem is applied to `𝒪_C` on
-the fibre `C` over a field, viewed as the algebraic space `h_W` represented by an object `W` of the
-big fppf site.  This file transports the ring of global functions from the scheme to the space.
+(`thm:elliptic_fibration_autoequivalence`): the spherical-twist theorem is applied to `𝒪_C` on the
+fibre `C` over a field, viewed as the algebraic space `h_U` represented by an object `U` of the big
+fppf site with underlying scheme `T`.
 
-* `representedGlobalSectionsRingEquiv`: for `U` an object of the big fppf site over `S` with
-  underlying scheme `T`, the ring `Γ(h_U, 𝒪)` of global sections of the structure sheaf of the
-  small étale site of `h_U` is `Γ(T, 𝒪_T)`: evaluate at the identity chart (a terminal object),
-  restrict to the open `⊤`, and identify `Γ(⊤, 𝒪)` with `Γ(T, 𝒪_T)`.
-  `structureMap_representedGlobalSectionsRingEquiv` is the compatibility AxiomMath's
-  `representedCohomologyAssociatedModuleIsoAlong` asks for (`hψρ`), so that comparison applies
-  with `A = Γ(T, 𝒪_T)` (`representedGlobalSectionsRingEquiv_compat`).
-* `globalFunctionsIsField_of_isField`: `Elliptic.GlobalFunctionsIsField h_U` when `Γ(T, 𝒪_T)` is a
-  field;
-* `globalFunctionsIsField_of_isGenusOneCurve`: in particular when `T` is a proper genus-one curve
-  over a field (`Elliptic.IsGenusOneCurve.isIso_globalSections`, Stacks 0BUG).
-
-Uses AxiomMath's comparison of the small étale sites of `h_U` and `T`
+The proofs use AxiomMath's comparison of the small étale sites of `h_U` and `T`
 (`StacksFrontier/AlgebraicGeometry/Spaces/RepresentedCohomologyAlongRingMap.lean`).
 
 ## Main definitions
 
 * `representedIdChartTopRingEquiv`: Restriction from the image of the identity chart to the open `⊤`
   in the small étale site of the scheme `T` underlying `U`, as a ring isomorphism.
-* `representedGlobalSectionsRingEquiv`: `Γ(h_U, 𝒪) ≅ Γ(T, 𝒪_T)` as rings.
+* `representedGlobalSectionsRingEquiv`: `Γ(h_U, 𝒪) ≅ Γ(T, 𝒪_T)` as rings, for the global sections of
+  the structure sheaf of the small étale site of `h_U`.
 
 ## Main results
 
@@ -50,8 +39,8 @@ Uses AxiomMath's comparison of the small étale sites of `h_U` and `T`
 * `representedGlobalSectionsRingEquiv_compat`: The compatibility `hψρ` of AxiomMath's
   `representedCohomologyAssociatedModuleIsoAlong`.
 * `globalFunctionsIsField_of_isField`: `Γ(h_U, 𝒪)` is a field when `Γ(T, 𝒪_T)` is.
-* `globalFunctionsIsField_of_isGenusOneCurve`: The global functions of a proper genus-one curve, as
-  an algebraic space, form a field.
+* `globalFunctionsIsField_of_isGenusOneCurve`: the global functions of a proper genus-one curve over
+  a field, as an algebraic space, form a field (Stacks 0BUG).
 
 ## References
 

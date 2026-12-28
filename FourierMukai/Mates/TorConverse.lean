@@ -16,37 +16,12 @@ public import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`), (1) ⟹ (3): if
 the `^*`-`_*` base change map `θ_□` of a fibered square of quasi-compact quasi-separated algebraic
 spaces is invertible, the square is Tor independent. The statement as printed is
-`torIndep_of_isIso_theta`. The proof reduces to a fibered square of
-affine schemes by étale charts and concludes with Lipman's Lemma 3.10.3.1. The two steps are:
+`torIndep_of_isIso_theta`.
 
-* the reduction steps through pasting: `PullPushData.isIso_theta_left_app_of_two_decompositions`
-  (the cube with two decompositions, base change on the side of `Z`),
-  `PullPushData.isIso_theta_vert_comp_app` (on the side of `Z'`) and
-  `PullPushData.theta_horiz_comp` (on the side of `X`, GL26 Remark `rem:hor_pasting_bc2`), in
-  `FourierMukai/Mates/ThetaPasting.lean`; Lemma 7.19 and Stacks 08IR for the étale and flat faces
-  (`FourierMukai/Mates/BaseChange.lean`);
-* the passage from rings back to spaces: `torIndep_of_affine_chart_diagram`
-  (`FourierMukai/Mates/TorCharts.lean`, Stacks 0FXV and 08IQ (4) ⟹ (1)).
-
-Three steps are proved in modules that import this one, and `torIndep_of_isIso_theta_of_chartData`
-(`FourierMukai/Mates/EssentiallyDenseCharts.lean`) proves (1) ⟹ (3) from them:
-
-* `Mates.essentialDensity`: **[Lan26c, Proposition 1.4]**, used with Lemma 2.3 (3): for
-  `s : Y ⟶ X` separated and étale, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some
-  `E ∈ D_qc(X)` (namely `E = Rs_*F`: the diagonal of `s` is open and closed, AxiomMath's
-  `exists_diagonalComplement_decomposition`, and `Ls^*Rs_*F ≅ Rpr₁_* Lpr₂^*F` by flat base change).
-  It is in `FourierMukai/Mates/EssentiallyDense.lean`.
-* `Mates.torIndependent_of_thetaIsoAtStructure`: **the affine case** (Lipman, Lemma 3.10.3.1): for
-  affine `U₀ → W₀ ← V₀` in the site and the fibered square of the represented spaces, `θ` invertible
-  at `𝒪_{U₀}` implies `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for `i > 0`.  Its proof needs AxiomMath's
-  affine dictionary (`AffineQuasicoherentDerivedBaseChange`,
-  `AffineQuasicoherentDerivedEquivalence`).
-* `Mates.nonempty_chartData`: every fibered square of quasi-compact quasi-separated
-  spaces carries charts (`ChartData`: Stacks 03H0, fibre products, base change of étale, surjective
-  and separated morphisms, Stacks 03KR).  Non-vacuity: `FourierMukai.Examples.chartData_id_affine`
-  (the identity square on an affine represented space).
-
-The three statements are about the data of Lemma 2.13 (`Mates.dqcPullPushData`).
+The charts exist by `Mates.nonempty_chartData`, and `torIndep_of_isIso_theta_of_chartData`
+(`FourierMukai/Mates/EssentiallyDenseCharts.lean`) deduces (1) ⟹ (3) from them. Lipman, Lemma
+3.10.3.1, is the affine case (`Mates.torIndependent_of_thetaIsoAtStructure`), and
+[Lan26c, Proposition 1.4] is `Mates.essentialDensity` (`FourierMukai/Mates/EssentiallyDense.lean`).
 
 ## Main definitions
 

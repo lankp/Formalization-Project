@@ -49,23 +49,8 @@ small étale ringed topoi, read in the model `modulePushforward` of `g_*`).  Thi
 
 ## Implementation notes
 
-### Proof
-
-* `g_*` is exact (Stacks 08KS for spaces, AxiomMath's
-  `preservesFiniteColimits_modulePushforward_of_isClosedImmersion`), so `Rg_*` is computed
-  degreewise (AxiomMath's `smallEtaleDerivedModulePushforwardIso` and
-  `Stacks.Homology.rightDerivedIsoMapDerivedCategory`): `Rg_*(M[0]) ≅ (g_*M)[0]`, naturally in `M`
-  (`singlePushIso`).
-* `g^♯` is an epimorphism (Stacks 03MB: `epi_structureSharpSet`; on underlying sheaves of sets the
-  structure map of modules is `g^♯`, `RingedToposHom.moduleSheafFunctor_map_unitStructureMap`).
-* Through `𝒪_Y[0] ≅ 𝒪_Y[0]` and `Rg_*𝒪_X[0] ≅ (g_*𝒪_X)[0]`, the unit `𝒪_Y ⟶ Rg_*𝒪_X` is `w[0]` for a
-  map `w : 𝒪_Y ⟶ g_*𝒪_X` of modules.  It is not shown that `w = g^♯`, only that `w = g^♯ ≫ g_*(s)`
-  for an automorphism `s` of `𝒪_X` (`exists_iso_map_comp_eq`): both `w` and `g^♯` generate
-  `Hom(𝒪_Y, g_*𝒪_X)` freely over `End(𝒪_X)` acting through `g_*`, `w` by the derived adjunction
-  `Lg^* ⊣ Rg_*` and `Lg^*𝒪_Y ≅ 𝒪_X`, `g^♯` by the adjunction `g^* ⊣ g_*` and `g^*𝒪_Y ≅ 𝒪_X`
-  (AxiomMath's `isIso_pullbackUnitStructureMap`).  So `w` is an epimorphism with kernel `𝓘`.
-* A distinguished triangle whose first morphism is `w[0]` for an epimorphism `w` has third object
-  `(ker w)[1]` (`nonempty_shift_obj₃_iso_single_kernel`).
+The proof uses AxiomMath's `smallEtaleDerivedModulePushforwardIso`,
+`rightDerivedIsoMapDerivedCategory` and `moduleSheafFunctor_map_unitStructureMap`.
 
 ## References
 

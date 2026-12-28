@@ -11,37 +11,23 @@ public import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
 # `D(𝒪_X)` is locally `u`-small; LP26 Theorem 1.1 on algebraic spaces
 
 AxiomMath's derived category `D(𝒪_X)` of an algebraic space (`AlgebraicSpace.D`) has morphisms in
-`Type (u + 1)` and direct sums indexed by `Type u`.  LP26 Theorem 1.1 (`thm:glueing_weak_approx`)
-in the form that fits it,
+`Type (u + 1)` and direct sums indexed by `Type u`. LP26 Theorem 1.1 (`thm:glueing_weak_approx`) in
+the form that fits it,
 `WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ` at `w = u`,
-asks the three categories of the recollement to be locally `u`-small ("Hom sets are sets").  This is
-Stacks 079Q (AxiomMath's
-`Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`):
+asks the three categories of the recollement to be locally `u`-small.
 
-* `locallySmall_D`: `LocallySmall.{u} (AlgebraicSpace.D B S hS X)`, an instance;
-* `locallySmall_qcohDerived`: `LocallySmall.{u}` for `D_qc(X)`, an instance;
-* `WeakApproximability.locallySmall_dqcZ` is made an instance: `LocallySmall.{u}` for `D_{qc,T}(X)`.
-
-With these and the direct sums of `D_{qc,T}(X)` for `T` closed (Stacks 08F3 and the remark
-preceding 0AED, proved in `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`),
-`isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ` applies to every
-recollement of supported categories over algebraic spaces, for closed subsets:
-
-* `exists_hom_shift_eq_zero_of_recollement_dqcZ`: **LP26 Theorem 1.1** for a recollement
-  `D_{qc,T₁}(X₁) → D_{qc,T}(X) → D_{qc,T₂}(X₂)` with `T₁, T, T₂` closed;
-
-The statement of `exists_hom_shift_eq_zero_of_recollement_dqcZ` is that of
-`WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ`
-at `w = u` with compactness written `IsCompactObject.{u}` (AxiomMath's, equivalent to
-`IsCompactAb.{u}`: `CategoricalPreliminaries.isCompactObject_iff_isCompactAb`).
+The proofs use AxiomMath's
+`Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory` (Stacks 079Q).
 
 ## Main results
 
-* `locallySmall_D`: `D(𝒪_X)` is locally `u`-small (Stacks 079Q,
-  `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`).
-* `locallySmall_dqcZ`: `D_{qc,T}(X)` is locally `u`-small, as a full subcategory of `D(𝒪_X)`.
-* `locallySmall_qcohDerived`: `D_qc(X)` is locally `u`-small (Stacks 079Q).
-* `exists_hom_shift_eq_zero_of_recollement_dqcZ`: LP26 Theorem 1.1 (`thm:glueing_weak_approx`).
+* `locallySmall_D`: `D(𝒪_X)` is locally `u`-small (Stacks 079Q), an instance.
+* `locallySmall_dqcZ`: `D_{qc,T}(X)` is locally `u`-small, an instance.
+* `locallySmall_qcohDerived`: `D_qc(X)` is locally `u`-small, an instance.
+* `exists_hom_shift_eq_zero_of_recollement_dqcZ`: LP26 Theorem 1.1 (`thm:glueing_weak_approx`) for a
+  recollement `D_{qc,T₁}(X₁) → D_{qc,T}(X) → D_{qc,T₂}(X₂)` with `T₁, T, T₂` closed. Compactness is
+  AxiomMath's `IsCompactObject.{u}`, equivalent to `IsCompactAb.{u}`
+  (`CategoricalPreliminaries.isCompactObject_iff_isCompactAb`).
 
 ## References
 

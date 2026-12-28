@@ -16,8 +16,8 @@ public import FourierMukai.RelativelyPerfect.Bounded
 # Descent of perfectness along flat surjective morphisms
 
 **Proposition 3.12** of [GL26] (`prop:perfectness`), (5) ⇒ (1) and the last claim: for `f` flat and
-surjective between Noetherian algebraic spaces, `Lf^*E` perfect implies `E` perfect.  As in [GL26],
-it is proved by Lemmas 3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1), which follows from Lemma 3.8.
+surjective between Noetherian algebraic spaces, `Lf^*E` perfect implies `E` perfect.  From Lemmas
+3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1).
 
 ## Main results
 
@@ -74,14 +74,7 @@ theorem perf_of_fibreBoundedSome {X : AlgebraicSpaces B S hS}
 `f : Y ⟶ X` of Noetherian algebraic spaces and `E ∈ D_qc(X)`, if `Lf^*E` is perfect, then `E` is
 perfect.
 
-Proof: `f` is quasi-compact (Stacks 073B), so `E` is pseudo-coherent by Lemma 3.7
-(`isPseudoCoherent_iff_isPseudoCoherent_pull`).  The perfect complex `Lf^*E` on the
-quasi-compact `Y` has bounded
-cohomology (Proposition 3.12, (1) ⇒ (2), applied to `𝒪_Y`), so `E ∈ D^b_qc(X)` by Lemma 2.15
-(`f` flat and surjective).  For `p ∈ |X|`, a point `q ∈ |Y|` with `f(q) = p` and a
-representative `y` of `q` give the representative `f ∘ y` of `p`, and
-`L(f ∘ y)^*E ≅ Ly^*Lf^*E ∈ D^b_qc(Spec k)` (Proposition 3.12, (1) ⇒ (4), on `Y`).  So (5) ⇒ (1)
-(`perf_of_fibreBoundedSome`) shows that `E` is perfect.
+The proof uses Lemma 3.7, Proposition 3.12, Lemma 2.15 and Stacks 073B.
 
 Source statement: Lastly, let $f\colon Y \to X$ be a flat surjective morphism of Noetherian
 algebraic spaces and $E\in D_{\operatorname{qc}}(X)$. If $\mathbf{L}f^\ast E\in

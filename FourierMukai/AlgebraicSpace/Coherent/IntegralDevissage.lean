@@ -132,6 +132,49 @@ private theorem exists_ideal_not_prop (hX : IsNoetherianSpace X) {T : Set (Pts X
   · exact isDecentSpace_of_isNoetherianSpace (isNoetherianSpace_of_isClosedImmersion hX _ hZ.2)
   · exact ObjectProperty.prop_of_epi _ q (ObjectProperty.prop_of_mono _ (G j.succ).arrow hs)
 
+/-- Let `i : W ⟶ X` be an integral closed subspace and `I` a nonzero quasi-coherent sheaf of ideals
+on `W`.  Then `i_* I` is supported in `T` if and only if `|W| ⊆ T`. -/
+private theorem supportedModules_modulePushforward_ideal_iff (hX : IsNoetherianSpace X)
+    {W : AlgebraicSpaces B S hS} {i : W ⟶ X} (hi : IsClosedImmersion B S hS i.hom)
+    (hW : IsIntegralSpace B S hS W.1) (I : QuasicoherentIdeals B S hS W) (hI : I.1 ≠ ⊥)
+    {T : Set (Pts X)} :
+    supportedModules B S hS X T ((modulePushforward B S hS i).obj I.1.toSheafOfModules) ↔
+      Set.range (ptsMap i) ⊆ T := by
+  refine ⟨fun h ↦ ?_, (supportOfSheaf_modulePushforward_subset_of_isClosed B S hS i _ _
+    (isClosedEmbedding_ptsMap_of_isClosedImmersion i hi).isClosed_range fun y _ ↦ ⟨y, rfl⟩).trans⟩
+  have hsupp :=
+    moduleSupportSet_ideal_eq_univ hW hI (isNoetherianSpace_of_isClosedImmersion hX i hi)
+  exact (Set.image_univ.symm.subset.trans (Set.image_mono hsupp.symm.subset)).trans
+    ((image_supportOfSheaf_subset_supportOfSheaf_modulePushforward B S hS i hi _).trans h)
+
+/-- Let `i : W ⟶ X` be an integral closed subspace, `I` a nonzero quasi-coherent sheaf of ideals on
+`W` and `P` a triangulated subcategory which contains `D^b_{coh,T}(X)` for every closed subset
+`T ≠ |W|` of `|W|`.  If `P` contains `i_*𝒪_W`, then it contains `i_* I`: the support of `𝒪_W / I`
+is a proper closed subset. -/
+private theorem prop_ideal_of_prop_structureSheafPushforward (hX : IsNoetherianSpace X)
+    {W : AlgebraicSpaces B S hS} {i : W ⟶ X} (hi : IsClosedImmersion B S hS i.hom)
+    (hW : IsIntegralSpace B S hS W.1) (I : QuasicoherentIdeals B S hS W) (hI : I.1 ≠ ⊥)
+    (h : ∀ T : Set (Pts W), IsClosed T → T ≠ Set.univ → DbCohSupported X (ptsMap i '' T) ≤ P)
+    (hO : P ((DerivedCategory.singleFunctor _ 0).obj (structureSheafPushforward B S hS i))) :
+    P ((DerivedCategory.singleFunctor _ 0).obj
+      ((modulePushforward B S hS i).obj I.1.toSheafOfModules)) := by
+  have hWn := isNoetherianSpace_of_isClosedImmersion hX i hi
+  have : Fact _ := ⟨hWn.2.2⟩
+  obtain ⟨η, hη, -⟩ := existsUnique_isGenericPoint hWn hW
+  let Q := cokernel (C := Space.Modules.{u, u} B S hS W.1 W.2) I.1.ι
+  have hQ : IsCoherent B S hS W.1 W.2 Q := isCoherent_cokernel B S hS W.1 W.2
+    (isCoherent_idealSheaf B S hS W.1 W.2 I.1 I.2) (isCoherent_structureSheaf B S hS W.1 W.2) _
+  have hE : (ShortComplex.mk I.1.ι (cokernel.π I.1.ι) (cokernel.condition _)).ShortExact :=
+    .mk' (ShortComplex.exact_cokernel _) inferInstance inferInstance
+  refine prop_single_X₁ P (shortExact_modulePushforward_of_isClosedImmersion i hi hE) hO ?_
+  have hQs := isClosed_moduleSupportSet B S hS W Q hQ
+  exact (dbCohSupported_le_iff P hX).1 (h _ hQs fun hu ↦
+    notMem_moduleSupportSet_cokernel_ideal hW hI hWn hη (hu ▸ Set.mem_univ η)) _
+      (isCoherent_modulePushforward_of_isClosedImmersion B S hS hX.2.2 i hi _ hQ)
+      (supportOfSheaf_modulePushforward_subset_of_isClosed B S hS i _ _
+        ((isClosedEmbedding_ptsMap_of_isClosedImmersion i hi).isClosedMap _ hQs)
+        (Set.subset_preimage_image _ _))
+
 /-- **The dévissage in the proof of Theorem 3.11.**  Let `X` be a Noetherian algebraic space, `Z` a
 closed subset of `|X|` and `P` a triangulated subcategory of `D(X)` which does not contain
 `D^b_{coh,Z}(X)`.  Then there is an integral closed subspace `i : W ⟶ X` with `|W| ⊆ Z` such that
@@ -160,20 +203,16 @@ theorem exists_isIntegralSpace_not_structureSheafPushforward (hX : IsNoetherianS
       isZero_modulePushforward_of_isZero B S hS _ X i <| by
         rw [h₀]
         exact SheafOfModules.Submodule.isZero_toSheafOfModules_bot _
-  have hIc := isCoherent_idealSheaf B S hS W.1 W.2 I.1 I.2
-  have hsupp := moduleSupportSet_ideal_eq_univ hW hI hWn
   -- the support of `i_* I` is `|W|`, and it is `T` by minimality
   have hTW : Set.range (ptsMap i) = T := by
-    have h₁ : Set.range (ptsMap i) ⊆ T := by
-      exact (Set.image_univ.symm.subset.trans (Set.image_mono hsupp.symm.subset)).trans
-        ((image_supportOfSheaf_subset_supportOfSheaf_modulePushforward B S hS i hi _).trans hIs)
+    have h₁ := (supportedModules_modulePushforward_ideal_iff hX hi hW I hI).1 hIs
     by_contra hne
     refine hmin ⟨_, hie.isClosed_range⟩ ⟨h₁.trans hTZ, fun hle ↦ hIP ?_⟩
       (lt_of_le_of_ne h₁ fun h₂ ↦ hne congr($h₂))
     exact (dbCohSupported_le_iff P hX).1 hle _
-      (isCoherent_modulePushforward_of_isClosedImmersion B S hS hX.2.2 i hi _ hIc)
-      (supportOfSheaf_modulePushforward_subset_of_isClosed B S hS i _ _ hie.isClosed_range
-        fun y _ ↦ ⟨y, rfl⟩)
+      (isCoherent_modulePushforward_of_isClosedImmersion B S hS hX.2.2 i hi _
+        (isCoherent_idealSheaf B S hS W.1 W.2 I.1 I.2))
+      ((supportedModules_modulePushforward_ideal_iff hX hi hW I hI).2 subset_rfl)
   have hsmall (T' : Set (Pts W)) (hT' : IsClosed T') (hne : T' ≠ Set.univ) :
       DbCohSupported X (ptsMap i '' T') ≤ P := by
     by_contra hle
@@ -184,20 +223,7 @@ theorem exists_isIntegralSpace_not_structureSheafPushforward (hX : IsNoetherianS
     have h₃ : ptsMap i '' T' = T := congr($h₂)
     obtain ⟨w', hw', he⟩ := h₃.symm.subset (hTW.subset ⟨w, rfl⟩)
     exact hie.injective he ▸ hw'
-  refine ⟨W, i, hi, hW, hTW.subset.trans hTZ, fun hO ↦ hIP ?_, hsmall⟩
-  -- the quotient `𝒪_W / I` is supported in a proper closed subset
-  obtain ⟨η, hη, -⟩ := existsUnique_isGenericPoint hWn hW
-  let Q := cokernel (C := Space.Modules.{u, u} B S hS W.1 W.2) I.1.ι
-  have hQ : IsCoherent B S hS W.1 W.2 Q :=
-    isCoherent_cokernel B S hS W.1 W.2 hIc (isCoherent_structureSheaf B S hS W.1 W.2) _
-  have hE : (ShortComplex.mk I.1.ι (cokernel.π I.1.ι) (cokernel.condition _)).ShortExact :=
-    .mk' (ShortComplex.exact_cokernel _) inferInstance inferInstance
-  refine prop_single_X₁ P (shortExact_modulePushforward_of_isClosedImmersion i hi hE) hO ?_
-  have hQs := isClosed_moduleSupportSet B S hS W Q hQ
-  exact (dbCohSupported_le_iff P hX).1 (hsmall _ hQs fun hu ↦
-    notMem_moduleSupportSet_cokernel_ideal hW hI hWn hη (hu ▸ Set.mem_univ η)) _
-      (isCoherent_modulePushforward_of_isClosedImmersion B S hS hX.2.2 i hi _ hQ)
-      (supportOfSheaf_modulePushforward_subset_of_isClosed B S hS i _ _ (hie.isClosedMap _ hQs)
-        (Set.subset_preimage_image _ _))
+  exact ⟨W, i, hi, hW, hTW.subset.trans hTZ,
+    fun hO ↦ hIP (prop_ideal_of_prop_structureSheafPushforward P hX hi hW I hI hsmall hO), hsmall⟩
 
 end FourierMukai.AlgebraicSpace

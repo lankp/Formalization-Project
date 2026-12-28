@@ -71,7 +71,7 @@ theorem coheight_apply_le_of_generalizingMap (hg : GeneralizingMap g) (x : V) :
       exact (add_le_add_left h1 1).trans (coheight_add_one_le hxz)
   exact ENat.forall_natCast_le_iff_le.1 fun n hn ↦ key n x hn
 
-/-- A finite morphism is strictly monotone for specialization, since its fibres are discrete. -/
+/-- A finite morphism is strictly monotone for specialization. -/
 theorem strictMono_of_isFinite [IsFinite g] : StrictMono g := by
   intro x y hxy
   have h := Scheme.le_iff_specializes.1 hxy.le

@@ -21,11 +21,6 @@ the annihilators `𝔞 n J` of its tensor powers `f^{⊗ n} ⊗ R ⧸ J`.  Under
 annihilators, some `𝔞 n I` is the unit ideal as soon as `𝔞 1 p` is not contained in `p` for every
 prime `p ⊇ I`.
 
-The argument localizes at a minimal prime of the stable value of `𝔞 n I` and then uses induction on
-the dimension: from the reduced quotients of dimension at most `d` to all quotients of dimension at
-most `d`, and from these to the reduced quotients of dimension at most `d + 1`, by dividing by a
-regular element.
-
 ## Main results
 
 * `Ideal.exists_mem_mk_mem_nonZeroDivisors`: an ideal that contains a power of the maximal ideal

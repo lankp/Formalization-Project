@@ -12,8 +12,7 @@ public import FourierMukai.IntegralTransform.Kernels.Induced.Defs
 
 Lemmas on the definitions of `FourierMukai/IntegralTransform/Kernels/Induced/Defs.lean`: the
 components and the functoriality of `Φ_w`, the condition that `Φ_K` preserves `D^b_coh`, and the
-values of the maps for the kernels `RΔ_*𝒪` and `RΔ_*𝒪⟦n⟧`.  Other files use them, and not the bodies
-of the definitions.
+values of the maps for the kernels `RΔ_*𝒪` and `RΔ_*𝒪⟦n⟧`.
 -/
 
 @[expose] public noncomputable section

@@ -21,14 +21,8 @@ public import StacksFrontier.Homology.Perfect.MinimalComplexFreeCohomology
 /-!
 # Relative perfectness and relative quasi-perfectness differ
 
-Example 5.8 of [GL26] (`ex:relative_perfect_and_quasi_do_not_coincide`): for a morphism
-`f : Y ⟶ X` of algebraic spaces, `f`-perfect objects need not be `f`-quasi-perfect.
-
-* Every morphism `f : Y ⟶ Spec k` to the spectrum of a field is flat, so `𝒪_Y` is `f`-perfect.
-* For a morphism `g : Spec R' ⟶ Spec R` of affine objects of the site with `R` Noetherian and
-  `R'` not finite over `R`, the complex `Rg_*𝒪 = R'^~` is not perfect, so `𝒪` is not
-  `g`-quasi-perfect; such a `g` is not proper.
-* The affine line `𝔸¹_k ⟶ Spec k` is such a morphism.
+Example 5.8 of [GL26] (`ex:relative_perfect_and_quasi_do_not_coincide`): for a morphism `f : Y ⟶ X`
+of algebraic spaces, `f`-perfect objects need not be `f`-quasi-perfect.
 
 ## Main definitions
 

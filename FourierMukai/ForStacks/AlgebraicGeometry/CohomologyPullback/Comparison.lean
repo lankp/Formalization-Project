@@ -15,8 +15,7 @@ import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.NatTransOfResolut
 
 For a morphism `f` of schemes and an object `M` of the derived category there is a canonical map
 $f^*H^m(M) \to H^m(\mathbf{L}f^*M)$.  On a complex `P` it is determined by the two canonical maps
-$f^*H^m(P) \to H^m(f^*P)$ and $\mathbf{L}f^*P \to f^*P$, since the second one is an isomorphism for
-K-flat complexes.
+$f^*H^m(P) \to H^m(f^*P)$ and $\mathbf{L}f^*P \to f^*P$.
 
 ## Main definitions
 
@@ -67,8 +66,7 @@ theorem isIso_derivedPullbackCounit_app {P : CochainComplex Y.Modules ℤ}
     IsIso ((derivedPullbackCounit f).app P) :=
   isIso_pullbackComparisonOnComplex_of_kFlat f P hP
 
-/-- The canonical map $f^*H^m(P) \to H^m(f^*P)$, natural in the complex `P`; it exists since `f^*`
-is right exact. -/
+/-- The canonical map $f^*H^m(P) \to H^m(f^*P)$, natural in the complex `P`. -/
 def homologyMapPullback (m : ℤ) :
     HomologicalComplex.homologyFunctor Y.Modules (ComplexShape.up ℤ) m ⋙
       Scheme.Modules.pullback f ⟶

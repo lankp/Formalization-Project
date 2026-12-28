@@ -49,28 +49,7 @@ perfect over each `Y_i`.
 
 ## Implementation notes
 
-### Proof
-
-`U = U₁ ∩ U₂`, the relatively perfect loci of Proposition 12.8
-(`Openness.isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd`), is
-open; `FM(E) ⊆ U` by Remark 2.7
-(`Invariance.isRelPerfOver_of_isEquivalenceOn`); `E_j` is relatively perfect over each `Y_i
-×_S U` by Theorem 6.16, (3) ⇒ (1), on the Noetherian algebraic space `U`, the fibre of `E_j` at `a :
-Spec k ⟶ U` being the fibre of `E` at `j ∘ a` (`isRelPerfOverFst_baseChangeKernel_comp_iff`).  A
-representative of a point of `U` factors through `j` (`exists_representative_openPointsSubspace`),
-and the fibre transforms of `E_j` at `a` and of `E` at `j ∘ a` agree
-(`mem_locus_baseChangeKernel_iff`).
-Hence `FM(E) = |j|(FM(E_j))`, which is open by Theorem 12.3 on `U`, `|j|` being open.
-
-For (2): `FM(L(t')^*E) ⊆ |t|⁻¹(FM(E))` holds for every kernel (`FMLocus_baseChangeKernel_subset`);
-conversely, for `q ∈ |T|` with `t(q) ∈ FM(E) ⊆ U` and a representative `z` of `q`, `t ∘ z`
-factors as `j ∘ a`, and Lemma 12.2 applied to `E_j` on `U` (`|j|` is injective) shows that the
-fibre transform of `E_j` at `a`, which is that of `L(t')^*E` at `z`, is an equivalence.  The same
-argument shows that whether the fibre transform of `E` at a representative of a point is an
-equivalence does not depend on the representative.
-
-The hypotheses "`Y₁`, `Y₂` Noetherian" of the statement follow from `S` Noetherian and `f_i`
-proper.
+The hypotheses "`Y₁`, `Y₂` Noetherian" follow from `S` Noetherian and `f_i` proper.
 
 ### Non-vacuity
 
@@ -284,14 +263,14 @@ theorem isEquivalenceOn_fibreTransform_of_point_eq_of_dbCoh (hS' : IsNoetherianS
       hEj.1.2 hEj.2 hr1 hr2 true zx zy hz).1
       ((mem_locus_baseChangeKernel_iff f₁ f₂ _ true E zx).2 hx))
 
-/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`) with the independence of the representative,
-from Lemma 12.2 (`fFOrEquivOn_fibreTransform_iff_of_point_eq`) and Theorem 12.3
+/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`) with the independence of the representative, from
+Lemma 12.2 (`fFOrEquivOn_fibreTransform_iff_of_point_eq`) and Theorem 12.3
 (`isOpen_FMLocus_and_isOpen_fmLocus`), with Remark 2.7
-(`Invariance.isRelPerfOver_of_isEquivalenceOn`): let
-`f_i : Y_i ⟶ S'` be proper flat morphisms with `S'` Noetherian and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.
-Then (1) `FM(E)` is open in `|S'|`; (2) `|t|⁻¹(FM(E)) = FM(L(t')^*E)` for every morphism
-`t : T ⟶ S'`; and whether the fibre transform of `E` at a representative of a point is an
-equivalence does not depend on the representative.  `T` is any algebraic space (module docstring).
+(`Invariance.isRelPerfOver_of_isEquivalenceOn`): let `f_i : Y_i ⟶ S'` be proper flat morphisms with
+`S'` Noetherian and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  Then (1) `FM(E)` is open in `|S'|`; (2)
+`|t|⁻¹(FM(E)) = FM(L(t')^*E)` for every morphism `t : T ⟶ S'`; and whether the fibre transform of
+`E` at a representative of a point is an equivalence does not depend on the representative.  `T` is
+any algebraic space.
 -/
 theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (hS' :
     IsNoetherianSpace S') (hf₁ : IsProperHom f₁)

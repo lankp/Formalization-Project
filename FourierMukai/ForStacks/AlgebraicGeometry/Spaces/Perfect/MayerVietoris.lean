@@ -11,8 +11,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietoris
 # The morphisms of an elementary distinguished square of algebraic spaces
 
 An elementary distinguished square `(U ⊆ W, V ⟶ W)` of algebraic spaces has the morphisms
-`edsOpenHom : U ⟶ W` and `edsEtaleHom : V ⟶ W` of algebraic spaces (AxiomMath).  Their underlying
-morphisms of sheaves are the given ones.
+`edsOpenHom : U ⟶ W` and `edsEtaleHom : V ⟶ W` of algebraic spaces, whose underlying morphisms of
+sheaves are the given ones.
 
 ## Main results
 

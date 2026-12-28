@@ -51,23 +51,14 @@ the isomorphisms of Lemma 2.11 and `ρ_f`.
 
 ### Case (2)
 
-Case (2) needs `ρ_f` invertible for `E` pseudo-coherent, `G ∈ D^+_qc(X)` and `f` of finite Tor
-dimension.  AxiomMath proves this for ringed spaces
-(`isIso_derivedPullbackSheafHomMap_of_hasFiniteTorDimensionOverInverseImage`, Stacks 0GM7) and, over
-algebraic spaces, for *affine* `f`
-(`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent`) and in the
-base-change form of Stacks 0DKI (3) (`geometricPointwiseBaseChange_sheafHom_of_isPseudoCoherent`).
-The étale-local proof also needs AxiomMath's composition law for `ρ`
-(`smallEtaleDerivedPullbackSheafHomMap_comp`), its invertibility along étale maps
-(`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`) and the definition
-`AlgebraicGeometry.Space.HasFiniteTorDimension`.  Case (2) is stated here under the hypothesis that
-this map is invertible (`isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`), and proved in
-general (`isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`); the statement as printed is
+Case (2) is stated under the hypothesis that `ρ_f` is invertible
+(`isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`); it is, for `f` of finite Tor dimension
+(`isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`).  The statement as printed is
 `AlgebraicSpace.isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent`.
 
 The coherators are data (`adjX`, `adjY`), so the lemma holds for every `f : Y ⟶ X` for which they
-exist.  The printed statement of part (1), for `X`, `Y` quasi-compact and quasi-separated, is the
-case `isIso_qcHomPullbackMap_coheratorAdj_of_perf`.
+exist.  Part (1) as printed, for `X`, `Y` quasi-compact and quasi-separated, is
+`isIso_qcHomPullbackMap_coheratorAdj_of_perf`.
 
 ## References
 

@@ -34,20 +34,9 @@ the cone of the unit; its cohomology is the coherent ideal sheaf).
 
 ## Implementation notes
 
-### Proof
-
-`𝒪_{Y ×_X Y}` and `R(Δ_f)_*𝒪_Y` lie in `D^b_coh`: the first is perfect, and the second by Stacks
-08GK (`BaseChange.dbCoh_push_of_isProper`; `Δ_f` is proper and `Y ×_X Y` is Noetherian). Then
-`D^b_coh` is closed under cones and shifts.  Pseudo-coherence: AxiomMath's
-`RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV) and
-`RingedSite.isPseudoCoherentObject_shift`.  Boundedness: `BaseChange.dbqc_obj₃` and the
-`t`-structure.
-
-The proofs use `BaseChange.dbCoh_push_of_isProper` (Stacks 08IK, 08GK) and AxiomMath's theorems for
-Stacks 06UQ, `isProper_diagonal_of_isSeparated` (Stacks 04Y0), `isClosedImmersion_of_isPullback`
-(Stacks 02YW), `RingedSite.isPseudoCoherent_of_isPerfect_general` (Stacks 08G8),
-`RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV),
-`RingedSite.isPseudoCoherentObject_shift` and `isProper_isStableUnderBaseChange` (Stacks 04WP).
+The proof uses AxiomMath's `isPseudoCoherent_of_distinguished_general` (Stacks 08FV),
+`isPseudoCoherentObject_shift`, `isProper_diagonal_of_isSeparated` (Stacks 04Y0) and
+`isPseudoCoherent_of_isPerfect_general` (Stacks 08G8).
 
 ## References
 

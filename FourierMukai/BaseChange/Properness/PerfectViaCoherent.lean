@@ -50,19 +50,9 @@ site).  `i` is AxiomMath's `schemePointRepresentative T₀ p` (`Spec κ(p) ⟶ X
 
 ## Implementation notes
 
-### Proof
-
-GL26's:
-
-* (⇒) by Proposition 3.12 (`prop:perfectness`), (1) ⟹ (2) ⟹ (3): `E` perfect has finite flat
-  dimension, so `E ⊗^L Ri_*𝒪 ∈ D^b_qc(X)`.  It is pseudo-coherent (so in `D^b_coh(X)`) as the tensor
-  product of a perfect and a pseudo-coherent object (AxiomMath's
-  `isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`), `Ri_*𝒪 ≅ i_*𝒪[0]` being pseudo-coherent
-  (`i` affine, AxiomMath's `derivedModulePushforwardStructureModuleIso`; `i` a closed immersion into
-  a Noetherian space, Stacks 0CTR (5), `isPseudoCoherent_single_structureSheafPushforward`).
-* (⇐) at each closed point `p`, Lemma 3.3 (`lem:34`) gives `Li^*E ∈ D^b_qc(Spec κ(p))`; `E` is
-  pseudo-coherent and `i` represents the closed point `p ∈ |X|` (`|X| ≅ X`); Proposition 3.12,
-  (7) ⟹ (1) (`prop:perfectness4_some_closed` ⟹ `prop:perfectness1`), gives `E` perfect.
+The proof uses AxiomMath's `isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`,
+`derivedModulePushforwardStructureModuleIso` and
+`isPseudoCoherent_single_structureSheafPushforward`.
 
 ## References
 
@@ -144,7 +134,7 @@ theorem isPseudoCoherent_push_unit (T₀ : BigFppfOver B S hS)
 /-- **Lemma 6.5** (`lem:perfectness_via_coherence`): let `X` be a Noetherian scheme (an object `T₀`
 of the site, seen as the algebraic space `h_{T₀}`).  Then `E ∈ D^b_coh(X)` is perfect iff
 `E ⊗^L Ri_*𝒪_{Spec κ(p)} ∈ D^b_coh(X)` for every closed point `p ∈ X`, where `i : Spec κ(p) ⟶ X` is
-the canonical morphism (module docstring).
+the canonical morphism.
 
 Source statement: Let $X$ be a Noetherian scheme. Then $E\in D^b_{\operatorname{coh}}(X)$ is perfect
 if, and only if, $E\otimes^{\mathbf{L}}\mathbf{R}i_\ast

@@ -12,7 +12,7 @@ public import FourierMukai.CategoricalPreliminaries.Defs
 
 Lemmas on the definitions of `FourierMukai/CategoricalPreliminaries/Defs.lean`: the conditions that
 a functor restricts to an equivalence, or to a fully faithful functor, between two properties of
-objects.  Other files use them, and not the bodies of the definitions.
+objects.
 -/
 
 @[expose] public section

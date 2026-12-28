@@ -61,15 +61,7 @@ need not be bounded above.
 
 ## Implementation notes
 
-### Proof of the independence
-
-If `x : Spec k ⟶ X` and `y : Spec l ⟶ X` represent the same point, they have a common extension
-`r : Spec K ⟶ X`, `r = a ≫ x = b ≫ y` (Stacks 03BU, AxiomMath's `class_eq_class_iff`).  Then
-`Lr^*E ≅ La^*(Lx^*E)` (Stacks 0D6D), and `a : Spec K ⟶ Spec k` is flat (Mathlib: every morphism to
-the spectrum of a field is flat) and surjective (`Spec k` has one point), so `La^*` is conservative
-on `D_qc(Spec k)` (**GL26 Lemma 2.14**,
-`AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective`), and `Lx^*E ∈ D_qc` (Stacks 08F4).
-So `Lx^*E ≅ 0` iff `Lr^*E ≅ 0` iff `Ly^*E ≅ 0`.  Compare Lemma 2.15 (`lem:zero_object_via_covers`).
+The proof uses AxiomMath's `class_eq_class_iff` (Stacks 03BU).
 
 ### Formal statements
 

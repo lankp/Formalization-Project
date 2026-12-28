@@ -514,6 +514,7 @@
 | Lan26m | Lemma 8.10 | `Lan26m:lem:unit-generic-dualizing` | `Stacks.Duality.exists_isInvertible_iso_shift_restrict_upperShriek` (connected components) |
 | Lan26m | Lemma 8.13 | `Lan26m:lem:spaces-pullback-regular` | `FourierMukai.AlgebraicSpace.dbCohSupported_pull_of_isRegularSpace` |
 | Lan26m | Definition 8.16 | `Lan26m:def:rational` | `FourierMukai.DirectImageLocalization.HasRationalSingularitiesSpace` (algebraic spaces); `FourierMukai.DirectImageLocalization.HasRationalSingularitiesRing` (local rings); `FourierMukai.DirectImageLocalization.HasRationalSingularitiesScheme` (schemes) |
+| Lan26m | Remark 8.19 | `Lan26m:rem:birational-definitions` | `AlgebraicGeometry.IsBirational.isIso_app` (structure sheaf); `FourierMukai.DirectImageLocalization.isStructureUnitIso_iff_of_isBirational` (vanishing) |
 | Lan26m | Definition 9.2 | `Lan26m:def:vanishing-divisors` | `AlgebraicGeometry.principalCycle` (1, divisor of a rational function); `AlgebraicGeometry.divisorSubsheaf` (1, sheaf of a divisor); `AlgebraicGeometry.IsRatCartier` (2, Q-Cartier divisors); `AlgebraicGeometry.ratCartierPullback_nonneg` (2, effective divisors); `AlgebraicGeometry.existsUnique_ratCartierPullback` (2, pullback); `AlgebraicGeometry.closedSupport_ratCartierPullback_subset` (2, support) |
 | Lan26m | Definition 9.3 | `Lan26m:def:vanishing-snc` | `AlgebraicGeometry.HasStrictNormalCrossingsSupport` |
 | Lan26m | Definition 9.4 | `Lan26m:def:vanishing-morphisms` | `AlgebraicGeometry.Scheme.Hom.exceptionalLocus` (1); `AlgebraicGeometry.IsRelativelyBig` (2, big); `AlgebraicGeometry.IsRelativelyNef` (2, nef) |
@@ -570,6 +571,7 @@
 | Lan26m | Lemma 11.4 | `Lan26m:lem:index-eq` | `FourierMukai.DirectImageLocalization.HasEquivalenceDirectImages.hasFibreIndexOne` |
 | Lan26m | Theorem 11.8 | `Lan26m:thm:spaces-main` | `FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_etaleLocalRing` |
 | Lan26m | Theorem 11.14 (1) | `Lan26m:thm:spaces-singular-ff` | `FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_etaleLocalRing_of_comp` |
+| Lan26m | Remark 11.15 | `Lan26m:rem:spaces-unit` | `FourierMukai.DirectImageLocalization.isStructureUnitIso_of_full` |
 | Lan26m | Lemma A.2 | `Lan26m:lem:appendix-generation-amplitude` | `FourierMukai.DirectImageLocalization.isLE_push_of_fibreDimensionLE` (bounded above complexes); `FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_of_lt` (coherent modules) |
 | Lan26m | Lemma A.3 (1) | `Lan26m:lem:appendix-generation-acyclic-pullback` | `FourierMukai.DirectImageLocalization.isZero_moduleHigherPushforward_modulePullback` |
 | Lan26m | Lemma A.3 (2) | `Lan26m:lem:appendix-generation-acyclic-cover` | `FourierMukai.DirectImageLocalization.exists_acyclic_hom` |
@@ -577,6 +579,7 @@
 | Lan26m | Theorem A.5 | `Lan26m:thm:cd2-localization` | `FourierMukai.DirectImageLocalization.isEquivalence_quotientPush` |
 | Lan26m | Lemma A.6 | `Lan26m:lem:appendix-generation-dimension` | `FourierMukai.AlgebraicSpace.exists_ptsMap_eq_topologicalKrullDim_closure_eq` |
 | Lan26m | Corollary A.7 | `Lan26m:cor:appendix-generation-threefold` | `FourierMukai.AlgebraicSpace.IsBirationalHom.fibreDimensionLE_two` |
+| Lan26m | Remark A.8 | `Lan26m:rem:cd2-shen-sun` | `AlgebraicGeometry.fiberDimension_le_of_isZero_rightDerived_pushforward` (converse); `FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush_schemeSpaceMap` (resolutions); `FourierMukai.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush` (threefolds) |
 | Lan26m | Lemma A.9 | `Lan26m:lem:appendix-generation-nilpotent` | `FourierMukai.AlgebraicSpace.exists_filtration_of_supportOfSheaf_subset` |
 | Lan26m | Lemma A.10 | `Lan26m:lem:length` | `FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_iso_residueField` |
 | Lan26m | Proposition A.11 (1) | `Lan26m:prop:index-tests-closed` | `FourierMukai.AlgebraicSpace.isAlgClosed_carrier_of_isClosedPt` (example); `FourierMukai.DirectImageLocalization.hasFibreIndexOne_of_isAlgClosed` |

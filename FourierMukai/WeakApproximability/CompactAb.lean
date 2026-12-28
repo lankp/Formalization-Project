@@ -20,16 +20,6 @@ LP26's compactness of an object `H` of a preadditive category is that the covari
 `Hom(H, -)`, taken with values in abelian groups (`CategoryTheory.preadditiveCoyoneda`), preserves
 small coproducts.  This file develops that notion, `IsCompactAb`.
 
-## Why the `Ab` rendering
-
-The *`Type`-valued* `coyoneda` preserves the same coproducts for no object of a category with a zero
-object (`FourierMukai.CategoricalPreliminaries.not_isCompact_of_hasZeroObject`): a `Type`-valued
-coproduct is a disjoint union, so every morphism `H ⟶ ∐ X_j` would factor through exactly one
-summand, whereas the `Ab`-valued coproduct is the direct sum.  `IsCompactAb` is closed under binary
-biproducts, since finite biproducts commute with small coproducts in `AddCommGrpCat`.  This is what
-allows `G = G'⟦m⟧ ⊞ j_!G_U` to be compact without an extra hypothesis, i.e. it is the rendering used
-in Lemma 4.3(2).
-
 ## Main results
 
 * `IsCompactAb` and its invariance under isomorphisms and shifts;
@@ -38,6 +28,16 @@ in Lemma 4.3(2).
   `AddCommGrpCat`-valued functors preserves coproducts;
 * `isCompactAb_of_fullyFaithful`: compactness descends along a fully faithful additive functor
   that preserves coproducts.
+
+## Implementation notes
+
+The *`Type`-valued* `coyoneda` preserves the same coproducts for no object of a category with a zero
+object (`FourierMukai.CategoricalPreliminaries.not_isCompact_of_hasZeroObject`): a `Type`-valued
+coproduct is a disjoint union, so every morphism `H ⟶ ∐ X_j` would factor through exactly one
+summand, whereas the `Ab`-valued coproduct is the direct sum.  `IsCompactAb` is closed under binary
+biproducts, since finite biproducts commute with small coproducts in `AddCommGrpCat`.  This is what
+allows `G = G'⟦m⟧ ⊞ j_!G_U` to be compact without an extra hypothesis, i.e. it is the rendering used
+in Lemma 4.3(2).
 
 ## References
 

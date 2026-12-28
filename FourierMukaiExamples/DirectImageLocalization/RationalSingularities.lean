@@ -12,9 +12,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Normal
 /-!
 # Regular schemes have rational singularities
 
-A regular Noetherian scheme has rational singularities in the sense of [Lan26m, Definition 8.16]:
-the identity is a proper birational morphism from a regular scheme, and it satisfies the condition
-on the unit.  The algebraic space that the scheme represents has rational singularities as well.
+A regular Noetherian scheme has rational singularities in the sense of [Lan26m, Definition 8.16].
+The algebraic space that the scheme represents has rational singularities as well.
 
 ## Main results
 

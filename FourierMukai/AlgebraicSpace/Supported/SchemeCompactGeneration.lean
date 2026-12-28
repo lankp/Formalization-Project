@@ -20,9 +20,9 @@ public import StacksFrontier.AlgebraicGeometry.Perfect.SupportedClassicalGenerat
 generator whose thick envelope is the subcategory of compact objects, and its compact objects are
 the perfect ones.  With `Z = X` this is `D_qc(X)^c = Perf(X)`, with a classical generator.
 
-Everything is AxiomMath's, used by name: [Stacks, Tag 0A9A] (the perfect generator), [Stacks,
-Tag 0A9B] (compact = perfect, supported) and [Stacks, Remark 0GEG] (the generator classically
-generates the perfect objects, supported).
+The results are AxiomMath's: [Stacks, Tag 0A9A] (the perfect generator), [Stacks, Tag 0A9B] (compact
+= perfect, supported) and [Stacks, Remark 0GEG] (the generator classically generates the perfect
+objects, supported).
 
 ## Main results
 
@@ -99,7 +99,7 @@ $\operatorname{Perf}(X)\cap D_{\operatorname{qc},Z}(X)$ admits a classical gener
 This is the scheme form of the statement; the form for algebraic spaces is
 `FourierMukai.AlgebraicSpace.dqcZ_compactlyGenerated`, and the equivalence
 `quasiCoherentSupportedEquivalence` relates the two for a scheme regarded as an algebraic space.
-The proof is AxiomMath's, by name: [Stacks, Tag 0A9A] and [Stacks, Remark 0GEG]
+From AxiomMath's [Stacks, Tag 0A9A] and [Stacks, Remark 0GEG]
 (`exists_perfectSupported_isWeakTriangulatedGenerator`,
 `triangEnvelope_eq_perfectSupported_of_isWeakTriangulatedGenerator`), [Stacks, Tag 0A9B]
 (`isCompactObject_iff_perfectSupported`), and the direct sums

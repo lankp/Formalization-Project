@@ -424,6 +424,27 @@ theorem rem_birational_schemes {V T : BigFppfOver B S hS} (h : V ⟶ T)
       _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map h) := by
   sorry
 
+/-- **Remark 8.19** (`rem:birational-definitions`), the condition: let `h : V ⟶ T` be a proper
+birational morphism from a reduced scheme to a normal locally Noetherian scheme.  Then
+`𝒪_T ≅ Rh_*𝒪_V` if and only if `R^i h_*𝒪_V = 0` for `i > 0`.
+
+Source statement: "Thus, for regular $\widetilde{X}$, the condition
+$\mathcal{O}_X \cong \mathbf{R}h_\ast\mathcal{O}_{\widetilde{X}}$ means that
+$\mathbf{R}^ih_\ast\mathcal{O}_{\widetilde{X}} = 0$ for $i > 0$."
+
+A regular scheme is reduced.  The direct images `R^i h_*` are those of modules on the Zariski
+sites. -/
+theorem rem_birational_definitions_vanishing {V T : BigFppfOver B S hS} {h : V ⟶ T}
+    (hb : _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map h))
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)]
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
+    [_root_.AlgebraicGeometry.IsNormal ((BigFppfOver.toScheme B S hS).obj T)]
+    [IsReduced ((BigFppfOver.toScheme B S hS).obj V)] :
+    IsStructureUnitIso (schemeSpaceMap h) ↔ ∀ i : ℕ, 0 < i →
+      IsZero (((Scheme.Modules.pushforward ((BigFppfOver.toScheme B S hS).map h)).rightDerived
+        i).obj (SheafOfModules.unit _)) := by
+  sorry
+
 end
 
 /-! ### Birational morphisms at the local rings of a scheme -/
@@ -781,6 +802,42 @@ $x \in |X|$.  Then $\Phi^Z_f$ is an equivalence for every closed subset $Z \subs
 The space `Y` is Noetherian by the other hypotheses. -/
 theorem thm_cd2_localization (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2) :
     (quotientPush f hX hf hT).IsEquivalence := by
+  sorry
+
+/-- **Remark A.8** (`rem:cd2-shen-sun`), threefolds: let `f : Y ⟶ X` be a proper birational morphism
+of integral Noetherian algebraic spaces with `dim Y ≤ 3` and `𝒪_X ≅ Rf_*𝒪_Y`.  Then `Φ^T_f` is an
+equivalence for every closed subset `T` of `|X|`.
+
+Source statement: "Let $f\colon Y \to X$ be a proper birational morphism of integral Noetherian
+algebraic spaces with $\dim Y \leq 3$ and $\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$.  By
+[Corollary A.7] and [Theorem A.5], $\Phi^Z_f$ is an equivalence for every closed subset
+$Z \subseteq |X|$." -/
+theorem rem_cd2_shen_sun_threefolds (h : IsBirationalHom f)
+    (hXi : IsIntegralSpace B S hS X.1) (hYi : IsIntegralSpace B S hS Y.1)
+    (hd : dimension B S hS Y.1 Y.2 ≤ 3) (hu : IsStructureUnitIso f) :
+    (quotientPush f hX hf hT).IsEquivalence := by
+  sorry
+
+/-- **Remark A.8** (`rem:cd2-shen-sun`), resolutions of threefolds: let `h : V ⟶ W` be a proper
+birational morphism from a reduced scheme to an integral Noetherian scheme of dimension at most
+three, with `𝒪_W ≅ Rh_*𝒪_V`.  Then `Φ^Z_h` is an equivalence for every closed subset `Z` of `|W|`.
+
+Source statement: "This applies to a resolution of singularities $f\colon Y \to X$ (see
+[Corollary 11.16]) of a variety $X$ of dimension three over a field $k$ with
+$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$."
+
+The source of a resolution of singularities is a regular scheme. -/
+theorem rem_cd2_shen_sun_resolutions {V W : BigFppfOver B S hS} {h : V ⟶ W}
+    (hb : IsBirationalHom (schemeSpaceMap h))
+    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
+    [_root_.AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj W)]
+    [IsReduced ((BigFppfOver.toScheme B S hS).obj V)]
+    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)]
+    (hd : topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj W) ≤ 3)
+    (hu : IsStructureUnitIso (schemeSpaceMap h)) {Z : Set (Pts (schemeSpace W))}
+    (hZ : IsClosed Z) :
+    ∃ (hW : IsNoetherianSpace (schemeSpace W)) (hp : IsProperHom (schemeSpaceMap h)),
+      (quotientPush (schemeSpaceMap h) hW hp hZ).IsEquivalence := by
   sorry
 
 end
@@ -4856,6 +4913,40 @@ theorem remind_blow_up_birational [IsNoetherian X] (hI : IsNowhereDense (I.suppo
   sorry
 
 end BlowUp
+
+section ProperMorphisms
+
+/-- **Remark 8.19** (`rem:birational-definitions`), first claim: for a proper birational morphism
+`h : Y ⟶ W` from a reduced scheme to a normal locally Noetherian scheme, `𝒪_W ⟶ h_*𝒪_Y` is an
+isomorphism, that is, bijective on the sections over every open subset.
+
+Source statement: "Let $h\colon \widetilde{X} \to X$ be a proper birational morphism of Noetherian
+schemes.  Suppose that $X$ is normal and $\widetilde{X}$ is reduced.  Then
+$\mathcal{O}_X \to h_\ast\mathcal{O}_{\widetilde{X}}$ is an isomorphism."
+
+Birational is meant in the sense of [Stacks, Tag 01RO], as in `rem_birational_schemes`. -/
+theorem rem_birational_definitions_structure_sheaf {W Y : Scheme.{u}} {h : Y ⟶ W}
+    (hh : IsBirational h) [IsProper h] [IsLocallyNoetherian W] [IsNormal W] [IsReduced Y]
+    (U : W.Opens) : IsIso (h.app U) := by
+  sorry
+
+/-- **Remark A.8** (`rem:cd2-shen-sun`), the converse: let `g : V ⟶ S` be a proper morphism to a
+locally Noetherian scheme such that `R^i g_*G = 0` for every coherent module `G` and every `i > d`.
+Then the fibres of `g` have dimension at most `d`.
+
+Source statement: "Conversely, let $g\colon V \to S$ be a proper morphism of Noetherian schemes such
+that $\mathbf{R}^ig_\ast\mathcal{G} = 0$ for every coherent $\mathcal{O}_V$-module $\mathcal{G}$ and
+every $i > 2$.  Then $\dim (V \times_S \operatorname{Spec}(\kappa(s))) \leq 2$ for every $s \in S$."
+
+This is the case `d = 2`, for modules on the Zariski site. -/
+theorem rem_cd2_shen_sun_converse {V S : Scheme.{u}} (g : V ⟶ S) [IsProper g]
+    [IsLocallyNoetherian S] {d : ℕ}
+    (h : ∀ (G : V.Modules), G.IsCoherent → ∀ i : ℕ, d < i →
+      Limits.IsZero (((Scheme.Modules.pushforward g).rightDerived i).obj G)) (s : S) :
+    g.fiberDimension s ≤ d := by
+  sorry
+
+end ProperMorphisms
 
 section Dualizing
 

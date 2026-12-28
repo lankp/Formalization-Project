@@ -35,19 +35,6 @@ This file proves [Avr98, Proposition 1.3.1]: every morphism `α : F ⟶ V` lifts
   closed homogeneous maps from a module with a homogeneous basis into the kernel of a surjective
   quasi-isomorphism, with prescribed values on the basis elements of top degree.
 
-## Implementation notes
-
-The proof is the one of the source.  The basis elements `e l` are treated by decreasing degree
-(increasing homological degree): the differential of `e l` is a combination of basis elements of
-larger degree, on which the lifting, respectively the homotopy, is already defined, and the
-obstruction to extending it to `e l` is a cocycle of the kernel of `β`, which is acyclic.
-
-The induction on the filtration `F^n` of the source is a well-founded recursion on the basis
-elements for the relation `deg l < deg l' ≤ N`, where `N` bounds the degrees of `F`: the stage
-`F^n` is spanned by the basis elements already treated.  The families of values are chosen with
-`WellFounded.exists_forall_of_forall_exists` and taken in the homogeneous components of `U`, so that
-homogeneity is part of their type.
-
 ## References
 
 * [Avr98] L. L. Avramov, *Infinite free resolutions*, Proposition 1.3.1.

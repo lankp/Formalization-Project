@@ -33,10 +33,6 @@ spaces with `𝒪_{Spec S} ≅ Rp_* 𝒪_Z`.  Let `j : V ⟶ Z` be a closed imme
 `J` be an ideal of `S` with `𝓘 · 𝔫 𝒪_Z = 0` and `J 𝒪_V = 0`.  If the functor `Φ_{p'}` of the induced
 morphism `p' : V ⟶ Spec (S / J)` is an equivalence, then so is `Φ_p`.
 
-An object `N` of `D^b_coh(S)` is the cone of `M[n] ⟶ A` with `A` a bounded complex of finite free
-modules and `M` a submodule of `𝔫 A^{-n}`.  As `J 𝔫 = 0`, the module `M` comes from `S / J`, where
-`Φ_{p'}` lifts it to `V`.
-
 The affine scheme `Spec S` is an affine object `U` of the big fppf site with `S = Γ(U, 𝒪_U)`.
 
 ## Main results

@@ -38,31 +38,9 @@ The independence of the representative is `AlgebraicSpace.isZero_pull_iff_of_poi
 
 ## Implementation notes
 
-### Proof (on an affine étale chart)
-
-Fix `p ∈ |X|` and an affine étale chart `u : U = Spec R ⟶ X` with a point `z` over `p`, of prime
-`𝔮 ⊆ R` (AxiomMath's `exists_affine_etale_chart_at_point`).  `R` is Noetherian (`X` is étale
-locally Noetherian, Stacks 03E6).  Let `K = RΓ(U, u^*E) ∈ D(R)`.
-
-1. `Hⁱ(K) ≅ Γ(U, Hⁱ(E))` (`sectionsHomologyIso`; AxiomMath's `chartDerivedSectionsComparison`
-   and `chartDerivedSectionsHomologyIso`), a finite `R`-module (`fgHomology_chartSections`:
-   coherent ⇒ finite type, and AxiomMath's `module_finite_sections_of_isFiniteTypeOnSite`).
-2. `p ∈ Supp Hⁱ(E)` iff `𝔮 ∈ Supp_R Γ(U, Hⁱ(E))` (`mem_supportOfSheaf_iff_mem_support_sections`:
-   AxiomMath's `supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent` and
-   `mem_support_sections_iff_mem_supp_top`).
-3. The residue field point `x : Spec κ(𝔮) ⟶ U ⟶ X` (`chartRepresentative`) represents `p`, and
-   `Lx^*E ≅ 0` iff `K ⊗ᴸ_R κ(𝔮) ≅ 0` (`isZero_pull_chartRepresentative_iff`: Stacks 0D6D,
-   `u^*E ≅ Φ(K)` by the affine equivalence `D_qc(U) ≃ D(R)`, and the affine base change
-   `Lj^*Φ(K) ≅ Φ(K ⊗ᴸ_R Γ(Spec κ(𝔮)))`, AxiomMath's `representedAffineDerivedBaseChangeIso`).
-4. The derived Nakayama lemma for complexes with finitely generated cohomology, no boundedness
-   (`AlgebraicSpace.DerivedNakayama.isZero_extendScalars_residueField_iff`, after
-   Iyengar–Lipman–Neeman, Lemma A.1, as in GL26): `K ⊗ᴸ_R κ(𝔮) ≅ 0` iff every `Hⁱ(K)` vanishes
-   at `𝔮`.
-
-So `p ∈ Supp(E)` iff `Lx^*E ≇ 0`, and the independence of the representative concludes.
-
-The passage to the small étale site of the chart is the comparison of supports and sections above
-(compare Stacks 071Q and 07TY).
+The proof uses AxiomMath's `module_finite_sections_of_isFiniteTypeOnSite`,
+`supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent` (Stacks 07TY) and
+`representedAffineDerivedBaseChangeIso`.
 
 ## References
 
@@ -489,16 +467,9 @@ Noetherian algebraic space `X` and `E ∈ D_qc(X)` with coherent cohomology shea
 set of points `p ∈ |X|` with `Li^*E ≇ 0` for a representative `i` of `p` (and, by
 `AlgebraicSpace.isZero_pull_iff_of_point_eq`, for every representative).
 
-Proof (on an affine étale chart): at `p`, an affine étale chart `u : U = Spec R ⟶ X`
-through `p` at the prime `𝔮` (`exists_chart_at`); `R` is Noetherian, and
-`K = RΓ(U, u^*E) ∈ D(R)` has `Hⁱ(K) = Γ(U, Hⁱ(E))` finitely generated
-(`fgHomology_chartSections`).  Then `p ∈ Supp(E)` iff `𝔮 ∈ Supp_R Hⁱ(K)` for some `i`
-(`mem_supportOfSheaf_iff_mem_support_sections`); at the residue field point `x` of `𝔮`,
-`Lx^*E ≅ 0` iff `K ⊗ᴸ_R κ(𝔮) ≅ 0` (`isZero_pull_chartRepresentative_iff`); and the derived
-Nakayama lemma for complexes with finitely generated cohomology
-(`AlgebraicSpace.DerivedNakayama.isZero_extendScalars_residueField_iff`, after
-Iyengar–Lipman–Neeman, Lemma A.1, as in GL26) says `K ⊗ᴸ_R κ(𝔮) ≅ 0` iff every `Hⁱ(K)` vanishes at
-`𝔮`.
+From the derived Nakayama lemma for complexes with finitely generated cohomology
+(`AlgebraicSpace.DerivedNakayama.isZero_extendScalars_residueField_iff`; Iyengar–Lipman–Neeman,
+Lemma A.1).
 
 Source statement: Let $X$ be a Noetherian algebraic space and $E\in D_{\operatorname{qc}}(X)$ have
 coherent cohomology. Then $\operatorname{Supp}(E)$ coincides with the $p\in |X|$ such that

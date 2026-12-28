@@ -33,13 +33,10 @@ triangulated subcategory of `D(𝒪_X)` closed under direct summands and contain
 ## Implementation notes
 
 The thick envelope is Mathlib's `CategoryTheory.ObjectProperty.triangEnvelope`, the smallest
-triangulated property closed under retracts containing the given one.  The proof works in
-`D_qc(X)`, where `𝒪_X` is a compact weak generator (AxiomMath's
-`AlgebraicGeometry.Space.isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent`), so
-that its envelope there is the perfect objects (Stacks 0GFC, AxiomMath's
-`AlgebraicGeometry.Space.triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator`, resting on
-Stacks 09SR and 09M8), and carries the envelope to `D(𝒪_X)` along the inclusion
-(`perf_le_triangEnvelope_of_isWeakTriangulatedGenerator`).
+triangulated property closed under retracts containing the given one.  The proof uses AxiomMath's
+`AlgebraicGeometry.Space.isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent` and
+`AlgebraicGeometry.Space.triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator` (Stacks 0GFC,
+resting on Stacks 09SR and 09M8).
 
 ## References
 

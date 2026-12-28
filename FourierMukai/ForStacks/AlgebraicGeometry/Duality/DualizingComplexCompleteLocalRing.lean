@@ -14,8 +14,8 @@ import StacksFrontier.RingTheory.Dualizing.UbiquityCompleteLocal
 /-!
 # Dualizing complexes on the spectrum of a complete local ring
 
-AxiomMath has the theorem that a complete Noetherian local ring has a dualizing complex.  Here it is
-stated for the spectrum, with the dualizing complexes of schemes.
+The spectrum of a complete Noetherian local ring has a dualizing complex.  This is AxiomMath's
+theorem on the ring, stated for schemes.
 
 ## Main results
 

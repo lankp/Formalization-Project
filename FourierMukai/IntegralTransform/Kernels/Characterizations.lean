@@ -11,8 +11,7 @@ public import FourierMukai.IntegralTransform.Kernels.Defs
 # Characterizing lemmas for the convolution and the structure maps
 
 Lemmas on the definitions of `FourierMukai/IntegralTransform/Kernels/Defs.lean`: the values of the
-convolution of two kernels and of the maps `𝒪_Y ⟶ Rg_*𝒪_X` and `𝒪_Y ⟶ g_*𝒪_X`.  Other files use
-them, and not the bodies of the definitions.
+convolution of two kernels and of the maps `𝒪_Y ⟶ Rg_*𝒪_X` and `𝒪_Y ⟶ g_*𝒪_X`.
 -/
 
 @[expose] public noncomputable section

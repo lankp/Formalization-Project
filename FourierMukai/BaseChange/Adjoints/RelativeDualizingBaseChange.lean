@@ -48,27 +48,11 @@ in the form required by the categorical core `isIso_map_of_evaluation`
 
 ## Implementation notes
 
-### Proof
-
-A compact generator `P₀` of `D_qc(Y)` (perfect, Stacks 09M8) is pulled back to the compact
-generator `L(g')^*P₀` of `D_qc(Y')` (Lemma A.7); by Lemma 5.13 (`lem:zero_iff_pushforward_zero`) it
-suffices that `Rf'_*(θ_E ⊗^L L(g')^*P₀)` is invertible.  With `K = P₀^∨ ⊗^L E`, `Rf_*K` is perfect
-(Lemma 5.7, `lem:f_perf_implies_perf_preserved`), `θ_E ⊗^L L(g')^*P₀` identifies with `θ_K`, and
-`Rf'_*(θ_K)` is invertible: `Lg^*Rf_*𝐑𝓗om(K, f^×𝒪)` and `Rf'_*𝐑𝓗om(L(g')^*K, (f')^×𝒪)` are internal
-Homs from `Lg^*Rf_*K` to `𝒪_{X'}` compatibly with `θ_K` (the relative cup product as the lax
-monoidal structure of `Rf_*`, `θ_□` the mate of a monoidal isomorphism, and the trace compatibility
-`mateEquiv_inv_trace` from `β` being the mate of `θ_□⁻¹`).  `β_{f,g}(𝒪_S)` is not assumed
-invertible.
-
-The proofs use Lemmas A.7 and 5.7, `RelativelyQuasiPerfect.exists_isCompactGeneratorQc`,
-`isCompactGeneratorQc_pullQc`, `RelativelyQuasiPerfect.isIso_of_isIso_pushTensor`, and AxiomMath's
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`,
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
-`AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` and
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
+The proof uses AxiomMath's `smallEtaleDerivedPullbackTensorIso_associativity`,
+`smallEtaleDerivedPullbackTensorIso_braiding`, `smallEtaleDerivedPullbackTensorIso_comp`,
+`smallEtaleDerivedModulePullbackCompIso_eq`, `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN),
+`isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` and `qcohDerived_smallEtaleDerivedSheafHom`
+(Stacks 0A8A).
 
 ### Non-vacuity
 
@@ -236,18 +220,9 @@ theorem isIso_projectionFormulaMap_dqcPullPushData {T U : Sp B S hS} (k : T ⟶ 
 `K ∈ D_qc(Y)` with `Rf_*K` perfect, `Rf'_*(θ_K)` is an isomorphism, where
 `θ_K : L(g')^*𝐑𝓗om(K, f^×𝒪) ⟶ 𝐑𝓗om(L(g')^*K, (f')^×𝒪)` (`relativeDualBaseChange`).
 
-Proof: `Lg^*Rf_*𝐑𝓗om(K, f^×𝒪)` and `Rf'_*𝐑𝓗om(L(g')^*K, (f')^×𝒪)` are both internal Homs
-from `Lg^*Rf_*K ≅ Rf'_*L(g')^*K` to `𝒪_{X'}` (fact (b): `Rf_*𝐑𝓗om(K, f^×𝒪)` is one from `Rf_*K` to
-`𝒪_X`, with evaluation the cup product, the evaluation and the trace; fact (c): `Lg^*` preserves it,
-`Rf_*K` being dualizable, Stacks 0FPU, `Mates.exactPairingDqc`), and `θ_{𝐑𝓗om} ≫ Rf'_*(θ_K)`
-commutes with the evaluations (the cup product, the naturality of `θ_□`, and the trace compatibility
-of `β_□ = mate(θ_□⁻¹)`, Stacks 0E5L); so it is invertible (fact (a)).  This is the categorical core
-`isIso_map_of_mates` (`isIso_map_of_evaluation`) at the adjunctions `Lk^* ⊣ Rk_*` of
-`dqcPullPushData` and `Rk_* ⊣ k^×` (`upperTimesAdj`), the monoidal `λ_□` of `dqcPullPushData`
-(`isMonoidal_lam_qc`, so `θ_□ = mate(λ_□)` is monoidal), the internal Homs `𝐑𝓗om(K, f^×𝒪)` and
-`𝐑𝓗om(L(g')^*K, (f')^×𝒪)` with their evaluations, and the description of `θ_K` by its adjoint
-(`homEquiv_symm_relativeDualBaseChange`, Stacks 08JF).  The projection maps are invertible by Stacks
-08IN (`isIso_projectionFormulaMap_dqcPullPushData`).  `β_□` is not assumed invertible. -/
+The proof uses Stacks 0FPU, 0E5L, 08JF, 08IN.
+
+`β_□` is not assumed invertible. -/
 theorem isIso_pushQc_map_relativeDualBaseChange (K : (Dqc Y.obj).FullSubcategory)
     (hK : Perf X.obj ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj K).obj) :
     IsIso ((pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs).map
@@ -348,15 +323,10 @@ named as in this file (GL26: `X ⟶ S`, `S' ⟶ S`); `f^! = f^×` (Lemma 2.22). 
 only through `θ_□` being invertible (flat base change, Stacks 08IR), which is the hypothesis `hθ`;
 `X'`, `Y'` Noetherian is not needed.
 
-Proof.  Let `P₀` be a compact generator of `D_qc(Y)` (`exists_isCompactGeneratorQc`); it is
-perfect (compact objects of `D_qc(Y)` are the perfect ones, Stacks 09M8), hence so is its dual
-`P₀^∨` (Stacks 08JJ, `perf_dual`).  `E ∈ D^b_coh(Y)` is pseudo-coherent and `f`-perfect, so it is
-`f`-quasi-perfect (Lemma 5.7, `BaseChange.isQuasiPerfect_of_isRelativelyPerfect`), so
-`Rf_*(P₀^∨ ⊗ E)` is perfect, hence dualizable (Stacks 0FPU), and `Rf'_*(θ_E ⊗ L(g')^*P₀)` is
-invertible (`isIso_pushQc_map_whiskerRight_relativeDualBaseChange`).  `g'` is quasi-affine (Stacks
-03WO, AxiomMath's `IsQuasiAffineHom.of_isPullback`), so `L(g')^*P₀` is a compact generator of
-`D_qc(Y')` (Lemma A.7, `isCompactGeneratorQc_pullQc`), and `Rf'_*(- ⊗ L(g')^*P₀)` reflects
-isomorphisms (Lemma 5.13, `isIso_of_isIso_pushTensor`).  `β_□` is not assumed invertible. -/
+The proof uses Lemma 5.7, Lemma A.7, Lemma 5.13, Stacks 09M8, 08JJ, 0FPU, 03WO and AxiomMath's
+`IsQuasiAffineHom.of_isPullback`.
+
+`β_□` is not assumed invertible. -/
 @[paper GL26 "lem:base_change_relative_dualizing_complex"]
 theorem isIso_relativeDualBaseChange (hX : AlgebraicSpace.IsNoetherianSpace X.obj)
     (hY : AlgebraicSpace.IsNoetherianSpace Y.obj) (hfp : AlgebraicSpace.IsProperHom f.hom)

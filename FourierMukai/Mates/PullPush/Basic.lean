@@ -11,7 +11,7 @@ public import FourierMukai.Mates.PullPush.Defs
 # Characterizing lemmas for quasi-compact and quasi-separated spaces
 
 Lemmas on the definitions of `FourierMukai/Mates/PullPush/Defs.lean`: the condition that defines
-`IsQcqs`.  Other files use them, and not the bodies of the definitions.
+`IsQcqs`.
 -/
 
 @[expose] public noncomputable section

@@ -40,19 +40,7 @@ the proof below; used again for GL26 Proposition 12.8,
 
 ## Implementation notes
 
-### Proof
-
-(1) ⇒ (2): `Lp₁^*` preserves perfect objects, and `Φ_E(A) = Rp₂_*(Lp₁^*A ⊗^L E)`.
-
-(2) ⇒ (1): the objects `Q ∈ D_qc(Y₁ ×_S Y₂)` with `Rp₂_*(E ⊗^L Q)` perfect form a thick
-subcategory (`pushTensorPerfZ`: perfect objects are stable under shifts and extensions, Stacks
-08G9 via AxiomMath's `isPerfect_shift_general`, `isPerfect_obj₂_of_distinguished_general`, and
-under retracts, being the compact objects of `D_qc(Y₂)`, Stacks 09M8).  It contains the box
-product `G = Lp₁^*G₁ ⊗^L Lp₂^*G₂` of compact generators `G_i` of `D_qc(Y_i)` (Stacks 09IY), since
-`Rp₂_*(E ⊗^L G) ≅ Φ_E(G₁) ⊗^L G₂` (associativity and symmetry of `⊗^L` and the projection formula,
-Stacks 08IN) is perfect (09JB).  By Lemma 5.4, `G` is a compact generator of
-`D_qc(Y₁ ×_S Y₂)`, so its thick envelope is `Perf(Y₁ ×_S Y₂)` (Stacks 0GFD with 0AED), and
-the property holds for every perfect object.
+The proof uses AxiomMath's `isPerfect_shift_general` and `isPerfect_obj₂_of_distinguished_general`.
 
 ### Formal statements
 
@@ -277,11 +265,9 @@ theorem perf_push_tensorObj_boxObj
     (@asIso _ _ _ _ _ hproj ≪≫ (push (pullback.snd f₁ f₂)).mapIso ?_)
   exact tensorAssocIso E _ _
 
-/-- **Proposition 5.6** (`prop:preservation_of_perfect`), from Lemma 5.4
-(`RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`; module docstring).  Let `S'` be a
-quasi-compact quasi-separated algebraic space and `f_i : Y_i ⟶ S'` morphisms from quasi-compact
-quasi-separated spaces.  For `E ∈ D_qc(Y₁ ×_{S'} Y₂)`, `E` is `p₂`-quasi-perfect iff
-`Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`.
+/-- **Proposition 5.6** (`prop:preservation_of_perfect`).  Let `S'` be a quasi-compact
+quasi-separated algebraic space and `f_i : Y_i ⟶ S'` morphisms from quasi-compact quasi-separated
+spaces.  For `E ∈ D_qc(Y₁ ×_{S'} Y₂)`, `E` is `p₂`-quasi-perfect iff `Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`.
 
 Source statement: Let $S$ be a quasi-compact quasi-separated algebraic space. Suppose $f_1\colon Y_1
 \to S$ and $f_2\colon Y_2 \to S$ are morphisms of quasi-compact quasi-separated algebraic spaces.

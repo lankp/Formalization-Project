@@ -30,23 +30,9 @@ AxiomMath has the derived Nakayama lemma only for pseudo-coherent (bounded above
 (Stacks 068U, `StacksDraft.Perfect.isZero_homology_of_fibreCohomologyVanishes_maximalIdeal`);
 there the highest cohomology module carries the argument, which is not available here.
 
-## Proof
+## Implementation notes
 
-Over `R_𝔭` (flat, `Hⁱ(M ⊗ᴸ R_𝔭) = Hⁱ(M)_𝔭`; derived base change composes) the statement is local.
-Over a local Noetherian `R` with maximal ideal `𝔪 = (a₁, …, aᵣ)` and `M ⊗ᴸ_R κ = 0`:
-
-1. `M ⊗ᴸ_R κ[0] = 0` in `D(R)` (`isZero_homology_extendScalars_iff`, `DerivedFibreTensor.lean`:
-   both are computed on a K-flat model of `M`).
-2. The objects `P` with `M ⊗ᴸ_R P = 0` form a class closed under isomorphisms, shifts and
-   extensions which contains `κ[0]`; by dévissage (`devissage_pow`, AxiomMath's
-   `ObjectProperty.prop_of_isGE_of_isLE`) it contains
-   every bounded complex whose cohomology modules are finitely generated and killed by a power of
-   `𝔪`, in particular the Koszul object `N(a₁, …, aᵣ)` (AxiomMath's `iteratedSmulCone`, bounded in
-   `[-r, 0]` with cohomology killed by powers of the `aᵢ`).
-3. `M ⊗ᴸ N(a₁, …, aᵣ) = 0` gives `M = 0` (`isZero_of_isZero_tensor_iteratedSmulCone`): in the
-   triangle `C --aᵢ--> C ⟶ C' ⟶` with `C' = 0`, multiplication by `aᵢ ∈ 𝔪` is surjective on each
-   finitely generated `Hʲ(C)` (finite generation propagates through cones over a Noetherian ring),
-   so `Hʲ(C) = 0` by Nakayama; descend the list.
+The proof uses AxiomMath's `prop_of_isGE_of_isLE`.
 
 ## References
 

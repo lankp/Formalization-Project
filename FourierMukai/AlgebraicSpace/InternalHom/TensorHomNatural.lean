@@ -28,24 +28,6 @@ variables (`K` ranging over perfect objects, as in the lemma).
 * `tensorSheafHomIsoApp_naturality_K`: for `k : K ⟶ K'` between perfect objects, the square with
   `k ⊗ R𝓗om(M, L)` and `R𝓗om(R𝓗om(k, M), L)` commutes (both sides are covariant in `K`).
 
-## Implementation notes
-
-### Proof
-
-The isomorphism is `K ⊗ - ≅ R𝓗om(K^∨, -)` (whiskered by `R𝓗om(M, -)`) followed by the conjugate
-(Mathlib's `conjugateIsoEquiv`) of the isomorphism of left adjoints
-`A ⊗ R𝓗om(K, M) ≅ (A ⊗ K^∨) ⊗ M`.  Naturality is then reduced, by Mathlib's calculus of conjugates
-(`conjugateEquiv_comp`, `conjugateEquiv_whiskerLeft`, `conjugateEquiv_whiskerRight`), to:
-
-* `conjugateEquiv_tensorSheafHomAdj`: `R𝓗om(φ, -)` is the conjugate of `- ⊗ φ` (from AxiomMath's
-  dinaturality of Stacks 08J8, `smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`);
-* the naturality of Stacks 08JJ in the dualized object (`sheafHomIsoTensorDualRight_naturality`,
-  from AxiomMath's model-level `RingedSite.derivedDualTensorSheafHomIso_naturality_dual`);
-* the naturality of `K^∨∨ ≅ K` (`bidualIso_naturality`, from AxiomMath's
-  `RingedSite.derivedBidual_naturality`);
-* the naturality of the associator and of the symmetry of `⊗^L` (AxiomMath's
-  `associatorGeneral_naturality_middle`, `associatorGeneral_naturality_right`).
-
 ## References
 
 * [GL26] Lemma 2.10.

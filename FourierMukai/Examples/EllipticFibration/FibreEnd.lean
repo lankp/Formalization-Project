@@ -28,14 +28,6 @@ for an endomorphism `s₀` of `𝒪_{Spec k}`
 * `exists_end_structureObj_eq_pull_of_isGenusOneCurve`: endomorphisms of `𝒪_W` come from the base
   field.
 
-## Implementation notes
-
-### Proof
-
-The structure map `g^♯` generates the global functions of `W` when `π^♯ : k ⟶ Γ(W, 𝒪_W)` is
-surjective (`exists_comp_unitStructureMap_eq_of_surjective`), and `π^♯` is an isomorphism by
-Stacks 0BUG (7) (`Elliptic.IsGenusOneCurve.isIso_globalSections`).
-
 ## References
 
 * [GL26] Theorem 1.7.

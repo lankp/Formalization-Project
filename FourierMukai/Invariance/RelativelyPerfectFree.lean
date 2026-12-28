@@ -45,12 +45,6 @@ relatively perfect over each `Y_i`.  With it, `isEquivalenceOn_transformOver_tfa
 `BaseChange.transform` (`Equivalence.transformDqcIso`), and "induces an equivalence on
 `𝒮`" for the two is the same statement (`Equivalence.isEquivalenceOn_iff_of_iso`).
 
-### Results used
-
-GL26 Remark 2.6 (`isEquivalenceOn_tfae`) and GL26 Corollary 1.4
-(`BaseChange.isRelativelyPerfect_iff_transformOver_preserves`), used by name, with the AxiomMath
-theorems used in `BaseChange.transformAdj`.
-
 ## References
 
 * [GL26] Remarks 2.6, 2.7, 6.3 and 10.10, Corollary 1.4.
@@ -127,10 +121,8 @@ theorem isEquivalenceOn_transformOver_tfae
 
 /-- **Remark 2.7** (`rem:rel_perfect_is_free`): for `f_i : Y_i ⟶ S'` proper morphisms of
 Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on
-`D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`.  Proof:
-`Φ_K` is an exact left adjoint on `D_qc`, so by Remark 2.6 (`isEquivalenceOn_tfae`) it
-induces an equivalence on `D^b_coh` and on `Perf` (`isEquivalenceOn_transformOver_tfae`), and
-Corollary 1.4 (`BaseChange.isRelativelyPerfect_iff_transformOver_preserves`) applies.
+`D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`. The proof
+uses Remark 2.6 and Corollary 1.4.
 
 Source statement: "Let $f_i\colon Y_i\to S$ be proper morphisms of Noetherian algebraic spaces.
 Let $K\in D^-_{coh}(Y_1\times_SY_2)$.  If $\Phi_K$ induces an equivalence on any of $D_{qc}$,

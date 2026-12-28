@@ -44,34 +44,6 @@ Lank–Pauwels, *Gluing weak approximability along recollements* (LP26):
 
 ## Implementation notes
 
-### Proof
-
-Fix `S` closed with quasi-compact complement and the recollement
-`D_{qc,|U| ∩ S}(U) → D_{qc,S}(X) → D_{qc,S ∩ T}(X)` of GL26 Lemma A.4
-(`exists_recollement_dqcZ_of_isOpenImmersion`), with
-`i^* = Lj^*`, `i_* = Rj_*`, `j_! = ` the inclusion.
-
-* The standard `t`-structures of `D_Z` and `D_U` are in the preferred classes
-  (`inPreferredClass_of_weakApproximationData_univ`): on `D_Z` because `U` satisfies standard W.A.,
-  on `D_U` by the `t`-exact equivalence `Lf^*` (GL26 Lemma A.6,
-  `exists_triangulatedEquivalence_edsW`) and standard W.A. of `Y`.
-* So the glued `t`-structure `D_gl` of the two is in the preferred class of `D_{qc,S}(X)`
-  (`inPreferredClass_gluedTStructure`), with the compact generator `G'` of `D_{qc,S}(X)` (Stacks
-  0AEC, 0AED) and LP26 Lemma 5.6 (`exists_hom_shift_eq_zero_of_isCompactObject_dqcZ`).
-* By LP26 Lemma 5.7 (`push_of_isOpenImmersion`) there is `r ≥ 0` with
-  `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ r}_qc(X)`.  The gluing triangle `j_! j^* E → E → i_* i^* E →` gives
-  `D_gl^{≤ 0} ⊆ D^{≤ r}` and, rotated, `D^{≤ 0} ⊆ D_gl^{≤ r + 1}`.
-* So the glued and the standard `t`-structures are equivalent, the standard one is in the preferred
-  class, and [BNP23, Lemma 3.7]
-  (`exists_weakApproximationData_of_inPreferredClass`) gives the weak approximation data.
-
-The last three steps are `exists_weakApproximationData_of_recollement_of_le`
-(`FourierMukai/WeakApproximability/GluedPreferredClass.lean`), with the bounds of Lemma 5.7 as its
-hypotheses.
-
-The gluing triangle used is the first triangle of `FourierMukai.WeakApproximability.Recollement`,
-with the roles of LP26 Proposition 5.8: `D_U = D_{qc,S ∩ T}(X)` with `j_!` the inclusion.
-
 ### Formal statements
 
 * As in `FourierMukai/WeakApproximability/AlgebraicSpace/Basic.lean`: `SatisfiesStandardWA`
@@ -269,10 +241,7 @@ quasi-separated algebraic spaces.  If `U` and `Y` satisfy standard W.A. (Definit
 `X`: for every closed `S ⊆ |X|` with quasi-compact complement there are weak approximation data
 on `D_{qc,S}(X)` whose `t`-structure is the standard one.
 
-Hypotheses as in `satisfiesWA_of_isElementaryDistinguishedSquare` (the W.A. part).  Proof: module
-docstring.
-
-The source statement is quoted at `satisfiesWA_of_isElementaryDistinguishedSquare`. -/
+Hypotheses as in `satisfiesWA_of_isElementaryDistinguishedSquare` (the W.A. part). -/
 @[paper LP26 "prop:A8" "(standard W.A.)"]
 theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
     {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -508,9 +477,8 @@ algebraic spaces: a quasi-compact quasi-separated algebraic space `X` satisfies 
 approximation data on `D_{qc,S}(X)` whose `t`-structure is the standard one.  It is stronger than
 the first claim of Corollary 1.2.
 
-Proof: the induction principle Stacks 09IT, with Proposition 5.8 in its
-standard form (`satisfiesStandardWA_of_isElementaryDistinguishedSquare`), the affine case
-`satisfiesStandardWA_space` and `satisfiesStandardWA_of_iso`. -/
+From Stacks 09IT and Proposition 5.8 in its standard form
+(`satisfiesStandardWA_of_isElementaryDistinguishedSquare`). -/
 @[paper LP26 "cor:weak_approx_spaces" "standard W.A., as in the proof"]
 theorem satisfiesStandardWA_of_qcqs
     (X : AlgebraicSpaces B S hS)

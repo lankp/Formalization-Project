@@ -30,10 +30,6 @@ differential graded `A`-modules.  Then $\beta\otimes_AF$ is a quasi-isomorphism
 
 ## Implementation notes
 
-The proof is by induction along the submodules $F^k$ spanned by the basis elements of degree at
-least `k`: the five lemma for the exact sequences
-$0\to V\otimes_AF^{k+1}\to V\otimes_AF^k\to V\otimes_A\overline{F^k}\to0$, and the union.
-
 The tensor product is AxiomMath's `tensorComplex V F` (Stacks, Tag 09LL).  The complexes
 $V\otimes_AF^k$ and $V\otimes_A\overline{F^k}$ are taken in the coordinates of `LeftSemiFree`.
 

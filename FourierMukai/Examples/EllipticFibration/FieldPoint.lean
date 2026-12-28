@@ -36,22 +36,8 @@ Both are used in the proof of Theorem 1.7
 
 ## Implementation notes
 
-### Proof
-
-* `Hom(𝒪, 𝒪[n]) = Hⁿ(Spec k, 𝒪)` on the small étale site for `n ≥ 0` (`homStructureObjAddEquiv`),
-  which vanishes for `n > 0` because `Spec k` is affine (Stacks 03DW,
-  `isZero_rightDerived_globalSectionsFunctor_of_isAffine`); for `n < 0` it vanishes by the standard
-  t-structure.
-* For `V ∈ D^b_coh(Spec k)`: `Spec k` is Noetherian, so the cohomology sheaves of `V` are coherent
-  (Stacks 08IK, `BaseChange.dbCoh_iff_of_isNoetherian`); a coherent module on `Spec k` is a finite
-  sum of copies of `𝒪` (`isFiniteSumOf_unit_of_coh`,
-  `FourierMukai/Examples/EllipticFibration/FieldPointCoherent.lean`); and a bounded complex whose
-  cohomology objects are finite sums of `𝒪` splits as a finite sum of shifts of `𝒪`, because
-  `Hom(𝒪, 𝒪[k]) = 0` for `k ≥ 2` (`DerivedSplitting.exists_isColimit_cofan_shift`).
-
-The proofs use AxiomMath's `isZero_rightDerived_globalSectionsFunctor_of_isAffine` (Stacks 03DW)
-and, for the splitting, `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`
-(`Spec k` is quasi-separated) and `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian`
+The proof uses AxiomMath's `isZero_rightDerived_globalSectionsFunctor_of_isAffine` (Stacks 03DW),
+`isAbsolutelyQuasiSeparated_yoneda_of_isAffine` and `isPseudoCoherent_iff_of_isNoetherian`
 (Stacks 08IK).
 
 ### Non-vacuity
@@ -138,10 +124,7 @@ proof of Theorem 1.7, `thm:elliptic_fibration_autoequivalence`): for a represent
 `x : Spec k ⟶ X` of a point of an algebraic space, every `V ∈ D^b_coh(Spec k)` is a finite
 coproduct in `D(𝒪_{Spec k})` of shifts `𝒪[n i]`.
 
-Proof: the cohomology sheaves of `V` are coherent (Stacks 08IK on the Noetherian `Spec k`), hence
-finite sums of `𝒪` (`isFiniteSumOf_unit_of_coh`), and `Hom(𝒪, 𝒪[k]) = 0` for `k ≥ 2`
-(`homStructureObj_shift_eq_zero`), so `V` splits (`DerivedSplitting.exists_isColimit_cofan_shift`).
--/
+The proof uses Stacks 08IK. -/
 theorem exists_isColimit_cofan_of_dbCoh
     {X : AlgebraicSpaces B S hS} (x : Representative X) (V : D B S hS x.space)
     (hVb : DbCoh x.space V) :

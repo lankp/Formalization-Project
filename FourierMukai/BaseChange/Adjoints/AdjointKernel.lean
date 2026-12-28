@@ -53,22 +53,6 @@ algebraic spaces, `t' = cubeMap f₁ f₂ t` and `K_T = L(t')^*K`.
 
 ## Implementation notes
 
-### Proof
-
-* 9.3 (1): `K` is `p₂`-quasi-perfect (Proposition 6.2), so Proposition 5.12 at `G = 𝒪` gives
-  `𝐑𝓗om(K, p₂^×A) ≅ K^r ⊗^L L(p₂)^*A`, and `Φ_K ⊣ R(p₁)_*𝐑𝓗om(K, p₂^×(-))`
-  (`transformAdjOfIso`); `K^r ∈ D^b_coh` by Lemmas 5.15 and 5.3
-  (`dbCoh_qcHom_upperTimes_structure`).
-* 9.5: `K` is `p₁`-quasi-perfect (Proposition 6.2) and Theorem 5.18 gives the adjunction
-  (`transformLeftAdj`); `K^ℓ ∈ D^b_coh` as above.
-* 9.3 (2), 9.6: the isomorphism of kernels is Lemma 9.2 on the face `(t', q₂, p₂, t₂)` (resp.
-  `(t', q₁, p₁, t₁)`) of the cube, `θ_□` being invertible by flat base change (Stacks 08IR); `K_T`
-  is pseudo-coherent (Stacks 08H4) and relatively perfect over `Y₂ ×_{S'} T` (resp.
-  `Y₁ ×_{S'} T`) by Corollary 6.18 (resp. Theorem 6.16), so 9.3 (1) (resp. 9.5) applies to `K_T`
-  over `T`.
-* 9.4: `K^r` is `p₂`-quasi-perfect by Lemma 5.10, so `Φ_K` and `Φ_{K^r}` preserve `D^b_coh` by
-  Corollary 1.4 (for `Φ_{K^r}` on `Y₂ ×_{S'} Y₁`), and the adjunction of 9.3 (1) restricts.
-
 ### Formal statements
 
 `p^×` (the right adjoint of `R p_*`, Stacks 0E55) stands for GL26's `p^!`: they are isomorphic for

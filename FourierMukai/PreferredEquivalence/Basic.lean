@@ -44,31 +44,6 @@ satisfy P.E.C. then so does `X` (`pec_of_isElementaryDistinguishedSquare`).
 
 ## Implementation notes
 
-### The proof of Lemma A.8
-
-Let `Z = |X| ∖ |U|`, `v : V → X` a quasi-compact open immersion and `W = |X| ∖ |V|`.
-
-1. The recollement `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,Z ∩ W}(X)` of GL26 Lemma A.4
-   (`WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion`).
-2. The bound `eq:i_shriek_right_amplitude` for `i^!`: `Lj^*` is right `t`-exact (`j` is flat),
-   `Rj_*` has amplitude `a ≥ 0` on `D_qc` (after base change along an étale presentation, by
-   Lipman's Proposition 3.9.2: `WeakApproximability.push_of_isOpenImmersion`), and `i_*` is the
-   inclusion (`le_jStar_of_le`; the three bounds are
-   `WeakApproximability.standardTStructure_le_iStar_of_le`,
-   `WeakApproximability.standardTStructure_le_iLower_of_le`,
-   `WeakApproximability.standardTStructure_le_jShriek_iff`).
-3. A compact generator `P` of `D_{qc,W}(X)`, perfect (Stacks 0AEC), shifted into
-   `D^{≤ 0}_{qc,W}(X)`; `Lj^* P` compactly generates `D_{qc,|U| ∩ W}(U)` (GL26 Lemma A.7,
-   `exists_compact_generator_le_zero_and_pullZ`); a compact generator `P_Z` of
-   `D_{qc,Z ∩ W}(X)`.
-4. The standard `t`-structure on `D_{qc,Z ∩ W}(X)` is equivalent to the one compactly generated
-   by `P_Z`: GL26 Lemma A.6 for `Z ∩ W` and P.E.C. for `Y`
-   (`tStructureEquivalent_of_isElementaryDistinguishedSquare`).
-5. GL26 Lemma A.1 for the recollement in the order written, P.E.C. for `U`
-   (`PEC.tStructureEquivalent_of_le_zero_eq_coprod`), and the inclusions `eq:standard_below_glued`,
-   `eq:glued_below_standard` (`inPreferredClass_of_recollement`,
-   `FourierMukai/PreferredEquivalence/GluingStandard.lean`).
-
 ### Formal statements
 
 * "The standard `t`-structure on `D_{qc,T}(X)` is in the preferred equivalence class"
@@ -506,9 +481,7 @@ square `j : U → X`, `f : Y → X` of quasi-compact quasi-separated algebraic s
 `U = edsOpen B S hS hsq`, `Y = edsEtale B S hS hsq`).  If `U` and `Y` satisfy P.E.C., then so does
 `X`.
 
-Proof: that of GL26 (module docstring), along the recollement of GL26 Lemma A.4
-(`WeakApproximability.exists_recollement_dqcZ_of_isOpenImmersion`), with GL26 Lemmas A.6, A.7 and
-A.1.
+The proof uses GL26 Lemmas A.1, A.4, A.6 and A.7.
 
 Source statement: Consider an elementary distinguished square $j\colon U \to X$ and $f\colon Y \to
 X$ of quasi-compact quasi-separated algebraic spaces. If $U$ and $Y$ satisfy P.E.C., then so does

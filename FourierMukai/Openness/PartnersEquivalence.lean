@@ -17,18 +17,9 @@ public import FourierMukai.Openness.Partners
 /-!
 # Fourier–Mukai partnership is an equivalence relation
 
-GL26 Remark 2.27 (`rem:FMP_is_equivalence_relation`): over a Noetherian algebraic space `S'`,
-being Fourier–Mukai `S'`-partners (`AreFourierMukaiPartners`) is an equivalence relation on proper
-flat morphisms to `S'`.
-
-* Reflexive (`AreFourierMukaiPartners.refl`): the kernel `RΔ_*𝒪_Y` (Lemma 2.25), bounded coherent
-  by Stacks 08GK.
-* Symmetric (`AreFourierMukaiPartners.symm`): `K` is relatively perfect over `Y₂`
-  (Propositions 5.6 and 6.2), so `Φ_K` has the right adjoint `Φ_{K^r}` (Proposition 9.3), an
-  equivalence since `Φ_K` is one; transported to the fibre product `Y₂ ×_{S'} Y₁`, its kernel is
-  bounded coherent by Remark 6.3.
-* Transitive (`AreFourierMukaiPartners.trans`): `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K₁}` (Lemma 2.26), and
-  `K₂ ⋆ K₁ ∈ D^-_coh` (Stacks 08H4, 09J9, 0D0R) is bounded by Remark 6.3.
+GL26 Remark 2.27 (`rem:FMP_is_equivalence_relation`): over a Noetherian algebraic space `S'`, being
+Fourier–Mukai `S'`-partners (`AreFourierMukaiPartners`) is an equivalence relation on proper flat
+morphisms to `S'`.
 
 ## Main results
 

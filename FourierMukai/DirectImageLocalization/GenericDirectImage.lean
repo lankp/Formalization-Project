@@ -32,9 +32,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PointsPullback
 Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces and `i : W ⟶ X` an integral
 closed subspace.  By [Lan26m, Lemma 3.10] a coherent module on the fibre of `f` over the generic
 point of `W` gives a coherent module on `Y` whose derived direct image has the cohomology sheaves
-`i_*(𝒪_W^n)`, up to modules supported in smaller closed subsets.  This file states that lemma in
-`D(X)`, where such a difference is a morphism with cone in a triangulated subcategory, and gives the
-module on the fibre to which the proof of [Lan26m, Theorem 3.11 (1)] applies it.
+`i_*(𝒪_W^n)`, up to modules supported in smaller closed subsets.  In `D(X)` such a difference is a
+morphism with cone in a triangulated subcategory.
 
 ## Main definitions
 

@@ -5,6 +5,8 @@ generalization listed there.
 
     python3 scripts/todo.py
 
+The note of a row in part proved reads `Open: …  Proved: …`; the first half goes to the list.
+
 A row is a to-do unless its status is P (proved with the paper's hypotheses), D (a
 definition), N (a remark with nothing to state) or – (an open question of the source), and not qualified as abstract, categorical, affine or interface-only.  Rows
 proved only in such a restricted form are listed separately: they still need the version
@@ -52,6 +54,7 @@ def main():
         c = classify(status)
         if c is None: continue
         note = re.sub(r'\s+', ' ', rest.split('|')[0]).strip()
+        note = note.removeprefix('Open: ').split('. Proved: ')[0]
         entry = (num, label, status, note)
         if c == 'restricted': later[paper].append(entry)
         else: todo[paper].append((RANK.get(c, 3), entry))

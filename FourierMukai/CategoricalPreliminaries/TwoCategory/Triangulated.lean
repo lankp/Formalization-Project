@@ -69,8 +69,7 @@ triadjunction.
   octahedral axiom (`IsTriangulated`); GL26's translation `T` is `shiftFunctor C (1 : ℤ)`.
 * A triangulated functor `(F, ξ)` is a functor `F` with Mathlib's `Functor.CommShift F ℤ` (GL26's
   `ξ` is `F.commShiftIso 1`; Mathlib asks for the whole compatible family in every degree) and
-  `Functor.IsTriangulated F`.  This is the rendering of Definition B.8 already used in
-  `FourierMukai/CategoricalPreliminaries/TwoCategory/Transadjunction.lean` (COVERAGE: Def B.8).
+  `Functor.IsTriangulated F`.
 * A trinatural transformation (Definition B.6, `def:trinat_trans`) is a natural transformation with
   Mathlib's `NatTrans.CommShift τ ℤ`.  By Lemma B.7
   (`FourierMukai.CategoricalPreliminaries.isTrinatural_tfae`) this is equivalent to GL26's

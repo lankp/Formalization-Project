@@ -3,28 +3,25 @@
 Lean's kernel checks proofs.  It does not check what a statement means: that rests on the definitions the
 statement uses.  This page counts them and says where each was read against the mathematics.
 
-The counts and lists do not cover [Lan26m] yet.  Of AxiomMath's definitions that only its statements use, some are
-still to be read.
-
 ## The whole library
 
-The roots are the 941 labelled theorems of the three tiers and the 480 statements of `Preprints/`.  They depend
+The roots are the 1 500 labelled theorems of the three tiers and the 923 statements of `Preprints/`.  They depend
 on these constants:
 
 | Constants | all | read in `AXIOMMATH_MAP.md` or `AXIOMMATH_TAGS.md` | read in `INTERIOR.md` | unread | with a Stacks tag |
 |---|---|---|---|---|---|
-| the library's | 1 475 | | | | |
-| AxiomMath's, named by the library | 638 | 591 | 47 | 0 | 149 |
-| AxiomMath's, behind those | 2 533 | 207 | 2 326 | 0 | 181 |
+| the library's | 1 742 | | | | |
+| AxiomMath's, named by the library | 825 | 610 | 215 | 0 | 193 |
+| AxiomMath's, behind those | 2 847 | 190 | 2 657 | 0 | 182 |
 
-- **AxiomMath's.**  All 3 171 are read, in [`AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md),
+- **AxiomMath's.**  All 3 672 are read, in [`AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md),
   [`AXIOMMATH_TAGS.md`](../../results/AXIOMMATH_TAGS.md) or [`INTERIOR.md`](INTERIOR.md).  None says something
   other than its source; where one omits a hypothesis or restricts a universe, its row says so.  All but one
   (`CategoryTheory.Filtration.ofAntitone`) are in `StacksFrontier`, which is written by AI and which AxiomMath has
   not reviewed.  None is
   an axiom; 5 are opaque.
-- **The library's.**  504 are in the `Defs.lean` files, 971 in other modules.  The statements of `Preprints/`
-  alone need at most 455 definitions, 379 of them in `Defs.lean` files.
+- **The library's.**  735 are in the `Defs.lean` files, 1 007 in other modules.  The statements of `Preprints/`
+  alone need at most 828 definitions, 716 of them in `Defs.lean` files.
 - **The derived tensor product.**  Three structures in `INTERIOR.md` hold a derived functor with its comparison
   map and shifts.  Such a datum is unique up to a unique compatible isomorphism, and the library uses only the
   canonical one.
@@ -33,13 +30,13 @@ on these constants:
 
 ## The first two tiers
 
-The roots are 309 labelled theorems and 166 statements of `Preprints/`.
+The roots are 356 labelled theorems and 185 statements of `Preprints/`.
 
 | Constants | all | read in `AXIOMMATH_MAP.md` or `AXIOMMATH_TAGS.md` | read in `INTERIOR.md` | unread | with a Stacks tag |
 |---|---|---|---|---|---|
-| the library's | 490 | | | | |
-| AxiomMath's, named by the library | 105 | 94 | 11 | 0 | 34 |
-| AxiomMath's, behind those | 488 | 75 | 413 | 0 | 64 |
+| the library's | 514 | | | | |
+| AxiomMath's, named by the library | 104 | 93 | 11 | 0 | 34 |
+| AxiomMath's, behind those | 489 | 76 | 413 | 0 | 64 |
 
 ## Definitions of the library
 
@@ -47,6 +44,26 @@ These are read against [Lan26m].  Each is the notion of the source.
 
 | Definition | Meaning | Source |
 |---|---|---|
+| `FourierMukai.DirectImageLocalization.IsStructureUnitIso` | $\mathcal{O}_X \to \mathbf{R}f_*\mathcal{O}_Y$ is an isomorphism | Definition 2.7 |
+| `FourierMukai.DirectImageLocalization.supportedKernel`, `FourierMukai.DirectImageLocalization.SupportedQuotient`, `FourierMukai.DirectImageLocalization.toSupportedQuotient` | the objects of $D^b_{\operatorname{coh}, \lvert f\rvert^{-1}(T)}(Y)$ with $\mathbf{R}f_*B \cong 0$, the Verdier quotient by them and the quotient functor | Definition 2.12 (1) |
+| `FourierMukai.DirectImageLocalization.quotientPush` | $\Phi^T_f$: the functor on this quotient which $\mathbf{R}f_*$ induces | Definition 2.12 (2) |
+| `FourierMukai.DirectImageLocalization.baseChangeSystem` | the system of the $Y \times_{\operatorname{Spec}(R)} \operatorname{Spec}(R_j)$ with vertex $Y \times_{\operatorname{Spec}(R)} \operatorname{Spec}(R_\infty)$ | Lemma 2.15 |
+| `DerivedCategory.Koszul.obj`, `DerivedCategory.Koszul.ι`, `DerivedCategory.Koszul.π` | $K(x_1) \otimes^{\mathbf{L}} \cdots \otimes^{\mathbf{L}} K(x_q)$ for the cones $K(x_i)$ of $x_i$ on $R$; the map from $R$; the map to $R$ from the product of the $K(x_i)[-1]$ | Lemma 2.16 |
+| `CategoryTheory.ObjectProperty.IsRetractDense`, `CategoryTheory.Functor.HasRetractDenseImage` | every object is a retract of an object with the property, in a triangulated category the same as a direct summand; the essential image of a functor has this property | Definition 3.2 |
+| `FourierMukai.AlgebraicSpace.eulerChar`, `FourierMukai.AlgebraicSpace.eulerIndex` | $\chi(P, \mathcal{F})$ for $P$ over a field; the index in $\mathbb{Z}$ of the subgroup which the $\chi(P, \mathcal{F})$, $\mathcal{F}$ coherent, generate, which is its nonnegative generator | Definition 3.7 |
+| `FourierMukai.AlgebraicSpace.HasFibreIndexOne` | $d(Y \times_X \operatorname{Spec}\kappa(x)) = 1$, for a monomorphism $\operatorname{Spec}\kappa(x) \to X$ which represents $x$ | Theorem 3.11 (2) |
+| `FourierMukai.DirectImageLocalization.HasFullyFaithfulDirectImages`, `FourierMukai.DirectImageLocalization.HasEquivalenceDirectImages` | for every regular $Y$ proper over $\operatorname{Spec}(A)$ with $\mathcal{O} \cong \mathbf{R}g_*\mathcal{O}_Y$ and every closed point $x$ the functor $\Phi^x_g$ is fully faithful, or an equivalence; $\operatorname{Spec}(A)$ and $Y$ are those of the site | Definition 5.7 |
+| `FourierMukai.DirectImageLocalization.IsAcyclicChain` | quasi-coherent ideals $\mathcal{O}_Y = I_0 \supseteq I_1 \supseteq \cdots$, $I_1 \neq \mathcal{O}_Y$, with $\mathfrak{m}I_j \subseteq I_{j+1}$, $H^i(Y, I_j) = 0$ for $i > 0$ and $j \geq 1$, and some $I_j \subseteq \mathfrak{m}^b\mathcal{O}_Y$ for every $b \geq 1$ | Definition 7.3 |
+| `FourierMukai.AlgebraicSpace.IsBirationalHom` | $f$ is an isomorphism over an open subspace $U$ of $X$ which is dense and has a dense inverse image | Definition 8.2 |
+| `AlgebraicGeometry.divisorFunctions` | on an integral scheme: the sections of $\mathcal{O}_X(D)$ over $U \neq \emptyset$ as a submodule of the function field | Definition 9.2 (1) |
+| `AlgebraicGeometry.AlgebraicCycle.IsLocallyPrincipal` | every point has an open neighbourhood $U$ with $D\vert_U = \operatorname{div}(\psi)$ | Definition 9.2 (2) |
+| `AlgebraicGeometry.RationalSection.properShriek` | the rational section of $h^!\omega$ which the trace maps to $s$, for $h$ proper and birational | Definition 9.9 (1) |
+| `AlgebraicGeometry.Scheme.normalizationIn`, `AlgebraicGeometry.Scheme.fromNormalizationIn` | the normalization $V$ of $W$ in $L$, and $g \colon V \to W$ | Setup 9.15 |
+| `AlgebraicGeometry.IsMaximallyDominating` | generic points of irreducible components are mapped to such points | Definition 9.21 |
+| `FourierMukai.DirectImageLocalization.FibreDimensionLE` | every fibre $Y \times_X \operatorname{Spec}\kappa(x)$ is empty or has dimension at most $e$ | Lemma A.2 |
+| `FourierMukai.Toric.IsRationalCone`, `FourierMukai.Toric.IsFan`, `FourierMukai.Toric.IsRefinement` | a cone generated by finitely many lattice points which contains no line; a finite set of these which contains the faces of its cones and whose cones meet in faces; every cone lies in one of the fan, with the same union | Reminder B.1 |
+| `FourierMukai.Toric.toricScheme` | the schemes $\operatorname{Spec} R[S_\sigma]$, glued along the inclusions of cones; the source has $R = \mathbb{Z}$ | Reminder B.1 |
+| `FourierMukai.Toric.cutFan` | $\Delta_u$: the cones $\sigma \cap H_u^s$ with $\sigma \in \Delta$ and $s \in \{+, -, 0\}$ | Lemma B.3 |
 | `AlgebraicGeometry.crepantDivisor` | $B = h^*(K_W + \Delta) - K_Y$, with $K_Y$ defined by the same rational section as $K_W$ | Lemma 9.13 (3) |
 | `KummerAlgebra` | the ring $B[t_i]/(t_i^w - a_i)$; the unit $u$ and the $z_j$ of the source are the $a_i$ | Lemma 9.20 |
 | `KummerAlgebra.root` | the class of $t_i$ | Lemma 9.20 |
@@ -87,7 +104,7 @@ These are read against [Lan26m].  Each is the notion of the source.
 | `AlgebraicGeometry.IsLogResolution` | $h$ is projective and birational, $Y$ is regular, $\operatorname{Exc}(h)$ has pure codimension one or is empty, and its union with the strict transform of the support of the divisor has strict normal crossings support | Definition 9.9 (3) |
 | `AlgebraicGeometry.IsKltPair` | $\Delta$ is an effective $\mathbb{Q}$-divisor, $K_W + \Delta$ is $\mathbb{Q}$-Cartier, and the discrepancy is greater than $-1$ at every prime divisor of every normal scheme proper and birational over $W$, for one choice of the dualizing complex and the rational section | Definition 9.9 (5) |
 | `AlgebraicGeometry.principalCycle` | $\operatorname{div}(f)$: the coefficient at a prime divisor $P$ is $\operatorname{ord}_P(f)$, and zero on the components on which $f = 0$ | Definition 9.2 (1) |
-| `AlgebraicGeometry.AlgebraicCycle.roundUp`, `AlgebraicGeometry.AlgebraicCycle.roundDown` | $\lceil D \rceil$ and $\lfloor D \rfloor$, coefficientwise | Definition 9.2 (1) |
+| `AlgebraicGeometry.AlgebraicCycle.roundUp` | $\lceil D \rceil$, coefficientwise | Definition 9.2 (1) |
 | `AlgebraicGeometry.AlgebraicCycle.closedSupport` | the closure of the set of points with nonzero coefficient | Definition 9.2 (1) |
 | `AlgebraicGeometry.divisorIdeal` | $\mathcal{O}_W(D)$ for $D \leq 0$ as an ideal sheaf: the functions which lie in $\mathfrak{m}_x^{-D(x)}$ at every point $x$ of codimension one | Definition 9.2 (1) |
 | `AlgebraicGeometry.strictTransform` | the generic point of $h^{-1}_*P$: the only point over the generic point of $P$ | Lemma 9.6 |

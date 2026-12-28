@@ -240,8 +240,7 @@ private theorem bijective_homologyMap_of_isGE_of_isLE (Y : DerivedCategory C) {b
     exact hM (-b) (by lia) _
 
 /-- Let `E` be an object of `D^{[a, b]}` whose cohomology objects `M` satisfy `Extⁿ(U, M) = 0` for
-`n > 0`.  Then `H⁰` is a bijection from `Hom(U[0], E)` to the morphisms `H⁰(U[0]) ⟶ H⁰(E)`.  The
-proof is by induction on the length of `[a, b]`, with the triangle `τ^{≤ b-1} E ⟶ E ⟶ H^b(E)[-b]`.
+`n > 0`.  Then `H⁰` is a bijection from `Hom(U[0], E)` to the morphisms `H⁰(U[0]) ⟶ H⁰(E)`.
 -/
 theorem bijective_homologyMap_of_isHomAcyclic (n : ℕ) (a b : ℤ) (hab : b < a + n)
     (E : DerivedCategory C) [hEa : E.IsGE a] [hEb : E.IsLE b]

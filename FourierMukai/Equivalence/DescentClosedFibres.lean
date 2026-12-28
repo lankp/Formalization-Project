@@ -32,22 +32,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   unit is invertible at the objects of `P` restricts to a fully faithful functor `P → Q`.
 * `isIso_of_isIso_pull_closedPt`: for `f : Y ⟶ S'` proper, `S'` Noetherian, a morphism
   `φ : E ⟶ F` of `D^b_coh(Y)` is invertible as soon as `Lt^*φ` is, for every finite-type
-  representative `x : Spec k ⟶ S'` of a closed point and `t : Y ×_{S'} Spec k ⟶ Y`.  It is applied
-  to `cone(η_P)`.  Proof: the cone `C` lies in `D^b_coh(Y)` (`BaseChange.dbCoh_obj₃`), so
-  `f(Supp C)` is closed (Stacks 07TZ, `|f|` closed); if it were nonempty it would contain a closed
-  point `s` (`rmk:topological_fact_for_stacks`, `AlgebraicSpace.exists_isClosedPt_of_isClosed`) with
-  a finite-type representative `x` (Stacks 0H1U, 06QX,
-  `FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`), and
-  `Lt^*C ≅ 0`.
-  For `q ∈ Supp C` over `s`, a representative `y` of `q` factors as `y = t ∘ h` after a field
-  extension (Stacks 03BT, 03BU, `BaseChange.exists_representative_over`), so `Ly^*C ≅ Lh^*Lt^*C ≅ 0`
-  and `q ∉ Supp C` by Lemma 2.9 (`Openness.isZero_pull_fst_iff`, "⇒"), which is absurd.  So
-  `Supp C = ∅` and `C ≅ 0`.
+  representative `x : Spec k ⟶ S'` of a closed point and `t : Y ×_{S'} Spec k ⟶ Y`.
 * **`descent_dbCoh_closedFibres`: Proposition 10.11 (2)** (`prop:descent2_closed`), both
-  cases.  As in GL26: the unit `η_P` of `Φ_K ⊣ Φ_{K'}` (`descentAdj`) at `P ∈ D^b_coh(Y₁)`, and
-  for equivalences the counit `ε_Q` at `Q ∈ D^b_coh(Y₂)`, are invertible after pulling back to
-  every closed fibre (`eq_ff_descent`, the fibre transform being fully faithful, resp. an
-  equivalence, on `D_qc` by Lemma 10.9 over `Spec k`), hence invertible.
+  cases.
 
 ## Implementation notes
 
@@ -59,13 +46,6 @@ Lemma 9.2 (`BaseChange.isIso_relativeDualBaseChange`); Corollary 9.4
 (`FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport`) and the finite-type
 representatives of closed points
 (`FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`).
-
-### Boundedness
-
-`D^b_coh` statements are applied only on `Y₁`, `Y₂` (to `cone(η_P)`, `cone(ε_Q)`).  On the fibres
-over `Spec k ⟶ S'` (not flat) only `D_qc` is used: the fibre kernel `L(x')^*K` is pseudo-coherent
-(Stacks 08H4) and relatively perfect over both factors (`isRelPerfOver*_baseChangeKernel`, `x`
-quasi-affine by Stacks 09TF), which is what Lemma 10.9 over `Spec k` needs.
 
 ## References
 
@@ -130,7 +110,7 @@ variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 /-- **Closed fibres detect isomorphisms of `D^b_coh`**: for `f : Y ⟶ S'` proper with `S'`
 Noetherian, a morphism `φ` of `D^b_coh(Y)` is invertible if `Lt^*φ` is, for
 `t : Y ×_{S'} Spec k ⟶ Y` and every finite-type representative `x : Spec k ⟶ S'` of a closed point
-of `|S'|` (GL26, proof of Proposition 10.11 (2); module docstring). -/
+of `|S'|` (GL26, proof of Proposition 10.11 (2)). -/
 theorem isIso_of_isIso_pull_closedPt (hS' : IsNoetherianSpace S') (hf : IsProperHom f)
     {E F : D B S hS Y} (φ : E ⟶ F) (hE : DbCoh Y E) (hF : DbCoh Y F)
     (h : ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
@@ -243,9 +223,9 @@ theorem isIso_pull_map_unit_and_counit_representative (hS' : IsNoetherianSpace S
   · have := hdesc.2 (hTl.2.1 heq) A
     exact Functor.map_isIso (Dqc _).ι ((pullQcP (pullback.fst f₂ x.hom)).map (adj.counit.app A))
 
-/-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), for fixed data: if
-the fibre transforms at the finite-type representatives of closed points are fully faithful
-(resp. equivalences) on `D^b_coh`, so is `Φ_K` (module docstring). -/
+/-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), for fixed data: if the
+fibre transforms at the finite-type representatives of closed points are fully faithful (resp.
+equivalences) on `D^b_coh`, so is `Φ_K`. -/
 theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -298,7 +278,7 @@ a closed point of `|S'|`, then so is `Φ_K`.  (The base `T = Spec k` is Noetheri
 requires.) From theorems of AxiomMath, Proposition 3.12 (3) ⇒ (1), Proposition 6.2
 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 9.2
 (`BaseChange.isIso_relativeDualBaseChange`) and Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`), used by name.
+(`BaseChange.dbCoh_obj_of_adjunction_transformOver`).
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If

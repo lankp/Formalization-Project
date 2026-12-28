@@ -46,17 +46,8 @@ The pairing `(E^∨, E)` follows by the symmetry of `⊗^L` (Mathlib's
 
 ## Implementation notes
 
-### Proof
-
-The pairing in `D(𝒪_X)` is AxiomMath's `smallEtaleDerivedDualExactPairing` (Stacks 0FPU): the
-tensor–Hom diagonal `E ⊗^L R𝓗om(E, 𝒪) ⟶ R𝓗om(E, E ⊗^L 𝒪)` is invertible for `E` perfect (Stacks
-0E4Q (1)).  A fully faithful monoidal functor reflects exact pairings (Mathlib's
-`ExactPairing.ofFullyFaithful`), which gives the pairing in `D_qc(X) ⊆ D(𝒪_X)`, for the monoidal
-structure `monoidalDqc`.
-
-The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedDualExactPairing` (Stacks
-0FPU) and, for `D_qc`, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5)
-and `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A).
+The proof uses AxiomMath's `qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5) and
+`qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A).
 
 ### Non-vacuity
 

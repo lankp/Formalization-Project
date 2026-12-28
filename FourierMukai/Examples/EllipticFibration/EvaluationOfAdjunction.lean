@@ -261,8 +261,8 @@ variable (hvan : ∀ n m : ℤ, n ≠ m → ∀ g : N n ⟶ N m, g = 0)
     Nonempty (IsColimit (Cofan.mk (R.obj F) c)))
   [∀ F : C, IsIso (lam.app F)]
 
-/-- **Evaluation data from an adjunction** (module docstring): `G` with `ev` and the coevaluation
-maps `adjCoev`, for the family `X n ≅ L (N n)`. -/
+/-- **Evaluation data from an adjunction**: `G` with `ev` and the coevaluation maps `adjCoev`, for
+the family `X n ≅ L (N n)`. -/
 def adjunctionEvaluationData : EvaluationData X where
   G := G
   ev := ev

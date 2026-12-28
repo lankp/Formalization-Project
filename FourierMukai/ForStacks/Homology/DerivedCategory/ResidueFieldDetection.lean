@@ -20,8 +20,8 @@ import StacksFrontier.Algebra.Homology.DerivedCategory.TruncGEOfIsLESingle
 
 Let `R` be a local ring with maximal ideal `𝔪` and `L` a nonzero module with `𝔪 L = 0`, that is, a
 nonzero direct sum of copies of the residue field.  A finitely generated module `H` with
-`Hom(H, L) = 0` is zero, by Nakayama's lemma.  Hence an object of `D⁻(R)` with finitely generated
-cohomology is zero if it has no nonzero morphism to a shift of `L`.
+`Hom(H, L) = 0` is zero.  An object of `D⁻(R)` with finitely generated cohomology is zero if it has
+no nonzero morphism to a shift of `L`.
 
 ## Main results
 

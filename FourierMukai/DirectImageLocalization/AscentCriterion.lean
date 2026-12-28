@@ -26,8 +26,7 @@ Let `S` be a Noetherian ring and let `p : Z ⟶ Spec S` be a proper morphism of 
 `𝒪_{Spec S} ≅ Rp_* 𝒪_Z`.  The functor `Φ_p : D^b_coh(Z)/ker(Rp_*) ⥤ D^b_coh(Spec S)` is an
 equivalence if each `N ∈ D^b_coh(S)` sits in a triangle `M[n] ⟶ A ⟶ N ⟶ M[n+1]`, with `A` a bounded
 complex of finite free modules and `n` as large as desired, whose first morphism factors on `Z`
-through a bounded coherent complex `G` in a suitable way.  The factorization replaces the complex
-`Lp^*N`, which is unbounded in general, by the cone of `G ⟶ Lp^*A`.
+through a bounded coherent complex `G` in a suitable way.
 
 The affine scheme `Spec S` is an affine object `U` of the big fppf site with `S = Γ(U, 𝒪_U)`.
 

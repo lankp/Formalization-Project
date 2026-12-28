@@ -38,8 +38,8 @@ variable {A : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
 
 /-- Let `P` be a property of objects of `D(𝒜)` that holds for zero and is closed under isomorphisms
 and extensions, and let `K` be an object whose cohomology is concentrated in the `m` degrees
-`a, …, a + m - 1`.  If `P` holds for every cohomology object `H^i(K)[-i]`, then `P` holds for `K`.
-The proof is by induction on `m`, with the truncation triangle of the largest degree. -/
+`a, …, a + m - 1`.  If `P` holds for every cohomology object `H^i(K)[-i]`, then `P` holds for
+`K`. -/
 theorem prop_of_prop_homology (P : ObjectProperty (DerivedCategory A)) [P.ContainsZero]
     [P.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂] (a : ℤ) (m : ℕ)
     (K : DerivedCategory A) (hKa : K.IsGE a) (hK : K.IsLE (a + m - 1))

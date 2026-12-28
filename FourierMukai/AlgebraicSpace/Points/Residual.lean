@@ -25,7 +25,7 @@ two representatives of one point are dominated by a third (`exists_common_repres
 Stacks 03BT), and every point of `Y ×_X Spec k` lies over the point represented by
 `Spec k ⟶ X` (`ptsMap_ptsMap_fst`).
 
-## The model and the proof
+## The model
 
 `|X|` is AxiomMath's quotient of the field-valued points of `X` by the relation "have a common
 extension" (Stacks 03BT, 03BU; `AlgebraicSpace.Pts`), a representative is a field-valued point

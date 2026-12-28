@@ -24,19 +24,14 @@ presentation, `isPerfect_of_isFlat_of_isLocallyOfFinitePresentation`):
 The same case along a **quasi-compact open immersion** `v`, with GL26's hypothesis on `f` (the base
 change): `isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect`, for `f` perfect (for `f`
 of finite type with Noetherian target, equivalently of finite Tor dimension: Stacks 0687 / 069C,
-`isPerfect_iff_hasFiniteTorDimension` in `FiniteTorDimension.lean`).  Proof: [Nee23, Lemma 5.20 (i)]
-for open immersions (`isIso_upperTimesBaseChange_app_of_isPerfect_pull`), whose perfectness
-hypothesis `Lv^*Rg_*c ≅ Rf_*Lu^*c` perfect holds by Stacks 0E4U for `f`
-(`isPerfect_pull_push_of_isPerfect`, [Nee23, Corollary 5.18 (i)]).
+`isPerfect_iff_hasFiniteTorDimension` in `FiniteTorDimension.lean`).
 
 `isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect` is the case `v` étale and quasi-affine and
 `g` perfect of `isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect`
 (`FlatPerfectBaseChange.lean`): then `f` is perfect too (Stacks 0E4R).
 
-Proof: the argument of `isIso_upperTimesBaseChange_app_of_isEtale` (Stacks 0E5I; [Nee23, Lemma 5.20
-(ii)]), with the trace maps at a perfect generator `M` of `D_qc(X)` invertible for every `E` by
-Stacks 0GG4 (1) (AxiomMath's `isIso_smallEtalePushforwardTrace_of_isPerfect`): `Rg_*M` and
-`Rf_*Lu^*M` are perfect by Stacks 0E4U (`isPerfect_derivedModulePushforward_of_isProper`).
+The proof uses AxiomMath's `isIso_smallEtalePushforwardTrace_of_isPerfect` (Stacks 0GG4 (1)) and
+`isPerfect_derivedModulePushforward_of_isProper` (Stacks 0E4U).
 
 ## Main results
 

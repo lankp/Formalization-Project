@@ -32,18 +32,12 @@ holds for the restricted functor `Rj_* : D_{qc,|U| ∖ V}(U) ⥤ D_{qc,|X| ∖ V
 
 ## Implementation notes
 
-The proof is LP26's.  `Rj_*` lands in `D_qc(X)` by Stacks 08FA (`pushQc`) and preserves small
-coproducts by Stacks 08FB, in AxiomMath's form for `D_QCoh`
-(`AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward`); the bound is that
-of `push_of_isOpenImmersion` (Lipman's Proposition 3.9.2 on an affine étale presentation).  For the
-restriction, `D_{qc,|U| ∖ V}(U)` has the coproducts of `D_qc(U)` (Stacks 08F3 and the remark before
-0AED, `AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`,
-`AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn`; `|U| ∖ V` is
-closed), `Rj_*` sends them to coproducts of `D_qc(X)`, and the inclusion of `D_{qc,|X| ∖ j(V)}(X)`
-in `D_qc(X)`, being fully faithful, reflects them.  `|X| ∖ V` is `(j '' V)ᶜ`, the complement of the
-image of `V` under the points map of `j`.
-
-The `D(𝒪)` forms (`push_of_isOpenImmersion`, `push_of_isOpenImmersion_supported`) are variants.
+The proof uses Lipman's Proposition 3.9.2, Stacks 08F3, 08FA, 08FB and AxiomMath's
+`AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward`,
+`AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse` and
+`AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn`. `|X| ∖ V` is
+`(j '' V)ᶜ`, the complement of the image of `V` under the points map of `j`. The `D(𝒪)` forms
+(`push_of_isOpenImmersion`, `push_of_isOpenImmersion_supported`) are variants.
 
 ## References
 

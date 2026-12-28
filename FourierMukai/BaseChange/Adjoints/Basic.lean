@@ -12,7 +12,7 @@ public import FourierMukai.IntegralTransform.Characterizations
 # Characterizing lemmas for the integral transform on `D_qc`
 
 Lemmas on the definitions of `FourierMukai/BaseChange/Adjoints/Defs.lean`: the transform as a
-composite of three functors.  Other files use them, and not the bodies of the definitions.
+composite of three functors.
 -/
 
 @[expose] public noncomputable section

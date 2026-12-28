@@ -13,8 +13,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
 # The coherent modules supported on a set of points
 
 For an algebraic space `X` and `T ⊆ |X|`, the coherent `𝒪_X`-modules supported on `T` are a Serre
-class in `Coh(X)`, so that they form an abelian category.  The API is in
-`FourierMukai/AlgebraicSpace/Coherent/Supported.lean`.
+class in `Coh(X)`, so that they form an abelian category.
 
 ## Main definitions
 

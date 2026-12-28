@@ -25,8 +25,8 @@ ideal, and let `ι : Spec (A / J) ⟶ Spec A` be the closed immersion.  The morp
 through `ι` if and only if `J 𝒪_W = 0`, and the closed subspace `W ×_{Spec A} Spec (A / J)` of `W`
 is defined by the ideal `J 𝒪_W`.
 
-Both rest on one fact: for a morphism `h : V ⟶ W` the ideal `J 𝒪_W` lies in the kernel of
-`h♯ : 𝒪_W ⟶ h_*𝒪_V` if and only if `A ⟶ Γ(V, 𝒪_V)` maps `J` to zero.
+For a morphism `h : V ⟶ W` the ideal `J 𝒪_W` lies in the kernel of `h♯ : 𝒪_W ⟶ h_*𝒪_V` if and only
+if `A ⟶ Γ(V, 𝒪_V)` maps `J` to zero.
 
 ## Main results
 

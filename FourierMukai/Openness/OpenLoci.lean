@@ -30,43 +30,6 @@ and `fm(K)` (Definition 12.1) are open in `|S'|`.
   is invertible, and an equivalence iff moreover `Lt₂^*(ε_{G₂})` is invertible.
 * `isOpen_FMLocus_and_isOpen_fmLocus`: **Theorem 12.3**.
 
-## Implementation notes
-
-### Proof
-
-Let `Φ_K ⊣ Φ_{K'}` be the adjunction of Proposition 9.3 on `D_qc`, `G_i` compact generators of
-`D_qc(Y_i)`, `C₁ = cone(η_{G₁})`, `C₂ = cone(ε_{G₂})`.
-
-1. *The cones lie in `D^b_coh`*: `G_i` is perfect, hence in `D^b_coh(Y_i)`;
-   `Φ_K(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)` because `K` is relatively perfect over
-   `Y₁` (Proposition 6.8, `BaseChange.transformOver_preserves_dbCoh_of_isRelativelyPerfect`);
-   `Φ_{K'}(D^b_coh(Y₂)) ⊆ D^b_coh(Y₁)` is Corollary 9.4
-   (`BaseChange.dbCoh_obj_of_adjunction_transformOver`); and `D^b_coh` is
-   closed under cones (`BaseChange.dbCoh_obj₃`).
-2. *At a representative `t : Spec k ⟶ S'`* (quasi-affine, Stacks 09TF; not flat in general), with
-   the adjunction `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (`Equivalence.baseChangeDescentAdj`, unit `η'`,
-   counit `ε'`): `Lt_i^*G_i` is a compact generator of `D_qc(Y_i ×_{S'} Spec k)`
-   (`Openness.isCompactGeneratorQc_pull`), so by GL26 Lemma 2.5 `Φ_{L(t')^*K}` is fully faithful iff
-   `η'_{Lt₁^*G₁}` is invertible, and an equivalence iff moreover `ε'_{Lt₂^*G₂}` is; by
-   `eq:ff_descent1`, `eq:ff_descent2` (`Equivalence.eq_ff_descent`) these are `Lt₁^*(η_{G₁})` and
-   `Lt₂^*(ε_{G₂})`, which are invertible iff `Lt₁^*C₁ ≅ 0`, `Lt₂^*C₂ ≅ 0`.
-3. Lemma 2.9 for `C_i ∈ D^b_coh(Y_i)` and the closedness of `f_i` give the loci as complements of
-   closed sets (`Openness.loci_eq_compl_of_cones`).
-
-`L(t')^*K` is quasi-perfect over `Y₂ ×_{S'} Spec k` by Proposition 6.2 applied to a
-pseudo-coherent object which is relatively perfect over `Y₂ ×_{S'} Spec k`
-(`BaseChange.isRelPerfOverSnd_baseChangeKernel`, `t` quasi-affine).
-
-Step 2 compares the arrows (`eq_ff_descent`) and holds for every representative; the independence of
-the representative is that of `Lt_i^*C_i ≅ 0` (`isZero_pull_fst_iff`).
-
-The proof uses Lemma 9.2 (`BaseChange.isIso_relativeDualBaseChange`), Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`), Lemma 3.2
-(`AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`), Proposition 6.2
-(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Proposition 3.12, (3) ⇒ (1)
-(`Perfectness.perf_of_tensorPointBounded`) and Lemma 2.9
-(`FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport`).
-
 ## References
 
 * [GL26] Theorem 12.3, Lemma 2.5.
@@ -251,12 +214,8 @@ private theorem exists_dbCoh_cones_unit_counit (hS' : IsNoetherianSpace S')
           ((pull (pullback.fst f₂ x.hom)).map_distinguished _ hT₂)).symm⟩⟩
 
 /-- **Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`): in Setup 2.20, for
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `FM(K)` and
-`fm(K)` are open in `|S'|`.  Proof (module docstring): with `η`, `ε` the unit and counit of
-`Φ_K ⊣ Φ_{K'}` on `D_qc` and `G_i` compact generators, the cones `C₁ = cone(η_{G₁})`,
-`C₂ = cone(ε_{G₂})` lie in `D^b_coh(Y_i)` (Proposition 6.8, Corollary 9.4), and
-`fm(K) = |S'| ∖ f₁(Supp C₁)`, `FM(K) = |S'| ∖ (f₁(Supp C₁) ∪ f₂(Supp C₂))`
-(`fibre_iff_isIso_pull_unit`, `loci_eq_compl_of_cones`).
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `FM(K)` and `fm(K)`
+are open in `|S'|`.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  Then

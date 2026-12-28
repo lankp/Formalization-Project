@@ -32,14 +32,8 @@ In (4) each `Ly^*E` is bounded, with bounds that may depend on `y`.
 
 ## Implementation notes
 
-The proof follows AxiomMath's proof of 068V on spaces, with the ring-level Stacks 068W
-(`StacksDraft.Perfect.isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria`)
-in place of the ring-level 068V: on a surjective étale chart `φ : h_{Spec A} ⟶ Y`,
-`φ^*E ≅ ε^*(P~)` for a bounded above complex `P` of finite free `A`-modules; the derived fibre of
-`P` at a prime `𝔮` of `A` is a derived fibre of `E` at a field-valued point, so it vanishes in
-low degrees; `P` is bounded below since `E` is and `ε^*((-)~)` reflects vanishing of cohomology;
-so `P` is perfect by 068W, and then perfect on the chart (Stacks 08HG) and on `Y` (perfectness
-is étale local).
+The proof uses the ring-level Stacks 068W, AxiomMath's
+`StacksDraft.Perfect.isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria`.
 
 The boundedness of `E` from below is needed: it is part of GL26's hypothesis `E ∈ D^b_qc(X)`.
 
@@ -273,10 +267,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Proposition 3.12** (`prop:perfectness`), (4) ⇒ (1) (`prop:perfectness4` ⇒
 `prop:perfectness1`), as stated: on a quasi-compact `X`, a pseudo-coherent `E ∈ D^b_qc(X)` with
 `Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point is perfect.  The bounds may
-depend on `i`; the proof is Stacks 068W on `X`
-(`isPerfect_of_isPseudoCoherent_of_isGE_of_forall_fieldValuedPoint`,
-`FourierMukai/Perfectness/FibreBounds.lean`).  This is also the "Moreover" clause of Proposition
-3.12, for `X` quasi-compact only.
+depend on `i`.  This is also the "Moreover" clause of Proposition 3.12, for `X` quasi-compact only.
 
 Source statement: Moreover, $\eqref{prop:perfectness4} \implies \eqref{prop:perfectness1}$ holds for
 every quasi-compact algebraic space $X$ and every pseudocoherent $E\in D^b_{\operatorname{qc}}(X)$.
@@ -316,8 +307,7 @@ theorem perf_of_tensorPointBounded
 
 /-- **Lemma 3.4** (`lem:45`), on a quasi-compact `X`, a pseudo-coherent `E ∈ D^b_qc(X)` with
 `Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point satisfies
-`R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.  The proof is GL26's: `E` is perfect
-(Proposition 3.12, `prop:perfectness`, (4) ⇒ (1), by Stacks 068W), then (1) ⇒ (8).
+`R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.
 
 The statement does not need `X` to be quasi-separated, which the source assumes.
 

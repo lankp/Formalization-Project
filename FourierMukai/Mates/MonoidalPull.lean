@@ -44,21 +44,6 @@ Stacks 07A4 is compatible with the associators of `⊗^L`) and, for `D_qc`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` and
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`.
 
-### Related files
-
-That `Lg^*` is *symmetric* monoidal is `FourierMukai/Mates/BraidedPull.lean`.  That `d_{f,g}` is a
-monoidal natural isomorphism (from AxiomMath's
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`) is
-`BaseChange.isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom`, with `isMonoidal_pullComp_hom`
-(on `D(𝒪)`) and `isMonoidal_pullComp_qc` (on `D_qc`) in
-`FourierMukai/BaseChange/Adjoints/MonoidalBaseChange.lean`; `L(𝟙)^* ≅ 𝟭`, `R(𝟙)_* ≅ 𝟭` and `c_{f,g}`
-are monoidal in `FourierMukai/Mates/MonoidalPseudofunctor.lean` (`dqcPullPushData_isMonoidal`);
-"closed" is `FourierMukai/Mates/MonoidalClosed.lean`; the lax monoidal structure of `Rf_*` is
-Mathlib's `Adjunction.rightAdjointLaxMonoidal`, whose tensorator is the relative cup product
-(`BaseChange.pushPairing_eq_μ`), and the base change maps are monoidal for it
-(`BaseChange.isMonoidal_theta_qc`, doctrinal adjunction `isMonoidal_mateEquiv`).  The projection
-formula is `FourierMukai/RelativelyQuasiPerfect/`.
-
 ### Non-vacuity
 
 The structures are data for every morphism of algebraic spaces.

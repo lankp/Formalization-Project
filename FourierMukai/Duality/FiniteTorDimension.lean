@@ -39,20 +39,7 @@ pseudo-coherent, so it is perfect if and only if it has finite Tor dimension.
 
 ## Implementation notes
 
-### Proof
-
-Perfectness of a scheme morphism is the affine-local property attached to perfectness of ring maps,
-which is pseudo-coherence together with finite Tor dimension (Stacks 0686, 0687; AxiomMath's
-`perfect_eq_affineLocally`).  Let `φ : U ⟶ V` be the scheme morphism of a commuting square of étale
-charts of `f`; it is pseudo-coherent if `f` is.  If `Y` is Noetherian, then the chart `V` is locally
-Noetherian (Stacks 03E8, `exists_atlas_iff_forall_etale`), and `φ` is pseudo-coherent if it is
-locally of finite type (Stacks 0684).  For affine opens `W ⊆ V` and `W' ⊆ φ⁻¹W`, the open subschemes
-are objects of the site (AxiomMath's `openSub`), étale over `X` and `Y`, and the restriction
-`φ.resLE W W'` is a morphism of the site between them (AxiomMath's `openSubMap`); so the hypothesis
-gives that its ring map on global sections has finite Tor dimension, and that ring map is the ring
-map `φ.appLE W W'` up to the isomorphisms `Γ(W, ⊤) ≅ Γ(V, W)`.  The converse reads the same ring
-maps off the chart squares of affine schemes, where perfectness is perfectness of the ring map on
-global sections.
+The proof uses AxiomMath's `exists_atlas_iff_forall_etale` (Stacks 03E8).
 
 ## References
 
@@ -121,7 +108,7 @@ theorem _root_.AlgebraicGeometry.Space.HasFiniteTorDimension.hasFiniteTorDimensi
     finiteTorDimensionRingHom_propertyIsLocal.respectsIso.cancel_right_isIso] at hftd
 
 /-- **Stacks 0687 for algebraic spaces**, one direction: a pseudo-coherent morphism `f : X ⟶ Y` of
-algebraic spaces of finite Tor dimension is perfect.  Proof: module docstring. -/
+algebraic spaces of finite Tor dimension is perfect. -/
 theorem isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hpcf : Space.IsPseudoCoherent B S hS f.hom) (h : HasFiniteTorDimension f) :
     Space.IsPerfect B S hS f.hom := by

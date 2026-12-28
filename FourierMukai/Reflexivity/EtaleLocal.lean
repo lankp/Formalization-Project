@@ -27,20 +27,9 @@ For GL26 **Lemma 8.3** (`lem:derived_reflexive_by_covers`), which is
 
 ## Implementation notes
 
-### Proof
-
-By Stacks 08JB via 04LX
-(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`) and the
-compatibility of the canonical morphism with pullback (`pull_map_reflexMap_comp`), `Ls^*δ_E` is
-invertible iff `δ_{Ls^*E}` is (`isIso_pull_map_reflexMap_iff`).  `Ls^*` preserves pseudo-coherence
-(Stacks 08H4) and, `s` being flat, boundedness.  For `s` surjective, `δ_E` is invertible by **Lemma
-2.14** (`AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`): its source `E` and its
-target `R𝓗om(R𝓗om(E, A), A)` lie in `D_qc(X)`, the latter by Stacks 0A8A.
-
-The proofs use Lemma 2.14 and AxiomMath's
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`,
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` and
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
+The proof uses AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`,
+`isPseudoCoherent_smallEtaleDerivedModulePullback` and `qcohDerived_smallEtaleDerivedSheafHom`
+(Stacks 0A8A).
 
 ## References
 

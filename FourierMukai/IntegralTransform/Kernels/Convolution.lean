@@ -29,37 +29,18 @@ moreover `f₁` is proper and flat, `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K�
 
 ## Implementation notes
 
-### Proof
+The statement is Huybrechts, *Fourier–Mukai transforms in algebraic geometry*, Proposition 5.10.
 
-The statement is Huybrechts, *Fourier–Mukai transforms in algebraic geometry*, Proposition 5.10; the
-proof uses the projection formula (Stacks 08IN) and flat base change (Stacks 08IR).  With `q₁, q₂`
-the projections of `Y₁₂ = Y₁ ×_S Y₂` (GL26's `p_1`, `p_2` of Setup 2.20, `setup:fm_cube_pullback`),
-`r₂, r₃` those of `Y₂₃`, `s₁, s₃` those of `Y₁₃` and `Y₁₂₃ = Y₁₂ ×_{Y₂} Y₂₃` (`triple`), for `E ∈
-D_qc(Y₁)`:
+The projections are `q₁, q₂` of `Y₁₂ = Y₁ ×_S Y₂` (GL26's `p_1`, `p_2` of Setup 2.20,
+`setup:fm_cube_pullback`), `r₂, r₃` of `Y₂₃`, `s₁, s₃` of `Y₁₃`, and `p₁₂, p₁₃, p₂₃` of
+`Y₁₂₃ = Y₁₂ ×_{Y₂} Y₂₃` (`triple`).  `Φ_{K₂}Φ_{K₁}` and `Φ_{K₂⋆K₁}` are compared through
+`Rr₃_*Rp₂₃_*(Lp₁₂^*(Lq₁^*E ⊗ K₁) ⊗ Lp₂₃^*K₂)`, by natural transformations on all of `D(𝒪_{Y₁})`: the
+left one is written out in the statement of `isIso_convLeft_app`, the right one is `convRight`.
+They are invertible at objects of `D_qc(Y₁)`.
 
-`Φ_{K₂}Φ_{K₁}E = Rr₃_*(Lr₂^*Rq₂_*(Lq₁^*E ⊗ K₁) ⊗ K₂)` `  ⟶ Rr₃_*(Rp₂₃_*Lp₁₂^*(Lq₁^*E ⊗ K₁) ⊗ K₂)`
-(base change for the cartesian square `Y₁₂₃`, `q₂` flat)
-`  ⟶ Rr₃_*Rp₂₃_*(Lp₁₂^*(Lq₁^*E ⊗ K₁) ⊗ Lp₂₃^*K₂)` (projection formula for `p₂₃`)
-`  ≅ Rs₃_*Rp₁₃_*(Lp₁₃^*Ls₁^*E ⊗ (Lp₁₂^*K₁ ⊗ Lp₂₃^*K₂))` (07A4, associativity, 0D6D, 0D6E)
-`  ⟵ Rs₃_*(Ls₁^*E ⊗ Rp₁₃_*(Lp₁₂^*K₁ ⊗ Lp₂₃^*K₂)) = Φ_{K₂⋆K₁}E` (symmetry, projection formula for
-`p₁₃`).
-
-Both comparisons are natural transformations on all of `D(𝒪_{Y₁})`: the left one is written out in
-the statement of `isIso_convLeft_app` (see the note before `convLeft₀`), the right one is
-`convRight`.  They are invertible at objects of `D_qc(Y₁)` (`isIso_convLeft_app`,
-`isIso_convRight_app`).  The morphism
-conditions: `q₂` is a base change of `f₁`, hence flat, quasi-compact and quasi-separated; `p₂₃` is a
-base change of `q₂`; `p₁₃` is a base change of `f₂` (`isPullback_triple`); proper morphisms are
-quasi-compact and quasi-separated.
-
-The proof uses AxiomMath's `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`
-(Stacks 0A1K/08IR, the pushed morphism flat),
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (Stacks 0D6D, the two spellings
-of the composition isomorphism agree; used, as in `FourierMukai/BaseChange/Cube.lean`, to identify
-AxiomMath's base change map with `θ_□`),
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN),
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` and
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F4, 08F5).
+The proof uses AxiomMath's `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN),
+`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4) and
+`qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5).
 
 ### Formal statements
 

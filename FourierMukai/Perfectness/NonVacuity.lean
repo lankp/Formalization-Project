@@ -13,21 +13,13 @@ public import FourierMukai.Statements.NonVacuity
 # Non-vacuity for GL26 §3 over algebraic spaces
 
 Every hypothesis-carrying notion of `FourierMukai/Perfectness/Affine.lean` and
-`FourierMukai/Perfectness/Characterization.lean` is satisfiable.
-
-* **Representatives exist**: over the spectrum of a field `k` (lying in the site), the base space
-  has the representative `𝟙 : Spec k ⟶ Spec k` (`baseRepresentative`); every point of every
-  space has one (`Representative.exists_represents`).
-* **Quasi-compact quasi-separated spaces exist**: the base space over an affine `S`
-  (`baseSpace_qcqs`, from AxiomMath's `isAbsolutelyQuasiSeparated_of_isAffineSpace`, Stacks 03JX,
-  and `isQuasiCompactSpace_yoneda_of_isAffine`).
-* **Every condition of Proposition 3.12 holds for the zero object**, which is perfect,
-  pseudo-coherent and in `D^b_qc` (`conditions_of_isZero`); finite flat dimension holds for the
-  zero object (`hasFiniteFlatDimension_of_isZero`).
-
-The hypotheses of Lemmas 3.1 and 3.3 hold together over `Spec k`
-(`FourierMukai.Examples.dbqc_push_representative_nonVacuity`,
+`FourierMukai/Perfectness/Characterization.lean` is satisfiable. Every point of every space has a
+representative (`Representative.exists_represents`), and the hypotheses of Lemmas 3.1 and 3.3 hold
+together over `Spec k` (`FourierMukai.Examples.dbqc_push_representative_nonVacuity`,
 `FourierMukai.Examples.dbqc_pull_representative_of_dbqc_tensorObj_push_nonVacuity`).
+
+The proofs use AxiomMath's `isAbsolutelyQuasiSeparated_of_isAffineSpace` (Stacks 03JX) and
+`isQuasiCompactSpace_yoneda_of_isAffine`.
 
 ## Main definitions
 

@@ -32,7 +32,7 @@ which are in `FourierMukai/WeakApproximability/Defs.lean`: the shift intervals `
 
 * `FourierMukai.WeakApproximability.Coprod.le`: the universal property of `Coprod P`.
 
-## Renderings (documented, not weakenings)
+## Implementation notes
 
 * `Coprod P` is the inductive closure: it contains `P`, is closed under
   isomorphisms, under colimits over `Discrete J` for `J : Type w` (small coproducts, for

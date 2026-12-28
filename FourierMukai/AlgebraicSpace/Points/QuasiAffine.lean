@@ -31,30 +31,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proof
+As in GL26, "quasi-separated" and "quasi-affine scheme" are absolute (Stacks 03BS (3)): over
+`Spec ℤ`.
 
-GL26: quasi-separated algebraic spaces have quasi-affine diagonal (Stacks 03HK, 05W7, 082J), so
-the claim follows from Lemma 2.18 (`lem:quasi-affine_via_diagonal`) applied to `U ⟶ X ⟶ Spec ℤ`.
-
-Here, as in GL26, "quasi-separated" and "quasi-affine scheme" are absolute (Stacks 03BS (3)):
-over `Spec ℤ`.  So the argument runs over the base `Spec ℤ` (the terminal scheme, which every big
-fppf site contains), along AxiomMath's lower-shriek extension `Λ` from spaces over `S` to spaces
-over `Spec ℤ` (Stacks 03I5; `viewOverIntegers` is `Λ` on objects):
-
-1. `ΛX` is an algebraic space over `Spec ℤ` (Stacks 03I4 (3), AxiomMath's
-   `isAlgebraicSpace_relocalize`), and so is `ΛU ≅ h_U` (03I4 (2), `relocalizeYonedaIso`).
-2. `X` absolutely quasi-separated means that the diagonal of `ΛX` over `Spec ℤ` is quasi-compact;
-   it is then quasi-affine (Stacks 02X3, AxiomMath's
-   `presheaf_isQuasiAffineHom_diag_of_isQuasiSeparatedOver`: the diagonal is representable,
-   separated, locally quasi-finite (02X4), and a separated quasi-finite morphism of schemes is
-   quasi-affine (02LR)).
-3. `U ⟶ Spec ℤ` is quasi-affine, `U` being a quasi-affine scheme (AxiomMath's
-   `isQuasiAffineHom_of_isQuasiAffine`).
-4. **Lemma 2.18** over `Spec ℤ` (`AlgebraicSpace.isQuasiAffineHom_of_comp_of_diagonal`) gives that
-   `Λf : ΛU ⟶ ΛX` is quasi-affine.
-5. `Λ` reflects the property for the representable morphism `f` (AxiomMath's
-   `OverShriek.presheaf_of_presheaf_map_relocalize`; Stacks 03WM (1) ⇔ (2),
-   `presheaf_isQuasiAffineHom_iff`), since it does not change underlying morphisms of schemes.
+The proof uses AxiomMath's `viewOverIntegers`, `isAlgebraicSpace_relocalize`, `relocalizeYonedaIso`,
+`presheaf_of_presheaf_map_relocalize` and `presheaf_isQuasiAffineHom_iff`.
 
 ### Formal statements
 
@@ -184,8 +165,7 @@ theorem isQuasiAffineHom_toIntegersSpace_of_isQuasiAffine (U : BigFppfOver B S h
   exact isQuasiAffineHom_of_presheaf hpre
 
 /-- **Lemma 2.19** (`lem:quasi_affine_diagonal`): let `X` be a quasi-separated algebraic space.
-Then every morphism `f : U ⟶ X` from a quasi-affine scheme `U` is quasi-affine.  Proof: Lemma 2.18
-over `Spec ℤ`, the diagonal of `X` being quasi-affine (module docstring).
+Then every morphism `f : U ⟶ X` from a quasi-affine scheme `U` is quasi-affine.
 
 Source statement: Let $X$ be a quasi-separated algebraic space. Then every morphism to $X$ from a
 quasi-affine scheme is quasi-affine. -/

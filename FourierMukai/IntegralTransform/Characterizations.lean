@@ -11,8 +11,7 @@ public import FourierMukai.IntegralTransform.Defs
 # Characterizing lemmas for integral transforms
 
 Lemmas on the definitions of `FourierMukai/IntegralTransform/Defs.lean`: the values of the functor
-of a span, of the map of fibre products under base change and of the fibre transform.  Other files
-use them, and not the bodies of the definitions.
+of a span, of the map of fibre products under base change and of the fibre transform.
 -/
 
 @[expose] public noncomputable section

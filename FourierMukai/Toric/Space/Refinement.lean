@@ -27,8 +27,7 @@ Let `Δ'` be a refinement of a fan `Δ`, with morphism $f : X_{Δ'} → X_Δ$ of
 `X` be a Noetherian algebraic space.  The morphism $f × \mathrm{id}_X$ is proper, the derived direct
 image of its structure sheaf is the structure sheaf, and the induced functor from the Verdier
 quotient of $D^b_{\mathrm{coh}}$ by its kernel is an equivalence, with supports in every closed
-subset.  The two fans have a common sequence of cuts, and each cut has fibres of dimension at most
-one.
+subset.
 
 ## Main results
 

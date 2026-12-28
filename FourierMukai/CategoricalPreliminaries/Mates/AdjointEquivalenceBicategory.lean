@@ -411,11 +411,7 @@ theorem isIso_mateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (�
 
 /-- **Lemma 7.11(3)** (`lem:when_mate_correspondence_preserves_isos3`) in a bicategory: if `g` and
 `h` (GL26's `H` and `K`) are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and only if its
-right mate `HG ⟶ G'K` is.  The proof is that of [GL26]: `g` and `h` have left adjoint quasi-inverses
-`g'`, `h'`; by Lemma 7.6 (`mateEquiv_trans_mateEquiv`) for the square of right adjoints `r₁`, `h`,
-`g`, `r₂`, the right mate of `α` is the conjugate of the left mate `α₀ : l₂ ≫ h' ⟶ g' ≫ l₁` of `α`
-with respect to `g' ⊣ g` and `h' ⊣ h`; conjugation preserves and reflects isomorphisms by (1), and
-so does `α₀ ↦ α` by (2).
+right mate `HG ⟶ G'K` is.
 
 Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
 HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an

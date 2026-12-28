@@ -16,27 +16,12 @@ public import FourierMukai.RelativelyQuasiPerfect.DualQuasiPerfect
 /-!
 # GL26 Lemma 5.15 over algebraic spaces: `f^!` preserves `D^+_coh`
 
-Guisado Villalgordo–Lank (GL26), **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`): for
-`f : Y ⟶ X` a separated morphism of finite presentation between Noetherian algebraic spaces,
-`f^! D^+_coh(X) ⊆ D^+_coh(Y)`.
+Guisado Villalgordo–Lank (GL26), **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`). `D^+_coh`
+is stated through the cohomology sheaves (`AlgebraicSpace.DplusCoh`), and `f^! = Lj^*p^×` for a
+compactification of `f`.
 
-`dplusCoh_upperShriek_obj` proves it for every compactification `c` of `f` (`f^! = Lj^*p^×`) and
-`E ∈ D^+_coh(X)`, `f^!E ∈ D^+_coh(Y)`, with `D^+_coh` stated through the cohomology sheaves
-(`AlgebraicSpace.DplusCoh`).
-
-The proof works over affine étale charts `s : U ⟶ X` and `t : V ⟶ Y' = Y ×_X U`
-(`exists_noetherian_chart`), with `V' = V ×_{Y'} V` and projections `t₁, t₂ : V' ⟶ V`:
-* `exists_compactification_dplusCoh_upperShriek_upperShriek`: on `V`, `t^!f'^! ≅ (f' ∘ t)^!`
-  (Lemma 2.21 case (4), `isIso_rho_app_of_dplusQc`, with the data from Nagata,
-  `nonempty_compactification`), and `(f' ∘ t)^!` preserves `D^+_coh` for a compactification by a
-  projective scheme (`exists_compactification_dplusCoh_upperShriek`: Stacks 0E6E, 0AU1), hence for
-  every one (`nonempty_upperShriek_iso`);
-* `dplusCoh_upperShriek_obj_of_isAffine`: on `V'`, `Lt₂^*Lt^*f'^! ≅ t₂^!Lt^*f'^! ≅ Lt₁^*t^!f'^!`
-  (Stacks 0FWI, `nonempty_upperShriek_representedSpaceMap_iso_pullQc`; `V'` is a scheme because `t`
-  is quasi-affine; Lemma 2.23, `isIso_shriekBaseChange_app_of_isEtale`), and `D^+_coh` descends
-  along the chart `t ∘ t₂` of `Y'` (Stacks 07UB);
-* `dplusCoh_upperShriek_obj`: `Ls'^*f^! ≅ f'^!Ls^*` (Lemma 2.23), and descent along
-  `s'` (Stacks 07UB, `dplusCoh_of_pull_of_isEtale_of_isSurjective`).
+In the results on charts, `s : U ⟶ X` and `t : V ⟶ Y' = Y ×_X U` are affine étale charts,
+`f' : Y' ⟶ U` is the projection, and `t₁, t₂ : V ×_{Y'} V ⟶ V` are the projections.
 
 ## Main definitions
 
@@ -48,19 +33,22 @@ The proof works over affine étale charts `s : U ⟶ X` and `t : V ⟶ Y' = Y ×
 * `exists_affine_surjective_chart`: An affine étale chart surjective on points.
 * `isNoetherian_of_isPullback_of_isEtale`: an étale base change of Noetherian algebraic spaces is
   Noetherian.
-* `exists_noetherian_chart`: Chart data.
+* `exists_noetherian_chart`: the charts `s` and `t` exist, with Noetherian spaces.
 * `dplusCoh_of_pull_of_isEtale_of_isSurjective`: `D^+_coh` descends along étale surjective morphisms
-  of Noetherian algebraic spaces.
+  of Noetherian algebraic spaces (Stacks 07UB).
 * `nonempty_compactification_p_comp_j`: The third compactification in the data defining `ρ`: for
   compactifications `c₁` of `f` and `c₂` of `g` with quasi-compact and quasi-separated targets,
   `p₁ ∘ j₂` has a compactification.
-* `exists_compactification_dplusCoh_upperShriek_upperShriek`: `t^!f'^!` on an affine étale chart.
+* `exists_compactification_dplusCoh_upperShriek_upperShriek`: `t^!f'^!` preserves `D^+_coh` (Lemma
+  2.21, case (4); Stacks 0E6E, 0AU1).
 * `exists_representedSpace_iso_selfFibre`: `V ×_{Y'} V` is a scheme for an affine étale chart
   `t : V ⟶ Y'` that is quasi-affine.
-* `nonempty_pullQc_selfFibreFst_upperShriek_iso`: `Lt₁^*t^!G ≅ L(t ∘ t₂)^*G` on that scheme.
+* `nonempty_pullQc_selfFibreFst_upperShriek_iso`: `Lt₁^*t^!G ≅ L(t ∘ t₂)^*G` on that scheme (Lemma
+  2.23; Stacks 0FWI).
 * `dplusCoh_upperShriek_obj_of_isAffine`: `f'^!` preserves `D^+_coh` over an affine base.
-* `dplusCoh_upperShriek_obj`: GL26 Lemma 5.15
-  (`lem:upper_shriek_coherent_cohomology`).
+* `dplusCoh_upperShriek_obj`: GL26 Lemma 5.15 (`lem:upper_shriek_coherent_cohomology`): for
+  `f : Y ⟶ X` a separated morphism of finite presentation between Noetherian algebraic spaces, every
+  compactification of `f` and `E ∈ D^+_coh(X)`, `f^!E ∈ D^+_coh(Y)`.
 
 ## References
 

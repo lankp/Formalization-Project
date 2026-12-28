@@ -10,9 +10,9 @@ public import FourierMukai.AlgebraicSpace.InternalHom.Defs
 /-!
 # Characterizing lemmas for the internal Homs
 
-Lemmas on the definitions of `FourierMukai/AlgebraicSpace/InternalHom/Defs.lean`: the values of `-
-⊗^L E` and `𝐑𝓗om(E, -)` on `D_qc(X)`, and of the adjunction of the tensor product and the sheaf Hom.
-Other files use them, and not the bodies of the definitions.
+Lemmas on the definitions of `FourierMukai/AlgebraicSpace/InternalHom/Defs.lean`: the values of
+`- ⊗^L E` and `𝐑𝓗om(E, -)` on `D_qc(X)`, and of the adjunction of the tensor product and the sheaf
+Hom.
 -/
 
 @[expose] public noncomputable section

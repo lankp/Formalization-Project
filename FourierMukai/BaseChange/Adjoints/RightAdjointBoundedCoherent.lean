@@ -115,11 +115,7 @@ proofs of Propositions 9.3 and 9.6: "follows from Lemmas 5.15 and 5.3"): for `p 
 between Noetherian algebraic spaces and `E ∈ D_qc(W)` pseudo-coherent and `p`-perfect,
 `𝐑𝓗om(E, p^×𝒪_X) ∈ D^b_coh(W)` (`𝐑𝓗om` for any coherator `adjW`, Lemma 2.11).
 
-Proof (module docstring): `p^×𝒪 ≅ p^!𝒪` (Lemma 2.22) lies in `D^+_coh` (Lemma 5.15,
-`Duality.dplusCoh_upperShriek_obj`); `E` is `p`-quasi-perfect (Proposition 6.2);
-Lemma 5.3 (2) and (3)
-(`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`).
--/
+The proof uses Lemmas 2.22, 5.3 (2), (3) and 5.15 and Proposition 6.2. -/
 theorem dbCoh_qcHom_upperTimes_structure
     {W X : AlgebraicSpaces B S hS} (p : W ⟶ X)
     (hX : IsNoetherianSpace X) (hW : IsNoetherianSpace W) (hpp : IsProperHom p)

@@ -22,23 +22,18 @@ triangulated category with small coproducts,
 Theorem 2.3 and Canonaco--Haesemeyer--Neeman--Stellari 2024, Theorem 2.3.3
 (generalizing Alonso--Jeremías--Souto 2003, Theorem A.1).
 
-## What is proved
+## Main results
 
-* `exists_finset_sum_of_isCompactAb`: a morphism from an `Ab`-compact object
-  into a small coproduct is a finite sum of morphisms through the coprojections.
-* `milnor_inj`: for the Milnor (homotopy) colimit triangle
-  `∐ Aₖ --(1 - σ)--> ∐ Aₖ → hocolim Aₖ`, postcomposition with `1 - σ` is
-  injective on maps out of a compact object.
-* `exists_aisle_triangle`: for every `E` there is a distinguished triangle
-  `X → E → Y → X[1]` with `X ∈ Coprod(shiftTail G 0)` and `Hom(G[n], Y) = 0`
-  for all `n ≥ 0`.  The construction is the classical one: `X` is the Milnor
-  colimit of objects `Aₖ ∈ Coprod(shiftTail G 0)`, where `A₀` is the coproduct
-  of all `G[n] → E` (`n ≥ 0`) and `Aₖ₊₁` kills every `G[m] → Aₖ` (`m ≥ -1`)
-  that vanishes in `E`.
+* `exists_finset_sum_of_isCompactAb`: a morphism from an `Ab`-compact object into a small coproduct
+  is a finite sum of morphisms through the coprojections.
+* `milnor_inj`: for the Milnor (homotopy) colimit triangle `∐ Aₖ --(1 - σ)--> ∐ Aₖ → hocolim Aₖ`,
+  postcomposition with `1 - σ` is injective on maps out of a compact object.
+* `exists_aisle_triangle`: for every `E` there is a distinguished triangle `X → E → Y → X[1]` with
+  `X ∈ Coprod(shiftTail G 0)` and `Hom(G[n], Y) = 0` for all `n ≥ 0`.
 * `compactTStructure G hG : TStructure C` with
   `(compactTStructure G hG).le n = Coprod (shiftTail G (-n))`, in particular
-  `compactTStructure_le_zero : (compactTStructure G hG).le 0 = Coprod (shiftTail G 0)`,
-  and the coaisle `ge n` is `{Y | Hom(G[k], Y) = 0 for all k ≥ 1 - n}`.
+  `compactTStructure_le_zero : (compactTStructure G hG).le 0 = Coprod (shiftTail G 0)`, and the
+  coaisle `ge n` is `{Y | Hom(G[k], Y) = 0 for all k ≥ 1 - n}`.
 
 ## Implementation notes
 

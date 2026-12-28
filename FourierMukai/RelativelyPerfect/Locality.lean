@@ -20,40 +20,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 (`sec:relative_perfect`): relative perfectness (Definition 4.1,
 `RelativelyPerfect.IsRelativelyPerfect`) is local for the flat and for the étale topology.
 
-* **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`): for a cartesian square
-  `s' : W ⟶ Y`, `f' : W ⟶ U` over `f : Y ⟶ X`, `s : U ⟶ X` with `s` flat and quasi-affine, if `E` is
-  `f`-perfect then `L(s')^*E` is `f'`-perfect.  **Proved with "`R(s')_*` reflects boundedness on
-  `D_qc(W)`" in place of "`s` quasi-affine"** (`isRelativelyPerfect_pull_of_pushReflectsBounded`),
-  and for `s` given with a factorization into a quasi-compact open immersion and an affine morphism
-  (`isRelativelyPerfect_pull_of_factorization`); the statement as printed is
-  `RelativelyPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom` (see "Proposition 4.5
-  and Theorem 4.8 as stated").
-* **Proposition 4.6** (`prop:relative_perfect_smooth_locality_descent`): in a cartesian square with
-  `s` flat and surjective, if `L(s')^*E` is `f'`-perfect (`E ∈ D_qc(Y)`) then `E` is `f`-perfect.
-  Proved as stated (`isRelativelyPerfect_of_pull_of_isPullback`), from the more general
-  `isRelativelyPerfect_of_pull` for a *commutative* square.
-* **Corollary 4.7** (`cor:smooth_locally_f_perfect_implies_f_perfect`): if `Lq^*E` is `g`-perfect
-  for every commutative square `q ≫ f = g ≫ p` with `p`, `q` flat surjective morphisms from
-  quasi-compact quasi-separated schemes, then `E` is `f`-perfect.  Proved as stated
-  (`isRelativelyPerfect_of_flatLocally`).
-* **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`): `E` is `f`-perfect if and only if
-  `Lq^*E` is `g`-perfect for every such square with `p`, `q` étale surjective.  The implication "⇐",
-  with its "Moreover" clause, is proved as stated (`isRelativelyPerfect_of_etaleLocally`); "⇒" is
-  proved from Lemma 4.4 for the base changes to `Y` of the étale morphisms `U' ⟶ X` from affine
-  schemes (`etaleLocally_of_isRelativelyPerfect`), and the equivalence under that hypothesis is
-  `isRelativelyPerfect_iff_etaleLocally_of_pushReflectsBounded`; the statement as printed is
-  `RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally` (see "Proposition 4.5 and
-  Theorem 4.8 as stated").  **For `X` separated no such hypothesis is needed**
-  (`isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated`; more generally when the étale
-  charts of `X` from affine schemes are affine morphisms,
-  `isRelativelyPerfect_iff_etaleLocally_of_affine_charts`).
-
 ## Main results
 
 * `FourierMukai.RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`: Proposition 4.6
-  (`prop:relative_perfect_smooth_locality_descent`): let `f : Y ⟶ X` and `s : U ⟶ X` be morphisms
-  of algebraic spaces with `s` flat and surjective, and `s' : W ⟶ Y`, `f' : W ⟶ U` the fibered
-  square; if `E ∈ D_qc(Y)` and `L(s')^*E` is `f'`-perfect, then `E` is `f`-perfect.
+  (`prop:relative_perfect_smooth_locality_descent`): let `f : Y ⟶ X` and `s : U ⟶ X` be morphisms of
+  algebraic spaces with `s` flat and surjective, and `s' : W ⟶ Y`, `f' : W ⟶ U` the fibered square;
+  if `E ∈ D_qc(Y)` and `L(s')^*E` is `f'`-perfect, then `E` is `f`-perfect.
+  `isRelativelyPerfect_of_pull` is the statement for a commutative square.
 * `FourierMukai.RelativelyPerfect.isRelativelyPerfect_of_flatLocally`: Corollary 4.7
   (`cor:smooth_locally_f_perfect_implies_f_perfect`): let `f : Y ⟶ X` be a morphism of algebraic
   spaces with `X` quasi-compact quasi-separated and `Y` quasi-compact, and `E ∈ D_qc(Y)`; if
@@ -64,50 +37,17 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   (`prop:relative_perfect_smooth_locality_ascent`): let `f : Y ⟶ X` be a morphism of quasi-compact
   quasi-separated algebraic spaces, `s : U ⟶ X` a flat quasi-affine morphism from a quasi-compact
   quasi-separated algebraic space, and `s' : W ⟶ Y`, `f' : W ⟶ U` the fibered square; if `E` is
-  `f`-perfect, then `L(s')^*E` is `f'`-perfect.
+  `f`-perfect, then `L(s')^*E` is `f'`-perfect. `isRelativelyPerfect_pull_of_pushReflectsBounded`
+  assumes that `R(s')_*` reflects boundedness on `D_qc(W)` in place of `s` quasi-affine, and
+  `isRelativelyPerfect_pull_of_factorization` that `s` is given as a quasi-compact open immersion
+  followed by an affine morphism.
+* `FourierMukai.RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts`:
+  Theorem 4.8 (`thm:relative_perf_iff_smooth_locally`), under the conclusion of Lemma 2.19
+  (`lem:quasi_affine_diagonal`) for the étale charts of `X`: `E` is `f`-perfect if and only if
+  `Lq^*E` is `g`-perfect for every such square with `p`, `q` étale surjective.  The statement as
+  printed is `FourierMukai.RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally`.
 
 ## Implementation notes
-
-### Proposition 4.5 and Theorem 4.8 as stated
-
-Both use GL26 Lemma 4.4 (`lem:quasi_affine_reflects_boundedness`) for a quasi-affine morphism that
-is not given with a factorization (`FourierMukai/RelativelyPerfect/QuasiAffine.lean`, "Lemma 4.4 as
-stated": `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`, by Stacks 081X and 086S), and
-Theorem 4.8 uses GL26 Lemma 2.19 (`lem:quasi_affine_diagonal`: a morphism from an affine scheme to a
-quasi-separated algebraic space is quasi-affine;
-`AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine`). Precisely:
-
-* Proposition 4.5 as stated follows from
-  `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`:
-  `isRelativelyPerfect_pull_of_isQuasiAffineHom` (the base change `s'` is quasi-affine, Stacks 03WO,
-  AxiomMath's `IsQuasiAffineHom.of_isPullback`).
-* Theorem 4.8 as stated follows from `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom` and
-  Lemma 2.19 for `X`: `isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts` (its hypothesis
-  `hqa` is the conclusion of Lemma 2.19 for the étale charts of `X`).
-
-### Proofs
-
-*Proposition 4.5*, as in GL26: `Rs_*A ∈ D^b_qc(X)` for `A ∈ D^b_qc(U)` (Lemma 4.3); so
-`E ⊗^L Lf^*Rs_*A ∈ D^b_qc(Y)`; flat base change `Lf^*Rs_*A ≅ R(s')_*L(f')^*A`
-(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`, Stacks 08IR for `s`
-flat); the projection formula `R(s')_*L(f')^*A ⊗^L E ≅ R(s')_*(L(f')^*A ⊗^L L(s')^*E)` (Stacks 08IN,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`); and `R(s')_*` reflects boundedness.
-The symmetry of `⊗^L` is `AlgebraicSpace.tensorBraiding`.
-
-*`isRelativelyPerfect_of_pull`* (for 4.6 and 4.7): for a commutative square
-`q ≫ f = g ≫ p` with `p` flat and `q` flat surjective and `A ∈ D^b_qc(X)`, `Lp^*A ∈ D^b_qc(U)`, so
-`Lq^*E ⊗^L Lg^*Lp^*A ≅ Lq^*(E ⊗^L Lf^*A)` is in `D^b_qc(V)`, and `E ⊗^L Lf^*A ∈ D^b_qc(Y)` by
-GL26 Lemma 2.15 (`dbqc_of_dbqc_pull`).
-
-*Corollary 4.7 and Theorem 4.8 "⇐"*: an affine étale chart `p : U ⟶ X` (Stacks 03H6), an affine
-étale chart `t : V ⟶ Y ×_X U` (`Y ×_X U` is quasi-compact: Stacks 073B), `q = t ≫ p'`,
-`g = t ≫ f'`, and `isRelativelyPerfect_of_pull`.
-
-*Theorem 4.8 "⇒"*: given the square `(U, V, p, q, g)`, take an affine étale chart `s : U' ⟶ U`,
-`u = s ≫ p`.  By Proposition 4.5, `L(pr₁)^*E` is `pr₂`-perfect on `Y ×_X U'`.  Put `V' = V ×_U U'`
-with projections `v`, `g'`; the morphism `k = (v ≫ q, g') : V' ⟶ Y ×_X U'` is étale (Stacks 05W3),
-hence flat, so `Lk^*L(pr₁)^*E ≅ Lv^*Lq^*E` is `g'`-perfect (`isRelativelyPerfect_pull_comp`); and
-`v` is étale surjective, so `Lq^*E` is `g`-perfect by `isRelativelyPerfect_of_pull`.
 
 ### Formal statements
 
@@ -117,9 +57,7 @@ hence flat, so `Lk^*L(pr₁)^*E ≅ Lv^*Lq^*E` is `g'`-perfect (`isRelativelyPer
   The conditions of Corollary 4.7 and Theorem 4.8 are `FlatLocallyRelativelyPerfect f E` and
   `EtaleLocallyRelativelyPerfect f E`.
 * In a tor-independent square with `s` flat the tor-independence is automatic and is not a
-  hypothesis.  The variants of Proposition 4.5 with weaker hypotheses
-  (`isRelativelyPerfect_pull_of_pushReflectsBounded`, `isRelativelyPerfect_pull_of_factorization`)
-  are steps; Proposition 4.5 is proved as stated (`isRelativelyPerfect_pull_of_isQuasiAffineHom`).
+  hypothesis.
 
 The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,

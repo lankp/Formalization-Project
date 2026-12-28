@@ -196,12 +196,10 @@ end
 variable {W : Scheme.{u}} [AlgebraicGeometry.IsIntegral W] (g : V ⟶ W)
   (hg : IsMaximallyDominating g)
 
-/-- **Over an affine open subset the coordinate ring is the integral closure.**  Let `V` be a normal
+/-- **Over an affine open subset the coordinate ring is the integral closure.** Let `V` be a normal
 scheme and `n : X ⟶ V` be an integral morphism from a reduced scheme such that the morphism from the
 spectrum of the rational functions of `V` factors through a dominant morphism to `X`. Then `n` is an
-isomorphism on the sections over every affine open subset which contains the generic points: a
-section of `X` is a rational function on `V` which is integral over the sections of `V`, hence one
-of them. -/
+isomorphism on the sections over every affine open subset which contains the generic points. -/
 theorem isIso_app_normalizationDesc [Finite (genericPoints V)] [IsNormal V]
     [IsLocallyNoetherian V] {X : Scheme.{u}} [IsReduced X] {t : Spec (.of V.GenericFunctions) ⟶ X}
     [IsDominant t] [QuasiCompact t] {n : X ⟶ V} [IsIntegralHom n]

@@ -46,17 +46,6 @@ than one monoidal structure with isomorphic tensor products).
 
 ## Implementation notes
 
-### Elsewhere
-
-* "closed": the internal Hom of `D_qc(X)` (`R𝓗om` followed by the coherator) as a closed
-  structure is `FourierMukai/Mates/MonoidalClosed.lean` (`monoidalClosedDqc`), and the closed
-  `Δ`-category of Lemma 2.13 is `closedDeltaCategory_dqc` (`FourierMukai/Mates/DeltaMonoidal.lean`).
-  Perfect objects are dualizable (Stacks 0FPU): `FourierMukai/Mates/Dualizable.lean`.
-* The monoidal structure of the pseudofunctors (`Lf^*` monoidal, `d_{f,g}` monoidal, the projection
-  formula for `Rf_*`): `FourierMukai/Mates/MonoidalPull.lean`, `FourierMukai/Mates/BraidedPull.lean`
-  and `FourierMukai/Mates/MonoidalPseudofunctor.lean` (`Mates.pullQcMonoidal` is
-  defined in `FourierMukai/Mates/Monoidal/Defs.lean`).
-
 The monoidal structure of `D_qc(X)` uses AxiomMath's
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5).
 

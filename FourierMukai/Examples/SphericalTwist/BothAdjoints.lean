@@ -27,14 +27,8 @@ after Huybrechts, *Fourier–Mukai transforms in algebraic geometry*, Propositio
 
 ## Implementation notes
 
-### Proof
-
-Let `Ω` consist of the `X n` and of the objects `F` with `Hom(X n, F) = 0` for all `n`
-(`spanningClass`).  It is a spanning class, and `T` is bijective on the groups `Hom(A, B[i])` for
-`A, B ∈ Ω`; as `T` has both adjoints, it is fully faithful (Stacks 0G24, AxiomMath's
-`AlgebraicGeometry.fullyFaithful_of_bijective_on_spanning_set`).  A fully faithful exact functor
-whose right adjoint has zero kernel is an equivalence (Stacks 09J1, AxiomMath's
-`isEquivalence_of_fullyFaithful_of_adjunction_of_ker_eq_zero`).
+The proof uses AxiomMath's `isEquivalence_of_fullyFaithful_of_adjunction_of_ker_eq_zero`
+(Stacks 09J1).
 
 ## References
 

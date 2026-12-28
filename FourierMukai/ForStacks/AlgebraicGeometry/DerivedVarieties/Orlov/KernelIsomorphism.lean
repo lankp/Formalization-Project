@@ -17,8 +17,7 @@ Let `X` be a proper scheme over a field `k` with an ample invertible module `�
 the diagonal, `Y` a `k`-scheme of finite type, and `F : D_perf(𝒪_X) ⥤ D_perf(𝒪_Y)` a `k`-linear
 exact fully faithful functor which sends perfect complexes concentrated in degree `0` to complexes
 in degrees `a, …, b`. There is an object `E` of `D^b_coh(X ×_k Y)` with isomorphisms
-`F(𝓛^l) ≅ Φ_E(𝓛^l)` for all large `l`, natural for the morphisms between the `𝓛^l`. The proof takes
-for `E` the truncation in degrees `≥ a` of a stage of the image system.
+`F(𝓛^l) ≅ Φ_E(𝓛^l)` for all large `l`, natural for the morphisms between the `𝓛^l`.
 
 ## Main results
 

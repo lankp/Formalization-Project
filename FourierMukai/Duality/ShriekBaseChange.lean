@@ -15,26 +15,19 @@ public import FourierMukai.Duality.Rho
 Guisado Villalgordo–Lank (GL26), **Lemma 2.23** (`lem:neeman188`), first part: for a cartesian
 square `Y' = Y ×_X X'` with `v : X' ⟶ X` and `u : Y' ⟶ Y` flat, the base change morphism
 `Lu^* f^! ⟶ f'^! Lv^*` is an isomorphism on `D^+_qc(X)` (case (2)) or when `f'` has finite
-tor-dimension (case (1)).
-
-For a compactification `c : f = p ∘ j` (`j : Y ⟶ P`), its base change
-`c' : f' = p' ∘ j'` with `P' = P ×_X X'` (`compactificationBaseChange`) computes `f'^!`, and
-the base change morphism (`shriekBaseChange`) is
-
-`Lu^*Lj^*p^× ≅ L(j ∘ u)^*p^× = L(ū ∘ j')^*p^× ≅ Lj'^*Lū^*p^× ⟶ Lj'^*p'^×Lv^*`,
-
-`Lj'^*` of the base change map of the cartesian square `(ū, p', p, v)` (Stacks 0E5D).  Both are
-defined in `FourierMukai/Duality/Defs.lean`.
-
-* `isIso_shriekBaseChange_app_of_isEtale`: **case (2) for `v` étale and quasi-affine** (the case
-  used for GL26 `lem:upper_shriek_coherent_cohomology`), from
-  `isIso_upperTimesBaseChange_app_of_isEtale`;
-* `isIso_shriekBaseChange_app_of_isOpenImmersion`: case (2) for `v` a quasi-compact open immersion.
-
-Case (2) for any flat `v` is `isIso_shriekBaseChange_app_of_isFlat`
+tor-dimension (case (1)). Case (2) for any flat `v` is `isIso_shriekBaseChange_app_of_isFlat`
 (`FourierMukai/Duality/FlatBoundedBaseChange.lean`); case (1) is
 `isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension`
 (`FourierMukai/Duality/TorLocus/ShriekFiniteTorDimension.lean`).
+
+For a compactification `c : f = p ∘ j` (`j : Y ⟶ P`), its base change `c' : f' = p' ∘ j'` with
+`P' = P ×_X X'` (`compactificationBaseChange`) computes `f'^!`, and the base change morphism
+(`shriekBaseChange`) is
+
+`Lu^*Lj^*p^× ≅ L(j ∘ u)^*p^× = L(ū ∘ j')^*p^× ≅ Lj'^*Lū^*p^× ⟶ Lj'^*p'^×Lv^*`,
+
+`Lj'^*` of the base change map of the cartesian square `(ū, p', p, v)` (Stacks 0E5D). Both are
+defined in `FourierMukai/Duality/Defs.lean`.
 
 ## Main results
 

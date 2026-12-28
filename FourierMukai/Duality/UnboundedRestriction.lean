@@ -19,46 +19,33 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackA
 /-!
 # The functor `g^×` and restriction to open subspaces on all of `D_qc`
 
-GL26 `lem:neeman188` (Lemma 2.23), second part, case (1), for an open immersion, in the form needed
-for the independence of the compactification ([Nee23, Construction 9.4]): in a cartesian square
-`W = X ×_Z Y` with `g : X ⟶ Z` proper between Noetherian algebraic spaces and `v : Y ⟶ Z` a
-quasi-compact open immersion, if `Lv^*Rg_*c` is perfect for every perfect `c` on `X` (for instance
-when `g` is an isomorphism over `Y`), the base change map `Lu^*g^×E ⟶ f^×Lv^*E` of Stacks 0E5D is an
-isomorphism for **every** `E ∈ D_qc(Z)` (`isIso_upperTimesBaseChange_app_of_isPerfect_pull`).
+Let `W = X ×_Z Y` be a cartesian square of algebraic spaces with `g : X ⟶ Z` proper between
+Noetherian algebraic spaces and `v : Y ⟶ Z` a quasi-compact open immersion. If `Lv^*Rg_*c` is
+perfect for every perfect `c` on `X`, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` of Stacks 0E5D is an
+isomorphism for every `E ∈ D_qc(Z)`: the open-immersion case of [Nee23, Lemma 5.20 (i)] and of
+GL26 Lemma 2.23 (`lem:neeman188`), second part, case (1), as needed for the independence of the
+compactification ([Nee23, Construction 9.4]).
 
-This is the open-immersion case of [Nee23, Lemma 5.20 (i)].  The steps, on global morphisms, are
-those of [Nee23, Lemma 5.19 (i)]:
-
-* `annihilates_of_isPerfect_pull`: let `P ∈ D_qc(Z)` be pseudo-coherent and bounded below with
-  `Lv^*P` perfect.  Then every map `α : P ⟶ C` to an object `C` vanishing on `Y` (with no
-  boundedness on `C`) is killed by `I ⊗^L P ⟶ P` for a perfect `s : I ⟶ 𝒪_Z` invertible on `Y`.
-  Thomason's lift (Stacks 08EK, AxiomMath's
-  `exists_isCompactObject_iso_biprod_shift_of_locallySmall`) and a roof give a compact `c'` and
-  `c' ⟶ P ⊕ P[1]` invertible on `Y`; after killing `c' ⟶ P ⊕ P[1] ⟶ C` on a neighbourhood
-  (`exists_kill_open`), `(α, 0)` factors through the cone `K`, which is pseudo-coherent,
-  bounded below and zero on `Y`; its identity is annihilated by Stacks 0A9C
-  (`exists_annihilator`).
-* `isZero_pull_upperTimes_of_isPerfect_pull`: under the perfectness hypothesis, `g^×Q` vanishes
-  on `W` for every `Q ∈ D_qc(Z)` vanishing on `Y`;
-* `isPerfect_pull_push_of_isIso`, `isIso_upperTimesBaseChange_app_of_isIso`: the hypothesis holds
-  when `f : W ⟶ Y` is an isomorphism, the case used for the independence of the compactification.
-
-The perfectness hypothesis holds when `f : W ⟶ Y` is proper and perfect and `v` is flat ([Nee23,
-Corollary 5.18 (i)], in the proper case: `isPerfect_pull_push_of_isPerfect`,
-`Duality/PerfectBaseChange.lean`), in particular when `f` is of finite tor-dimension, `Y` being
+The hypothesis holds when `f : W ⟶ Y` is an isomorphism. It holds when `f` is proper and perfect and
+`v` is flat ([Nee23, Corollary 5.18 (i)]: `isPerfect_pull_push_of_isPerfect`,
+`Duality/PerfectBaseChange.lean`), in particular when `f` has finite tor-dimension, `Y` being
 Noetherian (Stacks 0687, 069C: `isPerfect_of_hasFiniteTorDimension`,
-`Duality/FiniteTorDimension.lean`); this gives GL26 Lemma 2.23, second part, case (1)
+`Duality/FiniteTorDimension.lean`); this gives case (1)
 (`isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension`,
 `Duality/FlatPerfectBaseChange.lean`).
+
+The proofs use AxiomMath's `exists_isCompactObject_iso_biprod_shift_of_locallySmall` (Stacks 08EK).
 
 ## Main results
 
 * `isPseudoCoherent_isBoundedBelow_of_isCompactObject`: A compact object of `D_qc(Z)`, `Z`
   quasi-compact and quasi-separated, is pseudo-coherent and bounded below.
-* `annihilates_of_isPerfect_pull`: Annihilating maps into unbounded objects supported off an open
-  ([Nee23, Lemma 5.19 (i)], in global form).
-* `isZero_pull_upperTimes_of_isPerfect_pull`: `g^×` of an unbounded object supported off an open
-  ([Nee23, Lemma 5.20 (i)], for an open immersion).
+* `annihilates_of_isPerfect_pull`: let `P ∈ D_qc(Z)` be pseudo-coherent and bounded below with
+  `Lv^*P` perfect. Every map from `P` to an object vanishing on `Y`, not necessarily bounded, is
+  killed by `I ⊗^L P ⟶ P` for a perfect `s : I ⟶ 𝒪_Z` invertible on `Y` ([Nee23, Lemma 5.19 (i)], on
+  global morphisms).
+* `isZero_pull_upperTimes_of_isPerfect_pull`: under the perfectness hypothesis, `g^×Q` vanishes on
+  `W` for every `Q ∈ D_qc(Z)` vanishing on `Y` ([Nee23, Lemma 5.20 (i)], for an open immersion).
 * `isIso_upperTimesBaseChange_app_of_isPerfect_pull`: The base change map on all of `D_qc` (GL26
   `lem:neeman188`, second part, case (1), for an open immersion `v` such that `Lv^*Rg_*c` is perfect
   for every compact `c`).

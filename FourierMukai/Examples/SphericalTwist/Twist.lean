@@ -46,10 +46,8 @@ is an exact self-equivalence).  The lemmas on the shifts `E[n]` are used in the 
 
 ## Implementation notes
 
-The proof goes through the spanning class `{E[n]} ∪ E^⊥` (Bridgeland, Definition 2.1 and Theorem
-2.3; Huybrechts, Proposition 8.6):
-`FourierMukai/Examples/SphericalTwist/Family.lean` (the argument, for a family `X n` in place of
-`E[n]`) and `FourierMukai/Examples/SphericalTwist/Spanning.lean` (the criterion).
+The spanning class is `{E[n]} ∪ E^⊥` (Bridgeland, Definition 2.1 and Theorem 2.3; Huybrechts,
+Proposition 8.6); the criterion is `FourierMukai/Examples/SphericalTwist/Spanning.lean`.
 
 Relation to the statement of Seidel–Thomas:
 

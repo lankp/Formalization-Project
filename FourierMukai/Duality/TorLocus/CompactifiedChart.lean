@@ -28,8 +28,7 @@ respect coproducts there.  This is the proof of [Nee23, Theorem 6.10] from the c
 
 ## Implementation notes
 
-[Nee23, Proposition 6.8] (`IsEtaleLocallyProjective.baseChange`) applies to the squares of `q` and
-of `q'` and to the trivial square of the base change of `q'`; the rest is the diagram argument of
+From [Nee23, Proposition 6.8] (`IsEtaleLocallyProjective.baseChange`) and
 `FourierMukai/Duality/TorLocus/CompactificationSquares.lean`.
 
 ## References

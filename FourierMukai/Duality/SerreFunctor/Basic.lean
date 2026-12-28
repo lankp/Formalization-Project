@@ -10,9 +10,8 @@ public import FourierMukai.Duality.SerreFunctor.Defs
 /-!
 # Characterizing lemmas for the bifunctors of relative Serre functors
 
-Lemmas on the definitions of `FourierMukai/Duality/SerreFunctor/Defs.lean`: the values of `Rf_*
-R𝓗om(P, Q)` and `R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X)` on objects and morphisms.  Other files use them, and
-not the bodies of the definitions.
+Lemmas on the definitions of `FourierMukai/Duality/SerreFunctor/Defs.lean`: the values of
+`Rf_* R𝓗om(P, Q)` and `R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X)` on objects and morphisms.
 -/
 
 @[expose] public noncomputable section

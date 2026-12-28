@@ -177,14 +177,13 @@ section Pasting
 variable {X'' X' X Y'' Y' Y : Sp B S hS} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
   {h : Y' ⟶ Y} {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
 
-/-- **Lemma 7.17 (1)** (`lem:upper_star_lower_star_pastes_horizontally`).  For a horizontal
-pasting of two commutative squares of quasi-compact quasi-separated algebraic spaces (top row
-`g' : X'' ⟶ X'`, `g : X' ⟶ X`, bottom row `h' : Y'' ⟶ Y'`, `h : Y' ⟶ Y`, vertical maps `f''`,
-`f'`, `f`), the `^*`-`_*` base change morphism of the outer rectangle is, under the
-pseudofunctoriality isomorphisms `L(h' ≫ h)^* ≅ L(h')^* Lh^*` and `L(g' ≫ g)^* ≅ L(g')^* Lg^*`,
-the composite `(θ_l Lg^*) ∘ (L(h')^* θ_r)`.  This is also **Remark 7.18 (1)**
-(`rem:hor_pasting_bc1`), first claim: Lipman's (3.7.2)(iii) and Stacks 0E47; the proof is by the
-calculus of mates (Lemma 7.8).
+/-- **Lemma 7.17 (1)** (`lem:upper_star_lower_star_pastes_horizontally`).  For a horizontal pasting
+of two commutative squares of quasi-compact quasi-separated algebraic spaces (top row
+`g' : X'' ⟶ X'`, `g : X' ⟶ X`, bottom row `h' : Y'' ⟶ Y'`, `h : Y' ⟶ Y`, vertical maps `f''`, `f'`,
+`f`), the `^*`-`_*` base change morphism of the outer rectangle is, under the pseudofunctoriality
+isomorphisms `L(h' ≫ h)^* ≅ L(h')^* Lh^*` and `L(g' ≫ g)^* ≅ L(g')^* Lg^*`, the composite
+`(θ_l Lg^*) ∘ (L(h')^* θ_r)`.  This is also **Remark 7.18 (1)** (`rem:hor_pasting_bc1`), first
+claim: Lipman's (3.7.2)(iii) and Stacks 0E47.
 
 Source statement (Remark 7.18 (1)): \ref{lem:upper_star_lower_star_pastes_horizontally} is
 \cite[(3.7.2) (iii)]{Lipman:2009} and
@@ -205,14 +204,13 @@ theorem theta_vert_comp_qc (sl : CommSq f'' g' h' f')
   simp only [thetaQc_eq]
   exact dqcPullPushData.theta_vert_comp sl sr
 
-/-- **Lemma 7.17 (2)** (`lem:lower_star_upper_cross_pastes_horizontally`).  For a horizontal
-pasting of two commutative squares of quasi-compact quasi-separated algebraic spaces, the
-`_*`-`^×` base change morphism of the outer rectangle is, under the pseudofunctoriality isomorphisms
+/-- **Lemma 7.17 (2)** (`lem:lower_star_upper_cross_pastes_horizontally`).  For a horizontal pasting
+of two commutative squares of quasi-compact quasi-separated algebraic spaces, the `_*`-`^×` base
+change morphism of the outer rectangle is, under the pseudofunctoriality isomorphisms
 `R(g' ≫ g)_* ≅ Rg_* Rg'_*` and `R(h' ≫ h)_* ≅ Rh_* Rh'_*`, the composite
-`(ξ_r Rh'_*) ∘ (Rg_* ξ_l) : Rg_* Rg'_* (f'')^× ⟶ f^× Rh_* Rh'_*`.  This is also
-**Remark 7.18 (1)** (`rem:hor_pasting_bc1`), second claim: the compatibility stated at the end of
-the proof of Stacks 0E5F; the proof is by the calculus of mates (Lemma 7.8); the source statement
-is quoted at `theta_vert_comp_qc`. -/
+`(ξ_r Rh'_*) ∘ (Rg_* ξ_l) : Rg_* Rg'_* (f'')^× ⟶ f^× Rh_* Rh'_*`.  This is also **Remark 7.18 (1)**
+(`rem:hor_pasting_bc1`), second claim: the compatibility stated at the end of the proof of Stacks
+0E5F; the source statement is quoted at `theta_vert_comp_qc`. -/
 @[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally",
   paper GL26 "rem:hor_pasting_bc1" "(Lemma 7.17 (2): claimed in Stacks 0E5F)"]
 theorem xiQc_vert_comp (sl : CommSq f'' g' h' f')

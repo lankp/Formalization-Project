@@ -15,8 +15,7 @@ import StacksFrontier.AlgebraicGeometry.FunctionField.DominantMap
 
 Let `ρ : V ⟶ X` be a dominant morphism of integral schemes that induces an isomorphism of function
 fields.  Then the local rings of `V` are subrings of the function field `K` of `X`.  If `X` is
-separated, a local ring in `K` determines the image in `X` of the point: two morphisms from the
-spectrum of a domain to a separated scheme that agree at the generic point are equal.
+separated, a local ring in `K` determines the image in `X` of the point.
 
 ## Main definitions
 

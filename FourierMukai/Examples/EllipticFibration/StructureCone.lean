@@ -47,25 +47,6 @@ sheaf `𝓘_{Δ_f} = C_f[-1]` of the diagonal (proof of Theorem 1.7,
 
 ## Implementation notes
 
-### Proof
-
-`Lg^*` is exact, so it maps the triangle of `C_f` to a distinguished triangle
-`Lg^*𝒪_Y ⟶ Lg^*Rf_*𝒪_X ⟶ Lg^*C_f ⟶`.  Its first two terms are identified with those of the
-triangle of `C_{f'}` by `Lg^*𝒪_Y ≅ 𝒪_{Y'}` and by the base change map
-`Lg^*Rf_*𝒪_X ⟶ Rf'_*L(g')^*𝒪_X ≅ Rf'_*𝒪_{X'}`, an isomorphism by Stacks 08IR (Tor independent base
-change, `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`; `𝒪_X ∈
-D_qc`).  The square of these identifications with the two units commutes
-(`structureUnit_baseChange`): the base change map is the mate of the composition isomorphisms of
-`L(-)^*` (Mathlib's `unit_mateEquiv`), and the identifications `L(-)^*𝒪 ≅ 𝒪` are compatible with
-composition (`smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp`, Stacks 0D6D at `𝒪`).  A
-morphism of distinguished triangles that
-is invertible on two terms is invertible on the third (Mathlib's
-`Pretriangulated.exists_iso_of_arrow_iso`).
-
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR) and
-`smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (Stacks 0D6D at `𝒪`).
-
 ### Remark on the cone
 
 A cone of a morphism in a triangulated category is unique up to a non-unique isomorphism;

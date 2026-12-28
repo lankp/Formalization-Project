@@ -24,7 +24,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSepar
 The AxiomMath modules on which `FourierMukai/AlgebraicSpace/Supported/` rests, for a quasi-compact
 quasi-separated algebraic space `X` and a closed `T ⊆ |X|` with quasi-compact complement:
 `D_QCoh(𝒪_X)` and `D_{QCoh,T}(𝒪_X)` as properties of objects are AxiomMath's `QcohDerived B S hS X`
-and `quasicoherentDerivedSupportedOn X T`, and the subject uses by name AxiomMath's theorems 08F3
+and `quasicoherentDerivedSupportedOn X T`, and the subject uses AxiomMath's theorems 08F3
 (`AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`), the remark
 before 0AED (`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
 `AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn`), 0AEC

@@ -13,13 +13,10 @@ public import FourierMukai.BaseChange.Adjoints.MonoidalMate
 # Internal Homs, monoidal functors and the trace: categorical steps of GL26 Lemma 9.2
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9,
-**Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).  The proof compares two duality
-isomorphisms through the commutative diagram `diag:relative_dual_base_change_compatibility`, using
-Stacks 0E5L (compatibility of the base change map `β` with traces) and the uniqueness of the
-morphism adjoint to a given pairing.  This file records the steps that are pure category theory,
-in the language of `FourierMukai/RelativelyQuasiPerfect/BidualityPush.lean`: an *internal Hom from
-`K` to `L`* is an object `I` with an evaluation `e : I ⊗ K ⟶ L` such that `g ↦ g ▷ K ≫ e` is
-bijective on `Hom(T, I)` for every `T`.
+**Lemma 9.2** (`lem:base_change_relative_dualizing_complex`). The statements are categorical, in the
+language of `FourierMukai/RelativelyQuasiPerfect/BidualityPush.lean`: an *internal Hom from `K` to
+`L`* is an object `I` with an evaluation `e : I ⊗ K ⟶ L` such that `g ↦ g ▷ K ≫ e` is bijective on
+`Hom(T, I)` for every `T`.
 
 ## Main results
 

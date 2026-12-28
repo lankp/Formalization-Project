@@ -27,13 +27,6 @@ Let `R` be a Noetherian ring, `X = Spec R`, `f : Y ⟶ X` a proper morphism from
 with `𝒪_X ≅ Rf_*𝒪_Y`, and `T` a closed subset of `X`.  If for every `𝔭 ∈ T` the functor `Φ^{𝔭}` of
 the base change of `f` to `Spec R_𝔭` is fully faithful, then `Φ^T_f` is fully faithful.
 
-The proof is by Noetherian induction on `T`.  Let `α` be a morphism between bounded coherent
-complexes supported over `T` with `Rf_*α = 0`, and `𝔭` the generic point of an irreducible component
-of `T`.  Over `Spec R_𝔭`, and then over a neighbourhood `D(t)` of `𝔭`, the morphism `α` factors
-through a complex with direct image zero.  The factorization extends to `Y` up to a power of `t`, so
-in the quotient `α` factors through a complex supported over `T ∩ V(t)`, where the induction
-hypothesis applies.
-
 ## Main results
 
 * `FourierMukai.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_quotientPushLocal`.
@@ -231,6 +224,29 @@ variable {U : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)] {Y : Alge
   {f : Y ⟶ Affine.space U} (hX : IsNoetherianSpace (Affine.space U)) (hf : IsProperHom f)
   (h : IsStructureUnitIso f) {T : Set (Pts (Affine.space U))} (hT : IsClosed T)
 
+include hX hf in
+/-- If the restriction of a bounded coherent complex `C` to the base change of `Y` to `Spec R_𝔭` has
+direct image zero, then an element of `R ∖ 𝔭` is zero on `Rf_*C`. -/
+private theorem exists_smul_id_push_eq_zero (p : (toScheme B S hS).obj U)
+    {M : Submonoid Γ((toScheme B S hS).obj U, ⊤)}
+    (hM : letI := (representedAffineCommRingCatHom B S hS (stalkObjectHom U p)).hom.toAlgebra
+      IsLocalization M Γ((toScheme B S hS).obj (stalkObject U p), ⊤))
+    {C : AlgebraicSpace.D B S hS Y} (hC : DbCoh Y C)
+    (hz : IsZero ((push (pullback.snd f (stalkHom U p))).obj
+      ((pull (pullback.fst f (stalkHom U p))).obj C))) :
+    letI := linear (𝟙 (Affine.space U))
+    ∃ s ∈ M, s • 𝟙 ((push f).obj C) = 0 := by
+  let := linear (𝟙 (Affine.space U))
+  have := isIso_baseChangeMap f (stalkHom U p) (isQuasiCompact_of_isProper hf)
+    (isQuasiSeparated_of_isProper hf) (.inr (isFlat_stalkHom U p)) hC.1.2
+  have hC' : DbCoh _ ((push f).obj C) := BaseChange.dbCoh_push_of_isProper f hX hf hC
+  exact exists_smul_eq_zero_of_pull_map_eq_zero (f := 𝟙 _) (f' := 𝟙 _) hX M hM
+    (IsPullback.of_vert_isIso ⟨(Category.id_comp (stalkHom U p)).trans
+      (Category.comp_id (stalkHom U p)).symm⟩)
+    (dminusCoh_of_dbCoh hX hC') hC'.1.2 hC'.1.1.1 ((hz.of_iso
+      (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f (stalkHom U p) _ _
+        pullback.condition C))).eq_of_src _ _)
+
 include h in
 /-- Let `p ∈ T` be a point such that the preimage of `T` in `Spec R_𝔭` is the closed point, and
 suppose that `Φ^{𝔭}` is fully faithful for the base change of `f` to `Spec R_𝔭`.  Let `α` be a
@@ -253,11 +269,10 @@ theorem exists_comp_eq_smul_of_quotientPushLocal {p : (toScheme B S hS).obj U}
   have hl : IsFlatHom l := isFlat_stalkHom U p
   let q := pullback.fst f l
   let p' := pullback.snd f l
-  have hβ {E : AlgebraicSpace.D B S hS Y} (hE : Dqc Y E) := isIso_baseChangeMap f l
-    (isQuasiCompact_of_isProper hf) (isQuasiSeparated_of_isProper hf) (.inr hl) hE
   let P := supportedPull q (isFlatHom_fst (f := f) hl)
     (((preimage_ptsMap_fst_eq f l T).trans (congrArg (ptsMap p' ⁻¹' ·) hp)).subset)
-  have := hβ A.property.1.1.2
+  have := isIso_baseChangeMap f l (isQuasiCompact_of_isProper hf) (isQuasiSeparated_of_isProper hf)
+    (.inr hl) A.property.1.1.2
   have hα' : (push p').map (P.map α).hom = 0 := by
     have hn := baseChangeMap_naturality f l α.hom
     rw [hα, pull_map_zero, zero_comp] at hn
@@ -281,17 +296,37 @@ theorem exists_comp_eq_smul_of_quotientPushLocal {p : (toScheme B S hS).obj U}
     (by
       rw [Category.assoc, Iso.inv_hom_id_assoc]
       exact congrArg (ObjectProperty.ι _).map h₀)
-  have := hβ C.property.1.2
-  have hC : DbCoh _ ((push f).obj C.obj) := BaseChange.dbCoh_push_of_isProper f hX hf C.property
-  have hz : (pull l).map (𝟙 ((push f).obj C.obj)) = 0 :=
-    ((hK.of_iso ((push p').mapIso e)).of_iso (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f l
-      p' q pullback.condition C.obj))).eq_of_src _ _
-  obtain ⟨s, hs, hs'⟩ := exists_smul_eq_zero_of_pull_map_eq_zero (f := 𝟙 _) (f' := 𝟙 _) hX M hM
-    (IsPullback.of_vert_isIso ⟨(Category.id_comp l).trans (Category.comp_id l).symm⟩)
-    (dminusCoh_of_dbCoh hX hC) hC.1.2 hC.1.1.1 hz
+  obtain ⟨s, hs, hs'⟩ := exists_smul_id_push_eq_zero hX hf p hM C.property
+    (hK.of_iso ((push p').mapIso e))
   refine ⟨s * r, C.obj, s • a, b, hMp _ (M.mul_mem hs hr), C.property, ?_, ?_⟩
   · rw [Linear.smul_comp, hab, smul_smul]
   · rw [mul_comm, mul_smul, hs', smul_zero]
+
+include hf in
+/-- If the image of `t` in `R'` is a unit and `t` is zero on `Rf_*C`, then the restriction of `C` to
+the base change of `Y` to a flat `Spec R'` over `Spec R` has direct image zero. -/
+private theorem isZero_push_pull_of_smul_id_push_eq_zero {U' : BigFppfOver B S hS}
+    [IsAffine ((toScheme B S hS).obj U')] {g : U' ⟶ U}
+    (hg : IsFlatHom (representedSpaceMap B S hS g)) {t : Γ((toScheme B S hS).obj U, ⊤)}
+    (ht : IsUnit ((representedAffineCommRingCatHom B S hS g).hom t))
+    {C : AlgebraicSpace.D B S hS Y} (hC : DbCoh Y C)
+    (hC₀ : letI := linear (𝟙 (Affine.space U)); t • 𝟙 ((push f).obj C) = 0) :
+    IsZero ((push (pullback.snd f (representedSpaceMap B S hS g))).obj
+      ((pull (pullback.fst f (representedSpaceMap B S hS g))).obj C)) := by
+  let i := representedSpaceMap B S hS g
+  let := linear (𝟙 (Affine.space U))
+  let := linear (𝟙 (Affine.space U'))
+  obtain ⟨v, hv⟩ := ht
+  have hz : IsZero ((pull i).obj ((push f).obj C)) := by
+    have hs := pull_map_smul (f := 𝟙 _) (f' := 𝟙 _) (q := i) (g := g)
+      ((Category.comp_id _).trans (Category.id_comp _).symm) t (𝟙 ((push f).obj C))
+    rw [hC₀, pull_map_zero, ← hv, CategoryTheory.Functor.map_id] at hs
+    rw [IsZero.iff_id_eq_zero, ← one_smul Γ((toScheme B S hS).obj U', ⊤) (𝟙 _), ← v.inv_mul,
+      mul_smul, ← hs, smul_zero]
+  have := isIso_baseChangeMap f i (isQuasiCompact_of_isProper hf) (isQuasiSeparated_of_isProper hf)
+    (.inr hg) hC.1.2
+  exact hz.of_iso (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f i _ _
+    pullback.condition C)).symm
 
 include hX hf hT in
 /-- In the situation of `exists_comp_eq_smul_of_quotientPushLocal`, let `i : D(t) ⟶ X` be the
@@ -325,21 +360,10 @@ theorem exists_supported_pull_comp_eq {U' : BigFppfOver B S hS}
   have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
   have hU' : IsNoetherianSpace (Affine.space U') :=
     BaseChange.isNoetherianSpace_yonedaSpace_of_isEtale hX U' ‹_› i hi'
-  obtain ⟨v, hv⟩ : IsUnit ((representedAffineCommRingCatHom B S hS g).hom t) :=
+  have hu : IsUnit ((representedAffineCommRingCatHom B S hS g).hom t) :=
     IsLocalization.Away.algebraMap_isUnit t
-  -- the direct image of `C` vanishes over `D(t)`
-  have hz : IsZero ((pull i).obj ((push f).obj C)) := by
-    let := linear (𝟙 (Affine.space U))
-    let := linear (𝟙 (Affine.space U'))
-    have hs := pull_map_smul (f := 𝟙 _) (f' := 𝟙 _) (q := i) (g := g)
-      ((Category.comp_id _).trans (Category.id_comp _).symm) t (𝟙 ((push f).obj C))
-    rw [hC₀, pull_map_zero, ← hv, CategoryTheory.Functor.map_id] at hs
-    rw [IsZero.iff_id_eq_zero, ← one_smul Γ((toScheme B S hS).obj U', ⊤) (𝟙 _), ← v.inv_mul,
-      mul_smul, ← hs, smul_zero]
-  have := isIso_baseChangeMap f i (isQuasiCompact_of_isProper hf) (isQuasiSeparated_of_isProper hf)
-    (.inr hfl) hC.1.2
-  have hz' : IsZero ((push p).obj ((pull j).obj C)) := hz.of_iso
-    (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f i p j pullback.condition C)).symm
+  have hz := isZero_push_pull_of_smul_id_push_eq_zero hf hfl hu hC hC₀
+  obtain ⟨v, hv⟩ := hu
   have ha : ((v⁻¹ : Γ((toScheme B S hS).obj U', ⊤)ˣ) : Γ((toScheme B S hS).obj U', ⊤)) •
       (pull j).map a ≫ (pull j).map b = (pull j).map α.hom := by
     rw [← Functor.map_comp, hab, pull_map_smul pullback.condition, ← hv, smul_smul, v.inv_mul,
@@ -358,7 +382,7 @@ theorem exists_supported_pull_comp_eq {U' : BigFppfOver B S hS}
   · rw [Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% ha']
     exact (Linear.smul_comp (R := Γ((toScheme B S hS).obj U', ⊤)) _ _ _ _ _ _).trans ha
   · exact (supportedKernel_supportedPull_iff hX hf hi hT ⟨G, hG⟩).1
-      ((h₀ hz').of_iso ((push p).mapIso e))
+      ((h₀ hz).of_iso ((push p).mapIso e))
 
 end Affine
 

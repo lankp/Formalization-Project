@@ -11,8 +11,7 @@ public import FourierMukai.CompleteIntersection.Defs
 # Characterizing lemma for Fourier–Mukai partners
 
 Lemmas on the definitions of `FourierMukai/CompleteIntersection/Defs.lean`: the condition that
-defines Fourier–Mukai partners over a base.  Other files use them, and not the bodies of the
-definitions.
+defines Fourier–Mukai partners over a base.
 -/
 
 @[expose] public section

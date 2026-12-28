@@ -19,7 +19,7 @@ The six functors are exact: their `CommShift` and `IsTriangulated` data are fiel
 additivity from the latter).  The kernel condition is written with chosen isomorphisms, as in
 [LP26].  The two connecting maps are natural transformations, which packages the functoriality in
 Setup 4.1.  The first two maps in each gluing triangle are definitionally the relevant adjoint
-(co)unit, rather than arbitrary maps later assumed to be equal to them.
+(co)unit.
 
 ## Main definitions
 

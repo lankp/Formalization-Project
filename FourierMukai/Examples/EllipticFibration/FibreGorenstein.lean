@@ -24,18 +24,11 @@ a Gorenstein curve.  For `f` proper and Gorenstein (Stacks 0E14) with Noetherian
 representative `x : Spec k ⟶ X` whose fibre `Y ×_X Spec k` is a scheme `W` over `k`, the scheme
 `W` is Gorenstein (Stacks 0AWW): every local ring of `W` is Gorenstein (`isGorenstein_of_fibre`).
 
-## Proof
+## Implementation notes
 
-`f` is flat (every point is a flat point, Stacks 0E14) and locally of finite presentation (Stacks
-06G4: proper, hence of finite type and quasi-separated, into a locally Noetherian space).  For such
-a morphism the Gorenstein locus commutes with arbitrary base change (Stacks 0E19, AxiomMath's
-`Space.isGorensteinAt_pullback_locus`); `Spec k ⟶ X` is not locally of finite type, which is why the
-base change of Gorenstein morphisms along morphisms locally of finite type does not suffice.  So the
-base change `Y ×_X Spec k ⟶ Spec k` is Gorenstein at every point, hence so is the morphism
-`W ⟶ Spec k` of represented presheaves (`Space.isGorensteinAt_iso_iff`), hence so is the morphism of
-schemes (`Space.isGorensteinAt_yoneda_iff`; every point of `W` comes from a field-valued point,
-`Space.schemePointRepresentative_point`), and a scheme over a field is Gorenstein exactly when its
-structure morphism is (`Scheme.Hom.isGorenstein_iff_isGorenstein_of_field`, Stacks 0C04, 0C05).
+The proof uses AxiomMath's `isGorensteinAt_pullback_locus` (Stacks 0E19), `isGorensteinAt_iso_iff`,
+`isGorensteinAt_yoneda_iff`, `schemePointRepresentative_point` and
+`isGorenstein_iff_isGorenstein_of_field` (Stacks 0C04).
 
 ## References
 

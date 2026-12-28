@@ -14,12 +14,7 @@ public import FourierMukai.CategoricalPreliminaries.CompactAdjunction
 # GL26 Lemma 5.11: `f`-quasi-perfectness via small coproducts
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
-(`sec:quasi-perfect`):
-
-* **Lemma 5.11** (`lem:f-quasi-perfect_via_small_coproducts`): let `f : Y ⟶ X` be a morphism of
-  quasi-compact quasi-separated algebraic spaces.  For `E ∈ D_qc(Y)`, `E` is `f`-quasi-perfect iff
-  `𝐑𝓗om(E, f^×(-)) : D_qc(X) ⥤ D_qc(Y)` preserves small coproducts
-  (`isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom`).  Proved, as stated.
+(`sec:quasi-perfect`), Lemma 5.11 (`lem:f-quasi-perfect_via_small_coproducts`).
 
 ## Main definitions
 
@@ -46,18 +41,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-### Proof
-
-There is an adjunction `Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))` on `D_qc` (`pushTensorQcHomAdj`, the
-composite of Lemma 2.11's `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)` and of `Rf_* ⊣ f^×`, Stacks 0E55), and the claim
-is Neeman 1996, Theorem 5.1
-(`FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_iff`,
-`FourierMukai/CategoricalPreliminaries/CompactAdjunction.lean`, proved there): the right adjoint
-preserves coproducts iff the left adjoint preserves compact objects, `D_qc(Y)` being compactly
-generated (Stacks 09IY, through `RelativelyQuasiPerfect.exists_isCompactGeneratorQc`).  The compact
-objects of `D_qc` are the perfect ones (Stacks 09M8), and `Rf_*(P ⊗^L E) ≅ Rf_*(E ⊗^L P)` (symmetry
-of `⊗^L`), so "the left adjoint preserves compact objects" is Definition 5.1.
-
 ### Formal statements
 
 * "Small coproducts" are `Type u`-indexed coproducts, where `u` is the universe of the site
@@ -78,8 +61,8 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherent
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
 `AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`. Neeman's theorem is proved in
-`FourierMukai/CategoricalPreliminaries/CompactAdjunction.lean`, not assumed.
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`. Neeman's theorem is in
+`FourierMukai/CategoricalPreliminaries/CompactAdjunction.lean`.
 
 ## References
 

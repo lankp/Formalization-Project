@@ -13,38 +13,26 @@ public import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.Dualizing
 # The fibre of an elliptic fibration: cohomology of the structure sheaf
 
 Guisado Villalgordo–Lank (GL26), §11, proof of **Theorem 1.7**
-(`thm:elliptic_fibration_autoequivalence`): the spherical-twist theorem needs
-`Hom(𝒪_C, 𝒪_C[1])` one-dimensional and `Hom(𝒪_C, 𝒪_C[n]) = 0` for `n ≥ 2` on the fibre `C = h_T`,
-the algebraic space represented by a proper genus-one curve `T` over a field `k`.  This file
-computes the étale cohomology of `h_T` from the Zariski cohomology of `T`, over the original base
-`S` of the big fppf site (no change of base to `Spec k`).
-
-* `representedBaseRingHom`: `k ⟶ Γ(T, 𝒪_T) ≅ Γ(h_T, 𝒪)`, the `k`-structure of the global
-  functions of `h_T` (`representedGlobalSectionsRingEquiv`);
-* `representedCohomologyIsoCohomologyOverField`: **`Hⁿ(h_T, 𝓕ᵃ) ≅ Hⁿ(T, 𝓕)` as `k`-modules** for
-  `𝓕` quasi-coherent (Stacks 03DW, 03DX; AxiomMath's
-  `representedCohomologyAssociatedModuleIsoAlong` with `A = k`, the compatibility being
-  `representedGlobalSectionsRingEquiv_compat`);
-* `finrank_representedCohomology_eq`: the dimensions agree;
-* `finrank_representedCohomology_one_unit_eq_genus`: `dim_k H¹(h_T, 𝒪ᵃ) = genus(T/k)`;
-* `isZero_representedCohomology_of_topologicalKrullDim_le`: `Hⁱ(h_T, 𝓕ᵃ) = 0` for `i > dim T`,
-  `T` proper over `k` (Stacks 02UZ, AxiomMath's
-  `isZero_cohomologyOverField_of_topologicalKrullDim_le`).
+(`thm:elliptic_fibration_autoequivalence`): the spherical-twist theorem needs `Hom(𝒪_C, 𝒪_C[1])`
+one-dimensional and `Hom(𝒪_C, 𝒪_C[n]) = 0` for `n ≥ 2` on the fibre `C = h_T`, the algebraic space
+represented by a proper genus-one curve `T` over a field `k`. The étale cohomology of `h_T` is
+computed from the Zariski cohomology of `T`, over the original base `S` of the big fppf site.
 
 ## Main definitions
 
 * `representedZariskiBaseRingHom`: The structure map `k ⟶ Γ(T, 𝒪_T)` of `π : T ⟶ Spec k`, as in
   AxiomMath's `cohomologyOverField`.
 * `representedBaseRingHom`: The `k`-structure of the global functions of `h_T`.
-* `representedCohomologyIsoCohomologyOverField`: `Hⁿ(h_T, 𝓕ᵃ) ≅ Hⁿ(T, 𝓕)` as `k`-modules (Stacks
-  03DW, 03DX).
+* `representedCohomologyIsoCohomologyOverField`: `Hⁿ(h_T, 𝓕ᵃ) ≅ Hⁿ(T, 𝓕)` as `k`-modules for `𝓕`
+  quasi-coherent (Stacks 03DW, 03DX; AxiomMath's `representedCohomologyAssociatedModuleIsoAlong`).
 
 ## Main results
 
 * `finrank_representedCohomology_eq`: `dim_k Hⁿ(h_T, 𝓕ᵃ) = dim_k Hⁿ(T, 𝓕)`.
 * `finrank_representedCohomology_one_unit_eq_genus`: `dim_k H¹(h_T, 𝒪ᵃ) = genus(T/k)` (Stacks 0BY7;
   AxiomMath's `finrank_cohomologyOverField_one_unit_eq_genus`).
-* `isZero_representedCohomology_of_topologicalKrullDim_le`: `Hⁱ(h_T, 𝓕ᵃ) = 0` for `i > dim T`.
+* `isZero_representedCohomology_of_topologicalKrullDim_le`: `Hⁱ(h_T, 𝓕ᵃ) = 0` for `i > dim T`, `T`
+  proper over `k` (Stacks 02UZ; AxiomMath's `isZero_cohomologyOverField_of_topologicalKrullDim_le`).
 
 ## References
 

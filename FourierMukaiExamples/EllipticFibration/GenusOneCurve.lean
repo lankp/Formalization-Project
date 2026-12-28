@@ -23,17 +23,10 @@ over `ℚ` (the Weierstrass curve with
 `a₁ = a₂ = a₃ = a₆ = 0`, `a₄ = -1`, discriminant `64`) is a proper, geometrically integral,
 `1`-dimensional `ℚ`-scheme of genus one.
 
-Proof (AxiomMath): the projection of the Weierstrass family is proper
-(`Weierstrass.isProper_projectionOf`) and, the discriminant being a unit, smooth of relative
-dimension one (`Weierstrass.smoothOfRelativeDimension_projectionOf`, Stacks 072S), hence
-geometrically normal (`isGeometricallyNormal_of_smooth`, Stacks 056T); its genus is one and its
-global functions are one-dimensional (`Weierstrass.genus_projectionOf`,
-`Weierstrass.finrank_structureSheafCohomology_projectionOf_zero`, Stacks 072S), so `H⁰ = ℚ`
-(`finrank_structureSheafCohomology_zero_eq_finrank_globalSections`,
-`isIso_globalSections_of_finrank_eq_one`) and the curve is geometrically integral (Stacks 0FD3,
-`isIso_globalSections_tfae_geometricallyConnected_irreducible_integral`); an irreducible scheme
-smooth of relative dimension one over a field has dimension one
-(`topologicalKrullDim_eq_of_smoothOfRelativeDimension`).
+The proof uses AxiomMath's results on the Weierstrass family (`Weierstrass.isProper_projectionOf`,
+`Weierstrass.smoothOfRelativeDimension_projectionOf`, `Weierstrass.genus_projectionOf`,
+Stacks 072S), `isGeometricallyNormal_of_smooth` (Stacks 056T) and
+`isIso_globalSections_tfae_geometricallyConnected_irreducible_integral` (Stacks 0FD3).
 
 ## Main definitions
 

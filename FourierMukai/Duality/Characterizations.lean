@@ -12,7 +12,7 @@ public import FourierMukai.Duality.Defs
 
 Lemmas on the definitions of `FourierMukai/Duality/Defs.lean`: the values of `f^!`, of the base
 change map of `f^×`, of `χ` and of `σ`, and criteria for the base change map of `f^!`, for `σ` and
-for `ρ` to be isomorphisms.  Other files use them, and not the bodies of the definitions.
+for `ρ` to be isomorphisms.
 -/
 
 @[expose] public noncomputable section

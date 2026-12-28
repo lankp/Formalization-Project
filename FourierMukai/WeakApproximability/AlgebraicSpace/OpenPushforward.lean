@@ -66,46 +66,9 @@ spaces with `X` quasi-compact,
 
 ## Implementation notes
 
-### Proof
-
-An open immersion is a monomorphism, hence quasi-separated (AxiomMath's
-`AlgebraicGeometry.Space.isQuasiSeparated_of_mono`).
-
-* `Rj_*` maps `D_qc(U)` into `D_qc(X)` (Stacks 08FA,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`) and preserves
-  coproducts (Stacks 08FB, `AlgebraicGeometry.Space.preservesColimit_derivedModulePushforward`).
-* The bound.  `X` being quasi-compact, it has an étale surjective presentation `s : W ⟶ X` by an
-  affine scheme (Stacks 03H6; AxiomMath's
-  `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`).  In the fibered square
-  `s' : U ×_X W ⟶ U`, `j' : U ×_X W ⟶ W`, the space `U ×_X W` is a scheme, as `j` is representable
-  by schemes, `j'` is a quasi-compact open immersion and `s'` is étale
-  (`exists_isPullback_representedSpaceMap`).  By Lipman's
-  Proposition 3.9.2 (`exists_nonneg_forall_isLE_push_representedSpaceMap`) there is `r ≥ 0` with
-  `Rj'_* D^{≤ 0}_qc(U ×_X W) ⊆ D^{≤ r}(W)`.  For `E ∈ D^{≤ 0}_qc(U)`, `L(s')^*E` lies in
-  `D^{≤ 0}_qc(U ×_X W)` (Stacks 08F4,
-  `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, and
-  `isZero_homology_pull_of_isEtale`, `s'` being flat),
-  and, `s` being flat, the square is Tor independent (Stacks 08IP,
-  `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
-  `AlgebraicGeometry.Space.TorIndependent.symm`), so `Ls^* Rj_* E ≅ Rj'_* L(s')^* E` by Stacks 08IR
-  (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`) and `Ls^* Rj_*
-  E ∈ D^{≤ r}(W)`.  As `s` is étale, `Hⁱ(Ls^* Rj_* E)` is the restriction of `Hⁱ(Rj_* E)` to `W`
-  (`smallEtaleDerivedModulePullbackIsoEtale`, `Functor.mapDerivedCategoryHomologyIso`); its support
-  is the preimage of that of `Hⁱ(Rj_* E)` (AxiomMath's
-  `supportOfSheaf_toSheaf_etaleModulePullback`), so, `s` being surjective, a sheaf on `X` whose
-  restriction to `W` vanishes has empty support and is zero (Stacks 04K5,
-  `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`). Hence `Hⁱ(Rj_* E) = 0` for `i > r`.
-* The support (`push_dqcSupported`).  For `E ∈ D_{qc,|U| ∖ V}(U)`, let `ι : V ⟶ U` be the open
-  subspace with points `V` (Stacks 03BZ, AxiomMath's `openSubspaceOfPoints`) and `v = ι ≫ j`, the
-  open immersion of the open subspace of `X` with points `j(V)`.  As `v` factors through the
-  monomorphism `j`, the base change of `j` along `v` is the identity of `V`; `v` being flat (étale),
-  by Stacks 08IR `Lv^* Rj_* E ≅ R(𝟙)_* Lι^* E`, and `Lι^* E`, the restriction of `E` to `V`, is
-  zero (Stacks 08GF, 04K5,
-  `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`).  An object whose
-  restriction along the étale `v` vanishes is supported off `|v|(|V|) = j(V)`
-  (`AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback`).
-* The restricted statements of `push_of_isOpenImmersion_supported` follow, since coproducts and the
-  bound are computed in `D(𝒪)`.
+The proof uses AxiomMath's `isQuasiSeparated_of_mono`,
+`isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover` (Stacks 03H6) and
+`supportOfSheaf_toSheaf_etaleModulePullback`.
 
 ### Formal statements
 
@@ -268,10 +231,7 @@ variable {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
 
 /-- **Support under `Rj_*`** (part of Lemma 5.7, `lem:qcqs_open_pushforward`): for `j` a
 quasi-compact open immersion and `V ⊆ |U|` open, `Rj_*` sends `D_{qc,|U| ∖ V}(U)` into
-`D_{qc,|X| ∖ j(V)}(X)`.  Proof: with `v : V ⟶ X` the open subspace with points `j(V)`,
-the base change of `j` along `v` is the identity of `V`, and `v` is flat, so by Stacks 08IR
-`Lv^* Rj_* E` is the restriction of `E` to `V`, which is zero; hence `Rj_* E` is supported on
-`|X| ∖ j(V)`.  `Rj_* E ∈ D_qc(X)` is Stacks 08FA (1). -/
+`D_{qc,|X| ∖ j(V)}(X)`. The proof uses Stacks 08IR, 08FA. -/
 theorem push_dqcSupported
     (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (V : Set (points B S hS U.1)) (hV : IsOpen V) {E : D B S hS U}
@@ -361,11 +321,8 @@ quasi-compact open immersion of algebraic spaces with `X` quasi-compact.  Then
 
 The statement as printed, for the functors between the full subcategories, is
 `preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion`
-(`FourierMukai/WeakApproximability/AlgebraicSpace/OpenPushforwardQc.lean`).  Proof (module
-docstring, "Proof"): 1 and 2 are Stacks 08FA and 08FB; 3 is Lipman's Proposition 3.9.2
-(`exists_nonneg_forall_isLE_push_representedSpaceMap`) on an affine étale presentation `s : W ⟶ X`,
-transported by Stacks 08IR along the flat `s` and detected on cohomology sheaves along `s`; 4 is
-`push_dqcSupported`. -/
+(`FourierMukai/WeakApproximability/AlgebraicSpace/OpenPushforwardQc.lean`). The proof uses Lipman's
+Proposition 3.9.2 and Stacks 08FA, 08FB, 08IR. -/
 @[paper LP26 "lem:qcqs_open_pushforward" "D(𝒪) form"]
 theorem push_of_isOpenImmersion
     {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)

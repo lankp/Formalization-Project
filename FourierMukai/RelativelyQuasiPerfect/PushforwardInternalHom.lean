@@ -36,22 +36,7 @@ D_qc(Y) ⥤ D_qc(X)` (`FourierMukai/Duality/Basic.lean`, `upperTimes`).
 
 ## Implementation notes
 
-### Proof
-
-A Yoneda chain in `A ∈ D_qc(X)` (pull/push, tensor/hom, `Rf_* ⊣ f^×`, the projection formula,
-tensor/hom), phrased as uniqueness of right adjoints:
-
-* `P ↦ Rf_* 𝐑𝓗om(E, f^× P)` is right adjoint to `A ↦ Rf_*(Lf^*A ⊗^L E)`, the composite of the
-  three adjunctions `Lf^* ⊣ Rf_*` (Stacks 07A6, restricted to `D_qc`: `pullQcPushQcAdj`),
-  `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` (`tensorQcRightQcHomAdj`) and `Rf_* ⊣ f^×` (`upperTimesAdj`);
-* `P ↦ 𝐑𝓗om(Rf_* E, P)` is right adjoint to `A ↦ A ⊗^L Rf_* E`;
-* the two left adjoints are isomorphic by the projection formula (Stacks 08IN,
-  `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) and the symmetry of `⊗^L`
-  (`tensorBraiding`): `projIsoQc`;
-* Mathlib's `conjugateIsoEquiv` turns that isomorphism of left adjoints into one of right
-  adjoints.
-
-The isomorphism is therefore natural in `P` (an isomorphism of functors `D_qc(X) ⥤ D_qc(X)`).
+The isomorphism is natural in `P`: it is one of functors `D_qc(X) ⥤ D_qc(X)`.
 
 ### Formal statements
 

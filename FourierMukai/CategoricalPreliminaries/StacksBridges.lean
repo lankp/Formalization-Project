@@ -22,7 +22,7 @@ its own notions (LP26 §2.1.2, GL26 §2.1).  This file proves that the notions a
 that `FourierMukai/CategoricalPreliminaries/ClassicalGenerators.lean` can state AxiomMath's theorems
 for the repository's notions.
 
-## What is proved
+## Main results
 
 * `isCompactObject_iff_isCompactAb`: for **any coproduct universe `w`**,
   independent of the Hom universe `v`, AxiomMath's `CategoryTheory.IsCompactObject.{w} K`

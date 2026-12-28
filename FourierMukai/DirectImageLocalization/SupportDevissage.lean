@@ -16,9 +16,7 @@ import FourierMukai.ForMathlib.CategoryTheory.Triangulated.TStructure.Cohomology
 
 Let `i : Z ⟶ V` be a closed immersion of Noetherian algebraic spaces.  A triangulated subcategory of
 `D(V)` which contains the modules `i_*G`, for `G` a coherent module on `Z`, contains every bounded
-coherent complex supported in the image of `i`: a coherent module supported there has a finite
-filtration with quotients of the form `i_*G`, and a bounded complex is a finite iterated extension
-of shifts of its cohomology sheaves.  Closure under direct summands is not needed.
+coherent complex supported in the image of `i`.  Closure under direct summands is not needed.
 
 ## Main results
 

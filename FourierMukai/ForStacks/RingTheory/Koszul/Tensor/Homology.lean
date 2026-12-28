@@ -102,9 +102,8 @@ theorem nonempty_homology_tensorObj_iso (M : DerivedCategory (ModuleCat.{u} R)) 
     (TensorProduct.tensorQuotEquivQuotSMul H _)⟩
 
 /-- Let `R` be a local ring, `x₁, …, x_q` elements of its maximal ideal, and `M ∈ D⁻(R)` with
-finitely generated cohomology modules.  If `M ⊗^L K(x₁) ⊗^L ⋯ ⊗^L K(x_q)` is zero, then so is `M`:
-otherwise its cohomology in the top degree `n` is `Hⁿ(M)/(x₁, …, x_q)Hⁿ(M)`, which is nonzero by
-Nakayama's lemma. -/
+finitely generated cohomology modules.  If `M ⊗^L K(x₁) ⊗^L ⋯ ⊗^L K(x_q)` is zero, then so is
+`M`. -/
 theorem isZero_of_isZero_tensorObj [IsLocalRing R] (hx : ∀ y ∈ x, y ∈ IsLocalRing.maximalIdeal R)
     {M : DerivedCategory (ModuleCat.{u} R)} (hM : TStructure.t.minus M)
     (hM' : ∀ n, Module.Finite R ((homologyFunctor (ModuleCat.{u} R) n).obj M))

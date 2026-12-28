@@ -66,7 +66,7 @@ theorem localRingInFunctionField_eq_localSubring [IsLocallyNoetherian Y] (h : Y 
 
 /-- **Lemma 9.13 (1)** for a separated integral scheme `W`: if the local rings of `Y` at `y` and of
 `Y'` at `y'` are the same subring of the function field of `W`, then the discrepancies at `y` and at
-`y'` agree.  The two points have the same image in `W` because `W` is separated. -/
+`y'` agree. -/
 theorem discrepancy_eq_of_localSubring_eq [IsNoetherian W] [IsNormal W] [W.IsSeparated]
     [IsNoetherian Y] [IsNoetherian Y'] {ω : quasiCoherentDerivedCategory W}
     (hW : IsExcellentScheme W) (h : Y ⟶ W) (h' : Y' ⟶ W) [IsProper h] [IsProper h'] [IsDominant h]

@@ -43,16 +43,7 @@ local), applied to the cohomology sheaves of an object of `D_qc`.
 
 ## Implementation notes
 
-### Proof
-
-`Hⁿ(Lt^*E) ≅ t^*Hⁿ(E)` for `t` flat (`AlgebraicSpace.homologyPullIsoOfIsFlat`).  Forward: `t^*` of a
-coherent module is coherent (AxiomMath's `isCoherent_modulePullback_of_hasEtaleLocalProperty`) and
-`t^*0 = 0`.  Converse: `t^*F ≅ F|_U` for
-`t` étale (AxiomMath's `modulePullbackIsoEtaleModulePullback`, Stacks 03LW, in the closure), a
-quasi-coherent `F` with `F|_U` coherent is coherent (AxiomMath's
-`isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`), and a
-quasi-coherent `F` with `t^*F = 0` is zero for `t` flat and surjective
-(`AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`).
+The proof uses AxiomMath's `modulePullbackIsoEtaleModulePullback` (Stacks 03LW).
 
 ### Form of the chart
 

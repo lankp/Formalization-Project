@@ -18,12 +18,10 @@ triangulated categories* (2023), Corollary 3.10(1) and Lemma 3.7; [Nee26,
 Facts 1.26(i)] (the `t`-structure of weak approximation data lies
 in the preferred equivalence class).
 
-Throughout, `W` is weak approximation data `(G, t, A)` in LP26's sense
-(`WeakApproximationData`: `G` compact, zero-detecting, `G ∈ t^{≤A}`, `Hom(G, t^{≤-A}) = 0`, and
-the approximation triangles).  Everything is proved from these fields; no homotopy colimit is
-needed.
+Throughout, `W` is weak approximation data `(G, t, A)` in LP26's sense (`WeakApproximationData`: `G`
+compact, zero-detecting, `G ∈ t^{≤A}`, `Hom(G, t^{≤-A}) = 0`, and the approximation triangles).
 
-## What is proved
+## Main results
 
 * `exists_factor_step`: one approximation step.  If `X ∈ t^{≤m}` and
   `Hom(G[-k], V) = 0` for `m - A ≤ k ≤ m + A`, every `X ⟶ V` factors through an
@@ -119,9 +117,7 @@ lemma WeakApproximationData.hom_shift_eq_zero_of_ge {n q : ℤ} (h : W.A - n < q
 
 /-- **One approximation step.**  If `X ∈ t^{≤m}` and `Hom(G[-k], V) = 0` for
 `m - A ≤ k ≤ m + A`, then every `f : X ⟶ V` factors through some
-`D ∈ t^{≤m-1}`.  Proof: approximate `X[m] ∈ t^{≤0}` by `E → X[m] → D'` with
-`E ∈ ⟨G⟩^{[-A,A]}`, shift back by `-m`, and use that `E[-m] ∈ ⟨G⟩^{[m-A,m+A]}`
-has no maps to `V` (LP26 Lemma 3.1(4)). -/
+`D ∈ t^{≤m-1}`. The proof uses Lemma 3.1(4). -/
 theorem exists_factor_step {m : ℤ} {X V : C} (hX : W.t.le m X)
     (hV : ∀ k : ℤ, m - W.A ≤ k → k ≤ m + W.A → ∀ f : W.G⟦-k⟧ ⟶ V, f = 0)
     (f : X ⟶ V) : ∃ (D : C) (p : X ⟶ D) (q : D ⟶ V), W.t.le (m - 1) D ∧ f = p ≫ q := by
@@ -162,13 +158,7 @@ theorem exists_factor_iter {V : C} :
 
 /-- **Burke--Neeman--Pauwels, Corollary 3.10(1)**, for the `t`-structure of the
 data: if `Hom(G[-k], Y) = 0` for every `k ≥ N`, then `Y ∈ t^{≤ N + A - 1}`; in
-particular `Y ∈ t^-`.
-
-Proof: take the truncation triangle `Aₖ → Y → Bₖ` at the level
-`K = N + 3A`; iterated approximation factors `Aₖ → Y` through
-`t^{≤ N + A - 1}`, so `Aₖ ∈ t^{≤ N + A - 1}` (`le_of_distTriang_of_eq_comp`); then every map
-`G[n] → Bₖ` vanishes (for large `n` by the coaisle bound, for small `n` because it
-lifts to `Y`), so `Bₖ = 0` by zero detection and `Y ≅ Aₖ`. -/
+particular `Y ∈ t^-`. -/
 theorem le_of_forall_hom_shift_neg_eq_zero {Y : C} {N : ℤ}
     (hY : ∀ k : ℤ, N ≤ k → ∀ f : W.G⟦-k⟧ ⟶ Y, f = 0) : W.t.le (N + W.A - 1) Y := by
   have hApos := W.A_pos
@@ -202,9 +192,7 @@ theorem le_of_forall_hom_shift_neg_eq_zero {Y : C} {N : ℤ}
 /-! ### The dual bound and the preferred equivalence class -/
 
 /-- **Coaisle bound.**  If `Hom(G[-k], V) = 0` for every `k ≤ c`, then
-`V ∈ t^{≥ c - A + 1}`.  Proof: the first object `X` of the truncation triangle
-of `V` at level `c - A` lies in every `t^{≤ c - A - j}` (iterated approximation
-and `le_of_distTriang_of_eq_comp`), so all maps `G[n] → X` vanish and `X = 0`. -/
+`V ∈ t^{≥ c - A + 1}`. -/
 theorem ge_of_hom_vanishing {V : C} {c : ℤ}
     (hV : ∀ k : ℤ, k ≤ c → ∀ f : W.G⟦-k⟧ ⟶ V, f = 0) : W.t.ge (c - W.A + 1) V := by
   obtain ⟨X, B, hX, hB, ι, π, δ, hT⟩ := W.t.exists_triangle V (c - W.A) (c - W.A + 1) rfl

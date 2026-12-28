@@ -32,9 +32,8 @@ with `x² = 0` whose annihilator is `x R`.  Then `R ⧸ x` has the periodic free
 AxiomMath's module
 `StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SheafHomBaseChangePseudoCoherentCounterexample`
 treats `x = 1 + 1` (and `R = ℤ/4`); this file uses the parts of that module that are stated for a
-general `x` (the periodic resolution `resolution`, the criterion `isZero_homology_sheafHom_iff`,
-the structure sheaf `structureDerived`) by name, and states for a general `x` the parts that are
-not.
+general `x` (the periodic resolution `resolution`, the criterion `isZero_homology_sheafHom_iff`, the
+structure sheaf `structureDerived`), and states for a general `x` the parts that are not.
 
 ## Main definitions
 

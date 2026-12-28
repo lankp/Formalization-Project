@@ -45,8 +45,7 @@ section AisleClosure
 variable {C : Type uD} [Category.{vD} C] [Preadditive C] [HasZeroObject C]
   [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- Every existent colimit of objects in an aisle again lies in that aisle.
-This is the orthogonality argument behind coproduct closure of aisles. -/
+/-- Every existent colimit of objects in an aisle again lies in that aisle. -/
 theorem TStructure.le_isClosedUnderColimitsOfShape (t : TStructure C) (n : ℤ)
     (J : Type uU) [Category.{vU} J] : (t.le n).IsClosedUnderColimitsOfShape J where
   colimitsOfShape_le := by

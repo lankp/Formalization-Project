@@ -15,30 +15,10 @@ public import FourierMukai.Tags.Attribute
 # Lemma 2.23, case (2), for a flat base change: flat base change on `D^+_qc`
 
 Guisado Villalgordo–Lank (GL26), **Lemma 2.23** (`lem:neeman188`; [Nee23, Theorem 1.8.8]), case (2)
-of both parts, for an arbitrary flat `v`:
-
-* `isIso_upperTimesBaseChange_app_of_isFlat`: **second part, case (2)**: in a cartesian square
-  `W = X ×_Z Y` of Noetherian algebraic spaces with `g : X ⟶ Z` proper and `v : Y ⟶ Z` flat, the
-  base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D, `upperTimesBaseChange`) is an isomorphism
-  for every `E ∈ D^+_qc(Z)`;
-* `isIso_shriekBaseChange_app_of_isFlat`: **first part, case (2)**: for `f : Y ⟶ X` with a
-  compactification and `v : X' ⟶ X` flat between Noetherian spaces, the base change morphism
-  `Lu^*f^!E ⟶ f'^!Lv^*E` (`shriekBaseChange`) is an isomorphism for every `E ∈ D^+_qc(X)`.
-
-This is Stacks 0E9U for algebraic spaces (AxiomMath's `Stacks.Duality.upperShriekFlatBaseChangeIso`
-is the scheme case, for schemes of finite type over a Noetherian scheme).  The proof reduces to
-Stacks 0E5I (3) (`isIso_upperTimesBaseChange_app_of_isAffine`: `Z` and `Y` affine) by affine étale
-charts:
-
-* the base change maps paste along a composite `Y' ⟶ Y ⟶ Z` (Stacks 0E5F,
-  `isIso_upperTimesBaseChange_app_comp`), and an isomorphism for the composite descends to `v`
-  when the map for `Y' ⟶ Y` is invertible and `Y' ⟶ Y` is flat and surjective, `L(t')^*` being
-  conservative (GL26 Lemma 2.14; `isIso_upperTimesBaseChange_app_of_comp`);
-* the maps for the étale quasi-affine charts are invertible on `D^+_qc`
-  (`isIso_upperTimesBaseChange_app_of_isEtale`), and `Lv^*` preserves `D^+_qc` for `v` flat
-  (`isBoundedBelow_pull_of_isFlat`).
-
-First `Z` affine (chart of `Y`), then any `Z` (chart `Z' ⟶ Z`, and `Y ×_Z Z'` in place of `Y`).
+of both parts, for an arbitrary flat `v`. This is Stacks 0E9U for algebraic spaces; AxiomMath's
+`Stacks.Duality.upperShriekFlatBaseChangeIso` is the case of schemes of finite type over a
+Noetherian scheme. The case of affine `Z` and `Y` is Stacks 0E5I (3)
+(`isIso_upperTimesBaseChange_app_of_isAffine`).
 
 ## Main results
 
@@ -57,9 +37,13 @@ First `Z` affine (chart of `Y`), then any `Z` (chart `Z' ⟶ Z`, and `Y ×_Z Z'`
 * `isIso_upperTimesBaseChange_app_comp_of_isEtale`: the case of a base change which factors through
   an étale, quasi-affine morphism from an affine scheme.
 * `isIso_upperTimesBaseChange_app_of_isFlat`: GL26 Lemma 2.23, second part, case (2)
-  (`lem:neeman188`; [Nee23, Theorem 1.8.8]; Stacks 0E9U).
-* `isIso_shriekBaseChange_app_of_isFlat`: GL26 Lemma 2.23, first part, case (2) (`lem:neeman188`;
-  Stacks 0E9U for algebraic spaces).
+  (`lem:neeman188`): in a cartesian square `W = X ×_Z Y` of Noetherian algebraic spaces with
+  `g : X ⟶ Z` proper and `v : Y ⟶ Z` flat, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D,
+  `upperTimesBaseChange`) is an isomorphism for every `E ∈ D^+_qc(Z)`.
+* `isIso_shriekBaseChange_app_of_isFlat`: GL26 Lemma 2.23, first part, case (2) (`lem:neeman188`):
+  for `f : Y ⟶ X` with a compactification and `v : X' ⟶ X` flat between Noetherian spaces, the base
+  change morphism `Lu^*f^!E ⟶ f'^!Lv^*E` (`shriekBaseChange`) is an isomorphism for every
+  `E ∈ D^+_qc(X)`.
 
 ## References
 
@@ -293,15 +277,7 @@ variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X �
 /-- **GL26 Lemma 2.23, second part, case (2)** (`lem:neeman188`; [Nee23, Theorem 1.8.8]; Stacks
 0E9U): in a cartesian square `W = X ×_Z Y` of Noetherian algebraic spaces with `g : X ⟶ Z` proper
 and `v : Y ⟶ Z` flat, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D) is an isomorphism for
-every `E ∈ D^+_qc(Z)`.
-
-Proof: for an affine étale surjective chart `s : Z' ⟶ Z` and `Y₁ = Y ×_Z Z'`, the rectangle
-`W₁ = W ×_Y Y₁` over `Y₁ ⟶ Z' ⟶ Z` is the pasting of the square over `s` (invertible at `E`, the
-étale case) and the square over `v₁ : Y₁ ⟶ Z'` (invertible at `Ls^*E`,
-`isIso_upperTimesBaseChange_app_of_isFlat_of_isAffine`); the same rectangle over
-`Y₁ ⟶ Y ⟶ Z` is the pasting of the square over `v` and the square over the étale quasi-affine
-`s₁ : Y₁ ⟶ Y` (invertible at `Lv^*E`), so the map for `v` descends along the flat surjective
-`W₁ ⟶ W`. -/
+every `E ∈ D^+_qc(Z)`. -/
 @[paper GL26 "lem:neeman188" "second part, (2)"]
 theorem isIso_upperTimesBaseChange_app_of_isFlat (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS B.contains_terminal X.1)

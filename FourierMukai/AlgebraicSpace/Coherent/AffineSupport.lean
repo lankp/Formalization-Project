@@ -150,8 +150,8 @@ private lemma isZero_rightDerived_and_not_isZero_of_shortExact
   · exact hQ.2 hQ0 (IsZero.of_epi ((globalSectionsAb B S hS X).map T.g) h)
 
 /-- Let `Z` be an affine closed subspace of a Noetherian algebraic space `X`, with ideal sheaf `I`,
-and `M` a coherent module with `Iⁿ M = 0`.  Then `Hʲ(X, M) = 0` for `j > 0`, and `Γ(X, M) ≠ 0` if `M
-≠ 0`.  The proof is by the exact sequences `0 ⟶ I M ⟶ M ⟶ M / I M ⟶ 0`. -/
+and `M` a coherent module with `Iⁿ M = 0`.  Then `Hʲ(X, M) = 0` for `j > 0`, and `Γ(X, M) ≠ 0` if
+`M ≠ 0`. -/
 theorem isZero_rightDerived_and_not_isZero_of_isPowAnnihilated
     (hX : IsNoetherianSpace X) (Z : ClosedSubspaces B S hS X.1)
     (hZa : IsAffineSpace B S hS Z.1.toFunctor) (n : ℕ) (M : Space.Modules.{u, u} B S hS X.1 X.2)

@@ -42,7 +42,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * **`descent_dbCoh_quasiAffine_faithfullyFlat`: Proposition 10.11 (1)**
   (`prop:descent`, case
   `prop:descent1`): the fully faithful case, and the equivalence case from Corollary 9.4
-  (`BaseChange.dbCoh_obj_of_adjunction_transformOver`, used by name).
+  (`BaseChange.dbCoh_obj_of_adjunction_transformOver`).
   Proof: Lemma 10.9 over `T` (`D^b_coh` ⇒ `D_qc`), `descent_dqc`, Lemma 10.9 over `S'`
   (`D_qc` ⇒ `D^b_coh`).
 
@@ -383,12 +383,7 @@ theorem isIso_of_isIso_pullQcP_fst_map {Y : AlgebraicSpaces B S hS} (f : Y ⟶ S
 /-- **Descent of full faithfulness on `D_qc`** (GL26, proof of Proposition 10.11 (1)): in Setup 2.20
 with `t` quasi-affine and faithfully flat, for `K ∈ D_qc` pseudo-coherent and relatively perfect
 over `Y₂`, if `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on `D_qc` so is `Φ_K`.
-Proof: the unit `η'` (resp. counit `ε'`) of `baseChangeDescentAdj` is invertible, hence so is
-`Lt₁^*(η_E)` (resp. `Lt₂^*(ε_A)`) by `eq_ff_descent`, hence `η_E` (resp. `ε_A`) since `Lt_i^*`
-reflects isomorphisms (Lemma 2.14, `lem:faithfully_flat_is_conservative`, `t_i` faithfully flat).
-`K` and `L(t')^*K` are quasi-perfect over `Y₂`, `Y₂ ×_{S'} T` by Proposition 6.2
-(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), and
-`L(t')^*K` is relatively perfect over `Y₂ ×_{S'} T` (`isRelPerfOverSnd_baseChangeKernel`). -/
+The proof uses Lemma 2.14 and Proposition 6.2. -/
 theorem descent_dqc (hS' : IsNoetherianSpace S') (hT' : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) (htfl : IsFlatHom t) (hts : IsSurjective B S hS t.hom)
@@ -429,11 +424,8 @@ theorem descent_dqc (hS' : IsNoetherianSpace S') (hT' : IsNoetherianSpace T)
     exact adj.toEquivalence.isEquivalence_functor
 
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), both cases: the fully faithful
-case, and the equivalence case from Corollary 9.4.  Proof: Lemma 10.9 over `T` for `L(t')^*K`
-(`D^b_coh` ⇒ `D_qc`, which needs no Corollary 9.4), the descent on `D_qc` (`descent_dqc`), and
-Lemma 10.9 over `S'` (`D_qc` ⇒ `D^b_coh`; for equivalences this is where Corollary 9.4 enters).
-`L(t')^*K` is pseudo-coherent (Stacks 08H4) and relatively perfect over each `Y_i ×_{S'} T`
-(`isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`). -/
+case, and the equivalence case from Corollary 9.4. The proof uses Lemma 10.9 and Stacks 08H4, and
+for equivalences Corollary 9.4. -/
 theorem descent_dbCoh_quasiAffine_faithfullyFlat_core (hS' : IsNoetherianSpace S') (hT' :
     IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -470,8 +462,7 @@ Noetherian, `f_i` proper flat) with `t` quasi-affine and faithfully flat, let
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`.  If
 `Φ_{L(t')^*K}` is fully faithful (`equiv = false`), resp. an equivalence (`equiv = true`), on
 `D^b_coh`, then so is `Φ_K`.  "Faithfully flat" is rendered as flat and surjective.  Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used by name, only for
-"an equivalence".
+(`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for "an equivalence".
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If

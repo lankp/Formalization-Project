@@ -24,18 +24,11 @@ base change maps `θ_l`, `θ_r`,
 * `β_rect = (β_l Lh^*) ∘ (L(g')^* β_r)` under `L(g' ≫ g)^* ≅ L(g')^* Lg^*` and
   `L(h' ≫ h)^* ≅ L(h')^* Lh^*` (`beta_vert_comp`).
 
-Proof: by Lemma-Definition 7.15 (1), `β` is the right mate of `θ⁻¹` with
-respect to `Rf_* ⊣ f^×`; by Lemma 7.17 (1), `θ_rect⁻¹` is the pasting of `θ_r⁻¹` and `θ_l⁻¹`; and
-mates commute with pasting (the part of Lemma 7.8 used: Mathlib's `mateEquiv_vcomp`, together with
-`mateEquiv_whisker`).
-
 The analogue for vertical pasting, **Remark 7.22 (2)** (`rem:hor_pasting_beta2`, Stacks 0E5E), in
 the same setting: for squares `s`, `t` composed along `p₁ ≫ p₂` and `p'₁ ≫ p'₂`, with right
 adjoints of the four `R(-)_*` and of the two composites, `β` of the composite is the pasting of
 `β_t` and `β_s` under `(p₁ ≫ p₂)^× ≅ p₁^× p₂^×`, the conjugate of `R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*`
-(`beta_horiz_comp`).  Proof: Mathlib's `mateEquiv_hcomp` (mates of composite adjunctions), with
-`conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp` for the composition
-isomorphisms, and Remark 7.18 (2) inverted (`inv_theta_horiz_comp`).
+(`beta_horiz_comp`).
 
 The geometric form of Lemma 7.21 (2), for `D_qc` of quasi-compact quasi-separated algebraic
 spaces, is in `FourierMukai/Mates/BaseChange.lean`.
@@ -96,9 +89,8 @@ invertible `θ_l`, `θ_r`: the `^*`-`^×` base change map of the rectangle is, u
 `L(g' ≫ g)^* ≅ L(g')^* Lg^*` and `L(h' ≫ h)^* ≅ L(h')^* Lh^*`, the composite
 `(β_l Lh^*) ∘ (L(g')^* β_r)` (GL26, `eq:upper_star_upper_cross_hor_paste`).
 
-Proof: `β` is the right mate of `θ⁻¹` (Lemma-Definition 7.15 (1)), `θ_rect⁻¹` is the pasting of
-`θ_r⁻¹` and `θ_l⁻¹` (Lemma 7.17 (1)), and mates commute with pasting (Mathlib's `mateEquiv_vcomp`,
-the part of Lemma 7.8 used). -/
+The proof uses Lemma-Definition 7.15 (1), Lemma 7.17 (1), Lemma 7.8 and Mathlib's `mateEquiv_vcomp`.
+-/
 theorem beta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     (cf : P.push f ⊣ Cf) (cf' : P.push f' ⊣ Cf') (cf'' : P.push f'' ⊣ Cf'')
     [IsIso (P.theta sl)] [IsIso (P.theta sr)] [IsIso (P.theta (sl.vert_comp sr))] :

@@ -72,10 +72,10 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
 /-- The bound `eq:i_shriek_right_amplitude` of GL26 **Lemma A.8**
 (`lem:etale_nbhd_preferred_class`), for a recollement `D_Z → D → D_U` with `t`-structures
 `sZ`, `sD`, `sU`: if `i^*` is right `t`-exact (`hi`), `i_*` has amplitude `a ≥ 0` (`ha`) and `j_!`
-reflects the aisles (`hj`), then `j^*` sends `sD^{≤ n}` into `sU^{≤ n + a + 1}`.  Proof: the gluing
-triangle `j_! j^* E → E → i_* i^* E →` gives `j_! j^* E ∈ sD^{≤ n + a + 1}`.  (In the manuscript's
-notation `i^* = Lj^*`, `i_* = Rj_*`, `j_!` is the inclusion called `i_*` there and `j^*` is the
-functor called `i^!` there.) -/
+reflects the aisles (`hj`), then `j^*` sends `sD^{≤ n}` into `sU^{≤ n + a + 1}`.
+
+(In the manuscript's notation `i^* = Lj^*`, `i_* = Rj_*`, `j_!` is the inclusion called `i_*` there
+and `j^*` is the functor called `i^!` there.) -/
 theorem le_jStar_of_le {a : ℤ} (ha0 : 0 ≤ a)
     (hi : ∀ (n : ℤ) (E : D), sD.le n E → sZ.le n (R.iStar.obj E))
     (ha : ∀ (n : ℤ) (F : DZ), sZ.le n F → sD.le (n + a) (R.iLower.obj F))

@@ -27,25 +27,17 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitL
 # Kernels over algebraic spaces: the common ingredients of GL26 Lemmas 2.25 and 2.26
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.5,
-`sec:funct_on_kernel`.  The two lemmas there (Lemma 2.25, `lem:funct_on_kernel`, and Lemma 2.26,
-`lem:convolution`; `FourierMukai/IntegralTransform/Kernels/Diagonal.lean`,
-`FourierMukai/IntegralTransform/Kernels/Convolution.lean`) use:
+`sec:funct_on_kernel`: the ingredients of Lemma 2.25 (`lem:funct_on_kernel`,
+`FourierMukai/IntegralTransform/Kernels/Diagonal.lean`) and of Lemma 2.26 (`lem:convolution`,
+`FourierMukai/IntegralTransform/Kernels/Convolution.lean`). Among them are
 
-* **the structure sheaf** `𝒪_X ∈ D(𝒪_X)` in degree zero (`structureObj`), its quasi-coherence
-  (`Dqc_structureObj`), and the left unit law `𝒪_X ⊗^L - ≅ -` (`tensorLeftUnitor`: the symmetry
-  of `⊗^L` followed by AxiomMath's right unit law `DerivedTensorProduct.unitNatIso`);
-* **the projection map natural in the pulled-back variable** (`projNatRight`): for fixed
-  `E ∈ D(X)`, the maps `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of Stacks 08IN (AxiomMath's
-  `smallEtaleProjectionFormulaMap`) form a natural
-  transformation in `K` (`smallEtaleProjectionFormulaMap_naturality_right`);
-* **permanence of morphism properties**: a proper morphism is quasi-compact and quasi-separated,
-  and flatness, quasi-compactness and quasi-separatedness are stable under base change in
-  `AlgebraicSpaces B S hS` (`isQuasiCompact_of_isProper`, `isQuasiSeparated_of_isProper`,
-  `isFlatHom_of_isPullback`, `isQuasiCompact_hom_of_isPullback`,
-  `isQuasiSeparated_hom_of_isPullback`);
-* **the triple fibre product** `Y₁ ×_S Y₂ ×_S Y₃`, modelled as `(Y₁ ×_S Y₂) ×_{Y₂} (Y₂ ×_S Y₃)`,
-  and the cartesian square exhibiting its projection to `Y₁ ×_S Y₃` as a base change of
-  `Y₂ ⟶ S` (`isPullback_triple`).
+* the projection map natural in the pulled-back variable (`projNatRight`): for fixed `E ∈ D(X)`, the
+  maps `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of Stacks 08IN (AxiomMath's
+  `smallEtaleProjectionFormulaMap`) form a natural transformation in `K`
+  (`smallEtaleProjectionFormulaMap_naturality_right`);
+* the triple fibre product `Y₁ ×_S Y₂ ×_S Y₃`, modelled as `(Y₁ ×_S Y₂) ×_{Y₂} (Y₂ ×_S Y₃)`, and the
+  cartesian square exhibiting its projection to `Y₁ ×_S Y₃` as a base change of `Y₂ ⟶ S`
+  (`isPullback_triple`).
 
 ## Main definitions
 

@@ -33,21 +33,6 @@ representative,
   representative": for `E` pseudo-coherent, `Ls^*E` is perfect for some representative `s` of `p` if
   and only if it is for every one.
 
-## Implementation notes
-
-### Proof
-
-* Over a field point, perfect is bounded (`perf_iff_dbqc_of_representative`: perfect objects are
-  bounded on a quasi-compact space, `isBounded_of_perf`; conversely Proposition 3.12, (4) ⟹ (1),
-  on `Spec k`, whose single point is represented by the identity, with Lemma 3.8).
-* At `p`, an affine étale chart `U = Spec R` with a point `z` over `p`; `K = RΓ(U, u^*E)` is
-  pseudo-coherent and bounded below, and its derived fibre at `z` is bounded (Lemma 3.8 and the
-  fibre comparison `Perfectness.isZero_homology_pull_chartRepresentative_iff`).  Stacks 0BYP
-  (AxiomMath's `exists_away_bounded_free_complex_representing_of_fibre_vanishing_below`) gives `f ∉
-  𝔮_z` with `K_f` perfect, so every fibre over `D(f)` is bounded (`exists_basicOpen_isBounded`).
-* The image of `D(f)` in `|X|` is open (Stacks 03IR, AxiomMath's `isOpenMap_pointsMap_of_isEtale`)
-  and lies in the locus.
-
 ## References
 
 * [GL26] Lemma 6.7.
@@ -221,12 +206,7 @@ private theorem isOpen_image_pointsMap_basicOpen {X : AlgebraicSpaces B S hS}
 `E ∈ D^b_coh(X)`, the set of points `p ∈ |X|` such that `Ls^*E` is perfect for a representative
 `s : Spec k ⟶ X` of `p` is open in `|X|` (by `perfectLocus_eq_forall`, "a" may be read as "every").
 
-Proof: at `p`, an affine étale chart `U` with a point `z` over `p`
-(`AlgebraicSpace.exists_chart_at`); the derived fibre at the residue field point of `z` is perfect
-(Lemma 3.8), and Stacks 0BYP on the chart (`exists_basicOpen_isBounded`) gives an open
-`D(f) ∋ z` of `U` on which every derived fibre is perfect; its image in `|X|` is open (étale
-morphisms are open on points, AxiomMath's `isOpenMap_pointsMap_of_isEtale`, Stacks 03IR).  Over
-a field, perfect is bounded (`perf_iff_dbqc_of_representative`).
+The proof uses Lemma 3.8, Stacks 0BYP, 03IR and AxiomMath's `isOpenMap_pointsMap_of_isEtale`.
 
 The Noetherian hypothesis `_hN` is that of the printed statement; the proof uses only that `E` is
 quasi-coherent, pseudo-coherent and bounded below.

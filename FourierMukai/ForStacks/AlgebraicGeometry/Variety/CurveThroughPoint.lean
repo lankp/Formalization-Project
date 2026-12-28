@@ -87,8 +87,8 @@ theorem exists_isImmediateSpecialization_notMem (Y : Scheme.{u}) [IsLocallyNoeth
     · exact .inr ((congrArg j h).trans hjz)
 
 /-- Let `x` be an immediate generalization of a closed point `z` of a scheme locally of finite type
-over a field.  Then the closure of `x` with its reduced structure has dimension one: this is the
-dimension of its local ring at `z` ([Stacks, Tag 0A21]). -/
+over a field.  Then the closure of `x` with its reduced structure has dimension one
+([Stacks, Tag 0A21]). -/
 theorem topologicalKrullDim_vanishingIdeal_closure_singleton {k : Type u} [Field k] {Y : Scheme.{u}}
     (p : Y ⟶ Spec (.of k)) [LocallyOfFiniteType p] {x z : Y} (hz : IsClosed ({z} : Set Y))
     (hxz : IsImmediateSpecialization x z) :

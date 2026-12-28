@@ -45,8 +45,7 @@ shriek functors as those of Stacks 0E5D through this isomorphism.  The map is th
 that description is `isIso_upperTimesBeta_app_of_isProper`, in
 `FourierMukai/BaseChange/Adjoints/BetaBaseChangeMap.lean`.
 
-The proof is GL26's.  For an étale presentation `s : U ⟶ X` by an affine scheme, the cube over
-`(f, g)` with `V = X' ×_X U` decomposes the outer rectangle in two ways, and
+Let `s : U ⟶ X` be an étale presentation by an affine scheme and `V = X' ×_X U`.
 
 * `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz` and
   `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz` are the two uses of

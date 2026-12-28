@@ -432,6 +432,10 @@ build.
 #print axioms AlgebraicGeometry.Scheme.Hom.isIso_fiberToSpecResidueField_of_isIso_morphismRestrict
 #print axioms AlgebraicGeometry.IsBirational.isIntegral
 #print axioms AlgebraicGeometry.IsBirational.connectedSpace_fiber
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/DirectImage.lean`):
+#print axioms AlgebraicGeometry.IsBirational.bijective_appTop
+#print axioms AlgebraicGeometry.IsBirational.isIso_app_of_isAffineOpen
+#print axioms AlgebraicGeometry.IsBirational.isIso_app
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalModel/DivisorPushforward.lean`):
 #print axioms AlgebraicGeometry.Scheme.Hom.surjective_genericPullback_of_isBirational
 #print axioms AlgebraicGeometry.Scheme.Hom.genericPullback_comp_apply

@@ -22,8 +22,7 @@ singleton (`not_isCompact_of_hasZeroObject`). The compactness of [GL26] is the a
 
 ## Compactness in Lemmas 2.4 and 2.5
 
-A statement with `IsCompact` among its hypotheses holds vacuously; for this reason the compactness
-of Lemmas 2.4 and 2.5 is GL26's additive one:
+A statement with `IsCompact` among its hypotheses holds vacuously.
 
 * compactness in Lemmas 2.4 and 2.5 is `FourierMukai.WeakApproximability.IsCompactAb` (the
   `AddCommGrpCat`-valued `Hom(X, -)` preserves `Type v`-small coproducts); `IsCompact` is

@@ -16,8 +16,8 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleCompare
 # Cartier divisors and invertible sheaves
 
 On a normal, locally Noetherian scheme a Weil divisor `D` is Cartier if and only if the sheaf
-$\mathcal{O}_W(D)$ is invertible: if $D|_U = \operatorname{div}(\psi)$, then $\psi^{-1}$
-generates $\mathcal{O}_W(D)|_U$, and the inverse of a local generator is a local equation.
+$\mathcal{O}_W(D)$ is invertible.  If $D|_U = \operatorname{div}(\psi)$, then $\psi^{-1}$ generates
+$\mathcal{O}_W(D)|_U$, and the inverse of a local generator is a local equation.
 
 ## Main results
 

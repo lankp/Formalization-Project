@@ -47,19 +47,8 @@ structures on the former by instance search.
 
 ## Implementation notes
 
-### Proof
-
-`DeltaRes`: for any restriction `R` of the pullback pseudofunctor of algebraic spaces to
-subcategories stable under the shift, the restricted structure isomorphisms and the restricted
-unit have the components of those on `D(𝒪)`, which commute with the shifts
-(`FourierMukai/Mates/Delta.lean`, `delta_adj`); so they commute with the shifts
-(`FourierMukai/Mates/ShiftRestrict.lean`).  The restricted `c_{f,g}` is the conjugate of the
-restricted `d_{f,g}` (`commShift_conjugateEquiv`).
-
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` and
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (as for `dqcPullPushData`) and
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ).
+The proof uses AxiomMath's `derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4) and
+`qcohDerived_derivedModulePushforward_obj`.
 
 ### Non-vacuity
 

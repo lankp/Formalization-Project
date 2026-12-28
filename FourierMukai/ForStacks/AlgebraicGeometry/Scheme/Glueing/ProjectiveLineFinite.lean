@@ -110,6 +110,54 @@ private theorem isPullback_of_opensRange_sup_eq_top {Y V₁ V₂ Y₁ Y₂ : Sch
   · rintro ⟨v, rfl⟩
     exact ⟨g₁ v, by rw [← Scheme.Hom.comp_apply, ← w₁, Scheme.Hom.comp_apply]⟩
 
+/-- The covering of `W` by two open subschemes whose union is `W`. -/
+private def openCoverOfSup {V₁ V₂ : Scheme.{u}} {j₁ : V₁ ⟶ W} {j₂ : V₂ ⟶ W} [IsOpenImmersion j₁]
+    [IsOpenImmersion j₂] (hcov : j₁.opensRange ⊔ j₂.opensRange = ⊤) : W.OpenCover :=
+  .mkOfCovers Bool (fun b ↦ match b with | false => V₁ | true => V₂)
+    (fun b ↦ match b with | false => j₁ | true => j₂) (fun z ↦ by
+      obtain ⟨v, hv⟩ | ⟨v, hv⟩ : z ∈ j₁.opensRange ⊔ j₂.opensRange := hcov ▸ trivial
+      · exact ⟨false, v, hv⟩
+      · exact ⟨true, v, hv⟩) (fun b ↦ match b with | false => ‹_› | true => ‹_›)
+
+/-- Morphisms from `Spec C₁` and `Spec C₂` to `Y` which agree on the intersection `Spec C₀` glue to
+a morphism from `W`. -/
+private theorem exists_hom_comp_eq_of_isPullback {Y : Scheme.{u}}
+    (hcov : j₁.opensRange ⊔ j₂.opensRange = ⊤)
+    (sq : IsPullback (Spec.map (CommRingCat.ofHom i₁)) (Spec.map (CommRingCat.ofHom i₂)) j₁ j₂)
+    {g₁ : Spec (.of C₁) ⟶ Y} {g₂ : Spec (.of C₂) ⟶ Y}
+    (hg : Spec.map (CommRingCat.ofHom i₁) ≫ g₁ = Spec.map (CommRingCat.ofHom i₂) ≫ g₂) :
+    ∃ h : W ⟶ Y, j₁ ≫ h = g₁ ∧ j₂ ≫ h = g₂ := by
+  let 𝒰 := openCoverOfSup hcov
+  let g (b : Bool) : 𝒰.X b ⟶ Y := match b with | false => g₁ | true => g₂
+  refine ⟨𝒰.glueMorphisms g ?_, 𝒰.ι_glueMorphisms _ _ false, 𝒰.ι_glueMorphisms _ _ true⟩
+  rintro (_ | _) (_ | _)
+  · exact congrArg (· ≫ _) ((cancel_mono j₁).1 pullback.condition)
+  · exact (cancel_epi sq.isoPullback.hom).1 ((sq.isoPullback_hom_fst_assoc _).trans
+      (hg.trans (sq.isoPullback_hom_snd_assoc _).symm))
+  · exact (cancel_epi sq.flip.isoPullback.hom).1 ((sq.flip.isoPullback_hom_fst_assoc _).trans
+      (hg.symm.trans (sq.flip.isoPullback_hom_snd_assoc _).symm))
+  · exact congrArg (· ≫ _) ((cancel_mono j₂).1 pullback.condition)
+
+omit [IsOpenImmersion j₁] [IsOpenImmersion j₂] in
+/-- A morphism to the projective line which over the two charts is given by finite ring maps is
+finite. -/
+private theorem isFinite_of_isPullback_projectiveLineCharts {h : W ⟶ projectiveLine A}
+    (q₁ : IsPullback j₁ (Spec.map (CommRingCat.ofHom φ₁)) h (projectiveLineXChart A))
+    (q₂ : IsPullback j₂ (Spec.map (CommRingCat.ofHom φ₂)) h (projectiveLineYChart A))
+    (h₁ : φ₁.Finite) (h₂ : φ₂.Finite) : IsFinite h := by
+  have := isZariskiLocalAtTarget_isFinite.{u}
+  have := (IsFinite.SpecMap_iff (CommRingCat.ofHom φ₁)).2 h₁
+  have := (IsFinite.SpecMap_iff (CommRingCat.ofHom φ₂)).2 h₂
+  refine (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsFinite)
+    (projectiveLineGluingData A).openCover).2 ?_
+  rintro ⟨_ | _⟩
+  · change IsFinite (pullback.snd h (projectiveLineXChart A))
+    rw [← q₁.isoPullback_inv_snd]
+    infer_instance
+  · change IsFinite (pullback.snd h (projectiveLineYChart A))
+    rw [← q₂.isoPullback_inv_snd]
+    infer_instance
+
 /-- **A finite morphism to the projective line**: let `p : W ⟶ Spec A` be a morphism such that `W`
 is the union of two affine open subschemes `Spec C₁` and `Spec C₂` with intersection `Spec C₀`.
 Let `A[t] ⟶ C₁` and `A[t⁻¹] ⟶ C₂` be finite homomorphisms of `A`-algebras such that the images of
@@ -129,28 +177,8 @@ theorem exists_isFinite_hom_projectiveLine {p : W ⟶ Spec (.of A)}
     have := (Category.assoc _ _ p).symm.trans ((congrArg (· ≫ p) sq.w).trans (Category.assoc _ _ p))
     rw [hp₁, hp₂, ← Spec.map_comp, ← Spec.map_comp] at this
     exact congrArg (fun f ↦ f.hom a) (Spec.map_injective this)
-  let 𝒰 : W.OpenCover := .mkOfCovers Bool
-    (fun b ↦ match b with | false => Spec (.of C₁) | true => Spec (.of C₂))
-    (fun b ↦ match b with | false => j₁ | true => j₂) (fun z ↦ by
-      obtain ⟨v, hv⟩ | ⟨v, hv⟩ : z ∈ j₁.opensRange ⊔ j₂.opensRange := hcov ▸ trivial
-      · exact ⟨false, v, hv⟩
-      · exact ⟨true, v, hv⟩) (fun b ↦ match b with | false => ‹_› | true => ‹_›)
-  have hg := specMap_comp_projectiveLineXChart hC hX
-  let g (b : Bool) : 𝒰.X b ⟶ projectiveLine A := match b with
-    | false => Spec.map (CommRingCat.ofHom φ₁) ≫ projectiveLineXChart A
-    | true => Spec.map (CommRingCat.ofHom φ₂) ≫ projectiveLineYChart A
-  let h : W ⟶ projectiveLine A := 𝒰.glueMorphisms g (by
-    rintro (_ | _) (_ | _)
-    · exact congrArg (· ≫ _) ((cancel_mono j₁).1 pullback.condition)
-    · exact (cancel_epi sq.isoPullback.hom).1 ((sq.isoPullback_hom_fst_assoc _).trans
-        (hg.trans (sq.isoPullback_hom_snd_assoc _).symm))
-    · exact (cancel_epi sq.flip.isoPullback.hom).1 ((sq.flip.isoPullback_hom_fst_assoc _).trans
-        (hg.symm.trans (sq.flip.isoPullback_hom_snd_assoc _).symm))
-    · exact congrArg (· ≫ _) ((cancel_mono j₂).1 pullback.condition))
-  have w₁ : j₁ ≫ h = Spec.map (CommRingCat.ofHom φ₁) ≫ projectiveLineXChart A :=
-    𝒰.ι_glueMorphisms _ _ false
-  have w₂ : j₂ ≫ h = Spec.map (CommRingCat.ofHom φ₂) ≫ projectiveLineYChart A :=
-    𝒰.ι_glueMorphisms _ _ true
+  obtain ⟨h, w₁, w₂⟩ :=
+    exists_hom_comp_eq_of_isPullback hcov sq (specMap_comp_projectiveLineXChart hC hX)
   have hw (c : Spec (.of C₀)) : j₁ (Spec.map (CommRingCat.ofHom i₁) c) =
       j₂ (Spec.map (CommRingCat.ofHom i₂) c) := by
     rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
@@ -162,28 +190,17 @@ theorem exists_isFinite_hom_projectiveLine {p : W ⟶ Spec (.of A)}
     (isPullback_of_opensRange_sup_eq_top ((sup_comm _ _).trans hcov) w₂ w₁ fun v hv ↦ by
       obtain ⟨c, hc⟩ := hr₁ v ((projectiveLineXChart_mem_range_yChart_iff _).1 hv)
       exact ⟨_, (hw c).symm.trans (congrArg j₁ hc)⟩).flip
-  have := isZariskiLocalAtTarget_isFinite.{u}
-  refine ⟨h, (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsFinite)
-    (projectiveLineGluingData A).openCover).2 ?_, ?_⟩
-  · have := (IsFinite.SpecMap_iff (CommRingCat.ofHom φ₁)).2 h₁
-    have := (IsFinite.SpecMap_iff (CommRingCat.ofHom φ₂)).2 h₂
-    rintro ⟨_ | _⟩
-    · change IsFinite (pullback.snd h (projectiveLineXChart A))
-      rw [← q₁.isoPullback_inv_snd]
-      infer_instance
-    · change IsFinite (pullback.snd h (projectiveLineYChart A))
-      rw [← q₂.isoPullback_inv_snd]
-      infer_instance
-  · refine 𝒰.hom_ext _ _ fun b ↦ ?_
-    match b with
-    | false =>
-      change j₁ ≫ h ≫ _ = j₁ ≫ p
-      rw [reassoc_of% w₁, hp₁, projectiveLineXChart_comp_structureMorphism, ← Spec.map_comp]
-      rfl
-    | true =>
-      change j₂ ≫ h ≫ _ = j₂ ≫ p
-      rw [reassoc_of% w₂, hp₂, projectiveLineYChart_comp_structureMorphism, ← Spec.map_comp]
-      rfl
+  refine ⟨h, isFinite_of_isPullback_projectiveLineCharts q₁ q₂ h₁ h₂, ?_⟩
+  refine (openCoverOfSup hcov).hom_ext _ _ fun b ↦ ?_
+  match b with
+  | false =>
+    change j₁ ≫ h ≫ _ = j₁ ≫ p
+    rw [reassoc_of% w₁, hp₁, projectiveLineXChart_comp_structureMorphism, ← Spec.map_comp]
+    rfl
+  | true =>
+    change j₂ ≫ h ≫ _ = j₂ ≫ p
+    rw [reassoc_of% w₂, hp₂, projectiveLineYChart_comp_structureMorphism, ← Spec.map_comp]
+    rfl
 
 end Glueing
 

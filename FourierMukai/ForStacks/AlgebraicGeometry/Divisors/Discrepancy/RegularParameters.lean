@@ -54,8 +54,7 @@ namespace AlgebraicGeometry
 variable {R : Type u} [CommRing R] [IsRegularLocalRing R] [IsNormal (Spec (CommRingCat.of R))]
   {ω : quasiCoherentDerivedCategory (Spec (CommRingCat.of R))}
 
-/-- A dualizing complex of a regular local ring has a rational section with divisor $0$, since every
-Weil divisor on the spectrum is principal. -/
+/-- A dualizing complex of a regular local ring has a rational section with divisor $0$. -/
 theorem exists_divisor_eq_zero_of_isRegularLocalRing (hω : IsDualizingComplex ω.obj)
     (s : RationalSection ω.obj) : ∃ s₁ : RationalSection ω.obj, s₁.divisor hω = 0 := by
   have hreg : IsRegular (Spec (CommRingCat.of R)) :=

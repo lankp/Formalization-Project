@@ -55,8 +55,7 @@ theorem inf_signedHalfSpace_zero_le (σ : PointedCone K (K ⊗[ℤ] Module.Dual 
     simp [mem_signedHalfSpace, mem_signedHalfSpace_zero.1 hv]
 
 /-- **The Čech complex of the two halves of a cone, degree one**: every element of
-$R[S_{σ ∩ H_u^0}]$ is a difference of elements of $R[S_{σ ∩ H_u^+}]$ and $R[S_{σ ∩ H_u^-}]$, because
-$S_{σ ∩ H_u^0} = S_{σ ∩ H_u^+} ∪ S_{σ ∩ H_u^-}$. -/
+$R[S_{σ ∩ H_u^0}]$ is a difference of elements of $R[S_{σ ∩ H_u^+}]$ and $R[S_{σ ∩ H_u^-}]$. -/
 theorem exists_map_sub_map_eq (σ : PointedCone K (K ⊗[ℤ] Module.Dual ℤ M)) (u : M)
     (c : AddMonoidAlgebra R (dualMonoid (σ ⊓ signedHalfSpace u 0))) :
     ∃ c₁ c₂, φ[inf_signedHalfSpace_zero_le σ u 1] c₁ -
@@ -75,9 +74,9 @@ theorem exists_map_sub_map_eq (σ : PointedCone K (K ⊗[ℤ] Module.Dual ℤ M)
       rw [map_neg, map_zero, sub_neg_eq_add, zero_add]
       simp [AddSubmonoid.inclusion]
 
-/-- **The Čech complex of the two halves of a cone, degree zero**: elements of
-$R[S_{σ ∩ H_u^+}]$ and $R[S_{σ ∩ H_u^-}]$ with the same image in $R[S_{σ ∩ H_u^0}]$ come from
-exactly one element of $R[S_σ]$, because $S_σ = S_{σ ∩ H_u^+} ∩ S_{σ ∩ H_u^-}$. -/
+/-- **The Čech complex of the two halves of a cone, degree zero**: elements of $R[S_{σ ∩ H_u^+}]$
+and $R[S_{σ ∩ H_u^-}]$ with the same image in $R[S_{σ ∩ H_u^0}]$ come from exactly one element of
+$R[S_σ]$. -/
 theorem existsUnique_map_eq_and_map_eq (σ : PointedCone K (K ⊗[ℤ] Module.Dual ℤ M)) (u : M)
     (c₁ : AddMonoidAlgebra R (dualMonoid (σ ⊓ signedHalfSpace u 1)))
     (c₂ : AddMonoidAlgebra R (dualMonoid (σ ⊓ signedHalfSpace u (-1))))
@@ -116,8 +115,7 @@ theorem existsUnique_map_eq_and_map_eq (σ : PointedCone K (K ⊗[ℤ] Module.Du
 
 /-- **The ring of a half of a cone** [Lan26m, proof of Lemma B.6]: let `σ` be a rational cone and
 $τ = σ ∩ H_u^+$.  The homomorphism of $R[S_σ]$-algebras $R[S_σ][t] → R[S_τ]$ that maps `t` to $χ^u$
-is finite: every $χ^m$ with $m ∈ S_τ$ satisfies an equation $(χ^m)^k = χ^{km - lu} (χ^u)^l$ with
-$k ≥ 1$ and $km - lu ∈ S_σ$, and $S_τ$ is finitely generated. -/
+is finite. -/
 theorem IsRationalCone.finite_eval₂RingHom [Module.Free ℤ M] [Module.Finite ℤ M]
     (hσ : IsRationalCone σ) {u : M} (h : σ ⊓ signedHalfSpace u 1 = τ) (hle : τ ≤ σ)
     (hu : u ∈ dualMonoid τ) :

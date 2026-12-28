@@ -51,29 +51,10 @@ are equivalent:
 
 ### The residual-space step
 
-Every closed point `p` of a Noetherian algebraic space `X` has a representative
-`i : Spec k ⟶ X` with `Ri_*𝒪_{Spec k}` pseudo-coherent
-(`exists_representative_isPseudoCoherent_push_structureDerived`).  The residual space
-`Z_p ⟶ X` at `p` (Stacks 06QZ, 06R0) is `Spec k` for a field `k` (0H1R) and, `p` being closed, a
-closed immersion (0H1U), so `Ri_*𝒪_{Spec k} ∈ D^b_coh(X)`.  AxiomMath has 0H1U
-(`IsResidualSpaceAt.isClosed_singleton_iff_isClosedImmersion`,
-`Spaces/Decent/ResidualSpaceClosedPoint.lean`) and the pseudo-coherence of `i_*𝒪` for a closed
-immersion `i` into a Noetherian space (`isPseudoCoherent_single_structureSheafPushforward`, with
-`derivedModulePushforwardStructureModuleIso`).
-
-### Proof of (2) ⇒ (3)
-
-Let `Q ∈ Perf(Y)`.  Taking `A = 𝒪_X` in (2), `E ∈ D^b_coh(Y)`, so `M = Rf_*(E ⊗^L Q) ∈ D^b_coh(X)`
-(`f` proper, Stacks 08GK).  For a closed point `p` and `i` as in the residual-space step, (2) for
-`A = Ri_*𝒪` gives `Q ⊗^L E ⊗^L Lf^*Ri_*𝒪 ∈ D^b_qc(Y)`, hence
-`M ⊗^L Ri_*𝒪 ≅ Rf_*(E ⊗^L Q ⊗^L Lf^*Ri_*𝒪) ∈ D^b_qc(X)` (projection formula, Lemma 4.3), and
-`Li^*M ∈ D^b_qc(Spec k)` by Lemma 3.3.  So every closed point has a representative at which the
-derived fibre of `M` is perfect.  The set of points at which the derived fibre of `M` is perfect is
-open (Lemma 6.7) and contains every closed point, so it is `|X|` (Remark 3.11), and `M` is perfect
-by Proposition 3.12.
-
-(1) ⇒ (2): boundedness is (1), and `E ⊗^L Lf^*A` is pseudo-coherent as a tensor product of
-pseudo-coherent objects on a Noetherian space (Stacks 09J9, 08H4).
+Every closed point `p` of a Noetherian algebraic space `X` has a representative `i : Spec k ⟶ X`
+with `Ri_*𝒪_{Spec k}` pseudo-coherent, the residual space at `p` (Stacks 06QZ, 06R0, 0H1R).  The
+proof uses AxiomMath's `IsResidualSpaceAt.isClosed_singleton_iff_isClosedImmersion` (Stacks 0H1U)
+and `isPseudoCoherent_single_structureSheafPushforward`.
 
 ### Non-vacuity
 
@@ -282,8 +263,7 @@ private theorem dbqc_pull_push_tensorObj_of_dbCoh_tensor (hX : IsNoetherianSpace
 (`exists_representative_isPseudoCoherent_push_structureDerived`) and
 `perf_of_forall_isClosedPt_perf_pull` (Lemma 6.7, Remark 3.11 and Proposition 3.12).  Let
 `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent.
-If `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`, then `E` is `f`-quasi-perfect.  The proof is
-in the module docstring. -/
+If `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`, then `E` is `f`-quasi-perfect. -/
 theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace X)
     (hY : IsNoetherianSpace Y) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)
     (hEpc : AlgebraicSpace.IsPseudoCoherent Y E)

@@ -16,31 +16,22 @@ public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 
 Let `C` be an abelian category and `S` a class of objects of its derived category `D(C)`, with
 `Coprod S` its closure under isomorphisms, coproducts and extensions
-(`FourierMukai.WeakApproximability.Coprod`).  A complex lies in `Coprod S` in the following cases:
-
-* it is a brutal truncation `σ^{≥a} K` of a complex `K` bounded above whose terms, placed in their
-  degrees, lie in `Coprod S`: by induction on the number of degrees, removing the bottom term
-  (`coprod_Q_stupidTrunc`);
-* it is a coproduct of K-projective complexes of `Coprod S`, which is a coproduct in `D(C)`
-  (`coprod_Q_coproductComplex`);
-* it is a complex of projectives in degrees `≤ 0`, its terms, placed in their degrees, lie in
-  `Coprod S`, and `Coprod S` is stable under the shift by one: the complex is the colimit of its
-  brutal truncations `σ^{≥-n}`, whose successive maps are degreewise split, so the telescope
-  presents it as a cone of coproducts (`coprod_Q_obj_projective_of_isStrictlyLE_zero`).
+(`FourierMukai.WeakApproximability.Coprod`). The results give complexes which lie in `Coprod S`.
 
 The brutal truncations are AxiomMath's (`StacksDraft.StupidTruncation`, StacksFrontier,
 `Algebra/Homology/StupidTruncation.lean`).
 
 ## Main results
 
-* `FourierMukai.WeakApproximability.coprod_Q_stupidTrunc`: brutal truncations of a complex bounded
-  above.
-* `FourierMukai.WeakApproximability.coprod_Q_coproductComplex`: coproducts of K-projective
-  complexes.
+* `FourierMukai.WeakApproximability.coprod_Q_stupidTrunc`: a brutal truncation `σ^{≥a} K` of a
+  complex `K` bounded above whose terms, placed in their degrees, lie in `Coprod S`.
+* `FourierMukai.WeakApproximability.coprod_Q_coproductComplex`: a coproduct of K-projective
+  complexes of `Coprod S`.
 * `FourierMukai.WeakApproximability.coprod_Q_pt_of_telescope`: colimits of sequences of K-projective
   complexes with degreewise split maps.
-* `FourierMukai.WeakApproximability.coprod_Q_obj_projective_of_isStrictlyLE_zero`: complexes of
-  projectives in degrees `≤ 0`.
+* `FourierMukai.WeakApproximability.coprod_Q_obj_projective_of_isStrictlyLE_zero`: a complex of
+  projectives in degrees `≤ 0` whose terms, placed in their degrees, lie in `Coprod S`, if
+  `Coprod S` is stable under the shift by one.
 -/
 
 public section

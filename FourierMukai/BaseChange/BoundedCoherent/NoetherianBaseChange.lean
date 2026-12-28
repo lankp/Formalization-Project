@@ -36,33 +36,6 @@ along `t`.  Let `K ∈ D_qc(Y₁ ×_S Y₂)` be relatively perfect over `Y₁` (
 
 ## Implementation notes
 
-### Proof
-
-As in GL26, choose an étale surjective `s : U ⟶ T` from an affine scheme
-(`RelativelyPerfect.exists_affine_etale_chart`, Stacks 03H6); `s ≫ t` is quasi-affine by Lemma 2.19
-(`AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine`), `S` being quasi-separated, and `U` is
-Noetherian, so `L((s ≫ t)')^*K` is relatively perfect over `Y_i ×_S U` by the quasi-affine case
-(`isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`: Theorem 6.16, (1) ⇒ (2)).
-
-Then, as in GL26, the square
-
-```
-Y₁ ×_S Y₂ ×_S U ⟶ Y₁ ×_S Y₂ ×_S T
-       |                  |
-   Y₁ ×_S U     ⟶     Y₁ ×_S T
-```
-
-is cartesian (both cubes have cartesian faces over `Y₁`, `isPullback_cubeMap_fst`) and its lower
-arrow is the base change of `s`, hence flat and surjective; so Proposition 4.6
-(`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`,
-`prop:relative_perfect_smooth_locality_descent`) applies.
-
-The proof uses Lemma 4.4 for quasi-affine morphisms
-(`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`),
-`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`, the results of
-`FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.lean` and AxiomMath's
-`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`.
-
 ### Non-vacuity
 
 `FourierMukaiExamples/BaseChange/BoundedCoherent.lean`.

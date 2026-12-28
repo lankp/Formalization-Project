@@ -12,17 +12,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectEtaleLocalS
 /-!
 # GL26 Lemma 3.5: perfectness on an étale presentation
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26):
-
-* **Lemma 3.5** (`lem:perf_pullback_characterize`): for a quasi-compact quasi-separated algebraic
-  space `X`, `E ∈ D(X)` is perfect iff `Ls^*E` is perfect for some étale presentation `s : U ⟶ X`
-  (`perf_iff_exists_isEtalePresentation_perf_pull`).  Also: iff `Ls^*E` is perfect for *every* étale
-  presentation (`perf_iff_forall_isEtalePresentation_perf_pull`).  Moreover, for every algebraic
-  space `X`, every étale surjective `s : U ⟶ X` and every `E ∈ D(X)`, `E` is perfect whenever
-  `Ls^*E` is (`perf_of_perf_pull_of_etale_surjective`).
-
-An **étale presentation** (GL26 §2.2, `sec:prelim_stacks_notions`) is an étale, finitely
-presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §3.
 
 ## Main definitions
 
@@ -50,24 +40,10 @@ presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
 
 ## Implementation notes
 
-### Proof
-
-* `E` perfect ⇒ `Ls^*E` perfect for every morphism `s` (Stacks 08H6,
-  `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`).
-* A quasi-compact quasi-separated `X` has an étale presentation, even one from an affine scheme
-  (`exists_isEtalePresentation`): AxiomMath's affine étale surjective chart of a quasi-compact
-  space (Stacks 03H6, `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`), surjective
-  on points (03H5, `surjective_iff_surjective_pointsMap`), locally of finite presentation since
-  étale, quasi-compact and quasi-separated since its source is affine and `X` is quasi-separated
-  (Stacks 073B, `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
-  `AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`; an affine scheme
-  is absolutely quasi-separated, AxiomMath's
-  `isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme`).
-* Conversely, if `s : U ⟶ X` is étale and surjective and `Ls^*E` is perfect, `{s}` is an étale
-  covering of `X`, `Ls^*E ≅ (s^*)_D E` (AxiomMath's `smallEtaleDerivedModulePullbackIsoEtale`),
-  and perfectness descends along étale coverings
-  (`AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering`, AxiomMath's
-  `isPerfect_of_isEtaleCovering`).
+The proof uses AxiomMath's `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`
+(Stacks 03H6), `surjective_iff_surjective_pointsMap`,
+`isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme` (Stacks 03JX) and
+`smallEtaleDerivedModulePullbackIsoEtale`.
 
 ### Formal statements
 

@@ -33,17 +33,12 @@ declarations**, on all of `D(𝒪_X)`:
 
 ## Implementation notes
 
-### Why the statements are spelled this way
-
-The kernel compares two applications of a structure projection (`NatTrans.app`, `Functor.obj`,
-`≫`, `⟶`) whose arguments are not syntactically equal by reducing the structures to weak head
-normal form; for functors and natural transformations of AxiomMath's derived categories this does
-not terminate in practice.  So the identification is proved as an equality of natural
-transformations (closed terms, compared by unfolding definitions lazily), and the componentwise
-statement is its image under `fun t ↦ t.app E`.  The left-hand sides are spelled
-`(pullPseudofunctor B S hS).toPullPushData.theta sq`, which is syntactically what an instance of
-a lemma about an abstract `PullPseudofunctor` (e.g. `PullPseudofunctor.Restriction.theta_app_hom`)
-produces.
+The identification is an equality of natural transformations, and the componentwise statement its
+image under `fun t ↦ t.app E`: the kernel compares applications of structure projections
+(`NatTrans.app`, `Functor.obj`, `≫`) by reducing the structures, which for AxiomMath's derived
+categories does not terminate in practice.  The left-hand sides are spelled
+`(pullPseudofunctor B S hS).toPullPushData.theta sq`, as in the lemmas about an abstract
+`PullPseudofunctor`.
 
 The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`: the
 two spellings of the composition isomorphism of Stacks 0D6D agree.
