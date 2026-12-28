@@ -70,6 +70,43 @@ These are read against [Lan26m].  Each is the notion of the source.
 | `AlgebraicGeometry.IsCanonicalPair` | a pair whose coefficients are at most one and whose discrepancies at the exceptional prime divisors are nonnegative | Definition 9.9 (5) |
 | `AlgebraicGeometry.IsExcellentOverRat` | the scheme is excellent and has a morphism to $\operatorname{Spec}(\mathbb{Q})$ | Definition 9.9 |
 | `AlgebraicGeometry.IsKltType` | the scheme is excellent, over $\mathbb{Q}$, and carries a klt pair | Definition 9.9 (6) |
+| `AlgebraicGeometry.IsRatCartier` | for some $n > 0$ every point has an open neighbourhood $U$ with $nD\vert_U = \operatorname{div}(\psi)$ for a rational function $\psi$ which is nonzero on every component | Definition 9.2 (2) |
+| `AlgebraicGeometry.ratCartierPullback` | $h^*D$ for a $\mathbb{Q}$-Cartier divisor $D$ and a morphism $h$ which maps generic points to generic points: the only divisor with $nh^*D = \operatorname{div}(h^*\psi)$ on $h^{-1}(U)$ whenever $nD\vert_U = \operatorname{div}(\psi)$ | Definition 9.2 (2) |
+| `AlgebraicGeometry.divisorSheaf` | $\mathcal{O}_W(D)$: the rational functions $f$ on $U$ with $\operatorname{div}(f) + D \geq 0$ on the components of $U$ on which $f \neq 0$ | Definition 9.2 (1) |
+| `AlgebraicGeometry.relativeCurveDegree` | $\frac{1}{r}\deg(\mathcal{O}_Y(rD)\vert_C)$ for a closed subscheme $C$ of dimension at most one of a fibre of a proper morphism | Definition 10.5; Stacks, Tag 0AYR |
+| `AlgebraicGeometry.IsRelativelyNef` | $D$ is $\mathbb{Q}$-Cartier and has nonnegative degree on every integral closed subscheme of dimension one of a fibre of $h$, for every $r > 0$ with $rD$ Cartier | Definition 9.4 (2) |
+| `AlgebraicGeometry.Scheme.Hom.IsGenericallyFinite` | the morphism maps generic points to generic points and is finite over a dense open subset of the target | Definition 9.4 (2) |
+| `AlgebraicGeometry.IsBigOverField` | the sections of $L$ over a scheme $X$ over a field, which form a space of finite positive dimension, generate $L$ on a dense open subset $U$, and the morphism from $U$ to projective space which a basis defines is generically finite onto its scheme-theoretic image | Definition 9.4 (2) |
+| `AlgebraicGeometry.IsRelativelyBigModule` | for one $n > 0$ the restriction of $L^{\otimes n}$ to the fibre over every generic point of the target is big in this sense, if the fibre is not empty | Definition 9.4 (2) |
+| `AlgebraicGeometry.IsRelativelyBig` | $\mathcal{O}_Y(rD)$ is $h$-big in this sense for some $r > 0$ with $rD$ Cartier | Definition 9.4 (2) |
+| `AlgebraicGeometry.RationalSection` | at every generic point $\eta$ an integer $m$ and a nonzero element of $H^m(\omega)_\eta$ | Definition 9.9 (1) |
+| `AlgebraicGeometry.RationalSection.divisor` | the canonical divisor of $\omega$ and $s$: the coefficient at a prime divisor is the $n$ with $s = \pi^n g$, for a generator $g$ of the stalk and a uniformizer $\pi$ | Definition 9.9 (1) |
+| `AlgebraicGeometry.canonicalDivisor` | $K_Y$ for $h \colon Y \to W$ proper and birational: the canonical divisor of $h^!\omega$ and of the rational section which the trace maps to $s$ | Definition 9.9 (1) |
+| `AlgebraicGeometry.logCanonicalDivisor` | $K_W + \Delta$, with $K_W$ the canonical divisor of $\omega$ and $s$ | Definition 9.9 (2) |
+| `AlgebraicGeometry.discrepancy` | $a(F, W, \Delta)$: the coefficient of $K_Y - h^*(K_W + \Delta)$ at the generic point of $F$ | Definition 9.9 (4) |
+| `AlgebraicGeometry.IsLogResolution` | $h$ is projective and birational, $Y$ is regular, $\operatorname{Exc}(h)$ has pure codimension one or is empty, and its union with the strict transform of the support of the divisor has strict normal crossings support | Definition 9.9 (3) |
+| `AlgebraicGeometry.IsKltPair` | $\Delta$ is an effective $\mathbb{Q}$-divisor, $K_W + \Delta$ is $\mathbb{Q}$-Cartier, and the discrepancy is greater than $-1$ at every prime divisor of every normal scheme proper and birational over $W$, for one choice of the dualizing complex and the rational section | Definition 9.9 (5) |
+| `AlgebraicGeometry.principalCycle` | $\operatorname{div}(f)$: the coefficient at a prime divisor $P$ is $\operatorname{ord}_P(f)$, and zero on the components on which $f = 0$ | Definition 9.2 (1) |
+| `AlgebraicGeometry.AlgebraicCycle.roundUp`, `AlgebraicGeometry.AlgebraicCycle.roundDown` | $\lceil D \rceil$ and $\lfloor D \rfloor$, coefficientwise | Definition 9.2 (1) |
+| `AlgebraicGeometry.AlgebraicCycle.closedSupport` | the closure of the set of points with nonzero coefficient | Definition 9.2 (1) |
+| `AlgebraicGeometry.divisorIdeal` | $\mathcal{O}_W(D)$ for $D \leq 0$ as an ideal sheaf: the functions which lie in $\mathfrak{m}_x^{-D(x)}$ at every point $x$ of codimension one | Definition 9.2 (1) |
+| `AlgebraicGeometry.strictTransform` | the generic point of $h^{-1}_*P$: the only point over the generic point of $P$ | Lemma 9.6 |
+| `AlgebraicGeometry.strictTransformCycle` | $h^{-1}_*D$: the coefficient at $y$ is that of $D$ at $h(y)$ if $h(y) \in U_h$, else $0$ | Definition 9.9 (4) |
+| `AlgebraicGeometry.IsRatAmple` | $\mathcal{O}_V(rD)$ is ample for some $r > 0$ with $rD$ Cartier | Definition 10.5 |
+| `AlgebraicGeometry.IsRatLinearlyEquivalent` | $r(D - D') = \operatorname{div}(f)$ for some $r > 0$ and a rational function $f$ which is nonzero on every component | Definition 10.5 |
+| `AlgebraicGeometry.NormalModel` | the normal integral schemes with a proper birational morphism $\rho$ to $X$, with the morphisms over $X$ | Definition 10.3 |
+| `AlgebraicGeometry.NormalModel.center` | the closure of the image $\rho(y)$ of the generic point $y$ of the prime divisor | Definition 10.7 |
+| `AlgebraicGeometry.NormalModel.IsExceptionalOverBase` | $y$ has codimension one in the model and $\rho(y)$ has codimension at least two in $X$ | Definition 10.7 |
+| `AlgebraicGeometry.NormalModel.IsBirationalTransform` | $y$ and $y'$ have codimension one and their local rings are the same subring of the function field of $X$ | Definition 10.7 |
+| `AlgebraicGeometry.NormalModel.birationalTransform` | the coefficient at $y'$ is that of $B$ at the point $y$ of which $y'$ is the birational transform, and $0$ if there is none | Definition 10.7 |
+| `AlgebraicGeometry.NormalModel.discrepancy` | $a(F, V, B)$: the coefficient of $K_{V''} - p^*(K_V + B)$ at the strict transform of $F$, the same for every model $V''$ over $V$ and the model of $F$ | Lemma 10.9 (3) |
+| `AlgebraicGeometry.finitePullback` | for a finite morphism $g$: the coefficient of $g^*D$ at $x$ is the ramification index of $g$ at $x$ times the coefficient of $D$ at $g(x)$ | Lemma 9.16 (2) |
+| `AlgebraicGeometry.ramificationDivisor` | $\sum_{P'}(r_{P'} - 1)P'$ over the prime divisors of the source | Lemma 9.16 (3) |
+| `AlgebraicGeometry.finiteBoundary` | $\Delta_V = g^*\Delta - \sum_{P'}(r_{P'} - 1)P'$ | Proposition 9.18 |
+| `AlgebraicGeometry.Scheme.Hom.functionFieldPullback` | $K \to L$ for the function field $K$ of $W$ and the ring $L$ of rational functions on $V$: at each generic point $\zeta$ of $V$ the map of local rings $K = \mathcal{O}_{W,g(\zeta)} \to \mathcal{O}_{V,\zeta}$ | Setup 9.15 |
+| `AlgebraicGeometry.pushforwardStalkMap` | the canonical map $H^m(\mathbf{R}g_*M)_{g(y)} \to H^m(M)_y$ | Definition 9.9 (1) |
+| `AlgebraicGeometry.IsTraceFamily` | for $g$ finite: the element $t = (t_\zeta)$ of the product of the generic stalks of $H^m(g^!\omega)$ corresponds to the $K$-linear map $\varphi \colon L \to H^m(\omega)_\eta$, $\varphi(l) = \operatorname{Tr}_g(lt)$, with $\operatorname{Tr}_g$ the trace $\mathbf{R}g_*g^!\omega \to \omega$ on the stalk at $\eta$ | Lemma 9.16 (3) |
+| `AlgebraicGeometry.IsFieldTraceSection` | the rational section of $g^!\omega$ in the degree of $s$ which corresponds to $l \mapsto \operatorname{Tr}_{L/K}(l)s$, that is $\operatorname{Tr}_{L/K} \otimes s$ | Lemma 9.16 (3) |
 | `FourierMukai.Toric.toricScheme.map` | the morphism $X_{\Delta'} \to X_\Delta$ of a refinement: the unique one which on every $U_\tau$ is $U_\tau \to U_\sigma \to X_\Delta$ for $\tau \subseteq \sigma$ | Lemma B.5 (1) |
 | `FourierMukai.Toric.toricObject`, `FourierMukai.Toric.toricSpace` | $X_\Delta \times_{\operatorname{Spec}(R)} S$ over the base scheme $S$, as an object of the site and as an algebraic space; the source has $R = \mathbb{Z}$ | Reminder B.1 |
 | `FourierMukai.Toric.toricObjectMap`, `FourierMukai.Toric.toricSpaceMap` | the base change to $S$ of the morphism of a refinement, in the site and as a morphism of algebraic spaces | Lemma B.6 |

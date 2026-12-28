@@ -841,3 +841,19 @@ end VariableHomologySequence
 #print axioms FourierMukai.Examples.not_isEquivalence_and_isEquivalence_fibreTransformSg
 #print axioms FourierMukai.Examples.exists_not_isRegularSpace_pullback_negPlaneCubic
 #print axioms FourierMukai.Examples.exists_isEquivalence_and_not_isEquivalence_fibreTransformSg
+-- (`FourierMukai/ForStacks/RingTheory/AffineBlowup/RegularLocalRing.lean`):
+#print axioms exists_algebraMap_mul_eq_affineBlowup
+#print axioms exists_affineBlowup_surjective_mvPolynomial
+#print axioms isRegularLocalRing_and_isPartOfRegularSystemOfParameters_affineBlowup
+#print axioms isRegularRing_affineBlowup
+#print axioms isH1Regular_of_span_range_eq_maximalIdeal
+#print axioms IsRegularSystemOfParameters.isH1Regular
+-- (`FourierMukai/ForStacks/RingTheory/RegularLocalRing/PartOfSystemOfParameters.lean`):
+#print axioms isPartOfRegularSystemOfParameters_iff
+#print axioms IsRegularSystemOfParameters.comp_equiv
+#print axioms IsRegularSystemOfParameters.span_range_eq_maximalIdeal
+#print axioms IsPartOfRegularSystemOfParameters.exists_isRegularSystemOfParameters
+#print axioms isRegularLocalRing_and_notMem_maximalIdeal_sq_of_surjective
+#print axioms isRegularLocalRing_and_isPartOfRegularSystemOfParameters_cons
+-- (`FourierMukai/ForStacks/RingTheory/RegularLocalRing/Valuation.lean`):
+#print axioms IsLocalRing.exists_addVal_add_sum_le_sum

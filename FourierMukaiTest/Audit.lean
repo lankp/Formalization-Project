@@ -1281,3 +1281,35 @@ example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 
 #print axioms CategoryTheory.Functor.commShift_leftDerivedCounit
 #print axioms CategoryTheory.Functor.map_shiftIso_comp_of_factors
 #print axioms CategoryTheory.Functor.CommShift.map_ofComp_hom_app_comp
+-- (`FourierMukai/ForMathlib/RingTheory/Trace/IdempotentLift.lean`):
+#print axioms PrimeSpectrum.exists_isIdempotentElem_of_isArtinianRing
+#print axioms exists_trace_notMem_maximalIdeal
+-- (`FourierMukai/ForMathlib/RingTheory/Trace/Pi.lean`):
+#print axioms Algebra.existsUnique_forall_eq_trace_mul
+-- (`FourierMukai/ForMathlib/RingTheory/Trace/IdempotentLift.lean`):
+#print axioms Algebra.trace_ne_zero_of_isIdempotentElem
+#print axioms Algebra.trace_eq_zero_of_isNilpotent
+-- (`FourierMukai/ForMathlib/RingTheory/Trace/Pi.lean`):
+#print axioms Algebra.trace_pi_single
+
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/SingleUniqueness.lean`):
+#print axioms DerivedCategory.nonempty_iso_of_singleFunctor_shift_iso
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/SpecToStalk.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.specToStalk_comp
+#print axioms AlgebraicGeometry.Scheme.Hom.specToStalk_comp_specMap
+#print axioms AlgebraicGeometry.Scheme.Hom.specMap_specToStalk
+#print axioms AlgebraicGeometry.Scheme.Hom.isUnit_specToStalk_iff
+#print axioms AlgebraicGeometry.Scheme.Hom.specToStalk_id
+#print axioms AlgebraicGeometry.Scheme.Hom.appLE_germ
+#print axioms AlgebraicGeometry.Scheme.Hom.specToStalk_stalkSpecializes
+#print axioms AlgebraicGeometry.Scheme.Hom.exists_specToStalk_mul_eq
+#print axioms AlgebraicGeometry.Scheme.Hom.isLocalHom_specToStalk
+-- (`FourierMukai/ForMathlib/RingTheory/DiscreteValuationRing/Dominated.lean`):
+#print axioms RingEquiv.addVal_apply
+#print axioms RingHom.HasDenominator.ringEquiv_comp
+#print axioms RingHom.HasDenominator.surjective
+#print axioms RingHom.HasDenominator.exists_lt
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/SpecToStalk.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.specToStalk
+-- (`FourierMukai/ForMathlib/RingTheory/DiscreteValuationRing/Dominated.lean`):
+#print axioms RingHom.HasDenominator

@@ -24,6 +24,7 @@ import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
 import FourierMukai.ForMathlib.FieldTheory.KummerExtension.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.CrepantDivisor.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Hurwitz.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Pairs.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Ramification.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatAmple.Defs
@@ -32,13 +33,17 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Pullback.Def
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatLinearEquivalence.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RationalSection.Pullback.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RegularPullback.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyBig.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyNef.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.StrictNormalCrossings.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.WeilDivisor.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Duality.FieldTrace.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.KummerCover.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.LogResolution.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.BirationalTransform.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.Discrepancy.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Properties.ExcellentOverRat.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
 import FourierMukai.ForStacks.RingTheory.KummerAlgebra.Defs
 import FourierMukai.RelativelyPerfect.Defs

@@ -448,3 +448,27 @@ arxiv = "2112.09680"
 doi = "10.1007/s00209-023-03294-7"
 zbmath = "1520.18013"
 version = "Math. Z. 304(3), Paper No. 42 (2023)"
+
+[Mur25]
+authors = ["Takumi Murayama"]
+title = "Relative vanishing theorems for ℚ-schemes"
+arxiv = "2101.10397"
+doi = "10.14231/AG-2025-003"
+zbmath = "7959541"
+version = "Algebr. Geom. 12 (2025), no. 1, 84–144; read in arXiv v5"
+
+[Har77]
+authors = ["Robin Hartshorne"]
+title = "Algebraic geometry"
+arxiv = ""
+doi = "10.1007/978-1-4757-3849-0"
+zbmath = "0367.14001"
+version = "Graduate Texts in Mathematics 52, Springer (1977)"
+
+[Kol13]
+authors = ["János Kollár"]
+title = "Singularities of the minimal model program"
+arxiv = ""
+doi = "10.1017/CBO9781139547895"
+zbmath = "1282.14028"
+version = "with a collaboration of Sándor Kovács, Cambridge Tracts in Mathematics 200, Cambridge University Press (2013)"

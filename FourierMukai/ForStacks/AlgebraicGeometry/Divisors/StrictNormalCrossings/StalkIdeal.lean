@@ -24,6 +24,8 @@ The ideal of a finite union of such subschemes is the intersection.
 * `AlgebraicGeometry.isPrime_stalk_vanishingIdeal_closure`: the ideal is prime.
 * `AlgebraicGeometry.specializes_of_stalk_vanishingIdeal_closure_le`: an inclusion of the ideals
   gives a specialization of the generic points.
+* `AlgebraicGeometry.stalk_vanishingIdeal_closure_eq_comap`: the ideal consists of the functions
+  which vanish at `t`.
 * `AlgebraicGeometry.stalk_vanishingIdeal_eq_iInf`: the ideal of a finite union.
 -/
 
@@ -68,6 +70,30 @@ theorem isPrime_stalk_vanishingIdeal_closure (h : t ⤳ y) :
   obtain ⟨_, ⟨U, hU, rfl⟩, hy, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
   exact (comap_stalk_vanishingIdeal_closure hU hy (h.mem_open U.isOpen hy) h).1
+
+/-- The ideal of the closure of `t` in the local ring at `y` is the prime ideal of the
+functions which vanish at `t`. -/
+theorem stalk_vanishingIdeal_closure_eq_comap (h : t ⤳ y) :
+    IdealSheafData.stalk (vanishingIdeal ⟨closure {t}, isClosed_closure⟩) y =
+      (IsLocalRing.maximalIdeal (Y.presheaf.stalk t)).comap
+        (Y.presheaf.stalkSpecializes h).hom := by
+  obtain ⟨_, ⟨U, hU, rfl⟩, hy, -⟩ :=
+    Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
+  have ht := h.mem_open U.isOpen hy
+  let : Algebra Γ(Y, U) (Y.presheaf.stalk y) := Y.presheaf.algebra_section_stalk ⟨y, hy⟩
+  have : IsLocalization.AtPrime (Y.presheaf.stalk y) (hU.primeIdealOf ⟨y, hy⟩).asIdeal :=
+    hU.isLocalization_stalk ⟨y, hy⟩
+  have e : (IdealSheafData.stalk (vanishingIdeal ⟨closure {t}, isClosed_closure⟩) y).comap
+      (algebraMap Γ(Y, U) (Y.presheaf.stalk y)) = ((IsLocalRing.maximalIdeal
+        (Y.presheaf.stalk t)).comap (Y.presheaf.stalkSpecializes h).hom).comap
+          (algebraMap Γ(Y, U) (Y.presheaf.stalk y)) := by
+    refine (comap_stalk_vanishingIdeal_closure hU hy ht h).2.trans ?_
+    rw [hU.primeIdealOf_eq_map_closedPoint, Ideal.comap_comap]
+    exact congrArg (fun f ↦ Ideal.comap (CommRingCat.Hom.hom f) _)
+      (Y.presheaf.germ_stalkSpecializes hy h).symm
+  let M := (hU.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl
+  exact (IsLocalization.map_under M _ _).symm.trans
+    ((congrArg (Ideal.map _) e).trans (IsLocalization.map_under M _ _))
 
 /-- If the ideal of the closure of `t` in the local ring at `y` is contained in the one of the
 closure of `t'`, then `t` specializes to `t'`. -/

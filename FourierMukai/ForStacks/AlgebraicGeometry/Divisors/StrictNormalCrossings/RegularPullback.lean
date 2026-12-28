@@ -39,6 +39,8 @@ is `AlgebraicGeometry.Scheme.IdealSheafData.comap`.
   component.
 * `AlgebraicGeometry.eq_of_mem_preimage_closure`: no prime divisor occurs for two components.
 * `AlgebraicGeometry.HasStrictNormalCrossingsSupport.preimage`: the preimage of the divisor.
+* `AlgebraicGeometry.HasStrictNormalCrossingsSupport.preimage_of_smooth`: the preimage under a
+  smooth morphism.
 
 ## References
 
@@ -204,6 +206,18 @@ theorem HasStrictNormalCrossingsSupport.preimage [IsLocallyNoetherian X] [IsLoca
   have := hp.flat
   have h' := Stacks.Divisors.isStrictNormalCrossingsDivisor_comap_of_flat p
     hp.isRegularLocalRing_stalk_quotient _ h
+  have := ((Stacks.Divisors.isStrictNormalCrossingsDivisor_iff _ h'.1).1 h').1
+  rw [comap_vanishingIdeal_of_isReduced_subscheme p Z] at h'
+  exact h'
+
+/-- The preimage of a closed subset with strict normal crossings support under a smooth morphism,
+for example under an open immersion, has strict normal crossings support.  By AxiomMath's
+`Stacks.Divisors.isStrictNormalCrossingsDivisor_comap` ([Stacks, Tag 0CBP]). -/
+theorem HasStrictNormalCrossingsSupport.preimage_of_smooth [IsLocallyNoetherian X]
+    [IsLocallyNoetherian Y] (p : X ⟶ Y) [Smooth p] {Z : Closeds Y}
+    (h : HasStrictNormalCrossingsSupport Z) :
+    HasStrictNormalCrossingsSupport (Z.preimage p.continuous) := by
+  have h' := Stacks.Divisors.isStrictNormalCrossingsDivisor_comap p _ h
   have := ((Stacks.Divisors.isStrictNormalCrossingsDivisor_iff _ h'.1).1 h').1
   rw [comap_vanishingIdeal_of_isReduced_subscheme p Z] at h'
   exact h'

@@ -23,11 +23,13 @@ public import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingCompl
 * `Stacks.Duality.nonempty_upperShriek_iso_pullback_of_etale`: for an étale morphism `g`, the
   functor `g^!` is the derived pullback.
 * `Stacks.Duality.nonempty_upperShriek_comp_iso`: $(g \circ f)^! \cong f^! \circ g^!$.
+* `Stacks.Duality.nonempty_upperShriek_iso_properShriek`: for a proper morphism `g`, the
+  functor `g^!` is the restriction of the right adjoint of the derived direct image.
 
 ## References
 
-* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Reminder 9.7 (1).
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 0A9Y, 0AA0, 0AA3, 0ATX, 0F41, 0FWI.
+* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Reminder 9.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0A9Y, 0AA0, 0AA3, 0ATX, 0AU3, 0F41, 0FWI.
 -/
 
 public section
@@ -111,5 +113,28 @@ theorem nonempty_upperShriek_comp_iso {S : Scheme.{u}} [AlgebraicGeometry.IsNoet
     Nonempty (compactificationUpperShriek (f ≫ g) k ≅
       upperShriekPlusAtModel i ⋙ compactificationUpperShriek f j) :=
   ⟨upperShriekCompIsoAtModel k j i⟩
+
+/-- **Reminder 9.7 (2)** (`remind:vanishing-dualizing`), the twisted inverse image along a proper
+morphism is the restriction of the right adjoint of the derived direct image.
+
+Source statement: "Whenever $g^!$ is defined as in (1), it is the restriction of this right adjoint
+to $D^+_{\operatorname{qc}}(W)$".
+
+The functor $g^!$ of (1) is AxiomMath's `Stacks.Duality.compactificationUpperShriek`, the functor
+`Stacks.Duality.upperShriek` on the bounded below complexes with quasi-coherent cohomology.  It is
+formed with a compactification `j` of `g`, and the isomorphism of functors exists for each `j`.  The
+morphism `g` is any proper morphism of schemes separated and of finite type over a Noetherian scheme
+`S`; the source has `S = W`.  The theorem combines AxiomMath's
+`Stacks.Duality.compactificationUpperShriekIso` ([Stacks, Tag 0AA0]) with its
+`Stacks.Duality.upperShriekProperIso` ([Stacks, Tag 0AU3]), where `Y` is its own
+compactification. -/
+@[paper Lan26m "remind:vanishing-dualizing" "(2, restriction)"]
+theorem nonempty_upperShriek_iso_properShriek {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S]
+    {Y W : FTS S} (g : Y ⟶ W) [IsProper g.left] (j : CompactificationOf (Over.mk g.left)) :
+    Nonempty (compactificationUpperShriek g j ≅
+      (ObjectProperty.ι _ : quasiCoherentDerivedCategoryPlusOfModel W.left ⥤ _) ⋙
+        properShriek g.left) :=
+  ⟨compactificationUpperShriekIso g j (properCompactification g) ≪≫
+    Functor.isoWhiskerLeft _ (upperShriekProperIso g)⟩
 
 end Stacks.Duality

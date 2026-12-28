@@ -11,6 +11,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.CanonicalDivisor.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.CanonicalDivisor.LocalComparison
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Additive
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Basic
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.MaximallyDominating
 
 /-!
 # Discrepancies do not depend on the canonical divisor
@@ -18,6 +19,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Basic
 ## Main results
 
 * `AlgebraicGeometry.discrepancy_strictTransform`: the discrepancy of a strict transform.
+* `AlgebraicGeometry.discrepancy_eq_sub_ratCartierPullback`: the dependence on $\Delta$.
 * `AlgebraicGeometry.isRatCartier_logCanonicalDivisor`: that $K_W + \Delta$ is `ℚ`-Cartier does not
   depend on the choice of the dualizing complex and the rational section.
 * `AlgebraicGeometry.discrepancy_eq`: neither do the discrepancies.
@@ -55,6 +57,25 @@ theorem discrepancy_of_mem_isoOpen [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [
   rw [discrepancy, canonicalDivisor_apply h hh hω s hy, ratCartierPullback_apply_of_isIso_stalkMap,
     logCanonicalDivisor_apply]
   ring
+
+/-- $a(F, W, \Delta) = a(F, W, 0) - \operatorname{coeff}_F(h^*\Delta)$ if $K_W$ and $\Delta$ are
+`ℚ`-Cartier. -/
+theorem discrepancy_eq_sub_ratCartierPullback [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W)
+    [IsProper h] (hh : IsBirational h) {Δ : AlgebraicCycle W ℚ}
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
+    (h0 : IsRatCartier (logCanonicalDivisor hω s 0)) (hΔ : IsRatCartier Δ)
+    (hs : IsRatCartier (logCanonicalDivisor hω s Δ)) (y : Y) :
+    discrepancy h hh hω s hs y =
+      discrepancy h hh hω s h0 y - ratCartierPullback h hh.isMaximallyDominating hΔ y := by
+  have e : logCanonicalDivisor hω s Δ = logCanonicalDivisor hω s 0 + Δ := by
+    rw [logCanonicalDivisor, logCanonicalDivisor, add_zero]
+  have h1 : ratCartierPullback h hh.isMaximallyDominating hs =
+      ratCartierPullback h hh.isMaximallyDominating h0 +
+        ratCartierPullback h hh.isMaximallyDominating hΔ := by
+    rw [← ratCartierPullback_add h hh.isMaximallyDominating h0 hΔ (e ▸ hs)]
+    congr 1
+  rw [discrepancy, discrepancy, h1, sub_sub]
+  rfl
 
 /-- **Definition 9.9 (4)** (`def:pairs`), the strict transforms.
 

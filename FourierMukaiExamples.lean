@@ -36,6 +36,7 @@ import FourierMukaiExamples.DirectImageLocalization.ArithmeticConic
 import FourierMukaiExamples.DirectImageLocalization.RationalSingularities
 import FourierMukaiExamples.Divisors.CyclicChart
 import FourierMukaiExamples.Divisors.KummerCover
+import FourierMukaiExamples.Divisors.RelativelyBig
 import FourierMukaiExamples.Duality.BaseChange
 import FourierMukaiExamples.Duality.Compactification
 import FourierMukaiExamples.Duality.EtaleShriek
@@ -84,6 +85,7 @@ import FourierMukaiExamples.Schemes.CuspidalCubic
 import FourierMukaiExamples.Schemes.DualNumbers
 import FourierMukaiExamples.Schemes.Hypersurfaces
 import FourierMukaiExamples.Schemes.KltType
+import FourierMukaiExamples.Schemes.NormalCrossings
 import FourierMukaiExamples.Schemes.NormalModel
 import FourierMukaiExamples.Schemes.OpenClosedPushforward
 import FourierMukaiExamples.Schemes.ProjectiveDualNumbers

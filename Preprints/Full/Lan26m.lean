@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Affine.Defs
 import FourierMukai.AlgebraicSpace.Birational.Defs
+import FourierMukai.AlgebraicSpace.Coherent.Supported.Defs
 import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
 import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
@@ -14,6 +15,8 @@ import FourierMukai.AlgebraicSpace.OverRat.Defs
 import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
 import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
 import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.DirectImageLocalization.AcyclicChain.Defs
+import FourierMukai.DirectImageLocalization.BaseIdeal.Defs
 import FourierMukai.DirectImageLocalization.Defs
 import FourierMukai.DirectImageLocalization.Koszul.Defs
 import FourierMukai.DirectImageLocalization.Limits.Defs
@@ -23,7 +26,9 @@ import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
 import FourierMukai.ForMathlib.FieldTheory.KummerExtension.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.CrepantDivisor.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorFunctions.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Hurwitz.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Pairs.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Ramification.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatAmple.Defs
@@ -32,16 +37,22 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Pullback.Def
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatLinearEquivalence.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RationalSection.Pullback.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RegularPullback.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyBig.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyNef.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.StrictNormalCrossings.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.WeilDivisor.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Duality.FieldTrace.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.KummerCover.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.LogResolution.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.BirationalTransform.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.Discrepancy.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.NormalizationIn.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Properties.ExcellentOverRat.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
 import FourierMukai.ForStacks.RingTheory.KummerAlgebra.Defs
 import FourierMukai.RelativelyPerfect.Defs
+import FourierMukai.Toric.Space.Defs
 import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingSheafProductFactor
 import StacksFrontier.AlgebraicGeometry.AmplePullback.Affine
 import StacksFrontier.AlgebraicGeometry.Blowup.ReesAlgebra.BlowUp
@@ -49,13 +60,17 @@ import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartierAffineLocal
 import StacksFrontier.AlgebraicGeometry.Duality.Compactification.ShriekComposition
 import StacksFrontier.AlgebraicGeometry.Duality.DualizingComplexUniqueness
 import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DerivedStalkModel
+import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointPushforward.FiniteTwistedInverseImage
 import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingComplexOfCharts
 import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekEtale
 import StacksFrontier.AlgebraicGeometry.FunctionField.DominantMap
 import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RelativeRegularImmersion.Containing
 import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
+import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Stability
 import StacksFrontier.AlgebraicGeometry.Morphisms.Closure.SchemeTheoreticallyDense
 import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange
+import StacksFrontier.AlgebraicGeometry.NormalizationBaseChangeBirational.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.BlowupPropernessAndStrictTransformImage
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealOrderIso
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
@@ -70,6 +85,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.InfinitesimalNeighbourhoodImmersion
 import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersection
 import StacksFrontier.CategoryTheory.Triangulated.Quotient
 import StacksFrontier.Homology.Tor.DerivedExtensionScalars
@@ -77,6 +93,7 @@ import StacksFrontier.RingTheory.Dualizing.Complex
 import StacksFrontier.RingTheory.Excellent.Basic
 import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
 import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
+import StacksFrontier.RingTheory.KrullDimension.SystemOfParameters.Regular
 import StacksFrontier.RingTheory.Regular.RegularRingHom
 import StacksFrontier.RingTheory.RegularLocalRing.SystemOfParameters
 
@@ -4174,6 +4191,391 @@ theorem prop_local_reduction_complete [IsLocalRing R] [IsNoetherianRing R] {A : 
 
 end Completion
 
+/-! ### Section 6: ascent along a closed subspace -/
+
+section Ascent
+
+open AlgebraicGeometry.BigFppfOver
+
+variable {V W : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
+  [IsAffine ((toScheme B S hS).obj U)]
+
+/-- **Lemma 6.3** (`lem:ascent-global`).  The affine scheme $\operatorname{Spec}(A)$ is an affine
+object `U` of the site with $A = \Gamma(U, \mathcal{O}_U)$, the ring map
+$A \to \Gamma(W, \mathcal{O}_W)$ is `globalFunctionsOfMap q`, and $H^i(W, \mathcal{O}_W)$ is
+$\operatorname{Hom}(\mathcal{O}_W, \mathcal{O}_W[i])$.
+
+Source statement: "Let $A$ be a Noetherian ring and $q\colon W \to \operatorname{Spec}(A)$ be a
+proper morphism of algebraic spaces. Then $q$ satisfies $\mathcal{O}_{\operatorname{Spec}(A)} \cong
+\mathbf{R}q_\ast\mathcal{O}_W$ if, and only if, the ring map $A \to \Gamma(W,\mathcal{O}_W)$ is
+bijective and $H^i(W,\mathcal{O}_W) = 0$ for all $i > 0$."
+
+It is not needed that $A$ is Noetherian. -/
+theorem lem_ascent_global (q : W ⟶ Affine.space U) (hq : IsProperHom q) :
+    IsStructureUnitIso q ↔ Function.Bijective (globalFunctionsOfMap q) ∧
+      ∀ i : ℤ, 0 < i → Subsingleton (structureObj W ⟶ (structureObj W)⟦i⟧) := by
+  sorry
+
+/-- **Lemma 6.4** (`lem:ascent-factor`), (1).  The closed immersion $\iota$ is `specQuotientHom J`.
+
+Source statement: "Let $A$ be a ring, $J \subseteq A$ be an ideal, and $q\colon W \to
+\operatorname{Spec}(A)$ be a morphism of algebraic spaces. Denote by $\iota\colon
+\operatorname{Spec}(A/J) \to \operatorname{Spec}(A)$ the closed immersion. Then [...] Suppose that
+$J\mathcal{O}_W = 0$, i.e. the ring map $A \to \Gamma(W,\mathcal{O}_W)$ maps $J$ to zero. Then there
+exists a unique morphism $q^\prime\colon W \to \operatorname{Spec}(A/J)$ with
+$\iota \circ q^\prime = q$ (we call it the morphism induced by $q$). If $q$ is proper, then so is
+$q^\prime$. Moreover, $|q^\prime|^{-1}(T) = |q|^{-1}(|\iota|(T))$ for every subset $T$ of
+$\operatorname{Spec}(A/J)$." -/
+theorem lem_ascent_factor_exists (q : W ⟶ Affine.space U) (J : Ideal Γ((toScheme B S hS).obj U, ⊤))
+    (hJ : J ≤ RingHom.ker (globalFunctionsOfMap q)) :
+    (∃! q' : W ⟶ Affine.space (specQuotientOverSite B S hS U J), q' ≫ specQuotientHom J = q) ∧
+      ∀ q' : W ⟶ Affine.space (specQuotientOverSite B S hS U J), q' ≫ specQuotientHom J = q →
+        (IsProperHom q → IsProperHom q') ∧
+          ∀ T : Set (Pts (Affine.space (specQuotientOverSite B S hS U J))),
+            ptsMap q' ⁻¹' T = ptsMap q ⁻¹' (ptsMap (specQuotientHom J) '' T) := by
+  sorry
+
+omit [IsAffine ((toScheme B S hS).obj U)] in
+/-- **Lemma 6.4** (`lem:ascent-factor`), (1), the two forms of the hypothesis.  The ideal
+$J\mathcal{O}_W$ is `baseIdealSheaf q J`, the submodule of $\mathcal{O}_W$ generated by the local
+sections $as$ with $a \in J$ and $s$ a local section of $\mathcal{O}_W$.
+
+Source statement: "Suppose that $J\mathcal{O}_W = 0$, i.e. the ring map
+$A \to \Gamma(W,\mathcal{O}_W)$ maps $J$ to zero." -/
+theorem lem_ascent_factor_exists_hypothesis (q : W ⟶ Affine.space U)
+    (J : Ideal Γ((toScheme B S hS).obj U, ⊤)) :
+    baseIdealSheaf q J = ⊥ ↔ J ≤ RingHom.ker (globalFunctionsOfMap q) := by
+  sorry
+
+/-- **Lemma 6.4** (`lem:ascent-factor`), (2): the projection
+$W \times_{\operatorname{Spec}(A)} \operatorname{Spec}(A/J) \to W$ is a closed immersion with ideal
+$J\mathcal{O}_W$, and its image on points is $|q|^{-1}(V(J))$.
+
+Source statement: "The closed subspace $W \times_{\operatorname{Spec}(A)} \operatorname{Spec}(A/J)$
+of $W$ is the closed subspace defined by the ideal $J\mathcal{O}_W$. Its underlying set is
+$|q|^{-1}(V(J))$." -/
+theorem lem_ascent_factor_fibre (q : W ⟶ Affine.space U)
+    (J : Ideal Γ((toScheme B S hS).obj U, ⊤)) :
+    IsClosedImmersion B S hS (pullback.fst q (specQuotientHom J)).hom ∧
+      kernelIdealSheaf B S hS (pullback.fst q (specQuotientHom J)) = baseIdealSheaf q J ∧
+      Set.range (ptsMap (pullback.fst q (specQuotientHom J))) =
+        ptsMap q ⁻¹' Affine.zeroLocusPoints U J := by
+  sorry
+
+/-- **Lemma 6.5** (`lem:ascent-criterion`), with its conditions (1)–(3)
+(`lem:ascent-criterion-factor`, `lem:ascent-criterion-iso`, `lem:ascent-criterion-zero`), which are
+the last three conjuncts of the hypothesis `H`.  The functor $\mathbf{L}p^\ast$ on $D(S)$ is
+`pullAffine p`.
+
+Source statement: "Let $S$ be a Noetherian ring and $p\colon Z \to \operatorname{Spec}(S)$ be a
+proper morphism of algebraic spaces satisfying $\mathcal{O}_{\operatorname{Spec}(S)} \cong
+\mathbf{R}p_\ast\mathcal{O}_Z$. Suppose that, for every $N \in D^b_{\operatorname{coh}}(S)$ and
+every integer $m$, there exist an integer $n \geq m$, an $S$-module $M$, a bounded complex $A$ of
+finitely generated free $S$-modules, a distinguished triangle
+$M[n] \xrightarrow{c} A \xrightarrow{a} N \xrightarrow{b} M[n+1]$ in $D(S)$, an object
+$G \in D^b_{\operatorname{coh}}(Z)$, and morphisms $t\colon \mathbf{L}p^\ast M[n] \to G$ and
+$c_Z\colon G \to \mathbf{L}p^\ast A$ in $D(Z)$ with the following properties: (1) the composite
+$c_Z \circ t$ equals $\mathbf{L}p^\ast(c)$; (2) the morphism $\mathbf{R}p_\ast(t)$ is an
+isomorphism; (3) the composite $\tau \circ \mathbf{L}p^\ast(a) \circ c_Z$ is zero, where
+$\tau\colon \mathbf{L}p^\ast N \to \tau_{\geq -n}\mathbf{L}p^\ast N$ is the truncation. Then
+$\Phi_p$ is an equivalence." -/
+theorem lem_ascent_criterion (hU : IsNoetherianSpace (Affine.space U)) (p : W ⟶ Affine.space U)
+    (hp : IsProperHom p) (h : IsStructureUnitIso p)
+    (H : ∀ N : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)),
+      DerivedCategoryB.derivedCategoryBBounded
+        (fun M : ModuleCat.{u} _ ↦ Module.Finite Γ((toScheme B S hS).obj U, ⊤) M) N →
+      ∀ m : ℤ, ∃ n : ℤ, m ≤ n ∧
+        ∃ (M : ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))
+          (A : CochainComplex (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) ℤ),
+          (∃ a b : ℤ, A.IsStrictlyGE a ∧ A.IsStrictlyLE b) ∧
+          (∀ i, Module.Finite Γ((toScheme B S hS).obj U, ⊤) (A.X i) ∧
+            Module.Free Γ((toScheme B S hS).obj U, ⊤) (A.X i)) ∧
+          ∃ (c : ((DerivedCategory.singleFunctor _ 0).obj M)⟦n⟧ ⟶ DerivedCategory.Q.obj A)
+            (a : DerivedCategory.Q.obj A ⟶ N)
+            (b : N ⟶ (((DerivedCategory.singleFunctor _ 0).obj M)⟦n⟧)⟦(1 : ℤ)⟧),
+            Triangle.mk c a b ∈ distTriang _ ∧
+            ∃ (G : D B S hS W) (_ : DbCoh W G)
+              (t : (pullAffine p).obj (((DerivedCategory.singleFunctor _ 0).obj M)⟦n⟧) ⟶ G)
+              (cZ : G ⟶ (pullAffine p).obj (DerivedCategory.Q.obj A)),
+              t ≫ cZ = (pullAffine p).map c ∧
+              IsIso ((push p).map t) ∧
+              cZ ≫ (pullAffine p).map a ≫
+                (DerivedCategory.TStructure.t.truncGEπ (-n)).app ((pullAffine p).obj N) = 0) :
+    (quotientPushTop p hU hp).IsEquivalence := by
+  sorry
+
+/-- **Lemma 6.5** (`lem:ascent-criterion`), the case of a field.
+
+Source statement: "In particular, if $S$ is a field, then $\Phi_p$ is an equivalence." -/
+theorem lem_ascent_criterion_field (hU : IsNoetherianSpace (Affine.space U))
+    (p : W ⟶ Affine.space U) (hp : IsProperHom p) (h : IsStructureUnitIso p)
+    (hk : IsField Γ((toScheme B S hS).obj U, ⊤)) :
+    (quotientPushTop p hU hp).IsEquivalence := by
+  sorry
+
+/-- **Theorem 6.6** (`thm:ascent`).  The ideal of a closed immersion is `kernelIdealSheaf`, and
+`idealSmul` is the product of ideals.  The condition $J\mathcal{O}_V = 0$ is the existence of the
+induced morphism `p'`, by Lemma 6.4 (1).  That $\operatorname{Spec}(S/J)$ is Noetherian is an
+argument of the functor $\Phi_{p^\prime}$.
+
+Source statement: "Let $(S,\mathfrak{n})$ be a Noetherian local ring and $p\colon Z \to
+\operatorname{Spec}(S)$ be a proper morphism of algebraic spaces satisfying
+$\mathcal{O}_{\operatorname{Spec}(S)} \cong \mathbf{R}p_\ast\mathcal{O}_Z$. Consider an ideal
+$J \subseteq S$ and a closed immersion $j\colon V \to Z$ of algebraic spaces with ideal
+$\mathcal{I} \subseteq \mathcal{O}_Z$. Suppose that
+$\mathcal{I} \cdot \mathfrak{n}\mathcal{O}_Z = 0$ and $J\mathcal{O}_V = 0$. Denote by
+$p^\prime\colon V \to \operatorname{Spec}(S/J)$ the morphism induced by $p \circ j$ (see [Lemma 6.4
+(1)]). Then $p^\prime$ is proper. Moreover, if $\Phi_{p^\prime}$ is an equivalence, then so is
+$\Phi_p$." -/
+theorem thm_ascent [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
+    (hU : IsNoetherianSpace (Affine.space U)) (p : W ⟶ Affine.space U) (hp : IsProperHom p)
+    (h : IsStructureUnitIso p) (J : Ideal Γ((toScheme B S hS).obj U, ⊤)) (j : V ⟶ W)
+    (hj : IsClosedImmersion B S hS j.hom)
+    (hI : Stacks.Sites.idealSmul (M := SheafOfModules.unit (structureRingSheaf B S hS W))
+      (kernelIdealSheaf B S hS j)
+      (baseIdealSheaf p (IsLocalRing.maximalIdeal Γ((toScheme B S hS).obj U, ⊤))) = ⊥)
+    (p' : V ⟶ Affine.space (specQuotientOverSite B S hS U J))
+    (hp' : p' ≫ specQuotientHom J = j ≫ p) :
+    IsProperHom p' ∧ ∀ (hU' : IsNoetherianSpace (Affine.space (specQuotientOverSite B S hS U J)))
+      (hp'' : IsProperHom p'),
+      (quotientPushTop p' hU' hp'').IsEquivalence → (quotientPushTop p hU hp).IsEquivalence := by
+  sorry
+
+/-- **Lemma 6.8** (`lem:unit-forced`).  The closed point $\mathfrak{a}$ is `x`, and only fullness is
+assumed of the functors, which implies the printed statement.
+
+Source statement: "Let $(A,\mathfrak{a},\kappa)$ be a Noetherian local ring and $q\colon W \to
+\operatorname{Spec}(A)$ be a proper morphism of algebraic spaces with $W$ nonempty. Denote also by
+$\mathfrak{a}$ the closed point of $\operatorname{Spec}(A)$. If $\Phi_q$ or
+$\Phi^{\{\mathfrak{a}\}}_q$ is fully faithful, then $q$ satisfies
+$\mathcal{O}_{\operatorname{Spec}(A)} \cong \mathbf{R}q_\ast\mathcal{O}_W$." -/
+theorem lem_unit_forced [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
+    (hU : IsNoetherianSpace (Affine.space U)) (q : W ⟶ Affine.space U) (hq : IsProperHom q)
+    [Nonempty (Pts W)] {x : Pts (Affine.space U)} (hx : IsClosedPt x)
+    (h : (quotientPushTop q hU hq).Full ∨ (quotientPush q hU hq hx).Full) :
+    IsStructureUnitIso q := by
+  sorry
+
+end Ascent
+
+/-! ### Section 7: chains of ideals -/
+
+section Towers
+
+open AlgebraicGeometry.BigFppfOver
+
+attribute [local instance] ObjectProperty.preservesFiniteLimits_ι_of_isWeakSerreClass
+  ObjectProperty.preservesFiniteColimits_ι_of_isWeakSerreClass
+
+variable {V : AlgebraicSpaces B S hS}
+
+/-- **Lemma 7.1** (`lem:towers-representatives`), (1).  The ideal $\mathcal{I}$ is given by the
+closed subspace `Z` which it defines, whose set of points is the support of
+$\mathcal{O}_V/\mathcal{I}$.  The canonical functor is the one induced by the inclusion of
+$\operatorname{Coh}_W(V)$ into the $\mathcal{O}_V$-modules; it is unique up to isomorphism.
+
+Source statement: "Let $V$ be a Noetherian algebraic space, $\mathcal{I} \subseteq \mathcal{O}_V$
+an ideal, and $W \subseteq |V|$ the support of $\mathcal{O}_V/\mathcal{I}$. Denote by
+$\operatorname{Coh}_W(V)$ the category of coherent $\mathcal{O}_V$-modules with support in $W$.
+[...] The canonical functor $D^b(\operatorname{Coh}_W(V)) \to D^b_{\operatorname{coh},W}(V)$ is an
+equivalence." -/
+theorem lem_towers_representatives_equivalence (hV : IsNoetherianSpace V)
+    (Z : ClosedSubspaces B S hS V.1) :
+    ∃ Φ : DerivedCategory.Bounded
+          (cohSupported V (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))).FullSubcategory ⥤
+        (DbCohSupported V (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))).FullSubcategory,
+      Nonempty (Φ ⋙ ObjectProperty.ι _ ≅ DerivedCategory.Bounded.ι ⋙
+        (cohSupported V (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))).ι.mapDerivedCategory ⋙
+          (isCoherent.{u, u} B S hS V.1 V.2).ι.mapDerivedCategory) ∧ Φ.IsEquivalence := by
+  sorry
+
+/-- **Lemma 7.1** (`lem:towers-representatives`), (2).  The closed subspace `Z` is defined by
+$\mathcal{I}$, and its `n`-th infinitesimal neighbourhood by $\mathcal{I}^{n+1}$, so that `n ≥ 0`
+is the printed $c = n + 1 \geq 1$.
+
+Source statement: "For $c \geq 1$, consider the closed immersion $i_c\colon V_c \to V$ defined by
+$\mathcal{I}^c$. [...] Let $\varphi$ be a morphism of $D^b_{\operatorname{coh},W}(V)$. Then
+$\varphi$ is isomorphic to $\mathbf{R}(i_c)_\ast(\varphi_c)$ for some $c \geq 1$ and morphism
+$\varphi_c$ of $D^b_{\operatorname{coh}}(V_c)$." -/
+theorem lem_towers_representatives_morphisms (hV : IsNoetherianSpace V)
+    (Z : ClosedSubspaces B S hS V.1) {E E' : D B S hS V}
+    (hE : DbCohSupported V (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) E)
+    (hE' : DbCohSupported V (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) E') (φ : E ⟶ E') :
+    ∃ (n : ℕ) (C C' : D B S hS (closedSubspaceSpace B S hS V (nthOrderNeighbourhood B S hS V Z n)))
+      (φn : C ⟶ C'), DbCoh _ C ∧ DbCoh _ C' ∧
+        Nonempty (Arrow.mk ((push (nthOrderNeighbourhoodInclusion B S hS V Z n)).map φn) ≅
+          Arrow.mk φ) := by
+  sorry
+
+/-- **Lemma 7.1** (`lem:towers-representatives`), (3).  The closed immersion $i_{cc^\prime}$ is `i`,
+which is determined by its composite with the inclusion of the larger neighbourhood.
+
+Source statement: "Given $c \leq c^\prime$, define $i_{cc^\prime}\colon V_c \to V_{c^\prime}$ to be
+the closed immersion with $i_{c^\prime} \circ i_{cc^\prime} = i_c$. [...] Let $c \geq 1$ be an
+integer and $\varphi_c$ a morphism of $D^b_{\operatorname{coh}}(V_c)$ with
+$\mathbf{R}(i_c)_\ast(\varphi_c) = 0$. Then there exists $c^\prime \geq c$ with
+$\mathbf{R}(i_{cc^\prime})_\ast(\varphi_c) = 0$." -/
+theorem lem_towers_representatives_zero (hV : IsNoetherianSpace V)
+    (Z : ClosedSubspaces B S hS V.1) (n : ℕ)
+    {C C' : D B S hS (closedSubspaceSpace B S hS V (nthOrderNeighbourhood B S hS V Z n))}
+    (hC : DbCoh _ C) (hC' : DbCoh _ C') (φ : C ⟶ C')
+    (hφ : (push (nthOrderNeighbourhoodInclusion B S hS V Z n)).map φ = 0) :
+    ∃ (m : ℕ) (_ : n ≤ m)
+      (i : closedSubspaceSpace B S hS V (nthOrderNeighbourhood B S hS V Z n) ⟶
+        closedSubspaceSpace B S hS V (nthOrderNeighbourhood B S hS V Z m)),
+      i ≫ nthOrderNeighbourhoodInclusion B S hS V Z m =
+        nthOrderNeighbourhoodInclusion B S hS V Z n ∧ (push i).map φ = 0 := by
+  sorry
+
+variable {Y : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
+  [IsAffine ((toScheme B S hS).obj U)] [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
+
+/-- **Proposition 7.2** (`prop:cofinal`), with its assumptions (i) and (ii) (`prop:cofinal-i`,
+`prop:cofinal-ii`).  Faithfulness is assumed for one pair $(Z,J)$ for each `b` only, so that the
+printed statement follows.  The morphism $p_{Z,J}$ is `p`; it exists if and only if
+$J\mathcal{O}_Z = 0$, by Lemma 6.4 (1).
+
+Source statement: "Let $(R,\mathfrak{m},k)$ be a Noetherian local ring with closed point $x$.
+Suppose $f\colon Y \to \operatorname{Spec}(R)$ is a proper morphism of algebraic spaces satisfying
+$\mathcal{O}_{\operatorname{Spec}(R)} \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Define $\Lambda$ to be a
+set of pairs $(Z,J)$, where $Z \subseteq Y$ is a closed subspace and $J \subsetneq R$ is an ideal
+with $J\mathcal{O}_Z = 0$ [...]. For $(Z,J) \in \Lambda$, denote by $\mathcal{I}_Z \subseteq
+\mathcal{O}_Y$ the ideal of $Z$ and by $i_Z\colon Z \to Y$ the closed immersion. Given such a pair,
+let $p_{Z,J}\colon Z \to \operatorname{Spec}(R/J)$ be the morphism induced by $f \circ i_Z$ [...].
+Denote also by $x$ the closed point of $\operatorname{Spec}(R/J)$. Assume the following: (i) for
+every $b \geq 1$, there exists $(Z,J) \in \Lambda$ with $\mathcal{I}_Z \subseteq
+\mathfrak{m}^b\mathcal{O}_Y$ and $J \subseteq \mathfrak{m}^b$; (ii) for every $(Z,J) \in \Lambda$,
+$\Phi^{\{x\}}_{p_{Z,J}}$ is faithful. Then $\Phi^{\{x\}}_f$ is fully faithful." -/
+theorem prop_cofinal (f : Y ⟶ Affine.space U) (hU : IsNoetherianSpace (Affine.space U))
+    (hf : IsProperHom f) (h : IsStructureUnitIso f) {x : Pts (Affine.space U)} (hx : IsClosedPt x)
+    (hΛ : ∀ b : ℕ, 1 ≤ b → ∃ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ Y)
+      (J : Ideal Γ((toScheme B S hS).obj U, ⊤))
+      (p : Z ⟶ Affine.space (specQuotientOverSite B S hS U J))
+      (hJ : IsNoetherianSpace (Affine.space (specQuotientOverSite B S hS U J)))
+      (hp : IsProperHom p) (x' : Pts (Affine.space (specQuotientOverSite B S hS U J)))
+      (hx' : IsClosedPt x'),
+      IsClosedImmersion B S hS i.hom ∧ p ≫ specQuotientHom J = i ≫ f ∧
+        kernelIdealSheaf B S hS i ≤
+          baseIdealSheaf f (IsLocalRing.maximalIdeal Γ((toScheme B S hS).obj U, ⊤) ^ b) ∧
+        J ≤ IsLocalRing.maximalIdeal Γ((toScheme B S hS).obj U, ⊤) ^ b ∧
+        (quotientPush p hJ hp hx').Faithful) :
+    (quotientPush f hU hf hx).Full ∧ (quotientPush f hU hf hx).Faithful := by
+  sorry
+
+/-- **Theorem 7.4** (`thm:tower`).  A chain with the conditions (a), (b) and (c) of Definition
+7.3 is `IsAcyclicChain f I`.
+
+Source statement: "Let $(R,\mathfrak{m},k)$ be a Noetherian local ring with closed point $x$.
+Suppose $f\colon Y \to \operatorname{Spec}(R)$ is a proper morphism of algebraic spaces satisfying
+$\mathcal{O}_{\operatorname{Spec}(R)} \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Assume that there
+exists a chain of ideals of $\mathcal{O}_Y$ satisfying [Definition 7.3 (a), (b), and (c)]. Then
+$\Phi^{\{x\}}_f$ is an equivalence." -/
+theorem thm_tower (f : Y ⟶ Affine.space U) (hU : IsNoetherianSpace (Affine.space U))
+    (hf : IsProperHom f) (h : IsStructureUnitIso f) {x : Pts (Affine.space U)} (hx : IsClosedPt x)
+    {I : ℕ → (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule}
+    (hI : IsAcyclicChain f I) : (quotientPush f hU hf hx).IsEquivalence := by
+  sorry
+
+end Towers
+
+/-! ### Appendix A: fibres of index one -/
+
+section IndexTests
+
+open AlgebraicGeometry.BigFppfOver
+
+variable {V W X Y : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
+
+/-- **Lemma A.9** (`lem:appendix-generation-nilpotent`).  The filtration `Fil` is indexed by all
+natural numbers and is zero from the index `n` on.
+
+Source statement: "Let $V$ be a Noetherian algebraic space and $\iota\colon W \to V$ be a closed
+immersion with ideal $\mathcal{I}$. Suppose that $\mathcal{F}$ is a coherent
+$\mathcal{O}_V$-module supported in $|\iota|(|W|)$. Then $\mathcal{I}^n\mathcal{F} = 0$ for some
+$n \geq 1$. Moreover, $\mathcal{F}$ has a filtration $\mathcal{F} = \mathcal{F}_0 \supseteq
+\mathcal{F}_1 \supseteq \cdots \supseteq \mathcal{F}_n = 0$ by coherent submodules such that
+$\mathcal{F}_j/\mathcal{F}_{j+1} \cong \iota_\ast\mathcal{G}_j$ for coherent
+$\mathcal{O}_W$-modules $\mathcal{G}_j$." -/
+theorem lem_appendix_generation_nilpotent (hV : IsNoetherianSpace V) (ι : W ⟶ V)
+    (hι : IsClosedImmersion B S hS ι.hom) {F : Space.Modules.{u, u} B S hS V.1 V.2}
+    (hF : IsCoherent B S hS V.1 V.2 F)
+    (hs : supportOfSheaf B S hS V.1 ((SheafOfModules.toSheaf _).obj F) ⊆ Set.range (ptsMap ι)) :
+    ∃ n : ℕ, 1 ≤ n ∧ idealPowSubmodule (kernelIdealSheaf B S hS ι) n F = ⊥ ∧
+      ∃ (Fil : ℕ → F.Submodule) (hFil : ∀ j, Fil (j + 1) ≤ Fil j), Fil 0 = ⊤ ∧ Fil n = ⊥ ∧
+        ∀ j, IsCoherent B S hS V.1 V.2 (Fil j).toSheafOfModules ∧
+          ∃ G : Space.Modules.{u, u} B S hS W.1 W.2, IsCoherent B S hS W.1 W.2 G ∧
+            Nonempty (cokernel (Stacks.SheafOfModules.Submodule.homOfLE (hFil j)) ≅
+              (modulePushforward B S hS ι).obj G) := by
+  sorry
+
+/-- **Lemma A.10** (`lem:length`).  The conclusion is `HasFibreIndexOne g x`: the fibre of `g`
+over the spectrum of the residue field of `x` has index `1`.
+
+Source statement: "Let $(R,\mathfrak{m},k)$ be a Noetherian local ring with closed point $s$.
+Consider a proper morphism $g\colon V \to \operatorname{Spec}(R)$ of algebraic spaces. Suppose that
+there exists an object $B \in D^b_{\operatorname{coh},|g|^{-1}(\{s\})}(V)$ such that
+$\mathbf{R}\Gamma(V, B) \cong k$ in $D(R)$. Then
+$d(V \times_{\operatorname{Spec}(R)} \operatorname{Spec}(k)) = 1$." -/
+theorem lem_length [IsAffine ((toScheme B S hS).obj U)]
+    [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)] (g : V ⟶ Affine.space U)
+    (hU : IsNoetherianSpace (Affine.space U)) (hg : IsProperHom g) {x : Pts (Affine.space U)}
+    (hx : IsClosedPt x)
+    (h : ∃ E : D B S hS V, DbCohSupported V (ptsMap g ⁻¹' {x}) E ∧
+      Nonempty ((Affine.derivedGlobalSections U g).obj E ≅ (DerivedCategory.singleFunctor _ 0).obj
+        (ModuleCat.of Γ((toScheme B S hS).obj U, ⊤)
+          (IsLocalRing.ResidueField Γ((toScheme B S hS).obj U, ⊤))))) :
+    HasFibreIndexOne g x := by
+  sorry
+
+/-- **Proposition A.11** (`prop:index-tests`), (a): a monomorphism from the spectrum of an
+algebraically closed field represents `x`.
+
+Source statement: "Assume [Setup A.1]. Pick $x \in |X|$. Suppose that one of the following
+conditions holds: (a) the residue field $\kappa(x)$ is algebraically closed [...] Then $d(Y
+\times_X \operatorname{Spec}(\kappa(x))) = 1$."
+
+The spaces need not be Noetherian. -/
+theorem prop_index_tests_closed {f : Y ⟶ X} (h : IsStructureUnitIso f) (hf : IsProperHom f)
+    {x : Pts X} {r : Representative X} (hr : r.Represents x) [Mono r.hom.hom]
+    [IsAlgClosed r.carrier] : HasFibreIndexOne f x := by
+  sorry
+
+/-- **Proposition A.11** (`prop:index-tests`), (a), the example.  The spectrum of `k` is the
+algebraic space `fieldSpace hS hk σ`, and `X` is Noetherian and locally of finite type over it.
+
+Source statement: "the residue field $\kappa(x)$ is algebraically closed (e.g. if $X$ is of finite
+type over an algebraically closed field and $x$ is a closed point)" -/
+theorem prop_index_tests_closed_example {k : Type u} [Field k] [IsAlgClosed k]
+    {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} (hX : IsNoetherianSpace X)
+    {g : X ⟶ fieldSpace hS hk σ} (hg : IsLocallyOfFiniteType B S hS g.hom) {x : Pts X}
+    (hx : IsClosedPt x) {r : Representative X} (hr : r.Represents x) [Mono r.hom.hom] :
+    IsAlgClosed r.carrier := by
+  sorry
+
+/-- **Proposition A.11** (`prop:index-tests`), (b).  The dimension is that of the fibre over any
+morphism from the spectrum of a field that represents `x`; it does not depend on the choice.
+
+Source statement: "Assume [Setup A.1]. Pick $x \in |X|$. Suppose that one of the following
+conditions holds: [...] (b) the fiber $Y \times_X \operatorname{Spec}(\kappa(x))$ has dimension
+at most two; [...] Then $d(Y \times_X \operatorname{Spec}(\kappa(x))) = 1$." -/
+theorem prop_index_tests_dim {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) {x : Pts X} {r : Representative X} (hr : r.Represents x)
+    (h2 : dimension B S hS (pullback f r.hom).1 (pullback f r.hom).2 ≤ 2) :
+    HasFibreIndexOne f x := by
+  sorry
+
+/-- **Proposition A.11** (`prop:index-tests`), (c).
+
+Source statement: "Assume [Setup A.1]. Pick $x \in |X|$. Suppose that one of the following
+conditions holds: [...] (c) the algebraic space $X$ is regular at $x$. Then $d(Y \times_X
+\operatorname{Spec}(\kappa(x))) = 1$." -/
+theorem prop_index_tests_regular {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (h : IsStructureUnitIso f) {x : Pts X} (hx : IsRegularAt B S hS X.1 x) :
+    HasFibreIndexOne f x := by
+  sorry
+
+end IndexTests
+
 section CompleteLocalRings
 
 open IsLocalRing
@@ -4509,13 +4911,49 @@ end Dualizing
 
 end
 
-/-! ### Section 9: dualizing complexes -/
-
 section
 
 open CategoryTheory TopologicalSpace Order AlgebraicGeometry
 
 universe w u
+
+/-! ### Section 9: relatively nef and relatively big divisors -/
+
+section RelativeDivisors
+
+variable {W X Y : Scheme.{u}} [IsNormal Y] [AlgebraicGeometry.IsNoetherian Y]
+
+/-- **Remark 9.5 (3)** (`rem:vanishing-divisors`), divisors on the source of a birational morphism.
+
+Source statement: "Let $h\colon Y \to W$ be a proper morphism. If $h$ is birational, then every
+$\mathbb{Q}$-Cartier divisor on $Y$ is $h$-big."
+
+It is enough that `W` has finitely many irreducible components, and that `h` is birational; in the
+source `h` is also proper.  The scheme `Y` is normal and Noetherian, as for every
+$\mathbb{Q}$-divisor of the source. -/
+theorem rem_vanishing_divisors_nef_big [Finite (irreducibleComponents W)] {h : Y ⟶ W}
+    (hh : IsBirational h) {D : AlgebraicCycle Y ℚ} (hD : IsRatCartier D) :
+    IsRelativelyBig h D := by
+  sorry
+
+/-- **Remark 9.5 (3)** (`rem:vanishing-divisors`), pullbacks of nef divisors: the pullback of a
+`π`-nef divisor under a proper birational morphism `h` is $(\pi \circ h)$-nef and `h`-nef.
+
+Source statement: "Next, let $h\colon Y \to W$ and $\pi\colon W \to X$ be proper morphisms of
+Noetherian schemes. Suppose that $Y$ and $W$ are normal, $h$ is birational, and $M$ is a $\pi$-nef
+$\mathbb{Q}$-Cartier divisor on $W$. Then $h^\ast M$ is $(\pi \circ h)$-nef and $h$-nef."
+
+It is not needed that `X` is Noetherian. -/
+theorem rem_vanishing_divisors_nef [IsNormal W] [AlgebraicGeometry.IsNoetherian W] (h : Y ⟶ W)
+    (π : W ⟶ X) [IsProper h] [IsProper π] (hh : IsBirational h) {M : AlgebraicCycle W ℚ}
+    (hM : IsRatCartier M) (hπ : IsRelativelyNef π M) :
+    IsRelativelyNef (h ≫ π) (ratCartierPullback h hh.isMaximallyDominating hM) ∧
+      IsRelativelyNef h (ratCartierPullback h hh.isMaximallyDominating hM) := by
+  sorry
+
+end RelativeDivisors
+
+/-! ### Section 9: dualizing complexes -/
 
 section DualizingComplexes
 
@@ -4640,6 +5078,461 @@ end
 
 end DualizingComplexes
 
+/-! ### Section 9: trace maps -/
+
+section FiniteTrace
+
+open Stacks.Duality Stacks.AlgebraicGeometry.DerivedAffinePushforward
+
+attribute [local instance] SheafOfModules.hasDerivedCategory
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+/-- **Reminder 9.7 (2)** (`remind:vanishing-dualizing-trace`), finite morphisms.
+
+Source statement: "Suppose that $g$ is finite.  Then $\mathbf{R}g_\ast g^!M \cong
+\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}_{\mathcal{O}_W}(g_\ast\mathcal{O}_Y, M)$ as
+complexes of $g_\ast\mathcal{O}_Y$-modules.  Moreover, $\operatorname{Tr}_{g,M}$ is induced by
+$\mathcal{O}_W \to g_\ast\mathcal{O}_Y$."
+
+The isomorphism `e` is one in $D(g_*\mathcal{O}_Y)$.  The trace map is `e`, over $\mathcal{O}_W$,
+followed by the counit of the adjunction between restriction of scalars and
+$\mathbf{R}\mathcal{H}om(g_*\mathcal{O}_Y, -)$, which is evaluation at one, the map induced by
+$\mathcal{O}_W \to g_*\mathcal{O}_Y$.  AxiomMath has $\mathbf{R}\mathcal{H}om$ on the standard
+derived categories and $g^!$ on the locally small ones; the equivalences `structureSheafModelEquiv`
+and `pushforwardRingModelEquiv`, the identity on complexes, pass between them. -/
+theorem remind_vanishing_dualizing_trace_finite {Y W : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsNoetherian W] (g : Y ⟶ W) [IsFinite g]
+    (M : quasiCoherentDerivedCategory W) (hM : DerivedCategoryB.IsBoundedBelow M.obj) :
+    ∃ e : (derivedPushforwardOverRing.{u} g).obj ((properShriek g).obj M).obj ≅
+        (pushforwardRingModelEquiv g).functor.obj
+          ((derivedHomSheaf g).obj ((structureSheafModelEquiv W).inverse.obj M.obj)),
+      ((qcqsTrace g).app M).hom =
+        (derivedPushforwardOverRingCompRestrictScalarsIso.{u} g).hom.app
+            ((properShriek g).obj M).obj ≫
+          (scalarRestriction g).mapDerivedCategory.map e.hom ≫
+            (scalarRestrictionAdjunctionLS g).counit.app M.obj := by
+  sorry
+
+end FiniteTrace
+
+section TraceMaps
+
+open Stacks.Duality
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+/-- **Reminder 9.7 (2)** (`remind:vanishing-dualizing-trace`), the adjunction: the trace map induces
+a bijection between the morphisms $L \to g^!M$ and the morphisms $\mathbf{R}g_*L \to M$.
+
+Source statement: "Let $g\colon Y \to W$ be a proper morphism of Noetherian schemes.  [...]  Given
+$M \in D^+_{\operatorname{qc}}(W)$, the counit
+$\operatorname{Tr}_{g,M}\colon \mathbf{R}g_\ast g^!M \to M$ is the trace map [...].  The adjunction
+bijection $\operatorname{Hom}(L, g^!M) \to \operatorname{Hom}(\mathbf{R}g_\ast L, M)$ is
+$\varphi \mapsto \operatorname{Tr}_{g,M} \circ \mathbf{R}g_\ast\varphi$."
+
+The functor `properShriek g` is the right adjoint of $\mathbf{R}g_*$ on $D_{qc}$, and `qcqsTrace g`
+is the counit.  It holds for every morphism of quasi-compact and quasi-separated schemes. -/
+theorem remind_vanishing_dualizing_trace {Y W : Scheme.{u}} [CompactSpace Y]
+    [QuasiSeparatedSpace Y] [CompactSpace W] [QuasiSeparatedSpace W] (g : Y ⟶ W)
+    (L : quasiCoherentDerivedCategory Y) (M : quasiCoherentDerivedCategory W) :
+    Function.Bijective fun φ : L ⟶ (properShriek g).obj M ↦
+      (pushforwardQCoh g).map φ ≫ (qcqsTrace g).app M := by
+  sorry
+
+/-- **Reminder 9.7 (2)** (`remind:vanishing-dualizing-trace`), the functor $g^!$ of a proper
+morphism.
+
+Source statement: "The derived direct image
+$\mathbf{R}g_\ast\colon D_{\operatorname{qc}}(Y) \to D_{\operatorname{qc}}(W)$ has a right adjoint
+[...].  Whenever $g^!$ is defined as in (1), it is the restriction of this right adjoint to
+$D^+_{\operatorname{qc}}(W)$ [...]."
+
+The functor `properShriek g` is the right adjoint.  The functor $g^!$ of Reminder 9.7 (1) is
+AxiomMath's `Stacks.Duality.compactificationUpperShriek`, on the bounded below complexes, formed
+with a compactification `j` of `g`; the isomorphism of functors exists for each `j`.  Both schemes
+are separated and of finite type over a Noetherian scheme `S`; the source has `S = W`. -/
+theorem remind_vanishing_dualizing_trace_restriction {S : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian S] {Y W : FTS S} (g : Y ⟶ W) [IsProper g.left]
+    (j : CompactificationOf (Over.mk g.left)) :
+    Nonempty (pushforwardQCoh g.left ⊣ properShriek g.left) ∧
+      Nonempty (compactificationUpperShriek g j ≅
+        (ObjectProperty.ι _ : quasiCoherentDerivedCategoryPlusOfModel W.left ⥤ _) ⋙
+          properShriek g.left) := by
+  sorry
+
+/-- **Lemma 9.8 (1)** (`lem:vanishing-trace-composition`): the trace of a composite is the composite
+of the traces.
+
+Source statement: "Let $h\colon Y \to W$ be a proper morphism of Noetherian schemes and
+$M \in D^+_{\operatorname{qc}}(W)$.  [...]  Let $g\colon Y^\prime \to Y$ be a proper morphism.  Then
+there exists a unique isomorphism $\psi\colon (h \circ g)^!M \to g^!h^!M$ such that
+$\operatorname{Tr}_{h \circ g,M} = \operatorname{Tr}_{h,M} \circ
+\mathbf{R}h_\ast(\operatorname{Tr}_{g,h^!M}) \circ \mathbf{R}(h \circ g)_\ast\psi$."
+
+The isomorphism $\mathbf{R}(h \circ g)_* \cong \mathbf{R}h_* \circ \mathbf{R}g_*$, an equality in
+the print, is written.  The schemes are quasi-compact and quasi-separated, and `M` is any object of
+$D_{qc}$. -/
+theorem lem_vanishing_trace_composition {Y' Y W : Scheme.{u}} [CompactSpace Y']
+    [QuasiSeparatedSpace Y'] [CompactSpace Y] [QuasiSeparatedSpace Y] [CompactSpace W]
+    [QuasiSeparatedSpace W] (g : Y' ⟶ Y) (h : Y ⟶ W) (M : quasiCoherentDerivedCategory W) :
+    ∃! ψ : (properShriek (g ≫ h)).obj M ≅ (properShriek g).obj ((properShriek h).obj M),
+      (qcqsTrace (g ≫ h)).app M = (pushforwardQCoh (g ≫ h)).map ψ.hom ≫
+        (pushforwardQCohComp g h).inv.app _ ≫
+          (pushforwardQCoh h).map ((qcqsTrace g).app ((properShriek h).obj M)) ≫
+            (qcqsTrace h).app M := by
+  sorry
+
+/-- **Lemma 9.8 (2)** (`lem:vanishing-trace-flat`): the trace of a proper morphism `h` is compatible
+with base change along a flat morphism `p`.
+
+Source statement: "Let $p\colon W^\prime \to W$ be a flat morphism of Noetherian schemes.  Denote by
+$p^\prime\colon Y \times_W W^\prime \to Y$ and $h^\prime\colon Y \times_W W^\prime \to W^\prime$ the
+projections.  Write $\beta\colon \mathbf{L}p^\ast \circ \mathbf{R}h_\ast \to
+\mathbf{R}(h^\prime)_\ast \circ \mathbf{L}(p^\prime)^\ast$ for the flat base change isomorphism.
+Suppose that $p$ is an open immersion, or that $W$ and $W^\prime$ are affine.  Then there exists an
+isomorphism
+$\alpha\colon \mathbf{L}(p^\prime)^\ast h^!M \to (h^\prime)^!\mathbf{L}p^\ast M$ such that
+$\mathbf{L}p^\ast\operatorname{Tr}_{h,M} = \operatorname{Tr}_{h^\prime,\mathbf{L}p^\ast M} \circ
+\mathbf{R}(h^\prime)_\ast\alpha \circ \beta$."
+
+The fibre product $Y'$ is given by a cartesian square; it is Noetherian since $h'$ is of finite
+type.  The hypothesis that `p` is an open immersion or that `W` and $W'$ are affine is not
+needed. -/
+theorem lem_vanishing_trace_flat {W W' Y Y' : Scheme.{u}} [AlgebraicGeometry.IsNoetherian W]
+    [AlgebraicGeometry.IsNoetherian W'] [AlgebraicGeometry.IsNoetherian Y]
+    [AlgebraicGeometry.IsNoetherian Y'] {p' : Y' ⟶ Y} {h' : Y' ⟶ W'} {h : Y ⟶ W} {p : W' ⟶ W}
+    [IsProper h] [Flat p] (sq : IsPullback p' h' h p) (M : quasiCoherentDerivedCategory W)
+    (hM : DerivedCategoryB.IsBoundedBelow M.obj) :
+    ∃ α : (pullbackQCoh p').obj ((properShriek h).obj M) ≅
+        (properShriek h').obj ((pullbackQCoh p).obj M),
+      (pullbackQCoh p).map ((qcqsTrace h).app M) =
+        baseChangeQCoh sq ((properShriek h).obj M) ≫ (pushforwardQCoh h').map α.hom ≫
+          (qcqsTrace h').app ((pullbackQCoh p).obj M) := by
+  sorry
+
+/-- **Lemma 9.8 (3)** (`lem:vanishing-trace-iso`): over an open subscheme over which `h` is an
+isomorphism, the trace is an isomorphism.
+
+Source statement: "Suppose that $h$ is an isomorphism over an open subscheme $W_1 \subseteq W$.
+Then $\operatorname{Tr}_{h,M}|_{W_1}$ is an isomorphism."
+
+The restriction to $W_1$ is the pullback along the open immersion. -/
+theorem lem_vanishing_trace_iso {W Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian W]
+    [AlgebraicGeometry.IsNoetherian Y] (h : Y ⟶ W) [IsProper h] (W₁ : W.Opens) [IsIso (h ∣_ W₁)]
+    (M : quasiCoherentDerivedCategory W) (hM : DerivedCategoryB.IsBoundedBelow M.obj) :
+    IsIso ((pullbackQCoh W₁.ι).map ((qcqsTrace h).app M)) := by
+  sorry
+
+end TraceMaps
+
+/-! ### Section 9: divisors on normal schemes and strict transforms -/
+
+section Divisors
+
+open Scheme.IdealSheafData (vanishingIdeal)
+
+section
+
+variable {W : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W]
+
+/-- **Remark 9.5 (1)** (`rem:vanishing-divisors-regular`), regular functions: a rational function on
+a normal scheme is regular on an open subset `U` if and only if its orders at the points of
+codimension one of `U` are nonnegative.
+
+Source statement: "Let $W$ be a normal Noetherian scheme and $U \subseteq W$ be an open subscheme.
+A rational function $f$ on $U$ is regular on $U$ if, and only if, $\operatorname{ord}_P(f) \geq 0$
+for every prime divisor $P$ meeting $U$."
+
+A rational function on `U` is the restriction of one on `W`.  Here and below a prime divisor is
+given by its generic point, a point of codimension one. -/
+theorem rem_vanishing_divisors_regular (U : W.Opens) (f : W.GenericFunctions) :
+    (∃ s : Γ(W, U), ∀ (η : genericPoints W) (hη : η.1 ∈ U), W.presheaf.germ U η.1 hη s = f η) ↔
+      ∀ x ∈ U, coheight x = 1 → 0 ≤ W.orderAt f x := by
+  sorry
+
+/-- **Remark 9.5 (1)** (`rem:vanishing-divisors-regular`), divisors which are at most zero.
+
+Source statement: "If $D$ is a Weil divisor on $W$ with $D \leq 0$, then
+$\mathcal{O}_W(D) \subseteq \mathcal{O}_W$."
+
+The inclusion is one of subsheaves of the sheaf of rational functions: every section of
+$\mathcal{O}_W(D)$ over `U` is given by a section of the structure sheaf, which is unique. -/
+theorem rem_vanishing_divisors_regular_subsheaf {D : AlgebraicCycle W ℤ} (hD : D ≤ 0)
+    {U : W.Opens} {s : Γ(W.genericFunctionsSheaf, U)} (hs : s ∈ divisorSections D U) :
+    ∃! r : Γ(W, U), ∀ (η : genericPoints W) (hη : η.1 ∈ U),
+      W.presheaf.germ U η.1 hη r = Scheme.genericValues U s η := by
+  sorry
+
+end
+
+section
+
+variable {Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian Y] {T : Set Y} {Z : Closeds Y}
+
+/-- **Remark 9.5 (2)** (`rem:vanishing-divisors-snc`), the local equations of a strict normal
+crossings divisor.
+
+Source statement: "Let $Y$ be a regular Noetherian scheme.  A reduced divisor $D$ on $Y$ is a strict
+normal crossings divisor if, and only if, it satisfies the following condition.  For every
+$y \in Y$, the components of $D$ through $y$ have local equations at $y$ which form part of a
+regular system of parameters of $\mathcal{O}_{Y,y}$."
+
+The components of `D` are the closures of the points of the set `T`, and `Z` is the support of `D`.
+The regular system of parameters is the list `rs`, and `e` chooses in it a local equation for every
+component through `y`. -/
+theorem rem_vanishing_divisors_snc (hY : AlgebraicGeometry.IsRegular Y)
+    (hT : ∀ t ∈ T, coheight t = 1) (hZ : (Z : Set Y) = ⋃ t ∈ T, closure {t}) :
+    HasStrictNormalCrossingsSupport Z ↔ ∀ y : Y, ∃ (rs : List (Y.presheaf.stalk y))
+      (e : {t : T // t.1 ⤳ y} ↪ Fin rs.length), IsLocalRing.IsRegularSystemOfParametersList rs ∧
+        ∀ t : {t : T // t.1 ⤳ y},
+          IdealSheafData.stalk (vanishingIdeal ⟨closure {t.1.1}, isClosed_closure⟩) y =
+            Ideal.span {rs.get (e t)} := by
+  sorry
+
+/-- **Remark 9.5 (2)** (`rem:vanishing-divisors-snc`), smaller divisors.
+
+Source statement: "In particular, a reduced divisor whose support is contained in a strict normal
+crossings divisor is a strict normal crossings divisor."
+
+The divisors are given as in `rem_vanishing_divisors_snc`. -/
+theorem rem_vanishing_divisors_snc_smaller (hY : AlgebraicGeometry.IsRegular Y)
+    (hT : ∀ t ∈ T, coheight t = 1) (hZ : (Z : Set Y) = ⋃ t ∈ T, closure {t}) {T' : Set Y}
+    (hT' : ∀ t ∈ T', coheight t = 1) {Z' : Closeds Y}
+    (hZ' : (Z' : Set Y) = ⋃ t ∈ T', closure {t}) (hle : Z' ≤ Z)
+    (h : HasStrictNormalCrossingsSupport Z) : HasStrictNormalCrossingsSupport Z' := by
+  sorry
+
+end
+
+section StrictTransforms
+
+variable {Y W : Scheme.{u}} [AlgebraicGeometry.IsNoetherian W] [IsNormal W] (h : Y ⟶ W) [IsProper h]
+  (hh : IsBirational h)
+
+section
+
+variable [AlgebraicGeometry.IsReduced Y]
+
+include hh in
+/-- **Lemma 9.6** (`lem:vanishing-strict`), the first claim: a proper birational morphism onto a
+normal scheme is an isomorphism over every point of codimension at most one.
+
+Source statement: "Let $h\colon Y \to W$ be a proper birational morphism of Noetherian schemes.
+Suppose that $W$ is normal and $Y$ is reduced.  Then $U_h$ contains every point of $W$ of
+codimension at most one." -/
+theorem lem_vanishing_strict {w : W} (hw : coheight w ≤ 1) : w ∈ h.isoOpen := by
+  sorry
+
+/-- **Lemma 9.6** (`lem:vanishing-strict`), the strict transform.
+
+Source statement: "Consequently, for every prime divisor $P$ of $W$, there exists a unique prime
+divisor $h^{-1}_\ast P$ of $Y$ whose generic point lies in $|h|^{-1}(U_h)$ and maps to the generic
+point of $P$.  It is the strict transform of $P$."
+
+The point `strictTransform h hh hw` is the generic point of $h^{-1}_\ast P$. -/
+theorem lem_vanishing_strict_transform {w : W} (hw : coheight w = 1) :
+    (∃! y : Y, h y ∈ h.isoOpen ∧ h y = w ∧ coheight y = 1) ∧
+      h (strictTransform h hh hw) ∈ h.isoOpen ∧ h (strictTransform h hh hw) = w ∧
+        coheight (strictTransform h hh hw) = 1 := by
+  sorry
+
+/-- **Lemma 9.6** (`lem:vanishing-strict`), the local rings.
+
+Source statement: "Moreover, $h$ induces an isomorphism of the local rings at the two generic
+points." -/
+theorem lem_vanishing_strict_local_rings {w : W} (hw : coheight w = 1) :
+    IsIso (h.stalkMap (strictTransform h hh hw)) := by
+  sorry
+
+/-- **Lemma 9.6** (`lem:vanishing-strict`), exceptional prime divisors: the generic point of a prime
+divisor of `Y` lies in the exceptional locus if and only if the divisor is not a strict transform.
+
+Source statement: "A prime divisor of $Y$ which is not a strict transform is called $h$-exceptional.
+An $h$-exceptional prime divisor is contained in $\operatorname{Exc}(h)$."
+
+The exceptional locus is closed, so a prime divisor is contained in it if its generic point is. -/
+theorem lem_vanishing_strict_exceptional {y : Y} :
+    h.IsExceptionalPoint y ↔
+      coheight y = 1 ∧ ∀ (w : W) (hw : coheight w = 1), y ≠ strictTransform h hh hw := by
+  sorry
+
+end
+
+/-- **Lemma 9.6** (`lem:vanishing-strict`), the coefficients of the pullback of a divisor.
+
+Source statement: "If $Y$ is normal, then $\operatorname{coeff}_{h^{-1}_\ast P}(h^\ast D) =
+\operatorname{coeff}_P(D)$ for every prime divisor $P$ of $W$ and every $\mathbb{Q}$-Cartier divisor
+$D$ on $W$." -/
+theorem lem_vanishing_strict_coefficients [AlgebraicGeometry.IsNoetherian Y] [IsNormal Y]
+    {D : AlgebraicCycle W ℚ} (hD : IsRatCartier D) {w : W} (hw : coheight w = 1) :
+    ratCartierPullback h hh.isMaximallyDominating hD (strictTransform h hh hw) = D w := by
+  sorry
+
+end StrictTransforms
+
+section RoundUp
+
+variable {W Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian W] [IsNormal W]
+  [AlgebraicGeometry.IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
+  {N : AlgebraicCycle W ℤ} (hN : IsRatCartier N.toRat) {A : AlgebraicCycle Y ℚ}
+
+/-- **Lemma 9.23** (`lem:vanishing-round-up`), the subsheaves of the sheaf of rational functions: a
+rational function `f` on `W` is a section of $\mathcal{O}_W(N)$ over `U` if and only if $h^*f$ is a
+section of $\mathcal{O}_Y(\lceil h^*N + A \rceil)$ over $h^{-1}(U)$.
+
+Source statement: "Let $h\colon Y \to W$ be a proper birational morphism of normal Noetherian
+schemes.  Pick a $\mathbb{Q}$-Cartier Weil divisor $N$ on $W$ and a $\mathbb{Q}$-divisor $A$ on $Y$
+whose coefficients are all $> -1$.  Suppose that the coefficients of $A$ at the strict transforms of
+the prime divisors of $W$ are $\leq 0$.  Then
+$h_\ast\mathcal{O}_Y(\lceil h^\ast N + A \rceil) = \mathcal{O}_W(N)$ as subsheaves of the constant
+sheaf of rational functions." -/
+theorem lem_vanishing_round_up (hA : ∀ y : Y, coheight y = 1 → -1 < A y)
+    (hA' : ∀ (w : W) (hw : coheight w = 1), A (strictTransform h hh hw) ≤ 0) (U : W.Opens)
+    (f : W.GenericFunctions) :
+    IsDivisorSection (ratCartierPullback h hh.isMaximallyDominating hN + A).roundUp (h ⁻¹ᵁ U)
+      (h.genericPullback hh.isMaximallyDominating f) ↔ IsDivisorSection N U f := by
+  sorry
+
+/-- **Lemma 9.23** (`lem:vanishing-round-up`), the sheaves of modules: there is exactly one
+isomorphism $\mathcal{O}_W(N) \cong h_*\mathcal{O}_Y(\lceil h^*N + A \rceil)$ which is the pullback
+of rational functions on the sections.
+
+Source statement: "Then $h_\ast\mathcal{O}_Y(\lceil h^\ast N + A \rceil) = \mathcal{O}_W(N)$ as
+subsheaves of the constant sheaf of rational functions." -/
+theorem lem_vanishing_round_up_sheaves (hA : ∀ y : Y, coheight y = 1 → -1 < A y)
+    (hA' : ∀ (w : W) (hw : coheight w = 1), A (strictTransform h hh hw) ≤ 0) :
+    ∃! e : divisorSheaf N ≅ (Scheme.Modules.pushforward h).obj
+        (divisorSheaf (ratCartierPullback h hh.isMaximallyDominating hN + A).roundUp),
+      ∀ (U : W.Opens) (s : Γ(divisorSheaf N, U)),
+        divisorSheafValues _ (h ⁻¹ᵁ U) (e.hom.app U s) =
+          h.genericPullback hh.isMaximallyDominating (divisorSheafValues N U s) := by
+  sorry
+
+end RoundUp
+
+end Divisors
+
+/-! ### Section 9: the choice of the canonical divisor -/
+
+section Pairs
+
+open Stacks.Duality
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+variable {W Y Y' : Scheme.{u}} [IsNoetherian W] [IsNoetherian Y] [IsNormal W] [IsNormal Y]
+  {ω ω' : quasiCoherentDerivedCategory W} {Δ : AlgebraicCycle W ℚ}
+
+/-- **Lemma 9.10** (`lem:vanishing-same-section`), (1).  The scheme `W` need not be excellent or
+over $\mathbb{Q}$.  The divisor $K_Y$ of `h`, a dualizing complex `ω` and a rational section `s` is
+`canonicalDivisor h hh hω s`, and $s_Y$ is `s.properShriek h hh hω`.
+
+Source statement: "Let $W$ and $\omega^\bullet_W$ be as in [Definition 9.9] and $s$ be a rational
+section. Consider a proper birational morphism $h\colon Y \to W$ with $Y$ normal. Then [...] Let
+$g\colon Y^\prime \to Y$ be a proper birational morphism with $Y^\prime$ normal. Denote by
+$K_{Y^\prime}$ the canonical divisor associated with $h \circ g$, $\omega^\bullet_W$, and $s$. Then
+$K_{Y^\prime}$ is the canonical divisor associated with $g$, the dualizing complex
+$h^!\omega^\bullet_W$ of $Y$, and its rational section $s_Y$." -/
+theorem lem_vanishing_same_section_composition [IsNoetherian Y'] [IsNormal Y'] (g : Y' ⟶ Y)
+    (h : Y ⟶ W) [IsProper g] [IsProper h] (hg : IsBirational g) (hh : IsBirational h)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) :
+    canonicalDivisor (g ≫ h) (hg.comp hh) hω s =
+      canonicalDivisor g hg (isDualizingComplex_properShriek h ω hω)
+        (s.properShriek h hh hω) := by
+  sorry
+
+/-- **Lemma 9.10** (`lem:vanishing-same-section`), (2): the restriction of `ω` to $W_1$ is a
+dualizing complex, and the coefficients of the two divisors at the points of $Y \times_W W_1$, the
+open subscheme $h^{-1}(W_1)$ of `Y`, are equal.  The restriction of `s` is `s.pullback W₁.ι`.
+
+Source statement: "Let $W_1 \subseteq W$ be an open subscheme. Denote by
+$h_1\colon Y \times_W W_1 \to W_1$ the restriction of $h$. The restriction of $s$ consists of its
+components at the generic points in $W_1$. Then $K_Y|_{Y \times_W W_1}$ is the canonical divisor
+associated with $h_1$, the dualizing complex $\omega^\bullet_W|_{W_1}$, and the restriction of
+$s$." -/
+theorem lem_vanishing_same_section_open (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (W₁ : W.Opens)
+    [IsNoetherian W₁.toScheme] [IsNoetherian (h ⁻¹ᵁ W₁).toScheme] :
+    ∃ hω₁ : IsDualizingComplex ((pullbackQCoh W₁.ι).obj ω).obj, ∀ y : (h ⁻¹ᵁ W₁).toScheme,
+      canonicalDivisor (h ∣_ W₁) (hh.restrict W₁) hω₁ (s.pullback W₁.ι) y =
+        canonicalDivisor h hh hω s y.1 := by
+  sorry
+
+/-- **Lemma 9.10** (`lem:vanishing-same-section`), (3), the property to be $\mathbb{Q}$-Cartier.
+The $\mathbb{Q}$-divisor $K_W + \Delta$ for a dualizing complex `ω` and a rational section `s` is
+`logCanonicalDivisor hω s Δ`.
+
+Source statement: "Let $\Delta$ be a $\mathbb{Q}$-divisor on $W$, not necessarily effective, such
+that $K_W+\Delta$ is $\mathbb{Q}$-Cartier. Then $K_W + \Delta$ is $\mathbb{Q}$-Cartier for every
+choice of $\omega^\bullet_W$ and $s$." -/
+theorem lem_vanishing_same_section_choices (hω : IsDualizingComplex ω.obj)
+    (hω' : IsDualizingComplex ω'.obj) (s : RationalSection ω.obj) (s' : RationalSection ω'.obj)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) :
+    IsRatCartier (logCanonicalDivisor hω' s' Δ) := by
+  sorry
+
+/-- **Lemma 9.10** (`lem:vanishing-same-section`), (3), the discrepancies.  The coefficient of
+$K_Y - h^\ast(K_W + \Delta)$ at `y` is `discrepancy h hh hω s hΔ y`, so that the equations for all
+`y` say that the divisors are equal.
+
+Source statement: "Moreover, $K_Y - h^\ast(K_W+\Delta)$ does not depend on this choice. Hence,
+neither do the discrepancies $a(F,W,\Delta)$." -/
+theorem lem_vanishing_same_section_choices_discrepancies (h : Y ⟶ W) [IsProper h]
+    (hh : IsBirational h) (hω : IsDualizingComplex ω.obj) (hω' : IsDualizingComplex ω'.obj)
+    (s : RationalSection ω.obj) (s' : RationalSection ω'.obj)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ))
+    (hΔ' : IsRatCartier (logCanonicalDivisor hω' s' Δ)) (y : Y) :
+    discrepancy h hh hω s hΔ y = discrepancy h hh hω' s' hΔ' y := by
+  sorry
+
+/-- **Remark 9.11** (`rem:vanishing-pairs-choices`), Definition 9.9 (2): the pairs.  The
+discrepancies of Definition 9.9 (4) are in Lemma 9.10 (3).
+
+Source statement: "By [Lemma 9.10 (3)], [Definition 9.9 (2) and (4)–(6)] do not depend on the
+choice of $\omega^\bullet_W$ and $s$." -/
+theorem rem_vanishing_pairs_choices (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) :
+    IsPair Δ ↔ Δ.IsWeilDivisor ∧ 0 ≤ Δ ∧ IsRatCartier (logCanonicalDivisor hω s Δ) := by
+  sorry
+
+/-- **Remark 9.11** (`rem:vanishing-pairs-choices`), Definition 9.9 (5): the klt pairs.
+
+Source statement: "By [Lemma 9.10 (3)], [Definition 9.9 (2) and (4)–(6)] do not depend on the
+choice of $\omega^\bullet_W$ and $s$." -/
+theorem rem_vanishing_pairs_choices_klt (hω : IsDualizingComplex ω.obj)
+    (s : RationalSection ω.obj) :
+    IsKltPair Δ ↔ Δ.IsWeilDivisor ∧ 0 ≤ Δ ∧ ∃ hΔ : IsRatCartier (logCanonicalDivisor hω s Δ),
+      ∀ (Y : Scheme.{u}) [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h]
+        (hh : IsBirational h) (y : Y), coheight y = 1 → -1 < discrepancy h hh hω s hΔ y := by
+  sorry
+
+/-- **Remark 9.11** (`rem:vanishing-pairs-choices`), Definition 9.9 (5): the canonical pairs.
+
+Source statement: "By [Lemma 9.10 (3)], [Definition 9.9 (2) and (4)–(6)] do not depend on the
+choice of $\omega^\bullet_W$ and $s$." -/
+theorem rem_vanishing_pairs_choices_canonical (hω : IsDualizingComplex ω.obj)
+    (s : RationalSection ω.obj) :
+    IsCanonicalPair Δ ↔ Δ.IsWeilDivisor ∧ 0 ≤ Δ ∧ (∀ x, Δ x ≤ 1) ∧
+      ∃ hΔ : IsRatCartier (logCanonicalDivisor hω s Δ),
+        ∀ (Y : Scheme.{u}) [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h]
+          (hh : IsBirational h) (y : Y), h.IsExceptionalPoint y →
+            0 ≤ discrepancy h hh hω s hΔ y := by
+  sorry
+
+/-- **Remark 9.11** (`rem:vanishing-pairs-choices`), Definition 9.9 (6): the schemes of klt type.
+To be excellent and over $\mathbb{Q}$ is part of the notion.
+
+Source statement: "By [Lemma 9.10 (3)], [Definition 9.9 (2) and (4)–(6)] do not depend on the
+choice of $\omega^\bullet_W$ and $s$." -/
+theorem rem_vanishing_pairs_choices_klt_type (hω : IsDualizingComplex ω.obj)
+    (s : RationalSection ω.obj) :
+    IsKltType W ↔ IsExcellentOverRat W ∧ ∃ Δ : AlgebraicCycle W ℚ, Δ.IsWeilDivisor ∧ 0 ≤ Δ ∧
+      ∃ hΔ : IsRatCartier (logCanonicalDivisor hω s Δ),
+        ∀ (Y : Scheme.{u}) [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h]
+          (hh : IsBirational h) (y : Y), coheight y = 1 → -1 < discrepancy h hh hω s hΔ y := by
+  sorry
+
+end Pairs
+
 /-! ### Section 9: discrepancies -/
 
 section Discrepancies
@@ -4713,6 +5606,23 @@ theorem lem_vanishing_discrepancies_model_separated [W.IsSeparated] (h₁ : Y₁
     h₁ y₁ = h₂ y₂ := by
   sorry
 
+/-- **Lemma 9.13 (2)** (`lem:vanishing-discrepancies-snc`): on a regular scheme `W`, the
+discrepancies of a divisor with strict normal crossings support and coefficients less than one are
+greater than $-1$.
+
+Source statement: "Suppose that $W$ is regular and that $\Delta$ has strict normal crossings support
+and all coefficients $< 1$.  Then $a(G, W,\Delta) > -1$ for every prime divisor $G$ of $Y$."
+
+The scheme `W` is excellent, as in the source, and need not be over `ℚ`.  The prime divisor `G` is
+given by its generic point `y`. -/
+theorem lem_vanishing_discrepancies_snc (hW : AlgebraicGeometry.IsRegular W)
+    (hW' : IsExcellentScheme W) (hw : Δ.IsWeilDivisor)
+    (hsnc : HasStrictNormalCrossingsSupport Δ.closedSupport) (h1 : ∀ x, Δ x < 1) (h : Y ⟶ W)
+    [IsProper h] (hh : IsBirational h) (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) {y : Y} (hy : coheight y = 1) :
+    -1 < discrepancy h hh hω s hΔ y := by
+  sorry
+
 /-- **Lemma 9.13 (3)** (`lem:vanishing-discrepancies-one`), the first claim: if the discrepancies
 with respect to $(Y, B)$ are greater than $-1$, for $B = h^*(K_W + \Delta) - K_Y$, then
 $(W, \Delta)$ is klt.
@@ -4735,6 +5645,40 @@ theorem lem_vanishing_discrepancies_one_first_claim (hW : IsExcellentScheme W)
         -1 < discrepancy g hg (isDualizingComplex_properShriek h ω hω)
           (s.properShriek h hh hω) hK z) :
     IsKltPair Δ := by
+  sorry
+
+/-- **Lemma 9.13 (3)** (`lem:vanishing-discrepancies-one`), the claim in parentheses: if `Y` is
+regular and $B = h^*(K_W + \Delta) - K_Y$ has strict normal crossings support and coefficients less
+than one, then $(W, \Delta)$ is klt.
+
+Source statement: "Assume that $\Delta$ is effective.  Set $B := h^\ast(K_W+\Delta) - K_Y$. Suppose
+that $a(G, Y,B) > -1$ for every prime divisor $G$ of every normal scheme proper and birational over
+$Y$ (e.g. if $Y$ is regular and $B$ has strict normal crossings support and all coefficients
+$< 1$).  Then $(W,\Delta)$ is klt." -/
+theorem lem_vanishing_discrepancies_one_normal_crossings (hW : IsExcellentScheme W)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (hw : Δ.IsWeilDivisor) (h0 : 0 ≤ Δ)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) (h : Y ⟶ W) [IsProper h]
+    (hh : IsBirational h) (hY : AlgebraicGeometry.IsRegular Y)
+    (hsnc : HasStrictNormalCrossingsSupport (crepantDivisor h hh hω s hΔ).closedSupport)
+    (h1 : ∀ y, crepantDivisor h hh hω s hΔ y < 1) : IsKltPair Δ := by
+  sorry
+
+/-- **Lemma 9.13 (3)** (`lem:vanishing-discrepancies-one`), the criterion with one log resolution
+`h` of $(W, \Delta)$.
+
+Source statement: "In particular, $(W,\Delta)$ is klt if, and only if, the following holds for one
+log resolution $h$ of $(W,\Delta)$: all coefficients of $\Delta$ are $< 1$, and
+$a(F, W,\Delta) > -1$ for every $h$-exceptional $F$."
+
+A log resolution is projective, and hence proper; this is an assumption because the discrepancies
+are formed for proper morphisms.  The exceptional prime divisor `F` is given by its generic point
+`y`. -/
+theorem lem_vanishing_discrepancies_one_log_resolution (hW : IsExcellentScheme W)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (hw : Δ.IsWeilDivisor) (h0 : 0 ≤ Δ)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) {h : Y ⟶ W} [IsProper h]
+    (hh : IsLogResolution h Δ) :
+    IsKltPair Δ ↔ (∀ x, Δ x < 1) ∧
+      ∀ y, h.IsExceptionalPoint y → -1 < discrepancy h hh.isBirational hω s hΔ y := by
   sorry
 
 /-- **Lemma 9.13 (5)** (`lem:vanishing-discrepancies-local`): discrepancies are unchanged by
@@ -4763,6 +5707,399 @@ theorem lem_vanishing_discrepancies_local (h : Y ⟶ W) [IsProper h] (hh : IsBir
   sorry
 
 end Discrepancies
+
+/-! ### Section 9: normalization in a finite algebra over the function field -/
+
+section Normalization
+
+open Stacks.Duality AlgebraicGeometry.Scheme
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+section
+
+variable {W : Scheme.{u}} [AlgebraicGeometry.IsNoetherian W] [AlgebraicGeometry.IsIntegral W]
+  {L : CommRingCat.{u}} (φ : W.functionField ⟶ L)
+
+omit [AlgebraicGeometry.IsNoetherian W] in
+/-- **Lemma 9.16 (1)** (`lem:vanishing-hurwitz-finite`), the morphism `g` is finite and surjective.
+
+Source statement: "Let $W$ be a normal integral excellent Noetherian scheme over $\mathbb{Q}$ with
+function field $K$.  [...]  Fix a finite product $L$ of finite field extensions
+$L_1, \ldots, L_e$ of $K$.  Denote by $g\colon V \to W$ the normalization of $W$ in $L$ [...].  The
+morphism $g$ is finite and surjective."
+
+In all the claims of Lemma 9.16 (1) the ring `L` is reduced and finite over the function field,
+which is the same as a finite product of finite field extensions; here it is not zero, since
+$e \geq 1$.  Normality of `W` and characteristic zero are not needed. -/
+theorem lem_vanishing_hurwitz_finite [_root_.IsReduced L] (hφ : φ.hom.Finite) [Nontrivial L]
+    (hW : IsQuasiExcellentScheme W) :
+    IsFinite (fromNormalizationIn φ) ∧ Surjective (fromNormalizationIn φ) := by
+  sorry
+
+/-- **Lemma 9.16 (1)** (`lem:vanishing-hurwitz-finite`), the source of `g`.
+
+Source statement: "Its source $V$ is normal, excellent, and Noetherian." -/
+theorem lem_vanishing_hurwitz_finite_source [_root_.IsReduced L] (hφ : φ.hom.Finite)
+    (hW : IsExcellentScheme W) :
+    IsNormal (normalizationIn φ) ∧ IsExcellentScheme (normalizationIn φ) ∧
+      AlgebraicGeometry.IsNoetherian (normalizationIn φ) := by
+  sorry
+
+/-- **Lemma 9.16 (1)** (`lem:vanishing-hurwitz-finite`), the dualizing complex.
+
+Source statement: "Moreover, $g^!\omega^\bullet_W$ is a dualizing complex on $V$." -/
+theorem lem_vanishing_hurwitz_finite_dualizing_complex [_root_.IsReduced L] (hφ : φ.hom.Finite)
+    (hW : IsQuasiExcellentScheme W) :
+    ∃ _ : AlgebraicGeometry.IsNoetherian (normalizationIn φ),
+      ∀ ω : quasiCoherentDerivedCategory W, IsDualizingComplex ω.obj →
+        IsDualizingComplex ((properShriek (fromNormalizationIn φ)).obj ω).obj := by
+  sorry
+
+/-- **Lemma 9.16 (1)** (`lem:vanishing-hurwitz-finite`), the components of `V`: there is exactly one
+connected component `U` for each point `p` of $\operatorname{Spec}(L)$; it is an integral open
+subscheme, it maps onto `W`, and it is the normalization of `W` in the local ring $L_p$.
+
+Source statement: "The connected components of $V$ are the schemes $V_1, \ldots, V_e$.  For every
+$i$, the scheme $V_i$ is integral with function field $L_i$, and it maps onto $W$."
+
+If `L` is the product of the fields $L_1, \ldots, L_e$, then the local rings $L_p$ are the fields
+$L_i$, and $V_i$ is the normalization of `W` in $L_i$. -/
+theorem lem_vanishing_hurwitz_finite_components [_root_.IsReduced L] (hφ : φ.hom.Finite)
+    (hW : IsQuasiExcellentScheme W) :
+    Function.Bijective (fun p : Spec L ↦ (ConnectedComponents.mk (toNormalizationIn φ p) :
+      _root_.ConnectedComponents (normalizationIn φ))) ∧
+      ∀ p : Spec L, ∃ U : (normalizationIn φ).Opens,
+        (U : Set (normalizationIn φ)) = _root_.connectedComponent (toNormalizationIn φ p) ∧
+          AlgebraicGeometry.IsIntegral U ∧ fromNormalizationIn φ '' U = Set.univ ∧
+            ∃ e : U.toScheme ≅ normalizationIn (φ ≫ StructureSheaf.toStalk L p),
+              e.hom ≫ fromNormalizationIn _ = U.ι ≫ fromNormalizationIn φ := by
+  sorry
+
+omit [AlgebraicGeometry.IsNoetherian W] in
+/-- **Lemma 9.16 (1)** (`lem:vanishing-hurwitz-finite`), the function fields of the components.
+
+Source statement: "For every $i$, the scheme $V_i$ is integral with function field $L_i$ [...]."
+
+The image in `V` of the point `p` of $\operatorname{Spec}(L)$ is the generic point of the component
+which belongs to `p`, and its local ring is $L_p$. -/
+theorem lem_vanishing_hurwitz_finite_function_fields (hφ : φ.hom.Finite) (p : Spec L) :
+    IsIso ((toNormalizationIn φ).stalkMap p) := by
+  sorry
+
+/-- **Lemma 9.16 (1)** (`lem:vanishing-hurwitz-finite`), finite covers.
+
+Source statement: "Moreover, every finite surjective morphism from a normal integral scheme to $W$
+is the normalization of $W$ in the function field of its source."
+
+A surjective morphism is dominant. -/
+theorem lem_vanishing_hurwitz_finite_covers {V : Scheme.{u}} [AlgebraicGeometry.IsIntegral V]
+    [IsNormal V] (g : V ⟶ W) [IsFinite g] [IsDominant g] :
+    ∃ e : V ≅ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap g)),
+      e.hom ≫ fromNormalizationIn _ = g := by
+  sorry
+
+end
+
+section
+
+variable {W V : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W] [IsNormal V]
+  [IsLocallyNoetherian V] (g : V ⟶ W) (hg : IsMaximallyDominating g)
+
+include hg in
+/-- **Lemma 9.16 (2)** (`lem:vanishing-hurwitz-divisors`), images of prime divisors.
+
+Source statement: "The image of every prime divisor $P^\prime$ of $V$ is a prime divisor
+$g(P^\prime)$ of $W$."
+
+In the claims of Lemma 9.16 (2) the morphism `g` is any finite morphism of normal schemes which maps
+generic points to generic points, as the normalization of the print does.  A finite morphism is
+closed, so the image is the closure of `g x`, for the generic point `x` of $P^\prime$. -/
+theorem lem_vanishing_hurwitz_divisors [IsFinite g] (x : V) : coheight (g x) = coheight x := by
+  sorry
+
+include hg in
+/-- **Lemma 9.16 (2)** (`lem:vanishing-hurwitz-divisors`), prime divisors over a prime divisor.
+
+Source statement: "For every prime divisor $P$ of $W$, the set of prime divisors $P^\prime$ of $V$
+with $g(P^\prime) = P$ is finite, and it contains a prime divisor of every $V_i$."
+
+Here `w` is the generic point of `P` and `η` that of $V_i$.  If `W` is integral, as in the print,
+then `g` maps `η` to the generic point of `W`, which specializes to `w`. -/
+theorem lem_vanishing_hurwitz_divisors_over [IsFinite g] {w : W} (hw : coheight w = 1) :
+    {x : V | coheight x = 1 ∧ g x = w}.Finite ∧
+      ∀ η ∈ genericPoints V, g η ⤳ w → ∃ x, coheight x = 1 ∧ η ⤳ x ∧ g x = w := by
+  sorry
+
+include hg in
+/-- **Lemma 9.16 (2)** (`lem:vanishing-hurwitz-divisors`), ramification indices are positive.
+
+Source statement: "The ramification index of $g$ at $P^\prime$ is
+$r_{P^\prime} := \operatorname{ord}_{P^\prime}(g^\ast\pi)$.  Then $r_{P^\prime} \geq 1$ [...]." -/
+theorem lem_vanishing_hurwitz_divisors_positive {x : V} (hx : coheight x = 1)
+    (hgx : coheight (g x) = 1) : 1 ≤ g.ramificationIndex x := by
+  sorry
+
+/-- **Lemma 9.16 (2)** (`lem:vanishing-hurwitz-divisors`), orders of rational functions.
+
+Source statement: "Given a prime divisor $P^\prime$ of $V$, let $\pi$ be a uniformizer of the local
+ring of $W$ at the generic point of $g(P^\prime)$.  The ramification index of $g$ at $P^\prime$ is
+$r_{P^\prime} := \operatorname{ord}_{P^\prime}(g^\ast\pi)$.  Then [...]
+$\operatorname{ord}_{P^\prime}(g^\ast f) = r_{P^\prime}\operatorname{ord}_{g(P^\prime)}(f)$ for
+every nonzero rational function $f$ on $W$."
+
+The ramification index is that of the extension of local rings; the definition of the print is the
+case $f = \pi$. -/
+theorem lem_vanishing_hurwitz_divisors_orders {x : V} (hx : coheight x = 1)
+    (hgx : coheight (g x) = 1) (f : W.GenericFunctions) :
+    V.orderAt (g.genericPullback hg f) x = g.ramificationIndex x * W.orderAt f (g x) := by
+  sorry
+
+omit [IsNormal W] [IsLocallyNoetherian W] [IsNormal V] [IsLocallyNoetherian V] in
+/-- **Lemma 9.16 (2)** (`lem:vanishing-hurwitz-divisors`), the coefficients of the pullback of a
+`ℚ`-divisor.
+
+Source statement: "For a $\mathbb{Q}$-divisor $D$ on $W$, define $g^\ast D$ to be the
+$\mathbb{Q}$-divisor on $V$ with coefficient $r_{P^\prime}\operatorname{coeff}_{g(P^\prime)}(D)$ at
+$P^\prime$." -/
+theorem lem_vanishing_hurwitz_divisors_coefficients [IsFinite g] (D : AlgebraicCycle W ℚ) (x : V) :
+    finitePullback g D x = g.ramificationIndex x * D (g x) := by
+  sorry
+
+/-- **Lemma 9.16 (2)** (`lem:vanishing-hurwitz-divisors`), the pullback of a `ℚ`-Cartier divisor.
+
+Source statement: "If $D$ is $\mathbb{Q}$-Cartier, then $g^\ast D$ is the pullback of
+Definition 9.2 (2), and it is $\mathbb{Q}$-Cartier." -/
+theorem lem_vanishing_hurwitz_divisors_pullback [IsFinite g] {D : AlgebraicCycle W ℚ}
+    (hD : IsRatCartier D) :
+    ratCartierPullback g hg hD = finitePullback g D ∧ IsRatCartier (finitePullback g D) := by
+  sorry
+
+end
+
+section
+
+variable {W Y : Scheme.{u}}
+
+/-- **Lemma 9.17** (`lem:vanishing-finite-models`), the scheme `Y`.
+
+Source statement: "In Setup 9.15, let $h\colon Y \to W$ be a proper birational morphism with $Y$
+normal.  Then $Y$ is integral and excellent, and $h$ identifies its function field with $K$." -/
+theorem lem_vanishing_finite_models [AlgebraicGeometry.IsIntegral W] (hW : IsExcellentScheme W)
+    [IsNormal Y] (h : Y ⟶ W) [LocallyOfFiniteType h] (hh : IsBirational h) :
+    ∃ (_ : AlgebraicGeometry.IsIntegral Y) (_ : IsDominant h),
+      Function.Bijective (dominantFunctionFieldMap h) ∧ IsExcellentScheme Y := by
+  sorry
+
+/-- **Lemma 9.17** (`lem:vanishing-finite-models`), the dualizing complex.
+
+Source statement: "Moreover, $h^!\omega^\bullet_W$ is a dualizing complex on $Y$."
+
+This holds for every proper morphism `h`; the scheme `Y` is then Noetherian. -/
+theorem lem_vanishing_finite_models_dualizing_complex [AlgebraicGeometry.IsNoetherian W] (h : Y ⟶ W)
+    [IsProper h] :
+    ∃ _ : AlgebraicGeometry.IsNoetherian Y, ∀ ω : quasiCoherentDerivedCategory W,
+      IsDualizingComplex ω.obj → IsDualizingComplex ((properShriek h).obj ω).obj := by
+  sorry
+
+variable [AlgebraicGeometry.IsIntegral W] [AlgebraicGeometry.IsIntegral Y] {L : CommRingCat.{u}}
+
+/-- **Lemma 9.17** (`lem:vanishing-finite-models`), the morphism $h_L$.
+
+Source statement: "For the normalization $g_Y\colon Y_L \to Y$ of $Y$ in $L$, there exists a unique
+morphism $h_L\colon Y_L \to V$ with $g \circ h_L = h \circ g_Y$ which induces the identity of $L$ at
+the generic points."
+
+The algebra `L` over the function field of `Y` is one over that of `W` through `h`.  The morphism
+`h` need only be dominant. -/
+theorem lem_vanishing_finite_models_morphism (h : Y ⟶ W) [IsDominant h]
+    (ψ : Y.functionField ⟶ L) :
+    ∃! hL : normalizationIn ψ ⟶
+        normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ),
+      hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h ∧
+        toNormalizationIn ψ ≫ hL = toNormalizationIn _ := by
+  sorry
+
+/-- **Lemma 9.17** (`lem:vanishing-finite-models`), the properties of $h_L$.
+
+Source statement: "The morphism $h_L$ is proper and birational, and it is an isomorphism over
+$|g|^{-1}(U_h)$."
+
+The last claim says that the inverse image of $U_h$ is contained in the largest open subset over
+which $h_L$ is an isomorphism.  By `lem_vanishing_finite_models`, a proper birational morphism `h`
+with `Y` normal is dominant. -/
+theorem lem_vanishing_finite_models_morphism_properties [AlgebraicGeometry.IsNoetherian W]
+    [IsNormal W] (hW : IsQuasiExcellentScheme W) (h : Y ⟶ W) [IsProper h] [IsDominant h]
+    (hh : IsBirational h) [_root_.IsReduced L] (ψ : Y.functionField ⟶ L) (hψ : ψ.hom.Finite)
+    {hL : normalizationIn ψ ⟶ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ)}
+    (h₁ : hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h)
+    (h₂ : toNormalizationIn ψ ≫ hL = toNormalizationIn _) :
+    IsProper hL ∧ IsBirational hL ∧ fromNormalizationIn _ ⁻¹ᵁ h.isoOpen ≤ hL.isoOpen := by
+  sorry
+
+end
+
+end Normalization
+
+/-! ### Section 9: finite covers -/
+
+section FiniteCovers
+
+open Stacks.Duality AlgebraicGeometry.Scheme Stacks.ModuleSkyscraper
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+variable {W V : Scheme.{u}} [IsIntegral W] [IsNormal W] [IsNoetherian W] [IsNoetherian V]
+  [IsNormal V] {ω : quasiCoherentDerivedCategory W} (hW : IsExcellentOverRat W) (g : V ⟶ W)
+  [IsFinite g] (hg : IsMaximallyDominating g) (hω : IsDualizingComplex ω.obj)
+  (s : RationalSection ω.obj)
+
+/-- The generic point of `W`, among the generic points. -/
+local notation "η₀" =>
+  (Subtype.mk (genericPoint W) (genericPoint_mem_genericPoints W) : genericPoints W)
+
+include hW hω in
+/-- **Lemma 9.16 (3)** (`lem:vanishing-hurwitz-formula`), the generic stalks: they are the space of
+`K`-linear maps from `L` to the generic stalk of $\omega_W$.
+
+Source statement: "Moreover, the product of its stalks at the generic points of $V$ is
+$\operatorname{Hom}_K(L,K) \otimes_K (\omega_W)_\eta$."
+
+In the statements on Lemma 9.16 (3) and Proposition 9.18, `g` is a finite morphism of normal
+Noetherian schemes which maps generic points to generic points, `K` is the function field of `W`
+and `L` is the ring of rational functions on `V`; the normalization of `W` in a finite product of
+finite extensions of `K` is such a morphism, by Lemma 9.16 (1).
+
+Since $(\omega_W)_\eta$ has dimension one over `K`, the tensor product is
+$\operatorname{Hom}_K(L, (\omega_W)_\eta)$.  A family `t` of elements of the stalks of
+$H^m(g^!\omega)$ corresponds to the linear map `φ` with $\varphi(l) = \operatorname{Tr}_g(lt)$,
+for the trace $\mathbf{R}g_*g^!\omega \to \omega$ of duality: this is
+`AlgebraicGeometry.IsTraceFamily`.  The correspondence is bijective in every degree `m`. -/
+theorem lem_vanishing_hurwitz_formula_generic_stalks (m : ℤ) :
+    (∀ t, ∃! φ, IsTraceFamily (ω := ω) g hg m t φ) ∧
+      ∀ φ, ∃! t, IsTraceFamily (ω := ω) g hg m t φ := by
+  sorry
+
+include hW hω in
+/-- **Lemma 9.16 (3)** (`lem:vanishing-hurwitz-formula`), the generator of the generic stalks.
+
+Source statement: "This is a free $L$-module of rank one with generator
+$\operatorname{Tr}_{L/K} \otimes s$."
+
+The family $t_0$ is $\operatorname{Tr}_{L/K} \otimes s$: it corresponds to the linear map
+$l \mapsto \operatorname{Tr}_{L/K}(l)s$.  Every family is $l t_0$ for exactly one `l` in `L`. -/
+theorem lem_vanishing_hurwitz_formula_generator
+    {t₀ : ∀ ζ : genericPoints V, (modulesStalkFunctor V ζ.1).obj
+      (cohomologySheaf ((properShriek g).obj ω).obj (s.degree η₀))}
+    (h₀ : letI : Algebra W.functionField V.GenericFunctions :=
+        (g.functionFieldPullback hg).hom.toAlgebra
+      IsTraceFamily g hg _ t₀
+        ((Algebra.trace W.functionField V.GenericFunctions).smulRight (s.val η₀)))
+    (t : ∀ ζ : genericPoints V, (modulesStalkFunctor V ζ.1).obj
+      (cohomologySheaf ((properShriek g).obj ω).obj (s.degree η₀))) :
+    ∃! l : V.GenericFunctions, t = l • t₀ := by
+  sorry
+
+include hW hω in
+/-- **Lemma 9.16 (3)** (`lem:vanishing-hurwitz-formula`), the section
+$\operatorname{Tr}_{L/K} \otimes s$: its components are nonzero, so it is a rational section of
+$g^!\omega$, and it is the only one which corresponds to $l \mapsto \operatorname{Tr}_{L/K}(l)s$.
+
+Source statement: "Finally, the canonical divisor $K_V$ associated with $g^!\omega^\bullet_W$ and
+the components of $\operatorname{Tr}_{L/K} \otimes s$ satisfies […]." -/
+theorem lem_vanishing_hurwitz_formula_section :
+    ∃! s' : RationalSection ((properShriek g).obj ω).obj, IsFieldTraceSection g hg s s' := by
+  sorry
+
+include hW hω hg in
+/-- **Lemma 9.16 (3)** (`lem:vanishing-hurwitz-formula`), the canonical sheaf.
+
+Source statement: "Then the cohomology sheaf $\omega_V := \mathcal{H}^m(g^!\omega^\bullet_W)$ is the
+canonical sheaf of every $V_i$ in the sense of \Cref{def:pairs}\eqref{def:pairs-canonical}."
+
+The integer of Definition 9.9 (1) for a component is the degree of any rational section at its
+generic point; for `W` this is the degree `m` of `s`. -/
+theorem lem_vanishing_hurwitz_formula_canonical_sheaf
+    (s' : RationalSection ((properShriek g).obj ω).obj) (ζ : genericPoints V) :
+    s'.degree ζ = s.degree η₀ := by
+  sorry
+
+/-- **Lemma 9.16 (3)** (`lem:vanishing-hurwitz-formula`), the canonical divisor.
+
+Source statement: "Finally, the canonical divisor $K_V$ associated with $g^!\omega^\bullet_W$ and
+the components of $\operatorname{Tr}_{L/K} \otimes s$ satisfies
+$K_V = g^\ast K_W + \sum_{P^\prime}(r_{P^\prime} - 1)P^\prime$, where the sum runs over all prime
+divisors of $V$."
+
+The section `s'` is $\operatorname{Tr}_{L/K} \otimes s$, and the sum is
+`AlgebraicGeometry.ramificationDivisor`. -/
+theorem lem_vanishing_hurwitz_formula {s' : RationalSection ((properShriek g).obj ω).obj}
+    (hs' : IsFieldTraceSection g hg s s') :
+    (s'.divisor (isDualizingComplex_properShriek g ω hω)).toRat =
+      finitePullback g (s.divisor hω).toRat + (ramificationDivisor hW g hg ⟨ω, hω⟩).toRat := by
+  sorry
+
+include hW hω hg in
+/-- **Lemma 9.16 (3)** (`lem:vanishing-hurwitz-formula`), the ramified prime divisors.
+
+Source statement: "In particular, $r_{P^\prime} = 1$ for all but finitely many $P^\prime$."
+
+The prime divisors are given by their generic points `x`. -/
+theorem lem_vanishing_hurwitz_formula_finitely_many :
+    {x : V | coheight x = 1 ∧ g.ramificationIndex x ≠ 1}.Finite := by
+  sorry
+
+variable {s' : RationalSection ((properShriek g).obj ω).obj}
+  (hs' : IsFieldTraceSection g hg s s') {Δ : AlgebraicCycle W ℚ}
+
+include hs' in
+/-- **Proposition 9.18 (1)** (`prop:vanishing-finite-discrepancy`), the pullback.
+
+Source statement: "The $\mathbb{Q}$-divisor $K_V + \Delta_V$ equals $g^\ast(K_W + \Delta_W)$".
+
+The divisor $\Delta_V = g^*\Delta_W - \sum_{P'}(r_{P'} - 1)P'$ is
+`AlgebraicGeometry.finiteBoundary`.  It is not needed that $K_W + \Delta_W$ is
+`ℚ`-Cartier. -/
+theorem prop_vanishing_finite_discrepancy_pullback :
+    logCanonicalDivisor (isDualizingComplex_properShriek g ω hω) s'
+      (finiteBoundary hW g hg ⟨ω, hω⟩ Δ) = finitePullback g (logCanonicalDivisor hω s Δ) := by
+  sorry
+
+include hs' in
+/-- **Proposition 9.18 (1)** (`prop:vanishing-finite-discrepancy`), the second claim: the
+`ℚ`-divisor $K_V + \Delta_V$ is `ℚ`-Cartier.
+
+Source statement: "The $\mathbb{Q}$-divisor $K_V + \Delta_V$ equals $g^\ast(K_W + \Delta_W)$, and it
+is $\mathbb{Q}$-Cartier." -/
+theorem prop_vanishing_finite_discrepancy_pullback_rat_cartier
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) :
+    IsRatCartier (logCanonicalDivisor (isDualizingComplex_properShriek g ω hω) s'
+      (finiteBoundary hW g hg ⟨ω, hω⟩ Δ)) := by
+  sorry
+
+/-- **Proposition 9.18 (2)** (`prop:vanishing-finite-discrepancy`), the discrepancies of a finite
+cover.
+
+Source statement: "Let $h\colon Y \to W$ be a proper birational morphism with $Y$ normal. Consider
+the morphisms $g_Y\colon Y_L \to Y$ and $h_L\colon Y_L \to V$ of \Cref{lem:vanishing-finite-models}.
+Let $G^\prime$ be a prime divisor of $Y_L$ with image $G := g_Y(G^\prime)$ and ramification index
+$r$ under $g_Y$. Then $a(G^\prime,V,\Delta_V) + 1 = r(a(G,W,\Delta_W) + 1)$."
+
+This is stated for every commutative square $h \circ g_Y = g \circ h_L$ of normal Noetherian
+schemes with `g` and `gY` finite and `h` and `hL` proper and birational; the one of Lemma 9.17 is
+such a square.  The section `s'` is $\operatorname{Tr}_{L/K} \otimes s$, and `y` is the generic
+point of $G'$.  That $K_V + \Delta_V$ is `ℚ`-Cartier is part (1), so `hV` is no condition. -/
+theorem prop_vanishing_finite_discrepancy_formula {Y Z : Scheme.{u}} [IsNoetherian Y] [IsNormal Y]
+    [IsNoetherian Z] [IsNormal Z] {h : Y ⟶ W} [IsProper h] {gY : Z ⟶ Y} [IsFinite gY] {hL : Z ⟶ V}
+    [IsProper hL] (hsq : gY ≫ h = hL ≫ g) (hh : IsBirational h) (hhL : IsBirational hL)
+    (hs' : IsFieldTraceSection g hg s s') (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ))
+    (hV : IsRatCartier (logCanonicalDivisor (isDualizingComplex_properShriek g ω hω) s'
+      (finiteBoundary hW g hg ⟨ω, hω⟩ Δ))) {y : Z} (hy : coheight y = 1) :
+    discrepancy hL hhL (isDualizingComplex_properShriek g ω hω) s' hV y + 1 =
+      gY.ramificationIndex y * (discrepancy h hh hω s hΔ (gY y) + 1) := by
+  sorry
+
+end FiniteCovers
 
 /-! ### Section 9: Kummer covers -/
 
@@ -4905,6 +6242,279 @@ theorem lem_vanishing_kummer_ramification_unramified {x : Spec (.of (KummerAlgeb
   sorry
 
 end KummerCovers
+
+/-! ### Section 9: regular morphisms and divisors -/
+
+section RegularPullback
+
+open Scheme.IdealSheafData (vanishingIdeal)
+
+variable {X Y : Scheme.{u}} {p : X ⟶ Y}
+
+/-- **Reminder 9.26** (`remind:vanishing-regular`), the dimension formula.
+
+Source statement: "Let $p\colon Y^\prime \to Y$ be a regular morphism of Noetherian schemes and
+$y^\prime$ a point of $Y^\prime$.  Set $y := p(y^\prime)$.  [...]  we have
+$\dim\mathcal{O}_{Y^\prime,y^\prime} = \dim\mathcal{O}_{Y,y} +
+\dim(\mathcal{O}_{Y^\prime,y^\prime}/\mathfrak{m}_y\mathcal{O}_{Y^\prime,y^\prime})$."
+
+The scheme $Y'$ of the print is `X`, here and in the statements below.  The formula holds for a flat
+morphism of locally Noetherian schemes; a regular morphism is flat by definition. -/
+theorem remind_vanishing_regular [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [Flat p] (x : X) :
+    ringKrullDim (X.presheaf.stalk x) = ringKrullDim (Y.presheaf.stalk (p x)) +
+      ringKrullDim (X.presheaf.stalk x ⧸
+        (IsLocalRing.maximalIdeal (Y.presheaf.stalk (p x))).map (p.stalkMap x).hom) := by
+  sorry
+
+/-- **Reminder 9.26** (`remind:vanishing-regular`), the local rings of the fibres.
+
+Source statement: "The ring $\mathcal{O}_{Y^\prime,y^\prime}/\mathfrak{m}_y
+\mathcal{O}_{Y^\prime,y^\prime}$ is regular because it is a local ring of the fiber of $p$ over
+$y$." -/
+theorem remind_vanishing_regular_fibres (hp : p.IsRegular) (x : X) :
+    IsRegularLocalRing (X.presheaf.stalk x ⧸
+      (IsLocalRing.maximalIdeal (Y.presheaf.stalk (p x))).map (p.stalkMap x).hom) := by
+  sorry
+
+/-- **Reminder 9.26** (`remind:vanishing-regular`), ascent of regularity.
+
+Source statement: "If $Y$ is regular, then so is $Y^\prime$." -/
+theorem remind_vanishing_regular_ascent [IsLocallyNoetherian X] (hp : p.IsRegular)
+    (hY : AlgebraicGeometry.IsRegular Y) : AlgebraicGeometry.IsRegular X := by
+  sorry
+
+/-- **Reminder 9.26** (`remind:vanishing-regular`), base change.
+
+Source statement: "The base change of $p$ by a morphism locally of finite type is regular."
+
+Only the source of `p` has to be locally Noetherian. -/
+theorem remind_vanishing_regular_base_change {X' Y' : Scheme.{u}} {q : X' ⟶ Y'} {g' : X' ⟶ X}
+    {g : Y' ⟶ Y} [IsLocallyNoetherian X] [LocallyOfFiniteType g] (h : IsPullback g' q p g)
+    (hp : p.IsRegular) : q.IsRegular := by
+  sorry
+
+section NormalCrossings
+
+variable [IsLocallyNoetherian X] [IsLocallyNoetherian Y] {T : Set Y} {Z : Closeds Y}
+
+/-- **Lemma 9.27** (`lem:vanishing-snc-base-change`), the preimages of the components.
+
+Source statement: "Let $p\colon Y^\prime \to Y$ be a regular morphism of Noetherian schemes with $Y$
+regular.  Consider a strict normal crossings divisor $D = \sum_i D_i$ on $Y$ with components $D_i$
+[...].  Then every $D_i \times_Y Y^\prime$ is a disjoint union of prime divisors of $Y^\prime$
+[...]."
+
+The divisor `D` is the reduced subscheme on the closed subset `Z`, and its components are the
+closures of the points `t` of the set `T`.  For `t ∈ T` the subscheme $D_t \times_Y Y^\prime$ is the
+reduced subscheme on the preimage of the closure of `t`, and this preimage is the disjoint union of
+the closures of the points of codimension one over `t`.  The regularity of `Y` at the points of `D`
+is part of the definition of strict normal crossings. -/
+theorem lem_vanishing_snc_base_change (hp : p.IsRegular) (hT : ∀ t ∈ T, coheight t = 1)
+    (hZ : (Z : Set Y) = ⋃ t ∈ T, closure {t}) (h : HasStrictNormalCrossingsSupport Z) {t : Y}
+    (ht : t ∈ T) :
+    (vanishingIdeal ⟨closure {t}, isClosed_closure⟩).comap p =
+        vanishingIdeal ⟨p ⁻¹' closure {t}, isClosed_closure.preimage p.continuous⟩ ∧
+      p ⁻¹' closure {t} = ⋃ t' ∈ {t' : X | coheight t' = 1 ∧ p t' = t}, closure {t'} ∧
+      {t' : X | coheight t' = 1 ∧ p t' = t}.PairwiseDisjoint fun t' ↦ closure {t'} := by
+  sorry
+
+/-- **Lemma 9.27** (`lem:vanishing-snc-base-change`), the indices.
+
+Source statement: "[...] and no prime divisor occurs for two indices." -/
+theorem lem_vanishing_snc_base_change_indices (hp : p.IsRegular) (hT : ∀ t ∈ T, coheight t = 1)
+    (hZ : (Z : Set Y) = ⋃ t ∈ T, closure {t}) (h : HasStrictNormalCrossingsSupport Z) {t₁ t₂ : Y}
+    (h₁ : t₁ ∈ T) (h₂ : t₂ ∈ T) {t' : X} (ht' : coheight t' = 1) (h₁' : p t' ∈ closure {t₁})
+    (h₂' : p t' ∈ closure {t₂}) : t₁ = t₂ := by
+  sorry
+
+/-- **Lemma 9.27** (`lem:vanishing-snc-base-change`), the sum.
+
+Source statement: "The sum $D \times_Y Y^\prime$ of all these prime divisors is a strict normal
+crossings divisor."
+
+The sum is the reduced subscheme on the preimage of the support `Z` of `D`. -/
+theorem lem_vanishing_snc_base_change_sum (hp : p.IsRegular)
+    (h : HasStrictNormalCrossingsSupport Z) :
+    HasStrictNormalCrossingsSupport (Z.preimage p.continuous) := by
+  sorry
+
+end NormalCrossings
+
+section
+
+variable [IsNormal X] [IsNormal Y] [IsLocallyNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
+
+open scoped Classical in
+/-- **Lemma 9.27** (`lem:vanishing-snc-base-change`), the pullback of a divisor.
+
+Source statement: "Consider [...] a $\mathbb{Q}$-divisor $B = \sum_i b_iD_i$.  [...]  Moreover,
+$p^\ast B = \sum_i b_i(D_i \times_Y Y^\prime)$."
+
+The divisors $D_i$ are the closures of the points of the set `T`.  By
+`lem_vanishing_snc_base_change` the prime divisors of $D_i \times_Y Y^\prime$ are given by the
+points of codimension one over the point of `T` which belongs to $D_i$; there the coefficient of the
+pullback is $b_i$, and at all other points it is zero.  That `B` is `ℚ`-Cartier and that `p` maps
+generic points to generic points, which the pullback needs, is part of the statement.  The scheme
+$Y^\prime$ is regular by `remind_vanishing_regular_ascent`, and regular schemes are normal, so that
+normality is no further assumption. -/
+theorem lem_vanishing_snc_base_change_pullback (hp : p.IsRegular)
+    (hY : AlgebraicGeometry.IsRegular Y) {B : AlgebraicCycle Y ℚ} (hB : B.IsWeilDivisor) {T : Set Y}
+    (hBT : B.support ⊆ T) :
+    ∃ (hh : IsMaximallyDominating p) (hC : IsRatCartier B), ∀ x : X,
+      ratCartierPullback p hh hC x = if coheight x = 1 ∧ p x ∈ T then B (p x) else 0 := by
+  sorry
+
+/-- **Lemma 9.27** (`lem:vanishing-snc-base-change`), rounding.
+
+Source statement: "In particular, $\lceil p^\ast B \rceil = p^\ast\lceil B \rceil$."
+
+The conditions under which the two pullbacks are formed are part of the statement, as in
+`lem_vanishing_snc_base_change_pullback`. -/
+theorem lem_vanishing_snc_base_change_rounding (hp : p.IsRegular)
+    (hY : AlgebraicGeometry.IsRegular Y) {B : AlgebraicCycle Y ℚ} (hB : B.IsWeilDivisor) :
+    ∃ (hh : IsMaximallyDominating p) (hC : IsRatCartier B) (hC' : IsRatCartier B.roundUp.toRat),
+      (ratCartierPullback p hh hC).roundUp.toRat = ratCartierPullback p hh hC' := by
+  sorry
+
+end
+
+section TwoCases
+
+variable [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
+
+/-- **Remark 9.29** (`rem:vanishing-regular-pullback`), the two cases.
+
+Source statement: "Let $p\colon W^\prime \to W$ be a regular morphism of normal Noetherian schemes.
+Consider a prime divisor $P^\prime$ of $W^\prime$ with generic point $\xi^\prime$.  Set
+$\xi := p(\xi^\prime)$.  [...]  one of the following two cases
+occurs: The point $\xi$ is the generic point of a prime divisor $P$, and
+$\mathcal{O}_{W^\prime,\xi^\prime}/\mathfrak{m}_\xi\mathcal{O}_{W^\prime,\xi^\prime}$ is a field.
+[...]  The point $\xi$ is a generic point of $W$."
+
+That the quotient is a field is stated as the equality of $\mathfrak{m}_\xi
+\mathcal{O}_{W^\prime,\xi^\prime}$ with the maximal ideal. -/
+theorem rem_vanishing_regular_pullback_cases (hp : p.IsRegular) {x : X} (h : coheight x = 1) :
+    (coheight (p x) = 1 ∧
+      (IsLocalRing.maximalIdeal (Y.presheaf.stalk (p x))).map (p.stalkMap x).hom =
+        IsLocalRing.maximalIdeal (X.presheaf.stalk x)) ∨ coheight (p x) = 0 := by
+  sorry
+
+/-- **Remark 9.29** (`rem:vanishing-regular-pullback`), the first case.
+
+Source statement: "Then a uniformizer of $\mathcal{O}_{W,\xi}$ is a uniformizer of
+$\mathcal{O}_{W^\prime,\xi^\prime}$." -/
+theorem rem_vanishing_regular_pullback_uniformizer [IsNormal X] [IsNormal Y] (hp : p.IsRegular)
+    {x : X} (h : coheight x = 1) (h' : coheight (p x) = 1) {ϖ : Y.presheaf.stalk (p x)}
+    (hϖ : Irreducible ϖ) : Irreducible ((p.stalkMap x).hom ϖ) := by
+  sorry
+
+omit [IsLocallyNoetherian X] [IsLocallyNoetherian Y] in
+/-- **Remark 9.29** (`rem:vanishing-regular-pullback`), the second case.
+
+Source statement: "The point $\xi$ is a generic point of $W$.  Then every nonzero element of the
+field $\mathcal{O}_{W,\xi}$ pulls back to a unit of $\mathcal{O}_{W^\prime,\xi^\prime}$."
+
+It holds for every morphism to a reduced scheme. -/
+theorem rem_vanishing_regular_pullback_units [AlgebraicGeometry.IsReduced Y] (x : X)
+    (h : coheight (p x) = 0) {a : Y.presheaf.stalk (p x)} (ha : a ≠ 0) :
+    IsUnit ((p.stalkMap x).hom a) := by
+  sorry
+
+omit [IsLocallyNoetherian X] [IsLocallyNoetherian Y] in
+/-- **Remark 9.29** (`rem:vanishing-regular-pullback`), generic points.
+
+Source statement: "Since $p$ is flat, it maps generic points of $W^\prime$ to generic points of
+$W$." -/
+theorem rem_vanishing_regular_pullback_generic_points (hp : p.IsRegular) :
+    Set.MapsTo p (genericPoints X) (genericPoints Y) := by
+  sorry
+
+/-- **Remark 9.29** (`rem:vanishing-regular-pullback`), the two pullbacks agree.
+
+Source statement: "Hence, for a $\mathbb{Q}$-Cartier divisor $D$ on $W$, the divisor $p^\ast D$ of
+\Cref{def:vanishing-regular-pullback} is the pullback of
+\Cref{def:vanishing-divisors}\eqref{def:vanishing-divisors-cartier}."
+
+That `p` maps generic points to generic points, which the second pullback needs, is part of the
+statement. -/
+theorem rem_vanishing_regular_pullback [IsNormal X] [IsNormal Y] (hp : p.IsRegular)
+    {D : AlgebraicCycle Y ℚ} (hD : IsRatCartier D) :
+    ∃ hh : IsMaximallyDominating p, ratCartierPullback p hh hD = D.regularPullback hp := by
+  sorry
+
+/-- **Remark 9.29** (`rem:vanishing-regular-pullback`), finiteness.
+
+Source statement: "Next, let $D$ be a $\mathbb{Q}$-divisor on $W$.  [...]  Thus, only finitely many
+coefficients of $p^\ast D$ are nonzero."
+
+The scheme $W^\prime$ is quasi-compact, since it is Noetherian in the print. -/
+theorem rem_vanishing_regular_pullback_finiteness [CompactSpace X] (hp : p.IsRegular)
+    (D : AlgebraicCycle Y ℚ) : (D.regularPullback hp).support.Finite := by
+  sorry
+
+/-- **Remark 9.29** (`rem:vanishing-regular-pullback`), the converse.
+
+Source statement: "Conversely, let $P$ be a prime divisor of $W$ with generic point $\xi$ such that
+the fiber of $p$ over $\xi$ is nonempty.  Pick a generic point $\xi^\prime$ of an irreducible
+component of this fiber.  [...]  Hence, the closure of $\xi^\prime$ is a prime divisor of
+$W^\prime$, and the first case occurs for it."
+
+Flatness is enough. -/
+theorem rem_vanishing_regular_pullback_converse [Flat p] {y : Y} (hy : coheight y = 1)
+    {z : p.fiber y} (hz : z ∈ genericPoints (p.fiber y)) : coheight (p.fiberι y z) = 1 := by
+  sorry
+
+end TwoCases
+
+section DivisorialModules
+
+variable [AlgebraicGeometry.IsIntegral X] [IsNormal X] [IsLocallyNoetherian X] [IsAffine X]
+
+/-- **Lemma 9.30 (1)** (`lem:vanishing-divisorial-base-change-finite`).
+
+Source statement: "Let $S$ be a normal Noetherian domain with fraction field $L$ and $D$ a Weil
+divisor on $\operatorname{Spec}(S)$.  [...]  The $S$-module
+$\Gamma(\operatorname{Spec}(S),\mathcal{O}_{\operatorname{Spec}(S)}(D))$ is nonzero and finite."
+
+Here and in the next two statements an affine scheme `X` stands for $\operatorname{Spec}(S)$.  The
+module of sections is the submodule `divisorFunctions D ⊤` of the function field. -/
+theorem lem_vanishing_divisorial_base_change_finite (D : AlgebraicCycle X ℤ) :
+    divisorFunctions D (⊤ : X.Opens) ≠ ⊥ ∧ (divisorFunctions D (⊤ : X.Opens)).FG := by
+  sorry
+
+/-- **Lemma 9.30 (2)** (`lem:vanishing-divisorial-base-change-stalk`).
+
+Source statement: "Let $P$ be a prime divisor of $\operatorname{Spec}(S)$ with generic point $\xi$.
+Then the $\mathcal{O}_{\operatorname{Spec}(S),\xi}$-submodule of $L$ generated by
+$\Gamma(\operatorname{Spec}(S),\mathcal{O}_{\operatorname{Spec}(S)}(D))$ consists of zero and the
+nonzero $f \in L$ with $\operatorname{ord}_P(f) \geq -\operatorname{coeff}_P(D)$." -/
+theorem lem_vanishing_divisorial_base_change_stalk (D : AlgebraicCycle X ℤ) {x : X}
+    (hx : coheight x = 1) {f : X.functionField} :
+    f ∈ Submodule.span (X.presheaf.stalk x)
+        (divisorFunctions D (⊤ : X.Opens) : Set X.functionField) ↔ f = 0 ∨ -D x ≤ X.ord f x := by
+  sorry
+
+/-- **Lemma 9.30 (3)** (`lem:vanishing-divisorial-base-change-regular`).
+
+Source statement: "Let $S \to S^\prime$ be a regular homomorphism to a normal Noetherian domain with
+fraction field $L^\prime$.  Denote by
+$p\colon \operatorname{Spec}(S^\prime) \to \operatorname{Spec}(S)$ the corresponding morphism.  Then
+the $S^\prime$-submodule of $L^\prime$ generated by
+$\Gamma(\operatorname{Spec}(S),\mathcal{O}_{\operatorname{Spec}(S)}(D))$ is
+$\Gamma(\operatorname{Spec}(S^\prime),\mathcal{O}_{\operatorname{Spec}(S^\prime)}(p^\ast D))$."
+
+The affine scheme $X'$ stands for $\operatorname{Spec}(S^\prime)$.  That `q` maps generic points to
+generic points is no further assumption, by `rem_vanishing_regular_pullback_generic_points`. -/
+theorem lem_vanishing_divisorial_base_change_regular {X' : Scheme.{u}}
+    [AlgebraicGeometry.IsIntegral X'] [IsNormal X'] [IsLocallyNoetherian X'] [IsAffine X']
+    {q : X' ⟶ X} [IsMaximallyDominating q] (hq : q.IsRegular) (D : AlgebraicCycle X ℤ) :
+    Submodule.span Γ(X', ⊤) (functionFieldMap q '' divisorFunctions D (⊤ : X.Opens)) =
+      divisorFunctions (D.regularPullback hq) (⊤ : X'.Opens) := by
+  sorry
+
+end DivisorialModules
+
+end RegularPullback
 
 /-! ### Section 9: regular base change -/
 
@@ -5720,6 +7330,138 @@ theorem rem_klt_models_round_sections {D : AlgebraicCycle W ℤ} (h0 : D ≤ 0)
   sorry
 
 end RoundedIdeal
+
+end
+
+/-! ### Reminder 11.1: algebraic spaces over the rational numbers -/
+
+section
+
+open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing Stacks.Duality
+open FourierMukai.AlgebraicSpace
+
+universe u
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
+
+/-- **Reminder 11.1** (`remind:spaces-local`), spaces over `ℚ`: let `X` be a Noetherian algebraic
+space over `ℚ` and `x` a geometric point of `X`.  The completion of the étale local ring of `X` at
+`x` is an excellent `ℚ`-algebra with a dualizing complex.
+
+Source statement: "If $X$ is over $\mathbb{Q}$, then $\widehat{\mathcal{O}_{X,\overline{x}}}$ is an
+excellent $\mathbb{Q}$-algebra with a dualizing complex [...]. Thus, if
+$\widehat{\mathcal{O}_{X,\overline{x}}}$ is normal, then [Definition 9.9] applies to its spectrum."
+
+The dualizing complex is one on the spectrum of the completion.  That the spectrum is an excellent
+scheme over `ℚ` with a dualizing complex is what Definition 9.9 asks of a normal Noetherian
+scheme. -/
+theorem remind_spaces_local_rational (hX : IsNoetherianSpace X) (hQ : IsOverRat X)
+    (x : GeometricPoint B S hS X.1) :
+    letI A := AdicCompletion (maximalIdeal (Space.etaleLocalRing B S hS X.1 x))
+      (Space.etaleLocalRing B S hS X.1 x)
+    IsExcellent A ∧ Nonempty (ℚ →+* A) ∧ IsExcellentOverRat (Spec (.of A)) ∧
+      ∃ (_ : IsNoetherianRing A) (ω : quasiCoherentDerivedCategory (Spec (.of A))),
+        IsDualizingComplex ω.obj := by
+  sorry
+
+end
+
+/-! ### Toric schemes over an algebraic space -/
+
+section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open FourierMukai.AlgebraicSpace FourierMukai.DirectImageLocalization FourierMukai.Toric
+open scoped TensorProduct
+
+universe u v
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
+
+/-- **Lemma B.7** (`lem:cd2-composition`): let `a : V ⟶ W` and `b : W ⟶ X` be proper morphisms of
+Noetherian algebraic spaces and `T ⊆ |X|` a closed subset.  If `Φ^{|b|⁻¹(T)}_a` is an equivalence,
+then `Φ^T_{b ∘ a}` is an equivalence if and only if `Φ^T_b` is.
+
+Source statement: "Let $a\colon V \to W$ and $b\colon W \to X$ be proper morphisms of Noetherian
+algebraic spaces and $T \subseteq |X|$ be a closed subset. Suppose that $\Phi^{|b|^{-1}(T)}_a$ is an
+equivalence. Then $\Phi^T_{b \circ a}$ is an equivalence if, and only if, $\Phi^T_b$ is an
+equivalence."
+
+That `V` is Noetherian and that `|b|⁻¹(T)` is closed follow from the other hypotheses. -/
+theorem lem_cd2_composition {V W : AlgebraicSpaces B S hS} {a : V ⟶ W} {b : W ⟶ X}
+    (hW : IsNoetherianSpace W) (hX : IsNoetherianSpace X) (ha : IsProperHom a) (hb : IsProperHom b)
+    {T : Set (Pts X)} (hT : IsClosed T) (hbT : IsClosed (ptsMap b ⁻¹' T))
+    (h : (quotientPush a hW ha hbT).IsEquivalence) :
+    (quotientPush (a ≫ b) hX (isProper_comp B S hS V.2 W.2 X.2 _ _ ha hb) hT).IsEquivalence ↔
+      (quotientPush b hX hb hT).IsEquivalence := by
+  sorry
+
+section Toric
+
+variable {K : Type v} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+  {R : Type u} [CommRing R] (b : S ⟶ Spec (.of R))
+  {M : Type u} [AddCommGroup M] [Module.Free ℤ M] [Module.Finite ℤ M]
+  {Δ Δ' : Set (PointedCone K (K ⊗[ℤ] Module.Dual ℤ M))} [IsFan Δ] [IsFan Δ']
+
+/-- **Reminder B.1** (`remind:cd2-toric`), the last sentence: if `X` is a Noetherian algebraic
+space, then so is $X_Δ ×_{\mathrm{Spec}\,R} X$.
+
+Source statement: "Hence, $X_\Delta \times_{\operatorname{Spec}(\mathbb{Z})} B$ is a Noetherian
+algebraic space for every Noetherian algebraic space $B$ [...]."
+
+Here `X` is an algebraic space over a scheme `S` over `Spec R`, and `toricProduct b Δ X` is the
+product over `S` of $X_Δ ×_{\mathrm{Spec}\,R} S$ and `X`.  The source has `R = ℤ`. -/
+theorem remind_cd2_toric_noetherian (hX : IsNoetherianSpace X) :
+    IsNoetherianSpace (toricProduct b Δ X) := by
+  sorry
+
+/-- **Lemma B.6** (`lem:cd2-toric-step`): let `Δ` be a fan, `u` an element of `M`, and `X` a
+Noetherian algebraic space.  For the morphism `g` of toric schemes given by the refinement $Δ_u$ of
+`Δ`, the morphism $g × \mathrm{id}_X$ is a proper morphism of Noetherian algebraic spaces with
+`𝒪 ≅ R(g × id)_*𝒪`, and its fibres have dimension at most one.
+
+Source statement: "Then [$g \times \operatorname{id}_B$] is a proper morphism of Noetherian
+algebraic spaces which satisfies the condition of [Definition 2.7]. Moreover, the fibers of
+$g \times \operatorname{id}_B$ have dimension at most one."
+
+That $Δ_u$ is a fan and a refinement of `Δ` is Lemma B.3.  The morphism `g` is the one of
+Lemma B.5 (1). -/
+theorem lem_cd2_toric_step (u : M) [IsFan (cutFan Δ u)] (h : IsRefinement (cutFan Δ u) Δ)
+    (hX : IsNoetherianSpace X) :
+    IsNoetherianSpace (toricProduct b (cutFan Δ u) X) ∧
+      ∃ hN : IsNoetherianSpace (toricProduct b Δ X),
+        IsProperHom (toricProductMap b h X) ∧ IsStructureUnitIso (toricProductMap b h X) ∧
+          FibreDimensionLE (toricProductMap b h X) hN.2.1 1 := by
+  sorry
+
+/-- **Theorem B.8** (`thm:cd2-toric`): let `X` be a Noetherian algebraic space, `Δ` a fan, and `Δ'`
+a refinement of `Δ` with morphism `f` of toric schemes.  Then $f × \mathrm{id}_X$ is a proper
+morphism of Noetherian algebraic spaces with `𝒪 ≅ R(f × id)_*𝒪`, and `Φ^Z_{f × id}` is an
+equivalence for every closed subset `Z` of $|X_Δ ×_{\mathrm{Spec}\,R} X|$.
+
+Source statement: "Let $B$ be a Noetherian algebraic space, $\Delta$ be a fan, and $\Delta^\prime$
+be a refinement of $\Delta$. [...] Then [$f \times \operatorname{id}_B$] is a proper morphism of
+Noetherian algebraic spaces which satisfies the condition of [Definition 2.7]. Moreover,
+$\Phi^Z_{f \times \operatorname{id}_B}$ is an equivalence for every closed subset
+$Z \subseteq |X_\Delta \times_{\operatorname{Spec}(\mathbb{Z})} B|$."
+
+The morphism `f` is the one of Lemma B.5 (1).  The source has `R = ℤ`. -/
+theorem thm_cd2_toric (h : IsRefinement Δ' Δ) (hX : IsNoetherianSpace X) :
+    IsNoetherianSpace (toricProduct b Δ' X) ∧
+      ∃ (hN : IsNoetherianSpace (toricProduct b Δ X)) (hf : IsProperHom (toricProductMap b h X)),
+        IsStructureUnitIso (toricProductMap b h X) ∧
+          ∀ {Z : Set (Pts (toricProduct b Δ X))} (hZ : IsClosed Z),
+            (quotientPush (toricProductMap b h X) hN hf hZ).IsEquivalence := by
+  sorry
+
+end Toric
 
 end
 

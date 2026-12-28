@@ -7,25 +7,33 @@ module
 
 public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.Defs
 public import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.GenericPoints
+public import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.MaximallyDominating
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.Basic
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.Sections
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.GenericFunctions.Units
 
 /-!
-# The pullback of rational functions: composition and open immersions
+# The pullback of rational functions: composition, open immersions and local rings
 
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Hom.genericPullback_comp`: $(h \circ g)^*f = g^*(h^*f)$.
 * `AlgebraicGeometry.Scheme.Hom.exists_genericPullback_eq`: a rational function on an open subscheme
   is the restriction of a rational function on the scheme.
+* `AlgebraicGeometry.Scheme.Hom.genericPullback_apply_eq_stalkSpecializes`: the pullback of a
+  function which comes from the local ring at $h(y)$.
+* `AlgebraicGeometry.Scheme.one_le_orderAt_genericPullback`: its order at `y` is positive if the
+  function vanishes at $h(y)$.
 
 ## References
 
 * [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Lemma 9.10 (3).
+* [Kol13] J. Kollár, *Singularities of the minimal model program*, 2.10.
 -/
 
 public section
 
-open CategoryTheory
+open CategoryTheory IsLocalRing Order
 
 universe u
 
@@ -74,5 +82,44 @@ theorem Scheme.Hom.exists_genericPullback_eq (j : Y ⟶ W) [IsOpenImmersion j]
       exact ⟨1, one_ne_zero, fun ζ e ↦ (h ⟨ζ, e⟩).elim⟩
   choose g hg hg' using key
   exact ⟨g, hg, funext fun ζ ↦ hg' ⟨_, _⟩ ζ rfl⟩
+
+/-- If a rational function comes from the element `x` of the local ring at $h(y)$, then its pullback
+comes from the image of `x` in the local ring at `y`. -/
+theorem Scheme.Hom.genericPullback_apply_eq_stalkSpecializes (h : Y ⟶ W)
+    (hh : IsMaximallyDominating h) [IsNormal W]
+    [IsLocallyNoetherian W] {y : Y} {ψ : W.GenericFunctions} {x : W.presheaf.stalk (h y)}
+    (hψ : ψ (W.componentGenericPoint (h y)) = W.presheaf.stalkSpecializes
+      (W.componentGenericPoint_specializes (h y)) x) :
+    h.genericPullback hh ψ (Y.componentGenericPoint y) =
+      Y.presheaf.stalkSpecializes (Y.componentGenericPoint_specializes y) (h.stalkMap y x) := by
+  have s := Y.componentGenericPoint_specializes y
+  have key (η : genericPoints W) (hη : (η : W) ⤳ h y) : ψ η = W.presheaf.stalkSpecializes hη x := by
+    obtain rfl := Scheme.eq_componentGenericPoint hη
+    exact hψ
+  refine (h.genericPullback_apply hh ψ _).trans ?_
+  rw [key ⟨_, hh.mapsTo (Y.componentGenericPoint y).2⟩ (s.map h.continuous)]
+  exact h.stalkSpecializes_stalkMap_apply _ y s x
+
+/-- **The order of a function which vanishes at `h y`.**  If a rational function comes from the
+maximal ideal of the local ring at $h(y)$, then its pullback has positive order at a point `y` of
+codimension one. -/
+theorem Scheme.one_le_orderAt_genericPullback [IsNormal W] [IsLocallyNoetherian W] [IsNormal Y]
+    [IsLocallyNoetherian Y] (h : Y ⟶ W)
+    (hh : IsMaximallyDominating h) {y : Y} (hy : coheight y = 1)
+    (ψ : W.GenericFunctionsˣ) {x : W.presheaf.stalk (h y)} (hx : x ∈ maximalIdeal _)
+    (hψ : (ψ : W.GenericFunctions) (W.componentGenericPoint (h y)) =
+      W.presheaf.stalkSpecializes (W.componentGenericPoint_specializes (h y)) x) :
+    1 ≤ Y.orderAt (h.genericPullback hh ψ) y := by
+  have s := Y.componentGenericPoint_specializes y
+  let φ : Y.GenericFunctionsˣ := Units.map (h.genericPullback hh).toMonoidHom ψ
+  have e : (φ : Y.GenericFunctions) (Y.componentGenericPoint y) =
+      Y.presheaf.stalkSpecializes s (h.stalkMap y x) :=
+    h.genericPullback_apply_eq_stalkSpecializes hh hψ
+  have h0 : 0 ≤ Y.orderAt φ y :=
+    (orderAt_nonneg_iff hy s (isUnit_iff_forall_ne_zero.1 φ.isUnit _)).2 ⟨_, e.symm⟩
+  refine h0.lt_of_ne fun h1 ↦ ?_
+  obtain ⟨a, ha, ha'⟩ := exists_isUnit_stalkSpecializes_eq s hy φ h1.symm
+  obtain rfl := injective_stalkSpecializes_of_mem_genericPoints (Subtype.prop _) s (ha'.trans e)
+  exact (mem_maximalIdeal _).1 hx (isUnit_of_map_unit (h.stalkMap y).hom x ha)
 
 end AlgebraicGeometry

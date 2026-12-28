@@ -26,6 +26,8 @@ residue field is finite over `κ`.  The composite `e : Spec κ(z) ⟶ W` is a cl
 
 ## Main results
 
+* `FourierMukai.DirectImageLocalization.singleton_eq_zeroLocusPoints_maximalIdeal`: the closed
+  point of `Spec A` is `V(𝔞)`.
 * `FourierMukai.DirectImageLocalization.exists_isClosedImmersion_isField`: the point.
 * `FourierMukai.DirectImageLocalization.exists_dbCohSupported_push_iso_single`: its direct image.
 
@@ -58,6 +60,16 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W : AlgebraicSpaces B S hS}
   {U : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)]
+
+/-- The closed point `x` of the spectrum of a local ring `(A, 𝔞)` is the closed subset `V(𝔞)`. -/
+theorem singleton_eq_zeroLocusPoints_maximalIdeal [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
+    {x : Pts (Affine.space U)} (hx : IsClosedPt x) :
+    {x} = Affine.zeroLocusPoints U (maximalIdeal Γ((toScheme B S hS).obj U, ⊤)) := by
+  refine (singleton_subset_zeroLocusPoints hx).antisymm fun y hy ↦ ?_
+  have h := (singleton_subset_zeroLocusPoints hx rfl : x ∈ _)
+  rw [Affine.mem_zeroLocusPoints_iff, PrimeSpectrum.zeroLocus_eq_singleton] at hy h
+  exact (schemePointsHomeomorph B S hS U).injective
+    (((toScheme B S hS).obj U).isoSpec.hom.homeomorph.injective (hy.trans h.symm))
 
 /-- A nonempty proper algebraic space over a field has a closed subspace which is the spectrum of a
 field: a closed point `y` with its residue field, by Lemma 3.8 (2)

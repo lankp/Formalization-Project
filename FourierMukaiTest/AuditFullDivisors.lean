@@ -13,7 +13,6 @@ for [Lan26m]: divisors, birational and regular morphisms, ramification, Kummer a
 each must report only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMath
 build.
 -/
-
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/GenericFunctions/`,
 -- `FourierMukai/ForStacks/AlgebraicGeometry/Divisors/WeilDivisor/`,
 -- `FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RatCartier/`)
@@ -83,7 +82,6 @@ build.
 #print axioms AlgebraicGeometry.closedSupport_ratCartierPullback_subset
 #print axioms AlgebraicGeometry.ratCartierPullback_apply_of_isIso_stalkMap
 #print axioms AlgebraicGeometry.ratCartierPullback_strictTransform
-
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Ramification/Defs.lean`):
 #print axioms AlgebraicGeometry.Scheme.Hom.ramificationIndex
 #print axioms AlgebraicGeometry.finitePullback
@@ -176,6 +174,9 @@ build.
 #print axioms AlgebraicGeometry.isPrime_stalk_vanishingIdeal_closure
 #print axioms AlgebraicGeometry.specializes_of_stalk_vanishingIdeal_closure_le
 #print axioms AlgebraicGeometry.stalk_vanishingIdeal_eq_iInf
+#print axioms AlgebraicGeometry.stalk_vanishingIdeal_closure_eq_comap
+#print axioms AlgebraicGeometry.ratCartierPullback_apply_eq_sum
+#print axioms AlgebraicGeometry.exists_ratCartierPullback_apply_eq_sum
 #print axioms AlgebraicGeometry.finite_of_coe_eq_biUnion_closure
 #print axioms AlgebraicGeometry.hasStrictNormalCrossingsSupport_iff
 #print axioms AlgebraicGeometry.HasStrictNormalCrossingsSupport.mono
@@ -251,6 +252,9 @@ build.
 #print axioms AlgebraicGeometry.AlgebraicCycle.finite_support_of_compactSpace
 #print axioms AlgebraicGeometry.AlgebraicCycle.IsWeilDivisor.exists_isLocalEquation_one
 #print axioms AlgebraicGeometry.isRatCartier_of_isRegular
+#print axioms AlgebraicGeometry.Scheme.orderAt_eq_one_and_eq_zero_of_comap_eq_span
+#print axioms AlgebraicGeometry.Scheme.Hom.genericPullback_apply_eq_stalkSpecializes
+#print axioms AlgebraicGeometry.Scheme.one_le_orderAt_genericPullback
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RegularPullback/Basic.lean`):
 #print axioms AlgebraicGeometry.AlgebraicCycle.regularPullback_apply
 #print axioms AlgebraicGeometry.AlgebraicCycle.isWeilDivisor_regularPullback
@@ -278,6 +282,7 @@ build.
 #print axioms AlgebraicGeometry.comap_vanishingIdeal_closure_and_pairwiseDisjoint
 #print axioms AlgebraicGeometry.eq_of_mem_preimage_closure
 #print axioms AlgebraicGeometry.HasStrictNormalCrossingsSupport.preimage
+#print axioms AlgebraicGeometry.HasStrictNormalCrossingsSupport.preimage_of_smooth
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/WeilDivisor/Defs.lean`):
 #print axioms AlgebraicGeometry.AlgebraicCycle.toRat
 #print axioms AlgebraicGeometry.AlgebraicCycle.roundUp
@@ -562,6 +567,15 @@ build.
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyNef/Ample.lean`):
 #print axioms AlgebraicGeometry.IsRelativelyNef.add
 #print axioms AlgebraicGeometry.IsRatAmple.isRelativelyNef
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyBig/Basic.lean`):
+#print axioms AlgebraicGeometry.finrank_globalSections_of_iso_unit
+#print axioms AlgebraicGeometry.isBigOverField_of_isIso
+#print axioms AlgebraicGeometry.IsBigOverField.isFinite_of_finrank_eq_one
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyBig/Birational.lean`):
+#print axioms AlgebraicGeometry.IsBirational.isIso_fiberToSpecResidueField
+#print axioms AlgebraicGeometry.IsBirational.isRelativelyBig
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyBig/Defs.lean`):
+#print axioms AlgebraicGeometry.IsRelativelyBig
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyNef/SupportInFiber.lean`):
 #print axioms AlgebraicGeometry.closedSupport_eq_preimage_of_isRelativelyNef_neg
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RatLinearEquivalence/Basic.lean`):
@@ -774,9 +788,19 @@ build.
 #print axioms AlgebraicGeometry.discrepancy_comp
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CrepantDivisor/Defs.lean`):
 #print axioms AlgebraicGeometry.crepantDivisor
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/Restrict.lean`):
+#print axioms AlgebraicGeometry.IsLogResolution.hasStrictNormalCrossingsSupport_crepantDivisor
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/FlatPreimmersion.lean`):
 #print axioms AlgebraicGeometry.logCanonicalDivisor_pullback
 #print axioms AlgebraicGeometry.isRatCartier_logCanonicalDivisor_pullback
+#print axioms AlgebraicGeometry.AlgebraicCycle.exists_forall_apply_eq
+#print axioms AlgebraicGeometry.discrepancy_of_isPullback
+#print axioms AlgebraicGeometry.discrepancy_eq_sub_ratCartierPullback
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/LocalBase.lean`):
+#print axioms AlgebraicGeometry.instIsNormalSpecStalk
+#print axioms AlgebraicGeometry.exists_discrepancy_fromSpecStalk_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/DualizingComplexLocalRing.lean`):
+#print axioms Stacks.Duality.isDualizingComplex_pullbackQCoh_fromSpecStalk
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/Restrict.lean`):
 #print axioms AlgebraicGeometry.discrepancy_morphismRestrict
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Pairs/Crepant.lean`):
 #print axioms AlgebraicGeometry.isKltPair_of_forall_neg_one_lt_discrepancy
@@ -791,6 +815,7 @@ build.
 #print axioms AlgebraicGeometry.IsCanonicalPair.isPair
 #print axioms AlgebraicGeometry.isPair_iff
 #print axioms AlgebraicGeometry.isKltPair_iff
+#print axioms AlgebraicGeometry.isKltType_iff
 #print axioms AlgebraicGeometry.isCanonicalPair_iff
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Pairs/Defs.lean`):
 #print axioms AlgebraicGeometry.IsPair
@@ -897,6 +922,9 @@ build.
 #print axioms Stacks.Duality.isDualizingComplex_upperShriek_ftsHomToBase
 #print axioms Stacks.Duality.nonempty_upperShriek_iso_pullback_of_etale
 #print axioms Stacks.Duality.nonempty_upperShriek_comp_iso
+#print axioms Stacks.Duality.nonempty_upperShriek_iso_properShriek
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/ProperTrace/Finite.lean`):
+#print axioms Stacks.Duality.exists_iso_derivedHomSheaf_qcqsTrace
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/DualizingComplexUniqueness.lean`):
 #print axioms Stacks.Duality.exists_isInvertibleModule_tensor_iso_of_isDualizingComplex
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/NormalizationIn/Affine.lean`):
@@ -910,3 +938,210 @@ build.
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/NormalModel/Basic.lean`):
 #print axioms AlgebraicGeometry.NormalModel.instIsProperScheme
 #print axioms AlgebraicGeometry.NormalModel.subsingleton_hom
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPushforward/Basic.lean`):
+#print axioms Stacks.Duality.isIso_cohomologyPushforwardMap_app_of_isGE
+#print axioms Stacks.Duality.isIso_cohomologyPushforwardMap_app_of_isAffineHom
+#print axioms Stacks.Duality.pushforwardStalkMap_germ
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPushforward/Defs.lean`):
+#print axioms Stacks.Duality.cohomologyPushforwardMap
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Basic.lean`):
+#print axioms AlgebraicGeometry.toRat_divisor_eq_finitePullback_add
+#print axioms AlgebraicGeometry.logCanonicalDivisor_finiteBoundary
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Defs.lean`):
+#print axioms AlgebraicGeometry.ramificationDivisor
+#print axioms AlgebraicGeometry.finiteBoundary
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Discrepancy.lean`):
+#print axioms AlgebraicGeometry.discrepancy_finiteBoundary_add_one
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Finite.lean`):
+#print axioms AlgebraicGeometry.finite_setOf_ramificationIndex_ne_one
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Square.lean`):
+#print axioms AlgebraicGeometry.ramificationIndex_strictTransform
+#print axioms AlgebraicGeometry.exists_divisor_eq_principalCycle_add
+#print axioms AlgebraicGeometry.ratCartierPullback_apply_of_comp_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Ramification/Different.lean`):
+#print axioms AlgebraicGeometry.exists_forall_trace_preimageGerms_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Ramification/GenericFibre.lean`):
+#print axioms AlgebraicGeometry.preimageGerms
+#print axioms AlgebraicGeometry.isLocalization_preimageGerms
+#print axioms AlgebraicGeometry.finite_functionFieldPullback
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Ramification/GenericStalks.lean`):
+#print axioms AlgebraicGeometry.exists_app_smul_eq_zero
+#print axioms AlgebraicGeometry.exists_app_smul_eq_germ
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RationalSection/Neighbourhood.lean`):
+#print axioms AlgebraicGeometry.RationalSection.exists_isAffineOpen_isGE_bijective_smul
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/CohomologyTrace/Basic.lean`):
+#print axioms Stacks.Duality.bijective_pushforward_map_comp_cohomologyTrace
+#print axioms Stacks.Duality.eq_zero_of_forall_cohomologyTrace_smul_eq_zero
+#print axioms Stacks.Duality.exists_cohomologyTrace_smul_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/CohomologyTrace/Defs.lean`):
+#print axioms Stacks.Duality.cohomologyTrace
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/FieldTrace/Basic.lean`):
+#print axioms AlgebraicGeometry.bijective_isTraceFamily
+#print axioms AlgebraicGeometry.existsUnique_smul_of_isTraceFamily_trace
+#print axioms AlgebraicGeometry.existsUnique_isFieldTraceSection
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/FieldTrace/Defs.lean`):
+#print axioms AlgebraicGeometry.IsFieldTraceSection
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/FieldTrace/Divisor.lean`):
+#print axioms AlgebraicGeometry.divisor_apply_of_isFieldTraceSection
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/GenericTrace/Basic.lean`):
+#print axioms AlgebraicGeometry.genericTrace
+#print axioms AlgebraicGeometry.isTraceFamily_iff
+#print axioms AlgebraicGeometry.eq_zero_of_forall_genericTrace_smul_eq_zero
+#print axioms AlgebraicGeometry.exists_forall_genericTrace_smul_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/GenericTrace/Defs.lean`):
+#print axioms AlgebraicGeometry.IsTraceFamily
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/StalkMaps/GenericPoint.lean`):
+#print axioms AlgebraicGeometry.genericPushforwardStalkMap
+#print axioms AlgebraicGeometry.existsUnique_genericPushforwardStalkMap_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkSpecialization/Neighbourhood.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_opens_subsingleton_stalk
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_isAffineOpen_bijective_smul
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/ExcellentOverRat/CharZero.lean`):
+#print axioms AlgebraicGeometry.IsExcellentOverRat.charZero_stalk
+#print axioms AlgebraicGeometry.IsExcellentOverRat.charZero_residueField
+-- (`FourierMukai/ForStacks/RingTheory/DiscreteValuationRing/Different.lean`):
+#print axioms addVal_add_one_eq_ramificationIdx_of_trace
+-- (`FourierMukai/ForStacks/RingTheory/DiscreteValuationRing/DifferentLocalization.lean`):
+#print axioms exists_forall_trace_eq_and_addVal_add_one_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Basic.lean`):
+#print axioms AlgebraicGeometry.ramificationDivisor_apply
+#print axioms AlgebraicGeometry.isWeilDivisor_ramificationDivisor
+#print axioms AlgebraicGeometry.finiteBoundary_apply
+#print axioms AlgebraicGeometry.isWeilDivisor_finiteBoundary
+#print axioms AlgebraicGeometry.isRatCartier_logCanonicalDivisor_finiteBoundary
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Discrepancy.lean`):
+#print axioms AlgebraicGeometry.canonicalDivisor_apply_of_isFieldTraceSection
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Hurwitz/Square.lean`):
+#print axioms AlgebraicGeometry.isMaximallyDominating_of_comp_eq
+#print axioms AlgebraicGeometry.apply_apply_strictTransform
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Ramification/Different.lean`):
+#print axioms AlgebraicGeometry.orderAt_eq_of_addVal_eq
+#print axioms AlgebraicGeometry.orderAt_add_one_eq_of_addVal_add_one_eq
+#print axioms AlgebraicGeometry.functionFieldPullback_genericFunctionsEquiv
+#print axioms AlgebraicGeometry.isTorsionFree_preimage
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Ramification/GenericFibre.lean`):
+#print axioms AlgebraicGeometry.preimageGerms_apply
+#print axioms AlgebraicGeometry.preimageGerms_app
+#print axioms AlgebraicGeometry.preimageGerms_injective
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Ramification/GenericStalks.lean`):
+#print axioms AlgebraicGeometry.apply_specializes_genericPoint
+#print axioms AlgebraicGeometry.genericPoints_mem_preimage
+#print axioms AlgebraicGeometry.germ_genericPoint_ne_zero
+#print axioms AlgebraicGeometry.functionFieldPullback_germ
+#print axioms AlgebraicGeometry.exists_ne_zero_app_mem
+#print axioms AlgebraicGeometry.exists_germ_ne_zero_and_forall_eq_zero
+#print axioms AlgebraicGeometry.exists_app_mul_eq_germ
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RationalSection/Neighbourhood.lean`):
+#print axioms AlgebraicGeometry.exists_opens_forall_isGE
+#print axioms AlgebraicGeometry.RationalSection.subsingleton_stalk_of_ne_degree
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyBig/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.isGenericallyFinite_of_isIso
+#print axioms AlgebraicGeometry.isIso_projectiveSpaceOfModuleToSpec
+#print axioms AlgebraicGeometry.Scheme.Hom.IsGenericallyFinite.isFinite
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyBig/Birational.lean`):
+#print axioms AlgebraicGeometry.IsBirational.isRelativelyBigModule
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RelativelyBig/Defs.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.IsGenericallyFinite
+#print axioms AlgebraicGeometry.IsBigOverField
+#print axioms AlgebraicGeometry.IsRelativelyBigModule
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/WeilDivisor/Basic.lean`):
+#print axioms AlgebraicGeometry.AlgebraicCycle.finite_support
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/CohomologyTrace/Basic.lean`):
+#print axioms Stacks.Duality.cohomologyTrace_naturality
+#print axioms Stacks.Duality.isLE_derivedPushforward_of_isAffineHom
+#print axioms Stacks.Duality.isGE_properShriek_of_isAffineHom
+#print axioms Stacks.Duality.restrictUnit
+#print axioms Stacks.Duality.isIso_restrictV_map_properShriek_map_restrictUnit
+#print axioms Stacks.Duality.isIso_restrictFunctor_map_homologyFunctor_map
+#print axioms Stacks.Duality.bijective_app_homologyFunctor_map_properShriek_map_restrictUnit
+#print axioms Stacks.Duality.bijective_app_homologyFunctor_map_restrictUnit
+#print axioms Stacks.Duality.isIso_unit_cohomologySheaf_pushforward
+#print axioms Stacks.Duality.isIso_unit_cohomologySheaf_properShriek
+#print axioms Stacks.Duality.trace_app_restrictUnit
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/FieldTrace/Basic.lean`):
+#print axioms AlgebraicGeometry.eq_zero_of_forall_genericTrace_smul_eq_zero_of_isDualizingComplex
+#print axioms AlgebraicGeometry.existsUnique_isTraceFamily
+#print axioms AlgebraicGeometry.existsUnique_linearMap_isTraceFamily
+#print axioms AlgebraicGeometry.degree_properShriek_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/FieldTrace/Divisor.lean`):
+#print axioms AlgebraicGeometry.exists_linearMap_app_smul_eq
+#print axioms AlgebraicGeometry.exists_forall_eq_mul_of_span_germ_eq_top
+#print axioms AlgebraicGeometry.eq_of_forall_genericTrace_preimageGerms_smul_eq
+#print axioms AlgebraicGeometry.preimageGerms_smul_eq_of_trace
+#print axioms AlgebraicGeometry.exists_smul_germ_eq_val
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/GenericTrace/Basic.lean`):
+#print axioms AlgebraicGeometry.genericCohomologyPushforwardStalkEquiv
+#print axioms AlgebraicGeometry.genericTrace_eq
+#print axioms AlgebraicGeometry.genericTrace_smul
+#print axioms AlgebraicGeometry.genericTrace_germ
+#print axioms AlgebraicGeometry.exists_forall_smul_eq_germ
+#print axioms AlgebraicGeometry.exists_linearMap_smul_eq_germ
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/StalkMaps/GenericPoint.lean`):
+#print axioms AlgebraicGeometry.genericPushforwardStalkMap_smul
+#print axioms AlgebraicGeometry.genericPushforwardStalkMap_germ
+-- (`FourierMukai/ForStacks/RingTheory/DiscreteValuationRing/Different.lean`):
+#print axioms exists_forall_eq_mul_of_forall_mem_maximalIdeal
+#print axioms exists_notMem_mul_eq_zero
+
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Blowup/CanonicalDegree.lean`):
+#print axioms Stacks.Blowup.subschemeι_comp_toSpec
+#print axioms Stacks.Blowup.exists_exceptional_iso_projectiveSpace
+#print axioms Stacks.Blowup.isIntegral_subscheme_exceptionalIdealData
+#print axioms Stacks.Blowup.eq_neg_of_properShriek_toSpec_iso
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Blowup/ClosedPoint.lean`):
+#print axioms Stacks.Blowup.isIntegral_blowUpSpec
+#print axioms Stacks.Blowup.isBirational_toSpec
+#print axioms Stacks.Blowup.mem_isoOpen_toSpec
+#print axioms Stacks.Blowup.isRegular_blowUpSpec_maximalIdeal
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Blowup/ClosedPointStalk.lean`):
+#print axioms Stacks.Blowup.exists_isPartOfRegularSystemOfParameters_stalk
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Blowup/ExceptionalAdjunctionDegree.lean`):
+#print axioms Stacks.Blowup.eq_neg_of_normal_tensor_iso
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Blowup/ExceptionalDivisorSheaf.lean`):
+#print axioms Stacks.Blowup.nonempty_divisorSheaf_zsmul_iso
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/Blowup.lean`):
+#print axioms Stacks.Blowup.canonicalDivisor_toSpec_maximalIdeal
+#print axioms Stacks.Blowup.canonicalDivisor_toSpec_maximalIdeal_apply
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/BlowupStep.lean`):
+#print axioms AlgebraicGeometry.exists_canonicalDivisor_eq_add_blowup
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/Localization.lean`):
+#print axioms AlgebraicGeometry.canonicalDivisor_pullback_apply
+#print axioms AlgebraicGeometry.exists_canonicalDivisor_eq_fromSpecStalk
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/PrimeElement.lean`):
+#print axioms AlgebraicGeometry.exists_divisor_eq_zero_and_canonicalDivisor_eq_add
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/RegularParameters.lean`):
+#print axioms AlgebraicGeometry.sum_sub_one_le_canonicalDivisor_of_isRegularLocalRing
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/RegularParameters.lean`):
+#print axioms AlgebraicGeometry.exists_divisor_eq_zero_of_isRegularLocalRing
+#print axioms AlgebraicGeometry.sum_sub_one_le_discrepancy_of_isRegularLocalRing
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/DivisorIdeal/Integral.lean`):
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.mem_ideal_iff_germ_mem_maximalIdeal
+#print axioms AlgebraicGeometry.divisorIdeal_neg_single
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/DivisorSheaf/RationalSection.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_iso_divisorSheaf_of_isOrderAt
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/GenericFunctions/SpecToStalk.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.genericPullback_specToGeneric
+#print axioms AlgebraicGeometry.Scheme.Hom.orderAt_specToGeneric
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/RationalSection/DivisorSheaf.lean`):
+#print axioms AlgebraicGeometry.RationalSection.nonempty_iso_divisorSheaf_divisor
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/ProperTrace/ShiftedModule.lean`):
+#print axioms Stacks.Duality.nonempty_properShriek_obj_iso_of_isIso
+#print axioms Stacks.Duality.nonempty_properShriek_subschemeι_obj_iso
+#print axioms Stacks.Duality.nonempty_properShriek_projToSpecCoeff_obj_iso
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Duality/RegularConnected.lean`):
+#print axioms Stacks.Duality.IsDualizingComplex.exists_isInvertible_iso_shift
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Morphisms/Birational/Denominator.lean`):
+#print axioms AlgebraicGeometry.IsBirational.injective_specToStalk
+#print axioms AlgebraicGeometry.IsBirational.exists_hasDenominator
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Discrepancy/StrictNormalCrossings.lean`):
+#print axioms AlgebraicGeometry.exists_sum_mul_sub_one_le_discrepancy
+#print axioms AlgebraicGeometry.exists_le_discrepancy
+#print axioms AlgebraicGeometry.neg_one_lt_discrepancy_of_isRegular
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/Pairs/LogResolution.lean`):
+#print axioms AlgebraicGeometry.isKltPair_of_isRegular
+#print axioms AlgebraicGeometry.IsLogResolution.isKltPair_iff
+#print axioms AlgebraicGeometry.IsLogResolution.isKltPair_morphismRestrict
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/Excellent.lean`):
+#print axioms AlgebraicGeometry.IsExcellentScheme.isExcellent_stalk
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Divisors/GenericFunctions/SpecToStalk.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.specToGeneric

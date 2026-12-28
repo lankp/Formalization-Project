@@ -138,7 +138,9 @@ Source statement: "For the normalization $g_Y\colon Y_L \to Y$ of $Y$ in $L$, th
 morphism $h_L\colon Y_L \to V$ with $g \circ h_L = h \circ g_Y$ which induces the identity of $L$ at
 the generic points."
 
-The morphism `h` need only be dominant. -/
+The morphism `h` need only be dominant.  If it is birational, then it identifies the function fields
+of `Y` and `W`; hence every finite `K`-algebra arises from a finite algebra `ψ` over the function
+field of `Y`. -/
 @[paper Lan26m "lem:vanishing-finite-models" "(the morphism h_L)"]
 theorem existsUnique_normalizationIn_hom (h : Y ⟶ W) [IsDominant h] (ψ : Y.functionField ⟶ L) :
     ∃! hL : normalizationIn ψ ⟶

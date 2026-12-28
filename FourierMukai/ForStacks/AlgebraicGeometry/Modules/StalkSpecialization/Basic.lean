@@ -96,7 +96,7 @@ variable {U : W.Opens} (hU : IsAffineOpen U)
 include hU
 
 /-- A function on an affine open which is outside the prime ideal of a point is invertible there. -/
-private theorem isUnit_germ {z : W} (hz : z ∈ U) {c : Γ(W, U)}
+theorem isUnit_germ {z : W} (hz : z ∈ U) {c : Γ(W, U)}
     (hc : c ∈ (hU.primeIdealOf ⟨z, hz⟩).asIdeal.primeCompl) :
     IsUnit (W.presheaf.germ U z hz c) := by
   let : Algebra Γ(W, U) (W.presheaf.stalk z) := (W.presheaf.germ U z hz).hom.toAlgebra
@@ -106,10 +106,10 @@ private theorem isUnit_germ {z : W} (hz : z ∈ U) {c : Γ(W, U)}
 
 /-- If the germ of the section `m` generates the stalk at `η`, then every section is a multiple of
 `m` after multiplication with one function which is invertible at `η`. -/
-private theorem exists_forall_smul_eq_smul [IsLocallyNoetherian W] [F.IsCoherent] {η : W}
+theorem exists_forall_smul_eq_smul [IsLocallyNoetherian W] [F.IsCoherent] {η : W}
     (hη : η ∈ U) (m : Γ(F, U))
-    (hm : Submodule.span (W.presheaf.stalk η)
-      {(F.presheaf.germ U η hη m : (modulesStalkFunctor W η).obj F)} = ⊤) :
+    (hm : Submodule.span (M := (modulesStalkFunctor W η).obj F) (W.presheaf.stalk η)
+      {F.presheaf.germ U η hη m} = ⊤) :
     ∃ t ∉ (hU.primeIdealOf ⟨η, hη⟩).asIdeal, ∀ n : Γ(F, U), ∃ b : Γ(W, U), t • n = b • m := by
   have := (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F).1
   have : Module.Finite Γ(W, U) Γ(F, U) := moduleFinite_sections F ⟨U, hU⟩

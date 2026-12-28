@@ -14,8 +14,8 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Discrepancy.Basic
 ## Main results
 
 * `AlgebraicGeometry.isPair_iff`, `AlgebraicGeometry.isKltPair_iff`,
-  `AlgebraicGeometry.isCanonicalPair_iff`: the notions with any dualizing complex $\omega$ and any
-  rational section `s`.
+  `AlgebraicGeometry.isKltType_iff`, `AlgebraicGeometry.isCanonicalPair_iff`: the notions with any
+  dualizing complex $\omega$ and any rational section `s`.
 
 ## References
 
@@ -59,8 +59,7 @@ theorem isPair_iff (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj
     ⟨h₁, h₂, isRatCartier_logCanonicalDivisor hω' hω s' s h₃⟩, fun ⟨h₁, h₂, h₃⟩ ↦
     ⟨h₁, h₂, ω, hω, s, h₃⟩⟩
 
-/-- **Remark 9.11** (`rem:vanishing-pairs-choices`), for klt pairs.  Hence, the notion of klt type
-does not depend on the choice either.
+/-- **Remark 9.11** (`rem:vanishing-pairs-choices`), for klt pairs.
 
 Source statement: "By [Lemma 9.10 (3)], [Definition 9.9 (2) and (4)–(6)] do not depend on the
 choice of $\omega^\bullet_W$ and $s$." -/
@@ -73,6 +72,21 @@ theorem isKltPair_iff (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.
     ⟨h₁, h₂, isRatCartier_logCanonicalDivisor hω' hω s' s h₃, fun Y _ _ h _ hh y hy ↦ ?_⟩,
     fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, ω, hω, s, h₃, h₄⟩⟩
   exact discrepancy_eq h hh hω' hω s' s h₃ _ y ▸ h₄ Y h hh y hy
+
+/-- **Remark 9.11** (`rem:vanishing-pairs-choices`), for schemes of klt type.
+
+Source statement: "By [Lemma 9.10 (3)], [Definition 9.9 (2) and (4)–(6)] do not depend on the
+choice of $\omega^\bullet_W$ and $s$."
+
+To be excellent and over `ℚ` is part of the notion of klt type. -/
+@[paper Lan26m "rem:vanishing-pairs-choices" "(klt type)"]
+theorem isKltType_iff (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) :
+    IsKltType W ↔ IsExcellentOverRat W ∧ ∃ Δ : AlgebraicCycle W ℚ, Δ.IsWeilDivisor ∧ 0 ≤ Δ ∧
+      ∃ hΔ : IsRatCartier (logCanonicalDivisor hω s Δ),
+        ∀ (Y : Scheme.{u}) [IsNoetherian Y] [IsNormal Y] (h : Y ⟶ W) [IsProper h]
+          (hh : IsBirational h) (y : Y), coheight y = 1 → -1 < discrepancy h hh hω s hΔ y :=
+  ⟨fun h ↦ ⟨h.toIsExcellentOverRat, h.exists_isKltPair.imp fun _ ↦ (isKltPair_iff hω s).1⟩,
+    fun h ↦ ⟨h.1, h.2.imp fun _ ↦ (isKltPair_iff hω s).2⟩⟩
 
 /-- **Remark 9.11** (`rem:vanishing-pairs-choices`), for canonical pairs.
 

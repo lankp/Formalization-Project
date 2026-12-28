@@ -11,21 +11,7 @@ conj:intro-bondal-orlov	nothing to state	Conjecture 1.1: a conjecture, not a res
 thm:intro-spaces	open	Theorem 1.2
 cor:intro-varieties	open	Corollary 1.3
 ex:intro-klt-type	open	Example 1.5
-lem:ascent-global	ready	Lemma 6.3
-lem:ascent-factor-exists	ready	Lemma 6.4 (1)
-lem:ascent-factor-fibre	ready	Lemma 6.4 (2)
-lem:ascent-criterion-factor	ready	Lemma 6.5 (1)
-lem:ascent-criterion-iso	ready	Lemma 6.5 (2)
-lem:ascent-criterion-zero	ready	Lemma 6.5 (3)
-thm:ascent	ready	Theorem 6.6
-rem:ascent-strategy	open	Remark 6.7
-lem:unit-forced	ready	Lemma 6.8
-lem:towers-representatives-equivalence	ready	Lemma 7.1 (1)
-lem:towers-representatives-morphisms	ready	Lemma 7.1 (2)
-lem:towers-representatives-zero	ready	Lemma 7.1 (3)
-prop:cofinal-i	ready	Proposition 7.2, assumption (i)
-prop:cofinal-ii	ready	Proposition 7.2, assumption (ii)
-thm:tower	ready	Theorem 7.4
+rem:ascent-strategy	nothing to state	Remark 6.7: names the source of the strategy of the proof of Theorem 6.6
 thm:resolution-resolve	open	Theorem 8.7 (1)
 thm:resolution-principal	open	Theorem 8.7 (2)
 thm:resolution-log	open	Theorem 8.7 (3)
@@ -47,43 +33,15 @@ rem:birational-definitions	open	Remark 8.19
 cor:rational-forced-property	open	Corollary 8.20 (1)
 cor:rational-forced-one	open	Corollary 8.20 (2)
 cor:rational-forced-all	open	Corollary 8.20 (3)
-rem:vanishing-divisors-regular	ready	Remark 9.5 (1)
-rem:vanishing-divisors-snc	ready	Remark 9.5 (2)
-rem:vanishing-divisors-nef	open	Remark 9.5 (3)
-lem:vanishing-strict	ready	Lemma 9.6
-remind:vanishing-dualizing-trace	ready	Reminder 9.7 (2)
-lem:vanishing-trace-composition	ready	Lemma 9.8 (1)
-lem:vanishing-trace-flat	ready	Lemma 9.8 (2)
-lem:vanishing-trace-iso	ready	Lemma 9.8 (3)
-lem:vanishing-same-section-composition	ready	Lemma 9.10 (1)
-lem:vanishing-same-section-open	ready	Lemma 9.10 (2)
-lem:vanishing-same-section-choices	ready	Lemma 9.10 (3)
-rem:vanishing-pairs-choices	ready	Remark 9.11
 rem:vanishing-comparison	open	Remark 9.12
-lem:vanishing-discrepancies-snc	open	Lemma 9.13 (2)
-lem_vanishing_discrepancies_one_normal_crossings	open	Lemma 9.13 (3): the example of the parenthesis, `Y` regular and `B` with strict normal crossings support
-lem_vanishing_discrepancies_one_log_resolution	open	Lemma 9.13 (3): the criterion on one log resolution
 lem_vanishing_discrepancies_one_open	open	Lemma 9.13 (3): the restriction of a klt pair to an open subscheme
 lem:vanishing-discrepancies-model-regular	open	Lemma 9.13 (4)
 lem:vanishing-log-resolution	open	Lemma 9.14
-lem:vanishing-hurwitz-finite	ready	Lemma 9.16 (1)
-lem:vanishing-hurwitz-divisors	ready	Lemma 9.16 (2)
-lem:vanishing-hurwitz-formula	open	Lemma 9.16 (3)
-lem:vanishing-finite-models	ready	Lemma 9.17
-prop:vanishing-finite-discrepancy-pullback	open	Proposition 9.18 (1)
-prop:vanishing-finite-discrepancy-formula	open	Proposition 9.18 (2)
 rem:vanishing-finite-literature	open	Remark 9.19
 thm:murayama-kv	open	Theorem 9.22 (1)
 thm:murayama-rational	open	Theorem 9.22 (2)
 thm:murayama-splinter	open	Theorem 9.22 (3)
-lem:vanishing-round-up	ready	Lemma 9.23
 lem:weil-vanishing	open	Lemma 9.24
-remind:vanishing-regular	ready	Reminder 9.26
-lem:vanishing-snc-base-change	ready	Lemma 9.27
-rem:vanishing-regular-pullback	ready	Remark 9.29
-lem:vanishing-divisorial-base-change-finite	ready	Lemma 9.30 (1)
-lem:vanishing-divisorial-base-change-stalk	ready	Lemma 9.30 (2)
-lem:vanishing-divisorial-base-change-regular	ready	Lemma 9.30 (3)
 lem_vanishing_klt_base_change_klt	open	Lemma 9.32: the pair $(W^\prime, p^\ast\Delta)$ is klt
 lem_regular_klt_pair_klt	open	Lemma 9.33 (2): the pair on $\operatorname{Spec}(S^\prime)$ is klt
 lem:rational-gorenstein	open	Lemma 9.34
@@ -108,8 +66,6 @@ thm:klt-extraction-nef	open	Theorem 10.19 (2)
 thm:klt-extraction-support	open	Theorem 10.19 (3)
 rem:klt-models-xu	open	Remark 10.20
 cor:klt-local	open	Corollary 10.21
-remind_spaces_local_excellent	open	Reminder 11.1, spaces over the rational numbers
-remind_spaces_local_rational	ready	Reminder 11.1, the completed étale local rings over ℚ
 prop:klt-type-local	open	Proposition 11.3
 lem:klt-localize-klt	open	Lemma 11.5 (1)
 lem:klt-localize-pair	open	Lemma 11.5 (2)
@@ -125,12 +81,3 @@ rem:spaces-unit	open	Remark 11.15
 cor:varieties	open	Corollary 11.16
 rem:varieties-gorenstein	open	Remark 11.17
 rem:cd2-shen-sun	open	Remark A.8
-lem:appendix-generation-nilpotent	ready	Lemma A.9
-lem:length	ready	Lemma A.10
-prop:index-tests-closed	ready	Proposition A.11 (1)
-prop:index-tests-dim	ready	Proposition A.11 (2)
-prop:index-tests-regular	ready	Proposition A.11 (3)
-remind_cd2_toric_noetherian	ready	Reminder B.1, the base change to a Noetherian algebraic space
-lem:cd2-toric-step	ready	Lemma B.6
-lem:cd2-composition	ready	Lemma B.7
-thm:cd2-toric	ready	Theorem B.8

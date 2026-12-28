@@ -20,11 +20,13 @@ to [`FourierMukai/`](../FourierMukai/).
 | Gulliksen, *A proof of the existence of minimal `R`-algebra resolutions* | the theorem and its two corollaries | `ForStacks/RingTheory/` |
 | Gulliksen, *A homological characterization of local complete intersections* | the theorem on Betti numbers of the residue field | `ForStacks/RingTheory/` |
 | Gulliksen, *On the deviations of a local ring* | 1.5, Theorem 2.3 | `ForStacks/RingTheory/` |
+| Hartshorne, *Algebraic geometry* | Exercise II.8.5, the canonical divisor, for the closed point of a regular local ring | `ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/Blowup.lean` |
 | Iyengar, Lipman, Neeman, *Relation between two twisted inverse image pseudofunctors in duality theory* | Propositions A.2, A.3 (i), Noetherian rings; the derived Nakayama lemma | `ForStacks/Homology/DerivedCategory/SupportHomVanishing.lean` |
 | Iyengar, Takahashi, *Openness of the regular locus and generators for module categories* | Lemma 2.9 | `Perfectness/RegularLocusRing.lean` |
 | Kelly | doctrinal adjunction, for 2-cells | `BaseChange/Adjoints/MonoidalMate.lean` |
 | Kelly, Street | the double categories of adjunctions | `CategoricalPreliminaries/Mates/` |
 | Kollár, *Simultaneous normalization and algebra husks* | Remark 16, over `𝔽₃(t)` | `ForStacks/AlgebraicGeometry/Curves/InseparablePlaneCubic.lean` |
+| Kollár, *Singularities of the minimal model program* | 2.10, with the tower of blowups of Lemma 2.22; Corollary 2.11, the lower bound; regular excellent schemes | `ForStacks/AlgebraicGeometry/Divisors/Discrepancy/StrictNormalCrossings.lean`, `ForStacks/AlgebraicGeometry/Divisors/Discrepancy/RegularParameters.lean`, `ForStacks/AlgebraicGeometry/Divisors/CanonicalDivisor/` |
 | Lank, *Dualizing complexes and t-structures for algebraic spaces* | Proposition 1.4, Lemmas A.3–A.5 | `Mates/EssentiallyDense.lean`, `AlgebraicSpace/` |
 | Lipman, *Notes on derived functors and Grothendieck duality* | Proposition 3.9.2, morphisms represented by schemes | `WeakApproximability/AlgebraicSpace/RepresentedPushforward.lean` |
 | Neeman, *The chromatic tower for `D(R)`* | Lemma 1.2, Theorem 2.8, Lemmas 2.9–2.14 | `Perfectness/AffineThickSubcategory.lean`, `ForStacks/Homology/DerivedCategory/ResidueFieldLocalizing.lean` |

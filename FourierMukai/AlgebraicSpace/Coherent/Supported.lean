@@ -6,10 +6,10 @@ Authors: Pat Lank
 module
 
 public import FourierMukai.AlgebraicSpace.Coherent.DbCoh
+public import FourierMukai.AlgebraicSpace.Coherent.Supported.Defs
 public import FourierMukai.ForMathlib.Algebra.Homology.SerreClass
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentArtinRees
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentCompletionFunctor
-public import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
 public import StacksFrontier.AlgebraicGeometry.Spaces.FittingGeneratorOpenSubspace
 public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerModuleCoherent
 public import StacksFrontier.AlgebraicGeometry.Spaces.IdealPowerSupport
@@ -18,15 +18,10 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.InfinitesimalN
 /-!
 # Coherent modules supported on a closed subspace
 
-Let `X` be an algebraic space and `T ⊆ |X|`.  The coherent `𝒪_X`-modules supported on `T` are a
-Serre class in `Coh(X)`.  If `X` is Noetherian and `T` is the point set of a closed subspace with
-ideal sheaf `I`, a coherent module is supported on `T` exactly when a power of `I` annihilates it,
-and every coherent module `M` has, for each coherent submodule `K` supported on `T`, a coherent
+Let `X` be a Noetherian algebraic space and `T ⊆ |X|` the point set of a closed subspace with ideal
+sheaf `I`.  A coherent module is supported on `T` exactly when a power of `I` annihilates it, and
+every coherent module `M` has, for each coherent submodule `K` supported on `T`, a coherent
 submodule `Iⁿ M` with `Iⁿ M ∩ K = 0` and `M / Iⁿ M` supported on `T`.
-
-## Main definitions
-
-* `FourierMukai.AlgebraicSpace.cohSupported`: the coherent modules supported on `T`.
 
 ## Main results
 
@@ -55,17 +50,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS}
-
-/-- The coherent `𝒪_X`-modules supported on `T ⊆ |X|`, as a property of the objects of `Coh(X)`. -/
-def cohSupported (X : AlgebraicSpaces B S hS) (T : Set (Pts X)) :
-    ObjectProperty (CoherentModules.{u, u} B S hS X.1 X.2) :=
-  (supportedModules B S hS X T).inverseImage (isCoherent.{u, u} B S hS X.1 X.2).ι
-
-/-- The coherent modules supported on `T` are a Serre class in `Coh(X)`. -/
-instance isSerreClass_cohSupported (T : Set (Pts X)) : (cohSupported X T).IsSerreClass := by
-  have := supportedModules_isSerreClass B S hS X T
-  unfold cohSupported
-  infer_instance
 
 /-- A section lies in the zero submodule exactly when it is zero. -/
 theorem mem_bot_obj_iff {M : Space.Modules.{u, u} B S hS X.1 X.2} {U : (SmallEtale B S hS X.1)ᵒᵖ}

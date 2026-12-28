@@ -89,6 +89,7 @@ import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCopro
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.MapSingle
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.NatCastQuotient
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleUniqueness
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup.Defs
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ModuleCatAlgebra
@@ -241,6 +242,7 @@ import FourierMukai.ForMathlib.Order.PolynomialGrowth
 import FourierMukai.ForMathlib.Order.PolynomialGrowth.Defs
 import FourierMukai.ForMathlib.Order.PolynomialGrowthWeight
 import FourierMukai.ForMathlib.Order.WellFounded.ExistsForall
+import FourierMukai.ForMathlib.RingTheory.DiscreteValuationRing.Dominated
 import FourierMukai.ForMathlib.RingTheory.DiscreteValuationRing.HomQuotientPow
 import FourierMukai.ForMathlib.RingTheory.Annihilator
 import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
@@ -277,6 +279,8 @@ import FourierMukai.ForMathlib.RingTheory.Regular.QuotientSequence
 import FourierMukai.ForMathlib.RingTheory.TensorProduct.DiagonalIdeal
 import FourierMukai.Mates.BetaCube
 import FourierMukai.ForMathlib.RingTheory.TensorProduct.PolynomialQuotient
+import FourierMukai.ForMathlib.RingTheory.Trace.IdempotentLift
+import FourierMukai.ForMathlib.RingTheory.Trace.Pi
 import FourierMukai.Mates.BetaPasting
 import FourierMukai.Mates.ThetaPasting
 import FourierMukai.PreferredEquivalence.PreferredClass
@@ -341,6 +345,7 @@ import FourierMukai.ForMathlib.RingTheory.FiniteType
 import FourierMukai.ForMathlib.RingTheory.Localization.TensorProductAway
 import FourierMukai.ForMathlib.Algebra.MonoidAlgebra.Localization
 import FourierMukai.ForMathlib.AlgebraicGeometry.Morphisms.SeparatedOpenCover
+import FourierMukai.ForMathlib.AlgebraicGeometry.SpecToStalk
 import FourierMukai.ForMathlib.Geometry.Convex.Cone.DoubleDescription
 import FourierMukai.ForMathlib.Geometry.Convex.Cone.ExposedFace
 import FourierMukai.ForMathlib.Geometry.Convex.Cone.FiniteUnion

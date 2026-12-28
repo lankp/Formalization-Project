@@ -24,6 +24,7 @@ import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
 import FourierMukai.ForMathlib.FieldTheory.KummerExtension.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.CrepantDivisor.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Hurwitz.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Pairs.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Ramification.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatAmple.Defs
@@ -32,13 +33,17 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Pullback.Def
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatLinearEquivalence.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RationalSection.Pullback.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RegularPullback.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyBig.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyNef.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.StrictNormalCrossings.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.WeilDivisor.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Duality.FieldTrace.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.KummerCover.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.LogResolution.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.BirationalTransform.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.Discrepancy.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.Properties.ExcellentOverRat.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
 import FourierMukai.ForStacks.RingTheory.KummerAlgebra.Defs
 import FourierMukai.RelativelyPerfect.Defs
@@ -82,7 +87,9 @@ import StacksFrontier.RingTheory.RegularLocalRing.SystemOfParameters
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Discrepancy.Basic
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Discrepancy.LocalRing
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Discrepancy.Restrict
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Discrepancy.StrictNormalCrossings
 import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Pairs.Crepant
+import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Pairs.LogResolution
 import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.LocalRing
 
 /-!
@@ -149,6 +156,15 @@ theorem lem_vanishing_discrepancies_model_separated [W.IsSeparated] (h₁ : Y₁
     h₁ y₁ = h₂ y₂ :=
   apply_eq_of_localRing_eq h₁ h₂ hh₁ hh₂ hη₁ hη₂ (Subring.ext hR)
 
+/-- **Lemma 9.13 (2)**, by `AlgebraicGeometry.neg_one_lt_discrepancy_of_isRegular`. -/
+theorem lem_vanishing_discrepancies_snc (hW : AlgebraicGeometry.IsRegular W)
+    (hW' : IsExcellentScheme W) (hw : Δ.IsWeilDivisor)
+    (hsnc : HasStrictNormalCrossingsSupport Δ.closedSupport) (h1 : ∀ x, Δ x < 1) (h : Y ⟶ W)
+    [IsProper h] (hh : IsBirational h) (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) {y : Y} (hy : coheight y = 1) :
+    -1 < discrepancy h hh hω s hΔ y :=
+  neg_one_lt_discrepancy_of_isRegular hW hW' hw hsnc h1 h hh hω s hΔ hy
+
 /-- **Lemma 9.13 (3)**, by `AlgebraicGeometry.isKltPair_of_forall_neg_one_lt_discrepancy`. -/
 theorem lem_vanishing_discrepancies_one_first_claim (hW : IsExcellentScheme W)
     (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (hw : Δ.IsWeilDivisor) (h0 : 0 ≤ Δ)
@@ -163,6 +179,24 @@ theorem lem_vanishing_discrepancies_one_first_claim (hW : IsExcellentScheme W)
     IsKltPair Δ :=
   isKltPair_of_forall_neg_one_lt_discrepancy hW hω s hw h0 hΔ h hh (hB _)
 
+/-- **Lemma 9.13 (3)**, by `AlgebraicGeometry.isKltPair_of_isRegular`. -/
+theorem lem_vanishing_discrepancies_one_normal_crossings (hW : IsExcellentScheme W)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (hw : Δ.IsWeilDivisor) (h0 : 0 ≤ Δ)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) (h : Y ⟶ W) [IsProper h]
+    (hh : IsBirational h) (hY : AlgebraicGeometry.IsRegular Y)
+    (hsnc : HasStrictNormalCrossingsSupport (crepantDivisor h hh hω s hΔ).closedSupport)
+    (h1 : ∀ y, crepantDivisor h hh hω s hΔ y < 1) : IsKltPair Δ :=
+  isKltPair_of_isRegular hW hω s hw h0 hΔ h hh hY hsnc h1
+
+/-- **Lemma 9.13 (3)**, by `AlgebraicGeometry.IsLogResolution.isKltPair_iff`. -/
+theorem lem_vanishing_discrepancies_one_log_resolution (hW : IsExcellentScheme W)
+    (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (hw : Δ.IsWeilDivisor) (h0 : 0 ≤ Δ)
+    (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) {h : Y ⟶ W} [IsProper h]
+    (hh : IsLogResolution h Δ) :
+    IsKltPair Δ ↔ (∀ x, Δ x < 1) ∧
+      ∀ y, h.IsExceptionalPoint y → -1 < discrepancy h hh.isBirational hω s hΔ y :=
+  hh.isKltPair_iff hW hω s hw h0 hΔ
+
 /-- **Lemma 9.13 (5)**, by `AlgebraicGeometry.discrepancy_morphismRestrict` and
 `AlgebraicGeometry.discrepancy_eq`. -/
 theorem lem_vanishing_discrepancies_local (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
@@ -176,7 +210,8 @@ theorem lem_vanishing_discrepancies_local (h : Y ⟶ W) [IsProper h] (hh : IsBir
       ∀ y : (h ⁻¹ᵁ W₁).toScheme,
         discrepancy (h ∣_ W₁) hh₁ hω₁ s₁ hK y = discrepancy h hh hω s hΔ ((h ⁻¹ᵁ W₁).ι y) :=
   ⟨hh.restrict W₁, isRatCartier_logCanonicalDivisor _ hω₁ _ s₁
-    (isRatCartier_logCanonicalDivisor_pullback W₁.ι hω s hΔ₁ hΔ), fun y ↦
+    (isRatCartier_logCanonicalDivisor_pullback W₁.ι hω
+      (isDualizingComplex_pullbackQCoh_of_isOpenImmersion W₁.ι hω) s hΔ₁ hΔ), fun y ↦
       (discrepancy_eq (h ∣_ W₁) (hh.restrict W₁) hω₁ _ s₁ _ _ _ y).trans
         (discrepancy_morphismRestrict h hh W₁ hω s hΔ₁ hΔ y)⟩
 

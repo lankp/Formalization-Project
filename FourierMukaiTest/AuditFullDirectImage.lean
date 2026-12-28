@@ -204,6 +204,7 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms FourierMukai.DirectImageLocalization.exists_commShift_isTriangulated_pullAffine
 #print axioms FourierMukai.DirectImageLocalization.isEquivalence_quotientPushTop_of_isClosedImmersion
 -- (`FourierMukai/DirectImageLocalization/ClosedFibrePoint.lean`):
+#print axioms FourierMukai.DirectImageLocalization.singleton_eq_zeroLocusPoints_maximalIdeal
 #print axioms FourierMukai.DirectImageLocalization.exists_isClosedImmersion_isField
 #print axioms FourierMukai.DirectImageLocalization.exists_dbCohSupported_push_iso_single
 -- (`FourierMukai/DirectImageLocalization/UnitForced.lean`):
@@ -761,6 +762,8 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms DerivedCategory.exists_quasiIso_homotopy_zero
 #print axioms CategoryTheory.Functor.exists_arrow_iso_mapDerivedCategory_map
 #print axioms CategoryTheory.Functor.exists_mapDerivedCategory_map_eq_zero
+-- (`FourierMukai/AlgebraicSpace/Coherent/Supported/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.cohSupported
 -- (`FourierMukai/AlgebraicSpace/Coherent/SupportedDerived.lean`):
 #print axioms FourierMukai.AlgebraicSpace.cohSupportedDerivedBounded
 #print axioms FourierMukai.AlgebraicSpace.cohSupportedDerivedBoundedToDbCohSupported
@@ -1451,3 +1454,28 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms AdjoinRoot.autAdjoinRootXPowSubC_mem_cyclicModule
 #print axioms AdjoinRoot.mem_cyclicModule_and_forall_autAdjoinRootXPowSubC_eq_iff
 #print axioms AdjoinRoot.algebraMap_mem_cyclicModule_iff
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyPushforward/Basic.lean`):
+#print axioms
+  Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyComparison_of_isStrictlyGE
+#print axioms Stacks.Duality.complexPushforwardUnit
+#print axioms Stacks.Duality.derivedPullback_map_complexPushforwardUnit
+#print axioms Stacks.Duality.cohomologyPullbackMap_complexPushforwardUnit
+#print axioms Stacks.Duality.homologyFunctor_map_complexPushforwardUnit_comp
+#print axioms Stacks.Duality.isIso_complexPushforwardUnit
+#print axioms Stacks.Duality.isIso_homologyFunctor_map_derivedPushforward_map_truncGEπ
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkSpecialization/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.isUnit_germ
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_forall_smul_eq_smul
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkSpecialization/Neighbourhood.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_span_germ_eq_top
+#print axioms AlgebraicGeometry.Scheme.Modules.span_germ_eq_top_of_bijective_smul
+#print axioms AlgebraicGeometry.Scheme.Modules.eq_smul_specializationMap_of_smul_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Properties/ExcellentOverRat/CharZero.lean`):
+#print axioms AlgebraicGeometry.IsExcellentOverRat.charZero_of_ringHom
+-- (`FourierMukai/AlgebraicSpace/Coherent/Supported.lean`):
+#print axioms FourierMukai.AlgebraicSpace.mem_bot_obj_iff
+#print axioms FourierMukai.AlgebraicSpace.cohSupported_iff_exists_idealPowSubmodule_eq_bot
+#print axioms FourierMukai.AlgebraicSpace.exists_idealPowSubmodule_inf_eq_bot
+#print axioms FourierMukai.AlgebraicSpace.exists_mono_cokernel_cohSupported
+-- (`FourierMukai/AlgebraicSpace/Coherent/Supported/Defs.lean`):
+#print axioms FourierMukai.AlgebraicSpace.isSerreClass_cohSupported

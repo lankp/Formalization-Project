@@ -84,6 +84,15 @@ theorem mem_closedSupport_iff {D : AlgebraicCycle W R} {w : W} :
 
 end AlgebraicCycle
 
+/-- On a compact scheme a divisor has finitely many nonzero coefficients. -/
+theorem AlgebraicCycle.finite_support {R : Type*} [Zero R] [CompactSpace W]
+    (D : AlgebraicCycle W R) : (Function.support D).Finite := by
+  choose t ht hfin using fun x : W ↦ D.supportLocallyFiniteWithinDomain' x trivial
+  obtain ⟨S, -, hS⟩ := isCompact_univ.elim_nhds_subcover t fun x _ ↦ ht x
+  refine (S.finite_toSet.biUnion fun x _ ↦ hfin x).subset fun x hx ↦ ?_
+  obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (hS (Set.mem_univ x))
+  exact Set.mem_biUnion hy ⟨hxy, hx⟩
+
 /-- A point `x` of codimension one has a neighbourhood which contains no other point of codimension
 one at which a given divisor has a nonzero coefficient. -/
 theorem exists_opens_forall_apply_eq_zero {R : Type*} [Zero R] (D : AlgebraicCycle W R) {x : W}
