@@ -3,16 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Defs
+import TriangulatedCategories.OrthogonalDecomposition.Defs
 
 /-!
 # The numbered results of [Lan26k]
 
 Each numbered result of [Lan26k] whose tagged declaration needs Mathlib alone, stated against the
 vocabulary of the module
-`FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Defs` and proved by
+`TriangulatedCategories.OrthogonalDecomposition.Defs` and proved by
 `sorry`: the challenge of Lake's comparator `comparator/Lan26k.json`, whose solution is
-`FourierMukaiTest/Comparator/Lan26k.lean`.  The results whose proofs need AxiomMath's algebraic
+`test/Comparator/Lan26k.lean`.  The results whose proofs need AxiomMath's algebraic
 spaces are stated in `Preprints/Spaces/Lan26k.lean`.  A theorem is named after the label of its
 result.  The results not stated are listed, with the reason, in `Preprints/Lan26k.todo`.
 

@@ -1,0 +1,83 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
+public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
+public import Preliminaries.DerivedCategories.QuasiIsoOfAcyclicKernel
+
+/-!
+# The fibre of a morphism identified with an epimorphism in degree zero
+
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11:
+"Since `f` is proper, the diagonal `Δ_f` is a closed immersion.  Denote by `C_f` the cone of the
+unit `𝒪_{Y ×_X Y} → R(Δ_f)_*𝒪_Y`, so that `𝓘_{Δ_f} ≅ C_f[-1]`" (proof of Theorem 1.7,
+`thm:elliptic_fibration_autoequivalence`).
+
+This file proves the categorical half of that identification, for any abelian category `A`:
+if a distinguished triangle `X ⟶ Y ⟶ C ⟶ X[1]` of `D(A)` has its first morphism identified, through
+isomorphisms `X ≅ M[0]` and `Y ≅ N[0]`, with `v[0]` for an epimorphism `v : M ⟶ N` of `A`, then
+`C[-1] ≅ (ker v)[0]` (`nonempty_shift_obj₃_iso_single_kernel`).
+
+The geometric half (for a closed immersion `g`, the unit `𝒪 ⟶ Rg_*𝒪` is `w[0]` for an
+epimorphism `w` with the kernel of the structure map) is
+`FourierMukaiTheory/Examples/EllipticFibration/IdealSheaf.lean`.
+
+## Implementation notes
+
+The proof uses AxiomMath's `kernelSequence_shortExact`.
+
+## References
+
+* [GL26, Theorem 1.7]
+-/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+
+namespace DCAG.Examples.Elliptic
+
+universe w v u
+
+variable {A : Type u} [Category.{v} A] [Abelian A]
+
+/-- `0 ⟶ ker v ⟶ M ⟶ N ⟶ 0` is short exact for an epimorphism `v`, as a sequence of complexes
+concentrated in degree zero. -/
+private theorem shortExact_single_kernelSequence {M N : A} (v : M ⟶ N) [Epi v] :
+    ((ShortComplex.kernelSequence v).map
+      (HomologicalComplex.single A (ComplexShape.up ℤ) 0)).ShortExact :=
+  (DCAG.Homology.kernelSequence_shortExact v).map_of_exact _
+
+variable [HasDerivedCategory.{w} A]
+
+/-- **The fibre of a morphism identified with an epimorphism in degree zero is its kernel**: in
+`D(A)`, let `T` be a distinguished triangle and let `T.mor₁` be identified, through isomorphisms
+`T.obj₁ ≅ M[0]` and `T.obj₂ ≅ N[0]`, with `v[0]` for an epimorphism `v : M ⟶ N` of `A`.  Then
+`T.obj₃[-1] ≅ (ker v)[0]`. -/
+theorem nonempty_shift_obj₃_iso_single_kernel {M N : A} (v : M ⟶ N) [Epi v]
+    (T : Triangle (DerivedCategory A)) (hT : T ∈ distTriang (DerivedCategory A))
+    (e₁ : T.obj₁ ≅ (DerivedCategory.singleFunctor A 0).obj M)
+    (e₂ : T.obj₂ ≅ (DerivedCategory.singleFunctor A 0).obj N)
+    (w : T.mor₁ ≫ e₂.hom = e₁.hom ≫ (DerivedCategory.singleFunctor A 0).map v) :
+    Nonempty ((T.obj₃)⟦(-1 : ℤ)⟧ ≅ (DerivedCategory.singleFunctor A 0).obj (kernel v)) := by
+  let S := (ShortComplex.kernelSequence v).map (HomologicalComplex.single A (ComplexShape.up ℤ) 0)
+  have hS : S.ShortExact := shortExact_single_kernelSequence v
+  let T' := (DerivedCategory.triangleOfSES hS).rotate
+  have hT' : T' ∈ distTriang _ :=
+    rot_of_distTriang _ (DerivedCategory.triangleOfSES_distinguished hS)
+  let iso := DerivedCategory.singleFunctorIsoCompQ A 0
+  let e : Arrow.mk T.mor₁ ≅ Arrow.mk T'.mor₁ :=
+    Arrow.isoMk (e₁ ≪≫ iso.app M) (e₂ ≪≫ iso.app N) (by
+      change (e₁.hom ≫ iso.hom.app M) ≫
+          (CochainComplex.singleFunctor A 0 ⋙ DerivedCategory.Q).map v =
+        T.mor₁ ≫ e₂.hom ≫ iso.hom.app N
+      rw [reassoc_of% w, Category.assoc, iso.hom.naturality v])
+  obtain ⟨e', -, -⟩ := exists_iso_of_arrow_iso _ _ hT hT' e
+  exact ⟨(shiftFunctor _ (-1 : ℤ)).mapIso (Triangle.π₃.mapIso e') ≪≫
+    (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by norm_num)).app _ ≪≫ (iso.app (kernel v)).symm⟩
+
+end DCAG.Examples.Elliptic

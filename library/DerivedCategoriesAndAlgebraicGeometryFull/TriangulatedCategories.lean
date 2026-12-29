@@ -1,0 +1,25 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+
+import TriangulatedCategories.Generation.CompactGenerationAdjunction
+import TriangulatedCategories.Generation.CompactlyGeneratedEquivalence
+import TriangulatedCategories.Generation.CoproductComparison
+import TriangulatedCategories.Generation.CoproductLocus
+import TriangulatedCategories.Generation.EquivalenceGenerators
+import TriangulatedCategories.Generation.HomotopyColimitCompact
+import TriangulatedCategories.Generation.InvertibleGenerators
+import TriangulatedCategories.Generation.KernelEnvelope
+import TriangulatedCategories.Generation.TensorNilpotence
+import TriangulatedCategories.Generation.ThickTensor
+import TriangulatedCategories.Generation.UnitMorphismNilpotence
+import TriangulatedCategories.KGroup
+import TriangulatedCategories.SequentialPostnikovComparison
+import TriangulatedCategories.TStructure.CohomologyCoproduct
+import TriangulatedCategories.VerdierLocalization.AdjunctionLocalization
+import TriangulatedCategories.VerdierLocalization.DenseSubcategory
+import TriangulatedCategories.VerdierLocalization.VerdierQuotientGeneration
+
+/-! # Triangulated categories: the modules of the third tier -/

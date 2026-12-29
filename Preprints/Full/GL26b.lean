@@ -3,27 +3,45 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.Duality.Defs
-import FourierMukai.Duality.SerreFunctor.Defs
-import FourierMukai.Examples.Defs
-import FourierMukai.Invariance.Defs
-import FourierMukai.Mates.Monoidal.Defs
-import StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleHigherDirectImageRestriction
-import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompactImageFlatBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.RelativeAmpleOpenLocus
-import StacksFrontier.AlgebraicGeometry.Variety.Geometrically.Regular
-import StacksFrontier.CategoryTheory.Monoidal.InvertibleObject
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
+import TopicsForDerivedCategoriesInGeometry.Duality.Defs
+import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctor.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Monoidal.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtaleDerivedPushforward
+import SchemeTheory.Descent.AssociatedModule.SmallEtaleLocalBijectivity
+import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssSurjReduction
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+import SchemeTheory.TopologiesOnSchemes.SmallEtaleEssentiallySmall
+import SchemeTheory.Descent.AssociatedModule.SmallEtaleOpenCoverQuasicoherence
+import SchemeTheory.Descent.AssociatedModule.SmallEtaleRestrictModuleVanishing
+import SchemeTheory.Descent.AssociatedModule.SmallEtaleMorphismBaseChange
+import Preliminaries.CohomologyOfSheaves.CohomologyAffineReduction.Basic
+import Preliminaries.Categories.Abelian.RightDerivedPostcompose
+import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualizingComplexEtaleCharts
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Defs
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
+import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
+import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparisonTopologies
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeAmple
+import SchemeTheory.Varieties.Geometrically.Regular
+import Preliminaries.Categories.Monoidal.InvertibleObject
 
 /-!
 # The numbered results of [GL26b] proved in the third tier
 
-Each numbered result of [GL26b] whose tagged declaration needs the modules of `FourierMukaiFull`,
+Each numbered result of [GL26b] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometryFull`,
 stated against the vocabulary of the `Defs.lean` files it imports and proved by `sorry`: the
 challenge of Lake's comparator `comparator/Full/GL26b.json`, whose solution is
-`FourierMukaiTest/Comparator/Full/GL26b.lean`.  A theorem is named after the label of its result.
+`test/Comparator/Full/GL26b.lean`.  A theorem is named after the label of its result.
 The results not stated are listed, with the reason, in `Preprints/GL26b.todo`.
 
 ## Implementation notes
@@ -50,15 +68,15 @@ section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
-open FourierMukai FourierMukai.AlgebraicSpace FourierMukai.Invariance
-open FourierMukai.Duality FourierMukai.Examples FourierMukai.IntegralTransform
+open DCAG DCAG.AlgebraicSpace DCAG.Invariance
+open DCAG.Duality DCAG.Examples DCAG.IntegralTransform
 
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 -- AxiomMath has several proofs of these properties; one is chosen here, so that the statements are
 -- the same terms in the challenge and in its solution, whatever they import
@@ -85,7 +103,7 @@ smooth (2) $f_2$ is smooth (3) $E\in \operatorname{Perf}(Y_1\times_S Y_2)$. -/
 theorem thm_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     List.TFAE [IsSmoothHom f₁, IsSmoothHom f₂, Perf _ E] := by
   sorry
 
@@ -100,7 +118,7 @@ is Gorenstein. -/
 theorem thm_gorensteinness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     Space.IsGorenstein B S hS f₁.hom ↔ Space.IsGorenstein B S hS f₂.hom := by
   sorry
 
@@ -206,7 +224,7 @@ spaces.  Then $f^!$ is naturally isomorphic to $\mathbf{L}f^\ast$ on
 $D_{\operatorname{qc}}(X)$. -/
 theorem lem_upper_shriek_equals_pullback_for_etale {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hsep : IsSeparated B S hS f.hom)
-    (het : IsEtale B S hS f.hom) (c : FourierMukai.Duality.Compactification f)
+    (het : IsEtale B S hS f.hom) (c : DCAG.Duality.Compactification f)
     (hqc : IsQuasiCompact B S hS c.p.hom)
     (hqs : IsQuasiSeparated B S hS c.p.hom)
     (R : (Dqc X).FullSubcategory ⥤ (Dqc c.space).FullSubcategory)
@@ -223,7 +241,7 @@ algebraic spaces.  If $K$ is a dualizing complex on $X$, then $f^! K$ is a duali
 $Y$. -/
 theorem lem_pullback_dualizing_complex {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (hY : IsNoetherianSpace Y) (hX : IsNoetherianSpace X) (hsep : IsSeparated B S hS f.hom)
-    (hft : IsFiniteTypeHom f) (c : FourierMukai.Duality.Compactification f)
+    (hft : IsFiniteTypeHom f) (c : DCAG.Duality.Compactification f)
     (hqc : IsQuasiCompact B S hS c.p.hom)
     (hqs : IsQuasiSeparated B S hS c.p.hom)
     (R : (Dqc X).FullSubcategory ⥤ (Dqc c.space).FullSubcategory)
@@ -280,7 +298,7 @@ $P,Q\in \operatorname{Perf}(Y_1)$: (1) $\mathbf{R}(f_1)_\ast
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (\Phi_B (P), \Phi_B (Q))$. -/
 theorem lem_Gorenstein_alt_proof1_push (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
-    (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
+    (hK : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
     Nonempty ((Perf Y₁).ι.op ⋙ pushSheafHom f₁ ⋙ (Functor.whiskeringLeft _ _ _).obj (Perf Y₁).ι ≅
       ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K).op ⋙ pushSheafHom f₂ ⋙
         (Functor.whiskeringLeft _ _ _).obj ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K)) := by
@@ -302,7 +320,7 @@ D^b_{\operatorname{coh}}(Y_1\times_S Y_2)$. [...] (2) $\operatorname{\mathbf{R}\
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (\Phi_B (P), \Phi_B (Q)), \mathcal{O}_S)$. -/
 theorem lem_Gorenstein_alt_proof1_dual (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
-    (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
+    (hK : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ K) :
     Nonempty ((Perf Y₁).ι.op ⋙ dualPushSheafHom f₁ ⋙
         (Functor.whiskeringLeft _ _ _).obj (Perf Y₁).ι ≅
       ((Perf Y₁).ι ⋙ transformOver f₁ f₂ K).op ⋙ dualPushSheafHom f₂ ⋙
@@ -322,10 +340,10 @@ $\mathbf{R}(f_1)_* \mathbf{R}\mathcal{H}om(Q', \mathbb{S}_1(P)) \cong
 perfect objects `P` and `Q'` of $D(Y_1)$.  Flatness is not needed.
 
 The internal Hom of $D_{\mathrm{qc}}$ used here is the right adjoint of the derived tensor product
-([GL26, Lemma 2.11], `FourierMukai.AlgebraicSpace.tensorQcRightAdjointIsoQcHom`).  Because `K` is
+([GL26, Lemma 2.11], `DCAG.AlgebraicSpace.tensorQcRightAdjointIsoQcHom`).  Because `K` is
 pseudo-coherent and $p_2^!\mathcal{O}_{Y_2}$ is in $D^+_{\mathrm{qc}}$
-(`FourierMukai.Duality.dplusQc_upperShriek`), it agrees with the one of `D(𝒪)`
-(`FourierMukai.AlgebraicSpace.sheafHomObj_mem_Dqc_of_isPseudoCoherent`).
+(`DCAG.Duality.dplusQc_upperShriek`), it agrees with the one of `D(𝒪)`
+(`DCAG.AlgebraicSpace.sheafHomObj_mem_Dqc_of_isPseudoCoherent`).
 
 Source statement: Let $f_i\colon Y_i \to S$ be proper flat morphisms of Noetherian algebraic
 spaces.  Suppose $Y_1$ and $Y_2$ are Fourier--Mukai $S$-partners given by
@@ -341,7 +359,7 @@ integral transform from $D_{\operatorname{qc}}(Y_2)$ to $D_{\operatorname{qc}}(Y
 of $p_1$ and $p_2$ are interchanged. -/
 theorem lem_Gorenstein_alt_proof2 (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (Limits.pullback f₁ f₂)}
-    (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K)
+    (hK : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ K)
     (hqc : IsQuasiCompact B S hS (Limits.pullback.snd f₁ f₂).hom)
     (hqs : IsQuasiSeparated B S hS (Limits.pullback.snd f₁ f₂).hom)
     (R : (Dqc Y₂).FullSubcategory ⥤ (Dqc (Limits.pullback f₁ f₂)).FullSubcategory)
@@ -413,7 +431,7 @@ smooth. -/
 theorem prop_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     IsSmoothHom f₁ ↔ IsSmoothHom f₂ := by
   sorry
 
@@ -428,7 +446,7 @@ $B\not\in\operatorname{Perf}(Y_1\times_S Y_2)$. -/
 theorem lem_obstruction_to_singular_equivalence (hS' : IsNoetherianSpace S')
     (hreg : IsRegularSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)
     {K : D B S hS (Limits.pullback f₁ f₂)}
-    (hK : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ K)
+    (hK : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ K)
     (hY₁ : ¬ IsRegularSpace Y₁) : ¬ Perf _ K := by
   sorry
 
@@ -443,7 +461,7 @@ $E\in\operatorname{Perf}(Y_1\times_S Y_2)$. -/
 theorem prop_kernel_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     IsSmoothHom f₁ ↔ Perf _ E := by
   sorry
 

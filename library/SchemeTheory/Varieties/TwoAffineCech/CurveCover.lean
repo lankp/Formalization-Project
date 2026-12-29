@@ -1,0 +1,74 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/TwoAffineCech/CurveCover.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: names of modules.
+-/
+module
+
+public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.Family
+public import SchemeTheory.Varieties.Curve.ProjectiveCompletion
+public import SchemeTheory.Varieties.FindingAffineOpens.CommonAffineOpenOfDimensionOnePointsFiniteComponents
+public import SchemeTheory.Varieties.CurveAffineOrHProjective.Basic
+
+/-!
+# A Noetherian separated scheme of dimension at most one is covered by two affine opens
+
+Let `X` be a separated Noetherian scheme of dimension at most one. The generic points of its
+finitely many irreducible components lie in a common affine open `U` ([Stacks, Tag 09NN]); the
+complement of `U` is then a finite set of closed points, which lies in another affine open `V`,
+again by [Stacks, Tag 09NN]. So `X = U ∪ V`.
+
+## Main results
+
+* `DCAG.TwoAffineCech.exists_cover_isAffineOpen`: a covering indexed by
+  `DCAG.TwoAffineCech.Cover` by affine opens.
+-/
+
+@[expose] public section
+
+open CategoryTheory TopologicalSpace AlgebraicGeometry
+
+universe u
+
+namespace DCAG.TwoAffineCech
+
+variable (X : Scheme.{u}) [X.IsSeparated] [IsNoetherian X]
+
+/-- **Two affine opens cover a separated Noetherian scheme of dimension at most one.** -/
+theorem exists_isAffineOpen_sup_eq_top (hdim : topologicalKrullDim X ≤ 1) :
+    ∃ U V : X.Opens, IsAffineOpen U ∧ IsAffineOpen V ∧ U ⊔ V = ⊤ := by
+  have hcomp : ∀ W : X.Opens, IsCompact (W : Set X) → (irreducibleComponents W).Finite :=
+    fun W _ =>
+      have : NoetherianSpace W := NoetherianSpace.set (W : Set X)
+      NoetherianSpace.finite_irreducibleComponents
+  have hfinite : ∀ S : Set X, S.Finite → ∃ U : X.Opens, IsAffineOpen U ∧ S ⊆ U := fun S hS =>
+    have := hS.to_subtype
+    exists_isAffineOpen_containing_of_stalk_krullDimLE_one_of_finite_components X hcomp
+      (fun x : S => (x : X)) (fun _ => inferInstance)
+      (fun x => krullDimLE_one_stalk_of_topologicalKrullDim_le_one X hdim x) |>.imp
+        fun _ h => ⟨h.1, fun x hx => h.2 ⟨x, hx⟩⟩
+  obtain ⟨U, hU, hgU⟩ :=
+    hfinite _ (genericPoints.finite NoetherianSpace.finite_irreducibleComponents)
+  obtain ⟨hfin, -⟩ := DCAG.CurveProjectiveCompletion.finite_compl_of_genericPoints_subset
+    U.isOpen hdim hgU
+  obtain ⟨V, hV, hcV⟩ := hfinite _ hfin
+  refine ⟨U, V, hU, hV, ?_⟩
+  rw [eq_top_iff]
+  intro x _
+  by_cases hx : x ∈ U
+  · exact Or.inl hx
+  · exact Or.inr (hcV hx)
+
+/-- **A covering indexed by `DCAG.TwoAffineCech.Cover` by two affine opens.** -/
+theorem exists_cover_isAffineOpen (hdim : topologicalKrullDim X ≤ 1) :
+    ∃ U : Cover.{u} → X.Opens, (⊤ : X.Opens) = ⨆ i, U i ∧ ∀ i, IsAffineOpen (U i) := by
+  obtain ⟨U, V, hU, hV, hUV⟩ := exists_isAffineOpen_sup_eq_top X hdim
+  refine ⟨fun i => if i.down = 0 then U else V, ?_, fun i => ?_⟩
+  · rw [eq_comm, eq_top_iff, ← hUV]
+    refine sup_le ?_ ?_
+    · exact le_iSup_of_le ⟨0⟩ (by simp)
+    · exact le_iSup_of_le ⟨1⟩ (by simp)
+  · by_cases h : i.down = 0 <;> simp [h, hU, hV]
+
+end DCAG.TwoAffineCech

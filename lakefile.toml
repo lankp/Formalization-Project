@@ -1,35 +1,22 @@
-name = "FourierMukai"
+name = "DerivedCategoriesAndAlgebraicGeometry"
 version = "0.1.0"
-description = "Lean 4 formalizations in Fourier–Mukai theory, derived categories and geometry, over Mathlib."
-keywords = ["math", "algebraic-geometry", "derived-categories", "fourier-mukai", "triangulated-categories"]
+description = "A Lean 4 formalization of topics in commutative algebra, algebraic geometry, singularity theory and derived categories."
+keywords = ["math", "commutative-algebra", "algebraic-geometry", "singularity-theory", "derived-categories", "triangulated-categories", "fourier-mukai"]
 license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
-defaultTargets = ["FourierMukai", "FourierMukaiTest"]
-lintDriver = "batteries/runLinter"
-testDriver = "FourierMukaiTest"
+defaultTargets = ["DerivedCategoriesAndAlgebraicGeometry", "test"]
+testDriver = "test"
 
-# Mathlib at the revision AxiomMath's code in `StacksProject/` uses (its
-# `lake-manifest.json`), so that both build against one Mathlib; `lean-toolchain` equals
-# `StacksProject/lean-toolchain`.  When upstream is merged, both follow it.  Mathlib is named
-# by its git URL: Lake's Reservoir lookup for a scoped requirement is refused by the build
-# network.
+# Mathlib is the only requirement.  It is named by its git URL: Lake's Reservoir lookup for a
+# scoped requirement is refused by the build network.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.35.0"
 
-# AxiomMath/Stacks (https://github.com/AxiomMath/Stacks, Apache-2.0) is the folder
-# `StacksProject/`, merged from the remote `upstream`, with the corrections of
-# `results/AXIOMMATH_EDITS.md` (`AGENTS.md`, hard rule 8).  It is
-# required by path, so nothing outside the repository is fetched except Mathlib.
-# Only `FourierMukaiSpaces` and `FourierMukaiFull` import it; the default targets do not.
-[[require]]
-name = "Stacks"
-path = "StacksProject"
-
-# Compiler options of the Lake build.  `autoImplicit = false` is the AxiomMath/Stacks setting,
-# enforced here: a module that relies on Lean's automatic implicit binders fails the build.
+# Compiler options of the Lake build.  `autoImplicit = false`: a module that relies on Lean's
+# automatic implicit binders fails the build.
 [leanOptions]
 pp.unicode.fun = true
 autoImplicit = false
@@ -40,30 +27,35 @@ weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
 weak.linter.overlappingInstances = false
 
-# The library is `FourierMukai/`, organized by subject.  Three root modules import it in tiers
-# of what they need: `FourierMukai` (Mathlib alone; the default target), `FourierMukaiSpaces`
-# (about 6 700 AxiomMath modules) and `FourierMukaiFull` (the whole library; the full AxiomMath
-# build).  Every module `FourierMukai.*` belongs to the library `FourierMukai`.
+# The library is `library/`, organized by subject.  Three root modules import it in tiers of what
+# they need: `DerivedCategoriesAndAlgebraicGeometry` (Mathlib alone; the default target),
+# `DerivedCategoriesAndAlgebraicGeometrySpaces` (some of the files taken from AxiomMath) and
+# `DerivedCategoriesAndAlgebraicGeometryFull` (all).  The other modules belong to the library `library`, a glob for each part.
 [[lean_lib]]
-name = "FourierMukai"
+name = "library"
+srcDir = "library"
+globs = ["Preliminaries.+", "SchemeTheory.+", "AlgebraicSpaceTheory.+", "TriangulatedCategories.+",
+  "DerivedCategoriesInGeometry.+", "TopicsForDerivedCategoriesInGeometry.+"]
 
 [[lean_lib]]
-name = "FourierMukaiSpaces"
+name = "DerivedCategoriesAndAlgebraicGeometry"
+srcDir = "library"
 
 [[lean_lib]]
-name = "FourierMukaiFull"
+name = "DerivedCategoriesAndAlgebraicGeometrySpaces"
+srcDir = "library"
 
-# The examples which show that the hypotheses of the results hold together.  They need the modules of
-# `FourierMukaiFull`, and no library imports them.  Not a default target.
 [[lean_lib]]
-name = "FourierMukaiExamples"
+name = "DerivedCategoriesAndAlgebraicGeometryFull"
+srcDir = "library"
 
 # Statement checks, axiom audits and tag listings, run by `scripts/`.  The default build
-# elaborates the statement check of `FourierMukai` and the non-vacuity examples that need
+# elaborates the statement check of `DerivedCategoriesAndAlgebraicGeometry` and the non-vacuity examples that need
 # Mathlib modules the library does not import; the others are built or run by name.
 [[lean_lib]]
-name = "FourierMukaiTest"
-globs = ["FourierMukaiTest.StatementCheck", "FourierMukaiTest.AdjPseudofunctorSchemes"]
+name = "test"
+srcDir = "test"
+globs = ["StatementCheck", "AdjPseudofunctorSchemes"]
 
 # The numbered results of each preprint, stated with `sorry` against the `Defs.lean` files:
 # the challenges of Lake's comparator (`comparator/<KEY>.json`).  Not a default target.  The
@@ -77,27 +69,30 @@ globs = ["Preprints.GL26", "Preprints.LP26", "Preprints.Lan26k", "Preprints.Lan2
 # The solutions of the comparator: each statement of `Preprints/<KEY>.lean` proved by the
 # library's tagged theorem.  Not a default target.
 [[lean_lib]]
-name = "FourierMukaiComparator"
-globs = ["FourierMukaiTest.Comparator.GL26", "FourierMukaiTest.Comparator.LP26",
-  "FourierMukaiTest.Comparator.Lan26k", "FourierMukaiTest.Comparator.Lan26m"]
+name = "DerivedCategoriesAndAlgebraicGeometryComparator"
+srcDir = "test"
+globs = ["Comparator.GL26", "Comparator.LP26",
+  "Comparator.Lan26k", "Comparator.Lan26m"]
 
 # The challenges and solutions of the second tier (`comparator/Spaces/<KEY>.json`): statements
-# whose proofs need the modules of `FourierMukaiSpaces`.  Built by name by
+# whose proofs need the modules of `DerivedCategoriesAndAlgebraicGeometrySpaces`.  Built by name by
 # `scripts/verify_all.sh` outside `--ci`.
 [[lean_lib]]
 name = "PreprintsSpaces"
 globs = ["Preprints.Spaces.+"]
 
 [[lean_lib]]
-name = "FourierMukaiComparatorSpaces"
-globs = ["FourierMukaiTest.Comparator.Spaces.+"]
+name = "DerivedCategoriesAndAlgebraicGeometryComparatorSpaces"
+srcDir = "test"
+globs = ["Comparator.Spaces.+"]
 
 # The challenges and solutions of the third tier (`comparator/Full/<KEY>.json`): statements whose
-# proofs need the modules of `FourierMukaiFull`.  Built by name by `scripts/verify_all.sh --full`.
+# proofs need the modules of `DerivedCategoriesAndAlgebraicGeometryFull`.  Built by name by `scripts/verify_all.sh --full`.
 [[lean_lib]]
 name = "PreprintsFull"
 globs = ["Preprints.Full.+"]
 
 [[lean_lib]]
-name = "FourierMukaiComparatorFull"
-globs = ["FourierMukaiTest.Comparator.Full.+"]
+name = "DerivedCategoriesAndAlgebraicGeometryComparatorFull"
+srcDir = "test"
+globs = ["Comparator.Full.+"]

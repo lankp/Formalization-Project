@@ -3,14 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Defs
+import TriangulatedCategories.Defs
 
 /-!
 # The numbered results of [GL26] stated so far
 
 Each numbered result of [GL26] stated against the vocabulary of the `Defs.lean` files and
 proved by `sorry`: the challenge of Lake's comparator (`comparator/GL26.json`), whose solution is
-`FourierMukaiTest/Comparator/GL26.lean`.  A theorem is named by the TeX label of its result, with
+`test/Comparator/GL26.lean`.  A theorem is named by the TeX label of its result, with
 `:` and `-` written `_` (a result without a label by its kind and number, with `.` written `_`,
 as `remark_4_9`), and by the part of an item the library states separately.  The results not
 stated here are listed, with the reason, in `Preprints/GL26.todo`.
@@ -81,7 +81,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Limits
 universe w v₁ v₂ u₁ u₂
 variable {C : Type u₁} [Category.{v₁} C]
@@ -118,7 +118,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Limits Pretriangulated
 universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
@@ -149,7 +149,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Limits Pretriangulated
 universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
@@ -177,7 +177,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Limits Pretriangulated
 universe v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} {D : Type u₂} {E : Type u₃}
@@ -282,7 +282,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Bicategorical
+open DCAG.CategoricalPreliminaries.Bicategorical
 open CategoryTheory CategoryTheory.Bicategory
 universe w v u
 variable {B : Type u} [Bicategory.{w, v} B]
@@ -325,7 +325,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor
 universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {B : Type u₄}
@@ -435,7 +435,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor
 universe u
 
@@ -663,7 +663,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Bicategorical
+open DCAG.CategoricalPreliminaries.Bicategorical
 open CategoryTheory CategoryTheory.Bicategory
 universe w v u
 variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
@@ -773,7 +773,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Bicategorical
+open DCAG.CategoricalPreliminaries.Bicategorical
 open CategoryTheory CategoryTheory.Bicategory
 universe w v u
 variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
@@ -801,7 +801,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor
 universe u
 
@@ -822,7 +822,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
@@ -850,7 +850,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
@@ -880,7 +880,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
@@ -908,7 +908,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
@@ -939,7 +939,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
@@ -953,7 +953,7 @@ isomorphisms `𝟭 ≅ (G, ζ)(F, ξ)` and `(F, ξ)(G, ζ) ≅ 𝟭`.
 The source takes `T` and `T'` to be autoequivalences; here they are arbitrary endofunctors, since
 the right mate of `ξ` is an isomorphism by Lemma 7.11(2)
 (`lem:when_mate_correspondence_preserves_isos2`,
-`FourierMukai.CategoricalPreliminaries.isIso_mate`).
+`DCAG.CategoricalPreliminaries.isIso_mate`).
 
 Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ be a functor
 of categories with translation. [...] $F$ is an equivalence in $\mathbf{Cat}$ if, and only if, it is
@@ -969,7 +969,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory
 universe v u
 variable {X Y : CatWithTranslation.{v, u}}
@@ -1010,7 +1010,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1043,7 +1043,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1081,7 +1081,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1122,7 +1122,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1158,7 +1158,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1195,7 +1195,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1235,7 +1235,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1285,7 +1285,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory Category Functor
 universe v₁ v₂ v₃ u₁ u₂ u₃
 open Limits Pretriangulated
@@ -1327,7 +1327,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Triang
+open DCAG.CategoricalPreliminaries.Triang
 open CategoryTheory
 universe v u
 variable {X Y : TriangCat.{v, u}}
@@ -1438,7 +1438,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Bicategorical
+open DCAG.CategoricalPreliminaries.Bicategorical
 open CategoryTheory CategoryTheory.Functor
 universe w v u
 open CategoryTheory.Bicategory
@@ -1467,7 +1467,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory
 universe v u
 
@@ -1501,9 +1501,9 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Triang
+open DCAG.CategoricalPreliminaries.Triang
 open CategoryTheory CategoryTheory.Pretriangulated
-open FourierMukai.CategoricalPreliminaries.Trans (CatWithTranslation)
+open DCAG.CategoricalPreliminaries.Trans (CatWithTranslation)
 universe v u
 
 /-- **Definition B.8** (`def:triang`), its last sentence: triangulated categories, triangulated
@@ -1533,7 +1533,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans FourierMukai.CategoricalPreliminaries.Triang
+open DCAG.CategoricalPreliminaries.Trans DCAG.CategoricalPreliminaries.Triang
 open CategoryTheory
 universe v u
 
@@ -1645,7 +1645,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries.Trans
+open DCAG.CategoricalPreliminaries.Trans
 open CategoryTheory
 universe v u
 variable {C C' : Type u} [Category.{v} C] [Category.{v} C'] {T : C ⥤ C} {T' : C' ⥤ C'}
@@ -1733,7 +1733,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor
 universe v u v₁ u₁
 variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
@@ -1751,10 +1751,10 @@ $f^\ast g^\ast \to (gf)^\ast$ and $(gf)_\ast\to g_\ast f_\ast$ are conjugate to 
 theorem rem_abstract_nonsense_for_base_change1_conjugacy {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z)
     (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f) (β : P.push (f ≫ g) ≅ P.push f ⋙ P.push g) :
     List.TFAE [conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) α.hom = β.inv,
-      FourierMukai.CategoricalPreliminaries.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+      DCAG.CategoricalPreliminaries.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
         ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
         ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv),
-      FourierMukai.CategoricalPreliminaries.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+      DCAG.CategoricalPreliminaries.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
         ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
         ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv)] := by
   sorry
@@ -1936,7 +1936,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor
 universe v u v₁ u₁
 variable {S : Type u} [Category.{v} S]
@@ -2008,7 +2008,7 @@ end
 
 section
 
-open FourierMukai.CategoricalPreliminaries
+open DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor Opposite Bicategory
 universe v u v₁ u₁
 variable {S : Type u} [Category.{v} S]

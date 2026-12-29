@@ -27,17 +27,17 @@ By reading, not by machine: each statement and proof against its source, and tha
 ## Comparator
 
 For each preprint `<KEY>`, `Preprints/<KEY>.lean` states the results with `sorry`,
-`FourierMukaiTest/Comparator/<KEY>.lean` proves each from the library, and Lake's comparator, configured by
+`test/Comparator/<KEY>.lean` proves each from the library, and Lake's comparator, configured by
 `comparator/<KEY>.json`, checks that the statements agree and the proofs are complete.  The second and third
 tiers are in `Spaces/` and `Full/` of these folders.  It needs `bubblewrap` and ends with
 `Your solution is okay!`.
 
 ```bash
-lake build Preprints FourierMukaiComparator
+lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator
 lake comparator --config comparator/LP26.json
-lake build PreprintsSpaces FourierMukaiComparatorSpaces
+lake build PreprintsSpaces DerivedCategoriesAndAlgebraicGeometryComparatorSpaces
 lake comparator --config comparator/Spaces/LP26.json
-lake build PreprintsFull FourierMukaiComparatorFull
+lake build PreprintsFull DerivedCategoriesAndAlgebraicGeometryComparatorFull
 lake comparator --config comparator/Full/LP26.json
 ```
 
@@ -65,7 +65,8 @@ The same command resumes.  It ends with `every constant is checked, all accepted
   only, if another piece accepts it with its body; `scripts/comparator-closed.tsv` lists the theorems that
   need this, and `plan` gives each a piece of its own.  When the intervals cover the list, every constant is checked.
 - **Trust.**  Beyond one run, the script: the order, the replacements and the cover.
-- **`gather`** joins the records of several machines, made from the same sources and the same export.
+- **`gather`** joins the records of several machines, made from the same sources and the same export.  From
+  other sources, as after a change of comments, it takes the pieces if the export is the same file.
 - **`joint`** checks several preprints together; `paper` then compares each preprint's own export with the
   joint one, and checks what differs.  A preprint counts as checked only with both.
 - **`since`** skips a constant if it and all it uses, proofs included, are the same in an earlier complete record.

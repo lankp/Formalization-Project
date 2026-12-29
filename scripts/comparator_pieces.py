@@ -146,17 +146,25 @@ peak of memory and the closed definitions.  `report` reads the export again and 
 hashes; `run` and `report` hash the bytes they read.  Trusted beyond a run of the comparator: this file, for the order,
 the replacement and the cover.
 
-Pieces can run at the same time: `run` with different numbers in one DIR, two at a time in 16 GB of memory with swap, or on
-several machines, each with its own build of the text and its own export.  `gather` puts their records into DIR, the only
-folder that still needs the export; of each OTHER it reads hashes.json, pieces.txt and verdicts.tsv.  It takes a record
-only if it is of the same configuration, made from the same sources (Lake's hashes), with the same checker and the same
-intervals, and if its solution export is the same: by the hash of the file, or by the hash that `content` has written to
-the hashes.json of both folders.  The latter is taken of the names of all constants, in their order, each with the hash
-of its entry that `paper` uses: equal hashes say that the two exports differ at most in their numbering, in the names of
-bound variables and in the kind of brackets, so that a verdict on an interval of one is a verdict on that of the other.
-A line taken over in this way names the export it was made from.  If one record is refused, nothing is written.  The
-lines of `paper` are taken over too, and the definitions closed for a piece stand in its line, so that closed.txt is not
-needed.  Then `gather` lists the pieces accepted twice, not accepted and missing; the exit status is 0 if every piece is
+Pieces can run at the same time: `run` with different numbers in one DIR, two at a time in 16 GB of memory with swap,
+or on several machines, each with its own build of the text and its own export.  `gather` puts their records into DIR,
+the only folder that still needs the export; of each OTHER it reads hashes.json, pieces.txt and verdicts.tsv.  It takes
+a record only if it is of the same configuration, made from the same sources (Lake's hashes; other sources: below),
+with the same checker and the same intervals, and if its solution export is the same: by the hash of the file, or by
+the hash that `content` has written to the hashes.json of both folders.  The latter is taken of the names of all
+constants, in their order, each with the hash of its entry that `paper` uses: equal hashes say that the two exports
+differ at most in their numbering, in the names of bound variables and in the kind of brackets, so that a verdict on an
+interval of one is a verdict on that of the other.  A line taken over in this way names the export it was made from.
+If one record is refused, nothing is written.  The lines of `paper` are taken over too, and the definitions closed for
+a piece stand in its line, so that closed.txt is not needed.
+
+A record made from other sources gives its lines of pieces only, and only if the SHA-256 of its solution export is that of
+DIR and each line has the hash of DIR/skipped.txt and the closed definitions that DIR/closed.txt gives the piece.  This
+happens when the text differs in comments: Lake's hashes then differ and the exports need not.  The kernel sees nothing
+but the export, so its verdict holds for DIR.  The line says at which commit and from which sources its export was made.
+`compare`, `since` and `paper` are run on the sources of DIR, whose hashes the record keeps.
+
+Then `gather` lists the pieces accepted twice, not accepted and missing; the exit status is 0 if every piece is
 accepted.  Whether the record is complete, with the closed definitions and `compare`, is said by `report`.
 
 Tried on [GL26b], third tier: AxiomMath's `relativelyPerfectComplexes_filteredColimit`, for which the kernel needs
@@ -1291,14 +1299,21 @@ def content(conf, d):
     print("content", made["content"], len(found), "names")
 
 
+def other_sources(d, other):
+    """Whether the exports in `other` were made from other sources than those in `d`, by Lake's hashes."""
+    return hashes_of(other).get("compiled") != hashes_of(d).get("compiled")
+
+
 def refused(d, other, k):
     """Why the record in `other` is not one of the export in `d`, whose key is `k`; empty if it is."""
     mine, theirs = hashes_of(d), hashes_of(other)
     rows = [r.split("\t") for r in lines(f"{other}/verdicts.tsv")]
     if theirs["config"] != mine["config"]:
         return "it is of another configuration"
-    if "compiled" not in mine or theirs.get("compiled") != mine["compiled"]:
-        return "it is not known to be made from the same sources"
+    if "compiled" not in mine or "compiled" not in theirs:
+        return "it is not known what it was made from"
+    if other_sources(d, other) and theirs["solution"] != mine["solution"]:
+        return "it is made from other sources, and its solution export is another file"
     if theirs["solution"] != mine["solution"]:
         if "content" not in mine or "content" not in theirs:
             return "its solution export is another file; run `content` in both folders"
@@ -1315,6 +1330,13 @@ def refused(d, other, k):
         return "a line is of another export than its hashes.json"
     if wrong := [r[5] for r in rows if r[5][0].isdigit() and tuple(map(int, r[5].split())) not in pieces(d)]:
         return f"a line is of an interval that is no piece: {wrong[0]}"
+    for r in rows if other_sources(d, other) else []:
+        if r[5][0].isdigit():
+            if [x[9:] for x in r[7:] if x.startswith("skipped: ")] != [lists[0][:16]] * bool(lists[0]):
+                return f"it is made from other sources, and a line has skipped other constants: {r[5]}"
+            names = sum((json.loads(x[8:]) for x in r[7:] if x.startswith("closed: ")), [])
+            if set(names) != set(closed_in(d, *map(int, r[5].split()))):
+                return f"it is made from other sources, and a line has other closed definitions: {r[5]}"
     return ""
 
 
@@ -1329,9 +1351,14 @@ def gather(conf, d, others):
         sys.exit("nothing was written")
     where = {}
     for source in [d] + others:
-        old, new = set(lines(f"{d}/verdicts.tsv")), []
+        old, new, foreign = set(lines(f"{d}/verdicts.tsv")), [], other_sources(d, source)
         for r in (l.split("\t") for l in lines(f"{source}/verdicts.tsv")):
-            if source != d and r[1:5] != k[1:5]:
+            if foreign:
+                if not r[5][0].isdigit():
+                    continue                     # `compare`, `since` and `paper` have to be run on the sources of `d`
+                made = ", ".join(f"{m} {h}" for m, h in hashes_of(source)["compiled"].items())
+                r = k[:5] + r[5:-1] + [f"from the same export, made at commit {r[0]} from other sources: {made}"] + r[-1:]
+            elif source != d and r[1:5] != k[1:5]:
                 if r[5] == "compare":
                     continue                     # it is about the challenge export as well
                 r = r[:1] + k[1:5] + r[5:-1] + [f"from the exports {r[2]} {r[3]} of the same content"] + r[-1:]
@@ -1995,7 +2022,7 @@ def self_test_gather():
             with open(f"{d}/T.lean", "w", encoding="utf-8") as h:
                 h.write(lean)
             subprocess.run([f"{prefix}/bin/lean", "-o", "T.olean", "T.lean"], check=True, cwd=d, env=env)
-            made = {"config": sha(conf), "compiled": {"T": sources}}
+            made = {"config": sha(conf), "commit": f"of {name}", "compiled": {"T": sources}}
             for m in ("challenge", "solution"):
                 with open(f"{d}/{m}.ndjson", "wb") as o:
                     subprocess.run([f"{prefix}/bin/leanexport", "T", "--", "G.all", "propext", "Nat.add"], stdout=o,
@@ -2012,11 +2039,11 @@ def self_test_gather():
                 h.write(f"0 {n - 2}\n{n - 2} {n - 1}\n{n - 1} {n}\n")
             return d
 
-        def go(others):
+        def go(others, into=None):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 try:
-                    bad = gather(conf, a, others)
+                    bad = gather(conf, into or a, others)
                 except SystemExit as e:
                     bad = e.code
             return bad, out.getvalue()
@@ -2046,8 +2073,8 @@ def self_test_gather():
                 content(conf, d)
         assert hashes_of(a)["content"] == hashes_of(c)["content"] != hashes_of(other)["content"]
         assert "its solution export says something else" in go([other])[1]
-        # other sources, another configuration, checker, export in a line, other pieces
-        for file, old, new, why in (("hashes.json", '"T": "1"', '"T": "2"', "the same sources"),
+        # unknown sources, another configuration, checker, export in a line, other pieces
+        for file, old, new, why in (("hashes.json", '"compiled": ', '"unknown": ', "not known what it was made from"),
                                     ("hashes.json", '"config": "', '"config": "0', "another configuration"),
                                     ("verdicts.tsv", key(conf, a)[4], "0" * 16, "another checker"),
                                     ("verdicts.tsv", key(conf, b)[3], "0" * 16, "another export than"),
@@ -2082,6 +2109,41 @@ def self_test_gather():
         edit(f"{a}/verdicts.tsv", "\t".join(extra[1]) + "\n", "")      # `report` refuses it: G.one is a theorem
         with contextlib.redirect_stdout(io.StringIO()):
             assert report(conf, a, []) == 0
+        # the same export from other sources: the pieces are taken over, with their origin, and no other line; refused if
+        # the solution export, the list of skipped constants or a closed definition is another one
+        e, f = machine("e", lean), machine("f", lean, "2")
+        with contextlib.redirect_stdout(io.StringIO()):
+            content(conf, e), content(conf, f)
+            assert not run(conf, e, ["1"]) and not run(conf, f, ["2", "3"])
+            record(f, key(conf, f) + ["paper " + "1" * 16, "accepted", "p.json", "now"])
+        with open(f"{e}/verdicts.tsv", encoding="utf-8") as h:
+            before = h.read()
+        for file, old, new, why in (
+                ("hashes.json", hashes_of(f)["solution"], hashes_of(f)["solution"][:-1] + "x",
+                 "other sources, and its solution export is"),
+                ("verdicts.tsv", key(conf, f)[3], "0" * 16, "another export than"),
+                ("verdicts.tsv", " s kernel", " s kernel\tskipped: " + "0" * 16, "a line has skipped other constants"),
+                ("verdicts.tsv", " s kernel", " s kernel\tclosed: [\"G.one\"]", "a line has other closed definitions")):
+            edit(f"{f}/{file}", old, new)
+            bad, text = go([f], e)
+            assert bad == "nothing was written" and why in text, (why, text)
+            edit(f"{f}/{file}", new, old)
+        with open(f"{f}/skipped.txt", "w", encoding="utf-8") as h:
+            h.write("0 1 0\n")
+        assert "it has skipped other constants" in go([f], e)[1]
+        os.unlink(f"{f}/skipped.txt")
+        with open(f"{e}/closed.txt", "w", encoding="utf-8") as h:
+            h.write(f"{n - 1} {n} G.one\n")
+        assert "a line has other closed definitions" in go([f], e)[1]
+        os.unlink(f"{e}/closed.txt")
+        with open(f"{e}/verdicts.tsv", encoding="utf-8") as h:
+            assert h.read() == before
+        assert go([f], e)[0] == 0 and go([f], e)[0] == 0
+        rows = [r.split("\t") for r in lines(f"{e}/verdicts.tsv")]
+        assert len(rows) == 4 and all(r[:5] == key(conf, e) for r in rows)
+        assert sum("made at commit of f from other sources: T 2" in r[-2] for r in rows) == 2
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert report(conf, e, []) == 0
         # a piece that was stopped
         os.unlink(f"{a}/verdicts.tsv")
         edit(f"{c}/verdicts.tsv", f"{n - 1} {n}\taccepted", f"{n - 1} {n}\tstopped by signal 9, no verdict")

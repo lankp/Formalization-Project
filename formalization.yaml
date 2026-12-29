@@ -9,7 +9,7 @@ project:
     A Lean 4 formalization of topics in commutative algebra, algebraic geometry,
     singularity theory and derived categories, free for others to use.
     FORMALIZATION.md lists the preprints and where each subject is.  It builds on Mathlib and on
-    AxiomMath/Stacks, whose code is in StacksProject/ with attribution.
+    AxiomMath/Stacks; what it needs of the latter is in library/ with attribution.
   responsible_maintainers: [Pat Lank]
   license: "Apache-2.0"
 
@@ -74,7 +74,7 @@ status:
   axioms: [propext, Classical.choice, Quot.sound]
   build: >-
     `lake exe cache get && lake build` (Lean and Mathlib v4.35.0); the
-    algebraic-space modules: `lake build FourierMukaiSpaces`; the whole library: `lake build FourierMukaiFull` (16 GB of memory and 16 GB of swap).
+    algebraic-space modules: `lake build DerivedCategoriesAndAlgebraicGeometrySpaces`; the whole library: `lake build DerivedCategoriesAndAlgebraicGeometryFull` (16 GB of memory and 16 GB of swap).
 
 automation:
   methods:

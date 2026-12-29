@@ -3,11 +3,11 @@
 
     python3 scripts/check_docs.py [--self-test]
 
-Reports, for every tracked `.md` file outside AxiomMath's `StacksProject/`:
+Reports, for every tracked `.md` file:
 * links `[...](path)` to a file that does not exist, or to a heading that its file does not have;
-* backticked repository paths (`FourierMukai/Foo.lean`, `results/BAR.md`, `scripts/x.py`, ...) that
+* backticked repository paths (`library/Foo.lean`, `results/BAR.md`, `scripts/x.py`, ...) that
   do not exist (except the files of `GENERATED`, which are not in git);
-* generated files that are out of date (`results/TODO.md`, `results/axiommath-used.tsv`);
+* generated files that are out of date (`results/TODO.md`);
 * a preprint of `sources.toml` (a source with `tex`) whose key, title or arXiv identifier is
   not in a row of the table of `FORMALIZATION.md`, and a row of that table for no such source.
 Exit 1 if anything is reported, if a script it runs fails, or if git lists no Markdown file.  The
@@ -18,8 +18,8 @@ it does not fail the check.
 import os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOP = ('FourierMukai', 'FourierMukaiTest', 'FourierMukaiExamples', 'Preprints', 'comparator',
-       'StacksProject', 'results', 'scripts', 'ci', 'coordination', 'manuscripts', 'artifacts', '.claude')
+TOP = ('library', 'test', 'Preprints', 'comparator',
+       'results', 'scripts', 'ci', 'coordination', 'manuscripts', 'artifacts', '.claude')
 PATH = re.compile(r'`((?:' + '|'.join(map(re.escape, TOP)) + r')/[A-Za-z0-9_./-]+\.(?:lean|md|py|sh|txt|yml|toml|json|tsv|tex|todo))`')
 LINK = re.compile(r'\]\(([^)#\s]*)(?:#([^)\s]*))?(?:\s+"[^"]*")?\)')
 # written when `scripts/verify_all.sh --full` runs, or local settings; so not in git
@@ -27,11 +27,10 @@ GENERATED = {'results/VERIFICATION_RUN.md', '.claude/settings.local.json'}
 
 
 def tracked():
-    """The tracked Markdown files of this project: AxiomMath's, in `StacksProject/`, are its own
-    (AGENTS.md, hard rule 8), and CI's checkout leaves out the folders they link to."""
+    """The tracked Markdown files."""
     out = subprocess.run(['git', '-C', ROOT, 'ls-files', '*.md'], capture_output=True, text=True,
                          check=True)
-    return [f for f in out.stdout.split() if not f.startswith('StacksProject/')]
+    return [f for f in out.stdout.split() if f]
 
 
 def headings(path):
@@ -110,9 +109,6 @@ def check():
                 if not os.path.exists(os.path.join(ROOT, target)):
                     problems.append(f'{md}:{n}: missing path {target}')
     problems += regenerated('todo.py', 'results/TODO.md')
-    if subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'axiommath', 'used.py'),
-                       '--check'], capture_output=True).returncode:
-        problems.append('results/axiommath-used.tsv: out of date (run scripts/axiommath/used.py; commit it)')
     return problems, len(files)
 
 
@@ -121,8 +117,7 @@ SELF_FILES = {
                  '[c](#the-title-a-b) [d](https://x.org/y#z) `results/TODO.md` `results/<KEY>.md`\n',
     'FORMALIZATION.md': '| P | *On P*, arXiv:1 | x |\n', 'sources.toml': '[P]\ntex = "p.tex"\ntitle = "On P"\n',
     'results/TODO.md': 'todo\n', 'results/COVERAGE.md': '## Some part\n',
-    'scripts/todo.py': "open('results/TODO.md', 'w').write('todo\\n')\n",
-    'scripts/axiommath/used.py': '\n'}
+    'scripts/todo.py': "open('results/TODO.md', 'w').write('todo\\n')\n"}
 # (defect, file, what is added to it, or `None` to empty it, part of the report)
 SELF_TEST = [
     ('broken link', 'README.md', '[x](results/NO.md)', 'broken link'),
@@ -135,7 +130,6 @@ SELF_TEST = [
     ('missing configuration', 'README.md', '`comparator/NO.json`', 'missing path'),
     ('TODO.md out of date', 'results/TODO.md', 'x', 'TODO.md: was out of date'),
     ('todo.py fails', 'scripts/todo.py', 'raise SystemExit(1)', 'todo.py fails'),
-    ('used.py reports', 'scripts/axiommath/used.py', 'raise SystemExit(1)', 'axiommath-used.tsv'),
     ('no row', 'FORMALIZATION.md', None, 'no row for the preprint P'),
     ('row of no preprint', 'FORMALIZATION.md', '| Q | arXiv:2 | x |', 'the row Q'),
     ('another title', 'sources.toml', 'arxiv = "2"', 'lacks the arxiv')]

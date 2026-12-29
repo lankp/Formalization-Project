@@ -7,7 +7,7 @@
 
 `scan` reports, outside comments and strings, every `sorry` (also `sorryAx`), `admit`, `axiom`,
 `native_decide`, `unsafe`, and `set_option` of `autoImplicit`, `relaxedAutoImplicit` or
-`maxSynthPendingDepth`, in `FourierMukai/`, `FourierMukaiTest/`, `FourierMukaiExamples/` and the
+`maxSynthPendingDepth`, in `library/`, `test/`, `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples/` and the
 root files.  A folder without a Lean file, or a root file that is not there, is reported too.
 
 `inputs` lists every definition `…Input : Prop` and `…Statement : Prop` of the modules of the three
@@ -22,12 +22,12 @@ plants a defect of each kind in a small tree and expects it to be reported.
 import contextlib, io, os, re, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_gates import imports  # noqa: E402
+from check_gates import imports, source  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIBS = ('FourierMukai', 'FourierMukaiTest', 'FourierMukaiExamples')
-TIERS = ('FourierMukai', 'FourierMukaiSpaces', 'FourierMukaiFull')
-EXTRA = tuple(t + '.lean' for t in TIERS + ('FourierMukaiExamples',))
+LIBS = ('library', 'test')
+TIERS = ('DerivedCategoriesAndAlgebraicGeometry', 'DerivedCategoriesAndAlgebraicGeometrySpaces', 'DerivedCategoriesAndAlgebraicGeometryFull')
+EXTRA = tuple(f'library/{t}.lean' for t in TIERS)
 FORBIDDEN = re.compile(
     r"\bsorry(?:Ax)?\b|\badmit\b|(?<![\w.«])axiom(?![\w.'»])|\bnative_decide\b|\bunsafe\b"
     r'|set_option\s+(?:autoImplicit|relaxedAutoImplicit|maxSynthPendingDepth)\b', re.M)
@@ -39,8 +39,12 @@ DECL = re.compile(r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+)?(?:private\s+
 
 def tier_files(root):
     """The files of the modules a root file imports: the root files list every module of their tier."""
-    text = open(os.path.join(ROOT, root + '.lean'), encoding='utf8').read()
-    return [m.replace('.', '/') + '.lean' for m in imports(text) if m.startswith('FourierMukai.')]
+    text = open(os.path.join(ROOT, f'library/{root}.lean'), encoding='utf8').read()
+    names = [m for m in imports(text) if m not in TIERS]
+    for m in [m for m in names if m.startswith(root + '.')]:      # a root divided into several files
+        names.remove(m)
+        names += imports(open(os.path.join(ROOT, source(m, ROOT)), encoding='utf8').read())
+    return [f for f in (source(m, ROOT) for m in names) if f.startswith('library/')]
 
 
 def lean_files(dirs):
@@ -95,9 +99,7 @@ def scan():
         if not any(f.startswith(d + os.sep) for f in files):
             hits.append(f'{d}/: no Lean file was found')
     for e in EXTRA:
-        if os.path.exists(os.path.join(ROOT, e)):
-            files.append(e)
-        else:
+        if e not in files:
             hits.append(f'{e}: there is no such file')
     for f in files:
         code = strip(open(os.path.join(ROOT, f), encoding='utf8').read())
@@ -193,17 +195,17 @@ def inputs():
 
 
 SELF_FILES = {
-    'FourierMukai/A.lean': '/-- `sorry`, axiom -/\ntheorem a : "sorry" = "sorry" := rfl  -- sorry\n'
+    'library/A.lean': '/-- `sorry`, axiom -/\ntheorem a : "sorry" = "sorry" := rfl  -- sorry\n'
                            'def axioms_of := Foo.axiom\n',
-    'FourierMukai/B.lean': 'def b := 0\n', 'FourierMukai/C.lean': 'def c := 0\n',
-    'FourierMukaiTest/T.lean': '#print axioms a\n', 'FourierMukaiExamples/X.lean': 'def x := 0\n',
-    'FourierMukai.lean': 'import FourierMukai.A\n', 'FourierMukaiSpaces.lean': 'import FourierMukai.B\n',
-    'FourierMukaiFull.lean': 'import FourierMukai.C\n',
-    'FourierMukaiExamples.lean': 'import FourierMukaiExamples.X\n',
+    'library/B.lean': 'def b := 0\n', 'library/C.lean': 'def c := 0\n',
+    'test/T.lean': '#print axioms a\n', 'library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples/X.lean': 'def x := 0\n',
+    'library/DerivedCategoriesAndAlgebraicGeometry.lean': 'import A\n', 'library/DerivedCategoriesAndAlgebraicGeometrySpaces.lean': 'import B\n',
+    'library/DerivedCategoriesAndAlgebraicGeometryFull.lean': 'import C\n',
+    'library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples.lean': 'import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.X\n',
     'results/COVERAGE.md': 'openInput is open\n', 'results/TODO.md': '\n'}
 # (check, defect, file, its new text or what is added to it, or `None` to remove it)
 SELF_TEST = [
-    *((scan, f'{word!r}', 'FourierMukai/A.lean', word + '\n') for word in (
+    *((scan, f'{word!r}', 'library/A.lean', word + '\n') for word in (
         'example : 1 = 2 := by sorry', 'example : 1 = 2 := sorryAx _', 'example : 1 = 2 := by admit',
         'axiom z : 1 = 2', '@[simp] axiom z : 1 = 2', 'noncomputable axiom z : Nat',
         'public axiom z : Nat', 'example : 1 = 1 := by native_decide', 'unsafe def z := 0',
@@ -213,12 +215,12 @@ SELF_TEST = [
         'def q := r"\\"\nexample : 1 = 2 := by sorry',
         'def q := r#"""#\nexample : 1 = 2 := by sorry')),
     *((scan, f'sorry in {f}', f, 'example : 1 = 2 := by sorry\n') for f in (
-        'FourierMukaiTest/T.lean', 'FourierMukaiExamples/X.lean', 'FourierMukaiExamples.lean')),
-    (scan, 'no file in a folder', 'FourierMukaiExamples/X.lean', None),
-    (scan, 'no root file', 'FourierMukaiFull.lean', None),
-    *((inputs, f'{word!r} in {f}', f, word + '\n') for f in ('FourierMukai/A.lean', 'FourierMukai/C.lean')
+        'test/T.lean', 'library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples/X.lean', 'library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples.lean')),
+    (scan, 'no file in a folder', 'test/T.lean', None),
+    (scan, 'no root file', 'library/DerivedCategoriesAndAlgebraicGeometryFull.lean', None),
+    *((inputs, f'{word!r} in {f}', f, word + '\n') for f in ('library/A.lean', 'library/C.lean')
       for word in ('def zInput : Prop := 1 = 2', 'abbrev zStatement : Prop := 1 = 2')),
-    (inputs, 'a root that imports nothing', 'FourierMukaiSpaces.lean', ''),
+    (inputs, 'a root that imports nothing', 'library/DerivedCategoriesAndAlgebraicGeometrySpaces.lean', ''),
 ]
 
 
@@ -226,9 +228,9 @@ def self_test():
     global ROOT
     root, failures = ROOT, 0
     clean = [(scan, 'clean tree', None, None), (inputs, 'clean tree', None, None),
-             (inputs, 'a proposition that is proved', 'FourierMukai/B.lean',
+             (inputs, 'a proposition that is proved', 'library/B.lean',
               'def zInput : Prop := 1 = 1\ntheorem z : zInput := rfl\n'),
-             (inputs, 'a proposition listed as open', 'FourierMukai/B.lean', 'def openInput : Prop := 1 = 2\n')]
+             (inputs, 'a proposition listed as open', 'library/B.lean', 'def openInput : Prop := 1 = 2\n')]
     for want, cases in ((0, clean), (1, SELF_TEST)):
         for check, name, path, text in cases:
             files = dict(SELF_FILES)

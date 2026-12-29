@@ -1,0 +1,165 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Curves/LinearSeriesMorphism.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+-/
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import SchemeTheory.Varieties.CurveEulerBridge.Basic
+public import SchemeTheory.AlgebraicCurves.LinearSeries
+public import SchemeTheory.PropertiesOfSchemes.AffineSubsheaf.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherent.NoetherianCoherent
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Ratio
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Affine
+public import SchemeTheory.Divisors.InvertibleSheafGeneral
+public import Preliminaries.SheavesOfModules.Divisors.Reflexive.ConstantRank
+public import SchemeTheory.Divisors.Reflexive.HullExtensionUniqueness
+public import Mathlib.RingTheory.KrullDimension.Basic
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import SchemeTheory.Divisors.Meromorphic.TorsionFree
+public import SchemeTheory.PropertiesOfSchemes.FiberRank.LocallyFree
+public import SchemeTheory.PropertiesOfSchemes.Dimension
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
+public import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.TFAE
+public import SchemeTheory.Divisors.TorsionFree.Submodule
+public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
+public import SchemeTheory.Divisors.Reflexive.HullExtension
+public import SchemeTheory.Divisors.AssociatedPoints.AffineLocalization
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Module.FinitePresentation
+public import Mathlib.GroupTheory.GroupAction.Ring
+public import Mathlib.RingTheory.LocalProperties.Exactness
+public import SchemeTheory.Divisors.AssociatedPointPrime.Basic
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.RegularSectionAssociatedPoints
+public import SchemeTheory.Divisors.WeilDivisorClass.FirstChernClass
+public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
+public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
+public import SchemeTheory.Divisors.ZeroSchemeData
+public import SchemeTheory.Varieties.FiberRank.GenericPoint
+public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
+public import SchemeTheory.Divisors.Reflexive.DoubleDual
+public import SchemeTheory.Varieties.EulerCharAdditivity.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.PinnedTwist
+
+/-!
+# The morphism to projective space attached to a linear series
+
+[Stacks, Tag 0CCP] says that a `𝔤^r_d` — a linear series `(ℒ, V)` on a nonsingular proper curve
+`X` over a field `k`, [Stacks, Tag 0CCN] — gives a morphism `φ : X ⟶ ℙ^r_k` of varieties over `k`
+together with a map `α : φ ^* 𝒪(1) ⟶ ℒ` carrying `φ ^* T_0, …, φ ^* T_r` to a basis of `V`.
+
+Its proof has two halves. The first is [Stacks, Tag 01NE]: a family of global sections generating
+an invertible module gives a morphism to projective space and a comparison of the twist pinned on
+those sections. That half is available here, as
+`DCAG.TwistPullbackPinned.exists_hom_over_and_iso_pullback_twistingSheafAtUniverse`. The second
+is [Stacks, Tag 0CC4]: a basis `s_0, …, s_r` of `V` need not generate `ℒ`, but on a nonsingular
+curve the subsheaf `ℒ' ⊆ ℒ` it *does* generate is again invertible, and the first half applies to
+`ℒ'` and then composes with `ℒ' ⟶ ℒ`.
+
+This file does the composition. The second half is isolated as
+`DCAG.LinearSeriesMorphism.HasGeneratingInvertibleLift` — a hypothesis for the intermediate
+results, so that they hold for an arbitrary family of sections on an arbitrary scheme — and is
+then *discharged* for a basis of a linear series on a nonsingular proper curve, which closes
+Tag 0CCP.
+
+## Main results
+
+* `DCAG.LinearSeriesMorphism`
+  `.exists_hom_over_and_hom_pullback_twistingSheafAtUniverse_of_isRegular`:
+  **[Stacks, Tag 0CCP]**, unconditionally.
+
+## Implementation notes
+
+**How the second half is discharged.** Tag 0CC4 is
+`AlgebraicGeometry.isTorsionFree_iff_isFiniteLocallyFree` — torsion free is equivalent to finite
+locally free for a coherent module on an integral regular scheme of dimension at most one. The
+plumbing that feeds it is
+`DCAG.AlgebraicGeometry.ReflexiveModules.isInvertibleModule_spanRestrictModule`: the subsheaf
+of `ℒ` generated by finitely many global sections,
+`DCAG.AlgebraicGeometry.SpanSubsheaf.spanRestrictModule`, is coherent and torsion
+free, hence finite locally free, and its rank is one because at the generic point it is a nonzero
+subspace of the one-dimensional function-field vector space `ℒ_η`. That the basis sections
+generate its stalks is
+`DCAG.AlgebraicGeometry.SpanSubsheaf.generatesStalks_spanRangeSection`, and the
+nonvanishing input is `seriesSections_ne_zero` together with injectivity of the germ map at the
+generic point on a torsion-free module.
+
+**Nonsingularity is `[IsIntegral X]` together with `IsRegular X`.** Tag 0CCP's hypothesis is that
+`X` is a *nonsingular proper curve* over `k`, which is strictly more than what
+`AlgebraicGeometry.LinearSeries` carries — properness and `topologicalKrullDim X ≤ 1`. The two
+extra hypotheses are exactly what Tag 0CC4 consumes, and they are weaker than the source's: a
+nonsingular proper curve over `k` is in particular integral and regular, but separatedness, the
+finite type over `k` and dimension exactly one are never used.
+
+**The twist is pulled back along a composite.** The map `α` produced here has source
+`(p ≫ projectiveSpaceOver.toIntegralAtUniverse r S) ^* 𝒪(1)`, the pullback along the morphism to
+the integral model `ℙ^r_ℤ` underlying `p : X ⟶ ℙ^r_S`, rather than `p ^* 𝒪_{ℙ^r_S}(1)`. The two
+are the same sheaf, but identifying them needs the comparison of `(p ≫ q) ^*` with `p ^* ∘ q ^*`
+on sheaves of modules, which is not in the repository; this is inherited verbatim from
+`DCAG.TwistPullbackPinned.exists_hom_over_and_iso_pullback_twistingSheafAtUniverse` and is
+recorded in that file's notes for the same reason.
+
+**`V` is degree-zero cohomology, not `Γ`.** `AlgebraicGeometry.LinearSeries` takes its space of
+sections inside `AlgebraicGeometry.cohomologyOverField k f ℒ 0`, which is a right derived functor
+and not syntactically `Γ(ℒ, ⊤)`. The passage is
+`AlgebraicGeometry.cohomologyOverFieldZeroEquivSections`, a bare `Equiv` and not a `k`-linear
+one — `Γ(ℒ, ⊤)` carries no `Module k` instance. So `seriesSections` transports a family rather
+than a basis, and the basis stays on the `V` side of the bijection throughout: the statement
+asserts that the `α`-images of the pulled-back coordinates are the sections underlying a basis of
+`V`, which is Tag 0CCP's "are sent to a basis of `V`".
+
+**The invertibility hypothesis is not a `Mono`.** `HasGeneratingInvertibleLift` asks only for a
+map `ℒ' ⟶ ℒ`, not for a subsheaf inclusion, which makes the hypothesis weaker and the results
+below correspondingly stronger. Tag 0CC4 delivers the stronger subsheaf form, so nothing is lost.
+
+**The basis is produced, not received.** The unconditional statement existentially quantifies the
+basis of `V` rather than taking one as an argument, because Tag 0CCP asserts the existence of
+`φ` and `α` for *a* basis; `nonempty_basis` supplies one. The version taking a basis is
+`exists_hom_over_and_hom_pullback_twistingSheafAtUniverse_of_basis` composed with
+`hasGeneratingInvertibleLift_seriesSections`.
+
+## References
+
+* [Stacks Project, Tag 0CCP](https://stacks.math.columbia.edu/tag/0CCP)
+* [Stacks Project, Tag 0CCN](https://stacks.math.columbia.edu/tag/0CCN)
+* [Stacks Project, Tag 0CC4](https://stacks.math.columbia.edu/tag/0CC4)
+* [Stacks Project, Tag 01NE](https://stacks.math.columbia.edu/tag/01NE)
+-/
+
+@[expose] public noncomputable section
+
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open DCAG.AmpleProjectiveImmersion DCAG.ProjectiveFromSections DCAG.TwistPullbackPinned
+open DCAG.AlgebraicGeometry.SpanSubsheaf
+
+universe u
+
+namespace AlgebraicGeometry
+
+/-- **The bijection `H⁰(X, ℱ) ≃ Γ(ℱ, ⊤)` sends `0` to `0`.**
+`AlgebraicGeometry.cohomologyOverFieldZeroEquivSections` is a bare `Equiv`, so this does not come
+for free from its type; it is read off the naturality statement
+`AlgebraicGeometry.cohomologyOverFieldZeroEquivSections_cohomologyOverFieldMap` at the zero
+endomorphism of `ℱ`, whose induced map on cohomology is a linear map and therefore kills `0`,
+while its action on sections is the zero map. -/
+theorem cohomologyOverFieldZeroEquivSections_zero (k : Type u) [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of k)) (F : X.Modules) :
+    cohomologyOverFieldZeroEquivSections k f F 0 = 0 := by
+  have h := cohomologyOverFieldZeroEquivSections_cohomologyOverFieldMap k f (0 : F ⟶ F)
+    (0 : cohomologyOverField k f F 0)
+  rw [map_zero] at h
+  refine h.trans ?_
+  rw [Scheme.Modules.Hom.zero_app]
+  rfl
+
+end AlgebraicGeometry
+
+end

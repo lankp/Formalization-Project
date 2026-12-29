@@ -1,0 +1,68 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Morphisms/DimensionFormula/FunctionField.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+-/
+module
+
+public import SchemeTheory.MorphismsOfSchemes.Dominant.IntegralSchemes
+public import Mathlib.RingTheory.Algebraic.Basic
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+import Preliminaries.Tags.EgaSgaAttribute
+
+/-!
+# The function field extension of a dominant morphism of integral schemes
+
+A dominant morphism `f : X ⟶ Y` of integral schemes carries the generic point of `X` to the
+generic point of `Y`, so its stalk map at the generic point is a map of function fields
+`R(Y) → R(X)`. That extension of fields is the extension of fraction fields of the extension of
+section rings `Γ(Y, U) → Γ(X, V)` over any pair of affine opens with `V ⊆ f⁻¹(U)`, and therefore
+has the same transcendence degree. This is the identification by which the field-level
+transcendence degree `trdeg_{R(Y)} R(X)` appearing in the dimension formula (Stacks 02JU) is
+computed by the ring-level `trdeg_{Γ(Y,U)} Γ(X,V)` appearing in its algebra counterpart
+(Stacks 02IJ).
+
+## Main results
+
+* `AlgebraicGeometry.genericPoint_eq_of_isDominant`: a dominant morphism of integral schemes
+  carries the generic point to the generic point.
+
+## Implementation notes
+
+That the generic point is preserved is the second of the equivalent conditions in
+`AlgebraicGeometry.tfae_isDominant_of_isIntegral` (Stacks 0CC1), whose fourth condition
+—injectivity of `appLE` on every pair of nonempty affine opens— is the `FaithfulSMul` hypothesis
+of `Algebra.trdeg_eq_of_isFractionRing`.
+
+`functionFieldMap` is the stalk map at the generic point of `X`, precomposed with the
+comparison of the stalks of `Y` at `f (genericPoint X)` and at `genericPoint Y`. That comparison
+is written as `TopCat.Presheaf.stalkSpecializes` rather than a cast along the equality of the two
+points, because `TopCat.Presheaf.germ_stalkSpecializes` is then available to compute it.
+
+## References
+
+* [Stacks Project, Tag 0CC1](https://stacks.math.columbia.edu/tag/0CC1)
+* [Stacks Project, Tag 02JU](https://stacks.math.columbia.edu/tag/02JU)
+-/
+
+@[expose] public section
+
+open CategoryTheory TopologicalSpace
+
+universe u
+
+namespace AlgebraicGeometry
+
+variable {X Y : Scheme.{u}}
+
+/-- A dominant morphism of integral schemes carries the generic point to the generic point. -/
+lemma genericPoint_eq_of_isDominant (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y] [IsDominant f] :
+    f (genericPoint X) = genericPoint Y :=
+  (tfae_isDominant_of_isIntegral f).out 1 2 |>.mp ‹IsDominant f›
+
+end AlgebraicGeometry
+
+end

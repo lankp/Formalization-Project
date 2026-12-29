@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.LP26",
-  "solution_module": "FourierMukaiTest.Comparator.LP26",
+  "solution_module": "Comparator.LP26",
   "theorem_names": [
     "LP26.lem_aisle",
     "LP26.lem_onecell",

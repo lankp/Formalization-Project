@@ -63,11 +63,6 @@ def load_table(lines):
         if old in table:
             raise InputError(f"table line {number}: {old} is renamed twice")
         table[old] = new
-    targets = {}
-    for old, new in table.items():
-        if new in targets:
-            raise InputError(f"{targets[new]} and {old} are both renamed to {new}")
-        targets[new] = old
     return table
 
 
@@ -189,6 +184,9 @@ def compare(table, old_text, new_text, allow_new=False):
         if target != name:
             used.add(name)
         key = (kind, target)
+        if key in matched:
+            problems.append(f"{name} ({kind}): two old entries are renamed to {target}")
+            continue
         if key not in new:
             problems.append(f"{name} ({kind}): no entry {target} in the new baseline")
             continue

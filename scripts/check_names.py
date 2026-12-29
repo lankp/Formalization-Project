@@ -5,7 +5,7 @@
     scripts/check_names.py --clashes
     scripts/check_names.py --self-test
 
-For every tracked `.lean` file outside `StacksProject/` and `coordination/` (or the files given),
+For every tracked `.lean` file outside `coordination/` that is not taken from AxiomMath (or the files given),
 each identifier of the code that starts with a namespace of the library (`ROOTS`) has to denote a
 declaration of the file or of a module it imports, or a member of one (`S.mk`, `S.field`); after
 `open` it has to be a namespace of these modules.  So a merge that brings together a renaming and
@@ -18,17 +18,14 @@ taken for one of a declaration if it has an underscore after its second characte
 mathematics).
 
 The check reads the text.  It does not see names written without their full namespace, names in
-comments and strings, or names under the namespaces of Mathlib and AxiomMath, and it takes any
+comments and strings, or names under the namespaces of Mathlib, and it takes any
 name after that of a declaration for a member of it.
 
 `--clashes` looks for the declarations of the library, private ones included, whose full name is
-that of a public declaration of Mathlib or AxiomMath, in every file of the two (`LIBRARIES`) and not
-only in those the library imports: the build shows such a clash only when one file comes to import
+that of a public declaration of Mathlib or AxiomMath, in every file of Mathlib and
+every file taken from AxiomMath, and not only in those the library imports: the build shows such a clash only when one file comes to import
 both declarations.  It does not see names that an attribute (`to_additive`, `reassoc`, `simps`, ...)
 or a structure makes.
-
-A folder that a sparse checkout leaves out, as CI does with AxiomMath's, is not compared; the last
-line says so.
 
 Exit status: 0 every name is declared, or no name clashes; 1 some are not, or some do, or there is
 no Lean file to read; 2 usage error.
@@ -39,10 +36,12 @@ import re
 import subprocess
 import sys
 
-ROOTS = ("FourierMukai", "RelativeFM", "RelativeWeakApprox")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_gates import module as module_of, taken_files  # noqa: E402
+
+ROOTS = ("DCAG", "RelativeFM", "RelativeWeakApprox")
 TABLES = ("results/COVERAGE.md", "results/TAGS.md")
-LIBRARIES = (".lake/packages/mathlib/Mathlib", "StacksProject/StacksCore",
-             "StacksProject/StacksFrontier")
+MATHLIB = ".lake/packages/mathlib/Mathlib"
 EXTERNAL = {
     "AlgebraicGeometry.Space.IsQuasiAffineHom.comp", "AlgebraicGeometry.Space.localRingDimension",
     "Adjunction.CommShift", "Bicategory.mateEquiv", "CategoryTheory.Bicategory.Adjunction",
@@ -56,11 +55,12 @@ EXTERNAL = {
     "isDualizingComplex_upperShriek_obj",
     "isIso_pushforwardRightAdjointToDerivedInternalHom_and_comp_evaluationOne",
     "smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp"}
+MADE = "_assoc"  # the ending of the names that `reassoc` makes
 NAME = r"[^\W\d][\w'!?]*"
 TOKEN = re.compile(r"(?<![\w.'!?])(@?)(" + NAME + r"(?:\." + NAME + r")*)", re.UNICODE)
 MODIFIERS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|partial|public)\s+)*"
 DECLARATION = re.compile(
-    r"^((?:@\[[^\]]*\]\s*)?" + MODIFIERS + r")(theorem|lemma|def|abbrev|structure|class abbrev|"
+    r"^[ \t]*((?:@\[[^\]]*\]\s*)?" + MODIFIERS + r")(theorem|lemma|def|abbrev|structure|class abbrev|"
     r"class inductive|class|inductive|irreducible_def|instance|alias)"
     r"((?:\s+\(priority[^)]*\))?\s+)([^\s:({\[â¦ƒ,]+)", re.UNICODE)
 SCOPE = re.compile(r"^(?:@\[expose\]\s*)?(?:public\s+|noncomputable\s+)*(section|namespace|end|"
@@ -155,7 +155,7 @@ def undeclared(texts, paths=None):
             elif command:
                 stack.append(command)
                 spaces[path].update(prefixes(".".join(s[1] for s in stack if s[0] == "namespace")))
-    module = {path[:-5].replace("/", "."): path for path in texts}
+    module = {module_of(path): path for path in texts}
     imports = {path: [module[m] for m in IMPORT.findall(text) if m in module]
                for path, text in texts.items()}
     everywhere = set().union(*names.values()) if names else set()
@@ -181,8 +181,8 @@ def undeclared(texts, paths=None):
                 if name.split(".")[0] not in ROOTS or "." not in name:
                     continue
                 heads = prefixes(name)[:-1]
-                space = command == "open" and name in opened
-                if not space and not any(h in known for h in heads):
+                space = name in opened and (command == "open" or " open " in line[:m.start()])
+                if not space and not name.endswith(MADE) and not any(h in known for h in heads):
                     result.append((path, number, name, any(h in everywhere for h in heads)))
     return result
 
@@ -233,7 +233,7 @@ FIELD = re.compile(r"^\s+((?:" + NAME + r"\s+)*" + NAME + r")\s*(?::(?!=)|[({\[â
 
 def undeclared_in_tables(texts, tables):
     """`(path, line, name)` for the names of declarations in the tables that no file declares."""
-    known = {path[:-5].replace("/", ".") for path in texts}
+    known = {module_of(path) for path in texts}
     for text in texts.values():
         code, fields = mask_comments(text), None
         names = {number: full for number, full, _, _ in declarations(code)}
@@ -259,68 +259,61 @@ def undeclared_in_tables(texts, tables):
 
 
 SELF_TEST = {
-    "FourierMukai/A.lean": """namespace FourierMukai.A
-/-- `FourierMukai.A.gone` in a comment. -/
+    "library/A.lean": """namespace DCAG.A
+/-- `DCAG.A.gone` in a comment. -/
 structure S where
   field : Nat
   field_eq (n : Nat) : n = field
 @[simp] theorem S.ext' : True := trivial
-end FourierMukai.A
+end DCAG.A
 """,
-    "FourierMukai/B.lean": """import FourierMukai.A
-open FourierMukai.A FourierMukai.Gone
-example := FourierMukai.A.S.field
-example := @FourierMukai.A.S.ext'
-example := FourierMukai.A.gone "FourierMukai.A.text"
-example := _root_.FourierMukai.C.late
+    "library/B.lean": """import A
+open DCAG.A DCAG.Gone
+example := DCAG.A.S.field
+example := @DCAG.A.S.ext'
+example := DCAG.A.gone "DCAG.A.text"
+example := _root_.DCAG.C.late
 """,
-    "FourierMukai/C.lean": """import FourierMukai.B
-namespace FourierMukai
+    "library/C.lean": """import B
+namespace DCAG
 namespace C
 instance (priority := low) late : True := trivial
 end C
-end FourierMukai
-#check FourierMukai.C.late
+end DCAG
+#check DCAG.C.late
 """,
 }
-SELF_TEST_RESULT = [("FourierMukai/B.lean", 2, "FourierMukai.Gone", False),
-                    ("FourierMukai/B.lean", 5, "FourierMukai.A.gone", False),
-                    ("FourierMukai/B.lean", 6, "FourierMukai.C.late", True)]
+SELF_TEST_RESULT = [("library/B.lean", 2, "DCAG.Gone", False),
+                    ("library/B.lean", 5, "DCAG.A.gone", False),
+                    ("library/B.lean", 6, "DCAG.C.late", True)]
 
 
-SELF_TEST_TABLES = {"results/COVERAGE.md": """| `S.ext'`, `field_eq`, `FourierMukai.A.S.field_eq`, `C.late`, `FourierMukai.A.S`, `FourierMukai.A` |
-| `D_qc`, `lem:a_b`, `FourierMukai/A.lean`, `A.lean`, `List.TFAE`, `_t` |
-| `S.ext`, `FourierMukai.A.gone`, `isIso_gone`, `C.late.x`, `S.gone_eq` |
+SELF_TEST_TABLES = {"results/COVERAGE.md": """| `S.ext'`, `field_eq`, `DCAG.A.S.field_eq`, `C.late`, `DCAG.A.S`, `DCAG.A` |
+| `D_qc`, `lem:a_b`, `library/A.lean`, `A.lean`, `List.TFAE`, `_t` |
+| `S.ext`, `DCAG.A.gone`, `isIso_gone`, `C.late.x`, `S.gone_eq` |
 """}
 SELF_TEST_TABLES_RESULT = [("results/COVERAGE.md", 3, name) for name in
-                           ("S.ext", "FourierMukai.A.gone", "isIso_gone", "C.late.x", "S.gone_eq")]
+                           ("S.ext", "DCAG.A.gone", "isIso_gone", "C.late.x", "S.gone_eq")]
 
 
-SELF_TEST_LIBRARY = """/- theorem FourierMukai.C.late in a comment -/
-namespace FourierMukai
+SELF_TEST_LIBRARY = """/- theorem DCAG.C.late in a comment -/
+namespace DCAG
 namespace A
 private theorem S.ext' : True := trivial
 @[simp]
 public theorem S.other : True := trivial
 end A
-theorem _root_.FourierMukai.C.late : True := trivial
+theorem _root_.DCAG.C.late : True := trivial
 theorem late : True := trivial
-end FourierMukai
+end DCAG
 """
-SELF_TEST_LIBRARY_RESULT = [(8, "FourierMukai.C.late")]
-
-
-def is_left_out(folder):
-    """Whether git tracks files in `folder` and this sparse checkout leaves all out."""
-    lines = subprocess.run(["git", "ls-files", "-t", "--", folder],
-                           capture_output=True, text=True, check=True).stdout.splitlines()
-    return bool(lines) and all(line.startswith("S ") for line in lines)
+SELF_TEST_LIBRARY_RESULT = [(8, "DCAG.C.late")]
 
 
 def main(argv):
     if argv[1:] == ["--self-test"]:
-        names = {"late": {"FourierMukai.C.late"}, "ext'": {"FourierMukai.A.S.ext'"},
-                 "other": {"FourierMukai.S.other"}}
+        names = {"late": {"DCAG.C.late"}, "ext'": {"DCAG.A.S.ext'"},
+                 "other": {"DCAG.S.other"}}
         result = (undeclared(SELF_TEST), undeclared_in_tables(SELF_TEST, SELF_TEST_TABLES),
                   declared_among(SELF_TEST_LIBRARY, names))
         passed = result == (SELF_TEST_RESULT, SELF_TEST_TABLES_RESULT, SELF_TEST_LIBRARY_RESULT)
@@ -330,7 +323,7 @@ def main(argv):
     if any(a.startswith("-") for a in argv[1:]) and not clash:
         print(__doc__)
         return 2
-    paths = subprocess.run(["git", "ls-files", "*.lean", ":!StacksProject", ":!coordination"],
+    paths = subprocess.run(["git", "ls-files", "*.lean", ":!coordination"],
                            check=True, capture_output=True, text=True).stdout.split()
     if not paths:
         print("check_names: git lists no Lean file")
@@ -344,21 +337,19 @@ def main(argv):
         with open(path, encoding="utf-8") as f:
             texts[path] = f.read()
     if clash:
-        libraries = {top: [os.path.join(folder, name) for folder, _, files in os.walk(top)
-                           for name in files if name.endswith(".lean")] for top in LIBRARIES}
-        left_out = [top for top in LIBRARIES if not libraries[top] and is_left_out(top)]
-        empty = [top for top in LIBRARIES if not libraries[top] and top not in left_out]
-        if empty:
-            print("check_names: no Lean file in " + " ".join(empty))
+        taken = set(taken_files())
+        libraries = [os.path.join(folder, name) for folder, _, files in os.walk(MATHLIB)
+                     for name in files if name.endswith(".lean")]
+        if not libraries:
+            print(f"check_names: no Lean file in {MATHLIB}")
             return 1
-        found = clashes(texts, sorted(sum(libraries.values(), [])))
+        libraries = sorted(libraries) + sorted(taken)
+        found = clashes({path: text for path, text in texts.items() if path not in taken}, libraries)
         for path, number, name, other, line in found:
             print(f"{path}:{number}: {name} is declared in {other}:{line} too")
-        note = f"; not compared, left out of this checkout: {' '.join(left_out)}" if left_out else ""
-        print(f"check_names: {len(found)} name(s) of Mathlib or AxiomMath declared again, "
-              f"{sum(map(len, libraries.values()))} files read{note}")
+        print(f"check_names: {len(found)} name(s) of Mathlib or AxiomMath declared again, {len(libraries)} files read")
         return 1 if found else 0
-    result = undeclared(texts, argv[1:])
+    result = undeclared(texts, argv[1:] or sorted(set(paths) - set(taken_files())))
     for path, number, name, elsewhere in result:
         print(f"{path}:{number}: {name} is "
               + ("declared in a module that is not imported" if elsewhere else "not declared"))

@@ -51,10 +51,10 @@ lake build                            # first tier
 | Tier | Command | Needs | First build |
 |---|---|---|---|
 | first: Mathlib alone | `lake build` | 15 GB of disk | minutes |
-| second: algebraic spaces | `lake build FourierMukaiSpaces` | about 6 700 more modules | more than an hour |
-| third: everything | `lake build FourierMukaiFull` | 30 GB of disk, 16 GB of memory, 16 GB of swap | about 17 hours |
+| second: algebraic spaces | `lake build DerivedCategoriesAndAlgebraicGeometrySpaces` | some of AxiomMath's files | 2 to 3 hours |
+| third: everything | `lake build DerivedCategoriesAndAlgebraicGeometryFull` | 30 GB of disk, 16 GB of memory, 16 GB of swap | 6 to 8 hours |
 
-`scripts/axiommath/resume_build.sh start FourierMukaiFull` builds in the background and can be resumed.
+`scripts/axiommath/resume_build.sh start DerivedCategoriesAndAlgebraicGeometryFull` builds in the background and can be resumed.
 
 ## How to check this formalization
 
@@ -71,23 +71,23 @@ from Lean's three standard axioms.  For [LP26], first tier:
 
 ```bash
 sudo apt-get install -y bubblewrap
-lake build Preprints.LP26 FourierMukaiTest.Comparator.LP26
+lake build Preprints.LP26 Comparator.LP26
 lake comparator --config comparator/LP26.json     # ends with "Your solution is okay!"
 ```
 
 [`results/VERIFICATION.md`](results/VERIFICATION.md) covers the other tiers.
 
-**What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use: at most
-4 500, all in this repository.  [The list](artifacts/trusted-base/README.md) says how each
+**What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use: about
+5 400, all in this repository.  [The list](artifacts/trusted-base/README.md) says how each
 was read.
 
 ## Attribution
 
 - **AxiomMath/Stacks** (<https://github.com/AxiomMath/Stacks>, Apache 2.0), by Axiom Math: Kenny Lau, Brian
   Nugent, Ashvin A. Swaminathan and Yunzhou Xie, with AxiomProver.  The foundations on algebraic spaces rest
-  on this Lean formalization of the Stacks Project.  **The copy in [`StacksProject/`](StacksProject/) is
-  modified**: 108 files are changed and 21 added, listed in
-  [`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md).
+  on this Lean formalization of the Stacks Project.  **What the library needs of it
+  stands in [`library/`](library/), modified**: [`results/axiommath-files.tsv`](results/axiommath-files.tsv) names the
+  origin of each file and how it was changed, [`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md) the corrections.
 - **The Stacks Project** (<https://stacks.math.columbia.edu>, the Stacks project authors, GNU Free
   Documentation Licence): the source of the foundational statements and their tags.  Its text is not copied.
 - **Mathlib** (<https://github.com/leanprover-community/mathlib4>, the Mathlib community, Apache 2.0).
@@ -97,4 +97,4 @@ was read.
 
 ## Licence
 
-Apache 2.0: [`LICENSE`](LICENSE), and for AxiomMath's code [`StacksProject/LICENSE`](StacksProject/LICENSE).
+Apache 2.0: [`LICENSE`](LICENSE), also for AxiomMath's code.

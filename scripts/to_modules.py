@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Move Lean files to the module system.
 
-    python3 scripts/to_modules.py [FILE]...     the given files, or every file of `FourierMukai/`
+    python3 scripts/to_modules.py [FILE]...     the given files, or every file of `library/`
     python3 scripts/to_modules.py --self-test
 
 After the header of a file comes `module`, every `import` becomes a `public import`, and after the
@@ -22,7 +22,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_gates import after_imports, git_files, import_block, imports  # noqa: E402
+from check_gates import after_imports, git_files, import_block, imports, source  # noqa: E402
 from verify_sources import strip  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,9 +39,9 @@ DEFINITION = re.compile(rf'^\s*(?:{MODIFIER}\s+)*{KEYWORD}\b', re.M)
 UNKNOWN = re.compile(r'(?<![\w.])(?:def|abbrev|structure|inductive|irreducible_def|opaque|notation\d*)(?![\w.])')
 SCOPE = re.compile(r'^(?:(?:@\[expose\]|public|meta|noncomputable)\s+)*(section|namespace|mutual|end)\b', re.M)
 # The definitions whose body names private declarations outside a proof: it cannot be shown.
-_TATE = 'FourierMukai/ForStacks/RingTheory/DividedPowers/TateResolution/'
+_TATE = 'library/Preliminaries/DividedPowerAlgebra/TateResolution/'
 HIDDEN = {
-    'FourierMukai/ForMathlib/CategoryTheory/Shift/ExtendFamily.lean': ['ofShiftClosure'],
+    'library/Preliminaries/DerivedCategories/Shift/ExtendFamily.lean': ['ofShiftClosure'],
     _TATE + 'AcyclicClosureExistence.lean': ['TateDatum.minimalCycles'],
     _TATE + 'CycleTower.lean': ['cycleTowerDifferential'],
     _TATE + 'CycleTowerResolution.lean': ['cycleTowerAugmentation'],
@@ -144,7 +144,7 @@ def run(paths, read):
             errors.append(f'{path}: {error}')
     for path in texts:
         for mod in imports(texts[path]):
-            other = mod.replace('.', '/') + '.lean'
+            other = source(mod)
             text = texts.get(other) or read(other)
             if text is not None and not is_module(text):
                 errors.append(f'{path}: imports `{mod}`, which is not a module')
@@ -226,9 +226,9 @@ def main(argv):
     if any(a.startswith('-') for a in argv[1:]):
         print(__doc__)
         return 0 if argv[1] in ('-h', '--help') else 2
-    paths = argv[1:] or [f for f in git_files() if f.startswith('FourierMukai/') and f.endswith('.lean')]
+    paths = argv[1:] or [f for f in git_files() if f.startswith('library/') and f.endswith('.lean')]
     if not paths:
-        print('to_modules: git lists no file of `FourierMukai/`')
+        print('to_modules: git lists no file of `library/`')
         return 1
     texts, errors = run(paths, read)
     for error in errors:

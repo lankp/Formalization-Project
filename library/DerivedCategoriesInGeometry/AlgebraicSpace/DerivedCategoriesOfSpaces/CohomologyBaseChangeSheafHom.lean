@@ -1,0 +1,118 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Spaces/Perfect/CohomologyBaseChangeSheafHom.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+-/
+module
+
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangePseudoCoherent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMap
+
+/-!
+# Cohomology and base change for the derived internal Hom
+
+Let `f : X ⟶ Y` be a morphism of finite presentation of algebraic spaces, `E` a perfect object
+of `D(𝒪_X)` and `𝒢^•` a bounded complex of `𝒪_X`-modules of finite presentation, flat over `Y`,
+with support proper over `Y`. Since `R𝓗om(E, 𝒢^•) ≅ E^∨ ⊗^L 𝒢^•` with `E^∨` perfect (Stacks
+08JJ), perfectness of `Rf_*R𝓗om(E, 𝒢^•)` (Stacks 0A1R) follows from Stacks 0A1P for `E^∨`.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackQComparison`: the comparison
+  `Lg^*𝒢^• ⟶ g^*𝒢^•` from the derived to the degreewise pullback of a complex.
+
+## Main results
+
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap_eq_homEquiv_counit`: the map of
+  Stacks 08JF of the base, as the adjoint of the comparison of Stacks 07A4 followed by the derived
+  pullback of the evaluation.
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe u
+
+namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+attribute [local instance 10000] HasDerivedCategory.standard
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
+
+section BaseChange
+
+variable {X' Y' : AlgebraicSpaces B S hS}
+
+/-- **The map of Stacks 08JF for a morphism of algebraic spaces**,
+`Lg^*R𝓗om(E, K) ⟶ R𝓗om(Lg^*E, Lg^*K)`
+(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap`), is adjoint, under Stacks 08J8
+on the source, to `Lg^*R𝓗om(E, K) ⊗^L Lg^*E ≅ Lg^*(R𝓗om(E, K) ⊗^L E) ⟶ Lg^*K`, the inverse of
+the isomorphism of Stacks 07A4 followed by `Lg^*` of the evaluation map. -/
+theorem smallEtaleDerivedPullbackSheafHomMap_eq_homEquiv_counit (g : X' ⟶ X)
+    (E K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
+    smallEtaleDerivedPullbackSheafHomMap g E K =
+      ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X'
+          ((smallEtaleDerivedModulePullback B S hS g).obj E)).homEquiv
+        ((smallEtaleDerivedModulePullback B S hS g).obj
+          (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj K))
+        ((smallEtaleDerivedModulePullback B S hS g).obj K))
+        ((smallEtaleDerivedPullbackTensorIso g).inv.app
+            (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj K, E) ≫
+          (smallEtaleDerivedModulePullback B S hS g).map
+            ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X E).counit.app K)) := by
+  apply (smallEtaleTensorHomEquiv B S hS X' _ _ _).injective
+  rw [smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap]
+  dsimp only [smallEtaleTensorHomEquiv]
+  rw [Equiv.symm_apply_apply, Adjunction.homEquiv_counit]
+  simp
+
+/-- **The comparison from the derived to the degreewise pullback of a complex**,
+`Lg^*𝒢^• ⟶ g^*𝒢^•`, with the degreewise pullback that of the morphism of small étale ringed
+topoi: the canonical map of the left derived functor `Lg^*` at `𝒢^•`. -/
+def smallEtaleDerivedPullbackQComparison (g : X' ⟶ X)
+    (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
+    (smallEtaleDerivedModulePullback B S hS g).obj (DerivedCategory.Q.obj G) ⟶
+      DerivedCategory.Q.obj
+        (((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+          (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
+          (smallEtaleRingedToposHom B S hS g).toModulesHom).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj G) :=
+  (smallEtaleDerivedModulePullback B S hS g).map
+      ((DerivedCategory.quotientCompQhIso _).inv.app G) ≫
+    (smallEtaleDerivedModulePullbackComparison B S hS g).app
+      ((HomotopyCategory.quotient _ _).obj G) ≫
+    (DerivedCategory.quotientCompQhIso _).hom.app _
+
+/-- **The comparison from the derived to the degreewise pullback of a complex**,
+`Lg^*𝒢^• ⟶ g^*𝒢^•`: the canonical map of the left derived functor `Lg^*` at `𝒢^•`, followed by
+the identification of the degreewise pullback of the morphism of small étale ringed topoi with
+`AlgebraicGeometry.Space.modulePullback`. -/
+def smallEtaleDerivedModulePullbackQComparison (g : X' ⟶ X)
+    (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
+    (smallEtaleDerivedModulePullback B S hS g).obj (DerivedCategory.Q.obj G) ⟶
+      DerivedCategory.Q.obj
+        (((modulePullback B S hS g).mapHomologicalComplex (ComplexShape.up ℤ)).obj G) :=
+  let F := DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+    (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
+    (smallEtaleRingedToposHom B S hS g).toModulesHom
+  let G' : type_of% F := modulePullback B S hS g
+  haveI : G'.Additive := modulePullback_additive g
+  smallEtaleDerivedPullbackQComparison g G ≫
+    DerivedCategory.Q.map ((NatIso.mapHomologicalComplex (F := F) (G := G')
+      (pullbackModulesIsoModulePullback B S hS g) (ComplexShape.up ℤ)).hom.app G)
+
+end BaseChange
+
+end AlgebraicGeometry.Space
+
+end

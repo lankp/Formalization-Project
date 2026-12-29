@@ -3,21 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.Examples.EllipticFibration.Defs
-import FourierMukai.WeakApproximability.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
-import StacksFrontier.AlgebraicGeometry.Spaces.Separated
+import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+import TriangulatedCategories.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
+import TriangulatedCategories.WeakApproximability.Defs
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
 
 /-!
 # The numbered results of [GL26] proved in the second tier
 
-Each numbered result of [GL26] whose tagged declaration needs the modules of `FourierMukaiSpaces`
+Each numbered result of [GL26] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometrySpaces`
 (AxiomMath's algebraic spaces) and whose statement does not involve the derived category, stated
 against the vocabulary of the `Defs.lean` files it imports and proved by `sorry`: the
 challenge of Lake's comparator `comparator/Spaces/GL26.json`, whose solution is
-`FourierMukaiTest/Comparator/Spaces/GL26.lean`.  The results whose proofs need Mathlib alone are
+`test/Comparator/Spaces/GL26.lean`.  The results whose proofs need Mathlib alone are
 stated in `Preprints/GL26.lean`; a result is stated in one tier.  A theorem is named after the
 label of its result.  The results not stated are listed, with the reason, in
 `Preprints/GL26.todo`.
@@ -32,7 +33,7 @@ namespace GL26
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
+open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 
 universe u
 
@@ -48,7 +49,7 @@ morphism from a field such that $t(\operatorname{Spec}(k))=p$, then $t$ represen
 [Stacks, Tag 03BT]). -/
 theorem lem_factor_residual_gerbes {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))}
     {σ : Spec (.of k) ⟶ S} {X : AlgebraicSpaces B S hS}
-    (t : FourierMukai.AlgebraicSpace.fieldSpace hS hk σ ⟶ X)
+    (t : DCAG.AlgebraicSpace.fieldSpace hS hk σ ⟶ X)
     {p : Pts X} (hp : p ∈ Set.range (ptsMap t)) : (ofHom t).Represents p := by
   sorry
 
@@ -69,7 +70,7 @@ theorem rmk_topological_fact_for_stacks
 
 section CompactGeneration
 
-open FourierMukai.WeakApproximability
+open DCAG.WeakApproximability
 
 universe w v₁ v₂ u₁ u₂
 
@@ -88,7 +89,7 @@ Source statement: Assume $\mathcal{T}$ has small coproducts.  Then $G\in \mathca
 generates $\mathcal{T}$ if, and only if, $\overline{\langle G \rangle} = \mathcal{T}$. -/
 theorem lem_localizing_iff_cpt_gen {G : C} (hG : IsCompactAb.{w} G) :
     IsZeroDetecting G ↔
-      FourierMukai.CategoricalPreliminaries.ObjectProperty.localizingClosure.{w}
+      DCAG.CategoricalPreliminaries.ObjectProperty.localizingClosure.{w}
         (ObjectProperty.singleton G) = ⊤ := by
   sorry
 
@@ -117,7 +118,7 @@ end CompactGeneration
 
 section EllipticFibration
 
-open FourierMukai.Examples.Elliptic
+open DCAG.Examples.Elliptic
 
 /-- **Reminder 11.2** (`rem:elliptic_fibration`), the definition: a morphism `f : Y ⟶ X` of
 algebraic spaces is an elliptic `X`-fibration (`IsEllipticFibration`) if and only if `X` and `Y` are

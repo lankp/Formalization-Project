@@ -1,0 +1,841 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import DerivedCategoriesAndAlgebraicGeometryFull
+
+/-!
+# Axiom audit of the modules of `DerivedCategoriesAndAlgebraicGeometryFull` on complete
+intersections
+
+The `#print axioms` lines of the declarations of the modules of
+`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the sheaf
+Ext and Hochschild cohomology of complete intersections and the invariance of complete intersections
+under derived equivalence; each must report only `propext`, `Classical.choice` and `Quot.sound`.
+It needs the full AxiomMath build.
+-/
+
+-- [Lan26l] §2.5, §2.6 and Lemma 3.1: the sheaf Ext of bounded coherent complexes, the
+-- local-to-global spectral sequence, the skyscraper sheaf of a closed point
+-- (`SingularityTheory/CompleteIntersection/Defs.lean`):
+#print axioms AlgebraicGeometry.Scheme.stalkStructureMap
+#print axioms DCAG.CompleteIntersection.skyscraperObj
+-- (`library/Preliminaries/CommutativeAlgebra/CategoryOfModules/ResidueField.lean`):
+#print axioms ModuleCat.extendScalarsQuotientIsoResidueField
+#print axioms ModuleCat.residueFieldIsoRestrictScalars
+-- (`library/Preliminaries/HomologicalAlgebra/SpectralSequence/AbutsToFiltration.lean`):
+#print axioms CategoryTheory.SpectralSequence.AbutsTo.exists_filtration_of_isZero_pageInfinity
+-- (`library/Preliminaries/HomologicalAlgebra/SpectralSequence/Degeneration.lean`):
+#print axioms CategoryTheory.SpectralSequence.degeneratesAt_of_isZero_page
+#print axioms CategoryTheory.SpectralSequence.AbutsTo.nonempty_iso_page
+-- (`library/Preliminaries/CohomologyOnSites/HypercohomologyEdge.lean`):
+#print axioms
+    DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyComparison_of_isStrictlyGE_self
+#print axioms
+    DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_derivedHomologyComparison_app_of_isGE_self
+#print axioms
+    DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_derivedHomologyComparison_app_of_distinguished
+-- (`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/EdgeMorphism.lean`):
+#print axioms AlgebraicGeometry.nonempty_iso_page_two_hypercohomologySpectralSequence
+#print axioms AlgebraicGeometry.homologyRightDerivedGlobalSectionsEdge
+#print axioms AlgebraicGeometry.isZero_homology_rightDerivedGlobalSections_of_isLE
+#print axioms AlgebraicGeometry.isIso_homologyRightDerivedGlobalSectionsEdge_app
+#print axioms
+    AlgebraicGeometry.isIso_homologyComparison_of_isIso_homologyRightDerivedGlobalSectionsEdge
+-- (`library/SchemeTheory/CohomologyOfSchemes/CohomologyAboveDimension.lean`):
+#print axioms AlgebraicGeometry.isZero_rightDerivedPlus_groupSections_of_topologicalKrullDim_le
+-- (`library/SchemeTheory/CohomologyOfSchemes/LerayDegeneration.lean`):
+#print axioms AlgebraicGeometry.nonempty_iso_leray_page_two
+#print axioms AlgebraicGeometry.abutsTo_leray_single
+#print axioms AlgebraicGeometry.isZero_leray_page_two
+#print axioms AlgebraicGeometry.degeneratesAt_leray
+#print axioms AlgebraicGeometry.nonempty_iso_rightDerived_pushforward_of_isZero
+#print axioms AlgebraicGeometry.nonempty_iso_rightDerived_pushforward_of_isAffineHom
+#print axioms AlgebraicGeometry.isZero_rightDerived_pushforward_of_isAffine
+-- (`Scheme/DerivedCategoriesOfSchemes/PushforwardResidueField.lean`):
+#print axioms AlgebraicGeometry.nonempty_iso_rightDerived_zero_pushforward_tilde
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedGlobalSectionsToSpecGamma.lean`):
+#print axioms AlgebraicGeometry.globalSectionsIsoGlobalSectionsOverToSpecΓ
+#print axioms AlgebraicGeometry.rightDerivedGlobalSectionsIsoDerivedGlobalSectionsOver
+#print axioms AlgebraicGeometry.canonicalTruncationRΓIsoDerivedGlobalSectionsOver
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedPullbackFlat.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.derivedPullbackModules
+#print axioms AlgebraicGeometry.Scheme.Modules.homologyDerivedPullbackIso
+#print axioms AlgebraicGeometry.Scheme.Modules.derivedPullbackDerivedSheafHomIso
+#print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback
+#print axioms AlgebraicGeometry.Scheme.Modules.isZero_derivedPullback_fromSpecStalk_iff
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedPushforwardAffine.lean`):
+#print axioms
+    AlgebraicGeometry.Scheme.Modules.isIso_derivedPushforwardModulesUnit_app_of_isAffineHom
+#print axioms AlgebraicGeometry.Scheme.Modules.derivedPushforwardModulesSingleIso
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedSheafHomOverRing.lean`):
+#print axioms AlgebraicGeometry.RingedSite.sectionsOverRing
+#print axioms AlgebraicGeometry.RingedSite.sectionsOverRingForgetUnit
+#print axioms AlgebraicGeometry.RingedSite.isRightDerivedFunctor_sectionsOverRingForgetUnit
+#print axioms AlgebraicGeometry.RingedSite.sectionsOverRingForgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingForgetIso
+#print axioms AlgebraicGeometry.RingedSite.sectionsOverRing_map_smul_id
+#print axioms AlgebraicGeometry.RingedSite.terminalSectionRingHom_map_smul_eq_smul
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_comp_map
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_smul
+#print axioms
+    AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_naturality
+#print axioms AlgebraicGeometry.homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv
+#print axioms
+    AlgebraicGeometry.homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv_naturality
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedTilde/DerivedHom.lean`):
+#print axioms AlgebraicGeometry.derivedGlobalSectionsDerivedSheafHomTildeIso
+#print axioms AlgebraicGeometry.homologyDerivedHomLinearEquiv
+#print axioms AlgebraicGeometry.homologyDerivedHomLinearEquiv_map_hom
+#print axioms AlgebraicGeometry.homologyDerivedHomLinearEquiv_map_derivedSheafHom
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedTilde/GlobalSections.lean`):
+#print axioms AlgebraicGeometry.derivedGlobalSectionsTildeIso
+#print axioms AlgebraicGeometry.tildeDerivedGlobalSectionsIso
+#print axioms AlgebraicGeometry.isQuasicoherent_homology_of_derivedCategoryB_isCoherent
+#print axioms AlgebraicGeometry.derivedCategoryBBounded_finite_derivedGlobalSectionsOver
+#print axioms AlgebraicGeometry.isPseudoCoherent_of_derivedCategoryBBounded_finite
+#print axioms AlgebraicGeometry.derivedGlobalSectionsOver_map_tildeDerivedGlobalSectionsIso_hom
+#print axioms AlgebraicGeometry.bijective_derivedGlobalSectionsOver_map
+#print axioms AlgebraicGeometry.derivedGlobalSectionsHomShiftLinearEquiv
+#print axioms AlgebraicGeometry.derivedGlobalSectionsHomShiftLinearEquiv_apply
+-- (`Scheme/DerivedCategoriesOfSchemes/GlobalDerivedHomLinear.lean`):
+#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions
+#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions_apply
+#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions_smul_id
+#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions_smul
+#print axioms
+    AlgebraicGeometry.Scheme.homologyRightDerivedSectionsDerivedSheafHomLinearEquivOverField
+#print axioms
+    AlgebraicGeometry.Scheme.homologyRightDerivedSectionsDerivedSheafHomLinearEquivOverField_apply
+-- (`library/SchemeTheory/Schemes/Modules/PushforwardRestrict.lean`):
+#print axioms AlgebraicGeometry.restrictScalarsResidueFieldIsoQuotient
+#print axioms AlgebraicGeometry.restrictPushforwardUnitSpecResidueFieldIsoTilde
+-- (`library/SchemeTheory/Schemes/Modules/ResidueFieldChart.lean`):
+#print axioms AlgebraicGeometry.Scheme.germ_mem_maximalIdeal_of_app_fromSpecResidueField_eq_zero
+#print axioms DCAG.ClosedImmersion.annihilatedByKer_iff
+#print axioms DCAG.ClosedImmersion.annihilatedByKer_fromSpecResidueField
+#print axioms AlgebraicGeometry.Scheme.Modules.maximalIdeal_le_annihilator_stalk_of_le_annihilator
+#print axioms AlgebraicGeometry.Scheme.Modules.extendScalarsToResidueFieldIso
+#print axioms AlgebraicGeometry.Scheme.Modules.pullbackFromSpecResidueFieldIsoTilde
+-- (`library/SchemeTheory/Schemes/Modules/StalkTilde.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule_restrictStalkHom
+#print axioms AlgebraicGeometry.Scheme.Modules.restrictStalkHom_smul_inv_stalkMap
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule_smul
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkLinearEquivLocalizedModule
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkIsoExtendScalarsLocalization
+-- (`library/SchemeTheory/Varieties/StalkStructureMap.lean`):
+#print axioms AlgebraicGeometry.Scheme.stalkStructureMap_eq_comp
+#print axioms AlgebraicGeometry.Scheme.stalkStructureMap_apply
+#print axioms AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap
+#print axioms AlgebraicGeometry.Scheme.residueFieldAlgEquivResidueFieldStalk
+-- (`library/Preliminaries/MoreOnAlgebra/Ext/FlatBaseChange.lean`):
+#print axioms DCAG.DerivedHom.BaseChangeIso.extendScalarsHomologyDerivedHomRestrictScalarsIso
+#print axioms DCAG.DerivedHom.BaseChangeIso.derivedHomBaseChangeIso
+#print axioms DCAG.DerivedHom.BaseChangeIso.extendScalarsHomologyDerivedHomIso
+#print axioms DCAG.DerivedHom.BaseChangeIso.extendScalarsHomologyDerivedHomSingleIso
+-- (`library/Preliminaries/MoreOnAlgebra/Ext/Single.lean`):
+#print axioms CochainComplex.homComplexRSingleXLinearEquiv
+#print axioms CochainComplex.annihilator_le_annihilator_homComplexR_single_X
+#print axioms DCAG.DerivedHom.exists_linearEquiv_homology_derivedHom_single
+#print axioms DCAG.DerivedHom.finite_homology_derivedHom_single
+#print axioms DCAG.DerivedHom.annihilator_le_annihilator_homology_derivedHom_single
+#print axioms DCAG.DerivedHom.finite_homology_derivedHom_quotient
+#print axioms DCAG.DerivedHom.le_annihilator_homology_derivedHom_quotient
+-- (`SingularityTheory/LocalRings/BettiNumberExt.lean`):
+#print axioms IsLocalRing.length_ext_residueField_eq_bettiNumber
+#print axioms IsLocalRing.isFiniteLength_ext_residueField
+#print axioms IsLocalRing.finite_and_finrank_ext_residueField
+-- (`library/Preliminaries/CohomologyOfSheaves/GlobalDerivedHomLinear.lean`):
+#print axioms DerivedCategory.smul_eq_smul_of_forall
+#print axioms AlgebraicGeometry.RingedSite.smul_id_eq_terminalSectionRingHom_smul_id
+#print axioms AlgebraicGeometry.RingedSite.terminalSectionRingHom_smul_eq_smul
+#print axioms AlgebraicGeometry.RingedSite.rightDerivedSections_map_smul_id
+#print axioms AlgebraicGeometry.RingedSite.globalDerivedHomDegreeEquiv_naturality_target
+#print axioms AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsDerivedSheafHomAddEquiv
+#print axioms
+    AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsDerivedSheafHomAddEquiv_comp_map
+#print axioms AlgebraicGeometry.RingedSite.homology_rightDerivedSections_derivedSheafHom_map_smul_id
+#print axioms AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsDerivedSheafHomAddEquiv_smul
+#print axioms AlgebraicGeometry.RingedSpace.linearGlobalFunctions
+#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomAddEquiv_smul
+#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomLinearEquiv
+#print axioms
+    AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomLinearEquiv_apply
+-- (`library/Preliminaries/CohomologyOnSites/RightDerivedSections.lean`):
+#print axioms AlgebraicGeometry.RingedSite.moduleGlobalSectionsIsoSectionsOverObject
+#print axioms AlgebraicGeometry.RingedSite.rightDerivedSectionsForgetUnit
+#print axioms AlgebraicGeometry.RingedSite.isRightDerivedFunctor_rightDerivedSectionsForgetUnit
+#print axioms AlgebraicGeometry.RingedSite.rightDerivedSectionsForgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsForgetIso
+#print axioms AlgebraicGeometry.RingedSpace.rightDerivedSectionsForgetIso
+#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsForgetIso
+#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomAddEquiv
+#print axioms
+    AlgebraicGeometry.RingedSpace.nonempty_homology_rightDerivedSections_derivedSheafHom_addEquiv
+-- (`SingularityTheory/CompleteIntersection/DerivedSheafHom.lean`):
+#print axioms DCAG.CompleteIntersection.isZero_homology_derivedSheafHom
+#print axioms DCAG.CompleteIntersection.isZero_derivedSheafExt
+#print axioms DCAG.CompleteIntersection.isBoundedBelow_derivedSheafHom_of_isZero_homology
+#print axioms DCAG.CompleteIntersection.isCoherent_homology_derivedSheafHom_of_bounded
+#print axioms DCAG.CompleteIntersection.isCoherent_derivedSheafExt
+#print axioms
+    DCAG.CompleteIntersection.derivedCategoryBPlus_isCoherent_derivedSheafHom_of_bounded
+#print axioms DCAG.CompleteIntersection.derivedSheafHomRestrictIso
+-- (`SingularityTheory/CompleteIntersection/DerivedSheafHomSupport.lean`):
+#print axioms DCAG.CompleteIntersection.derivedPullbackFromSpecStalkDerivedSheafHomIso
+#print axioms DCAG.CompleteIntersection.derivedSupp_derivedSheafHom_subset
+-- (`SingularityTheory/CompleteIntersection/LocalToGlobal.lean`):
+#print axioms DCAG.CompleteIntersection.nonempty_iso_page_two_localToGlobal
+#print axioms DCAG.CompleteIntersection.nonempty_iso_page_two_localToGlobal_rightDerived
+#print axioms DCAG.CompleteIntersection.localToGlobalEdge
+#print axioms DCAG.CompleteIntersection.instLinearGlobalFunctionsModules
+#print axioms DCAG.CompleteIntersection.homologyRΓDerivedSheafHomLinearEquiv
+#print axioms DCAG.CompleteIntersection.homologyRΓDerivedSheafHomLinearEquivOverField
+#print axioms DCAG.CompleteIntersection.isZero_page_two_localToGlobal_of_lt
+#print axioms DCAG.CompleteIntersection.abutsTo_localToGlobal
+#print axioms DCAG.CompleteIntersection.isZero_page_two_localToGlobal_of_neg
+#print axioms DCAG.CompleteIntersection.isZero_page_two_localToGlobal_of_lt_or_lt
+#print axioms DCAG.CompleteIntersection.isZero_page_two_localToGlobal
+#print axioms DCAG.CompleteIntersection.exists_filtration_localToGlobal
+-- (`SingularityTheory/CompleteIntersection/SheafExt.lean`):
+#print axioms
+    DCAG.CompleteIntersection.derivedCategoryBBounded_isCoherent_restrictFunctor_mapDerivedCategory
+#print axioms
+    DCAG.CompleteIntersection.derivedCategoryBBounded_finite_derivedGlobalSections_restrict
+#print axioms DCAG.CompleteIntersection.isPseudoCoherent_derivedGlobalSections_restrict
+#print axioms DCAG.CompleteIntersection.plus_derivedGlobalSections_restrict
+#print axioms DCAG.CompleteIntersection.tildeDerivedGlobalSectionsRestrictIso
+#print axioms DCAG.CompleteIntersection.derivedSheafHomRestrictIsoTilde
+#print axioms DCAG.CompleteIntersection.affineDerivedHomIso
+#print axioms DCAG.CompleteIntersection.affineDerivedHomIso_hom
+#print axioms DCAG.CompleteIntersection.nonempty_iso_derivedGlobalSections_derivedSheafHom
+#print axioms
+    DCAG.CompleteIntersection.isQuasicoherent_homology_restrictFunctor_derivedSheafHom
+#print axioms DCAG.CompleteIntersection.isQuasicoherent_restrictFunctor_derivedSheafExt
+#print axioms DCAG.CompleteIntersection.derivedGlobalSectionsRestrictDerivedSheafHomIso
+#print axioms DCAG.CompleteIntersection.globalSectionsDerivedSheafExtIso
+#print axioms DCAG.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv
+#print axioms DCAG.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv
+#print axioms
+    DCAG.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv_apply
+#print axioms DCAG.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv_apply
+#print axioms DCAG.CompleteIntersection.derivedSheafExtRestrictIsoTilde
+#print axioms DCAG.CompleteIntersection.nonempty_iso_restrictFunctor_derivedSheafExt
+#print axioms DCAG.CompleteIntersection.stalkDerivedSheafExtIso
+#print axioms DCAG.CompleteIntersection.nonempty_iso_stalk_derivedSheafExt
+#print axioms DCAG.CompleteIntersection.extendScalarsExtLocalizationIso
+#print axioms DCAG.CompleteIntersection.nonempty_iso_extendScalars_ext_localization
+-- (`SingularityTheory/CompleteIntersection/Skyscraper.lean`):
+#print axioms DCAG.CompleteIntersection.skyscraperObjIsoSingle
+#print axioms DCAG.CompleteIntersection.isZero_homology_skyscraperObj
+#print axioms DCAG.CompleteIntersection.derivedCategoryBBounded_isCoherent_skyscraperObj
+#print axioms
+    DCAG.CompleteIntersection.isZero_restrictFunctor_mapDerivedCategory_skyscraperObj
+#print axioms DCAG.CompleteIntersection.tildeIsoRestrictSkyscraperObj
+#print axioms DCAG.CompleteIntersection.derivedGlobalSectionsRestrictSkyscraperObjIso
+-- (`SingularityTheory/CompleteIntersection/SkyscraperCohomology.lean`):
+#print axioms DCAG.CompleteIntersection.maximalIdeal_le_annihilator_residueFieldExt
+#print axioms DCAG.CompleteIntersection.residueFieldExtIsoExtendScalars
+#print axioms
+    DCAG.CompleteIntersection.nonempty_iso_rightDerived_zero_derivedSheafExt_skyscraperObj
+#print axioms DCAG.CompleteIntersection.isZero_rightDerived_derivedSheafExt_skyscraperObj
+-- (`SingularityTheory/CompleteIntersection/SkyscraperHom.lean`):
+#print axioms DCAG.CompleteIntersection.isZero_page_two_localToGlobal_skyscraperObj
+#print axioms DCAG.CompleteIntersection.degeneratesAt_localToGlobal_skyscraperObj
+#print axioms DCAG.CompleteIntersection.isIso_localToGlobalEdge_skyscraperObj
+#print axioms DCAG.CompleteIntersection.homSkyscraperObjLinearEquiv
+#print axioms DCAG.CompleteIntersection.finite_and_finrank_hom_skyscraperObj
+#print axioms DCAG.CompleteIntersection.homSkyscraperObjLinearEquiv_apply
+-- (`SingularityTheory/CompleteIntersection/SkyscraperSheafExt.lean`):
+#print axioms DCAG.CompleteIntersection.residueFieldExt
+#print axioms DCAG.CompleteIntersection.residueFieldExtLinearEquivExt
+#print axioms DCAG.CompleteIntersection.derivedSheafExtSkyscraperObjRestrictIsoTilde
+#print axioms
+    DCAG.CompleteIntersection.maximalIdeal_le_annihilator_stalk_derivedSheafExt_skyscraperObj_of_isOpenImmersion
+#print axioms
+    DCAG.CompleteIntersection.maximalIdeal_le_annihilator_stalk_derivedSheafExt_skyscraperObj
+#print axioms DCAG.CompleteIntersection.extendScalarsQuotientIsoResidueFieldStalk
+#print axioms
+    DCAG.CompleteIntersection.stalkDerivedSheafExtSkyscraperObjIsoOfIsOpenImmersion
+#print axioms DCAG.CompleteIntersection.nonempty_iso_stalk_derivedSheafExt_skyscraperObj
+#print axioms DCAG.CompleteIntersection.stalkDerivedSheafExtSkyscraperObjIso
+#print axioms DCAG.CompleteIntersection.isZero_restrictFunctor_derivedSheafExt_skyscraperObj
+#print axioms DCAG.CompleteIntersection.annihilatedByKer_derivedSheafExt_skyscraperObj
+#print axioms DCAG.CompleteIntersection.derivedSheafExtSkyscraperObjIsoPushforwardPullback
+#print axioms DCAG.CompleteIntersection.nonempty_iso_pullback_derivedSheafExt_skyscraperObj
+#print axioms DCAG.CompleteIntersection.derivedSheafExtSkyscraperObjIsoPushforwardTilde
+#print axioms DCAG.CompleteIntersection.isZero_derivedSheafExt_skyscraperObj_of_neg
+
+-- (`library/SchemeTheory/CohomologyOfSchemes/CohomologyAboveDimension.lean`):
+#print axioms CategoryTheory.Functor.instAdditiveRightDerivedPlus
+-- (`SingularityTheory/CompleteIntersection/Criterion.lean`):
+#print axioms
+  DCAG.CompleteIntersection.isCompleteIntersectionRing_stalk_of_hasPolynomialExtGrowth
+#print axioms DCAG.CompleteIntersection.isLocalCompleteIntersection_tfae
+#print axioms AlgebraicGeometry.Scheme.IsLocalCompleteIntersection
+#print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp
+#print axioms DCAG.CompleteIntersection.derivedPushforwardStructureSheaf
+#print axioms DCAG.CompleteIntersection.hochschildSheaf
+-- (`library/Preliminaries/DerivedCategories/Functors/DerivedUnit.lean`):
+#print axioms DCAG.DerivedCategoryComparisons.derivedUnitQ
+#print axioms DCAG.DerivedCategoryComparisons.map_derivedUnitQ_comp
+-- (`library/Preliminaries/DerivedCategories/Functors/MapDerivedCategoryHomologyCocycle.lean`):
+#print axioms DerivedCategoryB.mapDerivedCategoryHomologyIso_hom_app_Q
+#print axioms DerivedCategoryB.homologyπ_comp_mapDerivedCategoryHomologyIso
+#print axioms DCAG.Homology.cyclesCompIso
+#print axioms DCAG.Homology.cyclesCompIso_hom_comp_map_iCycles
+-- (`library/Preliminaries/DerivedCategories/Functors/MapDerivedCategoryModel.lean`):
+#print axioms DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso_hom_comp_factors
+#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso
+#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso_comp
+-- (`library/Preliminaries/DerivedCategories/Functors/MapDerivedCategoryModelComp.lean`):
+#print axioms CategoryTheory.Functor.mapDerivedCategoryCompHom
+#print axioms CategoryTheory.Functor.instCommShiftMapDerivedCategoryCompHom
+#print axioms CategoryTheory.Functor.instIsIsoMapDerivedCategoryCompHom
+#print axioms CategoryTheory.Functor.mapHomologicalComplexCompHom
+#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso_hom_comp_compHom
+#print axioms CategoryTheory.Functor.mapDerivedCategory_map_classHom
+#print axioms CategoryTheory.Functor.mapHomologicalComplexSquareHom
+#print axioms CategoryTheory.Functor.mapDerivedCategoryCompHom_app_Q_comp_factors
+#print axioms CategoryTheory.Functor.mapDerivedCategory_map_classHom_comp_commShiftIso
+-- (`Scheme/DerivedCategoriesOfSchemes/RightDerivedGlobalSections.lean`):
+#print axioms AlgebraicGeometry.homologyRightDerivedGlobalSectionsSingleIso
+#print axioms AlgebraicGeometry.restrictScalarsIsoCohomologyOverField
+#print axioms AlgebraicGeometry.nonempty_iso_cohomologyOverField_pushforward_of_isZero
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedSheafHomCocycle.lean`):
+#print axioms DCAG.Homology.map_homologyFunctorFactors_inv_comp_derivedHomologyIso_inv
+#print axioms DCAG.Homology.map_homologyπ_comp_exactHomologyIso_inv
+#print axioms AlgebraicGeometry.RingedSite.sectionsOverRingCompForgetIso
+#print axioms AlgebraicGeometry.RingedSite.map_derivedUnitQ_comp_sectionsOverRingForgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsForgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingForgetIso_hom_derivedUnitQ
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsHomComplexIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsToDerivedSheafHom
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsToDerivedSheafHom_comp_forgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_class
+#print axioms AlgebraicGeometry.RingedSite.homOfHomologySections
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_modelIso
+#print axioms AlgebraicGeometry.RingedSite.sectionsHomComplex
+#print axioms AlgebraicGeometry.RingedSite.sectionsHomComplexIso
+#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection
+#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection_val
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsHomComplexIso_homologyπ
+#print axioms AlgebraicGeometry.RingedSite.homOfHomologySections_homologyπ
+#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection_v_app
+#print axioms AlgebraicGeometry.homOfHomologyGlobalSections
+#print axioms AlgebraicGeometry.RingedSite.homOfHomologySections_bijective
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedTilde/BaseChange.lean`):
+#print axioms AlgebraicGeometry.globalSectionsComplexComparisonNatTrans_eq
+#print axioms AlgebraicGeometry.instCommShiftGlobalSectionsComplexComparison
+#print axioms AlgebraicGeometry.tildeSectionsAdjunction
+#print axioms AlgebraicGeometry.tildeGlobalSectionsOverAdjunction
+#print axioms AlgebraicGeometry.tildeSectionsComplexAdjunction
+#print axioms AlgebraicGeometry.tildeSectionsComplexAdjunction_counit_app_f
+#print axioms AlgebraicGeometry.tildeSectionsAdjunction_unit_app_Q
+#print axioms AlgebraicGeometry.instCommShiftTildeSectionsAdjunction
+#print axioms AlgebraicGeometry.flatDerivedExtensionScalarsIso_hom_app_Q
+#print axioms AlgebraicGeometry.commShift_flatDerivedExtensionScalarsIso_hom
+#print axioms AlgebraicGeometry.extensionTildeHom
+#print axioms AlgebraicGeometry.extensionTildeHom_app
+#print axioms AlgebraicGeometry.instIsIsoExtensionTildeHom
+#print axioms AlgebraicGeometry.instCommShiftExtensionTildeHom
+#print axioms AlgebraicGeometry.derivedGlobalSectionsBaseChange
+#print axioms AlgebraicGeometry.instCommShiftDerivedGlobalSectionsBaseChange
+#print axioms AlgebraicGeometry.isIso_derivedGlobalSectionsBaseChange_app
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedTilde/BaseChangeSections.lean`):
+#print axioms AlgebraicGeometry.globalSectionsComplexComparison_naturality
+#print axioms AlgebraicGeometry.tildeSectionsHom
+#print axioms AlgebraicGeometry.homEquiv_tildeSectionsHom
+#print axioms AlgebraicGeometry.globalSectionsRestrict
+#print axioms AlgebraicGeometry.globalSectionsBaseChange
+#print axioms AlgebraicGeometry.tildeRestrictIso_inv_comp_map_counit
+#print axioms AlgebraicGeometry.sectionsComplexBaseChange
+#print axioms AlgebraicGeometry.squareHom_comp_map_counit_app
+#print axioms AlgebraicGeometry.extensionTildeHom_app_comp_map_tildeSectionsHom
+#print axioms AlgebraicGeometry.map_globalSectionsComplexComparison_comp_baseChange
+-- (`Scheme/DerivedCategoriesOfSchemes/DerivedTilde/GlobalSectionsCocycle.lean`):
+#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived
+#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived_naturality
+#print axioms AlgebraicGeometry.isIso_homologyGlobalSectionsToDerived
+#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived_comp_edge
+#print axioms AlgebraicGeometry.homologyToMapHomology_comp_inv_comp_map
+-- (`library/SchemeTheory/Schemes/Modules/GradedModuleOfOperators.lean`):
+#print axioms AlgebraicGeometry.symmetricAlgebraAct
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_apply
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_smul_left
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_smul_right
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_res
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_mul
+#print axioms AlgebraicGeometry.gradedModuleOfOperators
+#print axioms AlgebraicGeometry.symmetricAlgebraGenTwo
+#print axioms AlgebraicGeometry.gradedModuleOfOperators_piece
+#print axioms AlgebraicGeometry.gradedModuleOfOperators_smul_gen
+#print axioms AlgebraicGeometry.gradedModuleOfOperators_smulSection
+#print axioms AlgebraicGeometry.exists_generates_gradedModuleOfOperators
+#print axioms AlgebraicGeometry.Scheme.Modules.sectionOperator
+#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators
+#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators_piece
+#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators_smul_gen
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_generates_gradedModuleOfSectionOperators
+-- (`library/SchemeTheory/Schemes/Modules/QuasicoherentIso.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.isIso_of_forall_exists_bijective
+-- (`library/SchemeTheory/Schemes/Modules/RestrictFunctorSlice.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.opensEquivalenceOver
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsDenseSubsiteOpensEquivalenceOver
+#print axioms AlgebraicGeometry.Scheme.Hom.siteEquivalenceOver
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsContinuousSiteEquivalenceOverFunctor
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsContinuousSiteEquivalenceOverInverse
+#print axioms AlgebraicGeometry.Scheme.Hom.siteEquivalenceOverRingHom
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsIsoSiteEquivalenceOverRingHom
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransport_eq
+#print axioms AlgebraicGeometry.Scheme.Hom.instAdditiveRestrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.instPreservesFiniteLimitsRestrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.instPreservesFiniteColimitsRestrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso
+-- (`library/SchemeTheory/Schemes/Modules/RestrictHomComplex.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportComplex
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsKInjectiveRestrictTransportComplex
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexMap
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexMap_apply
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexModelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictModelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictedHomModelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexModelIso_hom_comp
+-- (`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/Projective.lean`):
+#print axioms DCAG.RelativeProj.isProjective_projectiveBundleToBase
+-- (`library/Preliminaries/CohomologyOnSites/DerivedSheafHomModel.lean`):
+#print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso
+#print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso_trans
+#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_eq_modelIso
+#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.derivedHomRestriction_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap
+#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap_apply
+#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportDerivedSheafHomIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq
+#print axioms AlgebraicGeometry.RingedSite.sectionOfEq
+#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq_apply
+#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq
+#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq_hom_comp_modelIso
+-- (`library/Preliminaries/MoreOnAlgebra/Ext/HomFlatBaseChange.lean`):
+#print axioms DCAG.DerivedHom.BaseChangeIso.homologyZeroEquiv
+#print axioms DCAG.DerivedHom.BaseChangeIso.homologyZeroEquiv_apply
+#print axioms DCAG.DerivedHom.BaseChangeIso.homologyZeroEquiv_comp
+#print axioms DCAG.DerivedHom.BaseChangeIso.homLinearEquivHomologyZero
+#print axioms DCAG.DerivedHom.BaseChangeIso.homZeroEquivOverRing_naturality_right
+#print axioms DCAG.DerivedHom.BaseChangeIso.homZeroEquivOverRing_naturality
+#print axioms DCAG.DerivedHom.BaseChangeIso.homLinearEquivHomologyZero_naturality
+#print axioms DCAG.DerivedHom.BaseChangeIso.extendHomologyNatIso
+#print axioms DCAG.DerivedHom.BaseChangeIso.homBaseChangeEquiv
+#print axioms DCAG.DerivedHom.BaseChangeIso.derivedHomBaseChangeIso_naturality
+#print axioms DCAG.DerivedHom.BaseChangeIso.homBaseChangeEquiv_naturality
+#print axioms DCAG.DerivedHom.BaseChangeIso.homBaseChangeUnit
+#print axioms DCAG.DerivedHom.BaseChangeIso.homBaseChangeEquiv_one_tmul
+#print axioms DCAG.DerivedHom.BaseChangeIso.homBaseChangeEquiv_one_tmul_eq_map_comp
+#print axioms DCAG.DerivedHom.BaseChangeIso.instIsIsoHomBaseChangeUnit
+#print axioms DCAG.DerivedHom.BaseChangeIso.homExtendEquiv
+#print axioms DCAG.DerivedHom.BaseChangeIso.homExtendEquiv_one_tmul
+#print axioms DCAG.DerivedHom.BaseChangeIso.totalComparison
+#print axioms DCAG.DerivedHom.BaseChangeIso.instIsLeftDerivedFunctorTotalComparison
+#print axioms DCAG.DerivedHom.BaseChangeIso.totalHomExtendEquiv
+#print axioms DCAG.DerivedHom.BaseChangeIso.totalHomExtendEquiv_one_tmul
+#print axioms DCAG.DerivedHom.BaseChangeIso.baseChangeShiftedHom
+#print axioms DCAG.DerivedHom.BaseChangeIso.homShiftBaseChangeEquiv
+#print axioms DCAG.DerivedHom.BaseChangeIso.homShiftBaseChangeEquiv_compMkOne
+#print axioms DCAG.DerivedHom.BaseChangeIso.extBaseChangeEquiv
+#print axioms DCAG.DerivedHom.BaseChangeIso.extBaseChange
+#print axioms DCAG.DerivedHom.BaseChangeIso.extBaseChange_hom
+#print axioms DCAG.DerivedHom.BaseChangeIso.extBaseChange_smul
+#print axioms DCAG.DerivedHom.BaseChangeIso.isLocalizedModule_extBaseChange
+-- (`SingularityTheory/CompleteIntersection/HochschildLocalization.lean`):
+#print axioms DCAG.CompleteIntersection.instFiniteDiagonalModule
+#print axioms DCAG.CompleteIntersection.tmul_self_smul_ext
+#print axioms DCAG.CompleteIntersection.algebraMap_smul_ext_of_tower
+#print axioms DCAG.CompleteIntersection.diagonalExtendIso
+#print axioms DCAG.CompleteIntersection.localizedExtAddHom
+#print axioms DCAG.CompleteIntersection.localizedExtAddHom_smul
+#print axioms DCAG.CompleteIntersection.localizedExtAddHom_smul_of_tower
+#print axioms DCAG.CompleteIntersection.localizedExt
+#print axioms DCAG.CompleteIntersection.baseChangeShiftedHom_diagonalExtendIso
+#print axioms DCAG.CompleteIntersection.localizedExtAddHom_hom
+#print axioms DCAG.CompleteIntersection.localizedExt_hom
+#print axioms DCAG.CompleteIntersection.isLocalizedModule_localizedExt
+#print axioms DCAG.CompleteIntersection.eq_localizedMorphism
+#print axioms DCAG.CompleteIntersection.isNoetherianRing_tensorProduct_of_isOpenImmersion
+#print axioms DCAG.CompleteIntersection.flat_of_specMap_comp_eq
+#print axioms DCAG.CompleteIntersection.epi_of_specMap_comp_eq
+#print axioms
+  DCAG.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt
+-- (`SingularityTheory/CompleteIntersection/HochschildSheaf.lean`):
+#print axioms
+  DCAG.CompleteIntersection.isCoherent_derivedSheafExt_derivedPushforwardStructureSheaf
+#print axioms
+  DCAG.CompleteIntersection.isIso_unit_app_derivedSheafExt_derivedPushforwardStructureSheaf
+#print axioms DCAG.CompleteIntersection.isCoherent_hochschildSheaf
+#print axioms DCAG.CompleteIntersection.derivedSheafExtIsoPushforwardHochschildSheaf
+#print axioms DCAG.CompleteIntersection.derivedSheafExtIsoPushforwardHochschildSheaf_hom
+#print axioms DCAG.CompleteIntersection.derivedPushforwardHochschildSheafIsoSingle
+#print axioms DCAG.CompleteIntersection.derivedPushforwardHochschildSheafIso
+#print axioms DCAG.CompleteIntersection.derivedPushforwardHochschildSheafIso_inv
+-- (`SingularityTheory/CompleteIntersection/HochschildSheafSections.lean`):
+#print axioms DCAG.CompleteIntersection.diagonalChart
+#print axioms DCAG.CompleteIntersection.instIsOpenImmersionDiagonalChart
+#print axioms DCAG.CompleteIntersection.diagonalChart_fst
+#print axioms DCAG.CompleteIntersection.diagonalChart_snd
+#print axioms DCAG.CompleteIntersection.isPullback_diagonalChart
+#print axioms DCAG.CompleteIntersection.sheafExtSectionsEquivHochschildSheaf
+#print axioms DCAG.CompleteIntersection.sheafExtSectionsEquivHochschildSheaf_smul
+#print axioms DCAG.CompleteIntersection.derivedSectionsDiagonalIso
+#print axioms DCAG.CompleteIntersection.sheafExtSectionsLinearEquivExt
+#print axioms DCAG.CompleteIntersection.algebraMap_smul_ext
+#print axioms DCAG.CompleteIntersection.sectionsHochschildSheafEquiv
+#print axioms DCAG.CompleteIntersection.sheafExtSectionsLinearEquivExt_hom
+#print axioms DCAG.CompleteIntersection.sectionsHochschildSheafEquiv_apply
+#print axioms DCAG.CompleteIntersection.specMap_comp_diagonalChart
+#print axioms
+  DCAG.CompleteIntersection.derivedSectionsDiagonalIso_hom_comp_diagonalSquareMap
+#print axioms
+  DCAG.CompleteIntersection.sectionsChartRestrict_sheafExtSectionsEquivHochschildSheaf
+#print axioms DCAG.CompleteIntersection.sectionsHochschildSheafEquiv_restrict
+-- (`SingularityTheory/CompleteIntersection/HomDimensionBound.lean`):
+#print axioms DCAG.CompleteIntersection.nonempty_iso_restrictScalars_page_two_localToGlobal
+#print axioms DCAG.CompleteIntersection.length_hom_shift_le_sum
+#print axioms DCAG.CompleteIntersection.finite_cohomologyOverField_derivedSheafExt
+#print axioms DCAG.CompleteIntersection.finite_hom_shift
+#print axioms DCAG.CompleteIntersection.finrank_hom_shift_le_sum
+-- (`SingularityTheory/CompleteIntersection/HomGrowth.lean`):
+#print axioms DCAG.CompleteIntersection.exists_isBigO_finrank_cohomologyOverField_sheafExt
+#print axioms
+  DCAG.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk
+-- (`SingularityTheory/CompleteIntersection/SectionsRestriction.lean`):
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartComparison
+#print axioms DCAG.CompleteIntersection.sectionsChartBaseChange
+#print axioms DCAG.CompleteIntersection.sectionsChartBaseChange_naturality
+#print axioms DCAG.CompleteIntersection.sectionsChartComplexBaseChange
+#print axioms DCAG.CompleteIntersection.map_derivedSectionsChartComparison_comp_baseChange
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartRestrict
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartRestrict_naturality
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartRestrict_comp_map_sheafExt
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrictHom
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrictHom_naturality
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrictHom_apply
+#print axioms DCAG.CompleteIntersection.sectionsComplexRestrict
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartComparison_comp_restrict
+#print axioms DCAG.CompleteIntersection.sectionsComplexSingleIso
+#print axioms
+  DCAG.CompleteIntersection.singleObjXSelf_inv_comp_sectionsComplexSingleIso_hom_f
+#print axioms DCAG.CompleteIntersection.sectionsComplexSingleIso_hom_comp_restrict
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartSingleHom
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartSingleHom_comp_restrict
+#print axioms DCAG.CompleteIntersection.instIsIsoDerivedSectionsChartSingleHom
+-- (`SingularityTheory/CompleteIntersection/SheafExtAction.lean`):
+#print axioms DCAG.CompleteIntersection.sheafExtModule
+#print axioms DCAG.CompleteIntersection.sheafExtChartSMul
+#print axioms DCAG.CompleteIntersection.equiv_sheafExtChartSMul
+#print axioms DCAG.CompleteIntersection.sheafExtChartSMul_comm
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrict_sheafExtChartSMul
+-- (`SingularityTheory/CompleteIntersection/SheafExtBaseChange.lean`):
+#print axioms DCAG.CompleteIntersection.derivedSectionsChart
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartBaseChange
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartBaseChange_app
+#print axioms DCAG.CompleteIntersection.instCommShiftDerivedSectionsChartBaseChange
+#print axioms DCAG.CompleteIntersection.isIso_derivedSectionsChartBaseChange_app
+#print axioms DCAG.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv_restrict
+-- (`SingularityTheory/CompleteIntersection/SheafExtCocycle.lean`):
+#print axioms DCAG.CompleteIntersection.homComplex
+#print axioms DCAG.CompleteIntersection.restrictComplex
+#print axioms DCAG.CompleteIntersection.restrictHomComplex
+#print axioms DCAG.CompleteIntersection.derivedSheafHomRestrictModelIso
+#print axioms DCAG.CompleteIntersection.homComplexRestrictMap
+#print axioms DCAG.CompleteIntersection.derivedSheafHomRestrictComplexModelIso
+#print axioms DCAG.CompleteIntersection.derivedSheafHomRestrictModelIso_hom_comp
+#print axioms DCAG.CompleteIntersection.sheafExtSectionOfCocycle
+#print axioms DCAG.CompleteIntersection.restrictComplexIso
+#print axioms DCAG.CompleteIntersection.homologyHomComplexRestrictMap
+#print axioms DCAG.CompleteIntersection.homRestrictOfCocycle
+#print axioms DCAG.CompleteIntersection.homologyDerivedSheafHomLinearEquiv_restrictComplex
+#print axioms DCAG.CompleteIntersection.exists_isKInjective_homComplex
+#print axioms DCAG.CompleteIntersection.homRestrictLinearEquiv_sheafExtSectionOfCocycle
+#print axioms DCAG.CompleteIntersection.isIso_sheafExtSectionOfCocycle
+-- (`SingularityTheory/CompleteIntersection/SheafExtCocycleSections.lean`):
+#print axioms DCAG.CompleteIntersection.derivedSheafHomModelIso
+#print axioms DCAG.CompleteIntersection.cyclesToSheafExt
+#print axioms DCAG.CompleteIntersection.sectionsChart
+#print axioms DCAG.CompleteIntersection.sectionsComplex
+#print axioms DCAG.CompleteIntersection.cyclesSectionsIso
+#print axioms DCAG.CompleteIntersection.cyclesSectionsIso_hom_comp
+#print axioms DCAG.CompleteIntersection.homologyπ_comp_sheafExtSectionOfCocycle
+#print axioms DCAG.CompleteIntersection.cocycleOfCycle
+#print axioms DCAG.CompleteIntersection.homRestrictOfCocycle_homologyπ
+#print axioms DCAG.CompleteIntersection.cocycleOfCycle_v_app
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrict
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrict_naturality
+#print axioms DCAG.CompleteIntersection.sectionsChart_map_injective
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrict_sheafExtSectionOfCocycle
+-- (`SingularityTheory/CompleteIntersection/SheafExtFiniteType.lean`):
+#print axioms DCAG.CompleteIntersection.exists_finite_mvPolynomial_of_sheafExtChartSMul
+#print axioms DCAG.CompleteIntersection.exists_finite_mvPolynomial_sheafExt
+#print axioms DCAG.CompleteIntersection.finite_sections_sheafExtModule
+#print axioms DCAG.CompleteIntersection.isQuasicoherent_sheafExtGradedModule_piece
+#print axioms DCAG.CompleteIntersection.subsingleton_sections_sheafExtModule
+#print axioms DCAG.CompleteIntersection.isFiniteType_sheafExtGradedModule
+-- (`SingularityTheory/CompleteIntersection/SheafExtGradedModule.lean`):
+#print axioms DCAG.CompleteIntersection.affineChart
+#print axioms DCAG.CompleteIntersection.instIsOpenImmersionAffineChart
+#print axioms DCAG.CompleteIntersection.restrictionHom
+#print axioms DCAG.CompleteIntersection.specMap_restrictionHom_comp
+#print axioms DCAG.CompleteIntersection.affineChart_comp
+#print axioms DCAG.CompleteIntersection.sectionsAffineEquiv
+#print axioms DCAG.CompleteIntersection.sectionsAffineEquiv_apply
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrict_sectionsAffineEquiv
+#print axioms DCAG.CompleteIntersection.sheafExtSMul
+#print axioms DCAG.CompleteIntersection.sectionsAffineEquiv_sheafExtSMul
+#print axioms DCAG.CompleteIntersection.sheafExtSMul_comm
+#print axioms DCAG.CompleteIntersection.sheafExtSMul_restrict
+#print axioms DCAG.CompleteIntersection.instIsQuasicoherentHochschildSheaf
+#print axioms DCAG.CompleteIntersection.sheafExtGradedModule
+#print axioms DCAG.CompleteIntersection.sheafExtGradedModule_piece
+#print axioms DCAG.CompleteIntersection.sheafExtGradedModule_smul_gen
+#print axioms DCAG.CompleteIntersection.sheafExtAffineEquiv_smul_gen
+#print axioms DCAG.CompleteIntersection.hochschildSheafAffineEquiv_restrict
+-- (`SingularityTheory/CompleteIntersection/SheafExtRestriction.lean`):
+#print axioms DCAG.CompleteIntersection.restrictFunctorChartHom
+#print axioms DCAG.CompleteIntersection.instIsIsoRestrictFunctorChartHom
+#print axioms DCAG.CompleteIntersection.image_chart
+#print axioms DCAG.CompleteIntersection.restrictFunctorChartHom_app_app
+#print axioms DCAG.CompleteIntersection.cocycleComponent
+#print axioms DCAG.CompleteIntersection.localHom
+#print axioms DCAG.CompleteIntersection.localHom_map
+#print axioms DCAG.CompleteIntersection.localHom_restrict
+#print axioms DCAG.CompleteIntersection.cocycleComponent_app
+#print axioms DCAG.CompleteIntersection.restrict_comp_cocycleComponent
+#print axioms DCAG.CompleteIntersection.restrictFunctor_map_homRestrictOfCocycle
+#print axioms DCAG.CompleteIntersection.exists_cycle_restrict
+#print axioms
+  DCAG.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv_restrict
+-- (`SingularityTheory/CompleteIntersection/DerivedPushforwardStructureSheaf.lean`):
+#print axioms DCAG.CompleteIntersection.derivedPushforwardStructureSheafIsoSingle
+#print axioms
+  DCAG.CompleteIntersection.derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
+-- (`SingularityTheory/CompleteIntersection/ClosedSubschemeSheafExt.lean`):
+#print axioms
+  DCAG.CompleteIntersection.ker_le_annihilator_sections_derivedSheafExt_structureSheaf
+#print axioms AlgebraicGeometry.smul_globalSectionsOver_restrictFunctor_fromSpec
+#print axioms
+  DCAG.CompleteIntersection.annihilatedByKer_derivedSheafExt_derivedPushforwardStructureSheaf
+-- (`SingularityTheory/CompleteIntersection/StructureSheafChart.lean`):
+#print axioms DCAG.CompleteIntersection.image_top_eq_of_isPullback
+#print axioms DCAG.CompleteIntersection.appIso_inv_comp_app_comp_map_eq
+#print axioms DCAG.CompleteIntersection.sectionsChartPushforwardEquiv
+#print axioms DCAG.CompleteIntersection.sectionsChartPushforwardEquiv_apply
+#print axioms DCAG.CompleteIntersection.sectionsChartPushforwardEquiv_smul
+#print axioms DCAG.CompleteIntersection.sectionsChartRestrict_sectionsChartPushforwardEquiv
+#print axioms DCAG.CompleteIntersection.sectionsPushforwardRingIso
+#print axioms DCAG.CompleteIntersection.sectionsPushforwardRingIso_hom
+#print axioms DCAG.CompleteIntersection.sectionsPushforwardRingIso_hom_smul
+#print axioms DCAG.CompleteIntersection.sectionsPushforwardIso
+#print axioms
+  DCAG.CompleteIntersection.sectionsPushforwardIso_hom_comp_restrictScalarsSquareMap
+#print axioms DCAG.CompleteIntersection.derivedSectionsChartStructureSheafIso
+#print axioms
+  DCAG.CompleteIntersection.derivedSectionsChartStructureSheafIso_hom_comp_singleToMapSingle
+-- (`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/SymmetricAlgebraGrowth.lean`):
+#print axioms AlgebraicGeometry.exists_isBigO_finrank_cohomologyOverField_piece_symmetricAlgebra
+-- (`library/Preliminaries/ModulesOnSites/BilinearMapOfBasis.lean`):
+#print axioms SheafOfModules.resSection
+#print axioms SheafOfModules.resSection_self
+#print axioms SheafOfModules.resSection_resSection
+#print axioms SheafOfModules.IsBilinearCompatible
+#print axioms SheafOfModules.existsUnique_section_of_isBilinearCompatible
+#print axioms SheafOfModules.glueSection
+#print axioms SheafOfModules.resSection_glueSection
+#print axioms SheafOfModules.glueSection_eq
+#print axioms SheafOfModules.bilinearMapOfBasis
+#print axioms SheafOfModules.bilinearMapOfBasis_app
+-- (`library/Preliminaries/ModulesOnSites/DoubleDegrees.lean`):
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq_heq
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq_assoc
+#print axioms SheafOfModules.GradedAlgebra.one_mulOfEq
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq_one
+#print axioms SheafOfModules.GradedAlgebra.doubledPiece
+#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso
+#print axioms SheafOfModules.GradedAlgebra.isZero_doubledPiece
+#print axioms SheafOfModules.GradedAlgebra.subsingleton_doubledPiece
+#print axioms SheafOfModules.GradedAlgebra.doubledMul
+#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso_hom_inv_apply
+#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso_inv_hom_apply
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_app
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_app_of_not_even
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_assoc
+#print axioms SheafOfModules.GradedAlgebra.doubledOne
+#print axioms SheafOfModules.GradedAlgebra.doubledOne_eval
+#print axioms SheafOfModules.GradedAlgebra.doubledOne_mul
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_one
+#print axioms SheafOfModules.GradedAlgebra.doubleDegrees
+#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso
+#print axioms SheafOfModules.GradedAlgebra.isZero_doubleDegrees_piece
+#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso_mul
+#print axioms SheafOfModules.GradedAlgebra.doubleDegrees_mulOfEq_inv
+#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso_one
+-- (`library/Preliminaries/ModulesOnSites/HalveGradedModule.lean`):
+#print axioms SheafOfModules.GradedModule.smulOfAddEq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_heq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_smul_left
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_smul_right
+#print axioms SheafOfModules.GradedModule.map_smulOfAddEq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_assoc
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_one
+#print axioms SheafOfModules.GradedModule.smulSection_eq_smulOfAddEq
+#print axioms SheafOfModules.GradedModule.smulOfAddEq_castHom
+#print axioms SheafOfModules.GradedModule.halveSMul
+#print axioms SheafOfModules.GradedModule.halveSMul_apply
+#print axioms SheafOfModules.GradedModule.halve
+#print axioms SheafOfModules.GradedModule.halvePieceIso
+#print axioms SheafOfModules.GradedModule.halve_smulOfAddEq
+#print axioms SheafOfModules.GradedModule.isFiniteType_halve
+-- (`library/SchemeTheory/Schemes/Modules/GradedModuleOfAffineOpens.lean`):
+#print axioms SheafOfModules.resSection_inf_affineOpens
+#print axioms SheafOfModules.isBilinearCompatible_affineOpens
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_app
+#print axioms SheafOfModules.GradedModule.resSection_bilinearMapOfAffineOpens_app
+#print axioms SheafOfModules.GradedModule.section_ext_affineOpens
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_mul
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_one
+#print axioms SheafOfModules.GradedModule.ofAffineOpens
+#print axioms SheafOfModules.GradedModule.ofAffineOpens_piece
+#print axioms SheafOfModules.GradedModule.ofAffineOpens_smul
+#print axioms SheafOfModules.GradedModule.smulSection_eq_of_smul_eq
+-- (`library/SchemeTheory/Schemes/Modules/SymmetricAlgebraSections.lean`):
+#print axioms AlgebraicGeometry.sectionRing
+#print axioms AlgebraicGeometry.modulePresheaf
+#print axioms AlgebraicGeometry.symPowerSectionsEquiv
+#print axioms AlgebraicGeometry.symPowerSectionsEquiv_apply
+#print axioms AlgebraicGeometry.symPieceSections
+#print axioms AlgebraicGeometry.symPieceSections_equiv
+#print axioms AlgebraicGeometry.symPieceSections_mem
+#print axioms AlgebraicGeometry.symPieceSections_mul
+#print axioms AlgebraicGeometry.symPieceSections_one
+#print axioms AlgebraicGeometry.symPieceSections_res
+#print axioms AlgebraicGeometry.symPieceSections_gen
+#print axioms AlgebraicGeometry.doubledSections
+#print axioms AlgebraicGeometry.doubledSections_apply
+#print axioms AlgebraicGeometry.exists_doubledSections_eq
+#print axioms AlgebraicGeometry.doubledSections_of_not_even
+#print axioms AlgebraicGeometry.doubledSections_mem
+#print axioms AlgebraicGeometry.doubledSections_mul
+#print axioms AlgebraicGeometry.doubledSections_one
+#print axioms AlgebraicGeometry.doubledSections_res
+#print axioms SheafOfModules.GradedModule.generates_of_combinationHom_surjective
+-- (`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/DegreePushforward.lean`):
+#print axioms DCAG.RelativeProj.Situation.sectionModuleShiftAddHom_apply_add
+#print axioms DCAG.RelativeProj.Situation.bijective_sectionModuleShiftAddHom
+#print axioms DCAG.RelativeProj.Situation.isIso_moduleChartShiftComparison
+#print axioms DCAG.RelativeProj.Situation.degreePushforwardHom
+#print axioms DCAG.RelativeProj.Situation.bijective_degreePushforwardHom_app_iff
+#print axioms DCAG.RelativeProj.Situation.exists_forall_bijective_degreePushforwardHom_app
+#print axioms DCAG.RelativeProj.Situation.exists_forall_isIso_degreePushforwardHom_of_finite
+#print axioms DCAG.RelativeProj.Situation.exists_forall_isIso_degreePushforwardHom
+-- (`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/CohomologyGrowth.lean`):
+#print axioms AlgebraicGeometry.isBigO_finrank_cohomologyOverField_piece
+-- (`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/RelativelyAmple.lean`):
+#print axioms DCAG.RelativeProj.Situation.isAmple_twistChart_one
+#print axioms DCAG.RelativeProj.Situation.isRelativelyAmple_twistSheaf_one
+-- (`library/Preliminaries/CommutativeAlgebra/LinearAlgebra/SymmetricAlgebraOperators.lean`):
+#print axioms SymmetricAlgebra.operatorEnd
+#print axioms SymmetricAlgebra.operatorEnd_of
+#print axioms SymmetricAlgebra.commute_operatorEnd
+#print axioms SymmetricAlgebra.actComponent
+#print axioms SymmetricAlgebra.actComponent_apply
+#print axioms SymmetricAlgebra.actComponent_one
+#print axioms SymmetricAlgebra.actComponent_ι
+#print axioms SymmetricAlgebra.lof_actComponent
+#print axioms SymmetricAlgebra.actComponent_mul
+#print axioms SymmetricAlgebra.map_liftOfCommute_operatorEnd
+#print axioms SymmetricAlgebra.map_actComponent
+#print axioms SymmetricAlgebra.finite_mvPolynomial_operatorEnd_of_linearEquiv
+
+-- [Lan26l] Theorem 1.2, Corollary 1.4 and Remark 6.1
+-- (`SingularityTheory/CompleteIntersection/DerivedInvariance.lean`):
+#print axioms
+  DCAG.CompleteIntersection.hasPolynomialExtGrowth_boundedCoherentDerived_map_iff
+#print axioms DCAG.CompleteIntersection.isLocalCompleteIntersection_of_isEquivalence
+#print axioms DCAG.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence
+#print axioms DCAG.CompleteIntersection.isTriangulated_and_linear_fourierMukaiOn
+#print axioms DCAG.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn
+#print axioms
+  DCAG.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners
+#print axioms DCAG.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful
+#print axioms DCAG.CompleteIntersection.areFourierMukaiPartners_refl
+-- [Lan26l] Corollary 1.5
+-- (`SingularityTheory/CompleteIntersection/Syntomic.lean`):
+#print axioms DCAG.CompleteIntersection.syntomic_iff_isLocalCompleteIntersection_fiber
+#print axioms DCAG.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners
+-- the fibres of partners
+-- (`SingularityTheory/CompleteIntersection/FibrePartners.lean`):
+#print axioms DCAG.CompleteIntersection.areFourierMukaiPartners_schemeSpaceMap
+#print axioms DCAG.CompleteIntersection.exists_linear_equivalence_fibreProduct
+#print axioms
+  DCAG.CompleteIntersection.exists_linear_equivalence_fiber_of_areFourierMukaiPartners
+-- (`FourierMukaiTheory/IntegralTransform/SchemeFourierMukai.lean`):
+#print axioms DCAG.IntegralTransform.isEquivalenceOn_iff_of_square
+#print axioms DCAG.IntegralTransform.schemeKernel
+#print axioms DCAG.IntegralTransform.dbCoh_schemeKernel_iff
+#print axioms DCAG.IntegralTransform.isEquivalenceOn_transformOver_schemeKernel_iff
+
+-- The derived category at a point of a scheme, and the skyscraper sheaf of its residue field
+-- (`library/Preliminaries/DerivedCategories/Functors/ExactAdjunctionHom.lean`):
+#print axioms CategoryTheory.Adjunction.isIso_mapDerivedCategory_unit_app_Q
+#print axioms CategoryTheory.Adjunction.map_bijective_mapDerivedCategory_shift_single
+-- (`Scheme/DerivedCategoriesOfSchemes/Modules/DerivedStalkHom.lean`):
+#print axioms AlgebraicGeometry.isIso_unit_extendScalars_specGermRingHom_quotient
+#print axioms AlgebraicGeometry.Scheme.instPreservesFiniteLimitsExtendScalarsSpecGermRingHom
+#print axioms AlgebraicGeometry.Scheme.map_bijective_derivedStalk_tilde
+#print axioms AlgebraicGeometry.Scheme.stalkCompExtendScalarsIsoRestrict
+#print axioms AlgebraicGeometry.Scheme.map_bijective_derivedStalk_iff_restrict
+-- (`library/SchemeTheory/Schemes/Modules/StalkLinear.lean`):
+#print axioms AlgebraicGeometry.Scheme.modulesStalkFunctor_map_smul
+#print axioms AlgebraicGeometry.Scheme.derivedStalk_map_smul
+-- (`SingularityTheory/CompleteIntersection/SheafExtGlobalCocycle.lean`):
+#print axioms DCAG.CompleteIntersection.sectionsToChart
+#print axioms DCAG.CompleteIntersection.sectionsToChart_naturality
+#print axioms DCAG.CompleteIntersection.siteGlobalSections
+#print axioms DCAG.CompleteIntersection.instAdditiveSiteGlobalSections
+#print axioms DCAG.CompleteIntersection.instPreservesFiniteLimitsSiteGlobalSections
+#print axioms DCAG.CompleteIntersection.globalHomComplex
+#print axioms DCAG.CompleteIntersection.cocycleOfGlobalCycle
+#print axioms DCAG.CompleteIntersection.homOfGlobalCycle
+#print axioms DCAG.CompleteIntersection.sheafExtSectionOfGlobalCycle
+#print axioms DCAG.CompleteIntersection.cocycleOfGlobalCycle_v_app
+#print axioms DCAG.CompleteIntersection.exists_cycle_sectionsToChart
+#print axioms DCAG.CompleteIntersection.sectionsToChart_sheafExtSectionOfGlobalCycle
+#print axioms DCAG.CompleteIntersection.restrictFunctor_map_homOfGlobalCycle
+#print axioms DCAG.CompleteIntersection.homOfGlobalCycle_surjective
+#print axioms DCAG.CompleteIntersection.homOfGlobalCycle_eq_zero
+#print axioms DCAG.CompleteIntersection.isIso_homologyComparison_of_isIso_localToGlobalEdge
+#print axioms DCAG.CompleteIntersection.exists_bijective_sheafExtSectionOfGlobalCycle
+#print axioms
+    DCAG.CompleteIntersection.map_bijective_restrictFunctor_of_isIso_localToGlobalEdge
+-- (`SingularityTheory/CompleteIntersection/SkyscraperStalk.lean`):
+#print axioms
+    DCAG.CompleteIntersection.sectionsToChart_derivedSheafExt_skyscraperObj_bijective
+#print axioms DCAG.CompleteIntersection.map_bijective_derivedStalk_restrict_skyscraperObj
+#print axioms DCAG.CompleteIntersection.map_bijective_derivedStalk_skyscraperObj
+-- (`SingularityTheory/CompleteIntersection/SkyscraperStalkValue.lean`):
+#print axioms DCAG.CompleteIntersection.residueFieldSheaf
+#print axioms DCAG.CompleteIntersection.residueFieldSheafGerm
+#print axioms DCAG.CompleteIntersection.germ_smul_residueFieldSheafGerm
+#print axioms DCAG.CompleteIntersection.residueFieldSheafGerm_one
+#print axioms DCAG.CompleteIntersection.toStalkResidueFieldSheaf
+#print axioms DCAG.CompleteIntersection.toStalkResidueFieldSheaf_germ
+#print axioms DCAG.CompleteIntersection.toStalkResidueFieldSheaf_surjective
+#print axioms DCAG.CompleteIntersection.ker_toStalkResidueFieldSheaf
+#print axioms DCAG.CompleteIntersection.stalkResidueFieldSheafIso
+#print axioms DCAG.CompleteIntersection.stalkResidueFieldSheafIso_hom_germ_one
+#print axioms DCAG.CompleteIntersection.derivedStalkSkyscraperObjIso

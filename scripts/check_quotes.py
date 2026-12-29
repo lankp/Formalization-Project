@@ -6,7 +6,7 @@
 
 The docstring of a result of a source quotes the printed statement in a paragraph
 `Source statement: …` (AGENTS.md, "Sources and Tags").  For each such paragraph of
-`FourierMukai/`, `FourierMukaiExamples/` and `Preprints/` (or of the FILEs) this script finds the
+`library/` and `Preprints/` (or of the FILEs) this script finds the
 numbered result it quotes and compares the two texts.
 
 **The result.**  The source is the `KEY` of a paragraph `Source statement ([KEY]): …`, or else the
@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under `py
 from source_table import InputError, strip_comment, tex_results
 from tags import ROOT, load_sources
 
-FOLDERS = ["FourierMukai", "FourierMukaiExamples", "Preprints"]
+FOLDERS = ["library", "Preprints"]
 REFERRING = {"of", "see", "and", "in", "by"}
 OPEN = 6  # what a gap costs in `alignment`
 MARK = "⟨ref⟩"  # a reference, or a passage replaced by a text in square brackets

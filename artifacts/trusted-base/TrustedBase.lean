@@ -3,8 +3,8 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai
-import FourierMukaiSpaces
+import DerivedCategoriesAndAlgebraicGeometry
+import DerivedCategoriesAndAlgebraicGeometrySpaces
 import Mathlib.Tactic.CrossRefAttribute
 import Preprints.GL26
 import Preprints.LP26
@@ -20,13 +20,14 @@ import Preprints.Spaces.Lan26l
 # The trusted base of the paper results
 
 The constants on whose meaning the statements of the paper results depend, in the library as
-`FourierMukaiSpaces` builds it, written to `artifacts/trusted-base/trusted-base.tsv`:
+`DerivedCategoriesAndAlgebraicGeometrySpaces` builds it, written to
+`artifacts/trusted-base/trusted-base.tsv`:
 
-    lake build FourierMukaiSpaces Preprints PreprintsSpaces
+    lake build DerivedCategoriesAndAlgebraicGeometrySpaces Preprints PreprintsSpaces
     lake env lean artifacts/trusted-base/TrustedBase.lean
 
-With `FourierMukaiFull` and the modules of `Preprints/Full/` imported too, in the full AxiomMath
-build, the same run covers the whole library and writes
+With `DerivedCategoriesAndAlgebraicGeometryFull` and the modules of `Preprints/Full/` imported too,
+the same run covers the whole library and writes
 `artifacts/trusted-base/trusted-base-full.tsv`.
 
 The roots are the declarations tagged `@[paper …]` and the theorems of `Preprints/`, the statements
@@ -66,13 +67,21 @@ def moduleOf (env : Environment) (n : Name) : Name :=
   | some i => env.header.modules[i.toNat]!.module
   | none => .anonymous
 
+/-- The modules taken from AxiomMath, each with its file in AxiomMath's repository. -/
+def taken : Std.HashMap String String :=
+  .ofList <| ((include_str "../../results/axiommath-files.tsv").splitOn "\n").filterMap fun line =>
+    match line.splitOn "\t" with
+    | m :: file :: _ => some (m, file)
+    | _ => none
+
+/-- Whether a constant is AxiomMath's, by its module. -/
+def isAxiomMath (env : Environment) (n : Name) : Bool :=
+  taken.contains (moduleOf env n).toString
+
 /-- Whether a constant is the library's or one of `Preprints/`, by the root of its module. -/
 def isLibrary (env : Environment) (n : Name) : Bool :=
-  [`FourierMukai, `Preprints].contains (moduleOf env n).getRoot
-
-/-- Whether a constant is AxiomMath's, by the root of its module. -/
-def isAxiomMath (env : Environment) (n : Name) : Bool :=
-  [`Stacks, `StacksCore, `StacksFrontier].contains (moduleOf env n).getRoot
+  [`Preliminaries, `SchemeTheory, `AlgebraicSpaceTheory, `TriangulatedCategories, `DerivedCategoriesInGeometry,
+    `TopicsForDerivedCategoriesInGeometry, `Preprints].contains (moduleOf env n).getRoot && !isAxiomMath env n
 
 /-- The theorems of the modules of `Preprints/`: the statements the comparator checks. -/
 def comparatorStatements (env : Environment) : Array Name := Id.run do
@@ -159,9 +168,9 @@ def identifiers (s : String) : List String := Id.run do
       cur := []
   return out.reverse
 
-/-- Whether the module of `n` is one of the files `files` (paths, possibly relative). -/
+/-- Whether AxiomMath's file of `n` is one of the files `files` (paths, possibly relative). -/
 def inFiles (env : Environment) (files : List String) (n : Name) : Bool :=
-  let path := ((moduleOf env n).toString.replace "." "/") ++ ".lean"
+  let path := taken.getD (moduleOf env n).toString ""
   files.any fun f => path == f || path.endsWith ("/" ++ f)
 
 /-- The constant of AxiomMath an identifier of the review list names, by the conventions of
@@ -222,10 +231,10 @@ end TrustedBase
 
 open TrustedBase in
 /-- Computes the trusted base and writes `artifacts/trusted-base/trusted-base.tsv`, or
-`trusted-base-full.tsv` when `FourierMukaiFull` is imported. -/
+`trusted-base-full.tsv` when `DerivedCategoriesAndAlgebraicGeometryFull` is imported. -/
 def writeTrustedBase : CoreM Unit := do
   let env ← getEnv
-  let tagged := (FourierMukai.Tags.paperTags env).map (·.declName) |>.filter env.contains
+  let tagged := (DCAG.Tags.paperTags env).map (·.declName) |>.filter env.contains
   let statements := comparatorStatements env
   let roots := tagged ++ statements
   let (base, interface) := walk env roots
@@ -251,7 +260,7 @@ def writeTrustedBase : CoreM Unit := do
       if isLibrary env n then "library"
         else if interface.contains n then "interface" else "interior", n.toString,
       if tags.isEmpty then "-" else ",".intercalate tags.toList, mark]
-  let full := env.header.moduleNames.contains `FourierMukaiFull
+  let full := env.header.moduleNames.contains `DerivedCategoriesAndAlgebraicGeometryFull
   IO.FS.writeFile s!"artifacts/trusted-base/trusted-base{if full then "-full" else ""}.tsv" <|
     "module\tkind\tplace\tname\tstacks\treview\n" ++
       "\n".intercalate (lines.qsort (· < ·)).toList ++ "\n"

@@ -1,0 +1,216 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import DerivedCategoriesInGeometry.AlgebraicSpace.PreferredEquivalence.Qcqs
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Approximable
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.BoundedBelow
+
+/-!
+# GL26 Remark 2.6, (1) ⇒ (2): `D^-_coh` is intrinsic in `D_qc`
+
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.1,
+**Remark 2.6** (`rmk:equivalences_induced`), over algebraic spaces: for Noetherian algebraic
+spaces `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)`, if (1) `Φ` is an equivalence,
+then (2) `Φ` restricts to an equivalence `D^-_coh(Y₁) ⟶ D^-_coh(Y₂)`.
+
+## Main results
+
+For a quasi-compact quasi-separated algebraic space `X` and a compact generator `G` of `D_qc(X)`:
+
+* `approximable_iff_isPseudoCoherent_univ`, `approximable_iff_isPseudoCoherent`: `E ∈ D_qc(X)` is
+  pseudo-coherent iff it is approximable by compact objects modulo the aisle of `G`
+  (`Invariance.approximable`): for every `n` there is a distinguished triangle
+  `D → E → F → D[1]` in `D_qc(X)` with `D` compact and `F[-n]` left orthogonal to every `Y` with
+  `Hom(G[i], Y) = 0` for all `i ≥ 0`;
+* `isCompactGeneratorQc_map`: an equivalence `D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts maps a
+  compact generator to a compact generator;
+* `dminusCoh_iff_isPseudoCoherent`: for `X` Noetherian, `D^-_coh(X)` is the class of
+  pseudo-coherent objects of `D_qc(X)` (Stacks 08IK);
+* `isEquivalenceOn_dminusCoh_of_isEquivalence`: (1) ⇒ (2).
+
+## Implementation notes
+
+`Φ` need not preserve coproducts.
+
+The proof uses AxiomMath's `exists_isLE_of_isPerfect`, `isPseudoCoherent_iff_isCoherent_homology`
+(Stacks 08IK) and `isCoherentOnSite_of_iso`.
+
+## References
+
+* [GL26, Remark 2.6 and Lemma A.9]
+* [LP26, Lemma 5.9]
+* Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the subcategories of weakly approximable
+  triangulated categories*, Theorem B
+-/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace DCAG.Invariance
+
+open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries DCAG.Equivalence
+  DCAG.RelativelyQuasiPerfect DCAG.WeakApproximability
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+section PseudoCoherent
+
+variable (X : AlgebraicSpaces B S hS)
+
+/-- **Pseudo-coherence is approximability by compact objects**, in `D_{qc,|X|}(X)`: for `X`
+quasi-compact quasi-separated, `G` a compact generator and `E` an object of `D_{qc,|X|}(X)`, `E`
+is pseudo-coherent iff for every `n` there is a distinguished triangle `D → E → F → D[1]` with `D`
+compact and `F[-n]` left orthogonal to `{Y | Hom(G[i], Y) = 0, i ≥ 0}`.  LP26 Lemma 5.9
+(`lem:characterize_T-_c`) and GL26 Lemma A.9 (`lem:preferred_eq_class`); the bounds used are
+`G ∈ D^{≤ b}` (`G` is perfect) and the uniform lower bound of Lemma A.9. -/
+theorem approximable_iff_isPseudoCoherent_univ
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsZeroDetecting G)
+    (E : DqcZ X Set.univ) :
+    approximable G (fun D : DqcZ X Set.univ ↦ IsCompactObject.{u} D) E ↔
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj := by
+  have hT : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
+    rw [Set.compl_univ]
+    exact isCompact_empty
+  have hGp := (AlgebraicSpace.isCompactObject_iff_isPerfect X hXqc hXqs Set.univ isClosed_univ hT
+    G).1
+    hGc
+  obtain ⟨b, hb⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hGp
+  have : (WeakApproximability.standardTStructure X Set.univ).IsLE G b :=
+    (WeakApproximability.standardTStructure_isLE_iff X Set.univ G b).2 hb
+  obtain ⟨A, hA⟩ := detectsBelowUniformly_iff.1 <|
+    PreferredEquivalence.detectsBelowUniformly_standardTStructure X hXqc hXqs Set.univ
+    isClosed_univ hT G hGc hGg
+  have hU : ∀ Y : DqcZ X Set.univ, genCoaisle G Y →
+      (WeakApproximability.standardTStructure X Set.univ).IsGE Y A := fun Y hY ↦
+    (WeakApproximability.standardTStructure_isGE_iff X Set.univ Y A).2
+      ((WeakApproximability.standardTStructure_isGE_iff X Set.univ Y A).1 (hA Y hY))
+  exact (approximable_iff_minusC (WeakApproximability.standardTStructure X Set.univ)
+    (b := b) hU _ E).trans
+    (WeakApproximability.standardMinusC_iff_isPseudoCoherent X hXqc hXqs Set.univ
+      isClosed_univ hT E)
+
+/-- **Pseudo-coherence is intrinsic in `D_qc(X)`**: for `X` quasi-compact quasi-separated, `G` a
+compact generator of `D_qc(X)` and `E ∈ D_qc(X)`, `E` is pseudo-coherent iff it is approximable by
+compact objects modulo the aisle of `G` (`Invariance.approximable`).  This is
+`approximable_iff_isPseudoCoherent_univ` read through `D_{qc,|X|}(X) ≃ D_qc(X)`. -/
+theorem approximable_iff_isPseudoCoherent
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
+    (G : (Dqc X).FullSubcategory) (hG : IsCompactGeneratorQc G) (E : (Dqc X).FullSubcategory) :
+    approximable G (fun D : (Dqc X).FullSubcategory ↦ IsCompactObject.{u} D) E ↔
+      AlgebraicSpace.IsPseudoCoherent X E.obj := by
+  let G' : DqcZ X Set.univ := ⟨G, fun _ ↦ Set.subset_univ _⟩
+  let E' : DqcZ X Set.univ := ⟨E, fun _ ↦ Set.subset_univ _⟩
+  have hGc : IsCompactObject.{u} G' :=
+    (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
+      G').2 hG.isCompactObject
+  have hGg : IsZeroDetecting G' :=
+    isZeroDetecting_of_detects X Set.univ G' fun E _ ↦ hG.isZero E.obj E.property
+  have key := approximable_map_iff (quasicoherentDerivedSupportedOn X Set.univ).ι
+    (P := fun D : DqcZ X Set.univ ↦ IsCompactObject.{u} D)
+    (Q := fun D : (Dqc X).FullSubcategory ↦ IsCompactObject.{u} D)
+    (fun e h ↦ isCompactObject_of_iso e.symm h)
+    (fun D ↦ isCompactObject_iff_isCompactObject_obj
+      (quasicoherentDerivedSupportedOn X Set.univ).ι D) G' E'
+  exact key.trans (approximable_iff_isPseudoCoherent_univ
+    X hXqc hXqs G' hGc hGg E')
+
+end PseudoCoherent
+
+section Generator
+
+variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
+  (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.IsEquivalence]
+
+/-- An equivalence `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` preserves and reflects compact objects. -/
+theorem isCompactObject_map_iff (P : (Dqc Y₁).FullSubcategory) :
+    IsCompactObject.{u} P ↔ IsCompactObject.{u} (Φ.obj P) := by
+  have hadd : Φ.asEquivalence.functor.Additive :=
+    DCAG.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated
+      Φ.asEquivalence.toAdjunction
+  exact (CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).trans
+    ((isCompactAb_functor_obj_iff Φ.asEquivalence P).symm.trans
+      (CategoricalPreliminaries.isCompactObject_iff_isCompactAb (Φ.obj P)).symm)
+
+variable [Φ.CommShift ℤ] [Φ.PreservesZeroMorphisms]
+
+/-- An equivalence `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts maps a compact generator of
+`D_qc(Y₁)` to a compact generator of `D_qc(Y₂)`. -/
+theorem isCompactGeneratorQc_map {G : (Dqc Y₁).FullSubcategory} (hG : IsCompactGeneratorQc G) :
+    IsCompactGeneratorQc (Φ.obj G) := by
+  refine isCompactGeneratorQc_iff.2
+    ⟨(isCompactObject_map_iff Φ G).1 hG.isCompactObject, fun E hE h ↦ ?_⟩
+  let E₂ : (Dqc Y₂).FullSubcategory := ⟨E, hE⟩
+  let e : Φ.obj (Φ.objPreimage E₂) ≅ E₂ := Φ.objObjPreimageIso E₂
+  have h₀ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ E₂), g = 0 := fun n ↦
+    (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc Y₂).ι (Φ.obj G) E₂ n).2 (h n)
+  have h₂ : ∀ (n : ℤ) (g : (Φ.obj G)⟦n⟧ ⟶ Φ.obj (Φ.objPreimage E₂)), g = 0 := fun n g ↦
+    calc g = (g ≫ e.hom) ≫ e.inv := by rw [Category.assoc, e.hom_inv_id, Category.comp_id]
+      _ = 0 := by rw [h₀ n (g ≫ e.hom), zero_comp]
+  have h₁ : IsZero (Φ.objPreimage E₂).obj := hG.isZero _ (Φ.objPreimage E₂).property fun n ↦
+    (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc Y₁).ι G (Φ.objPreimage E₂) n).1
+      ((forall_shift_hom_eq_zero_iff_of_fullyFaithful Φ G (Φ.objPreimage E₂) n).2 (h₂ n))
+  have h₁' : IsZero (Φ.objPreimage E₂) :=
+    IsZero.of_full_of_faithful_of_isZero (Dqc Y₁).ι _ h₁
+  exact (Dqc Y₂).ι.map_isZero ((Φ.map_isZero h₁').of_iso e.symm)
+
+end Generator
+
+section Equivalence
+
+variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
+
+/-- **Stacks 08IK**: for `X` Noetherian, an object of `D_qc(X)` lies in `D^-_coh(X)` iff it is
+pseudo-coherent. -/
+theorem dminusCoh_iff_isPseudoCoherent {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
+    (E : (Dqc X).FullSubcategory) : DminusCoh X E.obj ↔ AlgebraicSpace.IsPseudoCoherent X E.obj :=
+  ⟨BaseChange.isPseudoCoherent_of_dminusCoh hX,
+    BaseChange.dminusCoh_of_isPseudoCoherent hX E.property⟩
+
+variable (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
+    [Φ.IsTriangulated]
+
+/-- **Remark 2.6, (1) ⇒ (2)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
+`Y₁`, `Y₂`, an exact equivalence `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` restricts to an equivalence
+`D^-_coh(Y₁) ⟶ D^-_coh(Y₂)`.  As in GL26 (which also cites Canonaco–Haesemeyer–Neeman–Stellari,
+Theorem B), `D^-_coh` is the class of pseudo-coherent objects (Stacks 08IK), which is cut out of
+`D_qc` by approximability by compact objects (`approximable_iff_isPseudoCoherent`), and the latter
+is invariant under equivalences (`approximable_map_iff`). -/
+theorem isEquivalenceOn_dminusCoh_of_isEquivalence (hY₁ : IsNoetherianSpace Y₁)
+    (hY₂ : IsNoetherianSpace Y₂) [Φ.IsEquivalence] :
+    IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory ↦ DminusCoh Y₁ A.obj)
+      (fun A : (Dqc Y₂).FullSubcategory ↦ DminusCoh Y₂ A.obj) Φ := by
+  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hY₁.2.1
+  let G₁ : (Dqc Y₁).FullSubcategory := G
+  have hG₂ : IsCompactGeneratorQc (Φ.obj G₁) := isCompactGeneratorQc_map Φ hG
+  have hiff : ∀ A : (Dqc Y₁).FullSubcategory,
+      DminusCoh Y₂ (Φ.obj A).obj ↔ DminusCoh Y₁ A.obj := fun A ↦
+    (dminusCoh_iff_isPseudoCoherent hY₂ (Φ.obj A)).trans <|
+      (approximable_iff_isPseudoCoherent
+        Y₂ hY₂.1 hY₂.2.1 (Φ.obj G₁) hG₂ (Φ.obj A)).symm.trans <|
+      (approximable_map_iff Φ (fun e h ↦ isCompactObject_of_iso e.symm h)
+        (isCompactObject_map_iff Φ) G₁ A).trans <|
+      (approximable_iff_isPseudoCoherent
+        Y₁ hY₁.1 hY₁.2.1 G₁ hG A).trans
+        (dminusCoh_iff_isPseudoCoherent hY₁ A).symm
+  refine isEquivalenceOn_of_fullyFaithfulOn
+    (fullyFaithfulOn_of_full_faithful fun A hA ↦ (hiff A).2 hA) fun Bq hB ↦ ?_
+  let e : Φ.obj (Φ.objPreimage Bq) ≅ Bq := Φ.objObjPreimageIso Bq
+  exact ⟨_, (hiff _).1 (dminusCoh_of_iso ((Dqc Y₂).ι.mapIso e.symm) hB), ⟨e.symm⟩⟩
+
+end Equivalence
+
+end DCAG.Invariance

@@ -1,7 +1,7 @@
 # Registry of the sources formalized in this repository (AGENTS.md, "Sources and Tags").
 #
 # One table per source.  The key of the table is the first argument of the attribute
-# `@[paper KEY "label"]` (FourierMukai/Tags/Attribute.lean); the tag of a result is `KEY:label`.
+# `@[paper KEY "label"]` (library/Preliminaries/Tags/Attribute.lean); the tag of a result is `KEY:label`.
 #
 #   authors   list of names
 #   title     title of the source

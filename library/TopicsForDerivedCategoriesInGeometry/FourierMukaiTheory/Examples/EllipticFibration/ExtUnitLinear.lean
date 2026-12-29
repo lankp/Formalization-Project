@@ -1,0 +1,166 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Central
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.ExtUnit
+
+/-!
+# `Hom(𝒪_X, 𝒪_X[1]) = H¹(X, 𝒪_X)` as modules over the global functions
+
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
+of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`), towards
+`Hom(𝒪_C, 𝒪_C[1])` is generated over `End(𝒪_C)` by one class, read from `dim H¹(C, 𝒪_C) = 1`.
+This file gives, for any algebraic space `X`, the identification of `Hom(𝒪_X, 𝒪_X[1])` with the
+first cohomology `H¹(X, 𝒪_X)` of the module-valued global sections functor
+(AxiomMath's `globalSectionsFunctor`, a module over `Γ = Γ(X, 𝒪_X)`), compatibly with the action of
+`Γ`: precomposition with multiplication by `a ∈ Γ` is `a • -` (`structureExtOneAddEquiv`,
+`structureExtOneAddEquiv_globalSmul_comp`).
+
+## Main definitions
+
+* `DCAG.Examples.Elliptic.structureExtOneAddEquiv`: `Hom(𝒪_X, 𝒪_X[1]) = H¹(X, 𝒪_X)`, with
+  `H¹` the first right derived functor of the module-valued global sections functor (a module over
+  `Γ(X, 𝒪_X)`): `homStructureObjAddEquiv` followed by `H¹_Ab = H¹ ⋙ forget₂`.
+
+## Main results
+
+* `DCAG.Examples.Elliptic.rightDerivedCompIso_inv_map_smul_id`: derived functors of a
+  linear functor, read in abelian groups, are linear: for a linear functor `F : A ⥤ R`-modules and
+  `H = F ⋙ forget₂`, the identification `Rⁿ F ⋙ forget₂ ≅ Rⁿ H` carries `Rⁿ H (a • 𝟙)` to
+  multiplication by `a`.
+* `DCAG.Examples.Elliptic.structureExtOneAddEquiv_globalSmul_comp`:
+  `structureExtOneAddEquiv` is `Γ(X, 𝒪_X)`-linear: precomposing with multiplication by a global
+  function `a` (AxiomMath's `globalSmul`) multiplies the class by `a`.
+
+## Implementation notes
+
+The proof uses AxiomMath's `rightDerivedCompIso` and `globalSmul_eq_smul_id`.
+
+## References
+
+* [GL26] Theorem 1.7.
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace DCAG.Examples.Elliptic
+
+open DCAG.IntegralTransform
+open DCAG.Cohomology.SiteModules (globalSmul)
+
+section Abstract
+
+variable {A : Type*} [Category A] [Abelian A] [HasInjectiveResolutions A] [EnoughInjectives A]
+  {R : Type*} [CommRing R] [Linear R A]
+
+/-- **Derived functors of a linear functor, read in abelian groups, are linear**: for a linear
+functor `F : A ⥤ R`-modules and `H = F ⋙ forget₂`, the identification
+`Rⁿ F ⋙ forget₂ ≅ Rⁿ H` carries `Rⁿ H (a • 𝟙)` to multiplication by `a`. -/
+theorem rightDerivedCompIso_inv_map_smul_id (F : A ⥤ ModuleCat.{max u_1 u_2} R) [F.Additive]
+    [F.Linear R] (n : ℕ) (M : A) (a : R)
+    (x : ((F ⋙ forget₂ (ModuleCat R) AddCommGrpCat).rightDerived n).obj M) :
+    ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso F
+        (forget₂ (ModuleCat R) AddCommGrpCat) (F ⋙ forget₂ (ModuleCat R) AddCommGrpCat)
+        (Iso.refl _) n).inv.app M).hom
+        (((F ⋙ forget₂ (ModuleCat R) AddCommGrpCat).rightDerived n).map (a • 𝟙 M) x) =
+      (a • 𝟙 ((F.rightDerived n).obj M)).hom
+        (((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso F
+          (forget₂ (ModuleCat R) AddCommGrpCat) (F ⋙ forget₂ (ModuleCat R) AddCommGrpCat)
+          (Iso.refl _) n).inv.app M).hom x) := by
+  have : (F.rightDerived n).Linear R := DCAG.DerivedLinear.rightDerived_linear F n
+  have h := congrArg (fun φ ↦ φ.hom x)
+    ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso F
+      (forget₂ (ModuleCat R) AddCommGrpCat) (F ⋙ forget₂ (ModuleCat R) AddCommGrpCat)
+      (Iso.refl _) n).inv.naturality (a • 𝟙 M))
+  simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply] at h
+  rw [h, Functor.comp_map, Functor.map_smul, CategoryTheory.Functor.map_id]
+  rfl
+
+end Abstract
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance 6000] hasInjectiveResolutions_modules enoughInjectives_modules
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
+
+/-- **`Hom(𝒪_X, 𝒪_X[1]) = H¹(X, 𝒪_X)`**, with `H¹` the first right derived functor of the
+module-valued global sections functor (a module over `Γ(X, 𝒪_X)`): `homStructureObjAddEquiv`
+followed by `H¹_Ab = H¹ ⋙ forget₂`. -/
+def structureExtOneAddEquiv :
+    (structureObj X ⟶ (structureObj X)⟦(1 : ℤ)⟧) ≃+
+      ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj (SheafOfModules.unit _) :=
+  (homStructureObjAddEquiv X (SheafOfModules.unit _) 1).trans
+    ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso
+      (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (forget₂ _ AddCommGrpCat) (globalSectionsAb B S hS X) (Iso.refl _) 1).app
+        (SheafOfModules.unit _)).symm.addCommGroupIsoToAddEquiv
+
+/-- The value of an additive equivalence followed by a component of the inverse of a natural
+isomorphism of functors to abelian groups. -/
+private lemma trans_app_symm_apply {C M : Type*} [Category* C] [AddCommGroup M]
+    {F G : C ⥤ AddCommGrpCat} (i : F ≅ G) (A : C) (e : M ≃+ G.obj A) (m : M) :
+    (e.trans (i.app A).symm.addCommGroupIsoToAddEquiv) m = (i.inv.app A).hom (e m) :=
+  rfl
+
+/-- `structureExtOneAddEquiv` is `homStructureObjAddEquiv` followed by the comparison of the two
+derived functors of the global sections. -/
+lemma structureExtOneAddEquiv_apply (θ : structureObj X ⟶ (structureObj X)⟦(1 : ℤ)⟧) :
+    structureExtOneAddEquiv X θ =
+      ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso
+        (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
+          (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+        (forget₂ _ AddCommGrpCat) (globalSectionsAb B S hS X) (Iso.refl _) 1).inv.app
+          (SheafOfModules.unit _)).hom
+        (homStructureObjAddEquiv X (SheafOfModules.unit _) 1 θ) :=
+  trans_app_symm_apply _ _ _ θ
+
+/-- **`structureExtOneAddEquiv` is `Γ(X, 𝒪_X)`-linear**: precomposing with multiplication by a
+global function `a` (AxiomMath's `globalSmul`) multiplies the class by `a`. -/
+theorem structureExtOneAddEquiv_globalSmul_comp
+    (a : DCAG.Cohomology.SiteModules.GlobalSectionRing
+      (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (θ : structureObj X ⟶ (structureObj X)⟦(1 : ℤ)⟧) :
+    structureExtOneAddEquiv X
+        ((DerivedCategory.singleFunctor _ 0).map (globalSmul _ a (SheafOfModules.unit _)) ≫ θ) =
+      a • structureExtOneAddEquiv X θ := by
+  have e1 := comp_eq_comp_shift (X := X)
+    ((DerivedCategory.singleFunctor _ 0).map (globalSmul _ a (SheafOfModules.unit _))) 1 θ
+  have h1 := homStructureObjAddEquiv_naturality X (globalSmul _ a (SheafOfModules.unit _)) 1 θ
+  have h2 := rightDerivedCompIso_inv_map_smul_id
+    (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
+      (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) 1
+    (SheafOfModules.unit _) a (homStructureObjAddEquiv X (SheafOfModules.unit _) 1 θ)
+  refine (congrArg (structureExtOneAddEquiv X) e1).trans
+    ((structureExtOneAddEquiv_apply X _).trans ?_)
+  refine (congrArg ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso
+      (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (forget₂ _ AddCommGrpCat) (globalSectionsAb B S hS X) (Iso.refl _) 1).inv.app
+        (SheafOfModules.unit _)).hom h1).trans ?_
+  refine (congrArg (fun φ ↦ ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso
+      (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (forget₂ _ AddCommGrpCat) (globalSectionsAb B S hS X) (Iso.refl _) 1).inv.app
+        (SheafOfModules.unit _)).hom ((((globalSectionsAb B S hS X).rightDerived 1).map φ).hom
+          (homStructureObjAddEquiv X (SheafOfModules.unit _) 1 θ)))
+            (DCAG.Cohomology.SiteModules.globalSmul_eq_smul_id _ a _)).trans ?_
+  refine h2.trans ?_
+  simp only [ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
+  exact congrArg (a • ·) (structureExtOneAddEquiv_apply X θ).symm
+
+end DCAG.Examples.Elliptic

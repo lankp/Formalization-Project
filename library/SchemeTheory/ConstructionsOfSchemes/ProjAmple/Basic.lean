@@ -1,0 +1,214 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/ProjAmple/Basic.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+-/
+module
+
+public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+public import SchemeTheory.PropertiesOfSchemes.AffineNonvanishing.Basic
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import Mathlib.Topology.Sets.OpenCover
+public import SchemeTheory.PropertiesOfSchemes.AmpleTensorPower.Basic
+public import SchemeTheory.Divisors.TwistDegreeOne
+public import SchemeTheory.Divisors.ProjIdealSheaf.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistSection.NonvanishingEq
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveChart.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceNoetherian.Basic
+public import SchemeTheory.PropertiesOfSchemes.SectionExtensionAffineCover.Basic
+import Preliminaries.Tags.EgaSgaAttribute
+
+/-!
+# `𝒪(1)` is an ample invertible sheaf on `Proj` of a ring generated in degree one
+
+Ampleness of an invertible module asks that the scheme be quasi-compact and that every point lie
+in an *affine* nonvanishing locus of a global section of some positive tensor power. On
+`Proj 𝒮` with `𝒮` generated in degree one over `𝒮 0` that is immediate at exponent one: a
+degree-one element `f` gives the global section `f / 1` of `𝒪(1)`, whose nonvanishing locus is the
+standard open `D₊(f)`, and `D₊(f)` is affine.
+
+The consequence over a polynomial ring is unconditional: **`𝒪(1)` is ample on `ℙⁿ_R` for every
+commutative ring `R`**. This is the sentence the source's proof of the quotient-of-twists clause
+of [Stacks, Tag 01YS] opens with — *"We will use that `𝒪(1)` is an ample invertible sheaf on
+`ℙⁿ_R`. This follows directly from the definition since `ℙⁿ_R` is covered by the standard affine
+opens `D₊(Tᵢ)`."*
+
+## Main results
+
+* `AlgebraicGeometry.Scheme.Modules.isAmple_of_forall_exists_affine_nonvanishingOpen`: the
+  exponent-one criterion for ampleness — a quasi-compact scheme on which every point has an
+  affine nonvanishing locus of a global section of `L` itself carries `L` as an ample sheaf.
+* `DCAG.ProjAmple.isAmple_twistingModule_one`: **`𝒪(1)` is ample on `Proj 𝒮`** when `Proj 𝒮` is
+  quasi-compact, `𝒪(1)` is invertible, and every point lies in the standard open of a degree-one
+  element.
+
+## Implementation notes
+
+**No tag attribute is attached, and that is a judgement about which tag this is.** The definition
+of ampleness is the attribute already carried by
+`AlgebraicGeometry.Scheme.Modules.IsAmple`; the lemma stating that `𝒪(1)` is ample on `Proj`
+in the source is about an arbitrary quasi-compact *open subscheme* of `Proj 𝒮` for an arbitrary
+graded ring, and produces a uniform `d ≥ 1` making `𝒪(dn)` invertible with all multiplication
+maps isomorphisms — a strictly heavier statement than anything here, of which only the final
+basis clause is proved below, and only for a ring generated in degree one. The statements here are
+the sentence inside the source's proof of the quotient-of-twists clause of [Stacks, Tag 01YS], to
+which the source attaches no label. Putting a tag on them would put one tag on two unidentified
+statements.
+
+**What invertibility is assumed, and in which of the two classes.**
+`AlgebraicGeometry.Scheme.Modules.IsAmple` takes `AlgebraicGeometry.SheafOfModules.IsInvertible`
+as an instance argument while `DCAG.SheafOfModules.nonvanishingOpen` is defined for
+`DCAG.SheafOfModules.IsInvertible`; the two are bridged by
+`DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry`, so `isAmple_twistingModule_one`
+carries only the first and derives the second. In particular it needs no hypothesis that `𝒮` is
+generated in degree one: that hypothesis is what
+`AlgebraicGeometry.ProjectiveSpectrum.Proj.algebraicGeometry_isInvertible_twistingSheaf` wants in
+order to produce the instance, and a caller who has the instance by another route does not owe it.
+At a polynomial ring the instance is supplied by name rather than by synthesis:
+`AlgebraicGeometry.ProjectiveSpectrum.Proj.projectiveSpace_isInvertible_twistingSheaf` is declared
+`instance` but is stated at `(Proj 𝒮).sheaf.obj` and `(Proj 𝒮).ringCatSheaf.property`, and
+`inferInstance` does **not** find it at the `(Proj 𝒮).toRingedSpace.presheaf` and
+`(structureSheafRing (Proj 𝒮).toRingedSpace).property` spelling that ampleness is stated in,
+while the same term is accepted at that spelling when
+applied by name.
+
+**The degree-one covering hypothesis is not removable**, and the counterexample is recorded in the
+implementation notes of
+`library/SchemeTheory/ConstructionsOfSchemes/ProjTwistSection/NonvanishingEq.lean`:
+for `S = k[u, v]` with `deg u = 1` and `deg v = 2`, the section `u / 1` is nonvanishing at the
+point `(u) ∉ D₊(u)`, so its nonvanishing locus is strictly larger than `D₊(u)` and the affineness
+of that locus is not what `isAffineOpen_basicOpen_degreeOne` gives.
+
+**Why the exponent-one criterion is a separate declaration.** Ampleness quantifies over sections
+of `L^{⊗ n}` with `n ≥ 1` and never over sections of `L`, so a proof branch holding a section of
+`L` itself has to transport it across
+`DCAG.SheafOfModules.Invertible.tensorPowerOneIso`, and the exponent in the definition is spelled
+`((1 : ℕ) : ℤ)` while that isomorphism is stated at `(1 : ℤ)`. The two are the same numeral after
+evaluation, but `rw` cannot be used to move between the two sides of the transport equation across
+the `X.Modules` seam — it fails with *"not type-correct under the `implicit` transparency
+level"* — so the affineness component is closed in term mode, by
+`Eq.mp (congrArg IsAffineOpen _)`. The same pattern is written out inline in
+`AlgebraicGeometry.Scheme.Modules.isAmple_unit` and in
+`DCAG.AmpleReducedDimensionOne.isAmple_of_isAffineOpen_nonvanishingOpen_of_forall_notMem`; this
+is the form with no condition on which points the one section misses.
+
+## References
+
+* [Stacks Project, Tag 01PS](https://stacks.math.columbia.edu/tag/01PS)
+* [Stacks Project, Tag 01NG](https://stacks.math.columbia.edu/tag/01NG)
+* [Stacks Project, Tag 01MN](https://stacks.math.columbia.edu/tag/01MN)
+* [Stacks Project, Tag 01MS](https://stacks.math.columbia.edu/tag/01MS)
+* [Stacks Project, Tag 01MW](https://stacks.math.columbia.edu/tag/01MW)
+* [Stacks Project, Tag 01Q3](https://stacks.math.columbia.edu/tag/01Q3)
+* [Stacks Project, Tag 01YS](https://stacks.math.columbia.edu/tag/01YS)
+-/
+
+@[expose] public section
+
+open CategoryTheory TopologicalSpace Opposite AlgebraicGeometry
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+/-- **The exponent-one criterion for ampleness.** An invertible module `L` on a quasi-compact
+scheme is ample as soon as every point lies in an affine nonvanishing locus of a global section of
+`L` itself: the definition asks for a section of a positive tensor power, and the first power is
+`L` by `DCAG.SheafOfModules.Invertible.tensorPowerOneIso`, which moves neither the nonvanishing
+locus nor its affineness. -/
+public theorem isAmple_of_forall_exists_affine_nonvanishingOpen (X : Scheme.{u}) (L : X.Modules)
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
+      (structureSheafRing X.toRingedSpace).property L]
+    [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
+      (structureSheafRing X.toRingedSpace).property L]
+    (hcpt : CompactSpace X)
+    (h : ∀ x : X, ∃ s : L.sections,
+        x ∈ DCAG.SheafOfModules.nonvanishingOpen (X := X.toRingedSpace) L s ∧
+          IsAffineOpen (DCAG.SheafOfModules.nonvanishingOpen (X := X.toRingedSpace) L s)) :
+    IsAmple X L := by
+  refine ⟨hcpt, fun x => ?_⟩
+  obtain ⟨s, hxs, haff⟩ := h x
+  have e := DCAG.SheafOfModules.Invertible.tensorPowerOneIso X.toRingedSpace.presheaf
+    (structureSheafRing X.toRingedSpace).property L
+  have hnv : DCAG.SheafOfModules.nonvanishingOpen (X := X.toRingedSpace)
+        (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+          (structureSheafRing X.toRingedSpace).property L ((1 : ℕ) : ℤ))
+        (_root_.SheafOfModules.sectionsMap e.symm.hom s)
+      = DCAG.SheafOfModules.nonvanishingOpen (X := X.toRingedSpace) L s :=
+    DCAG.SheafOfModules.nonvanishingOpen_sectionsMap (X := X.toRingedSpace) e.symm s
+  exact ⟨1, le_refl 1, _root_.SheafOfModules.sectionsMap e.symm.hom s, hnv.ge hxs,
+    Eq.mp (congrArg (IsAffineOpen (X := X)) hnv).symm haff⟩
+
+end AlgebraicGeometry.Scheme.Modules
+
+namespace DCAG.ProjAmple
+
+section Graded
+
+variable {S σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
+  (𝒮 : ℕ → σ) [GradedRing 𝒮]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible
+    (AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf
+    (structureSheafRing (AlgebraicGeometry.Proj 𝒮).toRingedSpace).property
+    (DCAG.ProjTwistSection.twistingModule 𝒮 1)]
+
+/-- **`𝒪(1)` is an ample invertible sheaf on `Proj 𝒮`** as soon as `Proj 𝒮` is quasi-compact and
+every point of it lies in the standard open of a degree-one element.
+
+At a point `x` choose such an element `g`. Then `g / 1`
+(`DCAG.ProjTwistSection.homogeneousSection`) is a global section of `𝒪(1)` whose nonvanishing
+locus is exactly `D₊(g)`
+(`DCAG.ProjTwistSection.nonvanishingOpen_homogeneousSection_eq_basicOpen`, whose covering
+hypothesis is the one assumed here), and `D₊(g)` is affine because `g` has degree one
+(`DCAG.AlgebraicGeometry.ProjDegreeOne.isAffineOpen_basicOpen_degreeOne`). Ampleness is then
+read at exponent one. -/
+public theorem isAmple_twistingModule_one
+    (hcpt : CompactSpace (AlgebraicGeometry.Proj 𝒮))
+    (hcov : ∀ x : ProjectiveSpectrum.top 𝒮,
+      ∃ g : S, g ∈ 𝒮 1 ∧ x ∈ ProjectiveSpectrum.basicOpen 𝒮 g) :
+    AlgebraicGeometry.Scheme.Modules.IsAmple (AlgebraicGeometry.Proj 𝒮)
+      (DCAG.ProjTwistSection.twistingModule 𝒮 1) := by
+  have hSt : DCAG.SheafOfModules.IsInvertible
+      (AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf
+      (structureSheafRing (AlgebraicGeometry.Proj 𝒮).toRingedSpace).property
+      (DCAG.ProjTwistSection.twistingModule 𝒮 1) :=
+    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr inferInstance
+  refine AlgebraicGeometry.Scheme.Modules.isAmple_of_forall_exists_affine_nonvanishingOpen
+    _ _ hcpt fun x => ?_
+  obtain ⟨g, hg, hxg⟩ := hcov x
+  have key := DCAG.ProjTwistSection.nonvanishingOpen_homogeneousSection_eq_basicOpen
+    𝒮 g hg hcov
+  exact ⟨DCAG.ProjTwistSection.homogeneousSection 𝒮 g hg, key.ge hxg,
+    Eq.mp (congrArg (IsAffineOpen (X := AlgebraicGeometry.Proj 𝒮)) key).symm
+      (DCAG.AlgebraicGeometry.ProjDegreeOne.isAffineOpen_basicOpen_degreeOne 𝒮 g hg)⟩
+
+end Graded
+
+section ProjectiveSpace
+
+attribute [local instance] MvPolynomial.gradedAlgebra
+
+variable (R : Type u) [CommRing R] (n : ℕ)
+
+/-- Invertibility of `𝒪(1)` on `ℙⁿ_R` at the spelling ampleness is stated in. The registered
+instance `AlgebraicGeometry.ProjectiveSpectrum.Proj.projectiveSpace_isInvertible_twistingSheaf`
+is at `(Proj 𝒮).sheaf.obj` and `(Proj 𝒮).ringCatSheaf.property`, which `inferInstance` does not
+cross; applied by name it is accepted here, because at an argument position the elaborator checks
+against the expected type. -/
+public instance isInvertible_twistingModule_one_polyGrading :
+    AlgebraicGeometry.SheafOfModules.IsInvertible
+      (AlgebraicGeometry.Proj
+        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).toRingedSpace.presheaf
+      (structureSheafRing (AlgebraicGeometry.Proj
+        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).toRingedSpace).property
+      (DCAG.ProjTwistSection.twistingModule
+        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) 1) :=
+  AlgebraicGeometry.ProjectiveSpectrum.Proj.projectiveSpace_isInvertible_twistingSheaf
+    R (n + 1) 1
+
+end ProjectiveSpace
+
+end DCAG.ProjAmple
+
+end

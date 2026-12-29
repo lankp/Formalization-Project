@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.Full.LP26",
-  "solution_module": "FourierMukaiTest.Comparator.Full.LP26",
+  "solution_module": "Comparator.Full.LP26",
   "theorem_names": [
     "LP26.cor_weak_approx_spaces",
     "LP26.remark_5_2",

@@ -5,11 +5,11 @@
     scripts/tags.py --self-test
 
 A result of a source is tagged on its declaration with `@[paper KEY "label"]`, optionally with a
-third string (`FourierMukai/Tags/Attribute.lean`).  This script
+third string (`library/Preliminaries/Tags/Attribute.lean`).  This script
 
 * reads the registry `sources.toml` (one table per key);
-* reads the tags: for each root that is built (`FourierMukai`, `FourierMukaiSpaces`,
-  `FourierMukaiFull`; `--libs` chooses) it runs `FourierMukaiTest/Tags<tier>.lean`
+* reads the tags: for each root that is built (`DerivedCategoriesAndAlgebraicGeometry`, `DerivedCategoriesAndAlgebraicGeometrySpaces`,
+  `DerivedCategoriesAndAlgebraicGeometryFull`; `--libs` chooses) it runs `test/Tags<tier>.lean`
   (`Tags.lean`, `TagsSpaces.lean`, `TagsFull.lean`), which imports the root and runs
   `#paper_tags`; `--tags-file F` reads that output from a file instead;
 * reads, for each source with its TeX in this repository (`tex` in `sources.toml`), its numbered
@@ -59,7 +59,7 @@ from source_table import InputError, SELF_TEX, labels as result_labels
 from source_table import self_test as source_table_self_test, tex_results
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIBS = ["FourierMukai", "FourierMukaiSpaces", "FourierMukaiFull"]
+LIBS = ["DerivedCategoriesAndAlgebraicGeometry", "DerivedCategoriesAndAlgebraicGeometrySpaces", "DerivedCategoriesAndAlgebraicGeometryFull"]
 FIELDS = ["authors", "title", "arxiv", "doi", "zbmath", "version"]
 RESULT_KINDS = {"theorem", "proposition", "lemma", "corollary", "definition", "lemma-definition",
                 "equation"}
@@ -146,7 +146,7 @@ def built(lib):
 
 
 def run_tags(lib):
-    path = os.path.join("FourierMukaiTest", "Tags" + lib[len("FourierMukai"):] + ".lean")
+    path = os.path.join("test", "Tags" + lib[len("DerivedCategoriesAndAlgebraicGeometry"):] + ".lean")
     if not os.path.exists(os.path.join(ROOT, path)):
         raise InputError(f"{path} does not exist")
     run = subprocess.run(["lake", "env", "lean", path], cwd=ROOT, capture_output=True, text=True)

@@ -3,24 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.Dimension.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
-import StacksFrontier.AlgebraicGeometry.Spaces.GermPropertyAtPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs
+import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Defs
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GermPropertyAtPoint
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 
 /-!
 # The numbered results of [Lan26k] proved in the second tier
 
-Each numbered result of [Lan26k] whose tagged declaration needs the modules of `FourierMukaiSpaces`
+Each numbered result of [Lan26k] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometrySpaces`
 (AxiomMath's algebraic spaces), stated against the vocabulary of
-`FourierMukai/AlgebraicSpace/Defs.lean`, `FourierMukai/AlgebraicSpace/Dimension/Defs.lean` and
-`FourierMukai/AlgebraicSpace/CohenMacaulay/Defs.lean` and proved by `sorry`: the challenge of Lake's
+`library/AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean`,
+`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Dimension/Defs.lean` and
+`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/CohenMacaulay/Defs.lean` and proved by
+`sorry`: the challenge of Lake's
 comparator `comparator/Spaces/Lan26k.json`, whose solution is
-`FourierMukaiTest/Comparator/Spaces/Lan26k.lean`.  The results whose proofs need Mathlib alone are
+`test/Comparator/Spaces/Lan26k.lean`.  The results whose proofs need Mathlib alone are
 stated in `Preprints/Lan26k.lean`.  A theorem is named after the label of its result.  The results
 not stated are listed, with the reason, in `Preprints/Lan26k.todo`.
 
@@ -41,7 +44,7 @@ section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open IsLocalRing TopologicalSpace
-open FourierMukai.AlgebraicSpace
+open DCAG.AlgebraicSpace
 
 universe u
 
@@ -149,7 +152,7 @@ theorem lem_dimension_charts1_equality
   sorry
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
-  {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
+  {f : X ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ}
 
 /-- **Lemma 2.4** (`lem:dimension_charts`), (2).
 
@@ -229,7 +232,7 @@ theorem remark_6_2_first_sentence
     (ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a)
     {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts X} (hu : ChartPoint B S hS U a u x) :
-    FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x ↔ Module.IsMaximalCohenMacaulay
+    DCAG.AlgebraicSpace.IsCohenMacaulayAt X x ↔ Module.IsMaximalCohenMacaulay
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) := by
   sorry
@@ -243,7 +246,7 @@ The notion of Tag 04RC is AxiomMath's `AlgebraicGeometry.Space.HasPropertyAtPoin
 of a germ of schemes that its local ring is Cohen–Macaulay. -/
 theorem remark_6_2_second_sentence
     (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (x : Pts X) : FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x ↔ HasPropertyAtPoint B S hS X.1
+    (x : Pts X) : DCAG.AlgebraicSpace.IsCohenMacaulayAt X x ↔ HasPropertyAtPoint B S hS X.1
       x fun Y ↦
       Module.IsMaximalCohenMacaulay (Y.scheme.presheaf.stalk Y.point)
         (Y.scheme.presheaf.stalk Y.point) := by
@@ -256,7 +259,7 @@ the set of points at which $X$ is Cohen–Macaulay is open in $|X|$."
 
 It holds for $X$ locally of finite type over $k$. -/
 theorem lem_cm_closed_points_openness (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsOpen {x : Pts X | FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x} := by
+    IsOpen {x : Pts X | DCAG.AlgebraicSpace.IsCohenMacaulayAt X x} := by
   sorry
 
 /-- **Lemma 6.3** (`lem:cm_closed_points`), closed points.
@@ -268,8 +271,8 @@ $|X|$."
 It holds for $X$ decent and locally of finite type over $k$. -/
 theorem lem_cm_closed_points_closed_points (hX : IsDecentSpace B S hS X.1)
     (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    FourierMukai.AlgebraicSpace.IsCohenMacaulay X ↔ ∀ x : Pts X, IsClosedPt x →
-      FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x := by
+    DCAG.AlgebraicSpace.IsCohenMacaulay X ↔ ∀ x : Pts X, IsClosedPt x →
+      DCAG.AlgebraicSpace.IsCohenMacaulayAt X x := by
   sorry
 
 /-- **Lemma 6.4** (`lem:max_closed_depth`): the dimension and the depths at closed points.
@@ -307,7 +310,7 @@ $|X|$ is connected and $X$ is Cohen–Macaulay, then $X$ is equidimensional."
 It holds for $X$ decent and locally of finite type over $k$, and for the empty space. -/
 theorem lem_connected_cm_equidimensional [PreconnectedSpace (Pts X)]
     (hX : IsDecentSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hCM : FourierMukai.AlgebraicSpace.IsCohenMacaulay X) : IsEquidimensional X := by
+    (hCM : DCAG.AlgebraicSpace.IsCohenMacaulay X) : IsEquidimensional X := by
   sorry
 
 end

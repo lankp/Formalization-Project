@@ -18,18 +18,23 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 * `warning:<kind>`: build warnings, read from the Lake logs given with `--log` (Lake replays the
   warnings of modules already built; a warning in several logs counts once); `<kind>` is the
   linter's name, or a short name of the message.  Without `--log` these are not compared.  A file that no log mentions keeps its
-  baseline, since its library was not built, unless the file is gone;
-* `root-import`: a module of `FourierMukai/` that no root file imports, or that several do;
+  baseline, since its library was not built, unless the file is gone.  In a file taken from
+  AxiomMath the kinds `LEFT_OUT` below are no findings: a line over 100 characters
+  (`scripts/check_taken.py` counts these) and a module with private declarations only;
+* `root-import`: a module of `library/` that no root file imports, or that several do;
 * `layer`: an import against "Architecture" in AGENTS.md (a library module importing a root file or
   a test module; a module importing one of a higher tier; a module of the first tier importing
-  AxiomMath; a module of the second tier importing an AxiomMath module that
-  `scripts/axiommath/spaces-imports.txt` does not list), or a top-level entry of the repository
-  that the table `TOP` below does not know;
-* `test-not-run`: a file of `FourierMukaiTest/` that nothing compiles: no library of `lakefile.toml`
+  a file taken from AxiomMath; a module of the second tier importing one that
+  `scripts/axiommath/spaces-imports.txt` does not list; a file taken from AxiomMath importing one
+  of ours), or a top-level entry of the repository that the table `TOP` below does not know;
+* `taken`: a file with AxiomMath's notice that `results/axiommath-files.tsv` does not list, or a file
+  listed there that has no notice, does not exist, or that no root file, test, statement or example needs;
+* `test-not-run`: a file of `test/` that nothing compiles: no library of `lakefile.toml`
   has it in its `globs`, `scripts/verify_all.sh` and `scripts/check_statements.sh` do not name it,
   and it is not one of the files `Tags<tier>.lean` that `scripts/tags.py` runs.
 
-Lean files are the tracked `*.lean` outside `StacksProject/` (AxiomMath's, AGENTS.md, hard rule 8).
+The files taken from AxiomMath (`results/axiommath-files.tsv`) are in no root file, and their other
+findings are those of `scripts/check_taken.py` (AGENTS.md, hard rule 8).
 Exit 1 if there is a new finding, if git lists no Lean file, or if a log is not that of a build.
 """
 import argparse, collections, os, re, subprocess, sys, tempfile, tomllib
@@ -41,20 +46,44 @@ HEADER = re.compile(r'/-\nCopyright \(c\) \d{4} Pat Lank\. All rights reserved\.
                     r'Authors: Pat Lank\n-/\n')
 # The top-level entries of the repository ("Architecture" in AGENTS.md); anything else is a finding.
 TOP = {'.claude', '.github', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'FORMALIZATION.md', 'LICENSE',
-       'README.md', 'FourierMukai', 'FourierMukai.lean', 'FourierMukaiSpaces.lean',
-       'FourierMukaiFull.lean', 'FourierMukaiTest', 'FourierMukaiExamples',
-       'FourierMukaiExamples.lean', 'Preprints',
-       'StacksProject', 'artifacts', 'ci', 'comparator', 'coordination', 'formalization.yaml',
+       'README.md', 'library', 'test', 'Preprints',
+       'artifacts', 'ci', 'comparator', 'coordination', 'formalization.yaml',
        'lake-manifest.json', 'lakefile.toml', 'lean-toolchain', 'manuscripts', 'results', 'scripts',
        'sources.toml'}
-# The root files, by tier: Mathlib alone, AxiomMath's algebraic spaces, the whole library.
-ROOTS = ['FourierMukai', 'FourierMukaiSpaces', 'FourierMukaiFull']
+# The root files, by tier: Mathlib alone, AxiomMath's algebraic spaces, the whole library.  A root may
+# be divided into the files of the folder with its name, which it imports.
+EXAMPLES = 'library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples'
+ROOTS = ['DerivedCategoriesAndAlgebraicGeometry', 'DerivedCategoriesAndAlgebraicGeometrySpaces', 'DerivedCategoriesAndAlgebraicGeometryFull']
 MATHLIB = {'Mathlib', 'Batteries', 'Lean', 'Std', 'Init', 'Qq', 'Aesop', 'Plausible',
            'ProofWidgets', 'ImportGraph', 'LeanSearchClient'}
-AXIOMMATH = {'Stacks', 'StacksCore', 'StacksFrontier'}
+TAKEN = 'results/axiommath-files.tsv'
+NOTICES = tuple(f'/-\n{x} AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit '
+                for x in ('From', 'Added to'))
 # Build warnings without a linter name, by the words of their message.
 MESSAGES = [('designed for use with the module system', 'module-system-import'),
             ('has been deprecated', 'deprecated')]
+# The build warnings that are no findings in a file taken from AxiomMath.
+LEFT_OUT = ('linter.style.longLine', 'linter.privateModule')
+
+
+# The source folders of the libraries of `lakefile.toml`: they are no part of a module's name.
+SOURCES = ('library/', 'test/')
+
+
+def module(path):
+    """The module of a Lean file."""
+    return re.sub('^(?:' + '|'.join(SOURCES) + ')', '', path)[:-len('.lean')].replace('/', '.')
+
+
+def source(name, root=ROOT):
+    """The file of the module `name`."""
+    path = name.replace('.', '/') + '.lean'
+    return next((d + path for d in SOURCES if os.path.exists(os.path.join(root, d + path))), path)
+
+
+def is_root(name):
+    """Whether the module is a root file or a file of a divided one."""
+    return name.split('.')[0] in ROOTS
 
 
 def git_files():
@@ -90,23 +119,46 @@ def after_imports(text):
 
 
 def compiled_tests(tests, root):
-    """Those of the files `tests` of `FourierMukaiTest/` that a library or a script compiles."""
+    """Those of the files `tests` of `test/` that a library or a script compiles."""
     read = lambda f: open(os.path.join(root, f), encoding='utf8').read()
     globs = [g for lib in tomllib.loads(read('lakefile.toml')).get('lean_lib', []) for g in lib.get('globs', [])]
     code = '\n'.join(l for s in ('verify_all.sh', 'check_statements.sh') for l in read('scripts/' + s).split('\n')
                      if not l.lstrip().startswith('#'))
-    named = set(re.findall(r'FourierMukaiTest/\w+\.lean', code))
-    named |= {f"FourierMukaiTest/Tags{r[len('FourierMukai'):]}.lean" for r in ROOTS}
+    named = set(re.findall(r'test/\w+\.lean', code))
+    named |= {f"test/Tags{r[len('DerivedCategoriesAndAlgebraicGeometry'):]}.lean" for r in ROOTS}
 
-    def in_library(module):
-        return any(module == g or g.endswith(('.+', '.*')) and module.startswith(g[:-1]) for g in globs)
-    return {f for f in tests if f in named or in_library(f[:-len('.lean')].replace('/', '.'))}
+    def in_library(name):
+        return any(name == g or g.endswith(('.+', '.*')) and name.startswith(g[:-1]) for g in globs)
+    return {f for f in tests if f in named or in_library(module(f))}
+
+
+def taken_files(root=ROOT):
+    """The files of `library/` that were taken from AxiomMath, and the file of AxiomMath of each."""
+    with open(os.path.join(root, TAKEN), encoding='utf8') as f:
+        rows = [line.rstrip('\n').split('\t') for line in f][1:]
+    return {f'library/{m.replace(".", "/")}.lean': origin for m, origin, _ in rows}
 
 
 def source_findings(files, root=ROOT):
     found = collections.Counter()
-    lean = [f for f in files if f.endswith('.lean') and not f.startswith('StacksProject/')]
+    lean = [f for f in files if f.endswith('.lean')]
     text = {f: open(os.path.join(root, f), encoding='utf8').read() for f in lean}
+    names = collections.Counter(map(module, lean))
+    taken = {module(f): f for f in taken_files(root)}
+    for f in set(taken.values()) ^ {f for f, t in text.items() if t.startswith(NOTICES)}:
+        found['taken', f] += 1
+    need, todo = set(), [f for f in lean if f not in taken.values()]
+    while todo:
+        for f in {taken[i] for i in imports(text[todo.pop()]) if i in taken} & text.keys() - need:
+            need.add(f)
+            todo.append(f)
+    for f in taken.values():
+        if f in text and f not in need:
+            found['taken', f] += 1
+        for i in imports(text.pop(f, '')):
+            if i.split('.')[0] not in MATHLIB and i not in taken:
+                found['layer', f] += 1
+    lean = list(text)
     for f, t in text.items():
         if not HEADER.match(t):
             found['header', f] += 1
@@ -122,14 +174,20 @@ def source_findings(files, root=ROOT):
             if n:
                 found[kind, f] += n
     # roots and tiers
-    mod = lambda f: f[:-len('.lean')].replace('/', '.')
-    library = {mod(f): f for f in lean if f.startswith('FourierMukai/')}
+    for name, n in names.items():
+        if n > 1:
+            found['module-name', source(name, root)] += 1
+    examples = {EXAMPLES + '.lean'} | {source(i, root) for i in imports(text.get(EXAMPLES + '.lean', ''))}
+    library = {module(f): f for f in lean if f.startswith('library/') and not is_root(module(f)) and f not in examples}
     roots_of = collections.defaultdict(list)
     for t, r in enumerate(ROOTS):
-        if r + '.lean' in text:
-            for i in imports(text[r + '.lean']):
-                if i not in ROOTS:
+        files_of = {module(f): f for f in lean if f.startswith('library/') and module(f).split('.')[0] == r}
+        for f in files_of.values():
+            for i in imports(text[f]):
+                if not is_root(i):
                     roots_of[i].append(t)
+        for m in files_of.keys() - {r} - set(imports(text.get(f'library/{r}.lean', ''))):
+            found['root-import', files_of[m]] += 1
     for m, f in library.items():
         if len(roots_of.get(m, [])) != 1:
             found['root-import', f] += 1
@@ -141,9 +199,9 @@ def source_findings(files, root=ROOT):
             head = i.split('.')[0]
             if head in MATHLIB:
                 continue
-            if head == 'FourierMukai' and i in library:
+            if i in library:
                 ok = tier[i] <= tier[m]
-            elif head in AXIOMMATH:
+            elif i in taken:
                 ok = tier[m] == 2 or (tier[m] == 1 and i in listed)
             else:  # a root file (each module names the modules it uses, so that a new module
                 # rebuilds only what depends on it), a test module, the comparator's statements,
@@ -152,18 +210,18 @@ def source_findings(files, root=ROOT):
             if not ok:
                 found['layer', f] += 1
     # A test module imports library modules and root files only; a solution of the comparator, a file
-    # of `FourierMukaiTest/Comparator/`, may also import the modules of its own folder.
+    # of `test/Comparator/`, may also import the modules of its own folder.
     for f in lean:
-        if f.startswith('FourierMukaiTest/') or mod(f) in ROOTS:
+        if f.startswith('test/') or is_root(module(f)):
             for i in imports(text[f]):
-                if f.startswith('FourierMukaiTest/Comparator/') and i.startswith(mod(f) + '.'):
+                if f.startswith('test/Comparator/') and i.startswith(module(f) + '.'):
                     continue
                 # the audit of the examples imports their root
-                if f.startswith('FourierMukaiTest/') and i == 'FourierMukaiExamples':
+                if f.startswith('test/') and i == module(EXAMPLES + '.lean'):
                     continue
-                if i.split('.')[0] not in MATHLIB | AXIOMMATH and i not in library and i not in ROOTS:
+                if i.split('.')[0] not in MATHLIB and i not in taken and i not in library and not is_root(i):
                     found['layer', f] += 1
-    tests = {f for f in lean if f.startswith('FourierMukaiTest/')}
+    tests = {f for f in lean if f.startswith('test/')}
     for f in tests - compiled_tests(tests, root):
         found['test-not-run', f] += 1
     for top in sorted({f.split('/')[0] for f in files} - TOP):
@@ -171,15 +229,16 @@ def source_findings(files, root=ROOT):
     return found
 
 
-def warning_findings(logs):
-    """Build warnings per file and kind, and the files the logs mention."""
+def warning_findings(logs, taken=()):
+    """Build warnings per file and kind, without those of the kinds `LEFT_OUT` in the files `taken`,
+    and the files the logs mention."""
     found, seen, counted = collections.Counter(), set(), set()
     for log in logs:
         lines = open(log, encoding='utf8', errors='replace').read().split('\n')
         for n, line in enumerate(lines):
             m = re.match(r'[⚠✔] \[\d+/\d+\] (?:Replayed|Built) (\S+)', line)
             if m:
-                seen.add(m[1].replace('.', '/') + '.lean')
+                seen.add(source(m[1]))
             m = re.match(r'warning: (\S+?\.lean)(?::\d+:\d+)?: (.*)', line)
             if not m or line in counted:  # a module built for several targets is in several logs
                 continue
@@ -198,8 +257,9 @@ def warning_findings(logs):
                 kind = kind or re.sub(r'[^a-z0-9]+', '-', re.sub(r'`[^`]*`', '', msg).lower())[:40].strip('-')
             path = os.path.relpath(os.path.join(ROOT, path), ROOT) if not os.path.isabs(path) \
                 else os.path.relpath(path, ROOT)
-            found['warning:' + kind, path] += 1
             seen.add(path)
+            if kind not in LEFT_OUT or path not in taken:
+                found['warning:' + kind, path] += 1
     return found, seen
 
 
@@ -223,53 +283,68 @@ HEAD = ('/-\nCopyright (c) 2026 Pat Lank. All rights reserved.\nReleased under A
         'described in the file LICENSE.\nAuthors: Pat Lank\n-/\n')
 DOC = '\n/-! # A title -/\n'
 SELF_FILES = {
-    'scripts/axiommath/spaces-imports.txt': '# listed\nStacksFrontier.A\n',
-    'FourierMukai.lean': HEAD + 'import FourierMukai.A\n' + DOC,
-    'FourierMukaiSpaces.lean': HEAD + 'import FourierMukai\nimport FourierMukai.B\n' + DOC,
-    'FourierMukaiFull.lean': HEAD + 'import FourierMukaiSpaces\nimport FourierMukai.C\n' + DOC,
-    'FourierMukai/A.lean': HEAD + 'import Mathlib.Tactic\n' + DOC,
-    'FourierMukai/B.lean': HEAD + 'import FourierMukai.A\nimport StacksFrontier.A\n' + DOC,
-    'FourierMukai/C.lean': HEAD + 'module\n\npublic import FourierMukai.B\nimport all StacksFrontier.B\n' + DOC,
-    'FourierMukaiTest/T.lean': HEAD + 'import FourierMukai\n' + DOC,
-    'FourierMukaiTest/A.lean': HEAD + 'import FourierMukai\n' + DOC,
-    'FourierMukaiTest/TagsFull.lean': HEAD + 'import FourierMukaiFull\n' + DOC,
-    'FourierMukaiTest/Comparator/Full/P.lean': HEAD + 'import FourierMukai.C\n' + DOC,
-    'lakefile.toml': '[[lean_lib]]\nname = "FourierMukaiTest"\nglobs = ["FourierMukaiTest.T"]\n'
-                     '[[lean_lib]]\nname = "Solutions"\nglobs = ["FourierMukaiTest.Comparator.Full.+"]\n',
-    'scripts/verify_all.sh': '# FourierMukaiTest/B.lean\nlean FourierMukaiTest/A.lean\n',
+    'scripts/axiommath/spaces-imports.txt': '# listed\nAx.A\n',
+    'results/axiommath-files.tsv': 'module\tfile\tchange\nAx.A\tS/A.lean\twhole\nAx.C\tS/C.lean\twhole\n',
+    'library/Ax/A.lean': NOTICES[0] + 'x:\n-/\nmodule\nimport Mathlib.Tactic\n',
+    'library/Ax/C.lean': NOTICES[0] + 'x:\n-/\nmodule\npublic import Ax.A\n',
+    'library/DerivedCategoriesAndAlgebraicGeometry.lean': HEAD + 'import A\n' + DOC,
+    'library/DerivedCategoriesAndAlgebraicGeometrySpaces.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometry\nimport B\n' + DOC,
+    'library/DerivedCategoriesAndAlgebraicGeometryFull.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometrySpaces\nimport C\n' + DOC,
+    'library/A.lean': HEAD + 'import Mathlib.Tactic\n' + DOC,
+    'library/B.lean': HEAD + 'import A\nimport Ax.A\n' + DOC,
+    'library/C.lean': HEAD + 'module\n\npublic import B\nimport all Ax.C\n' + DOC,
+    'test/T.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometry\n' + DOC,
+    'test/S.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometry\n' + DOC,
+    'test/TagsFull.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometryFull\n' + DOC,
+    'test/Comparator/Full/P.lean': HEAD + 'import C\n' + DOC,
+    'lakefile.toml': '[[lean_lib]]\nname = "test"\nglobs = ["T"]\n'
+                     '[[lean_lib]]\nname = "Solutions"\nglobs = ["Comparator.Full.+"]\n',
+    'scripts/verify_all.sh': '# test/U.lean\nlean test/S.lean\n',
     'scripts/check_statements.sh': '',
 }
 
 
 def self_test():
     """Each planted defect is the one finding of a clean tree changed at one place."""
-    a, b = SELF_FILES['FourierMukai/A.lean'], SELF_FILES['FourierMukai/B.lean']
+    a, b = SELF_FILES['library/A.lean'], SELF_FILES['library/B.lean']
+    full, part = (f'library/DerivedCategoriesAndAlgebraicGeometryFull{x}.lean' for x in ('', '/X'))
     cases = [
         ('clean tree', {}, {}),
-        ('no header', {'FourierMukai/A.lean': a[a.index('import'):]}, {'header': 1}),
-        ('no module docstring', {'FourierMukai/A.lean': HEAD + 'import Mathlib.Tactic\n'}, {'module-docstring': 1}),
-        ('long file', {'FourierMukai/A.lean': a + '\n' * 1501}, {'file-length': 1}),
-        ('backward option', {'FourierMukai/A.lean': a + 'set_option backward.x true\n'}, {'backward-option': 1}),
-        ('unsafe reducibility', {'FourierMukai/A.lean': a + 'set_option allowUnsafeReducibility true\n'},
+        ('no header', {'library/A.lean': a[a.index('import'):]}, {'header': 1}),
+        ('no module docstring', {'library/A.lean': HEAD + 'import Mathlib.Tactic\n'}, {'module-docstring': 1}),
+        ('long file', {'library/A.lean': a + '\n' * 1501}, {'file-length': 1}),
+        ('backward option', {'library/A.lean': a + 'set_option backward.x true\n'}, {'backward-option': 1}),
+        ('unsafe reducibility', {'library/A.lean': a + 'set_option allowUnsafeReducibility true\n'},
          {'allowUnsafeReducibility': 1}),
-        ('heartbeats', {'FourierMukai/A.lean': a + 'set_option maxHeartbeats 1 in\n'
+        ('heartbeats', {'library/A.lean': a + 'set_option maxHeartbeats 1 in\n'
                         'set_option synthInstance.maxHeartbeats 1 in\n'}, {'maxHeartbeats': 2}),
-        ('recursion depth', {'FourierMukai/A.lean': a + 'set_option maxRecDepth 8000 in\n'}, {'maxRecDepth': 1}),
-        ('module in no root', {'FourierMukai/D.lean': HEAD + DOC}, {'root-import': 1}),
-        ('module in two roots', {'FourierMukaiFull.lean': SELF_FILES['FourierMukaiFull.lean'].replace(
-            'import FourierMukai.C', 'import FourierMukai.B\nimport FourierMukai.C')}, {'root-import': 1}),
+        ('recursion depth', {'library/A.lean': a + 'set_option maxRecDepth 8000 in\n'}, {'maxRecDepth': 1}),
+        ('module in no root', {'library/D.lean': HEAD + DOC}, {'root-import': 1}),
+        ('module in two roots', {'library/DerivedCategoriesAndAlgebraicGeometryFull.lean': SELF_FILES['library/DerivedCategoriesAndAlgebraicGeometryFull.lean'].replace(
+            'import C', 'import B\nimport C')}, {'root-import': 1}),
+        ('a divided root', {full: HEAD + 'import DerivedCategoriesAndAlgebraicGeometry\nimport '
+                            'DerivedCategoriesAndAlgebraicGeometryFull.X\n' + DOC, part: SELF_FILES[full]}, {}),
+        ('a file of a divided root that is not imported', {part: HEAD + DOC}, {'root-import': 1}),
+        ('two files of one module', {'test/A.lean': HEAD + DOC}, {'module-name': 1, 'test-not-run': 1}),
         ('unknown entry', {'Extra/x.txt': ''}, {'layer': 1}),
-        ('test that a comment names', {'FourierMukaiTest/B.lean': HEAD + DOC}, {'test-not-run': 1}),
+        ('test that a comment names', {'test/U.lean': HEAD + DOC}, {'test-not-run': 1}),
         ('test that no script names', {'scripts/verify_all.sh': ''}, {'test-not-run': 1}),
-        ('test in no library', {'lakefile.toml': '[[lean_lib]]\nname = "FourierMukaiTest"\n'}, {'test-not-run': 2}),
+        ('test in no library', {'lakefile.toml': '[[lean_lib]]\nname = "test"\n'}, {'test-not-run': 2}),
     ]
     for word in ('import', 'public import', 'import all', 'public meta import'):
-        for what, module in (('a test', 'FourierMukaiTest.T'), ('a root', 'FourierMukai'),
-                             ('a higher tier', 'FourierMukai.B'), ('AxiomMath in the first tier', 'StacksFrontier.A')):
-            cases.append((f'`{word}` of {what}', {'FourierMukai/A.lean': a.replace(
+        for what, module in (('a test', 'T'), ('a root', 'DerivedCategoriesAndAlgebraicGeometry'),
+                             ('a higher tier', 'B'), ('AxiomMath in the first tier', 'Ax.A')):
+            cases.append((f'`{word}` of {what}', {'library/A.lean': a.replace(
                 'import Mathlib.Tactic', f'{word} {module}')}, {'layer': 1}))
-    cases.append(('AxiomMath module not listed', {'FourierMukai/B.lean': b.replace(
-        'StacksFrontier.A', 'StacksFrontier.C')}, {'layer': 1}))
+    cases.append(('AxiomMath module not listed', {'library/B.lean': b.replace(
+        'Ax.A', 'Ax.C')}, {'layer': 1}))
+    axiom = SELF_FILES['library/Ax/A.lean']
+    cases += [('a taken file that is not listed', {'library/Ax/D.lean': axiom},
+               {'taken': 1, 'header': 1, 'module-docstring': 1, 'root-import': 1}),
+              ('a taken file without its notice', {'library/Ax/A.lean': axiom[3:]}, {'taken': 1}),
+              ('a taken file that nothing needs', {'library/C.lean': SELF_FILES['library/C.lean'].replace(
+                  'import all Ax.C\n', '')}, {'taken': 1}),
+              ('a taken file that imports ours', {'library/Ax/A.lean': axiom + 'import A\n'}, {'layer': 1})]
     failures = 0
     with tempfile.TemporaryDirectory() as tmp:
         for k, (name, changes, want) in enumerate(cases):
@@ -285,7 +360,7 @@ def self_test():
                 failures += 1
                 print(f'FAIL {name}: {dict(got)}, expected {want}')
         logs = {'': False, 'error: build failed\n': False, 'Build completed successfully (3 jobs).\n': True,
-                '⚠ [1/2] Replayed FourierMukai.A\nwarning: FourierMukai/A.lean:1:1: w `linter.x` has been deprecated\n': True}
+                '⚠ [1/2] Replayed A\nwarning: library/A.lean:1:1: w `linter.x` has been deprecated\n': True}
         for k, (text, want) in enumerate(logs.items()):
             log = os.path.join(tmp, f'{k}.log')
             with open(log, 'w', encoding='utf8') as out:
@@ -293,6 +368,17 @@ def self_test():
             if is_build_log(log) != want or sum(warning_findings([log])[0].values()) != text.count('warning:'):
                 failures += 1
                 print(f'FAIL log {text!r}')
+        # the same warnings in a file taken from AxiomMath and in one of ours
+        log, path = os.path.join(tmp, 'taken.log'), 'library/Ax/A.lean'
+        for kind in (*LEFT_OUT, 'linter.unusedVariables'):
+            with open(log, 'w', encoding='utf8') as out:
+                out.write(f'⚠ [1/2] Built Ax.A\nwarning: {path}:1:1: w\n\nNote: This linter can be disabled '
+                          f'with `set_option {kind} false`\n')
+            for taken in ({path}, set()):
+                want = {} if taken and kind in LEFT_OUT else {('warning:' + kind, path): 1}
+                if dict(warning_findings([log], taken)[0]) != want:
+                    failures += 1
+                    print(f'FAIL {kind} in ' + ('a taken file' if taken else 'a file of ours'))
     print('check_gates self-test: ' + ('ok' if not failures else f'{failures} failure(s)'))
     return failures == 0
 
@@ -313,7 +399,7 @@ def main():
         print('check_gates: nothing was compared')
         return 1
     found = source_findings(files)
-    warnings, seen = warning_findings(args.log)
+    warnings, seen = warning_findings(args.log, taken_files())
     found.update(warnings)
     base = read_baseline()
     if args.update:

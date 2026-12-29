@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.Full.Lan26g",
-  "solution_module": "FourierMukaiTest.Comparator.Full.Lan26g",
+  "solution_module": "Comparator.Full.Lan26g",
   "theorem_names": [
     "Lan26g.lem_reduced_subscheme_generation",
     "Lan26g.lem_classical_generation_from_irreducible_components",

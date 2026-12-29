@@ -1,0 +1,98 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Basic
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.MorphismProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypePermanence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Maps
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.SelfProduct
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Basic
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
+public import TriangulatedCategories.Basic
+
+/-!
+# Identities, representatives and the base space
+
+General facts on identity functors and identity morphisms, on representatives of points and on the
+base space of an affine scheme.
+
+## Main results
+
+* `isEquivalenceOn_id`: the identity functor is an equivalence on every full subcategory.
+* `isProperHom_id`: an identity morphism is proper (from AxiomMath's `isProper_of_isIso`); that
+  it is flat is `AlgebraicSpace.isFlatHom_id`.
+* `FMLocus_subset_fmLocus`: the locus of equivalence lies in the locus of full faithfulness.
+
+With `S' = Y₁ = Y₂ = T` this base space, `f₁ = f₂ = t = 𝟙` and `K = 0`, all hypotheses of the
+statements listed in
+`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean` hold together
+(`DCAG.Examples.setup_hypotheses_satisfiable`).
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BS, 03EA.
+-/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace DCAG.AlgebraicSpace
+
+open DCAG.CategoricalPreliminaries DCAG.Openness DCAG.RelativelyPerfect
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+/-! ### Restriction of functors -/
+
+section Categorical
+
+variable {C : Type*} [Category* C] {D : Type*} [Category* D]
+
+/-- **Non-vacuity of `IsEquivalenceOn`**: the identity functor restricts to an equivalence on
+every full subcategory (the induced functor is the identity of `P.FullSubcategory`). -/
+theorem _root_.DCAG.CategoricalPreliminaries.isEquivalenceOn_id
+    (P : ObjectProperty C) : IsEquivalenceOn P P (𝟭 C) :=
+  isEquivalenceOn_iff_exists.2 ⟨fun _ h ↦ h, (inferInstance : (𝟭 P.FullSubcategory).IsEquivalence)⟩
+
+end Categorical
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-! ### Points, quasi-affine morphisms, zero kernels -/
+
+/-- The identity of an algebraic space is **proper** (AxiomMath's
+`AlgebraicGeometry.Space.isProper_of_isIso`). -/
+theorem isProperHom_id (X : AlgebraicSpaces B S hS) : IsProperHom (𝟙 X) :=
+  Space.isProper_of_isIso B S hS (𝟙 X.1)
+
+/-- `FM(K) ⊆ fm(K)`: a point where `Φ_K` is an equivalence is one where it is fully faithful. -/
+theorem _root_.DCAG.Openness.FMLocus_subset_fmLocus {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+    (f₁ : Y₁ ⟶ S')
+    (f₂ : Y₂ ⟶ S') (K : D B S hS (pullback f₁ f₂)) :
+    FMLocus f₁ f₂ K ⊆ fmLocus f₁ f₂ K :=
+  fun _ hp ↦
+    let ⟨x, hx, h⟩ := mem_FMLocus_iff.1 hp
+    mem_fmLocus_iff.2 ⟨x, hx, h.fullyFaithfulOn⟩
+
+/-! ### Proper, flat, Noetherian -/
+
+section BaseSpace
+
+variable (B S hS)
+
+end BaseSpace
+
+end DCAG.AlgebraicSpace

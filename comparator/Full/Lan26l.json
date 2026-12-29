@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.Full.Lan26l",
-  "solution_module": "FourierMukaiTest.Comparator.Full.Lan26l",
+  "solution_module": "Comparator.Full.Lan26l",
   "theorem_names": [
     "Lan26l.thm_lci",
     "Lan26l.prop_criterion",

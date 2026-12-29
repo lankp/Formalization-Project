@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.GL26",
-  "solution_module": "FourierMukaiTest.Comparator.GL26",
+  "solution_module": "Comparator.GL26",
   "theorem_names": [
     "GL26.lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_strictly_full",
     "GL26.lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_coproducts",

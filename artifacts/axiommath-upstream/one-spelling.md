@@ -17,7 +17,7 @@ def smallEtaleRingedSite (hF : IsAlgebraicSpace B S hS F) : RingedSite.{u + 1, u
   O := structureSheaf B S hS F hF
 
 noncomputable abbrev Modules (hF : IsAlgebraicSpace B S hS F) := SheafOfModules.{m}
-  ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))
+  ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))
 ```
 
 The ringed topos, in `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleRingedToposHom.lean`
@@ -33,12 +33,12 @@ noncomputable abbrev smallEtaleRingedTopos (X : AlgebraicSpaces B S hS) :
 
 abbrev ringedToposStructureRingSheaf (X : AlgebraicSpaces B S hS) :
     Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
-  Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O
+  DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O
 ```
 
 ## The statement
 
-`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/RingedToposModules.lean`:
+`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Modules/RingedToposModules.lean`:
 
 ```lean
 theorem AlgebraicGeometry.Space.sheafOfModules_ringedToposStructureRingSheaf
@@ -53,7 +53,7 @@ unfolding: `ringedToposStructureRingSheaf` is typed on `SmallEtale.topology`, so
 instance of its site is `ObjectProperty.FullSubcategory.category`, whereas `Modules` carries
 `(smallEtaleRingedSite …).category`.  Instance search therefore does not identify the category,
 abelian and derived-category structures of the two sides.  The library's `D X`
-(`FourierMukai/AlgebraicSpace/Categories.lean`) is the derived category of the left-hand side,
+(`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Categories.lean`) is the derived category of the left-hand side,
 and `D_eq_derivedModules` records, again by `rfl`, that it is the derived category of the
 right-hand side; it cannot be obtained by rewriting with the statement, since the cast of the
 category instance is refused.

@@ -1,0 +1,1487 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import DerivedCategoriesAndAlgebraicGeometryFull
+
+/-!
+# Axiom audit of the modules of `DerivedCategoriesAndAlgebraicGeometryFull` on direct images along a
+proper morphism
+
+The `#print axioms` lines of the declarations of the modules of
+`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` for
+[Lan26m]: birational morphisms, the dimension of the fibres, and the localization given by the
+direct image along a proper morphism; each must report only `propext`, `Classical.choice` and
+`Quot.sound`.  It needs the full AxiomMath build.
+-/
+
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/Basic.lean`):
+#print axioms DCAG.AlgebraicSpace.dense_preimage_ptsMap_of_isFlatHom
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.dense_preimage
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.surjective_ptsMap
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.pullback_snd
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.pullback_snd_of_isOpenImmersion
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.irreducibleSpace_pts
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.isIntegralSpace
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.ptsMap_eq_iff
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.exists_isOpen_dense_preimage_subset
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.comp
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.of_comp
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/Comparison.lean`):
+#print axioms DCAG.AlgebraicSpace.isBirationalHom_iff_isBirational
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/IsoOverOpen.lean`):
+#print axioms DCAG.AlgebraicSpace.isIso_pullback_snd_iff
+#print axioms DCAG.AlgebraicSpace.isIso_pullback_snd_of_le
+#print axioms DCAG.AlgebraicSpace.isIso_pullback_snd_of_isPullback
+#print axioms DCAG.AlgebraicSpace.isIso_pullback_snd_comp
+#print axioms DCAG.AlgebraicSpace.isIso_pullback_snd_of_comp
+#print axioms DCAG.AlgebraicSpace.range_pointsMap_pullback_fst_ι
+#print axioms DCAG.AlgebraicSpace.range_pointsMap_preimage_ι
+#print axioms DCAG.AlgebraicSpace.isOpenEmbedding_pointsMap_pullback_fst_comp
+#print axioms DCAG.AlgebraicSpace.injOn_ptsMap_preimage
+#print axioms DCAG.AlgebraicSpace.range_pointsMap_ι_subset_range_ptsMap
+#print axioms DCAG.AlgebraicSpace.isOpen_image_ptsMap
+#print axioms DCAG.AlgebraicSpace.isPreirreducible_preimage_ptsMap
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/LocalRing.lean`):
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.pullback_snd_stalkHom
+#print axioms DCAG.AlgebraicSpace.hasEtaleLocalProperty_pullback_of_forall_isPullback
+#print axioms DCAG.AlgebraicSpace.isIso_stalkMap_of_isPullback_fromSpecStalk
+#print axioms DCAG.AlgebraicSpace.hasEtaleLocalProperty_pullback_stalkHom
+#print axioms DCAG.AlgebraicSpace.isReduced_pullback_stalkHom
+#print axioms DCAG.AlgebraicSpace.isNormal_pullback_stalkHom
+#print axioms DCAG.AlgebraicSpace.isRegularSpace_pullback_stalkHom
+#print axioms DCAG.AlgebraicSpace.exists_iso_yonedaSpace_pullback_stalkHom
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/Schemes.lean`):
+#print axioms AlgebraicGeometry.isBirational_of_dense_of_isIso
+#print axioms AlgebraicGeometry.isBirational_iff_exists_dense_opens
+#print axioms DCAG.AlgebraicSpace.isIso_snd_iff_of_isPullback
+#print axioms DCAG.AlgebraicSpace.isIso_pullback_snd_range_iff
+#print axioms DCAG.AlgebraicSpace.isIso_pullback_snd_subspaceOfOpens_iff
+#print axioms DCAG.AlgebraicSpace.dense_range_subspaceOfOpens_iff
+#print axioms DCAG.AlgebraicSpace.dense_preimage_range_subspaceOfOpens_iff
+#print axioms DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Dimension/FibreClosure.lean`):
+#print axioms DCAG.AlgebraicSpace.subsingleton_pts_space
+#print axioms DCAG.AlgebraicSpace.hasTranscendenceDegreeAt_zero_of_isLocallyQuasiFinite
+#print axioms DCAG.AlgebraicSpace.topologicalKrullDim_closure_singleton_eq_add
+#print axioms DCAG.AlgebraicSpace.exists_hasTranscendenceDegreeAt_dimension
+#print axioms DCAG.AlgebraicSpace.hasTranscendenceDegreeAt_ptsMap_fst
+#print axioms DCAG.AlgebraicSpace.exists_ptsMap_eq_topologicalKrullDim_closure_eq
+-- (`PropertiesOfAlgebraicSpaces/EtaleLocalRing/CanonicalMorphism.lean`):
+#print axioms DCAG.AlgebraicSpace.nonempty_ringEquiv_strictHenselizationRing
+#print axioms DCAG.AlgebraicSpace.exists_strictHenselizationToSpace_eq
+#print axioms DCAG.AlgebraicSpace.exists_ringEquiv_eq_specMap_comp_fromSpecStalk
+#print axioms
+  DCAG.AlgebraicSpace.bijective_chartLocalRingToEtaleLocalRing_strictHenselization
+#print axioms DCAG.AlgebraicSpace.chartPoint_strictHenselizationIdNeighborhood
+#print axioms DCAG.AlgebraicSpace.exists_isCanonicalStalkHom_of_eq
+#print axioms DCAG.AlgebraicSpace.exists_isCanonicalStalkHom_map_eq
+#print axioms DCAG.AlgebraicSpace.exists_isHenselization_strictHenselizationSpaceHom_eq
+#print axioms DCAG.AlgebraicSpace.isFlatHom_strictHenselizationSpaceHom
+#print axioms DCAG.AlgebraicSpace.isFlatHom_and_ptsMap_strictHenselizationSpaceHom
+#print axioms DCAG.AlgebraicSpace.isFlatHom_and_ptsMap_stalkHom
+#print axioms DCAG.AlgebraicSpace.exists_addEquiv_tensorProduct
+#print axioms DCAG.AlgebraicSpace.exists_chartDiagram_strictHenselizationSpaceHom
+#print axioms DCAG.AlgebraicSpace.exists_ringEquiv_addEquiv_geometricModuleStalk_of_eq
+#print axioms DCAG.AlgebraicSpace.exists_ringEquiv_addEquiv_geometricModuleStalk
+#print axioms DCAG.AlgebraicSpace.forall_isZero_geometricModuleStalk_iff
+#print axioms DCAG.AlgebraicSpace.isZero_modulePullback_strictHenselizationSpaceHom_iff
+#print axioms DCAG.AlgebraicSpace.isZero_pull_strictHenselizationSpaceHom_iff
+#print axioms DCAG.AlgebraicSpace.supp_subset_tfae
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/EtaleLocalRing/Completion.lean`):
+#print axioms DCAG.AlgebraicSpace.isNoetherianRing_stalk_of_isEtale
+#print axioms DCAG.AlgebraicSpace.exists_adicCompletion_etaleLocalRing_ringEquiv
+#print axioms
+  DCAG.AlgebraicSpace.isNoetherianRing_and_isAdicComplete_adicCompletion_etaleLocalRing
+#print axioms
+  DCAG.AlgebraicSpace.nonempty_adicCompletion_etaleLocalRing_ringEquiv_of_image_eq
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/EtaleLocalRing/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.instIsLocalRingEtaleLocalRing
+#print axioms DCAG.AlgebraicSpace.strictHenselizationRing
+#print axioms DCAG.AlgebraicSpace.etaleNeighborhood
+#print axioms DCAG.AlgebraicSpace.IsCanonicalStalkHom
+-- (`PropertiesOfAlgebraicSpaces/EtaleLocalRing/StrictHenselization.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_hom_app_eq_and_map_closedPoint_eq
+#print axioms DCAG.AlgebraicSpace.IsCanonicalStalkHom.isHenselization
+#print axioms DCAG.AlgebraicSpace.exists_isHenselization_etaleLocalRing
+#print axioms DCAG.AlgebraicSpace.isNoetherianRing_and_ringKrullDim_etaleLocalRing
+#print axioms DCAG.AlgebraicSpace.exists_isHenselization_and_faithfullyFlat_etaleLocalRing
+#print axioms DCAG.AlgebraicSpace.isAlgClosed_of_isSepClosure_residueField
+#print axioms DCAG.AlgebraicSpace.isAlgClosed_of_isOverRat
+#print axioms DCAG.AlgebraicSpace.exists_isHenselization_etaleLocalRing_of_isIso
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/OverRat/Basic.lean`):
+#print axioms DCAG.AlgebraicSpace.isUnit_natCast_stalk_of_hom
+#print axioms DCAG.AlgebraicSpace.IsOverRat.isUnit_natCast_geometricPoint
+#print axioms DCAG.AlgebraicSpace.IsOverRat.isUnit_natCast
+#print axioms DCAG.AlgebraicSpace.nonempty_ringHom_rat
+#print axioms DCAG.AlgebraicSpace.IsOverRat.nonempty_hom
+#print axioms DCAG.AlgebraicSpace.IsOverRat.of_hom
+#print axioms DCAG.AlgebraicSpace.isOverRat_fieldSpace
+#print axioms DCAG.AlgebraicSpace.isOverRat_of_hom_fieldSpace
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/OverRat/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.IsOverRat
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/AcyclicCover.lean`):
+#print axioms DCAG.DirectImageLocalization.singleAt
+#print axioms DCAG.DirectImageLocalization.dminusCoh_singleAt
+#print axioms DCAG.DirectImageLocalization.homologyPushSingleIso
+#print axioms DCAG.DirectImageLocalization.singlePushHomologyZeroIso
+#print axioms DCAG.DirectImageLocalization.isZero_moduleHigherPushforward_X₂
+#print axioms DCAG.DirectImageLocalization.isZero_moduleHigherPushforward_X₃
+#print axioms DCAG.DirectImageLocalization.supp_singleAt_subset_iff
+#print axioms DCAG.DirectImageLocalization.isIso_homologyMap_toOrdinary
+#print axioms DCAG.DirectImageLocalization.coh_modulePullback
+#print axioms DCAG.DirectImageLocalization.coh_modulePushforward
+#print axioms
+  DCAG.DirectImageLocalization.supportedModules_modulePullback_modulePushforward
+#print axioms DCAG.DirectImageLocalization.isZero_moduleHigherPushforward_modulePullback
+#print axioms DCAG.DirectImageLocalization.cohSecondAcyclic
+#print axioms DCAG.DirectImageLocalization.cohSecondAcyclic_of_epi
+#print axioms
+  DCAG.DirectImageLocalization.cohSecondAcyclic_modulePullback_modulePushforward
+#print axioms DCAG.DirectImageLocalization.isZero_moduleHigherPushforward_cokernel
+#print axioms DCAG.DirectImageLocalization.exists_acyclic_hom
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/AffineBase.lean`):
+#print axioms
+  DCAG.DirectImageLocalization.isIso_structureMap_iff_bijective_globalFunctionsOfMap
+#print axioms
+  DCAG.DirectImageLocalization.isZero_moduleHigherPushforward_iff_subsingleton
+#print axioms
+  DCAG.DirectImageLocalization.isStructureUnitIso_iff_bijective_globalFunctionsOfMap
+-- (`DirectImageLocalization/BaseIdeal/Factorization.lean`):
+#print axioms DCAG.DirectImageLocalization.baseIdealSheaf_eq_bot_iff
+#print axioms DCAG.DirectImageLocalization.baseIdealSheaf_le_kernelIdealSheaf_iff
+#print axioms DCAG.DirectImageLocalization.exists_comp_eq_iff_of_kernelIdealSheaf_eq
+#print axioms DCAG.DirectImageLocalization.kernelIdealSheaf_eq_baseIdealSheaf_of_isPullback
+#print axioms DCAG.DirectImageLocalization.isClosedImmersion_specQuotientHom
+#print axioms DCAG.DirectImageLocalization.kernelIdealSheaf_specQuotientHom
+#print axioms DCAG.DirectImageLocalization.range_ptsMap_specQuotientHom
+#print axioms DCAG.DirectImageLocalization.exists_comp_specQuotientHom_iff
+#print axioms DCAG.DirectImageLocalization.isProperHom_of_comp_specQuotientHom
+#print axioms DCAG.DirectImageLocalization.preimage_ptsMap_of_comp_specQuotientHom
+#print axioms DCAG.DirectImageLocalization.existsUnique_comp_specQuotientHom_eq
+#print axioms
+  DCAG.DirectImageLocalization.isClosedImmersion_pullback_fst_and_kernelIdealSheaf_eq
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Basic.lean`):
+#print axioms DCAG.DirectImageLocalization.kernel_supportedPush
+#print axioms DCAG.DirectImageLocalization.kernel_quotientPush_le_isZero
+#print axioms DCAG.DirectImageLocalization.reflectsIsomorphisms_quotientPush
+#print axioms DCAG.DirectImageLocalization.faithful_quotientPush_of_full
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso
+#print axioms DCAG.DirectImageLocalization.FibreDimensionLE
+#print axioms DCAG.DirectImageLocalization.supportedKernel
+#print axioms DCAG.DirectImageLocalization.isTriangulated_supportedKernel
+#print axioms DCAG.DirectImageLocalization.isStableUnderRetracts_supportedKernel
+#print axioms DCAG.DirectImageLocalization.SupportedQuotient
+#print axioms DCAG.DirectImageLocalization.toSupportedQuotient
+#print axioms DCAG.DirectImageLocalization.supportedPush
+#print axioms DCAG.DirectImageLocalization.instCommShiftSupportedPush
+#print axioms DCAG.DirectImageLocalization.isTriangulated_supportedPush
+#print axioms DCAG.DirectImageLocalization.quotientPush
+#print axioms DCAG.DirectImageLocalization.quotientPushIso
+#print axioms DCAG.DirectImageLocalization.instCommShiftQuotientPush
+#print axioms DCAG.DirectImageLocalization.commShift_quotientPushIso_hom
+#print axioms DCAG.DirectImageLocalization.isTriangulated_quotientPush
+#print axioms DCAG.DirectImageLocalization.quotientPushTop
+#print axioms DCAG.DirectImageLocalization.supportedPushComp
+#print axioms DCAG.DirectImageLocalization.instCommShiftSupportedPushComp
+#print axioms DCAG.DirectImageLocalization.isTriangulated_supportedPushComp
+#print axioms DCAG.DirectImageLocalization.supportedInclusion
+#print axioms DCAG.DirectImageLocalization.instCommShiftSupportedInclusion
+#print axioms DCAG.DirectImageLocalization.isTriangulated_supportedInclusion
+#print axioms DCAG.DirectImageLocalization.supportedPull
+#print axioms DCAG.DirectImageLocalization.instCommShiftSupportedPull
+#print axioms DCAG.DirectImageLocalization.isTriangulated_supportedPull
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Equivalence.lean`):
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_exists_hom
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/AscentCriterion.lean`):
+#print axioms DCAG.DirectImageLocalization.isLE_pullAffine
+#print axioms DCAG.DirectImageLocalization.dbCoh_pullAffine_of_isPerfect
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPushTop_of_exists_triangle
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPushTop_of_isField
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Ascent.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_commShift_isTriangulated_pullAffine
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPushTop_of_isClosedImmersion
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/ClosedFibrePoint.lean`):
+#print axioms DCAG.DirectImageLocalization.singleton_eq_zeroLocusPoints_maximalIdeal
+#print axioms DCAG.DirectImageLocalization.exists_isClosedImmersion_isField
+#print axioms DCAG.DirectImageLocalization.exists_dbCohSupported_push_iso_single
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/UnitForced.lean`):
+#print axioms DCAG.DirectImageLocalization.isStructureUnitIso_of_full
+-- (`DirectImageLocalization/ClosedImmersionSquare.lean`):
+#print axioms DCAG.DirectImageLocalization.isIso_homologyMap_toOrdinaryPullbackSingle
+#print axioms DCAG.DirectImageLocalization.isIso_homologyMap_pull_map
+#print axioms DCAG.DirectImageLocalization.isLE_singleFunctor_zero
+#print axioms DCAG.DirectImageLocalization.exists_hom_push_of_closedImmersion
+-- (`DirectImageLocalization/BaseIdeal/ScalarMultiplication.lean`):
+#print axioms DCAG.DirectImageLocalization.modulePullback_map_globalSmul
+#print axioms DCAG.DirectImageLocalization.associated_map_smul_id
+#print axioms DCAG.DirectImageLocalization.pull_associated_map_smul
+#print axioms DCAG.DirectImageLocalization.pull_associated_map_add
+-- (`DirectImageLocalization/BaseIdeal/AnnihilatedModule.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_unit_comp_eq_of_kerIdealSmul_le_ker
+#print axioms DCAG.DirectImageLocalization.isIso_unit_associated
+#print axioms DCAG.DirectImageLocalization.exists_unit_comp_eq_pull_associated_map
+#print axioms DCAG.DirectImageLocalization.mul_eq_bot_of_idealSmul_eq_bot
+#print axioms DCAG.DirectImageLocalization.smul_eq_zero_of_range_le
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Fraction.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_isIso_map_and_map_comp_eq
+#print axioms DCAG.DirectImageLocalization.exists_iso_push_and_comp_map_eq
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FibreDimension.lean`):
+#print axioms DCAG.DirectImageLocalization.dimension_pullback_presheaf_eq
+#print axioms DCAG.DirectImageLocalization.fibreDimensionLE_iff_hasRelativeDimensionLE
+#print axioms DCAG.DirectImageLocalization.isZero_moduleHigherPushforward_of_lt
+#print axioms DCAG.DirectImageLocalization.isLE_push_singleFunctor
+#print axioms DCAG.DirectImageLocalization.isLE_push_truncGE
+#print axioms DCAG.DirectImageLocalization.isLE_push_of_fibreDimensionLE
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FlatBaseChange.lean`):
+#print axioms DCAG.DirectImageLocalization.baseChangeMap_naturality
+#print axioms DCAG.DirectImageLocalization.isIso_baseChangeMap
+#print axioms DCAG.DirectImageLocalization.pull_map_unit_comp_baseChangeMap
+#print axioms DCAG.DirectImageLocalization.structureUnit_snd_eq
+#print axioms DCAG.DirectImageLocalization.isProperHom_snd_and_isNoetherianSpace
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.pullback_snd
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Lift.lean`):
+#print axioms DCAG.DirectImageLocalization.singleAtPushHomologyIso
+#print axioms DCAG.DirectImageLocalization.isIso_homologyMap_push_singleAt
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_singleAt
+#print axioms DCAG.DirectImageLocalization.isZero_homology_push_singleAt
+#print axioms DCAG.DirectImageLocalization.exists_hom_truncGE_isIso
+#print axioms DCAG.DirectImageLocalization.isIso_push_map_truncGEπ_comp
+#print axioms DCAG.DirectImageLocalization.exists_hom_isIso_push_map
+#print axioms DCAG.DirectImageLocalization.exists_nonempty_iso_push
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/LocalFunctor.lean`):
+#print axioms DCAG.DirectImageLocalization.isClosed_singleton_pointsEquivScheme_symm
+#print axioms DCAG.DirectImageLocalization.isNoetherianSpace_strictHenselizationSpace
+#print axioms DCAG.DirectImageLocalization.isClosed_strictHenselizationClosedPoint
+#print axioms DCAG.DirectImageLocalization.quotientPushEtaleLocal
+#print axioms
+  DCAG.DirectImageLocalization.IsStructureUnitIso.pullback_snd_strictHenselizationSpaceHom
+#print axioms DCAG.DirectImageLocalization.isNoetherianSpace_stalkObject
+#print axioms DCAG.DirectImageLocalization.isClosed_stalkClosedPoint
+#print axioms DCAG.DirectImageLocalization.quotientPushLocal
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.pullback_snd_stalkHom
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/ProperDirectImage.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_isLE_push
+#print axioms DCAG.DirectImageLocalization.dminusCoh_push
+#print axioms DCAG.DirectImageLocalization.dbCoh_push
+#print axioms DCAG.DirectImageLocalization.supp_push_subset
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_push
+#print axioms DCAG.DirectImageLocalization.ptsMap_comp_preimage
+#print axioms DCAG.DirectImageLocalization.dminusCoh_pull
+#print axioms DCAG.DirectImageLocalization.supp_pull_subset
+#print axioms DCAG.DirectImageLocalization.isIso_projectionFormulaMap
+#print axioms DCAG.DirectImageLocalization.coh_eq_isCoherent
+#print axioms DCAG.DirectImageLocalization.isWeakSerre_coh
+#print axioms DCAG.DirectImageLocalization.isTriangulated_dminusCoh
+#print axioms DCAG.DirectImageLocalization.isClosedUnderIsomorphisms_dminusCoh
+#print axioms DCAG.DirectImageLocalization.dminusCoh_truncLT
+#print axioms DCAG.DirectImageLocalization.dminusCoh_truncGE
+#print axioms DCAG.DirectImageLocalization.dbCoh_truncGE_of_dminusCoh
+#print axioms DCAG.DirectImageLocalization.dbCoh_truncGE
+#print axioms DCAG.DirectImageLocalization.dbCoh_truncLT
+#print axioms DCAG.DirectImageLocalization.supp_truncLT_subset
+#print axioms DCAG.DirectImageLocalization.supp_truncGE_subset
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_truncLT
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_truncGE
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/PullbackTopDegree.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_isFlat_isStrictlyLE_representative
+#print axioms DCAG.DirectImageLocalization.isIso_pullbackComparison_app_of_isStrictlyLE
+#print axioms DCAG.DirectImageLocalization.exists_toOrdinaryPullbackSingle_comp_eq
+#print axioms DCAG.DirectImageLocalization.isLE_pull
+#print axioms DCAG.DirectImageLocalization.pullTopHomologyIso
+#print axioms
+  DCAG.DirectImageLocalization.smallEtaleDerivedToOrdinaryPullbackSingle_naturality
+#print axioms
+  DCAG.DirectImageLocalization.homologySmallEtaleDerivedModulePullbackTopDegreeMap_naturality
+#print axioms
+  DCAG.DirectImageLocalization.pull_map_modulePushforwardSingleToDerived_comp_counit
+#print axioms DCAG.DirectImageLocalization.homEquiv_pullPushAdj_toOrdinary_comp
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/StructureUnit.lean`):
+#print axioms DCAG.DirectImageLocalization.isStructureUnitIso_iff
+#print axioms DCAG.DirectImageLocalization.isStructureUnitIso_of_iso
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.isIso_unit_app
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.surjective_ptsMap
+#print axioms
+  DCAG.DirectImageLocalization.IsStructureUnitIso.dminusCoh_and_isZero_push_cone_counit
+#print axioms DCAG.DirectImageLocalization.supp_cone_counit_subset
+#print axioms DCAG.DirectImageLocalization.exists_comp_eq_of_push_map_eq_zero
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Threefold.lean`):
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.isIso_of_topologicalKrullDim_lt_one
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.fibreDimensionLE_two
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/BirationalUnit.lean`):
+#print axioms DCAG.DirectImageLocalization.isStructureUnitIso_iff_of_isIso_app
+#print axioms DCAG.DirectImageLocalization.isStructureUnitIso_iff_of_isBirational
+-- (`Scheme/DerivedCategoriesOfSchemes/Modules/HigherDirectImage.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_homology_derivedPushforward_iso
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_structureSheaf_iso_derivedPushforward_iff
+-- (`DirectImageLocalization/ThreefoldEquivalence.lean`):
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush
+#print axioms DCAG.AlgebraicSpace.IsBirationalHom.isEquivalence_quotientPush_schemeSpaceMap
+-- (`library/SchemeTheory/CohomologyOfSchemes/FibreDimension.lean`):
+#print axioms AlgebraicGeometry.exists_isCoherent_not_isZero_rightDerived
+#print axioms AlgebraicGeometry.isZero_rightDerived_moduleGlobalSections_of_comp
+#print axioms AlgebraicGeometry.fiberDimension_le_of_isZero_rightDerived_pushforward
+-- (`library/Preliminaries/DerivedCategories/TruncationCorrection.lean`):
+#print axioms DerivedCategory.isLE_obj₃_of_isIso_homologyMap
+#print axioms DerivedCategory.isZero_homologyFunctor_obj₃_of_isZero
+#print axioms DerivedCategory.isIso_comp_of_isIso_homologyMap
+#print axioms DerivedCategory.isLE_cone_truncGEπ_comp
+-- (`library/Preliminaries/ModulesOnSites/RingedToposUnitStructureMap.lean`):
+#print axioms AlgebraicGeometry.RingedToposHom.isIso_unitStructureMap_of_iso
+-- (`library/Preliminaries/CommutativeAlgebra/Henselian/CompletionStrictHenselization.lean`):
+#print axioms IsLocalRing.IsHenselization.flat_of_flat
+#print axioms IsLocalRing.IsHenselization.bijective_residueFieldMap
+#print axioms IsLocalRing.IsHenselization.bijective_adicCompletionMap
+#print axioms IsLocalRing.IsHenselization.existsUnique_ringHom
+#print axioms IsLocalRing.IsHenselization.nonempty_algEquiv_strictHenselization
+#print axioms IsLocalRing.IsHenselization.nonempty_adicCompletion_ringEquiv
+#print axioms IsLocalRing.IsHenselization.isNoetherianRing_and_ringKrullDim
+#print axioms IsLocalRing.IsHenselization.exists_adicCompletion_ringEquiv_adicCompletion
+#print axioms IsLocalRing.IsHenselization.exists_adicCompletion_ringEquiv_over_adicCompletion
+#print axioms IsLocalRing.IsHenselization.isNoetherianRing_and_isAdicComplete_adicCompletion
+#print axioms IsLocalRing.IsHenselization.exists_iUnion_finiteEtale_of_henselianLocalRing
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/DerivedEquivalence.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.preservesFiniteLimits_associated
+#print axioms DCAG.AlgebraicSpace.Affine.derivedSections
+#print axioms DCAG.AlgebraicSpace.Affine.derivedAssociatedAdjunction
+#print axioms DCAG.AlgebraicSpace.Affine.isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit
+#print axioms DCAG.AlgebraicSpace.Affine.nonempty_derivedAssociated_iso
+#print axioms DCAG.AlgebraicSpace.Affine.nonempty_tensor_comp_derivedAssociated_iso
+#print axioms DCAG.AlgebraicSpace.Affine.nonempty_cohomology_addEquiv_homology
+#print axioms DCAG.AlgebraicSpace.Affine.nonempty_homology_iso
+#print axioms DCAG.AlgebraicSpace.Affine.subsingleton_cohomology_of_pos
+#print axioms DCAG.AlgebraicSpace.Affine.coh_associated_iff
+#print axioms DCAG.AlgebraicSpace.Affine.isEquivalenceOn_boundedCoh_and_dminusCoh
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/DerivedGlobalSections.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.coyonedaUnitSectionsIso
+#print axioms DCAG.AlgebraicSpace.Affine.globalSections
+#print axioms DCAG.AlgebraicSpace.Affine.additive_globalSections
+#print axioms DCAG.AlgebraicSpace.Affine.derivedGlobalSections
+#print axioms DCAG.AlgebraicSpace.Affine.pushCompDerivedSectionsIso
+#print axioms DCAG.AlgebraicSpace.Affine.nonempty_push_iso_and_cohomology_iso
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/DerivedRestrictScalars.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.derivedExtendScalars
+#print axioms DCAG.AlgebraicSpace.Affine.derivedRestrictScalars
+#print axioms DCAG.AlgebraicSpace.Affine.derivedExtendRestrictScalarsAdj
+#print axioms DCAG.AlgebraicSpace.Affine.derivedAssociatedPullIso
+#print axioms DCAG.AlgebraicSpace.Affine.derivedAssociatedPushMap
+#print axioms DCAG.AlgebraicSpace.Affine.isIso_derivedAssociatedPushMap
+#print axioms
+  DCAG.AlgebraicSpace.Affine.nonempty_derivedAssociated_comp_pull_iso_and_comp_push_iso
+#print axioms DCAG.AlgebraicSpace.Affine.isIso_derivedAssociatedPushMap_and_unit_and_counit
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/ClosedPointLocalRing.lean`):
+#print axioms DCAG.AlgebraicSpace.pointsToScheme_eq_closedPoint_of_isClosedPt
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Conservative/Flat.lean`):
+#print axioms DCAG.AlgebraicSpace.pullIsoMapDerivedCategory
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EtaleLocality.lean`):
+#print axioms DCAG.AlgebraicSpace.isZero_homology_of_forall_isZero_homology_pull
+#print axioms DCAG.AlgebraicSpace.isZero_of_forall_isZero_pull
+#print axioms DCAG.AlgebraicSpace.isIso_of_forall_isIso_pull_map
+#print axioms DCAG.AlgebraicSpace.dqc_iff_and_isLE_iff_and_isGE_iff_forall_pull
+#print axioms DCAG.AlgebraicSpace.forall_coh_homology_iff_forall_pull
+#print axioms DCAG.AlgebraicSpace.supp_subset_iff_forall_supp_pull_subset
+#print axioms DCAG.AlgebraicSpace.nonempty_push_comp_pull_iso_of_isEtale
+#print axioms DCAG.AlgebraicSpace.nonempty_pull_comp_pull_iso
+#print axioms DCAG.AlgebraicSpace.nonempty_uncurry_tensor_comp_pull_iso
+#print axioms DCAG.AlgebraicSpace.exists_isAffine_isEtale_isSurjective
+#print axioms DCAG.AlgebraicSpace.isNoetherianRing_of_isEtale
+#print axioms DCAG.AlgebraicSpace.isNoetherianSpace_of_isEtale_of_isQuasiCompactSpace
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/FlatPullback.lean`):
+#print axioms DCAG.AlgebraicSpace.shortExact_map_modulePullback
+#print axioms DCAG.AlgebraicSpace.nonempty_singleFunctor_comp_pull_iso
+#print axioms DCAG.AlgebraicSpace.nonempty_pull_comp_homologyFunctor_iso
+#print axioms DCAG.AlgebraicSpace.isLE_and_isGE_pull_of_isFlatHom
+#print axioms DCAG.AlgebraicSpace.isCoherent_modulePullback_of_isLocallyNoetherian
+#print axioms DCAG.AlgebraicSpace.dminusCoh_pull_of_isFlatHom
+#print axioms DCAG.AlgebraicSpace.boundedCoh_and_supp_pull_of_isFlatHom
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Regularity/RegularBaseChange.lean`):
+#print axioms AlgebraicGeometry.isRegularLocalRing_stalk_of_isPullback_spec
+#print axioms DCAG.AlgebraicSpace.isRegularSpace_and_isNoetherianSpace_of_isPullback
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Regularity/RegularLocusFlat.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_isEtale_presentation_of_isPullback
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/ZariskiSite/Equivalence.lean`):
+#print axioms DCAG.AlgebraicSpace.schemeRestriction
+#print axioms DCAG.AlgebraicSpace.schemeAssociatedAdjunction
+#print axioms DCAG.AlgebraicSpace.schemeAssociatedStructureIso
+#print axioms DCAG.AlgebraicSpace.isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit
+#print axioms DCAG.AlgebraicSpace.nonempty_schemeAssociated_comp_homologyFunctor_iso
+#print axioms DCAG.AlgebraicSpace.nonempty_uncurry_tensor_comp_schemeAssociated_iso
+#print axioms DCAG.AlgebraicSpace.nonempty_truncation_comp_schemeAssociated_iso
+#print axioms DCAG.AlgebraicSpace.nonempty_cohomology_schemeAssociated_linearEquiv
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/ZariskiSite/Modules.lean`):
+#print axioms DCAG.AlgebraicSpace.schemeRestrictionModule
+#print axioms DCAG.AlgebraicSpace.schemeAssociatedModuleAdjunction
+#print axioms DCAG.AlgebraicSpace.isEquivalenceOn_qcoh_schemeAssociatedModule
+#print axioms DCAG.AlgebraicSpace.isEquivalenceOn_qcoh_and_isIso_unit_and_isIso_counit
+#print axioms DCAG.AlgebraicSpace.etaleSiteObject
+#print axioms DCAG.AlgebraicSpace.etaleSiteHom
+#print axioms DCAG.AlgebraicSpace.schemeOverHom
+#print axioms DCAG.AlgebraicSpace.pullbackSectionsRestriction
+#print axioms DCAG.AlgebraicSpace.exists_schemeAssociatedModule_sections_iso
+#print axioms DCAG.AlgebraicSpace.isCoherent_iff_coh_schemeAssociatedModule
+#print axioms DCAG.AlgebraicSpace.isEquivalenceOn_dminusCoh_and_boundedCoh
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/ZariskiSite/Morphisms.lean`):
+#print axioms DCAG.AlgebraicSpace.schemeAssociatedPullIso
+#print axioms DCAG.AlgebraicSpace.nonempty_schemeAssociated_comp_pull_iso
+#print axioms DCAG.AlgebraicSpace.schemeAssociatedPushMap
+#print axioms DCAG.AlgebraicSpace.isIso_schemeAssociatedPushMap_app
+#print axioms DCAG.AlgebraicSpace.isIso_schemeAssociatedPushMap_app_and_unit
+#print axioms DCAG.AlgebraicSpace.isIso_unit_app_iff_isIso_unit_app_schemeAssociated
+#print axioms DCAG.AlgebraicSpace.schemePullStructureIso
+#print axioms DCAG.AlgebraicSpace.schemeStructureUnit
+#print axioms DCAG.AlgebraicSpace.isIso_schemeStructureUnit_iff
+#print axioms DCAG.AlgebraicSpace.isZero_schemeAssociated_obj_iff
+#print axioms DCAG.AlgebraicSpace.isZero_derivedPullback_iff_supp_subset
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/ZariskiSite.lean`):
+#print axioms DCAG.DirectImageLocalization.isTriangulated_schemeDerivedPullback
+#print axioms DCAG.DirectImageLocalization.schemePush
+#print axioms DCAG.DirectImageLocalization.instCommShiftSchemePush
+#print axioms DCAG.DirectImageLocalization.isTriangulated_schemePush
+#print axioms DCAG.DirectImageLocalization.SchemeDbCohSupported
+#print axioms DCAG.DirectImageLocalization.isTriangulated_schemeDbCohSupported
+#print axioms DCAG.DirectImageLocalization.isClosedUnderIsomorphisms_schemeDbCohSupported
+#print axioms DCAG.DirectImageLocalization.closedPts
+#print axioms DCAG.DirectImageLocalization.isClosed_closedPts
+#print axioms DCAG.DirectImageLocalization.closedPts_preimage
+#print axioms DCAG.DirectImageLocalization.isEquivalenceOn_schemeDbCohSupported
+#print axioms DCAG.DirectImageLocalization.schemeDbCohSupported_derivedPushforward
+#print axioms DCAG.DirectImageLocalization.schemeSupportedPush
+#print axioms DCAG.DirectImageLocalization.instCommShiftSchemeSupportedPush
+#print axioms DCAG.DirectImageLocalization.isTriangulated_schemeSupportedPush
+#print axioms DCAG.DirectImageLocalization.schemeSupportedKernel
+#print axioms DCAG.DirectImageLocalization.isTriangulated_schemeSupportedKernel
+#print axioms DCAG.DirectImageLocalization.schemeQuotientPush
+#print axioms DCAG.DirectImageLocalization.schemeQuotientPushIso
+#print axioms DCAG.DirectImageLocalization.instCommShiftSchemeQuotientPush
+#print axioms DCAG.DirectImageLocalization.isTriangulated_schemeQuotientPush
+#print axioms DCAG.DirectImageLocalization.schemeQuotientPush_iff_quotientPush
+-- (`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/BoundedCoherent.lean`):
+#print axioms AlgebraicGeometry.derivedCategoryB_isCoherent_le_isQuasicoherent
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/EtaleCoveringFamily.lean`):
+#print axioms AlgebraicGeometry.Space.coversTop_affineCharts_of_forall_mem_range
+#print axioms AlgebraicGeometry.Space.isZero_of_forall_isZero_etaleModulePullback_of_forall_mem_range
+#print axioms AlgebraicGeometry.Space.isQuasicoherentOnSite_of_forall_etaleModulePullback
+#print axioms AlgebraicGeometry.Space.isCoherent_of_forall_isCoherent_etaleModulePullback
+-- (`library/Preliminaries/CohomologyOnSites/DerivedPushforward/LerayCorepresented.lean`):
+#print axioms AlgebraicGeometry.RingedToposHom.quasiIso_map_of_corepresented
+#print axioms AlgebraicGeometry.RingedToposHom.computesSecond_of_corepresented
+-- (`library/Preliminaries/CommutativeAlgebra/RegularLocalRing/SeparableBaseChange.lean`):
+#print axioms IsLocalRing.map_maximalIdeal_eq_of_isLocalization_tensorProduct
+#print axioms IsRegularLocalRing.of_isLocalization_tensorProduct
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/ScalarMultiplication.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.derivedExtendScalars_map_smul_id
+#print axioms DCAG.AlgebraicSpace.Affine.exists_pow_smul_id_eq_zero
+-- (`DirectImageLocalization/Koszul/Annihilation.lean`):
+#print axioms DCAG.AlgebraicSpace.eq_zero_of_pull_map_eq_zero_of_single
+#print axioms DCAG.DirectImageLocalization.mulNatTrans_pow_app_eq_zero_of_le
+#print axioms DCAG.DirectImageLocalization.exists_mulNatTrans_pow_app_single_eq_zero
+#print axioms DCAG.DirectImageLocalization.exists_forall_mulNatTrans_pow_app_eq_zero
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Koszul/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.pullAffine
+#print axioms DCAG.DirectImageLocalization.pullAffineUnitIso
+#print axioms DCAG.DirectImageLocalization.tensorPullAffineUnitIso
+#print axioms DCAG.DirectImageLocalization.koszulι
+#print axioms DCAG.DirectImageLocalization.koszulπ
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Koszul/Projection.lean`):
+#print axioms DCAG.IntegralTransform.projectionFormulaMapSnd_eq_homEquiv
+#print axioms DCAG.IntegralTransform.smallEtaleDerivedTensorStructureIso_hom_comp
+#print axioms DCAG.IntegralTransform.pullTensorIso_comp_tensorLeftUnitor
+#print axioms DCAG.IntegralTransform.projectionFormulaMapSnd_structureObj_comp
+#print axioms DCAG.DirectImageLocalization.pullAffineCompIso
+#print axioms DCAG.DirectImageLocalization.pullAffineCompIso_hom_app_comp
+#print axioms DCAG.DirectImageLocalization.pullAffineProjection
+#print axioms DCAG.DirectImageLocalization.pullAffineProjection_naturality_left
+#print axioms DCAG.DirectImageLocalization.pullAffineProjection_naturality_right
+#print axioms DCAG.DirectImageLocalization.pullAffineProjection_unit_comp
+#print axioms DCAG.DirectImageLocalization.pullAffineProjectionNatTrans
+#print axioms DCAG.DirectImageLocalization.isIso_pullAffineProjectionNatTrans
+#print axioms DCAG.DirectImageLocalization.exists_iso_push_koszul
+-- (`DirectImageLocalization/Koszul/ScalarMultiplication.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_iso_tensor_map_pullAffine_smul_id
+#print axioms DCAG.DirectImageLocalization.tensor_map_pullAffine_smul_id_eq_zero_and_isIso
+#print axioms DCAG.DirectImageLocalization.exists_iso_pull_tensor_pullAffine
+#print axioms DCAG.DirectImageLocalization.mulNatTrans
+#print axioms DCAG.DirectImageLocalization.mulNatTrans_mul
+#print axioms DCAG.DirectImageLocalization.mulNatTrans_one
+#print axioms DCAG.DirectImageLocalization.mulNatTrans_pow
+#print axioms DCAG.DirectImageLocalization.mulNatTrans_app_eq_zero_iff
+#print axioms DCAG.DirectImageLocalization.isIso_mulNatTrans_app_iff
+#print axioms DCAG.DirectImageLocalization.mulNatTrans_app_derivedAssociated
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Koszul/Splitting.lean`):
+#print axioms DCAG.DirectImageLocalization.pullAffineTensor
+#print axioms DCAG.DirectImageLocalization.instCommShiftPullAffineTensor
+#print axioms DCAG.DirectImageLocalization.isTriangulated_pullAffineTensor
+#print axioms DCAG.DirectImageLocalization.isIso_mulNatTrans_app_of_forall_notMem
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_koszul
+#print axioms
+  DCAG.DirectImageLocalization.isSplitMono_koszulι_app_and_isSplitEpi_koszulπ_app
+#print axioms
+  DCAG.DirectImageLocalization.exists_forall_isSplitMono_koszulι_and_isSplitEpi_koszulπ
+#print axioms DCAG.DirectImageLocalization.exists_eq_comp_koszulπ_and_exists_eq_koszulι_comp
+#print axioms DCAG.DirectImageLocalization.exists_forall_splittings_and_factorizations
+-- (`library/Preliminaries/DerivedCategories/NilpotentOnCohomology.lean`):
+#print axioms DerivedCategory.pow_app_eq_zero_of_app_homology_eq_zero
+-- (`library/Preliminaries/MoreOnAlgebra/Koszul/Tensor/Basic.lean`):
+#print axioms DerivedCategory.Koszul.obj_nil
+#print axioms DerivedCategory.Koszul.obj_cons
+#print axioms DerivedCategory.Koszul.dualObj_nil
+#print axioms DerivedCategory.Koszul.dualObj_cons
+#print axioms DerivedCategory.Koszul.ι_nil
+#print axioms DerivedCategory.Koszul.π_nil
+#print axioms DerivedCategory.Koszul.ι_cons
+#print axioms DerivedCategory.Koszul.π_cons
+#print axioms DerivedCategory.Koszul.coneTriangle_distinguished
+#print axioms DerivedCategory.Koszul.coneπ_eq
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneι
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneπ
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneι_whiskerRight
+#print axioms DerivedCategory.Koszul.exists_distinguished_coneπ_whiskerRight
+#print axioms DerivedCategory.Koszul.exists_obj_iso_and_dualObj_iso
+#print axioms DerivedCategory.Koszul.isSplitMono_map_ι_and_isSplitEpi_map_π
+#print axioms DerivedCategory.Koszul.isZero_map_obj_and_isZero_map_dualObj
+#print axioms DerivedCategory.Koszul.prop_map_obj_and_prop_map_dualObj
+-- (`library/Preliminaries/MoreOnAlgebra/Koszul/Tensor/Homology.lean`):
+#print axioms DerivedCategory.Koszul.isLE_obj
+#print axioms DerivedCategory.Koszul.span_le_annihilator_homology_obj
+#print axioms DerivedCategory.Koszul.nonempty_homology_zero_iso
+#print axioms DerivedCategory.Koszul.nonempty_homology_tensorObj_iso
+#print axioms DerivedCategory.Koszul.isZero_of_isZero_tensorObj
+-- (`library/Preliminaries/DerivedCategories/Modules/ResidueFieldDetection.lean`):
+#print axioms Module.subsingleton_of_forall_linearMap_eq_zero
+#print axioms DerivedCategory.isZero_of_forall_hom_singleFunctor_eq_zero
+-- (`library/Preliminaries/MoreOnAlgebra/Koszul/Tensor/Defs.lean`):
+#print axioms DerivedCategory.Koszul.coneTriangle
+#print axioms DerivedCategory.Koszul.cone
+#print axioms DerivedCategory.Koszul.coneι
+#print axioms DerivedCategory.Koszul.coneπ
+#print axioms DerivedCategory.Koszul.obj
+#print axioms DerivedCategory.Koszul.dualObj
+#print axioms DerivedCategory.Koszul.ι
+#print axioms DerivedCategory.Koszul.π
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/ClosedImmersionPushforward.lean`):
+#print axioms DCAG.AlgebraicSpace.isClosedEmbedding_ptsMap_of_isClosedImmersion
+#print axioms DCAG.AlgebraicSpace.nonempty_singleFunctor_comp_push_iso_of_isClosedImmersion
+#print axioms DCAG.AlgebraicSpace.shortExact_modulePushforward_of_isClosedImmersion
+#print axioms DCAG.AlgebraicSpace.dbCohSupported_push_single_of_isClosedImmersion
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/GenericFibreExtension.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_iso_hom_comp_eq_of_mono
+#print axioms DCAG.AlgebraicSpace.exists_isCoherent_nonempty_modulePullback_iso
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/GenericFree.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_isOpenImmersion_etaleModulePullback_iso_biproduct
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/OpenExtension.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_isCoherent_subobject_etaleModulePullback_iso
+#print axioms DCAG.AlgebraicSpace.exists_isCoherent_nonempty_etaleModulePullback_iso
+#print axioms DCAG.AlgebraicSpace.supportedModules_kernel_and_cokernel_of_isIso
+#print axioms DCAG.AlgebraicSpace.exists_isCoherent_hom_hom_of_etaleModulePullback_iso
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/ClosedPoint.lean`):
+#print axioms DCAG.AlgebraicSpace.nonempty_fieldCohomology_modulePushforward_iso
+#print axioms DCAG.AlgebraicSpace.isZero_fieldCohomology_fieldSpace
+#print axioms DCAG.AlgebraicSpace.nonempty_fieldCohomology_fieldSpace_zero
+#print axioms DCAG.AlgebraicSpace.finite_of_isClosedImmersion_fieldSpace
+#print axioms DCAG.AlgebraicSpace.isZero_fieldCohomology_structureSheafPushforward
+#print axioms DCAG.AlgebraicSpace.nonempty_fieldCohomology_structureSheafPushforward_zero
+#print axioms DCAG.AlgebraicSpace.eulerChar_structureSheafPushforward
+#print axioms DCAG.AlgebraicSpace.eulerIndex_eq_zero_of_isEmpty
+#print axioms DCAG.AlgebraicSpace.eulerIndex_dvd_finrank
+#print axioms DCAG.AlgebraicSpace.exists_isClosedPt_of_isProperHom
+#print axioms DCAG.AlgebraicSpace.isClosedImmersion_and_finite_of_isClosedPt
+#print axioms DCAG.AlgebraicSpace.one_le_eulerIndex
+#print axioms DCAG.AlgebraicSpace.eulerIndex_eq_one_of_section
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/Basic.lean`):
+#print axioms DCAG.AlgebraicSpace.finrank_fieldCohomology_congr
+#print axioms DCAG.AlgebraicSpace.eulerChar_eq_finsum
+#print axioms DCAG.AlgebraicSpace.eulerChar_congr
+#print axioms DCAG.AlgebraicSpace.eulerChar_mem_eulerSubgroup
+#print axioms DCAG.AlgebraicSpace.eulerSubgroup_eq_zmultiples
+#print axioms DCAG.AlgebraicSpace.eulerIndex_eq_iff
+#print axioms DCAG.AlgebraicSpace.eulerIndex_eq_zero_iff
+#print axioms DCAG.AlgebraicSpace.eulerIndex_dvd_eulerChar
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.fieldCohomology
+#print axioms DCAG.AlgebraicSpace.eulerChar
+#print axioms DCAG.AlgebraicSpace.eulerSubgroup
+#print axioms DCAG.AlgebraicSpace.eulerIndex
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/Finiteness.lean`):
+#print axioms DCAG.AlgebraicSpace.finite_fieldCohomology
+#print axioms DCAG.AlgebraicSpace.exists_forall_isZero_fieldCohomology
+#print axioms DCAG.AlgebraicSpace.exists_eulerChar_eq_sum
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/GenericPushforward.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_isCoherent_forall_homology_push_iso
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/GenericRank.lean`):
+#print axioms DCAG.AlgebraicSpace.finrank_fieldCohomology_eq_of_iso
+#print axioms DCAG.AlgebraicSpace.nonempty_modulePullback_biproduct_unit_iso
+#print axioms DCAG.AlgebraicSpace.exists_moduleHigherPushforward_iso_biproduct
+-- (`library/AlgebraicSpaceTheory/AlgebraicSpacesOverFields/FieldSpaceRingHom/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.fieldSpaceRingHom
+-- (`library/AlgebraicSpaceTheory/AlgebraicSpacesOverFields/FieldSpaceRingHom.lean`):
+#print axioms DCAG.AlgebraicSpace.specMap_fieldSpaceRingHom
+#print axioms DCAG.AlgebraicSpace.fieldSpaceRingHom_id
+#print axioms DCAG.AlgebraicSpace.nonempty_globalSections_fieldSpace_linearEquiv
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/GenericPointChart.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_isAffine_isOpenImmersion_mem_range
+#print axioms DCAG.AlgebraicSpace.chartPoint_pointsMap_symm
+#print axioms DCAG.AlgebraicSpace.isIntegral_of_isOpenImmersion_of_mem_range
+#print axioms DCAG.AlgebraicSpace.isNoetherianRing_and_isDomain_of_isOpenImmersion
+#print axioms DCAG.AlgebraicSpace.chartPoint_genericPoint
+#print axioms DCAG.AlgebraicSpace.exists_iso_specStalk_genericPoint
+#print axioms DCAG.AlgebraicSpace.exists_isFractionRing_of_isOpenImmersion
+#print axioms DCAG.AlgebraicSpace.isFlatHom_of_isGenericPoint
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/IdealSupport.lean`):
+#print axioms DCAG.AlgebraicSpace.moduleSupportSet_ideal_eq_univ
+#print axioms DCAG.AlgebraicSpace.notMem_moduleSupportSet_cokernel_ideal
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/IntegralNoetherian.lean`):
+#print axioms DCAG.AlgebraicSpace.isIntegralSpace_iff
+#print axioms DCAG.AlgebraicSpace.stacksSober_pts
+#print axioms DCAG.AlgebraicSpace.existsUnique_isGenericPoint
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/ZariskiSite/Modules.lean`):
+#print axioms DCAG.AlgebraicSpace.etaleSiteObjectFunctions
+-- (`DirectImageLocalization/Koszul/ScalarMultiplication.lean`):
+#print axioms DCAG.DirectImageLocalization.mulNatTrans_add
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Limits/Basic.lean`):
+#print axioms DCAG.DirectImageLocalization.isPullback_baseChangeSystem_toBase
+#print axioms DCAG.DirectImageLocalization.isPullback_baseChangeSystem_limitToBase
+#print axioms DCAG.DirectImageLocalization.isPullback_baseChangeSystem_transition
+#print axioms DCAG.DirectImageLocalization.isPullback_baseChangeSystem_proj
+#print axioms DCAG.DirectImageLocalization.baseChangeSystem_transition_self
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Limits/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.baseChangeSystem
+#print axioms DCAG.DirectImageLocalization.baseChangeSystemSnd
+#print axioms DCAG.DirectImageLocalization.baseChangeSystemLimitSnd
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Limits/Hom.lean`):
+#print axioms DCAG.DirectImageLocalization.factorHom_map
+#print axioms DCAG.DirectImageLocalization.factorHom_smul
+#print axioms DCAG.DirectImageLocalization.representedAffineCommRingCatHom_id_apply
+#print axioms DCAG.DirectImageLocalization.representedAffineCommRingCatHom_comp_apply
+#print axioms DCAG.DirectImageLocalization.isColim_of_isPullback
+#print axioms DCAG.DirectImageLocalization.isNoetherianSpace_of_isPullback_of_isFiniteType
+#print axioms DCAG.DirectImageLocalization.isColim_above_baseChangeSystem
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Limits/Module.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_iso_modulePullback_baseChangeSystem_proj
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Limits/Object.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_iso_pull_baseChangeSystem_proj
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Linear/Basic.lean`):
+#print axioms DCAG.DirectImageLocalization.linear_smul_eq
+#print axioms DCAG.DirectImageLocalization.tensor_map_pullAffine_smul_id_comp
+#print axioms DCAG.DirectImageLocalization.pull_map_mulNatTrans_app_of_iso
+#print axioms DCAG.DirectImageLocalization.pull_map_mulNatTrans_app
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Linear/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.mulRingHom
+#print axioms DCAG.DirectImageLocalization.linear
+-- (`DirectImageLocalization/Linear/HomBaseChange.lean`):
+#print axioms DCAG.DirectImageLocalization.pull_map_mulNatTrans_app_of_comp_eq
+#print axioms DCAG.DirectImageLocalization.exists_linearEquiv_tensor_hom_pull
+-- (`DirectImageLocalization/Linear/Localization.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_isLocalizedModule_pull
+#print axioms DCAG.DirectImageLocalization.exists_smul_eq_pull_map
+#print axioms DCAG.DirectImageLocalization.exists_smul_eq_zero_of_pull_map_eq_zero
+#print axioms DCAG.DirectImageLocalization.isOpenImmersion_and_range_of_isLocalizationAway
+-- (`library/Preliminaries/DerivedCategories/BoundedInduction.lean`):
+#print axioms DerivedCategory.prop_of_prop_homology
+-- (`library/Preliminaries/CommutativeAlgebra/StagesColimitAbove.lean`):
+#print axioms DCAG.isDirectedOrder_above
+#print axioms DCAG.IsStagesColimit.above
+-- (`library/Preliminaries/CommutativeAlgebra/StagesColimitTensor.lean`):
+#print axioms DCAG.IsStagesColimit.exists_linearEquiv_directLimit
+#print axioms DCAG.IsStagesColimit.flat
+#print axioms DCAG.IsStagesColimit.rTensor
+#print axioms DCAG.IsStagesColimit.of_linearEquiv_tensor
+#print axioms DCAG.IsStagesColimit.flat_ringHom
+#print axioms DCAG.IsStagesColimit.of_exists_linearEquiv_tensor
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/EtaleCoveringFamily.lean`):
+#print axioms AlgebraicGeometry.Space.isIso_of_forall_isIso_etaleModulePullback_map
+-- (`library/Preliminaries/Categories/Adjunction/HomBaseChange.lean`):
+#print axioms DCAG.CategoryTheory.BaseChange.exists_linearEquiv_tensor_hom
+-- (`library/Preliminaries/Categories/PullbackData/FactorHom.lean`):
+#print axioms CategoryTheory.PullbackData.factorHom_pull_map
+#print axioms CategoryTheory.PullbackData.factorHom_app_comp
+-- (`library/Preliminaries/Categories/PullbackData/LimitSystem.lean`):
+#print axioms CategoryTheory.PullbackData.LimitSystem.map
+#print axioms CategoryTheory.PullbackData.LimitSystem.above
+#print axioms CategoryTheory.PullbackData.LimitSystem.functor
+#print axioms CategoryTheory.PullbackData.LimitSystem.cone
+#print axioms CategoryTheory.PullbackData.LimitSystem.IsColim.exists_pull_map_eq
+#print axioms CategoryTheory.PullbackData.LimitSystem.baseChange
+#print axioms CategoryTheory.PullbackData.LimitSystem.baseChange_transition_self
+#print axioms CategoryTheory.PullbackData.LimitSystem.isPullback_baseChange_transition
+#print axioms CategoryTheory.PullbackData.LimitSystem.isPullback_baseChange_proj
+-- (`library/Preliminaries/Categories/PullbackData/LimitTriangle.lean`):
+#print axioms CategoryTheory.PullbackData.LimitSystem.IsColim.exists_distTriang
+-- (`library/Preliminaries/MoreOnAlgebra/DerivedTensorProduct/HomUnitBaseChange.lean`):
+#print axioms CochainComplex.DerivedExtensionScalars.exists_linearEquiv_tensor_hom_unit
+-- (`library/Preliminaries/CommutativeAlgebra/AdicCompletion/ResidueField.lean`):
+#print axioms AdicCompletion.isSeparable_residueField
+#print axioms AdicCompletion.isNoetherianRing_and_flat_and_map_maximalIdeal_eq
+-- (`library/Preliminaries/MoreOnAlgebra/Koszul/Tensor/Complex.lean`):
+#print axioms DerivedCategory.Koszul.nonempty_derivedKoszul_iso_obj
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Regularity/QuasiExcellent.lean`):
+#print axioms DCAG.AlgebraicSpace.isQuasiExcellentSpace_iff_forall_etale
+#print axioms DCAG.AlgebraicSpace.isQuasiExcellentSpace_yonedaSpace_iff
+#print axioms
+  DCAG.AlgebraicSpace.IsQuasiExcellentSpace.hasEtaleLocalProperty_isLocallyNoetherian
+#print axioms DCAG.AlgebraicSpace.IsQuasiExcellentSpace.isNoetherianSpace
+#print axioms DCAG.AlgebraicSpace.IsQuasiExcellentSpace.of_isEtale
+#print axioms DCAG.AlgebraicSpace.isQuasiExcellentSpace_iff_forall_isAffine
+#print axioms DCAG.AlgebraicSpace.IsQuasiExcellentSpace.isQuasiExcellentScheme_and_stalk
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/PowerTorsion.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.supp_subset_zeroLocusPoints_iff
+#print axioms DCAG.AlgebraicSpace.Affine.supp_subset_zeroLocusPoints_maximalIdeal_iff
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/ZeroLocus.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.isoSpec_hom_schemePointsHomeomorph_ptsMap
+#print axioms DCAG.AlgebraicSpace.Affine.preimage_zeroLocusPoints
+#print axioms DCAG.AlgebraicSpace.Affine.range_ptsMap_schemeSpaceMap_of_isLocalizationAway
+#print axioms DCAG.AlgebraicSpace.Affine.isUnit_of_zeroLocusPoints_eq_empty
+#print axioms DCAG.AlgebraicSpace.Affine.mem_zeroLocusPoints_span_iff
+#print axioms DCAG.AlgebraicSpace.Affine.zeroLocusPoints_span_pow
+#print axioms DCAG.AlgebraicSpace.Affine.isClosed_zeroLocusPoints
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/IntegralDevissage.lean`):
+#print axioms DCAG.AlgebraicSpace.dbCohSupported_le_iff
+#print axioms DCAG.AlgebraicSpace.exists_isIntegralSpace_not_structureSheafPushforward
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.HasFibreIndexOne
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/DenseImage.lean`):
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_le_of_forall_push
+#print axioms DCAG.DirectImageLocalization.isRetractDense_of_forall_supportedPush
+#print axioms
+  DCAG.DirectImageLocalization.eq_top_of_forall_supportedPush_of_isStableUnderRetracts
+#print axioms DCAG.DirectImageLocalization.eq_top_of_forall_hasFibreIndexOne
+#print axioms
+  DCAG.DirectImageLocalization.isTriangulated_essImage_quotientPush_and_hasRetractDenseImage
+#print axioms
+  DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_forall_hasFibreIndexOne
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_section
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/GenericDirectImage.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_isCoherent_finrank_fieldCohomology
+#print axioms DCAG.DirectImageLocalization.freePush
+#print axioms DCAG.DirectImageLocalization.isZero_freePush_zero
+#print axioms DCAG.DirectImageLocalization.nonempty_freePush_iso_biproduct
+#print axioms DCAG.DirectImageLocalization.nonempty_retract_freePush
+#print axioms DCAG.DirectImageLocalization.exists_isCoherent_forall_trW
+-- (`library/TriangulatedCategories/VerdierLocalization/DenseSubcategory.lean`):
+#print axioms CategoryTheory.ObjectProperty.IsRetractDense.exists_addSubgroup
+-- (`library/TriangulatedCategories/KGroup.lean`):
+#print axioms CategoryTheory.Pretriangulated.K0.cls_biproduct_const
+#print axioms CategoryTheory.Pretriangulated.K0.cls_eq_nsmul_of_iso_biproduct
+#print axioms CategoryTheory.Pretriangulated.K0.cls_sub_cls_mem_of_trW
+-- (`library/Preliminaries/DerivedCategories/SerreSubcategoryPlus.lean`):
+#print axioms CategoryTheory.ObjectProperty.full_faithful_essImage_plus_mapDerivedCategory
+#print axioms CategoryTheory.ObjectProperty.full_faithful_essImage_bounded_mapDerivedCategory
+#print axioms CategoryTheory.ObjectProperty.isSerreClass_op
+-- (`library/Preliminaries/DerivedCategories/BoundedExhaustion.lean`):
+#print axioms DerivedCategory.exists_quasiIso_homotopy_zero
+#print axioms CategoryTheory.Functor.exists_arrow_iso_mapDerivedCategory_map
+#print axioms CategoryTheory.Functor.exists_mapDerivedCategory_map_eq_zero
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/Supported/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.cohSupported
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/SupportedDerived.lean`):
+#print axioms DCAG.AlgebraicSpace.cohSupportedDerivedBounded
+#print axioms DCAG.AlgebraicSpace.cohSupportedDerivedBoundedToDbCohSupported
+#print axioms DCAG.AlgebraicSpace.isEquivalence_cohSupportedDerivedBoundedToDbCohSupported
+#print axioms DCAG.AlgebraicSpace.supp_cohDerivedBoundedToDbCoh_subset_iff
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/ClosedImmersionPush.lean`):
+#print axioms DCAG.AlgebraicSpace.pushIsoMapDerivedCategory
+#print axioms DCAG.AlgebraicSpace.cohPush
+#print axioms DCAG.AlgebraicSpace.cohPushDerivedIso
+#print axioms DCAG.AlgebraicSpace.cohPushCompIso
+#print axioms DCAG.AlgebraicSpace.cohPushCompιIso
+#print axioms DCAG.AlgebraicSpace.additive_cohPush
+#print axioms DCAG.AlgebraicSpace.full_cohPush
+#print axioms DCAG.AlgebraicSpace.faithful_cohPush
+#print axioms DCAG.AlgebraicSpace.preservesFiniteLimits_cohPush
+#print axioms DCAG.AlgebraicSpace.preservesFiniteColimits_cohPush
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/InfinitesimalNeighbourhoodMorphisms.lean`):
+#print axioms DCAG.AlgebraicSpace.nthOrderNeighbourhoodMap
+#print axioms DCAG.AlgebraicSpace.nthOrderNeighbourhoodPreimageMap
+#print axioms DCAG.AlgebraicSpace.exists_arrow_iso_push_nthOrderNeighbourhood
+#print axioms DCAG.AlgebraicSpace.exists_push_nthOrderNeighbourhoodMap_eq_zero
+#print axioms DCAG.AlgebraicSpace.nthOrderNeighbourhoodMap_comp_inclusion
+#print axioms DCAG.AlgebraicSpace.isClosedImmersion_nthOrderNeighbourhoodMap
+#print axioms DCAG.AlgebraicSpace.isClosedImmersion_nthOrderNeighbourhoodInclusion
+#print axioms DCAG.AlgebraicSpace.nthOrderNeighbourhood_preimage_le
+#print axioms DCAG.AlgebraicSpace.nthOrderNeighbourhoodPreimageMap_comp_inclusion
+#print axioms DCAG.AlgebraicSpace.nthOrderNeighbourhoodMap_comp_preimageMap
+#print axioms DCAG.AlgebraicSpace.idealPowSubmodule_eq_bot_of_essImage
+#print axioms DCAG.AlgebraicSpace.isNoetherianSpace_nthOrderNeighbourhood
+-- (`DirectImageLocalization/CofinalNeighbourhoods.lean`):
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_exists
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/BaseIdeal/Cofinal.lean`):
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_cofinal
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/BaseIdeal/Product.lean`):
+#print axioms DCAG.DirectImageLocalization.baseIdealSheaf_mul
+#print axioms DCAG.DirectImageLocalization.baseIdealSheaf_mono
+#print axioms DCAG.DirectImageLocalization.baseIdealSheaf_top
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/AcyclicChain/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.isQuasicoherentOnSite
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.zero
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.one_ne_top
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.antitone
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.smul_le
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.subsingleton_hom_shift
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.exists_le
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/NilpotentFiltration.lean`):
+#print axioms DCAG.AlgebraicSpace.exists_filtration_of_supportOfSheaf_subset
+
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Composition.lean`):
+#print axioms DCAG.DirectImageLocalization.quotientPushComp
+#print axioms DCAG.DirectImageLocalization.isTriangulated_quotientPushComp
+#print axioms DCAG.DirectImageLocalization.quotientPushCompIso
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.isEquivalence_quotientPushComp
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.quotientPush_comp_iff
+
+-- (`library/Preliminaries/MoreOnAlgebra/DerivedTensorProduct/GlobalDimension.lean`):
+#print axioms ringGlobalDimension_le_of_isRegularRing
+#print axioms RingTheory.TorIndependence.isGE_totalDerivedExtensionScalars_single
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/BaseIdeal/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.specQuotientHom
+#print axioms DCAG.DirectImageLocalization.baseIdealSheaf
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Completion.lean`):
+#print axioms DCAG.DirectImageLocalization.isEquivalenceOn_pull_of_surjective_residue
+#print axioms DCAG.DirectImageLocalization.nonempty_dbCohSupported_push_comp_pull_iso
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_iff_pullback_snd
+#print axioms DCAG.DirectImageLocalization.isEquivalenceOn_pull_adicCompletion
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_iff_adicCompletion
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Composition.lean`):
+#print axioms DCAG.DirectImageLocalization.supportedKernel_comp_eq
+#print axioms DCAG.DirectImageLocalization.instCommShiftQuotientPushComp
+#print axioms DCAG.DirectImageLocalization.isProperHom_comp
+#print axioms DCAG.DirectImageLocalization.supportedPushCompIso
+#print axioms DCAG.DirectImageLocalization.supportedPullComp
+#print axioms DCAG.DirectImageLocalization.instCommShiftSupportedPullComp
+#print axioms DCAG.DirectImageLocalization.isTriangulated_supportedPullComp
+#print axioms DCAG.DirectImageLocalization.supportedPullPushCompAdj
+#print axioms
+  DCAG.DirectImageLocalization.IsStructureUnitIso.isIso_supportedPullPushCompAdj_unit_app
+#print axioms
+  DCAG.DirectImageLocalization.IsStructureUnitIso.trW_supportedPullPushCompAdj_counit_app
+-- (`DirectImageLocalization/FlatLocalBaseChange.lean`):
+#print axioms DCAG.DirectImageLocalization.supp_subset_of_supp_pull_subset
+#print axioms DCAG.DirectImageLocalization.isFlatHom_representedSpaceMap
+#print axioms DCAG.DirectImageLocalization.isLocalHom_algebraMap_of_map_maximalIdeal_eq
+#print axioms DCAG.DirectImageLocalization.isSurjective_representedSpaceMap
+#print axioms DCAG.DirectImageLocalization.ptsMap_representedSpaceMap_eq_iff
+#print axioms DCAG.DirectImageLocalization.isProperHom_snd_and_preimage_eq
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.pullback_snd_of_flat
+#print axioms DCAG.DirectImageLocalization.isFlatHom_fst_representedSpaceMap
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_le_inverseImage_pull_fst
+#print axioms DCAG.DirectImageLocalization.exists_push_comp_pull_iso
+#print axioms DCAG.DirectImageLocalization.isZero_push_pull_and_map_eq_zero
+#print axioms DCAG.DirectImageLocalization.supp_subset_and_isZero_push_of_pull
+-- (`DirectImageLocalization/FlatPullbackEquivalence.lean`):
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_le_inverseImage_pull_of_isFlatHom
+#print axioms DCAG.DirectImageLocalization.isIso_unit_app_of_dbCohSupported
+#print axioms DCAG.DirectImageLocalization.range_ptsMap_of_isPullback
+#print axioms DCAG.DirectImageLocalization.isEquivalenceOn_pull_of_isPullback
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/PhantomCriterion.lean`):
+#print axioms
+  DCAG.DirectImageLocalization.exists_comp_eq_of_push_map_eq_zero_of_dbCohSupported
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_iff
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/SupportDevissage.lean`):
+#print axioms DCAG.AlgebraicSpace.dbCohSupported_range_le_of_forall_push_single
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/UnitTensor.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_iso_unit_app_eq
+#print axioms DCAG.DirectImageLocalization.exists_distinguished_unit_app_tensorObj
+#print axioms DCAG.DirectImageLocalization.isSplitMono_unit_app
+
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FiniteTorDimension.lean`):
+#print axioms DCAG.DirectImageLocalization.hasGlobalFiniteTorDimension_iff
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_pull
+
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/SplitUnit.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_nonempty_retract_push
+#print axioms DCAG.DirectImageLocalization.exists_isTriangulated_nonempty_comp_quotientPush_iso
+#print axioms DCAG.DirectImageLocalization.hasRetractDenseImage_quotientPushComp
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_comp
+#print axioms DCAG.DirectImageLocalization.essImage_quotientPush_comp_le
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_comp
+#print axioms DCAG.DirectImageLocalization.hasRetractDenseImage_quotientPush_of_comp
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/AlgebraSpectra.lean`):
+#print axioms DCAG.DirectImageLocalization.functionsEquiv
+#print axioms DCAG.DirectImageLocalization.specAlg
+#print axioms DCAG.DirectImageLocalization.specAlgIso
+#print axioms DCAG.DirectImageLocalization.specAlgHom
+#print axioms DCAG.DirectImageLocalization.toScheme_map_specAlgHom
+#print axioms DCAG.DirectImageLocalization.specAlgLift
+#print axioms DCAG.DirectImageLocalization.toScheme_map_specAlgLift
+#print axioms DCAG.DirectImageLocalization.specAlg_hom_ext
+#print axioms DCAG.DirectImageLocalization.specAlgLift_comp_specAlgHom
+#print axioms DCAG.DirectImageLocalization.specAlgLift_comp_specAlgLift
+#print axioms DCAG.DirectImageLocalization.exists_comp_specAlgHom_eq
+#print axioms DCAG.DirectImageLocalization.specAlgLift_id
+#print axioms DCAG.DirectImageLocalization.spectraSystem
+#print axioms DCAG.DirectImageLocalization.spectraSystem_transition_self
+#print axioms DCAG.DirectImageLocalization.appTop_functionsEquiv
+#print axioms DCAG.DirectImageLocalization.flat_representedAffineCommRingCatHom
+#print axioms DCAG.DirectImageLocalization.isStagesColimit_spectraSystem
+-- (`DirectImageLocalization/CompletedHenselization.lean`):
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_snd_snd
+#print axioms
+  DCAG.DirectImageLocalization.isProperHom_and_isStructureUnitIso_pullback_snd_completion_strictHenselization
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_completion_strictHenselization
+-- (`DirectImageLocalization/FactorizationDescent.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_comp_eq_of_pull
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_iso
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FiniteFlatBase.lean`):
+#print axioms DCAG.DirectImageLocalization.isFinite_toScheme_map
+#print axioms DCAG.DirectImageLocalization.isProperHom_representedSpaceMap
+#print axioms DCAG.DirectImageLocalization.isSplitMono_structureUnit_fst
+#print axioms DCAG.DirectImageLocalization.exists_comp_eq_of_pull_fst
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FiniteFlatUnit.lean`):
+#print axioms
+  DCAG.DirectImageLocalization.isSplitMono_structureUnit_of_exists_comp_linearMap_eq_id
+#print axioms
+  DCAG.DirectImageLocalization.isSplitMono_structureUnit_of_finite_of_faithfullyFlat
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/HenselianBase.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_isClosedPt
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_isStagesColimit
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_isHenselization
+-- (`DirectImageLocalization/Limits/Factorization.lean`):
+#print axioms DCAG.DirectImageLocalization.supp_subset_and_isZero_push_of_isPullback
+#print axioms DCAG.DirectImageLocalization.exists_comp_eq_pull_toBase_map
+-- (`DirectImageLocalization/LocalReduction/Basic.lean`):
+#print axioms
+  DCAG.DirectImageLocalization.HasFullyFaithfulDirectImages.of_completion_strictHenselization
+-- (`DirectImageLocalization/LocalReduction/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.HasFullyFaithfulDirectImages
+#print axioms DCAG.DirectImageLocalization.HasEquivalenceDirectImages
+#print axioms
+  DCAG.DirectImageLocalization.HasEquivalenceDirectImages.hasFullyFaithfulDirectImages
+#print axioms DCAG.DirectImageLocalization.HasFullyFaithfulDirectImages.of_ringEquiv
+#print axioms DCAG.DirectImageLocalization.HasEquivalenceDirectImages.of_ringEquiv
+-- (`library/SchemeTheory/TopologiesOnSchemes/HenselizationSize.lean`):
+#print axioms AlgebraicGeometry.BigFppfSite.contains_spec_of_isHenselization
+#print axioms AlgebraicGeometry.BigFppfSite.contains_spec_adicCompletion_of_isHenselization
+-- (`library/Preliminaries/Categories/PullbackData/ColimitFactorization.lean`):
+#print axioms CategoryTheory.PullbackData.factorHom_comp_eq
+#print axioms CategoryTheory.PullbackData.LimitSystem.IsColim.exists_comp_eq_map
+#print axioms CategoryTheory.PullbackData.LimitSystem.exists_comp_eq_map_of_isColim_above
+-- (`library/Preliminaries/CommutativeAlgebra/Flat/FiniteSplit.lean`):
+#print axioms Module.FaithfullyFlat.exists_comp_linearMap_eq_id
+-- (`DirectImageLocalization/LocalReduction/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.HasFullyFaithfulDirectImagesAfterCompletion
+-- (`DirectImageLocalization/LocalReduction/EtaleChart.lean`):
+#print axioms DCAG.DirectImageLocalization.nonempty_adicCompletion_etaleLocalRing_ringEquiv
+#print axioms
+  DCAG.DirectImageLocalization.HasFullyFaithfulDirectImagesAfterCompletion.stalk_of_isEtale
+#print axioms DCAG.DirectImageLocalization.isRegularSpace_pullback_stalkHom_comp
+#print axioms
+  DCAG.DirectImageLocalization.HasFullyFaithfulDirectImages.full_and_faithful_quotientPush_stalkHom_comp
+-- (`library/Preliminaries/DerivedCategories/HomologyLength.lean`):
+#print axioms DerivedCategory.homologyLength
+#print axioms DerivedCategory.homologyLengthDvd
+#print axioms DerivedCategory.homologyLength_eq_add_of_distTriang
+#print axioms DerivedCategory.homologyLength_singleFunctor
+#print axioms DerivedCategory.isTriangulated_homologyLengthDvd
+#print axioms DerivedCategory.homologyLength_congr
+#print axioms DerivedCategory.homologyLength_shift
+#print axioms DerivedCategory.isClosedUnderIsomorphisms_homologyLengthDvd
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/SectionsLength.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.moduleFinite_homology_derivedSections
+#print axioms DCAG.AlgebraicSpace.Affine.derivedSections_mem_isFiniteLength
+#print axioms DCAG.AlgebraicSpace.Affine.nonempty_derivedSections_push_iso
+#print axioms DCAG.AlgebraicSpace.Affine.length_homology_derivedSections_push
+#print axioms DCAG.AlgebraicSpace.Affine.nonempty_derivedAssociated_derivedSections_iso
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/AffinePoint.lean`):
+#print axioms DCAG.AlgebraicSpace.finrank_homology_derivedSections_push_single
+#print axioms DCAG.AlgebraicSpace.homologyLength_derivedSections_push_push_single
+#print axioms DCAG.AlgebraicSpace.instIsAffineFieldObject
+#print axioms DCAG.AlgebraicSpace.isField_globalFunctions_fieldObject
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FibreIndex.lean`):
+#print axioms DCAG.DirectImageLocalization.homologyLengthDvd_eulerIndex
+#print axioms DCAG.DirectImageLocalization.hasFibreIndexOne_of_iso_residueField
+#print axioms DCAG.DirectImageLocalization.eulerIndex_pullback_eq_one_of_iso_residueField
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.derivedAssociated
+#print axioms DCAG.AlgebraicSpace.Affine.instCommShiftDerivedAssociated
+#print axioms DCAG.AlgebraicSpace.Affine.isTriangulated_derivedAssociated
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/Support.lean`):
+#print axioms DCAG.AlgebraicSpace.Affine.isZero_stalk_pullback_tilde_iff
+#print axioms DCAG.AlgebraicSpace.Affine.isQuasicoherent_pullback_tilde
+#print axioms DCAG.AlgebraicSpace.Affine.homologyIso
+#print axioms DCAG.AlgebraicSpace.Affine.singleFunctorDerivedAssociatedIso
+#print axioms DCAG.AlgebraicSpace.Affine.dqc_derivedAssociated
+#print axioms DCAG.AlgebraicSpace.Affine.supportOfSheaf_eq_of_iso
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/BoundedCoherentScheme.lean`):
+#print axioms DCAG.AlgebraicSpace.schemeAssociatedHomologyIso
+#print axioms DCAG.AlgebraicSpace.representedQuasicoherentEquivalenceFunctorCompιIso
+#print axioms DCAG.AlgebraicSpace.boundedCoherentAssociated
+#print axioms DCAG.AlgebraicSpace.instCommShiftBoundedCoherentAssociated
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/ZariskiSite/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.schemeAssociatedModule
+#print axioms DCAG.AlgebraicSpace.schemeAssociated
+-- (`DirectImageLocalization/SupportedRestriction.lean`):
+#print axioms DCAG.DirectImageLocalization.toSupportedQuotient_map_eq_zero_iff
+#print axioms DCAG.DirectImageLocalization.quotientInclusion
+#print axioms DCAG.DirectImageLocalization.quotientInclusionIso
+#print axioms DCAG.DirectImageLocalization.quotientInclusionCompQuotientPushIso
+#print axioms DCAG.DirectImageLocalization.quotientInclusionCompQuotientPushIso_hom_app
+#print axioms DCAG.DirectImageLocalization.quotientInclusionCompQuotientPushIso_inv_app
+#print axioms DCAG.DirectImageLocalization.preimage_ptsMap_fst_eq
+#print axioms DCAG.DirectImageLocalization.isFlatHom_fst
+#print axioms DCAG.DirectImageLocalization.push_map_pull_map_eq_zero
+#print axioms DCAG.DirectImageLocalization.supportedPushCompSupportedPullIso
+#print axioms DCAG.DirectImageLocalization.supportedKernel_le_inverseImage
+#print axioms DCAG.DirectImageLocalization.quotientPull
+#print axioms DCAG.DirectImageLocalization.quotientPullIso
+#print axioms DCAG.DirectImageLocalization.quotientPushCompSupportedPullIso
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Excision.lean`):
+#print axioms DCAG.DirectImageLocalization.mem_range_or_mem_range
+#print axioms DCAG.DirectImageLocalization.isElementaryDistinguishedSquare_pullback_fst
+#print axioms DCAG.DirectImageLocalization.edsComplementPoints_preimage
+#print axioms
+  DCAG.DirectImageLocalization.isElementaryDistinguishedSquare_of_isOpenImmersion
+#print axioms DCAG.DirectImageLocalization.isIso_unit_app_of_supp_subset
+#print axioms DCAG.DirectImageLocalization.isIso_counit_app_of_supp_subset
+#print axioms DCAG.DirectImageLocalization.bijective_pull_map_of_supp_subset_source
+#print axioms DCAG.DirectImageLocalization.bijective_pull_map_of_supp_subset_target
+#print axioms DCAG.DirectImageLocalization.isZero_edsDerivedRestrictSnd_of_supp_subset
+#print axioms DCAG.DirectImageLocalization.dbCohSupported_push_obj
+#print axioms DCAG.DirectImageLocalization.excisionPush
+#print axioms DCAG.DirectImageLocalization.excisionEquivalence
+#print axioms DCAG.DirectImageLocalization.isEquivalence_supportedPull
+#print axioms DCAG.DirectImageLocalization.preimage_subset_edsComplementPoints_preimage
+#print axioms DCAG.DirectImageLocalization.isEquivalence_supportedPull_pullback_fst
+#print axioms DCAG.DirectImageLocalization.supportedKernel_eq_inverseImage
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPull
+#print axioms DCAG.DirectImageLocalization.quotientPush_iff_quotientPush_pullback_snd
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/OpenQuotient.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_dbCohSupported_inter_fac
+#print axioms
+  DCAG.DirectImageLocalization.isElementaryDistinguishedSquare_openSubspaceOfPoints_compl
+#print axioms DCAG.DirectImageLocalization.supp_subset_iff_isZero_pull_openPointsSubspaceHom
+#print axioms DCAG.DirectImageLocalization.exists_dbCohSupported_nonempty_pull_iso
+#print axioms DCAG.DirectImageLocalization.inverseImage_kernel_pull_eq
+#print axioms DCAG.DirectImageLocalization.le_kernel_supportedPull
+#print axioms DCAG.DirectImageLocalization.isLocalization_supportedPull
+#print axioms DCAG.DirectImageLocalization.isEquivalence_liftVerdierQuotient_supportedPull
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/SubspacePreimage.lean`):
+#print axioms CategoryTheory.Subfunctor.isIso_fromPreimage_comp
+-- (`library/TriangulatedCategories/VerdierLocalization/AdjunctionLocalization.lean`):
+#print axioms CategoryTheory.Functor.isLocalization_lift_ι_comp_of_le
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/OpenRestriction.lean`):
+#print axioms DCAG.AlgebraicSpace.pullCompHomologyFunctorIso
+#print axioms DCAG.AlgebraicSpace.mono_homologyFunctor_map_pull_map
+#print axioms DCAG.AlgebraicSpace.isBounded_pull_obj
+#print axioms DCAG.AlgebraicSpace.derivedCategoryBBounded_isCountablyGenerated_pull
+#print axioms DCAG.AlgebraicSpace.isZero_pull_obj_iff_cohomologySupportedOn
+#print axioms DCAG.AlgebraicSpace.isHomotopyColimitWith_pull
+#print axioms DCAG.AlgebraicSpace.isNoetherianSpace_of_isOpenImmersion
+#print axioms DCAG.AlgebraicSpace.derivedCategoryBBounded_isCountablyGenerated_of_dbCoh
+#print axioms DCAG.AlgebraicSpace.dbCoh_pull_obj_of_isEtale
+#print axioms DCAG.AlgebraicSpace.dbCoh_ι_comp_pull_obj
+#print axioms DCAG.AlgebraicSpace.derivedCategoryBBounded_isCountablyGenerated_push
+#print axioms DCAG.AlgebraicSpace.isIso_counit_app_pullPushAdj
+#print axioms DCAG.AlgebraicSpace.exists_isHomotopyColimitWith_dbCoh
+#print axioms DCAG.AlgebraicSpace.exists_dbCoh_kernel_pull_fac
+#print axioms DCAG.AlgebraicSpace.exists_isIso_of_isHomotopyColimitWith
+#print axioms DCAG.AlgebraicSpace.supp_subset_of_mono_homologyFunctor_map
+#print axioms DCAG.AlgebraicSpace.supp_push_subset_closure
+#print axioms DCAG.AlgebraicSpace.supp_pull_subset_of_isOpenImmersion
+#print axioms DCAG.AlgebraicSpace.isClosedUnderIsomorphisms_dbCohSupported
+#print axioms DCAG.AlgebraicSpace.dbCohSupported_ι_comp_pull_obj
+-- (`DirectImageLocalization/SupportedRestriction.lean`):
+#print axioms DCAG.DirectImageLocalization.instCommShiftQuotientInclusion
+#print axioms DCAG.DirectImageLocalization.isTriangulated_quotientInclusion
+#print axioms DCAG.DirectImageLocalization.instCommShiftQuotientPull
+#print axioms DCAG.DirectImageLocalization.isTriangulated_quotientPull
+-- (`library/TriangulatedCategories/VerdierLocalization/AdjunctionLocalization.lean`):
+#print axioms CategoryTheory.Adjunction.isLocalization_lift_ι_comp
+-- (`DirectImageLocalization/BaseIdeal/ArtinRees.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_le_pow_of_baseIdealSheaf_le
+-- (`DirectImageLocalization/BaseIdeal/ClosedSubspace.lean`):
+#print axioms DCAG.DirectImageLocalization.surjective_globalFunctionsOfMap_comp
+#print axioms DCAG.DirectImageLocalization.subsingleton_structureObj_hom_shift
+-- (`DirectImageLocalization/BaseIdeal/Annihilation.lean`):
+#print axioms DCAG.DirectImageLocalization.idealSmul_kernelIdealSheaf_baseIdealSheaf_eq_bot
+#print axioms DCAG.DirectImageLocalization.baseIdealSheaf_comp_schemeSpaceMap
+-- (`DirectImageLocalization/AcyclicChain/Subspaces.lean`):
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.exists_kernelIdealSheaf_eq
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.pow_le_ker
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.ker_eq_maximalIdeal
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.isStructureUnitIso
+#print axioms DCAG.DirectImageLocalization.globalFunctionsOfMap_apply_eq
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.baseIdealSheaf_pow_le
+#print axioms DCAG.DirectImageLocalization.IsAcyclicChain.ker_le_maximalIdeal
+-- (`DirectImageLocalization/AcyclicChain/GlobalSections.lean`):
+#print axioms
+  DCAG.DirectImageLocalization.nonempty_derivedGlobalSections_push_structureObj_iso
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/IndexOne.lean`):
+#print axioms DCAG.AlgebraicSpace.hasFibreIndexOne_of_eulerIndex_pullback_snd
+#print axioms DCAG.AlgebraicSpace.eulerIndex_eq_one_of_isAlgClosed
+#print axioms DCAG.AlgebraicSpace.isAlgClosed_carrier_of_isClosedPt
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FibrePoints.lean`):
+#print axioms DCAG.DirectImageLocalization.nonempty_pts_pullback_iff_mem_range
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/IndexTests.lean`):
+#print axioms DCAG.DirectImageLocalization.hasFibreIndexOne_of_isAlgClosed
+#print axioms DCAG.DirectImageLocalization.fiberDimension_point_eq
+#print axioms DCAG.DirectImageLocalization.fibreDimensionLE_of_forall_specializes
+#print axioms
+  DCAG.DirectImageLocalization.exists_dbCohSupported_derivedSections_iso_residueField
+#print axioms DCAG.DirectImageLocalization.nonempty_derivedGlobalSections_iso
+#print axioms
+  DCAG.DirectImageLocalization.eulerIndex_pullback_eq_one_of_forall_exists_iso_push
+#print axioms DCAG.DirectImageLocalization.exists_etaleGerm_mono
+#print axioms DCAG.DirectImageLocalization.ptsMap_localHom_stalkClosedPoint
+#print axioms DCAG.DirectImageLocalization.specializes_stalkClosedPoint
+#print axioms DCAG.DirectImageLocalization.hasFibreIndexOne_of_forall_etaleGerm
+#print axioms DCAG.DirectImageLocalization.hasFibreIndexOne_of_dimension_le_two
+#print axioms DCAG.DirectImageLocalization.hasFibreIndexOne_of_isRegularAt
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/EulerCharacteristic/Isomorphism.lean`):
+#print axioms DCAG.AlgebraicSpace.eulerIndex_comp_of_isIso
+#print axioms DCAG.AlgebraicSpace.eulerIndex_pullback_snd_pullback_snd
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/EtaleLocalRing/Regular.lean`):
+#print axioms DCAG.AlgebraicSpace.isRegularAt_iff_isRegularLocalRing_stalk
+#print axioms DCAG.AlgebraicSpace.isRegularAt_iff_isRegularLocalRing_adicCompletion
+-- (`DirectImageLocalization/CompositionEquivalence.lean`):
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_comp_iff
+-- (`DirectImageLocalization/BaseIdeal/ClosedSubspace.lean`):
+#print axioms DCAG.DirectImageLocalization.isMulCommutative_structureRingSheaf
+-- (`DirectImageLocalization/LocalReduction/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.HasFullyFaithfulDirectImagesAt
+-- (`DirectImageLocalization/LocalReduction/EtaleChart.lean`):
+#print axioms DCAG.DirectImageLocalization.hasFullyFaithfulDirectImagesAt_iff
+#print axioms DCAG.DirectImageLocalization.hasFullyFaithfulDirectImagesAt_iff_of_image_eq
+#print axioms
+  DCAG.DirectImageLocalization.hasFullyFaithfulDirectImagesAt_iff_afterCompletion
+#print axioms DCAG.DirectImageLocalization.exists_ringEquiv_adicCompletion_etaleLocalRing
+-- (`DirectImageLocalization/LocalReduction/FibreIndex.lean`):
+#print axioms
+  DCAG.DirectImageLocalization.eulerIndex_pullback_eq_one_of_essSurj_quotientPush
+#print axioms DCAG.DirectImageLocalization.HasEquivalenceDirectImages.hasFibreIndexOne
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/Isomorphism.lean`):
+#print axioms DCAG.DirectImageLocalization.isEquivalence_supportedPush_id
+#print axioms DCAG.DirectImageLocalization.isZero_of_supportedKernel_id
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_id
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.isEquivalence_quotientPush
+#print axioms DCAG.DirectImageLocalization.isStructureUnitIso_of_isomorphism
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_congr
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/RegularBase.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_derivedAssociated_single_iso
+#print axioms DCAG.DirectImageLocalization.isGE_pull_schemeSpaceMap
+#print axioms DCAG.DirectImageLocalization.isZero_homology_pull_of_isRegularSpace
+#print axioms DCAG.DirectImageLocalization.hasGlobalFiniteTorDimension_of_isRegularSpace
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_isRegularSpace
+#print axioms DCAG.DirectImageLocalization.isRegularSpace_of_isRegularLocalRing
+#print axioms DCAG.DirectImageLocalization.exists_dimension_le_of_isLocalRing
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_isRegularLocalRing
+-- (`DirectImageLocalization/Koszul/Factorization.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_list_eq_zeroLocusPoints
+#print axioms DCAG.DirectImageLocalization.exists_dbCohSupported_and_forall_exists_comp_eq
+#print axioms DCAG.DirectImageLocalization.exists_dbCohSupported_and_forall_exists_eq_comp
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/PointwiseCriterion.lean`):
+#print axioms AlgebraicGeometry.Space.IsElementaryDistinguishedSquare.iso_comp
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_isEtale
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_isEtale_stalk
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_stalk
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/SmallerSupport.lean`):
+#print axioms DCAG.DirectImageLocalization.exists_isElementaryDistinguishedSquare_id
+#print axioms DCAG.DirectImageLocalization.isNoetherianRing_and_isProperHom_pullback_snd
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_supportedInclusion
+#print axioms DCAG.DirectImageLocalization.exists_iso_pull_fst
+#print axioms DCAG.DirectImageLocalization.exists_supported_and_forall_exists_comp_eq
+#print axioms DCAG.DirectImageLocalization.exists_supported_and_forall_exists_eq_comp
+#print axioms DCAG.DirectImageLocalization.exists_supportedKernel_fac
+#print axioms DCAG.DirectImageLocalization.exists_supportedKernel_map_comp_eq
+#print axioms DCAG.DirectImageLocalization.exists_trW_supportedKernel_map_comp_eq
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientInclusion
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_mono
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_mono_of_isAffine
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_subset
+#print axioms DCAG.DirectImageLocalization.exists_quotientPush_map_eq
+#print axioms DCAG.DirectImageLocalization.fullFrom_quotientPush
+#print axioms DCAG.DirectImageLocalization.fullTo_quotientPush
+#print axioms DCAG.DirectImageLocalization.bijective_quotientPush_map
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/SquareGluing.lean`):
+#print axioms DCAG.DirectImageLocalization.isLocalization_supportedPull_of_eq
+#print axioms DCAG.DirectImageLocalization.supportedKernel_supportedPull_iff
+#print axioms DCAG.DirectImageLocalization.exists_iso_of_essImage_quotientInclusion
+#print axioms DCAG.DirectImageLocalization.exists_iso_biprod_shift
+#print axioms DCAG.DirectImageLocalization.exists_trW_supportedPush_map_comp_eq
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_isOpenImmersion
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_square
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/PointwiseAffine.lean`):
+#print axioms DCAG.DirectImageLocalization.ptsMap_stalkHom_stalkClosedPoint
+#print axioms DCAG.DirectImageLocalization.exists_preimage_stalkHom_eq_singleton
+#print axioms DCAG.DirectImageLocalization.isAffine_stalkObject
+#print axioms DCAG.DirectImageLocalization.exists_isLocalization_stalkObjectHom
+#print axioms DCAG.DirectImageLocalization.exists_isLocalizationAway_isOpenImmersion
+#print axioms DCAG.DirectImageLocalization.isIso_mulNatTrans_app_of_isUnit
+#print axioms DCAG.DirectImageLocalization.pull_map_smul
+#print axioms DCAG.DirectImageLocalization.exists_comp_eq_smul
+#print axioms DCAG.DirectImageLocalization.exists_comp_eq_smul_of_quotientPushLocal
+#print axioms DCAG.DirectImageLocalization.exists_supported_pull_comp_eq
+#print axioms DCAG.DirectImageLocalization.exists_isIso_supportedPush_map
+#print axioms DCAG.DirectImageLocalization.exists_supportedKernel_and_retraction
+#print axioms DCAG.DirectImageLocalization.exists_supportedKernel_fac_comp
+#print axioms DCAG.DirectImageLocalization.exists_supportedKernel_fac_comp_of_forall_ssubset
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_forall_quotientPushLocal
+-- (`DirectImageLocalization/LocalReduction/Basic.lean`):
+#print axioms DCAG.DirectImageLocalization.hasEquivalenceDirectImages_of_isRegularLocalRing
+-- (`DirectImageLocalization/LocalReduction/Criterion.lean`):
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_afterCompletion
+#print axioms DCAG.DirectImageLocalization.HasFullyFaithfulDirectImagesAt.exists_isEtale
+#print axioms DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_etaleLocalRing
+#print axioms
+  DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_etaleLocalRing_of_comp
+-- (`DirectImageLocalization/StructureUnitPermanence.lean`):
+#print axioms DCAG.DirectImageLocalization.structureUnit_comp
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.comp_iff
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.of_isPullback
+#print axioms
+  DCAG.DirectImageLocalization.isStructureUnitIso_iff_of_isPullback_of_isSurjective
+#print axioms DCAG.DirectImageLocalization.isStructureUnitIso_iff_forall_stalkHom
+#print axioms DCAG.DirectImageLocalization.IsStructureUnitIso.bijective_appTop
+#print axioms
+  DCAG.DirectImageLocalization.IsStructureUnitIso.isIntegral_and_isIntegrallyClosed
+-- (`library/SchemeTheory/PropertiesOfSchemes/LocalGlobalSections.lean`):
+#print axioms AlgebraicGeometry.Scheme.isIntegral_of_isNormal_of_isLocalRing_globalSections
+-- The isomorphism locus, the exceptional locus and strict transforms, [Lan26m] Definition 9.4 (1)
+-- and Lemma 9.6 (`library/SchemeTheory/Varieties/BirationalCodimensionOne.lean`,
+-- `library/SchemeTheory/MorphismsOfSchemes/Birational/Defs.lean`,
+-- `library/SchemeTheory/MorphismsOfSchemes/Birational/StrictTransform/`)
+#print axioms AlgebraicGeometry.exists_isIso_restrict_of_coheight_le_one
+#print axioms AlgebraicGeometry.existsUnique_apply_eq_of_isIso_restrict
+#print axioms AlgebraicGeometry.isIso_stalkMap_of_isIso_restrict
+#print axioms AlgebraicGeometry.coheight_apply_of_isIso_restrict
+#print axioms AlgebraicGeometry.two_le_coheight_apply_of_not_isIso_restrict
+#print axioms AlgebraicGeometry.range_algebraMap_stalk_eq_map_of_isIso_stalkMap
+#print axioms AlgebraicGeometry.existsUnique_strictTransform
+#print axioms AlgebraicGeometry.Scheme.Hom.isGreatest_isoOpen
+#print axioms AlgebraicGeometry.Scheme.Hom.mem_isoOpen_iff
+#print axioms AlgebraicGeometry.Scheme.Hom.exceptionalLocus
+#print axioms AlgebraicGeometry.Scheme.Hom.IsExceptionalPoint.closure_subset
+#print axioms AlgebraicGeometry.mem_isoOpen_of_coheight_le_one
+#print axioms AlgebraicGeometry.existsUnique_strictTransform_mem_isoOpen
+#print axioms AlgebraicGeometry.eq_strictTransform
+#print axioms AlgebraicGeometry.isIso_stalkMap_strictTransform
+#print axioms AlgebraicGeometry.isExceptionalPoint_iff_forall_ne_strictTransform
+#print axioms AlgebraicGeometry.strictTransformCycle
+#print axioms AlgebraicGeometry.isWeilDivisor_strictTransformCycle
+#print axioms AlgebraicGeometry.strictTransformCycle_strictTransform
+#print axioms AlgebraicGeometry.Scheme.Hom.IsExceptionalPoint.strictTransformCycle_eq_zero
+
+-- Rational functions, Weil divisors and `ℚ`-Cartier divisors on a normal scheme, [Lan26m]
+-- Definition 9.2, Remark 9.5 (1) and Lemma 9.6
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/BlowupNowhereDense.lean`):
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.dense_blowUpToBase_preimage_compl_support
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.dense_and_dense_and_isIso_blowUpToBase
+#print axioms AlgebraicGeometry.Scheme.IdealSheafData.isBirational_blowUpToBase_of_isNowhereDense
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/FunctionField.lean`):
+#print axioms
+  DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_of_bijective_functionFieldMap
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Reduced/Basic.lean`):
+#print axioms DCAG.AlgebraicSpace.isReducedSpace_iff_forall_etale
+#print axioms DCAG.AlgebraicSpace.isNormalSpace_iff_forall_etale
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Reduced/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.IsReducedSpace
+#print axioms DCAG.AlgebraicSpace.IsNormalSpace
+-- (`SingularityTheory/RationalSingularities/Defs.lean`):
+#print axioms DCAG.DirectImageLocalization.HasRationalSingularitiesScheme
+#print axioms DCAG.DirectImageLocalization.HasRationalSingularitiesSpace
+-- (`SingularityTheory/RationalSingularities/LocalRing.lean`):
+#print axioms DCAG.DirectImageLocalization.HasRationalSingularitiesScheme.of_iso
+#print axioms DCAG.DirectImageLocalization.HasRationalSingularitiesRing
+#print axioms DCAG.DirectImageLocalization.hasRationalSingularitiesRing_iff
+-- (`library/TopicsForDerivedCategoriesInGeometry/Perfectness/RegularPullback.lean`):
+#print axioms DCAG.AlgebraicSpace.dbCohSupported_pull_of_isRegularSpace
+-- (`library/Preliminaries/Topology/NoetherianSpace.lean`):
+#print axioms TopologicalSpace.NoetherianSpace.exists_irreducibleComponents_inter_nonempty
+-- (`library/Preliminaries/MoreOnAlgebra/Perfect/MinimalCover.lean`):
+#print axioms HomologicalComplex.bottomCoverXIsoSelf_inv_comp
+#print axioms HomologicalComplex.comp_bottomCover_d
+-- (`library/Preliminaries/CommutativeAlgebra/Flat/SubmoduleQuotient.lean`):
+#print axioms Submodule.exists_forall_coe_eq_mul
+#print axioms Submodule.span_image_one_div
+-- (`DirectImageLocalization/AcyclicChain/Equivalence.lean`):
+#print axioms DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_isAcyclicChain
+-- (`library/SchemeTheory/CohomologyOfSchemes/TwoAffineCharts.lean`):
+#print axioms DCAG.Cohomology.isIso_appTop_of_affine_charts
+#print axioms DCAG.Cohomology.isZero_rightDerived_sections_unit_of_affine_charts
+-- (`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveLineFinite.lean`):
+#print axioms AlgebraicGeometry.exists_isFinite_hom_projectiveLine
+#print axioms AlgebraicGeometry.isProper_of_isFinite_hom_projectiveLine
+#print axioms AlgebraicGeometry.fiberDimension_le_one_of_isFinite_hom_projectiveLine
+-- (`library/SchemeTheory/ToricSchemes/CutMap.lean`):
+#print axioms DCAG.Toric.toricScheme.isProper_map_cutFan
+#print axioms DCAG.Toric.toricScheme.fiberDimension_map_cutFan_le
+#print axioms DCAG.Toric.toricScheme.isIso_appTop_pullback_snd
+#print axioms DCAG.Toric.toricScheme.isZero_rightDerived_sections_pullback
+#print axioms DCAG.Toric.toricScheme.exists_affine_chart
+-- (`library/AlgebraicSpaceTheory/ToricSpaces/Basic.lean`):
+#print axioms DCAG.Toric.isPullback_toricProduct_snd
+#print axioms DCAG.Toric.map_from_toricObject
+#print axioms DCAG.Toric.isNoetherianSpace_toricProduct
+#print axioms DCAG.Toric.isPullback_map_toricObjectMap
+#print axioms DCAG.Toric.toricProductMap_fst
+#print axioms DCAG.Toric.toricProductMap_snd
+#print axioms DCAG.Toric.toricObjectMap_comp
+#print axioms DCAG.Toric.toricProductMap_comp
+#print axioms DCAG.Toric.isPullback_toricProductMap
+#print axioms DCAG.Toric.isProperHom_toricProductMap_of_isProper
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/ToricSpaces/CutFan.lean`):
+#print axioms DCAG.Toric.isProperHom_toricProductMap_cutFan
+#print axioms DCAG.Toric.isStructureUnitIso_toricProductMap_cutFan
+#print axioms DCAG.Toric.fibreDimensionLE_toricProductMap_cutFan
+-- (`DirectImageLocalization/ToricSpaces/Refinement.lean`):
+#print axioms DCAG.Toric.isProperHom_toricProductMap
+#print axioms DCAG.Toric.isStructureUnitIso_toricProductMap
+#print axioms DCAG.Toric.isEquivalence_quotientPush_toricProductMap
+-- (`library/AlgebraicSpaceTheory/ToricSpaces/Defs.lean`):
+#print axioms DCAG.Toric.toricObject
+#print axioms DCAG.Toric.toricSpace
+#print axioms DCAG.Toric.toricObjectMap
+#print axioms DCAG.Toric.toricSpaceMap
+#print axioms DCAG.Toric.toricProduct
+#print axioms DCAG.Toric.toricProductMap
+-- (`library/TopicsForDerivedCategoriesInGeometry/DirectImageLocalization/FibreIndex.lean`):
+#print axioms DCAG.DirectImageLocalization.isClosedImmersion_hom_and_range
+#print axioms DCAG.DirectImageLocalization.singleton_subset_zeroLocusPoints
+-- (`library/Preliminaries/DerivedCategories/Functors/NatTransOfResolutions.lean`):
+#print axioms DerivedCategory.existsUnique_natTrans_of_resolutions
+-- (`Scheme/DerivedCategoriesOfSchemes/CohomologyPullback/Basic.lean`):
+#print axioms DCAG.Duality.cohomologyPullbackMap_app_Q
+#print axioms DCAG.Duality.exists_kFlat_iso
+#print axioms DCAG.Duality.isIso_stalk_homologyMapPullback
+#print axioms DCAG.Duality.isIso_stalk_cohomologyPullbackMap
+-- (`Scheme/DerivedCategoriesOfSchemes/CohomologyPullback/Comparison.lean`):
+#print axioms DCAG.Duality.derivedPullbackCounit
+#print axioms DCAG.Duality.derivedPullbackCounit_app
+#print axioms DCAG.Duality.isIso_derivedPullbackCounit_app
+#print axioms DCAG.Duality.homologyMapPullback
+#print axioms DCAG.Duality.existsUnique_cohomologyPullbackMap
+-- (`Scheme/DerivedCategoriesOfSchemes/CohomologyPullback/Defs.lean`):
+#print axioms DCAG.Duality.cohomologyPullbackMap
+-- (`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/CohomologySheaf.lean`):
+#print axioms AlgebraicGeometry.cohomologySheaf
+-- (`library/SchemeTheory/Schemes/Modules/StalkPullback/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_naturality
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_germ
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_stalkPullbackMap
+#print axioms AlgebraicGeometry.Scheme.Modules.span_stalkPullbackMap_eq_top
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_injective
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_bijective
+-- (`library/SchemeTheory/Schemes/Modules/StalkPullback/Defs.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap
+-- (`library/SchemeTheory/Schemes/Modules/StalkSpecialization/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_smul
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_map
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_smul_eq_specializationMap
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_smul_eq_zero_of_specializationMap_eq_zero
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_generator_of_isAffineOpen
+-- (`library/SchemeTheory/Schemes/Modules/StalkSpecialization/Defs.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap
+-- (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Birational/SchemeBaseChange.lean`):
+#print axioms AlgebraicGeometry.dense_preimage_of_flat
+#print axioms AlgebraicGeometry.isIso_morphismRestrict_preimage_of_isPullback
+#print axioms AlgebraicGeometry.IsBirational.of_isPullback_of_flat
+#print axioms AlgebraicGeometry.isRegular_and_isProper_and_isBirational_of_isPullback
+-- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/OverRat/Scheme.lean`):
+#print axioms DCAG.AlgebraicSpace.isOverRat_yonedaSpace_iff
+-- (`library/Preliminaries/HomologicalAlgebra/RightExactHomologyComparison/Shift.lean`):
+#print axioms CategoryTheory.Functor.homologyComparison_shift
+-- (`Scheme/DerivedCategoriesOfSchemes/CohomologyPullback/Composition.lean`):
+#print axioms DCAG.Duality.derivedPullbackCounit_comp
+#print axioms DCAG.Duality.homologyMapPullback_comp
+#print axioms DCAG.Duality.cohomologyPullbackMap_comp_app_Q
+#print axioms DCAG.Duality.map_cohomologyPullbackMap_comp_app_Q
+#print axioms DCAG.Duality.cohomologyPullbackMap_comp
+-- (`Scheme/DerivedCategoriesOfSchemes/CohomologyPullback/Shift.lean`):
+#print axioms DCAG.Duality.commShiftDerivedPullback
+#print axioms DCAG.Duality.commShift_derivedPullbackComparison
+#print axioms DCAG.Duality.derivedPullbackCounit_commShift
+#print axioms DCAG.Duality.cohomologyPullbackMap_shift
+-- (`Scheme/DerivedCategoriesOfSchemes/CohomologyPullback/ShiftQCoh.lean`):
+#print axioms DCAG.Duality.cohomologyShiftIso
+#print axioms DCAG.Duality.cohomologyShiftIso_hom_naturality
+#print axioms DCAG.Duality.commShiftPullbackQCoh
+#print axioms DCAG.Duality.commShiftIso_pullbackQCoh
+#print axioms DCAG.Duality.cohomologyPullbackMap_shiftQCoh
+-- (`library/SchemeTheory/Schemes/Modules/StalkPullback/Composition.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkPullbackMap_comp
+-- (`library/SchemeTheory/Schemes/Modules/StalkSpecialization/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.specializationMap_rfl
+-- (`library/SchemeTheory/PropertiesOfSchemes/ExcellentOverRat/Defs.lean`):
+#print axioms AlgebraicGeometry.IsExcellentOverRat
+-- (`library/SchemeTheory/PropertiesOfSchemes/ExcellentOverRat/Basic.lean`):
+#print axioms AlgebraicGeometry.IsExcellentOverRat.of_locallyOfFiniteType
+-- (`AlgebraicSpace/DualityForSpaces/EtaleLocalRingOverRat.lean`):
+#print axioms DCAG.AlgebraicSpace.isExcellent_adicCompletion_etaleLocalRing_of_isOverRat
+-- (`library/Preliminaries/CommutativeAlgebra/RegularLocalRing/PrimeOfParameter.lean`):
+#print axioms Ideal.exists_isPrime_map_eq_span_singleton
+-- (`library/Preliminaries/CommutativeAlgebra/IntegralClosure/NormalTensorProduct.lean`):
+#print axioms IsNormalRing.isReduced_tensorProduct
+#print axioms IsNormalRing.isIntegralClosure_tensorProduct
+#print axioms isField_and_isFractionRing_tensorProduct
+#print axioms IsNormalRing.exists_algEquiv_pi
+-- (`library/Preliminaries/CommutativeAlgebra/KummerAlgebra/Normal.lean`):
+#print axioms KummerAlgebra.isReduced_tensorProduct
+#print axioms KummerAlgebra.isIntegralClosure
+-- (`library/SchemeTheory/Schemes/SpecStalk.lean`):
+#print axioms AlgebraicGeometry.specGermRingHom_apply
+#print axioms AlgebraicGeometry.specGermRingHom_mem_maximalIdeal_iff
+#print axioms AlgebraicGeometry.map_specGermRingHom_asIdeal
+-- (`library/SchemeTheory/Divisors/StrictNormalCrossings/Affine.lean`):
+#print axioms AlgebraicGeometry.hasStrictNormalCrossingsSupport_zeroLocus
+#print axioms AlgebraicGeometry.stalk_vanishingIdeal_closure_eq_map
+#print axioms AlgebraicGeometry.isRegularLocalRing_stalk_spec_of_isRegularRing
+#print axioms AlgebraicGeometry.exists_embedding_of_isPartOfRegularParametersAt
+#print axioms AlgebraicGeometry.maximalIdeal_stalk_eq_span_singleton
+#print axioms AlgebraicGeometry.exists_specializes_map_eq_span_singleton
+-- (`library/SchemeTheory/MorphismsOfSchemes/KummerCover/Defs.lean`):
+#print axioms AlgebraicGeometry.kummerCover
+-- (`library/SchemeTheory/MorphismsOfSchemes/KummerCover/Basic.lean`):
+#print axioms AlgebraicGeometry.hasStrictNormalCrossingsSupport_zeroLocus_root
+#print axioms AlgebraicGeometry.ramificationIndex_kummerCover_of_mem
+#print axioms AlgebraicGeometry.ramificationIndex_kummerCover_of_notMem
+#print axioms DCAG.DiscreteValuationRing.Ramification.ramificationIdx_eq_of_map_eq_pow
+#print axioms AlgebraicGeometry.mem_asIdeal_kummerCover_iff
+#print axioms AlgebraicGeometry.isFinite_kummerCover
+#print axioms AlgebraicGeometry.flat_kummerCover
+#print axioms AlgebraicGeometry.coheight_kummerCover
+-- (`library/Preliminaries/Fields/KummerExtension/Basic.lean`):
+#print axioms AdjoinRoot.isUnit_root_X_pow_sub_C
+#print axioms AdjoinRoot.isReduced_and_finite_X_pow_sub_C
+#print axioms AdjoinRoot.autAdjoinRootXPowSubC_eq_smul_iff
+#print axioms AdjoinRoot.forall_autAdjoinRootXPowSubC_eq_iff
+-- (`library/Preliminaries/Fields/KummerExtension/Defs.lean`):
+#print axioms AdjoinRoot.unitRoot
+#print axioms AdjoinRoot.cyclicModule
+-- (`library/Preliminaries/Fields/KummerExtension/Invariants.lean`):
+#print axioms AdjoinRoot.val_unitRoot
+#print axioms AdjoinRoot.unitRoot_pow
+#print axioms AdjoinRoot.mem_cyclicModule_iff
+#print axioms AdjoinRoot.autAdjoinRootXPowSubC_mem_cyclicModule
+#print axioms AdjoinRoot.mem_cyclicModule_and_forall_autAdjoinRootXPowSubC_eq_iff
+#print axioms AdjoinRoot.algebraMap_mem_cyclicModule_iff
+-- (`Scheme/DerivedCategoriesOfSchemes/CohomologyPushforward/Basic.lean`):
+#print axioms DCAG.Duality.complexPushforwardUnit
+#print axioms DCAG.Duality.derivedPullback_map_complexPushforwardUnit
+#print axioms DCAG.Duality.cohomologyPullbackMap_complexPushforwardUnit
+#print axioms DCAG.Duality.homologyFunctor_map_complexPushforwardUnit_comp
+#print axioms DCAG.Duality.isIso_complexPushforwardUnit
+#print axioms DCAG.Duality.isIso_homologyFunctor_map_derivedPushforward_map_truncGEπ
+-- (`library/SchemeTheory/Schemes/Modules/StalkSpecialization/Basic.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.isUnit_germ
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_forall_smul_eq_smul
+-- (`library/SchemeTheory/Schemes/Modules/StalkSpecialization/Neighbourhood.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_span_germ_eq_top
+#print axioms AlgebraicGeometry.Scheme.Modules.span_germ_eq_top_of_bijective_smul
+#print axioms AlgebraicGeometry.Scheme.Modules.eq_smul_specializationMap_of_smul_eq
+-- (`library/SchemeTheory/PropertiesOfSchemes/ExcellentOverRat/CharZero.lean`):
+#print axioms AlgebraicGeometry.IsExcellentOverRat.charZero_of_ringHom
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/Supported.lean`):
+#print axioms DCAG.AlgebraicSpace.mem_bot_obj_iff
+#print axioms DCAG.AlgebraicSpace.cohSupported_iff_exists_idealPowSubmodule_eq_bot
+#print axioms DCAG.AlgebraicSpace.exists_idealPowSubmodule_inf_eq_bot
+#print axioms DCAG.AlgebraicSpace.exists_mono_cokernel_cohSupported
+-- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Coherent/Supported/Defs.lean`):
+#print axioms DCAG.AlgebraicSpace.isSerreClass_cohSupported

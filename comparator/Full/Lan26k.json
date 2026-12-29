@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.Full.Lan26k",
-  "solution_module": "FourierMukaiTest.Comparator.Full.Lan26k",
+  "solution_module": "Comparator.Full.Lan26k",
   "theorem_names": [
     "Lan26k.lem_serre_duality",
     "Lan26k.lem_dualizing_support",

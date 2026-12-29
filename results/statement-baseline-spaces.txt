@@ -1,36 +1,34 @@
-@FourierMukai.WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement : ∀ {DZ : Type u_2}
-  {D : Type u_3} {DU : Type u_4} [inst : CategoryTheory.Category.{u_1, u_2} DZ]
-  [inst_1 : CategoryTheory.Category.{u_1, u_3} D] [inst_2 : CategoryTheory.Category.{u_1, u_4} DU]
-  [inst_3 : CategoryTheory.Preadditive DZ] [inst_4 : CategoryTheory.Preadditive D]
-  [inst_5 : CategoryTheory.Preadditive DU] [inst_6 : CategoryTheory.Limits.HasZeroObject DZ]
-  [inst_7 : CategoryTheory.Limits.HasZeroObject D] [inst_8 : CategoryTheory.Limits.HasZeroObject DU]
-  [inst_9 : CategoryTheory.HasShift DZ ℤ] [inst_10 : CategoryTheory.HasShift D ℤ]
-  [inst_11 : CategoryTheory.HasShift DU ℤ] [inst_12 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor DZ n).Additive]
+@DCAG.WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement : ∀ {DZ : Type u_2} {D : Type u_3}
+  {DU : Type u_4} [inst : CategoryTheory.Category.{u_1, u_2} DZ] [inst_1 : CategoryTheory.Category.{u_1, u_3} D]
+  [inst_2 : CategoryTheory.Category.{u_1, u_4} DU] [inst_3 : CategoryTheory.Preadditive DZ]
+  [inst_4 : CategoryTheory.Preadditive D] [inst_5 : CategoryTheory.Preadditive DU]
+  [inst_6 : CategoryTheory.Limits.HasZeroObject DZ] [inst_7 : CategoryTheory.Limits.HasZeroObject D]
+  [inst_8 : CategoryTheory.Limits.HasZeroObject DU] [inst_9 : CategoryTheory.HasShift DZ ℤ]
+  [inst_10 : CategoryTheory.HasShift D ℤ] [inst_11 : CategoryTheory.HasShift DU ℤ]
+  [inst_12 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor DZ n).Additive]
   [inst_13 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor D n).Additive]
   [inst_14 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor DU n).Additive] [inst_15 : CategoryTheory.Pretriangulated DZ]
   [inst_16 : CategoryTheory.Pretriangulated D] [inst_17 : CategoryTheory.Pretriangulated DU]
   [inst_18 : CategoryTheory.IsTriangulated DZ] [inst_19 : CategoryTheory.IsTriangulated D]
   [inst_20 : CategoryTheory.IsTriangulated DU] [CategoryTheory.Limits.HasCoproducts DZ]
   [CategoryTheory.Limits.HasCoproducts D] [CategoryTheory.Limits.HasCoproducts DU]
-  (R : FourierMukai.WeakApproximability.Recollement DZ D DU),
-  FourierMukai.WeakApproximability.IsWeaklyApproximable DZ →
-    FourierMukai.WeakApproximability.IsWeaklyApproximable DU →
+  (R : DCAG.WeakApproximability.Recollement DZ D DU),
+  DCAG.WeakApproximability.IsWeaklyApproximable DZ →
+    DCAG.WeakApproximability.IsWeaklyApproximable DU →
       ∀ (G' : D),
-        FourierMukai.WeakApproximability.IsCompactAb G' →
-          FourierMukai.WeakApproximability.IsZeroDetecting G' →
-            (FourierMukai.WeakApproximability.IsWeaklyApproximable D ↔
+        DCAG.WeakApproximability.IsCompactAb G' →
+          DCAG.WeakApproximability.IsZeroDetecting G' →
+            (DCAG.WeakApproximability.IsWeaklyApproximable D ↔
               ∃ N, ∀ (n : ℤ), N ≤ n → ∀ (f : G' ⟶ (CategoryTheory.shiftFunctor D n).obj G'), f = 0)
-@FourierMukai.CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb : ∀ {C : Type u_2}
+@DCAG.CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb : ∀ {C : Type u_2}
   [inst : CategoryTheory.Category.{u_3, u_2} C] [inst_1 : CategoryTheory.Limits.HasZeroObject C]
   [inst_2 : CategoryTheory.HasShift C ℤ] [inst_3 : CategoryTheory.Preadditive C]
   [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive] [inst_5 : CategoryTheory.Pretriangulated C]
   [CategoryTheory.LocallySmall.{u_1, u_3, u_2} C] [CategoryTheory.Limits.HasCoproducts C] {G : C},
-  FourierMukai.WeakApproximability.IsCompactAb G →
-    (FourierMukai.WeakApproximability.IsZeroDetecting G ↔
-      FourierMukai.CategoricalPreliminaries.ObjectProperty.localizingClosure
-          (CategoryTheory.ObjectProperty.singleton G) =
-        ⊤)
-@FourierMukai.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty : ∀ {C : Type u_4}
+  DCAG.WeakApproximability.IsCompactAb G →
+    (DCAG.WeakApproximability.IsZeroDetecting G ↔
+      DCAG.CategoricalPreliminaries.ObjectProperty.localizingClosure (CategoryTheory.ObjectProperty.singleton G) = ⊤)
+@DCAG.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty : ∀ {C : Type u_4}
   [inst : CategoryTheory.Category.{u_2, u_4} C] [inst_1 : CategoryTheory.Preadditive C]
   [inst_2 : CategoryTheory.Limits.HasZeroObject C] [inst_3 : CategoryTheory.HasShift C ℤ]
   [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive] [inst_5 : CategoryTheory.Pretriangulated C]
@@ -41,97 +39,89 @@
   [F.IsTriangulated] [CategoryTheory.LocallySmall.{u_1, u_2, u_4} C] [CategoryTheory.Limits.HasCoproducts C]
   [CategoryTheory.LocallySmall.{u_1, u_3, u_5} D] [CategoryTheory.Limits.HasCoproducts D]
   [∀ (J : Type u_1), CategoryTheory.Limits.PreservesColimitsOfShape (CategoryTheory.Discrete J) R] {G₁ : C},
-  FourierMukai.WeakApproximability.IsCompactAb G₁ →
-    FourierMukai.WeakApproximability.IsZeroDetecting G₁ →
+  DCAG.WeakApproximability.IsCompactAb G₁ →
+    DCAG.WeakApproximability.IsZeroDetecting G₁ →
       ∀ {G₂ : D},
-        FourierMukai.WeakApproximability.IsCompactAb G₂ →
-          FourierMukai.WeakApproximability.IsZeroDetecting G₂ →
+        DCAG.WeakApproximability.IsCompactAb G₂ →
+          DCAG.WeakApproximability.IsZeroDetecting G₂ →
             (F.IsEquivalence ↔
-              FourierMukai.CategoricalPreliminaries.IsEquivalenceOn
-                (FourierMukai.WeakApproximability.compactObjectProperty C)
-                (FourierMukai.WeakApproximability.compactObjectProperty D) F)
-@FourierMukai.CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting : ∀ {C : Type u_2}
+              DCAG.CategoricalPreliminaries.IsEquivalenceOn (DCAG.WeakApproximability.compactObjectProperty C)
+                (DCAG.WeakApproximability.compactObjectProperty D) F)
+@DCAG.CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting : ∀ {C : Type u_2}
   [inst : CategoryTheory.Category.{u_1, u_2} C] [inst_1 : CategoryTheory.Preadditive C]
   [inst_2 : CategoryTheory.Limits.HasZeroObject C] [inst_3 : CategoryTheory.HasShift C ℤ]
   [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive] [inst_5 : CategoryTheory.Pretriangulated C]
   [CategoryTheory.IsTriangulated C] [CategoryTheory.Limits.HasCoproducts C] {G : C},
-  FourierMukai.WeakApproximability.IsCompactAb G →
-    FourierMukai.WeakApproximability.IsZeroDetecting G →
-      FourierMukai.WeakApproximability.IsClassicalGeneratorOnCompacts G
-@FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb : ∀ {C : Type u_3}
+  DCAG.WeakApproximability.IsCompactAb G →
+    DCAG.WeakApproximability.IsZeroDetecting G → DCAG.WeakApproximability.IsClassicalGeneratorOnCompacts G
+@DCAG.CategoricalPreliminaries.isCompactObject_iff_isCompactAb : ∀ {C : Type u_3}
   [inst : CategoryTheory.Category.{u_2, u_3} C] [inst_1 : CategoryTheory.Preadditive C] (K : C),
-  CategoryTheory.IsCompactObject K ↔ FourierMukai.WeakApproximability.IsCompactAb K
-@FourierMukai.CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff : ∀ {C : Type u_2}
+  CategoryTheory.IsCompactObject K ↔ DCAG.WeakApproximability.IsCompactAb K
+@DCAG.CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff : ∀ {C : Type u_2}
   [inst : CategoryTheory.Category.{u_1, u_2} C] [inst_1 : CategoryTheory.HasShift C ℤ]
   [inst_2 : CategoryTheory.Preadditive C] (G : C),
-  (CategoryTheory.ObjectProperty.singleton G).IsWeakTriangulatedGenerator ↔
-    FourierMukai.WeakApproximability.IsZeroDetecting G
-'FourierMukai.WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement' depends on axioms: [propext,
+  (CategoryTheory.ObjectProperty.singleton G).IsWeakTriangulatedGenerator ↔ DCAG.WeakApproximability.IsZeroDetecting G
+'DCAG.WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb' depends on axioms: [propext,
+'DCAG.CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty' depends on axioms: [propext,
+'DCAG.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting' depends on axioms: [propext,
+'DCAG.CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb' depends on axioms: [propext,
+'DCAG.CategoricalPreliminaries.isCompactObject_iff_isCompactAb' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff' depends on axioms: [propext,
+'DCAG.CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-FourierMukai.WeakApproximability.Affine.exists_weakApproximationData_of_fg : ∀ (A : Type u_1) [inst : CommRing A]
-  (I : Ideal A) (hI : I.FG), ∃ W, W.t = FourierMukai.WeakApproximability.Affine.powerTorsionStandardTStructure A I hI
-'FourierMukai.WeakApproximability.Affine.exists_weakApproximationData_of_fg' depends on axioms: [propext,
+DCAG.WeakApproximability.Affine.exists_weakApproximationData_of_fg : ∀ (A : Type u_1) [inst : CommRing A] (I : Ideal A)
+  (hI : I.FG), ∃ W, W.t = DCAG.WeakApproximability.Affine.powerTorsionStandardTStructure A I hI
+'DCAG.WeakApproximability.Affine.exists_weakApproximationData_of_fg' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-@FourierMukai.AlgebraicSpace.isSmoothHom_of_forall_representative : ∀ {B : AlgebraicGeometry.BigFppfSite}
+@DCAG.AlgebraicSpace.isSmoothHom_of_forall_representative : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
-  FourierMukai.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
-    FourierMukai.AlgebraicSpace.IsFlatHom f →
-      (∀ (x : FourierMukai.AlgebraicSpace.Representative X),
-          FourierMukai.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
-        FourierMukai.AlgebraicSpace.IsSmoothHom f
-@FourierMukai.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents : ∀
-  {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
-  {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
-  FourierMukai.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
-    (∀ (p : FourierMukai.AlgebraicSpace.Pts X),
-        ∃ x, x.Represents p ∧ FourierMukai.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
-      ∀ (x' : FourierMukai.AlgebraicSpace.Representative X),
-        FourierMukai.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x'.hom)
-@FourierMukai.AlgebraicSpace.isSmoothHom_tfae : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
+  DCAG.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
+    DCAG.AlgebraicSpace.IsFlatHom f →
+      (∀ (x : DCAG.AlgebraicSpace.Representative X),
+          DCAG.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
+        DCAG.AlgebraicSpace.IsSmoothHom f
+@DCAG.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
+  DCAG.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
+    (∀ (p : DCAG.AlgebraicSpace.Pts X),
+        ∃ x, x.Represents p ∧ DCAG.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
+      ∀ (x' : DCAG.AlgebraicSpace.Representative X),
+        DCAG.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x'.hom)
+@DCAG.AlgebraicSpace.isSmoothHom_tfae : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
-  FourierMukai.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
-    FourierMukai.AlgebraicSpace.IsFlatHom f →
-      [FourierMukai.AlgebraicSpace.IsSmoothHom f,
-          ∀ (x : FourierMukai.AlgebraicSpace.Representative X),
-            FourierMukai.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom),
-          ∀ (p : FourierMukai.AlgebraicSpace.Pts X),
-            ∃ x,
-              x.Represents p ∧
-                FourierMukai.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)].TFAE
-@FourierMukai.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  DCAG.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
+    DCAG.AlgebraicSpace.IsFlatHom f →
+      [DCAG.AlgebraicSpace.IsSmoothHom f,
+          ∀ (x : DCAG.AlgebraicSpace.Representative X),
+            DCAG.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom),
+          ∀ (p : DCAG.AlgebraicSpace.Pts X),
+            ∃ x, x.Represents p ∧ DCAG.AlgebraicSpace.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)].TFAE
+@DCAG.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {k : Type u_1} [inst : Field k]
   {hk : B.Contains (AlgebraicGeometry.Spec ↧k)} {σ : AlgebraicGeometry.Spec ↧k ⟶ S}
-  {X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ),
-  FourierMukai.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
-    (FourierMukai.AlgebraicSpace.IsSmoothHom f ↔
+  {X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : X ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ),
+  DCAG.AlgebraicSpace.IsLocallyOfFinitePresentationHom f →
+    (DCAG.AlgebraicSpace.IsSmoothHom f ↔
       ∀ (k' : Type u_1) [inst_1 : Field k'] (hk' : B.Contains (AlgebraicGeometry.Spec ↧k'))
         (σ' : AlgebraicGeometry.Spec ↧k' ⟶ S)
-        (t : FourierMukai.AlgebraicSpace.fieldSpace hS hk' σ' ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ),
-        FourierMukai.AlgebraicSpace.IsRegularSpace (CategoryTheory.Limits.pullback f t))
-'FourierMukai.AlgebraicSpace.isSmoothHom_of_forall_representative' depends on axioms: [propext,
+        (t : DCAG.AlgebraicSpace.fieldSpace hS hk' σ' ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ),
+        DCAG.AlgebraicSpace.IsRegularSpace (CategoryTheory.Limits.pullback f t))
+'DCAG.AlgebraicSpace.isSmoothHom_of_forall_representative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'FourierMukai.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'FourierMukai.AlgebraicSpace.isSmoothHom_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
-'FourierMukai.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback' depends on axioms: [propext,
+'DCAG.AlgebraicSpace.isSmoothHom_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

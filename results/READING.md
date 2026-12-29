@@ -1,7 +1,7 @@
 # How to read a statement
 
 The notation of [`Preprints/`](../Preprints), where each result stands below its printed text.  A number such as
-021R is a tag of the Stacks Project; a file is relative to [`FourierMukai/`](../FourierMukai).
+021R is a tag of the Stacks Project; a file is relative to [`library/`](../library).
 
 ## The shape of a statement
 
@@ -9,7 +9,7 @@ The notation of [`Preprints/`](../Preprints), where each result stands below its
 theorem thm_smoothness (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {E : D B S hS (Limits.pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     List.TFAE [IsSmoothHom f₁, IsSmoothHom f₂, Perf _ E]
 ```
 
@@ -61,15 +61,15 @@ belongs to the site.
 | `X.1`, `f.hom` | `X` as a sheaf, `f` as a morphism of sheaves; `X.2` is the proof that `X` is an algebraic space | AxiomMath |
 | `U : BigFppfOver B S hS` | a scheme over `S` that belongs to the site; `(BigFppfOver.toScheme B S hS).obj U` is the scheme itself | AxiomMath |
 | `yonedaSpace B S hS U`, `schemeSpace U` | the scheme `U`, regarded as an algebraic space (025Z) | AxiomMath |
-| `fieldSpace hS hk σ` | `Spec k`, with structure morphism `σ`, regarded as an algebraic space | `AlgebraicSpace/Defs.lean` |
+| `fieldSpace hS hk σ` | `Spec k`, with structure morphism `σ`, regarded as an algebraic space | `AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean` |
 | `pullback f₁ f₂` | the fibre product $Y_1 \times_{S'} Y_2$, with projections `pullback.fst f₁ f₂` and `pullback.snd f₁ f₂` | Mathlib |
-| `IsNoetherianSpace X` | quasi-compact, quasi-separated, and étale locally a locally Noetherian scheme (03EA) | `AlgebraicSpace/Defs.lean` |
+| `IsNoetherianSpace X` | quasi-compact, quasi-separated, and étale locally a locally Noetherian scheme (03EA) | `AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean` |
 | `IsQuasiSeparatedSpace X` | quasi-separated over `Spec ℤ` (03BS) | same |
 | `IsProperHom f` | separated, of finite type and universally closed (03ZM) | same |
 | `IsFlatHom f`, `IsSmoothHom f` | flat, smooth: the morphisms of schemes that `f` induces on étale charts of source and target are (03MK, 03ZC) | same |
-| `IsGorensteinHom f`, `Space.IsGorenstein B S hS f.hom` | `f` is Gorenstein (0E14); the first abbreviates the second | `AlgebraicSpace/Gorenstein/Defs.lean` |
+| `IsGorensteinHom f`, `Space.IsGorenstein B S hS f.hom` | `f` is Gorenstein (0E14); the first abbreviates the second | `AlgebraicSpaceTheory/MoreOnMorphismsOfSpaces/Gorenstein/Defs.lean` |
 | `IsEtale B S hS f.hom`, `IsOpenImmersion B S hS f.hom` | `f` is étale (03FR), an open immersion (02YU) | AxiomMath |
-| `Pts X`, `ptsMap f`, `IsClosedPt p` | the topological space $\lvert X\rvert$ (03BU, 03BY), the map $\lvert f\rvert$, a closed point | `AlgebraicSpace/Defs.lean` |
+| `Pts X`, `ptsMap f`, `IsClosedPt p` | the topological space $\lvert X\rvert$ (03BU, 03BY), the map $\lvert f\rvert$, a closed point | `AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean` |
 | `x : Representative X` | a representative of a point: a field `k` with `Spec k` in the site, and a morphism `x.hom : Spec k ⟶ X` | same |
 | `x.Represents p`, `x.point` | `x` represents `p`; the point that `x` represents.  Two representatives have the same point when they agree after passing to a common extension of their fields | same |
 
@@ -80,14 +80,14 @@ is about those over fields of the site.
 
 | Lean | meaning | file |
 |---|---|---|
-| `D B S hS X` | $D(X)$: the unbounded derived category of all $\mathcal{O}_X$-modules on the small étale site of `X` | `AlgebraicSpace/DerivedCategory/Defs.lean` |
+| `D B S hS X` | $D(X)$: the unbounded derived category of all $\mathcal{O}_X$-modules on the small étale site of `X` | `DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean` |
 | `Dqc X` | $D_{\mathrm{qc}}(X)$: all cohomology sheaves are quasi-coherent.  It is a full subcategory of $D(X)$, not the derived category of quasi-coherent sheaves | same |
 | `Dbqc X` | $D^b_{\mathrm{qc}}(X)$: moreover, only finitely many cohomology sheaves are nonzero | same |
 | `DbCoh X` | $D^b_{\mathrm{coh}}(X)$: the pseudo-coherent objects of $D^b_{\mathrm{qc}}(X)$.  For `X` Noetherian these are the bounded objects with coherent cohomology (`dbCoh_iff_of_isNoetherian`) | same |
 | `Perf X` | $\operatorname{Perf}(X)$: étale locally isomorphic to a bounded complex of direct summands of finite free modules (08G5) | same |
 | `pull f`, `push f` | $\mathbf{L}f^*$ and $\mathbf{R}f_*$, on all of $D(-)$ | same |
 | `((tensor X).obj E).obj F`, `tensorObj E F` | $E \otimes^{\mathbf{L}} F$ | same |
-| `structureObj X` | $\mathcal{O}_X$, in degree zero | `IntegralTransform/Kernels/Defs.lean` |
+| `structureObj X` | $\mathcal{O}_X$, in degree zero | `DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/StructureSheaf/Defs.lean` |
 
 `Dqc X`, `DbCoh X` and `Perf X` are properties of objects of $D(X)$: `DbCoh X E` reads
 "$E \in D^b_{\mathrm{coh}}(X)$".
@@ -105,13 +105,13 @@ $\mathcal{O}_X$-modules for the Zariski topology:
 
 | Lean | meaning | file |
 |---|---|---|
-| `transformOver f₁ f₂ K` | $\Phi_K = \mathbf{R}(p_2)_*(\mathbf{L}p_1^*(-) \otimes^{\mathbf{L}} K)$, for `K` on $Y_1 \times_{S'} Y_2$, as a functor $D(Y_1) \to D(Y_2)$ | `IntegralTransform/Defs.lean` |
+| `transformOver f₁ f₂ K` | $\Phi_K = \mathbf{R}(p_2)_*(\mathbf{L}p_1^*(-) \otimes^{\mathbf{L}} K)$, for `K` on $Y_1 \times_{S'} Y_2$, as a functor $D(Y_1) \to D(Y_2)$ | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/IntegralTransform/Defs.lean` |
 | `baseChangeKernel f₁ f₂ t K` | $\mathbf{L}(t')^*K$, for `t : T ⟶ S'` and $t' \colon (Y_1 \times_{S'} T) \times_T (Y_2 \times_{S'} T) \to Y_1 \times_{S'} Y_2$ | same |
 | `fibreTransform f₁ f₂ t K` | the transform over `T` with this kernel; for `t = x.hom`, the transform $\Phi_K$ "at the point" | same |
-| `FullyFaithfulOn P Q F` | `F` maps the objects with `P` to objects with `Q`, and the functor between these full subcategories is fully faithful | `CategoricalPreliminaries/Defs.lean` |
+| `FullyFaithfulOn P Q F` | `F` maps the objects with `P` to objects with `Q`, and the functor between these full subcategories is fully faithful | `TriangulatedCategories/Defs.lean` |
 | `IsEquivalenceOn P Q F` | the same, and that functor is an equivalence | same |
-| `IsFourierMukaiKernel f₁ f₂ E` | $E \in D^b_{\mathrm{coh}}(Y_1 \times_{S'} Y_2)$, and $\Phi_E$ restricts to an equivalence $D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}}(Y_2)$: "partners given by `E`" in [GL26b] and [Lan26k] | `Invariance/Defs.lean` |
-| `Openness.AreFourierMukaiPartners f₁ f₂` | some $K \in D^b_{\mathrm{coh}}(Y_1 \times_{S'} Y_2)$ gives an equivalence $D_{\mathrm{qc}}(Y_1) \to D_{\mathrm{qc}}(Y_2)$: "partners" in [GL26] | `Openness/Defs.lean` |
+| `IsFourierMukaiKernel f₁ f₂ E` | $E \in D^b_{\mathrm{coh}}(Y_1 \times_{S'} Y_2)$, and $\Phi_E$ restricts to an equivalence $D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}}(Y_2)$: "partners given by `E`" in [GL26b] and [Lan26k] | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Invariance/Defs.lean` |
+| `Openness.AreFourierMukaiPartners f₁ f₂` | some $K \in D^b_{\mathrm{coh}}(Y_1 \times_{S'} Y_2)$ gives an equivalence $D_{\mathrm{qc}}(Y_1) \to D_{\mathrm{qc}}(Y_2)$: "partners" in [GL26] | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Defs.lean` |
 
 So "$\Phi_K$ is an equivalence" is `IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K)`.
 $\Phi_K$ is a triangulated functor (`isTriangulated_transformOver`).  For proper morphisms to a

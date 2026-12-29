@@ -9,8 +9,7 @@ The tables are those of `scripts/check_renames.py`: `old<TAB>new`, fully qualifi
 starts a comment.  `scripts/apply_renames.py` rewrites the identifiers that are written with
 their namespace; it cannot rewrite `namespace N` and `open N` when the declarations of `N` go to
 several namespaces, nor see that a name found through an enclosing namespace is no longer found.
-This script does that part, and is run first.  For every tracked `.lean` file outside
-`StacksProject/` it
+This script does that part, and is run first.  For every tracked `.lean` file it
 
 * gives each `namespace N ... end N` the namespace its declarations have in the table; a block
   whose namespace becomes the enclosing one turns into a section;
@@ -36,6 +35,7 @@ import subprocess
 import sys
 from collections import defaultdict
 
+from check_gates import module as module_of
 from check_names import DECLARATION, IMPORT, TOKEN, declarations, mask_comments, prefixes, structure
 from check_renames import InputError, load_table, rename_name
 
@@ -108,7 +108,7 @@ class Library:
         self.table = table | {old: rename_name(kept, table) for old, kept in self.removed.items()}
         self.code = {path: mask_comments(text) for path, text in texts.items()}
         self.found = {path: declarations(code) for path, code in self.code.items()}
-        self.module = {path[:-5].replace("/", "."): path for path in texts}
+        self.module = {module_of(path): path for path in texts}
         self.imports = {path: [self.module[m] for m in IMPORT.findall(text) if m in self.module]
                         for path, text in texts.items()}
         self.closure = {}
@@ -651,7 +651,7 @@ Old.Spaces.Mates.dual	New.Mates.dual
 Old.Spaces.Mates.sq	New.Mates.sq
 """
 SELF_TEST = {
-    "FourierMukai/A.lean": ("""namespace Old.Spaces
+    "library/A.lean": ("""namespace Old.Spaces
 /-- `D`. -/
 def D := 1
 def Perf := D
@@ -673,14 +673,14 @@ theorem Perf.shift : Perf = Perf := rfl
 
 end New.Space
 """),
-    "FourierMukai/B.lean": ("""import FourierMukai.A
+    "library/B.lean": ("""import A
 open Category Old.Spaces
 namespace Old.Spaces.Duality
 def dual := D
 /-- See `dual_paper`. -/
 theorem dual_paper (D : Nat) : dual = Spaces.Perf := D
 end Old.Spaces.Duality
-""", """import FourierMukai.A
+""", """import A
 open Category
 namespace New.Duality
 
@@ -690,7 +690,7 @@ def dual := D
 theorem dual_dual (D : Nat) : dual = Space.Perf := D
 end New.Duality
 """),
-    "FourierMukai/C.lean": ("""import FourierMukai.B
+    "library/C.lean": ("""import B
 namespace Old.Spaces
 namespace Mates
 def dual := Duality.dual
@@ -708,7 +708,7 @@ example := dual_paper
 #check @twin
 #check @Old.Spaces.Perf
 #print axioms twin
-""", """import FourierMukai.B
+""", """import B
 namespace New
 namespace Mates
 
@@ -773,7 +773,7 @@ def main(argv):
         print(f"apply_namespaces: {error}")
         return 2
     EXTERNAL.update(external_names(external))
-    paths = subprocess.run(["git", "ls-files", "*.lean", ":!StacksProject"], check=True,
+    paths = subprocess.run(["git", "ls-files", "*.lean"], check=True,
                            capture_output=True, text=True).stdout.split()
     texts = {p: open(p, encoding="utf-8").read() for p in paths}
     result, notes, qualified = rewrite_all(texts, table, removed)

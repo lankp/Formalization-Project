@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Memory governor for a long AxiomMath build (`lake build FourierMukaiFull`) on a 16 GB machine.
+# Memory governor for a long AxiomMath build (`lake build DerivedCategoriesAndAlgebraicGeometryFull`) on a 16 GB machine.
 #
 #   nohup setsid scripts/axiommath/governor.sh [log file] > /dev/null 2>&1 < /dev/null &
 #

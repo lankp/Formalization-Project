@@ -1,5 +1,5 @@
 # Usage:
-#   python3 -I scripts/axiommath/tag_map.py StacksProject "$OUT"      # about 3 minutes
+#   python3 -I scripts/axiommath/tag_map.py <AxiomMath checkout> "$OUT"      # about 3 minutes
 #   python3 -I scripts/axiommath/render_tags.py "$OUT" > results/AXIOMMATH_TAGS.md
 # The coverage of the section tags is read with `section_tags.py` (its head says how).
 #

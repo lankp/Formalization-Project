@@ -3,38 +3,39 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Coherent.Defs
-import FourierMukai.AlgebraicSpace.FieldExtension.Defs
-import FourierMukai.AlgebraicSpace.Gorenstein.Defs
-import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
-import FourierMukai.AlgebraicSpace.RegularLocus.Defs
-import FourierMukai.AlgebraicSpace.ResidueField.Defs
-import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.Examples.ArithmeticConic.Defs
-import FourierMukai.Examples.Defs
-import FourierMukai.Examples.ProjectiveBundle.Defs
-import FourierMukai.IntegralTransform.Kernels.Defs
-import FourierMukai.Openness.Defs
-import FourierMukai.RelativelyPerfect.Defs
-import FourierMukai.SingularityCategory.Defs
-import StacksFrontier.AlgebraicGeometry.Cohomology.DerivedSections
-import StacksFrontier.AlgebraicGeometry.CurveTensorEuler.Basic
-import StacksFrontier.AlgebraicGeometry.Curves.Models.SplitConicModel
-import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.Projective
-import StacksFrontier.AlgebraicGeometry.ProjectiveSpace.Cohomology.HypersurfaceCohomology
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
-import StacksFrontier.AlgebraicGeometry.Spaces.IntegralSpace
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
-import StacksFrontier.RingTheory.Excellent.Basic
-import StacksFrontier.RingTheory.NodalChart.Regularity
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Defs
+import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.FieldExtension.Defs
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.QuasiExcellent.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ResidueField.Defs
+import TriangulatedCategories.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundle.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Defs
+import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Defs
+import SchemeTheory.CohomologyOfSchemes.DerivedSections
+import SchemeTheory.Varieties.CurveTensorEuler.Basic
+import SchemeTheory.AlgebraicCurves.Models.SplitConicModel
+import SchemeTheory.MorphismsOfSchemes.Proper.Projective
+import SchemeTheory.CohomologyOfSchemes.HypersurfaceCohomology
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
+import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralSpace
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
+import Preliminaries.MoreOnAlgebra.Excellent.Basic
+import Preliminaries.CommutativeAlgebra.NodalChart.Regularity
 
 /-!
 # The numbered results of [Lan26g] proved in the third tier
 
-Each numbered result of [Lan26g] whose tagged declaration needs the modules of `FourierMukaiFull`,
+Each numbered result of [Lan26g] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometryFull`,
 stated against the vocabulary of the `Defs.lean` files it imports and proved by `sorry`: the
 challenge of Lake's comparator `comparator/Full/Lan26g.json`, whose solution is
-`FourierMukaiTest/Comparator/Full/Lan26g.lean`.  A theorem is named after the label of its result.
+`test/Comparator/Full/Lan26g.lean`.  A theorem is named after the label of its result.
 The results not stated are listed, with the reason, in `Preprints/Lan26g.todo`.
 
 ## Implementation notes
@@ -43,7 +44,7 @@ The space written `S` in [Lan26g] is `S'`; it is an algebraic space over the bas
 site.  Setup 4.2 is the list of hypotheses of the section `Setup`.
 
 * `Φ_E^sg` is any functor on singularity categories induced by the integral transform `Φ_E`
-  (`FourierMukai.SingularityCategory.IsInducedOnDsg`); it is unique up to isomorphism.
+  (`DCAG.SingularityCategory.IsInducedOnDsg`); it is unique up to isomorphism.
 * On `D_qc`, $\mathbf{R}\mathcal{H}om(E, -)$ is the right adjoint of $- \otimes^{\mathbf{L}} E$, and
   $p_2^!$ is the right adjoint of $\mathbf{R}p_{2,*}$, for `p₂` proper.  The statements hold for
   every choice of these adjoints: `P` is $p_2^!$, `H` is $\mathbf{R}\mathcal{H}om(E, -)$, and
@@ -60,12 +61,12 @@ namespace Lan26g
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open FourierMukai.CategoricalPreliminaries FourierMukai.IntegralTransform FourierMukai.Openness
-  FourierMukai.RelativelyPerfect
-open FourierMukai.IntegralTransform (structureObj)
-open FourierMukai.AlgebraicSpace.Elliptic (IsGorensteinHom)
-open FourierMukai.IntegralTransform.Elliptic (idealSheaf structureUnit)
-open FourierMukai.AlgebraicSpace FourierMukai.SingularityCategory
+open DCAG.CategoricalPreliminaries DCAG.IntegralTransform DCAG.Openness
+  DCAG.RelativelyPerfect
+open DCAG.IntegralTransform (structureObj)
+open DCAG.AlgebraicSpace.Elliptic (IsGorensteinHom)
+open DCAG.IntegralTransform.Elliptic (idealSheaf structureUnit)
+open DCAG.AlgebraicSpace DCAG.SingularityCategory
 
 universe u
 
@@ -76,8 +77,8 @@ attribute [local instance 10000] AddCommGrpCat.FilteredColimits.forget_preserves
   DerivedCategory.instAdditiveShiftFunctorInt instHasWeakSheafifyOfHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -131,11 +132,11 @@ The space `X` is arbitrary, `U` may be an algebraic space, and `s` need not be f
 so the statement implies the printed one. -/
 theorem rmk_regular_locus_by_presentation {U X : AlgebraicSpaces B S hS} (s : U ⟶ X)
     (hs : IsEtale B S hS s.hom) (hsurj : Function.Surjective (ptsMap s)) :
-    (∀ p : Pts X, [p ∈ FourierMukai.AlgebraicSpace.regularLocus X, ∃ q, ptsMap s q = p ∧
-      q ∈ FourierMukai.AlgebraicSpace.regularLocus U,
-      ∀ q, ptsMap s q = p → q ∈ FourierMukai.AlgebraicSpace.regularLocus U].TFAE) ∧
-      ptsMap s '' FourierMukai.AlgebraicSpace.regularLocus U =
-        FourierMukai.AlgebraicSpace.regularLocus X := by
+    (∀ p : Pts X, [p ∈ DCAG.AlgebraicSpace.regularLocus X, ∃ q, ptsMap s q = p ∧
+      q ∈ DCAG.AlgebraicSpace.regularLocus U,
+      ∀ q, ptsMap s q = p → q ∈ DCAG.AlgebraicSpace.regularLocus U].TFAE) ∧
+      ptsMap s '' DCAG.AlgebraicSpace.regularLocus U =
+        DCAG.AlgebraicSpace.regularLocus X := by
   sorry
 
 /-- **Lemma 3.6** (`lem:existence_classical_generator_implies_open_cohomological_regular_locus`): if
@@ -146,7 +147,7 @@ classical generator, then $\operatorname{reg}(X)$ is open. -/
 theorem lem_existence_classical_generator_implies_open_cohomological_regular_locus
     {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X)
     (h : ∃ G : D B S hS X, (ObjectProperty.singleton G).triangEnvelope = DbCoh X) :
-    IsOpen (FourierMukai.AlgebraicSpace.regularLocus X) := by
+    IsOpen (DCAG.AlgebraicSpace.regularLocus X) := by
   sorry
 
 /-- **Remark 3.7**: a Noetherian algebraic space `X` is integral if and only if it is reduced and
@@ -197,12 +198,12 @@ $Y$ of $X$. -/
 theorem prop_j_condition_stacks {X : AlgebraicSpaces B S hS}
     (hX : IsNoetherianSpace X) :
     ((∀ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ X), IsClosedImmersion B S hS i.hom →
-        IsIntegralSpace B S hS Z.1 → FourierMukai.AlgebraicSpace.IsJ0 Z) ↔
+        IsIntegralSpace B S hS Z.1 → DCAG.AlgebraicSpace.IsJ0 Z) ↔
       ∀ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ X), IsClosedImmersion B S hS i.hom →
         IsIntegralSpace B S hS Z.1 →
           ∃ G : D B S hS Z, (ObjectProperty.singleton G).triangEnvelope = DbCoh Z) ∧
       ((∀ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ X), IsClosedImmersion B S hS i.hom →
-          IsIntegralSpace B S hS Z.1 → FourierMukai.AlgebraicSpace.IsJ0 Z) →
+          IsIntegralSpace B S hS Z.1 → DCAG.AlgebraicSpace.IsJ0 Z) →
         ∀ (Y : AlgebraicSpaces B S hS) (i : Y ⟶ X), IsClosedImmersion B S hS i.hom →
           ∃ G : D B S hS Y, (ObjectProperty.singleton G).triangEnvelope = DbCoh Y) := by
   sorry
@@ -217,7 +218,7 @@ theorem cor_classical_generator_for_J2
     {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsQuasiSeparatedSpace X)
     (hN : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
-    (h : FourierMukai.AlgebraicSpace.IsJ2 X) :
+    (h : DCAG.AlgebraicSpace.IsJ2 X) :
     ∃ G : D B S hS X, (ObjectProperty.singleton G).triangEnvelope = DbCoh X := by
   sorry
 
@@ -243,7 +244,7 @@ theorem rmk_quasi_excellet_is_j_2 (X : AlgebraicSpaces B S hS) :
         (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) g →
       IsQuasiExcellentScheme ((BigFppfOver.toScheme B S hS).obj V)) ∧
       (IsQuasiCompactSpace B S hS X.1 → IsQuasiSeparatedSpace X →
-        IsQuasiExcellentSpace X → FourierMukai.AlgebraicSpace.IsJ2 X) := by
+        IsQuasiExcellentSpace X → DCAG.AlgebraicSpace.IsJ2 X) := by
   sorry
 
 end Generators
@@ -517,25 +518,25 @@ theorem remark_5_3 {p : Pts S'} (s : EtaleGerm S' p)
       (pullback.snd f₂ s.localHom)) ⊣ PT)
     {HT : D B S hS (pullback (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom)) ⥤
       (Dqc (pullback (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom))).FullSubcategory}
-    (adjHT : (Dqc _).ι ⋙ (tensor _).flip.obj (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂
+    (adjHT : (Dqc _).ι ⋙ (tensor _).flip.obj (DCAG.IntegralTransform.baseChangeKernel f₁ f₂
       s.localHom E) ⊣ HT) :
     (IsQuasiExcellentScheme ((BigFppfOver.toScheme B S hS).obj s.U) ∧
         IsQuasiExcellent (((BigFppfOver.toScheme B S hS).obj s.U).presheaf.stalk s.point)) ∧
       (IsRelPerfOverFst (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom)
-          (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom E) ∧
+          (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom E) ∧
         IsRelPerfOverSnd (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom)
-          (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom E)) ∧
+          (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom E)) ∧
       (IsRelPerfOverFst (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom)
-          (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom
+          (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom
             (H.obj (P.obj (structureObj Y₂)).obj).obj) ∧
         IsRelPerfOverSnd (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom)
-          (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom
+          (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom
             (H.obj (P.obj (structureObj Y₂)).obj).obj)) ∧
-      FourierMukai.AlgebraicSpace.IsQuasiAffineHom s.localHom ∧
+      DCAG.AlgebraicSpace.IsQuasiAffineHom s.localHom ∧
       Nonempty (spanTransform
           (pullback.snd (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom))
           (pullback.fst (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom))
-          (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom
+          (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ s.localHom
             (H.obj (P.obj (structureObj Y₂)).obj).obj) ≅
         spanTransform (pullback.snd (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom))
           (pullback.fst (pullback.snd f₁ s.localHom) (pullback.snd f₂ s.localHom))
@@ -554,13 +555,13 @@ is fully faithful (resp.\ an equivalence), where $l_u\colon
 germ $s\colon (U,u)\to (S,p)$ for which $\Phi_{E_{s\circ l_u}}^{\operatorname{sg}}$ is fully
 faithful (resp.\ an equivalence). -/
 theorem lem_singular_FM_locus_independence (p : Pts S') :
-    ((∀ s : EtaleGerm S' p, IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁
+    ((∀ s : EtaleGerm S' p, IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁
       f₂ s.localHom E)) ↔
-        ∃ s : EtaleGerm S' p, IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁
+        ∃ s : EtaleGerm S' p, IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁
           f₂ s.localHom E)) ∧
-      ((∀ s : EtaleGerm S' p, IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁
+      ((∀ s : EtaleGerm S' p, IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁
         f₂ s.localHom E)) ↔
-        ∃ s : EtaleGerm S' p, IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁
+        ∃ s : EtaleGerm S' p, IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁
           f₂ s.localHom E)) := by
   sorry
 
@@ -635,9 +636,9 @@ and $|t|^{-1}(\operatorname{FM}_{\operatorname{sg}}(E)) =
 theorem prop_base_change {T : AlgebraicSpaces B S hS}
     (hT : IsNoetherianSpace T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
     ptsMap t ⁻¹' fullyFaithfulLocus f₁ f₂ E = fullyFaithfulLocus (pullback.snd f₁ t)
-        (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
+        (pullback.snd f₂ t) (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
       ptsMap t ⁻¹' equivalenceLocus f₁ f₂ E = equivalenceLocus (pullback.snd f₁ t)
-        (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) := by
+        (pullback.snd f₂ t) (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ t E) := by
   sorry
 
 /-- **Proposition 1.8** (`introprop:base_change`): in Setup 4.2, for an étale morphism `t : T ⟶ S'`
@@ -651,9 +652,9 @@ and $|t|^{-1}(\operatorname{FM}_{\operatorname{sg}}(E)) =
 theorem introprop_base_change {T : AlgebraicSpaces B S hS}
     (hT : IsNoetherianSpace T) (t : T ⟶ S') (ht : IsEtale B S hS t.hom) :
     ptsMap t ⁻¹' fullyFaithfulLocus f₁ f₂ E = fullyFaithfulLocus (pullback.snd f₁ t)
-        (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
+        (pullback.snd f₂ t) (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ t E) ∧
       ptsMap t ⁻¹' equivalenceLocus f₁ f₂ E = equivalenceLocus (pullback.snd f₁ t)
-        (pullback.snd f₂ t) (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) := by
+        (pullback.snd f₂ t) (DCAG.IntegralTransform.baseChangeKernel f₁ f₂ t E) := by
   sorry
 
 end Setup
@@ -664,8 +665,8 @@ section Field
 
 variable {k : Type u} [Field k]
   (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S) {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (f₁ : Y₁ ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)
-  (f₂ : Y₂ ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)
+  (f₁ : Y₁ ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ)
+  (f₂ : Y₂ ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ)
   (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
   (E : D B S hS (pullback f₁ f₂)) (hE : DbCoh _ E) (hE₁ : IsRelPerfOverFst f₁ f₂ E)
   (hE₂ : IsRelPerfOverSnd f₁ f₂ E)
@@ -691,20 +692,20 @@ equivalence) for some finite separable field extension $L/k$. -/
 theorem cor_criteria :
     [IsFullyFaithfulOnDsg (transformOver f₁ f₂ E),
         ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
-          IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E),
+          IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E),
         ∃ (L : Type u) (_ : Field L) (_ : Algebra k L) (_ : Module.Finite k L)
           (_ : Algebra.IsSeparable k L),
-          IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E)].TFAE ∧
+          IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E)].TFAE ∧
       [IsEquivalenceOnDsg (transformOver f₁ f₂ E),
         ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
-          IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E),
+          IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E),
         ∃ (L : Type u) (_ : Field L) (_ : Algebra k L) (_ : Module.Finite k L)
           (_ : Algebra.IsSeparable k L),
-          IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E)].TFAE := by
+          IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E)].TFAE := by
   sorry
 
 /-- **Corollary 1.7** (`introcor:criteria`): in Setup 4.2, over a field `k` the following are
@@ -721,27 +722,27 @@ equivalence) for some finite separable field extension $L/k$. -/
 theorem introcor_criteria :
     [IsFullyFaithfulOnDsg (transformOver f₁ f₂ E),
         ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
-          IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E),
+          IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E),
         ∃ (L : Type u) (_ : Field L) (_ : Algebra k L) (_ : Module.Finite k L)
           (_ : Algebra.IsSeparable k L),
-          IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E)].TFAE ∧
+          IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E)].TFAE ∧
       [IsEquivalenceOnDsg (transformOver f₁ f₂ E),
         ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
-          IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E),
+          IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E),
         ∃ (L : Type u) (_ : Field L) (_ : Algebra k L) (_ : Module.Finite k L)
           (_ : Algebra.IsSeparable k L),
-          IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L) E)].TFAE := by
+          IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂
+            (DCAG.AlgebraicSpace.extensionHom hk σ L) E)].TFAE := by
   sorry
 
 end Field
 
 section FieldExtensions
 
-open FourierMukai.Examples
+open DCAG.Examples
 
 /-- **Example 1.3** (`ex:kollar`): there is a projective curve `C` over a field `k` of positive
 characteristic, integral of dimension one, that is regular, and a finite purely inseparable
@@ -764,7 +765,7 @@ theorem ex_kollar :
         (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S),
         (∀ A : Dsg (Space.yonedaSpace B S hS (overFieldObject hS hk σ c)), IsZero A) ∧
           ¬ ∀ A : Dsg (pullback (overFieldHom hS hk σ c)
-            (FourierMukai.AlgebraicSpace.extensionHom hk σ L)), IsZero A := by
+            (DCAG.AlgebraicSpace.extensionHom hk σ L)), IsZero A := by
   sorry
 
 /-- **Remark 5.4** (`rmk:kollar_curve`): equivalences on singularity categories need not base
@@ -788,13 +789,13 @@ theorem rmk_kollar_curve :
       ∀ {B : BigFppfSite.{u}} {S : Scheme.{u}} (hS : B.Contains S)
         (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S),
         let f := overFieldHom hS hk σ c
-        let g := FourierMukai.AlgebraicSpace.extensionHom hk σ L
+        let g := DCAG.AlgebraicSpace.extensionHom hk σ L
         (∀ A : Dsg (Space.yonedaSpace B S hS (overFieldObject hS hk σ c)), IsZero A) ∧
           (¬ ∀ A : Dsg (pullback f g), IsZero A) ∧
           ∀ E : D B S hS (pullback f f), IsZero E →
             IsEquivalenceOnDsg (transformOver f f E) ∧
               ∃ G : Dsg (pullback f g) ⥤ Dsg (pullback f g),
-                IsInducedOnDsg (FourierMukai.IntegralTransform.fibreTransform f f g E) G ∧
+                IsInducedOnDsg (DCAG.IntegralTransform.fibreTransform f f g E) G ∧
                   ¬ G.IsEquivalence := by
   sorry
 
@@ -802,7 +803,7 @@ end FieldExtensions
 
 section ProjectiveBundle
 
-open FourierMukai.Examples
+open DCAG.Examples
 
 /-- **Example 1.2**: let `T` be a Noetherian scheme that is not regular, `ℰ` a vector bundle on `T`
 of positive rank, and `f : P(ℰ) ⟶ T` its projective bundle.  Let `E` be the zero object on
@@ -831,10 +832,10 @@ theorem example_1_2 (T : BigFppfOver B S hS)
           Dsg (Space.yonedaSpace B S hS (projectiveBundleObject T ℰ)),
         IsInducedOnDsg (transformOver f f E) G ∧ ¬ G.IsEquivalence) ∧
       ∀ y : (BigFppfOver.toScheme B S hS).obj T,
-        IsRegularSpace (pullback f (FourierMukai.AlgebraicSpace.residueFieldHom T y)) ∧
-          (∀ A : Dsg (pullback f (FourierMukai.AlgebraicSpace.residueFieldHom T y)), IsZero A) ∧
-          IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f f
-            (FourierMukai.AlgebraicSpace.residueFieldHom T y) E) := by
+        IsRegularSpace (pullback f (DCAG.AlgebraicSpace.residueFieldHom T y)) ∧
+          (∀ A : Dsg (pullback f (DCAG.AlgebraicSpace.residueFieldHom T y)), IsZero A) ∧
+          IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f f
+            (DCAG.AlgebraicSpace.residueFieldHom T y) E) := by
   sorry
 
 end ProjectiveBundle
@@ -985,8 +986,8 @@ theorem prop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
         (_ : (Dqc (pullback f f)).ι ⋙ (tensor (pullback f f)).flip.obj (idealSheaf f) ⊣ H),
         IsRelPerfOverFst f f (H.obj (P.obj (structureObj Y)).obj).obj ∧
           IsRelPerfOverSnd f f (H.obj (P.obj (structureObj Y)).obj).obj) ∧
-      fullyFaithfulLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' ∧
-      equivalenceLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' := by
+      fullyFaithfulLocus f f (idealSheaf f) = DCAG.AlgebraicSpace.regularLocus S' ∧
+      equivalenceLocus f f (idealSheaf f) = DCAG.AlgebraicSpace.regularLocus S' := by
   sorry
 
 /-- **Proposition 1.10** (`introprop:explicit_loci_diagonal`): let `S'` be quasi-compact,
@@ -1003,8 +1004,8 @@ $\operatorname{fm}_{\operatorname{sg}}(\mathcal{I}_{\Delta_f}) =
 theorem introprop_explicit_loci_diagonal (hqc : IsQuasiCompactSpace B S hS S'.1)
     (hqs : IsQuasiSeparatedSpace S') (hqe : IsQuasiExcellentSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) (hg : IsGorensteinHom f) (hu : IsIso (structureUnit f)) :
-    fullyFaithfulLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' ∧
-      equivalenceLocus f f (idealSheaf f) = FourierMukai.AlgebraicSpace.regularLocus S' := by
+    fullyFaithfulLocus f f (idealSheaf f) = DCAG.AlgebraicSpace.regularLocus S' ∧
+      equivalenceLocus f f (idealSheaf f) = DCAG.AlgebraicSpace.regularLocus S' := by
   sorry
 
 /-- **Corollary 1.11** (`cor:autoequivalence_detects_regularity`): a quasi-compact quasi-separated
@@ -1045,13 +1046,13 @@ $|S|\setminus|f|(|Y|\setminus\operatorname{reg}(Y))$. -/
 theorem lem_germ_regular_locus {S' Y : AlgebraicSpaces B S hS} (hS' : IsNoetherianSpace S')
     (f : Y ⟶ S') (hf : IsProperHom f) :
     (∀ (p : Pts S') (s : EtaleGerm S' p), IsRegularSpace (pullback f s.localHom) ↔
-        ∀ y : Pts Y, ptsMap f y = p → y ∈ FourierMukai.AlgebraicSpace.regularLocus Y) ∧
-      (IsOpen (FourierMukai.AlgebraicSpace.regularLocus Y) →
+        ∀ y : Pts Y, ptsMap f y = p → y ∈ DCAG.AlgebraicSpace.regularLocus Y) ∧
+      (IsOpen (DCAG.AlgebraicSpace.regularLocus Y) →
         {p | ∃ s : EtaleGerm S' p, IsRegularSpace (pullback f s.localHom)} =
-            (ptsMap f '' (FourierMukai.AlgebraicSpace.regularLocus Y)ᶜ)ᶜ ∧
+            (ptsMap f '' (DCAG.AlgebraicSpace.regularLocus Y)ᶜ)ᶜ ∧
           {p | ∀ s : EtaleGerm S' p, IsRegularSpace (pullback f s.localHom)} =
-            (ptsMap f '' (FourierMukai.AlgebraicSpace.regularLocus Y)ᶜ)ᶜ ∧
-          IsOpen (ptsMap f '' (FourierMukai.AlgebraicSpace.regularLocus Y)ᶜ)ᶜ) := by
+            (ptsMap f '' (DCAG.AlgebraicSpace.regularLocus Y)ᶜ)ᶜ ∧
+          IsOpen (ptsMap f '' (DCAG.AlgebraicSpace.regularLocus Y)ᶜ)ᶜ) := by
   sorry
 
 section Setup
@@ -1079,10 +1080,10 @@ $\operatorname{FM}_{\operatorname{sg}}(E)$ contains the open subset
 $|S|\setminus(|f_1|(|Y_1|\setminus\operatorname{reg}(Y_1))\cup
 |f_2|(|Y_2|\setminus\operatorname{reg}(Y_2)))$. -/
 theorem cor_regular_total_spaces :
-    IsOpen (ptsMap f₁ '' (FourierMukai.AlgebraicSpace.regularLocus Y₁)ᶜ ∪ ptsMap f₂ ''
-      (FourierMukai.AlgebraicSpace.regularLocus Y₂)ᶜ)ᶜ ∧
-      (ptsMap f₁ '' (FourierMukai.AlgebraicSpace.regularLocus Y₁)ᶜ ∪ ptsMap f₂ ''
-        (FourierMukai.AlgebraicSpace.regularLocus Y₂)ᶜ)ᶜ ⊆
+    IsOpen (ptsMap f₁ '' (DCAG.AlgebraicSpace.regularLocus Y₁)ᶜ ∪ ptsMap f₂ ''
+      (DCAG.AlgebraicSpace.regularLocus Y₂)ᶜ)ᶜ ∧
+      (ptsMap f₁ '' (DCAG.AlgebraicSpace.regularLocus Y₁)ᶜ ∪ ptsMap f₂ ''
+        (DCAG.AlgebraicSpace.regularLocus Y₂)ᶜ)ᶜ ⊆
         equivalenceLocus f₁ f₂ E := by
   sorry
 
@@ -1124,21 +1125,21 @@ contains all but finitely many closed points of $S$. Moreover, if $V\subseteq S$
 corresponding open subscheme, then $\Phi^{\operatorname{sg}}_{E_V}$ is fully faithful (resp.\ an
 equivalence) where $E_V$ is the restriction of $E$ to $(Y_1\times_S Y_2)\times_S V$. -/
 theorem cor_dimension_one_base
-    (t : Space.yonedaSpace B S hS (FourierMukai.AlgebraicSpace.residueFieldObject X
+    (t : Space.yonedaSpace B S hS (DCAG.AlgebraicSpace.residueFieldObject X
       (genericPoint ((BigFppfOver.toScheme B S hS).obj X))) ⟶ Space.yonedaSpace B S hS X)
     (ht : t = representedSpaceMap B S hS (residueFieldObjectHom X _) ≫ stalkHom X _) :
-    (IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t E) →
+    (IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ t E) →
         {p | IsClosedPt p ∧ p ∉ fullyFaithfulLocus f₁ f₂ E}.Finite ∧
           ∀ {V : AlgebraicSpaces B S hS} (v : V ⟶ Space.yonedaSpace B S hS X),
             IsOpenImmersion B S hS v.hom →
               Set.range (ptsMap v) = fullyFaithfulLocus f₁ f₂ E →
-                IsFullyFaithfulOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ v E)) ∧
-      (IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t E) →
+                IsFullyFaithfulOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ v E)) ∧
+      (IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ t E) →
         {p | IsClosedPt p ∧ p ∉ equivalenceLocus f₁ f₂ E}.Finite ∧
           ∀ {V : AlgebraicSpaces B S hS} (v : V ⟶ Space.yonedaSpace B S hS X),
             IsOpenImmersion B S hS v.hom →
               Set.range (ptsMap v) = equivalenceLocus f₁ f₂ E →
-                IsEquivalenceOnDsg (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ v E)) := by
+                IsEquivalenceOnDsg (DCAG.IntegralTransform.fibreTransform f₁ f₂ v E)) := by
   sorry
 
 end DimensionOne
@@ -1155,7 +1156,7 @@ theorem lem_hypersurface_regular {A : Type u} [CommRing A] [IsRegularLocalRing A
 
 section ArithmeticConic
 
-open FourierMukai.Examples.ArithmeticConic Stacks.Models.GenusZero Stacks.Models
+open DCAG.Examples.ArithmeticConic DCAG.Models.GenusZero DCAG.Models
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`): let `R = ℤ[√-3]`, let `f : Y ⟶ Spec R` be the
 conic `xy = 25z²`, and let `𝓘` be the ideal sheaf of the diagonal of `f`.
@@ -1193,7 +1194,7 @@ $\Phi_{\mathcal{I}_{\Delta_{f_L}}}$ is not faithful on $D^b_{\operatorname{coh}}
 Consequently, the loci of [GL26, Theorem 1.2], where $\Phi_{\mathcal{I}_{\Delta_f}}$ is fiberwise
 fully faithful or an equivalence on $D^b_{\operatorname{coh}}$, are both empty. -/
 theorem ex_arithmetic_conic_bundle (hR : B.Contains (Spec (.of BaseRing.{u}))) :
-    (∃ p₂ : Pts (FourierMukai.Examples.ArithmeticConic.base hR), (basePointsEquiv hR p₂).asIdeal =
+    (∃ p₂ : Pts (DCAG.Examples.ArithmeticConic.base hR), (basePointsEquiv hR p₂).asIdeal =
       basePrimeTwo ∧
         fullyFaithfulLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = {p₂}ᶜ ∧
         equivalenceLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = {p₂}ᶜ ∧
@@ -1201,28 +1202,28 @@ theorem ex_arithmetic_conic_bundle (hR : B.Contains (Spec (.of BaseRing.{u}))) :
           IsPullback i q conicMap (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk basePrimeTwo))) ∧
             AlgebraicGeometry.IsRegular F) ∧
         ∀ w : Pts (total hR), ptsMap (conic hR) w = p₂ →
-          w ∉ FourierMukai.AlgebraicSpace.regularLocus (total hR)) ∧
-      (∃ p₅ : Pts (FourierMukai.Examples.ArithmeticConic.base hR), (basePointsEquiv hR p₅).asIdeal =
+          w ∉ DCAG.AlgebraicSpace.regularLocus (total hR)) ∧
+      (∃ p₅ : Pts (DCAG.Examples.ArithmeticConic.base hR), (basePointsEquiv hR p₅).asIdeal =
         Ideal.span {5} ∧
         (∃ v : Pts (total hR), ptsMap (conic hR) v = p₅ ∧
-          v ∉ FourierMukai.AlgebraicSpace.regularLocus (total hR)) ∧
-        ∀ s : EtaleGerm (FourierMukai.Examples.ArithmeticConic.base hR) p₅,
+          v ∉ DCAG.AlgebraicSpace.regularLocus (total hR)) ∧
+        ∀ s : EtaleGerm (DCAG.Examples.ArithmeticConic.base hR) p₅,
           (∃ G : Dsg (pullback (conic hR) s.localHom) ⥤ Dsg (pullback (conic hR) s.localHom),
               IsInducedOnDsg
-                (FourierMukai.IntegralTransform.fibreTransform (conic hR) (conic hR) s.localHom
+                (DCAG.IntegralTransform.fibreTransform (conic hR) (conic hR) s.localHom
                   (idealSheaf (conic hR))) G ∧
               IsInducedOnDsg (shiftFunctor (D B _ hR _) (-1 : ℤ)) G) ∧
             ∃ A : Dsg (pullback (conic hR) s.localHom), ¬ IsZero A) ∧
-      (∀ x : Representative (FourierMukai.Examples.ArithmeticConic.base hR),
-        Nonempty (FourierMukai.IntegralTransform.baseChangeKernel (conic hR) (conic hR) x.hom
+      (∀ x : Representative (DCAG.Examples.ArithmeticConic.base hR),
+        Nonempty (DCAG.IntegralTransform.baseChangeKernel (conic hR) (conic hR) x.hom
             (idealSheaf (conic hR)) ≅ idealSheaf (pullback.snd (conic hR) x.hom)) ∧
           DbCoh _ (structureObj (pullback (conic hR) x.hom)) ∧
           ¬ IsZero (structureObj (pullback (conic hR) x.hom)) ∧
-          IsZero ((FourierMukai.IntegralTransform.fibreTransform (conic hR) (conic hR) x.hom
+          IsZero ((DCAG.IntegralTransform.fibreTransform (conic hR) (conic hR) x.hom
             (idealSheaf (conic hR))).obj
             (structureObj (pullback (conic hR) x.hom))) ∧
           ¬ ((DbCoh (pullback (conic hR) x.hom)).ι ⋙
-            FourierMukai.IntegralTransform.fibreTransform (conic hR) (conic hR) x.hom
+            DCAG.IntegralTransform.fibreTransform (conic hR) (conic hR) x.hom
               (idealSheaf (conic hR))).Faithful) ∧
       IsRelPerfOverFst (conic hR) (conic hR) (idealSheaf (conic hR)) ∧
       IsRelPerfOverSnd (conic hR) (conic hR) (idealSheaf (conic hR)) ∧
@@ -1250,9 +1251,9 @@ theorem ex_arithmetic_conic_bundle_ring (hR : B.Contains (Spec (.of BaseRing.{u}
     IsExcellent BaseRing.{u} ∧
       (∀ x : Spec (.of BaseRing.{u}),
         x ∈ AlgebraicGeometry.regularLocus (Spec (.of BaseRing.{u})) ↔ x.asIdeal ≠ basePrimeTwo) ∧
-      (∃ p₂ : Pts (FourierMukai.Examples.ArithmeticConic.base hR), (basePointsEquiv hR p₂).asIdeal =
+      (∃ p₂ : Pts (DCAG.Examples.ArithmeticConic.base hR), (basePointsEquiv hR p₂).asIdeal =
         basePrimeTwo ∧
-        (FourierMukai.AlgebraicSpace.regularLocus (FourierMukai.Examples.ArithmeticConic.base hR))ᶜ
+        (DCAG.AlgebraicSpace.regularLocus (DCAG.Examples.ArithmeticConic.base hR))ᶜ
           = {p₂}) ∧
       (∀ q : Ideal BaseRing.{u}, q.IsPrime → (2 ∈ q ↔ q = basePrimeTwo)) ∧
       Nat.card (BaseRing.{u} ⧸ basePrimeTwo.{u}) = 2 ∧
@@ -1285,10 +1286,10 @@ change of $Y$). -/
 theorem ex_arithmetic_conic_bundle_family (hR : B.Contains (Spec (.of BaseRing.{u}))) :
     IsProperHom (conic hR) ∧ IsFlatHom (conic hR) ∧ IsGorensteinHom (conic hR) ∧
       IsIso ((Scheme.ΓSpecIso (.of BaseRing.{u})).inv ≫ conicMap.appTop) ∧
-      (∀ j, 0 < j → IsZero (((Stacks.Cohomology.sectionsFunctor conicOverBase.{u}
+      (∀ j, 0 < j → IsZero (((DCAG.Cohomology.sectionsFunctor conicOverBase.{u}
         ⊤).rightDerived j).obj (SheafOfModules.unit conicOverBase.{u}.ringCatSheaf))) ∧
       IsIso (structureUnit (conic hR)) ∧
-      ∀ x : Representative (FourierMukai.Examples.ArithmeticConic.base hR),
+      ∀ x : Representative (DCAG.Examples.ArithmeticConic.base hR),
         IsIso (structureUnit (pullback.snd (conic hR) x.hom)) := by
   sorry
 
@@ -1321,7 +1322,7 @@ theorem ex_arithmetic_conic_bundle_fibers :
       ∃ i : conicScheme (0 : BaseRing.{u} ⧸ Ideal.span {(5 : BaseRing.{u})}) ⟶ conicOverBase,
         IsPullback i (conicToSpec 0) conicMap
           (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {(5 : BaseRing.{u})}))))) ∧
-      (∃ (_ : (Stacks.nodalOriginIdeal BaseRing.{u} 5).IsPrime)
+      (∃ (_ : (DCAG.nodalOriginIdeal BaseRing.{u} 5).IsPrime)
         (j : Spec (.of (MvPolynomial (Fin 2) BaseRing.{u} ⧸ Ideal.span
           {MvPolynomial.X 0 * MvPolynomial.X 1 - 25})) ⟶ conicOverBase.{u}) (_ : IsOpenImmersion j)
         (q : Spec (.of (MvPolynomial (Fin 2) BaseRing.{u} ⧸ Ideal.span
@@ -1329,20 +1330,20 @@ theorem ex_arithmetic_conic_bundle_fibers :
         j.opensRange = PlaneCurveModel.chart _ (isHomogeneous_conicEquation _) 0 ∧
           j ≫ conicMap =
             Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk _).comp MvPolynomial.C)) ∧
-          q.asIdeal = (Stacks.nodalOriginIdeal BaseRing.{u} 5).map (Ideal.Quotient.mk _) ∧
+          q.asIdeal = (DCAG.nodalOriginIdeal BaseRing.{u} 5).map (Ideal.Quotient.mk _) ∧
           j q ∉ PlaneCurveModel.chart _ (isHomogeneous_conicEquation _) 1 ∧
           j q ∉ PlaneCurveModel.chart _ (isHomogeneous_conicEquation _) 2 ∧
           (conicMap (j q)).asIdeal = Ideal.span {5} ∧
           Nonempty (conicOverBase.presheaf.stalk (j q) ≃+*
-            Localization.AtPrime (Stacks.nodalOriginIdeal BaseRing.{u} 5) ⧸ Ideal.span
+            Localization.AtPrime (DCAG.nodalOriginIdeal BaseRing.{u} 5) ⧸ Ideal.span
               {(algebraMap (MvPolynomial (Fin 2) BaseRing.{u}) _
                 (MvPolynomial.X 0 * MvPolynomial.X 1 - 25) :
-                Localization.AtPrime (Stacks.nodalOriginIdeal BaseRing.{u} 5))}) ∧
-          IsRegularLocalRing (Localization.AtPrime (Stacks.nodalOriginIdeal BaseRing.{u} 5)) ∧
-          algebraMap _ (Localization.AtPrime (Stacks.nodalOriginIdeal BaseRing.{u} 5))
+                Localization.AtPrime (DCAG.nodalOriginIdeal BaseRing.{u} 5))}) ∧
+          IsRegularLocalRing (Localization.AtPrime (DCAG.nodalOriginIdeal BaseRing.{u} 5)) ∧
+          algebraMap _ (Localization.AtPrime (DCAG.nodalOriginIdeal BaseRing.{u} 5))
               (MvPolynomial.X 0 * MvPolynomial.X 1 - 25 : MvPolynomial (Fin 2) BaseRing.{u}) ∈
             IsLocalRing.maximalIdeal
-              (Localization.AtPrime (Stacks.nodalOriginIdeal BaseRing.{u} 5)) ^ 2 ∧
+              (Localization.AtPrime (DCAG.nodalOriginIdeal BaseRing.{u} 5)) ^ 2 ∧
           ¬ IsRegularLocalRing (conicOverBase.presheaf.stalk (j q))) ∧
       conicEquation (1 : BaseRing.{u} ⧸ basePrimeTwo.{u}) =
         MvPolynomial.X 1 * MvPolynomial.X 2 + MvPolynomial.X 0 ^ 2 ∧
@@ -1363,10 +1364,10 @@ theorem ex_arithmetic_conic_bundle_fibers :
 section ExactSequence
 
 open MonoidalCategory AlgebraicGeometry.ProjectiveSpectrum.Proj
-open Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)
+open DCAG.AlgebraicGeometry.ProjPolyChart (polyGrading)
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance] Stacks.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal
+attribute [local instance] DCAG.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the exact sequence of the conic.  On `ℙ²` over
 `R = ℤ[√-3]` the sequence `0 ⟶ 𝒪(-2) ⟶ 𝒪 ⟶ 𝒪_Y ⟶ 0` is exact.  Its first morphism `f` is

@@ -1,0 +1,239 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/PullbackComparisonCompactlyGenerated.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+-/
+module
+
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonGeneral
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectSums
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentPerfectDual
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensorTriangulated
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ProjectionFormulaLocallySmall
+public import Mathlib.CategoryTheory.Adjunction.Mates
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonStructureSheaf
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonExactPairing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Exactness
+public import Preliminaries.DerivedCategories.RightAdjointCoproducts
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.RightAdjointDirectSumsPerfectProper
+public import Preliminaries.DerivedCategories.ComponentwiseInvertibility
+public import Mathlib.CategoryTheory.Triangulated.Functor
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorCounitDevissage
+public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
+public import Preliminaries.DerivedCategories.CompactObjects.CellStructure
+public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.MoreOnAlgebra.Perfect.LargeUniverse
+public import Preliminaries.MoreOnAlgebra.Devissage.IsoLocusOfNatTrans
+
+/-!
+# The comparison map with the pullback, by dévissage
+
+Let `f : X ⟶ Y` be a morphism of schemes and `a` a right adjoint of
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. For a fixed `L`, the comparison map
+`Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` is an isomorphism for every `K` once both sides are exact and
+commute with direct sums as functors of `K`, and it is an isomorphism at every shift of every
+member of a compact generating family of `D_QCoh(𝒪_Y)`. For a perfect proper morphism of
+Noetherian schemes this gives the isomorphism `Lf^*K ⊗ᴸ f^×𝒪_Y ⟶ f^×K` of Equation 48.8.0.1.
+
+## Main definitions
+
+* `DCAG.Duality.twistedInverseImageTensorRightIso`: the right-hand side
+  `K ↦ f^×(K ⊗ᴸ 𝒪_Y)` of the comparison map at `L = 𝒪_Y` is the twisted inverse image.
+
+## Main results
+
+* `DCAG.Duality.preservesColimitsOfShape_quasiCoherentDerivedTensorRight`,
+  `DCAG.Duality.preservesColimitsOfShape_quasiCoherentDerivedPullback`: tensoring with a fixed
+  object and derived pullback commute with direct sums on `D_QCoh`.
+* `DCAG.Duality.isIso_compareWithPullbackTensor_of_isCompactlyGenerated`: the same, for a
+  compact generating family all of whose shifts are dualizable.
+-/
+
+-- This file uses the locally small derived-category models below, which are not
+-- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
+-- `D(𝒪_X)` for a scheme.
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+@[expose] public noncomputable section
+
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
+open CategoryTheory.MonoidalCategory
+open DCAG.Duality.DerivedPushforward
+
+universe u
+
+namespace DCAG.Duality
+
+variable {X Y : Scheme.{u}} (f : X ⟶ Y)
+  (hpush : ∀ (K : quasiCoherentDerivedCategory X) (i : ℤ),
+    ((DerivedCategory.homologyFunctor Y.Modules i).obj
+      ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
+  (α : quasiCoherentDerivedTensorSwap Y ⋙ quasiCoherentDerivedPullback' f ⟶
+      (quasiCoherentDerivedPullback' f).prod (quasiCoherentDerivedPullback' f) ⋙
+        quasiCoherentDerivedTensorSwap X)
+
+/-! ### Both sides of the comparison commute with direct sums in `K` -/
+
+/-- **Tensoring with `L` commutes with direct sums on `D_QCoh(𝒪_Z)`**: on `D(𝒪_Z)` it is left
+adjoint to `R𝓗om(L, -)`, and `D_QCoh(𝒪_Z)` is closed under direct sums in `D(𝒪_Z)`. -/
+instance preservesColimitsOfShape_quasiCoherentDerivedTensorRight (Z : Scheme.{u})
+    (L : quasiCoherentDerivedCategory Z) (J : Type u) :
+    PreservesColimitsOfShape (Discrete J) (quasiCoherentDerivedTensorRight Z L) := by
+  have := DerivedPushforward.derivedQuasicoherent_isClosedUnderCoproducts Z J
+  let ι := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := Z.Modules)
+    (SheafOfModules.isQuasicoherent Z.ringCatSheaf))
+  have : PreservesColimitsOfShape (Discrete J) ι := inferInstance
+  have : PreservesColimitsOfShape (Discrete J) (InternalHom.derivedTensorRight L.obj) :=
+    (InternalHom.derivedTensorSheafHomAdjunction L.obj).leftAdjoint_preservesColimits.1
+  let e : ι ⋙ InternalHom.derivedTensorRight L.obj ≅ quasiCoherentDerivedTensorRight Z L ⋙ ι :=
+    Functor.isoWhiskerLeft ι (ProjectionFormulaLocallySmall.derivedTensorRightIso Z L.obj).symm ≪≫
+      NatIso.ofComponents (fun _ => Iso.refl _) (fun φ => by
+        change _ ≫ 𝟙 _ = 𝟙 _ ≫ ((derivedTensor Z).map φ.hom).app L.obj ≫
+          ((derivedTensor Z).obj _).map (𝟙 L.obj)
+        rw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id, Category.id_comp]
+        rfl)
+  have : PreservesColimitsOfShape (Discrete J) (quasiCoherentDerivedTensorRight Z L ⋙ ι) :=
+    preservesColimitsOfShape_of_natIso e
+  exact preservesColimitsOfShape_of_reflects_of_preserves _ ι
+
+/-- **Derived pullback commutes with direct sums on `D_QCoh`**: on `D(𝒪)` it is left adjoint to
+`Rf_*`, and `D_QCoh` is closed under direct sums in `D(𝒪)` on both sides. -/
+instance preservesColimitsOfShape_quasiCoherentDerivedPullback (J : Type u) :
+    PreservesColimitsOfShape (Discrete J) (quasiCoherentDerivedPullback' f) := by
+  have := DerivedPushforward.derivedQuasicoherent_isClosedUnderCoproducts X J
+  have := DerivedPushforward.derivedQuasicoherent_isClosedUnderCoproducts Y J
+  let ιX := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := X.Modules)
+    (SheafOfModules.isQuasicoherent X.ringCatSheaf))
+  let ιY := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := Y.Modules)
+    (SheafOfModules.isQuasicoherent Y.ringCatSheaf))
+  have : PreservesColimitsOfShape (Discrete J) ιY := inferInstance
+  have : PreservesColimitsOfShape (Discrete J) (derivedPullback f) :=
+    (derivedAdjunction f).leftAdjoint_preservesColimits.1
+  have : PreservesColimitsOfShape (Discrete J) (quasiCoherentDerivedPullback' f ⋙ ιX) :=
+    inferInstanceAs (PreservesColimitsOfShape (Discrete J) (ιY ⋙ derivedPullback f))
+  exact preservesColimitsOfShape_of_reflects_of_preserves _ ιX
+
+section Comparison
+
+variable [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
+    IsIso (projectionFormulaMap f hpush α E K)]
+  {a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X}
+  (adj : quasiCoherentDerivedPushforward f hpush ⊣ a)
+
+/-! ### The dévissage -/
+
+section DevissageDual
+
+variable (L : quasiCoherentDerivedCategory Y)
+  [(quasiCoherentDerivedPullbackTensorRight f (a.obj L)).CommShift ℤ]
+  [(quasiCoherentDerivedTensorRight Y L ⋙ a).CommShift ℤ]
+  [(quasiCoherentDerivedPullbackTensorRight f (a.obj L)).IsTriangulated]
+  [(quasiCoherentDerivedTensorRight Y L ⋙ a).IsTriangulated]
+  [∀ J : Type u, PreservesColimitsOfShape (Discrete J)
+    (quasiCoherentDerivedPullbackTensorRight f (a.obj L))]
+  [∀ J : Type u, PreservesColimitsOfShape (Discrete J)
+    (quasiCoherentDerivedTensorRight Y L ⋙ a)]
+
+/-- **The dévissage with dualizable generators and no compatibility with the shift.** If the
+two sides of the comparison map are exact and commute with direct sums as functors of `K`, if
+`α` is the oplax structure of the strong monoidal functor `Lf^*`, and if `D_QCoh(𝒪_Y)` is
+compactly generated by a family `E` all of whose shifts are dualizable, then the comparison map
+is invertible at every `K`. -/
+theorem isIso_compareWithPullbackTensor_of_isCompactlyGenerated
+    [(quasiCoherentDerivedPullback' f).Monoidal]
+    (hα : ∀ P Q : quasiCoherentDerivedCategory Y, α.app (P, Q) =
+      (quasiCoherentDerivedPullback' f).map
+          (((quasiCoherentDerivedTensorIsoCurriedTensor Y).hom.app Q).app P) ≫
+        Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f) Q P ≫
+        ((quasiCoherentDerivedTensorIsoCurriedTensor X).inv.app
+          ((quasiCoherentDerivedPullback' f).obj Q)).app
+          ((quasiCoherentDerivedPullback' f).obj P)) {ι : Type u}
+    (E : ι → quasiCoherentDerivedCategory Y) (hEc : ∀ i, IsCompactObject.{u} (E i))
+    (hE : ∀ Z : quasiCoherentDerivedCategory Y,
+      ((ofObj E).shiftClosure ℤ).rightOrthogonal Z → IsZero Z)
+    (hdual : ∀ (i : ι) (n : ℤ), Nonempty (HasRightDual ((E i)⟦n⟧)))
+    (K : quasiCoherentDerivedCategory Y) :
+    IsIso (compareWithPullbackTensor f hpush α adj K L) := by
+  have := hasCoproducts_quasiCoherentDerivedCategory Y
+  exact DCAG.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift
+    (compareWithPullbackTensorNatTrans f hpush α adj L) E hEc hE
+    (fun i n => by
+      obtain ⟨h⟩ := hdual i n
+      exact isIso_compareWithPullbackTensor_of_exactPairing f hpush α hα adj _
+        ((E i)⟦n⟧)ᘁ L) K
+
+end DevissageDual
+
+end Comparison
+
+/-! ### The displayed map for a perfect proper morphism of Noetherian schemes -/
+
+section PerfectProper
+
+variable [IsNoetherian X] [IsNoetherian Y] [Perfect f] [IsProper f]
+  [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
+    IsIso (projectionFormulaMap f hpush α E K)]
+  (ρ : (quasiCoherentDerivedTensor Y).flip.obj (derivedStructureSheaf Y) ≅ 𝟭 _)
+
+/-- The right-hand side `K ↦ f^×(K ⊗ᴸ 𝒪_Y)` of the comparison map at `L = 𝒪_Y` is the twisted
+inverse image, through the right unitor. -/
+def twistedInverseImageTensorRightIso :
+    quasiCoherentDerivedTensorRight Y (derivedStructureSheaf Y) ⋙ twistedInverseImage f hpush ≅
+      twistedInverseImage f hpush :=
+  Functor.isoWhiskerRight ρ _ ≪≫ Functor.leftUnitor _
+
+/-- **Equation 48.8.0.1 for the twisted inverse image of a perfect proper morphism of
+Noetherian schemes, from a compact generating family with dualizable shifts**: if `α` is the
+oplax structure of the strong monoidal functor `Lf^*`, if the left-hand side
+`K ↦ Lf^*K ⊗ᴸ f^×𝒪_Y` is exact, and if `D_QCoh(𝒪_Y)` is generated by a family `E` of compact
+objects all of whose shifts are dualizable, then the map `Lf^*K ⊗ᴸ f^×𝒪_Y ⟶ f^×K` is an
+isomorphism for every `K`. -/
+theorem isIso_twistedInverseImageCompareWithPullback_of_isCompactlyGenerated
+    [(quasiCoherentDerivedPullback' f).Monoidal]
+    (hα : ∀ P Q : quasiCoherentDerivedCategory Y, α.app (P, Q) =
+      (quasiCoherentDerivedPullback' f).map
+          (((quasiCoherentDerivedTensorIsoCurriedTensor Y).hom.app Q).app P) ≫
+        Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f) Q P ≫
+        ((quasiCoherentDerivedTensorIsoCurriedTensor X).inv.app
+          ((quasiCoherentDerivedPullback' f).obj Q)).app
+          ((quasiCoherentDerivedPullback' f).obj P))
+    {ι : Type u} (E : ι → quasiCoherentDerivedCategory Y) (hEc : ∀ i, IsCompactObject.{u} (E i))
+    (hE : ∀ Z : quasiCoherentDerivedCategory Y,
+      ((ofObj E).shiftClosure ℤ).rightOrthogonal Z → IsZero Z)
+    (hdual : ∀ (i : ι) (n : ℤ), Nonempty (HasRightDual ((E i)⟦n⟧)))
+    (K : quasiCoherentDerivedCategory Y) :
+    IsIso (twistedInverseImageCompareWithPullback f hpush α ρ K) := by
+  let adj := twistedInverseImageAdjunction f hpush
+  let := adj.rightAdjointCommShift ℤ
+  let := adj.commShift_of_leftAdjoint ℤ
+  have : (twistedInverseImage f hpush).IsTriangulated := adj.isTriangulated_rightAdjoint
+  have hsum : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (twistedInverseImage f hpush) :=
+    preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward_of_hpush f hpush adj
+  let e := (twistedInverseImageTensorRightIso f hpush ρ).symm
+  let := Functor.CommShift.ofIso e ℤ
+  have := Functor.CommShift.ofIso_compatibility e ℤ
+  have : (quasiCoherentDerivedTensorRight Y (derivedStructureSheaf Y) ⋙
+      twistedInverseImage f hpush).IsTriangulated := Functor.isTriangulated_of_iso e
+  have : ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
+      (quasiCoherentDerivedTensorRight Y (derivedStructureSheaf Y) ⋙
+        twistedInverseImage f hpush) := fun J =>
+    have := hsum J
+    preservesColimitsOfShape_of_natIso e
+  have h₁ : IsIso (compareWithPullbackTensor f hpush α adj K (derivedStructureSheaf Y)) :=
+    isIso_compareWithPullbackTensor_of_isCompactlyGenerated f hpush α adj
+      (derivedStructureSheaf Y) hα E hEc hE hdual K
+  have h₂ : IsIso ((twistedInverseImage f hpush).map (ρ.hom.app K)) := inferInstance
+  change IsIso (compareWithPullbackTensor f hpush α adj K (derivedStructureSheaf Y) ≫
+    (twistedInverseImage f hpush).map (ρ.hom.app K))
+  infer_instance
+
+end PerfectProper
+
+end DCAG.Duality
+
+end

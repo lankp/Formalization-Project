@@ -4,8 +4,7 @@ Review the changed `.lean` files against `AGENTS.md`, and Mathlib's conventions 
 what is found.  Adapted from BridgelandStability (<https://github.com/mattrobball/BridgelandStability>,
 Apache-2.0), `.claude/commands/mathlib-review.md`.
 
-Never change a pinned statement or a tag while fixing: report the finding (hard rule 4).  Files of
-`StacksProject/` change only where the brief names them (hard rule 8).
+Never change a pinned statement or a tag while fixing: report the finding (hard rule 4).
 
 ## Phase 1: Identify changes
 
@@ -48,8 +47,8 @@ each lift.  Typeclass assumptions stronger than the proof needs (`Ring` for `Sem
 for `Finite`, needless `Nonempty`); concrete types where an abstract structure works; incomplete
 API (missing `_iff`, `_comm`, `_assoc`, iso without hom); useful `private` helpers; equivalent
 forms without a simp lemma choosing one.  What Mathlib or AxiomMath already has (search
-`.lake/packages/mathlib`, `StacksProject/`); a notion defined twice here; a general result about
-their types outside `ForMathlib/` or `ForStacks/`.  A generalization that does not come for free
+`.lake/packages/mathlib`, the files taken from AxiomMath); a notion defined twice here; a general result that
+stands in a later part than its content.  A generalization that does not come for free
 is a row of `results/TODO.md`, not part of this change.
 
 ## Phase 3: Fix

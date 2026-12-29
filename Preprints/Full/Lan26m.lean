@@ -3,107 +3,123 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Affine.Defs
-import FourierMukai.AlgebraicSpace.Birational.Defs
-import FourierMukai.AlgebraicSpace.Coherent.Supported.Defs
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import FourierMukai.AlgebraicSpace.EtaleLocalRing.Defs
-import FourierMukai.AlgebraicSpace.EulerCharacteristic.Defs
-import FourierMukai.AlgebraicSpace.FieldSpaceRingHom.Defs
-import FourierMukai.AlgebraicSpace.Localization.Defs
-import FourierMukai.AlgebraicSpace.OverRat.Defs
-import FourierMukai.AlgebraicSpace.QuasiExcellent.Defs
-import FourierMukai.AlgebraicSpace.ZariskiSite.Defs
-import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.DirectImageLocalization.AcyclicChain.Defs
-import FourierMukai.DirectImageLocalization.BaseIdeal.Defs
-import FourierMukai.DirectImageLocalization.Defs
-import FourierMukai.DirectImageLocalization.Koszul.Defs
-import FourierMukai.DirectImageLocalization.Limits.Defs
-import FourierMukai.DirectImageLocalization.Linear.Defs
-import FourierMukai.DirectImageLocalization.LocalReduction.Defs
-import FourierMukai.DirectImageLocalization.ZariskiSite.Defs
-import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.RetractDense.Defs
-import FourierMukai.ForMathlib.FieldTheory.KummerExtension.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.CrepantDivisor.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorFunctions.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.DivisorIdeal.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Hurwitz.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Pairs.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.Ramification.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatAmple.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatCartier.Pullback.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RatLinearEquivalence.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RationalSection.Pullback.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RegularPullback.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyBig.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.RelativelyNef.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.StrictNormalCrossings.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Divisors.WeilDivisor.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Duality.FieldTrace.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.KummerCover.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.LogResolution.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.BirationalTransform.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.NormalModel.Discrepancy.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Morphisms.Birational.StrictTransform.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.NormalizationIn.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Properties.ExcellentOverRat.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
-import FourierMukai.ForStacks.RingTheory.KummerAlgebra.Defs
-import FourierMukai.RelativelyPerfect.Defs
-import FourierMukai.Toric.Space.Defs
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingSheafProductFactor
-import StacksFrontier.AlgebraicGeometry.AmplePullback.Affine
-import StacksFrontier.AlgebraicGeometry.Blowup.ReesAlgebra.BlowUp
-import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartierAffineLocal
-import StacksFrontier.AlgebraicGeometry.Duality.Compactification.ShriekComposition
-import StacksFrontier.AlgebraicGeometry.Duality.DualizingComplexUniqueness
-import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DerivedStalkModel
-import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointPushforward.FiniteTwistedInverseImage
-import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekDualizingComplexOfCharts
-import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekEtale
-import StacksFrontier.AlgebraicGeometry.FunctionField.DominantMap
-import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RelativeRegularImmersion.Containing
-import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Basic
-import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Stability
-import StacksFrontier.AlgebraicGeometry.Morphisms.Closure.SchemeTheoreticallyDense
-import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange
-import StacksFrontier.AlgebraicGeometry.NormalizationBaseChangeBirational.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.BlowupPropernessAndStrictTransformImage
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceIdealOrderIso
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentDevissageFiltration
-import StacksFrontier.AlgebraicGeometry.Spaces.DerivedSupportTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
-import StacksFrontier.AlgebraicGeometry.Spaces.FormalFunctionsGeometricStalk
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Proper
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackCompositionPullbackData
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedOnComplement
-import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTopDegree
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSingleCounit
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleRepresentableBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.InfinitesimalNeighbourhoodImmersion
-import StacksFrontier.AlgebraicGeometry.Variety.NumericalIntersection
-import StacksFrontier.CategoryTheory.Triangulated.Quotient
-import StacksFrontier.Homology.Tor.DerivedExtensionScalars
-import StacksFrontier.RingTheory.Dualizing.Complex
-import StacksFrontier.RingTheory.Excellent.Basic
-import StacksFrontier.RingTheory.Henselian.HenselizationCompletion
-import StacksFrontier.RingTheory.Henselian.StrictHenselization.OfHenselization
-import StacksFrontier.RingTheory.KrullDimension.SystemOfParameters.Regular
-import StacksFrontier.RingTheory.Regular.RegularRingHom
-import StacksFrontier.RingTheory.RegularLocalRing.SystemOfParameters
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affine.Defs
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Supported.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EulerCharacteristic.Defs
+import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.FieldSpaceRingHom.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Localization.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OverRat.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.QuasiExcellent.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ZariskiSite.Defs
+import TriangulatedCategories.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.AcyclicChain.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.BaseIdeal.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Koszul.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Limits.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Linear.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.LocalReduction.Defs
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.ZariskiSite.Defs
+import Preliminaries.Categories.ObjectProperty.RetractDense.Defs
+import Preliminaries.Fields.KummerExtension.Defs
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CrepantDivisor.Defs
+import SchemeTheory.Divisors.DivisorFunctions.Defs
+import SchemeTheory.Divisors.DivisorIdeal.Defs
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Hurwitz.Defs
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Defs
+import SchemeTheory.Divisors.Ramification.Defs
+import SchemeTheory.Divisors.RatAmple.Defs
+import SchemeTheory.Divisors.RatCartier.Defs
+import SchemeTheory.Divisors.RatCartier.Pullback.Defs
+import SchemeTheory.Divisors.RatLinearEquivalence.Defs
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Pullback.Defs
+import SchemeTheory.Divisors.RegularPullback.Defs
+import SchemeTheory.Divisors.RelativelyBig.Defs
+import SchemeTheory.Divisors.RelativelyNef.Defs
+import SchemeTheory.Divisors.StrictNormalCrossings.Defs
+import SchemeTheory.Divisors.WeilDivisor.Defs
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.FieldTrace.Defs
+import SchemeTheory.MorphismsOfSchemes.KummerCover.Defs
+import SchemeTheory.MorphismsOfSchemes.Birational.LogResolution.Defs
+import SchemeTheory.Divisors.BirationalTransform.Defs
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.NormalModel.Discrepancy.Defs
+import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Defs
+import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Defs
+import SchemeTheory.PropertiesOfSchemes.ExcellentOverRat.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Modules.ModulesLinearOver.Defs
+import Preliminaries.CommutativeAlgebra.KummerAlgebra.Defs
+import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import AlgebraicSpaceTheory.ToricSpaces.Defs
+import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactor
+import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
+import SchemeTheory.Divisors.ReesAlgebra.BlowUp
+import SchemeTheory.Divisors.EffectiveCartierAffineLocal
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Compactification.ShriekComposition
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AlgebraicGeometry.Duality.DualizingComplexUniqueness
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.FiniteTwistedInverseImage
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekEtale
+import SchemeTheory.ConstructionsOfSchemes.FunctionField.DominantMap
+import SchemeTheory.Divisors.Containing
+import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
+import SchemeTheory.MorphismsOfSchemes.Birational.Stability
+import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
+import SchemeTheory.MorphismsOfSchemes.Projective.BaseChange
+import SchemeTheory.Varieties.NormalizationBaseChangeBirational.Basic
+import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.BlowupPropernessAndStrictTransformImage
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageFiltration
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackCompositionPullbackData
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplement
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTopDegree
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSingleCounit
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
+import SchemeTheory.Varieties.NumericalIntersection
+import Preliminaries.DerivedCategories.Quotient
+import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
+import Preliminaries.MoreOnAlgebra.Dualizing.Complex
+import Preliminaries.MoreOnAlgebra.Excellent.Basic
+import Mathlib.RingTheory.AdicCompletion.LocalRing
+import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
+import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+import Preliminaries.CommutativeAlgebra.Henselian.HenselizationUniversalProperty
+import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.FlatnessAndReducedness
+import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.NormalityAndDimension
+import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.NoetherianCompletions
+import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.DepthRegularityAndFibres
+import Mathlib.Algebra.Polynomial.Lifts
+import Mathlib.RingTheory.Henselian
+import Mathlib.RingTheory.IsTensorProduct
+import Mathlib.LinearAlgebra.TensorProduct.Quotient
+import Preliminaries.CommutativeAlgebra.HenselizationUniverse.Basic
+import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
+import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.OfHenselization
+import Preliminaries.CommutativeAlgebra.KrullDimension.SystemOfParameters.Regular
+import Preliminaries.MoreOnAlgebra.RegularRingHom
+import Preliminaries.CommutativeAlgebra.RegularLocalRing.SystemOfParameters
 
 /-!
 # The numbered results of [Lan26m] proved in the third tier
 
-Each numbered result of [Lan26m] whose tagged declaration needs the modules of `FourierMukaiFull`,
+Each numbered result of [Lan26m] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometryFull`,
 stated against the vocabulary of the `Defs.lean` files it imports and proved by `sorry`: the
 challenge of Lake's comparator `comparator/Full/Lan26m.json`, whose solution is
-`FourierMukaiTest/Comparator/Full/Lan26m.lean`.  A theorem is named after the label of its result.
+`test/Comparator/Full/Lan26m.lean`.  A theorem is named after the label of its result.
 The results not stated are listed, with the reason, in `Preprints/Lan26m.todo`.
 
 ## References
@@ -117,16 +133,16 @@ section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space DerivedCategory
-open FourierMukai FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
-open FourierMukai.DirectImageLocalization
-open FourierMukai.IntegralTransform FourierMukai.IntegralTransform.Elliptic
+open DCAG DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
+open DCAG.DirectImageLocalization
+open DCAG.IntegralTransform DCAG.IntegralTransform.Elliptic
 
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -165,7 +181,7 @@ theorem lem_basic_r (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f
 /-- **Lemma 2.9 (2)** (`lem:basic-coh`), first claim: for a proper morphism `f : Y ⟶ X` to a
 Noetherian algebraic space, `Rf_*` maps `D^-_coh(Y)` into `D^-_coh(X)`.  The objects of `D^-_coh`
 are the pseudo-coherent ones (Stacks 08IK), and `Rf_*` preserves these by
-`FourierMukai.Openness.isPseudoCoherent_push_of_isProper`.
+`DCAG.Openness.isPseudoCoherent_push_of_isProper`.
 
 Source statement: The functor $\mathbf{R}f_\ast$ maps $D^-_{\operatorname{coh}}(Y)$ into
 $D^-_{\operatorname{coh}}(X)$. -/
@@ -1344,7 +1360,7 @@ through `Spec B`
 (`AlgebraicGeometry.Space.isCartesianOnAffineChartDiagrams_of_isQuasicoherentOnSite`). -/
 theorem lem_preliminaries_etale_local_ring_stalk (x : GeometricPoint B S hS X.1)
     (F : Space.Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
-    ∃ (σ : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
+    ∃ (σ : ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
           (strictHenselizationSpace X x).1 (strictHenselizationSpace X x).2).O)).obj.obj
             (.op (idChart B S hS (strictHenselizationObj X.2 x))) ≃+* etaleLocalRing B S hS X.1 x)
       (e : ((modulePullback B S hS (strictHenselizationSpaceHom X x)).obj F).val.obj
@@ -1834,7 +1850,7 @@ theorem lem_spaces_qe_etale {X : AlgebraicSpaces B S hS}
 
 section ZariskiSite
 
-open AlgebraicGeometry.BigFppfOver Stacks.DerivedTensor.RingedSite DerivedCategory.TStructure
+open AlgebraicGeometry.BigFppfOver DCAG.DerivedTensor.RingedSite DerivedCategory.TStructure
 open Opposite
 
 variable (T : BigFppfOver B S hS)
@@ -1848,11 +1864,11 @@ Source statement: "The functor $\mathbf{L}\varepsilon_X^\ast$ restricts to an eq
 $D_{\operatorname{qc}}(X_{\textrm{Zar}}) \to D_{\operatorname{qc}}(X)$ with quasi-inverse
 $\mathbf{R}(\varepsilon_X)_\ast$. [...]" -/
 theorem lem_sites_comparison_equivalence :
-    IsEquivalenceOn (Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T))
+    IsEquivalenceOn (DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T))
         (Dqc (schemeSpace T)) (schemeAssociated T) ∧
-      (∀ E, Dqc (schemeSpace T) E → Stacks.Duality.derivedQuasiCoherent
+      (∀ E, Dqc (schemeSpace T) E → DCAG.Duality.derivedQuasiCoherent
         ((toScheme B S hS).obj T) ((schemeRestriction T).obj E)) ∧
-      (∀ E, Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E →
+      (∀ E, DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E →
         IsIso ((schemeAssociatedAdjunction T).unit.app E)) ∧
       ∀ E, Dqc (schemeSpace T) E → IsIso ((schemeAssociatedAdjunction T).counit.app E) := by
   sorry
@@ -1903,7 +1919,7 @@ Source statement: "Moreover, for $E \in D_{\operatorname{qc}}(X_{\textrm{Zar}})$
 $$H^i(X_{\textrm{Zar}}, E) \cong H^i(X, \mathbf{L}\varepsilon_X^\ast E).$$" -/
 theorem lem_sites_comparison_equivalence_cohomology_groups
     (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
-    (hE : Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (i : ℤ) :
+    (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (i : ℤ) :
     letI : Linear Γ((toScheme B S hS).obj T, ⊤)
         (Scheme.Modules.Sheaves ((toScheme B S hS).obj T)) :=
       modulesLinear _ (Over.mk ((toScheme B S hS).map (𝟙 T) ≫ ((toScheme B S hS).obj T).toSpecΓ))
@@ -2009,7 +2025,7 @@ $D_{\operatorname{qc}}(X_{\textrm{Zar}})$ vanishes on $X \setminus T$ if, and on
 $\mathbf{L}\varepsilon_X^\ast E$ is supported in $T$." -/
 theorem lem_sites_comparison_morphisms_supports (U : ((toScheme B S hS).obj X).Opens)
     (E : DerivedCategory ((toScheme B S hS).obj X).Modules)
-    (hE : Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj X) E) :
+    (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj X) E) :
     IsZero ((Scheme.Modules.derivedPullback U.ι).obj E) ↔
       supp (schemeSpace X) ((schemeAssociated X).obj E) ⊆
         schemePointsHomeomorph B S hS X ⁻¹' (U : Set ((toScheme B S hS).obj X))ᶜ := by
@@ -2029,7 +2045,7 @@ with the following property. For every $E \in D_{\operatorname{qc}}(X_{\textrm{Z
 \eta_{\mathbf{L}\varepsilon_X^\ast E}.$$" -/
 theorem lem_sites_comparison_morphisms [QuasiCompact ((toScheme B S hS).map f)]
     [QuasiSeparated ((toScheme B S hS).map f)] :
-    (∀ E, Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj Y) E →
+    (∀ E, DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj Y) E →
       IsIso ((schemeAssociatedPushMap f).app E)) ∧
     ∀ E, (schemeAssociated X).map ((Scheme.Modules.derivedPullbackPushforwardAdjunction
           ((toScheme B S hS).map f)).unit.app E) ≫ (schemeAssociatedPushMap f).app
@@ -2047,7 +2063,7 @@ $\eta_{\mathbf{L}\varepsilon_X^\ast E}$ is." -/
 theorem lem_sites_comparison_morphisms_units
     [QuasiCompact ((toScheme B S hS).map f)] [QuasiSeparated ((toScheme B S hS).map f)]
     (E : DerivedCategory ((toScheme B S hS).obj X).Modules)
-    (hE : Stacks.Duality.derivedQuasiCoherent ((toScheme B S hS).obj X) E) :
+    (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj X) E) :
     IsIso ((Scheme.Modules.derivedPullbackPushforwardAdjunction
         ((toScheme B S hS).map f)).unit.app E) ↔
       IsIso ((pullPushAdj (schemeSpaceMap f)).unit.app ((schemeAssociated X).obj E)) := by
@@ -2070,7 +2086,7 @@ end ZariskiSite
 
 section AffineScheme
 
-open AlgebraicGeometry.BigFppfOver FourierMukai.AlgebraicSpace.Affine
+open AlgebraicGeometry.BigFppfOver DCAG.AlgebraicSpace.Affine
 
 variable (U : BigFppfOver B S hS) [IsAffine ((toScheme B S hS).obj U)]
 
@@ -2164,7 +2180,7 @@ theorem lem_sites_affine_coherent
           Module.Finite Γ((toScheme B S hS).obj U, ⊤) N)
       (DerivedCategoryB.derivedCategoryBBounded (coh (space U))) (derivedAssociated U) ∧
     IsEquivalenceOn (fun M : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) ↦
-        StacksDraft.PseudoCoherence.IsPseudoCoherent M)
+        DCAG.PseudoCoherence.IsPseudoCoherent M)
       (DminusCoh (space U)) (derivedAssociated U) := by
   sorry
 
@@ -2471,7 +2487,7 @@ theorem lem_limits_descent_hom [IsAffine ((toScheme B S hS).obj U)]
     [∀ j, IsAffine ((toScheme B S hS).obj (T.stage j))]
     [∀ j, IsLocallyNoetherian ((toScheme B S hS).obj (T.stage j))]
     [IsAffine ((toScheme B S hS).obj T.limit)]
-    (hT : Stacks.IsStagesColimit
+    (hT : DCAG.IsStagesColimit
       (fun _ _ h x ↦ (representedAffineCommRingCatHom B S hS (T.transition h)).hom x)
       (fun j x ↦ (representedAffineCommRingCatHom B S hS (T.proj j)).hom x))
     (hflat : ∀ i j (h : i ≤ j), (representedAffineCommRingCatHom B S hS (T.transition h)).hom.Flat)
@@ -2500,7 +2516,7 @@ theorem lem_limits_descent_module {J : Type u} [Preorder J] [IsDirectedOrder J] 
     [IsLocallyNoetherian ((toScheme B S hS).obj U)]
     [∀ j, IsLocallyNoetherian ((toScheme B S hS).obj (T.stage j))]
     [IsLocallyNoetherian ((toScheme B S hS).obj T.limit)]
-    (hT : Stacks.IsStagesColimit
+    (hT : DCAG.IsStagesColimit
       (fun _ _ h x ↦ (representedAffineCommRingCatHom B S hS (T.transition h)).hom x)
       (fun j x ↦ (representedAffineCommRingCatHom B S hS (T.proj j)).hom x))
     (hY : IsNoetherianSpace Y) (hf : IsFiniteType B S hS f.hom)
@@ -2526,7 +2542,7 @@ theorem lem_limits_descent_object {J : Type u} [Preorder J] [Nonempty J] [IsDire
     [∀ j, IsAffine ((toScheme B S hS).obj (T.stage j))]
     [∀ j, IsLocallyNoetherian ((toScheme B S hS).obj (T.stage j))]
     [IsAffine ((toScheme B S hS).obj T.limit)]
-    (hT : Stacks.IsStagesColimit
+    (hT : DCAG.IsStagesColimit
       (fun _ _ h x ↦ (representedAffineCommRingCatHom B S hS (T.transition h)).hom x)
       (fun j x ↦ (representedAffineCommRingCatHom B S hS (T.proj j)).hom x))
     (hflat : ∀ i j (h : i ≤ j), (representedAffineCommRingCatHom B S hS (T.transition h)).hom.Flat)
@@ -2602,7 +2618,7 @@ factors through $\pi_C$, and every morphism $C \to B$ factors through $\iota_C$.
 Here `K_n` and `K_n^∨` are formed with the derived tensor product of `D(R)`; `K_n` is represented by
 the Koszul complex (`DerivedCategory.Koszul.nonempty_derivedKoszul_iso_obj`).  The
 factorizations hold for each `n` for which the splittings hold
-(`FourierMukai.DirectImageLocalization.exists_eq_comp_koszulπ_and_exists_eq_koszulι_comp`).  The
+(`DCAG.DirectImageLocalization.exists_eq_comp_koszulπ_and_exists_eq_koszulι_comp`).  The
 ring `R` need not be Noetherian. -/
 theorem lem_koszul_factor (hY : IsNoetherianSpace Y)
     (x : List Γ((toScheme B S hS).obj U, ⊤)) {C : D B S hS Y}
@@ -3910,7 +3926,7 @@ end
 
 section Completion
 
-open IsLocalRing FourierMukai.CategoricalPreliminaries
+open IsLocalRing DCAG.CategoricalPreliminaries
 
 variable {Y' : AlgebraicSpaces B S hS} {R R' : Type u} [CommRing R] [CommRing R'] [Algebra R R']
   {T T' : BigFppfOver B S hS} {e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R)}
@@ -4388,7 +4404,7 @@ theorem thm_ascent [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
     (hU : IsNoetherianSpace (Affine.space U)) (p : W ⟶ Affine.space U) (hp : IsProperHom p)
     (h : IsStructureUnitIso p) (J : Ideal Γ((toScheme B S hS).obj U, ⊤)) (j : V ⟶ W)
     (hj : IsClosedImmersion B S hS j.hom)
-    (hI : Stacks.Sites.idealSmul (M := SheafOfModules.unit (structureRingSheaf B S hS W))
+    (hI : DCAG.Sites.idealSmul (M := SheafOfModules.unit (structureRingSheaf B S hS W))
       (kernelIdealSheaf B S hS j)
       (baseIdealSheaf p (IsLocalRing.maximalIdeal Γ((toScheme B S hS).obj U, ⊤))) = ⊥)
     (p' : V ⟶ Affine.space (specQuotientOverSite B S hS U J))
@@ -4561,7 +4577,7 @@ theorem lem_appendix_generation_nilpotent (hV : IsNoetherianSpace V) (ι : W ⟶
       ∃ (Fil : ℕ → F.Submodule) (hFil : ∀ j, Fil (j + 1) ≤ Fil j), Fil 0 = ⊤ ∧ Fil n = ⊥ ∧
         ∀ j, IsCoherent B S hS V.1 V.2 (Fil j).toSheafOfModules ∧
           ∃ G : Space.Modules.{u, u} B S hS W.1 W.2, IsCoherent B S hS W.1 W.2 G ∧
-            Nonempty (cokernel (Stacks.SheafOfModules.Submodule.homOfLE (hFil j)) ≅
+            Nonempty (cokernel (DCAG.SheafOfModules.Submodule.homOfLE (hFil j)) ≅
               (modulePushforward B S hS ι).obj G) := by
   sorry
 
@@ -4891,7 +4907,7 @@ Its complement is scheme theoretically dense, and hence dense."
 
 It is not needed that `X` is Noetherian. -/
 theorem remind_blow_up_exceptional_divisor :
-    Stacks.Divisors.IsEffectiveCartierDivisor (I.comap (blowUpToBase I)) ∧
+    DCAG.Divisors.IsEffectiveCartierDivisor (I.comap (blowUpToBase I)) ∧
       Scheme.Opens.IsSchemeTheoreticallyDense (I.comap (blowUpToBase I)).support.compl ∧
       Dense (blowUpToBase I ⁻¹ᵁ I.support.compl : Set (blowUp I)) := by
   sorry
@@ -4950,7 +4966,7 @@ end ProperMorphisms
 
 section Dualizing
 
-open Stacks.Duality CategoryTheory.Limits
+open DCAG.Duality CategoryTheory.Limits
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance] MvPolynomial.gradedAlgebra
@@ -4963,12 +4979,12 @@ Source statement: "Let $S$ be a Noetherian scheme with a dualizing complex $\ome
 Consider a proper morphism $g\colon Z \to S$ of schemes with $Z$ regular. Then
 $g^!\omega^\bullet_S$ is a dualizing complex on $Z$."
 
-The functor `g^!` is AxiomMath's `Stacks.Duality.upperShriek`, formed with any compactification `j`
+The functor `g^!` is AxiomMath's `DCAG.Duality.schemeShriek`, formed with any compactification `j`
 of `g`.  It is not needed that `Z` is regular. -/
 theorem lem_unit_generic_dualizing {S Z : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] (g : Z ⟶ S)
     [IsProper g] (j : CompactificationOf (Over.mk (ftsHomToBase g).left))
     (K : quasiCoherentDerivedCategory S) (hK : IsDualizingComplex K.obj) :
-    IsDualizingComplex ((upperShriek (ftsHomToBase g) j).obj K).obj := by
+    IsDualizingComplex ((schemeShriek (ftsHomToBase g) j).obj K).obj := by
   sorry
 
 /-- **Lemma 8.10** (`lem:unit-generic-dualizing`), second claim: let `S` be a Noetherian scheme with
@@ -4982,8 +4998,8 @@ $g^!\omega^\bullet_S$ is a dualizing complex on $Z$. Moreover, for every connect
 of $Z$, there exist an invertible $\mathcal{O}_{Z_0}$-module $\omega$ and an integer $m$ such that
 the restriction of $g^!\omega^\bullet_S$ to $Z_0$ is isomorphic to $\omega[m]$."
 
-The first claim is AxiomMath's `Stacks.Duality.isDualizingComplex_upperShriek_obj`
-([Stacks, Tag 0AA3]).  The functor `g^!` is AxiomMath's `Stacks.Duality.upperShriek`, formed with
+The first claim is AxiomMath's `DCAG.Duality.isDualizingComplex_upperShriek_obj`
+([Stacks, Tag 0AA3]).  The functor `g^!` is AxiomMath's `DCAG.Duality.schemeShriek`, formed with
 any compactification `j` of `g`.  The component `Z₀` is given as the open subset whose underlying
 set is the connected component of `z`; every connected component is open, as `Z` is Noetherian. -/
 theorem lem_unit_generic_dualizing_components {S Z : Scheme.{u}}
@@ -4994,7 +5010,7 @@ theorem lem_unit_generic_dualizing_components {S Z : Scheme.{u}}
     ∃ (L : Z₀.toScheme.Modules) (m : ℤ),
       SheafOfModules.IsInvertible Z₀.toScheme.sheaf.obj Z₀.toScheme.ringCatSheaf.property L ∧
       Nonempty ((Scheme.Modules.restrictFunctor Z₀.ι).mapDerivedCategory.obj
-        ((upperShriek (ftsHomToBase g) j).obj K).obj ≅
+        ((schemeShriek (ftsHomToBase g) j).obj K).obj ≅
           ((DerivedCategory.singleFunctor Z₀.toScheme.Modules 0).obj L)⟦m⟧) := by
   sorry
 
@@ -5048,7 +5064,7 @@ end RelativeDivisors
 
 section DualizingComplexes
 
-open Stacks.Duality
+open DCAG.Duality
 
 section
 
@@ -5064,9 +5080,9 @@ The scheme is only locally Noetherian; the invertible sheaf is placed in degree 
 by `-m`. -/
 theorem remind_vanishing_dualizing_complexes_uniqueness {W : Scheme.{u}} [IsLocallyNoetherian W]
     [ConnectedSpace W] (K K' : DerivedCategory W.Modules)
-    (hK : Stacks.Duality.IsDualizingComplex K) (hK' : Stacks.Duality.IsDualizingComplex K') :
+    (hK : DCAG.Duality.IsDualizingComplex K) (hK' : DCAG.Duality.IsDualizingComplex K') :
     letI := Scheme.Modules.derivedMonoidal W
-    ∃ (m : ℤ) (ℒ : W.Modules), Stacks.SheafOfModules.Tensor.IsInvertibleModule W.sheaf ℒ ∧
+    ∃ (m : ℤ) (ℒ : W.Modules), DCAG.SheafOfModules.Tensor.IsInvertibleModule W.sheaf ℒ ∧
       Nonempty (K' ≅ MonoidalCategory.tensorObj K
         ((DerivedCategory.singleFunctor W.Modules m).obj ℒ)) := by
   sorry
@@ -5078,7 +5094,7 @@ Source statement: "The stalk of a dualizing complex at a point is a dualizing co
 ring." -/
 theorem remind_vanishing_dualizing_complexes_stalks {X : Scheme.{u}} [IsLocallyNoetherian X]
     [HasDerivedCategory.{w} X.Modules] {K : DerivedCategory X.Modules}
-    (hK : Stacks.Duality.IsDualizingComplex K) (x : X) :
+    (hK : DCAG.Duality.IsDualizingComplex K) (x : X) :
     Dualizing.IsDualizingComplex ((modulesStalkFunctor x).mapDerivedCategory.obj K) := by
   sorry
 
@@ -5111,12 +5127,12 @@ Source statement: "Let $W$ be a Noetherian scheme with a dualizing complex $\ome
 $g\colon Y \to W$ be a separated morphism of finite type.  Then $g^!\omega^\bullet_W$ is a dualizing
 complex on $Y$."
 
-The functor `g^!` is AxiomMath's `Stacks.Duality.upperShriek` ([Stacks, Tag 0A9Y]), formed with any
+The functor `g^!` is AxiomMath's `DCAG.Duality.schemeShriek` ([Stacks, Tag 0A9Y]), formed with any
 compactification `j` of `g`. -/
 theorem remind_vanishing_dualizing_complexes_shriek (g : Y ⟶ W) [IsSeparated g]
     [LocallyOfFiniteType g] [QuasiCompact g] (j : CompactificationOf (Over.mk g))
     (K : quasiCoherentDerivedCategory W) (hK : IsDualizingComplex K.obj) :
-    IsDualizingComplex ((upperShriek (ftsHomToBase g) j).obj K).obj := by
+    IsDualizingComplex ((schemeShriek (ftsHomToBase g) j).obj K).obj := by
   sorry
 
 /-- **Reminder 9.7 (1)** (`remind:vanishing-dualizing-complexes`), the twisted inverse image of a
@@ -5142,7 +5158,7 @@ for each compactification `j` of `g`. -/
 theorem remind_vanishing_dualizing_complexes_etale (g : Y ⟶ W) [IsSeparated g]
     [LocallyOfFiniteType g] [QuasiCompact g] [Etale g] (j : CompactificationOf (Over.mk g)) :
     Nonempty ((ObjectProperty.ι _ : quasiCoherentDerivedCategoryPlusOfModel W ⥤ _) ⋙
-        upperShriek (ftsHomToBase g) j ≅
+        schemeShriek (ftsHomToBase g) j ≅
       (ObjectProperty.ι _ : quasiCoherentDerivedCategoryPlusOfModel W ⥤ _) ⋙
         quasiCoherentDerivedPullback' g) := by
   sorry
@@ -5173,7 +5189,7 @@ end DualizingComplexes
 
 section FiniteTrace
 
-open Stacks.Duality Stacks.AlgebraicGeometry.DerivedAffinePushforward
+open DCAG.Duality DCAG.AlgebraicGeometry.DerivedAffinePushforward
 
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
@@ -5208,7 +5224,7 @@ end FiniteTrace
 
 section TraceMaps
 
-open Stacks.Duality
+open DCAG.Duality
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -5239,7 +5255,7 @@ $\mathbf{R}g_\ast\colon D_{\operatorname{qc}}(Y) \to D_{\operatorname{qc}}(W)$ h
 $D^+_{\operatorname{qc}}(W)$ [...]."
 
 The functor `properShriek g` is the right adjoint.  The functor $g^!$ of Reminder 9.7 (1) is
-AxiomMath's `Stacks.Duality.compactificationUpperShriek`, on the bounded below complexes, formed
+AxiomMath's `DCAG.Duality.compactificationUpperShriek`, on the bounded below complexes, formed
 with a compactification `j` of `g`; the isomorphism of functors exists for each `j`.  Both schemes
 are separated and of finite type over a Noetherian scheme `S`; the source has `S = W`. -/
 theorem remind_vanishing_dualizing_trace_restriction {S : Scheme.{u}}
@@ -5507,7 +5523,7 @@ end Divisors
 
 section Pairs
 
-open Stacks.Duality
+open DCAG.Duality
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -5628,7 +5644,7 @@ end Pairs
 
 section Discrepancies
 
-open Stacks.Duality AlgebraicGeometry.Scheme
+open DCAG.Duality AlgebraicGeometry.Scheme
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -5803,7 +5819,7 @@ end Discrepancies
 
 section Normalization
 
-open Stacks.Duality AlgebraicGeometry.Scheme
+open DCAG.Duality AlgebraicGeometry.Scheme
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -6036,7 +6052,7 @@ end Normalization
 
 section FiniteCovers
 
-open Stacks.Duality AlgebraicGeometry.Scheme Stacks.ModuleSkyscraper
+open DCAG.Duality AlgebraicGeometry.Scheme DCAG.ModuleSkyscraper
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -6611,7 +6627,7 @@ end RegularPullback
 
 section RegularBaseChange
 
-open CategoryTheory.Limits Stacks.Duality AlgebraicGeometry.Scheme
+open CategoryTheory.Limits DCAG.Duality AlgebraicGeometry.Scheme
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -6906,11 +6922,11 @@ Source statement: "Moreover, an invertible $\mathcal{O}_V$-module is ample if, a
 relatively ample for $\rho$ [Stacks, Tag 01VK]."
 
 In the source, `X` is the spectrum of a local ring and $\rho$ is projective; it is only needed that
-`X` is affine.  This is `Stacks.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple` of AxiomMath.
+`X` is affine.  This is `DCAG.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple` of AxiomMath.
 -/
 theorem rem_klt_models_divisors_relative_ampleness [IsAffine X] (h : V ⟶ X) (L : V.Modules)
     [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
-    Stacks.RelativeAmple.IsRelativelyAmple h L ↔ Scheme.Modules.IsAmple V L := by
+    DCAG.RelativeAmple.IsRelativelyAmple h L ↔ Scheme.Modules.IsAmple V L := by
   sorry
 
 /-- **Remark 10.6** (`rem:klt-models-divisors`), the independence of `r`: if $E = rD$ is Cartier for
@@ -7089,7 +7105,7 @@ end Models
 
 section CanonicalDivisors
 
-open NormalModel Stacks.Duality
+open NormalModel DCAG.Duality
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -7330,7 +7346,7 @@ theorem lem_klt_models_birational {B : BigFppfSite.{u}} {S : Scheme.{u}}
     [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map ψ)]
     [IsDominant ((BigFppfOver.toScheme B S hS).map ψ)]
     (h : Function.Bijective (functionFieldMap ((BigFppfOver.toScheme B S hS).map ψ))) :
-    FourierMukai.AlgebraicSpace.IsBirationalHom (schemeSpaceMap ψ) := by
+    DCAG.AlgebraicSpace.IsBirationalHom (schemeSpaceMap ψ) := by
   sorry
 
 end FunctionFields
@@ -7393,7 +7409,7 @@ scheme $Y$. The Weil divisors on $Y$ are Cartier [Stacks, Tags 0AG0 and 0AGA]. H
 $\mathcal{O}_Y(-\lceil G \rceil)$ is an invertible ideal of $\mathcal{O}_Y$." -/
 theorem rem_klt_models_round [IsNormal Y] [IsLocallyNoetherian Y] (hY : IsRegular Y)
     {G : AlgebraicCycle Y ℚ} (hG : G.IsWeilDivisor) (h0 : 0 ≤ G) :
-    Stacks.Divisors.IsEffectiveCartierDivisor (divisorIdeal (-G.roundUp)) := by
+    DCAG.Divisors.IsEffectiveCartierDivisor (divisorIdeal (-G.roundUp)) := by
   sorry
 
 /-- **Remark 10.15** (`rem:klt-models-round`), Weil divisors on a regular scheme: they are Cartier.
@@ -7428,8 +7444,8 @@ end
 
 section
 
-open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing Stacks.Duality
-open FourierMukai.AlgebraicSpace
+open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing DCAG.Duality
+open DCAG.AlgebraicSpace
 
 universe u
 
@@ -7464,15 +7480,15 @@ end
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open FourierMukai.AlgebraicSpace FourierMukai.DirectImageLocalization FourierMukai.Toric
+open DCAG.AlgebraicSpace DCAG.DirectImageLocalization DCAG.Toric
 open scoped TensorProduct
 
 universe u v
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

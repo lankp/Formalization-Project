@@ -3,15 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Toric.Scheme.Defs
+import SchemeTheory.ToricSchemes.Defs
 
 /-!
 # The numbered results of [Lan26m] proved in the first tier
 
 Each numbered result of [Lan26m] whose tagged declaration needs Mathlib alone, stated against the
-vocabulary of `FourierMukai/Toric/Defs.lean` and `FourierMukai/Toric/Scheme/Defs.lean` and proved by
+vocabulary of `library/SchemeTheory/ToricSchemes/Fans/Defs.lean` and
+`library/SchemeTheory/ToricSchemes/Defs.lean` and proved by
 `sorry`: the challenge of Lake's comparator `comparator/Lan26m.json`, whose solution is
-`FourierMukaiTest/Comparator/Lan26m.lean`.  The results whose proofs need AxiomMath are stated in
+`test/Comparator/Lan26m.lean`.  The results whose proofs need AxiomMath are stated in
 `Preprints/Full/Lan26m.lean`.  A theorem is named after the label of its result.  The results not
 stated are listed, with the reason, in `Preprints/Lan26m.todo`.
 
@@ -28,7 +29,7 @@ namespace Lan26m
 
 section
 
-open AlgebraicGeometry CategoryTheory FourierMukai.Toric
+open AlgebraicGeometry CategoryTheory DCAG.Toric
 open scoped TensorProduct
 
 universe u v

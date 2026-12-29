@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Independent statement check.
 #
-# `FourierMukaiTest/StatementCheck.lean` prints the type and the axioms of every headline result
+# `test/StatementCheck.lean` prints the type and the axioms of every headline result
 # the repository proves.  This script re-elaborates that file and compares the
 # output with `results/statement-baseline.txt`, so a statement that is silently
 # weakened, a strengthened hypothesis, or a new axiom fails even when all the
@@ -23,7 +23,7 @@ cd "$(dirname "$0")/.."
 # error and an empty output have to fail.
 if [ "${1:-}" = "--self-test" ]; then
   tree=$(mktemp -d); trap 'rm -rf -- "$tree"' EXIT
-  mkdir -p "$tree/scripts" "$tree/bin" "$tree/results" "$tree/FourierMukaiTest"
+  mkdir -p "$tree/scripts" "$tree/bin" "$tree/results" "$tree/test"
   cp "$0" "$tree/scripts/"
   printf '#!/bin/sh\ncat "%s/output"\nexit "$(cat "%s/exit")"\n' "$tree" "$tree" > "$tree/bin/lean"
   chmod +x "$tree/bin/lean"
@@ -51,14 +51,14 @@ x.lean:1:0: error: unknown identifier" "$pin"
   exit $((failures > 0))
 fi
 
-# `--spaces`: check `FourierMukaiSpaces` instead (needs `lake build FourierMukaiSpaces`).
-# `--full`: check `FourierMukaiFull` (needs `lake build FourierMukaiFull`).
-file=FourierMukaiTest/StatementCheck.lean
+# `--spaces`: check `DerivedCategoriesAndAlgebraicGeometrySpaces` instead (needs `lake build DerivedCategoriesAndAlgebraicGeometrySpaces`).
+# `--full`: check `DerivedCategoriesAndAlgebraicGeometryFull` (needs `lake build DerivedCategoriesAndAlgebraicGeometryFull`).
+file=test/StatementCheck.lean
 baseline=results/statement-baseline.txt
 if [ "${1:-}" = "--spaces" ]; then
-  shift; file=FourierMukaiTest/StatementCheckSpaces.lean; baseline=results/statement-baseline-spaces.txt
+  shift; file=test/StatementCheckSpaces.lean; baseline=results/statement-baseline-spaces.txt
 elif [ "${1:-}" = "--full" ]; then
-  shift; file=FourierMukaiTest/StatementCheckFull.lean; baseline=results/statement-baseline-full.txt
+  shift; file=test/StatementCheckFull.lean; baseline=results/statement-baseline-full.txt
 fi
 out="${TMPDIR:-.scratch}/statement-check-$(basename "$file" .lean).out"
 mkdir -p "$(dirname "$out")"

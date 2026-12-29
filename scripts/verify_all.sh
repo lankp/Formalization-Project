@@ -2,51 +2,51 @@
 # End-to-end verification of the repository: the seven steps of AGENTS.md
 # ("Verification before anything is called proved") as one command.
 #
-#   scripts/verify_all.sh            the default targets and FourierMukaiSpaces, with the audits
-#   scripts/verify_all.sh --full     also FourierMukaiFull (needs the full AxiomMath build: the
+#   scripts/verify_all.sh            the default targets and DerivedCategoriesAndAlgebraicGeometrySpaces, with the audits
+#   scripts/verify_all.sh --full     also DerivedCategoriesAndAlgebraicGeometryFull (needs the full AxiomMath build: the
 #                                    verifier)
 #   scripts/verify_all.sh --full --pieces[=DIR]
 #                                    the same, but the comparator's third tier is not run: its
 #                                    verdicts are read from the records that
 #                                    scripts/comparator_pieces.py has written in DIR
 #                                    (.scratch/pieces) for this text; see "third tier" below
-#   scripts/verify_all.sh --ci       the default targets only (FourierMukai and its statement
-#                                    check): what CI runs; FourierMukaiSpaces is too large for CI
+#   scripts/verify_all.sh --ci       the default targets only (DerivedCategoriesAndAlgebraicGeometry and its statement
+#                                    check): what CI runs; DerivedCategoriesAndAlgebraicGeometrySpaces is too large for CI
 #   scripts/verify_all.sh --clean    first remove this repository's build outputs (.lake/build)
 #                                    and fetch Mathlib's cache, so that everything is rebuilt
 #   scripts/verify_all.sh --help     this text
 #
 # Steps (one row each in the summary table):
-#   1  build      `lake build`, `lake build FourierMukaiSpaces`, with --full
-#                 `lake build FourierMukaiFull`
+#   1  build      `lake build`, `lake build DerivedCategoriesAndAlgebraicGeometrySpaces`, with --full
+#                 `lake build DerivedCategoriesAndAlgebraicGeometryFull`
 #   2  errors     no `error` line in any build, audit or statement-check output
 #   2  gates      no new finding beyond the baselines (AGENTS.md, "Checks"):
 #                 scripts/check_gates.py on the build logs (scripts/gates-baseline.txt),
-#                 `lake exe runLinter` (scripts/nolints.json) on the default targets, outside --ci
-#                 also scripts/lint_tiers.sh on the tiers built, and scripts/lint_style.sh on
+#                 scripts/lint_tiers.sh (scripts/nolints.json) on the tiers built, with --ci on
+#                 the first, and scripts/lint_style.sh on
 #                 every Lean file (scripts/nolints-style.txt)
 #   2  names      scripts/check_names.py and its --self-test: every name of the library written in
 #                 full is declared in the file or in a module it imports (read off the text), and
 #                 every declaration named in results/COVERAGE.md and results/TAGS.md exists; with
 #                 --clashes: no declaration has the full name of one of Mathlib or AxiomMath, in
 #                 any of their files
-#   3  axioms     every flattened `#print axioms` of FourierMukaiTest/Audit.lean,
-#                 FourierMukaiTest/AuditSpaces.lean and of the statement checks (the
-#                 FourierMukaiFull pins with --full) is within
+#   3  axioms     every flattened `#print axioms` of test/Audit.lean,
+#                 test/AuditSpaces.lean and of the statement checks (the
+#                 DerivedCategoriesAndAlgebraicGeometryFull pins with --full) is within
 #                 {propext, Classical.choice, Quot.sound}; no sorryAx
-#   3  tests      with --full: the examples of the third tier in FourierMukaiTest/, which `lake test`
+#   3  tests      with --full: the examples of the third tier in test/, which `lake test`
 #                 does not build, compile without `sorry` (scripts/check_gates.py finds a file of
-#                 FourierMukaiTest/ that nothing compiles)
+#                 test/ that nothing compiles)
 #   3  sources    no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, or override of
 #                 autoImplicit, relaxedAutoImplicit, maxSynthPendingDepth, outside comments and
 #                 strings (scripts/verify_sources.py scan and its --self-test)
 #   4  statements scripts/check_statements.sh (default, --spaces; --full with --full) and its
 #                 --self-test
-#   4  comparator `lake build Preprints FourierMukaiComparator`, then Lake's comparator on every
+#   4  comparator `lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator`, then Lake's comparator on every
 #                 file of comparator/ (`lake comparator --config comparator/<KEY>.json`): each
 #                 statement of Preprints/<KEY>.lean is proved by the library, with the three
 #                 axioms only.  Outside --ci also the second tier (`lake build PreprintsSpaces
-#                 FourierMukaiComparatorSpaces`, comparator/Spaces/<KEY>.json), and with --full
+#                 DerivedCategoriesAndAlgebraicGeometryComparatorSpaces`, comparator/Spaces/<KEY>.json), and with --full
 #                 the third (comparator/Full/), when the folder exists
 #   4  third tier only with --pieces, in place of the runs on comparator/Full/: the statements and the
 #                 solutions are built as above, scripts/check_challenge_terms.py finds nothing, and
@@ -63,8 +63,7 @@
 #                 theorems of Preprints/, tier by tier; every numbered result is stated in one
 #                 tier or in Preprints/<KEY>.todo
 #   4  quotes     scripts/check_quotes.py and its --self-test: every paragraph `Source statement: …`
-#                 of FourierMukai/, FourierMukaiExamples/ and Preprints/ that quotes a source whose
-#                 TeX is in manuscripts/ has the printed text
+#                 of library/ and Preprints/ that quotes a source whose TeX is in manuscripts/ has the printed text
 #   5  tags       scripts/tags.py on the built libraries, and its --self-test: no unknown key, bad
 #                 label, duplicate or unlabelled result; with --full also 0 untagged (every
 #                 numbered result of the sources' tables has its declaration with the statement as
@@ -135,11 +134,11 @@ if [ $CLEAN = 1 ]; then
   rm -rf .lake/build
   lake exe cache get > "$LOGDIR/cache.log" 2>&1
 fi
-BUILDS=("default:" "Spaces:FourierMukaiSpaces" "Full:FourierMukaiFull FourierMukaiExamples")
+BUILDS=("default:" "Spaces:DerivedCategoriesAndAlgebraicGeometrySpaces" "Full:DerivedCategoriesAndAlgebraicGeometryFull TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples")
 S=PASS; N=""; LOGS=()
 # The `.setup.json` files of built modules are large (20 GB for the three tiers) and not needed
 # once the module is built: delete them while a build runs, as scripts/axiommath/build.sh does.
-prune() { local d f m; for d in .lake/build StacksProject/.lake/build; do [ -d "$d/ir" ] || continue
+prune() { local d f m; for d in .lake/build; do [ -d "$d/ir" ] || continue
   find "$d/ir" -name '*.setup.json' -mmin +2 | while read -r f; do
     m=${f#"$d/ir/"}; m=${m%.setup.json}; [ -f "$d/lib/lean/$m.olean" ] && rm -f "$f"; done; done; }
 for b in "${BUILDS[@]}"; do
@@ -171,12 +170,12 @@ done
 ROW4=("$S" "$N")
 
 # 3. Axioms of the audits and of the statement checks.
-AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(FourierMukaiTest/AuditFull.lean FourierMukaiTest/AuditFullCoherent.lean FourierMukaiTest/AuditFullCompleteIntersection.lean FourierMukaiTest/AuditFullCounterexamples.lean FourierMukaiTest/AuditFullDerivedEquivalence.lean FourierMukaiTest/AuditFullDirectImage.lean FourierMukaiTest/AuditFullDivisors.lean FourierMukaiTest/AuditFullDuality.lean FourierMukaiTest/AuditFullExamples.lean FourierMukaiTest/AuditFullInvariants.lean FourierMukaiTest/AuditFullLocalAlgebra.lean FourierMukaiTest/AuditFullSingularity.lean FourierMukaiTest/AuditExamples.lean)
+AUDITS=(test/Audit.lean); [ $CI = 0 ] && AUDITS+=(test/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(test/AuditFull.lean test/AuditFullCoherent.lean test/AuditFullCompleteIntersection.lean test/AuditFullCounterexamples.lean test/AuditFullDerivedEquivalence.lean test/AuditFullDirectImage.lean test/AuditFullDivisors.lean test/AuditFullDuality.lean test/AuditFullExamples.lean test/AuditFullInvariants.lean test/AuditFullLocalAlgebra.lean test/AuditFullSingularity.lean test/AuditExamples.lean)
 S=PASS; N=""; TOTAL=0
 for f in "${AUDITS[@]}"; do
   out="$LOGDIR/audit-$(basename "$f" .lean).out"; LOGS+=("$out")
-  # An audit may import AxiomMath modules that no root file imports: build them first.
-  deps=$(sed -nE 's/^(public )?(meta )?import (all )?(Stacks[A-Za-z0-9_.]*)$/\4/p' "$f")
+  # An audit may import modules taken from AxiomMath that no root file needs: build them first.
+  deps=$(sed -nE 's/^(public )?(meta )?import (all )?(\S+)$/\4/p' "$f" | grep -xFf <(cut -f1 results/axiommath-files.tsv))
   if [ -n "$deps" ]; then
     lake build $deps > "$LOGDIR/audit-imports-$(basename "$f" .lean).log" 2>&1 || S=FAIL
   fi
@@ -192,7 +191,7 @@ done
 ROW3=("$S" "$N")
 S=PASS; N=""
 if [ $FULL = 1 ]; then
-  for f in FourierMukaiTest/LocalCompleteIntersection.lean; do
+  for f in test/LocalCompleteIntersection.lean; do
     out="$LOGDIR/test-$(basename "$f" .lean).log"; LOGS+=("$out")
     # `lake lean` first builds the imports, and compiles with the options of lakefile.toml.
     if lake lean "$f" > "$out" 2>&1 && ! grep -qE 'declaration uses|sorryAx' "$out"; then r=compiled
@@ -212,7 +211,7 @@ S=PASS
 python3 -I -B scripts/check_gates.py --self-test > "$LOGDIR/gates-self-test.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_gates.py "${GLOGS[@]}" > "$LOGDIR/gates.txt" 2>&1 || S=FAIL
 N="$(tail -1 "$LOGDIR/gates.txt")"
-lake exe runLinter > "$LOGDIR/runLinter.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
+scripts/lint_tiers.sh --first > "$LOGDIR/runLinter.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
 N="$N; runLinter: $r"
 if [ $CI = 0 ]; then
   scripts/lint_tiers.sh $([ $FULL = 1 ] || echo --spaces) > "$LOGDIR/lint-tiers.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
@@ -220,6 +219,10 @@ if [ $CI = 0 ]; then
 fi
 scripts/lint_style.sh > "$LOGDIR/lint-style.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
 row 2 gates $S "$N; lint_style: $r"
+S=PASS
+python3 -I -B scripts/check_taken.py --self-test > "$LOGDIR/taken.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/check_taken.py >> "$LOGDIR/taken.txt" 2>&1 || S=FAIL
+row 2 "files of AxiomMath" $S "$(tail -1 "$LOGDIR/taken.txt")"
 S=PASS
 python3 -I -B scripts/check_names.py --self-test > "$LOGDIR/names.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_names.py >> "$LOGDIR/names.txt" 2>&1 || S=FAIL
@@ -234,9 +237,9 @@ python3 -I -B scripts/verify_sources.py scan >> "$LOGDIR/sources-scan.txt" 2>&1 
 row 3 sources $S "$SELF; $(tail -1 "$LOGDIR/sources-scan.txt")"
 row 4 statements "${ROW4[0]}" "${ROW4[1]}"
 S=PASS; N=""
-lake build Preprints FourierMukaiComparator > "$LOGDIR/comparator-build.log" 2>&1 || S=FAIL
+lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator > "$LOGDIR/comparator-build.log" 2>&1 || S=FAIL
 E=$(errors "$LOGDIR/comparator-build.log")
-N="lake build Preprints FourierMukaiComparator: $E error line(s)"
+N="lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator: $E error line(s)"
 [ "$E" -ne 0 ] && S=FAIL
 CONFIGS=(comparator/*.json)
 # The tiers: comparator/Spaces/ outside --ci, comparator/Full/ with --full; each tier's
@@ -246,9 +249,9 @@ for tier in Spaces Full; do
   [ "$tier" = Full ] && [ $FULL = 0 ] && continue
   [ -d "comparator/$tier" ] || continue
   log="$LOGDIR/comparator-build-$tier.log"
-  lake build "Preprints$tier" "FourierMukaiComparator$tier" > "$log" 2>&1 || S=FAIL
+  lake build "Preprints$tier" "DerivedCategoriesAndAlgebraicGeometryComparator$tier" > "$log" 2>&1 || S=FAIL
   E=$(errors "$log")
-  N="$N; lake build Preprints$tier FourierMukaiComparator$tier: $E error line(s)"
+  N="$N; lake build Preprints$tier DerivedCategoriesAndAlgebraicGeometryComparator$tier: $E error line(s)"
   [ "$E" -ne 0 ] && S=FAIL
   [ "$tier" = Full ] && [ -n "$PIECES" ] || CONFIGS+=(comparator/$tier/*.json)
 done
@@ -294,7 +297,7 @@ python3 -I -B scripts/check_quotes.py >> "$LOGDIR/quotes.txt" 2>&1 || S=FAIL
 row 4 quotes $S "$SELF; $(tail -1 "$LOGDIR/quotes.txt")"
 
 # 5. Tags, inputs, documents.
-LIBS=FourierMukai; [ $CI = 0 ] && LIBS=$LIBS,FourierMukaiSpaces; [ $FULL = 1 ] && LIBS=$LIBS,FourierMukaiFull
+LIBS=DerivedCategoriesAndAlgebraicGeometry; [ $CI = 0 ] && LIBS=$LIBS,DerivedCategoriesAndAlgebraicGeometrySpaces; [ $FULL = 1 ] && LIBS=$LIBS,DerivedCategoriesAndAlgebraicGeometryFull
 python3 -I -B scripts/tags.py --libs "$LIBS" > "$LOGDIR/tags.txt" 2>&1; e=$?
 SUMMARY=$(grep '^tags:' "$LOGDIR/tags.txt" | tail -1)
 count() { echo "$SUMMARY" | grep -oE "[0-9]+ $1" | grep -oE '^[0-9]+'; }
@@ -329,7 +332,7 @@ if [ $FULL = 1 ]; then
     echo "# Verification run"
     echo
     echo "Written by \`scripts/verify_all.sh --full\`; do not edit by hand."
-    echo "Procedure: [\`VERIFICATION.md\`](VERIFICATION.md), \"End-to-end run\"."
+    echo "Procedure: [\`VERIFICATION.md\`](VERIFICATION.md)."
     echo
     echo "Commit \`$COMMIT\`, $(grep '^date' "$LOGDIR/revisions.txt" | cut -d' ' -f2)."
     echo

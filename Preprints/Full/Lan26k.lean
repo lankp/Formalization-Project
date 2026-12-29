@@ -3,44 +3,45 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
-import FourierMukai.AlgebraicSpace.Defs
-import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
-import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
-import FourierMukai.AlgebraicSpace.Dimension.Defs
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.AlgebraicSpace.Points.Defs
-import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.Examples.PoincareBundle.Defs
-import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup.Defs
-import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.GroupScheme.PoincareSheaf.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedModuleSingle.Defs
-import FourierMukai.IntegralTransform.Defs
-import FourierMukai.IntegralTransform.Kernels.Defs
-import FourierMukai.Invariance.Defs
-import FourierMukai.RelativelyPerfect.Defs
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedSubspaceChartEq
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModules
-import StacksFrontier.AlgebraicGeometry.Spaces.Dimension
-import StacksFrontier.AlgebraicGeometry.Spaces.Finite
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Fibres.ConnectedNeighborhoods
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.RelativeDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
-import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.InfinitesimalNeighbourhoodImmersion
-import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
-import StacksFrontier.Homology.Tor.Products
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs
+import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Triangulated.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.Defs
+import TriangulatedCategories.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.PoincareBundle.Defs
+import Preliminaries.DerivedCategories.Sup.Defs
+import TriangulatedCategories.OrthogonalDecomposition.Defs
+import SchemeTheory.GroupoidSchemes.PoincareSheaf.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Modules.ModulesLinearOver.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedModuleSingle.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Defs
+import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
+import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceChartEq
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.ConnectedNeighborhoods
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RelativeDimension
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
+import SchemeTheory.Varieties.EulerChar.CohomologyLinear
+import Preliminaries.MoreOnAlgebra.Tor.Products
 
 /-!
 # The numbered results of [Lan26k] proved in the third tier
 
-Each numbered result of [Lan26k] whose tagged declaration needs the modules of `FourierMukaiFull`,
+Each numbered result of [Lan26k] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometryFull`,
 stated against the vocabulary of the `Defs.lean` files it imports and proved by `sorry`: the
 challenge of Lake's comparator `comparator/Full/Lan26k.json`, whose solution is
-`FourierMukaiTest/Comparator/Full/Lan26k.lean`.  The results whose proofs need less are stated in
+`test/Comparator/Full/Lan26k.lean`.  The results whose proofs need less are stated in
 `Preprints/Lan26k.lean` and `Preprints/Spaces/Lan26k.lean`.  A theorem is named after the label of
 its result.  The results not stated are listed, with the reason, in `Preprints/Lan26k.todo`.
 
@@ -68,16 +69,16 @@ section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.MonoidalCategory AlgebraicGeometry
 open AlgebraicGeometry.Space
-open FourierMukai.RelativelyPerfect
-open FourierMukai.IntegralTransform FourierMukai.Invariance
-open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
+open DCAG.RelativelyPerfect
+open DCAG.IntegralTransform DCAG.Invariance
+open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 
 universe u
 
 -- The abelian structure on the modules of a ringed site and the choice of derived categories are
 -- those of the library
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -93,8 +94,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-! ### Section 2: Serre duality -/
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
-  {Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
-  {f₂ : Y₂ ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
+  {Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ}
+  {f₂ : Y₂ ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ}
 
 /-- **Lemma 2.5** (`lem:serre_duality`), Serre duality.  Let `f : X ⟶ Spec k` be a proper morphism
 from an algebraic space to the spectrum of a field.  For $K \in D_{qc}(X)$ there is a `k`-linear
@@ -109,14 +110,14 @@ In the source, 2.4, $f^!$ for `f` proper is naturally isomorphic to the right ad
 $\mathbf{R}f_*\colon D_{\operatorname{qc}}(X)\to D_{\operatorname{qc}}(\operatorname{Spec}(k))$; the
 statement is for any right adjoint `R`. -/
 theorem lem_serre_duality {X : AlgebraicSpaces B S hS}
-    {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
+    {f : X ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ}
     (hf : IsProperHom f)
-    {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
+    {R : (Dqc (DCAG.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc X).FullSubcategory}
     (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
-    let ω := (R.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj
-    let H := cohomologyZero k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f
-    letI := modulesLinearOver (X := X) k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
+    let ω := (R.obj (structureQcObj (DCAG.AlgebraicSpace.fieldSpace hS hk σ))).obj
+    let H := cohomologyZero k (P := DCAG.AlgebraicSpace.fieldObject hS hk σ) (𝟙 _) f
+    letI := modulesLinearOver (X := X) k (P := DCAG.AlgebraicSpace.fieldObject hS hk σ)
       (𝟙 _) f
     ∃ e : ∀ K : (Dqc X).FullSubcategory, (K.obj ⟶ ω) ≃ₗ[k] Module.Dual k (H.obj K.obj),
       ∀ {K K' : (Dqc X).FullSubcategory} (a : K' ⟶ K) (g : K.obj ⟶ ω) (x : H.obj K'.obj),
@@ -133,12 +134,12 @@ In the source, 2.4, $f^!$ for `f` proper is naturally isomorphic to the right ad
 $\mathbf{R}f_*\colon D_{\operatorname{qc}}(X)\to D_{\operatorname{qc}}(\operatorname{Spec}(k))$; the
 statement is for any right adjoint `R`. -/
 theorem lem_dualizing_support {X : AlgebraicSpaces B S hS}
-    {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
+    {f : X ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ}
     (hf : IsProperHom f)
-    {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
+    {R : (Dqc (DCAG.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc X).FullSubcategory}
     (adj : pushQc f hf.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf.1) ⊣ R) :
-    supp X (R.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj =
+    supp X (R.obj (structureQcObj (DCAG.AlgebraicSpace.fieldSpace hS hk σ))).obj =
       Set.univ := by
   sorry
 
@@ -161,31 +162,31 @@ $\mathbf{R}f_*$ on $D_{\operatorname{qc}}$; the statement is for any right adjoi
 $-\otimes^{\mathbf{L}}f_i^!\mathcal{O}$ takes perfect complexes to $D^b_{\operatorname{coh}}(Y_i)$
 is part of the conclusion.  The exactness of `F` is not needed. -/
 theorem lem_transport_duality (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    {R₁ : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
+    {R₁ : (Dqc (DCAG.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₁).FullSubcategory}
-    {R₂ : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
+    {R₂ : (Dqc (DCAG.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₂).FullSubcategory}
     (adj₁ : pushQc f₁ hf₁.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₁.1) ⊣ R₁)
     (adj₂ : pushQc f₂ hf₂.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₂.1) ⊣ R₂)
     (F : (DbCoh Y₁).FullSubcategory ⥤ (DbCoh Y₂).FullSubcategory) [F.IsEquivalence] [F.Additive]
     (hF :
-      letI := modulesLinearOver (X := Y₁) k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
+      letI := modulesLinearOver (X := Y₁) k (P := DCAG.AlgebraicSpace.fieldObject hS hk σ)
         (𝟙 _) f₁
-      letI := modulesLinearOver (X := Y₂) k (P := FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
+      letI := modulesLinearOver (X := Y₂) k (P := DCAG.AlgebraicSpace.fieldObject hS hk σ)
         (𝟙 _) f₂
       F.Linear k)
     (hperf : ∀ P : (DbCoh Y₁).FullSubcategory, Perf Y₁ P.obj → Perf Y₂ (F.obj P).obj) :
-    let ω₁ := (R₁.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj
-    let ω₂ := (R₂.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj
+    let ω₁ := (R₁.obj (structureQcObj (DCAG.AlgebraicSpace.fieldSpace hS hk σ))).obj
+    let ω₂ := (R₂.obj (structureQcObj (DCAG.AlgebraicSpace.fieldSpace hS hk σ))).obj
     let perf₁ := (Perf Y₁).inverseImage (DbCoh Y₁).ι
     let perf₂ := (Perf Y₂).inverseImage (DbCoh Y₂).ι
     ∃ (h₁ : ∀ P : perf₁.FullSubcategory, DbCoh Y₁ (tensorObj P.obj.obj ω₁))
       (h₂ : ∀ P : perf₂.FullSubcategory, DbCoh Y₂ (tensorObj P.obj.obj ω₂)),
       Nonempty
-        ((DbCoh Y₁).lift (perf₁.ι ⋙ (DbCoh Y₁).ι ⋙ (FourierMukai.AlgebraicSpace.tensor Y₁).flip.obj
+        ((DbCoh Y₁).lift (perf₁.ι ⋙ (DbCoh Y₁).ι ⋙ (DCAG.AlgebraicSpace.tensor Y₁).flip.obj
           ω₁) h₁ ⋙ F ≅
         perf₂.lift (perf₁.ι ⋙ F) (fun P ↦ hperf _ P.property) ⋙
-          (DbCoh Y₂).lift (perf₂.ι ⋙ (DbCoh Y₂).ι ⋙ (FourierMukai.AlgebraicSpace.tensor Y₂).flip.obj
+          (DbCoh Y₂).lift (perf₂.ι ⋙ (DbCoh Y₂).ι ⋙ (DCAG.AlgebraicSpace.tensor Y₂).flip.obj
             ω₂) h₂) := by
   sorry
 
@@ -490,14 +491,14 @@ In the source, 2.4, $f^!$ for `f` proper is naturally isomorphic to the right ad
 $\mathbf{R}f_*\colon D_{\operatorname{qc}}(X)\to D_{\operatorname{qc}}(\operatorname{Spec}(k))$; the
 statement is for any right adjoint `R`. -/
 theorem lem_point_tensor_comparison (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    {R : (Dqc (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
+    {R : (Dqc (DCAG.AlgebraicSpace.fieldSpace hS hk σ)).FullSubcategory ⥤
       (Dqc Y₁).FullSubcategory}
     (adj : pushQc f₁ hf₁.2.1.2 (Space.isQuasiSeparated_of_isSeparated B S hS hf₁.1) ⊣ R)
     {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)
     (hE₁ : IsRelPerfOverFst f₁ f₂ E) {x : Pts Y₁} (hx : IsClosedPt x) {y : Pts Y₂}
     {P : D B S hS Y₁} (hP : Perf Y₁ P) (hPx : supp Y₁ P = {x})
     (hy : y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P)) :
-    let ω := (R.obj (structureQcObj (FourierMukai.AlgebraicSpace.fieldSpace hS hk σ))).obj
+    let ω := (R.obj (structureQcObj (DCAG.AlgebraicSpace.fieldSpace hS hk σ))).obj
     y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj (tensorObj P ω)) ∧
       supAt ((transformOver f₁ f₂ E).obj (tensorObj P ω)) y =
         supAt ((transformOver f₁ f₂ E).obj P) y + supAt ω x := by
@@ -523,7 +524,7 @@ $x\in|Y_1|$, and $\{\operatorname{depth}_x(Y_1):x\in |Y_1|\textrm{ closed}\}
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem thm_depth_correspondence_depth_at_a_point_of_the_support (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E)
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E)
     {x : Pts Y₁}
     (hx : IsClosedPt x) {P : D B S hS Y₁} (hP : Perf Y₁ P) (hPx : supp Y₁ P = {x}) {y : Pts Y₂}
     (hy : y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P)) (hyc : IsClosedPt y) :
@@ -546,7 +547,7 @@ The point `x` is closed, being the support of a perfect complex.
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem thm_depth_correspondence_a_closed_point_in_the_support (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E)
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E)
     {x : Pts Y₁}
     {P : D B S hS Y₁} (hP : Perf Y₁ P) (hPx : supp Y₁ P = {x}) :
     ∃ y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj P), IsClosedPt y := by
@@ -566,7 +567,7 @@ $Y_2$ lies in $\operatorname{Supp}(\Phi_E(P_x))$ for some closed point $x\in|Y_1
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem thm_depth_correspondence_every_closed_point_is_reached (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E)
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E)
     (P : Pts Y₁ → D B S hS Y₁) (hP : ∀ x, IsClosedPt x → Perf Y₁ (P x))
     (hPx : ∀ x, IsClosedPt x → supp Y₁ (P x) = {x}) {y : Pts Y₂} (hy : IsClosedPt y) :
     ∃ x, IsClosedPt x ∧ y ∈ supp Y₂ ((transformOver f₁ f₂ E).obj (P x)) := by
@@ -585,14 +586,14 @@ $\{\operatorname{depth}_x(Y_1):x\in |Y_1|\textrm{ closed}\} =\{\operatorname{dep
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem thm_depth_correspondence_the_sets_of_depths (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     {d | ∃ x : Pts Y₁, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth B S hS x = d} =
       {d | ∃ y : Pts Y₂, IsClosedPt y ∧ AlgebraicGeometry.Space.localRingDepth B S hS y = d} := by
   sorry
 
 section Poincare
 
-open CartesianMonoidalCategory FourierMukai.Examples
+open CartesianMonoidalCategory DCAG.Examples
 open scoped CategoryTheory.MonObj
 
 variable (hS) (hk) (σ) (A : Over (Spec (.of k))) [GrpObj A]
@@ -611,21 +612,21 @@ The dual abelian variety does not occur: `𝒫` is given on `A ×_k A` directly,
 `m^*𝒪(o) ⊗ p₁^*𝒪(-o) ⊗ p₂^*𝒪(-o)`.  The principal polarization given by the origin sends `a` to
 `t_a^*𝒪(o) ⊗ 𝒪(-o)`, so the last claim is the identification of `A` with its dual. -/
 theorem exm_poincare_bundle (hA : topologicalKrullDim A.left = 1) :
-    Stacks.SheafOfModules.IsInvertible (A ⊗ A).left.presheaf (A ⊗ A).left.ringCatIsSheaf
-        (Stacks.Groupoids.poincareSheaf A) ∧
-      Stacks.SheafOfModules.IsTrivial A.left.presheaf A.left.ringCatIsSheaf
-        (Stacks.Groupoids.pullbackOver (lift (1 : A ⟶ A) (𝟙 A))
-          (Stacks.Groupoids.poincareSheaf A)) ∧
-      Stacks.SheafOfModules.IsTrivial A.left.presheaf A.left.ringCatIsSheaf
-        (Stacks.Groupoids.pullbackOver (lift (𝟙 A) (1 : A ⟶ A))
-          (Stacks.Groupoids.poincareSheaf A)) ∧
+    DCAG.SheafOfModules.IsInvertible (A ⊗ A).left.presheaf (A ⊗ A).left.ringCatIsSheaf
+        (DCAG.Groupoids.poincareSheaf A) ∧
+      DCAG.SheafOfModules.IsTrivial A.left.presheaf A.left.ringCatIsSheaf
+        (DCAG.Groupoids.pullbackOver (lift (1 : A ⟶ A) (𝟙 A))
+          (DCAG.Groupoids.poincareSheaf A)) ∧
+      DCAG.SheafOfModules.IsTrivial A.left.presheaf A.left.ringCatIsSheaf
+        (DCAG.Groupoids.pullbackOver (lift (𝟙 A) (1 : A ⟶ A))
+          (DCAG.Groupoids.poincareSheaf A)) ∧
       ∀ a : 𝟙_ (Over (Spec (.of k))) ⟶ A,
-        Nonempty (Stacks.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
-            (Stacks.Groupoids.poincareSheaf A) ≅
-          Stacks.SheafOfModules.schemeTensor A.left
-            (Stacks.Groupoids.pullbackOver (Stacks.Groupoids.translate a)
-              (Stacks.Divisors.invertibleSheaf' (Stacks.Groupoids.unitIdeal A)))
-            (Stacks.Divisors.negativeTwist' (Stacks.Groupoids.unitIdeal A))) := by
+        Nonempty (DCAG.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
+            (DCAG.Groupoids.poincareSheaf A) ≅
+          DCAG.SheafOfModules.schemeTensor A.left
+            (DCAG.Groupoids.pullbackOver (DCAG.Groupoids.translate a)
+              (DCAG.Divisors.invertibleSheaf' (DCAG.Groupoids.unitIdeal A)))
+            (DCAG.Divisors.negativeTwist' (DCAG.Groupoids.unitIdeal A))) := by
   sorry
 
 /-- **Example 5.3** (`exm:poincare`), the equivalence: for an elliptic curve `A` over an
@@ -685,11 +686,11 @@ theorem exm_poincare_transform_of_a_point [IsAlgClosed k] (hA : topologicalKrull
       (schemeSpaceMap (overHom hS hk σ A)) (poincareKernel hS hk σ A)).obj
         (pointSheaf hS hk σ a)) ≅
       representedModuleSingle (overObject hS hk σ A)
-        (Stacks.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
-          (Stacks.Groupoids.poincareSheaf A))) ∧
-    Stacks.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf
-      (Stacks.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
-        (Stacks.Groupoids.poincareSheaf A)) := by
+        (DCAG.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
+          (DCAG.Groupoids.poincareSheaf A))) ∧
+    DCAG.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf
+      (DCAG.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
+        (DCAG.Groupoids.poincareSheaf A)) := by
   sorry
 
 /-- **Example 5.3** (`exm:poincare`), the support of the transform: `Supp(Φ_𝒫(𝒪_a)) = |A|`.
@@ -734,7 +735,7 @@ D^b_{\operatorname{coh}}(Y_1\times_k Y_2)$. Then $\dim Y_1=\dim Y_2$."
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem cor_dimension_invariance (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     dimension B S hS Y₁.1 Y₁.2 = dimension B S hS Y₂.1 Y₂.2 := by
   sorry
 
@@ -887,14 +888,14 @@ A connected component is given by any open immersion whose image it is.
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem prop_connected_components (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
     ∃ e : ConnectedComponents (Pts Y₁) ≃ ConnectedComponents (Pts Y₂),
       ∀ (c : ConnectedComponents (Pts Y₁)) {C D' : AlgebraicSpaces B S hS} (j₁ : C ⟶ Y₁)
         (j₂ : D' ⟶ Y₂), IsOpenImmersion B S hS j₁.hom → IsOpenImmersion B S hS j₂.hom →
         Set.range (ptsMap j₁) = ConnectedComponents.mk ⁻¹' {c} →
         Set.range (ptsMap j₂) = ConnectedComponents.mk ⁻¹' {e c} →
           IsProperHom (j₁ ≫ f₁) ∧ IsProperHom (j₂ ≫ f₂) ∧
-          FourierMukai.Invariance.IsFourierMukaiKernel (j₁ ≫ f₁) (j₂ ≫ f₂)
+          DCAG.Invariance.IsFourierMukaiKernel (j₁ ≫ f₁) (j₂ ≫ f₂)
             ((pull (pullback.map (j₁ ≫ f₁) (j₂ ≫ f₂) f₁ f₂ j₁ j₂ (𝟙 _)
               (Category.comp_id _) (Category.comp_id _))).obj E) ∧
           dimension B S hS C.1 C.2 = dimension B S hS D'.1 D'.2 ∧
@@ -914,8 +915,8 @@ Cohen–Macaulay."
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem prop_cm_invariance_cohen_macaulay (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
-    FourierMukai.AlgebraicSpace.IsCohenMacaulay Y₁ ↔ FourierMukai.AlgebraicSpace.IsCohenMacaulay
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    DCAG.AlgebraicSpace.IsCohenMacaulay Y₁ ↔ DCAG.AlgebraicSpace.IsCohenMacaulay
       Y₂ := by
   sorry
 
@@ -930,9 +931,9 @@ equidimensional if, and only if, $Y_2$ is such."
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem prop_cm_invariance_equidimensional (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)}
-    (hE : FourierMukai.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
-    (FourierMukai.AlgebraicSpace.IsCohenMacaulay Y₁ ∧ IsEquidimensional Y₁) ↔
-      (FourierMukai.AlgebraicSpace.IsCohenMacaulay Y₂ ∧ IsEquidimensional Y₂) := by
+    (hE : DCAG.Invariance.IsFourierMukaiKernel f₁ f₂ E) :
+    (DCAG.AlgebraicSpace.IsCohenMacaulay Y₁ ∧ IsEquidimensional Y₁) ↔
+      (DCAG.AlgebraicSpace.IsCohenMacaulay Y₂ ∧ IsEquidimensional Y₂) := by
   sorry
 
 /-! ### Section 1: the main theorem and the relative case -/
@@ -962,10 +963,10 @@ theorem introthm_main (hf₁ : IsProperHom f₁)
         dimension B S hS C₁.1 C₁.2 = dimension B S hS C₂.1 C₂.2 ∧
         {d | ∃ x : Pts C₁, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth B S hS x = d} =
           {d | ∃ x : Pts C₂, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth B S hS x = d}) ∧
-    (FourierMukai.AlgebraicSpace.IsCohenMacaulay Y₁ ↔ FourierMukai.AlgebraicSpace.IsCohenMacaulay
+    (DCAG.AlgebraicSpace.IsCohenMacaulay Y₁ ↔ DCAG.AlgebraicSpace.IsCohenMacaulay
       Y₂) ∧
-    ((FourierMukai.AlgebraicSpace.IsCohenMacaulay Y₁ ∧ IsEquidimensional Y₁) ↔
-      (FourierMukai.AlgebraicSpace.IsCohenMacaulay Y₂ ∧ IsEquidimensional Y₂)) := by
+    ((DCAG.AlgebraicSpace.IsCohenMacaulay Y₁ ∧ IsEquidimensional Y₁) ↔
+      (DCAG.AlgebraicSpace.IsCohenMacaulay Y₂ ∧ IsEquidimensional Y₂)) := by
   sorry
 
 /-- **Corollary 1.3** (`cor:intro_projective`): the conclusions of `introthm_main` for
@@ -980,8 +981,8 @@ The schemes are objects of a big fppf site, which can be chosen to contain two g
 (`AlgebraicGeometry.BigFppfSite.exists_containing`), and the conclusions are those for the algebraic
 spaces they represent. -/
 theorem cor_intro_projective {X₁ X₂ : BigFppfOver B S hS}
-    (p₁ : X₁ ⟶ FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
-    (p₂ : X₂ ⟶ FourierMukai.AlgebraicSpace.fieldObject hS hk σ)
+    (p₁ : X₁ ⟶ DCAG.AlgebraicSpace.fieldObject hS hk σ)
+    (p₂ : X₂ ⟶ DCAG.AlgebraicSpace.fieldObject hS hk σ)
     (hp₁ : IsProjective ((BigFppfOver.toScheme B S hS).map p₁))
     (hp₂ : IsProjective ((BigFppfOver.toScheme B S hS).map p₂))
     (Φ : BoundedCoherentDerived ((BigFppfOver.toScheme B S hS).obj X₁) ⥤
@@ -1002,11 +1003,11 @@ theorem cor_intro_projective {X₁ X₂ : BigFppfOver B S hS}
         dimension B S hS C₁.1 C₁.2 = dimension B S hS C₂.1 C₂.2 ∧
         {d | ∃ x : Pts C₁, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth B S hS x = d} =
           {d | ∃ x : Pts C₂, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth B S hS x = d}) ∧
-    (FourierMukai.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₁) ↔
-      FourierMukai.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₂)) ∧
-    ((FourierMukai.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₁) ∧ IsEquidimensional
+    (DCAG.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₁) ↔
+      DCAG.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₂)) ∧
+    ((DCAG.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₁) ∧ IsEquidimensional
       (schemeSpace X₁)) ↔
-      (FourierMukai.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₂) ∧ IsEquidimensional
+      (DCAG.AlgebraicSpace.IsCohenMacaulay (schemeSpace X₂) ∧ IsEquidimensional
         (schemeSpace X₂))) := by
   sorry
 
@@ -1022,12 +1023,12 @@ $\dim (Y_1)_s=\dim (Y_2)_s$ for every $s\in|S|$".
 
 It holds for the fibres over every morphism from the spectrum of a field to $S$; the printed case is
 the one of the residue field $\operatorname{Spec}(\kappa(s)) \to S$ of a point, which is
-`FourierMukai.Openness.residueRepresentative`.
+`DCAG.Openness.residueRepresentative`.
 
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem cor_intro_relative1 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
-    {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
+    {E : D B S hS (pullback g₁ g₂)} (hE : DCAG.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
     dimension B S hS (pullback g₁ s.hom).1 (pullback g₁ s.hom).2 =
       dimension B S hS (pullback g₂ s.hom).1 (pullback g₂ s.hom).2 := by
@@ -1044,18 +1045,18 @@ being Cohen–Macaulay and equidimensional".
 
 It holds for the fibres over every morphism from the spectrum of a field to $S$; the printed case is
 the one of the residue field $\operatorname{Spec}(\kappa(s)) \to S$ of a point, which is
-`FourierMukai.Openness.residueRepresentative`.
+`DCAG.Openness.residueRepresentative`.
 
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem cor_intro_relative2 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
-    {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
+    {E : D B S hS (pullback g₁ g₂)} (hE : DCAG.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (s : Representative S') :
-    (FourierMukai.AlgebraicSpace.IsCohenMacaulay (pullback g₁ s.hom) ↔
-      FourierMukai.AlgebraicSpace.IsCohenMacaulay (pullback g₂ s.hom)) ∧
-      ((FourierMukai.AlgebraicSpace.IsCohenMacaulay (pullback g₁ s.hom) ∧ IsEquidimensional
+    (DCAG.AlgebraicSpace.IsCohenMacaulay (pullback g₁ s.hom) ↔
+      DCAG.AlgebraicSpace.IsCohenMacaulay (pullback g₂ s.hom)) ∧
+      ((DCAG.AlgebraicSpace.IsCohenMacaulay (pullback g₁ s.hom) ∧ IsEquidimensional
         (pullback g₁ s.hom)) ↔
-        (FourierMukai.AlgebraicSpace.IsCohenMacaulay (pullback g₂ s.hom) ∧ IsEquidimensional
+        (DCAG.AlgebraicSpace.IsCohenMacaulay (pullback g₂ s.hom) ∧ IsEquidimensional
           (pullback g₂ s.hom))) := by
   sorry
 
@@ -1073,7 +1074,7 @@ Tag 06LR).
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem cor_intro_relative3 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
-    {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E)
+    {E : D B S hS (pullback g₁ g₂)} (hE : DCAG.Invariance.IsFourierMukaiKernel g₁ g₂ E)
     (d : ℕ) :
     HasRelativeDimensionLE d B S hS g₁.hom ↔ HasRelativeDimensionLE d B S hS g₂.hom := by
   sorry
@@ -1088,7 +1089,7 @@ $S$-partners. [...] (4) $\dim Y_1=\dim Y_2$".
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem cor_intro_relative4 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
-    {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
+    {E : D B S hS (pullback g₁ g₂)} (hE : DCAG.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
     dimension B S hS Z₁.1 Z₁.2 = dimension B S hS Z₂.1 Z₂.2 := by
   sorry
 
@@ -1102,8 +1103,8 @@ $S$-partners. [...] (5) $Y_1$ is Cohen–Macaulay if, and only if, $Y_2$ is Cohe
 Being Fourier–Mukai partners given by `E` is `IsFourierMukaiKernel`. -/
 theorem cor_intro_relative5 (hS' : IsNoetherianSpace S') (hg₁ : IsProperHom g₁)
     (hg₁' : IsFlatHom g₁) (hg₂ : IsProperHom g₂) (hg₂' : IsFlatHom g₂)
-    {E : D B S hS (pullback g₁ g₂)} (hE : FourierMukai.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
-    FourierMukai.AlgebraicSpace.IsCohenMacaulay Z₁ ↔ FourierMukai.AlgebraicSpace.IsCohenMacaulay
+    {E : D B S hS (pullback g₁ g₂)} (hE : DCAG.Invariance.IsFourierMukaiKernel g₁ g₂ E) :
+    DCAG.AlgebraicSpace.IsCohenMacaulay Z₁ ↔ DCAG.AlgebraicSpace.IsCohenMacaulay
       Z₂ := by
   sorry
 

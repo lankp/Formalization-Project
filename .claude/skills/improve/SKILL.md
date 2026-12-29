@@ -19,8 +19,8 @@ Workflow", at the repository root and READ the output — warnings count as fail
 
 ```bash
 lake exe cache get
-lake build                         # or `lake build FourierMukaiSpaces` / `FourierMukaiFull`; READ warnings
-lake exe runLinter                 # first tier; scripts/lint_tiers.sh on all three
+lake build                         # or `lake build DerivedCategoriesAndAlgebraicGeometrySpaces` / `DerivedCategoriesAndAlgebraicGeometryFull`; READ warnings
+scripts/lint_tiers.sh --first      # first tier; without `--first` all three
 scripts/lint_style.sh
 scripts/check_statements.sh        # the pinned statements are unchanged
 ```
@@ -45,7 +45,7 @@ Also look for deduplication via:
 
 ### 2. Replace with mathlib or derive from neighbours
 
-- **Replace private helpers with Mathlib or AxiomMath lemmas** — search `.lake/packages/mathlib` and `StacksProject/` (`git grep`), or `exact?` on the type signature.
+- **Replace private helpers with Mathlib or AxiomMath lemmas** — search `.lake/packages/mathlib` and `library/` (`git grep`), or `exact?` on the type signature.
 - **Derive lemmas from each other** — build on what's already proven nearby rather than reproving from scratch.
 
 ### 3. Run the pattern checker

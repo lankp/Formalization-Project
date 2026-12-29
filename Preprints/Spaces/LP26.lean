@@ -3,24 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Defs
-import StacksFrontier.CategoryTheory.Bicategory.Grpd
+import TriangulatedCategories.WeakApproximability.Defs
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The numbered results of [LP26] proved in the second tier
 
-Each numbered result of [LP26] whose tagged declaration needs the modules of `FourierMukaiSpaces`
+Each numbered result of [LP26] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometrySpaces`
 (AxiomMath's algebraic spaces and Stacks Project), stated against the vocabulary of
-`FourierMukai/WeakApproximability/Defs.lean` and proved by `sorry`: the challenge of Lake's
+`library/TriangulatedCategories/WeakApproximability/Defs.lean` and proved by `sorry`: the challenge
+of Lake's
 comparator `comparator/Spaces/LP26.json`, whose solution is
-`FourierMukaiTest/Comparator/Spaces/LP26.lean`.  The results whose proofs need Mathlib alone are
+`test/Comparator/Spaces/LP26.lean`.  The results whose proofs need Mathlib alone are
 stated in `Preprints/LP26.lean`; a result is stated in one of the two.  A theorem is named as
 there.  The results not stated are listed, with the reason, in `Preprints/LP26.todo`.
 
 ## Implementation notes
 
-`StacksFrontier.CategoryTheory.Bicategory.Grpd` is imported since it brings Mathlib's instance
-`catToReflQuiver` (`Mathlib.Combinatorics.Quiver.ReflQuiver`), which the solution's imports contain:
+`Mathlib.Combinatorics.Quiver.ReflQuiver` is imported since it has the instance
+`catToReflQuiver`, which the solution's imports contain:
 with it, a morphism type `X ⟶ Y` elaborates to the same term in the challenge and in the solution,
 as the comparator requires.  For the same reason the binary biproducts are those of
 `Pretriangulated.instHasBinaryBiproducts` in both.
@@ -34,7 +37,7 @@ namespace LP26
 
 section
 
-open FourierMukai.WeakApproximability
+open DCAG.WeakApproximability
 open CategoryTheory CategoryTheory.Limits
 attribute [local instance 10000] Pretriangulated.instHasBinaryBiproducts
 universe v uZ uD uU
@@ -138,7 +141,7 @@ end
 
 section
 
-open FourierMukai.WeakApproximability
+open DCAG.WeakApproximability
 open CategoryTheory CategoryTheory.Limits
 universe v u
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]

@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.Full.GL26",
-  "solution_module": "FourierMukaiTest.Comparator.Full.GL26",
+  "solution_module": "Comparator.Full.GL26",
   "theorem_names": [
     "GL26.example_2_2",
     "GL26.example_2_2_supported",

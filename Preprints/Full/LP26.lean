@@ -3,21 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
-import FourierMukai.WeakApproximability.AlgebraicSpace.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompactImageFlatBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietoris
-import StacksFrontier.AlgebraicGeometry.Spaces.Properness.ProperClosedSubsetUnion
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPullbackComparison
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DualityRightAdjoint
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietoris
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
 
 /-!
 # The numbered results of [LP26] proved in the third tier
 
-Each numbered result of [LP26] whose tagged declaration needs the modules of `FourierMukaiFull`,
+Each numbered result of [LP26] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometryFull`,
 stated against the vocabulary of the `Defs.lean` files it imports and proved by `sorry`: the
 challenge of Lake's comparator `comparator/Full/LP26.json`, whose solution is
-`FourierMukaiTest/Comparator/Full/LP26.lean`.  A theorem is named after the label of its result.
+`test/Comparator/Full/LP26.lean`.  A theorem is named after the label of its result.
 The results proved in the lower tiers are stated in `Preprints/LP26.lean` and
 `Preprints/Spaces/LP26.lean`.
 
@@ -37,13 +38,13 @@ namespace LP26
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
-open FourierMukai.AlgebraicSpace
-open FourierMukai.WeakApproximability
+open DCAG.AlgebraicSpace
+open DCAG.WeakApproximability
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
+  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
@@ -82,7 +83,7 @@ theorem cor_weak_approx_spaces (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompa
           (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)) ∧
       (IsNoetherian B S hS B.contains_terminal X.1 →
         ∀ T : Set (points B S hS X.1), IsClosed T → _root_.IsCompact Tᶜ →
-          FourierMukai.WeakApproximability.IsCoherent.{u}
+          DCAG.WeakApproximability.IsCoherent.{u}
             (quasicoherentDerivedSupportedOn X T).FullSubcategory) := by
   sorry
 

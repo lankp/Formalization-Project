@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.Lan26m",
-  "solution_module": "FourierMukaiTest.Comparator.Lan26m",
+  "solution_module": "Comparator.Lan26m",
   "theorem_names": [
     "Lan26m.remind_cd2_toric_second_description",
     "Lan26m.remind_cd2_toric_monoid",

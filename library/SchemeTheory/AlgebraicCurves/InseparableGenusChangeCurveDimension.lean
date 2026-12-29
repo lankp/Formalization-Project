@@ -1,0 +1,251 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Curves/InseparableGenusChangeCurveDimension.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+-/
+module
+
+public import SchemeTheory.AlgebraicCurves.InseparableGenusChangeCurve
+public import SchemeTheory.Divisors.CodimOneSubscheme.ProjHeightOne
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.RingTheory.KrullDimension.Module
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
+public import SchemeTheory.Divisors.AssociatedPoints.Embedded
+public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
+public import SchemeTheory.Divisors.AssociatedPoints.EmbeddedCharacterization
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.CommutativeAlgebra.Serre.Defs
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
+public import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
+public import SchemeTheory.PropertiesOfSchemes.Dimension
+public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import SchemeTheory.PropertiesOfSchemes.CohenMacaulay
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.HypersurfaceDimension
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
+public import Preliminaries.Topology.Dimension.LocalKrullDim
+public import Preliminaries.Topology.Dimension.NowhereDense
+import Preliminaries.Tags.EgaSgaAttribute
+
+/-!
+# The plane cubic of [Stacks, Tag 0CD1] is one-dimensional with no embedded points
+
+Let `Z = Proj (k[T₀, T₁, T₂] ⧸ (F))` be the plane cubic of [Stacks, Tag 0CD1], with ideal of
+equations `(F)`. This file proves that every irreducible component of `Z` has dimension one and
+that `Z` has no embedded points, so that the statements of [Stacks, Tag 0CD1] hold with no
+hypothesis on `Z`.
+
+## Main results
+
+* `AlgebraicGeometry.irreducibleSpace_proj_of_isDomain`: `Proj` of a nonempty graded domain is
+  irreducible.
+* `DCAG.Curves.InseparableGenus.topologicalKrullDim_planeCubicCurve`: `Z` has dimension one.
+
+## Implementation notes
+
+`Z` is irreducible, because `k[T₀, T₁, T₂] ⧸ (F)` is a domain and the zero ideal is a generic
+point of `Proj` of a graded domain. Its dimension is computed on the charts `Z ∩ D₊(T₀)` and
+`Z ∩ D₊(T₁)`, which cover `Z`: the ring of sections of `Z ∩ D₊(Tⱼ)` is
+`k[Y₀, Y₁] ⧸ (F(Tⱼ = 1))`, a hypersurface in the affine plane, of Krull dimension one.
+
+In dimension one the absence of embedded points is Cohen–Macaulayness ([Stacks, Tag 0BXG],
+[Stacks, Tag 0BYB]), and `Z` is Cohen–Macaulay because it is regular.
+
+## References
+
+* [Stacks Project, Tag 0CD1](https://stacks.math.columbia.edu/tag/0CD1)
+* [Stacks Project, Tag 0BYB](https://stacks.math.columbia.edu/tag/0BYB)
+* [Stacks Project, Tag 0BXG](https://stacks.math.columbia.edu/tag/0BXG)
+* [Stacks Project, Tag 0B7I](https://stacks.math.columbia.edu/tag/0B7I)
+* [Stacks Project, Tag 00NQ](https://stacks.math.columbia.edu/tag/00NQ)
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory TopologicalSpace
+open AlgebraicGeometry
+open AlgebraicGeometry.ProjectiveSpectrum.Proj (idealOfClosedSubscheme)
+open DCAG.RingTheory.HomogeneousQuotient (quotientGrading)
+open DCAG.ProjectiveChart (dehomCoeff subschemeChart chartQuotientEquiv
+  isAffineOpen_subschemeChart)
+open DCAG.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)
+
+universe u w
+
+/-! ### The dimension of an affine open, and `Proj` of a graded domain -/
+
+/-- **The dimension of an affine open is the Krull dimension of its ring of sections.** The affine
+open is homeomorphic to the spectrum of that ring. -/
+@[ega "IV 5.1.1" "more general"]
+theorem AlgebraicGeometry.topologicalKrullDim_coe_eq_ringKrullDim_of_isAffineOpen
+    {X : Scheme.{u}} (U : X.Opens) (hU : IsAffineOpen U) :
+    topologicalKrullDim (U : Set X) = ringKrullDim Γ(X, U) := by
+  rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
+  exact IsHomeomorph.topologicalKrullDim_eq _ hU.isoSpec.hom.homeomorph.isHomeomorph
+
+/-- **The zero ideal as a point of `Proj` of a graded domain.** It is a homogeneous prime, and it
+is a *relevant* one as soon as `Proj 𝒜` has any point at all, since the irrelevant ideal is then
+not contained in the zero ideal. -/
+def AlgebraicGeometry.projBot {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A]
+    [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [_root_.GradedRing 𝒜] [IsDomain A]
+    [Nonempty (AlgebraicGeometry.Proj 𝒜)] : ProjectiveSpectrum 𝒜 :=
+  ⟨⊥, by simpa using (inferInstance : (⊥ : Ideal A).IsPrime), by
+    obtain ⟨x⟩ := ‹Nonempty (AlgebraicGeometry.Proj 𝒜)›
+    exact fun h => x.not_irrelevant_le (h.trans bot_le)⟩
+
+/-- The homogeneous ideal of `AlgebraicGeometry.projBot 𝒜` is the zero ideal. -/
+@[simp] theorem AlgebraicGeometry.asHomogeneousIdeal_projBot {A : Type u} {σ : Type w}
+    [CommRing A] [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [_root_.GradedRing 𝒜]
+    [IsDomain A] [Nonempty (AlgebraicGeometry.Proj 𝒜)] :
+    (AlgebraicGeometry.projBot 𝒜).asHomogeneousIdeal = ⊥ := rfl
+
+/-- **The zero ideal is the generic point of `Proj` of a graded domain**: every homogeneous prime
+contains it, so every point lies in the closure of that one. -/
+theorem AlgebraicGeometry.isGenericPoint_projBot {A : Type u} {σ : Type w} [CommRing A]
+    [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [_root_.GradedRing 𝒜] [IsDomain A]
+    [Nonempty (AlgebraicGeometry.Proj 𝒜)] :
+    closure ({AlgebraicGeometry.projBot 𝒜} : Set (ProjectiveSpectrum 𝒜)) = Set.univ :=
+  Set.eq_univ_of_forall fun x =>
+    (ProjectiveSpectrum.le_iff_mem_closure 𝒜 (AlgebraicGeometry.projBot 𝒜) x).mp
+      (show (AlgebraicGeometry.projBot 𝒜).asHomogeneousIdeal ≤ x.asHomogeneousIdeal from bot_le)
+
+/-- **`Proj` of a nonempty graded domain is irreducible.** The zero ideal is a relevant
+homogeneous prime, hence a generic point by
+`AlgebraicGeometry.isGenericPoint_projBot`, and a space with a generic point is irreducible. -/
+theorem AlgebraicGeometry.irreducibleSpace_proj_of_isDomain {A : Type u} {σ : Type w} [CommRing A]
+    [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [_root_.GradedRing 𝒜] [IsDomain A]
+    [Nonempty (AlgebraicGeometry.Proj 𝒜)] : IrreducibleSpace (AlgebraicGeometry.Proj 𝒜) := by
+  refine (irreducibleSpace_def _).mpr ?_
+  change IsIrreducible (Set.univ : Set (ProjectiveSpectrum 𝒜))
+  rw [← AlgebraicGeometry.isGenericPoint_projBot 𝒜]
+  exact isIrreducible_singleton.closure
+
+namespace DCAG.Curves.InseparableGenus
+
+attribute [local instance] MvPolynomial.gradedAlgebra
+
+/-! ### The two dehomogenizations are nonzero non-units -/
+
+/-- The substitution `Y₀ = 0`, `Y₁ = Y` of the affine plane into the affine line; it carries both
+dehomogenizations of the cubic to a polynomial of degree three. -/
+def chartCollapse (k : Type u) [Field k] :
+    MvPolynomial (Fin 2) k →+* Polynomial k :=
+  (MvPolynomial.aeval (R := k)
+    (fun j : Fin 2 => if j = 0 then 0 else Polynomial.X)).toRingHom
+
+/-- Under the substitution `Y₀ = 0`, `Y₁ = Y`, the dehomogenization of the cubic on `D₊(T₀)` is
+`a - Y³`. -/
+theorem chartCollapse_dehomCoeff_zero (k : Type u) [Field k] (a : k) :
+    chartCollapse k (dehomCoeff k (0 : Fin 3) (planeCubic k a)) =
+      Polynomial.C a - Polynomial.X ^ 3 := by
+  rw [dehomCoeff_planeCubic_zero, chartCollapse]
+  simp
+  ring
+
+/-- Under the substitution `Y₀ = 0`, `Y₁ = Y`, the dehomogenization of the cubic on `D₊(T₁)` is
+`-Y³`. -/
+theorem chartCollapse_dehomCoeff_one (k : Type u) [Field k] (a : k) :
+    chartCollapse k (dehomCoeff k (1 : Fin 3) (planeCubic k a)) =
+      -(Polynomial.X ^ 3) := by
+  rw [dehomCoeff_planeCubic_one, chartCollapse]
+  simp
+
+/-- **Neither dehomogenization of the cubic is zero or a unit.** Substituting `Y₀ = 0`, `Y₁ = Y`
+carries them to `a - Y³` and to `-Y³`, both of degree three in one variable; a ring homomorphism
+carries zero to zero and a unit to a unit, and a unit of `k[Y]` has degree zero. -/
+theorem dehomCoeff_planeCubic_ne_zero_and_not_isUnit (k : Type u) [Field k] (a : k) {j : Fin 3}
+    (hj : j = 0 ∨ j = 1) :
+    dehomCoeff k j (planeCubic k a) ≠ 0 ∧ ¬ IsUnit (dehomCoeff k j (planeCubic k a)) := by
+  have key : ∀ g : MvPolynomial (Fin 2) k, (chartCollapse k g).natDegree = 3 →
+      g ≠ 0 ∧ ¬ IsUnit g := fun g hg => by
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · rw [h, map_zero, Polynomial.natDegree_zero] at hg
+      omega
+    · rw [Polynomial.natDegree_eq_zero_of_isUnit (h.map (chartCollapse k))] at hg
+      omega
+  rcases hj with rfl | rfl
+  · refine key _ ?_
+    rw [chartCollapse_dehomCoeff_zero, show Polynomial.C a - Polynomial.X ^ 3 =
+      -(Polynomial.X ^ 3 - Polynomial.C a) by ring, Polynomial.natDegree_neg,
+      Polynomial.natDegree_X_pow_sub_C]
+  · refine key _ ?_
+    rw [chartCollapse_dehomCoeff_one, Polynomial.natDegree_neg, Polynomial.natDegree_X_pow]
+
+/-! ### The dimension of the charts -/
+
+/-- The cubic is homogeneous of degree `3 • 1`. -/
+theorem planeCubic_mem_homogeneousSubmodule_smul (k : Type u) [Field k] (a : k) :
+    planeCubic k a ∈ MvPolynomial.homogeneousSubmodule (Fin 3) k (3 • 1) := by
+  simpa using (MvPolynomial.mem_homogeneousSubmodule 3 _).2 (planeCubic_isHomogeneous k a)
+
+/-- **Each of the two charts of the curve has dimension one.** The chart is the affine open
+`Z ∩ D₊(Tⱼ)`, whose ring of sections is `k[Y₀, Y₁] ⧸ (F(Tⱼ = 1))` by
+`DCAG.ProjectiveChart.chartQuotientEquiv`; a hypersurface in the affine plane over a field has
+Krull dimension one. -/
+theorem topologicalKrullDim_subschemeChart_planeCubicEmbedding (k : Type u) [Field k] (a : k)
+    {j : Fin 3} (hj : j = 0 ∨ j = 1) :
+    topologicalKrullDim
+        ((subschemeChart (planeCubicEmbedding k a) j : Set (planeCubicCurve k a))) = 1 := by
+  obtain ⟨hne, hnu⟩ := dehomCoeff_planeCubic_ne_zero_and_not_isUnit k a hj
+  rw [AlgebraicGeometry.topologicalKrullDim_coe_eq_ringKrullDim_of_isAffineOpen _
+      (isAffineOpen_subschemeChart (planeCubicEmbedding k a) j),
+    ← ringKrullDim_eq_of_ringEquiv
+      (chartQuotientEquiv (planeCubicEmbedding k a) j (planeCubic k a)
+        (planeCubic_mem_homogeneousSubmodule_smul k a)
+        (idealOfClosedSubscheme_planeCubicEmbedding k a)),
+    DCAG.MvPolynomial.ringKrullDim_quotient_span_singleton k (Fin 2) (n := 1)
+      (by simp) _ hne hnu]
+  rfl
+
+/-- **Every point of the curve lies on one of the two charts.** A point of the cubic satisfies its
+equation, and then `T₀` or `T₁` is invertible there. -/
+theorem exists_mem_subschemeChart_planeCubicEmbedding (k : Type u) [Field k] (a : k)
+    (x : planeCubicCurve k a) :
+    ∃ j : Fin 3, (j = 0 ∨ j = 1) ∧ x ∈ subschemeChart (planeCubicEmbedding k a) j := by
+  rcases X_zero_notMem_or_X_one_notMem a ((planeCubicEmbedding k a).base x)
+    (planeCubic_mem_asHomogeneousIdeal a (planeCubicEmbedding k a)
+      (idealOfClosedSubscheme_planeCubicEmbedding k a) x) with h | h
+  · exact ⟨0, Or.inl rfl, h⟩
+  · exact ⟨1, Or.inr rfl, h⟩
+
+/-! ### The curve is irreducible of dimension one -/
+
+/-- The quotient `k[T₀, T₁, T₂] ⧸ (F)` by the ideal of the cubic is a domain. -/
+instance isDomain_planeCubicQuotient (k : Type u) [Field k] (a : k) :
+    IsDomain (MvPolynomial (Fin 3) k ⧸ (planeCubicIdeal k a).toIdeal) :=
+  haveI := isPrime_planeCubicIdeal k a
+  Ideal.Quotient.isDomain _
+
+/-- **The curve of [Stacks, Tag 0CD1] is irreducible**: it is `Proj` of a graded domain, the
+quotient by the prime ideal generated by the irreducible cubic, and it is nonempty. -/
+instance irreducibleSpace_planeCubicCurve (k : Type u) [Field k] (a : k) :
+    IrreducibleSpace (planeCubicCurve k a) :=
+  haveI := nonempty_planeCubicCurve k a
+  AlgebraicGeometry.irreducibleSpace_proj_of_isDomain _
+
+/-- **The curve of [Stacks, Tag 0CD1] has dimension one.** The dimension of a space is the
+supremum of its local dimensions ([Stacks, Tag 0B7I]); each point has a chart of dimension one
+for a neighbourhood, which bounds the dimension above, and one chart is a subspace, which bounds
+it below. -/
+theorem topologicalKrullDim_planeCubicCurve (k : Type u) [Field k] (a : k) :
+    topologicalKrullDim (planeCubicCurve k a) = 1 := by
+  refine le_antisymm ?_ ?_
+  · rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
+    refine iSup_le fun x => ?_
+    obtain ⟨j, hj, hx⟩ := exists_mem_subschemeChart_planeCubicEmbedding k a x
+    refine le_trans ?_ (topologicalKrullDim_subschemeChart_planeCubicEmbedding k a hj).le
+    exact iInf_le_of_le ((subschemeChart (planeCubicEmbedding k a) j : Set (planeCubicCurve k a)))
+      (iInf_le_of_le (subschemeChart (planeCubicEmbedding k a) j).2 (iInf_le _ hx))
+  · rw [← topologicalKrullDim_subschemeChart_planeCubicEmbedding k a (j := 0) (Or.inl rfl)]
+    exact topologicalKrullDim_subspace_le (planeCubicCurve k a) _
+
+end DCAG.Curves.InseparableGenus
+
+end

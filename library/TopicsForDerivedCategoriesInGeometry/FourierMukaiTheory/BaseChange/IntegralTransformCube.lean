@@ -1,0 +1,398 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import TriangulatedCategories.Mates.BaseChange
+public import TriangulatedCategories.Mates.TensorPullPush
+
+/-!
+# Integral transforms and base change in the Fourier--Mukai cube (GL26 §6, §10)
+
+E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebraic spaces* (GL26):
+
+* **Setup 2.20** (`setup:fm_cube_pullback`): `FMCube`;
+* **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`): `FMCube.alpha`,
+  the natural transformation `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*`;
+* **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`): `FMCube.beta`,
+  the natural transformation `β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}`;
+* **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`):
+  `FMCube.counitSquare_alpha_beta`, `FMCube.mateEquiv_alpha_eq_beta`,
+  `β^K` is the (right) mate of `α^K` under the square with horizontal sides `Φ_K`,
+  `Φ_{L(t')^*K}` and vertical adjunctions `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`
+  (equivalently, `α^K` is the left mate of `β^K`: `mateEquiv_symm_beta_eq_alpha`).
+
+## Setting (six-functor form)
+
+The categories `D_qc(-)`, the functors `L(-)^*`, `R(-)_*` and their pseudofunctoriality are a
+`PullPushData` (`library/TriangulatedCategories/Defs.lean`, the abstract setting of GL26
+§7.2), extended in `TensorPullPushData` by a bifunctor `⊗` on each `D_qc(X)` and the monoidality
+isomorphism `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  The integral transform is
+`Φ_K = R(p₂)_* (L(p₁)^*(-) ⊗ K)`, `TensorPullPushData.transform`, as in [GL26].
+
+`FMCube` is the diagram of Setup 2.20 in the category of spaces: the four fibre products are
+`IsPullback` squares, as are the two faces of the cube used in the proofs.
+
+Over algebraic spaces `α^K` and `β^K` are invertible on `D_qc`, by flat base change and the
+projection formula; this is proved in
+`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/Cube.lean` and
+`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/CubeIsomorphisms.lean`.
+
+## Lemma 10.2
+
+Lemma 10.2 uses neither flat base change nor the projection formula: it holds for the underlying
+natural transformations.
+
+## Rendering
+
+* Six-functor form: the categories and functors are parameters; the hypotheses "Noetherian",
+  "proper", "flat" of Setup 2.20 enter only in the invertibility of `α^K` and `β^K`.  The tensor
+  product is an arbitrary bifunctor (no associativity or unit constraints are needed) and
+  monoidality is natural in both variables, as in [GL26].
+* Mathlib composes functors diagrammatically: `Φ_K ⋙ L t₂^*` is `L t₂^* ∘ Φ_K` in the usual order.
+* `α^K` and `β^K` are written as pastings (`TwoSquare.hComp`, `TwoSquare.vComp`) of three
+  2-cells: a base change map, the monoidality isomorphism or the projection map
+  (`TensorPullPushData.projMap`), and a pseudofunctoriality isomorphism.
+
+`constFMCube` is an example, the cube of the identities of a space.
+
+## References
+
+* [GL26, Lemma 6.11]
+* [GL26, Lemma 10.1]
+* [GL26, Lemma 10.2]
+-/
+
+@[expose] public section
+
+namespace DCAG.BaseChange
+
+namespace FMCube
+
+open CategoryTheory CategoryTheory.Functor DCAG.CategoricalPreliminaries
+
+universe v u v₁ u₁
+
+namespace TensorPullPushData
+
+variable {S : Type u} [Category.{v} S] (P : TensorPullPushData.{v, u, v₁, u₁} S)
+
+/-- `- ⊗ K` on `obj X`.  It is an abbreviation, so that a morphism `K ⟶ K'` gives a morphism of
+these functors by the functoriality of `P.tensor`. -/
+abbrev tensorRight (X : S) (K : P.obj X) : P.obj X ⥤ P.obj X := (P.tensor X).flip.obj K
+
+/-- Monoidality with the second factor fixed:
+`L f^*(- ⊗ K) ≅ L f^*(-) ⊗ L f^*K`, a 2-square with vertical sides `L f^*`. -/
+def pullTensorRight {X Y : S} (f : X ⟶ Y) (K : P.obj Y) :
+    P.tensorRight Y K ⋙ P.pull f ≅ P.pull f ⋙ P.tensorRight X ((P.pull f).obj K) :=
+  NatIso.ofComponents (fun A ↦ ((P.pullTensor f).app A).app K) (by
+    intro A A' g
+    exact congr_app ((P.pullTensor f).hom.naturality g) K)
+
+/-- The projection map `R f_* E ⊗ K ⟶ R f_*(E ⊗ L f^*K)` (Stacks 08EU, 08IN): by definition the
+mate of the monoidality isomorphism `pullTensorRight f K` under `L f^* ⊣ R f_*` on both sides,
+i.e. the adjoint of `L f^*(R f_*E ⊗ K) ≅ L f^*R f_*E ⊗ L f^*K ⟶ E ⊗ L f^*K`. -/
+def projMap {X Y : S} (f : X ⟶ Y) (K : P.obj Y) :
+    P.push f ⋙ P.tensorRight Y K ⟶ P.tensorRight X ((P.pull f).obj K) ⋙ P.push f :=
+  mateEquiv (P.adj f) (P.adj f) (P.pullTensorRight f K).hom
+
+/-- The integral transform `Φ_K(E) = R(p₂)_*(L(p₁)^*E ⊗^L K)` with kernel `K` on `X`, for
+`p₁ : X ⟶ Y₁`, `p₂ : X ⟶ Y₂` (GL26 Setup 2.20, with `p₁ = f'₂`, `p₂ = f'₁`).  It is an abbreviation,
+so that natural transformations between its three factors are whiskered as in any composite of
+functors. -/
+abbrev transform {X Y₁ Y₂ : S} (p₁ : X ⟶ Y₁) (p₂ : X ⟶ Y₂) (K : P.obj X) :
+    P.obj Y₁ ⥤ P.obj Y₂ :=
+  P.pull p₁ ⋙ P.tensorRight X K ⋙ P.push p₂
+
+end TensorPullPushData
+
+/-- **Setup 2.20** (`setup:fm_cube_pullback`), the diagram in the category of spaces: a base `S₀`,
+`t : T ⟶ S₀`, `f₁ : Y₁ ⟶ S₀`, `f₂ : Y₂ ⟶ S₀`, the fibre products `Y₁₂ = Y₁ ×_{S₀} Y₂` (projections
+`f'₂ : Y₁₂ ⟶ Y₁`, `f'₁ : Y₁₂ ⟶ Y₂`), `Y₁T = Y₁ ×_{S₀} T` (`t₁`, `g₁`), `Y₂T = Y₂ ×_{S₀} T` (`t₂`,
+`g₂`), and `Y₁₂T = Y₁ ×_{S₀} Y₂ ×_{S₀} T` with `t' : Y₁₂T ⟶ Y₁₂`, `g'₂ : Y₁₂T ⟶ Y₁T`,
+`g'₁ : Y₁₂T ⟶ Y₂T`.  The faces `sq₁` (`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`) and `sq₂` (`Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`)
+are the squares used in the proofs.  "Noetherian", "proper", "flat" are not recorded here: they
+are hypotheses of the results that say when `α^K` and `β^K` are invertible. -/
+structure _root_.DCAG.BaseChange.FMCube (S : Type u) [Category.{v} S] where
+  /-- The base `S`. -/
+  S₀ : S
+  /-- The base change `T`. -/
+  T : S
+  /-- `Y₁`. -/
+  Y₁ : S
+  /-- `Y₂`. -/
+  Y₂ : S
+  /-- `Y₁ ×_S Y₂`. -/
+  Y₁₂ : S
+  /-- `Y₁ ×_S T`. -/
+  Y₁T : S
+  /-- `Y₂ ×_S T`. -/
+  Y₂T : S
+  /-- `Y₁ ×_S Y₂ ×_S T`. -/
+  Y₁₂T : S
+  /-- The base change morphism `T ⟶ S₀`. -/
+  t : T ⟶ S₀
+  /-- The structure morphism of `Y₁` over the base. -/
+  f₁ : Y₁ ⟶ S₀
+  /-- The structure morphism of `Y₂` over the base. -/
+  f₂ : Y₂ ⟶ S₀
+  /-- The projection `Y₁ ×_S Y₂ ⟶ Y₂`, the base change of `f₁` along `f₂`. -/
+  f'₁ : Y₁₂ ⟶ Y₂
+  /-- The projection `Y₁ ×_S Y₂ ⟶ Y₁`, the base change of `f₂` along `f₁`. -/
+  f'₂ : Y₁₂ ⟶ Y₁
+  /-- The projection `Y₁ ×_S T ⟶ Y₁`, the base change of `t` along `f₁`. -/
+  t₁ : Y₁T ⟶ Y₁
+  /-- The projection `Y₂ ×_S T ⟶ Y₂`, the base change of `t` along `f₂`. -/
+  t₂ : Y₂T ⟶ Y₂
+  /-- The projection `Y₁ ×_S Y₂ ×_S T ⟶ Y₁ ×_S Y₂`, the base change of `t₁` along `f'₂` and of `t₂`
+  along `f'₁`. -/
+  t' : Y₁₂T ⟶ Y₁₂
+  /-- The projection `Y₁ ×_S T ⟶ T`, the base change of `f₁` along `t`. -/
+  g₁ : Y₁T ⟶ T
+  /-- The projection `Y₂ ×_S T ⟶ T`, the base change of `f₂` along `t`. -/
+  g₂ : Y₂T ⟶ T
+  /-- The projection `Y₁ ×_S Y₂ ×_S T ⟶ Y₂ ×_S T`, the base change of `f'₁` along `t₂`. -/
+  g'₁ : Y₁₂T ⟶ Y₂T
+  /-- The projection `Y₁ ×_S Y₂ ×_S T ⟶ Y₁ ×_S T`, the base change of `f'₂` along `t₁`. -/
+  g'₂ : Y₁₂T ⟶ Y₁T
+  /-- `Y₁₂ = Y₁ ×_S Y₂`. -/
+  isPullback_Y₁₂ : IsPullback f'₂ f'₁ f₁ f₂
+  /-- `Y₁T = Y₁ ×_S T`. -/
+  isPullback_Y₁T : IsPullback t₁ g₁ f₁ t
+  /-- `Y₂T = Y₂ ×_S T`. -/
+  isPullback_Y₂T : IsPullback t₂ g₂ f₂ t
+  /-- The face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`. -/
+  isPullback₁ : IsPullback t' g'₂ f'₂ t₁
+  /-- The face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`. -/
+  isPullback₂ : IsPullback t' g'₁ f'₁ t₂
+  /-- The two maps `Y₁₂T ⟶ T` agree. -/
+  comm_T : g'₂ ≫ g₁ = g'₁ ≫ g₂
+
+variable {S : Type u} [Category.{v} S] {P : TensorPullPushData.{v, u, v₁, u₁} S} (C : FMCube S)
+
+/-- The face `sq₁`, oriented as in GL26 Lemma-Definition 7.13 with `p = t₁`, `q = f'₂`:
+its base change map is `θ₁ : L(f'₂)^* R(t₁)_* ⟶ R t'_* L(g'₂)^*`. -/
+lemma sq₁ : CommSq C.t' C.g'₂ C.f'₂ C.t₁ := C.isPullback₁.toCommSq
+
+/-- The face `sq₂`, oriented with `p = f'₁`, `q = t₂`: its base change map is
+`θ₂ : L t₂^* R(f'₁)_* ⟶ R(g'₁)_* L t'^*`. -/
+lemma sq₂ : CommSq C.g'₁ C.t' C.t₂ C.f'₁ := C.isPullback₂.toCommSq.flip
+
+variable (P)
+
+/-- `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)`.  It is an abbreviation, for the reason given at
+`TensorPullPushData.transform`. -/
+abbrev Φ (K : P.obj C.Y₁₂) : P.obj C.Y₁ ⥤ P.obj C.Y₂ := P.transform C.f'₂ C.f'₁ K
+
+/-- `Φ_{L(t')^*K} : D_qc(Y₁ ×_S T) ⥤ D_qc(Y₂ ×_S T)`.  It is an abbreviation, for the reason given
+at `TensorPullPushData.transform`. -/
+abbrev ΦT (K : P.obj C.Y₁₂) : P.obj C.Y₁T ⥤ P.obj C.Y₂T :=
+  P.transform C.g'₂ C.g'₁ ((P.pull C.t').obj K)
+
+/-- The 2-cell `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*` of **Lemma 6.11**
+(`lem:fm_cube_flat_base_change_natural_isomorphism`): the pasting of flat base change `θ₂` for
+`sq₂`, monoidality of `L t'^*`, and the pseudofunctoriality isomorphism
+`λ_{sq₁} : L t'^* L(f'₂)^* ≅ L(g'₂)^* L t₁^*`. -/
+def alpha (K : P.obj C.Y₁₂) : C.Φ P K ⋙ P.pull C.t₂ ⟶ P.pull C.t₁ ⋙ C.ΦT P K :=
+  TwoSquare.hComp (P.lam C.sq₁).hom
+    (TwoSquare.hComp (P.pullTensorRight C.t' K).hom (P.theta C.sq₂))
+
+/-- The 2-cell `β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}` of **Lemma 10.1**
+(`lem:fm_cube_pullback_natural_isomorphism`): the pasting of flat base change `θ₁` for `sq₁`, the
+projection map for `t'`, and the pseudofunctoriality isomorphism
+`ρ_{sq₂} : R(f'₁)_* R t'_* ≅ R(t₂)_* R(g'₁)_*`. -/
+def beta (K : P.obj C.Y₁₂) : P.push C.t₁ ⋙ C.Φ P K ⟶ C.ΦT P K ⋙ P.push C.t₂ :=
+  TwoSquare.vComp (P.theta C.sq₁)
+    (TwoSquare.vComp (P.projMap C.t' K) (P.rho C.sq₂).hom)
+
+/-- The components of `α^K`: flat base change, then monoidality and pseudofunctoriality. -/
+theorem alpha_app (K : P.obj C.Y₁₂) (E : P.obj C.Y₁) :
+    (C.alpha P K).app E =
+      (P.theta C.sq₂).app ((P.tensorRight C.Y₁₂ K).obj ((P.pull C.f'₂).obj E)) ≫
+        (P.push C.g'₁).map ((P.pullTensorRight C.t' K).hom.app ((P.pull C.f'₂).obj E) ≫
+          (P.tensorRight C.Y₁₂T ((P.pull C.t').obj K)).map ((P.lam C.sq₁).hom.app E)) := by
+  simp [alpha, TwoSquare.hComp]
+
+/-- The components of `β^K`: flat base change and the projection map, then pseudofunctoriality. -/
+theorem beta_app (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (C.beta P K).app E =
+      (P.push C.f'₁).map ((P.tensorRight C.Y₁₂ K).map ((P.theta C.sq₁).app E) ≫
+          (P.projMap C.t' K).app ((P.pull C.g'₂).obj E)) ≫
+        (P.rho C.sq₂).hom.app
+          ((P.tensorRight C.Y₁₂T ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E)) := by
+  simp [beta, TwoSquare.vComp]
+
+/-- The mate of `θ₂` is the pseudofunctoriality isomorphism `ρ_{sq₂}` (Lemma 7.13). -/
+lemma mateEquiv_theta_sq₂ :
+    mateEquiv (P.adj C.t') (P.adj C.t₂) (P.theta C.sq₂) = (P.rho C.sq₂).hom := by
+  rw [P.theta_eq_mateEquiv_symm C.sq₂, Equiv.apply_symm_apply]
+
+/-! ### Lemma 10.2: the six faces -/
+
+/-- The projection map and the counit (face (D) of the proof of Lemma 10.2): for `f : X ⟶ Y`, the
+adjoint of the projection map `R f_*E ⊗ K ⟶ R f_*(E ⊗ L f^*K)` is monoidality followed by the
+counit of `L f^* ⊣ R f_*`.  This is the definition of the projection map. -/
+theorem _root_.DCAG.BaseChange.FMCube.TensorPullPushData.pull_map_projMap_app_comp_counit
+    {X Y : S} (f : X ⟶ Y) (K : P.obj Y) (E : P.obj X) :
+    (P.pull f).map ((P.projMap f K).app E) ≫
+        (P.adj f).counit.app ((P.tensorRight X ((P.pull f).obj K)).obj E) =
+      (P.pullTensorRight f K).hom.app ((P.push f).obj E) ≫
+        (P.tensorRight X ((P.pull f).obj K)).map ((P.adj f).counit.app E) := by
+  have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj f) (P.adj f)
+    (P.pullTensorRight f K).hom (P.projMap f K)).out 1 2).1 rfl) E
+  exact h.symm
+
+/-- Face (A): naturality of the base change map `θ₂` for `θ₁`. -/
+theorem face_A (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t₂).map ((P.push C.f'₁).map ((P.tensorRight _ K).map ((P.theta C.sq₁).app E))) ≫
+        (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.push C.t').obj ((P.pull C.g'₂).obj E))) =
+      (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.pull C.f'₂).obj ((P.push C.t₁).obj E))) ≫
+        (P.push C.g'₁).map ((P.pull C.t').map
+          ((P.tensorRight _ K).map ((P.theta C.sq₁).app E))) :=
+  (P.theta C.sq₂).naturality _
+
+/-- Face (B): naturality of the base change map `θ₂` for the projection map. -/
+theorem face_B (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t₂).map ((P.push C.f'₁).map
+          ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E))) ≫
+        (P.theta C.sq₂).app ((P.push C.t').obj
+          ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E))) =
+      (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.push C.t').obj ((P.pull C.g'₂).obj E))) ≫
+        (P.push C.g'₁).map ((P.pull C.t').map
+          ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E))) :=
+  (P.theta C.sq₂).naturality _
+
+/-- Face (C), before `R(q₂)_*` is applied: naturality of monoidality of `L(t')^*` for `θ₁`. -/
+theorem face_C (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t').map ((P.tensorRight _ K).map ((P.theta C.sq₁).app E)) ≫
+        (P.pullTensorRight C.t' K).hom.app ((P.push C.t').obj ((P.pull C.g'₂).obj E)) =
+      (P.pullTensorRight C.t' K).hom.app ((P.pull C.f'₂).obj ((P.push C.t₁).obj E)) ≫
+        (P.tensorRight _ ((P.pull C.t').obj K)).map
+          ((P.pull C.t').map ((P.theta C.sq₁).app E)) :=
+  (P.pullTensorRight C.t' K).hom.naturality _
+
+/-- Face (D), before `R(q₂)_*` is applied: the definition of the projection map for `t'`. -/
+theorem face_D (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t').map ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E)) ≫
+        (P.adj C.t').counit.app
+          ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E)) =
+      (P.pullTensorRight C.t' K).hom.app ((P.push C.t').obj ((P.pull C.g'₂).obj E)) ≫
+        (P.tensorRight _ ((P.pull C.t').obj K)).map
+          ((P.adj C.t').counit.app ((P.pull C.g'₂).obj E)) :=
+  P.pull_map_projMap_app_comp_counit C.t' K _
+
+/-- Face (E), at an object `M` of `D_qc(Y₁ ×_S Y₂ ×_S T)`: the definition of the base change map
+`θ₂`, with the counits of `L t₂^* ⊣ R(t₂)_*` and `L(t')^* ⊣ R(t')_*`. -/
+theorem face_E (M : P.obj C.Y₁₂T) :
+    (P.pull C.t₂).map ((P.rho C.sq₂).hom.app M) ≫
+        (P.adj C.t₂).counit.app ((P.push C.g'₁).obj M) =
+      (P.theta C.sq₂).app ((P.push C.t').obj M) ≫
+        (P.push C.g'₁).map ((P.adj C.t').counit.app M) := by
+  have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj C.t') (P.adj C.t₂)
+    (P.theta C.sq₂) (P.rho C.sq₂).hom).out 1 2).1 (C.mateEquiv_theta_sq₂ P)) M
+  exact h.symm
+
+/-- Face (F), before `R(q₂)_*(- ⊗ L(t')^*K)` is applied: the definition of the base change map
+`θ₁`, with the counits of `L t₁^* ⊣ R(t₁)_*` and `L(t')^* ⊣ R(t')_*`. -/
+theorem face_F (E : P.obj C.Y₁T) :
+    (P.pull C.t').map ((P.theta C.sq₁).app E) ≫
+        (P.adj C.t').counit.app ((P.pull C.g'₂).obj E) =
+      (P.lam C.sq₁).hom.app ((P.push C.t₁).obj E) ≫
+        (P.pull C.g'₂).map ((P.adj C.t₁).counit.app E) := by
+  have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj C.t₁) (P.adj C.t')
+    (P.lam C.sq₁).hom (P.theta C.sq₁)).out 1 2).1 (P.theta_eq_mateEquiv C.sq₁).symm) E
+  exact h.symm
+
+/-- The pasting of the faces (A)–(F) at an object `E`: both composites
+`L t₂^*R(p₂)_*(L(p₁)^*R(t₁)_*E ⊗ K) ⟶ R(q₂)_*(L(q₁)^*E ⊗ L(t')^*K)` around the square of the proof
+of Lemma 10.2 are equal. -/
+theorem pasting_faces (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t₂).map ((P.push C.f'₁).map ((P.tensorRight _ K).map ((P.theta C.sq₁).app E))) ≫
+      (P.pull C.t₂).map ((P.push C.f'₁).map
+          ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E))) ≫
+        (P.pull C.t₂).map ((P.rho C.sq₂).hom.app
+            ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E))) ≫
+          (P.adj C.t₂).counit.app ((P.push C.g'₁).obj
+            ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E))) =
+    (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.pull C.f'₂).obj ((P.push C.t₁).obj E))) ≫
+      (P.push C.g'₁).map
+          ((P.pullTensorRight C.t' K).hom.app ((P.pull C.f'₂).obj ((P.push C.t₁).obj E))) ≫
+        (P.push C.g'₁).map ((P.tensorRight _ ((P.pull C.t').obj K)).map
+            ((P.lam C.sq₁).hom.app ((P.push C.t₁).obj E))) ≫
+          (P.push C.g'₁).map ((P.tensorRight _ ((P.pull C.t').obj K)).map
+            ((P.pull C.g'₂).map ((P.adj C.t₁).counit.app E))) := by
+  rw [C.face_E P, reassoc_of% C.face_B P K E, reassoc_of% C.face_A P K E]
+  simp only [← Functor.map_comp]
+  rw [C.face_D P K E, reassoc_of% C.face_C P K E, ← C.face_F P E]
+  simp only [Functor.map_comp]
+
+/-- **Lemma 10.2, the square of its proof** (`lem:integral_transform_is_morphism_of_adjoints`):
+Condition (2) of Lemma 7.4 (`lem:morph_adj`) for `α^K` and `β^K`.  With `ξ^i` the counit of
+`L t_i^* ⊣ R(t_i)_*`, `Φ_{L(t')^*K}(ξ¹) ∘ α^K_{R(t₁)_*} = ξ²_{Φ_{L(t')^*K}} ∘ L t₂^*(β^K)`.  At an
+object `E` the square is the pasting of the faces (A)–(F) (`pasting_faces`). -/
+theorem counitSquare_alpha_beta (K : P.obj C.Y₁₂) :
+    CounitSquare (P.adj C.t₁) (P.adj C.t₂) (C.alpha P K) (C.beta P K) := by
+  refine (counitSquare_iff_app _ _ _ _).2 fun E ↦ ?_
+  simpa [alpha, beta, TwoSquare.hComp, TwoSquare.vComp] using (C.pasting_faces P K E).symm
+
+/-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`): `β^K` is the right mate of
+`α^K` under the square with top `Φ_K`, bottom `Φ_{L(t')^*K}`, and vertical adjunctions
+`L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.  Condition (2) of Lemma 7.4 is
+`counitSquare_alpha_beta`.  Holds for the natural transformations, before their invertibility is
+known. -/
+theorem mateEquiv_alpha_eq_beta (K : P.obj C.Y₁₂) :
+    mateEquiv (P.adj C.t₁) (P.adj C.t₂) (C.alpha P K) = C.beta P K :=
+  ((mate_eq_tfae _ _ _ _).out 1 2).2 (C.counitSquare_alpha_beta P K)
+
+/-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`), the other half: `α^K` is
+the left mate of `β^K`. -/
+theorem mateEquiv_symm_beta_eq_alpha (K : P.obj C.Y₁₂) :
+    (mateEquiv (P.adj C.t₁) (P.adj C.t₂)).symm (C.beta P K) = C.alpha P K := by
+  rw [← C.mateEquiv_alpha_eq_beta P K]
+  exact Equiv.symm_apply_apply _ _
+
+end FMCube
+
+/-! ### An example -/
+
+namespace FMCube
+
+open CategoryTheory
+
+universe v u
+
+/-- The all-identity cube on an object `X` of `S`. -/
+def constFMCube (S : Type u) [Category.{v} S] (X : S) : FMCube S where
+  S₀ := X
+  T := X
+  Y₁ := X
+  Y₂ := X
+  Y₁₂ := X
+  Y₁T := X
+  Y₂T := X
+  Y₁₂T := X
+  t := 𝟙 X
+  f₁ := 𝟙 X
+  f₂ := 𝟙 X
+  f'₁ := 𝟙 X
+  f'₂ := 𝟙 X
+  t₁ := 𝟙 X
+  t₂ := 𝟙 X
+  t' := 𝟙 X
+  g₁ := 𝟙 X
+  g₂ := 𝟙 X
+  g'₁ := 𝟙 X
+  g'₂ := 𝟙 X
+  isPullback_Y₁₂ := IsPullback.id_vert (𝟙 X)
+  isPullback_Y₁T := IsPullback.id_vert (𝟙 X)
+  isPullback_Y₂T := IsPullback.id_vert (𝟙 X)
+  isPullback₁ := IsPullback.id_vert (𝟙 X)
+  isPullback₂ := IsPullback.id_vert (𝟙 X)
+  comm_T := rfl
+
+end FMCube
+
+end DCAG.BaseChange

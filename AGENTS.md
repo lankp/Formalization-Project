@@ -44,15 +44,13 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
 4. **Pinned statements change only with the orchestrator**, who alone re-records
    `results/statement-baseline*.txt` (after `scripts/check_renames.py` for a renaming); the verifier may
    record additions.  The baselines of the checks likewise, and they only shrink.
-5. **One notion, one definition**: Mathlib's if it has one, then AxiomMath's (`StacksCore` before
-   `StacksFrontier`), else one here.
+5. **One notion, one definition**: Mathlib's if it has one, then that of a file taken from AxiomMath, else one here.
 6. **New and changed code follows these rules**; the checks block a merge on any new finding.
 7. **Never write under `.github/workflows/`**: change `ci/ci.yml` and say so in the commit; the
    maintainer installs it.
-8. **AxiomMath's files are edited only to correct them**, in a task whose brief names the file, with the
-   repairs its dependents need.  Each change is a row of `results/AXIOMMATH_EDITS.md`.  Two other
-   changes need the maintainer's agreement to that very change: a definition rewritten to a value equal by
-   `rfl`, and a proof replaced by one the kernel checks faster, the statement unchanged.
+8. **The files taken from AxiomMath are revised to these rules like all others.**  Each keeps its notices, its
+   origin and the note that it was changed, and its line in `results/axiommath-files.tsv`.  What the checks still
+   find in them is in `scripts/taken-baseline.tsv` and `scripts/nolints.json`, which only shrink.
    The credit to AxiomMath in `README.md`, its licence and its notices are never removed.
 9. **No secrets**: no token, key or password, and nothing about the maintainer's accounts.
 10. **One tone, one style.**  Every file is minimal and crisp and reads like `README.md`: short sentences, a table
@@ -68,18 +66,21 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
 
 ## Build & Lint Workflow
 
-Lean and Mathlib `v4.35.0`, as in `StacksProject/`.  Every command runs at the repository root.
+Lean and Mathlib `v4.35.0`.  Every command runs at the repository root.
 
 ```bash
 scripts/setup.sh                        # toolchain, swap, vm.max_map_count, Mathlib's cache
-lake build                              # FourierMukai: the modules on Mathlib alone
-lake build FourierMukaiSpaces           # ~6 700 AxiomMath modules, more than an hour the first time
-lake build FourierMukaiFull             # the whole library: ~24 700 AxiomMath modules, ~17 h, 16 GB + 16 GB swap
-lake exe runLinter                      # declaration linters, first tier (scripts/nolints.json)
+lake build                              # the modules on Mathlib alone
+lake build DerivedCategoriesAndAlgebraicGeometrySpaces
+                                        # the modules on algebraic spaces, 2 to 3 h the first time
+lake build DerivedCategoriesAndAlgebraicGeometryFull
+                                        # the whole library, 6 to 8 h the first time, 16 GB + 16 GB swap
+scripts/lint_tiers.sh --first           # declaration linters, first tier (scripts/nolints.json)
 scripts/lint_tiers.sh                   # the same on all three tiers (--spaces: on two)
 scripts/lint_style.sh                   # text linters on every Lean file (needs no build)
 python3 scripts/check_gates.py          # the other gates (scripts/gates-baseline.txt)
-lake test                               # FourierMukaiTest
+python3 scripts/check_taken.py          # the files taken from AxiomMath (scripts/taken-baseline.tsv)
+lake test                               # the tests in `test/`
 scripts/check_statements.sh             # pinned statements (also --spaces, --full)
 scripts/verify_all.sh                   # the mechanical checks end to end (--full on the full build)
 ```
@@ -87,15 +88,13 @@ scripts/verify_all.sh                   # the mechanical checks end to end (--fu
 - Mathlib comes from the cache, never from source.  Read the warnings, not just the exit code.
 - One heavy build at a time per container.  A build of more than a few minutes runs detached:
   `scripts/axiommath/resume_build.sh start <Target>…`, then `… wait` once per turn until it ends.
-- `scripts/setup.sh status` reports toolchain, memory, disk and the recorded build;
-  `python3 -I scripts/axiommath/built.py StacksProject <Module>` lists what a target still needs.
+- `scripts/setup.sh status` reports toolchain, memory, disk and the recorded build.
 - Requirements name their git URL, and manifests are edited by hand: Lake's Reservoir lookup is refused
   by the session proxy.
 
 ## Tactic Selection
 
-- `lia` for linear arithmetic over `ℕ`, `ℤ`, `Fin`, not `omega`, except where it searches through hypotheses on
-  derived categories: `linarith` there; `linarith` over ordered fields.
+- `lia` for linear arithmetic over `ℕ`, `ℤ`, `Fin`, not `omega`; `linarith` over ordered fields.
 - `grind` not in category-theoretic contexts, where it is expensive, nor for arithmetic.
 - `push Not`, not `push_neg` (deprecated) or `by_contra!`, which calls it.
 - A terminal `simp` is not squeezed; a non-terminal one is `simp only [...]`.
@@ -129,16 +128,16 @@ Mathlib's naming conventions apply (<https://mathlib.org/contribute/naming.html>
 A renamed declaration keeps no deprecated alias; renames go through a table and
 `scripts/apply_renames.py`.
 
-**Namespaces.**  A declaration of `FourierMukai/ForMathlib/` uses none of the library's notions and lives
-in the namespace of its first explicit argument's Mathlib type; `FourierMukai/ForStacks/` likewise for
-AxiomMath's types.  The rest is in `FourierMukai.<Subject>`.  No name may exist in Mathlib or AxiomMath
+**Namespaces.**  A general declaration, which uses none of the library's notions, lives in the namespace
+of the Mathlib or AxiomMath type of its first explicit argument.  The rest is in `DCAG.<Subject>`.  A namespace
+does not name the folder.  No name may exist in Mathlib or AxiomMath
 already.  No namespace is named after a source, except in `Preprints/` and the comparator's solutions.
 
 **Statements and definitions.**
 
 - **No theorem as a hypothesis**: a hypothesis is an object, a property or an instance.  Hypotheses are not
   bundled into structures (`…Data`, `…Hypotheses`); a structure is an object with a name in the
-  literature, with an example in `FourierMukaiExamples` and no field that could be proved.
+  literature, with an example in `FourierMukaiTheory/Examples/` and no field that could be proved.
 - **API.**  A definition comes with its characterizing lemmas in its own file or, for a definition in a
   `Defs.lean`, in the module beside it; other files use them, not its body (no `unfold`, `delta`, `show` or
   `rfl` on it).  Repeated boilerplate means a missing lemma.
@@ -167,8 +166,8 @@ Mathlib's style guide (<https://mathlib.org/contribute/style.html>) and document
   -/
   ```
 
-  A file taken from AxiomMath keeps its own notices, names its origin and says when it was changed.
-- **Module system.**  Every file of `FourierMukai/` starts with `module` and imports with `public import` unless
+  A file taken from AxiomMath keeps its own notices, names its origin and says that it was changed.
+- **Module system.**  Every file of `library/` starts with `module` and imports with `public import` unless
   only its proofs need the import.
 - **Module docstring** after the imports: a title, a summary, then those of `## Main definitions`,
   `## Main results`, `## Notation`, `## Implementation notes`, `## References`, `## Tags` that apply.
@@ -198,31 +197,32 @@ Mathlib's style guide (<https://mathlib.org/contribute/style.html>) and document
 
 ## Architecture
 
-The repository root is the Lake package.  AxiomMath/Stacks (<https://github.com/AxiomMath/Stacks>,
-Apache-2.0) is `StacksProject/`, a path dependency; nothing but Mathlib is fetched.
+The repository root is the Lake package; its only requirement is Mathlib.  What the library needs of AxiomMath/Stacks
+(<https://github.com/AxiomMath/Stacks>, commit `f56a316`, Apache-2.0) stands in `library/`, each file in the chapter of its
+subject.
 
 ```
-FourierMukai/            the library, one folder per subject; ForMathlib/ and ForStacks/ hold
-                         general results at Mathlib's and AxiomMath's paths
-FourierMukai.lean        root of the modules on Mathlib alone (the default target)
-FourierMukaiSpaces.lean  root of the modules on AxiomMath's algebraic spaces
-FourierMukaiFull.lean    root of the whole library
+library/                 the library: six folders, its parts; `FORMALIZATION.md` lists their chapters
+library/DerivedCategoriesAndAlgebraicGeometry.lean        root of the modules on Mathlib alone (the default target)
+library/DerivedCategoriesAndAlgebraicGeometrySpaces.lean  root of the modules on AxiomMath's algebraic spaces
+library/DerivedCategoriesAndAlgebraicGeometryFull.lean    root of the whole library
 Preprints/               the numbered results of each preprint, stated for the comparator
-FourierMukaiExamples/    examples and non-vacuity instances; no library module imports it
-FourierMukaiTest/        pins, axiom audits, tests, the comparator's solutions
+test/                    pins, axiom audits, tests, the comparator's solutions
 comparator/              the comparator's configurations
-StacksProject/           AxiomMath/Stacks, with the corrections of hard rule 8
 manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
 ```
 
-- **Planned layout.**  One independent library in `library/`, the package `DerivedCategoriesAndAlgebraicGeometry`, with
-  only what is needed of AxiomMath taken in.  Its parts are those of `FORMALIZATION.md`, "Table of contents"; its
-  chapters are named as in the Stacks Project, except for the subjects of the manuscripts.  Every new file fits it now:
-  1. its place is named when it is written: by the Stacks tag of what it states, else by its subject;
-  2. it imports only from its own or an earlier part, and a general lemma stands in the part of its content;
-  3. it has one subject, so that it moves as a whole.
-- **Tiers.**  Each module is imported by the root of the lowest tier it fits: Mathlib alone; the AxiomMath
-  modules of `scripts/axiommath/spaces-imports.txt`; the rest of AxiomMath.
+- **Layout.**  The parts, in their order: `Preliminaries`, `SchemeTheory`, `AlgebraicSpaceTheory`, `TriangulatedCategories`,
+  `DerivedCategoriesInGeometry`, `TopicsForDerivedCategoriesInGeometry`.  The chapters are named as in the Stacks
+  Project, except for the subjects of the manuscripts.  Of AxiomMath only what is needed is taken in.
+  1. A file's place is given by the Stacks tag of what it states, else by its subject.
+  2. It imports only from its own or an earlier part, and a general lemma stands in the part of its content.
+  3. `library/` and `test/` are source folders (`srcDir`): `library/TriangulatedCategories/Defs.lean`
+     is the module `TriangulatedCategories.Defs`.
+  4. `FourierMukaiTheory/Examples.lean` lists the examples and non-vacuity instances that no other module imports.
+- **Tiers.**  Each module is imported by the root of the lowest tier it fits: Mathlib alone; the modules
+  of `scripts/axiommath/spaces-imports.txt`, taken from AxiomMath; the whole library.  A file taken from AxiomMath is in no
+  root file; it is there because one of ours needs it.
 - **Statements for the comparator.**  Each subject has a `Defs.lean` with the definitions the preprints'
   statements use.  `Preprints/<KEY>.lean` (and `Spaces/`, `Full/` for the higher tiers) states each numbered
   result with `sorry`, importing only Mathlib, AxiomMath and `Defs.lean` files; Lake's comparator checks that
@@ -242,7 +242,7 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
    `depends on axioms` lines first);
 4. the proof is read, and the statement is read against the manuscript (hard rule 3);
 5. **non-vacuity**: every hypothesis-carrying notion is shown satisfiable (an instance, or the zero object
-   where meaningful).  Compactness is `FourierMukai.WeakApproximability.IsCompactAb`;
+   where meaningful).  Compactness is `DCAG.WeakApproximability.IsCompactAb`;
 6. the whole library builds;
 7. the statement checks pass.
 
@@ -250,16 +250,17 @@ Report the outcome of each step; say which were skipped.
 
 ## Checks
 
-No code has a finding: the baselines are empty and stay so.  The checks run locally and in CI with the same
+Our code has no finding: its baselines are empty and stay so.  The checks run locally and in CI with the same
 commands.  `/mathlib-review` reviews a change against this file; the `improve` skill shortens proofs.
 
 | Check | Command | Covers | Baseline |
 |---|---|---|---|
 | Build and gates | `lake build`, `scripts/check_gates.py --log <log>` | errors and warnings; headers, module docstrings, root imports and layers; `maxHeartbeats` and transition switches; file length | `scripts/gates-baseline.txt` |
-| Declaration linters | `scripts/lint_tiers.sh`; `lake exe runLinter` in CI | `docBlame`, `unusedArguments`, `simpNF`, …: `lint_tiers.sh` on all three tiers, `runLinter` on the first only | `scripts/nolints.json` |
+| Declaration linters | `scripts/lint_tiers.sh`; with `--first` in CI | `docBlame`, `unusedArguments`, `simpNF`, …: on all three tiers; with `--first` on the first only | `scripts/nolints.json`, for AxiomMath's files |
+| Files of AxiomMath | `scripts/check_taken.py` | their findings by file and kind; `--table` counts them by part | `scripts/taken-baseline.tsv` |
 | Text linters | `scripts/lint_style.sh` | the Unicode allow-list, … | `scripts/nolints-style.txt` |
 | End-to-end | `scripts/verify_all.sh --ci` | the above; axiom audits; forbidden keywords; pins; tags against the TeX; the comparator; `Preprints/`; self-tests of the scripts | — |
-| Tests | `lake test` | `FourierMukaiTest` | — |
+| Tests | `lake test` | `test/` | — |
 
 ## Git and the Swarm
 
@@ -270,8 +271,7 @@ commands.  `/mathlib-review` reviews a change against this file; the `improve` s
   run by a session other than its author's.  Only the orchestrator merges, after the seven steps on the merged
   tree.  Workers use the slots `worker/<n>` and touch only the files their brief names.  A further branch is
   deleted when its reason ends.
-- **Lean, Mathlib and AxiomMath move together**: `lean-toolchain` and the Mathlib revision equal
-  `StacksProject/`'s and change only with the orchestrator.
+- **Lean and Mathlib move together**: `lean-toolchain` and the Mathlib revision change only with the orchestrator.
 - **Usage.**  The maintainer sets how many sessions work at once.  While a task is open, no container stands
   idle.
 

@@ -1,0 +1,916 @@
+/-
+From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/PicardScheme/CurvePicard/JacobianPointGroup.lean
+Released under Apache 2.0 license as described in the file LICENSE.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+-/
+module
+
+public import SchemeTheory.ConstructionsOfSchemes.PicardScheme.CurvePicard.JacobianPoints
+public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
+public import SchemeTheory.Descent.EtaleLocal.Fiber
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.GrpLimits
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
+public import Mathlib.AlgebraicGeometry.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AlgClosedField
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.BaseChange
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Data.ZMod.QuotientGroup
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
+public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
+public import Mathlib.AlgebraicGeometry.Group.Abelian
+public import Mathlib.AlgebraicGeometry.Group.Smooth
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
+public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Rank
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.LocalAtTarget
+public import SchemeTheory.GroupoidSchemes.AbelianVariety
+public import SchemeTheory.GroupoidSchemes.OverField.AbelianVariety
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.LocallyNoetherian
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Comp
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Schemes.BaseChange.Points
+public import Mathlib.AlgebraicGeometry.Fiber
+public import Mathlib.Algebra.DualNumber
+public import Mathlib.Algebra.Module.TransferInstance
+public import Mathlib.AlgebraicGeometry.ResidueField
+public import Mathlib.RingTheory.Derivation.Basic
+public import Mathlib.RingTheory.DualNumber
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
+public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.RingTheory.LocalRing.Module
+public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Kaehler.TensorProduct
+public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import Mathlib.RingTheory.Unramified.Locus
+public import SchemeTheory.MorphismsOfSchemes.Etale.Basic
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Mathlib.FieldTheory.PurelyInseparable.Basic
+public import Mathlib.RingTheory.Unramified.LocalRing
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Local
+public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
+public import SchemeTheory.MoreOnMorphisms.QuasiFiniteEtaleLocalisation
+public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Mathlib.RingTheory.Etale.Basic
+public import Mathlib.RingTheory.Flat.EquationalCriterion
+public import Mathlib.RingTheory.Flat.Stability
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Mathlib.RingTheory.Unramified.Basic
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Defs
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
+public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Scheme
+public import Mathlib.Algebra.Category.ModuleCat.Stalk
+public import Mathlib.Data.List.TFAE
+public import Mathlib.RingTheory.Extension.Presentation.Submersive
+public import Mathlib.RingTheory.RingHom.Flat
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
+public import SchemeTheory.MorphismsOfSchemes.Smooth.Defs
+public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
+public import Preliminaries.Topology.Dimension.Krull
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+public import SchemeTheory.MorphismsOfSchemes.Pullback.AffineOpens
+public import Preliminaries.CommutativeAlgebra.Support.Basic
+public import SchemeTheory.MorphismsOfSchemes.Smooth.LocusBaseChange
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import SchemeTheory.MorphismsOfSchemes.Smooth.AtPoint
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import Preliminaries.CommutativeAlgebra.Flat.MiracleFlatness
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
+public import SchemeTheory.Varieties.Smooth.RegularStalk
+public import Preliminaries.Topology.Dimension.DimensionLEOne
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
+public import Mathlib.FieldTheory.IsSepClosed
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+public import SchemeTheory.FundamentalGroupsOfSchemes.Descent.EtaleLocal.Normal
+public import SchemeTheory.Divisors.CanonicalSectionNonvanishing
+public import Mathlib.AlgebraicGeometry.Morphisms.Separated
+public import SchemeTheory.CohomologyOfSchemes.Coherent.AffineDiagonal
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Vanishing
+public import Preliminaries.CohomologyOfSheaves.LeraySectionsCollapse.Basic
+public import Preliminaries.CohomologyOfSheaves.SectionsExact.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineMorphismCohomology.Collapse
+public import SchemeTheory.CohomologyOfSchemes.Cech.AffineVanishing
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.LimitsOfSchemes.EilenbergWattsHypotheses
+public import Preliminaries.Categories.Abelian.DeltaFunctor.Precomp
+public import Preliminaries.CohomologyOfSheaves.FilteredColimits.ModuleCohomologyDeltaFunctor
+public import SchemeTheory.Divisors.EffectiveCartier.CodimensionOne
+public import SchemeTheory.Divisors.IdealSheafSections
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+public import Mathlib.AlgebraicGeometry.Properties
+public import Mathlib.AlgebraicGeometry.Stalk
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
+public import Mathlib.RingTheory.Spectrum.Prime.Topology
+public import Mathlib.RingTheory.Finiteness.Ideal
+public import Mathlib.RingTheory.HopkinsLevitzki
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.AlgebraicGeometry.AffineScheme
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
+public import Mathlib.RingTheory.KrullDimension.Basic
+public import Mathlib.RingTheory.KrullDimension.Zero
+public import SchemeTheory.GroupoidSchemes.OverField.QuasiCompact
+public import SchemeTheory.GroupoidSchemes.OverField.Separated
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FiniteOverDenseOpen
+public import SchemeTheory.MorphismsOfSchemes.Smooth.EtaleAffineSpace
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingOpen.Basic
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingPullback.Nonvanishing
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleFiniteAffineNonvanishing.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleFiniteAvoidance.FromAmple
+public import SchemeTheory.PropertiesOfSchemes.AmplePullback.Covering
+public import Mathlib.AlgebraicGeometry.FunctionField
+public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
+public import Mathlib.LinearAlgebra.Dimension.Localization
+public import Mathlib.RingTheory.IntegralClosure.IntegralRestrict
+public import Mathlib.RingTheory.Norm.Transitivity
+public import Mathlib.Algebra.Polynomial.Module.TensorProduct
+public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeFree
+public import Mathlib.RingTheory.Trace.Defs
+public import SchemeTheory.Divisors.Norm.Basic
+public import SchemeTheory.PropertiesOfSchemes.Normal
+public import SchemeTheory.Divisors.Morphisms.FiniteLocallyFree.Norm
+public import Mathlib.AlgebraicGeometry.QuasiAffine
+public import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
+public import Mathlib.RingTheory.Noetherian.Nilpotent
+public import Mathlib.Algebra.CharP.Frobenius
+public import Mathlib.Algebra.Field.ULift
+public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Endomorphism
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.FieldTheory.Perfect
+public import Preliminaries.SheavesOfModules.InvertibleBridge.Basic
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingAffineIntersection.Basic
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import SchemeTheory.Divisors.NormInvertible.Basic
+public import Preliminaries.CohomologyOfSheaves.NormInvertible.Generators
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Ample
+public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Basic
+public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
+public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
+public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
+public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import SchemeTheory.Varieties.StarCover
+public import Preliminaries.CohomologyOfSheaves.Perfect.ProperFlatFamily.UniversalDirectImage
+public import Mathlib.AlgebraicGeometry.Limits
+public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.RingHom.FaithfullyFlat
+public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
+public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
+public import SchemeTheory.ChowHomologyAndChernClasses.ChernComponent.Trivialization
+public import SchemeTheory.Divisors.Meromorphic.Denominators
+public import SchemeTheory.Divisors.MeromorphicSectionsConstant
+public import SchemeTheory.Divisors.ZeroSchemeData
+public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import SchemeTheory.MoreOnMorphisms.FibreStalk
+public import Preliminaries.SheavesOnSpaces.PullbackTensor.StalkFormula
+public import Preliminaries.SheavesOfModules.Invertible
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import Mathlib.AlgebraicGeometry.Restrict
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.Topology.Sheaves.CommRingCat
+public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import Mathlib.Topology.Sheaves.Presheaf
+public import Mathlib.Topology.Sheaves.Sheafify
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.Ring.Limits
+public import SchemeTheory.Divisors.Meromorphic.MeromorphicSections
+public import Mathlib.RingTheory.Localization.BaseChange
+public import SchemeTheory.Divisors.MeromorphicStalk.ModuleStalk
+public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
+public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsSheafification
+public import Preliminaries.ModulesOnSites.DifferentialsComparisonMap
+public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Globalization
+public import SchemeTheory.Divisors.NonZeroDivisorNowhereDense
+public import SchemeTheory.Divisors.TotalQuotientSheafSections
+public import SchemeTheory.MorphismsOfSchemes.RationalFunctions.Basic
+public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
+public import Mathlib.Topology.Sheaves.Functors
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.Embedded
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Geometry.RingedSpace.LocallyRingedSpace
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.Divisors.DenominatorSupport
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
+public import SchemeTheory.Divisors.Meromorphic.DenominatorRule
+public import SchemeTheory.Divisors.Meromorphic.DenominatorsInclusion
+public import SchemeTheory.Divisors.TensorComparison
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.Localization.Ideal
+public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.Ideal.Height
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+public import Mathlib.RingTheory.Localization.AtPrime.Basic
+public import Mathlib.RingTheory.Localization.Basic
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.TFAE
+public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.CommutativeAlgebra.Ideal.SymbolicPower
+public import Mathlib.RingTheory.Localization.AsSubring
+public import Preliminaries.CommutativeAlgebra.Serre.Defs
+public import SchemeTheory.Divisors.InvertiblePullbackFlat.Stalks
+public import SchemeTheory.Divisors.InvertiblePullbackFlat.FiberChart
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.TensorPowerGenerator
+public import SchemeTheory.Divisors.ConstantGenericStalk
+public import SchemeTheory.Divisors.Meromorphic.ConstantOnIntegral
+public import SchemeTheory.Divisors.NormAmple.Nonvanishing
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import Preliminaries.MoreOnAlgebra.PicardUFD.Affine
+public import Mathlib.AlgebraicGeometry.Scheme
+public import Mathlib.GroupTheory.MonoidLocalization.UniqueFactorization
+public import Mathlib.RingTheory.Localization.Away.Basic
+public import Mathlib.RingTheory.Localization.NumDen
+public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
+public import Mathlib.AlgebraicGeometry.AffineSpace
+public import Mathlib.AlgebraicGeometry.StructureSheaf
+public import SchemeTheory.PropertiesOfSchemes.PullbackInvertible.Basic
+public import SchemeTheory.Varieties.Defs.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
+public import SchemeTheory.PropertiesOfSchemes.NoetherianClosedPoints
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
+public import SchemeTheory.Varieties.Smooth.Regular
+public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import Preliminaries.MoreOnAlgebra.Properties.PrincipalOpens.GeometricBranches
+public import Mathlib.Algebra.Category.AlgCat.FilteredColimits
+public import Mathlib.CategoryTheory.Presentable.Directed
+public import Mathlib.RingTheory.Ideal.GoingDown
+public import Mathlib.RingTheory.RingHom.PurelyInseparable
+public import Mathlib.RingTheory.Smooth.Basic
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.RingTheory.Ideal.HasGoingUp
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
+public import Mathlib.RingTheory.LocalRing.Quotient
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Defs
+public import Mathlib.FieldTheory.CardinalEmb
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.SeparableDegree
+public import Mathlib.RingTheory.Adjoin.Field
+public import Mathlib.RingTheory.Etale.QuasiFinite
+public import Mathlib.RingTheory.Ideal.Quotient.Basic
+public import Mathlib.RingTheory.Spectrum.Maximal.Basic
+public import Mathlib.RingTheory.Spectrum.Prime.Homeomorph
+public import Mathlib.RingTheory.TensorProduct.Maps
+public import Preliminaries.CommutativeAlgebra.GeometricallyNormal.TFAE
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.LocalRing.ResidueField.Instances
+public import Mathlib.RingTheory.Polynomial.Subring
+public import Preliminaries.CommutativeAlgebra.Henselian.QuasiFinite
+public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Descent
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.Algebra.Equiv
+public import Mathlib.Algebra.Algebra.Tower
+public import Mathlib.RingTheory.EssentialFiniteness
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.Flat.Localization
+public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.RingTheory.Ideal.Maximal
+public import Mathlib.RingTheory.LocalRing.RingHom.Basic
+public import Mathlib.RingTheory.Nilpotent.Lemmas
+public import Mathlib.RingTheory.QuasiFinite.Basic
+public import Mathlib.RingTheory.Unramified.LocalStructure
+public import Preliminaries.CommutativeAlgebra.TensorProduct.LocalAlgebra
+public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
+public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.TFAE
+public import Preliminaries.CommutativeAlgebra.GeometricallyIrreducible.Criteria
+public import Preliminaries.CommutativeAlgebra.GeometricallyIntegral.Defs
+public import Preliminaries.CommutativeAlgebra.GeometricallyNormal.TensorProduct
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Existence
+public import Preliminaries.CommutativeAlgebra.Henselian.HenselizationUniversalProperty
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.RingTheory.IsTensorProduct
+public import Mathlib.LinearAlgebra.TensorProduct.Quotient
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.HenselizationUniverse.StrictTensorProduct
+public import Preliminaries.CommutativeAlgebra.Smooth.Reduced
+public import Preliminaries.CommutativeAlgebra.UniversalHomeomorphism.Examples.PowerConditions
+public import Preliminaries.CommutativeAlgebra.UniversalHomeomorphism.Examples.BaseChange
+public import Preliminaries.CommutativeAlgebra.UniversalHomeomorphism.Examples.GenerationCriteria
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Preliminaries.CommutativeAlgebra.Etale.LocalStructure
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.RingHom.QuasiFinite
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.ZariskisMainTheorem
+public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Fibre
+public import Mathlib.Algebra.Category.Ring.FinitePresentation
+public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
+public import Mathlib.CategoryTheory.Limits.Preserves.Over
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.Topology.Irreducible
+public import SchemeTheory.MoreOnMorphisms.Henselization
+public import Mathlib.Algebra.Colimit.Ring
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselizationColimit
+public import Preliminaries.CommutativeAlgebra.Etale.IndEtaleUniverse
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
+public import Preliminaries.CommutativeAlgebra.Etale.FinitelyPresentable
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.QuasiFinite
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
+public import Mathlib.Topology.Sheaves.Stalks
+public import Mathlib.RingTheory.TensorProduct.Quotient
+public import Mathlib.Algebra.Module.StablyFree.Basic
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.RingTheory.Etale.StandardEtale
+public import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Topology.Dimension.CounterexampleCodimension
+public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
+public import Mathlib.RingTheory.Smooth.Fiber
+public import Preliminaries.CommutativeAlgebra.Smooth.SmoothAt
+public import Mathlib.RingTheory.Smooth.Locus
+public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.StandardSmooth
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberDimension
+public import SchemeTheory.Varieties.Defs.Dimension.Formula
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.ClosedPointRegularity
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.LocalDimensionCriterion
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom
+public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
+public import Preliminaries.CommutativeAlgebra.RingHom.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
+public import Preliminaries.CommutativeAlgebra.Smooth.LocusBaseChange
+public import Preliminaries.CommutativeAlgebra.Separable.Defs
+public import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
+public import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.AlgebraicGeometry.Artinian
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerRank
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackInvertible.Basic
+public import SchemeTheory.Divisors.AssociatedPoints
+public import SchemeTheory.Divisors.AssociatedPointPrime.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
+public import Mathlib.RingTheory.Jacobson.Ring
+public import Mathlib.Tactic.TFAE
+public import SchemeTheory.CohomologyOfSchemes.Coherent.NoetherianCoherent
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
+public import SchemeTheory.Divisors.Reflexive.HullExtensionUniqueness
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import SchemeTheory.Divisors.Meromorphic.TorsionFree
+public import SchemeTheory.PropertiesOfSchemes.FiberRank.LocallyFree
+public import SchemeTheory.PropertiesOfSchemes.Dimension
+public import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+public import SchemeTheory.PropertiesOfSchemes.StalkSupport
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalkComplexIso
+public import SchemeTheory.MorphismsOfSchemes.DifferentialsAndValuative.EtaleFlatUnramified
+public import SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Surjective
+public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
+public import SchemeTheory.MorphismsOfSchemes.Differentials.CotangentSheafComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
+public import Mathlib.Algebra.Homology.ShortComplex.Exact
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
+public import Preliminaries.SheavesOfModules.Differentials.Functoriality
+public import SchemeTheory.MorphismsOfSchemes.Smooth.DifferentialsLocallyFree
+public import SchemeTheory.MorphismsOfSchemes.Smooth.DifferentialsRank
+public import SchemeTheory.Varieties.Curve.Defs
+public import SchemeTheory.Varieties.Defs.Dimension.Trdeg
+public import Preliminaries.SheavesOfModules.LocallyFree
+public import Preliminaries.MoreOnAlgebra.Matrix.MinorIdeal
+public import Preliminaries.MoreOnAlgebra.Fitting.Basic
+public import Mathlib.RingTheory.Smooth.Kaehler
+public import Preliminaries.MoreOnAlgebra.TorComparison.Determinant
+public import Mathlib.RingTheory.Extension.Cotangent.Basic
+public import Mathlib.RingTheory.MvPowerSeries.Derivative
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Prod
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.RingTheory.MvPowerSeries.Inverse
+public import Preliminaries.CommutativeAlgebra.CohenRing
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.SystemOfParameters
+public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.RingTheory.MvPowerSeries.Substitution
+public import Mathlib.RingTheory.MvPolynomial.Ideal
+public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
+public import Mathlib.RingTheory.AdicCompletion.LocalRing
+public import Mathlib.RingTheory.Nakayama
+public import Preliminaries.CommutativeAlgebra.CompleteLocalRing.Regular
+public import Preliminaries.CommutativeAlgebra.MvPowerSeries.Noetherian
+public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
+public import SchemeTheory.MorphismsOfSchemes.Affine.Over
+public import Preliminaries.SheavesOfModules.Differentials
+public import SchemeTheory.MorphismsOfSchemes.Differentials.BaseChange
+public import SchemeTheory.Schemes.IdealSheafEqToHom
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import Mathlib.RingTheory.Ideal.Prod
+public import Mathlib.RingTheory.TensorProduct.Pi
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.Algebra.Homology.ConcreteCategory
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import Mathlib.RingTheory.Ideal.Colon
+public import Mathlib.RingTheory.Regular.IsSMulRegular
+public import Preliminaries.MoreOnAlgebra.KFlat.Flat
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
+public import Preliminaries.MoreOnAlgebra.Augmentation
+public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
+public import Preliminaries.MoreOnAlgebra.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Functoriality
+public import Preliminaries.MoreOnAlgebra.Relations
+public import Mathlib.RingTheory.MvPolynomial.Localization
+public import SchemeTheory.Divisors.FlatBaseChange
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
+public import Preliminaries.CommutativeAlgebra.Different.Formula.SquarePresentation
+public import Preliminaries.CommutativeAlgebra.Syntomic.RelativeGlobalCompleteIntersection
+public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularAppend
+public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
+public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
+public import Mathlib.RingTheory.LocalProperties.Basic
+public import Mathlib.RingTheory.Smooth.Flat
+public import SchemeTheory.DiscriminantsAndDifferents.FactorizationRefinement
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.BaseChange
+public import Mathlib.RingTheory.Flat.Equalizer
+public import Mathlib.RingTheory.FiniteType
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Preliminaries.CommutativeAlgebra.Ideal.Annihilator.FlatBaseChange
+public import SchemeTheory.DiscriminantsAndDifferents.NoetherDifferent.Pairing
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModuleComparison
+public import SchemeTheory.DiscriminantsAndDifferents.TraceElement
+public import Preliminaries.CommutativeAlgebra.ZariskisMainTheorem
+public import Mathlib.Algebra.Algebra.Prod
+public import Mathlib.Algebra.Module.RingHom
+public import Mathlib.LinearAlgebra.TensorProduct.Prod
+public import Mathlib.RingTheory.Noetherian.Basic
+public import SchemeTheory.DiscriminantsAndDifferents.TargetLocalization
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.FlatBaseChange
+public import Mathlib.LinearAlgebra.Contraction
+public import SchemeTheory.DiscriminantsAndDifferents.NoetherDifferent.PairingIndependence
+public import Mathlib.Algebra.FiveLemma
+public import Mathlib.LinearAlgebra.Dual.BaseChange
+public import Mathlib.RingTheory.Flat.IsBaseChange
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingBaseChange.Tower
+public import Mathlib.Algebra.Module.FinitePresentation
+public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+public import SchemeTheory.DiscriminantsAndDifferents.TraceElement.FiniteFlat
+public import Preliminaries.MoreOnAlgebra.Localization.Idempotent
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.DiscriminantsAndDifferents.FactorizationIndependence
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModuleLocalization
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule0BVG
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
+public import Preliminaries.SheavesOnSpaces.Sheaves.Modules.ModuleGlueing.Basic
+public import Mathlib.RingTheory.Localization.Module
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModuleChange
+public import Mathlib.AlgebraicGeometry.OpenImmersion
+public import Mathlib.Algebra.Category.Ring.Constructions
+public import Mathlib.Algebra.Category.Ring.Epi
+public import Mathlib.RingTheory.Finiteness.Subalgebra
+public import SchemeTheory.MorphismsOfSchemes.QuasiSeparated.LocalizedRestriction
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.RingTheory.Localization.Integer
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
+public import SchemeTheory.AlgebraicAndFormalGeometry.CoherentAdicSystem.AffineComparison
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentLocal
+public import SchemeTheory.Descent.FpqcQuasicoherent
+public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.PropertiesOfSchemes.CoherentTFAE.Local
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Preliminaries.SheavesOfModules.LocalCohomology.ImprovingCoherentModules.KernelCokernel
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomStalk
+public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+public import Mathlib.Geometry.RingedSpace.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
+public import Mathlib.CategoryTheory.Sites.Spaces
+public import SchemeTheory.Divisors.AssociatedPoints.SchemeTheoreticSupport
+public import SchemeTheory.AlgebraicAndFormalGeometry.AlgebraizeAffine
+public import SchemeTheory.PropertiesOfSchemes.FreeSections
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.LocalSections
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.FlatAlgebraBaseChange.FiniteCase
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.FlatAlgebraBaseChange.LocalStructure
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.FlatAlgebraBaseChange.TargetAway
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.FlatAlgebraBaseChange.FiniteProjectiveTarget
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.FlatAlgebraBaseChange.Bijective
+public import Mathlib.RingTheory.Spectrum.Prime.Module
+public import SchemeTheory.Divisors.EffectiveCartier
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Basic
+public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Fibres
+public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
+public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.FiniteProjective
+public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
+public import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
+public import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Discriminant.DualizingModuleCompleteIntersection
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import SchemeTheory.DiscriminantsAndDifferents.FlatOverBase
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
+public import Preliminaries.CommutativeAlgebra.Flat.FlatAtPointCriteria
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+public import Preliminaries.CommutativeAlgebra.Flat.SyzygyFreeLocus
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Properties
+public import SchemeTheory.DiscriminantsAndDifferents.Morphisms.Syntomic.QuasiFinite
+public import SchemeTheory.Divisors.FittingIdeals.Basic
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentExistence
+public import SchemeTheory.Schemes.Smooth.TildeTransport
+public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
+public import Mathlib.RingTheory.LocalProperties.FinitePresentation
+public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
+public import SchemeTheory.MoreOnMorphisms.Smooth.CotangentQuasicoherent
+public import Mathlib.AlgebraicGeometry.Gluing
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
+public import SchemeTheory.PropertiesOfSchemes.PrincipalOpens.Sections
+public import Preliminaries.SheavesOfModules.Support
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
+public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleTransport.Basic
+public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+public import SchemeTheory.PropertiesOfSchemes.AffineNonvanishing.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import Preliminaries.SheavesOfModules.PicardGroup.Basic
+public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Multiplication
+public import SchemeTheory.PropertiesOfSchemes.SectionExtension.FiniteSet
+public import SchemeTheory.MoreOnMorphisms.Morphisms.Flat.FibrewiseFiber
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import SchemeTheory.MoreOnFlatness.Morphisms.Flat.PointwiseOpenLocus
+public import SchemeTheory.MoreOnMorphisms.Morphisms.FlatMorphisms.FlatLocusBaseChange
+public import SchemeTheory.MorphismsOfSchemes.FiniteType.DimensionFormula
+public import SchemeTheory.PicardSchemesOfCurves.SmoothCurveLocalDimension
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.FieldExtension
+
+/-!
+# The group of points of the Jacobian over a field
+
+Let `X` be a pointed smooth projective curve over a field `k` whose Picard functor is
+representable, and `J = Pic^0_{X/k}` its Jacobian (`DCAG.PicardFunctor.jacobianGrp`). For a
+field extension `K/k` with `Spec K` in the site, the group of `K`-points of the base change
+`J_K` is the degree-zero Picard group of `X_K`, and the group of rational points of `J` is the
+degree-zero Picard group of `X`, as groups:
+
+`J_K(K) = Hom_k(Spec K, J) = Hom_site(Spec K, Pic^0) = Pic^0_{X/k}(Spec K) = Pic^0(X_K)`.
+
+The first step is the adjunction between base change and composition with `Spec K ⟶ Spec k`,
+the second is full faithfulness of the comparison of the site with schemes over `k`, the third is
+the representability of the degree-zero group presheaf (`DCAG.PicardFunctor.jacobianGrpObj`),
+the last is `DCAG.PicardFunctor.degreeZeroFieldAddEquiv`. Each step is additive, the group
+structures being those of the group objects, for the cartesian monoidal structures with which
+the Jacobian was built. For the rational points, `X_k = X ×_k Spec k ≅ X` and the degree is
+unchanged by the ground field extension `k/k` (dimensions of cohomology are, Tag 02KH).
+
+These identifications are compatible with base change of points
+(`DCAG.Groupoids.pointBaseChange`) and pullback of line bundles along `X_K ⟶ X`.
+
+## Main definitions
+
+* `DCAG.PicardFunctor.jacobianPointsAddEquiv`: `J(k) ≃+ Pic^0(X)`.
+
+## Main results
+
+* `DCAG.PicardCurve.picardDegree_schemePullbackClass_of_isPullback`: the degree of a line
+  bundle on a proper curve is unchanged by extension of the ground field.
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite MonoidalCategory
+open scoped CategoryTheory.MonObj CategoryTheory.Obj
+
+universe u
+
+/-! ### The degree is unchanged by extension of the ground field -/
+
+namespace DCAG.PicardCurve
+
+variable {k k' : Type u} [Field k] [Field k'] [Algebra k k'] {Z Z' : Scheme.{u}}
+  {g' : Z' ⟶ Z} {f' : Z' ⟶ Spec (.of k')} {fZ : Z ⟶ Spec (.of k)}
+
+/-- **The Euler characteristic of a Picard class is unchanged by extension of the ground
+field**: cohomology dimensions are ([Stacks, Tag 02KH]). -/
+theorem classEuler_schemePullbackClass_of_isPullback
+    (h : IsPullback g' f' fZ (Spec.map (CommRingCat.ofHom (algebraMap k k')))) [IsProper fZ]
+    (y : DCAG.Picard.ofScheme Z) :
+    classEuler f' (DCAG.Picard.schemePullbackClass g' y) = classEuler fZ y := by
+  obtain ⟨e⟩ := nonempty_rep_schemePullbackClass_iso g' y
+  simp only [classEuler, finrank_cohomologyOverField_eq_of_iso k' f' e,
+    finrank_cohomologyOverField_baseChange_field k k' g' f' fZ h]
+
+/-- The degree of a Picard class is the difference of its Euler characteristic and that of `0`. -/
+private theorem classEuler_sub_zero_eq_picardDegree {K : Type u} [Field K] {Z : Scheme.{u}}
+    (fZ : Z ⟶ Spec (.of K)) [IsProper fZ] [IsCurve K fZ] (hdim : topologicalKrullDim Z ≤ 1)
+    (y : DCAG.Picard.ofScheme Z) :
+    classEuler fZ y - classEuler fZ 0 =
+      picardDegree K fZ hdim (DCAG.GluePicard.picardModelAddEquiv Z.toRingedSpace y) := by
+  have h1 := classEuler_sub_eq_picardDegree fZ hdim y
+  have h2 := classEuler_sub_eq_picardDegree fZ hdim 0
+  rw [map_zero, map_zero] at h2
+  omega
+
+/-- **The degree of a line bundle on a proper curve is unchanged by extension of the ground
+field.** -/
+theorem picardDegree_schemePullbackClass_of_isPullback
+    (h : IsPullback g' f' fZ (Spec.map (CommRingCat.ofHom (algebraMap k k'))))
+    [IsProper fZ] [IsCurve k fZ] [IsProper f'] [IsCurve k' f']
+    (hdim : topologicalKrullDim Z ≤ 1) (hdim' : topologicalKrullDim Z' ≤ 1)
+    (y : DCAG.Picard.ofScheme Z) :
+    picardDegree k' f' hdim' (DCAG.GluePicard.picardModelAddEquiv Z'.toRingedSpace
+        (DCAG.Picard.schemePullbackClass g' y)) =
+      picardDegree k fZ hdim (DCAG.GluePicard.picardModelAddEquiv Z.toRingedSpace y) := by
+  have h1 := classEuler_sub_zero_eq_picardDegree f' hdim' (DCAG.Picard.schemePullbackClass g' y)
+  have h3 := classEuler_sub_zero_eq_picardDegree fZ hdim y
+  have e1 := classEuler_schemePullbackClass_of_isPullback h y
+  have e0 := classEuler_schemePullbackClass_of_isPullback h (0 : DCAG.Picard.ofScheme Z)
+  rw [DCAG.PicardFunctor.schemePullbackClass_zero] at e0
+  omega
+
+end DCAG.PicardCurve
+
+/-! ### Points of group schemes over `k` at `Spec K` -/
+
+namespace DCAG.Groupoids
+
+variable {k : Type u} [Field k] (K : Type u) [Field K] [Algebra k K]
+  (A : Over (Spec (.of k))) [GrpObj A]
+
+/-- The structure morphism `Spec K ⟶ Spec k`, as a morphism to the unit of schemes over `k`. -/
+def fieldStructureHom :
+    Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⟶ 𝟙_ (Over (Spec (.of k))) :=
+  Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap k K))) (Category.comp_id _)
+
+/-- `Spec k ⟶ Spec k` induced by `algebraMap k k` is the identity. -/
+theorem specMap_algebraMap_self :
+    Spec.map (CommRingCat.ofHom (algebraMap k k)) = 𝟙 (Spec (.of k)) := by
+  rw [Algebra.algebraMap_self]
+  exact Spec.map_id _
+
+/-- **Rational points of `A` are morphisms `Spec k ⟶ A` over `k`**, for the structure morphism
+`Spec k ⟶ Spec k` of `algebraMap k k`, as groups: precomposition with an isomorphism. -/
+def selfFieldPointsMulEquiv :
+    (𝟙_ (Over (Spec (.of k))) ⟶ A) ≃*
+      (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k k))) ⟶ A) :=
+  MulEquiv.mk'
+    { toFun := fun p => fieldStructureHom k ≫ p
+      invFun := fun z => Over.homMk (U := 𝟙_ (Over (Spec (.of k))))
+        (V := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k k)))) (𝟙 _)
+        (by simp) ≫ z
+      left_inv := fun p => by
+        ext
+        simp [fieldStructureHom]
+      right_inv := fun z => by
+        ext
+        simp [fieldStructureHom] }
+    (fun p p' => MonObj.comp_mul (fieldStructureHom k) p p')
+
+end DCAG.Groupoids
+
+namespace DCAG.PicardCurve
+
+variable {k k' : Type u} [Field k] [Field k'] {Z Z' : Scheme.{u}}
+  {f' : Z' ⟶ Spec (.of k')} {fZ : Z ⟶ Spec (.of k)} [IsProper fZ] [IsProper f']
+  [IsCurve k fZ] [IsCurve k' f']
+  {hdim : topologicalKrullDim Z ≤ 1} {hdim' : topologicalKrullDim Z' ≤ 1}
+
+/-- An additive equivalence of Picard groups of proper curves preserving degrees restricts to
+the degree-zero subgroups. -/
+def picardDegreeZeroAddEquivOfDegree (e : schemePicard Z ≃+ schemePicard Z')
+    (he : ∀ x, picardDegree k' f' hdim' (e x) = picardDegree k fZ hdim x) :
+    picardDegreeZero k fZ hdim ≃+ picardDegreeZero k' f' hdim' where
+  toFun x := ⟨e x, (mem_picardDegreeZero_iff _ _ _ _).2
+    ((he x).trans ((mem_picardDegreeZero_iff _ _ _ _).1 x.2))⟩
+  invFun y := ⟨e.symm y, (mem_picardDegreeZero_iff _ _ _ _).2 (by
+    rw [← he, e.apply_symm_apply]
+    exact (mem_picardDegreeZero_iff _ _ _ _).1 y.2)⟩
+  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
+  map_add' x y := Subtype.ext (map_add e x.1 y.1)
+
+end DCAG.PicardCurve
+
+/-! ### The Jacobian -/
+
+namespace DCAG.PicardFunctor
+
+variable {k : Type u} [Field k] (B : BigFppfSite.{u}) {X : Scheme.{u}} (hX : B.Contains X)
+  (hk : B.Contains (Spec (.of k))) (f : B.obj hX ⟶ B.obj hk)
+  [IsCurve k (B.inclusion.map f)] [GeometricallyIrreducible (B.inclusion.map f)]
+  [Smooth (B.inclusion.map f)] [IsProper (B.inclusion.map f)]
+  [IsProjectiveVariety k (B.inclusion.map f)]
+  (σ : Spec (.of k) ⟶ X) (hσ : σ ≫ B.inclusion.map f = 𝟙 _)
+  [(picardFunctor B hX hk f).IsRepresentable]
+  (K : Type u) [Field K] [Algebra k K] (hK : B.Contains (Spec (.of K)))
+
+attribute [local instance] CartesianMonoidalCategory.ofHasFiniteProducts in
+/-- **Morphisms of test schemes into `Pic^0_{X/k}` are degree-zero points of the Picard
+functor**, as groups. -/
+def degreeZeroHomAddEquiv (T : BigFppfOver B (Spec (.of k)) hk) :
+    letI := jacobianGrpObj B hX hk f σ hσ
+    Additive (T ⟶ picardSchemeDegreeComponent B hX hk f σ hσ 0) ≃+
+      degreeZeroAddSubgroup B hX hk f σ hσ T :=
+  letI := jacobianGrpObj B hX hk f σ hσ
+  AddEquiv.mk' (Additive.toMul.trans ((degreeZeroGrpRepresentableBy B hX hk f σ hσ).homEquiv'.trans
+      (Multiplicative.toAdd : Multiplicative (degreeZeroAddSubgroup B hX hk f σ hσ T) ≃ _)))
+    (fun ψ ψ' => by
+      change Multiplicative.toAdd ((degreeZeroGrpRepresentableBy B hX hk f σ hσ).homEquiv'
+        (CartesianMonoidalCategory.lift ψ.toMul ψ'.toMul ≫
+          (degreeZeroGrpRepresentableBy B hX hk f σ hσ).homEquiv'.symm
+            ((degreeZeroGrpRepresentableBy B hX hk f σ hσ).homEquiv'
+                (CartesianMonoidalCategory.fst _ _) *
+              (degreeZeroGrpRepresentableBy B hX hk f σ hσ).homEquiv'
+                (CartesianMonoidalCategory.snd _ _)))) = _
+      rw [Functor.RepresentableBy.homEquiv'_comp, Equiv.apply_symm_apply, map_mul,
+        ← Functor.RepresentableBy.homEquiv'_comp, ← Functor.RepresentableBy.homEquiv'_comp,
+        CartesianMonoidalCategory.lift_fst, CartesianMonoidalCategory.lift_snd]
+      rfl)
+
+attribute [local instance] CartesianMonoidalCategory.ofHasFiniteProducts
+  Functor.Monoidal.ofChosenFiniteProducts in
+/-- **Morphisms from a test scheme to the Jacobian over `k` are morphisms to `Pic^0` in the
+site**, as groups: the comparison functor is fully faithful and monoidal. -/
+def jacobianHomAddEquiv (T : BigFppfOver B (Spec (.of k)) hk) :
+    Additive ((Over.post (X := B.obj hk) B.inclusion).obj T ⟶ (jacobianGrp B hX hk f σ hσ).X) ≃+
+      degreeZeroAddSubgroup B hX hk f σ hσ T :=
+  haveI := preservesFiniteProducts_overPost_bigFppfInclusion B (Spec (.of k)) hk
+  letI := jacobianGrpObj B hX hk f σ hσ
+  ((fullyFaithful_overPost_bigFppfInclusion B (Spec (.of k)) hk).homMulEquiv
+    (X := T) (M := picardSchemeDegreeComponent B hX hk f σ hσ 0)).symm.toAdditive.trans
+    (degreeZeroHomAddEquiv B hX hk f σ hσ T)
+
+/-- `J(k) ≃+ Pic^0(X_k)`, for `X_k = X ×_k Spec k`. -/
+def jacobianPointsAddEquivFieldSelf :
+    Additive (𝟙_ (Over (Spec (.of k))) ⟶ (jacobianGrp B hX hk f σ hσ).X) ≃+
+      picardDegreeZero k (fieldCurve B hX hk f k hk)
+        (topologicalKrullDim_fieldCurve_le B hX hk f k hk) :=
+  (DCAG.Groupoids.selfFieldPointsMulEquiv (jacobianGrp B hX hk f σ hσ).X).toAdditive.trans
+    ((jacobianHomAddEquiv B hX hk f σ hσ (fieldObj B hk k hk)).trans
+      (degreeZeroFieldAddEquiv B hX hk f σ hσ k hk))
+
+/-- The projection `X_k = X ×_k Spec k ⟶ X` is an isomorphism, `Spec k ⟶ Spec k` being the
+identity. -/
+instance isIso_fieldSelfFst :
+    IsIso (pullback.fst (B.inclusion.map f) (B.inclusion.map (fieldObj B hk k hk).hom)) := by
+  have : IsIso (B.inclusion.map (fieldObj B hk k hk).hom) := by
+    change IsIso (Spec.map (CommRingCat.ofHom (algebraMap k k)))
+    rw [DCAG.Groupoids.specMap_algebraMap_self]
+    infer_instance
+  infer_instance
+
+/-- `X_k = X ×_k Spec k ≅ X`. -/
+def fieldSelfIso : baseChange B hX hk f (fieldObj B hk k hk) ≅ B.inclusion.obj (B.obj hX) :=
+  asIso (pullback.fst (B.inclusion.map f) (B.inclusion.map (fieldObj B hk k hk).hom))
+
+/-- **`Pic^0(X) ≃+ Pic^0(X_k)`**, pulling back along `X_k ≅ X`: the degree is unchanged by the
+ground field extension `k/k`. -/
+def picardDegreeZeroFieldSelfAddEquiv (hdim : topologicalKrullDim X ≤ 1) :
+    picardDegreeZero k (B.inclusion.map f) hdim ≃+
+      picardDegreeZero k (fieldCurve B hX hk f k hk)
+        (topologicalKrullDim_fieldCurve_le B hX hk f k hk) :=
+  DCAG.PicardCurve.picardDegreeZeroAddEquivOfDegree
+    ((DCAG.GluePicard.picardModelAddEquiv X.toRingedSpace).symm.trans
+      ((DCAG.Picard.schemePullbackClassAddEquiv (fieldSelfIso B hX hk f)).trans
+        (DCAG.GluePicard.picardModelAddEquiv
+          (baseChange B hX hk f (fieldObj B hk k hk)).toRingedSpace)))
+    (fun x => (DCAG.PicardCurve.picardDegree_schemePullbackClass_of_isPullback
+      (isPullback_fieldCurve B hX hk f k hk) hdim
+      (topologicalKrullDim_fieldCurve_le B hX hk f k hk)
+      ((DCAG.GluePicard.picardModelAddEquiv X.toRingedSpace).symm x)).trans
+        (congrArg (picardDegree k (B.inclusion.map f) hdim) (AddEquiv.apply_symm_apply _ x)))
+
+/-- **`J(k) ≃+ Pic^0(X)`**: the group of rational points of the Jacobian is the degree-zero
+Picard group of `X`. -/
+def jacobianPointsAddEquiv (hdim : topologicalKrullDim X ≤ 1) :
+    Additive (𝟙_ (Over (Spec (.of k))) ⟶ (jacobianGrp B hX hk f σ hσ).X) ≃+
+      picardDegreeZero k (B.inclusion.map f) hdim :=
+  (jacobianPointsAddEquivFieldSelf B hX hk f σ hσ).trans
+    (picardDegreeZeroFieldSelfAddEquiv B hX hk f hdim).symm
+
+end DCAG.PicardFunctor
+
+end

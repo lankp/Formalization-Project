@@ -1,6 +1,6 @@
 {
   "challenge_module": "Preprints.Spaces.Lan26k",
-  "solution_module": "FourierMukaiTest.Comparator.Spaces.Lan26k",
+  "solution_module": "Comparator.Spaces.Lan26k",
   "theorem_names": [
     "Lan26k.lem_closed_points_charts",
     "Lan26k.rmk_equidimensional_schemes_dimension_at_a_point",

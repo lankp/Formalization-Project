@@ -1,13 +1,13 @@
 # Verification run
 
 Written by `scripts/verify_all.sh --full`; do not edit by hand.
-Procedure: [`VERIFICATION.md`](VERIFICATION.md), "End-to-end run".
+Procedure: [`VERIFICATION.md`](VERIFICATION.md).
 
 Commit `296582b99676c544990972602a89ffa7855c6f1a`, 2026-12-27T07:40:01Z.
 
 | step | check | result | counts |
 |---|---|---|---|
-| 1 | build | PASS | lake build: exit 0, 4360 jobs; lake build FourierMukaiSpaces: exit 0, 16259 jobs; lake build FourierMukaiFull FourierMukaiExamples: exit 0, 36303 jobs |
+| 1 | build | PASS | lake build: exit 0, 4360 jobs; lake build DerivedCategoriesAndAlgebraicGeometrySpaces: exit 0, 16259 jobs; lake build DerivedCategoriesAndAlgebraicGeometryFull TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples: exit 0, 36303 jobs |
 | 2 | errors | PASS | 0 error line(s) in 21 log(s) |
 | 2 | gates | PASS | check_gates: 0 new finding(s), 0 count(s) below the baseline, 0 finding(s) in all; runLinter: pass; lint_tiers: pass (5455 + 3543 + 17397 + 680 declarations); lint_style: pass |
 | 2 | names | PASS | check_names: self-test passed; check_names: 0 name(s) not declared, 1682 files, 2 tables; check_names: 0 name(s) of Mathlib or AxiomMath declared again, 72858 files of the two |
@@ -15,13 +15,13 @@ Commit `296582b99676c544990972602a89ffa7855c6f1a`, 2026-12-27T07:40:01Z.
 | 3 | tests | PASS | LocalCompleteIntersection.lean: compiled |
 | 3 | sources | PASS | verify_sources self-test: ok; scan: 0 finding(s) in 1666 Lean files |
 | 4 | statements | PASS | default: identical; --spaces: identical; --full: identical |
-| 4 | comparator | PASS | lake build Preprints FourierMukaiComparator: 0 error line(s); lake build PreprintsSpaces FourierMukaiComparatorSpaces: 0 error line(s); lake build PreprintsFull FourierMukaiComparatorFull: 0 error line(s); comparator/GL26.json: accepted; comparator/LP26.json: accepted; comparator/Lan26k.json: accepted; comparator/Spaces/GL26.json: accepted; comparator/Spaces/GL26b.json: accepted; comparator/Spaces/LP26.json: accepted; comparator/Spaces/Lan26k.json: accepted; comparator/Spaces/Lan26l.json: accepted |
+| 4 | comparator | PASS | lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator: 0 error line(s); lake build PreprintsSpaces DerivedCategoriesAndAlgebraicGeometryComparatorSpaces: 0 error line(s); lake build PreprintsFull DerivedCategoriesAndAlgebraicGeometryComparatorFull: 0 error line(s); comparator/GL26.json: accepted; comparator/LP26.json: accepted; comparator/Lan26k.json: accepted; comparator/Spaces/GL26.json: accepted; comparator/Spaces/GL26b.json: accepted; comparator/Spaces/LP26.json: accepted; comparator/Spaces/Lan26k.json: accepted; comparator/Spaces/Lan26l.json: accepted |
 | 4 | third tier | PASS | check_challenge_terms: no difference; comparator/Full/GL26.json: accepted in pieces, 1 pieces; 267532 constants not checked again, but accepted with all they use in 1 earlier record(s): 267532 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/GL26b.json: accepted in pieces, 1 pieces; 267073 constants not checked again, but accepted with all they use in 1 earlier record(s): 267073 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/LP26.json: accepted in pieces, 1 pieces; 144593 constants not checked again, but accepted with all they use in 1 earlier record(s): 144593 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26g.json: accepted in pieces, 1 pieces; 261432 constants not checked again, but accepted with all they use in 1 earlier record(s): 261432 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26k.json: accepted in pieces, 1 pieces; 288754 constants not checked again, but accepted with all they use in 1 earlier record(s): 288754 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26l.json: accepted in pieces, 1 pieces; 252494 constants not checked again, but accepted with all they use in 1 earlier record(s): 252494 in joint.json (solution export 494788c30ed24c9d, commit 4dbcdd399daf51bc3b2301e2c54d23c3397f8f39); comparator/Full/Lan26m.json: accepted in pieces, 1 pieces; 161008 constants not checked again, but accepted with all they use in 1 earlier record(s): 161008 in Lan26m.json (solution export df623a7ca5ce727c, commit 578c5a5562d32879f69b9f2a16f8cb3ea4312f47) |
 | 4 | pieces | PASS | self-test of `gather` passed |
 | 4 | vocabulary | PASS | check_preprints self-test: ok; check_preprints: 0 problem(s) |
 | 4 | pages | PASS | check_main_theorems self-test: OK (30 planted defects, 5 correct states); check_main_theorems: 0 problem(s) on 7 page(s); 2 open result(s) need no page |
 | 4 | quotes | PASS | check_quotes --self-test: 12/12 cases pass; check_quotes: 1255 quotations compared, 0 difference(s); 134 of sources without TeX here not compared |
-| 5 | tags | PASS | tags --self-test: 17/17 cases pass; 1014 tag(s) from FourierMukai, FourierMukaiSpaces, FourierMukaiFull; 51 source(s), 588 numbered result(s) in 8 TeX source(s); 0 unknown key, 0 bad label, 0 duplicate, 0 untagged, 0 unlabelled, 134 open |
+| 5 | tags | PASS | tags --self-test: 17/17 cases pass; 1014 tag(s) from DCAG, DerivedCategoriesAndAlgebraicGeometrySpaces, DerivedCategoriesAndAlgebraicGeometryFull; 51 source(s), 588 numbered result(s) in 8 TeX source(s); 0 unknown key, 0 bad label, 0 duplicate, 0 untagged, 0 unlabelled, 134 open |
 | 5 | inputs | PASS | inputs: 0 propositions in 1512 modules, 0 proved, 0 open, 0 unaccounted |
 | 5 | docs | PASS | check_docs self-test: ok; check_docs: 0 problem(s) in 220 Markdown files |
 

@@ -3,32 +3,33 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalConnectingHom.Defs
-import FourierMukai.CompleteIntersection.DiagonalAction.Defs
-import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.ExactFunctorChainComplex.Defs
-import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangle.Defs
-import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
-import StacksFrontier.Homology.Perfect.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs
+import Preliminaries.DerivedCategories.Functors.ExactFunctorChainComplex.Defs
+import Preliminaries.DerivedCategories.Functors.TwoStepTriangle.Defs
+import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+import Preliminaries.MoreOnAlgebra.Perfect.Defs
 
 /-!
 # The numbered results of [Lan26l] proved in the second tier
 
 Remark 4.3, Lemmas 4.2, 4.4, 4.5 and 4.6 and Theorem 4.7 of [Lan26l], stated against the
 vocabulary of `DiagonalAction/Defs.lean`, `DiagonalBaseChange/Defs.lean` and
-`ConormalConnectingHom/Defs.lean` in `FourierMukai/CompleteIntersection/` and proved by `sorry`: the
-challenge of Lake's comparator `comparator/Spaces/Lan26l.json`, whose solution is
-`FourierMukaiTest/Comparator/Spaces/Lan26l.lean`.
+`ConormalConnectingHom/Defs.lean` in
+`library/TopicsForDerivedCategoriesInGeometry/SingularityTheory/CompleteIntersection/` and proved by
+`sorry`: the challenge of Lake's comparator `comparator/Spaces/Lan26l.json`, whose solution is
+`test/Comparator/Spaces/Lan26l.lean`.
 A theorem is named after the label of its result.  The results not stated are listed, with the
 reason, in `Preprints/Lan26l.todo`.
 
 ## Implementation notes
 
 $\operatorname{Ext}^n_R(M, N)$ is written as the morphisms `M ⟶ N⟦n⟧` of the derived category, and
-$\xi \otimes^{\mathbf L}_R M$ is `FourierMukai.CompleteIntersection.diagonalExtOperator ξ M`.
+$\xi \otimes^{\mathbf L}_R M$ is `DCAG.CompleteIntersection.diagonalExtOperator ξ M`.
 A surjection $A \to R$ of `k`-algebras is an extension `P : Algebra.Extension k R`: $A$ is `P.Ring`,
 its kernel $I$ is `P.ker`, $I / I^2$ is `P.Cotangent`, and $\theta_{R/A}$ is
-`FourierMukai.CompleteIntersection.conormalConnectingHom P`.
+`DCAG.CompleteIntersection.conormalConnectingHom P`.
 
 ## References
 
@@ -40,7 +41,7 @@ namespace Lan26l
 
 section
 
-open CategoryTheory FourierMukai.CompleteIntersection
+open CategoryTheory DCAG.CompleteIntersection
 open ModuleCat.Algebra
 open scoped TensorProduct
 
@@ -168,7 +169,7 @@ theorem rmk_bar_notation_truncation_triangle {k R : Type u} [Field k] [CommRing 
             (f n).symm (((b * x) ⊗ₜ[k] w) ⊗ₜ[k] (c * y))) ∧
       ∃ (β : diagonalBaseChange P ≅ Q.obj (L.extend ComplexShape.embeddingDownNat))
         (p : (conormalBimodule P)⟦(1 : ℤ)⟧ ⟶ diagonalBaseChangeTruncGE P)
-        (q : diagonalBaseChangeTruncGE P ⟶ FourierMukai.CompleteIntersection.diagonal k R),
+        (q : diagonalBaseChangeTruncGE P ⟶ DCAG.CompleteIntersection.diagonal k R),
         Triangle.mk p q (conormalConnectingHom P ≫ (shiftFunctorAdd'
           (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 one_add_one_eq_two).hom.app _) ∈
             distTriang _ ∧
@@ -633,7 +634,7 @@ projective dimension over $S = R \otimes_k R$.
 Source statement: "In particular, $\mathcal{T}_{R/A}$ is perfect over $S$. […] Consequently, $R$ has
 infinite projective dimension over $S$". -/
 theorem rmk_bar_notation_example_perfect (k : Type u) [Field k] :
-    StacksDraft.Perfect.IsPerfect (diagonalBaseChange
+    DCAG.Perfect.IsPerfect (diagonalBaseChange
       (Algebra.Extension.ofSurjective (Ideal.Quotient.mkₐ k (Ideal.span {(X : k[X]) ^ 2}))
         Ideal.Quotient.mk_surjective)) ∧
     projectiveDimension (diagonalModule k (k[X] ⧸ Ideal.span {(X : k[X]) ^ 2})) = ⊤ := by

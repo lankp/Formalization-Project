@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.Defs
-import StacksFrontier.AlgebraicGeometry.Spaces.Decent
-import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
+import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularLocalRings
 
 /-!
 # The numbered results of [GL26b] proved in the second tier
 
 Each numbered result of [GL26b] whose tagged declaration needs the modules of
-`FourierMukaiSpaces` (AxiomMath's algebraic spaces), stated against the vocabulary of
-`FourierMukai/AlgebraicSpace/Defs.lean` and proved by `sorry`: the challenge of Lake's comparator
-`comparator/Spaces/GL26b.json`, whose solution is `FourierMukaiTest/Comparator/Spaces/GL26b.lean`.
+`DerivedCategoriesAndAlgebraicGeometrySpaces` (AxiomMath's algebraic spaces), stated against the
+vocabulary of
+`library/AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean` and proved by `sorry`: the challenge of
+Lake's comparator
+`comparator/Spaces/GL26b.json`, whose solution is `test/Comparator/Spaces/GL26b.lean`.
 A theorem is named after the label of its result.  The results not stated are listed, with the
 reason, in `Preprints/GL26b.todo`.
 
@@ -27,7 +29,7 @@ namespace GL26b
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open FourierMukai.AlgebraicSpace
+open DCAG.AlgebraicSpace
 
 universe u
 
@@ -92,12 +94,12 @@ $f\colon X \to \operatorname{Spec}(k)$ of algebraic spaces is smooth if, and onl
 $X\times_k \operatorname{Spec}(k^\prime)$ is regular for all field extensions $k^\prime/k$. -/
 theorem lem_regular_iff_for_all_field_extensions {k : Type u} [Field k]
     {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} {X : AlgebraicSpaces B S hS}
-    (f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)
+    (f : X ⟶ DCAG.AlgebraicSpace.fieldSpace hS hk σ)
     (hfp : IsLocallyOfFinitePresentationHom f) :
     IsSmoothHom f ↔
       ∀ (k' : Type u) [Field k'] (hk' : B.Contains (Spec (.of k'))) (σ' : Spec (.of k') ⟶ S)
-        (t : FourierMukai.AlgebraicSpace.fieldSpace hS hk' σ' ⟶
-          FourierMukai.AlgebraicSpace.fieldSpace hS hk σ), IsRegularSpace (pullback f t) := by
+        (t : DCAG.AlgebraicSpace.fieldSpace hS hk' σ' ⟶
+          DCAG.AlgebraicSpace.fieldSpace hS hk σ), IsRegularSpace (pullback f t) := by
   sorry
 
 /-- **Remark 5.5** (`rmk:regular_locus_generalization`): the locus of points of a decent algebraic

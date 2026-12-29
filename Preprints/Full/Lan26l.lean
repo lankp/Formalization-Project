@@ -3,38 +3,51 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.ConormalConnectingHom.Defs
-import FourierMukai.CompleteIntersection.Defs
-import FourierMukai.CompleteIntersection.DiagonalAction.Defs
-import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
-import FourierMukai.CompleteIntersection.SectionsRestriction.Defs
-import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
-import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra.Defs
-import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth.Defs
-import FourierMukai.ForMathlib.Order.PolynomialGrowth.Defs
-import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber.Defs
-import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.DoubleDegrees.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators.Defs
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedFiniteType
-import StacksFrontier.AlgebraicGeometry.AmpleWire.Basic
-import StacksFrontier.AlgebraicGeometry.BaseChange.TorIndependence.DerivedStalk
-import StacksFrontier.AlgebraicGeometry.DerivedGlobalSections
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.BoundedCoherentTriangulated
-import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.QuasiCoherence
-import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.CohomologyLinear
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceOnARingedSite
-import StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.CoveringResolution
-import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.SectionsOnASubsingletonSpace
-import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SectionsRestriction.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtGradedModule.Defs
+import SchemeTheory.Schemes.SectionsAlgebra.Defs
+import TriangulatedCategories.Linear.ExtGrowth.Defs
+import Preliminaries.CommutativeAlgebra.PolynomialGrowth.Defs
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.BettiNumber.Defs
+import Preliminaries.ModulesOnSites.DoubleDegrees.Defs
+import SchemeTheory.Schemes.Modules.GradedModuleOfOperators.Defs
+import Preliminaries.ModulesOnSites.Sheaf.GradedFiniteType
+import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
+import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
+import Preliminaries.DerivedCategories.DerivedGlobalSections
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
+import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.UnboundedDerivedDirectImage.QuasiCoherence
+import SchemeTheory.Varieties.EulerChar.CohomologyLinear
+import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
+import Mathlib.Algebra.Homology.QuasiIso
+import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
+import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
+import Mathlib.Algebra.Category.Grp.Ulift
+import Mathlib.Algebra.Category.ModuleCat.Ulift
+import Mathlib.Topology.Sheaves.Sheaf
+import Mathlib.CategoryTheory.Sites.CoverPreserving
+import Mathlib.CategoryTheory.Sites.Equivalence
+import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+import Mathlib.Algebra.Category.Grp.FilteredColimits
+import Preliminaries.SitesAndSheaves.CechComplex
+import Preliminaries.Tags.StacksAttribute
+import Preliminaries.CohomologyOfSheaves.DerivedPushforward.SectionsOnASubsingletonSpace
+import Preliminaries.CohomologyOfSheaves.InternalHom.ExtSheaves
 
 /-!
 # The numbered results of [Lan26l] proved in the third tier
 
-Each numbered result of [Lan26l] whose tagged declaration needs the modules of `FourierMukaiFull`,
+Each numbered result of [Lan26l] whose tagged declaration needs the modules of
+`DerivedCategoriesAndAlgebraicGeometryFull`,
 stated against the vocabulary of the `Defs.lean` files it imports and proved by `sorry`: the
 challenge of Lake's comparator `comparator/Full/Lan26l.json`, whose solution is
-`FourierMukaiTest/Comparator/Full/Lan26l.lean`.  A theorem is named after the label of its result.
+`test/Comparator/Full/Lan26l.lean`.  A theorem is named after the label of its result.
 The results not stated are listed, with the reason, in `Preprints/Lan26l.todo`.
 
 ## Implementation notes
@@ -60,8 +73,8 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 -- AxiomMath has several proofs of these properties of sheaves of modules; one is chosen here, so
 -- that the statements are the same terms in the challenge and in its solution, whatever they import
-attribute [local instance 10000] Stacks.SheafOfModules.coefficientSheafification
-  Stacks.SheafOfModules.coefficientLocallyBijective
+attribute [local instance 10000] DCAG.SheafOfModules.coefficientSheafification
+  DCAG.SheafOfModules.coefficientLocallyBijective
   AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.hasMapBifunctor_sheafTensor
 
 variable (k : Type u) [Field k]
@@ -107,8 +120,8 @@ theorem prop_criterion {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] :
     List.TFAE [X.IsLocalCompleteIntersection,
       ∀ E : DerivedCategory X.Modules, boundedCoherentDerived X E → HasPolynomialExtGrowth k E E,
       ∀ x : X, IsClosed {x} →
-        HasPolynomialExtGrowth k (FourierMukai.CompleteIntersection.skyscraperObj X x)
-          (FourierMukai.CompleteIntersection.skyscraperObj X x)] := by
+        HasPolynomialExtGrowth k (DCAG.CompleteIntersection.skyscraperObj X x)
+          (DCAG.CompleteIntersection.skyscraperObj X x)] := by
   sorry
 
 /-- **Corollary 1.4** (`cor:lci_visitor`): for proper schemes `Y₁`, `Y₂` over a field `k` and an
@@ -137,7 +150,7 @@ $f_i\colon Y_i \to S$ of schemes which are Fourier--Mukai $S$-partners.  Then $f
 and only if, $f_2$ is such. -/
 theorem cor_syntomic {S Y₁ Y₂ : Scheme.{u}} [IsNoetherian S] (f₁ : Y₁ ⟶ S) (f₂ : Y₂ ⟶ S)
     [IsProper f₁] [Flat f₁] [IsProper f₂] [Flat f₂]
-    (h : FourierMukai.CompleteIntersection.AreFourierMukaiPartners f₁ f₂) :
+    (h : DCAG.CompleteIntersection.AreFourierMukaiPartners f₁ f₂) :
     Syntomic f₁ ↔ Syntomic f₂ := by
   sorry
 
@@ -179,13 +192,13 @@ theorem lem_skyscraper_isomorphism {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [Lo
       (Scheme.stalkStructureMap k f x)
     let O : X.Modules := (Scheme.Modules.pushforward (X.fromSpecResidueField x)).obj
       (SheafOfModules.unit (Spec (X.residueField x)).ringCatSheaf)
-    let T := Stacks.ModuleSkyscraper.modulesStalkFunctor X x
-    ∃ (σ : FourierMukai.CompleteIntersection.skyscraperObj X x ≅
+    let T := DCAG.ModuleSkyscraper.modulesStalkFunctor X x
+    ∃ (σ : DCAG.CompleteIntersection.skyscraperObj X x ≅
         (DerivedCategory.singleFunctor X.Modules 0).obj O)
       (ε : T.obj O ≅
         ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x)))
-      (φ : (FourierMukai.CompleteIntersection.skyscraperObj X x ⟶
-          (FourierMukai.CompleteIntersection.skyscraperObj X x)⟦n⟧) ≃ₗ[k]
+      (φ : (DCAG.CompleteIntersection.skyscraperObj X x ⟶
+          (DCAG.CompleteIntersection.skyscraperObj X x)⟦n⟧) ≃ₗ[k]
         ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
             (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
           ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
@@ -212,10 +225,10 @@ theorem lem_skyscraper_dimension {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [Loca
     [QuasiCompact f] (x : X) (hx : IsClosed ({x} : Set X)) (n : ℕ) :
     letI := modulesLinearOverField k f
     letI := Scheme.residueFieldAlgebraOfStalkStructureMap k f x
-    Module.Finite k (FourierMukai.CompleteIntersection.skyscraperObj X x ⟶
-        (FourierMukai.CompleteIntersection.skyscraperObj X x)⟦(n : ℤ)⟧) ∧
-      Module.finrank k (FourierMukai.CompleteIntersection.skyscraperObj X x ⟶
-          (FourierMukai.CompleteIntersection.skyscraperObj X x)⟦(n : ℤ)⟧) =
+    Module.Finite k (DCAG.CompleteIntersection.skyscraperObj X x ⟶
+        (DCAG.CompleteIntersection.skyscraperObj X x)⟦(n : ℤ)⟧) ∧
+      Module.finrank k (DCAG.CompleteIntersection.skyscraperObj X x ⟶
+          (DCAG.CompleteIntersection.skyscraperObj X x)⟦(n : ℤ)⟧) =
         Module.finrank k (X.residueField x) *
           IsLocalRing.bettiNumber (X.presheaf.stalk x)
             (IsLocalRing.ResidueField (X.presheaf.stalk x)) n := by
@@ -234,32 +247,32 @@ isomorphism $\mathbf{R}\Delta_\ast\mathcal{V} \cong\operatorname{\mathcal{E}\! \
 (\mathbf{R}\Delta_\ast\mathcal{O}_X,\mathbf{R}\Delta_\ast\mathcal{O}_X)$.  Here the right-hand side
 is formed with the internal Hom of $D(X\times_k X)$. -/
 theorem lem_global_hoch_coherent_module {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] :
-    (FourierMukai.CompleteIntersection.hochschildSheaf f).IsCoherent ∧
+    (DCAG.CompleteIntersection.hochschildSheaf f).IsCoherent ∧
     IsIso ((Scheme.Modules.pullbackPushforwardAdjunction (Limits.pullback.diagonal f)).unit.app
-      (Stacks.SheafOfModules.derivedSheafExt (Limits.pullback f f).sheaf
-        (FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
+      (DCAG.SheafOfModules.derivedSheafExt (Limits.pullback f f).sheaf
+        (DCAG.CompleteIntersection.derivedPushforwardStructureSheaf
           (Limits.pullback.diagonal f))
-        (FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
+        (DCAG.CompleteIntersection.derivedPushforwardStructureSheaf
           (Limits.pullback.diagonal f)) 2)) ∧
     Nonempty ((derivedPushforwardModules (Limits.pullback.diagonal f)).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj
-          (FourierMukai.CompleteIntersection.hochschildSheaf f)) ≅
+          (DCAG.CompleteIntersection.hochschildSheaf f)) ≅
       (DerivedCategory.singleFunctor (Limits.pullback f f).Modules 0).obj
-        (Stacks.SheafOfModules.derivedSheafExt (Limits.pullback f f).sheaf
-          (FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
+        (DCAG.SheafOfModules.derivedSheafExt (Limits.pullback f f).sheaf
+          (DCAG.CompleteIntersection.derivedPushforwardStructureSheaf
             (Limits.pullback.diagonal f))
-          (FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
+          (DCAG.CompleteIntersection.derivedPushforwardStructureSheaf
             (Limits.pullback.diagonal f)) 2)) := by
   sorry
 
 section Global
 
-open Opposite FourierMukai.CompleteIntersection ModuleCat.Algebra
+open Opposite DCAG.CompleteIntersection ModuleCat.Algebra
 
 -- the instances that the challenge and its solution must choose in the same way
 attribute [local instance 10000] SheafOfModules.instAbelian
-  Stacks.Cohomology.SubsingletonSections.preservesFiniteLimits_restrictScalars
-  Stacks.Cohomology.SubsingletonSections.preservesFiniteColimits_restrictScalars
+  DCAG.Cohomology.SubsingletonSections.preservesFiniteLimits_restrictScalars
+  DCAG.Cohomology.SubsingletonSections.preservesFiniteColimits_restrictScalars
 
 /-- **Lemma 5.2** (`lem:global_hoch`), the isomorphism (5.1) (`eq:local_hoch`) and its restriction.
 
@@ -278,8 +291,8 @@ theorem lem_global_hoch_sections {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsPr
     ∃ e : ∀ {U : X.Opens}, IsAffineOpen U →
         letI := Scheme.sectionsAlgebra k f U
         Γ(hochschildSheaf f, U) ≃ₗ[Γ(X, U)]
-          Abelian.Ext (FourierMukai.CompleteIntersection.diagonalModule k Γ(X, U))
-            (FourierMukai.CompleteIntersection.diagonalModule k Γ(X, U)) 2,
+          Abelian.Ext (DCAG.CompleteIntersection.diagonalModule k Γ(X, U))
+            (DCAG.CompleteIntersection.diagonalModule k Γ(X, U)) 2,
       ∀ {U : X.Opens} (hU : IsAffineOpen U) (s : Γ(X, U)) (v : Γ(hochschildSheaf f, U)),
         letI := Scheme.sectionsAlgebra k f U
         letI := Scheme.sectionsAlgebra k f (X.basicOpen s)
@@ -318,8 +331,8 @@ theorem lem_global_hoch_graded_module {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) 
     ∃ e : ∀ {U : X.Opens}, IsAffineOpen U →
         letI := Scheme.sectionsAlgebra k f U
         Γ(hochschildSheaf f, U) ≃ₗ[Γ(X, U)]
-          Abelian.Ext (FourierMukai.CompleteIntersection.diagonalModule k Γ(X, U))
-            (FourierMukai.CompleteIntersection.diagonalModule k Γ(X, U)) 2,
+          Abelian.Ext (DCAG.CompleteIntersection.diagonalModule k Γ(X, U))
+            (DCAG.CompleteIntersection.diagonalModule k Γ(X, U)) 2,
       (∀ {U : X.Opens} (hU : IsAffineOpen U) (s : Γ(X, U)) (v : Γ(hochschildSheaf f, U)),
         letI := Scheme.sectionsAlgebra k f U
         letI := Scheme.sectionsAlgebra k f (X.basicOpen s)
@@ -335,8 +348,8 @@ theorem lem_global_hoch_graded_module {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) 
       ∀ E F : DerivedCategory X.Modules, boundedCoherentDerived X E → boundedCoherentDerived X F →
         ∃ (ε : ∀ {U : X.Opens} (hU : IsAffineOpen U) (q : ℤ),
             Γ(sheafExtModule E F q, U) ≃ₗ[Γ(X, U)]
-              ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj E ⟶
-                ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj
+              ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj E ⟶
+                ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj
                   F)⟦q⟧))
           (M : SheafOfModules.GradedModule.{u, u, u}
             (Scheme.Modules.symmetricAlgebra X (hochschildSheaf f)).doubleDegrees)
@@ -347,10 +360,10 @@ theorem lem_global_hoch_graded_module {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) 
             have hr := hU.map_fromSpec (hU.basicOpen s) (homOfLE (X.basicOpen_le s)).op
             let G := (ModuleCat.restrictScalars.{u, u, u} r.hom).mapDerivedCategory
             ε hU q x ≫ (derivedSectionsChartRestrict
-                (FourierMukai.CompleteIntersection.affineChart hU)
-                  (FourierMukai.CompleteIntersection.affineChart (hU.basicOpen s)) r hr F)⟦q⟧' =
-              derivedSectionsChartRestrict (FourierMukai.CompleteIntersection.affineChart hU)
-                (FourierMukai.CompleteIntersection.affineChart (hU.basicOpen s)) r hr E ≫
+                (DCAG.CompleteIntersection.affineChart hU)
+                  (DCAG.CompleteIntersection.affineChart (hU.basicOpen s)) r hr F)⟦q⟧' =
+              derivedSectionsChartRestrict (DCAG.CompleteIntersection.affineChart hU)
+                (DCAG.CompleteIntersection.affineChart (hU.basicOpen s)) r hr E ≫
                 G.map (ε (hU.basicOpen s) q ((sheafExtModule E F q).presheaf.map
                   (homOfLE (X.basicOpen_le s)).op x)) ≫ (G.commShiftIso q).hom.app _) ∧
           ∀ (q : ℤ) {U : X.Opens} (hU : IsAffineOpen U) (v : Γ(hochschildSheaf f, U))
@@ -359,10 +372,10 @@ theorem lem_global_hoch_graded_module {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) 
             ε hU (q + 2) ((μ (q + 2)).hom.val.app (op U) (M.smul q 2 (op U) x
                 ((symmetricAlgebraGenTwo (hochschildSheaf f)).val.app (op U) v))) =
               diagonalExtOperator (e hU v)
-                ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj E) ≫
+                ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj E) ≫
                 (ε hU q ((μ q).hom.val.app (op U) x))⟦(2 : ℤ)⟧' ≫
                   (shiftFunctorAdd' _ q 2 (q + 2) rfl).inv.app
-                    ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj
+                    ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj
                       F) := by
   sorry
 
@@ -388,8 +401,8 @@ theorem prop_coherent_over_sym {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProp
     ∃ e : ∀ {U : X.Opens}, IsAffineOpen U →
         letI := Scheme.sectionsAlgebra k f U
         Γ(hochschildSheaf f, U) ≃ₗ[Γ(X, U)]
-          Abelian.Ext (FourierMukai.CompleteIntersection.diagonalModule k Γ(X, U))
-            (FourierMukai.CompleteIntersection.diagonalModule k Γ(X, U)) 2,
+          Abelian.Ext (DCAG.CompleteIntersection.diagonalModule k Γ(X, U))
+            (DCAG.CompleteIntersection.diagonalModule k Γ(X, U)) 2,
       (∀ {U : X.Opens} (hU : IsAffineOpen U) (s : Γ(X, U)) (v : Γ(hochschildSheaf f, U)),
         letI := Scheme.sectionsAlgebra k f U
         letI := Scheme.sectionsAlgebra k f (X.basicOpen s)
@@ -404,8 +417,8 @@ theorem prop_coherent_over_sym {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProp
                 (2 : ℤ)).hom.app _) ∧
       ∃ (ε : ∀ {U : X.Opens} (hU : IsAffineOpen U) (q : ℤ),
           Γ(sheafExtModule E F q, U) ≃ₗ[Γ(X, U)]
-            ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj E ⟶
-              ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj F)⟦q⟧))
+            ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj E ⟶
+              ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj F)⟦q⟧))
         (M : SheafOfModules.GradedModule.{u, u, u}
           (Scheme.Modules.symmetricAlgebra X (hochschildSheaf f)).doubleDegrees)
         (μ : ∀ q, M.piece q ≅ sheafExtModule E F q),
@@ -416,10 +429,10 @@ theorem prop_coherent_over_sym {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProp
           have hr := hU.map_fromSpec (hU.basicOpen s) (homOfLE (X.basicOpen_le s)).op
           let G := (ModuleCat.restrictScalars.{u, u, u} r.hom).mapDerivedCategory
           ε hU q x ≫ (derivedSectionsChartRestrict
-              (FourierMukai.CompleteIntersection.affineChart hU)
-                (FourierMukai.CompleteIntersection.affineChart (hU.basicOpen s)) r hr F)⟦q⟧' =
-            derivedSectionsChartRestrict (FourierMukai.CompleteIntersection.affineChart hU)
-              (FourierMukai.CompleteIntersection.affineChart (hU.basicOpen s)) r hr E ≫
+              (DCAG.CompleteIntersection.affineChart hU)
+                (DCAG.CompleteIntersection.affineChart (hU.basicOpen s)) r hr F)⟦q⟧' =
+            derivedSectionsChartRestrict (DCAG.CompleteIntersection.affineChart hU)
+              (DCAG.CompleteIntersection.affineChart (hU.basicOpen s)) r hr E ≫
               G.map (ε (hU.basicOpen s) q ((sheafExtModule E F q).presheaf.map
                 (homOfLE (X.basicOpen_le s)).op x)) ≫ (G.commShiftIso q).hom.app _) ∧
         ∀ (q : ℤ) {U : X.Opens} (hU : IsAffineOpen U) (v : Γ(hochschildSheaf f, U))
@@ -428,10 +441,10 @@ theorem prop_coherent_over_sym {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProp
           ε hU (q + 2) ((μ (q + 2)).hom.val.app (op U) (M.smul q 2 (op U) x
               ((symmetricAlgebraGenTwo (hochschildSheaf f)).val.app (op U) v))) =
             diagonalExtOperator (e hU v)
-              ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj E) ≫
+              ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj E) ≫
               (ε hU q ((μ q).hom.val.app (op U) x))⟦(2 : ℤ)⟧' ≫
                 (shiftFunctorAdd' _ q 2 (q + 2) rfl).inv.app
-                  ((derivedSectionsChart (FourierMukai.CompleteIntersection.affineChart hU)).obj
+                  ((derivedSectionsChart (DCAG.CompleteIntersection.affineChart hU)).obj
                     F) := by
   sorry
 
@@ -448,19 +461,19 @@ $\dim\operatorname{Supp}(E)\leq d$ for some integer $d\geq 0$.  Then, for every 
 $\dim_k H^i(X,E\otimes_{\mathcal{O}_X}^{\mathbf{L}}\mathcal{L}^{\otimes m}) =O(m^d)$ as
 $m\to\infty$. -/
 theorem lem_proper_field_estimates_cohomology {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
-    (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L] (d : ℕ)
+    (L : X.Modules) [DCAG.Ample.IsInvertibleModule X L] (d : ℕ)
     (E : DerivedCategory X.Modules) (hE : boundedCoherentDerived X E)
     (hd : topologicalKrullDim (Scheme.Modules.derivedSupp E) ≤ (d : WithBot ℕ∞)) (i : ℤ) :
     (∀ m : ℕ, Module.Finite k ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) i).obj
       ((derivedGlobalSectionsOver f).obj
-        (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj E).obj
+        (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj E).obj
           ((DerivedCategory.singleFunctor X.Modules 0).obj
-            (Stacks.Ample.tensorPowModule X L m)))))) ∧
+            (DCAG.Ample.tensorPowModule X L m)))))) ∧
     (fun m : ℕ ↦ (Module.finrank k ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) i).obj
       ((derivedGlobalSectionsOver f).obj
-        (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj E).obj
+        (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj E).obj
           ((DerivedCategory.singleFunctor X.Modules 0).obj
-            (Stacks.Ample.tensorPowModule X L m))))) : ℝ)) =O[atTop]
+            (DCAG.Ample.tensorPowModule X L m))))) : ℝ)) =O[atTop]
       fun m : ℕ ↦ (m : ℝ) ^ d := by
   sorry
 
@@ -513,7 +526,7 @@ theorem rmk_general_equivalence {Y₁ Y₂ : Scheme.{u}} (f₁ : Y₁ ⟶ Spec (
 Source statement: If $Y_1$ and $Y_2$ are Fourier--Mukai partners over $k$, the corresponding
 integral transform induces an exact $k$-linear equivalence on the bounded derived categories with
 coherent cohomology.  Hence, Theorem 1.2 applies, answering Question 1.1 positively. -/
-theorem rmk_general (h : FourierMukai.CompleteIntersection.AreFourierMukaiPartners f₁ f₂) :
+theorem rmk_general (h : DCAG.CompleteIntersection.AreFourierMukaiPartners f₁ f₂) :
     haveI := LocallyOfFiniteType.isLocallyNoetherian f₁
     haveI := LocallyOfFiniteType.isLocallyNoetherian f₂
     Y₁.IsLocalCompleteIntersection ↔ Y₂.IsLocalCompleteIntersection := by
